@@ -1310,7 +1310,7 @@ impl Character {
     }
 
     /// The free rating if `id` is one of the Priority option's free skills, else 0.
-    fn free_skill_rating(&self, rules: &Rules, id: &str) -> u8 {
+    pub fn free_skill_rating(&self, rules: &Rules, id: &str) -> u8 {
         let free = self
             .magic
             .as_ref()
@@ -1339,7 +1339,7 @@ impl Character {
     }
 
     /// Whether the magic type may have the skill (its `requires`).
-    fn skill_available(&self, rules: &Rules, skill: &Skill) -> bool {
+    pub fn skill_available(&self, rules: &Rules, skill: &Skill) -> bool {
         skill.requires.as_ref().is_none_or(|r| self.meets(rules, r))
     }
 
@@ -1359,7 +1359,7 @@ impl Character {
     }
 
     /// Bought with group points or free from the magic priority, whichever is higher.
-    fn group_rating(&self, rules: &Rules, group: &str) -> u8 {
+    pub fn group_rating(&self, rules: &Rules, group: &str) -> u8 {
         let bought = self.skill_groups.get(group).copied().unwrap_or(0);
         bought.max(self.free_group_rating(rules, group))
     }

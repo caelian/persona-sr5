@@ -575,15 +575,18 @@ fn skills(
         .child(div().font_semibold().child("Skill groups"));
     for group in &rules.skill_groups {
         let id = group.id.clone();
-        let label = cell(200.0).child(display_name(rules, "skill-groups", &id));
+        let free = character.free_group_rating(rules, &id);
+        let label = name_cell(display_name(rules, "skill-groups", &id), free, cx);
         let editor = if with_points {
-            let rating = character.skill_groups.get(&id).copied().unwrap_or(0);
             stepper(
                 format!("group-{id}"),
-                rating,
-                0..=max,
+                character.group_rating(rules, &id),
+                free..=max,
                 cx,
-                move |c, rating| set_or_remove(&mut c.skill_groups, id.clone(), rating),
+                move |c, rating| {
+                    let bought = if rating > free { rating } else { 0 };
+                    set_or_remove(&mut c.skill_groups, id.clone(), bought)
+                },
             )
             .into_any_element()
         } else {
@@ -630,8 +633,19 @@ fn skills(
     }
     page = page.child(header);
     for category in CATEGORIES {
+        let shown: Vec<&Skill> = rules
+            .skills
+            .iter()
+            .filter(|s| s.category == category)
+            .filter(|s| {
+                character.skill_available(rules, s) || character.skills.iter().any(|p| p.id == s.id)
+            })
+            .collect();
+        if shown.is_empty() {
+            continue;
+        }
         page = page.child(div().pt_2().font_semibold().child(format!("{category:?}")));
-        for skill in rules.skills.iter().filter(|s| s.category == category) {
+        for skill in shown {
             let id = &skill.id;
             if !skill.specific {
                 page = page.child(skill_row(rules, character, skill, None, with_points, cx));
@@ -697,12 +711,12 @@ fn skill_row(
             .unwrap_or(s)
             .clone()
     };
+    let free = character.free_skill_rating(rules, id);
     let floor = skill
         .group
         .as_ref()
-        .and_then(|g| character.skill_groups.get(g))
-        .copied()
-        .unwrap_or(0);
+        .map_or(0, |g| character.group_rating(rules, g))
+        .max(free);
     let pick = character
         .skills
         .iter()
@@ -721,10 +735,14 @@ fn skill_row(
     let key = format!("{id}-{}", detail.as_deref().unwrap_or_default());
     let mut row = div()
         .h_flex()
-        .child(cell(200.0).child(match &detail {
-            Some(d) => format!("{name} ({d})"),
-            None => name,
-        }))
+        .child(name_cell(
+            match &detail {
+                Some(d) => format!("{name} ({d})"),
+                None => name,
+            },
+            free,
+            cx,
+        ))
         .child(cell(120.0).child(stepper(
             format!("{key}-rating"),
             rating,
@@ -1163,6 +1181,20 @@ fn cell(width: f32) -> Div {
     div().w(px(width))
 }
 
+/// A 200 px name cell, with a "free N" mark for free priority skills and groups.
+fn name_cell(name: String, free: u8, cx: &App) -> Div {
+    let mut cell = cell(200.0).h_flex().gap_2().child(name);
+    if free > 0 {
+        cell = cell.child(
+            div()
+                .text_sm()
+                .text_color(cx.theme().muted_foreground)
+                .child(format!("free {free}")),
+        );
+    }
+    cell
+}
+
 /// The English name from the language files, or the id when there is none.
 fn display_name(rules: &Rules, category: &str, id: &str) -> String {
     rules
@@ -1297,7 +1329,12 @@ fn edit_skill(
     let specs = pick.specializations.len() + pick.custom_specializations.len();
     pick.points = pick.points.min(pick.rating.saturating_sub(floor));
     pick.specialization_points = pick.specialization_points.min(specs as u8);
-    if pick.rating <= floor && specs == 0 {
+    // A free priority skill keeps its pick: the free list needs one entry per skill.
+    let free = character
+        .magic
+        .as_ref()
+        .is_some_and(|m| m.free_skills.iter().any(|s| s == id));
+    if pick.rating <= floor && specs == 0 && !free {
         skills.remove(i);
     }
 }
