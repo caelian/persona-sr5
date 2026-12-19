@@ -15,14 +15,12 @@ unmodelled = true
 [[quality]]
 id = "reach"
 kind = "positive"
-# +1 Reach.
-unmodelled = true
+effects = [{ modify = { stat = "reach", by = 1 } }]
 
 [[quality]]
 id = "dermal-armor"
 kind = "positive"
-# +1 armor.
-unmodelled = true
+effects = [{ modify = { stat = "armor", by = 1 } }]
 
 [[quality]]
 id = "ambidextrous"
@@ -127,8 +125,7 @@ unmodelled = true
 id = "high-pain-tolerance"
 kind = "positive"
 ratings = [7, 14, 21]
-# Ignore one damage box per rating for wound modifiers.
-unmodelled = true
+effects = [{ modify = { stat = "wound-boxes-ignored", by = [1, 2, 3] } }]
 
 [[quality]]
 id = "home-ground"
@@ -194,8 +191,7 @@ unmodelled = true
 id = "natural-hardening"
 kind = "positive"
 karma = 10
-# 1 point of biofeedback filtering.
-unmodelled = true
+effects = [{ modify = { stat = "biofeedback-filtering", by = 1 } }]
 
 [[quality]]
 id = "natural-immunity"
@@ -246,8 +242,7 @@ unmodelled = true
 id = "will-to-live"
 kind = "positive"
 ratings = [3, 6, 9]
-# +1 overflow box per rating.
-unmodelled = true
+effects = [{ modify = { stat = "overflow", by = [1, 2, 3] } }]
 
 [[quality]]
 id = "addiction"
@@ -348,8 +343,7 @@ unmodelled = true
 id = "low-pain-tolerance"
 kind = "negative"
 karma = 9
-# Wound modifier every 2 boxes instead of 3.
-unmodelled = true
+effects = [{ modify = { stat = "wound-interval", by = -1 } }]
 
 [[quality]]
 id = "ork-poser"

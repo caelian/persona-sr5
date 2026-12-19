@@ -431,7 +431,7 @@ fn overview(
     }
     let karma = character.karma(rules);
     let (spent, available) = character.karma_budget(rules);
-    let d = character.derived();
+    let d = character.derived(rules);
     let initiative = |i: &Initiative| format!("{} + {}D6", i.base, i.dice);
     page.child(
         DescriptionList::new()

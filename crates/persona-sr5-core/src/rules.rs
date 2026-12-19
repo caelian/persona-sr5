@@ -175,7 +175,7 @@ pub enum Effect {
     },
     Modify {
         stat: Stat,
-        by: i32,
+        by: Amount,
     },
     /// The character picks one attribute; `then` applies to it via `"chosen"`.
     Choose {
@@ -185,9 +185,30 @@ pub enum Effect {
     /// Dice added to every pool of `pool`; with `when`, only under that condition.
     Dice {
         pool: PoolTarget,
-        by: i32,
+        by: Amount,
         when: Option<String>,
     },
+}
+
+/// A fixed amount, or one value per quality rating.
+#[derive(Debug, Deserialize)]
+#[serde(untagged)]
+pub enum Amount {
+    Flat(i32),
+    PerRating(Vec<i32>),
+}
+
+impl Amount {
+    /// The value at the pick's rating; a granted quality has none and takes the first.
+    pub fn at(&self, rating: Option<u8>) -> i32 {
+        match self {
+            Amount::Flat(by) => *by,
+            Amount::PerRating(by) => {
+                let index = usize::from(rating.unwrap_or(1).max(1)) - 1;
+                by.get(index).or(by.last()).copied().unwrap_or(0)
+            }
+        }
+    }
 }
 
 #[derive(Debug, Deserialize)]
@@ -225,12 +246,21 @@ pub struct Condition {
     pub id: String,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Stat {
     AttributeMax(AttributeRef),
     /// Free native languages at creation.
     NativeLanguages,
+    /// Damage Overflow boxes (Core p.101).
+    Overflow,
+    BiofeedbackFiltering,
+    Reach,
+    Armor,
+    /// Boxes of damage per -1 wound modifier (Core p.169).
+    WoundInterval,
+    /// Damage boxes not counted for wound modifiers.
+    WoundBoxesIgnored,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -589,14 +619,20 @@ impl Rules {
         let metatypes = self
             .metatypes
             .iter()
-            .map(|m| ("metatypes.toml", &m.id, &m.effects, None));
-        let qualities = self
-            .qualities
-            .iter()
-            .map(|q| ("qualities.toml", &q.id, &q.effects, q.requires.as_ref()));
-        for (file, id, effects, requires) in metatypes.chain(qualities) {
+            .map(|m| ("metatypes.toml", &m.id, &m.effects, None, 0));
+        let qualities = self.qualities.iter().map(|q| {
+            let requires = q.requires.as_ref();
+            (
+                "qualities.toml",
+                &q.id,
+                &q.effects,
+                requires,
+                q.ratings.len(),
+            )
+        });
+        for (file, id, effects, requires, ratings) in metatypes.chain(qualities) {
             let mut problems = Vec::new();
-            effect_problems(effects, false, &index, &mut problems);
+            effect_problems(effects, false, ratings, &index, &mut problems);
             if let Some(requires) = requires {
                 requirement_problems(requires, &index, &mut problems);
             }
@@ -754,8 +790,24 @@ fn require(index: &Index, category: &str, id: &str, problems: &mut Vec<String>) 
     }
 }
 
-fn effect_problems(effects: &[Effect], in_choose: bool, index: &Index, problems: &mut Vec<String>) {
+/// `ratings` is the entry's rating count, 0 when it has none.
+fn effect_problems(
+    effects: &[Effect],
+    in_choose: bool,
+    ratings: usize,
+    index: &Index,
+    problems: &mut Vec<String>,
+) {
     for effect in effects {
+        if let Effect::Modify { by, .. } | Effect::Dice { by, .. } = effect
+            && let Amount::PerRating(by) = by
+            && by.len() != ratings
+        {
+            problems.push(match ratings {
+                0 => "a value per rating needs `ratings`".to_owned(),
+                n => format!("{} values for {n} ratings", by.len()),
+            });
+        }
         match effect {
             Effect::Grant { quality } => require(index, "qualities", quality, problems),
             Effect::Modify {
@@ -767,7 +819,7 @@ fn effect_problems(effects: &[Effect], in_choose: bool, index: &Index, problems:
                 if attribute.is_empty() {
                     problems.push("`choose` lists no attributes".to_owned());
                 }
-                effect_problems(then, true, index, problems);
+                effect_problems(then, true, ratings, index, problems);
             }
             Effect::Dice { pool, when, .. } => {
                 if let PoolTarget::Skill(id) = pool {
@@ -932,7 +984,7 @@ mod tests {
             (5, 10)
         );
         assert!(troll.unmodelled);
-        assert!(find(&rules.qualities, "reach").unmodelled);
+        assert!(find(&rules.qualities, "pathogen-toxin-resistance").unmodelled);
 
         let skill = find(&rules.skills, "aeronautics-mechanic");
         assert_eq!(skill.attribute, Attribute::Logic);
@@ -947,7 +999,7 @@ mod tests {
             then[0],
             Effect::Modify {
                 stat: Stat::AttributeMax(AttributeRef::Chosen),
-                by: 1
+                by: Amount::Flat(1)
             }
         ));
         let lucky = find(&rules.qualities, "lucky");
@@ -955,7 +1007,7 @@ mod tests {
             lucky.effects[0],
             Effect::Modify {
                 stat: Stat::AttributeMax(AttributeRef::Fixed(Attribute::Edge)),
-                by: 1
+                by: Amount::Flat(1)
             }
         ));
         assert!(matches!(&lucky.requires, Some(Requirement::Not(_))));
@@ -1209,6 +1261,33 @@ mod tests {
     }
 
     #[test]
+    fn per_rating_amounts() {
+        let rules = Rules::from_files(data()).unwrap_or_else(|e| panic!("{e:#?}"));
+        assert!(matches!(
+            &find(&rules.qualities, "will-to-live").effects[0],
+            Effect::Modify { stat: Stat::Overflow, by: Amount::PerRating(by) } if by == &[1, 2, 3]
+        ));
+        assert_eq!(Amount::PerRating(vec![1, 2, 3]).at(Some(2)), 2);
+        assert_eq!(Amount::PerRating(vec![1, 2, 3]).at(None), 1);
+
+        let by = "effects = [{ modify = { stat = \"reach\", by = [1, 2] } }]\n";
+        let mut files = data();
+        append(&mut files, "qualities.toml", QUALITY);
+        append(&mut files, "qualities.toml", by);
+        assert_error(
+            files,
+            "qualities.toml",
+            Some("x"),
+            "a value per rating needs `ratings`",
+        );
+        let mut files = data();
+        append(&mut files, "qualities.toml", QUALITY);
+        append(&mut files, "qualities.toml", "ratings = [1, 2, 3]\n");
+        append(&mut files, "qualities.toml", by);
+        assert_error(files, "qualities.toml", Some("x"), "2 values for 3 ratings");
+    }
+
+    #[test]
     fn dice_effects() {
         let dice = concat!(
             "effects = [\n",
@@ -1239,14 +1318,14 @@ mod tests {
         let rules = Rules::from_files(files.clone()).unwrap_or_else(|e| panic!("{e:#?}"));
         assert!(matches!(
             &find(&rules.qualities, "x").effects[0],
-            Effect::Dice { pool: PoolTarget::Skill(s), by: 2, when: Some(w) }
+            Effect::Dice { pool: PoolTarget::Skill(s), by: Amount::Flat(2), when: Some(w) }
                 if s == "sneaking" && w == "in-rain"
         ));
         assert!(matches!(
             &find(&rules.qualities, "x").effects[1],
             Effect::Dice {
                 pool: PoolTarget::Attribute(Attribute::Agility),
-                by: 1,
+                by: Amount::Flat(1),
                 when: None
             }
         ));

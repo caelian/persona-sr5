@@ -1399,53 +1399,62 @@ impl Character {
 
     /// Free native languages: the creation base plus quality effects.
     pub fn native_languages_max(&self, rules: &Rules) -> u8 {
-        let bonus = self.modifier(rules, |stat, _| matches!(stat, Stat::NativeLanguages));
-        (i32::from(rules.creation.native_languages) + bonus).clamp(0, 255) as u8
+        self.stat(
+            rules,
+            rules.creation.native_languages,
+            Stat::NativeLanguages,
+        )
+    }
+
+    /// `base` plus the `modify` effects on `wanted`.
+    fn stat(&self, rules: &Rules, base: u8, wanted: Stat) -> u8 {
+        let bonus = self.modifier(rules, |stat, _| *stat == wanted);
+        (i32::from(base) + bonus).clamp(0, 255) as u8
     }
 
     /// Sum of the `modify` effects whose stat `applies`, given the pick's chosen attribute.
     fn modifier(&self, rules: &Rules, applies: impl Fn(&Stat, Option<Attribute>) -> bool) -> i32 {
         let mut bonus = 0;
-        self.each_effect(rules, |effect, chosen| {
+        self.each_effect(rules, |effect, chosen, rating| {
             if let Effect::Modify { stat, by } = effect
                 && applies(stat, chosen)
             {
-                bonus += by;
+                bonus += by.at(rating);
             }
         });
         bonus
     }
 
     /// Visits the `modify` and `dice` effects of the metatype and the picked and
-    /// granted qualities, with the pick's chosen attribute.
+    /// granted qualities, with the pick's chosen attribute and rating.
     fn each_effect<'a>(
         &self,
         rules: &'a Rules,
-        mut visit: impl FnMut(&'a Effect, Option<Attribute>),
+        mut visit: impl FnMut(&'a Effect, Option<Attribute>, Option<u8>),
     ) {
         let quality = |id: &str| rules.qualities.iter().find(|q| q.id == id);
-        let mut pending: Vec<(&[Effect], Option<Attribute>)> = rules
+        let mut pending: Vec<(&[Effect], Option<Attribute>, Option<u8>)> = rules
             .metatypes
             .iter()
             .filter(|m| m.id == self.metatype)
-            .map(|m| (m.effects.as_slice(), None))
+            .map(|m| (m.effects.as_slice(), None, None))
             .collect();
         for pick in &self.qualities {
             if let Some(q) = quality(&pick.id) {
-                pending.push((&q.effects, pick.attribute));
+                pending.push((&q.effects, pick.attribute, pick.rating));
             }
         }
         let mut granted = BTreeSet::new();
-        while let Some((effects, chosen)) = pending.pop() {
+        while let Some((effects, chosen, rating)) = pending.pop() {
             for effect in effects {
                 match effect {
                     Effect::Grant { quality: id } => {
                         if let Some(q) = quality(id).filter(|_| granted.insert(id)) {
-                            pending.push((&q.effects, None));
+                            pending.push((&q.effects, None, None));
                         }
                     }
-                    Effect::Choose { then, .. } => pending.push((then, chosen)),
-                    Effect::Modify { .. } | Effect::Dice { .. } => visit(effect, chosen),
+                    Effect::Choose { then, .. } => pending.push((then, chosen, rating)),
+                    Effect::Modify { .. } | Effect::Dice { .. } => visit(effect, chosen, rating),
                 }
             }
         }
@@ -1488,14 +1497,14 @@ impl Character {
             modifier: 0,
             conditional: Vec::new(),
         };
-        self.each_effect(rules, |effect, _| match effect {
+        self.each_effect(rules, |effect, _, rating| match effect {
             Effect::Dice {
                 pool: target,
                 by,
                 when,
             } if applies(target) => match when {
-                Some(condition) => pool.conditional.push((condition.clone(), *by)),
-                None => pool.modifier += by,
+                Some(condition) => pool.conditional.push((condition.clone(), by.at(rating))),
+                None => pool.modifier += by.at(rating),
             },
             _ => {}
         });
@@ -1506,9 +1515,11 @@ impl Character {
         self.attributes.get(&attribute).copied().unwrap_or(0)
     }
 
-    /// Core p.101, p.152 and p.162, from the final natural ratings.
-    pub fn derived(&self) -> Derived {
+    /// Core p.101, p.152, p.162 and p.169, from the final natural ratings and the
+    /// metatype and quality effects.
+    pub fn derived(&self, rules: &Rules) -> Derived {
         let a = |attribute| self.attribute(attribute);
+        let stat = |base, wanted| self.stat(rules, base, wanted);
         let test = |t: Test| t.attributes().into_iter().map(a).sum();
         let (bod, rea, stg, wil) = (
             a(Attribute::Body),
@@ -1537,7 +1548,7 @@ impl Character {
             social_limit: (cha * 2 + wil + essence).div_ceil(3),
             physical_monitor: bod.div_ceil(2) + 8,
             stun_monitor: wil.div_ceil(2) + 8,
-            overflow: bod,
+            overflow: stat(bod, Stat::Overflow),
             composure: test(Test::Composure),
             judge_intentions: test(Test::JudgeIntentions),
             memory: test(Test::Memory),
@@ -1545,6 +1556,12 @@ impl Character {
             carry: u16::from(stg) * 10,
             walk: a(Attribute::Agility) * 2,
             run: a(Attribute::Agility) * 4,
+            // ponytail: natural armor only; worn armor joins in stage 9.
+            armor: stat(0, Stat::Armor),
+            reach: stat(0, Stat::Reach),
+            biofeedback_filtering: stat(0, Stat::BiofeedbackFiltering),
+            wound_interval: stat(3, Stat::WoundInterval),
+            wound_boxes_ignored: stat(0, Stat::WoundBoxesIgnored),
         }
     }
 }
@@ -1569,6 +1586,13 @@ pub struct Derived {
     /// Meters per Combat Turn; the Sprint bonus is `Metatype::sprint_per_hit`.
     pub walk: u8,
     pub run: u8,
+    pub armor: u8,
+    pub reach: u8,
+    pub biofeedback_filtering: u8,
+    /// Damage boxes per -1 wound modifier.
+    pub wound_interval: u8,
+    /// Damage boxes not counted for wound modifiers.
+    pub wound_boxes_ignored: u8,
 }
 
 /// A test's dice before situational modifiers.
@@ -1694,6 +1718,7 @@ pub const NATURAL: [Attribute; 9] = [
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::rules::Amount;
 
     const PRIORITY: &str = r#"name = "Kyra"
 metatype = "elf"
@@ -3064,7 +3089,7 @@ rating = 2
         let mut rules = rules();
         let dice = |pool, by, when: Option<&str>| Effect::Dice {
             pool,
-            by,
+            by: Amount::Flat(by),
             when: when.map(str::to_owned),
         };
         let pistols = || PoolTarget::Skill("pistols".into());
@@ -3101,7 +3126,7 @@ rating = 2
         let mut rules = rules();
         let dice = |pool| Effect::Dice {
             pool,
-            by: 1,
+            by: Amount::Flat(1),
             when: None,
         };
         effects(&mut rules, "exceptional-attribute").extend([
@@ -3109,7 +3134,7 @@ rating = 2
             dice(PoolTarget::Attribute(Attribute::Charisma)),
         ]);
         let kyra = Character::from_toml(PRIORITY).unwrap();
-        let d = kyra.derived();
+        let d = kyra.derived(&rules);
         let pool = |t| {
             let p = kyra.test_pool(&rules, t);
             (p.base, p.modifier)
@@ -3487,6 +3512,27 @@ parts = [1, 0]
         );
     }
 
+    #[test]
+    fn derived_applies_quality_stats() {
+        let rules = rules();
+        let brick = Character::from_toml(BRICK).unwrap();
+        let plain = brick.derived(&rules);
+        // Troll traits; High Pain Tolerance 2.
+        assert_eq!((plain.reach, plain.armor), (1, 1));
+        assert_eq!((plain.wound_interval, plain.wound_boxes_ignored), (3, 2));
+        let picks = concat!(
+            "\n[[quality]]\nid = \"will-to-live\"\nrating = 2\n",
+            "\n[[quality]]\nid = \"low-pain-tolerance\"\n",
+            "\n[[quality]]\nid = \"natural-hardening\"\n",
+        );
+        let d = Character::from_toml(&format!("{BRICK}{picks}"))
+            .unwrap()
+            .derived(&rules);
+        assert_eq!(d.overflow, plain.overflow + 2);
+        assert_eq!((d.wound_interval, d.wound_boxes_ignored), (2, 2));
+        assert_eq!(d.biofeedback_filtering, 1);
+    }
+
     /// Mega Pulse, Core p.108; Resonance left out.
     #[test]
     fn derived_matches_core_sample() {
@@ -3511,7 +3557,7 @@ edge = 3
         )
         .unwrap();
         assert_eq!(
-            character.derived(),
+            character.derived(&rules()),
             Derived {
                 initiative: Initiative { base: 6, dice: 1 },
                 astral_initiative: Initiative { base: 8, dice: 2 },
@@ -3528,6 +3574,11 @@ edge = 3
                 carry: 30,
                 walk: 4,
                 run: 8,
+                armor: 0,
+                reach: 0,
+                biofeedback_filtering: 0,
+                wound_interval: 3,
+                wound_boxes_ignored: 0,
             }
         );
     }
