@@ -663,14 +663,8 @@ impl Character {
                 .map_or(0, u32::from);
         }
 
-        if let Some(metatype) = rules.metatypes.iter().find(|m| m.id == self.metatype) {
-            for (&attribute, &rating) in &self.attributes {
-                if let Some(range) = metatype.attributes.get(attribute) {
-                    let points = self.attribute_points.get(&attribute).copied().unwrap_or(0);
-                    karma.attributes +=
-                        steps(range.min.saturating_add(points), rating, rates.attribute);
-                }
-            }
+        for &attribute in self.attributes.keys() {
+            karma.attributes += self.attribute_karma(rules, attribute);
         }
 
         for pick in &self.skills {
@@ -760,6 +754,25 @@ impl Character {
             Requirement::Quality(id) => self.qualities.iter().any(|q| q.id == *id),
             Requirement::Metatype(id) => self.metatype == *id,
         }
+    }
+
+    /// Karma for one attribute's ranks above metatype minimum plus points.
+    pub fn attribute_karma(&self, rules: &Rules, attribute: Attribute) -> u32 {
+        let Some(range) = rules
+            .metatypes
+            .iter()
+            .find(|m| m.id == self.metatype)
+            .and_then(|m| m.attributes.get(attribute))
+        else {
+            return 0;
+        };
+        let rating = self.attributes.get(&attribute).copied().unwrap_or(0);
+        let points = self.attribute_points.get(&attribute).copied().unwrap_or(0);
+        steps(
+            range.min.saturating_add(points),
+            rating,
+            rules.point_buy.attribute,
+        )
     }
 
     /// Group ratings count for members that are not listed.
@@ -932,7 +945,7 @@ pub struct Initiative {
 }
 
 /// The attributes every metatype rates.
-const NATURAL: [Attribute; 9] = [
+pub const NATURAL: [Attribute; 9] = [
     Attribute::Body,
     Attribute::Agility,
     Attribute::Reaction,

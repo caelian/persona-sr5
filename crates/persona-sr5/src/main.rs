@@ -1,19 +1,22 @@
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 use std::sync::Arc;
 
 use gpui::{
     App, AppContext, AsyncWindowContext, Bounds, Context, Entity, FocusHandle, Hsla, Image,
     ImageFormat, InteractiveElement, IntoElement, Menu, MenuItem, ParentElement, PathPromptOptions,
-    PromptLevel, QuitMode, Render, StatefulInteractiveElement, Styled, TaskExt, WeakEntity, Window,
-    WindowBounds, WindowOptions, actions, div, img, px, size,
+    PromptLevel, QuitMode, Render, SharedString, StatefulInteractiveElement, Styled, TaskExt,
+    WeakEntity, Window, WindowBounds, WindowOptions, actions, div, img, px, size,
 };
 use gpui_component::{
-    ActiveTheme, GlobalState, Root, StyledExt, TitleBar, WindowExt,
-    description_list::DescriptionList, label::Label, menu::AppMenuBar, notification::Notification,
-    tab::TabBar,
+    ActiveTheme, Disableable, GlobalState, Root, Sizable, StyledExt, TitleBar, WindowExt,
+    button::Button, description_list::DescriptionList, label::Label, menu::AppMenuBar,
+    notification::Notification, tab::TabBar,
 };
-use persona_sr5_core::character::{Character, Creation, CreationReport, Initiative, Priorities};
-use persona_sr5_core::rules::Rules;
+use persona_sr5_core::character::{
+    Character, Creation, CreationReport, Initiative, NATURAL, Priorities,
+};
+use persona_sr5_core::rules::{Attribute, Rules};
 
 actions!(persona, [Open, Save, SaveAs, About]);
 
@@ -133,6 +136,14 @@ impl Persona {
         });
     }
 
+    fn edit(&mut self, cx: &mut Context<Self>, change: impl FnOnce(&mut Character)) {
+        if let Some(character) = &mut self.character {
+            change(character);
+            self.dirty = true;
+            cx.notify();
+        }
+    }
+
     /// Shows the file here, or in a new window when this one already holds a character.
     fn load(&mut self, path: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
         match read_character(&path) {
@@ -216,6 +227,7 @@ impl Render for Persona {
                     .children(["Overview", "Attributes", "Skills"]);
                 let page = match self.tab {
                     0 => overview(rules, character, cx).into_any_element(),
+                    1 => attributes(rules, character, cx).into_any_element(),
                     _ => Label::new("Not editable yet").into_any_element(),
                 };
                 div()
@@ -336,6 +348,121 @@ fn overview(rules: &Rules, character: &Character, cx: &App) -> impl IntoElement 
             .item("Lift / carry", format!("{} / {} kg", d.lift, d.carry), 1)
             .item("Walk / run", format!("{} / {} m", d.walk, d.run), 1),
     )
+}
+
+fn attributes(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> impl IntoElement {
+    let Some(metatype) = rules.metatypes.iter().find(|m| m.id == character.metatype) else {
+        return div().child(Label::new("Unknown metatype"));
+    };
+    let with_points = !matches!(character.creation, Creation::PointBuy { .. });
+    let cell = |width: f32| div().w(px(width));
+    let mut header = div()
+        .h_flex()
+        .font_semibold()
+        .child(cell(120.0).child("Attribute"))
+        .child(cell(120.0).child("Rating"));
+    if with_points {
+        header = header.child(cell(120.0).child("Points"));
+    }
+    let mut table = div()
+        .v_flex()
+        .gap_1()
+        .child(header.child(cell(80.0).child("Karma")));
+    for attribute in NATURAL {
+        let range = metatype.attributes.get(attribute).unwrap();
+        let rating = character
+            .attributes
+            .get(&attribute)
+            .copied()
+            .unwrap_or(range.min);
+        let points = character
+            .attribute_points
+            .get(&attribute)
+            .copied()
+            .unwrap_or(0);
+        let max = character
+            .attribute_max(rules, attribute)
+            .unwrap_or(range.max);
+        let min = range.min;
+        let mut row = div()
+            .h_flex()
+            .child(cell(120.0).child(format!("{attribute:?}")))
+            .child(cell(120.0).child(stepper(
+                format!("{attribute:?}-rating"),
+                rating,
+                min..=max,
+                cx,
+                move |c, rating| set_attribute(c, attribute, min, rating),
+            )));
+        if with_points {
+            row = row.child(cell(120.0).child(stepper(
+                format!("{attribute:?}-points"),
+                points,
+                0..=rating.saturating_sub(min),
+                cx,
+                move |c, points| set_points(c, attribute, points),
+            )));
+        }
+        table = table.child(
+            row.child(cell(80.0).child(character.attribute_karma(rules, attribute).to_string())),
+        );
+    }
+    table
+}
+
+/// Lowering a rating clamps its points; nothing else is adjusted.
+fn set_attribute(character: &mut Character, attribute: Attribute, min: u8, rating: u8) {
+    character.attributes.insert(attribute, rating);
+    let points = character
+        .attribute_points
+        .get(&attribute)
+        .copied()
+        .unwrap_or(0);
+    set_points(character, attribute, points.min(rating.saturating_sub(min)));
+}
+
+fn set_points(character: &mut Character, attribute: Attribute, points: u8) {
+    if points == 0 {
+        character.attribute_points.remove(&attribute);
+    } else {
+        character.attribute_points.insert(attribute, points);
+    }
+}
+
+/// `-` value `+`, each button disabled at its end of `range`.
+fn stepper(
+    id: String,
+    value: u8,
+    range: std::ops::RangeInclusive<u8>,
+    cx: &mut Context<Persona>,
+    set: impl Fn(&mut Character, u8) + 'static,
+) -> impl IntoElement {
+    let set = Rc::new(set);
+    let button = |label: &'static str, to: u8, enabled: bool, cx: &mut Context<Persona>| {
+        let set = set.clone();
+        Button::new(SharedString::from(format!("{id}{label}")))
+            .label(label)
+            .small()
+            .compact()
+            .disabled(!enabled)
+            .on_click(cx.listener(move |this, _, _, cx| this.edit(cx, |c| set(c, to))))
+    };
+    div()
+        .h_flex()
+        .gap_1()
+        .child(button(
+            "-",
+            value.saturating_sub(1),
+            value > *range.start(),
+            cx,
+        ))
+        .child(div().w(px(24.0)).text_center().child(value.to_string()))
+        .child(button(
+            "+",
+            value.saturating_add(1),
+            value < *range.end(),
+            cx,
+        ))
 }
 
 fn creation(creation: &Creation) -> String {
