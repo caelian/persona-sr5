@@ -166,6 +166,23 @@ pub enum Requirement {
     Metatype(String),
 }
 
+/// Karma point-buy rates; raising a rating costs new rating x its multiplier.
+#[derive(Debug, Default, Deserialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub struct PointBuy {
+    pub starting_karma: u16,
+    pub nuyen_per_karma: u32,
+    pub gear_karma_max: u16,
+    pub attribute: u16,
+    pub active_skill: u16,
+    pub skill_group: u16,
+    /// Also language skills.
+    pub knowledge_skill: u16,
+    pub specialization: u16,
+    /// Metatype id -> Karma.
+    pub metatype_karma: BTreeMap<String, u16>,
+}
+
 /// Language-specific text for one entry.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -192,6 +209,7 @@ pub struct Rules {
     pub skill_groups: Vec<SkillGroup>,
     pub skills: Vec<Skill>,
     pub qualities: Vec<Quality>,
+    pub point_buy: PointBuy,
     /// Language -> category (file stem) -> entry id -> text.
     pub texts: BTreeMap<String, BTreeMap<String, BTreeMap<String, Text>>>,
 }
@@ -223,6 +241,8 @@ impl fmt::Display for LoadError {
     }
 }
 
+const POINT_BUY: &str = "build/point-buy.toml";
+
 const CATEGORIES: [&str; 4] = ["metatypes", "skill-groups", "skills", "qualities"];
 
 /// (category, id) -> specialization ids.
@@ -250,6 +270,7 @@ impl Rules {
             skill_groups: list(&mut files, "skill-groups.toml", "skill-group", &mut errors),
             skills: list(&mut files, "skills.toml", "skill", &mut errors),
             qualities: list(&mut files, "qualities.toml", "quality", &mut errors),
+            point_buy: table(&mut files, POINT_BUY, &mut errors),
             texts: BTreeMap::new(),
         };
         for (file, content) in &files {
@@ -376,6 +397,20 @@ impl Rules {
             }
             report(errors, "qualities.toml", &q.id, problems);
         }
+        for id in self.point_buy.metatype_karma.keys() {
+            let mut problems = Vec::new();
+            require(&index, "metatypes", id, &mut problems);
+            report(errors, POINT_BUY, id, problems);
+        }
+        for m in &self.metatypes {
+            if !self.point_buy.metatype_karma.contains_key(&m.id) {
+                errors.push(LoadError::new(
+                    POINT_BUY,
+                    Some(&m.id),
+                    "no `metatype-karma`",
+                ));
+            }
+        }
 
         for (lang, categories) in &self.texts {
             for (category, entries) in categories {
@@ -501,6 +536,22 @@ fn list<T: DeserializeOwned + HasId>(
     entries
 }
 
+/// Parses `file`, which holds a single table.
+fn table<T: DeserializeOwned + Default>(
+    files: &mut BTreeMap<String, String>,
+    file: &str,
+    errors: &mut Vec<LoadError>,
+) -> T {
+    let Some(content) = files.remove(file) else {
+        errors.push(LoadError::new(file, None, "missing file"));
+        return T::default();
+    };
+    toml::from_str(&content).unwrap_or_else(|e| {
+        errors.push(LoadError::new(file, None, e.to_string()));
+        T::default()
+    })
+}
+
 fn read_tree(dir: &Path, prefix: &str, files: &mut BTreeMap<String, String>) -> io::Result<()> {
     for entry in fs::read_dir(dir)? {
         let entry = entry?;
@@ -600,6 +651,14 @@ mod tests {
 
         let aero = &rules.texts["en"]["skills"]["aeronautics-mechanic"];
         assert_eq!(aero.specializations["lta"], "LTA (blimp)");
+
+        let point_buy = &rules.point_buy;
+        assert_eq!(point_buy.starting_karma, 800);
+        assert_eq!(point_buy.gear_karma_max, 225);
+        assert_eq!(
+            ["human", "elf", "dwarf", "ork", "troll"].map(|id| point_buy.metatype_karma[id]),
+            [0, 40, 50, 50, 90]
+        );
     }
 
     #[test]
@@ -829,6 +888,26 @@ mod tests {
             Some("x"),
             "`choose` lists no attributes",
         );
+    }
+
+    #[test]
+    fn point_buy_for_unknown_metatype() {
+        let mut files = data();
+        append(&mut files, POINT_BUY, "nope = 10\n");
+        assert_error(
+            files,
+            POINT_BUY,
+            Some("nope"),
+            "`nope` not found in metatypes",
+        );
+    }
+
+    #[test]
+    fn metatype_without_point_buy_karma() {
+        let mut files = data();
+        let text = files[POINT_BUY].replace("troll = 90\n", "");
+        files.insert(POINT_BUY.into(), text);
+        assert_error(files, POINT_BUY, Some("troll"), "no `metatype-karma`");
     }
 
     #[test]

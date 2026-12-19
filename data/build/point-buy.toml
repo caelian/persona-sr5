@@ -1,0 +1,23 @@
+# Karma point-buy: Run Faster p.64, Schattenlaeufer p.147. Raising a rating
+# costs new rating x multiplier, as in Character Advancement (SR5 p.103-107).
+# Where the editions differ, the German one is followed (errata folded in):
+# - gear cap 225 Karma / 450,000 nuyen (EN: 235 Karma);
+# - the usual free knowledge/language skill points and contact Karma apply
+#   (EN does not say so);
+# - qualities cost their base Karma, not the advancement x 2.
+starting-karma = 800
+nuyen-per-karma = 2000
+gear-karma-max = 225
+attribute = 5
+active-skill = 2
+skill-group = 5
+# Also language skills.
+knowledge-skill = 1
+specialization = 7
+
+[metatype-karma]
+human = 0
+elf = 40
+dwarf = 50
+ork = 50
+troll = 90
