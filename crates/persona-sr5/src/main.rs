@@ -806,6 +806,8 @@ fn knowledge(
                 .child(cell(120.0).child("Points")),
         );
     let kinds: Vec<_> = KINDS.map(|k| (format!("{k:?}"), k)).to_vec();
+    let natives_full = character.knowledge.iter().filter(|k| k.native).count()
+        >= usize::from(character.native_languages_max(rules));
     for (i, (k, name)) in character.knowledge.iter().zip(names).enumerate() {
         let mut row = div()
             .h_flex()
@@ -823,6 +825,7 @@ fn knowledge(
             native = native.child(
                 Checkbox::new(SharedString::from(format!("knowledge-{i}-native")))
                     .checked(k.native)
+                    .disabled(!k.native && natives_full)
                     .on_click(move |&on, _, cx| {
                         entity.update(cx, |this, cx| {
                             this.edit(cx, |c| edit_knowledge(c, i, |k| k.native = on))
