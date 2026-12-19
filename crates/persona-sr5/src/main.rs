@@ -358,13 +358,16 @@ fn overview(
         Creation::Priority { level, priorities } => (PRIORITY, *level, Some(*priorities)),
         Creation::SumToTen { level, priorities } => (SUM_TO_TEN, *level, Some(*priorities)),
     };
-    let members: Vec<(String, String)> = rules
-        .skills
-        .iter()
-        .filter_map(|s| Some((s.group.clone()?, s.id.clone())))
-        .collect();
     let methods = [POINT_BUY, PRIORITY, SUM_TO_TEN]
-        .map(|m| (m.to_string(), m))
+        .map(|m| {
+            let action: MenuAction = Rc::new(move |this, _, cx| {
+                let rules = this.rules.clone();
+                if let Ok(rules) = &*rules {
+                    this.edit(cx, |c| set_method(rules, c, m));
+                }
+            });
+            (m.to_string(), action)
+        })
         .to_vec();
     let mut basics = DescriptionList::new()
         .columns(1)
@@ -382,9 +385,7 @@ fn overview(
         )
         .item(
             "Creation method",
-            select("method", method.into(), methods, cx, move |c, m| {
-                set_method(c, m, &members)
-            }),
+            menu("method", method.into(), methods, cx),
             1,
         );
     // Point-buy has neither play levels nor priorities.
@@ -1268,15 +1269,6 @@ const POINT_BUY: &str = "Point-buy";
 const PRIORITY: &str = "Priority";
 const SUM_TO_TEN: &str = "Sum to Ten";
 
-/// Used when leaving point-buy: unique letters, magic E (the only magic letter so far).
-const DEFAULT_PRIORITIES: Priorities = Priorities {
-    metatype: Priority::D,
-    attributes: Priority::A,
-    magic: Priority::E,
-    skills: Priority::B,
-    resources: Priority::C,
-};
-
 fn creation_parts(creation: &mut Creation) -> (&mut Option<Level>, Option<&mut Priorities>) {
     match creation {
         Creation::PointBuy { level } => (level, None),
@@ -1286,25 +1278,35 @@ fn creation_parts(creation: &mut Creation) -> (&mut Option<Level>, Option<&mut P
     }
 }
 
-/// Switching keeps level and priorities. Point-buy has no points, so entering it
-/// turns group ratings into member skill picks (`members`: group, skill) and drops
-/// attribute, skill and specialization points; ratings stay and are paid in Karma.
-fn set_method(c: &mut Character, method: &str, members: &[(String, String)]) {
-    let (level, priorities) = creation_parts(&mut c.creation);
-    let (level, priorities) = (*level, priorities.map_or(DEFAULT_PRIORITIES, |p| *p));
+/// Priority and Sum to Ten keep level and letters between each other; leaving
+/// point-buy picks the letters that cover the most Karma. Point-buy has no points,
+/// so entering it turns group ratings into member skill picks and drops attribute,
+/// skill and specialization points; ratings stay and are paid in Karma.
+fn set_method(rules: &Rules, c: &mut Character, method: &str) {
+    let (level, priorities) = match c.creation {
+        Creation::PointBuy { .. } => {
+            if method != POINT_BUY {
+                c.convert_from_point_buy(rules, method == SUM_TO_TEN);
+            }
+            return;
+        }
+        Creation::Priority { level, priorities } | Creation::SumToTen { level, priorities } => {
+            (level, priorities)
+        }
+    };
     c.creation = match method {
         PRIORITY => Creation::Priority { level, priorities },
         SUM_TO_TEN => Creation::SumToTen { level, priorities },
         _ => {
-            for (group, skill) in members {
-                if let Some(&rating) = c.skill_groups.get(group)
+            for skill in &rules.skills {
+                if let Some(&rating) = skill.group.as_ref().and_then(|g| c.skill_groups.get(g))
                     && !c
                         .skills
                         .iter()
-                        .any(|p| &p.id == skill && p.detail.is_none())
+                        .any(|p| p.id == skill.id && p.detail.is_none())
                 {
                     c.skills.push(SkillPick {
-                        id: skill.clone(),
+                        id: skill.id.clone(),
                         rating,
                         ..SkillPick::default()
                     });
