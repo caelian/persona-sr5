@@ -287,6 +287,9 @@ pub enum Test {
     ToxinResistance,
     /// Reaction + Intuition, threshold 3 (Core p.192, GRW p.192).
     Surprise,
+    /// Agility + Body (4) after a stressful encounter, for Unsteady Hands
+    /// (Core p.87, GRW p.91).
+    UnsteadyHands,
 }
 
 impl Test {
@@ -299,6 +302,7 @@ impl Test {
             Test::DamageResistance => &[Attribute::Body],
             Test::ToxinResistance => &[Attribute::Body, Attribute::Willpower],
             Test::Surprise => &[Attribute::Reaction, Attribute::Intuition],
+            Test::UnsteadyHands => &[Attribute::Agility, Attribute::Body],
         }
     }
 }

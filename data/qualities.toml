@@ -425,8 +425,6 @@ id = "unsteady-hands"
 kind = "negative"
 karma = 7
 effects = [{ dice = { pool = { attribute = "agility" }, by = -2, when = "unsteady-hands-episode" } }]
-# The episode test, Agility + Body (4), after a stressful encounter.
-unmodelled = true
 
 [[quality]]
 id = "weak-immune-system"

@@ -3263,6 +3263,8 @@ rating = 2
         assert_eq!(pool(&mild, "perception").conditional, vec![]);
         let surprise = mild.test_pool(&rules, Test::Surprise);
         assert_eq!(surprise.conditional, exposure(-2));
+        // Agility 1 + Body 7.
+        assert_eq!(mild.test_pool(&rules, Test::UnsteadyHands).base, 8);
         assert_eq!(mild.situational_dice(&rules), vec![attack(-1)]);
         let armorer = pool(&mild, "armorer");
         let juryrigging = Some("juryrigging".to_owned());
