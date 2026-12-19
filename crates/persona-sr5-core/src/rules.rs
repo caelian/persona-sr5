@@ -313,6 +313,18 @@ pub struct FreeChoice {
     pub groups: Vec<String>,
 }
 
+impl FreeChoice {
+    /// Whether `skill` passes the category and group filter of a skill choice.
+    pub fn allows(&self, skill: &Skill) -> bool {
+        self.category.is_none_or(|k| k == skill.category)
+            && (self.groups.is_empty()
+                || skill
+                    .group
+                    .as_ref()
+                    .is_some_and(|g| self.groups.contains(g)))
+    }
+}
+
 /// Language-specific text for one entry.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]

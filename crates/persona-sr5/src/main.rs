@@ -22,7 +22,7 @@ use gpui_component::{
 };
 use persona_sr5_core::character::{
     Character, Contact, Creation, CreationReport, Initiative, KnowledgeKind, KnowledgePick,
-    LETTERS, Level, NATURAL, Priorities, Priority, SkillPick,
+    LETTERS, Level, Magic, NATURAL, Priorities, Priority, SkillPick,
 };
 use persona_sr5_core::rules::{Attribute, Rules, Skill, SkillCategory};
 
@@ -279,12 +279,13 @@ impl Render for Persona {
                         this.tab = *tab;
                         cx.notify();
                     }))
-                    .children(["Overview", "Attributes", "Skills", "Contacts"]);
+                    .children(["Overview", "Attributes", "Skills", "Contacts", "Magic"]);
                 let page = match self.tab {
                     0 => overview(rules, character, &self.name, cx).into_any_element(),
                     1 => attributes(rules, character, cx).into_any_element(),
                     2 => skills(rules, character, &self.knowledge_names, cx).into_any_element(),
-                    _ => contacts(rules, character, &self.contact_names, cx).into_any_element(),
+                    3 => contacts(rules, character, &self.contact_names, cx).into_any_element(),
+                    _ => magic(rules, character, cx).into_any_element(),
                 };
                 div()
                     .v_flex()
@@ -355,15 +356,7 @@ fn overview(
         Creation::SumToTen { level, priorities } => (SUM_TO_TEN, *level, Some(*priorities)),
     };
     let methods = [POINT_BUY, PRIORITY, SUM_TO_TEN]
-        .map(|m| {
-            let action: MenuAction = Rc::new(move |this, _, cx| {
-                let rules = this.rules.clone();
-                if let Ok(rules) = &*rules {
-                    this.edit(cx, |c| set_method(rules, c, m));
-                }
-            });
-            (m.to_string(), action)
-        })
+        .map(|m| (m.to_string(), rules_action(move |r, c| set_method(r, c, m))))
         .to_vec();
     let mut basics = DescriptionList::new()
         .columns(1)
@@ -403,21 +396,21 @@ fn overview(
             ("Skills", |p| &mut p.skills),
             ("Resources", |p| &mut p.resources),
         ];
-        let letters = LETTERS.map(|p| (format!("{p:?}"), p)).to_vec();
         let mut row = div().h_flex().gap_2();
         for (label, field) in fields {
             let mut copy = priorities;
             let current = *field(&mut copy);
-            row = row.child(label).child(select(
+            let letters = LETTERS
+                .map(|letter| {
+                    let action = rules_action(move |r, c| set_priority(r, c, field, letter));
+                    (format!("{letter:?}"), action)
+                })
+                .to_vec();
+            row = row.child(label).child(menu(
                 format!("priority-{label}"),
                 format!("{current:?}"),
-                letters.clone(),
+                letters,
                 cx,
-                move |c, letter| {
-                    if let (_, Some(p)) = creation_parts(&mut c.creation) {
-                        *field(p) = letter;
-                    }
-                },
             ));
         }
         basics = basics
@@ -444,6 +437,7 @@ fn overview(
         DescriptionList::new()
             .columns(2)
             .item("Metatype Karma", karma.metatype.to_string(), 1)
+            .item("Magic type", karma.magic_type.to_string(), 1)
             .item("Attributes", karma.attributes.to_string(), 1)
             .item("Active skills", karma.active_skills.to_string(), 1)
             .item("Specializations", karma.specializations.to_string(), 1)
@@ -962,6 +956,134 @@ fn edit_knowledge(character: &mut Character, i: usize, change: impl FnOnce(&mut 
     }
 }
 
+/// Magic type, aspect and what the magic priority gives for free.
+fn magic(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> impl IntoElement {
+    let name = |category: &str, id: &str| display_name(rules, category, id);
+    let types = std::iter::once(("None".to_string(), None))
+        .chain(
+            rules
+                .magic_types
+                .iter()
+                .map(|t| (name("magic-types", &t.id), Some(t.id.clone()))),
+        )
+        .map(|(label, id)| {
+            let action = rules_action(move |r, c| set_magic_type(r, c, id.clone()));
+            (label, action)
+        })
+        .collect();
+    let current = character.magic.as_ref();
+    let mut list = DescriptionList::new().columns(1).item(
+        "Magic type",
+        menu(
+            "magic-type",
+            current.map_or("None".to_string(), |m| name("magic-types", &m.kind)),
+            types,
+            cx,
+        ),
+        1,
+    );
+    let Some(magic) = current else {
+        return div().v_flex().gap_4().child(list);
+    };
+    let kind = rules.magic_types.iter().find(|t| t.id == magic.kind);
+    if let Some(kind) = kind.filter(|k| !k.aspects.is_empty()) {
+        let aspects = kind
+            .aspects
+            .iter()
+            .map(|a| {
+                let aspect = a.clone();
+                let action = rules_action(move |r, c| {
+                    if let Some(m) = &mut c.magic {
+                        m.aspect = Some(aspect.clone());
+                    }
+                    fit_magic(r, c);
+                });
+                (name("skill-groups", a), action)
+            })
+            .collect();
+        let label = magic
+            .aspect
+            .as_ref()
+            .map_or("None".to_string(), |a| name("skill-groups", a));
+        list = list.item("Aspect", menu("aspect", label, aspects, cx), 1);
+    }
+    let option = character.magic_option(rules);
+    if let Some(o) = option {
+        if o.spells > 0 {
+            list = list.item(
+                "Free spells, rituals, preparations",
+                o.spells.to_string(),
+                1,
+            );
+        }
+        if o.complex_forms > 0 {
+            list = list.item("Free complex forms", o.complex_forms.to_string(), 1);
+        }
+    }
+    if let Some(aspect) = &magic.aspect {
+        let free = character.free_group_rating(rules, aspect);
+        if free > 0 {
+            let group = format!("{} {free}", name("skill-groups", aspect));
+            list = list.item("Free skill group", group, 1);
+        }
+    }
+    let page = div().v_flex().gap_4().child(list);
+    let Some(choice) = option.and_then(|o| o.free_skills.as_ref()) else {
+        return page;
+    };
+    let mut section = div()
+        .v_flex()
+        .gap_1()
+        .child(div().font_semibold().child(format!(
+            "Free skills ({} of {}) at rating {}",
+            magic.free_skills.len(),
+            choice.count,
+            choice.rating
+        )));
+    for (i, id) in magic.free_skills.iter().enumerate() {
+        section = section.child(
+            div()
+                .h_flex()
+                .child(cell(200.0).child(name("skills", id)))
+                .child(remove_button(
+                    format!("free-skill-{i}-remove"),
+                    cx,
+                    move |this, cx| {
+                        this.edit(cx, |c| {
+                            if let Some(m) = &mut c.magic {
+                                m.free_skills.remove(i);
+                            }
+                        })
+                    },
+                )),
+        );
+    }
+    // A free skill names one pick, so an exotic skill needs exactly one detail.
+    let free = choice.rating;
+    let candidates: Vec<_> = rules
+        .skills
+        .iter()
+        .filter(|s| {
+            character.free_skill_allowed(rules, &s.id)
+                && (!s.specific || character.skills.iter().filter(|p| p.id == s.id).count() == 1)
+        })
+        .map(|s| {
+            let rating = free.max(character.skill_rating(rules, &s.id, None));
+            (name("skills", &s.id), (s.id.clone(), rating))
+        })
+        .collect();
+    if !candidates.is_empty() {
+        section = section.child(div().h_flex().child(select(
+            "free-skill-add",
+            "Add free skill".to_string(),
+            candidates,
+            cx,
+            move |c, (id, rating)| add_free_skill(c, id, rating, free),
+        )));
+    }
+    page.child(section)
+}
+
 /// Connection and Loyalty together stay within the creation limit.
 fn contacts(
     rules: &Rules,
@@ -1296,7 +1418,11 @@ fn set_method(rules: &Rules, c: &mut Character, method: &str) {
         SUM_TO_TEN => Creation::SumToTen { level, priorities },
         _ => {
             for skill in &rules.skills {
-                if let Some(&rating) = skill.group.as_ref().and_then(|g| c.skill_groups.get(g))
+                let rating = skill.group.as_ref().map_or(0, |g| {
+                    let bought = c.skill_groups.get(g).copied().unwrap_or(0);
+                    bought.max(c.free_group_rating(rules, g))
+                });
+                if rating > 0
                     && !c
                         .skills
                         .iter()
@@ -1315,9 +1441,119 @@ fn set_method(rules: &Rules, c: &mut Character, method: &str) {
                 pick.points = 0;
                 pick.specialization_points = 0;
             }
+            if let Some(m) = &mut c.magic {
+                m.free_skills.clear();
+            }
             Creation::PointBuy { level: None }
         }
     };
+    fit_magic(rules, c);
+}
+
+/// A new magic letter brings a new magic option, whose free skills are chosen anew.
+fn set_priority(rules: &Rules, c: &mut Character, field: PriorityField, letter: Priority) {
+    let (_, Some(p)) = creation_parts(&mut c.creation) else {
+        return;
+    };
+    let magic = p.magic;
+    *field(p) = letter;
+    if p.magic != magic
+        && let Some(m) = &mut c.magic
+    {
+        m.free_skills.clear();
+    }
+    fit_magic(rules, c);
+}
+
+/// A new type keeps an aspect it allows, else takes its first, and starts without
+/// free skills.
+fn set_magic_type(rules: &Rules, c: &mut Character, kind: Option<String>) {
+    if c.magic.as_ref().map(|m| &m.kind) == kind.as_ref() {
+        return;
+    }
+    let kind = kind.and_then(|id| rules.magic_types.iter().find(|t| t.id == id));
+    c.magic = kind.map(|k| Magic {
+        kind: k.id.clone(),
+        aspect: c
+            .magic
+            .as_ref()
+            .and_then(|m| m.aspect.clone())
+            .filter(|a| k.aspects.contains(a))
+            .or_else(|| k.aspects.first().cloned()),
+        free_skills: Vec::new(),
+    });
+    fit_magic(rules, c);
+}
+
+/// Keeps `check` clean after the magic type, aspect, magic priority or method
+/// changed: only the type's special attribute stays, raised to its start, with
+/// no more points than ranks above the start, and a bought aspect group does not
+/// fall below its free rating.
+fn fit_magic(rules: &Rules, c: &mut Character) {
+    let attribute = c
+        .magic
+        .as_ref()
+        .and_then(|m| rules.magic_types.iter().find(|t| t.id == m.kind))
+        .map(|t| t.attribute);
+    for a in [Attribute::Magic, Attribute::Resonance] {
+        if attribute != Some(a) {
+            c.attributes.remove(&a);
+            c.attribute_points.remove(&a);
+        }
+    }
+    let Some(attribute) = attribute else {
+        return;
+    };
+    // A type the magic priority doesn't offer has no start; the report says so.
+    let start = c
+        .magic_start(rules)
+        .map_or(rules.point_buy.magic_type_rating, |(_, s)| s);
+    let rating = c
+        .attributes
+        .get(&attribute)
+        .map_or(start, |&r| r.max(start));
+    c.attributes.insert(attribute, rating);
+    let points = c.attribute_points.get(&attribute).copied().unwrap_or(0);
+    set_or_remove(
+        &mut c.attribute_points,
+        attribute,
+        points.min(rating.saturating_sub(start)),
+    );
+    if let Some(aspect) = c.magic.as_ref().and_then(|m| m.aspect.clone()) {
+        let free = c.free_group_rating(rules, &aspect);
+        if c.skill_groups.get(&aspect).is_some_and(|&r| r < free) {
+            c.skill_groups.remove(&aspect);
+        }
+    }
+}
+
+/// The skill's pick rises to `rating` at least; its points stay within the ranks
+/// above the free rating.
+fn add_free_skill(c: &mut Character, id: String, rating: u8, free: u8) {
+    match c.skills.iter_mut().find(|p| p.id == id) {
+        Some(p) => {
+            p.rating = p.rating.max(rating);
+            p.points = p.points.min(p.rating - free);
+        }
+        None => c.skills.push(SkillPick {
+            id: id.clone(),
+            rating,
+            ..SkillPick::default()
+        }),
+    }
+    if let Some(m) = &mut c.magic {
+        m.free_skills.push(id);
+    }
+}
+
+/// A menu action that edits the character with the rules at hand.
+fn rules_action(set: impl Fn(&Rules, &mut Character) + 'static) -> MenuAction {
+    Rc::new(move |this, _, cx| {
+        let rules = this.rules.clone();
+        if let Ok(rules) = &*rules {
+            this.edit(cx, |c| set(rules, c));
+        }
+    })
 }
 
 fn messages(title: &str, lines: &[String], color: Hsla) -> impl IntoElement {
