@@ -419,6 +419,14 @@ impl Character {
             if pick.rating > skill_max {
                 errors.push(format!("{}: above {skill_max}", pick.label()));
             }
+            // Core p.89 + p.129 / GRW p.72 + p.129, also for Karma in step seven. RF and
+            // SL-DE are silent, so point-buy follows the general rule (user, 2026-12-19).
+            if pick.specializations.len() + pick.custom_specializations.len() > 1 {
+                errors.push(format!(
+                    "{}: only one specialization at creation",
+                    pick.label()
+                ));
+            }
         }
 
         for pick in &self.qualities {
@@ -941,7 +949,6 @@ id = "pistols"
 rating = 6
 points = 6
 specializations = ["semi-automatics"]
-custom-specializations = ["Ares Predator"]
 specialization-points = 1
 
 [[skill]]
@@ -954,6 +961,7 @@ points = 1
 id = "perception"
 rating = 6
 points = 6
+specializations = ["visual"]
 
 [[skill]]
 id = "etiquette"
@@ -1388,6 +1396,12 @@ rating = 2
             "athletics = 7",
             "skill group `athletics`: above 6",
         );
+        assert_creation(
+            &rules,
+            "specialization-points = 1",
+            "custom-specializations = [\"Ares Predator\"]\nspecialization-points = 1",
+            "skill `pistols`: only one specialization at creation",
+        );
     }
 
     #[test]
@@ -1738,7 +1752,7 @@ rating = 2
                 metatype: 0,
                 attributes: 0,
                 active_skills: 0,
-                // Pistols' second specialization.
+                // Perception's, bought with Karma.
                 specializations: 7,
                 knowledge: 0,
                 contacts: 6,
@@ -1769,6 +1783,7 @@ edge = 2
 [[skill]]
 id = "automatics"
 rating = 6
+specializations = ["assault-rifles"]
 
 [[skill]]
 id = "longarms"
@@ -1778,7 +1793,6 @@ rating = 5
 id = "pistols"
 rating = 5
 specializations = ["semi-automatics"]
-custom-specializations = ["Ares Predator"]
 
 [[skill]]
 id = "unarmed-combat"
