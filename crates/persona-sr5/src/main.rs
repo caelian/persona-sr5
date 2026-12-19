@@ -452,26 +452,50 @@ fn skills(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> im
             .map_or(id.to_string(), |t| t.name.clone())
     };
     let cell = |width: f32| div().w(px(width));
-    let mut page = div().v_flex().gap_1();
-    // Group ratings are bought with group points, so point-buy has none.
-    if with_points {
-        page = page.child(div().font_semibold().child("Skill groups"));
-        for group in &rules.skill_groups {
-            let id = group.id.clone();
+    let mut page = div()
+        .v_flex()
+        .gap_1()
+        .child(div().font_semibold().child("Skill groups"));
+    for group in &rules.skill_groups {
+        let id = group.id.clone();
+        let label = cell(200.0).child(name("skill-groups", &id));
+        let editor = if with_points {
             let rating = character.skill_groups.get(&id).copied().unwrap_or(0);
-            page = page.child(
-                div()
-                    .h_flex()
-                    .child(cell(200.0).child(name("skill-groups", &id)))
-                    .child(stepper(
-                        format!("group-{id}"),
-                        rating,
-                        0..=max,
-                        cx,
-                        move |c, rating| set_group(c, &id, rating),
-                    )),
-            );
-        }
+            stepper(
+                format!("group-{id}"),
+                rating,
+                0..=max,
+                cx,
+                move |c, rating| set_group(c, &id, rating),
+            )
+            .into_any_element()
+        } else {
+            // Point-buy has no group ratings: shift every member skill by one.
+            let members: Vec<String> = rules
+                .skills
+                .iter()
+                .filter(|s| s.group.as_ref() == Some(&id))
+                .map(|s| s.id.clone())
+                .collect();
+            let ratings = members
+                .iter()
+                .map(|m| character.skill_rating(rules, m, None));
+            let low = ratings.clone().min().unwrap_or(0);
+            let high = ratings.max().unwrap_or(0);
+            stepper(
+                format!("group-{id}"),
+                low,
+                0..=max.saturating_sub(high - low),
+                cx,
+                move |c, to| {
+                    for member in &members {
+                        edit_skill(c, member, 0, |p| p.rating = p.rating + to - low);
+                    }
+                },
+            )
+            .into_any_element()
+        };
+        page = page.child(div().h_flex().child(label).child(editor));
     }
     let mut header = div()
         .h_flex()
