@@ -546,36 +546,62 @@ impl Character {
             }
         }
 
-        if matches!(self.creation, Creation::PointBuy { .. }) {
-            if knowledge > free {
-                errors.push(format!(
-                    "knowledge: {knowledge} free points used, {free} available"
-                ));
-            }
+        if matches!(self.creation, Creation::PointBuy { .. }) && knowledge > free {
+            errors.push(format!(
+                "knowledge: {knowledge} free points used, {free} available"
+            ));
+        }
 
-            let rates = &rules.point_buy;
-            let free_contacts =
-                a(Attribute::Charisma) * u32::from(rates.contact_karma_per_charisma);
-            // ponytail: gear Karma joins the sum in stage 9.
-            let spent = i64::from(
-                karma.metatype
-                    + karma.attributes
-                    + karma.active_skills
-                    + karma.specializations
-                    + karma.knowledge
-                    + karma.contacts.saturating_sub(free_contacts)
-                    + karma.positive_qualities,
-            ) - i64::from(karma.negative_qualities);
-            let budget = i64::from(rates.starting_karma);
-            if spent > budget {
-                errors.push(format!("Karma: {spent} spent, {budget} available"));
-            } else if spent < budget {
-                // RF p.65 / SL-DE p.148: none carries over.
-                warnings.push(format!(
-                    "Karma: {} unspent, lost after creation",
-                    budget - spent
-                ));
+        let (budget, contact_rate, level) = match &self.creation {
+            Creation::PointBuy { .. } => {
+                let rates = &rules.point_buy;
+                (rates.starting_karma, rates.contact_karma_per_charisma, None)
             }
+            Creation::Priority { level, .. } | Creation::SumToTen { level, .. } => {
+                let level = &limits.level[&level.unwrap_or(Level::Standard)];
+                (
+                    level.starting_karma,
+                    level.contact_karma_per_charisma,
+                    Some(level),
+                )
+            }
+        };
+        let free_contacts = a(Attribute::Charisma) * u32::from(contact_rate);
+        // ponytail: gear Karma joins the sum in stage 9.
+        let spent = i64::from(
+            karma.metatype
+                + karma.attributes
+                + karma.active_skills
+                + karma.specializations
+                + karma.knowledge
+                + karma.contacts.saturating_sub(free_contacts)
+                + karma.positive_qualities,
+        ) - i64::from(karma.negative_qualities);
+        let budget = i64::from(budget);
+        let unspent = budget - spent;
+        if unspent < 0 {
+            errors.push(format!("Karma: {spent} spent, {budget} available"));
+        }
+        match level {
+            // RF p.65 / SL-DE p.148: none carries over.
+            None if unspent > 0 => {
+                warnings.push(format!("Karma: {unspent} unspent, lost after creation"));
+            }
+            Some(level) => {
+                let carry = i64::from(limits.karma_carry_over_max);
+                if unspent > carry {
+                    warnings.push(format!("Karma: {unspent} unspent, only {carry} carry over"));
+                }
+                let pool = budget + i64::from(karma.negative_qualities)
+                    - i64::from(karma.positive_qualities);
+                if pool > i64::from(level.karma_pool_max) {
+                    errors.push(format!(
+                        "Karma pool: {pool}, at most {} (starting + negative - positive qualities)",
+                        level.karma_pool_max
+                    ));
+                }
+            }
+            None => {}
         }
         CreationReport { errors, warnings }
     }
@@ -1305,6 +1331,16 @@ rating = 2
         );
     }
 
+    #[track_caller]
+    fn priority_report(rules: &Rules, edits: &[(&str, &str)]) -> CreationReport {
+        let mut text = PRIORITY.to_owned();
+        for (from, to) in edits {
+            assert!(text.contains(from), "no `{from}` in the fixture");
+            text = text.replacen(from, to, 1);
+        }
+        Character::from_toml(&text).unwrap().creation_report(rules)
+    }
+
     #[test]
     fn creation_passes_fixture() {
         let character = Character::from_toml(PRIORITY).unwrap();
@@ -1325,7 +1361,7 @@ rating = 2
         );
         assert_eq!(
             creation_errors(&rules, "agility = 6", "agility = 8"),
-            Vec::<String>::new()
+            ["Karma: 86 spent, 13 available"]
         );
         let two = "natural maximum: Body, Agility";
         let body_agility = "body = 3\nagility = 6";
@@ -1333,7 +1369,7 @@ rating = 2
         assert_creation(&rules, body_agility, "body = 6\nagility = 8", two);
         assert_eq!(
             creation_errors(&rules, "charisma = 4\nedge = 4", "charisma = 8\nedge = 6"),
-            Vec::<String>::new()
+            ["Karma: 196 spent, 13 available"]
         );
     }
 
@@ -1532,22 +1568,18 @@ rating = 2
     #[test]
     fn creation_priority_pools() {
         let rules = rules();
-        let report = |edits: &[(&str, &str)]| {
-            let mut text = PRIORITY.to_owned();
-            for (from, to) in edits {
-                assert!(text.contains(from), "no `{from}` in the fixture");
-                text = text.replacen(from, to, 1);
-            }
-            Character::from_toml(&text).unwrap().creation_report(&rules)
-        };
+        let report = |edits: &[(&str, &str)]| priority_report(&rules, edits);
         let errors = |edits: &[(&str, &str)]| report(edits).errors;
         let unarmed = "id = \"unarmed-combat\"\nrating = 5\npoints = 5";
-        let unarmed_3 = "id = \"unarmed-combat\"\nrating = 5\npoints = 4";
+        let unarmed_4 = "id = \"unarmed-combat\"\nrating = 4\npoints = 4";
         let gangs = "rating = 4\npoints = 4";
 
         // Elf at metatype C: 3 special attribute points.
         assert_eq!(
-            report(&[("edge = 3\n", "edge = 1\n")]),
+            report(&[
+                ("charisma = 4\nedge = 4", "charisma = 4\nedge = 2"),
+                ("edge = 3\n", "edge = 1\n"),
+            ]),
             CreationReport {
                 errors: vec![],
                 warnings: vec!["special attribute points: 2 unspent".to_owned()],
@@ -1561,11 +1593,14 @@ rating = 2
             ["special attribute points: 4 spent, 3 available"]
         );
         assert_eq!(
-            errors(&[("charisma = 1\n", "")]),
+            errors(&[
+                ("charisma = 4\nedge = 4", "charisma = 3\nedge = 4"),
+                ("charisma = 1\n", ""),
+            ]),
             ["attribute points: 23 spent, 24 available"]
         );
         assert_eq!(
-            errors(&[(unarmed, unarmed_3)]),
+            errors(&[(unarmed, unarmed_4)]),
             ["skill points: 35 spent, 36 available"]
         );
         assert_eq!(
@@ -1575,7 +1610,7 @@ rating = 2
 
         // Free knowledge points (INT 5 + LOG 3) x 2 = 16; more come from skill points.
         assert_eq!(
-            report(&[(gangs, "rating = 5\npoints = 5"), (unarmed, unarmed_3)]),
+            report(&[(gangs, "rating = 5\npoints = 5"), (unarmed, unarmed_4)]),
             CreationReport::default()
         );
         assert_eq!(
@@ -1594,7 +1629,7 @@ rating = 2
         // Core p.88-89: a bought group is not broken with points.
         let gymnastics = |pick: &str| {
             errors(&[
-                (unarmed, unarmed_3),
+                (unarmed, unarmed_4),
                 (
                     "[[knowledge]]",
                     &format!("[[skill]]\nid = \"gymnastics\"\n{pick}\n\n[[knowledge]]"),
@@ -1608,6 +1643,60 @@ rating = 2
                 "rating = 2\ncustom-specializations = [\"Parkour\"]\nspecialization-points = 1"
             ),
             broken
+        );
+    }
+
+    #[test]
+    fn creation_priority_karma() {
+        let rules = rules();
+        let report = |edits: &[(&str, &str)]| priority_report(&rules, edits);
+        let street = "level = \"street\"\n";
+        let exceptional = "id = \"exceptional-attribute\"\nattribute = \"agility\"";
+        let contact = "[[quality]]\nid = \"allergy\"";
+        let second_contact = "[[contact]]\nname = \"Fence\"\nconnection = 4\nloyalty = 3\n\n[[quality]]\nid = \"allergy\"";
+
+        // Street 13 Karma, spent 7 + 14 - 10 = 11 (contacts 6 within CHA 4 x 3): 2 carry over.
+        assert_eq!(report(&[]), CreationReport::default());
+        // Standard 25: 14 left.
+        assert_eq!(
+            report(&[(street, "")]).warnings,
+            ["Karma: 14 unspent, only 7 carry over"]
+        );
+        // First Aid 5 -> 6 for 12 Karma.
+        assert_eq!(
+            report(&[(
+                "id = \"first-aid\"\nrating = 5",
+                "id = \"first-aid\"\nrating = 6"
+            )])
+            .errors,
+            ["Karma: 23 spent, 13 available"]
+        );
+        // Contacts 13: 1 Karma beyond CHA 4 x 3 at street, none beyond x 6 at prime.
+        assert_eq!(
+            report(&[(contact, second_contact)]),
+            CreationReport::default()
+        );
+        assert_eq!(
+            report(&[(contact, second_contact), (street, "level = \"prime\"\n")]).warnings,
+            ["Karma: 24 unspent, only 7 carry over"]
+        );
+
+        // Street pool: 13 + 25 negative - positive <= 26.
+        let allergy = ("parts = [1, 0]", "parts = [1, 3]");
+        assert_eq!(
+            report(&[allergy, (exceptional, "id = \"first-impression\"")]).errors,
+            ["Karma pool: 27, at most 26 (starting + negative - positive qualities)"]
+        );
+        assert_eq!(
+            report(&[
+                allergy,
+                (
+                    exceptional,
+                    "id = \"human-looking\"\n\n[[quality]]\nid = \"double-jointed\""
+                ),
+            ])
+            .errors,
+            Vec::<String>::new()
         );
     }
 
