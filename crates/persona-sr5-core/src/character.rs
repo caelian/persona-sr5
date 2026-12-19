@@ -1,6 +1,7 @@
 //! A character file: the player's choices only. Derived values and Karma spent
 //! are always computed from these and the rules data.
 
+use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
@@ -664,6 +665,221 @@ impl Character {
         (spent, i64::from(budget))
     }
 
+    /// Switches a point-buy character to Priority or Sum to Ten: picks the letters
+    /// whose points cover the most of its Karma and writes those points. Magic
+    /// stays E; on a tie the better Resources letter wins. Other methods are left alone.
+    pub fn convert_from_point_buy(&mut self, rules: &Rules, sum_to_ten: bool) {
+        let Creation::PointBuy { level } = self.creation else {
+            return;
+        };
+        let row = |l: Priority| &rules.priority[&l];
+        let edge = self.attribute_items(rules, &[Attribute::Edge]);
+        let natural: Vec<_> = NATURAL
+            .into_iter()
+            .filter(|&a| a != Attribute::Edge)
+            .collect();
+        let attributes = self.attribute_items(rules, &natural);
+        let special = LETTERS.map(|l| {
+            let points = row(l).special_attribute_points.get(&self.metatype)?;
+            Some(knapsack(&edge, usize::from(*points)))
+        });
+        let attribute =
+            LETTERS.map(|l| knapsack(&attributes, usize::from(row(l).attribute_points)));
+        let skill =
+            LETTERS.map(|l| self.skill_plan(rules, row(l).skill_points, row(l).skill_group_points));
+
+        let magic = Priority::E;
+        let mut best: Option<((u32, Reverse<Priority>), Priorities)> = None;
+        for (m, a, s) in LETTERS.into_iter().flat_map(|m| {
+            LETTERS
+                .into_iter()
+                .flat_map(move |a| LETTERS.into_iter().map(move |s| (m, a, s)))
+        }) {
+            let resources = if sum_to_ten {
+                let cost: u8 = [m, a, s, magic]
+                    .map(|l| row(l).sum_to_ten_cost)
+                    .iter()
+                    .sum();
+                rules
+                    .creation
+                    .sum_to_ten_total
+                    .checked_sub(cost)
+                    .and_then(|rest| {
+                        LETTERS
+                            .into_iter()
+                            .find(|&l| row(l).sum_to_ten_cost == rest)
+                    })
+            } else {
+                let used = [m, a, s, magic];
+                let distinct = BTreeSet::from(used).len() == used.len();
+                LETTERS
+                    .into_iter()
+                    .find(|l| !used.contains(l))
+                    .filter(|_| distinct)
+            };
+            let (Some(resources), Some((meta, _))) = (resources, &special[m as usize]) else {
+                continue;
+            };
+            let value = meta + attribute[a as usize].0 + skill[s as usize].value;
+            let key = (value, Reverse(resources));
+            if best.as_ref().is_none_or(|(k, _)| key > *k) {
+                let priorities = Priorities {
+                    metatype: m,
+                    attributes: a,
+                    magic,
+                    skills: s,
+                    resources,
+                };
+                best = Some((key, priorities));
+            }
+        }
+        let Some((_, p)) = best else { return };
+
+        self.creation = match sum_to_ten {
+            false => Creation::Priority {
+                level,
+                priorities: p,
+            },
+            true => Creation::SumToTen {
+                level,
+                priorities: p,
+            },
+        };
+        let (_, edge_points) = special[p.metatype as usize]
+            .as_ref()
+            .expect("checked above");
+        let picks = natural.iter().zip(&attribute[p.attributes as usize].1);
+        self.attribute_points = picks
+            .chain([(&Attribute::Edge, &edge_points[0])])
+            .filter(|(_, n)| **n > 0)
+            .map(|(&a, &n)| (a, n as u8))
+            .collect();
+        let plan = &skill[p.skills as usize];
+        self.skill_groups = plan.groups.iter().cloned().collect();
+        for (pick, &(points, specialization_points)) in self.skills.iter_mut().zip(&plan.points) {
+            pick.points = points;
+            pick.specialization_points = specialization_points;
+        }
+        // Members at the group rating need no entry unless specialized.
+        self.skills.retain(|pick| {
+            let in_group = rules
+                .skills
+                .iter()
+                .find(|s| s.id == pick.id)
+                .and_then(|s| s.group.as_ref())
+                .and_then(|g| self.skill_groups.get(g));
+            !(pick.detail.is_none()
+                && in_group == Some(&pick.rating)
+                && pick.specializations.is_empty()
+                && pick.custom_specializations.is_empty())
+        });
+    }
+
+    /// Knapsack items for attribute points: option `p` puts `p` points on the
+    /// lowest ranks above the metatype minimum.
+    fn attribute_items(&self, rules: &Rules, attributes: &[Attribute]) -> Vec<Vec<(usize, u32)>> {
+        let metatype = rules.metatypes.iter().find(|m| m.id == self.metatype);
+        attributes
+            .iter()
+            .map(|&a| {
+                let min = metatype
+                    .and_then(|m| m.attributes.get(a))
+                    .map_or(0, |r| r.min);
+                let rating = self.attributes.get(&a).copied().unwrap_or(0).max(min);
+                (0..=rating - min)
+                    .map(|p| {
+                        (
+                            usize::from(p),
+                            steps(min, min + p, rules.point_buy.attribute),
+                        )
+                    })
+                    .collect()
+            })
+            .collect()
+    }
+
+    /// Skill and group points placed to save the most Karma at Priority rates.
+    /// A group is bought at its lowest member's rating, only when every member is listed.
+    fn skill_plan(&self, rules: &Rules, points: u16, group_points: u16) -> SkillPlan {
+        let rate = rules.point_buy.active_skill;
+        let candidates: Vec<(&str, u8)> = rules
+            .skill_groups
+            .iter()
+            .filter_map(|g| {
+                let ratings: Option<Vec<u8>> = rules
+                    .skills
+                    .iter()
+                    .filter(|s| s.group.as_ref() == Some(&g.id))
+                    .map(|s| {
+                        let pick = self
+                            .skills
+                            .iter()
+                            .find(|p| p.id == s.id && p.detail.is_none());
+                        pick.map(|p| p.rating)
+                    })
+                    .collect();
+                let lowest = ratings?.into_iter().min()?;
+                (lowest > 0).then_some((g.id.as_str(), lowest))
+            })
+            .collect();
+        let group_of = |pick: &SkillPick| {
+            let skill = rules.skills.iter().find(|s| s.id == pick.id)?;
+            skill.group.as_deref().filter(|_| pick.detail.is_none())
+        };
+
+        // ponytail: every subset of complete groups, 2^n; fine while n stays small.
+        let mut best = SkillPlan::default();
+        for mask in 0..1u32 << candidates.len() {
+            let bought: Vec<(&str, u8)> = (0..candidates.len())
+                .filter(|i| mask & 1 << i != 0)
+                .map(|i| candidates[i])
+                .collect();
+            let cost: u16 = bought.iter().map(|&(_, r)| u16::from(r)).sum();
+            if cost > group_points {
+                continue;
+            }
+            let mut value = 0;
+            let items: Vec<Vec<(usize, u32)>> = self
+                .skills
+                .iter()
+                .map(|pick| {
+                    if let Some(&(_, r)) = bought.iter().find(|(g, _)| Some(*g) == group_of(pick)) {
+                        value += steps(0, r, rate);
+                        return vec![(0, 0)];
+                    }
+                    let specs = pick.specializations.len() + pick.custom_specializations.len();
+                    (0..=pick.rating)
+                        .flat_map(|p| {
+                            (0..=specs).map(move |q| {
+                                let karma = steps(0, p, rate)
+                                    + q as u32 * u32::from(rules.point_buy.specialization);
+                                (usize::from(p) + q, karma)
+                            })
+                        })
+                        .collect()
+                })
+                .collect();
+            let (covered, options) = knapsack(&items, usize::from(points));
+            if mask == 0 || value + covered > best.value {
+                best = SkillPlan {
+                    value: value + covered,
+                    groups: bought.iter().map(|&(g, r)| (g.to_string(), r)).collect(),
+                    points: self
+                        .skills
+                        .iter()
+                        .zip(options)
+                        .map(|(pick, o)| {
+                            let specs =
+                                pick.specializations.len() + pick.custom_specializations.len() + 1;
+                            ((o / specs) as u8, (o % specs) as u8)
+                        })
+                        .collect(),
+                };
+            }
+        }
+        best
+    }
+
     /// The play level's rules; `None` for point-buy, which has no play levels.
     fn level_rules<'a>(&self, rules: &'a Rules) -> Option<&'a LevelRules> {
         match &self.creation {
@@ -970,6 +1186,56 @@ pub struct Karma {
     pub positive_qualities: u32,
     /// Karma gained.
     pub negative_qualities: u32,
+}
+
+const LETTERS: [Priority; 5] = [
+    Priority::A,
+    Priority::B,
+    Priority::C,
+    Priority::D,
+    Priority::E,
+];
+
+/// Where `Character::skill_plan` puts the points, and the Karma they cover.
+#[derive(Debug, Default)]
+struct SkillPlan {
+    value: u32,
+    /// Group id -> rating bought with group points.
+    groups: Vec<(String, u8)>,
+    /// (points, specialization points) per entry of `Character::skills`.
+    points: Vec<(u8, u8)>,
+}
+
+/// Multiple-choice knapsack: one (cost, value) option per item, total cost at
+/// most `budget`. Each item's first option must be (0, 0). Returns the best
+/// value and the chosen option index per item.
+fn knapsack(items: &[Vec<(usize, u32)>], budget: usize) -> (u32, Vec<usize>) {
+    let mut best = vec![vec![0; budget + 1]];
+    for options in items {
+        let prev = best.last().expect("starts non-empty");
+        let row = (0..=budget)
+            .map(|b| {
+                options
+                    .iter()
+                    .filter(|(cost, _)| *cost <= b)
+                    .map(|(cost, value)| prev[b - cost] + value)
+                    .max()
+                    .unwrap_or(0)
+            })
+            .collect();
+        best.push(row);
+    }
+    let mut b = budget;
+    let mut picks = vec![0; items.len()];
+    for (i, options) in items.iter().enumerate().rev() {
+        let o = options
+            .iter()
+            .position(|&(cost, value)| cost <= b && best[i][b - cost] + value == best[i + 1][b])
+            .expect("the (0, 0) option always fits");
+        picks[i] = o;
+        b -= options[o].0;
+    }
+    (best[items.len()][budget], picks)
 }
 
 /// Raising `from` to `to` at new rating x `rate` per step.
@@ -2056,6 +2322,140 @@ parts = [1, 0]
             "method = \"priority\"\npriorities = { metatype = \"A\", attributes = \"B\", magic = \"E\", skills = \"C\", resources = \"D\" }",
         );
         assert_eq!(active(&priority), 42 + 30 + 30 + 6);
+    }
+
+    const EXTRA_SKILLS: &str = "[[skill]]\nid = \"perception\"\nrating = 6\n\n\
+        [[skill]]\nid = \"sneaking\"\nrating = 6\n\n\
+        [[skill]]\nid = \"gymnastics\"\nrating = 6\n\n[[knowledge]]\nname = \"English\"";
+
+    fn converted(rules: &Rules, text: &str, sum_to_ten: bool) -> Character {
+        let mut character = Character::from_toml(text).unwrap();
+        character.convert_from_point_buy(rules, sum_to_ten);
+        assert_eq!(character.check(rules), Vec::<String>::new());
+        character
+    }
+
+    fn priorities(letters: [Priority; 4]) -> Priorities {
+        let [metatype, attributes, skills, resources] = letters;
+        Priorities {
+            metatype,
+            attributes,
+            magic: Priority::E,
+            skills,
+            resources,
+        }
+    }
+
+    fn points(character: &Character) -> Vec<(&str, u8, u8)> {
+        let skills = character.skills.iter();
+        skills
+            .map(|s| (s.id.as_str(), s.points, s.specialization_points))
+            .collect()
+    }
+
+    #[test]
+    fn convert_brick() {
+        use Priority::*;
+        let rules = rules();
+        // Covered Karma: Edge 2 = 10 (troll special points at A only), Body 6-7 = 65
+        // (any letter), skills 42 + 30 + 30 + 6 + two specs 14 = 122 (A-D; E's
+        // 18 points leave Unarmed Combat, 6). Best 197 with metatype A; on the
+        // tie the better Resources letter wins, then the first in A-E order.
+        let brick = converted(&rules, BRICK, false);
+        let p = priorities([A, C, D, B]);
+        assert_eq!(
+            brick.creation,
+            Creation::Priority {
+                level: None,
+                priorities: p
+            }
+        );
+        let attributes = [(Attribute::Body, 2), (Attribute::Edge, 1)];
+        assert_eq!(brick.attribute_points, BTreeMap::from(attributes));
+        assert!(brick.skill_groups.is_empty());
+        let skills = [
+            ("automatics", 6, 1),
+            ("longarms", 5, 0),
+            ("pistols", 5, 1),
+            ("unarmed-combat", 2, 0),
+        ];
+        assert_eq!(points(&brick), skills);
+        let karma = brick.karma(&rules);
+        assert_eq!(
+            karma.attributes + karma.active_skills + karma.specializations,
+            0
+        );
+
+        // Metatype A costs 4: Resources A needs attributes + skills to cost 2.
+        let brick = converted(&rules, BRICK, true);
+        let p = priorities([A, D, D, A]);
+        assert_eq!(
+            brick.creation,
+            Creation::SumToTen {
+                level: None,
+                priorities: p
+            }
+        );
+        assert_eq!(points(&brick), skills);
+
+        // Edge at minimum, 38 skill points: skills A covers all, B loses 6, so
+        // skills take A and the troll, at A or B only, takes B.
+        let busy = BRICK
+            .replace("edge = 2", "edge = 1")
+            .replace("[[knowledge]]\nname = \"English\"", EXTRA_SKILLS);
+        let busy = converted(&rules, &busy, false);
+        let p = priorities([B, D, A, C]);
+        assert_eq!(
+            busy.creation,
+            Creation::Priority {
+                level: None,
+                priorities: p
+            }
+        );
+    }
+
+    #[test]
+    fn convert_buys_complete_groups() {
+        use Priority::*;
+        let rules = rules();
+        // Firearms 5/5/5 without specs, 37 skill points: skills B (36 + 5 group
+        // points) covers all only with the group, A covers all without it.
+        // Metatype A for Edge, so skills B.
+        let text = BRICK
+            .replace(
+                "rating = 6\nspecializations = [\"assault-rifles\"]",
+                "rating = 5",
+            )
+            .replace(
+                "rating = 5\nspecializations = [\"semi-automatics\"]",
+                "rating = 5",
+            )
+            .replace(
+                "id = \"unarmed-combat\"\nrating = 2",
+                "id = \"unarmed-combat\"\nrating = 4",
+            )
+            .replace("[[knowledge]]\nname = \"English\"", EXTRA_SKILLS);
+        let c = converted(&rules, &text, false);
+        let p = priorities([A, D, B, C]);
+        assert_eq!(
+            c.creation,
+            Creation::Priority {
+                level: None,
+                priorities: p
+            }
+        );
+        assert_eq!(
+            c.skill_groups,
+            BTreeMap::from([("firearms".to_string(), 5)])
+        );
+        let skills = [
+            ("unarmed-combat", 4, 0),
+            ("perception", 6, 0),
+            ("sneaking", 6, 0),
+            ("gymnastics", 6, 0),
+        ];
+        assert_eq!(points(&c), skills);
+        assert_eq!(c.karma(&rules).active_skills, 0);
     }
 
     /// Mega Pulse, Core p.108; Resonance left out.
