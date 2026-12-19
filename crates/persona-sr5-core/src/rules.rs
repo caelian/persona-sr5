@@ -263,6 +263,38 @@ pub struct PriorityRow {
     /// Metatype id -> special attribute points; a metatype not listed is not
     /// available at this priority.
     pub special_attribute_points: BTreeMap<String, u16>,
+    /// Magic type id -> what it starts with; a type not listed is not
+    /// available at this priority.
+    #[serde(default)]
+    pub magic: BTreeMap<String, MagicOption>,
+}
+
+/// One entry of the Priority Table's Magic or Resonance column.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub struct MagicOption {
+    /// Magic or Resonance, as given by the magic type's attribute.
+    pub rating: u8,
+    pub free_skills: Option<FreeChoice>,
+    pub free_skill_groups: Option<FreeChoice>,
+    /// Spells, rituals and alchemical preparations combined.
+    #[serde(default)]
+    pub spells: u16,
+    #[serde(default)]
+    pub complex_forms: u16,
+}
+
+/// `count` distinct skills (or groups) at `rating`, free of points and Karma.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FreeChoice {
+    pub count: u8,
+    pub rating: u8,
+    /// Only skills of this category.
+    pub category: Option<SkillCategory>,
+    /// Only members of these groups; for group choices, these groups. Empty = any.
+    #[serde(default)]
+    pub groups: Vec<String>,
 }
 
 /// Language-specific text for one entry.
@@ -546,6 +578,13 @@ impl Rules {
                     "`attribute` is not magic or resonance",
                 ));
             }
+            if !self
+                .priority
+                .values()
+                .any(|row| row.magic.contains_key(&m.id))
+            {
+                errors.push(LoadError::new(PRIORITY, Some(&m.id), "at no priority"));
+            }
         }
         for letter in [
             Priority::A,
@@ -560,6 +599,20 @@ impl Rules {
                     for id in row.special_attribute_points.keys() {
                         let mut problems = Vec::new();
                         require(&index, "metatypes", id, &mut problems);
+                        report(errors, PRIORITY, id, problems);
+                    }
+                    for (id, option) in &row.magic {
+                        let mut problems = Vec::new();
+                        require(&index, "magic-types", id, &mut problems);
+                        let choices = [&option.free_skills, &option.free_skill_groups];
+                        for choice in choices.into_iter().flatten() {
+                            for group in &choice.groups {
+                                require(&index, "skill-groups", group, &mut problems);
+                            }
+                            if choice.category.is_some() && !choice.groups.is_empty() {
+                                problems.push("sets both `category` and `groups`".to_owned());
+                            }
+                        }
                         report(errors, PRIORITY, id, problems);
                     }
                 }
@@ -833,6 +886,23 @@ mod tests {
         assert_eq!((c.sum_to_ten_cost, c.skill_points), (2, 28));
         assert_eq!(c.special_attribute_points["elf"], 3);
         assert!(!c.special_attribute_points.contains_key("troll"));
+        let technomancer = |letter| {
+            let t = &rules.priority[&letter].magic["technomancer"];
+            let skills = t.free_skills.as_ref().unwrap();
+            (t.rating, skills.count, skills.rating, t.complex_forms)
+        };
+        assert_eq!(technomancer(Priority::A), (6, 3, 5, 7));
+        assert_eq!(technomancer(Priority::B), (4, 3, 4, 4));
+        assert_eq!(technomancer(Priority::C), (3, 3, 2, 3));
+        let adept = &rules.priority[&Priority::B].magic["adept"];
+        let free = adept.free_skills.as_ref().unwrap();
+        assert_eq!((adept.rating, free.count, free.rating), (6, 1, 4));
+        assert!(free.category.is_none() && free.groups.is_empty());
+        let d = &rules.priority[&Priority::D].magic;
+        assert_eq!(d["adept"].rating, 2);
+        assert!(d["adept"].free_skills.is_none());
+        assert!(!d.contains_key("magician"));
+        assert!(rules.priority[&Priority::E].magic.is_empty());
         assert_eq!(rules.creation.contact_karma_max, 7);
     }
 
@@ -1158,6 +1228,56 @@ mod tests {
         let text = text.replace(", troll = 0 }", " }");
         files.insert(PRIORITY.into(), text);
         assert_error(files, PRIORITY, Some("troll"), "at no priority");
+    }
+
+    #[test]
+    fn priority_for_unknown_magic_type() {
+        let mut files = data();
+        append(&mut files, PRIORITY, "\n[E.magic.nope]\nrating = 1\n");
+        assert_error(
+            files,
+            PRIORITY,
+            Some("nope"),
+            "`nope` not found in magic-types",
+        );
+    }
+
+    #[test]
+    fn priority_free_skills_from_unknown_group() {
+        let mut files = data();
+        let text = files[PRIORITY].replacen("\"tasking\"", "\"nope\"", 1);
+        files.insert(PRIORITY.into(), text);
+        assert_error(
+            files,
+            PRIORITY,
+            Some("technomancer"),
+            "`nope` not found in skill-groups",
+        );
+    }
+
+    #[test]
+    fn priority_free_skills_with_both_filters() {
+        let mut files = data();
+        let text = files[PRIORITY].replacen(
+            "category = \"magical\"",
+            "category = \"magical\", groups = [\"sorcery\"]",
+            1,
+        );
+        files.insert(PRIORITY.into(), text);
+        assert_error(
+            files,
+            PRIORITY,
+            Some("magician"),
+            "both `category` and `groups`",
+        );
+    }
+
+    #[test]
+    fn magic_type_at_no_priority() {
+        let mut files = data();
+        let text = files[PRIORITY].replace(".magic.adept]", ".magic.unused]");
+        files.insert(PRIORITY.into(), text);
+        assert_error(files, PRIORITY, Some("adept"), "at no priority");
     }
 
     #[test]

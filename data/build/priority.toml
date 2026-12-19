@@ -1,6 +1,15 @@
 # Priority Table: Core p.65 / GRW p.67. Sum to Ten costs: RF p.62 /
-# SL-DE p.146. The editions agree on every value here. Magic/resonance
-# options follow in stage 8; resources (nuyen) in stage 9.
+# SL-DE p.146. Resources (nuyen) follow in stage 9.
+# `magic.<type>`: a type not listed is not available at that priority.
+# `free-skills` without `category`/`groups` = any active skill; `groups` lists
+# the groups whose member skills qualify (for `free-skill-groups`: the groups
+# themselves). `spells` counts spells, rituals and alchemical preparations.
+# Where the editions differ, the German one is followed (errata folded in):
+# - technomancer: three skills from Electronics/Cracking/Tasking and 7/4/3
+#   complex forms at A/B/C (EN: two Resonance skills, 5/2/1 complex forms);
+# - spells include rituals and preparations (EN p.65 says spells; RF p.63
+#   agrees with DE).
+# Rulings: "Magical skills" = the whole magical category (A1).
 
 [A]
 sum-to-ten-cost = 4
@@ -9,12 +18,50 @@ skill-points = 46
 skill-group-points = 10
 special-attribute-points = { human = 9, elf = 8, dwarf = 7, ork = 7, troll = 5 }
 
+[A.magic.magician]
+rating = 6
+free-skills = { count = 2, rating = 5, category = "magical" }
+spells = 10
+
+[A.magic.mystic-adept]
+rating = 6
+free-skills = { count = 2, rating = 5, category = "magical" }
+spells = 10
+
+[A.magic.technomancer]
+rating = 6
+free-skills = { count = 3, rating = 5, groups = ["electronics", "cracking", "tasking"] }
+complex-forms = 7
+
 [B]
 sum-to-ten-cost = 3
 attribute-points = 20
 skill-points = 36
 skill-group-points = 5
 special-attribute-points = { human = 7, elf = 6, dwarf = 4, ork = 4, troll = 0 }
+
+[B.magic.magician]
+rating = 4
+free-skills = { count = 2, rating = 4, category = "magical" }
+spells = 7
+
+[B.magic.mystic-adept]
+rating = 4
+free-skills = { count = 2, rating = 4, category = "magical" }
+spells = 7
+
+[B.magic.technomancer]
+rating = 4
+free-skills = { count = 3, rating = 4, groups = ["electronics", "cracking", "tasking"] }
+complex-forms = 4
+
+[B.magic.adept]
+rating = 6
+free-skills = { count = 1, rating = 4 }
+
+[B.magic.aspected-magician]
+rating = 5
+free-skill-groups = { count = 1, rating = 4, groups = ["sorcery", "conjuring", "enchanting"] }
 
 [C]
 sum-to-ten-cost = 2
@@ -23,12 +70,39 @@ skill-points = 28
 skill-group-points = 2
 special-attribute-points = { human = 5, elf = 3, dwarf = 1, ork = 0 }
 
+[C.magic.magician]
+rating = 3
+spells = 5
+
+[C.magic.mystic-adept]
+rating = 3
+spells = 5
+
+[C.magic.technomancer]
+rating = 3
+free-skills = { count = 3, rating = 2, groups = ["electronics", "cracking", "tasking"] }
+complex-forms = 3
+
+[C.magic.adept]
+rating = 4
+free-skills = { count = 1, rating = 2 }
+
+[C.magic.aspected-magician]
+rating = 3
+free-skill-groups = { count = 1, rating = 2, groups = ["sorcery", "conjuring", "enchanting"] }
+
 [D]
 sum-to-ten-cost = 1
 attribute-points = 14
 skill-points = 22
 skill-group-points = 0
 special-attribute-points = { human = 3, elf = 0 }
+
+[D.magic.adept]
+rating = 2
+
+[D.magic.aspected-magician]
+rating = 2
 
 [E]
 sum-to-ten-cost = 0
