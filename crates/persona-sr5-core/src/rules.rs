@@ -74,11 +74,14 @@ pub struct Skill {
 pub struct Quality {
     pub id: String,
     pub kind: QualityKind,
-    /// Absent, with `ratings` empty, for qualities that can only be granted, never bought.
+    /// Absent, like `ratings` and `karma_parts`, for qualities that can only be granted.
     pub karma: Option<u16>,
     /// Karma for rating 1, 2, ...; replaces `karma` for rated qualities.
     #[serde(default)]
     pub ratings: Vec<u16>,
+    /// One pick from each list, added up; replaces `karma` for compound costs.
+    #[serde(default, rename = "karma-parts")]
+    pub karma_parts: Vec<Vec<u16>>,
     #[serde(default)]
     pub effects: Vec<Effect>,
     pub requires: Option<Requirement>,
@@ -358,11 +361,20 @@ impl Rules {
             }
             report(errors, file, id, problems);
         }
-        for quality in &self.qualities {
-            if quality.karma.is_some() && !quality.ratings.is_empty() {
-                let problem = "has both `karma` and `ratings`".to_owned();
-                report(errors, "qualities.toml", &quality.id, vec![problem]);
+        for q in &self.qualities {
+            let mut problems = Vec::new();
+            let costs = [
+                q.karma.is_some(),
+                !q.ratings.is_empty(),
+                !q.karma_parts.is_empty(),
+            ];
+            if costs.iter().filter(|&&set| set).count() > 1 {
+                problems.push("sets more than one of `karma`, `ratings`, `karma-parts`".to_owned());
             }
+            if q.karma_parts.iter().any(Vec::is_empty) {
+                problems.push("`karma-parts` has an empty list".to_owned());
+            }
+            report(errors, "qualities.toml", &q.id, problems);
         }
 
         for (lang, categories) in &self.texts {
@@ -768,7 +780,37 @@ mod tests {
             files,
             "qualities.toml",
             Some("x"),
-            "has both `karma` and `ratings`",
+            "sets more than one of `karma`, `ratings`, `karma-parts`",
+        );
+    }
+
+    #[test]
+    fn ratings_and_karma_parts() {
+        let mut files = data();
+        append(&mut files, "qualities.toml", QUALITY);
+        append(
+            &mut files,
+            "qualities.toml",
+            "ratings = [4, 8]\nkarma-parts = [[2, 7], [3]]\n",
+        );
+        assert_error(
+            files,
+            "qualities.toml",
+            Some("x"),
+            "sets more than one of `karma`, `ratings`, `karma-parts`",
+        );
+    }
+
+    #[test]
+    fn empty_karma_part() {
+        let mut files = data();
+        append(&mut files, "qualities.toml", QUALITY);
+        append(&mut files, "qualities.toml", "karma-parts = [[2, 7], []]\n");
+        assert_error(
+            files,
+            "qualities.toml",
+            Some("x"),
+            "`karma-parts` has an empty list",
         );
     }
 
