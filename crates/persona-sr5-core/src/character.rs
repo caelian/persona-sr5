@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
-use crate::rules::{Attribute, AttributeRef, Effect, Requirement, Rules, Stat};
+use crate::rules::{Attribute, AttributeRef, Effect, QualityKind, Requirement, Rules, Stat};
 
 #[derive(Debug, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
@@ -402,6 +402,108 @@ impl Character {
         errors
     }
 
+    /// Karma per line at the advancement rates (Core p.103-107). Ranks from points
+    /// are free and come first. Unknown ids cost nothing; run `check` first.
+    pub fn karma(&self, rules: &Rules) -> Karma {
+        let rates = &rules.point_buy;
+        let point_buy = matches!(self.creation, Creation::PointBuy { .. });
+        let mut karma = Karma::default();
+        if point_buy {
+            karma.metatype = rates
+                .metatype_karma
+                .get(&self.metatype)
+                .copied()
+                .map_or(0, u32::from);
+        }
+
+        if let Some(metatype) = rules.metatypes.iter().find(|m| m.id == self.metatype) {
+            for (&attribute, &rating) in &self.attributes {
+                if let Some(range) = metatype.attributes.get(attribute) {
+                    let points = self.attribute_points.get(&attribute).copied().unwrap_or(0);
+                    karma.attributes +=
+                        steps(range.min.saturating_add(points), rating, rates.attribute);
+                }
+            }
+        }
+
+        for pick in &self.skills {
+            let Some(skill) = rules.skills.iter().find(|s| s.id == pick.id) else {
+                continue;
+            };
+            let group = skill
+                .group
+                .as_ref()
+                .and_then(|g| self.skill_groups.get(g))
+                .copied()
+                .unwrap_or(0);
+            karma.active_skills += steps(
+                group.saturating_add(pick.points),
+                pick.rating,
+                rates.active_skill,
+            );
+            let specializations = pick.specializations.len() + pick.custom_specializations.len();
+            karma.specializations += (specializations as u32)
+                .saturating_sub(u32::from(pick.specialization_points))
+                * u32::from(rates.specialization);
+        }
+        // Point-buy creation only: RF p.64 says it works like Character Advancement,
+        // so a group is bought up to its lowest member, then members are raised
+        // alone, whichever split is cheapest. Career mode (stage 10) does not re-split.
+        if point_buy {
+            for group in &rules.skill_groups {
+                let ratings: Option<Vec<u8>> = rules
+                    .skills
+                    .iter()
+                    .filter(|s| s.group.as_ref() == Some(&group.id))
+                    .map(|s| self.skills.iter().find(|p| p.id == s.id).map(|p| p.rating))
+                    .collect();
+                let Some(ratings) = ratings else { continue };
+                let alone = |from| -> u32 {
+                    ratings
+                        .iter()
+                        .map(|&r| steps(from, r, rates.active_skill))
+                        .sum()
+                };
+                let lowest = ratings.iter().copied().min().unwrap_or(0);
+                let best = (0..=lowest)
+                    .map(|k| steps(0, k, rates.skill_group) + alone(k))
+                    .min()
+                    .unwrap_or(0);
+                karma.active_skills -= alone(0) - best;
+            }
+        }
+
+        for k in self.knowledge.iter().filter(|k| !k.native) {
+            karma.knowledge += steps(k.points, k.rating.unwrap_or(0), rates.knowledge_skill);
+        }
+        for c in &self.contacts {
+            karma.contacts += u32::from(c.connection) + u32::from(c.loyalty);
+        }
+
+        for pick in &self.qualities {
+            let Some(quality) = rules.qualities.iter().find(|q| q.id == pick.id) else {
+                continue;
+            };
+            let cost = quality.karma.unwrap_or_else(|| {
+                let rated = pick
+                    .rating
+                    .and_then(|r| quality.ratings.get(usize::from(r).checked_sub(1)?));
+                let parts = pick
+                    .parts
+                    .iter()
+                    .zip(&quality.karma_parts)
+                    .filter_map(|(&i, list)| list.get(usize::from(i)))
+                    .sum::<u16>();
+                rated.copied().unwrap_or(parts)
+            });
+            match quality.kind {
+                QualityKind::Positive => karma.positive_qualities += u32::from(cost),
+                QualityKind::Negative => karma.negative_qualities += u32::from(cost),
+            }
+        }
+        karma
+    }
+
     /// Only picked qualities count; no requirement names a granted one yet.
     fn meets(&self, requirement: &Requirement) -> bool {
         match requirement {
@@ -535,6 +637,28 @@ pub struct Derived {
     /// Meters per Combat Turn; the Sprint bonus is `Metatype::sprint_per_hit`.
     pub walk: u8,
     pub run: u8,
+}
+
+/// Karma spent per line; budgets and free pools are not applied.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Karma {
+    /// Point-buy only.
+    pub metatype: u32,
+    pub attributes: u32,
+    pub active_skills: u32,
+    pub specializations: u32,
+    /// Ranks above the pick's `points`.
+    pub knowledge: u32,
+    /// Connection + Loyalty of every contact, before the free CHA x 3.
+    pub contacts: u32,
+    pub positive_qualities: u32,
+    /// Karma gained.
+    pub negative_qualities: u32,
+}
+
+/// Raising `from` to `to` at new rating x `rate` per step.
+fn steps(from: u8, to: u8, rate: u16) -> u32 {
+    (u32::from(from) + 1..=u32::from(to)).sum::<u32>() * u32::from(rate)
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -1064,6 +1188,124 @@ rating = 2
             Character::from_toml(&POINT_BUY.replace("high-pain-tolerance", "lucky")).unwrap();
         assert_eq!(max(&lucky, Attribute::Edge), Some(7));
         assert_eq!(max(&lucky, Attribute::Body), Some(10));
+    }
+
+    #[test]
+    fn karma_priority_fixture() {
+        let rules = rules();
+        let character = Character::from_toml(PRIORITY).unwrap();
+        assert_eq!(
+            character.karma(&rules),
+            Karma {
+                metatype: 0,
+                attributes: 185,
+                active_skills: 14,
+                specializations: 7,
+                knowledge: 0,
+                contacts: 6,
+                positive_qualities: 14,
+                negative_qualities: 10,
+            }
+        );
+    }
+
+    /// The Firearms group of Core p.129 at creation: group 5, Automatics 6.
+    const BRICK: &str = r#"name = "Brick"
+metatype = "troll"
+
+[creation]
+method = "point-buy"
+
+[attributes]
+body = 7
+agility = 1
+reaction = 1
+strength = 5
+willpower = 1
+logic = 1
+intuition = 1
+charisma = 1
+edge = 2
+
+[[skill]]
+id = "automatics"
+rating = 6
+
+[[skill]]
+id = "longarms"
+rating = 5
+
+[[skill]]
+id = "pistols"
+rating = 5
+specializations = ["semi-automatics"]
+custom-specializations = ["Ares Predator"]
+
+[[skill]]
+id = "unarmed-combat"
+rating = 2
+
+[[knowledge]]
+name = "English"
+kind = "language"
+native = true
+
+[[knowledge]]
+name = "Seattle gangs"
+kind = "street"
+rating = 3
+
+[[contact]]
+name = "Fixer"
+connection = 4
+loyalty = 2
+
+[[quality]]
+id = "high-pain-tolerance"
+rating = 2
+
+[[quality]]
+id = "allergy"
+parts = [1, 0]
+"#;
+
+    #[test]
+    fn karma_point_buy() {
+        let rules = rules();
+        let character = Character::from_toml(BRICK).unwrap();
+        assert_eq!(character.check(&rules), Vec::<String>::new());
+        assert_eq!(
+            character.karma(&rules),
+            Karma {
+                metatype: 90,
+                attributes: 75,
+                // Group 5 x (1..=5) = 75, Automatics 12, Unarmed Combat 6.
+                active_skills: 93,
+                specializations: 14,
+                knowledge: 6,
+                contacts: 6,
+                positive_qualities: 14,
+                negative_qualities: 10,
+            }
+        );
+    }
+
+    #[test]
+    fn karma_splits_groups_for_point_buy_only() {
+        let rules = rules();
+        let active = |text: &str| {
+            Character::from_toml(text)
+                .unwrap()
+                .karma(&rules)
+                .active_skills
+        };
+        let no_longarms = BRICK.replace("[[skill]]\nid = \"longarms\"\nrating = 5\n\n", "");
+        assert_eq!(active(&no_longarms), 42 + 30 + 6);
+        let priority = BRICK.replace(
+            "method = \"point-buy\"",
+            "method = \"priority\"\npriorities = { metatype = \"A\", attributes = \"B\", magic = \"E\", skills = \"C\", resources = \"D\" }",
+        );
+        assert_eq!(active(&priority), 42 + 30 + 30 + 6);
     }
 
     /// Mega Pulse, Core p.108; Resonance left out.

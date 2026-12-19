@@ -10,6 +10,9 @@ nuyen-per-karma = 2000
 gear-karma-max = 225
 attribute = 5
 active-skill = 2
+# Bought up to the lowest member, then members raised alone, whichever split
+# is cheapest: our reading of "works like Character Advancement" (RF p.64),
+# creation only.
 skill-group = 5
 # Also language skills.
 knowledge-skill = 1
