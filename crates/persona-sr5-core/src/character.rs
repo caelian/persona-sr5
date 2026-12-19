@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::rules::{
     Attribute, AttributeRef, Effect, LevelRules, MagicOption, PoolTarget, QualityKind, Requirement,
-    Rules, Skill, Stat,
+    Rules, Skill, Stat, Test,
 };
 
 #[derive(Debug, PartialEq, Deserialize, Serialize)]
@@ -1456,42 +1456,60 @@ impl Character {
     /// that cannot be defaulted.
     pub fn dice_pool(&self, rules: &Rules, skill: &str, detail: Option<&str>) -> Option<DicePool> {
         let s = rules.skills.iter().find(|s| s.id == skill)?;
-        let attribute = i32::from(self.attributes.get(&s.attribute).copied().unwrap_or(0));
+        let attribute = i32::from(self.attribute(s.attribute));
         let base = match self.skill_rating(rules, skill, detail) {
             0 if s.defaultable => attribute - 1,
             0 => return None,
             rating => i32::from(rating) + attribute,
         };
+        Some(self.pool(rules, base, |target| match target {
+            PoolTarget::Skill(id) => id == skill,
+            PoolTarget::Attribute(a) => *a == s.attribute,
+            PoolTarget::Test(_) => false,
+        }))
+    }
+
+    pub fn test_pool(&self, rules: &Rules, test: Test) -> DicePool {
+        let attributes = test.attributes();
+        let base = attributes
+            .iter()
+            .map(|a| i32::from(self.attribute(*a)))
+            .sum();
+        self.pool(rules, base, |target| match target {
+            PoolTarget::Skill(_) => false,
+            PoolTarget::Attribute(a) => attributes.contains(a),
+            PoolTarget::Test(t) => *t == test,
+        })
+    }
+
+    fn pool(&self, rules: &Rules, base: i32, applies: impl Fn(&PoolTarget) -> bool) -> DicePool {
         let mut pool = DicePool {
             base,
             modifier: 0,
             conditional: Vec::new(),
         };
-        self.each_effect(rules, |effect, _| {
-            let Effect::Dice {
+        self.each_effect(rules, |effect, _| match effect {
+            Effect::Dice {
                 pool: target,
                 by,
                 when,
-            } = effect
-            else {
-                return;
-            };
-            let applies = match target {
-                PoolTarget::Skill(id) => id == skill,
-                PoolTarget::Attribute(a) => *a == s.attribute,
-            };
-            match when {
-                _ if !applies => {}
+            } if applies(target) => match when {
                 Some(condition) => pool.conditional.push((condition.clone(), *by)),
                 None => pool.modifier += by,
-            }
+            },
+            _ => {}
         });
-        Some(pool)
+        pool
+    }
+
+    fn attribute(&self, attribute: Attribute) -> u8 {
+        self.attributes.get(&attribute).copied().unwrap_or(0)
     }
 
     /// Core p.101, p.152 and p.162, from the final natural ratings.
     pub fn derived(&self) -> Derived {
-        let a = |attribute| self.attributes.get(&attribute).copied().unwrap_or(0);
+        let a = |attribute| self.attribute(attribute);
+        let test = |t: Test| t.attributes().into_iter().map(a).sum();
         let (bod, rea, stg, wil) = (
             a(Attribute::Body),
             a(Attribute::Reaction),
@@ -1520,9 +1538,9 @@ impl Character {
             physical_monitor: bod.div_ceil(2) + 8,
             stun_monitor: wil.div_ceil(2) + 8,
             overflow: bod,
-            composure: cha + wil,
-            judge_intentions: cha + int,
-            memory: log + wil,
+            composure: test(Test::Composure),
+            judge_intentions: test(Test::JudgeIntentions),
+            memory: test(Test::Memory),
             lift: u16::from(stg) * 15,
             carry: u16::from(stg) * 10,
             walk: a(Attribute::Agility) * 2,
@@ -3076,6 +3094,32 @@ rating = 2
         assert_eq!(pool("exotic-ranged-weapon", Some("Bow")), None);
         assert_eq!(pool("arcana", None), None);
         assert_eq!(pool("no-such-skill", None), None);
+    }
+
+    #[test]
+    fn test_pool_uses_the_formula() {
+        let mut rules = rules();
+        let dice = |pool| Effect::Dice {
+            pool,
+            by: 1,
+            when: None,
+        };
+        effects(&mut rules, "exceptional-attribute").extend([
+            dice(PoolTarget::Test(Test::Memory)),
+            dice(PoolTarget::Attribute(Attribute::Charisma)),
+        ]);
+        let kyra = Character::from_toml(PRIORITY).unwrap();
+        let d = kyra.derived();
+        let pool = |t| {
+            let p = kyra.test_pool(&rules, t);
+            (p.base, p.modifier)
+        };
+        assert_eq!(pool(Test::Composure), (i32::from(d.composure), 1));
+        assert_eq!(
+            pool(Test::JudgeIntentions),
+            (i32::from(d.judge_intentions), 1)
+        );
+        assert_eq!(pool(Test::Memory), (i32::from(d.memory), 1));
     }
 
     #[test]

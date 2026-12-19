@@ -196,6 +196,26 @@ pub enum PoolTarget {
     Skill(String),
     /// Every pool that uses the attribute.
     Attribute(Attribute),
+    Test(Test),
+}
+
+/// Attribute-only tests (Core p.152, GRW p.152).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Test {
+    Composure,
+    JudgeIntentions,
+    Memory,
+}
+
+impl Test {
+    pub fn attributes(self) -> [Attribute; 2] {
+        match self {
+            Test::Composure => [Attribute::Charisma, Attribute::Willpower],
+            Test::JudgeIntentions => [Attribute::Charisma, Attribute::Intuition],
+            Test::Memory => [Attribute::Logic, Attribute::Willpower],
+        }
+    }
 }
 
 /// A situation a conditional dice bonus applies in; its wording is in the texts.
@@ -1194,6 +1214,7 @@ mod tests {
             "effects = [\n",
             "    { dice = { pool = { skill = \"sneaking\" }, by = 2, when = \"in-rain\" } },\n",
             "    { dice = { pool = { attribute = \"agility\" }, by = 1 } },\n",
+            "    { dice = { pool = { test = \"judge-intentions\" }, by = 1 } },\n",
             "]\n",
         );
         let mut files = data();
@@ -1227,6 +1248,13 @@ mod tests {
                 pool: PoolTarget::Attribute(Attribute::Agility),
                 by: 1,
                 when: None
+            }
+        ));
+        assert!(matches!(
+            &find(&rules.qualities, "x").effects[2],
+            Effect::Dice {
+                pool: PoolTarget::Test(Test::JudgeIntentions),
+                ..
             }
         ));
 
