@@ -24,6 +24,9 @@ pub struct Metatype {
     pub attributes: MetatypeAttributes,
     #[serde(default)]
     pub effects: Vec<Effect>,
+    /// Has rules effects that `effects` does not (fully) express yet.
+    #[serde(default)]
+    pub unmodelled: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -76,6 +79,9 @@ pub struct Quality {
     #[serde(default)]
     pub effects: Vec<Effect>,
     pub requires: Option<Requirement>,
+    /// Has rules effects that `effects` does not (fully) express yet.
+    #[serde(default)]
+    pub unmodelled: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -515,13 +521,20 @@ mod tests {
         );
     }
 
+    #[track_caller]
+    fn find<'a, T: HasId>(entries: &'a [T], id: &str) -> &'a T {
+        entries
+            .iter()
+            .find(|e| e.id() == id)
+            .unwrap_or_else(|| panic!("no `{id}`"))
+    }
+
     #[test]
     fn data_loads() {
         let rules = Rules::load(Path::new(DATA)).unwrap_or_else(|e| panic!("{e:#?}"));
-        assert_eq!(rules.books.len(), 2);
         assert!(rules.missing_text("de").is_empty());
 
-        let elf = &rules.metatypes[1];
+        let elf = find(&rules.metatypes, "elf");
         assert_eq!(
             (elf.attributes.charisma.min, elf.attributes.charisma.max),
             (3, 8)
@@ -529,16 +542,20 @@ mod tests {
         assert!(
             matches!(&elf.effects[0], Effect::Grant { quality } if quality == "low-light-vision")
         );
-        assert_eq!(rules.skill_groups.len(), 1);
-        let skill = &rules.skills[0];
+        assert!(!elf.unmodelled);
+        let troll = find(&rules.metatypes, "troll");
+        assert_eq!(
+            (troll.attributes.body.min, troll.attributes.body.max),
+            (5, 10)
+        );
+        assert!(troll.unmodelled);
+        assert!(find(&rules.qualities, "reach").unmodelled);
+
+        let skill = find(&rules.skills, "aeronautics-mechanic");
         assert_eq!(skill.attribute, Attribute::Logic);
         assert_eq!(skill.group.as_deref(), Some("engineering"));
 
-        let exceptional = rules
-            .qualities
-            .iter()
-            .find(|q| q.id == "exceptional-attribute")
-            .unwrap();
+        let exceptional = find(&rules.qualities, "exceptional-attribute");
         let Effect::Choose { attribute, then } = &exceptional.effects[0] else {
             panic!("expected choose");
         };
@@ -550,7 +567,7 @@ mod tests {
                 by: 1
             }
         ));
-        let lucky = rules.qualities.iter().find(|q| q.id == "lucky").unwrap();
+        let lucky = find(&rules.qualities, "lucky");
         assert!(matches!(
             lucky.effects[0],
             Effect::Modify {
@@ -570,8 +587,8 @@ mod tests {
         files.remove("lang/de/qualities.toml");
         let rules = Rules::from_files(files).unwrap();
         let missing = rules.missing_text("de");
-        assert_eq!(missing.len(), 4);
-        assert_eq!(missing[0].file, "lang/de/qualities.toml");
+        assert_eq!(missing.len(), rules.qualities.len());
+        assert!(missing.iter().all(|e| e.file == "lang/de/qualities.toml"));
     }
 
     #[test]
@@ -687,13 +704,13 @@ mod tests {
         append(
             &mut files,
             "qualities.toml",
-            "requires = { not = { metatype = \"troll\" } }\n",
+            "requires = { not = { metatype = \"nope\" } }\n",
         );
         assert_error(
             files,
             "qualities.toml",
             Some("x"),
-            "`troll` not found in metatypes",
+            "`nope` not found in metatypes",
         );
     }
 

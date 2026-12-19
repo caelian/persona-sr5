@@ -3,6 +3,28 @@ id = "low-light-vision"
 kind = "positive"
 
 [[quality]]
+id = "thermographic-vision"
+kind = "positive"
+
+[[quality]]
+id = "pathogen-toxin-resistance"
+kind = "positive"
+# +2 dice to resist pathogens and toxins.
+unmodelled = true
+
+[[quality]]
+id = "reach"
+kind = "positive"
+# +1 Reach.
+unmodelled = true
+
+[[quality]]
+id = "dermal-armor"
+kind = "positive"
+# +1 armor.
+unmodelled = true
+
+[[quality]]
 id = "exceptional-attribute"
 kind = "positive"
 karma = 14

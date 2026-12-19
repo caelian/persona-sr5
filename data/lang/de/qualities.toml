@@ -2,6 +2,22 @@
 name = "Restlichtverstärkung"
 source = { book = "grw", page = 448 }
 
+[thermographic-vision]
+name = "Infrarotsicht"
+source = { book = "grw", page = 69 }
+
+[pathogen-toxin-resistance]
+name = "Pathogen- und Toxinwiderstand"
+source = { book = "grw", page = 69 }
+
+[reach]
+name = "Reichweite"
+source = { book = "grw", page = 69 }
+
+[dermal-armor]
+name = "Natürliche Panzerung"
+source = { book = "grw", page = 69 }
+
 [exceptional-attribute]
 name = "Außergewöhnliches Attribut"
 source = { book = "grw", page = 83 }

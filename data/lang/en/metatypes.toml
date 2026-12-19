@@ -5,3 +5,15 @@ source = { book = "sr5", page = 50 }
 [elf]
 name = "Elf"
 source = { book = "sr5", page = 50 }
+
+[dwarf]
+name = "Dwarf"
+source = { book = "sr5", page = 50 }
+
+[ork]
+name = "Ork"
+source = { book = "sr5", page = 50 }
+
+[troll]
+name = "Troll"
+source = { book = "sr5", page = 50 }

@@ -26,3 +26,59 @@ logic = { min = 1, max = 6 }
 intuition = { min = 1, max = 6 }
 charisma = { min = 3, max = 8 }
 edge = { min = 1, max = 6 }
+
+[[metatype]]
+id = "dwarf"
+# +20% lifestyle cost.
+unmodelled = true
+effects = [
+    { grant = { quality = "thermographic-vision" } },
+    { grant = { quality = "pathogen-toxin-resistance" } },
+]
+
+[metatype.attributes]
+body = { min = 3, max = 8 }
+agility = { min = 1, max = 6 }
+reaction = { min = 1, max = 5 }
+strength = { min = 3, max = 8 }
+willpower = { min = 2, max = 7 }
+logic = { min = 1, max = 6 }
+intuition = { min = 1, max = 6 }
+charisma = { min = 1, max = 6 }
+edge = { min = 1, max = 6 }
+
+[[metatype]]
+id = "ork"
+effects = [{ grant = { quality = "low-light-vision" } }]
+
+[metatype.attributes]
+body = { min = 4, max = 9 }
+agility = { min = 1, max = 6 }
+reaction = { min = 1, max = 6 }
+strength = { min = 3, max = 8 }
+willpower = { min = 1, max = 6 }
+logic = { min = 1, max = 5 }
+intuition = { min = 1, max = 6 }
+charisma = { min = 1, max = 5 }
+edge = { min = 1, max = 6 }
+
+[[metatype]]
+id = "troll"
+# +100% lifestyle cost.
+unmodelled = true
+effects = [
+    { grant = { quality = "thermographic-vision" } },
+    { grant = { quality = "reach" } },
+    { grant = { quality = "dermal-armor" } },
+]
+
+[metatype.attributes]
+body = { min = 5, max = 10 }
+agility = { min = 1, max = 5 }
+reaction = { min = 1, max = 6 }
+strength = { min = 5, max = 10 }
+willpower = { min = 1, max = 6 }
+logic = { min = 1, max = 5 }
+intuition = { min = 1, max = 5 }
+charisma = { min = 1, max = 4 }
+edge = { min = 1, max = 6 }

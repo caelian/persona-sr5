@@ -2,6 +2,22 @@
 name = "Low-Light Vision"
 source = { book = "sr5", page = 66 }
 
+[thermographic-vision]
+name = "Thermographic Vision"
+source = { book = "sr5", page = 66 }
+
+[pathogen-toxin-resistance]
+name = "Pathogen and Toxin Resistance"
+source = { book = "sr5", page = 66 }
+
+[reach]
+name = "Reach"
+source = { book = "sr5", page = 66 }
+
+[dermal-armor]
+name = "Dermal Armor"
+source = { book = "sr5", page = 66 }
+
 [exceptional-attribute]
 name = "Exceptional Attribute"
 source = { book = "sr5", page = 72 }
