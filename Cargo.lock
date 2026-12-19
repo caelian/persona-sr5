@@ -3960,6 +3960,7 @@ dependencies = [
  "gpui",
  "gpui-component",
  "gpui_platform",
+ "persona-sr5-core",
 ]
 
 [[package]]
