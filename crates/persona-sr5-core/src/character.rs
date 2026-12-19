@@ -160,9 +160,9 @@ pub struct QualityPick {
     pub id: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rating: Option<u8>,
-    /// Index into each of the quality's `karma-parts` lists.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub parts: Vec<u8>,
+    /// Karma part name -> the chosen option id.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub parts: BTreeMap<String, String>,
     /// The pick for a `choose` effect.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attribute: Option<Attribute>,
@@ -401,14 +401,15 @@ impl Character {
                 _ => {}
             }
             let parts_valid = pick.parts.len() == quality.karma_parts.len()
-                && pick
-                    .parts
-                    .iter()
-                    .zip(&quality.karma_parts)
-                    .all(|(&i, list)| usize::from(i) < list.len());
+                && pick.parts.iter().all(|(part, chosen)| {
+                    quality
+                        .karma_parts
+                        .get(part)
+                        .is_some_and(|options| options.iter().any(|o| o.id == *chosen))
+                });
             if !parts_valid {
                 errors.push(format!(
-                    "{name}: `parts` must pick one entry per karma-parts list"
+                    "{name}: `parts` must name one option for each karma part"
                 ));
             }
             let choices = quality.effects.iter().find_map(|e| match e {
@@ -1227,8 +1228,11 @@ impl Character {
                 let parts = pick
                     .parts
                     .iter()
-                    .zip(&quality.karma_parts)
-                    .filter_map(|(&i, list)| list.get(usize::from(i)))
+                    .filter_map(|(part, chosen)| {
+                        let options = quality.karma_parts.get(part)?;
+                        options.iter().find(|o| o.id == *chosen)
+                    })
+                    .map(|o| o.karma)
                     .sum::<u16>();
                 rated.copied().unwrap_or(parts)
             });
@@ -1846,8 +1850,11 @@ loyalty = 2
 
 [[quality]]
 id = "allergy"
-parts = [1, 0]
 detail = "Pollen"
+
+[quality.parts]
+prevalence = "common"
+severity = "mild"
 
 [[quality]]
 id = "exceptional-attribute"
@@ -2247,21 +2254,21 @@ rating = 2
         );
         assert_check(
             &rules,
-            "parts = [1, 0]",
-            "parts = [1]",
-            "one entry per karma-parts list",
+            "severity = \"mild\"\n",
+            "",
+            "one option for each karma part",
         );
         assert_check(
             &rules,
-            "parts = [1, 0]",
-            "parts = [2, 0]",
-            "one entry per karma-parts list",
+            "prevalence = \"common\"",
+            "prevalence = \"rare\"",
+            "one option for each karma part",
         );
         assert_check(
             &rules,
             allergy,
-            &quality("parts = [0]"),
-            "one entry per karma-parts list",
+            &quality("parts = { severity = \"mild\" }"),
+            "one option for each karma part",
         );
         assert_check(
             &rules,
@@ -2554,15 +2561,15 @@ rating = 2
             "id = \"lucky\"\n\n[[quality]]\nid = \"exceptional-attribute\"",
             "positive qualities: 26 Karma, at most 25",
         );
-        let allergy = "parts = [1, 0]";
+        let allergy = "severity = \"mild\"";
         assert_eq!(
-            creation_errors(&rules, allergy, "parts = [1, 3]"),
+            creation_errors(&rules, allergy, "severity = \"extreme\""),
             Vec::<String>::new()
         );
         assert_creation(
             &rules,
-            "parts = [1, 0]\ndetail = \"Pollen\"",
-            "parts = [1, 3]\ndetail = \"Pollen\"\n\n[[quality]]\nid = \"combat-paralysis\"",
+            "severity = \"mild\"",
+            "severity = \"extreme\"\n\n[[quality]]\nid = \"combat-paralysis\"",
             "negative qualities: 37 Karma, at most 25",
         );
     }
@@ -3028,7 +3035,7 @@ rating = 2
         );
 
         // Street pool: 13 + 25 negative - positive <= 26.
-        let allergy = ("parts = [1, 0]", "parts = [1, 3]");
+        let allergy = ("severity = \"mild\"", "severity = \"extreme\"");
         assert_eq!(
             report(&[allergy, (exceptional, "id = \"first-impression\"")]).errors,
             ["Karma pool: 27, at most 26 (starting + negative - positive qualities)"]
@@ -3294,7 +3301,7 @@ rating = 2
 
 [[quality]]
 id = "allergy"
-parts = [1, 0]
+parts = { prevalence = "common", severity = "mild" }
 "#;
 
     #[test]

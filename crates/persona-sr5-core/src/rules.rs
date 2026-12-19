@@ -118,9 +118,10 @@ pub struct Quality {
     /// Karma for rating 1, 2, ...; replaces `karma` for rated qualities.
     #[serde(default)]
     pub ratings: Vec<u16>,
-    /// One pick from each list, added up; replaces `karma` for compound costs.
+    /// Part name -> its options in book order; one option per part, added up.
+    /// Replaces `karma` for compound costs.
     #[serde(default, rename = "karma-parts")]
-    pub karma_parts: Vec<Vec<u16>>,
+    pub karma_parts: BTreeMap<String, Vec<PartOption>>,
     #[serde(default)]
     pub effects: Vec<Effect>,
     pub requires: Option<Requirement>,
@@ -165,6 +166,13 @@ pub enum SkillCategory {
 pub enum QualityKind {
     Positive,
     Negative,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PartOption {
+    pub id: String,
+    pub karma: u16,
 }
 
 #[derive(Debug, Deserialize)]
@@ -657,8 +665,14 @@ impl Rules {
             if costs.iter().filter(|&&set| set).count() > 1 {
                 problems.push("sets more than one of `karma`, `ratings`, `karma-parts`".to_owned());
             }
-            if q.karma_parts.iter().any(Vec::is_empty) {
-                problems.push("`karma-parts` has an empty list".to_owned());
+            for (part, options) in &q.karma_parts {
+                if options.is_empty() {
+                    problems.push(format!("karma part `{part}` has no options"));
+                }
+                let mut seen = BTreeSet::new();
+                for option in options.iter().filter(|o| !seen.insert(&o.id)) {
+                    problems.push(format!("karma part `{part}` lists `{}` twice", option.id));
+                }
             }
             report(errors, "qualities.toml", &q.id, problems);
         }
@@ -1400,7 +1414,7 @@ mod tests {
         append(
             &mut files,
             "qualities.toml",
-            "ratings = [4, 8]\nkarma-parts = [[2, 7], [3]]\n",
+            "ratings = [4, 8]\nkarma-parts.size = [{ id = \"small\", karma = 2 }]\n",
         );
         assert_error(
             files,
@@ -1414,12 +1428,29 @@ mod tests {
     fn empty_karma_part() {
         let mut files = data();
         append(&mut files, "qualities.toml", QUALITY);
-        append(&mut files, "qualities.toml", "karma-parts = [[2, 7], []]\n");
+        append(&mut files, "qualities.toml", "karma-parts.size = []\n");
         assert_error(
             files,
             "qualities.toml",
             Some("x"),
-            "`karma-parts` has an empty list",
+            "karma part `size` has no options",
+        );
+    }
+
+    #[test]
+    fn duplicate_karma_part_option() {
+        let mut files = data();
+        append(&mut files, "qualities.toml", QUALITY);
+        append(
+            &mut files,
+            "qualities.toml",
+            "karma-parts.size = [{ id = \"small\", karma = 2 }, { id = \"small\", karma = 3 }]\n",
+        );
+        assert_error(
+            files,
+            "qualities.toml",
+            Some("x"),
+            "karma part `size` lists `small` twice",
         );
     }
 

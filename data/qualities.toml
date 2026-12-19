@@ -252,8 +252,8 @@ unmodelled = true
 [[quality]]
 id = "allergy"
 kind = "negative"
-# Parts: uncommon/common, then mild/moderate/severe/extreme.
-karma-parts = [[2, 7], [3, 8, 13, 18]]
+karma-parts.prevalence = [{ id = "uncommon", karma = 2 }, { id = "common", karma = 7 }]
+karma-parts.severity = [{ id = "mild", karma = 3 }, { id = "moderate", karma = 8 }, { id = "severe", karma = 13 }, { id = "extreme", karma = 18 }]
 # Penalties on exposure to the allergen.
 unmodelled = true
 
@@ -351,8 +351,8 @@ requires = { any = [{ metatype = "human" }, { metatype = "elf" }] }
 [[quality]]
 id = "prejudiced"
 kind = "negative"
-# Parts: common/specific group, then biased/outspoken/radical.
-karma-parts = [[5, 3], [0, 2, 5]]
+karma-parts.group = [{ id = "common", karma = 5 }, { id = "specific", karma = 3 }]
+karma-parts.degree = [{ id = "biased", karma = 0 }, { id = "outspoken", karma = 2 }, { id = "radical", karma = 5 }]
 
 [[quality]]
 id = "scorched"
