@@ -385,7 +385,7 @@ impl Character {
         Some((i32::from(base) + bonus).clamp(0, 255) as u8)
     }
 
-    /// Core p.101 and p.152, from the final natural ratings.
+    /// Core p.101, p.152 and p.162, from the final natural ratings.
     pub fn derived(&self) -> Derived {
         let a = |attribute| self.attributes.get(&attribute).copied().unwrap_or(0);
         let (bod, rea, stg, wil) = (
@@ -421,6 +421,8 @@ impl Character {
             memory: log + wil,
             lift: u16::from(stg) * 15,
             carry: u16::from(stg) * 10,
+            walk: a(Attribute::Agility) * 2,
+            run: a(Attribute::Agility) * 4,
         }
     }
 }
@@ -442,6 +444,9 @@ pub struct Derived {
     /// Kilograms without a test.
     pub lift: u16,
     pub carry: u16,
+    /// Meters per Combat Turn; the Sprint bonus is `Metatype::sprint_per_hit`.
+    pub walk: u8,
+    pub run: u8,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -905,6 +910,8 @@ edge = 3
                 memory: 7,
                 lift: 45,
                 carry: 30,
+                walk: 4,
+                run: 8,
             }
         );
     }

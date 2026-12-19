@@ -21,6 +21,9 @@ pub struct Book {
 #[serde(deny_unknown_fields)]
 pub struct Metatype {
     pub id: String,
+    /// Meters added to the Run rate per hit on a Sprint test.
+    #[serde(rename = "sprint-per-hit")]
+    pub sprint_per_hit: u8,
     pub attributes: MetatypeAttributes,
     #[serde(default)]
     pub effects: Vec<Effect>,
