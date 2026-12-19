@@ -584,7 +584,7 @@ impl Character {
                 .iter()
                 .find(|q| q.id == pick.id)
                 .and_then(|q| q.requires.as_ref());
-            if requires.is_some_and(|r| !self.meets(r)) {
+            if requires.is_some_and(|r| !self.meets(rules, r)) {
                 errors.push(format!("quality `{}`: requirements not met", pick.id));
             }
         }
@@ -1119,13 +1119,18 @@ impl Character {
     }
 
     /// Only picked qualities count; no requirement names a granted one yet.
-    fn meets(&self, requirement: &Requirement) -> bool {
+    fn meets(&self, rules: &Rules, requirement: &Requirement) -> bool {
         match requirement {
-            Requirement::All(all) => all.iter().all(|r| self.meets(r)),
-            Requirement::Any(any) => any.iter().any(|r| self.meets(r)),
-            Requirement::Not(r) => !self.meets(r),
+            Requirement::All(all) => all.iter().all(|r| self.meets(rules, r)),
+            Requirement::Any(any) => any.iter().any(|r| self.meets(rules, r)),
+            Requirement::Not(r) => !self.meets(rules, r),
             Requirement::Quality(id) => self.qualities.iter().any(|q| q.id == *id),
             Requirement::Metatype(id) => self.metatype == *id,
+            Requirement::Magic => self
+                .magic
+                .as_ref()
+                .and_then(|m| rules.magic_types.iter().find(|t| t.id == m.kind))
+                .is_some_and(|t| t.attribute == Attribute::Magic),
         }
     }
 
@@ -2157,6 +2162,41 @@ rating = 2
         );
         let poser = "[[quality]]\nid = \"elf-poser\"\n\n[[quality]]\nid = \"allergy\"";
         assert_creation(&rules, allergy, poser, "`elf-poser`: requirements not met");
+    }
+
+    #[test]
+    fn creation_magic_requirement() {
+        let rules = rules();
+        let errors = |magic: &str, attributes: &str, quality: &str| {
+            let mut text = BRICK.to_owned();
+            if !magic.is_empty() {
+                text = magical(&text, magic, attributes);
+            }
+            text += &format!("\n[[quality]]\nid = \"{quality}\"\n");
+            Character::from_toml(&text)
+                .unwrap()
+                .creation_report(&rules)
+                .errors
+        };
+        let unmet = |q: &str| format!("quality `{q}`: requirements not met");
+        let mage = "type = \"magician\"";
+        let techno = "type = \"technomancer\"";
+        assert!(errors("", "", "astral-chameleon").contains(&unmet("astral-chameleon")));
+        assert!(
+            errors(techno, "resonance = 1\n", "astral-chameleon")
+                .contains(&unmet("astral-chameleon"))
+        );
+        assert!(
+            !errors(mage, "magic = 1\n", "astral-chameleon").contains(&unmet("astral-chameleon"))
+        );
+        // Still a magic user at Magic 0.
+        assert!(
+            !errors(mage, "magic = 0\n", "astral-chameleon").contains(&unmet("astral-chameleon"))
+        );
+        assert!(
+            errors(mage, "magic = 1\n", "magic-resistance").contains(&unmet("magic-resistance"))
+        );
+        assert!(!errors("", "", "magic-resistance").contains(&unmet("magic-resistance")));
     }
 
     #[test]

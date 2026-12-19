@@ -49,8 +49,7 @@ unmodelled = true
 id = "astral-chameleon"
 kind = "positive"
 karma = 10
-# Requires a Magic rating.
-unmodelled = true
+requires = "magic"
 
 [[quality]]
 id = "bilingual"
@@ -171,14 +170,17 @@ effects = [{ modify = { stat = { attribute-max = "edge" }, by = 1 } }]
 id = "magic-resistance"
 kind = "positive"
 ratings = [6, 12, 18, 24]
-# Requires no Magic rating; +1 die per rating for Spell Resistance tests.
+requires = { not = "magic" }
+# +1 die per rating for Spell Resistance tests.
 unmodelled = true
 
 [[quality]]
 id = "mentor-spirit"
 kind = "positive"
+# Awakened only per the mentor spirit rules (Core p.320 / GRW p.319), not the quality text.
 karma = 5
-# Requires a Magic rating; the mentor's advantages and disadvantages.
+requires = "magic"
+# The mentor's advantages and disadvantages.
 unmodelled = true
 
 [[quality]]
@@ -229,7 +231,8 @@ unmodelled = true
 id = "spirit-affinity"
 kind = "positive"
 karma = 7
-# Requires a Magic rating; +1 service and +1 die for Binding tests with one spirit type.
+requires = "magic"
+# +1 service and +1 die for Binding tests with one spirit type.
 unmodelled = true
 
 [[quality]]
@@ -266,8 +269,7 @@ unmodelled = true
 id = "astral-beacon"
 kind = "negative"
 karma = 10
-# Requires a Magic rating.
-unmodelled = true
+requires = "magic"
 
 [[quality]]
 id = "bad-luck"
@@ -400,8 +402,10 @@ unmodelled = true
 [[quality]]
 id = "spirit-bane"
 kind = "negative"
+# Magic users only per GRW p.90; Core p.85 is silent (DE wins).
 karma = 7
-# Requires a Magic rating.
+requires = "magic"
+# -2 dice to summon or bind its spirit type; +2 dice for that type to resist banishing.
 unmodelled = true
 
 [[quality]]

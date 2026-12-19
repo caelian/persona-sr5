@@ -206,6 +206,10 @@ pub enum Requirement {
     Not(Box<Requirement>),
     Quality(String),
     Metatype(String),
+    /// A magic user, written `"magic"`: a magic type with the Magic attribute,
+    /// whatever the current rating. Technomancers have a magic type but only
+    /// Resonance.
+    Magic,
 }
 
 /// Karma point-buy rates; raising a rating costs new rating x its multiplier.
@@ -710,6 +714,7 @@ fn requirement_problems(requirement: &Requirement, index: &Index, problems: &mut
         Requirement::Not(r) => requirement_problems(r, index, problems),
         Requirement::Quality(id) => require(index, "qualities", id, problems),
         Requirement::Metatype(id) => require(index, "metatypes", id, problems),
+        Requirement::Magic => {}
     }
 }
 
