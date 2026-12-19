@@ -12,6 +12,7 @@ use gpui::{
 use gpui_component::{
     ActiveTheme, Disableable, GlobalState, Root, Sizable, StyledExt, TitleBar, WindowExt,
     button::Button,
+    checkbox::Checkbox,
     description_list::DescriptionList,
     input::{Input, InputEvent, InputState},
     label::Label,
@@ -20,8 +21,8 @@ use gpui_component::{
     tab::TabBar,
 };
 use persona_sr5_core::character::{
-    Character, Creation, CreationReport, Initiative, Level, NATURAL, Priorities, Priority,
-    SkillPick,
+    Character, Contact, Creation, CreationReport, Initiative, KnowledgeKind, KnowledgePick, Level,
+    NATURAL, Priorities, Priority, SkillPick,
 };
 use persona_sr5_core::rules::{Attribute, Rules, SkillCategory};
 
@@ -37,6 +38,9 @@ struct Persona {
     rules: SharedRules,
     character: Option<Character>,
     name: Entity<InputState>,
+    /// One name input per knowledge pick / contact, in list order.
+    knowledge_names: Vec<Entity<InputState>>,
+    contact_names: Vec<Entity<InputState>>,
     path: Option<PathBuf>,
     dirty: bool,
     tab: usize,
@@ -203,6 +207,7 @@ impl Persona {
         self.name.update(cx, |name, cx| {
             name.set_value(character.name.clone(), window, cx)
         });
+        (self.knowledge_names, self.contact_names) = name_inputs(Some(&character), window, cx);
         self.character = Some(character);
         self.path = path;
         cx.notify();
@@ -273,11 +278,12 @@ impl Render for Persona {
                         this.tab = *tab;
                         cx.notify();
                     }))
-                    .children(["Overview", "Attributes", "Skills"]);
+                    .children(["Overview", "Attributes", "Skills", "Contacts"]);
                 let page = match self.tab {
                     0 => overview(rules, character, &self.name, cx).into_any_element(),
                     1 => attributes(rules, character, cx).into_any_element(),
-                    _ => skills(rules, character, cx).into_any_element(),
+                    2 => skills(rules, character, &self.knowledge_names, cx).into_any_element(),
+                    _ => contacts(rules, character, &self.contact_names, cx).into_any_element(),
                 };
                 div()
                     .v_flex()
@@ -574,7 +580,12 @@ const CATEGORIES: [SkillCategory; 7] = [
     SkillCategory::Vehicle,
 ];
 
-fn skills(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> impl IntoElement {
+fn skills(
+    rules: &Rules,
+    character: &Character,
+    knowledge_names: &[Entity<InputState>],
+    cx: &mut Context<Persona>,
+) -> impl IntoElement {
     let with_points = !matches!(character.creation, Creation::PointBuy { .. });
     let max = rules.creation.active_skill_max;
     let name = |category: &str, id: &str| {
@@ -628,6 +639,7 @@ fn skills(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> im
         };
         page = page.child(div().h_flex().child(label).child(editor));
     }
+    page = page.child(knowledge(rules, character, knowledge_names, cx));
     let mut header = div()
         .h_flex()
         .pt_4()
@@ -760,6 +772,278 @@ fn skills(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> im
         }
     }
     page
+}
+
+const KINDS: [KnowledgeKind; 5] = [
+    KnowledgeKind::Street,
+    KnowledgeKind::Academic,
+    KnowledgeKind::Professional,
+    KnowledgeKind::Interest,
+    KnowledgeKind::Language,
+];
+
+/// Knowledge and language skills; points come from the free pool in every method.
+fn knowledge(
+    rules: &Rules,
+    character: &Character,
+    names: &[Entity<InputState>],
+    cx: &mut Context<Persona>,
+) -> impl IntoElement {
+    let cell = |width: f32| div().w(px(width));
+    let mut section = div()
+        .v_flex()
+        .gap_1()
+        .pt_4()
+        .child(div().font_semibold().child("Knowledge skills"))
+        .child(
+            div()
+                .h_flex()
+                .font_semibold()
+                .child(cell(200.0).child("Name"))
+                .child(cell(140.0).child("Kind"))
+                .child(cell(100.0).child("Native"))
+                .child(cell(120.0).child("Rating"))
+                .child(cell(120.0).child("Points")),
+        );
+    let kinds: Vec<_> = KINDS.map(|k| (format!("{k:?}"), k)).to_vec();
+    for (i, (k, name)) in character.knowledge.iter().zip(names).enumerate() {
+        let mut row = div()
+            .h_flex()
+            .child(cell(200.0).pr_2().child(Input::new(name)))
+            .child(cell(140.0).child(select(
+                format!("knowledge-{i}-kind"),
+                format!("{:?}", k.kind),
+                kinds.clone(),
+                cx,
+                move |c, kind| edit_knowledge(c, i, |k| k.kind = kind),
+            )));
+        let mut native = cell(100.0);
+        if k.kind == KnowledgeKind::Language {
+            let entity = cx.entity();
+            native = native.child(
+                Checkbox::new(SharedString::from(format!("knowledge-{i}-native")))
+                    .checked(k.native)
+                    .on_click(move |&on, _, cx| {
+                        entity.update(cx, |this, cx| {
+                            this.edit(cx, |c| edit_knowledge(c, i, |k| k.native = on))
+                        })
+                    }),
+            );
+        }
+        row = row.child(native);
+        if let Some(rating) = k.rating {
+            row = row
+                .child(cell(120.0).child(stepper(
+                    format!("knowledge-{i}-rating"),
+                    rating,
+                    1..=rules.creation.active_skill_max,
+                    cx,
+                    move |c, v| edit_knowledge(c, i, |k| k.rating = Some(v)),
+                )))
+                .child(cell(120.0).child(stepper(
+                    format!("knowledge-{i}-points"),
+                    k.points,
+                    0..=rating,
+                    cx,
+                    move |c, v| edit_knowledge(c, i, |k| k.points = v),
+                )));
+        } else {
+            row = row.child(cell(240.0));
+        }
+        section = section.child(row.child(remove_button(
+            format!("knowledge-{i}-remove"),
+            cx,
+            move |this, cx| {
+                this.knowledge_names.remove(i);
+                this.edit(cx, |c| {
+                    c.knowledge.remove(i);
+                })
+            },
+        )));
+    }
+    section.child(
+        div().h_flex().child(
+            Button::new("knowledge-add")
+                .label("Add knowledge skill")
+                .small()
+                .on_click(cx.listener(|this, _, window, cx| {
+                    this.knowledge_names
+                        .push(row_input(String::new(), KNOWLEDGE_NAME, window, cx));
+                    this.edit(cx, |c| {
+                        c.knowledge.push(KnowledgePick {
+                            name: String::new(),
+                            kind: KnowledgeKind::Street,
+                            rating: Some(1),
+                            points: 0,
+                            native: false,
+                        })
+                    });
+                })),
+        ),
+    )
+}
+
+/// Only a language can be native, and a native language has neither rating nor points.
+fn edit_knowledge(character: &mut Character, i: usize, change: impl FnOnce(&mut KnowledgePick)) {
+    let Some(k) = character.knowledge.get_mut(i) else {
+        return;
+    };
+    change(k);
+    k.native &= k.kind == KnowledgeKind::Language;
+    if k.native {
+        k.rating = None;
+        k.points = 0;
+    } else if k.rating.is_none() {
+        k.rating = Some(1);
+    }
+}
+
+/// Connection and Loyalty together stay within the creation limit.
+fn contacts(
+    rules: &Rules,
+    character: &Character,
+    names: &[Entity<InputState>],
+    cx: &mut Context<Persona>,
+) -> impl IntoElement {
+    let max = rules.creation.contact_karma_max as u8;
+    let cell = |width: f32| div().w(px(width));
+    let mut page = div().v_flex().gap_1().child(
+        div()
+            .h_flex()
+            .font_semibold()
+            .child(cell(200.0).child("Name"))
+            .child(cell(120.0).child("Connection"))
+            .child(cell(120.0).child("Loyalty")),
+    );
+    for (i, (contact, name)) in character.contacts.iter().zip(names).enumerate() {
+        let edit = |f: fn(&mut Contact, u8)| {
+            move |c: &mut Character, v: u8| {
+                if let Some(contact) = c.contacts.get_mut(i) {
+                    f(contact, v)
+                }
+            }
+        };
+        page = page.child(
+            div()
+                .h_flex()
+                .child(cell(200.0).pr_2().child(Input::new(name)))
+                .child(cell(120.0).child(stepper(
+                    format!("contact-{i}-connection"),
+                    contact.connection,
+                    1..=max.saturating_sub(contact.loyalty),
+                    cx,
+                    edit(|c, v| c.connection = v),
+                )))
+                .child(cell(120.0).child(stepper(
+                    format!("contact-{i}-loyalty"),
+                    contact.loyalty,
+                    1..=max.saturating_sub(contact.connection),
+                    cx,
+                    edit(|c, v| c.loyalty = v),
+                )))
+                .child(remove_button(
+                    format!("contact-{i}-remove"),
+                    cx,
+                    move |this, cx| {
+                        this.contact_names.remove(i);
+                        this.edit(cx, |c| {
+                            c.contacts.remove(i);
+                        })
+                    },
+                )),
+        );
+    }
+    page.child(
+        div().h_flex().child(
+            Button::new("contact-add")
+                .label("Add contact")
+                .small()
+                .on_click(cx.listener(|this, _, window, cx| {
+                    this.contact_names
+                        .push(row_input(String::new(), CONTACT_NAME, window, cx));
+                    this.edit(cx, |c| {
+                        c.contacts.push(Contact {
+                            name: String::new(),
+                            connection: 1,
+                            loyalty: 1,
+                        })
+                    });
+                })),
+        ),
+    )
+}
+
+fn remove_button(
+    id: String,
+    cx: &mut Context<Persona>,
+    remove: impl Fn(&mut Persona, &mut Context<Persona>) + 'static,
+) -> impl IntoElement {
+    Button::new(SharedString::from(id))
+        .label("Remove")
+        .small()
+        .compact()
+        .on_click(cx.listener(move |this, _, _, cx| remove(this, cx)))
+}
+
+/// Which list a row input belongs to: its inputs and the name it edits.
+type RowList = (
+    fn(&Persona) -> &[Entity<InputState>],
+    fn(&mut Character, usize) -> Option<&mut String>,
+);
+
+const KNOWLEDGE_NAME: RowList = (
+    |p| &p.knowledge_names,
+    |c, i| c.knowledge.get_mut(i).map(|k| &mut k.name),
+);
+const CONTACT_NAME: RowList = (
+    |p| &p.contact_names,
+    |c, i| c.contacts.get_mut(i).map(|k| &mut k.name),
+);
+
+/// A name input whose edits go to the row it currently sits at in `list`.
+fn row_input(
+    value: String,
+    (inputs, name): RowList,
+    window: &mut Window,
+    cx: &mut Context<Persona>,
+) -> Entity<InputState> {
+    let input = cx.new(|cx| InputState::new(window, cx).default_value(value));
+    cx.subscribe(&input, move |this: &mut Persona, input, event, cx| {
+        if let InputEvent::Change = event
+            && let Some(i) = inputs(this)
+                .iter()
+                .position(|e| e.entity_id() == input.entity_id())
+        {
+            let value = input.read(cx).value().to_string();
+            this.edit(cx, |c| {
+                if let Some(name) = name(c, i) {
+                    *name = value
+                }
+            });
+        }
+    })
+    .detach();
+    input
+}
+
+fn name_inputs(
+    character: Option<&Character>,
+    window: &mut Window,
+    cx: &mut Context<Persona>,
+) -> (Vec<Entity<InputState>>, Vec<Entity<InputState>>) {
+    let Some(c) = character else {
+        return (Vec::new(), Vec::new());
+    };
+    (
+        c.knowledge
+            .iter()
+            .map(|k| row_input(k.name.clone(), KNOWLEDGE_NAME, window, cx))
+            .collect(),
+        c.contacts
+            .iter()
+            .map(|k| row_input(k.name.clone(), CONTACT_NAME, window, cx))
+            .collect(),
+    )
 }
 
 fn set_group(character: &mut Character, id: &str, rating: u8) {
@@ -971,12 +1255,15 @@ fn open_window(
                     }
                 })
                 .detach();
+                let (knowledge_names, contact_names) = name_inputs(character.as_ref(), window, cx);
                 Persona {
                     focus,
                     menu_bar: AppMenuBar::new(cx),
                     rules,
                     character,
                     name,
+                    knowledge_names,
+                    contact_names,
                     path: path.flatten(),
                     dirty: false,
                     tab: 0,
