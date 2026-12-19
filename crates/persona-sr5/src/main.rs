@@ -723,11 +723,14 @@ fn skill_row(
             .clone()
     };
     let free = character.free_skill_rating(rules, id);
-    let floor = skill
+    let group = skill
         .group
         .as_ref()
-        .map_or(0, |g| character.group_rating(rules, g))
-        .max(free);
+        .map_or(0, |g| character.group_rating(rules, g));
+    let floor = group.max(free);
+    // Core p.88: no skill or specialization points on a member of a rated group;
+    // points already there stay lowerable and creation_report names them.
+    let points_max = |max: u8| if group > 0 { 0 } else { max };
     let pick = character
         .skills
         .iter()
@@ -765,7 +768,7 @@ fn skill_row(
         row = row.child(cell(120.0).child(stepper(
             format!("{key}-points"),
             pick.map_or(0, |p| p.points),
-            0..=rating.saturating_sub(floor),
+            0..=points_max(rating.saturating_sub(floor)),
             cx,
             set(|p, v| p.points = v),
         )));
@@ -825,7 +828,7 @@ fn skill_row(
         row = row.child(cell(120.0).child(stepper(
             format!("{key}-spec-points"),
             pick.map_or(0, |p| p.specialization_points),
-            0..=specs,
+            0..=points_max(specs),
             cx,
             set(|p, v| p.specialization_points = v),
         )));
