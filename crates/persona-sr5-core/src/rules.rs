@@ -88,6 +88,9 @@ pub struct Skill {
     pub attribute: Attribute,
     pub group: Option<String>,
     pub defaultable: bool,
+    /// Taken once per weapon or vehicle; each pick names it in `detail`.
+    #[serde(default)]
+    pub specific: bool,
     #[serde(default)]
     pub specializations: Vec<String>,
 }

@@ -29,17 +29,21 @@ group = "close-combat"
 defaultable = true
 specializations = ["batons", "hammers", "saps", "staves", "parrying"]
 
+# Taken once per weapon (Core p.90, GRW p.74 + p.130).
 [[skill]]
 id = "exotic-melee-weapon"
 category = "combat"
 attribute = "agility"
 defaultable = false
+specific = true
 
+# Taken once per weapon (Core p.90 + p.131, GRW p.74 + p.130).
 [[skill]]
 id = "exotic-ranged-weapon"
 category = "combat"
 attribute = "agility"
 defaultable = false
+specific = true
 
 [[skill]]
 id = "heavy-weapons"
@@ -543,11 +547,13 @@ attribute = "reaction"
 defaultable = false
 specializations = ["fixed-wing", "lighter-than-air", "remote-operation", "rotary-wing", "tilt-wing", "vectored-thrust"]
 
+# Taken once per vehicle (Core p.90 + p.147, GRW p.74 + p.147).
 [[skill]]
 id = "pilot-exotic-vehicle"
 category = "vehicle"
 attribute = "reaction"
 defaultable = false
+specific = true
 
 [[skill]]
 id = "pilot-ground-craft"

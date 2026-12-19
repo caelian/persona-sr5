@@ -234,6 +234,13 @@ impl Character {
             {
                 errors.push(format!("{name}: listed twice"));
             }
+            if skill.specific != pick.detail.is_some() {
+                errors.push(if skill.specific {
+                    format!("{name}: needs a detail")
+                } else {
+                    format!("{name}: takes no detail")
+                });
+            }
             for s in &pick.specializations {
                 if !skill.specializations.contains(s) {
                     errors.push(format!("{name}: unknown specialization `{s}`"));
@@ -1255,6 +1262,18 @@ rating = 2
             "[[knowledge]]",
             extra,
             "(Grapple gun): listed twice",
+        );
+        assert_check(
+            &rules,
+            "detail = \"Grapple gun\"\n",
+            "",
+            "exotic-ranged-weapon`: needs a detail",
+        );
+        assert_check(
+            &rules,
+            "id = \"pistols\"",
+            "id = \"pistols\"\ndetail = \"Ares Predator\"",
+            "(Ares Predator): takes no detail",
         );
         assert_check(
             &rules,
