@@ -66,6 +66,14 @@ impl MetatypeAttributes {
     }
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MagicType {
+    pub id: String,
+    /// Magic or Resonance.
+    pub attribute: Attribute,
+}
+
 /// Natural minimum and maximum; augmented limits are derived.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -213,6 +221,8 @@ pub struct PointBuy {
     pub contact_karma_per_charisma: u16,
     /// Metatype id -> Karma.
     pub metatype_karma: BTreeMap<String, u16>,
+    /// Magic type id -> Karma.
+    pub magic_type_karma: BTreeMap<String, u16>,
 }
 
 /// Limits that hold for every creation method.
@@ -278,6 +288,7 @@ pub struct Source {
 pub struct Rules {
     pub books: Vec<Book>,
     pub metatypes: Vec<Metatype>,
+    pub magic_types: Vec<MagicType>,
     pub skill_groups: Vec<SkillGroup>,
     pub skills: Vec<Skill>,
     pub qualities: Vec<Quality>,
@@ -319,7 +330,13 @@ const POINT_BUY: &str = "build/point-buy.toml";
 const CREATION: &str = "build/creation.toml";
 const PRIORITY: &str = "build/priority.toml";
 
-const CATEGORIES: [&str; 4] = ["metatypes", "skill-groups", "skills", "qualities"];
+const CATEGORIES: [&str; 5] = [
+    "metatypes",
+    "magic-types",
+    "skill-groups",
+    "skills",
+    "qualities",
+];
 
 /// (category, id) -> specialization ids.
 type Index<'a> = BTreeMap<(&'a str, &'a str), &'a [String]>;
@@ -343,6 +360,7 @@ impl Rules {
         let mut rules = Rules {
             books: list(&mut files, "books.toml", "book", &mut errors),
             metatypes: list(&mut files, "metatypes.toml", "metatype", &mut errors),
+            magic_types: list(&mut files, "magic-types.toml", "magic-type", &mut errors),
             skill_groups: list(&mut files, "skill-groups.toml", "skill-group", &mut errors),
             skills: list(&mut files, "skills.toml", "skill", &mut errors),
             qualities: list(&mut files, "qualities.toml", "quality", &mut errors),
@@ -410,6 +428,10 @@ impl Rules {
     fn index(&self) -> Index<'_> {
         let none: &[String] = &[];
         let metatypes = self.metatypes.iter().map(|m| (("metatypes", &*m.id), none));
+        let magic_types = self
+            .magic_types
+            .iter()
+            .map(|m| (("magic-types", &*m.id), none));
         let groups = self
             .skill_groups
             .iter()
@@ -420,6 +442,7 @@ impl Rules {
             .map(|s| (("skills", &*s.id), &*s.specializations));
         let qualities = self.qualities.iter().map(|q| (("qualities", &*q.id), none));
         metatypes
+            .chain(magic_types)
             .chain(groups)
             .chain(skills)
             .chain(qualities)
@@ -501,6 +524,27 @@ impl Rules {
                 .any(|row| row.special_attribute_points.contains_key(&m.id))
             {
                 errors.push(LoadError::new(PRIORITY, Some(&m.id), "at no priority"));
+            }
+        }
+        for id in self.point_buy.magic_type_karma.keys() {
+            let mut problems = Vec::new();
+            require(&index, "magic-types", id, &mut problems);
+            report(errors, POINT_BUY, id, problems);
+        }
+        for m in &self.magic_types {
+            if !self.point_buy.magic_type_karma.contains_key(&m.id) {
+                errors.push(LoadError::new(
+                    POINT_BUY,
+                    Some(&m.id),
+                    "no `magic-type-karma`",
+                ));
+            }
+            if !matches!(m.attribute, Attribute::Magic | Attribute::Resonance) {
+                errors.push(LoadError::new(
+                    "magic-types.toml",
+                    Some(&m.id),
+                    "`attribute` is not magic or resonance",
+                ));
             }
         }
         for letter in [
@@ -618,7 +662,7 @@ macro_rules! has_id {
     };
 }
 
-has_id!(Book, Metatype, SkillGroup, Skill, Quality);
+has_id!(Book, Metatype, MagicType, SkillGroup, Skill, Quality);
 
 /// Parses `file`, which must hold only `[[key]]` tables with unique ids.
 fn list<T: DeserializeOwned + HasId>(
@@ -775,6 +819,11 @@ mod tests {
             ["human", "elf", "dwarf", "ork", "troll"].map(|id| point_buy.metatype_karma[id]),
             [0, 40, 50, 50, 90]
         );
+        let technomancer = find(&rules.magic_types, "technomancer");
+        assert_eq!(technomancer.attribute, Attribute::Resonance);
+        assert_eq!(point_buy.magic_type_karma["mystic-adept"], 35);
+        let aspected = &rules.texts["de"]["magic-types"]["aspected-magician"];
+        assert_eq!(aspected.name, "Aspektzauberer");
         assert_eq!(rules.creation.active_skill_max, 6);
         assert_eq!(
             rules.creation.level[&Level::Prime].contact_karma_per_charisma,
@@ -1030,12 +1079,46 @@ mod tests {
     #[test]
     fn point_buy_for_unknown_metatype() {
         let mut files = data();
-        append(&mut files, POINT_BUY, "nope = 10\n");
+        let text = files[POINT_BUY].replace("troll = 90\n", "troll = 90\nnope = 10\n");
+        files.insert(POINT_BUY.into(), text);
         assert_error(
             files,
             POINT_BUY,
             Some("nope"),
             "`nope` not found in metatypes",
+        );
+    }
+
+    #[test]
+    fn point_buy_for_unknown_magic_type() {
+        let mut files = data();
+        append(&mut files, POINT_BUY, "nope = 10\n");
+        assert_error(
+            files,
+            POINT_BUY,
+            Some("nope"),
+            "`nope` not found in magic-types",
+        );
+    }
+
+    #[test]
+    fn magic_type_without_point_buy_karma() {
+        let mut files = data();
+        let text = files[POINT_BUY].replace("adept = 20\n", "");
+        files.insert(POINT_BUY.into(), text);
+        assert_error(files, POINT_BUY, Some("adept"), "no `magic-type-karma`");
+    }
+
+    #[test]
+    fn magic_type_with_other_attribute() {
+        let mut files = data();
+        let text = files["magic-types.toml"].replace("\"resonance\"", "\"logic\"");
+        files.insert("magic-types.toml".into(), text);
+        assert_error(
+            files,
+            "magic-types.toml",
+            Some("technomancer"),
+            "not magic or resonance",
         );
     }
 

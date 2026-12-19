@@ -1,0 +1,19 @@
+[magician]
+name = "Zauberer"
+source = { book = "grw", page = 67 }
+
+[mystic-adept]
+name = "Magieradept"
+source = { book = "grw", page = 67 }
+
+[adept]
+name = "Adept"
+source = { book = "grw", page = 67 }
+
+[aspected-magician]
+name = "Aspektzauberer"
+source = { book = "grw", page = 67 }
+
+[technomancer]
+name = "Technomancer"
+source = { book = "grw", page = 67 }

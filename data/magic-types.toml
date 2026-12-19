@@ -1,0 +1,21 @@
+# Magic and Resonance options of the Priority Table (SR5 p.65, GRW p.67).
+
+[[magic-type]]
+id = "magician"
+attribute = "magic"
+
+[[magic-type]]
+id = "mystic-adept"
+attribute = "magic"
+
+[[magic-type]]
+id = "adept"
+attribute = "magic"
+
+[[magic-type]]
+id = "aspected-magician"
+attribute = "magic"
+
+[[magic-type]]
+id = "technomancer"
+attribute = "resonance"

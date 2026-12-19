@@ -26,3 +26,12 @@ elf = 40
 dwarf = 50
 ork = 50
 troll = 90
+
+# Qualities that make the character awakened or emerged with Magic or
+# Resonance 1 (RF p.64-65, SL-DE p.148-149).
+[magic-type-karma]
+magician = 30
+mystic-adept = 35
+adept = 20
+aspected-magician = 15
+technomancer = 15
