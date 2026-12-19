@@ -1,0 +1,7 @@
+[human]
+name = "Mensch"
+source = { book = "grw", page = 69 }
+
+[elf]
+name = "Elf"
+source = { book = "grw", page = 69 }

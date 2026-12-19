@@ -1,0 +1,11 @@
+[aeronautics-mechanic]
+name = "Aeronautics Mechanic"
+source = { book = "sr5", page = 143 }
+
+[aeronautics-mechanic.specializations]
+aerospace = "Aerospace"
+fixed-wing = "Fixed Wing"
+lta = "LTA (blimp)"
+rotary-wing = "Rotary Wing"
+tilt-wing = "Tilt Wing"
+vector-thrust = "Vector Thrust"

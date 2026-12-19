@@ -1,0 +1,28 @@
+[[quality]]
+id = "low-light-vision"
+kind = "positive"
+
+[[quality]]
+id = "exceptional-attribute"
+kind = "positive"
+karma = 14
+requires = { not = { quality = "lucky" } }
+effects = [
+    { choose = { attribute = [
+        "body", "agility", "reaction", "strength", "willpower",
+        "logic", "intuition", "charisma", "magic", "resonance",
+    ], then = [{ modify = { stat = { attribute-max = "chosen" }, by = 1 } }] } },
+]
+
+[[quality]]
+id = "lucky"
+kind = "positive"
+karma = 12
+requires = { not = { quality = "exceptional-attribute" } }
+effects = [{ modify = { stat = { attribute-max = "edge" }, by = 1 } }]
+
+[[quality]]
+id = "ork-poser"
+kind = "negative"
+karma = 6
+requires = { any = [{ metatype = "human" }, { metatype = "elf" }] }

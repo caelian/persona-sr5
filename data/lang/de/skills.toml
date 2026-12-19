@@ -1,0 +1,11 @@
+[aeronautics-mechanic]
+name = "Luftfahrtmechanik"
+source = { book = "grw", page = 145 }
+
+[aeronautics-mechanic.specializations]
+aerospace = "Raumfahrzeuge"
+fixed-wing = "Starrflügler"
+lta = "Luftschiffe"
+rotary-wing = "Rotormaschinen"
+tilt-wing = "Kippflügler"
+vector-thrust = "Vektorschubmaschinen"

@@ -1,0 +1,11 @@
+[[book]]
+id = "sr5"
+code = "SR5"
+name = "Shadowrun, Fifth Edition"
+language = "en"
+
+[[book]]
+id = "grw"
+code = "GRW"
+name = "Shadowrun Grundregelwerk, 5. Edition"
+language = "de"

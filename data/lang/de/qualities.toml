@@ -1,0 +1,15 @@
+[low-light-vision]
+name = "Restlichtverstärkung"
+source = { book = "grw", page = 448 }
+
+[exceptional-attribute]
+name = "Außergewöhnliches Attribut"
+source = { book = "grw", page = 83 }
+
+[lucky]
+name = "Glück"
+source = { book = "grw", page = 84 }
+
+[ork-poser]
+name = "Orkposer"
+source = { book = "grw", page = 90 }

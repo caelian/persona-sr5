@@ -1,0 +1,15 @@
+[low-light-vision]
+name = "Low-Light Vision"
+source = { book = "sr5", page = 66 }
+
+[exceptional-attribute]
+name = "Exceptional Attribute"
+source = { book = "sr5", page = 72 }
+
+[lucky]
+name = "Lucky"
+source = { book = "sr5", page = 76 }
+
+[ork-poser]
+name = "Ork Poser"
+source = { book = "sr5", page = 82 }

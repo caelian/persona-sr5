@@ -1,0 +1,7 @@
+[[skill]]
+id = "aeronautics-mechanic"
+category = "technical"
+attribute = "logic"
+group = "engineering"
+defaultable = false
+specializations = ["aerospace", "fixed-wing", "lta", "rotary-wing", "tilt-wing", "vector-thrust"]
