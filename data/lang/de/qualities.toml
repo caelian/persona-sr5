@@ -91,7 +91,7 @@ name = "Durchsetzungskraft"
 source = { book = "grw", page = 84 }
 
 [juryrigger]
-name = "Improvisationstalent"
+name = "Technisches Improvisationstalent"
 source = { book = "grw", page = 86 }
 
 [lucky]
