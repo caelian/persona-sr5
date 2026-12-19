@@ -449,7 +449,7 @@ impl Character {
             if spent > budget {
                 errors.push(format!("Karma: {spent} spent, {budget} available"));
             } else if spent < budget {
-                // RF p.65 / SL p.148: none carries over.
+                // RF p.65 / SL-DE p.148: none carries over.
                 warnings.push(format!(
                     "Karma: {} unspent, lost after creation",
                     budget - spent
