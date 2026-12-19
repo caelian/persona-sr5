@@ -2,28 +2,93 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use gpui::{
-    App, AppContext, Bounds, Context, Entity, FocusHandle, Hsla, Image, ImageFormat,
-    InteractiveElement, IntoElement, Menu, MenuItem, ParentElement, PathPromptOptions, QuitMode,
-    Render, StatefulInteractiveElement, Styled, TaskExt, Window, WindowBounds, WindowOptions,
-    actions, div, img, px, size,
+    App, AppContext, AsyncWindowContext, Bounds, Context, Entity, FocusHandle, Hsla, Image,
+    ImageFormat, InteractiveElement, IntoElement, Menu, MenuItem, ParentElement, PathPromptOptions,
+    PromptLevel, QuitMode, Render, StatefulInteractiveElement, Styled, TaskExt, WeakEntity, Window,
+    WindowBounds, WindowOptions, actions, div, img, px, size,
 };
 use gpui_component::{
     ActiveTheme, GlobalState, Root, StyledExt, TitleBar, WindowExt,
     description_list::DescriptionList, label::Label, menu::AppMenuBar, notification::Notification,
+    tab::TabBar,
 };
 use persona_sr5_core::character::{Character, Creation, CreationReport, Initiative, Priorities};
 use persona_sr5_core::rules::Rules;
 
-actions!(persona, [Open, About]);
+actions!(persona, [Open, Save, SaveAs, About]);
+
+type SharedRules = Arc<Result<Rules, Vec<String>>>;
 
 struct Persona {
     focus: FocusHandle,
     menu_bar: Entity<AppMenuBar>,
-    rules: Result<Rules, Vec<String>>,
+    rules: SharedRules,
     character: Option<Character>,
+    path: Option<PathBuf>,
+    dirty: bool,
+    tab: usize,
 }
 
 impl Persona {
+    fn save(&mut self, _: &Save, window: &mut Window, cx: &mut Context<Self>) {
+        cx.spawn_in(window, async move |this, cx| save(this, false, cx).await)
+            .detach();
+    }
+
+    fn save_as(&mut self, _: &SaveAs, window: &mut Window, cx: &mut Context<Self>) {
+        cx.spawn_in(window, async move |this, cx| save(this, true, cx).await)
+            .detach();
+    }
+
+    fn write(&mut self, path: PathBuf, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let Some(character) = &self.character else {
+            return false;
+        };
+        let written = character
+            .to_toml()
+            .map_err(|e| e.to_string())
+            .and_then(|text| std::fs::write(&path, text).map_err(|e| e.to_string()));
+        if let Err(e) = written {
+            let message = format!("{}: {e}", path.display());
+            window.push_notification(Notification::error(message), cx);
+            return false;
+        }
+        self.path = Some(path);
+        self.dirty = false;
+        cx.notify();
+        true
+    }
+
+    /// Closes at once when clean; otherwise asks Save/Discard/Cancel and closes later.
+    fn should_close(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if !self.dirty {
+            return true;
+        }
+        cx.spawn_in(window, async move |this, cx| {
+            let Ok(answer) = cx.update(|window, cx| {
+                window.prompt(
+                    PromptLevel::Warning,
+                    "Save changes before closing?",
+                    None,
+                    &["Save", "Discard", "Cancel"],
+                    cx,
+                )
+            }) else {
+                return;
+            };
+            let close = match answer.await {
+                Ok(0) => save(this, false, cx).await,
+                Ok(1) => true,
+                _ => false,
+            };
+            if close {
+                cx.update(|window, _| window.remove_window()).ok();
+            }
+        })
+        .detach();
+        false
+    }
+
     fn open(&mut self, _: &Open, window: &mut Window, cx: &mut Context<Self>) {
         let paths = cx.prompt_for_paths(PathPromptOptions {
             files: true,
@@ -35,7 +100,7 @@ impl Persona {
             if let Ok(Ok(Some(paths))) = paths.await
                 && let Some(path) = paths.into_iter().next()
             {
-                this.update_in(cx, |this, window, cx| this.load(&path, window, cx))
+                this.update_in(cx, |this, window, cx| this.load(path, window, cx))
                     .ok();
             }
         })
@@ -68,31 +133,65 @@ impl Persona {
         });
     }
 
-    fn load(&mut self, path: &Path, window: &mut Window, cx: &mut Context<Self>) {
-        let parsed = std::fs::read_to_string(path)
-            .map_err(|e| e.to_string())
-            .and_then(|text| Character::from_toml(&text).map_err(|e| e.to_string()));
-        match parsed {
-            Ok(character) => {
-                window.set_window_title(&character.name);
-                self.character = Some(character);
-                cx.notify();
+    /// Shows the file here, or in a new window when this one already holds a character.
+    fn load(&mut self, path: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
+        match read_character(&path) {
+            Err(e) => window.push_notification(Notification::error(e), cx),
+            Ok(character) if self.character.is_some() => {
+                open_window(cx, self.rules.clone(), Some(Ok((path, character))));
             }
-            Err(e) => {
-                let message = format!("{}: {e}", path.display());
-                window.push_notification(Notification::error(message), cx);
+            Ok(character) => {
+                self.character = Some(character);
+                self.path = Some(path);
+                cx.notify();
             }
         }
     }
 }
 
+/// Writes the character to its file, asking for a path when it has none or `ask` is set.
+/// True when written.
+async fn save(this: WeakEntity<Persona>, ask: bool, cx: &mut AsyncWindowContext) -> bool {
+    let Ok(Some((path, suggested))) = this.read_with(cx, |this, _| {
+        let character = this.character.as_ref()?;
+        let suggested = match &this.path {
+            Some(path) => path.clone(),
+            None => PathBuf::from(format!("{}.psr5", character.name)),
+        };
+        Some((this.path.clone().filter(|_| !ask), suggested))
+    }) else {
+        return false;
+    };
+    let path = match path {
+        Some(path) => path,
+        None => {
+            let dir = suggested.parent().unwrap_or(Path::new("")).to_path_buf();
+            let name = suggested
+                .file_name()
+                .map(|n| n.to_string_lossy().into_owned());
+            let Ok(chosen) = cx.update(|_, cx| cx.prompt_for_new_path(&dir, name.as_deref()))
+            else {
+                return false;
+            };
+            match chosen.await {
+                Ok(Ok(Some(path))) => path,
+                _ => return false,
+            }
+        }
+    };
+    this.update_in(cx, |this, window, cx| this.write(path, window, cx))
+        .unwrap_or(false)
+}
+
 impl Render for Persona {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let title = match &self.character {
-            Some(c) => format!("Persona - {}", c.name),
+            Some(c) => format!("Persona - {}{}", c.name, if self.dirty { "*" } else { "" }),
             None => "Persona".to_string(),
         };
-        let body = match (&self.rules, &self.character) {
+        window.set_window_title(&title);
+        let mut status = None;
+        let body = match (self.rules.as_ref(), &self.character) {
             (Err(errors), _) => {
                 messages("Rules data failed to load", errors, cx.theme().danger).into_any_element()
             }
@@ -103,13 +202,37 @@ impl Render for Persona {
                 .justify_center()
                 .child(Label::new("File > Open... a character"))
                 .into_any_element(),
-            (Ok(rules), Some(character)) => overview(rules, character, cx).into_any_element(),
+            (Ok(rules), Some(character)) => {
+                // Karma and pools assume valid references.
+                if character.check(rules).is_empty() {
+                    status = Some(status_line(rules, character));
+                }
+                let tabs = TabBar::new("tabs")
+                    .selected_index(self.tab)
+                    .on_click(cx.listener(|this, tab: &usize, _, cx| {
+                        this.tab = *tab;
+                        cx.notify();
+                    }))
+                    .children(["Overview", "Attributes", "Skills"]);
+                let page = match self.tab {
+                    0 => overview(rules, character, cx).into_any_element(),
+                    _ => Label::new("Not editable yet").into_any_element(),
+                };
+                div()
+                    .v_flex()
+                    .gap_4()
+                    .child(tabs)
+                    .child(page)
+                    .into_any_element()
+            }
         };
         div()
             .v_flex()
             .size_full()
             .track_focus(&self.focus)
             .on_action(cx.listener(Self::open))
+            .on_action(cx.listener(Self::save))
+            .on_action(cx.listener(Self::save_as))
             .on_action(cx.listener(Self::about))
             .child(
                 TitleBar::new()
@@ -124,7 +247,25 @@ impl Render for Persona {
                     .p_4()
                     .child(body),
             )
+            .children(status.map(|status| {
+                div()
+                    .px_4()
+                    .py_1()
+                    .border_t_1()
+                    .border_color(cx.theme().border)
+                    .text_sm()
+                    .child(status)
+            }))
     }
+}
+
+fn status_line(rules: &Rules, character: &Character) -> String {
+    let (spent, available) = character.karma_budget(rules);
+    let mut line = format!("Karma {spent} / {available}");
+    for pool in character.pools(rules) {
+        line += &format!("   {} {} / {}", pool.name, pool.used, pool.available);
+    }
+    line
 }
 
 fn overview(rules: &Rules, character: &Character, cx: &App) -> impl IntoElement {
@@ -242,48 +383,84 @@ fn data_dir() -> PathBuf {
     }
 }
 
+fn read_character(path: &Path) -> Result<Character, String> {
+    std::fs::read_to_string(path)
+        .map_err(|e| e.to_string())
+        .and_then(|text| Character::from_toml(&text).map_err(|e| e.to_string()))
+        .map_err(|e| format!("{}: {e}", path.display()))
+}
+
+/// `file` is shown in the window; an error becomes a notification there.
+fn open_window(
+    cx: &mut App,
+    rules: SharedRules,
+    file: Option<Result<(PathBuf, Character), String>>,
+) {
+    let bounds = Bounds::centered(None, size(px(1280.0), px(800.0)), cx);
+    cx.open_window(
+        WindowOptions {
+            window_bounds: Some(WindowBounds::Windowed(bounds)),
+            ..TitleBar::window_options()
+        },
+        |window, cx| {
+            let (file, error) = match file {
+                Some(Err(e)) => (None, Some(e)),
+                file => (file.and_then(Result::ok), None),
+            };
+            let (path, character) = file.unzip();
+            let view = cx.new(|cx| {
+                let focus = cx.focus_handle();
+                focus.focus(window, cx);
+                Persona {
+                    focus,
+                    menu_bar: AppMenuBar::new(cx),
+                    rules,
+                    character,
+                    path,
+                    dirty: false,
+                    tab: 0,
+                }
+            });
+            let weak = view.downgrade();
+            window.on_window_should_close(cx, move |window, cx| {
+                weak.update(cx, |this, cx| this.should_close(window, cx))
+                    .unwrap_or(true)
+            });
+            if let Some(error) = error {
+                // Deferred: notifications need the Root in place.
+                window.defer(cx, |window, cx| {
+                    window.push_notification(Notification::error(error), cx)
+                });
+            }
+            cx.new(|cx| Root::new(view, window, cx))
+        },
+    )
+    .detach_and_log_err(cx);
+}
+
 fn main() {
     gpui_platform::application()
         .with_quit_mode(QuitMode::LastWindowClosed)
         .run(|cx: &mut App| {
             gpui_component::init(cx);
             cx.set_menus([
-                Menu::new("File").items([MenuItem::action("Open...", Open)]),
+                Menu::new("File").items([
+                    MenuItem::action("Open...", Open),
+                    MenuItem::action("Save", Save),
+                    MenuItem::action("Save As...", SaveAs),
+                ]),
                 Menu::new("Help").items([MenuItem::action("About", About)]),
             ]);
             let menus = cx.get_menus().unwrap_or_default();
             GlobalState::global_mut(cx).set_app_menus(menus);
-            let rules = Rules::load(&data_dir())
-                .map_err(|errors| errors.iter().map(ToString::to_string).collect());
-            let bounds = Bounds::centered(None, size(px(1280.0), px(800.0)), cx);
-            cx.open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(bounds)),
-                    ..TitleBar::window_options()
-                },
-                |window, cx| {
-                    let view = cx.new(|cx| {
-                        let focus = cx.focus_handle();
-                        focus.focus(window, cx);
-                        Persona {
-                            focus,
-                            menu_bar: AppMenuBar::new(cx),
-                            rules,
-                            character: None,
-                        }
-                    });
-                    window.set_window_title("Persona");
-                    if let Some(path) = std::env::args_os().nth(1) {
-                        let view = view.clone();
-                        // Deferred: notifications need the Root in place.
-                        window.defer(cx, move |window, cx| {
-                            view.update(cx, |this, cx| this.load(Path::new(&path), window, cx));
-                        });
-                    }
-                    cx.new(|cx| Root::new(view, window, cx))
-                },
-            )
-            .detach_and_log_err(cx);
+            let rules: SharedRules = Arc::new(
+                Rules::load(&data_dir())
+                    .map_err(|errors| errors.iter().map(ToString::to_string).collect()),
+            );
+            let file = std::env::args_os()
+                .nth(1)
+                .map(|path| read_character(Path::new(&path)).map(|c| (path.into(), c)));
+            open_window(cx, rules, file);
             cx.activate(true);
         });
 }
