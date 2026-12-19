@@ -1,42 +1,75 @@
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
 
 use gpui::{
-    App, AppContext, AsyncWindowContext, Bounds, Context, Entity, FocusHandle, Hsla, Image,
-    ImageFormat, InteractiveElement, IntoElement, Menu, MenuItem, ParentElement, PathPromptOptions,
-    PromptLevel, QuitMode, Render, SharedString, StatefulInteractiveElement, Styled, TaskExt,
-    WeakEntity, Window, WindowBounds, WindowOptions, actions, div, img, px, size,
+    AnyElement, App, AppContext, AsyncWindowContext, Bounds, Context, Entity, FocusHandle, Hsla,
+    Image, ImageFormat, InteractiveElement, IntoElement, Menu, MenuItem, ParentElement,
+    PathPromptOptions, PromptLevel, QuitMode, Render, SharedString, StatefulInteractiveElement,
+    Styled, TaskExt, WeakEntity, Window, WindowBounds, WindowOptions, actions, div, img, px, size,
 };
 use gpui_component::{
     ActiveTheme, Disableable, GlobalState, Root, Sizable, StyledExt, TitleBar, WindowExt,
     button::Button,
     description_list::DescriptionList,
+    input::{Input, InputEvent, InputState},
     label::Label,
     menu::{AppMenuBar, DropdownMenu, PopupMenuItem},
     notification::Notification,
     tab::TabBar,
 };
 use persona_sr5_core::character::{
-    Character, Creation, CreationReport, Initiative, NATURAL, Priorities, SkillPick,
+    Character, Creation, CreationReport, Initiative, Level, NATURAL, Priorities, Priority,
+    SkillPick,
 };
 use persona_sr5_core::rules::{Attribute, Rules, SkillCategory};
 
-actions!(persona, [Open, Save, SaveAs, About]);
+actions!(persona, [New, Open, Save, SaveAs, About]);
 
 type SharedRules = Arc<Result<Rules, Vec<String>>>;
+/// One of the five priority columns.
+type PriorityField = fn(&mut Priorities) -> &mut Priority;
 
 struct Persona {
     focus: FocusHandle,
     menu_bar: Entity<AppMenuBar>,
     rules: SharedRules,
     character: Option<Character>,
+    name: Entity<InputState>,
     path: Option<PathBuf>,
     dirty: bool,
     tab: usize,
 }
 
 impl Persona {
+    /// A human point-buy character at the metatype minimums.
+    fn new_character(&mut self, _: &New, window: &mut Window, cx: &mut Context<Self>) {
+        let Ok(rules) = self.rules.as_ref() else {
+            return;
+        };
+        let Some(human) = rules.metatypes.iter().find(|m| m.id == "human") else {
+            return;
+        };
+        let attributes = NATURAL
+            .into_iter()
+            .filter_map(|a| Some((a, human.attributes.get(a)?.min)))
+            .collect();
+        let character = Character {
+            name: "New character".into(),
+            metatype: human.id.clone(),
+            creation: Creation::PointBuy { level: None },
+            attributes,
+            attribute_points: BTreeMap::new(),
+            skill_groups: BTreeMap::new(),
+            skills: Vec::new(),
+            knowledge: Vec::new(),
+            contacts: Vec::new(),
+            qualities: Vec::new(),
+        };
+        self.show(None, character, window, cx);
+    }
+
     fn save(&mut self, _: &Save, window: &mut Window, cx: &mut Context<Self>) {
         cx.spawn_in(window, async move |this, cx| save(this, false, cx).await)
             .detach();
@@ -148,19 +181,31 @@ impl Persona {
         }
     }
 
-    /// Shows the file here, or in a new window when this one already holds a character.
     fn load(&mut self, path: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
         match read_character(&path) {
             Err(e) => window.push_notification(Notification::error(e), cx),
-            Ok(character) if self.character.is_some() => {
-                open_window(cx, self.rules.clone(), Some(Ok((path, character))));
-            }
-            Ok(character) => {
-                self.character = Some(character);
-                self.path = Some(path);
-                cx.notify();
-            }
+            Ok(character) => self.show(Some(path), character, window, cx),
         }
+    }
+
+    /// Shows the character here, or in a new window when this one already holds one.
+    fn show(
+        &mut self,
+        path: Option<PathBuf>,
+        character: Character,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.character.is_some() {
+            open_window(cx, self.rules.clone(), Some(Ok((path, character))));
+            return;
+        }
+        self.name.update(cx, |name, cx| {
+            name.set_value(character.name.clone(), window, cx)
+        });
+        self.character = Some(character);
+        self.path = path;
+        cx.notify();
     }
 }
 
@@ -215,7 +260,7 @@ impl Render for Persona {
                 .size_full()
                 .items_center()
                 .justify_center()
-                .child(Label::new("File > Open... a character"))
+                .child(Label::new("File > New or Open... a character"))
                 .into_any_element(),
             (Ok(rules), Some(character)) => {
                 // Karma and pools assume valid references.
@@ -230,7 +275,7 @@ impl Render for Persona {
                     }))
                     .children(["Overview", "Attributes", "Skills"]);
                 let page = match self.tab {
-                    0 => overview(rules, character, cx).into_any_element(),
+                    0 => overview(rules, character, &self.name, cx).into_any_element(),
                     1 => attributes(rules, character, cx).into_any_element(),
                     _ => skills(rules, character, cx).into_any_element(),
                 };
@@ -246,6 +291,7 @@ impl Render for Persona {
             .v_flex()
             .size_full()
             .track_focus(&self.focus)
+            .on_action(cx.listener(Self::new_character))
             .on_action(cx.listener(Self::open))
             .on_action(cx.listener(Self::save))
             .on_action(cx.listener(Self::save_as))
@@ -284,21 +330,106 @@ fn status_line(rules: &Rules, character: &Character) -> String {
     line
 }
 
-fn overview(rules: &Rules, character: &Character, cx: &App) -> impl IntoElement {
+fn overview(
+    rules: &Rules,
+    character: &Character,
+    name: &Entity<InputState>,
+    cx: &mut Context<Persona>,
+) -> impl IntoElement {
     let check = character.check(rules);
-    let mut page = div().v_flex().gap_4().child(
-        DescriptionList::new()
-            .columns(1)
-            .item("Name", character.name.clone(), 1)
-            .item(
-                "Metatype",
-                rules
-                    .text("en", "metatypes", &character.metatype)
-                    .map_or(character.metatype.clone(), |t| t.name.clone()),
-                1,
-            )
-            .item("Creation", creation(&character.creation), 1),
-    );
+    let metatype_name = |id: &str| {
+        rules
+            .text("en", "metatypes", id)
+            .map_or(id.to_string(), |t| t.name.clone())
+    };
+    let metatypes = rules
+        .metatypes
+        .iter()
+        .map(|m| (metatype_name(&m.id), m.id.clone()))
+        .collect();
+    let (method, level, priorities) = match &character.creation {
+        Creation::PointBuy { level } => (POINT_BUY, *level, None),
+        Creation::Priority { level, priorities } => (PRIORITY, *level, Some(*priorities)),
+        Creation::SumToTen { level, priorities } => (SUM_TO_TEN, *level, Some(*priorities)),
+    };
+    let members: Vec<(String, String)> = rules
+        .skills
+        .iter()
+        .filter_map(|s| Some((s.group.clone()?, s.id.clone())))
+        .collect();
+    let methods = [POINT_BUY, PRIORITY, SUM_TO_TEN]
+        .map(|m| (m.to_string(), m))
+        .to_vec();
+    let mut basics = DescriptionList::new()
+        .columns(1)
+        .item("Name", Input::new(name).into_any_element(), 1)
+        .item(
+            "Metatype",
+            select(
+                "metatype",
+                metatype_name(&character.metatype),
+                metatypes,
+                cx,
+                |c, id| c.metatype = id,
+            ),
+            1,
+        )
+        .item(
+            "Creation method",
+            select("method", method.into(), methods, cx, move |c, m| {
+                set_method(c, m, &members)
+            }),
+            1,
+        );
+    // Point-buy has neither play levels nor priorities.
+    if let Some(priorities) = priorities {
+        let levels = [Level::Street, Level::Standard, Level::Prime]
+            .map(|l| (format!("{l:?}"), l))
+            .to_vec();
+        let level = select(
+            "level",
+            format!("{:?}", level.unwrap_or(Level::Standard)),
+            levels,
+            cx,
+            |c, l| *creation_parts(&mut c.creation).0 = (l != Level::Standard).then_some(l),
+        );
+        let fields: [(&str, PriorityField); 5] = [
+            ("Metatype", |p| &mut p.metatype),
+            ("Attributes", |p| &mut p.attributes),
+            ("Magic", |p| &mut p.magic),
+            ("Skills", |p| &mut p.skills),
+            ("Resources", |p| &mut p.resources),
+        ];
+        let letters = [
+            Priority::A,
+            Priority::B,
+            Priority::C,
+            Priority::D,
+            Priority::E,
+        ]
+        .map(|p| (format!("{p:?}"), p))
+        .to_vec();
+        let mut row = div().h_flex().gap_2();
+        for (label, field) in fields {
+            let mut copy = priorities;
+            let current = *field(&mut copy);
+            row = row.child(label).child(select(
+                format!("priority-{label}"),
+                format!("{current:?}"),
+                letters.clone(),
+                cx,
+                move |c, letter| {
+                    if let (_, Some(p)) = creation_parts(&mut c.creation) {
+                        *field(p) = letter;
+                    }
+                },
+            ));
+        }
+        basics = basics
+            .item("Play level", level, 1)
+            .item("Priorities", row.into_any_element(), 1);
+    }
+    let mut page = div().v_flex().gap_4().child(basics);
     // Karma and the report assume valid references.
     if !check.is_empty() {
         return page.child(messages("Errors", &check, cx.theme().danger));
@@ -511,7 +642,6 @@ fn skills(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> im
         header = header.child(cell(120.0).child("Spec. points"));
     }
     page = page.child(header);
-    let entity = cx.entity();
     for category in CATEGORIES {
         page = page.child(div().pt_2().font_semibold().child(format!("{category:?}")));
         for skill in rules.skills.iter().filter(|s| s.category == category) {
@@ -569,39 +699,26 @@ fn skills(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> im
                             .or_else(|| p.custom_specializations.first().cloned())
                     })
                     .unwrap_or("None".to_string());
-                let options: Vec<(Option<String>, String)> = std::iter::once((None, "None".into()))
+                let options = std::iter::once(("None".to_string(), None))
                     .chain(
                         skill
                             .specializations
                             .iter()
-                            .map(|s| (Some(s.clone()), spec_name(s))),
+                            .map(|s| (spec_name(s), Some(s.clone()))),
                     )
                     .collect();
-                let (entity, id) = (entity.clone(), id.clone());
-                menu = menu.child(
-                    Button::new(SharedString::from(format!("{id}-spec")))
-                        .label(label)
-                        .small()
-                        .compact()
-                        .dropdown_menu(move |mut menu, _, _| {
-                            for (spec, label) in &options {
-                                let (entity, id, spec) = (entity.clone(), id.clone(), spec.clone());
-                                menu = menu.item(PopupMenuItem::new(label.clone()).on_click(
-                                    move |_, _, cx| {
-                                        entity.update(cx, |this, cx| {
-                                            this.edit(cx, |c| {
-                                                edit_skill(c, &id, floor, |p| {
-                                                    p.specializations =
-                                                        spec.iter().cloned().collect()
-                                                })
-                                            })
-                                        })
-                                    },
-                                ));
-                            }
-                            menu
-                        }),
-                );
+                let id = id.clone();
+                menu = menu.child(select(
+                    format!("{id}-spec"),
+                    label,
+                    options,
+                    cx,
+                    move |c, spec: Option<String>| {
+                        edit_skill(c, &id, floor, |p| {
+                            p.specializations = spec.into_iter().collect()
+                        })
+                    },
+                ));
             }
             row = row.child(menu);
             if with_points {
@@ -715,30 +832,87 @@ fn stepper(
         ))
 }
 
-fn creation(creation: &Creation) -> String {
-    let (method, level, priorities) = match creation {
-        Creation::PointBuy { level } => ("Point-buy", level, None),
-        Creation::Priority { level, priorities } => ("Priority", level, Some(priorities)),
-        Creation::SumToTen { level, priorities } => ("Sum to Ten", level, Some(priorities)),
+/// Button with a dropdown of `(label, value)` options; picking one calls `set`.
+fn select<T: Clone + 'static>(
+    id: impl Into<SharedString>,
+    label: String,
+    options: Vec<(String, T)>,
+    cx: &mut Context<Persona>,
+    set: impl Fn(&mut Character, T) + 'static,
+) -> AnyElement {
+    let entity = cx.entity();
+    let set = Rc::new(set);
+    Button::new(id.into())
+        .label(label)
+        .small()
+        .compact()
+        .dropdown_menu(move |mut menu, _, _| {
+            for (label, value) in &options {
+                let (entity, set, value) = (entity.clone(), set.clone(), value.clone());
+                menu = menu.item(PopupMenuItem::new(label.clone()).on_click(move |_, _, cx| {
+                    entity.update(cx, |this, cx| this.edit(cx, |c| set(c, value.clone())))
+                }));
+            }
+            menu
+        })
+        .into_any_element()
+}
+
+const POINT_BUY: &str = "Point-buy";
+const PRIORITY: &str = "Priority";
+const SUM_TO_TEN: &str = "Sum to Ten";
+
+/// Used when leaving point-buy: unique letters, magic E (the only magic letter so far).
+const DEFAULT_PRIORITIES: Priorities = Priorities {
+    metatype: Priority::D,
+    attributes: Priority::A,
+    magic: Priority::E,
+    skills: Priority::B,
+    resources: Priority::C,
+};
+
+fn creation_parts(creation: &mut Creation) -> (&mut Option<Level>, Option<&mut Priorities>) {
+    match creation {
+        Creation::PointBuy { level } => (level, None),
+        Creation::Priority { level, priorities } | Creation::SumToTen { level, priorities } => {
+            (level, Some(priorities))
+        }
+    }
+}
+
+/// Switching keeps level and priorities. Point-buy has no points, so entering it
+/// turns group ratings into member skill picks (`members`: group, skill) and drops
+/// attribute, skill and specialization points; ratings stay and are paid in Karma.
+fn set_method(c: &mut Character, method: &str, members: &[(String, String)]) {
+    let (level, priorities) = creation_parts(&mut c.creation);
+    let (level, priorities) = (*level, priorities.map_or(DEFAULT_PRIORITIES, |p| *p));
+    c.creation = match method {
+        PRIORITY => Creation::Priority { level, priorities },
+        SUM_TO_TEN => Creation::SumToTen { level, priorities },
+        _ => {
+            for (group, skill) in members {
+                if let Some(&rating) = c.skill_groups.get(group)
+                    && !c
+                        .skills
+                        .iter()
+                        .any(|p| &p.id == skill && p.detail.is_none())
+                {
+                    c.skills.push(SkillPick {
+                        id: skill.clone(),
+                        rating,
+                        ..SkillPick::default()
+                    });
+                }
+            }
+            c.skill_groups.clear();
+            c.attribute_points.clear();
+            for pick in &mut c.skills {
+                pick.points = 0;
+                pick.specialization_points = 0;
+            }
+            Creation::PointBuy { level: None }
+        }
     };
-    let mut text = method.to_string();
-    if let Some(level) = level {
-        text += &format!(", {level:?}");
-    }
-    if let Some(Priorities {
-        metatype,
-        attributes,
-        magic,
-        skills,
-        resources,
-    }) = priorities
-    {
-        text += &format!(
-            " (metatype {metatype:?}, attributes {attributes:?}, magic {magic:?}, \
-             skills {skills:?}, resources {resources:?})"
-        );
-    }
-    text
 }
 
 fn messages(title: &str, lines: &[String], color: Hsla) -> impl IntoElement {
@@ -771,7 +945,7 @@ fn read_character(path: &Path) -> Result<Character, String> {
 fn open_window(
     cx: &mut App,
     rules: SharedRules,
-    file: Option<Result<(PathBuf, Character), String>>,
+    file: Option<Result<(Option<PathBuf>, Character), String>>,
 ) {
     let bounds = Bounds::centered(None, size(px(1280.0), px(800.0)), cx);
     cx.open_window(
@@ -788,12 +962,22 @@ fn open_window(
             let view = cx.new(|cx| {
                 let focus = cx.focus_handle();
                 focus.focus(window, cx);
+                let value = character.as_ref().map_or(String::new(), |c| c.name.clone());
+                let name = cx.new(|cx| InputState::new(window, cx).default_value(value));
+                cx.subscribe(&name, |this: &mut Persona, name, event, cx| {
+                    if let InputEvent::Change = event {
+                        let value = name.read(cx).value().to_string();
+                        this.edit(cx, |c| c.name = value);
+                    }
+                })
+                .detach();
                 Persona {
                     focus,
                     menu_bar: AppMenuBar::new(cx),
                     rules,
                     character,
-                    path,
+                    name,
+                    path: path.flatten(),
                     dirty: false,
                     tab: 0,
                 }
@@ -822,6 +1006,7 @@ fn main() {
             gpui_component::init(cx);
             cx.set_menus([
                 Menu::new("File").items([
+                    MenuItem::action("New", New),
                     MenuItem::action("Open...", Open),
                     MenuItem::action("Save", Save),
                     MenuItem::action("Save As...", SaveAs),
@@ -836,7 +1021,7 @@ fn main() {
             );
             let file = std::env::args_os()
                 .nth(1)
-                .map(|path| read_character(Path::new(&path)).map(|c| (path.into(), c)));
+                .map(|path| read_character(Path::new(&path)).map(|c| (Some(path.into()), c)));
             open_window(cx, rules, file);
             cx.activate(true);
         });

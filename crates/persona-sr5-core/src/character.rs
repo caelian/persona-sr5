@@ -63,7 +63,7 @@ pub enum Level {
     Prime,
 }
 
-#[derive(Debug, PartialEq, Deserialize, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Priorities {
     pub metatype: Priority,
