@@ -296,12 +296,19 @@ impl Character {
             }
         }
 
-        for pick in &self.qualities {
+        for (i, pick) in self.qualities.iter().enumerate() {
             let name = format!("quality `{}`", pick.id);
             let Some(quality) = rules.qualities.iter().find(|q| q.id == pick.id) else {
                 errors.push(format!("unknown {name}"));
                 continue;
             };
+            if quality.ratings.is_empty()
+                && self.qualities[..i]
+                    .iter()
+                    .any(|q| q.id == pick.id && (!quality.repeatable || q.detail == pick.detail))
+            {
+                errors.push(format!("{name}: listed twice"));
+            }
             match pick.rating {
                 None if !quality.ratings.is_empty() => {
                     errors.push(format!("{name}: needs a rating"))
@@ -1394,6 +1401,29 @@ rating = 2
             "attribute = \"body\"",
             "allergy`: takes no attribute",
         );
+        let twice = |id: &str, a: &str, b: &str| {
+            format!("[[quality]]\nid = \"{id}\"\n{a}\n[[quality]]\nid = \"{id}\"\n{b}\n{allergy}")
+        };
+        assert_check(
+            &rules,
+            allergy,
+            &twice("bilingual", "", ""),
+            "`bilingual`: listed twice",
+        );
+        let category = |c| format!("detail = \"{c}\"");
+        let home = twice(
+            "home-ground",
+            &category("Street Politics"),
+            &category("Street Politics"),
+        );
+        assert_check(&rules, allergy, &home, "`home-ground`: listed twice");
+        let home = twice(
+            "home-ground",
+            &category("Street Politics"),
+            &category("On the Lam"),
+        );
+        let character = Character::from_toml(&PRIORITY.replacen(allergy, &home, 1)).unwrap();
+        assert_eq!(character.check(&rules), Vec::<String>::new());
     }
 
     /// `PRIORITY` with `from` replaced by `to`, checked against the creation limits.

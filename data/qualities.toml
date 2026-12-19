@@ -136,7 +136,9 @@ unmodelled = true
 id = "home-ground"
 kind = "positive"
 karma = 10
-# Bonus by chosen category; can be taken once per category.
+# Once per category (Core p.75, GRW p.87); the category goes in `detail`.
+repeatable = true
+# Bonus by chosen category.
 unmodelled = true
 
 [[quality]]

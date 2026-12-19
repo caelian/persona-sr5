@@ -111,6 +111,9 @@ pub struct Quality {
     #[serde(default)]
     pub effects: Vec<Effect>,
     pub requires: Option<Requirement>,
+    /// May be picked more than once, with a different `detail` each time.
+    #[serde(default)]
+    pub repeatable: bool,
     /// Has rules effects that `effects` does not (fully) express yet.
     #[serde(default)]
     pub unmodelled: bool,
