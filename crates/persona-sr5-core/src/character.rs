@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::rules::Attribute;
+use crate::rules::{Attribute, Effect, Rules};
 
 #[derive(Debug, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
@@ -159,7 +159,185 @@ impl Character {
     pub fn to_toml(&self) -> Result<String, toml::ser::Error> {
         toml::to_string(self)
     }
+
+    /// Unknown ids and malformed picks. Budgets and rating limits are not checked here.
+    pub fn check(&self, rules: &Rules) -> Vec<String> {
+        let mut errors = Vec::new();
+        let points_allowed = !matches!(self.creation, Creation::PointBuy { .. });
+        let points_error = |what: &str| format!("{what}: points need priority or sum-to-ten");
+
+        let metatype = rules.metatypes.iter().find(|m| m.id == self.metatype);
+        if metatype.is_none() {
+            errors.push(format!("unknown metatype `{}`", self.metatype));
+        }
+        for attribute in self.attributes.keys().chain(self.attribute_points.keys()) {
+            if matches!(attribute, Attribute::Magic | Attribute::Resonance) {
+                errors.push(format!(
+                    "{attribute:?}: magic and resonance are not supported yet"
+                ));
+            }
+        }
+        if let Some(metatype) = metatype {
+            for attribute in NATURAL {
+                let range = metatype.attributes.get(attribute).unwrap();
+                let Some(&rating) = self.attributes.get(&attribute) else {
+                    errors.push(format!("{attribute:?}: missing"));
+                    continue;
+                };
+                if rating < range.min {
+                    errors.push(format!(
+                        "{attribute:?}: below metatype minimum {}",
+                        range.min
+                    ));
+                }
+                let points = self.attribute_points.get(&attribute).copied().unwrap_or(0);
+                if points > rating.saturating_sub(range.min) {
+                    errors.push(format!(
+                        "{attribute:?}: more points than ranks above minimum"
+                    ));
+                }
+            }
+        }
+        if !points_allowed && !self.attribute_points.is_empty() {
+            errors.push(points_error("attribute-points"));
+        }
+
+        for id in self.skill_groups.keys() {
+            if !rules.skill_groups.iter().any(|g| g.id == *id) {
+                errors.push(format!("unknown skill group `{id}`"));
+            }
+        }
+        if !points_allowed && !self.skill_groups.is_empty() {
+            errors.push(points_error("skill-groups"));
+        }
+        for (i, pick) in self.skills.iter().enumerate() {
+            let name = match &pick.detail {
+                Some(detail) => format!("skill `{}` ({detail})", pick.id),
+                None => format!("skill `{}`", pick.id),
+            };
+            let Some(skill) = rules.skills.iter().find(|s| s.id == pick.id) else {
+                errors.push(format!("unknown {name}"));
+                continue;
+            };
+            if self.skills[..i]
+                .iter()
+                .any(|p| p.id == pick.id && p.detail == pick.detail)
+            {
+                errors.push(format!("{name}: listed twice"));
+            }
+            for s in &pick.specializations {
+                if !skill.specializations.contains(s) {
+                    errors.push(format!("{name}: unknown specialization `{s}`"));
+                }
+            }
+            let group = skill
+                .group
+                .as_ref()
+                .and_then(|g| self.skill_groups.get(g))
+                .copied()
+                .unwrap_or(0);
+            if pick.rating < group {
+                errors.push(format!("{name}: below its group rating {group}"));
+            }
+            if pick.points > pick.rating.saturating_sub(group) {
+                errors.push(format!("{name}: more points than ranks"));
+            }
+            let specializations = pick.specializations.len() + pick.custom_specializations.len();
+            if usize::from(pick.specialization_points) > specializations {
+                errors.push(format!(
+                    "{name}: more specialization points than specializations"
+                ));
+            }
+            if !points_allowed && (pick.points > 0 || pick.specialization_points > 0) {
+                errors.push(points_error(&name));
+            }
+        }
+
+        for k in &self.knowledge {
+            let name = format!("knowledge `{}`", k.name);
+            match (k.native, k.rating) {
+                (true, _) if k.kind != KnowledgeKind::Language => {
+                    errors.push(format!("{name}: only a language can be native"));
+                }
+                (true, Some(_)) => errors.push(format!("{name}: a native language has no rating")),
+                (true, None) if k.points > 0 => {
+                    errors.push(format!("{name}: more points than ranks"))
+                }
+                (false, None | Some(0)) => errors.push(format!("{name}: needs a rating")),
+                (false, Some(rating)) if k.points > rating => {
+                    errors.push(format!("{name}: more points than ranks"));
+                }
+                _ => {}
+            }
+        }
+
+        for c in &self.contacts {
+            if c.connection == 0 || c.loyalty == 0 {
+                errors.push(format!(
+                    "contact `{}`: connection and loyalty start at 1",
+                    c.name
+                ));
+            }
+        }
+
+        for pick in &self.qualities {
+            let name = format!("quality `{}`", pick.id);
+            let Some(quality) = rules.qualities.iter().find(|q| q.id == pick.id) else {
+                errors.push(format!("unknown {name}"));
+                continue;
+            };
+            match pick.rating {
+                None if !quality.ratings.is_empty() => {
+                    errors.push(format!("{name}: needs a rating"))
+                }
+                Some(r) if r == 0 || usize::from(r) > quality.ratings.len() => {
+                    errors.push(format!(
+                        "{name}: rating {r} not in 1-{}",
+                        quality.ratings.len()
+                    ));
+                }
+                _ => {}
+            }
+            let parts_valid = pick.parts.len() == quality.karma_parts.len()
+                && pick
+                    .parts
+                    .iter()
+                    .zip(&quality.karma_parts)
+                    .all(|(&i, list)| usize::from(i) < list.len());
+            if !parts_valid {
+                errors.push(format!(
+                    "{name}: `parts` must pick one entry per karma-parts list"
+                ));
+            }
+            let choices = quality.effects.iter().find_map(|e| match e {
+                Effect::Choose { attribute, .. } => Some(attribute),
+                _ => None,
+            });
+            match (choices, pick.attribute) {
+                (Some(_), None) => errors.push(format!("{name}: needs an attribute")),
+                (Some(choices), Some(a)) if !choices.contains(&a) => {
+                    errors.push(format!("{name}: cannot choose {a:?}"));
+                }
+                (None, Some(_)) => errors.push(format!("{name}: takes no attribute")),
+                _ => {}
+            }
+        }
+        errors
+    }
 }
+
+/// The attributes every metatype rates.
+const NATURAL: [Attribute; 9] = [
+    Attribute::Body,
+    Attribute::Agility,
+    Attribute::Reaction,
+    Attribute::Strength,
+    Attribute::Willpower,
+    Attribute::Logic,
+    Attribute::Intuition,
+    Attribute::Charisma,
+    Attribute::Edge,
+];
 
 #[cfg(test)]
 mod tests {
@@ -311,5 +489,227 @@ rating = 2
             "life-modules",
         );
         assert_rejected(&PRIORITY.replace("\"street\"", "\"elite\""), "elite");
+    }
+
+    fn rules() -> Rules {
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data");
+        Rules::load(std::path::Path::new(dir)).unwrap_or_else(|e| panic!("{e:#?}"))
+    }
+
+    /// Asserts that `PRIORITY` with `from` replaced by `to` fails `check` with `message`.
+    #[track_caller]
+    fn assert_check(rules: &Rules, from: &str, to: &str, message: &str) {
+        assert!(PRIORITY.contains(from), "no `{from}` in the fixture");
+        let character = Character::from_toml(&PRIORITY.replacen(from, to, 1)).unwrap();
+        let errors = character.check(rules);
+        assert!(
+            errors.iter().any(|e| e.contains(message)),
+            "no `{message}` in {errors:#?}"
+        );
+    }
+
+    #[test]
+    fn check_passes_fixture() {
+        let character = Character::from_toml(PRIORITY).unwrap();
+        assert_eq!(character.check(&rules()), Vec::<String>::new());
+    }
+
+    #[test]
+    fn check_unknown_ids() {
+        let rules = rules();
+        assert_check(&rules, "\"elf\"", "\"gnome\"", "unknown metatype `gnome`");
+        assert_check(
+            &rules,
+            "athletics = 2",
+            "sports = 2",
+            "unknown skill group `sports`",
+        );
+        assert_check(&rules, "\"pistols\"", "\"guns\"", "unknown skill `guns`");
+        assert_check(
+            &rules,
+            "\"semi-automatics\"",
+            "\"lasers\"",
+            "unknown specialization `lasers`",
+        );
+        assert_check(
+            &rules,
+            "\"allergy\"",
+            "\"lucky-socks\"",
+            "unknown quality `lucky-socks`",
+        );
+    }
+
+    #[test]
+    fn check_attributes() {
+        let rules = rules();
+        assert_check(&rules, "edge = 2\n", "", "Edge: missing");
+        assert_check(
+            &rules,
+            "edge = 2",
+            "edge = 2\nmagic = 3",
+            "Magic: magic and resonance",
+        );
+        assert_check(
+            &rules,
+            "charisma = 4",
+            "charisma = 2",
+            "Charisma: below metatype minimum 3",
+        );
+        assert_check(
+            &rules,
+            "agility = 4",
+            "agility = 5",
+            "Agility: more points than ranks",
+        );
+    }
+
+    #[test]
+    fn check_points_need_priority() {
+        let rules = rules();
+        let point_buy = |field| {
+            let text = PRIORITY.replace("method = \"priority\"", "method = \"point-buy\"");
+            let start = text.find("[creation.priorities]").unwrap();
+            let end = text.find("[attributes]").unwrap();
+            let text = format!("{}{}", &text[..start], &text[end..]);
+            Character::from_toml(&text)
+                .unwrap()
+                .check(&rules)
+                .into_iter()
+                .any(|e| e.starts_with(field) && e.contains("points need priority"))
+        };
+        assert!(point_buy("attribute-points"));
+        assert!(point_buy("skill-groups"));
+        assert!(point_buy("skill `pistols`"));
+    }
+
+    #[test]
+    fn check_skill_picks() {
+        let rules = rules();
+        let extra = "[[skill]]\nid = \"exotic-ranged-weapon\"\ndetail = \"Grapple gun\"\nrating = 2\n\n[[knowledge]]";
+        assert_check(
+            &rules,
+            "[[knowledge]]",
+            extra,
+            "(Grapple gun): listed twice",
+        );
+        assert_check(
+            &rules,
+            "points = 5",
+            "points = 7",
+            "skill `pistols`: more points than ranks",
+        );
+        assert_check(
+            &rules,
+            "specialization-points = 1",
+            "specialization-points = 3",
+            "more specialization points than specializations",
+        );
+        let member = "[[skill]]\nid = \"gymnastics\"\nrating = 1\n\n[[knowledge]]";
+        assert_check(
+            &rules,
+            "[[knowledge]]",
+            member,
+            "gymnastics`: below its group rating 2",
+        );
+        let member = "[[skill]]\nid = \"gymnastics\"\nrating = 3\npoints = 2\n\n[[knowledge]]";
+        assert_check(
+            &rules,
+            "[[knowledge]]",
+            member,
+            "gymnastics`: more points than ranks",
+        );
+    }
+
+    #[test]
+    fn check_knowledge() {
+        let rules = rules();
+        assert_check(
+            &rules,
+            "native = true",
+            "native = true\nrating = 3",
+            "native language has no rating",
+        );
+        assert_check(
+            &rules,
+            "kind = \"language\"",
+            "kind = \"street\"",
+            "only a language can be native",
+        );
+        assert_check(
+            &rules,
+            "rating = 3\npoints = 3",
+            "points = 3",
+            "Seattle gangs`: needs a rating",
+        );
+        assert_check(
+            &rules,
+            "rating = 3\npoints = 3",
+            "rating = 2\npoints = 3",
+            "more points than ranks",
+        );
+    }
+
+    #[test]
+    fn check_contacts() {
+        assert_check(
+            &rules(),
+            "loyalty = 2",
+            "loyalty = 0",
+            "connection and loyalty start at 1",
+        );
+    }
+
+    #[test]
+    fn check_quality_picks() {
+        let rules = rules();
+        let quality = |extra: &str| {
+            format!(
+                "[[quality]]\nid = \"high-pain-tolerance\"\n{extra}\n[[quality]]\nid = \"allergy\""
+            )
+        };
+        let allergy = "[[quality]]\nid = \"allergy\"";
+        assert_check(
+            &rules,
+            allergy,
+            &quality(""),
+            "high-pain-tolerance`: needs a rating",
+        );
+        assert_check(
+            &rules,
+            allergy,
+            &quality("rating = 4"),
+            "rating 4 not in 1-3",
+        );
+        assert_check(
+            &rules,
+            "parts = [1, 0]",
+            "parts = [1]",
+            "one entry per karma-parts list",
+        );
+        assert_check(
+            &rules,
+            "parts = [1, 0]",
+            "parts = [2, 0]",
+            "one entry per karma-parts list",
+        );
+        assert_check(
+            &rules,
+            allergy,
+            &quality("parts = [0]"),
+            "one entry per karma-parts list",
+        );
+        assert_check(
+            &rules,
+            "attribute = \"agility\"\n",
+            "",
+            "exceptional-attribute`: needs an attribute",
+        );
+        assert_check(&rules, "\"agility\"\n", "\"edge\"\n", "cannot choose Edge");
+        assert_check(
+            &rules,
+            "detail = \"Pollen\"",
+            "attribute = \"body\"",
+            "allergy`: takes no attribute",
+        );
     }
 }

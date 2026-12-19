@@ -43,6 +43,24 @@ pub struct MetatypeAttributes {
     pub edge: Range,
 }
 
+impl MetatypeAttributes {
+    /// `None` for Magic and Resonance, which no metatype rates.
+    pub fn get(&self, attribute: Attribute) -> Option<&Range> {
+        Some(match attribute {
+            Attribute::Body => &self.body,
+            Attribute::Agility => &self.agility,
+            Attribute::Reaction => &self.reaction,
+            Attribute::Strength => &self.strength,
+            Attribute::Willpower => &self.willpower,
+            Attribute::Logic => &self.logic,
+            Attribute::Intuition => &self.intuition,
+            Attribute::Charisma => &self.charisma,
+            Attribute::Edge => &self.edge,
+            Attribute::Magic | Attribute::Resonance => return None,
+        })
+    }
+}
+
 /// Natural minimum and maximum; augmented limits are derived.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
