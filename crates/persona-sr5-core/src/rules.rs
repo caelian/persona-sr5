@@ -74,8 +74,11 @@ pub struct Skill {
 pub struct Quality {
     pub id: String,
     pub kind: QualityKind,
-    /// Absent for qualities that can only be granted, never bought.
+    /// Absent, with `ratings` empty, for qualities that can only be granted, never bought.
     pub karma: Option<u16>,
+    /// Karma for rating 1, 2, ...; replaces `karma` for rated qualities.
+    #[serde(default)]
+    pub ratings: Vec<u16>,
     #[serde(default)]
     pub effects: Vec<Effect>,
     pub requires: Option<Requirement>,
@@ -354,6 +357,12 @@ impl Rules {
                 requirement_problems(requires, &index, &mut problems);
             }
             report(errors, file, id, problems);
+        }
+        for quality in &self.qualities {
+            if quality.karma.is_some() && !quality.ratings.is_empty() {
+                let problem = "has both `karma` and `ratings`".to_owned();
+                report(errors, "qualities.toml", &quality.id, vec![problem]);
+            }
         }
 
         for (lang, categories) in &self.texts {
@@ -743,6 +752,23 @@ mod tests {
             "qualities.toml",
             Some("x"),
             "`chosen` outside `choose`",
+        );
+    }
+
+    #[test]
+    fn karma_and_ratings() {
+        let mut files = data();
+        append(&mut files, "qualities.toml", QUALITY);
+        append(
+            &mut files,
+            "qualities.toml",
+            "karma = 4\nratings = [4, 8]\n",
+        );
+        assert_error(
+            files,
+            "qualities.toml",
+            Some("x"),
+            "has both `karma` and `ratings`",
         );
     }
 
