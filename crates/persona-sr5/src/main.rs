@@ -677,6 +677,7 @@ fn skills(
             }
             if skill.specific {
                 let id = id.clone();
+                let title = SharedString::from(format!("Add {}", name("skills", &id)));
                 page = page.child(
                     div()
                         .h_flex()
@@ -688,7 +689,7 @@ fn skills(
                                 .compact()
                                 .on_click(cx.listener(move |_, _, window, cx| {
                                     let id = id.clone();
-                                    ask_text("Weapon or vehicle", window, cx, move |c, detail| {
+                                    ask_text(title.clone(), window, cx, move |c, detail| {
                                         // An existing detail is reused, never listed twice.
                                         edit_skill(c, &id, Some(&detail), 0, |p| {
                                             p.rating = p.rating.max(1)
@@ -830,20 +831,20 @@ fn skill_row(
 
 /// Dialog with one text input; OK hands the trimmed text, if any, to `set`.
 fn ask_text(
-    title: &'static str,
+    title: impl Into<SharedString>,
     window: &mut Window,
     cx: &mut Context<Persona>,
     set: impl Fn(&mut Character, String) + 'static,
 ) {
     let input = cx.new(|cx| InputState::new(window, cx));
     let entity = cx.entity();
-    let set = Rc::new(set);
+    let (title, set) = (title.into(), Rc::new(set));
     input.update(cx, |input, cx| input.focus(window, cx));
     window.open_dialog(cx, move |dialog, _, _| {
         let field = Input::new(&input);
         let (input, entity, set) = (input.clone(), entity.clone(), set.clone());
         dialog
-            .title(title)
+            .title(title.clone())
             .child(field)
             .footer(
                 Button::new("ok")
