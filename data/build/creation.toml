@@ -8,3 +8,6 @@ active-skill-max = 6
 contact-karma-max = 7
 # Core p.98 / GRW p.101.
 karma-carry-over-max = 7
+# Free knowledge and language skill points: (Intuition + Logic) x this;
+# Core p.89 / GRW p.128.
+knowledge-points-per-attribute = 2

@@ -17,6 +17,8 @@ skill-group = 5
 # Also language skills.
 knowledge-skill = 1
 specialization = 7
+# Free contact Karma: Charisma x this (SL p.147 -> SR5 p.98).
+contact-karma-per-charisma = 3
 
 [metatype-karma]
 human = 0

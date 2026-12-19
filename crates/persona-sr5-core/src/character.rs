@@ -36,7 +36,7 @@ pub struct Character {
 #[serde(tag = "method", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Creation {
     PointBuy {
-        /// Rejected by `creation_errors`; kept for a house-rules overlay.
+        /// Rejected by `creation_report`; kept for a house-rules overlay.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         level: Option<Level>,
     },
@@ -332,9 +332,10 @@ impl Character {
         errors
     }
 
-    /// Creation limits that hold for every method. Budgets are not checked here.
-    pub fn creation_errors(&self, rules: &Rules) -> Vec<String> {
+    /// Creation limits for every method, and the point-buy budgets.
+    pub fn creation_report(&self, rules: &Rules) -> CreationReport {
         let mut errors = Vec::new();
+        let mut warnings = Vec::new();
         let limits = &rules.creation;
         // Play levels modify the Priority system only (Core p.64, GRW p.100).
         if matches!(self.creation, Creation::PointBuy { level: Some(_) }) {
@@ -399,7 +400,63 @@ impl Character {
                 ));
             }
         }
-        errors
+
+        let karma = self.karma(rules);
+        for (kind, spent, max) in [
+            (
+                "positive",
+                karma.positive_qualities,
+                limits.positive_quality_karma_max,
+            ),
+            (
+                "negative",
+                karma.negative_qualities,
+                limits.negative_quality_karma_max,
+            ),
+        ] {
+            if spent > u32::from(max) {
+                errors.push(format!("{kind} qualities: {spent} Karma, at most {max}"));
+            }
+        }
+
+        if matches!(self.creation, Creation::PointBuy { .. }) {
+            let a = |attribute| u32::from(self.attributes.get(&attribute).copied().unwrap_or(0));
+            let free = (a(Attribute::Intuition) + a(Attribute::Logic))
+                * u32::from(limits.knowledge_points_per_attribute);
+            let used: u32 = self.knowledge.iter().map(|k| u32::from(k.points)).sum();
+            if used > free {
+                errors.push(format!(
+                    "knowledge: {used} free points used, {free} available"
+                ));
+            } else if used < free {
+                warnings.push(format!("knowledge: {} free points unspent", free - used));
+            }
+
+            let rates = &rules.point_buy;
+            let free_contacts =
+                a(Attribute::Charisma) * u32::from(rates.contact_karma_per_charisma);
+            // ponytail: gear Karma joins the sum in stage 9.
+            let spent = i64::from(
+                karma.metatype
+                    + karma.attributes
+                    + karma.active_skills
+                    + karma.specializations
+                    + karma.knowledge
+                    + karma.contacts.saturating_sub(free_contacts)
+                    + karma.positive_qualities,
+            ) - i64::from(karma.negative_qualities);
+            let budget = i64::from(rates.starting_karma);
+            if spent > budget {
+                errors.push(format!("Karma: {spent} spent, {budget} available"));
+            } else if spent < budget {
+                // RF p.65 / SL p.148: none carries over.
+                warnings.push(format!(
+                    "Karma: {} unspent, lost after creation",
+                    budget - spent
+                ));
+            }
+        }
+        CreationReport { errors, warnings }
     }
 
     /// Karma per line at the advancement rates (Core p.103-107). Ranks from points
@@ -637,6 +694,13 @@ pub struct Derived {
     /// Meters per Combat Turn; the Sprint bonus is `Metatype::sprint_per_hit`.
     pub walk: u8,
     pub run: u8,
+}
+
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct CreationReport {
+    pub errors: Vec<String>,
+    /// Legal, but probably not what the player wants.
+    pub warnings: Vec<String>,
 }
 
 /// Karma spent per line; budgets and free pools are not applied.
@@ -1061,7 +1125,8 @@ rating = 2
         assert!(PRIORITY.contains(from), "no `{from}` in the fixture");
         Character::from_toml(&PRIORITY.replacen(from, to, 1))
             .unwrap()
-            .creation_errors(rules)
+            .creation_report(rules)
+            .errors
     }
 
     #[track_caller]
@@ -1076,7 +1141,10 @@ rating = 2
     #[test]
     fn creation_passes_fixture() {
         let character = Character::from_toml(PRIORITY).unwrap();
-        assert_eq!(character.creation_errors(&rules()), Vec::<String>::new());
+        assert_eq!(
+            character.creation_report(&rules()),
+            CreationReport::default()
+        );
     }
 
     #[test]
@@ -1158,8 +1226,91 @@ rating = 2
         );
         let errors = Character::from_toml(&text)
             .unwrap()
-            .creation_errors(&rules());
+            .creation_report(&rules())
+            .errors;
         assert_eq!(errors, ["point-buy has no play levels"]);
+    }
+
+    #[test]
+    fn creation_quality_caps() {
+        let rules = rules();
+        assert_creation(
+            &rules,
+            "id = \"exceptional-attribute\"",
+            "id = \"lucky\"\n\n[[quality]]\nid = \"exceptional-attribute\"",
+            "positive qualities: 26 Karma, at most 25",
+        );
+        let allergy = "parts = [1, 0]";
+        assert_eq!(
+            creation_errors(&rules, allergy, "parts = [1, 3]"),
+            Vec::<String>::new()
+        );
+        assert_creation(
+            &rules,
+            "parts = [1, 0]\ndetail = \"Pollen\"",
+            "parts = [1, 3]\ndetail = \"Pollen\"\n\n[[quality]]\nid = \"combat-paralysis\"",
+            "negative qualities: 37 Karma, at most 25",
+        );
+    }
+
+    #[test]
+    fn creation_point_buy_budgets() {
+        let rules = rules();
+        let report = |text: &str| Character::from_toml(text).unwrap().creation_report(&rules);
+        // karma_point_buy's lines, contacts less CHA 1 x 3:
+        // 90 + 75 + 93 + 14 + 6 + 3 + 14 - 10 = 285.
+        assert_eq!(
+            report(BRICK),
+            CreationReport {
+                errors: vec![],
+                warnings: vec![
+                    "knowledge: 4 free points unspent".to_owned(),
+                    "Karma: 515 unspent, lost after creation".to_owned(),
+                ],
+            }
+        );
+
+        // Seattle gangs from 3 free points: knowledge 6 -> 0 Karma.
+        let gangs = "kind = \"street\"\nrating = 3";
+        let free = BRICK.replace(gangs, &format!("{gangs}\npoints = 3"));
+        assert_eq!(
+            report(&free).warnings,
+            [
+                "knowledge: 1 free points unspent",
+                "Karma: 521 unspent, lost after creation"
+            ]
+        );
+        let over = BRICK.replace(gangs, "kind = \"street\"\nrating = 5\npoints = 5");
+        assert_eq!(
+            report(&over).errors,
+            ["knowledge: 5 free points used, 4 available"]
+        );
+
+        // + 5 x 93 attribute ranks (Str 6-9 30, Bod 8-9 17, Rea 2-5 14, Wil 2-5 14,
+        // Edg 3-6 18), Agi 2-4 45 and a 5 Karma contact = 515.
+        let full = BRICK
+            .replace("body = 7", "body = 9")
+            .replace("agility = 1", "agility = 4")
+            .replace("reaction = 1", "reaction = 5")
+            .replace("strength = 5", "strength = 9")
+            .replace("willpower = 1", "willpower = 5")
+            .replace("edge = 2", "edge = 6")
+            .replace(
+                "[[quality]]\nid = \"high",
+                "[[contact]]\nname = \"Bartender\"\nconnection = 3\nloyalty = 2\n\n[[quality]]\nid = \"high",
+            );
+        assert_eq!(
+            report(&full),
+            CreationReport {
+                errors: vec![],
+                warnings: vec!["knowledge: 4 free points unspent".to_owned()],
+            }
+        );
+        let one_over = full.replace("loyalty = 2\n\n[[quality]]", "loyalty = 3\n\n[[quality]]");
+        assert_eq!(
+            report(&one_over).errors,
+            ["Karma: 801 spent, 800 available"]
+        );
     }
 
     #[test]

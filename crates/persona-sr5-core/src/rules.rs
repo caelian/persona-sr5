@@ -200,6 +200,7 @@ pub struct PointBuy {
     /// Also language skills.
     pub knowledge_skill: u16,
     pub specialization: u16,
+    pub contact_karma_per_charisma: u16,
     /// Metatype id -> Karma.
     pub metatype_karma: BTreeMap<String, u16>,
 }
@@ -214,6 +215,8 @@ pub struct CreationRules {
     /// Connection + Loyalty.
     pub contact_karma_max: u16,
     pub karma_carry_over_max: u16,
+    /// Free knowledge points per point of Intuition + Logic.
+    pub knowledge_points_per_attribute: u16,
 }
 
 /// Language-specific text for one entry.
