@@ -434,7 +434,14 @@ fn overview(
     let d = character.derived(rules);
     let test = |t| {
         let pool = character.test_pool(rules, t);
-        (pool.base + pool.modifier).to_string()
+        let mut text = (pool.base + pool.modifier).to_string();
+        for (condition, dice) in &pool.conditional {
+            text += &format!(
+                "; {dice:+} {}",
+                display_name(rules, "conditions", condition)
+            );
+        }
+        text
     };
     let initiative = |i: &Initiative| format!("{} + {}D6", i.base, i.dice);
     let mut wounds = format!("-1 per {} boxes", d.wound_interval);
@@ -454,6 +461,25 @@ fn overview(
     } else {
         situational
     };
+    let mut stats = DescriptionList::new()
+        .columns(3)
+        .item("Initiative", initiative(&d.initiative), 1)
+        .item("Astral initiative", initiative(&d.astral_initiative), 1)
+        .item("Overflow", d.overflow.to_string(), 1)
+        .item("Physical limit", d.physical_limit.to_string(), 1)
+        .item("Mental limit", d.mental_limit.to_string(), 1)
+        .item("Social limit", d.social_limit.to_string(), 1)
+        .item("Physical monitor", d.physical_monitor.to_string(), 1)
+        .item("Stun monitor", d.stun_monitor.to_string(), 1)
+        .item("Composure", test(Test::Composure), 1)
+        .item("Judge Intentions", test(Test::JudgeIntentions), 1)
+        .item("Memory", test(Test::Memory), 1)
+        .item("Damage Resistance", test(Test::DamageResistance), 1)
+        .item("Toxin Resistance", test(Test::ToxinResistance), 1)
+        .item("Surprise (3)", test(Test::Surprise), 1);
+    if character.qualities.iter().any(|q| q.id == "unsteady-hands") {
+        stats = stats.item("Unsteady Hands (4)", test(Test::UnsteadyHands), 1);
+    }
     page.child(
         DescriptionList::new()
             .columns(2)
@@ -477,21 +503,7 @@ fn overview(
             .item("Karma spent", format!("{spent} / {available}"), 2),
     )
     .child(
-        DescriptionList::new()
-            .columns(3)
-            .item("Initiative", initiative(&d.initiative), 1)
-            .item("Astral initiative", initiative(&d.astral_initiative), 1)
-            .item("Overflow", d.overflow.to_string(), 1)
-            .item("Physical limit", d.physical_limit.to_string(), 1)
-            .item("Mental limit", d.mental_limit.to_string(), 1)
-            .item("Social limit", d.social_limit.to_string(), 1)
-            .item("Physical monitor", d.physical_monitor.to_string(), 1)
-            .item("Stun monitor", d.stun_monitor.to_string(), 1)
-            .item("Composure", test(Test::Composure), 1)
-            .item("Judge Intentions", test(Test::JudgeIntentions), 1)
-            .item("Memory", test(Test::Memory), 1)
-            .item("Damage Resistance", test(Test::DamageResistance), 1)
-            .item("Toxin Resistance", test(Test::ToxinResistance), 1)
+        stats
             .item("Lift / carry", format!("{} / {} kg", d.lift, d.carry), 1)
             .item("Walk / run", format!("{} / {} m", d.walk, d.run), 1)
             .item("Armor", d.armor.to_string(), 1)
