@@ -469,54 +469,27 @@ impl Character {
             }
         }
 
-        let a = |attribute| u32::from(self.attributes.get(&attribute).copied().unwrap_or(0));
-        let free = (a(Attribute::Intuition) + a(Attribute::Logic))
-            * u32::from(limits.knowledge_points_per_attribute);
-        let knowledge: u32 = self.knowledge.iter().map(|k| u32::from(k.points)).sum();
-        if knowledge < free {
-            warnings.push(format!(
-                "knowledge: {} free points unspent",
-                free - knowledge
-            ));
+        for Pool {
+            name,
+            used,
+            available,
+            exact,
+        } in self.pools(rules)
+        {
+            if used > available || (exact && used < available) {
+                errors.push(format!("{name}: {used} spent, {available} available"));
+            } else if used < available {
+                warnings.push(format!("{name}: {} unspent", available - used));
+            }
         }
 
-        if let Creation::Priority { priorities: p, .. } | Creation::SumToTen { priorities: p, .. } =
-            &self.creation
-        {
-            let attribute_points = |special: bool| -> u32 {
-                self.attribute_points
-                    .iter()
-                    .filter(|(a, _)| {
-                        matches!(a, Attribute::Edge | Attribute::Magic | Attribute::Resonance)
-                            == special
-                    })
-                    .map(|(_, &n)| u32::from(n))
-                    .sum()
-            };
-            // Core p.66 / GRW p.67: unspent special attribute points disappear.
-            if let Some(&available) = rules.priority[&p.metatype]
-                .special_attribute_points
-                .get(&self.metatype)
-            {
-                let used = attribute_points(true);
-                let available = u32::from(available);
-                if used > available {
-                    errors.push(format!(
-                        "special attribute points: {used} spent, {available} available"
-                    ));
-                } else if used < available {
-                    warnings.push(format!(
-                        "special attribute points: {} unspent",
-                        available - used
-                    ));
-                }
-            }
-
-            // Core p.88: group points can't raise single skills, nor skill points a
-            // bought group; it can only be broken with Karma in step seven.
-            let mut skill_points = knowledge.saturating_sub(free);
+        // Core p.88: group points can't raise single skills, nor skill points a
+        // bought group; it can only be broken with Karma in step seven.
+        if matches!(
+            self.creation,
+            Creation::Priority { .. } | Creation::SumToTen { .. }
+        ) {
             for pick in &self.skills {
-                skill_points += u32::from(pick.points) + u32::from(pick.specialization_points);
                 let group = rules
                     .skills
                     .iter()
@@ -532,34 +505,6 @@ impl Character {
                     ));
                 }
             }
-            let group_points = self.skill_groups.values().map(|&r| u32::from(r)).sum();
-
-            // Core p.66 / p.88, GRW p.67: every point must be spent.
-            let row = &rules.priority;
-            for (what, used, available) in [
-                (
-                    "attribute points",
-                    attribute_points(false),
-                    row[&p.attributes].attribute_points,
-                ),
-                ("skill points", skill_points, row[&p.skills].skill_points),
-                (
-                    "skill group points",
-                    group_points,
-                    row[&p.skills].skill_group_points,
-                ),
-            ] {
-                let available = u32::from(available);
-                if used != available {
-                    errors.push(format!("{what}: {used} spent, {available} available"));
-                }
-            }
-        }
-
-        if matches!(self.creation, Creation::PointBuy { .. }) && knowledge > free {
-            errors.push(format!(
-                "knowledge: {knowledge} free points used, {free} available"
-            ));
         }
 
         let level = self.level_rules(rules);
@@ -590,6 +535,82 @@ impl Character {
             None => {}
         }
         CreationReport { errors, warnings }
+    }
+
+    /// Creation points used and available: the Priority/Sum to Ten pools, then
+    /// the free knowledge points (every method).
+    pub fn pools(&self, rules: &Rules) -> Vec<Pool> {
+        let a = |attribute| u32::from(self.attributes.get(&attribute).copied().unwrap_or(0));
+        let free = (a(Attribute::Intuition) + a(Attribute::Logic))
+            * u32::from(rules.creation.knowledge_points_per_attribute);
+        let knowledge: u32 = self.knowledge.iter().map(|k| u32::from(k.points)).sum();
+        let mut knowledge_used = knowledge;
+        let mut pools = Vec::new();
+
+        if let Creation::Priority { priorities: p, .. } | Creation::SumToTen { priorities: p, .. } =
+            &self.creation
+        {
+            let attribute_points = |special: bool| -> u32 {
+                self.attribute_points
+                    .iter()
+                    .filter(|(a, _)| {
+                        matches!(a, Attribute::Edge | Attribute::Magic | Attribute::Resonance)
+                            == special
+                    })
+                    .map(|(_, &n)| u32::from(n))
+                    .sum()
+            };
+            // Core p.66 / GRW p.67: unspent special attribute points disappear.
+            if let Some(&available) = rules.priority[&p.metatype]
+                .special_attribute_points
+                .get(&self.metatype)
+            {
+                pools.push(Pool {
+                    name: "special attribute points",
+                    used: attribute_points(true),
+                    available: u32::from(available),
+                    exact: false,
+                });
+            }
+            // Core p.88: knowledge beyond the free points costs skill points.
+            knowledge_used = knowledge.min(free);
+            let skill_points = knowledge - knowledge_used
+                + self
+                    .skills
+                    .iter()
+                    .map(|s| u32::from(s.points) + u32::from(s.specialization_points))
+                    .sum::<u32>();
+            // Core p.66 / p.88, GRW p.67: every point must be spent.
+            let row = &rules.priority;
+            for (name, used, available) in [
+                (
+                    "attribute points",
+                    attribute_points(false),
+                    row[&p.attributes].attribute_points,
+                ),
+                ("skill points", skill_points, row[&p.skills].skill_points),
+                (
+                    "skill group points",
+                    self.skill_groups.values().map(|&r| u32::from(r)).sum(),
+                    row[&p.skills].skill_group_points,
+                ),
+            ] {
+                pools.push(Pool {
+                    name,
+                    used,
+                    available: u32::from(available),
+                    exact: true,
+                });
+            }
+        }
+
+        pools.push(Pool {
+            name: "free knowledge points",
+            used: knowledge_used,
+            available: free,
+            exact: false,
+        });
+        pools
     }
 
     /// Karma spent and available. Contacts cost only beyond the free Charisma
@@ -870,6 +891,15 @@ pub struct CreationReport {
     pub errors: Vec<String>,
     /// Legal, but probably not what the player wants.
     pub warnings: Vec<String>,
+}
+
+/// Points over `available` are an error; under it a warning, or an error if `exact`.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Pool {
+    pub name: &'static str,
+    pub used: u32,
+    pub available: u32,
+    pub exact: bool,
 }
 
 /// Karma spent per line; budgets and free pools are not applied.
@@ -1495,7 +1525,7 @@ rating = 2
             CreationReport {
                 errors: vec![],
                 warnings: vec![
-                    "knowledge: 4 free points unspent".to_owned(),
+                    "free knowledge points: 4 unspent".to_owned(),
                     "Karma: 515 unspent, lost after creation".to_owned(),
                 ],
             }
@@ -1507,14 +1537,14 @@ rating = 2
         assert_eq!(
             report(&free).warnings,
             [
-                "knowledge: 1 free points unspent",
+                "free knowledge points: 1 unspent",
                 "Karma: 521 unspent, lost after creation"
             ]
         );
         let over = BRICK.replace(gangs, "kind = \"street\"\nrating = 5\npoints = 5");
         assert_eq!(
             report(&over).errors,
-            ["knowledge: 5 free points used, 4 available"]
+            ["free knowledge points: 5 spent, 4 available"]
         );
 
         // + 5 x 93 attribute ranks (Str 6-9 30, Bod 8-9 17, Rea 2-5 14, Wil 2-5 14,
@@ -1534,7 +1564,7 @@ rating = 2
             report(&full),
             CreationReport {
                 errors: vec![],
-                warnings: vec!["knowledge: 4 free points unspent".to_owned()],
+                warnings: vec!["free knowledge points: 4 unspent".to_owned()],
             }
         );
         let one_over = full.replace("loyalty = 2\n\n[[quality]]", "loyalty = 3\n\n[[quality]]");
@@ -1651,7 +1681,7 @@ rating = 2
                 "rating = 5\npoints = 5\n\n[[contact]]"
             )])
             .warnings,
-            ["knowledge: 1 free points unspent"]
+            ["free knowledge points: 1 unspent"]
         );
 
         // Core p.88-89: a bought group is not broken with points.
@@ -1735,6 +1765,31 @@ rating = 2
         // Totals worked by hand in creation_point_buy_budgets / creation_priority_karma.
         assert_eq!(budget(BRICK), (285, 800));
         assert_eq!(budget(PRIORITY), (11, 13));
+    }
+
+    #[test]
+    fn pools_totals() {
+        let rules = rules();
+        let pools = |text: &str| -> Vec<_> {
+            Character::from_toml(text)
+                .unwrap()
+                .pools(&rules)
+                .into_iter()
+                .map(|p| (p.name, p.used, p.available))
+                .collect()
+        };
+        assert_eq!(pools(BRICK), [("free knowledge points", 0, 4)]);
+        // Elf at C, attributes A, skills B (Core p.65); (INT 5 + LOG 3) x 2 free.
+        assert_eq!(
+            pools(PRIORITY),
+            [
+                ("special attribute points", 3, 3),
+                ("attribute points", 24, 24),
+                ("skill points", 36, 36),
+                ("skill group points", 5, 5),
+                ("free knowledge points", 16, 16),
+            ]
+        );
     }
 
     #[test]
