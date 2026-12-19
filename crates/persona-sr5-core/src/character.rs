@@ -445,6 +445,17 @@ impl Character {
             }
         }
 
+        // Core p.89 + p.91 / GRW p.75: one free native language, a second with Bilingual.
+        let natives = self.knowledge.iter().filter(|k| k.native).count();
+        let natives_max = usize::from(self.native_languages_max(rules));
+        if natives > natives_max {
+            errors.push(format!(
+                "native languages: {natives}, at most {natives_max}"
+            ));
+        } else if natives == 0 {
+            warnings.push("no native language".to_owned());
+        }
+
         for pick in &self.qualities {
             let requires = rules
                 .qualities
@@ -813,8 +824,30 @@ impl Character {
     pub fn attribute_max(&self, rules: &Rules, attribute: Attribute) -> Option<u8> {
         let metatype = rules.metatypes.iter().find(|m| m.id == self.metatype)?;
         let base = metatype.attributes.get(attribute)?.max;
+        let bonus = self.modifier(rules, |stat, chosen| match stat {
+            Stat::AttributeMax(AttributeRef::Fixed(a)) => *a == attribute,
+            Stat::AttributeMax(AttributeRef::Chosen) => chosen == Some(attribute),
+            _ => false,
+        });
+        Some((i32::from(base) + bonus).clamp(0, 255) as u8)
+    }
+
+    /// Free native languages: the creation base plus quality effects.
+    pub fn native_languages_max(&self, rules: &Rules) -> u8 {
+        let bonus = self.modifier(rules, |stat, _| matches!(stat, Stat::NativeLanguages));
+        (i32::from(rules.creation.native_languages) + bonus).clamp(0, 255) as u8
+    }
+
+    /// Sum of the `modify` effects from the metatype and the picked and granted
+    /// qualities whose stat `applies`, given the pick's chosen attribute.
+    fn modifier(&self, rules: &Rules, applies: impl Fn(&Stat, Option<Attribute>) -> bool) -> i32 {
         let quality = |id: &str| rules.qualities.iter().find(|q| q.id == id);
-        let mut pending: Vec<(&[Effect], Option<Attribute>)> = vec![(&metatype.effects, None)];
+        let mut pending: Vec<(&[Effect], Option<Attribute>)> = rules
+            .metatypes
+            .iter()
+            .filter(|m| m.id == self.metatype)
+            .map(|m| (m.effects.as_slice(), None))
+            .collect();
         for pick in &self.qualities {
             if let Some(q) = quality(&pick.id) {
                 pending.push((&q.effects, pick.attribute));
@@ -830,15 +863,8 @@ impl Character {
                             pending.push((&q.effects, None));
                         }
                     }
-                    Effect::Modify {
-                        stat: Stat::AttributeMax(target),
-                        by,
-                    } => {
-                        let target = match target {
-                            AttributeRef::Fixed(a) => Some(*a),
-                            AttributeRef::Chosen => chosen,
-                        };
-                        if target == Some(attribute) {
+                    Effect::Modify { stat, by } => {
+                        if applies(stat, chosen) {
                             bonus += by;
                         }
                     }
@@ -846,7 +872,7 @@ impl Character {
                 }
             }
         }
-        Some((i32::from(base) + bonus).clamp(0, 255) as u8)
+        bonus
     }
 
     /// Core p.101, p.152 and p.162, from the final natural ratings.
@@ -1508,6 +1534,37 @@ rating = 2
             "custom-specializations = [\"Ares Predator\"]\nspecialization-points = 1",
             "skill `pistols`: only one specialization at creation",
         );
+    }
+
+    #[test]
+    fn creation_native_languages() {
+        let rules = rules();
+        let natives = |edits: &[(&str, &str)]| {
+            let report = priority_report(&rules, edits);
+            let lines = report.errors.into_iter().chain(report.warnings);
+            lines.filter(|l| l.contains("native")).collect::<Vec<_>>()
+        };
+        let japanese = (
+            "kind = \"language\"\nrating = 6\npoints = 6",
+            "kind = \"language\"\nnative = true",
+        );
+        let bilingual = (
+            "[[quality]]\nid = \"allergy\"",
+            "[[quality]]\nid = \"bilingual\"\n\n[[quality]]\nid = \"allergy\"",
+        );
+        let wine = (
+            "kind = \"interest\"\nrating = 6\npoints = 6",
+            "kind = \"language\"\nnative = true",
+        );
+        let english = ("native = true", "rating = 1");
+        assert_eq!(natives(&[]), Vec::<String>::new());
+        assert_eq!(natives(&[japanese]), ["native languages: 2, at most 1"]);
+        assert_eq!(natives(&[japanese, bilingual]), Vec::<String>::new());
+        assert_eq!(
+            natives(&[japanese, bilingual, wine]),
+            ["native languages: 3, at most 2"]
+        );
+        assert_eq!(natives(&[english]), ["no native language"]);
     }
 
     #[test]

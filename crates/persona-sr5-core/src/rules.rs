@@ -175,6 +175,8 @@ pub enum Effect {
 #[serde(rename_all = "kebab-case")]
 pub enum Stat {
     AttributeMax(AttributeRef),
+    /// Free native languages at creation.
+    NativeLanguages,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -225,6 +227,7 @@ pub struct CreationRules {
     pub karma_carry_over_max: u16,
     /// Free knowledge points per point of Intuition + Logic.
     pub knowledge_points_per_attribute: u16,
+    pub native_languages: u8,
     pub sum_to_ten_total: u8,
     /// Priority and Sum to Ten only.
     pub level: BTreeMap<Level, LevelRules>,

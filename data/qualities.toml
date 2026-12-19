@@ -56,8 +56,7 @@ unmodelled = true
 id = "bilingual"
 kind = "positive"
 karma = 5
-# A second free native language at creation.
-unmodelled = true
+effects = [{ modify = { stat = "native-languages", by = 1 } }]
 
 [[quality]]
 id = "blandness"
