@@ -387,7 +387,7 @@ impl Character {
             if quality.ratings.is_empty()
                 && self.qualities[..i]
                     .iter()
-                    .any(|q| q.id == pick.id && (!quality.repeatable || q.detail == pick.detail))
+                    .any(|q| q.id == pick.id && (!quality.repeatable || q.parts == pick.parts))
             {
                 errors.push(format!("{name}: listed twice"));
             }
@@ -2353,17 +2353,17 @@ rating = 2
             &twice("bilingual", "", ""),
             "`bilingual`: listed twice",
         );
-        let category = |c| format!("detail = \"{c}\"");
+        let category = |c| format!("parts = {{ category = \"{c}\" }}");
         let home = twice(
             "home-ground",
-            &category("Street Politics"),
-            &category("Street Politics"),
+            &category("digital-turf"),
+            &format!("{}\ndetail = \"Another host\"", category("digital-turf")),
         );
         assert_check(&rules, allergy, &home, "`home-ground`: listed twice");
         let home = twice(
             "home-ground",
-            &category("Street Politics"),
-            &category("On the Lam"),
+            &category("street-politics"),
+            &category("on-the-lam"),
         );
         let character = Character::from_toml(&PRIORITY.replacen(allergy, &home, 1)).unwrap();
         assert_eq!(character.check(&rules), Vec::<String>::new());
@@ -3304,6 +3304,41 @@ rating = 2
         let mut situational = severe.situational_dice(&rules);
         situational.sort();
         assert_eq!(situational, [attack(-3), exposure(-4).remove(0)]);
+    }
+
+    #[test]
+    fn karma_part_dice() {
+        let mut rules = rules();
+        effects(&mut rules, "allergy").clear();
+        let brick = |resists: &str, category: &str| {
+            let picks = format!(
+                "\n[[quality]]\nid = \"resistance-to-pathogens-toxins\"\n\
+                 parts = {{ resists = \"{resists}\" }}\n\
+                 \n[[quality]]\nid = \"home-ground\"\nparts = {{ category = \"{category}\" }}\n"
+            );
+            Character::from_toml(&format!("{BRICK}{picks}")).unwrap()
+        };
+        let toxin = |c: &Character| c.test_pool(&rules, Test::ToxinResistance).modifier;
+        let situational = |c: &Character| {
+            let mut dice = c.situational_dice(&rules);
+            dice.sort();
+            dice
+        };
+        let dice = |pairs: &[(&str, i32)]| -> Vec<(String, i32)> {
+            pairs.iter().map(|&(c, n)| (c.to_owned(), n)).collect()
+        };
+
+        let both = brick("both", "the-transporter");
+        assert_eq!(toxin(&both), 1);
+        let expected = dice(&[("chasing-on-home-ground", 2), ("resisting-pathogens", 1)]);
+        assert_eq!(situational(&both), expected);
+        let sneaking = both.dice_pool(&rules, "sneaking", None).unwrap();
+        assert_eq!(sneaking.conditional, dice(&[("evading-on-home-ground", 2)]));
+
+        let toxins = brick("toxins", "astral-acclimation");
+        assert_eq!(toxin(&toxins), 1);
+        assert_eq!(situational(&toxins), vec![]);
+        assert_eq!(toxin(&brick("pathogens", "digital-turf")), 0);
     }
 
     #[test]

@@ -10,9 +10,29 @@ source = { book = "sr5", page = 78 }
 name = "Logic tests on patterns, evidence, clues or puzzles"
 source = { book = "sr5", page = 72 }
 
+[chasing-on-home-ground]
+name = "Chase tests to catch up or break away on your Home Ground"
+source = { book = "sr5", page = 75 }
+
+[evading-on-home-ground]
+name = "Avoiding detection or pursuit on your Home Ground"
+source = { book = "sr5", page = 75 }
+
+[finding-a-hideout]
+name = "Intuition + street knowledge to find a place to hole up fast"
+source = { book = "sr5", page = 75 }
+
+[gang-knowledge]
+name = "Knowledge tests about gangs or their operations"
+source = { book = "sr5", page = 75 }
+
 [healing]
 name = "Healing tests on, for or by the character"
 source = { book = "sr5", page = 77 }
+
+[in-home-ground-host]
+name = "Matrix tests in your Home Ground host"
+source = { book = "sr5", page = 75 }
 
 [juryrigging]
 name = "Juryrigging gear"

@@ -10,9 +10,29 @@ source = { book = "grw", page = 89 }
 name = "Proben mit Logik zu Mustern, Hinweisen oder Rätseln"
 source = { book = "grw", page = 83 }
 
+[chasing-on-home-ground]
+name = "Proben zum Aufholen oder Abhängen auf dem Vertrauten Terrain"
+source = { book = "grw", page = 87 }
+
+[evading-on-home-ground]
+name = "Einer Entdeckung und Verfolgung auf dem Vertrauten Terrain entgehen"
+source = { book = "grw", page = 87 }
+
+[finding-a-hideout]
+name = "Intuition + Straßenwissen, um schnell einen sicheren Ort zu finden"
+source = { book = "grw", page = 87 }
+
+[gang-knowledge]
+name = "Wissensproben zu Gangs und deren Geschäften"
+source = { book = "grw", page = 87 }
+
 [healing]
 name = "Genesungsproben und Proben bei Heilung für den Charakter"
 source = { book = "grw", page = 85 }
+
+[in-home-ground-host]
+name = "Matrixproben im Host des Vertrauten Terrains"
+source = { book = "grw", page = 87 }
 
 [juryrigging]
 name = "Geräte manipulieren"

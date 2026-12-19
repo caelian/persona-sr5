@@ -132,10 +132,25 @@ effects = [{ modify = { stat = "wound-boxes-ignored", by = [1, 2, 3] } }]
 [[quality]]
 id = "home-ground"
 kind = "positive"
-karma = 10
-# Once per category (Core p.75, GRW p.87); the category goes in `detail`.
+karma-parts.category = [
+    { id = "astral-acclimation", karma = 10 },
+    { id = "you-know-a-guy", karma = 10 },
+    { id = "digital-turf", karma = 10 },
+    { id = "the-transporter", karma = 10 },
+    { id = "on-the-lam", karma = 10 },
+    { id = "street-politics", karma = 10 },
+]
+# Once per category (Core p.75, GRW p.87); `detail` may name the place or host.
 repeatable = true
-# Bonus by chosen category.
+# The Transporter: chase tests and Sneaking per GRW p.87; Core p.75 says Evasion tests (DE wins).
+effects = [
+    { dice = { when = "in-home-ground-host", by = { category = { digital-turf = 2 } } } },
+    { dice = { when = "chasing-on-home-ground", by = { category = { the-transporter = 2 } } } },
+    { dice = { pool = { skill = "sneaking" }, by = { category = { the-transporter = 2 } }, when = "evading-on-home-ground" } },
+    { dice = { when = "finding-a-hideout", by = { category = { on-the-lam = 2 } } } },
+    { dice = { when = "gang-knowledge", by = { category = { street-politics = 2 } } } },
+]
+# Astral Acclimation (background count) and You Know a Guy (Street Cred).
 unmodelled = true
 
 [[quality]]
@@ -225,8 +240,10 @@ id = "resistance-to-pathogens-toxins"
 kind = "positive"
 karma-parts.resists = [{ id = "pathogens", karma = 4 }, { id = "toxins", karma = 4 }, { id = "both", karma = 8 }]
 requires = { not = { quality = "weak-immune-system" } }
-# +1 die for resistance tests.
-unmodelled = true
+effects = [
+    { dice = { pool = { test = "toxin-resistance" }, by = { resists = { toxins = 1, both = 1 } } } },
+    { dice = { when = "resisting-pathogens", by = { resists = { pathogens = 1, both = 1 } } } },
+]
 
 [[quality]]
 id = "spirit-affinity"

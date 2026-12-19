@@ -11,7 +11,22 @@ id = "allergen-exposure"
 id = "analysing-clues"
 
 [[condition]]
+id = "chasing-on-home-ground"
+
+[[condition]]
+id = "evading-on-home-ground"
+
+[[condition]]
+id = "finding-a-hideout"
+
+[[condition]]
+id = "gang-knowledge"
+
+[[condition]]
 id = "healing"
+
+[[condition]]
+id = "in-home-ground-host"
 
 [[condition]]
 id = "juryrigging"
