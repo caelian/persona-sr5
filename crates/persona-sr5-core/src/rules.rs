@@ -391,6 +391,13 @@ impl Rules {
         missing
     }
 
+    /// Text for an entry in `lang`, else in English.
+    pub fn text(&self, lang: &str, category: &str, id: &str) -> Option<&Text> {
+        [lang, "en"]
+            .into_iter()
+            .find_map(|lang| self.texts.get(lang)?.get(category)?.get(id))
+    }
+
     fn index(&self) -> Index<'_> {
         let none: &[String] = &[];
         let metatypes = self.metatypes.iter().map(|m| (("metatypes", &*m.id), none));
@@ -779,6 +786,17 @@ mod tests {
         let missing = rules.missing_text("de");
         assert_eq!(missing.len(), rules.qualities.len());
         assert!(missing.iter().all(|e| e.file == "lang/de/qualities.toml"));
+    }
+
+    #[test]
+    fn text_falls_back_to_english() {
+        let mut files = data();
+        files.remove("lang/de/qualities.toml");
+        let rules = Rules::from_files(files).unwrap();
+        let name = |category, id| rules.text("de", category, id).map(|t| t.name.as_str());
+        assert_eq!(name("metatypes", "dwarf"), Some("Zwerg"));
+        assert_eq!(name("qualities", "ambidextrous"), Some("Ambidextrous"));
+        assert_eq!(name("qualities", "no-such-quality"), None);
     }
 
     #[test]

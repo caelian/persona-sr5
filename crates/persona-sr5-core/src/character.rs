@@ -5,7 +5,9 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
-use crate::rules::{Attribute, AttributeRef, Effect, QualityKind, Requirement, Rules, Stat};
+use crate::rules::{
+    Attribute, AttributeRef, Effect, LevelRules, QualityKind, Requirement, Rules, Stat,
+};
 
 #[derive(Debug, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
@@ -560,32 +562,8 @@ impl Character {
             ));
         }
 
-        let (budget, contact_rate, level) = match &self.creation {
-            Creation::PointBuy { .. } => {
-                let rates = &rules.point_buy;
-                (rates.starting_karma, rates.contact_karma_per_charisma, None)
-            }
-            Creation::Priority { level, .. } | Creation::SumToTen { level, .. } => {
-                let level = &limits.level[&level.unwrap_or(Level::Standard)];
-                (
-                    level.starting_karma,
-                    level.contact_karma_per_charisma,
-                    Some(level),
-                )
-            }
-        };
-        let free_contacts = a(Attribute::Charisma) * u32::from(contact_rate);
-        // ponytail: gear Karma joins the sum in stage 9.
-        let spent = i64::from(
-            karma.metatype
-                + karma.attributes
-                + karma.active_skills
-                + karma.specializations
-                + karma.knowledge
-                + karma.contacts.saturating_sub(free_contacts)
-                + karma.positive_qualities,
-        ) - i64::from(karma.negative_qualities);
-        let budget = i64::from(budget);
+        let level = self.level_rules(rules);
+        let (spent, budget) = self.karma_budget(rules);
         let unspent = budget - spent;
         if unspent < 0 {
             errors.push(format!("Karma: {spent} spent, {budget} available"));
@@ -612,6 +590,42 @@ impl Character {
             None => {}
         }
         CreationReport { errors, warnings }
+    }
+
+    /// Karma spent and available. Contacts cost only beyond the free Charisma
+    /// allowance; negative qualities give Karma back.
+    pub fn karma_budget(&self, rules: &Rules) -> (i64, i64) {
+        let karma = self.karma(rules);
+        let (budget, contact_rate) = match self.level_rules(rules) {
+            None => (
+                rules.point_buy.starting_karma,
+                rules.point_buy.contact_karma_per_charisma,
+            ),
+            Some(level) => (level.starting_karma, level.contact_karma_per_charisma),
+        };
+        let charisma = self.attributes.get(&Attribute::Charisma).copied();
+        let free_contacts = u32::from(charisma.unwrap_or(0)) * u32::from(contact_rate);
+        // ponytail: gear Karma joins the sum in stage 9.
+        let spent = i64::from(
+            karma.metatype
+                + karma.attributes
+                + karma.active_skills
+                + karma.specializations
+                + karma.knowledge
+                + karma.contacts.saturating_sub(free_contacts)
+                + karma.positive_qualities,
+        ) - i64::from(karma.negative_qualities);
+        (spent, i64::from(budget))
+    }
+
+    /// The play level's rules; `None` for point-buy, which has no play levels.
+    fn level_rules<'a>(&self, rules: &'a Rules) -> Option<&'a LevelRules> {
+        match &self.creation {
+            Creation::PointBuy { .. } => None,
+            Creation::Priority { level, .. } | Creation::SumToTen { level, .. } => {
+                Some(&rules.creation.level[&level.unwrap_or(Level::Standard)])
+            }
+        }
     }
 
     /// Karma per line at the advancement rates (Core p.103-107). Ranks from points
@@ -1712,6 +1726,15 @@ rating = 2
             .errors,
             Vec::<String>::new()
         );
+    }
+
+    #[test]
+    fn karma_budget_totals() {
+        let rules = rules();
+        let budget = |text: &str| Character::from_toml(text).unwrap().karma_budget(&rules);
+        // Totals worked by hand in creation_point_buy_budgets / creation_priority_karma.
+        assert_eq!(budget(BRICK), (285, 800));
+        assert_eq!(budget(PRIORITY), (11, 13));
     }
 
     #[test]
