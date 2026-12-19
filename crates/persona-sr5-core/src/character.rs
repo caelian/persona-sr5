@@ -1,11 +1,11 @@
 //! A character file: the player's choices only. Derived values and Karma spent
 //! are always computed from these and the rules data.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
-use crate::rules::{Attribute, Effect, Rules};
+use crate::rules::{Attribute, AttributeRef, Effect, Rules, Stat};
 
 #[derive(Debug, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
@@ -324,6 +324,131 @@ impl Character {
         }
         errors
     }
+
+    /// Group ratings count for members that are not listed.
+    pub fn skill_rating(&self, rules: &Rules, id: &str, detail: Option<&str>) -> u8 {
+        if let Some(pick) = self
+            .skills
+            .iter()
+            .find(|p| p.id == id && p.detail.as_deref() == detail)
+        {
+            return pick.rating;
+        }
+        rules
+            .skills
+            .iter()
+            .find(|s| s.id == id)
+            .and_then(|s| s.group.as_ref())
+            .and_then(|g| self.skill_groups.get(g))
+            .copied()
+            .unwrap_or(0)
+    }
+
+    /// Natural maximum after metatype and quality effects; `None` for an unknown
+    /// metatype and for Magic and Resonance (stage 8).
+    pub fn attribute_max(&self, rules: &Rules, attribute: Attribute) -> Option<u8> {
+        let metatype = rules.metatypes.iter().find(|m| m.id == self.metatype)?;
+        let base = metatype.attributes.get(attribute)?.max;
+        let quality = |id: &str| rules.qualities.iter().find(|q| q.id == id);
+        let mut pending: Vec<(&[Effect], Option<Attribute>)> = vec![(&metatype.effects, None)];
+        for pick in &self.qualities {
+            if let Some(q) = quality(&pick.id) {
+                pending.push((&q.effects, pick.attribute));
+            }
+        }
+        let mut granted = BTreeSet::new();
+        let mut bonus = 0;
+        while let Some((effects, chosen)) = pending.pop() {
+            for effect in effects {
+                match effect {
+                    Effect::Grant { quality: id } => {
+                        if let Some(q) = quality(id).filter(|_| granted.insert(id)) {
+                            pending.push((&q.effects, None));
+                        }
+                    }
+                    Effect::Modify {
+                        stat: Stat::AttributeMax(target),
+                        by,
+                    } => {
+                        let target = match target {
+                            AttributeRef::Fixed(a) => Some(*a),
+                            AttributeRef::Chosen => chosen,
+                        };
+                        if target == Some(attribute) {
+                            bonus += by;
+                        }
+                    }
+                    Effect::Choose { then, .. } => pending.push((then, chosen)),
+                }
+            }
+        }
+        Some((i32::from(base) + bonus).clamp(0, 255) as u8)
+    }
+
+    /// Core p.101 and p.152, from the final natural ratings.
+    pub fn derived(&self) -> Derived {
+        let a = |attribute| self.attributes.get(&attribute).copied().unwrap_or(0);
+        let (bod, rea, stg, wil) = (
+            a(Attribute::Body),
+            a(Attribute::Reaction),
+            a(Attribute::Strength),
+            a(Attribute::Willpower),
+        );
+        let (log, int, cha) = (
+            a(Attribute::Logic),
+            a(Attribute::Intuition),
+            a(Attribute::Charisma),
+        );
+        // ponytail: Essence fixed at 6 until augmentations; it is fractional then.
+        let essence = 6;
+        Derived {
+            initiative: Initiative {
+                base: int + rea,
+                dice: 1,
+            },
+            astral_initiative: Initiative {
+                base: int * 2,
+                dice: 2,
+            },
+            physical_limit: (stg * 2 + bod + rea).div_ceil(3),
+            mental_limit: (log * 2 + int + wil).div_ceil(3),
+            social_limit: (cha * 2 + wil + essence).div_ceil(3),
+            physical_monitor: bod.div_ceil(2) + 8,
+            stun_monitor: wil.div_ceil(2) + 8,
+            overflow: bod,
+            composure: cha + wil,
+            judge_intentions: cha + int,
+            memory: log + wil,
+            lift: u16::from(stg) * 15,
+            carry: u16::from(stg) * 10,
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Derived {
+    /// Also the Matrix AR initiative.
+    pub initiative: Initiative,
+    pub astral_initiative: Initiative,
+    pub physical_limit: u8,
+    pub mental_limit: u8,
+    pub social_limit: u8,
+    pub physical_monitor: u8,
+    pub stun_monitor: u8,
+    pub overflow: u8,
+    pub composure: u8,
+    pub judge_intentions: u8,
+    pub memory: u8,
+    /// Kilograms without a test.
+    pub lift: u16,
+    pub carry: u16,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Initiative {
+    pub base: u8,
+    /// Number of D6 added.
+    pub dice: u8,
 }
 
 /// The attributes every metatype rates.
@@ -710,6 +835,77 @@ rating = 2
             "detail = \"Pollen\"",
             "attribute = \"body\"",
             "allergy`: takes no attribute",
+        );
+    }
+
+    #[test]
+    fn skill_rating_counts_groups() {
+        let rules = rules();
+        let character = Character::from_toml(PRIORITY).unwrap();
+        let rating = |id, detail| character.skill_rating(&rules, id, detail);
+        assert_eq!(rating("pistols", None), 6);
+        assert_eq!(rating("gymnastics", None), 2);
+        assert_eq!(rating("exotic-ranged-weapon", Some("Grapple gun")), 1);
+        assert_eq!(rating("exotic-ranged-weapon", Some("Bow")), 0);
+        assert_eq!(rating("hacking", None), 0);
+    }
+
+    #[test]
+    fn attribute_max_applies_qualities() {
+        let rules = rules();
+        let character = Character::from_toml(PRIORITY).unwrap();
+        let max = |c: &Character, a| c.attribute_max(&rules, a);
+        assert_eq!(max(&character, Attribute::Agility), Some(8));
+        assert_eq!(max(&character, Attribute::Body), Some(6));
+        assert_eq!(max(&character, Attribute::Edge), Some(6));
+        assert_eq!(max(&character, Attribute::Magic), None);
+
+        let lucky =
+            Character::from_toml(&POINT_BUY.replace("high-pain-tolerance", "lucky")).unwrap();
+        assert_eq!(max(&lucky, Attribute::Edge), Some(7));
+        assert_eq!(max(&lucky, Attribute::Body), Some(10));
+    }
+
+    /// Mega Pulse, Core p.108; Resonance left out.
+    #[test]
+    fn derived_matches_core_sample() {
+        let character = Character::from_toml(
+            r#"name = "Mega Pulse"
+metatype = "human"
+
+[creation]
+method = "point-buy"
+
+[attributes]
+body = 3
+agility = 2
+reaction = 2
+strength = 3
+willpower = 3
+logic = 4
+intuition = 4
+charisma = 3
+edge = 3
+"#,
+        )
+        .unwrap();
+        assert_eq!(
+            character.derived(),
+            Derived {
+                initiative: Initiative { base: 6, dice: 1 },
+                astral_initiative: Initiative { base: 8, dice: 2 },
+                physical_limit: 4,
+                mental_limit: 5,
+                social_limit: 5,
+                physical_monitor: 10,
+                stun_monitor: 10,
+                overflow: 3,
+                composure: 6,
+                judge_intentions: 7,
+                memory: 7,
+                lift: 45,
+                carry: 30,
+            }
         );
     }
 }
