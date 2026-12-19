@@ -514,6 +514,7 @@ fn overview(
                 1,
             )
             .item("Wound modifier", wounds, 1)
+            .item("Notoriety", d.notoriety.to_string(), 1)
             .item("Situational dice", situational, 3),
     )
 }
