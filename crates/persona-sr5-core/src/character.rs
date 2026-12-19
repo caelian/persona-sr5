@@ -794,35 +794,105 @@ impl Character {
     }
 
     /// Switches a point-buy character to Priority or Sum to Ten: picks the letters
-    /// whose points cover the most of its Karma and writes those points. Magic
-    /// stays E; on a tie the better Resources letter wins. Other methods are left alone.
+    /// whose points cover the most of its Karma and writes those points. A magic
+    /// type takes a letter that offers it at no more than its rating (value: the
+    /// type's Karma and the free ranks), else E; free skills are left to the user.
+    /// On a tie the better Resources letter wins. Other methods are left alone.
     pub fn convert_from_point_buy(&mut self, rules: &Rules, sum_to_ten: bool) {
         let Creation::PointBuy { level } = self.creation else {
             return;
         };
         let row = |l: Priority| &rules.priority[&l];
+        let rate = rules.point_buy.attribute;
         let edge = self.attribute_items(rules, &[Attribute::Edge]);
         let natural: Vec<_> = NATURAL
             .into_iter()
             .filter(|&a| a != Attribute::Edge)
             .collect();
         let attributes = self.attribute_items(rules, &natural);
-        let special = LETTERS.map(|l| {
-            let points = row(l).special_attribute_points.get(&self.metatype)?;
-            Some(knapsack(&edge, usize::from(*points)))
-        });
         let attribute =
             LETTERS.map(|l| knapsack(&attributes, usize::from(row(l).attribute_points)));
-        let skill =
-            LETTERS.map(|l| self.skill_plan(rules, row(l).skill_points, row(l).skill_group_points));
 
-        let magic = Priority::E;
-        let mut best: Option<((u32, Reverse<Priority>), Priorities)> = None;
-        for (m, a, s) in LETTERS.into_iter().flat_map(|m| {
-            LETTERS
-                .into_iter()
-                .flat_map(move |a| LETTERS.into_iter().map(move |s| (m, a, s)))
+        // (letter, value, magic attribute and its special-point items, free aspect group)
+        let mut choices = Vec::new();
+        let kind = self
+            .magic
+            .as_ref()
+            .and_then(|m| rules.magic_types.iter().find(|t| t.id == m.kind));
+        if let (Some(magic), Some(kind)) = (&self.magic, kind) {
+            let rating = self.attributes.get(&kind.attribute).copied().unwrap_or(0);
+            let karma = rules.point_buy.magic_type_karma.get(&kind.id);
+            for l in LETTERS {
+                let Some(option) = row(l).magic.get(&kind.id) else {
+                    continue;
+                };
+                let free_group = option
+                    .free_skill_groups
+                    .as_ref()
+                    .zip(magic.aspect.as_deref())
+                    .filter(|(c, aspect)| c.groups.iter().any(|g| g == aspect))
+                    .map(|(c, aspect)| (aspect, c.rating));
+                // Free group ranks must not add to what the character has.
+                let covered = free_group.is_none_or(|(g, r)| {
+                    rules
+                        .skills
+                        .iter()
+                        .filter(|s| s.group.as_deref() == Some(g))
+                        .all(|s| {
+                            self.skills
+                                .iter()
+                                .any(|p| p.id == s.id && p.detail.is_none() && p.rating >= r)
+                        })
+                });
+                if option.rating > rating || !covered {
+                    continue;
+                }
+                let value = karma.map_or(0, |&k| u32::from(k))
+                    + steps(rules.point_buy.magic_type_rating, option.rating, rate);
+                let items: Vec<_> = (0..=rating - option.rating)
+                    .map(|p| {
+                        (
+                            usize::from(p),
+                            steps(option.rating, option.rating + p, rate),
+                        )
+                    })
+                    .collect();
+                choices.push((l, value, Some((kind.attribute, items)), free_group));
+            }
+        }
+        if choices.is_empty() {
+            choices.push((Priority::E, 0, None, None));
+        }
+        let special: Vec<_> = choices
+            .iter()
+            .map(|(_, _, magic, _)| {
+                let mut items = edge.clone();
+                items.extend(magic.iter().map(|(_, i)| i.clone()));
+                LETTERS.map(|l| {
+                    let points = row(l).special_attribute_points.get(&self.metatype)?;
+                    Some(knapsack(&items, usize::from(*points)))
+                })
+            })
+            .collect();
+        let skill: Vec<_> = choices
+            .iter()
+            .map(|&(_, _, _, free)| {
+                LETTERS.map(|l| {
+                    let r = row(l);
+                    self.skill_plan(rules, r.skill_points, r.skill_group_points, free)
+                })
+            })
+            .collect();
+
+        let mut best: Option<((u32, Reverse<Priority>), usize, Priorities)> = None;
+        for (c, m, a, s) in (0..choices.len()).flat_map(|c| {
+            LETTERS.into_iter().flat_map(move |m| {
+                LETTERS
+                    .into_iter()
+                    .flat_map(move |a| LETTERS.into_iter().map(move |s| (c, m, a, s)))
+            })
         }) {
+            let (magic, magic_value, ..) = choices[c];
             let resources = if sum_to_ten {
                 let cost: u8 = [m, a, s, magic]
                     .map(|l| row(l).sum_to_ten_cost)
@@ -845,12 +915,12 @@ impl Character {
                     .find(|l| !used.contains(l))
                     .filter(|_| distinct)
             };
-            let (Some(resources), Some((meta, _))) = (resources, &special[m as usize]) else {
+            let (Some(resources), Some((meta, _))) = (resources, &special[c][m as usize]) else {
                 continue;
             };
-            let value = meta + attribute[a as usize].0 + skill[s as usize].value;
+            let value = magic_value + meta + attribute[a as usize].0 + skill[c][s as usize].value;
             let key = (value, Reverse(resources));
-            if best.as_ref().is_none_or(|(k, _)| key > *k) {
+            if best.as_ref().is_none_or(|(k, ..)| key > *k) {
                 let priorities = Priorities {
                     metatype: m,
                     attributes: a,
@@ -858,10 +928,10 @@ impl Character {
                     skills: s,
                     resources,
                 };
-                best = Some((key, priorities));
+                best = Some((key, c, priorities));
             }
         }
-        let Some((_, p)) = best else { return };
+        let Some((_, c, p)) = best else { return };
 
         self.creation = match sum_to_ten {
             false => Creation::Priority {
@@ -873,31 +943,42 @@ impl Character {
                 priorities: p,
             },
         };
-        let (_, edge_points) = special[p.metatype as usize]
+        let (_, special_points) = special[c][p.metatype as usize]
             .as_ref()
             .expect("checked above");
-        let picks = natural.iter().zip(&attribute[p.attributes as usize].1);
+        let special_attributes = [Attribute::Edge]
+            .into_iter()
+            .chain(choices[c].2.as_ref().map(|(a, _)| *a));
+        let picks = natural
+            .iter()
+            .copied()
+            .zip(&attribute[p.attributes as usize].1);
         self.attribute_points = picks
-            .chain([(&Attribute::Edge, &edge_points[0])])
+            .chain(special_attributes.zip(special_points))
             .filter(|(_, n)| **n > 0)
-            .map(|(&a, &n)| (a, n as u8))
+            .map(|(a, &n)| (a, n as u8))
             .collect();
-        let plan = &skill[p.skills as usize];
+        let plan = &skill[c][p.skills as usize];
         self.skill_groups = plan.groups.iter().cloned().collect();
         for (pick, &(points, specialization_points)) in self.skills.iter_mut().zip(&plan.points) {
             pick.points = points;
             pick.specialization_points = specialization_points;
         }
         // Members at the group rating need no entry unless specialized.
+        let in_group: Vec<_> = self
+            .skills
+            .iter()
+            .map(|pick| {
+                let skill = rules.skills.iter().find(|s| s.id == pick.id)?;
+                let rating = self.group_rating(rules, skill.group.as_ref()?);
+                (rating > 0).then_some(rating)
+            })
+            .collect();
+        let mut in_group = in_group.into_iter();
         self.skills.retain(|pick| {
-            let in_group = rules
-                .skills
-                .iter()
-                .find(|s| s.id == pick.id)
-                .and_then(|s| s.group.as_ref())
-                .and_then(|g| self.skill_groups.get(g));
+            let in_group = in_group.next().flatten();
             !(pick.detail.is_none()
-                && in_group == Some(&pick.rating)
+                && in_group == Some(pick.rating)
                 && pick.specializations.is_empty()
                 && pick.custom_specializations.is_empty())
         });
@@ -928,8 +1009,16 @@ impl Character {
 
     /// Skill and group points placed to save the most Karma at Priority rates.
     /// A group is bought at its lowest member's rating, only when every member is listed.
-    fn skill_plan(&self, rules: &Rules, points: u16, group_points: u16) -> SkillPlan {
+    /// `free` is the aspect group the magic priority gives, with its rating.
+    fn skill_plan(
+        &self,
+        rules: &Rules,
+        points: u16,
+        group_points: u16,
+        free: Option<(&str, u8)>,
+    ) -> SkillPlan {
         let rate = rules.point_buy.active_skill;
+        let free_rating = |g: &str| free.filter(|&(f, _)| f == g).map_or(0, |(_, r)| r);
         let candidates: Vec<(&str, u8)> = rules
             .skill_groups
             .iter()
@@ -947,7 +1036,7 @@ impl Character {
                     })
                     .collect();
                 let lowest = ratings?.into_iter().min()?;
-                (lowest > 0).then_some((g.id.as_str(), lowest))
+                (lowest > free_rating(&g.id)).then_some((g.id.as_str(), lowest))
             })
             .collect();
         let group_of = |pick: &SkillPick| {
@@ -962,7 +1051,10 @@ impl Character {
                 .filter(|i| mask & 1 << i != 0)
                 .map(|i| candidates[i])
                 .collect();
-            let cost: u16 = bought.iter().map(|&(_, r)| u16::from(r)).sum();
+            let cost: u16 = bought
+                .iter()
+                .map(|&(g, r)| u16::from(r - free_rating(g)))
+                .sum();
             if cost > group_points {
                 continue;
             }
@@ -971,9 +1063,14 @@ impl Character {
                 .skills
                 .iter()
                 .map(|pick| {
-                    if let Some(&(_, r)) = bought.iter().find(|(g, _)| Some(*g) == group_of(pick)) {
-                        value += steps(0, r, rate);
-                        return vec![(0, 0)];
+                    // Members of a bought or free group take no points (Core p.88, ruling A7).
+                    if let Some(g) = group_of(pick) {
+                        let bought = bought.iter().find(|&&(b, _)| b == g).map(|&(_, r)| r);
+                        let base = bought.unwrap_or(free_rating(g));
+                        if base > 0 {
+                            value += steps(0, base, rate);
+                            return vec![(0, 0)];
+                        }
                     }
                     let specs = pick.specializations.len() + pick.custom_specializations.len();
                     (0..=pick.rating)
@@ -3004,6 +3101,100 @@ parts = [1, 0]
         ];
         assert_eq!(points(&c), skills);
         assert_eq!(c.karma(&rules).active_skills, 0);
+    }
+
+    #[test]
+    fn convert_picks_magic_letter() {
+        use Priority::*;
+        let rules = rules();
+        let brick_skills = [
+            ("automatics", 6, 1),
+            ("longarms", 5, 0),
+            ("pistols", 5, 1),
+            ("unarmed-combat", 2, 0),
+        ];
+        // Adept Magic 3: only D (rating 2) fits; type 20 + rank 2 = 30. Metatype A's
+        // 5 special points take Edge 2 and Magic 3. Skills C (122), attributes E (65),
+        // so Resources B.
+        let adept = magical(BRICK, "type = \"adept\"", "magic = 3\n");
+        let c = converted(&rules, &adept, false);
+        let p = Priorities {
+            magic: D,
+            ..priorities([A, E, C, B])
+        };
+        assert_eq!(
+            c.creation,
+            Creation::Priority {
+                level: None,
+                priorities: p
+            }
+        );
+        let attributes = [
+            (Attribute::Body, 2),
+            (Attribute::Edge, 1),
+            (Attribute::Magic, 1),
+        ];
+        assert_eq!(c.attribute_points, BTreeMap::from(attributes));
+        assert_eq!(points(&c), brick_skills);
+        let karma = c.karma(&rules);
+        assert_eq!((karma.magic_type, karma.attributes), (0, 0));
+
+        // Magic 1 is below every adept option: magic stays E, as for Brick.
+        let low = magical(BRICK, "type = \"adept\"", "magic = 1\n");
+        let c = converted(&rules, &low, false);
+        assert_eq!(
+            c.creation,
+            Creation::Priority {
+                level: None,
+                priorities: priorities([A, C, D, B])
+            }
+        );
+        assert!(
+            c.creation_report(&rules)
+                .errors
+                .contains(&"magic type `adept`: not available at priority E".to_owned())
+        );
+
+        // Aspected sorcery, Magic 5, members at 4. Magic B: 15 + ranks 2-5 (70)
+        // + free group 3 x 20 = 145; Edge 10 (metatype A), attributes E 65,
+        // skills D 122 = 342, Resources C. Magic D (skills B, Resources C) ties
+        // at 342 but comes later; Magic C reaches 342 only with Resources D.
+        let sorcery = "[[skill]]\nid = \"spellcasting\"\nrating = 4\n\n\
+            [[skill]]\nid = \"counterspelling\"\nrating = 4\n\n\
+            [[skill]]\nid = \"ritual-spellcasting\"\nrating = 4\n\n[[knowledge]]";
+        let aspected = magical(
+            &BRICK.replacen("[[knowledge]]", sorcery, 1),
+            "type = \"aspected-magician\"\naspect = \"sorcery\"",
+            "magic = 5\n",
+        );
+        let c = converted(&rules, &aspected, false);
+        let p = Priorities {
+            magic: B,
+            ..priorities([A, E, D, C])
+        };
+        assert_eq!(
+            c.creation,
+            Creation::Priority {
+                level: None,
+                priorities: p
+            }
+        );
+        assert!(c.skill_groups.is_empty());
+        assert_eq!(points(&c), brick_skills);
+        assert_eq!(c.skill_rating(&rules, "spellcasting", None), 4);
+        let karma = c.karma(&rules);
+        assert_eq!(
+            karma.attributes + karma.active_skills + karma.specializations,
+            0
+        );
+        // Only Brick's unspent pools; nothing about magic or the free group.
+        assert_eq!(
+            c.creation_report(&rules).errors,
+            [
+                "attribute points: 2 spent, 12 available",
+                "skill points: 20 spent, 22 available"
+            ]
+        );
     }
 
     /// Mega Pulse, Core p.108; Resonance left out.
