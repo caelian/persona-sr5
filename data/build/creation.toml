@@ -11,6 +11,8 @@ karma-carry-over-max = 7
 # Free knowledge and language skill points: (Intuition + Logic) x this;
 # Core p.89 / GRW p.128.
 knowledge-points-per-attribute = 2
+# Priority points to spend under Sum to Ten; RF p.62 / SL-DE p.146.
+sum-to-ten-total = 10
 
 # Play levels modify the Priority system only, so Priority and Sum to Ten
 # (Core p.64 / GRW p.100); standard is the default.

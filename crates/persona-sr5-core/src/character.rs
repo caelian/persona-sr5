@@ -332,7 +332,8 @@ impl Character {
         errors
     }
 
-    /// Creation limits for every method, and the point-buy budgets.
+    /// Creation limits for every method, the Priority letters and the point-buy
+    /// budgets.
     pub fn creation_report(&self, rules: &Rules) -> CreationReport {
         let mut errors = Vec::new();
         let mut warnings = Vec::new();
@@ -340,6 +341,45 @@ impl Character {
         // Play levels modify the Priority system only (Core p.64, GRW p.100).
         if matches!(self.creation, Creation::PointBuy { level: Some(_) }) {
             errors.push("point-buy has no play levels".to_owned());
+        }
+
+        if let Creation::Priority { priorities: p, .. } | Creation::SumToTen { priorities: p, .. } =
+            &self.creation
+        {
+            let letters = [p.metatype, p.attributes, p.magic, p.skills, p.resources];
+            if matches!(self.creation, Creation::Priority { .. }) {
+                // Core p.65 / GRW p.66.
+                let mut seen = BTreeSet::new();
+                let twice: BTreeSet<_> = letters.iter().filter(|l| !seen.insert(*l)).collect();
+                for letter in twice {
+                    errors.push(format!("priority {letter:?}: chosen more than once"));
+                }
+            } else {
+                let cost: u8 = letters
+                    .iter()
+                    .map(|l| rules.priority[l].sum_to_ten_cost)
+                    .sum();
+                let total = limits.sum_to_ten_total;
+                if cost > total {
+                    errors.push(format!(
+                        "Sum to Ten: {cost} points spent, {total} available"
+                    ));
+                } else if cost < total {
+                    warnings.push(format!("Sum to Ten: {} points unspent", total - cost));
+                }
+            }
+            if !rules.priority[&p.metatype]
+                .special_attribute_points
+                .contains_key(&self.metatype)
+            {
+                errors.push(format!(
+                    "metatype `{}`: not available at priority {:?}",
+                    self.metatype, p.metatype
+                ));
+            }
+            if p.magic != Priority::E {
+                errors.push("magic and resonance are not supported yet".to_owned());
+            }
         }
 
         if let Some(metatype) = rules.metatypes.iter().find(|m| m.id == self.metatype) {
@@ -1310,6 +1350,58 @@ rating = 2
         assert_eq!(
             report(&one_over).errors,
             ["Karma: 801 spent, 800 available"]
+        );
+    }
+
+    #[test]
+    fn creation_priority_letters() {
+        let rules = rules();
+        assert_creation(
+            &rules,
+            "skills = \"B\"",
+            "skills = \"A\"",
+            "priority A: chosen more than once",
+        );
+        assert_creation(
+            &rules,
+            "metatype = \"C\"",
+            "metatype = \"E\"",
+            "metatype `elf`: not available at priority E",
+        );
+        assert_creation(
+            &rules,
+            "magic = \"E\"",
+            "magic = \"D\"",
+            "magic and resonance are not supported yet",
+        );
+    }
+
+    #[test]
+    fn creation_sum_to_ten() {
+        let rules = rules();
+        let report = |from: &str, to: &str| {
+            let text = PRIORITY
+                .replacen("method = \"priority\"", "method = \"sum-to-ten\"", 1)
+                .replacen(from, to, 1);
+            Character::from_toml(&text).unwrap().creation_report(&rules)
+        };
+        // C A E B D = 2 + 4 + 0 + 3 + 1.
+        assert_eq!(report("", ""), CreationReport::default());
+        assert_eq!(
+            report("skills = \"B\"", "skills = \"A\"").errors,
+            ["Sum to Ten: 11 points spent, 10 available"]
+        );
+        // Letters repeat freely: C A E C E = 8.
+        let repeated = report(
+            "skills = \"B\"\nresources = \"D\"",
+            "skills = \"C\"\nresources = \"E\"",
+        );
+        assert_eq!(
+            repeated,
+            CreationReport {
+                errors: vec![],
+                warnings: vec!["Sum to Ten: 2 points unspent".to_owned()],
+            }
         );
     }
 
