@@ -491,22 +491,25 @@ fn attributes(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -
         .v_flex()
         .gap_1()
         .child(header.child(cell(80.0).child("Karma")));
-    for attribute in NATURAL {
-        let range = metatype.attributes.get(attribute).unwrap();
-        let rating = character
-            .attributes
-            .get(&attribute)
-            .copied()
-            .unwrap_or(range.min);
+    // Magic/Resonance starts at the magic type's rating; no row while the type is unavailable.
+    let magic = character
+        .magic_start(rules)
+        .and_then(|(a, start)| Some((a, start, character.attribute_max(rules, a)?)));
+    let rows = NATURAL
+        .into_iter()
+        .map(|a| {
+            let range = metatype.attributes.get(a).unwrap();
+            let max = character.attribute_max(rules, a).unwrap_or(range.max);
+            (a, range.min, max)
+        })
+        .chain(magic);
+    for (attribute, min, max) in rows {
+        let rating = character.attributes.get(&attribute).copied().unwrap_or(min);
         let points = character
             .attribute_points
             .get(&attribute)
             .copied()
             .unwrap_or(0);
-        let max = character
-            .attribute_max(rules, attribute)
-            .unwrap_or(range.max);
-        let min = range.min;
         let mut row = div()
             .h_flex()
             .child(cell(120.0).child(format!("{attribute:?}")))
