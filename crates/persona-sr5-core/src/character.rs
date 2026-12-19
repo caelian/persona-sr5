@@ -1188,7 +1188,7 @@ pub struct Karma {
     pub negative_qualities: u32,
 }
 
-const LETTERS: [Priority; 5] = [
+pub const LETTERS: [Priority; 5] = [
     Priority::A,
     Priority::B,
     Priority::C,

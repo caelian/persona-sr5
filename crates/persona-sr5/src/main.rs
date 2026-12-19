@@ -4,8 +4,8 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use gpui::{
-    AnyElement, App, AppContext, AsyncWindowContext, Bounds, Context, Entity, FocusHandle, Hsla,
-    Image, ImageFormat, InteractiveElement, IntoElement, Menu, MenuItem, ParentElement,
+    AnyElement, App, AppContext, AsyncWindowContext, Bounds, Context, Div, Entity, FocusHandle,
+    Hsla, Image, ImageFormat, InteractiveElement, IntoElement, Menu, MenuItem, ParentElement,
     PathPromptOptions, PromptLevel, QuitMode, Render, SharedString, StatefulInteractiveElement,
     Styled, TaskExt, WeakEntity, Window, WindowBounds, WindowOptions, actions, div, img, px, size,
 };
@@ -21,8 +21,8 @@ use gpui_component::{
     tab::TabBar,
 };
 use persona_sr5_core::character::{
-    Character, Contact, Creation, CreationReport, Initiative, KnowledgeKind, KnowledgePick, Level,
-    NATURAL, Priorities, Priority, SkillPick,
+    Character, Contact, Creation, CreationReport, Initiative, KnowledgeKind, KnowledgePick,
+    LETTERS, Level, NATURAL, Priorities, Priority, SkillPick,
 };
 use persona_sr5_core::rules::{Attribute, Rules, Skill, SkillCategory};
 
@@ -343,15 +343,10 @@ fn overview(
     cx: &mut Context<Persona>,
 ) -> impl IntoElement {
     let check = character.check(rules);
-    let metatype_name = |id: &str| {
-        rules
-            .text("en", "metatypes", id)
-            .map_or(id.to_string(), |t| t.name.clone())
-    };
     let metatypes = rules
         .metatypes
         .iter()
-        .map(|m| (metatype_name(&m.id), m.id.clone()))
+        .map(|m| (display_name(rules, "metatypes", &m.id), m.id.clone()))
         .collect();
     let (method, level, priorities) = match &character.creation {
         Creation::PointBuy { level } => (POINT_BUY, *level, None),
@@ -376,7 +371,7 @@ fn overview(
             "Metatype",
             select(
                 "metatype",
-                metatype_name(&character.metatype),
+                display_name(rules, "metatypes", &character.metatype),
                 metatypes,
                 cx,
                 |c, id| c.metatype = id,
@@ -407,15 +402,7 @@ fn overview(
             ("Skills", |p| &mut p.skills),
             ("Resources", |p| &mut p.resources),
         ];
-        let letters = [
-            Priority::A,
-            Priority::B,
-            Priority::C,
-            Priority::D,
-            Priority::E,
-        ]
-        .map(|p| (format!("{p:?}"), p))
-        .to_vec();
+        let letters = LETTERS.map(|p| (format!("{p:?}"), p)).to_vec();
         let mut row = div().h_flex().gap_2();
         for (label, field) in fields {
             let mut copy = priorities;
@@ -497,7 +484,6 @@ fn attributes(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -
         return div().child(Label::new("Unknown metatype"));
     };
     let with_points = !matches!(character.creation, Creation::PointBuy { .. });
-    let cell = |width: f32| div().w(px(width));
     let mut header = div()
         .h_flex()
         .font_semibold()
@@ -542,7 +528,7 @@ fn attributes(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -
                 points,
                 0..=rating.saturating_sub(min),
                 cx,
-                move |c, points| set_points(c, attribute, points),
+                move |c, points| set_or_remove(&mut c.attribute_points, attribute, points),
             )));
         }
         table = table.child(
@@ -560,15 +546,11 @@ fn set_attribute(character: &mut Character, attribute: Attribute, min: u8, ratin
         .get(&attribute)
         .copied()
         .unwrap_or(0);
-    set_points(character, attribute, points.min(rating.saturating_sub(min)));
-}
-
-fn set_points(character: &mut Character, attribute: Attribute, points: u8) {
-    if points == 0 {
-        character.attribute_points.remove(&attribute);
-    } else {
-        character.attribute_points.insert(attribute, points);
-    }
+    set_or_remove(
+        &mut character.attribute_points,
+        attribute,
+        points.min(rating.saturating_sub(min)),
+    );
 }
 
 const CATEGORIES: [SkillCategory; 7] = [
@@ -589,19 +571,13 @@ fn skills(
 ) -> impl IntoElement {
     let with_points = !matches!(character.creation, Creation::PointBuy { .. });
     let max = rules.creation.active_skill_max;
-    let name = |category: &str, id: &str| {
-        rules
-            .text("en", category, id)
-            .map_or(id.to_string(), |t| t.name.clone())
-    };
-    let cell = |width: f32| div().w(px(width));
     let mut page = div()
         .v_flex()
         .gap_1()
         .child(div().font_semibold().child("Skill groups"));
     for group in &rules.skill_groups {
         let id = group.id.clone();
-        let label = cell(200.0).child(name("skill-groups", &id));
+        let label = cell(200.0).child(display_name(rules, "skill-groups", &id));
         let editor = if with_points {
             let rating = character.skill_groups.get(&id).copied().unwrap_or(0);
             stepper(
@@ -609,7 +585,7 @@ fn skills(
                 rating,
                 0..=max,
                 cx,
-                move |c, rating| set_group(c, &id, rating),
+                move |c, rating| set_or_remove(&mut c.skill_groups, id.clone(), rating),
             )
             .into_any_element()
         } else {
@@ -678,11 +654,12 @@ fn skills(
             }
             if skill.specific {
                 let id = id.clone();
-                let title = SharedString::from(format!("Add {}", name("skills", &id)));
+                let title =
+                    SharedString::from(format!("Add {}", display_name(rules, "skills", &id)));
                 page = page.child(
                     div()
                         .h_flex()
-                        .child(cell(200.0).child(name("skills", &id)))
+                        .child(cell(200.0).child(display_name(rules, "skills", &id)))
                         .child(
                             Button::new(SharedString::from(format!("{id}-add")))
                                 .label("Add...")
@@ -715,7 +692,6 @@ fn skill_row(
     cx: &mut Context<Persona>,
 ) -> impl IntoElement {
     let max = rules.creation.active_skill_max;
-    let cell = |width: f32| div().w(px(width));
     let id = &skill.id;
     let text = rules.text("en", "skills", id);
     let spec_name = |s: &String| {
@@ -743,7 +719,7 @@ fn skill_row(
             edit_skill(c, &id, detail.as_deref(), floor, |p| f(p, value))
         }
     };
-    let name = text.map_or(id.clone(), |t| t.name.clone());
+    let name = display_name(rules, "skills", id);
     let key = format!("{id}-{}", detail.as_deref().unwrap_or_default());
     let mut row = div()
         .h_flex()
@@ -876,7 +852,6 @@ fn knowledge(
     names: &[Entity<InputState>],
     cx: &mut Context<Persona>,
 ) -> impl IntoElement {
-    let cell = |width: f32| div().w(px(width));
     let mut section = div()
         .v_flex()
         .gap_1()
@@ -951,26 +926,24 @@ fn knowledge(
             },
         )));
     }
-    section.child(
-        div().h_flex().child(
-            Button::new("knowledge-add")
-                .label("Add knowledge skill")
-                .small()
-                .on_click(cx.listener(|this, _, window, cx| {
-                    this.knowledge_names
-                        .push(row_input(String::new(), KNOWLEDGE_NAME, window, cx));
-                    this.edit(cx, |c| {
-                        c.knowledge.push(KnowledgePick {
-                            name: String::new(),
-                            kind: KnowledgeKind::Street,
-                            rating: Some(1),
-                            points: 0,
-                            native: false,
-                        })
-                    });
-                })),
-        ),
-    )
+    section.child(add_button(
+        "knowledge-add",
+        "Add knowledge skill",
+        cx,
+        |this, window, cx| {
+            this.knowledge_names
+                .push(row_input(String::new(), KNOWLEDGE_NAME, window, cx));
+            this.edit(cx, |c| {
+                c.knowledge.push(KnowledgePick {
+                    name: String::new(),
+                    kind: KnowledgeKind::Street,
+                    rating: Some(1),
+                    points: 0,
+                    native: false,
+                })
+            });
+        },
+    ))
 }
 
 /// Only a language can be native, and a native language has neither rating nor points.
@@ -996,7 +969,6 @@ fn contacts(
     cx: &mut Context<Persona>,
 ) -> impl IntoElement {
     let max = rules.creation.contact_karma_max as u8;
-    let cell = |width: f32| div().w(px(width));
     let mut page = div().v_flex().gap_1().child(
         div()
             .h_flex()
@@ -1043,23 +1015,55 @@ fn contacts(
                 )),
         );
     }
-    page.child(
-        div().h_flex().child(
-            Button::new("contact-add")
-                .label("Add contact")
-                .small()
-                .on_click(cx.listener(|this, _, window, cx| {
-                    this.contact_names
-                        .push(row_input(String::new(), CONTACT_NAME, window, cx));
-                    this.edit(cx, |c| {
-                        c.contacts.push(Contact {
-                            name: String::new(),
-                            connection: 1,
-                            loyalty: 1,
-                        })
-                    });
-                })),
-        ),
+    page.child(add_button(
+        "contact-add",
+        "Add contact",
+        cx,
+        |this, window, cx| {
+            this.contact_names
+                .push(row_input(String::new(), CONTACT_NAME, window, cx));
+            this.edit(cx, |c| {
+                c.contacts.push(Contact {
+                    name: String::new(),
+                    connection: 1,
+                    loyalty: 1,
+                })
+            });
+        },
+    ))
+}
+
+fn cell(width: f32) -> Div {
+    div().w(px(width))
+}
+
+/// The English name from the language files, or the id when there is none.
+fn display_name(rules: &Rules, category: &str, id: &str) -> String {
+    rules
+        .text("en", category, id)
+        .map_or(id.to_string(), |t| t.name.clone())
+}
+
+/// Zero means "not bought", so it is stored as no entry.
+fn set_or_remove<K: Ord>(map: &mut BTreeMap<K, u8>, key: K, value: u8) {
+    if value == 0 {
+        map.remove(&key);
+    } else {
+        map.insert(key, value);
+    }
+}
+
+fn add_button(
+    id: &'static str,
+    label: &'static str,
+    cx: &mut Context<Persona>,
+    add: impl Fn(&mut Persona, &mut Window, &mut Context<Persona>) + 'static,
+) -> impl IntoElement {
+    div().h_flex().child(
+        Button::new(id)
+            .label(label)
+            .small()
+            .on_click(cx.listener(move |this, _, window, cx| add(this, window, cx))),
     )
 }
 
@@ -1134,14 +1138,6 @@ fn name_inputs(
             .map(|k| row_input(k.name.clone(), CONTACT_NAME, window, cx))
             .collect(),
     )
-}
-
-fn set_group(character: &mut Character, id: &str, rating: u8) {
-    if rating == 0 {
-        character.skill_groups.remove(id);
-    } else {
-        character.skill_groups.insert(id.to_string(), rating);
-    }
 }
 
 /// Edits the skill's pick, creating it at the group rating `floor`. Clamps points
