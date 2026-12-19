@@ -1,3 +1,448 @@
+[archery]
+name = "Archery"
+source = { book = "sr5", page = 130 }
+
+[archery.specializations]
+bow = "Bow"
+crossbow = "Crossbow"
+non-standard-ammunition = "Non-Standard Ammunition"
+slingshot = "Slingshot"
+
+[automatics]
+name = "Automatics"
+source = { book = "sr5", page = 130 }
+
+[automatics.specializations]
+assault-rifles = "Assault Rifles"
+cyber-implant = "Cyber-Implant"
+machine-pistols = "Machine Pistols"
+submachine-guns = "Submachine Guns"
+
+[blades]
+name = "Blades"
+source = { book = "sr5", page = 130 }
+
+[blades.specializations]
+axes = "Axes"
+knives = "Knives"
+swords = "Swords"
+parrying = "Parrying"
+
+[clubs]
+name = "Clubs"
+source = { book = "sr5", page = 131 }
+
+[clubs.specializations]
+batons = "Batons"
+hammers = "Hammers"
+saps = "Saps"
+staves = "Staves"
+parrying = "Parrying"
+
+[exotic-melee-weapon]
+name = "Exotic Melee Weapon"
+source = { book = "sr5", page = 151 }
+
+[exotic-ranged-weapon]
+name = "Exotic Ranged Weapon"
+source = { book = "sr5", page = 131 }
+
+[heavy-weapons]
+name = "Heavy Weapons"
+source = { book = "sr5", page = 132 }
+
+[heavy-weapons.specializations]
+assault-cannons = "Assault Cannons"
+grenade-launchers = "Grenade Launchers"
+guided-missiles = "Guided Missiles"
+machine-guns = "Machine Guns"
+rocket-launchers = "Rocket Launchers"
+
+[longarms]
+name = "Longarms"
+source = { book = "sr5", page = 132 }
+
+[longarms.specializations]
+extended-range-shots = "Extended-Range Shots"
+long-range-shots = "Long-Range Shots"
+shotguns = "Shotguns"
+sniper-rifles = "Sniper Rifles"
+
+[pistols]
+name = "Pistols"
+source = { book = "sr5", page = 132 }
+
+[pistols.specializations]
+holdouts = "Holdouts"
+revolvers = "Revolvers"
+semi-automatics = "Semi-Automatics"
+tasers = "Tasers"
+
+[throwing-weapons]
+name = "Throwing Weapons"
+source = { book = "sr5", page = 132 }
+
+[throwing-weapons.specializations]
+aerodynamic = "Aerodynamic"
+blades = "Blades"
+non-aerodynamic = "Non-Aerodynamic"
+
+[unarmed-combat]
+name = "Unarmed Combat"
+source = { book = "sr5", page = 132 }
+
+[unarmed-combat.specializations]
+blocking = "Blocking"
+cyber-implants = "Cyber Implants"
+subduing-combat = "Subduing Combat"
+
+[disguise]
+name = "Disguise"
+source = { book = "sr5", page = 133 }
+
+[disguise.specializations]
+camouflage = "Camouflage"
+cosmetic = "Cosmetic"
+theatrical = "Theatrical"
+trideo-video = "Trideo & Video"
+
+[diving]
+name = "Diving"
+source = { book = "sr5", page = 133 }
+
+[diving.specializations]
+liquid-breathing-apparatus = "Liquid Breathing Apparatus"
+mixed-gas = "Mixed Gas"
+oxygen-extraction = "Oxygen Extraction"
+scuba = "SCUBA"
+arctic = "Arctic"
+cave = "Cave"
+commercial = "Commercial"
+military = "Military"
+controlled-hyperventilation = "Controlled Hyperventilation"
+
+[escape-artist]
+name = "Escape Artist"
+source = { book = "sr5", page = 133 }
+
+[escape-artist.specializations]
+cuffs = "Cuffs"
+ropes = "Ropes"
+zip-ties = "Zip Ties"
+contortionism = "Contortionism"
+
+[free-fall]
+name = "Free-Fall"
+source = { book = "sr5", page = 133 }
+
+[free-fall.specializations]
+base-jumping = "BASE Jumping"
+break-fall = "Break-Fall"
+bungee = "Bungee"
+halo = "HALO"
+low-altitude = "Low Altitude"
+parachute = "Parachute"
+rappelling = "Rappelling"
+static-line = "Static Line"
+wingsuit = "Wingsuit"
+zipline = "Zipline"
+
+[gymnastics]
+name = "Gymnastics"
+source = { book = "sr5", page = 133 }
+
+[gymnastics.specializations]
+balance = "Balance"
+climbing = "Climbing"
+dance = "Dance"
+leaping = "Leaping"
+parkour = "Parkour"
+rolling = "Rolling"
+
+[palming]
+name = "Palming"
+source = { book = "sr5", page = 133 }
+
+[palming.specializations]
+legerdemain = "Legerdemain"
+pickpocket = "Pickpocket"
+pilfering = "Pilfering"
+
+[perception]
+name = "Perception"
+source = { book = "sr5", page = 133 }
+
+[perception.specializations]
+hearing = "Hearing"
+scent = "Scent"
+searching = "Searching"
+taste = "Taste"
+touch = "Touch"
+visual = "Visual"
+numinous-perception = "Numinous Perception"
+
+[running]
+name = "Running"
+source = { book = "sr5", page = 133 }
+
+[running.specializations]
+distance = "Distance"
+sprinting = "Sprinting"
+desert = "Desert"
+urban = "Urban"
+wilderness = "Wilderness"
+
+[sneaking]
+name = "Sneaking"
+source = { book = "sr5", page = 133 }
+
+[sneaking.specializations]
+jungle = "Jungle"
+urban = "Urban"
+desert = "Desert"
+
+[survival]
+name = "Survival"
+source = { book = "sr5", page = 133 }
+
+[survival.specializations]
+desert = "Desert"
+forest = "Forest"
+jungle = "Jungle"
+mountain = "Mountain"
+polar = "Polar"
+urban = "Urban"
+
+[swimming]
+name = "Swimming"
+source = { book = "sr5", page = 134 }
+
+[swimming.specializations]
+dash = "Dash"
+long-distance = "Long Distance"
+
+[tracking]
+name = "Tracking"
+source = { book = "sr5", page = 134 }
+
+[tracking.specializations]
+desert = "Desert"
+forest = "Forest"
+jungle = "Jungle"
+mountain = "Mountain"
+polar = "Polar"
+urban = "Urban"
+
+[con]
+name = "Con"
+source = { book = "sr5", page = 138 }
+
+[con.specializations]
+fast-talking = "Fast Talking"
+seduction = "Seduction"
+
+[etiquette]
+name = "Etiquette"
+source = { book = "sr5", page = 138 }
+
+[etiquette.specializations]
+corporate = "Corporate"
+high-society = "High Society"
+media = "Media"
+mercenary = "Mercenary"
+street = "Street"
+yakuza = "Yakuza"
+
+[impersonation]
+name = "Impersonation"
+source = { book = "sr5", page = 138 }
+
+[impersonation.specializations]
+dwarf = "Dwarf"
+elf = "Elf"
+human = "Human"
+ork = "Ork"
+troll = "Troll"
+
+[instruction]
+name = "Instruction"
+source = { book = "sr5", page = 138 }
+
+[instruction.specializations]
+combat = "Combat"
+language = "Language"
+magical = "Magical"
+academic-knowledge = "Academic Knowledge"
+street-knowledge = "Street Knowledge"
+
+[intimidation]
+name = "Intimidation"
+source = { book = "sr5", page = 139 }
+
+[intimidation.specializations]
+interrogation = "Interrogation"
+mental = "Mental"
+physical = "Physical"
+torture = "Torture"
+
+[leadership]
+name = "Leadership"
+source = { book = "sr5", page = 139 }
+
+[leadership.specializations]
+command = "Command"
+direct = "Direct"
+inspire = "Inspire"
+rally = "Rally"
+
+[negotiation]
+name = "Negotiation"
+source = { book = "sr5", page = 139 }
+
+[negotiation.specializations]
+bargaining = "Bargaining"
+contracts = "Contracts"
+diplomacy = "Diplomacy"
+
+[performance]
+name = "Performance"
+source = { book = "sr5", page = 139 }
+
+[performance.specializations]
+presentation = "Presentation"
+acting = "Acting"
+comedy = "Comedy"
+musical-instrument = "Musical Instrument"
+
+[alchemy]
+name = "Alchemy"
+source = { book = "sr5", page = 142 }
+
+[alchemy.specializations]
+command = "Command"
+contact = "Contact"
+time = "Time"
+combat-spells = "Combat Spells"
+detection-spells = "Detection Spells"
+
+[arcana]
+name = "Arcana"
+source = { book = "sr5", page = 142 }
+
+[arcana.specializations]
+spell-design = "Spell Design"
+focus-design = "Focus Design"
+spirit-formula = "Spirit Formula"
+
+[artificing]
+name = "Artificing"
+source = { book = "sr5", page = 142 }
+
+[artificing.specializations]
+focus-analysis = "Focus Analysis"
+crafting = "Crafting"
+
+[assensing]
+name = "Assensing"
+source = { book = "sr5", page = 142 }
+
+[assensing.specializations]
+aura-reading = "Aura Reading"
+astral-signatures = "Astral Signatures"
+metahumans = "Metahumans"
+spirits = "Spirits"
+foci = "Foci"
+wards = "Wards"
+
+[astral-combat]
+name = "Astral Combat"
+source = { book = "sr5", page = 142 }
+
+[astral-combat.specializations]
+magicians = "Magicians"
+spirits = "Spirits"
+mana-barriers = "Mana Barriers"
+
+[banishing]
+name = "Banishing"
+source = { book = "sr5", page = 142 }
+
+[banishing.specializations]
+spirits-of-air = "Spirits of Air"
+spirits-of-man = "Spirits of Man"
+
+[binding]
+name = "Binding"
+source = { book = "sr5", page = 142 }
+
+[binding.specializations]
+spirits-of-fire = "Spirits of Fire"
+spirits-of-earth = "Spirits of Earth"
+
+[counterspelling]
+name = "Counterspelling"
+source = { book = "sr5", page = 142 }
+
+[counterspelling.specializations]
+combat-spells = "Combat Spells"
+detection-spells = "Detection Spells"
+
+[disenchanting]
+name = "Disenchanting"
+source = { book = "sr5", page = 142 }
+
+[disenchanting.specializations]
+alchemical-preparations = "Alchemical Preparations"
+power-foci = "Power Foci"
+
+[ritual-spellcasting]
+name = "Ritual Spellcasting"
+source = { book = "sr5", page = 142 }
+
+[ritual-spellcasting.specializations]
+anchored = "Anchored"
+spell = "Spell"
+
+[spellcasting]
+name = "Spellcasting"
+source = { book = "sr5", page = 143 }
+
+[spellcasting.specializations]
+combat-spells = "Combat Spells"
+detection-spells = "Detection Spells"
+
+[summoning]
+name = "Summoning"
+source = { book = "sr5", page = 143 }
+
+[summoning.specializations]
+spirits-of-earth = "Spirits of Earth"
+spirits-of-man = "Spirits of Man"
+
+[compiling]
+name = "Compiling"
+source = { book = "sr5", page = 143 }
+
+[compiling.specializations]
+data-sprites = "Data Sprites"
+machine-sprites = "Machine Sprites"
+
+[decompiling]
+name = "Decompiling"
+source = { book = "sr5", page = 143 }
+
+[decompiling.specializations]
+courier-sprites = "Courier Sprites"
+fault-sprites = "Fault Sprites"
+
+[registering]
+name = "Registering"
+source = { book = "sr5", page = 143 }
+
+[registering.specializations]
+crack-sprites = "Crack Sprites"
+data-sprites = "Data Sprites"
+
 [aeronautics-mechanic]
 name = "Aeronautics Mechanic"
 source = { book = "sr5", page = 143 }
@@ -9,3 +454,299 @@ lta = "LTA (blimp)"
 rotary-wing = "Rotary Wing"
 tilt-wing = "Tilt Wing"
 vector-thrust = "Vector Thrust"
+
+[animal-handling]
+name = "Animal Handling"
+source = { book = "sr5", page = 143 }
+
+[animal-handling.specializations]
+cat = "Cat"
+bird = "Bird"
+hell-hound = "Hell Hound"
+horse = "Horse"
+dolphin = "Dolphin"
+herding = "Herding"
+riding = "Riding"
+training = "Training"
+
+[armorer]
+name = "Armorer"
+source = { book = "sr5", page = 143 }
+
+[armorer.specializations]
+armor = "Armor"
+artillery = "Artillery"
+explosives = "Explosives"
+firearms = "Firearms"
+melee-weapons = "Melee Weapons"
+heavy-weapons = "Heavy Weapons"
+weapon-accessories = "Weapon Accessories"
+
+[artisan]
+name = "Artisan"
+source = { book = "sr5", page = 143 }
+
+[artisan.specializations]
+cooking = "Cooking"
+sculpting = "Sculpting"
+drawing = "Drawing"
+carpentry = "Carpentry"
+
+[automotive-mechanic]
+name = "Automotive Mechanic"
+source = { book = "sr5", page = 143 }
+
+[automotive-mechanic.specializations]
+walker = "Walker"
+hover = "Hover"
+tracked = "Tracked"
+wheeled = "Wheeled"
+
+[biotechnology]
+name = "Biotechnology"
+source = { book = "sr5", page = 144 }
+
+[biotechnology.specializations]
+bioinformatics = "Bioinformatics"
+bioware = "Bioware"
+cloning = "Cloning"
+gene-therapy = "Gene Therapy"
+vat-maintenance = "Vat Maintenance"
+
+[chemistry]
+name = "Chemistry"
+source = { book = "sr5", page = 144 }
+
+[chemistry.specializations]
+analytical = "Analytical"
+biochemistry = "Biochemistry"
+inorganic = "Inorganic"
+organic = "Organic"
+physical = "Physical"
+
+[computer]
+name = "Computer"
+source = { book = "sr5", page = 144 }
+
+[computer.specializations]
+edit-file = "Edit File"
+matrix-perception = "Matrix Perception"
+matrix-search = "Matrix Search"
+
+[cybercombat]
+name = "Cybercombat"
+source = { book = "sr5", page = 144 }
+
+[cybercombat.specializations]
+devices = "Devices"
+grids = "Grids"
+ic = "IC"
+personas = "Personas"
+sprites = "Sprites"
+
+[cybertechnology]
+name = "Cybertechnology"
+source = { book = "sr5", page = 144 }
+
+[cybertechnology.specializations]
+bodyware = "Bodyware"
+cyberlimbs = "Cyberlimbs"
+headware = "Headware"
+repair = "Repair"
+
+[demolitions]
+name = "Demolitions"
+source = { book = "sr5", page = 144 }
+
+[demolitions.specializations]
+commercial-explosives = "Commercial Explosives"
+defusing = "Defusing"
+improvised-explosives = "Improvised Explosives"
+plastic-explosives = "Plastic Explosives"
+
+[electronic-warfare]
+name = "Electronic Warfare"
+source = { book = "sr5", page = 144 }
+
+[electronic-warfare.specializations]
+communications = "Communications"
+encryption = "Encryption"
+jamming = "Jamming"
+sensor-operations = "Sensor Operations"
+
+[first-aid]
+name = "First Aid"
+source = { book = "sr5", page = 144 }
+
+[first-aid.specializations]
+gunshot-wounds = "Gunshot Wounds"
+resuscitation = "Resuscitation"
+broken-bones = "Broken Bones"
+burns = "Burns"
+
+[forgery]
+name = "Forgery"
+source = { book = "sr5", page = 144 }
+
+[forgery.specializations]
+counterfeiting = "Counterfeiting"
+credstick-forgery = "Credstick Forgery"
+false-id = "False ID"
+image-doctoring = "Image Doctoring"
+paper-forgery = "Paper Forgery"
+
+[hacking]
+name = "Hacking"
+source = { book = "sr5", page = 145 }
+
+[hacking.specializations]
+devices = "Devices"
+files = "Files"
+hosts = "Hosts"
+personas = "Personas"
+
+[hardware]
+name = "Hardware"
+source = { book = "sr5", page = 145 }
+
+[hardware.specializations]
+commlinks = "Commlinks"
+cyberdecks = "Cyberdecks"
+smartguns = "Smartguns"
+
+[industrial-mechanic]
+name = "Industrial Mechanic"
+source = { book = "sr5", page = 145 }
+
+[industrial-mechanic.specializations]
+electrical-power-systems = "Electrical Power Systems"
+hydraulics = "Hydraulics"
+hvac = "HVAC"
+industrial-robotics = "Industrial Robotics"
+structural = "Structural"
+welding = "Welding"
+
+[locksmith]
+name = "Locksmith"
+source = { book = "sr5", page = 145 }
+
+[locksmith.specializations]
+combination = "Combination"
+keypad = "Keypad"
+maglock = "Maglock"
+tumbler = "Tumbler"
+voice-recognition = "Voice Recognition"
+
+[medicine]
+name = "Medicine"
+source = { book = "sr5", page = 145 }
+
+[medicine.specializations]
+cosmetic-surgery = "Cosmetic Surgery"
+extended-care = "Extended Care"
+implant-surgery = "Implant Surgery"
+magical-health = "Magical Health"
+organ-culture = "Organ Culture"
+trauma-surgery = "Trauma Surgery"
+
+[nautical-mechanic]
+name = "Nautical Mechanic"
+source = { book = "sr5", page = 145 }
+
+[nautical-mechanic.specializations]
+motorboat = "Motorboat"
+sailboat = "Sailboat"
+ship = "Ship"
+submarine = "Submarine"
+
+[navigation]
+name = "Navigation"
+source = { book = "sr5", page = 145 }
+
+[navigation.specializations]
+augmented-reality-markers = "Augmented Reality Markers"
+celestial = "Celestial"
+compass = "Compass"
+maps = "Maps"
+gps = "GPS"
+
+[software]
+name = "Software"
+source = { book = "sr5", page = 145 }
+
+[software.specializations]
+data-bombs = "Data Bombs"
+editor = "Editor"
+resonance-spike = "Resonance Spike"
+tattletale = "Tattletale"
+
+[gunnery]
+name = "Gunnery"
+source = { book = "sr5", page = 146 }
+
+[gunnery.specializations]
+artillery = "Artillery"
+ballistic = "Ballistic"
+energy = "Energy"
+guided-missile = "Guided Missile"
+rocket = "Rocket"
+
+[pilot-aerospace]
+name = "Pilot Aerospace"
+source = { book = "sr5", page = 146 }
+
+[pilot-aerospace.specializations]
+deep-space = "Deep Space"
+launch-craft = "Launch Craft"
+remote-operation = "Remote Operation"
+semiballistic = "Semiballistic"
+suborbital = "Suborbital"
+
+[pilot-aircraft]
+name = "Pilot Aircraft"
+source = { book = "sr5", page = 147 }
+
+[pilot-aircraft.specializations]
+fixed-wing = "Fixed-Wing"
+lighter-than-air = "Lighter-Than-Air"
+remote-operation = "Remote Operation"
+rotary-wing = "Rotary Wing"
+tilt-wing = "Tilt Wing"
+vectored-thrust = "Vectored Thrust"
+
+[pilot-exotic-vehicle]
+name = "Pilot Exotic Vehicle"
+source = { book = "sr5", page = 147 }
+
+[pilot-ground-craft]
+name = "Pilot Ground Craft"
+source = { book = "sr5", page = 147 }
+
+[pilot-ground-craft.specializations]
+bike = "Bike"
+hovercraft = "Hovercraft"
+remote-operation = "Remote Operation"
+tracked = "Tracked"
+wheeled = "Wheeled"
+
+[pilot-walker]
+name = "Pilot Walker"
+source = { book = "sr5", page = 147 }
+
+[pilot-walker.specializations]
+biped = "Biped"
+multiped = "Multiped"
+quadruped = "Quadruped"
+remote = "Remote"
+
+[pilot-watercraft]
+name = "Pilot Watercraft"
+source = { book = "sr5", page = 147 }
+
+[pilot-watercraft.specializations]
+hydrofoil = "Hydrofoil"
+motorboat = "Motorboat"
+remote-operation = "Remote Operation"
+sail = "Sail"
+ship = "Ship"
+submarine = "Submarine"

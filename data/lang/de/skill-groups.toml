@@ -1,3 +1,59 @@
+[acting]
+name = "Schauspielerei"
+source = { book = "grw", page = 152 }
+
+[athletics]
+name = "Athletik"
+source = { book = "grw", page = 152 }
+
+[biotech]
+name = "Biotech"
+source = { book = "grw", page = 152 }
+
+[close-combat]
+name = "Nahkampf"
+source = { book = "grw", page = 152 }
+
+[conjuring]
+name = "Beschwören"
+source = { book = "grw", page = 152 }
+
+[cracking]
+name = "Cracken"
+source = { book = "grw", page = 152 }
+
+[electronics]
+name = "Elektronik"
+source = { book = "grw", page = 152 }
+
+[enchanting]
+name = "Verzaubern"
+source = { book = "grw", page = 152 }
+
 [engineering]
 name = "Mechanik"
-source = { book = "grw" }
+source = { book = "grw", page = 152 }
+
+[firearms]
+name = "Feuerwaffen"
+source = { book = "grw", page = 152 }
+
+[influence]
+name = "Einfluss"
+source = { book = "grw", page = 152 }
+
+[outdoors]
+name = "Natur"
+source = { book = "grw", page = 152 }
+
+[sorcery]
+name = "Hexerei"
+source = { book = "grw", page = 152 }
+
+[stealth]
+name = "Heimlichkeit"
+source = { book = "grw", page = 152 }
+
+[tasking]
+name = "Tasken"
+source = { book = "grw", page = 152 }

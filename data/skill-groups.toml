@@ -1,2 +1,44 @@
 [[skill-group]]
+id = "acting"
+
+[[skill-group]]
+id = "athletics"
+
+[[skill-group]]
+id = "biotech"
+
+[[skill-group]]
+id = "close-combat"
+
+[[skill-group]]
+id = "conjuring"
+
+[[skill-group]]
+id = "cracking"
+
+[[skill-group]]
+id = "electronics"
+
+[[skill-group]]
+id = "enchanting"
+
+[[skill-group]]
 id = "engineering"
+
+[[skill-group]]
+id = "firearms"
+
+[[skill-group]]
+id = "influence"
+
+[[skill-group]]
+id = "outdoors"
+
+[[skill-group]]
+id = "sorcery"
+
+[[skill-group]]
+id = "stealth"
+
+[[skill-group]]
+id = "tasking"

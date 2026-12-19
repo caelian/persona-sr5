@@ -808,7 +808,11 @@ mod tests {
     #[test]
     fn unknown_specialization() {
         let mut files = data();
-        append(&mut files, "lang/de/skills.toml", "nope = \"X\"\n");
+        let text = files["lang/de/skills.toml"].replace(
+            "[aeronautics-mechanic.specializations]\n",
+            "[aeronautics-mechanic.specializations]\nnope = \"X\"\n",
+        );
+        files.insert("lang/de/skills.toml".into(), text);
         assert_error(
             files,
             "lang/de/skills.toml",

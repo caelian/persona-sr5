@@ -1,7 +1,571 @@
 [[skill]]
+id = "archery"
+category = "combat"
+attribute = "agility"
+defaultable = true
+specializations = ["bow", "crossbow", "non-standard-ammunition", "slingshot"]
+
+[[skill]]
+id = "automatics"
+category = "combat"
+attribute = "agility"
+group = "firearms"
+defaultable = true
+specializations = ["assault-rifles", "cyber-implant", "machine-pistols", "submachine-guns"]
+
+[[skill]]
+id = "blades"
+category = "combat"
+attribute = "agility"
+group = "close-combat"
+defaultable = true
+specializations = ["axes", "knives", "swords", "parrying"]
+
+[[skill]]
+id = "clubs"
+category = "combat"
+attribute = "agility"
+group = "close-combat"
+defaultable = true
+specializations = ["batons", "hammers", "saps", "staves", "parrying"]
+
+[[skill]]
+id = "exotic-melee-weapon"
+category = "combat"
+attribute = "agility"
+defaultable = false
+
+[[skill]]
+id = "exotic-ranged-weapon"
+category = "combat"
+attribute = "agility"
+defaultable = false
+
+[[skill]]
+id = "heavy-weapons"
+category = "combat"
+attribute = "agility"
+defaultable = true
+specializations = ["assault-cannons", "grenade-launchers", "guided-missiles", "machine-guns", "rocket-launchers"]
+
+[[skill]]
+id = "longarms"
+category = "combat"
+attribute = "agility"
+group = "firearms"
+defaultable = true
+specializations = ["extended-range-shots", "long-range-shots", "shotguns", "sniper-rifles"]
+
+[[skill]]
+id = "pistols"
+category = "combat"
+attribute = "agility"
+group = "firearms"
+defaultable = true
+specializations = ["holdouts", "revolvers", "semi-automatics", "tasers"]
+
+[[skill]]
+id = "throwing-weapons"
+category = "combat"
+attribute = "agility"
+defaultable = true
+specializations = ["aerodynamic", "blades", "non-aerodynamic"]
+
+[[skill]]
+id = "unarmed-combat"
+category = "combat"
+attribute = "agility"
+group = "close-combat"
+defaultable = true
+specializations = ["blocking", "cyber-implants", "subduing-combat"]
+
+[[skill]]
+id = "disguise"
+category = "physical"
+attribute = "intuition"
+group = "stealth"
+defaultable = true
+specializations = ["camouflage", "cosmetic", "theatrical", "trideo-video"]
+
+[[skill]]
+id = "diving"
+category = "physical"
+attribute = "body"
+defaultable = true
+specializations = ["liquid-breathing-apparatus", "mixed-gas", "oxygen-extraction", "scuba", "arctic", "cave", "commercial", "military", "controlled-hyperventilation"]
+
+[[skill]]
+id = "escape-artist"
+category = "physical"
+attribute = "agility"
+defaultable = true
+specializations = ["cuffs", "ropes", "zip-ties", "contortionism"]
+
+# Union of both editions: Low Altitude and Static Line are EN only, Rappelling is DE only.
+[[skill]]
+id = "free-fall"
+category = "physical"
+attribute = "body"
+defaultable = true
+specializations = ["base-jumping", "break-fall", "bungee", "halo", "low-altitude", "parachute", "rappelling", "static-line", "wingsuit", "zipline"]
+
+[[skill]]
+id = "gymnastics"
+category = "physical"
+attribute = "agility"
+group = "athletics"
+defaultable = true
+specializations = ["balance", "climbing", "dance", "leaping", "parkour", "rolling"]
+
+[[skill]]
+id = "palming"
+category = "physical"
+attribute = "agility"
+group = "stealth"
+defaultable = false
+specializations = ["legerdemain", "pickpocket", "pilfering"]
+
+# Numinous Perception is DE only (GRW p.133); English name from Chummer.
+[[skill]]
+id = "perception"
+category = "physical"
+attribute = "intuition"
+defaultable = true
+specializations = ["hearing", "scent", "searching", "taste", "touch", "visual", "numinous-perception"]
+
+[[skill]]
+id = "running"
+category = "physical"
+attribute = "strength"
+group = "athletics"
+defaultable = true
+specializations = ["distance", "sprinting", "desert", "urban", "wilderness"]
+
+[[skill]]
+id = "sneaking"
+category = "physical"
+attribute = "agility"
+group = "stealth"
+defaultable = true
+specializations = ["jungle", "urban", "desert"]
+
+[[skill]]
+id = "survival"
+category = "physical"
+attribute = "willpower"
+group = "outdoors"
+defaultable = true
+specializations = ["desert", "forest", "jungle", "mountain", "polar", "urban"]
+
+[[skill]]
+id = "swimming"
+category = "physical"
+attribute = "strength"
+group = "athletics"
+defaultable = true
+specializations = ["dash", "long-distance"]
+
+[[skill]]
+id = "tracking"
+category = "physical"
+attribute = "intuition"
+group = "outdoors"
+defaultable = true
+specializations = ["desert", "forest", "jungle", "mountain", "polar", "urban"]
+
+[[skill]]
+id = "con"
+category = "social"
+attribute = "charisma"
+group = "acting"
+defaultable = true
+specializations = ["fast-talking", "seduction"]
+
+[[skill]]
+id = "etiquette"
+category = "social"
+attribute = "charisma"
+group = "influence"
+defaultable = true
+specializations = ["corporate", "high-society", "media", "mercenary", "street", "yakuza"]
+
+[[skill]]
+id = "impersonation"
+category = "social"
+attribute = "charisma"
+group = "acting"
+defaultable = true
+specializations = ["dwarf", "elf", "human", "ork", "troll"]
+
+[[skill]]
+id = "instruction"
+category = "social"
+attribute = "charisma"
+defaultable = true
+specializations = ["combat", "language", "magical", "academic-knowledge", "street-knowledge"]
+
+[[skill]]
+id = "intimidation"
+category = "social"
+attribute = "charisma"
+defaultable = true
+specializations = ["interrogation", "mental", "physical", "torture"]
+
+[[skill]]
+id = "leadership"
+category = "social"
+attribute = "charisma"
+group = "influence"
+defaultable = true
+specializations = ["command", "direct", "inspire", "rally"]
+
+[[skill]]
+id = "negotiation"
+category = "social"
+attribute = "charisma"
+group = "influence"
+defaultable = true
+specializations = ["bargaining", "contracts", "diplomacy"]
+
+[[skill]]
+id = "performance"
+category = "social"
+attribute = "charisma"
+group = "acting"
+defaultable = true
+specializations = ["presentation", "acting", "comedy", "musical-instrument"]
+
+[[skill]]
+id = "alchemy"
+category = "magical"
+attribute = "magic"
+group = "enchanting"
+defaultable = false
+specializations = ["command", "contact", "time", "combat-spells", "detection-spells"]
+
+[[skill]]
+id = "arcana"
+category = "magical"
+attribute = "logic"
+defaultable = false
+specializations = ["spell-design", "focus-design", "spirit-formula"]
+
+[[skill]]
+id = "artificing"
+category = "magical"
+attribute = "magic"
+group = "enchanting"
+defaultable = false
+specializations = ["focus-analysis", "crafting"]
+
+[[skill]]
+id = "assensing"
+category = "magical"
+attribute = "intuition"
+defaultable = false
+specializations = ["aura-reading", "astral-signatures", "metahumans", "spirits", "foci", "wards"]
+
+[[skill]]
+id = "astral-combat"
+category = "magical"
+attribute = "willpower"
+defaultable = false
+specializations = ["magicians", "spirits", "mana-barriers"]
+
+[[skill]]
+id = "banishing"
+category = "magical"
+attribute = "magic"
+group = "conjuring"
+defaultable = false
+specializations = ["spirits-of-air", "spirits-of-man"]
+
+[[skill]]
+id = "binding"
+category = "magical"
+attribute = "magic"
+group = "conjuring"
+defaultable = false
+specializations = ["spirits-of-fire", "spirits-of-earth"]
+
+[[skill]]
+id = "counterspelling"
+category = "magical"
+attribute = "magic"
+group = "sorcery"
+defaultable = false
+specializations = ["combat-spells", "detection-spells"]
+
+[[skill]]
+id = "disenchanting"
+category = "magical"
+attribute = "magic"
+group = "enchanting"
+defaultable = false
+specializations = ["alchemical-preparations", "power-foci"]
+
+[[skill]]
+id = "ritual-spellcasting"
+category = "magical"
+attribute = "magic"
+group = "sorcery"
+defaultable = false
+specializations = ["anchored", "spell"]
+
+[[skill]]
+id = "spellcasting"
+category = "magical"
+attribute = "magic"
+group = "sorcery"
+defaultable = false
+specializations = ["combat-spells", "detection-spells"]
+
+[[skill]]
+id = "summoning"
+category = "magical"
+attribute = "magic"
+group = "conjuring"
+defaultable = false
+specializations = ["spirits-of-earth", "spirits-of-man"]
+
+[[skill]]
+id = "compiling"
+category = "resonance"
+attribute = "resonance"
+group = "tasking"
+defaultable = false
+specializations = ["data-sprites", "machine-sprites"]
+
+[[skill]]
+id = "decompiling"
+category = "resonance"
+attribute = "resonance"
+group = "tasking"
+defaultable = false
+specializations = ["courier-sprites", "fault-sprites"]
+
+[[skill]]
+id = "registering"
+category = "resonance"
+attribute = "resonance"
+group = "tasking"
+defaultable = false
+specializations = ["crack-sprites", "data-sprites"]
+
+[[skill]]
 id = "aeronautics-mechanic"
 category = "technical"
 attribute = "logic"
 group = "engineering"
 defaultable = false
 specializations = ["aerospace", "fixed-wing", "lta", "rotary-wing", "tilt-wing", "vector-thrust"]
+
+[[skill]]
+id = "animal-handling"
+category = "technical"
+attribute = "charisma"
+defaultable = true
+specializations = ["cat", "bird", "hell-hound", "horse", "dolphin", "herding", "riding", "training"]
+
+[[skill]]
+id = "armorer"
+category = "technical"
+attribute = "logic"
+defaultable = true
+specializations = ["armor", "artillery", "explosives", "firearms", "melee-weapons", "heavy-weapons", "weapon-accessories"]
+
+[[skill]]
+id = "artisan"
+category = "technical"
+attribute = "intuition"
+defaultable = false
+specializations = ["cooking", "sculpting", "drawing", "carpentry"]
+
+[[skill]]
+id = "automotive-mechanic"
+category = "technical"
+attribute = "logic"
+group = "engineering"
+defaultable = false
+specializations = ["walker", "hover", "tracked", "wheeled"]
+
+# EN p.144 lists no group, the EN skill group table (p.153) and GRW p.144 say Biotech.
+[[skill]]
+id = "biotechnology"
+category = "technical"
+attribute = "logic"
+group = "biotech"
+defaultable = false
+specializations = ["bioinformatics", "bioware", "cloning", "gene-therapy", "vat-maintenance"]
+
+[[skill]]
+id = "chemistry"
+category = "technical"
+attribute = "logic"
+defaultable = false
+specializations = ["analytical", "biochemistry", "inorganic", "organic", "physical"]
+
+[[skill]]
+id = "computer"
+category = "technical"
+attribute = "logic"
+group = "electronics"
+defaultable = true
+specializations = ["edit-file", "matrix-perception", "matrix-search"]
+
+[[skill]]
+id = "cybercombat"
+category = "technical"
+attribute = "logic"
+group = "cracking"
+defaultable = true
+specializations = ["devices", "grids", "ic", "personas", "sprites"]
+
+[[skill]]
+id = "cybertechnology"
+category = "technical"
+attribute = "logic"
+group = "biotech"
+defaultable = false
+specializations = ["bodyware", "cyberlimbs", "headware", "repair"]
+
+[[skill]]
+id = "demolitions"
+category = "technical"
+attribute = "logic"
+defaultable = true
+specializations = ["commercial-explosives", "defusing", "improvised-explosives", "plastic-explosives"]
+
+[[skill]]
+id = "electronic-warfare"
+category = "technical"
+attribute = "logic"
+group = "cracking"
+defaultable = false
+specializations = ["communications", "encryption", "jamming", "sensor-operations"]
+
+[[skill]]
+id = "first-aid"
+category = "technical"
+attribute = "logic"
+group = "biotech"
+defaultable = true
+specializations = ["gunshot-wounds", "resuscitation", "broken-bones", "burns"]
+
+[[skill]]
+id = "forgery"
+category = "technical"
+attribute = "logic"
+defaultable = true
+specializations = ["counterfeiting", "credstick-forgery", "false-id", "image-doctoring", "paper-forgery"]
+
+[[skill]]
+id = "hacking"
+category = "technical"
+attribute = "logic"
+group = "cracking"
+defaultable = true
+specializations = ["devices", "files", "hosts", "personas"]
+
+[[skill]]
+id = "hardware"
+category = "technical"
+attribute = "logic"
+group = "electronics"
+defaultable = false
+specializations = ["commlinks", "cyberdecks", "smartguns"]
+
+[[skill]]
+id = "industrial-mechanic"
+category = "technical"
+attribute = "logic"
+group = "engineering"
+defaultable = false
+specializations = ["electrical-power-systems", "hydraulics", "hvac", "industrial-robotics", "structural", "welding"]
+
+[[skill]]
+id = "locksmith"
+category = "technical"
+attribute = "agility"
+defaultable = false
+specializations = ["combination", "keypad", "maglock", "tumbler", "voice-recognition"]
+
+[[skill]]
+id = "medicine"
+category = "technical"
+attribute = "logic"
+group = "biotech"
+defaultable = false
+specializations = ["cosmetic-surgery", "extended-care", "implant-surgery", "magical-health", "organ-culture", "trauma-surgery"]
+
+[[skill]]
+id = "nautical-mechanic"
+category = "technical"
+attribute = "logic"
+group = "engineering"
+defaultable = false
+specializations = ["motorboat", "sailboat", "ship", "submarine"]
+
+[[skill]]
+id = "navigation"
+category = "technical"
+attribute = "intuition"
+group = "outdoors"
+defaultable = true
+specializations = ["augmented-reality-markers", "celestial", "compass", "maps", "gps"]
+
+[[skill]]
+id = "software"
+category = "technical"
+attribute = "logic"
+group = "electronics"
+defaultable = false
+specializations = ["data-bombs", "editor", "resonance-spike", "tattletale"]
+
+[[skill]]
+id = "gunnery"
+category = "vehicle"
+attribute = "agility"
+defaultable = true
+specializations = ["artillery", "ballistic", "energy", "guided-missile", "rocket"]
+
+[[skill]]
+id = "pilot-aerospace"
+category = "vehicle"
+attribute = "reaction"
+defaultable = false
+specializations = ["deep-space", "launch-craft", "remote-operation", "semiballistic", "suborbital"]
+
+[[skill]]
+id = "pilot-aircraft"
+category = "vehicle"
+attribute = "reaction"
+defaultable = false
+specializations = ["fixed-wing", "lighter-than-air", "remote-operation", "rotary-wing", "tilt-wing", "vectored-thrust"]
+
+[[skill]]
+id = "pilot-exotic-vehicle"
+category = "vehicle"
+attribute = "reaction"
+defaultable = false
+
+[[skill]]
+id = "pilot-ground-craft"
+category = "vehicle"
+attribute = "reaction"
+defaultable = true
+specializations = ["bike", "hovercraft", "remote-operation", "tracked", "wheeled"]
+
+[[skill]]
+id = "pilot-walker"
+category = "vehicle"
+attribute = "reaction"
+defaultable = false
+specializations = ["biped", "multiped", "quadruped", "remote"]
+
+[[skill]]
+id = "pilot-watercraft"
+category = "vehicle"
+attribute = "reaction"
+defaultable = true
+specializations = ["hydrofoil", "motorboat", "remote-operation", "sail", "ship", "submarine"]

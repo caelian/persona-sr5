@@ -1,3 +1,448 @@
+[archery]
+name = "Projektilwaffen"
+source = { book = "grw", page = 131 }
+
+[archery.specializations]
+bow = "Bogen"
+crossbow = "Armbrust"
+non-standard-ammunition = "Spezialmunition"
+slingshot = "Schleuder"
+
+[automatics]
+name = "Schnellfeuerwaffen"
+source = { book = "grw", page = 132 }
+
+[automatics.specializations]
+assault-rifles = "Sturmgewehre"
+cyber-implant = "Cyber-Implant"
+machine-pistols = "Automatikpistolen"
+submachine-guns = "Maschinenpistolen"
+
+[blades]
+name = "Klingenwaffen"
+source = { book = "grw", page = 131 }
+
+[blades.specializations]
+axes = "Äxte"
+knives = "Messer"
+swords = "Schwerter"
+parrying = "Parieren"
+
+[clubs]
+name = "Knüppel"
+source = { book = "grw", page = 131 }
+
+[clubs.specializations]
+batons = "Schlagstöcke"
+hammers = "Hämmer"
+saps = "Totschläger"
+staves = "Stäbe"
+parrying = "Parieren"
+
+[exotic-melee-weapon]
+name = "Exotische Nahkampfwaffe"
+source = { book = "grw", page = 130 }
+
+[exotic-ranged-weapon]
+name = "Exotische Fernkampfwaffe"
+source = { book = "grw", page = 130 }
+
+[heavy-weapons]
+name = "Schwere Waffen"
+source = { book = "grw", page = 132 }
+
+[heavy-weapons.specializations]
+assault-cannons = "Sturmkanonen"
+grenade-launchers = "Granatwerfer"
+guided-missiles = "Lenkraketenwerfer"
+machine-guns = "Maschinengewehre"
+rocket-launchers = "Raketenwerfer"
+
+[longarms]
+name = "Gewehre"
+source = { book = "grw", page = 130 }
+
+[longarms.specializations]
+extended-range-shots = "Schießen auf Maximale Entfernung"
+long-range-shots = "Schießen auf Lange Entfernung"
+shotguns = "Schrotflinten"
+sniper-rifles = "Scharfschützengewehre"
+
+[pistols]
+name = "Pistolen"
+source = { book = "grw", page = 131 }
+
+[pistols.specializations]
+holdouts = "Holdout-Pistolen"
+revolvers = "Revolver"
+semi-automatics = "Halbautomatik"
+tasers = "Taser"
+
+[throwing-weapons]
+name = "Wurfwaffen"
+source = { book = "grw", page = 132 }
+
+[throwing-weapons.specializations]
+aerodynamic = "Aerodynamische Wurfwaffen"
+blades = "Wurfklingen"
+non-aerodynamic = "Nichtaerodynamische Wurfwaffen"
+
+[unarmed-combat]
+name = "Waffenloser Kampf"
+source = { book = "grw", page = 132 }
+
+[unarmed-combat.specializations]
+blocking = "Blocken"
+cyber-implants = "Cyberimplantatwaffen"
+subduing-combat = "Festhaltekampf"
+
+[disguise]
+name = "Verkleiden"
+source = { book = "grw", page = 133 }
+
+[disguise.specializations]
+camouflage = "Tarnung"
+cosmetic = "Kosmetik"
+theatrical = "Theater"
+trideo-video = "Trideo & Video"
+
+[diving]
+name = "Tauchen"
+source = { book = "grw", page = 133 }
+
+[diving.specializations]
+liquid-breathing-apparatus = "Flüssigatmung"
+mixed-gas = "Gasgemisch"
+oxygen-extraction = "Sauerstoff"
+scuba = "Pressluft"
+arctic = "Arktis"
+cave = "Höhlen"
+commercial = "Kommerziell"
+military = "Militär"
+controlled-hyperventilation = "Kontrolliertes Hyperventilieren"
+
+[escape-artist]
+name = "Entfesseln"
+source = { book = "grw", page = 133 }
+
+[escape-artist.specializations]
+cuffs = "Handschellen"
+ropes = "Seile"
+zip-ties = "Kabelbinder"
+contortionism = "Schlangenmensch"
+
+[free-fall]
+name = "Freifall"
+source = { book = "grw", page = 133 }
+
+[free-fall.specializations]
+base-jumping = "Basejumping"
+break-fall = "Abrollen"
+bungee = "Bungee"
+halo = "HALO"
+low-altitude = "Geringe Höhe"
+parachute = "Fallschirm"
+rappelling = "Abseilen"
+static-line = "Static Line"
+wingsuit = "Wingsuit"
+zipline = "Seilrutsche"
+
+[gymnastics]
+name = "Akrobatik"
+source = { book = "grw", page = 132 }
+
+[gymnastics.specializations]
+balance = "Balancieren"
+climbing = "Klettern"
+dance = "Tanzen"
+leaping = "Springen"
+parkour = "Parkour"
+rolling = "Abrollen"
+
+[palming]
+name = "Fingerfertigkeit"
+source = { book = "grw", page = 133 }
+
+[palming.specializations]
+legerdemain = "Taschenspielerei"
+pickpocket = "Taschendiebstahl"
+pilfering = "Stehlen"
+
+[perception]
+name = "Wahrnehmung"
+source = { book = "grw", page = 133 }
+
+[perception.specializations]
+hearing = "Hören"
+scent = "Riechen"
+searching = "Durchsuchen"
+taste = "Schmecken"
+touch = "Tasten"
+visual = "Sehen"
+numinous-perception = "Ominöse Wahrnehmung"
+
+[running]
+name = "Laufen"
+source = { book = "grw", page = 133 }
+
+[running.specializations]
+distance = "Langstrecke"
+sprinting = "Sprint"
+desert = "Wüste"
+urban = "Stadt"
+wilderness = "Wildnis"
+
+[sneaking]
+name = "Schleichen"
+source = { book = "grw", page = 133 }
+
+[sneaking.specializations]
+jungle = "Dschungel"
+urban = "Stadt"
+desert = "Wüste"
+
+[survival]
+name = "Survival"
+source = { book = "grw", page = 133 }
+
+[survival.specializations]
+desert = "Wüste"
+forest = "Wald"
+jungle = "Dschungel"
+mountain = "Gebirge"
+polar = "Polargebiete"
+urban = "Stadt"
+
+[swimming]
+name = "Schwimmen"
+source = { book = "grw", page = 133 }
+
+[swimming.specializations]
+dash = "Kurzstrecke"
+long-distance = "Langstrecke"
+
+[tracking]
+name = "Spurenlesen"
+source = { book = "grw", page = 133 }
+
+[tracking.specializations]
+desert = "Wüste"
+forest = "Wald"
+jungle = "Dschungel"
+mountain = "Gebirge"
+polar = "Polargebiete"
+urban = "Stadt"
+
+[con]
+name = "Überreden"
+source = { book = "grw", page = 138 }
+
+[con.specializations]
+fast-talking = "Schnellreden"
+seduction = "Verführung"
+
+[etiquette]
+name = "Gebräuche"
+source = { book = "grw", page = 138 }
+
+[etiquette.specializations]
+corporate = "Konzerne"
+high-society = "High Society"
+media = "Medienwelt"
+mercenary = "Söldner"
+street = "Straße"
+yakuza = "Yakuza"
+
+[impersonation]
+name = "Verkörperung"
+source = { book = "grw", page = 139 }
+
+[impersonation.specializations]
+dwarf = "Zwerg"
+elf = "Elf"
+human = "Mensch"
+ork = "Ork"
+troll = "Troll"
+
+[instruction]
+name = "Unterricht"
+source = { book = "grw", page = 138 }
+
+[instruction.specializations]
+combat = "Kampf"
+language = "Sprachen"
+magical = "Magisch"
+academic-knowledge = "Akademisches Wissen"
+street-knowledge = "Straßenwissen"
+
+[intimidation]
+name = "Einschüchtern"
+source = { book = "grw", page = 138 }
+
+[intimidation.specializations]
+interrogation = "Verhör"
+mental = "Geistig"
+physical = "Körperlich"
+torture = "Folter"
+
+[leadership]
+name = "Führung"
+source = { book = "grw", page = 138 }
+
+[leadership.specializations]
+command = "Kommandieren"
+direct = "Anleiten"
+inspire = "Inspirieren"
+rally = "Anspornen"
+
+[negotiation]
+name = "Verhandlung"
+source = { book = "grw", page = 139 }
+
+[negotiation.specializations]
+bargaining = "Feilschen"
+contracts = "Verträge"
+diplomacy = "Diplomatie"
+
+[performance]
+name = "Vorführung"
+source = { book = "grw", page = 139 }
+
+[performance.specializations]
+presentation = "Präsentation"
+acting = "Schauspiel"
+comedy = "Komik"
+musical-instrument = "Musikinstrument"
+
+[alchemy]
+name = "Alchemie"
+source = { book = "grw", page = 142 }
+
+[alchemy.specializations]
+command = "Befehl"
+contact = "Kontakt"
+time = "Zeit"
+combat-spells = "Kampfzauber"
+detection-spells = "Wahrnehmungszauber"
+
+[arcana]
+name = "Arkana"
+source = { book = "grw", page = 142 }
+
+[arcana.specializations]
+spell-design = "Zauberdesign"
+focus-design = "Fokusdesign"
+spirit-formula = "Geisterformeln"
+
+[artificing]
+name = "Fokusherstellung"
+source = { book = "grw", page = 143 }
+
+[artificing.specializations]
+focus-analysis = "Fokusanalyse"
+crafting = "Herstellung"
+
+[assensing]
+name = "Askennen"
+source = { book = "grw", page = 142 }
+
+[assensing.specializations]
+aura-reading = "Aurenlesen"
+astral-signatures = "Astrale Signaturen"
+metahumans = "Metamenschen"
+spirits = "Geister"
+foci = "Foki"
+wards = "Hüter"
+
+[astral-combat]
+name = "Astralkampf"
+source = { book = "grw", page = 143 }
+
+[astral-combat.specializations]
+magicians = "Zauberer"
+spirits = "Geister"
+mana-barriers = "Manabarrieren"
+
+[banishing]
+name = "Verbannen"
+source = { book = "grw", page = 143 }
+
+[banishing.specializations]
+spirits-of-air = "Luftgeister"
+spirits-of-man = "Geister des Menschen"
+
+[binding]
+name = "Binden"
+source = { book = "grw", page = 143 }
+
+[binding.specializations]
+spirits-of-fire = "Feuergeister"
+spirits-of-earth = "Erdgeister"
+
+[counterspelling]
+name = "Antimagie"
+source = { book = "grw", page = 142 }
+
+[counterspelling.specializations]
+combat-spells = "Kampfzauber"
+detection-spells = "Wahrnehmungszauber"
+
+[disenchanting]
+name = "Entzaubern"
+source = { book = "grw", page = 143 }
+
+[disenchanting.specializations]
+alchemical-preparations = "Alchemische Erzeugnisse"
+power-foci = "Kraftfoki"
+
+[ritual-spellcasting]
+name = "Ritualzauberei"
+source = { book = "grw", page = 143 }
+
+[ritual-spellcasting.specializations]
+anchored = "Verankert"
+spell = "Zauber"
+
+[spellcasting]
+name = "Spruchzauberei"
+source = { book = "grw", page = 143 }
+
+[spellcasting.specializations]
+combat-spells = "Kampfzauber"
+detection-spells = "Wahrnehmungszauber"
+
+[summoning]
+name = "Herbeirufen"
+source = { book = "grw", page = 143 }
+
+[summoning.specializations]
+spirits-of-earth = "Erdgeister"
+spirits-of-man = "Geister des Menschen"
+
+[compiling]
+name = "Kompilieren"
+source = { book = "grw", page = 143 }
+
+[compiling.specializations]
+data-sprites = "Datensprites"
+machine-sprites = "Maschinensprites"
+
+[decompiling]
+name = "Dekompilieren"
+source = { book = "grw", page = 143 }
+
+[decompiling.specializations]
+courier-sprites = "Kuriersprites"
+fault-sprites = "Störsprites"
+
+[registering]
+name = "Registrieren"
+source = { book = "grw", page = 143 }
+
+[registering.specializations]
+crack-sprites = "Infiltratorsprites"
+data-sprites = "Datensprites"
+
 [aeronautics-mechanic]
 name = "Luftfahrtmechanik"
 source = { book = "grw", page = 145 }
@@ -9,3 +454,299 @@ lta = "Luftschiffe"
 rotary-wing = "Rotormaschinen"
 tilt-wing = "Kippflügler"
 vector-thrust = "Vektorschubmaschinen"
+
+[animal-handling]
+name = "Tierführung"
+source = { book = "grw", page = 146 }
+
+[animal-handling.specializations]
+cat = "Katzen"
+bird = "Vögel"
+hell-hound = "Höllenhunde"
+horse = "Pferde"
+dolphin = "Delfine"
+herding = "Hüten"
+riding = "Reiten"
+training = "Abrichten"
+
+[armorer]
+name = "Waffenbau"
+source = { book = "grw", page = 146 }
+
+[armorer.specializations]
+armor = "Panzerung"
+artillery = "Artillerie"
+explosives = "Sprengstoffe"
+firearms = "Feuerwaffen"
+melee-weapons = "Nahkampfwaffen"
+heavy-weapons = "Schwere Waffen"
+weapon-accessories = "Waffenzubehör"
+
+[artisan]
+name = "Handwerk"
+source = { book = "grw", page = 144 }
+
+[artisan.specializations]
+cooking = "Kochen"
+sculpting = "Bildhauerei"
+drawing = "Malerei"
+carpentry = "Tischlerei"
+
+[automotive-mechanic]
+name = "Fahrzeugmechanik"
+source = { book = "grw", page = 144 }
+
+[automotive-mechanic.specializations]
+walker = "Läufer"
+hover = "Hovercrafts"
+tracked = "Kettenfahrzeuge"
+wheeled = "Radfahrzeuge"
+
+[biotechnology]
+name = "Biotechnologie"
+source = { book = "grw", page = 144 }
+
+[biotechnology.specializations]
+bioinformatics = "Bioinformatik"
+bioware = "Bioware"
+cloning = "Klonen"
+gene-therapy = "Gentherapie"
+vat-maintenance = "Wartung von Zuchttanks"
+
+[chemistry]
+name = "Chemie"
+source = { book = "grw", page = 144 }
+
+[chemistry.specializations]
+analytical = "Analytische Chemie"
+biochemistry = "Biochemie"
+inorganic = "Anorganische Chemie"
+organic = "Organische Chemie"
+physical = "Physikalische Chemie"
+
+[computer]
+name = "Computer"
+source = { book = "grw", page = 144 }
+
+[computer.specializations]
+edit-file = "Datei Editieren"
+matrix-perception = "Matrixwahrnehmung"
+matrix-search = "Matrixsuche"
+
+[cybercombat]
+name = "Matrixkampf"
+source = { book = "grw", page = 145 }
+
+[cybercombat.specializations]
+devices = "Geräte"
+grids = "Gitter"
+ic = "IC"
+personas = "Personas"
+sprites = "Sprites"
+
+[cybertechnology]
+name = "Kybernetik"
+source = { book = "grw", page = 145 }
+
+[cybertechnology.specializations]
+bodyware = "Bodyware"
+cyberlimbs = "Cybergliedmaßen"
+headware = "Headware"
+repair = "Reparieren"
+
+[demolitions]
+name = "Sprengstoffe"
+source = { book = "grw", page = 145 }
+
+[demolitions.specializations]
+commercial-explosives = "Kommerzielle Sprengstoffe"
+defusing = "Entschärfen"
+improvised-explosives = "Improvisierte Sprengstoffe"
+plastic-explosives = "Plastiksprengstoffe"
+
+[electronic-warfare]
+name = "Elektronische Kriegsführung"
+source = { book = "grw", page = 144 }
+
+[electronic-warfare.specializations]
+communications = "Kommunikation"
+encryption = "Verschlüsseln"
+jamming = "Stören"
+sensor-operations = "Sensoroperationen"
+
+[first-aid]
+name = "Erste Hilfe"
+source = { book = "grw", page = 144 }
+
+[first-aid.specializations]
+gunshot-wounds = "Schussverletzungen"
+resuscitation = "Wiederbelebung"
+broken-bones = "Knochenbrüche"
+burns = "Verbrennungen"
+
+[forgery]
+name = "Fälschen"
+source = { book = "grw", page = 144 }
+
+[forgery.specializations]
+counterfeiting = "Produktfälschung"
+credstick-forgery = "Credstickfälschung"
+false-id = "Falsche IDs"
+image-doctoring = "Bildmanipulation"
+paper-forgery = "Dokumentenfälschung"
+
+[hacking]
+name = "Hacking"
+source = { book = "grw", page = 144 }
+
+[hacking.specializations]
+devices = "Geräte"
+files = "Dateien"
+hosts = "Hosts"
+personas = "Personas"
+
+[hardware]
+name = "Hardware"
+source = { book = "grw", page = 144 }
+
+[hardware.specializations]
+commlinks = "Kommlinks"
+cyberdecks = "Cyberdecks"
+smartguns = "Smartguns"
+
+[industrial-mechanic]
+name = "Industriemechanik"
+source = { book = "grw", page = 145 }
+
+[industrial-mechanic.specializations]
+electrical-power-systems = "Elektrik"
+hydraulics = "Hydraulik"
+hvac = "Heizung & Lüftung"
+industrial-robotics = "Industrieroboter"
+structural = "Bautechnik"
+welding = "Schweißen"
+
+[locksmith]
+name = "Schlosser"
+source = { book = "grw", page = 145 }
+
+[locksmith.specializations]
+combination = "Kombinationsschloss"
+keypad = "Tastenfeld"
+maglock = "Magschloss"
+tumbler = "Schließzylinder"
+voice-recognition = "Stimmerkennung"
+
+[medicine]
+name = "Medizin"
+source = { book = "grw", page = 145 }
+
+[medicine.specializations]
+cosmetic-surgery = "Plastische Chirurgie"
+extended-care = "Pflege"
+implant-surgery = "Implantationschirurgie"
+magical-health = "Magische Heilung"
+organ-culture = "Organzüchtung"
+trauma-surgery = "Unfallchirurgie"
+
+[nautical-mechanic]
+name = "Seefahrtmechanik"
+source = { book = "grw", page = 145 }
+
+[nautical-mechanic.specializations]
+motorboat = "Motorboote"
+sailboat = "Segelboote"
+ship = "Schiffe"
+submarine = "U-Boote"
+
+[navigation]
+name = "Navigation"
+source = { book = "grw", page = 145 }
+
+[navigation.specializations]
+augmented-reality-markers = "AR-Wegweiser"
+celestial = "Astronomische Navigation"
+compass = "Kompass"
+maps = "Karten"
+gps = "GPS"
+
+[software]
+name = "Software"
+source = { book = "grw", page = 145 }
+
+[software.specializations]
+data-bombs = "Datenbomben"
+editor = "Editor"
+resonance-spike = "Resonanzspike"
+tattletale = "Petze"
+
+[gunnery]
+name = "Geschütze"
+source = { book = "grw", page = 147 }
+
+[gunnery.specializations]
+artillery = "Artillerie"
+ballistic = "Feuerwaffen"
+energy = "Energiewaffen"
+guided-missile = "Lenkraketen"
+rocket = "Raketen"
+
+[pilot-aerospace]
+name = "Raumfahrzeuge"
+source = { book = "grw", page = 147 }
+
+[pilot-aerospace.specializations]
+deep-space = "Raumfahrt"
+launch-craft = "Trägersysteme"
+remote-operation = "Fernsteuerung"
+semiballistic = "Semiballistisch"
+suborbital = "Suborbital"
+
+[pilot-aircraft]
+name = "Flugzeuge"
+source = { book = "grw", page = 147 }
+
+[pilot-aircraft.specializations]
+fixed-wing = "Starrflügler"
+lighter-than-air = "Luftschiffe"
+remote-operation = "Fernsteuerung"
+rotary-wing = "Rotormaschinen"
+tilt-wing = "Kippflügler"
+vectored-thrust = "Vektorschubmaschinen"
+
+[pilot-exotic-vehicle]
+name = "Exotisches Fahrzeug"
+source = { book = "grw", page = 147 }
+
+[pilot-ground-craft]
+name = "Bodenfahrzeuge"
+source = { book = "grw", page = 147 }
+
+[pilot-ground-craft.specializations]
+bike = "Motorräder"
+hovercraft = "Hovercrafts"
+remote-operation = "Fernsteuerung"
+tracked = "Kettenfahrzeuge"
+wheeled = "Autos"
+
+[pilot-walker]
+name = "Läufer"
+source = { book = "grw", page = 147 }
+
+[pilot-walker.specializations]
+biped = "Zweibeiner"
+multiped = "Vielbeiner"
+quadruped = "Vierbeiner"
+remote = "Fernsteuerung"
+
+[pilot-watercraft]
+name = "Schiffe"
+source = { book = "grw", page = 147 }
+
+[pilot-watercraft.specializations]
+hydrofoil = "Tragflächenboote"
+motorboat = "Motorboote"
+remote-operation = "Fernsteuerung"
+sail = "Segelboote"
+ship = "Großschiffe"
+submarine = "U-Boote"

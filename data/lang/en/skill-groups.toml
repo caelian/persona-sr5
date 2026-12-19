@@ -1,3 +1,59 @@
+[acting]
+name = "Acting"
+source = { book = "sr5", page = 153 }
+
+[athletics]
+name = "Athletics"
+source = { book = "sr5", page = 153 }
+
+[biotech]
+name = "Biotech"
+source = { book = "sr5", page = 153 }
+
+[close-combat]
+name = "Close Combat"
+source = { book = "sr5", page = 153 }
+
+[conjuring]
+name = "Conjuring"
+source = { book = "sr5", page = 153 }
+
+[cracking]
+name = "Cracking"
+source = { book = "sr5", page = 153 }
+
+[electronics]
+name = "Electronics"
+source = { book = "sr5", page = 153 }
+
+[enchanting]
+name = "Enchanting"
+source = { book = "sr5", page = 153 }
+
 [engineering]
 name = "Engineering"
-source = { book = "sr5" }
+source = { book = "sr5", page = 153 }
+
+[firearms]
+name = "Firearms"
+source = { book = "sr5", page = 153 }
+
+[influence]
+name = "Influence"
+source = { book = "sr5", page = 153 }
+
+[outdoors]
+name = "Outdoors"
+source = { book = "sr5", page = 153 }
+
+[sorcery]
+name = "Sorcery"
+source = { book = "sr5", page = 153 }
+
+[stealth]
+name = "Stealth"
+source = { book = "sr5", page = 153 }
+
+[tasking]
+name = "Tasking"
+source = { book = "sr5", page = 153 }
