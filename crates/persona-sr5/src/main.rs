@@ -441,6 +441,19 @@ fn overview(
     if d.wound_boxes_ignored > 0 {
         wounds += &format!(", {} ignored", d.wound_boxes_ignored);
     }
+    let situational = character
+        .situational_dice(rules)
+        .iter()
+        .map(|(condition, dice)| {
+            format!("{dice:+} {}", display_name(rules, "conditions", condition))
+        })
+        .collect::<Vec<_>>()
+        .join("; ");
+    let situational = if situational.is_empty() {
+        "none".into()
+    } else {
+        situational
+    };
     page.child(
         DescriptionList::new()
             .columns(2)
@@ -477,6 +490,8 @@ fn overview(
             .item("Composure", test(Test::Composure), 1)
             .item("Judge Intentions", test(Test::JudgeIntentions), 1)
             .item("Memory", test(Test::Memory), 1)
+            .item("Damage Resistance", test(Test::DamageResistance), 1)
+            .item("Toxin Resistance", test(Test::ToxinResistance), 1)
             .item("Lift / carry", format!("{} / {} kg", d.lift, d.carry), 1)
             .item("Walk / run", format!("{} / {} m", d.walk, d.run), 1)
             .item("Armor", d.armor.to_string(), 1)
@@ -486,7 +501,8 @@ fn overview(
                 d.biofeedback_filtering.to_string(),
                 1,
             )
-            .item("Wound modifier", wounds, 1),
+            .item("Wound modifier", wounds, 1)
+            .item("Situational dice", situational, 3),
     )
 }
 
