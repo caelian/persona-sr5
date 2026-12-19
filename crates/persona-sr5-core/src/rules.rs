@@ -183,8 +183,9 @@ pub enum Effect {
         then: Vec<Effect>,
     },
     /// Dice added to every pool of `pool`; with `when`, only under that condition.
+    /// Without `pool`, it applies to whatever test the condition describes.
     Dice {
-        pool: PoolTarget,
+        pool: Option<PoolTarget>,
         by: Amount,
         when: Option<String>,
     },
@@ -220,21 +221,29 @@ pub enum PoolTarget {
     Test(Test),
 }
 
-/// Attribute-only tests (Core p.152, GRW p.152).
+/// Tests with a fixed formula.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Test {
+    /// Core p.152, GRW p.152.
     Composure,
     JudgeIntentions,
     Memory,
+    /// Body + armor (Core p.168, GRW p.171).
+    DamageResistance,
+    /// Body + Willpower + protective gear (Core p.409, GRW p.411).
+    ToxinResistance,
 }
 
 impl Test {
-    pub fn attributes(self) -> [Attribute; 2] {
+    /// The formula's attributes; `Character::test_pool` adds armor and gear.
+    pub fn attributes(self) -> &'static [Attribute] {
         match self {
-            Test::Composure => [Attribute::Charisma, Attribute::Willpower],
-            Test::JudgeIntentions => [Attribute::Charisma, Attribute::Intuition],
-            Test::Memory => [Attribute::Logic, Attribute::Willpower],
+            Test::Composure => &[Attribute::Charisma, Attribute::Willpower],
+            Test::JudgeIntentions => &[Attribute::Charisma, Attribute::Intuition],
+            Test::Memory => &[Attribute::Logic, Attribute::Willpower],
+            Test::DamageResistance => &[Attribute::Body],
+            Test::ToxinResistance => &[Attribute::Body, Attribute::Willpower],
         }
     }
 }
@@ -822,8 +831,12 @@ fn effect_problems(
                 effect_problems(then, true, ratings, index, problems);
             }
             Effect::Dice { pool, when, .. } => {
-                if let PoolTarget::Skill(id) = pool {
-                    require(index, "skills", id, problems);
+                match pool {
+                    Some(PoolTarget::Skill(id)) => require(index, "skills", id, problems),
+                    None if when.is_none() => {
+                        problems.push("`dice` needs a `pool` or a `when`".to_owned())
+                    }
+                    _ => {}
                 }
                 if let Some(id) = when {
                     require(index, "conditions", id, problems);
@@ -984,7 +997,7 @@ mod tests {
             (5, 10)
         );
         assert!(troll.unmodelled);
-        assert!(find(&rules.qualities, "pathogen-toxin-resistance").unmodelled);
+        assert!(find(&rules.qualities, "weak-immune-system").unmodelled);
 
         let skill = find(&rules.skills, "aeronautics-mechanic");
         assert_eq!(skill.attribute, Attribute::Logic);
@@ -1294,6 +1307,7 @@ mod tests {
             "    { dice = { pool = { skill = \"sneaking\" }, by = 2, when = \"in-rain\" } },\n",
             "    { dice = { pool = { attribute = \"agility\" }, by = 1 } },\n",
             "    { dice = { pool = { test = \"judge-intentions\" }, by = 1 } },\n",
+            "    { dice = { when = \"in-rain\", by = 1 } },\n",
             "]\n",
         );
         let mut files = data();
@@ -1312,19 +1326,19 @@ mod tests {
             "[[condition]]\nid = \"in-rain\"\n",
         );
         let text = "[in-rain]\nname = \"In rain\"\nsource = { book = \"sr5\", page = 1 }\n";
-        files.insert("lang/en/conditions.toml".into(), text.into());
+        append(&mut files, "lang/en/conditions.toml", text);
         let x = "[x]\nname = \"X\"\nsource = { book = \"sr5\", page = 1 }\n";
         append(&mut files, "lang/en/qualities.toml", x);
         let rules = Rules::from_files(files.clone()).unwrap_or_else(|e| panic!("{e:#?}"));
         assert!(matches!(
             &find(&rules.qualities, "x").effects[0],
-            Effect::Dice { pool: PoolTarget::Skill(s), by: Amount::Flat(2), when: Some(w) }
+            Effect::Dice { pool: Some(PoolTarget::Skill(s)), by: Amount::Flat(2), when: Some(w) }
                 if s == "sneaking" && w == "in-rain"
         ));
         assert!(matches!(
             &find(&rules.qualities, "x").effects[1],
             Effect::Dice {
-                pool: PoolTarget::Attribute(Attribute::Agility),
+                pool: Some(PoolTarget::Attribute(Attribute::Agility)),
                 by: Amount::Flat(1),
                 when: None
             }
@@ -1332,7 +1346,7 @@ mod tests {
         assert!(matches!(
             &find(&rules.qualities, "x").effects[2],
             Effect::Dice {
-                pool: PoolTarget::Test(Test::JudgeIntentions),
+                pool: Some(PoolTarget::Test(Test::JudgeIntentions)),
                 ..
             }
         ));
@@ -1343,10 +1357,22 @@ mod tests {
             "\n[[quality]]\nid = \"y\"\nkind = \"positive\"\neffects = [{ dice = { pool = { skill = \"nope\" }, by = 1 } }]\n",
         );
         assert_error(
-            files,
+            files.clone(),
             "qualities.toml",
             Some("y"),
             "`nope` not found in skills",
+        );
+
+        append(
+            &mut files,
+            "qualities.toml",
+            "\n[[quality]]\nid = \"z\"\nkind = \"positive\"\neffects = [{ dice = { by = 1 } }]\n",
+        );
+        assert_error(
+            files,
+            "qualities.toml",
+            Some("z"),
+            "`dice` needs a `pool` or a `when`",
         );
     }
 

@@ -9,8 +9,10 @@ kind = "positive"
 [[quality]]
 id = "pathogen-toxin-resistance"
 kind = "positive"
-# +2 dice to resist pathogens and toxins.
-unmodelled = true
+effects = [
+    { dice = { pool = { test = "toxin-resistance" }, by = 2 } },
+    { dice = { when = "resisting-pathogens", by = 2 } },
+]
 
 [[quality]]
 id = "reach"
@@ -64,8 +66,7 @@ karma = 8
 id = "catlike"
 kind = "positive"
 karma = 7
-# +2 dice for Sneaking tests.
-unmodelled = true
+effects = [{ dice = { pool = { skill = "sneaking" }, by = 2 } }]
 
 [[quality]]
 id = "codeslinger"
@@ -78,8 +79,7 @@ unmodelled = true
 id = "double-jointed"
 kind = "positive"
 karma = 6
-# +2 dice for Escape Artist tests.
-unmodelled = true
+effects = [{ dice = { pool = { skill = "escape-artist" }, by = 2 } }]
 
 [[quality]]
 id = "exceptional-attribute"
@@ -118,8 +118,7 @@ unmodelled = true
 id = "guts"
 kind = "positive"
 karma = 10
-# +2 dice to resist fear and intimidation.
-unmodelled = true
+effects = [{ dice = { when = "resisting-fear", by = 2 } }]
 
 [[quality]]
 id = "high-pain-tolerance"
@@ -168,8 +167,7 @@ id = "magic-resistance"
 kind = "positive"
 ratings = [6, 12, 18, 24]
 requires = { not = "magic" }
-# +1 die per rating for Spell Resistance tests.
-unmodelled = true
+effects = [{ dice = { when = "resisting-spells", by = [1, 2, 3, 4] } }]
 
 [[quality]]
 id = "mentor-spirit"
@@ -184,8 +182,10 @@ unmodelled = true
 id = "natural-athlete"
 kind = "positive"
 karma = 7
-# +2 dice for Running and Gymnastics tests.
-unmodelled = true
+effects = [
+    { dice = { pool = { skill = "running" }, by = 2 } },
+    { dice = { pool = { skill = "gymnastics" }, by = 2 } },
+]
 
 [[quality]]
 id = "natural-hardening"
@@ -204,15 +204,13 @@ requires = { not = { quality = "weak-immune-system" } }
 id = "photographic-memory"
 kind = "positive"
 karma = 6
-# +2 dice for Memory tests.
-unmodelled = true
+effects = [{ dice = { pool = { test = "memory" }, by = 2 } }]
 
 [[quality]]
 id = "quick-healer"
 kind = "positive"
 karma = 3
-# +2 dice for Healing tests.
-unmodelled = true
+effects = [{ dice = { when = "healing", by = 2 } }]
 
 [[quality]]
 id = "resistance-to-pathogens-toxins"
@@ -235,8 +233,7 @@ unmodelled = true
 id = "toughness"
 kind = "positive"
 karma = 9
-# +1 die for Damage Resistance tests.
-unmodelled = true
+effects = [{ dice = { pool = { test = "damage-resistance" }, by = 1 } }]
 
 [[quality]]
 id = "will-to-live"

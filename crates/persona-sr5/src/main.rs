@@ -24,7 +24,7 @@ use persona_sr5_core::character::{
     Character, Contact, Creation, CreationReport, Initiative, KnowledgeKind, KnowledgePick,
     LETTERS, Level, Magic, NATURAL, Priorities, Priority, SkillPick,
 };
-use persona_sr5_core::rules::{Attribute, Rules, Skill, SkillCategory};
+use persona_sr5_core::rules::{Attribute, Rules, Skill, SkillCategory, Test};
 
 actions!(persona, [New, Open, Save, SaveAs, About]);
 
@@ -432,6 +432,10 @@ fn overview(
     let karma = character.karma(rules);
     let (spent, available) = character.karma_budget(rules);
     let d = character.derived(rules);
+    let test = |t| {
+        let pool = character.test_pool(rules, t);
+        (pool.base + pool.modifier).to_string()
+    };
     let initiative = |i: &Initiative| format!("{} + {}D6", i.base, i.dice);
     let mut wounds = format!("-1 per {} boxes", d.wound_interval);
     if d.wound_boxes_ignored > 0 {
@@ -470,9 +474,9 @@ fn overview(
             .item("Social limit", d.social_limit.to_string(), 1)
             .item("Physical monitor", d.physical_monitor.to_string(), 1)
             .item("Stun monitor", d.stun_monitor.to_string(), 1)
-            .item("Composure", d.composure.to_string(), 1)
-            .item("Judge Intentions", d.judge_intentions.to_string(), 1)
-            .item("Memory", d.memory.to_string(), 1)
+            .item("Composure", test(Test::Composure), 1)
+            .item("Judge Intentions", test(Test::JudgeIntentions), 1)
+            .item("Memory", test(Test::Memory), 1)
             .item("Lift / carry", format!("{} / {} kg", d.lift, d.carry), 1)
             .item("Walk / run", format!("{} / {} m", d.walk, d.run), 1)
             .item("Armor", d.armor.to_string(), 1)

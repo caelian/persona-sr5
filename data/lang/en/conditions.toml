@@ -1,0 +1,15 @@
+[healing]
+name = "Healing tests on, for or by the character"
+source = { book = "sr5", page = 77 }
+
+[resisting-fear]
+name = "Resisting fear and intimidation"
+source = { book = "sr5", page = 74 }
+
+[resisting-pathogens]
+name = "Resisting pathogens"
+source = { book = "sr5", page = 66 }
+
+[resisting-spells]
+name = "Spell Resistance tests"
+source = { book = "sr5", page = 76 }

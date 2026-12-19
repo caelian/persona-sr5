@@ -1,0 +1,15 @@
+[healing]
+name = "Genesungsproben und Proben bei Heilung für den Charakter"
+source = { book = "grw", page = 85 }
+
+[resisting-fear]
+name = "Widerstand gegen Angst und Einschüchterung"
+source = { book = "grw", page = 85 }
+
+[resisting-pathogens]
+name = "Widerstand gegen Pathogene"
+source = { book = "grw", page = 69 }
+
+[resisting-spells]
+name = "Zauberwiderstandsproben"
+source = { book = "grw", page = 85 }

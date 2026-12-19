@@ -1480,10 +1480,14 @@ impl Character {
 
     pub fn test_pool(&self, rules: &Rules, test: Test) -> DicePool {
         let attributes = test.attributes();
-        let base = attributes
+        let mut base = attributes
             .iter()
             .map(|a| i32::from(self.attribute(*a)))
             .sum();
+        // ponytail: no protective gear for Toxin Resistance until stage 9.
+        if test == Test::DamageResistance {
+            base += i32::from(self.armor(rules));
+        }
         self.pool(rules, base, |target| match target {
             PoolTarget::Skill(_) => false,
             PoolTarget::Attribute(a) => attributes.contains(a),
@@ -1499,7 +1503,7 @@ impl Character {
         };
         self.each_effect(rules, |effect, _, rating| match effect {
             Effect::Dice {
-                pool: target,
+                pool: Some(target),
                 by,
                 when,
             } if applies(target) => match when {
@@ -1511,17 +1515,37 @@ impl Character {
         pool
     }
 
+    /// Dice for the tests a condition describes rather than a pool: condition id and dice.
+    pub fn situational_dice(&self, rules: &Rules) -> Vec<(String, i32)> {
+        let mut dice = Vec::new();
+        self.each_effect(rules, |effect, _, rating| {
+            if let Effect::Dice {
+                pool: None,
+                by,
+                when: Some(condition),
+            } = effect
+            {
+                dice.push((condition.clone(), by.at(rating)));
+            }
+        });
+        dice
+    }
+
+    fn armor(&self, rules: &Rules) -> u8 {
+        // ponytail: natural armor only; worn armor joins in stage 9.
+        self.stat(rules, 0, Stat::Armor)
+    }
+
     fn attribute(&self, attribute: Attribute) -> u8 {
         self.attributes.get(&attribute).copied().unwrap_or(0)
     }
 
-    /// Core p.101, p.152, p.162 and p.169, from the final natural ratings and the
-    /// metatype and quality effects.
+    /// Core p.101, p.162 and p.169, from the final natural ratings and the
+    /// metatype and quality effects. Test pools are [`Self::test_pool`].
     pub fn derived(&self, rules: &Rules) -> Derived {
         let a = |attribute| self.attribute(attribute);
         let stat = |base, wanted| self.stat(rules, base, wanted);
-        let test = |t: Test| t.attributes().into_iter().map(a).sum();
-        let (bod, rea, stg, wil) = (
+        let (bod, rea, str, wil) = (
             a(Attribute::Body),
             a(Attribute::Reaction),
             a(Attribute::Strength),
@@ -1543,21 +1567,17 @@ impl Character {
                 base: int * 2,
                 dice: 2,
             },
-            physical_limit: (stg * 2 + bod + rea).div_ceil(3),
+            physical_limit: (str * 2 + bod + rea).div_ceil(3),
             mental_limit: (log * 2 + int + wil).div_ceil(3),
             social_limit: (cha * 2 + wil + essence).div_ceil(3),
             physical_monitor: bod.div_ceil(2) + 8,
             stun_monitor: wil.div_ceil(2) + 8,
             overflow: stat(bod, Stat::Overflow),
-            composure: test(Test::Composure),
-            judge_intentions: test(Test::JudgeIntentions),
-            memory: test(Test::Memory),
-            lift: u16::from(stg) * 15,
-            carry: u16::from(stg) * 10,
+            lift: u16::from(str) * 15,
+            carry: u16::from(str) * 10,
             walk: a(Attribute::Agility) * 2,
             run: a(Attribute::Agility) * 4,
-            // ponytail: natural armor only; worn armor joins in stage 9.
-            armor: stat(0, Stat::Armor),
+            armor: self.armor(rules),
             reach: stat(0, Stat::Reach),
             biofeedback_filtering: stat(0, Stat::BiofeedbackFiltering),
             wound_interval: stat(3, Stat::WoundInterval),
@@ -1577,9 +1597,6 @@ pub struct Derived {
     pub physical_monitor: u8,
     pub stun_monitor: u8,
     pub overflow: u8,
-    pub composure: u8,
-    pub judge_intentions: u8,
-    pub memory: u8,
     /// Kilograms without a test.
     pub lift: u16,
     pub carry: u16,
@@ -3088,7 +3105,7 @@ rating = 2
     fn dice_pool_applies_effects() {
         let mut rules = rules();
         let dice = |pool, by, when: Option<&str>| Effect::Dice {
-            pool,
+            pool: Some(pool),
             by: Amount::Flat(by),
             when: when.map(str::to_owned),
         };
@@ -3125,7 +3142,7 @@ rating = 2
     fn test_pool_uses_the_formula() {
         let mut rules = rules();
         let dice = |pool| Effect::Dice {
-            pool,
+            pool: Some(pool),
             by: Amount::Flat(1),
             when: None,
         };
@@ -3134,17 +3151,53 @@ rating = 2
             dice(PoolTarget::Attribute(Attribute::Charisma)),
         ]);
         let kyra = Character::from_toml(PRIORITY).unwrap();
-        let d = kyra.derived(&rules);
         let pool = |t| {
             let p = kyra.test_pool(&rules, t);
             (p.base, p.modifier)
         };
-        assert_eq!(pool(Test::Composure), (i32::from(d.composure), 1));
-        assert_eq!(
-            pool(Test::JudgeIntentions),
-            (i32::from(d.judge_intentions), 1)
+        let sum = |t: Test| {
+            t.attributes()
+                .iter()
+                .map(|a| i32::from(kyra.attribute(*a)))
+                .sum()
+        };
+        assert_eq!(pool(Test::Composure), (sum(Test::Composure), 1));
+        assert_eq!(pool(Test::JudgeIntentions), (sum(Test::JudgeIntentions), 1));
+        assert_eq!(pool(Test::Memory), (sum(Test::Memory), 1));
+    }
+
+    #[test]
+    fn quality_dice() {
+        let rules = rules();
+        let picks = concat!(
+            "\n[[quality]]\nid = \"catlike\"\n",
+            "\n[[quality]]\nid = \"natural-athlete\"\n",
+            "\n[[quality]]\nid = \"photographic-memory\"\n",
+            "\n[[quality]]\nid = \"toughness\"\n",
+            "\n[[quality]]\nid = \"guts\"\n",
+            "\n[[quality]]\nid = \"magic-resistance\"\nrating = 3\n",
         );
-        assert_eq!(pool(Test::Memory), (i32::from(d.memory), 1));
+        let brick = Character::from_toml(&format!("{BRICK}{picks}")).unwrap();
+        let modifier = |skill| brick.dice_pool(&rules, skill, None).unwrap().modifier;
+        assert_eq!(modifier("sneaking"), 2);
+        assert_eq!(modifier("running"), 2);
+        assert_eq!(modifier("gymnastics"), 2);
+        assert_eq!(modifier("escape-artist"), 0);
+        assert_eq!(brick.test_pool(&rules, Test::Memory).modifier, 2);
+        // Body 7 + troll dermal armor 1, Toughness +1.
+        let damage = brick.test_pool(&rules, Test::DamageResistance);
+        assert_eq!((damage.base, damage.modifier), (8, 1));
+        let mut situational = brick.situational_dice(&rules);
+        situational.sort();
+        let expected = [("resisting-fear", 2), ("resisting-spells", 3)];
+        assert_eq!(situational, expected.map(|(c, n)| (c.to_owned(), n)));
+
+        let dwarf = Character::from_toml(&BRICK.replacen("troll", "dwarf", 1)).unwrap();
+        // Body 7 + Willpower 1, dwarf trait +2.
+        let toxin = dwarf.test_pool(&rules, Test::ToxinResistance);
+        assert_eq!((toxin.base, toxin.modifier), (8, 2));
+        let pathogens = [("resisting-pathogens".to_owned(), 2)];
+        assert_eq!(dwarf.situational_dice(&rules), pathogens);
     }
 
     #[test]
@@ -3567,9 +3620,6 @@ edge = 3
                 physical_monitor: 10,
                 stun_monitor: 10,
                 overflow: 3,
-                composure: 6,
-                judge_intentions: 7,
-                memory: 7,
                 lift: 45,
                 carry: 30,
                 walk: 4,
@@ -3580,6 +3630,11 @@ edge = 3
                 wound_interval: 3,
                 wound_boxes_ignored: 0,
             }
+        );
+        let test = |t| character.test_pool(&rules(), t).base;
+        assert_eq!(
+            [Test::Composure, Test::JudgeIntentions, Test::Memory].map(test),
+            [6, 7, 7]
         );
     }
 }
