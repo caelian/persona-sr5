@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 
 use crate::rules::{
-    Attribute, AttributeRef, Effect, LevelRules, QualityKind, Requirement, Rules, Stat,
+    Attribute, AttributeRef, Effect, LevelRules, MagicOption, QualityKind, Requirement, Rules, Stat,
 };
 
 #[derive(Debug, PartialEq, Deserialize, Serialize)]
@@ -60,13 +60,18 @@ pub enum Creation {
 }
 
 #[derive(Debug, PartialEq, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub struct Magic {
     #[serde(rename = "type")]
     pub kind: String,
-    /// The skill group an aspected magician uses.
+    /// The skill group an aspected magician uses; at Priority also the free
+    /// skill group, at the option's rating.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub aspect: Option<String>,
+    /// Skill ids the Priority option gives at its rating; each needs one
+    /// `[[skill]]` entry, whose rating may go higher.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub free_skills: Vec<String>,
 }
 
 /// Play level; absent means standard.
@@ -229,8 +234,23 @@ impl Character {
                             errors.push(format!("{other:?}: not with {name}"));
                         }
                     }
+                    if !points_allowed && !magic.free_skills.is_empty() {
+                        errors.push(format!("{name}: free skills need priority or sum-to-ten"));
+                    }
                 }
             },
+        }
+        // Distinct (ruling A3).
+        let free_skills = self.magic.as_ref().map_or(&[][..], |m| &m.free_skills);
+        for (i, id) in free_skills.iter().enumerate() {
+            let name = format!("free skill `{id}`");
+            if !rules.skills.iter().any(|s| s.id == *id) {
+                errors.push(format!("unknown {name}"));
+            } else if free_skills[..i].contains(id) {
+                errors.push(format!("{name}: listed twice"));
+            } else if self.skills.iter().filter(|p| p.id == *id).count() != 1 {
+                errors.push(format!("{name}: needs exactly one [[skill]] entry"));
+            }
         }
         if let Some((attribute, start)) = self.magic_start(rules) {
             let rating = self.attributes.get(&attribute).copied().unwrap_or(0);
@@ -266,9 +286,13 @@ impl Character {
             errors.push(points_error("attribute-points"));
         }
 
-        for id in self.skill_groups.keys() {
+        for (id, &rating) in &self.skill_groups {
             if !rules.skill_groups.iter().any(|g| g.id == *id) {
                 errors.push(format!("unknown skill group `{id}`"));
+            }
+            let free = self.free_group_rating(rules, id);
+            if rating < free {
+                errors.push(format!("skill group `{id}`: below its free rating {free}"));
             }
         }
         if !points_allowed && !self.skill_groups.is_empty() {
@@ -301,13 +325,15 @@ impl Character {
             let group = skill
                 .group
                 .as_ref()
-                .and_then(|g| self.skill_groups.get(g))
-                .copied()
-                .unwrap_or(0);
+                .map_or(0, |g| self.group_rating(rules, g));
             if pick.rating < group {
                 errors.push(format!("{name}: below its group rating {group}"));
             }
-            if pick.points > pick.rating.saturating_sub(group) {
+            let free = self.free_skill_rating(rules, &pick.id);
+            if pick.rating < free {
+                errors.push(format!("{name}: below its free rating {free}"));
+            }
+            if pick.points > pick.rating.saturating_sub(group.max(free)) {
                 errors.push(format!("{name}: more points than ranks"));
             }
             let specializations = pick.specializations.len() + pick.custom_specializations.len();
@@ -464,6 +490,27 @@ impl Character {
                 }
                 _ => {}
             }
+            if let (Some(magic), Some(option)) = (&self.magic, self.magic_option(rules)) {
+                let name = format!("magic type `{}`", magic.kind);
+                let choice = option.free_skills.as_ref();
+                let count = usize::from(choice.map_or(0, |c| c.count));
+                let chosen = magic.free_skills.len();
+                if chosen > count {
+                    errors.push(format!("{name}: {chosen} free skills, at most {count}"));
+                } else if chosen < count {
+                    warnings.push(format!("{name}: {chosen} of {count} free skills chosen"));
+                }
+                for id in &magic.free_skills {
+                    let skill = rules.skills.iter().find(|s| s.id == *id);
+                    if let (Some(c), Some(s)) = (choice, skill)
+                        && !(c.category.is_none_or(|k| k == s.category)
+                            && (c.groups.is_empty()
+                                || s.group.as_ref().is_some_and(|g| c.groups.contains(g))))
+                    {
+                        errors.push(format!("free skill `{id}`: not allowed for {name}"));
+                    }
+                }
+            }
         }
 
         if let Some(metatype) = rules.metatypes.iter().find(|m| m.id == self.metatype) {
@@ -595,7 +642,7 @@ impl Character {
                     .iter()
                     .find(|s| s.id == pick.id)
                     .and_then(|s| s.group.as_ref())
-                    .filter(|g| self.skill_groups.get(*g).is_some_and(|&r| r > 0));
+                    .filter(|g| self.group_rating(rules, g) > 0);
                 if let Some(group) = group
                     && (pick.points > 0 || pick.specialization_points > 0)
                 {
@@ -691,7 +738,12 @@ impl Character {
                 ("skill points", skill_points, row[&p.skills].skill_points),
                 (
                     "skill group points",
-                    self.skill_groups.values().map(|&r| u32::from(r)).sum(),
+                    self.skill_groups
+                        .iter()
+                        .map(|(g, &r)| {
+                            u32::from(r.saturating_sub(self.free_group_rating(rules, g)))
+                        })
+                        .sum(),
                     row[&p.skills].skill_group_points,
                 ),
             ] {
@@ -992,14 +1044,13 @@ impl Character {
             let Some(skill) = rules.skills.iter().find(|s| s.id == pick.id) else {
                 continue;
             };
-            let group = skill
+            let base = skill
                 .group
                 .as_ref()
-                .and_then(|g| self.skill_groups.get(g))
-                .copied()
-                .unwrap_or(0);
+                .map_or(0, |g| self.group_rating(rules, g))
+                .max(self.free_skill_rating(rules, &pick.id));
             karma.active_skills += steps(
-                group.saturating_add(pick.points),
+                base.saturating_add(pick.points),
                 pick.rating,
                 rates.active_skill,
             );
@@ -1107,11 +1158,55 @@ impl Character {
         let kind = rules.magic_types.iter().find(|t| t.id == magic.kind)?;
         let start = match &self.creation {
             Creation::PointBuy { .. } => rules.point_buy.magic_type_rating,
-            Creation::Priority { priorities: p, .. } | Creation::SumToTen { priorities: p, .. } => {
-                rules.priority[&p.magic].magic.get(&kind.id)?.rating
-            }
+            _ => self.magic_option(rules)?.rating,
         };
         Some((kind.attribute, start))
+    }
+
+    /// The magic priority's option for the magic type; `None` for point-buy,
+    /// mundane, or a type not available at that priority.
+    fn magic_option<'a>(&self, rules: &'a Rules) -> Option<&'a MagicOption> {
+        let (Creation::Priority { priorities: p, .. } | Creation::SumToTen { priorities: p, .. }) =
+            &self.creation
+        else {
+            return None;
+        };
+        rules.priority[&p.magic]
+            .magic
+            .get(&self.magic.as_ref()?.kind)
+    }
+
+    /// The free rating if `id` is one of the Priority option's free skills, else 0.
+    fn free_skill_rating(&self, rules: &Rules, id: &str) -> u8 {
+        let free = self
+            .magic
+            .as_ref()
+            .is_some_and(|m| m.free_skills.iter().any(|s| s == id));
+        let choice = self
+            .magic_option(rules)
+            .and_then(|o| o.free_skills.as_ref());
+        choice.filter(|_| free).map_or(0, |c| c.rating)
+    }
+
+    /// The free rating if `group` is the aspected magician's aspect and the
+    /// option gives it (checklist Core p.101), else 0.
+    fn free_group_rating(&self, rules: &Rules, group: &str) -> u8 {
+        let aspect = self
+            .magic
+            .as_ref()
+            .is_some_and(|m| m.aspect.as_deref() == Some(group));
+        let choice = self
+            .magic_option(rules)
+            .and_then(|o| o.free_skill_groups.as_ref());
+        choice
+            .filter(|c| aspect && c.groups.iter().any(|g| g == group))
+            .map_or(0, |c| c.rating)
+    }
+
+    /// Bought with group points or free from the magic priority, whichever is higher.
+    fn group_rating(&self, rules: &Rules, group: &str) -> u8 {
+        let bought = self.skill_groups.get(group).copied().unwrap_or(0);
+        bought.max(self.free_group_rating(rules, group))
     }
 
     /// Group ratings count for members that are not listed.
@@ -1128,9 +1223,7 @@ impl Character {
             .iter()
             .find(|s| s.id == id)
             .and_then(|s| s.group.as_ref())
-            .and_then(|g| self.skill_groups.get(g))
-            .copied()
-            .unwrap_or(0)
+            .map_or(0, |g| self.group_rating(rules, g))
     }
 
     /// Natural maximum after metatype and quality effects, for Magic and Resonance
@@ -1515,7 +1608,12 @@ rating = 2
             "type = \"aspected-magician\"\naspect = \"sorcery\"",
             "magic = 2\n",
         );
-        for text in [PRIORITY, POINT_BUY, &aspected] {
+        let adept = magical(
+            PRIORITY,
+            "type = \"adept\"\nfree-skills = [\"pistols\"]",
+            "magic = 6\n",
+        );
+        for text in [PRIORITY, POINT_BUY, &aspected, &adept] {
             let character = Character::from_toml(text).unwrap();
             assert_eq!(character.to_toml().unwrap(), text);
         }
@@ -1689,6 +1787,58 @@ rating = 2
         assert_eq!(
             Character::from_toml(&adept_b).unwrap().check(&rules),
             ["Magic: more points than ranks above the starting rating"]
+        );
+    }
+
+    #[test]
+    fn check_free_skills() {
+        let rules = rules();
+        let errors = |free: &str, edits: &[(&str, &str)]| {
+            let magic = format!("type = \"adept\"\nfree-skills = {free}");
+            let mut text = magical(PRIORITY, &magic, "magic = 6\n").replacen(
+                "magic = \"E\"",
+                "magic = \"B\"",
+                1,
+            );
+            for (from, to) in edits {
+                assert!(text.contains(from), "no `{from}` in the fixture");
+                text = text.replacen(from, to, 1);
+            }
+            Character::from_toml(&text).unwrap().check(&rules)
+        };
+        // Adept at B: one free skill at 4; pistols is the first rating 6 entry.
+        let pistols = "rating = 6\npoints = 6";
+        let above_free = [(pistols, "rating = 6\npoints = 2")];
+        assert_eq!(errors("[\"pistols\"]", &above_free), Vec::<String>::new());
+        assert_eq!(
+            errors("[\"pistols\"]", &[]),
+            ["skill `pistols`: more points than ranks"]
+        );
+        assert_eq!(
+            errors("[\"pistols\"]", &[(pistols, "rating = 3\npoints = 0")]),
+            ["skill `pistols`: below its free rating 4"]
+        );
+        assert_eq!(errors("[\"guns\"]", &[]), ["unknown free skill `guns`"]);
+        assert_eq!(
+            errors("[\"archery\"]", &[]),
+            ["free skill `archery`: needs exactly one [[skill]] entry"]
+        );
+        assert_eq!(
+            errors("[\"pistols\", \"pistols\"]", &above_free),
+            ["free skill `pistols`: listed twice"]
+        );
+
+        let techno = magical(
+            BRICK,
+            "type = \"technomancer\"\nfree-skills = [\"hacking\"]",
+            "resonance = 3\n",
+        );
+        let errors = Character::from_toml(&techno).unwrap().check(&rules);
+        assert!(
+            errors.contains(
+                &"magic type `technomancer`: free skills need priority or sum-to-ten".to_owned()
+            ),
+            "{errors:#?}"
         );
     }
 
@@ -2198,6 +2348,106 @@ rating = 2
                 .warnings
                 .contains(&"magic priority D: no magic type chosen".to_owned()),
             "{mundane:#?}"
+        );
+    }
+
+    #[test]
+    fn creation_free_skills() {
+        let rules = rules();
+        let character = |magic: &str, attributes: &str, edits: &[(&str, &str)]| {
+            let mut text =
+                magical(PRIORITY, magic, attributes).replacen("magic = \"E\"", "magic = \"B\"", 1);
+            for (from, to) in edits {
+                assert!(text.contains(from), "no `{from}` in the fixture");
+                text = text.replacen(from, to, 1);
+            }
+            Character::from_toml(&text).unwrap()
+        };
+        let free = |c: Character| {
+            let report = c.creation_report(&rules);
+            let lines = report.errors.into_iter().chain(report.warnings);
+            lines
+                .filter(|l| l.contains("free skill"))
+                .collect::<Vec<_>>()
+        };
+        let adept = |skills: &str| format!("type = \"adept\"\nfree-skills = {skills}");
+        let six = "magic = 6\n";
+        assert_eq!(
+            free(character(&adept("[\"pistols\"]"), six, &[])),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            free(character(&adept("[]"), six, &[])),
+            ["magic type `adept`: 0 of 1 free skills chosen"]
+        );
+        assert_eq!(
+            free(character(&adept("[\"pistols\", \"perception\"]"), six, &[])),
+            ["magic type `adept`: 2 free skills, at most 1"]
+        );
+        // Ranks 5-6 above the free 4 with Karma: 2 x (5 + 6).
+        let karma = character(
+            &adept("[\"pistols\"]"),
+            six,
+            &[("rating = 6\npoints = 6", "rating = 6")],
+        )
+        .karma(&rules);
+        assert_eq!(karma.active_skills, 22);
+
+        let magician = "type = \"magician\"\nfree-skills = [\"pistols\"]";
+        assert_eq!(
+            free(character(magician, "magic = 4\n", &[])),
+            [
+                "free skill `pistols`: not allowed for magic type `magician`",
+                "magic type `magician`: 1 of 2 free skills chosen",
+            ]
+        );
+        let techno = "type = \"technomancer\"\nfree-skills = [\"hacking\", \"pistols\"]";
+        let hacking = "[[skill]]\nid = \"hacking\"\nrating = 4\n\n[[skill]]\nid = \"pistols\"";
+        assert_eq!(
+            free(character(
+                techno,
+                "resonance = 4\n",
+                &[("[[skill]]\nid = \"pistols\"", hacking)]
+            )),
+            [
+                "free skill `pistols`: not allowed for magic type `technomancer`",
+                "magic type `technomancer`: 2 of 3 free skills chosen",
+            ]
+        );
+
+        // Aspected at B: the aspect group at 4; group points count above it.
+        let aspected = "type = \"aspected-magician\"\naspect = \"sorcery\"";
+        let c = character(aspected, "magic = 5\n", &[]);
+        assert_eq!(c.skill_rating(&rules, "spellcasting", None), 4);
+        let group_points = |c: Character| {
+            let pools = c.pools(&rules);
+            pools
+                .into_iter()
+                .find(|p| p.name == "skill group points")
+                .unwrap()
+                .used
+        };
+        assert_eq!(group_points(c), 5);
+        let sorcery = ("stealth = 3", "stealth = 3\nsorcery = 5");
+        assert_eq!(
+            group_points(character(aspected, "magic = 5\n", &[sorcery])),
+            6
+        );
+        let below = ("stealth = 3", "stealth = 3\nsorcery = 2");
+        assert_eq!(
+            character(aspected, "magic = 5\n", &[below]).check(&rules),
+            ["skill group `sorcery`: below its free rating 4"]
+        );
+        let raised = (
+            "[[skill]]\nid = \"pistols\"",
+            "[[skill]]\nid = \"spellcasting\"\nrating = 5\npoints = 1\n\n[[skill]]\nid = \"pistols\"",
+        );
+        let report = character(aspected, "magic = 5\n", &[raised]).creation_report(&rules);
+        assert!(
+            report.errors.contains(
+                &"skill `spellcasting`: points can't raise the bought group `sorcery`".to_owned()
+            ),
+            "{report:#?}"
         );
     }
 
