@@ -3315,6 +3315,13 @@ rating = 2
                 negative_qualities: 10,
             }
         );
+
+        let addicted = PRIORITY.replace(
+            "id = \"allergy\"\ndetail = \"Pollen\"\n\n[quality.parts]\nprevalence = \"common\"\nseverity = \"mild\"",
+            "id = \"addiction\"\nparts = { severity = \"burnout\" }",
+        );
+        let addicted = Character::from_toml(&addicted).unwrap();
+        assert_eq!(addicted.karma(&rules).negative_qualities, 25);
     }
 
     /// The Firearms group of Core p.129 at creation: group 5, Automatics 6.

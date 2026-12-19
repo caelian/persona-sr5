@@ -198,8 +198,7 @@ effects = [{ modify = { stat = "biofeedback-filtering", by = 1 } }]
 [[quality]]
 id = "natural-immunity"
 kind = "positive"
-# Named levels: natural disease or toxin, synthetic disease or toxin.
-ratings = [4, 10]
+karma-parts.kind = [{ id = "natural", karma = 4 }, { id = "synthetic", karma = 10 }]
 requires = { not = { quality = "weak-immune-system" } }
 
 [[quality]]
@@ -217,8 +216,7 @@ effects = [{ dice = { when = "healing", by = 2 } }]
 [[quality]]
 id = "resistance-to-pathogens-toxins"
 kind = "positive"
-# Named levels: pathogens or toxins, both.
-ratings = [4, 8]
+karma-parts.resists = [{ id = "pathogens", karma = 4 }, { id = "toxins", karma = 4 }, { id = "both", karma = 8 }]
 requires = { not = { quality = "weak-immune-system" } }
 # +1 die for resistance tests.
 unmodelled = true
@@ -246,8 +244,7 @@ effects = [{ modify = { stat = "overflow", by = [1, 2, 3] } }]
 [[quality]]
 id = "addiction"
 kind = "negative"
-# Named levels: mild, moderate, severe, burnout.
-ratings = [4, 9, 20, 25]
+karma-parts.severity = [{ id = "mild", karma = 4 }, { id = "moderate", karma = 9 }, { id = "severe", karma = 20 }, { id = "burnout", karma = 25 }]
 # Withdrawal and, from severe on, Social test penalties.
 unmodelled = true
 
@@ -303,8 +300,7 @@ unmodelled = true
 [[quality]]
 id = "dependents"
 kind = "negative"
-# Named levels: occasional, regular, full-time.
-ratings = [3, 6, 9]
+karma-parts.commitment = [{ id = "occasional-nuisance", karma = 3 }, { id = "regular-inconvenience", karma = 6 }, { id = "close-family", karma = 9 }]
 
 [[quality]]
 id = "distinctive-style"
@@ -332,7 +328,7 @@ unmodelled = true
 [[quality]]
 id = "insomnia"
 kind = "negative"
-# Named levels: 10 or 15 Karma.
+# Levels: 10 / 15 Karma (Core p.81, GRW p.92).
 ratings = [10, 15]
 
 [[quality]]
@@ -383,8 +379,7 @@ effects = [{ dice = { by = -2, when = "using-ar-vr-simsense" } }]
 [[quality]]
 id = "sinner-layered"
 kind = "negative"
-# Named levels: national, criminal, corporate limited, corporate.
-ratings = [5, 10, 15, 25]
+karma-parts.sin = [{ id = "national", karma = 5 }, { id = "criminal", karma = 10 }, { id = "corporate-limited", karma = 15 }, { id = "corporate", karma = 25 }]
 # Grants a SIN.
 unmodelled = true
 
