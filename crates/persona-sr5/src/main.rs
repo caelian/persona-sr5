@@ -1,9 +1,11 @@
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use gpui::{
-    App, AppContext, Bounds, Context, Entity, FocusHandle, Hsla, InteractiveElement, IntoElement,
-    Menu, MenuItem, ParentElement, PathPromptOptions, QuitMode, Render, StatefulInteractiveElement,
-    Styled, TaskExt, Window, WindowBounds, WindowOptions, actions, div, px, size,
+    App, AppContext, Bounds, Context, Entity, FocusHandle, Hsla, Image, ImageFormat,
+    InteractiveElement, IntoElement, Menu, MenuItem, ParentElement, PathPromptOptions, QuitMode,
+    Render, StatefulInteractiveElement, Styled, TaskExt, Window, WindowBounds, WindowOptions,
+    actions, div, img, px, size,
 };
 use gpui_component::{
     ActiveTheme, GlobalState, Root, StyledExt, TitleBar, WindowExt,
@@ -12,7 +14,7 @@ use gpui_component::{
 use persona_sr5_core::character::{Character, Creation, CreationReport, Initiative, Priorities};
 use persona_sr5_core::rules::Rules;
 
-actions!(persona, [Open]);
+actions!(persona, [Open, About]);
 
 struct Persona {
     focus: FocusHandle,
@@ -38,6 +40,32 @@ impl Persona {
             }
         })
         .detach();
+    }
+
+    fn about(&mut self, _: &About, window: &mut Window, cx: &mut Context<Self>) {
+        let logo = Arc::new(Image::from_bytes(
+            ImageFormat::Png,
+            include_bytes!("../assets/logo.png").to_vec(),
+        ));
+        window.open_dialog(cx, move |dialog, _, _| {
+            dialog.w(px(420.0)).child(
+                div()
+                    .v_flex()
+                    .items_center()
+                    .gap_2()
+                    .child(img(logo.clone()).size(px(160.0)))
+                    .child(div().font_semibold().child("Persona"))
+                    .child(concat!("Version ", env!("CARGO_PKG_VERSION")))
+                    .child("Shadowrun 5 character builder")
+                    .child("Licensed under BSD-3-Clause")
+                    .child(
+                        div()
+                            .text_sm()
+                            .text_center()
+                            .child("Unofficial fan tool. Shadowrun is a trademark of its owners."),
+                    ),
+            )
+        });
     }
 
     fn load(&mut self, path: &Path, window: &mut Window, cx: &mut Context<Self>) {
@@ -82,6 +110,7 @@ impl Render for Persona {
             .size_full()
             .track_focus(&self.focus)
             .on_action(cx.listener(Self::open))
+            .on_action(cx.listener(Self::about))
             .child(
                 TitleBar::new()
                     .child(self.menu_bar.clone())
@@ -218,7 +247,10 @@ fn main() {
         .with_quit_mode(QuitMode::LastWindowClosed)
         .run(|cx: &mut App| {
             gpui_component::init(cx);
-            cx.set_menus([Menu::new("File").items([MenuItem::action("Open...", Open)])]);
+            cx.set_menus([
+                Menu::new("File").items([MenuItem::action("Open...", Open)]),
+                Menu::new("Help").items([MenuItem::action("About", About)]),
+            ]);
             let menus = cx.get_menus().unwrap_or_default();
             GlobalState::global_mut(cx).set_app_menus(menus);
             let rules = Rules::load(&data_dir())
