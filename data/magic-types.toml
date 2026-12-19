@@ -1,4 +1,5 @@
 # Magic and Resonance options of the Priority Table (SR5 p.65, GRW p.67).
+# "Magic" names the whole column here and in the code, technomancer included.
 
 [[magic-type]]
 id = "magician"

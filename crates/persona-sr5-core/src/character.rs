@@ -16,7 +16,8 @@ pub struct Character {
     pub name: String,
     pub metatype: String,
     pub creation: Creation,
-    /// Absent for a mundane character.
+    /// The pick from the "Magic or Resonance" column, technomancers included;
+    /// absent for a mundane character.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub magic: Option<Magic>,
     /// Final natural ratings.
