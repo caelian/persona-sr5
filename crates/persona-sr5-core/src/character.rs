@@ -631,7 +631,8 @@ impl Character {
         }
 
         // Core p.88: group points can't raise single skills, nor skill points a
-        // bought group; it can only be broken with Karma in step seven.
+        // bought group; it can only be broken with Karma in step seven. The free
+        // aspect group counts as bought (ruling, user 2026-12-19).
         if matches!(
             self.creation,
             Creation::Priority { .. } | Creation::SumToTen { .. }
