@@ -83,7 +83,7 @@ pub enum Priority {
 }
 
 /// A skill's total rating; ranks not from `points` are bought with Karma.
-#[derive(Debug, PartialEq, Deserialize, Serialize)]
+#[derive(Debug, Default, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub struct SkillPick {
     pub id: String,

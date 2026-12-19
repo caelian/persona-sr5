@@ -10,13 +10,17 @@ use gpui::{
 };
 use gpui_component::{
     ActiveTheme, Disableable, GlobalState, Root, Sizable, StyledExt, TitleBar, WindowExt,
-    button::Button, description_list::DescriptionList, label::Label, menu::AppMenuBar,
-    notification::Notification, tab::TabBar,
+    button::Button,
+    description_list::DescriptionList,
+    label::Label,
+    menu::{AppMenuBar, DropdownMenu, PopupMenuItem},
+    notification::Notification,
+    tab::TabBar,
 };
 use persona_sr5_core::character::{
-    Character, Creation, CreationReport, Initiative, NATURAL, Priorities,
+    Character, Creation, CreationReport, Initiative, NATURAL, Priorities, SkillPick,
 };
-use persona_sr5_core::rules::{Attribute, Rules};
+use persona_sr5_core::rules::{Attribute, Rules, SkillCategory};
 
 actions!(persona, [Open, Save, SaveAs, About]);
 
@@ -228,7 +232,7 @@ impl Render for Persona {
                 let page = match self.tab {
                     0 => overview(rules, character, cx).into_any_element(),
                     1 => attributes(rules, character, cx).into_any_element(),
-                    _ => Label::new("Not editable yet").into_any_element(),
+                    _ => skills(rules, character, cx).into_any_element(),
                 };
                 div()
                     .v_flex()
@@ -426,6 +430,228 @@ fn set_points(character: &mut Character, attribute: Attribute, points: u8) {
         character.attribute_points.remove(&attribute);
     } else {
         character.attribute_points.insert(attribute, points);
+    }
+}
+
+const CATEGORIES: [SkillCategory; 7] = [
+    SkillCategory::Combat,
+    SkillCategory::Physical,
+    SkillCategory::Social,
+    SkillCategory::Magical,
+    SkillCategory::Resonance,
+    SkillCategory::Technical,
+    SkillCategory::Vehicle,
+];
+
+fn skills(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> impl IntoElement {
+    let with_points = !matches!(character.creation, Creation::PointBuy { .. });
+    let max = rules.creation.active_skill_max;
+    let name = |category: &str, id: &str| {
+        rules
+            .text("en", category, id)
+            .map_or(id.to_string(), |t| t.name.clone())
+    };
+    let cell = |width: f32| div().w(px(width));
+    let mut page = div().v_flex().gap_1();
+    // Group ratings are bought with group points, so point-buy has none.
+    if with_points {
+        page = page.child(div().font_semibold().child("Skill groups"));
+        for group in &rules.skill_groups {
+            let id = group.id.clone();
+            let rating = character.skill_groups.get(&id).copied().unwrap_or(0);
+            page = page.child(
+                div()
+                    .h_flex()
+                    .child(cell(200.0).child(name("skill-groups", &id)))
+                    .child(stepper(
+                        format!("group-{id}"),
+                        rating,
+                        0..=max,
+                        cx,
+                        move |c, rating| set_group(c, &id, rating),
+                    )),
+            );
+        }
+    }
+    let mut header = div()
+        .h_flex()
+        .pt_4()
+        .font_semibold()
+        .child(cell(200.0).child("Skill"))
+        .child(cell(120.0).child("Rating"));
+    if with_points {
+        header = header.child(cell(120.0).child("Points"));
+    }
+    header = header.child(cell(200.0).child("Specialization"));
+    if with_points {
+        header = header.child(cell(120.0).child("Spec. points"));
+    }
+    page = page.child(header);
+    let entity = cx.entity();
+    for category in CATEGORIES {
+        page = page.child(div().pt_2().font_semibold().child(format!("{category:?}")));
+        for skill in rules.skills.iter().filter(|s| s.category == category) {
+            let text = rules.text("en", "skills", &skill.id);
+            let spec_name = |s: &String| {
+                text.and_then(|t| t.specializations.get(s))
+                    .unwrap_or(s)
+                    .clone()
+            };
+            let floor = skill
+                .group
+                .as_ref()
+                .and_then(|g| character.skill_groups.get(g))
+                .copied()
+                .unwrap_or(0);
+            let pick = character
+                .skills
+                .iter()
+                .find(|p| p.id == skill.id && p.detail.is_none());
+            let rating = pick.map_or(floor, |p| p.rating);
+            let specs = pick.map_or(0, |p| {
+                p.specializations.len() + p.custom_specializations.len()
+            }) as u8;
+            let set = |f: fn(&mut SkillPick, u8)| {
+                let id = skill.id.clone();
+                move |c: &mut Character, value: u8| edit_skill(c, &id, floor, |p| f(p, value))
+            };
+            let id = &skill.id;
+            let mut row = div()
+                .h_flex()
+                .child(cell(200.0).child(name("skills", id)))
+                .child(cell(120.0).child(stepper(
+                    format!("{id}-rating"),
+                    rating,
+                    floor..=max,
+                    cx,
+                    set(|p, v| p.rating = v),
+                )));
+            if with_points {
+                row = row.child(cell(120.0).child(stepper(
+                    format!("{id}-points"),
+                    pick.map_or(0, |p| p.points),
+                    0..=rating.saturating_sub(floor),
+                    cx,
+                    set(|p, v| p.points = v),
+                )));
+            }
+            let mut menu = cell(200.0);
+            if rating > 0 && !skill.specializations.is_empty() {
+                let label = pick
+                    .and_then(|p| {
+                        p.specializations
+                            .first()
+                            .map(spec_name)
+                            .or_else(|| p.custom_specializations.first().cloned())
+                    })
+                    .unwrap_or("None".to_string());
+                let options: Vec<(Option<String>, String)> = std::iter::once((None, "None".into()))
+                    .chain(
+                        skill
+                            .specializations
+                            .iter()
+                            .map(|s| (Some(s.clone()), spec_name(s))),
+                    )
+                    .collect();
+                let (entity, id) = (entity.clone(), id.clone());
+                menu = menu.child(
+                    Button::new(SharedString::from(format!("{id}-spec")))
+                        .label(label)
+                        .small()
+                        .compact()
+                        .dropdown_menu(move |mut menu, _, _| {
+                            for (spec, label) in &options {
+                                let (entity, id, spec) = (entity.clone(), id.clone(), spec.clone());
+                                menu = menu.item(PopupMenuItem::new(label.clone()).on_click(
+                                    move |_, _, cx| {
+                                        entity.update(cx, |this, cx| {
+                                            this.edit(cx, |c| {
+                                                edit_skill(c, &id, floor, |p| {
+                                                    p.specializations =
+                                                        spec.iter().cloned().collect()
+                                                })
+                                            })
+                                        })
+                                    },
+                                ));
+                            }
+                            menu
+                        }),
+                );
+            }
+            row = row.child(menu);
+            if with_points {
+                row = row.child(cell(120.0).child(stepper(
+                    format!("{id}-spec-points"),
+                    pick.map_or(0, |p| p.specialization_points),
+                    0..=specs,
+                    cx,
+                    set(|p, v| p.specialization_points = v),
+                )));
+            }
+            page = page.child(row);
+            // Exotic picks become editable in 7g.
+            for pick in character
+                .skills
+                .iter()
+                .filter(|p| p.id == skill.id && p.detail.is_some())
+            {
+                let detail = pick.detail.as_deref().unwrap_or_default();
+                let mut row = div()
+                    .h_flex()
+                    .child(cell(200.0).child(format!("{} ({detail})", name("skills", id))))
+                    .child(cell(120.0).child(pick.rating.to_string()));
+                if with_points {
+                    row = row.child(cell(120.0).child(pick.points.to_string()));
+                }
+                let specs: Vec<String> = pick
+                    .specializations
+                    .iter()
+                    .map(spec_name)
+                    .chain(pick.custom_specializations.iter().cloned())
+                    .collect();
+                row = row.child(cell(200.0).child(specs.join(", ")));
+                if with_points {
+                    row = row.child(cell(120.0).child(pick.specialization_points.to_string()));
+                }
+                page = page.child(row);
+            }
+        }
+    }
+    page
+}
+
+fn set_group(character: &mut Character, id: &str, rating: u8) {
+    if rating == 0 {
+        character.skill_groups.remove(id);
+    } else {
+        character.skill_groups.insert(id.to_string(), rating);
+    }
+}
+
+/// Edits the skill's pick, creating it at the group rating `floor`. Clamps points
+/// to what the rating and specializations allow, and drops a pick that no longer
+/// adds anything to its group.
+fn edit_skill(character: &mut Character, id: &str, floor: u8, change: impl FnOnce(&mut SkillPick)) {
+    let skills = &mut character.skills;
+    let i = match skills.iter().position(|p| p.id == id && p.detail.is_none()) {
+        Some(i) => i,
+        None => {
+            skills.push(SkillPick {
+                id: id.to_string(),
+                rating: floor,
+                ..SkillPick::default()
+            });
+            skills.len() - 1
+        }
+    };
+    let pick = &mut skills[i];
+    change(pick);
+    let specs = pick.specializations.len() + pick.custom_specializations.len();
+    pick.points = pick.points.min(pick.rating.saturating_sub(floor));
+    pick.specialization_points = pick.specialization_points.min(specs as u8);
+    if pick.rating <= floor && specs == 0 {
+        skills.remove(i);
     }
 }
 
