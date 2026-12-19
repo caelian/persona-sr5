@@ -1,0 +1,38 @@
+# Priority Table: Core p.65 / GRW p.67. Sum to Ten costs: RF p.62 /
+# SL-DE p.146. The editions agree on every value here. Magic/resonance
+# options follow in stage 8; resources (nuyen) in stage 9.
+
+[A]
+sum-to-ten-cost = 4
+attribute-points = 24
+skill-points = 46
+skill-group-points = 10
+special-attribute-points = { human = 9, elf = 8, dwarf = 7, ork = 7, troll = 5 }
+
+[B]
+sum-to-ten-cost = 3
+attribute-points = 20
+skill-points = 36
+skill-group-points = 5
+special-attribute-points = { human = 7, elf = 6, dwarf = 4, ork = 4, troll = 0 }
+
+[C]
+sum-to-ten-cost = 2
+attribute-points = 16
+skill-points = 28
+skill-group-points = 2
+special-attribute-points = { human = 5, elf = 3, dwarf = 1, ork = 0 }
+
+[D]
+sum-to-ten-cost = 1
+attribute-points = 14
+skill-points = 22
+skill-group-points = 0
+special-attribute-points = { human = 3, elf = 0 }
+
+[E]
+sum-to-ten-cost = 0
+attribute-points = 12
+skill-points = 18
+skill-group-points = 0
+special-attribute-points = { human = 1 }

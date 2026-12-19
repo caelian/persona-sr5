@@ -8,6 +8,8 @@ use std::{fmt, fs, io};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
+use crate::character::{Level, Priority};
+
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Book {
@@ -217,6 +219,30 @@ pub struct CreationRules {
     pub karma_carry_over_max: u16,
     /// Free knowledge points per point of Intuition + Logic.
     pub knowledge_points_per_attribute: u16,
+    /// Priority and Sum to Ten only.
+    pub level: BTreeMap<Level, LevelRules>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub struct LevelRules {
+    pub starting_karma: u16,
+    /// Starting Karma + negative - positive quality Karma.
+    pub karma_pool_max: u16,
+    pub contact_karma_per_charisma: u16,
+}
+
+/// One row of the Priority Table.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub struct PriorityRow {
+    pub sum_to_ten_cost: u8,
+    pub attribute_points: u16,
+    pub skill_points: u16,
+    pub skill_group_points: u16,
+    /// Metatype id -> special attribute points; a metatype not listed is not
+    /// available at this priority.
+    pub special_attribute_points: BTreeMap<String, u16>,
 }
 
 /// Language-specific text for one entry.
@@ -247,6 +273,7 @@ pub struct Rules {
     pub qualities: Vec<Quality>,
     pub point_buy: PointBuy,
     pub creation: CreationRules,
+    pub priority: BTreeMap<Priority, PriorityRow>,
     /// Language -> category (file stem) -> entry id -> text.
     pub texts: BTreeMap<String, BTreeMap<String, BTreeMap<String, Text>>>,
 }
@@ -279,6 +306,8 @@ impl fmt::Display for LoadError {
 }
 
 const POINT_BUY: &str = "build/point-buy.toml";
+const CREATION: &str = "build/creation.toml";
+const PRIORITY: &str = "build/priority.toml";
 
 const CATEGORIES: [&str; 4] = ["metatypes", "skill-groups", "skills", "qualities"];
 
@@ -308,7 +337,8 @@ impl Rules {
             skills: list(&mut files, "skills.toml", "skill", &mut errors),
             qualities: list(&mut files, "qualities.toml", "quality", &mut errors),
             point_buy: table(&mut files, POINT_BUY, &mut errors),
-            creation: table(&mut files, "build/creation.toml", &mut errors),
+            creation: table(&mut files, CREATION, &mut errors),
+            priority: table(&mut files, PRIORITY, &mut errors),
             texts: BTreeMap::new(),
         };
         for (file, content) in &files {
@@ -447,6 +477,37 @@ impl Rules {
                     Some(&m.id),
                     "no `metatype-karma`",
                 ));
+            }
+            if !self
+                .priority
+                .values()
+                .any(|row| row.special_attribute_points.contains_key(&m.id))
+            {
+                errors.push(LoadError::new(PRIORITY, Some(&m.id), "at no priority"));
+            }
+        }
+        for letter in [
+            Priority::A,
+            Priority::B,
+            Priority::C,
+            Priority::D,
+            Priority::E,
+        ] {
+            match self.priority.get(&letter) {
+                None => errors.push(LoadError::new(PRIORITY, None, format!("no `{letter:?}`"))),
+                Some(row) => {
+                    for id in row.special_attribute_points.keys() {
+                        let mut problems = Vec::new();
+                        require(&index, "metatypes", id, &mut problems);
+                        report(errors, PRIORITY, id, problems);
+                    }
+                }
+            }
+        }
+        for level in [Level::Street, Level::Standard, Level::Prime] {
+            if !self.creation.level.contains_key(&level) {
+                let message = format!("no `level.{}`", format!("{level:?}").to_lowercase());
+                errors.push(LoadError::new(CREATION, None, message));
             }
         }
 
@@ -698,6 +759,14 @@ mod tests {
             [0, 40, 50, 50, 90]
         );
         assert_eq!(rules.creation.active_skill_max, 6);
+        assert_eq!(
+            rules.creation.level[&Level::Prime].contact_karma_per_charisma,
+            6
+        );
+        let c = &rules.priority[&Priority::C];
+        assert_eq!((c.sum_to_ten_cost, c.skill_points), (2, 28));
+        assert_eq!(c.special_attribute_points["elf"], 3);
+        assert!(!c.special_attribute_points.contains_key("troll"));
         assert_eq!(rules.creation.contact_karma_max, 7);
     }
 
@@ -948,6 +1017,48 @@ mod tests {
         let text = files[POINT_BUY].replace("troll = 90\n", "");
         files.insert(POINT_BUY.into(), text);
         assert_error(files, POINT_BUY, Some("troll"), "no `metatype-karma`");
+    }
+
+    #[test]
+    fn priority_missing_letter() {
+        let mut files = data();
+        let text = files[PRIORITY].split("[E]").next().unwrap().to_owned();
+        files.insert(PRIORITY.into(), text);
+        assert_error(files, PRIORITY, None, "no `E`");
+    }
+
+    #[test]
+    fn priority_for_unknown_metatype() {
+        let mut files = data();
+        let text = files[PRIORITY].replace("{ human = 1 }", "{ human = 1, nope = 0 }");
+        files.insert(PRIORITY.into(), text);
+        assert_error(
+            files,
+            PRIORITY,
+            Some("nope"),
+            "`nope` not found in metatypes",
+        );
+    }
+
+    #[test]
+    fn metatype_at_no_priority() {
+        let mut files = data();
+        let text = files[PRIORITY].replace(", troll = 5 }", " }");
+        let text = text.replace(", troll = 0 }", " }");
+        files.insert(PRIORITY.into(), text);
+        assert_error(files, PRIORITY, Some("troll"), "at no priority");
+    }
+
+    #[test]
+    fn missing_level() {
+        let mut files = data();
+        let text = files[CREATION]
+            .split("[level.prime]")
+            .next()
+            .unwrap()
+            .to_owned();
+        files.insert(CREATION.into(), text);
+        assert_error(files, CREATION, None, "no `level.prime`");
     }
 
     #[test]

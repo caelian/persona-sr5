@@ -11,3 +11,24 @@ karma-carry-over-max = 7
 # Free knowledge and language skill points: (Intuition + Logic) x this;
 # Core p.89 / GRW p.128.
 knowledge-points-per-attribute = 2
+
+# Play levels modify the Priority system only, so Priority and Sum to Ten
+# (Core p.64 / GRW p.100); standard is the default.
+# karma-pool-max caps starting Karma + negative - positive quality Karma.
+# Street 26 and prime 70 are printed; standard 50 is our ruling (25 starting
+# + the 25 negative-quality cap), never stated by the books.
+[level.street]
+starting-karma = 13
+karma-pool-max = 26
+contact-karma-per-charisma = 3
+
+# Core p.64 / GRW p.66 (25 Karma), Core p.98 / GRW p.98 (contacts).
+[level.standard]
+starting-karma = 25
+karma-pool-max = 50
+contact-karma-per-charisma = 3
+
+[level.prime]
+starting-karma = 35
+karma-pool-max = 70
+contact-karma-per-charisma = 6
