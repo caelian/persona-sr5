@@ -575,12 +575,33 @@ fn skills(
         .child(div().font_semibold().child("Skill groups"));
     for group in &rules.skill_groups {
         let id = group.id.clone();
+        let members: Vec<&Skill> = rules
+            .skills
+            .iter()
+            .filter(|s| s.group.as_ref() == Some(&id))
+            .collect();
+        let ratings = members
+            .iter()
+            .map(|m| character.skill_rating(rules, &m.id, None));
+        let (low, high) = (
+            ratings.clone().min().unwrap_or(0),
+            ratings.max().unwrap_or(0),
+        );
+        let rating = if with_points {
+            character.group_rating(rules, &id)
+        } else {
+            low
+        };
+        // A rated group stays visible so it can be lowered; creation_report flags it.
+        if rating == 0 && !members.iter().all(|m| character.skill_available(rules, m)) {
+            continue;
+        }
         let free = character.free_group_rating(rules, &id);
         let label = name_cell(display_name(rules, "skill-groups", &id), free, cx);
         let editor = if with_points {
             stepper(
                 format!("group-{id}"),
-                character.group_rating(rules, &id),
+                rating,
                 free..=max,
                 cx,
                 move |c, rating| {
@@ -591,17 +612,7 @@ fn skills(
             .into_any_element()
         } else {
             // Point-buy has no group ratings: shift every member skill by one.
-            let members: Vec<String> = rules
-                .skills
-                .iter()
-                .filter(|s| s.group.as_ref() == Some(&id))
-                .map(|s| s.id.clone())
-                .collect();
-            let ratings = members
-                .iter()
-                .map(|m| character.skill_rating(rules, m, None));
-            let low = ratings.clone().min().unwrap_or(0);
-            let high = ratings.max().unwrap_or(0);
+            let members: Vec<String> = members.iter().map(|s| s.id.clone()).collect();
             stepper(
                 format!("group-{id}"),
                 low,
