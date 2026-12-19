@@ -332,8 +332,8 @@ impl Character {
         errors
     }
 
-    /// Creation limits for every method, the Priority letters and the point-buy
-    /// budgets.
+    /// Creation limits for every method, the Priority letters and pools, and the
+    /// point-buy budgets.
     pub fn creation_report(&self, rules: &Rules) -> CreationReport {
         let mut errors = Vec::new();
         let mut warnings = Vec::new();
@@ -459,17 +459,98 @@ impl Character {
             }
         }
 
+        let a = |attribute| u32::from(self.attributes.get(&attribute).copied().unwrap_or(0));
+        let free = (a(Attribute::Intuition) + a(Attribute::Logic))
+            * u32::from(limits.knowledge_points_per_attribute);
+        let knowledge: u32 = self.knowledge.iter().map(|k| u32::from(k.points)).sum();
+        if knowledge < free {
+            warnings.push(format!(
+                "knowledge: {} free points unspent",
+                free - knowledge
+            ));
+        }
+
+        if let Creation::Priority { priorities: p, .. } | Creation::SumToTen { priorities: p, .. } =
+            &self.creation
+        {
+            let attribute_points = |special: bool| -> u32 {
+                self.attribute_points
+                    .iter()
+                    .filter(|(a, _)| {
+                        matches!(a, Attribute::Edge | Attribute::Magic | Attribute::Resonance)
+                            == special
+                    })
+                    .map(|(_, &n)| u32::from(n))
+                    .sum()
+            };
+            // Core p.66 / GRW p.67: unspent special attribute points disappear.
+            if let Some(&available) = rules.priority[&p.metatype]
+                .special_attribute_points
+                .get(&self.metatype)
+            {
+                let used = attribute_points(true);
+                let available = u32::from(available);
+                if used > available {
+                    errors.push(format!(
+                        "special attribute points: {used} spent, {available} available"
+                    ));
+                } else if used < available {
+                    warnings.push(format!(
+                        "special attribute points: {} unspent",
+                        available - used
+                    ));
+                }
+            }
+
+            // Core p.88: group points can't raise single skills, nor skill points a
+            // bought group; it can only be broken with Karma in step seven.
+            let mut skill_points = knowledge.saturating_sub(free);
+            for pick in &self.skills {
+                skill_points += u32::from(pick.points) + u32::from(pick.specialization_points);
+                let group = rules
+                    .skills
+                    .iter()
+                    .find(|s| s.id == pick.id)
+                    .and_then(|s| s.group.as_ref())
+                    .filter(|g| self.skill_groups.get(*g).is_some_and(|&r| r > 0));
+                if let Some(group) = group
+                    && (pick.points > 0 || pick.specialization_points > 0)
+                {
+                    errors.push(format!(
+                        "{}: points can't raise the bought group `{group}`",
+                        pick.label()
+                    ));
+                }
+            }
+            let group_points = self.skill_groups.values().map(|&r| u32::from(r)).sum();
+
+            // Core p.66 / p.88, GRW p.67: every point must be spent.
+            let row = &rules.priority;
+            for (what, used, available) in [
+                (
+                    "attribute points",
+                    attribute_points(false),
+                    row[&p.attributes].attribute_points,
+                ),
+                ("skill points", skill_points, row[&p.skills].skill_points),
+                (
+                    "skill group points",
+                    group_points,
+                    row[&p.skills].skill_group_points,
+                ),
+            ] {
+                let available = u32::from(available);
+                if used != available {
+                    errors.push(format!("{what}: {used} spent, {available} available"));
+                }
+            }
+        }
+
         if matches!(self.creation, Creation::PointBuy { .. }) {
-            let a = |attribute| u32::from(self.attributes.get(&attribute).copied().unwrap_or(0));
-            let free = (a(Attribute::Intuition) + a(Attribute::Logic))
-                * u32::from(limits.knowledge_points_per_attribute);
-            let used: u32 = self.knowledge.iter().map(|k| u32::from(k.points)).sum();
-            if used > free {
+            if knowledge > free {
                 errors.push(format!(
-                    "knowledge: {used} free points used, {free} available"
+                    "knowledge: {knowledge} free points used, {free} available"
                 ));
-            } else if used < free {
-                warnings.push(format!("knowledge: {} free points unspent", free - used));
             }
 
             let rates = &rules.point_buy;
@@ -806,25 +887,33 @@ resources = "D"
 [attributes]
 body = 3
 agility = 6
-reaction = 4
-strength = 2
-willpower = 3
+reaction = 5
+strength = 4
+willpower = 5
 logic = 3
 intuition = 5
 charisma = 4
-edge = 2
+edge = 4
 
 [attribute-points]
+body = 2
 agility = 4
-reaction = 3
+reaction = 4
+strength = 3
+willpower = 4
+logic = 2
+intuition = 4
+charisma = 1
+edge = 3
 
 [skill-groups]
 athletics = 2
+stealth = 3
 
 [[skill]]
 id = "pistols"
 rating = 6
-points = 5
+points = 6
 specializations = ["semi-automatics"]
 custom-specializations = ["Ares Predator"]
 specialization-points = 1
@@ -833,6 +922,32 @@ specialization-points = 1
 id = "exotic-ranged-weapon"
 detail = "Grapple gun"
 rating = 1
+points = 1
+
+[[skill]]
+id = "perception"
+rating = 6
+points = 6
+
+[[skill]]
+id = "etiquette"
+rating = 6
+points = 6
+
+[[skill]]
+id = "con"
+rating = 6
+points = 6
+
+[[skill]]
+id = "first-aid"
+rating = 5
+points = 5
+
+[[skill]]
+id = "unarmed-combat"
+rating = 5
+points = 5
 
 [[knowledge]]
 name = "English"
@@ -842,8 +957,20 @@ native = true
 [[knowledge]]
 name = "Seattle gangs"
 kind = "street"
-rating = 3
-points = 3
+rating = 4
+points = 4
+
+[[knowledge]]
+name = "Japanese"
+kind = "language"
+rating = 6
+points = 6
+
+[[knowledge]]
+name = "Elven wine"
+kind = "interest"
+rating = 6
+points = 6
 
 [[contact]]
 name = "Fixer"
@@ -927,7 +1054,7 @@ rating = 2
             "unknown field `magics`",
         );
         assert_rejected(
-            &PRIORITY.replace("edge = 2", "luck = 2"),
+            &PRIORITY.replace("edge = 4", "luck = 2"),
             "unknown variant `luck`",
         );
         assert_rejected(
@@ -988,11 +1115,11 @@ rating = 2
     #[test]
     fn check_attributes() {
         let rules = rules();
-        assert_check(&rules, "edge = 2\n", "", "Edge: missing");
+        assert_check(&rules, "edge = 4\n", "", "Edge: missing");
         assert_check(
             &rules,
-            "edge = 2",
-            "edge = 2\nmagic = 3",
+            "edge = 4",
+            "edge = 4\nmagic = 3",
             "Magic: magic and resonance",
         );
         assert_check(
@@ -1040,8 +1167,8 @@ rating = 2
         );
         assert_check(
             &rules,
-            "points = 5",
-            "points = 7",
+            "rating = 6\npoints = 6",
+            "rating = 6\npoints = 7",
             "skill `pistols`: more points than ranks",
         );
         assert_check(
@@ -1083,14 +1210,14 @@ rating = 2
         );
         assert_check(
             &rules,
-            "rating = 3\npoints = 3",
-            "points = 3",
+            "rating = 4\npoints = 4",
+            "points = 4",
             "Seattle gangs`: needs a rating",
         );
         assert_check(
             &rules,
-            "rating = 3\npoints = 3",
-            "rating = 2\npoints = 3",
+            "rating = 4\npoints = 4",
+            "rating = 2\npoints = 4",
             "more points than ranks",
         );
     }
@@ -1205,7 +1332,7 @@ rating = 2
         assert_creation(&rules, body_agility, "body = 6\nagility = 7", two);
         assert_creation(&rules, body_agility, "body = 6\nagility = 8", two);
         assert_eq!(
-            creation_errors(&rules, "charisma = 4\nedge = 2", "charisma = 8\nedge = 6"),
+            creation_errors(&rules, "charisma = 4\nedge = 4", "charisma = 8\nedge = 6"),
             Vec::<String>::new()
         );
     }
@@ -1388,20 +1515,99 @@ rating = 2
         // C A E B D = 2 + 4 + 0 + 3 + 1.
         assert_eq!(report("", ""), CreationReport::default());
         assert_eq!(
-            report("skills = \"B\"", "skills = \"A\"").errors,
+            report("resources = \"D\"", "resources = \"C\"").errors,
             ["Sum to Ten: 11 points spent, 10 available"]
         );
-        // Letters repeat freely: C A E C E = 8.
-        let repeated = report(
-            "skills = \"B\"\nresources = \"D\"",
-            "skills = \"C\"\nresources = \"E\"",
-        );
+        // Letters repeat freely: C A E B E = 9.
+        let repeated = report("resources = \"D\"", "resources = \"E\"");
         assert_eq!(
             repeated,
             CreationReport {
                 errors: vec![],
-                warnings: vec!["Sum to Ten: 2 points unspent".to_owned()],
+                warnings: vec!["Sum to Ten: 1 points unspent".to_owned()],
             }
+        );
+    }
+
+    #[test]
+    fn creation_priority_pools() {
+        let rules = rules();
+        let report = |edits: &[(&str, &str)]| {
+            let mut text = PRIORITY.to_owned();
+            for (from, to) in edits {
+                assert!(text.contains(from), "no `{from}` in the fixture");
+                text = text.replacen(from, to, 1);
+            }
+            Character::from_toml(&text).unwrap().creation_report(&rules)
+        };
+        let errors = |edits: &[(&str, &str)]| report(edits).errors;
+        let unarmed = "id = \"unarmed-combat\"\nrating = 5\npoints = 5";
+        let unarmed_3 = "id = \"unarmed-combat\"\nrating = 5\npoints = 4";
+        let gangs = "rating = 4\npoints = 4";
+
+        // Elf at metatype C: 3 special attribute points.
+        assert_eq!(
+            report(&[("edge = 3\n", "edge = 1\n")]),
+            CreationReport {
+                errors: vec![],
+                warnings: vec!["special attribute points: 2 unspent".to_owned()],
+            }
+        );
+        assert_eq!(
+            errors(&[
+                ("charisma = 4\nedge = 4", "charisma = 4\nedge = 5"),
+                ("edge = 3\n", "edge = 4\n"),
+            ]),
+            ["special attribute points: 4 spent, 3 available"]
+        );
+        assert_eq!(
+            errors(&[("charisma = 1\n", "")]),
+            ["attribute points: 23 spent, 24 available"]
+        );
+        assert_eq!(
+            errors(&[(unarmed, unarmed_3)]),
+            ["skill points: 35 spent, 36 available"]
+        );
+        assert_eq!(
+            errors(&[("stealth = 3", "stealth = 2")]),
+            ["skill group points: 4 spent, 5 available"]
+        );
+
+        // Free knowledge points (INT 5 + LOG 3) x 2 = 16; more come from skill points.
+        assert_eq!(
+            report(&[(gangs, "rating = 5\npoints = 5"), (unarmed, unarmed_3)]),
+            CreationReport::default()
+        );
+        assert_eq!(
+            errors(&[(gangs, "rating = 5\npoints = 5")]),
+            ["skill points: 37 spent, 36 available"]
+        );
+        assert_eq!(
+            report(&[(
+                "rating = 6\npoints = 6\n\n[[contact]]",
+                "rating = 5\npoints = 5\n\n[[contact]]"
+            )])
+            .warnings,
+            ["knowledge: 1 free points unspent"]
+        );
+
+        // Core p.88-89: a bought group is not broken with points.
+        let gymnastics = |pick: &str| {
+            errors(&[
+                (unarmed, unarmed_3),
+                (
+                    "[[knowledge]]",
+                    &format!("[[skill]]\nid = \"gymnastics\"\n{pick}\n\n[[knowledge]]"),
+                ),
+            ])
+        };
+        let broken = ["skill `gymnastics`: points can't raise the bought group `athletics`"];
+        assert_eq!(gymnastics("rating = 3\npoints = 1"), broken);
+        assert_eq!(
+            gymnastics(
+                "rating = 2\ncustom-specializations = [\"Parkour\"]\nspecialization-points = 1"
+            ),
+            broken
         );
     }
 
@@ -1441,8 +1647,9 @@ rating = 2
             character.karma(&rules),
             Karma {
                 metatype: 0,
-                attributes: 185,
-                active_skills: 14,
+                attributes: 0,
+                active_skills: 0,
+                // Pistols' second specialization.
                 specializations: 7,
                 knowledge: 0,
                 contacts: 6,
