@@ -72,6 +72,9 @@ pub struct MagicType {
     pub id: String,
     /// Magic or Resonance.
     pub attribute: Attribute,
+    /// Skill groups of which the character picks one; empty = no aspect.
+    #[serde(default)]
+    pub aspects: Vec<String>,
 }
 
 /// Natural minimum and maximum; augmented limits are derived.
@@ -219,6 +222,8 @@ pub struct PointBuy {
     pub knowledge_skill: u16,
     pub specialization: u16,
     pub contact_karma_per_charisma: u16,
+    /// Magic or Resonance a magic type starts with.
+    pub magic_type_rating: u8,
     /// Metatype id -> Karma.
     pub metatype_karma: BTreeMap<String, u16>,
     /// Magic type id -> Karma.
@@ -238,6 +243,8 @@ pub struct CreationRules {
     /// Free knowledge points per point of Intuition + Logic.
     pub knowledge_points_per_attribute: u16,
     pub native_languages: u8,
+    /// Magic and Resonance at creation, before effects.
+    pub magic_max: u8,
     pub sum_to_ten_total: u8,
     /// Priority and Sum to Ten only.
     pub level: BTreeMap<Level, LevelRules>,
@@ -578,6 +585,11 @@ impl Rules {
                     "`attribute` is not magic or resonance",
                 ));
             }
+            let mut problems = Vec::new();
+            for group in &m.aspects {
+                require(&index, "skill-groups", group, &mut problems);
+            }
+            report(errors, "magic-types.toml", &m.id, problems);
             if !self
                 .priority
                 .values()
@@ -875,6 +887,10 @@ mod tests {
         let technomancer = find(&rules.magic_types, "technomancer");
         assert_eq!(technomancer.attribute, Attribute::Resonance);
         assert_eq!(point_buy.magic_type_karma["mystic-adept"], 35);
+        assert_eq!(point_buy.magic_type_rating, 1);
+        let aspects = &find(&rules.magic_types, "aspected-magician").aspects;
+        assert_eq!(aspects, &["sorcery", "conjuring", "enchanting"]);
+        assert_eq!(rules.creation.magic_max, 6);
         let aspected = &rules.texts["de"]["magic-types"]["aspected-magician"];
         assert_eq!(aspected.name, "Aspektzauberer");
         assert_eq!(rules.creation.active_skill_max, 6);
@@ -1189,6 +1205,19 @@ mod tests {
             "magic-types.toml",
             Some("technomancer"),
             "not magic or resonance",
+        );
+    }
+
+    #[test]
+    fn magic_type_with_unknown_aspect() {
+        let mut files = data();
+        let text = files["magic-types.toml"].replace("\"enchanting\"", "\"nope\"");
+        files.insert("magic-types.toml".into(), text);
+        assert_error(
+            files,
+            "magic-types.toml",
+            Some("aspected-magician"),
+            "`nope` not found in skill-groups",
         );
     }
 

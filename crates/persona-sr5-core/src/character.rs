@@ -16,6 +16,9 @@ pub struct Character {
     pub name: String,
     pub metatype: String,
     pub creation: Creation,
+    /// Absent for a mundane character.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub magic: Option<Magic>,
     /// Final natural ratings.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub attributes: BTreeMap<Attribute, u8>,
@@ -53,6 +56,16 @@ pub enum Creation {
         level: Option<Level>,
         priorities: Priorities,
     },
+}
+
+#[derive(Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Magic {
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// The skill group an aspected magician uses.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub aspect: Option<String>,
 }
 
 /// Play level; absent means standard.
@@ -183,10 +196,47 @@ impl Character {
         if metatype.is_none() {
             errors.push(format!("unknown metatype `{}`", self.metatype));
         }
-        for attribute in self.attributes.keys().chain(self.attribute_points.keys()) {
-            if matches!(attribute, Attribute::Magic | Attribute::Resonance) {
+        match &self.magic {
+            None => {
+                for attribute in self.attributes.keys().chain(self.attribute_points.keys()) {
+                    if matches!(attribute, Attribute::Magic | Attribute::Resonance) {
+                        errors.push(format!("{attribute:?}: needs a magic type"));
+                    }
+                }
+            }
+            Some(magic) => match rules.magic_types.iter().find(|t| t.id == magic.kind) {
+                None => errors.push(format!("unknown magic type `{}`", magic.kind)),
+                Some(kind) => {
+                    let name = format!("magic type `{}`", kind.id);
+                    match &magic.aspect {
+                        None if !kind.aspects.is_empty() => {
+                            errors.push(format!("{name}: needs an aspect"));
+                        }
+                        Some(a) if !kind.aspects.contains(a) => {
+                            errors.push(format!("{name}: cannot take aspect `{a}`"));
+                        }
+                        _ => {}
+                    }
+                    if !self.attributes.contains_key(&kind.attribute) {
+                        errors.push(format!("{:?}: missing", kind.attribute));
+                    }
+                    for other in [Attribute::Magic, Attribute::Resonance] {
+                        if other != kind.attribute
+                            && (self.attributes.contains_key(&other)
+                                || self.attribute_points.contains_key(&other))
+                        {
+                            errors.push(format!("{other:?}: not with {name}"));
+                        }
+                    }
+                }
+            },
+        }
+        if let Some((attribute, start)) = self.magic_start(rules) {
+            let rating = self.attributes.get(&attribute).copied().unwrap_or(0);
+            let points = self.attribute_points.get(&attribute).copied().unwrap_or(0);
+            if points > rating.saturating_sub(start) {
                 errors.push(format!(
-                    "{attribute:?}: magic and resonance are not supported yet"
+                    "{attribute:?}: more points than ranks above the starting rating"
                 ));
             }
         }
@@ -394,17 +444,30 @@ impl Character {
                     self.metatype, p.metatype
                 ));
             }
-            if p.magic != Priority::E {
-                errors.push("magic and resonance are not supported yet".to_owned());
+            let options = &rules.priority[&p.magic].magic;
+            match &self.magic {
+                Some(m)
+                    if rules.magic_types.iter().any(|t| t.id == m.kind)
+                        && !options.contains_key(&m.kind) =>
+                {
+                    errors.push(format!(
+                        "magic type `{}`: not available at priority {:?}",
+                        m.kind, p.magic
+                    ));
+                }
+                None if !options.is_empty() => {
+                    warnings.push(format!(
+                        "magic priority {:?}: no magic type chosen",
+                        p.magic
+                    ));
+                }
+                _ => {}
             }
         }
 
         if let Some(metatype) = rules.metatypes.iter().find(|m| m.id == self.metatype) {
             let mut at_max = Vec::new();
-            for attribute in NATURAL {
-                let Some(&rating) = self.attributes.get(&attribute) else {
-                    continue;
-                };
+            for (&attribute, &rating) in &self.attributes {
                 if let Some(max) = self.attribute_max(rules, attribute)
                     && rating > max
                 {
@@ -412,8 +475,11 @@ impl Character {
                 }
                 // Measured against the metatype maximum: GRW p.101 counts one
                 // above it with Exceptional Attribute as at the maximum too.
-                let natural = metatype.attributes.get(attribute).unwrap().max;
-                if attribute != Attribute::Edge && rating >= natural {
+                // Magic and Resonance have none and are exempt (Core p.66 / GRW p.67).
+                if let Some(natural) = metatype.attributes.get(attribute)
+                    && attribute != Attribute::Edge
+                    && rating >= natural.max
+                {
                     at_max.push(format!("{attribute:?}"));
                 }
             }
@@ -423,6 +489,13 @@ impl Character {
                     at_max.join(", ")
                 ));
             }
+        }
+        // GRW p.66 starts at the priority rating, Core p.65 at 0; DE wins.
+        if let Some((attribute, start)) = self.magic_start(rules)
+            && let Some(&rating) = self.attributes.get(&attribute)
+            && rating < start
+        {
+            errors.push(format!("{attribute:?}: below starting rating {start}"));
         }
 
         // ponytail: no Aptitude 7 until the quality's skill pick is typed (stage 8).
@@ -655,6 +728,7 @@ impl Character {
         // ponytail: gear Karma joins the sum in stage 9.
         let spent = i64::from(
             karma.metatype
+                + karma.magic_type
                 + karma.attributes
                 + karma.active_skills
                 + karma.specializations
@@ -902,6 +976,11 @@ impl Character {
                 .get(&self.metatype)
                 .copied()
                 .map_or(0, u32::from);
+            karma.magic_type = self
+                .magic
+                .as_ref()
+                .and_then(|m| rates.magic_type_karma.get(&m.kind))
+                .map_or(0, |&k| u32::from(k));
         }
 
         for &attribute in self.attributes.keys() {
@@ -997,23 +1076,41 @@ impl Character {
         }
     }
 
-    /// Karma for one attribute's ranks above metatype minimum plus points.
+    /// Karma for one attribute's ranks above its start plus points. The start is
+    /// the metatype minimum, or the magic type's rating for Magic and Resonance.
     pub fn attribute_karma(&self, rules: &Rules, attribute: Attribute) -> u32 {
-        let Some(range) = rules
-            .metatypes
-            .iter()
-            .find(|m| m.id == self.metatype)
-            .and_then(|m| m.attributes.get(attribute))
-        else {
-            return 0;
+        let start = match self.magic_start(rules) {
+            Some((a, start)) if a == attribute => Some(start),
+            _ => rules
+                .metatypes
+                .iter()
+                .find(|m| m.id == self.metatype)
+                .and_then(|m| m.attributes.get(attribute))
+                .map(|range| range.min),
         };
+        let Some(start) = start else { return 0 };
         let rating = self.attributes.get(&attribute).copied().unwrap_or(0);
         let points = self.attribute_points.get(&attribute).copied().unwrap_or(0);
         steps(
-            range.min.saturating_add(points),
+            start.saturating_add(points),
             rating,
             rules.point_buy.attribute,
         )
+    }
+
+    /// The magic type's attribute and the rating it starts with: the Priority
+    /// option's, or the point-buy one. `None` if mundane, or the type is unknown
+    /// or not available at the magic priority.
+    fn magic_start(&self, rules: &Rules) -> Option<(Attribute, u8)> {
+        let magic = self.magic.as_ref()?;
+        let kind = rules.magic_types.iter().find(|t| t.id == magic.kind)?;
+        let start = match &self.creation {
+            Creation::PointBuy { .. } => rules.point_buy.magic_type_rating,
+            Creation::Priority { priorities: p, .. } | Creation::SumToTen { priorities: p, .. } => {
+                rules.priority[&p.magic].magic.get(&kind.id)?.rating
+            }
+        };
+        Some((kind.attribute, start))
     }
 
     /// Group ratings count for members that are not listed.
@@ -1035,11 +1132,14 @@ impl Character {
             .unwrap_or(0)
     }
 
-    /// Natural maximum after metatype and quality effects; `None` for an unknown
-    /// metatype and for Magic and Resonance (stage 8).
+    /// Natural maximum after metatype and quality effects, for Magic and Resonance
+    /// the creation maximum; `None` for an unknown metatype.
     pub fn attribute_max(&self, rules: &Rules, attribute: Attribute) -> Option<u8> {
         let metatype = rules.metatypes.iter().find(|m| m.id == self.metatype)?;
-        let base = metatype.attributes.get(attribute)?.max;
+        let base = match attribute {
+            Attribute::Magic | Attribute::Resonance => rules.creation.magic_max,
+            _ => metatype.attributes.get(attribute)?.max,
+        };
         let bonus = self.modifier(rules, |stat, chosen| match stat {
             Stat::AttributeMax(AttributeRef::Fixed(a)) => *a == attribute,
             Stat::AttributeMax(AttributeRef::Chosen) => chosen == Some(attribute),
@@ -1176,6 +1276,8 @@ pub struct Pool {
 pub struct Karma {
     /// Point-buy only.
     pub metatype: u32,
+    /// Point-buy only: the magic type's quality.
+    pub magic_type: u32,
     pub attributes: u32,
     pub active_skills: u32,
     pub specializations: u32,
@@ -1395,9 +1497,24 @@ id = "high-pain-tolerance"
 rating = 2
 "#;
 
+    /// `text` with a `[magic]` table and extra attribute lines after Edge.
+    fn magical(text: &str, magic: &str, attributes: &str) -> String {
+        let table = format!("\n[magic]\n{magic}\n\n[attributes]\n");
+        assert!(text.contains("\n[attributes]\n"), "no attributes in {text}");
+        let edge = text.find("\nedge = ").expect("an Edge rating") + 1;
+        let edge = edge + text[edge..].find('\n').unwrap() + 1;
+        let text = format!("{}{attributes}{}", &text[..edge], &text[edge..]);
+        text.replacen("\n[attributes]\n", &table, 1)
+    }
+
     #[test]
     fn round_trips_byte_identical() {
-        for text in [PRIORITY, POINT_BUY] {
+        let aspected = magical(
+            PRIORITY,
+            "type = \"aspected-magician\"\naspect = \"sorcery\"",
+            "magic = 2\n",
+        );
+        for text in [PRIORITY, POINT_BUY, &aspected] {
             let character = Character::from_toml(text).unwrap();
             assert_eq!(character.to_toml().unwrap(), text);
         }
@@ -1517,7 +1634,7 @@ rating = 2
             &rules,
             "edge = 4",
             "edge = 4\nmagic = 3",
-            "Magic: magic and resonance",
+            "Magic: needs a magic type",
         );
         assert_check(
             &rules,
@@ -1530,6 +1647,47 @@ rating = 2
             "agility = 4",
             "agility = 5",
             "Agility: more points than ranks",
+        );
+    }
+
+    #[test]
+    fn check_magic() {
+        let rules = rules();
+        let errors = |magic, attributes| {
+            Character::from_toml(&magical(PRIORITY, magic, attributes))
+                .unwrap()
+                .check(&rules)
+        };
+        assert_eq!(
+            errors("type = \"adept\"", "magic = 6\n"),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            errors("type = \"shaman\"", ""),
+            ["unknown magic type `shaman`"]
+        );
+        assert_eq!(
+            errors("type = \"aspected-magician\"", "magic = 2\n"),
+            ["magic type `aspected-magician`: needs an aspect"]
+        );
+        assert_eq!(
+            errors("type = \"adept\"\naspect = \"sorcery\"", "magic = 6\n"),
+            ["magic type `adept`: cannot take aspect `sorcery`"]
+        );
+        assert_eq!(
+            errors("type = \"magician\"", "resonance = 3\n"),
+            [
+                "Magic: missing",
+                "Resonance: not with magic type `magician`"
+            ]
+        );
+        // Adept at B starts at Magic 6; elf C has 3 special attribute points.
+        let adept_b = magical(PRIORITY, "type = \"adept\"", "magic = 6\n")
+            .replacen("magic = \"E\"", "magic = \"B\"", 1)
+            .replacen("edge = 3\n", "edge = 2\nmagic = 1\n", 1);
+        assert_eq!(
+            Character::from_toml(&adept_b).unwrap().check(&rules),
+            ["Magic: more points than ranks above the starting rating"]
         );
     }
 
@@ -1974,11 +2132,107 @@ rating = 2
             "metatype = \"E\"",
             "metatype `elf`: not available at priority E",
         );
-        assert_creation(
-            &rules,
+    }
+
+    /// `PRIORITY` as an adept at magic B with `magic`, skills dropped to E.
+    fn adept_report(rules: &Rules, magic: &str, edits: &[(&str, &str)]) -> CreationReport {
+        let mut text = magical(PRIORITY, "type = \"adept\"", &format!("magic = {magic}\n"))
+            .replacen("magic = \"E\"", "magic = \"B\"", 1)
+            .replacen("skills = \"B\"", "skills = \"E\"", 1);
+        for (from, to) in edits {
+            assert!(text.contains(from), "no `{from}` in the fixture");
+            text = text.replacen(from, to, 1);
+        }
+        Character::from_toml(&text).unwrap().creation_report(rules)
+    }
+
+    #[test]
+    fn creation_magic_priority() {
+        let rules = rules();
+        let magic_errors = |report: CreationReport| -> Vec<String> {
+            let magic = |e: &&String| e.contains("Magic") || e.contains("magic");
+            report.errors.iter().filter(magic).cloned().collect()
+        };
+        assert_eq!(
+            magic_errors(adept_report(&rules, "6", &[])),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            magic_errors(adept_report(&rules, "7", &[])),
+            ["Magic: above maximum 6"]
+        );
+        let exceptional = [("attribute = \"agility\"", "attribute = \"magic\"")];
+        assert_eq!(
+            magic_errors(adept_report(&rules, "7", &exceptional)),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            magic_errors(adept_report(&rules, "5", &[])),
+            ["Magic: below starting rating 6"]
+        );
+        // Magic at its maximum does not count toward the one-at-maximum rule.
+        let agility_max = [("agility = 6", "agility = 7")];
+        let report = adept_report(&rules, "6", &agility_max);
+        assert!(!report.errors.iter().any(|e| e.contains("natural maximum")));
+        assert_eq!(
+            magic_errors(adept_report(
+                &rules,
+                "6",
+                &[("magic = \"B\"", "magic = \"E\"")]
+            )),
+            ["magic type `adept`: not available at priority E"]
+        );
+        // Only the free ranks: a magic rating at its start costs nothing.
+        let text = magical(PRIORITY, "type = \"adept\"", "magic = 6\n").replacen(
             "magic = \"E\"",
-            "magic = \"D\"",
-            "magic and resonance are not supported yet",
+            "magic = \"B\"",
+            1,
+        );
+        let character = Character::from_toml(&text).unwrap();
+        assert_eq!(character.attribute_karma(&rules, Attribute::Magic), 0);
+
+        let mundane = priority_report(&rules, &[("magic = \"E\"", "magic = \"D\"")]);
+        assert!(
+            mundane
+                .warnings
+                .contains(&"magic priority D: no magic type chosen".to_owned()),
+            "{mundane:#?}"
+        );
+    }
+
+    #[test]
+    fn creation_technomancer_point_buy() {
+        let rules = rules();
+        let techno = |resonance: &str| {
+            let text = magical(
+                BRICK,
+                "type = \"technomancer\"",
+                &format!("resonance = {resonance}\n"),
+            );
+            Character::from_toml(&text).unwrap()
+        };
+        let character = techno("3");
+        assert_eq!(character.check(&rules), Vec::<String>::new());
+        let karma = character.karma(&rules);
+        // Resonance 1 -> 3: 5 x (2 + 3).
+        assert_eq!((karma.magic_type, karma.attributes), (15, 75 + 25));
+        assert_eq!(
+            character.creation_report(&rules),
+            CreationReport {
+                errors: vec![],
+                warnings: vec![
+                    "free knowledge points: 4 unspent".to_owned(),
+                    "Karma: 475 unspent, lost after creation".to_owned(),
+                ],
+            }
+        );
+        assert_eq!(
+            techno("7").creation_report(&rules).errors,
+            ["Resonance: above maximum 6"]
+        );
+        assert_eq!(
+            techno("0").creation_report(&rules).errors,
+            ["Resonance: below starting rating 1"]
         );
     }
 
@@ -2197,7 +2451,7 @@ rating = 2
         assert_eq!(max(&character, Attribute::Agility), Some(8));
         assert_eq!(max(&character, Attribute::Body), Some(6));
         assert_eq!(max(&character, Attribute::Edge), Some(6));
-        assert_eq!(max(&character, Attribute::Magic), None);
+        assert_eq!(max(&character, Attribute::Magic), Some(6));
 
         let lucky =
             Character::from_toml(&POINT_BUY.replace("high-pain-tolerance", "lucky")).unwrap();
@@ -2213,6 +2467,7 @@ rating = 2
             character.karma(&rules),
             Karma {
                 metatype: 0,
+                magic_type: 0,
                 attributes: 0,
                 active_skills: 0,
                 // Perception's, bought with Karma.
@@ -2294,6 +2549,7 @@ parts = [1, 0]
             character.karma(&rules),
             Karma {
                 metatype: 90,
+                magic_type: 0,
                 attributes: 75,
                 // Group 5 x (1..=5) = 75, Automatics 12, Unarmed Combat 6.
                 active_skills: 93,

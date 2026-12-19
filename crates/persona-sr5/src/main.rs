@@ -63,6 +63,7 @@ impl Persona {
             name: "New character".into(),
             metatype: human.id.clone(),
             creation: Creation::PointBuy { level: None },
+            magic: None,
             attributes,
             attribute_points: BTreeMap::new(),
             skill_groups: BTreeMap::new(),

@@ -13,6 +13,9 @@ karma-carry-over-max = 7
 knowledge-points-per-attribute = 2
 # Free native languages; Bilingual adds one. Core p.89 + p.91 / GRW p.75.
 native-languages = 1
+# Magic and Resonance; 7 with Exceptional Attribute, and not subject to the
+# one-attribute-at-maximum rule. Core p.66 / GRW p.67.
+magic-max = 6
 # Priority points to spend under Sum to Ten; RF p.62 / SL-DE p.146.
 sum-to-ten-total = 10
 

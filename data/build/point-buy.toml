@@ -19,6 +19,9 @@ knowledge-skill = 1
 specialization = 7
 # Free contact Karma: Charisma x this (SL-DE p.148 -> SR5 p.98).
 contact-karma-per-charisma = 3
+# Magic or Resonance that a magic type's quality starts with (RF p.64-65,
+# SL-DE p.148-149).
+magic-type-rating = 1
 
 [metatype-karma]
 human = 0
