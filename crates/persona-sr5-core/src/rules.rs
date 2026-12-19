@@ -1,9 +1,12 @@
 //! Rules data as authored in `data/`. Names and book references live in the
 //! per-language files under `data/lang/<language>/`, keyed by entry id.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
+use std::{fmt, fs, io};
 
 use serde::Deserialize;
+use serde::de::DeserializeOwned;
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -169,27 +172,356 @@ pub struct Source {
     pub page: Option<u16>,
 }
 
+/// All rules data from one data directory, checked for consistency.
+#[derive(Debug)]
+pub struct Rules {
+    pub books: Vec<Book>,
+    pub metatypes: Vec<Metatype>,
+    pub skill_groups: Vec<SkillGroup>,
+    pub skills: Vec<Skill>,
+    pub qualities: Vec<Quality>,
+    /// Language -> category (file stem) -> entry id -> text.
+    pub texts: BTreeMap<String, BTreeMap<String, BTreeMap<String, Text>>>,
+}
+
+/// A defect in the data; `file` is relative to the data directory.
+#[derive(Debug)]
+pub struct LoadError {
+    pub file: String,
+    pub id: Option<String>,
+    pub message: String,
+}
+
+impl LoadError {
+    fn new(file: &str, id: Option<&str>, message: impl Into<String>) -> Self {
+        Self {
+            file: file.to_owned(),
+            id: id.map(str::to_owned),
+            message: message.into(),
+        }
+    }
+}
+
+impl fmt::Display for LoadError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match &self.id {
+            Some(id) => write!(f, "{}: {id}: {}", self.file, self.message),
+            None => write!(f, "{}: {}", self.file, self.message),
+        }
+    }
+}
+
+const CATEGORIES: [&str; 4] = ["metatypes", "skill-groups", "skills", "qualities"];
+
+/// (category, id) -> specialization ids.
+type Index<'a> = BTreeMap<(&'a str, &'a str), &'a [String]>;
+
+impl Rules {
+    pub fn load(dir: &Path) -> Result<Rules, Vec<LoadError>> {
+        let mut files = BTreeMap::new();
+        read_tree(dir, "", &mut files).map_err(|e| {
+            vec![LoadError::new(
+                &dir.display().to_string(),
+                None,
+                e.to_string(),
+            )]
+        })?;
+        Self::from_files(files)
+    }
+
+    /// `files` maps paths relative to the data directory, `/`-separated, to contents.
+    fn from_files(mut files: BTreeMap<String, String>) -> Result<Rules, Vec<LoadError>> {
+        let mut errors = Vec::new();
+        let mut rules = Rules {
+            books: list(&mut files, "books.toml", "book", &mut errors),
+            metatypes: list(&mut files, "metatypes.toml", "metatype", &mut errors),
+            skill_groups: list(&mut files, "skill-groups.toml", "skill-group", &mut errors),
+            skills: list(&mut files, "skills.toml", "skill", &mut errors),
+            qualities: list(&mut files, "qualities.toml", "quality", &mut errors),
+            texts: BTreeMap::new(),
+        };
+        for (file, content) in &files {
+            let text_file = match file.split('/').collect::<Vec<_>>()[..] {
+                ["lang", lang, name] => name
+                    .strip_suffix(".toml")
+                    .filter(|c| CATEGORIES.contains(c))
+                    .map(|c| (lang, c)),
+                _ => None,
+            };
+            let Some((lang, category)) = text_file else {
+                errors.push(LoadError::new(file, None, "unknown file"));
+                continue;
+            };
+            let categories = rules.texts.entry(lang.to_owned()).or_default();
+            match toml::from_str(content) {
+                Ok(entries) => {
+                    categories.insert(category.to_owned(), entries);
+                }
+                Err(e) => errors.push(LoadError::new(file, None, e.to_string())),
+            }
+        }
+        rules.check(&mut errors);
+        if errors.is_empty() {
+            Ok(rules)
+        } else {
+            Err(errors)
+        }
+    }
+
+    /// Entries and specializations without text in `lang`; English must have none.
+    pub fn missing_text(&self, lang: &str) -> Vec<LoadError> {
+        let texts = self.texts.get(lang);
+        let mut missing = Vec::new();
+        for ((category, id), specializations) in self.index() {
+            let file = format!("lang/{lang}/{category}.toml");
+            match texts.and_then(|t| t.get(category)).and_then(|t| t.get(id)) {
+                None => missing.push(LoadError::new(&file, Some(id), "missing text")),
+                Some(text) => {
+                    for s in specializations {
+                        if !text.specializations.contains_key(s) {
+                            let message = format!("missing specialization `{s}`");
+                            missing.push(LoadError::new(&file, Some(id), message));
+                        }
+                    }
+                }
+            }
+        }
+        missing
+    }
+
+    fn index(&self) -> Index<'_> {
+        let none: &[String] = &[];
+        let metatypes = self.metatypes.iter().map(|m| (("metatypes", &*m.id), none));
+        let groups = self
+            .skill_groups
+            .iter()
+            .map(|g| (("skill-groups", &*g.id), none));
+        let skills = self
+            .skills
+            .iter()
+            .map(|s| (("skills", &*s.id), &*s.specializations));
+        let qualities = self.qualities.iter().map(|q| (("qualities", &*q.id), none));
+        metatypes
+            .chain(groups)
+            .chain(skills)
+            .chain(qualities)
+            .collect()
+    }
+
+    fn check(&self, errors: &mut Vec<LoadError>) {
+        for book in &self.books {
+            if !self.texts.contains_key(&book.language) {
+                let message = format!("language `{0}` has no lang/{0} directory", book.language);
+                errors.push(LoadError::new("books.toml", Some(&book.id), message));
+            }
+        }
+        if self.texts.contains_key("en") {
+            errors.extend(self.missing_text("en"));
+        } else {
+            errors.push(LoadError::new(
+                "lang/en",
+                None,
+                "English texts are required",
+            ));
+        }
+
+        let index = self.index();
+        for skill in &self.skills {
+            let mut problems = Vec::new();
+            if let Some(group) = &skill.group {
+                require(&index, "skill-groups", group, &mut problems);
+            }
+            report(errors, "skills.toml", &skill.id, problems);
+        }
+        let metatypes = self
+            .metatypes
+            .iter()
+            .map(|m| ("metatypes.toml", &m.id, &m.effects, None));
+        let qualities = self
+            .qualities
+            .iter()
+            .map(|q| ("qualities.toml", &q.id, &q.effects, q.requires.as_ref()));
+        for (file, id, effects, requires) in metatypes.chain(qualities) {
+            let mut problems = Vec::new();
+            effect_problems(effects, false, &index, &mut problems);
+            if let Some(requires) = requires {
+                requirement_problems(requires, &index, &mut problems);
+            }
+            report(errors, file, id, problems);
+        }
+
+        for (lang, categories) in &self.texts {
+            for (category, entries) in categories {
+                let file = format!("lang/{lang}/{category}.toml");
+                for (id, text) in entries {
+                    let mut problems = Vec::new();
+                    match index.get(&(category.as_str(), id.as_str())) {
+                        None => problems.push(format!("`{id}` not found in {category}")),
+                        Some(specializations) => {
+                            for s in text.specializations.keys() {
+                                if !specializations.contains(s) {
+                                    problems.push(format!("unknown specialization `{s}`"));
+                                }
+                            }
+                        }
+                    }
+                    let book = &text.source.book;
+                    match self.books.iter().find(|b| b.id == *book) {
+                        None => problems.push(format!("unknown book `{book}`")),
+                        Some(b) if b.language != *lang => {
+                            problems.push(format!("book `{book}` is in `{}`", b.language));
+                        }
+                        Some(_) => {}
+                    }
+                    report(errors, &file, id, problems);
+                }
+            }
+        }
+    }
+}
+
+fn report(errors: &mut Vec<LoadError>, file: &str, id: &str, problems: Vec<String>) {
+    errors.extend(
+        problems
+            .into_iter()
+            .map(|p| LoadError::new(file, Some(id), p)),
+    );
+}
+
+fn require(index: &Index, category: &str, id: &str, problems: &mut Vec<String>) {
+    if !index.contains_key(&(category, id)) {
+        problems.push(format!("`{id}` not found in {category}"));
+    }
+}
+
+fn effect_problems(effects: &[Effect], in_choose: bool, index: &Index, problems: &mut Vec<String>) {
+    for effect in effects {
+        match effect {
+            Effect::Grant { quality } => require(index, "qualities", quality, problems),
+            Effect::Modify {
+                stat: Stat::AttributeMax(AttributeRef::Chosen),
+                ..
+            } if !in_choose => problems.push("`chosen` outside `choose`".to_owned()),
+            Effect::Modify { .. } => {}
+            Effect::Choose { attribute, then } => {
+                if attribute.is_empty() {
+                    problems.push("`choose` lists no attributes".to_owned());
+                }
+                effect_problems(then, true, index, problems);
+            }
+        }
+    }
+}
+
+fn requirement_problems(requirement: &Requirement, index: &Index, problems: &mut Vec<String>) {
+    match requirement {
+        Requirement::All(all) | Requirement::Any(all) => {
+            for r in all {
+                requirement_problems(r, index, problems);
+            }
+        }
+        Requirement::Not(r) => requirement_problems(r, index, problems),
+        Requirement::Quality(id) => require(index, "qualities", id, problems),
+        Requirement::Metatype(id) => require(index, "metatypes", id, problems),
+    }
+}
+
+trait HasId {
+    fn id(&self) -> &str;
+}
+
+macro_rules! has_id {
+    ($($t:ty),*) => {
+        $(impl HasId for $t {
+            fn id(&self) -> &str {
+                &self.id
+            }
+        })*
+    };
+}
+
+has_id!(Book, Metatype, SkillGroup, Skill, Quality);
+
+/// Parses `file`, which must hold only `[[key]]` tables with unique ids.
+fn list<T: DeserializeOwned + HasId>(
+    files: &mut BTreeMap<String, String>,
+    file: &str,
+    key: &str,
+    errors: &mut Vec<LoadError>,
+) -> Vec<T> {
+    let Some(content) = files.remove(file) else {
+        errors.push(LoadError::new(file, None, "missing file"));
+        return Vec::new();
+    };
+    let mut tables: BTreeMap<String, Vec<T>> = match toml::from_str(&content) {
+        Ok(tables) => tables,
+        Err(e) => {
+            errors.push(LoadError::new(file, None, e.to_string()));
+            return Vec::new();
+        }
+    };
+    let entries = tables.remove(key).unwrap_or_default();
+    for other in tables.keys() {
+        let message = format!("unexpected `[[{other}]]`, expected `[[{key}]]`");
+        errors.push(LoadError::new(file, None, message));
+    }
+    let mut seen = BTreeSet::new();
+    for entry in &entries {
+        if !seen.insert(entry.id()) {
+            errors.push(LoadError::new(file, Some(entry.id()), "duplicate id"));
+        }
+    }
+    entries
+}
+
+fn read_tree(dir: &Path, prefix: &str, files: &mut BTreeMap<String, String>) -> io::Result<()> {
+    for entry in fs::read_dir(dir)? {
+        let entry = entry?;
+        let name = format!("{prefix}{}", entry.file_name().to_string_lossy());
+        if entry.file_type()?.is_dir() {
+            read_tree(&entry.path(), &format!("{name}/"), files)?;
+        } else {
+            files.insert(name, fs::read_to_string(entry.path())?);
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     const DATA: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data");
 
-    fn list<T: for<'de> Deserialize<'de>>(file: &str) -> BTreeMap<String, Vec<T>> {
-        let text = std::fs::read_to_string(format!("{DATA}/{file}")).unwrap();
-        toml::from_str(&text).unwrap()
+    fn data() -> BTreeMap<String, String> {
+        let mut files = BTreeMap::new();
+        read_tree(Path::new(DATA), "", &mut files).unwrap();
+        files
     }
 
-    fn texts(lang: &str, file: &str) -> BTreeMap<String, Text> {
-        let text = std::fs::read_to_string(format!("{DATA}/lang/{lang}/{file}")).unwrap();
-        toml::from_str(&text).unwrap()
+    fn append(files: &mut BTreeMap<String, String>, file: &str, text: &str) {
+        files.get_mut(file).unwrap().push_str(text);
+    }
+
+    /// Loads `files` and asserts it fails with an error at `file`/`id` containing `message`.
+    #[track_caller]
+    fn assert_error(files: BTreeMap<String, String>, file: &str, id: Option<&str>, message: &str) {
+        let errors = Rules::from_files(files).unwrap_err();
+        assert!(
+            errors
+                .iter()
+                .any(|e| e.file == file && e.id.as_deref() == id && e.message.contains(message)),
+            "no `{message}` at {file} {id:?} in {errors:#?}"
+        );
     }
 
     #[test]
-    fn sample_files_deserialize() {
-        assert_eq!(list::<Book>("books.toml")["book"].len(), 2);
-        let metatypes = list::<Metatype>("metatypes.toml");
-        let elf = &metatypes["metatype"][1];
+    fn data_loads() {
+        let rules = Rules::load(Path::new(DATA)).unwrap_or_else(|e| panic!("{e:#?}"));
+        assert_eq!(rules.books.len(), 2);
+        assert!(rules.missing_text("de").is_empty());
+
+        let elf = &rules.metatypes[1];
         assert_eq!(
             (elf.attributes.charisma.min, elf.attributes.charisma.max),
             (3, 8)
@@ -197,16 +529,13 @@ mod tests {
         assert!(
             matches!(&elf.effects[0], Effect::Grant { quality } if quality == "low-light-vision")
         );
-        assert_eq!(
-            list::<SkillGroup>("skill-groups.toml")["skill-group"].len(),
-            1
-        );
-        let skill = &list::<Skill>("skills.toml")["skill"][0];
+        assert_eq!(rules.skill_groups.len(), 1);
+        let skill = &rules.skills[0];
         assert_eq!(skill.attribute, Attribute::Logic);
         assert_eq!(skill.group.as_deref(), Some("engineering"));
 
-        let qualities = &list::<Quality>("qualities.toml")["quality"];
-        let exceptional = qualities
+        let exceptional = rules
+            .qualities
             .iter()
             .find(|q| q.id == "exceptional-attribute")
             .unwrap();
@@ -221,7 +550,7 @@ mod tests {
                 by: 1
             }
         ));
-        let lucky = qualities.iter().find(|q| q.id == "lucky").unwrap();
+        let lucky = rules.qualities.iter().find(|q| q.id == "lucky").unwrap();
         assert!(matches!(
             lucky.effects[0],
             Effect::Modify {
@@ -231,25 +560,265 @@ mod tests {
         ));
         assert!(matches!(&lucky.requires, Some(Requirement::Not(_))));
 
-        for file in [
-            "metatypes.toml",
-            "skill-groups.toml",
-            "skills.toml",
-            "qualities.toml",
-        ] {
-            texts("en", file);
-            texts("de", file);
-        }
-        let aero = &texts("en", "skills.toml")["aeronautics-mechanic"];
+        let aero = &rules.texts["en"]["skills"]["aeronautics-mechanic"];
         assert_eq!(aero.specializations["lta"], "LTA (blimp)");
     }
 
     #[test]
-    fn unknown_field_is_rejected() {
-        let err = toml::from_str::<BTreeMap<String, Vec<SkillGroup>>>(
-            "[[skill-group]]\nid = \"x\"\nname = \"X\"\n",
-        )
-        .unwrap_err();
-        assert!(err.to_string().contains("unknown field"));
+    fn missing_text_reports_partial_language() {
+        let mut files = data();
+        files.remove("lang/de/qualities.toml");
+        let rules = Rules::from_files(files).unwrap();
+        let missing = rules.missing_text("de");
+        assert_eq!(missing.len(), 4);
+        assert_eq!(missing[0].file, "lang/de/qualities.toml");
+    }
+
+    #[test]
+    fn invalid_toml() {
+        let mut files = data();
+        append(&mut files, "skills.toml", "garbage\n");
+        assert_error(files, "skills.toml", None, "expected");
+    }
+
+    #[test]
+    fn unknown_field() {
+        let mut files = data();
+        append(&mut files, "skill-groups.toml", "name = \"X\"\n");
+        assert_error(files, "skill-groups.toml", None, "unknown field");
+    }
+
+    #[test]
+    fn wrong_top_level_key() {
+        let mut files = data();
+        files.insert(
+            "skill-groups.toml".into(),
+            "[[skill-groups]]\nid = \"engineering\"\n".into(),
+        );
+        assert_error(
+            files,
+            "skill-groups.toml",
+            None,
+            "unexpected `[[skill-groups]]`",
+        );
+    }
+
+    #[test]
+    fn missing_file() {
+        let mut files = data();
+        files.remove("books.toml");
+        assert_error(files, "books.toml", None, "missing file");
+    }
+
+    #[test]
+    fn unknown_file() {
+        let mut files = data();
+        files.insert("lang/de/gear.toml".into(), String::new());
+        assert_error(files, "lang/de/gear.toml", None, "unknown file");
+    }
+
+    #[test]
+    fn duplicate_id() {
+        let mut files = data();
+        append(
+            &mut files,
+            "skill-groups.toml",
+            "\n[[skill-group]]\nid = \"engineering\"\n",
+        );
+        assert_error(
+            files,
+            "skill-groups.toml",
+            Some("engineering"),
+            "duplicate id",
+        );
+    }
+
+    #[test]
+    fn book_language_without_lang_dir() {
+        let mut files = data();
+        let book = "\n[[book]]\nid = \"x\"\ncode = \"X\"\nname = \"X\"\nlanguage = \"fr\"\n";
+        append(&mut files, "books.toml", book);
+        assert_error(files, "books.toml", Some("x"), "no lang/fr directory");
+    }
+
+    #[test]
+    fn english_required() {
+        let mut files = data();
+        files.retain(|file, _| !file.starts_with("lang/en/"));
+        assert_error(files, "lang/en", None, "English texts are required");
+    }
+
+    #[test]
+    fn unknown_skill_group() {
+        let mut files = data();
+        let text = files["skills.toml"].replace("\"engineering\"", "\"nope\"");
+        files.insert("skills.toml".into(), text);
+        assert_error(
+            files,
+            "skills.toml",
+            Some("aeronautics-mechanic"),
+            "`nope` not found in skill-groups",
+        );
+    }
+
+    const QUALITY: &str = "\n[[quality]]\nid = \"x\"\nkind = \"positive\"\n";
+
+    #[test]
+    fn grant_unknown_quality() {
+        let mut files = data();
+        append(&mut files, "qualities.toml", QUALITY);
+        append(
+            &mut files,
+            "qualities.toml",
+            "effects = [{ grant = { quality = \"nope\" } }]\n",
+        );
+        assert_error(
+            files,
+            "qualities.toml",
+            Some("x"),
+            "`nope` not found in qualities",
+        );
+    }
+
+    #[test]
+    fn requires_unknown_metatype() {
+        let mut files = data();
+        append(&mut files, "qualities.toml", QUALITY);
+        append(
+            &mut files,
+            "qualities.toml",
+            "requires = { not = { metatype = \"troll\" } }\n",
+        );
+        assert_error(
+            files,
+            "qualities.toml",
+            Some("x"),
+            "`troll` not found in metatypes",
+        );
+    }
+
+    #[test]
+    fn requires_unknown_quality() {
+        let mut files = data();
+        append(&mut files, "qualities.toml", QUALITY);
+        append(
+            &mut files,
+            "qualities.toml",
+            "requires = { any = [{ quality = \"nope\" }] }\n",
+        );
+        assert_error(
+            files,
+            "qualities.toml",
+            Some("x"),
+            "`nope` not found in qualities",
+        );
+    }
+
+    #[test]
+    fn chosen_outside_choose() {
+        let mut files = data();
+        append(&mut files, "qualities.toml", QUALITY);
+        let effects =
+            "effects = [{ modify = { stat = { attribute-max = \"chosen\" }, by = 1 } }]\n";
+        append(&mut files, "qualities.toml", effects);
+        assert_error(
+            files,
+            "qualities.toml",
+            Some("x"),
+            "`chosen` outside `choose`",
+        );
+    }
+
+    #[test]
+    fn empty_choose() {
+        let mut files = data();
+        append(&mut files, "qualities.toml", QUALITY);
+        append(
+            &mut files,
+            "qualities.toml",
+            "effects = [{ choose = { attribute = [], then = [] } }]\n",
+        );
+        assert_error(
+            files,
+            "qualities.toml",
+            Some("x"),
+            "`choose` lists no attributes",
+        );
+    }
+
+    #[test]
+    fn text_for_unknown_id() {
+        let mut files = data();
+        append(
+            &mut files,
+            "lang/de/skills.toml",
+            "\n[nope]\nname = \"X\"\nsource = { book = \"grw\" }\n",
+        );
+        assert_error(
+            files,
+            "lang/de/skills.toml",
+            Some("nope"),
+            "`nope` not found in skills",
+        );
+    }
+
+    #[test]
+    fn text_with_unknown_book() {
+        let mut files = data();
+        let text = files["lang/de/skill-groups.toml"].replace("\"grw\"", "\"xyz\"");
+        files.insert("lang/de/skill-groups.toml".into(), text);
+        assert_error(
+            files,
+            "lang/de/skill-groups.toml",
+            Some("engineering"),
+            "unknown book `xyz`",
+        );
+    }
+
+    #[test]
+    fn text_with_book_in_other_language() {
+        let mut files = data();
+        let text = files["lang/de/skill-groups.toml"].replace("\"grw\"", "\"sr5\"");
+        files.insert("lang/de/skill-groups.toml".into(), text);
+        assert_error(
+            files,
+            "lang/de/skill-groups.toml",
+            Some("engineering"),
+            "book `sr5` is in `en`",
+        );
+    }
+
+    #[test]
+    fn unknown_specialization() {
+        let mut files = data();
+        append(&mut files, "lang/de/skills.toml", "nope = \"X\"\n");
+        assert_error(
+            files,
+            "lang/de/skills.toml",
+            Some("aeronautics-mechanic"),
+            "unknown specialization `nope`",
+        );
+    }
+
+    #[test]
+    fn english_incomplete() {
+        let mut files = data();
+        let text = files["lang/en/skills.toml"].replace("lta = \"LTA (blimp)\"\n", "");
+        files.insert("lang/en/skills.toml".into(), text);
+        assert_error(
+            files,
+            "lang/en/skills.toml",
+            Some("aeronautics-mechanic"),
+            "missing specialization `lta`",
+        );
+
+        let mut files = data();
+        files.remove("lang/en/qualities.toml");
+        assert_error(
+            files,
+            "lang/en/qualities.toml",
+            Some("lucky"),
+            "missing text",
+        );
     }
 }
