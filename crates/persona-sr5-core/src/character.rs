@@ -2694,9 +2694,10 @@ rating = 2
     #[test]
     fn free_skill_allowed_filters() {
         let rules = rules();
-        let allowed = |magic: &str, attributes: &str, ids: &[&str]| {
+        let allowed = |magic: &str, attributes: &str, extra: &str, ids: &[&str]| {
             let text =
-                magical(PRIORITY, magic, attributes).replacen("magic = \"E\"", "magic = \"B\"", 1);
+                magical(PRIORITY, magic, attributes).replacen("magic = \"E\"", "magic = \"B\"", 1)
+                    + extra;
             let c = Character::from_toml(&text).unwrap();
             ids.iter()
                 .map(|id| c.free_skill_allowed(&rules, id))
@@ -2705,33 +2706,26 @@ rating = 2
         let ids = ["pistols", "spellcasting", "summoning", "nonexistent"];
         // Any active skill, but adepts can't take Spellcasting.
         assert_eq!(
-            allowed("type = \"adept\"", "magic = 6\n", &ids),
+            allowed("type = \"adept\"", "magic = 6\n", "", &ids),
             [true, false, false, false]
         );
         // Full: one of one chosen.
         let adept = "type = \"adept\"\nfree-skills = [\"pistols\"]";
         assert_eq!(
-            allowed(adept, "magic = 6\n", &ids),
+            allowed(adept, "magic = 6\n", "", &ids),
             [false, false, false, false]
         );
         // Magical only, and not chosen twice.
         let magician = "type = \"magician\"\nfree-skills = [\"spellcasting\"]";
-        let spellcasting = "[[skill]]\nid = \"spellcasting\"\nrating = 4\n\n";
-        let text = magical(PRIORITY, magician, "magic = 4\n").replacen(
-            "magic = \"E\"",
-            "magic = \"B\"",
-            1,
-        ) + "\n"
-            + spellcasting;
-        let c = Character::from_toml(&text).unwrap();
+        let spellcasting = "\n[[skill]]\nid = \"spellcasting\"\nrating = 4\n\n";
         assert_eq!(
-            ids.map(|id| c.free_skill_allowed(&rules, id)),
+            allowed(magician, "magic = 4\n", spellcasting, &ids),
             [false, false, true, false]
         );
         // Aspected magicians get a group, not skills.
         let aspected = "type = \"aspected-magician\"\naspect = \"sorcery\"";
         assert_eq!(
-            allowed(aspected, "magic = 5\n", &ids),
+            allowed(aspected, "magic = 5\n", "", &ids),
             [false, false, false, false]
         );
     }

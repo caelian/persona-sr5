@@ -1472,10 +1472,7 @@ fn set_method(rules: &Rules, c: &mut Character, method: &str) {
         SUM_TO_TEN => Creation::SumToTen { level, priorities },
         _ => {
             for skill in &rules.skills {
-                let rating = skill.group.as_ref().map_or(0, |g| {
-                    let bought = c.skill_groups.get(g).copied().unwrap_or(0);
-                    bought.max(c.free_group_rating(rules, g))
-                });
+                let rating = skill.group.as_ref().map_or(0, |g| c.group_rating(rules, g));
                 if rating > 0
                     && !c
                         .skills
