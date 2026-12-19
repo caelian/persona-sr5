@@ -1,3 +1,5 @@
+# Notoriety: Core p.368, GRW p.371; Bad Rep +3: Core p.79, GRW p.89.
+
 [[quality]]
 id = "low-light-vision"
 kind = "positive"
@@ -60,6 +62,7 @@ effects = [{ modify = { stat = "native-languages", by = 1 } }]
 id = "blandness"
 kind = "positive"
 karma = 8
+effects = [{ modify = { stat = "notoriety", by = -1 } }]
 
 [[quality]]
 id = "catlike"
@@ -96,6 +99,7 @@ effects = [
 id = "first-impression"
 kind = "positive"
 karma = 11
+effects = [{ modify = { stat = "notoriety", by = -1 } }]
 # +2 dice for Social tests at a first meeting.
 unmodelled = true
 
@@ -143,9 +147,9 @@ requires = { any = [{ metatype = "elf" }, { metatype = "dwarf" }, { metatype = "
 [[quality]]
 id = "indomitable"
 kind = "positive"
+# The pick's `limits` split the levels over the limits (Core p.75, GRW p.84).
 ratings = [8, 16, 24]
-# +1 to a chosen inherent limit per level.
-unmodelled = true
+effects = [{ modify = { stat = { limit = "chosen" }, by = 1 } }]
 
 [[quality]]
 id = "juryrigger"
@@ -162,7 +166,10 @@ id = "lucky"
 kind = "positive"
 karma = 12
 requires = { not = { quality = "exceptional-attribute" } }
-effects = [{ modify = { stat = { attribute-max = "edge" }, by = 1 } }]
+effects = [
+    { modify = { stat = { attribute-max = "edge" }, by = 1 } },
+    { modify = { stat = "notoriety", by = -1 } },
+]
 
 [[quality]]
 id = "magic-resistance"
@@ -245,6 +252,7 @@ effects = [{ modify = { stat = "overflow", by = [1, 2, 3] } }]
 id = "addiction"
 kind = "negative"
 karma-parts.severity = [{ id = "mild", karma = 4 }, { id = "moderate", karma = 9 }, { id = "severe", karma = 20 }, { id = "burnout", karma = 25 }]
+effects = [{ modify = { stat = "notoriety", by = 1 } }]
 # Withdrawal and, from severe on, Social test penalties.
 unmodelled = true
 
@@ -270,13 +278,13 @@ requires = "magic"
 id = "bad-luck"
 kind = "negative"
 karma = 12
+effects = [{ modify = { stat = "notoriety", by = 1 } }]
 
 [[quality]]
 id = "bad-rep"
 kind = "negative"
 karma = 7
-# +3 Notoriety.
-unmodelled = true
+effects = [{ modify = { stat = "notoriety", by = 3 } }]
 
 [[quality]]
 id = "code-of-honor"
@@ -294,6 +302,7 @@ unmodelled = true
 id = "combat-paralysis"
 kind = "negative"
 karma = 12
+effects = [{ modify = { stat = "notoriety", by = 1 } }]
 # Initiative and surprise penalties.
 unmodelled = true
 
@@ -312,16 +321,19 @@ id = "elf-poser"
 kind = "negative"
 karma = 6
 requires = { metatype = "human" }
+effects = [{ modify = { stat = "notoriety", by = 1 } }]
 
 [[quality]]
 id = "gremlins"
 kind = "negative"
 ratings = [4, 8, 12, 16]
+effects = [{ modify = { stat = "notoriety", by = 1 } }]
 
 [[quality]]
 id = "incompetent"
 kind = "negative"
 karma = 5
+effects = [{ modify = { stat = "notoriety", by = 1 } }]
 # One chosen skill group can't be learned or defaulted.
 unmodelled = true
 
@@ -349,6 +361,7 @@ id = "ork-poser"
 kind = "negative"
 karma = 6
 requires = { any = [{ metatype = "human" }, { metatype = "elf" }] }
+effects = [{ modify = { stat = "notoriety", by = 1 } }]
 
 [[quality]]
 id = "prejudiced"
@@ -360,6 +373,7 @@ karma-parts.degree = [{ id = "biased", karma = 0 }, { id = "outspoken", karma = 
 id = "scorched"
 kind = "negative"
 karma = 10
+effects = [{ modify = { stat = "notoriety", by = 1 } }]
 # BTL requires a BTL addiction; Black or Psychotropic IC requires a decker or technomancer.
 unmodelled = true
 
@@ -380,6 +394,7 @@ effects = [{ dice = { by = -2, when = "using-ar-vr-simsense" } }]
 id = "sinner-layered"
 kind = "negative"
 karma-parts.sin = [{ id = "national", karma = 5 }, { id = "criminal", karma = 10 }, { id = "corporate-limited", karma = 15 }, { id = "corporate", karma = 25 }]
+effects = [{ modify = { stat = "notoriety", by = { sin = { criminal = 1 } } } }]
 # Grants a SIN.
 unmodelled = true
 
@@ -398,6 +413,7 @@ kind = "negative"
 # Magic users only per GRW p.90; Core p.85 is silent (DE wins).
 karma = 7
 requires = "magic"
+effects = [{ modify = { stat = "notoriety", by = 1 } }]
 # -2 dice to summon or bind its spirit type; +2 dice for that type to resist banishing.
 unmodelled = true
 
@@ -405,6 +421,7 @@ unmodelled = true
 id = "uncouth"
 kind = "negative"
 karma = 14
+effects = [{ modify = { stat = "notoriety", by = 1 } }]
 # Social skills cost double, can't default.
 unmodelled = true
 
@@ -412,6 +429,7 @@ unmodelled = true
 id = "uneducated"
 kind = "negative"
 karma = 8
+effects = [{ modify = { stat = "notoriety", by = 1 } }]
 # Technical, academic and professional skills cost double, can't default.
 unmodelled = true
 
@@ -426,5 +444,6 @@ id = "weak-immune-system"
 kind = "negative"
 karma = 10
 requires = { not = { any = [{ quality = "natural-immunity" }, { quality = "resistance-to-pathogens-toxins" }] } }
+effects = [{ modify = { stat = "notoriety", by = 1 } }]
 # Disease and toxin resistance penalties.
 unmodelled = true

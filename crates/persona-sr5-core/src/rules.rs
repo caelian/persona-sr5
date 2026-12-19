@@ -329,6 +329,26 @@ pub enum Stat {
     WoundInterval,
     /// Damage boxes not counted for wound modifiers.
     WoundBoxesIgnored,
+    /// Core p.368, GRW p.371; never below 0.
+    Notoriety,
+    Limit(LimitRef),
+}
+
+/// An inherent limit, or the pick's `limits` share for each.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum LimitRef {
+    Chosen,
+    #[serde(untagged)]
+    Fixed(Limit),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Limit {
+    Physical,
+    Mental,
+    Social,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]

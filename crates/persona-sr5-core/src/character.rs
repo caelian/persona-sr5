@@ -7,8 +7,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 
 use crate::rules::{
-    Amount, Attribute, AttributeRef, Effect, LevelRules, MagicOption, PoolTarget, QualityKind,
-    Requirement, Rules, Skill, Stat, Test,
+    Amount, Attribute, AttributeRef, Effect, LevelRules, Limit, LimitRef, MagicOption, PoolTarget,
+    QualityKind, Requirement, Rules, Skill, Stat, Test,
 };
 
 #[derive(Debug, PartialEq, Deserialize, Serialize)]
@@ -166,6 +166,9 @@ pub struct QualityPick {
     /// The pick for a `choose` effect.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attribute: Option<Attribute>,
+    /// Levels per limit for a `chosen` limit effect, adding up to the rating.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub limits: BTreeMap<Limit, u8>,
     /// Free text for picks the data does not type yet, e.g. an allergen.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
@@ -423,6 +426,21 @@ impl Character {
                 }
                 (None, Some(_)) => errors.push(format!("{name}: takes no attribute")),
                 _ => {}
+            }
+            let splits = quality.effects.iter().any(|e| {
+                matches!(
+                    e,
+                    Effect::Modify {
+                        stat: Stat::Limit(LimitRef::Chosen),
+                        ..
+                    }
+                )
+            });
+            let levels: u32 = pick.limits.values().map(|n| u32::from(*n)).sum();
+            if splits && levels != u32::from(pick.rating.unwrap_or(0)) {
+                errors.push(format!("{name}: `limits` must add up to the rating"));
+            } else if !splits && !pick.limits.is_empty() {
+                errors.push(format!("{name}: takes no limits"));
             }
         }
         errors
@@ -1393,10 +1411,12 @@ impl Character {
             Attribute::Magic | Attribute::Resonance => rules.creation.magic_max,
             _ => metatype.attributes.get(attribute)?.max,
         };
-        let bonus = self.modifier(rules, |stat, chosen| match stat {
-            Stat::AttributeMax(AttributeRef::Fixed(a)) => *a == attribute,
-            Stat::AttributeMax(AttributeRef::Chosen) => chosen == Some(attribute),
-            _ => false,
+        let bonus = self.modifier(rules, |stat, pick| match stat {
+            Stat::AttributeMax(AttributeRef::Fixed(a)) => i32::from(*a == attribute),
+            Stat::AttributeMax(AttributeRef::Chosen) => {
+                i32::from(pick.and_then(|p| p.attribute) == Some(attribute))
+            }
+            _ => 0,
         });
         Some((i32::from(base) + bonus).clamp(0, 255) as u8)
     }
@@ -1412,18 +1432,21 @@ impl Character {
 
     /// `base` plus the `modify` effects on `wanted`.
     fn stat(&self, rules: &Rules, base: u8, wanted: Stat) -> u8 {
-        let bonus = self.modifier(rules, |stat, _| *stat == wanted);
+        let bonus = self.modifier(rules, |stat, pick| match (stat, &wanted) {
+            (Stat::Limit(LimitRef::Chosen), Stat::Limit(LimitRef::Fixed(limit))) => pick
+                .and_then(|p| p.limits.get(limit))
+                .map_or(0, |n| i32::from(*n)),
+            _ => i32::from(*stat == wanted),
+        });
         (i32::from(base) + bonus).clamp(0, 255) as u8
     }
 
-    /// Sum of the `modify` effects whose stat `applies`, given the pick's chosen attribute.
-    fn modifier(&self, rules: &Rules, applies: impl Fn(&Stat, Option<Attribute>) -> bool) -> i32 {
+    /// Sum of the `modify` effects, each times how often its stat `applies` for the pick.
+    fn modifier(&self, rules: &Rules, applies: impl Fn(&Stat, Option<&QualityPick>) -> i32) -> i32 {
         let mut bonus = 0;
         self.each_effect(rules, |effect, pick| {
-            if let Effect::Modify { stat, by } = effect
-                && applies(stat, pick.and_then(|p| p.attribute))
-            {
-                bonus += amount(by, pick);
+            if let Effect::Modify { stat, by } = effect {
+                bonus += applies(stat, pick) * amount(by, pick);
             }
         });
         bonus
@@ -1572,6 +1595,7 @@ impl Character {
     pub fn derived(&self, rules: &Rules) -> Derived {
         let a = |attribute| self.attribute(attribute);
         let stat = |base, wanted| self.stat(rules, base, wanted);
+        let limit = |base, limit| stat(base, Stat::Limit(LimitRef::Fixed(limit)));
         let (bod, rea, str, wil) = (
             a(Attribute::Body),
             a(Attribute::Reaction),
@@ -1594,9 +1618,9 @@ impl Character {
                 base: int * 2,
                 dice: 2,
             },
-            physical_limit: (str * 2 + bod + rea).div_ceil(3),
-            mental_limit: (log * 2 + int + wil).div_ceil(3),
-            social_limit: (cha * 2 + wil + essence).div_ceil(3),
+            physical_limit: limit((str * 2 + bod + rea).div_ceil(3), Limit::Physical),
+            mental_limit: limit((log * 2 + int + wil).div_ceil(3), Limit::Mental),
+            social_limit: limit((cha * 2 + wil + essence).div_ceil(3), Limit::Social),
             physical_monitor: bod.div_ceil(2) + 8,
             stun_monitor: wil.div_ceil(2) + 8,
             overflow: stat(bod, Stat::Overflow),
@@ -1609,6 +1633,7 @@ impl Character {
             biofeedback_filtering: stat(0, Stat::BiofeedbackFiltering),
             wound_interval: stat(3, Stat::WoundInterval),
             wound_boxes_ignored: stat(0, Stat::WoundBoxesIgnored),
+            notoriety: stat(0, Stat::Notoriety),
         }
     }
 }
@@ -1637,6 +1662,7 @@ pub struct Derived {
     pub wound_interval: u8,
     /// Damage boxes not counted for wound modifiers.
     pub wound_boxes_ignored: u8,
+    pub notoriety: u8,
 }
 
 /// A test's dice before situational modifiers.
@@ -3673,6 +3699,46 @@ parts = { prevalence = "common", severity = "mild" }
         assert_eq!(d.biofeedback_filtering, 1);
     }
 
+    #[test]
+    fn notoriety_and_chosen_limits() {
+        let rules = rules();
+        let with = |picks: &str| Character::from_toml(&format!("{BRICK}{picks}")).unwrap();
+        let plain = with("").derived(&rules);
+        assert_eq!(plain.notoriety, 0);
+        let picks = concat!(
+            "\n[[quality]]\nid = \"bad-rep\"\n",
+            "\n[[quality]]\nid = \"lucky\"\n",
+            "\n[[quality]]\nid = \"sinner-layered\"\nparts = { sin = \"criminal\" }\n",
+            "\n[[quality]]\nid = \"indomitable\"\nrating = 3\nlimits = { physical = 2, social = 1 }\n",
+        );
+        let character = with(picks);
+        assert_eq!(character.check(&rules), Vec::<String>::new());
+        let d = character.derived(&rules);
+        assert_eq!(d.notoriety, 3);
+        assert_eq!(
+            (d.physical_limit, d.mental_limit, d.social_limit),
+            (
+                plain.physical_limit + 2,
+                plain.mental_limit,
+                plain.social_limit + 1
+            )
+        );
+        let national = with(&picks.replace("criminal", "national")).derived(&rules);
+        assert_eq!(national.notoriety, 2);
+        // Positive qualities never take it below 0.
+        let bland = with("\n[[quality]]\nid = \"blandness\"\n").derived(&rules);
+        assert_eq!(bland.notoriety, 0);
+
+        let errors = with(&picks.replace("social = 1", "social = 0")).check(&rules);
+        assert!(
+            errors
+                .iter()
+                .any(|e| e.contains("`limits` must add up to the rating"))
+        );
+        let errors = with("\n[[quality]]\nid = \"lucky\"\nlimits = { mental = 1 }\n").check(&rules);
+        assert!(errors.iter().any(|e| e.contains("takes no limits")));
+    }
+
     /// Mega Pulse, Core p.108; Resonance left out.
     #[test]
     fn derived_matches_core_sample() {
@@ -3716,6 +3782,7 @@ edge = 3
                 biofeedback_filtering: 0,
                 wound_interval: 3,
                 wound_boxes_ignored: 0,
+                notoriety: 0,
             }
         );
         let test = |t| character.test_pool(&rules(), t).base;
