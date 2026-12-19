@@ -7,7 +7,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 
 use crate::rules::{
-    Attribute, AttributeRef, Effect, LevelRules, MagicOption, QualityKind, Requirement, Rules, Stat,
+    Attribute, AttributeRef, Effect, LevelRules, MagicOption, QualityKind, Requirement, Rules,
+    Skill, Stat,
 };
 
 #[derive(Debug, PartialEq, Deserialize, Serialize)]
@@ -586,6 +587,32 @@ impl Character {
                 .and_then(|q| q.requires.as_ref());
             if requires.is_some_and(|r| !self.meets(rules, r)) {
                 errors.push(format!("quality `{}`: requirements not met", pick.id));
+            }
+        }
+
+        // Magical and Resonance skills per magic type, Core p.69 + p.89 + p.142-143 /
+        // GRW p.70 + p.75 + p.142-143 (rulings A8-A12 in skills.toml).
+        let who = self
+            .magic
+            .as_ref()
+            .map_or("mundanes".to_owned(), |m| m.kind.clone());
+        let unavailable = |s: &Skill| s.requires.as_ref().is_some_and(|r| !self.meets(rules, r));
+        for pick in self.skills.iter().filter(|p| p.rating > 0) {
+            if rules
+                .skills
+                .iter()
+                .any(|s| s.id == pick.id && unavailable(s))
+            {
+                errors.push(format!("{}: not available to {who}", pick.label()));
+            }
+        }
+        for (id, _) in self.skill_groups.iter().filter(|&(_, &r)| r > 0) {
+            if rules
+                .skills
+                .iter()
+                .any(|s| s.group.as_ref() == Some(id) && unavailable(s))
+            {
+                errors.push(format!("skill group `{id}`: not available to {who}"));
             }
         }
 
@@ -1228,6 +1255,11 @@ impl Character {
                 .as_ref()
                 .and_then(|m| rules.magic_types.iter().find(|t| t.id == m.kind))
                 .is_some_and(|t| t.attribute == Attribute::Magic),
+            Requirement::MagicType(id) => self.magic.as_ref().is_some_and(|m| m.kind == *id),
+            Requirement::Aspect(id) => self
+                .magic
+                .as_ref()
+                .is_some_and(|m| m.aspect.as_ref() == Some(id)),
         }
     }
 
@@ -2294,6 +2326,56 @@ rating = 2
             errors(mage, "magic = 1\n", "magic-resistance").contains(&unmet("magic-resistance"))
         );
         assert!(!errors("", "", "magic-resistance").contains(&unmet("magic-resistance")));
+    }
+
+    #[test]
+    fn creation_skill_restrictions() {
+        let rules = rules();
+        let blocked = |magic: &str, attributes: &str, skill: &str| {
+            let mut text = BRICK.to_owned();
+            if !magic.is_empty() {
+                text = magical(&text, magic, attributes);
+            }
+            text += &format!("\n[[skill]]\nid = \"{skill}\"\nrating = 1\n");
+            let errors = Character::from_toml(&text)
+                .unwrap()
+                .creation_report(&rules)
+                .errors;
+            errors
+                .into_iter()
+                .find(|e| e.starts_with(&format!("skill `{skill}`: not available")))
+        };
+        let adept = "type = \"adept\"";
+        let conjurer = "type = \"aspected-magician\"\naspect = \"conjuring\"";
+        let mage = "type = \"magician\"";
+        let techno = "type = \"technomancer\"";
+        let magic = "magic = 1\n";
+        assert_eq!(
+            blocked(adept, magic, "spellcasting").as_deref(),
+            Some("skill `spellcasting`: not available to adept")
+        );
+        assert_eq!(blocked(adept, magic, "astral-combat"), None);
+        assert!(blocked(conjurer, magic, "spellcasting").is_some());
+        assert_eq!(blocked(conjurer, magic, "summoning"), None);
+        assert_eq!(blocked(conjurer, magic, "assensing"), None);
+        assert_eq!(blocked("", "", "arcana"), None);
+        assert_eq!(
+            blocked("", "", "astral-combat").as_deref(),
+            Some("skill `astral-combat`: not available to mundanes")
+        );
+        assert!(blocked(mage, magic, "compiling").is_some());
+        assert_eq!(blocked(techno, "resonance = 1\n", "compiling"), None);
+        assert_eq!(blocked(mage, magic, "spellcasting"), None);
+
+        let report = priority_report(
+            &rules,
+            &[("athletics = 2\n", "athletics = 2\nsorcery = 1\n")],
+        );
+        assert!(
+            report
+                .errors
+                .contains(&"skill group `sorcery`: not available to mundanes".to_owned())
+        );
     }
 
     #[test]

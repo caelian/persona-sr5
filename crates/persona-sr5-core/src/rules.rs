@@ -104,6 +104,8 @@ pub struct Skill {
     pub specific: bool,
     #[serde(default)]
     pub specializations: Vec<String>,
+    /// Who may take the skill at all; absent = everyone.
+    pub requires: Option<Requirement>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -210,6 +212,9 @@ pub enum Requirement {
     /// whatever the current rating. Technomancers have a magic type but only
     /// Resonance.
     Magic,
+    MagicType(String),
+    /// The aspected magician's skill group.
+    Aspect(String),
 }
 
 /// Karma point-buy rates; raising a rating costs new rating x its multiplier.
@@ -515,6 +520,9 @@ impl Rules {
             if let Some(group) = &skill.group {
                 require(&index, "skill-groups", group, &mut problems);
             }
+            if let Some(requires) = &skill.requires {
+                requirement_problems(requires, &index, &mut problems);
+            }
             report(errors, "skills.toml", &skill.id, problems);
         }
         let metatypes = self
@@ -714,6 +722,8 @@ fn requirement_problems(requirement: &Requirement, index: &Index, problems: &mut
         Requirement::Not(r) => requirement_problems(r, index, problems),
         Requirement::Quality(id) => require(index, "qualities", id, problems),
         Requirement::Metatype(id) => require(index, "metatypes", id, problems),
+        Requirement::MagicType(id) => require(index, "magic-types", id, problems),
+        Requirement::Aspect(id) => require(index, "skill-groups", id, problems),
         Requirement::Magic => {}
     }
 }
@@ -1033,6 +1043,30 @@ mod tests {
             Some("aeronautics-mechanic"),
             "`nope` not found in skill-groups",
         );
+    }
+
+    #[test]
+    fn skill_requires_unknown_ids() {
+        for (from, to, id, category) in [
+            (
+                "type = \"technomancer\"",
+                "type = \"nope\"",
+                "compiling",
+                "magic-types",
+            ),
+            (
+                "aspect = \"sorcery\"",
+                "aspect = \"nope\"",
+                "counterspelling",
+                "skill-groups",
+            ),
+        ] {
+            let mut files = data();
+            let text = files["skills.toml"].replacen(from, to, 1);
+            files.insert("skills.toml".into(), text);
+            let message = format!("`nope` not found in {category}");
+            assert_error(files, "skills.toml", Some(id), &message);
+        }
     }
 
     const QUALITY: &str = "\n[[quality]]\nid = \"x\"\nkind = \"positive\"\n";

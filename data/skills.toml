@@ -246,6 +246,9 @@ attribute = "magic"
 group = "enchanting"
 defaultable = false
 specializations = ["command", "contact", "time", "combat-spells", "detection-spells"]
+# Magicians and mystic adepts; aspected magicians only their aspect's group, adepts none
+# (Core p.69 + p.89 / GRW p.70 + p.75).
+requires = { any = [{ magic-type = "magician" }, { magic-type = "mystic-adept" }, { aspect = "enchanting" }] }
 
 [[skill]]
 id = "arcana"
@@ -253,6 +256,7 @@ category = "magical"
 attribute = "logic"
 defaultable = false
 specializations = ["spell-design", "focus-design", "spirit-formula"]
+# Open to everyone: GRW p.142 allows non-magic users, EN is silent (ruling A9).
 
 [[skill]]
 id = "artificing"
@@ -261,6 +265,9 @@ attribute = "magic"
 group = "enchanting"
 defaultable = false
 specializations = ["focus-analysis", "crafting"]
+# Magicians and mystic adepts; aspected magicians only their aspect's group, adepts none
+# (Core p.69 + p.89 / GRW p.70 + p.75).
+requires = { any = [{ magic-type = "magician" }, { magic-type = "mystic-adept" }, { aspect = "enchanting" }] }
 
 [[skill]]
 id = "assensing"
@@ -268,6 +275,11 @@ category = "magical"
 attribute = "intuition"
 defaultable = false
 specializations = ["aura-reading", "astral-signatures", "metahumans", "spirits", "foci", "wards"]
+# Awakened only (Core p.142); GRW p.142 adds adepts, DE wins (ruling A8). Aspected
+# magicians keep it (ruling A10).
+# ponytail: adepts and mystic adepts also need Astral Perception (Core p.69 / GRW p.70,
+# ruling A11); add the check with the adept powers (stage 8f).
+requires = { any = [{ magic-type = "magician" }, { magic-type = "mystic-adept" }, { magic-type = "adept" }, { magic-type = "aspected-magician" }] }
 
 [[skill]]
 id = "astral-combat"
@@ -275,6 +287,9 @@ category = "magical"
 attribute = "willpower"
 defaultable = false
 specializations = ["magicians", "spirits", "mana-barriers"]
+# Awakened only (Core p.142); GRW p.142 adds adepts, DE wins (ruling A8). Aspected
+# magicians keep it (ruling A10).
+requires = { any = [{ magic-type = "magician" }, { magic-type = "mystic-adept" }, { magic-type = "adept" }, { magic-type = "aspected-magician" }] }
 
 [[skill]]
 id = "banishing"
@@ -283,6 +298,9 @@ attribute = "magic"
 group = "conjuring"
 defaultable = false
 specializations = ["spirits-of-air", "spirits-of-man"]
+# Magicians and mystic adepts; aspected magicians only their aspect's group, adepts none
+# (Core p.69 + p.89 / GRW p.70 + p.75).
+requires = { any = [{ magic-type = "magician" }, { magic-type = "mystic-adept" }, { aspect = "conjuring" }] }
 
 [[skill]]
 id = "binding"
@@ -291,6 +309,9 @@ attribute = "magic"
 group = "conjuring"
 defaultable = false
 specializations = ["spirits-of-fire", "spirits-of-earth"]
+# Magicians and mystic adepts; aspected magicians only their aspect's group, adepts none
+# (Core p.69 + p.89 / GRW p.70 + p.75).
+requires = { any = [{ magic-type = "magician" }, { magic-type = "mystic-adept" }, { aspect = "conjuring" }] }
 
 [[skill]]
 id = "counterspelling"
@@ -299,6 +320,9 @@ attribute = "magic"
 group = "sorcery"
 defaultable = false
 specializations = ["combat-spells", "detection-spells"]
+# Magicians and mystic adepts; aspected magicians only their aspect's group, adepts none
+# (Core p.69 + p.89 / GRW p.70 + p.75).
+requires = { any = [{ magic-type = "magician" }, { magic-type = "mystic-adept" }, { aspect = "sorcery" }] }
 
 [[skill]]
 id = "disenchanting"
@@ -307,6 +331,9 @@ attribute = "magic"
 group = "enchanting"
 defaultable = false
 specializations = ["alchemical-preparations", "power-foci"]
+# Magicians and mystic adepts; aspected magicians only their aspect's group, adepts none
+# (Core p.69 + p.89 / GRW p.70 + p.75).
+requires = { any = [{ magic-type = "magician" }, { magic-type = "mystic-adept" }, { aspect = "enchanting" }] }
 
 [[skill]]
 id = "ritual-spellcasting"
@@ -315,6 +342,9 @@ attribute = "magic"
 group = "sorcery"
 defaultable = false
 specializations = ["anchored", "spell"]
+# Magicians and mystic adepts; aspected magicians only their aspect's group, adepts none
+# (Core p.69 + p.89 / GRW p.70 + p.75).
+requires = { any = [{ magic-type = "magician" }, { magic-type = "mystic-adept" }, { aspect = "sorcery" }] }
 
 [[skill]]
 id = "spellcasting"
@@ -323,6 +353,9 @@ attribute = "magic"
 group = "sorcery"
 defaultable = false
 specializations = ["combat-spells", "detection-spells"]
+# Magicians and mystic adepts; aspected magicians only their aspect's group, adepts none
+# (Core p.69 + p.89 / GRW p.70 + p.75).
+requires = { any = [{ magic-type = "magician" }, { magic-type = "mystic-adept" }, { aspect = "sorcery" }] }
 
 [[skill]]
 id = "summoning"
@@ -331,6 +364,9 @@ attribute = "magic"
 group = "conjuring"
 defaultable = false
 specializations = ["spirits-of-earth", "spirits-of-man"]
+# Magicians and mystic adepts; aspected magicians only their aspect's group, adepts none
+# (Core p.69 + p.89 / GRW p.70 + p.75).
+requires = { any = [{ magic-type = "magician" }, { magic-type = "mystic-adept" }, { aspect = "conjuring" }] }
 
 [[skill]]
 id = "compiling"
@@ -339,6 +375,8 @@ attribute = "resonance"
 group = "tasking"
 defaultable = false
 specializations = ["data-sprites", "machine-sprites"]
+# Technomancers only (Core p.143 / GRW p.143).
+requires = { magic-type = "technomancer" }
 
 [[skill]]
 id = "decompiling"
@@ -347,6 +385,8 @@ attribute = "resonance"
 group = "tasking"
 defaultable = false
 specializations = ["courier-sprites", "fault-sprites"]
+# Technomancers only (Core p.143 / GRW p.143).
+requires = { magic-type = "technomancer" }
 
 [[skill]]
 id = "registering"
@@ -355,6 +395,8 @@ attribute = "resonance"
 group = "tasking"
 defaultable = false
 specializations = ["crack-sprites", "data-sprites"]
+# Technomancers only (Core p.143 / GRW p.143).
+requires = { magic-type = "technomancer" }
 
 [[skill]]
 id = "aeronautics-mechanic"
