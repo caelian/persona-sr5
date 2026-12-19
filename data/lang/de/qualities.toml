@@ -18,14 +18,238 @@ source = { book = "grw", page = 69 }
 name = "Natürliche Panzerung"
 source = { book = "grw", page = 69 }
 
+[ambidextrous]
+name = "Beidhändigkeit"
+source = { book = "grw", page = 83 }
+
+[analytical-mind]
+name = "Analytischer Geist"
+source = { book = "grw", page = 83 }
+
+[aptitude]
+name = "Talentiert"
+source = { book = "grw", page = 86 }
+
+[astral-chameleon]
+name = "Astrales Chamäleon"
+source = { book = "grw", page = 83 }
+
+[bilingual]
+name = "Zweisprachig"
+source = { book = "grw", page = 87 }
+
+[blandness]
+name = "Unauffälligkeit"
+source = { book = "grw", page = 86 }
+
+[catlike]
+name = "Katzenhaft"
+source = { book = "grw", page = 84 }
+
+[codeslinger]
+name = "Programmiergenie"
+source = { book = "grw", page = 85 }
+
+[double-jointed]
+name = "Gummigelenke"
+source = { book = "grw", page = 84 }
+
 [exceptional-attribute]
 name = "Außergewöhnliches Attribut"
 source = { book = "grw", page = 83 }
+
+[first-impression]
+name = "Soziales Chamäleon"
+source = { book = "grw", page = 86 }
+
+[focused-concentration]
+name = "Erhöhte Konzentrationsfähigkeit"
+source = { book = "grw", page = 84 }
+
+[gearhead]
+name = "Rennpilot"
+source = { book = "grw", page = 85 }
+
+[guts]
+name = "Mut"
+source = { book = "grw", page = 85 }
+
+[high-pain-tolerance]
+name = "Hohe Schmerztoleranz"
+source = { book = "grw", page = 84 }
+
+[home-ground]
+name = "Vertrautes Terrain"
+source = { book = "grw", page = 87 }
+
+[human-looking]
+name = "Menschliches Aussehen"
+source = { book = "grw", page = 85 }
+
+[indomitable]
+name = "Durchsetzungskraft"
+source = { book = "grw", page = 84 }
+
+[juryrigger]
+name = "Improvisationstalent"
+source = { book = "grw", page = 86 }
 
 [lucky]
 name = "Glück"
 source = { book = "grw", page = 84 }
 
+[magic-resistance]
+name = "Magieresistenz"
+source = { book = "grw", page = 85 }
+
+[mentor-spirit]
+name = "Schutzgeist"
+source = { book = "grw", page = 86 }
+
+[natural-athlete]
+name = "Bewegungstalent"
+source = { book = "grw", page = 84 }
+
+[natural-hardening]
+name = "Natürliche Härte"
+source = { book = "grw", page = 85 }
+
+[natural-immunity]
+name = "Natürliche Immunität"
+source = { book = "grw", page = 85 }
+
+[photographic-memory]
+name = "Fotografisches Gedächtnis"
+source = { book = "grw", page = 84 }
+
+[quick-healer]
+name = "Schnellheilung"
+source = { book = "grw", page = 85 }
+
+[resistance-to-pathogens-toxins]
+name = "Pathogen- und Toxinresistenz"
+source = { book = "grw", page = 85 }
+
+[spirit-affinity]
+name = "Freundliche Geister"
+source = { book = "grw", page = 84 }
+
+[toughness]
+name = "Zähigkeit"
+source = { book = "grw", page = 87 }
+
+[will-to-live]
+name = "Überlebenswille"
+source = { book = "grw", page = 86 }
+
+[addiction]
+name = "Abhängigkeit"
+source = { book = "grw", page = 88 }
+
+[allergy]
+name = "Allergie"
+source = { book = "grw", page = 88 }
+
+[astral-beacon]
+name = "Astrales Leuchtfeuer"
+source = { book = "grw", page = 89 }
+
+[bad-luck]
+name = "Unglück"
+source = { book = "grw", page = 95 }
+
+[bad-rep]
+name = "Berüchtigt"
+source = { book = "grw", page = 89 }
+
+[code-of-honor]
+name = "Ehrenkodex"
+source = { book = "grw", page = 89 }
+
+[codeblock]
+name = "Programmierniete"
+source = { book = "grw", page = 92 }
+
+[combat-paralysis]
+name = "Kampflähmung"
+source = { book = "grw", page = 92 }
+
+[dependents]
+name = "Verpflichtungen"
+source = { book = "grw", page = 95 }
+
+[distinctive-style]
+name = "Auffälliger Stil"
+source = { book = "grw", page = 89 }
+
+[elf-poser]
+name = "Elfenposer"
+source = { book = "grw", page = 90 }
+
+[gremlins]
+name = "Gremlins"
+source = { book = "grw", page = 91 }
+
+[incompetent]
+name = "Inkompetenz"
+source = { book = "grw", page = 92 }
+
+[insomnia]
+name = "Schlaflosigkeit"
+source = { book = "grw", page = 92 }
+
+[loss-of-confidence]
+name = "Verunsichert"
+source = { book = "grw", page = 96 }
+
+[low-pain-tolerance]
+name = "Niedrige Schmerztoleranz"
+source = { book = "grw", page = 92 }
+
 [ork-poser]
 name = "Orkposer"
+source = { book = "grw", page = 92 }
+
+[prejudiced]
+name = "Vorurteile"
+source = { book = "grw", page = 96 }
+
+[scorched]
+name = "Gezeichnet"
 source = { book = "grw", page = 90 }
+
+[sensitive-system]
+name = "Immunabstoßung"
+source = { book = "grw", page = 92 }
+
+[simsense-vertigo]
+name = "Simsinn-Desorientierung"
+source = { book = "grw", page = 93 }
+
+[sinner-layered]
+name = "SIN-Mensch"
+source = { book = "grw", page = 93 }
+
+[social-stress]
+name = "Sozialstress"
+source = { book = "grw", page = 94 }
+
+[spirit-bane]
+name = "Feindliche Geister"
+source = { book = "grw", page = 90 }
+
+[uncouth]
+name = "Ungehobelt"
+source = { book = "grw", page = 95 }
+
+[uneducated]
+name = "Ungebildet"
+source = { book = "grw", page = 94 }
+
+[unsteady-hands]
+name = "Händezittern"
+source = { book = "grw", page = 91 }
+
+[weak-immune-system]
+name = "Schwaches Immunsystem"
+source = { book = "grw", page = 93 }

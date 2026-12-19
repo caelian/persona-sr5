@@ -25,6 +25,67 @@ kind = "positive"
 unmodelled = true
 
 [[quality]]
+id = "ambidextrous"
+kind = "positive"
+karma = 4
+# No off-hand penalty.
+unmodelled = true
+
+[[quality]]
+id = "analytical-mind"
+kind = "positive"
+karma = 5
+# +2 dice for Logic tests on patterns, evidence, clues and puzzles.
+unmodelled = true
+
+[[quality]]
+id = "aptitude"
+kind = "positive"
+karma = 14
+# One skill may reach 7 at creation and 13 later.
+unmodelled = true
+
+[[quality]]
+id = "astral-chameleon"
+kind = "positive"
+karma = 10
+# Requires a Magic rating.
+unmodelled = true
+
+[[quality]]
+id = "bilingual"
+kind = "positive"
+karma = 5
+# A second free native language at creation.
+unmodelled = true
+
+[[quality]]
+id = "blandness"
+kind = "positive"
+karma = 8
+
+[[quality]]
+id = "catlike"
+kind = "positive"
+karma = 7
+# +2 dice for Sneaking tests.
+unmodelled = true
+
+[[quality]]
+id = "codeslinger"
+kind = "positive"
+karma = 10
+# +2 dice for one chosen Matrix action.
+unmodelled = true
+
+[[quality]]
+id = "double-jointed"
+kind = "positive"
+karma = 6
+# +2 dice for Escape Artist tests.
+unmodelled = true
+
+[[quality]]
 id = "exceptional-attribute"
 kind = "positive"
 karma = 14
@@ -37,6 +98,68 @@ effects = [
 ]
 
 [[quality]]
+id = "first-impression"
+kind = "positive"
+karma = 11
+# +2 dice for Social tests at a first meeting.
+unmodelled = true
+
+[[quality]]
+id = "focused-concentration"
+kind = "positive"
+ratings = [4, 8, 12, 16, 20, 24]
+# Requires spellcasting or Resonance; sustains one spell or complex form up to rating without penalty.
+unmodelled = true
+
+[[quality]]
+id = "gearhead"
+kind = "positive"
+karma = 11
+# Vehicle Speed +20% or Handling +1 in vehicle combat.
+unmodelled = true
+
+[[quality]]
+id = "guts"
+kind = "positive"
+karma = 10
+# +2 dice to resist fear and intimidation.
+unmodelled = true
+
+[[quality]]
+id = "high-pain-tolerance"
+kind = "positive"
+ratings = [7, 14, 21]
+# Ignore one damage box per rating for wound modifiers.
+unmodelled = true
+
+[[quality]]
+id = "home-ground"
+kind = "positive"
+karma = 10
+# Bonus by chosen category; can be taken once per category.
+unmodelled = true
+
+[[quality]]
+id = "human-looking"
+kind = "positive"
+karma = 6
+requires = { any = [{ metatype = "elf" }, { metatype = "dwarf" }, { metatype = "ork" }] }
+
+[[quality]]
+id = "indomitable"
+kind = "positive"
+ratings = [8, 16, 24]
+# +1 to a chosen inherent limit per level.
+unmodelled = true
+
+[[quality]]
+id = "juryrigger"
+kind = "positive"
+karma = 10
+# +2 dice for Mechanical tests when juryrigging.
+unmodelled = true
+
+[[quality]]
 id = "lucky"
 kind = "positive"
 karma = 12
@@ -44,7 +167,267 @@ requires = { not = { quality = "exceptional-attribute" } }
 effects = [{ modify = { stat = { attribute-max = "edge" }, by = 1 } }]
 
 [[quality]]
+id = "magic-resistance"
+kind = "positive"
+ratings = [6, 12, 18, 24]
+# Requires no Magic rating; +1 die per rating for Spell Resistance tests.
+unmodelled = true
+
+[[quality]]
+id = "mentor-spirit"
+kind = "positive"
+karma = 5
+# Requires a Magic rating; the mentor's advantages and disadvantages.
+unmodelled = true
+
+[[quality]]
+id = "natural-athlete"
+kind = "positive"
+karma = 7
+# +2 dice for Running and Gymnastics tests.
+unmodelled = true
+
+[[quality]]
+id = "natural-hardening"
+kind = "positive"
+karma = 10
+# 1 point of biofeedback filtering.
+unmodelled = true
+
+[[quality]]
+id = "natural-immunity"
+kind = "positive"
+# Named levels: natural disease or toxin, synthetic disease or toxin.
+ratings = [4, 10]
+requires = { not = { quality = "weak-immune-system" } }
+
+[[quality]]
+id = "photographic-memory"
+kind = "positive"
+karma = 6
+# +2 dice for Memory tests.
+unmodelled = true
+
+[[quality]]
+id = "quick-healer"
+kind = "positive"
+karma = 3
+# +2 dice for Healing tests.
+unmodelled = true
+
+[[quality]]
+id = "resistance-to-pathogens-toxins"
+kind = "positive"
+# Named levels: pathogens or toxins, both.
+ratings = [4, 8]
+requires = { not = { quality = "weak-immune-system" } }
+# +1 die for resistance tests.
+unmodelled = true
+
+[[quality]]
+id = "spirit-affinity"
+kind = "positive"
+karma = 7
+# Requires a Magic rating; +1 service and +1 die for Binding tests with one spirit type.
+unmodelled = true
+
+[[quality]]
+id = "toughness"
+kind = "positive"
+karma = 9
+# +1 die for Damage Resistance tests.
+unmodelled = true
+
+[[quality]]
+id = "will-to-live"
+kind = "positive"
+ratings = [3, 6, 9]
+# +1 overflow box per rating.
+unmodelled = true
+
+[[quality]]
+id = "addiction"
+kind = "negative"
+# Named levels: mild, moderate, severe, burnout.
+ratings = [4, 9, 20, 25]
+# Withdrawal and, from severe on, Social test penalties.
+unmodelled = true
+
+[[quality]]
+id = "allergy"
+kind = "negative"
+# Parts: uncommon/common, then mild/moderate/severe/extreme.
+karma-parts = [[2, 7], [3, 8, 13, 18]]
+# Penalties on exposure to the allergen.
+unmodelled = true
+
+[[quality]]
+id = "astral-beacon"
+kind = "negative"
+karma = 10
+# Requires a Magic rating.
+unmodelled = true
+
+[[quality]]
+id = "bad-luck"
+kind = "negative"
+karma = 12
+
+[[quality]]
+id = "bad-rep"
+kind = "negative"
+karma = 7
+# +3 Notoriety.
+unmodelled = true
+
+[[quality]]
+id = "code-of-honor"
+kind = "negative"
+karma = 15
+
+[[quality]]
+id = "codeblock"
+kind = "negative"
+karma = 10
+# -2 dice for one chosen Matrix action.
+unmodelled = true
+
+[[quality]]
+id = "combat-paralysis"
+kind = "negative"
+karma = 12
+# Initiative and surprise penalties.
+unmodelled = true
+
+[[quality]]
+id = "dependents"
+kind = "negative"
+# Named levels: occasional, regular, full-time.
+ratings = [3, 6, 9]
+
+[[quality]]
+id = "distinctive-style"
+kind = "negative"
+karma = 5
+
+[[quality]]
+id = "elf-poser"
+kind = "negative"
+karma = 6
+requires = { metatype = "human" }
+
+[[quality]]
+id = "gremlins"
+kind = "negative"
+ratings = [4, 8, 12, 16]
+
+[[quality]]
+id = "incompetent"
+kind = "negative"
+karma = 5
+# One chosen skill group can't be learned or defaulted.
+unmodelled = true
+
+[[quality]]
+id = "insomnia"
+kind = "negative"
+# Named levels: 10 or 15 Karma.
+ratings = [10, 15]
+
+[[quality]]
+id = "loss-of-confidence"
+kind = "negative"
+karma = 10
+# -2 dice and no Edge for one chosen skill.
+unmodelled = true
+
+[[quality]]
+id = "low-pain-tolerance"
+kind = "negative"
+karma = 9
+# Wound modifier every 2 boxes instead of 3.
+unmodelled = true
+
+[[quality]]
 id = "ork-poser"
 kind = "negative"
 karma = 6
 requires = { any = [{ metatype = "human" }, { metatype = "elf" }] }
+
+[[quality]]
+id = "prejudiced"
+kind = "negative"
+# Parts: common/specific group, then biased/outspoken/radical.
+karma-parts = [[5, 3], [0, 2, 5]]
+
+[[quality]]
+id = "scorched"
+kind = "negative"
+karma = 10
+# BTL requires a BTL addiction; Black or Psychotropic IC requires a decker or technomancer.
+unmodelled = true
+
+[[quality]]
+id = "sensitive-system"
+kind = "negative"
+karma = 12
+# Cyberware Essence doubled, no bioware; Willpower test before Drain or Fading.
+unmodelled = true
+
+[[quality]]
+id = "simsense-vertigo"
+kind = "negative"
+karma = 5
+# -2 dice when using AR, VR or simsense.
+unmodelled = true
+
+[[quality]]
+id = "sinner-layered"
+kind = "negative"
+# Named levels: national, criminal, corporate limited, corporate.
+ratings = [5, 10, 15, 25]
+# Grants a SIN.
+unmodelled = true
+
+[[quality]]
+id = "social-stress"
+kind = "negative"
+karma = 8
+# One fewer 1 to glitch Leadership and Etiquette tests.
+unmodelled = true
+
+[[quality]]
+id = "spirit-bane"
+kind = "negative"
+karma = 7
+# Requires a Magic rating.
+unmodelled = true
+
+[[quality]]
+id = "uncouth"
+kind = "negative"
+karma = 14
+# Social skills cost double, can't default.
+unmodelled = true
+
+[[quality]]
+id = "uneducated"
+kind = "negative"
+karma = 8
+# Technical, academic and professional skills cost double, can't default.
+unmodelled = true
+
+[[quality]]
+id = "unsteady-hands"
+kind = "negative"
+karma = 7
+# -2 dice for Agility-based tests during an episode.
+unmodelled = true
+
+[[quality]]
+id = "weak-immune-system"
+kind = "negative"
+karma = 10
+requires = { not = { any = [{ quality = "natural-immunity" }, { quality = "resistance-to-pathogens-toxins" }] } }
+# Disease and toxin resistance penalties.
+unmodelled = true

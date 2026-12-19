@@ -18,14 +18,238 @@ source = { book = "sr5", page = 66 }
 name = "Dermal Armor"
 source = { book = "sr5", page = 66 }
 
+[ambidextrous]
+name = "Ambidextrous"
+source = { book = "sr5", page = 71 }
+
+[analytical-mind]
+name = "Analytical Mind"
+source = { book = "sr5", page = 72 }
+
+[aptitude]
+name = "Aptitude"
+source = { book = "sr5", page = 72 }
+
+[astral-chameleon]
+name = "Astral Chameleon"
+source = { book = "sr5", page = 72 }
+
+[bilingual]
+name = "Bilingual"
+source = { book = "sr5", page = 72 }
+
+[blandness]
+name = "Blandness"
+source = { book = "sr5", page = 72 }
+
+[catlike]
+name = "Catlike"
+source = { book = "sr5", page = 72 }
+
+[codeslinger]
+name = "Codeslinger"
+source = { book = "sr5", page = 72 }
+
+[double-jointed]
+name = "Double-Jointed"
+source = { book = "sr5", page = 72 }
+
 [exceptional-attribute]
 name = "Exceptional Attribute"
 source = { book = "sr5", page = 72 }
+
+[first-impression]
+name = "First Impression"
+source = { book = "sr5", page = 74 }
+
+[focused-concentration]
+name = "Focused Concentration"
+source = { book = "sr5", page = 74 }
+
+[gearhead]
+name = "Gearhead"
+source = { book = "sr5", page = 74 }
+
+[guts]
+name = "Guts"
+source = { book = "sr5", page = 74 }
+
+[high-pain-tolerance]
+name = "High Pain Tolerance"
+source = { book = "sr5", page = 74 }
+
+[home-ground]
+name = "Home Ground"
+source = { book = "sr5", page = 74 }
+
+[human-looking]
+name = "Human-Looking"
+source = { book = "sr5", page = 75 }
+
+[indomitable]
+name = "Indomitable"
+source = { book = "sr5", page = 75 }
+
+[juryrigger]
+name = "Juryrigger"
+source = { book = "sr5", page = 75 }
 
 [lucky]
 name = "Lucky"
 source = { book = "sr5", page = 76 }
 
+[magic-resistance]
+name = "Magic Resistance"
+source = { book = "sr5", page = 76 }
+
+[mentor-spirit]
+name = "Mentor Spirit"
+source = { book = "sr5", page = 76 }
+
+[natural-athlete]
+name = "Natural Athlete"
+source = { book = "sr5", page = 76 }
+
+[natural-hardening]
+name = "Natural Hardening"
+source = { book = "sr5", page = 76 }
+
+[natural-immunity]
+name = "Natural Immunity"
+source = { book = "sr5", page = 76 }
+
+[photographic-memory]
+name = "Photographic Memory"
+source = { book = "sr5", page = 76 }
+
+[quick-healer]
+name = "Quick Healer"
+source = { book = "sr5", page = 77 }
+
+[resistance-to-pathogens-toxins]
+name = "Resistance to Pathogens/Toxins"
+source = { book = "sr5", page = 77 }
+
+[spirit-affinity]
+name = "Spirit Affinity"
+source = { book = "sr5", page = 77 }
+
+[toughness]
+name = "Toughness"
+source = { book = "sr5", page = 77 }
+
+[will-to-live]
+name = "Will to Live"
+source = { book = "sr5", page = 77 }
+
+[addiction]
+name = "Addiction"
+source = { book = "sr5", page = 77 }
+
+[allergy]
+name = "Allergy"
+source = { book = "sr5", page = 78 }
+
+[astral-beacon]
+name = "Astral Beacon"
+source = { book = "sr5", page = 78 }
+
+[bad-luck]
+name = "Bad Luck"
+source = { book = "sr5", page = 79 }
+
+[bad-rep]
+name = "Bad Rep"
+source = { book = "sr5", page = 79 }
+
+[code-of-honor]
+name = "Code of Honor"
+source = { book = "sr5", page = 79 }
+
+[codeblock]
+name = "Codeblock"
+source = { book = "sr5", page = 80 }
+
+[combat-paralysis]
+name = "Combat Paralysis"
+source = { book = "sr5", page = 80 }
+
+[dependents]
+name = "Dependents"
+source = { book = "sr5", page = 80 }
+
+[distinctive-style]
+name = "Distinctive Style"
+source = { book = "sr5", page = 80 }
+
+[elf-poser]
+name = "Elf Poser"
+source = { book = "sr5", page = 81 }
+
+[gremlins]
+name = "Gremlins"
+source = { book = "sr5", page = 81 }
+
+[incompetent]
+name = "Incompetent"
+source = { book = "sr5", page = 81 }
+
+[insomnia]
+name = "Insomnia"
+source = { book = "sr5", page = 81 }
+
+[loss-of-confidence]
+name = "Loss of Confidence"
+source = { book = "sr5", page = 82 }
+
+[low-pain-tolerance]
+name = "Low Pain Tolerance"
+source = { book = "sr5", page = 82 }
+
 [ork-poser]
 name = "Ork Poser"
 source = { book = "sr5", page = 82 }
+
+[prejudiced]
+name = "Prejudiced"
+source = { book = "sr5", page = 82 }
+
+[scorched]
+name = "Scorched"
+source = { book = "sr5", page = 83 }
+
+[sensitive-system]
+name = "Sensitive System"
+source = { book = "sr5", page = 83 }
+
+[simsense-vertigo]
+name = "Simsense Vertigo"
+source = { book = "sr5", page = 83 }
+
+[sinner-layered]
+name = "SINner (Layered)"
+source = { book = "sr5", page = 84 }
+
+[social-stress]
+name = "Social Stress"
+source = { book = "sr5", page = 85 }
+
+[spirit-bane]
+name = "Spirit Bane"
+source = { book = "sr5", page = 85 }
+
+[uncouth]
+name = "Uncouth"
+source = { book = "sr5", page = 85 }
+
+[uneducated]
+name = "Uneducated"
+source = { book = "sr5", page = 87 }
+
+[unsteady-hands]
+name = "Unsteady Hands"
+source = { book = "sr5", page = 87 }
+
+[weak-immune-system]
+name = "Weak Immune System"
+source = { book = "sr5", page = 87 }
