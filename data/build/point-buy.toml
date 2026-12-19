@@ -1,4 +1,4 @@
-# Karma point-buy: Run Faster p.64, Schattenlaeufer p.147. Raising a rating
+# Karma point-buy: Run Faster p.64, Schattenlaeufer p.148. Raising a rating
 # costs new rating x multiplier, as in Character Advancement (SR5 p.103-107).
 # Where the editions differ, the German one is followed (errata folded in):
 # - gear cap 225 Karma / 450,000 nuyen (EN: 235 Karma);
@@ -17,7 +17,7 @@ skill-group = 5
 # Also language skills.
 knowledge-skill = 1
 specialization = 7
-# Free contact Karma: Charisma x this (SL-DE p.147 -> SR5 p.98).
+# Free contact Karma: Charisma x this (SL-DE p.148 -> SR5 p.98).
 contact-karma-per-charisma = 3
 
 [metatype-karma]

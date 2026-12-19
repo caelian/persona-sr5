@@ -540,7 +540,7 @@ impl Character {
             errors.push(format!("Karma: {spent} spent, {budget} available"));
         }
         match level {
-            // RF p.65 / SL-DE p.148: none carries over.
+            // RF p.65 / SL-DE p.149: none carries over.
             None if unspent > 0 => {
                 warnings.push(format!("Karma: {unspent} unspent, lost after creation"));
             }
