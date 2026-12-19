@@ -204,6 +204,18 @@ pub struct PointBuy {
     pub metatype_karma: BTreeMap<String, u16>,
 }
 
+/// Limits that hold for every creation method.
+#[derive(Debug, Default, Deserialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub struct CreationRules {
+    pub positive_quality_karma_max: u16,
+    pub negative_quality_karma_max: u16,
+    pub active_skill_max: u8,
+    /// Connection + Loyalty.
+    pub contact_karma_max: u16,
+    pub karma_carry_over_max: u16,
+}
+
 /// Language-specific text for one entry.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -231,6 +243,7 @@ pub struct Rules {
     pub skills: Vec<Skill>,
     pub qualities: Vec<Quality>,
     pub point_buy: PointBuy,
+    pub creation: CreationRules,
     /// Language -> category (file stem) -> entry id -> text.
     pub texts: BTreeMap<String, BTreeMap<String, BTreeMap<String, Text>>>,
 }
@@ -292,6 +305,7 @@ impl Rules {
             skills: list(&mut files, "skills.toml", "skill", &mut errors),
             qualities: list(&mut files, "qualities.toml", "quality", &mut errors),
             point_buy: table(&mut files, POINT_BUY, &mut errors),
+            creation: table(&mut files, "build/creation.toml", &mut errors),
             texts: BTreeMap::new(),
         };
         for (file, content) in &files {
@@ -680,6 +694,8 @@ mod tests {
             ["human", "elf", "dwarf", "ork", "troll"].map(|id| point_buy.metatype_karma[id]),
             [0, 40, 50, 50, 90]
         );
+        assert_eq!(rules.creation.active_skill_max, 6);
+        assert_eq!(rules.creation.contact_karma_max, 7);
     }
 
     #[test]

@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
-use crate::rules::{Attribute, AttributeRef, Effect, Rules, Stat};
+use crate::rules::{Attribute, AttributeRef, Effect, Requirement, Rules, Stat};
 
 #[derive(Debug, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
@@ -36,6 +36,7 @@ pub struct Character {
 #[serde(tag = "method", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Creation {
     PointBuy {
+        /// Rejected by `creation_errors`; kept for a house-rules overlay.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         level: Option<Level>,
     },
@@ -147,6 +148,15 @@ pub struct QualityPick {
     pub detail: Option<String>,
 }
 
+impl SkillPick {
+    fn label(&self) -> String {
+        match &self.detail {
+            Some(detail) => format!("skill `{}` ({detail})", self.id),
+            None => format!("skill `{}`", self.id),
+        }
+    }
+}
+
 fn is_zero(n: &u8) -> bool {
     *n == 0
 }
@@ -211,10 +221,7 @@ impl Character {
             errors.push(points_error("skill-groups"));
         }
         for (i, pick) in self.skills.iter().enumerate() {
-            let name = match &pick.detail {
-                Some(detail) => format!("skill `{}` ({detail})", pick.id),
-                None => format!("skill `{}`", pick.id),
-            };
+            let name = pick.label();
             let Some(skill) = rules.skills.iter().find(|s| s.id == pick.id) else {
                 errors.push(format!("unknown {name}"));
                 continue;
@@ -323,6 +330,87 @@ impl Character {
             }
         }
         errors
+    }
+
+    /// Creation limits that hold for every method. Budgets are not checked here.
+    pub fn creation_errors(&self, rules: &Rules) -> Vec<String> {
+        let mut errors = Vec::new();
+        let limits = &rules.creation;
+        // Play levels modify the Priority system only (Core p.64, GRW p.100).
+        if matches!(self.creation, Creation::PointBuy { level: Some(_) }) {
+            errors.push("point-buy has no play levels".to_owned());
+        }
+
+        if let Some(metatype) = rules.metatypes.iter().find(|m| m.id == self.metatype) {
+            let mut at_max = Vec::new();
+            for attribute in NATURAL {
+                let Some(&rating) = self.attributes.get(&attribute) else {
+                    continue;
+                };
+                if let Some(max) = self.attribute_max(rules, attribute)
+                    && rating > max
+                {
+                    errors.push(format!("{attribute:?}: above maximum {max}"));
+                }
+                // Measured against the metatype maximum: GRW p.101 counts one
+                // above it with Exceptional Attribute as at the maximum too.
+                let natural = metatype.attributes.get(attribute).unwrap().max;
+                if attribute != Attribute::Edge && rating >= natural {
+                    at_max.push(format!("{attribute:?}"));
+                }
+            }
+            if at_max.len() > 1 {
+                errors.push(format!(
+                    "only one physical or mental attribute may be at its natural maximum: {}",
+                    at_max.join(", ")
+                ));
+            }
+        }
+
+        // ponytail: no Aptitude 7 until the quality's skill pick is typed (stage 8).
+        let skill_max = limits.active_skill_max;
+        for (id, &rating) in &self.skill_groups {
+            if rating > skill_max {
+                errors.push(format!("skill group `{id}`: above {skill_max}"));
+            }
+        }
+        for pick in &self.skills {
+            if pick.rating > skill_max {
+                errors.push(format!("{}: above {skill_max}", pick.label()));
+            }
+        }
+
+        for pick in &self.qualities {
+            let requires = rules
+                .qualities
+                .iter()
+                .find(|q| q.id == pick.id)
+                .and_then(|q| q.requires.as_ref());
+            if requires.is_some_and(|r| !self.meets(r)) {
+                errors.push(format!("quality `{}`: requirements not met", pick.id));
+            }
+        }
+
+        for c in &self.contacts {
+            if u16::from(c.connection) + u16::from(c.loyalty) > limits.contact_karma_max {
+                errors.push(format!(
+                    "contact `{}`: more than {} Karma",
+                    c.name, limits.contact_karma_max
+                ));
+            }
+        }
+        errors
+    }
+
+    /// Only picked qualities count; no requirement names a granted one yet.
+    fn meets(&self, requirement: &Requirement) -> bool {
+        match requirement {
+            Requirement::All(all) => all.iter().all(|r| self.meets(r)),
+            Requirement::Any(any) => any.iter().any(|r| self.meets(r)),
+            Requirement::Not(r) => !self.meets(r),
+            Requirement::Quality(id) => self.qualities.iter().any(|q| q.id == *id),
+            Requirement::Metatype(id) => self.metatype == *id,
+        }
     }
 
     /// Group ratings count for members that are not listed.
@@ -841,6 +929,113 @@ rating = 2
             "attribute = \"body\"",
             "allergy`: takes no attribute",
         );
+    }
+
+    /// `PRIORITY` with `from` replaced by `to`, checked against the creation limits.
+    #[track_caller]
+    fn creation_errors(rules: &Rules, from: &str, to: &str) -> Vec<String> {
+        assert!(PRIORITY.contains(from), "no `{from}` in the fixture");
+        Character::from_toml(&PRIORITY.replacen(from, to, 1))
+            .unwrap()
+            .creation_errors(rules)
+    }
+
+    #[track_caller]
+    fn assert_creation(rules: &Rules, from: &str, to: &str, message: &str) {
+        let errors = creation_errors(rules, from, to);
+        assert!(
+            errors.iter().any(|e| e.contains(message)),
+            "no `{message}` in {errors:#?}"
+        );
+    }
+
+    #[test]
+    fn creation_passes_fixture() {
+        let character = Character::from_toml(PRIORITY).unwrap();
+        assert_eq!(character.creation_errors(&rules()), Vec::<String>::new());
+    }
+
+    #[test]
+    fn creation_attribute_limits() {
+        let rules = rules();
+        assert_creation(
+            &rules,
+            "agility = 6",
+            "agility = 9",
+            "Agility: above maximum 8",
+        );
+        assert_eq!(
+            creation_errors(&rules, "agility = 6", "agility = 8"),
+            Vec::<String>::new()
+        );
+        let two = "natural maximum: Body, Agility";
+        let body_agility = "body = 3\nagility = 6";
+        assert_creation(&rules, body_agility, "body = 6\nagility = 7", two);
+        assert_creation(&rules, body_agility, "body = 6\nagility = 8", two);
+        assert_eq!(
+            creation_errors(&rules, "charisma = 4\nedge = 2", "charisma = 8\nedge = 6"),
+            Vec::<String>::new()
+        );
+    }
+
+    #[test]
+    fn creation_skill_limits() {
+        let rules = rules();
+        assert_creation(
+            &rules,
+            "rating = 6",
+            "rating = 7",
+            "skill `pistols`: above 6",
+        );
+        assert_creation(
+            &rules,
+            "athletics = 2",
+            "athletics = 7",
+            "skill group `athletics`: above 6",
+        );
+    }
+
+    #[test]
+    fn creation_quality_requirements() {
+        let rules = rules();
+        let allergy = "[[quality]]\nid = \"allergy\"";
+        let lucky = "[[quality]]\nid = \"lucky\"\n\n[[quality]]\nid = \"allergy\"";
+        assert_creation(&rules, allergy, lucky, "`lucky`: requirements not met");
+        assert_creation(
+            &rules,
+            allergy,
+            lucky,
+            "`exceptional-attribute`: requirements not met",
+        );
+        let poser = "[[quality]]\nid = \"elf-poser\"\n\n[[quality]]\nid = \"allergy\"";
+        assert_creation(&rules, allergy, poser, "`elf-poser`: requirements not met");
+    }
+
+    #[test]
+    fn creation_contact_limit() {
+        let rules = rules();
+        assert_creation(
+            &rules,
+            "loyalty = 2",
+            "loyalty = 4",
+            "contact `Fixer`: more than 7 Karma",
+        );
+        assert_eq!(
+            creation_errors(&rules, "loyalty = 2", "loyalty = 3"),
+            Vec::<String>::new()
+        );
+    }
+
+    #[test]
+    fn creation_point_buy_has_no_level() {
+        let text = POINT_BUY.replace(
+            "method = \"point-buy\"",
+            "method = \"point-buy\"\nlevel = \"street\"",
+        );
+        let errors = Character::from_toml(&text)
+            .unwrap()
+            .creation_errors(&rules());
+        assert_eq!(errors, ["point-buy has no play levels"]);
     }
 
     #[test]
