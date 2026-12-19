@@ -182,6 +182,27 @@ pub enum Effect {
         attribute: Vec<Attribute>,
         then: Vec<Effect>,
     },
+    /// Dice added to every pool of `pool`; with `when`, only under that condition.
+    Dice {
+        pool: PoolTarget,
+        by: i32,
+        when: Option<String>,
+    },
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum PoolTarget {
+    Skill(String),
+    /// Every pool that uses the attribute.
+    Attribute(Attribute),
+}
+
+/// A situation a conditional dice bonus applies in; its wording is in the texts.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Condition {
+    pub id: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -352,6 +373,7 @@ pub struct Rules {
     pub skill_groups: Vec<SkillGroup>,
     pub skills: Vec<Skill>,
     pub qualities: Vec<Quality>,
+    pub conditions: Vec<Condition>,
     pub point_buy: PointBuy,
     pub creation: CreationRules,
     pub priority: BTreeMap<Priority, PriorityRow>,
@@ -390,12 +412,13 @@ const POINT_BUY: &str = "build/point-buy.toml";
 const CREATION: &str = "build/creation.toml";
 const PRIORITY: &str = "build/priority.toml";
 
-const CATEGORIES: [&str; 5] = [
+const CATEGORIES: [&str; 6] = [
     "metatypes",
     "magic-types",
     "skill-groups",
     "skills",
     "qualities",
+    "conditions",
 ];
 
 /// (category, id) -> specialization ids.
@@ -424,6 +447,7 @@ impl Rules {
             skill_groups: list(&mut files, "skill-groups.toml", "skill-group", &mut errors),
             skills: list(&mut files, "skills.toml", "skill", &mut errors),
             qualities: list(&mut files, "qualities.toml", "quality", &mut errors),
+            conditions: list(&mut files, "conditions.toml", "condition", &mut errors),
             point_buy: table(&mut files, POINT_BUY, &mut errors),
             creation: table(&mut files, CREATION, &mut errors),
             priority: table(&mut files, PRIORITY, &mut errors),
@@ -501,11 +525,16 @@ impl Rules {
             .iter()
             .map(|s| (("skills", &*s.id), &*s.specializations));
         let qualities = self.qualities.iter().map(|q| (("qualities", &*q.id), none));
+        let conditions = self
+            .conditions
+            .iter()
+            .map(|c| (("conditions", &*c.id), none));
         metatypes
             .chain(magic_types)
             .chain(groups)
             .chain(skills)
             .chain(qualities)
+            .chain(conditions)
             .collect()
     }
 
@@ -720,6 +749,14 @@ fn effect_problems(effects: &[Effect], in_choose: bool, index: &Index, problems:
                 }
                 effect_problems(then, true, index, problems);
             }
+            Effect::Dice { pool, when, .. } => {
+                if let PoolTarget::Skill(id) = pool {
+                    require(index, "skills", id, problems);
+                }
+                if let Some(id) = when {
+                    require(index, "conditions", id, problems);
+                }
+            }
         }
     }
 }
@@ -754,7 +791,9 @@ macro_rules! has_id {
     };
 }
 
-has_id!(Book, Metatype, MagicType, SkillGroup, Skill, Quality);
+has_id!(
+    Book, Metatype, MagicType, SkillGroup, Skill, Quality, Condition
+);
 
 /// Parses `file`, which must hold only `[[key]]` tables with unique ids.
 fn list<T: DeserializeOwned + HasId>(
@@ -1146,6 +1185,61 @@ mod tests {
             "qualities.toml",
             Some("x"),
             "`chosen` outside `choose`",
+        );
+    }
+
+    #[test]
+    fn dice_effects() {
+        let dice = concat!(
+            "effects = [\n",
+            "    { dice = { pool = { skill = \"sneaking\" }, by = 2, when = \"in-rain\" } },\n",
+            "    { dice = { pool = { attribute = \"agility\" }, by = 1 } },\n",
+            "]\n",
+        );
+        let mut files = data();
+        append(&mut files, "qualities.toml", QUALITY);
+        append(&mut files, "qualities.toml", dice);
+        assert_error(
+            files.clone(),
+            "qualities.toml",
+            Some("x"),
+            "`in-rain` not found in conditions",
+        );
+
+        append(
+            &mut files,
+            "conditions.toml",
+            "[[condition]]\nid = \"in-rain\"\n",
+        );
+        let text = "[in-rain]\nname = \"In rain\"\nsource = { book = \"sr5\", page = 1 }\n";
+        files.insert("lang/en/conditions.toml".into(), text.into());
+        let x = "[x]\nname = \"X\"\nsource = { book = \"sr5\", page = 1 }\n";
+        append(&mut files, "lang/en/qualities.toml", x);
+        let rules = Rules::from_files(files.clone()).unwrap_or_else(|e| panic!("{e:#?}"));
+        assert!(matches!(
+            &find(&rules.qualities, "x").effects[0],
+            Effect::Dice { pool: PoolTarget::Skill(s), by: 2, when: Some(w) }
+                if s == "sneaking" && w == "in-rain"
+        ));
+        assert!(matches!(
+            &find(&rules.qualities, "x").effects[1],
+            Effect::Dice {
+                pool: PoolTarget::Attribute(Attribute::Agility),
+                by: 1,
+                when: None
+            }
+        ));
+
+        append(
+            &mut files,
+            "qualities.toml",
+            "\n[[quality]]\nid = \"y\"\nkind = \"positive\"\neffects = [{ dice = { pool = { skill = \"nope\" }, by = 1 } }]\n",
+        );
+        assert_error(
+            files,
+            "qualities.toml",
+            Some("y"),
+            "`nope` not found in skills",
         );
     }
 

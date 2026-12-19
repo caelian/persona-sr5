@@ -7,8 +7,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 
 use crate::rules::{
-    Attribute, AttributeRef, Effect, LevelRules, MagicOption, QualityKind, Requirement, Rules,
-    Skill, Stat,
+    Attribute, AttributeRef, Effect, LevelRules, MagicOption, PoolTarget, QualityKind, Requirement,
+    Rules, Skill, Stat,
 };
 
 #[derive(Debug, PartialEq, Deserialize, Serialize)]
@@ -1403,9 +1403,26 @@ impl Character {
         (i32::from(rules.creation.native_languages) + bonus).clamp(0, 255) as u8
     }
 
-    /// Sum of the `modify` effects from the metatype and the picked and granted
-    /// qualities whose stat `applies`, given the pick's chosen attribute.
+    /// Sum of the `modify` effects whose stat `applies`, given the pick's chosen attribute.
     fn modifier(&self, rules: &Rules, applies: impl Fn(&Stat, Option<Attribute>) -> bool) -> i32 {
+        let mut bonus = 0;
+        self.each_effect(rules, |effect, chosen| {
+            if let Effect::Modify { stat, by } = effect
+                && applies(stat, chosen)
+            {
+                bonus += by;
+            }
+        });
+        bonus
+    }
+
+    /// Visits the `modify` and `dice` effects of the metatype and the picked and
+    /// granted qualities, with the pick's chosen attribute.
+    fn each_effect<'a>(
+        &self,
+        rules: &'a Rules,
+        mut visit: impl FnMut(&'a Effect, Option<Attribute>),
+    ) {
         let quality = |id: &str| rules.qualities.iter().find(|q| q.id == id);
         let mut pending: Vec<(&[Effect], Option<Attribute>)> = rules
             .metatypes
@@ -1419,7 +1436,6 @@ impl Character {
             }
         }
         let mut granted = BTreeSet::new();
-        let mut bonus = 0;
         while let Some((effects, chosen)) = pending.pop() {
             for effect in effects {
                 match effect {
@@ -1428,16 +1444,49 @@ impl Character {
                             pending.push((&q.effects, None));
                         }
                     }
-                    Effect::Modify { stat, by } => {
-                        if applies(stat, chosen) {
-                            bonus += by;
-                        }
-                    }
                     Effect::Choose { then, .. } => pending.push((then, chosen)),
+                    Effect::Modify { .. } | Effect::Dice { .. } => visit(effect, chosen),
                 }
             }
         }
-        bonus
+    }
+
+    /// The skill's dice from natural ratings and effects. Untrained, it defaults to
+    /// the attribute - 1 (Core p.130, GRW p.55); `None` for an unknown skill or one
+    /// that cannot be defaulted.
+    pub fn dice_pool(&self, rules: &Rules, skill: &str, detail: Option<&str>) -> Option<DicePool> {
+        let s = rules.skills.iter().find(|s| s.id == skill)?;
+        let attribute = i32::from(self.attributes.get(&s.attribute).copied().unwrap_or(0));
+        let base = match self.skill_rating(rules, skill, detail) {
+            0 if s.defaultable => attribute - 1,
+            0 => return None,
+            rating => i32::from(rating) + attribute,
+        };
+        let mut pool = DicePool {
+            base,
+            modifier: 0,
+            conditional: Vec::new(),
+        };
+        self.each_effect(rules, |effect, _| {
+            let Effect::Dice {
+                pool: target,
+                by,
+                when,
+            } = effect
+            else {
+                return;
+            };
+            let applies = match target {
+                PoolTarget::Skill(id) => id == skill,
+                PoolTarget::Attribute(a) => *a == s.attribute,
+            };
+            match when {
+                _ if !applies => {}
+                Some(condition) => pool.conditional.push((condition.clone(), *by)),
+                None => pool.modifier += by,
+            }
+        });
+        Some(pool)
     }
 
     /// Core p.101, p.152 and p.162, from the final natural ratings.
@@ -1502,6 +1551,16 @@ pub struct Derived {
     /// Meters per Combat Turn; the Sprint bonus is `Metatype::sprint_per_hit`.
     pub walk: u8,
     pub run: u8,
+}
+
+/// A test's dice before situational modifiers.
+#[derive(Debug, PartialEq, Eq)]
+pub struct DicePool {
+    pub base: i32,
+    /// Unconditional effects.
+    pub modifier: i32,
+    /// Condition id and dice; listed, not added, as only the table knows if it applies.
+    pub conditional: Vec<(String, i32)>,
 }
 
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -2971,6 +3030,52 @@ rating = 2
         assert_eq!(rating("exotic-ranged-weapon", Some("Grapple gun")), 1);
         assert_eq!(rating("exotic-ranged-weapon", Some("Bow")), 0);
         assert_eq!(rating("hacking", None), 0);
+    }
+
+    fn effects<'a>(rules: &'a mut Rules, quality: &str) -> &'a mut Vec<Effect> {
+        &mut rules
+            .qualities
+            .iter_mut()
+            .find(|q| q.id == quality)
+            .unwrap()
+            .effects
+    }
+
+    #[test]
+    fn dice_pool_applies_effects() {
+        let mut rules = rules();
+        let dice = |pool, by, when: Option<&str>| Effect::Dice {
+            pool,
+            by,
+            when: when.map(str::to_owned),
+        };
+        let pistols = || PoolTarget::Skill("pistols".into());
+        effects(&mut rules, "exceptional-attribute").extend([
+            dice(pistols(), 2, None),
+            dice(PoolTarget::Attribute(Attribute::Agility), 1, None),
+            dice(pistols(), 3, Some("in-darkness")),
+        ]);
+        // Granted by the elf metatype.
+        let perception = PoolTarget::Skill("perception".into());
+        effects(&mut rules, "low-light-vision").push(dice(perception, 1, None));
+        let kyra = Character::from_toml(PRIORITY).unwrap();
+        let pool = |skill, detail| {
+            kyra.dice_pool(&rules, skill, detail)
+                .map(|p| (p.base, p.modifier, p.conditional))
+        };
+        let darkness = vec![("in-darkness".to_owned(), 3)];
+        assert_eq!(pool("pistols", None), Some((12, 3, darkness)));
+        assert_eq!(pool("perception", None), Some((11, 1, vec![])));
+        // Athletics 2 + Agility 6.
+        assert_eq!(pool("gymnastics", None), Some((8, 1, vec![])));
+        assert_eq!(pool("archery", None), Some((5, 1, vec![])));
+        assert_eq!(
+            pool("exotic-ranged-weapon", Some("Grapple gun")),
+            Some((7, 1, vec![]))
+        );
+        assert_eq!(pool("exotic-ranged-weapon", Some("Bow")), None);
+        assert_eq!(pool("arcana", None), None);
+        assert_eq!(pool("no-such-skill", None), None);
     }
 
     #[test]
