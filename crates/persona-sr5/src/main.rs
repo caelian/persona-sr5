@@ -433,6 +433,10 @@ fn overview(
     let (spent, available) = character.karma_budget(rules);
     let d = character.derived(rules);
     let initiative = |i: &Initiative| format!("{} + {}D6", i.base, i.dice);
+    let mut wounds = format!("-1 per {} boxes", d.wound_interval);
+    if d.wound_boxes_ignored > 0 {
+        wounds += &format!(", {} ignored", d.wound_boxes_ignored);
+    }
     page.child(
         DescriptionList::new()
             .columns(2)
@@ -470,7 +474,15 @@ fn overview(
             .item("Judge Intentions", d.judge_intentions.to_string(), 1)
             .item("Memory", d.memory.to_string(), 1)
             .item("Lift / carry", format!("{} / {} kg", d.lift, d.carry), 1)
-            .item("Walk / run", format!("{} / {} m", d.walk, d.run), 1),
+            .item("Walk / run", format!("{} / {} m", d.walk, d.run), 1)
+            .item("Armor", d.armor.to_string(), 1)
+            .item("Reach", d.reach.to_string(), 1)
+            .item(
+                "Biofeedback filtering",
+                d.biofeedback_filtering.to_string(),
+                1,
+            )
+            .item("Wound modifier", wounds, 1),
     )
 }
 
