@@ -7,8 +7,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 
 use crate::rules::{
-    Attribute, AttributeRef, Effect, LevelRules, MagicOption, PoolTarget, QualityKind, Requirement,
-    Rules, Skill, Stat, Test,
+    Amount, Attribute, AttributeRef, Effect, LevelRules, MagicOption, PoolTarget, QualityKind,
+    Requirement, Rules, Skill, Stat, Test,
 };
 
 #[derive(Debug, PartialEq, Deserialize, Serialize)]
@@ -1419,46 +1419,49 @@ impl Character {
     /// Sum of the `modify` effects whose stat `applies`, given the pick's chosen attribute.
     fn modifier(&self, rules: &Rules, applies: impl Fn(&Stat, Option<Attribute>) -> bool) -> i32 {
         let mut bonus = 0;
-        self.each_effect(rules, |effect, chosen, rating| {
+        self.each_effect(rules, |effect, pick| {
             if let Effect::Modify { stat, by } = effect
-                && applies(stat, chosen)
+                && applies(stat, pick.and_then(|p| p.attribute))
             {
-                bonus += by.at(rating);
+                bonus += amount(by, pick);
             }
         });
         bonus
     }
 
-    /// Visits the `modify` and `dice` effects of the metatype and the picked and
-    /// granted qualities, with the pick's chosen attribute and rating.
+    /// Visits the effects other than `grant` and `choose` of the metatype and the
+    /// picked and granted qualities, with the pick they come from (none when granted).
     fn each_effect<'a>(
-        &self,
+        &'a self,
         rules: &'a Rules,
-        mut visit: impl FnMut(&'a Effect, Option<Attribute>, Option<u8>),
+        mut visit: impl FnMut(&'a Effect, Option<&'a QualityPick>),
     ) {
         let quality = |id: &str| rules.qualities.iter().find(|q| q.id == id);
-        let mut pending: Vec<(&[Effect], Option<Attribute>, Option<u8>)> = rules
+        let mut pending: Vec<(&[Effect], Option<&QualityPick>)> = rules
             .metatypes
             .iter()
             .filter(|m| m.id == self.metatype)
-            .map(|m| (m.effects.as_slice(), None, None))
+            .map(|m| (m.effects.as_slice(), None))
             .collect();
         for pick in &self.qualities {
             if let Some(q) = quality(&pick.id) {
-                pending.push((&q.effects, pick.attribute, pick.rating));
+                pending.push((&q.effects, Some(pick)));
             }
         }
         let mut granted = BTreeSet::new();
-        while let Some((effects, chosen, rating)) = pending.pop() {
+        while let Some((effects, pick)) = pending.pop() {
             for effect in effects {
                 match effect {
                     Effect::Grant { quality: id } => {
                         if let Some(q) = quality(id).filter(|_| granted.insert(id)) {
-                            pending.push((&q.effects, None, None));
+                            pending.push((&q.effects, None));
                         }
                     }
-                    Effect::Choose { then, .. } => pending.push((then, chosen, rating)),
-                    Effect::Modify { .. } | Effect::Dice { .. } => visit(effect, chosen, rating),
+                    Effect::Choose { then, .. } => pending.push((then, pick)),
+                    Effect::Modify { .. }
+                    | Effect::Dice { .. }
+                    | Effect::Threshold { .. }
+                    | Effect::Glitch { .. } => visit(effect, pick),
                 }
             }
         }
@@ -1478,6 +1481,8 @@ impl Character {
         Some(self.pool(rules, base, |target| match target {
             PoolTarget::Skill(id) => id == skill,
             PoolTarget::Attribute(a) => *a == s.attribute,
+            PoolTarget::Attributes(kind) => kind.attributes().contains(&s.attribute),
+            PoolTarget::Category(c) => *c == s.category,
             PoolTarget::Test(_) => false,
         }))
     }
@@ -1493,8 +1498,11 @@ impl Character {
             base += i32::from(self.armor(rules));
         }
         self.pool(rules, base, |target| match target {
-            PoolTarget::Skill(_) => false,
+            PoolTarget::Skill(_) | PoolTarget::Category(_) => false,
             PoolTarget::Attribute(a) => attributes.contains(a),
+            PoolTarget::Attributes(kind) => {
+                attributes.iter().any(|a| kind.attributes().contains(a))
+            }
             PoolTarget::Test(t) => *t == test,
         })
     }
@@ -1504,17 +1512,30 @@ impl Character {
             base,
             modifier: 0,
             conditional: Vec::new(),
+            threshold: Vec::new(),
+            glitch: Vec::new(),
         };
-        self.each_effect(rules, |effect, _, rating| match effect {
-            Effect::Dice {
-                pool: Some(target),
-                by,
-                when,
-            } if applies(target) => match when {
-                Some(condition) => pool.conditional.push((condition.clone(), by.at(rating))),
-                None => pool.modifier += by.at(rating),
-            },
-            _ => {}
+        self.each_effect(rules, |effect, pick| {
+            let (target, by, when, list) = match effect {
+                Effect::Dice {
+                    pool: Some(target),
+                    by,
+                    when,
+                } => (target, by, when, None),
+                Effect::Threshold { pool: t, by, when } => (t, by, when, Some(&mut pool.threshold)),
+                Effect::Glitch { pool: t, by, when } => (t, by, when, Some(&mut pool.glitch)),
+                _ => return,
+            };
+            let n = amount(by, pick);
+            // 0 = a karma part option the effect leaves out.
+            if n == 0 || !applies(target) {
+                return;
+            }
+            match (list, when) {
+                (Some(list), when) => list.push((when.clone(), n)),
+                (None, Some(condition)) => pool.conditional.push((condition.clone(), n)),
+                (None, None) => pool.modifier += n,
+            }
         });
         pool
     }
@@ -1522,14 +1543,16 @@ impl Character {
     /// Dice for the tests a condition describes rather than a pool: condition id and dice.
     pub fn situational_dice(&self, rules: &Rules) -> Vec<(String, i32)> {
         let mut dice = Vec::new();
-        self.each_effect(rules, |effect, _, rating| {
+        self.each_effect(rules, |effect, pick| {
             if let Effect::Dice {
                 pool: None,
                 by,
                 when: Some(condition),
             } = effect
+                && let n = amount(by, pick)
+                && n != 0
             {
-                dice.push((condition.clone(), by.at(rating)));
+                dice.push((condition.clone(), n));
             }
         });
         dice
@@ -1624,6 +1647,18 @@ pub struct DicePool {
     pub modifier: i32,
     /// Condition id and dice; listed, not added, as only the table knows if it applies.
     pub conditional: Vec<(String, i32)>,
+    /// Threshold changes, each with its condition if it has one.
+    pub threshold: Vec<(Option<String>, i32)>,
+    /// Changes to the 1s needed to glitch, each with its condition if it has one.
+    pub glitch: Vec<(Option<String>, i32)>,
+}
+
+/// An effect's amount for the pick it comes from; a granted quality has no pick.
+fn amount(by: &Amount, pick: Option<&QualityPick>) -> i32 {
+    match pick {
+        Some(p) => by.at(p.rating, &p.parts),
+        None => by.at(None, &BTreeMap::new()),
+    }
 }
 
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -3116,6 +3151,7 @@ rating = 2
             by: Amount::Flat(by),
             when: when.map(str::to_owned),
         };
+        effects(&mut rules, "allergy").clear();
         let pistols = || PoolTarget::Skill("pistols".into());
         effects(&mut rules, "exceptional-attribute").extend([
             dice(pistols(), 2, None),
@@ -3175,7 +3211,8 @@ rating = 2
 
     #[test]
     fn quality_dice() {
-        let rules = rules();
+        let mut rules = rules();
+        effects(&mut rules, "allergy").clear();
         let picks = concat!(
             "\n[[quality]]\nid = \"catlike\"\n",
             "\n[[quality]]\nid = \"natural-athlete\"\n",
@@ -3205,6 +3242,40 @@ rating = 2
         assert_eq!((toxin.base, toxin.modifier), (8, 2));
         let pathogens = [("resisting-pathogens".to_owned(), 2)];
         assert_eq!(dwarf.situational_dice(&rules), pathogens);
+    }
+
+    #[test]
+    fn conditional_quality_effects() {
+        let rules = rules();
+        // BRICK has a common, mild allergy.
+        let picks = |severity: &str| {
+            let picks =
+                "\n[[quality]]\nid = \"juryrigger\"\n\n[[quality]]\nid = \"social-stress\"\n";
+            let brick = BRICK.replacen("\"mild\"", &format!("\"{severity}\""), 1);
+            Character::from_toml(&format!("{brick}{picks}")).unwrap()
+        };
+        let pool = |c: &Character, skill| c.dice_pool(&rules, skill, None).unwrap();
+        let exposure = |n| vec![("allergen-exposure".to_owned(), n)];
+        let attack = |n| ("allergen-attack".to_owned(), n);
+
+        let mild = picks("mild");
+        assert_eq!(pool(&mild, "running").conditional, exposure(-2));
+        assert_eq!(pool(&mild, "perception").conditional, vec![]);
+        let surprise = mild.test_pool(&rules, Test::Surprise);
+        assert_eq!(surprise.conditional, exposure(-2));
+        assert_eq!(mild.situational_dice(&rules), vec![attack(-1)]);
+        let armorer = pool(&mild, "armorer");
+        let juryrigging = Some("juryrigging".to_owned());
+        assert_eq!(armorer.conditional, vec![("juryrigging".to_owned(), 2)]);
+        assert_eq!(armorer.threshold, vec![(juryrigging, -1)]);
+        assert_eq!(pool(&mild, "leadership").glitch, vec![(None, -1)]);
+        assert_eq!(pool(&mild, "negotiation").glitch, vec![]);
+
+        let severe = picks("severe");
+        assert_eq!(pool(&severe, "running").conditional, vec![]);
+        let mut situational = severe.situational_dice(&rules);
+        situational.sort();
+        assert_eq!(situational, [attack(-3), exposure(-4).remove(0)]);
     }
 
     #[test]

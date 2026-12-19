@@ -197,25 +197,45 @@ pub enum Effect {
         by: Amount,
         when: Option<String>,
     },
+    /// Added to the test's threshold; negative makes it easier.
+    Threshold {
+        pool: PoolTarget,
+        by: Amount,
+        when: Option<String>,
+    },
+    /// Added to the number of 1s that glitch the test; negative glitches sooner.
+    Glitch {
+        pool: PoolTarget,
+        by: Amount,
+        when: Option<String>,
+    },
 }
 
-/// A fixed amount, or one value per quality rating.
+/// A fixed amount, one value per quality rating, or one per option of a karma part.
 #[derive(Debug, Deserialize)]
 #[serde(untagged)]
 pub enum Amount {
     Flat(i32),
     PerRating(Vec<i32>),
+    /// Karma part -> option -> value; a single part, options left out are 0.
+    PerPart(BTreeMap<String, BTreeMap<String, i32>>),
 }
 
 impl Amount {
-    /// The value at the pick's rating; a granted quality has none and takes the first.
-    pub fn at(&self, rating: Option<u8>) -> i32 {
+    /// The value at the pick's rating and karma part options; a granted quality has
+    /// neither and takes the first rating's value.
+    pub fn at(&self, rating: Option<u8>, parts: &BTreeMap<String, String>) -> i32 {
         match self {
             Amount::Flat(by) => *by,
             Amount::PerRating(by) => {
                 let index = usize::from(rating.unwrap_or(1).max(1)) - 1;
                 by.get(index).or(by.last()).copied().unwrap_or(0)
             }
+            Amount::PerPart(by) => by
+                .iter()
+                .find_map(|(part, values)| values.get(parts.get(part)?))
+                .copied()
+                .unwrap_or(0),
         }
     }
 }
@@ -226,7 +246,31 @@ pub enum PoolTarget {
     Skill(String),
     /// Every pool that uses the attribute.
     Attribute(Attribute),
+    /// Every pool that uses an attribute of the kind.
+    Attributes(AttributeKind),
+    /// Every pool of a skill in the category.
+    Category(SkillCategory),
     Test(Test),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum AttributeKind {
+    /// Core p.51-52, GRW p.53.
+    Physical,
+}
+
+impl AttributeKind {
+    pub fn attributes(self) -> &'static [Attribute] {
+        match self {
+            AttributeKind::Physical => &[
+                Attribute::Body,
+                Attribute::Agility,
+                Attribute::Reaction,
+                Attribute::Strength,
+            ],
+        }
+    }
 }
 
 /// Tests with a fixed formula.
@@ -241,6 +285,8 @@ pub enum Test {
     DamageResistance,
     /// Body + Willpower + protective gear (Core p.409, GRW p.411).
     ToxinResistance,
+    /// Reaction + Intuition, threshold 3 (Core p.192, GRW p.192).
+    Surprise,
 }
 
 impl Test {
@@ -252,6 +298,7 @@ impl Test {
             Test::Memory => &[Attribute::Logic, Attribute::Willpower],
             Test::DamageResistance => &[Attribute::Body],
             Test::ToxinResistance => &[Attribute::Body, Attribute::Willpower],
+            Test::Surprise => &[Attribute::Reaction, Attribute::Intuition],
         }
     }
 }
@@ -636,7 +683,7 @@ impl Rules {
         let metatypes = self
             .metatypes
             .iter()
-            .map(|m| ("metatypes.toml", &m.id, &m.effects, None, 0));
+            .map(|m| ("metatypes.toml", &m.id, &m.effects, None, 0, None));
         let qualities = self.qualities.iter().map(|q| {
             let requires = q.requires.as_ref();
             (
@@ -645,11 +692,12 @@ impl Rules {
                 &q.effects,
                 requires,
                 q.ratings.len(),
+                Some(&q.karma_parts),
             )
         });
-        for (file, id, effects, requires, ratings) in metatypes.chain(qualities) {
+        for (file, id, effects, requires, ratings, parts) in metatypes.chain(qualities) {
             let mut problems = Vec::new();
-            effect_problems(effects, false, ratings, &index, &mut problems);
+            effect_problems(effects, false, ratings, parts, &index, &mut problems);
             if let Some(requires) = requires {
                 requirement_problems(requires, &index, &mut problems);
             }
@@ -818,18 +866,32 @@ fn effect_problems(
     effects: &[Effect],
     in_choose: bool,
     ratings: usize,
+    parts: Option<&BTreeMap<String, Vec<PartOption>>>,
     index: &Index,
     problems: &mut Vec<String>,
 ) {
     for effect in effects {
-        if let Effect::Modify { by, .. } | Effect::Dice { by, .. } = effect
-            && let Amount::PerRating(by) = by
-            && by.len() != ratings
-        {
-            problems.push(match ratings {
+        let (by, pool, when) = match effect {
+            Effect::Modify { by, .. } => (Some(by), None, None),
+            Effect::Dice { pool, by, when } => (Some(by), pool.as_ref(), when.as_ref()),
+            Effect::Threshold { pool, by, when } | Effect::Glitch { pool, by, when } => {
+                (Some(by), Some(pool), when.as_ref())
+            }
+            Effect::Grant { .. } | Effect::Choose { .. } => (None, None, None),
+        };
+        match by {
+            Some(Amount::PerRating(by)) if by.len() != ratings => problems.push(match ratings {
                 0 => "a value per rating needs `ratings`".to_owned(),
                 n => format!("{} values for {n} ratings", by.len()),
-            });
+            }),
+            Some(Amount::PerPart(by)) => amount_part_problems(by, parts, problems),
+            _ => {}
+        }
+        if let Some(PoolTarget::Skill(id)) = pool {
+            require(index, "skills", id, problems);
+        }
+        if let Some(id) = when {
+            require(index, "conditions", id, problems);
         }
         match effect {
             Effect::Grant { quality } => require(index, "qualities", quality, problems),
@@ -837,24 +899,41 @@ fn effect_problems(
                 stat: Stat::AttributeMax(AttributeRef::Chosen),
                 ..
             } if !in_choose => problems.push("`chosen` outside `choose`".to_owned()),
-            Effect::Modify { .. } => {}
             Effect::Choose { attribute, then } => {
                 if attribute.is_empty() {
                     problems.push("`choose` lists no attributes".to_owned());
                 }
-                effect_problems(then, true, ratings, index, problems);
+                effect_problems(then, true, ratings, parts, index, problems);
             }
-            Effect::Dice { pool, when, .. } => {
-                match pool {
-                    Some(PoolTarget::Skill(id)) => require(index, "skills", id, problems),
-                    None if when.is_none() => {
-                        problems.push("`dice` needs a `pool` or a `when`".to_owned())
-                    }
-                    _ => {}
-                }
-                if let Some(id) = when {
-                    require(index, "conditions", id, problems);
-                }
+            Effect::Dice {
+                pool: None,
+                when: None,
+                ..
+            } => problems.push("`dice` needs a `pool` or a `when`".to_owned()),
+            Effect::Modify { .. }
+            | Effect::Dice { .. }
+            | Effect::Threshold { .. }
+            | Effect::Glitch { .. } => {}
+        }
+    }
+}
+
+fn amount_part_problems(
+    by: &BTreeMap<String, BTreeMap<String, i32>>,
+    parts: Option<&BTreeMap<String, Vec<PartOption>>>,
+    problems: &mut Vec<String>,
+) {
+    if by.len() != 1 {
+        problems.push("a value per option names exactly one karma part".to_owned());
+    }
+    for (part, values) in by {
+        let Some(options) = parts.and_then(|parts| parts.get(part)) else {
+            problems.push(format!("`{part}` is not a karma part"));
+            continue;
+        };
+        for option in values.keys() {
+            if !options.iter().any(|o| o.id == *option) {
+                problems.push(format!("karma part `{part}` has no option `{option}`"));
             }
         }
     }
@@ -1294,8 +1373,9 @@ mod tests {
             &find(&rules.qualities, "will-to-live").effects[0],
             Effect::Modify { stat: Stat::Overflow, by: Amount::PerRating(by) } if by == &[1, 2, 3]
         ));
-        assert_eq!(Amount::PerRating(vec![1, 2, 3]).at(Some(2)), 2);
-        assert_eq!(Amount::PerRating(vec![1, 2, 3]).at(None), 1);
+        let none = BTreeMap::new();
+        assert_eq!(Amount::PerRating(vec![1, 2, 3]).at(Some(2), &none), 2);
+        assert_eq!(Amount::PerRating(vec![1, 2, 3]).at(None, &none), 1);
 
         let by = "effects = [{ modify = { stat = \"reach\", by = [1, 2] } }]\n";
         let mut files = data();
@@ -1312,6 +1392,74 @@ mod tests {
         append(&mut files, "qualities.toml", "ratings = [1, 2, 3]\n");
         append(&mut files, "qualities.toml", by);
         assert_error(files, "qualities.toml", Some("x"), "2 values for 3 ratings");
+    }
+
+    #[test]
+    fn per_part_amounts() {
+        let rules = Rules::from_files(data()).unwrap_or_else(|e| panic!("{e:#?}"));
+        let Effect::Dice { by, .. } = &find(&rules.qualities, "allergy").effects[0] else {
+            panic!("not a dice effect");
+        };
+        let parts = |severity: &str| BTreeMap::from([("severity".to_owned(), severity.to_owned())]);
+        assert_eq!(by.at(None, &parts("moderate")), -4);
+        assert_eq!(by.at(None, &parts("severe")), 0);
+        assert_eq!(by.at(None, &BTreeMap::new()), 0);
+
+        let quality = concat!(
+            "karma-parts.size = [{ id = \"small\", karma = 1 }, { id = \"big\", karma = 2 }]\n",
+            "karma-parts.colour = [{ id = \"red\", karma = 1 }]\n",
+        );
+        for (by, message) in [
+            (
+                "{ size = { huge = 1 } }",
+                "karma part `size` has no option `huge`",
+            ),
+            ("{ weight = { big = 1 } }", "`weight` is not a karma part"),
+            (
+                "{ size = { big = 1 }, colour = { red = 1 } }",
+                "a value per option names exactly one karma part",
+            ),
+        ] {
+            let mut files = data();
+            append(&mut files, "qualities.toml", QUALITY);
+            append(&mut files, "qualities.toml", quality);
+            let effect = format!("effects = [{{ modify = {{ stat = \"reach\", by = {by} }} }}]\n");
+            append(&mut files, "qualities.toml", &effect);
+            assert_error(files, "qualities.toml", Some("x"), message);
+        }
+    }
+
+    #[test]
+    fn threshold_and_glitch_effects() {
+        let rules = Rules::from_files(data()).unwrap_or_else(|e| panic!("{e:#?}"));
+        assert!(matches!(
+            &find(&rules.qualities, "juryrigger").effects[1],
+            Effect::Threshold { pool: PoolTarget::Category(SkillCategory::Technical), by: Amount::Flat(-1), when: Some(w) }
+                if w == "juryrigging"
+        ));
+        assert!(matches!(
+            &find(&rules.qualities, "social-stress").effects[0],
+            Effect::Glitch { pool: PoolTarget::Skill(s), by: Amount::Flat(-1), when: None }
+                if s == "leadership"
+        ));
+
+        let mut files = data();
+        append(&mut files, "qualities.toml", QUALITY);
+        let effect =
+            "effects = [{ glitch = { pool = { skill = \"nope\" }, by = 1, when = \"nah\" } }]\n";
+        append(&mut files, "qualities.toml", effect);
+        assert_error(
+            files.clone(),
+            "qualities.toml",
+            Some("x"),
+            "`nope` not found in skills",
+        );
+        assert_error(
+            files,
+            "qualities.toml",
+            Some("x"),
+            "`nah` not found in conditions",
+        );
     }
 
     #[test]

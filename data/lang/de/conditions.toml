@@ -1,6 +1,22 @@
+[allergen-attack]
+name = "Widerstandsproben gegen einen Angriff mit dem Allergen"
+source = { book = "grw", page = 88 }
+
+[allergen-exposure]
+name = "Solange dem Allergen ausgesetzt"
+source = { book = "grw", page = 89 }
+
+[analysing-clues]
+name = "Proben mit Logik zu Mustern, Hinweisen oder Rätseln"
+source = { book = "grw", page = 83 }
+
 [healing]
 name = "Genesungsproben und Proben bei Heilung für den Charakter"
 source = { book = "grw", page = 85 }
+
+[juryrigging]
+name = "Geräte manipulieren"
+source = { book = "grw", page = 86 }
 
 [resisting-fear]
 name = "Widerstand gegen Angst und Einschüchterung"
@@ -13,3 +29,11 @@ source = { book = "grw", page = 69 }
 [resisting-spells]
 name = "Zauberwiderstandsproben"
 source = { book = "grw", page = 85 }
+
+[unsteady-hands-episode]
+name = "Während das Händezittern auftritt"
+source = { book = "grw", page = 91 }
+
+[using-ar-vr-simsense]
+name = "Proben im Zusammenhang mit AR, VR oder SimSinn"
+source = { book = "grw", page = 93 }

@@ -1,8 +1,20 @@
-# Situations a conditional dice bonus applies in (`dice` effects with `when`).
-# Such bonuses are listed next to a pool, never added to it.
+# Situations a conditional effect applies in (`when` on `dice`, `threshold`, `glitch`).
+# Such effects are listed next to a pool, never added to it.
+
+[[condition]]
+id = "allergen-attack"
+
+[[condition]]
+id = "allergen-exposure"
+
+[[condition]]
+id = "analysing-clues"
 
 [[condition]]
 id = "healing"
+
+[[condition]]
+id = "juryrigging"
 
 [[condition]]
 id = "resisting-fear"
@@ -12,3 +24,9 @@ id = "resisting-pathogens"
 
 [[condition]]
 id = "resisting-spells"
+
+[[condition]]
+id = "unsteady-hands-episode"
+
+[[condition]]
+id = "using-ar-vr-simsense"

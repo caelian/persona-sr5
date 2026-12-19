@@ -1,6 +1,22 @@
+[allergen-attack]
+name = "Resistance tests against an attack with the allergen"
+source = { book = "sr5", page = 78 }
+
+[allergen-exposure]
+name = "While exposed to the allergen"
+source = { book = "sr5", page = 78 }
+
+[analysing-clues]
+name = "Logic tests on patterns, evidence, clues or puzzles"
+source = { book = "sr5", page = 72 }
+
 [healing]
 name = "Healing tests on, for or by the character"
 source = { book = "sr5", page = 77 }
+
+[juryrigging]
+name = "Juryrigging gear"
+source = { book = "sr5", page = 75 }
 
 [resisting-fear]
 name = "Resisting fear and intimidation"
@@ -13,3 +29,11 @@ source = { book = "sr5", page = 66 }
 [resisting-spells]
 name = "Spell Resistance tests"
 source = { book = "sr5", page = 76 }
+
+[unsteady-hands-episode]
+name = "During an Unsteady Hands episode"
+source = { book = "sr5", page = 87 }
+
+[using-ar-vr-simsense]
+name = "Tests when interacting with AR, VR or simsense"
+source = { book = "sr5", page = 83 }

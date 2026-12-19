@@ -35,8 +35,7 @@ unmodelled = true
 id = "analytical-mind"
 kind = "positive"
 karma = 5
-# +2 dice for Logic tests on patterns, evidence, clues and puzzles.
-unmodelled = true
+effects = [{ dice = { pool = { attribute = "logic" }, by = 2, when = "analysing-clues" } }]
 
 [[quality]]
 id = "aptitude"
@@ -151,9 +150,12 @@ unmodelled = true
 [[quality]]
 id = "juryrigger"
 kind = "positive"
+# Technical skills per GRW p.86; Core p.75 says Mechanical tests (DE wins).
 karma = 10
-# +2 dice for Mechanical tests when juryrigging.
-unmodelled = true
+effects = [
+    { dice = { pool = { category = "technical" }, by = 2, when = "juryrigging" } },
+    { threshold = { pool = { category = "technical" }, by = -1, when = "juryrigging" } },
+]
 
 [[quality]]
 id = "lucky"
@@ -252,10 +254,14 @@ unmodelled = true
 [[quality]]
 id = "allergy"
 kind = "negative"
+# Ruling: Physical Tests = tests using a Physical attribute (GRW p.89); while exposed (GRW p.89, DE wins).
 karma-parts.prevalence = [{ id = "uncommon", karma = 2 }, { id = "common", karma = 7 }]
 karma-parts.severity = [{ id = "mild", karma = 3 }, { id = "moderate", karma = 8 }, { id = "severe", karma = 13 }, { id = "extreme", karma = 18 }]
-# Penalties on exposure to the allergen.
-unmodelled = true
+effects = [
+    { dice = { pool = { attributes = "physical" }, by = { severity = { mild = -2, moderate = -4 } }, when = "allergen-exposure" } },
+    { dice = { by = { severity = { severe = -4, extreme = -6 } }, when = "allergen-exposure" } },
+    { dice = { by = { severity = { mild = -1, moderate = -2, severe = -3, extreme = -4 } }, when = "allergen-attack" } },
+]
 
 [[quality]]
 id = "astral-beacon"
@@ -372,8 +378,7 @@ unmodelled = true
 id = "simsense-vertigo"
 kind = "negative"
 karma = 5
-# -2 dice when using AR, VR or simsense.
-unmodelled = true
+effects = [{ dice = { by = -2, when = "using-ar-vr-simsense" } }]
 
 [[quality]]
 id = "sinner-layered"
@@ -387,8 +392,10 @@ unmodelled = true
 id = "social-stress"
 kind = "negative"
 karma = 8
-# One fewer 1 to glitch Leadership and Etiquette tests.
-unmodelled = true
+effects = [
+    { glitch = { pool = { skill = "leadership" }, by = -1 } },
+    { glitch = { pool = { skill = "etiquette" }, by = -1 } },
+]
 
 [[quality]]
 id = "spirit-bane"
@@ -417,7 +424,8 @@ unmodelled = true
 id = "unsteady-hands"
 kind = "negative"
 karma = 7
-# -2 dice for Agility-based tests during an episode.
+effects = [{ dice = { pool = { attribute = "agility" }, by = -2, when = "unsteady-hands-episode" } }]
+# The episode test, Agility + Body (4), after a stressful encounter.
 unmodelled = true
 
 [[quality]]
