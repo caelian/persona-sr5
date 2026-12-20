@@ -257,12 +257,17 @@ pub enum SkillSet {
     Skill(String),
 }
 
-/// A fixed amount, one value per quality rating, or one per option of a karma part.
+/// A fixed amount, one value per quality rating, one per option of a karma part, or
+/// one per adept power level.
 #[derive(Debug, Deserialize)]
 #[serde(untagged)]
 pub enum Amount {
     Flat(i32),
     PerRating(Vec<i32>),
+    PerLevel {
+        #[serde(rename = "per-level")]
+        per_level: i32,
+    },
     /// Karma part -> option -> value; a single part, options left out are 0.
     PerPart(BTreeMap<String, BTreeMap<String, i32>>),
 }
@@ -273,6 +278,7 @@ impl Amount {
     pub fn at(&self, rating: Option<u8>, parts: &BTreeMap<String, String>) -> i32 {
         match self {
             Amount::Flat(by) => *by,
+            Amount::PerLevel { per_level } => *per_level,
             Amount::PerRating(by) => {
                 let index = usize::from(rating.unwrap_or(1).max(1)) - 1;
                 by.get(index).or(by.last()).copied().unwrap_or(0)
@@ -282,6 +288,14 @@ impl Amount {
                 .find_map(|(part, values)| values.get(parts.get(part)?))
                 .copied()
                 .unwrap_or(0),
+        }
+    }
+
+    /// The value at an adept power's level; a power without levels counts as level 1.
+    pub fn at_level(&self, level: Option<u8>) -> i32 {
+        match self {
+            Amount::PerLevel { per_level } => per_level * i32::from(level.unwrap_or(1)),
+            _ => self.at(None, &BTreeMap::new()),
         }
     }
 }
@@ -334,6 +348,8 @@ pub enum Test {
     ToxinResistance,
     /// Reaction + Intuition, threshold 3 (Core p.192, GRW p.192).
     Surprise,
+    /// Reaction + Intuition (Core p.173, GRW p.159).
+    Defense,
     /// Agility + Body (4) after a stressful encounter, for Unsteady Hands
     /// (Core p.87, GRW p.91).
     UnsteadyHands,
@@ -348,7 +364,7 @@ impl Test {
             Test::Memory => &[Attribute::Logic, Attribute::Willpower],
             Test::DamageResistance => &[Attribute::Body],
             Test::ToxinResistance => &[Attribute::Body, Attribute::Willpower],
-            Test::Surprise => &[Attribute::Reaction, Attribute::Intuition],
+            Test::Surprise | Test::Defense => &[Attribute::Reaction, Attribute::Intuition],
             Test::UnsteadyHands => &[Attribute::Agility, Attribute::Body],
         }
     }
@@ -424,6 +440,9 @@ pub struct AdeptPower {
     pub skills: Vec<SkillSet>,
     #[serde(default)]
     pub except: Vec<String>,
+    /// `chosen` refers to the pick's `skill` or `limit`.
+    #[serde(default)]
+    pub effects: Vec<Effect>,
     /// Has rules effects the data does not express yet.
     #[serde(default)]
     pub unmodelled: bool,
@@ -480,7 +499,7 @@ pub enum Stat {
     SkillMax(SkillRef),
 }
 
-/// A skill id, or the one the quality pick names in `skill` or `knowledge`; in a
+/// A skill id, or the one the pick names in `skill` or `knowledge`; in a
 /// `SkillSet`, a skill group id or the pick's `group`; as a Matrix action target, an
 /// action id or the pick's `matrix-action`.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -511,7 +530,7 @@ pub fn chooses_matrix_action(effects: &[Effect]) -> bool {
     })
 }
 
-/// Whether a quality pick has to name a skill.
+/// Whether a pick has to name a skill.
 pub fn chooses_skill(effects: &[Effect]) -> bool {
     effects.iter().any(|e| match e {
         Effect::Modify {
@@ -526,6 +545,18 @@ pub fn chooses_skill(effects: &[Effect]) -> bool {
             matches!(pool, PoolTarget::Skill(SkillRef::Chosen))
         }
         Effect::Choose { then, .. } => chooses_skill(then),
+        _ => false,
+    })
+}
+
+/// Whether a pick has to name a limit.
+pub fn chooses_limit(effects: &[Effect]) -> bool {
+    effects.iter().any(|e| match e {
+        Effect::Modify {
+            stat: Stat::Limit(LimitRef::Chosen),
+            ..
+        } => true,
+        Effect::Choose { then, .. } => chooses_limit(then),
         _ => false,
     })
 }
@@ -986,6 +1017,17 @@ impl Rules {
             for id in &power.except {
                 require(&index, "skills", id, &mut problems);
             }
+            effect_problems(&power.effects, false, 0, None, true, &index, &mut problems);
+            let choice = power.choice;
+            if chooses_skill(&power.effects) && choice != Some(PowerChoice::Skill) {
+                problems.push("the `chosen` skill needs a `skill` choice".to_owned());
+            }
+            if chooses_limit(&power.effects) && choice != Some(PowerChoice::Limit) {
+                problems.push("the `chosen` limit needs a `limit` choice".to_owned());
+            }
+            if chooses_group(&power.effects) || chooses_matrix_action(&power.effects) {
+                problems.push("a power cannot use the `chosen` group or Matrix action".to_owned());
+            }
             report(errors, "adept-powers.toml", &power.id, problems);
         }
         let metatypes = self
@@ -1005,7 +1047,7 @@ impl Rules {
         });
         for (file, id, effects, requires, ratings, parts) in metatypes.chain(qualities) {
             let mut problems = Vec::new();
-            effect_problems(effects, false, ratings, parts, &index, &mut problems);
+            effect_problems(effects, false, ratings, parts, false, &index, &mut problems);
             // Only a quality pick can name the skill.
             if parts.is_none() && chooses_skill(effects) {
                 problems.push("a metatype cannot use the `chosen` skill".to_owned());
@@ -1185,6 +1227,7 @@ fn effect_problems(
     in_choose: bool,
     ratings: usize,
     parts: Option<&BTreeMap<String, Vec<PartOption>>>,
+    power: bool,
     index: &Index,
     problems: &mut Vec<String>,
 ) {
@@ -1208,6 +1251,9 @@ fn effect_problems(
                 n => format!("{} values for {n} ratings", by.len()),
             }),
             Some(Amount::PerPart(by)) => amount_part_problems(by, parts, problems),
+            Some(Amount::PerLevel { .. }) if !power => {
+                problems.push("a value per level is for adept powers".to_owned())
+            }
             _ => {}
         }
         match pool {
@@ -1221,6 +1267,9 @@ fn effect_problems(
             require(index, "conditions", id, problems);
         }
         match effect {
+            Effect::Grant { .. } | Effect::Choose { .. } if power => {
+                problems.push("a power cannot `grant` or `choose`".to_owned())
+            }
             Effect::Grant { quality } => require(index, "qualities", quality, problems),
             Effect::Modify {
                 stat: Stat::SkillMax(SkillRef::Id(id)),
@@ -1234,7 +1283,7 @@ fn effect_problems(
                 if attribute.is_empty() {
                     problems.push("`choose` lists no attributes".to_owned());
                 }
-                effect_problems(then, true, ratings, parts, index, problems);
+                effect_problems(then, true, ratings, parts, power, index, problems);
             }
             Effect::Dice {
                 pool: None,
@@ -1630,6 +1679,65 @@ mod tests {
             );
             assert_error(files, "adept-powers.toml", Some("nah"), message);
         }
+    }
+
+    #[test]
+    fn adept_power_effects() {
+        let skill = "{ dice = { pool = { skill = \"chosen\" }, by = 1 } }";
+        let limit = "{ modify = { stat = { limit = \"chosen\" }, by = 1 } }";
+        let cases = [
+            (
+                format!("choice = \"limit\"\neffects = [{skill}]"),
+                "the `chosen` skill needs a `skill` choice",
+            ),
+            (
+                format!("effects = [{limit}]"),
+                "the `chosen` limit needs a `limit` choice",
+            ),
+            (
+                "effects = [{ dice = { pool = { matrix-action = \"chosen\" }, by = 1 } }]".into(),
+                "a power cannot use the `chosen` group or Matrix action",
+            ),
+            (
+                "effects = [{ grant = { quality = \"ambidextrous\" } }]".into(),
+                "a power cannot `grant` or `choose`",
+            ),
+            (
+                "effects = [{ modify = { stat = \"armor\", by = [1, 2] } }]".into(),
+                "a value per rating needs `ratings`",
+            ),
+        ];
+        for (fields, message) in cases {
+            let mut files = data();
+            append(
+                &mut files,
+                "adept-powers.toml",
+                &format!("[[adept-power]]\nid = \"nah\"\ncost = 1\n{fields}\n"),
+            );
+            append(
+                &mut files,
+                "lang/en/adept-powers.toml",
+                "[nah]\nname = \"Nah\"\nsource = { book = \"sr5\" }\n",
+            );
+            assert_error(files, "adept-powers.toml", Some("nah"), message);
+        }
+    }
+
+    #[test]
+    fn per_level_only_on_powers() {
+        let mut files = data();
+        append(&mut files, "qualities.toml", QUALITY);
+        append(
+            &mut files,
+            "qualities.toml",
+            "effects = [{ modify = { stat = \"armor\", by = { per-level = 1 } } }]\n",
+        );
+        assert_error(
+            files,
+            "qualities.toml",
+            Some("x"),
+            "a value per level is for adept powers",
+        );
     }
 
     #[test]

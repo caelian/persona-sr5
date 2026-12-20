@@ -9,8 +9,8 @@ use serde::{Deserialize, Serialize};
 use crate::rules::{
     AdeptPower, Amount, Attribute, AttributeKind, AttributeRef, Effect, LevelRules, Limit,
     LimitRef, MagicOption, PoolTarget, PowerChoice, QualityKind, Requirement, Rules, Skill,
-    SkillRef, SkillSet, SpellVersion, Stat, Test, chooses_group, chooses_matrix_action,
-    chooses_skill,
+    SkillRef, SkillSet, SpellVersion, Stat, Test, chooses_group, chooses_limit,
+    chooses_matrix_action, chooses_skill,
 };
 
 #[derive(Debug, PartialEq, Deserialize, Serialize)]
@@ -612,15 +612,7 @@ impl Character {
                 (None, Some(_)) => errors.push(format!("{name}: takes no attribute")),
                 _ => {}
             }
-            let splits = quality.effects.iter().any(|e| {
-                matches!(
-                    e,
-                    Effect::Modify {
-                        stat: Stat::Limit(LimitRef::Chosen),
-                        ..
-                    }
-                )
-            });
+            let splits = chooses_limit(&quality.effects);
             let levels: u32 = pick.limits.values().map(|n| u32::from(*n)).sum();
             if splits && levels != u32::from(pick.rating.unwrap_or(0)) {
                 errors.push(format!("{name}: `limits` must add up to the rating"));
@@ -1804,12 +1796,12 @@ impl Character {
     fn quality_with<'a>(
         &'a self,
         rules: &'a Rules,
-        hit: impl Fn(&Effect, Option<&QualityPick>) -> bool,
+        hit: impl Fn(&Effect, Source) -> bool,
     ) -> Option<&'a str> {
         let mut by = None;
         self.each_effect(rules, |effect, pick| {
             if hit(effect, pick) {
-                by = Some(pick.map_or("a granted quality", |p| p.id.as_str()));
+                by = Some(pick.name());
             }
         });
         by
@@ -1843,11 +1835,7 @@ impl Character {
     }
 
     /// The factors of the `cost` effects whose skill set `covers` is true for.
-    fn cost(
-        &self,
-        rules: &Rules,
-        covers: impl Fn(&SkillSet, Option<&QualityPick>) -> bool,
-    ) -> CostFactors {
+    fn cost(&self, rules: &Rules, covers: impl Fn(&SkillSet, Source) -> bool) -> CostFactors {
         let mut cost = CostFactors::ONE;
         self.each_effect(rules, |effect, pick| {
             if let Effect::Cost {
@@ -1939,7 +1927,7 @@ impl Character {
         let bonus = self.modifier(rules, |stat, pick| match stat {
             Stat::AttributeMax(AttributeRef::Fixed(a)) => i32::from(*a == attribute),
             Stat::AttributeMax(AttributeRef::Chosen) => {
-                i32::from(pick.and_then(|p| p.attribute) == Some(attribute))
+                i32::from(pick.attribute() == Some(attribute))
             }
             _ => 0,
         });
@@ -1976,9 +1964,7 @@ impl Character {
         };
         let bonus = self.modifier(rules, |stat, pick| {
             i32::from(match stat {
-                Stat::SkillMax(SkillRef::Chosen) => {
-                    pick.and_then(QualityPick::skill_key) == Some(key)
-                }
+                Stat::SkillMax(SkillRef::Chosen) => pick.skill_key() == Some(key),
                 Stat::SkillMax(SkillRef::Id(id)) => {
                     matches!(key, SkillKey::Active(skill, _) if skill == id)
                 }
@@ -1991,16 +1977,16 @@ impl Character {
     /// `base` plus the `modify` effects on `wanted`.
     fn stat(&self, rules: &Rules, base: u8, wanted: Stat) -> u8 {
         let bonus = self.modifier(rules, |stat, pick| match (stat, &wanted) {
-            (Stat::Limit(LimitRef::Chosen), Stat::Limit(LimitRef::Fixed(limit))) => pick
-                .and_then(|p| p.limits.get(limit))
-                .map_or(0, |n| i32::from(*n)),
+            (Stat::Limit(LimitRef::Chosen), Stat::Limit(LimitRef::Fixed(limit))) => {
+                i32::from(pick.limit_share(*limit))
+            }
             _ => i32::from(*stat == wanted),
         });
         (i32::from(base) + bonus).clamp(0, 255) as u8
     }
 
     /// Sum of the `modify` effects, each times how often its stat `applies` for the pick.
-    fn modifier(&self, rules: &Rules, applies: impl Fn(&Stat, Option<&QualityPick>) -> i32) -> i32 {
+    fn modifier(&self, rules: &Rules, applies: impl Fn(&Stat, Source) -> i32) -> i32 {
         let mut bonus = 0;
         self.each_effect(rules, |effect, pick| {
             if let Effect::Modify { stat, by } = effect {
@@ -2010,23 +1996,24 @@ impl Character {
         bonus
     }
 
-    /// Visits the effects other than `grant` and `choose` of the metatype and the
-    /// picked and granted qualities, with the pick they come from (none when granted).
-    fn each_effect<'a>(
-        &'a self,
-        rules: &'a Rules,
-        mut visit: impl FnMut(&'a Effect, Option<&'a QualityPick>),
-    ) {
+    /// Visits the effects other than `grant` and `choose` of the metatype, the
+    /// picked and granted qualities and the adept powers, with their source.
+    fn each_effect<'a>(&'a self, rules: &'a Rules, mut visit: impl FnMut(&'a Effect, Source<'a>)) {
         let quality = |id: &str| rules.qualities.iter().find(|q| q.id == id);
-        let mut pending: Vec<(&[Effect], Option<&QualityPick>)> = rules
+        let mut pending: Vec<(&[Effect], Source)> = rules
             .metatypes
             .iter()
             .filter(|m| m.id == self.metatype)
-            .map(|m| (m.effects.as_slice(), None))
+            .map(|m| (m.effects.as_slice(), Source::Granted))
             .collect();
         for pick in &self.qualities {
             if let Some(q) = quality(&pick.id) {
-                pending.push((&q.effects, Some(pick)));
+                pending.push((&q.effects, Source::Quality(pick)));
+            }
+        }
+        for pick in self.magic.iter().flat_map(|m| &m.powers) {
+            if let Some(p) = rules.adept_powers.iter().find(|p| p.id == pick.id) {
+                pending.push((&p.effects, Source::Power(pick)));
             }
         }
         let mut granted = BTreeSet::new();
@@ -2035,7 +2022,7 @@ impl Character {
                 match effect {
                     Effect::Grant { quality: id } => {
                         if let Some(q) = quality(id).filter(|_| granted.insert(id)) {
-                            pending.push((&q.effects, None));
+                            pending.push((&q.effects, Source::Granted));
                         }
                     }
                     Effect::Choose { then, .. } => pending.push((then, pick)),
@@ -2090,15 +2077,13 @@ impl Character {
         let key = SkillKey::Active(&s.id, detail);
         Some(self.pool(rules, base, |target, pick| match target {
             PoolTarget::Skill(SkillRef::Id(id)) => *id == s.id,
-            PoolTarget::Skill(SkillRef::Chosen) => {
-                pick.and_then(QualityPick::skill_key) == Some(key)
-            }
+            PoolTarget::Skill(SkillRef::Chosen) => pick.skill_key() == Some(key),
             PoolTarget::Attribute(a) => *a == attribute,
             PoolTarget::Attributes(kind) => kind.attributes().contains(&attribute),
             PoolTarget::Category(c) => *c == s.category,
             PoolTarget::MatrixAction(SkillRef::Id(id)) => action == Some(id.as_str()),
             PoolTarget::MatrixAction(SkillRef::Chosen) => {
-                action.is_some() && pick.and_then(|p| p.matrix_action.as_deref()) == action
+                action.is_some() && pick.matrix_action() == action
             }
             PoolTarget::Test(_) => false,
         }))
@@ -2128,7 +2113,7 @@ impl Character {
         &self,
         rules: &Rules,
         base: i32,
-        applies: impl Fn(&PoolTarget, Option<&QualityPick>) -> bool,
+        applies: impl Fn(&PoolTarget, Source) -> bool,
     ) -> DicePool {
         let mut pool = DicePool {
             base,
@@ -2300,16 +2285,19 @@ fn power_skill_problem(
         };
         return Some(format!("skill `{id}` {problem}"));
     }
-    let allowed = power.skills.iter().any(|set| covers(set, None, skill))
+    let allowed = power
+        .skills
+        .iter()
+        .any(|set| covers(set, Source::Granted, skill))
         && !power.except.contains(&skill.id);
     (!allowed).then(|| format!("skill `{id}` not allowed"))
 }
 
-fn covers(set: &SkillSet, pick: Option<&QualityPick>, skill: &Skill) -> bool {
+fn covers(set: &SkillSet, pick: Source, skill: &Skill) -> bool {
     match set {
         SkillSet::Group(SkillRef::Id(id)) => skill.group.as_ref() == Some(id),
         SkillSet::Group(SkillRef::Chosen) => {
-            skill.group.is_some() && skill.group.as_ref() == pick.and_then(|p| p.group.as_ref())
+            skill.group.is_some() && skill.group.as_deref() == pick.group()
         }
         SkillSet::Category(c) => *c == skill.category,
         SkillSet::Knowledge(_) => false,
@@ -2317,11 +2305,70 @@ fn covers(set: &SkillSet, pick: Option<&QualityPick>, skill: &Skill) -> bool {
     }
 }
 
-/// An effect's amount for the pick it comes from; a granted quality has no pick.
-fn amount(by: &Amount, pick: Option<&QualityPick>) -> i32 {
-    match pick {
-        Some(p) => by.at(p.rating, &p.parts),
-        None => by.at(None, &BTreeMap::new()),
+/// An effect's amount for its source; only a pick has a rating, level or parts.
+fn amount(by: &Amount, source: Source) -> i32 {
+    match source {
+        Source::Quality(p) => by.at(p.rating, &p.parts),
+        Source::Power(p) => by.at_level(p.level),
+        Source::Granted => by.at(None, &BTreeMap::new()),
+    }
+}
+
+/// Where an effect comes from: the metatype or a granted quality, a quality pick,
+/// or an adept power pick.
+#[derive(Debug, Clone, Copy)]
+enum Source<'a> {
+    Granted,
+    Quality(&'a QualityPick),
+    Power(&'a PowerPick),
+}
+
+impl<'a> Source<'a> {
+    fn name(self) -> &'a str {
+        match self {
+            Source::Granted => "a granted quality",
+            Source::Quality(p) => &p.id,
+            Source::Power(p) => &p.id,
+        }
+    }
+
+    fn skill_key(self) -> Option<SkillKey<'a>> {
+        match self {
+            Source::Granted => None,
+            Source::Quality(p) => p.skill_key(),
+            Source::Power(p) => Some(SkillKey::Active(p.skill.as_deref()?, p.detail.as_deref())),
+        }
+    }
+
+    fn attribute(self) -> Option<Attribute> {
+        match self {
+            Source::Granted => None,
+            Source::Quality(p) => p.attribute,
+            Source::Power(p) => p.attribute,
+        }
+    }
+
+    /// Levels of a `chosen` limit effect that go to `limit`.
+    fn limit_share(self, limit: Limit) -> u8 {
+        match self {
+            Source::Granted => 0,
+            Source::Quality(p) => p.limits.get(&limit).copied().unwrap_or(0),
+            Source::Power(p) => u8::from(p.limit == Some(limit)),
+        }
+    }
+
+    fn matrix_action(self) -> Option<&'a str> {
+        match self {
+            Source::Quality(p) => p.matrix_action.as_deref(),
+            Source::Granted | Source::Power(_) => None,
+        }
+    }
+
+    fn group(self) -> Option<&'a str> {
+        match self {
+            Source::Quality(p) => p.group.as_deref(),
+            Source::Granted | Source::Power(_) => None,
+        }
     }
 }
 
@@ -3742,6 +3789,49 @@ rating = 2
             errors(twice),
             ["power `improved-physical-attribute`: listed twice"]
         );
+    }
+
+    #[test]
+    fn power_effects() {
+        let mut rules = rules();
+        let per_level = || Amount::PerLevel { per_level: 1 };
+        let mut push = |power: &str, effect| {
+            let p = rules.adept_powers.iter_mut().find(|p| p.id == power);
+            p.unwrap().effects.push(effect);
+        };
+        let dice = |pool| Effect::Dice {
+            pool: Some(pool),
+            by: per_level(),
+            when: None,
+        };
+        push(
+            "improved-ability",
+            dice(PoolTarget::Skill(SkillRef::Chosen)),
+        );
+        push("combat-sense", dice(PoolTarget::Test(Test::Defense)));
+        // Bought once: counts as level 1.
+        push("astral-perception", dice(PoolTarget::Test(Test::Defense)));
+        push(
+            "improved-potential",
+            Effect::Modify {
+                stat: Stat::Limit(LimitRef::Chosen),
+                by: per_level(),
+            },
+        );
+        let powers = r#"{ id = "improved-ability", skill = "pistols", level = 2 }, { id = "combat-sense", level = 3 }, { id = "astral-perception" }, { id = "improved-potential", limit = "mental", level = 2 }"#;
+        let magic = format!("type = \"adept\"\npower = [{powers}]");
+        let brick = Character::from_toml(&magical(BRICK, &magic, "magic = 6\n")).unwrap();
+        let plain = Character::from_toml(BRICK).unwrap();
+        assert_eq!(brick.check(&rules), Vec::<String>::new());
+        let pistols = |c: &Character| c.dice_pool(&rules, "pistols", None).unwrap().modifier;
+        assert_eq!(pistols(&brick) - pistols(&plain), 2);
+        let defense = brick.test_pool(&rules, Test::Defense);
+        let (rea, int) = (Attribute::Reaction, Attribute::Intuition);
+        let sum = i32::from(brick.attribute(rea) + brick.attribute(int));
+        assert_eq!((defense.base, defense.modifier), (sum, 4));
+        let (after, before) = (brick.derived(&rules), plain.derived(&rules));
+        assert_eq!(after.mental_limit, before.mental_limit + 2);
+        assert_eq!(after.physical_limit, before.physical_limit);
     }
 
     #[test]
