@@ -1484,31 +1484,37 @@ impl Character {
         skill.requires.as_ref().is_none_or(|r| self.meets(rules, r))
     }
 
-    /// The quality whose `forbid-skills` covers the skill.
-    fn forbidden_by<'a>(&'a self, rules: &'a Rules, skill: &Skill) -> Option<&'a str> {
+    /// The quality with an effect `hit` is true for.
+    fn quality_with<'a>(
+        &'a self,
+        rules: &'a Rules,
+        hit: impl Fn(&Effect, Option<&QualityPick>) -> bool,
+    ) -> Option<&'a str> {
         let mut by = None;
         self.each_effect(rules, |effect, pick| {
-            if let Effect::ForbidSkills(set) = effect
-                && covers(set, pick, skill)
-            {
+            if hit(effect, pick) {
                 by = Some(pick.map_or("a granted quality", |p| p.id.as_str()));
             }
         });
         by
     }
 
+    /// The quality whose `forbid-skills` covers the skill.
+    fn forbidden_by<'a>(&'a self, rules: &'a Rules, skill: &Skill) -> Option<&'a str> {
+        self.quality_with(
+            rules,
+            |e, pick| matches!(e, Effect::ForbidSkills(set) if covers(set, pick, skill)),
+        )
+    }
+
     /// The quality whose `forbid-groups` covers a member of the group, or whose
     /// `forbid-skills` covers one.
     fn group_forbidden_by<'a>(&'a self, rules: &'a Rules, group: &str) -> Option<&'a str> {
-        let mut by = None;
-        self.each_effect(rules, |effect, pick| {
-            if let Effect::ForbidGroups(set) = effect
-                && rules.members(group).any(|s| covers(set, pick, s))
-            {
-                by = Some(pick.map_or("a granted quality", |p| p.id.as_str()));
-            }
-        });
-        by.or_else(|| {
+        self.quality_with(rules, |e, pick| {
+            matches!(e, Effect::ForbidGroups(set)
+                if rules.members(group).any(|s| covers(set, pick, s)))
+        })
+        .or_else(|| {
             rules
                 .members(group)
                 .find_map(|s| self.forbidden_by(rules, s))
@@ -1561,11 +1567,11 @@ impl Character {
 
     /// Whether a quality makes the skill unaware: no defaulting while unrated.
     fn unaware(&self, rules: &Rules, skill: &Skill) -> bool {
-        let mut unaware = false;
-        self.each_effect(rules, |effect, pick| {
-            unaware |= matches!(effect, Effect::Unaware(set) if covers(set, pick, skill));
-        });
-        unaware
+        self.quality_with(
+            rules,
+            |e, pick| matches!(e, Effect::Unaware(set) if covers(set, pick, skill)),
+        )
+        .is_some()
     }
 
     /// The free rating if `group` is the aspected magician's aspect and the

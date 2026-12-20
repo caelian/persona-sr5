@@ -232,6 +232,18 @@ pub enum Effect {
     },
 }
 
+impl Effect {
+    pub fn skill_set(&self) -> Option<&SkillSet> {
+        match self {
+            Effect::Unaware(set)
+            | Effect::ForbidSkills(set)
+            | Effect::ForbidGroups(set)
+            | Effect::Cost { skills: set, .. } => Some(set),
+            _ => None,
+        }
+    }
+}
+
 /// The skills an effect covers.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -392,18 +404,9 @@ impl Quality {
 }
 
 fn chooses_group(effects: &[Effect]) -> bool {
-    effects.iter().any(|e| {
-        matches!(
-            e,
-            Effect::Unaware(SkillSet::Group(SkillRef::Chosen))
-                | Effect::ForbidSkills(SkillSet::Group(SkillRef::Chosen))
-                | Effect::ForbidGroups(SkillSet::Group(SkillRef::Chosen))
-                | Effect::Cost {
-                    skills: SkillSet::Group(SkillRef::Chosen),
-                    ..
-                }
-        )
-    })
+    effects
+        .iter()
+        .any(|e| matches!(e.skill_set(), Some(SkillSet::Group(SkillRef::Chosen))))
 }
 
 fn chooses_skill(effects: &[Effect]) -> bool {
@@ -1047,21 +1050,17 @@ fn effect_problems(
                 when: None,
                 ..
             } => problems.push("`dice` needs a `pool` or a `when`".to_owned()),
-            Effect::Unaware(SkillSet::Group(SkillRef::Id(id)))
-            | Effect::ForbidSkills(SkillSet::Group(SkillRef::Id(id)))
-            | Effect::ForbidGroups(SkillSet::Group(SkillRef::Id(id)))
-            | Effect::Cost {
-                skills: SkillSet::Group(SkillRef::Id(id)),
-                ..
-            } => require(index, "skill-groups", id, problems),
-            Effect::Unaware(_)
-            | Effect::ForbidSkills(_)
-            | Effect::ForbidGroups(_)
-            | Effect::Cost { .. } => {}
             Effect::Modify { .. }
             | Effect::Dice { .. }
             | Effect::Threshold { .. }
-            | Effect::Glitch { .. } => {}
+            | Effect::Glitch { .. }
+            | Effect::Unaware(_)
+            | Effect::ForbidSkills(_)
+            | Effect::ForbidGroups(_)
+            | Effect::Cost { .. } => {}
+        }
+        if let Some(SkillSet::Group(SkillRef::Id(id))) = effect.skill_set() {
+            require(index, "skill-groups", id, problems);
         }
     }
 }
