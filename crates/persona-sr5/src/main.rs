@@ -16,15 +16,18 @@ use gpui_component::{
     description_list::DescriptionList,
     input::{Input, InputEvent, InputState},
     label::Label,
-    menu::{AppMenuBar, DropdownMenu, PopupMenuItem},
+    menu::{AppMenuBar, DropdownMenu, PopupMenu, PopupMenuItem},
     notification::Notification,
     tab::TabBar,
 };
 use persona_sr5_core::character::{
-    Character, Contact, Creation, CreationReport, Initiative, KnowledgeKind, KnowledgePick,
-    LETTERS, Level, Magic, NATURAL, Priorities, Priority, SkillKey, SkillPick,
+    Character, Contact, Creation, CreationReport, Formula, Initiative, KnowledgeKind,
+    KnowledgePick, LETTERS, Level, Magic, NATURAL, Priorities, Priority, RitualPick, SkillKey,
+    SkillPick,
 };
-use persona_sr5_core::rules::{Attribute, Rules, Skill, SkillCategory, Test};
+use persona_sr5_core::rules::{
+    Attribute, FreeChoice, Rules, Skill, SkillCategory, SpellCategory, SpellVersion, Test,
+};
 
 actions!(persona, [New, Open, Save, SaveAs, About]);
 
@@ -485,6 +488,7 @@ fn overview(
             .columns(2)
             .item("Metatype Karma", karma.metatype.to_string(), 1)
             .item("Magic type", karma.magic_type.to_string(), 1)
+            .item("Spells", karma.spells.to_string(), 1)
             .item("Attributes", karma.attributes.to_string(), 1)
             .item("Active skills", karma.active_skills.to_string(), 1)
             .item("Specializations", karma.specializations.to_string(), 1)
@@ -1087,17 +1091,45 @@ fn magic(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> imp
         list = list.item("Aspect", menu("aspect", label, aspects, cx), 1);
     }
     let option = character.magic_option(rules);
-    if let Some(o) = option {
-        if o.spells > 0 {
-            list = list.item(
-                "Free spells, rituals, preparations",
-                o.spells.to_string(),
-                1,
-            );
-        }
-        if o.complex_forms > 0 {
-            list = list.item("Free complex forms", o.complex_forms.to_string(), 1);
-        }
+    if let Some(o) = option.filter(|o| o.complex_forms > 0) {
+        list = list.item("Free complex forms", o.complex_forms.to_string(), 1);
+    }
+    // Ruling (user): each list needs the skill that uses it; learned ones stay
+    // listed after a type change so they can be removed.
+    let available = |skill: &str| {
+        rules
+            .skills
+            .iter()
+            .find(|s| s.id == skill)
+            .is_some_and(|s| character.skill_available(rules, s))
+    };
+    let lists = [
+        (
+            ("Spells", "Add spell"),
+            "spellcasting",
+            &magic.spells,
+            SPELLS,
+        ),
+        (
+            ("Preparations", "Add preparation"),
+            "alchemy",
+            &magic.preparations,
+            PREPARATIONS,
+        ),
+    ]
+    .map(|(titles, skill, learned, list)| (titles, available(skill), learned, list));
+    let rituals = available("ritual-spellcasting");
+    let learned = magic.spells.len() + magic.preparations.len() + magic.rituals.len();
+    if learned > 0 || rituals || lists.iter().any(|l| l.1) {
+        let magic_rating = character.attributes.get(&Attribute::Magic).copied();
+        let max =
+            usize::from(magic_rating.unwrap_or(0)) * usize::from(rules.creation.spells_per_magic);
+        let free = option.map_or(0, |o| o.spells);
+        list = list.item(
+            "Spells, rituals, preparations",
+            format!("learned {learned}, free {free}, at most {max}"),
+            1,
+        );
     }
     if let Some(aspect) = &magic.aspect {
         let free = character.free_group_rating(rules, aspect);
@@ -1106,10 +1138,30 @@ fn magic(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> imp
             list = list.item("Free skill group", group, 1);
         }
     }
-    let page = div().v_flex().gap_4().child(list);
-    let Some(choice) = option.and_then(|o| o.free_skills.as_ref()) else {
-        return page;
-    };
+    let mut page = div().v_flex().gap_4().child(list);
+    if let Some(choice) = option.and_then(|o| o.free_skills.as_ref()) {
+        page = page.child(free_skills(rules, character, magic, choice, cx));
+    }
+    for (titles, available, learned, list) in lists {
+        if available || !learned.is_empty() {
+            page = page.child(formulae(rules, titles, available, learned, list, cx));
+        }
+    }
+    if rituals || !magic.rituals.is_empty() {
+        page = page.child(ritual_list(rules, rituals, &magic.rituals, cx));
+    }
+    page
+}
+
+/// The magic option's free skills, with Add and Remove.
+fn free_skills(
+    rules: &Rules,
+    character: &Character,
+    magic: &Magic,
+    choice: &FreeChoice,
+    cx: &mut Context<Persona>,
+) -> Div {
+    let name = |category: &str, id: &str| display_name(rules, category, id);
     let mut section = div()
         .v_flex()
         .gap_1()
@@ -1120,22 +1172,10 @@ fn magic(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> imp
             choice.rating
         )));
     for (i, id) in magic.free_skills.iter().enumerate() {
-        section = section.child(
-            div()
-                .h_flex()
-                .child(cell(200.0).child(name("skills", id)))
-                .child(remove_button(
-                    format!("free-skill-{i}-remove"),
-                    cx,
-                    move |this, cx| {
-                        this.edit(cx, |c| {
-                            if let Some(m) = &mut c.magic {
-                                m.free_skills.remove(i);
-                            }
-                        })
-                    },
-                )),
-        );
+        let label = name("skills", id);
+        section = section.child(magic_row(label, format!("free-skill-{i}"), cx, move |m| {
+            m.free_skills.remove(i);
+        }));
     }
     // A free skill names one pick, so an exotic skill needs exactly one detail.
     let free = choice.rating;
@@ -1160,7 +1200,181 @@ fn magic(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> imp
             move |c, (id, rating)| add_free_skill(c, id, rating, free),
         )));
     }
-    page.child(section)
+    section
+}
+
+type FormulaList = fn(&mut Magic) -> &mut Vec<Formula>;
+const SPELLS: FormulaList = |m| &mut m.spells;
+const PREPARATIONS: FormulaList = |m| &mut m.preparations;
+
+const SPELL_CATEGORIES: [SpellCategory; 5] = [
+    SpellCategory::Combat,
+    SpellCategory::Detection,
+    SpellCategory::Health,
+    SpellCategory::Illusion,
+    SpellCategory::Manipulation,
+];
+
+/// Learned spells or preparations; each version of a spell is learned on its own.
+fn formulae(
+    rules: &Rules,
+    (title, add_label): (&'static str, &'static str),
+    available: bool,
+    learned: &[Formula],
+    list: FormulaList,
+    cx: &mut Context<Persona>,
+) -> Div {
+    let name = |id: &str| display_name(rules, "spells", id);
+    let mut section = div()
+        .v_flex()
+        .gap_1()
+        .child(div().font_semibold().child(title));
+    for (i, f) in learned.iter().enumerate() {
+        let version = f.attribute.map(|a| format!("{a:?}")).or(f.detail.clone());
+        let label = match version {
+            Some(v) => format!("{} ({v})", name(&f.id)),
+            None => name(&f.id),
+        };
+        section = section.child(magic_row(label, format!("{title}-{i}"), cx, move |m| {
+            list(m).remove(i);
+        }));
+    }
+    if !available {
+        return section;
+    }
+    let add = |formula: Formula| -> MenuAction {
+        Rc::new(move |this, _, cx| {
+            let formula = formula.clone();
+            this.edit(cx, |c| learn(c, list, formula))
+        })
+    };
+    let categories = SPELL_CATEGORIES
+        .into_iter()
+        .filter_map(|category| {
+            let spells: Vec<Node> = rules
+                .spells
+                .iter()
+                .filter(|s| s.category == category)
+                .filter_map(|s| {
+                    let label = name(&s.id);
+                    let known = |a: Option<Attribute>| {
+                        learned.iter().any(|f| f.id == s.id && f.attribute == a)
+                    };
+                    let formula = |attribute, detail| Formula {
+                        id: s.id.clone(),
+                        attribute,
+                        detail,
+                    };
+                    match s.version {
+                        None => (!known(None)).then(|| Node::Item(label, add(formula(None, None)))),
+                        Some(SpellVersion::Attribute) => {
+                            let versions: Vec<Node> = NATURAL
+                                .into_iter()
+                                .filter(|&a| a != Attribute::Edge && !known(Some(a)))
+                                .map(|a| Node::Item(format!("{a:?}"), add(formula(Some(a), None))))
+                                .collect();
+                            (!versions.is_empty()).then(|| Node::Sub(label, versions))
+                        }
+                        Some(SpellVersion::Detail) => {
+                            let (base, title) = (formula(None, None), format!("Add {label}"));
+                            let ask: MenuAction = Rc::new(move |_, window, cx| {
+                                let base = base.clone();
+                                ask_text(title.clone(), window, cx, move |c, detail| {
+                                    let mut formula = base.clone();
+                                    formula.detail = Some(detail);
+                                    learn(c, list, formula)
+                                })
+                            });
+                            Some(Node::Item(format!("{label}..."), ask))
+                        }
+                    }
+                })
+                .collect();
+            (!spells.is_empty()).then(|| Node::Sub(format!("{category:?}"), spells))
+        })
+        .collect();
+    let id = format!("{title}-add");
+    section.child(
+        div()
+            .h_flex()
+            .child(tree_menu(id, add_label.into(), categories, cx)),
+    )
+}
+
+/// Adds the formula unless that version is already learned.
+fn learn(c: &mut Character, list: FormulaList, formula: Formula) {
+    if let Some(m) = &mut c.magic {
+        let learned = list(m);
+        if !learned.contains(&formula) {
+            learned.push(formula);
+        }
+    }
+}
+
+fn ritual_list(
+    rules: &Rules,
+    available: bool,
+    learned: &[RitualPick],
+    cx: &mut Context<Persona>,
+) -> Div {
+    let name = |id: &str| display_name(rules, "rituals", id);
+    let mut section = div()
+        .v_flex()
+        .gap_1()
+        .child(div().font_semibold().child("Rituals"));
+    for (i, pick) in learned.iter().enumerate() {
+        section = section.child(magic_row(
+            name(&pick.id),
+            format!("ritual-{i}"),
+            cx,
+            move |m| {
+                m.rituals.remove(i);
+            },
+        ));
+    }
+    let candidates: Vec<_> = rules
+        .rituals
+        .iter()
+        .filter(|r| available && !learned.iter().any(|p| p.id == r.id))
+        .map(|r| (name(&r.id), r.id.clone()))
+        .collect();
+    if !candidates.is_empty() {
+        section = section.child(div().h_flex().child(select(
+            "ritual-add",
+            "Add ritual".to_string(),
+            candidates,
+            cx,
+            |c, id| {
+                if let Some(m) = &mut c.magic {
+                    m.rituals.push(RitualPick { id });
+                }
+            },
+        )));
+    }
+    section
+}
+
+/// A Magic tab list row: name and Remove.
+fn magic_row(
+    label: String,
+    id: String,
+    cx: &mut Context<Persona>,
+    remove: impl Fn(&mut Magic) + 'static,
+) -> impl IntoElement {
+    div()
+        .h_flex()
+        .child(cell(300.0).child(label))
+        .child(remove_button(
+            format!("{id}-remove"),
+            cx,
+            move |this, cx| {
+                this.edit(cx, |c| {
+                    if let Some(m) = &mut c.magic {
+                        remove(m);
+                    }
+                })
+            },
+        ))
 }
 
 /// Connection and Loyalty together stay within the creation limit.
@@ -1453,21 +1667,58 @@ fn menu(
     items: Vec<(String, MenuAction)>,
     cx: &mut Context<Persona>,
 ) -> AnyElement {
+    let nodes = items.into_iter().map(|(l, a)| Node::Item(l, a)).collect();
+    tree_menu(id, label, nodes, cx)
+}
+
+#[derive(Clone)]
+enum Node {
+    Item(String, MenuAction),
+    Sub(String, Vec<Node>),
+}
+
+/// Button with a dropdown whose items may open submenus.
+fn tree_menu(
+    id: impl Into<SharedString>,
+    label: String,
+    nodes: Vec<Node>,
+    cx: &mut Context<Persona>,
+) -> AnyElement {
     let entity = cx.entity();
     Button::new(id.into())
         .label(label)
         .small()
         .compact()
-        .dropdown_menu(move |mut menu, _, _| {
-            for (label, action) in &items {
-                let (entity, action) = (entity.clone(), action.clone());
-                menu = menu.item(PopupMenuItem::new(label.clone()).on_click(
-                    move |_, window, cx| entity.update(cx, |this, cx| action(this, window, cx)),
-                ));
-            }
-            menu
-        })
+        .dropdown_menu(move |menu, window, cx| fill_menu(menu, &nodes, &entity, window, cx))
         .into_any_element()
+}
+
+fn fill_menu(
+    mut menu: PopupMenu,
+    nodes: &[Node],
+    entity: &Entity<Persona>,
+    window: &mut Window,
+    cx: &mut Context<PopupMenu>,
+) -> PopupMenu {
+    for node in nodes {
+        menu = match node {
+            Node::Item(label, action) => {
+                let (entity, action) = (entity.clone(), action.clone());
+                menu.item(
+                    PopupMenuItem::new(label.clone()).on_click(move |_, window, cx| {
+                        entity.update(cx, |this, cx| action(this, window, cx))
+                    }),
+                )
+            }
+            Node::Sub(label, children) => {
+                let (children, entity) = (children.clone(), entity.clone());
+                menu.submenu(label.clone(), window, cx, move |m, window, cx| {
+                    fill_menu(m, &children, &entity, window, cx)
+                })
+            }
+        };
+    }
+    menu
 }
 
 /// Button with a dropdown of `(label, value)` options; picking one calls `set`.
@@ -1571,22 +1822,22 @@ fn set_priority(rules: &Rules, c: &mut Character, field: PriorityField, letter: 
     fit_magic(rules, c);
 }
 
-/// A new type keeps an aspect it allows, else takes its first, and starts without
-/// free skills.
+/// A new type keeps an aspect it allows, else takes its first, and the learned
+/// formulae; it starts without free skills.
 fn set_magic_type(rules: &Rules, c: &mut Character, kind: Option<String>) {
     if c.magic.as_ref().map(|m| &m.kind) == kind.as_ref() {
         return;
     }
     let kind = kind.and_then(|id| rules.magic_types.iter().find(|t| t.id == id));
+    let old = c.magic.take().unwrap_or_default();
     c.magic = kind.map(|k| Magic {
         kind: k.id.clone(),
-        aspect: c
-            .magic
-            .as_ref()
-            .and_then(|m| m.aspect.clone())
+        aspect: old
+            .aspect
             .filter(|a| k.aspects.contains(a))
             .or_else(|| k.aspects.first().cloned()),
-        ..Magic::default()
+        free_skills: Vec::new(),
+        ..old
     });
     fit_magic(rules, c);
 }
