@@ -42,6 +42,10 @@ source = { book = "grw", page = 86 }
 name = "Widerstand gegen Angst und Einschüchterung"
 source = { book = "grw", page = 85 }
 
+[resisting-impulsive-acts]
+name = "Soziale Proben, um nicht impulsiv oder unangebracht zu reagieren"
+source = { book = "grw", page = 95 }
+
 [resisting-pathogens]
 name = "Widerstand gegen Pathogene"
 source = { book = "grw", page = 69 }

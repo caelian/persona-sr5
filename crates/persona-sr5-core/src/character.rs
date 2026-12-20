@@ -704,9 +704,7 @@ impl Character {
         }
         for g in &rules.skill_groups {
             if self.group_rating(rules, &g.id) > 0
-                && let Some(q) = rules
-                    .members(&g.id)
-                    .find_map(|s| self.forbidden_by(rules, s))
+                && let Some(q) = self.group_forbidden_by(rules, &g.id)
             {
                 errors.push(format!("skill group `{}`: ruled out by `{q}`", g.id));
             }
@@ -860,7 +858,10 @@ impl Character {
                 + self
                     .skills
                     .iter()
-                    .map(|s| u32::from(s.points) + u32::from(s.specialization_points))
+                    .map(|pick| {
+                        let factor = self.skill_cost(rules, &pick.id).points;
+                        u32::from(pick.points) * factor + u32::from(pick.specialization_points)
+                    })
                     .sum::<u32>();
             // Core p.66 / p.88, GRW p.67: every point must be spent.
             let row = &rules.priority;
@@ -1170,7 +1171,8 @@ impl Character {
                     })
                     .collect();
                 let lowest = ratings?.into_iter().min()?;
-                (lowest > free_rating(&g.id)).then_some((g.id.as_str(), lowest))
+                (lowest > free_rating(&g.id) && self.group_available(rules, &g.id))
+                    .then_some((g.id.as_str(), lowest))
             })
             .collect();
         let group_of = |pick: &SkillPick| {
@@ -1197,12 +1199,13 @@ impl Character {
                 .skills
                 .iter()
                 .map(|pick| {
+                    let cost = self.skill_cost(rules, &pick.id);
                     // Members of a bought or free group take no points (Core p.88, ruling A7).
                     if let Some(g) = group_of(pick) {
                         let bought = bought.iter().find(|&&(b, _)| b == g).map(|&(_, r)| r);
                         let base = bought.unwrap_or(free_rating(g));
                         if base > 0 {
-                            value += steps(0, base, rate);
+                            value += cost.karma * steps(0, base, rate);
                             return vec![(0, 0)];
                         }
                     }
@@ -1210,9 +1213,11 @@ impl Character {
                     (0..=pick.rating)
                         .flat_map(|p| {
                             (0..=specs).map(move |q| {
-                                let karma = steps(0, p, rate)
-                                    + q as u32 * u32::from(rules.point_buy.specialization);
-                                (usize::from(p) + q, karma)
+                                let karma = cost.karma * steps(0, p, rate)
+                                    + q as u32
+                                        * u32::from(rules.point_buy.specialization)
+                                        * cost.specializations;
+                                (usize::from(p) * cost.points as usize + q, karma)
                             })
                         })
                         .collect()
@@ -1281,37 +1286,49 @@ impl Character {
                 .as_ref()
                 .map_or(0, |g| self.group_rating(rules, g))
                 .max(self.free_skill_rating(rules, &pick.id));
-            karma.active_skills += steps(
-                base.saturating_add(pick.points),
-                pick.rating,
-                rates.active_skill,
-            );
+            let cost = self.skill_cost(rules, &skill.id);
+            karma.active_skills += cost.karma
+                * steps(
+                    base.saturating_add(pick.points),
+                    pick.rating,
+                    rates.active_skill,
+                );
             let specializations = pick.specializations.len() + pick.custom_specializations.len();
             karma.specializations += (specializations as u32)
                 .saturating_sub(u32::from(pick.specialization_points))
-                * u32::from(rates.specialization);
+                * u32::from(rates.specialization)
+                * cost.specializations;
         }
         // Point-buy creation only: RF p.64 says it works like Character Advancement,
         // so a group is bought up to its lowest member, then members are raised
         // alone, whichever split is cheapest. Career mode (stage 10) does not re-split.
         if point_buy {
             for group in &rules.skill_groups {
-                let ratings: Option<Vec<u8>> = rules
-                    .skills
-                    .iter()
-                    .filter(|s| s.group.as_ref() == Some(&group.id))
-                    .map(|s| self.skills.iter().find(|p| p.id == s.id).map(|p| p.rating))
+                if !self.group_available(rules, &group.id) {
+                    continue;
+                }
+                let ratings: Option<Vec<(u8, u32)>> = rules
+                    .members(&group.id)
+                    .map(|s| {
+                        let pick = self.skills.iter().find(|p| p.id == s.id)?;
+                        Some((pick.rating, self.skill_cost(rules, &s.id).karma))
+                    })
                     .collect();
                 let Some(ratings) = ratings else { continue };
                 let alone = |from| -> u32 {
                     ratings
                         .iter()
-                        .map(|&r| steps(from, r, rates.active_skill))
+                        .map(|&(r, factor)| factor * steps(from, r, rates.active_skill))
                         .sum()
                 };
-                let lowest = ratings.iter().copied().min().unwrap_or(0);
+                let factor = self
+                    .cost(rules, |set, pick| {
+                        rules.members(&group.id).any(|s| covers(set, pick, s))
+                    })
+                    .karma;
+                let lowest = ratings.iter().map(|&(r, _)| r).min().unwrap_or(0);
                 let best = (0..=lowest)
-                    .map(|k| steps(0, k, rates.skill_group) + alone(k))
+                    .map(|k| factor * steps(0, k, rates.skill_group) + alone(k))
                     .min()
                     .unwrap_or(0);
                 karma.active_skills -= alone(0) - best;
@@ -1319,7 +1336,14 @@ impl Character {
         }
 
         for k in self.knowledge.iter().filter(|k| !k.native) {
-            karma.knowledge += steps(k.points, k.rating.unwrap_or(0), rates.knowledge_skill);
+            let factor = self
+                .cost(
+                    rules,
+                    |set, _| matches!(set, SkillSet::Knowledge(kinds) if kinds.contains(&k.kind)),
+                )
+                .karma;
+            karma.knowledge +=
+                factor * steps(k.points, k.rating.unwrap_or(0), rates.knowledge_skill);
         }
         for c in &self.contacts {
             karma.contacts += u32::from(c.connection) + u32::from(c.loyalty);
@@ -1471,6 +1495,68 @@ impl Character {
             }
         });
         by
+    }
+
+    /// The quality whose `forbid-groups` covers a member of the group, or whose
+    /// `forbid-skills` covers one.
+    fn group_forbidden_by<'a>(&'a self, rules: &'a Rules, group: &str) -> Option<&'a str> {
+        let mut by = None;
+        self.each_effect(rules, |effect, pick| {
+            if let Effect::ForbidGroups(set) = effect
+                && rules.members(group).any(|s| covers(set, pick, s))
+            {
+                by = Some(pick.map_or("a granted quality", |p| p.id.as_str()));
+            }
+        });
+        by.or_else(|| {
+            rules
+                .members(group)
+                .find_map(|s| self.forbidden_by(rules, s))
+        })
+    }
+
+    /// Whether the character may learn the skill group as a group.
+    pub fn group_available(&self, rules: &Rules, group: &str) -> bool {
+        self.group_forbidden_by(rules, group).is_none()
+    }
+
+    /// The factors of the `cost` effects whose skill set `covers` is true for.
+    fn cost(
+        &self,
+        rules: &Rules,
+        covers: impl Fn(&SkillSet, Option<&QualityPick>) -> bool,
+    ) -> CostFactors {
+        let mut cost = CostFactors::default();
+        self.each_effect(rules, |effect, pick| {
+            if let Effect::Cost {
+                skills,
+                factor,
+                skill_points,
+                specializations,
+            } = effect
+                && covers(skills, pick)
+            {
+                let factor = u32::from(*factor);
+                cost.karma *= factor;
+                if *skill_points {
+                    cost.points *= factor;
+                }
+                if *specializations {
+                    cost.specializations *= factor;
+                }
+            }
+        });
+        cost
+    }
+
+    fn skill_cost(&self, rules: &Rules, id: &str) -> CostFactors {
+        rules
+            .skills
+            .iter()
+            .find(|s| s.id == id)
+            .map_or_else(CostFactors::default, |skill| {
+                self.cost(rules, |set, pick| covers(set, pick, skill))
+            })
     }
 
     /// Whether a quality makes the skill unaware: no defaulting while unrated.
@@ -1636,7 +1722,9 @@ impl Character {
                     | Effect::Threshold { .. }
                     | Effect::Glitch { .. }
                     | Effect::Unaware(_)
-                    | Effect::ForbidSkills(_) => visit(effect, pick),
+                    | Effect::ForbidSkills(_)
+                    | Effect::ForbidGroups(_)
+                    | Effect::Cost { .. } => visit(effect, pick),
                 }
             }
         }
@@ -1847,6 +1935,8 @@ fn covers(set: &SkillSet, pick: Option<&QualityPick>, skill: &Skill) -> bool {
         SkillSet::Group(SkillRef::Chosen) => {
             skill.group.is_some() && skill.group.as_ref() == pick.and_then(|p| p.group.as_ref())
         }
+        SkillSet::Category(c) => *c == skill.category,
+        SkillSet::Knowledge(_) => false,
     }
 }
 
@@ -1900,6 +1990,25 @@ pub const LETTERS: [Priority; 5] = [
     Priority::D,
     Priority::E,
 ];
+
+/// What `cost` effects multiply: Karma for ranks, skill points for ranks, Karma
+/// for specializations.
+#[derive(Debug, Clone, Copy)]
+struct CostFactors {
+    karma: u32,
+    points: u32,
+    specializations: u32,
+}
+
+impl Default for CostFactors {
+    fn default() -> Self {
+        CostFactors {
+            karma: 1,
+            points: 1,
+            specializations: 1,
+        }
+    }
+}
 
 /// Where `Character::skill_plan` puts the points, and the Karma they cover.
 #[derive(Debug, Default)]
@@ -2823,6 +2932,85 @@ rating = 2
                 .iter()
                 .any(|e| e.ends_with("takes no skill group"))
         );
+    }
+
+    #[test]
+    fn uncouth_and_uneducated() {
+        let rules = rules();
+        let with = |base: &str, extra: &str, quality: &str| {
+            let text = format!("{base}{extra}\n[[quality]]\nid = \"{quality}\"\n");
+            Character::from_toml(&text).unwrap()
+        };
+        let skill_points = |c: &Character| {
+            let pools = c.pools(&rules);
+            let pool = pools.iter().find(|p| p.name == "skill points").unwrap();
+            pool.used
+        };
+
+        // Uncouth: Social ranks cost double skill points (etiquette, con 6 each),
+        // the Combat spec point does not.
+        let kyra = Character::from_toml(PRIORITY).unwrap();
+        let uncouth = with(PRIORITY, "", "uncouth");
+        assert_eq!(skill_points(&kyra), 36);
+        assert_eq!(skill_points(&uncouth), 48);
+        assert!(kyra.dice_pool(&rules, "intimidation", None).is_some());
+        assert!(uncouth.dice_pool(&rules, "intimidation", None).is_none());
+        assert!(
+            uncouth
+                .situational_dice(&rules)
+                .contains(&("resisting-impulsive-acts".to_owned(), -2))
+        );
+        let acting = PRIORITY.replace("stealth = 3", "acting = 3");
+        let errors = with(&acting, "", "uncouth").creation_report(&rules).errors;
+        assert!(errors.contains(&"skill group `acting`: ruled out by `uncouth`".to_owned()));
+        let acting = |c: &Character| {
+            ["athletics", "acting", "influence"].map(|g| c.group_available(&rules, g))
+        };
+        assert_eq!(acting(&uncouth), [true, false, false]);
+
+        // Point-buy: Acting all at 1 is a group (5) without Uncouth; with it only
+        // single ranks at double Karma (3 x 2 x 2).
+        let members = "\n[[skill]]\nid = \"con\"\nrating = 1\n\n[[skill]]\nid = \"impersonation\"\nrating = 1\n\n[[skill]]\nid = \"performance\"\nrating = 1\n";
+        let brick = Character::from_toml(BRICK)
+            .unwrap()
+            .karma(&rules)
+            .active_skills;
+        let plain = with(BRICK, members, "lucky").karma(&rules).active_skills;
+        assert_eq!(plain - brick, 5);
+        let doubled = with(BRICK, members, "uncouth").karma(&rules).active_skills;
+        assert_eq!(doubled - brick, 12);
+
+        // Uneducated: double Karma for Technical ranks and specializations and
+        // academic/professional knowledge; Outdoors counts as Technical through
+        // Navigation, so its group costs 10 and single ranks (2 x 2 + 2 + 2) win.
+        let uneducated = |extra: &str| with(BRICK, extra, "uneducated").karma(&rules);
+        let computer =
+            "\n[[skill]]\nid = \"computer\"\nrating = 2\nspecializations = [\"hacking\"]\n";
+        let karma = uneducated(computer);
+        assert_eq!(karma.active_skills - brick, 12);
+        assert_eq!(karma.specializations, 14 + 14);
+        let academic = "\n[[knowledge]]\nname = \"Chemistry\"\nkind = \"academic\"\nrating = 2\n";
+        assert_eq!(uneducated(academic).knowledge, 6 + 6);
+        let outdoors = "\n[[skill]]\nid = \"navigation\"\nrating = 1\n\n[[skill]]\nid = \"survival\"\nrating = 1\n\n[[skill]]\nid = \"tracking\"\nrating = 1\n";
+        assert_eq!(
+            with(BRICK, outdoors, "lucky").karma(&rules).active_skills - brick,
+            5
+        );
+        assert_eq!(uneducated(outdoors).active_skills - brick, 8);
+        assert!(
+            with(BRICK, "", "uneducated")
+                .dice_pool(&rules, "computer", None)
+                .is_none()
+        );
+
+        // Converting spends double points on Social ranks and never overspends.
+        let con = "\n[[skill]]\nid = \"con\"\nrating = 6\n";
+        let text = format!("{BRICK}{con}\n[[quality]]\nid = \"uncouth\"\n");
+        let c = converted(&rules, &text, false);
+        let pools = c.pools(&rules);
+        let pool = pools.iter().find(|p| p.name == "skill points").unwrap();
+        assert!(pool.used <= pool.available, "{pool:?}");
+        assert!(c.skills.iter().any(|p| p.id == "con" && p.points > 0));
     }
 
     #[test]

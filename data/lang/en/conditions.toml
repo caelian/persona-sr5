@@ -42,6 +42,10 @@ source = { book = "sr5", page = 75 }
 name = "Resisting fear and intimidation"
 source = { book = "sr5", page = 74 }
 
+[resisting-impulsive-acts]
+name = "Social tests to resist acting improperly or impulsively"
+source = { book = "sr5", page = 85 }
+
 [resisting-pathogens]
 name = "Resisting pathogens"
 source = { book = "sr5", page = 66 }

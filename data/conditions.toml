@@ -35,6 +35,9 @@ id = "juryrigging"
 id = "resisting-fear"
 
 [[condition]]
+id = "resisting-impulsive-acts"
+
+[[condition]]
 id = "resisting-pathogens"
 
 [[condition]]

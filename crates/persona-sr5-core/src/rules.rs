@@ -8,7 +8,7 @@ use std::{fmt, fs, io};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
-use crate::character::{Level, Priority};
+use crate::character::{KnowledgeKind, Level, Priority};
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -217,6 +217,19 @@ pub enum Effect {
     Unaware(SkillSet),
     /// Skills in the set can't have a rating.
     ForbidSkills(SkillSet),
+    /// Skill groups with a member in the set can't be learned.
+    ForbidGroups(SkillSet),
+    /// Ranks in the set cost `factor` times the Karma, and so does a group with a
+    /// member in it. The flags extend it to the skill points for ranks and to the
+    /// Karma for specializations.
+    Cost {
+        skills: SkillSet,
+        factor: u8,
+        #[serde(default, rename = "skill-points")]
+        skill_points: bool,
+        #[serde(default)]
+        specializations: bool,
+    },
 }
 
 /// The skills an effect covers.
@@ -225,6 +238,10 @@ pub enum Effect {
 pub enum SkillSet {
     /// The members of a skill group: an id, or the pick's `group`.
     Group(SkillRef),
+    /// The active skills of a category.
+    Category(SkillCategory),
+    /// Knowledge skills of these kinds.
+    Knowledge(Vec<KnowledgeKind>),
 }
 
 /// A fixed amount, one value per quality rating, or one per option of a karma part.
@@ -380,6 +397,11 @@ fn chooses_group(effects: &[Effect]) -> bool {
             e,
             Effect::Unaware(SkillSet::Group(SkillRef::Chosen))
                 | Effect::ForbidSkills(SkillSet::Group(SkillRef::Chosen))
+                | Effect::ForbidGroups(SkillSet::Group(SkillRef::Chosen))
+                | Effect::Cost {
+                    skills: SkillSet::Group(SkillRef::Chosen),
+                    ..
+                }
         )
     })
 }
@@ -986,7 +1008,9 @@ fn effect_problems(
             Effect::Grant { .. }
             | Effect::Choose { .. }
             | Effect::Unaware(_)
-            | Effect::ForbidSkills(_) => (None, None, None),
+            | Effect::ForbidSkills(_)
+            | Effect::ForbidGroups(_)
+            | Effect::Cost { .. } => (None, None, None),
         };
         match by {
             Some(Amount::PerRating(by)) if by.len() != ratings => problems.push(match ratings {
@@ -1024,10 +1048,16 @@ fn effect_problems(
                 ..
             } => problems.push("`dice` needs a `pool` or a `when`".to_owned()),
             Effect::Unaware(SkillSet::Group(SkillRef::Id(id)))
-            | Effect::ForbidSkills(SkillSet::Group(SkillRef::Id(id))) => {
-                require(index, "skill-groups", id, problems)
-            }
-            Effect::Unaware(_) | Effect::ForbidSkills(_) => {}
+            | Effect::ForbidSkills(SkillSet::Group(SkillRef::Id(id)))
+            | Effect::ForbidGroups(SkillSet::Group(SkillRef::Id(id)))
+            | Effect::Cost {
+                skills: SkillSet::Group(SkillRef::Id(id)),
+                ..
+            } => require(index, "skill-groups", id, problems),
+            Effect::Unaware(_)
+            | Effect::ForbidSkills(_)
+            | Effect::ForbidGroups(_)
+            | Effect::Cost { .. } => {}
             Effect::Modify { .. }
             | Effect::Dice { .. }
             | Effect::Threshold { .. }
