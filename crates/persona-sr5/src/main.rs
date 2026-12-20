@@ -638,7 +638,10 @@ fn skills(
             low
         };
         // A rated group stays visible so it can be lowered; creation_report flags it.
-        if rating == 0 && !members.iter().all(|m| character.skill_available(rules, m)) {
+        if rating == 0
+            && !(character.group_available(rules, &id)
+                && members.iter().all(|m| character.skill_available(rules, m)))
+        {
             continue;
         }
         let free = character.free_group_rating(rules, &id);
