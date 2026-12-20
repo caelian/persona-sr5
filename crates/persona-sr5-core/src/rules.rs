@@ -549,6 +549,8 @@ pub struct PointBuy {
     /// Also language skills.
     pub knowledge_skill: u16,
     pub specialization: u16,
+    /// Per spell, preparation or ritual.
+    pub spell: u16,
     pub contact_karma_per_charisma: u16,
     /// Magic or Resonance a magic type starts with.
     pub magic_type_rating: u8,
@@ -574,6 +576,8 @@ pub struct CreationRules {
     pub native_languages: u8,
     /// Magic and Resonance at creation, before effects.
     pub magic_max: u8,
+    /// Spells, preparations and rituals per point of Magic.
+    pub spells_per_magic: u8,
     pub sum_to_ten_total: u8,
     /// Priority and Sum to Ten only.
     pub level: BTreeMap<Level, LevelRules>,

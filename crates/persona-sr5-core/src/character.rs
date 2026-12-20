@@ -8,8 +8,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::rules::{
     Amount, Attribute, AttributeRef, Effect, LevelRules, Limit, LimitRef, MagicOption, PoolTarget,
-    QualityKind, Requirement, Rules, Skill, SkillRef, SkillSet, Stat, Test, chooses_group,
-    chooses_matrix_action, chooses_skill,
+    QualityKind, Requirement, Rules, Skill, SkillRef, SkillSet, SpellVersion, Stat, Test,
+    chooses_group, chooses_matrix_action, chooses_skill,
 };
 
 #[derive(Debug, PartialEq, Deserialize, Serialize)]
@@ -61,7 +61,7 @@ pub enum Creation {
     },
 }
 
-#[derive(Debug, PartialEq, Deserialize, Serialize)]
+#[derive(Debug, Default, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub struct Magic {
     #[serde(rename = "type")]
@@ -74,6 +74,31 @@ pub struct Magic {
     /// `[[skill]]` entry, whose rating may go higher.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub free_skills: Vec<String>,
+    #[serde(default, rename = "spell", skip_serializing_if = "Vec::is_empty")]
+    pub spells: Vec<Formula>,
+    /// Alchemical versions, learned apart from the spells (Core p.305 / GRW p.304).
+    #[serde(default, rename = "preparation", skip_serializing_if = "Vec::is_empty")]
+    pub preparations: Vec<Formula>,
+    #[serde(default, rename = "ritual", skip_serializing_if = "Vec::is_empty")]
+    pub rituals: Vec<RitualPick>,
+}
+
+/// A learned spell; `attribute` or `detail` names the version for spells
+/// that have one.
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub struct Formula {
+    pub id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attribute: Option<Attribute>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub detail: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct RitualPick {
+    pub id: String,
 }
 
 /// Play level; absent means standard.
@@ -290,6 +315,49 @@ impl Character {
                 errors.push(format!("{name}: listed twice"));
             } else if self.skills.iter().filter(|p| p.id == *id).count() != 1 {
                 errors.push(format!("{name}: needs exactly one [[skill]] entry"));
+            }
+        }
+        if let Some(magic) = &self.magic {
+            for (list, picks) in [
+                ("spell", &magic.spells),
+                ("preparation", &magic.preparations),
+            ] {
+                for (i, pick) in picks.iter().enumerate() {
+                    let name = format!("{list} `{}`", pick.id);
+                    let Some(spell) = rules.spells.iter().find(|s| s.id == pick.id) else {
+                        errors.push(format!("unknown {name}"));
+                        continue;
+                    };
+                    if picks[..i].contains(pick) {
+                        errors.push(format!("{name}: listed twice"));
+                    }
+                    // Core p.287-288 / GRW p.281, p.293.
+                    let problem = match (spell.version, pick.attribute, &pick.detail) {
+                        (None, None, None) => None,
+                        (None, ..) => Some("takes no version"),
+                        (Some(SpellVersion::Attribute), Some(a), None)
+                            if a != Attribute::Edge && NATURAL.contains(&a) =>
+                        {
+                            None
+                        }
+                        (Some(SpellVersion::Attribute), ..) => {
+                            Some("needs a physical or mental `attribute`")
+                        }
+                        (Some(SpellVersion::Detail), None, Some(d)) if !d.trim().is_empty() => None,
+                        (Some(SpellVersion::Detail), ..) => Some("needs a `detail`"),
+                    };
+                    if let Some(problem) = problem {
+                        errors.push(format!("{name}: {problem}"));
+                    }
+                }
+            }
+            for (i, pick) in magic.rituals.iter().enumerate() {
+                let id = &pick.id;
+                if !rules.rituals.iter().any(|r| r.id == *id) {
+                    errors.push(format!("unknown ritual `{id}`"));
+                } else if magic.rituals[..i].contains(pick) {
+                    errors.push(format!("ritual `{id}`: listed twice"));
+                }
             }
         }
         if let Some((attribute, start)) = self.magic_start(rules) {
@@ -758,6 +826,37 @@ impl Character {
                 errors.push(format!("matrix action `{id}`: not available to {who}"));
             }
         }
+        if let Some(magic) = &self.magic {
+            // Ruling (user): each list needs the skill that uses it.
+            let lists = [
+                ("spells", magic.spells.len(), "spellcasting"),
+                ("preparations", magic.preparations.len(), "alchemy"),
+                ("rituals", magic.rituals.len(), "ritual-spellcasting"),
+            ];
+            for (list, count, skill) in lists {
+                if let Some(s) = rules.skills.iter().find(|s| s.id == skill)
+                    && count > 0
+                    && !self.skill_available(rules, s)
+                {
+                    errors.push(format!("{list}: skill `{skill}` not available to {who}"));
+                }
+            }
+            // Free ones included (ruling A4).
+            let max = usize::from(self.attributes.get(&Attribute::Magic).copied().unwrap_or(0))
+                * usize::from(limits.spells_per_magic);
+            let learned = self.formulae();
+            if learned > max {
+                errors.push(format!(
+                    "spells, rituals and preparations: {learned}, at most {max}"
+                ));
+            }
+            let free = self
+                .magic_option(rules)
+                .map_or(0, |o| usize::from(o.spells));
+            if learned < free {
+                warnings.push(format!("{learned} of {free} free spells chosen"));
+            }
+        }
 
         for c in &self.contacts {
             if u16::from(c.connection) + u16::from(c.loyalty) > limits.contact_karma_max {
@@ -957,6 +1056,7 @@ impl Character {
             karma.metatype
                 + karma.magic_type
                 + karma.attributes
+                + karma.spells
                 + karma.active_skills
                 + karma.specializations
                 + karma.knowledge
@@ -1304,6 +1404,11 @@ impl Character {
                 .and_then(|m| rates.magic_type_karma.get(&m.kind))
                 .map_or(0, |&k| u32::from(k));
         }
+        let free = self
+            .magic_option(rules)
+            .map_or(0, |o| usize::from(o.spells));
+        karma.spells = u32::try_from(self.formulae().saturating_sub(free)).unwrap_or(u32::MAX)
+            * u32::from(rates.spell);
 
         for &attribute in self.attributes.keys() {
             karma.attributes += self.attribute_karma(rules, attribute);
@@ -1462,6 +1567,13 @@ impl Character {
             _ => self.magic_option(rules)?.rating,
         };
         Some((kind.attribute, start))
+    }
+
+    /// Spells, preparations and rituals learned.
+    fn formulae(&self) -> usize {
+        self.magic.as_ref().map_or(0, |m| {
+            m.spells.len() + m.preparations.len() + m.rituals.len()
+        })
     }
 
     /// The magic priority's option for the magic type; `None` for point-buy,
@@ -2038,6 +2150,8 @@ pub struct Karma {
     /// Point-buy only: the magic type's quality.
     pub magic_type: u32,
     pub attributes: u32,
+    /// Spells, preparations and rituals beyond the free ones.
+    pub spells: u32,
     pub active_skills: u32,
     pub specializations: u32,
     /// Ranks above the pick's `points`.
@@ -2299,7 +2413,12 @@ rating = 2
             "type = \"adept\"\nfree-skills = [\"pistols\"]",
             "magic = 6\n",
         );
-        for text in [PRIORITY, POINT_BUY, &aspected, &adept] {
+        let magician = magical(
+            PRIORITY,
+            "type = \"magician\"\n\n[[magic.spell]]\nid = \"fireball\"\n\n[[magic.spell]]\nid = \"increase-attribute\"\nattribute = \"body\"\n\n[[magic.ritual]]\nid = \"ward\"",
+            "magic = 2\n",
+        );
+        for text in [PRIORITY, POINT_BUY, &aspected, &adept, &magician] {
             let character = Character::from_toml(text).unwrap();
             assert_eq!(character.to_toml().unwrap(), text);
         }
@@ -3271,6 +3390,151 @@ rating = 2
     }
 
     #[test]
+    fn check_spell_picks() {
+        let rules = rules();
+        let errors = |spells: &str| {
+            let magic = format!("type = \"magician\"\n{spells}");
+            let text = magical(PRIORITY, &magic, "magic = 2\n");
+            let mut e = Character::from_toml(&text).unwrap().check(&rules);
+            e.retain(|e| {
+                ["spell", "ritual", "preparation"]
+                    .iter()
+                    .any(|w| e.contains(w))
+            });
+            e
+        };
+        assert!(
+            errors(
+                "spell = [{ id = \"fireball\" }, { id = \"detect-object\", detail = \"guns\" }]"
+            )
+            .is_empty()
+        );
+        assert_eq!(
+            errors(
+                "spell = [{ id = \"nope\" }, { id = \"fireball\" }, { id = \"fireball\" }, { id = \"fireball\", detail = \"x\" }]"
+            ),
+            [
+                "unknown spell `nope`",
+                "spell `fireball`: listed twice",
+                "spell `fireball`: takes no version",
+            ]
+        );
+        assert_eq!(
+            errors(
+                "preparation = [{ id = \"increase-attribute\" }, { id = \"increase-attribute\", attribute = \"edge\" }, { id = \"detect-object\", detail = \" \" }]"
+            ),
+            [
+                "preparation `increase-attribute`: needs a physical or mental `attribute`",
+                "preparation `increase-attribute`: needs a physical or mental `attribute`",
+                "preparation `detect-object`: needs a `detail`",
+            ]
+        );
+        // The same spell as a spell and as a preparation, and per version.
+        assert!(
+            errors(
+                "spell = [{ id = \"heal\" }, { id = \"increase-attribute\", attribute = \"body\" }, { id = \"increase-attribute\", attribute = \"logic\" }]\npreparation = [{ id = \"heal\" }]"
+            )
+            .is_empty()
+        );
+        assert_eq!(
+            errors("ritual = [{ id = \"ward\" }, { id = \"ward\" }, { id = \"nope\" }]"),
+            ["ritual `ward`: listed twice", "unknown ritual `nope`"]
+        );
+    }
+
+    #[test]
+    fn creation_spells() {
+        let rules = rules();
+        // Magician at B: Magic 4, 7 free spells, at most 8 (Magic x 2).
+        let character = |magic: &str| {
+            let text = magical(PRIORITY, magic, "magic = 4\n").replacen(
+                "magic = \"E\"",
+                "magic = \"B\"",
+                1,
+            );
+            Character::from_toml(&text).unwrap()
+        };
+        let spells = |n: usize| {
+            let ids = [
+                "fireball", "heal", "manabolt", "punch", "clout", "blast", "stunbolt",
+            ];
+            let list: Vec<_> = ids
+                .iter()
+                .take(n)
+                .map(|i| format!("{{ id = \"{i}\" }}"))
+                .collect();
+            format!("spell = [{}]", list.join(", "))
+        };
+        let report = |c: &Character| {
+            let r = c.creation_report(&rules);
+            let lines = r.errors.into_iter().chain(r.warnings);
+            lines
+                .filter(|l| {
+                    ["spell", "ritual", "preparation"]
+                        .iter()
+                        .any(|w| l.contains(w))
+                })
+                .collect::<Vec<_>>()
+        };
+        let magician = |rest: &str| {
+            character(&format!(
+                "type = \"magician\"\nfree-skills = [\"pistols\"]\n{rest}"
+            ))
+        };
+        let seven = magician(&spells(7));
+        assert!(report(&seven).is_empty(), "{:?}", report(&seven));
+        assert_eq!(seven.karma(&rules).spells, 0);
+        assert_eq!(report(&magician(&spells(5))), ["5 of 7 free spells chosen"]);
+        // Two beyond the free seven, 5 Karma each; nine is over the cap.
+        let nine = magician(&format!(
+            "{}\npreparation = [{{ id = \"heal\" }}]\nritual = [{{ id = \"ward\" }}]",
+            spells(7)
+        ));
+        assert_eq!(nine.karma(&rules).spells, 10);
+        assert_eq!(
+            report(&nine),
+            ["spells, rituals and preparations: 9, at most 8"]
+        );
+
+        let aspected = |aspect: &str, rest: &str| {
+            character(&format!(
+                "type = \"aspected-magician\"\naspect = \"{aspect}\"\n{rest}"
+            ))
+        };
+        assert!(
+            report(&aspected(
+                "sorcery",
+                "spell = [{ id = \"heal\" }]\nritual = [{ id = \"ward\" }]"
+            ))
+            .is_empty()
+        );
+        assert_eq!(
+            report(&aspected("sorcery", "preparation = [{ id = \"heal\" }]")),
+            ["preparations: skill `alchemy` not available to aspected-magician"]
+        );
+        assert_eq!(
+            report(&aspected(
+                "enchanting",
+                "spell = [{ id = \"heal\" }]\nritual = [{ id = \"ward\" }]"
+            )),
+            [
+                "spells: skill `spellcasting` not available to aspected-magician",
+                "rituals: skill `ritual-spellcasting` not available to aspected-magician",
+            ]
+        );
+
+        // Point-buy: no free spells.
+        let text = magical(
+            BRICK,
+            "type = \"magician\"\nspell = [{ id = \"heal\" }]",
+            "magic = 1\n",
+        );
+        let point_buy = Character::from_toml(&text).unwrap();
+        assert_eq!(point_buy.karma(&rules).spells, 5);
+        assert!(report(&point_buy).is_empty(), "{:?}", report(&point_buy));
+    }
+
+    #[test]
     fn creation_free_skills() {
         let rules = rules();
         let character = |magic: &str, attributes: &str, edits: &[(&str, &str)]| {
@@ -3914,6 +4178,7 @@ rating = 2
             Karma {
                 metatype: 0,
                 magic_type: 0,
+                spells: 0,
                 attributes: 0,
                 active_skills: 0,
                 // Perception's, bought with Karma.
@@ -4003,6 +4268,7 @@ parts = { prevalence = "common", severity = "mild" }
             Karma {
                 metatype: 90,
                 magic_type: 0,
+                spells: 0,
                 attributes: 75,
                 // Group 5 x (1..=5) = 75, Automatics 12, Unarmed Combat 6.
                 active_skills: 93,

@@ -17,6 +17,8 @@ skill-group = 5
 # Also language skills.
 knowledge-skill = 1
 specialization = 7
+# Per spell, preparation or ritual (Core p.98 + p.107 / GRW p.98 + p.106).
+spell = 5
 # Free contact Karma: Charisma x this (SL-DE p.148 -> SR5 p.98).
 contact-karma-per-charisma = 3
 # Magic or Resonance that a magic type's quality starts with (RF p.64-65,

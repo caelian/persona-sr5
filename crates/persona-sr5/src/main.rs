@@ -1586,7 +1586,7 @@ fn set_magic_type(rules: &Rules, c: &mut Character, kind: Option<String>) {
             .and_then(|m| m.aspect.clone())
             .filter(|a| k.aspects.contains(a))
             .or_else(|| k.aspects.first().cloned()),
-        free_skills: Vec::new(),
+        ..Magic::default()
     });
     fit_magic(rules, c);
 }
