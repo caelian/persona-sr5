@@ -620,11 +620,7 @@ fn skills(
         .child(div().font_semibold().child("Skill groups"));
     for group in &rules.skill_groups {
         let id = group.id.clone();
-        let members: Vec<&Skill> = rules
-            .skills
-            .iter()
-            .filter(|s| s.group.as_ref() == Some(&id))
-            .collect();
+        let members: Vec<&Skill> = rules.members(&id).collect();
         let ratings = members
             .iter()
             .map(|m| character.skill_rating(rules, &m.id, None));

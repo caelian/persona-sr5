@@ -8,7 +8,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::rules::{
     Amount, Attribute, AttributeRef, Effect, LevelRules, Limit, LimitRef, MagicOption, PoolTarget,
-    QualityKind, Requirement, Rules, Skill, SkillRef, SkillSet, Stat, Test,
+    QualityKind, Requirement, Rules, Skill, SkillRef, SkillSet, Stat, Test, chooses_group,
+    chooses_skill,
 };
 
 #[derive(Debug, PartialEq, Deserialize, Serialize)]
@@ -470,7 +471,11 @@ impl Character {
             } else if !splits && !pick.limits.is_empty() {
                 errors.push(format!("{name}: takes no limits"));
             }
-            match (quality.chooses_skill(), &pick.skill, &pick.knowledge) {
+            match (
+                chooses_skill(&quality.effects),
+                &pick.skill,
+                &pick.knowledge,
+            ) {
                 (true, None, None) => errors.push(format!("{name}: needs a skill")),
                 (true, Some(_), Some(_)) => {
                     errors.push(format!("{name}: names both a skill and a knowledge skill"))
@@ -493,7 +498,7 @@ impl Character {
                     }
                 }
             }
-            match (quality.chooses_group(), &pick.group) {
+            match (chooses_group(&quality.effects), &pick.group) {
                 (true, None) => errors.push(format!("{name}: needs a skill group")),
                 (false, Some(_)) => errors.push(format!("{name}: takes no skill group")),
                 (true, Some(id)) if !rules.skill_groups.iter().any(|g| g.id == *id) => {
@@ -969,15 +974,11 @@ impl Character {
                     .map(|(c, aspect)| (aspect, c.rating));
                 // Free group ranks must not add to what the character has.
                 let covered = free_group.is_none_or(|(g, r)| {
-                    rules
-                        .skills
-                        .iter()
-                        .filter(|s| s.group.as_deref() == Some(g))
-                        .all(|s| {
-                            self.skills
-                                .iter()
-                                .any(|p| p.id == s.id && p.detail.is_none() && p.rating >= r)
-                        })
+                    rules.members(g).all(|s| {
+                        self.skills
+                            .iter()
+                            .any(|p| p.id == s.id && p.detail.is_none() && p.rating >= r)
+                    })
                 });
                 if option.rating > rating || !covered {
                     continue;
@@ -1159,9 +1160,7 @@ impl Character {
             .iter()
             .filter_map(|g| {
                 let ratings: Option<Vec<u8>> = rules
-                    .skills
-                    .iter()
-                    .filter(|s| s.group.as_ref() == Some(&g.id))
+                    .members(&g.id)
                     .map(|s| {
                         let pick = self
                             .skills
@@ -1532,7 +1531,7 @@ impl Character {
         rules: &Rules,
         covers: impl Fn(&SkillSet, Option<&QualityPick>) -> bool,
     ) -> CostFactors {
-        let mut cost = CostFactors::default();
+        let mut cost = CostFactors::ONE;
         self.each_effect(rules, |effect, pick| {
             if let Effect::Cost {
                 skills,
@@ -1560,7 +1559,7 @@ impl Character {
             .skills
             .iter()
             .find(|s| s.id == id)
-            .map_or_else(CostFactors::default, |skill| {
+            .map_or(CostFactors::ONE, |skill| {
                 self.cost(rules, |set, pick| covers(set, pick, skill))
             })
     }
@@ -2006,14 +2005,12 @@ struct CostFactors {
     specializations: u32,
 }
 
-impl Default for CostFactors {
-    fn default() -> Self {
-        CostFactors {
-            karma: 1,
-            points: 1,
-            specializations: 1,
-        }
-    }
+impl CostFactors {
+    const ONE: CostFactors = CostFactors {
+        karma: 1,
+        points: 1,
+        specializations: 1,
+    };
 }
 
 /// Where `Character::skill_plan` puts the points, and the Karma they cover.

@@ -391,25 +391,15 @@ pub enum SkillRef {
     Id(String),
 }
 
-impl Quality {
-    /// Whether a pick has to name a skill.
-    pub fn chooses_skill(&self) -> bool {
-        chooses_skill(&self.effects)
-    }
-
-    /// Whether a pick has to name a skill group.
-    pub fn chooses_group(&self) -> bool {
-        chooses_group(&self.effects)
-    }
-}
-
-fn chooses_group(effects: &[Effect]) -> bool {
+/// Whether a quality pick has to name a skill group.
+pub fn chooses_group(effects: &[Effect]) -> bool {
     effects
         .iter()
         .any(|e| matches!(e.skill_set(), Some(SkillSet::Group(SkillRef::Chosen))))
 }
 
-fn chooses_skill(effects: &[Effect]) -> bool {
+/// Whether a quality pick has to name a skill.
+pub fn chooses_skill(effects: &[Effect]) -> bool {
     effects.iter().any(|e| match e {
         Effect::Modify {
             stat: Stat::SkillMax(SkillRef::Chosen),
@@ -1544,9 +1534,11 @@ mod tests {
     #[test]
     fn chosen_skill_only_on_qualities() {
         let rules = Rules::from_files(data()).unwrap_or_else(|e| panic!("{e:#?}"));
-        assert!(find(&rules.qualities, "aptitude").chooses_skill());
-        assert!(find(&rules.qualities, "loss-of-confidence").chooses_skill());
-        assert!(!find(&rules.qualities, "catlike").chooses_skill());
+        assert!(chooses_skill(&find(&rules.qualities, "aptitude").effects));
+        assert!(chooses_skill(
+            &find(&rules.qualities, "loss-of-confidence").effects
+        ));
+        assert!(!chooses_skill(&find(&rules.qualities, "catlike").effects));
 
         let mut files = data();
         let metatypes = files.get_mut("metatypes.toml").unwrap();
@@ -1576,8 +1568,10 @@ mod tests {
             "`juggling` not found in skills",
         );
 
-        assert!(find(&rules.qualities, "incompetent").chooses_group());
-        assert!(!find(&rules.qualities, "aptitude").chooses_group());
+        assert!(chooses_group(
+            &find(&rules.qualities, "incompetent").effects
+        ));
+        assert!(!chooses_group(&find(&rules.qualities, "aptitude").effects));
         let mut files = data();
         let metatypes = files.get_mut("metatypes.toml").unwrap();
         *metatypes = metatypes.replacen(
