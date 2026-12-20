@@ -212,6 +212,19 @@ pub enum Effect {
         by: Amount,
         when: Option<String>,
     },
+    /// Skills in the set without a rating can't be defaulted ("unaware", Core p.131,
+    /// GRW p.131).
+    Unaware(SkillSet),
+    /// Skills in the set can't have a rating.
+    ForbidSkills(SkillSet),
+}
+
+/// The skills an effect covers.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SkillSet {
+    /// The members of a skill group: an id, or the pick's `group`.
+    Group(SkillRef),
 }
 
 /// A fixed amount, one value per quality rating, or one per option of a karma part.
@@ -339,7 +352,8 @@ pub enum Stat {
     SkillMax(SkillRef),
 }
 
-/// A skill id, or the one the quality pick names in `skill` or `knowledge`.
+/// A skill id, or the one the quality pick names in `skill` or `knowledge`; in a
+/// `SkillSet`, a skill group id or the pick's `group`.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum SkillRef {
@@ -353,6 +367,21 @@ impl Quality {
     pub fn chooses_skill(&self) -> bool {
         chooses_skill(&self.effects)
     }
+
+    /// Whether a pick has to name a skill group.
+    pub fn chooses_group(&self) -> bool {
+        chooses_group(&self.effects)
+    }
+}
+
+fn chooses_group(effects: &[Effect]) -> bool {
+    effects.iter().any(|e| {
+        matches!(
+            e,
+            Effect::Unaware(SkillSet::Group(SkillRef::Chosen))
+                | Effect::ForbidSkills(SkillSet::Group(SkillRef::Chosen))
+        )
+    })
 }
 
 fn chooses_skill(effects: &[Effect]) -> bool {
@@ -603,6 +632,12 @@ const CATEGORIES: [&str; 6] = [
 type Index<'a> = BTreeMap<(&'a str, &'a str), &'a [String]>;
 
 impl Rules {
+    pub fn members<'a>(&'a self, group: &'a str) -> impl Iterator<Item = &'a Skill> {
+        self.skills
+            .iter()
+            .filter(move |s| s.group.as_deref() == Some(group))
+    }
+
     pub fn load(dir: &Path) -> Result<Rules, Vec<LoadError>> {
         let mut files = BTreeMap::new();
         read_tree(dir, "", &mut files).map_err(|e| {
@@ -765,6 +800,9 @@ impl Rules {
             // Only a quality pick can name the skill.
             if parts.is_none() && chooses_skill(effects) {
                 problems.push("a metatype cannot use the `chosen` skill".to_owned());
+            }
+            if parts.is_none() && chooses_group(effects) {
+                problems.push("a metatype cannot use the `chosen` group".to_owned());
             }
             if let Some(requires) = requires {
                 requirement_problems(requires, &index, &mut problems);
@@ -945,7 +983,10 @@ fn effect_problems(
             Effect::Threshold { pool, by, when } | Effect::Glitch { pool, by, when } => {
                 (Some(by), Some(pool), when.as_ref())
             }
-            Effect::Grant { .. } | Effect::Choose { .. } => (None, None, None),
+            Effect::Grant { .. }
+            | Effect::Choose { .. }
+            | Effect::Unaware(_)
+            | Effect::ForbidSkills(_) => (None, None, None),
         };
         match by {
             Some(Amount::PerRating(by)) if by.len() != ratings => problems.push(match ratings {
@@ -982,6 +1023,11 @@ fn effect_problems(
                 when: None,
                 ..
             } => problems.push("`dice` needs a `pool` or a `when`".to_owned()),
+            Effect::Unaware(SkillSet::Group(SkillRef::Id(id)))
+            | Effect::ForbidSkills(SkillSet::Group(SkillRef::Id(id))) => {
+                require(index, "skill-groups", id, problems)
+            }
+            Effect::Unaware(_) | Effect::ForbidSkills(_) => {}
             Effect::Modify { .. }
             | Effect::Dice { .. }
             | Effect::Threshold { .. }
@@ -1499,6 +1545,35 @@ mod tests {
             "qualities.toml",
             Some("x"),
             "`juggling` not found in skills",
+        );
+
+        assert!(find(&rules.qualities, "incompetent").chooses_group());
+        assert!(!find(&rules.qualities, "aptitude").chooses_group());
+        let mut files = data();
+        let metatypes = files.get_mut("metatypes.toml").unwrap();
+        *metatypes = metatypes.replacen(
+            "sprint-per-hit = 2\n",
+            "sprint-per-hit = 2\neffects = [{ unaware = { group = \"chosen\" } }]\n",
+            1,
+        );
+        assert_error(
+            files,
+            "metatypes.toml",
+            Some("human"),
+            "a metatype cannot use the `chosen` group",
+        );
+        let mut files = data();
+        append(&mut files, "qualities.toml", QUALITY);
+        append(
+            &mut files,
+            "qualities.toml",
+            "effects = [{ forbid-skills = { group = \"juggling\" } }]\n",
+        );
+        assert_error(
+            files,
+            "qualities.toml",
+            Some("x"),
+            "`juggling` not found in skill-groups",
         );
     }
 

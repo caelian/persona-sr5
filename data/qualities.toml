@@ -352,10 +352,13 @@ effects = [{ modify = { stat = "notoriety", by = 1 } }]
 [[quality]]
 id = "incompetent"
 kind = "negative"
+# Core p.81 / GRW p.92: one active skill group, never one the character can't use.
 karma = 5
-effects = [{ modify = { stat = "notoriety", by = 1 } }]
-# One chosen skill group can't be learned or defaulted.
-unmodelled = true
+effects = [
+    { unaware = { group = "chosen" } },
+    { forbid-skills = { group = "chosen" } },
+    { modify = { stat = "notoriety", by = 1 } },
+]
 
 [[quality]]
 id = "insomnia"

@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::rules::{
     Amount, Attribute, AttributeRef, Effect, LevelRules, Limit, LimitRef, MagicOption, PoolTarget,
-    QualityKind, Requirement, Rules, Skill, SkillRef, Stat, Test,
+    QualityKind, Requirement, Rules, Skill, SkillRef, SkillSet, Stat, Test,
 };
 
 #[derive(Debug, PartialEq, Deserialize, Serialize)]
@@ -176,6 +176,9 @@ pub struct QualityPick {
     /// The knowledge or language skill, by name, instead of `skill`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub knowledge: Option<String>,
+    /// The skill group a quality's `chosen` group effects apply to.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub group: Option<String>,
     /// Free text for picks the data does not type yet, e.g. an allergen.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
@@ -490,6 +493,14 @@ impl Character {
                     }
                 }
             }
+            match (quality.chooses_group(), &pick.group) {
+                (true, None) => errors.push(format!("{name}: needs a skill group")),
+                (false, Some(_)) => errors.push(format!("{name}: takes no skill group")),
+                (true, Some(id)) if !rules.skill_groups.iter().any(|g| g.id == *id) => {
+                    errors.push(format!("{name}: unknown skill group `{id}`"))
+                }
+                _ => {}
+            }
         }
         errors
     }
@@ -675,23 +686,40 @@ impl Character {
             .magic
             .as_ref()
             .map_or("mundanes".to_owned(), |m| m.kind.clone());
-        let unavailable = |s: &Skill| !self.skill_available(rules, s);
+        let unavailable = |s: &Skill| !self.meets_requires(rules, s);
         for pick in self.skills.iter().filter(|p| p.rating > 0) {
-            if rules
-                .skills
-                .iter()
-                .any(|s| s.id == pick.id && unavailable(s))
-            {
+            let Some(s) = rules.skills.iter().find(|s| s.id == pick.id) else {
+                continue;
+            };
+            if unavailable(s) {
                 errors.push(format!("{}: not available to {who}", pick.label()));
+            } else if let Some(q) = self.forbidden_by(rules, s) {
+                errors.push(format!("{}: ruled out by `{q}`", pick.label()));
             }
         }
         for (id, _) in self.skill_groups.iter().filter(|&(_, &r)| r > 0) {
-            if rules
-                .skills
-                .iter()
-                .any(|s| s.group.as_ref() == Some(id) && unavailable(s))
-            {
+            if rules.members(id).any(unavailable) {
                 errors.push(format!("skill group `{id}`: not available to {who}"));
+            }
+        }
+        for g in &rules.skill_groups {
+            if self.group_rating(rules, &g.id) > 0
+                && let Some(q) = rules
+                    .members(&g.id)
+                    .find_map(|s| self.forbidden_by(rules, s))
+            {
+                errors.push(format!("skill group `{}`: ruled out by `{q}`", g.id));
+            }
+        }
+        // Core p.81 / GRW p.92: never a group the character could not use anyway.
+        for pick in &self.qualities {
+            if let Some(g) = &pick.group
+                && rules.members(g).any(unavailable)
+            {
+                errors.push(format!(
+                    "quality `{}`: skill group `{g}` not available to {who}",
+                    pick.id
+                ));
             }
         }
 
@@ -1422,9 +1450,36 @@ impl Character {
             && self.skill_available(rules, skill)
     }
 
-    /// Whether the magic type may have the skill (its `requires`).
+    /// Whether the character may have the skill: its `requires` and no quality
+    /// forbidding it.
     pub fn skill_available(&self, rules: &Rules, skill: &Skill) -> bool {
+        self.meets_requires(rules, skill) && self.forbidden_by(rules, skill).is_none()
+    }
+
+    fn meets_requires(&self, rules: &Rules, skill: &Skill) -> bool {
         skill.requires.as_ref().is_none_or(|r| self.meets(rules, r))
+    }
+
+    /// The quality whose `forbid-skills` covers the skill.
+    fn forbidden_by<'a>(&'a self, rules: &'a Rules, skill: &Skill) -> Option<&'a str> {
+        let mut by = None;
+        self.each_effect(rules, |effect, pick| {
+            if let Effect::ForbidSkills(set) = effect
+                && covers(set, pick, skill)
+            {
+                by = Some(pick.map_or("a granted quality", |p| p.id.as_str()));
+            }
+        });
+        by
+    }
+
+    /// Whether a quality makes the skill unaware: no defaulting while unrated.
+    fn unaware(&self, rules: &Rules, skill: &Skill) -> bool {
+        let mut unaware = false;
+        self.each_effect(rules, |effect, pick| {
+            unaware |= matches!(effect, Effect::Unaware(set) if covers(set, pick, skill));
+        });
+        unaware
     }
 
     /// The free rating if `group` is the aspected magician's aspect and the
@@ -1579,7 +1634,9 @@ impl Character {
                     Effect::Modify { .. }
                     | Effect::Dice { .. }
                     | Effect::Threshold { .. }
-                    | Effect::Glitch { .. } => visit(effect, pick),
+                    | Effect::Glitch { .. }
+                    | Effect::Unaware(_)
+                    | Effect::ForbidSkills(_) => visit(effect, pick),
                 }
             }
         }
@@ -1592,7 +1649,7 @@ impl Character {
         let s = rules.skills.iter().find(|s| s.id == skill)?;
         let attribute = i32::from(self.attribute(s.attribute));
         let base = match self.skill_rating(rules, skill, detail) {
-            0 if s.defaultable => attribute - 1,
+            0 if s.defaultable && !self.unaware(rules, s) => attribute - 1,
             0 => return None,
             rating => i32::from(rating) + attribute,
         };
@@ -1781,6 +1838,16 @@ pub struct DicePool {
     pub threshold: Vec<(Option<String>, i32)>,
     /// Changes to the 1s needed to glitch, each with its condition if it has one.
     pub glitch: Vec<(Option<String>, i32)>,
+}
+
+/// Whether the effect's skill set, read for the pick it comes from, holds the skill.
+fn covers(set: &SkillSet, pick: Option<&QualityPick>, skill: &Skill) -> bool {
+    match set {
+        SkillSet::Group(SkillRef::Id(id)) => skill.group.as_ref() == Some(id),
+        SkillSet::Group(SkillRef::Chosen) => {
+            skill.group.is_some() && skill.group.as_ref() == pick.and_then(|p| p.group.as_ref())
+        }
+    }
 }
 
 /// An effect's amount for the pick it comes from; a granted quality has no pick.
@@ -2692,6 +2759,69 @@ rating = 2
             report
                 .errors
                 .contains(&"skill group `sorcery`: not available to mundanes".to_owned())
+        );
+    }
+
+    #[test]
+    fn incompetent_skill_group() {
+        let rules = rules();
+        let incompetent = |pick: &str, skills: &str| {
+            let text = format!("{PRIORITY}{skills}\n[[quality]]\nid = \"incompetent\"\n{pick}\n");
+            Character::from_toml(&text).unwrap()
+        };
+        let errors = |c: &Character| -> Vec<String> {
+            let mut errors = c.check(&rules);
+            errors.extend(c.creation_report(&rules).errors);
+            errors.retain(|e| e.contains("group") || e.contains("ruled out"));
+            errors
+        };
+
+        // Unaware: no defaulting, not even for a defaultable member.
+        let c = incompetent("group = \"electronics\"", "");
+        assert_eq!(errors(&c), Vec::<String>::new());
+        assert!(
+            incompetent("", "")
+                .dice_pool(&rules, "computer", None)
+                .is_some()
+        );
+        assert!(c.dice_pool(&rules, "computer", None).is_none());
+        assert!(c.dice_pool(&rules, "pistols", None).is_some());
+        let computer = rules.skills.iter().find(|s| s.id == "computer").unwrap();
+        assert!(!c.skill_available(&rules, computer));
+
+        let c = incompetent(
+            "group = \"electronics\"",
+            "\n[[skill]]\nid = \"computer\"\nrating = 1\n",
+        );
+        assert_eq!(errors(&c), ["skill `computer`: ruled out by `incompetent`"]);
+        let c = incompetent("group = \"athletics\"", "");
+        assert_eq!(
+            errors(&c),
+            ["skill group `athletics`: ruled out by `incompetent`"]
+        );
+        let c = incompetent("group = \"sorcery\"", "");
+        assert_eq!(
+            errors(&c),
+            ["quality `incompetent`: skill group `sorcery` not available to mundanes"]
+        );
+
+        for (pick, message) in [
+            ("", "needs a skill group"),
+            ("group = \"nope\"", "unknown skill group `nope`"),
+        ] {
+            assert!(
+                errors(&incompetent(pick, ""))
+                    .iter()
+                    .any(|e| e.ends_with(message)),
+                "{message}"
+            );
+        }
+        let text = format!("{PRIORITY}\n[[quality]]\nid = \"lucky\"\ngroup = \"electronics\"\n");
+        let lucky = Character::from_toml(&text).unwrap();
+        assert!(
+            errors(&lucky)
+                .iter()
+                .any(|e| e.ends_with("takes no skill group"))
         );
     }
 
