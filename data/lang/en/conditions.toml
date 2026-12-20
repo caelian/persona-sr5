@@ -34,6 +34,10 @@ source = { book = "sr5", page = 77 }
 name = "Matrix tests in your Home Ground host"
 source = { book = "sr5", page = 75 }
 
+[in-withdrawal]
+name = "In withdrawal: Mental-attribute tests (psychological) or Physical-attribute tests (physiological)"
+source = { book = "sr5", page = 77 }
+
 [juryrigging]
 name = "Juryrigging gear"
 source = { book = "sr5", page = 75 }

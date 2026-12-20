@@ -3776,6 +3776,36 @@ rating = 2
     }
 
     #[test]
+    fn addiction_effects() {
+        let mut rules = rules();
+        effects(&mut rules, "allergy").clear();
+        let brick = |severity: &str| {
+            let pick = format!(
+                "\n[[quality]]\nid = \"addiction\"\nparts = {{ severity = \"{severity}\" }}\n"
+            );
+            Character::from_toml(&format!("{BRICK}{pick}")).unwrap()
+        };
+        let social = |c: &Character| {
+            let etiquette = c.dice_pool(&rules, "etiquette", None).unwrap().modifier;
+            let tests = [Test::Composure, Test::JudgeIntentions, Test::Memory];
+            (etiquette, tests.map(|t| c.test_pool(&rules, t).modifier))
+        };
+        let withdrawal = |c: &Character| c.situational_dice(&rules);
+
+        assert_eq!(social(&brick("mild")), (0, [0, 0, 0]));
+        assert_eq!(
+            withdrawal(&brick("mild")),
+            vec![("in-withdrawal".to_owned(), -2)]
+        );
+        assert_eq!(social(&brick("severe")), (-2, [-2, -2, 0]));
+        assert_eq!(social(&brick("burnout")), (-3, [-3, -3, 0]));
+        assert_eq!(
+            withdrawal(&brick("burnout")),
+            vec![("in-withdrawal".to_owned(), -6)]
+        );
+    }
+
+    #[test]
     fn attribute_max_applies_qualities() {
         let rules = rules();
         let character = Character::from_toml(PRIORITY).unwrap();

@@ -29,6 +29,9 @@ id = "healing"
 id = "in-home-ground-host"
 
 [[condition]]
+id = "in-withdrawal"
+
+[[condition]]
 id = "juryrigging"
 
 [[condition]]

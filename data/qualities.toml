@@ -272,9 +272,16 @@ effects = [{ modify = { stat = "overflow", by = [1, 2, 3] } }]
 id = "addiction"
 kind = "negative"
 karma-parts.severity = [{ id = "mild", karma = 4 }, { id = "moderate", karma = 9 }, { id = "severe", karma = 20 }, { id = "burnout", karma = 25 }]
-effects = [{ modify = { stat = "notoriety", by = 1 } }]
-# Withdrawal and, from severe on, Social test penalties.
-unmodelled = true
+# Core p.77-78 / GRW p.88. Ruling (user, 2026-12-19): "all Social Tests" = Social skills
+# plus the Charisma-based tests. Withdrawal hits Mental or Physical tests by the kind of
+# dependency; the kind is only the condition text until stage 9 drugs give it a target.
+effects = [
+    { dice = { pool = { category = "social" }, by = { severity = { severe = -2, burnout = -3 } } } },
+    { dice = { pool = { test = "composure" }, by = { severity = { severe = -2, burnout = -3 } } } },
+    { dice = { pool = { test = "judge-intentions" }, by = { severity = { severe = -2, burnout = -3 } } } },
+    { dice = { by = { severity = { mild = -2, moderate = -4, severe = -4, burnout = -6 } }, when = "in-withdrawal" } },
+    { modify = { stat = "notoriety", by = 1 } },
+]
 
 [[quality]]
 id = "allergy"

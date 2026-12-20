@@ -34,6 +34,10 @@ source = { book = "grw", page = 85 }
 name = "Matrixproben im Host des Vertrauten Terrains"
 source = { book = "grw", page = 87 }
 
+[in-withdrawal]
+name = "Auf Entzug: Proben mit Geistigen (psychische) bzw. Körperlichen Attributen (körperliche Abhängigkeit)"
+source = { book = "grw", page = 88 }
+
 [juryrigging]
 name = "Geräte manipulieren"
 source = { book = "grw", page = 86 }
