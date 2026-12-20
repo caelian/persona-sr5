@@ -405,6 +405,36 @@ pub struct Ritual {
     pub id: String,
 }
 
+/// Core p.308, GRW p.308. Costs are in Power Points; exactly one is set.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "kebab-case")]
+pub struct AdeptPower {
+    pub id: String,
+    /// Bought once.
+    pub cost: Option<f64>,
+    /// For each level, up to Magic.
+    pub per_level: Option<f64>,
+    /// Total cost of each level.
+    #[serde(default)]
+    pub levels: Vec<f64>,
+    pub choice: Option<PowerChoice>,
+    /// Has rules effects the data does not express yet.
+    #[serde(default)]
+    pub unmodelled: bool,
+}
+
+/// What an adept power is bought for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum PowerChoice {
+    /// A Physical attribute.
+    Attribute,
+    Skill,
+    Limit,
+    /// Free text, e.g. a sense.
+    Detail,
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct MatrixTest {
@@ -680,6 +710,7 @@ pub struct Rules {
     pub matrix_actions: Vec<MatrixAction>,
     pub spells: Vec<Spell>,
     pub rituals: Vec<Ritual>,
+    pub adept_powers: Vec<AdeptPower>,
     pub point_buy: PointBuy,
     pub creation: CreationRules,
     pub priority: BTreeMap<Priority, PriorityRow>,
@@ -718,7 +749,7 @@ const POINT_BUY: &str = "build/point-buy.toml";
 const CREATION: &str = "build/creation.toml";
 const PRIORITY: &str = "build/priority.toml";
 
-const CATEGORIES: [&str; 9] = [
+const CATEGORIES: [&str; 10] = [
     "metatypes",
     "magic-types",
     "skill-groups",
@@ -728,6 +759,7 @@ const CATEGORIES: [&str; 9] = [
     "matrix-actions",
     "spells",
     "rituals",
+    "adept-powers",
 ];
 
 /// (category, id) -> specialization ids.
@@ -771,6 +803,7 @@ impl Rules {
             ),
             spells: list(&mut files, "spells.toml", "spell", &mut errors),
             rituals: list(&mut files, "rituals.toml", "ritual", &mut errors),
+            adept_powers: list(&mut files, "adept-powers.toml", "adept-power", &mut errors),
             point_buy: table(&mut files, POINT_BUY, &mut errors),
             creation: table(&mut files, CREATION, &mut errors),
             priority: table(&mut files, PRIORITY, &mut errors),
@@ -858,6 +891,10 @@ impl Rules {
             .map(|a| (("matrix-actions", &*a.id), none));
         let spells = self.spells.iter().map(|s| (("spells", &*s.id), none));
         let rituals = self.rituals.iter().map(|r| (("rituals", &*r.id), none));
+        let adept_powers = self
+            .adept_powers
+            .iter()
+            .map(|p| (("adept-powers", &*p.id), none));
         metatypes
             .chain(magic_types)
             .chain(groups)
@@ -867,6 +904,7 @@ impl Rules {
             .chain(matrix_actions)
             .chain(spells)
             .chain(rituals)
+            .chain(adept_powers)
             .collect()
     }
 
@@ -904,6 +942,30 @@ impl Rules {
                 require(&index, "skills", &test.skill, &mut problems);
             }
             report(errors, "matrix-actions.toml", &action.id, problems);
+        }
+        for power in &self.adept_powers {
+            let costs = [
+                power.cost.is_some(),
+                power.per_level.is_some(),
+                !power.levels.is_empty(),
+            ];
+            let mut problems = Vec::new();
+            if costs.iter().filter(|&&set| set).count() != 1 {
+                problems.push("needs exactly one of `cost`, `per-level`, `levels`".to_owned());
+            }
+            // ponytail: quarters add up exactly in f64; a cost in thirds would need an exact type.
+            let costs = power
+                .cost
+                .iter()
+                .chain(&power.per_level)
+                .chain(&power.levels);
+            if costs
+                .into_iter()
+                .any(|&c| c <= 0.0 || (c * 4.0).fract() != 0.0)
+            {
+                problems.push("costs are positive multiples of 0.25 Power Points".to_owned());
+            }
+            report(errors, "adept-powers.toml", &power.id, problems);
         }
         let metatypes = self
             .metatypes
@@ -1234,7 +1296,8 @@ has_id!(
     Condition,
     MatrixAction,
     Spell,
-    Ritual
+    Ritual,
+    AdeptPower
 );
 
 /// Parses `file`, which must hold only `[[key]]` tables with unique ids.
@@ -1453,6 +1516,52 @@ mod tests {
             rules.texts["de"]["rituals"]["watcher"].source.page,
             Some(297)
         );
+
+        let reflexes = find(&rules.adept_powers, "improved-reflexes");
+        assert_eq!(reflexes.levels, [1.5, 2.5, 3.5]);
+        let ability = find(&rules.adept_powers, "improved-ability");
+        assert_eq!(
+            (ability.per_level, ability.choice),
+            (Some(0.5), Some(PowerChoice::Skill))
+        );
+        assert_eq!(
+            find(&rules.adept_powers, "astral-perception").cost,
+            Some(1.0)
+        );
+        let de = &rules.texts["de"]["adept-powers"]["improved-ability"];
+        assert_eq!(de.source.page, Some(311));
+    }
+
+    #[test]
+    fn adept_power_needs_one_cost() {
+        for (cost, message) in [
+            ("", "needs exactly one of `cost`, `per-level`, `levels`"),
+            (
+                "cost = 2\nper-level = 1\n",
+                "needs exactly one of `cost`, `per-level`, `levels`",
+            ),
+            (
+                "cost = 0.3\n",
+                "costs are positive multiples of 0.25 Power Points",
+            ),
+            (
+                "levels = [1, 0]\n",
+                "costs are positive multiples of 0.25 Power Points",
+            ),
+        ] {
+            let mut files = data();
+            append(
+                &mut files,
+                "adept-powers.toml",
+                &format!("[[adept-power]]\nid = \"nah\"\n{cost}"),
+            );
+            append(
+                &mut files,
+                "lang/en/adept-powers.toml",
+                "[nah]\nname = \"Nah\"\nsource = { book = \"sr5\" }\n",
+            );
+            assert_error(files, "adept-powers.toml", Some("nah"), message);
+        }
     }
 
     #[test]

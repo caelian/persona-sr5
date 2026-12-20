@@ -1,0 +1,134 @@
+# Adept powers (Core p.308-311, GRW p.308-311). Costs are in Power Points:
+# `cost` once, `per-level` for each level up to Magic (Core/GRW p.308), `levels` the
+# total for each level. `choice` is what the power is bought for (`attribute` = a
+# Physical attribute).
+
+[[adept-power]]
+id = "adrenaline-boost"
+per-level = 0.25
+unmodelled = true
+
+[[adept-power]]
+id = "astral-perception"
+cost = 1
+
+[[adept-power]]
+id = "attribute-boost"
+per-level = 0.25
+choice = "attribute"
+unmodelled = true
+
+[[adept-power]]
+id = "combat-sense"
+per-level = 0.5
+unmodelled = true
+
+[[adept-power]]
+id = "critical-strike"
+cost = 0.5
+choice = "skill"
+unmodelled = true
+
+[[adept-power]]
+id = "danger-sense"
+per-level = 0.25
+unmodelled = true
+
+[[adept-power]]
+id = "enhanced-perception"
+per-level = 0.5
+unmodelled = true
+
+[[adept-power]]
+id = "enhanced-accuracy"
+cost = 0.25
+choice = "skill"
+unmodelled = true
+
+[[adept-power]]
+id = "improved-ability"
+per-level = 0.5
+choice = "skill"
+unmodelled = true
+
+[[adept-power]]
+id = "improved-physical-attribute"
+per-level = 1
+choice = "attribute"
+unmodelled = true
+
+[[adept-power]]
+id = "improved-potential"
+per-level = 0.5
+choice = "limit"
+unmodelled = true
+
+[[adept-power]]
+id = "improved-reflexes"
+levels = [1.5, 2.5, 3.5]
+unmodelled = true
+
+[[adept-power]]
+id = "improved-sense"
+cost = 0.25
+choice = "detail"
+unmodelled = true
+
+[[adept-power]]
+id = "killing-hands"
+cost = 0.5
+unmodelled = true
+
+[[adept-power]]
+id = "kinesics"
+per-level = 0.25
+unmodelled = true
+
+[[adept-power]]
+id = "light-body"
+per-level = 0.25
+unmodelled = true
+
+[[adept-power]]
+id = "missile-parry"
+per-level = 0.25
+unmodelled = true
+
+[[adept-power]]
+id = "mystic-armor"
+per-level = 0.5
+unmodelled = true
+
+[[adept-power]]
+id = "natural-immunity"
+per-level = 0.25
+unmodelled = true
+
+[[adept-power]]
+id = "pain-resistance"
+per-level = 0.5
+unmodelled = true
+
+[[adept-power]]
+id = "rapid-healing"
+per-level = 0.5
+unmodelled = true
+
+[[adept-power]]
+id = "wall-running"
+cost = 0.5
+unmodelled = true
+
+[[adept-power]]
+id = "spell-resistance"
+per-level = 0.5
+unmodelled = true
+
+[[adept-power]]
+id = "traceless-walk"
+cost = 1
+
+[[adept-power]]
+id = "voice-control"
+per-level = 0.5
+unmodelled = true

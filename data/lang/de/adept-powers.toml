@@ -1,0 +1,99 @@
+[adrenaline-boost]
+name = "Adrenalinschub"
+source = { book = "grw", page = 308 }
+
+[astral-perception]
+name = "Astrale Wahrnehmung"
+source = { book = "grw", page = 308 }
+
+[attribute-boost]
+name = "Attributsschub (Attribut)"
+source = { book = "grw", page = 308 }
+
+[combat-sense]
+name = "Kampfsinn"
+source = { book = "grw", page = 309 }
+
+[critical-strike]
+name = "Kritischer Schlag (Fertigkeit)"
+source = { book = "grw", page = 310 }
+
+[danger-sense]
+name = "Gefahrensinn"
+source = { book = "grw", page = 309 }
+
+[enhanced-perception]
+name = "Verbesserte Wahrnehmung"
+source = { book = "grw", page = 311 }
+
+[enhanced-accuracy]
+name = "Erhöhte Präzision (Fertigkeit)"
+source = { book = "grw", page = 308 }
+
+[improved-ability]
+name = "Verbesserte Fertigkeit (Fertigkeit)"
+source = { book = "grw", page = 311 }
+
+[improved-physical-attribute]
+name = "Gesteigertes Körperliches Attribut"
+source = { book = "grw", page = 309 }
+
+[improved-potential]
+name = "Erhöhtes Potenzial (Limit)"
+source = { book = "grw", page = 309 }
+
+[improved-reflexes]
+name = "Gesteigerte Reflexe"
+source = { book = "grw", page = 309 }
+
+[improved-sense]
+name = "Geschärfter Sinn"
+source = { book = "grw", page = 309 }
+
+[killing-hands]
+name = "Todeskralle"
+source = { book = "grw", page = 310 }
+
+[kinesics]
+name = "Körpersprache"
+source = { book = "grw", page = 309 }
+
+[light-body]
+name = "Leichter Körper"
+source = { book = "grw", page = 310 }
+
+[missile-parry]
+name = "Geschossparade"
+source = { book = "grw", page = 309 }
+
+[mystic-armor]
+name = "Mystischer Panzer"
+source = { book = "grw", page = 310 }
+
+[natural-immunity]
+name = "Natürliche Immunität"
+source = { book = "grw", page = 310 }
+
+[pain-resistance]
+name = "Schmerzresistenz"
+source = { book = "grw", page = 310 }
+
+[rapid-healing]
+name = "Beschleunigte Heilung"
+source = { book = "grw", page = 308 }
+
+[wall-running]
+name = "Wandlaufen"
+source = { book = "grw", page = 311 }
+
+[spell-resistance]
+name = "Magieresistenz"
+source = { book = "grw", page = 310 }
+
+[traceless-walk]
+name = "Spurloser Schritt"
+source = { book = "grw", page = 310 }
+
+[voice-control]
+name = "Stimmkontrolle"
+source = { book = "grw", page = 310 }

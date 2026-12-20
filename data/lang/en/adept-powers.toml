@@ -1,0 +1,99 @@
+[adrenaline-boost]
+name = "Adrenaline Boost"
+source = { book = "sr5", page = 308 }
+
+[astral-perception]
+name = "Astral Perception"
+source = { book = "sr5", page = 309 }
+
+[attribute-boost]
+name = "Attribute Boost (Attribute)"
+source = { book = "sr5", page = 309 }
+
+[combat-sense]
+name = "Combat Sense"
+source = { book = "sr5", page = 309 }
+
+[critical-strike]
+name = "Critical Strike (Skill)"
+source = { book = "sr5", page = 309 }
+
+[danger-sense]
+name = "Danger Sense"
+source = { book = "sr5", page = 309 }
+
+[enhanced-perception]
+name = "Enhanced Perception"
+source = { book = "sr5", page = 309 }
+
+[enhanced-accuracy]
+name = "Enhanced Accuracy (Skill)"
+source = { book = "sr5", page = 309 }
+
+[improved-ability]
+name = "Improved Ability (Skill)"
+source = { book = "sr5", page = 309 }
+
+[improved-physical-attribute]
+name = "Improved Physical Attribute"
+source = { book = "sr5", page = 309 }
+
+[improved-potential]
+name = "Improved Potential (Limit)"
+source = { book = "sr5", page = 309 }
+
+[improved-reflexes]
+name = "Improved Reflexes"
+source = { book = "sr5", page = 310 }
+
+[improved-sense]
+name = "Improved Sense"
+source = { book = "sr5", page = 310 }
+
+[killing-hands]
+name = "Killing Hands"
+source = { book = "sr5", page = 310 }
+
+[kinesics]
+name = "Kinesics"
+source = { book = "sr5", page = 310 }
+
+[light-body]
+name = "Light Body"
+source = { book = "sr5", page = 310 }
+
+[missile-parry]
+name = "Missile Parry"
+source = { book = "sr5", page = 310 }
+
+[mystic-armor]
+name = "Mystic Armor"
+source = { book = "sr5", page = 310 }
+
+[natural-immunity]
+name = "Natural Immunity"
+source = { book = "sr5", page = 311 }
+
+[pain-resistance]
+name = "Pain Resistance"
+source = { book = "sr5", page = 311 }
+
+[rapid-healing]
+name = "Rapid Healing"
+source = { book = "sr5", page = 311 }
+
+[wall-running]
+name = "Wall Running"
+source = { book = "sr5", page = 311 }
+
+[spell-resistance]
+name = "Spell Resistance"
+source = { book = "sr5", page = 311 }
+
+[traceless-walk]
+name = "Traceless Walk"
+source = { book = "sr5", page = 311 }
+
+[voice-control]
+name = "Voice Control"
+source = { book = "sr5", page = 311 }
