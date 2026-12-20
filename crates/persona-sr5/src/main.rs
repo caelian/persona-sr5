@@ -22,7 +22,7 @@ use gpui_component::{
 };
 use persona_sr5_core::character::{
     Character, Contact, Creation, CreationReport, Initiative, KnowledgeKind, KnowledgePick,
-    LETTERS, Level, Magic, NATURAL, Priorities, Priority, SkillPick,
+    LETTERS, Level, Magic, NATURAL, Priorities, Priority, SkillKey, SkillPick,
 };
 use persona_sr5_core::rules::{Attribute, Rules, Skill, SkillCategory, Test};
 
@@ -759,8 +759,8 @@ fn skill_row(
     with_points: bool,
     cx: &mut Context<Persona>,
 ) -> impl IntoElement {
-    let max = rules.creation.active_skill_max;
     let id = &skill.id;
+    let max = character.skill_max(rules, SkillKey::Active(id, detail.as_deref()));
     let text = rules.text("en", "skills", id);
     let spec_name = |s: &String| {
         text.and_then(|t| t.specializations.get(s))
@@ -976,7 +976,7 @@ fn knowledge(
                 .child(cell(120.0).child(stepper(
                     format!("knowledge-{i}-rating"),
                     rating,
-                    1..=rules.creation.active_skill_max,
+                    1..=character.skill_max(rules, SkillKey::Knowledge(&k.name)),
                     cx,
                     move |c, v| edit_knowledge(c, i, |k| k.rating = Some(v)),
                 )))
@@ -1296,25 +1296,40 @@ fn remove_button(
         .on_click(cx.listener(move |this, _, _, cx| remove(this, cx)))
 }
 
-/// Which list a row input belongs to: its inputs and the name it edits.
+/// Which list a row input belongs to: its inputs and how to rename row `i`.
 type RowList = (
     fn(&Persona) -> &[Entity<InputState>],
-    fn(&mut Character, usize) -> Option<&mut String>,
+    fn(&mut Character, usize, String),
 );
 
+/// Qualities naming the knowledge skill follow the rename.
 const KNOWLEDGE_NAME: RowList = (
     |p| &p.knowledge_names,
-    |c, i| c.knowledge.get_mut(i).map(|k| &mut k.name),
+    |c, i, value| {
+        let Some(k) = c.knowledge.get_mut(i) else {
+            return;
+        };
+        let old = std::mem::replace(&mut k.name, value);
+        for q in &mut c.qualities {
+            if q.knowledge.as_ref() == Some(&old) {
+                q.knowledge = Some(k.name.clone());
+            }
+        }
+    },
 );
 const CONTACT_NAME: RowList = (
     |p| &p.contact_names,
-    |c, i| c.contacts.get_mut(i).map(|k| &mut k.name),
+    |c, i, value| {
+        if let Some(k) = c.contacts.get_mut(i) {
+            k.name = value
+        }
+    },
 );
 
 /// A name input whose edits go to the row it currently sits at in `list`.
 fn row_input(
     value: String,
-    (inputs, name): RowList,
+    (inputs, rename): RowList,
     window: &mut Window,
     cx: &mut Context<Persona>,
 ) -> Entity<InputState> {
@@ -1326,11 +1341,7 @@ fn row_input(
                 .position(|e| e.entity_id() == input.entity_id())
         {
             let value = input.read(cx).value().to_string();
-            this.edit(cx, |c| {
-                if let Some(name) = name(c, i) {
-                    *name = value
-                }
-            });
+            this.edit(cx, |c| rename(c, i, value));
         }
     })
     .detach();
