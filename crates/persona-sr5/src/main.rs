@@ -1076,11 +1076,11 @@ fn magic(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> imp
             .map(|a| {
                 let aspect = a.clone();
                 let action = rules_action(move |r, c| {
-                    let before = magic_start(r, c);
-                    if let Some(m) = &mut c.magic {
-                        m.aspect = Some(aspect.clone());
-                    }
-                    fit_magic(r, c, before);
+                    refit(r, c, |c| {
+                        if let Some(m) = &mut c.magic {
+                            m.aspect = Some(aspect.clone());
+                        }
+                    })
                 });
                 (name("skill-groups", a), action)
             })
@@ -1097,13 +1097,7 @@ fn magic(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> imp
     }
     // Ruling (user): each list needs the skill that uses it; learned ones stay
     // listed after a type change so they can be removed.
-    let available = |skill: &str| {
-        rules
-            .skills
-            .iter()
-            .find(|s| s.id == skill)
-            .is_some_and(|s| character.skill_available(rules, s))
-    };
+    let available = |skill: &str| character.skill_id_available(rules, skill);
     let lists = [
         (
             ("Spells", "Add spell"),
@@ -1120,12 +1114,9 @@ fn magic(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> imp
     ]
     .map(|(titles, skill, learned, list)| (titles, available(skill), learned, list));
     let rituals = available("ritual-spellcasting");
-    let learned = magic.spells.len() + magic.preparations.len() + magic.rituals.len();
+    let learned = character.formulae();
     if learned > 0 || rituals || lists.iter().any(|l| l.1) {
-        let magic_rating = character.attributes.get(&Attribute::Magic).copied();
-        let max =
-            usize::from(magic_rating.unwrap_or(0)) * usize::from(rules.creation.spells_per_magic);
-        let free = option.map_or(0, |o| o.spells);
+        let (free, max) = character.formula_limits(rules);
         list = list.item(
             "Spells, rituals, preparations",
             format!("learned {learned}, free {free}, at most {max}"),
@@ -1763,66 +1754,66 @@ fn creation_parts(creation: &mut Creation) -> (&mut Option<Level>, Option<&mut P
 /// so entering it turns group ratings into member skill picks and drops attribute,
 /// skill and specialization points; ratings stay and are paid in Karma.
 fn set_method(rules: &Rules, c: &mut Character, method: &str) {
-    let before = magic_start(rules, c);
-    let (level, priorities) = match c.creation {
-        Creation::PointBuy { .. } => {
-            if method != POINT_BUY {
-                c.convert_from_point_buy(rules, method == SUM_TO_TEN);
-            }
-            return;
+    let (Creation::Priority { level, priorities } | Creation::SumToTen { level, priorities }) =
+        c.creation
+    else {
+        if method != POINT_BUY {
+            c.convert_from_point_buy(rules, method == SUM_TO_TEN);
         }
-        Creation::Priority { level, priorities } | Creation::SumToTen { level, priorities } => {
-            (level, priorities)
-        }
+        return;
     };
-    c.creation = match method {
-        PRIORITY => Creation::Priority { level, priorities },
-        SUM_TO_TEN => Creation::SumToTen { level, priorities },
-        _ => {
-            for skill in &rules.skills {
-                let rating = skill.group.as_ref().map_or(0, |g| c.group_rating(rules, g));
-                if rating > 0
-                    && !c
-                        .skills
-                        .iter()
-                        .any(|p| p.id == skill.id && p.detail.is_none())
-                {
-                    c.skills.push(SkillPick {
-                        id: skill.id.clone(),
-                        rating,
-                        ..SkillPick::default()
-                    });
+    refit(rules, c, |c| {
+        c.creation = match method {
+            PRIORITY => Creation::Priority { level, priorities },
+            SUM_TO_TEN => Creation::SumToTen { level, priorities },
+            _ => {
+                for skill in &rules.skills {
+                    let rating = skill.group.as_ref().map_or(0, |g| c.group_rating(rules, g));
+                    if rating > 0
+                        && !c
+                            .skills
+                            .iter()
+                            .any(|p| p.id == skill.id && p.detail.is_none())
+                    {
+                        c.skills.push(SkillPick {
+                            id: skill.id.clone(),
+                            rating,
+                            ..SkillPick::default()
+                        });
+                    }
                 }
+                c.skill_groups.clear();
+                c.attribute_points.clear();
+                for pick in &mut c.skills {
+                    pick.points = 0;
+                    pick.specialization_points = 0;
+                }
+                if let Some(m) = &mut c.magic {
+                    m.free_skills.clear();
+                }
+                Creation::PointBuy { level: None }
             }
-            c.skill_groups.clear();
-            c.attribute_points.clear();
-            for pick in &mut c.skills {
-                pick.points = 0;
-                pick.specialization_points = 0;
-            }
-            if let Some(m) = &mut c.magic {
-                m.free_skills.clear();
-            }
-            Creation::PointBuy { level: None }
         }
-    };
-    fit_magic(rules, c, before);
+    });
 }
 
 /// A new magic letter brings a new magic option, whose free skills are chosen anew.
 fn set_priority(rules: &Rules, c: &mut Character, field: PriorityField, letter: Priority) {
-    let before = magic_start(rules, c);
-    let (_, Some(p)) = creation_parts(&mut c.creation) else {
+    if matches!(c.creation, Creation::PointBuy { .. }) {
         return;
-    };
-    let magic = p.magic;
-    *field(p) = letter;
-    if p.magic != magic
-        && let Some(m) = &mut c.magic
-    {
-        m.free_skills.clear();
     }
-    fit_magic(rules, c, before);
+    refit(rules, c, |c| {
+        let (_, Some(p)) = creation_parts(&mut c.creation) else {
+            return;
+        };
+        let magic = p.magic;
+        *field(p) = letter;
+        if p.magic != magic
+            && let Some(m) = &mut c.magic
+        {
+            m.free_skills.clear();
+        }
+    });
 }
 
 /// A new type keeps an aspect it allows, else takes its first, and the learned
@@ -1831,19 +1822,19 @@ fn set_magic_type(rules: &Rules, c: &mut Character, kind: Option<String>) {
     if c.magic.as_ref().map(|m| &m.kind) == kind.as_ref() {
         return;
     }
-    let before = magic_start(rules, c);
     let kind = kind.and_then(|id| rules.magic_types.iter().find(|t| t.id == id));
-    let old = c.magic.take().unwrap_or_default();
-    c.magic = kind.map(|k| Magic {
-        kind: k.id.clone(),
-        aspect: old
-            .aspect
-            .filter(|a| k.aspects.contains(a))
-            .or_else(|| k.aspects.first().cloned()),
-        free_skills: Vec::new(),
-        ..old
+    refit(rules, c, |c| {
+        let old = c.magic.take().unwrap_or_default();
+        c.magic = kind.map(|k| Magic {
+            kind: k.id.clone(),
+            aspect: old
+                .aspect
+                .filter(|a| k.aspects.contains(a))
+                .or_else(|| k.aspects.first().cloned()),
+            free_skills: Vec::new(),
+            ..old
+        });
     });
-    fit_magic(rules, c, before);
 }
 
 /// The magic type's special attribute and starting rating. A type the magic
@@ -1857,12 +1848,14 @@ fn magic_start(rules: &Rules, c: &Character) -> Option<(Attribute, u8)> {
     Some((kind.attribute, start))
 }
 
-/// Keeps `check` clean after the magic type, aspect, magic priority or method
-/// changed from `before` (`magic_start`): only the type's special attribute stays,
-/// moved to the new start if it was still at the old one, else raised to it, with
-/// no more points than ranks above the start, and a bought aspect group does not
-/// fall below its free rating.
-fn fit_magic(rules: &Rules, c: &mut Character, before: Option<(Attribute, u8)>) {
+/// Applies a change of magic type, aspect, magic priority or method and keeps
+/// `check` clean: only the type's special attribute stays, moved to the new start
+/// if it was still at the old one, else raised to it, with no more points than
+/// ranks above the start, and a bought aspect group does not fall below its free
+/// rating.
+fn refit(rules: &Rules, c: &mut Character, change: impl FnOnce(&mut Character)) {
+    let before = magic_start(rules, c);
+    change(c);
     let now = magic_start(rules, c);
     for a in [Attribute::Magic, Attribute::Resonance] {
         if now.map(|(attribute, _)| attribute) != Some(a) {

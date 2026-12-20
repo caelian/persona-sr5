@@ -834,25 +834,17 @@ impl Character {
                 ("rituals", magic.rituals.len(), "ritual-spellcasting"),
             ];
             for (list, count, skill) in lists {
-                if let Some(s) = rules.skills.iter().find(|s| s.id == skill)
-                    && count > 0
-                    && !self.skill_available(rules, s)
-                {
+                if count > 0 && !self.skill_id_available(rules, skill) {
                     errors.push(format!("{list}: skill `{skill}` not available to {who}"));
                 }
             }
-            // Free ones included (ruling A4).
-            let max = usize::from(self.attributes.get(&Attribute::Magic).copied().unwrap_or(0))
-                * usize::from(limits.spells_per_magic);
             let learned = self.formulae();
+            let (free, max) = self.formula_limits(rules);
             if learned > max {
                 errors.push(format!(
                     "spells, rituals and preparations: {learned}, at most {max}"
                 ));
             }
-            let free = self
-                .magic_option(rules)
-                .map_or(0, |o| usize::from(o.spells));
             if learned < free {
                 warnings.push(format!("{learned} of {free} free spells chosen"));
             }
@@ -1404,9 +1396,7 @@ impl Character {
                 .and_then(|m| rates.magic_type_karma.get(&m.kind))
                 .map_or(0, |&k| u32::from(k));
         }
-        let free = self
-            .magic_option(rules)
-            .map_or(0, |o| usize::from(o.spells));
+        let (free, _) = self.formula_limits(rules);
         karma.spells = u32::try_from(self.formulae().saturating_sub(free)).unwrap_or(u32::MAX)
             * u32::from(rates.spell);
 
@@ -1570,10 +1560,23 @@ impl Character {
     }
 
     /// Spells, preparations and rituals learned.
-    fn formulae(&self) -> usize {
+    pub fn formulae(&self) -> usize {
         self.magic.as_ref().map_or(0, |m| {
             m.spells.len() + m.preparations.len() + m.rituals.len()
         })
+    }
+
+    /// Free formulae from the magic option, and the creation cap of Magic x 2,
+    /// free ones included (ruling A4).
+    pub fn formula_limits(&self, rules: &Rules) -> (usize, usize) {
+        let free = self
+            .magic_option(rules)
+            .map_or(0, |o| usize::from(o.spells));
+        let magic = self.attributes.get(&Attribute::Magic).copied().unwrap_or(0);
+        (
+            free,
+            usize::from(magic) * usize::from(rules.creation.spells_per_magic),
+        )
     }
 
     /// The magic priority's option for the magic type; `None` for point-buy,
@@ -1622,6 +1625,12 @@ impl Character {
     /// forbidding it.
     pub fn skill_available(&self, rules: &Rules, skill: &Skill) -> bool {
         self.meets_requires(rules, skill) && self.forbidden_by(rules, skill).is_none()
+    }
+
+    /// `skill_available` by id; false for an unknown id.
+    pub fn skill_id_available(&self, rules: &Rules, id: &str) -> bool {
+        let skill = rules.skills.iter().find(|s| s.id == id);
+        skill.is_some_and(|s| self.skill_available(rules, s))
     }
 
     fn meets_requires(&self, rules: &Rules, skill: &Skill) -> bool {
