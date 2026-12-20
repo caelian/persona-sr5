@@ -405,6 +405,7 @@ pub struct CreationRules {
     pub positive_quality_karma_max: u16,
     pub negative_quality_karma_max: u16,
     pub active_skill_max: u8,
+    pub knowledge_skill_max: u8,
     /// Connection + Loyalty.
     pub contact_karma_max: u16,
     pub karma_carry_over_max: u16,

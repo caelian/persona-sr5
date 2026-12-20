@@ -4,6 +4,8 @@ positive-quality-karma-max = 25
 negative-quality-karma-max = 25
 # Core p.88 / GRW p.72; 7 with Aptitude.
 active-skill-max = 6
+# Knowledge and language skills; Core p.91 / GRW p.75.
+knowledge-skill-max = 6
 # Connection + Loyalty; Core p.98 / GRW p.98.
 contact-karma-max = 7
 # Core p.98 / GRW p.101.

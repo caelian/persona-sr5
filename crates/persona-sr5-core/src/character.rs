@@ -585,6 +585,13 @@ impl Character {
             }
         }
 
+        let knowledge_max = limits.knowledge_skill_max;
+        for pick in &self.knowledge {
+            if pick.rating.is_some_and(|r| r > knowledge_max) {
+                errors.push(format!("knowledge `{}`: above {knowledge_max}", pick.name));
+            }
+        }
+
         // Core p.89 + p.91 / GRW p.75: one free native language, a second with Bilingual.
         let natives = self.knowledge.iter().filter(|k| k.native).count();
         let natives_max = usize::from(self.native_languages_max(rules));
@@ -2450,6 +2457,12 @@ rating = 2
             "specialization-points = 1",
             "custom-specializations = [\"Ares Predator\"]\nspecialization-points = 1",
             "skill `pistols`: only one specialization at creation",
+        );
+        assert_creation(
+            &rules,
+            "name = \"Japanese\"\nkind = \"language\"\nrating = 6",
+            "name = \"Japanese\"\nkind = \"language\"\nrating = 7",
+            "knowledge `Japanese`: above 6",
         );
     }
 
