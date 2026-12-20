@@ -3803,6 +3803,32 @@ rating = 2
     }
 
     #[test]
+    fn first_impression_and_combat_paralysis() {
+        let mut rules = rules();
+        effects(&mut rules, "allergy").clear();
+        let brick = |id: &str| {
+            Character::from_toml(&format!("{BRICK}\n[[quality]]\nid = \"{id}\"\n")).unwrap()
+        };
+
+        let first = brick("first-impression");
+        let etiquette = first.dice_pool(&rules, "etiquette", None).unwrap();
+        assert_eq!(etiquette.modifier, 0);
+        assert_eq!(etiquette.conditional, vec![("first-meeting".to_owned(), 2)]);
+
+        let frozen = brick("combat-paralysis");
+        let surprise = Character::from_toml(BRICK)
+            .unwrap()
+            .test_pool(&rules, Test::Surprise);
+        assert_eq!(
+            frozen.test_pool(&rules, Test::Surprise).modifier,
+            surprise.modifier - 3
+        );
+        let composure = frozen.test_pool(&rules, Test::Composure);
+        assert_eq!(composure.modifier, 0);
+        assert_eq!(composure.threshold, vec![(Some("in-combat".to_owned()), 1)]);
+    }
+
+    #[test]
     fn attribute_max_applies_qualities() {
         let rules = rules();
         let character = Character::from_toml(PRIORITY).unwrap();

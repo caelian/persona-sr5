@@ -22,6 +22,10 @@ source = { book = "grw", page = 87 }
 name = "Intuition + Straßenwissen, um schnell einen sicheren Ort zu finden"
 source = { book = "grw", page = 87 }
 
+[first-meeting]
+name = "Soziale Proben beim ersten Zusammentreffen in einer neuen sozialen Umgebung"
+source = { book = "grw", page = 86 }
+
 [gang-knowledge]
 name = "Wissensproben zu Gangs und deren Geschäften"
 source = { book = "grw", page = 87 }
@@ -29,6 +33,10 @@ source = { book = "grw", page = 87 }
 [healing]
 name = "Genesungsproben und Proben bei Heilung für den Charakter"
 source = { book = "grw", page = 85 }
+
+[in-combat]
+name = "In einer Kampfsituation"
+source = { book = "grw", page = 92 }
 
 [in-home-ground-host]
 name = "Matrixproben im Host des Vertrauten Terrains"

@@ -102,9 +102,10 @@ effects = [
 id = "first-impression"
 kind = "positive"
 karma = 11
-effects = [{ modify = { stat = "notoriety", by = -1 } }]
-# +2 dice for Social tests at a first meeting.
-unmodelled = true
+effects = [
+    { dice = { pool = { category = "social" }, by = 2, when = "first-meeting" } },
+    { modify = { stat = "notoriety", by = -1 } },
+]
 
 [[quality]]
 id = "focused-concentration"
@@ -329,9 +330,13 @@ unmodelled = true
 id = "combat-paralysis"
 kind = "negative"
 karma = 12
-effects = [{ modify = { stat = "notoriety", by = 1 } }]
-# Initiative and surprise penalties.
-unmodelled = true
+# Initiative halved on the first combat turn, rounded down per GRW p.92 (Core p.80
+# rounds up; DE wins). Applied by the play sheet; also in astral and Matrix combat (GRW).
+effects = [
+    { dice = { pool = { test = "surprise" }, by = -3 } },
+    { threshold = { pool = { test = "composure" }, by = 1, when = "in-combat" } },
+    { modify = { stat = "notoriety", by = 1 } },
+]
 
 [[quality]]
 id = "dependents"

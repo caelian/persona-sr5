@@ -20,10 +20,16 @@ id = "evading-on-home-ground"
 id = "finding-a-hideout"
 
 [[condition]]
+id = "first-meeting"
+
+[[condition]]
 id = "gang-knowledge"
 
 [[condition]]
 id = "healing"
+
+[[condition]]
+id = "in-combat"
 
 [[condition]]
 id = "in-home-ground-host"

@@ -22,6 +22,10 @@ source = { book = "sr5", page = 75 }
 name = "Intuition + street knowledge to find a place to hole up fast"
 source = { book = "sr5", page = 75 }
 
+[first-meeting]
+name = "Social tests at the first meeting in a new environment, group or job"
+source = { book = "sr5", page = 74 }
+
 [gang-knowledge]
 name = "Knowledge tests about gangs or their operations"
 source = { book = "sr5", page = 75 }
@@ -29,6 +33,10 @@ source = { book = "sr5", page = 75 }
 [healing]
 name = "Healing tests on, for or by the character"
 source = { book = "sr5", page = 77 }
+
+[in-combat]
+name = "Under fire or in a similar combat situation"
+source = { book = "sr5", page = 80 }
 
 [in-home-ground-host]
 name = "Matrix tests in your Home Ground host"
