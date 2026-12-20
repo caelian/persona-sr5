@@ -34,6 +34,10 @@ source = { book = "grw", page = 87 }
 name = "Genesungsproben und Proben bei Heilung für den Charakter"
 source = { book = "grw", page = 85 }
 
+[imitating-voices]
+name = "Verkörperung, um eine Person oder ein Stimmerkennungssystem mit der Stimme zu täuschen (Stimmkontrolle außerdem: +1 Soziales Limit pro Stufe beim Einsatz)"
+source = { book = "grw", page = 310 }
+
 [in-combat]
 name = "In einer Kampfsituation"
 source = { book = "grw", page = 92 }
@@ -46,9 +50,21 @@ source = { book = "grw", page = 87 }
 name = "Auf Entzug: Proben mit Geistigen (psychische) bzw. Körperlichen Attributen (körperliche Abhängigkeit)"
 source = { book = "grw", page = 88 }
 
+[jumping]
+name = "Akrobatikproben beim Springen (Leichter Körper außerdem: Geschicklichkeit + Stufe für die Sprungdistanz, Fallhöhe - Stufe in Metern)"
+source = { book = "grw", page = 310 }
+
 [juryrigging]
 name = "Geräte manipulieren"
 source = { book = "grw", page = 86 }
+
+[parrying-slow-projectiles]
+name = "Verteidigung gegen langsame Projektile wie Granaten, Pfeile, Wurfmesser oder Shuriken (Unterbrechungshandlung, Initiativeergebnis -5, eine freie Hand)"
+source = { book = "grw", page = 309 }
+
+[resisting-emotion-reading]
+name = "Widerstand gegen Soziale Proben und Proben, die Emotionen lesen, wie Menschenkenntnis oder Askennen"
+source = { book = "grw", page = 310 }
 
 [resisting-fear]
 name = "Widerstand gegen Angst und Einschüchterung"
@@ -58,6 +74,10 @@ source = { book = "grw", page = 85 }
 name = "Soziale Proben, um nicht impulsiv oder unangebracht zu reagieren"
 source = { book = "grw", page = 95 }
 
+[resisting-pain]
+name = "Proben, um Schmerz durch Folter, Magie, Krankheit und so weiter zu widerstehen"
+source = { book = "grw", page = 310 }
+
 [resisting-pathogens]
 name = "Widerstand gegen Pathogene"
 source = { book = "grw", page = 69 }
@@ -65,6 +85,10 @@ source = { book = "grw", page = 69 }
 [resisting-spells]
 name = "Zauberwiderstandsproben"
 source = { book = "grw", page = 85 }
+
+[resisting-spells-and-preparations]
+name = "Widerstandsproben gegen Zauber, Alchemische Erzeugnisse, Zauberrituale oder die Critterkraft Natürlicher Zauberspruch"
+source = { book = "grw", page = 310 }
 
 [unsteady-hands-episode]
 name = "Während das Händezittern auftritt"

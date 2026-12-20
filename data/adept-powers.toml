@@ -20,8 +20,10 @@ unmodelled = true
 
 [[adept-power]]
 id = "combat-sense"
+# A Perception test before a possible surprise, alerted on success (Core p.309, GRW p.309):
+# narrative, not on the sheet.
 per-level = 0.5
-unmodelled = true
+effects = [{ dice = { pool = { test = "defense" }, by = { per-level = 1 } } }]
 
 [[adept-power]]
 id = "critical-strike"
@@ -33,12 +35,15 @@ unmodelled = true
 [[adept-power]]
 id = "danger-sense"
 per-level = 0.25
-unmodelled = true
+effects = [{ dice = { pool = { test = "surprise" }, by = { per-level = 1 } } }]
 
 [[adept-power]]
 id = "enhanced-perception"
 per-level = 0.5
-unmodelled = true
+effects = [
+    { dice = { pool = { skill = "perception" }, by = { per-level = 1 } } },
+    { dice = { pool = { skill = "assensing" }, by = { per-level = 1 } } },
+]
 
 [[adept-power]]
 id = "enhanced-accuracy"
@@ -56,7 +61,7 @@ id = "improved-ability"
 per-level = 0.5
 choice = "skill"
 skills = [{ category = "combat" }, { category = "physical" }, { category = "social" }, { category = "technical" }, { category = "vehicle" }]
-unmodelled = true
+effects = [{ dice = { pool = { skill = "chosen" }, by = { per-level = 1 } } }]
 
 [[adept-power]]
 id = "improved-physical-attribute"
@@ -67,9 +72,10 @@ unmodelled = true
 
 [[adept-power]]
 id = "improved-potential"
+# EN +1 to the limit, DE +1 per level (GRW p.309); DE wins.
 per-level = 0.5
 choice = "limit"
-unmodelled = true
+effects = [{ modify = { stat = { limit = "chosen" }, by = { per-level = 1 } } }]
 
 [[adept-power]]
 id = "improved-reflexes"
@@ -78,6 +84,8 @@ unmodelled = true
 
 [[adept-power]]
 id = "improved-sense"
+# Senses are free text until stage 9 types cyber- and bioware senses. Direction Sense
+# gives +2 Navigation, Improved Tactile +2 tactile Perception (Core p.310, GRW p.309).
 cost = 0.25
 choice = "detail"
 unmodelled = true
@@ -89,38 +97,45 @@ unmodelled = true
 
 [[adept-power]]
 id = "kinesics"
+# EN +1, DE +1 per level (GRW p.310); DE wins. EN also lists truthfulness tests.
 per-level = 0.25
-unmodelled = true
+effects = [{ dice = { by = { per-level = 1 }, when = "resisting-emotion-reading" } }]
 
 [[adept-power]]
 id = "light-body"
 per-level = 0.25
-unmodelled = true
+effects = [{ dice = { pool = { skill = "gymnastics" }, by = { per-level = 1 }, when = "jumping" } }]
 
 [[adept-power]]
 id = "missile-parry"
 per-level = 0.25
-unmodelled = true
+effects = [{ dice = { pool = { test = "defense" }, by = { per-level = 1 }, when = "parrying-slow-projectiles" } }]
 
 [[adept-power]]
 id = "mystic-armor"
 per-level = 0.5
-unmodelled = true
+effects = [{ modify = { stat = "armor", by = { per-level = 1 } } }]
 
 [[adept-power]]
 id = "natural-immunity"
 per-level = 0.25
-unmodelled = true
+effects = [
+    { dice = { pool = { test = "toxin-resistance" }, by = { per-level = 1 } } },
+    { dice = { by = { per-level = 1 }, when = "resisting-pathogens" } },
+]
 
 [[adept-power]]
 id = "pain-resistance"
 per-level = 0.5
-unmodelled = true
+effects = [
+    { modify = { stat = "wound-boxes-ignored", by = { per-level = 1 } } },
+    { dice = { by = { per-level = 2 }, when = "resisting-pain" } },
+]
 
 [[adept-power]]
 id = "rapid-healing"
 per-level = 0.5
-unmodelled = true
+effects = [{ dice = { by = { per-level = 1 }, when = "healing" } }]
 
 [[adept-power]]
 id = "wall-running"
@@ -129,8 +144,9 @@ unmodelled = true
 
 [[adept-power]]
 id = "spell-resistance"
+# Broader than the Magic Resistance quality: rituals, preparations, Innate Spell too.
 per-level = 0.5
-unmodelled = true
+effects = [{ dice = { by = { per-level = 1 }, when = "resisting-spells-and-preparations" } }]
 
 [[adept-power]]
 id = "traceless-walk"
@@ -138,5 +154,7 @@ cost = 1
 
 [[adept-power]]
 id = "voice-control"
+# EN tests Impersonation + Charisma [Mental], DE [Social] (GRW p.310); DE wins. The
+# Social limit bonus while used is in the `imitating-voices` text.
 per-level = 0.5
-unmodelled = true
+effects = [{ dice = { pool = { skill = "impersonation" }, by = { per-level = 1 }, when = "imitating-voices" } }]

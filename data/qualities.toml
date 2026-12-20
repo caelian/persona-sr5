@@ -129,7 +129,9 @@ effects = [{ dice = { when = "resisting-fear", by = 2 } }]
 [[quality]]
 id = "high-pain-tolerance"
 kind = "positive"
+# Not with Pain Resistance (Core p.74, GRW p.84); pain editor and damage compensators join in stage 9.
 ratings = [7, 14, 21]
+requires = { not = { adept-power = "pain-resistance" } }
 effects = [{ modify = { stat = "wound-boxes-ignored", by = [1, 2, 3] } }]
 
 [[quality]]

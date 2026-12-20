@@ -3794,30 +3794,16 @@ rating = 2
     #[test]
     fn power_effects() {
         let mut rules = rules();
-        let per_level = || Amount::PerLevel { per_level: 1 };
-        let mut push = |power: &str, effect| {
-            let p = rules.adept_powers.iter_mut().find(|p| p.id == power);
-            p.unwrap().effects.push(effect);
-        };
-        let dice = |pool| Effect::Dice {
-            pool: Some(pool),
-            by: per_level(),
-            when: None,
-        };
-        push(
-            "improved-ability",
-            dice(PoolTarget::Skill(SkillRef::Chosen)),
-        );
-        push("combat-sense", dice(PoolTarget::Test(Test::Defense)));
         // Bought once: counts as level 1.
-        push("astral-perception", dice(PoolTarget::Test(Test::Defense)));
-        push(
-            "improved-potential",
-            Effect::Modify {
-                stat: Stat::Limit(LimitRef::Chosen),
-                by: per_level(),
-            },
-        );
+        let astral = rules
+            .adept_powers
+            .iter_mut()
+            .find(|p| p.id == "astral-perception");
+        astral.unwrap().effects.push(Effect::Dice {
+            pool: Some(PoolTarget::Test(Test::Defense)),
+            by: Amount::PerLevel { per_level: 1 },
+            when: None,
+        });
         let powers = r#"{ id = "improved-ability", skill = "pistols", level = 2 }, { id = "combat-sense", level = 3 }, { id = "astral-perception" }, { id = "improved-potential", limit = "mental", level = 2 }"#;
         let magic = format!("type = \"adept\"\npower = [{powers}]");
         let brick = Character::from_toml(&magical(BRICK, &magic, "magic = 6\n")).unwrap();
@@ -3832,6 +3818,19 @@ rating = 2
         let (after, before) = (brick.derived(&rules), plain.derived(&rules));
         assert_eq!(after.mental_limit, before.mental_limit + 2);
         assert_eq!(after.physical_limit, before.physical_limit);
+        let tolerant = format!(
+            "{}\n[[quality]]\nid = \"high-pain-tolerance\"\nrating = 1\n",
+            magical(
+                BRICK,
+                "type = \"adept\"\npower = [{ id = \"pain-resistance\", level = 1 }]",
+                "magic = 6\n"
+            )
+        );
+        let errors = Character::from_toml(&tolerant)
+            .unwrap()
+            .creation_report(&rules)
+            .errors;
+        assert!(errors.contains(&"quality `high-pain-tolerance`: requirements not met".to_owned()));
     }
 
     #[test]

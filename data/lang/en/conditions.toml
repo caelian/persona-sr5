@@ -34,6 +34,10 @@ source = { book = "sr5", page = 75 }
 name = "Healing tests on, for or by the character"
 source = { book = "sr5", page = 77 }
 
+[imitating-voices]
+name = "Impersonation to fool a person or voice recognition with your voice (Voice Control also: +1 Social limit per level while used)"
+source = { book = "sr5", page = 311 }
+
 [in-combat]
 name = "Under fire or in a similar combat situation"
 source = { book = "sr5", page = 80 }
@@ -46,9 +50,21 @@ source = { book = "sr5", page = 75 }
 name = "In withdrawal: Mental-attribute tests (psychological) or Physical-attribute tests (physiological)"
 source = { book = "sr5", page = 77 }
 
+[jumping]
+name = "Gymnastics tests to jump (Light Body also: Agility + level for jump distance, fall height - level in meters)"
+source = { book = "sr5", page = 310 }
+
 [juryrigging]
 name = "Juryrigging gear"
 source = { book = "sr5", page = 75 }
+
+[parrying-slow-projectiles]
+name = "Defending against slow projectiles like arrows, thrown knives, grenades or shuriken (Interrupt Action, -5 Initiative Score, one empty hand)"
+source = { book = "sr5", page = 310 }
+
+[resisting-emotion-reading]
+name = "Resisting Social tests and tests to read your emotions like Judge Intentions, assensing or truthfulness tests"
+source = { book = "sr5", page = 310 }
 
 [resisting-fear]
 name = "Resisting fear and intimidation"
@@ -58,6 +74,10 @@ source = { book = "sr5", page = 74 }
 name = "Social tests to resist acting improperly or impulsively"
 source = { book = "sr5", page = 85 }
 
+[resisting-pain]
+name = "Tests to withstand pain from torture, magic, illness and the like"
+source = { book = "sr5", page = 311 }
+
 [resisting-pathogens]
 name = "Resisting pathogens"
 source = { book = "sr5", page = 66 }
@@ -65,6 +85,10 @@ source = { book = "sr5", page = 66 }
 [resisting-spells]
 name = "Spell Resistance tests"
 source = { book = "sr5", page = 76 }
+
+[resisting-spells-and-preparations]
+name = "Resistance tests against spells, spell rituals, alchemical preparations or the Innate Spell critter power"
+source = { book = "sr5", page = 311 }
 
 [unsteady-hands-episode]
 name = "During an Unsteady Hands episode"

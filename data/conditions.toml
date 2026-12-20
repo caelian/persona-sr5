@@ -29,6 +29,9 @@ id = "gang-knowledge"
 id = "healing"
 
 [[condition]]
+id = "imitating-voices"
+
+[[condition]]
 id = "in-combat"
 
 [[condition]]
@@ -38,7 +41,16 @@ id = "in-home-ground-host"
 id = "in-withdrawal"
 
 [[condition]]
+id = "jumping"
+
+[[condition]]
 id = "juryrigging"
+
+[[condition]]
+id = "parrying-slow-projectiles"
+
+[[condition]]
+id = "resisting-emotion-reading"
 
 [[condition]]
 id = "resisting-fear"
@@ -47,10 +59,16 @@ id = "resisting-fear"
 id = "resisting-impulsive-acts"
 
 [[condition]]
+id = "resisting-pain"
+
+[[condition]]
 id = "resisting-pathogens"
 
 [[condition]]
 id = "resisting-spells"
+
+[[condition]]
+id = "resisting-spells-and-preparations"
 
 [[condition]]
 id = "unsteady-hands-episode"
