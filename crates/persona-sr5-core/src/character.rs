@@ -1649,6 +1649,10 @@ impl Character {
                 .magic
                 .as_ref()
                 .is_some_and(|m| m.aspect.as_ref() == Some(id)),
+            Requirement::AdeptPower(id) => self
+                .magic
+                .as_ref()
+                .is_some_and(|m| m.powers.iter().any(|p| p.id == *id)),
         }
     }
 
@@ -3244,6 +3248,14 @@ rating = 2
         assert!(blocked(mage, magic, "compiling").is_some());
         assert_eq!(blocked(techno, "resonance = 1\n", "compiling"), None);
         assert_eq!(blocked(mage, magic, "spellcasting"), None);
+        // Q7a: adepts and mystic adepts assense only with Astral Perception.
+        let perceiving = "power = [{ id = \"astral-perception\" }]";
+        for kind in ["adept", "mystic-adept"] {
+            let kind = format!("type = \"{kind}\"");
+            assert!(blocked(&kind, magic, "assensing").is_some());
+            let with = format!("{kind}\n{perceiving}");
+            assert_eq!(blocked(&with, magic, "assensing"), None);
+        }
 
         let report = priority_report(
             &rules,

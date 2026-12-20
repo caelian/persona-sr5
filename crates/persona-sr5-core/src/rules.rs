@@ -570,6 +570,7 @@ pub enum Requirement {
     MagicType(String),
     /// The aspected magician's skill group.
     Aspect(String),
+    AdeptPower(String),
 }
 
 /// Karma point-buy rates; raising a rating costs new rating x its multiplier.
@@ -1294,6 +1295,7 @@ fn requirement_problems(requirement: &Requirement, index: &Index, problems: &mut
         Requirement::Metatype(id) => require(index, "metatypes", id, problems),
         Requirement::MagicType(id) => require(index, "magic-types", id, problems),
         Requirement::Aspect(id) => require(index, "skill-groups", id, problems),
+        Requirement::AdeptPower(id) => require(index, "adept-powers", id, problems),
         Requirement::Magic => {}
     }
 }
@@ -1774,6 +1776,12 @@ mod tests {
                 "aspect = \"nope\"",
                 "counterspelling",
                 "skill-groups",
+            ),
+            (
+                "adept-power = \"astral-perception\"",
+                "adept-power = \"nope\"",
+                "assensing",
+                "adept-powers",
             ),
         ] {
             let mut files = data();

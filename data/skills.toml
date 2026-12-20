@@ -277,9 +277,9 @@ defaultable = false
 specializations = ["aura-reading", "astral-signatures", "metahumans", "spirits", "foci", "wards"]
 # Awakened only (Core p.142); GRW p.142 adds adepts, DE wins (ruling A8). Aspected
 # magicians keep it (ruling A10).
-# ponytail: adepts and mystic adepts also need Astral Perception (Core p.69 / GRW p.70,
-# ruling A11); add the check with the adept powers (stage 8f).
-requires = { any = [{ magic-type = "magician" }, { magic-type = "mystic-adept" }, { magic-type = "adept" }, { magic-type = "aspected-magician" }] }
+# Adepts and mystic adepts only with Astral Perception (Core p.69 / GRW p.70, rulings A11
+# and Q7a).
+requires = { any = [{ magic-type = "magician" }, { magic-type = "aspected-magician" }, { adept-power = "astral-perception" }] }
 
 [[skill]]
 id = "astral-combat"
