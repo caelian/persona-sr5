@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use crate::rules::{
     Amount, Attribute, AttributeRef, Effect, LevelRules, Limit, LimitRef, MagicOption, PoolTarget,
     QualityKind, Requirement, Rules, Skill, SkillRef, SkillSet, Stat, Test, chooses_group,
-    chooses_skill,
+    chooses_matrix_action, chooses_skill,
 };
 
 #[derive(Debug, PartialEq, Deserialize, Serialize)]
@@ -180,6 +180,13 @@ pub struct QualityPick {
     /// The skill group a quality's `chosen` group effects apply to.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub group: Option<String>,
+    /// The Matrix action a quality's `chosen` action effects apply to.
+    #[serde(
+        default,
+        rename = "matrix-action",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub matrix_action: Option<String>,
     /// Free text for picks the data does not type yet, e.g. an allergen.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
@@ -506,6 +513,19 @@ impl Character {
                 }
                 _ => {}
             }
+            match (chooses_matrix_action(&quality.effects), &pick.matrix_action) {
+                (true, None) => errors.push(format!("{name}: needs a Matrix action")),
+                (false, Some(_)) => errors.push(format!("{name}: takes no Matrix action")),
+                // Core p.72 + p.80 / GRW p.85 + p.92: only actions with a test.
+                (true, Some(id)) => match rules.matrix_actions.iter().find(|a| a.id == *id) {
+                    None => errors.push(format!("{name}: unknown Matrix action `{id}`")),
+                    Some(a) if a.test.is_none() => {
+                        errors.push(format!("{name}: Matrix action `{id}` has no test"))
+                    }
+                    Some(_) => {}
+                },
+                (false, None) => {}
+            }
         }
         errors
     }
@@ -723,6 +743,19 @@ impl Character {
                     "quality `{}`: skill group `{g}` not available to {who}",
                     pick.id
                 ));
+            }
+        }
+        // Ruling (user): Codeslinger and Codeblock only on actions the character can take.
+        for id in self
+            .qualities
+            .iter()
+            .filter_map(|p| p.matrix_action.as_ref())
+        {
+            let test = rules.matrix_actions.iter().find(|a| a.id == *id);
+            if let Some(t) = test.and_then(|a| a.test.as_ref())
+                && !self.attributes.contains_key(&t.attribute)
+            {
+                errors.push(format!("matrix action `{id}`: not available to {who}"));
             }
         }
 
@@ -1740,21 +1773,49 @@ impl Character {
     /// that cannot be defaulted.
     pub fn dice_pool(&self, rules: &Rules, skill: &str, detail: Option<&str>) -> Option<DicePool> {
         let s = rules.skills.iter().find(|s| s.id == skill)?;
-        let attribute = i32::from(self.attribute(s.attribute));
-        let base = match self.skill_rating(rules, skill, detail) {
-            0 if s.defaultable && !self.unaware(rules, s) => attribute - 1,
+        self.skill_pool(rules, s, detail, s.attribute, None)
+    }
+
+    /// The Matrix action's test (Core p.237, GRW p.234); `None` for an unknown action,
+    /// one without a test, or one whose skill can't be defaulted. Ruling (user): without
+    /// a Resonance attribute there is no Erase Matrix Signature.
+    pub fn matrix_pool(&self, rules: &Rules, action: &str) -> Option<DicePool> {
+        let a = rules.matrix_actions.iter().find(|a| a.id == action)?;
+        let test = a.test.as_ref()?;
+        self.attributes.get(&test.attribute)?;
+        let s = rules.skills.iter().find(|s| s.id == test.skill)?;
+        self.skill_pool(rules, s, None, test.attribute, Some(action))
+    }
+
+    /// The skill with `attribute`, which may differ from its linked one, as the test of
+    /// `action` if given.
+    fn skill_pool(
+        &self,
+        rules: &Rules,
+        s: &Skill,
+        detail: Option<&str>,
+        attribute: Attribute,
+        action: Option<&str>,
+    ) -> Option<DicePool> {
+        let value = i32::from(self.attribute(attribute));
+        let base = match self.skill_rating(rules, &s.id, detail) {
+            0 if s.defaultable && !self.unaware(rules, s) => value - 1,
             0 => return None,
-            rating => i32::from(rating) + attribute,
+            rating => i32::from(rating) + value,
         };
-        let key = SkillKey::Active(skill, detail);
+        let key = SkillKey::Active(&s.id, detail);
         Some(self.pool(rules, base, |target, pick| match target {
-            PoolTarget::Skill(SkillRef::Id(id)) => id == skill,
+            PoolTarget::Skill(SkillRef::Id(id)) => *id == s.id,
             PoolTarget::Skill(SkillRef::Chosen) => {
                 pick.and_then(QualityPick::skill_key) == Some(key)
             }
-            PoolTarget::Attribute(a) => *a == s.attribute,
-            PoolTarget::Attributes(kind) => kind.attributes().contains(&s.attribute),
+            PoolTarget::Attribute(a) => *a == attribute,
+            PoolTarget::Attributes(kind) => kind.attributes().contains(&attribute),
             PoolTarget::Category(c) => *c == s.category,
+            PoolTarget::MatrixAction(SkillRef::Id(id)) => action == Some(id.as_str()),
+            PoolTarget::MatrixAction(SkillRef::Chosen) => {
+                action.is_some() && pick.and_then(|p| p.matrix_action.as_deref()) == action
+            }
             PoolTarget::Test(_) => false,
         }))
     }
@@ -1770,7 +1831,7 @@ impl Character {
             base += i32::from(self.armor(rules));
         }
         self.pool(rules, base, |target, _| match target {
-            PoolTarget::Skill(_) | PoolTarget::Category(_) => false,
+            PoolTarget::Skill(_) | PoolTarget::Category(_) | PoolTarget::MatrixAction(_) => false,
             PoolTarget::Attribute(a) => attributes.contains(a),
             PoolTarget::Attributes(kind) => {
                 attributes.iter().any(|a| kind.attributes().contains(a))
@@ -4370,6 +4431,72 @@ parts = { prevalence = "common", severity = "mild" }
                 "no `{message}` in {errors:#?}"
             );
         }
+    }
+
+    #[test]
+    fn matrix_action_qualities() {
+        let rules = rules();
+        let brick = |picks: &str| Character::from_toml(&format!("{BRICK}{picks}")).unwrap();
+        let quality = |id: &str, pick: &str| format!("\n[[quality]]\nid = \"{id}\"\n{pick}\n");
+        let slinger = |id: &str| quality(id, "matrix-action = \"brute-force\"");
+        let pool = |c: &Character, action| c.matrix_pool(&rules, action).unwrap();
+
+        // The test's attribute replaces the skill's linked one (Control Device: Intuition).
+        let plain = brick("");
+        let attribute = |a| i32::from(plain.attributes[&a]);
+        let decker = brick("\n[[skill]]\nid = \"electronic-warfare\"\nrating = 1\n");
+        let ew = decker
+            .dice_pool(&rules, "electronic-warfare", None)
+            .unwrap();
+        assert_eq!(
+            pool(&decker, "control-device").base - ew.base,
+            attribute(Attribute::Intuition) - attribute(Attribute::Logic)
+        );
+
+        // Codeslinger and Codeblock: +2 / -2 on the named action only.
+        let cybercombat = |c: &Character| c.dice_pool(&rules, "cybercombat", None).unwrap();
+        for (id, by) in [("codeslinger", 2), ("codeblock", -2)] {
+            let c = brick(&slinger(id));
+            assert_eq!(c.check(&rules), Vec::<String>::new());
+            assert_eq!(pool(&c, "brute-force").modifier, by);
+            assert_eq!(pool(&c, "crash-program").modifier, 0);
+            assert_eq!(cybercombat(&c), cybercombat(&plain));
+        }
+
+        let errors = |pick: &str| brick(pick).check(&rules);
+        let cases = [
+            (quality("codeslinger", ""), "needs a Matrix action"),
+            (slinger("lucky"), "takes no Matrix action"),
+            (
+                quality("codeslinger", "matrix-action = \"juggling\""),
+                "unknown Matrix action `juggling`",
+            ),
+            (
+                quality("codeblock", "matrix-action = \"change-icon\""),
+                "Matrix action `change-icon` has no test",
+            ),
+        ];
+        for (pick, error) in cases {
+            let errors = errors(&pick);
+            assert!(errors.iter().any(|e| e.ends_with(error)), "{errors:?}");
+        }
+
+        // Ruling (user): only a character with Resonance erases Matrix signatures.
+        let erase = quality("codeslinger", "matrix-action = \"erase-matrix-signature\"");
+        let c = brick(&erase);
+        assert_eq!(c.matrix_pool(&rules, "erase-matrix-signature"), None);
+        assert!(c.creation_report(&rules).errors.contains(
+            &"matrix action `erase-matrix-signature`: not available to mundanes".to_owned()
+        ));
+        let techno = magical(BRICK, "type = \"technomancer\"", "resonance = 3\n");
+        let c = Character::from_toml(&format!("{techno}{erase}")).unwrap();
+        assert_eq!(pool(&c, "erase-matrix-signature").modifier, 2);
+        assert!(
+            !c.creation_report(&rules)
+                .errors
+                .iter()
+                .any(|e| e.starts_with("matrix action"))
+        );
     }
 
     /// Mega Pulse, Core p.108; Resonance left out.

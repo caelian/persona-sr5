@@ -77,8 +77,7 @@ effects = [{ dice = { pool = { skill = "sneaking" }, by = 2 } }]
 id = "codeslinger"
 kind = "positive"
 karma = 10
-# +2 dice for one chosen Matrix action.
-unmodelled = true
+effects = [{ dice = { pool = { matrix-action = "chosen" }, by = 2 } }]
 
 [[quality]]
 id = "double-jointed"
@@ -323,8 +322,9 @@ karma = 15
 id = "codeblock"
 kind = "negative"
 karma = 10
-# -2 dice for one chosen Matrix action.
-unmodelled = true
+# Not on actions the character is never likely to take (Core p.80 / GRW p.92):
+# left to the GM, not checked.
+effects = [{ dice = { pool = { matrix-action = "chosen" }, by = -2 } }]
 
 [[quality]]
 id = "combat-paralysis"

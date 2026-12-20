@@ -296,6 +296,7 @@ pub enum PoolTarget {
     /// Every pool of a skill in the category.
     Category(SkillCategory),
     Test(Test),
+    MatrixAction(SkillRef),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -408,7 +409,8 @@ pub enum Stat {
 }
 
 /// A skill id, or the one the quality pick names in `skill` or `knowledge`; in a
-/// `SkillSet`, a skill group id or the pick's `group`.
+/// `SkillSet`, a skill group id or the pick's `group`; as a Matrix action target, an
+/// action id or the pick's `matrix-action`.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum SkillRef {
@@ -422,6 +424,19 @@ pub fn chooses_group(effects: &[Effect]) -> bool {
     effects
         .iter()
         .any(|e| matches!(e.skill_set(), Some(SkillSet::Group(SkillRef::Chosen))))
+}
+
+/// Whether a quality pick has to name a Matrix action.
+pub fn chooses_matrix_action(effects: &[Effect]) -> bool {
+    effects.iter().any(|e| {
+        matches!(
+            e,
+            Effect::Dice {
+                pool: Some(PoolTarget::MatrixAction(SkillRef::Chosen)),
+                ..
+            }
+        )
+    })
 }
 
 /// Whether a quality pick has to name a skill.
@@ -865,6 +880,9 @@ impl Rules {
             if parts.is_none() && chooses_group(effects) {
                 problems.push("a metatype cannot use the `chosen` group".to_owned());
             }
+            if parts.is_none() && chooses_matrix_action(effects) {
+                problems.push("a metatype cannot use the `chosen` Matrix action".to_owned());
+            }
             if let Some(requires) = requires {
                 requirement_problems(requires, &index, &mut problems);
             }
@@ -1059,8 +1077,12 @@ fn effect_problems(
             Some(Amount::PerPart(by)) => amount_part_problems(by, parts, problems),
             _ => {}
         }
-        if let Some(PoolTarget::Skill(SkillRef::Id(id))) = pool {
-            require(index, "skills", id, problems);
+        match pool {
+            Some(PoolTarget::Skill(SkillRef::Id(id))) => require(index, "skills", id, problems),
+            Some(PoolTarget::MatrixAction(SkillRef::Id(id))) => {
+                require(index, "matrix-actions", id, problems)
+            }
+            _ => {}
         }
         if let Some(id) = when {
             require(index, "conditions", id, problems);
@@ -1686,6 +1708,36 @@ mod tests {
             "qualities.toml",
             Some("x"),
             "`juggling` not found in skill-groups",
+        );
+
+        assert!(chooses_matrix_action(
+            &find(&rules.qualities, "codeslinger").effects
+        ));
+        let mut files = data();
+        let metatypes = files.get_mut("metatypes.toml").unwrap();
+        *metatypes = metatypes.replacen(
+            "sprint-per-hit = 2\n",
+            "sprint-per-hit = 2\neffects = [{ dice = { pool = { matrix-action = \"chosen\" }, by = 1 } }]\n",
+            1,
+        );
+        assert_error(
+            files,
+            "metatypes.toml",
+            Some("human"),
+            "a metatype cannot use the `chosen` Matrix action",
+        );
+        let mut files = data();
+        append(&mut files, "qualities.toml", QUALITY);
+        append(
+            &mut files,
+            "qualities.toml",
+            "effects = [{ dice = { pool = { matrix-action = \"juggling\" }, by = 1 } }]\n",
+        );
+        assert_error(
+            files,
+            "qualities.toml",
+            Some("x"),
+            "`juggling` not found in matrix-actions",
         );
     }
 
