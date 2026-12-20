@@ -1,0 +1,119 @@
+# Matrix actions (Core p.237-243, GRW p.234-241). `test` is absent for actions without one;
+# `limit` names the Matrix attribute that limits it.
+
+[[matrix-action]]
+id = "brute-force"
+test = { skill = "cybercombat", attribute = "logic", limit = "attack" }
+
+[[matrix-action]]
+id = "change-icon"
+
+[[matrix-action]]
+id = "check-overwatch-score"
+test = { skill = "electronic-warfare", attribute = "logic", limit = "sleaze" }
+
+# Ruling (user): the test is the device action's own skill + attribute, or this one when
+# that action has no test (Core p.238 / GRW p.237); Codeslinger and Codeblock apply to
+# both. The device action's pool needs the device (stage 9).
+[[matrix-action]]
+id = "control-device"
+test = { skill = "electronic-warfare", attribute = "intuition", limit = "sleaze" }
+
+[[matrix-action]]
+id = "crack-file"
+test = { skill = "hacking", attribute = "logic", limit = "attack" }
+
+[[matrix-action]]
+id = "crash-program"
+test = { skill = "cybercombat", attribute = "logic", limit = "attack" }
+
+[[matrix-action]]
+id = "data-spike"
+test = { skill = "cybercombat", attribute = "logic", limit = "attack" }
+
+[[matrix-action]]
+id = "disarm-data-bomb"
+test = { skill = "software", attribute = "intuition", limit = "firewall" }
+
+[[matrix-action]]
+id = "edit-file"
+test = { skill = "computer", attribute = "logic", limit = "data-processing" }
+
+[[matrix-action]]
+id = "enter-exit-host"
+
+[[matrix-action]]
+id = "erase-mark"
+test = { skill = "computer", attribute = "logic", limit = "attack" }
+
+# Ruling (user): a character without a Resonance attribute cannot take this action.
+[[matrix-action]]
+id = "erase-matrix-signature"
+test = { skill = "computer", attribute = "resonance", limit = "attack" }
+
+[[matrix-action]]
+id = "format-device"
+test = { skill = "computer", attribute = "logic", limit = "sleaze" }
+
+[[matrix-action]]
+id = "full-matrix-defense"
+
+[[matrix-action]]
+id = "grid-hop"
+
+[[matrix-action]]
+id = "hack-on-the-fly"
+test = { skill = "hacking", attribute = "logic", limit = "sleaze" }
+
+[[matrix-action]]
+id = "hide"
+test = { skill = "electronic-warfare", attribute = "intuition", limit = "sleaze" }
+
+[[matrix-action]]
+id = "invite-mark"
+
+[[matrix-action]]
+id = "jack-out"
+test = { skill = "hardware", attribute = "willpower", limit = "firewall" }
+
+[[matrix-action]]
+id = "jam-signals"
+test = { skill = "electronic-warfare", attribute = "logic", limit = "attack" }
+
+[[matrix-action]]
+id = "jump-into-rigged-device"
+test = { skill = "electronic-warfare", attribute = "logic", limit = "data-processing" }
+
+[[matrix-action]]
+id = "matrix-perception"
+test = { skill = "computer", attribute = "intuition", limit = "data-processing" }
+
+[[matrix-action]]
+id = "matrix-search"
+test = { skill = "computer", attribute = "intuition", limit = "data-processing" }
+
+[[matrix-action]]
+id = "reboot-device"
+test = { skill = "computer", attribute = "logic", limit = "data-processing" }
+
+[[matrix-action]]
+id = "send-message"
+
+[[matrix-action]]
+id = "set-data-bomb"
+test = { skill = "software", attribute = "logic", limit = "sleaze" }
+
+[[matrix-action]]
+id = "snoop"
+test = { skill = "electronic-warfare", attribute = "intuition", limit = "sleaze" }
+
+[[matrix-action]]
+id = "spoof-command"
+test = { skill = "hacking", attribute = "intuition", limit = "sleaze" }
+
+[[matrix-action]]
+id = "switch-interface-mode"
+
+[[matrix-action]]
+id = "trace-icon"
+test = { skill = "computer", attribute = "intuition", limit = "data-processing" }

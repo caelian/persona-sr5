@@ -1,0 +1,119 @@
+[brute-force]
+name = "Brute Force"
+source = { book = "grw", page = 234 }
+
+[change-icon]
+name = "Icon verändern"
+source = { book = "grw", page = 237 }
+
+[check-overwatch-score]
+name = "Overwatch-Wert bestimmen"
+source = { book = "grw", page = 239 }
+
+[control-device]
+name = "Gerät steuern"
+source = { book = "grw", page = 237 }
+
+[crack-file]
+name = "Datei cracken"
+source = { book = "grw", page = 235 }
+
+[crash-program]
+name = "Programm abstürzen lassen"
+source = { book = "grw", page = 239 }
+
+[data-spike]
+name = "Datenspike"
+source = { book = "grw", page = 236 }
+
+[disarm-data-bomb]
+name = "Datenbombe entschärfen"
+source = { book = "grw", page = 235 }
+
+[edit-file]
+name = "Datei editieren"
+source = { book = "grw", page = 235 }
+
+[enter-exit-host]
+name = "Host betreten/verlassen"
+source = { book = "grw", page = 237 }
+
+[erase-mark]
+name = "Marke löschen"
+source = { book = "grw", page = 238 }
+
+[erase-matrix-signature]
+name = "Matrixsignatur löschen"
+source = { book = "grw", page = 238 }
+
+[format-device]
+name = "Gerät formatieren"
+source = { book = "grw", page = 236 }
+
+[full-matrix-defense]
+name = "Volle Matrixabwehr"
+source = { book = "grw", page = 241 }
+
+[grid-hop]
+name = "Gitterwechsel"
+source = { book = "grw", page = 237 }
+
+[hack-on-the-fly]
+name = "Eiliges Hacken"
+source = { book = "grw", page = 236 }
+
+[hide]
+name = "Verstecken"
+source = { book = "grw", page = 241 }
+
+[invite-mark]
+name = "Marke einladen"
+source = { book = "grw", page = 238 }
+
+[jack-out]
+name = "Ausstöpseln"
+source = { book = "grw", page = 234 }
+
+[jam-signals]
+name = "Signal stören"
+source = { book = "grw", page = 239 }
+
+[jump-into-rigged-device]
+name = "In ein Gerät springen"
+source = { book = "grw", page = 238 }
+
+[matrix-perception]
+name = "Matrixwahrnehmung"
+source = { book = "grw", page = 239 }
+
+[matrix-search]
+name = "Matrixsuche"
+source = { book = "grw", page = 238 }
+
+[reboot-device]
+name = "Gerät neu starten"
+source = { book = "grw", page = 236 }
+
+[send-message]
+name = "Nachricht übermitteln"
+source = { book = "grw", page = 239 }
+
+[set-data-bomb]
+name = "Datenbombe legen"
+source = { book = "grw", page = 236 }
+
+[snoop]
+name = "Übertragung abfangen"
+source = { book = "grw", page = 241 }
+
+[spoof-command]
+name = "Befehl vortäuschen"
+source = { book = "grw", page = 234 }
+
+[switch-interface-mode]
+name = "Interfacemodus wechseln"
+source = { book = "grw", page = 237 }
+
+[trace-icon]
+name = "Icon aufspüren"
+source = { book = "grw", page = 237 }

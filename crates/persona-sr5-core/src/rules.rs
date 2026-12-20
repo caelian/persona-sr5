@@ -359,6 +359,32 @@ pub struct Condition {
     pub id: String,
 }
 
+/// Core p.237, GRW p.234.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MatrixAction {
+    pub id: String,
+    /// Absent for actions without a test.
+    pub test: Option<MatrixTest>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MatrixTest {
+    pub skill: String,
+    pub attribute: Attribute,
+    pub limit: MatrixAttribute,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum MatrixAttribute {
+    Attack,
+    Sleaze,
+    DataProcessing,
+    Firewall,
+}
+
 #[derive(Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Stat {
@@ -596,6 +622,7 @@ pub struct Rules {
     pub skills: Vec<Skill>,
     pub qualities: Vec<Quality>,
     pub conditions: Vec<Condition>,
+    pub matrix_actions: Vec<MatrixAction>,
     pub point_buy: PointBuy,
     pub creation: CreationRules,
     pub priority: BTreeMap<Priority, PriorityRow>,
@@ -634,13 +661,14 @@ const POINT_BUY: &str = "build/point-buy.toml";
 const CREATION: &str = "build/creation.toml";
 const PRIORITY: &str = "build/priority.toml";
 
-const CATEGORIES: [&str; 6] = [
+const CATEGORIES: [&str; 7] = [
     "metatypes",
     "magic-types",
     "skill-groups",
     "skills",
     "qualities",
     "conditions",
+    "matrix-actions",
 ];
 
 /// (category, id) -> specialization ids.
@@ -676,6 +704,12 @@ impl Rules {
             skills: list(&mut files, "skills.toml", "skill", &mut errors),
             qualities: list(&mut files, "qualities.toml", "quality", &mut errors),
             conditions: list(&mut files, "conditions.toml", "condition", &mut errors),
+            matrix_actions: list(
+                &mut files,
+                "matrix-actions.toml",
+                "matrix-action",
+                &mut errors,
+            ),
             point_buy: table(&mut files, POINT_BUY, &mut errors),
             creation: table(&mut files, CREATION, &mut errors),
             priority: table(&mut files, PRIORITY, &mut errors),
@@ -757,12 +791,17 @@ impl Rules {
             .conditions
             .iter()
             .map(|c| (("conditions", &*c.id), none));
+        let matrix_actions = self
+            .matrix_actions
+            .iter()
+            .map(|a| (("matrix-actions", &*a.id), none));
         metatypes
             .chain(magic_types)
             .chain(groups)
             .chain(skills)
             .chain(qualities)
             .chain(conditions)
+            .chain(matrix_actions)
             .collect()
     }
 
@@ -793,6 +832,13 @@ impl Rules {
                 requirement_problems(requires, &index, &mut problems);
             }
             report(errors, "skills.toml", &skill.id, problems);
+        }
+        for action in &self.matrix_actions {
+            let mut problems = Vec::new();
+            if let Some(test) = &action.test {
+                require(&index, "skills", &test.skill, &mut problems);
+            }
+            report(errors, "matrix-actions.toml", &action.id, problems);
         }
         let metatypes = self
             .metatypes
@@ -1107,7 +1153,14 @@ macro_rules! has_id {
 }
 
 has_id!(
-    Book, Metatype, MagicType, SkillGroup, Skill, Quality, Condition
+    Book,
+    Metatype,
+    MagicType,
+    SkillGroup,
+    Skill,
+    Quality,
+    Condition,
+    MatrixAction
 );
 
 /// Parses `file`, which must hold only `[[key]]` tables with unique ids.
@@ -1301,6 +1354,42 @@ mod tests {
         assert!(!d.contains_key("magician"));
         assert!(rules.priority[&Priority::E].magic.is_empty());
         assert_eq!(rules.creation.contact_karma_max, 7);
+
+        let action = find(&rules.matrix_actions, "matrix-perception");
+        let test = action.test.as_ref().unwrap();
+        assert_eq!(
+            (&*test.skill, test.attribute, test.limit),
+            (
+                "computer",
+                Attribute::Intuition,
+                MatrixAttribute::DataProcessing
+            )
+        );
+        assert!(find(&rules.matrix_actions, "grid-hop").test.is_none());
+        let de = &rules.texts["de"]["matrix-actions"]["control-device"];
+        assert_eq!(de.name, "Gerät steuern");
+    }
+
+    #[test]
+    fn matrix_action_with_unknown_skill() {
+        let mut files = data();
+        append(
+            &mut files,
+            "matrix-actions.toml",
+            "[[matrix-action]]\nid = \"nah\"\n\
+             test = { skill = \"nope\", attribute = \"logic\", limit = \"attack\" }\n",
+        );
+        append(
+            &mut files,
+            "lang/en/matrix-actions.toml",
+            "[nah]\nname = \"Nah\"\nsource = { book = \"sr5\" }\n",
+        );
+        assert_error(
+            files,
+            "matrix-actions.toml",
+            Some("nah"),
+            "`nope` not found in skills",
+        );
     }
 
     #[test]

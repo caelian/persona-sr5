@@ -1,0 +1,119 @@
+[brute-force]
+name = "Brute Force"
+source = { book = "sr5", page = 238 }
+
+[change-icon]
+name = "Change Icon"
+source = { book = "sr5", page = 238 }
+
+[check-overwatch-score]
+name = "Check Overwatch Score"
+source = { book = "sr5", page = 238 }
+
+[control-device]
+name = "Control Device"
+source = { book = "sr5", page = 238 }
+
+[crack-file]
+name = "Crack File"
+source = { book = "sr5", page = 238 }
+
+[crash-program]
+name = "Crash Program"
+source = { book = "sr5", page = 238 }
+
+[data-spike]
+name = "Data Spike"
+source = { book = "sr5", page = 239 }
+
+[disarm-data-bomb]
+name = "Disarm Data Bomb"
+source = { book = "sr5", page = 239 }
+
+[edit-file]
+name = "Edit File"
+source = { book = "sr5", page = 239 }
+
+[enter-exit-host]
+name = "Enter/Exit Host"
+source = { book = "sr5", page = 239 }
+
+[erase-mark]
+name = "Erase Mark"
+source = { book = "sr5", page = 239 }
+
+[erase-matrix-signature]
+name = "Erase Matrix Signature"
+source = { book = "sr5", page = 239 }
+
+[format-device]
+name = "Format Device"
+source = { book = "sr5", page = 239 }
+
+[full-matrix-defense]
+name = "Full Matrix Defense"
+source = { book = "sr5", page = 240 }
+
+[grid-hop]
+name = "Grid Hop"
+source = { book = "sr5", page = 240 }
+
+[hack-on-the-fly]
+name = "Hack on the Fly"
+source = { book = "sr5", page = 240 }
+
+[hide]
+name = "Hide"
+source = { book = "sr5", page = 240 }
+
+[invite-mark]
+name = "Invite Mark"
+source = { book = "sr5", page = 240 }
+
+[jack-out]
+name = "Jack Out"
+source = { book = "sr5", page = 240 }
+
+[jam-signals]
+name = "Jam Signals"
+source = { book = "sr5", page = 240 }
+
+[jump-into-rigged-device]
+name = "Jump Into Rigged Device"
+source = { book = "sr5", page = 241 }
+
+[matrix-perception]
+name = "Matrix Perception"
+source = { book = "sr5", page = 241 }
+
+[matrix-search]
+name = "Matrix Search"
+source = { book = "sr5", page = 241 }
+
+[reboot-device]
+name = "Reboot Device"
+source = { book = "sr5", page = 242 }
+
+[send-message]
+name = "Send Message"
+source = { book = "sr5", page = 242 }
+
+[set-data-bomb]
+name = "Set Data Bomb"
+source = { book = "sr5", page = 242 }
+
+[snoop]
+name = "Snoop"
+source = { book = "sr5", page = 242 }
+
+[spoof-command]
+name = "Spoof Command"
+source = { book = "sr5", page = 242 }
+
+[switch-interface-mode]
+name = "Switch Interface Mode"
+source = { book = "sr5", page = 243 }
+
+[trace-icon]
+name = "Trace Icon"
+source = { book = "sr5", page = 243 }
