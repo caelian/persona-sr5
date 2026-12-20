@@ -1076,10 +1076,11 @@ fn magic(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> imp
             .map(|a| {
                 let aspect = a.clone();
                 let action = rules_action(move |r, c| {
+                    let before = magic_start(r, c);
                     if let Some(m) = &mut c.magic {
                         m.aspect = Some(aspect.clone());
                     }
-                    fit_magic(r, c);
+                    fit_magic(r, c, before);
                 });
                 (name("skill-groups", a), action)
             })
@@ -1762,6 +1763,7 @@ fn creation_parts(creation: &mut Creation) -> (&mut Option<Level>, Option<&mut P
 /// so entering it turns group ratings into member skill picks and drops attribute,
 /// skill and specialization points; ratings stay and are paid in Karma.
 fn set_method(rules: &Rules, c: &mut Character, method: &str) {
+    let before = magic_start(rules, c);
     let (level, priorities) = match c.creation {
         Creation::PointBuy { .. } => {
             if method != POINT_BUY {
@@ -1804,11 +1806,12 @@ fn set_method(rules: &Rules, c: &mut Character, method: &str) {
             Creation::PointBuy { level: None }
         }
     };
-    fit_magic(rules, c);
+    fit_magic(rules, c, before);
 }
 
 /// A new magic letter brings a new magic option, whose free skills are chosen anew.
 fn set_priority(rules: &Rules, c: &mut Character, field: PriorityField, letter: Priority) {
+    let before = magic_start(rules, c);
     let (_, Some(p)) = creation_parts(&mut c.creation) else {
         return;
     };
@@ -1819,7 +1822,7 @@ fn set_priority(rules: &Rules, c: &mut Character, field: PriorityField, letter: 
     {
         m.free_skills.clear();
     }
-    fit_magic(rules, c);
+    fit_magic(rules, c, before);
 }
 
 /// A new type keeps an aspect it allows, else takes its first, and the learned
@@ -1828,6 +1831,7 @@ fn set_magic_type(rules: &Rules, c: &mut Character, kind: Option<String>) {
     if c.magic.as_ref().map(|m| &m.kind) == kind.as_ref() {
         return;
     }
+    let before = magic_start(rules, c);
     let kind = kind.and_then(|id| rules.magic_types.iter().find(|t| t.id == id));
     let old = c.magic.take().unwrap_or_default();
     c.magic = kind.map(|k| Magic {
@@ -1839,36 +1843,40 @@ fn set_magic_type(rules: &Rules, c: &mut Character, kind: Option<String>) {
         free_skills: Vec::new(),
         ..old
     });
-    fit_magic(rules, c);
+    fit_magic(rules, c, before);
+}
+
+/// The magic type's special attribute and starting rating. A type the magic
+/// priority doesn't offer has no start, so it takes point-buy's; the report says so.
+fn magic_start(rules: &Rules, c: &Character) -> Option<(Attribute, u8)> {
+    let kind = c.magic.as_ref()?;
+    let kind = rules.magic_types.iter().find(|t| t.id == kind.kind)?;
+    let start = c
+        .magic_start(rules)
+        .map_or(rules.point_buy.magic_type_rating, |(_, s)| s);
+    Some((kind.attribute, start))
 }
 
 /// Keeps `check` clean after the magic type, aspect, magic priority or method
-/// changed: only the type's special attribute stays, raised to its start, with
+/// changed from `before` (`magic_start`): only the type's special attribute stays,
+/// moved to the new start if it was still at the old one, else raised to it, with
 /// no more points than ranks above the start, and a bought aspect group does not
 /// fall below its free rating.
-fn fit_magic(rules: &Rules, c: &mut Character) {
-    let attribute = c
-        .magic
-        .as_ref()
-        .and_then(|m| rules.magic_types.iter().find(|t| t.id == m.kind))
-        .map(|t| t.attribute);
+fn fit_magic(rules: &Rules, c: &mut Character, before: Option<(Attribute, u8)>) {
+    let now = magic_start(rules, c);
     for a in [Attribute::Magic, Attribute::Resonance] {
-        if attribute != Some(a) {
+        if now.map(|(attribute, _)| attribute) != Some(a) {
             c.attributes.remove(&a);
             c.attribute_points.remove(&a);
         }
     }
-    let Some(attribute) = attribute else {
+    let Some((attribute, start)) = now else {
         return;
     };
-    // A type the magic priority doesn't offer has no start; the report says so.
-    let start = c
-        .magic_start(rules)
-        .map_or(rules.point_buy.magic_type_rating, |(_, s)| s);
-    let rating = c
-        .attributes
-        .get(&attribute)
-        .map_or(start, |&r| r.max(start));
+    let rating = match c.attributes.get(&attribute) {
+        Some(&r) if before != Some((attribute, r)) => r.max(start),
+        _ => start,
+    };
     c.attributes.insert(attribute, rating);
     let points = c.attribute_points.get(&attribute).copied().unwrap_or(0);
     set_or_remove(
