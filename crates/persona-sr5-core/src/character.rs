@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::rules::{
     Amount, Attribute, AttributeRef, Effect, LevelRules, Limit, LimitRef, MagicOption, PoolTarget,
-    QualityKind, Requirement, Rules, Skill, Stat, Test,
+    QualityKind, Requirement, Rules, Skill, SkillRef, Stat, Test,
 };
 
 #[derive(Debug, PartialEq, Deserialize, Serialize)]
@@ -169,9 +169,34 @@ pub struct QualityPick {
     /// Levels per limit for a `chosen` limit effect, adding up to the rating.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub limits: BTreeMap<Limit, u8>,
+    /// The active skill a quality's `chosen` skill effects apply to; `detail` names
+    /// the specific skill for exotic ones.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skill: Option<String>,
+    /// The knowledge or language skill, by name, instead of `skill`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub knowledge: Option<String>,
     /// Free text for picks the data does not type yet, e.g. an allergen.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
+}
+
+/// An active skill with its exotic detail, or a knowledge or language skill by name.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SkillKey<'a> {
+    Active(&'a str, Option<&'a str>),
+    Knowledge(&'a str),
+}
+
+impl QualityPick {
+    /// The skill the pick names, if any.
+    pub fn skill_key(&self) -> Option<SkillKey<'_>> {
+        match (&self.skill, &self.knowledge) {
+            (Some(id), _) => Some(SkillKey::Active(id, self.detail.as_deref())),
+            (None, Some(name)) => Some(SkillKey::Knowledge(name)),
+            (None, None) => None,
+        }
+    }
 }
 
 impl SkillPick {
@@ -442,6 +467,29 @@ impl Character {
             } else if !splits && !pick.limits.is_empty() {
                 errors.push(format!("{name}: takes no limits"));
             }
+            match (quality.chooses_skill(), &pick.skill, &pick.knowledge) {
+                (true, None, None) => errors.push(format!("{name}: needs a skill")),
+                (true, Some(_), Some(_)) => {
+                    errors.push(format!("{name}: names both a skill and a knowledge skill"))
+                }
+                (false, None, None) => {}
+                (false, ..) => errors.push(format!("{name}: takes no skill")),
+                (true, Some(id), None) => match rules.skills.iter().find(|s| s.id == *id) {
+                    None => errors.push(format!("{name}: unknown skill `{id}`")),
+                    Some(s) if s.specific && pick.detail.is_none() => {
+                        errors.push(format!("{name}: skill `{id}` needs a detail"))
+                    }
+                    Some(s) if !s.specific && pick.detail.is_some() => {
+                        errors.push(format!("{name}: skill `{id}` takes no detail"))
+                    }
+                    Some(_) => {}
+                },
+                (true, None, Some(known)) => {
+                    if !self.knowledge.iter().any(|k| k.name == *known) {
+                        errors.push(format!("{name}: no knowledge skill `{known}`"));
+                    }
+                }
+            }
         }
         errors
     }
@@ -564,16 +612,16 @@ impl Character {
             errors.push(format!("{attribute:?}: below starting rating {start}"));
         }
 
-        // ponytail: no Aptitude 7 until the quality's skill pick is typed (stage 8).
-        let skill_max = limits.active_skill_max;
+        let group_max = limits.active_skill_max;
         for (id, &rating) in &self.skill_groups {
-            if rating > skill_max {
-                errors.push(format!("skill group `{id}`: above {skill_max}"));
+            if rating > group_max {
+                errors.push(format!("skill group `{id}`: above {group_max}"));
             }
         }
         for pick in &self.skills {
-            if pick.rating > skill_max {
-                errors.push(format!("{}: above {skill_max}", pick.label()));
+            let max = self.skill_max(rules, SkillKey::Active(&pick.id, pick.detail.as_deref()));
+            if pick.rating > max {
+                errors.push(format!("{}: above {max}", pick.label()));
             }
             // Core p.89 + p.129 / GRW p.72 + p.129, also for Karma in step seven. RF and
             // SL-DE are silent, so point-buy follows the general rule (user, 2026-12-19).
@@ -585,10 +633,10 @@ impl Character {
             }
         }
 
-        let knowledge_max = limits.knowledge_skill_max;
         for pick in &self.knowledge {
-            if pick.rating.is_some_and(|r| r > knowledge_max) {
-                errors.push(format!("knowledge `{}`: above {knowledge_max}", pick.name));
+            let max = self.skill_max(rules, SkillKey::Knowledge(&pick.name));
+            if pick.rating.is_some_and(|r| r > max) {
+                errors.push(format!("knowledge `{}`: above {max}", pick.name));
             }
         }
 
@@ -604,13 +652,20 @@ impl Character {
         }
 
         for pick in &self.qualities {
-            let requires = rules
-                .qualities
-                .iter()
-                .find(|q| q.id == pick.id)
-                .and_then(|q| q.requires.as_ref());
-            if requires.is_some_and(|r| !self.meets(rules, r)) {
+            let Some(quality) = rules.qualities.iter().find(|q| q.id == pick.id) else {
+                continue;
+            };
+            if quality
+                .requires
+                .as_ref()
+                .is_some_and(|r| !self.meets(rules, r))
+            {
                 errors.push(format!("quality `{}`: requirements not met", pick.id));
+            }
+            if let (Some(min), Some(key)) = (quality.skill_min, pick.skill_key())
+                && self.rating_of(rules, key) < min
+            {
+                errors.push(format!("quality `{}`: skill rated below {min}", pick.id));
             }
         }
 
@@ -1437,6 +1492,39 @@ impl Character {
         )
     }
 
+    /// A native language has no rating and counts as 0.
+    fn rating_of(&self, rules: &Rules, key: SkillKey) -> u8 {
+        match key {
+            SkillKey::Active(id, detail) => self.skill_rating(rules, id, detail),
+            SkillKey::Knowledge(name) => self
+                .knowledge
+                .iter()
+                .find(|k| k.name == name)
+                .and_then(|k| k.rating)
+                .unwrap_or(0),
+        }
+    }
+
+    /// The highest rating the skill may have at creation.
+    pub fn skill_max(&self, rules: &Rules, key: SkillKey) -> u8 {
+        let base = match key {
+            SkillKey::Active(..) => rules.creation.active_skill_max,
+            SkillKey::Knowledge(_) => rules.creation.knowledge_skill_max,
+        };
+        let bonus = self.modifier(rules, |stat, pick| {
+            i32::from(match stat {
+                Stat::SkillMax(SkillRef::Chosen) => {
+                    pick.and_then(QualityPick::skill_key) == Some(key)
+                }
+                Stat::SkillMax(SkillRef::Id(id)) => {
+                    matches!(key, SkillKey::Active(skill, _) if skill == id)
+                }
+                _ => false,
+            })
+        });
+        (i32::from(base) + bonus).clamp(0, 255) as u8
+    }
+
     /// `base` plus the `modify` effects on `wanted`.
     fn stat(&self, rules: &Rules, base: u8, wanted: Stat) -> u8 {
         let bonus = self.modifier(rules, |stat, pick| match (stat, &wanted) {
@@ -1508,8 +1596,12 @@ impl Character {
             0 => return None,
             rating => i32::from(rating) + attribute,
         };
-        Some(self.pool(rules, base, |target| match target {
-            PoolTarget::Skill(id) => id == skill,
+        let key = SkillKey::Active(skill, detail);
+        Some(self.pool(rules, base, |target, pick| match target {
+            PoolTarget::Skill(SkillRef::Id(id)) => id == skill,
+            PoolTarget::Skill(SkillRef::Chosen) => {
+                pick.and_then(QualityPick::skill_key) == Some(key)
+            }
             PoolTarget::Attribute(a) => *a == s.attribute,
             PoolTarget::Attributes(kind) => kind.attributes().contains(&s.attribute),
             PoolTarget::Category(c) => *c == s.category,
@@ -1527,7 +1619,7 @@ impl Character {
         if test == Test::DamageResistance {
             base += i32::from(self.armor(rules));
         }
-        self.pool(rules, base, |target| match target {
+        self.pool(rules, base, |target, _| match target {
             PoolTarget::Skill(_) | PoolTarget::Category(_) => false,
             PoolTarget::Attribute(a) => attributes.contains(a),
             PoolTarget::Attributes(kind) => {
@@ -1537,7 +1629,12 @@ impl Character {
         })
     }
 
-    fn pool(&self, rules: &Rules, base: i32, applies: impl Fn(&PoolTarget) -> bool) -> DicePool {
+    fn pool(
+        &self,
+        rules: &Rules,
+        base: i32,
+        applies: impl Fn(&PoolTarget, Option<&QualityPick>) -> bool,
+    ) -> DicePool {
         let mut pool = DicePool {
             base,
             modifier: 0,
@@ -1558,7 +1655,7 @@ impl Character {
             };
             let n = amount(by, pick);
             // 0 = a karma part option the effect leaves out.
-            if n == 0 || !applies(target) {
+            if n == 0 || !applies(target, pick) {
                 return;
             }
             match (list, when) {
@@ -3191,14 +3288,14 @@ rating = 2
             when: when.map(str::to_owned),
         };
         effects(&mut rules, "allergy").clear();
-        let pistols = || PoolTarget::Skill("pistols".into());
+        let pistols = || PoolTarget::Skill(SkillRef::Id("pistols".into()));
         effects(&mut rules, "exceptional-attribute").extend([
             dice(pistols(), 2, None),
             dice(PoolTarget::Attribute(Attribute::Agility), 1, None),
             dice(pistols(), 3, Some("in-darkness")),
         ]);
         // Granted by the elf metatype.
-        let perception = PoolTarget::Skill("perception".into());
+        let perception = PoolTarget::Skill(SkillRef::Id("perception".into()));
         effects(&mut rules, "low-light-vision").push(dice(perception, 1, None));
         let kyra = Character::from_toml(PRIORITY).unwrap();
         let pool = |skill, detail| {
@@ -3785,6 +3882,117 @@ parts = { prevalence = "common", severity = "mild" }
         );
         let errors = with("\n[[quality]]\nid = \"lucky\"\nlimits = { mental = 1 }\n").check(&rules);
         assert!(errors.iter().any(|e| e.contains("takes no limits")));
+    }
+
+    #[test]
+    fn chosen_skill_qualities() {
+        let rules = rules();
+        let with = |edits: &[(&str, &str)], picks: &str| {
+            let mut text = PRIORITY.to_owned();
+            for (from, to) in edits {
+                assert!(text.contains(from), "no `{from}` in the fixture");
+                text = text.replacen(from, to, 1);
+            }
+            Character::from_toml(&format!("{text}{picks}")).unwrap()
+        };
+        let quality = |id: &str, pick: &str| format!("\n[[quality]]\nid = \"{id}\"\n{pick}\n");
+        let above = |c: &Character| -> Vec<String> {
+            let report = c.creation_report(&rules);
+            report
+                .errors
+                .into_iter()
+                .filter(|e| e.contains("above"))
+                .collect()
+        };
+
+        // Aptitude: 7 for the named skill only, active or knowledge.
+        let pistols_7 = [("rating = 6", "rating = 7")];
+        let japanese_7 = [(
+            "kind = \"language\"\nrating = 6",
+            "kind = \"language\"\nrating = 7",
+        )];
+        let c = with(&pistols_7, &quality("aptitude", "skill = \"pistols\""));
+        assert_eq!(c.check(&rules), Vec::<String>::new());
+        assert_eq!(above(&c), Vec::<String>::new());
+        let c = with(
+            &japanese_7,
+            &quality("aptitude", "knowledge = \"Japanese\""),
+        );
+        assert_eq!(above(&c), Vec::<String>::new());
+        let c = with(&japanese_7, &quality("aptitude", "skill = \"pistols\""));
+        assert_eq!(above(&c), ["knowledge `Japanese`: above 6"]);
+        let grapple = quality(
+            "aptitude",
+            "skill = \"exotic-ranged-weapon\"\ndetail = \"Grapple gun\"",
+        );
+        let c = with(&[], &grapple);
+        assert_eq!(c.check(&rules), Vec::<String>::new());
+        let exotic = |detail| SkillKey::Active("exotic-ranged-weapon", Some(detail));
+        assert_eq!(c.skill_max(&rules, exotic("Grapple gun")), 7);
+        assert_eq!(c.skill_max(&rules, exotic("Net gun")), 6);
+
+        // Loss of Confidence: -2 dice on the named skill, rated 4 or more.
+        let plain = with(&[], "").dice_pool(&rules, "perception", None).unwrap();
+        let c = with(
+            &[],
+            &quality("loss-of-confidence", "skill = \"perception\""),
+        );
+        let pool = c.dice_pool(&rules, "perception", None).unwrap();
+        assert_eq!(pool.modifier, plain.modifier - 2);
+        let pistols = |c: &Character| c.dice_pool(&rules, "pistols", None).unwrap().modifier;
+        assert_eq!(pistols(&c), pistols(&with(&[], "")));
+        let low = |c: &Character| {
+            let report = c.creation_report(&rules);
+            report
+                .errors
+                .into_iter()
+                .any(|e| e.contains("skill rated below 4"))
+        };
+        assert!(!low(&c));
+        assert!(!low(&with(
+            &[],
+            &quality("loss-of-confidence", "knowledge = \"Seattle gangs\"")
+        )));
+        let c = with(
+            &[],
+            &quality("loss-of-confidence", "knowledge = \"English\""),
+        );
+        assert!(low(&c));
+        let grapple = grapple.replace("aptitude", "loss-of-confidence");
+        assert!(low(&with(&[], &grapple)));
+
+        let errors = |pick: &str| with(&[], pick).check(&rules);
+        let cases = [
+            (quality("aptitude", ""), "needs a skill"),
+            (quality("lucky", "skill = \"pistols\""), "takes no skill"),
+            (
+                quality("aptitude", "skill = \"juggling\""),
+                "unknown skill `juggling`",
+            ),
+            (
+                quality("aptitude", "skill = \"exotic-ranged-weapon\""),
+                "needs a detail",
+            ),
+            (
+                quality("aptitude", "skill = \"pistols\"\ndetail = \"Hold-outs\""),
+                "takes no detail",
+            ),
+            (
+                quality("aptitude", "knowledge = \"Klingon\""),
+                "no knowledge skill `Klingon`",
+            ),
+            (
+                quality("aptitude", "skill = \"pistols\"\nknowledge = \"Japanese\""),
+                "names both a skill and a knowledge skill",
+            ),
+        ];
+        for (pick, message) in cases {
+            let errors = errors(&pick);
+            assert!(
+                errors.iter().any(|e| e.contains(message)),
+                "no `{message}` in {errors:#?}"
+            );
+        }
     }
 
     /// Mega Pulse, Core p.108; Resonance left out.

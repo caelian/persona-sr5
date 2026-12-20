@@ -128,6 +128,9 @@ pub struct Quality {
     /// May be picked more than once, with a different `detail` each time.
     #[serde(default)]
     pub repeatable: bool,
+    /// The lowest rating the chosen skill may have.
+    #[serde(rename = "skill-min")]
+    pub skill_min: Option<u8>,
     /// Has rules effects that `effects` does not (fully) express yet.
     #[serde(default)]
     pub unmodelled: bool,
@@ -243,7 +246,7 @@ impl Amount {
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum PoolTarget {
-    Skill(String),
+    Skill(SkillRef),
     /// Every pool that uses the attribute.
     Attribute(Attribute),
     /// Every pool that uses an attribute of the kind.
@@ -332,6 +335,42 @@ pub enum Stat {
     /// Core p.368, GRW p.371; never below 0.
     Notoriety,
     Limit(LimitRef),
+    /// The highest rating at creation.
+    SkillMax(SkillRef),
+}
+
+/// A skill id, or the one the quality pick names in `skill` or `knowledge`.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SkillRef {
+    Chosen,
+    #[serde(untagged)]
+    Id(String),
+}
+
+impl Quality {
+    /// Whether a pick has to name a skill.
+    pub fn chooses_skill(&self) -> bool {
+        chooses_skill(&self.effects)
+    }
+}
+
+fn chooses_skill(effects: &[Effect]) -> bool {
+    effects.iter().any(|e| match e {
+        Effect::Modify {
+            stat: Stat::SkillMax(SkillRef::Chosen),
+            ..
+        }
+        | Effect::Dice {
+            pool: Some(PoolTarget::Skill(SkillRef::Chosen)),
+            ..
+        } => true,
+        Effect::Threshold { pool, .. } | Effect::Glitch { pool, .. } => {
+            matches!(pool, PoolTarget::Skill(SkillRef::Chosen))
+        }
+        Effect::Choose { then, .. } => chooses_skill(then),
+        _ => false,
+    })
 }
 
 /// An inherent limit, or the pick's `limits` share for each.
@@ -723,6 +762,10 @@ impl Rules {
         for (file, id, effects, requires, ratings, parts) in metatypes.chain(qualities) {
             let mut problems = Vec::new();
             effect_problems(effects, false, ratings, parts, &index, &mut problems);
+            // Only a quality pick can name the skill.
+            if parts.is_none() && chooses_skill(effects) {
+                problems.push("a metatype cannot use the `chosen` skill".to_owned());
+            }
             if let Some(requires) = requires {
                 requirement_problems(requires, &index, &mut problems);
             }
@@ -912,7 +955,7 @@ fn effect_problems(
             Some(Amount::PerPart(by)) => amount_part_problems(by, parts, problems),
             _ => {}
         }
-        if let Some(PoolTarget::Skill(id)) = pool {
+        if let Some(PoolTarget::Skill(SkillRef::Id(id))) = pool {
             require(index, "skills", id, problems);
         }
         if let Some(id) = when {
@@ -920,6 +963,10 @@ fn effect_problems(
         }
         match effect {
             Effect::Grant { quality } => require(index, "qualities", quality, problems),
+            Effect::Modify {
+                stat: Stat::SkillMax(SkillRef::Id(id)),
+                ..
+            } => require(index, "skills", id, problems),
             Effect::Modify {
                 stat: Stat::AttributeMax(AttributeRef::Chosen),
                 ..
@@ -1420,6 +1467,42 @@ mod tests {
     }
 
     #[test]
+    fn chosen_skill_only_on_qualities() {
+        let rules = Rules::from_files(data()).unwrap_or_else(|e| panic!("{e:#?}"));
+        assert!(find(&rules.qualities, "aptitude").chooses_skill());
+        assert!(find(&rules.qualities, "loss-of-confidence").chooses_skill());
+        assert!(!find(&rules.qualities, "catlike").chooses_skill());
+
+        let mut files = data();
+        let metatypes = files.get_mut("metatypes.toml").unwrap();
+        *metatypes = metatypes.replacen(
+            "sprint-per-hit = 2\n",
+            "sprint-per-hit = 2\neffects = [{ dice = { pool = { skill = \"chosen\" }, by = 1 } }]\n",
+            1,
+        );
+        assert_error(
+            files,
+            "metatypes.toml",
+            Some("human"),
+            "a metatype cannot use the `chosen` skill",
+        );
+
+        let mut files = data();
+        append(&mut files, "qualities.toml", QUALITY);
+        append(
+            &mut files,
+            "qualities.toml",
+            "effects = [{ modify = { stat = { skill-max = \"juggling\" }, by = 1 } }]\n",
+        );
+        assert_error(
+            files,
+            "qualities.toml",
+            Some("x"),
+            "`juggling` not found in skills",
+        );
+    }
+
+    #[test]
     fn per_part_amounts() {
         let rules = Rules::from_files(data()).unwrap_or_else(|e| panic!("{e:#?}"));
         let Effect::Dice { by, .. } = &find(&rules.qualities, "allergy").effects[0] else {
@@ -1464,7 +1547,7 @@ mod tests {
         ));
         assert!(matches!(
             &find(&rules.qualities, "social-stress").effects[0],
-            Effect::Glitch { pool: PoolTarget::Skill(s), by: Amount::Flat(-1), when: None }
+            Effect::Glitch { pool: PoolTarget::Skill(SkillRef::Id(s)), by: Amount::Flat(-1), when: None }
                 if s == "leadership"
         ));
 
@@ -1519,7 +1602,7 @@ mod tests {
         let rules = Rules::from_files(files.clone()).unwrap_or_else(|e| panic!("{e:#?}"));
         assert!(matches!(
             &find(&rules.qualities, "x").effects[0],
-            Effect::Dice { pool: Some(PoolTarget::Skill(s)), by: Amount::Flat(2), when: Some(w) }
+            Effect::Dice { pool: Some(PoolTarget::Skill(SkillRef::Id(s))), by: Amount::Flat(2), when: Some(w) }
                 if s == "sneaking" && w == "in-rain"
         ));
         assert!(matches!(
