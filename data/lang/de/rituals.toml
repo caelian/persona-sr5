@@ -1,0 +1,35 @@
+[curse]
+name = "Fluch"
+source = { book = "grw", page = 296 }
+
+[prodigal-spell]
+name = "Fernzauber"
+source = { book = "grw", page = 296 }
+
+[remote-sensing]
+name = "Fernwahrnehmung"
+source = { book = "grw", page = 296 }
+
+[ward]
+name = "Hüter"
+source = { book = "grw", page = 297 }
+
+[circle-of-protection]
+name = "Schutzkreis"
+source = { book = "grw", page = 297 }
+
+[circle-of-healing]
+name = "Kreis der Heilung"
+source = { book = "grw", page = 297 }
+
+[renascence]
+name = "Herrschaft"
+source = { book = "grw", page = 296 }
+
+[watcher]
+name = "Watcher"
+source = { book = "grw", page = 297 }
+
+[homunculus]
+name = "Homunkulus"
+source = { book = "grw", page = 297 }

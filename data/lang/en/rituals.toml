@@ -1,0 +1,35 @@
+[curse]
+name = "Curse"
+source = { book = "sr5", page = 297 }
+
+[prodigal-spell]
+name = "Prodigal Spell"
+source = { book = "sr5", page = 297 }
+
+[remote-sensing]
+name = "Remote Sensing"
+source = { book = "sr5", page = 297 }
+
+[ward]
+name = "Ward"
+source = { book = "sr5", page = 297 }
+
+[circle-of-protection]
+name = "Circle of Protection"
+source = { book = "sr5", page = 298 }
+
+[circle-of-healing]
+name = "Circle of Healing"
+source = { book = "sr5", page = 298 }
+
+[renascence]
+name = "Renascence"
+source = { book = "sr5", page = 298 }
+
+[watcher]
+name = "Watcher"
+source = { book = "sr5", page = 298 }
+
+[homunculus]
+name = "Homunculus"
+source = { book = "sr5", page = 298 }

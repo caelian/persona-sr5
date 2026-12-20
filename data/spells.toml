@@ -1,0 +1,344 @@
+# Spells (Core p.283-294, GRW p.281-294). A spell with a `version` is learned once
+# per version (Core p.287-288 / GRW p.281, p.293): `attribute` = one per Physical or
+# Mental attribute, `detail` = one per named target (life form, object).
+
+[[spell]]
+id = "acid-stream"
+category = "combat"
+
+[[spell]]
+id = "toxic-wave"
+category = "combat"
+
+[[spell]]
+id = "punch"
+category = "combat"
+
+[[spell]]
+id = "clout"
+category = "combat"
+
+[[spell]]
+id = "blast"
+category = "combat"
+
+[[spell]]
+id = "death-touch"
+category = "combat"
+
+[[spell]]
+id = "manabolt"
+category = "combat"
+
+[[spell]]
+id = "manaball"
+category = "combat"
+
+[[spell]]
+id = "flamethrower"
+category = "combat"
+
+[[spell]]
+id = "fireball"
+category = "combat"
+
+[[spell]]
+id = "lightning-bolt"
+category = "combat"
+
+[[spell]]
+id = "ball-lightning"
+category = "combat"
+
+[[spell]]
+id = "shatter"
+category = "combat"
+
+[[spell]]
+id = "powerbolt"
+category = "combat"
+
+[[spell]]
+id = "powerball"
+category = "combat"
+
+[[spell]]
+id = "knockout"
+category = "combat"
+
+[[spell]]
+id = "stunbolt"
+category = "combat"
+
+[[spell]]
+id = "stunball"
+category = "combat"
+
+[[spell]]
+id = "analyze-device"
+category = "detection"
+
+[[spell]]
+id = "analyze-magic"
+category = "detection"
+
+[[spell]]
+id = "analyze-truth"
+category = "detection"
+
+[[spell]]
+id = "clairaudience"
+category = "detection"
+
+[[spell]]
+id = "clairvoyance"
+category = "detection"
+
+[[spell]]
+id = "combat-sense"
+category = "detection"
+
+[[spell]]
+id = "detect-enemies"
+category = "detection"
+
+[[spell]]
+id = "detect-enemies-extended"
+category = "detection"
+
+[[spell]]
+id = "detect-individual"
+category = "detection"
+
+[[spell]]
+id = "detect-life"
+category = "detection"
+
+[[spell]]
+id = "detect-life-extended"
+category = "detection"
+
+[[spell]]
+id = "detect-life-form"
+category = "detection"
+version = "detail"
+
+[[spell]]
+id = "detect-life-form-extended"
+category = "detection"
+version = "detail"
+
+[[spell]]
+id = "detect-magic"
+category = "detection"
+
+[[spell]]
+id = "detect-magic-extended"
+category = "detection"
+
+[[spell]]
+id = "detect-object"
+category = "detection"
+version = "detail"
+
+[[spell]]
+id = "mindlink"
+category = "detection"
+
+[[spell]]
+id = "mind-probe"
+category = "detection"
+
+[[spell]]
+id = "antidote"
+category = "health"
+
+[[spell]]
+id = "cure-disease"
+category = "health"
+
+[[spell]]
+id = "decrease-attribute"
+category = "health"
+version = "attribute"
+
+[[spell]]
+id = "detox"
+category = "health"
+
+[[spell]]
+id = "heal"
+category = "health"
+
+[[spell]]
+id = "increase-attribute"
+category = "health"
+version = "attribute"
+
+[[spell]]
+id = "increase-reflexes"
+category = "health"
+
+[[spell]]
+id = "oxygenate"
+category = "health"
+
+[[spell]]
+id = "prophylaxis"
+category = "health"
+
+[[spell]]
+id = "resist-pain"
+category = "health"
+
+[[spell]]
+id = "stabilize"
+category = "health"
+
+[[spell]]
+id = "agony"
+category = "illusion"
+
+[[spell]]
+id = "mass-agony"
+category = "illusion"
+
+[[spell]]
+id = "bugs"
+category = "illusion"
+
+[[spell]]
+id = "swarm"
+category = "illusion"
+
+[[spell]]
+id = "confusion"
+category = "illusion"
+
+[[spell]]
+id = "mass-confusion"
+category = "illusion"
+
+[[spell]]
+id = "chaos"
+category = "illusion"
+
+[[spell]]
+id = "chaotic-world"
+category = "illusion"
+
+[[spell]]
+id = "entertainment"
+category = "illusion"
+
+[[spell]]
+id = "trid-entertainment"
+category = "illusion"
+
+[[spell]]
+id = "invisibility"
+category = "illusion"
+
+[[spell]]
+id = "improved-invisibility"
+category = "illusion"
+
+[[spell]]
+id = "mask"
+category = "illusion"
+
+[[spell]]
+id = "physical-mask"
+category = "illusion"
+
+[[spell]]
+id = "phantasm"
+category = "illusion"
+
+[[spell]]
+id = "trid-phantasm"
+category = "illusion"
+
+[[spell]]
+id = "hush"
+category = "illusion"
+
+[[spell]]
+id = "silence"
+category = "illusion"
+
+[[spell]]
+id = "stealth"
+category = "illusion"
+
+[[spell]]
+id = "animate"
+category = "manipulation"
+
+[[spell]]
+id = "mass-animate"
+category = "manipulation"
+
+[[spell]]
+id = "armor"
+category = "manipulation"
+
+[[spell]]
+id = "control-actions"
+category = "manipulation"
+
+[[spell]]
+id = "mob-control"
+category = "manipulation"
+
+[[spell]]
+id = "control-thoughts"
+category = "manipulation"
+
+[[spell]]
+id = "mob-mind"
+category = "manipulation"
+
+[[spell]]
+id = "fling"
+category = "manipulation"
+
+[[spell]]
+id = "ice-sheet"
+category = "manipulation"
+
+[[spell]]
+id = "ignite"
+category = "manipulation"
+
+[[spell]]
+id = "influence"
+category = "manipulation"
+
+[[spell]]
+id = "levitate"
+category = "manipulation"
+
+[[spell]]
+id = "light"
+category = "manipulation"
+
+[[spell]]
+id = "magic-fingers"
+category = "manipulation"
+
+[[spell]]
+id = "mana-barrier"
+category = "manipulation"
+
+[[spell]]
+id = "physical-barrier"
+category = "manipulation"
+
+[[spell]]
+id = "poltergeist"
+category = "manipulation"
+
+[[spell]]
+id = "shadow"
+category = "manipulation"

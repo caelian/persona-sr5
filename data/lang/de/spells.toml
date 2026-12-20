@@ -1,0 +1,335 @@
+[acid-stream]
+name = "Säurestrahl"
+source = { book = "grw", page = 287 }
+
+[toxic-wave]
+name = "Säurewelle"
+source = { book = "grw", page = 287 }
+
+[punch]
+name = "Schlag"
+source = { book = "grw", page = 287 }
+
+[clout]
+name = "Stoß"
+source = { book = "grw", page = 287 }
+
+[blast]
+name = "Druckwelle"
+source = { book = "grw", page = 287 }
+
+[death-touch]
+name = "Todeshand"
+source = { book = "grw", page = 287 }
+
+[manabolt]
+name = "Manablitz"
+source = { book = "grw", page = 287 }
+
+[manaball]
+name = "Manaball"
+source = { book = "grw", page = 287 }
+
+[flamethrower]
+name = "Flammenwerfer"
+source = { book = "grw", page = 287 }
+
+[fireball]
+name = "Feuerball"
+source = { book = "grw", page = 287 }
+
+[lightning-bolt]
+name = "Blitzstrahl"
+source = { book = "grw", page = 286 }
+
+[ball-lightning]
+name = "Kugelblitz"
+source = { book = "grw", page = 286 }
+
+[shatter]
+name = "Energieschlag"
+source = { book = "grw", page = 287 }
+
+[powerbolt]
+name = "Energieblitz"
+source = { book = "grw", page = 287 }
+
+[powerball]
+name = "Energieball"
+source = { book = "grw", page = 287 }
+
+[knockout]
+name = "Schockhand"
+source = { book = "grw", page = 286 }
+
+[stunbolt]
+name = "Betäubungsblitz"
+source = { book = "grw", page = 286 }
+
+[stunball]
+name = "Betäubungsball"
+source = { book = "grw", page = 286 }
+
+[analyze-device]
+name = "Gerät analysieren"
+source = { book = "grw", page = 292 }
+
+[analyze-magic]
+name = "Magie analysieren"
+source = { book = "grw", page = 293 }
+
+[analyze-truth]
+name = "Wahrheit prüfen"
+source = { book = "grw", page = 294 }
+
+[clairaudience]
+name = "Hellhören"
+source = { book = "grw", page = 292 }
+
+[clairvoyance]
+name = "Hellsicht"
+source = { book = "grw", page = 292 }
+
+[combat-sense]
+name = "Kampfsinn"
+source = { book = "grw", page = 293 }
+
+[detect-enemies]
+name = "Feinde entdecken"
+source = { book = "grw", page = 291 }
+
+[detect-enemies-extended]
+name = "Erweitertes Feinde entdecken"
+source = { book = "grw", page = 291 }
+
+[detect-individual]
+name = "Individuum entdecken"
+source = { book = "grw", page = 292 }
+
+[detect-life]
+name = "Leben entdecken"
+source = { book = "grw", page = 293 }
+
+[detect-life-extended]
+name = "Erweitertes Leben entdecken"
+source = { book = "grw", page = 293 }
+
+[detect-life-form]
+name = "[Lebensform] entdecken"
+source = { book = "grw", page = 293 }
+
+[detect-life-form-extended]
+name = "Erweitertes [Lebensform] entdecken"
+source = { book = "grw", page = 293 }
+
+[detect-magic]
+name = "Magie entdecken"
+source = { book = "grw", page = 293 }
+
+[detect-magic-extended]
+name = "Erweitertes Magie entdecken"
+source = { book = "grw", page = 293 }
+
+[detect-object]
+name = "[Objekt] entdecken"
+source = { book = "grw", page = 293 }
+
+[mindlink]
+name = "Telepathie"
+source = { book = "grw", page = 293 }
+
+[mind-probe]
+name = "Geistessonde"
+source = { book = "grw", page = 292 }
+
+[antidote]
+name = "Gegenmittel"
+source = { book = "grw", page = 282 }
+
+[cure-disease]
+name = "Krankheit heilen"
+source = { book = "grw", page = 282 }
+
+[decrease-attribute]
+name = "[Attribut] senken"
+source = { book = "grw", page = 281 }
+
+[detox]
+name = "Entgiftung"
+source = { book = "grw", page = 281 }
+
+[heal]
+name = "Heilen"
+source = { book = "grw", page = 282 }
+
+[increase-attribute]
+name = "[Attribut] steigern"
+source = { book = "grw", page = 281 }
+
+[increase-reflexes]
+name = "Reflexe steigern"
+source = { book = "grw", page = 282 }
+
+[oxygenate]
+name = "Sauerstoffmaske"
+source = { book = "grw", page = 282 }
+
+[prophylaxis]
+name = "Prophylaxe"
+source = { book = "grw", page = 282 }
+
+[resist-pain]
+name = "Schmerzresistenz"
+source = { book = "grw", page = 282 }
+
+[stabilize]
+name = "Stabilisieren"
+source = { book = "grw", page = 282 }
+
+[agony]
+name = "Schmerz"
+source = { book = "grw", page = 283 }
+
+[mass-agony]
+name = "Massenschmerz"
+source = { book = "grw", page = 283 }
+
+[bugs]
+name = "Viecher"
+source = { book = "grw", page = 285 }
+
+[swarm]
+name = "Schwarm"
+source = { book = "grw", page = 285 }
+
+[confusion]
+name = "Verwirrung"
+source = { book = "grw", page = 285 }
+
+[mass-confusion]
+name = "Massenverwirrung"
+source = { book = "grw", page = 285 }
+
+[chaos]
+name = "Chaos"
+source = { book = "grw", page = 285 }
+
+[chaotic-world]
+name = "Chaotische Welt"
+source = { book = "grw", page = 285 }
+
+[entertainment]
+name = "Unterhaltung"
+source = { book = "grw", page = 285 }
+
+[trid-entertainment]
+name = "Trideo-Unterhaltung"
+source = { book = "grw", page = 285 }
+
+[invisibility]
+name = "Unsichtbarkeit"
+source = { book = "grw", page = 284 }
+
+[improved-invisibility]
+name = "Verbesserte Unsichtbarkeit"
+source = { book = "grw", page = 285 }
+
+[mask]
+name = "Maske"
+source = { book = "grw", page = 283 }
+
+[physical-mask]
+name = "Physische Maske"
+source = { book = "grw", page = 283 }
+
+[phantasm]
+name = "Trugbild"
+source = { book = "grw", page = 284 }
+
+[trid-phantasm]
+name = "Trideo-Trugbild"
+source = { book = "grw", page = 284 }
+
+[hush]
+name = "Schweigen"
+source = { book = "grw", page = 284 }
+
+[silence]
+name = "Stille"
+source = { book = "grw", page = 284 }
+
+[stealth]
+name = "Leiser Schritt"
+source = { book = "grw", page = 283 }
+
+[animate]
+name = "Belebung"
+source = { book = "grw", page = 288 }
+
+[mass-animate]
+name = "Massenbelebung"
+source = { book = "grw", page = 288 }
+
+[armor]
+name = "Panzerung"
+source = { book = "grw", page = 290 }
+
+[control-actions]
+name = "Handlungen beherrschen"
+source = { book = "grw", page = 289 }
+
+[mob-control]
+name = "Mob-Kontrolle"
+source = { book = "grw", page = 289 }
+
+[control-thoughts]
+name = "Gedanken beherrschen"
+source = { book = "grw", page = 289 }
+
+[mob-mind]
+name = "Mob-Bewusstsein"
+source = { book = "grw", page = 289 }
+
+[fling]
+name = "Schleuder"
+source = { book = "grw", page = 290 }
+
+[ice-sheet]
+name = "Eisdecke"
+source = { book = "grw", page = 288 }
+
+[ignite]
+name = "Entzünden"
+source = { book = "grw", page = 289 }
+
+[influence]
+name = "Beeinflussen"
+source = { book = "grw", page = 288 }
+
+[levitate]
+name = "Levitieren"
+source = { book = "grw", page = 289 }
+
+[light]
+name = "Licht"
+source = { book = "grw", page = 289 }
+
+[magic-fingers]
+name = "Zauberfinger"
+source = { book = "grw", page = 290 }
+
+[mana-barrier]
+name = "Manabarriere"
+source = { book = "grw", page = 289 }
+
+[physical-barrier]
+name = "Physische Barriere"
+source = { book = "grw", page = 290 }
+
+[poltergeist]
+name = "Poltergeist"
+source = { book = "grw", page = 290 }
+
+[shadow]
+name = "Schatten"
+source = { book = "grw", page = 290 }

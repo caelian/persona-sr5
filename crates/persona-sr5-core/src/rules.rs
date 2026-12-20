@@ -369,6 +369,42 @@ pub struct MatrixAction {
     pub test: Option<MatrixTest>,
 }
 
+/// Core p.283, GRW p.281.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Spell {
+    pub id: String,
+    pub category: SpellCategory,
+    /// Set when each version is learned as its own spell.
+    pub version: Option<SpellVersion>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SpellCategory {
+    Combat,
+    Detection,
+    Health,
+    Illusion,
+    Manipulation,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SpellVersion {
+    /// One per Physical or Mental attribute.
+    Attribute,
+    /// One per named target, e.g. a life form.
+    Detail,
+}
+
+/// Core p.297, GRW p.296.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Ritual {
+    pub id: String,
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct MatrixTest {
@@ -638,6 +674,8 @@ pub struct Rules {
     pub qualities: Vec<Quality>,
     pub conditions: Vec<Condition>,
     pub matrix_actions: Vec<MatrixAction>,
+    pub spells: Vec<Spell>,
+    pub rituals: Vec<Ritual>,
     pub point_buy: PointBuy,
     pub creation: CreationRules,
     pub priority: BTreeMap<Priority, PriorityRow>,
@@ -676,7 +714,7 @@ const POINT_BUY: &str = "build/point-buy.toml";
 const CREATION: &str = "build/creation.toml";
 const PRIORITY: &str = "build/priority.toml";
 
-const CATEGORIES: [&str; 7] = [
+const CATEGORIES: [&str; 9] = [
     "metatypes",
     "magic-types",
     "skill-groups",
@@ -684,6 +722,8 @@ const CATEGORIES: [&str; 7] = [
     "qualities",
     "conditions",
     "matrix-actions",
+    "spells",
+    "rituals",
 ];
 
 /// (category, id) -> specialization ids.
@@ -725,6 +765,8 @@ impl Rules {
                 "matrix-action",
                 &mut errors,
             ),
+            spells: list(&mut files, "spells.toml", "spell", &mut errors),
+            rituals: list(&mut files, "rituals.toml", "ritual", &mut errors),
             point_buy: table(&mut files, POINT_BUY, &mut errors),
             creation: table(&mut files, CREATION, &mut errors),
             priority: table(&mut files, PRIORITY, &mut errors),
@@ -810,6 +852,8 @@ impl Rules {
             .matrix_actions
             .iter()
             .map(|a| (("matrix-actions", &*a.id), none));
+        let spells = self.spells.iter().map(|s| (("spells", &*s.id), none));
+        let rituals = self.rituals.iter().map(|r| (("rituals", &*r.id), none));
         metatypes
             .chain(magic_types)
             .chain(groups)
@@ -817,6 +861,8 @@ impl Rules {
             .chain(qualities)
             .chain(conditions)
             .chain(matrix_actions)
+            .chain(spells)
+            .chain(rituals)
             .collect()
     }
 
@@ -1182,7 +1228,9 @@ has_id!(
     Skill,
     Quality,
     Condition,
-    MatrixAction
+    MatrixAction,
+    Spell,
+    Ritual
 );
 
 /// Parses `file`, which must hold only `[[key]]` tables with unique ids.
@@ -1390,6 +1438,17 @@ mod tests {
         assert!(find(&rules.matrix_actions, "grid-hop").test.is_none());
         let de = &rules.texts["de"]["matrix-actions"]["control-device"];
         assert_eq!(de.name, "Gerät steuern");
+
+        let increase = find(&rules.spells, "increase-attribute");
+        assert_eq!(
+            (increase.category, increase.version),
+            (SpellCategory::Health, Some(SpellVersion::Attribute))
+        );
+        assert_eq!(find(&rules.spells, "fireball").version, None);
+        assert_eq!(
+            rules.texts["de"]["rituals"]["watcher"].source.page,
+            Some(297)
+        );
     }
 
     #[test]

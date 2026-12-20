@@ -1,0 +1,335 @@
+[acid-stream]
+name = "Acid Stream"
+source = { book = "sr5", page = 283 }
+
+[toxic-wave]
+name = "Toxic Wave"
+source = { book = "sr5", page = 283 }
+
+[punch]
+name = "Punch"
+source = { book = "sr5", page = 283 }
+
+[clout]
+name = "Clout"
+source = { book = "sr5", page = 284 }
+
+[blast]
+name = "Blast"
+source = { book = "sr5", page = 284 }
+
+[death-touch]
+name = "Death Touch"
+source = { book = "sr5", page = 284 }
+
+[manabolt]
+name = "Manabolt"
+source = { book = "sr5", page = 284 }
+
+[manaball]
+name = "Manaball"
+source = { book = "sr5", page = 284 }
+
+[flamethrower]
+name = "Flamethrower"
+source = { book = "sr5", page = 284 }
+
+[fireball]
+name = "Fireball"
+source = { book = "sr5", page = 284 }
+
+[lightning-bolt]
+name = "Lightning Bolt"
+source = { book = "sr5", page = 284 }
+
+[ball-lightning]
+name = "Ball Lightning"
+source = { book = "sr5", page = 284 }
+
+[shatter]
+name = "Shatter"
+source = { book = "sr5", page = 284 }
+
+[powerbolt]
+name = "Powerbolt"
+source = { book = "sr5", page = 284 }
+
+[powerball]
+name = "Powerball"
+source = { book = "sr5", page = 284 }
+
+[knockout]
+name = "Knockout"
+source = { book = "sr5", page = 284 }
+
+[stunbolt]
+name = "Stunbolt"
+source = { book = "sr5", page = 284 }
+
+[stunball]
+name = "Stunball"
+source = { book = "sr5", page = 285 }
+
+[analyze-device]
+name = "Analyze Device"
+source = { book = "sr5", page = 285 }
+
+[analyze-magic]
+name = "Analyze Magic"
+source = { book = "sr5", page = 285 }
+
+[analyze-truth]
+name = "Analyze Truth"
+source = { book = "sr5", page = 286 }
+
+[clairaudience]
+name = "Clairaudience"
+source = { book = "sr5", page = 286 }
+
+[clairvoyance]
+name = "Clairvoyance"
+source = { book = "sr5", page = 286 }
+
+[combat-sense]
+name = "Combat Sense"
+source = { book = "sr5", page = 286 }
+
+[detect-enemies]
+name = "Detect Enemies"
+source = { book = "sr5", page = 286 }
+
+[detect-enemies-extended]
+name = "Detect Enemies, Extended"
+source = { book = "sr5", page = 286 }
+
+[detect-individual]
+name = "Detect Individual"
+source = { book = "sr5", page = 286 }
+
+[detect-life]
+name = "Detect Life"
+source = { book = "sr5", page = 286 }
+
+[detect-life-extended]
+name = "Detect Life, Extended"
+source = { book = "sr5", page = 286 }
+
+[detect-life-form]
+name = "Detect [Life Form]"
+source = { book = "sr5", page = 287 }
+
+[detect-life-form-extended]
+name = "Detect [Life Form], Extended"
+source = { book = "sr5", page = 287 }
+
+[detect-magic]
+name = "Detect Magic"
+source = { book = "sr5", page = 287 }
+
+[detect-magic-extended]
+name = "Detect Magic, Extended"
+source = { book = "sr5", page = 287 }
+
+[detect-object]
+name = "Detect [Object]"
+source = { book = "sr5", page = 287 }
+
+[mindlink]
+name = "Mindlink"
+source = { book = "sr5", page = 287 }
+
+[mind-probe]
+name = "Mind Probe"
+source = { book = "sr5", page = 287 }
+
+[antidote]
+name = "Antidote"
+source = { book = "sr5", page = 288 }
+
+[cure-disease]
+name = "Cure Disease"
+source = { book = "sr5", page = 288 }
+
+[decrease-attribute]
+name = "Decrease [Attribute]"
+source = { book = "sr5", page = 288 }
+
+[detox]
+name = "Detox"
+source = { book = "sr5", page = 288 }
+
+[heal]
+name = "Heal"
+source = { book = "sr5", page = 288 }
+
+[increase-attribute]
+name = "Increase [Attribute]"
+source = { book = "sr5", page = 288 }
+
+[increase-reflexes]
+name = "Increase Reflexes"
+source = { book = "sr5", page = 288 }
+
+[oxygenate]
+name = "Oxygenate"
+source = { book = "sr5", page = 288 }
+
+[prophylaxis]
+name = "Prophylaxis"
+source = { book = "sr5", page = 289 }
+
+[resist-pain]
+name = "Resist Pain"
+source = { book = "sr5", page = 289 }
+
+[stabilize]
+name = "Stabilize"
+source = { book = "sr5", page = 289 }
+
+[agony]
+name = "Agony"
+source = { book = "sr5", page = 290 }
+
+[mass-agony]
+name = "Mass Agony"
+source = { book = "sr5", page = 290 }
+
+[bugs]
+name = "Bugs"
+source = { book = "sr5", page = 290 }
+
+[swarm]
+name = "Swarm"
+source = { book = "sr5", page = 290 }
+
+[confusion]
+name = "Confusion"
+source = { book = "sr5", page = 290 }
+
+[mass-confusion]
+name = "Mass Confusion"
+source = { book = "sr5", page = 290 }
+
+[chaos]
+name = "Chaos"
+source = { book = "sr5", page = 290 }
+
+[chaotic-world]
+name = "Chaotic World"
+source = { book = "sr5", page = 290 }
+
+[entertainment]
+name = "Entertainment"
+source = { book = "sr5", page = 290 }
+
+[trid-entertainment]
+name = "Trid Entertainment"
+source = { book = "sr5", page = 290 }
+
+[invisibility]
+name = "Invisibility"
+source = { book = "sr5", page = 291 }
+
+[improved-invisibility]
+name = "Improved Invisibility"
+source = { book = "sr5", page = 291 }
+
+[mask]
+name = "Mask"
+source = { book = "sr5", page = 291 }
+
+[physical-mask]
+name = "Physical Mask"
+source = { book = "sr5", page = 291 }
+
+[phantasm]
+name = "Phantasm"
+source = { book = "sr5", page = 291 }
+
+[trid-phantasm]
+name = "Trid Phantasm"
+source = { book = "sr5", page = 291 }
+
+[hush]
+name = "Hush"
+source = { book = "sr5", page = 291 }
+
+[silence]
+name = "Silence"
+source = { book = "sr5", page = 291 }
+
+[stealth]
+name = "Stealth"
+source = { book = "sr5", page = 292 }
+
+[animate]
+name = "Animate"
+source = { book = "sr5", page = 292 }
+
+[mass-animate]
+name = "Mass Animate"
+source = { book = "sr5", page = 292 }
+
+[armor]
+name = "Armor"
+source = { book = "sr5", page = 292 }
+
+[control-actions]
+name = "Control Actions"
+source = { book = "sr5", page = 292 }
+
+[mob-control]
+name = "Mob Control"
+source = { book = "sr5", page = 292 }
+
+[control-thoughts]
+name = "Control Thoughts"
+source = { book = "sr5", page = 293 }
+
+[mob-mind]
+name = "Mob Mind"
+source = { book = "sr5", page = 293 }
+
+[fling]
+name = "Fling"
+source = { book = "sr5", page = 293 }
+
+[ice-sheet]
+name = "Ice Sheet"
+source = { book = "sr5", page = 293 }
+
+[ignite]
+name = "Ignite"
+source = { book = "sr5", page = 293 }
+
+[influence]
+name = "Influence"
+source = { book = "sr5", page = 293 }
+
+[levitate]
+name = "Levitate"
+source = { book = "sr5", page = 293 }
+
+[light]
+name = "Light"
+source = { book = "sr5", page = 293 }
+
+[magic-fingers]
+name = "Magic Fingers"
+source = { book = "sr5", page = 294 }
+
+[mana-barrier]
+name = "Mana Barrier"
+source = { book = "sr5", page = 294 }
+
+[physical-barrier]
+name = "Physical Barrier"
+source = { book = "sr5", page = 294 }
+
+[poltergeist]
+name = "Poltergeist"
+source = { book = "sr5", page = 294 }
+
+[shadow]
+name = "Shadow"
+source = { book = "sr5", page = 294 }
