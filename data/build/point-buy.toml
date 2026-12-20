@@ -19,6 +19,9 @@ knowledge-skill = 1
 specialization = 7
 # Per spell, preparation or ritual (Core p.98 + p.107 / GRW p.98 + p.106).
 spell = 5
+# Per Power Point a mystic adept buys, whole points only, at most Magic (Core p.69 /
+# GRW p.69-70). The EN checklist p.101 says 2 Karma; DE p.101 and both p.69 say 5.
+power-point = 5
 # Free contact Karma: Charisma x this (SL-DE p.148 -> SR5 p.98).
 contact-karma-per-charisma = 3
 # Magic or Resonance that a magic type's quality starts with (RF p.64-65,

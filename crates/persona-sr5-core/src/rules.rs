@@ -254,6 +254,7 @@ pub enum SkillSet {
     Category(SkillCategory),
     /// Knowledge skills of these kinds.
     Knowledge(Vec<KnowledgeKind>),
+    Skill(String),
 }
 
 /// A fixed amount, one value per quality rating, or one per option of a karma part.
@@ -418,6 +419,11 @@ pub struct AdeptPower {
     #[serde(default)]
     pub levels: Vec<f64>,
     pub choice: Option<PowerChoice>,
+    /// For a `skill` choice: the skills it may name, minus `except`.
+    #[serde(default)]
+    pub skills: Vec<SkillSet>,
+    #[serde(default)]
+    pub except: Vec<String>,
     /// Has rules effects the data does not express yet.
     #[serde(default)]
     pub unmodelled: bool,
@@ -581,6 +587,8 @@ pub struct PointBuy {
     pub specialization: u16,
     /// Per spell, preparation or ritual.
     pub spell: u16,
+    /// Per Power Point a mystic adept buys.
+    pub power_point: u16,
     pub contact_karma_per_charisma: u16,
     /// Magic or Resonance a magic type starts with.
     pub magic_type_rating: u8,
@@ -965,6 +973,18 @@ impl Rules {
             {
                 problems.push("costs are positive multiples of 0.25 Power Points".to_owned());
             }
+            if (power.choice == Some(PowerChoice::Skill)) == power.skills.is_empty() {
+                problems.push("`skills` goes with a `skill` choice, and only there".to_owned());
+            }
+            for set in &power.skills {
+                if matches!(set, SkillSet::Group(SkillRef::Chosen)) {
+                    problems.push("a power cannot use the `chosen` group".to_owned());
+                }
+                skill_set_problems(Some(set), &index, &mut problems);
+            }
+            for id in &power.except {
+                require(&index, "skills", id, &mut problems);
+            }
             report(errors, "adept-powers.toml", &power.id, problems);
         }
         let metatypes = self
@@ -1229,9 +1249,15 @@ fn effect_problems(
             | Effect::ForbidGroups(_)
             | Effect::Cost { .. } => {}
         }
-        if let Some(SkillSet::Group(SkillRef::Id(id))) = effect.skill_set() {
-            require(index, "skill-groups", id, problems);
-        }
+        skill_set_problems(effect.skill_set(), index, problems);
+    }
+}
+
+fn skill_set_problems(set: Option<&SkillSet>, index: &Index, problems: &mut Vec<String>) {
+    match set {
+        Some(SkillSet::Group(SkillRef::Id(id))) => require(index, "skill-groups", id, problems),
+        Some(SkillSet::Skill(id)) => require(index, "skills", id, problems),
+        _ => {}
     }
 }
 
@@ -1554,6 +1580,46 @@ mod tests {
                 &mut files,
                 "adept-powers.toml",
                 &format!("[[adept-power]]\nid = \"nah\"\n{cost}"),
+            );
+            append(
+                &mut files,
+                "lang/en/adept-powers.toml",
+                "[nah]\nname = \"Nah\"\nsource = { book = \"sr5\" }\n",
+            );
+            assert_error(files, "adept-powers.toml", Some("nah"), message);
+        }
+    }
+
+    #[test]
+    fn adept_power_skills() {
+        let cases = [
+            (
+                "choice = \"skill\"",
+                "`skills` goes with a `skill` choice, and only there",
+            ),
+            (
+                "skills = [{ category = \"combat\" }]",
+                "`skills` goes with a `skill` choice, and only there",
+            ),
+            (
+                "choice = \"skill\"\nskills = [{ skill = \"no-skill\" }]",
+                "`no-skill` not found in skills",
+            ),
+            (
+                "choice = \"skill\"\nskills = [{ group = \"chosen\" }]",
+                "a power cannot use the `chosen` group",
+            ),
+            (
+                "choice = \"skill\"\nskills = [{ category = \"combat\" }]\nexcept = [\"no-skill\"]",
+                "`no-skill` not found in skills",
+            ),
+        ];
+        for (fields, message) in cases {
+            let mut files = data();
+            append(
+                &mut files,
+                "adept-powers.toml",
+                &format!("[[adept-power]]\nid = \"nah\"\ncost = 1\n{fields}\n"),
             );
             append(
                 &mut files,

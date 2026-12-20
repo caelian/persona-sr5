@@ -7,9 +7,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 
 use crate::rules::{
-    Amount, Attribute, AttributeRef, Effect, LevelRules, Limit, LimitRef, MagicOption, PoolTarget,
-    QualityKind, Requirement, Rules, Skill, SkillRef, SkillSet, SpellVersion, Stat, Test,
-    chooses_group, chooses_matrix_action, chooses_skill,
+    AdeptPower, Amount, Attribute, AttributeKind, AttributeRef, Effect, LevelRules, Limit,
+    LimitRef, MagicOption, PoolTarget, PowerChoice, QualityKind, Requirement, Rules, Skill,
+    SkillRef, SkillSet, SpellVersion, Stat, Test, chooses_group, chooses_matrix_action,
+    chooses_skill,
 };
 
 #[derive(Debug, PartialEq, Deserialize, Serialize)]
@@ -74,6 +75,9 @@ pub struct Magic {
     /// `[[skill]]` entry, whose rating may go higher.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub free_skills: Vec<String>,
+    /// Power Points a mystic adept buys with Karma.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub power_points: Option<u8>,
     #[serde(default, rename = "spell", skip_serializing_if = "Vec::is_empty")]
     pub spells: Vec<Formula>,
     /// Alchemical versions, learned apart from the spells (Core p.305 / GRW p.304).
@@ -81,6 +85,8 @@ pub struct Magic {
     pub preparations: Vec<Formula>,
     #[serde(default, rename = "ritual", skip_serializing_if = "Vec::is_empty")]
     pub rituals: Vec<RitualPick>,
+    #[serde(default, rename = "power", skip_serializing_if = "Vec::is_empty")]
+    pub powers: Vec<PowerPick>,
 }
 
 /// A learned spell; `attribute` or `detail` names the version for spells
@@ -99,6 +105,24 @@ pub struct Formula {
 #[serde(deny_unknown_fields)]
 pub struct RitualPick {
     pub id: String,
+}
+
+/// An adept power; the choice field matches the power's `choice`, `detail`
+/// also names an exotic skill.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub struct PowerPick {
+    pub id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub level: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attribute: Option<Attribute>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skill: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub limit: Option<Limit>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub detail: Option<String>,
 }
 
 /// Play level; absent means standard.
@@ -357,6 +381,63 @@ impl Character {
                     errors.push(format!("unknown ritual `{id}`"));
                 } else if magic.rituals[..i].contains(pick) {
                     errors.push(format!("ritual `{id}`: listed twice"));
+                }
+            }
+            for (i, pick) in magic.powers.iter().enumerate() {
+                let name = format!("power `{}`", pick.id);
+                let Some(power) = rules.adept_powers.iter().find(|p| p.id == pick.id) else {
+                    errors.push(format!("unknown {name}"));
+                    continue;
+                };
+                let choice = |p: &PowerPick| PowerPick {
+                    level: None,
+                    ..p.clone()
+                };
+                if magic.powers[..i].iter().any(|p| choice(p) == choice(pick)) {
+                    errors.push(format!("{name}: listed twice"));
+                }
+                match (pick.level, power.cost.is_some(), power.levels.len()) {
+                    (None, true, _) => {}
+                    (Some(_), true, _) => errors.push(format!("{name}: takes no level")),
+                    (Some(level), false, 0) if level > 0 => {}
+                    (Some(level), false, n) if (1..=n).contains(&usize::from(level)) => {}
+                    (_, false, 0) => errors.push(format!("{name}: needs a level")),
+                    (_, false, n) => errors.push(format!("{name}: needs a level from 1 to {n}")),
+                }
+                let given = [
+                    (PowerChoice::Attribute, pick.attribute.is_some()),
+                    (PowerChoice::Skill, pick.skill.is_some()),
+                    (PowerChoice::Limit, pick.limit.is_some()),
+                    (
+                        PowerChoice::Detail,
+                        pick.detail.is_some() && pick.skill.is_none(),
+                    ),
+                ];
+                let only_wanted = given
+                    .iter()
+                    .all(|&(c, set)| set == (power.choice == Some(c)));
+                let message = match power.choice {
+                    None => "takes no choice",
+                    // Core p.309 / GRW p.308-309.
+                    Some(PowerChoice::Attribute) => "needs a Physical `attribute`",
+                    Some(PowerChoice::Skill) => "needs a `skill`",
+                    Some(PowerChoice::Limit) => "needs a `limit`",
+                    Some(PowerChoice::Detail) => "needs a `detail`",
+                };
+                let physical = AttributeKind::Physical.attributes();
+                let bad_attribute = pick.attribute.is_some_and(|a| !physical.contains(&a));
+                let blank = pick.skill.is_none()
+                    && pick.detail.as_deref().is_some_and(|d| d.trim().is_empty());
+                let problem = if !only_wanted || bad_attribute || blank {
+                    Some(message.to_owned())
+                } else {
+                    let skill = pick.skill.as_deref();
+                    skill.and_then(|id| {
+                        power_skill_problem(rules, power, id, pick.detail.as_deref())
+                    })
+                };
+                if let Some(problem) = problem {
+                    errors.push(format!("{name}: {problem}"));
                 }
             }
         }
@@ -848,6 +929,47 @@ impl Character {
             if learned < free {
                 warnings.push(format!("{learned} of {free} free spells chosen"));
             }
+
+            let magic_rating = self.attributes.get(&Attribute::Magic).copied().unwrap_or(0);
+            if !magic.powers.is_empty() && !matches!(magic.kind.as_str(), ADEPT | MYSTIC_ADEPT) {
+                errors.push(format!("adept powers: not available to {who}"));
+            }
+            match magic.power_points {
+                Some(_) if magic.kind != MYSTIC_ADEPT => {
+                    errors.push("power-points: only mystic adepts buy Power Points".to_owned())
+                }
+                Some(points) if points > magic_rating => errors.push(format!(
+                    "power points: {points}, at most Magic {magic_rating}"
+                )),
+                _ => {}
+            }
+            for pick in &magic.powers {
+                let Some(level) = pick.level else { continue };
+                if level > magic_rating {
+                    errors.push(format!(
+                        "power `{}`: level {level}, at most Magic {magic_rating}",
+                        pick.id
+                    ));
+                }
+                // Core p.309 / GRW p.311; the rating is the natural one (ruling Q3, user).
+                if let ("improved-ability", Some(id)) = (pick.id.as_str(), &pick.skill) {
+                    let rating = self.skill_rating(rules, id, pick.detail.as_deref());
+                    let max = rating.div_ceil(2);
+                    if level > max {
+                        errors.push(format!(
+                            "power `improved-ability`: level {level}, at most {max} for `{id}` rated {rating}"
+                        ));
+                    }
+                }
+            }
+            let (spent, available) = self.power_points(rules);
+            if spent > available {
+                errors.push(format!(
+                    "Power Points: {spent} spent, {available} available"
+                ));
+            } else if spent < available {
+                warnings.push(format!("Power Points: {} unspent", available - spent));
+            }
         }
 
         for c in &self.contacts {
@@ -1049,6 +1171,7 @@ impl Character {
                 + karma.magic_type
                 + karma.attributes
                 + karma.spells
+                + karma.power_points
                 + karma.active_skills
                 + karma.specializations
                 + karma.knowledge
@@ -1399,6 +1522,11 @@ impl Character {
         let (free, _) = self.formula_limits(rules);
         karma.spells = u32::try_from(self.formulae().saturating_sub(free)).unwrap_or(u32::MAX)
             * u32::from(rates.spell);
+        karma.power_points = self
+            .magic
+            .as_ref()
+            .and_then(|m| m.power_points)
+            .map_or(0, |p| u32::from(p) * u32::from(rates.power_point));
 
         for &attribute in self.attributes.keys() {
             karma.attributes += self.attribute_karma(rules, attribute);
@@ -1577,6 +1705,37 @@ impl Character {
             free,
             usize::from(magic) * usize::from(rules.creation.spells_per_magic),
         )
+    }
+
+    /// Power Points spent on adept powers and available: Magic for adepts, the
+    /// bought ones for mystic adepts (Core p.69 / GRW p.69-70).
+    pub fn power_points(&self, rules: &Rules) -> (f64, f64) {
+        let Some(magic) = &self.magic else {
+            return (0.0, 0.0);
+        };
+        let spent = magic
+            .powers
+            .iter()
+            .filter_map(|pick| {
+                let power = rules.adept_powers.iter().find(|p| p.id == pick.id)?;
+                let level = pick.level.unwrap_or(1);
+                power
+                    .cost
+                    .or(power.per_level.map(|c| c * f64::from(level)))
+                    .or_else(|| {
+                        power
+                            .levels
+                            .get(usize::from(level).checked_sub(1)?)
+                            .copied()
+                    })
+            })
+            .sum();
+        let available = match magic.kind.as_str() {
+            ADEPT => self.attributes.get(&Attribute::Magic).copied().unwrap_or(0),
+            MYSTIC_ADEPT => magic.power_points.unwrap_or(0),
+            _ => 0,
+        };
+        (spent, f64::from(available))
     }
 
     /// The magic priority's option for the magic type; `None` for point-buy,
@@ -2116,6 +2275,32 @@ pub struct DicePool {
 }
 
 /// Whether the effect's skill set, read for the pick it comes from, holds the skill.
+const ADEPT: &str = "adept";
+const MYSTIC_ADEPT: &str = "mystic-adept";
+
+/// Why a power can't name this skill, if it can't.
+fn power_skill_problem(
+    rules: &Rules,
+    power: &AdeptPower,
+    id: &str,
+    detail: Option<&str>,
+) -> Option<String> {
+    let Some(skill) = rules.skills.iter().find(|s| s.id == id) else {
+        return Some(format!("unknown skill `{id}`"));
+    };
+    if skill.specific != detail.is_some() {
+        let problem = if skill.specific {
+            "needs a detail"
+        } else {
+            "takes no detail"
+        };
+        return Some(format!("skill `{id}` {problem}"));
+    }
+    let allowed = power.skills.iter().any(|set| covers(set, None, skill))
+        && !power.except.contains(&skill.id);
+    (!allowed).then(|| format!("skill `{id}` not allowed"))
+}
+
 fn covers(set: &SkillSet, pick: Option<&QualityPick>, skill: &Skill) -> bool {
     match set {
         SkillSet::Group(SkillRef::Id(id)) => skill.group.as_ref() == Some(id),
@@ -2124,6 +2309,7 @@ fn covers(set: &SkillSet, pick: Option<&QualityPick>, skill: &Skill) -> bool {
         }
         SkillSet::Category(c) => *c == skill.category,
         SkillSet::Knowledge(_) => false,
+        SkillSet::Skill(id) => skill.id == *id,
     }
 }
 
@@ -2161,6 +2347,8 @@ pub struct Karma {
     pub attributes: u32,
     /// Spells, preparations and rituals beyond the free ones.
     pub spells: u32,
+    /// Power Points a mystic adept buys.
+    pub power_points: u32,
     pub active_skills: u32,
     pub specializations: u32,
     /// Ranks above the pick's `points`.
@@ -2427,7 +2615,12 @@ rating = 2
             "type = \"magician\"\n\n[[magic.spell]]\nid = \"fireball\"\n\n[[magic.spell]]\nid = \"increase-attribute\"\nattribute = \"body\"\n\n[[magic.ritual]]\nid = \"ward\"",
             "magic = 2\n",
         );
-        for text in [PRIORITY, POINT_BUY, &aspected, &adept, &magician] {
+        let mystic = magical(
+            PRIORITY,
+            "type = \"mystic-adept\"\npower-points = 2\n\n[[magic.power]]\nid = \"improved-reflexes\"\nlevel = 1\n\n[[magic.power]]\nid = \"critical-strike\"\nskill = \"blades\"",
+            "magic = 2\n",
+        );
+        for text in [PRIORITY, POINT_BUY, &aspected, &adept, &magician, &mystic] {
             let character = Character::from_toml(text).unwrap();
             assert_eq!(character.to_toml().unwrap(), text);
         }
@@ -3452,6 +3645,173 @@ rating = 2
     }
 
     #[test]
+    fn check_power_picks() {
+        let rules = rules();
+        let errors = |powers: &str| {
+            let magic = format!("type = \"adept\"\npower = [{powers}]");
+            let text = magical(BRICK, &magic, "magic = 6\n");
+            let mut e = Character::from_toml(&text).unwrap().check(&rules);
+            e.retain(|e| e.contains("power"));
+            e
+        };
+        let fine = [
+            r#"{ id = "astral-perception" }"#,
+            r#"{ id = "improved-reflexes", level = 3 }"#,
+            r#"{ id = "critical-strike", skill = "blades" }"#,
+            r#"{ id = "critical-strike", skill = "exotic-melee-weapon", detail = "Whip" }"#,
+            r#"{ id = "enhanced-accuracy", skill = "throwing-weapons" }"#,
+            r#"{ id = "improved-ability", skill = "pistols", level = 1 }"#,
+            r#"{ id = "improved-physical-attribute", attribute = "body", level = 1 }"#,
+            r#"{ id = "improved-physical-attribute", attribute = "agility", level = 1 }"#,
+            r#"{ id = "improved-potential", limit = "physical", level = 1 }"#,
+            r#"{ id = "improved-sense", detail = "Direction Sense" }"#,
+        ];
+        assert_eq!(errors(&fine.join(", ")), Vec::<String>::new());
+        let cases = [
+            (r#"{ id = "nope" }"#, "unknown power `nope`"),
+            (
+                r#"{ id = "astral-perception", level = 1 }"#,
+                "takes no level",
+            ),
+            (r#"{ id = "combat-sense" }"#, "needs a level"),
+            (r#"{ id = "combat-sense", level = 0 }"#, "needs a level"),
+            (
+                r#"{ id = "improved-reflexes", level = 4 }"#,
+                "needs a level from 1 to 3",
+            ),
+            (
+                r#"{ id = "astral-perception", limit = "social" }"#,
+                "takes no choice",
+            ),
+            (
+                r#"{ id = "critical-strike", skill = "pistols" }"#,
+                "skill `pistols` not allowed",
+            ),
+            (
+                r#"{ id = "enhanced-accuracy", skill = "unarmed-combat" }"#,
+                "not allowed",
+            ),
+            (
+                r#"{ id = "critical-strike", skill = "exotic-melee-weapon" }"#,
+                "needs a detail",
+            ),
+            (
+                r#"{ id = "critical-strike", skill = "blades", detail = "x" }"#,
+                "takes no detail",
+            ),
+            (
+                r#"{ id = "critical-strike", skill = "nah" }"#,
+                "unknown skill `nah`",
+            ),
+            (
+                r#"{ id = "critical-strike", limit = "social" }"#,
+                "needs a `skill`",
+            ),
+            (
+                r#"{ id = "attribute-boost", attribute = "logic", level = 1 }"#,
+                "Physical",
+            ),
+            (
+                r#"{ id = "improved-potential", level = 1 }"#,
+                "needs a `limit`",
+            ),
+            (
+                r#"{ id = "improved-sense", detail = " " }"#,
+                "needs a `detail`",
+            ),
+        ];
+        for (power, error) in cases {
+            let e = errors(power);
+            assert!(e.len() == 1 && e[0].contains(error), "{power}: {e:?}");
+        }
+        // Q5: once per attribute; levels don't make it a different pick.
+        let twice = r#"{ id = "improved-physical-attribute", attribute = "body", level = 1 }, { id = "improved-physical-attribute", attribute = "body", level = 2 }"#;
+        assert_eq!(
+            errors(twice),
+            ["power `improved-physical-attribute`: listed twice"]
+        );
+    }
+
+    #[test]
+    fn creation_powers() {
+        let rules = rules();
+        // Brick (point-buy troll): Pistols 5.
+        let character = |magic: &str, rating: u8| {
+            let text = magical(BRICK, magic, &format!("magic = {rating}\n"));
+            Character::from_toml(&text).unwrap()
+        };
+        let report = |c: &Character| {
+            assert_eq!(c.check(&rules), Vec::<String>::new());
+            let r = c.creation_report(&rules);
+            let lines = r.errors.into_iter().chain(r.warnings);
+            lines.filter(|l| l.contains("ower")).collect::<Vec<_>>()
+        };
+        let adept = |powers: &str, rating| {
+            character(&format!("type = \"adept\"\npower = [{powers}]"), rating)
+        };
+        // 1.5 + 0.5 + 0.25 x 2 = 2.5 of Magic 3.
+        let some = r#"{ id = "improved-reflexes", level = 1 }, { id = "critical-strike", skill = "blades" }, { id = "danger-sense", level = 2 }"#;
+        let a = adept(some, 3);
+        assert_eq!(a.power_points(&rules), (2.5, 3.0));
+        assert_eq!(report(&a), ["Power Points: 0.5 unspent"]);
+        assert_eq!(
+            report(&adept(some, 2)),
+            ["Power Points: 2.5 spent, 2 available"]
+        );
+        assert_eq!(
+            report(&adept(r#"{ id = "danger-sense", level = 4 }"#, 3)),
+            [
+                "power `danger-sense`: level 4, at most Magic 3",
+                "Power Points: 2 unspent",
+            ]
+        );
+        // Q3: Pistols 5 allows at most ceil(7.5) - 5 = 3 levels.
+        assert_eq!(
+            report(&adept(
+                r#"{ id = "improved-ability", skill = "pistols", level = 4 }"#,
+                6
+            )),
+            [
+                "power `improved-ability`: level 4, at most 3 for `pistols` rated 5",
+                "Power Points: 4 unspent",
+            ]
+        );
+
+        let mystic =
+            |rest: &str, rating| character(&format!("type = \"mystic-adept\"\n{rest}"), rating);
+        let m = mystic(
+            "power-points = 2\npower = [{ id = \"astral-perception\" }]",
+            3,
+        );
+        assert_eq!(m.karma(&rules).power_points, 10);
+        assert_eq!(report(&m), ["Power Points: 1 unspent"]);
+        assert_eq!(
+            report(&mystic("power-points = 4", 3)),
+            [
+                "power points: 4, at most Magic 3",
+                "Power Points: 4 unspent"
+            ]
+        );
+        assert_eq!(
+            report(&character("type = \"adept\"\npower-points = 1", 1)),
+            [
+                "power-points: only mystic adepts buy Power Points",
+                "Power Points: 1 unspent",
+            ]
+        );
+        assert_eq!(
+            report(&character(
+                "type = \"magician\"\npower = [{ id = \"astral-perception\" }]",
+                1
+            )),
+            [
+                "adept powers: not available to magician",
+                "Power Points: 1 spent, 0 available",
+            ]
+        );
+    }
+
+    #[test]
     fn creation_spells() {
         let rules = rules();
         // Magician at B: Magic 4, 7 free spells, at most 8 (Magic x 2).
@@ -4188,6 +4548,7 @@ rating = 2
                 metatype: 0,
                 magic_type: 0,
                 spells: 0,
+                power_points: 0,
                 attributes: 0,
                 active_skills: 0,
                 // Perception's, bought with Karma.
@@ -4278,6 +4639,7 @@ parts = { prevalence = "common", severity = "mild" }
                 metatype: 90,
                 magic_type: 0,
                 spells: 0,
+                power_points: 0,
                 attributes: 75,
                 // Group 5 x (1..=5) = 75, Automatics 12, Unarmed Combat 6.
                 active_skills: 93,

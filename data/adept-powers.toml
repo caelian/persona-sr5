@@ -27,6 +27,7 @@ unmodelled = true
 id = "critical-strike"
 cost = 0.5
 choice = "skill"
+skills = [{ skill = "unarmed-combat" }, { skill = "clubs" }, { skill = "blades" }, { skill = "astral-combat" }, { skill = "exotic-melee-weapon" }]
 unmodelled = true
 
 [[adept-power]]
@@ -43,16 +44,23 @@ unmodelled = true
 id = "enhanced-accuracy"
 cost = 0.25
 choice = "skill"
+skills = [{ category = "combat" }]
+except = ["unarmed-combat"]
 unmodelled = true
 
 [[adept-power]]
 id = "improved-ability"
+# Ruling (user, 2026-12-20; book silent): may be bought again for another skill.
+# Rating + level <= ceil(1.5 x rating) (GRW p.311); the rating is the natural one,
+# bought with points or Karma incl. group and free base, not gear or magic (ruling Q3).
 per-level = 0.5
 choice = "skill"
+skills = [{ category = "combat" }, { category = "physical" }, { category = "social" }, { category = "technical" }, { category = "vehicle" }]
 unmodelled = true
 
 [[adept-power]]
 id = "improved-physical-attribute"
+# Ruling (user, 2026-12-20; book silent): once per attribute.
 per-level = 1
 choice = "attribute"
 unmodelled = true
