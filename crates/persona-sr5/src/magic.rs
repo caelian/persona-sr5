@@ -204,10 +204,7 @@ fn power_list(
             let base = PowerPick {
                 id: power.id.clone(),
                 level: power.cost.is_none().then_some(1),
-                attribute: None,
-                skill: None,
-                limit: None,
-                detail: None,
+                ..Default::default()
             };
             let item = |label: String, pick: PowerPick| {
                 (!picks.iter().any(|p| p.same_choice(&pick))).then(|| Node::Item(label, add(pick)))

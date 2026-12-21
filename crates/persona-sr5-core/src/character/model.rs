@@ -96,7 +96,7 @@ pub struct RitualPick {
 
 /// An adept power; the choice field matches the power's `choice`, `detail`
 /// also names an exotic skill.
-#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub struct PowerPick {
     pub id: String,
