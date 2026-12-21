@@ -324,14 +324,7 @@ impl Character {
                 }
                 _ => {}
             }
-            let parts_valid = pick.parts.len() == quality.karma_parts.len()
-                && pick.parts.iter().all(|(part, chosen)| {
-                    quality
-                        .karma_parts
-                        .get(part)
-                        .is_some_and(|options| options.iter().any(|o| o.id == *chosen))
-                });
-            if !parts_valid {
+            if !quality.parts_valid(&pick.parts) {
                 errors.push(format!(
                     "{name}: `parts` must name one option for each karma part"
                 ));

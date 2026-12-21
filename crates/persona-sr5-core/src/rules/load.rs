@@ -603,14 +603,7 @@ impl Rules {
             let Some(q) = self.qualities.iter().find(|q| q.id == *quality) else {
                 continue;
             };
-            let valid = parts.is_empty()
-                || parts.len() == q.karma_parts.len()
-                    && parts.iter().all(|(part, chosen)| {
-                        q.karma_parts
-                            .get(part)
-                            .is_some_and(|options| options.iter().any(|o| o.id == *chosen))
-                    });
-            if !valid {
+            if !parts.is_empty() && !q.parts_valid(parts) {
                 problems.push(format!(
                     "`grant` of `{quality}` must name one option for each karma part"
                 ));

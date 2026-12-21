@@ -99,6 +99,18 @@ pub struct TraditionSpirits {
     pub manipulation: String,
 }
 
+impl Quality {
+    /// Whether `parts` names one option for each karma part.
+    pub fn parts_valid(&self, parts: &BTreeMap<String, String>) -> bool {
+        parts.len() == self.karma_parts.len()
+            && parts.iter().all(|(part, chosen)| {
+                self.karma_parts
+                    .get(part)
+                    .is_some_and(|options| options.iter().any(|o| o.id == *chosen))
+            })
+    }
+}
+
 /// A mentor spirit, SR5 p.320-324, GRW p.319-323.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
