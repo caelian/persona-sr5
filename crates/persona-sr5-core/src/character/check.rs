@@ -129,7 +129,12 @@ impl Character {
                     errors.push(format!("unknown {name}"));
                     continue;
                 };
-                if magic.powers[..i].iter().any(|p| p.same_choice(pick)) {
+                // Free mentor levels stack with bought ones (ruling Q8).
+                let stacks = |p: &PowerPick| p.mentor != pick.mentor && power.per_level.is_some();
+                if magic.powers[..i]
+                    .iter()
+                    .any(|p| p.same_choice(pick) && !stacks(p))
+                {
                     errors.push(format!("{name}: listed twice"));
                 }
                 match (pick.level, power.cost.is_some(), power.levels.len()) {
@@ -176,6 +181,12 @@ impl Character {
                     errors.push(format!("{name}: {problem}"));
                 }
             }
+        }
+        for pick in self.mentor_powers(rules).0 {
+            errors.push(format!(
+                "power `{}`: not a free power of the mentor's adept advantage",
+                pick.id
+            ));
         }
         if let Some((attribute, start)) = self.magic_start(rules) {
             let rating = self.natural(attribute);

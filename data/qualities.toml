@@ -205,8 +205,6 @@ kind = "positive"
 # Awakened only per the mentor spirit rules (Core p.320 / GRW p.319), not the quality text.
 karma = 5
 requires = "magic"
-# The mentor's advantages and disadvantages.
-unmodelled = true
 
 [[quality]]
 id = "natural-athlete"

@@ -63,6 +63,7 @@ impl Character {
         let spent = magic
             .powers
             .iter()
+            .filter(|pick| !pick.mentor)
             .filter_map(|pick| {
                 let power = rules.adept_powers.iter().find(|p| p.id == pick.id)?;
                 let level = pick.level.unwrap_or(1);
@@ -87,8 +88,12 @@ impl Character {
     }
 
     /// The highest level a power pick may take: Magic, the power's level table
-    /// if it has one, and for Improved Ability the skill's cap.
+    /// if it has one, and for Improved Ability the skill's cap, less the levels
+    /// of the other picks it stacks with (ruling Q8); at least 1.
     pub fn power_level_max(&self, rules: &Rules, pick: &PowerPick) -> u8 {
+        let others = self
+            .stacked_level(pick)
+            .saturating_sub(pick.level.unwrap_or(0));
         let magic = self.natural(Attribute::Magic);
         let table = rules
             .adept_powers
@@ -100,7 +105,46 @@ impl Character {
         let ability = self
             .improved_ability_max(rules, pick)
             .map_or(u8::MAX, |(_, _, max)| max);
-        magic.min(table).min(ability)
+        magic.min(table).min(ability).saturating_sub(others).max(1)
+    }
+
+    /// A power's levels over all picks of its choice, free and bought (ruling Q8).
+    pub fn stacked_level(&self, pick: &PowerPick) -> u8 {
+        self.magic
+            .iter()
+            .flat_map(|m| &m.powers)
+            .filter(|p| p.same_choice(pick))
+            .fold(0, |sum, p| sum.saturating_add(p.level.unwrap_or(0)))
+    }
+
+    /// Mentor power picks no adept advantage grants, and the advantage's free
+    /// powers no pick takes.
+    // shortcut: matches greedily, exact while a mentor's entries overlap only as
+    // equals (Dog); use a full matching if one adds overlapping entries.
+    pub(super) fn mentor_powers<'a>(
+        &'a self,
+        rules: &'a Rules,
+    ) -> (Vec<&'a PowerPick>, Vec<&'a MentorPower>) {
+        let mut free: Vec<&MentorPower> = self
+            .qualities
+            .iter()
+            .filter(|p| self.mentor_side(p) == Some(MentorSide::Adept))
+            .filter_map(|p| self.mentor(rules, p))
+            .flat_map(|m| &m.adept)
+            .collect();
+        let mut extra = Vec::new();
+        for pick in self
+            .magic
+            .iter()
+            .flat_map(|m| &m.powers)
+            .filter(|p| p.mentor)
+        {
+            match free.iter().position(|f| mentor_grants(rules, f, pick)) {
+                Some(i) => drop(free.remove(i)),
+                None => extra.push(pick),
+            }
+        }
+        (extra, free)
     }
 
     /// The skill, its rating and the most Improved Ability levels it allows, for an
@@ -165,6 +209,26 @@ pub const ADEPT: &str = "adept";
 pub const MYSTIC_ADEPT: &str = "mystic-adept";
 
 pub const MENTOR_SPIRIT: &str = "mentor-spirit";
+
+/// Whether a pick takes this free mentor power: one of its powers, its free
+/// levels exactly, its attribute and one of its skills if it names them.
+fn mentor_grants(rules: &Rules, free: &MentorPower, pick: &PowerPick) -> bool {
+    let skill = || {
+        let skill = rules
+            .skills
+            .iter()
+            .find(|s| Some(&s.id) == pick.skill.as_ref())?;
+        Some(
+            free.skills
+                .iter()
+                .any(|set| covers(set, Source::Granted(&NO_PARTS), skill)),
+        )
+    };
+    free.power.contains(&pick.id)
+        && pick.level.unwrap_or(1) == free.level.unwrap_or(1)
+        && free.attribute.is_none_or(|a| pick.attribute == Some(a))
+        && (free.skills.is_empty() || skill() == Some(true))
+}
 
 /// Why a power can't name this skill, if it can't.
 pub(super) fn power_skill_problem(

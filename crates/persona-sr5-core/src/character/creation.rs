@@ -322,8 +322,12 @@ impl Character {
                 )),
                 _ => {}
             }
-            for pick in &magic.powers {
-                let Some(level) = pick.level else { continue };
+            for (i, pick) in magic.powers.iter().enumerate() {
+                // Stacked picks are capped together, reported at the first.
+                if pick.level.is_none() || magic.powers[..i].iter().any(|p| p.same_choice(pick)) {
+                    continue;
+                }
+                let level = self.stacked_level(pick);
                 if level > magic_rating {
                     errors.push(format!(
                         "power `{}`: level {level}, at most Magic {magic_rating}",
@@ -337,6 +341,12 @@ impl Character {
                         "power `improved-ability`: level {level}, at most {max} for `{id}` rated {rating}"
                     ));
                 }
+            }
+            for free in self.mentor_powers(rules).1 {
+                warnings.push(format!(
+                    "mentor: free power `{}` not picked",
+                    free.power.join("` or `")
+                ));
             }
             let (spent, available) = self.power_points(rules);
             if spent > available {

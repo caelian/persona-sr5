@@ -123,11 +123,26 @@ pub struct MentorSpirit {
     pub all: Vec<Effect>,
     #[serde(default)]
     pub magician: Vec<Effect>,
+    /// The free powers of the adept advantage.
     #[serde(default)]
-    pub adept: Vec<Effect>,
+    pub adept: Vec<MentorPower>,
     pub test: Option<MentorTest>,
     #[serde(default)]
     pub disadvantage: Vec<Effect>,
+}
+
+/// A free power of a mentor's adept advantage, taken as a `mentor` power pick.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MentorPower {
+    /// The powers it may be (Raven: one of two).
+    pub power: Vec<String>,
+    /// Free levels, 1 if not given.
+    pub level: Option<u8>,
+    /// Narrows a `skill` choice to these.
+    #[serde(default)]
+    pub skills: Vec<SkillSet>,
+    pub attribute: Option<Attribute>,
 }
 
 /// The disadvantage's `Test::Mentor`.

@@ -193,6 +193,22 @@ fn mentor_problems() {
             "disadvantage = [{ grant = { quality = \"allergy\", parts = { severity = \"mild\" } } }]",
             "`grant` of `allergy` must name one option for each karma part",
         ),
+        (
+            "adept = [{ power = [\"nah\"] }]",
+            "unknown adept power `nah`",
+        ),
+        (
+            "adept = [{ power = [\"killing-hands\"], level = 2 }]",
+            "`killing-hands` takes no such free choice or level",
+        ),
+        (
+            "adept = [{ power = [\"combat-sense\"], skills = [{ skill = \"con\" }] }]",
+            "`combat-sense` takes no such free choice or level",
+        ),
+        (
+            "adept = [{ power = [\"improved-ability\"], skills = [{ group = \"nah\" }] }]",
+            "`nah` not found in skill-groups",
+        ),
     ];
     for (fields, message) in cases {
         let mut files = data();

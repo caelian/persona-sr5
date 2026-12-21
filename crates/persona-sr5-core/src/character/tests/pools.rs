@@ -724,6 +724,165 @@ fn spirit_qualities() {
 }
 
 #[test]
+fn mentor_adept_powers() {
+    let rules = rules();
+    let adept = |kind: &str, mentor: &str, powers: &str| {
+        let magic = format!("type = \"{kind}\"\npower = [{powers}]");
+        let text = magical(BRICK, &magic, "magic = 3\n");
+        let pick = format!("\n[[quality]]\nid = \"mentor-spirit\"\nmentor = \"{mentor}\"\n");
+        Character::from_toml(&format!("{text}{pick}")).unwrap()
+    };
+    let free = r#"{ id = "rapid-healing", level = 1, mentor = true }"#;
+    let fine = |c: &Character| assert_eq!(c.check(&rules), Vec::<String>::new());
+
+    // Free levels cost no Power Points and stack with bought ones (ruling Q8).
+    let bear = adept("adept", "bear", free);
+    fine(&bear);
+    assert_eq!(bear.power_points(&rules), (0.0, 3.0));
+    let report = bear.creation_report(&rules);
+    assert!(!report.warnings.iter().any(|w| w.starts_with("mentor:")));
+    let stacked = adept(
+        "adept",
+        "bear",
+        &format!(r#"{free}, {{ id = "rapid-healing", level = 2 }}"#),
+    );
+    fine(&stacked);
+    assert_eq!(stacked.power_points(&rules), (1.0, 3.0));
+    let bought = &stacked.magic.as_ref().unwrap().powers[1];
+    assert_eq!(stacked.stacked_level(bought), 3);
+    assert_eq!(stacked.power_level_max(&rules, bought), 2);
+    let over = adept(
+        "adept",
+        "bear",
+        &format!(r#"{free}, {{ id = "rapid-healing", level = 3 }}"#),
+    );
+    let errors = over.creation_report(&rules).errors;
+    let capped = "power `rapid-healing`: level 4, at most Magic 3".to_owned();
+    assert_eq!(
+        errors.iter().filter(|e| **e == capped).count(),
+        1,
+        "{errors:?}"
+    );
+    // Mystic adepts on the adept side get them too, without bought Power Points.
+    let mystic = adept(
+        "mystic-adept\"\ntradition = \"hermetic",
+        "bear\"\nside = \"adept",
+        free,
+    );
+    fine(&mystic);
+    assert_eq!(mystic.power_points(&rules).0, 0.0);
+    // Unpicked free power: a warning.
+    let report = adept("adept", "bear", "").creation_report(&rules);
+    assert!(
+        report
+            .warnings
+            .contains(&"mentor: free power `rapid-healing` not picked".to_owned()),
+        "{:?}",
+        report.warnings
+    );
+    let report = adept("adept", "raven", "").creation_report(&rules);
+    let either = "mentor: free power `traceless-walk` or `voice-control` not picked";
+    assert!(report.warnings.contains(&either.to_owned()));
+
+    for (mentor, powers) in [
+        (
+            "dog",
+            r#"{ id = "improved-sense", detail = "smell", mentor = true }, { id = "improved-sense", detail = "hearing", mentor = true }"#,
+        ),
+        ("raven", r#"{ id = "traceless-walk", mentor = true }"#),
+        (
+            "raven",
+            r#"{ id = "voice-control", level = 1, mentor = true }"#,
+        ),
+        (
+            "fire-bringer\"\nskill = \"artisan",
+            r#"{ id = "improved-ability", skill = "sneaking", level = 1, mentor = true }"#,
+        ),
+        (
+            "sea",
+            r#"{ id = "improved-ability", skill = "swimming", level = 1, mentor = true }"#,
+        ),
+        (
+            "seducer",
+            r#"{ id = "improved-ability", skill = "con", level = 1, mentor = true }"#,
+        ),
+        (
+            "wise-warrior\"\nskill = \"leadership",
+            r#"{ id = "improved-ability", skill = "pistols", level = 1, mentor = true }"#,
+        ),
+        (
+            "wolf",
+            r#"{ id = "attribute-boost", attribute = "agility", level = 2, mentor = true }"#,
+        ),
+    ] {
+        let c = adept("adept", mentor, powers);
+        assert_eq!(c.check(&rules), Vec::<String>::new(), "{mentor}: {powers}");
+        assert!(
+            !c.creation_report(&rules)
+                .warnings
+                .iter()
+                .any(|w| w.starts_with("mentor:"))
+        );
+    }
+
+    let not_free = "not a free power of the mentor's adept advantage";
+    for (kind, mentor, powers, error) in [
+        (
+            "adept",
+            "bear",
+            r#"{ id = "rapid-healing", level = 2, mentor = true }"#,
+            not_free,
+        ),
+        (
+            "adept",
+            "bear",
+            r#"{ id = "combat-sense", level = 1, mentor = true }"#,
+            not_free,
+        ),
+        ("magician\"\ntradition = \"hermetic", "bear", free, not_free),
+        ("adept", "bear", &format!("{free}, {free}"), not_free),
+        (
+            "adept",
+            "fire-bringer\"\nskill = \"artisan",
+            r#"{ id = "improved-ability", skill = "pistols", level = 1, mentor = true }"#,
+            not_free,
+        ),
+        (
+            "adept",
+            "sea",
+            r#"{ id = "improved-ability", skill = "sneaking", level = 1, mentor = true }"#,
+            not_free,
+        ),
+        (
+            "adept",
+            "wolf",
+            r#"{ id = "attribute-boost", attribute = "strength", level = 2, mentor = true }"#,
+            not_free,
+        ),
+        // Ruling Q4: two different senses.
+        (
+            "adept",
+            "dog",
+            r#"{ id = "improved-sense", detail = "smell", mentor = true }, { id = "improved-sense", detail = "smell", mentor = true }"#,
+            "listed twice",
+        ),
+        // Bought once: nothing to stack.
+        (
+            "adept",
+            "shark",
+            r#"{ id = "killing-hands", mentor = true }, { id = "killing-hands" }"#,
+            "listed twice",
+        ),
+    ] {
+        let errors = adept(kind, mentor, powers).check(&rules);
+        assert!(
+            errors.iter().any(|e| e.ends_with(error)),
+            "{mentor} {powers}: {errors:?}"
+        );
+    }
+}
+
+#[test]
 fn mentor_spirits() {
     let rules = rules();
     let skills: String = ["spellcasting", "summoning", "sneaking", "gymnastics", "con"]
@@ -768,7 +927,7 @@ fn mentor_spirits() {
     let pool = |c: &Character, s| c.dice_pool(&rules, s, None).unwrap().modifier;
     assert_eq!((pool(&cat, "gymnastics"), pool(&cat, "sneaking")), (2, 0));
 
-    // Adepts get no magician advantage (theirs is stage 7); mystic adepts the side picked.
+    // Adepts get no magician advantage; mystic adepts the side picked.
     let adept = follower("type = \"adept\"", "mentor = \"bear\"");
     assert_eq!(adept.check(&rules), Vec::<String>::new());
     assert_eq!(spell(&adept, SpellCategory::Health), 0);

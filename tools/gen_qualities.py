@@ -130,8 +130,7 @@ q("magic-resistance", P, "ratings = [6, 12, 18, 24]", ("Magic Resistance", 76),
   ("Magieresistenz", 85), requires='{ not = "magic" }',
   extra='effects = [{ dice = { when = "resisting-spells", by = [1, 2, 3, 4] } }]')
 # Awakened only per the mentor spirit rules (Core p.320 / GRW p.319), not the quality text.
-q("mentor-spirit", P, "karma = 5", ("Mentor Spirit", 76), ("Schutzgeist", 86), requires=MAGIC,
-  note="The mentor's advantages and disadvantages.")
+q("mentor-spirit", P, "karma = 5", ("Mentor Spirit", 76), ("Schutzgeist", 86), requires=MAGIC)
 q("natural-athlete", P, "karma = 7", ("Natural Athlete", 76), ("Bewegungstalent", 84),
   extra='''effects = [
     { dice = { pool = { skill = "running" }, by = 2 } },

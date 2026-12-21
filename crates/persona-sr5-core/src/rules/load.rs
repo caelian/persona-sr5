@@ -362,12 +362,7 @@ impl Rules {
         }
         for mentor in &self.mentor_spirits {
             let mut problems = Vec::new();
-            let lists = [
-                &mentor.all,
-                &mentor.magician,
-                &mentor.adept,
-                &mentor.disadvantage,
-            ];
+            let lists = [&mentor.all, &mentor.magician, &mentor.disadvantage];
             for effects in lists {
                 effect_problems(effects, false, 0, None, false, &index, &mut problems);
                 self.grant_problems(effects, &mut problems);
@@ -387,15 +382,35 @@ impl Rules {
             if chooses_skill(&mentor.all) == mentor.skill_choice.is_empty() {
                 problems.push("`skill-choice` goes with a `chosen` skill in `all`".to_owned());
             }
-            for set in &mentor.skill_choice {
-                match set {
-                    SkillSet::Skill(id) => require(&index, "skills", id, &mut problems),
-                    SkillSet::Group(SkillRef::Id(id)) => {
-                        require(&index, "skill-groups", id, &mut problems)
+            let skill_sets = |sets: &[SkillSet], key: &str, problems: &mut Vec<String>| {
+                for set in sets {
+                    match set {
+                        SkillSet::Skill(id) => require(&index, "skills", id, problems),
+                        SkillSet::Group(SkillRef::Id(id)) => {
+                            require(&index, "skill-groups", id, problems)
+                        }
+                        SkillSet::Group(SkillRef::Chosen) | SkillSet::Knowledge(_) => {
+                            problems.push(format!("`{key}` takes skills, groups or categories"))
+                        }
+                        SkillSet::Category(_) => {}
                     }
-                    SkillSet::Group(SkillRef::Chosen) | SkillSet::Knowledge(_) => problems
-                        .push("`skill-choice` takes skills, groups or categories".to_owned()),
-                    SkillSet::Category(_) => {}
+                }
+            };
+            skill_sets(&mentor.skill_choice, "skill-choice", &mut problems);
+            for free in &mentor.adept {
+                skill_sets(&free.skills, "skills", &mut problems);
+                for id in &free.power {
+                    let Some(power) = self.adept_powers.iter().find(|p| p.id == *id) else {
+                        problems.push(format!("unknown adept power `{id}`"));
+                        continue;
+                    };
+                    let wants = |c| power.choice == Some(c);
+                    if !free.skills.is_empty() && !wants(PowerChoice::Skill)
+                        || free.attribute.is_some() && !wants(PowerChoice::Attribute)
+                        || free.level.is_some() && power.per_level.is_none()
+                    {
+                        problems.push(format!("`{id}` takes no such free choice or level"));
+                    }
                 }
             }
             for id in mentor.test.iter().flat_map(|t| &t.when) {

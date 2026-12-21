@@ -147,13 +147,18 @@ pub struct PowerPick {
     pub limit: Option<Limit>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
+    /// Free from the mentor's adept advantage: costs no Power Points, stacks
+    /// with bought levels (ruling Q8).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub mentor: bool,
 }
 
 impl PowerPick {
-    /// Whether both pick the same power and choice, at any level.
+    /// Whether both pick the same power and choice, at any level, free or bought.
     pub fn same_choice(&self, other: &PowerPick) -> bool {
         PowerPick {
             level: other.level,
+            mentor: other.mentor,
             ..self.clone()
         } == *other
     }
