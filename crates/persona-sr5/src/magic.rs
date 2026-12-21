@@ -214,7 +214,7 @@ fn power_list(
                 detail: None,
             };
             let item = |label: String, pick: PowerPick| {
-                (!taken(picks, &pick)).then(|| Node::Item(label, add(pick)))
+                (!picks.iter().any(|p| p.same_choice(&pick))).then(|| Node::Item(label, add(pick)))
             };
             let choices: Vec<(String, PowerPick)> = match power.choice {
                 None => return item(label, base),
@@ -296,20 +296,10 @@ fn power_list(
     )
 }
 
-/// Whether a pick for the same power and choice is listed, at any level.
-fn taken(picks: &[PowerPick], pick: &PowerPick) -> bool {
-    picks.iter().any(|p| {
-        PowerPick {
-            level: pick.level,
-            ..p.clone()
-        } == *pick
-    })
-}
-
 /// Adds the power pick unless it is already taken.
 fn add_power(c: &mut Character, pick: PowerPick) {
     if let Some(m) = &mut c.magic
-        && !taken(&m.powers, &pick)
+        && !m.powers.iter().any(|p| p.same_choice(&pick))
     {
         m.powers.push(pick);
     }

@@ -109,11 +109,7 @@ impl Character {
                     errors.push(format!("unknown {name}"));
                     continue;
                 };
-                let choice = |p: &PowerPick| PowerPick {
-                    level: None,
-                    ..p.clone()
-                };
-                if magic.powers[..i].iter().any(|p| choice(p) == choice(pick)) {
+                if magic.powers[..i].iter().any(|p| p.same_choice(pick)) {
                     errors.push(format!("{name}: listed twice"));
                 }
                 match (pick.level, power.cost.is_some(), power.levels.len()) {

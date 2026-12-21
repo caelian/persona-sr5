@@ -112,6 +112,16 @@ pub struct PowerPick {
     pub detail: Option<String>,
 }
 
+impl PowerPick {
+    /// Whether both pick the same power and choice, at any level.
+    pub fn same_choice(&self, other: &PowerPick) -> bool {
+        PowerPick {
+            level: other.level,
+            ..self.clone()
+        } == *other
+    }
+}
+
 /// Play level; absent means standard.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize)]
 #[serde(rename_all = "kebab-case")]
