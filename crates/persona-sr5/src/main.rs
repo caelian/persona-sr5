@@ -62,7 +62,17 @@ struct Persona {
     contact_names: Vec<Entity<InputState>>,
     path: Option<PathBuf>,
     dirty: bool,
-    tab: usize,
+    tab: Tab,
+}
+
+/// A tab; its title is the variant name.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Tab {
+    Overview,
+    Attributes,
+    Skills,
+    Contacts,
+    Magic,
 }
 
 impl Persona {
@@ -292,19 +302,30 @@ impl Render for Persona {
                 if character.check(rules).is_empty() {
                     status = Some(status_line(rules, character));
                 }
+                let shown = [
+                    Tab::Overview,
+                    Tab::Attributes,
+                    Tab::Skills,
+                    Tab::Contacts,
+                    Tab::Magic,
+                ];
                 let tabs = TabBar::new("tabs")
-                    .selected_index(self.tab)
-                    .on_click(cx.listener(|this, tab: &usize, _, cx| {
-                        this.tab = *tab;
+                    .selected_index(shown.iter().position(|&t| t == self.tab).unwrap_or(0))
+                    .on_click(cx.listener(move |this, i: &usize, _, cx| {
+                        this.tab = shown[*i];
                         cx.notify();
                     }))
-                    .children(["Overview", "Attributes", "Skills", "Contacts", "Magic"]);
+                    .children(shown.map(|t| format!("{t:?}")));
                 let page = match self.tab {
-                    0 => overview(rules, character, &self.name, cx).into_any_element(),
-                    1 => attributes(rules, character, cx).into_any_element(),
-                    2 => skills(rules, character, &self.knowledge_names, cx).into_any_element(),
-                    3 => contacts(rules, character, &self.contact_names, cx).into_any_element(),
-                    _ => magic(rules, character, cx).into_any_element(),
+                    Tab::Overview => overview(rules, character, &self.name, cx).into_any_element(),
+                    Tab::Attributes => attributes(rules, character, cx).into_any_element(),
+                    Tab::Skills => {
+                        skills(rules, character, &self.knowledge_names, cx).into_any_element()
+                    }
+                    Tab::Contacts => {
+                        contacts(rules, character, &self.contact_names, cx).into_any_element()
+                    }
+                    Tab::Magic => magic(rules, character, cx).into_any_element(),
                 };
                 div()
                     .v_flex()
@@ -424,7 +445,7 @@ fn open_window(
                     contact_names,
                     path: path.flatten(),
                     dirty: false,
-                    tab: 0,
+                    tab: Tab::Overview,
                 }
             });
             let weak = view.downgrade();
