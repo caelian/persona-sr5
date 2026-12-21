@@ -56,7 +56,11 @@ type SharedRules = Arc<Result<Rules, Vec<String>>>;
 struct Persona {
     focus: FocusHandle,
     menu_bar: Entity<AppMenuBar>,
+    /// The rules as written, shared by all windows.
+    base: SharedRules,
+    /// The rules this window plays by: `base` with the `played` choices applied.
     rules: SharedRules,
+    played: BTreeMap<String, String>,
     character: Option<Character>,
     name: Entity<InputState>,
     /// One name input per knowledge pick / contact, in list order.
@@ -235,7 +239,7 @@ impl Persona {
         cx: &mut Context<Self>,
     ) {
         if self.character.is_some() {
-            open_window(cx, self.rules.clone(), Some(Ok((path, character))));
+            open_window(cx, self.base.clone(), Some(Ok((path, character))));
             return;
         }
         self.name.update(cx, |name, cx| {
@@ -245,6 +249,37 @@ impl Persona {
         self.character = Some(character);
         self.path = path;
         cx.notify();
+    }
+
+    /// Plays by the character's rule choices; as written while they don't resolve.
+    fn replay(&mut self, window: &mut Window, cx: &mut App) {
+        let (Ok(base), Some(character)) = (self.base.as_ref(), &self.character) else {
+            return;
+        };
+        let choices = character.rule_choices(base).unwrap_or_default();
+        if choices == self.played {
+            return;
+        }
+        self.rules = if choices.is_empty() {
+            self.base.clone()
+        } else {
+            match base.with_choices(&choices) {
+                Ok(rules) => Arc::new(Ok(rules)),
+                Err(errors) => {
+                    let message = errors
+                        .iter()
+                        .map(ToString::to_string)
+                        .collect::<Vec<_>>()
+                        .join("\n");
+                    // Deferred: the Root is mid-render.
+                    window.defer(cx, move |window, cx| {
+                        window.push_notification(Notification::error(message), cx)
+                    });
+                    self.base.clone()
+                }
+            }
+        };
+        self.played = choices;
     }
 }
 
@@ -289,6 +324,7 @@ impl Render for Persona {
             None => "Persona".to_string(),
         };
         window.set_window_title(&title);
+        self.replay(window, cx);
         let mut status = None;
         let body = match (self.rules.as_ref(), &self.character) {
             (Err(errors), _) => {
@@ -460,7 +496,9 @@ fn open_window(
                 Persona {
                     focus,
                     menu_bar: AppMenuBar::new(cx),
+                    base: rules.clone(),
                     rules,
+                    played: BTreeMap::new(),
                     character,
                     name,
                     knowledge_names,
