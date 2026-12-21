@@ -31,18 +31,7 @@ fn adept_power_effects() {
         ),
     ];
     for (fields, message) in cases {
-        let mut files = data();
-        append(
-            &mut files,
-            "adept-powers.toml",
-            &format!("[[adept-power]]\nid = \"nah\"\ncost = 1\n{fields}\n"),
-        );
-        append(
-            &mut files,
-            "lang/en/adept-powers.toml",
-            "[nah]\nname = \"Nah\"\nsource = { book = \"sr5\" }\n",
-        );
-        assert_error(files, "adept-powers.toml", Some("nah"), message);
+        assert_power_error(&format!("cost = 1\n{fields}"), message);
     }
 }
 

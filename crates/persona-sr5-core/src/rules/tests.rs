@@ -31,6 +31,23 @@ fn assert_error(files: BTreeMap<String, String>, file: &str, id: Option<&str>, m
     );
 }
 
+/// Adds power `nah` with `fields` and asserts loading fails with `message` there.
+#[track_caller]
+fn assert_power_error(fields: &str, message: &str) {
+    let mut files = data();
+    append(
+        &mut files,
+        "adept-powers.toml",
+        &format!("[[adept-power]]\nid = \"nah\"\n{fields}\n"),
+    );
+    append(
+        &mut files,
+        "lang/en/adept-powers.toml",
+        "[nah]\nname = \"Nah\"\nsource = { book = \"sr5\" }\n",
+    );
+    assert_error(files, "adept-powers.toml", Some("nah"), message);
+}
+
 #[track_caller]
 fn find<'a, T: HasId>(entries: &'a [T], id: &str) -> &'a T {
     entries
