@@ -1,0 +1,492 @@
+use super::*;
+
+impl Character {
+    /// Creation limits for every method, the Priority letters and pools, and the
+    /// point-buy budgets.
+    pub fn creation_report(&self, rules: &Rules) -> CreationReport {
+        let mut errors = Vec::new();
+        let mut warnings = Vec::new();
+        let limits = &rules.creation;
+        // Play levels modify the Priority system only (Core p.64, GRW p.100).
+        if matches!(self.creation, Creation::PointBuy { level: Some(_) }) {
+            errors.push("point-buy has no play levels".to_owned());
+        }
+
+        if let Creation::Priority { priorities: p, .. } | Creation::SumToTen { priorities: p, .. } =
+            &self.creation
+        {
+            let letters = [p.metatype, p.attributes, p.magic, p.skills, p.resources];
+            if matches!(self.creation, Creation::Priority { .. }) {
+                // Core p.65 / GRW p.66.
+                let mut seen = BTreeSet::new();
+                let twice: BTreeSet<_> = letters.iter().filter(|l| !seen.insert(*l)).collect();
+                for letter in twice {
+                    errors.push(format!("priority {letter:?}: chosen more than once"));
+                }
+            } else {
+                let cost: u8 = letters
+                    .iter()
+                    .map(|l| rules.priority[l].sum_to_ten_cost)
+                    .sum();
+                let total = limits.sum_to_ten_total;
+                if cost > total {
+                    errors.push(format!(
+                        "Sum to Ten: {cost} points spent, {total} available"
+                    ));
+                } else if cost < total {
+                    warnings.push(format!("Sum to Ten: {} points unspent", total - cost));
+                }
+            }
+            if !rules.priority[&p.metatype]
+                .special_attribute_points
+                .contains_key(&self.metatype)
+            {
+                errors.push(format!(
+                    "metatype `{}`: not available at priority {:?}",
+                    self.metatype, p.metatype
+                ));
+            }
+            let options = &rules.priority[&p.magic].magic;
+            match &self.magic {
+                Some(m)
+                    if rules.magic_types.iter().any(|t| t.id == m.kind)
+                        && !options.contains_key(&m.kind) =>
+                {
+                    errors.push(format!(
+                        "magic type `{}`: not available at priority {:?}",
+                        m.kind, p.magic
+                    ));
+                }
+                None if !options.is_empty() => {
+                    warnings.push(format!(
+                        "magic priority {:?}: no magic type chosen",
+                        p.magic
+                    ));
+                }
+                _ => {}
+            }
+            if let (Some(magic), Some(option)) = (&self.magic, self.magic_option(rules)) {
+                let name = format!("magic type `{}`", magic.kind);
+                let choice = option.free_skills.as_ref();
+                let count = usize::from(choice.map_or(0, |c| c.count));
+                let chosen = magic.free_skills.len();
+                if chosen > count {
+                    errors.push(format!("{name}: {chosen} free skills, at most {count}"));
+                } else if chosen < count {
+                    warnings.push(format!("{name}: {chosen} of {count} free skills chosen"));
+                }
+                for id in &magic.free_skills {
+                    let skill = rules.skills.iter().find(|s| s.id == *id);
+                    if let (Some(c), Some(s)) = (choice, skill)
+                        && !c.allows(s)
+                    {
+                        errors.push(format!("free skill `{id}`: not allowed for {name}"));
+                    }
+                }
+            }
+        }
+
+        if let Some(metatype) = rules.metatypes.iter().find(|m| m.id == self.metatype) {
+            let mut at_max = Vec::new();
+            for (&attribute, &rating) in &self.attributes {
+                if let Some(max) = self.attribute_max(rules, attribute)
+                    && rating > max
+                {
+                    errors.push(format!("{attribute:?}: above maximum {max}"));
+                }
+                // Measured against the metatype maximum: GRW p.101 counts one
+                // above it with Exceptional Attribute as at the maximum too.
+                // Magic and Resonance have none and are exempt (Core p.66 / GRW p.67).
+                if let Some(natural) = metatype.attributes.get(attribute)
+                    && attribute != Attribute::Edge
+                    && rating >= natural.max
+                {
+                    at_max.push(format!("{attribute:?}"));
+                }
+            }
+            if at_max.len() > 1 {
+                errors.push(format!(
+                    "only one physical or mental attribute may be at its natural maximum: {}",
+                    at_max.join(", ")
+                ));
+            }
+        }
+        // GRW p.66 starts at the priority rating, Core p.65 at 0; DE wins.
+        if let Some((attribute, start)) = self.magic_start(rules)
+            && let Some(&rating) = self.attributes.get(&attribute)
+            && rating < start
+        {
+            errors.push(format!("{attribute:?}: below starting rating {start}"));
+        }
+
+        let group_max = limits.active_skill_max;
+        for (id, &rating) in &self.skill_groups {
+            if rating > group_max {
+                errors.push(format!("skill group `{id}`: above {group_max}"));
+            }
+        }
+        for pick in &self.skills {
+            let max = self.skill_max(rules, SkillKey::Active(&pick.id, pick.detail.as_deref()));
+            if pick.rating > max {
+                errors.push(format!("{}: above {max}", pick.label()));
+            }
+            // Core p.89 + p.129 / GRW p.72 + p.129, also for Karma in step seven. RF and
+            // SL-DE are silent, so point-buy follows the general rule (user, 2026-12-19).
+            if pick.specializations.len() + pick.custom_specializations.len() > 1 {
+                errors.push(format!(
+                    "{}: only one specialization at creation",
+                    pick.label()
+                ));
+            }
+        }
+
+        for pick in &self.knowledge {
+            let max = self.skill_max(rules, SkillKey::Knowledge(&pick.name));
+            if pick.rating.is_some_and(|r| r > max) {
+                errors.push(format!("knowledge `{}`: above {max}", pick.name));
+            }
+        }
+
+        // Core p.89 + p.91 / GRW p.75: one free native language, a second with Bilingual.
+        let natives = self.knowledge.iter().filter(|k| k.native).count();
+        let natives_max = usize::from(self.native_languages_max(rules));
+        if natives > natives_max {
+            errors.push(format!(
+                "native languages: {natives}, at most {natives_max}"
+            ));
+        } else if natives == 0 {
+            warnings.push("no native language".to_owned());
+        }
+
+        for pick in &self.qualities {
+            let Some(quality) = rules.qualities.iter().find(|q| q.id == pick.id) else {
+                continue;
+            };
+            if quality
+                .requires
+                .as_ref()
+                .is_some_and(|r| !self.meets(rules, r))
+            {
+                errors.push(format!("quality `{}`: requirements not met", pick.id));
+            }
+            if let (Some(min), Some(key)) = (quality.skill_min, pick.skill_key())
+                && self.rating_of(rules, key) < min
+            {
+                errors.push(format!("quality `{}`: skill rated below {min}", pick.id));
+            }
+        }
+
+        // Magical and Resonance skills per magic type, Core p.69 + p.89 + p.142-143 /
+        // GRW p.70 + p.75 + p.142-143 (rulings A8-A12 in skills.toml).
+        let who = self
+            .magic
+            .as_ref()
+            .map_or("mundanes".to_owned(), |m| m.kind.clone());
+        let unavailable = |s: &Skill| !self.meets_requires(rules, s);
+        for pick in self.skills.iter().filter(|p| p.rating > 0) {
+            let Some(s) = rules.skills.iter().find(|s| s.id == pick.id) else {
+                continue;
+            };
+            if unavailable(s) {
+                errors.push(format!("{}: not available to {who}", pick.label()));
+            } else if let Some(q) = self.forbidden_by(rules, s) {
+                errors.push(format!("{}: ruled out by `{q}`", pick.label()));
+            }
+        }
+        for (id, _) in self.skill_groups.iter().filter(|&(_, &r)| r > 0) {
+            if rules.members(id).any(unavailable) {
+                errors.push(format!("skill group `{id}`: not available to {who}"));
+            }
+        }
+        for g in &rules.skill_groups {
+            if self.group_rating(rules, &g.id) > 0
+                && let Some(q) = self.group_forbidden_by(rules, &g.id)
+            {
+                errors.push(format!("skill group `{}`: ruled out by `{q}`", g.id));
+            }
+        }
+        // Core p.81 / GRW p.92: never a group the character could not use anyway.
+        for pick in &self.qualities {
+            if let Some(g) = &pick.group
+                && rules.members(g).any(unavailable)
+            {
+                errors.push(format!(
+                    "quality `{}`: skill group `{g}` not available to {who}",
+                    pick.id
+                ));
+            }
+        }
+        // Ruling (user): Codeslinger and Codeblock only on actions the character can take.
+        for id in self
+            .qualities
+            .iter()
+            .filter_map(|p| p.matrix_action.as_ref())
+        {
+            let test = rules.matrix_actions.iter().find(|a| a.id == *id);
+            if let Some(t) = test.and_then(|a| a.test.as_ref())
+                && !self.attributes.contains_key(&t.attribute)
+            {
+                errors.push(format!("matrix action `{id}`: not available to {who}"));
+            }
+        }
+        if let Some(magic) = &self.magic {
+            // Ruling (user): each list needs the skill that uses it.
+            let lists = [
+                ("spells", magic.spells.len(), "spellcasting"),
+                ("preparations", magic.preparations.len(), "alchemy"),
+                ("rituals", magic.rituals.len(), "ritual-spellcasting"),
+            ];
+            for (list, count, skill) in lists {
+                if count > 0 && !self.skill_id_available(rules, skill) {
+                    errors.push(format!("{list}: skill `{skill}` not available to {who}"));
+                }
+            }
+            let learned = self.formulae();
+            let (free, max) = self.formula_limits(rules);
+            if learned > max {
+                errors.push(format!(
+                    "spells, rituals and preparations: {learned}, at most {max}"
+                ));
+            }
+            if learned < free {
+                warnings.push(format!("{learned} of {free} free spells chosen"));
+            }
+
+            let magic_rating = self.attributes.get(&Attribute::Magic).copied().unwrap_or(0);
+            if !magic.powers.is_empty() && !matches!(magic.kind.as_str(), ADEPT | MYSTIC_ADEPT) {
+                errors.push(format!("adept powers: not available to {who}"));
+            }
+            match magic.power_points {
+                Some(_) if magic.kind != MYSTIC_ADEPT => {
+                    errors.push("power-points: only mystic adepts buy Power Points".to_owned())
+                }
+                Some(points) if points > magic_rating => errors.push(format!(
+                    "power points: {points}, at most Magic {magic_rating}"
+                )),
+                _ => {}
+            }
+            for pick in &magic.powers {
+                let Some(level) = pick.level else { continue };
+                if level > magic_rating {
+                    errors.push(format!(
+                        "power `{}`: level {level}, at most Magic {magic_rating}",
+                        pick.id
+                    ));
+                }
+                // Core p.309 / GRW p.311; the rating is the natural one (ruling Q3, user).
+                if let ("improved-ability", Some(id)) = (pick.id.as_str(), &pick.skill) {
+                    let rating = self.skill_rating(rules, id, pick.detail.as_deref());
+                    let max = rating.div_ceil(2);
+                    if level > max {
+                        errors.push(format!(
+                            "power `improved-ability`: level {level}, at most {max} for `{id}` rated {rating}"
+                        ));
+                    }
+                }
+            }
+            let (spent, available) = self.power_points(rules);
+            if spent > available {
+                errors.push(format!(
+                    "Power Points: {spent} spent, {available} available"
+                ));
+            } else if spent < available {
+                warnings.push(format!("Power Points: {} unspent", available - spent));
+            }
+        }
+
+        for c in &self.contacts {
+            if u16::from(c.connection) + u16::from(c.loyalty) > limits.contact_karma_max {
+                errors.push(format!(
+                    "contact `{}`: more than {} Karma",
+                    c.name, limits.contact_karma_max
+                ));
+            }
+        }
+
+        let karma = self.karma(rules);
+        for (kind, spent, max) in [
+            (
+                "positive",
+                karma.positive_qualities,
+                limits.positive_quality_karma_max,
+            ),
+            (
+                "negative",
+                karma.negative_qualities,
+                limits.negative_quality_karma_max,
+            ),
+        ] {
+            if spent > u32::from(max) {
+                errors.push(format!("{kind} qualities: {spent} Karma, at most {max}"));
+            }
+        }
+
+        for Pool {
+            name,
+            used,
+            available,
+            exact,
+        } in self.pools(rules)
+        {
+            if used > available || (exact && used < available) {
+                errors.push(format!("{name}: {used} spent, {available} available"));
+            } else if used < available {
+                warnings.push(format!("{name}: {} unspent", available - used));
+            }
+        }
+
+        // Core p.88: group points can't raise single skills, nor skill points a
+        // bought group; it can only be broken with Karma in step seven. The free
+        // aspect group counts as bought (ruling, user 2026-12-19).
+        if matches!(
+            self.creation,
+            Creation::Priority { .. } | Creation::SumToTen { .. }
+        ) {
+            for pick in &self.skills {
+                let group = rules
+                    .skills
+                    .iter()
+                    .find(|s| s.id == pick.id)
+                    .and_then(|s| s.group.as_ref())
+                    .filter(|g| self.group_rating(rules, g) > 0);
+                if let Some(group) = group
+                    && (pick.points > 0 || pick.specialization_points > 0)
+                {
+                    errors.push(format!(
+                        "{}: points can't raise the bought group `{group}`",
+                        pick.label()
+                    ));
+                }
+            }
+        }
+
+        let level = self.level_rules(rules);
+        let (spent, budget) = self.karma_budget(rules);
+        let unspent = budget - spent;
+        if unspent < 0 {
+            errors.push(format!("Karma: {spent} spent, {budget} available"));
+        }
+        match level {
+            // RF p.65 / SL-DE p.149: none carries over.
+            None if unspent > 0 => {
+                warnings.push(format!("Karma: {unspent} unspent, lost after creation"));
+            }
+            Some(level) => {
+                let carry = i64::from(limits.karma_carry_over_max);
+                if unspent > carry {
+                    warnings.push(format!("Karma: {unspent} unspent, only {carry} carry over"));
+                }
+                let pool = budget + i64::from(karma.negative_qualities)
+                    - i64::from(karma.positive_qualities);
+                if pool > i64::from(level.karma_pool_max) {
+                    errors.push(format!(
+                        "Karma pool: {pool}, at most {} (starting + negative - positive qualities)",
+                        level.karma_pool_max
+                    ));
+                }
+            }
+            None => {}
+        }
+        CreationReport { errors, warnings }
+    }
+
+    /// Creation points used and available: the Priority/Sum to Ten pools, then
+    /// the free knowledge points (every method).
+    pub fn pools(&self, rules: &Rules) -> Vec<Pool> {
+        let a = |attribute| u32::from(self.attributes.get(&attribute).copied().unwrap_or(0));
+        let free = (a(Attribute::Intuition) + a(Attribute::Logic))
+            * u32::from(rules.creation.knowledge_points_per_attribute);
+        let knowledge: u32 = self.knowledge.iter().map(|k| u32::from(k.points)).sum();
+        let mut knowledge_used = knowledge;
+        let mut pools = Vec::new();
+
+        if let Creation::Priority { priorities: p, .. } | Creation::SumToTen { priorities: p, .. } =
+            &self.creation
+        {
+            let attribute_points = |special: bool| -> u32 {
+                self.attribute_points
+                    .iter()
+                    .filter(|(a, _)| {
+                        matches!(a, Attribute::Edge | Attribute::Magic | Attribute::Resonance)
+                            == special
+                    })
+                    .map(|(_, &n)| u32::from(n))
+                    .sum()
+            };
+            // Core p.66 / GRW p.67: unspent special attribute points disappear.
+            if let Some(&available) = rules.priority[&p.metatype]
+                .special_attribute_points
+                .get(&self.metatype)
+            {
+                pools.push(Pool {
+                    name: "special attribute points",
+                    used: attribute_points(true),
+                    available: u32::from(available),
+                    exact: false,
+                });
+            }
+            // Core p.88: knowledge beyond the free points costs skill points.
+            knowledge_used = knowledge.min(free);
+            let skill_points = knowledge - knowledge_used
+                + self
+                    .skills
+                    .iter()
+                    .map(|pick| {
+                        let factor = self.skill_cost(rules, &pick.id).points;
+                        u32::from(pick.points) * factor + u32::from(pick.specialization_points)
+                    })
+                    .sum::<u32>();
+            // Core p.66 / p.88, GRW p.67: every point must be spent.
+            let row = &rules.priority;
+            for (name, used, available) in [
+                (
+                    "attribute points",
+                    attribute_points(false),
+                    row[&p.attributes].attribute_points,
+                ),
+                ("skill points", skill_points, row[&p.skills].skill_points),
+                (
+                    "skill group points",
+                    self.skill_groups
+                        .iter()
+                        .map(|(g, &r)| {
+                            u32::from(r.saturating_sub(self.free_group_rating(rules, g)))
+                        })
+                        .sum(),
+                    row[&p.skills].skill_group_points,
+                ),
+            ] {
+                pools.push(Pool {
+                    name,
+                    used,
+                    available: u32::from(available),
+                    exact: true,
+                });
+            }
+        }
+
+        pools.push(Pool {
+            name: "free knowledge points",
+            used: knowledge_used,
+            available: free,
+            exact: false,
+        });
+        pools
+    }
+}
+
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct CreationReport {
+    pub errors: Vec<String>,
+    /// Legal, but probably not what the player wants.
+    pub warnings: Vec<String>,
+}
+
+/// Points over `available` are an error; under it a warning, or an error if `exact`.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Pool {
+    pub name: &'static str,
+    pub used: u32,
+    pub available: u32,
+    pub exact: bool,
+}

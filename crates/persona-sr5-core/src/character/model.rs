@@ -1,0 +1,281 @@
+use super::*;
+
+#[derive(Debug, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub struct Character {
+    pub name: String,
+    pub metatype: String,
+    pub creation: Creation,
+    /// The pick from the "Magic or Resonance" column, technomancers included;
+    /// absent for a mundane character.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub magic: Option<Magic>,
+    /// Final natural ratings.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub attributes: BTreeMap<Attribute, u8>,
+    /// Ranks above the metatype minimum bought with attribute (or special attribute) points.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub attribute_points: BTreeMap<Attribute, u8>,
+    /// Group ratings bought with skill group points.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub skill_groups: BTreeMap<String, u8>,
+    #[serde(default, rename = "skill", skip_serializing_if = "Vec::is_empty")]
+    pub skills: Vec<SkillPick>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub knowledge: Vec<KnowledgePick>,
+    #[serde(default, rename = "contact", skip_serializing_if = "Vec::is_empty")]
+    pub contacts: Vec<Contact>,
+    #[serde(default, rename = "quality", skip_serializing_if = "Vec::is_empty")]
+    pub qualities: Vec<QualityPick>,
+}
+
+#[derive(Debug, PartialEq, Deserialize, Serialize)]
+#[serde(tag = "method", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Creation {
+    PointBuy {
+        /// Rejected by `creation_report`; kept for a house-rules overlay.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        level: Option<Level>,
+    },
+    Priority {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        level: Option<Level>,
+        priorities: Priorities,
+    },
+    SumToTen {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        level: Option<Level>,
+        priorities: Priorities,
+    },
+}
+
+#[derive(Debug, Default, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub struct Magic {
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// The skill group an aspected magician uses; at Priority also the free
+    /// skill group, at the option's rating.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub aspect: Option<String>,
+    /// Skill ids the Priority option gives at its rating; each needs one
+    /// `[[skill]]` entry, whose rating may go higher.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub free_skills: Vec<String>,
+    /// Power Points a mystic adept buys with Karma.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub power_points: Option<u8>,
+    #[serde(default, rename = "spell", skip_serializing_if = "Vec::is_empty")]
+    pub spells: Vec<Formula>,
+    /// Alchemical versions, learned apart from the spells (Core p.305 / GRW p.304).
+    #[serde(default, rename = "preparation", skip_serializing_if = "Vec::is_empty")]
+    pub preparations: Vec<Formula>,
+    #[serde(default, rename = "ritual", skip_serializing_if = "Vec::is_empty")]
+    pub rituals: Vec<RitualPick>,
+    #[serde(default, rename = "power", skip_serializing_if = "Vec::is_empty")]
+    pub powers: Vec<PowerPick>,
+}
+
+/// A learned spell; `attribute` or `detail` names the version for spells
+/// that have one.
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub struct Formula {
+    pub id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attribute: Option<Attribute>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub detail: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct RitualPick {
+    pub id: String,
+}
+
+/// An adept power; the choice field matches the power's `choice`, `detail`
+/// also names an exotic skill.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub struct PowerPick {
+    pub id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub level: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attribute: Option<Attribute>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skill: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub limit: Option<Limit>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub detail: Option<String>,
+}
+
+/// Play level; absent means standard.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Level {
+    Street,
+    Standard,
+    Prime,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Priorities {
+    pub metatype: Priority,
+    pub attributes: Priority,
+    pub magic: Priority,
+    pub skills: Priority,
+    pub resources: Priority,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize)]
+pub enum Priority {
+    A,
+    B,
+    C,
+    D,
+    E,
+}
+
+/// A skill's total rating; ranks not from `points` are bought with Karma.
+#[derive(Debug, Default, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub struct SkillPick {
+    pub id: String,
+    /// What a "(specific)" skill applies to, e.g. the exotic weapon.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub detail: Option<String>,
+    pub rating: u8,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub points: u8,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub specializations: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub custom_specializations: Vec<String>,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub specialization_points: u8,
+}
+
+#[derive(Debug, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub struct KnowledgePick {
+    pub name: String,
+    pub kind: KnowledgeKind,
+    /// Absent for a native language.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rating: Option<u8>,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub points: u8,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub native: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum KnowledgeKind {
+    Street,
+    Academic,
+    Professional,
+    Interest,
+    Language,
+}
+
+#[derive(Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Contact {
+    pub name: String,
+    pub connection: u8,
+    pub loyalty: u8,
+}
+
+#[derive(Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct QualityPick {
+    pub id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rating: Option<u8>,
+    /// Karma part name -> the chosen option id.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub parts: BTreeMap<String, String>,
+    /// The pick for a `choose` effect.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attribute: Option<Attribute>,
+    /// Levels per limit for a `chosen` limit effect, adding up to the rating.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub limits: BTreeMap<Limit, u8>,
+    /// The active skill a quality's `chosen` skill effects apply to; `detail` names
+    /// the specific skill for exotic ones.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skill: Option<String>,
+    /// The knowledge or language skill, by name, instead of `skill`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub knowledge: Option<String>,
+    /// The skill group a quality's `chosen` group effects apply to.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub group: Option<String>,
+    /// The Matrix action a quality's `chosen` action effects apply to.
+    #[serde(
+        default,
+        rename = "matrix-action",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub matrix_action: Option<String>,
+    /// Free text for picks the data does not type yet, e.g. an allergen.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub detail: Option<String>,
+}
+
+/// An active skill with its exotic detail, or a knowledge or language skill by name.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SkillKey<'a> {
+    Active(&'a str, Option<&'a str>),
+    Knowledge(&'a str),
+}
+
+impl QualityPick {
+    /// The skill the pick names, if any.
+    pub fn skill_key(&self) -> Option<SkillKey<'_>> {
+        match (&self.skill, &self.knowledge) {
+            (Some(id), _) => Some(SkillKey::Active(id, self.detail.as_deref())),
+            (None, Some(name)) => Some(SkillKey::Knowledge(name)),
+            (None, None) => None,
+        }
+    }
+}
+
+impl SkillPick {
+    pub(super) fn label(&self) -> String {
+        match &self.detail {
+            Some(detail) => format!("skill `{}` ({detail})", self.id),
+            None => format!("skill `{}`", self.id),
+        }
+    }
+}
+
+fn is_zero(n: &u8) -> bool {
+    *n == 0
+}
+
+pub const LETTERS: [Priority; 5] = [
+    Priority::A,
+    Priority::B,
+    Priority::C,
+    Priority::D,
+    Priority::E,
+];
+
+/// The attributes every metatype rates.
+pub const NATURAL: [Attribute; 9] = [
+    Attribute::Body,
+    Attribute::Agility,
+    Attribute::Reaction,
+    Attribute::Strength,
+    Attribute::Willpower,
+    Attribute::Logic,
+    Attribute::Intuition,
+    Attribute::Charisma,
+    Attribute::Edge,
+];

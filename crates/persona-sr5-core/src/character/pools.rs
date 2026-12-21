@@ -1,0 +1,360 @@
+use super::*;
+
+impl Character {
+    /// `base` plus the `modify` effects on `wanted`.
+    pub(super) fn stat(&self, rules: &Rules, base: u8, wanted: Stat) -> u8 {
+        let bonus = self.modifier(rules, |stat, pick| match (stat, &wanted) {
+            (Stat::Limit(LimitRef::Chosen), Stat::Limit(LimitRef::Fixed(limit))) => {
+                i32::from(pick.limit_share(*limit))
+            }
+            _ => i32::from(*stat == wanted),
+        });
+        (i32::from(base) + bonus).clamp(0, 255) as u8
+    }
+
+    /// Sum of the `modify` effects, each times how often its stat `applies` for the pick.
+    pub(super) fn modifier(&self, rules: &Rules, applies: impl Fn(&Stat, Source) -> i32) -> i32 {
+        let mut bonus = 0;
+        self.each_effect(rules, |effect, pick| {
+            if let Effect::Modify { stat, by } = effect {
+                bonus += applies(stat, pick) * amount(by, pick);
+            }
+        });
+        bonus
+    }
+
+    /// Visits the effects other than `grant` and `choose` of the metatype, the
+    /// picked and granted qualities and the adept powers, with their source.
+    pub(super) fn each_effect<'a>(
+        &'a self,
+        rules: &'a Rules,
+        mut visit: impl FnMut(&'a Effect, Source<'a>),
+    ) {
+        let quality = |id: &str| rules.qualities.iter().find(|q| q.id == id);
+        let mut pending: Vec<(&[Effect], Source)> = rules
+            .metatypes
+            .iter()
+            .filter(|m| m.id == self.metatype)
+            .map(|m| (m.effects.as_slice(), Source::Granted))
+            .collect();
+        for pick in &self.qualities {
+            if let Some(q) = quality(&pick.id) {
+                pending.push((&q.effects, Source::Quality(pick)));
+            }
+        }
+        for pick in self.magic.iter().flat_map(|m| &m.powers) {
+            if let Some(p) = rules.adept_powers.iter().find(|p| p.id == pick.id) {
+                pending.push((&p.effects, Source::Power(pick)));
+            }
+        }
+        let mut granted = BTreeSet::new();
+        while let Some((effects, pick)) = pending.pop() {
+            for effect in effects {
+                match effect {
+                    Effect::Grant { quality: id } => {
+                        if let Some(q) = quality(id).filter(|_| granted.insert(id)) {
+                            pending.push((&q.effects, Source::Granted));
+                        }
+                    }
+                    Effect::Choose { then, .. } => pending.push((then, pick)),
+                    Effect::Modify { .. }
+                    | Effect::Dice { .. }
+                    | Effect::Threshold { .. }
+                    | Effect::Glitch { .. }
+                    | Effect::Unaware(_)
+                    | Effect::ForbidSkills(_)
+                    | Effect::ForbidGroups(_)
+                    | Effect::Cost { .. } => visit(effect, pick),
+                }
+            }
+        }
+    }
+
+    /// The skill's dice from natural ratings and effects. Untrained, it defaults to
+    /// the attribute - 1 (Core p.130, GRW p.55); `None` for an unknown skill or one
+    /// that cannot be defaulted.
+    pub fn dice_pool(&self, rules: &Rules, skill: &str, detail: Option<&str>) -> Option<DicePool> {
+        let s = rules.skills.iter().find(|s| s.id == skill)?;
+        self.skill_pool(rules, s, detail, s.attribute, None)
+    }
+
+    /// The Matrix action's test (Core p.237, GRW p.234); `None` for an unknown action,
+    /// one without a test, or one whose skill can't be defaulted. Ruling (user): without
+    /// a Resonance attribute there is no Erase Matrix Signature.
+    pub fn matrix_pool(&self, rules: &Rules, action: &str) -> Option<DicePool> {
+        let a = rules.matrix_actions.iter().find(|a| a.id == action)?;
+        let test = a.test.as_ref()?;
+        self.attributes.get(&test.attribute)?;
+        let s = rules.skills.iter().find(|s| s.id == test.skill)?;
+        self.skill_pool(rules, s, None, test.attribute, Some(action))
+    }
+
+    /// The skill with `attribute`, which may differ from its linked one, as the test of
+    /// `action` if given.
+    fn skill_pool(
+        &self,
+        rules: &Rules,
+        s: &Skill,
+        detail: Option<&str>,
+        attribute: Attribute,
+        action: Option<&str>,
+    ) -> Option<DicePool> {
+        let value = i32::from(self.attribute(attribute));
+        let base = match self.skill_rating(rules, &s.id, detail) {
+            0 if s.defaultable && !self.unaware(rules, s) => value - 1,
+            0 => return None,
+            rating => i32::from(rating) + value,
+        };
+        let key = SkillKey::Active(&s.id, detail);
+        Some(self.pool(rules, base, |target, pick| match target {
+            PoolTarget::Skill(SkillRef::Id(id)) => *id == s.id,
+            PoolTarget::Skill(SkillRef::Chosen) => pick.skill_key() == Some(key),
+            PoolTarget::Attribute(a) => *a == attribute,
+            PoolTarget::Attributes(kind) => kind.attributes().contains(&attribute),
+            PoolTarget::Category(c) => *c == s.category,
+            PoolTarget::MatrixAction(SkillRef::Id(id)) => action == Some(id.as_str()),
+            PoolTarget::MatrixAction(SkillRef::Chosen) => {
+                action.is_some() && pick.matrix_action() == action
+            }
+            PoolTarget::Test(_) => false,
+        }))
+    }
+
+    pub fn test_pool(&self, rules: &Rules, test: Test) -> DicePool {
+        let attributes = test.attributes();
+        let mut base = attributes
+            .iter()
+            .map(|a| i32::from(self.attribute(*a)))
+            .sum();
+        // ponytail: no protective gear for Toxin Resistance until stage 9.
+        if test == Test::DamageResistance {
+            base += i32::from(self.armor(rules));
+        }
+        self.pool(rules, base, |target, _| match target {
+            PoolTarget::Skill(_) | PoolTarget::Category(_) | PoolTarget::MatrixAction(_) => false,
+            PoolTarget::Attribute(a) => attributes.contains(a),
+            PoolTarget::Attributes(kind) => {
+                attributes.iter().any(|a| kind.attributes().contains(a))
+            }
+            PoolTarget::Test(t) => *t == test,
+        })
+    }
+
+    fn pool(
+        &self,
+        rules: &Rules,
+        base: i32,
+        applies: impl Fn(&PoolTarget, Source) -> bool,
+    ) -> DicePool {
+        let mut pool = DicePool {
+            base,
+            modifier: 0,
+            conditional: Vec::new(),
+            threshold: Vec::new(),
+            glitch: Vec::new(),
+        };
+        self.each_effect(rules, |effect, pick| {
+            let (target, by, when, list) = match effect {
+                Effect::Dice {
+                    pool: Some(target),
+                    by,
+                    when,
+                } => (target, by, when, None),
+                Effect::Threshold { pool: t, by, when } => (t, by, when, Some(&mut pool.threshold)),
+                Effect::Glitch { pool: t, by, when } => (t, by, when, Some(&mut pool.glitch)),
+                _ => return,
+            };
+            let n = amount(by, pick);
+            // 0 = a karma part option the effect leaves out.
+            if n == 0 || !applies(target, pick) {
+                return;
+            }
+            match (list, when) {
+                (Some(list), when) => list.push((when.clone(), n)),
+                (None, Some(condition)) => pool.conditional.push((condition.clone(), n)),
+                (None, None) => pool.modifier += n,
+            }
+        });
+        pool
+    }
+
+    /// Dice for the tests a condition describes rather than a pool: condition id and dice.
+    pub fn situational_dice(&self, rules: &Rules) -> Vec<(String, i32)> {
+        let mut dice = Vec::new();
+        self.each_effect(rules, |effect, pick| {
+            if let Effect::Dice {
+                pool: None,
+                by,
+                when: Some(condition),
+            } = effect
+                && let n = amount(by, pick)
+                && n != 0
+            {
+                dice.push((condition.clone(), n));
+            }
+        });
+        dice
+    }
+
+    fn armor(&self, rules: &Rules) -> u8 {
+        // ponytail: natural armor only; worn armor joins in stage 9.
+        self.stat(rules, 0, Stat::Armor)
+    }
+
+    pub(super) fn attribute(&self, attribute: Attribute) -> u8 {
+        self.attributes.get(&attribute).copied().unwrap_or(0)
+    }
+
+    /// Core p.101, p.162 and p.169, from the final natural ratings and the
+    /// metatype and quality effects. Test pools are [`Self::test_pool`].
+    pub fn derived(&self, rules: &Rules) -> Derived {
+        let a = |attribute| self.attribute(attribute);
+        let stat = |base, wanted| self.stat(rules, base, wanted);
+        let limit = |base, limit| stat(base, Stat::Limit(LimitRef::Fixed(limit)));
+        let (bod, rea, str, wil) = (
+            a(Attribute::Body),
+            a(Attribute::Reaction),
+            a(Attribute::Strength),
+            a(Attribute::Willpower),
+        );
+        let (log, int, cha) = (
+            a(Attribute::Logic),
+            a(Attribute::Intuition),
+            a(Attribute::Charisma),
+        );
+        // ponytail: Essence fixed at 6 until augmentations; it is fractional then.
+        let essence = 6;
+        Derived {
+            initiative: Initiative {
+                base: int + rea,
+                dice: 1,
+            },
+            astral_initiative: Initiative {
+                base: int * 2,
+                dice: 2,
+            },
+            physical_limit: limit((str * 2 + bod + rea).div_ceil(3), Limit::Physical),
+            mental_limit: limit((log * 2 + int + wil).div_ceil(3), Limit::Mental),
+            social_limit: limit((cha * 2 + wil + essence).div_ceil(3), Limit::Social),
+            physical_monitor: bod.div_ceil(2) + 8,
+            stun_monitor: wil.div_ceil(2) + 8,
+            overflow: stat(bod, Stat::Overflow),
+            lift: u16::from(str) * 15,
+            carry: u16::from(str) * 10,
+            walk: a(Attribute::Agility) * 2,
+            run: a(Attribute::Agility) * 4,
+            armor: self.armor(rules),
+            reach: stat(0, Stat::Reach),
+            biofeedback_filtering: stat(0, Stat::BiofeedbackFiltering),
+            wound_interval: stat(3, Stat::WoundInterval),
+            wound_boxes_ignored: stat(0, Stat::WoundBoxesIgnored),
+            notoriety: stat(0, Stat::Notoriety),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Derived {
+    /// Also the Matrix AR initiative.
+    pub initiative: Initiative,
+    pub astral_initiative: Initiative,
+    pub physical_limit: u8,
+    pub mental_limit: u8,
+    pub social_limit: u8,
+    pub physical_monitor: u8,
+    pub stun_monitor: u8,
+    pub overflow: u8,
+    /// Kilograms without a test.
+    pub lift: u16,
+    pub carry: u16,
+    /// Meters per Combat Turn; the Sprint bonus is `Metatype::sprint_per_hit`.
+    pub walk: u8,
+    pub run: u8,
+    pub armor: u8,
+    pub reach: u8,
+    pub biofeedback_filtering: u8,
+    /// Damage boxes per -1 wound modifier.
+    pub wound_interval: u8,
+    /// Damage boxes not counted for wound modifiers.
+    pub wound_boxes_ignored: u8,
+    pub notoriety: u8,
+}
+
+/// A test's dice before situational modifiers.
+#[derive(Debug, PartialEq, Eq)]
+pub struct DicePool {
+    pub base: i32,
+    /// Unconditional effects.
+    pub modifier: i32,
+    /// Condition id and dice; listed, not added, as only the table knows if it applies.
+    pub conditional: Vec<(String, i32)>,
+    /// Threshold changes, each with its condition if it has one.
+    pub threshold: Vec<(Option<String>, i32)>,
+    /// Changes to the 1s needed to glitch, each with its condition if it has one.
+    pub glitch: Vec<(Option<String>, i32)>,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Initiative {
+    pub base: u8,
+    /// Number of D6 added.
+    pub dice: u8,
+}
+
+/// Where an effect comes from: the metatype or a granted quality, a quality pick,
+/// or an adept power pick.
+#[derive(Debug, Clone, Copy)]
+pub(super) enum Source<'a> {
+    Granted,
+    Quality(&'a QualityPick),
+    Power(&'a PowerPick),
+}
+
+impl<'a> Source<'a> {
+    pub(super) fn name(self) -> &'a str {
+        match self {
+            Source::Granted => "a granted quality",
+            Source::Quality(p) => &p.id,
+            Source::Power(p) => &p.id,
+        }
+    }
+
+    pub(super) fn skill_key(self) -> Option<SkillKey<'a>> {
+        match self {
+            Source::Granted => None,
+            Source::Quality(p) => p.skill_key(),
+            Source::Power(p) => Some(SkillKey::Active(p.skill.as_deref()?, p.detail.as_deref())),
+        }
+    }
+
+    pub(super) fn attribute(self) -> Option<Attribute> {
+        match self {
+            Source::Granted => None,
+            Source::Quality(p) => p.attribute,
+            Source::Power(p) => p.attribute,
+        }
+    }
+
+    /// Levels of a `chosen` limit effect that go to `limit`.
+    fn limit_share(self, limit: Limit) -> u8 {
+        match self {
+            Source::Granted => 0,
+            Source::Quality(p) => p.limits.get(&limit).copied().unwrap_or(0),
+            Source::Power(p) => u8::from(p.limit == Some(limit)),
+        }
+    }
+
+    fn matrix_action(self) -> Option<&'a str> {
+        match self {
+            Source::Quality(p) => p.matrix_action.as_deref(),
+            Source::Granted | Source::Power(_) => None,
+        }
+    }
+
+    pub(super) fn group(self) -> Option<&'a str> {
+        match self {
+            Source::Quality(p) => p.group.as_deref(),
+            Source::Granted | Source::Power(_) => None,
+        }
+    }
+}

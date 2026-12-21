@@ -1,0 +1,433 @@
+use super::*;
+
+impl Character {
+    /// Karma spent and available. Contacts cost only beyond the free Charisma
+    /// allowance; negative qualities give Karma back.
+    pub fn karma_budget(&self, rules: &Rules) -> (i64, i64) {
+        let karma = self.karma(rules);
+        let (budget, contact_rate) = match self.level_rules(rules) {
+            None => (
+                rules.point_buy.starting_karma,
+                rules.point_buy.contact_karma_per_charisma,
+            ),
+            Some(level) => (level.starting_karma, level.contact_karma_per_charisma),
+        };
+        let charisma = self.attributes.get(&Attribute::Charisma).copied();
+        let free_contacts = u32::from(charisma.unwrap_or(0)) * u32::from(contact_rate);
+        // ponytail: gear Karma joins the sum in stage 9.
+        let spent = i64::from(
+            karma.metatype
+                + karma.magic_type
+                + karma.attributes
+                + karma.spells
+                + karma.power_points
+                + karma.active_skills
+                + karma.specializations
+                + karma.knowledge
+                + karma.contacts.saturating_sub(free_contacts)
+                + karma.positive_qualities,
+        ) - i64::from(karma.negative_qualities);
+        (spent, i64::from(budget))
+    }
+
+    /// Knapsack items for attribute points: option `p` puts `p` points on the
+    /// lowest ranks above the metatype minimum.
+    pub(super) fn attribute_items(
+        &self,
+        rules: &Rules,
+        attributes: &[Attribute],
+    ) -> Vec<Vec<(usize, u32)>> {
+        let metatype = rules.metatypes.iter().find(|m| m.id == self.metatype);
+        attributes
+            .iter()
+            .map(|&a| {
+                let min = metatype
+                    .and_then(|m| m.attributes.get(a))
+                    .map_or(0, |r| r.min);
+                let rating = self.attributes.get(&a).copied().unwrap_or(0).max(min);
+                (0..=rating - min)
+                    .map(|p| {
+                        (
+                            usize::from(p),
+                            steps(min, min + p, rules.point_buy.attribute),
+                        )
+                    })
+                    .collect()
+            })
+            .collect()
+    }
+
+    /// Skill and group points placed to save the most Karma at Priority rates.
+    /// A group is bought at its lowest member's rating, only when every member is listed.
+    /// `free` is the aspect group the magic priority gives, with its rating.
+    pub(super) fn skill_plan(
+        &self,
+        rules: &Rules,
+        points: u16,
+        group_points: u16,
+        free: Option<(&str, u8)>,
+    ) -> SkillPlan {
+        let rate = rules.point_buy.active_skill;
+        let free_rating = |g: &str| free.filter(|&(f, _)| f == g).map_or(0, |(_, r)| r);
+        let candidates: Vec<(&str, u8)> = rules
+            .skill_groups
+            .iter()
+            .filter_map(|g| {
+                let ratings: Option<Vec<u8>> = rules
+                    .members(&g.id)
+                    .map(|s| {
+                        let pick = self
+                            .skills
+                            .iter()
+                            .find(|p| p.id == s.id && p.detail.is_none());
+                        pick.map(|p| p.rating)
+                    })
+                    .collect();
+                let lowest = ratings?.into_iter().min()?;
+                (lowest > free_rating(&g.id) && self.group_available(rules, &g.id))
+                    .then_some((g.id.as_str(), lowest))
+            })
+            .collect();
+        let group_of = |pick: &SkillPick| {
+            let skill = rules.skills.iter().find(|s| s.id == pick.id)?;
+            skill.group.as_deref().filter(|_| pick.detail.is_none())
+        };
+
+        // ponytail: every subset of complete groups, 2^n; fine while n stays small.
+        let mut best = SkillPlan::default();
+        for mask in 0..1u32 << candidates.len() {
+            let bought: Vec<(&str, u8)> = (0..candidates.len())
+                .filter(|i| mask & 1 << i != 0)
+                .map(|i| candidates[i])
+                .collect();
+            let cost: u16 = bought
+                .iter()
+                .map(|&(g, r)| u16::from(r - free_rating(g)))
+                .sum();
+            if cost > group_points {
+                continue;
+            }
+            let mut value = 0;
+            let items: Vec<Vec<(usize, u32)>> = self
+                .skills
+                .iter()
+                .map(|pick| {
+                    let cost = self.skill_cost(rules, &pick.id);
+                    // Members of a bought or free group take no points (Core p.88, ruling A7).
+                    if let Some(g) = group_of(pick) {
+                        let bought = bought.iter().find(|&&(b, _)| b == g).map(|&(_, r)| r);
+                        let base = bought.unwrap_or(free_rating(g));
+                        if base > 0 {
+                            value += cost.karma * steps(0, base, rate);
+                            return vec![(0, 0)];
+                        }
+                    }
+                    let specs = pick.specializations.len() + pick.custom_specializations.len();
+                    (0..=pick.rating)
+                        .flat_map(|p| {
+                            (0..=specs).map(move |q| {
+                                let karma = cost.karma * steps(0, p, rate)
+                                    + q as u32
+                                        * u32::from(rules.point_buy.specialization)
+                                        * cost.specializations;
+                                (usize::from(p) * cost.points as usize + q, karma)
+                            })
+                        })
+                        .collect()
+                })
+                .collect();
+            let (covered, options) = knapsack(&items, usize::from(points));
+            if mask == 0 || value + covered > best.value {
+                best = SkillPlan {
+                    value: value + covered,
+                    groups: bought.iter().map(|&(g, r)| (g.to_string(), r)).collect(),
+                    points: self
+                        .skills
+                        .iter()
+                        .zip(options)
+                        .map(|(pick, o)| {
+                            let specs =
+                                pick.specializations.len() + pick.custom_specializations.len() + 1;
+                            ((o / specs) as u8, (o % specs) as u8)
+                        })
+                        .collect(),
+                };
+            }
+        }
+        best
+    }
+
+    /// Karma per line at the advancement rates (Core p.103-107). Ranks from points
+    /// are free and come first. Unknown ids cost nothing; run `check` first.
+    pub fn karma(&self, rules: &Rules) -> Karma {
+        let rates = &rules.point_buy;
+        let point_buy = matches!(self.creation, Creation::PointBuy { .. });
+        let mut karma = Karma::default();
+        if point_buy {
+            karma.metatype = rates
+                .metatype_karma
+                .get(&self.metatype)
+                .copied()
+                .map_or(0, u32::from);
+            karma.magic_type = self
+                .magic
+                .as_ref()
+                .and_then(|m| rates.magic_type_karma.get(&m.kind))
+                .map_or(0, |&k| u32::from(k));
+        }
+        let (free, _) = self.formula_limits(rules);
+        karma.spells = u32::try_from(self.formulae().saturating_sub(free)).unwrap_or(u32::MAX)
+            * u32::from(rates.spell);
+        karma.power_points = self
+            .magic
+            .as_ref()
+            .and_then(|m| m.power_points)
+            .map_or(0, |p| u32::from(p) * u32::from(rates.power_point));
+
+        for &attribute in self.attributes.keys() {
+            karma.attributes += self.attribute_karma(rules, attribute);
+        }
+
+        for pick in &self.skills {
+            let Some(skill) = rules.skills.iter().find(|s| s.id == pick.id) else {
+                continue;
+            };
+            let base = skill
+                .group
+                .as_ref()
+                .map_or(0, |g| self.group_rating(rules, g))
+                .max(self.free_skill_rating(rules, &pick.id));
+            let cost = self.skill_cost(rules, &skill.id);
+            karma.active_skills += cost.karma
+                * steps(
+                    base.saturating_add(pick.points),
+                    pick.rating,
+                    rates.active_skill,
+                );
+            let specializations = pick.specializations.len() + pick.custom_specializations.len();
+            karma.specializations += (specializations as u32)
+                .saturating_sub(u32::from(pick.specialization_points))
+                * u32::from(rates.specialization)
+                * cost.specializations;
+        }
+        // Point-buy creation only: RF p.64 says it works like Character Advancement,
+        // so a group is bought up to its lowest member, then members are raised
+        // alone, whichever split is cheapest. Career mode (stage 10) does not re-split.
+        if point_buy {
+            for group in &rules.skill_groups {
+                if !self.group_available(rules, &group.id) {
+                    continue;
+                }
+                let ratings: Option<Vec<(u8, u32)>> = rules
+                    .members(&group.id)
+                    .map(|s| {
+                        let pick = self.skills.iter().find(|p| p.id == s.id)?;
+                        Some((pick.rating, self.skill_cost(rules, &s.id).karma))
+                    })
+                    .collect();
+                let Some(ratings) = ratings else { continue };
+                let alone = |from| -> u32 {
+                    ratings
+                        .iter()
+                        .map(|&(r, factor)| factor * steps(from, r, rates.active_skill))
+                        .sum()
+                };
+                let factor = self
+                    .cost(rules, |set, pick| {
+                        rules.members(&group.id).any(|s| covers(set, pick, s))
+                    })
+                    .karma;
+                let lowest = ratings.iter().map(|&(r, _)| r).min().unwrap_or(0);
+                let best = (0..=lowest)
+                    .map(|k| factor * steps(0, k, rates.skill_group) + alone(k))
+                    .min()
+                    .unwrap_or(0);
+                karma.active_skills -= alone(0) - best;
+            }
+        }
+
+        for k in self.knowledge.iter().filter(|k| !k.native) {
+            let factor = self
+                .cost(
+                    rules,
+                    |set, _| matches!(set, SkillSet::Knowledge(kinds) if kinds.contains(&k.kind)),
+                )
+                .karma;
+            karma.knowledge +=
+                factor * steps(k.points, k.rating.unwrap_or(0), rates.knowledge_skill);
+        }
+        for c in &self.contacts {
+            karma.contacts += u32::from(c.connection) + u32::from(c.loyalty);
+        }
+
+        for pick in &self.qualities {
+            let Some(quality) = rules.qualities.iter().find(|q| q.id == pick.id) else {
+                continue;
+            };
+            let cost = quality.karma.unwrap_or_else(|| {
+                let rated = pick
+                    .rating
+                    .and_then(|r| quality.ratings.get(usize::from(r).checked_sub(1)?));
+                let parts = pick
+                    .parts
+                    .iter()
+                    .filter_map(|(part, chosen)| {
+                        let options = quality.karma_parts.get(part)?;
+                        options.iter().find(|o| o.id == *chosen)
+                    })
+                    .map(|o| o.karma)
+                    .sum::<u16>();
+                rated.copied().unwrap_or(parts)
+            });
+            match quality.kind {
+                QualityKind::Positive => karma.positive_qualities += u32::from(cost),
+                QualityKind::Negative => karma.negative_qualities += u32::from(cost),
+            }
+        }
+        karma
+    }
+
+    /// Karma for one attribute's ranks above its start plus points. The start is
+    /// the metatype minimum, or the magic type's rating for Magic and Resonance.
+    pub fn attribute_karma(&self, rules: &Rules, attribute: Attribute) -> u32 {
+        let start = match self.magic_start(rules) {
+            Some((a, start)) if a == attribute => Some(start),
+            _ => rules
+                .metatypes
+                .iter()
+                .find(|m| m.id == self.metatype)
+                .and_then(|m| m.attributes.get(attribute))
+                .map(|range| range.min),
+        };
+        let Some(start) = start else { return 0 };
+        let rating = self.attributes.get(&attribute).copied().unwrap_or(0);
+        let points = self.attribute_points.get(&attribute).copied().unwrap_or(0);
+        steps(
+            start.saturating_add(points),
+            rating,
+            rules.point_buy.attribute,
+        )
+    }
+
+    /// The factors of the `cost` effects whose skill set `covers` is true for.
+    fn cost(&self, rules: &Rules, covers: impl Fn(&SkillSet, Source) -> bool) -> CostFactors {
+        let mut cost = CostFactors::ONE;
+        self.each_effect(rules, |effect, pick| {
+            if let Effect::Cost {
+                skills,
+                factor,
+                skill_points,
+                specializations,
+            } = effect
+                && covers(skills, pick)
+            {
+                let factor = u32::from(*factor);
+                cost.karma *= factor;
+                if *skill_points {
+                    cost.points *= factor;
+                }
+                if *specializations {
+                    cost.specializations *= factor;
+                }
+            }
+        });
+        cost
+    }
+
+    pub(super) fn skill_cost(&self, rules: &Rules, id: &str) -> CostFactors {
+        rules
+            .skills
+            .iter()
+            .find(|s| s.id == id)
+            .map_or(CostFactors::ONE, |skill| {
+                self.cost(rules, |set, pick| covers(set, pick, skill))
+            })
+    }
+}
+
+/// Karma spent per line; budgets and free pools are not applied.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Karma {
+    /// Point-buy only.
+    pub metatype: u32,
+    /// Point-buy only: the magic type's quality.
+    pub magic_type: u32,
+    pub attributes: u32,
+    /// Spells, preparations and rituals beyond the free ones.
+    pub spells: u32,
+    /// Power Points a mystic adept buys.
+    pub power_points: u32,
+    pub active_skills: u32,
+    pub specializations: u32,
+    /// Ranks above the pick's `points`.
+    pub knowledge: u32,
+    /// Connection + Loyalty of every contact, before the free CHA x 3.
+    pub contacts: u32,
+    pub positive_qualities: u32,
+    /// Karma gained.
+    pub negative_qualities: u32,
+}
+
+/// What `cost` effects multiply: Karma for ranks, skill points for ranks, Karma
+/// for specializations.
+#[derive(Debug, Clone, Copy)]
+pub(super) struct CostFactors {
+    karma: u32,
+    pub(super) points: u32,
+    specializations: u32,
+}
+
+impl CostFactors {
+    const ONE: CostFactors = CostFactors {
+        karma: 1,
+        points: 1,
+        specializations: 1,
+    };
+}
+
+/// Where `Character::skill_plan` puts the points, and the Karma they cover.
+#[derive(Debug, Default)]
+pub(super) struct SkillPlan {
+    pub(super) value: u32,
+    /// Group id -> rating bought with group points.
+    pub(super) groups: Vec<(String, u8)>,
+    /// (points, specialization points) per entry of `Character::skills`.
+    pub(super) points: Vec<(u8, u8)>,
+}
+
+/// Multiple-choice knapsack: one (cost, value) option per item, total cost at
+/// most `budget`. Each item's first option must be (0, 0). Returns the best
+/// value and the chosen option index per item.
+pub(super) fn knapsack(items: &[Vec<(usize, u32)>], budget: usize) -> (u32, Vec<usize>) {
+    let mut best = vec![vec![0; budget + 1]];
+    for options in items {
+        let prev = best.last().expect("starts non-empty");
+        let row = (0..=budget)
+            .map(|b| {
+                options
+                    .iter()
+                    .filter(|(cost, _)| *cost <= b)
+                    .map(|(cost, value)| prev[b - cost] + value)
+                    .max()
+                    .unwrap_or(0)
+            })
+            .collect();
+        best.push(row);
+    }
+    let mut b = budget;
+    let mut picks = vec![0; items.len()];
+    for (i, options) in items.iter().enumerate().rev() {
+        let o = options
+            .iter()
+            .position(|&(cost, value)| cost <= b && best[i][b - cost] + value == best[i + 1][b])
+            .expect("the (0, 0) option always fits");
+        picks[i] = o;
+        b -= options[o].0;
+    }
+    (best[items.len()][budget], picks)
+}
+
+/// Raising `from` to `to` at new rating x `rate` per step.
+pub(super) fn steps(from: u8, to: u8, rate: u16) -> u32 {
+    (u32::from(from) + 1..=u32::from(to)).sum::<u32>() * u32::from(rate)
+}

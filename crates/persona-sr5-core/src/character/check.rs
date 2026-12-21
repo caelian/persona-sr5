@@ -1,0 +1,393 @@
+use super::*;
+
+impl Character {
+    /// Unknown ids and malformed picks. Budgets and rating limits are not checked here.
+    pub fn check(&self, rules: &Rules) -> Vec<String> {
+        let mut errors = Vec::new();
+        let points_allowed = !matches!(self.creation, Creation::PointBuy { .. });
+        let points_error = |what: &str| format!("{what}: points need priority or sum-to-ten");
+
+        let metatype = rules.metatypes.iter().find(|m| m.id == self.metatype);
+        if metatype.is_none() {
+            errors.push(format!("unknown metatype `{}`", self.metatype));
+        }
+        match &self.magic {
+            None => {
+                for attribute in self.attributes.keys().chain(self.attribute_points.keys()) {
+                    if matches!(attribute, Attribute::Magic | Attribute::Resonance) {
+                        errors.push(format!("{attribute:?}: needs a magic type"));
+                    }
+                }
+            }
+            Some(magic) => match rules.magic_types.iter().find(|t| t.id == magic.kind) {
+                None => errors.push(format!("unknown magic type `{}`", magic.kind)),
+                Some(kind) => {
+                    let name = format!("magic type `{}`", kind.id);
+                    match &magic.aspect {
+                        None if !kind.aspects.is_empty() => {
+                            errors.push(format!("{name}: needs an aspect"));
+                        }
+                        Some(a) if !kind.aspects.contains(a) => {
+                            errors.push(format!("{name}: cannot take aspect `{a}`"));
+                        }
+                        _ => {}
+                    }
+                    if !self.attributes.contains_key(&kind.attribute) {
+                        errors.push(format!("{:?}: missing", kind.attribute));
+                    }
+                    for other in [Attribute::Magic, Attribute::Resonance] {
+                        if other != kind.attribute
+                            && (self.attributes.contains_key(&other)
+                                || self.attribute_points.contains_key(&other))
+                        {
+                            errors.push(format!("{other:?}: not with {name}"));
+                        }
+                    }
+                    if !points_allowed && !magic.free_skills.is_empty() {
+                        errors.push(format!("{name}: free skills need priority or sum-to-ten"));
+                    }
+                }
+            },
+        }
+        // Distinct (ruling A3).
+        let free_skills = self.magic.as_ref().map_or(&[][..], |m| &m.free_skills);
+        for (i, id) in free_skills.iter().enumerate() {
+            let name = format!("free skill `{id}`");
+            if !rules.skills.iter().any(|s| s.id == *id) {
+                errors.push(format!("unknown {name}"));
+            } else if free_skills[..i].contains(id) {
+                errors.push(format!("{name}: listed twice"));
+            } else if self.skills.iter().filter(|p| p.id == *id).count() != 1 {
+                errors.push(format!("{name}: needs exactly one [[skill]] entry"));
+            }
+        }
+        if let Some(magic) = &self.magic {
+            for (list, picks) in [
+                ("spell", &magic.spells),
+                ("preparation", &magic.preparations),
+            ] {
+                for (i, pick) in picks.iter().enumerate() {
+                    let name = format!("{list} `{}`", pick.id);
+                    let Some(spell) = rules.spells.iter().find(|s| s.id == pick.id) else {
+                        errors.push(format!("unknown {name}"));
+                        continue;
+                    };
+                    if picks[..i].contains(pick) {
+                        errors.push(format!("{name}: listed twice"));
+                    }
+                    // Core p.287-288 / GRW p.281, p.293.
+                    let problem = match (spell.version, pick.attribute, &pick.detail) {
+                        (None, None, None) => None,
+                        (None, ..) => Some("takes no version"),
+                        (Some(SpellVersion::Attribute), Some(a), None)
+                            if a != Attribute::Edge && NATURAL.contains(&a) =>
+                        {
+                            None
+                        }
+                        (Some(SpellVersion::Attribute), ..) => {
+                            Some("needs a physical or mental `attribute`")
+                        }
+                        (Some(SpellVersion::Detail), None, Some(d)) if !d.trim().is_empty() => None,
+                        (Some(SpellVersion::Detail), ..) => Some("needs a `detail`"),
+                    };
+                    if let Some(problem) = problem {
+                        errors.push(format!("{name}: {problem}"));
+                    }
+                }
+            }
+            for (i, pick) in magic.rituals.iter().enumerate() {
+                let id = &pick.id;
+                if !rules.rituals.iter().any(|r| r.id == *id) {
+                    errors.push(format!("unknown ritual `{id}`"));
+                } else if magic.rituals[..i].contains(pick) {
+                    errors.push(format!("ritual `{id}`: listed twice"));
+                }
+            }
+            for (i, pick) in magic.powers.iter().enumerate() {
+                let name = format!("power `{}`", pick.id);
+                let Some(power) = rules.adept_powers.iter().find(|p| p.id == pick.id) else {
+                    errors.push(format!("unknown {name}"));
+                    continue;
+                };
+                let choice = |p: &PowerPick| PowerPick {
+                    level: None,
+                    ..p.clone()
+                };
+                if magic.powers[..i].iter().any(|p| choice(p) == choice(pick)) {
+                    errors.push(format!("{name}: listed twice"));
+                }
+                match (pick.level, power.cost.is_some(), power.levels.len()) {
+                    (None, true, _) => {}
+                    (Some(_), true, _) => errors.push(format!("{name}: takes no level")),
+                    (Some(level), false, 0) if level > 0 => {}
+                    (Some(level), false, n) if (1..=n).contains(&usize::from(level)) => {}
+                    (_, false, 0) => errors.push(format!("{name}: needs a level")),
+                    (_, false, n) => errors.push(format!("{name}: needs a level from 1 to {n}")),
+                }
+                let given = [
+                    (PowerChoice::Attribute, pick.attribute.is_some()),
+                    (PowerChoice::Skill, pick.skill.is_some()),
+                    (PowerChoice::Limit, pick.limit.is_some()),
+                    (
+                        PowerChoice::Detail,
+                        pick.detail.is_some() && pick.skill.is_none(),
+                    ),
+                ];
+                let only_wanted = given
+                    .iter()
+                    .all(|&(c, set)| set == (power.choice == Some(c)));
+                let message = match power.choice {
+                    None => "takes no choice",
+                    // Core p.309 / GRW p.308-309.
+                    Some(PowerChoice::Attribute) => "needs a Physical `attribute`",
+                    Some(PowerChoice::Skill) => "needs a `skill`",
+                    Some(PowerChoice::Limit) => "needs a `limit`",
+                    Some(PowerChoice::Detail) => "needs a `detail`",
+                };
+                let physical = AttributeKind::Physical.attributes();
+                let bad_attribute = pick.attribute.is_some_and(|a| !physical.contains(&a));
+                let blank = pick.skill.is_none()
+                    && pick.detail.as_deref().is_some_and(|d| d.trim().is_empty());
+                let problem = if !only_wanted || bad_attribute || blank {
+                    Some(message.to_owned())
+                } else {
+                    let skill = pick.skill.as_deref();
+                    skill.and_then(|id| {
+                        power_skill_problem(rules, power, id, pick.detail.as_deref())
+                    })
+                };
+                if let Some(problem) = problem {
+                    errors.push(format!("{name}: {problem}"));
+                }
+            }
+        }
+        if let Some((attribute, start)) = self.magic_start(rules) {
+            let rating = self.attributes.get(&attribute).copied().unwrap_or(0);
+            let points = self.attribute_points.get(&attribute).copied().unwrap_or(0);
+            if points > rating.saturating_sub(start) {
+                errors.push(format!(
+                    "{attribute:?}: more points than ranks above the starting rating"
+                ));
+            }
+        }
+        if let Some(metatype) = metatype {
+            for attribute in NATURAL {
+                let range = metatype.attributes.get(attribute).unwrap();
+                let Some(&rating) = self.attributes.get(&attribute) else {
+                    errors.push(format!("{attribute:?}: missing"));
+                    continue;
+                };
+                if rating < range.min {
+                    errors.push(format!(
+                        "{attribute:?}: below metatype minimum {}",
+                        range.min
+                    ));
+                }
+                let points = self.attribute_points.get(&attribute).copied().unwrap_or(0);
+                if points > rating.saturating_sub(range.min) {
+                    errors.push(format!(
+                        "{attribute:?}: more points than ranks above minimum"
+                    ));
+                }
+            }
+        }
+        if !points_allowed && !self.attribute_points.is_empty() {
+            errors.push(points_error("attribute-points"));
+        }
+
+        for (id, &rating) in &self.skill_groups {
+            if !rules.skill_groups.iter().any(|g| g.id == *id) {
+                errors.push(format!("unknown skill group `{id}`"));
+            }
+            let free = self.free_group_rating(rules, id);
+            if rating < free {
+                errors.push(format!("skill group `{id}`: below its free rating {free}"));
+            }
+        }
+        if !points_allowed && !self.skill_groups.is_empty() {
+            errors.push(points_error("skill-groups"));
+        }
+        for (i, pick) in self.skills.iter().enumerate() {
+            let name = pick.label();
+            let Some(skill) = rules.skills.iter().find(|s| s.id == pick.id) else {
+                errors.push(format!("unknown {name}"));
+                continue;
+            };
+            if self.skills[..i]
+                .iter()
+                .any(|p| p.id == pick.id && p.detail == pick.detail)
+            {
+                errors.push(format!("{name}: listed twice"));
+            }
+            if skill.specific != pick.detail.is_some() {
+                errors.push(if skill.specific {
+                    format!("{name}: needs a detail")
+                } else {
+                    format!("{name}: takes no detail")
+                });
+            }
+            for s in &pick.specializations {
+                if !skill.specializations.contains(s) {
+                    errors.push(format!("{name}: unknown specialization `{s}`"));
+                }
+            }
+            let group = skill
+                .group
+                .as_ref()
+                .map_or(0, |g| self.group_rating(rules, g));
+            if pick.rating < group {
+                errors.push(format!("{name}: below its group rating {group}"));
+            }
+            let free = self.free_skill_rating(rules, &pick.id);
+            if pick.rating < free {
+                errors.push(format!("{name}: below its free rating {free}"));
+            }
+            if pick.points > pick.rating.saturating_sub(group.max(free)) {
+                errors.push(format!("{name}: more points than ranks"));
+            }
+            let specializations = pick.specializations.len() + pick.custom_specializations.len();
+            if usize::from(pick.specialization_points) > specializations {
+                errors.push(format!(
+                    "{name}: more specialization points than specializations"
+                ));
+            }
+            if !points_allowed && (pick.points > 0 || pick.specialization_points > 0) {
+                errors.push(points_error(&name));
+            }
+        }
+
+        for k in &self.knowledge {
+            let name = format!("knowledge `{}`", k.name);
+            match (k.native, k.rating) {
+                (true, _) if k.kind != KnowledgeKind::Language => {
+                    errors.push(format!("{name}: only a language can be native"));
+                }
+                (true, Some(_)) => errors.push(format!("{name}: a native language has no rating")),
+                (true, None) if k.points > 0 => {
+                    errors.push(format!("{name}: more points than ranks"))
+                }
+                (false, None | Some(0)) => errors.push(format!("{name}: needs a rating")),
+                (false, Some(rating)) if k.points > rating => {
+                    errors.push(format!("{name}: more points than ranks"));
+                }
+                _ => {}
+            }
+        }
+
+        for c in &self.contacts {
+            if c.connection == 0 || c.loyalty == 0 {
+                errors.push(format!(
+                    "contact `{}`: connection and loyalty start at 1",
+                    c.name
+                ));
+            }
+        }
+
+        for (i, pick) in self.qualities.iter().enumerate() {
+            let name = format!("quality `{}`", pick.id);
+            let Some(quality) = rules.qualities.iter().find(|q| q.id == pick.id) else {
+                errors.push(format!("unknown {name}"));
+                continue;
+            };
+            if quality.ratings.is_empty()
+                && self.qualities[..i]
+                    .iter()
+                    .any(|q| q.id == pick.id && (!quality.repeatable || q.parts == pick.parts))
+            {
+                errors.push(format!("{name}: listed twice"));
+            }
+            match pick.rating {
+                None if !quality.ratings.is_empty() => {
+                    errors.push(format!("{name}: needs a rating"))
+                }
+                Some(r) if r == 0 || usize::from(r) > quality.ratings.len() => {
+                    errors.push(format!(
+                        "{name}: rating {r} not in 1-{}",
+                        quality.ratings.len()
+                    ));
+                }
+                _ => {}
+            }
+            let parts_valid = pick.parts.len() == quality.karma_parts.len()
+                && pick.parts.iter().all(|(part, chosen)| {
+                    quality
+                        .karma_parts
+                        .get(part)
+                        .is_some_and(|options| options.iter().any(|o| o.id == *chosen))
+                });
+            if !parts_valid {
+                errors.push(format!(
+                    "{name}: `parts` must name one option for each karma part"
+                ));
+            }
+            let choices = quality.effects.iter().find_map(|e| match e {
+                Effect::Choose { attribute, .. } => Some(attribute),
+                _ => None,
+            });
+            match (choices, pick.attribute) {
+                (Some(_), None) => errors.push(format!("{name}: needs an attribute")),
+                (Some(choices), Some(a)) if !choices.contains(&a) => {
+                    errors.push(format!("{name}: cannot choose {a:?}"));
+                }
+                (None, Some(_)) => errors.push(format!("{name}: takes no attribute")),
+                _ => {}
+            }
+            let splits = chooses_limit(&quality.effects);
+            let levels: u32 = pick.limits.values().map(|n| u32::from(*n)).sum();
+            if splits && levels != u32::from(pick.rating.unwrap_or(0)) {
+                errors.push(format!("{name}: `limits` must add up to the rating"));
+            } else if !splits && !pick.limits.is_empty() {
+                errors.push(format!("{name}: takes no limits"));
+            }
+            match (
+                chooses_skill(&quality.effects),
+                &pick.skill,
+                &pick.knowledge,
+            ) {
+                (true, None, None) => errors.push(format!("{name}: needs a skill")),
+                (true, Some(_), Some(_)) => {
+                    errors.push(format!("{name}: names both a skill and a knowledge skill"))
+                }
+                (false, None, None) => {}
+                (false, ..) => errors.push(format!("{name}: takes no skill")),
+                (true, Some(id), None) => match rules.skills.iter().find(|s| s.id == *id) {
+                    None => errors.push(format!("{name}: unknown skill `{id}`")),
+                    Some(s) if s.specific && pick.detail.is_none() => {
+                        errors.push(format!("{name}: skill `{id}` needs a detail"))
+                    }
+                    Some(s) if !s.specific && pick.detail.is_some() => {
+                        errors.push(format!("{name}: skill `{id}` takes no detail"))
+                    }
+                    Some(_) => {}
+                },
+                (true, None, Some(known)) => {
+                    if !self.knowledge.iter().any(|k| k.name == *known) {
+                        errors.push(format!("{name}: no knowledge skill `{known}`"));
+                    }
+                }
+            }
+            match (chooses_group(&quality.effects), &pick.group) {
+                (true, None) => errors.push(format!("{name}: needs a skill group")),
+                (false, Some(_)) => errors.push(format!("{name}: takes no skill group")),
+                (true, Some(id)) if !rules.skill_groups.iter().any(|g| g.id == *id) => {
+                    errors.push(format!("{name}: unknown skill group `{id}`"))
+                }
+                _ => {}
+            }
+            match (chooses_matrix_action(&quality.effects), &pick.matrix_action) {
+                (true, None) => errors.push(format!("{name}: needs a Matrix action")),
+                (false, Some(_)) => errors.push(format!("{name}: takes no Matrix action")),
+                // Core p.72 + p.80 / GRW p.85 + p.92: only actions with a test.
+                (true, Some(id)) => match rules.matrix_actions.iter().find(|a| a.id == *id) {
+                    None => errors.push(format!("{name}: unknown Matrix action `{id}`")),
+                    Some(a) if a.test.is_none() => {
+                        errors.push(format!("{name}: Matrix action `{id}` has no test"))
+                    }
+                    Some(_) => {}
+                },
+                (false, None) => {}
+            }
+        }
+        errors
+    }
+}
