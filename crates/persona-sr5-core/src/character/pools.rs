@@ -474,7 +474,7 @@ fn names_spirit(r: &SkillRef, source: Source, spirit: &str) -> bool {
 fn amount(by: &Amount, source: Source) -> i32 {
     match source {
         Source::Quality(p) => by.at(p.rating, &p.parts),
-        Source::Power(p) => by.at(p.level, &BTreeMap::new()),
+        Source::Power(p) => by.at(p.level, &NO_PARTS),
         Source::Granted(parts) => by.at(None, parts),
     }
 }

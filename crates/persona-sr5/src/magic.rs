@@ -62,23 +62,21 @@ pub(super) fn magic(
     }
     // Listed while set on another type too, so the report's warning can be cleared.
     if character.follows_tradition(rules) || magic.tradition.is_some() {
-        let options = std::iter::once(("None".to_string(), None))
-            .chain(
-                rules
-                    .traditions
-                    .iter()
-                    .map(|t| (name("traditions", &t.id), Some(t.id.clone()))),
-            )
-            .collect();
-        let label = magic
-            .tradition
-            .as_ref()
-            .map_or("None".to_string(), |t| name("traditions", t));
-        let tradition = select("tradition", label, options, cx, |c, t| {
-            if let Some(m) = &mut c.magic {
-                m.tradition = t;
-            }
-        });
+        let ids = rules.traditions.iter().map(|t| &*t.id);
+        let current = magic.tradition.as_deref();
+        let tradition = none_select(
+            "tradition",
+            rules,
+            "traditions",
+            ids,
+            current,
+            cx,
+            |c, t| {
+                if let Some(m) = &mut c.magic {
+                    m.tradition = t;
+                }
+            },
+        );
         list = list.item("Tradition", tradition, 1);
     }
     list = mentor(rules, character, list, cx);
@@ -157,44 +155,42 @@ fn mentor(
     mut list: DescriptionList,
     cx: &mut Context<Persona>,
 ) -> DescriptionList {
-    let name = |category: &str, id: &str| display_name(rules, category, id);
     let pick = character.qualities.iter().find(|q| q.id == MENTOR_SPIRIT);
     if pick.is_none() && character.magic_attribute(rules) != Some(Attribute::Magic) {
         return list;
     }
-    let options = std::iter::once(("None".to_string(), None))
-        .chain(
-            rules
-                .mentor_spirits
-                .iter()
-                .map(|m| (name("mentor-spirits", &m.id), Some(m.id.clone()))),
-        )
-        .collect();
-    let label = pick
-        .and_then(|p| p.mentor.as_ref())
-        .map_or("None".to_string(), |m| name("mentor-spirits", m));
-    let select_mentor = select("mentor", label, options, cx, |c, id| {
-        edit_mentor(c, |c, pick| match (id, pick) {
-            (None, Some(i)) => drop(c.qualities.remove(i)),
-            (Some(id), Some(i)) => {
-                let q = &mut c.qualities[i];
-                if q.mentor.as_ref() != Some(&id) {
-                    *q = QualityPick {
-                        id: MENTOR_SPIRIT.into(),
-                        mentor: Some(id),
-                        side: q.side,
-                        ..Default::default()
-                    };
+    let ids = rules.mentor_spirits.iter().map(|m| &*m.id);
+    let current = pick.and_then(|p| p.mentor.as_deref());
+    let select_mentor = none_select(
+        "mentor",
+        rules,
+        "mentor-spirits",
+        ids,
+        current,
+        cx,
+        |c, id| {
+            edit_mentor(c, |c, pick| match (id, pick) {
+                (None, Some(i)) => drop(c.qualities.remove(i)),
+                (Some(id), Some(i)) => {
+                    let q = &mut c.qualities[i];
+                    if q.mentor.as_ref() != Some(&id) {
+                        *q = QualityPick {
+                            id: MENTOR_SPIRIT.into(),
+                            mentor: Some(id),
+                            side: q.side,
+                            ..Default::default()
+                        };
+                    }
                 }
-            }
-            (Some(id), None) => c.qualities.push(QualityPick {
-                id: MENTOR_SPIRIT.into(),
-                mentor: Some(id),
-                ..Default::default()
-            }),
-            (None, None) => {}
-        })
-    });
+                (Some(id), None) => c.qualities.push(QualityPick {
+                    id: MENTOR_SPIRIT.into(),
+                    mentor: Some(id),
+                    ..Default::default()
+                }),
+                (None, None) => {}
+            })
+        },
+    );
     list = list.item("Mentor spirit", select_mentor, 1);
     let Some(pick) = pick else {
         return list;
@@ -227,29 +223,28 @@ fn mentor(
         );
         list = list.item("Mentor advantage", side, 1);
     }
-    let offered = character
-        .mentor(rules, pick)
-        .map_or(&[][..], |m| &m.skill_choice);
-    if !offered.is_empty() || pick.skill.is_some() {
-        let mentor = character.mentor(rules, pick);
+    let mentor = character.mentor(rules, pick);
+    if mentor.is_some_and(|m| !m.skill_choice.is_empty()) || pick.skill.is_some() {
         // shortcut: no exotic skill is offered yet, so none needs a detail.
         let offered = rules
             .skills
             .iter()
             .filter(|s| !s.specific && mentor.is_some_and(|m| mentor_offers_skill(m, s)))
-            .map(|s| (name("skills", &s.id), Some(s.id.clone())));
-        let options = std::iter::once(("None".to_string(), None))
-            .chain(offered)
-            .collect();
-        let label = pick
-            .skill
-            .as_ref()
-            .map_or("None".to_string(), |s| name("skills", s));
-        let skill = select("mentor-skill", label, options, cx, |c, id| {
-            if let Some(q) = c.qualities.iter_mut().find(|q| q.id == MENTOR_SPIRIT) {
-                q.skill = id;
-            }
-        });
+            .map(|s| &*s.id);
+        let current = pick.skill.as_deref();
+        let skill = none_select(
+            "mentor-skill",
+            rules,
+            "skills",
+            offered,
+            current,
+            cx,
+            |c, id| {
+                if let Some(q) = c.qualities.iter_mut().find(|q| q.id == MENTOR_SPIRIT) {
+                    q.skill = id;
+                }
+            },
+        );
         list = list.item("Mentor skill", skill, 1);
     }
     list
@@ -351,8 +346,6 @@ fn power_list(
         .adept_powers
         .iter()
         .filter_map(|power| {
-            // shortcut: one free level per power, as in every mentor so far; offer
-            // each entry's level if two entries of a power ever differ.
             let base = PowerPick {
                 id: power.id.clone(),
                 level: power.cost.is_none().then_some(1),

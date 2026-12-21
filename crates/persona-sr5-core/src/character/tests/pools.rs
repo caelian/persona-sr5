@@ -952,6 +952,10 @@ fn mentor_spirits() {
             "the mentor does not offer skill `con`",
         ),
         (
+            magician("mentor = \"cat\"\nknowledge = \"Cats\""),
+            "the mentor offers no knowledge skill",
+        ),
+        (
             magician("mentor = \"bear\"\nskill = \"con\""),
             "takes no skill",
         ),

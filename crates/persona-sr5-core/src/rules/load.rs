@@ -336,14 +336,7 @@ impl Rules {
             if chooses_limit(&power.effects) && choice != Some(PowerChoice::Limit) {
                 problems.push("the `chosen` limit needs a `limit` choice".to_owned());
             }
-            if chooses_group(&power.effects)
-                || chooses_matrix_action(&power.effects)
-                || chooses_spirit(&power.effects)
-            {
-                problems.push(
-                    "a power cannot use the `chosen` group, Matrix action or spirit".to_owned(),
-                );
-            }
+            pick_only_choice_problems(&power.effects, "power", &mut problems);
             report(errors, "adept-powers.toml", &power.id, problems);
         }
         for tradition in &self.traditions {
@@ -366,15 +359,7 @@ impl Rules {
             for effects in lists {
                 effect_problems(effects, false, 0, None, false, &index, &mut problems);
                 self.grant_problems(effects, &mut problems);
-                if chooses_group(effects)
-                    || chooses_matrix_action(effects)
-                    || chooses_spirit(effects)
-                {
-                    problems.push(
-                        "a mentor cannot use the `chosen` group, Matrix action or spirit"
-                            .to_owned(),
-                    );
-                }
+                pick_only_choice_problems(effects, "mentor", &mut problems);
             }
             if lists[1..].iter().any(|effects| chooses_skill(effects)) {
                 problems.push("only `all` can use the `chosen` skill".to_owned());
@@ -384,16 +369,13 @@ impl Rules {
             }
             let skill_sets = |sets: &[SkillSet], key: &str, problems: &mut Vec<String>| {
                 for set in sets {
-                    match set {
-                        SkillSet::Skill(id) => require(&index, "skills", id, problems),
-                        SkillSet::Group(SkillRef::Id(id)) => {
-                            require(&index, "skill-groups", id, problems)
-                        }
-                        SkillSet::Group(SkillRef::Chosen) | SkillSet::Knowledge(_) => {
-                            problems.push(format!("`{key}` takes skills, groups or categories"))
-                        }
-                        SkillSet::Category(_) => {}
+                    if matches!(
+                        set,
+                        SkillSet::Group(SkillRef::Chosen) | SkillSet::Knowledge(_)
+                    ) {
+                        problems.push(format!("`{key}` takes skills, groups or categories"));
                     }
+                    skill_set_problems(Some(set), &index, problems);
                 }
             };
             skill_sets(&mentor.skill_choice, "skill-choice", &mut problems);
@@ -726,6 +708,15 @@ fn effect_problems(
             | Effect::Cost { .. } => {}
         }
         skill_set_problems(effect.skill_set(), index, problems);
+    }
+}
+
+/// Only a quality pick names a group, Matrix action or spirit.
+fn pick_only_choice_problems(effects: &[Effect], who: &str, problems: &mut Vec<String>) {
+    if chooses_group(effects) || chooses_matrix_action(effects) || chooses_spirit(effects) {
+        problems.push(format!(
+            "a {who} cannot use the `chosen` group, Matrix action or spirit"
+        ));
     }
 }
 

@@ -268,6 +268,24 @@ pub(super) fn select<T: Clone + 'static>(
     menu(id, label, items, cx)
 }
 
+/// A `select` of "None" and the ids of a category, labelled with the current id.
+pub(super) fn none_select<'a>(
+    id: impl Into<SharedString>,
+    rules: &Rules,
+    category: &str,
+    ids: impl IntoIterator<Item = &'a str>,
+    current: Option<&str>,
+    cx: &mut Context<Persona>,
+    set: impl Fn(&mut Character, Option<String>) + 'static,
+) -> AnyElement {
+    let name = |id: &str| display_name(rules, category, id);
+    let options = std::iter::once(("None".to_string(), None))
+        .chain(ids.into_iter().map(|id| (name(id), Some(id.to_owned()))))
+        .collect();
+    let label = current.map_or("None".to_string(), name);
+    select(id, label, options, cx, set)
+}
+
 /// A menu action that edits the character with the rules at hand.
 pub(super) fn rules_action(set: impl Fn(&Rules, &mut Character) + 'static) -> MenuAction {
     Rc::new(move |this, _, cx| {
