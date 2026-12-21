@@ -1,0 +1,110 @@
+use super::*;
+
+impl Character {
+    /// The magic type's attribute and the rating it starts with: the Priority
+    /// option's, or the point-buy one. `None` if mundane, or the type is unknown
+    /// or not available at the magic priority.
+    pub fn magic_start(&self, rules: &Rules) -> Option<(Attribute, u8)> {
+        let magic = self.magic.as_ref()?;
+        let kind = rules.magic_types.iter().find(|t| t.id == magic.kind)?;
+        let start = match &self.creation {
+            Creation::PointBuy { .. } => rules.point_buy.magic_type_rating,
+            _ => self.magic_option(rules)?.rating,
+        };
+        Some((kind.attribute, start))
+    }
+
+    /// Spells, preparations and rituals learned.
+    pub fn formulae(&self) -> usize {
+        self.magic.as_ref().map_or(0, |m| {
+            m.spells.len() + m.preparations.len() + m.rituals.len()
+        })
+    }
+
+    /// Free formulae from the magic option, and the creation cap of Magic x 2,
+    /// free ones included (ruling A4).
+    pub fn formula_limits(&self, rules: &Rules) -> (usize, usize) {
+        let free = self
+            .magic_option(rules)
+            .map_or(0, |o| usize::from(o.spells));
+        let magic = self.attributes.get(&Attribute::Magic).copied().unwrap_or(0);
+        (
+            free,
+            usize::from(magic) * usize::from(rules.creation.spells_per_magic),
+        )
+    }
+
+    /// Power Points spent on adept powers and available: Magic for adepts, the
+    /// bought ones for mystic adepts (Core p.69 / GRW p.69-70).
+    pub fn power_points(&self, rules: &Rules) -> (f64, f64) {
+        let Some(magic) = &self.magic else {
+            return (0.0, 0.0);
+        };
+        let spent = magic
+            .powers
+            .iter()
+            .filter_map(|pick| {
+                let power = rules.adept_powers.iter().find(|p| p.id == pick.id)?;
+                let level = pick.level.unwrap_or(1);
+                power
+                    .cost
+                    .or(power.per_level.map(|c| c * f64::from(level)))
+                    .or_else(|| {
+                        power
+                            .levels
+                            .get(usize::from(level).checked_sub(1)?)
+                            .copied()
+                    })
+            })
+            .sum();
+        let available = match magic.kind.as_str() {
+            ADEPT => self.attributes.get(&Attribute::Magic).copied().unwrap_or(0),
+            MYSTIC_ADEPT => magic.power_points.unwrap_or(0),
+            _ => 0,
+        };
+        (spent, f64::from(available))
+    }
+
+    /// The magic priority's option for the magic type; `None` for point-buy,
+    /// mundane, or a type not available at that priority.
+    pub fn magic_option<'a>(&self, rules: &'a Rules) -> Option<&'a MagicOption> {
+        let (Creation::Priority { priorities: p, .. } | Creation::SumToTen { priorities: p, .. }) =
+            &self.creation
+        else {
+            return None;
+        };
+        rules.priority[&p.magic]
+            .magic
+            .get(&self.magic.as_ref()?.kind)
+    }
+}
+
+pub(super) const ADEPT: &str = "adept";
+
+pub(super) const MYSTIC_ADEPT: &str = "mystic-adept";
+
+/// Why a power can't name this skill, if it can't.
+pub(super) fn power_skill_problem(
+    rules: &Rules,
+    power: &AdeptPower,
+    id: &str,
+    detail: Option<&str>,
+) -> Option<String> {
+    let Some(skill) = rules.skills.iter().find(|s| s.id == id) else {
+        return Some(format!("unknown skill `{id}`"));
+    };
+    if skill.specific != detail.is_some() {
+        let problem = if skill.specific {
+            "needs a detail"
+        } else {
+            "takes no detail"
+        };
+        return Some(format!("skill `{id}` {problem}"));
+    }
+    let allowed = power
+        .skills
+        .iter()
+        .any(|set| covers(set, Source::Granted, skill))
+        && !power.except.contains(&skill.id);
+    (!allowed).then(|| format!("skill `{id}` not allowed"))
+}

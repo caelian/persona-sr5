@@ -367,3 +367,12 @@ impl<'a> Source<'a> {
         }
     }
 }
+
+/// An effect's amount for its source; only a pick has a rating, level or parts.
+fn amount(by: &Amount, source: Source) -> i32 {
+    match source {
+        Source::Quality(p) => by.at(p.rating, &p.parts),
+        Source::Power(p) => by.at_level(p.level),
+        Source::Granted => by.at(None, &BTreeMap::new()),
+    }
+}
