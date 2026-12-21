@@ -635,6 +635,26 @@ fn creation_powers() {
 }
 
 #[test]
+fn power_level_max() {
+    let rules = rules();
+    // Brick (point-buy troll): Pistols 5.
+    let max = |power: &str, magic: u8| {
+        let text = magical(
+            BRICK,
+            &format!("type = \"adept\"\npower = [{power}]"),
+            &format!("magic = {magic}\n"),
+        );
+        let c = Character::from_toml(&text).unwrap();
+        c.power_level_max(&rules, &c.magic.as_ref().unwrap().powers[0])
+    };
+    assert_eq!(max(r#"{ id = "danger-sense", level = 1 }"#, 4), 4);
+    assert_eq!(max(r#"{ id = "improved-reflexes", level = 1 }"#, 6), 3);
+    let pistols = r#"{ id = "improved-ability", skill = "pistols", level = 1 }"#;
+    assert_eq!(max(pistols, 6), 3);
+    assert_eq!(max(pistols, 2), 2);
+}
+
+#[test]
 fn creation_spells() {
     let rules = rules();
     // Magician at B: Magic 4, 7 free spells, at most 8 (Magic x 2).

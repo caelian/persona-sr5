@@ -273,15 +273,12 @@ impl Character {
                         pick.id
                     ));
                 }
-                // Core p.309 / GRW p.311; the rating is the natural one (ruling Q3, user).
-                if let ("improved-ability", Some(id)) = (pick.id.as_str(), &pick.skill) {
-                    let rating = self.skill_rating(rules, id, pick.detail.as_deref());
-                    let max = rating.div_ceil(2);
-                    if level > max {
-                        errors.push(format!(
-                            "power `improved-ability`: level {level}, at most {max} for `{id}` rated {rating}"
-                        ));
-                    }
+                if let Some((id, rating, max)) = self.improved_ability_max(rules, pick)
+                    && level > max
+                {
+                    errors.push(format!(
+                        "power `improved-ability`: level {level}, at most {max} for `{id}` rated {rating}"
+                    ));
                 }
             }
             let (spent, available) = self.power_points(rules);

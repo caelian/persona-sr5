@@ -65,6 +65,38 @@ impl Character {
         (spent, f64::from(available))
     }
 
+    /// The highest level a power pick may take: Magic, the power's level table
+    /// if it has one, and for Improved Ability the skill's cap.
+    pub fn power_level_max(&self, rules: &Rules, pick: &PowerPick) -> u8 {
+        let magic = self.attributes.get(&Attribute::Magic).copied().unwrap_or(0);
+        let table = rules
+            .adept_powers
+            .iter()
+            .find(|p| p.id == pick.id)
+            .and_then(|p| u8::try_from(p.levels.len()).ok())
+            .filter(|&n| n > 0)
+            .unwrap_or(u8::MAX);
+        let ability = self
+            .improved_ability_max(rules, pick)
+            .map_or(u8::MAX, |(_, _, max)| max);
+        magic.min(table).min(ability)
+    }
+
+    /// The skill, its rating and the most Improved Ability levels it allows, for an
+    /// Improved Ability pick. Core p.309 / GRW p.311; the rating is the natural
+    /// one (ruling Q3, user).
+    pub(super) fn improved_ability_max<'a>(
+        &self,
+        rules: &Rules,
+        pick: &'a PowerPick,
+    ) -> Option<(&'a str, u8, u8)> {
+        let ("improved-ability", Some(id)) = (pick.id.as_str(), &pick.skill) else {
+            return None;
+        };
+        let rating = self.skill_rating(rules, id, pick.detail.as_deref());
+        Some((id, rating, rating.div_ceil(2)))
+    }
+
     /// The magic priority's option for the magic type; `None` for point-buy,
     /// mundane, or a type not available at that priority.
     pub fn magic_option<'a>(&self, rules: &'a Rules) -> Option<&'a MagicOption> {
@@ -101,10 +133,14 @@ pub(super) fn power_skill_problem(
         };
         return Some(format!("skill `{id}` {problem}"));
     }
-    let allowed = power
+    (!power_allows_skill(power, skill)).then(|| format!("skill `{id}` not allowed"))
+}
+
+/// Whether a power may name this skill.
+pub fn power_allows_skill(power: &AdeptPower, skill: &Skill) -> bool {
+    power
         .skills
         .iter()
         .any(|set| covers(set, Source::Granted, skill))
-        && !power.except.contains(&skill.id);
-    (!allowed).then(|| format!("skill `{id}` not allowed"))
+        && !power.except.contains(&skill.id)
 }

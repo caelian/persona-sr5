@@ -27,6 +27,7 @@ pub use karma::*;
 pub use model::*;
 pub use pools::*;
 
+pub use magic::power_allows_skill;
 use magic::*;
 use skills::*;
 
