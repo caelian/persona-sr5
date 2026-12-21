@@ -121,7 +121,7 @@ impl Character {
     }
 
     pub fn test_pool(&self, rules: &Rules, test: Test) -> DicePool {
-        let attributes = test.attributes();
+        let attributes = test.attributes(self.tradition(rules));
         let mut base = attributes
             .iter()
             .map(|a| i32::from(self.attribute(rules, *a)))

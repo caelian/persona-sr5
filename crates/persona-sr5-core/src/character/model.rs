@@ -77,6 +77,8 @@ pub struct Magic {
     /// skill group, at the option's rating.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub aspect: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tradition: Option<String>,
     /// Skill ids the Priority option gives at its rating; each needs one
     /// `[[skill]]` entry, whose rating may go higher.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]

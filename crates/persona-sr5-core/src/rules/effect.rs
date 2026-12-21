@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use super::{Attribute, SkillCategory};
+use super::{Attribute, SkillCategory, Tradition};
 use crate::character::KnowledgeKind;
 
 #[derive(Debug, Deserialize)]
@@ -174,12 +174,16 @@ pub enum Test {
     /// Agility + Body (4) after a stressful encounter, for Unsteady Hands
     /// (Core p.87, GRW p.91).
     UnsteadyHands,
+    /// The tradition's two attributes (Core p.279-280, GRW p.277-278).
+    Drain,
 }
 
 impl Test {
     /// The formula's attributes; `Character::test_pool` adds armor and gear.
-    pub fn attributes(self) -> &'static [Attribute] {
+    /// Drain without a tradition has none.
+    pub fn attributes(self, tradition: Option<&Tradition>) -> &[Attribute] {
         match self {
+            Test::Drain => tradition.map_or(&[], |t| &t.drain),
             Test::Composure => &[Attribute::Charisma, Attribute::Willpower],
             Test::JudgeIntentions => &[Attribute::Charisma, Attribute::Intuition],
             Test::Memory => &[Attribute::Logic, Attribute::Willpower],

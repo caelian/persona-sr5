@@ -1202,3 +1202,30 @@ fn pools_totals() {
         ]
     );
 }
+
+#[test]
+fn tradition_by_magic_type() {
+    let rules = rules();
+    let report = |magic: &str| {
+        let text = magical(PRIORITY, magic, "magic = 1\n");
+        let report = Character::from_toml(&text).unwrap().creation_report(&rules);
+        let lines = report.errors.into_iter().chain(report.warnings);
+        lines
+            .filter(|l| l.contains("tradition"))
+            .collect::<Vec<_>>()
+    };
+    for (kind, aspect) in [
+        ("magician", ""),
+        ("mystic-adept", ""),
+        ("aspected-magician", "aspect = \"sorcery\"\n"),
+    ] {
+        let magic = format!("type = \"{kind}\"\n{aspect}");
+        assert_eq!(report(&magic), [format!("{kind}: needs a tradition")]);
+        assert!(report(&format!("{magic}tradition = \"shamanic\"")).is_empty());
+    }
+    assert!(report("type = \"adept\"").is_empty());
+    assert_eq!(
+        report("type = \"adept\"\ntradition = \"hermetic\""),
+        ["tradition `hermetic`: not used by adept"]
+    );
+}

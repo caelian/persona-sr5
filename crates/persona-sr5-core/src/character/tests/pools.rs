@@ -144,7 +144,7 @@ fn test_pool_uses_the_formula() {
         (p.base, p.modifier)
     };
     let sum = |t: Test| {
-        t.attributes()
+        t.attributes(None)
             .iter()
             .map(|a| i32::from(kyra.attribute(&rules, *a)))
             .sum()
@@ -604,4 +604,26 @@ edge = 3
         [Test::Composure, Test::JudgeIntentions, Test::Memory].map(test),
         [6, 7, 7]
     );
+}
+
+#[test]
+fn drain_uses_the_tradition() {
+    let rules = rules();
+    let drain = |tradition: &str| {
+        let magic = format!("type = \"magician\"\n{tradition}");
+        let kyra = Character::from_toml(&magical(PRIORITY, &magic, "magic = 1\n")).unwrap();
+        let a = |a| i32::from(kyra.attribute(&rules, a));
+        let pool = kyra.test_pool(&rules, Test::Drain).base;
+        (
+            pool,
+            a(Attribute::Willpower),
+            a(Attribute::Logic),
+            a(Attribute::Charisma),
+        )
+    };
+    let (pool, willpower, logic, _) = drain("tradition = \"hermetic\"");
+    assert_eq!(pool, willpower + logic);
+    let (pool, willpower, _, charisma) = drain("tradition = \"shamanic\"");
+    assert_eq!(pool, willpower + charisma);
+    assert_eq!(drain("").0, 0);
 }

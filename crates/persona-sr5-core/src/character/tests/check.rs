@@ -84,6 +84,10 @@ fn check_magic() {
         ["unknown magic type `shaman`"]
     );
     assert_eq!(
+        errors("type = \"magician\"\ntradition = \"druid\"", "magic = 6\n"),
+        ["unknown tradition `druid`"]
+    );
+    assert_eq!(
         errors("type = \"aspected-magician\"", "magic = 2\n"),
         ["magic type `aspected-magician`: needs an aspect"]
     );

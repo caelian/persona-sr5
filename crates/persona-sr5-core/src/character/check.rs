@@ -43,6 +43,11 @@ impl Character {
                             errors.push(format!("{other:?}: not with {name}"));
                         }
                     }
+                    if let Some(t) = &magic.tradition
+                        && !rules.traditions.iter().any(|r| r.id == *t)
+                    {
+                        errors.push(format!("unknown tradition `{t}`"));
+                    }
                     if !points_allowed && !magic.free_skills.is_empty() {
                         errors.push(format!("{name}: free skills need priority or sum-to-ten"));
                     }

@@ -117,6 +117,11 @@ impl Character {
         Some((id, rating, rating.div_ceil(2)))
     }
 
+    pub fn tradition<'a>(&self, rules: &'a Rules) -> Option<&'a Tradition> {
+        let id = self.magic.as_ref()?.tradition.as_ref()?;
+        rules.traditions.iter().find(|t| t.id == *id)
+    }
+
     /// The magic priority's option for the magic type; `None` for point-buy,
     /// mundane, or a type not available at that priority.
     pub fn magic_option<'a>(&self, rules: &'a Rules) -> Option<&'a MagicOption> {

@@ -170,7 +170,7 @@ fn convert_picks_magic_letter() {
         [[skill]]\nid = \"ritual-spellcasting\"\nrating = 4\n\n[[knowledge]]";
     let aspected = magical(
         &BRICK.replacen("[[knowledge]]", sorcery, 1),
-        "type = \"aspected-magician\"\naspect = \"sorcery\"",
+        "type = \"aspected-magician\"\naspect = \"sorcery\"\ntradition = \"hermetic\"",
         "magic = 5\n",
     );
     let c = converted(&rules, &aspected, false);

@@ -155,6 +155,9 @@ pub(super) fn overview(
     if character.qualities.iter().any(|q| q.id == "unsteady-hands") {
         stats = stats.item("Unsteady Hands (4)", test(Test::UnsteadyHands), 1);
     }
+    if character.tradition(rules).is_some() {
+        stats = stats.item("Drain", test(Test::Drain), 1);
+    }
     page.child(
         DescriptionList::new()
             .columns(2)
