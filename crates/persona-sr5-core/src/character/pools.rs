@@ -203,7 +203,7 @@ impl Character {
 
     /// The augmented rating: natural plus `augmented` effects, whose sum is at most
     /// +4 from all sources (GRW p.78); 0 without the attribute.
-    pub(super) fn attribute(&self, rules: &Rules, attribute: Attribute) -> u8 {
+    pub fn attribute(&self, rules: &Rules, attribute: Attribute) -> u8 {
         let Some(&natural) = self.attributes.get(&attribute) else {
             return 0;
         };

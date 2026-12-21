@@ -40,16 +40,26 @@ pub(super) fn attributes(
             .get(&attribute)
             .copied()
             .unwrap_or(0);
+        // SR5 notation "5 (6)": natural rating, augmented in brackets.
+        let augmented = Some(character.attribute(rules, attribute))
+            .filter(|&a| character.attributes.contains_key(&attribute) && a != rating)
+            .map(|a| format!("({a})"));
         let mut row = div()
             .h_flex()
             .child(cell(120.0).child(format!("{attribute:?}")))
-            .child(cell(120.0).child(stepper(
-                format!("{attribute:?}-rating"),
-                rating,
-                min..=max,
-                cx,
-                move |c, rating| set_attribute(c, attribute, min, rating),
-            )));
+            .child(
+                cell(120.0)
+                    .h_flex()
+                    .gap_1()
+                    .child(stepper(
+                        format!("{attribute:?}-rating"),
+                        rating,
+                        min..=max,
+                        cx,
+                        move |c, rating| set_attribute(c, attribute, min, rating),
+                    ))
+                    .children(augmented),
+            );
         if with_points {
             row = row.child(cell(120.0).child(stepper(
                 format!("{attribute:?}-points"),
