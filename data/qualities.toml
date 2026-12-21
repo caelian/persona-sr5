@@ -461,10 +461,10 @@ unmodelled = true
 id = "uncouth"
 kind = "negative"
 karma = 14
-# Core p.85 / GRW p.95. Ruling (user, 2026-12-19): the doubled cost covers skill points
-# but not specializations; Chummer agrees.
+# Core p.85 / GRW p.95: every cost of Social skills doubles, points and Karma,
+# specializations included.
 effects = [
-    { cost = { skills = { category = "social" }, factor = 2, skill-points = true } },
+    { cost = { skills = { category = "social" }, factor = 2, skill-points = true, specializations = true } },
     { forbid-groups = { category = "social" } },
     { unaware = { category = "social" } },
     { dice = { by = -2, when = "resisting-impulsive-acts" } },
@@ -475,12 +475,12 @@ effects = [
 id = "uneducated"
 kind = "negative"
 karma = 8
-# Core p.86 / GRW p.94: double Karma (not points) for skills, groups and
-# specializations (GRW). Ruling (user, 2026-12-20): a group counts as Technical if
-# any member is, e.g. Outdoors via Navigation; Chummer agrees.
+# Core p.86 / GRW p.94 (errata: "Karmakosten" -> "(Karma-)Kosten"): points and Karma
+# double for skills, groups and specializations. Ruling (user, 2026-12-20): a group
+# counts as Technical if any member is, e.g. Outdoors via Navigation; Chummer agrees.
 effects = [
-    { cost = { skills = { category = "technical" }, factor = 2, specializations = true } },
-    { cost = { skills = { knowledge = ["academic", "professional"] }, factor = 2, specializations = true } },
+    { cost = { skills = { category = "technical" }, factor = 2, skill-points = true, specializations = true } },
+    { cost = { skills = { knowledge = ["academic", "professional"] }, factor = 2, skill-points = true, specializations = true } },
     { unaware = { category = "technical" } },
     { unaware = { knowledge = ["academic", "professional"] } },
     { modify = { stat = "notoriety", by = 1 } },

@@ -101,11 +101,11 @@ impl Character {
                 .filter(|i| mask & 1 << i != 0)
                 .map(|i| candidates[i])
                 .collect();
-            let cost: u16 = bought
+            let cost: u32 = bought
                 .iter()
-                .map(|&(g, r)| u16::from(r - free_rating(g)))
+                .map(|&(g, r)| u32::from(r - free_rating(g)) * self.group_cost(rules, g).points)
                 .sum();
-            if cost > group_points {
+            if cost > u32::from(group_points) {
                 continue;
             }
             let mut value = 0;
@@ -131,7 +131,9 @@ impl Character {
                                     + q as u32
                                         * u32::from(rules.point_buy.specialization)
                                         * cost.specializations;
-                                (usize::from(p) * cost.points as usize + q, karma)
+                                let points = u32::from(p) * cost.points
+                                    + q as u32 * cost.specialization_points;
+                                (points as usize, karma)
                             })
                         })
                         .collect()
@@ -237,11 +239,7 @@ impl Character {
                         .map(|&(r, factor)| factor * steps(from, r, rates.active_skill))
                         .sum()
                 };
-                let factor = self
-                    .cost(rules, |set, pick| {
-                        rules.members(&group.id).any(|s| covers(set, pick, s))
-                    })
-                    .karma;
+                let factor = self.group_cost(rules, &group.id).karma;
                 let lowest = ratings.iter().map(|&(r, _)| r).min().unwrap_or(0);
                 let best = (0..=lowest)
                     .map(|k| factor * steps(0, k, rates.skill_group) + alone(k))
@@ -252,12 +250,7 @@ impl Character {
         }
 
         for k in self.knowledge.iter().filter(|k| !k.native) {
-            let factor = self
-                .cost(
-                    rules,
-                    |set, _| matches!(set, SkillSet::Knowledge(kinds) if kinds.contains(&k.kind)),
-                )
-                .karma;
+            let factor = self.knowledge_cost(rules, k.kind).karma;
             karma.knowledge +=
                 factor * steps(k.points, k.rating.unwrap_or(0), rates.knowledge_skill);
         }
@@ -334,9 +327,26 @@ impl Character {
                 if *specializations {
                     cost.specializations *= factor;
                 }
+                if *skill_points && *specializations {
+                    cost.specialization_points *= factor;
+                }
             }
         });
         cost
+    }
+
+    /// A group costs more when any member does.
+    pub(super) fn group_cost(&self, rules: &Rules, group: &str) -> CostFactors {
+        self.cost(rules, |set, pick| {
+            rules.members(group).any(|s| covers(set, pick, s))
+        })
+    }
+
+    pub(super) fn knowledge_cost(&self, rules: &Rules, kind: KnowledgeKind) -> CostFactors {
+        self.cost(
+            rules,
+            |set, _| matches!(set, SkillSet::Knowledge(kinds) if kinds.contains(&kind)),
+        )
     }
 
     pub(super) fn skill_cost(&self, rules: &Rules, id: &str) -> CostFactors {
@@ -375,13 +385,14 @@ pub struct Karma {
     pub negative_qualities: u32,
 }
 
-/// What `cost` effects multiply: Karma for ranks, skill points for ranks, Karma
-/// for specializations.
+/// What `cost` effects multiply: Karma and points (skill, group or knowledge)
+/// for ranks, Karma and skill points for specializations.
 #[derive(Debug, Clone, Copy)]
 pub(super) struct CostFactors {
     karma: u32,
     pub(super) points: u32,
     specializations: u32,
+    pub(super) specialization_points: u32,
 }
 
 impl CostFactors {
@@ -389,6 +400,7 @@ impl CostFactors {
         karma: 1,
         points: 1,
         specializations: 1,
+        specialization_points: 1,
     };
 }
 

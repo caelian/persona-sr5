@@ -293,11 +293,11 @@ fn uncouth_and_uneducated() {
         let text = format!("{base}{extra}\n[[quality]]\nid = \"{quality}\"\n");
         Character::from_toml(&text).unwrap()
     };
-    let skill_points = |c: &Character| {
+    let used = |c: &Character, name: &str| {
         let pools = c.pools(&rules);
-        let pool = pools.iter().find(|p| p.name == "skill points").unwrap();
-        pool.used
+        pools.iter().find(|p| p.name == name).unwrap().used
     };
+    let skill_points = |c: &Character| used(c, "skill points");
 
     // Uncouth: Social ranks cost double skill points (etiquette, con 6 each),
     // the Combat spec point does not.
@@ -312,6 +312,10 @@ fn uncouth_and_uneducated() {
             .situational_dice(&rules)
             .contains(&("resisting-impulsive-acts".to_owned(), -2))
     );
+    let etiquette = "id = \"etiquette\"\nrating = 6\npoints = 6\n";
+    let street = format!("{etiquette}specializations = [\"street\"]\nspecialization-points = 1\n");
+    let spec = PRIORITY.replace(etiquette, &street);
+    assert_eq!(skill_points(&with(&spec, "", "uncouth")), 50);
     let acting = PRIORITY.replace("stealth = 3", "acting = 3");
     let errors = with(&acting, "", "uncouth").creation_report(&rules).errors;
     assert!(errors.contains(&"skill group `acting`: ruled out by `uncouth`".to_owned()));
@@ -330,6 +334,9 @@ fn uncouth_and_uneducated() {
     assert_eq!(plain - brick, 5);
     let doubled = with(BRICK, members, "uncouth").karma(&rules).active_skills;
     assert_eq!(doubled - brick, 12);
+    let street = "\n[[skill]]\nid = \"etiquette\"\nrating = 1\nspecializations = [\"street\"]\n";
+    let specs = |q| with(BRICK, street, q).karma(&rules).specializations;
+    assert_eq!(specs("uncouth") - specs("lucky"), 7);
 
     // Uneducated: double Karma for Technical ranks and specializations and
     // academic/professional knowledge; Outdoors counts as Technical through
@@ -352,6 +359,15 @@ fn uncouth_and_uneducated() {
             .dice_pool(&rules, "computer", None)
             .is_none()
     );
+
+    // Uneducated, Priority: double points for Technical ranks (first aid 5),
+    // groups (Electronics 3) and academic knowledge (2, beyond the free 16).
+    let technical = PRIORITY.replace("stealth = 3", "electronics = 3");
+    let chemistry = academic.replace("rating = 2", "rating = 2\npoints = 2");
+    let c = with(&technical, &chemistry, "uneducated");
+    assert_eq!(used(&c, "skill group points"), 2 + 6);
+    assert_eq!(used(&c, "free knowledge points"), 16);
+    assert_eq!(skill_points(&c), 36 + 5 + 4);
 
     // Converting spends double points on Social ranks and never overspends.
     let con = "\n[[skill]]\nid = \"con\"\nrating = 6\n";

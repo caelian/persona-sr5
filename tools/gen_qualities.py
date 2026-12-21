@@ -234,21 +234,21 @@ q("social-stress", N, "karma = 8", ("Social Stress", 85), ("Sozialstress", 94),
 q("spirit-bane", N, "karma = 7", ("Spirit Bane", 85), ("Feindliche Geister", 90), requires=MAGIC,
   note="-2 dice to summon or bind its spirit type; +2 dice for that type to resist banishing.")
 q("uncouth", N, "karma = 14", ("Uncouth", 85), ("Ungehobelt", 95),
-  extra='''# Core p.85 / GRW p.95. Ruling (user, 2026-12-19): the doubled cost covers skill points
-# but not specializations; Chummer agrees.
+  extra='''# Core p.85 / GRW p.95: every cost of Social skills doubles, points and Karma,
+# specializations included.
 effects = [
-    { cost = { skills = { category = "social" }, factor = 2, skill-points = true } },
+    { cost = { skills = { category = "social" }, factor = 2, skill-points = true, specializations = true } },
     { forbid-groups = { category = "social" } },
     { unaware = { category = "social" } },
     { dice = { by = -2, when = "resisting-impulsive-acts" } },
 ]''')
 q("uneducated", N, "karma = 8", ("Uneducated", 87), ("Ungebildet", 94),
-  extra='''# Core p.86 / GRW p.94: double Karma (not points) for skills, groups and
-# specializations (GRW). Ruling (user, 2026-12-20): a group counts as Technical if
-# any member is, e.g. Outdoors via Navigation; Chummer agrees.
+  extra='''# Core p.86 / GRW p.94 (errata: "Karmakosten" -> "(Karma-)Kosten"): points and Karma
+# double for skills, groups and specializations. Ruling (user, 2026-12-20): a group
+# counts as Technical if any member is, e.g. Outdoors via Navigation; Chummer agrees.
 effects = [
-    { cost = { skills = { category = "technical" }, factor = 2, specializations = true } },
-    { cost = { skills = { knowledge = ["academic", "professional"] }, factor = 2, specializations = true } },
+    { cost = { skills = { category = "technical" }, factor = 2, skill-points = true, specializations = true } },
+    { cost = { skills = { knowledge = ["academic", "professional"] }, factor = 2, skill-points = true, specializations = true } },
     { unaware = { category = "technical" } },
     { unaware = { knowledge = ["academic", "professional"] } },
 ]''')

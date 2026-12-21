@@ -47,8 +47,9 @@ pub enum Effect {
     /// Skill groups with a member in the set can't be learned.
     ForbidGroups(SkillSet),
     /// Ranks in the set cost `factor` times the Karma, and so does a group with a
-    /// member in it. The flags extend it to the skill points for ranks and to the
-    /// Karma for specializations.
+    /// member in it. `skill-points` extends it to the skill, group and knowledge
+    /// points; `specializations` to the specializations' Karma, and together with
+    /// `skill-points` to their skill points.
     Cost {
         skills: SkillSet,
         factor: u8,

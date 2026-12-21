@@ -405,7 +405,11 @@ impl Character {
         let a = |attribute| u32::from(self.natural(attribute));
         let free = (a(Attribute::Intuition) + a(Attribute::Logic))
             * u32::from(rules.creation.knowledge_points_per_attribute);
-        let knowledge: u32 = self.knowledge.iter().map(|k| u32::from(k.points)).sum();
+        let knowledge: u32 = self
+            .knowledge
+            .iter()
+            .map(|k| u32::from(k.points) * self.knowledge_cost(rules, k.kind).points)
+            .sum();
         let mut knowledge_used = knowledge;
         let mut pools = Vec::new();
 
@@ -441,8 +445,9 @@ impl Character {
                     .skills
                     .iter()
                     .map(|pick| {
-                        let factor = self.skill_cost(rules, &pick.id).points;
-                        u32::from(pick.points) * factor + u32::from(pick.specialization_points)
+                        let cost = self.skill_cost(rules, &pick.id);
+                        u32::from(pick.points) * cost.points
+                            + u32::from(pick.specialization_points) * cost.specialization_points
                     })
                     .sum::<u32>();
             // Core p.66 / p.88, GRW p.67: every point must be spent.
@@ -460,6 +465,7 @@ impl Character {
                         .iter()
                         .map(|(g, &r)| {
                             u32::from(r.saturating_sub(self.free_group_rating(rules, g)))
+                                * self.group_cost(rules, g).points
                         })
                         .sum(),
                     row[&p.skills].skill_group_points,
