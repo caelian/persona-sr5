@@ -84,6 +84,15 @@ pub(super) fn overview(
             .item("Priorities", row.into_any_element(), 1);
     }
     let mut page = div().v_flex().gap_4().child(basics);
+    if !rules.options.is_empty() {
+        page = page.child(
+            div()
+                .v_flex()
+                .gap_1()
+                .child(div().font_semibold().child("Rules"))
+                .child(rule_options(rules, character, cx)),
+        );
+    }
     // Karma and the report assume valid references.
     if !check.is_empty() {
         return page.child(messages("Errors", &check, cx.theme().danger));
@@ -188,6 +197,53 @@ pub(super) fn overview(
     )
 }
 
+/// One select per rule option; "As written" removes the character's choice.
+fn rule_options(
+    rules: &Rules,
+    character: &Character,
+    cx: &mut Context<Persona>,
+) -> DescriptionList {
+    let mut list = DescriptionList::new().columns(1);
+    for option in &rules.options {
+        let text = rules.text("en", "options", &option.id);
+        let choice_name = |choice: &str| {
+            text.and_then(|t| t.choices.get(choice))
+                .map_or(choice.to_string(), Clone::clone)
+        };
+        let mut choices = vec![(AS_WRITTEN.to_string(), None)];
+        choices.extend(
+            option
+                .choices
+                .iter()
+                .map(|c| (choice_name(&c.id), Some(c.id.clone()))),
+        );
+        let current = character
+            .rules
+            .choices
+            .get(&option.id)
+            .map_or(AS_WRITTEN.to_string(), |c| choice_name(c));
+        let id = option.id.clone();
+        list = list.item(
+            display_name(rules, "options", &id),
+            select(
+                format!("option-{id}"),
+                current,
+                choices,
+                cx,
+                move |c, choice| {
+                    match choice {
+                        Some(choice) => c.rules.choices.insert(id.clone(), choice),
+                        None => c.rules.choices.remove(&id),
+                    };
+                },
+            ),
+            1,
+        );
+    }
+    list
+}
+
+const AS_WRITTEN: &str = "As written";
 const POINT_BUY: &str = "Point-buy";
 const PRIORITY: &str = "Priority";
 const SUM_TO_TEN: &str = "Sum to Ten";
