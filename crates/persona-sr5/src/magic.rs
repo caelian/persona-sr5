@@ -107,7 +107,192 @@ pub(super) fn magic(
     if rituals || !magic.rituals.is_empty() {
         page = page.child(ritual_list(rules, rituals, &magic.rituals, cx));
     }
+    if matches!(magic.kind.as_str(), "adept" | "mystic-adept") || !magic.powers.is_empty() {
+        page = page.child(power_list(rules, character, &magic.powers, cx));
+    }
     page
+}
+
+/// Adept powers with level steppers, Remove, and an "Add power" menu that hides
+/// choices already taken.
+fn power_list(
+    rules: &Rules,
+    character: &Character,
+    picks: &[PowerPick],
+    cx: &mut Context<Persona>,
+) -> Div {
+    let name = |category: &str, id: &str| display_name(rules, category, id);
+    let skill_label = |id: &str, detail: &Option<String>| match detail {
+        Some(d) => format!("{} ({d})", name("skills", id)),
+        None => name("skills", id),
+    };
+    let (spent, available) = character.power_points(rules);
+    let mut section = div()
+        .v_flex()
+        .gap_1()
+        .child(div().font_semibold().child(format!(
+            "Adept powers (Power Points: spent {spent} of {available})"
+        )));
+    for (i, pick) in picks.iter().enumerate() {
+        let choice = pick
+            .attribute
+            .map(|a| format!("{a:?}"))
+            .or(pick.skill.as_deref().map(|s| skill_label(s, &pick.detail)))
+            .or(pick.limit.map(|l| format!("{l:?}")))
+            .or(pick.detail.clone());
+        // Book names like "Improved Ability (Skill)" name the choice; the pick fills it in.
+        let power = name("adept-powers", &pick.id);
+        let label = match choice {
+            Some(c) => {
+                let base = power.strip_suffix(')').and_then(|p| p.rsplit_once(" ("));
+                format!("{} ({c})", base.map_or(power.as_str(), |(b, _)| b))
+            }
+            None => power,
+        };
+        let mut level = cell(100.0);
+        if let Some(value) = pick.level {
+            let max = character.power_level_max(rules, pick);
+            level = level.child(stepper(
+                format!("power-{i}-level"),
+                value,
+                1..=max,
+                cx,
+                move |c, v| {
+                    if let Some(p) = c.magic.as_mut().and_then(|m| m.powers.get_mut(i)) {
+                        p.level = Some(v);
+                    }
+                },
+            ));
+        }
+        section = section.child(
+            div()
+                .h_flex()
+                .child(cell(300.0).child(label))
+                .child(level)
+                .child(remove_magic(format!("power-{i}"), cx, move |m| {
+                    m.powers.remove(i);
+                })),
+        );
+    }
+    let add = |pick: PowerPick| -> MenuAction {
+        Rc::new(move |this, _, cx| {
+            let pick = pick.clone();
+            this.edit(cx, |c| add_power(c, pick))
+        })
+    };
+    let powers = rules
+        .adept_powers
+        .iter()
+        .filter_map(|power| {
+            let label = name("adept-powers", &power.id);
+            let base = PowerPick {
+                id: power.id.clone(),
+                level: power.cost.is_none().then_some(1),
+                attribute: None,
+                skill: None,
+                limit: None,
+                detail: None,
+            };
+            let item = |label: String, pick: PowerPick| {
+                (!taken(picks, &pick)).then(|| Node::Item(label, add(pick)))
+            };
+            let choices: Vec<(String, PowerPick)> = match power.choice {
+                None => return item(label, base),
+                Some(PowerChoice::Attribute) => AttributeKind::Physical
+                    .attributes()
+                    .iter()
+                    .map(|&a| {
+                        let pick = PowerPick {
+                            attribute: Some(a),
+                            ..base.clone()
+                        };
+                        (format!("{a:?}"), pick)
+                    })
+                    .collect(),
+                Some(PowerChoice::Limit) => [Limit::Physical, Limit::Mental, Limit::Social]
+                    .into_iter()
+                    .map(|l| {
+                        let pick = PowerPick {
+                            limit: Some(l),
+                            ..base.clone()
+                        };
+                        (format!("{l:?}"), pick)
+                    })
+                    .collect(),
+                // Ruling (user): an exotic skill is chosen from the character's
+                // picks of it, so its detail matches exactly.
+                Some(PowerChoice::Skill) => rules
+                    .skills
+                    .iter()
+                    .filter(|s| power_allows_skill(power, s))
+                    .flat_map(|s| {
+                        let details: Vec<_> = if s.specific {
+                            character
+                                .skills
+                                .iter()
+                                .filter(|p| p.id == s.id && p.detail.is_some())
+                                .map(|p| p.detail.clone())
+                                .collect()
+                        } else {
+                            vec![None]
+                        };
+                        details.into_iter().map(|detail| {
+                            let label = skill_label(&s.id, &detail);
+                            let pick = PowerPick {
+                                skill: Some(s.id.clone()),
+                                detail,
+                                ..base.clone()
+                            };
+                            (label, pick)
+                        })
+                    })
+                    .collect(),
+                Some(PowerChoice::Detail) => {
+                    let title = format!("Add {label}");
+                    let ask: MenuAction = Rc::new(move |_, window, cx| {
+                        let base = base.clone();
+                        ask_text(title.clone(), window, cx, move |c, detail| {
+                            let pick = PowerPick {
+                                detail: Some(detail),
+                                ..base.clone()
+                            };
+                            add_power(c, pick)
+                        })
+                    });
+                    return Some(Node::Item(format!("{label}..."), ask));
+                }
+            };
+            let items: Vec<Node> = choices
+                .into_iter()
+                .filter_map(|(l, p)| item(l, p))
+                .collect();
+            (!items.is_empty()).then(|| Node::Sub(label, items))
+        })
+        .collect();
+    section.child(
+        div()
+            .h_flex()
+            .child(tree_menu("power-add", "Add power".into(), powers, cx)),
+    )
+}
+
+/// Whether a pick for the same power and choice is listed, at any level.
+fn taken(picks: &[PowerPick], pick: &PowerPick) -> bool {
+    picks.iter().any(|p| {
+        PowerPick {
+            level: pick.level,
+            ..p.clone()
+        } == *pick
+    })
+}
+
+/// Adds the power pick unless it is already taken.
+fn add_power(c: &mut Character, pick: PowerPick) {
+    if let Some(m) = &mut c.magic
+        && !taken(&m.powers, &pick)
+    {
+        m.powers.push(pick);
+    }
 }
 
 /// The magic option's free skills, with Add and Remove.
@@ -321,17 +506,21 @@ fn magic_row(
     div()
         .h_flex()
         .child(cell(300.0).child(label))
-        .child(remove_button(
-            format!("{id}-remove"),
-            cx,
-            move |this, cx| {
-                this.edit(cx, |c| {
-                    if let Some(m) = &mut c.magic {
-                        remove(m);
-                    }
-                })
-            },
-        ))
+        .child(remove_magic(id, cx, remove))
+}
+
+fn remove_magic(
+    id: String,
+    cx: &mut Context<Persona>,
+    remove: impl Fn(&mut Magic) + 'static,
+) -> impl IntoElement {
+    remove_button(format!("{id}-remove"), cx, move |this, cx| {
+        this.edit(cx, |c| {
+            if let Some(m) = &mut c.magic {
+                remove(m);
+            }
+        })
+    })
 }
 
 /// A new type keeps an aspect it allows, else takes its first, and the learned

@@ -22,11 +22,12 @@ use gpui_component::{
 };
 use persona_sr5_core::character::{
     Character, Contact, Creation, CreationReport, Formula, Initiative, KnowledgeKind,
-    KnowledgePick, LETTERS, Level, Magic, NATURAL, Priorities, Priority, RitualPick, SkillKey,
-    SkillPick,
+    KnowledgePick, LETTERS, Level, Magic, NATURAL, PowerPick, Priorities, Priority, RitualPick,
+    SkillKey, SkillPick, power_allows_skill,
 };
 use persona_sr5_core::rules::{
-    Attribute, FreeChoice, Rules, Skill, SkillCategory, SpellCategory, SpellVersion, Test,
+    Attribute, AttributeKind, FreeChoice, Limit, PowerChoice, Rules, Skill, SkillCategory,
+    SpellCategory, SpellVersion, Test,
 };
 
 mod attributes;
