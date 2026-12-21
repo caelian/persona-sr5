@@ -24,7 +24,8 @@ impl Character {
     }
 
     /// Visits the effects other than `grant` and `choose` of the metatype, the
-    /// picked and granted qualities and the adept powers, with their source.
+    /// tradition, the picked and granted qualities and the adept powers, with their
+    /// source.
     pub(super) fn each_effect<'a>(
         &'a self,
         rules: &'a Rules,
@@ -36,6 +37,10 @@ impl Character {
             .iter()
             .filter(|m| m.id == self.metatype)
             .map(|m| (m.effects.as_slice(), Source::Granted(&NO_PARTS)))
+            .chain(
+                self.tradition(rules)
+                    .map(|t| (t.effects.as_slice(), Source::Granted(&NO_PARTS))),
+            )
             .collect();
         for pick in &self.qualities {
             if let Some(q) = quality(&pick.id) {
@@ -166,8 +171,16 @@ impl Character {
             PoolTarget::MatrixAction(SkillRef::Chosen) => {
                 action.is_some() && pick.matrix_action() == action
             }
-            PoolTarget::Spirit { skill, spirit: r } => {
-                *skill == s.id && spirit.is_some_and(|id| names_spirit(r, pick, id))
+            PoolTarget::Spirit {
+                skill,
+                spirit: r,
+                except,
+            } => {
+                *skill == s.id
+                    && spirit.is_some_and(|id| match r {
+                        Some(r) => names_spirit(r, pick, id),
+                        None => !except.iter().any(|e| e == id),
+                    })
             }
             PoolTarget::SpellCategory(c) => category == Some(*c),
             PoolTarget::Test(_) => false,

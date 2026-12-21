@@ -99,6 +99,8 @@ pub struct Tradition {
     /// Its spirits get Possession instead of Materialization (SG p.40).
     #[serde(default)]
     pub possession: bool,
+    #[serde(default)]
+    pub effects: Vec<Effect>,
     /// Has rules effects the data does not express yet.
     #[serde(default)]
     pub unmodelled: bool,

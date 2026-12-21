@@ -883,6 +883,43 @@ fn mentor_adept_powers() {
 }
 
 #[test]
+fn tradition_effects() {
+    let rules = rules();
+    let skills: String = ["spellcasting", "summoning"]
+        .map(|id| format!("\n[[skill]]\nid = \"{id}\"\nrating = 1\n"))
+        .concat();
+    let magician = |tradition: &str| {
+        let magic = format!("type = \"magician\"\ntradition = \"{tradition}\"");
+        let text = magical(BRICK, &magic, "magic = 1\n");
+        Character::from_toml(&format!("{text}{skills}")).unwrap()
+    };
+    let summon = |c: &Character, t| c.spirit_pool(&rules, "summoning", t).unwrap().modifier;
+    let spell = |c: &Character, category| {
+        c.spell_pool(&rules, "spellcasting", category)
+            .unwrap()
+            .modifier
+    };
+
+    let ancestor = magician("shamanic-ancestor");
+    assert_eq!(
+        (summon(&ancestor, "man"), summon(&ancestor, "beasts")),
+        (2, -2)
+    );
+    // Also a type outside the tradition's list.
+    assert_eq!(summon(&ancestor, "guardian"), -2);
+    let summoning = ancestor.dice_pool(&rules, "summoning", None).unwrap();
+    assert_eq!(summoning.modifier, 0);
+    let missionist = magician("missionist");
+    assert_eq!(spell(&missionist, SpellCategory::Health), 2);
+    assert_eq!(spell(&missionist, SpellCategory::Combat), -2);
+    let elder = magician("elder-god");
+    assert_eq!(elder.test_pool(&rules, Test::Drain).modifier, -2);
+    let hermetic = magician("hermetic");
+    assert_eq!(summon(&hermetic, "man"), 0);
+    assert_eq!(hermetic.test_pool(&rules, Test::Drain).modifier, 0);
+}
+
+#[test]
 fn mentor_spirits() {
     let rules = rules();
     let skills: String = ["spellcasting", "summoning", "sneaking", "gymnastics", "con"]

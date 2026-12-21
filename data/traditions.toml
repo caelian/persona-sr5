@@ -54,6 +54,8 @@ drain = ["willpower", "logic"]
 spirits = { combat = "beasts", detection = "water", health = "plant", illusion = "air", manipulation = "earth" }
 
 [[tradition]]
+# "Don't take mentor spirits" (SG p.46, FA p.69 adds a Holy Text exception):
+# ruling 2026-12-21, flavour, not checked.
 id = "islamic"
 drain = ["willpower", "logic"]
 spirits = { combat = "guardian", detection = "earth", health = "plant", illusion = "air", manipulation = "fire" }
@@ -129,8 +131,9 @@ spirits = { combat = "fire", detection = "man", health = "guidance", illusion = 
 # editions except Pariah's Drain (EN "-", DE Willpower + Willpower; DE wins).
 # Updated traditions whose values match their Street Grimoire entry get none.
 # Sub-branches (traditionalist rules, orders, Norse and Islamic paths) are own
-# entries with their parent's values. `unmodelled`: restrictions, bonuses and
-# free qualities not expressed yet. Several spirits for a category, or "any"
+# entries with their parent's values. `effects`: the dice bonuses; `unmodelled`:
+# restrictions, initiation rules and free qualities not expressed yet (the free
+# qualities are not in the catalogue yet). Several spirits for a category, or "any"
 # (every type without `possession`, Draconic): ruling 2026-12-21, the books are
 # silent; the type is chosen per summoning, the character file stores nothing.
 # Ruling 2026-12-21: adepts may follow a tradition (Berserker is adept-only).
@@ -151,6 +154,11 @@ spirits = { combat = "guardian", detection = "earth", health = "plant", illusion
 id = "black-magic-traditional"
 drain = ["willpower", "charisma"]
 spirits = { combat = "fire", detection = "water", health = "earth", illusion = "air", manipulation = "man" }
+# FA p.61 / VK p.74.
+effects = [
+    { dice = { pool = { skill = "spellcasting" }, by = 2, when = "casting-on-self" } },
+    { dice = { pool = { skill = "ritual-spellcasting" }, by = 2, when = "casting-on-self" } },
+]
 unmodelled = true
 
 [[tradition]]
@@ -175,6 +183,10 @@ unmodelled = true
 id = "christian-theurgy-westphalian"
 drain = ["willpower", "charisma"]
 spirits = { combat = "fire", detection = "water", health = "air", illusion = "earth", manipulation = "guidance" }
+# FA p.64 / VK p.63.
+effects = [
+    { dice = { pool = { skill = "banishing" }, by = 2 } },
+]
 unmodelled = true
 
 [[tradition]]
@@ -241,12 +253,22 @@ unmodelled = true
 id = "shamanic-traditionalist"
 drain = ["willpower", "charisma"]
 spirits = { combat = "beasts", detection = "water", health = "earth", illusion = "air", manipulation = "man" }
+# FA p.74 / VK p.72; stacks with the mentor's bonus.
+effects = [
+    { dice = { pool = { skill = "spellcasting" }, by = 1, when = "mentor-or-local-spell" } },
+]
 unmodelled = true
 
 [[tradition]]
 id = "shamanic-ancestor"
 drain = ["willpower", "charisma"]
 spirits = { combat = "beasts", detection = "water", health = "earth", illusion = "air", manipulation = "man" }
+# FA p.74 / VK p.72: +2 for spirits of man, -2 for every other type (also types
+# a metamagic adds later).
+effects = [
+    { dice = { pool = { spirit = { skill = "summoning", type = "man" } }, by = 2 } },
+    { dice = { pool = { spirit = { skill = "summoning", except = ["man"] } }, by = -2 } },
+]
 unmodelled = true
 
 [[tradition]]
@@ -265,18 +287,33 @@ unmodelled = true
 id = "elder-god"
 drain = ["willpower", "intuition"]
 spirits = { combat = "task", detection = "guardian", health = "earth", illusion = "fire", manipulation = "water" }
+# FA p.79 / VK p.75: "alle Entzugswiderstandsproben", adept Drain too.
+effects = [
+    { dice = { pool = { test = "drain" }, by = -2 } },
+    { dice = { pool = { test = "adept-drain" }, by = -2 } },
+    { dice = { pool = { spell-category = "illusion" }, by = 3 } },
+]
 unmodelled = true
 
 [[tradition]]
 id = "green"
 drain = ["willpower", "charisma"]
 spirits = { combat = "plant", detection = ["earth", "plant"], health = ["water", "plant"], illusion = ["air", "plant"], manipulation = "fire" }
+# FA p.80 / VK p.78.
+effects = [
+    { dice = { pool = { spirit = { skill = "summoning", type = "plant" } }, by = 2 } },
+]
 unmodelled = true
 
 [[tradition]]
 id = "missionist"
 drain = ["willpower", "charisma"]
 spirits = { combat = "man", detection = "air", health = "water", illusion = "fire", manipulation = "earth" }
+# FA p.81 / VK p.81.
+effects = [
+    { dice = { pool = { spell-category = "health" }, by = 2 } },
+    { dice = { pool = { spell-category = "combat" }, by = -2 } },
+]
 unmodelled = true
 
 [[tradition]]
@@ -294,6 +331,12 @@ spirits = { combat = "guardian", detection = "air", health = "earth", illusion =
 [[tradition]]
 id = "pariah"
 drain = ["willpower", "willpower"]
+# FA p.86 / VK p.85.
+effects = [
+    { dice = { pool = { skill = "counterspelling" }, by = 2 } },
+    { dice = { pool = { skill = "banishing" }, by = 2 } },
+    { dice = { pool = { skill = "disenchanting" }, by = 2 } },
+]
 unmodelled = true
 
 [[tradition]]
@@ -306,6 +349,10 @@ unmodelled = true
 id = "red"
 drain = ["willpower", "intuition"]
 spirits = { combat = "beasts", detection = ["air", "beasts"], health = ["water", "beasts"], illusion = ["earth", "beasts"], manipulation = "man" }
+# FA p.89 / VK p.90.
+effects = [
+    { dice = { pool = { spirit = { skill = "summoning", type = "beasts" } }, by = 2 } },
+]
 unmodelled = true
 
 [[tradition]]

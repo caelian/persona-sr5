@@ -141,11 +141,15 @@ pub enum PoolTarget {
     Category(SkillCategory),
     Test(Test),
     MatrixAction(SkillRef),
-    /// The skill's tests against one spirit type.
+    /// The skill's tests against one spirit type, or with `except` against
+    /// every type but those, also types a metamagic adds (FA p.74 Ancestor
+    /// Shamans). The loader requires exactly one of the two.
     Spirit {
         skill: String,
         #[serde(rename = "type")]
-        spirit: SkillRef,
+        spirit: Option<SkillRef>,
+        #[serde(default)]
+        except: Vec<String>,
     },
     /// Tests casting a spell, preparation or ritual of the category.
     SpellCategory(SpellCategory),
@@ -297,7 +301,7 @@ pub fn chooses_spirit(effects: &[Effect]) -> bool {
         | Effect::Opposed { pool, .. } => matches!(
             pool,
             PoolTarget::Spirit {
-                spirit: SkillRef::Chosen,
+                spirit: Some(SkillRef::Chosen),
                 ..
             }
         ),

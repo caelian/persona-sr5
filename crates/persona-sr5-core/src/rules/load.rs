@@ -438,14 +438,33 @@ impl Rules {
             }
             report(errors, "mentor-spirits.toml", &mentor.id, problems);
         }
-        let metatypes = self
-            .metatypes
-            .iter()
-            .map(|m| ("metatypes.toml", &m.id, &m.effects, None, 0, None));
+        let metatypes = self.metatypes.iter().map(|m| {
+            (
+                "metatypes.toml",
+                "metatype",
+                &m.id,
+                &m.effects,
+                None,
+                0,
+                None,
+            )
+        });
+        let traditions = self.traditions.iter().map(|t| {
+            (
+                "traditions.toml",
+                "tradition",
+                &t.id,
+                &t.effects,
+                None,
+                0,
+                None,
+            )
+        });
         let qualities = self.qualities.iter().map(|q| {
             let requires = q.requires.as_ref();
             (
                 "qualities.toml",
+                "quality",
                 &q.id,
                 &q.effects,
                 requires,
@@ -453,22 +472,23 @@ impl Rules {
                 Some(&q.karma_parts),
             )
         });
-        for (file, id, effects, requires, ratings, parts) in metatypes.chain(qualities) {
+        let entries = metatypes.chain(traditions).chain(qualities);
+        for (file, who, id, effects, requires, ratings, parts) in entries {
             let mut problems = Vec::new();
             effect_problems(effects, false, ratings, parts, false, &index, &mut problems);
             self.grant_problems(effects, &mut problems);
             // Only a quality pick can name the skill.
             if parts.is_none() && chooses_skill(effects) {
-                problems.push("a metatype cannot use the `chosen` skill".to_owned());
+                problems.push(format!("a {who} cannot use the `chosen` skill"));
             }
             if parts.is_none() && chooses_group(effects) {
-                problems.push("a metatype cannot use the `chosen` group".to_owned());
+                problems.push(format!("a {who} cannot use the `chosen` group"));
             }
             if parts.is_none() && chooses_matrix_action(effects) {
-                problems.push("a metatype cannot use the `chosen` Matrix action".to_owned());
+                problems.push(format!("a {who} cannot use the `chosen` Matrix action"));
             }
             if parts.is_none() && chooses_spirit(effects) {
-                problems.push("a metatype cannot use the `chosen` spirit".to_owned());
+                problems.push(format!("a {who} cannot use the `chosen` spirit"));
             }
             if let Some(requires) = requires {
                 requirement_problems(requires, &index, &mut problems);
@@ -704,9 +724,20 @@ fn effect_problems(
             Some(PoolTarget::MatrixAction(SkillRef::Id(id))) => {
                 require(index, "matrix-actions", id, problems)
             }
-            Some(PoolTarget::Spirit { skill, spirit }) => {
+            Some(PoolTarget::Spirit {
+                skill,
+                spirit,
+                except,
+            }) => {
                 require(index, "skills", skill, problems);
-                if let SkillRef::Id(id) = spirit {
+                if spirit.is_some() == !except.is_empty() {
+                    problems
+                        .push("a spirit pool needs exactly one of `type` or `except`".to_owned());
+                }
+                if let Some(SkillRef::Id(id)) = spirit {
+                    require(index, "spirits", id, problems);
+                }
+                for id in except {
                     require(index, "spirits", id, problems);
                 }
             }

@@ -23,6 +23,9 @@ id = "anchored-ritual"
 id = "broken-promise"
 
 [[condition]]
+id = "casting-on-self"
+
+[[condition]]
 id = "chasing-on-home-ground"
 
 [[condition]]
@@ -78,6 +81,9 @@ id = "juryrigging"
 
 [[condition]]
 id = "leaving-comrades"
+
+[[condition]]
+id = "mentor-or-local-spell"
 
 [[condition]]
 id = "parrying-slow-projectiles"

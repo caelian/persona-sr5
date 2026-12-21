@@ -26,6 +26,10 @@ source = { book = "sr5", page = 322 }
 name = "All actions until you make good on a broken promise"
 source = { book = "sr5", page = 322 }
 
+[casting-on-self]
+name = "Spellcasting or Ritual Spellcasting of spells cast on yourself"
+source = { book = "fa", page = 61 }
+
 [chasing-on-home-ground]
 name = "Chase tests to catch up or break away on your Home Ground"
 source = { book = "sr5", page = 75 }
@@ -101,6 +105,10 @@ source = { book = "sr5", page = 75 }
 [leaving-comrades]
 name = "Leaving someone behind, betraying comrades or letting another sacrifice themselves for you"
 source = { book = "sr5", page = 321 }
+
+[mentor-or-local-spell]
+name = "Casting spells related to your mentor spirit or the local environment"
+source = { book = "fa", page = 74 }
 
 [parrying-slow-projectiles]
 name = "Defending against slow projectiles like arrows, thrown knives, grenades or shuriken (Interrupt Action, -5 Initiative Score, one empty hand)"

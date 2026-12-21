@@ -262,6 +262,28 @@ fn chosen_skill_only_on_qualities() {
         Some("x"),
         "`watcher` not found in spirits",
     );
+    for (spirit, message) in [
+        ("except = [\"ghoul\"]", "`ghoul` not found in spirits"),
+        (
+            "type = \"man\", except = [\"air\"]",
+            "a spirit pool needs exactly one of `type` or `except`",
+        ),
+        (
+            "except = []",
+            "a spirit pool needs exactly one of `type` or `except`",
+        ),
+    ] {
+        let mut files = data();
+        append(&mut files, "qualities.toml", QUALITY);
+        append(
+            &mut files,
+            "qualities.toml",
+            &format!(
+                "effects = [{{ dice = {{ pool = {{ spirit = {{ skill = \"summoning\", {spirit} }} }}, by = 2 }} }}]\n"
+            ),
+        );
+        assert_error(files, "qualities.toml", Some("x"), message);
+    }
 }
 
 #[test]

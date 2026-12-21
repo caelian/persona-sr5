@@ -1,6 +1,7 @@
 # Generates data/conditions.toml and its en/de text files, sorted by id.
 # Usage: python -I tools/gen_conditions.py .
-# Each name is the situation as the granting quality or power words it (Core / GRW).
+# Each name is the situation as the granting quality, power or tradition words it
+# (Core / GRW unless the entry names its books).
 import sys, pathlib
 
 root = pathlib.Path(sys.argv[1])
@@ -81,6 +82,11 @@ C = [
      ("Kampfbeginn; sonst kein Angriff, der das Ziel handlungsunfähig macht, bis Körperlicher Schaden erlitten wird", 322)),
     ("ward-badly-injured", ("Someone under your care is badly injured: berserk for 3 turns - 1 per hit (wound modifiers apply)", 321),
      ("Ein Schutzbefohlener wird schwer verletzt: Berserker für 3 Runden - 1 pro Erfolg (mit Verletzungsmodifikatoren)", 320)),
+    # Traditions (Forbidden Arcana / Verbotene Kuenste).
+    ("casting-on-self", ("Spellcasting or Ritual Spellcasting of spells cast on yourself", 61, "fa"),
+     ("Spruchzauberei- und Ritualzauberei-Proben, die einen selbst zum Ziel haben", 74, "vk")),
+    ("mentor-or-local-spell", ("Casting spells related to your mentor spirit or the local environment", 74, "fa"),
+     ("Zauber wirken, die mit dem Schutzgeist übereinstimmen oder zur Umgebung passen", 72, "vk")),
     # Adept powers (Core p.310-311, GRW p.308-310).
     ("imitating-voices", ("Impersonation to fool a person or voice recognition with your voice (Voice Control also: +1 Social limit per level while used)", 311),
      ("Verkörperung, um eine Person oder ein Stimmerkennungssystem mit der Stimme zu täuschen (Stimmkontrolle außerdem: +1 Soziales Limit pro Stufe beim Einsatz)", 310)),
@@ -109,9 +115,13 @@ rules = ("# Situations a conditional effect applies in (`when` on `dice`, `thres
          "# Such effects are listed next to a pool, never added to it.\n\n")
 write("data/conditions.toml", rules + "\n".join(f'[[condition]]\nid = {q(c[0])}\n' for c in C))
 
+def source_book(text, book):
+    return text[2] if len(text) > 2 else book
+
 def texts(col, book):
     return "\n".join(
-        f"[{c[0]}]\nname = {q(c[col][0])}\nsource = {{ book = {q(book)}, page = {c[col][1]} }}\n" for c in C
+        f"[{c[0]}]\nname = {q(c[col][0])}\nsource = {{ book = {q(source_book(c[col], book))}, page = {c[col][1]} }}\n"
+        for c in C
     )
 
 write("data/lang/en/conditions.toml", texts(1, "sr5"))

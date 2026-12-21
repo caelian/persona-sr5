@@ -26,6 +26,10 @@ source = { book = "grw", page = 320 }
 name = "Alle Handlungen, bis ein gebrochenes Versprechen wiedergutgemacht ist"
 source = { book = "grw", page = 321 }
 
+[casting-on-self]
+name = "Spruchzauberei- und Ritualzauberei-Proben, die einen selbst zum Ziel haben"
+source = { book = "vk", page = 74 }
+
 [chasing-on-home-ground]
 name = "Proben zum Aufholen oder Abhängen auf dem Vertrauten Terrain"
 source = { book = "grw", page = 87 }
@@ -101,6 +105,10 @@ source = { book = "grw", page = 86 }
 [leaving-comrades]
 name = "Jemanden im Stich lassen, Freunde verraten oder zulassen, dass sich jemand opfert"
 source = { book = "grw", page = 321 }
+
+[mentor-or-local-spell]
+name = "Zauber wirken, die mit dem Schutzgeist übereinstimmen oder zur Umgebung passen"
+source = { book = "vk", page = 72 }
 
 [parrying-slow-projectiles]
 name = "Verteidigung gegen langsame Projektile wie Granaten, Pfeile, Wurfmesser oder Shuriken (Unterbrechungshandlung, Initiativeergebnis -5, eine freie Hand)"
