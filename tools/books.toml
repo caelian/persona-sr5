@@ -3,48 +3,48 @@
 # offset: PDF page = book page + offset.
 
 [en-core]
-pdf = "EN/Core Rulebook.pdf"
+pdf = "Shadowrun 5/Core Rulebook.pdf"
 book = "sr5"
 offset = 2
 
 [de-grw]
-pdf = "DE/Grundregelwerk.pdf"
+pdf = "Shadowrun 5 DE/Grundregelwerk.pdf"
 book = "grw"
 offset = 2
 
 [en-rf]
-pdf = "EN/Run Faster.pdf"
+pdf = "Shadowrun 5/Run Faster.pdf"
 book = "rf"
 offset = 2
 
 [en-rg]
-pdf = "EN/Run & Gun.pdf"
+pdf = "Shadowrun 5/Run & Gun.pdf"
 
 [de-sl]
-pdf = "DE/Schattenläufer.pdf"
+pdf = "Shadowrun 5 DE/Schattenläufer.pdf"
 book = "sl-de"
 offset = 1
 
 [de-kf]
-pdf = "DE/Kreuzfeuer.pdf"
+pdf = "Shadowrun 5 DE/Kreuzfeuer.pdf"
 
 [en-sg]
-pdf = "EN/Street Grimoire.pdf"
+pdf = "Shadowrun 5/Street Grimoire.pdf"
 book = "sg"
 offset = 2
 
 [de-sg]
-pdf = "DE/Strassengrimoire.pdf"
+pdf = "Shadowrun 5 DE/Strassengrimoire.pdf"
 book = "sg-de"
 offset = 2
 
 [en-fa]
-pdf = "EN/Forbidden Arcana.pdf"
+pdf = "Shadowrun 5/Forbidden Arcana.pdf"
 book = "fa"
 offset = 1
 
 # Book id unverified.
 [de-vk]
-pdf = "DE/Verbotene Künste.pdf"
+pdf = "Shadowrun 5 DE/Verbotene Künste.pdf"
 book = "vk"
 offset = 1
