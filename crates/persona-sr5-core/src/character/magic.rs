@@ -27,7 +27,7 @@ impl Character {
         let free = self
             .magic_option(rules)
             .map_or(0, |o| usize::from(o.spells));
-        let magic = self.attributes.get(&Attribute::Magic).copied().unwrap_or(0);
+        let magic = self.natural(Attribute::Magic);
         (
             free,
             usize::from(magic) * usize::from(rules.creation.spells_per_magic),
@@ -58,7 +58,7 @@ impl Character {
             })
             .sum();
         let available = match magic.kind.as_str() {
-            ADEPT => self.attributes.get(&Attribute::Magic).copied().unwrap_or(0),
+            ADEPT => self.natural(Attribute::Magic),
             MYSTIC_ADEPT => magic.power_points.unwrap_or(0),
             _ => 0,
         };
@@ -68,7 +68,7 @@ impl Character {
     /// The highest level a power pick may take: Magic, the power's level table
     /// if it has one, and for Improved Ability the skill's cap.
     pub fn power_level_max(&self, rules: &Rules, pick: &PowerPick) -> u8 {
-        let magic = self.attributes.get(&Attribute::Magic).copied().unwrap_or(0);
+        let magic = self.natural(Attribute::Magic);
         let table = rules
             .adept_powers
             .iter()

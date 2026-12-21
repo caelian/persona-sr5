@@ -158,7 +158,7 @@ impl Character {
             }
         }
         if let Some((attribute, start)) = self.magic_start(rules) {
-            let rating = self.attributes.get(&attribute).copied().unwrap_or(0);
+            let rating = self.natural(attribute);
             let points = self.attribute_points.get(&attribute).copied().unwrap_or(0);
             if points > rating.saturating_sub(start) {
                 errors.push(format!(

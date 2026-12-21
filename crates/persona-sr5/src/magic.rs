@@ -58,11 +58,7 @@ pub(super) fn magic(
     }
     // Listed while set on another type too, so the report's error can be cleared.
     if magic.kind == "mystic-adept" || magic.power_points.is_some() {
-        let max = character
-            .attributes
-            .get(&Attribute::Magic)
-            .copied()
-            .unwrap_or(0);
+        let max = character.natural(Attribute::Magic);
         let points = stepper(
             "power-points".into(),
             magic.power_points.unwrap_or(0),

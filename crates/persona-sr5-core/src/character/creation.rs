@@ -252,7 +252,7 @@ impl Character {
                 warnings.push(format!("{learned} of {free} free spells chosen"));
             }
 
-            let magic_rating = self.attributes.get(&Attribute::Magic).copied().unwrap_or(0);
+            let magic_rating = self.natural(Attribute::Magic);
             if !magic.powers.is_empty() && !matches!(magic.kind.as_str(), ADEPT | MYSTIC_ADEPT) {
                 errors.push(format!("adept powers: not available to {who}"));
             }
@@ -390,7 +390,7 @@ impl Character {
     /// Creation points used and available: the Priority/Sum to Ten pools, then
     /// the free knowledge points (every method).
     pub fn pools(&self, rules: &Rules) -> Vec<Pool> {
-        let a = |attribute| u32::from(self.attributes.get(&attribute).copied().unwrap_or(0));
+        let a = |attribute| u32::from(self.natural(attribute));
         let free = (a(Attribute::Intuition) + a(Attribute::Logic))
             * u32::from(rules.creation.knowledge_points_per_attribute);
         let knowledge: u32 = self.knowledge.iter().map(|k| u32::from(k.points)).sum();

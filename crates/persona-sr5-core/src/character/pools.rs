@@ -201,6 +201,11 @@ impl Character {
         self.stat(rules, 0, Stat::Armor)
     }
 
+    /// The natural rating; 0 without the attribute.
+    pub fn natural(&self, attribute: Attribute) -> u8 {
+        self.attributes.get(&attribute).copied().unwrap_or(0)
+    }
+
     /// The augmented rating: natural plus `augmented` effects, whose sum is at most
     /// +4 from all sources (GRW p.78); 0 without the attribute.
     pub fn attribute(&self, rules: &Rules, attribute: Attribute) -> u8 {

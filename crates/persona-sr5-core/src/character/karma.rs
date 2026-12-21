@@ -44,7 +44,7 @@ impl Character {
                 let min = metatype
                     .and_then(|m| m.attributes.get(a))
                     .map_or(0, |r| r.min);
-                let rating = self.attributes.get(&a).copied().unwrap_or(0).max(min);
+                let rating = self.natural(a).max(min);
                 (0..=rating - min)
                     .map(|p| {
                         (
@@ -300,7 +300,7 @@ impl Character {
                 .map(|range| range.min),
         };
         let Some(start) = start else { return 0 };
-        let rating = self.attributes.get(&attribute).copied().unwrap_or(0);
+        let rating = self.natural(attribute);
         let points = self.attribute_points.get(&attribute).copied().unwrap_or(0);
         steps(
             start.saturating_add(points),

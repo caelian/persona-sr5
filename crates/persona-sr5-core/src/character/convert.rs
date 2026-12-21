@@ -28,7 +28,7 @@ impl Character {
             .as_ref()
             .and_then(|m| rules.magic_types.iter().find(|t| t.id == m.kind));
         if let (Some(magic), Some(kind)) = (&self.magic, kind) {
-            let rating = self.attributes.get(&kind.attribute).copied().unwrap_or(0);
+            let rating = self.natural(kind.attribute);
             let karma = rules.point_buy.magic_type_karma.get(&kind.id);
             for l in LETTERS {
                 let Some(option) = row(l).magic.get(&kind.id) else {
