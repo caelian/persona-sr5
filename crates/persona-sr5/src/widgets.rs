@@ -217,6 +217,8 @@ fn fill_menu(
     window: &mut Window,
     cx: &mut Context<PopupMenu>,
 ) -> PopupMenu {
+    // gpui-component caps a menu at half the window only once it is scrollable.
+    menu = menu.scrollable(true);
     for node in nodes {
         menu = match node {
             Node::Item(label, action) => {
