@@ -109,9 +109,10 @@ effects = [
 [[quality]]
 id = "focused-concentration"
 kind = "positive"
+# Core p.74 / GRW p.84. Ruling (user): Sorcery available or technomancer; Adept Spell joins later.
 ratings = [4, 8, 12, 16, 20, 24]
-# Requires spellcasting or Resonance; sustains one spell or complex form up to rating without penalty.
-unmodelled = true
+requires = { any = [{ skill = "spellcasting" }, { magic-type = "technomancer" }] }
+effects = [{ modify = { stat = "sustain-free", by = [1, 2, 3, 4, 5, 6] } }]
 
 [[quality]]
 id = "gearhead"

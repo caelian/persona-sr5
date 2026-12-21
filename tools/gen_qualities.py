@@ -83,9 +83,11 @@ q("exceptional-attribute", P, "karma = 14", ("Exceptional Attribute", 72),
   requires='{ not = { quality = "lucky" } }', extra=EXCEPTIONAL_EFFECTS)
 q("first-impression", P, "karma = 11", ("First Impression", 74), ("Soziales Chamäleon", 86),
   extra='effects = [{ dice = { pool = { category = "social" }, by = 2, when = "first-meeting" } }]')
+# Core p.74 / GRW p.84. Ruling (user): Sorcery available or technomancer; Adept Spell joins later.
 q("focused-concentration", P, "ratings = [4, 8, 12, 16, 20, 24]", ("Focused Concentration", 74),
   ("Erhöhte Konzentrationsfähigkeit", 84),
-  note="Requires spellcasting or Resonance; sustains one spell or complex form up to rating without penalty.")
+  requires='{ any = [{ skill = "spellcasting" }, { magic-type = "technomancer" }] }',
+  extra='effects = [{ modify = { stat = "sustain-free", by = [1, 2, 3, 4, 5, 6] } }]')
 q("gearhead", P, "karma = 11", ("Gearhead", 74), ("Rennpilot", 85),
   note="Speed or Handling +1 for 1D6 minutes in vehicle combat or chases (GRW p.85 errata).")
 q("guts", P, "karma = 10", ("Guts", 74), ("Mut", 85),

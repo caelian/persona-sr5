@@ -335,6 +335,15 @@ fn derived_applies_quality_stats() {
 }
 
 #[test]
+fn focused_concentration_sustains_up_to_its_rating() {
+    let rules = rules();
+    let text = "\n[[quality]]\nid = \"focused-concentration\"\nrating = 3\n";
+    let mage = magical(BRICK, "type = \"magician\"", "magic = 1\n") + text;
+    let d = Character::from_toml(&mage).unwrap().derived(&rules);
+    assert_eq!(d.sustain_free, 3);
+}
+
+#[test]
 fn notoriety_and_chosen_limits() {
     let rules = rules();
     let with = |picks: &str| Character::from_toml(&format!("{BRICK}{picks}")).unwrap();
@@ -597,6 +606,7 @@ edge = 3
             wound_interval: 3,
             wound_boxes_ignored: 0,
             notoriety: 0,
+            sustain_free: 0,
         }
     );
     let test = |t| character.test_pool(&rules(), t).base;

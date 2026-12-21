@@ -171,6 +171,20 @@ fn creation_magic_requirement() {
     assert!(!errors(mage, "magic = 0\n", "astral-chameleon").contains(&unmet("astral-chameleon")));
     assert!(errors(mage, "magic = 1\n", "magic-resistance").contains(&unmet("magic-resistance")));
     assert!(!errors("", "", "magic-resistance").contains(&unmet("magic-resistance")));
+
+    // Ruling (user): Sorcery available or technomancer.
+    let focused = |magic: &str, attributes: &str| {
+        !errors(magic, attributes, "focused-concentration")
+            .contains(&unmet("focused-concentration"))
+    };
+    let aspected = |group: &str| format!("type = \"aspected-magician\"\naspect = \"{group}\"");
+    assert!(!focused("", ""));
+    assert!(focused(mage, "magic = 1\n"));
+    assert!(focused("type = \"mystic-adept\"", "magic = 1\n"));
+    assert!(focused(&aspected("sorcery"), "magic = 1\n"));
+    assert!(!focused(&aspected("conjuring"), "magic = 1\n"));
+    assert!(!focused("type = \"adept\"", "magic = 1\n"));
+    assert!(focused(techno, "resonance = 1\n"));
 }
 
 #[test]

@@ -293,6 +293,7 @@ impl Character {
             wound_interval: stat(3, Stat::WoundInterval),
             wound_boxes_ignored: stat(0, Stat::WoundBoxesIgnored),
             notoriety: stat(0, Stat::Notoriety),
+            sustain_free: stat(0, Stat::SustainFree),
         }
     }
 }
@@ -323,6 +324,8 @@ pub struct Derived {
     /// Damage boxes not counted for wound modifiers.
     pub wound_boxes_ignored: u8,
     pub notoriety: u8,
+    /// Highest Force or level sustained once without the penalty; 0 = none.
+    pub sustain_free: u8,
 }
 
 /// A test's dice before situational modifiers.

@@ -686,6 +686,7 @@ fn requirement_problems(requirement: &Requirement, index: &Index, problems: &mut
         Requirement::MagicType(id) => require(index, "magic-types", id, problems),
         Requirement::Aspect(id) => require(index, "skill-groups", id, problems),
         Requirement::AdeptPower(id) => require(index, "adept-powers", id, problems),
+        Requirement::Skill(id) => require(index, "skills", id, problems),
         Requirement::Magic => {}
     }
 }

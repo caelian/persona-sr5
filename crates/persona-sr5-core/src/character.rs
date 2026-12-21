@@ -113,6 +113,7 @@ impl Character {
                 .magic
                 .as_ref()
                 .is_some_and(|m| m.powers.iter().any(|p| p.id == *id)),
+            Requirement::Skill(id) => self.skill_id_available(rules, id),
         }
     }
 

@@ -236,6 +236,9 @@ pub enum Stat {
     SkillMax(SkillRef),
     /// Extra services from each spirit of the type.
     SpiritServices(SkillRef),
+    /// Highest Force or level of the one spell or complex form sustained without
+    /// the sustaining penalty.
+    SustainFree,
 }
 
 /// A skill id, or the one the pick names in `skill` or `knowledge`; in a
@@ -379,4 +382,6 @@ pub enum Requirement {
     /// The aspected magician's skill group.
     Aspect(String),
     AdeptPower(String),
+    /// The skill is available to the character.
+    Skill(String),
 }
