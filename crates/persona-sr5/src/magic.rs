@@ -1,38 +1,42 @@
 use super::*;
 
-/// Magic type, aspect and what the magic priority gives for free.
-pub(super) fn magic(
+/// The "Magic type" menu; "None" removes the magic.
+pub(super) fn magic_type_menu(
     rules: &Rules,
     character: &Character,
     cx: &mut Context<Persona>,
-) -> impl IntoElement {
-    let name = |category: &str, id: &str| display_name(rules, category, id);
+) -> AnyElement {
+    let name = |id: &str| display_name(rules, "magic-types", id);
     let types = std::iter::once(("None".to_string(), None))
         .chain(
             rules
                 .magic_types
                 .iter()
-                .map(|t| (name("magic-types", &t.id), Some(t.id.clone()))),
+                .map(|t| (name(&t.id), Some(t.id.clone()))),
         )
         .map(|(label, id)| {
             let action = rules_action(move |r, c| set_magic_type(r, c, id.clone()));
             (label, action)
         })
         .collect();
-    let current = character.magic.as_ref();
-    let mut list = DescriptionList::new().columns(1).item(
-        "Magic type",
-        menu(
-            "magic-type",
-            current.map_or("None".to_string(), |m| name("magic-types", &m.kind)),
-            types,
-            cx,
-        ),
-        1,
-    );
-    let Some(magic) = current else {
-        return div().v_flex().gap_4().child(list);
+    let label = character
+        .magic
+        .as_ref()
+        .map_or("None".to_string(), |m| name(&m.kind));
+    menu("magic-type", label, types, cx)
+}
+
+/// Aspect and what the magic priority gives for free.
+pub(super) fn magic(
+    rules: &Rules,
+    character: &Character,
+    cx: &mut Context<Persona>,
+) -> impl IntoElement {
+    let name = |category: &str, id: &str| display_name(rules, category, id);
+    let Some(magic) = character.magic.as_ref() else {
+        return div();
     };
+    let mut list = DescriptionList::new().columns(1);
     let kind = rules.magic_types.iter().find(|t| t.id == magic.kind);
     if let Some(kind) = kind.filter(|k| !k.aspects.is_empty()) {
         let aspects = kind

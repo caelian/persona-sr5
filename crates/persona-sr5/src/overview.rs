@@ -37,6 +37,7 @@ pub(super) fn overview(
             ),
             1,
         )
+        .item("Magic type", magic_type_menu(rules, character, cx), 1)
         .item(
             "Creation method",
             menu("method", method.into(), methods, cx),
