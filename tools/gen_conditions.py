@@ -22,7 +22,7 @@ C = [
      ("Soziale Proben beim ersten Zusammentreffen in einer neuen sozialen Umgebung", 86)),
     ("gang-knowledge", ("Knowledge tests about gangs or their operations", 75),
      ("Wissensproben zu Gangs und deren Geschäften", 87)),
-    ("healing", ("Healing tests on, for or by the character", 77),
+    ("healing", ("The character's recovery tests and healing tests made for the character", 77),
      ("Genesungsproben und Proben bei Heilung für den Charakter", 85)),
     ("in-combat", ("Under fire or in a similar combat situation", 80),
      ("In einer Kampfsituation", 92)),

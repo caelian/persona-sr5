@@ -31,7 +31,7 @@ name = "Knowledge tests about gangs or their operations"
 source = { book = "sr5", page = 75 }
 
 [healing]
-name = "Healing tests on, for or by the character"
+name = "The character's recovery tests and healing tests made for the character"
 source = { book = "sr5", page = 77 }
 
 [imitating-voices]

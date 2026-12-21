@@ -5,7 +5,7 @@
 # [Matrix attribute] forms: one per Matrix attribute, each learned on its own (Core p.252;
 # GRW p.250 "Jede davon muss separat gelernt werden").
 # EN/DE differences (DE wins, used in the fields below): every fading value but Transcendent
-# Grid's is lower in DE; Pulse Storm DE sustained (EN instant), Transcendent Grid DE special
+# Grid's is lower in DE (errata to GRW printings 1-5, p.250-252); Pulse Storm DE sustained (EN instant), Transcendent Grid DE special
 # (EN instant).
 import sys, pathlib
 

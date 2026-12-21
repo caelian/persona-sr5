@@ -117,7 +117,7 @@ unmodelled = true
 id = "gearhead"
 kind = "positive"
 karma = 11
-# Vehicle Speed +20% or Handling +1 in vehicle combat.
+# Speed or Handling +1 for 1D6 minutes in vehicle combat or chases (GRW p.85 errata).
 unmodelled = true
 
 [[quality]]
@@ -414,14 +414,14 @@ id = "scorched"
 kind = "negative"
 karma = 10
 effects = [{ modify = { stat = "notoriety", by = 1 } }]
-# BTL requires a BTL addiction; Black or Psychotropic IC requires a decker or technomancer.
+# BTL requires a BTL addiction; Black or Psychotropic IC requires a decker or technomancer. IC: Composure (4) test or panic (GRW p.91 errata).
 unmodelled = true
 
 [[quality]]
 id = "sensitive-system"
 kind = "negative"
 karma = 12
-# Cyberware Essence doubled, no bioware; Willpower test before Drain or Fading.
+# Cyberware Essence doubled, no bioware; Body + Willpower (4) test before Drain or Fading (GRW p.92 errata).
 unmodelled = true
 
 [[quality]]

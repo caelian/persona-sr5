@@ -280,6 +280,7 @@ pub struct Derived {
     pub overflow: u8,
     /// Kilograms without a test.
     pub lift: u16,
+    /// Kilograms carried without a test (Core p.152 / GRW p.422 errata).
     pub carry: u16,
     /// Meters per Combat Turn; the Sprint bonus is `Metatype::sprint_per_hit`.
     pub walk: u8,

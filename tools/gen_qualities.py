@@ -87,7 +87,7 @@ q("focused-concentration", P, "ratings = [4, 8, 12, 16, 20, 24]", ("Focused Conc
   ("Erhöhte Konzentrationsfähigkeit", 84),
   note="Requires spellcasting or Resonance; sustains one spell or complex form up to rating without penalty.")
 q("gearhead", P, "karma = 11", ("Gearhead", 74), ("Rennpilot", 85),
-  note="Vehicle Speed +20% or Handling +1 in vehicle combat.")
+  note="Speed or Handling +1 for 1D6 minutes in vehicle combat or chases (GRW p.85 errata).")
 q("guts", P, "karma = 10", ("Guts", 74), ("Mut", 85),
   extra='effects = [{ dice = { when = "resisting-fear", by = 2 } }]')
 # Not with Pain Resistance (Core p.74, GRW p.84); pain editor and damage compensators join in stage 9.
@@ -218,9 +218,9 @@ q("ork-poser", N, "karma = 6", ("Ork Poser", 82), ("Orkposer", 92),
 q("prejudiced", N, 'karma-parts.group = [{ id = "common", karma = 5 }, { id = "specific", karma = 3 }]\n'
   'karma-parts.degree = [{ id = "biased", karma = 0 }, { id = "outspoken", karma = 2 }, { id = "radical", karma = 5 }]', ("Prejudiced", 82), ("Vorurteile", 96))
 q("scorched", N, "karma = 10", ("Scorched", 83), ("Gezeichnet", 90),
-  note="BTL requires a BTL addiction; Black or Psychotropic IC requires a decker or technomancer.")
+  note="BTL requires a BTL addiction; Black or Psychotropic IC requires a decker or technomancer. IC: Composure (4) test or panic (GRW p.91 errata).")
 q("sensitive-system", N, "karma = 12", ("Sensitive System", 83), ("Immunabstoßung", 92),
-  note="Cyberware Essence doubled, no bioware; Willpower test before Drain or Fading.")
+  note="Cyberware Essence doubled, no bioware; Body + Willpower (4) test before Drain or Fading (GRW p.92 errata).")
 q("simsense-vertigo", N, "karma = 5", ("Simsense Vertigo", 83), ("Simsinn-Desorientierung", 93),
   extra='effects = [{ dice = { by = -2, when = "using-ar-vr-simsense" } }]')
 q("sinner-layered", N, 'karma-parts.sin = [{ id = "national", karma = 5 }, { id = "criminal", karma = 10 }, { id = "corporate-limited", karma = 15 }, { id = "corporate", karma = 25 }]', ("SINner (Layered)", 84), ("SIN-Mensch", 93),
