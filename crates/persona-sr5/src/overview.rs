@@ -153,6 +153,7 @@ pub(super) fn overview(
             .item("Magic type", karma.magic_type.to_string(), 1)
             .item("Spells", karma.spells.to_string(), 1)
             .item("Power Points", karma.power_points.to_string(), 1)
+            .item("Complex forms", karma.complex_forms.to_string(), 1)
             .item("Attributes", karma.attributes.to_string(), 1)
             .item("Active skills", karma.active_skills.to_string(), 1)
             .item("Specializations", karma.specializations.to_string(), 1)

@@ -502,8 +502,8 @@ fn ritual_list(
     section
 }
 
-/// A Magic tab list row: name and Remove.
-fn magic_row(
+/// A magic list row: name and Remove.
+pub(super) fn magic_row(
     label: String,
     id: String,
     cx: &mut Context<Persona>,

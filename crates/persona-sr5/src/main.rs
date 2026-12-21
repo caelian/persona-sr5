@@ -22,13 +22,13 @@ use gpui_component::{
     tab::TabBar,
 };
 use persona_sr5_core::character::{
-    ADEPT, Character, Contact, Creation, CreationReport, Formula, Initiative, KnowledgeKind,
-    KnowledgePick, LETTERS, Level, MYSTIC_ADEPT, Magic, NATURAL, PowerPick, Priorities, Priority,
-    RitualPick, SkillKey, SkillPick, power_allows_skill,
+    ADEPT, Character, ComplexFormPick, Contact, Creation, CreationReport, Formula, Initiative,
+    KnowledgeKind, KnowledgePick, LETTERS, Level, MYSTIC_ADEPT, Magic, NATURAL, PowerPick,
+    Priorities, Priority, RitualPick, SkillKey, SkillPick, power_allows_skill,
 };
 use persona_sr5_core::rules::{
-    Attribute, AttributeKind, Limit, PowerChoice, Rules, Skill, SkillCategory, SpellCategory,
-    SpellVersion, Test,
+    Attribute, AttributeKind, Limit, MatrixAttribute, PowerChoice, Rules, Skill, SkillCategory,
+    SpellCategory, SpellVersion, Test,
 };
 
 mod attributes;

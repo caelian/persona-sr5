@@ -1,20 +1,102 @@
 use super::*;
 
-/// What the resonance priority gives for free.
+const MATRIX_ATTRIBUTES: [MatrixAttribute; 4] = [
+    MatrixAttribute::Attack,
+    MatrixAttribute::Sleaze,
+    MatrixAttribute::DataProcessing,
+    MatrixAttribute::Firewall,
+];
+
+/// Complex form limits, the resonance priority's free skills, and the learned
+/// complex forms.
 pub(super) fn resonance(
     rules: &Rules,
     character: &Character,
     cx: &mut Context<Persona>,
 ) -> impl IntoElement {
-    let mut list = DescriptionList::new().columns(1);
-    let option = character.magic_option(rules);
-    if let Some(o) = option.filter(|o| o.complex_forms > 0) {
-        list = list.item("Free complex forms", o.complex_forms.to_string(), 1);
+    let Some(magic) = character.magic.as_ref() else {
+        return div();
+    };
+    let (free, max) = character.complex_form_limits(rules);
+    let list = DescriptionList::new().columns(1).item(
+        "Complex forms",
+        format!(
+            "learned {}, free {free}, at most {max}",
+            magic.complex_forms.len()
+        ),
+        1,
+    );
+    // Learned forms stay listed after a type change so they can be removed.
+    let available = magic_start(rules, character).map(|(a, _)| a) == Some(Attribute::Resonance);
+    div()
+        .v_flex()
+        .gap_4()
+        .child(list)
+        .children(free_skills(rules, character, Attribute::Resonance, cx))
+        .child(complex_forms(rules, available, &magic.complex_forms, cx))
+}
+
+/// Learned complex forms; each Matrix attribute version is learned on its own.
+fn complex_forms(
+    rules: &Rules,
+    available: bool,
+    learned: &[ComplexFormPick],
+    cx: &mut Context<Persona>,
+) -> Div {
+    let name = |id: &str| display_name(rules, "complex-forms", id);
+    let mut section = div()
+        .v_flex()
+        .gap_1()
+        .child(div().font_semibold().child("Complex forms"));
+    for (i, pick) in learned.iter().enumerate() {
+        let label = match pick.matrix_attribute {
+            Some(a) => format!("{} ({a:?})", name(&pick.id)),
+            None => name(&pick.id),
+        };
+        section = section.child(magic_row(label, format!("form-{i}"), cx, move |m| {
+            m.complex_forms.remove(i);
+        }));
     }
-    div().v_flex().gap_4().child(list).children(free_skills(
-        rules,
-        character,
-        Attribute::Resonance,
-        cx,
-    ))
+    if !available {
+        return section;
+    }
+    let add = |pick: ComplexFormPick| -> MenuAction {
+        Rc::new(move |this, _, cx| {
+            let pick = pick.clone();
+            this.edit(cx, |c| {
+                if let Some(m) = &mut c.magic
+                    && !m.complex_forms.contains(&pick)
+                {
+                    m.complex_forms.push(pick);
+                }
+            })
+        })
+    };
+    let forms = rules
+        .complex_forms
+        .iter()
+        .filter_map(|form| {
+            let pick = |matrix_attribute| ComplexFormPick {
+                id: form.id.clone(),
+                matrix_attribute,
+            };
+            let new = |p: &ComplexFormPick| !learned.contains(p);
+            if !form.per_matrix_attribute {
+                let p = pick(None);
+                return new(&p).then(|| Node::Item(name(&form.id), add(p)));
+            }
+            let versions: Vec<Node> = MATRIX_ATTRIBUTES
+                .into_iter()
+                .map(|a| (a, pick(Some(a))))
+                .filter(|(_, p)| new(p))
+                .map(|(a, p)| Node::Item(format!("{a:?}"), add(p)))
+                .collect();
+            (!versions.is_empty()).then(|| Node::Sub(name(&form.id), versions))
+        })
+        .collect();
+    section.child(
+        div()
+            .h_flex()
+            .child(tree_menu("form-add", "Add complex form".into(), forms, cx)),
+    )
 }
