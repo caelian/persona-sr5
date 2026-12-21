@@ -121,3 +121,60 @@ fn options_setting_the_same_path() {
     let message = "sets `effects` in qualities.toml uneducated like option `test`";
     assert_error(files, "options/other.toml", None, message);
 }
+
+fn with_ruleset(choices: &str) -> BTreeMap<String, String> {
+    let mut files = with_option(OPTION);
+    files.insert(
+        "rulesets/house.toml".into(),
+        format!("choices = {{ {choices} }}\n"),
+    );
+    files.insert(
+        "lang/en/rulesets.toml".into(),
+        "[house]\nname = \"House\"\nsource = { book = \"sr5\" }\n".into(),
+    );
+    files
+}
+
+#[test]
+fn ruleset_selects_choices() {
+    let rules = Rules::from_files(with_ruleset("test = \"karma-only\""))
+        .unwrap_or_else(|e| panic!("{e:#?}"));
+    let house = find(&rules.rulesets, "house");
+    assert_eq!(house.choices, choose("test", "karma-only"));
+    Rules::from_files(with_ruleset("test = \"raw\"")).unwrap_or_else(|e| panic!("{e:#?}"));
+}
+
+#[test]
+fn ruleset_with_unknown_choice() {
+    let file = "rulesets/house.toml";
+    let files = with_ruleset("test = \"nope\"");
+    assert_error(
+        files,
+        file,
+        Some("house"),
+        "unknown choice `nope` of option `test`",
+    );
+    let files = with_ruleset("nope = \"raw\"");
+    assert_error(files, file, Some("house"), "unknown option `nope`");
+}
+
+#[test]
+fn ruleset_without_text() {
+    let mut files = with_ruleset("test = \"raw\"");
+    files.remove("lang/en/rulesets.toml");
+    assert_error(
+        files,
+        "lang/en/rulesets.toml",
+        Some("house"),
+        "missing text",
+    );
+}
+
+#[test]
+fn patching_a_ruleset() {
+    let mut files = with_ruleset("test = \"raw\"");
+    let option = OPTION.replace("\"qualities.toml\"", "\"rulesets/house.toml\"");
+    files.insert(FILE.into(), option);
+    let message = "patches rule file `rulesets/house.toml`";
+    assert_error(files, FILE, Some("karma-only"), message);
+}

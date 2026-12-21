@@ -38,7 +38,7 @@ pub(super) const POINT_BUY: &str = "build/point-buy.toml";
 pub(super) const CREATION: &str = "build/creation.toml";
 pub(super) const PRIORITY: &str = "build/priority.toml";
 
-const CATEGORIES: [&str; 12] = [
+const CATEGORIES: [&str; 13] = [
     "metatypes",
     "magic-types",
     "skill-groups",
@@ -51,6 +51,7 @@ const CATEGORIES: [&str; 12] = [
     "complex-forms",
     "adept-powers",
     "options",
+    "rulesets",
 ];
 
 /// (category, id) -> ids of its parts (specializations, choices).
@@ -79,7 +80,12 @@ impl Rules {
     pub(super) fn from_files(mut files: BTreeMap<String, String>) -> Result<Rules, Vec<LoadError>> {
         let mut errors = Vec::new();
         let base = files.clone();
-        let options = rule_options(&mut files, &mut errors);
+        let options = rule_files(&mut files, "options", &mut errors)
+            .map(|(id, option)| RuleOption { id, ..option })
+            .collect();
+        let rulesets = rule_files(&mut files, "rulesets", &mut errors)
+            .map(|(id, ruleset)| Ruleset { id, ..ruleset })
+            .collect();
         let mut rules = Rules {
             books: list(&mut files, "books.toml", "book", &mut errors),
             metatypes: list(&mut files, "metatypes.toml", "metatype", &mut errors),
@@ -107,6 +113,7 @@ impl Rules {
             creation: table(&mut files, CREATION, &mut errors),
             priority: table(&mut files, PRIORITY, &mut errors),
             options,
+            rulesets,
             texts: BTreeMap::new(),
             files: base,
         };
@@ -213,6 +220,7 @@ impl Rules {
             let choices = o.choices.iter().map(|c| &*c.id).collect();
             (("options", &*o.id), choices)
         });
+        let rulesets = self.rulesets.iter().map(|r| (("rulesets", &*r.id), none()));
         metatypes
             .chain(magic_types)
             .chain(groups)
@@ -225,6 +233,7 @@ impl Rules {
             .chain(complex_forms)
             .chain(adept_powers)
             .chain(options)
+            .chain(rulesets)
             .collect()
     }
 
@@ -662,7 +671,8 @@ has_id!(
     Spell,
     Ritual,
     ComplexForm,
-    AdeptPower
+    AdeptPower,
+    Ruleset
 );
 
 /// Parses `file`, which must hold only `[[key]]` tables with unique ids.
@@ -697,29 +707,28 @@ fn list<T: DeserializeOwned + HasId>(
     entries
 }
 
-/// Takes every `options/<id>.toml` out of `files`.
-fn rule_options(
+/// Takes every `<dir>/<id>.toml` out of `files`, parsed, with its id.
+fn rule_files<T: DeserializeOwned>(
     files: &mut BTreeMap<String, String>,
+    dir: &str,
     errors: &mut Vec<LoadError>,
-) -> Vec<RuleOption> {
-    let mut options = Vec::new();
-    for (file, content) in files.extract_if(.., |f, _| f.starts_with("options/")) {
+) -> impl Iterator<Item = (String, T)> {
+    let prefix = format!("{dir}/");
+    let mut entries = Vec::new();
+    for (file, content) in files.extract_if(.., |f, _| f.starts_with(&prefix)) {
         let Some(id) = file
-            .strip_prefix("options/")
+            .strip_prefix(&prefix)
             .and_then(|f| f.strip_suffix(".toml"))
         else {
             errors.push(LoadError::new(&file, None, "unknown file"));
             continue;
         };
-        match toml::from_str::<RuleOption>(&content) {
-            Ok(option) => options.push(RuleOption {
-                id: id.to_owned(),
-                ..option
-            }),
+        match toml::from_str(&content) {
+            Ok(entry) => entries.push((id.to_owned(), entry)),
             Err(e) => errors.push(LoadError::new(&file, None, e.to_string())),
         }
     }
-    options
+    entries.into_iter()
 }
 
 /// Parses `file`, which holds a single table.

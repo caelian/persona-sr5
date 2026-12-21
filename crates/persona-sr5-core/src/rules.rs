@@ -36,6 +36,7 @@ pub struct Rules {
     pub creation: CreationRules,
     pub priority: BTreeMap<Priority, PriorityRow>,
     pub options: Vec<RuleOption>,
+    pub rulesets: Vec<Ruleset>,
     /// Language -> category (file stem) -> entry id -> text.
     pub texts: BTreeMap<String, BTreeMap<String, BTreeMap<String, Text>>>,
     /// The data files as read, before any option applies.

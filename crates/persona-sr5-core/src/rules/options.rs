@@ -37,6 +37,16 @@ pub struct Patch {
     pub set: BTreeMap<String, Value>,
 }
 
+/// A named selection of choices, from `rulesets/<id>.toml`.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Ruleset {
+    #[serde(skip)]
+    pub id: String,
+    /// Option id -> choice id.
+    pub choices: BTreeMap<String, String>,
+}
+
 impl RuleOption {
     pub(super) fn file(&self) -> String {
         format!("options/{}.toml", self.id)
@@ -52,17 +62,13 @@ impl Rules {
         let mut files = self.files.clone();
         let mut errors = Vec::new();
         for (option_id, choice_id) in choices {
-            let Some(option) = self.options.iter().find(|o| o.id == *option_id) else {
-                errors.push(LoadError::new("options", Some(option_id), "unknown option"));
-                continue;
-            };
-            if choice_id == RAW {
-                continue;
-            }
-            let Some(choice) = option.choices.iter().find(|c| c.id == *choice_id) else {
-                let message = format!("unknown choice `{choice_id}`");
-                errors.push(LoadError::new(&option.file(), None, message));
-                continue;
+            let choice = match self.choice(option_id, choice_id) {
+                Ok(Some(choice)) => choice,
+                Ok(None) => continue,
+                Err(message) => {
+                    errors.push(LoadError::new("options", Some(option_id), message));
+                    continue;
+                }
             };
             for patch in &choice.patches {
                 // The load check vouches for the file.
@@ -71,7 +77,8 @@ impl Rules {
                         files.insert(patch.file.clone(), patched);
                     }
                     Err(message) => {
-                        errors.push(LoadError::new(&option.file(), Some(&choice.id), message));
+                        let file = format!("options/{option_id}.toml");
+                        errors.push(LoadError::new(&file, Some(&choice.id), message));
                     }
                 }
             }
@@ -84,7 +91,32 @@ impl Rules {
         Ok(rules)
     }
 
+    /// The choice `choice_id` of option `option_id`; `None` for [`RAW`].
+    pub fn choice(&self, option_id: &str, choice_id: &str) -> Result<Option<&Choice>, String> {
+        let option = self
+            .options
+            .iter()
+            .find(|o| o.id == option_id)
+            .ok_or_else(|| format!("unknown option `{option_id}`"))?;
+        if choice_id == RAW {
+            return Ok(None);
+        }
+        let choice = option.choices.iter().find(|c| c.id == choice_id);
+        choice
+            .map(Some)
+            .ok_or_else(|| format!("unknown choice `{choice_id}` of option `{option_id}`"))
+    }
+
     pub(super) fn check_options(&self, errors: &mut Vec<LoadError>) {
+        for ruleset in &self.rulesets {
+            let problems = ruleset
+                .choices
+                .iter()
+                .filter_map(|(option, choice)| self.choice(option, choice).err())
+                .collect();
+            let file = format!("rulesets/{}.toml", ruleset.id);
+            report(errors, &file, &ruleset.id, problems);
+        }
         for option in &self.options {
             let file = option.file();
             if option.choices.is_empty() {
@@ -99,8 +131,8 @@ impl Rules {
                     problems.push("duplicate id".to_owned());
                 }
                 for patch in &choice.patches {
-                    if patch.file.starts_with("options/") {
-                        problems.push(format!("patches option file `{}`", patch.file));
+                    if patch.file.starts_with("options/") || patch.file.starts_with("rulesets/") {
+                        problems.push(format!("patches rule file `{}`", patch.file));
                         continue;
                     }
                     match self.files.get(&patch.file) {
