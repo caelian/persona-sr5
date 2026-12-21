@@ -32,6 +32,8 @@ pub struct Rules {
     pub rituals: Vec<Ritual>,
     pub complex_forms: Vec<ComplexForm>,
     pub adept_powers: Vec<AdeptPower>,
+    pub spirits: Vec<Spirit>,
+    pub traditions: Vec<Tradition>,
     pub point_buy: PointBuy,
     pub creation: CreationRules,
     pub priority: BTreeMap<Priority, PriorityRow>,

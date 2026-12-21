@@ -1,0 +1,13 @@
+# Magical traditions (SR5 p.279-280, GRW p.277-278).
+# `drain`: the attributes of the Drain Resistance pool, in GRW order (SR5 prints
+# "Logic + Willpower"). `spirits`: the spirit type per spell category.
+
+[[tradition]]
+id = "hermetic"
+drain = ["willpower", "logic"]
+spirits = { combat = "fire", detection = "air", health = "man", illusion = "water", manipulation = "earth" }
+
+[[tradition]]
+id = "shamanic"
+drain = ["willpower", "charisma"]
+spirits = { combat = "beasts", detection = "water", health = "earth", illusion = "air", manipulation = "man" }

@@ -71,6 +71,34 @@ pub struct MagicType {
     pub aspects: Vec<String>,
 }
 
+/// A spirit type, SR5 p.303-304, GRW p.302-303.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Spirit {
+    pub id: String,
+}
+
+/// SR5 p.279-280, GRW p.277-278.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Tradition {
+    pub id: String,
+    /// The Drain Resistance pool.
+    pub drain: [Attribute; 2],
+    pub spirits: TraditionSpirits,
+}
+
+/// The spirit type for each spell category.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TraditionSpirits {
+    pub combat: String,
+    pub detection: String,
+    pub health: String,
+    pub illusion: String,
+    pub manipulation: String,
+}
+
 /// Natural minimum and maximum; augmented limits are derived.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]

@@ -1,0 +1,23 @@
+[air]
+name = "Spirits of Air"
+source = { book = "sr5", page = 303 }
+
+[beasts]
+name = "Spirits of Beasts"
+source = { book = "sr5", page = 303 }
+
+[earth]
+name = "Spirits of Earth"
+source = { book = "sr5", page = 303 }
+
+[fire]
+name = "Spirits of Fire"
+source = { book = "sr5", page = 303 }
+
+[man]
+name = "Spirits of Man"
+source = { book = "sr5", page = 304 }
+
+[water]
+name = "Spirits of Water"
+source = { book = "sr5", page = 304 }

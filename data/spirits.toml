@@ -1,0 +1,19 @@
+# Spirit types (SR5 p.303-304, GRW p.302-303). Stats land with the play sheet.
+
+[[spirit]]
+id = "air"
+
+[[spirit]]
+id = "beasts"
+
+[[spirit]]
+id = "earth"
+
+[[spirit]]
+id = "fire"
+
+[[spirit]]
+id = "man"
+
+[[spirit]]
+id = "water"

@@ -38,7 +38,7 @@ pub(super) const POINT_BUY: &str = "build/point-buy.toml";
 pub(super) const CREATION: &str = "build/creation.toml";
 pub(super) const PRIORITY: &str = "build/priority.toml";
 
-const CATEGORIES: [&str; 13] = [
+const CATEGORIES: [&str; 15] = [
     "metatypes",
     "magic-types",
     "skill-groups",
@@ -50,6 +50,8 @@ const CATEGORIES: [&str; 13] = [
     "rituals",
     "complex-forms",
     "adept-powers",
+    "spirits",
+    "traditions",
     "options",
     "rulesets",
 ];
@@ -109,6 +111,8 @@ impl Rules {
                 &mut errors,
             ),
             adept_powers: list(&mut files, "adept-powers.toml", "adept-power", &mut errors),
+            spirits: list(&mut files, "spirits.toml", "spirit", &mut errors),
+            traditions: list(&mut files, "traditions.toml", "tradition", &mut errors),
             point_buy: table(&mut files, POINT_BUY, &mut errors),
             creation: table(&mut files, CREATION, &mut errors),
             priority: table(&mut files, PRIORITY, &mut errors),
@@ -216,6 +220,11 @@ impl Rules {
             .adept_powers
             .iter()
             .map(|p| (("adept-powers", &*p.id), none()));
+        let spirits = self.spirits.iter().map(|s| (("spirits", &*s.id), none()));
+        let traditions = self
+            .traditions
+            .iter()
+            .map(|t| (("traditions", &*t.id), none()));
         let options = self.options.iter().map(|o| {
             let choices = o.choices.iter().map(|c| &*c.id).collect();
             (("options", &*o.id), choices)
@@ -232,6 +241,8 @@ impl Rules {
             .chain(rituals)
             .chain(complex_forms)
             .chain(adept_powers)
+            .chain(spirits)
+            .chain(traditions)
             .chain(options)
             .chain(rulesets)
             .collect()
@@ -322,6 +333,20 @@ impl Rules {
                 problems.push("a power cannot use the `chosen` group or Matrix action".to_owned());
             }
             report(errors, "adept-powers.toml", &power.id, problems);
+        }
+        for tradition in &self.traditions {
+            let s = &tradition.spirits;
+            let mut problems = Vec::new();
+            for id in [
+                &s.combat,
+                &s.detection,
+                &s.health,
+                &s.illusion,
+                &s.manipulation,
+            ] {
+                require(&index, "spirits", id, &mut problems);
+            }
+            report(errors, "traditions.toml", &tradition.id, problems);
         }
         let metatypes = self
             .metatypes
@@ -672,6 +697,8 @@ has_id!(
     Ritual,
     ComplexForm,
     AdeptPower,
+    Spirit,
+    Tradition,
     Ruleset
 );
 

@@ -1,0 +1,7 @@
+[hermetic]
+name = "Hermetic"
+source = { book = "sr5", page = 279 }
+
+[shamanic]
+name = "Shamanic"
+source = { book = "sr5", page = 280 }

@@ -142,6 +142,29 @@ fn data_loads() {
     );
     let de = &rules.texts["de"]["adept-powers"]["improved-ability"];
     assert_eq!(de.source.page, Some(311));
+
+    let shamanic = find(&rules.traditions, "shamanic");
+    assert_eq!(shamanic.drain, [Attribute::Willpower, Attribute::Charisma]);
+    assert_eq!(shamanic.spirits.combat, "beasts");
+    assert_eq!(rules.texts["de"]["spirits"]["water"].name, "Wassergeist");
+}
+
+#[test]
+fn tradition_with_unknown_spirit() {
+    let mut files = data();
+    let file = "traditions.toml";
+    let text = files[file].replace("combat = \"fire\"", "combat = \"nah\"");
+    files.insert(file.to_owned(), text);
+    assert_error(files, file, Some("hermetic"), "`nah` not found in spirits");
+}
+
+#[test]
+fn tradition_missing_a_category() {
+    let mut files = data();
+    let file = "traditions.toml";
+    let text = files[file].replace("health = \"man\", ", "");
+    files.insert(file.to_owned(), text);
+    assert_error(files, file, None, "missing field `health`");
 }
 
 #[test]
