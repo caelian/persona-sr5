@@ -1,0 +1,55 @@
+[cleaner]
+name = "Reiniger"
+source = { book = "grw", page = 251 }
+
+[diffusion-of-matrix-attribute]
+name = "[Matrixattribut]-Senkung"
+source = { book = "grw", page = 250 }
+
+[editor]
+name = "Editor"
+source = { book = "grw", page = 250 }
+
+[infusion-of-matrix-attribute]
+name = "[Matrixattribut]-Steigerung"
+source = { book = "grw", page = 250 }
+
+[static-veil]
+name = "Signalschleier"
+source = { book = "grw", page = 252 }
+
+[pulse-storm]
+name = "Signalsturm"
+source = { book = "grw", page = 252 }
+
+[puppeteer]
+name = "Puppenspieler"
+source = { book = "grw", page = 251 }
+
+[resonance-channel]
+name = "Resonanzkanal"
+source = { book = "grw", page = 251 }
+
+[resonance-spike]
+name = "Resonanzspike"
+source = { book = "grw", page = 251 }
+
+[resonance-veil]
+name = "Resonanzillusion"
+source = { book = "grw", page = 251 }
+
+[static-bomb]
+name = "Resonanznebel"
+source = { book = "grw", page = 251 }
+
+[stitches]
+name = "Zusammenflicken"
+source = { book = "grw", page = 252 }
+
+[transcendent-grid]
+name = "Metagitter"
+source = { book = "grw", page = 250 }
+
+[tattletale]
+name = "Petze"
+source = { book = "grw", page = 250 }

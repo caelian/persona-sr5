@@ -1,0 +1,55 @@
+[cleaner]
+name = "Cleaner"
+source = { book = "sr5", page = 252 }
+
+[diffusion-of-matrix-attribute]
+name = "Diffusion of [Matrix Attribute]"
+source = { book = "sr5", page = 252 }
+
+[editor]
+name = "Editor"
+source = { book = "sr5", page = 252 }
+
+[infusion-of-matrix-attribute]
+name = "Infusion of [Matrix Attribute]"
+source = { book = "sr5", page = 252 }
+
+[static-veil]
+name = "Static Veil"
+source = { book = "sr5", page = 252 }
+
+[pulse-storm]
+name = "Pulse Storm"
+source = { book = "sr5", page = 252 }
+
+[puppeteer]
+name = "Puppeteer"
+source = { book = "sr5", page = 252 }
+
+[resonance-channel]
+name = "Resonance Channel"
+source = { book = "sr5", page = 252 }
+
+[resonance-spike]
+name = "Resonance Spike"
+source = { book = "sr5", page = 253 }
+
+[resonance-veil]
+name = "Resonance Veil"
+source = { book = "sr5", page = 253 }
+
+[static-bomb]
+name = "Static Bomb"
+source = { book = "sr5", page = 253 }
+
+[stitches]
+name = "Stitches"
+source = { book = "sr5", page = 253 }
+
+[transcendent-grid]
+name = "Transcendent Grid"
+source = { book = "sr5", page = 253 }
+
+[tattletale]
+name = "Tattletale"
+source = { book = "sr5", page = 253 }

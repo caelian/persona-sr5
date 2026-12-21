@@ -224,6 +224,16 @@ pub struct Ritual {
     pub id: String,
 }
 
+/// Core p.252, GRW p.250.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub struct ComplexForm {
+    pub id: String,
+    /// One form per Matrix attribute, each learned on its own.
+    #[serde(default)]
+    pub per_matrix_attribute: bool,
+}
+
 /// Core p.308, GRW p.308. Costs are in Power Points; exactly one is set.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]

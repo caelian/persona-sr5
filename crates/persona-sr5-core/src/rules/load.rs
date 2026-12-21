@@ -38,7 +38,7 @@ pub(super) const POINT_BUY: &str = "build/point-buy.toml";
 pub(super) const CREATION: &str = "build/creation.toml";
 pub(super) const PRIORITY: &str = "build/priority.toml";
 
-const CATEGORIES: [&str; 10] = [
+const CATEGORIES: [&str; 11] = [
     "metatypes",
     "magic-types",
     "skill-groups",
@@ -48,6 +48,7 @@ const CATEGORIES: [&str; 10] = [
     "matrix-actions",
     "spells",
     "rituals",
+    "complex-forms",
     "adept-powers",
 ];
 
@@ -92,6 +93,12 @@ impl Rules {
             ),
             spells: list(&mut files, "spells.toml", "spell", &mut errors),
             rituals: list(&mut files, "rituals.toml", "ritual", &mut errors),
+            complex_forms: list(
+                &mut files,
+                "complex-forms.toml",
+                "complex-form",
+                &mut errors,
+            ),
             adept_powers: list(&mut files, "adept-powers.toml", "adept-power", &mut errors),
             point_buy: table(&mut files, POINT_BUY, &mut errors),
             creation: table(&mut files, CREATION, &mut errors),
@@ -180,6 +187,10 @@ impl Rules {
             .map(|a| (("matrix-actions", &*a.id), none));
         let spells = self.spells.iter().map(|s| (("spells", &*s.id), none));
         let rituals = self.rituals.iter().map(|r| (("rituals", &*r.id), none));
+        let complex_forms = self
+            .complex_forms
+            .iter()
+            .map(|f| (("complex-forms", &*f.id), none));
         let adept_powers = self
             .adept_powers
             .iter()
@@ -193,6 +204,7 @@ impl Rules {
             .chain(matrix_actions)
             .chain(spells)
             .chain(rituals)
+            .chain(complex_forms)
             .chain(adept_powers)
             .collect()
     }
@@ -628,6 +640,7 @@ has_id!(
     MatrixAction,
     Spell,
     Ritual,
+    ComplexForm,
     AdeptPower
 );
 

@@ -21,6 +21,9 @@ magic-max = 6
 # Spells, preparations and rituals at creation: Magic x this, free ones
 # included (ruling A4). Core p.98 / GRW p.98.
 spells-per-magic = 2
+# Complex forms at creation: Resonance x this, free ones included. GRW p.98 (EN Core
+# p.98: Logic); also the general limit, Core p.252 / GRW p.250.
+complex-forms-per-resonance = 2
 # Priority points to spend under Sum to Ten; RF p.62 / SL-DE p.146.
 sum-to-ten-total = 10
 

@@ -117,6 +117,17 @@ fn data_loads() {
         rules.texts["de"]["rituals"]["watcher"].source.page,
         Some(297)
     );
+    assert!(find(&rules.complex_forms, "infusion-of-matrix-attribute").per_matrix_attribute);
+    assert!(!find(&rules.complex_forms, "editor").per_matrix_attribute);
+    let de = &rules.texts["de"]["complex-forms"]["resonance-veil"];
+    assert_eq!((&*de.name, de.source.page), ("Resonanzillusion", Some(251)));
+    assert_eq!(
+        (
+            point_buy.complex_form,
+            rules.creation.complex_forms_per_resonance
+        ),
+        (4, 2)
+    );
 
     let reflexes = find(&rules.adept_powers, "improved-reflexes");
     assert_eq!(reflexes.levels, [1.5, 2.5, 3.5]);

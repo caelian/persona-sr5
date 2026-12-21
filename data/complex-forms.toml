@@ -1,0 +1,46 @@
+# Complex forms (Core p.252-253, GRW p.250-252). `per-matrix-attribute`: one form per
+# Matrix attribute, each learned on its own (Core p.252 / GRW p.250).
+
+[[complex-form]]
+id = "cleaner"
+
+[[complex-form]]
+id = "diffusion-of-matrix-attribute"
+per-matrix-attribute = true
+
+[[complex-form]]
+id = "editor"
+
+[[complex-form]]
+id = "infusion-of-matrix-attribute"
+per-matrix-attribute = true
+
+[[complex-form]]
+id = "static-veil"
+
+[[complex-form]]
+id = "pulse-storm"
+
+[[complex-form]]
+id = "puppeteer"
+
+[[complex-form]]
+id = "resonance-channel"
+
+[[complex-form]]
+id = "resonance-spike"
+
+[[complex-form]]
+id = "resonance-veil"
+
+[[complex-form]]
+id = "static-bomb"
+
+[[complex-form]]
+id = "stitches"
+
+[[complex-form]]
+id = "transcendent-grid"
+
+[[complex-form]]
+id = "tattletale"

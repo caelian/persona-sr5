@@ -20,6 +20,7 @@ pub struct PointBuy {
     pub specialization: u16,
     /// Per spell, preparation or ritual.
     pub spell: u16,
+    pub complex_form: u16,
     /// Per Power Point a mystic adept buys.
     pub power_point: u16,
     pub contact_karma_per_charisma: u16,
@@ -49,6 +50,8 @@ pub struct CreationRules {
     pub magic_max: u8,
     /// Spells, preparations and rituals per point of Magic.
     pub spells_per_magic: u8,
+    /// Complex forms per point of Resonance, free ones included.
+    pub complex_forms_per_resonance: u8,
     pub sum_to_ten_total: u8,
     /// Priority and Sum to Ten only.
     pub level: BTreeMap<Level, LevelRules>,

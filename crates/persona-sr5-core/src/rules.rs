@@ -28,6 +28,7 @@ pub struct Rules {
     pub matrix_actions: Vec<MatrixAction>,
     pub spells: Vec<Spell>,
     pub rituals: Vec<Ritual>,
+    pub complex_forms: Vec<ComplexForm>,
     pub adept_powers: Vec<AdeptPower>,
     pub point_buy: PointBuy,
     pub creation: CreationRules,
