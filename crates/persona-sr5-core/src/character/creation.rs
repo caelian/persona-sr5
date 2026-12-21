@@ -293,7 +293,9 @@ impl Character {
             match (self.follows_tradition(rules), &magic.tradition) {
                 (true, None) => errors.push(format!("{who}: needs a tradition")),
                 // Ruling Q2: kept in the file, only flagged.
-                (false, Some(t)) => warnings.push(format!("tradition `{t}`: not used by {who}")),
+                (false, Some(t)) if !self.may_follow_tradition(rules) => {
+                    warnings.push(format!("tradition `{t}`: not used by {who}"))
+                }
                 _ => {}
             }
 

@@ -164,8 +164,12 @@ impl Character {
 
     /// GRW p.277: magicians, mystic adepts, aspected magicians; ruling Q2: not adepts.
     pub fn follows_tradition(&self, rules: &Rules) -> bool {
+        self.may_follow_tradition(rules) && self.magic.as_ref().is_some_and(|m| m.kind != ADEPT)
+    }
+
+    /// Ruling: adepts may pick a tradition too, though most give them no rules effect.
+    pub fn may_follow_tradition(&self, rules: &Rules) -> bool {
         self.magic_attribute(rules) == Some(Attribute::Magic)
-            && self.magic.as_ref().is_some_and(|m| m.kind != ADEPT)
     }
 
     /// The Mentor Spirit pick's mentor.

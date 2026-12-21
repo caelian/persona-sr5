@@ -167,7 +167,8 @@ pub(super) fn overview(
             .map_or("Mentor".to_owned(), |n| format!("Mentor ({n})"));
         stats = stats.item(label, test(Test::Mentor), 1);
     }
-    if character.tradition(rules).is_some() {
+    // An adept's tradition gives no spellcasting Drain.
+    if character.follows_tradition(rules) && character.tradition(rules).is_some() {
         stats = stats.item("Drain", test(Test::Drain), 1);
     }
     if character

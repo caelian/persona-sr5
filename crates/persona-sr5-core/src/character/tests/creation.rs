@@ -1240,8 +1240,9 @@ fn tradition_by_magic_type() {
         assert!(report(&format!("{magic}tradition = \"shamanic\"")).is_empty());
     }
     assert!(report("type = \"adept\"").is_empty());
+    assert!(report("type = \"adept\"\ntradition = \"hermetic\"").is_empty());
     assert_eq!(
-        report("type = \"adept\"\ntradition = \"hermetic\""),
-        ["tradition `hermetic`: not used by adept"]
+        report("type = \"technomancer\"\ntradition = \"hermetic\""),
+        ["tradition `hermetic`: not used by technomancer"]
     );
 }

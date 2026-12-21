@@ -62,7 +62,7 @@ pub(super) fn magic(
         list = list.item("Aspect", menu("aspect", label, aspects, cx), 1);
     }
     // Listed while set on another type too, so the report's warning can be cleared.
-    if character.follows_tradition(rules) || magic.tradition.is_some() {
+    if character.may_follow_tradition(rules) || magic.tradition.is_some() {
         let ids = rules
             .traditions
             .iter()
