@@ -40,11 +40,14 @@ pub struct RuleChoices {
     /// Option id -> choice id; overrides the rulesets.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub choices: BTreeMap<String, String>,
+    /// Original book ids allowed besides Core; empty = Core only.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub books: Vec<String>,
 }
 
 impl RuleChoices {
     fn is_empty(&self) -> bool {
-        self.rulesets.is_empty() && self.choices.is_empty()
+        self.rulesets.is_empty() && self.choices.is_empty() && self.books.is_empty()
     }
 }
 

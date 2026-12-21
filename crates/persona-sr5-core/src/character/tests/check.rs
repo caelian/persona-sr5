@@ -511,3 +511,45 @@ fn check_power_picks() {
         ["power `improved-physical-attribute`: listed twice"]
     );
 }
+
+#[test]
+fn check_allowed_books() {
+    let mut rules = rules();
+    for (id, language, translation_of) in [("sg", "en", None), ("sg-de", "de", Some("sg"))] {
+        rules.books.push(crate::rules::Book {
+            id: id.into(),
+            code: id.into(),
+            name: id.into(),
+            language: language.into(),
+            translation_of: translation_of.map(Into::into),
+        });
+    }
+    let cite = |rules: &mut Rules, lang: &str, book: &str| {
+        let text = rules.texts.get_mut(lang).unwrap();
+        text.get_mut("skills")
+            .unwrap()
+            .get_mut("pistols")
+            .unwrap()
+            .source
+            .book = book.into();
+    };
+    let errors = |rules: &Rules, books: &str| {
+        let text = format!("{PRIORITY}\n[rules]\nbooks = [{books}]\n");
+        Character::from_toml(&text).unwrap().check(rules)
+    };
+    let disallowed = "skill `pistols`: not in the allowed books".to_owned();
+    // Only the German text moved: the English one still cites Core.
+    cite(&mut rules, "de", "sg-de");
+    assert_eq!(errors(&rules, ""), Vec::<String>::new());
+    cite(&mut rules, "en", "sg");
+    assert_eq!(errors(&rules, ""), std::slice::from_ref(&disallowed));
+    assert_eq!(errors(&rules, "\"sg\""), Vec::<String>::new());
+    assert_eq!(
+        errors(&rules, "\"sg-de\", \"nope\""),
+        [
+            "book `sg-de`: a translation, list `sg`".to_owned(),
+            "unknown book `nope`".to_owned(),
+            disallowed
+        ]
+    );
+}

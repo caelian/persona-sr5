@@ -218,7 +218,7 @@ fn rule_choices_resolve() {
 #[test]
 fn rule_choices_round_trip() {
     let rules = rules();
-    let text = format!("{PRIORITY}\n[rules]\nrulesets = [\"nope\"]\n");
+    let text = format!("{PRIORITY}\n[rules]\nrulesets = [\"nope\"]\nbooks = [\"sg\"]\n");
     let character = Character::from_toml(&text).unwrap();
     assert!(
         character

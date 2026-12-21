@@ -310,6 +310,36 @@ fn book_language_without_lang_dir() {
 }
 
 #[test]
+fn book_translation_problems() {
+    let book = |id: &str, language: &str, of: &str| {
+        format!(
+            "\n[[book]]\nid = \"{id}\"\ncode = \"X\"\nname = \"X\"\nlanguage = \"{language}\"\ntranslation-of = \"{of}\"\n"
+        )
+    };
+    for (books, id, message) in [
+        (
+            book("x", "de", "nope"),
+            "x",
+            "translation of unknown book `nope`",
+        ),
+        (
+            book("x", "en", "sr5"),
+            "x",
+            "translation of `sr5` in the same language",
+        ),
+        (
+            book("x", "en", "grw"),
+            "x",
+            "translation of `grw`, itself a translation",
+        ),
+    ] {
+        let mut files = data();
+        append(&mut files, "books.toml", &books);
+        assert_error(files, "books.toml", Some(id), message);
+    }
+}
+
+#[test]
 fn english_required() {
     let mut files = data();
     files.retain(|file, _| !file.starts_with("lang/en/"));

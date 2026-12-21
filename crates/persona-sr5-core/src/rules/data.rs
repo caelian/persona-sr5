@@ -11,7 +11,13 @@ pub struct Book {
     pub code: String,
     pub name: String,
     pub language: String,
+    /// The original edition this book translates; picks name the original.
+    #[serde(rename = "translation-of")]
+    pub translation_of: Option<String>,
 }
+
+/// The book every character may use; `[rules] books` adds others.
+pub const CORE_BOOK: &str = "sr5";
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]

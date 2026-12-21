@@ -436,6 +436,115 @@ impl Character {
                 _ => {}
             }
         }
+        errors.extend(self.book_problems(rules));
+        errors
+    }
+
+    /// Unknown or translated ids in `[rules] books`, and picks of entries no allowed book has.
+    fn book_problems(&self, rules: &Rules) -> Vec<String> {
+        let books = &self.rules.books;
+        let mut errors = Vec::new();
+        for id in books {
+            match rules.books.iter().find(|b| b.id == *id) {
+                None => errors.push(format!("unknown book `{id}`")),
+                Some(b) if b.translation_of.is_some() => {
+                    let original = rules.original_book(id);
+                    errors.push(format!("book `{id}`: a translation, list `{original}`"));
+                }
+                Some(_) => {}
+            }
+        }
+        let magic = self.magic.as_ref();
+        let picks: [(&str, &str, Vec<&String>); 13] = [
+            ("metatypes", "metatype", vec![&self.metatype]),
+            (
+                "magic-types",
+                "magic type",
+                magic.map(|m| &m.kind).into_iter().collect(),
+            ),
+            (
+                "traditions",
+                "tradition",
+                magic
+                    .and_then(|m| m.tradition.as_ref())
+                    .into_iter()
+                    .collect(),
+            ),
+            (
+                "skill-groups",
+                "skill group",
+                self.skill_groups.keys().collect(),
+            ),
+            (
+                "skills",
+                "skill",
+                self.skills.iter().map(|p| &p.id).collect(),
+            ),
+            (
+                "qualities",
+                "quality",
+                self.qualities.iter().map(|p| &p.id).collect(),
+            ),
+            (
+                "mentor-spirits",
+                "mentor",
+                self.qualities
+                    .iter()
+                    .filter_map(|p| p.mentor.as_ref())
+                    .collect(),
+            ),
+            (
+                "spirits",
+                "spirit type",
+                self.qualities
+                    .iter()
+                    .filter_map(|p| p.spirit.as_ref())
+                    .collect(),
+            ),
+            (
+                "matrix-actions",
+                "matrix action",
+                self.qualities
+                    .iter()
+                    .filter_map(|p| p.matrix_action.as_ref())
+                    .collect(),
+            ),
+            (
+                "spells",
+                "spell",
+                magic.map_or(vec![], |m| {
+                    m.spells
+                        .iter()
+                        .chain(&m.preparations)
+                        .map(|p| &p.id)
+                        .collect()
+                }),
+            ),
+            (
+                "rituals",
+                "ritual",
+                magic.map_or(vec![], |m| m.rituals.iter().map(|p| &p.id).collect()),
+            ),
+            (
+                "adept-powers",
+                "power",
+                magic.map_or(vec![], |m| m.powers.iter().map(|p| &p.id).collect()),
+            ),
+            (
+                "complex-forms",
+                "complex form",
+                magic.map_or(vec![], |m| m.complex_forms.iter().map(|p| &p.id).collect()),
+            ),
+        ];
+        for (category, name, ids) in picks {
+            for id in ids {
+                // Unknown ids (no English text) are reported above.
+                let known = rules.text("en", category, id).is_some();
+                if known && !rules.entry_allowed(category, id, books) {
+                    errors.push(format!("{name} `{id}`: not in the allowed books"));
+                }
+            }
+        }
         errors
     }
 }

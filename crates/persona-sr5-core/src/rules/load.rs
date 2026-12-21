@@ -180,6 +180,27 @@ impl Rules {
             .find_map(|lang| self.texts.get(lang)?.get(category)?.get(id))
     }
 
+    /// Whether any language's text for the entry cites Core or a book in `books`
+    /// (original ids; a translation counts as its original).
+    pub fn entry_allowed(&self, category: &str, id: &str, books: &[String]) -> bool {
+        self.texts
+            .values()
+            .filter_map(|texts| texts.get(category)?.get(id))
+            .any(|text| {
+                let book = self.original_book(&text.source.book);
+                book == CORE_BOOK || books.iter().any(|b| b == book)
+            })
+    }
+
+    /// The original edition of `book`; itself unless it is a translation.
+    pub fn original_book<'a>(&'a self, book: &'a str) -> &'a str {
+        self.books
+            .iter()
+            .find(|b| b.id == book)
+            .and_then(|b| b.translation_of.as_deref())
+            .unwrap_or(book)
+    }
+
     fn index(&self) -> Index<'_> {
         let none = Vec::new;
         let metatypes = self
@@ -260,6 +281,19 @@ impl Rules {
         for book in &self.books {
             if !self.texts.contains_key(&book.language) {
                 let message = format!("language `{0}` has no lang/{0} directory", book.language);
+                errors.push(LoadError::new("books.toml", Some(&book.id), message));
+            }
+            if let Some(original) = &book.translation_of {
+                let message = match self.books.iter().find(|b| b.id == *original) {
+                    None => format!("translation of unknown book `{original}`"),
+                    Some(b) if b.language == book.language => {
+                        format!("translation of `{original}` in the same language")
+                    }
+                    Some(b) if b.translation_of.is_some() => {
+                        format!("translation of `{original}`, itself a translation")
+                    }
+                    Some(_) => continue,
+                };
                 errors.push(LoadError::new("books.toml", Some(&book.id), message));
             }
         }
