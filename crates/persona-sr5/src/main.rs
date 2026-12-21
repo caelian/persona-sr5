@@ -6,8 +6,8 @@ use std::sync::Arc;
 use gpui::{
     AnyElement, App, AppContext, AsyncWindowContext, Bounds, Context, Div, Entity, FocusHandle,
     Hsla, Image, ImageFormat, InteractiveElement, IntoElement, Menu, MenuItem, ParentElement,
-    PathPromptOptions, PromptLevel, QuitMode, Render, SharedString, StatefulInteractiveElement,
-    Styled, TaskExt, WeakEntity, Window, WindowBounds, WindowOptions, actions, div, img, px, size,
+    PathPromptOptions, PromptLevel, QuitMode, Render, SharedString, Styled, TaskExt, WeakEntity,
+    Window, WindowBounds, WindowOptions, actions, div, img, px, size,
 };
 use gpui_component::{
     ActiveTheme, Disableable, GlobalState, Root, Sizable, StyledExt, TitleBar, WindowExt,
@@ -18,6 +18,7 @@ use gpui_component::{
     label::Label,
     menu::{AppMenuBar, DropdownMenu, PopupMenu, PopupMenuItem},
     notification::Notification,
+    scroll::ScrollableElement,
     tab::TabBar,
 };
 use persona_sr5_core::character::{
@@ -331,9 +332,9 @@ impl Render for Persona {
                 div()
                     .id("body")
                     .flex_1()
-                    .overflow_y_scroll()
                     .p_4()
-                    .child(body),
+                    .child(body)
+                    .overflow_scrollbar(),
             )
             .children(status.map(|status| {
                 div()
