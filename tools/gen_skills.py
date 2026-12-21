@@ -259,6 +259,10 @@ for id, cat, attr, group, default, en, de, specs in S:
         lines.append("specific = true")
     if ids:
         lines.append("specializations = [" + ", ".join(q(i) for i in ids) + "]")
+    if id == "artisan":
+        lines += ["# Taken with a specialization naming the craft: GRW p.144 errata, EN is silent; paid at",
+                  "# the usual cost (ruling, user 2026-12-21).",
+                  "specialization-required = true"]
     if id in REQUIRES:
         note, req = REQUIRES[id]
         lines += [note, f"requires = {req}"]

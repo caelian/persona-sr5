@@ -426,6 +426,9 @@ category = "technical"
 attribute = "intuition"
 defaultable = false
 specializations = ["cooking", "sculpting", "drawing", "carpentry"]
+# Taken with a specialization naming the craft: GRW p.144 errata, EN is silent; paid at
+# the usual cost (ruling, user 2026-12-21).
+specialization-required = true
 
 [[skill]]
 id = "automotive-mechanic"

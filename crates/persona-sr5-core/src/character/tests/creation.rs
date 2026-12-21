@@ -82,6 +82,14 @@ fn creation_skill_limits() {
         "custom-specializations = [\"Ares Predator\"]\nspecialization-points = 1",
         "skill `pistols`: only one specialization at creation",
     );
+    let next = "[[skill]]\nid = \"exotic-ranged-weapon\"";
+    let artisan = |spec: &str| {
+        let to = format!("[[skill]]\nid = \"artisan\"\nrating = 1\n{spec}\n\n{next}");
+        creation_errors(&rules, next, &to)
+    };
+    let needs = "skill `artisan`: needs a specialization".to_owned();
+    assert!(artisan("").contains(&needs));
+    assert!(!artisan("custom-specializations = [\"Pottery\"]").contains(&needs));
     assert_creation(
         &rules,
         "name = \"Japanese\"\nkind = \"language\"\nrating = 6",

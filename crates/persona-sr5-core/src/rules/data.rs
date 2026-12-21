@@ -98,6 +98,8 @@ pub struct Skill {
     pub specific: bool,
     #[serde(default)]
     pub specializations: Vec<String>,
+    #[serde(default, rename = "specialization-required")]
+    pub specialization_required: bool,
     /// Who may take the skill at all; absent = everyone.
     pub requires: Option<Requirement>,
 }

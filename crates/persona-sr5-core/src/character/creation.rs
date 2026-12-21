@@ -138,6 +138,15 @@ impl Character {
                     pick.label()
                 ));
             }
+            if pick.specializations.is_empty()
+                && pick.custom_specializations.is_empty()
+                && rules
+                    .skills
+                    .iter()
+                    .any(|s| s.id == pick.id && s.specialization_required)
+            {
+                errors.push(format!("{}: needs a specialization", pick.label()));
+            }
         }
 
         for pick in &self.knowledge {
