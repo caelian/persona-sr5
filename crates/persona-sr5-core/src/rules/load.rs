@@ -329,8 +329,13 @@ impl Rules {
             if chooses_limit(&power.effects) && choice != Some(PowerChoice::Limit) {
                 problems.push("the `chosen` limit needs a `limit` choice".to_owned());
             }
-            if chooses_group(&power.effects) || chooses_matrix_action(&power.effects) {
-                problems.push("a power cannot use the `chosen` group or Matrix action".to_owned());
+            if chooses_group(&power.effects)
+                || chooses_matrix_action(&power.effects)
+                || chooses_spirit(&power.effects)
+            {
+                problems.push(
+                    "a power cannot use the `chosen` group, Matrix action or spirit".to_owned(),
+                );
             }
             report(errors, "adept-powers.toml", &power.id, problems);
         }
@@ -375,6 +380,9 @@ impl Rules {
             }
             if parts.is_none() && chooses_matrix_action(effects) {
                 problems.push("a metatype cannot use the `chosen` Matrix action".to_owned());
+            }
+            if parts.is_none() && chooses_spirit(effects) {
+                problems.push("a metatype cannot use the `chosen` spirit".to_owned());
             }
             if let Some(requires) = requires {
                 requirement_problems(requires, &index, &mut problems);
@@ -557,6 +565,7 @@ fn effect_problems(
             Effect::Threshold { pool, by, when } | Effect::Glitch { pool, by, when } => {
                 (Some(by), Some(pool), when.as_ref())
             }
+            Effect::Opposed { pool, by } => (Some(by), Some(pool), None),
             Effect::Grant { .. }
             | Effect::Choose { .. }
             | Effect::Unaware(_)
@@ -580,6 +589,12 @@ fn effect_problems(
             Some(PoolTarget::MatrixAction(SkillRef::Id(id))) => {
                 require(index, "matrix-actions", id, problems)
             }
+            Some(PoolTarget::Spirit { skill, spirit }) => {
+                require(index, "skills", skill, problems);
+                if let SkillRef::Id(id) = spirit {
+                    require(index, "spirits", id, problems);
+                }
+            }
             _ => {}
         }
         if let Some(id) = when {
@@ -594,6 +609,10 @@ fn effect_problems(
                 stat: Stat::SkillMax(SkillRef::Id(id)),
                 ..
             } => require(index, "skills", id, problems),
+            Effect::Modify {
+                stat: Stat::SpiritServices(SkillRef::Id(id)),
+                ..
+            } => require(index, "spirits", id, problems),
             // A power pick names its attribute itself.
             Effect::Modify {
                 stat:
@@ -615,6 +634,7 @@ fn effect_problems(
             | Effect::Dice { .. }
             | Effect::Threshold { .. }
             | Effect::Glitch { .. }
+            | Effect::Opposed { .. }
             | Effect::Unaware(_)
             | Effect::ForbidSkills(_)
             | Effect::ForbidGroups(_)

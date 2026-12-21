@@ -253,10 +253,13 @@ effects = [
 [[quality]]
 id = "spirit-affinity"
 kind = "positive"
+# Core p.77 / GRW p.84; `spirit` names the type. Watchers and minions are no spirit type here.
 karma = 7
 requires = "magic"
-# +1 service and +1 die for Binding tests with one spirit type.
-unmodelled = true
+effects = [
+    { dice = { pool = { spirit = { skill = "binding", type = "chosen" } }, by = 1 } },
+    { modify = { stat = { spirit-services = "chosen" }, by = 1 } },
+]
 
 [[quality]]
 id = "toughness"
@@ -450,12 +453,15 @@ effects = [
 [[quality]]
 id = "spirit-bane"
 kind = "negative"
-# Magic users only per GRW p.90; Core p.85 is silent (DE wins).
+# Magic users only per GRW p.90; Core p.85 is silent (DE wins). `spirit` names the type.
 karma = 7
 requires = "magic"
-effects = [{ modify = { stat = "notoriety", by = 1 } }]
-# -2 dice to summon or bind its spirit type; +2 dice for that type to resist banishing.
-unmodelled = true
+effects = [
+    { dice = { pool = { spirit = { skill = "summoning", type = "chosen" } }, by = -2 } },
+    { dice = { pool = { spirit = { skill = "binding", type = "chosen" } }, by = -2 } },
+    { opposed = { pool = { spirit = { skill = "banishing", type = "chosen" } }, by = 2 } },
+    { modify = { stat = "notoriety", by = 1 } },
+]
 
 [[quality]]
 id = "uncouth"

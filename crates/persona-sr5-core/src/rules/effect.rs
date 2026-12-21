@@ -39,6 +39,11 @@ pub enum Effect {
         by: Amount,
         when: Option<String>,
     },
+    /// Dice the opposing pool gets against the character's test.
+    Opposed {
+        pool: PoolTarget,
+        by: Amount,
+    },
     /// Skills in the set without a rating can't be defaulted ("unaware", Core p.131,
     /// GRW p.131).
     Unaware(SkillSet),
@@ -133,6 +138,12 @@ pub enum PoolTarget {
     Category(SkillCategory),
     Test(Test),
     MatrixAction(SkillRef),
+    /// The skill's tests against one spirit type.
+    Spirit {
+        skill: String,
+        #[serde(rename = "type")]
+        spirit: SkillRef,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -223,11 +234,14 @@ pub enum Stat {
     Limit(LimitRef),
     /// The highest rating at creation.
     SkillMax(SkillRef),
+    /// Extra services from each spirit of the type.
+    SpiritServices(SkillRef),
 }
 
 /// A skill id, or the one the pick names in `skill` or `knowledge`; in a
 /// `SkillSet`, a skill group id or the pick's `group`; as a Matrix action target, an
-/// action id or the pick's `matrix-action`.
+/// action id or the pick's `matrix-action`; as a spirit type, a spirit id or the
+/// pick's `spirit`.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum SkillRef {
@@ -253,6 +267,29 @@ pub fn chooses_matrix_action(effects: &[Effect]) -> bool {
                 ..
             }
         )
+    })
+}
+
+/// Whether a quality pick has to name a spirit type.
+pub fn chooses_spirit(effects: &[Effect]) -> bool {
+    effects.iter().any(|e| match e {
+        Effect::Modify {
+            stat: Stat::SpiritServices(SkillRef::Chosen),
+            ..
+        } => true,
+        Effect::Dice {
+            pool: Some(pool), ..
+        }
+        | Effect::Threshold { pool, .. }
+        | Effect::Glitch { pool, .. }
+        | Effect::Opposed { pool, .. } => matches!(
+            pool,
+            PoolTarget::Spirit {
+                spirit: SkillRef::Chosen,
+                ..
+            }
+        ),
+        _ => false,
     })
 }
 

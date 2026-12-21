@@ -638,3 +638,77 @@ fn adept_drain_is_body_and_willpower() {
         a(Attribute::Body) + a(Attribute::Willpower)
     );
 }
+
+#[test]
+fn spirit_qualities() {
+    let rules = rules();
+    let skills: String = ["summoning", "binding", "banishing"]
+        .map(|id| format!("\n[[skill]]\nid = \"{id}\"\nrating = 1\n"))
+        .concat();
+    let magician = magical(
+        BRICK,
+        "type = \"magician\"\ntradition = \"hermetic\"",
+        "magic = 1\n",
+    );
+    let quality = |id: &str, pick: &str| format!("\n[[quality]]\nid = \"{id}\"\n{pick}\n");
+    let fire = |id: &str| quality(id, "spirit = \"fire\"");
+    let mage = |picks: &str| Character::from_toml(&format!("{magician}{skills}{picks}")).unwrap();
+    let plain = mage("");
+    let pool = |c: &Character, skill, spirit| c.spirit_pool(&rules, skill, spirit).unwrap();
+
+    // Affinity: +1 Binding and +1 service against the type only.
+    let affinity = mage(&fire("spirit-affinity"));
+    assert_eq!(affinity.check(&rules), Vec::<String>::new());
+    assert_eq!(pool(&affinity, "binding", "fire").modifier, 1);
+    assert_eq!(
+        pool(&affinity, "binding", "air"),
+        pool(&plain, "binding", "air")
+    );
+    assert_eq!(pool(&affinity, "summoning", "fire").modifier, 0);
+    assert_eq!(
+        affinity.dice_pool(&rules, "binding", None),
+        plain.dice_pool(&rules, "binding", None)
+    );
+    assert_eq!(affinity.spirit_services(&rules, "fire"), 1);
+    assert_eq!(affinity.spirit_services(&rules, "air"), 0);
+
+    // Bane: -2 to summon and bind, the spirit +2 to resist banishing.
+    let bane = mage(&fire("spirit-bane"));
+    assert_eq!(bane.check(&rules), Vec::<String>::new());
+    assert_eq!(pool(&bane, "summoning", "fire").modifier, -2);
+    assert_eq!(pool(&bane, "binding", "fire").modifier, -2);
+    let banishing = pool(&bane, "banishing", "fire");
+    assert_eq!((banishing.modifier, banishing.opposed), (0, 2));
+    assert_eq!(pool(&bane, "banishing", "air").opposed, 0);
+    assert_eq!(bane.spirit_services(&rules, "fire"), 0);
+
+    let errors = |pick: &str| mage(pick).check(&rules);
+    let cases = [
+        (quality("spirit-affinity", ""), "needs a spirit type"),
+        (
+            quality("lucky", "spirit = \"fire\""),
+            "takes no spirit type",
+        ),
+        (
+            quality("spirit-bane", "spirit = \"watcher\""),
+            "unknown spirit type `watcher`",
+        ),
+    ];
+    for (pick, error) in cases {
+        let errors = errors(&pick);
+        assert!(errors.iter().any(|e| e.ends_with(error)), "{errors:?}");
+    }
+
+    // Ruling (user, Q5): both qualities only on different types.
+    let same = "spirit affinity and spirit bane: both on spirit type `fire`".to_owned();
+    let both = |bane: &str| {
+        let picks = format!(
+            "{}{}",
+            fire("spirit-affinity"),
+            quality("spirit-bane", bane)
+        );
+        mage(&picks).creation_report(&rules).errors.contains(&same)
+    };
+    assert!(both("spirit = \"fire\""));
+    assert!(!both("spirit = \"water\""));
+}

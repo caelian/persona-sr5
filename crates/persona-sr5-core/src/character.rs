@@ -10,7 +10,7 @@ use crate::rules::{
     AdeptPower, Amount, Attribute, AttributeKind, AttributeRef, Effect, LevelRules, Limit,
     LimitRef, MagicOption, MatrixAttribute, PoolTarget, PowerChoice, QualityKind, Requirement,
     Rules, Skill, SkillRef, SkillSet, SpellVersion, Stat, Test, Tradition, chooses_group,
-    chooses_limit, chooses_matrix_action, chooses_skill,
+    chooses_limit, chooses_matrix_action, chooses_skill, chooses_spirit,
 };
 
 mod check;

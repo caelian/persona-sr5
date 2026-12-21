@@ -150,8 +150,12 @@ q("resistance-to-pathogens-toxins", P, 'karma-parts.resists = [{ id = "pathogens
     { dice = { pool = { test = "toxin-resistance" }, by = { resists = { toxins = 1, both = 1 } } } },
     { dice = { when = "resisting-pathogens", by = { resists = { pathogens = 1, both = 1 } } } },
 ]''')
+# Core p.77 / GRW p.84; `spirit` names the type. Watchers and minions are no spirit type here.
 q("spirit-affinity", P, "karma = 7", ("Spirit Affinity", 77), ("Freundliche Geister", 84),
-  requires=MAGIC, note="+1 service and +1 die for Binding tests with one spirit type.")
+  requires=MAGIC, extra='''effects = [
+    { dice = { pool = { spirit = { skill = "binding", type = "chosen" } }, by = 1 } },
+    { modify = { stat = { spirit-services = "chosen" }, by = 1 } },
+]''')
 q("toughness", P, "karma = 9", ("Toughness", 77), ("Zähigkeit", 87),
   extra='effects = [{ dice = { pool = { test = "damage-resistance" }, by = 1 } }]')
 q("will-to-live", P, "ratings = [3, 6, 9]", ("Will to Live", 77), ("Überlebenswille", 86),
@@ -230,9 +234,13 @@ q("social-stress", N, "karma = 8", ("Social Stress", 85), ("Sozialstress", 94),
     { glitch = { pool = { skill = "leadership" }, by = -1 } },
     { glitch = { pool = { skill = "etiquette" }, by = -1 } },
 ]''')
-# Magic users only per GRW p.90; Core p.85 is silent (DE wins).
+# Magic users only per GRW p.90; Core p.85 is silent (DE wins). `spirit` names the type.
 q("spirit-bane", N, "karma = 7", ("Spirit Bane", 85), ("Feindliche Geister", 90), requires=MAGIC,
-  note="-2 dice to summon or bind its spirit type; +2 dice for that type to resist banishing.")
+  extra='''effects = [
+    { dice = { pool = { spirit = { skill = "summoning", type = "chosen" } }, by = -2 } },
+    { dice = { pool = { spirit = { skill = "binding", type = "chosen" } }, by = -2 } },
+    { opposed = { pool = { spirit = { skill = "banishing", type = "chosen" } }, by = 2 } },
+]''')
 q("uncouth", N, "karma = 14", ("Uncouth", 85), ("Ungehobelt", 95),
   extra='''# Core p.85 / GRW p.95: every cost of Social skills doubles, points and Karma,
 # specializations included.

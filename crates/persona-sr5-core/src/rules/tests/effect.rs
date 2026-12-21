@@ -19,7 +19,11 @@ fn adept_power_effects() {
         ),
         (
             "effects = [{ dice = { pool = { matrix-action = \"chosen\" }, by = 1 } }]".into(),
-            "a power cannot use the `chosen` group or Matrix action",
+            "a power cannot use the `chosen` group, Matrix action or spirit",
+        ),
+        (
+            "effects = [{ modify = { stat = { spirit-services = \"chosen\" }, by = 1 } }]".into(),
+            "a power cannot use the `chosen` group, Matrix action or spirit",
         ),
         (
             "effects = [{ grant = { quality = \"ambidextrous\" } }]".into(),
@@ -216,6 +220,9 @@ fn chosen_skill_only_on_qualities() {
     assert!(chooses_matrix_action(
         &find(&rules.qualities, "codeslinger").effects
     ));
+    assert!(chooses_spirit(
+        &find(&rules.qualities, "spirit-bane").effects
+    ));
     let mut files = data();
     let metatypes = files.get_mut("metatypes.toml").unwrap();
     *metatypes = metatypes.replacen(
@@ -241,6 +248,19 @@ fn chosen_skill_only_on_qualities() {
         "qualities.toml",
         Some("x"),
         "`juggling` not found in matrix-actions",
+    );
+    let mut files = data();
+    append(&mut files, "qualities.toml", QUALITY);
+    append(
+        &mut files,
+        "qualities.toml",
+        "effects = [{ opposed = { pool = { spirit = { skill = \"banishing\", type = \"watcher\" } }, by = 2 } }]\n",
+    );
+    assert_error(
+        files,
+        "qualities.toml",
+        Some("x"),
+        "`watcher` not found in spirits",
     );
 }
 

@@ -225,6 +225,16 @@ impl Character {
                 ));
             }
         }
+        // Ruling (user, Q5): Spirit Affinity and Spirit Bane only on different types.
+        let spirit = |id: &str| {
+            let pick = self.qualities.iter().find(|p| p.id == id);
+            pick.and_then(|p| p.spirit.as_deref())
+        };
+        if let Some(id) = spirit("spirit-affinity").filter(|&s| spirit("spirit-bane") == Some(s)) {
+            errors.push(format!(
+                "spirit affinity and spirit bane: both on spirit type `{id}`"
+            ));
+        }
         // Ruling (user): Codeslinger and Codeblock only on actions the character can take.
         for id in self
             .qualities

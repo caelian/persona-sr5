@@ -403,6 +403,14 @@ impl Character {
                 },
                 (false, None) => {}
             }
+            match (chooses_spirit(&quality.effects), &pick.spirit) {
+                (true, None) => errors.push(format!("{name}: needs a spirit type")),
+                (false, Some(_)) => errors.push(format!("{name}: takes no spirit type")),
+                (true, Some(id)) if !rules.spirits.iter().any(|s| s.id == *id) => {
+                    errors.push(format!("{name}: unknown spirit type `{id}`"))
+                }
+                _ => {}
+            }
         }
         errors
     }

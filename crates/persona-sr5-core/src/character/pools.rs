@@ -61,6 +61,7 @@ impl Character {
                     | Effect::Dice { .. }
                     | Effect::Threshold { .. }
                     | Effect::Glitch { .. }
+                    | Effect::Opposed { .. }
                     | Effect::Unaware(_)
                     | Effect::ForbidSkills(_)
                     | Effect::ForbidGroups(_)
@@ -75,7 +76,22 @@ impl Character {
     /// that cannot be defaulted.
     pub fn dice_pool(&self, rules: &Rules, skill: &str, detail: Option<&str>) -> Option<DicePool> {
         let s = rules.skills.iter().find(|s| s.id == skill)?;
-        self.skill_pool(rules, s, detail, s.attribute, None)
+        self.skill_pool(rules, s, detail, s.attribute, None, None)
+    }
+
+    /// The skill's test against spirits of the type, e.g. Binding (Core p.300,
+    /// GRW p.300); `None` like `dice_pool`.
+    pub fn spirit_pool(&self, rules: &Rules, skill: &str, spirit: &str) -> Option<DicePool> {
+        let s = rules.skills.iter().find(|s| s.id == skill)?;
+        self.skill_pool(rules, s, None, s.attribute, None, Some(spirit))
+    }
+
+    /// Extra services from each spirit of the type.
+    pub fn spirit_services(&self, rules: &Rules, spirit: &str) -> i32 {
+        self.modifier(rules, |stat, pick| match stat {
+            Stat::SpiritServices(r) => i32::from(names_spirit(r, pick, spirit)),
+            _ => 0,
+        })
     }
 
     /// The Matrix action's test (Core p.237, GRW p.234); `None` for an unknown action,
@@ -86,11 +102,11 @@ impl Character {
         let test = a.test.as_ref()?;
         self.attributes.get(&test.attribute)?;
         let s = rules.skills.iter().find(|s| s.id == test.skill)?;
-        self.skill_pool(rules, s, None, test.attribute, Some(action))
+        self.skill_pool(rules, s, None, test.attribute, Some(action), None)
     }
 
     /// The skill with `attribute`, which may differ from its linked one, as the test of
-    /// `action` if given.
+    /// `action` or against `spirit` if given.
     fn skill_pool(
         &self,
         rules: &Rules,
@@ -98,6 +114,7 @@ impl Character {
         detail: Option<&str>,
         attribute: Attribute,
         action: Option<&str>,
+        spirit: Option<&str>,
     ) -> Option<DicePool> {
         let value = i32::from(self.attribute(rules, attribute));
         let base = match self.skill_rating(rules, &s.id, detail) {
@@ -116,6 +133,9 @@ impl Character {
             PoolTarget::MatrixAction(SkillRef::Chosen) => {
                 action.is_some() && pick.matrix_action() == action
             }
+            PoolTarget::Spirit { skill, spirit: r } => {
+                *skill == s.id && spirit.is_some_and(|id| names_spirit(r, pick, id))
+            }
             PoolTarget::Test(_) => false,
         }))
     }
@@ -131,7 +151,10 @@ impl Character {
             base += i32::from(self.armor(rules));
         }
         self.pool(rules, base, |target, _| match target {
-            PoolTarget::Skill(_) | PoolTarget::Category(_) | PoolTarget::MatrixAction(_) => false,
+            PoolTarget::Skill(_)
+            | PoolTarget::Category(_)
+            | PoolTarget::MatrixAction(_)
+            | PoolTarget::Spirit { .. } => false,
             PoolTarget::Attribute(a) => attributes.contains(a),
             PoolTarget::Attributes(kind) => {
                 attributes.iter().any(|a| kind.attributes().contains(a))
@@ -152,6 +175,7 @@ impl Character {
             conditional: Vec::new(),
             threshold: Vec::new(),
             glitch: Vec::new(),
+            opposed: 0,
         };
         self.each_effect(rules, |effect, pick| {
             let (target, by, when, list) = match effect {
@@ -162,6 +186,12 @@ impl Character {
                 } => (target, by, when, None),
                 Effect::Threshold { pool: t, by, when } => (t, by, when, Some(&mut pool.threshold)),
                 Effect::Glitch { pool: t, by, when } => (t, by, when, Some(&mut pool.glitch)),
+                Effect::Opposed { pool: t, by } => {
+                    if applies(t, pick) {
+                        pool.opposed += amount(by, pick);
+                    }
+                    return;
+                }
                 _ => return,
             };
             let n = amount(by, pick);
@@ -307,6 +337,8 @@ pub struct DicePool {
     pub threshold: Vec<(Option<String>, i32)>,
     /// Changes to the 1s needed to glitch, each with its condition if it has one.
     pub glitch: Vec<(Option<String>, i32)>,
+    /// Dice the opposing pool gets.
+    pub opposed: i32,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -366,11 +398,26 @@ impl<'a> Source<'a> {
         }
     }
 
+    fn spirit(self) -> Option<&'a str> {
+        match self {
+            Source::Quality(p) => p.spirit.as_deref(),
+            Source::Granted | Source::Power(_) => None,
+        }
+    }
+
     pub(super) fn group(self) -> Option<&'a str> {
         match self {
             Source::Quality(p) => p.group.as_deref(),
             Source::Granted | Source::Power(_) => None,
         }
+    }
+}
+
+/// Whether the spirit type is `spirit`.
+fn names_spirit(r: &SkillRef, source: Source, spirit: &str) -> bool {
+    match r {
+        SkillRef::Id(id) => id == spirit,
+        SkillRef::Chosen => source.spirit() == Some(spirit),
     }
 }
 

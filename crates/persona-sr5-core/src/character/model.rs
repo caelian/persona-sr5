@@ -270,6 +270,9 @@ pub struct QualityPick {
         skip_serializing_if = "Option::is_none"
     )]
     pub matrix_action: Option<String>,
+    /// The spirit type a quality's `chosen` spirit effects apply to.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spirit: Option<String>,
     /// Free text for picks the data does not type yet, e.g. an allergen.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
