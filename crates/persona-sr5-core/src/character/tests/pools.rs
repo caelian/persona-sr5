@@ -22,7 +22,7 @@ fn power_effects() {
     assert_eq!(pistols(&brick) - pistols(&plain), 2);
     let defense = brick.test_pool(&rules, Test::Defense);
     let (rea, int) = (Attribute::Reaction, Attribute::Intuition);
-    let sum = i32::from(brick.attribute(rea) + brick.attribute(int));
+    let sum = i32::from(brick.attribute(&rules, rea) + brick.attribute(&rules, int));
     assert_eq!((defense.base, defense.modifier), (sum, 4));
     let (after, before) = (brick.derived(&rules), plain.derived(&rules));
     assert_eq!(after.mental_limit, before.mental_limit + 2);
@@ -40,6 +40,61 @@ fn power_effects() {
         .creation_report(&rules)
         .errors;
     assert!(errors.contains(&"quality `high-pain-tolerance`: requirements not met".to_owned()));
+}
+
+#[test]
+fn augmented_attributes() {
+    let mut rules = rules();
+    let augment = |stat| Effect::Modify {
+        stat,
+        by: Amount::PerLevel { per_level: 1 },
+    };
+    fn power<'a>(rules: &'a mut Rules, id: &str) -> &'a mut Vec<Effect> {
+        &mut rules
+            .adept_powers
+            .iter_mut()
+            .find(|p| p.id == id)
+            .unwrap()
+            .effects
+    }
+    power(&mut rules, "improved-physical-attribute")
+        .push(augment(Stat::Augmented(AttributeRef::Chosen)));
+    power(&mut rules, "improved-reflexes").extend([
+        augment(Stat::Augmented(AttributeRef::Fixed(Attribute::Reaction))),
+        augment(Stat::InitiativeDice),
+    ]);
+    let adept = |body_level: u8| {
+        let powers = format!(
+            "{{ id = \"improved-physical-attribute\", attribute = \"body\", level = {body_level} }}, \
+             {{ id = \"improved-reflexes\", level = 2 }}"
+        );
+        let magic = format!("type = \"adept\"\npower = [{powers}]");
+        Character::from_toml(&magical(BRICK, &magic, "magic = 6\n")).unwrap()
+    };
+    let (brick, capped) = (adept(3), adept(6));
+    let plain = Character::from_toml(BRICK).unwrap();
+    let natural = |a| plain.attributes[&a];
+    let (bod, rea) = (
+        natural(Attribute::Body) + 3,
+        natural(Attribute::Reaction) + 2,
+    );
+    let str = natural(Attribute::Strength);
+    let d = brick.derived(&rules);
+    let before = plain.derived(&rules);
+    assert_eq!(d.initiative.base, before.initiative.base + 2);
+    assert_eq!(d.initiative.dice, 3);
+    assert_eq!(d.astral_initiative, before.astral_initiative);
+    assert_eq!(d.physical_limit, (str * 2 + bod + rea).div_ceil(3));
+    assert_eq!(d.physical_monitor, bod.div_ceil(2) + 8);
+    let body = |c: &Character| c.test_pool(&rules, Test::DamageResistance).base;
+    assert_eq!(body(&brick) - body(&plain), 3);
+    // +4 from all sources at most (GRW p.78).
+    assert_eq!(body(&capped) - body(&plain), 4);
+    // Karma stays on the natural ratings.
+    assert_eq!(
+        brick.karma(&rules).attributes,
+        capped.karma(&rules).attributes
+    );
 }
 
 fn effects<'a>(rules: &'a mut Rules, quality: &str) -> &'a mut Vec<Effect> {
@@ -109,7 +164,7 @@ fn test_pool_uses_the_formula() {
     let sum = |t: Test| {
         t.attributes()
             .iter()
-            .map(|a| i32::from(kyra.attribute(*a)))
+            .map(|a| i32::from(kyra.attribute(&rules, *a)))
             .sum()
     };
     assert_eq!(pool(Test::Composure), (sum(Test::Composure), 1));

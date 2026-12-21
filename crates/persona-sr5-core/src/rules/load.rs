@@ -271,6 +271,9 @@ impl Rules {
             if chooses_skill(&power.effects) && choice != Some(PowerChoice::Skill) {
                 problems.push("the `chosen` skill needs a `skill` choice".to_owned());
             }
+            if chooses_attribute(&power.effects) && choice != Some(PowerChoice::Attribute) {
+                problems.push("the `chosen` attribute needs an `attribute` choice".to_owned());
+            }
             if chooses_limit(&power.effects) && choice != Some(PowerChoice::Limit) {
                 problems.push("the `chosen` limit needs a `limit` choice".to_owned());
             }
@@ -524,10 +527,12 @@ fn effect_problems(
                 stat: Stat::SkillMax(SkillRef::Id(id)),
                 ..
             } => require(index, "skills", id, problems),
+            // A power pick names its attribute itself.
             Effect::Modify {
-                stat: Stat::AttributeMax(AttributeRef::Chosen),
+                stat:
+                    Stat::AttributeMax(AttributeRef::Chosen) | Stat::Augmented(AttributeRef::Chosen),
                 ..
-            } if !in_choose => problems.push("`chosen` outside `choose`".to_owned()),
+            } if !in_choose && !power => problems.push("`chosen` outside `choose`".to_owned()),
             Effect::Choose { attribute, then } => {
                 if attribute.is_empty() {
                     problems.push("`choose` lists no attributes".to_owned());

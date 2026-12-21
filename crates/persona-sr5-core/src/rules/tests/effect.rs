@@ -14,6 +14,10 @@ fn adept_power_effects() {
             "the `chosen` limit needs a `limit` choice",
         ),
         (
+            "effects = [{ modify = { stat = { augmented = \"chosen\" }, by = 1 } }]".into(),
+            "the `chosen` attribute needs an `attribute` choice",
+        ),
+        (
             "effects = [{ dice = { pool = { matrix-action = \"chosen\" }, by = 1 } }]".into(),
             "a power cannot use the `chosen` group or Matrix action",
         ),

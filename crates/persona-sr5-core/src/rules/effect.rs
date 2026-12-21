@@ -201,6 +201,10 @@ impl Test {
 #[serde(rename_all = "kebab-case")]
 pub enum Stat {
     AttributeMax(AttributeRef),
+    /// Bonus on top of the natural rating, for pools, limits and initiative only.
+    Augmented(AttributeRef),
+    /// Initiative Dice beyond the first.
+    InitiativeDice,
     /// Free native languages at creation.
     NativeLanguages,
     /// Damage Overflow boxes (Core p.101).
@@ -266,6 +270,20 @@ pub fn chooses_skill(effects: &[Effect]) -> bool {
         }
         Effect::Choose { then, .. } => chooses_skill(then),
         _ => false,
+    })
+}
+
+/// Whether a power pick has to name an attribute.
+pub fn chooses_attribute(effects: &[Effect]) -> bool {
+    effects.iter().any(|e| {
+        matches!(
+            e,
+            Effect::Modify {
+                stat: Stat::AttributeMax(AttributeRef::Chosen)
+                    | Stat::Augmented(AttributeRef::Chosen),
+                ..
+            }
+        )
     })
 }
 

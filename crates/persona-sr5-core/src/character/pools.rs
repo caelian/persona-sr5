@@ -99,7 +99,7 @@ impl Character {
         attribute: Attribute,
         action: Option<&str>,
     ) -> Option<DicePool> {
-        let value = i32::from(self.attribute(attribute));
+        let value = i32::from(self.attribute(rules, attribute));
         let base = match self.skill_rating(rules, &s.id, detail) {
             0 if s.defaultable && !self.unaware(rules, s) => value - 1,
             0 => return None,
@@ -124,7 +124,7 @@ impl Character {
         let attributes = test.attributes();
         let mut base = attributes
             .iter()
-            .map(|a| i32::from(self.attribute(*a)))
+            .map(|a| i32::from(self.attribute(rules, *a)))
             .sum();
         // ponytail: no protective gear for Toxin Resistance until stage 9.
         if test == Test::DamageResistance {
@@ -201,14 +201,23 @@ impl Character {
         self.stat(rules, 0, Stat::Armor)
     }
 
-    pub(super) fn attribute(&self, attribute: Attribute) -> u8 {
-        self.attributes.get(&attribute).copied().unwrap_or(0)
+    /// The augmented rating: natural plus `augmented` effects, whose sum is at most
+    /// +4 from all sources (GRW p.78); 0 without the attribute.
+    pub(super) fn attribute(&self, rules: &Rules, attribute: Attribute) -> u8 {
+        let Some(&natural) = self.attributes.get(&attribute) else {
+            return 0;
+        };
+        let bonus = self.modifier(rules, |stat, pick| match stat {
+            Stat::Augmented(r) => i32::from(names(r, pick, attribute)),
+            _ => 0,
+        });
+        (i32::from(natural) + bonus.min(4)).clamp(0, 255) as u8
     }
 
-    /// Core p.101, p.162 and p.169, from the final natural ratings and the
-    /// metatype and quality effects. Test pools are [`Self::test_pool`].
+    /// Core p.101, p.162 and p.169, from the augmented ratings and the effects.
+    /// Test pools are [`Self::test_pool`].
     pub fn derived(&self, rules: &Rules) -> Derived {
-        let a = |attribute| self.attribute(attribute);
+        let a = |attribute| self.attribute(rules, attribute);
         let stat = |base, wanted| self.stat(rules, base, wanted);
         let limit = |base, limit| stat(base, Stat::Limit(LimitRef::Fixed(limit)));
         let (bod, rea, str, wil) = (
@@ -227,7 +236,7 @@ impl Character {
         Derived {
             initiative: Initiative {
                 base: int + rea,
-                dice: 1,
+                dice: stat(1, Stat::InitiativeDice),
             },
             astral_initiative: Initiative {
                 base: int * 2,

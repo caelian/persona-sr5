@@ -289,10 +289,7 @@ impl Character {
             _ => metatype.attributes.get(attribute)?.max,
         };
         let bonus = self.modifier(rules, |stat, pick| match stat {
-            Stat::AttributeMax(AttributeRef::Fixed(a)) => i32::from(*a == attribute),
-            Stat::AttributeMax(AttributeRef::Chosen) => {
-                i32::from(pick.attribute() == Some(attribute))
-            }
+            Stat::AttributeMax(r) => i32::from(names(r, pick, attribute)),
             _ => 0,
         });
         Some((i32::from(base) + bonus).clamp(0, 255) as u8)
@@ -336,6 +333,14 @@ impl Character {
             })
         });
         (i32::from(base) + bonus).clamp(0, 255) as u8
+    }
+}
+
+/// Whether the attribute ref, read for the pick it comes from, is `attribute`.
+fn names(r: &AttributeRef, pick: Source, attribute: Attribute) -> bool {
+    match r {
+        AttributeRef::Fixed(a) => *a == attribute,
+        AttributeRef::Chosen => pick.attribute() == Some(attribute),
     }
 }
 
