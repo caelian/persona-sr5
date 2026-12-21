@@ -1,0 +1,266 @@
+use super::*;
+
+/// One of the five priority columns.
+type PriorityField = fn(&mut Priorities) -> &mut Priority;
+
+pub(super) fn overview(
+    rules: &Rules,
+    character: &Character,
+    name: &Entity<InputState>,
+    cx: &mut Context<Persona>,
+) -> impl IntoElement {
+    let check = character.check(rules);
+    let metatypes = rules
+        .metatypes
+        .iter()
+        .map(|m| (display_name(rules, "metatypes", &m.id), m.id.clone()))
+        .collect();
+    let (method, level, priorities) = match &character.creation {
+        Creation::PointBuy { level } => (POINT_BUY, *level, None),
+        Creation::Priority { level, priorities } => (PRIORITY, *level, Some(*priorities)),
+        Creation::SumToTen { level, priorities } => (SUM_TO_TEN, *level, Some(*priorities)),
+    };
+    let methods = [POINT_BUY, PRIORITY, SUM_TO_TEN]
+        .map(|m| (m.to_string(), rules_action(move |r, c| set_method(r, c, m))))
+        .to_vec();
+    let mut basics = DescriptionList::new()
+        .columns(1)
+        .item("Name", Input::new(name).into_any_element(), 1)
+        .item(
+            "Metatype",
+            select(
+                "metatype",
+                display_name(rules, "metatypes", &character.metatype),
+                metatypes,
+                cx,
+                |c, id| c.metatype = id,
+            ),
+            1,
+        )
+        .item(
+            "Creation method",
+            menu("method", method.into(), methods, cx),
+            1,
+        );
+    // Point-buy has neither play levels nor priorities.
+    if let Some(priorities) = priorities {
+        let levels = [Level::Street, Level::Standard, Level::Prime]
+            .map(|l| (format!("{l:?}"), l))
+            .to_vec();
+        let level = select(
+            "level",
+            format!("{:?}", level.unwrap_or(Level::Standard)),
+            levels,
+            cx,
+            |c, l| *creation_parts(&mut c.creation).0 = (l != Level::Standard).then_some(l),
+        );
+        let fields: [(&str, PriorityField); 5] = [
+            ("Metatype", |p| &mut p.metatype),
+            ("Attributes", |p| &mut p.attributes),
+            ("Magic", |p| &mut p.magic),
+            ("Skills", |p| &mut p.skills),
+            ("Resources", |p| &mut p.resources),
+        ];
+        let mut row = div().h_flex().gap_2();
+        for (label, field) in fields {
+            let mut copy = priorities;
+            let current = *field(&mut copy);
+            let letters = LETTERS
+                .map(|letter| {
+                    let action = rules_action(move |r, c| set_priority(r, c, field, letter));
+                    (format!("{letter:?}"), action)
+                })
+                .to_vec();
+            row = row.child(label).child(menu(
+                format!("priority-{label}"),
+                format!("{current:?}"),
+                letters,
+                cx,
+            ));
+        }
+        basics = basics
+            .item("Play level", level, 1)
+            .item("Priorities", row.into_any_element(), 1);
+    }
+    let mut page = div().v_flex().gap_4().child(basics);
+    // Karma and the report assume valid references.
+    if !check.is_empty() {
+        return page.child(messages("Errors", &check, cx.theme().danger));
+    }
+    let CreationReport { errors, warnings } = character.creation_report(rules);
+    if !errors.is_empty() {
+        page = page.child(messages("Errors", &errors, cx.theme().danger));
+    }
+    if !warnings.is_empty() {
+        page = page.child(messages("Warnings", &warnings, cx.theme().warning));
+    }
+    let karma = character.karma(rules);
+    let (spent, available) = character.karma_budget(rules);
+    let d = character.derived(rules);
+    let test = |t| {
+        let pool = character.test_pool(rules, t);
+        let mut text = (pool.base + pool.modifier).to_string();
+        for (condition, dice) in &pool.conditional {
+            text += &format!(
+                "; {dice:+} {}",
+                display_name(rules, "conditions", condition)
+            );
+        }
+        text
+    };
+    let initiative = |i: &Initiative| format!("{} + {}D6", i.base, i.dice);
+    let mut wounds = format!("-1 per {} boxes", d.wound_interval);
+    if d.wound_boxes_ignored > 0 {
+        wounds += &format!(", {} ignored", d.wound_boxes_ignored);
+    }
+    let situational = character
+        .situational_dice(rules)
+        .iter()
+        .map(|(condition, dice)| {
+            format!("{dice:+} {}", display_name(rules, "conditions", condition))
+        })
+        .collect::<Vec<_>>()
+        .join("; ");
+    let situational = if situational.is_empty() {
+        "none".into()
+    } else {
+        situational
+    };
+    let mut stats = DescriptionList::new()
+        .columns(3)
+        .item("Initiative", initiative(&d.initiative), 1)
+        .item("Astral initiative", initiative(&d.astral_initiative), 1)
+        .item("Overflow", d.overflow.to_string(), 1)
+        .item("Physical limit", d.physical_limit.to_string(), 1)
+        .item("Mental limit", d.mental_limit.to_string(), 1)
+        .item("Social limit", d.social_limit.to_string(), 1)
+        .item("Physical monitor", d.physical_monitor.to_string(), 1)
+        .item("Stun monitor", d.stun_monitor.to_string(), 1)
+        .item("Composure", test(Test::Composure), 1)
+        .item("Judge Intentions", test(Test::JudgeIntentions), 1)
+        .item("Memory", test(Test::Memory), 1)
+        .item("Damage Resistance", test(Test::DamageResistance), 1)
+        .item("Toxin Resistance", test(Test::ToxinResistance), 1)
+        .item("Surprise (3)", test(Test::Surprise), 1);
+    if character.qualities.iter().any(|q| q.id == "unsteady-hands") {
+        stats = stats.item("Unsteady Hands (4)", test(Test::UnsteadyHands), 1);
+    }
+    page.child(
+        DescriptionList::new()
+            .columns(2)
+            .item("Metatype Karma", karma.metatype.to_string(), 1)
+            .item("Magic type", karma.magic_type.to_string(), 1)
+            .item("Spells", karma.spells.to_string(), 1)
+            .item("Attributes", karma.attributes.to_string(), 1)
+            .item("Active skills", karma.active_skills.to_string(), 1)
+            .item("Specializations", karma.specializations.to_string(), 1)
+            .item("Knowledge skills", karma.knowledge.to_string(), 1)
+            .item("Contacts (before free)", karma.contacts.to_string(), 1)
+            .item(
+                "Positive qualities",
+                karma.positive_qualities.to_string(),
+                1,
+            )
+            .item(
+                "Negative qualities",
+                format!("-{}", karma.negative_qualities),
+                1,
+            )
+            .item("Karma spent", format!("{spent} / {available}"), 2),
+    )
+    .child(
+        stats
+            .item("Lift / carry", format!("{} / {} kg", d.lift, d.carry), 1)
+            .item("Walk / run", format!("{} / {} m", d.walk, d.run), 1)
+            .item("Armor", d.armor.to_string(), 1)
+            .item("Reach", d.reach.to_string(), 1)
+            .item(
+                "Biofeedback filtering",
+                d.biofeedback_filtering.to_string(),
+                1,
+            )
+            .item("Wound modifier", wounds, 1)
+            .item("Notoriety", d.notoriety.to_string(), 1)
+            .item("Situational dice", situational, 3),
+    )
+}
+
+const POINT_BUY: &str = "Point-buy";
+const PRIORITY: &str = "Priority";
+const SUM_TO_TEN: &str = "Sum to Ten";
+
+fn creation_parts(creation: &mut Creation) -> (&mut Option<Level>, Option<&mut Priorities>) {
+    match creation {
+        Creation::PointBuy { level } => (level, None),
+        Creation::Priority { level, priorities } | Creation::SumToTen { level, priorities } => {
+            (level, Some(priorities))
+        }
+    }
+}
+
+/// Priority and Sum to Ten keep level and letters between each other; leaving
+/// point-buy picks the letters that cover the most Karma. Point-buy has no points,
+/// so entering it turns group ratings into member skill picks and drops attribute,
+/// skill and specialization points; ratings stay and are paid in Karma.
+fn set_method(rules: &Rules, c: &mut Character, method: &str) {
+    let (Creation::Priority { level, priorities } | Creation::SumToTen { level, priorities }) =
+        c.creation
+    else {
+        if method != POINT_BUY {
+            c.convert_from_point_buy(rules, method == SUM_TO_TEN);
+        }
+        return;
+    };
+    refit(rules, c, |c| {
+        c.creation = match method {
+            PRIORITY => Creation::Priority { level, priorities },
+            SUM_TO_TEN => Creation::SumToTen { level, priorities },
+            _ => {
+                for skill in &rules.skills {
+                    let rating = skill.group.as_ref().map_or(0, |g| c.group_rating(rules, g));
+                    if rating > 0
+                        && !c
+                            .skills
+                            .iter()
+                            .any(|p| p.id == skill.id && p.detail.is_none())
+                    {
+                        c.skills.push(SkillPick {
+                            id: skill.id.clone(),
+                            rating,
+                            ..SkillPick::default()
+                        });
+                    }
+                }
+                c.skill_groups.clear();
+                c.attribute_points.clear();
+                for pick in &mut c.skills {
+                    pick.points = 0;
+                    pick.specialization_points = 0;
+                }
+                if let Some(m) = &mut c.magic {
+                    m.free_skills.clear();
+                }
+                Creation::PointBuy { level: None }
+            }
+        }
+    });
+}
+
+/// A new magic letter brings a new magic option, whose free skills are chosen anew.
+fn set_priority(rules: &Rules, c: &mut Character, field: PriorityField, letter: Priority) {
+    if matches!(c.creation, Creation::PointBuy { .. }) {
+        return;
+    }
+    refit(rules, c, |c| {
+        let (_, Some(p)) = creation_parts(&mut c.creation) else {
+            return;
+        };
+        let magic = p.magic;
+        *field(p) = letter;
+        if p.magic != magic
+            && let Some(m) = &mut c.magic
+        {
+            m.free_skills.clear();
+        }
+    });
+}

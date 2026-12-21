@@ -1,0 +1,272 @@
+use super::*;
+
+/// Dialog with one text input; OK hands the trimmed text, if any, to `set`.
+pub(super) fn ask_text(
+    title: impl Into<SharedString>,
+    window: &mut Window,
+    cx: &mut Context<Persona>,
+    set: impl Fn(&mut Character, String) + 'static,
+) {
+    let input = cx.new(|cx| InputState::new(window, cx));
+    let entity = cx.entity();
+    let (title, set) = (title.into(), Rc::new(set));
+    input.update(cx, |input, cx| input.focus(window, cx));
+    window.open_dialog(cx, move |dialog, _, _| {
+        let field = Input::new(&input);
+        let (input, entity, set) = (input.clone(), entity.clone(), set.clone());
+        dialog
+            .title(title.clone())
+            .child(field)
+            .footer(
+                Button::new("ok")
+                    .label("OK")
+                    .on_click(move |_, window, cx| {
+                        let text = input.read(cx).value().trim().to_string();
+                        if !text.is_empty() {
+                            entity.update(cx, |this, cx| this.edit(cx, |c| set(c, text)));
+                        }
+                        window.close_dialog(cx);
+                    }),
+            )
+    });
+}
+
+pub(super) fn cell(width: f32) -> Div {
+    div().w(px(width))
+}
+
+/// A 200 px name cell, with a "free N" mark for free priority skills and groups.
+pub(super) fn name_cell(name: String, free: u8, cx: &App) -> Div {
+    let mut cell = cell(200.0).h_flex().gap_2().child(name);
+    if free > 0 {
+        cell = cell.child(
+            div()
+                .text_sm()
+                .text_color(cx.theme().muted_foreground)
+                .child(format!("free {free}")),
+        );
+    }
+    cell
+}
+
+/// The English name from the language files, or the id when there is none.
+pub(super) fn display_name(rules: &Rules, category: &str, id: &str) -> String {
+    rules
+        .text("en", category, id)
+        .map_or(id.to_string(), |t| t.name.clone())
+}
+
+/// Zero means "not bought", so it is stored as no entry.
+pub(super) fn set_or_remove<K: Ord>(map: &mut BTreeMap<K, u8>, key: K, value: u8) {
+    if value == 0 {
+        map.remove(&key);
+    } else {
+        map.insert(key, value);
+    }
+}
+
+pub(super) fn add_button(
+    id: &'static str,
+    label: &'static str,
+    cx: &mut Context<Persona>,
+    add: impl Fn(&mut Persona, &mut Window, &mut Context<Persona>) + 'static,
+) -> impl IntoElement {
+    div().h_flex().child(
+        Button::new(id)
+            .label(label)
+            .small()
+            .on_click(cx.listener(move |this, _, window, cx| add(this, window, cx))),
+    )
+}
+
+pub(super) fn remove_button(
+    id: String,
+    cx: &mut Context<Persona>,
+    remove: impl Fn(&mut Persona, &mut Context<Persona>) + 'static,
+) -> impl IntoElement {
+    Button::new(SharedString::from(id))
+        .label("Remove")
+        .small()
+        .compact()
+        .on_click(cx.listener(move |this, _, _, cx| remove(this, cx)))
+}
+
+/// Which list a row input belongs to: its inputs and how to rename row `i`.
+pub(super) type RowList = (
+    fn(&Persona) -> &[Entity<InputState>],
+    fn(&mut Character, usize, String),
+);
+
+/// A name input whose edits go to the row it currently sits at in `list`.
+pub(super) fn row_input(
+    value: String,
+    (inputs, rename): RowList,
+    window: &mut Window,
+    cx: &mut Context<Persona>,
+) -> Entity<InputState> {
+    let input = cx.new(|cx| InputState::new(window, cx).default_value(value));
+    cx.subscribe(&input, move |this: &mut Persona, input, event, cx| {
+        if let InputEvent::Change = event
+            && let Some(i) = inputs(this)
+                .iter()
+                .position(|e| e.entity_id() == input.entity_id())
+        {
+            let value = input.read(cx).value().to_string();
+            this.edit(cx, |c| rename(c, i, value));
+        }
+    })
+    .detach();
+    input
+}
+
+pub(super) fn name_inputs(
+    character: Option<&Character>,
+    window: &mut Window,
+    cx: &mut Context<Persona>,
+) -> (Vec<Entity<InputState>>, Vec<Entity<InputState>>) {
+    let Some(c) = character else {
+        return (Vec::new(), Vec::new());
+    };
+    (
+        c.knowledge
+            .iter()
+            .map(|k| row_input(k.name.clone(), KNOWLEDGE_NAME, window, cx))
+            .collect(),
+        c.contacts
+            .iter()
+            .map(|k| row_input(k.name.clone(), CONTACT_NAME, window, cx))
+            .collect(),
+    )
+}
+
+/// `-` value `+`, each button disabled at its end of `range`.
+pub(super) fn stepper(
+    id: String,
+    value: u8,
+    range: std::ops::RangeInclusive<u8>,
+    cx: &mut Context<Persona>,
+    set: impl Fn(&mut Character, u8) + 'static,
+) -> impl IntoElement {
+    let set = Rc::new(set);
+    let button = |label: &'static str, to: u8, enabled: bool, cx: &mut Context<Persona>| {
+        let set = set.clone();
+        Button::new(SharedString::from(format!("{id}{label}")))
+            .label(label)
+            .small()
+            .compact()
+            .disabled(!enabled)
+            .on_click(cx.listener(move |this, _, _, cx| this.edit(cx, |c| set(c, to))))
+    };
+    div()
+        .h_flex()
+        .gap_1()
+        .child(button(
+            "-",
+            value.saturating_sub(1),
+            value > *range.start(),
+            cx,
+        ))
+        .child(div().w(px(24.0)).text_center().child(value.to_string()))
+        .child(button(
+            "+",
+            value.saturating_add(1),
+            value < *range.end(),
+            cx,
+        ))
+}
+
+pub(super) type MenuAction = Rc<dyn Fn(&mut Persona, &mut Window, &mut Context<Persona>)>;
+
+/// Button with a dropdown of `(label, action)` items.
+pub(super) fn menu(
+    id: impl Into<SharedString>,
+    label: String,
+    items: Vec<(String, MenuAction)>,
+    cx: &mut Context<Persona>,
+) -> AnyElement {
+    let nodes = items.into_iter().map(|(l, a)| Node::Item(l, a)).collect();
+    tree_menu(id, label, nodes, cx)
+}
+
+#[derive(Clone)]
+pub(super) enum Node {
+    Item(String, MenuAction),
+    Sub(String, Vec<Node>),
+}
+
+/// Button with a dropdown whose items may open submenus.
+pub(super) fn tree_menu(
+    id: impl Into<SharedString>,
+    label: String,
+    nodes: Vec<Node>,
+    cx: &mut Context<Persona>,
+) -> AnyElement {
+    let entity = cx.entity();
+    Button::new(id.into())
+        .label(label)
+        .small()
+        .compact()
+        .dropdown_menu(move |menu, window, cx| fill_menu(menu, &nodes, &entity, window, cx))
+        .into_any_element()
+}
+
+fn fill_menu(
+    mut menu: PopupMenu,
+    nodes: &[Node],
+    entity: &Entity<Persona>,
+    window: &mut Window,
+    cx: &mut Context<PopupMenu>,
+) -> PopupMenu {
+    for node in nodes {
+        menu = match node {
+            Node::Item(label, action) => {
+                let (entity, action) = (entity.clone(), action.clone());
+                menu.item(
+                    PopupMenuItem::new(label.clone()).on_click(move |_, window, cx| {
+                        entity.update(cx, |this, cx| action(this, window, cx))
+                    }),
+                )
+            }
+            Node::Sub(label, children) => {
+                let (children, entity) = (children.clone(), entity.clone());
+                menu.submenu(label.clone(), window, cx, move |m, window, cx| {
+                    fill_menu(m, &children, &entity, window, cx)
+                })
+            }
+        };
+    }
+    menu
+}
+
+/// Button with a dropdown of `(label, value)` options; picking one calls `set`.
+pub(super) fn select<T: Clone + 'static>(
+    id: impl Into<SharedString>,
+    label: String,
+    options: Vec<(String, T)>,
+    cx: &mut Context<Persona>,
+    set: impl Fn(&mut Character, T) + 'static,
+) -> AnyElement {
+    let set = Rc::new(set);
+    let items = options
+        .into_iter()
+        .map(|(label, value)| {
+            let set = set.clone();
+            let action: MenuAction = Rc::new(move |this, _, cx| {
+                let value = value.clone();
+                this.edit(cx, |c| set(c, value))
+            });
+            (label, action)
+        })
+        .collect();
+    menu(id, label, items, cx)
+}
+
+/// A menu action that edits the character with the rules at hand.
+pub(super) fn rules_action(set: impl Fn(&Rules, &mut Character) + 'static) -> MenuAction {
+    Rc::new(move |this, _, cx| {
+        let rules = this.rules.clone();
+        if let Ok(rules) = &*rules {
+            this.edit(cx, |c| set(rules, c));
+        }
+    })
+}

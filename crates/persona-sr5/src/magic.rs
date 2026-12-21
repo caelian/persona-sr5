@@ -1,0 +1,423 @@
+use super::*;
+
+/// Magic type, aspect and what the magic priority gives for free.
+pub(super) fn magic(
+    rules: &Rules,
+    character: &Character,
+    cx: &mut Context<Persona>,
+) -> impl IntoElement {
+    let name = |category: &str, id: &str| display_name(rules, category, id);
+    let types = std::iter::once(("None".to_string(), None))
+        .chain(
+            rules
+                .magic_types
+                .iter()
+                .map(|t| (name("magic-types", &t.id), Some(t.id.clone()))),
+        )
+        .map(|(label, id)| {
+            let action = rules_action(move |r, c| set_magic_type(r, c, id.clone()));
+            (label, action)
+        })
+        .collect();
+    let current = character.magic.as_ref();
+    let mut list = DescriptionList::new().columns(1).item(
+        "Magic type",
+        menu(
+            "magic-type",
+            current.map_or("None".to_string(), |m| name("magic-types", &m.kind)),
+            types,
+            cx,
+        ),
+        1,
+    );
+    let Some(magic) = current else {
+        return div().v_flex().gap_4().child(list);
+    };
+    let kind = rules.magic_types.iter().find(|t| t.id == magic.kind);
+    if let Some(kind) = kind.filter(|k| !k.aspects.is_empty()) {
+        let aspects = kind
+            .aspects
+            .iter()
+            .map(|a| {
+                let aspect = a.clone();
+                let action = rules_action(move |r, c| {
+                    refit(r, c, |c| {
+                        if let Some(m) = &mut c.magic {
+                            m.aspect = Some(aspect.clone());
+                        }
+                    })
+                });
+                (name("skill-groups", a), action)
+            })
+            .collect();
+        let label = magic
+            .aspect
+            .as_ref()
+            .map_or("None".to_string(), |a| name("skill-groups", a));
+        list = list.item("Aspect", menu("aspect", label, aspects, cx), 1);
+    }
+    let option = character.magic_option(rules);
+    if let Some(o) = option.filter(|o| o.complex_forms > 0) {
+        list = list.item("Free complex forms", o.complex_forms.to_string(), 1);
+    }
+    // Ruling (user): each list needs the skill that uses it; learned ones stay
+    // listed after a type change so they can be removed.
+    let available = |skill: &str| character.skill_id_available(rules, skill);
+    let lists = [
+        (
+            ("Spells", "Add spell"),
+            "spellcasting",
+            &magic.spells,
+            SPELLS,
+        ),
+        (
+            ("Preparations", "Add preparation"),
+            "alchemy",
+            &magic.preparations,
+            PREPARATIONS,
+        ),
+    ]
+    .map(|(titles, skill, learned, list)| (titles, available(skill), learned, list));
+    let rituals = available("ritual-spellcasting");
+    let learned = character.formulae();
+    if learned > 0 || rituals || lists.iter().any(|l| l.1) {
+        let (free, max) = character.formula_limits(rules);
+        list = list.item(
+            "Spells, rituals, preparations",
+            format!("learned {learned}, free {free}, at most {max}"),
+            1,
+        );
+    }
+    if let Some(aspect) = &magic.aspect {
+        let free = character.free_group_rating(rules, aspect);
+        if free > 0 {
+            let group = format!("{} {free}", name("skill-groups", aspect));
+            list = list.item("Free skill group", group, 1);
+        }
+    }
+    let mut page = div().v_flex().gap_4().child(list);
+    if let Some(choice) = option.and_then(|o| o.free_skills.as_ref()) {
+        page = page.child(free_skills(rules, character, magic, choice, cx));
+    }
+    for (titles, available, learned, list) in lists {
+        if available || !learned.is_empty() {
+            page = page.child(formulae(rules, titles, available, learned, list, cx));
+        }
+    }
+    if rituals || !magic.rituals.is_empty() {
+        page = page.child(ritual_list(rules, rituals, &magic.rituals, cx));
+    }
+    page
+}
+
+/// The magic option's free skills, with Add and Remove.
+pub(super) fn free_skills(
+    rules: &Rules,
+    character: &Character,
+    magic: &Magic,
+    choice: &FreeChoice,
+    cx: &mut Context<Persona>,
+) -> Div {
+    let name = |category: &str, id: &str| display_name(rules, category, id);
+    let mut section = div()
+        .v_flex()
+        .gap_1()
+        .child(div().font_semibold().child(format!(
+            "Free skills ({} of {}) at rating {}",
+            magic.free_skills.len(),
+            choice.count,
+            choice.rating
+        )));
+    for (i, id) in magic.free_skills.iter().enumerate() {
+        let label = name("skills", id);
+        section = section.child(magic_row(label, format!("free-skill-{i}"), cx, move |m| {
+            m.free_skills.remove(i);
+        }));
+    }
+    // A free skill names one pick, so an exotic skill needs exactly one detail.
+    let free = choice.rating;
+    let candidates: Vec<_> = rules
+        .skills
+        .iter()
+        .filter(|s| {
+            character.free_skill_allowed(rules, &s.id)
+                && (!s.specific || character.skills.iter().filter(|p| p.id == s.id).count() == 1)
+        })
+        .map(|s| {
+            let rating = free.max(character.skill_rating(rules, &s.id, None));
+            (name("skills", &s.id), (s.id.clone(), rating))
+        })
+        .collect();
+    if !candidates.is_empty() {
+        section = section.child(div().h_flex().child(select(
+            "free-skill-add",
+            "Add free skill".to_string(),
+            candidates,
+            cx,
+            move |c, (id, rating)| add_free_skill(c, id, rating, free),
+        )));
+    }
+    section
+}
+
+type FormulaList = fn(&mut Magic) -> &mut Vec<Formula>;
+const SPELLS: FormulaList = |m| &mut m.spells;
+const PREPARATIONS: FormulaList = |m| &mut m.preparations;
+
+const SPELL_CATEGORIES: [SpellCategory; 5] = [
+    SpellCategory::Combat,
+    SpellCategory::Detection,
+    SpellCategory::Health,
+    SpellCategory::Illusion,
+    SpellCategory::Manipulation,
+];
+
+/// Learned spells or preparations; each version of a spell is learned on its own.
+fn formulae(
+    rules: &Rules,
+    (title, add_label): (&'static str, &'static str),
+    available: bool,
+    learned: &[Formula],
+    list: FormulaList,
+    cx: &mut Context<Persona>,
+) -> Div {
+    let name = |id: &str| display_name(rules, "spells", id);
+    let mut section = div()
+        .v_flex()
+        .gap_1()
+        .child(div().font_semibold().child(title));
+    for (i, f) in learned.iter().enumerate() {
+        let version = f.attribute.map(|a| format!("{a:?}")).or(f.detail.clone());
+        let label = match version {
+            Some(v) => format!("{} ({v})", name(&f.id)),
+            None => name(&f.id),
+        };
+        section = section.child(magic_row(label, format!("{title}-{i}"), cx, move |m| {
+            list(m).remove(i);
+        }));
+    }
+    if !available {
+        return section;
+    }
+    let add = |formula: Formula| -> MenuAction {
+        Rc::new(move |this, _, cx| {
+            let formula = formula.clone();
+            this.edit(cx, |c| learn(c, list, formula))
+        })
+    };
+    let categories = SPELL_CATEGORIES
+        .into_iter()
+        .filter_map(|category| {
+            let spells: Vec<Node> = rules
+                .spells
+                .iter()
+                .filter(|s| s.category == category)
+                .filter_map(|s| {
+                    let label = name(&s.id);
+                    let known = |a: Option<Attribute>| {
+                        learned.iter().any(|f| f.id == s.id && f.attribute == a)
+                    };
+                    let formula = |attribute, detail| Formula {
+                        id: s.id.clone(),
+                        attribute,
+                        detail,
+                    };
+                    match s.version {
+                        None => (!known(None)).then(|| Node::Item(label, add(formula(None, None)))),
+                        Some(SpellVersion::Attribute) => {
+                            let versions: Vec<Node> = NATURAL
+                                .into_iter()
+                                .filter(|&a| a != Attribute::Edge && !known(Some(a)))
+                                .map(|a| Node::Item(format!("{a:?}"), add(formula(Some(a), None))))
+                                .collect();
+                            (!versions.is_empty()).then(|| Node::Sub(label, versions))
+                        }
+                        Some(SpellVersion::Detail) => {
+                            let (base, title) = (formula(None, None), format!("Add {label}"));
+                            let ask: MenuAction = Rc::new(move |_, window, cx| {
+                                let base = base.clone();
+                                ask_text(title.clone(), window, cx, move |c, detail| {
+                                    let mut formula = base.clone();
+                                    formula.detail = Some(detail);
+                                    learn(c, list, formula)
+                                })
+                            });
+                            Some(Node::Item(format!("{label}..."), ask))
+                        }
+                    }
+                })
+                .collect();
+            (!spells.is_empty()).then(|| Node::Sub(format!("{category:?}"), spells))
+        })
+        .collect();
+    let id = format!("{title}-add");
+    section.child(
+        div()
+            .h_flex()
+            .child(tree_menu(id, add_label.into(), categories, cx)),
+    )
+}
+
+/// Adds the formula unless that version is already learned.
+fn learn(c: &mut Character, list: FormulaList, formula: Formula) {
+    if let Some(m) = &mut c.magic {
+        let learned = list(m);
+        if !learned.contains(&formula) {
+            learned.push(formula);
+        }
+    }
+}
+
+fn ritual_list(
+    rules: &Rules,
+    available: bool,
+    learned: &[RitualPick],
+    cx: &mut Context<Persona>,
+) -> Div {
+    let name = |id: &str| display_name(rules, "rituals", id);
+    let mut section = div()
+        .v_flex()
+        .gap_1()
+        .child(div().font_semibold().child("Rituals"));
+    for (i, pick) in learned.iter().enumerate() {
+        section = section.child(magic_row(
+            name(&pick.id),
+            format!("ritual-{i}"),
+            cx,
+            move |m| {
+                m.rituals.remove(i);
+            },
+        ));
+    }
+    let candidates: Vec<_> = rules
+        .rituals
+        .iter()
+        .filter(|r| available && !learned.iter().any(|p| p.id == r.id))
+        .map(|r| (name(&r.id), r.id.clone()))
+        .collect();
+    if !candidates.is_empty() {
+        section = section.child(div().h_flex().child(select(
+            "ritual-add",
+            "Add ritual".to_string(),
+            candidates,
+            cx,
+            |c, id| {
+                if let Some(m) = &mut c.magic {
+                    m.rituals.push(RitualPick { id });
+                }
+            },
+        )));
+    }
+    section
+}
+
+/// A Magic tab list row: name and Remove.
+fn magic_row(
+    label: String,
+    id: String,
+    cx: &mut Context<Persona>,
+    remove: impl Fn(&mut Magic) + 'static,
+) -> impl IntoElement {
+    div()
+        .h_flex()
+        .child(cell(300.0).child(label))
+        .child(remove_button(
+            format!("{id}-remove"),
+            cx,
+            move |this, cx| {
+                this.edit(cx, |c| {
+                    if let Some(m) = &mut c.magic {
+                        remove(m);
+                    }
+                })
+            },
+        ))
+}
+
+/// A new type keeps an aspect it allows, else takes its first, and the learned
+/// formulae; it starts without free skills.
+fn set_magic_type(rules: &Rules, c: &mut Character, kind: Option<String>) {
+    if c.magic.as_ref().map(|m| &m.kind) == kind.as_ref() {
+        return;
+    }
+    let kind = kind.and_then(|id| rules.magic_types.iter().find(|t| t.id == id));
+    refit(rules, c, |c| {
+        let old = c.magic.take().unwrap_or_default();
+        c.magic = kind.map(|k| Magic {
+            kind: k.id.clone(),
+            aspect: old
+                .aspect
+                .filter(|a| k.aspects.contains(a))
+                .or_else(|| k.aspects.first().cloned()),
+            free_skills: Vec::new(),
+            ..old
+        });
+    });
+}
+
+/// The magic type's special attribute and starting rating. A type the magic
+/// priority doesn't offer has no start, so it takes point-buy's; the report says so.
+pub(super) fn magic_start(rules: &Rules, c: &Character) -> Option<(Attribute, u8)> {
+    let kind = c.magic.as_ref()?;
+    let kind = rules.magic_types.iter().find(|t| t.id == kind.kind)?;
+    let start = c
+        .magic_start(rules)
+        .map_or(rules.point_buy.magic_type_rating, |(_, s)| s);
+    Some((kind.attribute, start))
+}
+
+/// Applies a change of magic type, aspect, magic priority or method and keeps
+/// `check` clean: only the type's special attribute stays, moved to the new start
+/// if it was still at the old one, else raised to it, with no more points than
+/// ranks above the start, and a bought aspect group does not fall below its free
+/// rating.
+pub(super) fn refit(rules: &Rules, c: &mut Character, change: impl FnOnce(&mut Character)) {
+    let before = magic_start(rules, c);
+    change(c);
+    let now = magic_start(rules, c);
+    for a in [Attribute::Magic, Attribute::Resonance] {
+        if now.map(|(attribute, _)| attribute) != Some(a) {
+            c.attributes.remove(&a);
+            c.attribute_points.remove(&a);
+        }
+    }
+    let Some((attribute, start)) = now else {
+        return;
+    };
+    let rating = match c.attributes.get(&attribute) {
+        Some(&r) if before != Some((attribute, r)) => r.max(start),
+        _ => start,
+    };
+    c.attributes.insert(attribute, rating);
+    let points = c.attribute_points.get(&attribute).copied().unwrap_or(0);
+    set_or_remove(
+        &mut c.attribute_points,
+        attribute,
+        points.min(rating.saturating_sub(start)),
+    );
+    if let Some(aspect) = c.magic.as_ref().and_then(|m| m.aspect.clone()) {
+        let free = c.free_group_rating(rules, &aspect);
+        if c.skill_groups.get(&aspect).is_some_and(|&r| r < free) {
+            c.skill_groups.remove(&aspect);
+        }
+    }
+}
+
+/// The skill's pick rises to `rating` at least; its points stay within the ranks
+/// above the free rating.
+fn add_free_skill(c: &mut Character, id: String, rating: u8, free: u8) {
+    match c.skills.iter_mut().find(|p| p.id == id) {
+        Some(p) => {
+            p.rating = p.rating.max(rating);
+            p.points = p.points.min(p.rating - free);
+        }
+        None => c.skills.push(SkillPick {
+            id: id.clone(),
+            rating,
+            ..SkillPick::default()
+        }),
+    }
+    if let Some(m) = &mut c.magic {
+        m.free_skills.push(id);
+    }
+}
