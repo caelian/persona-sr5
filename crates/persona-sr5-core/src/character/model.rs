@@ -162,6 +162,12 @@ impl PowerPick {
             ..self.clone()
         } == *other
     }
+
+    /// Whether both can't be listed together: the same choice, unless a free
+    /// mentor pick and a bought one of a power bought `per_level` (ruling Q8).
+    pub fn clashes(&self, other: &PowerPick, per_level: bool) -> bool {
+        self.same_choice(other) && (self.mentor == other.mentor || !per_level)
+    }
 }
 
 /// Play level; absent means standard.
@@ -243,7 +249,7 @@ pub struct Contact {
     pub loyalty: u8,
 }
 
-#[derive(Debug, PartialEq, Deserialize, Serialize)]
+#[derive(Debug, Default, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct QualityPick {
     pub id: String,

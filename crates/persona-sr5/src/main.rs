@@ -23,12 +23,13 @@ use gpui_component::{
 };
 use persona_sr5_core::character::{
     ADEPT, Character, ComplexFormPick, Contact, Creation, CreationReport, Formula, Initiative,
-    KnowledgeKind, KnowledgePick, LETTERS, Level, MYSTIC_ADEPT, Magic, NATURAL, PowerPick,
-    Priorities, Priority, RitualPick, RuleChoices, SkillKey, SkillPick, power_allows_skill,
+    KnowledgeKind, KnowledgePick, LETTERS, Level, MENTOR_SPIRIT, MYSTIC_ADEPT, Magic, MentorSide,
+    NATURAL, PowerPick, Priorities, Priority, QualityPick, RitualPick, RuleChoices, SkillKey,
+    SkillPick, mentor_grants, mentor_offers_skill, power_allows_skill,
 };
 use persona_sr5_core::rules::{
-    Attribute, AttributeKind, Limit, MatrixAttribute, PowerChoice, Rules, Skill, SkillCategory,
-    SpellCategory, SpellVersion, Test,
+    AdeptPower, Attribute, AttributeKind, Limit, MatrixAttribute, PowerChoice, Rules, Skill,
+    SkillCategory, SpellCategory, SpellVersion, Test,
 };
 
 mod attributes;

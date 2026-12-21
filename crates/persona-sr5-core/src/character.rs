@@ -29,7 +29,9 @@ pub use model::*;
 pub use pools::*;
 
 use magic::*;
-pub use magic::{ADEPT, MENTOR_SPIRIT, MYSTIC_ADEPT, power_allows_skill};
+pub use magic::{
+    ADEPT, MENTOR_SPIRIT, MYSTIC_ADEPT, mentor_grants, mentor_offers_skill, power_allows_skill,
+};
 use skills::*;
 
 impl Character {

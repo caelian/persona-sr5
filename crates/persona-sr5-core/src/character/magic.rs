@@ -121,7 +121,7 @@ impl Character {
     /// powers no pick takes.
     // shortcut: matches greedily, exact while a mentor's entries overlap only as
     // equals (Dog); use a full matching if one adds overlapping entries.
-    pub(super) fn mentor_powers<'a>(
+    pub fn mentor_powers<'a>(
         &'a self,
         rules: &'a Rules,
     ) -> (Vec<&'a PowerPick>, Vec<&'a MentorPower>) {
@@ -212,7 +212,7 @@ pub const MENTOR_SPIRIT: &str = "mentor-spirit";
 
 /// Whether a pick takes this free mentor power: one of its powers, its free
 /// levels exactly, its attribute and one of its skills if it names them.
-fn mentor_grants(rules: &Rules, free: &MentorPower, pick: &PowerPick) -> bool {
+pub fn mentor_grants(rules: &Rules, free: &MentorPower, pick: &PowerPick) -> bool {
     let skill = || {
         let skill = rules
             .skills
@@ -228,6 +228,14 @@ fn mentor_grants(rules: &Rules, free: &MentorPower, pick: &PowerPick) -> bool {
         && pick.level.unwrap_or(1) == free.level.unwrap_or(1)
         && free.attribute.is_none_or(|a| pick.attribute == Some(a))
         && (free.skills.is_empty() || skill() == Some(true))
+}
+
+/// Whether a mentor's `chosen` skill may be this one.
+pub fn mentor_offers_skill(mentor: &MentorSpirit, skill: &Skill) -> bool {
+    mentor
+        .skill_choice
+        .iter()
+        .any(|set| covers(set, Source::Granted(&NO_PARTS), skill))
 }
 
 /// Why a power can't name this skill, if it can't.

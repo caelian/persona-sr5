@@ -81,6 +81,7 @@ pub(super) fn magic(
         });
         list = list.item("Tradition", tradition, 1);
     }
+    list = mentor(rules, character, list, cx);
     // Listed while set on another type too, so the report's error can be cleared.
     if magic.kind == MYSTIC_ADEPT || magic.power_points.is_some() {
         let max = character.natural(Attribute::Magic);
@@ -148,6 +149,129 @@ pub(super) fn magic(
     page
 }
 
+/// Mentor select, a mystic adept's advantage side, and the mentor's skill
+/// choice; each change drops the free power picks of the old advantage.
+fn mentor(
+    rules: &Rules,
+    character: &Character,
+    mut list: DescriptionList,
+    cx: &mut Context<Persona>,
+) -> DescriptionList {
+    let name = |category: &str, id: &str| display_name(rules, category, id);
+    let pick = character.qualities.iter().find(|q| q.id == MENTOR_SPIRIT);
+    if pick.is_none() && character.magic_attribute(rules) != Some(Attribute::Magic) {
+        return list;
+    }
+    let options = std::iter::once(("None".to_string(), None))
+        .chain(
+            rules
+                .mentor_spirits
+                .iter()
+                .map(|m| (name("mentor-spirits", &m.id), Some(m.id.clone()))),
+        )
+        .collect();
+    let label = pick
+        .and_then(|p| p.mentor.as_ref())
+        .map_or("None".to_string(), |m| name("mentor-spirits", m));
+    let select_mentor = select("mentor", label, options, cx, |c, id| {
+        edit_mentor(c, |c, pick| match (id, pick) {
+            (None, Some(i)) => drop(c.qualities.remove(i)),
+            (Some(id), Some(i)) => {
+                let q = &mut c.qualities[i];
+                if q.mentor.as_ref() != Some(&id) {
+                    *q = QualityPick {
+                        id: MENTOR_SPIRIT.into(),
+                        mentor: Some(id),
+                        side: q.side,
+                        ..Default::default()
+                    };
+                }
+            }
+            (Some(id), None) => c.qualities.push(QualityPick {
+                id: MENTOR_SPIRIT.into(),
+                mentor: Some(id),
+                ..Default::default()
+            }),
+            (None, None) => {}
+        })
+    });
+    list = list.item("Mentor spirit", select_mentor, 1);
+    let Some(pick) = pick else {
+        return list;
+    };
+    let mystic = character
+        .magic
+        .as_ref()
+        .is_some_and(|m| m.kind == MYSTIC_ADEPT);
+    if mystic || pick.side.is_some() {
+        let side_name = |s: Option<MentorSide>| match s {
+            None => "None",
+            Some(MentorSide::Magician) => "Magician",
+            Some(MentorSide::Adept) => "Adept",
+        };
+        let options = [None, Some(MentorSide::Magician), Some(MentorSide::Adept)]
+            .map(|s| (side_name(s).to_string(), s))
+            .into();
+        let side = select(
+            "mentor-side",
+            side_name(pick.side).into(),
+            options,
+            cx,
+            |c, s| {
+                edit_mentor(c, |c, pick| {
+                    if let Some(i) = pick {
+                        c.qualities[i].side = s;
+                    }
+                })
+            },
+        );
+        list = list.item("Mentor advantage", side, 1);
+    }
+    let offered = character
+        .mentor(rules, pick)
+        .map_or(&[][..], |m| &m.skill_choice);
+    if !offered.is_empty() || pick.skill.is_some() {
+        let mentor = character.mentor(rules, pick);
+        // shortcut: no exotic skill is offered yet, so none needs a detail.
+        let offered = rules
+            .skills
+            .iter()
+            .filter(|s| !s.specific && mentor.is_some_and(|m| mentor_offers_skill(m, s)))
+            .map(|s| (name("skills", &s.id), Some(s.id.clone())));
+        let options = std::iter::once(("None".to_string(), None))
+            .chain(offered)
+            .collect();
+        let label = pick
+            .skill
+            .as_ref()
+            .map_or("None".to_string(), |s| name("skills", s));
+        let skill = select("mentor-skill", label, options, cx, |c, id| {
+            if let Some(q) = c.qualities.iter_mut().find(|q| q.id == MENTOR_SPIRIT) {
+                q.skill = id;
+            }
+        });
+        list = list.item("Mentor skill", skill, 1);
+    }
+    list
+}
+
+/// Applies a change to the Mentor Spirit pick (its index, if any); a new mentor
+/// or side drops the free mentor power picks.
+fn edit_mentor(c: &mut Character, change: impl FnOnce(&mut Character, Option<usize>)) {
+    let advantage = |c: &Character| {
+        let pick = c.qualities.iter().find(|q| q.id == MENTOR_SPIRIT);
+        pick.map(|q| (q.mentor.clone(), q.side))
+    };
+    let before = advantage(c);
+    let i = c.qualities.iter().position(|q| q.id == MENTOR_SPIRIT);
+    change(c, i);
+    if advantage(c) != before
+        && let Some(m) = &mut c.magic
+    {
+        m.powers.retain(|p| !p.mentor);
+    }
+}
+
 /// Adept powers with level steppers, Remove, and an "Add power" menu that hides
 /// choices already taken.
 fn power_list(
@@ -185,19 +309,29 @@ fn power_list(
             None => power,
         };
         let mut level = cell(100.0);
-        if let Some(value) = pick.level {
-            let max = character.power_level_max(rules, pick);
-            level = level.child(stepper(
-                format!("power-{i}-level"),
-                value,
-                1..=max,
-                cx,
-                move |c, v| {
-                    if let Some(p) = c.magic.as_mut().and_then(|m| m.powers.get_mut(i)) {
-                        p.level = Some(v);
-                    }
-                },
-            ));
+        match pick.level {
+            // Free levels are fixed by the mentor; bought ones stack on a separate pick.
+            _ if pick.mentor => {
+                level = level.child(match pick.level {
+                    Some(n) => format!("{n} free"),
+                    None => "free".into(),
+                })
+            }
+            Some(value) => {
+                let max = character.power_level_max(rules, pick);
+                level = level.child(stepper(
+                    format!("power-{i}-level"),
+                    value,
+                    1..=max,
+                    cx,
+                    move |c, v| {
+                        if let Some(p) = c.magic.as_mut().and_then(|m| m.powers.get_mut(i)) {
+                            p.level = Some(v);
+                        }
+                    },
+                ));
+            }
+            None => {}
         }
         section = section.child(
             div()
@@ -209,109 +343,166 @@ fn power_list(
                 })),
         );
     }
-    let add = |pick: PowerPick| -> MenuAction {
-        Rc::new(move |this, _, cx| {
-            let pick = pick.clone();
-            this.edit(cx, |c| add_power(c, pick))
-        })
+    let open = |pick: &PowerPick, power: &AdeptPower| {
+        !picks
+            .iter()
+            .any(|p| p.clashes(pick, power.per_level.is_some()))
     };
     let powers = rules
         .adept_powers
         .iter()
         .filter_map(|power| {
-            let label = name("adept-powers", &power.id);
+            // shortcut: one free level per power, as in every mentor so far; offer
+            // each entry's level if two entries of a power ever differ.
             let base = PowerPick {
                 id: power.id.clone(),
                 level: power.cost.is_none().then_some(1),
                 ..Default::default()
             };
-            let item = |label: String, pick: PowerPick| {
-                (!picks.iter().any(|p| p.same_choice(&pick))).then(|| Node::Item(label, add(pick)))
-            };
-            let choices: Vec<(String, PowerPick)> = match power.choice {
-                None => return item(label, base),
-                Some(PowerChoice::Attribute) => AttributeKind::Physical
-                    .attributes()
-                    .iter()
-                    .map(|&a| {
-                        let pick = PowerPick {
-                            attribute: Some(a),
-                            ..base.clone()
-                        };
-                        (format!("{a:?}"), pick)
-                    })
-                    .collect(),
-                Some(PowerChoice::Limit) => [Limit::Physical, Limit::Mental, Limit::Social]
-                    .into_iter()
-                    .map(|l| {
-                        let pick = PowerPick {
-                            limit: Some(l),
-                            ..base.clone()
-                        };
-                        (format!("{l:?}"), pick)
-                    })
-                    .collect(),
-                // Ruling (user): an exotic skill is chosen from the character's
-                // picks of it, so its detail matches exactly.
-                Some(PowerChoice::Skill) => rules
-                    .skills
-                    .iter()
-                    .filter(|s| power_allows_skill(power, s))
-                    .flat_map(|s| {
-                        let details: Vec<_> = if s.specific {
-                            character
-                                .skills
-                                .iter()
-                                .filter(|p| p.id == s.id && p.detail.is_some())
-                                .map(|p| p.detail.clone())
-                                .collect()
-                        } else {
-                            vec![None]
-                        };
-                        details.into_iter().map(|detail| {
-                            let label = skill_label(&s.id, &detail);
-                            let pick = PowerPick {
-                                skill: Some(s.id.clone()),
-                                detail,
-                                ..base.clone()
-                            };
-                            (label, pick)
-                        })
-                    })
-                    .collect(),
-                Some(PowerChoice::Detail) => {
-                    let title = format!("Add {label}");
-                    let ask: MenuAction = Rc::new(move |_, window, cx| {
-                        let base = base.clone();
-                        ask_text(title.clone(), window, cx, move |c, detail| {
-                            let pick = PowerPick {
-                                detail: Some(detail),
-                                ..base.clone()
-                            };
-                            add_power(c, pick)
-                        })
-                    });
-                    return Some(Node::Item(format!("{label}..."), ask));
-                }
-            };
-            let items: Vec<Node> = choices
-                .into_iter()
-                .filter_map(|(l, p)| item(l, p))
-                .collect();
-            (!items.is_empty()).then(|| Node::Sub(label, items))
+            power_node(rules, character, power, base, |p| open(p, power))
         })
         .collect();
-    section.child(
+    let mut menus =
         div()
             .h_flex()
-            .child(tree_menu("power-add", "Add power".into(), powers, cx)),
-    )
+            .gap_2()
+            .child(tree_menu("power-add", "Add power".into(), powers, cx));
+    let free = character.mentor_powers(rules).1;
+    let mut ids: Vec<&String> = free.iter().flat_map(|f| &f.power).collect();
+    ids.sort();
+    ids.dedup();
+    let free_powers: Vec<Node> = ids
+        .into_iter()
+        .filter_map(|id| rules.adept_powers.iter().find(|p| p.id == *id))
+        .filter_map(|power| {
+            let entries: Vec<_> = free
+                .iter()
+                .filter(|f| f.power.contains(&power.id))
+                .collect();
+            // shortcut: one free level per power, as in every mentor so far; offer
+            // each entry's level if two entries of a power ever differ.
+            let base = PowerPick {
+                id: power.id.clone(),
+                level: power.cost.is_none().then(|| entries[0].level.unwrap_or(1)),
+                mentor: true,
+                ..Default::default()
+            };
+            power_node(rules, character, power, base, |p| {
+                open(p, power) && entries.iter().any(|f| mentor_grants(rules, f, p))
+            })
+        })
+        .collect();
+    if !free_powers.is_empty() {
+        menus = menus.child(tree_menu(
+            "mentor-power-add",
+            "Add free mentor power".into(),
+            free_powers,
+            cx,
+        ));
+    }
+    section.child(menus)
 }
 
-/// Adds the power pick unless it is already taken.
-fn add_power(c: &mut Character, pick: PowerPick) {
+/// A power's menu node: an item, a submenu of its choices that `keep` lets
+/// through, or a text prompt for a free-text detail.
+fn power_node(
+    rules: &Rules,
+    character: &Character,
+    power: &AdeptPower,
+    base: PowerPick,
+    keep: impl Fn(&PowerPick) -> bool,
+) -> Option<Node> {
+    let name = |category: &str, id: &str| display_name(rules, category, id);
+    let skill_label = |id: &str, detail: &Option<String>| match detail {
+        Some(d) => format!("{} ({d})", name("skills", id)),
+        None => name("skills", id),
+    };
+    let per_level = power.per_level.is_some();
+    let add = |pick: PowerPick| -> MenuAction {
+        Rc::new(move |this, _, cx| {
+            let pick = pick.clone();
+            this.edit(cx, |c| add_power(c, pick, per_level))
+        })
+    };
+    let label = name("adept-powers", &power.id);
+    let item = |label: String, pick: PowerPick| keep(&pick).then(|| Node::Item(label, add(pick)));
+    let choices: Vec<(String, PowerPick)> = match power.choice {
+        None => return item(label, base),
+        Some(PowerChoice::Attribute) => AttributeKind::Physical
+            .attributes()
+            .iter()
+            .map(|&a| {
+                let pick = PowerPick {
+                    attribute: Some(a),
+                    ..base.clone()
+                };
+                (format!("{a:?}"), pick)
+            })
+            .collect(),
+        Some(PowerChoice::Limit) => [Limit::Physical, Limit::Mental, Limit::Social]
+            .into_iter()
+            .map(|l| {
+                let pick = PowerPick {
+                    limit: Some(l),
+                    ..base.clone()
+                };
+                (format!("{l:?}"), pick)
+            })
+            .collect(),
+        // Ruling (user): an exotic skill is chosen from the character's
+        // picks of it, so its detail matches exactly.
+        Some(PowerChoice::Skill) => rules
+            .skills
+            .iter()
+            .filter(|s| power_allows_skill(power, s))
+            .flat_map(|s| {
+                let details: Vec<_> = if s.specific {
+                    character
+                        .skills
+                        .iter()
+                        .filter(|p| p.id == s.id && p.detail.is_some())
+                        .map(|p| p.detail.clone())
+                        .collect()
+                } else {
+                    vec![None]
+                };
+                details.into_iter().map(|detail| {
+                    let label = skill_label(&s.id, &detail);
+                    let pick = PowerPick {
+                        skill: Some(s.id.clone()),
+                        detail,
+                        ..base.clone()
+                    };
+                    (label, pick)
+                })
+            })
+            .collect(),
+        Some(PowerChoice::Detail) => {
+            let title = format!("Add {label}");
+            let ask: MenuAction = Rc::new(move |_, window, cx| {
+                let base = base.clone();
+                ask_text(title.clone(), window, cx, move |c, detail| {
+                    let pick = PowerPick {
+                        detail: Some(detail),
+                        ..base.clone()
+                    };
+                    add_power(c, pick, per_level)
+                })
+            });
+            return Some(Node::Item(format!("{label}..."), ask));
+        }
+    };
+    let items: Vec<Node> = choices
+        .into_iter()
+        .filter_map(|(l, p)| item(l, p))
+        .collect();
+    (!items.is_empty()).then(|| Node::Sub(label, items))
+}
+
+/// Adds the power pick unless one it clashes with is listed.
+fn add_power(c: &mut Character, pick: PowerPick, per_level: bool) {
     if let Some(m) = &mut c.magic
-        && !m.powers.iter().any(|p| p.same_choice(&pick))
+        && !m.powers.iter().any(|p| p.clashes(&pick, per_level))
     {
         m.powers.push(pick);
     }

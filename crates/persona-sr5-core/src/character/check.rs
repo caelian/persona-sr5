@@ -129,11 +129,9 @@ impl Character {
                     errors.push(format!("unknown {name}"));
                     continue;
                 };
-                // Free mentor levels stack with bought ones (ruling Q8).
-                let stacks = |p: &PowerPick| p.mentor != pick.mentor && power.per_level.is_some();
                 if magic.powers[..i]
                     .iter()
-                    .any(|p| p.same_choice(pick) && !stacks(p))
+                    .any(|p| p.clashes(pick, power.per_level.is_some()))
                 {
                     errors.push(format!("{name}: listed twice"));
                 }
@@ -394,13 +392,7 @@ impl Character {
                     Some(s) if !s.specific && pick.detail.is_some() => {
                         errors.push(format!("{name}: skill `{id}` takes no detail"))
                     }
-                    Some(s)
-                        if skill_choice.is_some_and(|m| {
-                            !m.skill_choice
-                                .iter()
-                                .any(|set| covers(set, Source::Quality(pick), s))
-                        }) =>
-                    {
+                    Some(s) if skill_choice.is_some_and(|m| !mentor_offers_skill(m, s)) => {
                         errors.push(format!("{name}: the mentor does not offer skill `{id}`"))
                     }
                     Some(_) => {}
