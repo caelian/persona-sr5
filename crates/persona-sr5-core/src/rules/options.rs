@@ -47,10 +47,8 @@ pub struct Ruleset {
     pub choices: BTreeMap<String, String>,
 }
 
-impl RuleOption {
-    pub(super) fn file(&self) -> String {
-        format!("options/{}.toml", self.id)
-    }
+fn option_file(id: &str) -> String {
+    format!("options/{id}.toml")
 }
 
 impl Rules {
@@ -77,7 +75,7 @@ impl Rules {
                         files.insert(patch.file.clone(), patched);
                     }
                     Err(message) => {
-                        let file = format!("options/{option_id}.toml");
+                        let file = option_file(option_id);
                         errors.push(LoadError::new(&file, Some(&choice.id), message));
                     }
                 }
@@ -118,7 +116,7 @@ impl Rules {
             report(errors, &file, &ruleset.id, problems);
         }
         for option in &self.options {
-            let file = option.file();
+            let file = option_file(&option.id);
             if option.choices.is_empty() {
                 errors.push(LoadError::new(&file, None, "no choices"));
             }
@@ -156,7 +154,7 @@ impl Rules {
                             id.unwrap_or("(file)"),
                             other.id
                         );
-                        errors.push(LoadError::new(&option.file(), None, message));
+                        errors.push(LoadError::new(&option_file(&option.id), None, message));
                     }
                 }
             }
@@ -218,6 +216,8 @@ fn descend(slot: &mut Value, path: &[&str], value: &Value) -> bool {
     match slot {
         Value::Table(table) => set(table, path, value),
         Value::Array(items) => {
+            // ponytail: hits every element with the key, so a choice can't pick one of two
+            // same-kind effects; needs an index or match segment once an option wants that.
             // No `any`: every element must be visited.
             let mut hit = false;
             for item in items {

@@ -132,14 +132,14 @@ impl Character {
             }
             // Core p.89 + p.129 / GRW p.72 + p.129, also for Karma in step seven. RF and
             // SL-DE are silent, so point-buy follows the general rule (user, 2026-12-19).
-            if pick.specializations.len() + pick.custom_specializations.len() > 1 {
+            let specializations = pick.specializations.len() + pick.custom_specializations.len();
+            if specializations > 1 {
                 errors.push(format!(
                     "{}: only one specialization at creation",
                     pick.label()
                 ));
             }
-            if pick.specializations.is_empty()
-                && pick.custom_specializations.is_empty()
+            if specializations == 0
                 && rules
                     .skills
                     .iter()
