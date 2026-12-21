@@ -344,7 +344,6 @@ fn names(r: &AttributeRef, pick: Source, attribute: Attribute) -> bool {
     }
 }
 
-/// Whether the effect's skill set, read for the pick it comes from, holds the skill.
 const ADEPT: &str = "adept";
 
 const MYSTIC_ADEPT: &str = "mystic-adept";
@@ -375,6 +374,7 @@ fn power_skill_problem(
     (!allowed).then(|| format!("skill `{id}` not allowed"))
 }
 
+/// Whether the effect's skill set, read for the pick it comes from, holds the skill.
 fn covers(set: &SkillSet, pick: Source, skill: &Skill) -> bool {
     match set {
         SkillSet::Group(SkillRef::Id(id)) => skill.group.as_ref() == Some(id),
