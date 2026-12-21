@@ -56,6 +56,26 @@ pub(super) fn magic(
             .map_or("None".to_string(), |a| name("skill-groups", a));
         list = list.item("Aspect", menu("aspect", label, aspects, cx), 1);
     }
+    // Listed while set on another type too, so the report's error can be cleared.
+    if magic.kind == "mystic-adept" || magic.power_points.is_some() {
+        let max = character
+            .attributes
+            .get(&Attribute::Magic)
+            .copied()
+            .unwrap_or(0);
+        let points = stepper(
+            "power-points".into(),
+            magic.power_points.unwrap_or(0),
+            0..=max,
+            cx,
+            |c, v| {
+                if let Some(m) = &mut c.magic {
+                    m.power_points = (v > 0).then_some(v);
+                }
+            },
+        );
+        list = list.item("Power Points bought", points.into_any_element(), 1);
+    }
     let option = character.magic_option(rules);
     if let Some(o) = option.filter(|o| o.complex_forms > 0) {
         list = list.item("Free complex forms", o.complex_forms.to_string(), 1);
