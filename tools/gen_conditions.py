@@ -4,7 +4,8 @@
 # (Core / GRW unless the entry names its books).
 import sys, pathlib
 
-root = pathlib.Path(sys.argv[1])
+sys.path.insert(0, str(pathlib.Path(__file__).parent))  # -I leaves tools/ off sys.path
+from gen_common import root, q, write, texts
 
 C = [
     ("allergen-attack", ("Resistance tests against an attack with the allergen", 78),
@@ -105,25 +106,10 @@ C = [
 assert len({c[0] for c in C}) == len(C)
 C.sort()
 
-def q(s):
-    return '"' + s.replace('"', '\\"') + '"'
-
-def write(rel, text):
-    (root / rel).write_bytes(text.encode("utf-8"))
-
 rules = ("# Situations a conditional effect applies in (`when` on `dice`, `threshold`, `glitch`).\n"
          "# Such effects are listed next to a pool, never added to it.\n\n")
 write("data/conditions.toml", rules + "\n".join(f'[[condition]]\nid = {q(c[0])}\n' for c in C))
 
-def source_book(text, book):
-    return text[2] if len(text) > 2 else book
-
-def texts(col, book):
-    return "\n".join(
-        f"[{c[0]}]\nname = {q(c[col][0])}\nsource = {{ book = {q(source_book(c[col], book))}, page = {c[col][1]} }}\n"
-        for c in C
-    )
-
-write("data/lang/en/conditions.toml", texts(1, "sr5"))
-write("data/lang/de/conditions.toml", texts(2, "grw"))
+write("data/lang/en/conditions.toml", texts(C, 1, "sr5"))
+write("data/lang/de/conditions.toml", texts(C, 2, "grw"))
 print(len(C), "conditions")

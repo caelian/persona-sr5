@@ -8,7 +8,8 @@
 # stray "Standard" action type.
 import sys, pathlib
 
-root = pathlib.Path(sys.argv[1])
+sys.path.insert(0, str(pathlib.Path(__file__).parent))  # -I leaves tools/ off sys.path
+from gen_common import root, q, write, texts
 
 A = []
 def a(id, en, de, kind, marks, test, defense):
@@ -79,9 +80,6 @@ NOTES = {
     ],
 }
 
-def q(s):
-    return '"' + s.replace('"', '\\"') + '"'
-
 assert len(A) == 30 and len({x[0] for x in A}) == 30
 
 rules = ["# Matrix actions (Core p.237-243, GRW p.234-241). `test` is absent for actions without one;\n"
@@ -93,15 +91,7 @@ for id, en, de, kind, marks, test, defense in A:
         lines.append(f"test = {{ skill = {q(skill)}, attribute = {q(attr)}, limit = {q(limit)} }}")
     rules.append("\n".join(lines))
 
-def texts(col, book):
-    return "\n\n".join(
-        f"[{x[0]}]\nname = {q(x[col][0])}\nsource = {{ book = {q(book)}, page = {x[col][1]} }}" for x in A
-    ) + "\n"
-
-def write(rel, text):
-    (root / rel).write_bytes(text.encode("utf-8"))
-
 write("data/matrix-actions.toml", "\n\n".join(rules) + "\n")
-write("data/lang/en/matrix-actions.toml", texts(1, "sr5"))
-write("data/lang/de/matrix-actions.toml", texts(2, "grw"))
+write("data/lang/en/matrix-actions.toml", texts(A, 1, "sr5"))
+write("data/lang/de/matrix-actions.toml", texts(A, 2, "grw"))
 print(len(A), "matrix actions,", sum(1 for x in A if x[5]), "with a test")

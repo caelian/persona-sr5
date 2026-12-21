@@ -9,7 +9,8 @@
 # (EN instant).
 import sys, pathlib
 
-root = pathlib.Path(sys.argv[1])
+sys.path.insert(0, str(pathlib.Path(__file__).parent))  # -I leaves tools/ off sys.path
+from gen_common import root, q, write, texts
 
 F = []
 def f(id, en, de, target, duration, fading, per_matrix_attribute=False):
@@ -44,9 +45,6 @@ f("transcendent-grid", ("Transcendent Grid", 253), ("Metagitter", 250), "self", 
 # EN fading L - 2
 f("tattletale", ("Tattletale", 253), ("Petze", 250), "persona", "P", -3)
 
-def q(s):
-    return '"' + s.replace('"', '\\"') + '"'
-
 assert len(F) == 14 and len({x[0] for x in F}) == 14
 
 forms = ["# Complex forms (Core p.252-253, GRW p.250-252). `per-matrix-attribute`: one form per\n"
@@ -57,15 +55,7 @@ for x in F:
         lines.append("per-matrix-attribute = true")
     forms.append("\n".join(lines))
 
-def texts(col, book):
-    return "\n\n".join(
-        f"[{x[0]}]\nname = {q(x[col][0])}\nsource = {{ book = {q(book)}, page = {x[col][1]} }}" for x in F
-    ) + "\n"
-
-def write(rel, text):
-    (root / rel).write_bytes(text.encode("utf-8"))
-
 write("data/complex-forms.toml", "\n\n".join(forms) + "\n")
-write("data/lang/en/complex-forms.toml", texts(1, "sr5"))
-write("data/lang/de/complex-forms.toml", texts(2, "grw"))
+write("data/lang/en/complex-forms.toml", texts(F, 1, "sr5"))
+write("data/lang/de/complex-forms.toml", texts(F, 2, "grw"))
 print(len(F), "complex forms")

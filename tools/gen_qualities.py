@@ -3,7 +3,8 @@
 # Usage: python -I tools/gen_qualities.py .
 import sys, pathlib
 
-root = pathlib.Path(sys.argv[1])
+sys.path.insert(0, str(pathlib.Path(__file__).parent))  # -I leaves tools/ off sys.path
+from gen_common import root, write, texts
 
 TRAITS_RULES = '''[[quality]]
 id = "low-light-vision"
@@ -307,18 +308,12 @@ for id, kind, cost, requires, extra, note, en, de in Q:
     if note:
         lines += [f"# {note}", "unmodelled = true"]
     rules.append("\n".join(lines) + "\n")
-(root / "data/qualities.toml").write_text("\n".join(rules), encoding="utf-8", newline="\n")
-
-def text(entries, book):
-    return "\n".join(
-        f'[{id}]\nname = "{name}"\nsource = {{ book = "{book}", page = {page} }}\n'
-        for id, (name, page) in entries
-    )
+write("data/qualities.toml", "\n".join(rules))
 
 en = [(t[0], t[1]) for t in TRAITS] + [(e[0], e[6]) for e in Q]
 de = [(t[0], t[2]) for t in TRAITS] + [(e[0], e[7]) for e in Q]
-(root / "data/lang/en/qualities.toml").write_text(text(en, "sr5"), encoding="utf-8", newline="\n")
-(root / "data/lang/de/qualities.toml").write_text(text(de, "grw"), encoding="utf-8", newline="\n")
+write("data/lang/en/qualities.toml", texts(en, 1, "sr5"))
+write("data/lang/de/qualities.toml", texts(de, 1, "grw"))
 
 # Rule options: readings of Uncouth/Uneducated that leave a cost undoubled (RAW doubles
 # every cost, GRW p.94 errata "(Karma-)Kosten").
@@ -340,10 +335,9 @@ OPTIONS = [
 
 (root / "data/options").mkdir(exist_ok=True)
 for id, quality, flag, choice, _, _ in OPTIONS:
-    (root / f"data/options/{id}.toml").write_text(
+    write(f"data/options/{id}.toml",
         f'[[choice]]\nid = "{choice}"\n\n[[choice.patch]]\nfile = "qualities.toml"\n'
-        f'id = "{quality}"\nset = {{ "effects.cost.{flag}" = false }}\n',
-        encoding="utf-8", newline="\n")
+        f'id = "{quality}"\nset = {{ "effects.cost.{flag}" = false }}\n')
 
 def option_text(lang, book):
     return "\n".join(
@@ -352,5 +346,5 @@ def option_text(lang, book):
         for id, _, _, choice, *langs in OPTIONS for texts in [langs[lang]]
     )
 
-(root / "data/lang/en/options.toml").write_text(option_text(0, "sr5"), encoding="utf-8", newline="\n")
-(root / "data/lang/de/options.toml").write_text(option_text(1, "grw"), encoding="utf-8", newline="\n")
+write("data/lang/en/options.toml", option_text(0, "sr5"))
+write("data/lang/de/options.toml", option_text(1, "grw"))

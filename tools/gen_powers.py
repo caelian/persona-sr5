@@ -7,7 +7,8 @@
 # max); improved potential and kinesics +1 per level (DE); voice control Social limit.
 import sys, pathlib
 
-root = pathlib.Path(sys.argv[1])
+sys.path.insert(0, str(pathlib.Path(__file__).parent))  # -I leaves tools/ off sys.path
+from gen_common import root, q, write, texts
 
 P = []
 def p(id, en, de, cost, choice, unmodelled, activation, note):
@@ -39,9 +40,6 @@ p("wall-running", ("Wall Running", 311), ("Wandlaufen", 311), ("cost", 0.5), Non
 p("spell-resistance", ("Spell Resistance", 311), ("Magieresistenz", 310), ("per-level", 0.5), None, False, None, "+1 die per level resisting spells, preparations, rituals, Innate Spell")
 p("traceless-walk", ("Traceless Walk", 311), ("Spurloser Schritt", 310), ("cost", 1), None, False, None, "narrative: -4 hearing Perception, -2 non-visual tracking against the adept")
 p("voice-control", ("Voice Control", 311), ("Stimmkontrolle", 310), ("per-level", 0.5), None, False, None, "+level dice Impersonation + Charisma fooling; +1 Social limit per level while used")
-
-def q(s):
-    return '"' + s.replace('"', '\\"') + '"'
 
 assert len(P) == 25 and len({x[0] for x in P}) == 25
 
@@ -134,14 +132,6 @@ for x in P:
     if x[5]:
         lines.append("unmodelled = true")
     powers.append("\n".join(lines))
-
-def texts(entries, col, book):
-    return "\n\n".join(
-        f"[{x[0]}]\nname = {q(x[col][0])}\nsource = {{ book = {q(book)}, page = {x[col][1]} }}" for x in entries
-    ) + "\n"
-
-def write(rel, text):
-    (root / rel).write_bytes(text.encode("utf-8"))
 
 write("data/adept-powers.toml", "\n\n".join(powers) + "\n")
 write("data/lang/en/adept-powers.toml", texts(P, 1, "sr5"))

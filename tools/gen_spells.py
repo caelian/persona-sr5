@@ -9,7 +9,8 @@
 # GRW p.281; EN also lists Initiative among the excluded special attributes, DE does not).
 import sys, pathlib
 
-root = pathlib.Path(sys.argv[1])
+sys.path.insert(0, str(pathlib.Path(__file__).parent))  # -I leaves tools/ off sys.path
+from gen_common import root, q, write, texts
 
 S = []
 def s(id, en, de, category, type, range, damage, duration, drain, keywords, version):
@@ -121,9 +122,6 @@ r("renascence", ("Renascence", 298), ("Herrschaft", 296), ["anchored", "spell"])
 r("watcher", ("Watcher", 298), ("Watcher", 297), ["minion"])
 r("homunculus", ("Homunculus", 298), ("Homunkulus", 297), ["minion"])
 
-def q(s):
-    return '"' + s.replace('"', '\\"') + '"'
-
 assert len(S) == 84 and len({x[0] for x in S}) == 84
 assert len(R) == 9 and len({x[0] for x in R}) == 9
 
@@ -137,14 +135,6 @@ for x in S:
     spells.append("\n".join(lines))
 rituals = ["# Rituals (Core p.297-298, GRW p.296-297)."]
 rituals += [f"[[ritual]]\nid = {q(x[0])}" for x in R]
-
-def texts(entries, col, book):
-    return "\n\n".join(
-        f"[{x[0]}]\nname = {q(x[col][0])}\nsource = {{ book = {q(book)}, page = {x[col][1]} }}" for x in entries
-    ) + "\n"
-
-def write(rel, text):
-    (root / rel).write_bytes(text.encode("utf-8"))
 
 write("data/spells.toml", "\n\n".join(spells) + "\n")
 write("data/rituals.toml", "\n\n".join(rituals) + "\n")

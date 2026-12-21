@@ -2,7 +2,8 @@
 # Usage: python -I tools/gen_skills.py .
 import re, sys, pathlib
 
-root = pathlib.Path(sys.argv[1])
+sys.path.insert(0, str(pathlib.Path(__file__).parent))  # -I leaves tools/ off sys.path
+from gen_common import root, q, write
 
 GROUPS = [  # id, en, de
     ("acting", "Acting", "Schauspielerei"),
@@ -241,9 +242,6 @@ for id in ["compiling", "decompiling", "registering"]:
 def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s.lower().replace("&", "")).strip("-")
 
-def q(s):
-    return '"' + s.replace('"', '\\"') + '"'
-
 rules = []
 for id, cat, attr, group, default, en, de, specs in S:
     ids = ["lta" if e.startswith("LTA") else slug(e) for e in (x.split("|")[0] for x in specs)]
@@ -289,9 +287,6 @@ def texts(lang, book):
 def groups(lang, book, page):
     col = 1 if lang == "en" else 2
     return "\n\n".join(f"[{g[0]}]\nname = {q(g[col])}\nsource = {{ book = {q(book)}, page = {page} }}" for g in GROUPS) + "\n"
-
-def write(rel, text):
-    (root / rel).write_bytes(text.encode("utf-8"))
 
 write("data/skills.toml", "\n\n".join(rules) + "\n")
 write("data/skill-groups.toml", "\n\n".join(f"[[skill-group]]\nid = {q(g[0])}" for g in GROUPS) + "\n")
