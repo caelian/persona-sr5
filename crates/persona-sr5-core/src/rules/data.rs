@@ -84,7 +84,7 @@ pub struct Spirit {
     pub id: String,
 }
 
-/// SR5 p.279-280, GRW p.277-278.
+/// SR5 p.279-280, GRW p.277-278; more in SG p.41-53.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Tradition {
@@ -92,6 +92,9 @@ pub struct Tradition {
     /// The Drain Resistance pool.
     pub drain: [Attribute; 2],
     pub spirits: TraditionSpirits,
+    /// Its spirits get Possession instead of Materialization (SG p.40).
+    #[serde(default)]
+    pub possession: bool,
 }
 
 /// The spirit type for each spell category.

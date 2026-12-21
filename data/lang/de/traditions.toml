@@ -5,3 +5,87 @@ source = { book = "grw", page = 277 }
 [shamanic]
 name = "Schamanisch"
 source = { book = "grw", page = 278 }
+
+[aztec]
+name = "Aztekisch"
+source = { book = "sg-de", page = 41 }
+
+[black-magic]
+name = "Schwarze Magie"
+source = { book = "sg-de", page = 49 }
+
+[buddhist]
+name = "Buddhistisch"
+source = { book = "sg-de", page = 42 }
+
+[chaos]
+name = "Chaosmagie"
+source = { book = "sg-de", page = 44 }
+
+[christian-theurgy]
+name = "Christliche Theurgie"
+source = { book = "sg-de", page = 44 }
+
+[druidic]
+name = "Druidisch"
+source = { book = "sg-de", page = 45 }
+
+[hindu]
+name = "Hinduistisch"
+source = { book = "sg-de", page = 47 }
+
+[islamic]
+name = "Islamisch"
+source = { book = "sg-de", page = 47 }
+
+[path-of-the-wheel]
+name = "Pfad des Rades"
+source = { book = "sg-de", page = 48 }
+
+[qabbalistic]
+name = "Kabbalistisch"
+source = { book = "sg-de", page = 48 }
+
+[shinto]
+name = "Shinto"
+source = { book = "sg-de", page = 50 }
+
+[sioux]
+name = "Sioux"
+source = { book = "sg-de", page = 51 }
+
+[vodou]
+name = "Voodoo"
+source = { book = "sg-de", page = 53 }
+
+[wicca-goddess]
+name = "Wicca (Göttinnen-Wicca)"
+source = { book = "sg-de", page = 54 }
+
+[wicca-gardnerian]
+name = "Wicca (Gardnerianisches Wicca)"
+source = { book = "sg-de", page = 54 }
+
+[wuxing]
+name = "Wuxing"
+source = { book = "sg-de", page = 54 }
+
+[zoroastrian]
+name = "Zarathustrisch"
+source = { book = "sg-de", page = 55 }
+
+[brocken-witches]
+name = "Brockenhexen"
+source = { book = "sg-de", page = 42 }
+
+[faustian]
+name = "Faustianer"
+source = { book = "sg-de", page = 46 }
+
+[sorbian-theurgy]
+name = "Sorbische Theurgie"
+source = { book = "sg-de", page = 51 }
+
+[street-witches]
+name = "Straßenhexen"
+source = { book = "sg-de", page = 53 }

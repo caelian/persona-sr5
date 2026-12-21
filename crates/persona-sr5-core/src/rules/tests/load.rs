@@ -401,6 +401,22 @@ fn text_with_book_in_other_language() {
 }
 
 #[test]
+fn english_text_may_cite_the_only_edition() {
+    let mut files = data();
+    let text = files["lang/en/skill-groups.toml"].replace("\"sr5\"", "\"grw\"");
+    files.insert("lang/en/skill-groups.toml".into(), text);
+    Rules::from_files(files.clone()).unwrap_or_else(|e| panic!("{e:#?}"));
+
+    files.remove("lang/de/skill-groups.toml");
+    assert_error(
+        files,
+        "lang/en/skill-groups.toml",
+        Some("engineering"),
+        "book `grw` is in `de`",
+    );
+}
+
+#[test]
 fn english_incomplete() {
     let mut files = data();
     let text = files["lang/en/skills.toml"].replace("lta = \"LTA (blimp)\"\n", "");

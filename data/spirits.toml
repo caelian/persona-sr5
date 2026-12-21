@@ -17,3 +17,17 @@ id = "man"
 
 [[spirit]]
 id = "water"
+
+# Street Grimoire p.193 / Strassengrimoire p.223-224.
+
+[[spirit]]
+id = "guardian"
+
+[[spirit]]
+id = "guidance"
+
+[[spirit]]
+id = "plant"
+
+[[spirit]]
+id = "task"

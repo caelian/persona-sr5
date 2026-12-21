@@ -604,7 +604,17 @@ impl Rules {
                     let book = &text.source.book;
                     match self.books.iter().find(|b| b.id == *book) {
                         None => problems.push(format!("unknown book `{book}`")),
-                        Some(b) if b.language != *lang => {
+                        // English is required, so an entry printed only in another
+                        // language's book cites that book in English too.
+                        Some(b)
+                            if b.language != *lang
+                                && !(lang == "en"
+                                    && self
+                                        .texts
+                                        .get(&b.language)
+                                        .and_then(|t| t.get(category)?.get(id))
+                                        .is_some_and(|t| t.source.book == *book)) =>
+                        {
                             problems.push(format!("book `{book}` is in `{}`", b.language));
                         }
                         Some(_) => {}

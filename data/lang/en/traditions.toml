@@ -5,3 +5,91 @@ source = { book = "sr5", page = 279 }
 [shamanic]
 name = "Shamanic"
 source = { book = "sr5", page = 280 }
+
+[aztec]
+name = "Aztec"
+source = { book = "sg", page = 41 }
+
+[black-magic]
+name = "Black Magic"
+source = { book = "sg", page = 43 }
+
+[buddhist]
+name = "Buddhist"
+source = { book = "sg", page = 43 }
+
+[chaos]
+name = "Chaos"
+source = { book = "sg", page = 44 }
+
+[christian-theurgy]
+name = "Christian Theurgy"
+source = { book = "sg", page = 45 }
+
+[druidic]
+name = "Druidic"
+source = { book = "sg", page = 45 }
+
+[hindu]
+name = "Hindu"
+source = { book = "sg", page = 46 }
+
+[islamic]
+name = "Islamic"
+source = { book = "sg", page = 47 }
+
+[path-of-the-wheel]
+name = "Path of the Wheel"
+source = { book = "sg", page = 47 }
+
+[qabbalistic]
+name = "Qabbalistic"
+source = { book = "sg", page = 48 }
+
+[shinto]
+name = "Shinto"
+source = { book = "sg", page = 49 }
+
+[sioux]
+name = "Sioux"
+source = { book = "sg", page = 49 }
+
+[vodou]
+name = "Vodou"
+source = { book = "sg", page = 50 }
+
+[wicca-goddess]
+name = "Wiccan (Goddess)"
+source = { book = "sg", page = 51 }
+
+[wicca-gardnerian]
+name = "Wiccan (Gardnerian)"
+source = { book = "sg", page = 51 }
+
+[wuxing]
+name = "Wuxing"
+source = { book = "sg", page = 51 }
+
+[zoroastrian]
+name = "Zoroastrian"
+source = { book = "sg", page = 53 }
+
+# Only in the German edition; English name is our translation.
+[brocken-witches]
+name = "Brocken Witches"
+source = { book = "sg-de", page = 42 }
+
+# Only in the German edition; English name is our translation.
+[faustian]
+name = "Faustian"
+source = { book = "sg-de", page = 46 }
+
+# Only in the German edition; English name is our translation.
+[sorbian-theurgy]
+name = "Sorbian Theurgy"
+source = { book = "sg-de", page = 51 }
+
+# Only in the German edition; English name is our translation.
+[street-witches]
+name = "Street Witches"
+source = { book = "sg-de", page = 53 }

@@ -21,3 +21,19 @@ source = { book = "sr5", page = 304 }
 [water]
 name = "Spirits of Water"
 source = { book = "sr5", page = 304 }
+
+[guardian]
+name = "Guardian Spirits"
+source = { book = "sg", page = 193 }
+
+[guidance]
+name = "Guidance Spirits"
+source = { book = "sg", page = 193 }
+
+[plant]
+name = "Plant Spirits"
+source = { book = "sg", page = 193 }
+
+[task]
+name = "Task Spirits"
+source = { book = "sg", page = 193 }

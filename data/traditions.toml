@@ -11,3 +11,116 @@ spirits = { combat = "fire", detection = "air", health = "man", illusion = "wate
 id = "shamanic"
 drain = ["willpower", "charisma"]
 spirits = { combat = "beasts", detection = "water", health = "earth", illusion = "air", manipulation = "man" }
+
+# Street Grimoire p.41-53 / Strassengrimoire p.41-55. Values agree between the
+# editions; the last four are printed only in the German edition. SG p.40:
+# preferred spells and adept powers have no rules effect, so they are left out.
+# `possession`: the tradition's spirits get Possession instead of Materialization.
+# Wicca prints two Drain pools (Goddess / Gardnerian), split into two entries.
+
+[[tradition]]
+id = "aztec"
+drain = ["willpower", "charisma"]
+spirits = { combat = "guardian", detection = "fire", health = "plant", illusion = "water", manipulation = "beasts" }
+
+[[tradition]]
+id = "black-magic"
+drain = ["willpower", "charisma"]
+spirits = { combat = "fire", detection = "water", health = "earth", illusion = "air", manipulation = "man" }
+
+[[tradition]]
+id = "buddhist"
+drain = ["willpower", "intuition"]
+spirits = { combat = "air", detection = "guidance", health = "earth", illusion = "fire", manipulation = "water" }
+
+[[tradition]]
+id = "chaos"
+drain = ["willpower", "intuition"]
+spirits = { combat = "fire", detection = "air", health = "earth", illusion = "man", manipulation = "water" }
+
+[[tradition]]
+id = "christian-theurgy"
+drain = ["willpower", "charisma"]
+spirits = { combat = "fire", detection = "water", health = "air", illusion = "earth", manipulation = "guidance" }
+
+[[tradition]]
+id = "druidic"
+drain = ["willpower", "intuition"]
+spirits = { combat = "beasts", detection = "water", health = "plant", illusion = "air", manipulation = "earth" }
+
+[[tradition]]
+id = "hindu"
+drain = ["willpower", "logic"]
+spirits = { combat = "beasts", detection = "water", health = "plant", illusion = "air", manipulation = "earth" }
+
+[[tradition]]
+id = "islamic"
+drain = ["willpower", "logic"]
+spirits = { combat = "guardian", detection = "earth", health = "plant", illusion = "air", manipulation = "fire" }
+
+[[tradition]]
+id = "path-of-the-wheel"
+drain = ["willpower", "charisma"]
+spirits = { combat = "earth", detection = "guidance", health = "air", illusion = "water", manipulation = "fire" }
+
+[[tradition]]
+id = "qabbalistic"
+drain = ["willpower", "logic"]
+spirits = { combat = "air", detection = "earth", health = "fire", illusion = "water", manipulation = "task" }
+possession = true
+
+[[tradition]]
+id = "shinto"
+drain = ["willpower", "charisma"]
+spirits = { combat = "air", detection = "water", health = "plant", illusion = "beasts", manipulation = "man" }
+
+[[tradition]]
+id = "sioux"
+drain = ["willpower", "intuition"]
+spirits = { combat = "beasts", detection = "plant", health = "fire", illusion = "air", manipulation = "guardian" }
+
+[[tradition]]
+id = "vodou"
+drain = ["willpower", "charisma"]
+spirits = { combat = "guardian", detection = "water", health = "man", illusion = "guidance", manipulation = "task" }
+possession = true
+
+[[tradition]]
+id = "wicca-goddess"
+drain = ["willpower", "intuition"]
+spirits = { combat = "fire", detection = "water", health = "plant", illusion = "air", manipulation = "earth" }
+
+[[tradition]]
+id = "wicca-gardnerian"
+drain = ["willpower", "logic"]
+spirits = { combat = "fire", detection = "water", health = "plant", illusion = "air", manipulation = "earth" }
+
+[[tradition]]
+id = "wuxing"
+drain = ["willpower", "logic"]
+spirits = { combat = "fire", detection = "earth", health = "plant", illusion = "water", manipulation = "guidance" }
+
+[[tradition]]
+id = "zoroastrian"
+drain = ["willpower", "logic"]
+spirits = { combat = "man", detection = "water", health = "fire", illusion = "air", manipulation = "plant" }
+
+[[tradition]]
+id = "brocken-witches"
+drain = ["willpower", "intuition"]
+spirits = { combat = "beasts", detection = "air", health = "plant", illusion = "water", manipulation = "fire" }
+
+[[tradition]]
+id = "faustian"
+drain = ["willpower", "logic"]
+spirits = { combat = "fire", detection = "earth", health = "guidance", illusion = "water", manipulation = "man" }
+
+[[tradition]]
+id = "sorbian-theurgy"
+drain = ["willpower", "charisma"]
+spirits = { combat = "water", detection = "beasts", health = "earth", illusion = "air", manipulation = "man" }
+
+[[tradition]]
+id = "street-witches"
+drain = ["willpower", "charisma"]
+spirits = { combat = "fire", detection = "man", health = "guidance", illusion = "water", manipulation = "air" }

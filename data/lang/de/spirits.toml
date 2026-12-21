@@ -22,3 +22,19 @@ source = { book = "grw", page = 303 }
 [water]
 name = "Wassergeist"
 source = { book = "grw", page = 303 }
+
+[guardian]
+name = "Beschützergeist"
+source = { book = "sg-de", page = 223 }
+
+[guidance]
+name = "Ratgebergeist"
+source = { book = "sg-de", page = 224 }
+
+[plant]
+name = "Pflanzengeist"
+source = { book = "sg-de", page = 223 }
+
+[task]
+name = "Helfergeist"
+source = { book = "sg-de", page = 223 }
