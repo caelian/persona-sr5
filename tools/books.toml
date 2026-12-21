@@ -1,0 +1,50 @@
+# Sourcebook PDFs for the extraction tools; never commit their text.
+# pdf: path below the PDF directory. book: id in data/books.toml.
+# offset: PDF page = book page + offset.
+
+[en-core]
+pdf = "EN/Core Rulebook.pdf"
+book = "sr5"
+offset = 2
+
+[de-grw]
+pdf = "DE/Grundregelwerk.pdf"
+book = "grw"
+offset = 2
+
+[en-rf]
+pdf = "EN/Run Faster.pdf"
+book = "rf"
+offset = 2
+
+[en-rg]
+pdf = "EN/Run & Gun.pdf"
+
+[de-sl]
+pdf = "DE/Schattenläufer.pdf"
+book = "sl-de"
+offset = 1
+
+[de-kf]
+pdf = "DE/Kreuzfeuer.pdf"
+
+[en-sg]
+pdf = "EN/Street Grimoire.pdf"
+book = "sg"
+offset = 2
+
+[de-sg]
+pdf = "DE/Strassengrimoire.pdf"
+book = "sg-de"
+offset = 2
+
+[en-fa]
+pdf = "EN/Forbidden Arcana.pdf"
+book = "fa"
+offset = 1
+
+# Book id unverified.
+[de-vk]
+pdf = "DE/Verbotene Künste.pdf"
+book = "vk"
+offset = 1
