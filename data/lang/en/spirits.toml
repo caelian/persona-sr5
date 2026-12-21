@@ -37,3 +37,23 @@ source = { book = "sg", page = 193 }
 [task]
 name = "Task Spirits"
 source = { book = "sg", page = 193 }
+
+[corpse]
+name = "Corpse Spirits"
+source = { book = "fa", page = 53 }
+
+[carcass]
+name = "Carcass Spirits"
+source = { book = "fa", page = 52 }
+
+[rot]
+name = "Rot Spirits"
+source = { book = "fa", page = 53 }
+
+[detritus]
+name = "Detritus Spirits"
+source = { book = "fa", page = 53 }
+
+[palefire]
+name = "Palefire Spirits"
+source = { book = "fa", page = 53 }

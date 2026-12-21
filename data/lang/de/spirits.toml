@@ -38,3 +38,23 @@ source = { book = "sg-de", page = 223 }
 [task]
 name = "Helfergeist"
 source = { book = "sg-de", page = 223 }
+
+[corpse]
+name = "Leichengeist"
+source = { book = "vk", page = 53 }
+
+[carcass]
+name = "Kadavergeist"
+source = { book = "vk", page = 53 }
+
+[rot]
+name = "Fäulnisgeist"
+source = { book = "vk", page = 53 }
+
+[detritus]
+name = "Geröllgeist"
+source = { book = "vk", page = 53 }
+
+[palefire]
+name = "Fahlfeuergeist"
+source = { book = "vk", page = 53 }

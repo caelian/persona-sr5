@@ -93,3 +93,127 @@ source = { book = "sg-de", page = 51 }
 [street-witches]
 name = "Street Witches"
 source = { book = "sg-de", page = 53 }
+
+[druidic-fa]
+name = "Druidic (Updated)"
+source = { book = "fa", page = 65 }
+
+[norse]
+name = "Norse"
+source = { book = "fa", page = 68 }
+
+[black-magic-traditional]
+name = "Black Magic (Traditional)"
+source = { book = "fa", page = 61 }
+
+[buddhist-traditionalist]
+name = "Buddhist (Traditionalist)"
+source = { book = "fa", page = 62 }
+
+[christian-theurgy-traditional]
+name = "Christian Theurgy (Traditional)"
+source = { book = "fa", page = 64 }
+
+[christian-theurgy-vigilia]
+name = "Christian Theurgy (Vigilia Evangelica)"
+source = { book = "fa", page = 64 }
+
+[christian-theurgy-westphalian]
+name = "Christian Theurgy (Westphalian Theurgists)"
+source = { book = "fa", page = 64 }
+
+[druidic-traditionalist]
+name = "Druidic (Traditionalist)"
+source = { book = "fa", page = 66 }
+
+[druidic-wild]
+name = "Druidic (Wild Druids)"
+source = { book = "fa", page = 67 }
+
+[druidic-english]
+name = "Druidic (English Druids)"
+source = { book = "fa", page = 67 }
+
+[norse-godi]
+name = "Norse (Godi/Runemaster)"
+source = { book = "fa", page = 68 }
+
+[norse-cunning-woman]
+name = "Norse (Cunning Woman)"
+source = { book = "fa", page = 68 }
+
+[norse-seidman]
+name = "Norse (Seidman)"
+source = { book = "fa", page = 68 }
+
+[norse-berserker]
+name = "Norse (Berserker)"
+source = { book = "fa", page = 68 }
+
+[islamic-alchemist]
+name = "Islamic (Alchemist)"
+source = { book = "fa", page = 70 }
+
+[islamic-quranic]
+name = "Islamic (Licit Qur'anic Mage)"
+source = { book = "fa", page = 70 }
+
+[islamic-djinn]
+name = "Islamic (Djinn)"
+source = { book = "fa", page = 72 }
+
+[shamanic-traditionalist]
+name = "Shamanic (Traditionalist)"
+source = { book = "fa", page = 74 }
+
+[shamanic-ancestor]
+name = "Shamanic (Ancestor Shamans)"
+source = { book = "fa", page = 74 }
+
+[cosmic]
+name = "Cosmic"
+source = { book = "fa", page = 76 }
+
+[draconic]
+name = "Draconic"
+source = { book = "fa", page = 78 }
+
+[elder-god]
+name = "Elder God"
+source = { book = "fa", page = 79 }
+
+[green]
+name = "Green Magic"
+source = { book = "fa", page = 80 }
+
+[missionist]
+name = "Missionist"
+source = { book = "fa", page = 81 }
+
+[necro]
+name = "Necro Magic"
+source = { book = "fa", page = 83 }
+
+[olympianism]
+name = "Olympianism"
+source = { book = "fa", page = 85 }
+
+[pariah]
+name = "Path of Pariah"
+source = { book = "fa", page = 86 }
+
+[planar]
+name = "Planar Magic"
+source = { book = "fa", page = 88 }
+
+[red]
+name = "Red Magic"
+source = { book = "fa", page = 89 }
+
+[romani]
+name = "Romani"
+source = { book = "fa", page = 91 }
+
+[tarot]
+name = "Tarot"
+source = { book = "fa", page = 94 }

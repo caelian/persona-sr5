@@ -82,30 +82,59 @@ pub struct MagicType {
 #[serde(deny_unknown_fields)]
 pub struct Spirit {
     pub id: String,
+    /// Always uses Possession, never Materialization (FA p.52 necro spirits).
+    #[serde(default)]
+    pub possession: bool,
 }
 
-/// SR5 p.279-280, GRW p.277-278; more in SG p.41-53.
+/// SR5 p.279-280, GRW p.277-278; more in SG p.41-53 and FA p.61-94.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Tradition {
     pub id: String,
     /// The Drain Resistance pool.
     pub drain: [Attribute; 2],
-    pub spirits: TraditionSpirits,
+    /// None when its followers cannot summon (FA p.86 Pariah).
+    pub spirits: Option<TraditionSpirits>,
     /// Its spirits get Possession instead of Materialization (SG p.40).
     #[serde(default)]
     pub possession: bool,
+    /// Has rules effects the data does not express yet.
+    #[serde(default)]
+    pub unmodelled: bool,
 }
 
-/// The spirit type for each spell category.
+/// Stands for every spirit type without `possession` (FA p.78 Draconic).
+pub const ANY_SPIRIT: &str = "any";
+
+/// The spirit types for each spell category; several = chosen per summoning.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TraditionSpirits {
-    pub combat: String,
-    pub detection: String,
-    pub health: String,
-    pub illusion: String,
-    pub manipulation: String,
+    #[serde(deserialize_with = "one_or_more")]
+    pub combat: Vec<String>,
+    #[serde(deserialize_with = "one_or_more")]
+    pub detection: Vec<String>,
+    #[serde(deserialize_with = "one_or_more")]
+    pub health: Vec<String>,
+    #[serde(deserialize_with = "one_or_more")]
+    pub illusion: Vec<String>,
+    #[serde(deserialize_with = "one_or_more")]
+    pub manipulation: Vec<String>,
+}
+
+/// A single id or a list of ids.
+fn one_or_more<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<String>, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Ids {
+        One(String),
+        More(Vec<String>),
+    }
+    Ok(match Ids::deserialize(d)? {
+        Ids::One(id) => vec![id],
+        Ids::More(ids) => ids,
+    })
 }
 
 impl Quality {

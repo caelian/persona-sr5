@@ -147,7 +147,11 @@ fn data_loads() {
 
     let shamanic = find(&rules.traditions, "shamanic");
     assert_eq!(shamanic.drain, [Attribute::Willpower, Attribute::Charisma]);
-    assert_eq!(shamanic.spirits.combat, "beasts");
+    assert_eq!(shamanic.spirits.as_ref().unwrap().combat, ["beasts"]);
+    let green = find(&rules.traditions, "green").spirits.as_ref().unwrap();
+    assert_eq!(green.detection, ["earth", "plant"]);
+    assert!(find(&rules.traditions, "pariah").spirits.is_none());
+    assert!(find(&rules.spirits, "corpse").possession);
     assert_eq!(rules.texts["de"]["spirits"]["water"].name, "Wassergeist");
 }
 

@@ -89,3 +89,127 @@ source = { book = "sg-de", page = 51 }
 [street-witches]
 name = "Straßenhexen"
 source = { book = "sg-de", page = 53 }
+
+[druidic-fa]
+name = "Druidisch (Update)"
+source = { book = "vk", page = 64 }
+
+[norse]
+name = "Nordisch"
+source = { book = "vk", page = 71 }
+
+[black-magic-traditional]
+name = "Schwarze Magie (Traditionell)"
+source = { book = "vk", page = 73 }
+
+[buddhist-traditionalist]
+name = "Buddhistisch (Traditionell)"
+source = { book = "vk", page = 61 }
+
+[christian-theurgy-traditional]
+name = "Christliche Theurgie (Traditionell)"
+source = { book = "vk", page = 63 }
+
+[christian-theurgy-vigilia]
+name = "Christliche Theurgie (Vigilia Evangelica)"
+source = { book = "vk", page = 63 }
+
+[christian-theurgy-westphalian]
+name = "Christliche Theurgie (Westphälische Theurgen)"
+source = { book = "vk", page = 63 }
+
+[druidic-traditionalist]
+name = "Druidisch (Traditionalisten)"
+source = { book = "vk", page = 65 }
+
+[druidic-wild]
+name = "Druidisch (Wilde Druiden)"
+source = { book = "vk", page = 65 }
+
+[druidic-english]
+name = "Druidisch (Englische Druiden)"
+source = { book = "vk", page = 65 }
+
+[norse-godi]
+name = "Nordisch (Godi/Runenmeister)"
+source = { book = "vk", page = 71 }
+
+[norse-cunning-woman]
+name = "Nordisch (Schlaue Frau)"
+source = { book = "vk", page = 71 }
+
+[norse-seidman]
+name = "Nordisch (Seidwerker)"
+source = { book = "vk", page = 71 }
+
+[norse-berserker]
+name = "Nordisch (Berserker)"
+source = { book = "vk", page = 71 }
+
+[islamic-alchemist]
+name = "Islamisch (Alchemist)"
+source = { book = "vk", page = 67 }
+
+[islamic-quranic]
+name = "Islamisch (Erlaubte Koranmagie)"
+source = { book = "vk", page = 67 }
+
+[islamic-djinn]
+name = "Islamisch (Dschinn)"
+source = { book = "vk", page = 68 }
+
+[shamanic-traditionalist]
+name = "Schamanisch (Traditionalisten)"
+source = { book = "vk", page = 72 }
+
+[shamanic-ancestor]
+name = "Schamanisch (Ahnenschamanen)"
+source = { book = "vk", page = 72 }
+
+[cosmic]
+name = "Kosmisch"
+source = { book = "vk", page = 80 }
+
+[draconic]
+name = "Drakonisch"
+source = { book = "vk", page = 77 }
+
+[elder-god]
+name = "Alte Götter"
+source = { book = "vk", page = 76 }
+
+[green]
+name = "Grüne Magie"
+source = { book = "vk", page = 78 }
+
+[missionist]
+name = "Missionisten"
+source = { book = "vk", page = 81 }
+
+[necro]
+name = "Nekromagie"
+source = { book = "vk", page = 83 }
+
+[olympianism]
+name = "Olympisch"
+source = { book = "vk", page = 84 }
+
+[pariah]
+name = "Pfad des Parias"
+source = { book = "vk", page = 86 }
+
+[planar]
+name = "Planarmagie"
+source = { book = "vk", page = 87 }
+
+[red]
+name = "Rote Magie"
+source = { book = "vk", page = 90 }
+
+[romani]
+name = "Roma"
+source = { book = "vk", page = 88 }
+
+[tarot]
+name = "Tarot"
+source = { book = "vk", page = 93 }

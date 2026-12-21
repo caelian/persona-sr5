@@ -31,3 +31,26 @@ id = "plant"
 
 [[spirit]]
 id = "task"
+
+# Forbidden Arcana p.52-53 / Verbotene Kuenste p.53: necro spirits, summoned
+# into a vessel by the Necro Summoning ritual.
+
+[[spirit]]
+id = "corpse"
+possession = true
+
+[[spirit]]
+id = "carcass"
+possession = true
+
+[[spirit]]
+id = "rot"
+possession = true
+
+[[spirit]]
+id = "detritus"
+possession = true
+
+[[spirit]]
+id = "palefire"
+possession = true

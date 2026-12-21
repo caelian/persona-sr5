@@ -374,16 +374,20 @@ impl Rules {
             report(errors, "adept-powers.toml", &power.id, problems);
         }
         for tradition in &self.traditions {
-            let s = &tradition.spirits;
             let mut problems = Vec::new();
-            for id in [
-                &s.combat,
-                &s.detection,
-                &s.health,
-                &s.illusion,
-                &s.manipulation,
-            ] {
-                require(&index, "spirits", id, &mut problems);
+            if let Some(s) = &tradition.spirits {
+                let categories = [
+                    &s.combat,
+                    &s.detection,
+                    &s.health,
+                    &s.illusion,
+                    &s.manipulation,
+                ];
+                for id in categories.into_iter().flatten() {
+                    if id != ANY_SPIRIT {
+                        require(&index, "spirits", id, &mut problems);
+                    }
+                }
             }
             report(errors, "traditions.toml", &tradition.id, problems);
         }

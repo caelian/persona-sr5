@@ -124,3 +124,198 @@ spirits = { combat = "water", detection = "beasts", health = "earth", illusion =
 id = "street-witches"
 drain = ["willpower", "charisma"]
 spirits = { combat = "fire", detection = "man", health = "guidance", illusion = "water", manipulation = "air" }
+
+# Forbidden Arcana p.61-94 / Verbotene Kuenste p.61-93. Values agree between the
+# editions except Pariah's Drain (EN "-", DE Willpower + Willpower; DE wins).
+# Updated traditions whose values match their Street Grimoire entry get none.
+# Sub-branches (traditionalist rules, orders, Norse and Islamic paths) are own
+# entries with their parent's values. `unmodelled`: restrictions, bonuses and
+# free qualities not expressed yet. Several spirits for a category, or "any"
+# (every type without `possession`, Draconic): ruling 2026-12-21, the books are
+# silent; the type is chosen per summoning, the character file stores nothing.
+# Ruling 2026-12-21: adepts may follow a tradition (Berserker is adept-only).
+# Berserker: DE wins, the free power is the Berserker adept power.
+
+[[tradition]]
+id = "druidic-fa"
+drain = ["willpower", "charisma"]
+spirits = { combat = "beasts", detection = "water", health = "plant", illusion = "air", manipulation = "earth" }
+unmodelled = true
+
+[[tradition]]
+id = "norse"
+drain = ["willpower", "charisma"]
+spirits = { combat = "guardian", detection = "earth", health = "plant", illusion = "air", manipulation = "fire" }
+
+[[tradition]]
+id = "black-magic-traditional"
+drain = ["willpower", "charisma"]
+spirits = { combat = "fire", detection = "water", health = "earth", illusion = "air", manipulation = "man" }
+unmodelled = true
+
+[[tradition]]
+id = "buddhist-traditionalist"
+drain = ["willpower", "intuition"]
+spirits = { combat = "air", detection = "guidance", health = "earth", illusion = "fire", manipulation = "water" }
+unmodelled = true
+
+[[tradition]]
+id = "christian-theurgy-traditional"
+drain = ["willpower", "charisma"]
+spirits = { combat = "fire", detection = "water", health = "air", illusion = "earth", manipulation = "guidance" }
+unmodelled = true
+
+[[tradition]]
+id = "christian-theurgy-vigilia"
+drain = ["willpower", "charisma"]
+spirits = { combat = "fire", detection = "water", health = "air", illusion = "earth", manipulation = "guidance" }
+unmodelled = true
+
+[[tradition]]
+id = "christian-theurgy-westphalian"
+drain = ["willpower", "charisma"]
+spirits = { combat = "fire", detection = "water", health = "air", illusion = "earth", manipulation = "guidance" }
+unmodelled = true
+
+[[tradition]]
+id = "druidic-traditionalist"
+drain = ["willpower", "charisma"]
+spirits = { combat = "beasts", detection = "water", health = "plant", illusion = "air", manipulation = "earth" }
+unmodelled = true
+
+[[tradition]]
+id = "druidic-wild"
+drain = ["willpower", "charisma"]
+spirits = { combat = "beasts", detection = "water", health = "plant", illusion = "air", manipulation = "earth" }
+unmodelled = true
+
+[[tradition]]
+id = "druidic-english"
+drain = ["willpower", "charisma"]
+spirits = { combat = "beasts", detection = "water", health = "plant", illusion = "air", manipulation = "earth" }
+unmodelled = true
+
+[[tradition]]
+id = "norse-godi"
+drain = ["willpower", "charisma"]
+spirits = { combat = "guardian", detection = "earth", health = "plant", illusion = "air", manipulation = "fire" }
+unmodelled = true
+
+[[tradition]]
+id = "norse-cunning-woman"
+drain = ["willpower", "charisma"]
+spirits = { combat = "guardian", detection = "earth", health = "plant", illusion = "air", manipulation = "fire" }
+unmodelled = true
+
+[[tradition]]
+id = "norse-seidman"
+drain = ["willpower", "charisma"]
+spirits = { combat = "guardian", detection = "earth", health = "plant", illusion = "air", manipulation = "fire" }
+unmodelled = true
+
+[[tradition]]
+id = "norse-berserker"
+drain = ["willpower", "charisma"]
+spirits = { combat = "guardian", detection = "earth", health = "plant", illusion = "air", manipulation = "fire" }
+unmodelled = true
+
+[[tradition]]
+id = "islamic-alchemist"
+drain = ["willpower", "logic"]
+spirits = { combat = "guardian", detection = "earth", health = "plant", illusion = "air", manipulation = "fire" }
+unmodelled = true
+
+[[tradition]]
+id = "islamic-quranic"
+drain = ["willpower", "logic"]
+spirits = { combat = "guardian", detection = "earth", health = "plant", illusion = "air", manipulation = "fire" }
+unmodelled = true
+
+[[tradition]]
+id = "islamic-djinn"
+drain = ["willpower", "logic"]
+spirits = { combat = "beasts", detection = "earth", health = "air", illusion = "water", manipulation = "fire" }
+unmodelled = true
+
+[[tradition]]
+id = "shamanic-traditionalist"
+drain = ["willpower", "charisma"]
+spirits = { combat = "beasts", detection = "water", health = "earth", illusion = "air", manipulation = "man" }
+unmodelled = true
+
+[[tradition]]
+id = "shamanic-ancestor"
+drain = ["willpower", "charisma"]
+spirits = { combat = "beasts", detection = "water", health = "earth", illusion = "air", manipulation = "man" }
+unmodelled = true
+
+[[tradition]]
+id = "cosmic"
+drain = ["willpower", "logic"]
+spirits = { combat = "earth", detection = "guidance", health = "water", illusion = "air", manipulation = "fire" }
+unmodelled = true
+
+[[tradition]]
+id = "draconic"
+drain = ["willpower", "magic"]
+spirits = { combat = "any", detection = "any", health = "any", illusion = "any", manipulation = "any" }
+unmodelled = true
+
+[[tradition]]
+id = "elder-god"
+drain = ["willpower", "intuition"]
+spirits = { combat = "task", detection = "guardian", health = "earth", illusion = "fire", manipulation = "water" }
+unmodelled = true
+
+[[tradition]]
+id = "green"
+drain = ["willpower", "charisma"]
+spirits = { combat = "plant", detection = ["earth", "plant"], health = ["water", "plant"], illusion = ["air", "plant"], manipulation = "fire" }
+unmodelled = true
+
+[[tradition]]
+id = "missionist"
+drain = ["willpower", "charisma"]
+spirits = { combat = "man", detection = "air", health = "water", illusion = "fire", manipulation = "earth" }
+unmodelled = true
+
+[[tradition]]
+id = "necro"
+drain = ["willpower", "logic"]
+spirits = { combat = "corpse", detection = "carcass", health = "rot", illusion = "detritus", manipulation = "palefire" }
+possession = true
+unmodelled = true
+
+[[tradition]]
+id = "olympianism"
+drain = ["willpower", "logic"]
+spirits = { combat = "guardian", detection = "air", health = "earth", illusion = "water", manipulation = "fire" }
+
+[[tradition]]
+id = "pariah"
+drain = ["willpower", "willpower"]
+unmodelled = true
+
+[[tradition]]
+id = "planar"
+drain = ["willpower", "logic"]
+spirits = { combat = "guardian", detection = "guidance", health = "water", illusion = "air", manipulation = "task" }
+unmodelled = true
+
+[[tradition]]
+id = "red"
+drain = ["willpower", "intuition"]
+spirits = { combat = "beasts", detection = ["air", "beasts"], health = ["water", "beasts"], illusion = ["earth", "beasts"], manipulation = "man" }
+unmodelled = true
+
+[[tradition]]
+id = "romani"
+drain = ["willpower", "willpower"]
+spirits = { combat = "fire", detection = "air", health = "plant", illusion = "water", manipulation = "earth" }
+unmodelled = true
+
+[[tradition]]
+id = "tarot"
+drain = ["willpower", "logic"]
+spirits = { combat = "air", detection = "fire", health = "water", illusion = "man", manipulation = "earth" }
+unmodelled = true
