@@ -19,6 +19,7 @@ fn karma_priority_fixture() {
             metatype: 0,
             magic_type: 0,
             spells: 0,
+            complex_forms: 0,
             power_points: 0,
             attributes: 0,
             active_skills: 0,
@@ -50,6 +51,7 @@ fn karma_point_buy() {
             metatype: 90,
             magic_type: 0,
             spells: 0,
+            complex_forms: 0,
             power_points: 0,
             attributes: 75,
             // Group 5 x (1..=5) = 75, Automatics 12, Unarmed Combat 6.

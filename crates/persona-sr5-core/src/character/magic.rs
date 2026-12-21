@@ -34,6 +34,19 @@ impl Character {
         )
     }
 
+    /// Free complex forms from the magic option, and the creation cap of
+    /// Resonance x 2, free ones included (GRW p.98).
+    pub fn complex_form_limits(&self, rules: &Rules) -> (usize, usize) {
+        let free = self
+            .magic_option(rules)
+            .map_or(0, |o| usize::from(o.complex_forms));
+        let resonance = self.natural(Attribute::Resonance);
+        (
+            free,
+            usize::from(resonance) * usize::from(rules.creation.complex_forms_per_resonance),
+        )
+    }
+
     /// Power Points spent on adept powers and available: Magic for adepts, the
     /// bought ones for mystic adepts (Core p.69 / GRW p.69-70).
     pub fn power_points(&self, rules: &Rules) -> (f64, f64) {

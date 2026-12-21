@@ -20,6 +20,7 @@ impl Character {
                 + karma.magic_type
                 + karma.attributes
                 + karma.spells
+                + karma.complex_forms
                 + karma.power_points
                 + karma.active_skills
                 + karma.specializations
@@ -178,6 +179,10 @@ impl Character {
         let (free, _) = self.formula_limits(rules);
         karma.spells = u32::try_from(self.formulae().saturating_sub(free)).unwrap_or(u32::MAX)
             * u32::from(rates.spell);
+        let (free, _) = self.complex_form_limits(rules);
+        let forms = self.magic.as_ref().map_or(0, |m| m.complex_forms.len());
+        karma.complex_forms = u32::try_from(forms.saturating_sub(free)).unwrap_or(u32::MAX)
+            * u32::from(rates.complex_form);
         karma.power_points = self
             .magic
             .as_ref()
@@ -355,6 +360,8 @@ pub struct Karma {
     pub attributes: u32,
     /// Spells, preparations and rituals beyond the free ones.
     pub spells: u32,
+    /// Complex forms beyond the free ones.
+    pub complex_forms: u32,
     /// Power Points a mystic adept buys.
     pub power_points: u32,
     pub active_skills: u32,

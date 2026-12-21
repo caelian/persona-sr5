@@ -280,7 +280,7 @@ pub struct MatrixTest {
     pub limit: MatrixAttribute,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum MatrixAttribute {
     Attack,

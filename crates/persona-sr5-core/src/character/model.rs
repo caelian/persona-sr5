@@ -74,6 +74,12 @@ pub struct Magic {
     pub rituals: Vec<RitualPick>,
     #[serde(default, rename = "power", skip_serializing_if = "Vec::is_empty")]
     pub powers: Vec<PowerPick>,
+    #[serde(
+        default,
+        rename = "complex-form",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub complex_forms: Vec<ComplexFormPick>,
 }
 
 /// A learned spell; `attribute` or `detail` names the version for spells
@@ -92,6 +98,16 @@ pub struct Formula {
 #[serde(deny_unknown_fields)]
 pub struct RitualPick {
     pub id: String,
+}
+
+/// A learned complex form; `matrix-attribute` names the version for forms
+/// learned per Matrix attribute.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub struct ComplexFormPick {
+    pub id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub matrix_attribute: Option<MatrixAttribute>,
 }
 
 /// An adept power; the choice field matches the power's `choice`, `detail`

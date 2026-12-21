@@ -744,6 +744,83 @@ fn creation_spells() {
 }
 
 #[test]
+fn creation_complex_forms() {
+    let rules = rules();
+    let report = |c: &Character| {
+        let r = c.creation_report(&rules);
+        let lines = r.errors.into_iter().chain(r.warnings);
+        lines
+            .filter(|l| l.contains("complex form"))
+            .collect::<Vec<_>>()
+    };
+    let forms = |n: usize| {
+        let ids = [
+            "cleaner",
+            "editor",
+            "static-veil",
+            "pulse-storm",
+            "puppeteer",
+            "resonance-channel",
+            "resonance-spike",
+            "resonance-veil",
+        ];
+        let list: Vec<_> = ids
+            .iter()
+            .take(n)
+            .map(|i| format!("{{ id = \"{i}\" }}"))
+            .collect();
+        format!("complex-form = [{}]", list.join(", "))
+    };
+    // Technomancer at B: Resonance 4, 4 free forms, at most 8 (Resonance x 2).
+    let techno = |rest: &str| {
+        let magic = format!("type = \"technomancer\"\n{rest}");
+        let text = magical(PRIORITY, &magic, "resonance = 4\n").replacen(
+            "magic = \"E\"",
+            "magic = \"B\"",
+            1,
+        );
+        Character::from_toml(&text).unwrap()
+    };
+    let four = techno(&forms(4));
+    assert!(report(&four).is_empty(), "{:?}", report(&four));
+    assert_eq!(four.karma(&rules).complex_forms, 0);
+    assert_eq!(
+        report(&techno(&forms(2))),
+        ["2 of 4 free complex forms chosen"]
+    );
+    // Five beyond the free four, 4 Karma each (Core p.98 / GRW p.98).
+    let nine = techno(&forms(8).replace(
+        "]",
+        ", { id = \"infusion-of-matrix-attribute\", matrix-attribute = \"attack\" }]",
+    ));
+    assert_eq!(nine.karma(&rules).complex_forms, 20);
+    assert_eq!(report(&nine), ["complex forms: 9, at most 8"]);
+
+    let magician = magical(
+        PRIORITY,
+        "type = \"magician\"\ncomplex-form = [{ id = \"editor\" }]",
+        "magic = 2\n",
+    );
+    assert_eq!(
+        report(&Character::from_toml(&magician).unwrap()),
+        [
+            "complex forms: not available to magician",
+            "complex forms: 1, at most 0",
+        ]
+    );
+
+    // Point-buy: no free forms.
+    let text = magical(
+        BRICK,
+        &format!("type = \"technomancer\"\n{}", forms(1)),
+        "resonance = 1\n",
+    );
+    let point_buy = Character::from_toml(&text).unwrap();
+    assert_eq!(point_buy.karma(&rules).complex_forms, 4);
+    assert!(report(&point_buy).is_empty(), "{:?}", report(&point_buy));
+}
+
+#[test]
 fn creation_free_skills() {
     let rules = rules();
     let character = |magic: &str, attributes: &str, edits: &[(&str, &str)]| {

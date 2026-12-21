@@ -103,6 +103,21 @@ impl Character {
                     errors.push(format!("ritual `{id}`: listed twice"));
                 }
             }
+            for (i, pick) in magic.complex_forms.iter().enumerate() {
+                let name = format!("complex form `{}`", pick.id);
+                let Some(form) = rules.complex_forms.iter().find(|f| f.id == pick.id) else {
+                    errors.push(format!("unknown {name}"));
+                    continue;
+                };
+                if magic.complex_forms[..i].contains(pick) {
+                    errors.push(format!("{name}: listed twice"));
+                }
+                match (form.per_matrix_attribute, pick.matrix_attribute) {
+                    (true, None) => errors.push(format!("{name}: needs a `matrix-attribute`")),
+                    (false, Some(_)) => errors.push(format!("{name}: takes no version")),
+                    _ => {}
+                }
+            }
             for (i, pick) in magic.powers.iter().enumerate() {
                 let name = format!("power `{}`", pick.id);
                 let Some(power) = rules.adept_powers.iter().find(|p| p.id == pick.id) else {

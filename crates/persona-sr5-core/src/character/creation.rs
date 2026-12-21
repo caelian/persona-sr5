@@ -252,6 +252,22 @@ impl Character {
                 warnings.push(format!("{learned} of {free} free spells chosen"));
             }
 
+            let forms = magic.complex_forms.len();
+            let resonant = rules
+                .magic_types
+                .iter()
+                .any(|t| t.id == magic.kind && t.attribute == Attribute::Resonance);
+            if forms > 0 && !resonant {
+                errors.push(format!("complex forms: not available to {who}"));
+            }
+            let (free, max) = self.complex_form_limits(rules);
+            if forms > max {
+                errors.push(format!("complex forms: {forms}, at most {max}"));
+            }
+            if forms < free {
+                warnings.push(format!("{forms} of {free} free complex forms chosen"));
+            }
+
             let magic_rating = self.natural(Attribute::Magic);
             if !magic.powers.is_empty() && !matches!(magic.kind.as_str(), ADEPT | MYSTIC_ADEPT) {
                 errors.push(format!("adept powers: not available to {who}"));

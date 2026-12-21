@@ -392,6 +392,35 @@ fn check_spell_picks() {
 }
 
 #[test]
+fn check_complex_form_picks() {
+    let rules = rules();
+    let errors = |forms: &str| {
+        let magic = format!("type = \"technomancer\"\n{forms}");
+        let text = magical(PRIORITY, &magic, "resonance = 2\n");
+        let mut e = Character::from_toml(&text).unwrap().check(&rules);
+        e.retain(|e| e.contains("complex form"));
+        e
+    };
+    assert!(
+        errors(
+            "complex-form = [{ id = \"editor\" }, { id = \"infusion-of-matrix-attribute\", matrix-attribute = \"attack\" }, { id = \"infusion-of-matrix-attribute\", matrix-attribute = \"sleaze\" }]"
+        )
+        .is_empty()
+    );
+    assert_eq!(
+        errors(
+            "complex-form = [{ id = \"nope\" }, { id = \"editor\" }, { id = \"editor\" }, { id = \"editor\", matrix-attribute = \"firewall\" }, { id = \"diffusion-of-matrix-attribute\" }]"
+        ),
+        [
+            "unknown complex form `nope`",
+            "complex form `editor`: listed twice",
+            "complex form `editor`: takes no version",
+            "complex form `diffusion-of-matrix-attribute`: needs a `matrix-attribute`",
+        ]
+    );
+}
+
+#[test]
 fn check_power_picks() {
     let rules = rules();
     let errors = |powers: &str| {
