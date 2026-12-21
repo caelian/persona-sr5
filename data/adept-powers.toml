@@ -68,7 +68,7 @@ id = "improved-physical-attribute"
 # Ruling (user, 2026-12-20; book silent): once per attribute.
 per-level = 1
 choice = "attribute"
-unmodelled = true
+effects = [{ modify = { stat = { augmented = "chosen" }, by = { per-level = 1 } } }]
 
 [[adept-power]]
 id = "improved-potential"
@@ -79,8 +79,13 @@ effects = [{ modify = { stat = { limit = "chosen" }, by = { per-level = 1 } } }]
 
 [[adept-power]]
 id = "improved-reflexes"
+# No combining with other Initiative increases (EN; DE: Initiative and Reaction)
+# lands with stage 9 cyberware. EN caps at 5D6, DE is silent; level 3 gives 4D6.
 levels = [1.5, 2.5, 3.5]
-unmodelled = true
+effects = [
+    { modify = { stat = { augmented = "reaction" }, by = { per-level = 1 } } },
+    { modify = { stat = "initiative-dice", by = { per-level = 1 } } },
+]
 
 [[adept-power]]
 id = "improved-sense"

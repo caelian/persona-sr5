@@ -44,25 +44,7 @@ fn power_effects() {
 
 #[test]
 fn augmented_attributes() {
-    let mut rules = rules();
-    let augment = |stat| Effect::Modify {
-        stat,
-        by: Amount::PerLevel { per_level: 1 },
-    };
-    fn power<'a>(rules: &'a mut Rules, id: &str) -> &'a mut Vec<Effect> {
-        &mut rules
-            .adept_powers
-            .iter_mut()
-            .find(|p| p.id == id)
-            .unwrap()
-            .effects
-    }
-    power(&mut rules, "improved-physical-attribute")
-        .push(augment(Stat::Augmented(AttributeRef::Chosen)));
-    power(&mut rules, "improved-reflexes").extend([
-        augment(Stat::Augmented(AttributeRef::Fixed(Attribute::Reaction))),
-        augment(Stat::InitiativeDice),
-    ]);
+    let rules = rules();
     let adept = |body_level: u8| {
         let powers = format!(
             "{{ id = \"improved-physical-attribute\", attribute = \"body\", level = {body_level} }}, \
