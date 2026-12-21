@@ -1,0 +1,198 @@
+use std::collections::BTreeMap;
+
+use serde::Deserialize;
+use toml::{Table, Value};
+
+use super::*;
+
+/// The choice id that stands for the rules as written.
+pub const RAW: &str = "raw";
+
+/// One disputed rule, from `options/<id>.toml`; choosing none keeps the rules as
+/// written.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RuleOption {
+    #[serde(skip)]
+    pub id: String,
+    #[serde(rename = "choice")]
+    pub choices: Vec<Choice>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Choice {
+    pub id: String,
+    #[serde(default, rename = "patch")]
+    pub patches: Vec<Patch>,
+}
+
+/// Sets values in one data file entry, or in the whole file without `id`. A
+/// dotted path segment reaching an array applies to every element with that key.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Patch {
+    pub file: String,
+    pub id: Option<String>,
+    pub set: BTreeMap<String, Value>,
+}
+
+impl RuleOption {
+    pub(super) fn file(&self) -> String {
+        format!("options/{}.toml", self.id)
+    }
+}
+
+impl Rules {
+    /// The rules with `choices` (option id -> choice id) applied to the data.
+    pub fn with_choices(
+        &self,
+        choices: &BTreeMap<String, String>,
+    ) -> Result<Rules, Vec<LoadError>> {
+        let mut files = self.files.clone();
+        let mut errors = Vec::new();
+        for (option_id, choice_id) in choices {
+            let Some(option) = self.options.iter().find(|o| o.id == *option_id) else {
+                errors.push(LoadError::new("options", Some(option_id), "unknown option"));
+                continue;
+            };
+            if choice_id == RAW {
+                continue;
+            }
+            let Some(choice) = option.choices.iter().find(|c| c.id == *choice_id) else {
+                let message = format!("unknown choice `{choice_id}`");
+                errors.push(LoadError::new(&option.file(), None, message));
+                continue;
+            };
+            for patch in &choice.patches {
+                // The load check vouches for the file.
+                match apply(&files[&patch.file], patch) {
+                    Ok(patched) => {
+                        files.insert(patch.file.clone(), patched);
+                    }
+                    Err(message) => {
+                        errors.push(LoadError::new(&option.file(), Some(&choice.id), message));
+                    }
+                }
+            }
+        }
+        if !errors.is_empty() {
+            return Err(errors);
+        }
+        let mut rules = Self::from_files(files)?;
+        rules.files = self.files.clone();
+        Ok(rules)
+    }
+
+    pub(super) fn check_options(&self, errors: &mut Vec<LoadError>) {
+        for option in &self.options {
+            let file = option.file();
+            if option.choices.is_empty() {
+                errors.push(LoadError::new(&file, None, "no choices"));
+            }
+            for (i, choice) in option.choices.iter().enumerate() {
+                let mut problems = Vec::new();
+                if choice.id == RAW {
+                    problems.push(format!("`{RAW}` is reserved for the rules as written"));
+                }
+                if option.choices[..i].iter().any(|c| c.id == choice.id) {
+                    problems.push("duplicate id".to_owned());
+                }
+                for patch in &choice.patches {
+                    if patch.file.starts_with("options/") {
+                        problems.push(format!("patches option file `{}`", patch.file));
+                        continue;
+                    }
+                    match self.files.get(&patch.file) {
+                        None => problems.push(format!("unknown file `{}`", patch.file)),
+                        Some(content) => problems.extend(apply(content, patch).err()),
+                    }
+                }
+                report(errors, &file, &choice.id, problems);
+            }
+        }
+        for (i, option) in self.options.iter().enumerate() {
+            for other in &self.options[i + 1..] {
+                for (file, id, path) in paths(option) {
+                    let clash = paths(other).any(|(f, o, p)| {
+                        f == file && o == id && (p.starts_with(&path) || path.starts_with(&p))
+                    });
+                    if clash {
+                        let message = format!(
+                            "sets `{}` in {file} {} like option `{}`",
+                            path.join("."),
+                            id.unwrap_or("(file)"),
+                            other.id
+                        );
+                        errors.push(LoadError::new(&option.file(), None, message));
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Every (file, entry id, path segments) any choice of `option` sets.
+fn paths(option: &RuleOption) -> impl Iterator<Item = (&str, Option<&str>, Vec<&str>)> {
+    option
+        .choices
+        .iter()
+        .flat_map(|c| &c.patches)
+        .flat_map(|p| {
+            p.set
+                .keys()
+                .map(|path| (&*p.file, p.id.as_deref(), path.split('.').collect()))
+        })
+}
+
+/// `content` with `patch` applied, or why it doesn't apply.
+fn apply(content: &str, patch: &Patch) -> Result<String, String> {
+    let mut table: Table = toml::from_str(content).map_err(|e| e.to_string())?;
+    let entry = match &patch.id {
+        None => &mut table,
+        Some(id) => table
+            .iter_mut()
+            .filter_map(|(_, v)| v.as_array_mut())
+            .flatten()
+            .filter_map(Value::as_table_mut)
+            .find(|e| e.get("id").and_then(Value::as_str) == Some(id))
+            .ok_or_else(|| format!("no entry `{id}` in {}", patch.file))?,
+    };
+    for (path, value) in &patch.set {
+        let segments: Vec<&str> = path.split('.').collect();
+        if !set(entry, &segments, value) {
+            return Err(format!("`{path}` matches nothing"));
+        }
+    }
+    toml::to_string(&table).map_err(|e| e.to_string())
+}
+
+/// Sets `path` below `table`; false when no key along it exists.
+fn set(table: &mut Table, path: &[&str], value: &Value) -> bool {
+    let Some((key, rest)) = path.split_first() else {
+        return false;
+    };
+    match table.get_mut(*key) {
+        None => false,
+        Some(slot) if rest.is_empty() => {
+            *slot = value.clone();
+            true
+        }
+        Some(slot) => descend(slot, rest, value),
+    }
+}
+
+fn descend(slot: &mut Value, path: &[&str], value: &Value) -> bool {
+    match slot {
+        Value::Table(table) => set(table, path, value),
+        Value::Array(items) => {
+            // No `any`: every element must be visited.
+            let mut hit = false;
+            for item in items {
+                hit |= descend(item, path, value);
+            }
+            hit
+        }
+        _ => false,
+    }
+}

@@ -16,7 +16,7 @@ pub struct LoadError {
 }
 
 impl LoadError {
-    fn new(file: &str, id: Option<&str>, message: impl Into<String>) -> Self {
+    pub(super) fn new(file: &str, id: Option<&str>, message: impl Into<String>) -> Self {
         Self {
             file: file.to_owned(),
             id: id.map(str::to_owned),
@@ -38,7 +38,7 @@ pub(super) const POINT_BUY: &str = "build/point-buy.toml";
 pub(super) const CREATION: &str = "build/creation.toml";
 pub(super) const PRIORITY: &str = "build/priority.toml";
 
-const CATEGORIES: [&str; 11] = [
+const CATEGORIES: [&str; 12] = [
     "metatypes",
     "magic-types",
     "skill-groups",
@@ -50,10 +50,11 @@ const CATEGORIES: [&str; 11] = [
     "rituals",
     "complex-forms",
     "adept-powers",
+    "options",
 ];
 
-/// (category, id) -> specialization ids.
-type Index<'a> = BTreeMap<(&'a str, &'a str), &'a [String]>;
+/// (category, id) -> ids of its parts (specializations, choices).
+type Index<'a> = BTreeMap<(&'a str, &'a str), Vec<&'a str>>;
 
 impl Rules {
     pub fn members<'a>(&'a self, group: &'a str) -> impl Iterator<Item = &'a Skill> {
@@ -77,6 +78,8 @@ impl Rules {
     /// `files` maps paths relative to the data directory, `/`-separated, to contents.
     pub(super) fn from_files(mut files: BTreeMap<String, String>) -> Result<Rules, Vec<LoadError>> {
         let mut errors = Vec::new();
+        let base = files.clone();
+        let options = rule_options(&mut files, &mut errors);
         let mut rules = Rules {
             books: list(&mut files, "books.toml", "book", &mut errors),
             metatypes: list(&mut files, "metatypes.toml", "metatype", &mut errors),
@@ -103,7 +106,9 @@ impl Rules {
             point_buy: table(&mut files, POINT_BUY, &mut errors),
             creation: table(&mut files, CREATION, &mut errors),
             priority: table(&mut files, PRIORITY, &mut errors),
+            options,
             texts: BTreeMap::new(),
+            files: base,
         };
         for (file, content) in &files {
             let text_file = match file.split('/').collect::<Vec<_>>()[..] {
@@ -137,14 +142,15 @@ impl Rules {
     pub fn missing_text(&self, lang: &str) -> Vec<LoadError> {
         let texts = self.texts.get(lang);
         let mut missing = Vec::new();
-        for ((category, id), specializations) in self.index() {
+        for ((category, id), parts) in self.index() {
             let file = format!("lang/{lang}/{category}.toml");
             match texts.and_then(|t| t.get(category)).and_then(|t| t.get(id)) {
                 None => missing.push(LoadError::new(&file, Some(id), "missing text")),
                 Some(text) => {
-                    for s in specializations {
-                        if !text.specializations.contains_key(s) {
-                            let message = format!("missing specialization `{s}`");
+                    let (names, kind) = text.parts(category);
+                    for s in parts {
+                        if !names.contains_key(s) {
+                            let message = format!("missing {kind} `{s}`");
                             missing.push(LoadError::new(&file, Some(id), message));
                         }
                     }
@@ -162,39 +168,51 @@ impl Rules {
     }
 
     fn index(&self) -> Index<'_> {
-        let none: &[String] = &[];
-        let metatypes = self.metatypes.iter().map(|m| (("metatypes", &*m.id), none));
+        let none = Vec::new;
+        let metatypes = self
+            .metatypes
+            .iter()
+            .map(|m| (("metatypes", &*m.id), none()));
         let magic_types = self
             .magic_types
             .iter()
-            .map(|m| (("magic-types", &*m.id), none));
+            .map(|m| (("magic-types", &*m.id), none()));
         let groups = self
             .skill_groups
             .iter()
-            .map(|g| (("skill-groups", &*g.id), none));
-        let skills = self
-            .skills
+            .map(|g| (("skill-groups", &*g.id), none()));
+        let skills = self.skills.iter().map(|s| {
+            (
+                ("skills", &*s.id),
+                s.specializations.iter().map(String::as_str).collect(),
+            )
+        });
+        let qualities = self
+            .qualities
             .iter()
-            .map(|s| (("skills", &*s.id), &*s.specializations));
-        let qualities = self.qualities.iter().map(|q| (("qualities", &*q.id), none));
+            .map(|q| (("qualities", &*q.id), none()));
         let conditions = self
             .conditions
             .iter()
-            .map(|c| (("conditions", &*c.id), none));
+            .map(|c| (("conditions", &*c.id), none()));
         let matrix_actions = self
             .matrix_actions
             .iter()
-            .map(|a| (("matrix-actions", &*a.id), none));
-        let spells = self.spells.iter().map(|s| (("spells", &*s.id), none));
-        let rituals = self.rituals.iter().map(|r| (("rituals", &*r.id), none));
+            .map(|a| (("matrix-actions", &*a.id), none()));
+        let spells = self.spells.iter().map(|s| (("spells", &*s.id), none()));
+        let rituals = self.rituals.iter().map(|r| (("rituals", &*r.id), none()));
         let complex_forms = self
             .complex_forms
             .iter()
-            .map(|f| (("complex-forms", &*f.id), none));
+            .map(|f| (("complex-forms", &*f.id), none()));
         let adept_powers = self
             .adept_powers
             .iter()
-            .map(|p| (("adept-powers", &*p.id), none));
+            .map(|p| (("adept-powers", &*p.id), none()));
+        let options = self.options.iter().map(|o| {
+            let choices = o.choices.iter().map(|c| &*c.id).collect();
+            (("options", &*o.id), choices)
+        });
         metatypes
             .chain(magic_types)
             .chain(groups)
@@ -206,10 +224,12 @@ impl Rules {
             .chain(rituals)
             .chain(complex_forms)
             .chain(adept_powers)
+            .chain(options)
             .collect()
     }
 
     fn check(&self, errors: &mut Vec<LoadError>) {
+        self.check_options(errors);
         for book in &self.books {
             if !self.texts.contains_key(&book.language) {
                 let message = format!("language `{0}` has no lang/{0} directory", book.language);
@@ -448,10 +468,11 @@ impl Rules {
                     let mut problems = Vec::new();
                     match index.get(&(category.as_str(), id.as_str())) {
                         None => problems.push(format!("`{id}` not found in {category}")),
-                        Some(specializations) => {
-                            for s in text.specializations.keys() {
-                                if !specializations.contains(s) {
-                                    problems.push(format!("unknown specialization `{s}`"));
+                        Some(parts) => {
+                            let (names, kind) = text.parts(category);
+                            for s in names.keys() {
+                                if !parts.contains(&s.as_str()) {
+                                    problems.push(format!("unknown {kind} `{s}`"));
                                 }
                             }
                         }
@@ -471,7 +492,7 @@ impl Rules {
     }
 }
 
-fn report(errors: &mut Vec<LoadError>, file: &str, id: &str, problems: Vec<String>) {
+pub(super) fn report(errors: &mut Vec<LoadError>, file: &str, id: &str, problems: Vec<String>) {
     errors.extend(
         problems
             .into_iter()
@@ -674,6 +695,31 @@ fn list<T: DeserializeOwned + HasId>(
         }
     }
     entries
+}
+
+/// Takes every `options/<id>.toml` out of `files`.
+fn rule_options(
+    files: &mut BTreeMap<String, String>,
+    errors: &mut Vec<LoadError>,
+) -> Vec<RuleOption> {
+    let mut options = Vec::new();
+    for (file, content) in files.extract_if(.., |f, _| f.starts_with("options/")) {
+        let Some(id) = file
+            .strip_prefix("options/")
+            .and_then(|f| f.strip_suffix(".toml"))
+        else {
+            errors.push(LoadError::new(&file, None, "unknown file"));
+            continue;
+        };
+        match toml::from_str::<RuleOption>(&content) {
+            Ok(option) => options.push(RuleOption {
+                id: id.to_owned(),
+                ..option
+            }),
+            Err(e) => errors.push(LoadError::new(&file, None, e.to_string())),
+        }
+    }
+    options
 }
 
 /// Parses `file`, which holds a single table.

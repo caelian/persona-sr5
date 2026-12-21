@@ -6,6 +6,7 @@ mod creation;
 mod data;
 mod effect;
 mod load;
+mod options;
 
 const DATA: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data");
 

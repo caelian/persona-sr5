@@ -300,6 +300,19 @@ pub struct Text {
     /// Specialization id to display name; skills only.
     #[serde(default)]
     pub specializations: BTreeMap<String, String>,
+    /// Choice id to display name; options only.
+    #[serde(default)]
+    pub choices: BTreeMap<String, String>,
+}
+
+impl Text {
+    /// The named parts of an entry in `category` and what they're called.
+    pub(super) fn parts(&self, category: &str) -> (&BTreeMap<String, String>, &'static str) {
+        match category {
+            "options" => (&self.choices, "choice"),
+            _ => (&self.specializations, "specialization"),
+        }
+    }
 }
 
 #[derive(Debug, Deserialize)]

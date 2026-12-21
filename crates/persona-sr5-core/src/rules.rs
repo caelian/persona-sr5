@@ -9,11 +9,13 @@ mod creation;
 mod data;
 mod effect;
 mod load;
+mod options;
 
 pub use creation::*;
 pub use data::*;
 pub use effect::*;
 pub use load::*;
+pub use options::*;
 
 /// All rules data from one data directory, checked for consistency.
 #[derive(Debug)]
@@ -33,8 +35,11 @@ pub struct Rules {
     pub point_buy: PointBuy,
     pub creation: CreationRules,
     pub priority: BTreeMap<Priority, PriorityRow>,
+    pub options: Vec<RuleOption>,
     /// Language -> category (file stem) -> entry id -> text.
     pub texts: BTreeMap<String, BTreeMap<String, BTreeMap<String, Text>>>,
+    /// The data files as read, before any option applies.
+    files: BTreeMap<String, String>,
 }
 
 #[cfg(test)]
