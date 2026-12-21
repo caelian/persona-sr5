@@ -1,0 +1,7 @@
+[[choice]]
+id = "not-doubled"
+
+[[choice.patch]]
+file = "qualities.toml"
+id = "uncouth"
+set = { "effects.cost.specializations" = false }

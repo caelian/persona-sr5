@@ -475,7 +475,7 @@ effects = [
 id = "uneducated"
 kind = "negative"
 karma = 8
-# Core p.86 / GRW p.94 (errata: "Karmakosten" -> "(Karma-)Kosten"): points and Karma
+# Core p.87 / GRW p.94 (errata: "Karmakosten" -> "(Karma-)Kosten"): points and Karma
 # double for skills, groups and specializations. Ruling (user, 2026-12-20): a group
 # counts as Technical if any member is, e.g. Outdoors via Navigation; Chummer agrees.
 effects = [

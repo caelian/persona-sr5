@@ -243,7 +243,7 @@ effects = [
     { dice = { by = -2, when = "resisting-impulsive-acts" } },
 ]''')
 q("uneducated", N, "karma = 8", ("Uneducated", 87), ("Ungebildet", 94),
-  extra='''# Core p.86 / GRW p.94 (errata: "Karmakosten" -> "(Karma-)Kosten"): points and Karma
+  extra='''# Core p.87 / GRW p.94 (errata: "Karmakosten" -> "(Karma-)Kosten"): points and Karma
 # double for skills, groups and specializations. Ruling (user, 2026-12-20): a group
 # counts as Technical if any member is, e.g. Outdoors via Navigation; Chummer agrees.
 effects = [
@@ -310,3 +310,38 @@ en = [(t[0], t[1]) for t in TRAITS] + [(e[0], e[6]) for e in Q]
 de = [(t[0], t[2]) for t in TRAITS] + [(e[0], e[7]) for e in Q]
 (root / "data/lang/en/qualities.toml").write_text(text(en, "sr5"), encoding="utf-8", newline="\n")
 (root / "data/lang/de/qualities.toml").write_text(text(de, "grw"), encoding="utf-8", newline="\n")
+
+# Rule options: readings of Uncouth/Uneducated that leave a cost undoubled (RAW doubles
+# every cost, GRW p.94 errata "(Karma-)Kosten").
+# option id, quality id, flag, choice id, (en option, en choice, page), (de option, de choice, page)
+OPTIONS = [
+    ("uncouth-points", "uncouth", "skill-points", "karma-only",
+     ("Uncouth: skill points", "Only Karma costs double", 85),
+     ("Ungehobelt: Fertigkeitspunkte", "Nur Karmakosten verdoppelt", 95)),
+    ("uncouth-specializations", "uncouth", "specializations", "not-doubled",
+     ("Uncouth: specializations", "Specializations cost the usual amount", 85),
+     ("Ungehobelt: Spezialisierungen", "Spezialisierungen kosten normal", 95)),
+    ("uneducated-points", "uneducated", "skill-points", "karma-only",
+     ("Uneducated: skill points", "Only Karma costs double", 87),
+     ("Ungebildet: Fertigkeitspunkte", "Nur Karmakosten verdoppelt", 94)),
+    ("uneducated-specializations", "uneducated", "specializations", "not-doubled",
+     ("Uneducated: specializations", "Specializations cost the usual amount", 87),
+     ("Ungebildet: Spezialisierungen", "Spezialisierungen kosten normal", 94)),
+]
+
+(root / "data/options").mkdir(exist_ok=True)
+for id, quality, flag, choice, _, _ in OPTIONS:
+    (root / f"data/options/{id}.toml").write_text(
+        f'[[choice]]\nid = "{choice}"\n\n[[choice.patch]]\nfile = "qualities.toml"\n'
+        f'id = "{quality}"\nset = {{ "effects.cost.{flag}" = false }}\n',
+        encoding="utf-8", newline="\n")
+
+def option_text(lang, book):
+    return "\n".join(
+        f'[{id}]\nname = "{texts[0]}"\nsource = {{ book = "{book}", page = {texts[2]} }}\n'
+        f'choices = {{ {choice} = "{texts[1]}" }}\n'
+        for id, _, _, choice, *langs in OPTIONS for texts in [langs[lang]]
+    )
+
+(root / "data/lang/en/options.toml").write_text(option_text(0, "sr5"), encoding="utf-8", newline="\n")
+(root / "data/lang/de/options.toml").write_text(option_text(1, "grw"), encoding="utf-8", newline="\n")

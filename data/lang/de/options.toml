@@ -1,0 +1,19 @@
+[uncouth-points]
+name = "Ungehobelt: Fertigkeitspunkte"
+source = { book = "grw", page = 95 }
+choices = { karma-only = "Nur Karmakosten verdoppelt" }
+
+[uncouth-specializations]
+name = "Ungehobelt: Spezialisierungen"
+source = { book = "grw", page = 95 }
+choices = { not-doubled = "Spezialisierungen kosten normal" }
+
+[uneducated-points]
+name = "Ungebildet: Fertigkeitspunkte"
+source = { book = "grw", page = 94 }
+choices = { karma-only = "Nur Karmakosten verdoppelt" }
+
+[uneducated-specializations]
+name = "Ungebildet: Spezialisierungen"
+source = { book = "grw", page = 94 }
+choices = { not-doubled = "Spezialisierungen kosten normal" }

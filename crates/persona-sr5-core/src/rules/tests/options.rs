@@ -22,6 +22,8 @@ choices = { karma-only = "Karma only" }
 
 fn with_option(option: &str) -> BTreeMap<String, String> {
     let mut files = data();
+    // The fixture patches what a real option patches.
+    files.retain(|file, _| !file.starts_with("options/") && !file.ends_with("/options.toml"));
     files.insert(FILE.into(), option.into());
     files.insert("lang/en/options.toml".into(), TEXT.into());
     files
