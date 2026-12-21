@@ -57,7 +57,7 @@ pub(super) fn magic(
         list = list.item("Aspect", menu("aspect", label, aspects, cx), 1);
     }
     // Listed while set on another type too, so the report's error can be cleared.
-    if magic.kind == "mystic-adept" || magic.power_points.is_some() {
+    if magic.kind == MYSTIC_ADEPT || magic.power_points.is_some() {
         let max = character.natural(Attribute::Magic);
         let points = stepper(
             "power-points".into(),
@@ -123,7 +123,7 @@ pub(super) fn magic(
     if rituals || !magic.rituals.is_empty() {
         page = page.child(ritual_list(rules, rituals, &magic.rituals, cx));
     }
-    if matches!(magic.kind.as_str(), "adept" | "mystic-adept") || !magic.powers.is_empty() {
+    if matches!(magic.kind.as_str(), ADEPT | MYSTIC_ADEPT) || !magic.powers.is_empty() {
         page = page.child(power_list(rules, character, &magic.powers, cx));
     }
     page

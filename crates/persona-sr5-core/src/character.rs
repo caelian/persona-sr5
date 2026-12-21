@@ -27,8 +27,8 @@ pub use karma::*;
 pub use model::*;
 pub use pools::*;
 
-pub use magic::power_allows_skill;
 use magic::*;
+pub use magic::{ADEPT, MYSTIC_ADEPT, power_allows_skill};
 use skills::*;
 
 impl Character {

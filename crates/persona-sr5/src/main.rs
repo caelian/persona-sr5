@@ -21,9 +21,9 @@ use gpui_component::{
     tab::TabBar,
 };
 use persona_sr5_core::character::{
-    Character, Contact, Creation, CreationReport, Formula, Initiative, KnowledgeKind,
-    KnowledgePick, LETTERS, Level, Magic, NATURAL, PowerPick, Priorities, Priority, RitualPick,
-    SkillKey, SkillPick, power_allows_skill,
+    ADEPT, Character, Contact, Creation, CreationReport, Formula, Initiative, KnowledgeKind,
+    KnowledgePick, LETTERS, Level, MYSTIC_ADEPT, Magic, NATURAL, PowerPick, Priorities, Priority,
+    RitualPick, SkillKey, SkillPick, power_allows_skill,
 };
 use persona_sr5_core::rules::{
     Attribute, AttributeKind, FreeChoice, Limit, PowerChoice, Rules, Skill, SkillCategory,

@@ -111,9 +111,9 @@ impl Character {
     }
 }
 
-pub(super) const ADEPT: &str = "adept";
+pub const ADEPT: &str = "adept";
 
-pub(super) const MYSTIC_ADEPT: &str = "mystic-adept";
+pub const MYSTIC_ADEPT: &str = "mystic-adept";
 
 /// Why a power can't name this skill, if it can't.
 pub(super) fn power_skill_problem(
