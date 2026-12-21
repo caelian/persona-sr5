@@ -100,12 +100,13 @@ pub enum Amount {
 }
 
 impl Amount {
-    /// The value at the pick's rating and karma part options; a granted quality has
-    /// neither and takes the first rating's value.
+    /// The value at the pick's rating (an adept power's level) and karma part
+    /// options; a granted quality has neither and takes the first rating's value,
+    /// a power without levels counts as level 1.
     pub fn at(&self, rating: Option<u8>, parts: &BTreeMap<String, String>) -> i32 {
         match self {
             Amount::Flat(by) => *by,
-            Amount::PerLevel { per_level } => *per_level,
+            Amount::PerLevel { per_level } => per_level * i32::from(rating.unwrap_or(1)),
             Amount::PerRating(by) => {
                 let index = usize::from(rating.unwrap_or(1).max(1)) - 1;
                 by.get(index).or(by.last()).copied().unwrap_or(0)
@@ -115,14 +116,6 @@ impl Amount {
                 .find_map(|(part, values)| values.get(parts.get(part)?))
                 .copied()
                 .unwrap_or(0),
-        }
-    }
-
-    /// The value at an adept power's level; a power without levels counts as level 1.
-    pub fn at_level(&self, level: Option<u8>) -> i32 {
-        match self {
-            Amount::PerLevel { per_level } => per_level * i32::from(level.unwrap_or(1)),
-            _ => self.at(None, &BTreeMap::new()),
         }
     }
 }

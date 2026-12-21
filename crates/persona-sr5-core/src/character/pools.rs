@@ -372,7 +372,7 @@ impl<'a> Source<'a> {
 fn amount(by: &Amount, source: Source) -> i32 {
     match source {
         Source::Quality(p) => by.at(p.rating, &p.parts),
-        Source::Power(p) => by.at_level(p.level),
+        Source::Power(p) => by.at(p.level, &BTreeMap::new()),
         Source::Granted => by.at(None, &BTreeMap::new()),
     }
 }
