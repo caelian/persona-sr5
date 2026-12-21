@@ -7,6 +7,15 @@ const MATRIX_ATTRIBUTES: [MatrixAttribute; 4] = [
     MatrixAttribute::Firewall,
 ];
 
+fn matrix_attribute_name(a: MatrixAttribute) -> &'static str {
+    match a {
+        MatrixAttribute::Attack => "Attack",
+        MatrixAttribute::Sleaze => "Sleaze",
+        MatrixAttribute::DataProcessing => "Data Processing",
+        MatrixAttribute::Firewall => "Firewall",
+    }
+}
+
 /// Complex form limits, the resonance priority's free skills, and the learned
 /// complex forms.
 pub(super) fn resonance(
@@ -50,7 +59,7 @@ fn complex_forms(
         .child(div().font_semibold().child("Complex forms"));
     for (i, pick) in learned.iter().enumerate() {
         let label = match pick.matrix_attribute {
-            Some(a) => format!("{} ({a:?})", name(&pick.id)),
+            Some(a) => format!("{} ({})", name(&pick.id), matrix_attribute_name(a)),
             None => name(&pick.id),
         };
         section = section.child(magic_row(label, format!("form-{i}"), cx, move |m| {
@@ -89,7 +98,7 @@ fn complex_forms(
                 .into_iter()
                 .map(|a| (a, pick(Some(a))))
                 .filter(|(_, p)| new(p))
-                .map(|(a, p)| Node::Item(format!("{a:?}"), add(p)))
+                .map(|(a, p)| Node::Item(matrix_attribute_name(a).into(), add(p)))
                 .collect();
             (!versions.is_empty()).then(|| Node::Sub(name(&form.id), versions))
         })
