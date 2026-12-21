@@ -6,6 +6,8 @@ pub struct Character {
     pub name: String,
     pub metatype: String,
     pub creation: Creation,
+    #[serde(default, skip_serializing_if = "RuleChoices::is_empty")]
+    pub rules: RuleChoices,
     /// The pick from the "Magic or Resonance" column, technomancers included;
     /// absent for a mundane character.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -27,6 +29,23 @@ pub struct Character {
     pub contacts: Vec<Contact>,
     #[serde(default, rename = "quality", skip_serializing_if = "Vec::is_empty")]
     pub qualities: Vec<QualityPick>,
+}
+
+/// The rule options a character plays by; empty for the rules as written.
+#[derive(Debug, Default, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct RuleChoices {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub rulesets: Vec<String>,
+    /// Option id -> choice id; overrides the rulesets.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub choices: BTreeMap<String, String>,
+}
+
+impl RuleChoices {
+    fn is_empty(&self) -> bool {
+        self.rulesets.is_empty() && self.choices.is_empty()
+    }
 }
 
 #[derive(Debug, PartialEq, Deserialize, Serialize)]

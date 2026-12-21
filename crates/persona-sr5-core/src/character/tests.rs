@@ -154,6 +154,83 @@ fn rules() -> Rules {
     Rules::load(std::path::Path::new(dir)).unwrap_or_else(|e| panic!("{e:#?}"))
 }
 
+/// The real rules plus option `o` (choices `a`, `b`) and rulesets `ra` (`o = a`),
+/// `rb` (`o = b`) and `x` (`nope = a`).
+fn rules_with_rulesets() -> Rules {
+    let mut rules = rules();
+    let choice = |id: &str| crate::rules::Choice {
+        id: id.into(),
+        patches: Vec::new(),
+    };
+    rules.options.push(crate::rules::RuleOption {
+        id: "o".into(),
+        choices: vec![choice("a"), choice("b")],
+    });
+    for (id, option, choice) in [("ra", "o", "a"), ("rb", "o", "b"), ("x", "nope", "a")] {
+        rules.rulesets.push(crate::rules::Ruleset {
+            id: id.into(),
+            choices: BTreeMap::from([(option.into(), choice.into())]),
+        });
+    }
+    rules
+}
+
+#[track_caller]
+fn assert_rule_choices(section: &str, expected: Result<&[(&str, &str)], &[&str]>) {
+    let rules = rules_with_rulesets();
+    let character = Character::from_toml(&format!("{PRIORITY}\n[rules]\n{section}\n")).unwrap();
+    let to_map = |pairs: &[(&str, &str)]| {
+        pairs
+            .iter()
+            .map(|(o, c)| (o.to_string(), c.to_string()))
+            .collect::<BTreeMap<_, _>>()
+    };
+    let expected = expected
+        .map(to_map)
+        .map_err(|e| e.iter().map(|e| e.to_string()).collect::<Vec<_>>());
+    assert_eq!(character.rule_choices(&rules), expected);
+}
+
+#[test]
+fn rule_choices_resolve() {
+    assert_rule_choices("", Ok(&[]));
+    assert_rule_choices("rulesets = [\"ra\"]", Ok(&[("o", "a")]));
+    assert_rule_choices("rulesets = [\"ra\", \"ra\"]", Ok(&[("o", "a")]));
+    let both = "rulesets = [\"ra\", \"rb\"]";
+    assert_rule_choices(
+        both,
+        Err(&["rulesets `ra` and `rb` disagree on option `o`"]),
+    );
+    let settled = format!("{both}\nchoices = {{ o = \"raw\" }}");
+    assert_rule_choices(&settled, Ok(&[("o", "raw")]));
+    assert_rule_choices(
+        "rulesets = [\"nope\"]\nchoices = { o = \"c\", p = \"a\" }",
+        Err(&[
+            "unknown ruleset `nope`",
+            "unknown choice `c` of option `o`",
+            "unknown option `p`",
+        ]),
+    );
+    // A ruleset naming an unknown option fails the rules load, not the character.
+    assert_rule_choices("rulesets = [\"x\"]", Ok(&[("nope", "a")]));
+}
+
+#[test]
+fn rule_choices_round_trip() {
+    let rules = rules();
+    let text = format!("{PRIORITY}\n[rules]\nrulesets = [\"nope\"]\n");
+    let character = Character::from_toml(&text).unwrap();
+    assert!(
+        character
+            .check(&rules)
+            .contains(&"unknown ruleset `nope`".to_owned())
+    );
+    let saved = Character::from_toml(&character.to_toml().unwrap()).unwrap();
+    assert_eq!(saved, character);
+    let plain = Character::from_toml(PRIORITY).unwrap();
+    assert!(!plain.to_toml().unwrap().contains("[rules]"));
+}
+
 #[test]
 fn skill_rating_counts_groups() {
     let rules = rules();

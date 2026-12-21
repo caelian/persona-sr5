@@ -24,7 +24,7 @@ use gpui_component::{
 use persona_sr5_core::character::{
     ADEPT, Character, ComplexFormPick, Contact, Creation, CreationReport, Formula, Initiative,
     KnowledgeKind, KnowledgePick, LETTERS, Level, MYSTIC_ADEPT, Magic, NATURAL, PowerPick,
-    Priorities, Priority, RitualPick, SkillKey, SkillPick, power_allows_skill,
+    Priorities, Priority, RitualPick, RuleChoices, SkillKey, SkillPick, power_allows_skill,
 };
 use persona_sr5_core::rules::{
     Attribute, AttributeKind, Limit, MatrixAttribute, PowerChoice, Rules, Skill, SkillCategory,
@@ -95,6 +95,7 @@ impl Persona {
             name: "New character".into(),
             metatype: human.id.clone(),
             creation: Creation::PointBuy { level: None },
+            rules: RuleChoices::default(),
             magic: None,
             attributes,
             attribute_points: BTreeMap::new(),

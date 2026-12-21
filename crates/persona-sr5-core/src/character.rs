@@ -50,6 +50,51 @@ impl Character {
         }
     }
 
+    /// Option id -> choice id to play by: the character's own choices, then its
+    /// rulesets'; options in neither stay as written.
+    pub fn rule_choices(&self, rules: &Rules) -> Result<BTreeMap<String, String>, Vec<String>> {
+        let mut errors = Vec::new();
+        // Option id -> (choice id, ruleset id).
+        let mut picked: BTreeMap<&str, (&str, &str)> = BTreeMap::new();
+        for id in &self.rules.rulesets {
+            let Some(ruleset) = rules.rulesets.iter().find(|r| r.id == *id) else {
+                errors.push(format!("unknown ruleset `{id}`"));
+                continue;
+            };
+            for (option, choice) in &ruleset.choices {
+                if self.rules.choices.contains_key(option) {
+                    continue;
+                }
+                match picked.get(&**option) {
+                    None => {
+                        picked.insert(option, (choice, id));
+                    }
+                    Some((other, by)) if *other != choice => errors.push(format!(
+                        "rulesets `{by}` and `{id}` disagree on option `{option}`"
+                    )),
+                    Some(_) => {}
+                }
+            }
+        }
+        let mut choices: BTreeMap<String, String> = picked
+            .into_iter()
+            .map(|(option, (choice, _))| (option.to_owned(), choice.to_owned()))
+            .collect();
+        for (option, choice) in &self.rules.choices {
+            match rules.choice(option, choice) {
+                Ok(_) => {
+                    choices.insert(option.clone(), choice.clone());
+                }
+                Err(e) => errors.push(e),
+            }
+        }
+        if errors.is_empty() {
+            Ok(choices)
+        } else {
+            Err(errors)
+        }
+    }
+
     /// Only picked qualities count; no requirement names a granted one yet.
     fn meets(&self, rules: &Rules, requirement: &Requirement) -> bool {
         match requirement {

@@ -3,7 +3,7 @@ use super::*;
 impl Character {
     /// Unknown ids and malformed picks. Budgets and rating limits are not checked here.
     pub fn check(&self, rules: &Rules) -> Vec<String> {
-        let mut errors = Vec::new();
+        let mut errors = self.rule_choices(rules).err().unwrap_or_default();
         let points_allowed = !matches!(self.creation, Creation::PointBuy { .. });
         let points_error = |what: &str| format!("{what}: points need priority or sum-to-ten");
 
