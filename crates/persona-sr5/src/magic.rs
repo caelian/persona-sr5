@@ -281,10 +281,6 @@ fn power_list(
     cx: &mut Context<Persona>,
 ) -> Div {
     let name = |category: &str, id: &str| display_name(rules, category, id);
-    let skill_label = |id: &str, detail: &Option<String>| match detail {
-        Some(d) => format!("{} ({d})", name("skills", id)),
-        None => name("skills", id),
-    };
     let (spent, available) = character.power_points(rules);
     let mut section = div()
         .v_flex()
@@ -296,7 +292,10 @@ fn power_list(
         let choice = pick
             .attribute
             .map(|a| format!("{a:?}"))
-            .or(pick.skill.as_deref().map(|s| skill_label(s, &pick.detail)))
+            .or(pick
+                .skill
+                .as_deref()
+                .map(|s| skill_label(rules, s, &pick.detail)))
             .or(pick.limit.map(|l| format!("{l:?}")))
             .or(pick.detail.clone());
         // Book names like "Improved Ability (Skill)" name the choice; the pick fills it in.
@@ -413,10 +412,6 @@ fn power_node(
     keep: impl Fn(&PowerPick) -> bool,
 ) -> Option<Node> {
     let name = |category: &str, id: &str| display_name(rules, category, id);
-    let skill_label = |id: &str, detail: &Option<String>| match detail {
-        Some(d) => format!("{} ({d})", name("skills", id)),
-        None => name("skills", id),
-    };
     let per_level = power.per_level.is_some();
     let add = |pick: PowerPick| -> MenuAction {
         Rc::new(move |this, _, cx| {
@@ -467,7 +462,7 @@ fn power_node(
                     vec![None]
                 };
                 details.into_iter().map(|detail| {
-                    let label = skill_label(&s.id, &detail);
+                    let label = skill_label(rules, &s.id, &detail);
                     let pick = PowerPick {
                         skill: Some(s.id.clone()),
                         detail,
@@ -497,6 +492,15 @@ fn power_node(
         .filter_map(|(l, p)| item(l, p))
         .collect();
     (!items.is_empty()).then(|| Node::Sub(label, items))
+}
+
+/// A skill's name, with the exotic skill's detail.
+fn skill_label(rules: &Rules, id: &str, detail: &Option<String>) -> String {
+    let name = display_name(rules, "skills", id);
+    match detail {
+        Some(d) => format!("{name} ({d})"),
+        None => name,
+    }
 }
 
 /// Adds the power pick unless one it clashes with is listed.
