@@ -60,6 +60,27 @@ pub(super) fn magic(
             .map_or("None".to_string(), |a| name("skill-groups", a));
         list = list.item("Aspect", menu("aspect", label, aspects, cx), 1);
     }
+    // Listed while set on another type too, so the report's warning can be cleared.
+    if character.follows_tradition(rules) || magic.tradition.is_some() {
+        let options = std::iter::once(("None".to_string(), None))
+            .chain(
+                rules
+                    .traditions
+                    .iter()
+                    .map(|t| (name("traditions", &t.id), Some(t.id.clone()))),
+            )
+            .collect();
+        let label = magic
+            .tradition
+            .as_ref()
+            .map_or("None".to_string(), |t| name("traditions", t));
+        let tradition = select("tradition", label, options, cx, |c, t| {
+            if let Some(m) = &mut c.magic {
+                m.tradition = t;
+            }
+        });
+        list = list.item("Tradition", tradition, 1);
+    }
     // Listed while set on another type too, so the report's error can be cleared.
     if magic.kind == MYSTIC_ADEPT || magic.power_points.is_some() {
         let max = character.natural(Attribute::Magic);

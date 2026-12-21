@@ -261,10 +261,7 @@ impl Character {
                 warnings.push(format!("{learned} of {free} free spells chosen"));
             }
 
-            // GRW p.277: magicians, mystic adepts, aspected magicians; ruling Q2: not adepts.
-            let kind = rules.magic_types.iter().find(|t| t.id == magic.kind);
-            let follows = kind.is_some_and(|k| k.attribute == Attribute::Magic && k.id != ADEPT);
-            match (follows, &magic.tradition) {
+            match (self.follows_tradition(rules), &magic.tradition) {
                 (true, None) => errors.push(format!("{who}: needs a tradition")),
                 // Ruling Q2: kept in the file, only flagged.
                 (false, Some(t)) => warnings.push(format!("tradition `{t}`: not used by {who}")),

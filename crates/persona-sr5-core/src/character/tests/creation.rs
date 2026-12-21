@@ -600,6 +600,8 @@ fn creation_powers() {
     let some = r#"{ id = "improved-reflexes", level = 1 }, { id = "critical-strike", skill = "blades" }, { id = "danger-sense", level = 2 }"#;
     let a = adept(some, 3);
     assert_eq!(a.power_points(&rules), (2.5, 3.0));
+    // Shown as "spent 0", not "-0".
+    assert!(adept("", 3).power_points(&rules).0.is_sign_positive());
     assert_eq!(report(&a), ["Power Points: 0.5 unspent"]);
     assert_eq!(
         report(&adept(some, 2)),

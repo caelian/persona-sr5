@@ -76,7 +76,8 @@ impl Character {
                             .copied()
                     })
             })
-            .sum();
+            // `sum` of no floats is -0.0.
+            .fold(0.0, |a, b| a + b);
         let available = match magic.kind.as_str() {
             ADEPT => self.natural(Attribute::Magic),
             MYSTIC_ADEPT => magic.power_points.unwrap_or(0),
@@ -115,6 +116,12 @@ impl Character {
         };
         let rating = self.skill_rating(rules, id, pick.detail.as_deref());
         Some((id, rating, rating.div_ceil(2)))
+    }
+
+    /// GRW p.277: magicians, mystic adepts, aspected magicians; ruling Q2: not adepts.
+    pub fn follows_tradition(&self, rules: &Rules) -> bool {
+        self.magic_attribute(rules) == Some(Attribute::Magic)
+            && self.magic.as_ref().is_some_and(|m| m.kind != ADEPT)
     }
 
     pub fn tradition<'a>(&self, rules: &'a Rules) -> Option<&'a Tradition> {
