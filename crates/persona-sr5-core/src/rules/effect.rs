@@ -176,6 +176,9 @@ pub enum Test {
     UnsteadyHands,
     /// The tradition's two attributes (Core p.279-280, GRW p.277-278).
     Drain,
+    /// Drain from adept powers, Stun unless the power says otherwise
+    /// (Core p.308, GRW p.308).
+    AdeptDrain,
 }
 
 impl Test {
@@ -191,6 +194,7 @@ impl Test {
             Test::ToxinResistance => &[Attribute::Body, Attribute::Willpower],
             Test::Surprise | Test::Defense => &[Attribute::Reaction, Attribute::Intuition],
             Test::UnsteadyHands => &[Attribute::Agility, Attribute::Body],
+            Test::AdeptDrain => &[Attribute::Body, Attribute::Willpower],
         }
     }
 }

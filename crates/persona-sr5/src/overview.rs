@@ -158,6 +158,13 @@ pub(super) fn overview(
     if character.tradition(rules).is_some() {
         stats = stats.item("Drain", test(Test::Drain), 1);
     }
+    if character
+        .magic
+        .as_ref()
+        .is_some_and(|m| matches!(m.kind.as_str(), ADEPT | MYSTIC_ADEPT))
+    {
+        stats = stats.item("Adept Drain", test(Test::AdeptDrain), 1);
+    }
     page.child(
         DescriptionList::new()
             .columns(2)

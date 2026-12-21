@@ -627,3 +627,14 @@ fn drain_uses_the_tradition() {
     assert_eq!(pool, willpower + charisma);
     assert_eq!(drain("").0, 0);
 }
+
+#[test]
+fn adept_drain_is_body_and_willpower() {
+    let rules = rules();
+    let kyra = Character::from_toml(PRIORITY).unwrap();
+    let a = |a| i32::from(kyra.attribute(&rules, a));
+    assert_eq!(
+        kyra.test_pool(&rules, Test::AdeptDrain).base,
+        a(Attribute::Body) + a(Attribute::Willpower)
+    );
+}
