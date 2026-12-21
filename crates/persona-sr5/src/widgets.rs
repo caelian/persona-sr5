@@ -37,10 +37,15 @@ pub(super) fn cell(width: f32) -> Div {
 
 /// A 200 px name cell, with a "free N" mark for free priority skills and groups.
 pub(super) fn name_cell(name: String, free: u8, cx: &App) -> Div {
-    let mut cell = cell(200.0).h_flex().gap_2().child(name);
+    // min_w_0 lets a long name wrap instead of running into the next column.
+    let mut cell = cell(200.0)
+        .h_flex()
+        .gap_2()
+        .child(div().flex_1().min_w_0().child(name));
     if free > 0 {
         cell = cell.child(
             div()
+                .flex_none()
                 .text_sm()
                 .text_color(cx.theme().muted_foreground)
                 .child(format!("free {free}")),
