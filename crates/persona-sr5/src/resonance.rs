@@ -42,12 +42,19 @@ pub(super) fn resonance(
         .gap_4()
         .child(list)
         .children(free_skills(rules, character, Attribute::Resonance, cx))
-        .child(complex_forms(rules, available, &magic.complex_forms, cx))
+        .child(complex_forms(
+            rules,
+            character,
+            available,
+            &magic.complex_forms,
+            cx,
+        ))
 }
 
 /// Learned complex forms; each Matrix attribute version is learned on its own.
 fn complex_forms(
     rules: &Rules,
+    character: &Character,
     available: bool,
     learned: &[ComplexFormPick],
     cx: &mut Context<Persona>,
@@ -84,6 +91,7 @@ fn complex_forms(
     let forms = rules
         .complex_forms
         .iter()
+        .filter(|form| allowed(rules, character, "complex-forms", &form.id))
         .filter_map(|form| {
             let pick = |matrix_attribute| ComplexFormPick {
                 id: form.id.clone(),

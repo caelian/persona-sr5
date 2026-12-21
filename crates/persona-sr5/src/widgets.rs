@@ -61,6 +61,11 @@ pub(super) fn display_name(rules: &Rules, category: &str, id: &str) -> String {
         .map_or(id.to_string(), |t| t.name.clone())
 }
 
+/// Whether a catalogue entry comes from Core or one of the character's allowed books.
+pub(super) fn allowed(rules: &Rules, character: &Character, category: &str, id: &str) -> bool {
+    rules.entry_allowed(category, id, &character.rules.books)
+}
+
 /// Zero means "not bought", so it is stored as no entry.
 pub(super) fn set_or_remove<K: Ord>(map: &mut BTreeMap<K, u8>, key: K, value: u8) {
     if value == 0 {
@@ -178,6 +183,19 @@ pub(super) fn stepper(
             value < *range.end(),
             cx,
         ))
+}
+
+/// A checkbox whose clicks hand the new state to `set`.
+pub(super) fn checkbox(
+    id: String,
+    checked: bool,
+    cx: &mut Context<Persona>,
+    set: impl Fn(&mut Character, bool) + 'static,
+) -> Checkbox {
+    let entity = cx.entity();
+    Checkbox::new(SharedString::from(id))
+        .checked(checked)
+        .on_click(move |&on, _, cx| entity.update(cx, |this, cx| this.edit(cx, |c| set(c, on))))
 }
 
 pub(super) type MenuAction = Rc<dyn Fn(&mut Persona, &mut Window, &mut Context<Persona>)>;

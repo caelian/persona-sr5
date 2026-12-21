@@ -13,6 +13,7 @@ pub(super) fn overview(
     let metatypes = rules
         .metatypes
         .iter()
+        .filter(|m| allowed(rules, character, "metatypes", &m.id))
         .map(|m| (display_name(rules, "metatypes", &m.id), m.id.clone()))
         .collect();
     let (method, level, priorities) = match &character.creation {
@@ -93,6 +94,7 @@ pub(super) fn overview(
                 .child(rule_options(rules, character, cx)),
         );
     }
+    page = page.children(allowed_books(rules, character, cx));
     // Karma and the report assume valid references.
     if !check.is_empty() {
         return page.child(messages("Errors", &check, cx.theme().danger));
@@ -261,6 +263,34 @@ fn rule_options(
         );
     }
     list
+}
+
+/// One checkbox per original book besides Core; translations follow their original.
+fn allowed_books(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Option<Div> {
+    let books: Vec<_> = rules
+        .books
+        .iter()
+        .filter(|b| b.translation_of.is_none() && b.id != CORE_BOOK)
+        .collect();
+    if books.is_empty() {
+        return None;
+    }
+    let mut section = div()
+        .v_flex()
+        .gap_1()
+        .child(div().font_semibold().child("Allowed books"));
+    for book in books {
+        let id = book.id.clone();
+        let on = character.rules.books.contains(&id);
+        let toggle = checkbox(format!("book-{id}"), on, cx, move |c, on| {
+            c.rules.books.retain(|b| *b != id);
+            if on {
+                c.rules.books.push(id.clone());
+            }
+        });
+        section = section.child(toggle.label(book.name.clone()));
+    }
+    Some(section)
 }
 
 const AS_WRITTEN: &str = "As written";

@@ -40,7 +40,11 @@ pub(super) fn skills(
         // A rated group stays visible so it can be lowered; creation_report flags it.
         if rating == 0
             && !(character.group_available(rules, &id)
-                && members.iter().all(|m| character.skill_available(rules, m)))
+                && allowed(rules, character, "skill-groups", &id)
+                && members.iter().all(|m| {
+                    character.skill_available(rules, m)
+                        && allowed(rules, character, "skills", &m.id)
+                }))
         {
             continue;
         }
@@ -97,7 +101,8 @@ pub(super) fn skills(
             .iter()
             .filter(|s| s.category == category)
             .filter(|s| {
-                character.skill_available(rules, s) || character.skills.iter().any(|p| p.id == s.id)
+                (character.skill_available(rules, s) && allowed(rules, character, "skills", &s.id))
+                    || character.skills.iter().any(|p| p.id == s.id)
             })
             .collect();
         if shown.is_empty() {

@@ -46,16 +46,14 @@ pub(super) fn knowledge(
             )));
         let mut native = cell(100.0);
         if k.kind == KnowledgeKind::Language {
-            let entity = cx.entity();
             native = native.child(
-                Checkbox::new(SharedString::from(format!("knowledge-{i}-native")))
-                    .checked(k.native)
-                    .disabled(!k.native && natives_full)
-                    .on_click(move |&on, _, cx| {
-                        entity.update(cx, |this, cx| {
-                            this.edit(cx, |c| edit_knowledge(c, i, |k| k.native = on))
-                        })
-                    }),
+                checkbox(
+                    format!("knowledge-{i}-native"),
+                    k.native,
+                    cx,
+                    move |c, on| edit_knowledge(c, i, |k| k.native = on),
+                )
+                .disabled(!k.native && natives_full),
             );
         }
         row = row.child(native);

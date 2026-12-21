@@ -12,6 +12,7 @@ pub(super) fn magic_type_menu(
             rules
                 .magic_types
                 .iter()
+                .filter(|t| allowed(rules, character, "magic-types", &t.id))
                 .map(|t| (name(&t.id), Some(t.id.clone()))),
         )
         .map(|(label, id)| {
@@ -62,7 +63,11 @@ pub(super) fn magic(
     }
     // Listed while set on another type too, so the report's warning can be cleared.
     if character.follows_tradition(rules) || magic.tradition.is_some() {
-        let ids = rules.traditions.iter().map(|t| &*t.id);
+        let ids = rules
+            .traditions
+            .iter()
+            .filter(|t| allowed(rules, character, "traditions", &t.id))
+            .map(|t| &*t.id);
         let current = magic.tradition.as_deref();
         let tradition = none_select(
             "tradition",
@@ -135,11 +140,13 @@ pub(super) fn magic(
     page = page.children(free_skills(rules, character, Attribute::Magic, cx));
     for (titles, available, learned, list) in lists {
         if available || !learned.is_empty() {
-            page = page.child(formulae(rules, titles, available, learned, list, cx));
+            page = page.child(formulae(
+                rules, character, titles, available, learned, list, cx,
+            ));
         }
     }
     if rituals || !magic.rituals.is_empty() {
-        page = page.child(ritual_list(rules, rituals, &magic.rituals, cx));
+        page = page.child(ritual_list(rules, character, rituals, &magic.rituals, cx));
     }
     if matches!(magic.kind.as_str(), ADEPT | MYSTIC_ADEPT) || !magic.powers.is_empty() {
         page = page.child(power_list(rules, character, &magic.powers, cx));
@@ -159,7 +166,11 @@ fn mentor(
     if pick.is_none() && character.magic_attribute(rules) != Some(Attribute::Magic) {
         return list;
     }
-    let ids = rules.mentor_spirits.iter().map(|m| &*m.id);
+    let ids = rules
+        .mentor_spirits
+        .iter()
+        .filter(|m| allowed(rules, character, "mentor-spirits", &m.id))
+        .map(|m| &*m.id);
     let current = pick.and_then(|p| p.mentor.as_deref());
     let select_mentor = none_select(
         "mentor",
@@ -230,6 +241,7 @@ fn mentor(
             .skills
             .iter()
             .filter(|s| !s.specific && mentor.is_some_and(|m| mentor_offers_skill(m, s)))
+            .filter(|s| allowed(rules, character, "skills", &s.id))
             .map(|s| &*s.id);
         let current = pick.skill.as_deref();
         let skill = none_select(
@@ -412,6 +424,9 @@ fn power_node(
             this.edit(cx, |c| add_power(c, pick, per_level))
         })
     };
+    if !allowed(rules, character, "adept-powers", &power.id) {
+        return None;
+    }
     let label = name("adept-powers", &power.id);
     let item = |label: String, pick: PowerPick| keep(&pick).then(|| Node::Item(label, add(pick)));
     let choices: Vec<(String, PowerPick)> = match power.choice {
@@ -442,7 +457,7 @@ fn power_node(
         Some(PowerChoice::Skill) => rules
             .skills
             .iter()
-            .filter(|s| power_allows_skill(power, s))
+            .filter(|s| power_allows_skill(power, s) && allowed(rules, character, "skills", &s.id))
             .flat_map(|s| {
                 let details: Vec<_> = if s.specific {
                     character
@@ -541,6 +556,7 @@ pub(super) fn free_skills(
         .iter()
         .filter(|s| {
             character.free_skill_allowed(rules, &s.id)
+                && allowed(rules, character, "skills", &s.id)
                 && (!s.specific || character.skills.iter().filter(|p| p.id == s.id).count() == 1)
         })
         .map(|s| {
@@ -575,6 +591,7 @@ const SPELL_CATEGORIES: [SpellCategory; 5] = [
 /// Learned spells or preparations; each version of a spell is learned on its own.
 fn formulae(
     rules: &Rules,
+    character: &Character,
     (title, add_label): (&'static str, &'static str),
     available: bool,
     learned: &[Formula],
@@ -611,7 +628,7 @@ fn formulae(
             let spells: Vec<Node> = rules
                 .spells
                 .iter()
-                .filter(|s| s.category == category)
+                .filter(|s| s.category == category && allowed(rules, character, "spells", &s.id))
                 .filter_map(|s| {
                     let label = name(&s.id);
                     let known = |a: Option<Attribute>| {
@@ -670,6 +687,7 @@ fn learn(c: &mut Character, list: FormulaList, formula: Formula) {
 
 fn ritual_list(
     rules: &Rules,
+    character: &Character,
     available: bool,
     learned: &[RitualPick],
     cx: &mut Context<Persona>,
@@ -693,6 +711,7 @@ fn ritual_list(
         .rituals
         .iter()
         .filter(|r| available && !learned.iter().any(|p| p.id == r.id))
+        .filter(|r| allowed(rules, character, "rituals", &r.id))
         .map(|r| (name(&r.id), r.id.clone()))
         .collect();
     if !candidates.is_empty() {

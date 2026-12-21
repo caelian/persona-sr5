@@ -28,8 +28,8 @@ use persona_sr5_core::character::{
     SkillPick, mentor_grants, mentor_offers_skill, power_allows_skill,
 };
 use persona_sr5_core::rules::{
-    AdeptPower, Attribute, AttributeKind, Limit, MatrixAttribute, PowerChoice, Rules, Skill,
-    SkillCategory, SpellCategory, SpellVersion, Test,
+    AdeptPower, Attribute, AttributeKind, CORE_BOOK, Limit, MatrixAttribute, PowerChoice, Rules,
+    Skill, SkillCategory, SpellCategory, SpellVersion, Test,
 };
 
 mod attributes;
