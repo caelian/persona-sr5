@@ -1,4 +1,6 @@
 use super::*;
+use crate::character::Level;
+use std::path::Path;
 
 const DATA: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data");
 

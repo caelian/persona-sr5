@@ -1,0 +1,298 @@
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Serialize};
+
+use super::{Effect, Requirement, SkillSet};
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Book {
+    pub id: String,
+    pub code: String,
+    pub name: String,
+    pub language: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Metatype {
+    pub id: String,
+    /// Meters added to the Run rate per hit on a Sprint test.
+    #[serde(rename = "sprint-per-hit")]
+    pub sprint_per_hit: u8,
+    pub attributes: MetatypeAttributes,
+    #[serde(default)]
+    pub effects: Vec<Effect>,
+    /// Has rules effects that `effects` does not (fully) express yet.
+    #[serde(default)]
+    pub unmodelled: bool,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MetatypeAttributes {
+    pub body: Range,
+    pub agility: Range,
+    pub reaction: Range,
+    pub strength: Range,
+    pub willpower: Range,
+    pub logic: Range,
+    pub intuition: Range,
+    pub charisma: Range,
+    pub edge: Range,
+}
+
+impl MetatypeAttributes {
+    /// `None` for Magic and Resonance, which no metatype rates.
+    pub fn get(&self, attribute: Attribute) -> Option<&Range> {
+        Some(match attribute {
+            Attribute::Body => &self.body,
+            Attribute::Agility => &self.agility,
+            Attribute::Reaction => &self.reaction,
+            Attribute::Strength => &self.strength,
+            Attribute::Willpower => &self.willpower,
+            Attribute::Logic => &self.logic,
+            Attribute::Intuition => &self.intuition,
+            Attribute::Charisma => &self.charisma,
+            Attribute::Edge => &self.edge,
+            Attribute::Magic | Attribute::Resonance => return None,
+        })
+    }
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MagicType {
+    pub id: String,
+    /// Magic or Resonance.
+    pub attribute: Attribute,
+    /// Skill groups of which the character picks one; empty = no aspect.
+    #[serde(default)]
+    pub aspects: Vec<String>,
+}
+
+/// Natural minimum and maximum; augmented limits are derived.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Range {
+    pub min: u8,
+    pub max: u8,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SkillGroup {
+    pub id: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Skill {
+    pub id: String,
+    pub category: SkillCategory,
+    pub attribute: Attribute,
+    pub group: Option<String>,
+    pub defaultable: bool,
+    /// Taken once per weapon or vehicle; each pick names it in `detail`.
+    #[serde(default)]
+    pub specific: bool,
+    #[serde(default)]
+    pub specializations: Vec<String>,
+    /// Who may take the skill at all; absent = everyone.
+    pub requires: Option<Requirement>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Quality {
+    pub id: String,
+    pub kind: QualityKind,
+    /// Absent, like `ratings` and `karma_parts`, for qualities that can only be granted.
+    pub karma: Option<u16>,
+    /// Karma for rating 1, 2, ...; replaces `karma` for rated qualities.
+    #[serde(default)]
+    pub ratings: Vec<u16>,
+    /// Part name -> its options in book order; one option per part, added up.
+    /// Replaces `karma` for compound costs.
+    #[serde(default, rename = "karma-parts")]
+    pub karma_parts: BTreeMap<String, Vec<PartOption>>,
+    #[serde(default)]
+    pub effects: Vec<Effect>,
+    pub requires: Option<Requirement>,
+    /// May be picked more than once, with a different `detail` each time.
+    #[serde(default)]
+    pub repeatable: bool,
+    /// The lowest rating the chosen skill may have.
+    #[serde(rename = "skill-min")]
+    pub skill_min: Option<u8>,
+    /// Has rules effects that `effects` does not (fully) express yet.
+    #[serde(default)]
+    pub unmodelled: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Attribute {
+    Body,
+    Agility,
+    Reaction,
+    Strength,
+    Willpower,
+    Logic,
+    Intuition,
+    Charisma,
+    Edge,
+    Magic,
+    Resonance,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SkillCategory {
+    Combat,
+    Physical,
+    Social,
+    Magical,
+    Resonance,
+    Technical,
+    Vehicle,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum QualityKind {
+    Positive,
+    Negative,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PartOption {
+    pub id: String,
+    pub karma: u16,
+}
+
+/// A situation a conditional dice bonus applies in; its wording is in the texts.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Condition {
+    pub id: String,
+}
+
+/// Core p.237, GRW p.234.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MatrixAction {
+    pub id: String,
+    /// Absent for actions without a test.
+    pub test: Option<MatrixTest>,
+}
+
+/// Core p.283, GRW p.281.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Spell {
+    pub id: String,
+    pub category: SpellCategory,
+    /// Set when each version is learned as its own spell.
+    pub version: Option<SpellVersion>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SpellCategory {
+    Combat,
+    Detection,
+    Health,
+    Illusion,
+    Manipulation,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SpellVersion {
+    /// One per Physical or Mental attribute.
+    Attribute,
+    /// One per named target, e.g. a life form.
+    Detail,
+}
+
+/// Core p.297, GRW p.296.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Ritual {
+    pub id: String,
+}
+
+/// Core p.308, GRW p.308. Costs are in Power Points; exactly one is set.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "kebab-case")]
+pub struct AdeptPower {
+    pub id: String,
+    /// Bought once.
+    pub cost: Option<f64>,
+    /// For each level, up to Magic.
+    pub per_level: Option<f64>,
+    /// Total cost of each level.
+    #[serde(default)]
+    pub levels: Vec<f64>,
+    pub choice: Option<PowerChoice>,
+    /// For a `skill` choice: the skills it may name, minus `except`.
+    #[serde(default)]
+    pub skills: Vec<SkillSet>,
+    #[serde(default)]
+    pub except: Vec<String>,
+    /// `chosen` refers to the pick's `skill` or `limit`.
+    #[serde(default)]
+    pub effects: Vec<Effect>,
+    /// Has rules effects the data does not express yet.
+    #[serde(default)]
+    pub unmodelled: bool,
+}
+
+/// What an adept power is bought for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum PowerChoice {
+    /// A Physical attribute.
+    Attribute,
+    Skill,
+    Limit,
+    /// Free text, e.g. a sense.
+    Detail,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MatrixTest {
+    pub skill: String,
+    pub attribute: Attribute,
+    pub limit: MatrixAttribute,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum MatrixAttribute {
+    Attack,
+    Sleaze,
+    DataProcessing,
+    Firewall,
+}
+
+/// Language-specific text for one entry.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Text {
+    pub name: String,
+    pub source: Source,
+    /// Specialization id to display name; skills only.
+    #[serde(default)]
+    pub specializations: BTreeMap<String, String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Source {
+    pub book: String,
+    pub page: Option<u16>,
+}

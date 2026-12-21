@@ -1,0 +1,692 @@
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
+use std::{fmt, fs, io};
+
+use serde::de::DeserializeOwned;
+
+use super::*;
+use crate::character::{Level, Priority};
+
+/// A defect in the data; `file` is relative to the data directory.
+#[derive(Debug)]
+pub struct LoadError {
+    pub file: String,
+    pub id: Option<String>,
+    pub message: String,
+}
+
+impl LoadError {
+    fn new(file: &str, id: Option<&str>, message: impl Into<String>) -> Self {
+        Self {
+            file: file.to_owned(),
+            id: id.map(str::to_owned),
+            message: message.into(),
+        }
+    }
+}
+
+impl fmt::Display for LoadError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match &self.id {
+            Some(id) => write!(f, "{}: {id}: {}", self.file, self.message),
+            None => write!(f, "{}: {}", self.file, self.message),
+        }
+    }
+}
+
+pub(super) const POINT_BUY: &str = "build/point-buy.toml";
+pub(super) const CREATION: &str = "build/creation.toml";
+pub(super) const PRIORITY: &str = "build/priority.toml";
+
+const CATEGORIES: [&str; 10] = [
+    "metatypes",
+    "magic-types",
+    "skill-groups",
+    "skills",
+    "qualities",
+    "conditions",
+    "matrix-actions",
+    "spells",
+    "rituals",
+    "adept-powers",
+];
+
+/// (category, id) -> specialization ids.
+type Index<'a> = BTreeMap<(&'a str, &'a str), &'a [String]>;
+
+impl Rules {
+    pub fn members<'a>(&'a self, group: &'a str) -> impl Iterator<Item = &'a Skill> {
+        self.skills
+            .iter()
+            .filter(move |s| s.group.as_deref() == Some(group))
+    }
+
+    pub fn load(dir: &Path) -> Result<Rules, Vec<LoadError>> {
+        let mut files = BTreeMap::new();
+        read_tree(dir, "", &mut files).map_err(|e| {
+            vec![LoadError::new(
+                &dir.display().to_string(),
+                None,
+                e.to_string(),
+            )]
+        })?;
+        Self::from_files(files)
+    }
+
+    /// `files` maps paths relative to the data directory, `/`-separated, to contents.
+    pub(super) fn from_files(mut files: BTreeMap<String, String>) -> Result<Rules, Vec<LoadError>> {
+        let mut errors = Vec::new();
+        let mut rules = Rules {
+            books: list(&mut files, "books.toml", "book", &mut errors),
+            metatypes: list(&mut files, "metatypes.toml", "metatype", &mut errors),
+            magic_types: list(&mut files, "magic-types.toml", "magic-type", &mut errors),
+            skill_groups: list(&mut files, "skill-groups.toml", "skill-group", &mut errors),
+            skills: list(&mut files, "skills.toml", "skill", &mut errors),
+            qualities: list(&mut files, "qualities.toml", "quality", &mut errors),
+            conditions: list(&mut files, "conditions.toml", "condition", &mut errors),
+            matrix_actions: list(
+                &mut files,
+                "matrix-actions.toml",
+                "matrix-action",
+                &mut errors,
+            ),
+            spells: list(&mut files, "spells.toml", "spell", &mut errors),
+            rituals: list(&mut files, "rituals.toml", "ritual", &mut errors),
+            adept_powers: list(&mut files, "adept-powers.toml", "adept-power", &mut errors),
+            point_buy: table(&mut files, POINT_BUY, &mut errors),
+            creation: table(&mut files, CREATION, &mut errors),
+            priority: table(&mut files, PRIORITY, &mut errors),
+            texts: BTreeMap::new(),
+        };
+        for (file, content) in &files {
+            let text_file = match file.split('/').collect::<Vec<_>>()[..] {
+                ["lang", lang, name] => name
+                    .strip_suffix(".toml")
+                    .filter(|c| CATEGORIES.contains(c))
+                    .map(|c| (lang, c)),
+                _ => None,
+            };
+            let Some((lang, category)) = text_file else {
+                errors.push(LoadError::new(file, None, "unknown file"));
+                continue;
+            };
+            let categories = rules.texts.entry(lang.to_owned()).or_default();
+            match toml::from_str(content) {
+                Ok(entries) => {
+                    categories.insert(category.to_owned(), entries);
+                }
+                Err(e) => errors.push(LoadError::new(file, None, e.to_string())),
+            }
+        }
+        rules.check(&mut errors);
+        if errors.is_empty() {
+            Ok(rules)
+        } else {
+            Err(errors)
+        }
+    }
+
+    /// Entries and specializations without text in `lang`; English must have none.
+    pub fn missing_text(&self, lang: &str) -> Vec<LoadError> {
+        let texts = self.texts.get(lang);
+        let mut missing = Vec::new();
+        for ((category, id), specializations) in self.index() {
+            let file = format!("lang/{lang}/{category}.toml");
+            match texts.and_then(|t| t.get(category)).and_then(|t| t.get(id)) {
+                None => missing.push(LoadError::new(&file, Some(id), "missing text")),
+                Some(text) => {
+                    for s in specializations {
+                        if !text.specializations.contains_key(s) {
+                            let message = format!("missing specialization `{s}`");
+                            missing.push(LoadError::new(&file, Some(id), message));
+                        }
+                    }
+                }
+            }
+        }
+        missing
+    }
+
+    /// Text for an entry in `lang`, else in English.
+    pub fn text(&self, lang: &str, category: &str, id: &str) -> Option<&Text> {
+        [lang, "en"]
+            .into_iter()
+            .find_map(|lang| self.texts.get(lang)?.get(category)?.get(id))
+    }
+
+    fn index(&self) -> Index<'_> {
+        let none: &[String] = &[];
+        let metatypes = self.metatypes.iter().map(|m| (("metatypes", &*m.id), none));
+        let magic_types = self
+            .magic_types
+            .iter()
+            .map(|m| (("magic-types", &*m.id), none));
+        let groups = self
+            .skill_groups
+            .iter()
+            .map(|g| (("skill-groups", &*g.id), none));
+        let skills = self
+            .skills
+            .iter()
+            .map(|s| (("skills", &*s.id), &*s.specializations));
+        let qualities = self.qualities.iter().map(|q| (("qualities", &*q.id), none));
+        let conditions = self
+            .conditions
+            .iter()
+            .map(|c| (("conditions", &*c.id), none));
+        let matrix_actions = self
+            .matrix_actions
+            .iter()
+            .map(|a| (("matrix-actions", &*a.id), none));
+        let spells = self.spells.iter().map(|s| (("spells", &*s.id), none));
+        let rituals = self.rituals.iter().map(|r| (("rituals", &*r.id), none));
+        let adept_powers = self
+            .adept_powers
+            .iter()
+            .map(|p| (("adept-powers", &*p.id), none));
+        metatypes
+            .chain(magic_types)
+            .chain(groups)
+            .chain(skills)
+            .chain(qualities)
+            .chain(conditions)
+            .chain(matrix_actions)
+            .chain(spells)
+            .chain(rituals)
+            .chain(adept_powers)
+            .collect()
+    }
+
+    fn check(&self, errors: &mut Vec<LoadError>) {
+        for book in &self.books {
+            if !self.texts.contains_key(&book.language) {
+                let message = format!("language `{0}` has no lang/{0} directory", book.language);
+                errors.push(LoadError::new("books.toml", Some(&book.id), message));
+            }
+        }
+        if self.texts.contains_key("en") {
+            errors.extend(self.missing_text("en"));
+        } else {
+            errors.push(LoadError::new(
+                "lang/en",
+                None,
+                "English texts are required",
+            ));
+        }
+
+        let index = self.index();
+        for skill in &self.skills {
+            let mut problems = Vec::new();
+            if let Some(group) = &skill.group {
+                require(&index, "skill-groups", group, &mut problems);
+            }
+            if let Some(requires) = &skill.requires {
+                requirement_problems(requires, &index, &mut problems);
+            }
+            report(errors, "skills.toml", &skill.id, problems);
+        }
+        for action in &self.matrix_actions {
+            let mut problems = Vec::new();
+            if let Some(test) = &action.test {
+                require(&index, "skills", &test.skill, &mut problems);
+            }
+            report(errors, "matrix-actions.toml", &action.id, problems);
+        }
+        for power in &self.adept_powers {
+            let costs = [
+                power.cost.is_some(),
+                power.per_level.is_some(),
+                !power.levels.is_empty(),
+            ];
+            let mut problems = Vec::new();
+            if costs.iter().filter(|&&set| set).count() != 1 {
+                problems.push("needs exactly one of `cost`, `per-level`, `levels`".to_owned());
+            }
+            // ponytail: quarters add up exactly in f64; a cost in thirds would need an exact type.
+            let costs = power
+                .cost
+                .iter()
+                .chain(&power.per_level)
+                .chain(&power.levels);
+            if costs
+                .into_iter()
+                .any(|&c| c <= 0.0 || (c * 4.0).fract() != 0.0)
+            {
+                problems.push("costs are positive multiples of 0.25 Power Points".to_owned());
+            }
+            if (power.choice == Some(PowerChoice::Skill)) == power.skills.is_empty() {
+                problems.push("`skills` goes with a `skill` choice, and only there".to_owned());
+            }
+            for set in &power.skills {
+                if matches!(set, SkillSet::Group(SkillRef::Chosen)) {
+                    problems.push("a power cannot use the `chosen` group".to_owned());
+                }
+                skill_set_problems(Some(set), &index, &mut problems);
+            }
+            for id in &power.except {
+                require(&index, "skills", id, &mut problems);
+            }
+            effect_problems(&power.effects, false, 0, None, true, &index, &mut problems);
+            let choice = power.choice;
+            if chooses_skill(&power.effects) && choice != Some(PowerChoice::Skill) {
+                problems.push("the `chosen` skill needs a `skill` choice".to_owned());
+            }
+            if chooses_limit(&power.effects) && choice != Some(PowerChoice::Limit) {
+                problems.push("the `chosen` limit needs a `limit` choice".to_owned());
+            }
+            if chooses_group(&power.effects) || chooses_matrix_action(&power.effects) {
+                problems.push("a power cannot use the `chosen` group or Matrix action".to_owned());
+            }
+            report(errors, "adept-powers.toml", &power.id, problems);
+        }
+        let metatypes = self
+            .metatypes
+            .iter()
+            .map(|m| ("metatypes.toml", &m.id, &m.effects, None, 0, None));
+        let qualities = self.qualities.iter().map(|q| {
+            let requires = q.requires.as_ref();
+            (
+                "qualities.toml",
+                &q.id,
+                &q.effects,
+                requires,
+                q.ratings.len(),
+                Some(&q.karma_parts),
+            )
+        });
+        for (file, id, effects, requires, ratings, parts) in metatypes.chain(qualities) {
+            let mut problems = Vec::new();
+            effect_problems(effects, false, ratings, parts, false, &index, &mut problems);
+            // Only a quality pick can name the skill.
+            if parts.is_none() && chooses_skill(effects) {
+                problems.push("a metatype cannot use the `chosen` skill".to_owned());
+            }
+            if parts.is_none() && chooses_group(effects) {
+                problems.push("a metatype cannot use the `chosen` group".to_owned());
+            }
+            if parts.is_none() && chooses_matrix_action(effects) {
+                problems.push("a metatype cannot use the `chosen` Matrix action".to_owned());
+            }
+            if let Some(requires) = requires {
+                requirement_problems(requires, &index, &mut problems);
+            }
+            report(errors, file, id, problems);
+        }
+        for q in &self.qualities {
+            let mut problems = Vec::new();
+            let costs = [
+                q.karma.is_some(),
+                !q.ratings.is_empty(),
+                !q.karma_parts.is_empty(),
+            ];
+            if costs.iter().filter(|&&set| set).count() > 1 {
+                problems.push("sets more than one of `karma`, `ratings`, `karma-parts`".to_owned());
+            }
+            for (part, options) in &q.karma_parts {
+                if options.is_empty() {
+                    problems.push(format!("karma part `{part}` has no options"));
+                }
+                let mut seen = BTreeSet::new();
+                for option in options.iter().filter(|o| !seen.insert(&o.id)) {
+                    problems.push(format!("karma part `{part}` lists `{}` twice", option.id));
+                }
+            }
+            report(errors, "qualities.toml", &q.id, problems);
+        }
+        for id in self.point_buy.metatype_karma.keys() {
+            let mut problems = Vec::new();
+            require(&index, "metatypes", id, &mut problems);
+            report(errors, POINT_BUY, id, problems);
+        }
+        for m in &self.metatypes {
+            if !self.point_buy.metatype_karma.contains_key(&m.id) {
+                errors.push(LoadError::new(
+                    POINT_BUY,
+                    Some(&m.id),
+                    "no `metatype-karma`",
+                ));
+            }
+            if !self
+                .priority
+                .values()
+                .any(|row| row.special_attribute_points.contains_key(&m.id))
+            {
+                errors.push(LoadError::new(PRIORITY, Some(&m.id), "at no priority"));
+            }
+        }
+        for id in self.point_buy.magic_type_karma.keys() {
+            let mut problems = Vec::new();
+            require(&index, "magic-types", id, &mut problems);
+            report(errors, POINT_BUY, id, problems);
+        }
+        for m in &self.magic_types {
+            if !self.point_buy.magic_type_karma.contains_key(&m.id) {
+                errors.push(LoadError::new(
+                    POINT_BUY,
+                    Some(&m.id),
+                    "no `magic-type-karma`",
+                ));
+            }
+            if !matches!(m.attribute, Attribute::Magic | Attribute::Resonance) {
+                errors.push(LoadError::new(
+                    "magic-types.toml",
+                    Some(&m.id),
+                    "`attribute` is not magic or resonance",
+                ));
+            }
+            let mut problems = Vec::new();
+            for group in &m.aspects {
+                require(&index, "skill-groups", group, &mut problems);
+            }
+            report(errors, "magic-types.toml", &m.id, problems);
+            if !self
+                .priority
+                .values()
+                .any(|row| row.magic.contains_key(&m.id))
+            {
+                errors.push(LoadError::new(PRIORITY, Some(&m.id), "at no priority"));
+            }
+        }
+        for letter in [
+            Priority::A,
+            Priority::B,
+            Priority::C,
+            Priority::D,
+            Priority::E,
+        ] {
+            match self.priority.get(&letter) {
+                None => errors.push(LoadError::new(PRIORITY, None, format!("no `{letter:?}`"))),
+                Some(row) => {
+                    for id in row.special_attribute_points.keys() {
+                        let mut problems = Vec::new();
+                        require(&index, "metatypes", id, &mut problems);
+                        report(errors, PRIORITY, id, problems);
+                    }
+                    for (id, option) in &row.magic {
+                        let mut problems = Vec::new();
+                        require(&index, "magic-types", id, &mut problems);
+                        let choices = [&option.free_skills, &option.free_skill_groups];
+                        for choice in choices.into_iter().flatten() {
+                            for group in &choice.groups {
+                                require(&index, "skill-groups", group, &mut problems);
+                            }
+                            if choice.category.is_some() && !choice.groups.is_empty() {
+                                problems.push("sets both `category` and `groups`".to_owned());
+                            }
+                        }
+                        report(errors, PRIORITY, id, problems);
+                    }
+                }
+            }
+        }
+        for level in [Level::Street, Level::Standard, Level::Prime] {
+            if !self.creation.level.contains_key(&level) {
+                let message = format!("no `level.{}`", format!("{level:?}").to_lowercase());
+                errors.push(LoadError::new(CREATION, None, message));
+            }
+        }
+
+        for (lang, categories) in &self.texts {
+            for (category, entries) in categories {
+                let file = format!("lang/{lang}/{category}.toml");
+                for (id, text) in entries {
+                    let mut problems = Vec::new();
+                    match index.get(&(category.as_str(), id.as_str())) {
+                        None => problems.push(format!("`{id}` not found in {category}")),
+                        Some(specializations) => {
+                            for s in text.specializations.keys() {
+                                if !specializations.contains(s) {
+                                    problems.push(format!("unknown specialization `{s}`"));
+                                }
+                            }
+                        }
+                    }
+                    let book = &text.source.book;
+                    match self.books.iter().find(|b| b.id == *book) {
+                        None => problems.push(format!("unknown book `{book}`")),
+                        Some(b) if b.language != *lang => {
+                            problems.push(format!("book `{book}` is in `{}`", b.language));
+                        }
+                        Some(_) => {}
+                    }
+                    report(errors, &file, id, problems);
+                }
+            }
+        }
+    }
+}
+
+fn report(errors: &mut Vec<LoadError>, file: &str, id: &str, problems: Vec<String>) {
+    errors.extend(
+        problems
+            .into_iter()
+            .map(|p| LoadError::new(file, Some(id), p)),
+    );
+}
+
+fn require(index: &Index, category: &str, id: &str, problems: &mut Vec<String>) {
+    if !index.contains_key(&(category, id)) {
+        problems.push(format!("`{id}` not found in {category}"));
+    }
+}
+
+/// `ratings` is the entry's rating count, 0 when it has none.
+fn effect_problems(
+    effects: &[Effect],
+    in_choose: bool,
+    ratings: usize,
+    parts: Option<&BTreeMap<String, Vec<PartOption>>>,
+    power: bool,
+    index: &Index,
+    problems: &mut Vec<String>,
+) {
+    for effect in effects {
+        let (by, pool, when) = match effect {
+            Effect::Modify { by, .. } => (Some(by), None, None),
+            Effect::Dice { pool, by, when } => (Some(by), pool.as_ref(), when.as_ref()),
+            Effect::Threshold { pool, by, when } | Effect::Glitch { pool, by, when } => {
+                (Some(by), Some(pool), when.as_ref())
+            }
+            Effect::Grant { .. }
+            | Effect::Choose { .. }
+            | Effect::Unaware(_)
+            | Effect::ForbidSkills(_)
+            | Effect::ForbidGroups(_)
+            | Effect::Cost { .. } => (None, None, None),
+        };
+        match by {
+            Some(Amount::PerRating(by)) if by.len() != ratings => problems.push(match ratings {
+                0 => "a value per rating needs `ratings`".to_owned(),
+                n => format!("{} values for {n} ratings", by.len()),
+            }),
+            Some(Amount::PerPart(by)) => amount_part_problems(by, parts, problems),
+            Some(Amount::PerLevel { .. }) if !power => {
+                problems.push("a value per level is for adept powers".to_owned())
+            }
+            _ => {}
+        }
+        match pool {
+            Some(PoolTarget::Skill(SkillRef::Id(id))) => require(index, "skills", id, problems),
+            Some(PoolTarget::MatrixAction(SkillRef::Id(id))) => {
+                require(index, "matrix-actions", id, problems)
+            }
+            _ => {}
+        }
+        if let Some(id) = when {
+            require(index, "conditions", id, problems);
+        }
+        match effect {
+            Effect::Grant { .. } | Effect::Choose { .. } if power => {
+                problems.push("a power cannot `grant` or `choose`".to_owned())
+            }
+            Effect::Grant { quality } => require(index, "qualities", quality, problems),
+            Effect::Modify {
+                stat: Stat::SkillMax(SkillRef::Id(id)),
+                ..
+            } => require(index, "skills", id, problems),
+            Effect::Modify {
+                stat: Stat::AttributeMax(AttributeRef::Chosen),
+                ..
+            } if !in_choose => problems.push("`chosen` outside `choose`".to_owned()),
+            Effect::Choose { attribute, then } => {
+                if attribute.is_empty() {
+                    problems.push("`choose` lists no attributes".to_owned());
+                }
+                effect_problems(then, true, ratings, parts, power, index, problems);
+            }
+            Effect::Dice {
+                pool: None,
+                when: None,
+                ..
+            } => problems.push("`dice` needs a `pool` or a `when`".to_owned()),
+            Effect::Modify { .. }
+            | Effect::Dice { .. }
+            | Effect::Threshold { .. }
+            | Effect::Glitch { .. }
+            | Effect::Unaware(_)
+            | Effect::ForbidSkills(_)
+            | Effect::ForbidGroups(_)
+            | Effect::Cost { .. } => {}
+        }
+        skill_set_problems(effect.skill_set(), index, problems);
+    }
+}
+
+fn skill_set_problems(set: Option<&SkillSet>, index: &Index, problems: &mut Vec<String>) {
+    match set {
+        Some(SkillSet::Group(SkillRef::Id(id))) => require(index, "skill-groups", id, problems),
+        Some(SkillSet::Skill(id)) => require(index, "skills", id, problems),
+        _ => {}
+    }
+}
+
+fn amount_part_problems(
+    by: &BTreeMap<String, BTreeMap<String, i32>>,
+    parts: Option<&BTreeMap<String, Vec<PartOption>>>,
+    problems: &mut Vec<String>,
+) {
+    if by.len() != 1 {
+        problems.push("a value per option names exactly one karma part".to_owned());
+    }
+    for (part, values) in by {
+        let Some(options) = parts.and_then(|parts| parts.get(part)) else {
+            problems.push(format!("`{part}` is not a karma part"));
+            continue;
+        };
+        for option in values.keys() {
+            if !options.iter().any(|o| o.id == *option) {
+                problems.push(format!("karma part `{part}` has no option `{option}`"));
+            }
+        }
+    }
+}
+
+fn requirement_problems(requirement: &Requirement, index: &Index, problems: &mut Vec<String>) {
+    match requirement {
+        Requirement::All(all) | Requirement::Any(all) => {
+            for r in all {
+                requirement_problems(r, index, problems);
+            }
+        }
+        Requirement::Not(r) => requirement_problems(r, index, problems),
+        Requirement::Quality(id) => require(index, "qualities", id, problems),
+        Requirement::Metatype(id) => require(index, "metatypes", id, problems),
+        Requirement::MagicType(id) => require(index, "magic-types", id, problems),
+        Requirement::Aspect(id) => require(index, "skill-groups", id, problems),
+        Requirement::AdeptPower(id) => require(index, "adept-powers", id, problems),
+        Requirement::Magic => {}
+    }
+}
+
+pub(super) trait HasId {
+    fn id(&self) -> &str;
+}
+
+macro_rules! has_id {
+    ($($t:ty),*) => {
+        $(impl HasId for $t {
+            fn id(&self) -> &str {
+                &self.id
+            }
+        })*
+    };
+}
+
+has_id!(
+    Book,
+    Metatype,
+    MagicType,
+    SkillGroup,
+    Skill,
+    Quality,
+    Condition,
+    MatrixAction,
+    Spell,
+    Ritual,
+    AdeptPower
+);
+
+/// Parses `file`, which must hold only `[[key]]` tables with unique ids.
+fn list<T: DeserializeOwned + HasId>(
+    files: &mut BTreeMap<String, String>,
+    file: &str,
+    key: &str,
+    errors: &mut Vec<LoadError>,
+) -> Vec<T> {
+    let Some(content) = files.remove(file) else {
+        errors.push(LoadError::new(file, None, "missing file"));
+        return Vec::new();
+    };
+    let mut tables: BTreeMap<String, Vec<T>> = match toml::from_str(&content) {
+        Ok(tables) => tables,
+        Err(e) => {
+            errors.push(LoadError::new(file, None, e.to_string()));
+            return Vec::new();
+        }
+    };
+    let entries = tables.remove(key).unwrap_or_default();
+    for other in tables.keys() {
+        let message = format!("unexpected `[[{other}]]`, expected `[[{key}]]`");
+        errors.push(LoadError::new(file, None, message));
+    }
+    let mut seen = BTreeSet::new();
+    for entry in &entries {
+        if !seen.insert(entry.id()) {
+            errors.push(LoadError::new(file, Some(entry.id()), "duplicate id"));
+        }
+    }
+    entries
+}
+
+/// Parses `file`, which holds a single table.
+fn table<T: DeserializeOwned + Default>(
+    files: &mut BTreeMap<String, String>,
+    file: &str,
+    errors: &mut Vec<LoadError>,
+) -> T {
+    let Some(content) = files.remove(file) else {
+        errors.push(LoadError::new(file, None, "missing file"));
+        return T::default();
+    };
+    toml::from_str(&content).unwrap_or_else(|e| {
+        errors.push(LoadError::new(file, None, e.to_string()));
+        T::default()
+    })
+}
+
+pub(super) fn read_tree(
+    dir: &Path,
+    prefix: &str,
+    files: &mut BTreeMap<String, String>,
+) -> io::Result<()> {
+    for entry in fs::read_dir(dir)? {
+        let entry = entry?;
+        let name = format!("{prefix}{}", entry.file_name().to_string_lossy());
+        if entry.file_type()?.is_dir() {
+            read_tree(&entry.path(), &format!("{name}/"), files)?;
+        } else {
+            files.insert(name, fs::read_to_string(entry.path())?);
+        }
+    }
+    Ok(())
+}

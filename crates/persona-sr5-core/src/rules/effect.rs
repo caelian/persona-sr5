@@ -1,0 +1,325 @@
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Serialize};
+
+use super::{Attribute, SkillCategory};
+use crate::character::KnowledgeKind;
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Effect {
+    Grant {
+        quality: String,
+    },
+    Modify {
+        stat: Stat,
+        by: Amount,
+    },
+    /// The character picks one attribute; `then` applies to it via `"chosen"`.
+    Choose {
+        attribute: Vec<Attribute>,
+        then: Vec<Effect>,
+    },
+    /// Dice added to every pool of `pool`; with `when`, only under that condition.
+    /// Without `pool`, it applies to whatever test the condition describes.
+    Dice {
+        pool: Option<PoolTarget>,
+        by: Amount,
+        when: Option<String>,
+    },
+    /// Added to the test's threshold; negative makes it easier.
+    Threshold {
+        pool: PoolTarget,
+        by: Amount,
+        when: Option<String>,
+    },
+    /// Added to the number of 1s that glitch the test; negative glitches sooner.
+    Glitch {
+        pool: PoolTarget,
+        by: Amount,
+        when: Option<String>,
+    },
+    /// Skills in the set without a rating can't be defaulted ("unaware", Core p.131,
+    /// GRW p.131).
+    Unaware(SkillSet),
+    /// Skills in the set can't have a rating.
+    ForbidSkills(SkillSet),
+    /// Skill groups with a member in the set can't be learned.
+    ForbidGroups(SkillSet),
+    /// Ranks in the set cost `factor` times the Karma, and so does a group with a
+    /// member in it. The flags extend it to the skill points for ranks and to the
+    /// Karma for specializations.
+    Cost {
+        skills: SkillSet,
+        factor: u8,
+        #[serde(default, rename = "skill-points")]
+        skill_points: bool,
+        #[serde(default)]
+        specializations: bool,
+    },
+}
+
+impl Effect {
+    pub fn skill_set(&self) -> Option<&SkillSet> {
+        match self {
+            Effect::Unaware(set)
+            | Effect::ForbidSkills(set)
+            | Effect::ForbidGroups(set)
+            | Effect::Cost { skills: set, .. } => Some(set),
+            _ => None,
+        }
+    }
+}
+
+/// The skills an effect covers.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SkillSet {
+    /// The members of a skill group: an id, or the pick's `group`.
+    Group(SkillRef),
+    /// The active skills of a category.
+    Category(SkillCategory),
+    /// Knowledge skills of these kinds.
+    Knowledge(Vec<KnowledgeKind>),
+    Skill(String),
+}
+
+/// A fixed amount, one value per quality rating, one per option of a karma part, or
+/// one per adept power level.
+#[derive(Debug, Deserialize)]
+#[serde(untagged)]
+pub enum Amount {
+    Flat(i32),
+    PerRating(Vec<i32>),
+    PerLevel {
+        #[serde(rename = "per-level")]
+        per_level: i32,
+    },
+    /// Karma part -> option -> value; a single part, options left out are 0.
+    PerPart(BTreeMap<String, BTreeMap<String, i32>>),
+}
+
+impl Amount {
+    /// The value at the pick's rating and karma part options; a granted quality has
+    /// neither and takes the first rating's value.
+    pub fn at(&self, rating: Option<u8>, parts: &BTreeMap<String, String>) -> i32 {
+        match self {
+            Amount::Flat(by) => *by,
+            Amount::PerLevel { per_level } => *per_level,
+            Amount::PerRating(by) => {
+                let index = usize::from(rating.unwrap_or(1).max(1)) - 1;
+                by.get(index).or(by.last()).copied().unwrap_or(0)
+            }
+            Amount::PerPart(by) => by
+                .iter()
+                .find_map(|(part, values)| values.get(parts.get(part)?))
+                .copied()
+                .unwrap_or(0),
+        }
+    }
+
+    /// The value at an adept power's level; a power without levels counts as level 1.
+    pub fn at_level(&self, level: Option<u8>) -> i32 {
+        match self {
+            Amount::PerLevel { per_level } => per_level * i32::from(level.unwrap_or(1)),
+            _ => self.at(None, &BTreeMap::new()),
+        }
+    }
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum PoolTarget {
+    Skill(SkillRef),
+    /// Every pool that uses the attribute.
+    Attribute(Attribute),
+    /// Every pool that uses an attribute of the kind.
+    Attributes(AttributeKind),
+    /// Every pool of a skill in the category.
+    Category(SkillCategory),
+    Test(Test),
+    MatrixAction(SkillRef),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum AttributeKind {
+    /// Core p.51-52, GRW p.53.
+    Physical,
+}
+
+impl AttributeKind {
+    pub fn attributes(self) -> &'static [Attribute] {
+        match self {
+            AttributeKind::Physical => &[
+                Attribute::Body,
+                Attribute::Agility,
+                Attribute::Reaction,
+                Attribute::Strength,
+            ],
+        }
+    }
+}
+
+/// Tests with a fixed formula.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Test {
+    /// Core p.152, GRW p.152.
+    Composure,
+    JudgeIntentions,
+    Memory,
+    /// Body + armor (Core p.168, GRW p.171).
+    DamageResistance,
+    /// Body + Willpower + protective gear (Core p.409, GRW p.411).
+    ToxinResistance,
+    /// Reaction + Intuition, threshold 3 (Core p.192, GRW p.192).
+    Surprise,
+    /// Reaction + Intuition (Core p.173, GRW p.159).
+    Defense,
+    /// Agility + Body (4) after a stressful encounter, for Unsteady Hands
+    /// (Core p.87, GRW p.91).
+    UnsteadyHands,
+}
+
+impl Test {
+    /// The formula's attributes; `Character::test_pool` adds armor and gear.
+    pub fn attributes(self) -> &'static [Attribute] {
+        match self {
+            Test::Composure => &[Attribute::Charisma, Attribute::Willpower],
+            Test::JudgeIntentions => &[Attribute::Charisma, Attribute::Intuition],
+            Test::Memory => &[Attribute::Logic, Attribute::Willpower],
+            Test::DamageResistance => &[Attribute::Body],
+            Test::ToxinResistance => &[Attribute::Body, Attribute::Willpower],
+            Test::Surprise | Test::Defense => &[Attribute::Reaction, Attribute::Intuition],
+            Test::UnsteadyHands => &[Attribute::Agility, Attribute::Body],
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Stat {
+    AttributeMax(AttributeRef),
+    /// Free native languages at creation.
+    NativeLanguages,
+    /// Damage Overflow boxes (Core p.101).
+    Overflow,
+    BiofeedbackFiltering,
+    Reach,
+    Armor,
+    /// Boxes of damage per -1 wound modifier (Core p.169).
+    WoundInterval,
+    /// Damage boxes not counted for wound modifiers.
+    WoundBoxesIgnored,
+    /// Core p.368, GRW p.371; never below 0.
+    Notoriety,
+    Limit(LimitRef),
+    /// The highest rating at creation.
+    SkillMax(SkillRef),
+}
+
+/// A skill id, or the one the pick names in `skill` or `knowledge`; in a
+/// `SkillSet`, a skill group id or the pick's `group`; as a Matrix action target, an
+/// action id or the pick's `matrix-action`.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SkillRef {
+    Chosen,
+    #[serde(untagged)]
+    Id(String),
+}
+
+/// Whether a quality pick has to name a skill group.
+pub fn chooses_group(effects: &[Effect]) -> bool {
+    effects
+        .iter()
+        .any(|e| matches!(e.skill_set(), Some(SkillSet::Group(SkillRef::Chosen))))
+}
+
+/// Whether a quality pick has to name a Matrix action.
+pub fn chooses_matrix_action(effects: &[Effect]) -> bool {
+    effects.iter().any(|e| {
+        matches!(
+            e,
+            Effect::Dice {
+                pool: Some(PoolTarget::MatrixAction(SkillRef::Chosen)),
+                ..
+            }
+        )
+    })
+}
+
+/// Whether a pick has to name a skill.
+pub fn chooses_skill(effects: &[Effect]) -> bool {
+    effects.iter().any(|e| match e {
+        Effect::Modify {
+            stat: Stat::SkillMax(SkillRef::Chosen),
+            ..
+        }
+        | Effect::Dice {
+            pool: Some(PoolTarget::Skill(SkillRef::Chosen)),
+            ..
+        } => true,
+        Effect::Threshold { pool, .. } | Effect::Glitch { pool, .. } => {
+            matches!(pool, PoolTarget::Skill(SkillRef::Chosen))
+        }
+        Effect::Choose { then, .. } => chooses_skill(then),
+        _ => false,
+    })
+}
+
+/// Whether a pick has to name a limit.
+pub fn chooses_limit(effects: &[Effect]) -> bool {
+    effects.iter().any(|e| match e {
+        Effect::Modify {
+            stat: Stat::Limit(LimitRef::Chosen),
+            ..
+        } => true,
+        Effect::Choose { then, .. } => chooses_limit(then),
+        _ => false,
+    })
+}
+
+/// An inherent limit, or the pick's `limits` share for each.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum LimitRef {
+    Chosen,
+    #[serde(untagged)]
+    Fixed(Limit),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Limit {
+    Physical,
+    Mental,
+    Social,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum AttributeRef {
+    Chosen,
+    #[serde(untagged)]
+    Fixed(Attribute),
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Requirement {
+    All(Vec<Requirement>),
+    Any(Vec<Requirement>),
+    Not(Box<Requirement>),
+    Quality(String),
+    Metatype(String),
+    /// A magic user, written `"magic"`: a magic type with the Magic attribute,
+    /// whatever the current rating. Technomancers have a magic type but only
+    /// Resonance.
+    Magic,
+    MagicType(String),
+    /// The aspected magician's skill group.
+    Aspect(String),
+    AdeptPower(String),
+}
