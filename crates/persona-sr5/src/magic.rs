@@ -76,10 +76,6 @@ pub(super) fn magic(
         );
         list = list.item("Power Points bought", points.into_any_element(), 1);
     }
-    let option = character.magic_option(rules);
-    if let Some(o) = option.filter(|o| o.complex_forms > 0) {
-        list = list.item("Free complex forms", o.complex_forms.to_string(), 1);
-    }
     // Ruling (user): each list needs the skill that uses it; learned ones stay
     // listed after a type change so they can be removed.
     let available = |skill: &str| character.skill_id_available(rules, skill);
@@ -116,9 +112,7 @@ pub(super) fn magic(
         }
     }
     let mut page = div().v_flex().gap_4().child(list);
-    if let Some(choice) = option.and_then(|o| o.free_skills.as_ref()) {
-        page = page.child(free_skills(rules, character, magic, choice, cx));
-    }
+    page = page.children(free_skills(rules, character, Attribute::Magic, cx));
     for (titles, available, learned, list) in lists {
         if available || !learned.is_empty() {
             page = page.child(formulae(rules, titles, available, learned, list, cx));
@@ -302,14 +296,19 @@ fn add_power(c: &mut Character, pick: PowerPick) {
     }
 }
 
-/// The magic option's free skills, with Add and Remove.
+/// The magic option's free skills, with Add and Remove, in the tab of the
+/// type's special `attribute`.
 pub(super) fn free_skills(
     rules: &Rules,
     character: &Character,
-    magic: &Magic,
-    choice: &FreeChoice,
+    attribute: Attribute,
     cx: &mut Context<Persona>,
-) -> Div {
+) -> Option<Div> {
+    if magic_start(rules, character)?.0 != attribute {
+        return None;
+    }
+    let magic = character.magic.as_ref()?;
+    let choice = character.magic_option(rules)?.free_skills.as_ref()?;
     let name = |category: &str, id: &str| display_name(rules, category, id);
     let mut section = div()
         .v_flex()
@@ -349,7 +348,7 @@ pub(super) fn free_skills(
             move |c, (id, rating)| add_free_skill(c, id, rating, free),
         )));
     }
-    section
+    Some(section)
 }
 
 type FormulaList = fn(&mut Magic) -> &mut Vec<Formula>;

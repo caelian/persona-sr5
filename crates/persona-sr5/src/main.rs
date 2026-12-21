@@ -27,8 +27,8 @@ use persona_sr5_core::character::{
     RitualPick, SkillKey, SkillPick, power_allows_skill,
 };
 use persona_sr5_core::rules::{
-    Attribute, AttributeKind, FreeChoice, Limit, PowerChoice, Rules, Skill, SkillCategory,
-    SpellCategory, SpellVersion, Test,
+    Attribute, AttributeKind, Limit, PowerChoice, Rules, Skill, SkillCategory, SpellCategory,
+    SpellVersion, Test,
 };
 
 mod attributes;
@@ -36,6 +36,7 @@ mod contacts;
 mod knowledge;
 mod magic;
 mod overview;
+mod resonance;
 mod skills;
 mod widgets;
 
@@ -44,6 +45,7 @@ use contacts::*;
 use knowledge::*;
 use magic::*;
 use overview::*;
+use resonance::*;
 use skills::*;
 use widgets::*;
 
@@ -73,6 +75,7 @@ enum Tab {
     Skills,
     Contacts,
     Magic,
+    Resonance,
 }
 
 impl Persona {
@@ -302,20 +305,37 @@ impl Render for Persona {
                 if character.check(rules).is_empty() {
                     status = Some(status_line(rules, character));
                 }
-                let shown = [
-                    Tab::Overview,
-                    Tab::Attributes,
-                    Tab::Skills,
-                    Tab::Contacts,
-                    Tab::Magic,
-                ];
+                // A list learned under another type keeps its tab so it can be removed.
+                let attribute = magic_start(rules, character).map(|(a, _)| a);
+                let picks = character.magic.as_ref();
+                let leftover = |f: fn(&Magic) -> bool| picks.is_some_and(f);
+                let mut shown = vec![Tab::Overview, Tab::Attributes, Tab::Skills, Tab::Contacts];
+                if attribute == Some(Attribute::Magic)
+                    || leftover(|m| {
+                        !m.spells.is_empty()
+                            || !m.preparations.is_empty()
+                            || !m.rituals.is_empty()
+                            || !m.powers.is_empty()
+                            || m.power_points.is_some()
+                    })
+                {
+                    shown.push(Tab::Magic);
+                }
+                if attribute == Some(Attribute::Resonance)
+                    || leftover(|m| !m.complex_forms.is_empty())
+                {
+                    shown.push(Tab::Resonance);
+                }
+                if !shown.contains(&self.tab) {
+                    self.tab = Tab::Overview;
+                }
                 let tabs = TabBar::new("tabs")
                     .selected_index(shown.iter().position(|&t| t == self.tab).unwrap_or(0))
+                    .children(shown.iter().map(|t| format!("{t:?}")))
                     .on_click(cx.listener(move |this, i: &usize, _, cx| {
                         this.tab = shown[*i];
                         cx.notify();
-                    }))
-                    .children(shown.map(|t| format!("{t:?}")));
+                    }));
                 let page = match self.tab {
                     Tab::Overview => overview(rules, character, &self.name, cx).into_any_element(),
                     Tab::Attributes => attributes(rules, character, cx).into_any_element(),
@@ -326,6 +346,7 @@ impl Render for Persona {
                         contacts(rules, character, &self.contact_names, cx).into_any_element()
                     }
                     Tab::Magic => magic(rules, character, cx).into_any_element(),
+                    Tab::Resonance => resonance(rules, character, cx).into_any_element(),
                 };
                 div()
                     .v_flex()
