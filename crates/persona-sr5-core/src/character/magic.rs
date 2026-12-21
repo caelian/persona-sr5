@@ -1,17 +1,24 @@
 use super::*;
 
 impl Character {
+    /// The magic type's special attribute; `None` if mundane or the type is
+    /// unknown.
+    pub fn magic_attribute(&self, rules: &Rules) -> Option<Attribute> {
+        let magic = self.magic.as_ref()?;
+        let kind = rules.magic_types.iter().find(|t| t.id == magic.kind)?;
+        Some(kind.attribute)
+    }
+
     /// The magic type's attribute and the rating it starts with: the Priority
     /// option's, or the point-buy one. `None` if mundane, or the type is unknown
     /// or not available at the magic priority.
     pub fn magic_start(&self, rules: &Rules) -> Option<(Attribute, u8)> {
-        let magic = self.magic.as_ref()?;
-        let kind = rules.magic_types.iter().find(|t| t.id == magic.kind)?;
+        let attribute = self.magic_attribute(rules)?;
         let start = match &self.creation {
             Creation::PointBuy { .. } => rules.point_buy.magic_type_rating,
             _ => self.magic_option(rules)?.rating,
         };
-        Some((kind.attribute, start))
+        Some((attribute, start))
     }
 
     /// Spells, preparations and rituals learned.

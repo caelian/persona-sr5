@@ -306,7 +306,7 @@ impl Render for Persona {
                     status = Some(status_line(rules, character));
                 }
                 // A list learned under another type keeps its tab so it can be removed.
-                let attribute = magic_start(rules, character).map(|(a, _)| a);
+                let attribute = character.magic_attribute(rules);
                 let picks = character.magic.as_ref();
                 let leftover = |f: fn(&Magic) -> bool| picks.is_some_and(f);
                 let mut shown = vec![Tab::Overview, Tab::Attributes, Tab::Skills, Tab::Contacts];

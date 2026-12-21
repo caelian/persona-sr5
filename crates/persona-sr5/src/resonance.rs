@@ -27,7 +27,7 @@ pub(super) fn resonance(
         1,
     );
     // Learned forms stay listed after a type change so they can be removed.
-    let available = magic_start(rules, character).map(|(a, _)| a) == Some(Attribute::Resonance);
+    let available = character.magic_attribute(rules) == Some(Attribute::Resonance);
     div()
         .v_flex()
         .gap_4()

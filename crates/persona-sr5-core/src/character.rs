@@ -58,11 +58,7 @@ impl Character {
             Requirement::Not(r) => !self.meets(rules, r),
             Requirement::Quality(id) => self.qualities.iter().any(|q| q.id == *id),
             Requirement::Metatype(id) => self.metatype == *id,
-            Requirement::Magic => self
-                .magic
-                .as_ref()
-                .and_then(|m| rules.magic_types.iter().find(|t| t.id == m.kind))
-                .is_some_and(|t| t.attribute == Attribute::Magic),
+            Requirement::Magic => self.magic_attribute(rules) == Some(Attribute::Magic),
             Requirement::MagicType(id) => self.magic.as_ref().is_some_and(|m| m.kind == *id),
             Requirement::Aspect(id) => self
                 .magic

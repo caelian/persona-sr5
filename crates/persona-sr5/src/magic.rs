@@ -304,7 +304,7 @@ pub(super) fn free_skills(
     attribute: Attribute,
     cx: &mut Context<Persona>,
 ) -> Option<Div> {
-    if magic_start(rules, character)?.0 != attribute {
+    if character.magic_attribute(rules)? != attribute {
         return None;
     }
     let magic = character.magic.as_ref()?;
@@ -553,12 +553,11 @@ fn set_magic_type(rules: &Rules, c: &mut Character, kind: Option<String>) {
 /// The magic type's special attribute and starting rating. A type the magic
 /// priority doesn't offer has no start, so it takes point-buy's; the report says so.
 pub(super) fn magic_start(rules: &Rules, c: &Character) -> Option<(Attribute, u8)> {
-    let kind = c.magic.as_ref()?;
-    let kind = rules.magic_types.iter().find(|t| t.id == kind.kind)?;
+    let attribute = c.magic_attribute(rules)?;
     let start = c
         .magic_start(rules)
         .map_or(rules.point_buy.magic_type_rating, |(_, s)| s);
-    Some((kind.attribute, start))
+    Some((attribute, start))
 }
 
 /// Applies a change of magic type, aspect, magic priority or method and keeps

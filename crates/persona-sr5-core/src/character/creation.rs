@@ -253,11 +253,7 @@ impl Character {
             }
 
             let forms = magic.complex_forms.len();
-            let resonant = rules
-                .magic_types
-                .iter()
-                .any(|t| t.id == magic.kind && t.attribute == Attribute::Resonance);
-            if forms > 0 && !resonant {
+            if forms > 0 && self.magic_attribute(rules) != Some(Attribute::Resonance) {
                 errors.push(format!("complex forms: not available to {who}"));
             }
             let (free, max) = self.complex_form_limits(rules);
