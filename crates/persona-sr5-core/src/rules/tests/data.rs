@@ -1,0 +1,218 @@
+use super::*;
+
+#[test]
+fn adept_power_needs_one_cost() {
+    for (cost, message) in [
+        ("", "needs exactly one of `cost`, `per-level`, `levels`"),
+        (
+            "cost = 2\nper-level = 1\n",
+            "needs exactly one of `cost`, `per-level`, `levels`",
+        ),
+        (
+            "cost = 0.3\n",
+            "costs are positive multiples of 0.25 Power Points",
+        ),
+        (
+            "levels = [1, 0]\n",
+            "costs are positive multiples of 0.25 Power Points",
+        ),
+    ] {
+        let mut files = data();
+        append(
+            &mut files,
+            "adept-powers.toml",
+            &format!("[[adept-power]]\nid = \"nah\"\n{cost}"),
+        );
+        append(
+            &mut files,
+            "lang/en/adept-powers.toml",
+            "[nah]\nname = \"Nah\"\nsource = { book = \"sr5\" }\n",
+        );
+        assert_error(files, "adept-powers.toml", Some("nah"), message);
+    }
+}
+
+#[test]
+fn adept_power_skills() {
+    let cases = [
+        (
+            "choice = \"skill\"",
+            "`skills` goes with a `skill` choice, and only there",
+        ),
+        (
+            "skills = [{ category = \"combat\" }]",
+            "`skills` goes with a `skill` choice, and only there",
+        ),
+        (
+            "choice = \"skill\"\nskills = [{ skill = \"no-skill\" }]",
+            "`no-skill` not found in skills",
+        ),
+        (
+            "choice = \"skill\"\nskills = [{ group = \"chosen\" }]",
+            "a power cannot use the `chosen` group",
+        ),
+        (
+            "choice = \"skill\"\nskills = [{ category = \"combat\" }]\nexcept = [\"no-skill\"]",
+            "`no-skill` not found in skills",
+        ),
+    ];
+    for (fields, message) in cases {
+        let mut files = data();
+        append(
+            &mut files,
+            "adept-powers.toml",
+            &format!("[[adept-power]]\nid = \"nah\"\ncost = 1\n{fields}\n"),
+        );
+        append(
+            &mut files,
+            "lang/en/adept-powers.toml",
+            "[nah]\nname = \"Nah\"\nsource = { book = \"sr5\" }\n",
+        );
+        assert_error(files, "adept-powers.toml", Some("nah"), message);
+    }
+}
+
+#[test]
+fn matrix_action_with_unknown_skill() {
+    let mut files = data();
+    append(
+        &mut files,
+        "matrix-actions.toml",
+        "[[matrix-action]]\nid = \"nah\"\n\
+         test = { skill = \"nope\", attribute = \"logic\", limit = \"attack\" }\n",
+    );
+    append(
+        &mut files,
+        "lang/en/matrix-actions.toml",
+        "[nah]\nname = \"Nah\"\nsource = { book = \"sr5\" }\n",
+    );
+    assert_error(
+        files,
+        "matrix-actions.toml",
+        Some("nah"),
+        "`nope` not found in skills",
+    );
+}
+
+#[test]
+fn unknown_skill_group() {
+    let mut files = data();
+    let text = files["skills.toml"].replace("\"engineering\"", "\"nope\"");
+    files.insert("skills.toml".into(), text);
+    assert_error(
+        files,
+        "skills.toml",
+        Some("aeronautics-mechanic"),
+        "`nope` not found in skill-groups",
+    );
+}
+
+#[test]
+fn skill_requires_unknown_ids() {
+    for (from, to, id, category) in [
+        (
+            "type = \"technomancer\"",
+            "type = \"nope\"",
+            "compiling",
+            "magic-types",
+        ),
+        (
+            "aspect = \"sorcery\"",
+            "aspect = \"nope\"",
+            "counterspelling",
+            "skill-groups",
+        ),
+        (
+            "adept-power = \"astral-perception\"",
+            "adept-power = \"nope\"",
+            "assensing",
+            "adept-powers",
+        ),
+    ] {
+        let mut files = data();
+        let text = files["skills.toml"].replacen(from, to, 1);
+        files.insert("skills.toml".into(), text);
+        let message = format!("`nope` not found in {category}");
+        assert_error(files, "skills.toml", Some(id), &message);
+    }
+}
+
+#[test]
+fn karma_and_ratings() {
+    let mut files = data();
+    append(&mut files, "qualities.toml", QUALITY);
+    append(
+        &mut files,
+        "qualities.toml",
+        "karma = 4\nratings = [4, 8]\n",
+    );
+    assert_error(
+        files,
+        "qualities.toml",
+        Some("x"),
+        "sets more than one of `karma`, `ratings`, `karma-parts`",
+    );
+}
+
+#[test]
+fn ratings_and_karma_parts() {
+    let mut files = data();
+    append(&mut files, "qualities.toml", QUALITY);
+    append(
+        &mut files,
+        "qualities.toml",
+        "ratings = [4, 8]\nkarma-parts.size = [{ id = \"small\", karma = 2 }]\n",
+    );
+    assert_error(
+        files,
+        "qualities.toml",
+        Some("x"),
+        "sets more than one of `karma`, `ratings`, `karma-parts`",
+    );
+}
+
+#[test]
+fn empty_karma_part() {
+    let mut files = data();
+    append(&mut files, "qualities.toml", QUALITY);
+    append(&mut files, "qualities.toml", "karma-parts.size = []\n");
+    assert_error(
+        files,
+        "qualities.toml",
+        Some("x"),
+        "karma part `size` has no options",
+    );
+}
+
+#[test]
+fn duplicate_karma_part_option() {
+    let mut files = data();
+    append(&mut files, "qualities.toml", QUALITY);
+    append(
+        &mut files,
+        "qualities.toml",
+        "karma-parts.size = [{ id = \"small\", karma = 2 }, { id = \"small\", karma = 3 }]\n",
+    );
+    assert_error(
+        files,
+        "qualities.toml",
+        Some("x"),
+        "karma part `size` lists `small` twice",
+    );
+}
+
+#[test]
+fn unknown_specialization() {
+    let mut files = data();
+    let text = files["lang/de/skills.toml"].replace(
+        "[aeronautics-mechanic.specializations]\n",
+        "[aeronautics-mechanic.specializations]\nnope = \"X\"\n",
+    );
+    files.insert("lang/de/skills.toml".into(), text);
+    assert_error(
+        files,
+        "lang/de/skills.toml",
+        Some("aeronautics-mechanic"),
+        "unknown specialization `nope`",
+    );
+}

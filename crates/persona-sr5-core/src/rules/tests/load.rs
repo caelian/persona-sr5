@@ -1,0 +1,305 @@
+use super::*;
+
+#[test]
+fn data_loads() {
+    let rules = Rules::load(Path::new(DATA)).unwrap_or_else(|e| panic!("{e:#?}"));
+    assert!(rules.missing_text("de").is_empty());
+
+    let elf = find(&rules.metatypes, "elf");
+    assert_eq!(
+        (elf.attributes.charisma.min, elf.attributes.charisma.max),
+        (3, 8)
+    );
+    assert!(matches!(&elf.effects[0], Effect::Grant { quality } if quality == "low-light-vision"));
+    assert!(!elf.unmodelled);
+    let troll = find(&rules.metatypes, "troll");
+    assert_eq!(
+        (troll.attributes.body.min, troll.attributes.body.max),
+        (5, 10)
+    );
+    assert!(troll.unmodelled);
+    assert!(find(&rules.qualities, "weak-immune-system").unmodelled);
+
+    let skill = find(&rules.skills, "aeronautics-mechanic");
+    assert_eq!(skill.attribute, Attribute::Logic);
+    assert_eq!(skill.group.as_deref(), Some("engineering"));
+
+    let exceptional = find(&rules.qualities, "exceptional-attribute");
+    let Effect::Choose { attribute, then } = &exceptional.effects[0] else {
+        panic!("expected choose");
+    };
+    assert!(!attribute.contains(&Attribute::Edge));
+    assert!(matches!(
+        then[0],
+        Effect::Modify {
+            stat: Stat::AttributeMax(AttributeRef::Chosen),
+            by: Amount::Flat(1)
+        }
+    ));
+    let lucky = find(&rules.qualities, "lucky");
+    assert!(matches!(
+        lucky.effects[0],
+        Effect::Modify {
+            stat: Stat::AttributeMax(AttributeRef::Fixed(Attribute::Edge)),
+            by: Amount::Flat(1)
+        }
+    ));
+    assert!(matches!(&lucky.requires, Some(Requirement::Not(_))));
+
+    let aero = &rules.texts["en"]["skills"]["aeronautics-mechanic"];
+    assert_eq!(aero.specializations["lta"], "LTA (blimp)");
+
+    let point_buy = &rules.point_buy;
+    assert_eq!(point_buy.starting_karma, 800);
+    assert_eq!(point_buy.gear_karma_max, 225);
+    assert_eq!(
+        ["human", "elf", "dwarf", "ork", "troll"].map(|id| point_buy.metatype_karma[id]),
+        [0, 40, 50, 50, 90]
+    );
+    let technomancer = find(&rules.magic_types, "technomancer");
+    assert_eq!(technomancer.attribute, Attribute::Resonance);
+    assert_eq!(point_buy.magic_type_karma["mystic-adept"], 35);
+    assert_eq!(point_buy.magic_type_rating, 1);
+    let aspects = &find(&rules.magic_types, "aspected-magician").aspects;
+    assert_eq!(aspects, &["sorcery", "conjuring", "enchanting"]);
+    assert_eq!(rules.creation.magic_max, 6);
+    let aspected = &rules.texts["de"]["magic-types"]["aspected-magician"];
+    assert_eq!(aspected.name, "Aspektzauberer");
+    assert_eq!(rules.creation.active_skill_max, 6);
+    assert_eq!(
+        rules.creation.level[&Level::Prime].contact_karma_per_charisma,
+        6
+    );
+    let c = &rules.priority[&Priority::C];
+    assert_eq!((c.sum_to_ten_cost, c.skill_points), (2, 28));
+    assert_eq!(c.special_attribute_points["elf"], 3);
+    assert!(!c.special_attribute_points.contains_key("troll"));
+    let technomancer = |letter| {
+        let t = &rules.priority[&letter].magic["technomancer"];
+        let skills = t.free_skills.as_ref().unwrap();
+        (t.rating, skills.count, skills.rating, t.complex_forms)
+    };
+    assert_eq!(technomancer(Priority::A), (6, 3, 5, 7));
+    assert_eq!(technomancer(Priority::B), (4, 3, 4, 4));
+    assert_eq!(technomancer(Priority::C), (3, 3, 2, 3));
+    let adept = &rules.priority[&Priority::B].magic["adept"];
+    let free = adept.free_skills.as_ref().unwrap();
+    assert_eq!((adept.rating, free.count, free.rating), (6, 1, 4));
+    assert!(free.category.is_none() && free.groups.is_empty());
+    let d = &rules.priority[&Priority::D].magic;
+    assert_eq!(d["adept"].rating, 2);
+    assert!(d["adept"].free_skills.is_none());
+    assert!(!d.contains_key("magician"));
+    assert!(rules.priority[&Priority::E].magic.is_empty());
+    assert_eq!(rules.creation.contact_karma_max, 7);
+
+    let action = find(&rules.matrix_actions, "matrix-perception");
+    let test = action.test.as_ref().unwrap();
+    assert_eq!(
+        (&*test.skill, test.attribute, test.limit),
+        (
+            "computer",
+            Attribute::Intuition,
+            MatrixAttribute::DataProcessing
+        )
+    );
+    assert!(find(&rules.matrix_actions, "grid-hop").test.is_none());
+    let de = &rules.texts["de"]["matrix-actions"]["control-device"];
+    assert_eq!(de.name, "Gerät steuern");
+
+    let increase = find(&rules.spells, "increase-attribute");
+    assert_eq!(
+        (increase.category, increase.version),
+        (SpellCategory::Health, Some(SpellVersion::Attribute))
+    );
+    assert_eq!(find(&rules.spells, "fireball").version, None);
+    assert_eq!(
+        rules.texts["de"]["rituals"]["watcher"].source.page,
+        Some(297)
+    );
+
+    let reflexes = find(&rules.adept_powers, "improved-reflexes");
+    assert_eq!(reflexes.levels, [1.5, 2.5, 3.5]);
+    let ability = find(&rules.adept_powers, "improved-ability");
+    assert_eq!(
+        (ability.per_level, ability.choice),
+        (Some(0.5), Some(PowerChoice::Skill))
+    );
+    assert_eq!(
+        find(&rules.adept_powers, "astral-perception").cost,
+        Some(1.0)
+    );
+    let de = &rules.texts["de"]["adept-powers"]["improved-ability"];
+    assert_eq!(de.source.page, Some(311));
+}
+
+#[test]
+fn missing_text_reports_partial_language() {
+    let mut files = data();
+    files.remove("lang/de/qualities.toml");
+    let rules = Rules::from_files(files).unwrap();
+    let missing = rules.missing_text("de");
+    assert_eq!(missing.len(), rules.qualities.len());
+    assert!(missing.iter().all(|e| e.file == "lang/de/qualities.toml"));
+}
+
+#[test]
+fn text_falls_back_to_english() {
+    let mut files = data();
+    files.remove("lang/de/qualities.toml");
+    let rules = Rules::from_files(files).unwrap();
+    let name = |category, id| rules.text("de", category, id).map(|t| t.name.as_str());
+    assert_eq!(name("metatypes", "dwarf"), Some("Zwerg"));
+    assert_eq!(name("qualities", "ambidextrous"), Some("Ambidextrous"));
+    assert_eq!(name("qualities", "no-such-quality"), None);
+}
+
+#[test]
+fn invalid_toml() {
+    let mut files = data();
+    append(&mut files, "skills.toml", "garbage\n");
+    assert_error(files, "skills.toml", None, "expected");
+}
+
+#[test]
+fn unknown_field() {
+    let mut files = data();
+    append(&mut files, "skill-groups.toml", "name = \"X\"\n");
+    assert_error(files, "skill-groups.toml", None, "unknown field");
+}
+
+#[test]
+fn wrong_top_level_key() {
+    let mut files = data();
+    files.insert(
+        "skill-groups.toml".into(),
+        "[[skill-groups]]\nid = \"engineering\"\n".into(),
+    );
+    assert_error(
+        files,
+        "skill-groups.toml",
+        None,
+        "unexpected `[[skill-groups]]`",
+    );
+}
+
+#[test]
+fn missing_file() {
+    let mut files = data();
+    files.remove("books.toml");
+    assert_error(files, "books.toml", None, "missing file");
+}
+
+#[test]
+fn unknown_file() {
+    let mut files = data();
+    files.insert("lang/de/gear.toml".into(), String::new());
+    assert_error(files, "lang/de/gear.toml", None, "unknown file");
+}
+
+#[test]
+fn duplicate_id() {
+    let mut files = data();
+    append(
+        &mut files,
+        "skill-groups.toml",
+        "\n[[skill-group]]\nid = \"engineering\"\n",
+    );
+    assert_error(
+        files,
+        "skill-groups.toml",
+        Some("engineering"),
+        "duplicate id",
+    );
+}
+
+#[test]
+fn book_language_without_lang_dir() {
+    let mut files = data();
+    let book = "\n[[book]]\nid = \"x\"\ncode = \"X\"\nname = \"X\"\nlanguage = \"fr\"\n";
+    append(&mut files, "books.toml", book);
+    assert_error(files, "books.toml", Some("x"), "no lang/fr directory");
+}
+
+#[test]
+fn english_required() {
+    let mut files = data();
+    files.retain(|file, _| !file.starts_with("lang/en/"));
+    assert_error(files, "lang/en", None, "English texts are required");
+}
+
+#[test]
+fn missing_level() {
+    let mut files = data();
+    let text = files[CREATION]
+        .split("[level.prime]")
+        .next()
+        .unwrap()
+        .to_owned();
+    files.insert(CREATION.into(), text);
+    assert_error(files, CREATION, None, "no `level.prime`");
+}
+
+#[test]
+fn text_for_unknown_id() {
+    let mut files = data();
+    append(
+        &mut files,
+        "lang/de/skills.toml",
+        "\n[nope]\nname = \"X\"\nsource = { book = \"grw\" }\n",
+    );
+    assert_error(
+        files,
+        "lang/de/skills.toml",
+        Some("nope"),
+        "`nope` not found in skills",
+    );
+}
+
+#[test]
+fn text_with_unknown_book() {
+    let mut files = data();
+    let text = files["lang/de/skill-groups.toml"].replace("\"grw\"", "\"xyz\"");
+    files.insert("lang/de/skill-groups.toml".into(), text);
+    assert_error(
+        files,
+        "lang/de/skill-groups.toml",
+        Some("engineering"),
+        "unknown book `xyz`",
+    );
+}
+
+#[test]
+fn text_with_book_in_other_language() {
+    let mut files = data();
+    let text = files["lang/de/skill-groups.toml"].replace("\"grw\"", "\"sr5\"");
+    files.insert("lang/de/skill-groups.toml".into(), text);
+    assert_error(
+        files,
+        "lang/de/skill-groups.toml",
+        Some("engineering"),
+        "book `sr5` is in `en`",
+    );
+}
+
+#[test]
+fn english_incomplete() {
+    let mut files = data();
+    let text = files["lang/en/skills.toml"].replace("lta = \"LTA (blimp)\"\n", "");
+    files.insert("lang/en/skills.toml".into(), text);
+    assert_error(
+        files,
+        "lang/en/skills.toml",
+        Some("aeronautics-mechanic"),
+        "missing specialization `lta`",
+    );
+
+    let mut files = data();
+    files.remove("lang/en/qualities.toml");
+    assert_error(
+        files,
+        "lang/en/qualities.toml",
+        Some("lucky"),
+        "missing text",
+    );
+}

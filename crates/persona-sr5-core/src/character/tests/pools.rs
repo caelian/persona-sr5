@@ -1,0 +1,570 @@
+use super::*;
+
+#[test]
+fn power_effects() {
+    let mut rules = rules();
+    // Bought once: counts as level 1.
+    let astral = rules
+        .adept_powers
+        .iter_mut()
+        .find(|p| p.id == "astral-perception");
+    astral.unwrap().effects.push(Effect::Dice {
+        pool: Some(PoolTarget::Test(Test::Defense)),
+        by: Amount::PerLevel { per_level: 1 },
+        when: None,
+    });
+    let powers = r#"{ id = "improved-ability", skill = "pistols", level = 2 }, { id = "combat-sense", level = 3 }, { id = "astral-perception" }, { id = "improved-potential", limit = "mental", level = 2 }"#;
+    let magic = format!("type = \"adept\"\npower = [{powers}]");
+    let brick = Character::from_toml(&magical(BRICK, &magic, "magic = 6\n")).unwrap();
+    let plain = Character::from_toml(BRICK).unwrap();
+    assert_eq!(brick.check(&rules), Vec::<String>::new());
+    let pistols = |c: &Character| c.dice_pool(&rules, "pistols", None).unwrap().modifier;
+    assert_eq!(pistols(&brick) - pistols(&plain), 2);
+    let defense = brick.test_pool(&rules, Test::Defense);
+    let (rea, int) = (Attribute::Reaction, Attribute::Intuition);
+    let sum = i32::from(brick.attribute(rea) + brick.attribute(int));
+    assert_eq!((defense.base, defense.modifier), (sum, 4));
+    let (after, before) = (brick.derived(&rules), plain.derived(&rules));
+    assert_eq!(after.mental_limit, before.mental_limit + 2);
+    assert_eq!(after.physical_limit, before.physical_limit);
+    let tolerant = format!(
+        "{}\n[[quality]]\nid = \"high-pain-tolerance\"\nrating = 1\n",
+        magical(
+            BRICK,
+            "type = \"adept\"\npower = [{ id = \"pain-resistance\", level = 1 }]",
+            "magic = 6\n"
+        )
+    );
+    let errors = Character::from_toml(&tolerant)
+        .unwrap()
+        .creation_report(&rules)
+        .errors;
+    assert!(errors.contains(&"quality `high-pain-tolerance`: requirements not met".to_owned()));
+}
+
+fn effects<'a>(rules: &'a mut Rules, quality: &str) -> &'a mut Vec<Effect> {
+    &mut rules
+        .qualities
+        .iter_mut()
+        .find(|q| q.id == quality)
+        .unwrap()
+        .effects
+}
+
+#[test]
+fn dice_pool_applies_effects() {
+    let mut rules = rules();
+    let dice = |pool, by, when: Option<&str>| Effect::Dice {
+        pool: Some(pool),
+        by: Amount::Flat(by),
+        when: when.map(str::to_owned),
+    };
+    effects(&mut rules, "allergy").clear();
+    let pistols = || PoolTarget::Skill(SkillRef::Id("pistols".into()));
+    effects(&mut rules, "exceptional-attribute").extend([
+        dice(pistols(), 2, None),
+        dice(PoolTarget::Attribute(Attribute::Agility), 1, None),
+        dice(pistols(), 3, Some("in-darkness")),
+    ]);
+    // Granted by the elf metatype.
+    let perception = PoolTarget::Skill(SkillRef::Id("perception".into()));
+    effects(&mut rules, "low-light-vision").push(dice(perception, 1, None));
+    let kyra = Character::from_toml(PRIORITY).unwrap();
+    let pool = |skill, detail| {
+        kyra.dice_pool(&rules, skill, detail)
+            .map(|p| (p.base, p.modifier, p.conditional))
+    };
+    let darkness = vec![("in-darkness".to_owned(), 3)];
+    assert_eq!(pool("pistols", None), Some((12, 3, darkness)));
+    assert_eq!(pool("perception", None), Some((11, 1, vec![])));
+    // Athletics 2 + Agility 6.
+    assert_eq!(pool("gymnastics", None), Some((8, 1, vec![])));
+    assert_eq!(pool("archery", None), Some((5, 1, vec![])));
+    assert_eq!(
+        pool("exotic-ranged-weapon", Some("Grapple gun")),
+        Some((7, 1, vec![]))
+    );
+    assert_eq!(pool("exotic-ranged-weapon", Some("Bow")), None);
+    assert_eq!(pool("arcana", None), None);
+    assert_eq!(pool("no-such-skill", None), None);
+}
+
+#[test]
+fn test_pool_uses_the_formula() {
+    let mut rules = rules();
+    let dice = |pool| Effect::Dice {
+        pool: Some(pool),
+        by: Amount::Flat(1),
+        when: None,
+    };
+    effects(&mut rules, "exceptional-attribute").extend([
+        dice(PoolTarget::Test(Test::Memory)),
+        dice(PoolTarget::Attribute(Attribute::Charisma)),
+    ]);
+    let kyra = Character::from_toml(PRIORITY).unwrap();
+    let pool = |t| {
+        let p = kyra.test_pool(&rules, t);
+        (p.base, p.modifier)
+    };
+    let sum = |t: Test| {
+        t.attributes()
+            .iter()
+            .map(|a| i32::from(kyra.attribute(*a)))
+            .sum()
+    };
+    assert_eq!(pool(Test::Composure), (sum(Test::Composure), 1));
+    assert_eq!(pool(Test::JudgeIntentions), (sum(Test::JudgeIntentions), 1));
+    assert_eq!(pool(Test::Memory), (sum(Test::Memory), 1));
+}
+
+#[test]
+fn quality_dice() {
+    let mut rules = rules();
+    effects(&mut rules, "allergy").clear();
+    let picks = concat!(
+        "\n[[quality]]\nid = \"catlike\"\n",
+        "\n[[quality]]\nid = \"natural-athlete\"\n",
+        "\n[[quality]]\nid = \"photographic-memory\"\n",
+        "\n[[quality]]\nid = \"toughness\"\n",
+        "\n[[quality]]\nid = \"guts\"\n",
+        "\n[[quality]]\nid = \"magic-resistance\"\nrating = 3\n",
+    );
+    let brick = Character::from_toml(&format!("{BRICK}{picks}")).unwrap();
+    let modifier = |skill| brick.dice_pool(&rules, skill, None).unwrap().modifier;
+    assert_eq!(modifier("sneaking"), 2);
+    assert_eq!(modifier("running"), 2);
+    assert_eq!(modifier("gymnastics"), 2);
+    assert_eq!(modifier("escape-artist"), 0);
+    assert_eq!(brick.test_pool(&rules, Test::Memory).modifier, 2);
+    // Body 7 + troll dermal armor 1, Toughness +1.
+    let damage = brick.test_pool(&rules, Test::DamageResistance);
+    assert_eq!((damage.base, damage.modifier), (8, 1));
+    let mut situational = brick.situational_dice(&rules);
+    situational.sort();
+    let expected = [("resisting-fear", 2), ("resisting-spells", 3)];
+    assert_eq!(situational, expected.map(|(c, n)| (c.to_owned(), n)));
+
+    let dwarf = Character::from_toml(&BRICK.replacen("troll", "dwarf", 1)).unwrap();
+    // Body 7 + Willpower 1, dwarf trait +2.
+    let toxin = dwarf.test_pool(&rules, Test::ToxinResistance);
+    assert_eq!((toxin.base, toxin.modifier), (8, 2));
+    let pathogens = [("resisting-pathogens".to_owned(), 2)];
+    assert_eq!(dwarf.situational_dice(&rules), pathogens);
+}
+
+#[test]
+fn conditional_quality_effects() {
+    let rules = rules();
+    // BRICK has a common, mild allergy.
+    let picks = |severity: &str| {
+        let picks = "\n[[quality]]\nid = \"juryrigger\"\n\n[[quality]]\nid = \"social-stress\"\n";
+        let brick = BRICK.replacen("\"mild\"", &format!("\"{severity}\""), 1);
+        Character::from_toml(&format!("{brick}{picks}")).unwrap()
+    };
+    let pool = |c: &Character, skill| c.dice_pool(&rules, skill, None).unwrap();
+    let exposure = |n| vec![("allergen-exposure".to_owned(), n)];
+    let attack = |n| ("allergen-attack".to_owned(), n);
+
+    let mild = picks("mild");
+    assert_eq!(pool(&mild, "running").conditional, exposure(-2));
+    assert_eq!(pool(&mild, "perception").conditional, vec![]);
+    let surprise = mild.test_pool(&rules, Test::Surprise);
+    assert_eq!(surprise.conditional, exposure(-2));
+    // Agility 1 + Body 7.
+    assert_eq!(mild.test_pool(&rules, Test::UnsteadyHands).base, 8);
+    assert_eq!(mild.situational_dice(&rules), vec![attack(-1)]);
+    let armorer = pool(&mild, "armorer");
+    let juryrigging = Some("juryrigging".to_owned());
+    assert_eq!(armorer.conditional, vec![("juryrigging".to_owned(), 2)]);
+    assert_eq!(armorer.threshold, vec![(juryrigging, -1)]);
+    assert_eq!(pool(&mild, "leadership").glitch, vec![(None, -1)]);
+    assert_eq!(pool(&mild, "negotiation").glitch, vec![]);
+
+    let severe = picks("severe");
+    assert_eq!(pool(&severe, "running").conditional, vec![]);
+    let mut situational = severe.situational_dice(&rules);
+    situational.sort();
+    assert_eq!(situational, [attack(-3), exposure(-4).remove(0)]);
+}
+
+#[test]
+fn karma_part_dice() {
+    let mut rules = rules();
+    effects(&mut rules, "allergy").clear();
+    let brick = |resists: &str, category: &str| {
+        let picks = format!(
+            "\n[[quality]]\nid = \"resistance-to-pathogens-toxins\"\n\
+             parts = {{ resists = \"{resists}\" }}\n\
+             \n[[quality]]\nid = \"home-ground\"\nparts = {{ category = \"{category}\" }}\n"
+        );
+        Character::from_toml(&format!("{BRICK}{picks}")).unwrap()
+    };
+    let toxin = |c: &Character| c.test_pool(&rules, Test::ToxinResistance).modifier;
+    let situational = |c: &Character| {
+        let mut dice = c.situational_dice(&rules);
+        dice.sort();
+        dice
+    };
+    let dice = |pairs: &[(&str, i32)]| -> Vec<(String, i32)> {
+        pairs.iter().map(|&(c, n)| (c.to_owned(), n)).collect()
+    };
+
+    let both = brick("both", "the-transporter");
+    assert_eq!(toxin(&both), 1);
+    let expected = dice(&[("chasing-on-home-ground", 2), ("resisting-pathogens", 1)]);
+    assert_eq!(situational(&both), expected);
+    let sneaking = both.dice_pool(&rules, "sneaking", None).unwrap();
+    assert_eq!(sneaking.conditional, dice(&[("evading-on-home-ground", 2)]));
+
+    let toxins = brick("toxins", "astral-acclimation");
+    assert_eq!(toxin(&toxins), 1);
+    assert_eq!(situational(&toxins), vec![]);
+    assert_eq!(toxin(&brick("pathogens", "digital-turf")), 0);
+}
+
+#[test]
+fn addiction_effects() {
+    let mut rules = rules();
+    effects(&mut rules, "allergy").clear();
+    let brick = |severity: &str| {
+        let pick =
+            format!("\n[[quality]]\nid = \"addiction\"\nparts = {{ severity = \"{severity}\" }}\n");
+        Character::from_toml(&format!("{BRICK}{pick}")).unwrap()
+    };
+    let social = |c: &Character| {
+        let etiquette = c.dice_pool(&rules, "etiquette", None).unwrap().modifier;
+        let tests = [Test::Composure, Test::JudgeIntentions, Test::Memory];
+        (etiquette, tests.map(|t| c.test_pool(&rules, t).modifier))
+    };
+    let withdrawal = |c: &Character| c.situational_dice(&rules);
+
+    assert_eq!(social(&brick("mild")), (0, [0, 0, 0]));
+    assert_eq!(
+        withdrawal(&brick("mild")),
+        vec![("in-withdrawal".to_owned(), -2)]
+    );
+    assert_eq!(social(&brick("severe")), (-2, [-2, -2, 0]));
+    assert_eq!(social(&brick("burnout")), (-3, [-3, -3, 0]));
+    assert_eq!(
+        withdrawal(&brick("burnout")),
+        vec![("in-withdrawal".to_owned(), -6)]
+    );
+}
+
+#[test]
+fn first_impression_and_combat_paralysis() {
+    let mut rules = rules();
+    effects(&mut rules, "allergy").clear();
+    let brick =
+        |id: &str| Character::from_toml(&format!("{BRICK}\n[[quality]]\nid = \"{id}\"\n")).unwrap();
+
+    let first = brick("first-impression");
+    let etiquette = first.dice_pool(&rules, "etiquette", None).unwrap();
+    assert_eq!(etiquette.modifier, 0);
+    assert_eq!(etiquette.conditional, vec![("first-meeting".to_owned(), 2)]);
+
+    let frozen = brick("combat-paralysis");
+    let surprise = Character::from_toml(BRICK)
+        .unwrap()
+        .test_pool(&rules, Test::Surprise);
+    assert_eq!(
+        frozen.test_pool(&rules, Test::Surprise).modifier,
+        surprise.modifier - 3
+    );
+    let composure = frozen.test_pool(&rules, Test::Composure);
+    assert_eq!(composure.modifier, 0);
+    assert_eq!(composure.threshold, vec![(Some("in-combat".to_owned()), 1)]);
+}
+
+#[test]
+fn derived_applies_quality_stats() {
+    let rules = rules();
+    let brick = Character::from_toml(BRICK).unwrap();
+    let plain = brick.derived(&rules);
+    // Troll traits; High Pain Tolerance 2.
+    assert_eq!((plain.reach, plain.armor), (1, 1));
+    assert_eq!((plain.wound_interval, plain.wound_boxes_ignored), (3, 2));
+    let picks = concat!(
+        "\n[[quality]]\nid = \"will-to-live\"\nrating = 2\n",
+        "\n[[quality]]\nid = \"low-pain-tolerance\"\n",
+        "\n[[quality]]\nid = \"natural-hardening\"\n",
+    );
+    let d = Character::from_toml(&format!("{BRICK}{picks}"))
+        .unwrap()
+        .derived(&rules);
+    assert_eq!(d.overflow, plain.overflow + 2);
+    assert_eq!((d.wound_interval, d.wound_boxes_ignored), (2, 2));
+    assert_eq!(d.biofeedback_filtering, 1);
+}
+
+#[test]
+fn notoriety_and_chosen_limits() {
+    let rules = rules();
+    let with = |picks: &str| Character::from_toml(&format!("{BRICK}{picks}")).unwrap();
+    let plain = with("").derived(&rules);
+    assert_eq!(plain.notoriety, 0);
+    let picks = concat!(
+        "\n[[quality]]\nid = \"bad-rep\"\n",
+        "\n[[quality]]\nid = \"lucky\"\n",
+        "\n[[quality]]\nid = \"sinner-layered\"\nparts = { sin = \"criminal\" }\n",
+        "\n[[quality]]\nid = \"indomitable\"\nrating = 3\nlimits = { physical = 2, social = 1 }\n",
+    );
+    let character = with(picks);
+    assert_eq!(character.check(&rules), Vec::<String>::new());
+    let d = character.derived(&rules);
+    assert_eq!(d.notoriety, 3);
+    assert_eq!(
+        (d.physical_limit, d.mental_limit, d.social_limit),
+        (
+            plain.physical_limit + 2,
+            plain.mental_limit,
+            plain.social_limit + 1
+        )
+    );
+    let national = with(&picks.replace("criminal", "national")).derived(&rules);
+    assert_eq!(national.notoriety, 2);
+    // Positive qualities never take it below 0.
+    let bland = with("\n[[quality]]\nid = \"blandness\"\n").derived(&rules);
+    assert_eq!(bland.notoriety, 0);
+
+    let errors = with(&picks.replace("social = 1", "social = 0")).check(&rules);
+    assert!(
+        errors
+            .iter()
+            .any(|e| e.contains("`limits` must add up to the rating"))
+    );
+    let errors = with("\n[[quality]]\nid = \"lucky\"\nlimits = { mental = 1 }\n").check(&rules);
+    assert!(errors.iter().any(|e| e.contains("takes no limits")));
+}
+
+#[test]
+fn chosen_skill_qualities() {
+    let rules = rules();
+    let with = |edits: &[(&str, &str)], picks: &str| {
+        let mut text = PRIORITY.to_owned();
+        for (from, to) in edits {
+            assert!(text.contains(from), "no `{from}` in the fixture");
+            text = text.replacen(from, to, 1);
+        }
+        Character::from_toml(&format!("{text}{picks}")).unwrap()
+    };
+    let quality = |id: &str, pick: &str| format!("\n[[quality]]\nid = \"{id}\"\n{pick}\n");
+    let above = |c: &Character| -> Vec<String> {
+        let report = c.creation_report(&rules);
+        report
+            .errors
+            .into_iter()
+            .filter(|e| e.contains("above"))
+            .collect()
+    };
+
+    // Aptitude: 7 for the named skill only, active or knowledge.
+    let pistols_7 = [("rating = 6", "rating = 7")];
+    let japanese_7 = [(
+        "kind = \"language\"\nrating = 6",
+        "kind = \"language\"\nrating = 7",
+    )];
+    let c = with(&pistols_7, &quality("aptitude", "skill = \"pistols\""));
+    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(above(&c), Vec::<String>::new());
+    let c = with(
+        &japanese_7,
+        &quality("aptitude", "knowledge = \"Japanese\""),
+    );
+    assert_eq!(above(&c), Vec::<String>::new());
+    let c = with(&japanese_7, &quality("aptitude", "skill = \"pistols\""));
+    assert_eq!(above(&c), ["knowledge `Japanese`: above 6"]);
+    let grapple = quality(
+        "aptitude",
+        "skill = \"exotic-ranged-weapon\"\ndetail = \"Grapple gun\"",
+    );
+    let c = with(&[], &grapple);
+    assert_eq!(c.check(&rules), Vec::<String>::new());
+    let exotic = |detail| SkillKey::Active("exotic-ranged-weapon", Some(detail));
+    assert_eq!(c.skill_max(&rules, exotic("Grapple gun")), 7);
+    assert_eq!(c.skill_max(&rules, exotic("Net gun")), 6);
+
+    // Loss of Confidence: -2 dice on the named skill, rated 4 or more.
+    let plain = with(&[], "").dice_pool(&rules, "perception", None).unwrap();
+    let c = with(
+        &[],
+        &quality("loss-of-confidence", "skill = \"perception\""),
+    );
+    let pool = c.dice_pool(&rules, "perception", None).unwrap();
+    assert_eq!(pool.modifier, plain.modifier - 2);
+    let pistols = |c: &Character| c.dice_pool(&rules, "pistols", None).unwrap().modifier;
+    assert_eq!(pistols(&c), pistols(&with(&[], "")));
+    let low = |c: &Character| {
+        let report = c.creation_report(&rules);
+        report
+            .errors
+            .into_iter()
+            .any(|e| e.contains("skill rated below 4"))
+    };
+    assert!(!low(&c));
+    assert!(!low(&with(
+        &[],
+        &quality("loss-of-confidence", "knowledge = \"Seattle gangs\"")
+    )));
+    let c = with(
+        &[],
+        &quality("loss-of-confidence", "knowledge = \"English\""),
+    );
+    assert!(low(&c));
+    let grapple = grapple.replace("aptitude", "loss-of-confidence");
+    assert!(low(&with(&[], &grapple)));
+
+    let errors = |pick: &str| with(&[], pick).check(&rules);
+    let cases = [
+        (quality("aptitude", ""), "needs a skill"),
+        (quality("lucky", "skill = \"pistols\""), "takes no skill"),
+        (
+            quality("aptitude", "skill = \"juggling\""),
+            "unknown skill `juggling`",
+        ),
+        (
+            quality("aptitude", "skill = \"exotic-ranged-weapon\""),
+            "needs a detail",
+        ),
+        (
+            quality("aptitude", "skill = \"pistols\"\ndetail = \"Hold-outs\""),
+            "takes no detail",
+        ),
+        (
+            quality("aptitude", "knowledge = \"Klingon\""),
+            "no knowledge skill `Klingon`",
+        ),
+        (
+            quality("aptitude", "skill = \"pistols\"\nknowledge = \"Japanese\""),
+            "names both a skill and a knowledge skill",
+        ),
+    ];
+    for (pick, message) in cases {
+        let errors = errors(&pick);
+        assert!(
+            errors.iter().any(|e| e.contains(message)),
+            "no `{message}` in {errors:#?}"
+        );
+    }
+}
+
+#[test]
+fn matrix_action_qualities() {
+    let rules = rules();
+    let brick = |picks: &str| Character::from_toml(&format!("{BRICK}{picks}")).unwrap();
+    let quality = |id: &str, pick: &str| format!("\n[[quality]]\nid = \"{id}\"\n{pick}\n");
+    let slinger = |id: &str| quality(id, "matrix-action = \"brute-force\"");
+    let pool = |c: &Character, action| c.matrix_pool(&rules, action).unwrap();
+
+    // The test's attribute replaces the skill's linked one (Control Device: Intuition).
+    let plain = brick("");
+    let attribute = |a| i32::from(plain.attributes[&a]);
+    let decker = brick("\n[[skill]]\nid = \"electronic-warfare\"\nrating = 1\n");
+    let ew = decker
+        .dice_pool(&rules, "electronic-warfare", None)
+        .unwrap();
+    assert_eq!(
+        pool(&decker, "control-device").base - ew.base,
+        attribute(Attribute::Intuition) - attribute(Attribute::Logic)
+    );
+
+    // Codeslinger and Codeblock: +2 / -2 on the named action only.
+    let cybercombat = |c: &Character| c.dice_pool(&rules, "cybercombat", None).unwrap();
+    for (id, by) in [("codeslinger", 2), ("codeblock", -2)] {
+        let c = brick(&slinger(id));
+        assert_eq!(c.check(&rules), Vec::<String>::new());
+        assert_eq!(pool(&c, "brute-force").modifier, by);
+        assert_eq!(pool(&c, "crash-program").modifier, 0);
+        assert_eq!(cybercombat(&c), cybercombat(&plain));
+    }
+
+    let errors = |pick: &str| brick(pick).check(&rules);
+    let cases = [
+        (quality("codeslinger", ""), "needs a Matrix action"),
+        (slinger("lucky"), "takes no Matrix action"),
+        (
+            quality("codeslinger", "matrix-action = \"juggling\""),
+            "unknown Matrix action `juggling`",
+        ),
+        (
+            quality("codeblock", "matrix-action = \"change-icon\""),
+            "Matrix action `change-icon` has no test",
+        ),
+    ];
+    for (pick, error) in cases {
+        let errors = errors(&pick);
+        assert!(errors.iter().any(|e| e.ends_with(error)), "{errors:?}");
+    }
+
+    // Ruling (user): only a character with Resonance erases Matrix signatures.
+    let erase = quality("codeslinger", "matrix-action = \"erase-matrix-signature\"");
+    let c = brick(&erase);
+    assert_eq!(c.matrix_pool(&rules, "erase-matrix-signature"), None);
+    assert!(
+        c.creation_report(&rules).errors.contains(
+            &"matrix action `erase-matrix-signature`: not available to mundanes".to_owned()
+        )
+    );
+    let techno = magical(BRICK, "type = \"technomancer\"", "resonance = 3\n");
+    let c = Character::from_toml(&format!("{techno}{erase}")).unwrap();
+    assert_eq!(pool(&c, "erase-matrix-signature").modifier, 2);
+    assert!(
+        !c.creation_report(&rules)
+            .errors
+            .iter()
+            .any(|e| e.starts_with("matrix action"))
+    );
+}
+
+/// Mega Pulse, Core p.108; Resonance left out.
+#[test]
+fn derived_matches_core_sample() {
+    let character = Character::from_toml(
+        r#"name = "Mega Pulse"
+metatype = "human"
+
+[creation]
+method = "point-buy"
+
+[attributes]
+body = 3
+agility = 2
+reaction = 2
+strength = 3
+willpower = 3
+logic = 4
+intuition = 4
+charisma = 3
+edge = 3
+"#,
+    )
+    .unwrap();
+    assert_eq!(
+        character.derived(&rules()),
+        Derived {
+            initiative: Initiative { base: 6, dice: 1 },
+            astral_initiative: Initiative { base: 8, dice: 2 },
+            physical_limit: 4,
+            mental_limit: 5,
+            social_limit: 5,
+            physical_monitor: 10,
+            stun_monitor: 10,
+            overflow: 3,
+            lift: 45,
+            carry: 30,
+            walk: 4,
+            run: 8,
+            armor: 0,
+            reach: 0,
+            biofeedback_filtering: 0,
+            wound_interval: 3,
+            wound_boxes_ignored: 0,
+            notoriety: 0,
+        }
+    );
+    let test = |t| character.test_pool(&rules(), t).base;
+    assert_eq!(
+        [Test::Composure, Test::JudgeIntentions, Test::Memory].map(test),
+        [6, 7, 7]
+    );
+}
