@@ -43,7 +43,6 @@ pdf = "Shadowrun 5/Forbidden Arcana.pdf"
 book = "fa"
 offset = 1
 
-# Book id unverified.
 [de-vk]
 pdf = "Shadowrun 5 DE/Verbotene Künste.pdf"
 book = "vk"

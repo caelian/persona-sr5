@@ -10,3 +10,29 @@ code = "GRW"
 name = "Shadowrun Grundregelwerk, 5. Edition"
 language = "de"
 translation-of = "sr5"
+
+[[book]]
+id = "sg"
+code = "SG"
+name = "Street Grimoire"
+language = "en"
+
+[[book]]
+id = "sg-de"
+code = "SG"
+name = "Straßengrimoire"
+language = "de"
+translation-of = "sg"
+
+[[book]]
+id = "fa"
+code = "FA"
+name = "Forbidden Arcana"
+language = "en"
+
+[[book]]
+id = "vk"
+code = "VK"
+name = "Verbotene Künste"
+language = "de"
+translation-of = "fa"
