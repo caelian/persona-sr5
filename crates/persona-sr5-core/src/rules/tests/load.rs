@@ -10,7 +10,9 @@ fn data_loads() {
         (elf.attributes.charisma.min, elf.attributes.charisma.max),
         (3, 8)
     );
-    assert!(matches!(&elf.effects[0], Effect::Grant { quality } if quality == "low-light-vision"));
+    assert!(
+        matches!(&elf.effects[0], Effect::Grant { quality, .. } if quality == "low-light-vision")
+    );
     assert!(!elf.unmodelled);
     let troll = find(&rules.metatypes, "troll");
     assert_eq!(
@@ -165,6 +167,42 @@ fn tradition_missing_a_category() {
     let text = files[file].replace("health = \"man\", ", "");
     files.insert(file.to_owned(), text);
     assert_error(files, file, None, "missing field `health`");
+}
+
+#[test]
+fn mentor_problems() {
+    let file = "mentor-spirits.toml";
+    let cases = [
+        (
+            "test = { when = [\"nah\"] }",
+            "`nah` not found in conditions",
+        ),
+        (
+            "all = [{ dice = { pool = { skill = \"chosen\" }, by = 2 } }]",
+            "`skill-choice` goes with a `chosen` skill in `all`",
+        ),
+        (
+            "skill-choice = [{ skill = \"con\" }]\nmagician = [{ dice = { pool = { skill = \"chosen\" }, by = 2 } }]",
+            "only `all` can use the `chosen` skill",
+        ),
+        (
+            "skill-choice = [{ knowledge = [\"street\"] }]\nall = [{ dice = { pool = { skill = \"chosen\" }, by = 2 } }]",
+            "`skill-choice` takes skills, groups or categories",
+        ),
+        (
+            "disadvantage = [{ grant = { quality = \"allergy\", parts = { severity = \"mild\" } } }]",
+            "`grant` of `allergy` must name one option for each karma part",
+        ),
+    ];
+    for (fields, message) in cases {
+        let mut files = data();
+        append(
+            &mut files,
+            file,
+            &format!("\n[[mentor]]\nid = \"nah\"\n{fields}\n"),
+        );
+        assert_error(files, file, Some("nah"), message);
+    }
 }
 
 #[test]

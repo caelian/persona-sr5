@@ -271,6 +271,25 @@ impl Character {
                 warnings.push(format!("{learned} of {free} free spells chosen"));
             }
 
+            // Ruling Q3: aspected magicians get the magician advantage, flagged when
+            // their aspect cannot use it.
+            if let ("aspected-magician", Some(aspect)) = (magic.kind.as_str(), &magic.aspect) {
+                for mentor in self.qualities.iter().filter_map(|p| self.mentor(rules, p)) {
+                    let usable = magician_skills(&mentor.magician).any(|id| {
+                        rules
+                            .skills
+                            .iter()
+                            .any(|s| s.id == id && s.group.as_ref() == Some(aspect))
+                    });
+                    if !usable {
+                        warnings.push(format!(
+                            "mentor `{}`: magician advantage unusable with aspect `{aspect}`",
+                            mentor.id
+                        ));
+                    }
+                }
+            }
+
             match (self.follows_tradition(rules), &magic.tradition) {
                 (true, None) => errors.push(format!("{who}: needs a tradition")),
                 // Ruling Q2: kept in the file, only flagged.
@@ -530,4 +549,23 @@ pub struct Pool {
     pub used: u32,
     pub available: u32,
     pub exact: bool,
+}
+
+/// The skills whose tests a mentor's magician advantage changes.
+// shortcut: reads `dice` effects only, the only kind mentor advantages use; widen if one adds another.
+fn magician_skills(effects: &[Effect]) -> impl Iterator<Item = &str> {
+    effects.iter().flat_map(|effect| {
+        let ids: Vec<&str> = match effect {
+            Effect::Dice {
+                pool: Some(PoolTarget::SpellCategory(_)),
+                ..
+            } => vec!["spellcasting", "ritual-spellcasting", "alchemy"],
+            Effect::Dice {
+                pool: Some(PoolTarget::Skill(SkillRef::Id(id)) | PoolTarget::Spirit { skill: id, .. }),
+                ..
+            } => vec![id],
+            _ => vec![],
+        };
+        ids
+    })
 }

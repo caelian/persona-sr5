@@ -2,14 +2,17 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use super::{Attribute, SkillCategory, Tradition};
+use super::{Attribute, SkillCategory, SpellCategory, Tradition};
 use crate::character::KnowledgeKind;
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Effect {
+    /// The quality without its Karma; `parts` picks its karma part options.
     Grant {
         quality: String,
+        #[serde(default)]
+        parts: BTreeMap<String, String>,
     },
     Modify {
         stat: Stat,
@@ -144,6 +147,8 @@ pub enum PoolTarget {
         #[serde(rename = "type")]
         spirit: SkillRef,
     },
+    /// Tests casting a spell, preparation or ritual of the category.
+    SpellCategory(SpellCategory),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -190,6 +195,9 @@ pub enum Test {
     /// Drain from adept powers, Stun unless the power says otherwise
     /// (Core p.308, GRW p.308).
     AdeptDrain,
+    /// Charisma + Willpower against a mentor spirit's disadvantage
+    /// (Core p.321-324, GRW p.320-323).
+    Mentor,
 }
 
 impl Test {
@@ -206,6 +214,7 @@ impl Test {
             Test::Surprise | Test::Defense => &[Attribute::Reaction, Attribute::Intuition],
             Test::UnsteadyHands => &[Attribute::Agility, Attribute::Body],
             Test::AdeptDrain => &[Attribute::Body, Attribute::Willpower],
+            Test::Mentor => &[Attribute::Charisma, Attribute::Willpower],
         }
     }
 }

@@ -1,3 +1,11 @@
+[abandoning-a-plan]
+name = "Abandoning a planned course of action for a new one"
+source = { book = "sr5", page = 322 }
+
+[acting-without-a-plan]
+name = "Doing anything without a plan"
+source = { book = "sr5", page = 323 }
+
 [allergen-attack]
 name = "Resistance tests against an attack with the allergen"
 source = { book = "sr5", page = 78 }
@@ -10,9 +18,21 @@ source = { book = "sr5", page = 78 }
 name = "Logic tests on patterns, evidence, clues or puzzles"
 source = { book = "sr5", page = 72 }
 
+[anchored-ritual]
+name = "Anchored rituals"
+source = { book = "sr5", page = 322 }
+
+[broken-promise]
+name = "All actions until you make good on a broken promise"
+source = { book = "sr5", page = 322 }
+
 [chasing-on-home-ground]
 name = "Chase tests to catch up or break away on your Home Ground"
 source = { book = "sr5", page = 75 }
+
+[dishonourable-act]
+name = "All actions until you atone for acting dishonorably or without courtesy"
+source = { book = "sr5", page = 324 }
 
 [evading-on-home-ground]
 name = "Avoiding detection or pursuit on your Home Ground"
@@ -26,13 +46,33 @@ source = { book = "sr5", page = 75 }
 name = "Social tests at the first meeting in a new environment, group or job"
 source = { book = "sr5", page = 74 }
 
+[forgoing-a-prank]
+name = "Not exploiting someone's misfortune or pulling a clever trick or prank"
+source = { book = "sr5", page = 323 }
+
 [gang-knowledge]
 name = "Knowledge tests about gangs or their operations"
 source = { book = "sr5", page = 75 }
 
+[giving-away]
+name = "Giving away something you own or being charitable"
+source = { book = "sr5", page = 323 }
+
+[harvesting-reagents]
+name = "Alchemy tests when harvesting reagents"
+source = { book = "sr5", page = 323 }
+
 [healing]
 name = "The character's recovery tests and healing tests made for the character"
 source = { book = "sr5", page = 77 }
+
+[ignoring-an-insult]
+name = "Not responding to an insult in kind"
+source = { book = "sr5", page = 324 }
+
+[ignoring-hinted-secrets]
+name = "Not pursuing secrets or rare knowledge you get hints of"
+source = { book = "sr5", page = 324 }
 
 [imitating-voices]
 name = "Impersonation to fool a person or voice recognition with your voice (Voice Control also: +1 Social limit per level while used)"
@@ -58,9 +98,25 @@ source = { book = "sr5", page = 310 }
 name = "Juryrigging gear"
 source = { book = "sr5", page = 75 }
 
+[leaving-comrades]
+name = "Leaving someone behind, betraying comrades or letting another sacrifice themselves for you"
+source = { book = "sr5", page = 321 }
+
 [parrying-slow-projectiles]
 name = "Defending against slow projectiles like arrows, thrown knives, grenades or shuriken (Interrupt Action, -5 Initiative Score, one empty hand)"
 source = { book = "sr5", page = 310 }
+
+[physical-damage-in-combat]
+name = "Taking Physical damage in combat: berserk for 3 turns - 1 per hit (wound modifiers apply)"
+source = { book = "sr5", page = 321 }
+
+[refusing-help]
+name = "Refusing someone who sincerely asks for help"
+source = { book = "sr5", page = 322 }
+
+[resisting-a-vice]
+name = "Not pursuing a vice or indulgence when it is available"
+source = { book = "sr5", page = 323 }
 
 [resisting-emotion-reading]
 name = "Resisting Social tests and tests to read your emotions like Judge Intentions, assensing or truthfulness tests"
@@ -90,6 +146,18 @@ source = { book = "sr5", page = 76 }
 name = "Resistance tests against spells, spell rituals, alchemical preparations or the Innate Spell critter power"
 source = { book = "sr5", page = 311 }
 
+[retreating-from-a-fight]
+name = "Retreating from a fight"
+source = { book = "sr5", page = 324 }
+
+[standing-in-combat]
+name = "Not fleeing or seeking cover at once in a combat situation"
+source = { book = "sr5", page = 323 }
+
+[start-of-combat]
+name = "Start of combat; on a failure no attack that would incapacitate the target, until you take Physical damage"
+source = { book = "sr5", page = 321 }
+
 [unsteady-hands-episode]
 name = "During an Unsteady Hands episode"
 source = { book = "sr5", page = 87 }
@@ -97,3 +165,7 @@ source = { book = "sr5", page = 87 }
 [using-ar-vr-simsense]
 name = "Tests when interacting with AR, VR or simsense"
 source = { book = "sr5", page = 83 }
+
+[ward-badly-injured]
+name = "Someone under your care is badly injured: berserk for 3 turns - 1 per hit (wound modifiers apply)"
+source = { book = "sr5", page = 321 }

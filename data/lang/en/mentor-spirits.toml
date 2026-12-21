@@ -1,0 +1,63 @@
+[bear]
+name = "Bear"
+source = { book = "sr5", page = 321 }
+
+[cat]
+name = "Cat"
+source = { book = "sr5", page = 321 }
+
+[dog]
+name = "Dog"
+source = { book = "sr5", page = 321 }
+
+[dragonslayer]
+name = "Dragonslayer"
+source = { book = "sr5", page = 322 }
+
+[eagle]
+name = "Eagle"
+source = { book = "sr5", page = 322 }
+
+[fire-bringer]
+name = "Fire-Bringer"
+source = { book = "sr5", page = 322 }
+
+[mountain]
+name = "Mountain"
+source = { book = "sr5", page = 322 }
+
+[rat]
+name = "Rat"
+source = { book = "sr5", page = 323 }
+
+[raven]
+name = "Raven"
+source = { book = "sr5", page = 323 }
+
+[sea]
+name = "Sea"
+source = { book = "sr5", page = 323 }
+
+[seducer]
+name = "Seducer"
+source = { book = "sr5", page = 323 }
+
+[shark]
+name = "Shark"
+source = { book = "sr5", page = 323 }
+
+[snake]
+name = "Snake"
+source = { book = "sr5", page = 324 }
+
+[thunderbird]
+name = "Thunderbird"
+source = { book = "sr5", page = 324 }
+
+[wise-warrior]
+name = "Wise Warrior"
+source = { book = "sr5", page = 324 }
+
+[wolf]
+name = "Wolf"
+source = { book = "sr5", page = 324 }

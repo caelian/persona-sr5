@@ -124,6 +124,23 @@ impl Character {
             && self.magic.as_ref().is_some_and(|m| m.kind != ADEPT)
     }
 
+    /// The Mentor Spirit pick's mentor.
+    pub fn mentor<'a>(&self, rules: &'a Rules, pick: &QualityPick) -> Option<&'a MentorSpirit> {
+        let id = pick.mentor.as_ref()?;
+        rules.mentor_spirits.iter().find(|m| m.id == *id)
+    }
+
+    /// Which mentor advantage applies: magicians and aspected magicians get the
+    /// magician one (ruling Q3), adepts the adept one, mystic adepts the one picked.
+    pub fn mentor_side(&self, pick: &QualityPick) -> Option<MentorSide> {
+        match self.magic.as_ref()?.kind.as_str() {
+            "magician" | "aspected-magician" => Some(MentorSide::Magician),
+            ADEPT => Some(MentorSide::Adept),
+            MYSTIC_ADEPT => pick.side,
+            _ => None,
+        }
+    }
+
     pub fn tradition<'a>(&self, rules: &'a Rules) -> Option<&'a Tradition> {
         let id = self.magic.as_ref()?.tradition.as_ref()?;
         rules.traditions.iter().find(|t| t.id == *id)
@@ -146,6 +163,8 @@ impl Character {
 pub const ADEPT: &str = "adept";
 
 pub const MYSTIC_ADEPT: &str = "mystic-adept";
+
+pub const MENTOR_SPIRIT: &str = "mentor-spirit";
 
 /// Why a power can't name this skill, if it can't.
 pub(super) fn power_skill_problem(
@@ -173,6 +192,6 @@ pub fn power_allows_skill(power: &AdeptPower, skill: &Skill) -> bool {
     power
         .skills
         .iter()
-        .any(|set| covers(set, Source::Granted, skill))
+        .any(|set| covers(set, Source::Granted(&NO_PARTS), skill))
         && !power.except.contains(&skill.id)
 }

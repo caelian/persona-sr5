@@ -1,0 +1,63 @@
+[bear]
+name = "Bär"
+source = { book = "grw", page = 320 }
+
+[cat]
+name = "Katze"
+source = { book = "grw", page = 322 }
+
+[dog]
+name = "Hund"
+source = { book = "grw", page = 321 }
+
+[dragonslayer]
+name = "Drachentöter"
+source = { book = "grw", page = 321 }
+
+[eagle]
+name = "Adler"
+source = { book = "grw", page = 320 }
+
+[fire-bringer]
+name = "Feuerbringer"
+source = { book = "grw", page = 321 }
+
+[mountain]
+name = "Berg"
+source = { book = "grw", page = 320 }
+
+[rat]
+name = "Ratte"
+source = { book = "grw", page = 322 }
+
+[raven]
+name = "Rabe"
+source = { book = "grw", page = 322 }
+
+[sea]
+name = "Meer"
+source = { book = "grw", page = 322 }
+
+[seducer]
+name = "Verführer"
+source = { book = "grw", page = 323 }
+
+[shark]
+name = "Hai"
+source = { book = "grw", page = 321 }
+
+[snake]
+name = "Schlange"
+source = { book = "grw", page = 323 }
+
+[thunderbird]
+name = "Donnervogel"
+source = { book = "grw", page = 321 }
+
+[wise-warrior]
+name = "Weiser Krieger"
+source = { book = "grw", page = 323 }
+
+[wolf]
+name = "Wolf"
+source = { book = "grw", page = 323 }

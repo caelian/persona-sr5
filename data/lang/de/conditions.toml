@@ -1,3 +1,11 @@
+[abandoning-a-plan]
+name = "Ein geplantes Vorgehen aufgeben und einem neuen Plan folgen"
+source = { book = "grw", page = 320 }
+
+[acting-without-a-plan]
+name = "Bei irgendetwas ganz ohne Plan vorgehen"
+source = { book = "grw", page = 320 }
+
 [allergen-attack]
 name = "Widerstandsproben gegen einen Angriff mit dem Allergen"
 source = { book = "grw", page = 88 }
@@ -10,9 +18,21 @@ source = { book = "grw", page = 89 }
 name = "Proben mit Logik zu Mustern, Hinweisen oder Rätseln"
 source = { book = "grw", page = 83 }
 
+[anchored-ritual]
+name = "Verankerte Rituale"
+source = { book = "grw", page = 320 }
+
+[broken-promise]
+name = "Alle Handlungen, bis ein gebrochenes Versprechen wiedergutgemacht ist"
+source = { book = "grw", page = 321 }
+
 [chasing-on-home-ground]
 name = "Proben zum Aufholen oder Abhängen auf dem Vertrauten Terrain"
 source = { book = "grw", page = 87 }
+
+[dishonourable-act]
+name = "Alle Handlungen, bis für ehrloses oder unhöfliches Verhalten gebüßt ist"
+source = { book = "grw", page = 323 }
 
 [evading-on-home-ground]
 name = "Einer Entdeckung und Verfolgung auf dem Vertrauten Terrain entgehen"
@@ -26,13 +46,33 @@ source = { book = "grw", page = 87 }
 name = "Soziale Proben beim ersten Zusammentreffen in einer neuen sozialen Umgebung"
 source = { book = "grw", page = 86 }
 
+[forgoing-a-prank]
+name = "Das Unglück anderer nicht ausnutzen oder sich einen Trick oder Scherz verkneifen"
+source = { book = "grw", page = 322 }
+
 [gang-knowledge]
 name = "Wissensproben zu Gangs und deren Geschäften"
 source = { book = "grw", page = 87 }
 
+[giving-away]
+name = "Etwas Eigenes hergeben oder wohltätig sein"
+source = { book = "grw", page = 322 }
+
+[harvesting-reagents]
+name = "Alchemieproben beim Sammeln von Reagenzien"
+source = { book = "grw", page = 322 }
+
 [healing]
 name = "Genesungsproben und Proben bei Heilung für den Charakter"
 source = { book = "grw", page = 85 }
+
+[ignoring-an-insult]
+name = "Auf eine Beleidigung nicht scharf reagieren"
+source = { book = "grw", page = 321 }
+
+[ignoring-hinted-secrets]
+name = "Hinweisen auf Geheimnisse oder seltenes Wissen nicht folgen"
+source = { book = "grw", page = 323 }
 
 [imitating-voices]
 name = "Verkörperung, um eine Person oder ein Stimmerkennungssystem mit der Stimme zu täuschen (Stimmkontrolle außerdem: +1 Soziales Limit pro Stufe beim Einsatz)"
@@ -58,9 +98,25 @@ source = { book = "grw", page = 310 }
 name = "Geräte manipulieren"
 source = { book = "grw", page = 86 }
 
+[leaving-comrades]
+name = "Jemanden im Stich lassen, Freunde verraten oder zulassen, dass sich jemand opfert"
+source = { book = "grw", page = 321 }
+
 [parrying-slow-projectiles]
 name = "Verteidigung gegen langsame Projektile wie Granaten, Pfeile, Wurfmesser oder Shuriken (Unterbrechungshandlung, Initiativeergebnis -5, eine freie Hand)"
 source = { book = "grw", page = 309 }
+
+[physical-damage-in-combat]
+name = "Körperlicher Schaden im Kampf: Berserker für 3 Runden - 1 pro Erfolg (mit Verletzungsmodifikatoren)"
+source = { book = "grw", page = 320 }
+
+[refusing-help]
+name = "Eine eindringliche Bitte um Hilfe verweigern"
+source = { book = "grw", page = 321 }
+
+[resisting-a-vice]
+name = "Einem Laster oder einer Neigung nicht bei erster Gelegenheit nachgeben"
+source = { book = "grw", page = 323 }
 
 [resisting-emotion-reading]
 name = "Widerstand gegen Soziale Proben und Proben, die Emotionen lesen, wie Menschenkenntnis oder Askennen"
@@ -90,6 +146,18 @@ source = { book = "grw", page = 85 }
 name = "Widerstandsproben gegen Zauber, Alchemische Erzeugnisse, Zauberrituale oder die Critterkraft Natürlicher Zauberspruch"
 source = { book = "grw", page = 310 }
 
+[retreating-from-a-fight]
+name = "Sich aus einem Kampf zurückziehen"
+source = { book = "grw", page = 323 }
+
+[standing-in-combat]
+name = "Im Kampf nicht sofort fliehen"
+source = { book = "grw", page = 322 }
+
+[start-of-combat]
+name = "Kampfbeginn; sonst kein Angriff, der das Ziel handlungsunfähig macht, bis Körperlicher Schaden erlitten wird"
+source = { book = "grw", page = 322 }
+
 [unsteady-hands-episode]
 name = "Während das Händezittern auftritt"
 source = { book = "grw", page = 91 }
@@ -97,3 +165,7 @@ source = { book = "grw", page = 91 }
 [using-ar-vr-simsense]
 name = "Proben im Zusammenhang mit AR, VR oder SimSinn"
 source = { book = "grw", page = 93 }
+
+[ward-badly-injured]
+name = "Ein Schutzbefohlener wird schwer verletzt: Berserker für 3 Runden - 1 pro Erfolg (mit Verletzungsmodifikatoren)"
+source = { book = "grw", page = 320 }

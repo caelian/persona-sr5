@@ -273,9 +273,22 @@ pub struct QualityPick {
     /// The spirit type a quality's `chosen` spirit effects apply to.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub spirit: Option<String>,
+    /// The Mentor Spirit quality's mentor.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mentor: Option<String>,
+    /// The mentor advantage a mystic adept chose (Core p.320, GRW p.320).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub side: Option<MentorSide>,
     /// Free text for picks the data does not type yet, e.g. an allergen.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum MentorSide {
+    Magician,
+    Adept,
 }
 
 /// An active skill with its exotic detail, or a knowledge or language skill by name.

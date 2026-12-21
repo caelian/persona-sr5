@@ -155,6 +155,16 @@ pub(super) fn overview(
     if character.qualities.iter().any(|q| q.id == "unsteady-hands") {
         stats = stats.item("Unsteady Hands (4)", test(Test::UnsteadyHands), 1);
     }
+    let mentor_test = character
+        .qualities
+        .iter()
+        .find_map(|q| character.mentor(rules, q)?.test.as_ref());
+    if let Some(t) = mentor_test {
+        let label = t
+            .threshold
+            .map_or("Mentor".to_owned(), |n| format!("Mentor ({n})"));
+        stats = stats.item(label, test(Test::Mentor), 1);
+    }
     if character.tradition(rules).is_some() {
         stats = stats.item("Drain", test(Test::Drain), 1);
     }

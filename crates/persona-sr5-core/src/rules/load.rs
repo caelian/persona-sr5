@@ -38,7 +38,7 @@ pub(super) const POINT_BUY: &str = "build/point-buy.toml";
 pub(super) const CREATION: &str = "build/creation.toml";
 pub(super) const PRIORITY: &str = "build/priority.toml";
 
-const CATEGORIES: [&str; 15] = [
+const CATEGORIES: [&str; 16] = [
     "metatypes",
     "magic-types",
     "skill-groups",
@@ -52,6 +52,7 @@ const CATEGORIES: [&str; 15] = [
     "adept-powers",
     "spirits",
     "traditions",
+    "mentor-spirits",
     "options",
     "rulesets",
 ];
@@ -113,6 +114,7 @@ impl Rules {
             adept_powers: list(&mut files, "adept-powers.toml", "adept-power", &mut errors),
             spirits: list(&mut files, "spirits.toml", "spirit", &mut errors),
             traditions: list(&mut files, "traditions.toml", "tradition", &mut errors),
+            mentor_spirits: list(&mut files, "mentor-spirits.toml", "mentor", &mut errors),
             point_buy: table(&mut files, POINT_BUY, &mut errors),
             creation: table(&mut files, CREATION, &mut errors),
             priority: table(&mut files, PRIORITY, &mut errors),
@@ -225,6 +227,10 @@ impl Rules {
             .traditions
             .iter()
             .map(|t| (("traditions", &*t.id), none()));
+        let mentor_spirits = self
+            .mentor_spirits
+            .iter()
+            .map(|m| (("mentor-spirits", &*m.id), none()));
         let options = self.options.iter().map(|o| {
             let choices = o.choices.iter().map(|c| &*c.id).collect();
             (("options", &*o.id), choices)
@@ -243,6 +249,7 @@ impl Rules {
             .chain(adept_powers)
             .chain(spirits)
             .chain(traditions)
+            .chain(mentor_spirits)
             .chain(options)
             .chain(rulesets)
             .collect()
@@ -353,6 +360,49 @@ impl Rules {
             }
             report(errors, "traditions.toml", &tradition.id, problems);
         }
+        for mentor in &self.mentor_spirits {
+            let mut problems = Vec::new();
+            let lists = [
+                &mentor.all,
+                &mentor.magician,
+                &mentor.adept,
+                &mentor.disadvantage,
+            ];
+            for effects in lists {
+                effect_problems(effects, false, 0, None, false, &index, &mut problems);
+                self.grant_problems(effects, &mut problems);
+                if chooses_group(effects)
+                    || chooses_matrix_action(effects)
+                    || chooses_spirit(effects)
+                {
+                    problems.push(
+                        "a mentor cannot use the `chosen` group, Matrix action or spirit"
+                            .to_owned(),
+                    );
+                }
+            }
+            if lists[1..].iter().any(|effects| chooses_skill(effects)) {
+                problems.push("only `all` can use the `chosen` skill".to_owned());
+            }
+            if chooses_skill(&mentor.all) == mentor.skill_choice.is_empty() {
+                problems.push("`skill-choice` goes with a `chosen` skill in `all`".to_owned());
+            }
+            for set in &mentor.skill_choice {
+                match set {
+                    SkillSet::Skill(id) => require(&index, "skills", id, &mut problems),
+                    SkillSet::Group(SkillRef::Id(id)) => {
+                        require(&index, "skill-groups", id, &mut problems)
+                    }
+                    SkillSet::Group(SkillRef::Chosen) | SkillSet::Knowledge(_) => problems
+                        .push("`skill-choice` takes skills, groups or categories".to_owned()),
+                    SkillSet::Category(_) => {}
+                }
+            }
+            for id in mentor.test.iter().flat_map(|t| &t.when) {
+                require(&index, "conditions", id, &mut problems);
+            }
+            report(errors, "mentor-spirits.toml", &mentor.id, problems);
+        }
         let metatypes = self
             .metatypes
             .iter()
@@ -371,6 +421,7 @@ impl Rules {
         for (file, id, effects, requires, ratings, parts) in metatypes.chain(qualities) {
             let mut problems = Vec::new();
             effect_problems(effects, false, ratings, parts, false, &index, &mut problems);
+            self.grant_problems(effects, &mut problems);
             // Only a quality pick can name the skill.
             if parts.is_none() && chooses_skill(effects) {
                 problems.push("a metatype cannot use the `chosen` skill".to_owned());
@@ -542,6 +593,32 @@ pub(super) fn report(errors: &mut Vec<LoadError>, file: &str, id: &str, problems
     );
 }
 
+impl Rules {
+    /// A `grant` names one option for each karma part of the quality, or none.
+    fn grant_problems(&self, effects: &[Effect], problems: &mut Vec<String>) {
+        for effect in effects {
+            let Effect::Grant { quality, parts } = effect else {
+                continue;
+            };
+            let Some(q) = self.qualities.iter().find(|q| q.id == *quality) else {
+                continue;
+            };
+            let valid = parts.is_empty()
+                || parts.len() == q.karma_parts.len()
+                    && parts.iter().all(|(part, chosen)| {
+                        q.karma_parts
+                            .get(part)
+                            .is_some_and(|options| options.iter().any(|o| o.id == *chosen))
+                    });
+            if !valid {
+                problems.push(format!(
+                    "`grant` of `{quality}` must name one option for each karma part"
+                ));
+            }
+        }
+    }
+}
+
 fn require(index: &Index, category: &str, id: &str, problems: &mut Vec<String>) {
     if !index.contains_key(&(category, id)) {
         problems.push(format!("`{id}` not found in {category}"));
@@ -604,7 +681,7 @@ fn effect_problems(
             Effect::Grant { .. } | Effect::Choose { .. } if power => {
                 problems.push("a power cannot `grant` or `choose`".to_owned())
             }
-            Effect::Grant { quality } => require(index, "qualities", quality, problems),
+            Effect::Grant { quality, .. } => require(index, "qualities", quality, problems),
             Effect::Modify {
                 stat: Stat::SkillMax(SkillRef::Id(id)),
                 ..
@@ -720,6 +797,7 @@ has_id!(
     AdeptPower,
     Spirit,
     Tradition,
+    MentorSpirit,
     Ruleset
 );
 

@@ -1,0 +1,117 @@
+# Mentor spirits (SR5 p.320-324, GRW p.319-323), for the Mentor Spirit quality.
+# `all`: every follower; `magician`: magicians, aspected magicians (ruling Q3) and
+# mystic adepts on that side; `adept`: adepts and mystic adepts on that side (stage 7).
+# `skill-choice`: the skills the pick's `skill` may name for a `chosen` skill in `all`.
+# `test`: the disadvantage's Charisma + Willpower test (`Test::Mentor`), its threshold
+# (none for the berserk tests) and situations. `disadvantage`: its other effects.
+# Ruling (user): the disadvantages bind every follower, also where the text says
+# "magician" (GRW p.320: "Die Vor- und Nachteile sind permanent in Kraft").
+# Spell-category bonuses cover spells, preparations and (spell) rituals of the category.
+
+[[mentor]]
+id = "bear"
+# Tests to resist damage, not Drain.
+all = [{ dice = { pool = { test = "damage-resistance" }, by = 2 } }]
+magician = [{ dice = { pool = { spell-category = "health" }, by = 2 } }]
+test = { when = ["physical-damage-in-combat", "ward-badly-injured"] }
+
+[[mentor]]
+id = "cat"
+# DE p.322 "Akrobatik oder Schleichen"; SR5 p.321 prints "Infiltration", no SR5 skill.
+skill-choice = [{ skill = "gymnastics" }, { skill = "sneaking" }]
+all = [{ dice = { pool = { skill = "chosen" }, by = 2 } }]
+magician = [{ dice = { pool = { spell-category = "illusion" }, by = 2 } }]
+test = { threshold = 3, when = ["start-of-combat"] }
+
+[[mentor]]
+id = "dog"
+all = [{ dice = { pool = { skill = "tracking" }, by = 2 } }]
+magician = [{ dice = { pool = { spell-category = "detection" }, by = 2 } }]
+test = { threshold = 3, when = ["leaving-comrades"] }
+
+[[mentor]]
+id = "dragonslayer"
+skill-choice = [{ category = "social" }]
+all = [{ dice = { pool = { skill = "chosen" }, by = 2 } }]
+magician = [{ dice = { pool = { spell-category = "combat" }, by = 2 } }]
+disadvantage = [{ dice = { by = -1, when = "broken-promise" } }]
+
+[[mentor]]
+id = "eagle"
+all = [{ dice = { pool = { skill = "perception" }, by = 2 } }]
+magician = [{ dice = { pool = { spirit = { skill = "summoning", type = "air" } }, by = 2 } }]
+# Allergy (pollutants, mild) without its Karma. Ruling (user): pollutants are common
+# (SR5 p.78 lists them so; GRW p.88 lists "Smog" under Häufig).
+disadvantage = [{ grant = { quality = "allergy", parts = { prevalence = "common", severity = "mild" } } }]
+
+[[mentor]]
+id = "fire-bringer"
+skill-choice = [{ skill = "artisan" }, { skill = "alchemy" }]
+all = [{ dice = { pool = { skill = "chosen" }, by = 2 } }]
+magician = [{ dice = { pool = { spell-category = "manipulation" }, by = 2 } }]
+test = { threshold = 3, when = ["refusing-help"] }
+
+[[mentor]]
+id = "mountain"
+all = [{ dice = { pool = { skill = "survival" }, by = 2 } }]
+magician = [
+    { dice = { pool = { skill = "counterspelling" }, by = 2 } },
+    { dice = { pool = { skill = "ritual-spellcasting" }, by = 2, when = "anchored-ritual" } },
+]
+test = { threshold = 3, when = ["abandoning-a-plan", "acting-without-a-plan"] }
+
+[[mentor]]
+id = "rat"
+all = [{ dice = { pool = { skill = "sneaking" }, by = 2 } }]
+# Reagents of any tradition at full strength (SR5 p.323, GRW p.322): stage 9.
+magician = [{ dice = { pool = { skill = "alchemy" }, by = 2, when = "harvesting-reagents" } }]
+test = { threshold = 3, when = ["standing-in-combat"] }
+
+[[mentor]]
+id = "raven"
+all = [{ dice = { pool = { skill = "con" }, by = 2 } }]
+magician = [{ dice = { pool = { spell-category = "manipulation" }, by = 2 } }]
+test = { threshold = 3, when = ["forgoing-a-prank"] }
+
+[[mentor]]
+id = "sea"
+all = [{ dice = { pool = { skill = "swimming" }, by = 2 } }]
+magician = [{ dice = { pool = { spirit = { skill = "summoning", type = "water" } }, by = 2 } }]
+test = { threshold = 3, when = ["giving-away"] }
+
+[[mentor]]
+id = "seducer"
+all = [{ dice = { pool = { skill = "con" }, by = 2 } }]
+magician = [{ dice = { pool = { spell-category = "illusion" }, by = 2 } }]
+test = { threshold = 3, when = ["resisting-a-vice"] }
+
+[[mentor]]
+id = "shark"
+all = [{ dice = { pool = { skill = "unarmed-combat" }, by = 2 } }]
+magician = [{ dice = { pool = { spell-category = "combat" }, by = 2 } }]
+test = { when = ["physical-damage-in-combat"] }
+
+[[mentor]]
+id = "snake"
+all = [{ dice = { pool = { skill = "arcana" }, by = 2 } }]
+magician = [{ dice = { pool = { spell-category = "detection" }, by = 2 } }]
+test = { threshold = 3, when = ["ignoring-hinted-secrets"] }
+
+[[mentor]]
+id = "thunderbird"
+all = [{ dice = { pool = { skill = "intimidation" }, by = 2 } }]
+magician = [{ dice = { pool = { spirit = { skill = "summoning", type = "air" } }, by = 2 } }]
+test = { threshold = 3, when = ["ignoring-an-insult"] }
+
+[[mentor]]
+id = "wise-warrior"
+skill-choice = [{ skill = "leadership" }, { skill = "instruction" }]
+all = [{ dice = { pool = { skill = "chosen" }, by = 2 } }]
+magician = [{ dice = { pool = { spell-category = "combat" }, by = 2 } }]
+disadvantage = [{ dice = { by = -1, when = "dishonourable-act" } }]
+
+[[mentor]]
+id = "wolf"
+all = [{ dice = { pool = { skill = "tracking" }, by = 2 } }]
+magician = [{ dice = { pool = { spell-category = "combat" }, by = 2 } }]
+test = { threshold = 3, when = ["retreating-from-a-fight"] }

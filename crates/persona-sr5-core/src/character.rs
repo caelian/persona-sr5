@@ -8,9 +8,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::rules::{
     AdeptPower, Amount, Attribute, AttributeKind, AttributeRef, Effect, LevelRules, Limit,
-    LimitRef, MagicOption, MatrixAttribute, PoolTarget, PowerChoice, QualityKind, Requirement,
-    Rules, Skill, SkillRef, SkillSet, SpellVersion, Stat, Test, Tradition, chooses_group,
-    chooses_limit, chooses_matrix_action, chooses_skill, chooses_spirit,
+    LimitRef, MagicOption, MatrixAttribute, MentorSpirit, PoolTarget, PowerChoice, QualityKind,
+    Requirement, Rules, Skill, SkillRef, SkillSet, SpellCategory, SpellVersion, Stat, Test,
+    Tradition, chooses_group, chooses_limit, chooses_matrix_action, chooses_skill, chooses_spirit,
 };
 
 mod check;
@@ -28,7 +28,7 @@ pub use model::*;
 pub use pools::*;
 
 use magic::*;
-pub use magic::{ADEPT, MYSTIC_ADEPT, power_allows_skill};
+pub use magic::{ADEPT, MENTOR_SPIRIT, MYSTIC_ADEPT, power_allows_skill};
 use skills::*;
 
 impl Character {

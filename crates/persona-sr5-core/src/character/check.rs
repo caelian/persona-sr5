@@ -355,8 +355,24 @@ impl Character {
             } else if !splits && !pick.limits.is_empty() {
                 errors.push(format!("{name}: takes no limits"));
             }
+            let mentor = self.mentor(rules, pick);
+            match (quality.id == MENTOR_SPIRIT, &pick.mentor) {
+                (true, None) => errors.push(format!("{name}: needs a mentor")),
+                (true, Some(id)) if mentor.is_none() => {
+                    errors.push(format!("{name}: unknown mentor `{id}`"))
+                }
+                (false, Some(_)) => errors.push(format!("{name}: takes no mentor")),
+                _ => {}
+            }
+            let mystic = self.magic.as_ref().is_some_and(|m| m.kind == MYSTIC_ADEPT);
+            match (quality.id == MENTOR_SPIRIT && mystic, pick.side) {
+                (true, None) => errors.push(format!("{name}: needs a mentor advantage side")),
+                (false, Some(_)) => errors.push(format!("{name}: takes no side")),
+                _ => {}
+            }
+            let skill_choice = mentor.filter(|m| chooses_skill(&m.all));
             match (
-                chooses_skill(&quality.effects),
+                chooses_skill(&quality.effects) || skill_choice.is_some(),
                 &pick.skill,
                 &pick.knowledge,
             ) {
@@ -374,8 +390,20 @@ impl Character {
                     Some(s) if !s.specific && pick.detail.is_some() => {
                         errors.push(format!("{name}: skill `{id}` takes no detail"))
                     }
+                    Some(s)
+                        if skill_choice.is_some_and(|m| {
+                            !m.skill_choice
+                                .iter()
+                                .any(|set| covers(set, Source::Quality(pick), s))
+                        }) =>
+                    {
+                        errors.push(format!("{name}: the mentor does not offer skill `{id}`"))
+                    }
                     Some(_) => {}
                 },
+                (true, None, Some(_)) if skill_choice.is_some() => {
+                    errors.push(format!("{name}: the mentor offers no knowledge skill"))
+                }
                 (true, None, Some(known)) => {
                     if !self.knowledge.iter().any(|k| k.name == *known) {
                         errors.push(format!("{name}: no knowledge skill `{known}`"));

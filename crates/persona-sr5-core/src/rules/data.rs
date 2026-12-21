@@ -99,6 +99,34 @@ pub struct TraditionSpirits {
     pub manipulation: String,
 }
 
+/// A mentor spirit, SR5 p.320-324, GRW p.319-323.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub struct MentorSpirit {
+    pub id: String,
+    /// The skills a `chosen` skill in `all` may be.
+    #[serde(default)]
+    pub skill_choice: Vec<SkillSet>,
+    #[serde(default)]
+    pub all: Vec<Effect>,
+    #[serde(default)]
+    pub magician: Vec<Effect>,
+    #[serde(default)]
+    pub adept: Vec<Effect>,
+    pub test: Option<MentorTest>,
+    #[serde(default)]
+    pub disadvantage: Vec<Effect>,
+}
+
+/// The disadvantage's `Test::Mentor`.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MentorTest {
+    pub threshold: Option<u8>,
+    /// Condition ids.
+    pub when: Vec<String>,
+}
+
 /// Natural minimum and maximum; augmented limits are derived.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]

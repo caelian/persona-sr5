@@ -722,3 +722,114 @@ fn spirit_qualities() {
     assert!(both("spirit = \"fire\""));
     assert!(!both("spirit = \"water\""));
 }
+
+#[test]
+fn mentor_spirits() {
+    let rules = rules();
+    let skills: String = ["spellcasting", "summoning", "sneaking", "gymnastics", "con"]
+        .map(|id| format!("\n[[skill]]\nid = \"{id}\"\nrating = 1\n"))
+        .concat();
+    let follower = |magic: &str, pick: &str| {
+        let text = magical(BRICK, magic, "magic = 1\n");
+        let pick = format!("\n[[quality]]\nid = \"mentor-spirit\"\n{pick}\n");
+        Character::from_toml(&format!("{text}{skills}{pick}")).unwrap()
+    };
+    let magician = |pick: &str| follower("type = \"magician\"\ntradition = \"hermetic\"", pick);
+    let spell = |c: &Character, category| {
+        c.spell_pool(&rules, "spellcasting", category)
+            .unwrap()
+            .modifier
+    };
+
+    // All + magician advantage; the category bonus only for its spells.
+    let bear = magician("mentor = \"bear\"");
+    assert_eq!(bear.check(&rules), Vec::<String>::new());
+    assert_eq!(bear.test_pool(&rules, Test::DamageResistance).modifier, 2);
+    assert_eq!(spell(&bear, SpellCategory::Health), 2);
+    assert_eq!(spell(&bear, SpellCategory::Combat), 0);
+    let plain = magician("mentor = \"wolf\"");
+    assert_eq!(
+        bear.dice_pool(&rules, "spellcasting", None),
+        plain.dice_pool(&rules, "spellcasting", None)
+    );
+    // Magician advantage on spirits of the type.
+    let eagle = magician("mentor = \"eagle\"");
+    let summon = |c: &Character, t| c.spirit_pool(&rules, "summoning", t).unwrap().modifier;
+    assert_eq!((summon(&eagle, "air"), summon(&eagle, "fire")), (2, 0));
+    // Disadvantage: the granted Allergy with its parts (common, mild), on top of
+    // the fixture's own Allergy.
+    let exposure = |c: &Character| c.dice_pool(&rules, "sneaking", None).unwrap().conditional;
+    let mut expected = exposure(&plain);
+    expected.push(("allergen-exposure".to_owned(), -2));
+    assert_eq!(exposure(&eagle), expected);
+    // A chosen All skill from the mentor's list.
+    let cat = magician("mentor = \"cat\"\nskill = \"gymnastics\"");
+    assert_eq!(cat.check(&rules), Vec::<String>::new());
+    let pool = |c: &Character, s| c.dice_pool(&rules, s, None).unwrap().modifier;
+    assert_eq!((pool(&cat, "gymnastics"), pool(&cat, "sneaking")), (2, 0));
+
+    // Adepts get no magician advantage (theirs is stage 7); mystic adepts the side picked.
+    let adept = follower("type = \"adept\"", "mentor = \"bear\"");
+    assert_eq!(adept.check(&rules), Vec::<String>::new());
+    assert_eq!(spell(&adept, SpellCategory::Health), 0);
+    assert_eq!(adept.test_pool(&rules, Test::DamageResistance).modifier, 2);
+    let mystic = |side: &str| {
+        let magic = "type = \"mystic-adept\"\ntradition = \"hermetic\"";
+        follower(magic, &format!("mentor = \"bear\"\n{side}"))
+    };
+    assert_eq!(
+        spell(&mystic("side = \"magician\""), SpellCategory::Health),
+        2
+    );
+    assert_eq!(spell(&mystic("side = \"adept\""), SpellCategory::Health), 0);
+
+    let errors = |c: Character| c.check(&rules);
+    let cases = [
+        (magician(""), "needs a mentor"),
+        (magician("mentor = \"owl\""), "unknown mentor `owl`"),
+        (magician("mentor = \"cat\""), "needs a skill"),
+        (
+            magician("mentor = \"cat\"\nskill = \"con\""),
+            "the mentor does not offer skill `con`",
+        ),
+        (
+            magician("mentor = \"bear\"\nskill = \"con\""),
+            "takes no skill",
+        ),
+        (
+            magician("mentor = \"bear\"\nside = \"adept\""),
+            "takes no side",
+        ),
+        (mystic(""), "needs a mentor advantage side"),
+    ];
+    for (c, error) in cases {
+        let errors = errors(c);
+        assert!(
+            errors.iter().any(|e| e.ends_with(error)),
+            "{error}: {errors:?}"
+        );
+    }
+    let lucky = Character::from_toml(&format!(
+        "{BRICK}\n[[quality]]\nid = \"lucky\"\nmentor = \"bear\"\n"
+    ))
+    .unwrap();
+    assert!(errors(lucky).iter().any(|e| e.ends_with("takes no mentor")));
+
+    // Ruling Q3: aspected magicians get the magician advantage, flagged when unusable.
+    let aspected = |aspect: &str| {
+        let magic = format!(
+            "type = \"aspected-magician\"\naspect = \"{aspect}\"\ntradition = \"hermetic\""
+        );
+        follower(&magic, "mentor = \"bear\"")
+    };
+    let warned = |c: Character| {
+        c.creation_report(&rules)
+            .warnings
+            .iter()
+            .any(|w| w.starts_with("mentor `bear`: magician advantage unusable"))
+    };
+    assert_eq!(spell(&aspected("sorcery"), SpellCategory::Health), 2);
+    assert!(!warned(aspected("sorcery")));
+    assert!(!warned(aspected("enchanting")));
+    assert!(warned(aspected("conjuring")));
+}

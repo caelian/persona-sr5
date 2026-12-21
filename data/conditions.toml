@@ -2,6 +2,12 @@
 # Such effects are listed next to a pool, never added to it.
 
 [[condition]]
+id = "abandoning-a-plan"
+
+[[condition]]
+id = "acting-without-a-plan"
+
+[[condition]]
 id = "allergen-attack"
 
 [[condition]]
@@ -11,7 +17,16 @@ id = "allergen-exposure"
 id = "analysing-clues"
 
 [[condition]]
+id = "anchored-ritual"
+
+[[condition]]
+id = "broken-promise"
+
+[[condition]]
 id = "chasing-on-home-ground"
+
+[[condition]]
+id = "dishonourable-act"
 
 [[condition]]
 id = "evading-on-home-ground"
@@ -23,10 +38,25 @@ id = "finding-a-hideout"
 id = "first-meeting"
 
 [[condition]]
+id = "forgoing-a-prank"
+
+[[condition]]
 id = "gang-knowledge"
 
 [[condition]]
+id = "giving-away"
+
+[[condition]]
+id = "harvesting-reagents"
+
+[[condition]]
 id = "healing"
+
+[[condition]]
+id = "ignoring-an-insult"
+
+[[condition]]
+id = "ignoring-hinted-secrets"
 
 [[condition]]
 id = "imitating-voices"
@@ -47,7 +77,19 @@ id = "jumping"
 id = "juryrigging"
 
 [[condition]]
+id = "leaving-comrades"
+
+[[condition]]
 id = "parrying-slow-projectiles"
+
+[[condition]]
+id = "physical-damage-in-combat"
+
+[[condition]]
+id = "refusing-help"
+
+[[condition]]
+id = "resisting-a-vice"
 
 [[condition]]
 id = "resisting-emotion-reading"
@@ -71,7 +113,19 @@ id = "resisting-spells"
 id = "resisting-spells-and-preparations"
 
 [[condition]]
+id = "retreating-from-a-fight"
+
+[[condition]]
+id = "standing-in-combat"
+
+[[condition]]
+id = "start-of-combat"
+
+[[condition]]
 id = "unsteady-hands-episode"
 
 [[condition]]
 id = "using-ar-vr-simsense"
+
+[[condition]]
+id = "ward-badly-injured"

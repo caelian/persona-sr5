@@ -35,11 +35,21 @@ impl Character {
             .metatypes
             .iter()
             .filter(|m| m.id == self.metatype)
-            .map(|m| (m.effects.as_slice(), Source::Granted))
+            .map(|m| (m.effects.as_slice(), Source::Granted(&NO_PARTS)))
             .collect();
         for pick in &self.qualities {
             if let Some(q) = quality(&pick.id) {
                 pending.push((&q.effects, Source::Quality(pick)));
+            }
+            if let Some(mentor) = self.mentor(rules, pick) {
+                let side = match self.mentor_side(pick) {
+                    Some(MentorSide::Magician) => mentor.magician.as_slice(),
+                    Some(MentorSide::Adept) => &mentor.adept,
+                    None => &[],
+                };
+                for effects in [&mentor.all, side, &mentor.disadvantage] {
+                    pending.push((effects, Source::Quality(pick)));
+                }
             }
         }
         for pick in self.magic.iter().flat_map(|m| &m.powers) {
@@ -51,9 +61,9 @@ impl Character {
         while let Some((effects, pick)) = pending.pop() {
             for effect in effects {
                 match effect {
-                    Effect::Grant { quality: id } => {
+                    Effect::Grant { quality: id, parts } => {
                         if let Some(q) = quality(id).filter(|_| granted.insert(id)) {
-                            pending.push((&q.effects, Source::Granted));
+                            pending.push((&q.effects, Source::Granted(parts)));
                         }
                     }
                     Effect::Choose { then, .. } => pending.push((then, pick)),
@@ -76,14 +86,26 @@ impl Character {
     /// that cannot be defaulted.
     pub fn dice_pool(&self, rules: &Rules, skill: &str, detail: Option<&str>) -> Option<DicePool> {
         let s = rules.skills.iter().find(|s| s.id == skill)?;
-        self.skill_pool(rules, s, detail, s.attribute, None, None)
+        self.skill_pool(rules, s, detail, s.attribute, None)
     }
 
     /// The skill's test against spirits of the type, e.g. Binding (Core p.300,
     /// GRW p.300); `None` like `dice_pool`.
     pub fn spirit_pool(&self, rules: &Rules, skill: &str, spirit: &str) -> Option<DicePool> {
         let s = rules.skills.iter().find(|s| s.id == skill)?;
-        self.skill_pool(rules, s, None, s.attribute, None, Some(spirit))
+        self.skill_pool(rules, s, None, s.attribute, Some(Against::Spirit(spirit)))
+    }
+
+    /// The skill's test casting a spell, preparation or ritual of the category
+    /// (Core p.320, GRW p.319); `None` like `dice_pool`.
+    pub fn spell_pool(
+        &self,
+        rules: &Rules,
+        skill: &str,
+        category: SpellCategory,
+    ) -> Option<DicePool> {
+        let s = rules.skills.iter().find(|s| s.id == skill)?;
+        self.skill_pool(rules, s, None, s.attribute, Some(Against::Spell(category)))
     }
 
     /// Extra services from each spirit of the type.
@@ -102,20 +124,31 @@ impl Character {
         let test = a.test.as_ref()?;
         self.attributes.get(&test.attribute)?;
         let s = rules.skills.iter().find(|s| s.id == test.skill)?;
-        self.skill_pool(rules, s, None, test.attribute, Some(action), None)
+        self.skill_pool(
+            rules,
+            s,
+            None,
+            test.attribute,
+            Some(Against::Action(action)),
+        )
     }
 
-    /// The skill with `attribute`, which may differ from its linked one, as the test of
-    /// `action` or against `spirit` if given.
+    /// The skill with `attribute`, which may differ from its linked one, `against`
+    /// what if given.
     fn skill_pool(
         &self,
         rules: &Rules,
         s: &Skill,
         detail: Option<&str>,
         attribute: Attribute,
-        action: Option<&str>,
-        spirit: Option<&str>,
+        against: Option<Against>,
     ) -> Option<DicePool> {
+        let (action, spirit, category) = match against {
+            Some(Against::Action(a)) => (Some(a), None, None),
+            Some(Against::Spirit(t)) => (None, Some(t), None),
+            Some(Against::Spell(c)) => (None, None, Some(c)),
+            None => (None, None, None),
+        };
         let value = i32::from(self.attribute(rules, attribute));
         let base = match self.skill_rating(rules, &s.id, detail) {
             0 if s.defaultable && !self.unaware(rules, s) => value - 1,
@@ -136,6 +169,7 @@ impl Character {
             PoolTarget::Spirit { skill, spirit: r } => {
                 *skill == s.id && spirit.is_some_and(|id| names_spirit(r, pick, id))
             }
+            PoolTarget::SpellCategory(c) => category == Some(*c),
             PoolTarget::Test(_) => false,
         }))
     }
@@ -154,7 +188,8 @@ impl Character {
             PoolTarget::Skill(_)
             | PoolTarget::Category(_)
             | PoolTarget::MatrixAction(_)
-            | PoolTarget::Spirit { .. } => false,
+            | PoolTarget::Spirit { .. }
+            | PoolTarget::SpellCategory(_) => false,
             PoolTarget::Attribute(a) => attributes.contains(a),
             PoolTarget::Attributes(kind) => {
                 attributes.iter().any(|a| kind.attributes().contains(a))
@@ -351,11 +386,22 @@ pub struct Initiative {
     pub dice: u8,
 }
 
-/// Where an effect comes from: the metatype or a granted quality, a quality pick,
-/// or an adept power pick.
+/// What a skill test is against, beyond the skill.
+#[derive(Clone, Copy)]
+enum Against<'a> {
+    Action(&'a str),
+    Spirit(&'a str),
+    Spell(SpellCategory),
+}
+
+pub(super) static NO_PARTS: BTreeMap<String, String> = BTreeMap::new();
+
+/// Where an effect comes from: the metatype or a granted quality with the karma
+/// parts the grant names, a quality pick (with its mentor's effects), or an adept
+/// power pick.
 #[derive(Debug, Clone, Copy)]
 pub(super) enum Source<'a> {
-    Granted,
+    Granted(&'a BTreeMap<String, String>),
     Quality(&'a QualityPick),
     Power(&'a PowerPick),
 }
@@ -363,7 +409,7 @@ pub(super) enum Source<'a> {
 impl<'a> Source<'a> {
     pub(super) fn name(self) -> &'a str {
         match self {
-            Source::Granted => "a granted quality",
+            Source::Granted(_) => "a granted quality",
             Source::Quality(p) => &p.id,
             Source::Power(p) => &p.id,
         }
@@ -371,7 +417,7 @@ impl<'a> Source<'a> {
 
     pub(super) fn skill_key(self) -> Option<SkillKey<'a>> {
         match self {
-            Source::Granted => None,
+            Source::Granted(_) => None,
             Source::Quality(p) => p.skill_key(),
             Source::Power(p) => Some(SkillKey::Active(p.skill.as_deref()?, p.detail.as_deref())),
         }
@@ -379,7 +425,7 @@ impl<'a> Source<'a> {
 
     pub(super) fn attribute(self) -> Option<Attribute> {
         match self {
-            Source::Granted => None,
+            Source::Granted(_) => None,
             Source::Quality(p) => p.attribute,
             Source::Power(p) => p.attribute,
         }
@@ -388,7 +434,7 @@ impl<'a> Source<'a> {
     /// Levels of a `chosen` limit effect that go to `limit`.
     fn limit_share(self, limit: Limit) -> u8 {
         match self {
-            Source::Granted => 0,
+            Source::Granted(_) => 0,
             Source::Quality(p) => p.limits.get(&limit).copied().unwrap_or(0),
             Source::Power(p) => u8::from(p.limit == Some(limit)),
         }
@@ -397,21 +443,21 @@ impl<'a> Source<'a> {
     fn matrix_action(self) -> Option<&'a str> {
         match self {
             Source::Quality(p) => p.matrix_action.as_deref(),
-            Source::Granted | Source::Power(_) => None,
+            Source::Granted(_) | Source::Power(_) => None,
         }
     }
 
     fn spirit(self) -> Option<&'a str> {
         match self {
             Source::Quality(p) => p.spirit.as_deref(),
-            Source::Granted | Source::Power(_) => None,
+            Source::Granted(_) | Source::Power(_) => None,
         }
     }
 
     pub(super) fn group(self) -> Option<&'a str> {
         match self {
             Source::Quality(p) => p.group.as_deref(),
-            Source::Granted | Source::Power(_) => None,
+            Source::Granted(_) | Source::Power(_) => None,
         }
     }
 }
@@ -429,6 +475,6 @@ fn amount(by: &Amount, source: Source) -> i32 {
     match source {
         Source::Quality(p) => by.at(p.rating, &p.parts),
         Source::Power(p) => by.at(p.level, &BTreeMap::new()),
-        Source::Granted => by.at(None, &BTreeMap::new()),
+        Source::Granted(parts) => by.at(None, parts),
     }
 }
