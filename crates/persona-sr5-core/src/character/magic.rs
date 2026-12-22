@@ -133,8 +133,8 @@ impl Character {
             .fold(0, |sum, p| sum.saturating_add(p.level.unwrap_or(0)))
     }
 
-    /// Mentor power picks no adept advantage grants, and the advantage's free
-    /// powers no pick takes.
+    /// `mentor` power picks neither the mentor's adept advantage nor the tradition
+    /// grants, and the free powers no pick takes.
     // shortcut: matches greedily, exact while a mentor's entries overlap only as
     // equals (Dog); use a full matching if one adds overlapping entries.
     pub fn mentor_powers<'a>(
@@ -155,14 +155,18 @@ impl Character {
                     } else {
                         free.power.len().max(1)
                     };
-                    free.power.chunks(size).map(move |powers| FreePower {
-                        powers,
-                        entry: free,
-                        points: free.points,
-                    })
+                    let chunks = free.power.chunks(size);
+                    chunks.map(move |powers| FreePower::new(powers, free))
                 })
             })
             .collect();
+        for entry in self.tradition(rules).iter().flat_map(|t| &t.adept) {
+            // The mentor may give the same power; it is only taken once.
+            if pure && !free.iter().any(|f| f.powers == entry.power) {
+                // First, so its pick spends none of the mentor's points.
+                free.insert(0, FreePower::new(&entry.power, entry));
+            }
+        }
         let mut extra = Vec::new();
         for pick in self
             .magic
@@ -360,7 +364,7 @@ pub(super) fn magician_advantage<'a>(
     [&mentor.magician, picked.map_or(&[], Vec::as_slice)]
 }
 
-/// A free power of the mentor's adept advantage no pick has taken yet.
+/// A free power of the mentor's adept advantage or the tradition no pick has taken yet.
 #[derive(Debug, Clone, Copy)]
 pub struct FreePower<'a> {
     /// The powers to pick one of; with `points`, any mix of them.
@@ -370,7 +374,15 @@ pub struct FreePower<'a> {
     points: Option<f64>,
 }
 
-impl FreePower<'_> {
+impl<'a> FreePower<'a> {
+    fn new(powers: &'a [String], entry: &'a MentorPower) -> Self {
+        FreePower {
+            powers,
+            entry,
+            points: entry.points,
+        }
+    }
+
     /// Whether a pick takes this power: one of its powers, its free levels exactly
     /// or within the points left, its attribute and one of its skills if it names
     /// them. A power without an attribute choice has none to compare; one that lacks

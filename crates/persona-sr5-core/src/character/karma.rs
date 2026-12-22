@@ -257,30 +257,15 @@ impl Character {
             karma.contacts += u32::from(c.connection) + u32::from(c.loyalty);
         }
 
-        let magic = self.magic.as_ref();
-        let is_aspected = magic.is_some_and(|m| m.kind == ASPECTED_MAGICIAN);
         let mut mastery = 0;
         for pick in &self.qualities {
             let Some(quality) = rules.qualities.iter().find(|q| q.id == pick.id) else {
                 continue;
             };
-            let aspected = quality.mastery.as_ref().and_then(|m| m.aspected_karma);
-            let aspected = aspected.filter(|_| is_aspected);
-            let cost = aspected.or(quality.karma).unwrap_or_else(|| {
-                let rated = pick
-                    .rating
-                    .and_then(|r| quality.ratings.get(usize::from(r).checked_sub(1)?));
-                let parts = pick
-                    .parts
-                    .iter()
-                    .filter_map(|(part, chosen)| {
-                        let options = quality.karma_parts.get(part)?;
-                        options.iter().find(|o| o.id == *chosen)
-                    })
-                    .map(|o| o.karma)
-                    .sum::<u16>();
-                rated.copied().unwrap_or(parts)
-            });
+            if self.quality_is_free(rules, pick) {
+                continue;
+            }
+            let cost = self.quality_karma(quality, pick);
             if quality.mastery.is_some() {
                 mastery += u32::from(cost);
             }
@@ -291,6 +276,52 @@ impl Character {
         }
         karma.swapped_spells = self.swap_karma(rules).min(mastery);
         karma
+    }
+
+    /// The quality's listed Karma, free or not.
+    fn quality_karma(&self, quality: &Quality, pick: &QualityPick) -> u16 {
+        let magic = self.magic.as_ref();
+        let is_aspected = magic.is_some_and(|m| m.kind == ASPECTED_MAGICIAN);
+        let aspected = quality.mastery.as_ref().and_then(|m| m.aspected_karma);
+        let aspected = aspected.filter(|_| is_aspected);
+        aspected.or(quality.karma).unwrap_or_else(|| {
+            let rated = pick
+                .rating
+                .and_then(|r| quality.ratings.get(usize::from(r).checked_sub(1)?));
+            let parts = pick
+                .parts
+                .iter()
+                .filter_map(|(part, chosen)| {
+                    let options = quality.karma_parts.get(part)?;
+                    options.iter().find(|o| o.id == *chosen)
+                })
+                .map(|o| o.karma)
+                .sum::<u16>();
+            rated.copied().unwrap_or(parts)
+        })
+    }
+
+    /// Whether the tradition gives the picked quality for no Karma.
+    pub fn quality_is_free(&self, rules: &Rules, pick: &QualityPick) -> bool {
+        self.tradition(rules)
+            .is_some_and(|t| t.free_qualities.contains(&pick.id))
+            || self
+                .free_mastery(rules)
+                .is_some_and(|free| std::ptr::eq(free, pick))
+    }
+
+    /// The pick the tradition's free mastery quality covers: the dearest that fits.
+    pub(super) fn free_mastery(&self, rules: &Rules) -> Option<&QualityPick> {
+        let max = self.tradition(rules)?.free_mastery?;
+        let cost = |pick: &QualityPick| {
+            let quality = rules.qualities.iter().find(|q| q.id == pick.id)?;
+            quality.mastery.as_ref()?;
+            Some(self.quality_karma(quality, pick)).filter(|cost| *cost <= max)
+        };
+        self.qualities
+            .iter()
+            .filter(|p| cost(p).is_some())
+            .max_by_key(|p| cost(p))
     }
 
     /// Karma for one attribute's ranks above its start plus points. The start is

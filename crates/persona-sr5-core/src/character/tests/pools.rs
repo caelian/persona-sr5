@@ -749,7 +749,7 @@ fn mentor_adept_powers() {
     fine(&bear);
     assert_eq!(bear.power_points(&rules), (0.0, 3.0));
     let report = bear.creation_report(&rules);
-    assert!(!report.warnings.iter().any(|w| w.starts_with("mentor:")));
+    assert!(!report.warnings.iter().any(|w| w.starts_with("free power")));
     let stacked = adept(
         "adept",
         "bear",
@@ -785,12 +785,12 @@ fn mentor_adept_powers() {
     assert!(
         report
             .warnings
-            .contains(&"mentor: free power `rapid-healing` not picked".to_owned()),
+            .contains(&"free power `rapid-healing` not picked".to_owned()),
         "{:?}",
         report.warnings
     );
     let report = adept("adept", "raven", "").creation_report(&rules);
-    let either = "mentor: free power `traceless-walk` or `voice-control` not picked";
+    let either = "free power `traceless-walk` or `voice-control` not picked";
     assert!(report.warnings.contains(&either.to_owned()));
 
     for (mentor, powers) in [
@@ -830,11 +830,11 @@ fn mentor_adept_powers() {
             !c.creation_report(&rules)
                 .warnings
                 .iter()
-                .any(|w| w.starts_with("mentor:"))
+                .any(|w| w.starts_with("free power"))
         );
     }
 
-    let not_free = "not a free power of the mentor's adept advantage";
+    let not_free = "not a free power of the mentor or tradition";
     for (kind, mentor, powers, error) in [
         (
             "adept",
@@ -926,6 +926,95 @@ fn tradition_effects() {
     let hermetic = magician("hermetic");
     assert_eq!(summon(&hermetic, "man"), 0);
     assert_eq!(hermetic.test_pool(&rules, Test::Drain).modifier, 0);
+}
+
+#[test]
+fn tradition_free_qualities() {
+    let rules = rules();
+    let character = |kind: &str, tradition: &str, rest: &str| {
+        let magic = format!("type = \"{kind}\"\ntradition = \"{tradition}\"");
+        let text = magical(BRICK, &magic, "magic = 5\n");
+        Character::from_toml(&format!("{text}\n{rest}")).unwrap()
+    };
+    let quality = |id: &str| format!("[[quality]]\nid = \"{id}\"\n");
+    let skill = |id: &str| format!("[[skill]]\nid = \"{id}\"\nrating = 6\n");
+    let costs = |c: &Character| {
+        let karma = c.karma(&rules);
+        // Less Brick's own.
+        (karma.positive_qualities - 14, karma.negative_qualities - 10)
+    };
+    let warnings = |c: &Character| -> Vec<String> {
+        let warnings = c.creation_report(&rules).warnings.into_iter();
+        warnings.filter(|w| w.starts_with("tradition:")).collect()
+    };
+    let unpicked = |id: &str| [format!("tradition: free quality `{id}` not picked")];
+
+    // Free once the requirements are met, and only for the tradition's followers.
+    let vexcraft = quality("vexcraft");
+    let trained = skill("disenchanting") + &vexcraft;
+    let westphalian = "christian-theurgy-westphalian";
+    assert_eq!(costs(&character("magician", westphalian, &trained)), (0, 0));
+    assert_eq!(costs(&character("magician", "hermetic", &trained)), (7, 0));
+    let unmet = "quality `vexcraft`: requirements not met".to_owned();
+    let untrained = character("magician", westphalian, &vexcraft);
+    assert!(untrained.creation_report(&rules).errors.contains(&unmet));
+    assert!(warnings(&character("magician", westphalian, "")).is_empty());
+    let trained = character("magician", westphalian, &skill("disenchanting"));
+    assert_eq!(warnings(&trained), unpicked("vexcraft"));
+
+    // A negative one gives no Karma.
+    let shaman = character(
+        "magician",
+        "shamanic-traditionalist",
+        &quality("code-of-honor"),
+    );
+    assert_eq!((costs(&shaman), warnings(&shaman)), ((0, 0), vec![]));
+
+    // The mentor of a Way takes the free Mentor Spirit quality's place.
+    let druid = |rest: &str| character("adept", "druidic-traditionalist", rest);
+    assert_eq!(warnings(&druid("")), unpicked("mentor-spirit"));
+    for id in ["mentor-spirit", "beasts-way"] {
+        let picked = druid(&(quality(id) + "mentor = \"bear\"\n"));
+        assert!(warnings(&picked).is_empty(), "{id}");
+        assert_eq!(costs(&picked).0 == 0, id == "mentor-spirit");
+    }
+
+    // One mastery quality of up to 5 Karma.
+    let romani = |rest: &str| character("magician", "romani", rest);
+    let none = ["tradition: free mastery quality of up to 5 Karma not picked"];
+    assert_eq!(warnings(&romani("")), none);
+    assert_eq!(warnings(&romani(&vexcraft)), none);
+    assert_eq!(costs(&romani(&vexcraft)), (7, 0));
+    let two = romani(&(quality("spiritual-lodge") + &quality("spiritual-pilgrim")));
+    assert_eq!((costs(&two), warnings(&two)), ((5, 0), vec![]));
+}
+
+#[test]
+fn tradition_free_power() {
+    let rules = rules();
+    let berserker = |kind: &str, mentor: &str, powers: &str| {
+        let magic =
+            format!("type = \"{kind}\"\ntradition = \"norse-berserker\"\npower = [{powers}]");
+        let text = magical(BRICK, &magic, "magic = 5\n");
+        Character::from_toml(&format!("{text}\n{mentor}")).unwrap()
+    };
+    let berserk = r#"{ id = "berserk", mentor = true }"#;
+    let hunt =
+        "[[quality]]\nid = \"mentor-spirit\"\nmentor = \"wild-hunt\"\nskill = \"intimidation\"";
+    // The Wild Hunt grants it too: still one pick.
+    for mentor in ["", hunt] {
+        assert_eq!(
+            berserker("adept", mentor, "").mentor_powers(&rules).1.len(),
+            1
+        );
+        let picked = berserker("adept", mentor, berserk);
+        let (extra, left) = picked.mentor_powers(&rules);
+        assert!(extra.is_empty() && left.is_empty(), "{mentor}");
+        assert_eq!(picked.power_points(&rules).0, 0.0);
+    }
+    // For adepts only.
+    let mystic = berserker("mystic-adept", "", berserk);
+    assert_eq!(mystic.mentor_powers(&rules).0.len(), 1);
 }
 
 /// An adept or mystic adept with Magic 5, qualities as TOML tables.

@@ -132,9 +132,10 @@ spirits = { combat = "fire", detection = "man", health = "guidance", illusion = 
 # Updated traditions whose values match their Street Grimoire entry get none.
 # Sub-branches (traditionalist rules, orders, Norse and Islamic paths) are own
 # entries with their parent's values. `effects`: the dice bonuses; `unmodelled`:
-# restrictions, initiation rules and free qualities not expressed yet (the free
-# qualities are not in the catalogue yet). Several spirits for a category, or "any"
-# (every type without `possession`, Draconic): ruling 2026-12-21, the books are
+# restrictions and initiation rules not expressed yet. `free-qualities`,
+# `free-mastery`: picked for no Karma, their requirements still hold (VK p.60).
+# `adept`: free powers for adepts, as in mentor-spirits.toml.
+# Several spirits for a category, or "any" (every type without `possession`, Draconic): ruling 2026-12-21, the books are
 # silent; the type is chosen per summoning, the character file stores nothing.
 # Ruling 2026-12-21: adepts may follow a tradition (Berserker is adept-only).
 # Berserker: DE wins, the free power is the Berserker adept power.
@@ -159,12 +160,16 @@ effects = [
     { dice = { pool = { skill = "spellcasting" }, by = 2, when = "casting-on-self" } },
     { dice = { pool = { skill = "ritual-spellcasting" }, by = 2, when = "casting-on-self" } },
 ]
+# VK p.74. The ally is a Zersetzer (CK p.133; EN a boggle).
+free-qualities = ["animal-familiar", "dark-ally"]
 unmodelled = true
 
 [[tradition]]
 id = "buddhist-traditionalist"
 drain = ["willpower", "intuition"]
 spirits = { combat = "air", detection = "guidance", health = "earth", illusion = "fire", manipulation = "water" }
+# VK p.61: Barehanded Adept for adepts only (EN everyone), as the quality requires.
+free-qualities = ["barehanded-adept", "spiritual-pilgrim", "spiritual-lodge"]
 unmodelled = true
 
 [[tradition]]
@@ -177,6 +182,7 @@ unmodelled = true
 id = "christian-theurgy-vigilia"
 drain = ["willpower", "charisma"]
 spirits = { combat = "fire", detection = "water", health = "air", illusion = "earth", manipulation = "guidance" }
+# Missing: the Pacifist quality without its Karma (VK p.63), not in the catalogue.
 unmodelled = true
 
 [[tradition]]
@@ -187,12 +193,16 @@ spirits = { combat = "fire", detection = "water", health = "air", illusion = "ea
 effects = [
     { dice = { pool = { skill = "banishing" }, by = 2 } },
 ]
+# VK p.63.
+free-qualities = ["vexcraft"]
 unmodelled = true
 
 [[tradition]]
 id = "druidic-traditionalist"
 drain = ["willpower", "charisma"]
 spirits = { combat = "beasts", detection = "water", health = "plant", illusion = "air", manipulation = "earth" }
+# FA p.66 / VK p.65.
+free-qualities = ["mentor-spirit"]
 unmodelled = true
 
 [[tradition]]
@@ -211,6 +221,8 @@ unmodelled = true
 id = "norse-godi"
 drain = ["willpower", "charisma"]
 spirits = { combat = "guardian", detection = "earth", health = "plant", illusion = "air", manipulation = "fire" }
+# VK p.71 (EN prints the rule instead of the quality).
+free-qualities = ["durable-preparations"]
 unmodelled = true
 
 [[tradition]]
@@ -223,12 +235,15 @@ unmodelled = true
 id = "norse-seidman"
 drain = ["willpower", "charisma"]
 spirits = { combat = "guardian", detection = "earth", health = "plant", illusion = "air", manipulation = "fire" }
+# FA p.68 / VK p.71.
+free-qualities = ["dedicated-conjurer"]
 unmodelled = true
 
 [[tradition]]
 id = "norse-berserker"
 drain = ["willpower", "charisma"]
 spirits = { combat = "guardian", detection = "earth", health = "plant", illusion = "air", manipulation = "fire" }
+adept = [{ power = ["berserk"] }]
 unmodelled = true
 
 [[tradition]]
@@ -257,6 +272,8 @@ spirits = { combat = "beasts", detection = "water", health = "earth", illusion =
 effects = [
     { dice = { pool = { skill = "spellcasting" }, by = 1, when = "mentor-or-local-spell" } },
 ]
+# FA p.74 / VK p.72: Harmony with Nature. Missing: Spirit Affinity at initiate grade 3.
+free-qualities = ["code-of-honor"]
 unmodelled = true
 
 [[tradition]]
@@ -359,6 +376,8 @@ unmodelled = true
 id = "romani"
 drain = ["willpower", "willpower"]
 spirits = { combat = "fire", detection = "air", health = "plant", illusion = "water", manipulation = "earth" }
+# FA p.91 / VK p.89.
+free-mastery = 5
 unmodelled = true
 
 [[tradition]]

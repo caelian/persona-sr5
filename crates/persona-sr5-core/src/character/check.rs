@@ -190,7 +190,7 @@ impl Character {
         }
         for pick in self.mentor_powers(rules).0 {
             errors.push(format!(
-                "power `{}`: not a free power of the mentor's adept advantage",
+                "power `{}`: not a free power of the mentor or tradition",
                 pick.id
             ));
         }

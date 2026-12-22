@@ -159,7 +159,7 @@ pub struct PowerPick {
     pub element: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
-    /// Free from the mentor's adept advantage: costs no Power Points, stacks
+    /// Free from the mentor's adept advantage or the tradition: costs no Power Points, stacks
     /// with bought levels (ruling Q8).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub mentor: bool,

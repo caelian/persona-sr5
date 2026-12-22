@@ -443,6 +443,12 @@ impl Rules {
                     }
                 }
             }
+            for id in &tradition.free_qualities {
+                require(&index, "qualities", id, &mut problems);
+            }
+            for free in &tradition.adept {
+                self.free_power_problems(free, &index, &mut problems);
+            }
             report(errors, "traditions.toml", &tradition.id, problems);
         }
         for mentor in &self.mentor_spirits {
@@ -470,35 +476,7 @@ impl Rules {
             }
             active_set_problems(&mentor.skill_choice, "skill-choice", &index, &mut problems);
             for free in &mentor.adept {
-                // One of the alternatives may be without the choice (Marmot's Motion Sense).
-                let takes = |choice| {
-                    let mut powers = self.adept_powers.iter();
-                    powers.any(|p| free.power.contains(&p.id) && p.choice == Some(choice))
-                };
-                let narrows = [
-                    (!free.skills.is_empty(), PowerChoice::Skill),
-                    (free.attribute.is_some(), PowerChoice::Attribute),
-                ]
-                .map(|(set, choice)| (set && !takes(choice), choice));
-                active_set_problems(&free.skills, "skills", &index, &mut problems);
-                for id in &free.power {
-                    let power = self.narrowed_power(id, narrows, &mut problems);
-                    if free.level.is_some() && power.is_some_and(|p| p.per_level.is_none()) {
-                        problems.push(format!("`{id}` takes no free level"));
-                    }
-                    // Whole picks use up any budget that is a multiple of the cost.
-                    if let (Some(points), Some(power)) = (free.points, power)
-                        && power
-                            .cost
-                            .or(power.per_level)
-                            .is_none_or(|cost| points <= 0.0 || points % cost != 0.0)
-                    {
-                        problems.push(format!("`{id}` does not divide {points} Power Points"));
-                    }
-                }
-                if free.level.is_some() && free.points.is_some() {
-                    problems.push("a free power takes `level` or `points`".to_owned());
-                }
+                self.free_power_problems(free, &index, &mut problems);
             }
             for id in mentor.test.iter().flat_map(|t| &t.when) {
                 require(&index, "conditions", id, &mut problems);
@@ -765,6 +743,38 @@ impl Rules {
             Some(_) => {}
         }
         power
+    }
+
+    fn free_power_problems(&self, free: &MentorPower, index: &Index, problems: &mut Vec<String>) {
+        // One of the alternatives may be without the choice (Marmot's Motion Sense).
+        let takes = |choice| {
+            let mut powers = self.adept_powers.iter();
+            powers.any(|p| free.power.contains(&p.id) && p.choice == Some(choice))
+        };
+        let narrows = [
+            (!free.skills.is_empty(), PowerChoice::Skill),
+            (free.attribute.is_some(), PowerChoice::Attribute),
+        ]
+        .map(|(set, choice)| (set && !takes(choice), choice));
+        active_set_problems(&free.skills, "skills", index, problems);
+        for id in &free.power {
+            let power = self.narrowed_power(id, narrows, problems);
+            if free.level.is_some() && power.is_some_and(|p| p.per_level.is_none()) {
+                problems.push(format!("`{id}` takes no free level"));
+            }
+            // Whole picks use up any budget that is a multiple of the cost.
+            if let (Some(points), Some(power)) = (free.points, power)
+                && power
+                    .cost
+                    .or(power.per_level)
+                    .is_none_or(|cost| points <= 0.0 || points % cost != 0.0)
+            {
+                problems.push(format!("`{id}` does not divide {points} Power Points"));
+            }
+        }
+        if free.level.is_some() && free.points.is_some() {
+            problems.push("a free power takes `level` or `points`".to_owned());
+        }
     }
 
     /// A `grant` names one option for each karma part of the quality, or none.

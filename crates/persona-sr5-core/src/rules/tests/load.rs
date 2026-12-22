@@ -165,6 +165,25 @@ fn tradition_with_unknown_spirit() {
 }
 
 #[test]
+fn tradition_with_unknown_free_picks() {
+    let file = "traditions.toml";
+    for (fields, message) in [
+        ("free-qualities = [\"nah\"]", "`nah` not found in qualities"),
+        (
+            "adept = [{ power = [\"nah\"] }]",
+            "unknown adept power `nah`",
+        ),
+    ] {
+        let mut files = data();
+        let entry = format!(
+            "\n[[tradition]]\nid = \"nah\"\ndrain = [\"willpower\", \"logic\"]\n{fields}\n"
+        );
+        append(&mut files, file, &entry);
+        assert_error(files, file, Some("nah"), message);
+    }
+}
+
+#[test]
 fn tradition_missing_a_category() {
     let mut files = data();
     let file = "traditions.toml";

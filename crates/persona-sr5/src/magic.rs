@@ -63,25 +63,21 @@ pub(super) fn magic(
     }
     // Listed while set on another type too, so the report's warning can be cleared.
     if character.may_follow_tradition(rules) || magic.tradition.is_some() {
-        let ids = rules
+        let traditions = rules
             .traditions
             .iter()
             .filter(|t| allowed(rules, character, "traditions", &t.id))
-            .map(|t| &*t.id);
+            .map(|t| (name("traditions", &t.id), Some(t.id.clone())));
+        let items = std::iter::once(("None".to_string(), None))
+            .chain(traditions)
+            .map(|(label, id)| {
+                let action = rules_action(move |r, c| set_tradition(r, c, id.clone()));
+                (label, action)
+            })
+            .collect();
         let current = magic.tradition.as_deref();
-        let tradition = none_select(
-            "tradition",
-            |id| display_name(rules, "traditions", id),
-            ids,
-            current,
-            cx,
-            |c, t| {
-                if let Some(m) = &mut c.magic {
-                    m.tradition = t;
-                }
-            },
-        );
-        list = list.item("Tradition", tradition, 1);
+        let label = current.map_or("None".to_string(), |id| name("traditions", id));
+        list = list.item("Tradition", menu("tradition", label, items, cx), 1);
     }
     list = way(rules, character, list, cx);
     list = mentor(rules, character, list, cx);
@@ -227,6 +223,17 @@ fn set_way(rules: &Rules, c: &mut Character, id: Option<&str>) {
     });
     for pick in c.magic.iter_mut().flat_map(|m| &mut m.powers) {
         pick.way = false;
+    }
+}
+
+/// A new tradition drops the free power picks only the old one granted.
+fn set_tradition(rules: &Rules, c: &mut Character, id: Option<String>) {
+    if let Some(m) = &mut c.magic {
+        m.tradition = id;
+    }
+    let lost: Vec<PowerPick> = c.mentor_powers(rules).0.into_iter().cloned().collect();
+    if let Some(m) = &mut c.magic {
+        m.powers.retain(|p| !lost.contains(p));
     }
 }
 
@@ -446,7 +453,7 @@ fn power_list(
         };
         let mut level = cell(100.0);
         match pick.level {
-            // Free levels are fixed by the mentor; bought ones stack on a separate pick.
+            // Free levels are fixed by their source; bought ones stack on a separate pick.
             _ if pick.mentor => {
                 level = level.child(match pick.level {
                     Some(n) => format!("{n} free"),
@@ -549,7 +556,7 @@ fn power_list(
     if !free_powers.is_empty() {
         menus = menus.child(tree_menu(
             "mentor-power-add",
-            "Add free mentor power".into(),
+            "Add free power".into(),
             free_powers,
             cx,
         ));
@@ -1107,5 +1114,32 @@ mod tests {
         set_mentor(&mut c, MENTOR_SPIRIT, Some("cat".into()));
         set_mentor(&mut c, MENTOR_SPIRIT, None);
         assert_eq!(mentor(&c), (None, None));
+    }
+
+    #[test]
+    fn tradition_edits() {
+        let data = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data");
+        let rules = Rules::load(data.as_ref()).unwrap();
+        let mut c = Character::from_toml(
+            "name = \"A\"\nmetatype = \"human\"\ncreation.method = \"point-buy\"",
+        )
+        .unwrap();
+        let free = |id: &str| PowerPick {
+            id: id.into(),
+            mentor: true,
+            ..Default::default()
+        };
+        c.magic = Some(Magic {
+            kind: ADEPT.into(),
+            ..Default::default()
+        });
+        // Shark grants Killing Hands, the tradition Berserk.
+        set_mentor(&mut c, MENTOR_SPIRIT, Some("shark".into()));
+        c.magic.as_mut().unwrap().powers = vec![free("killing-hands"), free("berserk")];
+        let powers = |c: &Character| c.magic.as_ref().unwrap().powers.clone();
+        set_tradition(&rules, &mut c, Some("norse-berserker".into()));
+        assert_eq!(powers(&c), [free("killing-hands"), free("berserk")]);
+        set_tradition(&rules, &mut c, None);
+        assert_eq!(powers(&c), [free("killing-hands")]);
     }
 }

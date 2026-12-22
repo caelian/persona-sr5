@@ -121,6 +121,16 @@ pub struct Tradition {
     pub possession: bool,
     #[serde(default)]
     pub effects: Vec<Effect>,
+    /// Qualities its followers may pick for no Karma once they meet the
+    /// requirements (VK p.60); negative ones give none.
+    #[serde(default, rename = "free-qualities")]
+    pub free_qualities: Vec<String>,
+    /// One mastery quality of up to this Karma is free.
+    #[serde(rename = "free-mastery")]
+    pub free_mastery: Option<u16>,
+    /// Free powers for adepts.
+    #[serde(default)]
+    pub adept: Vec<MentorPower>,
     /// Has rules effects the data does not express yet.
     #[serde(default)]
     pub unmodelled: bool,
@@ -254,7 +264,8 @@ pub struct MentorSpirit {
     pub unmodelled: bool,
 }
 
-/// A free power of a mentor's adept advantage, taken as a `mentor` power pick.
+/// A free power of a mentor's adept advantage or a tradition, taken as a `mentor`
+/// power pick.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct MentorPower {

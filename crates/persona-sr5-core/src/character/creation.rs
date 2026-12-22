@@ -180,6 +180,32 @@ impl Character {
                 errors.push(format!("quality `{}`: skill rated below {min}", pick.id));
             }
         }
+        if let Some(tradition) = self.tradition(rules) {
+            for id in &tradition.free_qualities {
+                let Some(quality) = rules.qualities.iter().find(|q| q.id == *id) else {
+                    continue;
+                };
+                let picked = self
+                    .qualities
+                    .iter()
+                    // A Way's mentor leaves no room for the Mentor Spirit quality.
+                    .any(|p| p.id == *id || quality.mentor.is_some() && p.mentor.is_some());
+                let pick = QualityPick {
+                    id: id.clone(),
+                    ..Default::default()
+                };
+                if !picked && self.meets_quality(rules, quality, &pick) {
+                    warnings.push(format!("tradition: free quality `{id}` not picked"));
+                }
+            }
+            if let Some(max) = tradition.free_mastery
+                && self.free_mastery(rules).is_none()
+            {
+                warnings.push(format!(
+                    "tradition: free mastery quality of up to {max} Karma not picked"
+                ));
+            }
+        }
         let magic = self.magic.as_ref();
         // Ruling (user, 2026-12-22): a mentor's free powers waive their prerequisites.
         let powers = magic
@@ -420,7 +446,7 @@ impl Character {
             }
             for free in self.mentor_powers(rules).1 {
                 warnings.push(format!(
-                    "mentor: free power `{}` not picked",
+                    "free power `{}` not picked",
                     free.powers.join("` or `")
                 ));
             }
