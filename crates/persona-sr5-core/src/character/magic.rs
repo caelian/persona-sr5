@@ -373,7 +373,8 @@ pub struct FreePower<'a> {
 impl FreePower<'_> {
     /// Whether a pick takes this power: one of its powers, its free levels exactly
     /// or within the points left, its attribute and one of its skills if it names
-    /// them.
+    /// them. A power without an attribute choice has none to compare; one that lacks
+    /// its choice is an error of its own.
     pub fn grants(&self, rules: &Rules, pick: &PowerPick) -> bool {
         let free = self.entry;
         let fits = match self.points {
@@ -381,7 +382,9 @@ impl FreePower<'_> {
             None => pick.level.unwrap_or(1) == free.level.unwrap_or(1),
         };
         fits && self.powers.contains(&pick.id)
-            && free.attribute.is_none_or(|a| pick.attribute == Some(a))
+            && free
+                .attribute
+                .is_none_or(|a| pick.attribute.is_none_or(|picked| picked == a))
             && names_skill(rules, &free.skills, pick)
     }
 

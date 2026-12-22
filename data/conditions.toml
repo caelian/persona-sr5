@@ -29,6 +29,12 @@ id = "attacking-after-a-block"
 id = "attacking-after-a-parry"
 
 [[condition]]
+id = "attacking-the-surprised"
+
+[[condition]]
+id = "balancing-climbing-jumping"
+
+[[condition]]
 id = "broken-promise"
 
 [[condition]]
@@ -56,7 +62,16 @@ id = "casting-on-self"
 id = "chasing-on-home-ground"
 
 [[condition]]
+id = "chosen-mentor-advantage"
+
+[[condition]]
 id = "climbing"
+
+[[condition]]
+id = "cooped-up"
+
+[[condition]]
+id = "current-tide"
 
 [[condition]]
 id = "deceiving-others"
@@ -68,13 +83,28 @@ id = "direct-confrontation"
 id = "dishonourable-act"
 
 [[condition]]
+id = "disturbed-life-cycle"
+
+[[condition]]
+id = "divisible-reward"
+
+[[condition]]
 id = "dodging"
+
+[[condition]]
+id = "drawn-into-combat"
 
 [[condition]]
 id = "evading-on-home-ground"
 
 [[condition]]
 id = "face-sculpted"
+
+[[condition]]
+id = "facing-indecision"
+
+[[condition]]
+id = "fighting-considerately"
 
 [[condition]]
 id = "fighting-in-poor-visibility"
@@ -137,10 +167,19 @@ id = "in-combat"
 id = "in-home-ground-host"
 
 [[condition]]
+id = "in-the-open"
+
+[[condition]]
+id = "in-tight-spaces"
+
+[[condition]]
 id = "in-withdrawal"
 
 [[condition]]
 id = "initiating-opposed-social-test"
+
+[[condition]]
+id = "insight-into-feelings"
 
 [[condition]]
 id = "jumping"
@@ -155,7 +194,13 @@ id = "knowing-death"
 id = "knowing-the-holy-text"
 
 [[condition]]
+id = "leaving-a-pleasure"
+
+[[condition]]
 id = "leaving-comrades"
+
+[[condition]]
+id = "leaving-home-for-good"
 
 [[condition]]
 id = "living-focus-sustaining"
@@ -167,7 +212,13 @@ id = "losing-a-battle"
 id = "lost-in-the-signals"
 
 [[condition]]
+id = "magic-while-watched"
+
+[[condition]]
 id = "mentor-or-local-spell"
+
+[[condition]]
+id = "missed-the-reaction"
 
 [[condition]]
 id = "obeying-against-own-wishes"
@@ -191,10 +242,16 @@ id = "physical-combat-spells"
 id = "physical-damage-in-combat"
 
 [[condition]]
+id = "plan-against-own-will"
+
+[[condition]]
 id = "plan-gone-wrong"
 
 [[condition]]
 id = "playing-by-finger"
+
+[[condition]]
+id = "polluting-or-bullying"
 
 [[condition]]
 id = "quick-drawing"
@@ -248,16 +305,28 @@ id = "resisting-the-flight-reflex"
 id = "retreating-from-a-fight"
 
 [[condition]]
+id = "run-without-hooding"
+
+[[condition]]
+id = "same-hangout-again"
+
+[[condition]]
 id = "same-mentor-spirit"
 
 [[condition]]
 id = "sealing-contractual-rituals"
 
 [[condition]]
+id = "seeing-someone-in-need"
+
+[[condition]]
 id = "seeing-the-klabautermann"
 
 [[condition]]
 id = "skating"
+
+[[condition]]
+id = "sparing-a-beaten-opponent"
 
 [[condition]]
 id = "sparing-the-weak"
@@ -278,7 +347,13 @@ id = "strong-disagreement"
 id = "summoning-with-extra-reagents"
 
 [[condition]]
+id = "team-changes-the-plan"
+
+[[condition]]
 id = "teaming-with-a-traitor"
+
+[[condition]]
+id = "temptation-to-steal"
 
 [[condition]]
 id = "throwing-non-explosives"
@@ -312,3 +387,9 @@ id = "violating-life-giving-nature"
 
 [[condition]]
 id = "ward-badly-injured"
+
+[[condition]]
+id = "weeks-in-one-place"
+
+[[condition]]
+id = "without-a-new-home"

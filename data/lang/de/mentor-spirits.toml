@@ -175,3 +175,95 @@ source = { book = "vk", page = 96 }
 [wolf-alt]
 name = "Wolf (Alternativ)"
 source = { book = "vk", page = 99 }
+
+[jay]
+name = "Eichelhäher"
+source = { book = "sota-adl", page = 120 }
+choices = { illusion = "Illusionszauber", manipulation = "Manipulationszauber" }
+
+[squirrel]
+name = "Eichhörnchen"
+source = { book = "sota-adl", page = 121 }
+
+[fox]
+name = "Fuchs"
+source = { book = "sota-adl", page = 121 }
+
+[tides]
+name = "Gezeiten"
+source = { book = "sota-adl", page = 121 }
+
+[heinzelmaennchen]
+name = "Heinzelmännchen"
+source = { book = "sota-adl", page = 121 }
+
+[marmot]
+name = "Murmeltier"
+source = { book = "sota-adl", page = 122 }
+
+[seal]
+name = "Robbe"
+source = { book = "sota-adl", page = 122 }
+choices = { illusion = "Illusionszauber", water = "Wassergeister" }
+
+[pig]
+name = "Schwein"
+source = { book = "sota-adl", page = 122 }
+
+[ibex]
+name = "Steinbock"
+source = { book = "sota-adl", page = 123 }
+
+[wild-hunt]
+name = "Wilde Jagd"
+source = { book = "sota-adl", page = 123 }
+choices = { guardian = "Beschützergeister", man = "Geister des Menschen" }
+
+[alligator]
+name = "Alligator"
+source = { book = "ck", page = 39 }
+choices = { man = "Geister des Menschen", water = "Wassergeister" }
+
+[boar]
+name = "Wildschwein"
+source = { book = "ck", page = 42 }
+
+[giraffe]
+name = "Giraffe"
+source = { book = "ck", page = 41 }
+
+[dolphin]
+name = "Delphin"
+source = { book = "ck", page = 42 }
+
+[whale]
+name = "Wal"
+source = { book = "ck", page = 43 }
+
+[horse]
+name = "Pferd"
+source = { book = "ck", page = 45 }
+
+[raccoon]
+name = "Waschbär"
+source = { book = "ck", page = 47 }
+
+[spider]
+name = "Spinne"
+source = { book = "ck", page = 46 }
+
+[monkey]
+name = "Affe"
+source = { book = "hz", page = 131 }
+
+[bat]
+name = "Fledermaus"
+source = { book = "hz", page = 131 }
+
+[adversary]
+name = "Der Widersacher"
+source = { book = "hz", page = 131 }
+
+[guanyin]
+name = "Guanyin"
+source = { book = "sh", page = 145 }

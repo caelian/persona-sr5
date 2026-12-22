@@ -119,6 +119,7 @@ impl Character {
     /// Extra services from each spirit of the type.
     pub fn spirit_services(&self, rules: &Rules, spirit: &str) -> i32 {
         self.modifier(rules, |stat, pick| match stat {
+            Stat::SpiritServices(SkillRef::Id(id)) if id == ANY_SPIRIT => 1,
             Stat::SpiritServices(r) => i32::from(names_spirit(r, pick, spirit)),
             _ => 0,
         })

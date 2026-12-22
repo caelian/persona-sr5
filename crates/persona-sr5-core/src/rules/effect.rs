@@ -251,7 +251,7 @@ pub enum Stat {
     Limit(LimitRef),
     /// The highest rating at creation.
     SkillMax(SkillRef),
-    /// Extra services from each spirit of the type.
+    /// Extra services from each spirit of the type, or of every type (`ANY_SPIRIT`).
     SpiritServices(SkillRef),
     /// Highest Force or level of the one spell or complex form sustained without
     /// the sustaining penalty.

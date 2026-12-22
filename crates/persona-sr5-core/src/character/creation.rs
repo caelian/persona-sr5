@@ -638,7 +638,7 @@ pub struct Pool {
 }
 
 /// The skills whose tests a mentor's magician advantage changes.
-// shortcut: reads `dice` effects only, the only kind mentor advantages use; widen if one adds another.
+// shortcut: reads `dice` and `spirit-services`, all that mentor advantages use; widen if one adds another.
 fn magician_skills<'a>(effects: impl Iterator<Item = &'a Effect>) -> impl Iterator<Item = &'a str> {
     effects.flat_map(|effect| {
         let ids: Vec<&str> = match effect {
@@ -650,6 +650,10 @@ fn magician_skills<'a>(effects: impl Iterator<Item = &'a Effect>) -> impl Iterat
                 pool: Some(PoolTarget::Skill(SkillRef::Id(id)) | PoolTarget::Spirit { skill: id, .. }),
                 ..
             } => vec![id],
+            Effect::Modify {
+                stat: Stat::SpiritServices(_),
+                ..
+            } => vec!["summoning"],
             _ => vec![],
         };
         ids

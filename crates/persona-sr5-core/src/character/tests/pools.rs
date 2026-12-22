@@ -932,7 +932,10 @@ fn tradition_effects() {
 fn on_way(kind: &str, qualities: &str, powers: &str) -> Character {
     let magic = format!("type = \"{kind}\"\npower = [{powers}]");
     let text = magical(BRICK, &magic, "magic = 5\n");
-    Character::from_toml(&format!("{text}\n{qualities}\n[rules]\nbooks = [\"sg\"]\n")).unwrap()
+    Character::from_toml(&format!(
+        "{text}\n{qualities}\n[rules]\nbooks = [\"sg\", \"sota-adl\"]\n"
+    ))
+    .unwrap()
 }
 
 #[test]
@@ -1072,7 +1075,19 @@ fn mentor_points_split() {
             1,
         ),
     ];
-    for (mentor, powers, extra, left) in cases {
+    let boost = |attribute: &str| {
+        power(&format!(
+            "\"attribute-boost\", attribute = \"{attribute}\", level = 2"
+        ))
+    };
+    let motion = power("\"motion-sense\"");
+    let more = [
+        ("marmot", vec![boost("reaction")], 0, 0),
+        ("marmot", vec![motion.clone()], 0, 0),
+        ("marmot", vec![boost("strength")], 1, 1),
+        ("marmot", vec![boost("reaction"), motion], 1, 0),
+    ];
+    for (mentor, powers, extra, left) in cases.into_iter().chain(more) {
         let c = follower("adept", "mentor-spirit", mentor, &powers.join(", "));
         let (not_given, free) = c.mentor_powers(&rules);
         assert_eq!(
@@ -1300,20 +1315,29 @@ fn mentor_spirits() {
     assert!(errors(lucky).iter().any(|e| e.ends_with("takes no mentor")));
 
     // Ruling Q3: aspected magicians get the magician advantage, flagged when unusable.
-    let aspected = |aspect: &str| {
+    let follow_as = |mentor: &str, aspect: &str| {
         let magic = format!(
             "type = \"aspected-magician\"\naspect = \"{aspect}\"\ntradition = \"hermetic\""
         );
-        follower(&magic, "mentor = \"bear\"")
+        follower(&magic, &format!("mentor = \"{mentor}\""))
     };
+    let aspected = |aspect: &str| follow_as("bear", aspect);
     let warned = |c: Character| {
         c.creation_report(&rules)
             .warnings
             .iter()
-            .any(|w| w.starts_with("mentor `bear`: magician advantage unusable"))
+            .any(|w| w.contains("magician advantage unusable"))
     };
     assert_eq!(spell(&aspected("sorcery"), SpellCategory::Health), 2);
     assert!(!warned(aspected("sorcery")));
     assert!(!warned(aspected("enchanting")));
     assert!(warned(aspected("conjuring")));
+
+    // Boar: an extra service from every spirit type, usable by conjurers only.
+    let boar = magician("mentor = \"boar\"");
+    assert_eq!(boar.spirit_services(&rules, "fire"), 1);
+    assert_eq!(boar.spirit_services(&rules, "guardian"), 1);
+    assert_eq!(bear.spirit_services(&rules, "fire"), 0);
+    assert!(!warned(follow_as("boar", "conjuring")));
+    assert!(warned(follow_as("boar", "sorcery")));
 }

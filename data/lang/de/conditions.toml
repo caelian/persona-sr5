@@ -34,6 +34,14 @@ source = { book = "sg-de", page = 199 }
 name = "Nächster Nahkampfangriff nach erfolgreichem Parieren, ohne andere Handlung dazwischen (Unterbrechungshandlung, Initiativeergebnis -5; außerdem + Nettoerfolge beim Parieren)"
 source = { book = "sg-de", page = 204 }
 
+[attacking-the-surprised]
+name = "Einen überraschten Gegner angreifen"
+source = { book = "hz", page = 131 }
+
+[balancing-climbing-jumping]
+name = "Balancieren, Klettern oder Springen"
+source = { book = "sota-adl", page = 121 }
+
 [broken-promise]
 name = "Alle Handlungen, bis ein gebrochenes Versprechen wiedergutgemacht ist"
 source = { book = "sr5-de", page = 321 }
@@ -70,9 +78,21 @@ source = { book = "vk", page = 74 }
 name = "Proben zum Aufholen oder Abhängen auf dem Vertrauten Terrain"
 source = { book = "sr5-de", page = 87 }
 
+[chosen-mentor-advantage]
+name = "Falls statt des anderen Vorteils des Schutzgeists gewählt"
+source = { book = "ck", page = 41 }
+
 [climbing]
 name = "Kletterproben (Fester Halt außerdem: 5 Minuten pro Stufe an einer Oberfläche haften, nicht mit Panzerung ab 13)"
 source = { book = "sg-de", page = 198 }
+
+[cooped-up]
+name = "Proben mit Aktionsfertigkeiten nach einem Tag ohne vier Stunden Bewegung im Freien (kumulativ pro Tag)"
+source = { book = "ck", page = 45 }
+
+[current-tide]
+name = "Wasser- oder Erdgeister, je nach Stand der Gezeiten (wechselt alle sechs Stunden)"
+source = { book = "sota-adl", page = 121 }
 
 [deceiving-others]
 name = "Andere absichtlich täuschen"
@@ -86,9 +106,21 @@ source = { book = "vk", page = 96 }
 name = "Alle Handlungen, bis für ehrloses oder unhöfliches Verhalten gebüßt ist"
 source = { book = "sr5-de", page = 323 }
 
+[disturbed-life-cycle]
+name = "Alle Proben, solange Schlafentzug oder Krankheit den Lebenszyklus stört"
+source = { book = "sota-adl", page = 121 }
+
+[divisible-reward]
+name = "Eine aufteilbare Belohnung erhalten; sonst auf verschiedene Konten oder Räumlichkeiten verteilen"
+source = { book = "sota-adl", page = 120 }
+
 [dodging]
 name = "Verteidigungsproben mit der Unterbrechungshandlung Ausweichen"
 source = { book = "sg-de", page = 234 }
+
+[drawn-into-combat]
+name = "In einen Kampf geraten, ob absichtlich oder nicht; sonst sofort fliehen"
+source = { book = "sota-adl", page = 122 }
 
 [evading-on-home-ground]
 name = "Einer Entdeckung und Verfolgung auf dem Vertrauten Terrain entgehen"
@@ -97,6 +129,14 @@ source = { book = "sr5-de", page = 87 }
 [face-sculpted]
 name = "Verkleidenproben mit dem verformten Gesicht (Komplexe Handlung, bis zu Magie Stunden)"
 source = { book = "sg-de", page = 200 }
+
+[facing-indecision]
+name = "Lange Entscheidungsprozesse, Diskussionen oder Unentschlossenheit; sonst sofort die scheinbar beste Entscheidung umsetzen"
+source = { book = "sota-adl", page = 123 }
+
+[fighting-considerately]
+name = "Im Kampf Rücksicht auf Gegenstände oder Unbeteiligte nehmen; sonst -2 auf alle Handlungen"
+source = { book = "sota-adl", page = 123 }
 
 [fighting-in-poor-visibility]
 name = "Kampf ohne oder bei schlechter Sicht: gleicht 1 Würfel des Sichtmalus aus"
@@ -178,6 +218,14 @@ source = { book = "sr5-de", page = 92 }
 name = "Matrixproben im Host des Vertrauten Terrains"
 source = { book = "sr5-de", page = 87 }
 
+[in-the-open]
+name = "Proben mit Magie unter freiem Himmel oder in sehr großen Räumen (verdoppelt bei einer großen Menschenmenge)"
+source = { book = "ck", page = 46 }
+
+[in-tight-spaces]
+name = "In engen Räumen; sonst -1 auf alle Proben, solange man sich eingeengt fühlt"
+source = { book = "sota-adl", page = 121 }
+
 [in-withdrawal]
 name = "Auf Entzug: Proben mit Geistigen (psychische) bzw. Körperlichen Attributen (körperliche Abhängigkeit)"
 source = { book = "sr5-de", page = 88 }
@@ -185,6 +233,10 @@ source = { book = "sr5-de", page = 88 }
 [initiating-opposed-social-test]
 name = "Vergleichende Proben auf Soziale Fertigkeiten, die man selbst initiiert"
 source = { book = "sg-de", page = 199 }
+
+[insight-into-feelings]
+name = "Nach Einblicken in die Gefühlswelt eines anderen diskret bleiben"
+source = { book = "sota-adl", page = 122 }
 
 [jumping]
 name = "Akrobatikproben beim Springen (Leichter Körper außerdem: Geschicklichkeit + Stufe für die Sprungdistanz, Fallhöhe - Stufe in Metern)"
@@ -202,9 +254,17 @@ source = { book = "vk", page = 98 }
 name = "Wissensfertigkeit über die gewählte Heilige Schrift (+4 Stufen)"
 source = { book = "vk", page = 95 }
 
+[leaving-a-pleasure]
+name = "Sich von einer genussvollen Tätigkeit wie Schlafen, Essen, Trinken oder Drogenkonsum losreißen"
+source = { book = "sota-adl", page = 122 }
+
 [leaving-comrades]
 name = "Jemanden im Stich lassen, Freunde verraten oder zulassen, dass sich jemand opfert"
 source = { book = "sr5-de", page = 321 }
+
+[leaving-home-for-good]
+name = "Zuhause, Safehouse oder Routine endgültig hinter sich lassen; sonst immer wieder zurückkommen"
+source = { book = "ck", page = 42 }
 
 [living-focus-sustaining]
 name = "Alle Handlungen, während man als Lebender Fokus einen Zauber aufrechterhält (Kraftstufe höchstens Magie)"
@@ -218,9 +278,17 @@ source = { book = "vk", page = 96 }
 name = "Sich nicht in den Signalen verlieren; in Stresssituationen 3 Kampfrunden - 1 pro Erfolg abgelenkt, ohne Erfolg wird das System aufmerksam"
 source = { book = "sg-de", page = 232 }
 
+[magic-while-watched]
+name = "In der Öffentlichkeit oder unter genauer Beobachtung Magie wirken; sonst versagt sie für den Moment"
+source = { book = "sota-adl", page = 122 }
+
 [mentor-or-local-spell]
 name = "Zauber wirken, die mit dem Schutzgeist übereinstimmen oder zur Umgebung passen"
 source = { book = "vk", page = 72 }
+
+[missed-the-reaction]
+name = "Proben mit Magie bis zum nächsten Sonnenauf- oder -untergang, wenn man die Wirkung eines Streichs oder einer Reizung nicht sieht"
+source = { book = "hz", page = 131 }
 
 [obeying-against-own-wishes]
 name = "Einer direkten Anweisung folgen, die nicht den eigenen momentanen Wünschen entspricht"
@@ -250,6 +318,10 @@ source = { book = "sg-de", page = 231 }
 name = "Körperlicher Schaden im Kampf: Berserker für 3 Runden - 1 pro Erfolg (mit Verletzungsmodifikatoren)"
 source = { book = "sr5-de", page = 320 }
 
+[plan-against-own-will]
+name = "Der Plan läuft nicht wie gewünscht; sonst keine Kooperation"
+source = { book = "hz", page = 131 }
+
 [plan-gone-wrong]
 name = "Ohne Plan oder wenn er nicht aufgeht; sonst -2 auf alle Proben, bis ein neuer Plan geschmiedet ist"
 source = { book = "vk", page = 99 }
@@ -257,6 +329,10 @@ source = { book = "vk", page = 99 }
 [playing-by-finger]
 name = "Vorführung mit einem Instrument, das mit den Fingern gespielt wird"
 source = { book = "sg-de", page = 200 }
+
+[polluting-or-bullying]
+name = "Alle Proben, je Tat, die die Umwelt verschmutzt oder Unschuldige bedroht hat, bis sie gesühnt ist"
+source = { book = "ck", page = 42 }
 
 [quick-drawing]
 name = "Schnellziehen einer Waffe aus Holster oder Tragegurt (Kraft Schnellziehen: Freie Handlung)"
@@ -326,6 +402,14 @@ source = { book = "sg-de", page = 234 }
 name = "Sich aus einem Kampf zurückziehen"
 source = { book = "sr5-de", page = 323 }
 
+[run-without-hooding]
+name = "Einen Run ohne Gelegenheit für Hooding annehmen; sonst ablehnen"
+source = { book = "sh", page = 145 }
+
+[same-hangout-again]
+name = "Mehr als einmal pro Woche eine Bar, einen Club oder ein Restaurant betreten; sonst 24 Stunden lang -1 auf Proben mit Magie"
+source = { book = "hz", page = 131 }
+
 [same-mentor-spirit]
 name = "Proben auf Soziale Fertigkeiten beim Umgang mit anderen Zauberern, die demselben Schutzgeist folgen"
 source = { book = "sg-de", page = 208 }
@@ -334,6 +418,10 @@ source = { book = "sg-de", page = 208 }
 name = "Besiegeln von Kontraktritualen"
 source = { book = "vk", page = 94 }
 
+[seeing-someone-in-need]
+name = "Nicht einschreiten, wenn jemand bedrängt oder die Umwelt verschmutzt wird"
+source = { book = "ck", page = 42 }
+
 [seeing-the-klabautermann]
 name = "Tatsächliche oder eingebildete Gefahr oder längere Zeit in oder auf einem Fortbewegungsmittel; sonst Panik und Flucht"
 source = { book = "sg-de", page = 233 }
@@ -341,6 +429,10 @@ source = { book = "sg-de", page = 233 }
 [skating]
 name = "Akrobatische Manöver und defensive Unterbrechungshandlungen beim Gleiten"
 source = { book = "sg-de", page = 201 }
+
+[sparing-a-beaten-opponent]
+name = "Einen überwundenen Gegner verschonen"
+source = { book = "sota-adl", page = 121 }
 
 [sparing-the-weak]
 name = "Nicht durch Angreifen oder Opfern Schwacher überleben, außer Freunden und Familie"
@@ -366,9 +458,17 @@ source = { book = "sg-de", page = 231 }
 name = "Herbeirufen, wenn man Kraftstufe x 5 Dram Reagenzien zusätzlich zu denen für das Limit ausgibt"
 source = { book = "sg-de", page = 231 }
 
+[team-changes-the-plan]
+name = "Das Team wechselt zu Plan B; sonst weiter Plan A verfolgen"
+source = { book = "ck", page = 39 }
+
 [teaming-with-a-traitor]
 name = "Teamwork mit jemandem, der das Vertrauen missbraucht hat (nie mit jemandem, dem man nicht vertraut)"
 source = { book = "vk", page = 99 }
+
+[temptation-to-steal]
+name = "Der nächsten verschlossenen Tür oder Matrixspur widerstehen, die Beute verspricht"
+source = { book = "ck", page = 47 }
 
 [throwing-non-explosives]
 name = "Angriffe mit nicht explosiven Wurfwaffen"
@@ -413,3 +513,11 @@ source = { book = "sg-de", page = 232 }
 [ward-badly-injured]
 name = "Ein Schutzbefohlener wird schwer verletzt: Berserker für 3 Runden - 1 pro Erfolg (mit Verletzungsmodifikatoren)"
 source = { book = "sr5-de", page = 320 }
+
+[weeks-in-one-place]
+name = "Alle Handlungen, je Woche am selben Ort, bis man weiterzieht"
+source = { book = "hz", page = 131 }
+
+[without-a-new-home]
+name = "Proben mit Aktionsfertigkeiten für 3 Wochen nach endgültigem Verlassen des Zuhauses, bis ein neues Heim und neue Routinen gefunden sind"
+source = { book = "ck", page = 42 }

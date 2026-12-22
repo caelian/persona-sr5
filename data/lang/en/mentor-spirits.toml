@@ -175,3 +175,95 @@ source = { book = "fa", page = 97 }
 [wolf-alt]
 name = "Wolf (alt)"
 source = { book = "fa", page = 100 }
+
+[jay]
+name = "Jay"
+source = { book = "sota-adl", page = 120 }
+choices = { illusion = "Illusion spells", manipulation = "Manipulation spells" }
+
+[squirrel]
+name = "Squirrel"
+source = { book = "sota-adl", page = 121 }
+
+[fox]
+name = "Fox"
+source = { book = "sota-adl", page = 121 }
+
+[tides]
+name = "Tides"
+source = { book = "sota-adl", page = 121 }
+
+[heinzelmaennchen]
+name = "Heinzelmännchen"
+source = { book = "sota-adl", page = 121 }
+
+[marmot]
+name = "Marmot"
+source = { book = "sota-adl", page = 122 }
+
+[seal]
+name = "Seal"
+source = { book = "sota-adl", page = 122 }
+choices = { illusion = "Illusion spells", water = "Water spirits" }
+
+[pig]
+name = "Pig"
+source = { book = "sota-adl", page = 122 }
+
+[ibex]
+name = "Ibex"
+source = { book = "sota-adl", page = 123 }
+
+[wild-hunt]
+name = "Wild Hunt"
+source = { book = "sota-adl", page = 123 }
+choices = { guardian = "Guardian spirits", man = "Spirits of man" }
+
+[alligator]
+name = "Alligator"
+source = { book = "hs", page = 39 }
+choices = { man = "Spirits of man", water = "Water spirits" }
+
+[boar]
+name = "Boar"
+source = { book = "hs", page = 41 }
+
+[giraffe]
+name = "Giraffe"
+source = { book = "hs", page = 42 }
+
+[dolphin]
+name = "Dolphin"
+source = { book = "hs", page = 43 }
+
+[whale]
+name = "Whale"
+source = { book = "hs", page = 43 }
+
+[horse]
+name = "Horse"
+source = { book = "hs", page = 46 }
+
+[raccoon]
+name = "Raccoon"
+source = { book = "hs", page = 46 }
+
+[spider]
+name = "Spider"
+source = { book = "hs", page = 47 }
+
+[monkey]
+name = "Monkey"
+source = { book = "ht", page = 137 }
+
+[bat]
+name = "Bat"
+source = { book = "ht", page = 137 }
+
+[adversary]
+name = "Adversary"
+source = { book = "ht", page = 136 }
+
+[guanyin]
+name = "Guanyin"
+source = { book = "btb", page = 139 }

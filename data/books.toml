@@ -36,3 +36,48 @@ code = "VK"
 name = "Verbotene Künste"
 language = "de"
 translation-of = "fa"
+
+[[book]]
+id = "hs"
+code = "HS"
+name = "Howling Shadows"
+language = "en"
+
+[[book]]
+id = "ck"
+code = "CK"
+name = "Critterkompendium"
+language = "de"
+translation-of = "hs"
+
+[[book]]
+id = "ht"
+code = "HT"
+name = "Hard Targets"
+language = "en"
+
+[[book]]
+id = "hz"
+code = "HZ"
+name = "Harte Ziele"
+language = "de"
+translation-of = "ht"
+
+[[book]]
+id = "btb"
+code = "BTB"
+name = "Better Than Bad"
+language = "en"
+
+[[book]]
+id = "sh"
+code = "SH"
+name = "Schattenhelden"
+language = "de"
+translation-of = "btb"
+
+[[book]]
+id = "sota-adl"
+code = "SotA-ADL"
+name = "State of the Art ADL"
+language = "de"

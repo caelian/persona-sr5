@@ -34,6 +34,14 @@ source = { book = "sg", page = 170 }
 name = "Next melee attack after a successful Parry, nothing else in between (Interrupt Action, -5 Initiative Score; also + net hits of the Parry)"
 source = { book = "sg", page = 174 }
 
+[attacking-the-surprised]
+name = "Attacking a surprised opponent"
+source = { book = "ht", page = 137 }
+
+[balancing-climbing-jumping]
+name = "Balancing, climbing or jumping"
+source = { book = "sota-adl", page = 121 }
+
 [broken-promise]
 name = "All actions until you make good on a broken promise"
 source = { book = "sr5", page = 322 }
@@ -70,9 +78,21 @@ source = { book = "fa", page = 61 }
 name = "Chase tests to catch up or break away on your Home Ground"
 source = { book = "sr5", page = 75 }
 
+[chosen-mentor-advantage]
+name = "If chosen over the mentor spirit's other advantage"
+source = { book = "hs", page = 42 }
+
 [climbing]
 name = "Climbing tests (Hang Time also: cling to a surface for 5 minutes per level, not in armor 13+)"
 source = { book = "sg", page = 171 }
+
+[cooped-up]
+name = "Action skill tests after a day without four hours outside on the move (cumulative per day)"
+source = { book = "hs", page = 46 }
+
+[current-tide]
+name = "Water or earth spirits, whichever the tide favors (changes every six hours)"
+source = { book = "sota-adl", page = 121 }
 
 [deceiving-others]
 name = "Purposefully deceiving others"
@@ -86,9 +106,21 @@ source = { book = "fa", page = 99 }
 name = "All actions until you atone for acting dishonorably or without courtesy"
 source = { book = "sr5", page = 324 }
 
+[disturbed-life-cycle]
+name = "All tests while lack of sleep or illness disturbs your life cycle"
+source = { book = "sota-adl", page = 121 }
+
+[divisible-reward]
+name = "Receiving a reward that can be divided; on a failure spread it over several accounts or places"
+source = { book = "sota-adl", page = 120 }
+
 [dodging]
 name = "Defense tests with the Dodge Interrupt Action"
 source = { book = "sg-de", page = 234 }
+
+[drawn-into-combat]
+name = "Getting into combat, on purpose or not; on a failure flee at once"
+source = { book = "sota-adl", page = 122 }
 
 [evading-on-home-ground]
 name = "Avoiding detection or pursuit on your Home Ground"
@@ -97,6 +129,14 @@ source = { book = "sr5", page = 75 }
 [face-sculpted]
 name = "Disguise tests with the sculpted face (Complex Action, up to Magic hours)"
 source = { book = "sg", page = 171 }
+
+[facing-indecision]
+name = "Long decisions, discussions or indecision; on a failure act at once on what seems the best choice"
+source = { book = "sota-adl", page = 123 }
+
+[fighting-considerately]
+name = "Sparing objects or bystanders in combat; on a failure -2 on all actions"
+source = { book = "sota-adl", page = 123 }
 
 [fighting-in-poor-visibility]
 name = "Fighting blind or in poor visibility: offsets 1 die of the visibility penalty"
@@ -178,6 +218,14 @@ source = { book = "sr5", page = 80 }
 name = "Matrix tests in your Home Ground host"
 source = { book = "sr5", page = 75 }
 
+[in-the-open]
+name = "Magic tests under the open sky or in very large rooms (doubled in a large crowd)"
+source = { book = "hs", page = 47 }
+
+[in-tight-spaces]
+name = "In tight spaces; on a failure -1 on all tests while feeling confined"
+source = { book = "sota-adl", page = 121 }
+
 [in-withdrawal]
 name = "In withdrawal: Mental-attribute tests (psychological) or Physical-attribute tests (physiological)"
 source = { book = "sr5", page = 77 }
@@ -185,6 +233,10 @@ source = { book = "sr5", page = 77 }
 [initiating-opposed-social-test]
 name = "Opposed Social skill tests you initiate"
 source = { book = "sg", page = 169 }
+
+[insight-into-feelings]
+name = "Staying discreet after an insight into someone's feelings"
+source = { book = "sota-adl", page = 122 }
 
 [jumping]
 name = "Gymnastics tests to jump (Light Body also: Agility + level for jump distance, fall height - level in meters)"
@@ -202,9 +254,17 @@ source = { book = "fa", page = 97 }
 name = "Knowledge skill about the chosen Holy Text (+4 ranks)"
 source = { book = "fa", page = 95 }
 
+[leaving-a-pleasure]
+name = "Tearing yourself away from a pleasure such as sleep, food, drink or drugs"
+source = { book = "sota-adl", page = 122 }
+
 [leaving-comrades]
 name = "Leaving someone behind, betraying comrades or letting another sacrifice themselves for you"
 source = { book = "sr5", page = 321 }
+
+[leaving-home-for-good]
+name = "Leaving home, safehouse or routine for good; on a failure keep coming back"
+source = { book = "hs", page = 41 }
 
 [living-focus-sustaining]
 name = "All actions while sustaining a spell as a Living Focus (Force up to Magic)"
@@ -218,9 +278,17 @@ source = { book = "fa", page = 97 }
 name = "Telling signals apart; under stress distracted for 3 Combat Turns - 1 per hit, without a hit the system notices"
 source = { book = "sg-de", page = 232 }
 
+[magic-while-watched]
+name = "Working magic in public or under close observation; on a failure it fails for the moment"
+source = { book = "sota-adl", page = 122 }
+
 [mentor-or-local-spell]
 name = "Casting spells related to your mentor spirit or the local environment"
 source = { book = "fa", page = 74 }
+
+[missed-the-reaction]
+name = "Magic tests until the next sunrise or sunset after missing how a prank or taunt went down"
+source = { book = "ht", page = 137 }
 
 [obeying-against-own-wishes]
 name = "Following a direct order that isn't your own momentary wish"
@@ -250,6 +318,10 @@ source = { book = "sg", page = 199 }
 name = "Taking Physical damage in combat: berserk for 3 turns - 1 per hit (wound modifiers apply)"
 source = { book = "sr5", page = 321 }
 
+[plan-against-own-will]
+name = "The plan doesn't go your way; on a failure don't cooperate"
+source = { book = "ht", page = 136 }
+
 [plan-gone-wrong]
 name = "No plan, or it goes wrong; on a failure -2 on all tests until there is a new plan"
 source = { book = "fa", page = 100 }
@@ -257,6 +329,10 @@ source = { book = "fa", page = 100 }
 [playing-by-finger]
 name = "Performance with an instrument played with the fingers"
 source = { book = "sg", page = 173 }
+
+[polluting-or-bullying]
+name = "All tests, for each job that polluted or threatened innocents, until atoned for"
+source = { book = "hs", page = 43 }
 
 [quick-drawing]
 name = "Quick-drawing a holstered or slung weapon (Rapid Draw: Free Action)"
@@ -326,6 +402,14 @@ source = { book = "sg-de", page = 234 }
 name = "Retreating from a fight"
 source = { book = "sr5", page = 324 }
 
+[run-without-hooding]
+name = "Accepting a run without a chance for hooding; on a failure turn it down"
+source = { book = "btb", page = 139 }
+
+[same-hangout-again]
+name = "Entering a bar, club or restaurant more than once a week; on a failure -1 on Magic tests for 24 hours"
+source = { book = "ht", page = 137 }
+
 [same-mentor-spirit]
 name = "Social skill tests with other magicians who follow the same mentor spirit"
 source = { book = "sg", page = 178 }
@@ -334,6 +418,10 @@ source = { book = "sg", page = 178 }
 name = "Sealing Contractual rituals"
 source = { book = "fa", page = 98 }
 
+[seeing-someone-in-need]
+name = "Not stepping in when someone is bullied or the environment polluted"
+source = { book = "hs", page = 43 }
+
 [seeing-the-klabautermann]
 name = "Danger, real or imagined, or a long stay in or on a vehicle; on a failure panic and flee"
 source = { book = "sg-de", page = 233 }
@@ -341,6 +429,10 @@ source = { book = "sg-de", page = 233 }
 [skating]
 name = "Acrobatic moves and defensive Interrupt Actions while using Skate"
 source = { book = "sg", page = 174 }
+
+[sparing-a-beaten-opponent]
+name = "Sparing a beaten opponent"
+source = { book = "sota-adl", page = 121 }
 
 [sparing-the-weak]
 name = "Not surviving by attacking or sacrificing the weak, friends and family aside"
@@ -366,9 +458,17 @@ source = { book = "sg", page = 200 }
 name = "Summoning when spending Force x 5 drams of reagents besides those for the limit"
 source = { book = "sg", page = 199 }
 
+[team-changes-the-plan]
+name = "The team switches to plan B; on a failure keep to plan A"
+source = { book = "hs", page = 39 }
+
 [teaming-with-a-traitor]
 name = "Teamwork with someone who broke your trust (never with someone you don't trust)"
 source = { book = "fa", page = 101 }
+
+[temptation-to-steal]
+name = "Resisting the next locked door or Matrix trail that promises loot"
+source = { book = "hs", page = 46 }
 
 [throwing-non-explosives]
 name = "Ranged attacks with non-explosive throwing weapons"
@@ -413,3 +513,11 @@ source = { book = "sg-de", page = 232 }
 [ward-badly-injured]
 name = "Someone under your care is badly injured: berserk for 3 turns - 1 per hit (wound modifiers apply)"
 source = { book = "sr5", page = 321 }
+
+[weeks-in-one-place]
+name = "All actions, for each week in the same place, until you move on"
+source = { book = "ht", page = 137 }
+
+[without-a-new-home]
+name = "Action skill tests for 3 weeks after leaving home for good, until there is a new home and routine"
+source = { book = "hs", page = 41 }

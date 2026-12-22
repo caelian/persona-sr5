@@ -1,5 +1,6 @@
 # Mentor spirits (SR5 p.320-324, GRW p.319-323; SG p.199-200, SG-DE p.231-234; FA p.94-101,
-# VK p.93-100), for the Mentor Spirit quality.
+# VK p.93-100; State of the Art ADL p.120-123; HS p.39-47, CK p.39-47; HT p.136-137, HZ p.131;
+# BTB p.139, SH p.145), for the Mentor Spirit quality.
 # `requires`: who may follow it. `magician-choice`: alternatives of the magician advantage, one
 # named by the pick's `advantage`; `points` = Power Points the free picks share instead of a level.
 # `all`: every follower; `magician`: magicians, aspected magicians (ruling Q3) and
@@ -306,7 +307,7 @@ id = "green-man"
 all = [{ dice = { pool = { skill = "negotiation" }, by = 2 } }]
 magician = [{ dice = { pool = { spirit = { skill = "summoning", type = "plant" } }, by = 2 } }]
 test = { threshold = 3, when = ["vegetation-destroyed"] }
-# Adepts: 2 free levels of Rooting (Shadow Spells p.23, DE p.24), not in the catalogue yet.
+# Adepts: 2 free levels of Rooting (Shadow Spells p.24, DE p.24), not in the catalogue yet.
 unmodelled = true
 
 [[mentor]]
@@ -413,3 +414,228 @@ all = [
 magician = [{ dice = { pool = { spell-category = "combat" }, by = 1 } }]
 adept = [{ power = ["danger-sense"], level = 2 }]
 test = { threshold = 4, when = ["sparing-the-weak"] }
+
+# State of the Art ADL, only in German (English names ours).
+
+[[mentor]]
+id = "jay"
+animal = true
+all = [
+    { dice = { pool = { skill = "palming" }, by = 1 } },
+    { dice = { pool = { skill = "perception" }, by = 1 } },
+]
+magician-choice.illusion = [{ dice = { pool = { spell-category = "illusion" }, by = 2 } }]
+magician-choice.manipulation = [{ dice = { pool = { spell-category = "manipulation" }, by = 2 } }]
+# Two levels of Danger Sense or one of Voice Control.
+adept = [{ power = ["danger-sense", "voice-control"], points = 0.5 }]
+test = { threshold = 3, when = ["divisible-reward"] }
+
+[[mentor]]
+id = "squirrel"
+animal = true
+all = [{ dice = { pool = { skill = "gymnastics" }, by = 2, when = "balancing-climbing-jumping" } }]
+magician = [{ dice = { pool = { spell-category = "detection" }, by = 2 } }]
+adept = [{ power = ["light-body"], level = 2 }]
+test = { threshold = 3, when = ["in-tight-spaces"] }
+
+[[mentor]]
+id = "fox"
+animal = true
+all = [{ dice = { pool = { skill = "perception" }, by = 2 } }]
+magician = [{ dice = { pool = { spell-category = "illusion" }, by = 2 } }]
+adept = [{ power = ["combat-sense"], level = 2 }]
+test = { attributes = ["willpower", "intuition"], threshold = 3, when = ["sparing-a-beaten-opponent"] }
+
+[[mentor]]
+id = "tides"
+all = [{ dice = { pool = { skill = "ritual-spellcasting" }, by = 2 } }]
+magician = [
+    { dice = { pool = { spirit = { skill = "summoning", type = "water" } }, by = 2, when = "current-tide" } },
+    { dice = { pool = { spirit = { skill = "summoning", type = "earth" } }, by = 2, when = "current-tide" } },
+]
+adept = [{ power = ["heightened-concentration"], level = 2 }]
+disadvantage = [{ dice = { by = -1, when = "disturbed-life-cycle" } }]
+
+[[mentor]]
+id = "heinzelmaennchen"
+all = [
+    { dice = { pool = { skill = "artisan" }, by = 1 } },
+    { dice = { pool = { skill = "aeronautics-mechanic" }, by = 1 } },
+    { dice = { pool = { skill = "automotive-mechanic" }, by = 1 } },
+    { dice = { pool = { skill = "industrial-mechanic" }, by = 1 } },
+    { dice = { pool = { skill = "nautical-mechanic" }, by = 1 } },
+]
+magician = [{ dice = { pool = { spell-category = "manipulation" }, by = 2 } }]
+adept = [{ power = ["improved-ability"], skills = [{ skill = "artisan" }, { group = "engineering" }] }]
+test = { threshold = 3, when = ["magic-while-watched"] }
+
+[[mentor]]
+id = "marmot"
+animal = true
+all = [
+    { dice = { pool = { skill = "etiquette" }, by = 1 } },
+    { dice = { pool = { skill = "perception" }, by = 1 } },
+]
+magician = [{ dice = { pool = { spell-category = "detection" }, by = 2 } }]
+# Two levels of Attribute Boost (Reaction) or Motion Sense.
+adept = [{ power = ["attribute-boost", "motion-sense"], points = 0.5, attribute = "reaction" }]
+test = { threshold = 3, when = ["drawn-into-combat"] }
+
+[[mentor]]
+id = "seal"
+animal = true
+all = [{ dice = { pool = { test = "judge-intentions" }, by = 2 } }]
+magician-choice.illusion = [{ dice = { pool = { spell-category = "illusion" }, by = 2 } }]
+magician-choice.water = [{ dice = { pool = { spirit = { skill = "summoning", type = "water" } }, by = 2 } }]
+adept = [{ power = ["astral-perception"] }]
+test = { threshold = 3, when = ["insight-into-feelings"] }
+# Every glitch on a social test is a critical one.
+unmodelled = true
+
+[[mentor]]
+id = "pig"
+animal = true
+all = [{ dice = { pool = { skill = "con" }, by = 2 } }]
+magician = [{ dice = { pool = { spell-category = "manipulation" }, by = 2 } }]
+adept = [{ power = ["improved-ability"], skills = [{ group = "acting" }, { group = "influence" }] }]
+test = { threshold = 3, when = ["leaving-a-pleasure"] }
+
+[[mentor]]
+id = "ibex"
+animal = true
+all = [{ dice = { pool = { skill = "gymnastics" }, by = 2 } }]
+magician = [{ dice = { pool = { spirit = { skill = "summoning", type = "earth" } }, by = 2 } }]
+adept = [{ power = ["hang-time"], level = 2 }]
+test = { threshold = 3, when = ["facing-indecision"] }
+
+[[mentor]]
+id = "wild-hunt"
+skill-choice = [{ skill = "pilot-ground-craft" }, { skill = "intimidation" }]
+all = [{ dice = { pool = { skill = "chosen" }, by = 2 } }]
+magician-choice.guardian = [{ dice = { pool = { spirit = { skill = "summoning", type = "guardian" } }, by = 2 } }]
+magician-choice.man = [{ dice = { pool = { spirit = { skill = "summoning", type = "man" } }, by = 2 } }]
+adept = [{ power = ["berserk"] }]
+test = { threshold = 3, when = ["fighting-considerately"] }
+
+# Howling Shadows.
+
+[[mentor]]
+id = "alligator"
+# The same in Hard Targets (p.137, DE p.131).
+animal = true
+all = [{ dice = { pool = { skill = "intimidation" }, by = 2 } }]
+magician-choice.man = [{ dice = { pool = { spirit = { skill = "summoning", type = "man" } }, by = 2 } }]
+magician-choice.water = [{ dice = { pool = { spirit = { skill = "summoning", type = "water" } }, by = 2 } }]
+adept = [{ power = ["inertia-strike"] }]
+test = { threshold = 3, when = ["team-changes-the-plan"] }
+
+[[mentor]]
+id = "boar"
+animal = true
+magician = [{ modify = { stat = { spirit-services = "any" }, by = 1 } }]
+test = { threshold = 3, when = ["leaving-home-for-good"] }
+disadvantage = [{ dice = { by = -1, when = "without-a-new-home" } }]
+# Home Ground without its Karma, its category the player's choice. Adepts: 2 free levels of
+# Rooting (Shadow Spells p.24, DE p.24), not in the catalogue yet.
+unmodelled = true
+
+[[mentor]]
+id = "giraffe"
+animal = true
+# One of the two, the player's choice.
+all = [
+    { dice = { pool = { skill = "assensing" }, by = 2, when = "chosen-mentor-advantage" } },
+    { dice = { pool = { test = "judge-intentions" }, by = 2, when = "chosen-mentor-advantage" } },
+]
+magician = [{ dice = { pool = { spirit = { skill = "summoning", type = "air" } }, by = 2 } }]
+disadvantage = [{ dice = { pool = { skill = "etiquette" }, by = -2 } }]
+# Adepts: 2 free levels of Piercing Senses (Shadow Spells p.24, DE p.24), not in the catalogue yet.
+unmodelled = true
+
+[[mentor]]
+id = "dolphin"
+animal = true
+skill-choice = [{ skill = "artisan" }, { skill = "pilot-watercraft" }]
+all = [{ dice = { pool = { skill = "chosen" }, by = 2 } }]
+magician = [{ dice = { pool = { spell-category = "health" }, by = 2 } }]
+adept = [{ power = ["flexibility"], level = 2 }]
+test = { threshold = 3, when = ["seeing-someone-in-need"] }
+disadvantage = [{ dice = { by = -2, when = "polluting-or-bullying" } }]
+
+[[mentor]]
+id = "whale"
+animal = true
+skill-choice = [{ skill = "swimming" }, { skill = "pilot-watercraft" }]
+all = [{ dice = { pool = { skill = "chosen" }, by = 2 } }]
+magician = [{ dice = { pool = { spirit = { skill = "summoning", type = "water" } }, by = 2 } }]
+# A broken agreement costs a point of Magic. Adepts: 2 free levels of Iron Lungs (Shadow
+# Spells p.23, DE p.23), not in the catalogue yet.
+unmodelled = true
+
+[[mentor]]
+id = "horse"
+animal = true
+skill-choice = [{ skill = "running" }, { skill = "pilot-ground-craft" }]
+all = [{ dice = { pool = { skill = "chosen" }, by = 2 } }]
+disadvantage = [{ dice = { by = -1, when = "cooped-up" } }]
+# Magicians: 1 less Drain from Reckless Summoning. Adepts: the critter power Movement as a
+# metamagic, stage 10.
+unmodelled = true
+
+[[mentor]]
+id = "raccoon"
+animal = true
+all = [{ dice = { pool = { skill = "palming" }, by = 2 } }]
+magician = [{ dice = { pool = { spell-category = "manipulation" }, by = 2 } }]
+adept = [{ power = ["improved-sense"] }, { power = ["improved-sense"] }]
+test = { threshold = 3, when = ["temptation-to-steal"] }
+
+[[mentor]]
+id = "spider"
+# Not Forbidden Arcana's alternative Spider.
+animal = true
+all = [{ dice = { pool = { skill = "computer" }, by = 2 } }]
+magician = [{ dice = { pool = { spell-category = "illusion" }, by = 2 } }]
+adept = [{ power = ["hang-time"], level = 2 }]
+disadvantage = [{ dice = { pool = { attribute = "magic" }, by = -1, when = "in-the-open" } }]
+
+# Hard Targets.
+
+[[mentor]]
+id = "monkey"
+animal = true
+all = [{ dice = { pool = { skill = "gymnastics" }, by = 2, when = "climbing" } }]
+magician = [{ dice = { pool = { spell-category = "manipulation" }, by = 2 } }]
+adept = [{ power = ["hang-time"], level = 2 }]
+test = { threshold = 3, when = ["attacking-the-surprised"] }
+disadvantage = [{ dice = { pool = { attribute = "magic" }, by = -1, when = "missed-the-reaction" } }]
+
+[[mentor]]
+id = "bat"
+animal = true
+all = [{ dice = { pool = { skill = "navigation" }, by = 2 } }]
+magician = [{ dice = { pool = { skill = "summoning" }, by = 1 } }]
+adept = [{ power = ["motion-sense"] }]
+test = { threshold = 3, when = ["same-hangout-again"] }
+disadvantage = [{ dice = { by = -1, when = "weeks-in-one-place" } }]
+
+[[mentor]]
+id = "adversary"
+all = [{ dice = { pool = { skill = "demolitions" }, by = 2 } }]
+magician = [
+    { dice = { pool = { skill = "counterspelling" }, by = 2 } },
+    { dice = { pool = { skill = "disenchanting" }, by = 2 } },
+]
+test = { threshold = 3, when = ["plan-against-own-will"] }
+# A teammate's Leadership costs dice or initiative (gamemaster). Adepts: a free level of Iron
+# Will (Shadow Spells p.23, DE p.23), not in the catalogue yet.
+unmodelled = true
+
+# Better Than Bad.
+
+[[mentor]]
+id = "guanyin"
+all = [{ dice = { pool = { skill = "first-aid" }, by = 2 } }]
+magician = [{ dice = { pool = { spell-category = "health" }, by = 2 } }]
+adept = [{ power = ["empathic-healing"] }]
+test = { threshold = 3, when = ["run-without-hooding"] }

@@ -126,7 +126,8 @@ pub struct Tradition {
     pub unmodelled: bool,
 }
 
-/// Stands for every spirit type without `possession` (FA p.78 Draconic).
+/// Stands for every spirit type: in a tradition's list those without `possession` (FA p.78
+/// Draconic), in `spirit-services` all (HS p.41 Boar).
 pub const ANY_SPIRIT: &str = "any";
 
 /// The spirit types for each spell category; several = chosen per summoning.

@@ -470,12 +470,18 @@ impl Rules {
             }
             active_set_problems(&mentor.skill_choice, "skill-choice", &index, &mut problems);
             for free in &mentor.adept {
+                // One of the alternatives may be without the choice (Marmot's Motion Sense).
+                let takes = |choice| {
+                    let mut powers = self.adept_powers.iter();
+                    powers.any(|p| free.power.contains(&p.id) && p.choice == Some(choice))
+                };
+                let narrows = [
+                    (!free.skills.is_empty(), PowerChoice::Skill),
+                    (free.attribute.is_some(), PowerChoice::Attribute),
+                ]
+                .map(|(set, choice)| (set && !takes(choice), choice));
                 active_set_problems(&free.skills, "skills", &index, &mut problems);
                 for id in &free.power {
-                    let narrows = [
-                        (!free.skills.is_empty(), PowerChoice::Skill),
-                        (free.attribute.is_some(), PowerChoice::Attribute),
-                    ];
                     let power = self.narrowed_power(id, narrows, &mut problems);
                     if free.level.is_some() && power.is_some_and(|p| p.per_level.is_none()) {
                         problems.push(format!("`{id}` takes no free level"));
@@ -860,7 +866,7 @@ fn effect_problems(
             Effect::Modify {
                 stat: Stat::SpiritServices(SkillRef::Id(id)),
                 ..
-            } => require(index, "spirits", id, problems),
+            } if id != ANY_SPIRIT => require(index, "spirits", id, problems),
             // A power pick names its attribute itself.
             Effect::Modify {
                 stat:

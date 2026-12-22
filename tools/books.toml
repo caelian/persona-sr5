@@ -47,3 +47,38 @@ offset = 1
 pdf = "Shadowrun 5 DE/Verbotene Künste.pdf"
 book = "vk"
 offset = 1
+
+[en-hs]
+pdf = "Shadowrun 5/Howling Shadows.pdf"
+book = "hs"
+offset = 1
+
+[de-ck]
+pdf = "Shadowrun 5 DE/Critterkompendium.pdf"
+book = "ck"
+offset = 1
+
+[en-ht]
+pdf = "Shadowrun 5/Hard Targets.pdf"
+book = "ht"
+offset = 1
+
+[de-hz]
+pdf = "Shadowrun 5 DE/Harte Ziele.pdf"
+book = "hz"
+offset = 1
+
+[en-btb]
+pdf = "Shadowrun 5/Better Than Bad.pdf"
+book = "btb"
+offset = 1
+
+[de-sh]
+pdf = "Shadowrun 5 DE/Schattenhelden.pdf"
+book = "sh"
+offset = 1
+
+[de-sota-adl]
+pdf = "Shadowrun 5 DE/State of the Art ADL.pdf"
+book = "sota-adl"
+offset = 1
