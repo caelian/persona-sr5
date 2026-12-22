@@ -242,6 +242,10 @@ pub enum Stat {
     BiofeedbackFiltering,
     Reach,
     Armor,
+    /// Armor whose rating also stops weaker attacks outright (Core p.397, GRW p.401).
+    HardenedArmor,
+    /// The same against attacks on the astral plane.
+    HardenedMysticArmor,
     /// Boxes of damage per -1 wound modifier (Core p.169).
     WoundInterval,
     /// Damage boxes not counted for wound modifiers.
@@ -410,6 +414,8 @@ pub enum Requirement {
     /// The aspected magician's skill group.
     Aspect(String),
     AdeptPower(String),
+    /// A bought power of the dracoform.
+    DrakePower(String),
     /// The skill is available to the character.
     Skill(String),
     /// The skill at `min`, listed per level of the quality, the last for any

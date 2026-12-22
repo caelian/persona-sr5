@@ -638,9 +638,8 @@ def hs(id, karma, en, de, **more):
 # Technomancers: Magic and Resonance exclude each other (ruling, user 2026-12-22).
 hs("drake", 75, ("Drake", 163), ("Drake", 159),
    requires=f'{{ not = {{ any = [{LATENT}, {TECHNOMANCER}] }} }}',
-   extra='drake = { magic = 1 }\n'
-         'effects = [{ grant = { quality = "wanted" } }]',
-   note="The dracoform: attributes, armor and powers.")
+   extra='drake = { magic = 1, element = "fire", element-karma = 15 }\n'
+         'effects = [{ grant = { quality = "wanted" } }]')
 hs("latent-dracomorphosis", 5, ("Latent Dracomorphosis", 164), ("Latente Dracomorphose", 160),
    requires=f'{{ not = {DRAKE} }}',
    extra="# Nor with Infected or Changeling qualities, once the data has them.",

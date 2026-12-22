@@ -485,6 +485,11 @@ impl Character {
                 }
                 _ => {}
             }
+            if quality.drake.is_some() {
+                self.drake_pick_problems(rules, pick, &name, &mut errors);
+            } else if pick.element.is_some() || !pick.drake_powers.is_empty() {
+                errors.push(format!("{name}: takes no element or drake powers"));
+            }
             let owed_max = quality.drake.as_ref().and(quality.karma).unwrap_or(0);
             if u16::from(pick.owed) > owed_max {
                 errors.push(format!(
@@ -495,6 +500,46 @@ impl Character {
         }
         errors.extend(self.book_problems(rules));
         errors
+    }
+
+    fn drake_pick_problems(
+        &self,
+        rules: &Rules,
+        pick: &QualityPick,
+        name: &str,
+        errors: &mut Vec<String>,
+    ) {
+        if let Some(id) = &pick.element
+            && !rules.elements.iter().any(|e| e.id == *id)
+        {
+            errors.push(format!("{name}: unknown element `{id}`"));
+        }
+        let kind = self.drake_type(rules);
+        for (id, &times) in &pick.drake_powers {
+            let Some(power) = rules.drake_powers.iter().find(|p| p.id == *id) else {
+                errors.push(format!("{name}: unknown drake power `{id}`"));
+                continue;
+            };
+            let max = if power.per_magic {
+                self.natural(Attribute::Magic)
+            } else {
+                1
+            };
+            if times == 0 || times > max {
+                errors.push(format!(
+                    "{name}: drake power `{id}` {times} times, from 1 to {max}"
+                ));
+            }
+            // An unknown type is reported on its own.
+            let Some(kind) = kind else { continue };
+            if kind.powers.contains(id) {
+                errors.push(format!("{name}: the drake type has `{id}` already"));
+            } else if power.karma.is_none()
+                || !power.types.is_empty() && !power.types.contains(&kind.id)
+            {
+                errors.push(format!("{name}: `{id}` is not for this drake type"));
+            }
+        }
     }
 
     /// Unknown or translated ids in `[rules] books`, and picks of entries no allowed book has.
@@ -512,7 +557,7 @@ impl Character {
             }
         }
         let magic = self.magic.as_ref();
-        let picks: [(&str, &str, Vec<&String>); 15] = [
+        let picks: [(&str, &str, Vec<&String>); 16] = [
             ("metatypes", "metatype", vec![&self.metatype]),
             (
                 "magic-types",
@@ -573,6 +618,14 @@ impl Character {
                     .collect(),
             ),
             (
+                "drake-powers",
+                "drake power",
+                self.qualities
+                    .iter()
+                    .flat_map(|p| p.drake_powers.keys())
+                    .collect(),
+            ),
+            (
                 "matrix-actions",
                 "matrix action",
                 self.qualities
@@ -604,9 +657,12 @@ impl Character {
             (
                 "elements",
                 "element",
-                magic.map_or(vec![], |m| {
-                    m.powers.iter().filter_map(|p| p.element.as_ref()).collect()
-                }),
+                magic
+                    .into_iter()
+                    .flat_map(|m| &m.powers)
+                    .filter_map(|p| p.element.as_ref())
+                    .chain(self.qualities.iter().filter_map(|p| p.element.as_ref()))
+                    .collect(),
             ),
             (
                 "complex-forms",

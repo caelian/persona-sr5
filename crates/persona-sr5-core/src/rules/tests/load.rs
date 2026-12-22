@@ -533,3 +533,42 @@ fn mastery_problems() {
         "`nope` not found in traditions",
     );
 }
+
+#[test]
+fn drake_problems() {
+    let cases = [
+        (
+            "drake-types.toml",
+            "drake-type",
+            "attributes = {}\npowers = [\"nope\"]",
+            "`nope` not found in drake-powers",
+        ),
+        (
+            "drake-powers.toml",
+            "drake-power",
+            "types = [\"nope\"]",
+            "`nope` not found in drake-types",
+        ),
+        (
+            "drake-powers.toml",
+            "drake-power",
+            "effects = [{ modify = { stat = { skill-max = \"chosen\" }, by = 1 } }]",
+            "a drake power cannot use the `chosen` skill",
+        ),
+        (
+            "skills.toml",
+            "skill",
+            "category = \"physical\"\nattribute = \"agility\"\ndefaultable = true\nrequires = { drake-power = \"nope\" }",
+            "`nope` not found in drake-powers",
+        ),
+    ];
+    for (file, table, fields, message) in cases {
+        let mut files = data();
+        append(
+            &mut files,
+            file,
+            &format!("\n[[{table}]]\nid = \"nah\"\n{fields}\n"),
+        );
+        assert_error(files, file, Some("nah"), message);
+    }
+}

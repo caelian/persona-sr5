@@ -188,6 +188,13 @@ impl Character {
                 pick.owed
             ));
         }
+        // HS p.163 / CK p.159: only "as the campaign progresses" (ruling, user 2026-12-22).
+        if self
+            .drake(rules)
+            .is_some_and(|(p, _)| !p.drake_powers.is_empty())
+        {
+            errors.push("drake powers: only bought in play".to_owned());
+        }
         // HS p.164 / CK p.160; allowed as printed (ruling, user 2026-12-22).
         if self.magic_attribute(rules) == Some(Attribute::Resonance)
             && self.qualities.iter().any(|q| q.id == LATENT_DRACOMORPHOSIS)

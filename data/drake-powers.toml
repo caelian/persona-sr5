@@ -1,0 +1,148 @@
+# Powers of the dracoform (Howling Shadows p.163-165, Critterkompendium p.159-161), used
+# while shifted. A drake type has its `powers` from the start; those with `karma` are
+# also bought in play, once each, with `per-magic` up to Magic times, only by the
+# `types` if given. An `attack` is Unarmed Combat for a `natural` weapon (Strength +
+# `damage`) and Exotic Ranged Weapon for the `elemental` one (Core p.396).
+
+[[drake-power]]
+id = "dual-natured"
+
+[[drake-power]]
+id = "elemental-attack"
+attack = "elemental"
+
+[[drake-power]]
+id = "hardened-armor"
+effects = [{ modify = { stat = "hardened-armor", by = 2 } }]
+
+[[drake-power]]
+id = "hardened-mystic-armor"
+effects = [{ modify = { stat = "hardened-mystic-armor", by = 2 } }]
+
+[[drake-power]]
+id = "vestigial-wings"
+# Also 4 meters off a fall (HS p.194).
+effects = [{ dice = { pool = { skill = "gymnastics" }, by = 2, when = "jumping" } }]
+
+[[drake-power]]
+id = "underwater-adaptation"
+effects = [{ dice = { pool = { skill = "swimming" }, by = 4 } }]
+
+[[drake-power]]
+id = "claws"
+karma = 5
+attack = { natural = { damage = 1, ap = -1 } }
+
+[[drake-power]]
+id = "fangs"
+karma = 5
+attack = { natural = { damage = 1, ap = -2 } }
+
+[[drake-power]]
+id = "tail"
+karma = 5
+attack = { natural = { damage = 3, ap = -1, reach = 1 } }
+
+[[drake-power]]
+id = "horns"
+karma = 5
+attack = { natural = { damage = 2, ap = -1 } }
+
+[[drake-power]]
+id = "adaptive-coloration"
+karma = 9
+types = ["sea"]
+
+[[drake-power]]
+id = "animal-control"
+karma = 9
+
+[[drake-power]]
+id = "compulsion"
+karma = 9
+
+[[drake-power]]
+id = "corrosive-spit"
+karma = 9
+
+[[drake-power]]
+id = "dracoform-mastery"
+karma = 50
+
+[[drake-power]]
+id = "dragonspeech"
+karma = 9
+
+[[drake-power]]
+id = "wide-band-hearing"
+karma = 3
+
+[[drake-power]]
+id = "low-light-vision"
+karma = 3
+
+[[drake-power]]
+id = "smell"
+karma = 3
+
+[[drake-power]]
+id = "thermographic-vision"
+karma = 3
+
+[[drake-power]]
+id = "fear"
+karma = 9
+
+[[drake-power]]
+id = "flight"
+# Opens the Flight skill, like `magical-flight`.
+karma = 14
+types = ["eastern", "western", "feathered"]
+movement = { walk = 2, run = 4, sprint = 3 }
+
+[[drake-power]]
+id = "heavy-scales"
+karma = 6
+types = ["western"]
+effects = [{ modify = { stat = "hardened-armor", by = 2 } }]
+
+[[drake-power]]
+id = "improved-natural-armor"
+karma = 16
+per-magic = true
+effects = [
+    { modify = { stat = "hardened-armor", by = 1 } },
+    { modify = { stat = "hardened-mystic-armor", by = 1 } },
+]
+
+[[drake-power]]
+id = "influence"
+karma = 9
+
+[[drake-power]]
+id = "magical-flight"
+karma = 14
+types = ["eastern"]
+movement = { walk = 3, run = 6, sprint = 5 }
+
+[[drake-power]]
+id = "noxious-breath"
+karma = 9
+
+[[drake-power]]
+id = "resistance-to-toxins-and-pathogens"
+karma = 8
+effects = [{ grant = { quality = "resistance-to-pathogens-toxins", parts = { resists = "both" } } }]
+
+[[drake-power]]
+id = "tail-stinger"
+karma = 9
+types = ["feathered"]
+
+[[drake-power]]
+id = "transcend-form"
+karma = 25
+
+[[drake-power]]
+id = "venom"
+karma = 9

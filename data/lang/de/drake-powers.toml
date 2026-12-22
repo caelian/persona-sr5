@@ -1,0 +1,123 @@
+[dual-natured]
+name = "Dualwesen"
+source = { book = "ck", page = 160 }
+
+[elemental-attack]
+name = "Elementarer Angriff"
+source = { book = "ck", page = 160 }
+
+[hardened-armor]
+name = "Verstärkter Panzer"
+source = { book = "ck", page = 160 }
+
+[hardened-mystic-armor]
+name = "Verstärkter Mystischer Panzer"
+source = { book = "ck", page = 160 }
+
+[vestigial-wings]
+name = "Stummelflügel"
+source = { book = "ck", page = 160 }
+
+[underwater-adaptation]
+name = "Unterwasseranpassung"
+source = { book = "ck", page = 160 }
+
+[claws]
+name = "Natürliche Waffe (Klauen)"
+source = { book = "ck", page = 161 }
+
+[fangs]
+name = "Natürliche Waffe (Biss)"
+source = { book = "ck", page = 161 }
+
+[tail]
+name = "Natürliche Waffe (Schwanz)"
+source = { book = "ck", page = 161 }
+
+[horns]
+name = "Natürliche Waffe (Hörner)"
+source = { book = "ck", page = 161 }
+
+[adaptive-coloration]
+name = "Farbanpassung"
+source = { book = "ck", page = 160 }
+
+[animal-control]
+name = "Tierbeherrschung"
+source = { book = "ck", page = 161 }
+
+[compulsion]
+name = "Zwang"
+source = { book = "ck", page = 161 }
+
+[corrosive-spit]
+name = "Ätzender Speichel"
+source = { book = "ck", page = 160 }
+
+[dracoform-mastery]
+name = "Dracoform-Meisterschaft"
+source = { book = "ck", page = 160 }
+
+[dragonspeech]
+name = "Drachensprache"
+source = { book = "ck", page = 160 }
+
+[wide-band-hearing]
+name = "Gesteigerter Sinn (Breitbandgehör)"
+source = { book = "ck", page = 160 }
+
+[low-light-vision]
+name = "Gesteigerter Sinn (Restlichtverstärkung)"
+source = { book = "ck", page = 160 }
+
+[smell]
+name = "Gesteigerter Sinn (Geruchssinn)"
+source = { book = "ck", page = 160 }
+
+[thermographic-vision]
+name = "Gesteigerter Sinn (Infrarotsicht)"
+source = { book = "ck", page = 160 }
+
+[fear]
+name = "Grauen"
+source = { book = "ck", page = 161 }
+
+[flight]
+name = "Fliegen"
+source = { book = "ck", page = 160 }
+
+[heavy-scales]
+name = "Schwere Schuppen"
+source = { book = "ck", page = 161 }
+
+[improved-natural-armor]
+name = "Verbesserter Natürlicher Panzer"
+source = { book = "ck", page = 161 }
+
+[influence]
+name = "Einfluss"
+source = { book = "ck", page = 160 }
+
+[magical-flight]
+name = "Magisches Fliegen"
+source = { book = "ck", page = 161 }
+
+[noxious-breath]
+name = "Gifthauch"
+source = { book = "ck", page = 160 }
+
+[resistance-to-toxins-and-pathogens]
+name = "Pathogen- und Toxinresistenz"
+source = { book = "ck", page = 161 }
+
+[tail-stinger]
+name = "Giftschweif"
+source = { book = "ck", page = 161 }
+
+[transcend-form]
+name = "Partielle Wandlung"
+source = { book = "ck", page = 161 }
+
+[venom]
+name = "Gift"
+source = { book = "ck", page = 160 }

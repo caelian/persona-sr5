@@ -1695,3 +1695,124 @@ fn drake_exclusions() {
     assert!(warns(techno, resonance));
     assert!(!warns("", ""));
 }
+
+#[test]
+fn dracoform_values() {
+    let rules = rules();
+    let powers = "element = \"acid\"\ndrake-powers = { heavy-scales = 1, improved-natural-armor = 2, resistance-to-toxins-and-pathogens = 1, flight = 1 }\n";
+    let human = drake("", "magic = 2\n", &format!("{WESTERN}{powers}"));
+    assert_eq!(human.check(&rules), Vec::<String>::new());
+    let form = human.dracoform(&rules).unwrap();
+    let rating = |c: &Character, a| c.attribute(&rules, a);
+    for (a, by) in [
+        (Attribute::Body, 2),
+        (Attribute::Strength, 2),
+        (Attribute::Charisma, 1),
+        (Attribute::Agility, 0),
+    ] {
+        assert_eq!(rating(&form, a), rating(&human, a) + by, "{a:?}");
+    }
+    let (before, after) = (human.derived(&rules), form.derived(&rules));
+    assert_eq!(before.hardened_armor, 0);
+    // 2 + 2 Heavy Scales + 2 x 1; mystic without the scales.
+    assert_eq!((after.hardened_armor, after.hardened_mystic_armor), (6, 4));
+    assert_eq!(after.armor, before.armor + 6);
+    let resist = |c: &Character, t| {
+        let pool = c.test_pool(&rules, t);
+        pool.base + pool.modifier
+    };
+    let gain = |t| resist(&form, t) - resist(&human, t);
+    assert_eq!(gain(Test::DamageResistance), 8);
+    assert_eq!(gain(Test::ToxinResistance), 3);
+    let str = rating(&form, Attribute::Strength);
+    let attack = |power, damage, ap| Attack {
+        power,
+        damage,
+        ap,
+        reach: 0,
+    };
+    assert_eq!(
+        form.drake_attacks(&rules),
+        [
+            attack("elemental-attack", 4, -2),
+            attack("horns", str + 2, -1)
+        ]
+    );
+    assert!(human.skill_id_available(&rules, "flight"));
+    assert_eq!(
+        human.creation_report(&rules).errors,
+        ["drake powers: only bought in play"]
+    );
+
+    // The bonus comes on top of the +4 an adept's powers may add.
+    let adept = "type = \"adept\"\npower = [{ id = \"improved-physical-attribute\", attribute = \"body\", level = 6 }]";
+    let adept = drake(adept, "magic = 6\n", WESTERN);
+    let body = |c: &Character| rating(c, Attribute::Body);
+    assert_eq!(body(&adept), adept.natural(Attribute::Body) + 4);
+    assert_eq!(
+        body(&adept.dracoform(&rules).unwrap()),
+        adept.natural(Attribute::Body) + 6
+    );
+
+    let sea = drake("", "magic = 1\n", &WESTERN.replace("western", "sea"));
+    let swim = |c: &Character| c.dice_pool(&rules, "swimming", None).unwrap();
+    let wet = sea.dracoform(&rules).unwrap();
+    assert_eq!(swim(&wet).modifier - swim(&sea).modifier, 4);
+
+    let owing = drake("", "magic = 1\n", &format!("{WESTERN}owed = 1\n"));
+    assert!(owing.dracoform(&rules).is_none());
+    assert!(
+        Character::from_toml(BRICK)
+            .unwrap()
+            .dracoform(&rules)
+            .is_none()
+    );
+}
+
+#[test]
+fn drake_element_and_powers() {
+    let rules = rules();
+    let with = |fields: &str| drake("", "magic = 1\n", &format!("{WESTERN}{fields}\n"));
+    // Another element costs 15 Karma, exempt from the cap like the quality.
+    let karma = |fields: &str| with(fields).karma(&rules).drake;
+    assert_eq!(karma("element = \"cold\"") - karma(""), 15);
+    assert_eq!(karma("element = \"fire\""), karma(""));
+    let cold = with("element = \"cold\"").creation_report(&rules);
+    assert_eq!(cold.errors, Vec::<String>::new());
+
+    for (fields, problem) in [
+        ("element = \"nope\"", "unknown element `nope`"),
+        ("drake-powers = { nope = 1 }", "unknown drake power `nope`"),
+        (
+            "drake-powers = { venom = 2 }",
+            "drake power `venom` 2 times, from 1 to 1",
+        ),
+        (
+            "drake-powers = { improved-natural-armor = 2 }",
+            "drake power `improved-natural-armor` 2 times, from 1 to 1",
+        ),
+        (
+            "drake-powers = { horns = 1 }",
+            "the drake type has `horns` already",
+        ),
+        (
+            "drake-powers = { magical-flight = 1 }",
+            "`magical-flight` is not for this drake type",
+        ),
+        (
+            "drake-powers = { underwater-adaptation = 1 }",
+            "`underwater-adaptation` is not for this drake type",
+        ),
+    ] {
+        assert_eq!(
+            with(fields).check(&rules),
+            [format!("quality `drake`: {problem}")]
+        );
+    }
+    let lucky = drake("", "", "[[quality]]\nid = \"lucky\"\nelement = \"cold\"\n");
+    assert_eq!(
+        lucky.check(&rules),
+        ["quality `lucky`: takes no element or drake powers"]
+    );
+    assert!(!with("").skill_id_available(&rules, "flight"));
+}

@@ -105,6 +105,16 @@ attribute = "agility"
 defaultable = true
 specializations = ["cuffs", "ropes", "zip-ties", "contortionism"]
 
+# Used like Running and Swimming (Core p.394 / GRW p.394). A drake may add it to the Athletics
+# group in play (stage 10); before that it is bought on its own.
+[[skill]]
+id = "flight"
+category = "physical"
+attribute = "agility"
+defaultable = true
+# Drakes that can fly (HS p.164-165 / CK p.160-161).
+requires = { any = [{ drake-power = "flight" }, { drake-power = "magical-flight" }] }
+
 # Union of both editions: Low Altitude and Static Line are EN only, Rappelling is DE only.
 [[skill]]
 id = "free-fall"

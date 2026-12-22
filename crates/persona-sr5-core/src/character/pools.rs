@@ -24,8 +24,8 @@ impl Character {
     }
 
     /// Visits the effects other than `grant` and `choose` of the metatype, the
-    /// tradition, the picked and granted qualities and the adept powers, with their
-    /// source.
+    /// tradition, the picked and granted qualities, the adept powers and, in dracoform,
+    /// the drake powers, with their source.
     pub(super) fn each_effect<'a>(
         &'a self,
         rules: &'a Rules,
@@ -63,6 +63,12 @@ impl Character {
         for pick in self.magic.iter().flat_map(|m| &m.powers) {
             if let Some(p) = rules.adept_powers.iter().find(|p| p.id == pick.id) {
                 pending.push((&p.effects, Source::Power(pick)));
+            }
+        }
+        if self.shifted {
+            for (power, times) in self.drake_powers(rules) {
+                let effects = (power.effects.as_slice(), Source::Granted(&NO_PARTS));
+                pending.extend(std::iter::repeat_n(effects, times.into()));
             }
         }
         let mut granted = BTreeSet::new();
@@ -280,7 +286,8 @@ impl Character {
 
     fn armor(&self, rules: &Rules) -> u8 {
         // ponytail: natural armor only; worn armor joins in stage 9.
-        self.stat(rules, 0, Stat::Armor)
+        let hardened = self.stat(rules, 0, Stat::HardenedArmor);
+        self.stat(rules, hardened, Stat::Armor)
     }
 
     /// The natural rating; 0 without the attribute.
@@ -340,6 +347,8 @@ impl Character {
             walk: a(Attribute::Agility) * 2,
             run: a(Attribute::Agility) * 4,
             armor: self.armor(rules),
+            hardened_armor: stat(0, Stat::HardenedArmor),
+            hardened_mystic_armor: stat(0, Stat::HardenedMysticArmor),
             reach: stat(0, Stat::Reach),
             biofeedback_filtering: stat(0, Stat::BiofeedbackFiltering),
             wound_interval: stat(3, Stat::WoundInterval),
@@ -369,6 +378,9 @@ pub struct Derived {
     pub walk: u8,
     pub run: u8,
     pub armor: u8,
+    /// The part of `armor` that is hardened.
+    pub hardened_armor: u8,
+    pub hardened_mystic_armor: u8,
     pub reach: u8,
     pub biofeedback_filtering: u8,
     /// Damage boxes per -1 wound modifier.
@@ -414,7 +426,7 @@ enum Against<'a> {
 pub(super) static NO_PARTS: BTreeMap<String, String> = BTreeMap::new();
 
 /// Where an effect comes from: the metatype or a granted quality with the karma
-/// parts the grant names, a quality pick (with its mentor's effects), or an adept
+/// parts the grant names (drake powers too), a quality pick (with its mentor's effects), or an adept
 /// power pick.
 #[derive(Debug, Clone, Copy)]
 pub(super) enum Source<'a> {

@@ -112,6 +112,53 @@ pub struct Element {
 #[serde(deny_unknown_fields)]
 pub struct DrakeType {
     pub id: String,
+    /// Added in dracoform, past the metatype maximum too.
+    pub attributes: BTreeMap<Attribute, u8>,
+    /// The powers it has from the start.
+    pub powers: Vec<String>,
+}
+
+/// A power of the dracoform, HS p.163-165, CK p.159-161.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub struct DrakePower {
+    pub id: String,
+    /// The cost of buying it in play; absent for those only a drake type gives.
+    pub karma: Option<u16>,
+    /// Bought up to Magic times instead of once.
+    #[serde(default)]
+    pub per_magic: bool,
+    /// The drake types that may buy it; empty = all.
+    #[serde(default)]
+    pub types: Vec<String>,
+    /// Apply in dracoform, once per purchase.
+    #[serde(default)]
+    pub effects: Vec<Effect>,
+    pub attack: Option<DrakeAttack>,
+    pub movement: Option<Movement>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub enum DrakeAttack {
+    /// Strength + `damage`, Physical.
+    Natural {
+        damage: u8,
+        ap: i8,
+        #[serde(default)]
+        reach: u8,
+    },
+    /// Magic x 2 Physical, AP -Magic, with the pick's element (Core p.396, GRW p.396).
+    Elemental,
+}
+
+/// Agility multipliers and meters per Sprint hit (Core p.393, GRW p.394).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Movement {
+    pub walk: u8,
+    pub run: u8,
+    pub sprint: u8,
 }
 
 /// SR5 p.279-280, GRW p.277-278; more in SG p.41-53 and FA p.61-94.
@@ -219,6 +266,10 @@ pub struct Mastery {
 pub struct Drake {
     /// The Magic of a drake without a magic type.
     pub magic: u8,
+    /// The element of the Elemental Attack; another costs `element_karma`.
+    pub element: String,
+    #[serde(rename = "element-karma")]
+    pub element_karma: u16,
 }
 
 /// An adept's Way (SG p.176, SG-DE p.206): the powers whose cost it may halve.

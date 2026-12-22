@@ -109,6 +109,7 @@ impl Persona {
             knowledge: Vec::new(),
             contacts: Vec::new(),
             qualities: Vec::new(),
+            shifted: false,
         };
         self.show(None, character, window, cx);
     }

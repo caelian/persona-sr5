@@ -38,7 +38,7 @@ pub(super) const POINT_BUY: &str = "build/point-buy.toml";
 pub(super) const CREATION: &str = "build/creation.toml";
 pub(super) const PRIORITY: &str = "build/priority.toml";
 
-const CATEGORIES: [&str; 19] = [
+const CATEGORIES: [&str; 20] = [
     "metatypes",
     "magic-types",
     "skill-groups",
@@ -54,6 +54,7 @@ const CATEGORIES: [&str; 19] = [
     "spirits",
     "elements",
     "drake-types",
+    "drake-powers",
     "traditions",
     "mentor-spirits",
     "options",
@@ -124,6 +125,7 @@ impl Rules {
             spirits: list(&mut files, "spirits.toml", "spirit", &mut errors),
             elements: list(&mut files, "elements.toml", "element", &mut errors),
             drake_types: list(&mut files, "drake-types.toml", "drake-type", &mut errors),
+            drake_powers: list(&mut files, "drake-powers.toml", "drake-power", &mut errors),
             traditions: list(&mut files, "traditions.toml", "tradition", &mut errors),
             mentor_spirits: list(&mut files, "mentor-spirits.toml", "mentor", &mut errors),
             point_buy: table(&mut files, POINT_BUY, &mut errors),
@@ -273,6 +275,10 @@ impl Rules {
             .drake_types
             .iter()
             .map(|d| (("drake-types", &*d.id), none()));
+        let drake_powers = self
+            .drake_powers
+            .iter()
+            .map(|p| (("drake-powers", &*p.id), none()));
         let traditions = self
             .traditions
             .iter()
@@ -301,6 +307,7 @@ impl Rules {
             .chain(spirits)
             .chain(elements)
             .chain(drake_types)
+            .chain(drake_powers)
             .chain(traditions)
             .chain(mentor_spirits)
             .chain(options)
@@ -490,6 +497,20 @@ impl Rules {
             }
             report(errors, "mentor-spirits.toml", &mentor.id, problems);
         }
+        for drake in &self.drake_types {
+            let mut problems = Vec::new();
+            for id in &drake.powers {
+                require(&index, "drake-powers", id, &mut problems);
+            }
+            report(errors, "drake-types.toml", &drake.id, problems);
+        }
+        for power in &self.drake_powers {
+            let mut problems = Vec::new();
+            for id in &power.types {
+                require(&index, "drake-types", id, &mut problems);
+            }
+            report(errors, "drake-powers.toml", &power.id, problems);
+        }
         let metatypes = self.metatypes.iter().map(|m| {
             (
                 "metatypes.toml",
@@ -512,6 +533,17 @@ impl Rules {
                 None,
             )
         });
+        let drake_powers = self.drake_powers.iter().map(|p| {
+            (
+                "drake-powers.toml",
+                "drake power",
+                &p.id,
+                &p.effects,
+                None,
+                0,
+                None,
+            )
+        });
         let qualities = self.qualities.iter().map(|q| {
             let requires = q.requires.as_ref();
             (
@@ -524,7 +556,10 @@ impl Rules {
                 Some(&q.karma_parts),
             )
         });
-        let entries = metatypes.chain(traditions).chain(qualities);
+        let entries = metatypes
+            .chain(traditions)
+            .chain(drake_powers)
+            .chain(qualities);
         for (file, who, id, effects, requires, ratings, parts) in entries {
             let mut problems = Vec::new();
             effect_problems(effects, false, ratings, parts, false, &index, &mut problems);
@@ -571,6 +606,9 @@ impl Rules {
             }
             for id in q.mastery.iter().flat_map(|m| &m.traditions) {
                 require(&index, "traditions", id, &mut problems);
+            }
+            if let Some(drake) = &q.drake {
+                require(&index, "elements", &drake.element, &mut problems);
             }
             report(errors, "qualities.toml", &q.id, problems);
         }
@@ -980,6 +1018,7 @@ fn requirement_problems(requirement: &Requirement, index: &Index, problems: &mut
         Requirement::Tradition(id) => require(index, "traditions", id, problems),
         Requirement::Aspect(id) => require(index, "skill-groups", id, problems),
         Requirement::AdeptPower(id) => require(index, "adept-powers", id, problems),
+        Requirement::DrakePower(id) => require(index, "drake-powers", id, problems),
         Requirement::Skill(id) => require(index, "skills", id, problems),
         Requirement::SkillRating {
             id,
@@ -1047,6 +1086,7 @@ has_id!(
     AdeptPower,
     Element,
     DrakeType,
+    DrakePower,
     Spirit,
     Tradition,
     MentorSpirit,

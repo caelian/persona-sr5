@@ -1561,10 +1561,8 @@ id = "drake"
 kind = "positive"
 karma = 75
 requires = { not = { any = [{ quality = "latent-dracomorphosis" }, { magic-type = "technomancer" }] } }
-drake = { magic = 1 }
+drake = { magic = 1, element = "fire", element-karma = 15 }
 effects = [{ grant = { quality = "wanted" } }]
-# The dracoform: attributes, armor and powers.
-unmodelled = true
 
 [[quality]]
 id = "latent-dracomorphosis"

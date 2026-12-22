@@ -283,7 +283,8 @@ impl Character {
         karma
     }
 
-    /// The quality's listed Karma less what a drake still owes, free or not.
+    /// The quality's listed Karma less what a drake still owes, plus another
+    /// element's, free or not.
     fn quality_karma(&self, quality: &Quality, pick: &QualityPick) -> u16 {
         let magic = self.magic.as_ref();
         let is_aspected = magic.is_some_and(|m| m.kind == ASPECTED_MAGICIAN);
@@ -304,7 +305,9 @@ impl Character {
                 .sum::<u16>();
             rated.copied().unwrap_or(parts)
         });
-        listed.saturating_sub(u16::from(pick.owed))
+        let drake = quality.drake.as_ref();
+        let element = drake.filter(|d| pick.element.as_ref().is_some_and(|e| *e != d.element));
+        listed.saturating_sub(u16::from(pick.owed)) + element.map_or(0, |d| d.element_karma)
     }
 
     /// Whether the tradition gives the picked quality for no Karma.

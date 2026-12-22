@@ -1,13 +1,22 @@
-# Howling Shadows p.162-163, Critterkompendium p.158-159.
+# Howling Shadows p.162-163, Critterkompendium p.158-159. `attributes` are added in
+# dracoform and may pass the metatype maximum.
 
 [[drake-type]]
 id = "eastern"
+attributes = { body = 1, agility = 1, strength = 2, logic = 1 }
+powers = ["dual-natured", "elemental-attack", "hardened-armor", "hardened-mystic-armor", "vestigial-wings", "claws"]
 
 [[drake-type]]
 id = "western"
+attributes = { body = 2, strength = 2, charisma = 1 }
+powers = ["dual-natured", "elemental-attack", "hardened-armor", "hardened-mystic-armor", "vestigial-wings", "horns"]
 
 [[drake-type]]
 id = "feathered"
+attributes = { body = 1, agility = 1, reaction = 1, strength = 1, willpower = 1 }
+powers = ["dual-natured", "elemental-attack", "hardened-armor", "hardened-mystic-armor", "vestigial-wings", "tail"]
 
 [[drake-type]]
 id = "sea"
+attributes = { body = 1, reaction = 2, strength = 1, intuition = 1 }
+powers = ["dual-natured", "elemental-attack", "hardened-armor", "hardened-mystic-armor", "underwater-adaptation", "fangs"]

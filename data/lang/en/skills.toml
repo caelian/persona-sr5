@@ -131,6 +131,10 @@ ropes = "Ropes"
 zip-ties = "Zip Ties"
 contortionism = "Contortionism"
 
+[flight]
+name = "Flight"
+source = { book = "hs", page = 164 }
+
 [free-fall]
 name = "Free-Fall"
 source = { book = "sr5", page = 133 }

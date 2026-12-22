@@ -240,6 +240,67 @@ impl Character {
             .find_map(|p| Some((p, quality(rules, p)?.drake.as_ref()?)))
     }
 
+    /// The dracoform the Drake quality's pick names.
+    pub fn drake_type<'a>(&self, rules: &'a Rules) -> Option<&'a DrakeType> {
+        let id = self.drake(rules)?.0.drake_type.as_ref()?;
+        rules.drake_types.iter().find(|d| d.id == *id)
+    }
+
+    /// The dracoform's powers, its type's and the bought ones, and how often it has
+    /// each.
+    pub fn drake_powers<'a>(&self, rules: &'a Rules) -> Vec<(&'a DrakePower, u8)> {
+        let innate = self.drake_type(rules).into_iter().flat_map(|d| &d.powers);
+        let bought = self.drake(rules).into_iter();
+        innate
+            .map(|id| (id, 1))
+            .chain(bought.flat_map(|(p, _)| p.drake_powers.iter().map(|(id, &n)| (id, n))))
+            .filter_map(|(id, n)| Some((rules.drake_powers.iter().find(|p| p.id == *id)?, n)))
+            .collect()
+    }
+
+    /// The character in dracoform, for pools, attributes and derived values; not to be
+    /// checked or saved. `None` without one: no drake, Karma still owed, or no Magic
+    /// left (HS p.163-164, CK p.159).
+    pub fn dracoform(&self, rules: &Rules) -> Option<Character> {
+        let (pick, _) = self.drake(rules)?;
+        let kind = self.drake_type(rules)?;
+        if pick.owed > 0 || self.natural(Attribute::Magic) == 0 {
+            return None;
+        }
+        let mut form = self.clone();
+        form.shifted = true;
+        // Into the natural ratings: the bonus has nothing to do with the +4 cap.
+        for (attribute, by) in &kind.attributes {
+            if let Some(rating) = form.attributes.get_mut(attribute) {
+                *rating = rating.saturating_add(*by);
+            }
+        }
+        Some(form)
+    }
+
+    /// The attacks of a dracoform's powers.
+    pub fn drake_attacks<'a>(&self, rules: &'a Rules) -> Vec<Attack<'a>> {
+        let strength = self.attribute(rules, Attribute::Strength);
+        let magic = self.attribute(rules, Attribute::Magic);
+        self.drake_powers(rules)
+            .into_iter()
+            .filter_map(|(power, _)| {
+                let (damage, ap, reach) = match *power.attack.as_ref()? {
+                    DrakeAttack::Natural { damage, ap, reach } => {
+                        (strength.saturating_add(damage), i16::from(ap), reach)
+                    }
+                    DrakeAttack::Elemental => (magic.saturating_mul(2), -i16::from(magic), 0),
+                };
+                Some(Attack {
+                    power: &power.id,
+                    damage,
+                    ap,
+                    reach,
+                })
+            })
+            .collect()
+    }
+
     /// The most power picks the Way may discount: one per 2 full Magic (SG p.176).
     pub fn way_discount_max(&self) -> usize {
         usize::from(self.natural(Attribute::Magic) / 2)
@@ -327,6 +388,16 @@ pub const ADEPT: &str = "adept";
 pub(super) const ASPECTED_MAGICIAN: &str = "aspected-magician";
 
 pub const MYSTIC_ADEPT: &str = "mystic-adept";
+
+/// A drake power's attack; the damage is Physical.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Attack<'a> {
+    pub power: &'a str,
+    pub damage: u8,
+    pub ap: i16,
+    /// Of the weapon alone, on top of `Derived::reach`.
+    pub reach: u8,
+}
 
 pub const MENTOR_SPIRIT: &str = "mentor-spirit";
 

@@ -626,6 +626,8 @@ edge = 3
             walk: 4,
             run: 8,
             armor: 0,
+            hardened_armor: 0,
+            hardened_mystic_armor: 0,
             reach: 0,
             biofeedback_filtering: 0,
             wound_interval: 3,

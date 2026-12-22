@@ -7,11 +7,12 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 
 use crate::rules::{
-    ANY_SPIRIT, AdeptPower, Amount, Attribute, AttributeKind, AttributeRef, Drake, Effect,
-    LevelRules, Limit, LimitRef, MagicOption, MatrixAttribute, MentorKind, MentorPower,
-    MentorSpirit, MentorTest, PoolTarget, PowerChoice, Quality, QualityKind, Requirement, Rules,
-    Skill, SkillRef, SkillSet, Spell, SpellCategory, SpellVersion, Stat, Test, Tradition, Way,
-    chooses_group, chooses_limit, chooses_matrix_action, chooses_skill, chooses_spirit,
+    ANY_SPIRIT, AdeptPower, Amount, Attribute, AttributeKind, AttributeRef, Drake, DrakeAttack,
+    DrakePower, DrakeType, Effect, LevelRules, Limit, LimitRef, MagicOption, MatrixAttribute,
+    MentorKind, MentorPower, MentorSpirit, MentorTest, PoolTarget, PowerChoice, Quality,
+    QualityKind, Requirement, Rules, Skill, SkillRef, SkillSet, Spell, SpellCategory, SpellVersion,
+    Stat, Test, Tradition, Way, chooses_group, chooses_limit, chooses_matrix_action, chooses_skill,
+    chooses_spirit,
 };
 
 mod check;
@@ -30,7 +31,7 @@ pub use pools::*;
 
 use magic::*;
 pub use magic::{
-    ADEPT, FreePower, MENTOR_SPIRIT, MYSTIC_ADEPT, is_mastery, is_way, mentor_offers_skill,
+    ADEPT, Attack, FreePower, MENTOR_SPIRIT, MYSTIC_ADEPT, is_mastery, is_way, mentor_offers_skill,
     power_allows_skill, ritual_spirit,
 };
 use skills::*;
@@ -143,6 +144,9 @@ impl Character {
                 .magic
                 .as_ref()
                 .is_some_and(|m| m.powers.iter().any(|p| p.id == *id)),
+            Requirement::DrakePower(id) => self
+                .drake(rules)
+                .is_some_and(|(pick, _)| pick.drake_powers.contains_key(id)),
             Requirement::Skill(id) => self.skill_id_available(rules, id),
             Requirement::SkillRating {
                 id,

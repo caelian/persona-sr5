@@ -1,6 +1,6 @@
 use super::*;
 
-#[derive(Debug, PartialEq, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub struct Character {
     pub name: String,
@@ -29,10 +29,13 @@ pub struct Character {
     pub contacts: Vec<Contact>,
     #[serde(default, rename = "quality", skip_serializing_if = "Vec::is_empty")]
     pub qualities: Vec<QualityPick>,
+    /// Only set by [`Character::dracoform`]: the dracoform's effects apply.
+    #[serde(skip)]
+    pub shifted: bool,
 }
 
 /// The rule options a character plays by; empty for the rules as written.
-#[derive(Debug, Default, PartialEq, Deserialize, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct RuleChoices {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -51,7 +54,7 @@ impl RuleChoices {
     }
 }
 
-#[derive(Debug, PartialEq, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(tag = "method", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Creation {
     PointBuy {
@@ -71,7 +74,7 @@ pub enum Creation {
     },
 }
 
-#[derive(Debug, Default, PartialEq, Deserialize, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub struct Magic {
     #[serde(rename = "type")]
@@ -215,7 +218,7 @@ pub enum Priority {
 }
 
 /// A skill's total rating; ranks not from `points` are bought with Karma.
-#[derive(Debug, Default, PartialEq, Deserialize, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub struct SkillPick {
     pub id: String,
@@ -233,7 +236,7 @@ pub struct SkillPick {
     pub specialization_points: u8,
 }
 
-#[derive(Debug, PartialEq, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub struct KnowledgePick {
     pub name: String,
@@ -257,7 +260,7 @@ pub enum KnowledgeKind {
     Language,
 }
 
-#[derive(Debug, PartialEq, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Contact {
     pub name: String,
@@ -265,7 +268,7 @@ pub struct Contact {
     pub loyalty: u8,
 }
 
-#[derive(Debug, Default, PartialEq, Deserialize, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct QualityPick {
     pub id: String,
@@ -319,6 +322,16 @@ pub struct QualityPick {
     /// Karma of the Drake quality still to be paid in play; no dracoform before.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub owed: u8,
+    /// Another element for the dracoform's Elemental Attack.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub element: Option<String>,
+    /// Optional dracoform powers bought in play, and how often.
+    #[serde(
+        default,
+        rename = "drake-powers",
+        skip_serializing_if = "BTreeMap::is_empty"
+    )]
+    pub drake_powers: BTreeMap<String, u8>,
     /// Free text for picks the data does not type yet, e.g. an allergen.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,

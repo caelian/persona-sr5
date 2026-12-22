@@ -131,6 +131,10 @@ ropes = "Seile"
 zip-ties = "Kabelbinder"
 contortionism = "Schlangenmensch"
 
+[flight]
+name = "Fliegen"
+source = { book = "ck", page = 160 }
+
 [free-fall]
 name = "Freifall"
 source = { book = "sr5-de", page = 133 }

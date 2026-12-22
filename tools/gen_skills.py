@@ -61,6 +61,7 @@ sk("diving", P, "body", None, True, ("Diving", 133), ("Tauchen", 133),
     "Controlled Hyperventilation|Kontrolliertes Hyperventilieren"])
 sk("escape-artist", P, "agility", None, True, ("Escape Artist", 133), ("Entfesseln", 133),
    ["Cuffs|Handschellen", "Ropes|Seile", "Zip Ties|Kabelbinder", "Contortionism|Schlangenmensch"])
+sk("flight", P, "agility", None, True, ("Flight", 164, "hs"), ("Fliegen", 160, "ck"), [])
 sk("free-fall", P, "body", None, True, ("Free-Fall", 133), ("Freifall", 133),
    ["BASE Jumping|Basejumping", "Break-Fall|Abrollen", "Bungee|Bungee", "HALO|HALO", "Low Altitude|Geringe Höhe",
     "Parachute|Fallschirm", "Rappelling|Abseilen", "Static Line|Static Line", "Wingsuit|Wingsuit", "Zipline|Seilrutsche"])
@@ -224,6 +225,8 @@ NOTES = {
     "exotic-ranged-weapon": "# Taken once per weapon (Core p.90 + p.131, GRW p.74 + p.130).",
     "pilot-exotic-vehicle": "# Taken once per vehicle (Core p.90 + p.147, GRW p.74 + p.147).",
 }
+NOTES["flight"] = ("# Used like Running and Swimming (Core p.394 / GRW p.394). A drake may add it to the Athletics\n"
+                   "# group in play (stage 10); before that it is bought on its own.")
 SPECIFIC = {"exotic-melee-weapon", "exotic-ranged-weapon", "pilot-exotic-vehicle"}
 
 # id -> (comment, requires). Rulings A8-A12 (user, 2026-12-19).
@@ -247,6 +250,9 @@ REQUIRES["assensing"] = (ASTRAL_NOTE + "\n# Adepts and mystic adepts only with A
                          f'{{ any = [{mt("magician", "aspected-magician")}, {{ adept-power = "astral-perception" }}] }}')
 for id in ["compiling", "decompiling", "registering"]:
     REQUIRES[id] = ("# Technomancers only (Core p.143 / GRW p.143).", '{ magic-type = "technomancer" }')
+
+REQUIRES["flight"] = ("# Drakes that can fly (HS p.164-165 / CK p.160-161).",
+                      '{ any = [{ drake-power = "flight" }, { drake-power = "magical-flight" }] }')
 
 def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s.lower().replace("&", "")).strip("-")
@@ -280,8 +286,8 @@ for id, cat, attr, group, default, en, de, specs in S:
 def texts(lang, book):
     out = []
     for id, cat, attr, group, default, en, de, specs in S:
-        name, page = en if lang == "en" else de
-        block = [f"[{id}]", f"name = {q(name)}", f"source = {{ book = {q(book)}, page = {page} }}"]
+        name, page, *other = en if lang == "en" else de
+        block = [f"[{id}]", f"name = {q(name)}", f"source = {{ book = {q(other[0] if other else book)}, page = {page} }}"]
         pairs = []
         for spec in specs:
             e, d = spec.split("|")
