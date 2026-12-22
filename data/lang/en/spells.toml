@@ -333,3 +333,463 @@ source = { book = "sr5", page = 294 }
 [shadow]
 name = "Shadow"
 source = { book = "sr5", page = 294 }
+
+[corrode-object]
+name = "Corrode [Object]"
+source = { book = "sg", page = 102 }
+
+[melt-object]
+name = "Melt [Object]"
+source = { book = "sg", page = 102 }
+
+[sludge-object]
+name = "Sludge [Object]"
+source = { book = "sg", page = 102 }
+
+[disrupt-focus]
+name = "Disrupt [Focus]"
+source = { book = "sg", page = 102 }
+
+[destroy-free-spirit]
+name = "Destroy [Free Spirit]"
+source = { book = "sg", page = 103 }
+
+[destroy-vehicle]
+name = "Destroy [Vehicle]"
+source = { book = "sg", page = 103 }
+
+[firewater]
+name = "Firewater"
+source = { book = "sg", page = 103 }
+
+[napalm]
+name = "Napalm"
+source = { book = "sg", page = 103 }
+
+[insecticide-insect-spirit]
+name = "Insecticide [Insect Spirit]"
+source = { book = "sg", page = 103 }
+
+[ice-spear]
+name = "Ice Spear"
+source = { book = "sg", page = 103 }
+
+[ice-storm]
+name = "Ice Storm"
+source = { book = "sg", page = 103 }
+
+[one-less-metatype-species]
+name = "One Less [Metatype/Species]"
+source = { book = "sg", page = 104 }
+
+[slay-metatype-species]
+name = "Slay [Metatype/Species]"
+source = { book = "sg", page = 104 }
+
+[slaughter-metatype-species]
+name = "Slaughter [Metatype/Species]"
+source = { book = "sg", page = 104 }
+
+[ram-object]
+name = "Ram [Object]"
+source = { book = "sg", page = 104 }
+
+[wreck-object]
+name = "Wreck [Object]"
+source = { book = "sg", page = 105 }
+
+[demolish-object]
+name = "Demolish [Object]"
+source = { book = "sg", page = 105 }
+
+[radiation-beam]
+name = "Radiation Beam"
+source = { book = "sg", page = 105 }
+
+[radiation-burst]
+name = "Radiation Burst"
+source = { book = "sg", page = 105 }
+
+[pollutant-stream]
+name = "Pollutant Stream"
+source = { book = "sg", page = 106 }
+
+[pollutant-wave]
+name = "Pollutant Wave"
+source = { book = "sg", page = 106 }
+
+[shattershield]
+name = "Shattershield"
+source = { book = "sg", page = 106 }
+
+[astral-message]
+name = "Astral Message"
+source = { book = "sg", page = 106 }
+
+[astral-clairvoyance]
+name = "Astral Clairvoyance"
+source = { book = "sg", page = 106 }
+
+[borrow-sense]
+name = "Borrow Sense"
+source = { book = "sg", page = 106 }
+
+[animal-sense]
+name = "Animal Sense"
+source = { book = "sg", page = 106 }
+
+[eyes-of-the-pack]
+name = "Eyes of the Pack"
+source = { book = "sg", page = 106 }
+
+[catalog]
+name = "Catalog"
+source = { book = "sg", page = 107 }
+
+[diagnose]
+name = "Diagnose"
+source = { book = "sg", page = 107 }
+
+[dragon-astral-signature]
+name = "Dragon Astral Signature"
+source = { book = "sg", page = 107 }
+
+[enhance-aim]
+name = "Enhance Aim"
+source = { book = "sg", page = 107 }
+
+[hawkeye]
+name = "Hawkeye"
+source = { book = "sg", page = 107 }
+
+[mana-window]
+name = "Mana Window"
+source = { book = "sg", page = 107 }
+
+[astral-window]
+name = "Astral Window"
+source = { book = "sg", page = 107 }
+
+[mindnet]
+name = "Mindnet"
+source = { book = "sg", page = 108 }
+
+[mindnet-extended]
+name = "Mindnet Extended"
+source = { book = "sg", page = 108 }
+
+[night-vision]
+name = "Night Vision"
+source = { book = "sg", page = 108 }
+
+[sense-cryptesthesia]
+name = "[Sense] Cryptesthesia"
+source = { book = "sg", page = 108 }
+
+[spatial-sense]
+name = "Spatial Sense"
+source = { book = "sg", page = 108 }
+
+[spatial-sense-extended]
+name = "Spatial Sense, Extended"
+source = { book = "sg", page = 108 }
+
+[thought-recognition]
+name = "Thought Recognition"
+source = { book = "sg", page = 108 }
+
+[area-thought-recognition]
+name = "Area Thought Recognition"
+source = { book = "sg", page = 108 }
+
+[translate]
+name = "Translate"
+source = { book = "sg", page = 109 }
+
+[ambidexterity]
+name = "Ambidexterity"
+source = { book = "sg", page = 109 }
+
+[alleviate-addiction]
+name = "Alleviate Addiction"
+source = { book = "sg", page = 109 }
+
+[alleviate-allergy]
+name = "Alleviate [Allergy]"
+source = { book = "sg", page = 109 }
+
+[awaken]
+name = "Awaken"
+source = { book = "sg", page = 109 }
+
+[crank]
+name = "Crank"
+source = { book = "sg", page = 109 }
+
+[decrease-reflexes]
+name = "Decrease Reflexes"
+source = { book = "sg", page = 110 }
+
+[enabler]
+name = "Enabler"
+source = { book = "sg", page = 110 }
+
+[fast]
+name = "Fast"
+source = { book = "sg", page = 110 }
+
+[forced-defense]
+name = "Forced Defense"
+source = { book = "sg", page = 110 }
+
+[increase-inherent-limits]
+name = "Increase Inherent Limits"
+source = { book = "sg", page = 110 }
+
+[decrease-inherent-limits]
+name = "Decrease Inherent Limits"
+source = { book = "sg", page = 110 }
+
+[camouflage-check]
+name = "Camouflage Check"
+source = { book = "sg", page = 111 }
+
+[physical-camouflage]
+name = "Physical Camouflage"
+source = { book = "sg", page = 111 }
+
+[decoy]
+name = "Decoy"
+source = { book = "sg", page = 111 }
+
+[chaff]
+name = "Chaff"
+source = { book = "sg", page = 111 }
+
+[double-image]
+name = "Double Image"
+source = { book = "sg", page = 111 }
+
+[dream]
+name = "Dream"
+source = { book = "sg", page = 111 }
+
+[euphoria]
+name = "Euphoria"
+source = { book = "sg", page = 111 }
+
+[opium-den]
+name = "Opium Den"
+source = { book = "sg", page = 111 }
+
+[foreboding]
+name = "Foreboding"
+source = { book = "sg", page = 112 }
+
+[hot-potato]
+name = "Hot Potato"
+source = { book = "sg", page = 112 }
+
+[sense-removal]
+name = "[Sense] Removal"
+source = { book = "sg", page = 112 }
+
+[mass-sense-removal]
+name = "Mass [Sense] Removal"
+source = { book = "sg", page = 112 }
+
+[stink]
+name = "Stink"
+source = { book = "sg", page = 113 }
+
+[stench]
+name = "Stench"
+source = { book = "sg", page = 113 }
+
+[sound-barrier]
+name = "Sound Barrier"
+source = { book = "sg", page = 113 }
+
+[switch-vehicle-signature]
+name = "Switch Vehicle Signature"
+source = { book = "sg", page = 113 }
+
+[vehicle-mask]
+name = "Vehicle Mask"
+source = { book = "sg", page = 113 }
+
+[bind]
+name = "Bind"
+source = { book = "sg", page = 113 }
+
+[net]
+name = "Net"
+source = { book = "sg", page = 113 }
+
+[mana-bind]
+name = "Mana Bind"
+source = { book = "sg", page = 114 }
+
+[mana-net]
+name = "Mana Net"
+source = { book = "sg", page = 114 }
+
+[bug-zapper]
+name = "Bug Zapper"
+source = { book = "sg", page = 114 }
+
+[calm-animal]
+name = "Calm Animal"
+source = { book = "sg", page = 114 }
+
+[calm-pack]
+name = "Calm Pack"
+source = { book = "sg", page = 114 }
+
+[catfall]
+name = "Catfall"
+source = { book = "sg", page = 114 }
+
+[clean-element]
+name = "Clean [Element]"
+source = { book = "sg", page = 114 }
+
+[compel-truth]
+name = "Compel Truth"
+source = { book = "sg", page = 114 }
+
+[control-animal]
+name = "Control Animal"
+source = { book = "sg", page = 115 }
+
+[control-pack]
+name = "Control Pack"
+source = { book = "sg", page = 115 }
+
+[deflection]
+name = "Deflection"
+source = { book = "sg", page = 115 }
+
+[element-aura]
+name = "[Element] Aura"
+source = { book = "sg", page = 115 }
+
+[element-wall]
+name = "[Element] Wall"
+source = { book = "sg", page = 115 }
+
+[fashion]
+name = "Fashion"
+source = { book = "sg", page = 115 }
+
+[fix]
+name = "Fix"
+source = { book = "sg", page = 116 }
+
+[gecko-crawl]
+name = "Gecko Crawl"
+source = { book = "sg", page = 116 }
+
+[glue]
+name = "Glue"
+source = { book = "sg", page = 116 }
+
+[glue-strip]
+name = "Glue Strip"
+source = { book = "sg", page = 116 }
+
+[increase-noise]
+name = "Increase Noise"
+source = { book = "sg", page = 116 }
+
+[decrease-noise]
+name = "Decrease Noise"
+source = { book = "sg", page = 116 }
+
+[increase-gear-limits]
+name = "Increase Gear Limits"
+source = { book = "sg", page = 116 }
+
+[decrease-gear-limits]
+name = "Decrease Gear Limits"
+source = { book = "sg", page = 116 }
+
+[interference]
+name = "Interference"
+source = { book = "sg", page = 117 }
+
+[lock]
+name = "Lock"
+source = { book = "sg", page = 117 }
+
+[mana-static]
+name = "Mana Static"
+source = { book = "sg", page = 117 }
+
+[makeover]
+name = "Makeover"
+source = { book = "sg", page = 117 }
+
+[mist]
+name = "Mist"
+source = { book = "sg", page = 117 }
+
+[offensive-mana-barrier]
+name = "Offensive Mana Barrier"
+source = { book = "sg", page = 117 }
+
+[preserve]
+name = "Preserve"
+source = { book = "sg", page = 117 }
+
+[protect-vehicle]
+name = "Protect Vehicle"
+source = { book = "sg", page = 117 }
+
+[pulse]
+name = "Pulse"
+source = { book = "sg", page = 118 }
+
+[reinforce]
+name = "Reinforce"
+source = { book = "sg", page = 118 }
+
+[slow-vehicle]
+name = "Slow Vehicle"
+source = { book = "sg", page = 118 }
+
+[shape-material]
+name = "Shape [Material]"
+source = { book = "sg", page = 118 }
+
+[shapechange]
+name = "Shapechange"
+source = { book = "sg", page = 118 }
+
+[critter-form]
+name = "[Critter] Form"
+source = { book = "sg", page = 118 }
+
+[spirit-barrier]
+name = "Spirit Barrier"
+source = { book = "sg", page = 119 }
+
+[spirit-zapper]
+name = "Spirit Zapper"
+source = { book = "sg", page = 119 }
+
+[sterilize]
+name = "Sterilize"
+source = { book = "sg", page = 119 }
+
+[turn-to-goo]
+name = "Turn to Goo"
+source = { book = "sg", page = 119 }
+
+[convince]
+name = "Convince"
+source = { book = "sg-de", page = 132 }
+
+[petrify]
+name = "Petrify"
+source = { book = "sg-de", page = 133 }

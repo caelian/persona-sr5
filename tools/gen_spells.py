@@ -2,11 +2,16 @@
 # Usage: python -I tools/gen_spells.py .
 # Only category and version reach the data; type, range, damage, duration, drain (F + n)
 # and keywords wait here for the play sheet.
-# Pages: spells Core p.283-294 / GRW p.281-294, rituals Core p.297-298 / GRW p.296-297.
+# Pages: spells Core p.283-294 / GRW p.281-294, SG p.102-119 / SG-DE p.108-139,
+# rituals Core p.297-298 / GRW p.296-297.
 # EN/DE differences (DE wins, used in the fields below): Mass Agony and Swarm DE add Area;
 # Mob Mind DE range LOS (A) (EN LOS, though Area). DE Herrschaft = Renascence (by description).
 # Increase/Decrease [Attribute]: one version per Physical or Mental attribute (Core p.288 /
 # GRW p.281; EN also lists Initiative among the excluded special attributes, DE does not).
+# Street Grimoire: our EN PDF already prints the SG errata values (Street Grimoire Errata
+# 09/24/2014). The EN/DE differences are noted above each spell (DE wins). Every SG spell
+# with a [bracket] is learned per version: the text says so for all but Disrupt [Focus],
+# Alleviate [Allergy] and Shape [Material] (ruling, user 2026-12-22: also per version).
 import sys, pathlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))  # -I leaves tools/ off sys.path
@@ -108,6 +113,149 @@ s("physical-barrier", ("Physical Barrier", 294), ("Physische Barriere", 290), "m
 s("poltergeist", ("Poltergeist", 294), ("Poltergeist", 290), "manipulation", "P", "LOS (A)", None, "S", -2, ["environmental", "area"], None)
 s("shadow", ("Shadow", 294), ("Schatten", 290), "manipulation", "P", "LOS (A)", None, "S", -3, ["environmental", "area"], None)
 
+# Street Grimoire (SG p.102-119 / SG-DE p.108-139). SG-DE reprints the Core spells: they
+# keep their Core entries.
+s("corrode-object", ("Corrode [Object]", 102, "sg"), ("[Objekt] verätzen", 120, "sg-de"), "combat", "P", "T", "P", "I", -5, ["indirect", "touch", "elemental"], "detail")
+s("melt-object", ("Melt [Object]", 102, "sg"), ("[Objekt] zersetzen", 120, "sg-de"), "combat", "P", "LOS", "P", "I", -3, ["indirect", "elemental"], "detail")
+s("sludge-object", ("Sludge [Object]", 102, "sg"), ("[Objekt] auflösen", 120, "sg-de"), "combat", "P", "LOS (A)", "P", "I", -1, ["indirect", "area", "elemental"], "detail")
+s("disrupt-focus", ("Disrupt [Focus]", 102, "sg"), ("[Fokus] verdrängen", 119, "sg-de"), "combat", "M", "LOS", "Special", "I", -2, ["direct"], "detail")
+s("destroy-free-spirit", ("Destroy [Free Spirit]", 103, "sg"), ("[Freien Geist] vernichten", 119, "sg-de"), "combat", "M", "LOS", "P", "I", -3, ["direct"], "detail")
+s("destroy-vehicle", ("Destroy [Vehicle]", 103, "sg"), ("[Fahrzeug] zerstören", 119, "sg-de"), "combat", "P", "LOS", "P", "I", -3, ["direct"], "detail")
+s("firewater", ("Firewater", 103, "sg"), ("Griechisches Feuer", 120, "sg-de"), "combat", "P", "LOS", "P", "I", -2, ["indirect", "elemental"], None)
+s("napalm", ("Napalm", 103, "sg"), ("Napalm", 120, "sg-de"), "combat", "P", "LOS (A)", "P", "I", 0, ["indirect", "area", "elemental"], None)
+s("insecticide-insect-spirit", ("Insecticide [Insect Spirit]", 103, "sg"), ("[Insektengeist]-Insektizid", 120, "sg-de"), "combat", "M", "LOS (A)", "P", "I", 1, ["direct", "area"], "detail")
+s("ice-spear", ("Ice Spear", 103, "sg"), ("Eisspeer", 118, "sg-de"), "combat", "P", "LOS", "P", "I", -3, ["indirect", "elemental"], None)
+s("ice-storm", ("Ice Storm", 103, "sg"), ("Eissturm", 118, "sg-de"), "combat", "P", "LOS (A)", "P", "I", 1, ["indirect", "elemental", "area"], None)
+s("one-less-metatype-species", ("One Less [Metatype/Species]", 104, "sg"), ("Ein [Metatyp/Spezies] weniger", 118, "sg-de"), "combat", "M", "T", "P", "I", -6, ["direct", "touch"], "detail")
+s("slay-metatype-species", ("Slay [Metatype/Species]", 104, "sg"), ("[Metatyp/Spezies] erschlagen", 118, "sg-de"), "combat", "M", "LOS", "P", "I", -4, ["direct"], "detail")
+s("slaughter-metatype-species", ("Slaughter [Metatype/Species]", 104, "sg"), ("[Metatyp/Spezies] niedermetzeln", 118, "sg-de"), "combat", "M", "LOS (A)", "P", "I", -2, ["direct", "area"], "detail")
+s("ram-object", ("Ram [Object]", 104, "sg"), ("[Objekt] rammen", 120, "sg-de"), "combat", "P", "T", "P", "I", -5, ["direct", "touch"], "detail")
+s("wreck-object", ("Wreck [Object]", 105, "sg"), ("[Objekt] zertrümmern", 120, "sg-de"), "combat", "P", "LOS", "P", "I", -3, ["direct"], "detail")
+s("demolish-object", ("Demolish [Object]", 105, "sg"), ("[Objekt] vernichten", 120, "sg-de"), "combat", "P", "LOS (A)", "P", "I", -1, ["direct", "area"], "detail")
+s("radiation-beam", ("Radiation Beam", 105, "sg"), ("Radioaktiver Strahl", 120, "sg-de"), "combat", "P", "LOS", "P", "I", -3, ["indirect", "elemental"], None)
+s("radiation-burst", ("Radiation Burst", 105, "sg"), ("Strahlenexplosion", 120, "sg-de"), "combat", "P", "LOS (A)", "P", "I", -1, ["indirect", "area", "elemental"], None)
+s("pollutant-stream", ("Pollutant Stream", 106, "sg"), ("Schadstoffstrom", 122, "sg-de"), "combat", "P", "LOS", "P", "I", -3, ["indirect", "elemental"], None)
+s("pollutant-wave", ("Pollutant Wave", 106, "sg"), ("Schadstoffwelle", 122, "sg-de"), "combat", "P", "LOS (A)", "P", "I", -1, ["indirect", "area", "elemental"], None)
+s("shattershield", ("Shattershield", 106, "sg"), ("Schildbrecher", 122, "sg-de"), "combat", "M", "T", "P", "I", -3, ["direct", "touch"], None)
+
+# DE: Duration Special (EN I)
+s("astral-message", ("Astral Message", 106, "sg"), ("Astrale Botschaft", 134, "sg-de"), "detection", "M", "T", None, "Special", -3, ["passive", "directional"], None)
+s("astral-clairvoyance", ("Astral Clairvoyance", 106, "sg"), ("Astrale Hellsicht", 134, "sg-de"), "detection", "M", "T", None, "S", -3, ["passive", "directional"], None)
+s("borrow-sense", ("Borrow Sense", 106, "sg"), ("Sinn borgen", 137, "sg-de"), "detection", "M", "T", None, "S", -3, ["active", "directional"], None)
+s("animal-sense", ("Animal Sense", 106, "sg"), ("Tiersinn borgen", 138, "sg-de"), "detection", "M", "T", None, "S", -5, ["active", "directional"], None)
+s("eyes-of-the-pack", ("Eyes of the Pack", 106, "sg"), ("Augen des Rudels", 138, "sg-de"), "detection", "M", "T", None, "S", -1, ["active", "directional"], None)
+# DE: Range T (EN T (A), errata)
+s("catalog", ("Catalog", 107, "sg"), ("Katalog", 136, "sg-de"), "detection", "P", "T", None, "S", -3, ["active", "area"], None)
+s("diagnose", ("Diagnose", 107, "sg"), ("Diagnose", 134, "sg-de"), "detection", "M", "T", None, "I", -3, ["active", "directional"], None)
+# DE: Range T (EN LOS (A)); keywords Active, Psychic (EN adds Area)
+s("dragon-astral-signature", ("Dragon Astral Signature", 107, "sg"), ("Astrale Drachensuche", 134, "sg-de"), "detection", "M", "T", None, "S", 5, ["active", "psychic"], None)
+s("enhance-aim", ("Enhance Aim", 107, "sg"), ("Zielfähigkeit steigern", 139, "sg-de"), "detection", "P", "T", None, "S", -1, ["passive", "directional"], None)
+s("hawkeye", ("Hawkeye", 107, "sg"), ("Adlerauge", 134, "sg-de"), "detection", "P", "T", None, "S", -1, ["passive", "directional"], None)
+s("mana-window", ("Mana Window", 107, "sg"), ("Manafenster", 137, "sg-de"), "detection", "M", "T", None, "S", -3, ["active", "directional"], None)
+s("astral-window", ("Astral Window", 107, "sg"), ("Astrales Fenster", 137, "sg-de"), "detection", "M", "T", None, "S", -3, ["active", "directional"], None)
+# DE: Range T (EN T (A)); keywords Active, Psychic (EN adds Area)
+s("mindnet", ("Mindnet", 108, "sg"), ("Telepathisches Netz", 138, "sg-de"), "detection", "M", "T", None, "S", 0, ["active", "psychic"], None)
+# DE: Range T (EN T (A))
+s("mindnet-extended", ("Mindnet Extended", 108, "sg"), ("Erweitertes telepathisches Netz", 138, "sg-de"), "detection", "M", "T", None, "S", 1, ["active", "psychic", "extended area"], None)
+s("night-vision", ("Night Vision", 108, "sg"), ("Nachtsicht", 137, "sg-de"), "detection", "P", "T", None, "S", -3, ["passive", "directional"], None)
+s("sense-cryptesthesia", ("[Sense] Cryptesthesia", 108, "sg"), ("Übernatürlicher [Sinn]", 138, "sg-de"), "detection", "M", "T", None, "S", -3, ["passive", "directional"], "detail")
+# DE: Range T (EN T (A), errata)
+s("spatial-sense", ("Spatial Sense", 108, "sg"), ("Umgebungssinn", 138, "sg-de"), "detection", "P", "T", None, "S", -3, ["passive", "area"], None)
+# DE: Range T (EN T (A), errata)
+s("spatial-sense-extended", ("Spatial Sense, Extended", 108, "sg"), ("Erweiterter Umgebungssinn", 138, "sg-de"), "detection", "P", "T", None, "S", -1, ["passive", "extended area"], None)
+s("thought-recognition", ("Thought Recognition", 108, "sg"), ("Gedankenmuster", 135, "sg-de"), "detection", "M", "T", None, "S", 0, ["active", "psychic", "directional"], None)
+# DE: Range T (EN LOS (A))
+s("area-thought-recognition", ("Area Thought Recognition", 108, "sg"), ("Gedankenscan", 135, "sg-de"), "detection", "M", "T", None, "S", 2, ["active", "psychic", "area"], None)
+# DE: keywords Active, Psychic (EN adds Directional)
+s("translate", ("Translate", 109, "sg"), ("Dolmetschen", 134, "sg-de"), "detection", "M", "T", None, "S", -4, ["active", "psychic"], None)
+
+s("ambidexterity", ("Ambidexterity", 109, "sg"), ("Beidhändigkeit", 110, "sg-de"), "health", "P", "T", None, "I", -3, ["essence"], None)
+s("alleviate-addiction", ("Alleviate Addiction", 109, "sg"), ("Abhängigkeit lindern", 108, "sg-de"), "health", "M", "T", None, "S", -6, ["essence"], None)
+s("alleviate-allergy", ("Alleviate [Allergy]", 109, "sg"), ("Allergie lindern", 108, "sg-de"), "health", "M", "T", None, "S", -6, ["essence"], "detail")
+s("awaken", ("Awaken", 109, "sg"), ("Aufwecken", 109, "sg-de"), "health", "M", "T", None, "S", -3, ["essence"], None)
+s("crank", ("Crank", 109, "sg"), ("Aufputschen", 109, "sg-de"), "health", "P", "T", None, "S", -3, ["essence"], None)
+s("decrease-reflexes", ("Decrease Reflexes", 110, "sg"), ("Reflexe senken", 111, "sg-de"), "health", "P", "T", None, "S", -2, ["essence"], None)
+s("enabler", ("Enabler", 110, "sg"), ("Giftverstärkung", 110, "sg-de"), "health", "M", "T", None, "S", -3, ["essence"], None)
+s("fast", ("Fast", 110, "sg"), ("Fasten", 110, "sg-de"), "health", "M", "T", None, "S", -3, ["essence"], None)
+s("forced-defense", ("Forced Defense", 110, "sg"), ("Erzwungene Verteidigung", 110, "sg-de"), "health", "M", "T", None, "I", -1, ["essence"], None)
+s("increase-inherent-limits", ("Increase Inherent Limits", 110, "sg"), ("Limit erhöhen", 111, "sg-de"), "health", "P", "T", None, "S", -1, ["essence"], None)
+s("decrease-inherent-limits", ("Decrease Inherent Limits", 110, "sg"), ("Limit senken", 111, "sg-de"), "health", "P", "T", None, "S", -1, ["essence"], None)
+
+s("camouflage-check", ("Camouflage Check", 111, "sg"), ("Tarnung", 116, "sg-de"), "illusion", "M", "LOS", None, "S", -2, ["realistic", "single-sense"], None)
+s("physical-camouflage", ("Physical Camouflage", 111, "sg"), ("Physische Tarnung", 116, "sg-de"), "illusion", "P", "LOS", None, "S", 0, ["realistic", "single-sense"], None)
+s("decoy", ("Decoy", 111, "sg"), ("Lockvogel", 115, "sg-de"), "illusion", "P", "LOS", None, "S", -3, ["realistic", "multi-sense"], None)
+s("chaff", ("Chaff", 111, "sg"), ("Düppel", 115, "sg-de"), "illusion", "P", "LOS (A)", None, "S", -1, ["realistic", "multi-sense", "area"], None)
+s("double-image", ("Double Image", 111, "sg"), ("Double", 113, "sg-de"), "illusion", "P", "T", None, "S", -1, ["realistic", "multi-sense"], None)
+s("dream", ("Dream", 111, "sg"), ("Traum", 116, "sg-de"), "illusion", "M", "LOS", None, "S", -3, ["realistic", "multi-sense"], None)
+s("euphoria", ("Euphoria", 111, "sg"), ("Euphorie", 113, "sg-de"), "illusion", "M", "LOS", None, "S", -3, ["realistic", "single-sense"], None)
+s("opium-den", ("Opium Den", 111, "sg"), ("Opiumhöhle", 113, "sg-de"), "illusion", "M", "LOS (A)", None, "S", -1, ["realistic", "single-sense", "area"], None)
+# DE: keywords add Area (EN Realistic, Multi-Sense)
+s("foreboding", ("Foreboding", 112, "sg"), ("Böse Ahnung", 112, "sg-de"), "illusion", "M", "LOS (A)", None, "S", -3, ["realistic", "multi-sense", "area"], None)
+# DE: keywords add Area (EN Realistic, Single-Sense)
+s("hot-potato", ("Hot Potato", 112, "sg"), ("Heißes Eisen", 115, "sg-de"), "illusion", "M", "LOS (A)", None, "S", -3, ["realistic", "single-sense", "area"], None)
+s("sense-removal", ("[Sense] Removal", 112, "sg"), ("Gestohlener [Sinn]", 114, "sg-de"), "illusion", "P", "LOS", None, "S", -3, ["realistic", "single-sense"], "detail")
+s("mass-sense-removal", ("Mass [Sense] Removal", 112, "sg"), ("Rundum gestohlener [Sinn]", 114, "sg-de"), "illusion", "P", "LOS (A)", None, "S", -1, ["realistic", "single-sense", "area"], "detail")
+s("stink", ("Stink", 113, "sg"), ("Gestank", 114, "sg-de"), "illusion", "M", "LOS", None, "S", -3, ["realistic", "single-sense"], None)
+s("stench", ("Stench", 113, "sg"), ("Stinkbombe", 114, "sg-de"), "illusion", "M", "LOS (A)", None, "S", -1, ["realistic", "single-sense", "area"], None)
+s("sound-barrier", ("Sound Barrier", 113, "sg"), ("Schallbarriere", 115, "sg-de"), "illusion", "P", "LOS (A)", None, "S", -3, ["realistic", "single-sense", "area"], None)
+s("switch-vehicle-signature", ("Switch Vehicle Signature", 113, "sg"), ("Fahrzeugsignatur austauschen", 114, "sg-de"), "illusion", "P", "T", None, "Special", 1, ["realistic", "multi-sense"], None)
+s("vehicle-mask", ("Vehicle Mask", 113, "sg"), ("Fahrzeugmaske", 114, "sg-de"), "illusion", "P", "T", None, "S", -3, ["realistic", "multi-sense"], None)
+
+s("bind", ("Bind", 113, "sg"), ("Klammer", 127, "sg-de"), "manipulation", "P", "LOS", None, "S", -2, ["physical"], None)
+s("net", ("Net", 113, "sg"), ("Netz", 127, "sg-de"), "manipulation", "P", "LOS (A)", None, "S", -1, ["physical", "area"], None)
+# DE: keywords Physical (EN Mana)
+s("mana-bind", ("Mana Bind", 114, "sg"), ("Manaklammer", 127, "sg-de"), "manipulation", "M", "LOS", None, "S", -2, ["physical"], None)
+# DE: keywords Physical, Area (EN Mana, Area)
+s("mana-net", ("Mana Net", 114, "sg"), ("Mananetz", 127, "sg-de"), "manipulation", "M", "LOS (A)", None, "S", -1, ["physical", "area"], None)
+# DE: Type P (EN M)
+s("bug-zapper", ("Bug Zapper", 114, "sg"), ("Insektenvernichter", 126, "sg-de"), "manipulation", "P", "LOS (A)", None, "S", 1, ["environmental", "area"], None)
+s("calm-animal", ("Calm Animal", 114, "sg"), ("Tier beruhigen", 132, "sg-de"), "manipulation", "M", "LOS", None, "S", -3, ["mental"], None)
+s("calm-pack", ("Calm Pack", 114, "sg"), ("Meute beruhigen", 132, "sg-de"), "manipulation", "M", "LOS (A)", None, "S", -1, ["mental", "area"], None)
+s("catfall", ("Catfall", 114, "sg"), ("Sanfter Fall", 131, "sg-de"), "manipulation", "P", "LOS", None, "S", -3, ["physical"], None)
+s("clean-element", ("Clean [Element]", 114, "sg"), ("[Element] reinigen", 124, "sg-de"), "manipulation", "P", "LOS (A)", None, "P", -3, ["environmental", "area"], "detail")
+s("compel-truth", ("Compel Truth", 114, "sg"), ("Wahrheit erzwingen", 133, "sg-de"), "manipulation", "M", "LOS", None, "Special", -1, ["mental"], None)
+s("control-animal", ("Control Animal", 115, "sg"), ("Tier beherrschen", 132, "sg-de"), "manipulation", "M", "LOS", None, "S", -3, ["mental"], None)
+# DE: Range LOS (A) (EN LOS)
+s("control-pack", ("Control Pack", 115, "sg"), ("Meute beherrschen", 132, "sg-de"), "manipulation", "M", "LOS (A)", None, "S", -1, ["mental", "area"], None)
+s("deflection", ("Deflection", 115, "sg"), ("Projektilabwehr", 130, "sg-de"), "manipulation", "P", "LOS", None, "S", -1, ["physical"], None)
+s("element-aura", ("[Element] Aura", 115, "sg"), ("[Element]-Aura", 124, "sg-de"), "manipulation", "P", "LOS", None, "S", 1, ["environmental"], "detail")
+s("element-wall", ("[Element] Wall", 115, "sg"), ("[Element]-Wand", 124, "sg-de"), "manipulation", "P", "LOS (A)", None, "S", 2, ["environmental", "area"], "detail")
+# DE: Range T (EN T (A), errata); keywords Physical (EN Environmental, Area)
+s("fashion", ("Fashion", 115, "sg"), ("Mode", 129, "sg-de"), "manipulation", "P", "T", None, "P", -1, ["physical"], None)
+s("fix", ("Fix", 116, "sg"), ("Reparieren", 131, "sg-de"), "manipulation", "P", "T", None, "P", 0, ["physical"], None)
+s("gecko-crawl", ("Gecko Crawl", 116, "sg"), ("Geckogang", 125, "sg-de"), "manipulation", "P", "T", None, "S", -3, ["physical"], None)
+s("glue", ("Glue", 116, "sg"), ("Klebstoff", 127, "sg-de"), "manipulation", "P", "LOS", None, "P", -3, ["physical"], None)
+s("glue-strip", ("Glue Strip", 116, "sg"), ("Klebestreifen", 127, "sg-de"), "manipulation", "P", "LOS (A)", None, "P", -1, ["physical", "area"], None)
+# DE: keywords add Area (EN Environmental, errata)
+s("increase-noise", ("Increase Noise", 116, "sg"), ("Rauschen erhöhen", 130, "sg-de"), "manipulation", "P", "LOS (A)", None, "S", -3, ["environmental", "area"], None)
+# DE: keywords add Area (EN Environmental, errata)
+s("decrease-noise", ("Decrease Noise", 116, "sg"), ("Rauschen senken", 131, "sg-de"), "manipulation", "P", "LOS (A)", None, "S", -1, ["environmental", "area"], None)
+s("increase-gear-limits", ("Increase Gear Limits", 116, "sg"), ("Ausrüstungslimit erhöhen", 123, "sg-de"), "manipulation", "P", "T", None, "S", -1, ["physical"], None)
+s("decrease-gear-limits", ("Decrease Gear Limits", 116, "sg"), ("Ausrüstungslimit senken", 123, "sg-de"), "manipulation", "P", "T", None, "S", -1, ["physical"], None)
+# DE: keywords Environmental, Area (EN Physical, Area, errata)
+s("interference", ("Interference", 117, "sg"), ("Interferenz", 127, "sg-de"), "manipulation", "P", "LOS (A)", None, "S", -1, ["environmental", "area"], None)
+s("lock", ("Lock", 117, "sg"), ("Schloss", 132, "sg-de"), "manipulation", "P", "LOS", None, "S", -1, ["physical"], None)
+s("mana-static", ("Mana Static", 117, "sg"), ("Manastörung", 128, "sg-de"), "manipulation", "M", "LOS (A)", None, "P", -1, ["environmental", "area"], None)
+s("makeover", ("Makeover", 117, "sg"), ("Typveränderung", 132, "sg-de"), "manipulation", "P", "T", None, "P", -3, ["physical"], None)
+s("mist", ("Mist", 117, "sg"), ("Nebel", 129, "sg-de"), "manipulation", "P", "LOS (A)", None, "I", -3, ["environmental", "area"], None)
+s("offensive-mana-barrier", ("Offensive Mana Barrier", 117, "sg"), ("Offensive Manabarriere", 129, "sg-de"), "manipulation", "M", "LOS (A)", None, "S", 3, ["environmental", "area"], None)
+s("preserve", ("Preserve", 117, "sg"), ("Konservieren", 127, "sg-de"), "manipulation", "P", "T", None, "I", -3, ["physical"], None)
+s("protect-vehicle", ("Protect Vehicle", 117, "sg"), ("Fahrzeug schützen", 125, "sg-de"), "manipulation", "P", "T", None, "S", -1, ["physical"], None)
+s("pulse", ("Pulse", 118, "sg"), ("Impuls", 126, "sg-de"), "manipulation", "P", "LOS (A)", None, "I", 3, ["environmental", "area"], None)
+s("reinforce", ("Reinforce", 118, "sg"), ("Verstärken", 133, "sg-de"), "manipulation", "P", "LOS", None, "S", -1, ["physical"], None)
+s("slow-vehicle", ("Slow Vehicle", 118, "sg"), ("Fahrzeug verlangsamen", 125, "sg-de"), "manipulation", "P", "LOS", None, "S", 1, ["physical"], None)
+s("shape-material", ("Shape [Material]", 118, "sg"), ("[Material] formen", 128, "sg-de"), "manipulation", "P", "LOS (A)", None, "S", -2, ["physical", "area"], "detail")
+s("shapechange", ("Shapechange", 118, "sg"), ("Gestaltwandlung", 126, "sg-de"), "manipulation", "P", "LOS", None, "S", -3, ["physical"], None)
+s("critter-form", ("[Critter] Form", 118, "sg"), ("Verwandlung in [Critter]", 126, "sg-de"), "manipulation", "P", "LOS", None, "S", -4, ["physical"], "detail")
+s("spirit-barrier", ("Spirit Barrier", 119, "sg"), ("Geisterbarriere", 126, "sg-de"), "manipulation", "M", "LOS (A)", None, "S", -1, ["environmental", "area"], None)
+s("spirit-zapper", ("Spirit Zapper", 119, "sg"), ("Geisterlöscher", 126, "sg-de"), "manipulation", "M", "LOS (A)", None, "S", 1, ["environmental", "area"], None)
+s("sterilize", ("Sterilize", 119, "sg"), ("Sterilisieren", 132, "sg-de"), "manipulation", "P", "LOS (A)", None, "I", -3, ["environmental", "area"], None)
+s("turn-to-goo", ("Turn to Goo", 119, "sg"), ("Schleimverwandlung", 131, "sg-de"), "manipulation", "P", "LOS", None, "S", 3, ["physical"], None)
+
+# DE-only (SG-DE adds them; English names ours, the English text cites sg-de).
+s("convince", ("Convince", 132, "sg-de"), ("Überzeugen", 132, "sg-de"), "manipulation", "P", "LOS", None, "S", -2, ["mental"], None)
+s("petrify", ("Petrify", 133, "sg-de"), ("Versteinern", 133, "sg-de"), "manipulation", "M", "LOS", None, "S", -2, ["physical"], None)
+
 R = []
 def r(id, en, de, keywords):
     R.append((id, en, de, keywords))
@@ -122,12 +270,13 @@ r("renascence", ("Renascence", 298), ("Herrschaft", 296), ["anchored", "spell"])
 r("watcher", ("Watcher", 298), ("Watcher", 297), ["minion"])
 r("homunculus", ("Homunculus", 298), ("Homunkulus", 297), ["minion"])
 
-assert len(S) == 84 and len({x[0] for x in S}) == 84
+assert len(S) == 199 and len({x[0] for x in S}) == 199
 assert len(R) == 9 and len({x[0] for x in R}) == 9
 
-spells = ["# Spells (Core p.283-294, GRW p.281-294). A spell with a `version` is learned once\n"
-          "# per version (Core p.287-288 / GRW p.281, p.293): `attribute` = one per Physical or\n"
-          "# Mental attribute, `detail` = one per named target (life form, object)."]
+spells = ["# Spells (Core p.283-294, GRW p.281-294; Street Grimoire p.102-119, SG-DE p.108-139).\n"
+          "# A spell with a `version` is learned once per version (Core p.287-288 / GRW p.281,\n"
+          "# p.293; SG per spell): `attribute` = one per Physical or Mental attribute, `detail` =\n"
+          "# one per named target (life form, object, element, ...)."]
 for x in S:
     lines = ["[[spell]]", f"id = {q(x[0])}", f"category = {q(x[3])}"]
     if x[10]:

@@ -333,3 +333,463 @@ source = { book = "grw", page = 290 }
 [shadow]
 name = "Schatten"
 source = { book = "grw", page = 290 }
+
+[corrode-object]
+name = "[Objekt] verätzen"
+source = { book = "sg-de", page = 120 }
+
+[melt-object]
+name = "[Objekt] zersetzen"
+source = { book = "sg-de", page = 120 }
+
+[sludge-object]
+name = "[Objekt] auflösen"
+source = { book = "sg-de", page = 120 }
+
+[disrupt-focus]
+name = "[Fokus] verdrängen"
+source = { book = "sg-de", page = 119 }
+
+[destroy-free-spirit]
+name = "[Freien Geist] vernichten"
+source = { book = "sg-de", page = 119 }
+
+[destroy-vehicle]
+name = "[Fahrzeug] zerstören"
+source = { book = "sg-de", page = 119 }
+
+[firewater]
+name = "Griechisches Feuer"
+source = { book = "sg-de", page = 120 }
+
+[napalm]
+name = "Napalm"
+source = { book = "sg-de", page = 120 }
+
+[insecticide-insect-spirit]
+name = "[Insektengeist]-Insektizid"
+source = { book = "sg-de", page = 120 }
+
+[ice-spear]
+name = "Eisspeer"
+source = { book = "sg-de", page = 118 }
+
+[ice-storm]
+name = "Eissturm"
+source = { book = "sg-de", page = 118 }
+
+[one-less-metatype-species]
+name = "Ein [Metatyp/Spezies] weniger"
+source = { book = "sg-de", page = 118 }
+
+[slay-metatype-species]
+name = "[Metatyp/Spezies] erschlagen"
+source = { book = "sg-de", page = 118 }
+
+[slaughter-metatype-species]
+name = "[Metatyp/Spezies] niedermetzeln"
+source = { book = "sg-de", page = 118 }
+
+[ram-object]
+name = "[Objekt] rammen"
+source = { book = "sg-de", page = 120 }
+
+[wreck-object]
+name = "[Objekt] zertrümmern"
+source = { book = "sg-de", page = 120 }
+
+[demolish-object]
+name = "[Objekt] vernichten"
+source = { book = "sg-de", page = 120 }
+
+[radiation-beam]
+name = "Radioaktiver Strahl"
+source = { book = "sg-de", page = 120 }
+
+[radiation-burst]
+name = "Strahlenexplosion"
+source = { book = "sg-de", page = 120 }
+
+[pollutant-stream]
+name = "Schadstoffstrom"
+source = { book = "sg-de", page = 122 }
+
+[pollutant-wave]
+name = "Schadstoffwelle"
+source = { book = "sg-de", page = 122 }
+
+[shattershield]
+name = "Schildbrecher"
+source = { book = "sg-de", page = 122 }
+
+[astral-message]
+name = "Astrale Botschaft"
+source = { book = "sg-de", page = 134 }
+
+[astral-clairvoyance]
+name = "Astrale Hellsicht"
+source = { book = "sg-de", page = 134 }
+
+[borrow-sense]
+name = "Sinn borgen"
+source = { book = "sg-de", page = 137 }
+
+[animal-sense]
+name = "Tiersinn borgen"
+source = { book = "sg-de", page = 138 }
+
+[eyes-of-the-pack]
+name = "Augen des Rudels"
+source = { book = "sg-de", page = 138 }
+
+[catalog]
+name = "Katalog"
+source = { book = "sg-de", page = 136 }
+
+[diagnose]
+name = "Diagnose"
+source = { book = "sg-de", page = 134 }
+
+[dragon-astral-signature]
+name = "Astrale Drachensuche"
+source = { book = "sg-de", page = 134 }
+
+[enhance-aim]
+name = "Zielfähigkeit steigern"
+source = { book = "sg-de", page = 139 }
+
+[hawkeye]
+name = "Adlerauge"
+source = { book = "sg-de", page = 134 }
+
+[mana-window]
+name = "Manafenster"
+source = { book = "sg-de", page = 137 }
+
+[astral-window]
+name = "Astrales Fenster"
+source = { book = "sg-de", page = 137 }
+
+[mindnet]
+name = "Telepathisches Netz"
+source = { book = "sg-de", page = 138 }
+
+[mindnet-extended]
+name = "Erweitertes telepathisches Netz"
+source = { book = "sg-de", page = 138 }
+
+[night-vision]
+name = "Nachtsicht"
+source = { book = "sg-de", page = 137 }
+
+[sense-cryptesthesia]
+name = "Übernatürlicher [Sinn]"
+source = { book = "sg-de", page = 138 }
+
+[spatial-sense]
+name = "Umgebungssinn"
+source = { book = "sg-de", page = 138 }
+
+[spatial-sense-extended]
+name = "Erweiterter Umgebungssinn"
+source = { book = "sg-de", page = 138 }
+
+[thought-recognition]
+name = "Gedankenmuster"
+source = { book = "sg-de", page = 135 }
+
+[area-thought-recognition]
+name = "Gedankenscan"
+source = { book = "sg-de", page = 135 }
+
+[translate]
+name = "Dolmetschen"
+source = { book = "sg-de", page = 134 }
+
+[ambidexterity]
+name = "Beidhändigkeit"
+source = { book = "sg-de", page = 110 }
+
+[alleviate-addiction]
+name = "Abhängigkeit lindern"
+source = { book = "sg-de", page = 108 }
+
+[alleviate-allergy]
+name = "Allergie lindern"
+source = { book = "sg-de", page = 108 }
+
+[awaken]
+name = "Aufwecken"
+source = { book = "sg-de", page = 109 }
+
+[crank]
+name = "Aufputschen"
+source = { book = "sg-de", page = 109 }
+
+[decrease-reflexes]
+name = "Reflexe senken"
+source = { book = "sg-de", page = 111 }
+
+[enabler]
+name = "Giftverstärkung"
+source = { book = "sg-de", page = 110 }
+
+[fast]
+name = "Fasten"
+source = { book = "sg-de", page = 110 }
+
+[forced-defense]
+name = "Erzwungene Verteidigung"
+source = { book = "sg-de", page = 110 }
+
+[increase-inherent-limits]
+name = "Limit erhöhen"
+source = { book = "sg-de", page = 111 }
+
+[decrease-inherent-limits]
+name = "Limit senken"
+source = { book = "sg-de", page = 111 }
+
+[camouflage-check]
+name = "Tarnung"
+source = { book = "sg-de", page = 116 }
+
+[physical-camouflage]
+name = "Physische Tarnung"
+source = { book = "sg-de", page = 116 }
+
+[decoy]
+name = "Lockvogel"
+source = { book = "sg-de", page = 115 }
+
+[chaff]
+name = "Düppel"
+source = { book = "sg-de", page = 115 }
+
+[double-image]
+name = "Double"
+source = { book = "sg-de", page = 113 }
+
+[dream]
+name = "Traum"
+source = { book = "sg-de", page = 116 }
+
+[euphoria]
+name = "Euphorie"
+source = { book = "sg-de", page = 113 }
+
+[opium-den]
+name = "Opiumhöhle"
+source = { book = "sg-de", page = 113 }
+
+[foreboding]
+name = "Böse Ahnung"
+source = { book = "sg-de", page = 112 }
+
+[hot-potato]
+name = "Heißes Eisen"
+source = { book = "sg-de", page = 115 }
+
+[sense-removal]
+name = "Gestohlener [Sinn]"
+source = { book = "sg-de", page = 114 }
+
+[mass-sense-removal]
+name = "Rundum gestohlener [Sinn]"
+source = { book = "sg-de", page = 114 }
+
+[stink]
+name = "Gestank"
+source = { book = "sg-de", page = 114 }
+
+[stench]
+name = "Stinkbombe"
+source = { book = "sg-de", page = 114 }
+
+[sound-barrier]
+name = "Schallbarriere"
+source = { book = "sg-de", page = 115 }
+
+[switch-vehicle-signature]
+name = "Fahrzeugsignatur austauschen"
+source = { book = "sg-de", page = 114 }
+
+[vehicle-mask]
+name = "Fahrzeugmaske"
+source = { book = "sg-de", page = 114 }
+
+[bind]
+name = "Klammer"
+source = { book = "sg-de", page = 127 }
+
+[net]
+name = "Netz"
+source = { book = "sg-de", page = 127 }
+
+[mana-bind]
+name = "Manaklammer"
+source = { book = "sg-de", page = 127 }
+
+[mana-net]
+name = "Mananetz"
+source = { book = "sg-de", page = 127 }
+
+[bug-zapper]
+name = "Insektenvernichter"
+source = { book = "sg-de", page = 126 }
+
+[calm-animal]
+name = "Tier beruhigen"
+source = { book = "sg-de", page = 132 }
+
+[calm-pack]
+name = "Meute beruhigen"
+source = { book = "sg-de", page = 132 }
+
+[catfall]
+name = "Sanfter Fall"
+source = { book = "sg-de", page = 131 }
+
+[clean-element]
+name = "[Element] reinigen"
+source = { book = "sg-de", page = 124 }
+
+[compel-truth]
+name = "Wahrheit erzwingen"
+source = { book = "sg-de", page = 133 }
+
+[control-animal]
+name = "Tier beherrschen"
+source = { book = "sg-de", page = 132 }
+
+[control-pack]
+name = "Meute beherrschen"
+source = { book = "sg-de", page = 132 }
+
+[deflection]
+name = "Projektilabwehr"
+source = { book = "sg-de", page = 130 }
+
+[element-aura]
+name = "[Element]-Aura"
+source = { book = "sg-de", page = 124 }
+
+[element-wall]
+name = "[Element]-Wand"
+source = { book = "sg-de", page = 124 }
+
+[fashion]
+name = "Mode"
+source = { book = "sg-de", page = 129 }
+
+[fix]
+name = "Reparieren"
+source = { book = "sg-de", page = 131 }
+
+[gecko-crawl]
+name = "Geckogang"
+source = { book = "sg-de", page = 125 }
+
+[glue]
+name = "Klebstoff"
+source = { book = "sg-de", page = 127 }
+
+[glue-strip]
+name = "Klebestreifen"
+source = { book = "sg-de", page = 127 }
+
+[increase-noise]
+name = "Rauschen erhöhen"
+source = { book = "sg-de", page = 130 }
+
+[decrease-noise]
+name = "Rauschen senken"
+source = { book = "sg-de", page = 131 }
+
+[increase-gear-limits]
+name = "Ausrüstungslimit erhöhen"
+source = { book = "sg-de", page = 123 }
+
+[decrease-gear-limits]
+name = "Ausrüstungslimit senken"
+source = { book = "sg-de", page = 123 }
+
+[interference]
+name = "Interferenz"
+source = { book = "sg-de", page = 127 }
+
+[lock]
+name = "Schloss"
+source = { book = "sg-de", page = 132 }
+
+[mana-static]
+name = "Manastörung"
+source = { book = "sg-de", page = 128 }
+
+[makeover]
+name = "Typveränderung"
+source = { book = "sg-de", page = 132 }
+
+[mist]
+name = "Nebel"
+source = { book = "sg-de", page = 129 }
+
+[offensive-mana-barrier]
+name = "Offensive Manabarriere"
+source = { book = "sg-de", page = 129 }
+
+[preserve]
+name = "Konservieren"
+source = { book = "sg-de", page = 127 }
+
+[protect-vehicle]
+name = "Fahrzeug schützen"
+source = { book = "sg-de", page = 125 }
+
+[pulse]
+name = "Impuls"
+source = { book = "sg-de", page = 126 }
+
+[reinforce]
+name = "Verstärken"
+source = { book = "sg-de", page = 133 }
+
+[slow-vehicle]
+name = "Fahrzeug verlangsamen"
+source = { book = "sg-de", page = 125 }
+
+[shape-material]
+name = "[Material] formen"
+source = { book = "sg-de", page = 128 }
+
+[shapechange]
+name = "Gestaltwandlung"
+source = { book = "sg-de", page = 126 }
+
+[critter-form]
+name = "Verwandlung in [Critter]"
+source = { book = "sg-de", page = 126 }
+
+[spirit-barrier]
+name = "Geisterbarriere"
+source = { book = "sg-de", page = 126 }
+
+[spirit-zapper]
+name = "Geisterlöscher"
+source = { book = "sg-de", page = 126 }
+
+[sterilize]
+name = "Sterilisieren"
+source = { book = "sg-de", page = 132 }
+
+[turn-to-goo]
+name = "Schleimverwandlung"
+source = { book = "sg-de", page = 131 }
+
+[convince]
+name = "Überzeugen"
+source = { book = "sg-de", page = 132 }
+
+[petrify]
+name = "Versteinern"
+source = { book = "sg-de", page = 133 }

@@ -1,6 +1,7 @@
-# Spells (Core p.283-294, GRW p.281-294). A spell with a `version` is learned once
-# per version (Core p.287-288 / GRW p.281, p.293): `attribute` = one per Physical or
-# Mental attribute, `detail` = one per named target (life form, object).
+# Spells (Core p.283-294, GRW p.281-294; Street Grimoire p.102-119, SG-DE p.108-139).
+# A spell with a `version` is learned once per version (Core p.287-288 / GRW p.281,
+# p.293; SG per spell): `attribute` = one per Physical or Mental attribute, `detail` =
+# one per named target (life form, object, element, ...).
 
 [[spell]]
 id = "acid-stream"
@@ -341,4 +342,486 @@ category = "manipulation"
 
 [[spell]]
 id = "shadow"
+category = "manipulation"
+
+[[spell]]
+id = "corrode-object"
+category = "combat"
+version = "detail"
+
+[[spell]]
+id = "melt-object"
+category = "combat"
+version = "detail"
+
+[[spell]]
+id = "sludge-object"
+category = "combat"
+version = "detail"
+
+[[spell]]
+id = "disrupt-focus"
+category = "combat"
+version = "detail"
+
+[[spell]]
+id = "destroy-free-spirit"
+category = "combat"
+version = "detail"
+
+[[spell]]
+id = "destroy-vehicle"
+category = "combat"
+version = "detail"
+
+[[spell]]
+id = "firewater"
+category = "combat"
+
+[[spell]]
+id = "napalm"
+category = "combat"
+
+[[spell]]
+id = "insecticide-insect-spirit"
+category = "combat"
+version = "detail"
+
+[[spell]]
+id = "ice-spear"
+category = "combat"
+
+[[spell]]
+id = "ice-storm"
+category = "combat"
+
+[[spell]]
+id = "one-less-metatype-species"
+category = "combat"
+version = "detail"
+
+[[spell]]
+id = "slay-metatype-species"
+category = "combat"
+version = "detail"
+
+[[spell]]
+id = "slaughter-metatype-species"
+category = "combat"
+version = "detail"
+
+[[spell]]
+id = "ram-object"
+category = "combat"
+version = "detail"
+
+[[spell]]
+id = "wreck-object"
+category = "combat"
+version = "detail"
+
+[[spell]]
+id = "demolish-object"
+category = "combat"
+version = "detail"
+
+[[spell]]
+id = "radiation-beam"
+category = "combat"
+
+[[spell]]
+id = "radiation-burst"
+category = "combat"
+
+[[spell]]
+id = "pollutant-stream"
+category = "combat"
+
+[[spell]]
+id = "pollutant-wave"
+category = "combat"
+
+[[spell]]
+id = "shattershield"
+category = "combat"
+
+[[spell]]
+id = "astral-message"
+category = "detection"
+
+[[spell]]
+id = "astral-clairvoyance"
+category = "detection"
+
+[[spell]]
+id = "borrow-sense"
+category = "detection"
+
+[[spell]]
+id = "animal-sense"
+category = "detection"
+
+[[spell]]
+id = "eyes-of-the-pack"
+category = "detection"
+
+[[spell]]
+id = "catalog"
+category = "detection"
+
+[[spell]]
+id = "diagnose"
+category = "detection"
+
+[[spell]]
+id = "dragon-astral-signature"
+category = "detection"
+
+[[spell]]
+id = "enhance-aim"
+category = "detection"
+
+[[spell]]
+id = "hawkeye"
+category = "detection"
+
+[[spell]]
+id = "mana-window"
+category = "detection"
+
+[[spell]]
+id = "astral-window"
+category = "detection"
+
+[[spell]]
+id = "mindnet"
+category = "detection"
+
+[[spell]]
+id = "mindnet-extended"
+category = "detection"
+
+[[spell]]
+id = "night-vision"
+category = "detection"
+
+[[spell]]
+id = "sense-cryptesthesia"
+category = "detection"
+version = "detail"
+
+[[spell]]
+id = "spatial-sense"
+category = "detection"
+
+[[spell]]
+id = "spatial-sense-extended"
+category = "detection"
+
+[[spell]]
+id = "thought-recognition"
+category = "detection"
+
+[[spell]]
+id = "area-thought-recognition"
+category = "detection"
+
+[[spell]]
+id = "translate"
+category = "detection"
+
+[[spell]]
+id = "ambidexterity"
+category = "health"
+
+[[spell]]
+id = "alleviate-addiction"
+category = "health"
+
+[[spell]]
+id = "alleviate-allergy"
+category = "health"
+version = "detail"
+
+[[spell]]
+id = "awaken"
+category = "health"
+
+[[spell]]
+id = "crank"
+category = "health"
+
+[[spell]]
+id = "decrease-reflexes"
+category = "health"
+
+[[spell]]
+id = "enabler"
+category = "health"
+
+[[spell]]
+id = "fast"
+category = "health"
+
+[[spell]]
+id = "forced-defense"
+category = "health"
+
+[[spell]]
+id = "increase-inherent-limits"
+category = "health"
+
+[[spell]]
+id = "decrease-inherent-limits"
+category = "health"
+
+[[spell]]
+id = "camouflage-check"
+category = "illusion"
+
+[[spell]]
+id = "physical-camouflage"
+category = "illusion"
+
+[[spell]]
+id = "decoy"
+category = "illusion"
+
+[[spell]]
+id = "chaff"
+category = "illusion"
+
+[[spell]]
+id = "double-image"
+category = "illusion"
+
+[[spell]]
+id = "dream"
+category = "illusion"
+
+[[spell]]
+id = "euphoria"
+category = "illusion"
+
+[[spell]]
+id = "opium-den"
+category = "illusion"
+
+[[spell]]
+id = "foreboding"
+category = "illusion"
+
+[[spell]]
+id = "hot-potato"
+category = "illusion"
+
+[[spell]]
+id = "sense-removal"
+category = "illusion"
+version = "detail"
+
+[[spell]]
+id = "mass-sense-removal"
+category = "illusion"
+version = "detail"
+
+[[spell]]
+id = "stink"
+category = "illusion"
+
+[[spell]]
+id = "stench"
+category = "illusion"
+
+[[spell]]
+id = "sound-barrier"
+category = "illusion"
+
+[[spell]]
+id = "switch-vehicle-signature"
+category = "illusion"
+
+[[spell]]
+id = "vehicle-mask"
+category = "illusion"
+
+[[spell]]
+id = "bind"
+category = "manipulation"
+
+[[spell]]
+id = "net"
+category = "manipulation"
+
+[[spell]]
+id = "mana-bind"
+category = "manipulation"
+
+[[spell]]
+id = "mana-net"
+category = "manipulation"
+
+[[spell]]
+id = "bug-zapper"
+category = "manipulation"
+
+[[spell]]
+id = "calm-animal"
+category = "manipulation"
+
+[[spell]]
+id = "calm-pack"
+category = "manipulation"
+
+[[spell]]
+id = "catfall"
+category = "manipulation"
+
+[[spell]]
+id = "clean-element"
+category = "manipulation"
+version = "detail"
+
+[[spell]]
+id = "compel-truth"
+category = "manipulation"
+
+[[spell]]
+id = "control-animal"
+category = "manipulation"
+
+[[spell]]
+id = "control-pack"
+category = "manipulation"
+
+[[spell]]
+id = "deflection"
+category = "manipulation"
+
+[[spell]]
+id = "element-aura"
+category = "manipulation"
+version = "detail"
+
+[[spell]]
+id = "element-wall"
+category = "manipulation"
+version = "detail"
+
+[[spell]]
+id = "fashion"
+category = "manipulation"
+
+[[spell]]
+id = "fix"
+category = "manipulation"
+
+[[spell]]
+id = "gecko-crawl"
+category = "manipulation"
+
+[[spell]]
+id = "glue"
+category = "manipulation"
+
+[[spell]]
+id = "glue-strip"
+category = "manipulation"
+
+[[spell]]
+id = "increase-noise"
+category = "manipulation"
+
+[[spell]]
+id = "decrease-noise"
+category = "manipulation"
+
+[[spell]]
+id = "increase-gear-limits"
+category = "manipulation"
+
+[[spell]]
+id = "decrease-gear-limits"
+category = "manipulation"
+
+[[spell]]
+id = "interference"
+category = "manipulation"
+
+[[spell]]
+id = "lock"
+category = "manipulation"
+
+[[spell]]
+id = "mana-static"
+category = "manipulation"
+
+[[spell]]
+id = "makeover"
+category = "manipulation"
+
+[[spell]]
+id = "mist"
+category = "manipulation"
+
+[[spell]]
+id = "offensive-mana-barrier"
+category = "manipulation"
+
+[[spell]]
+id = "preserve"
+category = "manipulation"
+
+[[spell]]
+id = "protect-vehicle"
+category = "manipulation"
+
+[[spell]]
+id = "pulse"
+category = "manipulation"
+
+[[spell]]
+id = "reinforce"
+category = "manipulation"
+
+[[spell]]
+id = "slow-vehicle"
+category = "manipulation"
+
+[[spell]]
+id = "shape-material"
+category = "manipulation"
+version = "detail"
+
+[[spell]]
+id = "shapechange"
+category = "manipulation"
+
+[[spell]]
+id = "critter-form"
+category = "manipulation"
+version = "detail"
+
+[[spell]]
+id = "spirit-barrier"
+category = "manipulation"
+
+[[spell]]
+id = "spirit-zapper"
+category = "manipulation"
+
+[[spell]]
+id = "sterilize"
+category = "manipulation"
+
+[[spell]]
+id = "turn-to-goo"
+category = "manipulation"
+
+[[spell]]
+id = "convince"
+category = "manipulation"
+
+[[spell]]
+id = "petrify"
 category = "manipulation"
