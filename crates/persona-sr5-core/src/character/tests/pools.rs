@@ -344,6 +344,22 @@ fn derived_applies_quality_stats() {
 }
 
 #[test]
+fn supernatural_toughness_adds_boxes() {
+    let rules = rules();
+    let adept = |powers: &str| {
+        let magic = format!("type = \"adept\"\npower = [{powers}]");
+        let text = magical(BRICK, &magic, "magic = 3\n");
+        Character::from_toml(&text).unwrap().derived(&rules)
+    };
+    let (plain, tough) = (
+        adept(""),
+        adept(r#"{ id = "supernatural-toughness", level = 2 }"#),
+    );
+    assert_eq!(tough.physical_monitor, plain.physical_monitor + 2);
+    assert_eq!(tough.stun_monitor, plain.stun_monitor + 2);
+}
+
+#[test]
 fn focused_concentration_sustains_up_to_its_rating() {
     let rules = rules();
     let text = "\n[[quality]]\nid = \"focused-concentration\"\nrating = 3\n";
@@ -1208,6 +1224,35 @@ fn mentor_points_split() {
     let (extra, left) = way.mentor_powers(&rules);
     assert_eq!(extra.len(), 2);
     assert_eq!(left[0].powers, ["spell-resistance"]);
+}
+
+#[test]
+fn mentor_powers_from_other_books() {
+    let rules = rules();
+    for (mentor, power) in [
+        ("green-man", r#"id = "rooting", level = 2"#),
+        ("boar", r#"id = "rooting", level = 2"#),
+        ("giraffe", r#"id = "piercing-senses", level = 2"#),
+        (
+            "whale\"\nskill = \"swimming",
+            r#"id = "iron-lungs", level = 2"#,
+        ),
+        ("adversary", r#"id = "iron-will", level = 1"#),
+        (
+            "tohu-wa-bohu\"\nskill = \"intimidation",
+            r#"id = "adept-accident""#,
+        ),
+    ] {
+        let magic = format!("type = \"adept\"\npower = [{{ {power}, mentor = true }}]");
+        let text = magical(BRICK, &magic, "magic = 3\n");
+        let c = Character::from_toml(&format!(
+            "{text}\n[[quality]]\nid = \"mentor-spirit\"\nmentor = \"{mentor}\"\n\n[rules]\nbooks = [\"fa\", \"hs\", \"ht\", \"ssp\"]\n"
+        ))
+        .unwrap();
+        assert_eq!(c.check(&rules), Vec::<String>::new(), "{mentor}");
+        let warnings = c.creation_report(&rules).warnings;
+        assert!(!warnings.iter().any(|w| w.starts_with("free power")));
+    }
 }
 
 #[test]

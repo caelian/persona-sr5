@@ -85,7 +85,7 @@ q("exceptional-attribute", P, "karma = 14", ("Exceptional Attribute", 72),
   requires='{ not = { quality = "lucky" } }', extra=EXCEPTIONAL_EFFECTS)
 q("first-impression", P, "karma = 11", ("First Impression", 74), ("Soziales Chamäleon", 86),
   extra='effects = [{ dice = { pool = { category = "social" }, by = 2, when = "first-meeting" } }]')
-# Core p.74 / GRW p.84. Ruling (user): Sorcery available or technomancer; Adept Spell joins later.
+# Core p.74 / GRW p.84. Ruling (user): Spellcasting available (Adept Spell opens it) or technomancer.
 q("focused-concentration", P, "ratings = [4, 8, 12, 16, 20, 24]", ("Focused Concentration", 74),
   ("Erhöhte Konzentrationsfähigkeit", 84),
   requires='{ any = [{ skill = "spellcasting" }, { magic-type = "technomancer" }] }',

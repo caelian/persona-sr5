@@ -356,7 +356,8 @@ defaultable = false
 specializations = ["combat-spells", "detection-spells", "health-spells", "illusion-spells", "manipulation-spells"]
 # Magicians and mystic adepts; aspected magicians only their aspect's group, adepts none
 # (Core p.69 + p.89 / GRW p.70 + p.75).
-requires = { any = [{ magic-type = "magician" }, { magic-type = "mystic-adept" }, { aspect = "sorcery" }] }
+# Adepts with Adept Spell too (HT p.190 / HZ p.183).
+requires = { any = [{ magic-type = "magician" }, { magic-type = "mystic-adept" }, { aspect = "sorcery" }, { adept-power = "adept-spell" }] }
 
 [[skill]]
 id = "summoning"

@@ -184,6 +184,8 @@ fn creation_magic_requirement() {
     assert!(focused(&aspected("sorcery"), "magic = 1\n"));
     assert!(!focused(&aspected("conjuring"), "magic = 1\n"));
     assert!(!focused("type = \"adept\"", "magic = 1\n"));
+    let spell = "type = \"adept\"\npower = [{ id = \"adept-spell\" }]";
+    assert!(focused(spell, "magic = 1\n"));
     assert!(focused(techno, "resonance = 1\n"));
 }
 
@@ -672,6 +674,35 @@ fn creation_powers() {
             "Power Points: 1 spent, 0 available",
         ]
     );
+}
+
+#[test]
+fn adept_spell() {
+    let rules = rules();
+    // Karma for spells, and the report lines about them.
+    let spells = |kind: &str, power: &str, lists: &str| {
+        let magic = format!("type = \"{kind}\"\npower = [{power}]\n{lists}");
+        let c = Character::from_toml(&magical(BRICK, &magic, "magic = 3\n")).unwrap();
+        let r = c.creation_report(&rules);
+        let mut lines: Vec<_> = r.errors.into_iter().chain(r.warnings).collect();
+        lines.retain(|l| l.contains("spell"));
+        (c.karma(&rules).spells, lines)
+    };
+    let power = r#"{ id = "adept-spell" }"#;
+    let one = r#"spell = [{ id = "manabolt" }]"#;
+    let two = r#"spell = [{ id = "manabolt" }, { id = "manaball" }]"#;
+    assert_eq!(spells("adept", power, one), (0, vec![]));
+    let none = spells("adept", power, "").1;
+    assert_eq!(none, ["0 of 1 free spells chosen"]);
+    let many = spells("adept", power, two).1;
+    assert_eq!(many, ["spells, rituals and preparations: 2, at most 1"]);
+    let without = spells("adept", "", one).1;
+    assert!(without.contains(&"spells: skill `spellcasting` not available to adept".to_owned()));
+    // A mystic adept learns more for Karma, and the free one is a spell.
+    let rate = u32::from(rules.point_buy.spell);
+    assert_eq!(spells("mystic-adept", power, two).0, rate);
+    let preparation = r#"preparation = [{ id = "manabolt" }]"#;
+    assert_eq!(spells("mystic-adept", power, preparation).0, rate);
 }
 
 #[test]

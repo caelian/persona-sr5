@@ -239,7 +239,7 @@ C = [
      ("Proben, um Schmerz durch Folter, Magie, Krankheit und so weiter zu widerstehen", 310)),
     ("resisting-spells-and-preparations", ("Resistance tests against spells, spell rituals, alchemical preparations or the Innate Spell critter power", 311),
      ("Widerstandsproben gegen Zauber, Alchemische Erzeugnisse, Zauberrituale oder die Critterkraft Natürlicher Zauberspruch", 310)),
-    # Adept powers (Street Grimoire / Strassengrimoire; living-focus-sustaining: SG errata).
+    # Adept powers (Street Grimoire / Strassengrimoire; living-focus-sustaining: Shadow Spells).
     ("attacking-after-a-block", ("Next melee attack after a successful Block, nothing else in between (Interrupt Action, -5 Initiative Score; also + net hits of the Block)", 170, "sg"),
      ("Nächster Nahkampfangriff nach erfolgreichem Blocken, ohne andere Handlung dazwischen (Unterbrechungshandlung, Initiativeergebnis -5; außerdem + Nettoerfolge beim Blocken)", 199, "sg-de")),
     ("attacking-after-a-parry", ("Next melee attack after a successful Parry, nothing else in between (Interrupt Action, -5 Initiative Score; also + net hits of the Parry)", 174, "sg"),
@@ -254,7 +254,7 @@ C = [
      ("Einen biometrischen Scanner mit kopierten Finger-, Handabdrücken oder Retina-Mustern täuschen (1 Minute Kontakt pro Stufe der Kopie, hält Magie Minuten)", 201, "sg-de")),
     ("initiating-opposed-social-test", ("Opposed Social skill tests you initiate", 169, "sg"),
      ("Vergleichende Proben auf Soziale Fertigkeiten, die man selbst initiiert", 199, "sg-de")),
-    ("living-focus-sustaining", ("All actions while sustaining a spell as a Living Focus (Force up to Magic)", 185, "sg"),
+    ("living-focus-sustaining", ("All actions while sustaining a spell as a Living Focus (Force up to Magic)", 24, "ssp"),
      ("Alle Handlungen, während man als Lebender Fokus einen Zauber aufrechterhält (Kraftstufe höchstens Magie)", 202, "sg-de")),
     ("opposed-social-test", ("Opposed tests with Social skills, whether you act or resist", 170, "sg"),
      ("Vergleichende Proben mit Sozialen Fertigkeiten, aktiv oder beim Widerstehen", 201, "sg-de")),
@@ -276,6 +276,21 @@ C = [
      ("Angriffe mit nicht explosiven Wurfwaffen", 200, "sg-de")),
     ("using-small-tools", ("Tests using small tools or items with the hands (gamemaster's discretion; Nimble Fingers also: Change Gun Mode, Insert Clip, Remove Clip and Use Simple Device are Free Actions)", 173, "sg"),
      ("Proben, bei denen kleine Werkzeuge oder Gegenstände mit den Händen benutzt werden (nach Maßgabe des Spielleiters; Geschickte Finger außerdem: Feuermodus Ändern, Gegenstand Benutzen, Ladestreifen Herausnehmen und Einschieben sind Freie Handlungen)", 200, "sg-de")),
+    # Adept powers (Shadow Spells / Schattenzauber; Hard Targets / Harte Ziele).
+    ("resisting-ingested-toxins", ("Resisting ingested toxins", 23, "ssp"),
+     ("Widerstand gegen Einnahme-Toxine", 23, "sz")),
+    ("resisting-running-fatigue", ("Resisting fatigue damage from running (Iron Lungs also: hold your breath 20 seconds longer per level, and 6 seconds per level for each hit on Diving + Willpower)", 23, "ssp"),
+     ("Widerstand gegen Erschöpfungsschaden durch Laufen (Eiserne Lunge außerdem: Luft anhalten 20 Sekunden pro Stufe länger, dazu 6 Sekunden pro Stufe und Erfolg bei Tauchen + Willenskraft)", 23, "sz")),
+    ("resisting-mind-control", ("Resisting mental manipulation or mind control from spells, adept powers or spirit powers", 23, "ssp"),
+     ("Widerstand gegen mentale Manipulation oder Gedankenkontrolle durch Zauber, Adeptenkräfte oder Critterkräfte", 23, "sz")),
+    ("resisting-illusions", ("Resisting illusion-based effects", 24, "ssp"),
+     ("Widerstand gegen auf Illusion basierende Effekte", 24, "sz")),
+    ("resisting-displacement", ("While rooted (Simple Action, no movement): resisting knockdown, levitation or being moved against your will (also +1 Physical limit per level against knockdown)", 24, "ssp"),
+     ("Verwurzelt (Einfache Handlung, keine Bewegung): Widerstand gegen Niederschlag, Levitation oder Bewegen gegen den eigenen Willen (außerdem +1 Körperliches Limit pro Stufe bei Niederschlag)", 24, "sz")),
+    ("rooted", ("Dodge, Block and Parry tests while rooted", 24, "ssp"),
+     ("Ausweichen-, Blocken- und Parieren-Proben, während man verwurzelt ist", 24, "sz")),
+    ("shooting-a-bow", ("Ranged attacks with a bow (Master Archer also: ignore 2 dice of penalty from your own movement)", 191, "ht"),
+     ("Fernkampfangriffe mit einem Bogen (Meisterbogenschütze außerdem: 2 Würfel Malus durch eigene Bewegung ignorieren)", 183, "hz")),
 ]
 
 assert len({c[0] for c in C}) == len(C)

@@ -239,6 +239,8 @@ for group, skills in [("sorcery", ["counterspelling", "ritual-spellcasting", "sp
                       ("enchanting", ["alchemy", "artificing", "disenchanting"])]:
     for id in skills:
         REQUIRES[id] = (GROUP_NOTE, f'{{ any = [{mt("magician", "mystic-adept")}, {{ aspect = "{group}" }}] }}')
+REQUIRES["spellcasting"] = (GROUP_NOTE + "\n# Adepts with Adept Spell too (HT p.190 / HZ p.183).",
+                            f'{{ any = [{mt("magician", "mystic-adept")}, {{ aspect = "sorcery" }}, {{ adept-power = "adept-spell" }}] }}')
 REQUIRES["astral-combat"] = (ASTRAL_NOTE, f'{{ any = [{mt("magician", "mystic-adept", "adept", "aspected-magician")}] }}')
 REQUIRES["assensing"] = (ASTRAL_NOTE + "\n# Adepts and mystic adepts only with Astral Perception (Core p.69 / GRW p.70, rulings A11\n"
                          "# and Q7a).",

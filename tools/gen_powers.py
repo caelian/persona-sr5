@@ -83,19 +83,47 @@ p("sustenance", ("Sustenance", 174, "sg"), ("Genügsamkeit", 199, "sg-de"), ("co
 p("temperature-tolerance", ("Temperature Tolerance", 175, "sg"), ("Temperaturresistenz", 205, "sg-de"), ("per-level", 0.25), None, False, None, "+1 die per level resisting extreme temperatures, elemental fire and cold")
 p("three-dimensional-memory", ("Three-Dimensional Memory", 175, "sg"), ("Dreidimensionales Gedächtnis", 196, "sg-de"), ("cost", 0.5), None, True, "complex", "record Magic areas of Magic x Magic cubic meters; Perception + Magic [Mental] (1-5 by age) to recall")
 p("toxic-strike", ("Toxic Strike", 176, "sg"), ("Toxischer Schlag", 206, "sg-de"), ("cost", 0.5), "element", True, "simple", "Elemental Strike with pollutants or radiation", requires="killing-hands")
-# Street Grimoire errata ("P. 185, missing adept powers"; EN text only there).
-p("keratin-control", ("Keratin Control", 185, "sg"), ("Keratinkontrolle", 201, "sg-de"), ("cost", 0.5), None, False, None, "narrative: hair, nail and horn growth in hours; one unresisted Stun box per hour saved")
-p("living-focus", ("Living Focus", 185, "sg"), ("Lebender Fokus", 202, "sg-de"), ("cost", 1), None, False, None, "sustain a spell taken over from its caster (Force up to Magic), -2 dice on all actions meanwhile")
-# Described in Strassengrimoire only, so both texts cite it. SG p.176 names Heightened
-# Concentration; the other two English names are ours.
-p("heightened-concentration", ("Heightened Concentration", 198, "sg-de"), ("Erhöhte Konzentration", 198, "sg-de"), ("per-level", 0.5), None, True, "complex", "ignore one situational modifier up to the level")
+# Shadow Spells has the English text (also in the Street Grimoire errata).
+p("keratin-control", ("Keratin Control", 24, "ssp"), ("Keratinkontrolle", 201, "sg-de"), ("cost", 0.5), None, False, None, "narrative: hair, nail and horn growth in hours; one unresisted Stun box per hour saved")
+p("living-focus", ("Living Focus", 24, "ssp"), ("Lebender Fokus", 202, "sg-de"), ("cost", 1), None, False, None, "sustain a spell taken over from its caster (Force up to Magic), -2 dice on all actions meanwhile")
+# Mimic and Light Touch are described in Strassengrimoire only, so both texts cite it and the
+# English names are ours. SG p.176 names Heightened Concentration; the
+# heading "Heightened Concern" in SSP p.23 is a misprint (user, 2026-12-22).
+p("heightened-concentration", ("Heightened Concentration", 23, "ssp"), ("Erhöhte Konzentration", 198, "sg-de"), ("per-level", 0.5), None, True, "complex", "ignore one situational modifier up to the level")
 p("mimic", ("Mimic", 201, "sg-de"), ("Imitation", 201, "sg-de"), ("per-level", 0.25), None, False, None, "copy finger, palm and retina prints; 1 die per level to fool a biometric scanner", max_level=6)
 p("light-touch", ("Light Touch", 203, "sg-de"), ("Leichte Berührung", 203, "sg-de"), ("per-level", 0.25), None, True, None, "Perception tests to notice the adept's pickpocketing -1 per level")
 
-assert len(P) == 71 and len({x[0] for x in P}) == len(P)
+# Shadow Spells p.23-24 / Schattenzauber p.23-24. Keratin Control and Living Focus are above.
+p("demara", ("Demara", 23, "ssp"), ("Demara", 23, "sz"), ("cost", 0.5), None, True, None, "after watching an untrained skill for an hour, use it at rating 1 for Magic hours")
+p("eidetic-sense-memory", ("Eidetic Sense Memory", 23, "ssp"), ("Eidetisches Sinnesgedächtnis", 23, "sz"), ("cost", 0.5), None, False, None, "narrative: perfect recall of all sensory input, photo-reading")
+p("enthralling-performance", ("Enthralling Performance (Skill)", 23, "ssp"), ("Fesselnde Vorstellung (Fertigkeit)", 23, "sz"), ("cost", 0.5), "skill", True, None, "skill + Magic, each hit -1 die on the audience's Perception tests (DE)")
+p("indomitable-will", ("Indomitable Will", 23, "ssp"), ("Unbeugsamer Wille", 23, "sz"), ("per-level", 0.25), None, False, None, "+1 die per level resisting Intimidation and fear")
+p("iron-gut", ("Iron Gut", 23, "ssp"), ("Eiserne Verdauung", 23, "sz"), ("per-level", 0.25), None, False, None, "+1 die per level resisting ingested toxins")
+p("iron-lungs", ("Iron Lungs", 23, "ssp"), ("Eiserne Lunge", 23, "sz"), ("per-level", 0.25), None, False, None, "hold breath +20 s per level, +6 s per level and hit on Diving + Willpower (DE); +1 die per level resisting fatigue damage from running")
+p("iron-will", ("Iron Will", 23, "ssp"), ("Eiserner Wille", 23, "sz"), ("per-level", 0.5), None, False, None, "+1 die per level resisting mental manipulation and mind control")
+p("maintain-warmth", ("Maintain Warmth", 24, "ssp"), ("Wärme speichern", 24, "sz"), ("cost", 0.25), None, True, None, "no weather modifiers on Survival tests")
+p("memory-displacement", ("Memory Displacement", 24, "ssp"), ("Verdrängung", 24, "sz"), ("cost", 0.25), None, False, "complex", "narrative: removes chosen memories for a set time")
+p("piercing-senses", ("Piercing Senses", 24, "ssp"), ("Wahre Sicht", 24, "sz"), ("per-level", 0.25), None, False, None, "+1 die per level resisting illusions")
+p("power-swimming", ("Power Swimming", 24, "ssp"), ("Meisterschwimmer", 23, "sz"), ("cost", 1), None, True, None, "swimming rate x 2, +2 m per hit (elves and trolls +4 m)")
+p("rooting", ("Rooting", 24, "ssp"), ("Verwurzeln", 24, "sz"), ("per-level", 0.25), None, False, "simple", "immobile; +1 Physical limit against knockdown and +1 die against being moved per level, -3 dice on Dodge, Block and Parry")
+p("supernatural-toughness", ("Supernatural Toughness", 24, "ssp"), ("Übernatürliche Zähigkeit", 23, "sz"), ("per-level", 1), None, False, None, "+1 box on both condition monitors per level")
+# Hard Targets p.190-191 / Harte Ziele p.183.
+p("adept-spell", ("Adept Spell", 190, "ht"), ("Adeptenzauber", 183, "hz"), ("cost", 1), None, False, None, "one free spell, Force up to Magic, Drain always Physical with Body + Willpower; opens Spellcasting, needs a rank in it")
+p("adept-accident", ("Adept Accident", 190, "ht"), ("Adeptenunfall", 183, "hz"), ("cost", 0.5), None, True, "simple", "within Magic minutes of touching the target: Magic + Willpower vs Reaction + Intuition, glitch, critical at 4 net hits; Drain = hits")
+p("focused-archery", ("Focused Archery", 190, "ht"), ("Fokussiertes Bogenschießen", 183, "hz"), ("per-level", 0.25), None, True, None, "Strength +level for the bow rating only; Drain level x 2 after more than one shot in a Combat Turn", max_level=3)
+p("kiai", ("Kiai", 190, "ht"), ("Kiai", 183, "hz"), ("per-level", 0.25), None, True, None, "all within Magic meters: Magic + level vs Logic + Willpower, -2 dice for net hits Combat Turns, flight above Willpower; Drain = level", max_level=6)
+p("master-archer", ("Master Archer", 191, "ht"), ("Meisterbogenschütze", 183, "hz"), ("cost", 1), None, False, None, "+1 die with bows, 2 dice of own movement penalty ignored")
+p("precision-throwing", ("Precision Throwing", 191, "ht"), ("Weitwurf", 183, "hz"), ("per-level", 0.25), None, True, None, "Strength +2 per level for the range of thrown weapons", max_level=3)
+# Better Than Bad p.159-160 / Schattenhelden p.165-166.
+p("mystic-aptitude", ("Mystic Aptitude", 159, "btb"), ("Mystische Fähigkeit", 166, "sh"), ("per-level", 0.75), None, True, "simple", "Magic + level replaces a Physical attribute for Magic Combat Turns; Drain level x 2; once per 30 / 15 / 1 minutes; not with Attribute Boost", max_level=3)
+p("state-of-purity", ("State of Purity", 160, "btb"), ("Innere Reinheit", 165, "sh"), ("cost", 1.5), None, True, "complex", "unarmed DV Magic + Strength, P or S, AP -(Magic / 2 round up) for Magic Combat Turns; Drain Magic / 2 round up + turns active")
+
+assert len(P) == 92 and len({x[0] for x in P}) == len(P)
 
 powers = ["# Adept powers (Core p.308-311, GRW p.308-311; Street Grimoire p.169-176,\n"
-          "# Strassengrimoire p.195-206). Costs are in Power Points:\n"
+          "# Strassengrimoire p.195-206; Shadow Spells and Schattenzauber p.23-24; Hard Targets\n"
+          "# p.190-191, Harte Ziele p.183; Better Than Bad p.159-160, Schattenhelden p.165-166).\n"
+          "# Costs are in Power Points:\n"
           "# `cost` once, `per-level` for each level up to Magic (Core/GRW p.308), `levels` the\n"
           "# total for each level. `choice` is what the power is bought for (`attribute` = a\n"
           "# Physical attribute). `max-level` caps a `per-level` power below Magic, `requires`\n"
@@ -108,6 +136,8 @@ SKILLS = {
     "enhanced-accuracy": ('[{ category = "combat" }]', '["unarmed-combat"]'),
     "improved-ability": ('[{ category = "combat" }, { category = "physical" }, { category = "social" }, '
                          '{ category = "technical" }, { category = "vehicle" }]', None),
+    "enthralling-performance": ('[{ skill = "artisan" }, { skill = "gymnastics" }, { skill = "performance" }, '
+                                '{ skill = "unarmed-combat" }, { skill = "impersonation" }]', None),
 }
 assert set(SKILLS) == {x[0] for x in P if x[4] == "skill"}
 
@@ -168,6 +198,17 @@ EFFECTS = {
     "riposte": [dice(when="attacking-after-a-parry")],
     "skate": [dice(-3, when="skating", flat=True)],
     "temperature-tolerance": [dice(when="resisting-extreme-temperatures")],
+    # Shadow Spells p.23-24 / Schattenzauber p.23-24.
+    "indomitable-will": [dice(when="resisting-fear")],
+    "iron-gut": [dice(pool='{ test = "toxin-resistance" }', when="resisting-ingested-toxins")],
+    "iron-lungs": [dice(when="resisting-running-fatigue")],
+    "iron-will": [dice(when="resisting-mind-control")],
+    "piercing-senses": [dice(when="resisting-illusions")],
+    "rooting": [dice(when="resisting-displacement"), dice(-3, pool='{ test = "defense" }', when="rooted", flat=True)],
+    "supernatural-toughness": [modify('"condition-monitors"')],
+    # Hard Targets p.190-191 / Harte Ziele p.183.
+    "adept-spell": ['{ modify = { stat = "free-spells", by = 1 } }'],
+    "master-archer": [dice(pool='{ skill = "archery" }', when="shooting-a-bow", flat=True)],
 }
 assert set(EFFECTS) <= {x[0] for x in P}
 
@@ -197,10 +238,16 @@ COMMENTS = {
     "plague-cloud": "# Toxic adepts only (SG-DE p.205, EN silent; DE wins): not checked, no toxic adepts yet.",
     "toxic-strike": "# One element per purchase. Toxic adepts only (SG p.176, SG-DE p.206): not checked, no\n"
                     "# toxic adepts yet.",
+    "heightened-concentration": "# EN costs 0.5 once and ignores a modifier up to Magic / 2 (SSP p.23), DE 0.5 per level,\n"
+                                "# up to the level (SG-DE p.198); DE wins.",
+    "enthralling-performance": "# Once per skill, which the adept must have: not checked. Unarmed Combat and Impersonation\n"
+                               "# only if the gamemaster allows. EN raises the audience's Perception threshold, DE takes\n"
+                               "# dice (SZ p.23); DE wins.",
+    "iron-lungs": "# EN tests Swimming, DE Diving (SZ p.23); DE wins.",
+    "adept-spell": "# Opens Spellcasting (its `requires`) for this one spell. Drain is always Physical.",
+    "state-of-purity": "# Needs Essence 6: always true until augmentations (stage 9).",
 }
-COMMENTS |= dict.fromkeys(["keratin-control", "living-focus"], "# EN text only in the Street Grimoire errata.")
-COMMENTS |= dict.fromkeys(["heightened-concentration", "light-touch", "mimic"],
-                          "# No English text in Street Grimoire or its errata.")
+COMMENTS |= dict.fromkeys(["light-touch", "mimic"], "# No English text in Street Grimoire or its errata.")
 assert set(COMMENTS) <= {x[0] for x in P}
 
 for x in P:

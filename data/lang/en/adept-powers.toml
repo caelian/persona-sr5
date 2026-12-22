@@ -264,15 +264,15 @@ source = { book = "sg", page = 176 }
 
 [keratin-control]
 name = "Keratin Control"
-source = { book = "sg", page = 185 }
+source = { book = "ssp", page = 24 }
 
 [living-focus]
 name = "Living Focus"
-source = { book = "sg", page = 185 }
+source = { book = "ssp", page = 24 }
 
 [heightened-concentration]
 name = "Heightened Concentration"
-source = { book = "sg-de", page = 198 }
+source = { book = "ssp", page = 23 }
 
 [mimic]
 name = "Mimic"
@@ -281,3 +281,87 @@ source = { book = "sg-de", page = 201 }
 [light-touch]
 name = "Light Touch"
 source = { book = "sg-de", page = 203 }
+
+[demara]
+name = "Demara"
+source = { book = "ssp", page = 23 }
+
+[eidetic-sense-memory]
+name = "Eidetic Sense Memory"
+source = { book = "ssp", page = 23 }
+
+[enthralling-performance]
+name = "Enthralling Performance (Skill)"
+source = { book = "ssp", page = 23 }
+
+[indomitable-will]
+name = "Indomitable Will"
+source = { book = "ssp", page = 23 }
+
+[iron-gut]
+name = "Iron Gut"
+source = { book = "ssp", page = 23 }
+
+[iron-lungs]
+name = "Iron Lungs"
+source = { book = "ssp", page = 23 }
+
+[iron-will]
+name = "Iron Will"
+source = { book = "ssp", page = 23 }
+
+[maintain-warmth]
+name = "Maintain Warmth"
+source = { book = "ssp", page = 24 }
+
+[memory-displacement]
+name = "Memory Displacement"
+source = { book = "ssp", page = 24 }
+
+[piercing-senses]
+name = "Piercing Senses"
+source = { book = "ssp", page = 24 }
+
+[power-swimming]
+name = "Power Swimming"
+source = { book = "ssp", page = 24 }
+
+[rooting]
+name = "Rooting"
+source = { book = "ssp", page = 24 }
+
+[supernatural-toughness]
+name = "Supernatural Toughness"
+source = { book = "ssp", page = 24 }
+
+[adept-spell]
+name = "Adept Spell"
+source = { book = "ht", page = 190 }
+
+[adept-accident]
+name = "Adept Accident"
+source = { book = "ht", page = 190 }
+
+[focused-archery]
+name = "Focused Archery"
+source = { book = "ht", page = 190 }
+
+[kiai]
+name = "Kiai"
+source = { book = "ht", page = 190 }
+
+[master-archer]
+name = "Master Archer"
+source = { book = "ht", page = 191 }
+
+[precision-throwing]
+name = "Precision Throwing"
+source = { book = "ht", page = 191 }
+
+[mystic-aptitude]
+name = "Mystic Aptitude"
+source = { book = "btb", page = 159 }
+
+[state-of-purity]
+name = "State of Purity"
+source = { book = "btb", page = 160 }

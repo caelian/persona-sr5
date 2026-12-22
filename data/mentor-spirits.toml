@@ -307,8 +307,7 @@ id = "green-man"
 all = [{ dice = { pool = { skill = "negotiation" }, by = 2 } }]
 magician = [{ dice = { pool = { spirit = { skill = "summoning", type = "plant" } }, by = 2 } }]
 test = { threshold = 3, when = ["vegetation-destroyed"] }
-# Adepts: 2 free levels of Rooting (Shadow Spells p.24, DE p.24), not in the catalogue yet.
-unmodelled = true
+adept = [{ power = ["rooting"], level = 2 }]
 
 [[mentor]]
 id = "holy-text"
@@ -389,9 +388,9 @@ test = { threshold = 4, when = ["deceiving-others"] }
 id = "tohu-wa-bohu"
 skill-choice = [{ skill = "intimidation" }, { skill = "demolitions" }]
 all = [{ dice = { pool = { skill = "chosen" }, by = 2 } }]
-# Not in the catalogue yet: Witness My Hate for magicians (Schattenläufer p.129), Adept Accident
-# for adepts (Hard Targets p.190, DE p.183), Driven without its Karma (Schattenläufer p.133). Never
-# gains teamwork or leadership dice.
+adept = [{ power = ["adept-accident"] }]
+# Not in the catalogue yet: Witness My Hate for magicians (Schattenläufer p.129), Driven without
+# its Karma (Schattenläufer p.133). Never gains teamwork or leadership dice.
 unmodelled = true
 
 [[mentor]]
@@ -533,10 +532,10 @@ test = { threshold = 3, when = ["team-changes-the-plan"] }
 id = "boar"
 animal = true
 magician = [{ modify = { stat = { spirit-services = "any" }, by = 1 } }]
+adept = [{ power = ["rooting"], level = 2 }]
 test = { threshold = 3, when = ["leaving-home-for-good"] }
 disadvantage = [{ dice = { by = -1, when = "without-a-new-home" } }]
-# Home Ground without its Karma, its category the player's choice. Adepts: 2 free levels of
-# Rooting (Shadow Spells p.24, DE p.24), not in the catalogue yet.
+# Home Ground without its Karma, its category the player's choice.
 unmodelled = true
 
 [[mentor]]
@@ -549,8 +548,7 @@ all = [
 ]
 magician = [{ dice = { pool = { spirit = { skill = "summoning", type = "air" } }, by = 2 } }]
 disadvantage = [{ dice = { pool = { skill = "etiquette" }, by = -2 } }]
-# Adepts: 2 free levels of Piercing Senses (Shadow Spells p.24, DE p.24), not in the catalogue yet.
-unmodelled = true
+adept = [{ power = ["piercing-senses"], level = 2 }]
 
 [[mentor]]
 id = "dolphin"
@@ -568,8 +566,8 @@ animal = true
 skill-choice = [{ skill = "swimming" }, { skill = "pilot-watercraft" }]
 all = [{ dice = { pool = { skill = "chosen" }, by = 2 } }]
 magician = [{ dice = { pool = { spirit = { skill = "summoning", type = "water" } }, by = 2 } }]
-# A broken agreement costs a point of Magic. Adepts: 2 free levels of Iron Lungs (Shadow
-# Spells p.23, DE p.23), not in the catalogue yet.
+adept = [{ power = ["iron-lungs"], level = 2 }]
+# A broken agreement costs a point of Magic.
 unmodelled = true
 
 [[mentor]]
@@ -626,9 +624,9 @@ magician = [
     { dice = { pool = { skill = "counterspelling" }, by = 2 } },
     { dice = { pool = { skill = "disenchanting" }, by = 2 } },
 ]
+adept = [{ power = ["iron-will"] }]
 test = { threshold = 3, when = ["plan-against-own-will"] }
-# A teammate's Leadership costs dice or initiative (gamemaster). Adepts: a free level of Iron
-# Will (Shadow Spells p.23, DE p.23), not in the catalogue yet.
+# A teammate's Leadership costs dice or initiative (gamemaster).
 unmodelled = true
 
 # Better Than Bad.

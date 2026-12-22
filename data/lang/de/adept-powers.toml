@@ -281,3 +281,87 @@ source = { book = "sg-de", page = 201 }
 [light-touch]
 name = "Leichte Berührung"
 source = { book = "sg-de", page = 203 }
+
+[demara]
+name = "Demara"
+source = { book = "sz", page = 23 }
+
+[eidetic-sense-memory]
+name = "Eidetisches Sinnesgedächtnis"
+source = { book = "sz", page = 23 }
+
+[enthralling-performance]
+name = "Fesselnde Vorstellung (Fertigkeit)"
+source = { book = "sz", page = 23 }
+
+[indomitable-will]
+name = "Unbeugsamer Wille"
+source = { book = "sz", page = 23 }
+
+[iron-gut]
+name = "Eiserne Verdauung"
+source = { book = "sz", page = 23 }
+
+[iron-lungs]
+name = "Eiserne Lunge"
+source = { book = "sz", page = 23 }
+
+[iron-will]
+name = "Eiserner Wille"
+source = { book = "sz", page = 23 }
+
+[maintain-warmth]
+name = "Wärme speichern"
+source = { book = "sz", page = 24 }
+
+[memory-displacement]
+name = "Verdrängung"
+source = { book = "sz", page = 24 }
+
+[piercing-senses]
+name = "Wahre Sicht"
+source = { book = "sz", page = 24 }
+
+[power-swimming]
+name = "Meisterschwimmer"
+source = { book = "sz", page = 23 }
+
+[rooting]
+name = "Verwurzeln"
+source = { book = "sz", page = 24 }
+
+[supernatural-toughness]
+name = "Übernatürliche Zähigkeit"
+source = { book = "sz", page = 23 }
+
+[adept-spell]
+name = "Adeptenzauber"
+source = { book = "hz", page = 183 }
+
+[adept-accident]
+name = "Adeptenunfall"
+source = { book = "hz", page = 183 }
+
+[focused-archery]
+name = "Fokussiertes Bogenschießen"
+source = { book = "hz", page = 183 }
+
+[kiai]
+name = "Kiai"
+source = { book = "hz", page = 183 }
+
+[master-archer]
+name = "Meisterbogenschütze"
+source = { book = "hz", page = 183 }
+
+[precision-throwing]
+name = "Weitwurf"
+source = { book = "hz", page = 183 }
+
+[mystic-aptitude]
+name = "Mystische Fähigkeit"
+source = { book = "sh", page = 166 }
+
+[state-of-purity]
+name = "Innere Reinheit"
+source = { book = "sh", page = 165 }

@@ -1,5 +1,7 @@
 # Adept powers (Core p.308-311, GRW p.308-311; Street Grimoire p.169-176,
-# Strassengrimoire p.195-206). Costs are in Power Points:
+# Strassengrimoire p.195-206; Shadow Spells and Schattenzauber p.23-24; Hard Targets
+# p.190-191, Harte Ziele p.183; Better Than Bad p.159-160, Schattenhelden p.165-166).
+# Costs are in Power Points:
 # `cost` once, `per-level` for each level up to Magic (Core/GRW p.308), `levels` the
 # total for each level. `choice` is what the power is bought for (`attribute` = a
 # Physical attribute). `max-level` caps a `per-level` power below Magic, `requires`
@@ -408,18 +410,17 @@ unmodelled = true
 
 [[adept-power]]
 id = "keratin-control"
-# EN text only in the Street Grimoire errata.
 cost = 0.5
 
 [[adept-power]]
 id = "living-focus"
-# EN text only in the Street Grimoire errata.
 cost = 1
 effects = [{ dice = { by = -2, when = "living-focus-sustaining" } }]
 
 [[adept-power]]
 id = "heightened-concentration"
-# No English text in Street Grimoire or its errata.
+# EN costs 0.5 once and ignores a modifier up to Magic / 2 (SSP p.23), DE 0.5 per level,
+# up to the level (SG-DE p.198); DE wins.
 per-level = 0.5
 unmodelled = true
 
@@ -434,4 +435,122 @@ effects = [{ dice = { by = { per-level = 1 }, when = "fooling-biometric-scanners
 id = "light-touch"
 # No English text in Street Grimoire or its errata.
 per-level = 0.25
+unmodelled = true
+
+[[adept-power]]
+id = "demara"
+cost = 0.5
+unmodelled = true
+
+[[adept-power]]
+id = "eidetic-sense-memory"
+cost = 0.5
+
+[[adept-power]]
+id = "enthralling-performance"
+# Once per skill, which the adept must have: not checked. Unarmed Combat and Impersonation
+# only if the gamemaster allows. EN raises the audience's Perception threshold, DE takes
+# dice (SZ p.23); DE wins.
+cost = 0.5
+choice = "skill"
+skills = [{ skill = "artisan" }, { skill = "gymnastics" }, { skill = "performance" }, { skill = "unarmed-combat" }, { skill = "impersonation" }]
+unmodelled = true
+
+[[adept-power]]
+id = "indomitable-will"
+per-level = 0.25
+effects = [{ dice = { by = { per-level = 1 }, when = "resisting-fear" } }]
+
+[[adept-power]]
+id = "iron-gut"
+per-level = 0.25
+effects = [{ dice = { pool = { test = "toxin-resistance" }, by = { per-level = 1 }, when = "resisting-ingested-toxins" } }]
+
+[[adept-power]]
+id = "iron-lungs"
+# EN tests Swimming, DE Diving (SZ p.23); DE wins.
+per-level = 0.25
+effects = [{ dice = { by = { per-level = 1 }, when = "resisting-running-fatigue" } }]
+
+[[adept-power]]
+id = "iron-will"
+per-level = 0.5
+effects = [{ dice = { by = { per-level = 1 }, when = "resisting-mind-control" } }]
+
+[[adept-power]]
+id = "maintain-warmth"
+cost = 0.25
+unmodelled = true
+
+[[adept-power]]
+id = "memory-displacement"
+cost = 0.25
+
+[[adept-power]]
+id = "piercing-senses"
+per-level = 0.25
+effects = [{ dice = { by = { per-level = 1 }, when = "resisting-illusions" } }]
+
+[[adept-power]]
+id = "power-swimming"
+cost = 1
+unmodelled = true
+
+[[adept-power]]
+id = "rooting"
+per-level = 0.25
+effects = [
+    { dice = { by = { per-level = 1 }, when = "resisting-displacement" } },
+    { dice = { pool = { test = "defense" }, by = -3, when = "rooted" } },
+]
+
+[[adept-power]]
+id = "supernatural-toughness"
+per-level = 1
+effects = [{ modify = { stat = "condition-monitors", by = { per-level = 1 } } }]
+
+[[adept-power]]
+id = "adept-spell"
+# Opens Spellcasting (its `requires`) for this one spell. Drain is always Physical.
+cost = 1
+effects = [{ modify = { stat = "free-spells", by = 1 } }]
+
+[[adept-power]]
+id = "adept-accident"
+cost = 0.5
+unmodelled = true
+
+[[adept-power]]
+id = "focused-archery"
+per-level = 0.25
+max-level = 3
+unmodelled = true
+
+[[adept-power]]
+id = "kiai"
+per-level = 0.25
+max-level = 6
+unmodelled = true
+
+[[adept-power]]
+id = "master-archer"
+cost = 1
+effects = [{ dice = { pool = { skill = "archery" }, by = 1, when = "shooting-a-bow" } }]
+
+[[adept-power]]
+id = "precision-throwing"
+per-level = 0.25
+max-level = 3
+unmodelled = true
+
+[[adept-power]]
+id = "mystic-aptitude"
+per-level = 0.75
+max-level = 3
+unmodelled = true
+
+[[adept-power]]
+id = "state-of-purity"
+# Needs Essence 6: always true until augmentations (stage 9).
+cost = 1.5
 unmodelled = true

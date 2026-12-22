@@ -40,25 +40,35 @@ impl Character {
         u32::from(self.swapped_spells(rules)) * u32::from(rules.creation.spell_swap_karma)
     }
 
-    /// Free formulae from the magic option less the swapped ones, and the creation
-    /// cap of Magic x 2, free ones included (ruling A4).
+    /// Free formulae from the magic option less the swapped ones, plus granted
+    /// spells, and the creation cap of Magic x 2, free ones included (ruling A4);
+    /// an adept only gets the granted ones (HT p.190 / HZ p.183).
     pub fn formula_limits(&self, rules: &Rules) -> (usize, usize) {
         let free = self
             .magic_option(rules)
             .map_or(0, |o| usize::from(o.spells - self.swapped_spells(rules)));
-        let magic = self.natural(Attribute::Magic);
-        (
-            free,
-            usize::from(magic) * usize::from(rules.creation.spells_per_magic),
-        )
+        let granted = self.granted_spells(rules);
+        let magic = usize::from(self.natural(Attribute::Magic));
+        let max = if self.magic.as_ref().is_some_and(|m| m.kind == ADEPT) {
+            granted
+        } else {
+            magic * usize::from(rules.creation.spells_per_magic)
+        };
+        (free + granted, max)
+    }
+
+    fn granted_spells(&self, rules: &Rules) -> usize {
+        usize::from(self.stat(rules, 0, Stat::FreeSpells))
     }
 
     /// Karma for the formulae past the free ones; the free ones cover preparations
     /// and rituals first, as a mastery quality may discount spells.
     pub(super) fn formula_karma(&self, rules: &Rules) -> u32 {
         let (free, _) = self.formula_limits(rules);
-        let paid = self.formulae().saturating_sub(free);
         let spells = self.magic.as_ref().map_or(0, |m| m.spells.len());
+        // A granted spell covers no preparation or ritual.
+        let free = free - self.granted_spells(rules).saturating_sub(spells);
+        let paid = self.formulae().saturating_sub(free);
         let picks = self.qualities.iter();
         let masteries = picks.filter_map(|p| quality(rules, p)?.mastery.as_ref());
         let discount: u16 = masteries.map(|m| m.spell_discount).sum();

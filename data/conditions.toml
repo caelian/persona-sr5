@@ -269,6 +269,9 @@ id = "resisting-a-vice"
 id = "resisting-detection-spells"
 
 [[condition]]
+id = "resisting-displacement"
+
+[[condition]]
 id = "resisting-emotion-reading"
 
 [[condition]]
@@ -278,7 +281,16 @@ id = "resisting-extreme-temperatures"
 id = "resisting-fear"
 
 [[condition]]
+id = "resisting-illusions"
+
+[[condition]]
 id = "resisting-impulsive-acts"
+
+[[condition]]
+id = "resisting-ingested-toxins"
+
+[[condition]]
+id = "resisting-mind-control"
 
 [[condition]]
 id = "resisting-pain"
@@ -288,6 +300,9 @@ id = "resisting-pathogens"
 
 [[condition]]
 id = "resisting-physical-damage"
+
+[[condition]]
+id = "resisting-running-fatigue"
 
 [[condition]]
 id = "resisting-spells"
@@ -303,6 +318,9 @@ id = "resisting-the-flight-reflex"
 
 [[condition]]
 id = "retreating-from-a-fight"
+
+[[condition]]
+id = "rooted"
 
 [[condition]]
 id = "run-without-hooding"
@@ -321,6 +339,9 @@ id = "seeing-someone-in-need"
 
 [[condition]]
 id = "seeing-the-klabautermann"
+
+[[condition]]
+id = "shooting-a-bow"
 
 [[condition]]
 id = "skating"

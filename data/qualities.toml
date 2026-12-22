@@ -109,7 +109,7 @@ effects = [
 [[quality]]
 id = "focused-concentration"
 kind = "positive"
-# Core p.74 / GRW p.84. Ruling (user): Sorcery available or technomancer; Adept Spell joins later.
+# Core p.74 / GRW p.84. Ruling (user): Spellcasting available (Adept Spell opens it) or technomancer.
 ratings = [4, 8, 12, 16, 20, 24]
 requires = { any = [{ skill = "spellcasting" }, { magic-type = "technomancer" }] }
 effects = [{ modify = { stat = "sustain-free", by = [1, 2, 3, 4, 5, 6] } }]

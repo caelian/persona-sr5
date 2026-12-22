@@ -354,6 +354,10 @@ source = { book = "sr5-de", page = 323 }
 name = "Widerstand gegen Wahrnehmungszauber"
 source = { book = "sg-de", page = 203 }
 
+[resisting-displacement]
+name = "Verwurzelt (Einfache Handlung, keine Bewegung): Widerstand gegen Niederschlag, Levitation oder Bewegen gegen den eigenen Willen (außerdem +1 Körperliches Limit pro Stufe bei Niederschlag)"
+source = { book = "sz", page = 24 }
+
 [resisting-emotion-reading]
 name = "Widerstand gegen Soziale Proben und Proben, die Emotionen lesen, wie Menschenkenntnis oder Askennen"
 source = { book = "sr5-de", page = 310 }
@@ -366,9 +370,21 @@ source = { book = "sg-de", page = 205 }
 name = "Widerstand gegen Angst und Einschüchterung"
 source = { book = "sr5-de", page = 85 }
 
+[resisting-illusions]
+name = "Widerstand gegen auf Illusion basierende Effekte"
+source = { book = "sz", page = 24 }
+
 [resisting-impulsive-acts]
 name = "Soziale Proben, um nicht impulsiv oder unangebracht zu reagieren"
 source = { book = "sr5-de", page = 95 }
+
+[resisting-ingested-toxins]
+name = "Widerstand gegen Einnahme-Toxine"
+source = { book = "sz", page = 23 }
+
+[resisting-mind-control]
+name = "Widerstand gegen mentale Manipulation oder Gedankenkontrolle durch Zauber, Adeptenkräfte oder Critterkräfte"
+source = { book = "sz", page = 23 }
 
 [resisting-pain]
 name = "Proben, um Schmerz durch Folter, Magie, Krankheit und so weiter zu widerstehen"
@@ -381,6 +397,10 @@ source = { book = "sr5-de", page = 69 }
 [resisting-physical-damage]
 name = "Widerstand gegen Körperlichen Schaden"
 source = { book = "vk", page = 94 }
+
+[resisting-running-fatigue]
+name = "Widerstand gegen Erschöpfungsschaden durch Laufen (Eiserne Lunge außerdem: Luft anhalten 20 Sekunden pro Stufe länger, dazu 6 Sekunden pro Stufe und Erfolg bei Tauchen + Willenskraft)"
+source = { book = "sz", page = 23 }
 
 [resisting-spells]
 name = "Zauberwiderstandsproben"
@@ -401,6 +421,10 @@ source = { book = "sg-de", page = 234 }
 [retreating-from-a-fight]
 name = "Sich aus einem Kampf zurückziehen"
 source = { book = "sr5-de", page = 323 }
+
+[rooted]
+name = "Ausweichen-, Blocken- und Parieren-Proben, während man verwurzelt ist"
+source = { book = "sz", page = 24 }
 
 [run-without-hooding]
 name = "Einen Run ohne Gelegenheit für Hooding annehmen; sonst ablehnen"
@@ -425,6 +449,10 @@ source = { book = "ck", page = 42 }
 [seeing-the-klabautermann]
 name = "Tatsächliche oder eingebildete Gefahr oder längere Zeit in oder auf einem Fortbewegungsmittel; sonst Panik und Flucht"
 source = { book = "sg-de", page = 233 }
+
+[shooting-a-bow]
+name = "Fernkampfangriffe mit einem Bogen (Meisterbogenschütze außerdem: 2 Würfel Malus durch eigene Bewegung ignorieren)"
+source = { book = "hz", page = 183 }
 
 [skating]
 name = "Akrobatische Manöver und defensive Unterbrechungshandlungen beim Gleiten"

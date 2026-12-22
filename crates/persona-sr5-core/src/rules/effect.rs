@@ -256,6 +256,11 @@ pub enum Stat {
     /// Highest Force or level of the one spell or complex form sustained without
     /// the sustaining penalty.
     SustainFree,
+    /// Boxes on both condition monitors.
+    ConditionMonitors,
+    /// Spells learned for free besides the magic option's, the only ones an
+    /// adept may have.
+    FreeSpells,
 }
 
 /// A skill id, or the one the pick names in `skill` or `knowledge`; in a

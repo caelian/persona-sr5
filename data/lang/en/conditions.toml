@@ -268,7 +268,7 @@ source = { book = "hs", page = 41 }
 
 [living-focus-sustaining]
 name = "All actions while sustaining a spell as a Living Focus (Force up to Magic)"
-source = { book = "sg", page = 185 }
+source = { book = "ssp", page = 24 }
 
 [losing-a-battle]
 name = "About to lose a battle; on a failure win by all means, at the team's cost too"
@@ -354,6 +354,10 @@ source = { book = "sr5", page = 323 }
 name = "Resisting Detection spells"
 source = { book = "sg", page = 169 }
 
+[resisting-displacement]
+name = "While rooted (Simple Action, no movement): resisting knockdown, levitation or being moved against your will (also +1 Physical limit per level against knockdown)"
+source = { book = "ssp", page = 24 }
+
 [resisting-emotion-reading]
 name = "Resisting Social tests and tests to read your emotions like Judge Intentions, assensing or truthfulness tests"
 source = { book = "sr5", page = 310 }
@@ -366,9 +370,21 @@ source = { book = "sg", page = 175 }
 name = "Resisting fear and intimidation"
 source = { book = "sr5", page = 74 }
 
+[resisting-illusions]
+name = "Resisting illusion-based effects"
+source = { book = "ssp", page = 24 }
+
 [resisting-impulsive-acts]
 name = "Social tests to resist acting improperly or impulsively"
 source = { book = "sr5", page = 85 }
+
+[resisting-ingested-toxins]
+name = "Resisting ingested toxins"
+source = { book = "ssp", page = 23 }
+
+[resisting-mind-control]
+name = "Resisting mental manipulation or mind control from spells, adept powers or spirit powers"
+source = { book = "ssp", page = 23 }
 
 [resisting-pain]
 name = "Tests to withstand pain from torture, magic, illness and the like"
@@ -381,6 +397,10 @@ source = { book = "sr5", page = 66 }
 [resisting-physical-damage]
 name = "Resisting Physical damage"
 source = { book = "fa", page = 98 }
+
+[resisting-running-fatigue]
+name = "Resisting fatigue damage from running (Iron Lungs also: hold your breath 20 seconds longer per level, and 6 seconds per level for each hit on Diving + Willpower)"
+source = { book = "ssp", page = 23 }
 
 [resisting-spells]
 name = "Spell Resistance tests"
@@ -401,6 +421,10 @@ source = { book = "sg-de", page = 234 }
 [retreating-from-a-fight]
 name = "Retreating from a fight"
 source = { book = "sr5", page = 324 }
+
+[rooted]
+name = "Dodge, Block and Parry tests while rooted"
+source = { book = "ssp", page = 24 }
 
 [run-without-hooding]
 name = "Accepting a run without a chance for hooding; on a failure turn it down"
@@ -425,6 +449,10 @@ source = { book = "hs", page = 43 }
 [seeing-the-klabautermann]
 name = "Danger, real or imagined, or a long stay in or on a vehicle; on a failure panic and flee"
 source = { book = "sg-de", page = 233 }
+
+[shooting-a-bow]
+name = "Ranged attacks with a bow (Master Archer also: ignore 2 dice of penalty from your own movement)"
+source = { book = "ht", page = 191 }
 
 [skating]
 name = "Acrobatic moves and defensive Interrupt Actions while using Skate"
