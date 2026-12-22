@@ -260,16 +260,14 @@ pub(super) fn counted(count: u16, noun: &str) -> String {
 /// The derived values and test pools of the character, or of its dracoform.
 pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
     let d = character.derived(rules);
+    let on_condition = |(condition, dice): &(String, i32)| {
+        format!("{dice:+} {}", display_name(rules, "conditions", condition))
+    };
     let test = |t| {
         let pool = character.test_pool(rules, t);
-        let mut text = (pool.base + pool.modifier).to_string();
-        for (condition, dice) in &pool.conditional {
-            text += &format!(
-                "; {dice:+} {}",
-                display_name(rules, "conditions", condition)
-            );
-        }
-        text
+        let mut parts = vec![(pool.base + pool.modifier).to_string()];
+        parts.extend(pool.conditional.iter().map(on_condition));
+        parts.join("; ")
     };
     let initiative = |i: &Initiative| format!("{} + {}D6", i.base, i.dice);
     let mut wounds = format!("-1 per {} boxes", d.wound_interval);
@@ -279,9 +277,7 @@ pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
     let situational = character
         .situational_dice(rules)
         .iter()
-        .map(|(condition, dice)| {
-            format!("{dice:+} {}", display_name(rules, "conditions", condition))
-        })
+        .map(on_condition)
         .collect::<Vec<_>>()
         .join("; ");
     let mut combat = vec![

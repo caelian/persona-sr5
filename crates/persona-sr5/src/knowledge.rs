@@ -16,10 +16,7 @@ pub(super) fn knowledge(
     cx: &mut Context<Persona>,
 ) -> impl IntoElement {
     let mut section = div().v_flex().gap_1().child(
-        div()
-            .h_flex()
-            .text_xs()
-            .text_color(cx.theme().muted_foreground)
+        head_row(cx)
             .child(cell(200.0).child("Name"))
             .child(cell(140.0).child("Kind"))
             .child(cell(100.0))

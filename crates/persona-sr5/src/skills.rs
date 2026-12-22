@@ -463,19 +463,14 @@ fn skill_row(
                 },
             )
         };
-        let custom: MenuAction = {
+        let custom = {
             let (id, detail) = (id.clone(), detail.clone());
-            Rc::new(
-                move |_: &mut Persona, window: &mut Window, cx: &mut Context<Persona>| {
-                    let (id, detail) = (id.clone(), detail.clone());
-                    ask_text("Specialization", window, cx, move |r, c, spec| {
-                        edit_skill(r, c, &id, detail.as_deref(), floor, |p| {
-                            p.specializations.clear();
-                            p.custom_specializations = vec![spec];
-                        })
-                    });
-                },
-            )
+            ask_action("Specialization".into(), move |r, c, spec| {
+                edit_skill(r, c, &id, detail.as_deref(), floor, |p| {
+                    p.specializations.clear();
+                    p.custom_specializations = vec![spec];
+                })
+            })
         };
         let items = std::iter::once(("None".to_string(), choose(None)))
             .chain(

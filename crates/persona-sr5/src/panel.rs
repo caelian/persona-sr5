@@ -18,7 +18,12 @@ impl Problem {
 
     /// Fixed among a mystic adept's powers, not beside the tradition.
     fn about_powers(&self) -> bool {
-        self.tab == Tab::Magic && POWER_PARTS.iter().any(|part| self.text.contains(part))
+        let text = self.text.strip_prefix("unknown ").unwrap_or(&self.text);
+        // Ids such as `powerbolt` have the word in them too.
+        let formula = ["spell", "preparation", "ritual"];
+        self.tab == Tab::Magic
+            && !formula.iter().any(|start| text.starts_with(start))
+            && POWER_PARTS.iter().any(|part| text.contains(part))
     }
 }
 
@@ -497,7 +502,8 @@ mod tests {
         assert!(view("Way discounts: 4, at most 3"));
         assert!(view("mentor: free power `killing-hands` not picked"));
         assert!(!view("magician: needs a tradition"));
-        assert!(!view("spell `heal`: listed twice"));
+        assert!(!view("spell `powerbolt`: listed twice"));
+        assert!(!view("unknown preparation `powerball`"));
     }
 
     #[test]

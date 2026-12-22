@@ -53,7 +53,9 @@ pub(super) fn magic(
     if casting {
         form = mentor(rules, character, form, cx);
         form = priority_gifts(rules, character, magic, form, cx);
-    } else {
+    }
+    // An adept keeps those bought as a mystic adept until they are cleared here.
+    if powers && (split || magic.power_points.is_some()) {
         form = form.child(field(
             "Power Points bought",
             bought_points(character, cx),
@@ -1095,8 +1097,8 @@ fn version_offer(
     }
 }
 
-/// "Name (version)" for a learned spell or ritual.
-fn versioned(name: String, version: Option<String>) -> String {
+/// "Name (version)" for a learned spell, ritual or complex form.
+pub(super) fn versioned(name: String, version: Option<String>) -> String {
     match version {
         Some(v) => format!("{name} ({v})"),
         None => name,
@@ -1117,7 +1119,7 @@ pub(super) fn ritual_label(rules: &Rules, pick: &RitualPick) -> String {
 }
 
 /// Adds the pick unless that version is already learned.
-fn learn<T: PartialEq>(c: &mut Character, list: fn(&mut Magic) -> &mut Vec<T>, pick: T) {
+pub(super) fn learn<T: PartialEq>(c: &mut Character, list: fn(&mut Magic) -> &mut Vec<T>, pick: T) {
     if let Some(m) = &mut c.magic {
         let learned = list(m);
         if !learned.contains(&pick) {

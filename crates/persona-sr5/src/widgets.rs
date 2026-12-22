@@ -107,10 +107,7 @@ pub(super) const HIDDEN_BY_ERRORS: &str = "Shown once the errors under \"To fix\
 
 /// A form row: the muted label, then its control.
 pub(super) fn field(label: impl Into<SharedString>, control: impl IntoElement, cx: &App) -> Div {
-    let label = cell(160.0)
-        .flex_none()
-        .text_color(cx.theme().muted_foreground)
-        .child(label.into());
+    let label = muted(label, cx).flex_none().w(px(160.0));
     div()
         .h_flex()
         .gap_3()
@@ -224,12 +221,7 @@ pub(super) fn line(label: String, value: String, bad: bool, cx: &App) -> Div {
         .py_1()
         .border_b_1()
         .border_color(theme.border)
-        .child(
-            div()
-                .flex_none()
-                .text_color(theme.muted_foreground)
-                .child(label),
-        )
+        .child(muted(label, cx).flex_none())
         .child(value)
 }
 
@@ -246,11 +238,7 @@ pub(super) fn muted(text: impl Into<SharedString>, cx: &App) -> Div {
 
 /// Small muted text after a name.
 pub(super) fn note(text: String, cx: &App) -> Div {
-    div()
-        .flex_none()
-        .text_xs()
-        .text_color(cx.theme().muted_foreground)
-        .child(text)
+    muted(text, cx).flex_none().text_xs()
 }
 
 /// The English name from the language files, or the id when there is none.

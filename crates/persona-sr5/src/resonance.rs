@@ -35,10 +35,8 @@ pub(super) fn resonance(rules: &Rules, character: &Character, cx: &mut Context<P
 
 pub(super) fn form_label(rules: &Rules, pick: &ComplexFormPick) -> String {
     let name = display_name(rules, "complex-forms", &pick.id);
-    match pick.matrix_attribute {
-        Some(a) => format!("{name} ({})", matrix_attribute_name(a)),
-        None => name,
-    }
+    let version = pick.matrix_attribute.map(matrix_attribute_name);
+    versioned(name, version.map(str::to_owned))
 }
 
 /// Learned complex forms; each Matrix attribute version is learned on its own.
@@ -63,13 +61,7 @@ fn complex_forms(
     let add = |pick: ComplexFormPick| {
         Pick::Add(Rc::new(move |this, _, cx| {
             let pick = pick.clone();
-            this.edit(cx, |c| {
-                if let Some(m) = &mut c.magic
-                    && !m.complex_forms.contains(&pick)
-                {
-                    m.complex_forms.push(pick);
-                }
-            })
+            this.edit(cx, |c| learn(c, |m| &mut m.complex_forms, pick))
         }))
     };
     let forms = rules
