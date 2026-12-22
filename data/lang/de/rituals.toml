@@ -209,3 +209,23 @@ source = { book = "vk", page = 127 }
 [guardian-bond]
 name = "Schutzbande"
 source = { book = "vk", page = 127 }
+
+[decrystalize]
+name = "Dekristallisieren"
+source = { book = "sz", page = 22 }
+
+[mana-flow]
+name = "Manafluss"
+source = { book = "sz", page = 22 }
+
+[mana-ebb]
+name = "Manablase"
+source = { book = "sz", page = 22 }
+
+[corps-cadavre]
+name = "Wiedergänger"
+source = { book = "hz", page = 124 }
+
+[zombie]
+name = "Zombie"
+source = { book = "hz", page = 126 }

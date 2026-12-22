@@ -792,7 +792,7 @@ source = { book = "sg-de", page = 132 }
 
 [petrify]
 name = "Petrify"
-source = { book = "sg-de", page = 133 }
+source = { book = "ssp", page = 22 }
 
 [branch]
 name = "Branch"
@@ -921,3 +921,191 @@ source = { book = "fa", page = 129 }
 [viscera-web]
 name = "Viscera Web"
 source = { book = "fa", page = 129 }
+
+[chill]
+name = "Chill"
+source = { book = "ssp", page = 16 }
+
+[frigid]
+name = "Frigid"
+source = { book = "ssp", page = 16 }
+
+[flame-burst]
+name = "Flame Burst"
+source = { book = "ssp", page = 16 }
+
+[magebolt]
+name = "Magebolt"
+source = { book = "ssp", page = 17 }
+
+[element-grenade]
+name = "[Element] Grenade"
+source = { book = "ssp", page = 17 }
+
+[sunbeam]
+name = "Sunbeam"
+source = { book = "ssp", page = 17 }
+
+[passenger]
+name = "Passenger"
+source = { book = "ssp", page = 18 }
+
+[recorded-room]
+name = "Recorded Room"
+source = { book = "ssp", page = 18 }
+
+[secret-handshake]
+name = "Secret Handshake"
+source = { book = "ssp", page = 18 }
+
+[broadcast]
+name = "Broadcast"
+source = { book = "ssp", page = 18 }
+
+[sending]
+name = "Sending"
+source = { book = "ssp", page = 18 }
+
+[sense-link]
+name = "[Sense] Link"
+source = { book = "ssp", page = 18 }
+
+[convert-blood-to-ichor]
+name = "Convert Blood to Ichor"
+source = { book = "ssp", page = 18 }
+
+[decontamination]
+name = "Decontamination"
+source = { book = "ssp", page = 18 }
+
+[dehydrate]
+name = "Dehydrate"
+source = { book = "ssp", page = 18 }
+
+[ghoulish-strength]
+name = "Ghoulish Strength"
+source = { book = "ssp", page = 19 }
+
+[healthy-glow]
+name = "Healthy Glow"
+source = { book = "ssp", page = 19 }
+
+[hydrate]
+name = "Hydrate"
+source = { book = "ssp", page = 19 }
+
+[inflict-disease]
+name = "Inflict Disease"
+source = { book = "ssp", page = 19 }
+
+[nauseate]
+name = "Nauseate"
+source = { book = "ssp", page = 19 }
+
+[alleviate-nausea]
+name = "Alleviate Nausea"
+source = { book = "ssp", page = 19 }
+
+[personal-warmth]
+name = "Personal Warmth"
+source = { book = "ssp", page = 19 }
+
+[rot]
+name = "Rot"
+source = { book = "ssp", page = 20 }
+
+[vampiric-speed]
+name = "Vampiric Speed"
+source = { book = "ssp", page = 20 }
+
+[false-impression]
+name = "False Impression"
+source = { book = "ssp", page = 20 }
+
+[manascape]
+name = "Manascape"
+source = { book = "ssp", page = 20 }
+
+[vampiric-stealth]
+name = "Vampiric Stealth"
+source = { book = "ssp", page = 20 }
+
+[air-filter]
+name = "Air Filter"
+source = { book = "ssp", page = 20 }
+
+[alter-memory]
+name = "Alter Memory"
+source = { book = "ssp", page = 20 }
+
+[alter-temperature]
+name = "Alter Temperature"
+source = { book = "ssp", page = 20 }
+
+[astral-armor]
+name = "Astral Armor"
+source = { book = "ssp", page = 21 }
+
+[control-emotions]
+name = "Control Emotions"
+source = { book = "ssp", page = 21 }
+
+[mob-mood]
+name = "Mob Mood"
+source = { book = "ssp", page = 21 }
+
+[evaporate]
+name = "Evaporate"
+source = { book = "ssp", page = 21 }
+
+[looking-glass]
+name = "Looking Glass"
+source = { book = "ssp", page = 21 }
+
+[insulate]
+name = "Insulate"
+source = { book = "ssp", page = 21 }
+
+[napalm-wall]
+name = "Napalm Wall"
+source = { book = "ssp", page = 21 }
+
+[radiation-shield]
+name = "Radiation Shield"
+source = { book = "ssp", page = 22 }
+
+[radiation-barrier]
+name = "Radiation Barrier"
+source = { book = "ssp", page = 22 }
+
+[catch]
+name = "Catch"
+source = { book = "ht", page = 191 }
+
+[conceal-scent]
+name = "Conceal Scent"
+source = { book = "ht", page = 191 }
+
+[snakeblood]
+name = "Snakeblood"
+source = { book = "ht", page = 192 }
+
+[recharge-potency]
+name = "Recharge Potency"
+source = { book = "ht", page = 192 }
+
+[manablade]
+name = "Manablade"
+source = { book = "ht", page = 192 }
+
+[powerblade]
+name = "Powerblade"
+source = { book = "ht", page = 192 }
+
+[astral-disruption]
+name = "Astral Disruption"
+source = { book = "btb", page = 158 }
+
+[mass-astral-disruption]
+name = "Mass Astral Disruption"
+source = { book = "btb", page = 158 }

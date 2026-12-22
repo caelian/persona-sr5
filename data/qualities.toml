@@ -1029,10 +1029,10 @@ karma = 20
 requires = { all = [
     "magic",
     { any = [
-        { spells-among = { ids = ["element-aura", "element-wall", "clean-element", "shape-material", "blast", "lightning-bolt", "ball-lightning", "oxygenate"], count = 5 } },
+        { spells-among = { ids = ["element-aura", "element-wall", "clean-element", "shape-material", "blast", "lightning-bolt", "ball-lightning", "oxygenate", "element-grenade"], count = 5 } },
         { spells-among = { ids = ["element-aura", "element-wall", "clean-element", "shape-material", "comet", "petrify"], count = 5 } },
-        { spells-among = { ids = ["element-aura", "element-wall", "clean-element", "shape-material", "flamethrower", "fireball", "ignite", "firewater", "napalm", "comet", "pyrohemetics"], count = 5 } },
-        { spells-among = { ids = ["element-aura", "element-wall", "clean-element", "shape-material", "ice-sheet", "ice-spear", "ice-storm", "ice-veins", "mist"], count = 5 } },
+        { spells-among = { ids = ["element-aura", "element-wall", "clean-element", "shape-material", "flamethrower", "fireball", "ignite", "firewater", "napalm", "comet", "pyrohemetics", "element-grenade", "flame-burst", "napalm-wall"], count = 5 } },
+        { spells-among = { ids = ["element-aura", "element-wall", "clean-element", "shape-material", "ice-sheet", "ice-spear", "ice-storm", "ice-veins", "mist", "element-grenade", "napalm-wall"], count = 5 } },
         { skill-rating = { id = "summoning", min = [4], specializations = ["spirits-of-air", "spirits-of-earth", "spirits-of-fire", "spirits-of-water"] } },
     ] },
 ] }

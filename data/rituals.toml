@@ -1,5 +1,6 @@
 # Rituals (Core p.297-298, GRW p.296-297; Street Grimoire p.122-137, SG-DE p.142-160;
-# Forbidden Arcana p.52, p.130-131, VK p.52, p.126-127).
+# Forbidden Arcana p.52, p.130-131, VK p.52, p.126-127; Shadow Spells and Schattenzauber
+# p.22; Hard Targets p.129, p.131, HZ p.124, p.126).
 # A ritual with a `version` is learned once per version: `spirit` = one per spirit type,
 # whose id the pick's `detail` holds.
 
@@ -166,3 +167,18 @@ id = "death-curse"
 
 [[ritual]]
 id = "guardian-bond"
+
+[[ritual]]
+id = "decrystalize"
+
+[[ritual]]
+id = "mana-flow"
+
+[[ritual]]
+id = "mana-ebb"
+
+[[ritual]]
+id = "corps-cadavre"
+
+[[ritual]]
+id = "zombie"

@@ -209,3 +209,23 @@ source = { book = "fa", page = 130 }
 [guardian-bond]
 name = "Guardian Bond"
 source = { book = "fa", page = 131 }
+
+[decrystalize]
+name = "Decrystalize"
+source = { book = "ssp", page = 22 }
+
+[mana-flow]
+name = "Mana Flow"
+source = { book = "ssp", page = 22 }
+
+[mana-ebb]
+name = "Mana Ebb"
+source = { book = "ssp", page = 22 }
+
+[corps-cadavre]
+name = "Corps Cadavre"
+source = { book = "ht", page = 129 }
+
+[zombie]
+name = "Zombie"
+source = { book = "ht", page = 131 }

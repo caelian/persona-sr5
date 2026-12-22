@@ -921,3 +921,191 @@ source = { book = "vk", page = 124 }
 [viscera-web]
 name = "Eingeweidenetz"
 source = { book = "vk", page = 125 }
+
+[chill]
+name = "Kühlen"
+source = { book = "sz", page = 19 }
+
+[frigid]
+name = "Vereisen"
+source = { book = "sz", page = 19 }
+
+[flame-burst]
+name = "Flammenstoß"
+source = { book = "sz", page = 19 }
+
+[magebolt]
+name = "Magierblitz"
+source = { book = "sz", page = 19 }
+
+[element-grenade]
+name = "[Element]-Granate"
+source = { book = "sz", page = 18 }
+
+[sunbeam]
+name = "Sonnenstrahl"
+source = { book = "sz", page = 19 }
+
+[passenger]
+name = "Huckepack"
+source = { book = "sz", page = 22 }
+
+[recorded-room]
+name = "Raum-Hologramm"
+source = { book = "sz", page = 22 }
+
+[secret-handshake]
+name = "Geheimer Handschlag"
+source = { book = "sz", page = 21 }
+
+[broadcast]
+name = "Ausstrahlung"
+source = { book = "sz", page = 21 }
+
+[sending]
+name = "Senden"
+source = { book = "sz", page = 21 }
+
+[sense-link]
+name = "[Sinnes]-Verbindung"
+source = { book = "sz", page = 22 }
+
+[convert-blood-to-ichor]
+name = "Blut der Götter"
+source = { book = "sz", page = 16 }
+
+[decontamination]
+name = "Dekontamination"
+source = { book = "sz", page = 17 }
+
+[dehydrate]
+name = "Dehydrieren"
+source = { book = "sz", page = 17 }
+
+[ghoulish-strength]
+name = "Ghulische Stärke"
+source = { book = "sz", page = 17 }
+
+[healthy-glow]
+name = "Frischzellenkur"
+source = { book = "sz", page = 17 }
+
+[hydrate]
+name = "Wasserzufuhr"
+source = { book = "sz", page = 18 }
+
+[inflict-disease]
+name = "Krankheit hervorrufen"
+source = { book = "sz", page = 17 }
+
+[nauseate]
+name = "Übelkeit hervorrufen"
+source = { book = "sz", page = 17 }
+
+[alleviate-nausea]
+name = "Übelkeit lindern"
+source = { book = "sz", page = 17 }
+
+[personal-warmth]
+name = "Aufwärmen"
+source = { book = "sz", page = 16 }
+
+[rot]
+name = "Verfaulen"
+source = { book = "sz", page = 18 }
+
+[vampiric-speed]
+name = "Vampirische Geschwindigkeit"
+source = { book = "sz", page = 18 }
+
+[false-impression]
+name = "Falscher Eindruck"
+source = { book = "sz", page = 18 }
+
+[manascape]
+name = "Manalandschaft"
+source = { book = "sz", page = 18 }
+
+[vampiric-stealth]
+name = "Vampirische Heimlichkeit"
+source = { book = "sz", page = 18 }
+
+[air-filter]
+name = "Luftfilter"
+source = { book = "sz", page = 21 }
+
+[alter-memory]
+name = "Falsche Erinnerung"
+source = { book = "sz", page = 20 }
+
+[alter-temperature]
+name = "Temperatur ändern"
+source = { book = "sz", page = 21 }
+
+[astral-armor]
+name = "Astralpanzerung"
+source = { book = "sz", page = 20 }
+
+[control-emotions]
+name = "Gefühle beherrschen"
+source = { book = "sz", page = 20 }
+
+[mob-mood]
+name = "Mob-Laune"
+source = { book = "sz", page = 20 }
+
+[evaporate]
+name = "Verdampfen"
+source = { book = "sz", page = 21 }
+
+[looking-glass]
+name = "Einwegspiegel"
+source = { book = "sz", page = 20 }
+
+[insulate]
+name = "Isolierung"
+source = { book = "sz", page = 21 }
+
+[napalm-wall]
+name = "Napalmwand"
+source = { book = "sz", page = 21 }
+
+[radiation-shield]
+name = "Strahlenschild"
+source = { book = "sz", page = 21 }
+
+[radiation-barrier]
+name = "Strahlenbarriere"
+source = { book = "sz", page = 21 }
+
+[catch]
+name = "Greifer"
+source = { book = "hz", page = 184 }
+
+[conceal-scent]
+name = "Geruch verbergen"
+source = { book = "hz", page = 184 }
+
+[snakeblood]
+name = "Schlangenblut"
+source = { book = "hz", page = 184 }
+
+[recharge-potency]
+name = "Wirksamkeit aufladen"
+source = { book = "hz", page = 185 }
+
+[manablade]
+name = "Manaklinge"
+source = { book = "hz", page = 185 }
+
+[powerblade]
+name = "Energieklinge"
+source = { book = "hz", page = 185 }
+
+[astral-disruption]
+name = "Astrale Störung"
+source = { book = "sh", page = 164 }
+
+[mass-astral-disruption]
+name = "Astrales Störfeld"
+source = { book = "sh", page = 164 }

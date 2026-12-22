@@ -1,5 +1,7 @@
 # Spells (Core p.283-294, GRW p.281-294; Street Grimoire p.102-119, SG-DE p.108-139;
-# Forbidden Arcana p.49-51, p.125-129, VK p.49-51, p.122-126).
+# Forbidden Arcana p.49-51, p.125-129, VK p.49-51, p.122-126; Shadow Spells and
+# Schattenzauber p.16-22; Hard Targets p.191-192, HZ p.184-185; Better Than Bad p.158,
+# SH p.164).
 # A spell with a `version` is learned once per version (Core p.287-288 / GRW p.281,
 # p.293; SG per spell): `attribute` = one per Physical or Mental attribute, `detail` =
 # one per named target (life form, object, element, ...).
@@ -954,4 +956,194 @@ category = "manipulation"
 
 [[spell]]
 id = "viscera-web"
+category = "manipulation"
+
+[[spell]]
+id = "chill"
+category = "combat"
+
+[[spell]]
+id = "frigid"
+category = "combat"
+
+[[spell]]
+id = "flame-burst"
+category = "combat"
+
+[[spell]]
+id = "magebolt"
+category = "combat"
+
+[[spell]]
+id = "element-grenade"
+category = "combat"
+version = "detail"
+
+[[spell]]
+id = "sunbeam"
+category = "combat"
+
+[[spell]]
+id = "passenger"
+category = "detection"
+
+[[spell]]
+id = "recorded-room"
+category = "detection"
+
+[[spell]]
+id = "secret-handshake"
+category = "detection"
+
+[[spell]]
+id = "broadcast"
+category = "detection"
+
+[[spell]]
+id = "sending"
+category = "detection"
+
+[[spell]]
+id = "sense-link"
+category = "detection"
+version = "detail"
+
+[[spell]]
+id = "convert-blood-to-ichor"
+category = "health"
+
+[[spell]]
+id = "decontamination"
+category = "health"
+
+[[spell]]
+id = "dehydrate"
+category = "health"
+
+[[spell]]
+id = "ghoulish-strength"
+category = "health"
+
+[[spell]]
+id = "healthy-glow"
+category = "health"
+
+[[spell]]
+id = "hydrate"
+category = "health"
+
+[[spell]]
+id = "inflict-disease"
+category = "health"
+
+[[spell]]
+id = "nauseate"
+category = "health"
+
+[[spell]]
+id = "alleviate-nausea"
+category = "health"
+
+[[spell]]
+id = "personal-warmth"
+category = "health"
+
+[[spell]]
+id = "rot"
+category = "health"
+
+[[spell]]
+id = "vampiric-speed"
+category = "health"
+
+[[spell]]
+id = "false-impression"
+category = "illusion"
+
+[[spell]]
+id = "manascape"
+category = "illusion"
+
+[[spell]]
+id = "vampiric-stealth"
+category = "illusion"
+
+[[spell]]
+id = "air-filter"
+category = "manipulation"
+
+[[spell]]
+id = "alter-memory"
+category = "manipulation"
+
+[[spell]]
+id = "alter-temperature"
+category = "manipulation"
+
+[[spell]]
+id = "astral-armor"
+category = "manipulation"
+
+[[spell]]
+id = "control-emotions"
+category = "manipulation"
+
+[[spell]]
+id = "mob-mood"
+category = "manipulation"
+
+[[spell]]
+id = "evaporate"
+category = "manipulation"
+
+[[spell]]
+id = "looking-glass"
+category = "manipulation"
+
+[[spell]]
+id = "insulate"
+category = "manipulation"
+
+[[spell]]
+id = "napalm-wall"
+category = "manipulation"
+
+[[spell]]
+id = "radiation-shield"
+category = "manipulation"
+
+[[spell]]
+id = "radiation-barrier"
+category = "manipulation"
+
+[[spell]]
+id = "catch"
+category = "manipulation"
+
+[[spell]]
+id = "conceal-scent"
+category = "manipulation"
+
+[[spell]]
+id = "snakeblood"
+category = "manipulation"
+
+[[spell]]
+id = "recharge-potency"
+category = "manipulation"
+
+[[spell]]
+id = "manablade"
+category = "combat"
+
+[[spell]]
+id = "powerblade"
+category = "combat"
+
+[[spell]]
+id = "astral-disruption"
+category = "manipulation"
+
+[[spell]]
+id = "mass-astral-disruption"
 category = "manipulation"

@@ -479,10 +479,11 @@ mastery("durable-preparations", 5, ("Durable Preparations", 36), ("Haltbare Erze
 # element in free text, so they count for every element.
 ANY_ELEMENT = ["element-aura", "element-wall", "clean-element", "shape-material"]
 ELEMENTS = {
-    "air": ["blast", "lightning-bolt", "ball-lightning", "oxygenate"],
+    "air": ["blast", "lightning-bolt", "ball-lightning", "oxygenate", "element-grenade"],
     "earth": ["comet", "petrify"],
-    "fire": ["flamethrower", "fireball", "ignite", "firewater", "napalm", "comet", "pyrohemetics"],
-    "water": ["ice-sheet", "ice-spear", "ice-storm", "ice-veins", "mist"],
+    "fire": ["flamethrower", "fireball", "ignite", "firewater", "napalm", "comet", "pyrohemetics",
+             "element-grenade", "flame-burst", "napalm-wall"],
+    "water": ["ice-sheet", "ice-spear", "ice-storm", "ice-veins", "mist", "element-grenade", "napalm-wall"],
 }
 mastery("elemental-master", 20, ("Elemental Master", 36), ("Elementmeister", 36),
         either(*(spells(5, *ANY_ELEMENT, *ids) for ids in ELEMENTS.values()),

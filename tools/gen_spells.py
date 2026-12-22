@@ -5,6 +5,8 @@
 # Pages: spells Core p.283-294 / GRW p.281-294, SG p.102-119 / SG-DE p.108-139,
 # FA p.49-51, p.125-129 / VK p.49-51, p.122-126, rituals Core p.297-298 / GRW p.296-297,
 # SG p.122-137 / SG-DE p.142-160, FA p.52, p.130-131 / VK p.52, p.126-127.
+# Shadow Spells p.16-22 / Schattenzauber p.16-22, Hard Targets p.129, p.131, p.191-192 /
+# Harte Ziele p.124, p.126, p.184-185, Better Than Bad p.158 / Schattenhelden p.164.
 # EN/DE differences (DE wins, used in the fields below): Mass Agony and Swarm DE add Area;
 # Mob Mind DE range LOS (A) (EN LOS, though Area). DE Herrschaft = Renascence (by description).
 # Increase/Decrease [Attribute]: one version per Physical or Mental attribute (Core p.288 /
@@ -253,9 +255,11 @@ s("spirit-zapper", ("Spirit Zapper", 119, "sg"), ("Geisterlöscher", 126, "sg-de
 s("sterilize", ("Sterilize", 119, "sg"), ("Sterilisieren", 132, "sg-de"), "manipulation", "P", "LOS (A)", None, "I", -3, ["environmental", "area"], None)
 s("turn-to-goo", ("Turn to Goo", 119, "sg"), ("Schleimverwandlung", 131, "sg-de"), "manipulation", "P", "LOS", None, "S", 3, ["physical"], None)
 
-# DE-only (SG-DE adds them; English names ours, the English text cites sg-de).
+# SG-DE adds Convince (English name ours, the English text cites sg-de) and Petrify, which
+# Shadow Spells p.22 has in English.
 s("convince", ("Convince", 132, "sg-de"), ("Überzeugen", 132, "sg-de"), "manipulation", "P", "LOS", None, "S", -2, ["mental"], None)
-s("petrify", ("Petrify", 133, "sg-de"), ("Versteinern", 133, "sg-de"), "manipulation", "M", "LOS", None, "S", -2, ["physical"], None)
+# DE: Type M (EN P)
+s("petrify", ("Petrify", 22, "ssp"), ("Versteinern", 133, "sg-de"), "manipulation", "M", "LOS", None, "S", -2, ["physical"], None)
 
 # Forbidden Arcana new spells (FA p.49-51 / VK p.49-51; FA p.186 / VK p.180 reprint Alter
 # Ballistics).
@@ -302,6 +306,79 @@ s("blood-whip", ("Blood Whip", 129, "fa"), ("Blutpeitsche", 125, "vk"), "manipul
 s("blood-blade", ("Blood Blade", 129, "fa"), ("Blutklinge", 124, "vk"), "manipulation", "P", "T", None, "S", -1, ["blood", "physical"], None)
 # DE: no Damaging keyword (EN Blood, Physical, Damaging)
 s("viscera-web", ("Viscera Web", 129, "fa"), ("Eingeweidenetz", 125, "vk"), "manipulation", "P", "LOS", None, "S", 4, ["blood", "physical"], None)
+
+# Shadow Spells p.16-22 / Schattenzauber p.16-22. Range S = the caster only. SSP reprints Pulse
+# with drain F - 4; SZ leaves it out, so SG-DE's F + 3 above stays. EN prints no Area keyword
+# on area Combat spells and no keywords on Illusion spells (DE does).
+s("chill", ("Chill", 16, "ssp"), ("Kühlen", 19, "sz"), "combat", "P", "LOS", "S", "I", -1, ["direct"], None)
+s("frigid", ("Frigid", 16, "ssp"), ("Vereisen", 19, "sz"), "combat", "P", "LOS (A)", "S", "I", 1, ["direct", "area"], None)
+s("flame-burst", ("Flame Burst", 16, "ssp"), ("Flammenstoß", 19, "sz"), "combat", "P", "S (A)", "P", "S", 1, ["direct", "elemental", "area"], None)
+# DE: Type M (EN P)
+s("magebolt", ("Magebolt", 17, "ssp"), ("Magierblitz", 19, "sz"), "combat", "M", "LOS", "P", "I", -4, ["direct"], None)
+# DE: range LOS (A), duration Special (EN T, I). Elements: acid, cold, electricity, fire,
+# pollution, radiation, water.
+s("element-grenade", ("[Element] Grenade", 17, "ssp"), ("[Element]-Granate", 18, "sz"), "combat", "P", "LOS (A)", "P", "Special", -1, ["indirect", "elemental", "area"], "detail")
+s("sunbeam", ("Sunbeam", 17, "ssp"), ("Sonnenstrahl", 19, "sz"), "combat", "P", "LOS", "P", "I", -1, ["indirect"], None)
+
+# DE: range T, Active, Directional (EN LOS, Passive, Psychic)
+s("passenger", ("Passenger", 18, "ssp"), ("Huckepack", 22, "sz"), "detection", "M", "T", None, "I", -1, ["active", "directional"], None)
+# DE: range T, Active (EN LOS (A), Passive)
+s("recorded-room", ("Recorded Room", 18, "ssp"), ("Raum-Hologramm", 22, "sz"), "detection", "P", "T", None, "S", 0, ["active", "area"], None)
+s("secret-handshake", ("Secret Handshake", 18, "ssp"), ("Geheimer Handschlag", 21, "sz"), "detection", "M", "T", None, "S", -4, ["active", "area"], None)
+# DE: Psychic (EN Area)
+s("broadcast", ("Broadcast", 18, "ssp"), ("Ausstrahlung", 21, "sz"), "detection", "M", "T", None, "S", 1, ["active", "psychic"], None)
+s("sending", ("Sending", 18, "ssp"), ("Senden", 21, "sz"), "detection", "M", "T", None, "S", 2, ["active", "psychic", "extended area"], None)
+s("sense-link", ("[Sense] Link", 18, "ssp"), ("[Sinnes]-Verbindung", 22, "sz"), "detection", "M", "T", None, "S", -2, ["passive", "psychic"], "detail")
+
+# DE: duration Special (EN I)
+s("convert-blood-to-ichor", ("Convert Blood to Ichor", 18, "ssp"), ("Blut der Götter", 16, "sz"), "health", "P", "T", None, "Special", 0, ["essence", "negative"], None)
+s("decontamination", ("Decontamination", 18, "ssp"), ("Dekontamination", 17, "sz"), "health", "M", "T", None, "P", -4, [], None)
+s("dehydrate", ("Dehydrate", 18, "ssp"), ("Dehydrieren", 17, "sz"), "health", "P", "T", None, "S", -4, ["negative"], None)
+s("ghoulish-strength", ("Ghoulish Strength", 19, "ssp"), ("Ghulische Stärke", 17, "sz"), "health", "P", "T", None, "S", -4, ["essence"], None)
+s("healthy-glow", ("Healthy Glow", 19, "ssp"), ("Frischzellenkur", 17, "sz"), "health", "P", "T", None, "P", -2, [], None)
+# SZ prints it under Combat spells, after the heading; a Health spell by its text and in EN.
+s("hydrate", ("Hydrate", 19, "ssp"), ("Wasserzufuhr", 18, "sz"), "health", "P", "T", None, "P", -4, [], None)
+s("inflict-disease", ("Inflict Disease", 19, "ssp"), ("Krankheit hervorrufen", 17, "sz"), "health", "M", "T", None, "P", -3, ["negative", "essence"], None)
+s("nauseate", ("Nauseate", 19, "ssp"), ("Übelkeit hervorrufen", 17, "sz"), "health", "M", "T", None, "I", -2, ["negative"], None)
+s("alleviate-nausea", ("Alleviate Nausea", 19, "ssp"), ("Übelkeit lindern", 17, "sz"), "health", "M", "T", None, "S", -4, [], None)
+s("personal-warmth", ("Personal Warmth", 19, "ssp"), ("Aufwärmen", 16, "sz"), "health", "M", "LOS", None, "S", -4, [], None)
+s("rot", ("Rot", 20, "ssp"), ("Verfaulen", 18, "sz"), "health", "P", "T", None, "I", 0, ["essence", "negative"], None)
+s("vampiric-speed", ("Vampiric Speed", 20, "ssp"), ("Vampirische Geschwindigkeit", 18, "sz"), "health", "P", "S (A)", None, "S", -2, ["essence"], None)
+
+s("false-impression", ("False Impression", 20, "ssp"), ("Falscher Eindruck", 18, "sz"), "illusion", "M", "LOS", None, "S", -4, ["realistic", "single-sense"], None)
+s("manascape", ("Manascape", 20, "ssp"), ("Manalandschaft", 18, "sz"), "illusion", "M", "LOS (A)", None, "S", -2, ["realistic", "single-sense", "area"], None)
+# Only works for a caster with HMHVV; the text does not forbid learning it.
+s("vampiric-stealth", ("Vampiric Stealth", 20, "ssp"), ("Vampirische Heimlichkeit", 18, "sz"), "illusion", "M", "S", None, "S", -3, ["realistic", "single-sense"], None)
+
+s("air-filter", ("Air Filter", 20, "ssp"), ("Luftfilter", 21, "sz"), "manipulation", "M", "LOS", None, "S", -6, ["physical"], None)
+s("alter-memory", ("Alter Memory", 20, "ssp"), ("Falsche Erinnerung", 20, "sz"), "manipulation", "M", "LOS", None, "P", 1, ["mental"], None)
+# DE: Environmental, Area (EN Physical)
+s("alter-temperature", ("Alter Temperature", 20, "ssp"), ("Temperatur ändern", 21, "sz"), "manipulation", "P", "LOS (A)", None, "S", -3, ["environmental", "area"], None)
+# DE: Physical (EN Mental)
+s("astral-armor", ("Astral Armor", 21, "ssp"), ("Astralpanzerung", 20, "sz"), "manipulation", "M", "LOS", None, "S", -2, ["physical"], None)
+s("control-emotions", ("Control Emotions", 21, "ssp"), ("Gefühle beherrschen", 20, "sz"), "manipulation", "M", "LOS", None, "S", -1, ["mental"], None)
+s("mob-mood", ("Mob Mood", 21, "ssp"), ("Mob-Laune", 20, "sz"), "manipulation", "M", "LOS (A)", None, "S", 1, ["mental", "area"], None)
+s("evaporate", ("Evaporate", 21, "ssp"), ("Verdampfen", 21, "sz"), "manipulation", "M", "LOS", None, "S", -4, ["physical"], None)
+s("looking-glass", ("Looking Glass", 21, "ssp"), ("Einwegspiegel", 20, "sz"), "manipulation", "P", "T", None, "S", -3, ["physical"], None)
+# DE: Environmental, Area (EN Physical, Environmental), also Napalm Wall
+s("insulate", ("Insulate", 21, "ssp"), ("Isolierung", 21, "sz"), "manipulation", "P", "LOS (A)", None, "S", -2, ["environmental", "area"], None)
+s("napalm-wall", ("Napalm Wall", 21, "ssp"), ("Napalmwand", 21, "sz"), "manipulation", "P", "LOS (A)", None, "S", 0, ["environmental", "area"], None)
+# DE: Environmental (EN Physical), also Radiation Barrier
+s("radiation-shield", ("Radiation Shield", 22, "ssp"), ("Strahlenschild", 21, "sz"), "manipulation", "P", "LOS", None, "S", -4, ["environmental"], None)
+s("radiation-barrier", ("Radiation Barrier", 22, "ssp"), ("Strahlenbarriere", 21, "sz"), "manipulation", "P", "LOS (A)", None, "S", -2, ["environmental", "area"], None)
+
+# Hard Targets p.191-192 / Harte Ziele p.184-185. EN names no keywords.
+s("catch", ("Catch", 191, "ht"), ("Greifer", 184, "hz"), "manipulation", "P", "LOS", None, "I", -2, ["physical"], None)
+s("conceal-scent", ("Conceal Scent", 191, "ht"), ("Geruch verbergen", 184, "hz"), "manipulation", "P", "T", None, "S", -3, ["physical"], None)
+s("snakeblood", ("Snakeblood", 192, "ht"), ("Schlangenblut", 184, "hz"), "manipulation", "P", "T", None, "S", -2, ["physical"], None)
+s("recharge-potency", ("Recharge Potency", 192, "ht"), ("Wirksamkeit aufladen", 185, "hz"), "manipulation", "M", "T", None, "P", 1, ["physical"], None)
+# Category and keyword from HZ (EN gives none).
+s("manablade", ("Manablade", 192, "ht"), ("Manaklinge", 185, "hz"), "combat", "M", "Special", "P", "S", -2, ["indirect"], None)
+s("powerblade", ("Powerblade", 192, "ht"), ("Energieklinge", 185, "hz"), "combat", "P", "Special", "P", "S", -2, ["indirect"], None)
+
+# Better Than Bad p.158 / Schattenhelden p.164.
+s("astral-disruption", ("Astral Disruption", 158, "btb"), ("Astrale Störung", 164, "sh"), "manipulation", "M", "LOS", None, "S", -2, ["mana"], None)
+s("mass-astral-disruption", ("Mass Astral Disruption", 158, "btb"), ("Astrales Störfeld", 164, "sh"), "manipulation", "M", "LOS (A)", None, "S", 0, ["mana", "area"], None)
 
 R = []
 # needs = the metamagic (or ritual) SG-DE / VK name as prerequisite ("Voraussetzung"; SG
@@ -372,11 +449,21 @@ r("blood-oath", ("Blood Oath", 130, "fa"), ("Bluteid", 127, "vk"), ["material li
 r("death-curse", ("Death Curse", 130, "fa"), ("Todesfluch", 127, "vk"), ["material link"], "sacrifice")
 r("guardian-bond", ("Guardian Bond", 131, "fa"), ("Schutzbande", 127, "vk"), ["material link"], "sacrifice")
 
-assert len(S) == 231 and len({x[0] for x in S}) == 231
-assert len(R) == 53 and len({x[0] for x in R}) == 53
+# Shadow Spells p.22 / Schattenzauber p.22.
+r("decrystalize", ("Decrystalize", 22, "ssp"), ("Dekristallisieren", 22, "sz"), ["material link", "spotter"])
+r("mana-flow", ("Mana Flow", 22, "ssp"), ("Manafluss", 22, "sz"), ["anchored"])
+r("mana-ebb", ("Mana Ebb", 22, "ssp"), ("Manablase", 22, "sz"), ["anchored"])
+# Hard Targets p.129, p.131 / Harte Ziele p.124, p.126.
+r("corps-cadavre", ("Corps Cadavre", 129, "ht"), ("Wiedergänger", 124, "hz"), ["minion"])
+r("zombie", ("Zombie", 131, "ht"), ("Zombie", 126, "hz"), ["minion"])
+
+assert len(S) == 278 and len({x[0] for x in S}) == 278
+assert len(R) == 58 and len({x[0] for x in R}) == 58
 
 spells = ["# Spells (Core p.283-294, GRW p.281-294; Street Grimoire p.102-119, SG-DE p.108-139;\n"
-          "# Forbidden Arcana p.49-51, p.125-129, VK p.49-51, p.122-126).\n"
+          "# Forbidden Arcana p.49-51, p.125-129, VK p.49-51, p.122-126; Shadow Spells and\n"
+          "# Schattenzauber p.16-22; Hard Targets p.191-192, HZ p.184-185; Better Than Bad p.158,\n"
+          "# SH p.164).\n"
           "# A spell with a `version` is learned once per version (Core p.287-288 / GRW p.281,\n"
           "# p.293; SG per spell): `attribute` = one per Physical or Mental attribute, `detail` =\n"
           "# one per named target (life form, object, element, ...)."]
@@ -389,7 +476,8 @@ for x in S:
         lines.append(f"requires = {REQUIRES[x[0]]}")
     spells.append("\n".join(lines))
 rituals = ["# Rituals (Core p.297-298, GRW p.296-297; Street Grimoire p.122-137, SG-DE p.142-160;\n"
-           "# Forbidden Arcana p.52, p.130-131, VK p.52, p.126-127).\n"
+           "# Forbidden Arcana p.52, p.130-131, VK p.52, p.126-127; Shadow Spells and Schattenzauber\n"
+           "# p.22; Hard Targets p.129, p.131, HZ p.124, p.126).\n"
            "# A ritual with a `version` is learned once per version: `spirit` = one per spirit type,\n"
            "# whose id the pick's `detail` holds."]
 # Adept keyword (SG-DE p.142): only adepts and mystic adepts learn it (ruling, user 2026-12-22).
