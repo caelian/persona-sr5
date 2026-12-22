@@ -34,9 +34,9 @@ use persona_sr5_core::character::{
 };
 use persona_sr5_core::rules::{
     AdeptPower, Attribute, AttributeKind, CORE_BOOK, DrakeAttack, Effect, Limit, MatrixAttribute,
-    MatrixTest, MentorKind, PowerChoice, Quality, QualityKind, Rules, Skill, SkillCategory,
-    SpellCategory, SpellVersion, Test, chooses_group, chooses_limit, chooses_matrix_action,
-    chooses_skill, chooses_spirit,
+    MatrixTest, MentorKind, PowerChoice, PriorityRow, Quality, QualityKind, Rules, Skill,
+    SkillCategory, SpellCategory, SpellVersion, Test, chooses_group, chooses_limit,
+    chooses_matrix_action, chooses_skill, chooses_spirit,
 };
 
 mod attributes;
@@ -49,6 +49,7 @@ mod overview;
 mod panel;
 mod qualities;
 mod resonance;
+mod rules_tab;
 mod settings;
 mod skills;
 mod widgets;
@@ -63,6 +64,7 @@ use overview::*;
 use panel::*;
 use qualities::*;
 use resonance::*;
+use rules_tab::*;
 use settings::*;
 use skills::*;
 use widgets::*;
@@ -104,6 +106,7 @@ enum Tab {
     Magic,
     Resonance,
     Drake,
+    Rules,
 }
 
 impl Persona {
@@ -389,6 +392,7 @@ fn shown_tabs(rules: &Rules, character: &Character) -> Vec<Tab> {
     if character.drake(rules).is_some() {
         shown.push(Tab::Drake);
     }
+    shown.push(Tab::Rules);
     shown
 }
 
@@ -465,12 +469,13 @@ impl Render for Persona {
                     Tab::Magic => magic(rules, character, cx).into_any_element(),
                     Tab::Resonance => resonance(rules, character, cx).into_any_element(),
                     Tab::Drake => drake(rules, character, cx).into_any_element(),
+                    Tab::Rules => rules_tab(rules, character, cx).into_any_element(),
                 }
             }
         };
         let page = div().id("body").size_full().p_4().child(body);
-        // The Overview wraps to the width there is; the other tabs' rows scroll sideways.
-        let page = if self.tab == Tab::Overview {
+        // Scrolling sideways would push the start page's hint up from the middle.
+        let page = if self.character.is_none() {
             page.overflow_y_scrollbar().into_any_element()
         } else {
             page.overflow_scrollbar().into_any_element()

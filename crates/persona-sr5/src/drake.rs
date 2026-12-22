@@ -294,7 +294,10 @@ fn dracoform(rules: &Rules, character: &Character, element: &str, cx: &App) -> D
             list = list.item(name(&power.id), value, 3);
         }
     }
-    section.gap_4().child(list).child(stats(rules, &form))
+    section
+        .gap_4()
+        .child(list)
+        .child(stats(rules, &form, cx).w(px(420.0)))
 }
 
 #[cfg(test)]

@@ -26,29 +26,36 @@ pub(super) fn overview(
         .filter(|m| every_method || *m == PRIORITY)
         .map(|m| (m.to_string(), rules_action(move |r, c| set_method(r, c, m))))
         .collect();
-    let mut basics = DescriptionList::new()
-        .columns(1)
-        .item("Name", Input::new(name).into_any_element(), 1)
-        .item(
+    let narrow = |menu: AnyElement| cell(220.0).child(menu);
+    let mut basics = div()
+        .v_flex()
+        .gap_2()
+        .child(heading("Character", cx))
+        .child(field("Name", Input::new(name), cx))
+        .child(field(
             "Metatype",
-            select(
+            narrow(select(
                 "metatype",
                 display_name(rules, "metatypes", &character.metatype),
                 metatypes,
                 cx,
                 |_, c, id| c.metatype = id,
-            ),
-            1,
-        )
-        .item("Magic type", magic_type_menu(rules, character, cx), 1);
+            )),
+            cx,
+        ))
+        .child(field(
+            "Magic type",
+            narrow(magic_type_menu(rules, character, cx)),
+            cx,
+        ));
     if let Some(menu) = dracomorphosis_menu(rules, character, cx) {
-        basics = basics.item("Drake", menu, 1);
+        basics = basics.child(field("Drake", narrow(menu), cx));
     }
-    basics = basics.item(
+    basics = basics.child(field(
         "Creation method",
-        menu("method", method.into(), methods, cx),
-        1,
-    );
+        narrow(menu("method", method.into(), methods, cx)),
+        cx,
+    ));
     // Point-buy has neither play levels nor priorities.
     if let Some(priorities) = priorities {
         let levels = [Level::Street, Level::Standard, Level::Prime]
@@ -61,60 +68,130 @@ pub(super) fn overview(
             cx,
             |_, c, l| *creation_parts(&mut c.creation).0 = (l != Level::Standard).then_some(l),
         );
-        let fields: [(&str, PriorityField); 5] = [
-            ("Metatype", |p| &mut p.metatype),
-            ("Attributes", |p| &mut p.attributes),
-            ("Magic", |p| &mut p.magic),
-            ("Skills", |p| &mut p.skills),
-            ("Resources", |p| &mut p.resources),
-        ];
-        let mut row = div().h_flex().gap_2();
-        for (label, field) in fields {
-            let mut copy = priorities;
-            let current = *field(&mut copy);
-            let letters = LETTERS
-                .map(|letter| {
-                    let action = rules_action(move |r, c| set_priority(r, c, field, letter));
-                    (format!("{letter:?}"), action)
-                })
-                .to_vec();
-            row = row.child(label).child(menu(
-                format!("priority-{label}"),
-                format!("{current:?}"),
-                letters,
-                cx,
-            ));
-        }
         basics = basics
-            .item("Play level", level, 1)
-            .item("Priorities", row.into_any_element(), 1);
+            .child(field("Play level", narrow(level), cx))
+            .child(heading("Priorities", cx).mt_4())
+            .children(
+                PRIORITY_COLUMNS
+                    .map(|column| priority_row(rules, character, priorities, column, cx)),
+            );
     }
-    let mut page = div().v_flex().gap_4().child(basics);
-    if !rules.options.is_empty() {
-        page = page.child(
-            div()
-                .v_flex()
-                .gap_1()
-                .child(heading("Rules", cx))
-                .child(rule_options(rules, character, cx)),
-        );
-    }
-    page = page.children(allowed_books(rules, character, cx));
-    if character.check(rules).is_empty() {
-        page.child(stats(rules, character))
+    let values = if character.check(rules).is_empty() {
+        stats(rules, character, cx)
     } else {
-        page.child(
-            div()
-                .v_flex()
-                .gap_1()
-                .child(heading("Derived values", cx))
-                .child(HIDDEN_BY_ERRORS),
-        )
+        div()
+            .v_flex()
+            .gap_1()
+            .child(heading("Derived values", cx))
+            .child(HIDDEN_BY_ERRORS)
+    };
+    columns(basics, values)
+}
+
+/// A priority column's title, its letter, and what a letter gives the character.
+type PriorityColumn = (
+    &'static str,
+    PriorityField,
+    fn(&Rules, &Character, &PriorityRow) -> String,
+);
+
+const PRIORITY_COLUMNS: [PriorityColumn; 5] = [
+    ("Metatype", |p| &mut p.metatype, metatype_gives),
+    (
+        "Attributes",
+        |p| &mut p.attributes,
+        |_, _, row| counted(row.attribute_points, "point"),
+    ),
+    ("Magic", |p| &mut p.magic, magic_gives),
+    (
+        "Skills",
+        |p| &mut p.skills,
+        |_, _, row| {
+            let groups = counted(row.skill_group_points, "group point");
+            format!("{}, {groups}", counted(row.skill_points, "skill point"))
+        },
+    ),
+    // shortcut: the priority table has no nuyen yet, show it once stage 9 (gear) adds it.
+    (
+        "Resources",
+        |p| &mut p.resources,
+        |_, _, _| "Nuyen follows with gear".into(),
+    ),
+];
+
+/// A column's letter menu and what the chosen letter gives; the menu says it for each letter.
+fn priority_row(
+    rules: &Rules,
+    character: &Character,
+    mut priorities: Priorities,
+    (label, letter_of, gives): PriorityColumn,
+    cx: &mut Context<Persona>,
+) -> Div {
+    let gives = |letter: Priority| {
+        let row = rules.priority.get(&letter);
+        row.map_or(String::new(), |row| gives(rules, character, row))
+    };
+    let current = *letter_of(&mut priorities);
+    let letters = LETTERS
+        .map(|letter| {
+            let action = rules_action(move |r, c| set_priority(r, c, letter_of, letter));
+            (format!("{letter:?}: {}", gives(letter)), action)
+        })
+        .to_vec();
+    let id = format!("priority-{label}");
+    let choice = div()
+        .h_flex()
+        .gap_3()
+        .child(cell(52.0).child(menu(id, format!("{current:?}"), letters, cx)))
+        .child(div().flex_1().min_w_0().child(gives(current)));
+    field(label, choice, cx)
+}
+
+fn metatype_gives(rules: &Rules, character: &Character, row: &PriorityRow) -> String {
+    let id = &character.metatype;
+    let metatype = display_name(rules, "metatypes", id);
+    match row.special_attribute_points.get(id) {
+        Some(&points) => format!("{metatype}, {}", counted(points, "special point")),
+        None => format!("Not available for {metatype}"),
     }
 }
 
+fn magic_gives(rules: &Rules, character: &Character, row: &PriorityRow) -> String {
+    let Some(magic) = &character.magic else {
+        return "Nothing without a magic type".into();
+    };
+    let kind = rules.magic_types.iter().find(|t| t.id == magic.kind);
+    let (Some(kind), Some(option)) = (kind, row.magic.get(&magic.kind)) else {
+        let name = display_name(rules, "magic-types", &magic.kind);
+        return format!("Not available for {name}");
+    };
+    let mut gives = vec![format!("{:?} {}", kind.attribute, option.rating)];
+    for (choice, noun) in [
+        (&option.free_skills, "skill"),
+        (&option.free_skill_groups, "skill group"),
+    ] {
+        if let Some(choice) = choice {
+            let count = counted(choice.count.into(), noun);
+            gives.push(format!("{count} at {}", choice.rating));
+        }
+    }
+    for (count, noun) in [
+        (option.spells, "spell"),
+        (option.complex_forms, "complex form"),
+    ] {
+        if count > 0 {
+            gives.push(counted(count, noun));
+        }
+    }
+    gives.join(", ")
+}
+
+fn counted(count: u16, noun: &str) -> String {
+    format!("{count} {noun}{}", if count == 1 { "" } else { "s" })
+}
+
 /// The derived values and test pools of the character, or of its dracoform.
-pub(super) fn stats(rules: &Rules, character: &Character) -> DescriptionList {
+pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
     let d = character.derived(rules);
     let test = |t| {
         let pool = character.test_pool(rules, t);
@@ -140,46 +217,29 @@ pub(super) fn stats(rules: &Rules, character: &Character) -> DescriptionList {
         })
         .collect::<Vec<_>>()
         .join("; ");
-    let situational = if situational.is_empty() {
-        "none".into()
-    } else {
-        situational
-    };
-    let mut stats = DescriptionList::new()
-        .columns(3)
-        .item("Initiative", initiative(&d.initiative), 1)
-        .item("Astral initiative", initiative(&d.astral_initiative), 1)
-        .item("Overflow", d.overflow.to_string(), 1)
-        .item("Physical limit", d.physical_limit.to_string(), 1)
-        .item("Mental limit", d.mental_limit.to_string(), 1)
-        .item("Social limit", d.social_limit.to_string(), 1)
-        .item("Physical monitor", d.physical_monitor.to_string(), 1)
-        .item("Stun monitor", d.stun_monitor.to_string(), 1)
-        .item("Composure", test(Test::Composure), 1)
-        .item("Judge Intentions", test(Test::JudgeIntentions), 1)
-        .item("Memory", test(Test::Memory), 1)
-        .item("Damage Resistance", test(Test::DamageResistance), 1)
-        .item("Toxin Resistance", test(Test::ToxinResistance), 1)
-        .item("Surprise (3)", test(Test::Surprise), 1);
-    if character.qualities.iter().any(|q| q.id == "unsteady-hands") {
-        stats = stats.item("Unsteady Hands (4)", test(Test::UnsteadyHands), 1);
-    }
-    if let Some(t) = character.mentor_test(rules) {
-        let label = t
-            .threshold
-            .map_or("Mentor".to_owned(), |n| format!("Mentor ({n})"));
-        stats = stats.item(label, test(Test::Mentor), 1);
-    }
+    let mut combat = vec![
+        ("Initiative", initiative(&d.initiative)),
+        ("Astral initiative", initiative(&d.astral_initiative)),
+        (
+            "Physical / stun monitor",
+            format!("{} / {}", d.physical_monitor, d.stun_monitor),
+        ),
+        ("Overflow", d.overflow.to_string()),
+        ("Wound modifier", wounds),
+        ("Damage Resistance", test(Test::DamageResistance)),
+        ("Toxin Resistance", test(Test::ToxinResistance)),
+        ("Surprise (3)", test(Test::Surprise)),
+    ];
     // An adept's tradition gives no spellcasting Drain.
     if character.follows_tradition(rules) && character.tradition(rules).is_some() {
-        stats = stats.item("Drain", test(Test::Drain), 1);
+        combat.push(("Drain", test(Test::Drain)));
     }
     if character
         .magic
         .as_ref()
         .is_some_and(|m| matches!(m.kind.as_str(), ADEPT | MYSTIC_ADEPT))
     {
-        stats = stats.item("Adept Drain", test(Test::AdeptDrain), 1);
+        combat.push(("Adept Drain", test(Test::AdeptDrain)));
     }
     let mut armor = d.armor.to_string();
     if d.hardened_armor > 0 {
@@ -188,93 +248,63 @@ pub(super) fn stats(rules: &Rules, character: &Character) -> DescriptionList {
     if d.hardened_mystic_armor > 0 {
         armor += &format!("; {} hardened mystic", d.hardened_mystic_armor);
     }
-    stats
-        .item("Lift / carry", format!("{} / {} kg", d.lift, d.carry), 1)
-        .item("Walk / run", format!("{} / {} m", d.walk, d.run), 1)
-        .item("Armor", armor, 1)
-        .item("Reach", d.reach.to_string(), 1)
-        .item(
-            "Biofeedback filtering",
-            d.biofeedback_filtering.to_string(),
-            1,
-        )
-        .item("Wound modifier", wounds, 1)
-        .item("Notoriety", d.notoriety.to_string(), 1)
-        .item("Situational dice", situational, 3)
+    let limits = vec![
+        ("Physical", d.physical_limit.to_string()),
+        ("Mental", d.mental_limit.to_string()),
+        ("Social", d.social_limit.to_string()),
+    ];
+    let mut tests = vec![
+        ("Composure", test(Test::Composure)),
+        ("Judge Intentions", test(Test::JudgeIntentions)),
+        ("Memory", test(Test::Memory)),
+    ];
+    if character.qualities.iter().any(|q| q.id == "unsteady-hands") {
+        tests.push(("Unsteady Hands (4)", test(Test::UnsteadyHands)));
+    }
+    let mentor;
+    if let Some(t) = character.mentor_test(rules) {
+        mentor = t
+            .threshold
+            .map_or("Mentor".to_owned(), |n| format!("Mentor ({n})"));
+        tests.push((&mentor, test(Test::Mentor)));
+    }
+    tests.push(("Lift / carry", format!("{} / {} kg", d.lift, d.carry)));
+    tests.push(("Walk / run", format!("{} / {} m", d.walk, d.run)));
+    // What most characters have none of is listed only when there is some.
+    let some = |(_, value): &(&str, String)| !matches!(&**value, "" | "0");
+    let biofeedback = d.biofeedback_filtering.to_string();
+    let extras = [
+        ("Armor", armor),
+        ("Reach", d.reach.to_string()),
+        ("Biofeedback filtering", biofeedback),
+    ];
+    combat.extend(extras.into_iter().filter(some));
+    let extras = [
+        ("Notoriety", d.notoriety.to_string()),
+        ("Situational dice", situational),
+    ];
+    tests.extend(extras.into_iter().filter(some));
+    let sections = [
+        ("Combat", combat),
+        ("Limits", limits),
+        ("Tests and movement", tests),
+    ];
+    div()
+        .v_flex()
+        .gap_5()
+        .text_sm()
+        .children(sections.map(|(title, lines)| {
+            div()
+                .v_flex()
+                .child(heading(title, cx).text_base())
+                .children(
+                    lines
+                        .into_iter()
+                        .map(|(label, value)| line(label.into(), value, false, cx)),
+                )
+        }))
 }
 
-/// One select per rule option; "As written" removes the character's choice.
-fn rule_options(
-    rules: &Rules,
-    character: &Character,
-    cx: &mut Context<Persona>,
-) -> DescriptionList {
-    let mut list = DescriptionList::new().columns(1);
-    for option in &rules.options {
-        let text = rules.text("en", "options", &option.id);
-        let choice_name = |choice: &str| {
-            text.and_then(|t| t.choices.get(choice))
-                .map_or(choice.to_string(), Clone::clone)
-        };
-        let mut choices = vec![(AS_WRITTEN.to_string(), None)];
-        choices.extend(
-            option
-                .choices
-                .iter()
-                .map(|c| (choice_name(&c.id), Some(c.id.clone()))),
-        );
-        let current = character
-            .rules
-            .choices
-            .get(&option.id)
-            .map_or(AS_WRITTEN.to_string(), |c| choice_name(c));
-        let id = option.id.clone();
-        list = list.item(
-            display_name(rules, "options", &id),
-            select(
-                format!("option-{id}"),
-                current,
-                choices,
-                cx,
-                move |_, c, choice| {
-                    match choice {
-                        Some(choice) => c.rules.choices.insert(id.clone(), choice),
-                        None => c.rules.choices.remove(&id),
-                    };
-                },
-            ),
-            1,
-        );
-    }
-    list
-}
-
-/// One checkbox per original book besides Core; translations follow their original.
-fn allowed_books(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Option<Div> {
-    let books: Vec<_> = rules
-        .books
-        .iter()
-        .filter(|b| b.translation_of.is_none() && b.id != CORE_BOOK)
-        .collect();
-    if books.is_empty() {
-        return None;
-    }
-    let mut section = div().v_flex().gap_1().child(heading("Allowed books", cx));
-    for book in books {
-        let id = book.id.clone();
-        let on = character.rules.books.contains(&id);
-        let toggle = checkbox(format!("book-{id}"), on, cx, move |c, on| {
-            c.rules.books.retain(|b| *b != id);
-            if on {
-                c.rules.books.push(id.clone());
-            }
-        });
-        section = section.child(toggle.label(book.name.clone()));
-    }
-    Some(section)
-}
-
-const AS_WRITTEN: &str = "As written";
 const POINT_BUY: &str = "Point-buy";
 const PRIORITY: &str = "Priority";
 const SUM_TO_TEN: &str = "Sum to Ten";
@@ -358,4 +388,47 @@ pub(super) fn set_priority(
             m.free_skills.clear();
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn letters_say_what_they_give() {
+        let (rules, mut c) = rules_and_human();
+        let gives = |c: &Character, letter: Priority| {
+            PRIORITY_COLUMNS.map(|(_, _, gives)| gives(&rules, c, &rules.priority[&letter]))
+        };
+        let [metatype, attributes, magic, skills, _] = gives(&c, Priority::A);
+        assert_eq!(metatype, "Human, 9 special points");
+        assert_eq!(attributes, "24 points");
+        assert_eq!(magic, "Nothing without a magic type");
+        assert_eq!(skills, "46 skill points, 10 group points");
+
+        c.metatype = "dwarf".into();
+        assert_eq!(gives(&c, Priority::C)[0], "Dwarf, 1 special point");
+        assert_eq!(gives(&c, Priority::E)[0], "Not available for Dwarf");
+
+        for (kind, letter, expected) in [
+            ("magician", Priority::A, "Magic 6, 2 skills at 5, 10 spells"),
+            (
+                "aspected-magician",
+                Priority::B,
+                "Magic 5, 1 skill group at 4",
+            ),
+            (
+                "technomancer",
+                Priority::C,
+                "Resonance 3, 3 skills at 2, 3 complex forms",
+            ),
+            ("magician", Priority::E, "Not available for Magician"),
+        ] {
+            c.magic = Some(Magic {
+                kind: kind.into(),
+                ..Magic::default()
+            });
+            assert_eq!(gives(&c, letter)[2], expected);
+        }
+    }
 }

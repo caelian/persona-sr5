@@ -37,7 +37,7 @@ pub(super) fn problems(rules: &Rules, character: &Character, shown: &[Tab]) -> V
 
 /// What core messages start with, and the tab they are about; the rest is on the Overview.
 // shortcut: reads the English message text, give core problems a typed area once messages are translated.
-const SUBJECTS: [(&str, Tab); 33] = [
+const SUBJECTS: [(&str, Tab); 37] = [
     ("attribute", Tab::Attributes),
     ("special attribute", Tab::Attributes),
     ("only one physical or mental attribute", Tab::Attributes),
@@ -71,6 +71,10 @@ const SUBJECTS: [(&str, Tab); 33] = [
     ("ritual", Tab::Magic),
     ("tradition", Tab::Magic),
     ("mentor", Tab::Magic),
+    ("book", Tab::Rules),
+    ("ruleset", Tab::Rules),
+    ("option", Tab::Rules),
+    ("choice", Tab::Rules),
 ];
 
 /// Messages that name their subject later on.
@@ -286,22 +290,6 @@ fn points(rules: &Rules, character: &Character, cx: &App) -> Div {
     section
 }
 
-fn line(label: String, value: String, bad: bool, cx: &App) -> Div {
-    let theme = cx.theme();
-    let mut value = div().child(value);
-    if bad {
-        value = value.text_color(theme.danger).font_semibold();
-    }
-    div()
-        .h_flex()
-        .justify_between()
-        .py_1()
-        .border_b_1()
-        .border_color(theme.border)
-        .child(div().text_color(theme.muted_foreground).child(label))
-        .child(value)
-}
-
 /// The problems, errors first; a click opens the tab each is on.
 fn to_fix(problems: Vec<Problem>, cx: &mut Context<Persona>) -> Div {
     let section = div().v_flex().gap_1().child(heading("To fix", cx));
@@ -358,7 +346,7 @@ fn capitalized(text: &str) -> String {
 mod tests {
     use super::*;
 
-    const ALL: [Tab; 8] = [
+    const ALL: [Tab; 9] = [
         Tab::Overview,
         Tab::Attributes,
         Tab::Skills,
@@ -367,6 +355,7 @@ mod tests {
         Tab::Magic,
         Tab::Resonance,
         Tab::Drake,
+        Tab::Rules,
     ];
 
     /// The tabs of the problems the character has after `edit`.
@@ -396,6 +385,12 @@ mod tests {
         assert_tab(|_| (), "Body: missing", Tab::Attributes);
         assert_tab(natural, "no native language", Tab::Skills);
         assert_tab(natural, "Karma:", Tab::Overview);
+        let book = |c: &mut Character| c.rules.books.push("x".into());
+        assert_tab(book, "unknown book", Tab::Rules);
+        let option = |c: &mut Character| {
+            c.rules.choices.insert("x".into(), "y".into());
+        };
+        assert_tab(option, "unknown option", Tab::Rules);
         let above = |c: &mut Character| {
             natural(c);
             c.attributes.insert(Attribute::Logic, 9);

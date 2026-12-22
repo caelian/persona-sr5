@@ -43,6 +43,54 @@ pub(super) fn heading(text: impl Into<SharedString>, cx: &App) -> Div {
 /// Stands in for values that assume valid references.
 pub(super) const HIDDEN_BY_ERRORS: &str = "Shown once the errors under \"To fix\" are fixed.";
 
+/// A form row: the muted label, then its control.
+pub(super) fn field(label: impl Into<SharedString>, control: impl IntoElement, cx: &App) -> Div {
+    let label = cell(160.0)
+        .flex_none()
+        .text_color(cx.theme().muted_foreground)
+        .child(label.into());
+    div()
+        .h_flex()
+        .gap_3()
+        .text_sm()
+        .child(label)
+        .child(div().flex_1().min_w_0().child(control))
+}
+
+/// A page of two columns that fit beside the panel in the default window.
+pub(super) fn columns(left: Div, right: Div) -> Div {
+    div()
+        .h_flex()
+        .items_start()
+        .gap_8()
+        .child(left.flex_none().w(px(480.0)))
+        .child(right.flex_none().w(px(420.0)))
+}
+
+/// A label and its value at the ends of a ruled line.
+pub(super) fn line(label: String, value: String, bad: bool, cx: &App) -> Div {
+    let theme = cx.theme();
+    // min_w_0 lets a long value wrap.
+    let mut value = div().min_w_0().text_right().child(value);
+    if bad {
+        value = value.text_color(theme.danger).font_semibold();
+    }
+    div()
+        .h_flex()
+        .justify_between()
+        .gap_4()
+        .py_1()
+        .border_b_1()
+        .border_color(theme.border)
+        .child(
+            div()
+                .flex_none()
+                .text_color(theme.muted_foreground)
+                .child(label),
+        )
+        .child(value)
+}
+
 pub(super) fn cell(width: f32) -> Div {
     div().w(px(width))
 }
