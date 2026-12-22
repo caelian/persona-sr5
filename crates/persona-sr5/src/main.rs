@@ -1,3 +1,6 @@
+// No terminal window beside the app; debug builds keep it for panics and logs.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -526,14 +529,20 @@ fn messages(title: &str, lines: &[String], color: Hsla) -> impl IntoElement {
         .children(lines.iter().map(|line| div().child(line.clone())))
 }
 
+/// The rules folder of a shipped app or, for one in `target`, of the repository.
 fn data_dir() -> PathBuf {
-    let beside_exe = std::env::current_exe()
-        .ok()
-        .and_then(|exe| Some(exe.parent()?.join("data")));
-    match beside_exe {
-        Some(dir) if dir.is_dir() || !cfg!(debug_assertions) => dir,
-        _ => Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data"),
-    }
+    let exe = std::env::current_exe().unwrap_or_default();
+    // Without one, loading names the place it belongs.
+    find_data(&exe).unwrap_or_else(|| exe.with_file_name("data"))
+}
+
+/// The nearest `data` folder with rules in it, beside the exe or further up.
+// shortcut: the search upwards is for builds in `target`; distribution builds must only look in their own place, change it with packaging.
+fn find_data(exe: &Path) -> Option<PathBuf> {
+    exe.ancestors()
+        .skip(1)
+        .map(|folder| folder.join("data"))
+        .find(|data| data.join("books.toml").is_file())
 }
 
 fn read_character(path: &Path) -> Result<Character, String> {
@@ -648,4 +657,12 @@ fn rules_and_human() -> (Rules, Character) {
         Character::from_toml("name = \"A\"\nmetatype = \"human\"\ncreation.method = \"point-buy\"")
             .unwrap();
     (rules, c)
+}
+
+#[test]
+fn a_build_in_target_finds_the_repository_data() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).ancestors().nth(2);
+    let root = root.unwrap();
+    let exe = root.join("target/release/persona-sr5.exe");
+    assert_eq!(find_data(&exe), Some(root.join("data")));
 }
