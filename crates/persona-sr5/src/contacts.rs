@@ -45,7 +45,7 @@ pub(super) fn contacts(
                 .child(remove_button(
                     format!("contact-{i}-remove"),
                     cx,
-                    move |this, cx| {
+                    move |this, _, cx| {
                         this.contact_names.remove(i);
                         this.edit(cx, |c| {
                             c.contacts.remove(i);

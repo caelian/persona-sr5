@@ -382,6 +382,30 @@ fn drop_lost_powers(rules: &Rules, c: &mut Character) {
     }
 }
 
+/// The power's name with its choice.
+pub(super) fn power_label(rules: &Rules, pick: &PowerPick) -> String {
+    let name = |category: &str, id: &str| display_name(rules, category, id);
+    let choice = pick
+        .attribute
+        .map(|a| format!("{a:?}"))
+        .or(pick
+            .skill
+            .as_deref()
+            .map(|s| skill_label(rules, s, &pick.detail)))
+        .or(pick.limit.map(|l| format!("{l:?}")))
+        .or(pick.element.as_deref().map(|e| name("elements", e)))
+        .or(pick.detail.clone());
+    // Book names like "Improved Ability (Skill)" name the choice; the pick fills it in.
+    let power = name("adept-powers", &pick.id);
+    match choice {
+        Some(c) => {
+            let base = power.strip_suffix(')').and_then(|p| p.rsplit_once(" ("));
+            format!("{} ({c})", base.map_or(power.as_str(), |(b, _)| b))
+        }
+        None => power,
+    }
+}
+
 /// Adept powers with level steppers, Remove, and an "Add power" menu that hides
 /// choices already taken.
 fn power_list(
@@ -390,7 +414,6 @@ fn power_list(
     picks: &[PowerPick],
     cx: &mut Context<Persona>,
 ) -> Div {
-    let name = |category: &str, id: &str| display_name(rules, category, id);
     let (spent, available) = character.power_points(rules);
     let mut section = div()
         .v_flex()
@@ -401,25 +424,7 @@ fn power_list(
     let discounts = picks.iter().filter(|p| p.way).count();
     let max_discounts = character.way_discount_max();
     for (i, pick) in picks.iter().enumerate() {
-        let choice = pick
-            .attribute
-            .map(|a| format!("{a:?}"))
-            .or(pick
-                .skill
-                .as_deref()
-                .map(|s| skill_label(rules, s, &pick.detail)))
-            .or(pick.limit.map(|l| format!("{l:?}")))
-            .or(pick.element.as_deref().map(|e| name("elements", e)))
-            .or(pick.detail.clone());
-        // Book names like "Improved Ability (Skill)" name the choice; the pick fills it in.
-        let power = name("adept-powers", &pick.id);
-        let label = match choice {
-            Some(c) => {
-                let base = power.strip_suffix(')').and_then(|p| p.rsplit_once(" ("));
-                format!("{} ({c})", base.map_or(power.as_str(), |(b, _)| b))
-            }
-            None => power,
-        };
+        let label = power_label(rules, pick);
         let mut level = cell(100.0);
         match pick.level {
             // Free levels are fixed by their source; bought ones stack on a separate pick.
@@ -722,8 +727,7 @@ fn formulae(
         .gap_1()
         .child(div().font_semibold().child(title));
     for (i, f) in learned.iter().enumerate() {
-        let version = f.attribute.map(|a| format!("{a:?}")).or(f.detail.clone());
-        let label = versioned(name(&f.id), version);
+        let label = formula_label(rules, f);
         section = section.child(magic_row(label, format!("{title}-{i}"), cx, move |m| {
             list(m).remove(i);
         }));
@@ -836,6 +840,19 @@ fn versioned(name: String, version: Option<String>) -> String {
     }
 }
 
+pub(super) fn formula_label(rules: &Rules, f: &Formula) -> String {
+    let version = f.attribute.map(|a| format!("{a:?}")).or(f.detail.clone());
+    versioned(display_name(rules, "spells", &f.id), version)
+}
+
+pub(super) fn ritual_label(rules: &Rules, pick: &RitualPick) -> String {
+    let detail = match ritual_spirit(rules, pick) {
+        Some(spirit) => Some(display_name(rules, "spirits", spirit)),
+        None => pick.detail.clone(),
+    };
+    versioned(display_name(rules, "rituals", &pick.id), detail)
+}
+
 /// Adds the pick unless that version is already learned.
 fn learn<T: PartialEq>(c: &mut Character, list: fn(&mut Magic) -> &mut Vec<T>, pick: T) {
     if let Some(m) = &mut c.magic {
@@ -859,11 +876,7 @@ fn ritual_list(
         .gap_1()
         .child(div().font_semibold().child("Rituals"));
     for (i, pick) in learned.iter().enumerate() {
-        let detail = match ritual_spirit(rules, pick) {
-            Some(spirit) => Some(display_name(rules, "spirits", spirit)),
-            None => pick.detail.clone(),
-        };
-        let label = versioned(name(&pick.id), detail);
+        let label = ritual_label(rules, pick);
         section = section.child(magic_row(label, format!("ritual-{i}"), cx, move |m| {
             m.rituals.remove(i);
         }));
@@ -912,7 +925,7 @@ fn remove_magic(
     cx: &mut Context<Persona>,
     remove: impl Fn(&mut Magic) + 'static,
 ) -> impl IntoElement {
-    remove_button(format!("{id}-remove"), cx, move |this, cx| {
+    remove_button(format!("{id}-remove"), cx, move |this, _, cx| {
         this.edit(cx, |c| {
             if let Some(m) = &mut c.magic {
                 remove(m);

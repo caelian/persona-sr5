@@ -210,7 +210,7 @@ fn power_list(
         section = section.child(row.child(remove_button(
             format!("{id}-remove"),
             cx,
-            move |this, cx| {
+            move |this, _, cx| {
                 this.edit(cx, |c| {
                     edit_pick(c, &quality, |pick| {
                         pick.drake_powers.remove(&id);

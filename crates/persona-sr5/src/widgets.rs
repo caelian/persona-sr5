@@ -92,13 +92,13 @@ pub(super) fn add_button(
 pub(super) fn remove_button(
     id: String,
     cx: &mut Context<Persona>,
-    remove: impl Fn(&mut Persona, &mut Context<Persona>) + 'static,
+    remove: impl Fn(&mut Persona, &mut Window, &mut Context<Persona>) + 'static,
 ) -> impl IntoElement {
     Button::new(SharedString::from(id))
         .label("Remove")
         .small()
         .compact()
-        .on_click(cx.listener(move |this, _, _, cx| remove(this, cx)))
+        .on_click(cx.listener(move |this, _, window, cx| remove(this, window, cx)))
 }
 
 /// Which list a row input belongs to: its inputs and how to rename row `i`.
@@ -311,9 +311,15 @@ pub(super) fn none_select<'a>(
     select(id, label, options, cx, set)
 }
 
-/// A menu action that edits the character with the rules at hand.
+/// A menu action that edits the character, asking first if that drops anything else.
 pub(super) fn rules_action(set: impl Fn(&Rules, &mut Character) + 'static) -> MenuAction {
-    Rc::new(move |this, _, cx| edit_with_rules(this, cx, &set))
+    let set = Rc::new(set);
+    Rc::new(move |this, window, cx| {
+        let apply = set.clone();
+        confirm_losses(this, window, cx, &*set, move |this, cx| {
+            edit_with_rules(this, cx, &*apply)
+        })
+    })
 }
 
 /// Edits the character with the rules at hand.

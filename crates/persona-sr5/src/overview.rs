@@ -1,7 +1,7 @@
 use super::*;
 
 /// One of the five priority columns.
-type PriorityField = fn(&mut Priorities) -> &mut Priority;
+pub(super) type PriorityField = fn(&mut Priorities) -> &mut Priority;
 
 pub(super) fn overview(
     rules: &Rules,
@@ -329,7 +329,7 @@ fn creation_parts(creation: &mut Creation) -> (&mut Option<Level>, Option<&mut P
 /// point-buy picks the letters that cover the most Karma. Point-buy has no points,
 /// so entering it turns group ratings into member skill picks and drops attribute,
 /// skill and specialization points; ratings stay and are paid in Karma.
-fn set_method(rules: &Rules, c: &mut Character, method: &str) {
+pub(super) fn set_method(rules: &Rules, c: &mut Character, method: &str) {
     let (Creation::Priority { level, priorities } | Creation::SumToTen { level, priorities }) =
         c.creation
     else {
@@ -374,7 +374,12 @@ fn set_method(rules: &Rules, c: &mut Character, method: &str) {
 }
 
 /// A new magic letter brings a new magic option, whose free skills are chosen anew.
-fn set_priority(rules: &Rules, c: &mut Character, field: PriorityField, letter: Priority) {
+pub(super) fn set_priority(
+    rules: &Rules,
+    c: &mut Character,
+    field: PriorityField,
+    letter: Priority,
+) {
     if matches!(c.creation, Creation::PointBuy { .. }) {
         return;
     }

@@ -79,9 +79,12 @@ pub(super) fn knowledge(
         section = section.child(row.child(remove_button(
             format!("knowledge-{i}-remove"),
             cx,
-            move |this, cx| {
-                this.knowledge_names.remove(i);
-                this.edit(cx, |c| remove_knowledge(c, i))
+            move |this, window, cx| {
+                let remove = move |_: &Rules, c: &mut Character| remove_knowledge(c, i);
+                confirm_losses(this, window, cx, remove, move |this, cx| {
+                    this.knowledge_names.remove(i);
+                    this.edit(cx, |c| remove_knowledge(c, i))
+                })
             },
         )));
     }
@@ -121,7 +124,7 @@ fn edit_knowledge(character: &mut Character, i: usize, change: impl FnOnce(&mut 
 }
 
 /// Removes the knowledge skill and the qualities naming it.
-fn remove_knowledge(c: &mut Character, i: usize) {
+pub(super) fn remove_knowledge(c: &mut Character, i: usize) {
     let name = c.knowledge.remove(i).name;
     if !c.knowledge.iter().any(|k| k.name == name) {
         c.qualities.retain(|q| q.knowledge.as_ref() != Some(&name));

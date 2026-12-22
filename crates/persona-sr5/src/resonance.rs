@@ -51,6 +51,14 @@ pub(super) fn resonance(
         ))
 }
 
+pub(super) fn form_label(rules: &Rules, pick: &ComplexFormPick) -> String {
+    let name = display_name(rules, "complex-forms", &pick.id);
+    match pick.matrix_attribute {
+        Some(a) => format!("{name} ({})", matrix_attribute_name(a)),
+        None => name,
+    }
+}
+
 /// Learned complex forms; each Matrix attribute version is learned on its own.
 fn complex_forms(
     rules: &Rules,
@@ -65,10 +73,7 @@ fn complex_forms(
         .gap_1()
         .child(div().font_semibold().child("Complex forms"));
     for (i, pick) in learned.iter().enumerate() {
-        let label = match pick.matrix_attribute {
-            Some(a) => format!("{} ({})", name(&pick.id), matrix_attribute_name(a)),
-            None => name(&pick.id),
-        };
+        let label = form_label(rules, pick);
         section = section.child(magic_row(label, format!("form-{i}"), cx, move |m| {
             m.complex_forms.remove(i);
         }));

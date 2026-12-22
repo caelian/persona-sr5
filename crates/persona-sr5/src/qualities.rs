@@ -114,7 +114,7 @@ fn row(
     row.child(remove_button(
         format!("quality-{i}-remove"),
         cx,
-        move |this, cx| edit_with_rules(this, cx, |r, c| remove(r, c, i)),
+        move |this, window, cx| rules_action(move |r, c| remove(r, c, i))(this, window, cx),
     ))
 }
 
