@@ -217,3 +217,51 @@ source = { book = "fa", page = 91 }
 [tarot]
 name = "Tarot"
 source = { book = "fa", page = 94 }
+
+[aboriginal]
+name = "Aboriginal"
+source = { book = "ssp", page = 3 }
+
+[egyptian]
+name = "Egyptian"
+source = { book = "ssp", page = 4 }
+
+[norse-ssp]
+name = "Norse (Shadow Spells)"
+source = { book = "ssp", page = 5 }
+
+[psionic]
+name = "Psionic"
+source = { book = "ssp", page = 5 }
+
+[obeah]
+name = "Obeah"
+source = { book = "ht", page = 130 }
+
+[santeria]
+name = "Santería"
+source = { book = "ht", page = 130 }
+
+[armanen]
+name = "Armanen"
+source = { book = "sota-adl", page = 112 }
+
+[dianism]
+name = "Dianism"
+source = { book = "sota-adl", page = 112 }
+
+[frisian]
+name = "Frisian"
+source = { book = "sota-adl", page = 114 }
+
+[roma-street-nomads]
+name = "Roma and Street Nomads"
+source = { book = "sota-adl", page = 114 }
+
+[svetovid]
+name = "Svetovid"
+source = { book = "sota-adl", page = 115 }
+
+[troll-shamanism]
+name = "Troll Shamanism"
+source = { book = "sota-adl", page = 116 }

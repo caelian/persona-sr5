@@ -385,3 +385,76 @@ id = "tarot"
 drain = ["willpower", "logic"]
 spirits = { combat = "air", detection = "fire", health = "water", illusion = "man", manipulation = "earth" }
 unmodelled = true
+
+# Shadow Spells p.3-5 / Schattenzauber p.3-5. `norse-ssp`: the older Norse entry,
+# FA p.68 (`norse`) changes its Drain. Psionists "appear to lack mentor spirits":
+# flavour, not checked (as Islamic, ruling 2026-12-21).
+
+[[tradition]]
+id = "aboriginal"
+drain = ["willpower", "charisma"]
+spirits = { combat = "beasts", detection = "earth", health = "plant", illusion = "guidance", manipulation = "air" }
+
+[[tradition]]
+id = "egyptian"
+drain = ["willpower", "intuition"]
+spirits = { combat = "fire", detection = "earth", health = "air", illusion = "guidance", manipulation = "water" }
+possession = true
+
+[[tradition]]
+id = "norse-ssp"
+drain = ["willpower", "logic"]
+spirits = { combat = "guardian", detection = "earth", health = "plant", illusion = "air", manipulation = "fire" }
+
+[[tradition]]
+id = "psionic"
+drain = ["willpower", "intuition"]
+spirits = { combat = "fire", detection = "air", health = "man", illusion = "guidance", manipulation = "task" }
+possession = true
+
+# Hard Targets p.130 / Harte Ziele p.125.
+
+[[tradition]]
+id = "obeah"
+drain = ["willpower", "charisma"]
+spirits = { combat = "fire", detection = "water", health = "man", illusion = "guidance", manipulation = "task" }
+
+[[tradition]]
+id = "santeria"
+drain = ["willpower", "intuition"]
+spirits = { combat = "guidance", detection = "guardian", health = "earth", illusion = "man", manipulation = "water" }
+possession = true
+
+# State of the Art ADL p.111-116, German only; the English names are ours. The
+# Armanen order takes only humans: membership, not a rule of the tradition.
+
+[[tradition]]
+id = "armanen"
+drain = ["willpower", "logic"]
+spirits = { combat = "guardian", detection = "guidance", health = "earth", illusion = "water", manipulation = "task" }
+
+[[tradition]]
+id = "dianism"
+drain = ["willpower", "intuition"]
+spirits = { combat = "beasts", detection = "fire", health = "air", illusion = "water", manipulation = "man" }
+
+[[tradition]]
+id = "frisian"
+drain = ["willpower", "logic"]
+spirits = { combat = "water", detection = "earth", health = "guidance", illusion = "air", manipulation = "plant" }
+
+[[tradition]]
+id = "roma-street-nomads"
+drain = ["willpower", "charisma"]
+spirits = { combat = "guardian", detection = "beasts", health = "plant", illusion = "air", manipulation = "man" }
+
+[[tradition]]
+id = "svetovid"
+drain = ["willpower", "charisma"]
+spirits = { combat = "earth", detection = "guidance", health = "plant", illusion = "man", manipulation = "water" }
+possession = true
+
+[[tradition]]
+id = "troll-shamanism"
+drain = ["willpower", "intuition"]
+spirits = { combat = "fire", detection = "earth", health = "guardian", illusion = "water", manipulation = "plant" }

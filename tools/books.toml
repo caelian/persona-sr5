@@ -48,6 +48,16 @@ pdf = "Shadowrun 5 DE/Verbotene Künste.pdf"
 book = "vk"
 offset = 1
 
+[en-ss]
+pdf = "Shadowrun 5/Shadow Spells.pdf"
+book = "ssp"
+offset = 0
+
+[de-sz]
+pdf = "Shadowrun 5 DE/Schattenzauber.pdf"
+book = "sz"
+offset = 0
+
 [en-hs]
 pdf = "Shadowrun 5/Howling Shadows.pdf"
 book = "hs"

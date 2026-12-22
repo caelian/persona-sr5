@@ -38,6 +38,19 @@ language = "de"
 translation-of = "fa"
 
 [[book]]
+id = "ssp"
+code = "SSP"
+name = "Shadow Spells"
+language = "en"
+
+[[book]]
+id = "sz"
+code = "SZ"
+name = "Schattenzauber"
+language = "de"
+translation-of = "ssp"
+
+[[book]]
 id = "hs"
 code = "HS"
 name = "Howling Shadows"
