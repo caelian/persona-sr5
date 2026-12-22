@@ -117,14 +117,94 @@ pub(super) fn field(label: impl Into<SharedString>, control: impl IntoElement, c
         .child(div().flex_1().min_w_0().child(control))
 }
 
-/// A page of two columns that fit beside the panel in the default window.
-pub(super) fn columns(left: Div, right: Div) -> Div {
+/// What the two `columns` share, so that they fit beside the panel in the default window.
+const PAGE: f32 = 900.0;
+
+/// A page of two columns, the left one `width` wide.
+pub(super) fn columns(width: f32, left: Div, right: Div) -> Div {
     div()
         .h_flex()
         .items_start()
         .gap_8()
-        .child(left.flex_none().w(px(480.0)))
-        .child(right.flex_none().w(px(420.0)))
+        .child(left.flex_none().w(px(width)))
+        .child(right.flex_none().w(px(PAGE - width)))
+}
+
+/// Switches between a tab's two views; `set` gets whether the second one is picked.
+pub(super) fn view_switch(
+    id: &'static str,
+    labels: [&'static str; 2],
+    second: bool,
+    cx: &mut Context<Persona>,
+    set: impl Fn(&mut Persona, bool) + 'static,
+) -> TabBar {
+    TabBar::new(id)
+        .segmented()
+        .selected_index(usize::from(second))
+        .children(labels.map(|l| TabItem::new().label(l)))
+        .on_click(cx.listener(move |this, i: &usize, _, cx| {
+            set(this, *i == 1);
+            cx.notify();
+        }))
+}
+
+/// A list's ruled title line: its name, a note and its Add buttons.
+pub(super) fn list_head(title: &'static str, about: String, add: Vec<AnyElement>, cx: &App) -> Div {
+    div()
+        .h_flex()
+        .min_h(px(34.0))
+        .gap_2p5()
+        .border_b_1()
+        .border_color(cx.theme().border)
+        .child(heading(title, cx).flex_none().text_base())
+        .child(note(about, cx))
+        .child(div().flex_1())
+        .children(add)
+}
+
+/// The width of a `stepper`'s column.
+pub(super) const STEPPER: f32 = 84.0;
+
+/// The muted line of column titles.
+pub(super) fn head_row(cx: &App) -> Div {
+    div()
+        .h_flex()
+        .flex_none()
+        .h(px(26.0))
+        .text_xs()
+        .text_color(cx.theme().muted_foreground)
+}
+
+/// A row's name and the note after it, in the column that takes the spare width.
+pub(super) fn name_cell(name: String, about: String, muted: bool, cx: &App) -> Div {
+    // min_w_0 lets a long name wrap instead of running into the next column.
+    let cell = div()
+        .h_flex()
+        .flex_1()
+        .min_w(px(160.0))
+        .gap_2()
+        .child(div().min_w_0().child(name))
+        .child(note(about, cx));
+    if muted {
+        cell.text_color(cx.theme().muted_foreground)
+    } else {
+        cell
+    }
+}
+
+/// A table or list row with a line below it.
+pub(super) fn ruled_row(cx: &App) -> Div {
+    div()
+        .h_flex()
+        .flex_none()
+        .min_h(px(34.0))
+        .border_b_1()
+        .border_color(cx.theme().border)
+}
+
+/// Point-buy pays for attributes and skills with Karma alone.
+pub(super) fn has_points(character: &Character) -> bool {
+    !matches!(character.creation, Creation::PointBuy { .. })
 }
 
 /// A label and its value at the ends of a ruled line.
@@ -153,6 +233,13 @@ pub(super) fn line(label: String, value: String, bad: bool, cx: &App) -> Div {
 
 pub(super) fn cell(width: f32) -> Div {
     div().w(px(width))
+}
+
+/// Text that is not the character's own, such as a hint.
+pub(super) fn muted(text: impl Into<SharedString>, cx: &App) -> Div {
+    div()
+        .text_color(cx.theme().muted_foreground)
+        .child(text.into())
 }
 
 /// Small muted text after a name.
@@ -293,6 +380,18 @@ pub(super) fn stepper(
             value < *range.end(),
             cx,
         ))
+}
+
+/// Shows `text` while the mouse is over the control.
+pub(super) fn with_tooltip(
+    id: String,
+    text: &'static str,
+    control: impl IntoElement,
+) -> impl IntoElement {
+    div()
+        .id(SharedString::from(id))
+        .tooltip(move |window, cx| Tooltip::new(text).build(window, cx))
+        .child(control)
 }
 
 /// A checkbox whose clicks hand the new state to `set`.

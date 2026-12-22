@@ -1,79 +1,109 @@
 use super::*;
 
-pub(super) fn attributes(
-    rules: &Rules,
-    character: &Character,
-    cx: &mut Context<Persona>,
-) -> impl IntoElement {
+/// Column widths beside the steppers; the name takes the rest.
+const AUGMENTED: f32 = 64.0;
+const KARMA: f32 = 36.0;
+
+/// The attributes by kind, beside the values they lead to.
+pub(super) fn attributes(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
     let Some(metatype) = rules.metatypes.iter().find(|m| m.id == character.metatype) else {
         return div().child(Label::new("Unknown metatype"));
     };
-    let with_points = !matches!(character.creation, Creation::PointBuy { .. });
-    let mut header = div()
-        .h_flex()
-        .font_semibold()
-        .child(cell(120.0).child("Attribute"))
-        .child(cell(120.0).child("Rating"));
-    if with_points {
-        header = header.child(cell(120.0).child("Points"));
+    let mut header = head_row(cx)
+        .gap_2p5()
+        .pl_2()
+        .child(div().flex_1().child("Attribute"))
+        .child(cell(STEPPER).child("Rating"))
+        .child(cell(AUGMENTED).child("Augmented"));
+    if has_points(character) {
+        header = header.child(cell(STEPPER).child("From points"));
     }
     let mut table = div()
         .v_flex()
-        .gap_1()
-        .child(header.child(cell(80.0).child("Karma")));
+        .child(header.child(cell(KARMA).child("Karma")));
     // Magic/Resonance starts at the magic type's rating; no row while the type is unavailable.
     let magic = character
         .magic_start(rules)
         .and_then(|(a, start)| Some((a, start, character.attribute_max(rules, a)?)));
-    let rows = NATURAL
-        .into_iter()
-        .map(|a| {
-            let range = metatype.attributes.get(a).unwrap();
-            let max = character.attribute_max(rules, a).unwrap_or(range.max);
-            (a, range.min, max)
-        })
-        .chain(magic);
-    for (attribute, min, max) in rows {
-        let rating = character.attributes.get(&attribute).copied().unwrap_or(min);
+    let natural = |attributes: &[Attribute]| -> Vec<_> {
+        attributes
+            .iter()
+            .map(|&a| {
+                let range = metatype.attributes.get(a).unwrap();
+                let max = character.attribute_max(rules, a).unwrap_or(range.max);
+                (a, range.min, max)
+            })
+            .collect()
+    };
+    let special = natural(&NATURAL[8..]).into_iter().chain(magic).collect();
+    for (title, rows) in [
+        ("Physical", natural(&NATURAL[..4])),
+        ("Mental", natural(&NATURAL[4..8])),
+        ("Special", special),
+    ] {
+        table = table.child(heading(title, cx).text_base().pt_4().pb_1());
+        for (attribute, min, max) in rows {
+            table = table.child(attribute_row(rules, character, attribute, min, max, cx));
+        }
+    }
+    let stats = checked_stats(rules, character, cx);
+    columns(480.0, table, stats).text_sm()
+}
+
+fn attribute_row(
+    rules: &Rules,
+    character: &Character,
+    attribute: Attribute,
+    min: u8,
+    max: u8,
+    cx: &mut Context<Persona>,
+) -> Div {
+    let rating = character.attributes.get(&attribute).copied().unwrap_or(min);
+    let range = if min == max {
+        min.to_string()
+    } else {
+        format!("{min} to {max}")
+    };
+    let augmented = Some(character.attribute(rules, attribute))
+        .filter(|&a| character.attributes.contains_key(&attribute) && a != rating)
+        .map(|a| a.to_string());
+    let mut row = ruled_row(cx)
+        .gap_2p5()
+        .pl_2()
+        .child(name_cell(format!("{attribute:?}"), range, false, cx))
+        .child(cell(STEPPER).child(stepper(
+            format!("{attribute:?}-rating"),
+            rating,
+            min..=max,
+            cx,
+            move |c, rating| set_attribute(c, attribute, min, rating),
+        )))
+        .child(
+            cell(AUGMENTED)
+                .font_semibold()
+                .text_color(cx.theme().primary)
+                .children(augmented),
+        );
+    if has_points(character) {
         let points = character
             .attribute_points
             .get(&attribute)
             .copied()
             .unwrap_or(0);
-        // SR5 notation "5 (6)": natural rating, augmented in brackets.
-        let augmented = Some(character.attribute(rules, attribute))
-            .filter(|&a| character.attributes.contains_key(&attribute) && a != rating)
-            .map(|a| format!("({a})"));
-        let mut row = div()
-            .h_flex()
-            .child(cell(120.0).child(format!("{attribute:?}")))
-            .child(
-                cell(120.0)
-                    .h_flex()
-                    .gap_1()
-                    .child(stepper(
-                        format!("{attribute:?}-rating"),
-                        rating,
-                        min..=max,
-                        cx,
-                        move |c, rating| set_attribute(c, attribute, min, rating),
-                    ))
-                    .children(augmented),
-            );
-        if with_points {
-            row = row.child(cell(120.0).child(stepper(
+        let mut paid = cell(STEPPER);
+        if max > min || points > 0 {
+            paid = paid.child(stepper(
                 format!("{attribute:?}-points"),
                 points,
                 0..=rating.saturating_sub(min),
                 cx,
                 move |c, points| set_or_remove(&mut c.attribute_points, attribute, points),
-            )));
+            ));
         }
-        table = table.child(
-            row.child(cell(80.0).child(character.attribute_karma(rules, attribute).to_string())),
-        );
+        row = row.child(paid);
     }
-    table
+    let karma = character.attribute_karma(rules, attribute).to_string();
+    row.child(muted(karma, cx).w(px(KARMA)))
 }
 
 /// Lowering a rating clamps its points; nothing else is adjusted.

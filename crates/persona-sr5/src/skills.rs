@@ -12,7 +12,6 @@ const CATEGORIES: [SkillCategory; 7] = [
 
 /// Column widths of the active skills; the name takes the rest.
 const DICE: f32 = 36.0;
-const STEPPER: f32 = 84.0;
 const SPECIALIZATION: f32 = 178.0;
 const PAID: f32 = 36.0;
 
@@ -38,14 +37,13 @@ pub(super) fn skills(
     view: &mut SkillsView,
     cx: &mut Context<Persona>,
 ) -> impl IntoElement + use<> {
-    let switch = TabBar::new("skills-view")
-        .segmented()
-        .selected_index(usize::from(view.knowledge))
-        .children(["Active skills", "Knowledge and languages"].map(|l| TabItem::new().label(l)))
-        .on_click(cx.listener(|this, i: &usize, _, cx| {
-            this.skills.knowledge = *i == 1;
-            cx.notify();
-        }));
+    let switch = view_switch(
+        "skills-view",
+        ["Active skills", "Knowledge and languages"],
+        view.knowledge,
+        cx,
+        |this, second| this.skills.knowledge = second,
+    );
     let mut bar = div().h_flex().flex_none().gap_5().child(switch);
     if view.knowledge {
         return div().v_flex().gap_3().text_sm().child(bar).child(knowledge(
@@ -288,38 +286,6 @@ fn skill_list(
         .scrollbar(&view.scroll, ScrollbarAxis::Both)
 }
 
-/// The muted line of column titles.
-fn head_row(cx: &App) -> Div {
-    div()
-        .h_flex()
-        .flex_none()
-        .h(px(26.0))
-        .text_xs()
-        .text_color(cx.theme().muted_foreground)
-}
-
-/// A skill's name and the note after it, in the column that takes the spare width.
-fn name_cell(name: String, about: String, muted: bool, cx: &App) -> Div {
-    // min_w_0 lets a long name wrap instead of running into the next column.
-    let cell = div()
-        .h_flex()
-        .flex_1()
-        .min_w(px(160.0))
-        .gap_2()
-        .child(div().min_w_0().child(name))
-        .child(note(about, cx));
-    if muted {
-        cell.text_color(cx.theme().muted_foreground)
-    } else {
-        cell
-    }
-}
-
-/// Point-buy pays for skills with Karma alone.
-fn has_points(character: &Character) -> bool {
-    !matches!(character.creation, Creation::PointBuy { .. })
-}
-
 /// A ruled row, marked while its skill group is picked or pointed at.
 fn table_row(
     key: String,
@@ -330,13 +296,7 @@ fn table_row(
     let theme = cx.theme();
     let picked = group.is_some() && group == view.group.as_deref();
     let pointed = group.is_some() && group == view.pointed.as_ref().map(|(_, g)| g.as_str());
-    let mut row = div()
-        .id(SharedString::from(format!("row-{key}")))
-        .h_flex()
-        .flex_none()
-        .min_h(px(34.0))
-        .border_b_1()
-        .border_color(theme.border);
+    let mut row = ruled_row(cx).id(SharedString::from(format!("row-{key}")));
     if picked {
         row = row.bg(theme.accent);
     } else if pointed {
@@ -540,14 +500,11 @@ fn skill_row(
                 cx,
                 move |c, on| set(c, u8::from(on)),
             );
-            paid = paid.child(
-                div()
-                    .id(SharedString::from(format!("{key}-spec-paid")))
-                    .tooltip(|window, cx| {
-                        Tooltip::new("Paid with a skill point instead of Karma").build(window, cx)
-                    })
-                    .child(toggle),
-            );
+            paid = paid.child(with_tooltip(
+                format!("{key}-spec-paid"),
+                "Paid with a skill point instead of Karma",
+                toggle,
+            ));
         }
         row = row.child(paid);
     }

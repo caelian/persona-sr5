@@ -76,16 +76,19 @@ pub(super) fn overview(
                     .map(|column| priority_row(rules, character, priorities, column, cx)),
             );
     }
-    let values = if character.check(rules).is_empty() {
-        stats(rules, character, cx)
-    } else {
-        div()
-            .v_flex()
-            .gap_1()
-            .child(heading("Derived values", cx))
-            .child(HIDDEN_BY_ERRORS)
-    };
-    columns(basics, values)
+    columns(480.0, basics, checked_stats(rules, character, cx))
+}
+
+/// The character's `stats`, once its references are valid.
+pub(super) fn checked_stats(rules: &Rules, character: &Character, cx: &App) -> Div {
+    if character.check(rules).is_empty() {
+        return stats(rules, character, cx);
+    }
+    div()
+        .v_flex()
+        .gap_1()
+        .child(heading("Derived values", cx))
+        .child(HIDDEN_BY_ERRORS)
 }
 
 /// A priority column's title, its letter, and what a letter gives the character.

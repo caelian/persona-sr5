@@ -15,6 +15,11 @@ impl Problem {
         let text = self.text.strip_prefix("unknown ").unwrap_or(&self.text);
         self.tab == Tab::Skills && !text.starts_with("skill")
     }
+
+    /// Fixed among a mystic adept's powers, not beside the tradition.
+    fn about_powers(&self) -> bool {
+        self.tab == Tab::Magic && POWER_PARTS.iter().any(|part| self.text.contains(part))
+    }
 }
 
 /// Broken references and picks, or the creation report once there are none.
@@ -85,11 +90,10 @@ const SUBJECTS: [(&str, Tab); 37] = [
     ("choice", Tab::Rules),
 ];
 
-/// Messages that name their subject later on.
-const MAGIC_PARTS: [&str; 7] = [
-    "power",
-    "Power Points",
-    "Way discounts",
+/// Parts of messages about adept powers, which name their subject later on.
+const POWER_PARTS: [&str; 3] = ["power", "Power Points", "Way discounts"];
+/// The same for the rest of the Magic tab.
+const MAGIC_PARTS: [&str; 4] = [
     "needs a tradition",
     "free spells",
     "swapped spells",
@@ -118,7 +122,11 @@ fn problem_tab(text: &str, shown: &[Tab]) -> Tab {
         *tab
     } else if text.contains("free complex forms") {
         Tab::Resonance
-    } else if MAGIC_PARTS.iter().any(|part| text.contains(part)) {
+    } else if POWER_PARTS
+        .iter()
+        .chain(&MAGIC_PARTS)
+        .any(|part| text.contains(part))
+    {
         // Free skills are chosen on the tab of the character's own attribute.
         if shown.contains(&Tab::Magic) {
             Tab::Magic
@@ -302,11 +310,7 @@ fn points(rules: &Rules, character: &Character, cx: &App) -> Div {
 fn to_fix(problems: Vec<Problem>, cx: &mut Context<Persona>) -> Div {
     let section = div().v_flex().gap_1().child(heading("To fix", cx));
     if problems.is_empty() {
-        return section.child(
-            div()
-                .text_color(cx.theme().muted_foreground)
-                .child("Nothing left to fix."),
-        );
+        return section.child(muted("Nothing left to fix.", cx));
     }
     let rows = problems.into_iter().enumerate().map(|(i, problem)| {
         let theme = cx.theme();
@@ -318,6 +322,7 @@ fn to_fix(problems: Vec<Problem>, cx: &mut Context<Persona>) -> Div {
         let (hover, muted, radius) = (theme.accent, theme.muted_foreground, theme.radius);
         let tab = problem.tab;
         let knowledge = problem.about_knowledge();
+        let powers = problem.about_powers();
         div()
             .id(("problem", i))
             .h_flex()
@@ -331,6 +336,9 @@ fn to_fix(problems: Vec<Problem>, cx: &mut Context<Persona>) -> Div {
                 this.tab = tab;
                 if tab == Tab::Skills {
                     this.skills.knowledge = knowledge;
+                }
+                if tab == Tab::Magic {
+                    this.show_powers = powers;
                 }
                 cx.notify();
             }))
@@ -473,6 +481,23 @@ mod tests {
         assert!(!view("unknown skill `guns`"));
         assert!(!view("skill group points: 0 spent"));
         assert!(!view("Logic: above 6"));
+    }
+
+    #[test]
+    fn magic_problems_open_their_view() {
+        let view = |text: &str| {
+            Problem {
+                tab: problem_tab(text, &ALL),
+                error: true,
+                text: text.into(),
+            }
+            .about_powers()
+        };
+        assert!(view("Power Points: 1 unspent"));
+        assert!(view("Way discounts: 4, at most 3"));
+        assert!(view("mentor: free power `killing-hands` not picked"));
+        assert!(!view("magician: needs a tradition"));
+        assert!(!view("spell `heal`: listed twice"));
     }
 
     #[test]

@@ -16,17 +16,88 @@ pub(super) fn magic_type_menu(
     none_select("magic-type", name, ids, current, cx, set_magic_type)
 }
 
-/// Aspect and what the magic priority gives for free.
+/// The left column's width on the Magic tab.
+const FORM: f32 = 390.0;
+
+/// The tradition, mentor and formulae, and the adept powers; `show_powers` picks one of
+/// the two for a character with both.
 pub(super) fn magic(
     rules: &Rules,
     character: &Character,
+    show_powers: bool,
     cx: &mut Context<Persona>,
-) -> impl IntoElement {
-    let name = |category: &str, id: &str| display_name(rules, category, id);
+) -> Div {
     let Some(magic) = character.magic.as_ref() else {
         return div();
     };
-    let mut list = DescriptionList::new().columns(1);
+    // Listed while set on another type too, so the report's error can be cleared.
+    let has_powers = matches!(magic.kind.as_str(), ADEPT | MYSTIC_ADEPT)
+        || !magic.powers.is_empty()
+        || magic.power_points.is_some();
+    let split = has_powers && magic.kind != ADEPT;
+    let powers = has_powers && (show_powers || !split);
+    let casting = !(split && powers);
+
+    let way = way(rules, character, cx).filter(|_| powers || !split);
+    let title = match (casting, way.is_some()) {
+        (true, true) => "Tradition, Way and mentor",
+        (true, false) => "Tradition and mentor",
+        (false, true) => "Way and Power Points",
+        (false, false) => "Power Points",
+    };
+    let mut form = div().v_flex().gap_2().child(heading(title, cx).text_base());
+    if casting {
+        form = tradition(rules, character, magic, form, cx);
+    }
+    form = form.children(way.map(|way| field("Way", way, cx)));
+    if casting {
+        form = mentor(rules, character, form, cx);
+        form = priority_gifts(rules, character, magic, form, cx);
+    } else {
+        form = form.child(field(
+            "Power Points bought",
+            bought_points(character, cx),
+            cx,
+        ));
+    }
+    let mut left = div().v_flex().gap_6().child(form);
+    let mut right = div().v_flex().gap_6();
+    if powers {
+        right = right.child(power_list(rules, character, &magic.powers, cx));
+    }
+    if casting {
+        left = left
+            .children(free_skills(rules, character, Attribute::Magic, cx))
+            .children(tradition_values(rules, character, cx));
+        right = right.children(formula_lists(rules, character, magic, cx));
+    }
+    let page = columns(FORM, left, right).text_sm();
+    if !split {
+        return page;
+    }
+    let switch = view_switch(
+        "magic-view",
+        ["Spells and tradition", "Adept powers"],
+        show_powers,
+        cx,
+        |this, second| this.show_powers = second,
+    );
+    div()
+        .v_flex()
+        .gap_4()
+        .child(div().h_flex().text_sm().child(switch))
+        .child(page)
+}
+
+/// Aspect and tradition selects.
+fn tradition(
+    rules: &Rules,
+    character: &Character,
+    magic: &Magic,
+    mut form: Div,
+    cx: &mut Context<Persona>,
+) -> Div {
+    let name = |category: &str, id: &str| display_name(rules, category, id);
     let kind = rules.magic_types.iter().find(|t| t.id == magic.kind);
     if let Some(kind) = kind.filter(|k| !k.aspects.is_empty()) {
         let aspects = kind
@@ -48,71 +119,88 @@ pub(super) fn magic(
             .aspect
             .as_ref()
             .map_or("None".to_string(), |a| name("skill-groups", a));
-        list = list.item("Aspect", menu("aspect", label, aspects, cx), 1);
+        form = form.child(field("Aspect", menu("aspect", label, aspects, cx), cx));
     }
     // Listed while set on another type too, so the report's warning can be cleared.
-    if character.may_follow_tradition(rules) || magic.tradition.is_some() {
-        let traditions = rules
-            .traditions
-            .iter()
-            .filter(|t| allowed(rules, character, "traditions", &t.id))
-            .map(|t| &*t.id);
-        let select_tradition = none_select(
-            "tradition",
-            |id| name("traditions", id),
-            traditions,
-            magic.tradition.as_deref(),
-            cx,
-            set_tradition,
-        );
-        list = list.item("Tradition", select_tradition, 1);
+    if !character.may_follow_tradition(rules) && magic.tradition.is_none() {
+        return form;
     }
-    list = way(rules, character, list, cx);
-    list = mentor(rules, character, list, cx);
-    // Listed while set on another type too, so the report's error can be cleared.
-    if magic.kind == MYSTIC_ADEPT || magic.power_points.is_some() {
-        let max = character.natural(Attribute::Magic);
-        let points = stepper(
-            "power-points".into(),
-            magic.power_points.unwrap_or(0),
-            0..=max,
-            cx,
-            |c, v| {
-                if let Some(m) = &mut c.magic {
-                    m.power_points = (v > 0).then_some(v);
-                }
-            },
-        );
-        list = list.item("Power Points bought", points.into_any_element(), 1);
+    let traditions = rules
+        .traditions
+        .iter()
+        .filter(|t| allowed(rules, character, "traditions", &t.id))
+        .map(|t| &*t.id);
+    let select_tradition = none_select(
+        "tradition",
+        |id| name("traditions", id),
+        traditions,
+        magic.tradition.as_deref(),
+        cx,
+        set_tradition,
+    );
+    form.child(field("Tradition", select_tradition, cx))
+}
+
+/// What a caster's tradition sets: the Drain attributes and a spirit type per category.
+fn tradition_values(rules: &Rules, character: &Character, cx: &App) -> Option<Div> {
+    let tradition = character
+        .tradition(rules)
+        .filter(|_| character.follows_tradition(rules))?;
+    let [a, b] = tradition.drain;
+    let mut lines = vec![("Drain", format!("{a:?} + {b:?}"))];
+    if let Some(spirits) = &tradition.spirits {
+        let names = |ids: &[String]| {
+            let names: Vec<_> = ids
+                .iter()
+                .map(|id| display_name(rules, "spirits", id))
+                .collect();
+            names.join(", ")
+        };
+        lines.extend([
+            ("Combat", names(&spirits.combat)),
+            ("Detection", names(&spirits.detection)),
+            ("Health", names(&spirits.health)),
+            ("Illusion", names(&spirits.illusion)),
+            ("Manipulation", names(&spirits.manipulation)),
+        ]);
     }
-    // Ruling (user): each list needs the skill that uses it; learned ones stay
-    // listed after a type change so they can be removed.
-    let available = |skill: &str| character.skill_id_available(rules, skill);
-    let lists = [
-        (
-            ("Spells", "Add spell"),
-            "spellcasting",
-            &magic.spells,
-            SPELLS,
+    let name = display_name(rules, "traditions", &tradition.id);
+    let title = heading(format!("{name} tradition"), cx).text_base();
+    Some(
+        div().v_flex().child(title).children(
+            lines
+                .into_iter()
+                .map(|(label, value)| line(label.into(), value, false, cx)),
         ),
-        (
-            ("Preparations", "Add preparation"),
-            "alchemy",
-            &magic.preparations,
-            PREPARATIONS,
-        ),
-    ]
-    .map(|(titles, skill, learned, list)| (titles, available(skill), learned, list));
-    let rituals = available("ritual-spellcasting");
-    let learned = character.formulae();
-    if learned > 0 || rituals || lists.iter().any(|l| l.1) {
-        let (free, max) = character.formula_limits(rules);
-        list = list.item(
-            "Spells, rituals, preparations",
-            format!("learned {learned}, free {free}, at most {max}"),
-            1,
-        );
-    }
+    )
+}
+
+/// A mystic adept's stepper for the Power Points bought with Karma.
+fn bought_points(character: &Character, cx: &mut Context<Persona>) -> AnyElement {
+    let points = character.magic.as_ref().and_then(|m| m.power_points);
+    let max = character.natural(Attribute::Magic);
+    stepper(
+        "power-points".into(),
+        points.unwrap_or(0),
+        0..=max,
+        cx,
+        |c, v| {
+            if let Some(m) = &mut c.magic {
+                m.power_points = (v > 0).then_some(v);
+            }
+        },
+    )
+    .into_any_element()
+}
+
+/// The free spells swapped for Karma and the free skill group.
+fn priority_gifts(
+    rules: &Rules,
+    character: &Character,
+    magic: &Magic,
+    mut form: Div,
+    cx: &mut Context<Persona>,
+) -> Div {
     // Only mastery qualities use the Karma; listed while set, so the report's error
     // or warning can be cleared.
     let mastery = character.qualities.iter().any(|q| is_mastery(rules, q));
@@ -130,41 +218,70 @@ pub(super) fn magic(
                 }
             },
         );
-        let label = "Free spells swapped for mastery Karma";
-        list = list.item(label, swapped.into_any_element(), 1);
+        form = form.child(field(
+            "Free spells swapped for mastery Karma",
+            swapped.into_any_element(),
+            cx,
+        ));
     }
     if let Some(aspect) = &magic.aspect {
         let free = character.free_group_rating(rules, aspect);
         if free > 0 {
-            let group = format!("{} {free}", name("skill-groups", aspect));
-            list = list.item("Free skill group", group, 1);
+            let group = display_name(rules, "skill-groups", aspect);
+            form = form.child(field("Free skill group", format!("{group} {free}"), cx));
         }
     }
-    let mut page = div().v_flex().gap_4().child(list);
-    page = page.children(free_skills(rules, character, Attribute::Magic, cx));
-    for (titles, available, learned, list) in lists {
-        if available || !learned.is_empty() {
-            page = page.child(formulae(
-                rules, character, titles, available, learned, list, cx,
-            ));
-        }
+    form
+}
+
+/// How many formulae are learned, then the spells, rituals and preparations.
+fn formula_lists(
+    rules: &Rules,
+    character: &Character,
+    magic: &Magic,
+    cx: &mut Context<Persona>,
+) -> Vec<Div> {
+    // Ruling (user): each list needs the skill that uses it; learned ones stay
+    // listed after a type change so they can be removed.
+    let available = |skill: &str| character.skill_id_available(rules, skill);
+    let mut lists = Vec::new();
+    let spells = available("spellcasting");
+    if spells || !magic.spells.is_empty() {
+        let labels = ("Spells", "Add spell", "No spells learned");
+        let learned = &magic.spells;
+        lists.push(formulae(
+            rules, character, labels, spells, learned, SPELLS, cx,
+        ));
     }
+    let rituals = available("ritual-spellcasting");
     if rituals || !magic.rituals.is_empty() {
-        page = page.child(ritual_list(rules, character, rituals, &magic.rituals, cx));
+        lists.push(ritual_list(rules, character, rituals, &magic.rituals, cx));
     }
-    if matches!(magic.kind.as_str(), ADEPT | MYSTIC_ADEPT) || !magic.powers.is_empty() {
-        page = page.child(power_list(rules, character, &magic.powers, cx));
+    let preparations = available("alchemy");
+    if preparations || !magic.preparations.is_empty() {
+        let labels = ("Preparations", "Add preparation", "No preparations learned");
+        let learned = &magic.preparations;
+        lists.push(formulae(
+            rules,
+            character,
+            labels,
+            preparations,
+            learned,
+            PREPARATIONS,
+            cx,
+        ));
     }
-    page
+    if !lists.is_empty() {
+        let (free, max) = character.formula_limits(rules);
+        let learned = character.formulae();
+        let about = format!("{learned} formulae learned: {free} free, at most {max}");
+        lists.insert(0, muted(about, cx));
+    }
+    lists
 }
 
 /// Way select, listed while an allowed book offers the character one.
-fn way(
-    rules: &Rules,
-    character: &Character,
-    list: DescriptionList,
-    cx: &mut Context<Persona>,
-) -> DescriptionList {
+fn way(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Option<AnyElement> {
     let name = |id: &str| display_name(rules, "qualities", id);
     let ways: Vec<_> = rules
         .qualities
@@ -177,13 +294,12 @@ fn way(
     let current = character.qualities.iter().find(|q| is_way(rules, q));
     // Listed while set on another type too, so the report's error can be cleared.
     if ways.is_empty() && current.is_none() {
-        return list;
+        return None;
     }
     let current = current.map(|q| &*q.id);
-    let select_way = none_select("way", name, ways, current, cx, |r, c, id| {
+    Some(none_select("way", name, ways, current, cx, |r, c, id| {
         set_way(r, c, id.as_deref())
-    });
-    list.item("Way", select_way, 1)
+    }))
 }
 
 /// Replaces the Way; the old one's discounts go with it, and a Way that brings a
@@ -225,18 +341,13 @@ fn mentor_kind(rules: &Rules, pick: &QualityPick) -> Option<MentorKind> {
 /// Mentor select (the Mentor Spirit quality's or the Way's), a mystic adept's
 /// advantage side, and the mentor's skill choice; a new mentor or side
 /// drops the free power picks it no longer grants.
-fn mentor(
-    rules: &Rules,
-    character: &Character,
-    mut list: DescriptionList,
-    cx: &mut Context<Persona>,
-) -> DescriptionList {
+fn mentor(rules: &Rules, character: &Character, mut form: Div, cx: &mut Context<Persona>) -> Div {
     let pick = character
         .qualities
         .iter()
         .find(|q| mentor_kind(rules, q).is_some());
     if pick.is_none() && character.magic_attribute(rules) != Some(Attribute::Magic) {
-        return list;
+        return form;
     }
     let animals = pick.and_then(|p| mentor_kind(rules, p)) == Some(MentorKind::Animal);
     let ids = rules
@@ -257,9 +368,9 @@ fn mentor(
         cx,
         move |r, c, mentor| set_mentor(r, c, &id, mentor),
     );
-    list = list.item("Mentor spirit", select_mentor, 1);
+    form = form.child(field("Mentor spirit", select_mentor, cx));
     let Some(pick) = pick else {
-        return list;
+        return form;
     };
     let mystic = character
         .magic
@@ -288,7 +399,7 @@ fn mentor(
                 drop_lost_powers(r, c);
             },
         );
-        list = list.item("Mentor advantage", side, 1);
+        form = form.child(field("Mentor advantage", side, cx));
     }
     let mentor = character.mentor(rules, pick);
     let magician = character
@@ -321,7 +432,7 @@ fn mentor(
                 }
             },
         );
-        list = list.item("Magician advantage", advantage, 1);
+        form = form.child(field("Magician advantage", advantage, cx));
     }
     if mentor.is_some_and(|m| !m.skill_choice.is_empty()) || pick.skill.is_some() {
         // shortcut: no exotic skill is offered yet, so none needs a detail.
@@ -344,9 +455,9 @@ fn mentor(
                 }
             },
         );
-        list = list.item("Mentor skill", skill, 1);
+        form = form.child(field("Mentor skill", skill, cx));
     }
-    list
+    form
 }
 
 /// Gives the quality this mentor; without one the Mentor Spirit quality goes, a
@@ -406,8 +517,12 @@ pub(super) fn power_label(rules: &Rules, pick: &PowerPick) -> String {
     }
 }
 
-/// Adept powers with level steppers, Remove, and an "Add power" menu that hides
-/// choices already taken.
+/// Column widths of the powers; the name takes the rest.
+const COST: f32 = 36.0;
+const DISCOUNT: f32 = 52.0;
+const REMOVE: f32 = 66.0;
+
+/// The table of adept powers and an "Add power" menu that hides choices already taken.
 fn power_list(
     rules: &Rules,
     character: &Character,
@@ -415,26 +530,32 @@ fn power_list(
     cx: &mut Context<Persona>,
 ) -> Div {
     let (spent, available) = character.power_points(rules);
-    let mut section = div().v_flex().gap_1().child(heading(
-        format!("Adept powers (Power Points: spent {spent} of {available})"),
-        cx,
-    ));
+    let mut about = format!("{spent} of {available} Power Points");
     let discounts = picks.iter().filter(|p| p.way).count();
     let max_discounts = character.way_discount_max();
+    // Listed while set without a Way too, so the check's error can be cleared.
+    let discounted = character.way(rules).is_some() || discounts > 0;
+    let mut header = head_row(cx)
+        .gap_2p5()
+        .pl_2()
+        .child(div().flex_1().child("Power"))
+        .child(cell(STEPPER).child("Level"))
+        .child(cell(COST).child("Cost"));
+    if discounted {
+        about += &format!(", {discounts} of {max_discounts} discounts");
+        header = header.child(cell(DISCOUNT).child("Discount"));
+    }
+    let mut rows = Vec::new();
+    if !picks.is_empty() {
+        rows.push(header.child(cell(REMOVE)));
+    }
     for (i, pick) in picks.iter().enumerate() {
-        let label = power_label(rules, pick);
-        let mut level = cell(100.0);
-        match pick.level {
+        let level = match pick.level {
             // Free levels are fixed by their source; bought ones stack on a separate pick.
-            _ if pick.mentor => {
-                level = level.child(match pick.level {
-                    Some(n) => format!("{n} free"),
-                    None => "free".into(),
-                })
-            }
+            Some(value) if pick.mentor => muted(value.to_string(), cx).w(px(STEPPER)),
             Some(value) => {
                 let max = character.power_level_max(rules, pick);
-                level = level.child(stepper(
+                cell(STEPPER).child(stepper(
                     format!("power-{i}-level"),
                     value,
                     1..=max,
@@ -444,34 +565,47 @@ fn power_list(
                             p.level = Some(v);
                         }
                     },
+                ))
+            }
+            None => cell(STEPPER),
+        };
+        let cost = if pick.mentor {
+            "free".into()
+        } else {
+            power_cost(rules, pick).map_or(String::new(), |cost| cost.to_string())
+        };
+        let mut row = ruled_row(cx)
+            .gap_2p5()
+            .pl_2()
+            .child(name_cell(
+                power_label(rules, pick),
+                String::new(),
+                false,
+                cx,
+            ))
+            .child(level)
+            .child(muted(cost, cx).w(px(COST)));
+        if discounted {
+            let mut discount = cell(DISCOUNT);
+            if pick.way || character.way_discount_problem(rules, pick).is_none() {
+                let toggle = checkbox(format!("power-{i}-way"), pick.way, cx, move |c, on| {
+                    if let Some(p) = c.magic.as_mut().and_then(|m| m.powers.get_mut(i)) {
+                        p.way = on;
+                    }
+                })
+                .disabled(!pick.way && discounts >= max_discounts);
+                discount = discount.child(with_tooltip(
+                    format!("power-{i}-way-about"),
+                    "The Way halves the cost of one level",
+                    toggle,
                 ));
             }
-            None => {}
+            row = row.child(discount);
         }
-        let mut discount = cell(220.0);
-        // Listed while set without a Way too, so the check's error can be cleared.
-        if pick.way || character.way_discount_problem(rules, pick).is_none() {
-            let toggle = checkbox(format!("power-{i}-way"), pick.way, cx, move |c, on| {
-                if let Some(p) = c.magic.as_mut().and_then(|m| m.powers.get_mut(i)) {
-                    p.way = on;
-                }
-            });
-            discount = discount.child(
-                toggle
-                    .label(format!("Way discount ({discounts} of {max_discounts})"))
-                    .disabled(!pick.way && discounts >= max_discounts),
-            );
-        }
-        section = section.child(
-            div()
-                .h_flex()
-                .child(cell(300.0).child(label))
-                .child(level)
-                .child(discount)
-                .child(remove_magic(format!("power-{i}"), cx, move |m| {
-                    m.powers.remove(i);
-                })),
-        );
+        let remove = remove_magic(format!("power-{i}"), cx, move |m| {
+            m.powers.remove(i);
+        });
+        rows.push(row.child(cell(REMOVE).child(remove)));
     }
     let open = |pick: &PowerPick, power: &AdeptPower| {
         !picks
@@ -491,11 +625,7 @@ fn power_list(
             power_node(rules, character, power, base, |p| open(p, power))
         })
         .collect();
-    let mut menus =
-        div()
-            .h_flex()
-            .gap_2()
-            .child(tree_menu("power-add", "Add power".into(), powers, cx));
+    let mut menus = Vec::new();
     let free = character.mentor_powers(rules).1;
     let mut ids: Vec<&String> = free.iter().flat_map(|f| f.powers).collect();
     ids.sort();
@@ -526,14 +656,12 @@ fn power_list(
         })
         .collect();
     if !free_powers.is_empty() {
-        menus = menus.child(tree_menu(
-            "mentor-power-add",
-            "Add free power".into(),
-            free_powers,
-            cx,
-        ));
+        let label = "Add free power".into();
+        menus.push(tree_menu("mentor-power-add", label, free_powers, cx));
     }
-    section.child(menus)
+    menus.push(tree_menu("power-add", "Add power".into(), powers, cx));
+    let head = list_head("Adept powers", about, menus, cx);
+    magic_list(head, rows, "No powers chosen", cx)
 }
 
 /// A power's menu node: an item, a submenu of its choices that `keep` lets
@@ -655,21 +783,23 @@ pub(super) fn free_skills(
     let magic = character.magic.as_ref()?;
     let choice = character.magic_option(rules)?.free_skills.as_ref()?;
     let name = |category: &str, id: &str| display_name(rules, category, id);
-    let mut section = div().v_flex().gap_1().child(heading(
-        format!(
-            "Free skills ({} of {}) at rating {}",
-            magic.free_skills.len(),
-            choice.count,
-            choice.rating
-        ),
-        cx,
-    ));
-    for (i, id) in magic.free_skills.iter().enumerate() {
-        let label = name("skills", id);
-        section = section.child(magic_row(label, format!("free-skill-{i}"), cx, move |m| {
-            m.free_skills.remove(i);
-        }));
-    }
+    let about = format!(
+        "{} of {} at rating {}",
+        magic.free_skills.len(),
+        choice.count,
+        choice.rating
+    );
+    let rows: Vec<_> = magic
+        .free_skills
+        .iter()
+        .enumerate()
+        .map(|(i, skill)| {
+            let id = format!("free-skill-{i}");
+            magic_row(name("skills", skill), String::new(), id, cx, move |m| {
+                m.free_skills.remove(i);
+            })
+        })
+        .collect();
     // A free skill names one pick, so an exotic skill needs exactly one detail.
     let free = choice.rating;
     let candidates: Vec<_> = rules
@@ -685,16 +815,18 @@ pub(super) fn free_skills(
             (name("skills", &s.id), (s.id.clone(), rating))
         })
         .collect();
+    let mut add = Vec::new();
     if !candidates.is_empty() {
-        section = section.child(div().h_flex().child(select(
+        add.push(select(
             "free-skill-add",
             "Add free skill".to_string(),
             candidates,
             cx,
             move |_, c, (id, rating)| add_free_skill(c, id, rating, free),
-        )));
+        ));
     }
-    Some(section)
+    let head = list_head("Free skills", about, add, cx);
+    Some(magic_list(head, rows, "No free skills chosen", cx))
 }
 
 type FormulaList = fn(&mut Magic) -> &mut Vec<Formula>;
@@ -713,25 +845,28 @@ const SPELL_CATEGORIES: [SpellCategory; 5] = [
 fn formulae(
     rules: &Rules,
     character: &Character,
-    (title, add_label): (&'static str, &'static str),
+    (title, add_label, none): (&'static str, &'static str, &'static str),
     available: bool,
     learned: &[Formula],
     list: FormulaList,
     cx: &mut Context<Persona>,
 ) -> Div {
     let name = |id: &str| display_name(rules, "spells", id);
-    let mut section = div().v_flex().gap_1().child(heading(title, cx));
-    for (i, f) in learned.iter().enumerate() {
-        let label = formula_label(rules, f);
-        section = section.child(magic_row(label, format!("{title}-{i}"), cx, move |m| {
-            list(m).remove(i);
-        }));
-    }
-    if !available {
-        return section;
-    }
-    let categories = SPELL_CATEGORIES
+    let rows: Vec<_> = learned
+        .iter()
+        .enumerate()
+        .map(|(i, f)| {
+            let spell = rules.spells.iter().find(|s| s.id == f.id);
+            let category = spell.map_or(String::new(), |s| format!("{:?}", s.category));
+            let label = formula_label(rules, f);
+            magic_row(label, category, format!("{title}-{i}"), cx, move |m| {
+                list(m).remove(i);
+            })
+        })
+        .collect();
+    let categories: Vec<Node> = SPELL_CATEGORIES
         .into_iter()
+        .filter(|_| available)
         .filter_map(|category| {
             let spells: Vec<Node> = rules
                 .spells
@@ -765,12 +900,22 @@ fn formulae(
             (!spells.is_empty()).then(|| Node::Sub(format!("{category:?}"), spells))
         })
         .collect();
-    let id = format!("{title}-add");
-    section.child(
-        div()
-            .h_flex()
-            .child(tree_menu(id, add_label.into(), categories, cx)),
-    )
+    let add = add_menu(format!("{title}-add"), add_label, categories, cx);
+    let head = list_head(title, learned.len().to_string(), add, cx);
+    magic_list(head, rows, none, cx)
+}
+
+/// The Add menu, unless there is nothing to add.
+pub(super) fn add_menu(
+    id: String,
+    label: &str,
+    nodes: Vec<Node>,
+    cx: &mut Context<Persona>,
+) -> Vec<AnyElement> {
+    if nodes.is_empty() {
+        return Vec::new();
+    }
+    vec![tree_menu(id, label.into(), nodes, cx)]
 }
 
 /// Learns a spell or ritual in the given version (attribute, detail).
@@ -866,13 +1011,16 @@ fn ritual_list(
     cx: &mut Context<Persona>,
 ) -> Div {
     let name = |id: &str| display_name(rules, "rituals", id);
-    let mut section = div().v_flex().gap_1().child(heading("Rituals", cx));
-    for (i, pick) in learned.iter().enumerate() {
-        let label = ritual_label(rules, pick);
-        section = section.child(magic_row(label, format!("ritual-{i}"), cx, move |m| {
-            m.rituals.remove(i);
-        }));
-    }
+    let rows: Vec<_> = learned
+        .iter()
+        .enumerate()
+        .map(|(i, pick)| {
+            let label = ritual_label(rules, pick);
+            magic_row(label, String::new(), format!("ritual-{i}"), cx, move |m| {
+                m.rituals.remove(i);
+            })
+        })
+        .collect();
     let nodes: Vec<Node> = rules
         .rituals
         .iter()
@@ -892,23 +1040,33 @@ fn ritual_list(
             version_node(rules, character, name(&r.id), r.version, known, add)
         })
         .collect();
-    if !nodes.is_empty() {
-        let menu = tree_menu("ritual-add", "Add ritual".to_string(), nodes, cx);
-        section = section.child(div().h_flex().child(menu));
-    }
-    section
+    let add = add_menu("ritual-add".into(), "Add ritual", nodes, cx);
+    let head = list_head("Rituals", learned.len().to_string(), add, cx);
+    magic_list(head, rows, "No rituals learned", cx)
 }
 
-/// A magic list row: name and Remove.
+/// A list under its title line; `none` stands in for the rows of an empty one.
+pub(super) fn magic_list(head: Div, rows: Vec<Div>, none: &'static str, cx: &App) -> Div {
+    let list = div().v_flex().child(head);
+    if rows.is_empty() {
+        list.child(muted(none, cx).pt_2())
+    } else {
+        list.children(rows)
+    }
+}
+
+/// A magic list row: name, a note and Remove.
 pub(super) fn magic_row(
     label: String,
+    about: String,
     id: String,
     cx: &mut Context<Persona>,
     remove: impl Fn(&mut Magic) + 'static,
-) -> impl IntoElement {
-    div()
-        .h_flex()
-        .child(cell(300.0).child(label))
+) -> Div {
+    ruled_row(cx)
+        .gap_2p5()
+        .pl_2()
+        .child(name_cell(label, about, false, cx))
         .child(remove_magic(id, cx, remove))
 }
 

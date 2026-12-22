@@ -32,7 +32,7 @@ pub use pools::*;
 use magic::*;
 pub use magic::{
     ADEPT, Attack, FreePower, LATENT_DRACOMORPHOSIS, MENTOR_SPIRIT, MYSTIC_ADEPT, is_mastery,
-    is_way, mentor_offers_skill, power_allows_skill, ritual_spirit,
+    is_way, mentor_offers_skill, power_allows_skill, power_cost, ritual_spirit,
 };
 use skills::*;
 

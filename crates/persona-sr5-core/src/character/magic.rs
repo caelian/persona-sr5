@@ -104,10 +104,7 @@ impl Character {
             .powers
             .iter()
             .filter(|pick| !pick.mentor)
-            .filter_map(|pick| {
-                let power = rules.adept_powers.iter().find(|p| p.id == pick.id)?;
-                Some(power.cost_at(pick.level)? - if pick.way { power.way_saving() } else { 0.0 })
-            })
+            .filter_map(|pick| power_cost(rules, pick))
             // `sum` of no floats is -0.0.
             .fold(0.0, |a, b| a + b);
         let available = match magic.kind.as_str() {
@@ -192,7 +189,7 @@ impl Character {
                 extra.push(pick);
                 continue;
             };
-            let left = free[i].points.zip(pick_cost(rules, pick));
+            let left = free[i].points.zip(power_cost(rules, pick));
             match left.map(|(points, cost)| points - cost) {
                 Some(rest) if rest > 0.0 => free[i].points = Some(rest),
                 _ => drop(free.remove(i)),
@@ -458,10 +455,10 @@ fn names_skill(rules: &Rules, sets: &[SkillSet], pick: &PowerPick) -> bool {
         })
 }
 
-/// The Power Points the pick costs undiscounted.
-fn pick_cost(rules: &Rules, pick: &PowerPick) -> Option<f64> {
+/// The Power Points the pick costs, less its Way discount.
+pub fn power_cost(rules: &Rules, pick: &PowerPick) -> Option<f64> {
     let power = rules.adept_powers.iter().find(|p| p.id == pick.id)?;
-    power.cost_at(pick.level)
+    Some(power.cost_at(pick.level)? - if pick.way { power.way_saving() } else { 0.0 })
 }
 
 /// The effects of the mentor's magician advantage: the fixed ones and the
@@ -501,7 +498,7 @@ impl<'a> FreePower<'a> {
     pub fn grants(&self, rules: &Rules, pick: &PowerPick) -> bool {
         let free = self.entry;
         let fits = match self.points {
-            Some(points) => pick_cost(rules, pick).is_some_and(|cost| cost <= points),
+            Some(points) => power_cost(rules, pick).is_some_and(|cost| cost <= points),
             None => pick.level.unwrap_or(1) == free.level.unwrap_or(1),
         };
         fits && self.powers.contains(&pick.id)

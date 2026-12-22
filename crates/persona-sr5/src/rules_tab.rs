@@ -10,7 +10,7 @@ pub(super) fn rules_tab(
 ) -> impl IntoElement {
     let books = allowed_books(rules, character, cx);
     let options = rule_options(rules, character, cx);
-    columns(books, options)
+    columns(480.0, books, options)
 }
 
 /// One select per rule option; "As written" removes the character's choice.

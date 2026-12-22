@@ -33,7 +33,7 @@ use persona_sr5_core::character::{
     KnowledgeKind, KnowledgePick, LATENT_DRACOMORPHOSIS, LETTERS, Level, MENTOR_SPIRIT,
     MYSTIC_ADEPT, Magic, MentorSide, NATURAL, PowerPick, Priorities, Priority, QualityPick,
     RitualPick, RuleChoices, SkillKey, SkillPick, is_mastery, is_way, mentor_offers_skill,
-    power_allows_skill, ritual_spirit,
+    power_allows_skill, power_cost, ritual_spirit,
 };
 use persona_sr5_core::rules::{
     AdeptPower, Attribute, AttributeKind, CORE_BOOK, DrakeAttack, Effect, Limit, MatrixAttribute,
@@ -97,6 +97,8 @@ struct Persona {
     dirty: bool,
     tab: Tab,
     skills: SkillsView,
+    /// The Magic tab shows a mystic adept's powers instead of the spells; not saved.
+    show_powers: bool,
 }
 
 /// A tab; its title is the variant name.
@@ -467,7 +469,7 @@ impl Render for Persona {
                     Tab::Contacts => {
                         contacts(rules, character, &self.contact_names, cx).into_any_element()
                     }
-                    Tab::Magic => magic(rules, character, cx).into_any_element(),
+                    Tab::Magic => magic(rules, character, self.show_powers, cx).into_any_element(),
                     Tab::Resonance => resonance(rules, character, cx).into_any_element(),
                     Tab::Drake => drake(rules, character, cx).into_any_element(),
                     Tab::Rules => rules_tab(rules, character, cx).into_any_element(),
@@ -616,6 +618,7 @@ fn open_window(
                     dirty: false,
                     tab: Tab::Overview,
                     skills: SkillsView::default(),
+                    show_powers: false,
                 }
             });
             let weak = view.downgrade();
