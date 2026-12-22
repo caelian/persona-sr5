@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="284 284 1364 1364">
-  <!-- The logo's face in lines thick enough for 16 px; icon.ico uses this up to 32 px. -->
+  <!-- The logo's face in lines thick enough for 16 px; icon.ico uses this up to 24 px. -->
   <defs>
     <linearGradient id="split" gradientUnits="userSpaceOnUse" x1="284" y1="0" x2="1648" y2="0">
       <stop offset="0.5" stop-color="#4fe3ff"/>

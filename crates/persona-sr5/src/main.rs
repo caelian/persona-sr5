@@ -507,7 +507,7 @@ impl Render for Persona {
                             .h_flex()
                             .flex_1()
                             .gap_2()
-                            .child(img(self.icon.clone()).size(px(20.0)))
+                            .child(img(self.icon.clone()).size(px(28.0)))
                             .child(self.menu_bar.clone()),
                     )
                     .child(
@@ -602,8 +602,8 @@ fn open_window(
                     focus,
                     menu_bar: AppMenuBar::new(cx),
                     icon: Arc::new(Image::from_bytes(
-                        ImageFormat::Svg,
-                        include_bytes!("../assets/icon.svg").to_vec(),
+                        ImageFormat::Png,
+                        include_bytes!("../assets/title.png").to_vec(),
                     )),
                     base: rules.clone(),
                     rules,
