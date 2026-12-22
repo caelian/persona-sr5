@@ -189,7 +189,7 @@ fn magic_gives(rules: &Rules, character: &Character, row: &PriorityRow) -> Strin
     gives.join(", ")
 }
 
-fn counted(count: u16, noun: &str) -> String {
+pub(super) fn counted(count: u16, noun: &str) -> String {
     format!("{count} {noun}{}", if count == 1 { "" } else { "s" })
 }
 

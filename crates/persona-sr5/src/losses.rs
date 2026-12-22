@@ -93,12 +93,13 @@ fn losses(rules: &Rules, before: &Character, after: &Character) -> Vec<String> {
     let fewer = |new: Option<&u8>, old: u8| new.copied().unwrap_or(0) < old;
     let mut points = before.attribute_points.iter();
     if before.metatype != after.metatype {
-        // Points no longer needed go back to the pool; only a lowered rating is a loss.
+        // The start moves with the metatype; only ranks above it are the user's.
         for a in NATURAL {
-            if let (Some(old), Some(new)) = (before.attributes.get(&a), after.attributes.get(&a))
-                && new < old
-            {
-                lost.push(format!("{a:?} {old} (new maximum {new})"));
+            let (old, new) = [before, after].map(|c| attribute_ranks(rules, c, a)).into();
+            if new < old {
+                let max = after.attributes.get(&a).copied().unwrap_or(0);
+                let ranks = counted((old - new).into(), "rank");
+                lost.push(format!("{a:?}: {ranks} above the new maximum {max}"));
             }
         }
     } else if points.any(|(a, &n)| fewer(after.attribute_points.get(a), n)) {
@@ -222,14 +223,18 @@ mod tests {
         let way = |c: &mut Character| set_way(&rules, c, None);
         assert_eq!(lost(&c, &way), ["Cat"]);
 
-        // A new metatype asks about lowered ratings, not about raised ones or freed points.
+        // A new metatype asks about ranks above its maximum, not about a lower start.
         c.attributes.insert(Attribute::Agility, 2);
         c.attribute_points.insert(Attribute::Agility, 1);
         let elf = |c: &mut Character| set_metatype(&rules, c, "elf".into());
         assert!(lost(&c, &elf).is_empty());
         c.attributes.insert(Attribute::Logic, 6);
         let troll = |c: &mut Character| set_metatype(&rules, c, "troll".into());
-        assert_eq!(lost(&c, &troll), ["Logic 6 (new maximum 5)"]);
+        assert_eq!(lost(&c, &troll), ["Logic: 1 rank above the new maximum 5"]);
+        let mut from_troll = c.clone();
+        troll(&mut from_troll);
+        let human = |c: &mut Character| set_metatype(&rules, c, "human".into());
+        assert!(lost(&from_troll, &human).is_empty());
         c.attribute_points.clear();
 
         // Point-buy has no points.

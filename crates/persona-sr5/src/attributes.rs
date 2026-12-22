@@ -121,23 +121,33 @@ fn set_attribute(character: &mut Character, attribute: Attribute, min: u8, ratin
     );
 }
 
-/// Moves natural ratings outside the new metatype's range to its nearest end.
+/// The ranks of a natural attribute above the metatype's start.
+pub(super) fn attribute_ranks(rules: &Rules, character: &Character, attribute: Attribute) -> u8 {
+    let metatype = rules.metatypes.iter().find(|m| m.id == character.metatype);
+    let range = metatype.and_then(|m| m.attributes.get(attribute));
+    let rating = character.attributes.get(&attribute).copied().unwrap_or(0);
+    range.map_or(0, |range| rating.saturating_sub(range.min))
+}
+
+/// The natural ratings start from the new metatype's minimums and keep their ranks, up
+/// to its maximums.
 pub(super) fn set_metatype(rules: &Rules, character: &mut Character, id: String) {
     let Some(metatype) = rules.metatypes.iter().find(|m| m.id == id) else {
         return;
     };
+    let ranks = NATURAL.map(|a| (a, attribute_ranks(rules, character, a)));
     character.metatype = id;
-    for attribute in NATURAL {
-        let (Some(range), Some(&rating)) = (
-            metatype.attributes.get(attribute),
-            character.attributes.get(&attribute),
-        ) else {
+    for (attribute, ranks) in ranks {
+        let Some(range) = metatype.attributes.get(attribute) else {
             continue;
         };
+        if !character.attributes.contains_key(&attribute) {
+            continue;
+        }
         let max = character
             .attribute_max(rules, attribute)
             .unwrap_or(range.max);
-        let rating = rating.min(max).max(range.min);
+        let rating = range.min.saturating_add(ranks).min(max);
         set_attribute(character, attribute, range.min, rating);
     }
 }
@@ -147,7 +157,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_new_metatype_fits_the_ratings_to_its_range() {
+    fn a_new_metatype_moves_the_ratings_with_its_start() {
         let (rules, mut c) = rules_and_human();
         c.attributes = NATURAL.map(|a| (a, 3)).into();
         c.attributes.insert(Attribute::Logic, 6);
@@ -159,10 +169,15 @@ mod tests {
         assert!(logic.max < 6);
         assert_eq!(c.attributes[&Attribute::Logic], logic.max);
         assert_eq!(c.attribute_points[&Attribute::Logic], logic.max - logic.min);
-        // At the new minimum there are no ranks left to pay.
-        assert_eq!(c.attributes[&Attribute::Body], range(Attribute::Body).min);
-        assert!(!c.attribute_points.contains_key(&Attribute::Body));
-        assert_eq!(c.attributes[&Attribute::Intuition], 3);
+        // The two ranks and their points stay.
+        let body = range(Attribute::Body).min + 2;
+        assert_eq!(c.attributes[&Attribute::Body], body);
+        assert_eq!(c.attribute_points[&Attribute::Body], 2);
+        // Back to human, only the rank above the troll's maximum is gone.
+        let mut human = c.clone();
+        set_metatype(&rules, &mut human, "human".into());
+        assert_eq!(human.attributes[&Attribute::Body], 3);
+        assert_eq!(human.attributes[&Attribute::Logic], 5);
 
         // Exceptional Attribute raises the maximum by one.
         c.attributes.insert(Attribute::Logic, 6);
