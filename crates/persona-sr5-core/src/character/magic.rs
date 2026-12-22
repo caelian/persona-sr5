@@ -278,7 +278,7 @@ fn quality<'a>(rules: &'a Rules, pick: &QualityPick) -> Option<&'a Quality> {
 }
 
 /// Whether the quality is a Way; a mentor it brings gives both advantages.
-pub(super) fn is_way(rules: &Rules, pick: &QualityPick) -> bool {
+pub fn is_way(rules: &Rules, pick: &QualityPick) -> bool {
     quality(rules, pick).is_some_and(|q| q.way.is_some())
 }
 

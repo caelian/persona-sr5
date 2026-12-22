@@ -84,6 +84,7 @@ pub(super) fn magic(
         );
         list = list.item("Tradition", tradition, 1);
     }
+    list = way(rules, character, list, cx);
     list = mentor(rules, character, list, cx);
     // Listed while set on another type too, so the report's error can be cleared.
     if magic.kind == MYSTIC_ADEPT || magic.power_points.is_some() {
@@ -154,24 +155,93 @@ pub(super) fn magic(
     page
 }
 
-/// Mentor select, a mystic adept's advantage side, and the mentor's skill
-/// choice; each change drops the free power picks of the old advantage.
+/// Way select, listed while an allowed book offers the character one.
+fn way(
+    rules: &Rules,
+    character: &Character,
+    list: DescriptionList,
+    cx: &mut Context<Persona>,
+) -> DescriptionList {
+    let name = |id: &str| display_name(rules, "qualities", id);
+    let mut ways: Vec<(String, MenuAction)> = rules
+        .qualities
+        .iter()
+        .filter(|q| q.way.is_some())
+        .filter(|q| character.meets_requires(rules, q.requires.as_ref()))
+        .filter(|q| allowed(rules, character, "qualities", &q.id))
+        .map(|q| {
+            let id = q.id.clone();
+            (
+                name(&id),
+                rules_action(move |r, c| set_way(r, c, Some(&id))),
+            )
+        })
+        .collect();
+    let current = character.qualities.iter().find(|q| is_way(rules, q));
+    // Listed while set on another type too, so the report's error can be cleared.
+    if ways.is_empty() && current.is_none() {
+        return list;
+    }
+    ways.insert(0, ("None".into(), rules_action(|r, c| set_way(r, c, None))));
+    let label = current.map_or("None".to_string(), |q| name(&q.id));
+    list.item("Way", menu("way", label, ways, cx), 1)
+}
+
+/// Replaces the Way; the old one's discounts go with it, and a Way that brings a
+/// mentor takes the place of the Mentor Spirit quality.
+fn set_way(rules: &Rules, c: &mut Character, id: Option<&str>) {
+    if id.is_some_and(|id| c.qualities.iter().any(|q| q.id == id)) {
+        return;
+    }
+    edit_mentor(c, |c| {
+        c.qualities.retain(|q| !is_way(rules, q));
+        if let Some(id) = id {
+            let way = QualityPick {
+                id: id.into(),
+                ..Default::default()
+            };
+            if mentor_kind(rules, &way).is_some() {
+                c.qualities.retain(|q| q.id != MENTOR_SPIRIT);
+            }
+            c.qualities.push(way);
+        }
+    });
+    for pick in c.magic.iter_mut().flat_map(|m| &mut m.powers) {
+        pick.way = false;
+    }
+}
+
+/// Which mentors the quality brings, if any.
+fn mentor_kind(rules: &Rules, pick: &QualityPick) -> Option<MentorKind> {
+    rules.qualities.iter().find(|q| q.id == pick.id)?.mentor
+}
+
+/// Mentor select (the Mentor Spirit quality's or the Way's), a mystic adept's
+/// advantage side, and the mentor's skill choice; each change drops the free
+/// power picks of the old advantage.
 fn mentor(
     rules: &Rules,
     character: &Character,
     mut list: DescriptionList,
     cx: &mut Context<Persona>,
 ) -> DescriptionList {
-    let pick = character.qualities.iter().find(|q| q.id == MENTOR_SPIRIT);
+    let pick = character
+        .qualities
+        .iter()
+        .find(|q| mentor_kind(rules, q).is_some());
     if pick.is_none() && character.magic_attribute(rules) != Some(Attribute::Magic) {
         return list;
     }
+    let animals = pick.and_then(|p| mentor_kind(rules, p)) == Some(MentorKind::Animal);
     let ids = rules
         .mentor_spirits
         .iter()
+        .filter(|m| m.animal || !animals)
         .filter(|m| allowed(rules, character, "mentor-spirits", &m.id))
         .map(|m| &*m.id);
     let current = pick.and_then(|p| p.mentor.as_deref());
+    let quality = pick.map_or(MENTOR_SPIRIT, |p| &p.id).to_owned();
+    let id = quality.clone();
     let select_mentor = none_select(
         "mentor",
         rules,
@@ -179,28 +249,7 @@ fn mentor(
         ids,
         current,
         cx,
-        |c, id| {
-            edit_mentor(c, |c, pick| match (id, pick) {
-                (None, Some(i)) => drop(c.qualities.remove(i)),
-                (Some(id), Some(i)) => {
-                    let q = &mut c.qualities[i];
-                    if q.mentor.as_ref() != Some(&id) {
-                        *q = QualityPick {
-                            id: MENTOR_SPIRIT.into(),
-                            mentor: Some(id),
-                            side: q.side,
-                            ..Default::default()
-                        };
-                    }
-                }
-                (Some(id), None) => c.qualities.push(QualityPick {
-                    id: MENTOR_SPIRIT.into(),
-                    mentor: Some(id),
-                    ..Default::default()
-                }),
-                (None, None) => {}
-            })
-        },
+        move |c, mentor| edit_mentor(c, |c| set_mentor(c, &id, mentor)),
     );
     list = list.item("Mentor spirit", select_mentor, 1);
     let Some(pick) = pick else {
@@ -210,7 +259,7 @@ fn mentor(
         .magic
         .as_ref()
         .is_some_and(|m| m.kind == MYSTIC_ADEPT);
-    if mystic || pick.side.is_some() {
+    if mystic && !is_way(rules, pick) || pick.side.is_some() {
         let side_name = |s: Option<MentorSide>| match s {
             None => "None",
             Some(MentorSide::Magician) => "Magician",
@@ -219,15 +268,16 @@ fn mentor(
         let options = [None, Some(MentorSide::Magician), Some(MentorSide::Adept)]
             .map(|s| (side_name(s).to_string(), s))
             .into();
+        let id = quality.clone();
         let side = select(
             "mentor-side",
             side_name(pick.side).into(),
             options,
             cx,
-            |c, s| {
-                edit_mentor(c, |c, pick| {
-                    if let Some(i) = pick {
-                        c.qualities[i].side = s;
+            move |c, s| {
+                edit_mentor(c, |c| {
+                    if let Some(q) = c.qualities.iter_mut().find(|q| q.id == id) {
+                        q.side = s;
                     }
                 })
             },
@@ -251,8 +301,8 @@ fn mentor(
             offered,
             current,
             cx,
-            |c, id| {
-                if let Some(q) = c.qualities.iter_mut().find(|q| q.id == MENTOR_SPIRIT) {
+            move |c, id| {
+                if let Some(q) = c.qualities.iter_mut().find(|q| q.id == quality) {
                     q.skill = id;
                 }
             },
@@ -262,17 +312,43 @@ fn mentor(
     list
 }
 
-/// Applies a change to the Mentor Spirit pick (its index, if any); a new mentor
-/// or side drops the free mentor power picks.
-fn edit_mentor(c: &mut Character, change: impl FnOnce(&mut Character, Option<usize>)) {
-    let advantage = |c: &Character| {
-        let pick = c.qualities.iter().find(|q| q.id == MENTOR_SPIRIT);
-        pick.map(|q| (q.mentor.clone(), q.side))
+/// Gives the quality this mentor; without one the Mentor Spirit quality goes, a
+/// Way stays and the report asks for its mentor.
+fn set_mentor(c: &mut Character, quality: &str, mentor: Option<String>) {
+    let i = c.qualities.iter().position(|q| q.id == quality);
+    let old = i.map(|i| &c.qualities[i]);
+    if mentor.is_some() && old.is_some_and(|q| q.mentor == mentor) {
+        return;
+    }
+    let new = QualityPick {
+        id: quality.into(),
+        side: old.and_then(|q| q.side),
+        mentor,
+        ..Default::default()
     };
-    let before = advantage(c);
-    let i = c.qualities.iter().position(|q| q.id == MENTOR_SPIRIT);
-    change(c, i);
-    if advantage(c) != before
+    match i {
+        Some(i) if new.mentor.is_none() && quality == MENTOR_SPIRIT => {
+            c.qualities.remove(i);
+        }
+        Some(i) => c.qualities[i] = new,
+        None if new.mentor.is_some() => c.qualities.push(new),
+        None => {}
+    }
+}
+
+/// Applies a change to the mentor; a new mentor or side drops the free mentor
+/// power picks.
+fn edit_mentor(c: &mut Character, change: impl FnOnce(&mut Character)) {
+    let advantages = |c: &Character| -> Vec<_> {
+        c.qualities
+            .iter()
+            .filter(|q| q.mentor.is_some())
+            .map(|q| (q.mentor.clone(), q.side))
+            .collect()
+    };
+    let before = advantages(c);
+    change(c);
+    if advantages(c) != before
         && let Some(m) = &mut c.magic
     {
         m.powers.retain(|p| !p.mentor);
@@ -295,6 +371,8 @@ fn power_list(
         .child(div().font_semibold().child(format!(
             "Adept powers (Power Points: spent {spent} of {available})"
         )));
+    let discounts = picks.iter().filter(|p| p.way).count();
+    let max_discounts = character.way_discount_max();
     for (i, pick) in picks.iter().enumerate() {
         let choice = pick
             .attribute
@@ -340,11 +418,26 @@ fn power_list(
             }
             None => {}
         }
+        let mut discount = cell(220.0);
+        // Listed while set without a Way too, so the check's error can be cleared.
+        if pick.way || character.way_discount_problem(rules, pick).is_none() {
+            let toggle = checkbox(format!("power-{i}-way"), pick.way, cx, move |c, on| {
+                if let Some(p) = c.magic.as_mut().and_then(|m| m.powers.get_mut(i)) {
+                    p.way = on;
+                }
+            });
+            discount = discount.child(
+                toggle
+                    .label(format!("Way discount ({discounts} of {max_discounts})"))
+                    .disabled(!pick.way && discounts >= max_discounts),
+            );
+        }
         section = section.child(
             div()
                 .h_flex()
                 .child(cell(300.0).child(label))
                 .child(level)
+                .child(discount)
                 .child(remove_magic(format!("power-{i}"), cx, move |m| {
                     m.powers.remove(i);
                 })),
@@ -904,5 +997,56 @@ fn add_free_skill(c: &mut Character, id: String, rating: u8, free: u8) {
     }
     if let Some(m) = &mut c.magic {
         m.free_skills.push(id);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn way_and_mentor_edits() {
+        let data = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data");
+        let rules = Rules::load(data.as_ref()).unwrap();
+        let mentor = |c: &Character| {
+            let mut picks = c.qualities.iter().map(|q| (q.id.clone(), q.mentor.clone()));
+            (picks.next(), picks.next())
+        };
+        let pick = |id: &str, mentor: Option<&str>| Some((id.into(), mentor.map(Into::into)));
+        let powers = |c: &Character| c.magic.as_ref().unwrap().powers.clone();
+        let power = |way, mentor| PowerPick {
+            id: "killing-hands".into(),
+            way,
+            mentor,
+            ..Default::default()
+        };
+        let mut c = Character::from_toml(
+            "name = \"A\"\nmetatype = \"human\"\ncreation.method = \"point-buy\"",
+        )
+        .unwrap();
+        c.magic = Some(Magic {
+            kind: ADEPT.into(),
+            powers: vec![power(true, false), power(false, true)],
+            ..Default::default()
+        });
+        // Without a mentor of its own a Way leaves the Mentor Spirit quality alone.
+        set_mentor(&mut c, MENTOR_SPIRIT, Some("cat".into()));
+        set_way(&rules, &mut c, Some("warriors-way"));
+        let kept = (pick(MENTOR_SPIRIT, Some("cat")), pick("warriors-way", None));
+        assert_eq!(mentor(&c), kept);
+        assert_eq!(powers(&c), [power(false, false), power(false, true)]);
+        // One with a mentor replaces it, and the free powers go.
+        set_way(&rules, &mut c, Some("beasts-way"));
+        assert_eq!(mentor(&c), (pick("beasts-way", None), None));
+        assert_eq!(powers(&c), [power(false, false)]);
+        // Only the Mentor Spirit quality goes with its mentor.
+        set_mentor(&mut c, "beasts-way", Some("cat".into()));
+        assert_eq!(mentor(&c), (pick("beasts-way", Some("cat")), None));
+        set_mentor(&mut c, "beasts-way", None);
+        assert_eq!(mentor(&c), (pick("beasts-way", None), None));
+        set_way(&rules, &mut c, None);
+        set_mentor(&mut c, MENTOR_SPIRIT, Some("cat".into()));
+        set_mentor(&mut c, MENTOR_SPIRIT, None);
+        assert_eq!(mentor(&c), (None, None));
     }
 }
