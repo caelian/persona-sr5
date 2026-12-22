@@ -43,6 +43,51 @@ fn power_effects() {
 }
 
 #[test]
+fn power_bonuses_sum_the_powers_alone() {
+    let rules = rules();
+    let adept = |powers: &str| {
+        let magic = format!("type = \"adept\"\npower = [{powers}]");
+        Character::from_toml(&magical(BRICK, &magic, "magic = 6\n")).unwrap()
+    };
+    // Reaction +3 and +2 stop at +4; perception adds up over two powers.
+    let c = adept(
+        r#"{ id = "improved-reflexes", level = 3 },
+        { id = "improved-physical-attribute", attribute = "reaction", level = 2 },
+        { id = "enhanced-perception", level = 1 },
+        { id = "improved-ability", skill = "perception", level = 2 },
+        { id = "improved-potential", limit = "mental", level = 1 },
+        { id = "flexibility", level = 2 }"#,
+    );
+    let bonuses = c.power_bonuses(&rules);
+    let find = |to: BonusTo| {
+        let mut found = bonuses.iter().filter(|b| b.to == to);
+        let bonus = found.next().unwrap();
+        assert_eq!(found.next(), None);
+        (bonus.by, bonus.threshold, bonus.when)
+    };
+    let skill = |id| BonusTo::Skill(SkillKey::Active(id, None));
+    let plain = |by| (by, false, None);
+    assert_eq!(find(BonusTo::Attribute(Attribute::Reaction)), plain(4));
+    assert_eq!(find(BonusTo::Stat(&Stat::InitiativeDice)), plain(3));
+    assert_eq!(find(BonusTo::Limit(Limit::Mental)), plain(1));
+    assert_eq!(find(skill("perception")), plain(3));
+    assert_eq!(find(skill("assensing")), plain(1));
+    assert_eq!(find(skill("escape-artist")), (-2, true, None));
+    assert_eq!(
+        find(BonusTo::Situation),
+        (2, false, Some("resisting-subdual"))
+    );
+    assert_eq!(bonuses.len(), 7);
+
+    // No effect of any power is left out.
+    for power in &rules.adept_powers {
+        let c = adept(&format!("{{ id = \"{}\" }}", power.id));
+        let count = c.power_bonuses(&rules).len();
+        assert_eq!(count, power.effects.len(), "{}", power.id);
+    }
+}
+
+#[test]
 fn power_threshold_per_level() {
     let rules = rules();
     let magic = "type = \"adept\"\npower = [{ id = \"flexibility\", level = 2 }]";

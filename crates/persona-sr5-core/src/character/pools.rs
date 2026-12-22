@@ -304,6 +304,47 @@ impl Character {
         dice
     }
 
+    /// What the adept powers alone add, each target once per condition.
+    pub fn power_bonuses<'a>(&'a self, rules: &'a Rules) -> Vec<PowerBonus<'a>> {
+        let mut bonuses: Vec<PowerBonus> = Vec::new();
+        self.each_effect(rules, |effect, source| {
+            let Source::Power(pick) = source else {
+                return;
+            };
+            // shortcut: no power has another kind of effect, a test counts them; add them here once one does.
+            let (to, by, when, threshold) = match effect {
+                Effect::Modify { stat, by } => (BonusTo::stat(stat, pick), by, None, false),
+                Effect::Dice { pool, by, when } => {
+                    let to = pool
+                        .as_ref()
+                        .map_or(BonusTo::Situation, |p| BonusTo::pool(p, source));
+                    (to, by, when.as_deref(), false)
+                }
+                Effect::Threshold { pool, by, when } => {
+                    (BonusTo::pool(pool, source), by, when.as_deref(), true)
+                }
+                _ => return,
+            };
+            let by = amount(by, source);
+            let same = |b: &&mut PowerBonus| (&b.to, b.when, b.threshold) == (&to, when, threshold);
+            match bonuses.iter_mut().find(same) {
+                Some(bonus) => bonus.by += by,
+                None => bonuses.push(PowerBonus {
+                    to,
+                    when,
+                    threshold,
+                    by,
+                }),
+            }
+        });
+        for bonus in &mut bonuses {
+            if matches!(bonus.to, BonusTo::Attribute(_)) {
+                bonus.by = bonus.by.min(AUGMENTED_MAX);
+            }
+        }
+        bonuses
+    }
+
     fn armor(&self, rules: &Rules) -> u8 {
         // ponytail: natural armor only; worn armor joins in stage 9.
         let hardened = self.stat(rules, 0, Stat::HardenedArmor);
@@ -316,7 +357,7 @@ impl Character {
     }
 
     /// The augmented rating: natural plus `augmented` effects, whose sum is at most
-    /// +4 from all sources (GRW p.78); 0 without the attribute.
+    /// `AUGMENTED_MAX`; 0 without the attribute.
     pub fn attribute(&self, rules: &Rules, attribute: Attribute) -> u8 {
         let Some(&natural) = self.attributes.get(&attribute) else {
             return 0;
@@ -325,7 +366,7 @@ impl Character {
             Stat::Augmented(r) => i32::from(names(r, pick, attribute)),
             _ => 0,
         });
-        (i32::from(natural) + bonus.min(4)).clamp(0, 255) as u8
+        (i32::from(natural) + bonus.min(AUGMENTED_MAX)).clamp(0, 255) as u8
     }
 
     /// Core p.101, p.162 and p.169, from the augmented ratings and the effects.
@@ -410,6 +451,62 @@ pub struct Derived {
     pub notoriety: u8,
     /// Highest Force or level sustained once without the penalty; 0 = none.
     pub sustain_free: u8,
+}
+
+/// The most all sources together add to an attribute (GRW p.78).
+const AUGMENTED_MAX: i32 = 4;
+
+/// What the adept powers add to one target.
+#[derive(Debug, PartialEq, Eq)]
+pub struct PowerBonus<'a> {
+    pub to: BonusTo<'a>,
+    /// The condition it needs.
+    pub when: Option<&'a str>,
+    /// Changes the tests' threshold instead of the dice.
+    pub threshold: bool,
+    pub by: i32,
+}
+
+/// What a bonus goes to, with the pick's choice filled in.
+#[derive(Debug, PartialEq, Eq)]
+pub enum BonusTo<'a> {
+    Attribute(Attribute),
+    Limit(Limit),
+    /// Any other stat.
+    Stat(&'a Stat),
+    Skill(SkillKey<'a>),
+    /// Any other pool.
+    Pool(&'a PoolTarget),
+    /// Whatever test the condition describes.
+    Situation,
+}
+
+impl<'a> BonusTo<'a> {
+    fn stat(stat: &'a Stat, pick: &PowerPick) -> Self {
+        let attribute = match stat {
+            Stat::Augmented(AttributeRef::Fixed(a)) => Some(*a),
+            Stat::Augmented(AttributeRef::Chosen) => pick.attribute,
+            _ => None,
+        };
+        let limit = match stat {
+            Stat::Limit(LimitRef::Fixed(l)) => Some(*l),
+            Stat::Limit(LimitRef::Chosen) => pick.limit,
+            _ => None,
+        };
+        attribute
+            .map(BonusTo::Attribute)
+            .or(limit.map(BonusTo::Limit))
+            .unwrap_or(BonusTo::Stat(stat))
+    }
+
+    fn pool(pool: &'a PoolTarget, source: Source<'a>) -> Self {
+        let skill = match pool {
+            PoolTarget::Skill(SkillRef::Id(id)) => Some(SkillKey::Active(id, None)),
+            PoolTarget::Skill(SkillRef::Chosen) => source.skill_key(),
+            _ => None,
+        };
+        skill.map_or(BonusTo::Pool(pool), BonusTo::Skill)
+    }
 }
 
 /// A quality that comes with something else, without its Karma.

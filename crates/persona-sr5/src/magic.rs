@@ -71,6 +71,9 @@ pub(super) fn magic(
             .children(tradition_values(rules, character, cx));
         right = right.children(formula_lists(rules, character, magic, cx));
     }
+    if powers {
+        left = left.children(power_bonuses(rules, character, &magic.powers, cx));
+    }
     let page = columns(FORM, left, right).text_sm();
     if !split {
         return page;
@@ -520,6 +523,103 @@ pub(super) fn power_label(rules: &Rules, pick: &PowerPick) -> String {
         }
         None => power,
     }
+}
+
+/// What the powers alone add, and which of them the app can't work out.
+fn power_bonuses(
+    rules: &Rules,
+    character: &Character,
+    picks: &[PowerPick],
+    cx: &App,
+) -> Option<Div> {
+    let (mut always, mut situational) = (Vec::new(), Vec::new());
+    for bonus in character.power_bonuses(rules) {
+        let order = match bonus.to {
+            BonusTo::Attribute(_) => 0,
+            BonusTo::Limit(_) | BonusTo::Stat(_) => 1,
+            BonusTo::Pool(_) | BonusTo::Situation => 2,
+            BonusTo::Skill(_) => 3,
+        };
+        let text = bonus_text(rules, &bonus);
+        match bonus.when {
+            Some(_) => situational.push(text),
+            None => always.push((order, text)),
+        }
+    }
+    always.sort();
+    situational.sort();
+    let mut missing: Vec<_> = picks
+        .iter()
+        .filter(|p| {
+            let power = rules.adept_powers.iter().find(|a| a.id == p.id);
+            power.is_some_and(|a| a.unmodelled)
+        })
+        .map(|p| power_label(rules, p))
+        .collect();
+    missing.sort();
+    missing.dedup();
+    if always.is_empty() && situational.is_empty() && missing.is_empty() {
+        return None;
+    }
+    let block = div()
+        .v_flex()
+        .child(heading("Power bonuses", cx).text_base())
+        .children(
+            always
+                .into_iter()
+                .map(|(_, (label, value))| line(label, value, false, cx)),
+        )
+        .children(situational.into_iter().map(|(label, value)| {
+            ruled_row(cx)
+                .gap_4()
+                .py_1()
+                .child(muted(label, cx).flex_1().min_w_0())
+                .child(div().flex_none().child(value))
+        }));
+    Some(if missing.is_empty() {
+        block
+    } else {
+        block.child(muted(format!("Not calculated: {}", missing.join(", ")), cx).pt_2())
+    })
+}
+
+/// What the bonus goes to, or its condition, and how much it is.
+fn bonus_text(rules: &Rules, bonus: &PowerBonus) -> (String, String) {
+    let by = bonus.by;
+    let unit = match (&bonus.to, by) {
+        (BonusTo::Attribute(_) | BonusTo::Limit(_), _) => "",
+        (BonusTo::Stat(Stat::InitiativeDice), _) => "D6",
+        (BonusTo::Stat(Stat::ConditionMonitors | Stat::WoundBoxesIgnored), 1) => " box",
+        (BonusTo::Stat(Stat::ConditionMonitors | Stat::WoundBoxesIgnored), _) => " boxes",
+        (BonusTo::Stat(_), _) => "",
+        _ if bonus.threshold => " threshold",
+        (_, 1 | -1) => " die",
+        _ => " dice",
+    };
+    // Conditions name their tests themselves.
+    let label = match (bonus.when, &bonus.to) {
+        (Some(condition), _) => display_name(rules, "conditions", condition),
+        (None, BonusTo::Attribute(a)) => format!("{a:?}"),
+        (None, BonusTo::Limit(l)) => format!("{l:?} limit"),
+        (None, BonusTo::Stat(stat)) => match stat {
+            Stat::InitiativeDice => "Initiative dice".into(),
+            Stat::ConditionMonitors => "Both condition monitors".into(),
+            Stat::WoundBoxesIgnored => "Ignored for wound modifiers".into(),
+            Stat::FreeSpells => "Free spells".into(),
+            stat => format!("{stat:?}"),
+        },
+        (None, BonusTo::Skill(SkillKey::Active(id, detail))) => {
+            skill_label(rules, id, &detail.map(str::to_owned))
+        }
+        (None, BonusTo::Skill(SkillKey::Knowledge(name))) => (*name).to_owned(),
+        (None, BonusTo::Pool(PoolTarget::Test(test))) => match test {
+            Test::ToxinResistance => "Toxin Resistance".into(),
+            test => format!("{test:?}"),
+        },
+        (None, BonusTo::Pool(pool)) => format!("{pool:?}"),
+        (None, BonusTo::Situation) => "Situational".into(),
+    };
+    (label, format!("{by:+}{unit}"))
 }
 
 /// Column widths of the powers; the name takes the rest.
@@ -1197,6 +1297,51 @@ fn add_free_skill(c: &mut Character, id: String, rating: u8, free: u8) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn power_bonuses_are_named() {
+        let (rules, mut c) = rules_and_human();
+        let mut texts = |id: &str, level| {
+            let pick = PowerPick {
+                id: id.into(),
+                level,
+                attribute: Some(Attribute::Agility),
+                skill: Some("pistols".into()),
+                limit: Some(Limit::Mental),
+                ..Default::default()
+            };
+            c.magic = Some(Magic {
+                kind: ADEPT.into(),
+                powers: vec![pick],
+                ..Default::default()
+            });
+            let mut texts: Vec<_> = c
+                .power_bonuses(&rules)
+                .iter()
+                .map(|b| (b.when.is_some(), bonus_text(&rules, b)))
+                .collect();
+            texts.sort();
+            texts
+        };
+        for (id, level, label, value) in [
+            ("improved-physical-attribute", 2, "Agility", "+2"),
+            ("improved-potential", 1, "Mental limit", "+1"),
+            ("improved-reflexes", 2, "Initiative dice", "+2D6"),
+            ("improved-ability", 1, "Pistols", "+1 die"),
+            ("combat-sense", 2, "Defense", "+2 dice"),
+            ("flexibility", 2, "Escape Artist", "-2 threshold"),
+            ("mystic-armor", 3, "Armor", "+3"),
+        ] {
+            let first = texts(id, Some(level)).remove(0);
+            assert_eq!(first, (false, (label.into(), value.into())));
+        }
+        // None falls back to the name in the code, such as `Category(Social)`.
+        for power in &rules.adept_powers {
+            for (conditional, (label, _)) in texts(&power.id, None) {
+                assert!(conditional || !label.contains('('), "{}: {label}", power.id);
+            }
+        }
+    }
 
     #[test]
     fn way_and_mentor_edits() {
