@@ -14,6 +14,13 @@ pub(super) fn ask_text(
     window.open_dialog(cx, move |dialog, _, _| {
         let field = Input::new(&input);
         let (input, entity, set) = (input.clone(), entity.clone(), set.clone());
+        let submit = Rc::new(move |cx: &mut App| {
+            let text = input.read(cx).value().trim().to_string();
+            if !text.is_empty() {
+                entity.update(cx, |this, cx| this.edit(cx, |c| set(c, text)));
+            }
+        });
+        let enter = submit.clone();
         dialog
             .title(title.clone())
             .child(field)
@@ -21,13 +28,15 @@ pub(super) fn ask_text(
                 Button::new("ok")
                     .label("OK")
                     .on_click(move |_, window, cx| {
-                        let text = input.read(cx).value().trim().to_string();
-                        if !text.is_empty() {
-                            entity.update(cx, |this, cx| this.edit(cx, |c| set(c, text)));
-                        }
+                        submit(cx);
                         window.close_dialog(cx);
                     }),
             )
+            // Enter in the text box goes to the dialog, not to the button.
+            .on_ok(move |_, _, cx| {
+                enter(cx);
+                true
+            })
     });
 }
 
