@@ -222,6 +222,12 @@ pub const MYSTIC_ADEPT: &str = "mystic-adept";
 
 pub const MENTOR_SPIRIT: &str = "mentor-spirit";
 
+/// The spirit type a ritual pick names, for rituals learned per spirit type.
+pub fn ritual_spirit<'a>(rules: &Rules, pick: &'a RitualPick) -> Option<&'a String> {
+    let ritual = rules.rituals.iter().find(|r| r.id == pick.id)?;
+    (ritual.version == Some(SpellVersion::Spirit)).then_some(pick.detail.as_ref()?)
+}
+
 /// Whether a pick takes this free mentor power: one of its powers, its free
 /// levels exactly, its attribute and one of its skills if it names them.
 pub fn mentor_grants(rules: &Rules, free: &MentorPower, pick: &PowerPick) -> bool {

@@ -25,7 +25,7 @@ use persona_sr5_core::character::{
     ADEPT, Character, ComplexFormPick, Contact, Creation, CreationReport, Formula, Initiative,
     KnowledgeKind, KnowledgePick, LETTERS, Level, MENTOR_SPIRIT, MYSTIC_ADEPT, Magic, MentorSide,
     NATURAL, PowerPick, Priorities, Priority, QualityPick, RitualPick, RuleChoices, SkillKey,
-    SkillPick, mentor_grants, mentor_offers_skill, power_allows_skill,
+    SkillPick, mentor_grants, mentor_offers_skill, power_allows_skill, ritual_spirit,
 };
 use persona_sr5_core::rules::{
     AdeptPower, Attribute, AttributeKind, CORE_BOOK, Limit, MatrixAttribute, PowerChoice, Rules,

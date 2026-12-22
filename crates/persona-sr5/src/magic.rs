@@ -740,16 +740,9 @@ fn ritual_list(
         .gap_1()
         .child(div().font_semibold().child("Rituals"));
     for (i, pick) in learned.iter().enumerate() {
-        let detail = match &pick.detail {
-            Some(d)
-                if rules
-                    .rituals
-                    .iter()
-                    .any(|r| r.id == pick.id && r.version == Some(SpellVersion::Spirit)) =>
-            {
-                Some(display_name(rules, "spirits", d))
-            }
-            d => d.clone(),
+        let detail = match ritual_spirit(rules, pick) {
+            Some(spirit) => Some(display_name(rules, "spirits", spirit)),
+            None => pick.detail.clone(),
         };
         let label = versioned(name(&pick.id), detail);
         section = section.child(magic_row(label, format!("ritual-{i}"), cx, move |m| {

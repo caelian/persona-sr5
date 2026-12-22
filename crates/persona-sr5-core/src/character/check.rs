@@ -492,10 +492,12 @@ impl Character {
                 self.qualities
                     .iter()
                     .filter_map(|p| p.spirit.as_ref())
-                    .chain(magic.into_iter().flat_map(|m| &m.rituals).filter_map(|p| {
-                        let ritual = rules.rituals.iter().find(|r| r.id == p.id)?;
-                        (ritual.version == Some(SpellVersion::Spirit)).then_some(p.detail.as_ref()?)
-                    }))
+                    .chain(
+                        magic
+                            .into_iter()
+                            .flat_map(|m| &m.rituals)
+                            .filter_map(|p| ritual_spirit(rules, p)),
+                    )
                     .collect(),
             ),
             (
