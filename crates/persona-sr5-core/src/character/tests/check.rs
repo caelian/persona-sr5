@@ -352,7 +352,7 @@ fn check_spell_picks() {
         let text = magical(PRIORITY, &magic, "magic = 2\n") + "\n[rules]\nbooks = [\"sg\"]\n";
         let mut e = Character::from_toml(&text).unwrap().check(&rules);
         e.retain(|e| {
-            ["spell", "ritual", "preparation"]
+            ["spell", "ritual", "preparation", "spirit type"]
                 .iter()
                 .any(|w| e.contains(w))
         });
@@ -396,11 +396,14 @@ fn check_spell_picks() {
     // Calling [Spirit Type]: one per spirit type (SG p.126).
     assert_eq!(
         errors(
-            "ritual = [{ id = \"calling-spirit-type\" }, { id = \"calling-spirit-type\", detail = \"fire\" }, { id = \"calling-spirit-type\", detail = \"air\" }, { id = \"ward\", detail = \"x\" }]"
+            "ritual = [{ id = \"calling-spirit-type\" }, { id = \"calling-spirit-type\", detail = \"fire\" }, { id = \"calling-spirit-type\", detail = \"guardian\" }, { id = \"calling-spirit-type\", detail = \"fier\" }, { id = \"calling-spirit-type\", detail = \"corpse\" }, { id = \"ward\", detail = \"x\" }]"
         ),
         [
-            "ritual `calling-spirit-type`: needs a `detail`",
+            "ritual `calling-spirit-type`: needs a spirit type as `detail`",
+            "ritual `calling-spirit-type`: unknown spirit type `fier`",
             "ritual `ward`: takes no version",
+            // Forbidden Arcana spirit, only Street Grimoire allowed.
+            "spirit type `corpse`: not in the allowed books",
         ]
     );
 }

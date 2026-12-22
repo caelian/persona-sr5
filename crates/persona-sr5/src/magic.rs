@@ -613,12 +613,6 @@ fn formulae(
     if !available {
         return section;
     }
-    let add = |formula: Formula| -> MenuAction {
-        Rc::new(move |this, _, cx| {
-            let formula = formula.clone();
-            this.edit(cx, |c| learn(c, list, formula))
-        })
-    };
     let categories = SPELL_CATEGORIES
         .into_iter()
         .filter_map(|category| {
@@ -627,41 +621,27 @@ fn formulae(
                 .iter()
                 .filter(|s| s.category == category && allowed(rules, character, "spells", &s.id))
                 .filter_map(|s| {
-                    let label = name(&s.id);
-                    let known = |a: Option<Attribute>| {
-                        learned.iter().any(|f| f.id == s.id && f.attribute == a)
+                    let known = |attribute, detail: Option<&str>| {
+                        learned.iter().any(|f| {
+                            f.id == s.id
+                                && f.attribute == attribute
+                                && f.detail.as_deref() == detail
+                        })
                     };
-                    let formula = |attribute, detail| Formula {
-                        id: s.id.clone(),
-                        attribute,
-                        detail,
-                    };
-                    match s.version {
-                        None => (!known(None)).then(|| Node::Item(label, add(formula(None, None)))),
-                        Some(SpellVersion::Attribute) => {
-                            let versions: Vec<Node> = NATURAL
-                                .into_iter()
-                                .filter(|&a| a != Attribute::Edge && !known(Some(a)))
-                                .map(|a| Node::Item(format!("{a:?}"), add(formula(Some(a), None))))
-                                .collect();
-                            (!versions.is_empty()).then(|| Node::Sub(label, versions))
-                        }
-                        Some(SpellVersion::Detail) => {
-                            let base = formula(None, None);
-                            let ask = ask_action(format!("Add {label}"), move |c, detail| {
-                                let detail = Some(detail);
-                                learn(
-                                    c,
-                                    list,
-                                    Formula {
-                                        detail,
-                                        ..base.clone()
-                                    },
-                                )
-                            });
-                            Some(Node::Item(format!("{label}..."), ask))
-                        }
-                    }
+                    let id = s.id.clone();
+                    let add: Learn = Rc::new(move |c, attribute, detail| {
+                        let id = id.clone();
+                        learn(
+                            c,
+                            list,
+                            Formula {
+                                id,
+                                attribute,
+                                detail,
+                            },
+                        )
+                    });
+                    version_node(rules, character, name(&s.id), s.version, known, add)
                 })
                 .collect();
             (!spells.is_empty()).then(|| Node::Sub(format!("{category:?}"), spells))
@@ -673,6 +653,60 @@ fn formulae(
             .h_flex()
             .child(tree_menu(id, add_label.into(), categories, cx)),
     )
+}
+
+/// Learns a spell or ritual in the given version (attribute, detail).
+type Learn = Rc<dyn Fn(&mut Character, Option<Attribute>, Option<String>)>;
+
+/// The Add menu entry for a spell or ritual: one item, a submenu of its
+/// unlearned versions, or a prompt for the detail. `None` when nothing is left.
+fn version_node(
+    rules: &Rules,
+    character: &Character,
+    label: String,
+    version: Option<SpellVersion>,
+    known: impl Fn(Option<Attribute>, Option<&str>) -> bool,
+    add: Learn,
+) -> Option<Node> {
+    let item = |label: String, attribute: Option<Attribute>, detail: Option<String>| {
+        let add = add.clone();
+        let action: MenuAction = Rc::new(move |this, _, cx| {
+            let detail = detail.clone();
+            this.edit(cx, |c| add(c, attribute, detail))
+        });
+        Node::Item(label, action)
+    };
+    let versions = |nodes: Vec<Node>| (!nodes.is_empty()).then(|| Node::Sub(label.clone(), nodes));
+    match version {
+        None => (!known(None, None)).then(|| item(label.clone(), None, None)),
+        Some(SpellVersion::Attribute) => versions(
+            NATURAL
+                .into_iter()
+                .filter(|&a| a != Attribute::Edge && !known(Some(a), None))
+                .map(|a| item(format!("{a:?}"), Some(a), None))
+                .collect(),
+        ),
+        Some(SpellVersion::Spirit) => versions(
+            rules
+                .spirits
+                .iter()
+                .filter(|s| allowed(rules, character, "spirits", &s.id))
+                .filter(|s| !known(None, Some(&s.id)))
+                .map(|s| {
+                    item(
+                        display_name(rules, "spirits", &s.id),
+                        None,
+                        Some(s.id.clone()),
+                    )
+                })
+                .collect(),
+        ),
+        Some(SpellVersion::Detail) => {
+            let add = add.clone();
+            let ask = ask_action(format!("Add {label}"), move |c, d| add(c, None, Some(d)));
+            Some(Node::Item(format!("{label}..."), ask))
+        }
+    }
 }
 
 /// "Name (version)" for a learned spell or ritual.
@@ -706,52 +740,44 @@ fn ritual_list(
         .gap_1()
         .child(div().font_semibold().child("Rituals"));
     for (i, pick) in learned.iter().enumerate() {
-        let label = versioned(name(&pick.id), pick.detail.clone());
+        let detail = match &pick.detail {
+            Some(d)
+                if rules
+                    .rituals
+                    .iter()
+                    .any(|r| r.id == pick.id && r.version == Some(SpellVersion::Spirit)) =>
+            {
+                Some(display_name(rules, "spirits", d))
+            }
+            d => d.clone(),
+        };
+        let label = versioned(name(&pick.id), detail);
         section = section.child(magic_row(label, format!("ritual-{i}"), cx, move |m| {
             m.rituals.remove(i);
         }));
     }
-    let items: Vec<(String, MenuAction)> = rules
+    let nodes: Vec<Node> = rules
         .rituals
         .iter()
         .filter(|r| available && allowed(rules, character, "rituals", &r.id))
         .filter(|r| character.may_learn_ritual(rules, r))
         .filter_map(|r| {
-            let (label, id) = (name(&r.id), r.id.clone());
-            if r.version.is_some() {
-                let ask = ask_action(format!("Add {label}"), move |c, detail| {
-                    let detail = Some(detail);
-                    learn(
-                        c,
-                        |m| &mut m.rituals,
-                        RitualPick {
-                            id: id.clone(),
-                            detail,
-                        },
-                    )
-                });
-                return Some((format!("{label}..."), ask));
-            }
-            if learned.iter().any(|p| p.id == r.id) {
-                return None;
-            }
-            let add: MenuAction = Rc::new(move |this, _, cx| {
-                let pick = RitualPick {
-                    id: id.clone(),
-                    detail: None,
-                };
-                this.edit(cx, |c| learn(c, |m| &mut m.rituals, pick))
+            let known = |_, detail: Option<&str>| {
+                learned
+                    .iter()
+                    .any(|p| p.id == r.id && p.detail.as_deref() == detail)
+            };
+            let id = r.id.clone();
+            let add: Learn = Rc::new(move |c, _, detail| {
+                let id = id.clone();
+                learn(c, |m| &mut m.rituals, RitualPick { id, detail })
             });
-            Some((label, add))
+            version_node(rules, character, name(&r.id), r.version, known, add)
         })
         .collect();
-    if !items.is_empty() {
-        section = section.child(div().h_flex().child(menu(
-            "ritual-add",
-            "Add ritual".to_string(),
-            items,
-            cx,
-        )));
+    if !nodes.is_empty() {
+        let menu = tree_menu("ritual-add", "Add ritual".to_string(), nodes, cx);
+        section = section.child(div().h_flex().child(menu));
     }
     section
 }

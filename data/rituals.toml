@@ -1,6 +1,7 @@
 # Rituals (Core p.297-298, GRW p.296-297; Street Grimoire p.122-137, SG-DE p.142-160;
 # Forbidden Arcana p.52, p.130-131, VK p.52, p.126-127).
-# A ritual with a `version` is learned once per `detail` (Calling: per spirit type).
+# A ritual with a `version` is learned once per version: `spirit` = one per spirit type,
+# whose id the pick's `detail` holds.
 
 [[ritual]]
 id = "curse"
@@ -66,7 +67,7 @@ id = "blood-sight"
 
 [[ritual]]
 id = "calling-spirit-type"
-version = "detail"
+version = "spirit"
 
 [[ritual]]
 id = "charged-ward"

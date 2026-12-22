@@ -82,7 +82,7 @@ impl Character {
                     }
                     // Core p.287-288 / GRW p.281, p.293.
                     if let Some(problem) =
-                        version_problem(spell.version, pick.attribute, &pick.detail)
+                        version_problem(rules, spell.version, pick.attribute, &pick.detail)
                     {
                         errors.push(format!("{name}: {problem}"));
                     }
@@ -97,7 +97,7 @@ impl Character {
                 if magic.rituals[..i].contains(pick) {
                     errors.push(format!("{name}: listed twice"));
                 }
-                if let Some(problem) = version_problem(ritual.version, None, &pick.detail) {
+                if let Some(problem) = version_problem(rules, ritual.version, None, &pick.detail) {
                     errors.push(format!("{name}: {problem}"));
                 }
             }
@@ -492,6 +492,10 @@ impl Character {
                 self.qualities
                     .iter()
                     .filter_map(|p| p.spirit.as_ref())
+                    .chain(magic.into_iter().flat_map(|m| &m.rituals).filter_map(|p| {
+                        let ritual = rules.rituals.iter().find(|r| r.id == p.id)?;
+                        (ritual.version == Some(SpellVersion::Spirit)).then_some(p.detail.as_ref()?)
+                    }))
                     .collect(),
             ),
             (
@@ -544,20 +548,27 @@ impl Character {
 
 /// Why a spell or ritual pick's version doesn't fit the entry's `version`.
 fn version_problem(
+    rules: &Rules,
     version: Option<SpellVersion>,
     attribute: Option<Attribute>,
     detail: &Option<String>,
-) -> Option<&'static str> {
-    match (version, attribute, detail) {
-        (None, None, None) => None,
-        (None, ..) => Some("takes no version"),
+) -> Option<String> {
+    let problem = match (version, attribute, detail) {
+        (None, None, None) => return None,
+        (None, ..) => "takes no version",
         (Some(SpellVersion::Attribute), Some(a), None)
             if a != Attribute::Edge && NATURAL.contains(&a) =>
         {
-            None
+            return None;
         }
-        (Some(SpellVersion::Attribute), ..) => Some("needs a physical or mental `attribute`"),
-        (Some(SpellVersion::Detail), None, Some(d)) if !d.trim().is_empty() => None,
-        (Some(SpellVersion::Detail), ..) => Some("needs a `detail`"),
-    }
+        (Some(SpellVersion::Attribute), ..) => "needs a physical or mental `attribute`",
+        (Some(SpellVersion::Detail), None, Some(d)) if !d.trim().is_empty() => return None,
+        (Some(SpellVersion::Detail), ..) => "needs a `detail`",
+        (Some(SpellVersion::Spirit), None, Some(d)) => {
+            return (!rules.spirits.iter().any(|s| s.id == *d))
+                .then(|| format!("unknown spirit type `{d}`"));
+        }
+        (Some(SpellVersion::Spirit), ..) => "needs a spirit type as `detail`",
+    };
+    Some(problem.to_owned())
 }

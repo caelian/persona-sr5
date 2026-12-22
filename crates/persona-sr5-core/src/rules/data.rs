@@ -340,6 +340,8 @@ pub enum SpellVersion {
     Attribute,
     /// One per named target, e.g. a life form.
     Detail,
+    /// One per spirit type; the `detail` holds its id.
+    Spirit,
 }
 
 /// Core p.297, GRW p.296.
@@ -347,7 +349,7 @@ pub enum SpellVersion {
 #[serde(deny_unknown_fields)]
 pub struct Ritual {
     pub id: String,
-    /// Set when each version is learned as its own ritual; only `detail` fits.
+    /// Set when each version is learned as its own ritual; `attribute` doesn't fit.
     pub version: Option<SpellVersion>,
     /// Who may learn the ritual; absent = everyone.
     pub requires: Option<Requirement>,

@@ -387,13 +387,14 @@ for x in S:
     spells.append("\n".join(lines))
 rituals = ["# Rituals (Core p.297-298, GRW p.296-297; Street Grimoire p.122-137, SG-DE p.142-160;\n"
            "# Forbidden Arcana p.52, p.130-131, VK p.52, p.126-127).\n"
-           "# A ritual with a `version` is learned once per `detail` (Calling: per spirit type)."]
+           "# A ritual with a `version` is learned once per version: `spirit` = one per spirit type,\n"
+           "# whose id the pick's `detail` holds."]
 # Adept keyword (SG-DE p.142): only adepts and mystic adepts learn it (ruling, user 2026-12-22).
 ADEPTS = '{ any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }'
 for x in R:
     lines = ["[[ritual]]", f"id = {q(x[0])}"]
     if x[0] == "calling-spirit-type":
-        lines.append('version = "detail"')
+        lines.append('version = "spirit"')
     if "adept" in x[3]:
         lines.append(f"requires = {ADEPTS}")
     rituals.append("\n".join(lines))
