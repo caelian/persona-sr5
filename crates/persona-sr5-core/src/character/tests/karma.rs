@@ -29,6 +29,7 @@ fn karma_priority_fixture() {
             contacts: 6,
             positive_qualities: 14,
             negative_qualities: 10,
+            swapped_spells: 0,
         }
     );
 
@@ -61,6 +62,7 @@ fn karma_point_buy() {
             contacts: 6,
             positive_qualities: 14,
             negative_qualities: 10,
+            swapped_spells: 0,
         }
     );
 }

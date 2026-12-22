@@ -50,6 +50,8 @@ pub struct CreationRules {
     pub magic_max: u8,
     /// Spells, preparations and rituals per point of Magic.
     pub spells_per_magic: u8,
+    /// Karma for mastery qualities per free spell given up.
+    pub spell_swap_karma: u16,
     /// Complex forms per point of Resonance, free ones included.
     pub complex_forms_per_resonance: u8,
     pub sum_to_ten_total: u8,

@@ -1,0 +1,15 @@
+[magical-theory]
+name = "Magietheorie"
+source = { book = "vk", page = 36 }
+
+[magical-traditions]
+name = "Magische Traditionen"
+source = { book = "vk", page = 41 }
+
+[psychology]
+name = "Psychologie"
+source = { book = "vk", page = 40 }
+
+[zoology]
+name = "Zoologie"
+source = { book = "vk", page = 37 }

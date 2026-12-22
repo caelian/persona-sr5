@@ -25,6 +25,7 @@ pub struct Rules {
     pub magic_types: Vec<MagicType>,
     pub skill_groups: Vec<SkillGroup>,
     pub skills: Vec<Skill>,
+    pub knowledge_skills: Vec<KnowledgeSkill>,
     pub qualities: Vec<Quality>,
     pub conditions: Vec<Condition>,
     pub matrix_actions: Vec<MatrixAction>,

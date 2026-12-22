@@ -89,6 +89,14 @@ pub struct Spirit {
     pub possession: bool,
 }
 
+/// A knowledge skill a rule names. Characters write theirs as free text, matched
+/// against the names in every language.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct KnowledgeSkill {
+    pub id: String,
+}
+
 /// A type of elemental damage, Core p.170-171, GRW p.173-175; more in SG p.105.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -169,6 +177,15 @@ impl Quality {
 pub enum MentorKind {
     Any,
     Animal,
+}
+
+/// Marks a mastery quality (FA p.30-31, VK p.32-33).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Mastery {
+    /// Followers need 2 less in every skill the quality requires.
+    #[serde(default)]
+    pub traditions: Vec<String>,
 }
 
 /// An adept's Way (SG p.176, SG-DE p.206): the powers whose cost it may halve.
@@ -302,6 +319,7 @@ pub struct Quality {
     /// The pick names a mentor spirit.
     pub mentor: Option<MentorKind>,
     pub way: Option<Way>,
+    pub mastery: Option<Mastery>,
     /// Has rules effects that `effects` does not (fully) express yet.
     #[serde(default)]
     pub unmodelled: bool,

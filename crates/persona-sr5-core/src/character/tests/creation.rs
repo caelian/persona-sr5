@@ -1295,3 +1295,122 @@ fn tradition_by_magic_type() {
         ["tradition `hermetic`: not used by technomancer"]
     );
 }
+
+/// The real rules plus mastery quality `m` with these fields.
+fn rules_with_mastery(fields: &str) -> Rules {
+    let mut rules = rules();
+    let text = format!("id = \"m\"\nkind = \"positive\"\n{fields}");
+    rules.qualities.push(toml::from_str(&text).unwrap());
+    rules
+}
+
+#[test]
+fn mastery_requirements() {
+    let met = |requires: &str, rating: u8, character: &str| {
+        let fields = format!(
+            "ratings = [5, 10, 15]\nrequires = {requires}\nmastery = {{ traditions = [\"sioux\"] }}"
+        );
+        let text = format!(
+            "name = \"A\"\nmetatype = \"human\"\ncreation.method = \"point-buy\"\n{character}"
+        );
+        let rules = rules_with_mastery(&fields);
+        let c = Character::from_toml(&text).unwrap();
+        let pick = QualityPick {
+            rating: Some(rating),
+            ..Default::default()
+        };
+        c.meets_quality(&rules, rules.qualities.last().unwrap(), &pick)
+    };
+    let arcana =
+        |rating: u8, rest: &str| format!("{rest}\n[[skill]]\nid = \"arcana\"\nrating = {rating}\n");
+    let special = "specializations = [\"spell-design\"]";
+    let sioux = "magic = { type = \"magician\", tradition = \"sioux\" }";
+    let hermetic = "magic = { type = \"magician\", tradition = \"hermetic\" }";
+
+    // One minimum per level, the last for the levels after it.
+    let rated = "{ skill-rating = { id = \"arcana\", min = [4, 6] } }";
+    assert!(met(rated, 1, &arcana(4, "")));
+    assert!(!met(rated, 1, &arcana(3, "")));
+    assert!(!met(rated, 2, &arcana(5, "")));
+    assert!(met(rated, 3, &arcana(6, "")));
+    // The tradition lowers it by 2, at every level.
+    assert!(met(rated, 1, &arcana(2, sioux)));
+    assert!(met(rated, 2, &arcana(4, sioux)));
+    assert!(!met(rated, 2, &arcana(3, sioux)));
+    assert!(!met(rated, 1, &arcana(3, hermetic)));
+    // 2 ranks more stand in for the specialization.
+    let needs = format!("{{ skill-rating = {{ id = \"arcana\", min = [4], {special} }} }}");
+    assert!(!met(&needs, 1, &arcana(5, "")));
+    assert!(met(&needs, 1, &arcana(6, "")));
+    assert!(met(&needs, 1, &format!("{}{special}", arcana(4, ""))));
+    let other = "specializations = [\"focus-design\"]";
+    assert!(!met(&needs, 1, &format!("{}{other}", arcana(4, ""))));
+
+    let knows = |name: &str, rating: u8| {
+        format!("[[knowledge]]\nname = \"{name}\"\nkind = \"academic\"\nrating = {rating}\n")
+    };
+    let zoology = "{ knowledge-rating = { id = \"zoology\", min = [2] } }";
+    assert!(met(zoology, 1, &knows("Zoology", 2)));
+    assert!(met(zoology, 1, &knows("zoologie", 2)));
+    assert!(!met(zoology, 1, &knows("Zoology", 1)));
+    assert!(!met(zoology, 1, &knows("Botany", 6)));
+    assert!(met(zoology, 1, sioux));
+    let academic = "{ academic-skills = { count = 2, min = 4 } }";
+    assert!(!met(academic, 1, &knows("Botany", 6)));
+    let two = format!("{}{}", knows("Botany", 6), knows("Zoology", 4));
+    assert!(met(academic, 1, &two));
+
+    let spells = "magic = { type = \"magician\", spell = [{ id = \"fireball\" }, { id = \"heal\" }, { id = \"punch\" }] }";
+    let combat = |n: u8| format!("{{ spells-of = {{ category = \"combat\", count = {n} }} }}");
+    assert!(met(&combat(2), 1, spells));
+    assert!(!met(&combat(3), 1, spells));
+    let among =
+        |n: u8| format!("{{ spells-among = {{ ids = [\"heal\", \"fireball\"], count = {n} }} }}");
+    assert!(met(&among(2), 1, spells));
+    assert!(!met(&among(3), 1, spells));
+
+    assert!(met("{ rating-max = 1 }", 1, ""));
+    assert!(!met("{ rating-max = 1 }", 2, ""));
+    assert!(!met("\"unavailable\"", 1, ""));
+}
+
+#[test]
+fn spells_swapped_for_mastery_karma() {
+    let rules = rules_with_mastery("karma = 12\nmastery = {}");
+    // Magician at B: 7 free spells, at most 8.
+    let character = |swapped: u8, quality: &str| {
+        let magic = format!(
+            "type = \"magician\"\nswapped-spells = {swapped}\nspell = [{{ id = \"heal\" }}, {{ id = \"punch\" }}]"
+        );
+        let text =
+            magical(PRIORITY, &magic, "magic = 4\n").replacen("magic = \"E\"", "magic = \"B\"", 1);
+        let c = Character::from_toml(&format!("{text}{quality}")).unwrap();
+        assert_eq!(Character::from_toml(&c.to_toml().unwrap()).unwrap(), c);
+        c
+    };
+    let swap = |c: &Character| {
+        let report = c.creation_report(&rules);
+        let mut lines = report.errors.into_iter().chain(report.warnings);
+        (
+            c.karma(&rules).swapped_spells,
+            lines.find(|l| l.contains("swapped")),
+        )
+    };
+    let mastery = "\n[[quality]]\nid = \"m\"\n";
+    let base = character(0, mastery);
+    let two = character(2, mastery);
+    assert_eq!(two.formula_limits(&rules), (5, 8));
+    assert_eq!(swap(&two), (10, None));
+    let spent = |c: &Character| c.karma_budget(&rules).0;
+    assert_eq!(spent(&base) - spent(&two), 10);
+    // The full price still counts toward the quality cap.
+    assert_eq!(two.karma(&rules).positive_qualities, 14 + 12);
+    // Karma past the mastery qualities is lost, all of it without one.
+    let lost = |n: u8| Some(format!("swapped spells: {n} Karma lost"));
+    assert_eq!(swap(&character(3, mastery)), (12, lost(3)));
+    assert_eq!(swap(&character(1, "")), (0, lost(5)));
+    // Six swapped leave one free: the second spell costs Karma.
+    assert_eq!(character(6, mastery).karma(&rules).spells, 5);
+    let over = Some("swapped spells: 8, at most 7".to_owned());
+    assert_eq!(swap(&character(8, mastery)).1, over);
+}

@@ -171,7 +171,7 @@ impl Character {
             let Some(quality) = rules.qualities.iter().find(|q| q.id == pick.id) else {
                 continue;
             };
-            if !self.meets_requires(rules, quality.requires.as_ref()) {
+            if !self.meets_quality(rules, quality, pick) {
                 errors.push(format!("quality `{}`: requirements not met", pick.id));
             }
             if let (Some(min), Some(key)) = (quality.skill_min, pick.skill_key())
@@ -293,6 +293,18 @@ impl Character {
             }
             if learned < free {
                 warnings.push(format!("{learned} of {free} free spells chosen"));
+            }
+
+            let swapped = self.swapped_spells(rules);
+            if u16::from(magic.swapped_spells) > swapped {
+                errors.push(format!(
+                    "swapped spells: {}, at most {swapped}",
+                    magic.swapped_spells
+                ));
+            }
+            let lost = self.swap_karma(rules) - self.karma(rules).swapped_spells;
+            if lost > 0 {
+                warnings.push(format!("swapped spells: {lost} Karma lost"));
             }
 
             // Ruling Q3: aspected magicians get the magician advantage, flagged when

@@ -201,6 +201,11 @@ pub(super) fn overview(
                 format!("-{}", karma.negative_qualities),
                 1,
             )
+            .item(
+                "Karma from swapped spells",
+                format!("-{}", karma.swapped_spells),
+                1,
+            )
             .item("Karma spent", format!("{spent} / {available}"), 2),
     )
     .child(

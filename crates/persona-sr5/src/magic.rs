@@ -130,6 +130,26 @@ pub(super) fn magic(
             1,
         );
     }
+    // Only mastery qualities use the Karma; listed while set, so the report's error
+    // or warning can be cleared.
+    let mastery = character.qualities.iter().any(|q| is_mastery(rules, q));
+    let spells = character.magic_option(rules).map_or(0, |o| o.spells);
+    if magic.swapped_spells > 0 || spells > 0 && mastery {
+        let max = u8::try_from(spells).unwrap_or(u8::MAX);
+        let swapped = stepper(
+            "swapped-spells".into(),
+            magic.swapped_spells,
+            0..=max,
+            cx,
+            |c, v| {
+                if let Some(m) = &mut c.magic {
+                    m.swapped_spells = v;
+                }
+            },
+        );
+        let label = "Free spells swapped for mastery Karma";
+        list = list.item(label, swapped.into_any_element(), 1);
+    }
     if let Some(aspect) = &magic.aspect {
         let free = character.free_group_rating(rules, aspect);
         if free > 0 {

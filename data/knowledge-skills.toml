@@ -1,0 +1,14 @@
+# Knowledge skills that requirements name. Knowledge skills are free text otherwise; a
+# character's counts when its name matches one in `lang/*/knowledge-skills.toml`.
+
+[[knowledge-skill]]
+id = "magical-theory"
+
+[[knowledge-skill]]
+id = "magical-traditions"
+
+[[knowledge-skill]]
+id = "psychology"
+
+[[knowledge-skill]]
+id = "zoology"

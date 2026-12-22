@@ -27,7 +27,8 @@ impl Character {
                 + karma.knowledge
                 + karma.contacts.saturating_sub(free_contacts)
                 + karma.positive_qualities,
-        ) - i64::from(karma.negative_qualities);
+        ) - i64::from(karma.negative_qualities)
+            - i64::from(karma.swapped_spells);
         (spent, i64::from(budget))
     }
 
@@ -258,6 +259,7 @@ impl Character {
             karma.contacts += u32::from(c.connection) + u32::from(c.loyalty);
         }
 
+        let mut mastery = 0;
         for pick in &self.qualities {
             let Some(quality) = rules.qualities.iter().find(|q| q.id == pick.id) else {
                 continue;
@@ -277,11 +279,15 @@ impl Character {
                     .sum::<u16>();
                 rated.copied().unwrap_or(parts)
             });
+            if quality.mastery.is_some() {
+                mastery += u32::from(cost);
+            }
             match quality.kind {
                 QualityKind::Positive => karma.positive_qualities += u32::from(cost),
                 QualityKind::Negative => karma.negative_qualities += u32::from(cost),
             }
         }
+        karma.swapped_spells = self.swap_karma(rules).min(mastery);
         karma
     }
 
@@ -383,6 +389,8 @@ pub struct Karma {
     pub positive_qualities: u32,
     /// Karma gained.
     pub negative_qualities: u32,
+    /// Karma from swapped spells the mastery qualities use up.
+    pub swapped_spells: u32,
 }
 
 /// What `cost` effects multiply: Karma and points (skill, group or knowledge)

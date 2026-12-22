@@ -466,3 +466,31 @@ fn english_incomplete() {
         "missing text",
     );
 }
+
+#[test]
+fn mastery_problems() {
+    let check = |fields: &str, message: &str| {
+        let mut files = data();
+        append(&mut files, "qualities.toml", &format!("{QUALITY}{fields}"));
+        assert_error(files, "qualities.toml", Some("x"), message);
+    };
+    let skill =
+        |rest: &str| format!("requires = {{ skill-rating = {{ id = \"arcana\", {rest} }} }}");
+    check(&skill("min = []"), "skill `arcana` needs a `min`");
+    check(
+        &skill("min = [4], specializations = [\"nope\"]"),
+        "skill `arcana` has no specialization `nope`",
+    );
+    check(
+        "requires = { knowledge-rating = { id = \"nope\", min = [1] } }",
+        "`nope` not found in knowledge-skills",
+    );
+    check(
+        "requires = { spells-among = { ids = [\"nope\"], count = 1 } }",
+        "`nope` not found in spells",
+    );
+    check(
+        "mastery = { traditions = [\"nope\"] }",
+        "`nope` not found in traditions",
+    );
+}

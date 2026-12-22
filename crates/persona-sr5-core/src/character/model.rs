@@ -91,6 +91,10 @@ pub struct Magic {
     pub power_points: Option<u8>,
     #[serde(default, rename = "spell", skip_serializing_if = "Vec::is_empty")]
     pub spells: Vec<Formula>,
+    /// Free spells given up for Karma that only mastery qualities can use
+    /// (FA p.31 / VK p.33).
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub swapped_spells: u8,
     /// Alchemical versions, learned apart from the spells (Core p.305 / GRW p.304).
     #[serde(default, rename = "preparation", skip_serializing_if = "Vec::is_empty")]
     pub preparations: Vec<Formula>,

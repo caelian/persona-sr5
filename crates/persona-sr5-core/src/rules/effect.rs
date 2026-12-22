@@ -380,7 +380,7 @@ pub enum AttributeRef {
 }
 
 #[derive(Debug, Deserialize)]
-#[serde(rename_all = "kebab-case")]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Requirement {
     All(Vec<Requirement>),
     Any(Vec<Requirement>),
@@ -397,4 +397,37 @@ pub enum Requirement {
     AdeptPower(String),
     /// The skill is available to the character.
     Skill(String),
+    /// The skill at `min`, listed per level of the quality, the last for any
+    /// further level; with one of `specializations`, or `min` + 2 without
+    /// (FA p.31 / VK p.33).
+    SkillRating {
+        id: String,
+        min: Vec<u8>,
+        #[serde(default)]
+        specializations: Vec<String>,
+    },
+    /// A knowledge skill at `min`, per level like `SkillRating`.
+    KnowledgeRating {
+        id: String,
+        min: Vec<u8>,
+    },
+    /// `count` academic knowledge skills at `min`.
+    AcademicSkills {
+        count: usize,
+        min: u8,
+    },
+    /// `count` learned spells of the category.
+    SpellsOf {
+        category: SpellCategory,
+        count: usize,
+    },
+    /// `count` learned spells out of these; each version counts.
+    SpellsAmong {
+        ids: Vec<String>,
+        count: usize,
+    },
+    /// The quality is taken at no higher level.
+    RatingMax(u8),
+    /// Needs something the data does not have yet, written `"unavailable"`.
+    Unavailable,
 }

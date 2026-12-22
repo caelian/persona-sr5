@@ -38,11 +38,12 @@ pub(super) const POINT_BUY: &str = "build/point-buy.toml";
 pub(super) const CREATION: &str = "build/creation.toml";
 pub(super) const PRIORITY: &str = "build/priority.toml";
 
-const CATEGORIES: [&str; 17] = [
+const CATEGORIES: [&str; 18] = [
     "metatypes",
     "magic-types",
     "skill-groups",
     "skills",
+    "knowledge-skills",
     "qualities",
     "conditions",
     "matrix-actions",
@@ -96,6 +97,12 @@ impl Rules {
             magic_types: list(&mut files, "magic-types.toml", "magic-type", &mut errors),
             skill_groups: list(&mut files, "skill-groups.toml", "skill-group", &mut errors),
             skills: list(&mut files, "skills.toml", "skill", &mut errors),
+            knowledge_skills: list(
+                &mut files,
+                "knowledge-skills.toml",
+                "knowledge-skill",
+                &mut errors,
+            ),
             qualities: list(&mut files, "qualities.toml", "quality", &mut errors),
             conditions: list(&mut files, "conditions.toml", "condition", &mut errors),
             matrix_actions: list(
@@ -182,6 +189,15 @@ impl Rules {
             .find_map(|lang| self.texts.get(lang)?.get(category)?.get(id))
     }
 
+    /// Whether `name` is the knowledge skill's in any language.
+    pub fn names_knowledge(&self, id: &str, name: &str) -> bool {
+        let name = name.trim().to_lowercase();
+        self.texts
+            .values()
+            .filter_map(|texts| texts.get("knowledge-skills")?.get(id))
+            .any(|text| text.name.to_lowercase() == name)
+    }
+
     /// Whether any language's text for the entry cites Core or a book in `books`
     /// (original ids; a translation counts as its original).
     pub fn entry_allowed(&self, category: &str, id: &str, books: &[String]) -> bool {
@@ -223,6 +239,10 @@ impl Rules {
                 s.specializations.iter().map(String::as_str).collect(),
             )
         });
+        let knowledge_skills = self
+            .knowledge_skills
+            .iter()
+            .map(|k| (("knowledge-skills", &*k.id), none()));
         let qualities = self
             .qualities
             .iter()
@@ -264,6 +284,7 @@ impl Rules {
             .chain(magic_types)
             .chain(groups)
             .chain(skills)
+            .chain(knowledge_skills)
             .chain(qualities)
             .chain(conditions)
             .chain(matrix_actions)
@@ -528,6 +549,9 @@ impl Rules {
             }
             if let Some(way) = &q.way {
                 self.way_problems(way, &index, &mut problems);
+            }
+            for id in q.mastery.iter().flat_map(|m| &m.traditions) {
+                require(&index, "traditions", id, &mut problems);
             }
             report(errors, "qualities.toml", &q.id, problems);
         }
@@ -905,7 +929,38 @@ fn requirement_problems(requirement: &Requirement, index: &Index, problems: &mut
         Requirement::Aspect(id) => require(index, "skill-groups", id, problems),
         Requirement::AdeptPower(id) => require(index, "adept-powers", id, problems),
         Requirement::Skill(id) => require(index, "skills", id, problems),
-        Requirement::Magic => {}
+        Requirement::SkillRating {
+            id,
+            min,
+            specializations,
+        } => {
+            require(index, "skills", id, problems);
+            if min.is_empty() {
+                problems.push(format!("skill `{id}` needs a `min`"));
+            }
+            let known = index.get(&("skills", id.as_str()));
+            for s in specializations {
+                if known.is_some_and(|parts| !parts.contains(&s.as_str())) {
+                    problems.push(format!("skill `{id}` has no specialization `{s}`"));
+                }
+            }
+        }
+        Requirement::KnowledgeRating { id, min } => {
+            require(index, "knowledge-skills", id, problems);
+            if min.is_empty() {
+                problems.push(format!("knowledge skill `{id}` needs a `min`"));
+            }
+        }
+        Requirement::SpellsAmong { ids, .. } => {
+            for id in ids {
+                require(index, "spells", id, problems);
+            }
+        }
+        Requirement::Magic
+        | Requirement::AcademicSkills { .. }
+        | Requirement::SpellsOf { .. }
+        | Requirement::RatingMax(_)
+        | Requirement::Unavailable => {}
     }
 }
 
@@ -929,6 +984,7 @@ has_id!(
     MagicType,
     SkillGroup,
     Skill,
+    KnowledgeSkill,
     Quality,
     Condition,
     MatrixAction,

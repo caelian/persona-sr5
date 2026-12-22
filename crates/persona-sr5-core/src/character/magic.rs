@@ -28,12 +28,24 @@ impl Character {
         })
     }
 
-    /// Free formulae from the magic option, and the creation cap of Magic x 2,
-    /// free ones included (ruling A4).
+    /// Spells given up for mastery Karma, at most the magic option's.
+    pub fn swapped_spells(&self, rules: &Rules) -> u16 {
+        let swapped = self.magic.as_ref().map_or(0, |m| m.swapped_spells);
+        let spells = self.magic_option(rules).map_or(0, |o| o.spells);
+        u16::from(swapped).min(spells)
+    }
+
+    /// Karma the swapped spells give, for mastery qualities only (FA p.31 / VK p.33).
+    pub(super) fn swap_karma(&self, rules: &Rules) -> u32 {
+        u32::from(self.swapped_spells(rules)) * u32::from(rules.creation.spell_swap_karma)
+    }
+
+    /// Free formulae from the magic option less the swapped ones, and the creation
+    /// cap of Magic x 2, free ones included (ruling A4).
     pub fn formula_limits(&self, rules: &Rules) -> (usize, usize) {
         let free = self
             .magic_option(rules)
-            .map_or(0, |o| usize::from(o.spells));
+            .map_or(0, |o| usize::from(o.spells - self.swapped_spells(rules)));
         let magic = self.natural(Attribute::Magic);
         (
             free,
@@ -280,6 +292,10 @@ fn quality<'a>(rules: &'a Rules, pick: &QualityPick) -> Option<&'a Quality> {
 /// Whether the quality is a Way; a mentor it brings gives both advantages.
 pub fn is_way(rules: &Rules, pick: &QualityPick) -> bool {
     quality(rules, pick).is_some_and(|q| q.way.is_some())
+}
+
+pub fn is_mastery(rules: &Rules, pick: &QualityPick) -> bool {
+    quality(rules, pick).is_some_and(|q| q.mastery.is_some())
 }
 
 /// Whether the Way's own list names the pick's power with its skill or limit.

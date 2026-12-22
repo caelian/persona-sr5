@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use crate::rules::{
     AdeptPower, Amount, Attribute, AttributeKind, AttributeRef, Effect, LevelRules, Limit,
     LimitRef, MagicOption, MatrixAttribute, MentorKind, MentorPower, MentorSpirit, PoolTarget,
-    PowerChoice, Quality, QualityKind, Requirement, Rules, Skill, SkillRef, SkillSet,
+    PowerChoice, Quality, QualityKind, Requirement, Rules, Skill, SkillRef, SkillSet, Spell,
     SpellCategory, SpellVersion, Stat, Test, Tradition, Way, chooses_group, chooses_limit,
     chooses_matrix_action, chooses_skill, chooses_spirit,
 };
@@ -30,7 +30,7 @@ pub use pools::*;
 
 use magic::*;
 pub use magic::{
-    ADEPT, MENTOR_SPIRIT, MYSTIC_ADEPT, is_way, mentor_grants, mentor_offers_skill,
+    ADEPT, MENTOR_SPIRIT, MYSTIC_ADEPT, is_mastery, is_way, mentor_grants, mentor_offers_skill,
     power_allows_skill, ritual_spirit,
 };
 use skills::*;
@@ -101,15 +101,31 @@ impl Character {
 
     /// Whether an entry's `requires` holds; absent = always.
     pub fn meets_requires(&self, rules: &Rules, requires: Option<&Requirement>) -> bool {
-        requires.is_none_or(|r| self.meets(rules, r))
+        requires.is_none_or(|r| self.meets(rules, r, Terms::default()))
+    }
+
+    /// Whether the quality's `requires` holds at the pick's rating.
+    pub fn meets_quality(&self, rules: &Rules, quality: &Quality, pick: &QualityPick) -> bool {
+        let tradition = self.magic.as_ref().and_then(|m| m.tradition.as_ref());
+        let eased = quality
+            .mastery
+            .as_ref()
+            .is_some_and(|m| tradition.is_some_and(|t| m.traditions.contains(t)));
+        let terms = Terms {
+            rating: pick.rating.unwrap_or(1),
+            // FA p.31 / VK p.33.
+            relief: if eased { 2 } else { 0 },
+        };
+        let requires = quality.requires.as_ref();
+        requires.is_none_or(|r| self.meets(rules, r, terms))
     }
 
     /// Only picked qualities count; no requirement names a granted one yet.
-    fn meets(&self, rules: &Rules, requirement: &Requirement) -> bool {
+    fn meets(&self, rules: &Rules, requirement: &Requirement, terms: Terms) -> bool {
         match requirement {
-            Requirement::All(all) => all.iter().all(|r| self.meets(rules, r)),
-            Requirement::Any(any) => any.iter().any(|r| self.meets(rules, r)),
-            Requirement::Not(r) => !self.meets(rules, r),
+            Requirement::All(all) => all.iter().all(|r| self.meets(rules, r, terms)),
+            Requirement::Any(any) => any.iter().any(|r| self.meets(rules, r, terms)),
+            Requirement::Not(r) => !self.meets(rules, r, terms),
             Requirement::Quality(id) => self.qualities.iter().any(|q| q.id == *id),
             Requirement::Metatype(id) => self.metatype == *id,
             Requirement::Magic => self.magic_attribute(rules) == Some(Attribute::Magic),
@@ -123,7 +139,55 @@ impl Character {
                 .as_ref()
                 .is_some_and(|m| m.powers.iter().any(|p| p.id == *id)),
             Requirement::Skill(id) => self.skill_id_available(rules, id),
+            Requirement::SkillRating {
+                id,
+                min,
+                specializations,
+            } => {
+                let min = terms.min(min);
+                let rating = self.skill_rating(rules, id, None);
+                let specialized = self
+                    .skills
+                    .iter()
+                    .filter(|p| p.id == *id)
+                    .flat_map(|p| &p.specializations)
+                    .any(|s| specializations.contains(s));
+                if specializations.is_empty() || specialized {
+                    rating >= min
+                } else {
+                    rating >= min.saturating_add(2)
+                }
+            }
+            Requirement::KnowledgeRating { id, min } => {
+                let min = terms.min(min);
+                min == 0
+                    || self.knowledge.iter().any(|k| {
+                        k.rating.is_some_and(|r| r >= min) && rules.names_knowledge(id, &k.name)
+                    })
+            }
+            Requirement::AcademicSkills { count, min } => {
+                let min = terms.min(&[*min]);
+                let academic = |k: &&KnowledgePick| {
+                    k.kind == KnowledgeKind::Academic && k.rating.is_some_and(|r| r >= min)
+                };
+                self.knowledge.iter().filter(academic).count() >= *count
+            }
+            Requirement::SpellsOf { category, count } => {
+                let of = |s: &Spell, id: &String| s.category == *category && s.id == *id;
+                self.spells_known(|id| rules.spells.iter().any(|s| of(s, id))) >= *count
+            }
+            Requirement::SpellsAmong { ids, count } => {
+                self.spells_known(|id| ids.contains(id)) >= *count
+            }
+            Requirement::RatingMax(max) => terms.rating <= *max,
+            Requirement::Unavailable => false,
         }
+    }
+
+    /// Learned spells `wanted` is true for, each version on its own.
+    fn spells_known(&self, wanted: impl Fn(&String) -> bool) -> usize {
+        let spells = self.magic.iter().flat_map(|m| &m.spells);
+        spells.filter(|s| wanted(&s.id)).count()
     }
 
     /// Natural maximum after metatype and quality effects, for Magic and Resonance
@@ -139,6 +203,32 @@ impl Character {
             _ => 0,
         });
         Some((i32::from(base) + bonus).clamp(0, 255) as u8)
+    }
+}
+
+/// What a requirement is read for: the quality's level, and how much lower its
+/// skill ratings are for the character.
+#[derive(Clone, Copy)]
+struct Terms {
+    rating: u8,
+    relief: u8,
+}
+
+impl Default for Terms {
+    fn default() -> Self {
+        Terms {
+            rating: 1,
+            relief: 0,
+        }
+    }
+}
+
+impl Terms {
+    /// The rating needed out of a minimum per level.
+    fn min(self, per_level: &[u8]) -> u8 {
+        let level = usize::from(self.rating.max(1)) - 1;
+        let min = per_level.get(level).or(per_level.last());
+        min.map_or(0, |m| m.saturating_sub(self.relief))
     }
 }
 
