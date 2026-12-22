@@ -33,3 +33,179 @@ source = { book = "grw", page = 297 }
 [homunculus]
 name = "Homunkulus"
 source = { book = "grw", page = 297 }
+
+[aspect-mana-line]
+name = "Manalinie ausrichten"
+source = { book = "sg-de", page = 154 }
+
+[alarm-ward]
+name = "Alarmhüter"
+source = { book = "sg-de", page = 142 }
+
+[ally-conjuration]
+name = "Verbündetenbeschwörung"
+source = { book = "sg-de", page = 159 }
+
+[astral-doppelganger]
+name = "Astraler Doppelgänger"
+source = { book = "sg-de", page = 143 }
+
+[atonement]
+name = "Sühne"
+source = { book = "sg-de", page = 158 }
+
+[attune-animal]
+name = "[Tier] einstimmen"
+source = { book = "sg-de", page = 158 }
+
+[attune-item]
+name = "[Gegenstand] einstimmen"
+source = { book = "sg-de", page = 146 }
+
+[augury-and-sortilege]
+name = "Prophezeiung und Wahrzauber"
+source = { book = "sg-de", page = 156 }
+
+[blood-bond]
+name = "Blutsbande"
+source = { book = "sg-de", page = 144 }
+
+[blood-rite]
+name = "Blutritus"
+source = { book = "sg-de", page = 144 }
+
+[blood-sight]
+name = "Blutsicht"
+source = { book = "sg-de", page = 144 }
+
+[calling-spirit-type]
+name = "[Geisterart] rufen"
+source = { book = "sg-de", page = 148 }
+
+[charged-ward]
+name = "Angriffshüter"
+source = { book = "sg-de", page = 143 }
+
+[circle-of-cleansing]
+name = "Kreis der Reinigung"
+source = { book = "sg-de", page = 154 }
+
+[death-mark]
+name = "Todesspur"
+source = { book = "sg-de", page = 158 }
+
+[dispersion-circle]
+name = "Verdünnungskreis"
+source = { book = "sg-de", page = 159 }
+
+[door-wards]
+name = "Türhüter"
+source = { book = "sg-de", page = 159 }
+
+[empower]
+name = "Stärken"
+source = { book = "sg-de", page = 157 }
+
+[grave-binding]
+name = "Ewige Ruhe"
+source = { book = "sg-de", page = 145 }
+
+[group-bond]
+name = "Gruppenbindung"
+source = { book = "sg-de", page = 149 }
+
+[imbue-item]
+name = "Gegenstand erfüllen"
+source = { book = "sg-de", page = 147 }
+
+[kything]
+name = "Kything"
+source = { book = "sg-de", page = 154 }
+
+[far-sensing]
+name = "Ferngespür"
+source = { book = "sg-de", page = 145 }
+
+[leeching]
+name = "Aussaugen"
+source = { book = "sg-de", page = 144 }
+
+[ley-sight]
+name = "Leysicht"
+source = { book = "sg-de", page = 154 }
+
+[light-of-dharma]
+name = "Licht des Dharma"
+source = { book = "sg-de", page = 154 }
+
+[living-vessel-preparation]
+name = "Vorbereitung eines lebenden Geistergefäßes"
+source = { book = "sg-de", page = 159 }
+
+[manifest-sha]
+name = "Sha manifestieren"
+source = { book = "sg-de", page = 157 }
+
+[masking-ward]
+name = "Maskierungshüter"
+source = { book = "sg-de", page = 155 }
+
+[obfuscating-ward]
+name = "Täuschungshüter"
+source = { book = "sg-de", page = 158 }
+
+[polarized-ward]
+name = "Polarisierter Hüter"
+source = { book = "sg-de", page = 156 }
+
+[recharge-reagents]
+name = "Reagenzien aufladen"
+source = { book = "sg-de", page = 156 }
+
+[ritual-of-change]
+name = "Ritual der Veränderung"
+source = { book = "sg-de", page = 157 }
+
+[smudging]
+name = "Verwischen"
+source = { book = "sg-de", page = 159 }
+
+[spirit-pact]
+name = "Geisterpakt"
+source = { book = "sg-de", page = 149 }
+
+[summon-great-form-spirit]
+name = "Geist in Großer Gestalt beschwören"
+source = { book = "sg-de", page = 148 }
+
+[trap-ward]
+name = "Fallenhüter"
+source = { book = "sg-de", page = 145 }
+
+[whisper-of-bones]
+name = "Knochenorakel"
+source = { book = "sg-de", page = 153 }
+
+[forest-transformation]
+name = "Waldverwandlung"
+source = { book = "vk", page = 52 }
+
+[necro-summoning]
+name = "Dunkelbeschwörung"
+source = { book = "vk", page = 52 }
+
+[blood-bath]
+name = "Blutbad"
+source = { book = "vk", page = 126 }
+
+[blood-oath]
+name = "Bluteid"
+source = { book = "vk", page = 127 }
+
+[death-curse]
+name = "Todesfluch"
+source = { book = "vk", page = 127 }
+
+[guardian-bond]
+name = "Schutzbande"
+source = { book = "vk", page = 127 }

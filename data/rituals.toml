@@ -1,4 +1,5 @@
-# Rituals (Core p.297-298, GRW p.296-297).
+# Rituals (Core p.297-298, GRW p.296-297; Street Grimoire p.122-137, SG-DE p.142-160;
+# Forbidden Arcana p.52, p.130-131, VK p.52, p.126-127).
 
 [[ritual]]
 id = "curse"
@@ -26,3 +27,135 @@ id = "watcher"
 
 [[ritual]]
 id = "homunculus"
+
+[[ritual]]
+id = "aspect-mana-line"
+
+[[ritual]]
+id = "alarm-ward"
+
+[[ritual]]
+id = "ally-conjuration"
+
+[[ritual]]
+id = "astral-doppelganger"
+
+[[ritual]]
+id = "atonement"
+
+[[ritual]]
+id = "attune-animal"
+
+[[ritual]]
+id = "attune-item"
+
+[[ritual]]
+id = "augury-and-sortilege"
+
+[[ritual]]
+id = "blood-bond"
+
+[[ritual]]
+id = "blood-rite"
+
+[[ritual]]
+id = "blood-sight"
+
+[[ritual]]
+id = "calling-spirit-type"
+
+[[ritual]]
+id = "charged-ward"
+
+[[ritual]]
+id = "circle-of-cleansing"
+
+[[ritual]]
+id = "death-mark"
+
+[[ritual]]
+id = "dispersion-circle"
+
+[[ritual]]
+id = "door-wards"
+
+[[ritual]]
+id = "empower"
+
+[[ritual]]
+id = "grave-binding"
+
+[[ritual]]
+id = "group-bond"
+
+[[ritual]]
+id = "imbue-item"
+
+[[ritual]]
+id = "kything"
+
+[[ritual]]
+id = "far-sensing"
+
+[[ritual]]
+id = "leeching"
+
+[[ritual]]
+id = "ley-sight"
+
+[[ritual]]
+id = "light-of-dharma"
+
+[[ritual]]
+id = "living-vessel-preparation"
+
+[[ritual]]
+id = "manifest-sha"
+
+[[ritual]]
+id = "masking-ward"
+
+[[ritual]]
+id = "obfuscating-ward"
+
+[[ritual]]
+id = "polarized-ward"
+
+[[ritual]]
+id = "recharge-reagents"
+
+[[ritual]]
+id = "ritual-of-change"
+
+[[ritual]]
+id = "smudging"
+
+[[ritual]]
+id = "spirit-pact"
+
+[[ritual]]
+id = "summon-great-form-spirit"
+
+[[ritual]]
+id = "trap-ward"
+
+[[ritual]]
+id = "whisper-of-bones"
+
+[[ritual]]
+id = "forest-transformation"
+
+[[ritual]]
+id = "necro-summoning"
+
+[[ritual]]
+id = "blood-bath"
+
+[[ritual]]
+id = "blood-oath"
+
+[[ritual]]
+id = "death-curse"
+
+[[ritual]]
+id = "guardian-bond"

@@ -33,3 +33,179 @@ source = { book = "sr5", page = 298 }
 [homunculus]
 name = "Homunculus"
 source = { book = "sr5", page = 298 }
+
+[aspect-mana-line]
+name = "Aspect Mana Line"
+source = { book = "sg", page = 122 }
+
+[alarm-ward]
+name = "Alarm Ward"
+source = { book = "sg", page = 122 }
+
+[ally-conjuration]
+name = "Ally Conjuration"
+source = { book = "sg", page = 122 }
+
+[astral-doppelganger]
+name = "Astral Doppelganger"
+source = { book = "sg", page = 122 }
+
+[atonement]
+name = "Atonement"
+source = { book = "sg", page = 123 }
+
+[attune-animal]
+name = "Attune Animal"
+source = { book = "sg", page = 123 }
+
+[attune-item]
+name = "Attune Item"
+source = { book = "sg", page = 124 }
+
+[augury-and-sortilege]
+name = "Augury and Sortilege"
+source = { book = "sg", page = 124 }
+
+[blood-bond]
+name = "Blood Bond"
+source = { book = "sg", page = 125 }
+
+[blood-rite]
+name = "Blood Rite"
+source = { book = "sg", page = 125 }
+
+[blood-sight]
+name = "Blood Sight"
+source = { book = "sg", page = 125 }
+
+[calling-spirit-type]
+name = "Calling [Spirit Type]"
+source = { book = "sg", page = 126 }
+
+[charged-ward]
+name = "Charged Ward"
+source = { book = "sg", page = 127 }
+
+[circle-of-cleansing]
+name = "Circle of Cleansing"
+source = { book = "sg", page = 127 }
+
+[death-mark]
+name = "Death Mark"
+source = { book = "sg", page = 127 }
+
+[dispersion-circle]
+name = "Dispersion Circle"
+source = { book = "sg", page = 127 }
+
+[door-wards]
+name = "Door Wards"
+source = { book = "sg", page = 127 }
+
+[empower]
+name = "Empower"
+source = { book = "sg", page = 128 }
+
+[grave-binding]
+name = "Grave Binding"
+source = { book = "sg", page = 129 }
+
+[group-bond]
+name = "Group Bond"
+source = { book = "sg", page = 129 }
+
+[imbue-item]
+name = "Imbue Item"
+source = { book = "sg", page = 133 }
+
+[kything]
+name = "Kything"
+source = { book = "sg", page = 133 }
+
+[far-sensing]
+name = "Far Sensing"
+source = { book = "sg", page = 133 }
+
+[leeching]
+name = "Leeching"
+source = { book = "sg", page = 133 }
+
+[ley-sight]
+name = "Ley Sight"
+source = { book = "sg", page = 134 }
+
+[light-of-dharma]
+name = "Light of Dharma"
+source = { book = "sg", page = 134 }
+
+[living-vessel-preparation]
+name = "Living Vessel Preparation"
+source = { book = "sg", page = 135 }
+
+[manifest-sha]
+name = "Manifest Sha"
+source = { book = "sg", page = 135 }
+
+[masking-ward]
+name = "Masking Ward"
+source = { book = "sg", page = 135 }
+
+[obfuscating-ward]
+name = "Obfuscating Ward"
+source = { book = "sg", page = 135 }
+
+[polarized-ward]
+name = "Polarized Ward"
+source = { book = "sg", page = 136 }
+
+[recharge-reagents]
+name = "Recharge Reagents"
+source = { book = "sg", page = 136 }
+
+[ritual-of-change]
+name = "Ritual of Change"
+source = { book = "sg", page = 136 }
+
+[smudging]
+name = "Smudging"
+source = { book = "sg", page = 136 }
+
+[spirit-pact]
+name = "Spirit Pact"
+source = { book = "sg", page = 136 }
+
+[summon-great-form-spirit]
+name = "Summon Great Form Spirit"
+source = { book = "sg", page = 136 }
+
+[trap-ward]
+name = "Trap Ward"
+source = { book = "sg", page = 137 }
+
+[whisper-of-bones]
+name = "Whisper of Bones"
+source = { book = "sg", page = 137 }
+
+[forest-transformation]
+name = "Forest Transformation"
+source = { book = "fa", page = 52 }
+
+[necro-summoning]
+name = "Necro Summoning"
+source = { book = "fa", page = 52 }
+
+[blood-bath]
+name = "Blood Bath"
+source = { book = "fa", page = 130 }
+
+[blood-oath]
+name = "Blood Oath"
+source = { book = "fa", page = 130 }
+
+[death-curse]
+name = "Death Curse"
+source = { book = "fa", page = 130 }
+
+[guardian-bond]
+name = "Guardian Bond"
+source = { book = "fa", page = 131 }

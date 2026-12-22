@@ -3,7 +3,8 @@
 # Only category and version reach the data; type, range, damage, duration, drain (F + n)
 # and keywords wait here for the play sheet.
 # Pages: spells Core p.283-294 / GRW p.281-294, SG p.102-119 / SG-DE p.108-139,
-# FA p.49-51, p.125-129 / VK p.49-51, p.122-126, rituals Core p.297-298 / GRW p.296-297.
+# FA p.49-51, p.125-129 / VK p.49-51, p.122-126, rituals Core p.297-298 / GRW p.296-297,
+# SG p.122-137 / SG-DE p.142-160, FA p.52, p.130-131 / VK p.52, p.126-127.
 # EN/DE differences (DE wins, used in the fields below): Mass Agony and Swarm DE add Area;
 # Mob Mind DE range LOS (A) (EN LOS, though Area). DE Herrschaft = Renascence (by description).
 # Increase/Decrease [Attribute]: one version per Physical or Mental attribute (Core p.288 /
@@ -303,8 +304,10 @@ s("blood-blade", ("Blood Blade", 129, "fa"), ("Blutklinge", 124, "vk"), "manipul
 s("viscera-web", ("Viscera Web", 129, "fa"), ("Eingeweidenetz", 125, "vk"), "manipulation", "P", "LOS", None, "S", 4, ["blood", "physical"], None)
 
 R = []
-def r(id, en, de, keywords):
-    R.append((id, en, de, keywords))
+# needs = the metamagic (or ritual) SG-DE / VK name as prerequisite ("Voraussetzung"; SG
+# names none, FA p.130 puts all blood rituals under Sacrifice); checked once metamagics exist.
+def r(id, en, de, keywords, needs=None):
+    R.append((id, en, de, keywords, needs))
 
 r("curse", ("Curse", 297), ("Fluch", 296), ["material link", "spell"])
 r("prodigal-spell", ("Prodigal Spell", 297), ("Fernzauber", 296), ["spell", "spotter"])
@@ -316,8 +319,62 @@ r("renascence", ("Renascence", 298), ("Herrschaft", 296), ["anchored", "spell"])
 r("watcher", ("Watcher", 298), ("Watcher", 297), ["minion"])
 r("homunculus", ("Homunculus", 298), ("Homunkulus", 297), ["minion"])
 
+# Street Grimoire p.122-137 / SG-DE p.142-160. The Core rituals SG reprints keep their Core
+# entry above; Ally Conjuration and Create Ally Spirit (SG p.122, p.127) are one ritual (both
+# point to p.200; SG-DE lists only Verbündetenbeschwörung).
+r("aspect-mana-line", ("Aspect Mana Line", 122, "sg"), ("Manalinie ausrichten", 154, "sg-de"), ["mana"], "geomancy")
+r("alarm-ward", ("Alarm Ward", 122, "sg"), ("Alarmhüter", 142, "sg-de"), ["anchored"])
+r("ally-conjuration", ("Ally Conjuration", 122, "sg"), ("Verbündetenbeschwörung", 159, "sg-de"), ["minion"], "invocation")
+r("astral-doppelganger", ("Astral Doppelganger", 122, "sg"), ("Astraler Doppelgänger", 143, "sg-de"), ["material link", "spotter"], "flexible-signature")
+r("atonement", ("Atonement", 123, "sg"), ("Sühne", 158, "sg-de"), ["contractual"])
+r("attune-animal", ("Attune Animal", 123, "sg"), ("[Tier] einstimmen", 158, "sg-de"), ["adept"])
+r("attune-item", ("Attune Item", 124, "sg"), ("[Gegenstand] einstimmen", 146, "sg-de"), ["adept"])
+r("augury-and-sortilege", ("Augury and Sortilege", 124, "sg"), ("Prophezeiung und Wahrzauber", 156, "sg-de"), ["material link"], "divination")
+# DE adds Blood (EN Material Link)
+r("blood-bond", ("Blood Bond", 125, "sg"), ("Blutsbande", 144, "sg-de"), ["blood", "material link"], "sacrifice")
+r("blood-rite", ("Blood Rite", 125, "sg"), ("Blutritus", 144, "sg-de"), ["organic link", "blood"], "sacrifice")
+r("blood-sight", ("Blood Sight", 125, "sg"), ("Blutsicht", 144, "sg-de"), ["organic link"], "necromancy")
+# shortcut: one entry, though SG p.126 makes each Calling unique to a spirit type; give it
+# versions (like `detail` spells) if the user wants one pick per type.
+r("calling-spirit-type", ("Calling [Spirit Type]", 126, "sg"), ("[Geisterart] rufen", 148, "sg-de"), ["contractual"])
+r("charged-ward", ("Charged Ward", 127, "sg"), ("Angriffshüter", 143, "sg-de"), ["anchored"], "reflecting")
+r("circle-of-cleansing", ("Circle of Cleansing", 127, "sg"), ("Kreis der Reinigung", 154, "sg-de"), ["mana", "anchored"], "cleansing")
+r("death-mark", ("Death Mark", 127, "sg"), ("Todesspur", 158, "sg-de"), ["organic link", "spotter"], "necromancy")
+r("dispersion-circle", ("Dispersion Circle", 127, "sg"), ("Verdünnungskreis", 159, "sg-de"), ["anchored"], "advanced-alchemy")
+r("door-wards", ("Door Wards", 127, "sg"), ("Türhüter", 159, "sg-de"), ["anchored"], "absorption")
+r("empower", ("Empower", 128, "sg"), ("Stärken", 157, "sg-de"), ["adept"], "attune-animal")
+r("grave-binding", ("Grave Binding", 129, "sg"), ("Ewige Ruhe", 145, "sg-de"), ["organic link", "anchored"], "necromancy")
+r("group-bond", ("Group Bond", 129, "sg"), ("Gruppenbindung", 149, "sg-de"), ["contractual"])
+r("imbue-item", ("Imbue Item", 133, "sg"), ("Gegenstand erfüllen", 147, "sg-de"), [], "advanced-ritual-casting")
+r("kything", ("Kything", 133, "sg"), ("Kything", 154, "sg-de"), ["anchored"], "sensing")
+r("far-sensing", ("Far Sensing", 133, "sg"), ("Ferngespür", 145, "sg-de"), ["spotter"], "sensing")
+r("leeching", ("Leeching", 133, "sg"), ("Aussaugen", 144, "sg-de"), ["mana"], "geomancy")
+r("ley-sight", ("Ley Sight", 134, "sg"), ("Leysicht", 154, "sg-de"), ["mana"], "geomancy")
+r("light-of-dharma", ("Light of Dharma", 134, "sg"), ("Licht des Dharma", 154, "sg-de"), ["anchored"], "centering")
+r("living-vessel-preparation", ("Living Vessel Preparation", 135, "sg"), ("Vorbereitung eines lebenden Geistergefäßes", 159, "sg-de"), ["organic link"], "channeling")
+r("manifest-sha", ("Manifest Sha", 135, "sg"), ("Sha manifestieren", 157, "sg-de"), ["mana", "anchored"], "geomancy")
+r("masking-ward", ("Masking Ward", 135, "sg"), ("Maskierungshüter", 155, "sg-de"), ["anchored"], "masking")
+r("obfuscating-ward", ("Obfuscating Ward", 135, "sg"), ("Täuschungshüter", 158, "sg-de"), ["anchored"], "masking")
+r("polarized-ward", ("Polarized Ward", 136, "sg"), ("Polarisierter Hüter", 156, "sg-de"), ["anchored"])
+# DE Mana (EN keyword Geomancy)
+r("recharge-reagents", ("Recharge Reagents", 136, "sg"), ("Reagenzien aufladen", 156, "sg-de"), ["mana"], "geomancy")
+r("ritual-of-change", ("Ritual of Change", 136, "sg"), ("Ritual der Veränderung", 157, "sg-de"), ["minion"], "invocation")
+r("smudging", ("Smudging", 136, "sg"), ("Verwischen", 159, "sg-de"), ["mana", "material link"], "cleansing")
+r("spirit-pact", ("Spirit Pact", 136, "sg"), ("Geisterpakt", 149, "sg-de"), ["contractual"])
+r("summon-great-form-spirit", ("Summon Great Form Spirit", 136, "sg"), ("Geist in Großer Gestalt beschwören", 148, "sg-de"), ["minion"], "invocation")
+r("trap-ward", ("Trap Ward", 137, "sg"), ("Fallenhüter", 145, "sg-de"), ["anchored"], "anchoring")
+r("whisper-of-bones", ("Whisper of Bones", 137, "sg"), ("Knochenorakel", 153, "sg-de"), ["organic link"], "necromancy")
+# Forbidden Arcana p.52, p.130-131 / VK p.52, p.126-127.
+r("forest-transformation", ("Forest Transformation", 52, "fa"), ("Waldverwandlung", 52, "vk"), ["anchored"])
+r("necro-summoning", ("Necro Summoning", 52, "fa"), ("Dunkelbeschwörung", 52, "vk"), ["minion"])
+# DE: no Blood keyword (EN Adept, Blood)
+r("blood-bath", ("Blood Bath", 130, "fa"), ("Blutbad", 126, "vk"), ["adept"], "sacrifice")
+r("blood-oath", ("Blood Oath", 130, "fa"), ("Bluteid", 127, "vk"), ["material link"], "sacrifice")
+r("death-curse", ("Death Curse", 130, "fa"), ("Todesfluch", 127, "vk"), ["material link"], "sacrifice")
+r("guardian-bond", ("Guardian Bond", 131, "fa"), ("Schutzbande", 127, "vk"), ["material link"], "sacrifice")
+
 assert len(S) == 231 and len({x[0] for x in S}) == 231
-assert len(R) == 9 and len({x[0] for x in R}) == 9
+assert len(R) == 53 and len({x[0] for x in R}) == 53
 
 spells = ["# Spells (Core p.283-294, GRW p.281-294; Street Grimoire p.102-119, SG-DE p.108-139;\n"
           "# Forbidden Arcana p.49-51, p.125-129, VK p.49-51, p.122-126).\n"
@@ -329,7 +386,8 @@ for x in S:
     if x[10]:
         lines.append(f"version = {q(x[10])}")
     spells.append("\n".join(lines))
-rituals = ["# Rituals (Core p.297-298, GRW p.296-297)."]
+rituals = ["# Rituals (Core p.297-298, GRW p.296-297; Street Grimoire p.122-137, SG-DE p.142-160;\n"
+           "# Forbidden Arcana p.52, p.130-131, VK p.52, p.126-127)."]
 rituals += [f"[[ritual]]\nid = {q(x[0])}" for x in R]
 
 write("data/spells.toml", "\n\n".join(spells) + "\n")
