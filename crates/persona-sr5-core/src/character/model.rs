@@ -52,6 +52,11 @@ impl RuleChoices {
     fn is_empty(&self) -> bool {
         self.rulesets.is_empty() && self.choices.is_empty() && self.books.is_empty()
     }
+
+    /// Core has the Priority system only; RF p.62-64 adds the others (ruling, user).
+    pub fn every_creation_method(&self) -> bool {
+        self.books.iter().any(|b| b == RUN_FASTER)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]

@@ -419,6 +419,24 @@ fn creation_contact_limit() {
 }
 
 #[test]
+fn creation_methods_need_run_faster() {
+    let rules = rules();
+    let errors = |text: &str| {
+        Character::from_toml(text)
+            .unwrap()
+            .creation_report(&rules)
+            .errors
+    };
+    let core_only = "creation method: not in the allowed books".to_owned();
+    let without = |text: &str| text.replace("books = [\"rf\"]", "books = []");
+    assert!(!errors(PRIORITY).contains(&core_only));
+    assert!(!errors(POINT_BUY).contains(&core_only));
+    assert!(errors(&without(POINT_BUY)).contains(&core_only));
+    let sum = PRIORITY.replace("method = \"priority\"", "method = \"sum-to-ten\"");
+    assert!(errors(&sum).contains(&core_only));
+}
+
+#[test]
 fn creation_point_buy_has_no_level() {
     let text = POINT_BUY.replace(
         "method = \"point-buy\"",
@@ -456,7 +474,11 @@ fn creation_quality_caps() {
 #[test]
 fn creation_point_buy_budgets() {
     let rules = rules();
-    let report = |text: &str| Character::from_toml(text).unwrap().creation_report(&rules);
+    let report = |text: &str| {
+        let mut c = Character::from_toml(text).unwrap();
+        c.rules.books.push(RUN_FASTER.into());
+        c.creation_report(&rules)
+    };
     // karma_point_buy's lines, contacts less CHA 1 x 3:
     // 90 + 75 + 93 + 14 + 6 + 3 + 14 - 10 = 285.
     assert_eq!(
@@ -1088,7 +1110,9 @@ fn creation_technomancer_point_buy() {
             "type = \"technomancer\"",
             &format!("resonance = {resonance}\n"),
         );
-        Character::from_toml(&text).unwrap()
+        let mut c = Character::from_toml(&text).unwrap();
+        c.rules.books.push(RUN_FASTER.into());
+        c
     };
     let character = techno("3");
     assert_eq!(character.check(&rules), Vec::<String>::new());
@@ -1121,6 +1145,11 @@ fn creation_sum_to_ten() {
     let report = |from: &str, to: &str| {
         let text = PRIORITY
             .replacen("method = \"priority\"", "method = \"sum-to-ten\"", 1)
+            .replacen(
+                "[attributes]",
+                "[rules]\nbooks = [\"rf\"]\n\n[attributes]",
+                1,
+            )
             .replacen(from, to, 1);
         Character::from_toml(&text).unwrap().creation_report(&rules)
     };

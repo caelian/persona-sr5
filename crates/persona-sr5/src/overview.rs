@@ -21,9 +21,12 @@ pub(super) fn overview(
         Creation::Priority { level, priorities } => (PRIORITY, *level, Some(*priorities)),
         Creation::SumToTen { level, priorities } => (SUM_TO_TEN, *level, Some(*priorities)),
     };
-    let methods = [POINT_BUY, PRIORITY, SUM_TO_TEN]
+    let every_method = character.rules.every_creation_method();
+    let methods = [PRIORITY, SUM_TO_TEN, POINT_BUY]
+        .into_iter()
+        .filter(|m| every_method || *m == PRIORITY)
         .map(|m| (m.to_string(), rules_action(move |r, c| set_method(r, c, m))))
-        .to_vec();
+        .collect();
     let mut basics = DescriptionList::new()
         .columns(1)
         .item("Name", Input::new(name).into_any_element(), 1)

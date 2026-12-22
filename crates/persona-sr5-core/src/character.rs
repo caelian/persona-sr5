@@ -10,9 +10,9 @@ use crate::rules::{
     ANY_SPIRIT, AdeptPower, Amount, Attribute, AttributeKind, AttributeRef, Drake, DrakeAttack,
     DrakePower, DrakeType, Effect, LevelRules, Limit, LimitRef, MagicOption, MatrixAttribute,
     MentorKind, MentorPower, MentorSpirit, MentorTest, PoolTarget, PowerChoice, Quality,
-    QualityKind, Requirement, Rules, Skill, SkillRef, SkillSet, Spell, SpellCategory, SpellVersion,
-    Stat, Test, Tradition, Way, chooses_group, chooses_limit, chooses_matrix_action, chooses_skill,
-    chooses_spirit,
+    QualityKind, RUN_FASTER, Requirement, Rules, Skill, SkillRef, SkillSet, Spell, SpellCategory,
+    SpellVersion, Stat, Test, Tradition, Way, chooses_group, chooses_limit, chooses_matrix_action,
+    chooses_skill, chooses_spirit,
 };
 
 mod check;

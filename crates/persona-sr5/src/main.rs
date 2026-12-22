@@ -88,7 +88,8 @@ enum Tab {
 }
 
 impl Persona {
-    /// A human point-buy character at the metatype minimums.
+    /// A mundane human Priority character (the only method in Core) at the metatype
+    /// minimums.
     fn new_character(&mut self, _: &New, window: &mut Window, cx: &mut Context<Self>) {
         let Ok(rules) = self.rules.as_ref() else {
             return;
@@ -103,7 +104,16 @@ impl Persona {
         let character = Character {
             name: "New character".into(),
             metatype: human.id.clone(),
-            creation: Creation::PointBuy { level: None },
+            creation: Creation::Priority {
+                level: None,
+                priorities: Priorities {
+                    metatype: Priority::D,
+                    attributes: Priority::A,
+                    magic: Priority::E,
+                    skills: Priority::B,
+                    resources: Priority::C,
+                },
+            },
             rules: RuleChoices::default(),
             magic: None,
             attributes,

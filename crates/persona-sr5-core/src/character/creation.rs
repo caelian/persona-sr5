@@ -11,6 +11,11 @@ impl Character {
         if matches!(self.creation, Creation::PointBuy { level: Some(_) }) {
             errors.push("point-buy has no play levels".to_owned());
         }
+        if !matches!(self.creation, Creation::Priority { .. })
+            && !self.rules.every_creation_method()
+        {
+            errors.push("creation method: not in the allowed books".to_owned());
+        }
 
         if let Creation::Priority { priorities: p, .. } | Creation::SumToTen { priorities: p, .. } =
             &self.creation

@@ -134,6 +134,9 @@ metatype = "troll"
 [creation]
 method = "point-buy"
 
+[rules]
+books = ["rf"]
+
 [[quality]]
 id = "high-pain-tolerance"
 rating = 2

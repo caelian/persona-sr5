@@ -20,6 +20,8 @@ pub struct Book {
 
 /// The book every character may use; `[rules] books` adds others.
 pub const CORE_BOOK: &str = "sr5";
+/// The book with the Sum to Ten and point-buy creation methods.
+pub const RUN_FASTER: &str = "rf";
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
