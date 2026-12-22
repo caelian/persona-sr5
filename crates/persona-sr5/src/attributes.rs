@@ -90,3 +90,58 @@ fn set_attribute(character: &mut Character, attribute: Attribute, min: u8, ratin
         points.min(rating.saturating_sub(min)),
     );
 }
+
+/// Moves natural ratings outside the new metatype's range to its nearest end.
+pub(super) fn set_metatype(rules: &Rules, character: &mut Character, id: String) {
+    let Some(metatype) = rules.metatypes.iter().find(|m| m.id == id) else {
+        return;
+    };
+    character.metatype = id;
+    for attribute in NATURAL {
+        let (Some(range), Some(&rating)) = (
+            metatype.attributes.get(attribute),
+            character.attributes.get(&attribute),
+        ) else {
+            continue;
+        };
+        let max = character
+            .attribute_max(rules, attribute)
+            .unwrap_or(range.max);
+        let rating = rating.min(max).max(range.min);
+        set_attribute(character, attribute, range.min, rating);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_new_metatype_fits_the_ratings_to_its_range() {
+        let (rules, mut c) = rules_and_human();
+        c.attributes = NATURAL.map(|a| (a, 3)).into();
+        c.attributes.insert(Attribute::Logic, 6);
+        c.attribute_points = [(Attribute::Logic, 5), (Attribute::Body, 2)].into();
+        set_metatype(&rules, &mut c, "troll".into());
+        let troll = rules.metatypes.iter().find(|m| m.id == "troll").unwrap();
+        let range = |a| troll.attributes.get(a).unwrap();
+        let logic = range(Attribute::Logic);
+        assert!(logic.max < 6);
+        assert_eq!(c.attributes[&Attribute::Logic], logic.max);
+        assert_eq!(c.attribute_points[&Attribute::Logic], logic.max - logic.min);
+        // At the new minimum there are no ranks left to pay.
+        assert_eq!(c.attributes[&Attribute::Body], range(Attribute::Body).min);
+        assert!(!c.attribute_points.contains_key(&Attribute::Body));
+        assert_eq!(c.attributes[&Attribute::Intuition], 3);
+
+        // Exceptional Attribute raises the maximum by one.
+        c.attributes.insert(Attribute::Logic, 6);
+        c.qualities.push(QualityPick {
+            id: "exceptional-attribute".into(),
+            attribute: Some(Attribute::Logic),
+            ..Default::default()
+        });
+        set_metatype(&rules, &mut c, "troll".into());
+        assert_eq!(c.attributes[&Attribute::Logic], logic.max + 1);
+    }
+}

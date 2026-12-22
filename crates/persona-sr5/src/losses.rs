@@ -102,7 +102,16 @@ fn losses(rules: &Rules, before: &Character, after: &Character) -> Vec<String> {
 
     let fewer = |new: Option<&u8>, old: u8| new.copied().unwrap_or(0) < old;
     let mut points = before.attribute_points.iter();
-    if points.any(|(a, &n)| fewer(after.attribute_points.get(a), n)) {
+    if before.metatype != after.metatype {
+        // Points no longer needed go back to the pool; only a lowered rating is a loss.
+        for a in NATURAL {
+            if let (Some(old), Some(new)) = (before.attributes.get(&a), after.attributes.get(&a))
+                && new < old
+            {
+                lost.push(format!("{a:?} {old} (new maximum {new})"));
+            }
+        }
+    } else if points.any(|(a, &n)| fewer(after.attribute_points.get(a), n)) {
         lost.push("Attribute points".into());
     }
     let sum = |c: &Character, points: fn(&SkillPick) -> u8| -> u32 {
@@ -222,6 +231,16 @@ mod tests {
         set_mentor(&rules, &mut c, "beasts-way", Some("cat".into()));
         let way = |c: &mut Character| set_way(&rules, c, None);
         assert_eq!(lost(&c, &way), ["Cat"]);
+
+        // A new metatype asks about lowered ratings, not about raised ones or freed points.
+        c.attributes.insert(Attribute::Agility, 2);
+        c.attribute_points.insert(Attribute::Agility, 1);
+        let elf = |c: &mut Character| set_metatype(&rules, c, "elf".into());
+        assert!(lost(&c, &elf).is_empty());
+        c.attributes.insert(Attribute::Logic, 6);
+        let troll = |c: &mut Character| set_metatype(&rules, c, "troll".into());
+        assert_eq!(lost(&c, &troll), ["Logic 6 (new maximum 5)"]);
+        c.attribute_points.clear();
 
         // Point-buy has no points.
         c.attribute_points.insert(Attribute::Body, 1);

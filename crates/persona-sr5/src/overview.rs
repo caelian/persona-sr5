@@ -39,7 +39,7 @@ pub(super) fn overview(
                 display_name(rules, "metatypes", &character.metatype),
                 metatypes,
                 cx,
-                |_, c, id| c.metatype = id,
+                set_metatype,
             )),
             cx,
         ))
