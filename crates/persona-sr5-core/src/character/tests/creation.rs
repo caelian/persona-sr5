@@ -1414,3 +1414,108 @@ fn spells_swapped_for_mastery_karma() {
     let over = Some("swapped spells: 8, at most 7".to_owned());
     assert_eq!(swap(&character(8, mastery)).1, over);
 }
+
+#[test]
+fn mastery_qualities() {
+    let rules = rules();
+    let character = |rest: &str| {
+        let text =
+            format!("name = \"A\"\nmetatype = \"human\"\ncreation.method = \"point-buy\"\n{rest}");
+        Character::from_toml(&text).unwrap()
+    };
+    let unmet = |rest: &str| -> Vec<String> {
+        let errors = character(rest).creation_report(&rules).errors;
+        let unmet = |e: &String| e.contains("requirements not met");
+        errors.into_iter().filter(unmet).collect()
+    };
+    let quality = |id: &str, rating: u8| format!("[[quality]]\nid = \"{id}\"\nrating = {rating}\n");
+    let skill = |id: &str, rating: u8| format!("[[skill]]\nid = \"{id}\"\nrating = {rating}\n");
+    let missing = |id: &str| [format!("quality `{id}`: requirements not met")];
+    let adept =
+        |power: &str| format!("magic = {{ type = \"adept\", power = [{{ id = \"{power}\" }}] }}\n");
+
+    // Half price for aspected magicians; Binding is given up.
+    let breaker = "[[quality]]\nid = \"chain-breaker\"\n";
+    let magician = character(&format!("magic = {{ type = \"magician\" }}\n{breaker}"));
+    assert_eq!(magician.karma(&rules).positive_qualities, 10);
+    assert!(!magician.skill_id_available(&rules, "binding"));
+    let aspected = "magic = { type = \"aspected-magician\", aspect = \"conjuring\" }\n";
+    let aspected = character(&format!("{aspected}{breaker}"));
+    assert_eq!(aspected.karma(&rules).positive_qualities, 5);
+    let sorcerer = "magic = { type = \"aspected-magician\", aspect = \"sorcery\" }\n";
+    assert_eq!(
+        unmet(&format!("{sorcerer}{breaker}")),
+        missing("chain-breaker")
+    );
+
+    // Adepts take one level of Death Dealer.
+    let strike = adept("critical-strike");
+    assert!(unmet(&format!("{strike}{}", quality("death-dealer", 1))).is_empty());
+    let two = format!("{strike}{}", quality("death-dealer", 2));
+    assert_eq!(unmet(&two), missing("death-dealer"));
+
+    // Killing Hands alone does for one level of Spirit Hunter.
+    let hands = adept("killing-hands");
+    assert!(unmet(&format!("{hands}{}", quality("spirit-hunter", 1))).is_empty());
+    let hunter = |rating| {
+        let combat = skill("astral-combat", rating);
+        unmet(&format!("{hands}{}{combat}", quality("spirit-hunter", 2)))
+    };
+    assert_eq!(hunter(5), missing("spirit-hunter"));
+    assert!(hunter(6).is_empty());
+
+    // A Way's own mentor counts.
+    let follower = "[[quality]]\nid = \"chosen-follower\"\n";
+    let adept = "magic = { type = \"adept\" }\n";
+    assert_eq!(
+        unmet(&format!("{adept}{follower}")),
+        missing("chosen-follower")
+    );
+    let way = "[[quality]]\nid = \"beasts-way\"\nmentor = \"cat\"\n";
+    assert!(unmet(&format!("{adept}{follower}{way}")).is_empty());
+
+    // Five spells of one element, not of several.
+    let master = |spells: &[&str]| {
+        let spells: Vec<_> = spells
+            .iter()
+            .map(|s| format!("{{ id = \"{s}\" }}"))
+            .collect();
+        let magic = format!(
+            "magic = {{ type = \"magician\", spell = [{}] }}",
+            spells.join(", ")
+        );
+        unmet(&format!(
+            "{magic}\n[[quality]]\nid = \"elemental-master\"\n"
+        ))
+    };
+    let fire = ["fireball", "flamethrower", "ignite", "napalm", "firewater"];
+    assert!(master(&fire).is_empty());
+    let mixed = ["fireball", "flamethrower", "ignite", "napalm", "ice-sheet"];
+    assert_eq!(master(&mixed), missing("elemental-master"));
+
+    // VK p.50: only with Alchemical Armorer.
+    let spell = "magic = { type = \"magician\", spell = [{ id = \"alter-ballistics\" }] }";
+    assert_eq!(
+        unmet(spell),
+        ["spell `alter-ballistics`: requirements not met"]
+    );
+}
+
+#[test]
+fn dedicated_spellslinger_discount() {
+    let rules = rules();
+    // Point buy has no free formulae.
+    let karma = |rituals: &str| {
+        let text = format!(
+            r#"name = "A"
+            metatype = "human"
+            creation.method = "point-buy"
+            magic = {{ type = "magician", spell = [{{ id = "heal" }}, {{ id = "punch" }}], ritual = [{rituals}] }}
+            [[quality]]
+            id = "dedicated-spellslinger""#
+        );
+        Character::from_toml(&text).unwrap().karma(&rules).spells
+    };
+    assert_eq!(karma(""), 8);
+    assert_eq!(karma("{ id = \"ward\" }"), 13);
+}

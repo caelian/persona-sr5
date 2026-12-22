@@ -195,7 +195,14 @@ impl Character {
                 let ritual = rules.rituals.iter().find(|r| r.id == pick.id)?;
                 Some(("ritual", &ritual.id, &ritual.requires))
             });
-        for (kind, id, requires) in powers.chain(rituals) {
+        let spells = magic
+            .into_iter()
+            .flat_map(|m| m.spells.iter().chain(&m.preparations))
+            .filter_map(|pick| {
+                let spell = rules.spells.iter().find(|s| s.id == pick.id)?;
+                Some(("spell", &spell.id, &spell.requires))
+            });
+        for (kind, id, requires) in powers.chain(rituals).chain(spells) {
             if !self.meets_requires(rules, requires.as_ref()) {
                 errors.push(format!("{kind} `{id}`: requirements not met"));
             }
@@ -309,7 +316,7 @@ impl Character {
 
             // Ruling Q3: aspected magicians get the magician advantage, flagged when
             // their aspect cannot use it.
-            if let ("aspected-magician", Some(aspect)) = (magic.kind.as_str(), &magic.aspect) {
+            if let (ASPECTED_MAGICIAN, Some(aspect)) = (magic.kind.as_str(), &magic.aspect) {
                 for mentor in self.qualities.iter().filter_map(|p| self.mentor(rules, p)) {
                     let usable = magician_skills(&mentor.magician).any(|id| {
                         rules

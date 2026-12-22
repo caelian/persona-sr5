@@ -301,3 +301,207 @@ source = { book = "sg", page = 199 }
 [spirit-pariah]
 name = "Spirit Pariah"
 source = { book = "sg", page = 199 }
+
+[adept-healer]
+name = "Adept Healer"
+source = { book = "fa", page = 31 }
+
+[alchemical-armorer]
+name = "Alchemical Armorer"
+source = { book = "fa", page = 31 }
+
+[alchemical-bomb-maker]
+name = "Alchemical Bomb Maker"
+source = { book = "fa", page = 31 }
+
+[animal-familiar]
+name = "Animal Familiar"
+source = { book = "fa", page = 31 }
+
+[apt-pupil]
+name = "Apt Pupil"
+source = { book = "fa", page = 32 }
+
+[arcane-bodyguard]
+name = "Arcane Bodyguard"
+source = { book = "fa", page = 32 }
+
+[arcane-improviser]
+name = "Arcane Improviser"
+source = { book = "fa", page = 32 }
+
+[archivist]
+name = "Archivist"
+source = { book = "fa", page = 32 }
+
+[astral-bouncer]
+name = "Astral Bouncer"
+source = { book = "fa", page = 32 }
+
+[astral-infiltrator]
+name = "Astral Infiltrator"
+source = { book = "fa", page = 32 }
+
+[barehanded-adept]
+name = "Barehanded Adept"
+source = { book = "fa", page = 33 }
+
+[blood-necromancer]
+name = "Blood Necromancer"
+source = { book = "fa", page = 33 }
+
+[chain-breaker]
+name = "Chain Breaker"
+source = { book = "fa", page = 33 }
+
+[chakra-interrupter]
+name = "Chakra Interrupter"
+source = { book = "fa", page = 34 }
+
+[charlatan]
+name = "Charlatan"
+source = { book = "fa", page = 34 }
+
+[chosen-follower]
+name = "Chosen Follower"
+source = { book = "fa", page = 35 }
+
+[close-combat-mage]
+name = "Close Combat Mage"
+source = { book = "fa", page = 35 }
+
+[dark-ally]
+name = "Dark Ally"
+source = { book = "fa", page = 35 }
+
+[death-dealer]
+name = "Death Dealer"
+source = { book = "fa", page = 35 }
+
+[dedicated-conjurer]
+name = "Dedicated Conjurer"
+source = { book = "fa", page = 36 }
+
+[dedicated-spellslinger]
+name = "Dedicated Spellslinger"
+source = { book = "fa", page = 36 }
+
+[dual-natured-defender]
+name = "Dual-Natured Defender"
+source = { book = "fa", page = 36 }
+
+[durable-preparations]
+name = "Durable Preparations"
+source = { book = "fa", page = 36 }
+
+[elemental-master]
+name = "Elemental Master"
+source = { book = "fa", page = 36 }
+
+[flesh-sculpter]
+name = "Flesh Sculpter"
+source = { book = "fa", page = 37 }
+
+[healer]
+name = "Healer"
+source = { book = "fa", page = 37 }
+
+[illusionist]
+name = "Illusionist"
+source = { book = "fa", page = 37 }
+
+[items-of-power]
+name = "Items of Power"
+source = { book = "fa", page = 38 }
+
+[mage-hunter]
+name = "Mage Hunter"
+source = { book = "fa", page = 38 }
+
+[missile-deflector]
+name = "Missile Deflector"
+source = { book = "fa", page = 38 }
+
+[mystic-foreman]
+name = "Mystic Foreman"
+source = { book = "fa", page = 38 }
+
+[mystic-pitcher]
+name = "Mystic Pitcher"
+source = { book = "fa", page = 38 }
+
+[pacifist-adept]
+name = "Pacifist Adept"
+source = { book = "fa", page = 39 }
+
+[potion-maker]
+name = "Potion Maker"
+source = { book = "fa", page = 39 }
+
+[practiced-alchemist]
+name = "Practiced Alchemist"
+source = { book = "fa", page = 39 }
+
+[puppet-master]
+name = "Puppet Master"
+source = { book = "fa", page = 39 }
+
+[reckless-spell-master]
+name = "Reckless Spell Master"
+source = { book = "fa", page = 39 }
+
+[renaissance-ritualist]
+name = "Renaissance Ritualist"
+source = { book = "fa", page = 40 }
+
+[revenant-adept]
+name = "Revenant Adept"
+source = { book = "fa", page = 40 }
+
+[shock-mage]
+name = "Shock Mage"
+source = { book = "fa", page = 40 }
+
+[skinwalker]
+name = "Skinwalker"
+source = { book = "fa", page = 40 }
+
+[spectral-warden]
+name = "Spectral Warden"
+source = { book = "fa", page = 40 }
+
+[spell-jammer]
+name = "Spell Jammer"
+source = { book = "fa", page = 40 }
+
+[spirit-hunter]
+name = "Spirit Hunter"
+source = { book = "fa", page = 40 }
+
+[spiritual-lodge]
+name = "Spiritual Lodge"
+source = { book = "fa", page = 41 }
+
+[spiritual-pilgrim]
+name = "Spiritual Pilgrim"
+source = { book = "fa", page = 41 }
+
+[sprawl-tamer]
+name = "Sprawl Tamer"
+source = { book = "fa", page = 41 }
+
+[stalwart-ally]
+name = "Stalwart Ally"
+source = { book = "fa", page = 42 }
+
+[taboo-transformer]
+name = "Taboo Transformer"
+source = { book = "fa", page = 42 }
+
+[vexcraft]
+name = "Vexcraft"
+source = { book = "fa", page = 42 }
+
+[worship-leader]
+name = "Worship Leader"
+source = { book = "fa", page = 42 }

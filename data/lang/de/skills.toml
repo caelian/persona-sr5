@@ -313,6 +313,7 @@ presentation = "Präsentation"
 acting = "Schauspiel"
 comedy = "Komik"
 musical-instrument = "Musikinstrument"
+magic = "Magie"
 
 [alchemy]
 name = "Alchemie"
@@ -324,6 +325,9 @@ contact = "Kontakt"
 time = "Zeit"
 combat-spells = "Kampfzauber"
 detection-spells = "Wahrnehmungszauber"
+health-spells = "Heilzauber"
+illusion-spells = "Illusionszauber"
+manipulation-spells = "Manipulationszauber"
 
 [arcana]
 name = "Arkana"
@@ -369,15 +373,23 @@ source = { book = "sr5-de", page = 143 }
 
 [banishing.specializations]
 spirits-of-air = "Luftgeister"
+spirits-of-beasts = "Geister des Tieres"
+spirits-of-earth = "Erdgeister"
+spirits-of-fire = "Feuergeister"
 spirits-of-man = "Geister des Menschen"
+spirits-of-water = "Wassergeister"
 
 [binding]
 name = "Binden"
 source = { book = "sr5-de", page = 143 }
 
 [binding.specializations]
-spirits-of-fire = "Feuergeister"
+spirits-of-air = "Luftgeister"
+spirits-of-beasts = "Geister des Tieres"
 spirits-of-earth = "Erdgeister"
+spirits-of-fire = "Feuergeister"
+spirits-of-man = "Geister des Menschen"
+spirits-of-water = "Wassergeister"
 
 [counterspelling]
 name = "Antimagie"
@@ -386,6 +398,9 @@ source = { book = "sr5-de", page = 142 }
 [counterspelling.specializations]
 combat-spells = "Kampfzauber"
 detection-spells = "Wahrnehmungszauber"
+health-spells = "Heilzauber"
+illusion-spells = "Illusionszauber"
+manipulation-spells = "Manipulationszauber"
 
 [disenchanting]
 name = "Entzaubern"
@@ -410,14 +425,21 @@ source = { book = "sr5-de", page = 143 }
 [spellcasting.specializations]
 combat-spells = "Kampfzauber"
 detection-spells = "Wahrnehmungszauber"
+health-spells = "Heilzauber"
+illusion-spells = "Illusionszauber"
+manipulation-spells = "Manipulationszauber"
 
 [summoning]
 name = "Herbeirufen"
 source = { book = "sr5-de", page = 143 }
 
 [summoning.specializations]
+spirits-of-air = "Luftgeister"
+spirits-of-beasts = "Geister des Tieres"
 spirits-of-earth = "Erdgeister"
+spirits-of-fire = "Feuergeister"
 spirits-of-man = "Geister des Menschen"
+spirits-of-water = "Wassergeister"
 
 [compiling]
 name = "Kompilieren"

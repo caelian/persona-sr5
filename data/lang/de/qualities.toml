@@ -301,3 +301,207 @@ source = { book = "sg-de", page = 231 }
 [spirit-pariah]
 name = "Ausgestoßener der Geisterwelt"
 source = { book = "sg-de", page = 230 }
+
+[adept-healer]
+name = "Heiladept"
+source = { book = "vk", page = 37 }
+
+[alchemical-armorer]
+name = "Alchemischer Waffenbauer"
+source = { book = "vk", page = 33 }
+
+[alchemical-bomb-maker]
+name = "Alchemischer Bombenbauer"
+source = { book = "vk", page = 33 }
+
+[animal-familiar]
+name = "Tiervertrauter"
+source = { book = "vk", page = 42 }
+
+[apt-pupil]
+name = "Gelehriger Schüler"
+source = { book = "vk", page = 36 }
+
+[arcane-bodyguard]
+name = "Arkane Leibwache"
+source = { book = "vk", page = 34 }
+
+[arcane-improviser]
+name = "Arkane Improvisationskunst"
+source = { book = "vk", page = 34 }
+
+[archivist]
+name = "Archivar"
+source = { book = "vk", page = 33 }
+
+[astral-bouncer]
+name = "Astraler Rausschmeißer"
+source = { book = "vk", page = 34 }
+
+[astral-infiltrator]
+name = "Astraler Infiltrator"
+source = { book = "vk", page = 34 }
+
+[barehanded-adept]
+name = "Zauberfaust"
+source = { book = "vk", page = 43 }
+
+[blood-necromancer]
+name = "Blutnekromant"
+source = { book = "vk", page = 35 }
+
+[chain-breaker]
+name = "Kettensprenger"
+source = { book = "vk", page = 38 }
+
+[chakra-interrupter]
+name = "Chakra-Unterbrecher"
+source = { book = "vk", page = 35 }
+
+[charlatan]
+name = "Scharlatan"
+source = { book = "vk", page = 41 }
+
+[chosen-follower]
+name = "Auserwählter Jünger"
+source = { book = "vk", page = 34 }
+
+[close-combat-mage]
+name = "Zauberarchitekt"
+source = { book = "vk", page = 43 }
+
+[dark-ally]
+name = "Unwilliger Verbündeter"
+source = { book = "vk", page = 42 }
+
+[death-dealer]
+name = "Todbringer"
+source = { book = "vk", page = 42 }
+
+[dedicated-conjurer]
+name = "Leidenschaftlicher Beschwörer"
+source = { book = "vk", page = 38 }
+
+[dedicated-spellslinger]
+name = "Leidenschaftlicher Hexer"
+source = { book = "vk", page = 38 }
+
+[dual-natured-defender]
+name = "Dualer Verteidiger"
+source = { book = "vk", page = 35 }
+
+[durable-preparations]
+name = "Haltbare Erzeugnisse"
+source = { book = "vk", page = 37 }
+
+[elemental-master]
+name = "Elementmeister"
+source = { book = "vk", page = 36 }
+
+[flesh-sculpter]
+name = "Gestaltformer"
+source = { book = "vk", page = 37 }
+
+[healer]
+name = "Meisterheiler"
+source = { book = "vk", page = 38 }
+
+[illusionist]
+name = "Illusionist"
+source = { book = "vk", page = 37 }
+
+[items-of-power]
+name = "Mächtige Gegenstände"
+source = { book = "vk", page = 38 }
+
+[mage-hunter]
+name = "Magierjäger"
+source = { book = "vk", page = 38 }
+
+[missile-deflector]
+name = "Geschossumlenkung"
+source = { book = "vk", page = 37 }
+
+[mystic-foreman]
+name = "Mystischer Bauleiter"
+source = { book = "vk", page = 39 }
+
+[mystic-pitcher]
+name = "Mystischer Werfer"
+source = { book = "vk", page = 39 }
+
+[pacifist-adept]
+name = "Pazifistenadept"
+source = { book = "vk", page = 39 }
+
+[potion-maker]
+name = "Trankmischer"
+source = { book = "vk", page = 42 }
+
+[practiced-alchemist]
+name = "Versierter Alchemist"
+source = { book = "vk", page = 43 }
+
+[puppet-master]
+name = "Puppenspieler"
+source = { book = "vk", page = 40 }
+
+[reckless-spell-master]
+name = "Schnellzaubermeister"
+source = { book = "vk", page = 41 }
+
+[renaissance-ritualist]
+name = "Renaissance-Ritualist"
+source = { book = "vk", page = 41 }
+
+[revenant-adept]
+name = "Adeptenregeneration"
+source = { book = "vk", page = 33 }
+
+[shock-mage]
+name = "Schockmagier"
+source = { book = "vk", page = 41 }
+
+[skinwalker]
+name = "Hautwechsler"
+source = { book = "vk", page = 37 }
+
+[spectral-warden]
+name = "Geisterwärter"
+source = { book = "vk", page = 36 }
+
+[spell-jammer]
+name = "Zauberstörer"
+source = { book = "vk", page = 44 }
+
+[spirit-hunter]
+name = "Geisterjäger"
+source = { book = "vk", page = 36 }
+
+[spiritual-lodge]
+name = "Spirituelles Refugium"
+source = { book = "vk", page = 41 }
+
+[spiritual-pilgrim]
+name = "Spiritueller Pilger"
+source = { book = "vk", page = 41 }
+
+[sprawl-tamer]
+name = "Sprawl-Zähmer"
+source = { book = "vk", page = 41 }
+
+[stalwart-ally]
+name = "Treuer Verbündeter"
+source = { book = "vk", page = 42 }
+
+[taboo-transformer]
+name = "Tabu-Verwandler"
+source = { book = "vk", page = 42 }
+
+[vexcraft]
+name = "Fokusstörer"
+source = { book = "vk", page = 36 }
+
+[worship-leader]
+name = "Vorbeter"
+source = { book = "vk", page = 43 }

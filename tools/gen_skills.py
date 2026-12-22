@@ -99,9 +99,15 @@ sk("leadership", SO, "charisma", "influence", True, ("Leadership", 139), ("Führ
 sk("negotiation", SO, "charisma", "influence", True, ("Negotiation", 139), ("Verhandlung", 139),
    ["Bargaining|Feilschen", "Contracts|Verträge", "Diplomacy|Diplomatie"])
 sk("performance", SO, "charisma", "acting", True, ("Performance", 139), ("Vorführung", 139),
-   ["Presentation|Präsentation", "Acting|Schauspiel", "Comedy|Komik", "Musical Instrument|Musikinstrument"])
+   ["Presentation|Präsentation", "Acting|Schauspiel", "Comedy|Komik", "Musical Instrument|Musikinstrument",
+    "Magic|Magie"])
 
-SPELLS = ["Combat Spells|Kampfzauber", "Detection Spells|Wahrnehmungszauber"]
+# "By spell type" / "By spirit type": the books name two each ("etc."), all types here. The
+# spirit types are Core's.
+SPELLS = ["Combat Spells|Kampfzauber", "Detection Spells|Wahrnehmungszauber", "Health Spells|Heilzauber",
+          "Illusion Spells|Illusionszauber", "Manipulation Spells|Manipulationszauber"]
+SPIRITS = ["Spirits of Air|Luftgeister", "Spirits of Beasts|Geister des Tieres", "Spirits of Earth|Erdgeister",
+           "Spirits of Fire|Feuergeister", "Spirits of Man|Geister des Menschen", "Spirits of Water|Wassergeister"]
 sk("alchemy", M, "magic", "enchanting", False, ("Alchemy", 142), ("Alchemie", 142),
    ["Command|Befehl", "Contact|Kontakt", "Time|Zeit"] + SPELLS)
 sk("arcana", M, "logic", None, False, ("Arcana", 142), ("Arkana", 142),
@@ -114,9 +120,9 @@ sk("assensing", M, "intuition", None, False, ("Assensing", 142), ("Askennen", 14
 sk("astral-combat", M, "willpower", None, False, ("Astral Combat", 142), ("Astralkampf", 143),
    ["Magicians|Zauberer", "Spirits|Geister", "Mana Barriers|Manabarrieren"])
 sk("banishing", M, "magic", "conjuring", False, ("Banishing", 142), ("Verbannen", 143),
-   ["Spirits of Air|Luftgeister", "Spirits of Man|Geister des Menschen"])
+   SPIRITS)
 sk("binding", M, "magic", "conjuring", False, ("Binding", 142), ("Binden", 143),
-   ["Spirits of Fire|Feuergeister", "Spirits of Earth|Erdgeister"])
+   SPIRITS)
 sk("counterspelling", M, "magic", "sorcery", False, ("Counterspelling", 142), ("Antimagie", 142), SPELLS)
 sk("disenchanting", M, "magic", "enchanting", False, ("Disenchanting", 142), ("Entzaubern", 143),
    ["Alchemical Preparations|Alchemische Erzeugnisse", "Power Foci|Kraftfoki"])
@@ -124,7 +130,7 @@ sk("ritual-spellcasting", M, "magic", "sorcery", False, ("Ritual Spellcasting", 
    ["Anchored|Verankert", "Spell|Zauber"])
 sk("spellcasting", M, "magic", "sorcery", False, ("Spellcasting", 143), ("Spruchzauberei", 143), SPELLS)
 sk("summoning", M, "magic", "conjuring", False, ("Summoning", 143), ("Herbeirufen", 143),
-   ["Spirits of Earth|Erdgeister", "Spirits of Man|Geister des Menschen"])
+   SPIRITS)
 
 sk("compiling", R, "resonance", "tasking", False, ("Compiling", 143), ("Kompilieren", 143),
    ["Data Sprites|Datensprites", "Machine Sprites|Maschinensprites"])
@@ -210,6 +216,7 @@ sk("pilot-watercraft", V, "reaction", None, True, ("Pilot Watercraft", 147), ("S
     "Ship|Großschiffe", "Submarine|U-Boote"])
 
 NOTES = {
+    "performance": "# Magic: FA p.34 / VK p.41 (Charlatan).",
     "biotechnology": "# EN p.144 lists no group, the EN skill group table (p.153) and GRW p.144 say Biotech.",
     "free-fall": "# Union of both editions: Low Altitude and Static Line are EN only, Rappelling is DE only.",
     "perception": "# Numinous Perception is DE only (GRW p.133); English name from Chummer.",

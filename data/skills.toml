@@ -231,13 +231,14 @@ group = "influence"
 defaultable = true
 specializations = ["bargaining", "contracts", "diplomacy"]
 
+# Magic: FA p.34 / VK p.41 (Charlatan).
 [[skill]]
 id = "performance"
 category = "social"
 attribute = "charisma"
 group = "acting"
 defaultable = true
-specializations = ["presentation", "acting", "comedy", "musical-instrument"]
+specializations = ["presentation", "acting", "comedy", "musical-instrument", "magic"]
 
 [[skill]]
 id = "alchemy"
@@ -245,7 +246,7 @@ category = "magical"
 attribute = "magic"
 group = "enchanting"
 defaultable = false
-specializations = ["command", "contact", "time", "combat-spells", "detection-spells"]
+specializations = ["command", "contact", "time", "combat-spells", "detection-spells", "health-spells", "illusion-spells", "manipulation-spells"]
 # Magicians and mystic adepts; aspected magicians only their aspect's group, adepts none
 # (Core p.69 + p.89 / GRW p.70 + p.75).
 requires = { any = [{ magic-type = "magician" }, { magic-type = "mystic-adept" }, { aspect = "enchanting" }] }
@@ -297,7 +298,7 @@ category = "magical"
 attribute = "magic"
 group = "conjuring"
 defaultable = false
-specializations = ["spirits-of-air", "spirits-of-man"]
+specializations = ["spirits-of-air", "spirits-of-beasts", "spirits-of-earth", "spirits-of-fire", "spirits-of-man", "spirits-of-water"]
 # Magicians and mystic adepts; aspected magicians only their aspect's group, adepts none
 # (Core p.69 + p.89 / GRW p.70 + p.75).
 requires = { any = [{ magic-type = "magician" }, { magic-type = "mystic-adept" }, { aspect = "conjuring" }] }
@@ -308,7 +309,7 @@ category = "magical"
 attribute = "magic"
 group = "conjuring"
 defaultable = false
-specializations = ["spirits-of-fire", "spirits-of-earth"]
+specializations = ["spirits-of-air", "spirits-of-beasts", "spirits-of-earth", "spirits-of-fire", "spirits-of-man", "spirits-of-water"]
 # Magicians and mystic adepts; aspected magicians only their aspect's group, adepts none
 # (Core p.69 + p.89 / GRW p.70 + p.75).
 requires = { any = [{ magic-type = "magician" }, { magic-type = "mystic-adept" }, { aspect = "conjuring" }] }
@@ -319,7 +320,7 @@ category = "magical"
 attribute = "magic"
 group = "sorcery"
 defaultable = false
-specializations = ["combat-spells", "detection-spells"]
+specializations = ["combat-spells", "detection-spells", "health-spells", "illusion-spells", "manipulation-spells"]
 # Magicians and mystic adepts; aspected magicians only their aspect's group, adepts none
 # (Core p.69 + p.89 / GRW p.70 + p.75).
 requires = { any = [{ magic-type = "magician" }, { magic-type = "mystic-adept" }, { aspect = "sorcery" }] }
@@ -352,7 +353,7 @@ category = "magical"
 attribute = "magic"
 group = "sorcery"
 defaultable = false
-specializations = ["combat-spells", "detection-spells"]
+specializations = ["combat-spells", "detection-spells", "health-spells", "illusion-spells", "manipulation-spells"]
 # Magicians and mystic adepts; aspected magicians only their aspect's group, adepts none
 # (Core p.69 + p.89 / GRW p.70 + p.75).
 requires = { any = [{ magic-type = "magician" }, { magic-type = "mystic-adept" }, { aspect = "sorcery" }] }
@@ -363,7 +364,7 @@ category = "magical"
 attribute = "magic"
 group = "conjuring"
 defaultable = false
-specializations = ["spirits-of-earth", "spirits-of-man"]
+specializations = ["spirits-of-air", "spirits-of-beasts", "spirits-of-earth", "spirits-of-fire", "spirits-of-man", "spirits-of-water"]
 # Magicians and mystic adepts; aspected magicians only their aspect's group, adepts none
 # (Core p.69 + p.89 / GRW p.70 + p.75).
 requires = { any = [{ magic-type = "magician" }, { magic-type = "mystic-adept" }, { aspect = "conjuring" }] }

@@ -186,6 +186,12 @@ pub struct Mastery {
     /// Followers need 2 less in every skill the quality requires.
     #[serde(default)]
     pub traditions: Vec<String>,
+    /// The Karma for aspected magicians, where it differs.
+    #[serde(rename = "aspected-karma")]
+    pub aspected_karma: Option<u16>,
+    /// Karma off each spell learned; not off preparations and rituals.
+    #[serde(default, rename = "spell-discount")]
+    pub spell_discount: u16,
 }
 
 /// An adept's Way (SG p.176, SG-DE p.206): the powers whose cost it may halve.
@@ -391,6 +397,8 @@ pub struct Spell {
     pub category: SpellCategory,
     /// Set when each version is learned as its own spell.
     pub version: Option<SpellVersion>,
+    /// Who may learn the spell; absent = everyone.
+    pub requires: Option<Requirement>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]

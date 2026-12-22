@@ -886,6 +886,7 @@ category = "manipulation"
 [[spell]]
 id = "alter-ballistics"
 category = "manipulation"
+requires = { quality = "alchemical-armorer" }
 
 [[spell]]
 id = "boil-blood"

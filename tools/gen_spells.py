@@ -276,7 +276,7 @@ s("evil-eye", ("Evil Eye", 50, "fa"), ("Böser Blick", 50, "vk"), "combat", "M",
 s("multiply-food", ("Multiply Food", 50, "fa"), ("Nahrung vermehren", 49, "vk"), "health", "P", "T", None, "P", -2, [], None)
 s("gravity", ("Gravity", 50, "fa"), ("Schwerkraft", 51, "vk"), "manipulation", "P", "LOS", None, "S", 1, ["physical"], None)
 s("gravity-well", ("Gravity Well", 50, "fa"), ("Schwerkrafttrichter", 51, "vk"), "manipulation", "P", "LOS (A)", None, "S", 3, ["physical", "area"], None)
-# Only learnable with the Alchemical Armorer quality (VK p.50; not in the catalogue yet).
+# Only learnable with the Alchemical Armorer quality (VK p.50), see REQUIRES.
 s("alter-ballistics", ("Alter Ballistics", 51, "fa"), ("Ballistik verändern", 50, "vk"), "manipulation", "P", "T", None, "I", -2, ["physical"], None)
 
 # Forbidden Arcana blood spells (FA p.125-129 / VK p.122-126). Casting one needs a Blood Magic
@@ -380,10 +380,13 @@ spells = ["# Spells (Core p.283-294, GRW p.281-294; Street Grimoire p.102-119, S
           "# A spell with a `version` is learned once per version (Core p.287-288 / GRW p.281,\n"
           "# p.293; SG per spell): `attribute` = one per Physical or Mental attribute, `detail` =\n"
           "# one per named target (life form, object, element, ...)."]
+REQUIRES = {"alter-ballistics": '{ quality = "alchemical-armorer" }'}
 for x in S:
     lines = ["[[spell]]", f"id = {q(x[0])}", f"category = {q(x[3])}"]
     if x[10]:
         lines.append(f"version = {q(x[10])}")
+    if x[0] in REQUIRES:
+        lines.append(f"requires = {REQUIRES[x[0]]}")
     spells.append("\n".join(lines))
 rituals = ["# Rituals (Core p.297-298, GRW p.296-297; Street Grimoire p.122-137, SG-DE p.142-160;\n"
            "# Forbidden Arcana p.52, p.130-131, VK p.52, p.126-127).\n"

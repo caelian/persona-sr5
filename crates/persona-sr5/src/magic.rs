@@ -751,6 +751,7 @@ fn formulae(
                 .spells
                 .iter()
                 .filter(|s| s.category == category && allowed(rules, character, "spells", &s.id))
+                .filter(|s| character.meets_requires(rules, s.requires.as_ref()))
                 .filter_map(|s| {
                     let known = |attribute, detail: Option<&str>| {
                         learned.iter().any(|f| {

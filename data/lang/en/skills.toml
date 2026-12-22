@@ -313,6 +313,7 @@ presentation = "Presentation"
 acting = "Acting"
 comedy = "Comedy"
 musical-instrument = "Musical Instrument"
+magic = "Magic"
 
 [alchemy]
 name = "Alchemy"
@@ -324,6 +325,9 @@ contact = "Contact"
 time = "Time"
 combat-spells = "Combat Spells"
 detection-spells = "Detection Spells"
+health-spells = "Health Spells"
+illusion-spells = "Illusion Spells"
+manipulation-spells = "Manipulation Spells"
 
 [arcana]
 name = "Arcana"
@@ -369,15 +373,23 @@ source = { book = "sr5", page = 142 }
 
 [banishing.specializations]
 spirits-of-air = "Spirits of Air"
+spirits-of-beasts = "Spirits of Beasts"
+spirits-of-earth = "Spirits of Earth"
+spirits-of-fire = "Spirits of Fire"
 spirits-of-man = "Spirits of Man"
+spirits-of-water = "Spirits of Water"
 
 [binding]
 name = "Binding"
 source = { book = "sr5", page = 142 }
 
 [binding.specializations]
-spirits-of-fire = "Spirits of Fire"
+spirits-of-air = "Spirits of Air"
+spirits-of-beasts = "Spirits of Beasts"
 spirits-of-earth = "Spirits of Earth"
+spirits-of-fire = "Spirits of Fire"
+spirits-of-man = "Spirits of Man"
+spirits-of-water = "Spirits of Water"
 
 [counterspelling]
 name = "Counterspelling"
@@ -386,6 +398,9 @@ source = { book = "sr5", page = 142 }
 [counterspelling.specializations]
 combat-spells = "Combat Spells"
 detection-spells = "Detection Spells"
+health-spells = "Health Spells"
+illusion-spells = "Illusion Spells"
+manipulation-spells = "Manipulation Spells"
 
 [disenchanting]
 name = "Disenchanting"
@@ -410,14 +425,21 @@ source = { book = "sr5", page = 143 }
 [spellcasting.specializations]
 combat-spells = "Combat Spells"
 detection-spells = "Detection Spells"
+health-spells = "Health Spells"
+illusion-spells = "Illusion Spells"
+manipulation-spells = "Manipulation Spells"
 
 [summoning]
 name = "Summoning"
 source = { book = "sr5", page = 143 }
 
 [summoning.specializations]
+spirits-of-air = "Spirits of Air"
+spirits-of-beasts = "Spirits of Beasts"
 spirits-of-earth = "Spirits of Earth"
+spirits-of-fire = "Spirits of Fire"
 spirits-of-man = "Spirits of Man"
+spirits-of-water = "Spirits of Water"
 
 [compiling]
 name = "Compiling"

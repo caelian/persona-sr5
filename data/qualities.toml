@@ -707,3 +707,687 @@ requires = "magic"
 effects = [{ dice = { pool = { skill = "binding" }, by = -1 } }]
 # Summoning takes Force x 5 drams of reagents, Binding Force x 30.
 unmodelled = true
+
+[[quality]]
+id = "adept-healer"
+kind = "positive"
+karma = 10
+requires = { all = [
+    "magic",
+    { adept-power = "empathic-healing" },
+] }
+mastery = {}
+# Empathic Healing: each hit heals 3 boxes and costs the adept 2.
+unmodelled = true
+
+[[quality]]
+id = "alchemical-armorer"
+kind = "positive"
+karma = 15
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "alchemy", min = [4] } },
+    { skill-rating = { id = "armorer", min = [4] } },
+    "unavailable",
+] }
+mastery = {}
+# Needs the Advanced Alchemy metamagic (stage 10). Brings the spell Alter Ballistics for free.
+unmodelled = true
+
+[[quality]]
+id = "alchemical-bomb-maker"
+kind = "positive"
+karma = 10
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "alchemy", min = [4], specializations = ["combat-spells"] } },
+    "unavailable",
+] }
+mastery = {}
+# Needs the Advanced Alchemy metamagic (stage 10). Bigger area preparations for Drain; -1 Drain for one trigger type.
+unmodelled = true
+
+[[quality]]
+id = "animal-familiar"
+kind = "positive"
+karma = 5
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "animal-handling", min = [5] } },
+] }
+mastery = {}
+# A mundane animal bonded as by Attune Animal. The Beast's Way costs 3 less.
+unmodelled = true
+
+[[quality]]
+id = "apt-pupil"
+kind = "positive"
+karma = 5
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "arcana", min = [6] } },
+    { knowledge-rating = { id = "magical-theory", min = [4] } },
+] }
+mastery = {}
+# Magical training times -25% (career).
+unmodelled = true
+
+[[quality]]
+id = "arcane-bodyguard"
+kind = "positive"
+karma = 20
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "counterspelling", min = [4] } },
+] }
+mastery = {}
+# Twice the spell defense dice and protected people; at most a third (rounded up, DE) for oneself.
+unmodelled = true
+
+[[quality]]
+id = "arcane-improviser"
+kind = "positive"
+karma = 5
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "spellcasting", min = [6] } },
+    { skill-rating = { id = "counterspelling", min = [6] } },
+    { skill-rating = { id = "arcana", min = [7], specializations = ["spell-design"] } },
+    { spells-of = { category = "combat", count = 4 } },
+    { spells-of = { category = "detection", count = 4 } },
+    { spells-of = { category = "health", count = 4 } },
+    { spells-of = { category = "illusion", count = 4 } },
+    { spells-of = { category = "manipulation", count = 4 } },
+] }
+mastery = { traditions = ["chaos"] }
+# Once a week, 1 Edge: cast an unknown spell with Reckless Spellcasting's Drain.
+unmodelled = true
+
+[[quality]]
+id = "archivist"
+kind = "positive"
+karma = 10
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "arcana", min = [5] } },
+    # Academic skills on magical studies; the subject is the gamemaster's call.
+    { academic-skills = { count = 2, min = 4 } },
+] }
+mastery = {}
+# Magic +1 per 2 such skills to tell Stun from Physical Drain.
+unmodelled = true
+
+[[quality]]
+id = "astral-bouncer"
+kind = "positive"
+karma = 10
+requires = { all = [
+    "magic",
+    # DE also wants astral perception: so does the Assensing skill.
+    { skill-rating = { id = "assensing", min = [4], specializations = ["aura-reading"] } },
+] }
+mastery = {}
+# Every 2 hits (DE) when assensing also reveal one more fact.
+unmodelled = true
+
+[[quality]]
+id = "astral-infiltrator"
+kind = "positive"
+karma = 15
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "astral-combat", min = [5], specializations = ["mana-barriers"] } },
+    "unavailable",
+] }
+mastery = {}
+# Needs initiate grade 1 (stage 10). Barriers passed lose Force equal to the grade.
+unmodelled = true
+
+[[quality]]
+id = "barehanded-adept"
+kind = "positive"
+karma = 10
+requires = { all = [
+    "magic",
+    { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] },
+    { skill-rating = { id = "unarmed-combat", min = [6] } },
+] }
+mastery = { traditions = ["buddhist", "buddhist-traditionalist"] }
+# Learns and casts Magic / 2 (rounded up, DE) touch spells with Unarmed Combat, doubled Drain.
+unmodelled = true
+
+[[quality]]
+id = "blood-necromancer"
+kind = "positive"
+karma = 15
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "spellcasting", min = [6], specializations = ["health-spells"] } },
+    "unavailable",
+] }
+mastery = {}
+# Needs blood magic (stage 10). Revives the newly dead.
+unmodelled = true
+
+[[quality]]
+id = "chain-breaker"
+kind = "positive"
+karma = 10
+requires = { all = [
+    "magic",
+    { skill = "summoning" },
+] }
+mastery = { traditions = ["shamanic", "shamanic-traditionalist", "shamanic-ancestor"], aspected-karma = 5 }
+effects = [{ forbid-skills = { skill = "binding" } }]
+# Two more spirit types to summon; Spirit Index counts differently.
+unmodelled = true
+
+[[quality]]
+id = "chakra-interrupter"
+kind = "positive"
+karma = 10
+requires = { all = [
+    "magic",
+    # Or Unarmed Combat 6 (martial art) with the Dim Mak technique, once martial arts exist.
+    { adept-power = "nerve-strike" },
+    { skill-rating = { id = "assensing", min = [4], specializations = ["aura-reading"] } },
+] }
+mastery = {}
+# Melee hits on an assensed target lower its Magic by 1 per 2 net hits.
+unmodelled = true
+
+[[quality]]
+id = "charlatan"
+kind = "positive"
+karma = 10
+requires = { all = [
+    "magic",
+    { any = [
+        { skill-rating = { id = "palming", min = [3], specializations = ["legerdemain"] } },
+        { skill-rating = { id = "performance", min = [3], specializations = ["magic"] } },
+    ] },
+    { skill-rating = { id = "assensing", min = [5] } },
+] }
+mastery = {}
+# Stage magic hides spellcasting and penalizes assensing.
+unmodelled = true
+
+[[quality]]
+id = "chosen-follower"
+kind = "positive"
+karma = 10
+requires = { all = [
+    "magic",
+    # The two Ways bring a mentor spirit of their own.
+    { any = [
+        { quality = "mentor-spirit" },
+        { quality = "beasts-way" },
+        { quality = "spiritual-way" },
+    ] },
+] }
+mastery = {}
+# The mentor teaches at solstices and equinoxes (career).
+unmodelled = true
+
+[[quality]]
+id = "close-combat-mage"
+kind = "positive"
+ratings = [5, 10, 15]
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "spellcasting", min = [4, 8, 12] } },
+    "unavailable",
+] }
+mastery = {}
+# Needs the Spell Shaping metamagic (stage 10); one benefit to it per level.
+unmodelled = true
+
+[[quality]]
+id = "dark-ally"
+kind = "positive"
+karma = 10
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "binding", min = [7] } },
+    { skill-rating = { id = "ritual-spellcasting", min = [9] } },
+] }
+mastery = {}
+# `detail` names the spirit. Binds one specific kind of spirit after a Calling ritual.
+unmodelled = true
+
+[[quality]]
+id = "death-dealer"
+kind = "positive"
+ratings = [15, 30, 45]
+requires = { all = [
+    "magic",
+    # Adepts only one level.
+    { any = [
+        { skill-rating = { id = "spellcasting", min = [4], specializations = ["combat-spells"] } },
+        { all = [{ adept-power = "critical-strike" }, { rating-max = 1 }] },
+    ] },
+] }
+mastery = {}
+# Combat spells +1 damage and Drain per level; for adepts Critical Strike +1 damage.
+unmodelled = true
+
+[[quality]]
+id = "dedicated-conjurer"
+kind = "positive"
+karma = 10
+requires = { all = [
+    "magic",
+    { skill = "summoning" },
+] }
+mastery = { aspected-karma = 5 }
+effects = [{ forbid-skills = { skill = "spellcasting" } }]
+# One more spirit type per 2 ranks of Summoning; Magic +1 to tell Stun from Physical Drain when conjuring.
+unmodelled = true
+
+[[quality]]
+id = "dedicated-spellslinger"
+kind = "positive"
+karma = 10
+requires = { all = [
+    "magic",
+    { skill = "spellcasting" },
+] }
+mastery = { aspected-karma = 5, spell-discount = 1 }
+effects = [{ forbid-skills = { skill = "summoning" } }, { forbid-skills = { skill = "binding" } }]
+# A free spell with every later rank or specialization of Spellcasting (career).
+unmodelled = true
+
+[[quality]]
+id = "dual-natured-defender"
+kind = "positive"
+karma = 5
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "astral-combat", min = [3] } },
+    "unavailable",
+] }
+mastery = {}
+# Needs the Dual Natured quality (not in the catalogue). Can stop perceiving astrally for Magic minutes a day.
+unmodelled = true
+
+[[quality]]
+id = "durable-preparations"
+kind = "positive"
+karma = 5
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "alchemy", min = [6] } },
+] }
+mastery = {}
+# Preparations keep their potency for potency x 3 hours.
+unmodelled = true
+
+[[quality]]
+id = "elemental-master"
+kind = "positive"
+karma = 20
+requires = { all = [
+    "magic",
+    { any = [
+        { spells-among = { ids = ["element-aura", "element-wall", "clean-element", "shape-material", "blast", "lightning-bolt", "ball-lightning", "oxygenate"], count = 5 } },
+        { spells-among = { ids = ["element-aura", "element-wall", "clean-element", "shape-material", "comet", "petrify"], count = 5 } },
+        { spells-among = { ids = ["element-aura", "element-wall", "clean-element", "shape-material", "flamethrower", "fireball", "ignite", "firewater", "napalm", "comet", "pyrohemetics"], count = 5 } },
+        { spells-among = { ids = ["element-aura", "element-wall", "clean-element", "shape-material", "ice-sheet", "ice-spear", "ice-storm", "ice-veins", "mist"], count = 5 } },
+        { skill-rating = { id = "summoning", min = [4], specializations = ["spirits-of-air", "spirits-of-earth", "spirits-of-fire", "spirits-of-water"] } },
+    ] },
+] }
+mastery = { traditions = ["wuxing"] }
+# `detail` names the element. Half damage from it, no secondary effects.
+unmodelled = true
+
+[[quality]]
+id = "flesh-sculpter"
+kind = "positive"
+ratings = [10, 20, 30]
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "spellcasting", min = [4], specializations = ["manipulation-spells"] } },
+    { knowledge-rating = { id = "zoology", min = [5] } },
+    { spells-among = { ids = ["shapechange", "critter-form"], count = 1 } },
+] }
+mastery = {}
+# Animal forms with Body 2 more or less per level.
+unmodelled = true
+
+[[quality]]
+id = "healer"
+kind = "positive"
+karma = 10
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "spellcasting", min = [4], specializations = ["health-spells"] } },
+    { skill-rating = { id = "first-aid", min = [3] } },
+] }
+mastery = {}
+# Health spells turn permanent faster; penalties for low Essence halved.
+unmodelled = true
+
+[[quality]]
+id = "illusionist"
+kind = "positive"
+ratings = [10, 20, 30]
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "spellcasting", min = [4], specializations = ["illusion-spells"] } },
+] }
+mastery = {}
+# Sustains one Illusion spell per level (Physical or Mana) without penalty.
+unmodelled = true
+
+[[quality]]
+id = "items-of-power"
+kind = "positive"
+karma = 25
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "artificing", min = [6] } },
+] }
+mastery = {}
+# Magic +3 for focus addiction (stage 9).
+unmodelled = true
+
+[[quality]]
+id = "mage-hunter"
+kind = "positive"
+ratings = [15, 30, 45]
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "spellcasting", min = [4, 7, 9], specializations = ["combat-spells"] } },
+] }
+mastery = {}
+# Combat spells: spell defense -2 per level for +1 Drain.
+unmodelled = true
+
+[[quality]]
+id = "missile-deflector"
+kind = "positive"
+karma = 10
+requires = { all = [
+    "magic",
+    { adept-power = "missile-parry" },
+    { adept-power = "counterstrike" },
+] }
+mastery = {}
+# Counterstrike throws a caught missile back at once.
+unmodelled = true
+
+[[quality]]
+id = "mystic-foreman"
+kind = "positive"
+karma = 10
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "spellcasting", min = [4], specializations = ["manipulation-spells"] } },
+    { skill-rating = { id = "industrial-mechanic", min = [4] } },
+    { skill-rating = { id = "chemistry", min = [4] } },
+] }
+mastery = {}
+# Shape [Material]: Force as a penalty to Object Resistance, Force x 2 Structure per turn.
+unmodelled = true
+
+[[quality]]
+id = "mystic-pitcher"
+kind = "positive"
+karma = 10
+requires = { all = [
+    "magic",
+    { spells-among = { ids = ["fling"], count = 1 } },
+    { skill-rating = { id = "spellcasting", min = [4], specializations = ["manipulation-spells"] } },
+] }
+mastery = {}
+# Fling: range one category better, called shots +1 die.
+unmodelled = true
+
+[[quality]]
+id = "pacifist-adept"
+kind = "positive"
+karma = 5
+requires = { all = [
+    "magic",
+    { adept-power = "cool-resolve" },
+    "unavailable",
+] }
+mastery = {}
+# Needs the Pacifist quality (not in the catalogue) and Notoriety below 2. Violence nearby loses limit.
+unmodelled = true
+
+[[quality]]
+id = "potion-maker"
+kind = "positive"
+karma = 15
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "alchemy", min = [4] } },
+    { skill-rating = { id = "chemistry", min = [4] } },
+] }
+mastery = {}
+# No extra Drain from basic triggers with a liquid lynchpin.
+unmodelled = true
+
+[[quality]]
+id = "practiced-alchemist"
+kind = "positive"
+karma = 5
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "alchemy", min = [6] } },
+] }
+mastery = { traditions = ["islamic", "islamic-alchemist", "islamic-quranic", "islamic-djinn"] }
+# Preparations last twice as long and trigger with +1 + initiate grade dice.
+unmodelled = true
+
+[[quality]]
+id = "puppet-master"
+kind = "positive"
+ratings = [10, 20, 30]
+requires = { all = [
+    "magic",
+    { knowledge-rating = { id = "psychology", min = [5] } },
+    { skill-rating = { id = "spellcasting", min = [4], specializations = ["manipulation-spells"] } },
+] }
+mastery = { traditions = ["black-magic", "black-magic-traditional"] }
+# Sustains one Mental Manipulation spell per level without penalty.
+unmodelled = true
+
+[[quality]]
+id = "reckless-spell-master"
+kind = "positive"
+ratings = [10, 20, 30, 40, 50, 60]
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "spellcasting", min = [6] } },
+] }
+mastery = {}
+# Reckless Spellcasting without extra Drain once a day per level.
+unmodelled = true
+
+[[quality]]
+id = "renaissance-ritualist"
+kind = "positive"
+karma = 8
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "arcana", min = [4] } },
+    { knowledge-rating = { id = "magical-traditions", min = [5] } },
+    { skill-rating = { id = "ritual-spellcasting", min = [4] } },
+] }
+mastery = { traditions = ["chaos"] }
+# Magic + initiate grade participants of other traditions without penalty.
+unmodelled = true
+
+[[quality]]
+id = "revenant-adept"
+kind = "positive"
+karma = 5
+requires = { all = [
+    "magic",
+    { adept-power = "rapid-healing" },
+] }
+mastery = {}
+# Regeneration until healed, up to four times a year.
+unmodelled = true
+
+[[quality]]
+id = "shock-mage"
+kind = "positive"
+karma = 15
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "spellcasting", min = [6] } },
+    # DE a spell, EN a skill; [Element] Aura and Wall may be electricity.
+    { spells-among = { ids = ["lightning-bolt", "ball-lightning", "element-aura", "element-wall"], count = 1 } },
+] }
+mastery = {}
+# Combat spells that hurt also cost net hits / 2 Initiative Score.
+unmodelled = true
+
+[[quality]]
+id = "skinwalker"
+kind = "positive"
+ratings = [5, 10, 15]
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "spellcasting", min = [4], specializations = ["manipulation-spells"] } },
+    { knowledge-rating = { id = "zoology", min = [2] } },
+    { spells-among = { ids = ["critter-form"], count = 1 } },
+] }
+mastery = { traditions = ["sioux"] }
+# Own animal forms with Body 6 more or less per level, given the pelt.
+unmodelled = true
+
+[[quality]]
+id = "spectral-warden"
+kind = "positive"
+karma = 15
+requires = { all = [
+    "magic",
+    { skill = "binding" },
+] }
+mastery = { traditions = ["hermetic"] }
+effects = [{ forbid-skills = { skill = "summoning" } }]
+# Summons only while binding, an optional power per 2 Force; Binding for Minion rituals.
+unmodelled = true
+
+[[quality]]
+id = "spell-jammer"
+kind = "positive"
+karma = 20
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "counterspelling", min = [6] } },
+] }
+mastery = {}
+# Complex Action: Counterspelling against Magic / 2 casters, net hits off their Spellcasting.
+unmodelled = true
+
+[[quality]]
+id = "spirit-hunter"
+kind = "positive"
+ratings = [20, 40, 60]
+requires = { all = [
+    "magic",
+    { any = [
+        { skill-rating = { id = "banishing", min = [4, 8, 12] } },
+        { skill-rating = { id = "astral-combat", min = [4, 8, 12], specializations = ["spirits"] } },
+        { all = [{ adept-power = "killing-hands" }, { skill-rating = { id = "astral-combat", min = [0, 6, 8] } }] },
+    ] },
+] }
+mastery = {}
+# Spirits hit or banished lose their powers for 2 Combat Turns per level.
+unmodelled = true
+
+[[quality]]
+id = "spiritual-lodge"
+kind = "positive"
+karma = 5
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "ritual-spellcasting", min = [6] } },
+    { skill-rating = { id = "artisan", min = [3] } },
+] }
+mastery = {}
+# A lodge by meditation, 1 Force per hour.
+unmodelled = true
+
+[[quality]]
+id = "spiritual-pilgrim"
+kind = "positive"
+karma = 5
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "assensing", min = [4] } },
+    { knowledge-rating = { id = "magical-theory", min = [3] } },
+] }
+mastery = { traditions = ["buddhist", "buddhist-traditionalist"] }
+# Gets used to 1 point of background count every 3 days.
+unmodelled = true
+
+[[quality]]
+id = "sprawl-tamer"
+kind = "positive"
+karma = 10
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "animal-handling", min = [6] } },
+] }
+mastery = {}
+# Critters learn more tricks, resist dominance less and train at threshold -1.
+unmodelled = true
+
+[[quality]]
+id = "stalwart-ally"
+kind = "positive"
+karma = 15
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "binding", min = [4] } },
+    "unavailable",
+] }
+mastery = {}
+# Needs an ally spirit (stage 10). Shares Edge and Drain Resistance with it.
+unmodelled = true
+
+[[quality]]
+id = "taboo-transformer"
+kind = "positive"
+karma = 15
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "spellcasting", min = [4], specializations = ["manipulation-spells"] } },
+    { knowledge-rating = { id = "zoology", min = [5] } },
+    { spells-among = { ids = ["shapechange", "critter-form"], count = 1 } },
+] }
+mastery = { traditions = ["wicca-goddess", "wicca-gardnerian"] }
+# Shapechange and [Critter] Form on unwilling targets.
+unmodelled = true
+
+[[quality]]
+id = "vexcraft"
+kind = "positive"
+karma = 7
+requires = { all = [
+    "magic",
+    # For Suppress Focus; Grounding Focus takes Disenchanting 10.
+    { skill-rating = { id = "disenchanting", min = [6] } },
+] }
+mastery = {}
+# Disenchanting suppresses or overloads foci at range.
+unmodelled = true
+
+[[quality]]
+id = "worship-leader"
+kind = "positive"
+karma = 5
+requires = { all = [
+    "magic",
+    { skill-rating = { id = "leadership", min = [4] } },
+    { skill-rating = { id = "ritual-spellcasting", min = [5] } },
+] }
+mastery = {}
+# Mundane believers add dice and limit to rituals.
+unmodelled = true

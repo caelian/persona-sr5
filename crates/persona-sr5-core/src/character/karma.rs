@@ -179,9 +179,7 @@ impl Character {
                 .and_then(|m| rates.magic_type_karma.get(&m.kind))
                 .map_or(0, |&k| u32::from(k));
         }
-        let (free, _) = self.formula_limits(rules);
-        karma.spells = u32::try_from(self.formulae().saturating_sub(free)).unwrap_or(u32::MAX)
-            * u32::from(rates.spell);
+        karma.spells = self.formula_karma(rules);
         let (free, _) = self.complex_form_limits(rules);
         let forms = self.magic.as_ref().map_or(0, |m| m.complex_forms.len());
         karma.complex_forms = u32::try_from(forms.saturating_sub(free)).unwrap_or(u32::MAX)
@@ -259,12 +257,16 @@ impl Character {
             karma.contacts += u32::from(c.connection) + u32::from(c.loyalty);
         }
 
+        let magic = self.magic.as_ref();
+        let is_aspected = magic.is_some_and(|m| m.kind == ASPECTED_MAGICIAN);
         let mut mastery = 0;
         for pick in &self.qualities {
             let Some(quality) = rules.qualities.iter().find(|q| q.id == pick.id) else {
                 continue;
             };
-            let cost = quality.karma.unwrap_or_else(|| {
+            let aspected = quality.mastery.as_ref().and_then(|m| m.aspected_karma);
+            let aspected = aspected.filter(|_| is_aspected);
+            let cost = aspected.or(quality.karma).unwrap_or_else(|| {
                 let rated = pick
                     .rating
                     .and_then(|r| quality.ratings.get(usize::from(r).checked_sub(1)?));

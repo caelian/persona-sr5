@@ -343,6 +343,13 @@ impl Rules {
             }
             report(errors, "skills.toml", &skill.id, problems);
         }
+        for spell in &self.spells {
+            let mut problems = Vec::new();
+            if let Some(requires) = &spell.requires {
+                requirement_problems(requires, &index, &mut problems);
+            }
+            report(errors, "spells.toml", &spell.id, problems);
+        }
         for ritual in &self.rituals {
             let mut problems = Vec::new();
             if ritual.version == Some(SpellVersion::Attribute) {

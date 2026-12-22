@@ -53,6 +53,20 @@ impl Character {
         )
     }
 
+    /// Karma for the formulae past the free ones; the free ones cover preparations
+    /// and rituals first, as a mastery quality may discount spells.
+    pub(super) fn formula_karma(&self, rules: &Rules) -> u32 {
+        let (free, _) = self.formula_limits(rules);
+        let paid = self.formulae().saturating_sub(free);
+        let spells = self.magic.as_ref().map_or(0, |m| m.spells.len());
+        let picks = self.qualities.iter();
+        let masteries = picks.filter_map(|p| quality(rules, p)?.mastery.as_ref());
+        let discount: u16 = masteries.map(|m| m.spell_discount).sum();
+        let rate = usize::from(rules.point_buy.spell);
+        let karma = paid * rate - paid.min(spells) * usize::from(discount).min(rate);
+        u32::try_from(karma).unwrap_or(u32::MAX)
+    }
+
     /// Free complex forms from the magic option, and the creation cap of
     /// Resonance x 2, free ones included (GRW p.98).
     pub fn complex_form_limits(&self, rules: &Rules) -> (usize, usize) {
@@ -246,7 +260,7 @@ impl Character {
     /// through a Way both (SG-DE p.208 errata).
     pub fn mentor_sides<'a>(&self, rules: &Rules, pick: &'a QualityPick) -> &'a [MentorSide] {
         match self.magic.as_ref().map(|m| m.kind.as_str()) {
-            Some("magician" | "aspected-magician") => &[MentorSide::Magician],
+            Some("magician" | ASPECTED_MAGICIAN) => &[MentorSide::Magician],
             Some(ADEPT) => &[MentorSide::Adept],
             Some(MYSTIC_ADEPT) if is_way(rules, pick) => &[MentorSide::Magician, MentorSide::Adept],
             Some(MYSTIC_ADEPT) => pick.side.as_slice(),
@@ -274,6 +288,8 @@ impl Character {
 }
 
 pub const ADEPT: &str = "adept";
+
+pub(super) const ASPECTED_MAGICIAN: &str = "aspected-magician";
 
 pub const MYSTIC_ADEPT: &str = "mystic-adept";
 

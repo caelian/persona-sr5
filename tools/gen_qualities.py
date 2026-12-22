@@ -1,5 +1,6 @@
 # Generates data/qualities.toml and its en/de text files: metatype traits, then the
-# core rulebook positive and negative qualities, then Street Grimoire's.
+# core rulebook positive and negative qualities, then Street Grimoire's and the mastery
+# qualities of Forbidden Arcana.
 # Usage: python -I tools/gen_qualities.py .
 import sys, pathlib
 
@@ -348,6 +349,212 @@ sg("spirit-champion", P, "karma = 14", ("Spirit Champion", 199), ("Held der Geis
 sg("spirit-pariah", N, "karma = 14", ("Spirit Pariah", 199), ("Ausgestoßener der Geisterwelt", 230), requires=MAGIC,
   extra='effects = [{ dice = { pool = { skill = "binding" }, by = -1 } }]',
   note="Summoning takes Force x 5 drams of reagents, Binding Force x 30.")
+
+# Mastery qualities (Forbidden Arcana p.30-42 / Verbotene Künste p.32-44), in EN order; DE
+# wins. All need Magic. Effects are mostly for the play sheet, hence the notes.
+def rated(skill, *min, specs=()):
+    """A skill at `min` (one per level) with one of `specs`."""
+    specs = f", specializations = {toml_ids(specs)}" if specs else ""
+    return f'{{ skill-rating = {{ id = "{skill}", min = {list(min)}{specs} }} }}'
+
+def knows(skill, min):
+    return f'{{ knowledge-rating = {{ id = "{skill}", min = [{min}] }} }}'
+
+def toml_ids(ids):
+    return "[" + ", ".join(f'"{i}"' for i in ids) + "]"
+
+def spells(count, *ids):
+    return f"{{ spells-among = {{ ids = {toml_ids(ids)}, count = {count} }} }}"
+
+def power(id):
+    return f'{{ adept-power = "{id}" }}'
+
+def can(skill):
+    return f'{{ skill = "{skill}" }}'
+
+def either(*requires):
+    return "{ any = [\n        " + ",\n        ".join(requires) + ",\n    ] }"
+
+def every(*requires):
+    return "{ all = [" + ", ".join(requires) + "] }"
+
+def forbid(*skills):
+    return "effects = [" + ", ".join(f'{{ forbid-skills = {{ skill = "{s}" }} }}' for s in skills) + "]"
+
+# A tradition in the quality's brackets covers its branches too (ruling, user 2026-12-22).
+BLACK_MAGIC = ["black-magic", "black-magic-traditional"]
+BUDDHISM = ["buddhist", "buddhist-traditionalist"]
+CHAOS = ["chaos"]
+HERMETIC = ["hermetic"]
+ISLAMIC = ["islamic", "islamic-alchemist", "islamic-quranic", "islamic-djinn"]
+SHAMAN = ["shamanic", "shamanic-traditionalist", "shamanic-ancestor"]
+SIOUX = ["sioux"]
+WICCA = ["wicca-goddess", "wicca-gardnerian"]
+WUXING = ["wuxing"]
+
+def mastery(id, karma, en, de, *requires, traditions=(), levels=1, aspected=None, discount=None, extra=None, note=None):
+    """`karma` per level; `requires` must all hold; `discount` is Karma off each spell."""
+    cost = f"karma = {karma}" if levels == 1 else f"ratings = {[karma * n for n in range(1, levels + 1)]}"
+    keys = [f"traditions = {toml_ids(traditions)}"] if traditions else []
+    keys += [f"aspected-karma = {aspected}"] if aspected else []
+    keys += [f"spell-discount = {discount}"] if discount else []
+    lines = ["mastery = { " + ", ".join(keys) + " }" if keys else "mastery = {}"] + ([extra] if extra else [])
+    q(id, P, cost, (*en, "fa"), (*de, "vk"), extra="\n".join(lines), note=note,
+      requires="{ all = [\n    " + ",\n    ".join([MAGIC, *requires]) + ",\n] }")
+
+NOT_YET = '"unavailable"'
+AURAS, HEALTH, MANIPULATION, COMBAT = ["aura-reading"], ["health-spells"], ["manipulation-spells"], ["combat-spells"]
+SHAPES = ["shapechange", "critter-form"]
+SPELL_CATEGORIES = ["combat", "detection", "health", "illusion", "manipulation"]
+
+mastery("adept-healer", 10, ("Adept Healer", 31), ("Heiladept", 37), power("empathic-healing"),
+        note="Empathic Healing: each hit heals 3 boxes and costs the adept 2.")
+mastery("alchemical-armorer", 15, ("Alchemical Armorer", 31), ("Alchemischer Waffenbauer", 33),
+        rated("alchemy", 4), rated("armorer", 4), NOT_YET,
+        note="Needs the Advanced Alchemy metamagic (stage 10). Brings the spell Alter Ballistics for free.")
+mastery("alchemical-bomb-maker", 10, ("Alchemical Bomb Maker", 31), ("Alchemischer Bombenbauer", 33),
+        rated("alchemy", 4, specs=COMBAT), NOT_YET,
+        note="Needs the Advanced Alchemy metamagic (stage 10). Bigger area preparations for Drain; -1 Drain for one trigger type.")
+mastery("animal-familiar", 5, ("Animal Familiar", 31), ("Tiervertrauter", 42), rated("animal-handling", 5),
+        note="A mundane animal bonded as by Attune Animal. The Beast's Way costs 3 less.")
+mastery("apt-pupil", 5, ("Apt Pupil", 32), ("Gelehriger Schüler", 36), rated("arcana", 6), knows("magical-theory", 4),
+        note="Magical training times -25% (career).")
+mastery("arcane-bodyguard", 20, ("Arcane Bodyguard", 32), ("Arkane Leibwache", 34), rated("counterspelling", 4),
+        note="Twice the spell defense dice and protected people; at most a third (rounded up, DE) for oneself.")
+mastery("arcane-improviser", 5, ("Arcane Improviser", 32), ("Arkane Improvisationskunst", 34),
+        rated("spellcasting", 6), rated("counterspelling", 6), rated("arcana", 7, specs=["spell-design"]),
+        *(f'{{ spells-of = {{ category = "{c}", count = 4 }} }}' for c in SPELL_CATEGORIES),
+        traditions=CHAOS, note="Once a week, 1 Edge: cast an unknown spell with Reckless Spellcasting's Drain.")
+mastery("archivist", 10, ("Archivist", 32), ("Archivar", 33), rated("arcana", 5),
+        "# Academic skills on magical studies; the subject is the gamemaster's call.\n"
+        "    { academic-skills = { count = 2, min = 4 } }",
+        note="Magic +1 per 2 such skills to tell Stun from Physical Drain.")
+mastery("astral-bouncer", 10, ("Astral Bouncer", 32), ("Astraler Rausschmeißer", 34),
+        "# DE also wants astral perception: so does the Assensing skill.\n    " + rated("assensing", 4, specs=AURAS),
+        note="Every 2 hits (DE) when assensing also reveal one more fact.")
+mastery("astral-infiltrator", 15, ("Astral Infiltrator", 32), ("Astraler Infiltrator", 34),
+        rated("astral-combat", 5, specs=["mana-barriers"]), NOT_YET,
+        note="Needs initiate grade 1 (stage 10). Barriers passed lose Force equal to the grade.")
+# "Must be an Adept": mystic adepts too (ruling, user 2026-12-22).
+mastery("barehanded-adept", 10, ("Barehanded Adept", 33), ("Zauberfaust", 43), ADEPTS, rated("unarmed-combat", 6),
+        traditions=BUDDHISM, note="Learns and casts Magic / 2 (rounded up, DE) touch spells with Unarmed Combat, doubled Drain.")
+mastery("blood-necromancer", 15, ("Blood Necromancer", 33), ("Blutnekromant", 35),
+        rated("spellcasting", 6, specs=HEALTH), NOT_YET,
+        note="Needs blood magic (stage 10). Revives the newly dead.")
+mastery("chain-breaker", 10, ("Chain Breaker", 33), ("Kettensprenger", 38), can("summoning"),
+        traditions=SHAMAN, aspected=5, extra=forbid("binding"),
+        note="Two more spirit types to summon; Spirit Index counts differently.")
+mastery("chakra-interrupter", 10, ("Chakra Interrupter", 34), ("Chakra-Unterbrecher", 35),
+        "# Or Unarmed Combat 6 (martial art) with the Dim Mak technique, once martial arts exist.\n    "
+        + power("nerve-strike"), rated("assensing", 4, specs=AURAS),
+        note="Melee hits on an assensed target lower its Magic by 1 per 2 net hits.")
+mastery("charlatan", 10, ("Charlatan", 34), ("Scharlatan", 41),
+        either(rated("palming", 3, specs=["legerdemain"]), rated("performance", 3, specs=["magic"])), rated("assensing", 5),
+        note="Stage magic hides spellcasting and penalizes assensing.")
+mastery("chosen-follower", 10, ("Chosen Follower", 35), ("Auserwählter Jünger", 34),
+        "# The two Ways bring a mentor spirit of their own.\n    "
+        + either(*(f'{{ quality = "{i}" }}' for i in ["mentor-spirit", "beasts-way", "spiritual-way"])),
+        note="The mentor teaches at solstices and equinoxes (career).")
+mastery("close-combat-mage", 5, ("Close Combat Mage", 35), ("Zauberarchitekt", 43), rated("spellcasting", 4, 8, 12), NOT_YET,
+        levels=3, note="Needs the Spell Shaping metamagic (stage 10); one benefit to it per level.")
+mastery("dark-ally", 10, ("Dark Ally", 35), ("Unwilliger Verbündeter", 42), rated("binding", 7), rated("ritual-spellcasting", 9),
+        note="`detail` names the spirit. Binds one specific kind of spirit after a Calling ritual.")
+mastery("death-dealer", 15, ("Death Dealer", 35), ("Todbringer", 42),
+        "# Adepts only one level.\n    "
+        + either(rated("spellcasting", 4, specs=COMBAT), every(power("critical-strike"), "{ rating-max = 1 }")),
+        levels=3, note="Combat spells +1 damage and Drain per level; for adepts Critical Strike +1 damage.")
+mastery("dedicated-conjurer", 10, ("Dedicated Conjurer", 36), ("Leidenschaftlicher Beschwörer", 38), can("summoning"),
+        aspected=5, extra=forbid("spellcasting"),
+        note="One more spirit type per 2 ranks of Summoning; Magic +1 to tell Stun from Physical Drain when conjuring.")
+# DE drops EN's free spells for the Spellcasting ranks held on purchase; DE wins (ruling,
+# user 2026-12-22).
+mastery("dedicated-spellslinger", 10, ("Dedicated Spellslinger", 36), ("Leidenschaftlicher Hexer", 38), can("spellcasting"),
+        aspected=5, discount=1, extra=forbid("summoning", "binding"),
+        note="A free spell with every later rank or specialization of Spellcasting (career).")
+mastery("dual-natured-defender", 5, ("Dual-Natured Defender", 36), ("Dualer Verteidiger", 35), rated("astral-combat", 3), NOT_YET,
+        note="Needs the Dual Natured quality (not in the catalogue). Can stop perceiving astrally for Magic minutes a day.")
+mastery("durable-preparations", 5, ("Durable Preparations", 36), ("Haltbare Erzeugnisse", 37), rated("alchemy", 6),
+        note="Preparations keep their potency for potency x 3 hours.")
+# "Related to" an element is not defined further: our lists (ruling, user 2026-12-22). The versions of the first four name their
+# element in free text, so they count for every element.
+ANY_ELEMENT = ["element-aura", "element-wall", "clean-element", "shape-material"]
+ELEMENTS = {
+    "air": ["blast", "lightning-bolt", "ball-lightning", "oxygenate"],
+    "earth": ["comet", "petrify"],
+    "fire": ["flamethrower", "fireball", "ignite", "firewater", "napalm", "comet", "pyrohemetics"],
+    "water": ["ice-sheet", "ice-spear", "ice-storm", "ice-veins", "mist"],
+}
+mastery("elemental-master", 20, ("Elemental Master", 36), ("Elementmeister", 36),
+        either(*(spells(5, *ANY_ELEMENT, *ids) for ids in ELEMENTS.values()),
+               rated("summoning", 4, specs=[f"spirits-of-{e}" for e in ELEMENTS])),
+        traditions=WUXING, note="`detail` names the element. Half damage from it, no secondary effects.")
+mastery("flesh-sculpter", 10, ("Flesh Sculpter", 37), ("Gestaltformer", 37), rated("spellcasting", 4, specs=MANIPULATION),
+        knows("zoology", 5), spells(1, *SHAPES), levels=3,
+        note="Animal forms with Body 2 more or less per level.")
+mastery("healer", 10, ("Healer", 37), ("Meisterheiler", 38), rated("spellcasting", 4, specs=HEALTH), rated("first-aid", 3),
+        note="Health spells turn permanent faster; penalties for low Essence halved.")
+mastery("illusionist", 10, ("Illusionist", 37), ("Illusionist", 37), rated("spellcasting", 4, specs=["illusion-spells"]),
+        levels=3, note="Sustains one Illusion spell per level (Physical or Mana) without penalty.")
+mastery("items-of-power", 25, ("Items of Power", 38), ("Mächtige Gegenstände", 38), rated("artificing", 6),
+        note="Magic +3 for focus addiction (stage 9).")
+mastery("mage-hunter", 15, ("Mage Hunter", 38), ("Magierjäger", 38), rated("spellcasting", 4, 7, 9, specs=COMBAT), levels=3,
+        note="Combat spells: spell defense -2 per level for +1 Drain.")
+mastery("missile-deflector", 10, ("Missile Deflector", 38), ("Geschossumlenkung", 37), power("missile-parry"), power("counterstrike"),
+        note="Counterstrike throws a caught missile back at once.")
+mastery("mystic-foreman", 10, ("Mystic Foreman", 38), ("Mystischer Bauleiter", 39), rated("spellcasting", 4, specs=MANIPULATION),
+        rated("industrial-mechanic", 4), rated("chemistry", 4),
+        note="Shape [Material]: Force as a penalty to Object Resistance, Force x 2 Structure per turn.")
+mastery("mystic-pitcher", 10, ("Mystic Pitcher", 38), ("Mystischer Werfer", 39), spells(1, "fling"),
+        rated("spellcasting", 4, specs=MANIPULATION), note="Fling: range one category better, called shots +1 die.")
+mastery("pacifist-adept", 5, ("Pacifist Adept", 39), ("Pazifistenadept", 39), power("cool-resolve"), NOT_YET,
+        note="Needs the Pacifist quality (not in the catalogue) and Notoriety below 2. Violence nearby loses limit.")
+mastery("potion-maker", 15, ("Potion Maker", 39), ("Trankmischer", 42), rated("alchemy", 4), rated("chemistry", 4),
+        note="No extra Drain from basic triggers with a liquid lynchpin.")
+mastery("practiced-alchemist", 5, ("Practiced Alchemist", 39), ("Versierter Alchemist", 43), rated("alchemy", 6),
+        traditions=ISLAMIC, note="Preparations last twice as long and trigger with +1 + initiate grade dice.")
+mastery("puppet-master", 10, ("Puppet Master", 39), ("Puppenspieler", 40), knows("psychology", 5),
+        rated("spellcasting", 4, specs=MANIPULATION), traditions=BLACK_MAGIC, levels=3,
+        note="Sustains one Mental Manipulation spell per level without penalty.")
+mastery("reckless-spell-master", 10, ("Reckless Spell Master", 39), ("Schnellzaubermeister", 41), rated("spellcasting", 6),
+        levels=6, note="Reckless Spellcasting without extra Drain once a day per level.")
+mastery("renaissance-ritualist", 8, ("Renaissance Ritualist", 40), ("Renaissance-Ritualist", 41), rated("arcana", 4),
+        knows("magical-traditions", 5), rated("ritual-spellcasting", 4), traditions=CHAOS,
+        note="Magic + initiate grade participants of other traditions without penalty.")
+mastery("revenant-adept", 5, ("Revenant Adept", 40), ("Adeptenregeneration", 33), power("rapid-healing"),
+        note="Regeneration until healed, up to four times a year.")
+mastery("shock-mage", 15, ("Shock Mage", 40), ("Schockmagier", 41), rated("spellcasting", 6),
+        "# DE a spell, EN a skill; [Element] Aura and Wall may be electricity.\n    "
+        + spells(1, "lightning-bolt", "ball-lightning", "element-aura", "element-wall"),
+        note="Combat spells that hurt also cost net hits / 2 Initiative Score.")
+mastery("skinwalker", 5, ("Skinwalker", 40), ("Hautwechsler", 37), rated("spellcasting", 4, specs=MANIPULATION),
+        knows("zoology", 2), spells(1, "critter-form"), traditions=SIOUX, levels=3,
+        note="Own animal forms with Body 6 more or less per level, given the pelt.")
+mastery("spectral-warden", 15, ("Spectral Warden", 40), ("Geisterwärter", 36), can("binding"),
+        traditions=HERMETIC, extra=forbid("summoning"),
+        note="Summons only while binding, an optional power per 2 Force; Binding for Minion rituals.")
+mastery("spell-jammer", 20, ("Spell Jammer", 40), ("Zauberstörer", 44), rated("counterspelling", 6),
+        note="Complex Action: Counterspelling against Magic / 2 casters, net hits off their Spellcasting.")
+mastery("spirit-hunter", 20, ("Spirit Hunter", 40), ("Geisterjäger", 36),
+        either(rated("banishing", 4, 8, 12), rated("astral-combat", 4, 8, 12, specs=["spirits"]),
+               every(power("killing-hands"), rated("astral-combat", 0, 6, 8))),
+        levels=3, note="Spirits hit or banished lose their powers for 2 Combat Turns per level.")
+mastery("spiritual-lodge", 5, ("Spiritual Lodge", 41), ("Spirituelles Refugium", 41), rated("ritual-spellcasting", 6),
+        rated("artisan", 3), note="A lodge by meditation, 1 Force per hour.")
+mastery("spiritual-pilgrim", 5, ("Spiritual Pilgrim", 41), ("Spiritueller Pilger", 41), rated("assensing", 4),
+        knows("magical-theory", 3), traditions=BUDDHISM, note="Gets used to 1 point of background count every 3 days.")
+mastery("sprawl-tamer", 10, ("Sprawl Tamer", 41), ("Sprawl-Zähmer", 41), rated("animal-handling", 6),
+        note="Critters learn more tricks, resist dominance less and train at threshold -1.")
+mastery("stalwart-ally", 15, ("Stalwart Ally", 42), ("Treuer Verbündeter", 42), rated("binding", 4), NOT_YET,
+        note="Needs an ally spirit (stage 10). Shares Edge and Drain Resistance with it.")
+mastery("taboo-transformer", 15, ("Taboo Transformer", 42), ("Tabu-Verwandler", 42), rated("spellcasting", 4, specs=MANIPULATION),
+        knows("zoology", 5), spells(1, *SHAPES), traditions=WICCA,
+        note="Shapechange and [Critter] Form on unwilling targets.")
+mastery("vexcraft", 7, ("Vexcraft", 42), ("Fokusstörer", 36),
+        "# For Suppress Focus; Grounding Focus takes Disenchanting 10.\n    " + rated("disenchanting", 6),
+        note="Disenchanting suppresses or overloads foci at range.")
+mastery("worship-leader", 5, ("Worship Leader", 42), ("Vorbeter", 43), rated("leadership", 4), rated("ritual-spellcasting", 5),
+        note="Mundane believers add dice and limit to rituals.")
+assert sum(1 for e in Q if "mastery = " in (e[4] or "")) == 51
 
 # Notoriety per quality (see the header comment it writes).
 NOTORIETY = {id: -1 for id in ["blandness", "first-impression", "lucky"]}
