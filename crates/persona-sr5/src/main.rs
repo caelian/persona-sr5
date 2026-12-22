@@ -238,7 +238,7 @@ impl Persona {
                     .v_flex()
                     .items_center()
                     .gap_2()
-                    .child(img(logo.clone()).size(px(160.0)))
+                    .child(img(logo.clone()).size(px(320.0)))
                     .child(div().font_semibold().child("Persona"))
                     .child(concat!("Version ", env!("CARGO_PKG_VERSION")))
                     .child("Shadowrun 5 character builder")
