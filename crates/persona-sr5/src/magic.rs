@@ -415,12 +415,10 @@ fn power_list(
     cx: &mut Context<Persona>,
 ) -> Div {
     let (spent, available) = character.power_points(rules);
-    let mut section = div()
-        .v_flex()
-        .gap_1()
-        .child(div().font_semibold().child(format!(
-            "Adept powers (Power Points: spent {spent} of {available})"
-        )));
+    let mut section = div().v_flex().gap_1().child(heading(
+        format!("Adept powers (Power Points: spent {spent} of {available})"),
+        cx,
+    ));
     let discounts = picks.iter().filter(|p| p.way).count();
     let max_discounts = character.way_discount_max();
     for (i, pick) in picks.iter().enumerate() {
@@ -657,15 +655,15 @@ pub(super) fn free_skills(
     let magic = character.magic.as_ref()?;
     let choice = character.magic_option(rules)?.free_skills.as_ref()?;
     let name = |category: &str, id: &str| display_name(rules, category, id);
-    let mut section = div()
-        .v_flex()
-        .gap_1()
-        .child(div().font_semibold().child(format!(
+    let mut section = div().v_flex().gap_1().child(heading(
+        format!(
             "Free skills ({} of {}) at rating {}",
             magic.free_skills.len(),
             choice.count,
             choice.rating
-        )));
+        ),
+        cx,
+    ));
     for (i, id) in magic.free_skills.iter().enumerate() {
         let label = name("skills", id);
         section = section.child(magic_row(label, format!("free-skill-{i}"), cx, move |m| {
@@ -722,10 +720,7 @@ fn formulae(
     cx: &mut Context<Persona>,
 ) -> Div {
     let name = |id: &str| display_name(rules, "spells", id);
-    let mut section = div()
-        .v_flex()
-        .gap_1()
-        .child(div().font_semibold().child(title));
+    let mut section = div().v_flex().gap_1().child(heading(title, cx));
     for (i, f) in learned.iter().enumerate() {
         let label = formula_label(rules, f);
         section = section.child(magic_row(label, format!("{title}-{i}"), cx, move |m| {
@@ -871,10 +866,7 @@ fn ritual_list(
     cx: &mut Context<Persona>,
 ) -> Div {
     let name = |id: &str| display_name(rules, "rituals", id);
-    let mut section = div()
-        .v_flex()
-        .gap_1()
-        .child(div().font_semibold().child("Rituals"));
+    let mut section = div().v_flex().gap_1().child(heading("Rituals", cx));
     for (i, pick) in learned.iter().enumerate() {
         let label = ritual_label(rules, pick);
         section = section.child(magic_row(label, format!("ritual-{i}"), cx, move |m| {

@@ -46,10 +46,7 @@ fn section(
         QualityKind::Positive => ("Positive qualities", "Add positive quality"),
         QualityKind::Negative => ("Negative qualities", "Add negative quality"),
     };
-    let mut section = div()
-        .v_flex()
-        .gap_1()
-        .child(div().font_semibold().child(title));
+    let mut section = div().v_flex().gap_1().child(heading(title, cx));
     for (i, pick) in character.qualities.iter().enumerate() {
         let quality = rules.qualities.iter().find(|q| q.id == pick.id);
         // An unknown quality is listed too, so it can be removed.

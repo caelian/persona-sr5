@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="284 284 1364 1364">
+  <!-- The logo's face in lines thick enough for 16 px; icon.ico uses this up to 32 px. -->
+  <defs>
+    <linearGradient id="split" gradientUnits="userSpaceOnUse" x1="284" y1="0" x2="1648" y2="0">
+      <stop offset="0.5" stop-color="#4fe3ff"/>
+      <stop offset="0.5" stop-color="#dc66ff"/>
+    </linearGradient>
+  </defs>
+  <path fill="#101820" d="M966 340C700 340 525 520 525 780L450 850V900L480 1100L585 1180L620 1340L850 1590H1082L1312 1340L1347 1180L1452 1100L1482 900V850L1407 780C1407 520 1232 340 966 340Z"/>
+  <g fill="none" stroke="url(#split)" stroke-width="92" stroke-linejoin="round">
+    <path d="M966 350C700 350 530 530 530 780L620 1330L860 1580H1072L1312 1330L1402 780C1402 530 1232 350 966 350Z"/>
+    <path d="M530 800L440 880L475 1100L590 1180M1402 800L1492 880L1457 1100L1342 1180"/>
+    <path stroke-width="72" d="M790 390L850 660L966 740L1082 660L1142 390"/>
+    <path stroke-width="72" d="M826 1370H1106"/>
+  </g>
+  <path fill="url(#split)" d="M625 890L880 960L870 1050L740 1060L655 1000ZM1307 890L1052 960L1062 1050L1192 1060L1277 1000Z"/>
+</svg>

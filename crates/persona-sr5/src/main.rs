@@ -6,11 +6,12 @@ use std::sync::Arc;
 use gpui::{
     AnyElement, App, AppContext, AsyncWindowContext, Bounds, Context, Div, Entity, FocusHandle,
     Hsla, Image, ImageFormat, InteractiveElement, IntoElement, Menu, MenuItem, ParentElement,
-    PathPromptOptions, PromptLevel, QuitMode, Render, SharedString, Styled, TaskExt, WeakEntity,
-    Window, WindowBounds, WindowOptions, actions, div, img, px, size,
+    PathPromptOptions, PromptLevel, QuitMode, Render, SharedString, StatefulInteractiveElement,
+    Styled, TaskExt, WeakEntity, Window, WindowBounds, WindowOptions, actions, div, img, px, size,
 };
 use gpui_component::{
-    ActiveTheme, Disableable, GlobalState, Root, Sizable, StyledExt, TitleBar, WindowExt,
+    ActiveTheme, Disableable, GlobalState, Icon, IconName, Root, Sizable, StyledExt, TitleBar,
+    WindowExt,
     button::Button,
     checkbox::Checkbox,
     description_list::DescriptionList,
@@ -19,7 +20,7 @@ use gpui_component::{
     menu::{AppMenuBar, DropdownMenu, PopupMenu, PopupMenuItem},
     notification::Notification,
     scroll::ScrollableElement,
-    tab::TabBar,
+    tab::{Tab as TabItem, TabBar},
 };
 use persona_sr5_core::character::{
     ADEPT, Character, ComplexFormPick, Contact, Creation, CreationReport, Formula, Initiative,
@@ -42,8 +43,10 @@ mod knowledge;
 mod losses;
 mod magic;
 mod overview;
+mod panel;
 mod qualities;
 mod resonance;
+mod settings;
 mod skills;
 mod widgets;
 
@@ -54,18 +57,24 @@ use knowledge::*;
 use losses::*;
 use magic::*;
 use overview::*;
+use panel::*;
 use qualities::*;
 use resonance::*;
+use settings::*;
 use skills::*;
 use widgets::*;
 
-actions!(persona, [New, Open, Save, SaveAs, About]);
+actions!(
+    persona,
+    [New, Open, Save, SaveAs, PersonaTheme, SystemTheme, About]
+);
 
 type SharedRules = Arc<Result<Rules, Vec<String>>>;
 
 struct Persona {
     focus: FocusHandle,
     menu_bar: Entity<AppMenuBar>,
+    icon: Arc<Image>,
     /// The rules as written, shared by all windows.
     base: SharedRules,
     /// The rules this window plays by: `base` with the `played` choices applied.
@@ -238,6 +247,13 @@ impl Persona {
         });
     }
 
+    fn set_theme(&mut self, theme: ThemeChoice, window: &mut Window, cx: &mut Context<Self>) {
+        if let Err(e) = choose_theme(theme, cx) {
+            let message = format!("The theme choice was not saved: {e}");
+            window.push_notification(Notification::error(message), cx);
+        }
+    }
+
     fn edit(&mut self, cx: &mut Context<Self>, change: impl FnOnce(&mut Character)) {
         if let Some(character) = &mut self.character {
             change(character);
@@ -340,15 +356,80 @@ async fn save(this: WeakEntity<Persona>, ask: bool, cx: &mut AsyncWindowContext)
         .unwrap_or(false)
 }
 
+/// The tabs the character needs, in order.
+fn shown_tabs(rules: &Rules, character: &Character) -> Vec<Tab> {
+    // A list learned under another type keeps its tab so it can be removed.
+    let attribute = character.magic_attribute(rules);
+    let picks = character.magic.as_ref();
+    let leftover = |f: fn(&Magic) -> bool| picks.is_some_and(f);
+    let mut shown = vec![
+        Tab::Overview,
+        Tab::Attributes,
+        Tab::Skills,
+        Tab::Qualities,
+        Tab::Contacts,
+    ];
+    if attribute == Some(Attribute::Magic)
+        || leftover(|m| {
+            !m.spells.is_empty()
+                || !m.preparations.is_empty()
+                || !m.rituals.is_empty()
+                || !m.powers.is_empty()
+                || m.power_points.is_some()
+        })
+    {
+        shown.push(Tab::Magic);
+    }
+    if attribute == Some(Attribute::Resonance) || leftover(|m| !m.complex_forms.is_empty()) {
+        shown.push(Tab::Resonance);
+    }
+    if character.drake(rules).is_some() {
+        shown.push(Tab::Drake);
+    }
+    shown
+}
+
+/// The tab bar; a dot marks the tabs with an error.
+fn tab_bar(
+    shown: Vec<Tab>,
+    current: Tab,
+    problems: &[Problem],
+    cx: &mut Context<Persona>,
+) -> TabBar {
+    let danger = cx.theme().danger;
+    let tabs = shown.iter().map(|&tab| {
+        let item = TabItem::new().label(format!("{tab:?}"));
+        if problems.iter().any(|p| p.error && p.tab == tab) {
+            item.suffix(div().ml_2().size(px(7.0)).rounded_full().bg(danger))
+        } else {
+            item
+        }
+    });
+    TabBar::new("tabs")
+        .underline()
+        .px_4()
+        .bg(cx.theme().tab_bar)
+        .selected_index(shown.iter().position(|&t| t == current).unwrap_or(0))
+        .children(tabs.collect::<Vec<_>>())
+        .on_click(cx.listener(move |this, i: &usize, _, cx| {
+            this.tab = shown[*i];
+            cx.notify();
+        }))
+}
+
 impl Render for Persona {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let title = match &self.character {
-            Some(c) => format!("Persona - {}{}", c.name, if self.dirty { "*" } else { "" }),
-            None => "Persona".to_string(),
-        };
+        let name = self
+            .character
+            .as_ref()
+            .map(|c| format!("{}{}", c.name, if self.dirty { "*" } else { "" }));
+        let title = name
+            .as_ref()
+            .map_or("Persona".into(), |name| format!("Persona - {name}"));
         window.set_window_title(&title);
         self.replay(window, cx);
-        let mut status = None;
+        let mut tabs = None;
+        let mut side = None;
         let body = match (self.rules.as_ref(), &self.character) {
             (Err(errors), _) => {
                 messages("Rules data failed to load", errors, cx.theme().danger).into_any_element()
@@ -361,51 +442,14 @@ impl Render for Persona {
                 .child(Label::new("File > New or Open... a character"))
                 .into_any_element(),
             (Ok(rules), Some(character)) => {
-                // Karma and pools assume valid references.
-                if character.check(rules).is_empty() {
-                    status = Some(status_line(rules, character));
-                }
-                // A list learned under another type keeps its tab so it can be removed.
-                let attribute = character.magic_attribute(rules);
-                let picks = character.magic.as_ref();
-                let leftover = |f: fn(&Magic) -> bool| picks.is_some_and(f);
-                let mut shown = vec![
-                    Tab::Overview,
-                    Tab::Attributes,
-                    Tab::Skills,
-                    Tab::Qualities,
-                    Tab::Contacts,
-                ];
-                if attribute == Some(Attribute::Magic)
-                    || leftover(|m| {
-                        !m.spells.is_empty()
-                            || !m.preparations.is_empty()
-                            || !m.rituals.is_empty()
-                            || !m.powers.is_empty()
-                            || m.power_points.is_some()
-                    })
-                {
-                    shown.push(Tab::Magic);
-                }
-                if attribute == Some(Attribute::Resonance)
-                    || leftover(|m| !m.complex_forms.is_empty())
-                {
-                    shown.push(Tab::Resonance);
-                }
-                if character.drake(rules).is_some() {
-                    shown.push(Tab::Drake);
-                }
+                let shown = shown_tabs(rules, character);
                 if !shown.contains(&self.tab) {
                     self.tab = Tab::Overview;
                 }
-                let tabs = TabBar::new("tabs")
-                    .selected_index(shown.iter().position(|&t| t == self.tab).unwrap_or(0))
-                    .children(shown.iter().map(|t| format!("{t:?}")))
-                    .on_click(cx.listener(move |this, i: &usize, _, cx| {
-                        this.tab = shown[*i];
-                        cx.notify();
-                    }));
-                let page = match self.tab {
+                let problems = problems(rules, character, &shown);
+                tabs = Some(tab_bar(shown, self.tab, &problems, cx));
+                side = Some(panel(rules, character, problems, cx));
+                match self.tab {
                     Tab::Overview => overview(rules, character, &self.name, cx).into_any_element(),
                     Tab::Attributes => attributes(rules, character, cx).into_any_element(),
                     Tab::Skills => {
@@ -418,14 +462,15 @@ impl Render for Persona {
                     Tab::Magic => magic(rules, character, cx).into_any_element(),
                     Tab::Resonance => resonance(rules, character, cx).into_any_element(),
                     Tab::Drake => drake(rules, character, cx).into_any_element(),
-                };
-                div()
-                    .v_flex()
-                    .gap_4()
-                    .child(tabs)
-                    .child(page)
-                    .into_any_element()
+                }
             }
+        };
+        let page = div().id("body").size_full().p_4().child(body);
+        // The Overview wraps to the width there is; the other tabs' rows scroll sideways.
+        let page = if self.tab == Tab::Overview {
+            page.overflow_y_scrollbar().into_any_element()
+        } else {
+            page.overflow_scrollbar().into_any_element()
         };
         div()
             .v_flex()
@@ -436,38 +481,40 @@ impl Render for Persona {
             .on_action(cx.listener(Self::save))
             .on_action(cx.listener(Self::save_as))
             .on_action(cx.listener(Self::about))
+            .on_action(cx.listener(|this, _: &PersonaTheme, window, cx| {
+                this.set_theme(ThemeChoice::Persona, window, cx)
+            }))
+            .on_action(cx.listener(|this, _: &SystemTheme, window, cx| {
+                this.set_theme(ThemeChoice::System, window, cx)
+            }))
             .child(
                 TitleBar::new()
-                    .child(self.menu_bar.clone())
-                    .child(div().flex_1().child(title)),
+                    .child(
+                        div()
+                            .h_flex()
+                            .flex_1()
+                            .gap_2()
+                            .child(img(self.icon.clone()).size(px(20.0)))
+                            .child(self.menu_bar.clone()),
+                    )
+                    .child(
+                        div()
+                            .text_color(cx.theme().muted_foreground)
+                            .child(name.unwrap_or_default()),
+                    )
+                    .child(div().flex_1()),
             )
+            .children(tabs)
             .child(
                 div()
-                    .id("body")
+                    .h_flex()
+                    .items_stretch()
                     .flex_1()
-                    .p_4()
-                    .child(body)
-                    .overflow_scrollbar(),
+                    .min_h_0()
+                    .child(div().flex_1().min_w_0().h_full().child(page))
+                    .children(side),
             )
-            .children(status.map(|status| {
-                div()
-                    .px_4()
-                    .py_1()
-                    .border_t_1()
-                    .border_color(cx.theme().border)
-                    .text_sm()
-                    .child(status)
-            }))
     }
-}
-
-fn status_line(rules: &Rules, character: &Character) -> String {
-    let (spent, available) = character.karma_budget(rules);
-    let mut line = format!("Karma {spent} / {available}");
-    for pool in character.pools(rules) {
-        line += &format!("   {} {} / {}", pool.name, pool.used, pool.available);
-    }
-    line
 }
 
 fn messages(title: &str, lines: &[String], color: Hsla) -> impl IntoElement {
@@ -527,9 +574,18 @@ fn open_window(
                 })
                 .detach();
                 let (knowledge_names, contact_names) = name_inputs(character.as_ref(), window, cx);
+                // Another window may have switched the theme.
+                cx.observe_global::<Settings>(|this: &mut Persona, cx| {
+                    this.menu_bar.update(cx, |menu_bar, cx| menu_bar.reload(cx))
+                })
+                .detach();
                 Persona {
                     focus,
                     menu_bar: AppMenuBar::new(cx),
+                    icon: Arc::new(Image::from_bytes(
+                        ImageFormat::Svg,
+                        include_bytes!("../assets/icon.svg").to_vec(),
+                    )),
                     base: rules.clone(),
                     rules,
                     played: BTreeMap::new(),
@@ -547,6 +603,9 @@ fn open_window(
                 weak.update(cx, |this, cx| this.should_close(window, cx))
                     .unwrap_or(true)
             });
+            window
+                .observe_window_appearance(|_, cx| apply_theme(cx))
+                .detach();
             if let Some(error) = error {
                 // Deferred: notifications need the Root in place.
                 window.defer(cx, |window, cx| {
@@ -561,20 +620,13 @@ fn open_window(
 
 fn main() {
     gpui_platform::application()
+        .with_assets(gpui_kit_assets::Assets)
         .with_quit_mode(QuitMode::LastWindowClosed)
         .run(|cx: &mut App| {
             gpui_component::init(cx);
-            cx.set_menus([
-                Menu::new("File").items([
-                    MenuItem::action("New", New),
-                    MenuItem::action("Open...", Open),
-                    MenuItem::action("Save", Save),
-                    MenuItem::action("Save As...", SaveAs),
-                ]),
-                Menu::new("Help").items([MenuItem::action("About", About)]),
-            ]);
-            let menus = cx.get_menus().unwrap_or_default();
-            GlobalState::global_mut(cx).set_app_menus(menus);
+            cx.set_global(Settings::load());
+            set_menus(cx);
+            apply_theme(cx);
             let rules: SharedRules = Arc::new(
                 Rules::load(&data_dir())
                     .map_err(|errors| errors.iter().map(ToString::to_string).collect()),

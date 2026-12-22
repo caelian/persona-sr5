@@ -68,10 +68,7 @@ fn complex_forms(
     cx: &mut Context<Persona>,
 ) -> Div {
     let name = |id: &str| display_name(rules, "complex-forms", id);
-    let mut section = div()
-        .v_flex()
-        .gap_1()
-        .child(div().font_semibold().child("Complex forms"));
+    let mut section = div().v_flex().gap_1().child(heading("Complex forms", cx));
     for (i, pick) in learned.iter().enumerate() {
         let label = form_label(rules, pick);
         section = section.child(magic_row(label, format!("form-{i}"), cx, move |m| {

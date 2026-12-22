@@ -1,0 +1,477 @@
+use super::*;
+
+/// Something to fix, and the tab where that is done.
+#[derive(Debug, PartialEq)]
+pub(super) struct Problem {
+    pub(super) tab: Tab,
+    /// Otherwise a warning.
+    pub(super) error: bool,
+    text: String,
+}
+
+/// Broken references and picks, or the creation report once there are none.
+pub(super) fn problems(rules: &Rules, character: &Character, shown: &[Tab]) -> Vec<Problem> {
+    let check = character.check(rules);
+    let CreationReport { errors, warnings } = if check.is_empty() {
+        // The report assumes valid references.
+        character.creation_report(rules)
+    } else {
+        CreationReport {
+            errors: check,
+            warnings: Vec::new(),
+        }
+    };
+    let problem = |error| {
+        move |text: String| Problem {
+            tab: problem_tab(&text, shown),
+            error,
+            text,
+        }
+    };
+    errors
+        .into_iter()
+        .map(problem(true))
+        .chain(warnings.into_iter().map(problem(false)))
+        .collect()
+}
+
+/// What core messages start with, and the tab they are about; the rest is on the Overview.
+// shortcut: reads the English message text, give core problems a typed area once messages are translated.
+const SUBJECTS: [(&str, Tab); 33] = [
+    ("attribute", Tab::Attributes),
+    ("special attribute", Tab::Attributes),
+    ("only one physical or mental attribute", Tab::Attributes),
+    ("Body:", Tab::Attributes),
+    ("Agility:", Tab::Attributes),
+    ("Reaction:", Tab::Attributes),
+    ("Strength:", Tab::Attributes),
+    ("Willpower:", Tab::Attributes),
+    ("Logic:", Tab::Attributes),
+    ("Intuition:", Tab::Attributes),
+    ("Charisma:", Tab::Attributes),
+    ("Edge:", Tab::Attributes),
+    ("Magic:", Tab::Attributes),
+    ("Resonance:", Tab::Attributes),
+    ("skill", Tab::Skills),
+    ("knowledge", Tab::Skills),
+    ("free knowledge", Tab::Skills),
+    ("native language", Tab::Skills),
+    ("no native language", Tab::Skills),
+    ("quality", Tab::Qualities),
+    ("positive qualities", Tab::Qualities),
+    ("negative qualities", Tab::Qualities),
+    ("spirit affinity", Tab::Qualities),
+    ("only one", Tab::Qualities),
+    ("matrix action", Tab::Qualities),
+    ("contact", Tab::Contacts),
+    ("complex form", Tab::Resonance),
+    ("drake", Tab::Drake),
+    ("spell", Tab::Magic),
+    ("preparation", Tab::Magic),
+    ("ritual", Tab::Magic),
+    ("tradition", Tab::Magic),
+    ("mentor", Tab::Magic),
+];
+
+/// Messages that name their subject later on.
+const MAGIC_PARTS: [&str; 7] = [
+    "power",
+    "Power Points",
+    "Way discounts",
+    "needs a tradition",
+    "free spells",
+    "swapped spells",
+    "free skill",
+];
+
+/// Parts of quality messages about what another tab sets.
+const SET_ELSEWHERE: [(&str, Tab); 6] = [
+    (" mentor", Tab::Magic),
+    ("magician advantage", Tab::Magic),
+    ("drake type", Tab::Drake),
+    ("drake power", Tab::Drake),
+    (" element", Tab::Drake),
+    ("owes", Tab::Drake),
+];
+
+fn problem_tab(text: &str, shown: &[Tab]) -> Tab {
+    let text = text.strip_prefix("unknown ").unwrap_or(text);
+    let subject = SUBJECTS.iter().find(|(start, _)| text.starts_with(start));
+    let elsewhere = SET_ELSEWHERE
+        .iter()
+        .find(|(part, tab)| text.contains(part) && shown.contains(tab));
+    let tab = if let (Some((_, Tab::Qualities)), Some((_, tab))) = (subject, elsewhere) {
+        *tab
+    } else if let Some((_, tab)) = subject {
+        *tab
+    } else if text.contains("free complex forms") {
+        Tab::Resonance
+    } else if MAGIC_PARTS.iter().any(|part| text.contains(part)) {
+        // Free skills are chosen on the tab of the character's own attribute.
+        if shown.contains(&Tab::Magic) {
+            Tab::Magic
+        } else {
+            Tab::Resonance
+        }
+    } else {
+        Tab::Overview
+    };
+    if shown.contains(&tab) {
+        tab
+    } else {
+        Tab::Overview
+    }
+}
+
+/// Karma, points left and problems, beside every tab.
+pub(super) fn panel(
+    rules: &Rules,
+    character: &Character,
+    problems: Vec<Problem>,
+    cx: &mut Context<Persona>,
+) -> impl IntoElement + use<> {
+    let border = cx.theme().sidebar_border;
+    div()
+        .id("panel")
+        .v_flex()
+        .flex_none()
+        .w(px(300.0))
+        .h_full()
+        .border_l_1()
+        .border_color(border)
+        .bg(cx.theme().sidebar)
+        .child(
+            div()
+                .id("panel-body")
+                .v_flex()
+                .flex_1()
+                .p_4()
+                .gap_5()
+                .text_sm()
+                .child(karma(rules, character, cx))
+                .child(points(rules, character, cx))
+                .child(to_fix(problems, cx))
+                .overflow_y_scrollbar(),
+        )
+}
+
+fn karma(rules: &Rules, character: &Character, cx: &App) -> Div {
+    let theme = cx.theme();
+    let (spent, budget) = character.karma_budget(rules);
+    let left = budget - spent;
+    let karma = character.karma(rules);
+    let contacts = karma
+        .contacts
+        .saturating_sub(character.free_contact_karma(rules));
+    let parts = [
+        ("Metatype", karma.metatype),
+        ("Magic type", karma.magic_type),
+        ("Attributes", karma.attributes),
+        ("Active skills", karma.active_skills),
+        ("Specializations", karma.specializations),
+        ("Knowledge skills", karma.knowledge),
+        ("Spells", karma.spells),
+        ("Power Points", karma.power_points),
+        ("Complex forms", karma.complex_forms),
+        ("Contacts", contacts),
+        ("Positive qualities", karma.positive_qualities),
+    ]
+    .map(|(label, karma)| (label, i64::from(karma)));
+    let gains = [
+        ("Negative qualities", karma.negative_qualities),
+        ("Swapped spells", karma.swapped_spells),
+    ]
+    .map(|(label, karma)| (label, -i64::from(karma)));
+    let filled = gauge_ticks(spent, budget);
+    let gauge = div()
+        .h_flex()
+        .items_end()
+        .gap(px(3.0))
+        .py_1()
+        .children((1..=TICKS).map(|tick| {
+            let height = if tick % 5 == 0 { 18.0 } else { 10.0 };
+            let color = if tick <= filled {
+                theme.primary
+            } else {
+                theme.border
+            };
+            div().flex_1().h(px(height)).bg(color)
+        }));
+    let mut number = heading(left.to_string(), cx).text_3xl();
+    if left < 0 {
+        number = number.text_color(theme.danger);
+    }
+    div()
+        .v_flex()
+        .child(heading("Karma", cx))
+        .child(
+            div().h_flex().items_end().gap_2().child(number).child(
+                div()
+                    .pb_1()
+                    .text_color(theme.muted_foreground)
+                    .child(format!("left of {budget}")),
+            ),
+        )
+        .child(gauge)
+        .children(
+            parts
+                .into_iter()
+                .chain(gains)
+                .filter(|(_, karma)| *karma != 0)
+                .map(|(label, karma)| line(label.into(), karma.to_string(), false, cx)),
+        )
+}
+
+const TICKS: i64 = 25;
+
+/// How many of the gauge's ticks the spent Karma fills; any spending fills one.
+fn gauge_ticks(spent: i64, budget: i64) -> i64 {
+    if spent <= 0 {
+        return 0;
+    }
+    (spent * TICKS / budget.max(1)).clamp(1, TICKS)
+}
+
+/// The creation pools, then what the character gets free of Karma.
+fn points(rules: &Rules, character: &Character, cx: &App) -> Div {
+    let mut section = div().v_flex().child(heading("Points left", cx));
+    for pool in character.pools(rules) {
+        let left = i64::from(pool.available) - i64::from(pool.used);
+        let bad = left < 0 || (pool.exact && left > 0);
+        // "attribute points" -> "Attributes"
+        let name = pool.name.trim_end_matches(" points");
+        let plural = if name.ends_with("knowledge") { "" } else { "s" };
+        let label = capitalized(name) + plural;
+        section = section.child(line(
+            label,
+            format!("{left} of {}", pool.available),
+            bad,
+            cx,
+        ));
+    }
+    let magic = character.magic.as_ref();
+    let forms = magic.map_or(0, |m| m.complex_forms.len());
+    // More than the free ones is no mistake, it costs Karma.
+    let free = [
+        (
+            "Free contacts",
+            character.free_contact_karma(rules) as usize,
+            character.karma(rules).contacts as usize,
+        ),
+        (
+            "Free spells",
+            character.formula_limits(rules).0,
+            character.formulae(),
+        ),
+        (
+            "Free complex forms",
+            character.complex_form_limits(rules).0,
+            forms,
+        ),
+    ];
+    for (label, free, used) in free.into_iter().filter(|(_, free, _)| *free > 0) {
+        let left = free.saturating_sub(used);
+        section = section.child(line(label.into(), format!("{left} of {free}"), false, cx));
+    }
+    let (spent, available) = character.power_points(rules);
+    if spent > 0.0 || available > 0.0 {
+        let left = available - spent;
+        section = section.child(line(
+            "Power Points".into(),
+            format!("{left} of {available}"),
+            left < 0.0,
+            cx,
+        ));
+    }
+    section
+}
+
+fn line(label: String, value: String, bad: bool, cx: &App) -> Div {
+    let theme = cx.theme();
+    let mut value = div().child(value);
+    if bad {
+        value = value.text_color(theme.danger).font_semibold();
+    }
+    div()
+        .h_flex()
+        .justify_between()
+        .py_1()
+        .border_b_1()
+        .border_color(theme.border)
+        .child(div().text_color(theme.muted_foreground).child(label))
+        .child(value)
+}
+
+/// The problems, errors first; a click opens the tab each is on.
+fn to_fix(problems: Vec<Problem>, cx: &mut Context<Persona>) -> Div {
+    let section = div().v_flex().gap_1().child(heading("To fix", cx));
+    if problems.is_empty() {
+        return section.child(
+            div()
+                .text_color(cx.theme().muted_foreground)
+                .child("Nothing left to fix."),
+        );
+    }
+    let rows = problems.into_iter().enumerate().map(|(i, problem)| {
+        let theme = cx.theme();
+        let (icon, color) = if problem.error {
+            (IconName::CircleAlert, theme.danger)
+        } else {
+            (IconName::TriangleAlert, theme.warning)
+        };
+        let (hover, muted, radius) = (theme.accent, theme.muted_foreground, theme.radius);
+        let tab = problem.tab;
+        div()
+            .id(("problem", i))
+            .h_flex()
+            .items_start()
+            .gap_2()
+            .p_1()
+            .rounded(radius)
+            .cursor_pointer()
+            .hover(|style| style.bg(hover))
+            .on_click(cx.listener(move |this, _, _, cx| {
+                this.tab = tab;
+                cx.notify();
+            }))
+            .child(Icon::new(icon).small().mt_1().text_color(color))
+            .child(
+                div()
+                    .v_flex()
+                    .flex_1()
+                    .min_w_0()
+                    .child(capitalized(&problem.text))
+                    .child(div().text_xs().text_color(muted).child(format!("{tab:?}"))),
+            )
+    });
+    section.children(rows.collect::<Vec<_>>())
+}
+
+fn capitalized(text: &str) -> String {
+    let mut chars = text.chars();
+    chars.next().map_or(String::new(), |first| {
+        first.to_uppercase().chain(chars).collect()
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const ALL: [Tab; 8] = [
+        Tab::Overview,
+        Tab::Attributes,
+        Tab::Skills,
+        Tab::Qualities,
+        Tab::Contacts,
+        Tab::Magic,
+        Tab::Resonance,
+        Tab::Drake,
+    ];
+
+    /// The tabs of the problems the character has after `edit`.
+    #[track_caller]
+    fn assert_tab(edit: impl FnOnce(&mut Character), message: &str, tab: Tab) {
+        let (rules, mut c) = rules_and_human();
+        edit(&mut c);
+        let problems = problems(&rules, &c, &ALL);
+        let found = problems.iter().find(|p| p.text.contains(message));
+        assert_eq!(found.map(|p| p.tab), Some(tab), "{message}: {problems:#?}");
+    }
+
+    fn type_of(c: &mut Character, kind: &str) {
+        let (rules, _) = rules_and_human();
+        natural(c);
+        set_magic_type(&rules, c, Some(kind.into()));
+    }
+
+    /// The human minimums, so that only the creation report has something to say.
+    fn natural(c: &mut Character) {
+        c.attributes = NATURAL.map(|a| (a, 1)).into();
+        c.attributes.insert(Attribute::Edge, 2);
+    }
+
+    #[test]
+    fn problems_open_the_tab_they_are_on() {
+        assert_tab(|_| (), "Body: missing", Tab::Attributes);
+        assert_tab(natural, "no native language", Tab::Skills);
+        assert_tab(natural, "Karma:", Tab::Overview);
+        let above = |c: &mut Character| {
+            natural(c);
+            c.attributes.insert(Attribute::Logic, 9);
+        };
+        assert_tab(above, "Logic: above", Tab::Attributes);
+        let skill = |c: &mut Character| {
+            natural(c);
+            c.skills.push(SkillPick {
+                id: "guns".into(),
+                ..Default::default()
+            });
+        };
+        assert_tab(skill, "unknown skill `guns`", Tab::Skills);
+        let quality = |c: &mut Character| {
+            natural(c);
+            c.qualities.push(QualityPick {
+                id: "lucky-socks".into(),
+                ..Default::default()
+            });
+        };
+        assert_tab(quality, "unknown quality", Tab::Qualities);
+        let mentor = |c: &mut Character| {
+            type_of(c, "magician");
+            c.qualities.push(QualityPick {
+                id: MENTOR_SPIRIT.into(),
+                ..Default::default()
+            });
+        };
+        assert_tab(mentor, "needs a mentor", Tab::Magic);
+        assert_tab(|c| type_of(c, "magician"), "needs a tradition", Tab::Magic);
+        assert_tab(|c| type_of(c, ADEPT), "Power Points:", Tab::Magic);
+        let priority = |c: &mut Character| {
+            natural(c);
+            c.creation = Creation::Priority {
+                level: None,
+                priorities: Priorities {
+                    metatype: Priority::D,
+                    attributes: Priority::A,
+                    magic: Priority::C,
+                    skills: Priority::B,
+                    resources: Priority::E,
+                },
+            };
+        };
+        assert_tab(priority, "attribute points: 0 spent", Tab::Attributes);
+        assert_tab(priority, "skill group points: 0 spent", Tab::Skills);
+        assert_tab(priority, "special attribute points", Tab::Attributes);
+        let forms = |c: &mut Character| {
+            priority(c);
+            type_of(c, "technomancer");
+        };
+        assert_tab(forms, "free complex forms chosen", Tab::Resonance);
+    }
+
+    #[test]
+    fn quality_ids_and_hidden_tabs_do_not_mislead() {
+        assert_eq!(problem_tab("drake: owed", &[Tab::Overview]), Tab::Overview);
+        let named = "quality `elemental-focus`: requirements not met";
+        assert_eq!(problem_tab(named, &ALL), Tab::Qualities);
+        let element = "quality `drake`: unknown element `x`";
+        assert_eq!(problem_tab(element, &ALL), Tab::Drake);
+        let shown = [Tab::Overview, Tab::Resonance];
+        assert_eq!(problem_tab("free skill `x`", &shown), Tab::Resonance);
+    }
+
+    #[test]
+    fn gauge_stays_on_its_scale() {
+        for (spent, budget, ticks) in [
+            (-5, 25, 0),
+            (0, 25, 0),
+            (8, 25, 8),
+            (40, 25, 25),
+            (3, 800, 1),
+            (400, 800, 12),
+        ] {
+            assert_eq!(gauge_ticks(spent, budget), ticks, "{spent} of {budget}");
+        }
+    }
+}

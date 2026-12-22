@@ -8,7 +8,10 @@ license.workspace = true
 gpui.workspace = true
 gpui_platform.workspace = true
 gpui-component.workspace = true
+gpui-kit-assets.workspace = true
 persona-sr5-core = { path = "../persona-sr5-core" }
+serde.workspace = true
+toml.workspace = true
 
 [build-dependencies]
 embed-resource.workspace = true

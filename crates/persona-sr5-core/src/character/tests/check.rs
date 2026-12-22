@@ -10,6 +10,12 @@ fn assert_check(rules: &Rules, from: &str, to: &str, message: &str) {
         errors.iter().any(|e| e.contains(message)),
         "no `{message}` in {errors:#?}"
     );
+    // The app shows these beside the errors, so broken picks must not panic.
+    character.karma_budget(rules);
+    character.pools(rules);
+    character.power_points(rules);
+    character.formula_limits(rules);
+    character.complex_form_limits(rules);
 }
 
 #[test]

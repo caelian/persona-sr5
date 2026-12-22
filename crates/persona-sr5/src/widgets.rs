@@ -31,6 +31,18 @@ pub(super) fn ask_text(
     });
 }
 
+/// A section title, in the logo's style under the Persona theme.
+pub(super) fn heading(text: impl Into<SharedString>, cx: &App) -> Div {
+    let heading = div().font_semibold().child(text.into());
+    match cx.global::<Settings>().theme {
+        ThemeChoice::Persona => heading.font_family("Bahnschrift"),
+        ThemeChoice::System => heading,
+    }
+}
+
+/// Stands in for values that assume valid references.
+pub(super) const HIDDEN_BY_ERRORS: &str = "Shown once the errors under \"To fix\" are fixed.";
+
 pub(super) fn cell(width: f32) -> Div {
     div().w(px(width))
 }
@@ -241,6 +253,7 @@ pub(super) fn tree_menu(
         .label(label)
         .small()
         .compact()
+        .dropdown_caret(true)
         .dropdown_menu(move |menu, window, cx| fill_menu(menu, &nodes, &entity, window, cx))
         .into_any_element()
 }

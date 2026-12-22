@@ -9,7 +9,6 @@ pub(super) fn overview(
     name: &Entity<InputState>,
     cx: &mut Context<Persona>,
 ) -> impl IntoElement {
-    let check = character.check(rules);
     let metatypes = rules
         .metatypes
         .iter()
@@ -96,55 +95,22 @@ pub(super) fn overview(
             div()
                 .v_flex()
                 .gap_1()
-                .child(div().font_semibold().child("Rules"))
+                .child(heading("Rules", cx))
                 .child(rule_options(rules, character, cx)),
         );
     }
     page = page.children(allowed_books(rules, character, cx));
-    // Karma and the report assume valid references.
-    if !check.is_empty() {
-        return page.child(messages("Errors", &check, cx.theme().danger));
+    if character.check(rules).is_empty() {
+        page.child(stats(rules, character))
+    } else {
+        page.child(
+            div()
+                .v_flex()
+                .gap_1()
+                .child(heading("Derived values", cx))
+                .child(HIDDEN_BY_ERRORS),
+        )
     }
-    let CreationReport { errors, warnings } = character.creation_report(rules);
-    if !errors.is_empty() {
-        page = page.child(messages("Errors", &errors, cx.theme().danger));
-    }
-    if !warnings.is_empty() {
-        page = page.child(messages("Warnings", &warnings, cx.theme().warning));
-    }
-    let karma = character.karma(rules);
-    let (spent, available) = character.karma_budget(rules);
-    page.child(
-        DescriptionList::new()
-            .columns(2)
-            .item("Metatype Karma", karma.metatype.to_string(), 1)
-            .item("Magic type", karma.magic_type.to_string(), 1)
-            .item("Spells", karma.spells.to_string(), 1)
-            .item("Power Points", karma.power_points.to_string(), 1)
-            .item("Complex forms", karma.complex_forms.to_string(), 1)
-            .item("Attributes", karma.attributes.to_string(), 1)
-            .item("Active skills", karma.active_skills.to_string(), 1)
-            .item("Specializations", karma.specializations.to_string(), 1)
-            .item("Knowledge skills", karma.knowledge.to_string(), 1)
-            .item("Contacts (before free)", karma.contacts.to_string(), 1)
-            .item(
-                "Positive qualities",
-                karma.positive_qualities.to_string(),
-                1,
-            )
-            .item(
-                "Negative qualities",
-                format!("-{}", karma.negative_qualities),
-                1,
-            )
-            .item(
-                "Karma from swapped spells",
-                format!("-{}", karma.swapped_spells),
-                1,
-            )
-            .item("Karma spent", format!("{spent} / {available}"), 2),
-    )
-    .child(stats(rules, character))
 }
 
 /// The derived values and test pools of the character, or of its dracoform.
@@ -293,10 +259,7 @@ fn allowed_books(rules: &Rules, character: &Character, cx: &mut Context<Persona>
     if books.is_empty() {
         return None;
     }
-    let mut section = div()
-        .v_flex()
-        .gap_1()
-        .child(div().font_semibold().child("Allowed books"));
+    let mut section = div().v_flex().gap_1().child(heading("Allowed books", cx));
     for book in books {
         let id = book.id.clone();
         let on = character.rules.books.contains(&id);

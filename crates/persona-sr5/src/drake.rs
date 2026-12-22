@@ -160,7 +160,7 @@ pub(super) fn drake(
         .gap_4()
         .child(choices)
         .child(power_list(rules, character, pick, cx))
-        .child(dracoform(rules, character, &element))
+        .child(dracoform(rules, character, &element, cx))
 }
 
 /// The type's powers, the bought ones with Remove, and an "Add power" menu of the
@@ -172,10 +172,7 @@ fn power_list(
     cx: &mut Context<Persona>,
 ) -> Div {
     let name = |id: &str| display_name(rules, "drake-powers", id);
-    let mut section = div()
-        .v_flex()
-        .gap_1()
-        .child(div().font_semibold().child("Drake powers"));
+    let mut section = div().v_flex().gap_1().child(heading("Drake powers", cx));
     let kind = character.drake_type(rules);
     for id in kind.into_iter().flat_map(|k| &k.powers) {
         section = section.child(name(id));
@@ -249,14 +246,11 @@ fn power_list(
 }
 
 /// Attributes, attacks, movement and derived values while shifted.
-fn dracoform(rules: &Rules, character: &Character, element: &str) -> Div {
-    let section = div()
-        .v_flex()
-        .gap_1()
-        .child(div().font_semibold().child("Dracoform"));
+fn dracoform(rules: &Rules, character: &Character, element: &str, cx: &App) -> Div {
+    let section = div().v_flex().gap_1().child(heading("Dracoform", cx));
     // The values assume valid references.
     if !character.check(rules).is_empty() {
-        return section.child("Shown once the errors on the Overview are fixed.");
+        return section.child(HIDDEN_BY_ERRORS);
     }
     let Some(form) = character.dracoform(rules) else {
         return section.child("No shifting while Karma is owed or without Magic.");

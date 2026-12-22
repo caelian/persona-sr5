@@ -18,10 +18,7 @@ pub(super) fn skills(
 ) -> impl IntoElement {
     let with_points = !matches!(character.creation, Creation::PointBuy { .. });
     let max = rules.creation.active_skill_max;
-    let mut page = div()
-        .v_flex()
-        .gap_1()
-        .child(div().font_semibold().child("Skill groups"));
+    let mut page = div().v_flex().gap_1().child(heading("Skill groups", cx));
     for group in &rules.skill_groups {
         let id = group.id.clone();
         let members: Vec<&Skill> = rules.members(&id).collect();

@@ -19,7 +19,7 @@ pub(super) fn knowledge(
         .v_flex()
         .gap_1()
         .pt_4()
-        .child(div().font_semibold().child("Knowledge skills"))
+        .child(heading("Knowledge skills", cx))
         .child(
             div()
                 .h_flex()

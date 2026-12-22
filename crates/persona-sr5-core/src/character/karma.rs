@@ -5,15 +5,9 @@ impl Character {
     /// allowance; negative qualities give Karma back.
     pub fn karma_budget(&self, rules: &Rules) -> (i64, i64) {
         let karma = self.karma(rules);
-        let (budget, contact_rate) = match self.level_rules(rules) {
-            None => (
-                rules.point_buy.starting_karma,
-                rules.point_buy.contact_karma_per_charisma,
-            ),
-            Some(level) => (level.starting_karma, level.contact_karma_per_charisma),
-        };
-        let charisma = self.attributes.get(&Attribute::Charisma).copied();
-        let free_contacts = u32::from(charisma.unwrap_or(0)) * u32::from(contact_rate);
+        let budget = self
+            .level_rules(rules)
+            .map_or(rules.point_buy.starting_karma, |l| l.starting_karma);
         // ponytail: gear Karma joins the sum in stage 9.
         let spent = i64::from(
             karma.metatype
@@ -25,11 +19,23 @@ impl Character {
                 + karma.active_skills
                 + karma.specializations
                 + karma.knowledge
-                + karma.contacts.saturating_sub(free_contacts)
+                + karma
+                    .contacts
+                    .saturating_sub(self.free_contact_karma(rules))
                 + karma.positive_qualities,
         ) - i64::from(karma.negative_qualities)
             - i64::from(karma.swapped_spells);
         (spent, i64::from(budget))
+    }
+
+    /// Connection and Loyalty that Charisma pays for.
+    pub fn free_contact_karma(&self, rules: &Rules) -> u32 {
+        let rate = self
+            .level_rules(rules)
+            .map_or(rules.point_buy.contact_karma_per_charisma, |l| {
+                l.contact_karma_per_charisma
+            });
+        u32::from(self.natural(Attribute::Charisma)) * u32::from(rate)
     }
 
     /// Knapsack items for attribute points: option `p` puts `p` points on the
