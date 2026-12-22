@@ -35,9 +35,24 @@ fn adept_power_needs_one_cost() {
 
 #[test]
 fn adept_power_elements() {
-    let message = "`elements` goes with an `element` choice, and only there";
-    assert_power_error("cost = 1\nchoice = \"element\"", message);
-    assert_power_error("cost = 1\nelements = [\"fire\"]", message);
+    let message = "`toxic-elements` goes with an `element` choice";
+    assert_power_error("cost = 1\ntoxic-elements = true", message);
+}
+
+/// One `[[element]]` and its text are all a house-ruled element needs.
+#[test]
+fn added_element() {
+    let mut files = data();
+    append(&mut files, "elements.toml", "[[element]]\nid = \"sound\"\n");
+    append(
+        &mut files,
+        "lang/en/elements.toml",
+        "[sound]\nname = \"Sound\"\nsource = { book = \"sr5\" }\n",
+    );
+    let rules = Rules::from_files(files).unwrap();
+    let element = find(&rules.elements, "sound");
+    assert!(find(&rules.adept_powers, "elemental-strike").allows_element(element));
+    assert!(!find(&rules.adept_powers, "toxic-strike").allows_element(element));
 }
 
 #[test]

@@ -304,7 +304,7 @@ fn power_list(
                 .as_deref()
                 .map(|s| skill_label(rules, s, &pick.detail)))
             .or(pick.limit.map(|l| format!("{l:?}")))
-            .or(pick.element.map(|e| format!("{e:?}")))
+            .or(pick.element.as_deref().map(|e| name("elements", e)))
             .or(pick.detail.clone());
         // Book names like "Improved Ability (Skill)" name the choice; the pick fills it in.
         let power = name("adept-powers", &pick.id);
@@ -447,10 +447,18 @@ fn power_node(
                 }
             })
         }
-        Some(PowerChoice::Element) => enum_choices(&power.elements, |e| PowerPick {
-            element: Some(e),
-            ..base.clone()
-        }),
+        Some(PowerChoice::Element) => rules
+            .elements
+            .iter()
+            .filter(|e| power.allows_element(e) && allowed(rules, character, "elements", &e.id))
+            .map(|e| {
+                let pick = PowerPick {
+                    element: Some(e.id.clone()),
+                    ..base.clone()
+                };
+                (name("elements", &e.id), pick)
+            })
+            .collect(),
         // Ruling (user): an exotic skill is chosen from the character's
         // picks of it, so its detail matches exactly.
         Some(PowerChoice::Skill) => rules

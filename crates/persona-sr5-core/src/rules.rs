@@ -33,6 +33,7 @@ pub struct Rules {
     pub complex_forms: Vec<ComplexForm>,
     pub adept_powers: Vec<AdeptPower>,
     pub spirits: Vec<Spirit>,
+    pub elements: Vec<Element>,
     pub traditions: Vec<Tradition>,
     pub mentor_spirits: Vec<MentorSpirit>,
     pub point_buy: PointBuy,

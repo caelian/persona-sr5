@@ -157,21 +157,31 @@ impl Character {
                     Some(PowerChoice::Attribute) => "needs a Physical `attribute`",
                     Some(PowerChoice::Skill) => "needs a `skill`",
                     Some(PowerChoice::Limit) => "needs a `limit`",
-                    Some(PowerChoice::Element) => "needs an `element` the power allows",
+                    Some(PowerChoice::Element) => "needs an `element`",
                     Some(PowerChoice::Detail) => "needs a `detail`",
                 };
                 let physical = AttributeKind::Physical.attributes();
                 let bad_attribute = pick.attribute.is_some_and(|a| !physical.contains(&a));
-                let bad_element = pick.element.is_some_and(|e| !power.elements.contains(&e));
                 let blank = pick.skill.is_none()
                     && pick.detail.as_deref().is_some_and(|d| d.trim().is_empty());
-                let problem = if !only_wanted || bad_attribute || bad_element || blank {
+                let problem = if !only_wanted || bad_attribute || blank {
                     Some(message.to_owned())
                 } else {
                     let skill = pick.skill.as_deref();
-                    skill.and_then(|id| {
-                        power_skill_problem(rules, power, id, pick.detail.as_deref())
-                    })
+                    skill
+                        .and_then(|id| {
+                            power_skill_problem(rules, power, id, pick.detail.as_deref())
+                        })
+                        .or_else(|| {
+                            let id = pick.element.as_ref()?;
+                            match rules.elements.iter().find(|e| e.id == *id) {
+                                None => Some(format!("unknown element `{id}`")),
+                                Some(e) if !power.allows_element(e) => {
+                                    Some(format!("element `{id}` not allowed"))
+                                }
+                                Some(_) => None,
+                            }
+                        })
                 };
                 if let Some(problem) = problem {
                     errors.push(format!("{name}: {problem}"));
@@ -453,7 +463,7 @@ impl Character {
             }
         }
         let magic = self.magic.as_ref();
-        let picks: [(&str, &str, Vec<&String>); 13] = [
+        let picks: [(&str, &str, Vec<&String>); 14] = [
             ("metatypes", "metatype", vec![&self.metatype]),
             (
                 "magic-types",
@@ -533,6 +543,13 @@ impl Character {
                 "adept-powers",
                 "power",
                 magic.map_or(vec![], |m| m.powers.iter().map(|p| &p.id).collect()),
+            ),
+            (
+                "elements",
+                "element",
+                magic.map_or(vec![], |m| {
+                    m.powers.iter().filter_map(|p| p.element.as_ref()).collect()
+                }),
             ),
             (
                 "complex-forms",

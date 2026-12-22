@@ -38,7 +38,7 @@ pub(super) const POINT_BUY: &str = "build/point-buy.toml";
 pub(super) const CREATION: &str = "build/creation.toml";
 pub(super) const PRIORITY: &str = "build/priority.toml";
 
-const CATEGORIES: [&str; 16] = [
+const CATEGORIES: [&str; 17] = [
     "metatypes",
     "magic-types",
     "skill-groups",
@@ -51,6 +51,7 @@ const CATEGORIES: [&str; 16] = [
     "complex-forms",
     "adept-powers",
     "spirits",
+    "elements",
     "traditions",
     "mentor-spirits",
     "options",
@@ -113,6 +114,7 @@ impl Rules {
             ),
             adept_powers: list(&mut files, "adept-powers.toml", "adept-power", &mut errors),
             spirits: list(&mut files, "spirits.toml", "spirit", &mut errors),
+            elements: list(&mut files, "elements.toml", "element", &mut errors),
             traditions: list(&mut files, "traditions.toml", "tradition", &mut errors),
             mentor_spirits: list(&mut files, "mentor-spirits.toml", "mentor", &mut errors),
             point_buy: table(&mut files, POINT_BUY, &mut errors),
@@ -244,6 +246,7 @@ impl Rules {
             .iter()
             .map(|p| (("adept-powers", &*p.id), none()));
         let spirits = self.spirits.iter().map(|s| (("spirits", &*s.id), none()));
+        let elements = self.elements.iter().map(|e| (("elements", &*e.id), none()));
         let traditions = self
             .traditions
             .iter()
@@ -269,6 +272,7 @@ impl Rules {
             .chain(complex_forms)
             .chain(adept_powers)
             .chain(spirits)
+            .chain(elements)
             .chain(traditions)
             .chain(mentor_spirits)
             .chain(options)
@@ -369,9 +373,8 @@ impl Rules {
             if (power.choice == Some(PowerChoice::Skill)) == power.skills.is_empty() {
                 problems.push("`skills` goes with a `skill` choice, and only there".to_owned());
             }
-            if (power.choice == Some(PowerChoice::Element)) == power.elements.is_empty() {
-                problems
-                    .push("`elements` goes with an `element` choice, and only there".to_owned());
+            if power.toxic_elements && power.choice != Some(PowerChoice::Element) {
+                problems.push("`toxic-elements` goes with an `element` choice".to_owned());
             }
             for set in &power.skills {
                 if matches!(set, SkillSet::Group(SkillRef::Chosen)) {
@@ -896,6 +899,7 @@ has_id!(
     Ritual,
     ComplexForm,
     AdeptPower,
+    Element,
     Spirit,
     Tradition,
     MentorSpirit,

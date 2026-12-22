@@ -99,8 +99,8 @@ powers = ["# Adept powers (Core p.308-311, GRW p.308-311; Street Grimoire p.169-
           "# `cost` once, `per-level` for each level up to Magic (Core/GRW p.308), `levels` the\n"
           "# total for each level. `choice` is what the power is bought for (`attribute` = a\n"
           "# Physical attribute). `max-level` caps a `per-level` power below Magic, `requires`\n"
-          "# names a prerequisite power. `elements` are what an `element` choice may name;\n"
-          "# pollutant and radiation are for toxic adepts (SG p.170, SG-DE p.197), not checked yet."]
+          "# names a prerequisite power. An `element` choice is\n"
+          "# any of elements.toml, with `toxic-elements` only the toxic ones."]
 # Skills a `skill` choice may name (Core p.309 / GRW p.309-311).
 SKILLS = {
     "critical-strike": ('[{ skill = "unarmed-combat" }, { skill = "clubs" }, { skill = "blades" }, '
@@ -110,16 +110,6 @@ SKILLS = {
                          '{ category = "technical" }, { category = "vehicle" }]', None),
 }
 assert set(SKILLS) == {x[0] for x in P if x[4] == "skill"}
-
-# Elements an `element` choice may name. SG p.170 / SG-DE p.197: "most common" acid, cold,
-# electricity, fire; pollutant and radiation for toxic adepts; water from the elemental
-# damage sidebar (SG p.105 / SG-DE p.121). Shadow Spells p.17 / Schattenzauber p.18 lists
-# the same seven for [Element] Grenade.
-TOXIC = ["pollutant", "radiation"]
-ELEMENTS = dict.fromkeys(["elemental-body", "elemental-strike", "elemental-weapon"],
-                         ["acid", "cold", "electricity", "fire", "water"] + TOXIC)
-ELEMENTS["toxic-strike"] = TOXIC
-assert set(ELEMENTS) == {x[0] for x in P if x[4] == "element"}
 
 RULINGS = {
     "improved-ability": "# Ruling (user, 2026-12-20; book silent): may be bought again for another skill.\n"
@@ -232,8 +222,8 @@ for x in P:
         lines.append(f"skills = {skills}")
         if except_:
             lines.append(f"except = {except_}")
-    if x[0] in ELEMENTS:
-        lines.append(f"elements = [{', '.join(q(e) for e in ELEMENTS[x[0]])}]")
+    if x[0] == "toxic-strike":
+        lines.append("toxic-elements = true")
     effects = EFFECTS.get(x[0], [])
     if len(effects) == 1:
         lines.append(f"effects = [{effects[0]}]")

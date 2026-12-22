@@ -3,8 +3,8 @@
 # `cost` once, `per-level` for each level up to Magic (Core/GRW p.308), `levels` the
 # total for each level. `choice` is what the power is bought for (`attribute` = a
 # Physical attribute). `max-level` caps a `per-level` power below Magic, `requires`
-# names a prerequisite power. `elements` are what an `element` choice may name;
-# pollutant and radiation are for toxic adepts (SG p.170, SG-DE p.197), not checked yet.
+# names a prerequisite power. An `element` choice is
+# any of elements.toml, with `toxic-elements` only the toxic ones.
 
 [[adept-power]]
 id = "adrenaline-boost"
@@ -224,7 +224,6 @@ id = "elemental-body"
 cost = 1
 requires = { adept-power = "elemental-strike" }
 choice = "element"
-elements = ["acid", "cold", "electricity", "fire", "water", "pollutant", "radiation"]
 unmodelled = true
 
 [[adept-power]]
@@ -233,7 +232,6 @@ id = "elemental-strike"
 cost = 0.5
 requires = { adept-power = "killing-hands" }
 choice = "element"
-elements = ["acid", "cold", "electricity", "fire", "water", "pollutant", "radiation"]
 unmodelled = true
 
 [[adept-power]]
@@ -242,7 +240,6 @@ id = "elemental-weapon"
 # gear, stage 9.
 cost = 0.5
 choice = "element"
-elements = ["acid", "cold", "electricity", "fire", "water", "pollutant", "radiation"]
 unmodelled = true
 
 [[adept-power]]
@@ -406,7 +403,7 @@ id = "toxic-strike"
 cost = 0.5
 requires = { adept-power = "killing-hands" }
 choice = "element"
-elements = ["pollutant", "radiation"]
+toxic-elements = true
 unmodelled = true
 
 [[adept-power]]

@@ -468,7 +468,11 @@ fn check_power_picks() {
         (r#"{ id = "elemental-strike" }"#, "needs an `element`"),
         (
             r#"{ id = "toxic-strike", element = "fire" }"#,
-            "needs an `element`",
+            "element `fire` not allowed",
+        ),
+        (
+            r#"{ id = "elemental-strike", element = "sound" }"#,
+            "unknown element `sound`",
         ),
         (
             r#"{ id = "astral-perception", level = 1 }"#,

@@ -1,0 +1,28 @@
+# Elemental damage types (Core p.170-171, GRW p.173-175; SG p.105 / SG-DE p.121). Shadow
+# Spells p.17 / Schattenzauber p.18 list the same seven. SG p.170 calls
+# acid, cold, electricity and fire "the most common" for adept powers, so water counts too.
+# `toxic`: for toxic adepts (SG p.170 / SG-DE p.197), not checked yet.
+# A house-ruled element is one more entry here plus its text in `lang/en/elements.toml`.
+
+[[element]]
+id = "acid"
+
+[[element]]
+id = "cold"
+
+[[element]]
+id = "electricity"
+
+[[element]]
+id = "fire"
+
+[[element]]
+id = "water"
+
+[[element]]
+id = "pollutant"
+toxic = true
+
+[[element]]
+id = "radiation"
+toxic = true

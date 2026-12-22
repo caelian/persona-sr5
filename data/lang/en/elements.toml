@@ -1,0 +1,27 @@
+[acid]
+name = "Acid"
+source = { book = "sr5", page = 170 }
+
+[cold]
+name = "Cold"
+source = { book = "sr5", page = 170 }
+
+[electricity]
+name = "Electricity"
+source = { book = "sr5", page = 170 }
+
+[fire]
+name = "Fire"
+source = { book = "sr5", page = 171 }
+
+[water]
+name = "Water"
+source = { book = "sg", page = 105 }
+
+[pollutant]
+name = "Pollutant"
+source = { book = "sg", page = 105 }
+
+[radiation]
+name = "Radiation"
+source = { book = "sg", page = 105 }

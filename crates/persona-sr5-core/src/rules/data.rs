@@ -87,6 +87,16 @@ pub struct Spirit {
     pub possession: bool,
 }
 
+/// A type of elemental damage, Core p.170-171, GRW p.173-175; more in SG p.105.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Element {
+    pub id: String,
+    /// For toxic adepts (SG p.170); not checked yet, as no pick says who is one.
+    #[serde(default)]
+    pub toxic: bool,
+}
+
 /// SR5 p.279-280, GRW p.277-278; more in SG p.41-53 and FA p.61-94.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -387,9 +397,9 @@ pub struct AdeptPower {
     pub skills: Vec<SkillSet>,
     #[serde(default)]
     pub except: Vec<String>,
-    /// For an `element` choice: the elements it may name.
+    /// An `element` choice names toxic elements only (SG p.176).
     #[serde(default)]
-    pub elements: Vec<Element>,
+    pub toxic_elements: bool,
     /// `chosen` refers to the pick's `skill` or `limit`.
     #[serde(default)]
     pub effects: Vec<Effect>,
@@ -399,6 +409,10 @@ pub struct AdeptPower {
 }
 
 impl AdeptPower {
+    pub fn allows_element(&self, element: &Element) -> bool {
+        element.toxic || !self.toxic_elements
+    }
+
     /// The highest level the power takes: its level table or `max-level`.
     pub fn level_cap(&self) -> Option<u8> {
         u8::try_from(self.levels.len())
@@ -419,21 +433,6 @@ pub enum PowerChoice {
     Element,
     /// Free text, e.g. a sense.
     Detail,
-}
-
-/// Elemental damage: Core p.170-171, GRW p.173-175; water and the toxic
-/// pollutant and radiation SG p.105, SG-DE p.121. All seven are listed in Shadow
-/// Spells p.17, Schattenzauber p.18.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
-#[serde(rename_all = "kebab-case")]
-pub enum Element {
-    Acid,
-    Cold,
-    Electricity,
-    Fire,
-    Water,
-    Pollutant,
-    Radiation,
 }
 
 #[derive(Debug, Deserialize)]

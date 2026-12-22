@@ -1,0 +1,27 @@
+[acid]
+name = "Säure"
+source = { book = "grw", page = 175 }
+
+[cold]
+name = "Kälte"
+source = { book = "grw", page = 175 }
+
+[electricity]
+name = "Elektrizität"
+source = { book = "grw", page = 173 }
+
+[fire]
+name = "Feuer"
+source = { book = "grw", page = 174 }
+
+[water]
+name = "Wasser"
+source = { book = "sg-de", page = 121 }
+
+[pollutant]
+name = "Verschmutzung"
+source = { book = "sg-de", page = 121 }
+
+[radiation]
+name = "Strahlung"
+source = { book = "sg-de", page = 121 }

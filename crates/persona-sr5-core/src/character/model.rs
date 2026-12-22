@@ -152,7 +152,7 @@ pub struct PowerPick {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub limit: Option<Limit>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub element: Option<Element>,
+    pub element: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
     /// Free from the mentor's adept advantage: costs no Power Points, stacks
