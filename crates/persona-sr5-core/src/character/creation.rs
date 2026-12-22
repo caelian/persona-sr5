@@ -171,11 +171,7 @@ impl Character {
             let Some(quality) = rules.qualities.iter().find(|q| q.id == pick.id) else {
                 continue;
             };
-            if quality
-                .requires
-                .as_ref()
-                .is_some_and(|r| !self.meets(rules, r))
-            {
+            if !self.meets_requires(rules, quality.requires.as_ref()) {
                 errors.push(format!("quality `{}`: requirements not met", pick.id));
             }
             if let (Some(min), Some(key)) = (quality.skill_min, pick.skill_key())
@@ -184,11 +180,24 @@ impl Character {
                 errors.push(format!("quality `{}`: skill rated below {min}", pick.id));
             }
         }
-        for pick in self.magic.iter().flat_map(|m| &m.rituals) {
-            if let Some(ritual) = rules.rituals.iter().find(|r| r.id == pick.id)
-                && !self.may_learn_ritual(rules, ritual)
-            {
-                errors.push(format!("ritual `{}`: requirements not met", pick.id));
+        let magic = self.magic.as_ref();
+        let powers = magic
+            .into_iter()
+            .flat_map(|m| &m.powers)
+            .filter_map(|pick| {
+                let power = rules.adept_powers.iter().find(|p| p.id == pick.id)?;
+                Some(("power", &power.id, &power.requires))
+            });
+        let rituals = magic
+            .into_iter()
+            .flat_map(|m| &m.rituals)
+            .filter_map(|pick| {
+                let ritual = rules.rituals.iter().find(|r| r.id == pick.id)?;
+                Some(("ritual", &ritual.id, &ritual.requires))
+            });
+        for (kind, id, requires) in powers.chain(rituals) {
+            if !self.meets_requires(rules, requires.as_ref()) {
+                errors.push(format!("{kind} `{id}`: requirements not met"));
             }
         }
 
@@ -198,7 +207,7 @@ impl Character {
             .magic
             .as_ref()
             .map_or("mundanes".to_owned(), |m| m.kind.clone());
-        let unavailable = |s: &Skill| !self.meets_requires(rules, s);
+        let unavailable = |s: &Skill| !self.meets_requires(rules, s.requires.as_ref());
         for pick in self.skills.iter().filter(|p| p.rating > 0) {
             let Some(s) = rules.skills.iter().find(|s| s.id == pick.id) else {
                 continue;
@@ -342,6 +351,17 @@ impl Character {
                         "power `{}`: level {level}, at most Magic {magic_rating}",
                         pick.id
                     ));
+                }
+                // `check` already reports a single pick over the cap; only stacked ones add up here.
+                if let Some(max) = rules
+                    .adept_powers
+                    .iter()
+                    .find(|p| p.id == pick.id)
+                    .and_then(|p| p.max_level)
+                    && level > max
+                    && level > pick.level.unwrap_or(0)
+                {
+                    errors.push(format!("power `{}`: level {level}, at most {max}", pick.id));
                 }
                 if let Some((id, rating, max)) = self.improved_ability_max(rules, pick)
                     && level > max

@@ -357,6 +357,7 @@ fn power_list(
     let powers = rules
         .adept_powers
         .iter()
+        .filter(|power| character.meets_requires(rules, power.requires.as_ref()))
         .filter_map(|power| {
             let base = PowerPick {
                 id: power.id.clone(),
@@ -753,7 +754,7 @@ fn ritual_list(
         .rituals
         .iter()
         .filter(|r| available && allowed(rules, character, "rituals", &r.id))
-        .filter(|r| character.may_learn_ritual(rules, r))
+        .filter(|r| character.meets_requires(rules, r.requires.as_ref()))
         .filter_map(|r| {
             let known = |_, detail: Option<&str>| {
                 learned

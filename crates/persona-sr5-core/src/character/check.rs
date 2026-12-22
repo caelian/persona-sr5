@@ -128,13 +128,15 @@ impl Character {
                 {
                     errors.push(format!("{name}: listed twice"));
                 }
-                match (pick.level, power.cost.is_some(), power.levels.len()) {
+                match (pick.level, power.cost.is_some(), power.level_cap()) {
                     (None, true, _) => {}
                     (Some(_), true, _) => errors.push(format!("{name}: takes no level")),
-                    (Some(level), false, 0) if level > 0 => {}
-                    (Some(level), false, n) if (1..=n).contains(&usize::from(level)) => {}
-                    (_, false, 0) => errors.push(format!("{name}: needs a level")),
-                    (_, false, n) => errors.push(format!("{name}: needs a level from 1 to {n}")),
+                    (Some(level), false, None) if level > 0 => {}
+                    (Some(level), false, Some(n)) if (1..=n).contains(&level) => {}
+                    (_, false, None) => errors.push(format!("{name}: needs a level")),
+                    (_, false, Some(n)) => {
+                        errors.push(format!("{name}: needs a level from 1 to {n}"))
+                    }
                 }
                 let given = [
                     (PowerChoice::Attribute, pick.attribute.is_some()),

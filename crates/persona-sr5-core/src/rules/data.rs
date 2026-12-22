@@ -377,6 +377,10 @@ pub struct AdeptPower {
     /// Total cost of each level.
     #[serde(default)]
     pub levels: Vec<f64>,
+    /// A `per-level` power's cap below Magic, e.g. max 3 (SG p.169).
+    pub max_level: Option<u8>,
+    /// Who may take the power, e.g. a prerequisite power (SG p.169); absent = every adept.
+    pub requires: Option<Requirement>,
     pub choice: Option<PowerChoice>,
     /// For a `skill` choice: the skills it may name, minus `except`.
     #[serde(default)]
@@ -389,6 +393,16 @@ pub struct AdeptPower {
     /// Has rules effects the data does not express yet.
     #[serde(default)]
     pub unmodelled: bool,
+}
+
+impl AdeptPower {
+    /// The highest level the power takes: its level table or `max-level`.
+    pub fn level_cap(&self) -> Option<u8> {
+        u8::try_from(self.levels.len())
+            .ok()
+            .filter(|&n| n > 0)
+            .or(self.max_level)
+    }
 }
 
 /// What an adept power is bought for.

@@ -33,17 +33,14 @@ impl Character {
     /// Whether the character may have the skill: its `requires` and no quality
     /// forbidding it.
     pub fn skill_available(&self, rules: &Rules, skill: &Skill) -> bool {
-        self.meets_requires(rules, skill) && self.forbidden_by(rules, skill).is_none()
+        self.meets_requires(rules, skill.requires.as_ref())
+            && self.forbidden_by(rules, skill).is_none()
     }
 
     /// `skill_available` by id; false for an unknown id.
     pub fn skill_id_available(&self, rules: &Rules, id: &str) -> bool {
         let skill = rules.skills.iter().find(|s| s.id == id);
         skill.is_some_and(|s| self.skill_available(rules, s))
-    }
-
-    pub(super) fn meets_requires(&self, rules: &Rules, skill: &Skill) -> bool {
-        skill.requires.as_ref().is_none_or(|r| self.meets(rules, r))
     }
 
     /// The quality with an effect `hit` is true for.

@@ -357,6 +357,15 @@ impl Rules {
             {
                 problems.push("costs are positive multiples of 0.25 Power Points".to_owned());
             }
+            if power
+                .max_level
+                .is_some_and(|max| max == 0 || power.per_level.is_none())
+            {
+                problems.push("`max-level` is at least 1 and goes with `per-level`".to_owned());
+            }
+            if let Some(requires) = &power.requires {
+                requirement_problems(requires, &index, &mut problems);
+            }
             if (power.choice == Some(PowerChoice::Skill)) == power.skills.is_empty() {
                 problems.push("`skills` goes with a `skill` choice, and only there".to_owned());
             }

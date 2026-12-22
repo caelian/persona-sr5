@@ -9,9 +9,9 @@ use serde::{Deserialize, Serialize};
 use crate::rules::{
     AdeptPower, Amount, Attribute, AttributeKind, AttributeRef, Effect, LevelRules, Limit,
     LimitRef, MagicOption, MatrixAttribute, MentorPower, MentorSpirit, PoolTarget, PowerChoice,
-    QualityKind, Requirement, Ritual, Rules, Skill, SkillRef, SkillSet, SpellCategory,
-    SpellVersion, Stat, Test, Tradition, chooses_group, chooses_limit, chooses_matrix_action,
-    chooses_skill, chooses_spirit,
+    QualityKind, Requirement, Rules, Skill, SkillRef, SkillSet, SpellCategory, SpellVersion, Stat,
+    Test, Tradition, chooses_group, chooses_limit, chooses_matrix_action, chooses_skill,
+    chooses_spirit,
 };
 
 mod check;
@@ -97,6 +97,11 @@ impl Character {
         } else {
             Err(errors)
         }
+    }
+
+    /// Whether an entry's `requires` holds; absent = always.
+    pub fn meets_requires(&self, rules: &Rules, requires: Option<&Requirement>) -> bool {
+        requires.is_none_or(|r| self.meets(rules, r))
     }
 
     /// Only picked qualities count; no requirement names a granted one yet.

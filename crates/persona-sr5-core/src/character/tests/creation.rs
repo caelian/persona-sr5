@@ -695,6 +695,56 @@ fn power_level_max() {
 }
 
 #[test]
+fn power_cap_and_requires() {
+    let mut rules = rules();
+    // Stand-ins until the SG powers (max 3, prerequisite powers) are in the data.
+    for power in &mut rules.adept_powers {
+        match power.id.as_str() {
+            "danger-sense" => power.max_level = Some(2),
+            "combat-sense" => {
+                power.requires = Some(Requirement::AdeptPower("killing-hands".to_owned()))
+            }
+            _ => {}
+        }
+    }
+    let adept = |powers: &str| {
+        let magic = format!("type = \"adept\"\npower = [{powers}]");
+        Character::from_toml(&magical(BRICK, &magic, "magic = 4\n")).unwrap()
+    };
+    let errors = |c: &Character| {
+        let r = c.creation_report(&rules);
+        let mut e: Vec<_> = c.check(&rules).into_iter().chain(r.errors).collect();
+        e.retain(|e| e.contains("power `"));
+        e
+    };
+    let danger = adept(r#"{ id = "danger-sense", level = 1 }"#);
+    assert_eq!(
+        danger.power_level_max(&rules, &danger.magic.as_ref().unwrap().powers[0]),
+        2
+    );
+    assert_eq!(
+        errors(&adept(r#"{ id = "danger-sense", level = 3 }"#)),
+        ["power `danger-sense`: needs a level from 1 to 2"]
+    );
+    // Stacked picks (free mentor + bought, ruling Q8) are capped together; creation
+    // alone sums them, so `check`'s "listed twice" for two bought ones stays out.
+    let stacked =
+        adept(r#"{ id = "danger-sense", level = 1 }, { id = "danger-sense", level = 2 }"#);
+    let creation = stacked.creation_report(&rules).errors;
+    assert!(
+        creation.contains(&"power `danger-sense`: level 3, at most 2".to_owned()),
+        "{creation:?}"
+    );
+    let combat = r#"{ id = "combat-sense", level = 1 }"#;
+    assert_eq!(
+        errors(&adept(combat)),
+        ["power `combat-sense`: requirements not met"]
+    );
+    let with_hands = adept(&format!(r#"{combat}, {{ id = "killing-hands" }}"#));
+    assert_eq!(errors(&with_hands), Vec::<String>::new());
+}
+
+#[test]
 fn creation_spells() {
     let rules = rules();
     // Magician at B: Magic 4, 7 free spells, at most 8 (Magic x 2).

@@ -16,6 +16,18 @@ fn adept_power_needs_one_cost() {
             "levels = [1, 0]\n",
             "costs are positive multiples of 0.25 Power Points",
         ),
+        (
+            "cost = 1\nmax-level = 2\n",
+            "`max-level` is at least 1 and goes with `per-level`",
+        ),
+        (
+            "per-level = 1\nmax-level = 0\n",
+            "`max-level` is at least 1 and goes with `per-level`",
+        ),
+        (
+            "cost = 1\nrequires = { adept-power = \"nope\" }\n",
+            "`nope` not found in adept-powers",
+        ),
     ] {
         assert_power_error(cost, message);
     }

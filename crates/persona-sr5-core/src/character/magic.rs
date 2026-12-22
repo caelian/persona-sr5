@@ -28,14 +28,6 @@ impl Character {
         })
     }
 
-    /// Whether the ritual's `requires` holds, e.g. Adept rituals (SG-DE p.142).
-    pub fn may_learn_ritual(&self, rules: &Rules, ritual: &Ritual) -> bool {
-        ritual
-            .requires
-            .as_ref()
-            .is_none_or(|r| self.meets(rules, r))
-    }
-
     /// Free formulae from the magic option, and the creation cap of Magic x 2,
     /// free ones included (ruling A4).
     pub fn formula_limits(&self, rules: &Rules) -> (usize, usize) {
@@ -96,7 +88,7 @@ impl Character {
     }
 
     /// The highest level a power pick may take: Magic, the power's level table
-    /// if it has one, and for Improved Ability the skill's cap, less the levels
+    /// or `max-level` if it has one, and for Improved Ability the skill's cap, less the levels
     /// of the other picks it stacks with (ruling Q8); at least 1.
     pub fn power_level_max(&self, rules: &Rules, pick: &PowerPick) -> u8 {
         let others = self
@@ -107,8 +99,7 @@ impl Character {
             .adept_powers
             .iter()
             .find(|p| p.id == pick.id)
-            .and_then(|p| u8::try_from(p.levels.len()).ok())
-            .filter(|&n| n > 0)
+            .and_then(AdeptPower::level_cap)
             .unwrap_or(u8::MAX);
         let ability = self
             .improved_ability_max(rules, pick)
