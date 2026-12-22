@@ -387,6 +387,9 @@ pub struct AdeptPower {
     pub skills: Vec<SkillSet>,
     #[serde(default)]
     pub except: Vec<String>,
+    /// For an `element` choice: the elements it may name.
+    #[serde(default)]
+    pub elements: Vec<Element>,
     /// `chosen` refers to the pick's `skill` or `limit`.
     #[serde(default)]
     pub effects: Vec<Effect>,
@@ -413,8 +416,24 @@ pub enum PowerChoice {
     Attribute,
     Skill,
     Limit,
+    Element,
     /// Free text, e.g. a sense.
     Detail,
+}
+
+/// Elemental damage: Core p.170-171, GRW p.173-175; water and the toxic
+/// pollutant and radiation SG p.105, SG-DE p.121. All seven are listed in Shadow
+/// Spells p.17, Schattenzauber p.18.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Element {
+    Acid,
+    Cold,
+    Electricity,
+    Fire,
+    Water,
+    Pollutant,
+    Radiation,
 }
 
 #[derive(Debug, Deserialize)]

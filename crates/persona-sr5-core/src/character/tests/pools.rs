@@ -43,6 +43,15 @@ fn power_effects() {
 }
 
 #[test]
+fn power_threshold_per_level() {
+    let rules = rules();
+    let magic = "type = \"adept\"\npower = [{ id = \"flexibility\", level = 2 }]";
+    let brick = Character::from_toml(&magical(BRICK, magic, "magic = 6\n")).unwrap();
+    let pool = brick.dice_pool(&rules, "escape-artist", None).unwrap();
+    assert_eq!(pool.threshold, [(None, -2)]);
+}
+
+#[test]
 fn augmented_attributes() {
     let rules = rules();
     let adept = |body_level: u8| {

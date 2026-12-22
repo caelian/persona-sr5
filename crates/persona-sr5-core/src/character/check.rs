@@ -142,6 +142,7 @@ impl Character {
                     (PowerChoice::Attribute, pick.attribute.is_some()),
                     (PowerChoice::Skill, pick.skill.is_some()),
                     (PowerChoice::Limit, pick.limit.is_some()),
+                    (PowerChoice::Element, pick.element.is_some()),
                     (
                         PowerChoice::Detail,
                         pick.detail.is_some() && pick.skill.is_none(),
@@ -156,13 +157,15 @@ impl Character {
                     Some(PowerChoice::Attribute) => "needs a Physical `attribute`",
                     Some(PowerChoice::Skill) => "needs a `skill`",
                     Some(PowerChoice::Limit) => "needs a `limit`",
+                    Some(PowerChoice::Element) => "needs an `element` the power allows",
                     Some(PowerChoice::Detail) => "needs a `detail`",
                 };
                 let physical = AttributeKind::Physical.attributes();
                 let bad_attribute = pick.attribute.is_some_and(|a| !physical.contains(&a));
+                let bad_element = pick.element.is_some_and(|e| !power.elements.contains(&e));
                 let blank = pick.skill.is_none()
                     && pick.detail.as_deref().is_some_and(|d| d.trim().is_empty());
-                let problem = if !only_wanted || bad_attribute || blank {
+                let problem = if !only_wanted || bad_attribute || bad_element || blank {
                     Some(message.to_owned())
                 } else {
                     let skill = pick.skill.as_deref();

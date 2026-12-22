@@ -22,6 +22,14 @@ source = { book = "sr5", page = 72 }
 name = "Anchored rituals"
 source = { book = "sr5", page = 322 }
 
+[attacking-after-a-block]
+name = "Next melee attack after a successful Block, nothing else in between (Interrupt Action, -5 Initiative Score; also + net hits of the Block)"
+source = { book = "sg", page = 170 }
+
+[attacking-after-a-parry]
+name = "Next melee attack after a successful Parry, nothing else in between (Interrupt Action, -5 Initiative Score; also + net hits of the Parry)"
+source = { book = "sg", page = 174 }
+
 [broken-promise]
 name = "All actions until you make good on a broken promise"
 source = { book = "sr5", page = 322 }
@@ -34,6 +42,10 @@ source = { book = "fa", page = 61 }
 name = "Chase tests to catch up or break away on your Home Ground"
 source = { book = "sr5", page = 75 }
 
+[climbing]
+name = "Climbing tests (Hang Time also: cling to a surface for 5 minutes per level, not in armor 13+)"
+source = { book = "sg", page = 171 }
+
 [dishonourable-act]
 name = "All actions until you atone for acting dishonorably or without courtesy"
 source = { book = "sr5", page = 324 }
@@ -42,6 +54,14 @@ source = { book = "sr5", page = 324 }
 name = "Avoiding detection or pursuit on your Home Ground"
 source = { book = "sr5", page = 75 }
 
+[face-sculpted]
+name = "Disguise tests with the sculpted face (Complex Action, up to Magic hours)"
+source = { book = "sg", page = 171 }
+
+[fighting-in-poor-visibility]
+name = "Fighting blind or in poor visibility: offsets 1 die of the visibility penalty"
+source = { book = "sg", page = 169 }
+
 [finding-a-hideout]
 name = "Intuition + street knowledge to find a place to hole up fast"
 source = { book = "sr5", page = 75 }
@@ -49,6 +69,10 @@ source = { book = "sr5", page = 75 }
 [first-meeting]
 name = "Social tests at the first meeting in a new environment, group or job"
 source = { book = "sr5", page = 74 }
+
+[fooling-biometric-scanners]
+name = "Fooling a biometric scanner with copied finger, palm or retina prints (1 minute of contact per copy level, lasts Magic minutes)"
+source = { book = "sg-de", page = 201 }
 
 [forgoing-a-prank]
 name = "Not exploiting someone's misfortune or pulling a clever trick or prank"
@@ -94,6 +118,10 @@ source = { book = "sr5", page = 75 }
 name = "In withdrawal: Mental-attribute tests (psychological) or Physical-attribute tests (physiological)"
 source = { book = "sr5", page = 77 }
 
+[initiating-opposed-social-test]
+name = "Opposed Social skill tests you initiate"
+source = { book = "sg", page = 169 }
+
 [jumping]
 name = "Gymnastics tests to jump (Light Body also: Agility + level for jump distance, fall height - level in meters)"
 source = { book = "sr5", page = 310 }
@@ -106,9 +134,17 @@ source = { book = "sr5", page = 75 }
 name = "Leaving someone behind, betraying comrades or letting another sacrifice themselves for you"
 source = { book = "sr5", page = 321 }
 
+[living-focus-sustaining]
+name = "All actions while sustaining a spell as a Living Focus (Force up to Magic)"
+source = { book = "sg", page = 185 }
+
 [mentor-or-local-spell]
 name = "Casting spells related to your mentor spirit or the local environment"
 source = { book = "fa", page = 74 }
+
+[opposed-social-test]
+name = "Opposed tests with Social skills, whether you act or resist"
+source = { book = "sg", page = 170 }
 
 [parrying-slow-projectiles]
 name = "Defending against slow projectiles like arrows, thrown knives, grenades or shuriken (Interrupt Action, -5 Initiative Score, one empty hand)"
@@ -118,6 +154,18 @@ source = { book = "sr5", page = 310 }
 name = "Taking Physical damage in combat: berserk for 3 turns - 1 per hit (wound modifiers apply)"
 source = { book = "sr5", page = 321 }
 
+[playing-by-finger]
+name = "Performance with an instrument played with the fingers"
+source = { book = "sg", page = 173 }
+
+[quick-drawing]
+name = "Quick-drawing a holstered or slung weapon (Rapid Draw: Free Action)"
+source = { book = "sg", page = 173 }
+
+[recognising-patterns]
+name = "Tests to recognize patterns, analyze evidence, observe or solve puzzles and logical problems (Technical skills only to identify something)"
+source = { book = "sg", page = 169 }
+
 [refusing-help]
 name = "Refusing someone who sincerely asks for help"
 source = { book = "sr5", page = 322 }
@@ -126,9 +174,17 @@ source = { book = "sr5", page = 322 }
 name = "Not pursuing a vice or indulgence when it is available"
 source = { book = "sr5", page = 323 }
 
+[resisting-detection-spells]
+name = "Resisting Detection spells"
+source = { book = "sg", page = 169 }
+
 [resisting-emotion-reading]
 name = "Resisting Social tests and tests to read your emotions like Judge Intentions, assensing or truthfulness tests"
 source = { book = "sr5", page = 310 }
+
+[resisting-extreme-temperatures]
+name = "Resisting damage from extreme temperatures, also elemental fire and cold"
+source = { book = "sg", page = 175 }
 
 [resisting-fear]
 name = "Resisting fear and intimidation"
@@ -154,9 +210,17 @@ source = { book = "sr5", page = 76 }
 name = "Resistance tests against spells, spell rituals, alchemical preparations or the Innate Spell critter power"
 source = { book = "sr5", page = 311 }
 
+[resisting-subdual]
+name = "Opposed tests against being subdued in unarmed combat"
+source = { book = "sg", page = 171 }
+
 [retreating-from-a-fight]
 name = "Retreating from a fight"
 source = { book = "sr5", page = 324 }
+
+[skating]
+name = "Acrobatic moves and defensive Interrupt Actions while using Skate"
+source = { book = "sg", page = 174 }
 
 [standing-in-combat]
 name = "Not fleeing or seeking cover at once in a combat situation"
@@ -166,6 +230,10 @@ source = { book = "sr5", page = 323 }
 name = "Start of combat; on a failure no attack that would incapacitate the target, until you take Physical damage"
 source = { book = "sr5", page = 321 }
 
+[throwing-non-explosives]
+name = "Ranged attacks with non-explosive throwing weapons"
+source = { book = "sg", page = 172 }
+
 [unsteady-hands-episode]
 name = "During an Unsteady Hands episode"
 source = { book = "sr5", page = 87 }
@@ -173,6 +241,10 @@ source = { book = "sr5", page = 87 }
 [using-ar-vr-simsense]
 name = "Tests when interacting with AR, VR or simsense"
 source = { book = "sr5", page = 83 }
+
+[using-small-tools]
+name = "Tests using small tools or items with the hands (gamemaster's discretion; Nimble Fingers also: Change Gun Mode, Insert Clip, Remove Clip and Use Simple Device are Free Actions)"
+source = { book = "sg", page = 173 }
 
 [ward-badly-injured]
 name = "Someone under your care is badly injured: berserk for 3 turns - 1 per hit (wound modifiers apply)"

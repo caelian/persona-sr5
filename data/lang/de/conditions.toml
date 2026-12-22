@@ -22,6 +22,14 @@ source = { book = "grw", page = 83 }
 name = "Verankerte Rituale"
 source = { book = "grw", page = 320 }
 
+[attacking-after-a-block]
+name = "Nächster Nahkampfangriff nach erfolgreichem Blocken, ohne andere Handlung dazwischen (Unterbrechungshandlung, Initiativeergebnis -5; außerdem + Nettoerfolge beim Blocken)"
+source = { book = "sg-de", page = 199 }
+
+[attacking-after-a-parry]
+name = "Nächster Nahkampfangriff nach erfolgreichem Parieren, ohne andere Handlung dazwischen (Unterbrechungshandlung, Initiativeergebnis -5; außerdem + Nettoerfolge beim Parieren)"
+source = { book = "sg-de", page = 204 }
+
 [broken-promise]
 name = "Alle Handlungen, bis ein gebrochenes Versprechen wiedergutgemacht ist"
 source = { book = "grw", page = 321 }
@@ -34,6 +42,10 @@ source = { book = "vk", page = 74 }
 name = "Proben zum Aufholen oder Abhängen auf dem Vertrauten Terrain"
 source = { book = "grw", page = 87 }
 
+[climbing]
+name = "Kletterproben (Fester Halt außerdem: 5 Minuten pro Stufe an einer Oberfläche haften, nicht mit Panzerung ab 13)"
+source = { book = "sg-de", page = 198 }
+
 [dishonourable-act]
 name = "Alle Handlungen, bis für ehrloses oder unhöfliches Verhalten gebüßt ist"
 source = { book = "grw", page = 323 }
@@ -42,6 +54,14 @@ source = { book = "grw", page = 323 }
 name = "Einer Entdeckung und Verfolgung auf dem Vertrauten Terrain entgehen"
 source = { book = "grw", page = 87 }
 
+[face-sculpted]
+name = "Verkleidenproben mit dem verformten Gesicht (Komplexe Handlung, bis zu Magie Stunden)"
+source = { book = "sg-de", page = 200 }
+
+[fighting-in-poor-visibility]
+name = "Kampf ohne oder bei schlechter Sicht: gleicht 1 Würfel des Sichtmalus aus"
+source = { book = "sg-de", page = 196 }
+
 [finding-a-hideout]
 name = "Intuition + Straßenwissen, um schnell einen sicheren Ort zu finden"
 source = { book = "grw", page = 87 }
@@ -49,6 +69,10 @@ source = { book = "grw", page = 87 }
 [first-meeting]
 name = "Soziale Proben beim ersten Zusammentreffen in einer neuen sozialen Umgebung"
 source = { book = "grw", page = 86 }
+
+[fooling-biometric-scanners]
+name = "Einen biometrischen Scanner mit kopierten Finger-, Handabdrücken oder Retina-Mustern täuschen (1 Minute Kontakt pro Stufe der Kopie, hält Magie Minuten)"
+source = { book = "sg-de", page = 201 }
 
 [forgoing-a-prank]
 name = "Das Unglück anderer nicht ausnutzen oder sich einen Trick oder Scherz verkneifen"
@@ -94,6 +118,10 @@ source = { book = "grw", page = 87 }
 name = "Auf Entzug: Proben mit Geistigen (psychische) bzw. Körperlichen Attributen (körperliche Abhängigkeit)"
 source = { book = "grw", page = 88 }
 
+[initiating-opposed-social-test]
+name = "Vergleichende Proben auf Soziale Fertigkeiten, die man selbst initiiert"
+source = { book = "sg-de", page = 199 }
+
 [jumping]
 name = "Akrobatikproben beim Springen (Leichter Körper außerdem: Geschicklichkeit + Stufe für die Sprungdistanz, Fallhöhe - Stufe in Metern)"
 source = { book = "grw", page = 310 }
@@ -106,9 +134,17 @@ source = { book = "grw", page = 86 }
 name = "Jemanden im Stich lassen, Freunde verraten oder zulassen, dass sich jemand opfert"
 source = { book = "grw", page = 321 }
 
+[living-focus-sustaining]
+name = "Alle Handlungen, während man als Lebender Fokus einen Zauber aufrechterhält (Kraftstufe höchstens Magie)"
+source = { book = "sg-de", page = 202 }
+
 [mentor-or-local-spell]
 name = "Zauber wirken, die mit dem Schutzgeist übereinstimmen oder zur Umgebung passen"
 source = { book = "vk", page = 72 }
+
+[opposed-social-test]
+name = "Vergleichende Proben mit Sozialen Fertigkeiten, aktiv oder beim Widerstehen"
+source = { book = "sg-de", page = 201 }
 
 [parrying-slow-projectiles]
 name = "Verteidigung gegen langsame Projektile wie Granaten, Pfeile, Wurfmesser oder Shuriken (Unterbrechungshandlung, Initiativeergebnis -5, eine freie Hand)"
@@ -118,6 +154,18 @@ source = { book = "grw", page = 309 }
 name = "Körperlicher Schaden im Kampf: Berserker für 3 Runden - 1 pro Erfolg (mit Verletzungsmodifikatoren)"
 source = { book = "grw", page = 320 }
 
+[playing-by-finger]
+name = "Vorführung mit einem Instrument, das mit den Fingern gespielt wird"
+source = { book = "sg-de", page = 200 }
+
+[quick-drawing]
+name = "Schnellziehen einer Waffe aus Holster oder Tragegurt (Kraft Schnellziehen: Freie Handlung)"
+source = { book = "sg-de", page = 204 }
+
+[recognising-patterns]
+name = "Proben zum Erkennen von Mustern, Analysieren von Beweisen, zur Observation und zum Lösen von Rätseln oder logischen Problemen (Technische Fertigkeiten nur zur Identifikation)"
+source = { book = "sg-de", page = 195 }
+
 [refusing-help]
 name = "Eine eindringliche Bitte um Hilfe verweigern"
 source = { book = "grw", page = 321 }
@@ -126,9 +174,17 @@ source = { book = "grw", page = 321 }
 name = "Einem Laster oder einer Neigung nicht bei erster Gelegenheit nachgeben"
 source = { book = "grw", page = 323 }
 
+[resisting-detection-spells]
+name = "Widerstand gegen Wahrnehmungszauber"
+source = { book = "sg-de", page = 203 }
+
 [resisting-emotion-reading]
 name = "Widerstand gegen Soziale Proben und Proben, die Emotionen lesen, wie Menschenkenntnis oder Askennen"
 source = { book = "grw", page = 310 }
+
+[resisting-extreme-temperatures]
+name = "Widerstand gegen Schaden durch extreme Temperaturen, auch durch Feuer und Kälte als Elementareffekt"
+source = { book = "sg-de", page = 205 }
 
 [resisting-fear]
 name = "Widerstand gegen Angst und Einschüchterung"
@@ -154,9 +210,17 @@ source = { book = "grw", page = 85 }
 name = "Widerstandsproben gegen Zauber, Alchemische Erzeugnisse, Zauberrituale oder die Critterkraft Natürlicher Zauberspruch"
 source = { book = "grw", page = 310 }
 
+[resisting-subdual]
+name = "Vergleichende Proben gegen das Festhalten im Waffenlosen Kampf"
+source = { book = "sg-de", page = 198 }
+
 [retreating-from-a-fight]
 name = "Sich aus einem Kampf zurückziehen"
 source = { book = "grw", page = 323 }
+
+[skating]
+name = "Akrobatische Manöver und defensive Unterbrechungshandlungen beim Gleiten"
+source = { book = "sg-de", page = 201 }
 
 [standing-in-combat]
 name = "Im Kampf nicht sofort fliehen"
@@ -166,6 +230,10 @@ source = { book = "grw", page = 322 }
 name = "Kampfbeginn; sonst kein Angriff, der das Ziel handlungsunfähig macht, bis Körperlicher Schaden erlitten wird"
 source = { book = "grw", page = 322 }
 
+[throwing-non-explosives]
+name = "Angriffe mit nicht explosiven Wurfwaffen"
+source = { book = "sg-de", page = 200 }
+
 [unsteady-hands-episode]
 name = "Während das Händezittern auftritt"
 source = { book = "grw", page = 91 }
@@ -173,6 +241,10 @@ source = { book = "grw", page = 91 }
 [using-ar-vr-simsense]
 name = "Proben im Zusammenhang mit AR, VR oder SimSinn"
 source = { book = "grw", page = 93 }
+
+[using-small-tools]
+name = "Proben, bei denen kleine Werkzeuge oder Gegenstände mit den Händen benutzt werden (nach Maßgabe des Spielleiters; Geschickte Finger außerdem: Feuermodus Ändern, Gegenstand Benutzen, Ladestreifen Herausnehmen und Einschieben sind Freie Handlungen)"
+source = { book = "sg-de", page = 200 }
 
 [ward-badly-injured]
 name = "Ein Schutzbefohlener wird schwer verletzt: Berserker für 3 Runden - 1 pro Erfolg (mit Verletzungsmodifikatoren)"

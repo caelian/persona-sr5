@@ -20,6 +20,12 @@ id = "analysing-clues"
 id = "anchored-ritual"
 
 [[condition]]
+id = "attacking-after-a-block"
+
+[[condition]]
+id = "attacking-after-a-parry"
+
+[[condition]]
 id = "broken-promise"
 
 [[condition]]
@@ -29,16 +35,28 @@ id = "casting-on-self"
 id = "chasing-on-home-ground"
 
 [[condition]]
+id = "climbing"
+
+[[condition]]
 id = "dishonourable-act"
 
 [[condition]]
 id = "evading-on-home-ground"
 
 [[condition]]
+id = "face-sculpted"
+
+[[condition]]
+id = "fighting-in-poor-visibility"
+
+[[condition]]
 id = "finding-a-hideout"
 
 [[condition]]
 id = "first-meeting"
+
+[[condition]]
+id = "fooling-biometric-scanners"
 
 [[condition]]
 id = "forgoing-a-prank"
@@ -74,6 +92,9 @@ id = "in-home-ground-host"
 id = "in-withdrawal"
 
 [[condition]]
+id = "initiating-opposed-social-test"
+
+[[condition]]
 id = "jumping"
 
 [[condition]]
@@ -83,7 +104,13 @@ id = "juryrigging"
 id = "leaving-comrades"
 
 [[condition]]
+id = "living-focus-sustaining"
+
+[[condition]]
 id = "mentor-or-local-spell"
+
+[[condition]]
+id = "opposed-social-test"
 
 [[condition]]
 id = "parrying-slow-projectiles"
@@ -92,13 +119,28 @@ id = "parrying-slow-projectiles"
 id = "physical-damage-in-combat"
 
 [[condition]]
+id = "playing-by-finger"
+
+[[condition]]
+id = "quick-drawing"
+
+[[condition]]
+id = "recognising-patterns"
+
+[[condition]]
 id = "refusing-help"
 
 [[condition]]
 id = "resisting-a-vice"
 
 [[condition]]
+id = "resisting-detection-spells"
+
+[[condition]]
 id = "resisting-emotion-reading"
+
+[[condition]]
+id = "resisting-extreme-temperatures"
 
 [[condition]]
 id = "resisting-fear"
@@ -119,7 +161,13 @@ id = "resisting-spells"
 id = "resisting-spells-and-preparations"
 
 [[condition]]
+id = "resisting-subdual"
+
+[[condition]]
 id = "retreating-from-a-fight"
+
+[[condition]]
+id = "skating"
 
 [[condition]]
 id = "standing-in-combat"
@@ -128,10 +176,16 @@ id = "standing-in-combat"
 id = "start-of-combat"
 
 [[condition]]
+id = "throwing-non-explosives"
+
+[[condition]]
 id = "unsteady-hands-episode"
 
 [[condition]]
 id = "using-ar-vr-simsense"
+
+[[condition]]
+id = "using-small-tools"
 
 [[condition]]
 id = "ward-badly-injured"

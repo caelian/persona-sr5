@@ -304,6 +304,7 @@ fn power_list(
                 .as_deref()
                 .map(|s| skill_label(rules, s, &pick.detail)))
             .or(pick.limit.map(|l| format!("{l:?}")))
+            .or(pick.element.map(|e| format!("{e:?}")))
             .or(pick.detail.clone());
         // Book names like "Improved Ability (Skill)" name the choice; the pick fills it in.
         let power = name("adept-powers", &pick.id);
@@ -432,27 +433,24 @@ fn power_node(
     let item = |label: String, pick: PowerPick| keep(&pick).then(|| Node::Item(label, add(pick)));
     let choices: Vec<(String, PowerPick)> = match power.choice {
         None => return item(label, base),
-        Some(PowerChoice::Attribute) => AttributeKind::Physical
-            .attributes()
-            .iter()
-            .map(|&a| {
-                let pick = PowerPick {
-                    attribute: Some(a),
-                    ..base.clone()
-                };
-                (format!("{a:?}"), pick)
+        Some(PowerChoice::Attribute) => {
+            enum_choices(AttributeKind::Physical.attributes(), |a| PowerPick {
+                attribute: Some(a),
+                ..base.clone()
             })
-            .collect(),
-        Some(PowerChoice::Limit) => [Limit::Physical, Limit::Mental, Limit::Social]
-            .into_iter()
-            .map(|l| {
-                let pick = PowerPick {
+        }
+        Some(PowerChoice::Limit) => {
+            enum_choices(&[Limit::Physical, Limit::Mental, Limit::Social], |l| {
+                PowerPick {
                     limit: Some(l),
                     ..base.clone()
-                };
-                (format!("{l:?}"), pick)
+                }
             })
-            .collect(),
+        }
+        Some(PowerChoice::Element) => enum_choices(&power.elements, |e| PowerPick {
+            element: Some(e),
+            ..base.clone()
+        }),
         // Ruling (user): an exotic skill is chosen from the character's
         // picks of it, so its detail matches exactly.
         Some(PowerChoice::Skill) => rules
@@ -501,6 +499,17 @@ fn power_node(
         .filter_map(|(l, p)| item(l, p))
         .collect();
     (!items.is_empty()).then(|| Node::Sub(label, items))
+}
+
+/// A menu label and pick for each value.
+fn enum_choices<T: Copy + std::fmt::Debug>(
+    values: &[T],
+    pick: impl Fn(T) -> PowerPick,
+) -> Vec<(String, PowerPick)> {
+    values
+        .iter()
+        .map(|&v| (format!("{v:?}"), pick(v)))
+        .collect()
 }
 
 /// A skill's name, with the exotic skill's detail.

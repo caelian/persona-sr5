@@ -97,3 +97,187 @@ source = { book = "grw", page = 310 }
 [voice-control]
 name = "Stimmkontrolle"
 source = { book = "grw", page = 310 }
+
+[analytics]
+name = "Analytik"
+source = { book = "sg-de", page = 195 }
+
+[animal-empathy]
+name = "Tierempathie"
+source = { book = "sg-de", page = 205 }
+
+[authoritative-tone]
+name = "Gebieterischer Ton"
+source = { book = "sg-de", page = 199 }
+
+[berserk]
+name = "Berserker"
+source = { book = "sg-de", page = 195 }
+
+[berserkers-rage]
+name = "Berserkerwut"
+source = { book = "sg-de", page = 195 }
+
+[blind-fighting]
+name = "Blindkampf"
+source = { book = "sg-de", page = 196 }
+
+[cloak]
+name = "Mystischer Mantel"
+source = { book = "sg-de", page = 203 }
+
+[cool-resolve]
+name = "Kalte Entschlossenheit"
+source = { book = "sg-de", page = 201 }
+
+[counterstrike]
+name = "Gegenangriff"
+source = { book = "sg-de", page = 199 }
+
+[elemental-body]
+name = "Elementarer Körper"
+source = { book = "sg-de", page = 197 }
+
+[elemental-strike]
+name = "Elementarer Schlag"
+source = { book = "sg-de", page = 197 }
+
+[elemental-weapon]
+name = "Elementare Waffe"
+source = { book = "sg-de", page = 197 }
+
+[empathic-healing]
+name = "Empathische Heilung"
+source = { book = "sg-de", page = 198 }
+
+[facial-sculpt]
+name = "Gesichtsformung"
+source = { book = "sg-de", page = 200 }
+
+[flexibility]
+name = "Flexibilität"
+source = { book = "sg-de", page = 198 }
+
+[freefall]
+name = "Freier Fall"
+source = { book = "sg-de", page = 198 }
+
+[hang-time]
+name = "Fester Halt"
+source = { book = "sg-de", page = 198 }
+
+[inertia-strike]
+name = "Trägheitsschlag"
+source = { book = "sg-de", page = 206 }
+
+[kinesics-mastery]
+name = "Perfekte Körpersprache"
+source = { book = "sg-de", page = 204 }
+
+[linguistics]
+name = "Sprachtalent"
+source = { book = "sg-de", page = 205 }
+
+[magic-sense]
+name = "Magiegespür"
+source = { book = "sg-de", page = 203 }
+
+[melanin-control]
+name = "Melaninkontrolle"
+source = { book = "sg-de", page = 203 }
+
+[metabolic-control]
+name = "Stoffwechselkontrolle"
+source = { book = "sg-de", page = 205 }
+
+[missile-mastery]
+name = "Geschossmeisterschaft"
+source = { book = "sg-de", page = 200 }
+
+[motion-sense]
+name = "Bewegungsgespür"
+source = { book = "sg-de", page = 196 }
+
+[nerve-strike]
+name = "Nervenschlag"
+source = { book = "sg-de", page = 203 }
+
+[nimble-fingers]
+name = "Geschickte Finger"
+source = { book = "sg-de", page = 200 }
+
+[pain-relief]
+name = "Schmerzerleichterung"
+source = { book = "sg-de", page = 204 }
+
+[penetrating-strike]
+name = "Durchdringender Schlag"
+source = { book = "sg-de", page = 197 }
+
+[plague-cloud]
+name = "Seuchenwolke"
+source = { book = "sg-de", page = 204 }
+
+[rapid-draw]
+name = "Schnellziehen"
+source = { book = "sg-de", page = 204 }
+
+[riposte]
+name = "Riposte"
+source = { book = "sg-de", page = 204 }
+
+[skate]
+name = "Gleiten"
+source = { book = "sg-de", page = 201 }
+
+[smashing-blow]
+name = "Trümmerschlag"
+source = { book = "sg-de", page = 206 }
+
+[spirit-claw]
+name = "Geisterkralle"
+source = { book = "sg-de", page = 199 }
+
+[spirit-ram]
+name = "Geisterramme"
+source = { book = "sg-de", page = 199 }
+
+[stillness]
+name = "Bewegungslosigkeit"
+source = { book = "sg-de", page = 196 }
+
+[sustenance]
+name = "Genügsamkeit"
+source = { book = "sg-de", page = 199 }
+
+[temperature-tolerance]
+name = "Temperaturresistenz"
+source = { book = "sg-de", page = 205 }
+
+[three-dimensional-memory]
+name = "Dreidimensionales Gedächtnis"
+source = { book = "sg-de", page = 196 }
+
+[toxic-strike]
+name = "Toxischer Schlag"
+source = { book = "sg-de", page = 206 }
+
+[keratin-control]
+name = "Keratinkontrolle"
+source = { book = "sg-de", page = 201 }
+
+[living-focus]
+name = "Lebender Fokus"
+source = { book = "sg-de", page = 202 }
+
+[heightened-concentration]
+name = "Erhöhte Konzentration"
+source = { book = "sg-de", page = 198 }
+
+[mimic]
+name = "Imitation"
+source = { book = "sg-de", page = 201 }
+
+[light-touch]
+name = "Leichte Berührung"
+source = { book = "sg-de", page = 203 }

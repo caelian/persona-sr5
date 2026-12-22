@@ -369,6 +369,10 @@ impl Rules {
             if (power.choice == Some(PowerChoice::Skill)) == power.skills.is_empty() {
                 problems.push("`skills` goes with a `skill` choice, and only there".to_owned());
             }
+            if (power.choice == Some(PowerChoice::Element)) == power.elements.is_empty() {
+                problems
+                    .push("`elements` goes with an `element` choice, and only there".to_owned());
+            }
             for set in &power.skills {
                 if matches!(set, SkillSet::Group(SkillRef::Chosen)) {
                     problems.push("a power cannot use the `chosen` group".to_owned());

@@ -1,7 +1,10 @@
-# Adept powers (Core p.308-311, GRW p.308-311). Costs are in Power Points:
+# Adept powers (Core p.308-311, GRW p.308-311; Street Grimoire p.169-176,
+# Strassengrimoire p.195-206). Costs are in Power Points:
 # `cost` once, `per-level` for each level up to Magic (Core/GRW p.308), `levels` the
 # total for each level. `choice` is what the power is bought for (`attribute` = a
-# Physical attribute).
+# Physical attribute). `max-level` caps a `per-level` power below Magic, `requires`
+# names a prerequisite power. `elements` are what an `element` choice may name;
+# pollutant and radiation are for toxic adepts (SG p.170, SG-DE p.197), not checked yet.
 
 [[adept-power]]
 id = "adrenaline-boost"
@@ -163,3 +166,275 @@ id = "voice-control"
 # Social limit bonus while used is in the `imitating-voices` text.
 per-level = 0.5
 effects = [{ dice = { pool = { skill = "impersonation" }, by = { per-level = 1 }, when = "imitating-voices" } }]
+
+[[adept-power]]
+id = "analytics"
+per-level = 0.5
+effects = [{ dice = { by = { per-level = 1 }, when = "recognising-patterns" } }]
+
+[[adept-power]]
+id = "animal-empathy"
+per-level = 0.25
+effects = [{ dice = { pool = { skill = "animal-handling" }, by = { per-level = 1 } } }]
+
+[[adept-power]]
+id = "authoritative-tone"
+# EN 0.5 per level (SG p.169), DE 0.25 (SG-DE p.199); DE wins.
+per-level = 0.25
+max-level = 3
+effects = [{ dice = { pool = { category = "social" }, by = { per-level = 1 }, when = "initiating-opposed-social-test" } }]
+
+[[adept-power]]
+id = "berserk"
+cost = 1
+unmodelled = true
+
+[[adept-power]]
+id = "berserkers-rage"
+# EN lasts Magic x 4 minutes and takes (Magic / 2) + 2 to end early, DE Magic x 4 Combat
+# Turns and 9 - Magic (min 3 in both, SG-DE p.196); DE wins.
+cost = 1
+requires = { adept-power = "berserk" }
+unmodelled = true
+
+[[adept-power]]
+id = "blind-fighting"
+cost = 0.5
+effects = [{ dice = { by = 1, when = "fighting-in-poor-visibility" } }]
+
+[[adept-power]]
+id = "cloak"
+per-level = 0.25
+effects = [{ dice = { by = { per-level = 1 }, when = "resisting-detection-spells" } }]
+
+[[adept-power]]
+id = "cool-resolve"
+per-level = 1
+effects = [{ dice = { by = { per-level = 1 }, when = "opposed-social-test" } }]
+
+[[adept-power]]
+id = "counterstrike"
+per-level = 1
+effects = [{ dice = { by = { per-level = 1 }, when = "attacking-after-a-block" } }]
+
+[[adept-power]]
+id = "elemental-body"
+# One element per purchase. EN lasts Combat Turns, DE Initiative Passes (SG-DE p.197);
+# DE wins.
+cost = 1
+requires = { adept-power = "elemental-strike" }
+choice = "element"
+elements = ["acid", "cold", "electricity", "fire", "water", "pollutant", "radiation"]
+unmodelled = true
+
+[[adept-power]]
+id = "elemental-strike"
+# One element per purchase (SG p.170, SG-DE p.198).
+cost = 0.5
+requires = { adept-power = "killing-hands" }
+choice = "element"
+elements = ["acid", "cold", "electricity", "fire", "water", "pollutant", "radiation"]
+unmodelled = true
+
+[[adept-power]]
+id = "elemental-weapon"
+# One element per purchase. The prerequisite is a weapon focus (SG p.170, SG-DE p.197):
+# gear, stage 9.
+cost = 0.5
+choice = "element"
+elements = ["acid", "cold", "electricity", "fire", "water", "pollutant", "radiation"]
+unmodelled = true
+
+[[adept-power]]
+id = "empathic-healing"
+cost = 0.5
+unmodelled = true
+
+[[adept-power]]
+id = "facial-sculpt"
+per-level = 0.25
+effects = [{ dice = { pool = { skill = "disguise" }, by = { per-level = 1 }, when = "face-sculpted" } }]
+
+[[adept-power]]
+id = "flexibility"
+per-level = 0.25
+max-level = 3
+effects = [
+    { threshold = { pool = { skill = "escape-artist" }, by = { per-level = -1 } } },
+    { dice = { by = { per-level = 1 }, when = "resisting-subdual" } },
+]
+
+[[adept-power]]
+id = "freefall"
+per-level = 0.25
+unmodelled = true
+
+[[adept-power]]
+id = "hang-time"
+per-level = 0.25
+effects = [{ dice = { pool = { skill = "gymnastics" }, by = { per-level = 1 }, when = "climbing" } }]
+
+[[adept-power]]
+id = "inertia-strike"
+# EN adds to the Damage Value, DE to Strength (SG-DE p.206); DE wins.
+cost = 0.5
+unmodelled = true
+
+[[adept-power]]
+id = "kinesics-mastery"
+cost = 0.5
+requires = { adept-power = "kinesics" }
+
+[[adept-power]]
+id = "linguistics"
+cost = 0.25
+unmodelled = true
+
+[[adept-power]]
+id = "magic-sense"
+cost = 0.5
+unmodelled = true
+
+[[adept-power]]
+id = "melanin-control"
+cost = 0.5
+
+[[adept-power]]
+id = "metabolic-control"
+cost = 0.5
+unmodelled = true
+
+[[adept-power]]
+id = "missile-mastery"
+# Missing: improvised thrown weapons and +1 DV (stage 9 weapons).
+cost = 1
+effects = [{ dice = { pool = { skill = "throwing-weapons" }, by = 1, when = "throwing-non-explosives" } }]
+unmodelled = true
+
+[[adept-power]]
+id = "motion-sense"
+cost = 0.5
+unmodelled = true
+
+[[adept-power]]
+id = "nerve-strike"
+# EN any melee attack, DE unarmed only (SG-DE p.203); DE wins.
+cost = 1
+unmodelled = true
+
+[[adept-power]]
+id = "nimble-fingers"
+cost = 0.25
+effects = [
+    { dice = { pool = { skill = "palming" }, by = 1 } },
+    { dice = { pool = { skill = "performance" }, by = 1, when = "playing-by-finger" } },
+    { dice = { by = 1, when = "using-small-tools" } },
+]
+
+[[adept-power]]
+id = "pain-relief"
+cost = 1
+unmodelled = true
+
+[[adept-power]]
+id = "penetrating-strike"
+per-level = 0.25
+max-level = 4
+unmodelled = true
+
+[[adept-power]]
+id = "plague-cloud"
+# Toxic adepts only (SG-DE p.205, EN silent; DE wins): not checked, no toxic adepts yet.
+cost = 0.5
+unmodelled = true
+
+[[adept-power]]
+id = "rapid-draw"
+cost = 0.5
+effects = [{ threshold = { pool = { category = "combat" }, by = -1, when = "quick-drawing" } }]
+
+[[adept-power]]
+id = "riposte"
+per-level = 0.5
+effects = [{ dice = { by = { per-level = 1 }, when = "attacking-after-a-parry" } }]
+
+[[adept-power]]
+id = "skate"
+cost = 1
+effects = [{ dice = { by = -3, when = "skating" } }]
+
+[[adept-power]]
+id = "smashing-blow"
+cost = 1
+unmodelled = true
+
+[[adept-power]]
+id = "spirit-claw"
+cost = 0.25
+unmodelled = true
+
+[[adept-power]]
+id = "spirit-ram"
+cost = 0.5
+unmodelled = true
+
+[[adept-power]]
+id = "stillness"
+per-level = 0.25
+max-level = 3
+unmodelled = true
+
+[[adept-power]]
+id = "sustenance"
+cost = 0.25
+unmodelled = true
+
+[[adept-power]]
+id = "temperature-tolerance"
+per-level = 0.25
+effects = [{ dice = { by = { per-level = 1 }, when = "resisting-extreme-temperatures" } }]
+
+[[adept-power]]
+id = "three-dimensional-memory"
+cost = 0.5
+unmodelled = true
+
+[[adept-power]]
+id = "toxic-strike"
+# One element per purchase. Toxic adepts only (SG p.176, SG-DE p.206): not checked, no
+# toxic adepts yet.
+cost = 0.5
+requires = { adept-power = "killing-hands" }
+choice = "element"
+elements = ["pollutant", "radiation"]
+unmodelled = true
+
+[[adept-power]]
+id = "keratin-control"
+# EN text only in the Street Grimoire errata.
+cost = 0.5
+
+[[adept-power]]
+id = "living-focus"
+# EN text only in the Street Grimoire errata.
+cost = 1
+effects = [{ dice = { by = -2, when = "living-focus-sustaining" } }]
+
+[[adept-power]]
+id = "heightened-concentration"
+# No English text in Street Grimoire or its errata.
+per-level = 0.5
+unmodelled = true
+
+[[adept-power]]
+id = "mimic"
+# No English text in Street Grimoire or its errata.
+per-level = 0.25
+max-level = 6
+effects = [{ dice = { by = { per-level = 1 }, when = "fooling-biometric-scanners" } }]
+
+[[adept-power]]
+id = "light-touch"
+# No English text in Street Grimoire or its errata.
+per-level = 0.25
+unmodelled = true

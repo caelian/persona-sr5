@@ -442,7 +442,7 @@ fn check_power_picks() {
     let rules = rules();
     let errors = |powers: &str| {
         let magic = format!("type = \"adept\"\npower = [{powers}]");
-        let text = magical(BRICK, &magic, "magic = 6\n");
+        let text = magical(BRICK, &magic, "magic = 6\n") + "\n[rules]\nbooks = [\"sg\"]\n";
         let mut e = Character::from_toml(&text).unwrap().check(&rules);
         e.retain(|e| e.contains("power"));
         e
@@ -458,10 +458,18 @@ fn check_power_picks() {
         r#"{ id = "improved-physical-attribute", attribute = "agility", level = 1 }"#,
         r#"{ id = "improved-potential", limit = "physical", level = 1 }"#,
         r#"{ id = "improved-sense", detail = "Direction Sense" }"#,
+        r#"{ id = "elemental-strike", element = "fire" }"#,
+        r#"{ id = "elemental-strike", element = "cold" }"#,
+        r#"{ id = "toxic-strike", element = "radiation" }"#,
     ];
     assert_eq!(errors(&fine.join(", ")), Vec::<String>::new());
     let cases = [
         (r#"{ id = "nope" }"#, "unknown power `nope`"),
+        (r#"{ id = "elemental-strike" }"#, "needs an `element`"),
+        (
+            r#"{ id = "toxic-strike", element = "fire" }"#,
+            "needs an `element`",
+        ),
         (
             r#"{ id = "astral-perception", level = 1 }"#,
             "takes no level",

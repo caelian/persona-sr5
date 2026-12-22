@@ -34,6 +34,13 @@ fn adept_power_needs_one_cost() {
 }
 
 #[test]
+fn adept_power_elements() {
+    let message = "`elements` goes with an `element` choice, and only there";
+    assert_power_error("cost = 1\nchoice = \"element\"", message);
+    assert_power_error("cost = 1\nelements = [\"fire\"]", message);
+}
+
+#[test]
 fn adept_power_skills() {
     let cases = [
         (
