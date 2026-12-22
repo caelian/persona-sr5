@@ -15,21 +15,17 @@ pub(super) fn knowledge(
     names: &[Entity<InputState>],
     cx: &mut Context<Persona>,
 ) -> impl IntoElement {
-    let mut section = div()
-        .v_flex()
-        .gap_1()
-        .pt_4()
-        .child(heading("Knowledge skills", cx))
-        .child(
-            div()
-                .h_flex()
-                .font_semibold()
-                .child(cell(200.0).child("Name"))
-                .child(cell(140.0).child("Kind"))
-                .child(cell(100.0).child("Native"))
-                .child(cell(120.0).child("Rating"))
-                .child(cell(120.0).child("Points")),
-        );
+    let mut section = div().v_flex().gap_1().child(
+        div()
+            .h_flex()
+            .text_xs()
+            .text_color(cx.theme().muted_foreground)
+            .child(cell(200.0).child("Name"))
+            .child(cell(140.0).child("Kind"))
+            .child(cell(100.0))
+            .child(cell(120.0).child("Rating"))
+            .child(cell(120.0).child("From points")),
+    );
     let kinds: Vec<_> = KINDS.map(|k| (format!("{k:?}"), k)).to_vec();
     let natives_full = character.knowledge.iter().filter(|k| k.native).count()
         >= usize::from(character.native_languages_max(rules));
@@ -44,7 +40,7 @@ pub(super) fn knowledge(
                 cx,
                 move |_, c, kind| edit_knowledge(c, i, |k| k.kind = kind),
             )));
-        let mut native = cell(100.0);
+        let mut native = cell(100.0).pl_2();
         if k.kind == KnowledgeKind::Language {
             native = native.child(
                 checkbox(
@@ -53,6 +49,7 @@ pub(super) fn knowledge(
                     cx,
                     move |c, on| edit_knowledge(c, i, |k| k.native = on),
                 )
+                .label("native")
                 .disabled(!k.native && natives_full),
             );
         }

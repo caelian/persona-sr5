@@ -146,25 +146,6 @@ pub(super) fn cell(width: f32) -> Div {
     div().w(px(width))
 }
 
-/// A 200 px name cell, with a "free N" mark for free priority skills and groups.
-pub(super) fn name_cell(name: String, free: u8, cx: &App) -> Div {
-    // min_w_0 lets a long name wrap instead of running into the next column.
-    let mut cell = cell(200.0)
-        .h_flex()
-        .gap_2()
-        .child(div().flex_1().min_w_0().child(name));
-    if free > 0 {
-        cell = cell.child(
-            div()
-                .flex_none()
-                .text_sm()
-                .text_color(cx.theme().muted_foreground)
-                .child(format!("free {free}")),
-        );
-    }
-    cell
-}
-
 /// The English name from the language files, or the id when there is none.
 pub(super) fn display_name(rules: &Rules, category: &str, id: &str) -> String {
     rules

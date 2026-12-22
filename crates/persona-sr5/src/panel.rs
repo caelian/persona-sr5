@@ -9,6 +9,14 @@ pub(super) struct Problem {
     text: String,
 }
 
+impl Problem {
+    /// Fixed in the Skills tab's knowledge view, not among the active skills.
+    fn about_knowledge(&self) -> bool {
+        let text = self.text.strip_prefix("unknown ").unwrap_or(&self.text);
+        self.tab == Tab::Skills && !text.starts_with("skill")
+    }
+}
+
 /// Broken references and picks, or the creation report once there are none.
 pub(super) fn problems(rules: &Rules, character: &Character, shown: &[Tab]) -> Vec<Problem> {
     let check = character.check(rules);
@@ -309,6 +317,7 @@ fn to_fix(problems: Vec<Problem>, cx: &mut Context<Persona>) -> Div {
         };
         let (hover, muted, radius) = (theme.accent, theme.muted_foreground, theme.radius);
         let tab = problem.tab;
+        let knowledge = problem.about_knowledge();
         div()
             .id(("problem", i))
             .h_flex()
@@ -320,6 +329,9 @@ fn to_fix(problems: Vec<Problem>, cx: &mut Context<Persona>) -> Div {
             .hover(|style| style.bg(hover))
             .on_click(cx.listener(move |this, _, _, cx| {
                 this.tab = tab;
+                if tab == Tab::Skills {
+                    this.skills.knowledge = knowledge;
+                }
                 cx.notify();
             }))
             .child(Icon::new(icon).small().mt_1().text_color(color))
@@ -443,6 +455,24 @@ mod tests {
             type_of(c, "technomancer");
         };
         assert_tab(forms, "free complex forms chosen", Tab::Resonance);
+    }
+
+    #[test]
+    fn skill_problems_open_their_view() {
+        let view = |text: &str| {
+            Problem {
+                tab: problem_tab(text, &ALL),
+                error: true,
+                text: text.into(),
+            }
+            .about_knowledge()
+        };
+        assert!(view("no native language"));
+        assert!(view("knowledge `Law`: above 6"));
+        assert!(view("free knowledge points: 0 spent"));
+        assert!(!view("unknown skill `guns`"));
+        assert!(!view("skill group points: 0 spent"));
+        assert!(!view("Logic: above 6"));
     }
 
     #[test]

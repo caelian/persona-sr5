@@ -9,8 +9,9 @@ use std::sync::Arc;
 use gpui::{
     AnyElement, App, AppContext, AsyncWindowContext, Bounds, Context, Div, Entity, FocusHandle,
     Hsla, Image, ImageFormat, InteractiveElement, IntoElement, Menu, MenuItem, ParentElement,
-    PathPromptOptions, QuitMode, Render, SharedString, StatefulInteractiveElement, Styled, TaskExt,
-    WeakEntity, Window, WindowBounds, WindowOptions, actions, div, img, px, size,
+    PathPromptOptions, QuitMode, Render, ScrollHandle, SharedString, Stateful,
+    StatefulInteractiveElement, Styled, TaskExt, WeakEntity, Window, WindowBounds, WindowOptions,
+    actions, div, img, px, size,
 };
 use gpui_component::{
     ActiveTheme, Disableable, GlobalState, Icon, IconName, Root, Sizable, StyledExt, TitleBar,
@@ -23,8 +24,9 @@ use gpui_component::{
     label::Label,
     menu::{AppMenuBar, DropdownMenu, PopupMenu, PopupMenuItem},
     notification::Notification,
-    scroll::ScrollableElement,
+    scroll::{ScrollableElement, ScrollbarAxis},
     tab::{Tab as TabItem, TabBar},
+    tooltip::Tooltip,
 };
 use persona_sr5_core::character::{
     ADEPT, Character, ComplexFormPick, Contact, Creation, CreationReport, Formula, Initiative,
@@ -94,6 +96,7 @@ struct Persona {
     path: Option<PathBuf>,
     dirty: bool,
     tab: Tab,
+    skills: SkillsView,
 }
 
 /// A tab; its title is the variant name.
@@ -457,7 +460,8 @@ impl Render for Persona {
                     Tab::Overview => overview(rules, character, &self.name, cx).into_any_element(),
                     Tab::Attributes => attributes(rules, character, cx).into_any_element(),
                     Tab::Skills => {
-                        skills(rules, character, &self.knowledge_names, cx).into_any_element()
+                        let names = &self.knowledge_names;
+                        skills(rules, character, names, &mut self.skills, cx).into_any_element()
                     }
                     Tab::Qualities => qualities(rules, character, cx).into_any_element(),
                     Tab::Contacts => {
@@ -472,7 +476,11 @@ impl Render for Persona {
         };
         let page = div().id("body").size_full().p_4().child(body);
         // Scrolling sideways would push the start page's hint up from the middle.
-        let page = if self.character.is_none() {
+        let own_scroll =
+            self.character.is_some() && self.tab == Tab::Skills && !self.skills.knowledge;
+        let page = if own_scroll {
+            page.into_any_element()
+        } else if self.character.is_none() {
             page.overflow_y_scrollbar().into_any_element()
         } else {
             page.overflow_scrollbar().into_any_element()
@@ -607,6 +615,7 @@ fn open_window(
                     path: path.flatten(),
                     dirty: false,
                     tab: Tab::Overview,
+                    skills: SkillsView::default(),
                 }
             });
             let weak = view.downgrade();
