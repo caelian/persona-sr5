@@ -34,7 +34,7 @@ pub(super) fn overview(
                 display_name(rules, "metatypes", &character.metatype),
                 metatypes,
                 cx,
-                |c, id| c.metatype = id,
+                |_, c, id| c.metatype = id,
             ),
             1,
         )
@@ -57,7 +57,7 @@ pub(super) fn overview(
             format!("{:?}", level.unwrap_or(Level::Standard)),
             levels,
             cx,
-            |c, l| *creation_parts(&mut c.creation).0 = (l != Level::Standard).then_some(l),
+            |_, c, l| *creation_parts(&mut c.creation).0 = (l != Level::Standard).then_some(l),
         );
         let fields: [(&str, PriorityField); 5] = [
             ("Metatype", |p| &mut p.metatype),
@@ -267,7 +267,7 @@ fn rule_options(
                 current,
                 choices,
                 cx,
-                move |c, choice| {
+                move |_, c, choice| {
                     match choice {
                         Some(choice) => c.rules.choices.insert(id.clone(), choice),
                         None => c.rules.choices.remove(&id),

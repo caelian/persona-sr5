@@ -21,30 +21,26 @@ pub(super) fn dracomorphosis_menu(
     without
         .qualities
         .retain(|q| !is_dracomorphosis(rules, &q.id));
-    let mut items: Vec<(String, MenuAction)> = rules
+    let ids: Vec<_> = rules
         .qualities
         .iter()
         .filter(|q| is_dracomorphosis(rules, &q.id))
         .filter(|q| without.meets_requires(rules, q.requires.as_ref()))
         .filter(|q| allowed(rules, character, "qualities", &q.id))
-        .map(|q| {
-            let id = q.id.clone();
-            let action = rules_action(move |r, c| set_dracomorphosis(r, c, Some(&id)));
-            (name(&q.id), action)
-        })
+        .map(|q| &*q.id)
         .collect();
     let current = character
         .qualities
         .iter()
         .find(|q| is_dracomorphosis(rules, &q.id));
     // Listed while set, so the report's error can be cleared.
-    if items.is_empty() && current.is_none() {
+    if ids.is_empty() && current.is_none() {
         return None;
     }
-    let none = rules_action(|r, c| set_dracomorphosis(r, c, None));
-    items.insert(0, ("None".into(), none));
-    let label = current.map_or("None".to_string(), |q| name(&q.id));
-    Some(menu("dracomorphosis", label, items, cx))
+    let current = current.map(|q| &*q.id);
+    let set =
+        |r: &Rules, c: &mut Character, id: Option<String>| set_dracomorphosis(r, c, id.as_deref());
+    Some(none_select("dracomorphosis", name, ids, current, cx, set))
 }
 
 /// Replaces the drake quality; a new drake takes the first type on offer.
@@ -127,7 +123,7 @@ pub(super) fn drake(
         pick.owed.to_string(),
         owed,
         cx,
-        move |c, owed| edit_pick(c, &id, |pick| pick.owed = owed),
+        move |_, c, owed| edit_pick(c, &id, |pick| pick.owed = owed),
     );
 
     let element_name = |id: &str| display_name(rules, "elements", id);
@@ -151,7 +147,7 @@ pub(super) fn drake(
         element.clone(),
         elements,
         cx,
-        move |c, element| edit_pick(c, &id, |pick| pick.element = element),
+        move |_, c, element| edit_pick(c, &id, |pick| pick.element = element),
     );
 
     let choices = DescriptionList::new()
@@ -243,7 +239,7 @@ fn power_list(
         "Add power".into(),
         offers,
         cx,
-        move |c, id| {
+        move |_, c, id| {
             edit_pick(c, &quality, |pick| {
                 pick.drake_powers.insert(id, 1);
             })

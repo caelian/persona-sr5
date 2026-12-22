@@ -42,7 +42,7 @@ pub(super) fn knowledge(
                 format!("{:?}", k.kind),
                 kinds.clone(),
                 cx,
-                move |c, kind| edit_knowledge(c, i, |k| k.kind = kind),
+                move |_, c, kind| edit_knowledge(c, i, |k| k.kind = kind),
             )));
         let mut native = cell(100.0);
         if k.kind == KnowledgeKind::Language {

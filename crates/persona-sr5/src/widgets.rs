@@ -281,17 +281,14 @@ pub(super) fn select<T: Clone + 'static>(
     label: String,
     options: Vec<(String, T)>,
     cx: &mut Context<Persona>,
-    set: impl Fn(&mut Character, T) + 'static,
+    set: impl Fn(&Rules, &mut Character, T) + 'static,
 ) -> AnyElement {
     let set = Rc::new(set);
     let items = options
         .into_iter()
         .map(|(label, value)| {
             let set = set.clone();
-            let action: MenuAction = Rc::new(move |this, _, cx| {
-                let value = value.clone();
-                this.edit(cx, |c| set(c, value))
-            });
+            let action = rules_action(move |r, c| set(r, c, value.clone()));
             (label, action)
         })
         .collect();
@@ -305,7 +302,7 @@ pub(super) fn none_select<'a>(
     ids: impl IntoIterator<Item = &'a str>,
     current: Option<&str>,
     cx: &mut Context<Persona>,
-    set: impl Fn(&mut Character, Option<String>) + 'static,
+    set: impl Fn(&Rules, &mut Character, Option<String>) + 'static,
 ) -> AnyElement {
     let options = std::iter::once(("None".to_string(), None))
         .chain(ids.into_iter().map(|id| (name(id), Some(id.to_owned()))))
