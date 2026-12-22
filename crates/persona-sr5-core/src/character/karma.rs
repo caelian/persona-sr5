@@ -285,7 +285,7 @@ impl Character {
 
     /// The quality's listed Karma less what a drake still owes, plus another
     /// element's, free or not.
-    fn quality_karma(&self, quality: &Quality, pick: &QualityPick) -> u16 {
+    pub fn quality_karma(&self, quality: &Quality, pick: &QualityPick) -> u16 {
         let magic = self.magic.as_ref();
         let is_aspected = magic.is_some_and(|m| m.kind == ASPECTED_MAGICIAN);
         let aspected = quality.mastery.as_ref().and_then(|m| m.aspected_karma);

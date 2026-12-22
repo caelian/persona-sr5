@@ -328,6 +328,8 @@ fn check_quality_picks() {
         &twice("bilingual", "", ""),
         "`bilingual`: listed twice",
     );
+    let rated = twice("magic-resistance", "rating = 2", "rating = 1");
+    assert_check(&rules, allergy, &rated, "`magic-resistance`: listed twice");
     let category = |c| format!("parts = {{ category = \"{c}\" }}");
     let home = twice(
         "home-ground",

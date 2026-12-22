@@ -313,10 +313,17 @@ pub(super) fn none_select<'a>(
 
 /// A menu action that edits the character with the rules at hand.
 pub(super) fn rules_action(set: impl Fn(&Rules, &mut Character) + 'static) -> MenuAction {
-    Rc::new(move |this, _, cx| {
-        let rules = this.rules.clone();
-        if let Ok(rules) = &*rules {
-            this.edit(cx, |c| set(rules, c));
-        }
-    })
+    Rc::new(move |this, _, cx| edit_with_rules(this, cx, &set))
+}
+
+/// Edits the character with the rules at hand.
+pub(super) fn edit_with_rules(
+    this: &mut Persona,
+    cx: &mut Context<Persona>,
+    set: impl Fn(&Rules, &mut Character),
+) {
+    let rules = this.rules.clone();
+    if let Ok(rules) = &*rules {
+        this.edit(cx, |c| set(rules, c));
+    }
 }

@@ -1,7 +1,7 @@
 use super::*;
 
 /// The Drake quality or the latent one: a character has one of them at most.
-fn is_dracomorphosis(rules: &Rules, id: &str) -> bool {
+pub(super) fn is_dracomorphosis(rules: &Rules, id: &str) -> bool {
     id == LATENT_DRACOMORPHOSIS
         || rules
             .qualities
@@ -44,7 +44,7 @@ pub(super) fn dracomorphosis_menu(
 }
 
 /// Replaces the drake quality; a new drake takes the first type on offer.
-fn set_dracomorphosis(rules: &Rules, c: &mut Character, id: Option<&str>) {
+pub(super) fn set_dracomorphosis(rules: &Rules, c: &mut Character, id: Option<&str>) {
     if id.is_some_and(|id| c.qualities.iter().any(|q| q.id == id)) {
         return;
     }

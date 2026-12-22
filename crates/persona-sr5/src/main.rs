@@ -29,8 +29,10 @@ use persona_sr5_core::character::{
     power_allows_skill, ritual_spirit,
 };
 use persona_sr5_core::rules::{
-    AdeptPower, Attribute, AttributeKind, CORE_BOOK, DrakeAttack, Limit, MatrixAttribute,
-    MentorKind, PowerChoice, Rules, Skill, SkillCategory, SpellCategory, SpellVersion, Test,
+    AdeptPower, Attribute, AttributeKind, CORE_BOOK, DrakeAttack, Effect, Limit, MatrixAttribute,
+    MentorKind, PowerChoice, Quality, QualityKind, Rules, Skill, SkillCategory, SpellCategory,
+    SpellVersion, Test, chooses_group, chooses_limit, chooses_matrix_action, chooses_skill,
+    chooses_spirit,
 };
 
 mod attributes;
@@ -39,6 +41,7 @@ mod drake;
 mod knowledge;
 mod magic;
 mod overview;
+mod qualities;
 mod resonance;
 mod skills;
 mod widgets;
@@ -49,6 +52,7 @@ use drake::*;
 use knowledge::*;
 use magic::*;
 use overview::*;
+use qualities::*;
 use resonance::*;
 use skills::*;
 use widgets::*;
@@ -81,6 +85,7 @@ enum Tab {
     Overview,
     Attributes,
     Skills,
+    Qualities,
     Contacts,
     Magic,
     Resonance,
@@ -362,7 +367,13 @@ impl Render for Persona {
                 let attribute = character.magic_attribute(rules);
                 let picks = character.magic.as_ref();
                 let leftover = |f: fn(&Magic) -> bool| picks.is_some_and(f);
-                let mut shown = vec![Tab::Overview, Tab::Attributes, Tab::Skills, Tab::Contacts];
+                let mut shown = vec![
+                    Tab::Overview,
+                    Tab::Attributes,
+                    Tab::Skills,
+                    Tab::Qualities,
+                    Tab::Contacts,
+                ];
                 if attribute == Some(Attribute::Magic)
                     || leftover(|m| {
                         !m.spells.is_empty()
@@ -398,6 +409,7 @@ impl Render for Persona {
                     Tab::Skills => {
                         skills(rules, character, &self.knowledge_names, cx).into_any_element()
                     }
+                    Tab::Qualities => qualities(rules, character, cx).into_any_element(),
                     Tab::Contacts => {
                         contacts(rules, character, &self.contact_names, cx).into_any_element()
                     }

@@ -188,7 +188,7 @@ fn way(
 
 /// Replaces the Way; the old one's discounts go with it, and a Way that brings a
 /// mentor takes the place of the Mentor Spirit quality.
-fn set_way(rules: &Rules, c: &mut Character, id: Option<&str>) {
+pub(super) fn set_way(rules: &Rules, c: &mut Character, id: Option<&str>) {
     if id.is_some_and(|id| c.qualities.iter().any(|q| q.id == id)) {
         return;
     }
@@ -351,7 +351,7 @@ fn mentor(
 
 /// Gives the quality this mentor; without one the Mentor Spirit quality goes, a
 /// Way stays and the report asks for its mentor.
-fn set_mentor(rules: &Rules, c: &mut Character, quality: &str, mentor: Option<String>) {
+pub(super) fn set_mentor(rules: &Rules, c: &mut Character, quality: &str, mentor: Option<String>) {
     let i = c.qualities.iter().position(|q| q.id == quality);
     let old = i.map(|i| &c.qualities[i]);
     if mentor.is_some() && old.is_some_and(|q| q.mentor == mentor) {
@@ -950,7 +950,7 @@ fn remove_magic(
 
 /// A new type keeps an aspect it allows, else takes its first, and the learned
 /// formulae; it starts without free skills.
-fn set_magic_type(rules: &Rules, c: &mut Character, kind: Option<String>) {
+pub(super) fn set_magic_type(rules: &Rules, c: &mut Character, kind: Option<String>) {
     if c.magic.as_ref().map(|m| &m.kind) == kind.as_ref() {
         return;
     }

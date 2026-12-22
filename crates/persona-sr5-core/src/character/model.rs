@@ -342,6 +342,17 @@ pub struct QualityPick {
     pub detail: Option<String>,
 }
 
+impl QualityPick {
+    /// Whether both can't be listed together: a `repeatable` quality needs other
+    /// karma parts each time or, without parts, another detail.
+    pub fn clashes(&self, other: &QualityPick, repeatable: bool) -> bool {
+        self.id == other.id
+            && (!repeatable
+                || self.parts == other.parts
+                    && (!self.parts.is_empty() || self.detail == other.detail))
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum MentorSide {
