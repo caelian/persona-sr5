@@ -230,6 +230,14 @@ impl Character {
                 errors.push(format!("skill group `{}`: ruled out by `{q}`", g.id));
             }
         }
+        // SG p.176 / SG-DE p.206.
+        if self.qualities.iter().filter(|p| is_way(rules, p)).count() > 1 {
+            errors.push("only one Way at a time".to_owned());
+        }
+        // Core p.76 / GRW p.86.
+        if self.qualities.iter().filter(|p| p.mentor.is_some()).count() > 1 {
+            errors.push("only one mentor spirit at a time".to_owned());
+        }
         // Core p.81 / GRW p.92: never a group the character could not use anyway.
         for pick in &self.qualities {
             if let Some(g) = &pick.group
@@ -370,6 +378,11 @@ impl Character {
                         "power `improved-ability`: level {level}, at most {max} for `{id}` rated {rating}"
                     ));
                 }
+            }
+            let discounts = magic.powers.iter().filter(|p| p.way).count();
+            let max = self.way_discount_max();
+            if discounts > max {
+                errors.push(format!("Way discounts: {discounts}, at most {max}"));
             }
             for free in self.mentor_powers(rules).1 {
                 warnings.push(format!(

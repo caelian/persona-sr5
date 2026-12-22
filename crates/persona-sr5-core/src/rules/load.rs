@@ -431,31 +431,17 @@ impl Rules {
             if chooses_skill(&mentor.all) == mentor.skill_choice.is_empty() {
                 problems.push("`skill-choice` goes with a `chosen` skill in `all`".to_owned());
             }
-            let skill_sets = |sets: &[SkillSet], key: &str, problems: &mut Vec<String>| {
-                for set in sets {
-                    if matches!(
-                        set,
-                        SkillSet::Group(SkillRef::Chosen) | SkillSet::Knowledge(_)
-                    ) {
-                        problems.push(format!("`{key}` takes skills, groups or categories"));
-                    }
-                    skill_set_problems(Some(set), &index, problems);
-                }
-            };
-            skill_sets(&mentor.skill_choice, "skill-choice", &mut problems);
+            active_set_problems(&mentor.skill_choice, "skill-choice", &index, &mut problems);
             for free in &mentor.adept {
-                skill_sets(&free.skills, "skills", &mut problems);
+                active_set_problems(&free.skills, "skills", &index, &mut problems);
                 for id in &free.power {
-                    let Some(power) = self.adept_powers.iter().find(|p| p.id == *id) else {
-                        problems.push(format!("unknown adept power `{id}`"));
-                        continue;
-                    };
-                    let wants = |c| power.choice == Some(c);
-                    if !free.skills.is_empty() && !wants(PowerChoice::Skill)
-                        || free.attribute.is_some() && !wants(PowerChoice::Attribute)
-                        || free.level.is_some() && power.per_level.is_none()
-                    {
-                        problems.push(format!("`{id}` takes no such free choice or level"));
+                    let narrows = [
+                        (!free.skills.is_empty(), PowerChoice::Skill),
+                        (free.attribute.is_some(), PowerChoice::Attribute),
+                    ];
+                    let power = self.narrowed_power(id, narrows, &mut problems);
+                    if free.level.is_some() && power.is_some_and(|p| p.per_level.is_none()) {
+                        problems.push(format!("`{id}` takes no free level"));
                     }
                 }
             }
@@ -539,6 +525,9 @@ impl Rules {
                 for option in options.iter().filter(|o| !seen.insert(&o.id)) {
                     problems.push(format!("karma part `{part}` lists `{}` twice", option.id));
                 }
+            }
+            if let Some(way) = &q.way {
+                self.way_problems(way, &index, &mut problems);
             }
             report(errors, "qualities.toml", &q.id, problems);
         }
@@ -685,6 +674,41 @@ pub(super) fn report(errors: &mut Vec<LoadError>, file: &str, id: &str, problems
 }
 
 impl Rules {
+    fn way_problems(&self, way: &Way, index: &Index, problems: &mut Vec<String>) {
+        if !way.powers.is_empty() && !way.except.is_empty() {
+            problems.push("`way` takes `powers` or `except`, not both".to_owned());
+        }
+        for id in &way.except {
+            require(index, "adept-powers", id, problems);
+        }
+        for listed in &way.powers {
+            active_set_problems(&listed.skills, "skills", index, problems);
+            let narrows = [
+                (!listed.skills.is_empty(), PowerChoice::Skill),
+                (!listed.limits.is_empty(), PowerChoice::Limit),
+            ];
+            self.narrowed_power(&listed.id, narrows, problems);
+        }
+    }
+
+    /// The power an entry names; the choices it narrows must be the power's.
+    fn narrowed_power(
+        &self,
+        id: &str,
+        narrows: [(bool, PowerChoice); 2],
+        problems: &mut Vec<String>,
+    ) -> Option<&AdeptPower> {
+        let power = self.adept_powers.iter().find(|p| p.id == id);
+        match power {
+            None => problems.push(format!("unknown adept power `{id}`")),
+            Some(p) if narrows.iter().any(|&(set, c)| set && p.choice != Some(c)) => {
+                problems.push(format!("`{id}` takes no such choice"))
+            }
+            Some(_) => {}
+        }
+        power
+    }
+
     /// A `grant` names one option for each karma part of the quality, or none.
     fn grant_problems(&self, effects: &[Effect], problems: &mut Vec<String>) {
         for effect in effects {
@@ -851,6 +875,19 @@ fn amount_part_problems(
                 problems.push(format!("karma part `{part}` has no option `{option}`"));
             }
         }
+    }
+}
+
+/// Sets that narrow a choice of active skills can't refer to the pick.
+fn active_set_problems(sets: &[SkillSet], key: &str, index: &Index, problems: &mut Vec<String>) {
+    for set in sets {
+        if matches!(
+            set,
+            SkillSet::Group(SkillRef::Chosen) | SkillSet::Knowledge(_)
+        ) {
+            problems.push(format!("`{key}` takes skills, groups or categories"));
+        }
+        skill_set_problems(Some(set), index, problems);
     }
 }
 

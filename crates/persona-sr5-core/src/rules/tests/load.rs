@@ -203,11 +203,11 @@ fn mentor_problems() {
         ),
         (
             "adept = [{ power = [\"killing-hands\"], level = 2 }]",
-            "`killing-hands` takes no such free choice or level",
+            "`killing-hands` takes no free level",
         ),
         (
             "adept = [{ power = [\"combat-sense\"], skills = [{ skill = \"con\" }] }]",
-            "`combat-sense` takes no such free choice or level",
+            "`combat-sense` takes no such choice",
         ),
         (
             "adept = [{ power = [\"improved-ability\"], skills = [{ group = \"nah\" }] }]",
@@ -221,6 +221,31 @@ fn mentor_problems() {
             file,
             &format!("\n[[mentor]]\nid = \"nah\"\n{fields}\n"),
         );
+        assert_error(files, file, Some("nah"), message);
+    }
+}
+
+#[test]
+fn way_problems() {
+    let file = "qualities.toml";
+    let cases = [
+        ("powers = [{ id = \"nah\" }]", "unknown adept power `nah`"),
+        (
+            "powers = [{ id = \"skate\", limits = [\"mental\"] }]",
+            "`skate` takes no such choice",
+        ),
+        (
+            "powers = [{ id = \"skate\" }], except = [\"skate\"]",
+            "`way` takes `powers` or `except`, not both",
+        ),
+        ("except = [\"nah\"]", "`nah` not found in adept-powers"),
+    ];
+    for (way, message) in cases {
+        let mut files = data();
+        let entry = format!(
+            "\n[[quality]]\nid = \"nah\"\nkind = \"positive\"\nkarma = 1\nway = {{ {way} }}\n"
+        );
+        append(&mut files, file, &entry);
         assert_error(files, file, Some("nah"), message);
     }
 }

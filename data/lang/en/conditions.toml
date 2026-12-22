@@ -86,6 +86,14 @@ source = { book = "sr5", page = 75 }
 name = "Giving away something you own or being charitable"
 source = { book = "sr5", page = 323 }
 
+[handling-animals-not-prey]
+name = "Animal Handling, except with animals a predatory mentor treats as prey"
+source = { book = "sg", page = 177 }
+
+[handling-mentors-animal]
+name = "Animal Handling with animals of the mentor's own kind"
+source = { book = "sg", page = 177 }
+
 [harvesting-reagents]
 name = "Alchemy tests when harvesting reagents"
 source = { book = "sr5", page = 323 }
@@ -218,6 +226,10 @@ source = { book = "sg", page = 171 }
 name = "Retreating from a fight"
 source = { book = "sr5", page = 324 }
 
+[same-mentor-spirit]
+name = "Social skill tests with other magicians who follow the same mentor spirit"
+source = { book = "sg", page = 178 }
+
 [skating]
 name = "Acrobatic moves and defensive Interrupt Actions while using Skate"
 source = { book = "sg", page = 174 }
@@ -229,6 +241,10 @@ source = { book = "sr5", page = 323 }
 [start-of-combat]
 name = "Start of combat; on a failure no attack that would incapacitate the target, until you take Physical damage"
 source = { book = "sr5", page = 321 }
+
+[summoning-with-extra-reagents]
+name = "Summoning when spending Force x 5 drams of reagents besides those for the limit"
+source = { book = "sg", page = 199 }
 
 [throwing-non-explosives]
 name = "Ranged attacks with non-explosive throwing weapons"

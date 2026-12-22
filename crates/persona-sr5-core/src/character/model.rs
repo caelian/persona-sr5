@@ -159,14 +159,18 @@ pub struct PowerPick {
     /// with bought levels (ruling Q8).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub mentor: bool,
+    /// One level costs half through the character's Way (SG p.176).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub way: bool,
 }
 
 impl PowerPick {
-    /// Whether both pick the same power and choice, at any level, free or bought.
+    /// Whether both pick the same power and choice, at any level and cost.
     pub fn same_choice(&self, other: &PowerPick) -> bool {
         PowerPick {
             level: other.level,
             mentor: other.mentor,
+            way: other.way,
             ..self.clone()
         } == *other
     }
@@ -292,7 +296,7 @@ pub struct QualityPick {
     /// The spirit type a quality's `chosen` spirit effects apply to.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub spirit: Option<String>,
-    /// The Mentor Spirit quality's mentor.
+    /// The mentor of the Mentor Spirit quality or a Way that brings one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mentor: Option<String>,
     /// The mentor advantage a mystic adept chose (Core p.320, GRW p.320).

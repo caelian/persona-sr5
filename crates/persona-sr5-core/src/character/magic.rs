@@ -67,7 +67,7 @@ impl Character {
             .filter_map(|pick| {
                 let power = rules.adept_powers.iter().find(|p| p.id == pick.id)?;
                 let level = pick.level.unwrap_or(1);
-                power
+                let cost = power
                     .cost
                     .or(power.per_level.map(|c| c * f64::from(level)))
                     .or_else(|| {
@@ -75,7 +75,8 @@ impl Character {
                             .levels
                             .get(usize::from(level).checked_sub(1)?)
                             .copied()
-                    })
+                    })?;
+                Some(cost - if pick.way { power.way_saving() } else { 0.0 })
             })
             // `sum` of no floats is -0.0.
             .fold(0.0, |a, b| a + b);
@@ -124,12 +125,19 @@ impl Character {
         &'a self,
         rules: &'a Rules,
     ) -> (Vec<&'a PowerPick>, Vec<&'a MentorPower>) {
+        // On a Way with a mentor, adepts get every alternative (SG-DE p.208 errata).
+        let pure = self.magic.as_ref().is_some_and(|m| m.kind == ADEPT);
         let mut free: Vec<&MentorPower> = self
             .qualities
             .iter()
-            .filter(|p| self.mentor_side(p) == Some(MentorSide::Adept))
-            .filter_map(|p| self.mentor(rules, p))
-            .flat_map(|m| &m.adept)
+            .filter(|p| self.mentor_sides(rules, p).contains(&MentorSide::Adept))
+            .filter_map(|p| Some((self.mentor(rules, p)?, is_way(rules, p))))
+            .flat_map(|(m, both)| {
+                m.adept.iter().flat_map(move |free| {
+                    let times = if both && pure { free.power.len() } else { 1 };
+                    std::iter::repeat_n(free, times)
+                })
+            })
             .collect();
         let mut extra = Vec::new();
         for pick in self
@@ -171,20 +179,66 @@ impl Character {
         self.magic_attribute(rules) == Some(Attribute::Magic)
     }
 
-    /// The Mentor Spirit pick's mentor.
+    /// The Way the character follows (SG p.176).
+    pub fn way<'a>(&self, rules: &'a Rules) -> Option<&'a Way> {
+        self.qualities
+            .iter()
+            .find_map(|p| quality(rules, p)?.way.as_ref())
+    }
+
+    /// The most power picks the Way may discount: one per 2 full Magic (SG p.176).
+    pub fn way_discount_max(&self) -> usize {
+        usize::from(self.natural(Attribute::Magic) / 2)
+    }
+
+    /// Why the Way can't discount this power pick, the others left as they are.
+    pub fn way_discount_problem(&self, rules: &Rules, pick: &PowerPick) -> Option<&'static str> {
+        let Some(way) = self.way(rules) else {
+            return Some("no Way to discount it");
+        };
+        let saving = rules.adept_powers.iter().find(|p| p.id == pick.id);
+        if pick.mentor || saving.is_some_and(|p| p.way_saving() == 0.0) {
+            return Some("cost cannot be halved");
+        }
+        let listed = |p: &PowerPick| {
+            way_lists(rules, way, p) || !way.except.is_empty() && !way.except.contains(&p.id)
+        };
+        if listed(pick) {
+            return None;
+        }
+        let elsewhere = way.other_way
+            && rules
+                .qualities
+                .iter()
+                .filter_map(|q| q.way.as_ref())
+                .any(|other| way_lists(rules, other, pick));
+        if !elsewhere {
+            return Some("not on the Way's list");
+        }
+        let taken = self
+            .magic
+            .iter()
+            .flat_map(|m| &m.powers)
+            .any(|p| p.way && !p.same_choice(pick) && !listed(p));
+        taken.then_some("only one power from another Way's list")
+    }
+
+    /// The mentor of the Mentor Spirit pick, or of the Way that brings one.
     pub fn mentor<'a>(&self, rules: &'a Rules, pick: &QualityPick) -> Option<&'a MentorSpirit> {
         let id = pick.mentor.as_ref()?;
         rules.mentor_spirits.iter().find(|m| m.id == *id)
     }
 
-    /// Which mentor advantage applies: magicians and aspected magicians get the
-    /// magician one (ruling Q3), adepts the adept one, mystic adepts the one picked.
-    pub fn mentor_side(&self, pick: &QualityPick) -> Option<MentorSide> {
-        match self.magic.as_ref()?.kind.as_str() {
-            "magician" | "aspected-magician" => Some(MentorSide::Magician),
-            ADEPT => Some(MentorSide::Adept),
-            MYSTIC_ADEPT => pick.side,
-            _ => None,
+    /// Which mentor advantages apply: magicians and aspected magicians get the
+    /// magician one (ruling Q3), adepts the adept one, mystic adepts the one picked,
+    /// through a Way both (SG-DE p.208 errata).
+    pub fn mentor_sides<'a>(&self, rules: &Rules, pick: &'a QualityPick) -> &'a [MentorSide] {
+        match self.magic.as_ref().map(|m| m.kind.as_str()) {
+            Some("magician" | "aspected-magician") => &[MentorSide::Magician],
+            Some(ADEPT) => &[MentorSide::Adept],
+            Some(MYSTIC_ADEPT) if is_way(rules, pick) => &[MentorSide::Magician, MentorSide::Adept],
+            Some(MYSTIC_ADEPT) => pick.side.as_slice(),
+            _ => &[],
         }
     }
 
@@ -219,24 +273,41 @@ pub fn ritual_spirit<'a>(rules: &Rules, pick: &'a RitualPick) -> Option<&'a Stri
     (ritual.version == Some(SpellVersion::Spirit)).then_some(pick.detail.as_ref()?)
 }
 
+fn quality<'a>(rules: &'a Rules, pick: &QualityPick) -> Option<&'a Quality> {
+    rules.qualities.iter().find(|q| q.id == pick.id)
+}
+
+/// Whether the quality is a Way; a mentor it brings gives both advantages.
+pub(super) fn is_way(rules: &Rules, pick: &QualityPick) -> bool {
+    quality(rules, pick).is_some_and(|q| q.way.is_some())
+}
+
+/// Whether the Way's own list names the pick's power with its skill or limit.
+fn way_lists(rules: &Rules, way: &Way, pick: &PowerPick) -> bool {
+    way.powers.iter().any(|p| {
+        p.id == pick.id
+            && names_skill(rules, &p.skills, pick)
+            && (p.limits.is_empty() || pick.limit.is_some_and(|l| p.limits.contains(&l)))
+    })
+}
+
+/// Whether the pick's skill is in one of the sets; no sets allow any pick.
+fn names_skill(rules: &Rules, sets: &[SkillSet], pick: &PowerPick) -> bool {
+    let named = |s: &&Skill| Some(&s.id) == pick.skill.as_ref();
+    sets.is_empty()
+        || rules.skills.iter().find(named).is_some_and(|skill| {
+            sets.iter()
+                .any(|set| covers(set, Source::Granted(&NO_PARTS), skill))
+        })
+}
+
 /// Whether a pick takes this free mentor power: one of its powers, its free
 /// levels exactly, its attribute and one of its skills if it names them.
 pub fn mentor_grants(rules: &Rules, free: &MentorPower, pick: &PowerPick) -> bool {
-    let skill = || {
-        let skill = rules
-            .skills
-            .iter()
-            .find(|s| Some(&s.id) == pick.skill.as_ref())?;
-        Some(
-            free.skills
-                .iter()
-                .any(|set| covers(set, Source::Granted(&NO_PARTS), skill)),
-        )
-    };
     free.power.contains(&pick.id)
         && pick.level.unwrap_or(1) == free.level.unwrap_or(1)
         && free.attribute.is_none_or(|a| pick.attribute == Some(a))
-        && (free.skills.is_empty() || skill() == Some(true))
+        && names_skill(rules, &free.skills, pick)
 }
 
 /// Whether a mentor's `chosen` skill may be this one.

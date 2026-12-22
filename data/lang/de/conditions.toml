@@ -86,6 +86,14 @@ source = { book = "grw", page = 87 }
 name = "Etwas Eigenes hergeben oder wohltätig sein"
 source = { book = "grw", page = 322 }
 
+[handling-animals-not-prey]
+name = "Tierführung, außer mit Beutetieren, wenn der Schutzgeist ein Raubtier ist"
+source = { book = "sg-de", page = 209 }
+
+[handling-mentors-animal]
+name = "Tierführung mit Tieren von der Art des Schutzgeists"
+source = { book = "sg-de", page = 209 }
+
 [harvesting-reagents]
 name = "Alchemieproben beim Sammeln von Reagenzien"
 source = { book = "grw", page = 322 }
@@ -218,6 +226,10 @@ source = { book = "sg-de", page = 198 }
 name = "Sich aus einem Kampf zurückziehen"
 source = { book = "grw", page = 323 }
 
+[same-mentor-spirit]
+name = "Proben auf Soziale Fertigkeiten beim Umgang mit anderen Zauberern, die demselben Schutzgeist folgen"
+source = { book = "sg-de", page = 208 }
+
 [skating]
 name = "Akrobatische Manöver und defensive Unterbrechungshandlungen beim Gleiten"
 source = { book = "sg-de", page = 201 }
@@ -229,6 +241,10 @@ source = { book = "grw", page = 322 }
 [start-of-combat]
 name = "Kampfbeginn; sonst kein Angriff, der das Ziel handlungsunfähig macht, bis Körperlicher Schaden erlitten wird"
 source = { book = "grw", page = 322 }
+
+[summoning-with-extra-reagents]
+name = "Herbeirufen, wenn man Kraftstufe x 5 Dram Reagenzien zusätzlich zu denen für das Limit ausgibt"
+source = { book = "sg-de", page = 231 }
 
 [throwing-non-explosives]
 name = "Angriffe mit nicht explosiven Wurfwaffen"

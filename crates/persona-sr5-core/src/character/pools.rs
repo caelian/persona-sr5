@@ -47,10 +47,14 @@ impl Character {
                 pending.push((&q.effects, Source::Quality(pick)));
             }
             if let Some(mentor) = self.mentor(rules, pick) {
-                let side = match self.mentor_side(pick) {
-                    // The adept advantage is power picks, read with the powers.
-                    Some(MentorSide::Magician) => mentor.magician.as_slice(),
-                    _ => &[],
+                // The adept advantage is power picks, read with the powers.
+                let magician = self
+                    .mentor_sides(rules, pick)
+                    .contains(&MentorSide::Magician);
+                let side = if magician {
+                    mentor.magician.as_slice()
+                } else {
+                    &[]
                 };
                 for effects in [&mentor.all, side, &mentor.disadvantage] {
                     pending.push((effects, Source::Quality(pick)));

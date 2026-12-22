@@ -68,6 +68,12 @@ id = "gang-knowledge"
 id = "giving-away"
 
 [[condition]]
+id = "handling-animals-not-prey"
+
+[[condition]]
+id = "handling-mentors-animal"
+
+[[condition]]
 id = "harvesting-reagents"
 
 [[condition]]
@@ -167,6 +173,9 @@ id = "resisting-subdual"
 id = "retreating-from-a-fight"
 
 [[condition]]
+id = "same-mentor-spirit"
+
+[[condition]]
 id = "skating"
 
 [[condition]]
@@ -174,6 +183,9 @@ id = "standing-in-combat"
 
 [[condition]]
 id = "start-of-combat"
+
+[[condition]]
+id = "summoning-with-extra-reagents"
 
 [[condition]]
 id = "throwing-non-explosives"

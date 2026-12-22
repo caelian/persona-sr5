@@ -194,6 +194,12 @@ impl Character {
                 pick.id
             ));
         }
+        let powers = self.magic.iter().flat_map(|m| &m.powers);
+        for pick in powers.filter(|p| p.way) {
+            if let Some(problem) = self.way_discount_problem(rules, pick) {
+                errors.push(format!("power `{}`: Way discount: {problem}", pick.id));
+            }
+        }
         if let Some((attribute, start)) = self.magic_start(rules) {
             let rating = self.natural(attribute);
             let points = self.attribute_points.get(&attribute).copied().unwrap_or(0);
@@ -366,16 +372,21 @@ impl Character {
                 errors.push(format!("{name}: takes no limits"));
             }
             let mentor = self.mentor(rules, pick);
-            match (quality.id == MENTOR_SPIRIT, &pick.mentor) {
-                (true, None) => errors.push(format!("{name}: needs a mentor")),
-                (true, Some(id)) if mentor.is_none() => {
-                    errors.push(format!("{name}: unknown mentor `{id}`"))
-                }
-                (false, Some(_)) => errors.push(format!("{name}: takes no mentor")),
+            match (quality.mentor, &pick.mentor) {
+                (Some(_), None) => errors.push(format!("{name}: needs a mentor")),
+                (Some(kind), Some(id)) => match mentor {
+                    None => errors.push(format!("{name}: unknown mentor `{id}`")),
+                    Some(m) if kind == MentorKind::Animal && !m.animal => {
+                        errors.push(format!("{name}: mentor `{id}` is no animal"))
+                    }
+                    Some(_) => {}
+                },
+                (None, Some(_)) => errors.push(format!("{name}: takes no mentor")),
                 _ => {}
             }
             let mystic = self.magic.as_ref().is_some_and(|m| m.kind == MYSTIC_ADEPT);
-            match (quality.id == MENTOR_SPIRIT && mystic, pick.side) {
+            let picks_side = quality.mentor.is_some() && quality.way.is_none() && mystic;
+            match (picks_side, pick.side) {
                 (true, None) => errors.push(format!("{name}: needs a mentor advantage side")),
                 (false, Some(_)) => errors.push(format!("{name}: takes no side")),
                 _ => {}

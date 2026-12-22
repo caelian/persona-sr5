@@ -253,3 +253,51 @@ source = { book = "grw", page = 91 }
 [weak-immune-system]
 name = "Schwaches Immunsystem"
 source = { book = "grw", page = 93 }
+
+[artisans-way]
+name = "Der Weg des Handwerkers"
+source = { book = "sg-de", page = 208 }
+
+[artists-way]
+name = "Der Weg des Künstlers"
+source = { book = "sg-de", page = 209 }
+
+[athletes-way]
+name = "Der Weg des Athleten"
+source = { book = "sg-de", page = 207 }
+
+[beasts-way]
+name = "Der Weg des Tiers"
+source = { book = "sg-de", page = 209 }
+
+[burnouts-way]
+name = "Der Weg des Ausgebrannten"
+source = { book = "sg-de", page = 207 }
+
+[invisible-way]
+name = "Der Unsichtbare Weg"
+source = { book = "sg-de", page = 209 }
+
+[magicians-way]
+name = "Der Weg des Zauberers"
+source = { book = "sg-de", page = 209 }
+
+[speakers-way]
+name = "Der Weg des Sprechers"
+source = { book = "sg-de", page = 209 }
+
+[spiritual-way]
+name = "Der Geisterweg"
+source = { book = "sg-de", page = 208 }
+
+[warriors-way]
+name = "Der Weg des Kriegers"
+source = { book = "sg-de", page = 208 }
+
+[spirit-champion]
+name = "Held der Geisterwelt"
+source = { book = "sg-de", page = 231 }
+
+[spirit-pariah]
+name = "Ausgestoßener der Geisterwelt"
+source = { book = "sg-de", page = 230 }

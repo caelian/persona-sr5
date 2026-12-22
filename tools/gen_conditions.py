@@ -8,6 +8,14 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))  # -I leaves tools/ off s
 from gen_common import root, q, write, texts
 
 C = [
+    ("handling-animals-not-prey", ("Animal Handling, except with animals a predatory mentor treats as prey", 177, "sg"),
+     ("Tierführung, außer mit Beutetieren, wenn der Schutzgeist ein Raubtier ist", 209, "sg-de")),
+    ("handling-mentors-animal", ("Animal Handling with animals of the mentor's own kind", 177, "sg"),
+     ("Tierführung mit Tieren von der Art des Schutzgeists", 209, "sg-de")),
+    ("same-mentor-spirit", ("Social skill tests with other magicians who follow the same mentor spirit", 178, "sg"),
+     ("Proben auf Soziale Fertigkeiten beim Umgang mit anderen Zauberern, die demselben Schutzgeist folgen", 208, "sg-de")),
+    ("summoning-with-extra-reagents", ("Summoning when spending Force x 5 drams of reagents besides those for the limit", 199, "sg"),
+     ("Herbeirufen, wenn man Kraftstufe x 5 Dram Reagenzien zusätzlich zu denen für das Limit ausgibt", 231, "sg-de")),
     ("allergen-attack", ("Resistance tests against an attack with the allergen", 78),
      ("Widerstandsproben gegen einen Angriff mit dem Allergen", 88)),
     ("allergen-exposure", ("While exposed to the allergen", 78),

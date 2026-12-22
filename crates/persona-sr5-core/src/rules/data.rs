@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use super::{Effect, Requirement, SkillSet};
+use super::{Effect, Limit, Requirement, SkillSet};
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -161,11 +161,48 @@ impl Quality {
     }
 }
 
+/// The mentor spirits a quality may name.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum MentorKind {
+    Any,
+    Animal,
+}
+
+/// An adept's Way (SG p.176, SG-DE p.206): the powers whose cost it may halve.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub struct Way {
+    #[serde(default)]
+    pub powers: Vec<WayPower>,
+    /// Every power but these, instead of `powers`.
+    #[serde(default)]
+    pub except: Vec<String>,
+    /// One discount may go to a power from another Way's `powers`.
+    #[serde(default)]
+    pub other_way: bool,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WayPower {
+    pub id: String,
+    /// Narrows a `skill` choice to these.
+    #[serde(default)]
+    pub skills: Vec<SkillSet>,
+    /// Narrows a `limit` choice to these.
+    #[serde(default)]
+    pub limits: Vec<Limit>,
+}
+
 /// A mentor spirit, SR5 p.320-324, GRW p.319-323.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub struct MentorSpirit {
     pub id: String,
+    /// Based on a real-world animal, for the Beast's Way.
+    #[serde(default)]
+    pub animal: bool,
     /// The skills a `chosen` skill in `all` may be.
     #[serde(default)]
     pub skill_choice: Vec<SkillSet>,
@@ -260,6 +297,9 @@ pub struct Quality {
     /// The lowest rating the chosen skill may have.
     #[serde(rename = "skill-min")]
     pub skill_min: Option<u8>,
+    /// The pick names a mentor spirit.
+    pub mentor: Option<MentorKind>,
+    pub way: Option<Way>,
     /// Has rules effects that `effects` does not (fully) express yet.
     #[serde(default)]
     pub unmodelled: bool,
@@ -419,6 +459,16 @@ impl AdeptPower {
             .ok()
             .filter(|&n| n > 0)
             .or(self.max_level)
+    }
+
+    /// What a Way's discount saves: half of one level's cost, nothing on powers of
+    /// 0.25 Power Points (SG p.176). Level tables have no cost per level; the only
+    /// one, Improved Reflexes, is on no Way's list.
+    pub fn way_saving(&self) -> f64 {
+        self.cost
+            .or(self.per_level)
+            .filter(|&cost| cost > 0.25)
+            .map_or(0.0, |cost| cost / 2.0)
     }
 }
 

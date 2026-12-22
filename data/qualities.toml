@@ -205,6 +205,7 @@ kind = "positive"
 # Awakened only per the mentor spirit rules (Core p.320 / GRW p.319), not the quality text.
 karma = 5
 requires = "magic"
+mentor = "any"
 
 [[quality]]
 id = "natural-athlete"
@@ -504,4 +505,205 @@ karma = 10
 requires = { not = { any = [{ quality = "natural-immunity" }, { quality = "resistance-to-pathogens-toxins" }] } }
 effects = [{ modify = { stat = "notoriety", by = 1 } }]
 # Disease and toxin resistance penalties.
+unmodelled = true
+
+[[quality]]
+id = "artisans-way"
+kind = "positive"
+karma = 20
+requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
+way.powers = [
+    { id = "analytics" },
+    { id = "enhanced-perception" },
+    { id = "heightened-concentration" },
+    { id = "improved-ability", skills = [{ category = "technical" }, { category = "vehicle" }] },
+    { id = "improved-potential", limits = ["mental"] },
+    { id = "metabolic-control" },
+    { id = "three-dimensional-memory" },
+]
+# Adept Centering for Vehicle and Technical skills (stage 10). Bonding a qi focus for a listed Improved Ability costs 2 Karma less (stage 9).
+unmodelled = true
+
+[[quality]]
+id = "artists-way"
+kind = "positive"
+karma = 20
+requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
+# EN also lists Three-Dimensional Memory; DE wins.
+way.powers = [
+    { id = "astral-perception" },
+    { id = "cool-resolve" },
+    { id = "enhanced-perception" },
+    { id = "improved-ability", skills = [{ skill = "artisan" }] },
+    { id = "kinesics-mastery" },
+    { id = "metabolic-control" },
+    { id = "voice-control" },
+]
+# Adept Centering for artistic Performance and Artisan tests (stage 10). Bonding a qi focus for a listed Improved Ability costs 2 Karma less (stage 9).
+unmodelled = true
+
+[[quality]]
+id = "athletes-way"
+kind = "positive"
+karma = 20
+requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
+# EN also lists Light Body (errata: was Great Leap); DE wins.
+way.powers = [
+    { id = "improved-ability" },
+    { id = "improved-physical-attribute" },
+    { id = "improved-potential" },
+    { id = "pain-resistance" },
+    { id = "rapid-healing" },
+    { id = "skate" },
+    { id = "spirit-ram" },
+    { id = "wall-running" },
+]
+# +1 initiate grade for Adept Centering with the Athletics group (stage 10).
+unmodelled = true
+
+[[quality]]
+id = "beasts-way"
+kind = "positive"
+karma = 20
+requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
+mentor = "animal"
+effects = [
+    { dice = { pool = { skill = "animal-handling" }, by = 1, when = "handling-animals-not-prey" } },
+    { dice = { pool = { skill = "animal-handling" }, by = 4, when = "handling-mentors-animal" } },
+]
+# One power off the list: dropped by the EN errata, not in DE.
+way.powers = [
+    { id = "astral-perception" },
+    { id = "berserk" },
+    { id = "combat-sense" },
+    { id = "elemental-strike" },
+    { id = "enhanced-perception" },
+    { id = "killing-hands" },
+    { id = "magic-sense" },
+    { id = "motion-sense" },
+    { id = "mystic-armor" },
+    { id = "traceless-walk" },
+]
+
+[[quality]]
+id = "burnouts-way"
+kind = "positive"
+karma = 15
+requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
+way = {}
+# Standard augmentations count as alphaware for Essence (stage 9); lost after +2 Magic (stage 10).
+unmodelled = true
+
+[[quality]]
+id = "invisible-way"
+kind = "positive"
+karma = 20
+requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
+# EN also lists Light Body (errata: was Great Leap); DE wins.
+way.powers = [
+    { id = "blind-fighting" },
+    { id = "combat-sense" },
+    { id = "critical-strike" },
+    { id = "enhanced-perception" },
+    { id = "killing-hands" },
+    { id = "motion-sense" },
+    { id = "nerve-strike" },
+    { id = "skate" },
+    { id = "three-dimensional-memory" },
+    { id = "traceless-walk" },
+    { id = "wall-running" },
+]
+# Bonding a qi focus for Improved Ability with a non-combat physical skill costs 2 Karma less (stage 9).
+unmodelled = true
+
+[[quality]]
+id = "magicians-way"
+kind = "positive"
+karma = 20
+requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
+way.except = ["improved-reflexes"]
+# Every metamagic is open (SG-DE errata; stage 10).
+unmodelled = true
+
+[[quality]]
+id = "speakers-way"
+kind = "positive"
+karma = 20
+requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
+way.powers = [
+    { id = "analytics" },
+    { id = "cool-resolve" },
+    { id = "enhanced-perception" },
+    { id = "improved-ability", skills = [{ category = "social" }] },
+    { id = "improved-potential", limits = ["mental", "social"] },
+    { id = "kinesics-mastery" },
+    { id = "three-dimensional-memory" },
+    { id = "voice-control" },
+]
+# +1 die with Flexible Signature and Masking (stage 10). Bonding a qi focus for a listed Improved Ability costs 2 Karma less (stage 9).
+unmodelled = true
+
+[[quality]]
+id = "spiritual-way"
+kind = "positive"
+karma = 20
+requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
+mentor = "any"
+effects = [
+    { dice = { pool = { skill = "summoning" }, by = 1 } },
+    { dice = { pool = { skill = "binding" }, by = 1 } },
+    { dice = { pool = { skill = "banishing" }, by = 1 } },
+    { dice = { pool = { category = "social" }, by = 2, when = "same-mentor-spirit" } },
+]
+way.powers = [
+    { id = "astral-perception" },
+    { id = "elemental-strike" },
+    { id = "elemental-weapon" },
+    { id = "enhanced-perception" },
+    { id = "killing-hands" },
+    { id = "magic-sense" },
+    { id = "mystic-armor" },
+]
+way.other-way = true
+
+[[quality]]
+id = "warriors-way"
+kind = "positive"
+karma = 20
+requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
+# Improved Ability: EN any skill, DE combat skills; DE wins.
+way.powers = [
+    { id = "blind-fighting" },
+    { id = "combat-sense" },
+    { id = "counterstrike" },
+    { id = "critical-strike" },
+    { id = "improved-ability", skills = [{ category = "combat" }] },
+    { id = "improved-potential", limits = ["physical"] },
+    { id = "killing-hands" },
+    { id = "missile-mastery" },
+    { id = "motion-sense" },
+    { id = "rapid-draw" },
+]
+# Bonding a weapon focus costs 2 Karma less (stage 9).
+unmodelled = true
+
+[[quality]]
+id = "spirit-champion"
+kind = "positive"
+karma = 14
+requires = "magic"
+effects = [
+    { dice = { pool = { skill = "summoning" }, by = 1, when = "summoning-with-extra-reagents" } },
+    { dice = { pool = { skill = "binding" }, by = 1 } },
+]
+# Binding takes only Force x 20 drams of reagents.
+unmodelled = true
+
+[[quality]]
+id = "spirit-pariah"
+kind = "negative"
+karma = 14
+requires = "magic"
+effects = [{ dice = { pool = { skill = "binding" }, by = -1 } }]
+# Summoning takes Force x 5 drams of reagents, Binding Force x 30.
 unmodelled = true

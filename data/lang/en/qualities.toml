@@ -253,3 +253,51 @@ source = { book = "sr5", page = 87 }
 [weak-immune-system]
 name = "Weak Immune System"
 source = { book = "sr5", page = 87 }
+
+[artisans-way]
+name = "The Artisan's Way"
+source = { book = "sg", page = 176 }
+
+[artists-way]
+name = "The Artist's Way"
+source = { book = "sg", page = 176 }
+
+[athletes-way]
+name = "The Athlete's Way"
+source = { book = "sg", page = 176 }
+
+[beasts-way]
+name = "The Beast's Way"
+source = { book = "sg", page = 176 }
+
+[burnouts-way]
+name = "The Burnout's Way"
+source = { book = "sg", page = 177 }
+
+[invisible-way]
+name = "The Invisible Way"
+source = { book = "sg", page = 177 }
+
+[magicians-way]
+name = "The Magician's Way"
+source = { book = "sg", page = 178 }
+
+[speakers-way]
+name = "The Speaker's Way"
+source = { book = "sg", page = 178 }
+
+[spiritual-way]
+name = "The Spiritual Way"
+source = { book = "sg", page = 178 }
+
+[warriors-way]
+name = "The Warrior's Way"
+source = { book = "sg", page = 178 }
+
+[spirit-champion]
+name = "Spirit Champion"
+source = { book = "sg", page = 199 }
+
+[spirit-pariah]
+name = "Spirit Pariah"
+source = { book = "sg", page = 199 }

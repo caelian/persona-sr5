@@ -7,10 +7,14 @@
 # (none for the berserk tests) and situations. `disadvantage`: its other effects.
 # Ruling (user): the disadvantages bind every follower, also where the text says
 # "magician" (GRW p.320: "Die Vor- und Nachteile sind permanent in Kraft").
+# `animal`: based on a real-world animal, for the Beast's Way (SG p.176, SG-DE p.209 "tierischer
+# Schutzgeist"). Ruling (user, 2026-12-22): not mythological creatures, awakened or emerged
+# critters, archetypes or natural features.
 # Spell-category bonuses cover spells, preparations and (spell) rituals of the category.
 
 [[mentor]]
 id = "bear"
+animal = true
 # Tests to resist damage, not Drain.
 all = [{ dice = { pool = { test = "damage-resistance" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "health" }, by = 2 } }]
@@ -19,6 +23,7 @@ test = { when = ["physical-damage-in-combat", "ward-badly-injured"] }
 
 [[mentor]]
 id = "cat"
+animal = true
 # DE p.322 "Akrobatik oder Schleichen"; SR5 p.321 prints "Infiltration", no SR5 skill.
 skill-choice = [{ skill = "gymnastics" }, { skill = "sneaking" }]
 all = [{ dice = { pool = { skill = "chosen" }, by = 2 } }]
@@ -28,6 +33,7 @@ test = { threshold = 3, when = ["start-of-combat"] }
 
 [[mentor]]
 id = "dog"
+animal = true
 all = [{ dice = { pool = { skill = "tracking" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "detection" }, by = 2 } }]
 # Two different senses (ruling Q4): two picks with the same `detail` are listed twice.
@@ -44,6 +50,7 @@ disadvantage = [{ dice = { by = -1, when = "broken-promise" } }]
 
 [[mentor]]
 id = "eagle"
+animal = true
 all = [{ dice = { pool = { skill = "perception" }, by = 2 } }]
 magician = [{ dice = { pool = { spirit = { skill = "summoning", type = "air" } }, by = 2 } }]
 adept = [{ power = ["combat-sense"] }]
@@ -74,6 +81,7 @@ test = { threshold = 3, when = ["abandoning-a-plan", "acting-without-a-plan"] }
 
 [[mentor]]
 id = "rat"
+animal = true
 all = [{ dice = { pool = { skill = "sneaking" }, by = 2 } }]
 # Reagents of any tradition at full strength (SR5 p.323, GRW p.322): stage 9.
 magician = [{ dice = { pool = { skill = "alchemy" }, by = 2, when = "harvesting-reagents" } }]
@@ -82,6 +90,7 @@ test = { threshold = 3, when = ["standing-in-combat"] }
 
 [[mentor]]
 id = "raven"
+animal = true
 all = [{ dice = { pool = { skill = "con" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "manipulation" }, by = 2 } }]
 # GRW p.322 "Spurloser Schritt oder 1 Stufe Stimmkontrolle"; SR5 p.323 prints "and".
@@ -104,6 +113,7 @@ test = { threshold = 3, when = ["resisting-a-vice"] }
 
 [[mentor]]
 id = "shark"
+animal = true
 all = [{ dice = { pool = { skill = "unarmed-combat" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "combat" }, by = 2 } }]
 adept = [{ power = ["killing-hands"] }]
@@ -111,6 +121,7 @@ test = { when = ["physical-damage-in-combat"] }
 
 [[mentor]]
 id = "snake"
+animal = true
 all = [{ dice = { pool = { skill = "arcana" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "detection" }, by = 2 } }]
 adept = [{ power = ["kinesics"], level = 2 }]
@@ -133,6 +144,7 @@ disadvantage = [{ dice = { by = -1, when = "dishonourable-act" } }]
 
 [[mentor]]
 id = "wolf"
+animal = true
 all = [{ dice = { pool = { skill = "tracking" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "combat" }, by = 2 } }]
 adept = [{ power = ["attribute-boost"], level = 2, attribute = "agility" }]

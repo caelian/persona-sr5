@@ -928,6 +928,109 @@ fn tradition_effects() {
     assert_eq!(hermetic.test_pool(&rules, Test::Drain).modifier, 0);
 }
 
+/// An adept or mystic adept with Magic 5, qualities as TOML tables.
+fn on_way(kind: &str, qualities: &str, powers: &str) -> Character {
+    let magic = format!("type = \"{kind}\"\npower = [{powers}]");
+    let text = magical(BRICK, &magic, "magic = 5\n");
+    Character::from_toml(&format!("{text}\n{qualities}\n[rules]\nbooks = [\"sg\"]\n")).unwrap()
+}
+
+#[test]
+fn way_discounts() {
+    let rules = rules();
+    let way = |id: &str| format!("[[quality]]\nid = \"{id}\"\n");
+    let errors = |c: &Character| c.check(&rules).join("; ");
+    let warrior = |powers: &str| on_way("adept", &way("warriors-way"), powers);
+
+    // Half of one level: 3 x 0.5 - 0.25, and 1 - 0.5.
+    let powers = r#"{ id = "combat-sense", level = 3, way = true }, { id = "counterstrike", level = 1, way = true }"#;
+    let fine = warrior(powers);
+    assert_eq!(errors(&fine), "");
+    assert_eq!(fine.power_points(&rules), (1.75, 5.0));
+    // Magic 5 allows two discounts.
+    let too_many = |c: &Character| {
+        let errors = c.creation_report(&rules).errors;
+        errors.contains(&"Way discounts: 3, at most 2".to_owned())
+    };
+    assert!(!too_many(&fine));
+    let third = r#"{ id = "missile-mastery", way = true }"#;
+    assert!(too_many(&warrior(&format!("{powers}, {third}"))));
+
+    let ability = |skill: &str| {
+        warrior(&format!(
+            r#"{{ id = "improved-ability", level = 1, skill = "{skill}", way = true }}"#
+        ))
+    };
+    assert_eq!(errors(&ability("blades")), "");
+    let unlisted = "Way discount: not on the Way's list";
+    assert!(errors(&ability("sneaking")).contains(unlisted));
+    let potential = |limit: &str| {
+        warrior(&format!(
+            r#"{{ id = "improved-potential", level = 1, limit = "{limit}", way = true }}"#
+        ))
+    };
+    assert_eq!(errors(&potential("physical")), "");
+    assert!(errors(&potential("social")).contains(unlisted));
+    // 0.25 Power Points are never halved, nor are the mentor's free powers.
+    let cheap = on_way(
+        "adept",
+        &way("magicians-way"),
+        r#"{ id = "linguistics", way = true }"#,
+    );
+    assert!(errors(&cheap).contains("cost cannot be halved"));
+    let magicians = |power: &str| errors(&on_way("adept", &way("magicians-way"), power));
+    assert_eq!(magicians(r#"{ id = "skate", way = true }"#), "");
+    assert!(magicians(r#"{ id = "improved-reflexes", level = 1, way = true }"#).contains("halved"));
+    let none = on_way("adept", "", r#"{ id = "skate", way = true }"#);
+    assert!(errors(&none).contains("no Way to discount it"));
+
+    // The Spiritual Way: one power from another Way's list.
+    let spiritual = |powers: &str| {
+        let quality = way("spiritual-way") + "mentor = \"mountain\"\n";
+        errors(&on_way("adept", &quality, powers))
+    };
+    let skate = r#"{ id = "skate", way = true }"#;
+    let magic_sense = r#"{ id = "magic-sense", way = true }"#;
+    assert_eq!(spiritual(&format!("{skate}, {magic_sense}")), "");
+    assert!(spiritual(&format!("{skate}, {third}")).contains("only one power from another"));
+    let nowhere = r#"{ id = "smashing-blow", way = true }"#;
+    assert!(spiritual(nowhere).contains(unlisted));
+
+    let two = way("warriors-way") + &way("athletes-way");
+    let report = on_way("adept", &two, "").creation_report(&rules);
+    assert!(report.errors.contains(&"only one Way at a time".to_owned()));
+}
+
+#[test]
+fn ways_bring_a_mentor() {
+    let rules = rules();
+    let way =
+        |id: &str, mentor: &str| format!("[[quality]]\nid = \"{id}\"\nmentor = \"{mentor}\"\n");
+    let free = r#"{ id = "traceless-walk", mentor = true }, { id = "voice-control", level = 1, mentor = true }"#;
+    // Pure adepts get both alternatives, mystic adepts both advantages (SG-DE p.208 errata).
+    let adept = on_way("adept", &way("beasts-way", "raven"), free);
+    assert_eq!(adept.check(&rules), Vec::<String>::new());
+    let mystic = "mystic-adept\"\ntradition = \"hermetic";
+    let bear = r#"{ id = "rapid-healing", level = 1, mentor = true }"#;
+    let both = on_way(mystic, &way("beasts-way", "bear"), bear);
+    assert_eq!(both.check(&rules), Vec::<String>::new());
+    let healing = |c: &Character| {
+        let pool = c.spell_pool(&rules, "spellcasting", SpellCategory::Health);
+        pool.map(|p| p.modifier)
+    };
+    let plain = on_way(mystic, "", "");
+    assert_eq!(healing(&both), healing(&plain).map(|dice| dice + 2));
+    assert_eq!(both.mentor_powers(&rules).1.len(), 0);
+
+    let mountain = on_way("adept", &way("beasts-way", "mountain"), "");
+    let problem = "quality `beasts-way`: mentor `mountain` is no animal".to_owned();
+    assert!(mountain.check(&rules).contains(&problem));
+    let twice = way("spiritual-way", "bear") + &way("mentor-spirit", "cat");
+    let report = on_way("adept", &twice, "").creation_report(&rules);
+    let problem = "only one mentor spirit at a time".to_owned();
+    assert!(report.errors.contains(&problem));
+}
+
 #[test]
 fn mentor_spirits() {
     let rules = rules();

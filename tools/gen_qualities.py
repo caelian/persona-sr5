@@ -1,5 +1,5 @@
 # Generates data/qualities.toml and its en/de text files: metatype traits, then the
-# core rulebook positive and negative qualities.
+# core rulebook positive and negative qualities, then Street Grimoire's.
 # Usage: python -I tools/gen_qualities.py .
 import sys, pathlib
 
@@ -131,7 +131,8 @@ q("magic-resistance", P, "ratings = [6, 12, 18, 24]", ("Magic Resistance", 76),
   ("Magieresistenz", 85), requires='{ not = "magic" }',
   extra='effects = [{ dice = { when = "resisting-spells", by = [1, 2, 3, 4] } }]')
 # Awakened only per the mentor spirit rules (Core p.320 / GRW p.319), not the quality text.
-q("mentor-spirit", P, "karma = 5", ("Mentor Spirit", 76), ("Schutzgeist", 86), requires=MAGIC)
+q("mentor-spirit", P, "karma = 5", ("Mentor Spirit", 76), ("Schutzgeist", 86), requires=MAGIC,
+  extra='mentor = "any"')
 q("natural-athlete", P, "karma = 7", ("Natural Athlete", 76), ("Bewegungstalent", 84),
   extra='''effects = [
     { dice = { pool = { skill = "running" }, by = 2 } },
@@ -268,6 +269,85 @@ q("weak-immune-system", N, "karma = 10", ("Weak Immune System", 87),
   ("Schwaches Immunsystem", 93),
   requires='{ not = { any = [{ quality = "natural-immunity" }, { quality = "resistance-to-pathogens-toxins" }] } }',
   note="Disease and toxin resistance penalties.")
+
+# Street Grimoire (SG p.176-178, p.199 / SG-DE p.206-209, p.230-231).
+def sg(id, kind, cost, en, de, **more):
+    q(id, kind, cost, (*en, "sg"), (*de, "sg-de"), **more)
+
+ADEPTS = '{ any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }'
+# Improved Ability's skills per Way: active skills only.
+IMPROVED = 'id = "improved-ability", skills = '
+
+def way(id, cost, en, de, powers=(), before="", after="", mentor=None, effects=None, note=None):
+    """A Way: `powers` are ids or raw `{ ... }` bodies; `before` a comment for the list,
+    `after` other raw `way` keys."""
+    keys = ["powers = [\n" + "".join(
+        "    { " + (p if "=" in p else f'id = "{p}"') + " },\n" for p in powers) + "]"] if powers else []
+    lines = ([f'mentor = "{mentor}"'] if mentor else []) + ([effects] if effects else [])
+    lines += [before] if before else []
+    lines += [f"way.{k}" for k in keys + ([after] if after else [])] or ["way = {}"]
+    sg(id, P, f"karma = {cost}", en, de, requires=ADEPTS, extra="\n".join(lines), note=note)
+
+FOCUS = "Bonding a {} costs 2 Karma less (stage 9)."
+QI_FOCUS = FOCUS.format("qi focus for a listed Improved Ability")
+way("artisans-way", 20, ("The Artisan's Way", 176), ("Der Weg des Handwerkers", 208),
+    ["analytics", "enhanced-perception", "heightened-concentration",
+     IMPROVED + '[{ category = "technical" }, { category = "vehicle" }]',
+     'id = "improved-potential", limits = ["mental"]', "metabolic-control", "three-dimensional-memory"],
+    note="Adept Centering for Vehicle and Technical skills (stage 10). " + QI_FOCUS)
+way("artists-way", 20, ("The Artist's Way", 176), ("Der Weg des Künstlers", 209),
+    ["astral-perception", "cool-resolve", "enhanced-perception", IMPROVED + '[{ skill = "artisan" }]',
+     "kinesics-mastery", "metabolic-control", "voice-control"],
+    before="# EN also lists Three-Dimensional Memory; DE wins.",
+    note="Adept Centering for artistic Performance and Artisan tests (stage 10). " + QI_FOCUS)
+way("athletes-way", 20, ("The Athlete's Way", 176), ("Der Weg des Athleten", 207),
+    ["improved-ability", "improved-physical-attribute", "improved-potential", "pain-resistance",
+     "rapid-healing", "skate", "spirit-ram", "wall-running"],
+    before="# EN also lists Light Body (errata: was Great Leap); DE wins.",
+    note="+1 initiate grade for Adept Centering with the Athletics group (stage 10).")
+way("beasts-way", 20, ("The Beast's Way", 176), ("Der Weg des Tiers", 209),
+    ["astral-perception", "berserk", "combat-sense", "elemental-strike", "enhanced-perception",
+     "killing-hands", "magic-sense", "motion-sense", "mystic-armor", "traceless-walk"],
+    before="# One power off the list: dropped by the EN errata, not in DE.", mentor="animal",
+    effects='''effects = [
+    { dice = { pool = { skill = "animal-handling" }, by = 1, when = "handling-animals-not-prey" } },
+    { dice = { pool = { skill = "animal-handling" }, by = 4, when = "handling-mentors-animal" } },
+]''')
+way("burnouts-way", 15, ("The Burnout's Way", 177), ("Der Weg des Ausgebrannten", 207),
+    note="Standard augmentations count as alphaware for Essence (stage 9); lost after +2 Magic (stage 10).")
+way("invisible-way", 20, ("The Invisible Way", 177), ("Der Unsichtbare Weg", 209),
+    ["blind-fighting", "combat-sense", "critical-strike", "enhanced-perception", "killing-hands",
+     "motion-sense", "nerve-strike", "skate", "three-dimensional-memory", "traceless-walk", "wall-running"],
+    before="# EN also lists Light Body (errata: was Great Leap); DE wins.", note=FOCUS.format("qi focus for Improved Ability with a non-combat physical skill"))
+way("magicians-way", 20, ("The Magician's Way", 178), ("Der Weg des Zauberers", 209),
+    after='except = ["improved-reflexes"]', note="Every metamagic is open (SG-DE errata; stage 10).")
+way("speakers-way", 20, ("The Speaker's Way", 178), ("Der Weg des Sprechers", 209),
+    ["analytics", "cool-resolve", "enhanced-perception", IMPROVED + '[{ category = "social" }]',
+     'id = "improved-potential", limits = ["mental", "social"]', "kinesics-mastery",
+     "three-dimensional-memory", "voice-control"],
+    note="+1 die with Flexible Signature and Masking (stage 10). " + QI_FOCUS)
+way("spiritual-way", 20, ("The Spiritual Way", 178), ("Der Geisterweg", 208),
+    ["astral-perception", "elemental-strike", "elemental-weapon", "enhanced-perception",
+     "killing-hands", "magic-sense", "mystic-armor"], after="other-way = true", mentor="any",
+    effects='''effects = [
+    { dice = { pool = { skill = "summoning" }, by = 1 } },
+    { dice = { pool = { skill = "binding" }, by = 1 } },
+    { dice = { pool = { skill = "banishing" }, by = 1 } },
+    { dice = { pool = { category = "social" }, by = 2, when = "same-mentor-spirit" } },
+]''')
+way("warriors-way", 20, ("The Warrior's Way", 178), ("Der Weg des Kriegers", 208),
+    ["blind-fighting", "combat-sense", "counterstrike", "critical-strike",
+     IMPROVED + '[{ category = "combat" }]', 'id = "improved-potential", limits = ["physical"]',
+     "killing-hands", "missile-mastery", "motion-sense", "rapid-draw"],
+    before="# Improved Ability: EN any skill, DE combat skills; DE wins.", note=FOCUS.format("weapon focus"))
+sg("spirit-champion", P, "karma = 14", ("Spirit Champion", 199), ("Held der Geisterwelt", 231), requires=MAGIC,
+  extra='''effects = [
+    { dice = { pool = { skill = "summoning" }, by = 1, when = "summoning-with-extra-reagents" } },
+    { dice = { pool = { skill = "binding" }, by = 1 } },
+]''', note="Binding takes only Force x 20 drams of reagents.")
+sg("spirit-pariah", N, "karma = 14", ("Spirit Pariah", 199), ("Ausgestoßener der Geisterwelt", 230), requires=MAGIC,
+  extra='effects = [{ dice = { pool = { skill = "binding" }, by = -1 } }]',
+  note="Summoning takes Force x 5 drams of reagents, Binding Force x 30.")
 
 # Notoriety per quality (see the header comment it writes).
 NOTORIETY = {id: -1 for id in ["blandness", "first-impression", "lucky"]}
