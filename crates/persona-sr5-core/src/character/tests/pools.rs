@@ -153,7 +153,7 @@ fn test_pool_uses_the_formula() {
         (p.base, p.modifier)
     };
     let sum = |t: Test| {
-        t.attributes(None)
+        t.attributes(None, None)
             .iter()
             .map(|a| i32::from(kyra.attribute(&rules, *a)))
             .sum()
@@ -1029,6 +1029,178 @@ fn ways_bring_a_mentor() {
     let report = on_way("adept", &twice, "").creation_report(&rules);
     let problem = "only one mentor spirit at a time".to_owned();
     assert!(report.errors.contains(&problem));
+}
+
+#[test]
+fn mentor_points_split() {
+    let rules = rules();
+    let follower = |kind: &str, quality: &str, mentor: &str, powers: &str| {
+        let pick = format!("[[quality]]\nid = \"{quality}\"\nmentor = \"{mentor}\"\n");
+        on_way(kind, &pick, powers)
+    };
+    let power = |rest: &str| format!("{{ id = {rest}, mentor = true }}");
+    let armor = |n: u8| power(&format!("\"mystic-armor\", level = {n}"));
+    let pain = |n: u8| power(&format!("\"pain-resistance\", level = {n}"));
+    let limit = |l: &str, n: u8| {
+        power(&format!(
+            "\"improved-potential\", limit = \"{l}\", level = {n}"
+        ))
+    };
+    let accuracy = |s: &str| power(&format!("\"enhanced-accuracy\", skill = \"{s}\""));
+    let resistance = power("\"spell-resistance\", level = 1");
+
+    // Mentor, powers, entries it doesn't give, entries left.
+    let cases = [
+        ("berserker", vec![armor(2)], 0, 0),
+        ("berserker", vec![armor(1), pain(1)], 0, 0),
+        ("berserker", vec![armor(1)], 0, 1),
+        ("berserker", vec![armor(2), pain(1)], 1, 0),
+        ("berserker", vec![armor(3)], 1, 1),
+        ("chaos", vec![limit("mental", 2)], 0, 0),
+        ("chaos", vec![limit("mental", 1), limit("social", 1)], 0, 0),
+        (
+            "moon-goddess",
+            vec![accuracy("pistols"), accuracy("blades")],
+            0,
+            0,
+        ),
+        ("moon-goddess", vec![resistance.clone()], 0, 0),
+        (
+            "moon-goddess",
+            vec![accuracy("pistols"), resistance.clone()],
+            1,
+            1,
+        ),
+    ];
+    for (mentor, powers, extra, left) in cases {
+        let c = follower("adept", "mentor-spirit", mentor, &powers.join(", "));
+        let (not_given, free) = c.mentor_powers(&rules);
+        assert_eq!(
+            (not_given.len(), free.len()),
+            (extra, left),
+            "{mentor}: {powers:?}"
+        );
+        assert_eq!(c.check(&rules).len(), extra, "{:?}", c.check(&rules));
+    }
+
+    // The levels still on offer.
+    let half = follower("adept", "mentor-spirit", "berserker", &armor(1));
+    let pain_resistance = rules
+        .adept_powers
+        .iter()
+        .find(|p| p.id == "pain-resistance")
+        .unwrap();
+    let left = half.mentor_powers(&rules).1;
+    assert_eq!(left[0].levels(pain_resistance), [Some(1)]);
+    // Pure adepts on a Way get every alternative.
+    let both = [accuracy("pistols"), resistance, accuracy("blades")].join(", ");
+    let way = follower("adept", "spiritual-way", "moon-goddess", &both);
+    let (extra, left) = way.mentor_powers(&rules);
+    assert_eq!((extra.len(), left.len()), (0, 0));
+    // But none twice instead of another.
+    let skills = ["pistols", "blades", "clubs", "longarms"];
+    let four = skills.map(accuracy).join(", ");
+    let way = follower("adept", "spiritual-way", "moon-goddess", &four);
+    let (extra, left) = way.mentor_powers(&rules);
+    assert_eq!(extra.len(), 2);
+    assert_eq!(left[0].powers, ["spell-resistance"]);
+}
+
+#[test]
+fn mentor_choices_and_requirements() {
+    let rules = rules();
+    let follower = |magic: &str, pick: &str| {
+        let text = magical(BRICK, magic, "magic = 1\n");
+        Character::from_toml(&format!(
+            "{text}\n[[skill]]\nid = \"summoning\"\nrating = 1\n\n[[quality]]\nid = \"mentor-spirit\"\n{pick}\n\n[rules]\nbooks = [\"sg\", \"fa\"]\n"
+        ))
+        .unwrap()
+    };
+    let magician = |tradition: &str, pick: &str| {
+        follower(
+            &format!("type = \"magician\"\ntradition = \"{tradition}\""),
+            pick,
+        )
+    };
+
+    // One alternative of the magician advantage.
+    let oak = magician("hermetic", "mentor = \"oak\"\nadvantage = \"air\"");
+    assert_eq!(oak.check(&rules), Vec::<String>::new());
+    let summon = |t| oak.spirit_pool(&rules, "summoning", t).unwrap().modifier;
+    assert_eq!((summon("air"), summon("plant")), (2, 0));
+    let adept = "type = \"adept\"";
+    for (c, error) in [
+        (
+            magician("hermetic", "mentor = \"oak\""),
+            "needs a magician advantage",
+        ),
+        (
+            magician("hermetic", "mentor = \"oak\"\nadvantage = \"fire\""),
+            "unknown magician advantage `fire`",
+        ),
+        (
+            magician("hermetic", "mentor = \"moon\"\nadvantage = \"air\""),
+            "takes no magician advantage",
+        ),
+        (
+            follower(adept, "mentor = \"oak\"\nadvantage = \"air\""),
+            "takes no magician advantage",
+        ),
+    ] {
+        let errors = c.check(&rules);
+        assert!(errors.iter().any(|e| e.ends_with(error)), "{errors:?}");
+    }
+
+    let unmet = |c: &Character| {
+        let errors = c.creation_report(&rules).errors;
+        errors
+            .iter()
+            .any(|e| e.starts_with("mentor `") && e.ends_with("requirements not met"))
+    };
+    assert!(!unmet(&oak));
+    let mut frail = magician("hermetic", "mentor = \"oak\"\nadvantage = \"air\"");
+    frail.attributes.insert(Attribute::Body, 3);
+    assert!(unmet(&frail));
+    assert!(unmet(&magician("hermetic", "mentor = \"planar-entity\"")));
+    let planar = magician("planar", "mentor = \"planar-entity\"");
+    assert!(!unmet(&planar));
+    assert!(unmet(&magician("tarot", "mentor = \"arcana\"")));
+    assert!(!unmet(&magician("hermetic", "mentor = \"arcana\"")));
+
+    // A mentor's free power waives its prerequisite (Killing Hands), a bought one doesn't.
+    let strike = |free: &str| {
+        let power = format!("{{ id = \"elemental-strike\", element = \"electricity\"{free} }}");
+        let magic = format!("type = \"adept\"\npower = [{power}]");
+        let c = follower(&magic, "mentor = \"electro-marten\"\nskill = \"hardware\"");
+        let needs = "power `elemental-strike`: requirements not met".to_owned();
+        (
+            c.check(&rules),
+            c.creation_report(&rules).errors.contains(&needs),
+        )
+    };
+    assert_eq!(strike(", mentor = true"), (vec![], false));
+    assert_eq!(strike(""), (vec![], true));
+
+    // The mentor names the attributes of its test.
+    let base = |c: &Character| c.test_pool(&rules, Test::Mentor).base;
+    let sum = |c: &Character, list: [Attribute; 2]| -> i32 {
+        list.iter()
+            .map(|a| i32::from(c.attribute(&rules, *a)))
+            .sum()
+    };
+    let mut oracle = magician("hermetic", "mentor = \"oracle\"");
+    oracle.attributes.insert(Attribute::Intuition, 5);
+    let expected = sum(&oracle, [Attribute::Intuition, Attribute::Willpower]);
+    assert_eq!(base(&oracle), expected);
+    let mut moon = magician("hermetic", "mentor = \"moon\"");
+    moon.attributes.insert(Attribute::Intuition, 5);
+    let expected = sum(&moon, [Attribute::Charisma, Attribute::Willpower]);
+    assert_eq!(base(&moon), expected);
+
+    // No warning for a mentor without a modelled magician advantage.
+    let aspected = "type = \"aspected-magician\"\naspect = \"sorcery\"\ntradition = \"planar\"";
+    let report = follower(aspected, "mentor = \"planar-entity\"").creation_report(&rules);
+    assert!(!report.warnings.iter().any(|w| w.starts_with("mentor `")));
 }
 
 #[test]

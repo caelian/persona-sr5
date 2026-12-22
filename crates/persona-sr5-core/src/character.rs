@@ -8,9 +8,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::rules::{
     AdeptPower, Amount, Attribute, AttributeKind, AttributeRef, Effect, LevelRules, Limit,
-    LimitRef, MagicOption, MatrixAttribute, MentorKind, MentorPower, MentorSpirit, PoolTarget,
-    PowerChoice, Quality, QualityKind, Requirement, Rules, Skill, SkillRef, SkillSet, Spell,
-    SpellCategory, SpellVersion, Stat, Test, Tradition, Way, chooses_group, chooses_limit,
+    LimitRef, MagicOption, MatrixAttribute, MentorKind, MentorPower, MentorSpirit, MentorTest,
+    PoolTarget, PowerChoice, Quality, QualityKind, Requirement, Rules, Skill, SkillRef, SkillSet,
+    Spell, SpellCategory, SpellVersion, Stat, Test, Tradition, Way, chooses_group, chooses_limit,
     chooses_matrix_action, chooses_skill, chooses_spirit,
 };
 
@@ -30,7 +30,7 @@ pub use pools::*;
 
 use magic::*;
 pub use magic::{
-    ADEPT, MENTOR_SPIRIT, MYSTIC_ADEPT, is_mastery, is_way, mentor_grants, mentor_offers_skill,
+    ADEPT, FreePower, MENTOR_SPIRIT, MYSTIC_ADEPT, is_mastery, is_way, mentor_offers_skill,
     power_allows_skill, ritual_spirit,
 };
 use skills::*;
@@ -130,6 +130,11 @@ impl Character {
             Requirement::Metatype(id) => self.metatype == *id,
             Requirement::Magic => self.magic_attribute(rules) == Some(Attribute::Magic),
             Requirement::MagicType(id) => self.magic.as_ref().is_some_and(|m| m.kind == *id),
+            Requirement::Tradition(id) => self
+                .magic
+                .as_ref()
+                .is_some_and(|m| m.tradition.as_ref() == Some(id)),
+            Requirement::Attribute { id, min } => self.natural(*id) >= *min,
             Requirement::Aspect(id) => self
                 .magic
                 .as_ref()

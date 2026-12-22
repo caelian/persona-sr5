@@ -8,6 +8,9 @@ id = "abandoning-a-plan"
 id = "acting-without-a-plan"
 
 [[condition]]
+id = "against-the-holy-text"
+
+[[condition]]
 id = "allergen-attack"
 
 [[condition]]
@@ -29,6 +32,24 @@ id = "attacking-after-a-parry"
 id = "broken-promise"
 
 [[condition]]
+id = "casting-clairvoyance"
+
+[[condition]]
+id = "casting-combat-spells"
+
+[[condition]]
+id = "casting-deaths-spells"
+
+[[condition]]
+id = "casting-detection-spells"
+
+[[condition]]
+id = "casting-health-spells"
+
+[[condition]]
+id = "casting-light-or-fire-spells"
+
+[[condition]]
 id = "casting-on-self"
 
 [[condition]]
@@ -38,7 +59,16 @@ id = "chasing-on-home-ground"
 id = "climbing"
 
 [[condition]]
+id = "deceiving-others"
+
+[[condition]]
+id = "direct-confrontation"
+
+[[condition]]
 id = "dishonourable-act"
+
+[[condition]]
+id = "dodging"
 
 [[condition]]
 id = "evading-on-home-ground"
@@ -54,6 +84,12 @@ id = "finding-a-hideout"
 
 [[condition]]
 id = "first-meeting"
+
+[[condition]]
+id = "foci-without-tarot"
+
+[[condition]]
+id = "following-a-leader"
 
 [[condition]]
 id = "fooling-biometric-scanners"
@@ -77,7 +113,13 @@ id = "handling-mentors-animal"
 id = "harvesting-reagents"
 
 [[condition]]
+id = "haunting-question"
+
+[[condition]]
 id = "healing"
+
+[[condition]]
+id = "helping-the-dying"
 
 [[condition]]
 id = "ignoring-an-insult"
@@ -107,22 +149,49 @@ id = "jumping"
 id = "juryrigging"
 
 [[condition]]
+id = "knowing-death"
+
+[[condition]]
+id = "knowing-the-holy-text"
+
+[[condition]]
 id = "leaving-comrades"
 
 [[condition]]
 id = "living-focus-sustaining"
 
 [[condition]]
+id = "losing-a-battle"
+
+[[condition]]
+id = "lost-in-the-signals"
+
+[[condition]]
 id = "mentor-or-local-spell"
+
+[[condition]]
+id = "obeying-against-own-wishes"
 
 [[condition]]
 id = "opposed-social-test"
 
 [[condition]]
+id = "outside-in-daylight"
+
+[[condition]]
+id = "outside-urban-areas"
+
+[[condition]]
 id = "parrying-slow-projectiles"
 
 [[condition]]
+id = "physical-combat-spells"
+
+[[condition]]
 id = "physical-damage-in-combat"
+
+[[condition]]
+id = "plan-gone-wrong"
 
 [[condition]]
 id = "playing-by-finger"
@@ -161,6 +230,9 @@ id = "resisting-pain"
 id = "resisting-pathogens"
 
 [[condition]]
+id = "resisting-physical-damage"
+
+[[condition]]
 id = "resisting-spells"
 
 [[condition]]
@@ -170,13 +242,25 @@ id = "resisting-spells-and-preparations"
 id = "resisting-subdual"
 
 [[condition]]
+id = "resisting-the-flight-reflex"
+
+[[condition]]
 id = "retreating-from-a-fight"
 
 [[condition]]
 id = "same-mentor-spirit"
 
 [[condition]]
+id = "sealing-contractual-rituals"
+
+[[condition]]
+id = "seeing-the-klabautermann"
+
+[[condition]]
 id = "skating"
+
+[[condition]]
+id = "sparing-the-weak"
 
 [[condition]]
 id = "standing-in-combat"
@@ -185,10 +269,28 @@ id = "standing-in-combat"
 id = "start-of-combat"
 
 [[condition]]
+id = "start-of-combat-peaceful"
+
+[[condition]]
+id = "strong-disagreement"
+
+[[condition]]
 id = "summoning-with-extra-reagents"
 
 [[condition]]
+id = "teaming-with-a-traitor"
+
+[[condition]]
 id = "throwing-non-explosives"
+
+[[condition]]
+id = "too-quiet-in-public"
+
+[[condition]]
+id = "transformation-manipulation"
+
+[[condition]]
+id = "treated-with-disrespect"
 
 [[condition]]
 id = "unsteady-hands-episode"
@@ -197,7 +299,16 @@ id = "unsteady-hands-episode"
 id = "using-ar-vr-simsense"
 
 [[condition]]
+id = "using-lethal-force"
+
+[[condition]]
 id = "using-small-tools"
+
+[[condition]]
+id = "vegetation-destroyed"
+
+[[condition]]
+id = "violating-life-giving-nature"
 
 [[condition]]
 id = "ward-badly-injured"

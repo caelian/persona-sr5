@@ -181,9 +181,11 @@ impl Character {
             }
         }
         let magic = self.magic.as_ref();
+        // Ruling (user, 2026-12-22): a mentor's free powers waive their prerequisites.
         let powers = magic
             .into_iter()
             .flat_map(|m| &m.powers)
+            .filter(|pick| !pick.mentor)
             .filter_map(|pick| {
                 let power = rules.adept_powers.iter().find(|p| p.id == pick.id)?;
                 Some(("power", &power.id, &power.requires))
@@ -202,7 +204,11 @@ impl Character {
                 let spell = rules.spells.iter().find(|s| s.id == pick.id)?;
                 Some(("spell", &spell.id, &spell.requires))
             });
-        for (kind, id, requires) in powers.chain(rituals).chain(spells) {
+        let mentors = self.qualities.iter().filter_map(|pick| {
+            let mentor = self.mentor(rules, pick)?;
+            Some(("mentor", &mentor.id, &mentor.requires))
+        });
+        for (kind, id, requires) in powers.chain(rituals).chain(spells).chain(mentors) {
             if !self.meets_requires(rules, requires.as_ref()) {
                 errors.push(format!("{kind} `{id}`: requirements not met"));
             }
@@ -317,8 +323,17 @@ impl Character {
             // Ruling Q3: aspected magicians get the magician advantage, flagged when
             // their aspect cannot use it.
             if let (ASPECTED_MAGICIAN, Some(aspect)) = (magic.kind.as_str(), &magic.aspect) {
-                for mentor in self.qualities.iter().filter_map(|p| self.mentor(rules, p)) {
-                    let usable = magician_skills(&mentor.magician).any(|id| {
+                for pick in &self.qualities {
+                    let Some(mentor) = self.mentor(rules, pick) else {
+                        continue;
+                    };
+                    let effects = magician_advantage(mentor, pick).into_iter().flatten();
+                    let mut skills = magician_skills(effects).peekable();
+                    // Nothing modelled, or no alternative picked yet.
+                    if skills.peek().is_none() {
+                        continue;
+                    }
+                    let usable = skills.any(|id| {
                         rules
                             .skills
                             .iter()
@@ -406,7 +421,7 @@ impl Character {
             for free in self.mentor_powers(rules).1 {
                 warnings.push(format!(
                     "mentor: free power `{}` not picked",
-                    free.power.join("` or `")
+                    free.powers.join("` or `")
                 ));
             }
             let (spent, available) = self.power_points(rules);
@@ -624,8 +639,8 @@ pub struct Pool {
 
 /// The skills whose tests a mentor's magician advantage changes.
 // shortcut: reads `dice` effects only, the only kind mentor advantages use; widen if one adds another.
-fn magician_skills(effects: &[Effect]) -> impl Iterator<Item = &str> {
-    effects.iter().flat_map(|effect| {
+fn magician_skills<'a>(effects: impl Iterator<Item = &'a Effect>) -> impl Iterator<Item = &'a str> {
+    effects.flat_map(|effect| {
         let ids: Vec<&str> = match effect {
             Effect::Dice {
                 pool: Some(PoolTarget::SpellCategory(_)),

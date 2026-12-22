@@ -51,12 +51,11 @@ impl Character {
                 let magician = self
                     .mentor_sides(rules, pick)
                     .contains(&MentorSide::Magician);
-                let side = if magician {
-                    mentor.magician.as_slice()
-                } else {
-                    &[]
-                };
-                for effects in [&mentor.all, side, &mentor.disadvantage] {
+                let side = magician.then(|| magician_advantage(mentor, pick));
+                for effects in [mentor.all.as_slice(), &mentor.disadvantage]
+                    .into_iter()
+                    .chain(side.into_iter().flatten())
+                {
                     pending.push((effects, Source::Quality(pick)));
                 }
             }
@@ -192,7 +191,7 @@ impl Character {
     }
 
     pub fn test_pool(&self, rules: &Rules, test: Test) -> DicePool {
-        let attributes = test.attributes(self.tradition(rules));
+        let attributes = test.attributes(self.tradition(rules), self.mentor_test(rules));
         let mut base = attributes
             .iter()
             .map(|a| i32::from(self.attribute(rules, *a)))

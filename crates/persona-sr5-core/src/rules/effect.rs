@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use super::{Attribute, SkillCategory, SpellCategory, Tradition};
+use super::{Attribute, MentorTest, SkillCategory, SpellCategory, Tradition};
 use crate::character::KnowledgeKind;
 
 #[derive(Debug, Deserialize)]
@@ -199,15 +199,19 @@ pub enum Test {
     /// Drain from adept powers, Stun unless the power says otherwise
     /// (Core p.308, GRW p.308).
     AdeptDrain,
-    /// Charisma + Willpower against a mentor spirit's disadvantage
-    /// (Core p.321-324, GRW p.320-323).
+    /// The mentor's attributes, mostly Charisma + Willpower, against its
+    /// disadvantage (Core p.321-324, GRW p.320-323).
     Mentor,
 }
 
 impl Test {
     /// The formula's attributes; `Character::test_pool` adds armor and gear.
-    /// Drain without a tradition has none.
-    pub fn attributes(self, tradition: Option<&Tradition>) -> &[Attribute] {
+    /// Drain without a tradition has none, nor `Mentor` without a mentor test.
+    pub fn attributes<'a>(
+        self,
+        tradition: Option<&'a Tradition>,
+        mentor: Option<&'a MentorTest>,
+    ) -> &'a [Attribute] {
         match self {
             Test::Drain => tradition.map_or(&[], |t| &t.drain),
             Test::Composure => &[Attribute::Charisma, Attribute::Willpower],
@@ -218,7 +222,7 @@ impl Test {
             Test::Surprise | Test::Defense => &[Attribute::Reaction, Attribute::Intuition],
             Test::UnsteadyHands => &[Attribute::Agility, Attribute::Body],
             Test::AdeptDrain => &[Attribute::Body, Attribute::Willpower],
-            Test::Mentor => &[Attribute::Charisma, Attribute::Willpower],
+            Test::Mentor => mentor.map_or(&[], |t| &t.attributes),
         }
     }
 }
@@ -392,6 +396,12 @@ pub enum Requirement {
     /// Resonance.
     Magic,
     MagicType(String),
+    Tradition(String),
+    /// The natural attribute at `min`.
+    Attribute {
+        id: Attribute,
+        min: u8,
+    },
     /// The aspected magician's skill group.
     Aspect(String),
     AdeptPower(String),

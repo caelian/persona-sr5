@@ -391,6 +391,21 @@ impl Character {
                 (false, Some(_)) => errors.push(format!("{name}: takes no side")),
                 _ => {}
             }
+            let alternatives = mentor
+                .filter(|_| {
+                    self.mentor_sides(rules, pick)
+                        .contains(&MentorSide::Magician)
+                })
+                .map(|m| &m.magician_choice)
+                .filter(|c| !c.is_empty());
+            match (alternatives, &pick.advantage) {
+                (Some(_), None) => errors.push(format!("{name}: needs a magician advantage")),
+                (Some(c), Some(id)) if !c.contains_key(id) => {
+                    errors.push(format!("{name}: unknown magician advantage `{id}`"))
+                }
+                (None, Some(_)) => errors.push(format!("{name}: takes no magician advantage")),
+                _ => {}
+            }
             let skill_choice = mentor.filter(|m| chooses_skill(&m.all));
             match (
                 chooses_skill(&quality.effects) || skill_choice.is_some(),

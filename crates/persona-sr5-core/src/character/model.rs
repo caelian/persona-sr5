@@ -306,6 +306,9 @@ pub struct QualityPick {
     /// The mentor advantage a mystic adept chose (Core p.320, GRW p.320).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub side: Option<MentorSide>,
+    /// Which of the mentor's `magician-choice` alternatives applies.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub advantage: Option<String>,
     /// Free text for picks the data does not type yet, e.g. an allergen.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,

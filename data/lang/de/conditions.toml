@@ -6,6 +6,10 @@ source = { book = "sr5-de", page = 320 }
 name = "Bei irgendetwas ganz ohne Plan vorgehen"
 source = { book = "sr5-de", page = 320 }
 
+[against-the-holy-text]
+name = "Eine Handlung, die den Lehren der Schrift zuwiderläuft"
+source = { book = "vk", page = 96 }
+
 [allergen-attack]
 name = "Widerstandsproben gegen einen Angriff mit dem Allergen"
 source = { book = "sr5-de", page = 88 }
@@ -34,6 +38,30 @@ source = { book = "sg-de", page = 204 }
 name = "Alle Handlungen, bis ein gebrochenes Versprechen wiedergutgemacht ist"
 source = { book = "sr5-de", page = 321 }
 
+[casting-clairvoyance]
+name = "Wirken des Zaubers Hellsicht (zusätzlich zum Bonus für Wahrnehmungszauber)"
+source = { book = "vk", page = 93 }
+
+[casting-combat-spells]
+name = "Wirken von Kampfzaubern"
+source = { book = "vk", page = 97 }
+
+[casting-deaths-spells]
+name = "Wirken von Ein [Metatyp] Weniger, Erschlagen, Niedermetzeln, Manaball, Manablitz oder Todeshand"
+source = { book = "vk", page = 98 }
+
+[casting-detection-spells]
+name = "Wirken von Wahrnehmungszaubern"
+source = { book = "vk", page = 93 }
+
+[casting-health-spells]
+name = "Wirken von Heilzaubern"
+source = { book = "vk", page = 97 }
+
+[casting-light-or-fire-spells]
+name = "Wirken von licht- oder feuerbasierten Zaubern"
+source = { book = "vk", page = 97 }
+
 [casting-on-self]
 name = "Spruchzauberei- und Ritualzauberei-Proben, die einen selbst zum Ziel haben"
 source = { book = "vk", page = 74 }
@@ -46,9 +74,21 @@ source = { book = "sr5-de", page = 87 }
 name = "Kletterproben (Fester Halt außerdem: 5 Minuten pro Stufe an einer Oberfläche haften, nicht mit Panzerung ab 13)"
 source = { book = "sg-de", page = 198 }
 
+[deceiving-others]
+name = "Andere absichtlich täuschen"
+source = { book = "vk", page = 97 }
+
+[direct-confrontation]
+name = "Sich einer direkten Konfrontation stellen, auch einem Streit; sonst keine solchen Handlungen"
+source = { book = "vk", page = 96 }
+
 [dishonourable-act]
 name = "Alle Handlungen, bis für ehrloses oder unhöfliches Verhalten gebüßt ist"
 source = { book = "sr5-de", page = 323 }
+
+[dodging]
+name = "Verteidigungsproben mit der Unterbrechungshandlung Ausweichen"
+source = { book = "sg-de", page = 234 }
 
 [evading-on-home-ground]
 name = "Einer Entdeckung und Verfolgung auf dem Vertrauten Terrain entgehen"
@@ -69,6 +109,14 @@ source = { book = "sr5-de", page = 87 }
 [first-meeting]
 name = "Soziale Proben beim ersten Zusammentreffen in einer neuen sozialen Umgebung"
 source = { book = "sr5-de", page = 86 }
+
+[foci-without-tarot]
+name = "Foki oder Fetische benutzen, die keine Kartensätze oder Karten des Tarots sind"
+source = { book = "vk", page = 94 }
+
+[following-a-leader]
+name = "Sich den Anweisungen eines Anführers oder einer Gruppenentscheidung beugen"
+source = { book = "sg-de", page = 232 }
 
 [fooling-biometric-scanners]
 name = "Einen biometrischen Scanner mit kopierten Finger-, Handabdrücken oder Retina-Mustern täuschen (1 Minute Kontakt pro Stufe der Kopie, hält Magie Minuten)"
@@ -98,9 +146,17 @@ source = { book = "sg-de", page = 209 }
 name = "Alchemieproben beim Sammeln von Reagenzien"
 source = { book = "sr5-de", page = 322 }
 
+[haunting-question]
+name = "Eine quälende Frage; sonst Ausgedehnte Probe auf Intuition + Logik (5, 1 Stunde), um nach der Antwort zu suchen"
+source = { book = "sg-de", page = 234 }
+
 [healing]
 name = "Genesungsproben und Proben bei Heilung für den Charakter"
 source = { book = "sr5-de", page = 85 }
+
+[helping-the-dying]
+name = "Versuchen, einem Verletzten oder Sterbenden zu helfen, auch sich selbst"
+source = { book = "vk", page = 98 }
 
 [ignoring-an-insult]
 name = "Auf eine Beleidigung nicht scharf reagieren"
@@ -138,6 +194,14 @@ source = { book = "sr5-de", page = 310 }
 name = "Geräte manipulieren"
 source = { book = "sr5-de", page = 86 }
 
+[knowing-death]
+name = "Wissensfertigkeit Anatomie, Infizierte, Seuchen oder Untote, eine davon (+4 Stufen)"
+source = { book = "vk", page = 98 }
+
+[knowing-the-holy-text]
+name = "Wissensfertigkeit über die gewählte Heilige Schrift (+4 Stufen)"
+source = { book = "vk", page = 95 }
+
 [leaving-comrades]
 name = "Jemanden im Stich lassen, Freunde verraten oder zulassen, dass sich jemand opfert"
 source = { book = "sr5-de", page = 321 }
@@ -146,21 +210,49 @@ source = { book = "sr5-de", page = 321 }
 name = "Alle Handlungen, während man als Lebender Fokus einen Zauber aufrechterhält (Kraftstufe höchstens Magie)"
 source = { book = "sg-de", page = 202 }
 
+[losing-a-battle]
+name = "Eine Auseinandersetzung droht verloren zu gehen; sonst mit allen Mitteln siegen, auch auf Kosten des Teams"
+source = { book = "vk", page = 96 }
+
+[lost-in-the-signals]
+name = "Sich nicht in den Signalen verlieren; in Stresssituationen 3 Kampfrunden - 1 pro Erfolg abgelenkt, ohne Erfolg wird das System aufmerksam"
+source = { book = "sg-de", page = 232 }
+
 [mentor-or-local-spell]
 name = "Zauber wirken, die mit dem Schutzgeist übereinstimmen oder zur Umgebung passen"
 source = { book = "vk", page = 72 }
+
+[obeying-against-own-wishes]
+name = "Einer direkten Anweisung folgen, die nicht den eigenen momentanen Wünschen entspricht"
+source = { book = "sg-de", page = 233 }
 
 [opposed-social-test]
 name = "Vergleichende Proben mit Sozialen Fertigkeiten, aktiv oder beim Widerstehen"
 source = { book = "sg-de", page = 201 }
 
+[outside-in-daylight]
+name = "Bei Tag im Freien"
+source = { book = "vk", page = 97 }
+
+[outside-urban-areas]
+name = "Außerhalb urbaner Bereiche"
+source = { book = "vk", page = 94 }
+
 [parrying-slow-projectiles]
 name = "Verteidigung gegen langsame Projektile wie Granaten, Pfeile, Wurfmesser oder Shuriken (Unterbrechungshandlung, Initiativeergebnis -5, eine freie Hand)"
 source = { book = "sr5-de", page = 309 }
 
+[physical-combat-spells]
+name = "Zauber, Rituale und Alchemische Erzeugnisse der Kategorie Kampf mit Art P"
+source = { book = "sg-de", page = 231 }
+
 [physical-damage-in-combat]
 name = "Körperlicher Schaden im Kampf: Berserker für 3 Runden - 1 pro Erfolg (mit Verletzungsmodifikatoren)"
 source = { book = "sr5-de", page = 320 }
+
+[plan-gone-wrong]
+name = "Ohne Plan oder wenn er nicht aufgeht; sonst -2 auf alle Proben, bis ein neuer Plan geschmiedet ist"
+source = { book = "vk", page = 99 }
 
 [playing-by-finger]
 name = "Vorführung mit einem Instrument, das mit den Fingern gespielt wird"
@@ -210,6 +302,10 @@ source = { book = "sr5-de", page = 310 }
 name = "Widerstand gegen Pathogene"
 source = { book = "sr5-de", page = 69 }
 
+[resisting-physical-damage]
+name = "Widerstand gegen Körperlichen Schaden"
+source = { book = "vk", page = 94 }
+
 [resisting-spells]
 name = "Zauberwiderstandsproben"
 source = { book = "sr5-de", page = 85 }
@@ -222,6 +318,10 @@ source = { book = "sr5-de", page = 310 }
 name = "Vergleichende Proben gegen das Festhalten im Waffenlosen Kampf"
 source = { book = "sg-de", page = 198 }
 
+[resisting-the-flight-reflex]
+name = "Tatsächliche oder eingebildete Gefahr; sonst sofort fliehen"
+source = { book = "sg-de", page = 234 }
+
 [retreating-from-a-fight]
 name = "Sich aus einem Kampf zurückziehen"
 source = { book = "sr5-de", page = 323 }
@@ -230,9 +330,21 @@ source = { book = "sr5-de", page = 323 }
 name = "Proben auf Soziale Fertigkeiten beim Umgang mit anderen Zauberern, die demselben Schutzgeist folgen"
 source = { book = "sg-de", page = 208 }
 
+[sealing-contractual-rituals]
+name = "Besiegeln von Kontraktritualen"
+source = { book = "vk", page = 94 }
+
+[seeing-the-klabautermann]
+name = "Tatsächliche oder eingebildete Gefahr oder längere Zeit in oder auf einem Fortbewegungsmittel; sonst Panik und Flucht"
+source = { book = "sg-de", page = 233 }
+
 [skating]
 name = "Akrobatische Manöver und defensive Unterbrechungshandlungen beim Gleiten"
 source = { book = "sg-de", page = 201 }
+
+[sparing-the-weak]
+name = "Nicht durch Angreifen oder Opfern Schwacher überleben, außer Freunden und Familie"
+source = { book = "vk", page = 99 }
 
 [standing-in-combat]
 name = "Im Kampf nicht sofort fliehen"
@@ -242,13 +354,37 @@ source = { book = "sr5-de", page = 322 }
 name = "Kampfbeginn; sonst kein Angriff, der das Ziel handlungsunfähig macht, bis Körperlicher Schaden erlitten wird"
 source = { book = "sr5-de", page = 322 }
 
+[start-of-combat-peaceful]
+name = "Kampfbeginn; sonst keine Handlungen, die Körperlichen Schaden verursachen (neue Probe pro Kampfrunde, wenn das Team Schaden erlitten hat)"
+source = { book = "sg-de", page = 232 }
+
+[strong-disagreement]
+name = "Jemand vertritt eine stark abweichende Meinung; sonst Angriff in beliebiger Form mit der Absicht, zu verletzen"
+source = { book = "sg-de", page = 231 }
+
 [summoning-with-extra-reagents]
 name = "Herbeirufen, wenn man Kraftstufe x 5 Dram Reagenzien zusätzlich zu denen für das Limit ausgibt"
 source = { book = "sg-de", page = 231 }
 
+[teaming-with-a-traitor]
+name = "Teamwork mit jemandem, der das Vertrauen missbraucht hat (nie mit jemandem, dem man nicht vertraut)"
+source = { book = "vk", page = 99 }
+
 [throwing-non-explosives]
 name = "Angriffe mit nicht explosiven Wurfwaffen"
 source = { book = "sg-de", page = 200 }
+
+[too-quiet-in-public]
+name = "Eine öffentliche Situation ist zu ruhig und friedlich; sonst die Lage anheizen"
+source = { book = "sg-de", page = 231 }
+
+[transformation-manipulation]
+name = "Zauber, Alchemische Erzeugnisse und Rituale der Kategorie Transformations-Manipulation"
+source = { book = "vk", page = 96 }
+
+[treated-with-disrespect]
+name = "Respektlos behandelt werden; sonst Satisfaktion fordern"
+source = { book = "vk", page = 96 }
 
 [unsteady-hands-episode]
 name = "Während das Händezittern auftritt"
@@ -258,9 +394,21 @@ source = { book = "sr5-de", page = 91 }
 name = "Proben im Zusammenhang mit AR, VR oder SimSinn"
 source = { book = "sr5-de", page = 93 }
 
+[using-lethal-force]
+name = "Einsatz tödlicher Gewalt"
+source = { book = "vk", page = 97 }
+
 [using-small-tools]
 name = "Proben, bei denen kleine Werkzeuge oder Gegenstände mit den Händen benutzt werden (nach Maßgabe des Spielleiters; Geschickte Finger außerdem: Feuermodus Ändern, Gegenstand Benutzen, Ladestreifen Herausnehmen und Einschieben sind Freie Handlungen)"
 source = { book = "sg-de", page = 200 }
+
+[vegetation-destroyed]
+name = "Vegetation wird schwer beschädigt; sonst der Zerstörung mit allen Mitteln Einhalt gebieten"
+source = { book = "vk", page = 95 }
+
+[violating-life-giving-nature]
+name = "Alle Handlungen, bis ein Verstoß gegen das lebensspendende Wesen der Natur wiedergutgemacht ist"
+source = { book = "sg-de", page = 232 }
 
 [ward-badly-injured]
 name = "Ein Schutzbefohlener wird schwer verletzt: Berserker für 3 Runden - 1 pro Erfolg (mit Verletzungsmodifikatoren)"

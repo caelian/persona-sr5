@@ -92,17 +92,7 @@ impl Character {
             .filter(|pick| !pick.mentor)
             .filter_map(|pick| {
                 let power = rules.adept_powers.iter().find(|p| p.id == pick.id)?;
-                let level = pick.level.unwrap_or(1);
-                let cost = power
-                    .cost
-                    .or(power.per_level.map(|c| c * f64::from(level)))
-                    .or_else(|| {
-                        power
-                            .levels
-                            .get(usize::from(level).checked_sub(1)?)
-                            .copied()
-                    })?;
-                Some(cost - if pick.way { power.way_saving() } else { 0.0 })
+                Some(power.cost_at(pick.level)? - if pick.way { power.way_saving() } else { 0.0 })
             })
             // `sum` of no floats is -0.0.
             .fold(0.0, |a, b| a + b);
@@ -150,18 +140,26 @@ impl Character {
     pub fn mentor_powers<'a>(
         &'a self,
         rules: &'a Rules,
-    ) -> (Vec<&'a PowerPick>, Vec<&'a MentorPower>) {
+    ) -> (Vec<&'a PowerPick>, Vec<FreePower<'a>>) {
         // On a Way with a mentor, adepts get every alternative (SG-DE p.208 errata).
         let pure = self.magic.as_ref().is_some_and(|m| m.kind == ADEPT);
-        let mut free: Vec<&MentorPower> = self
+        let mut free: Vec<FreePower> = self
             .qualities
             .iter()
             .filter(|p| self.mentor_sides(rules, p).contains(&MentorSide::Adept))
             .filter_map(|p| Some((self.mentor(rules, p)?, is_way(rules, p))))
             .flat_map(|(m, both)| {
                 m.adept.iter().flat_map(move |free| {
-                    let times = if both && pure { free.power.len() } else { 1 };
-                    std::iter::repeat_n(free, times)
+                    let size = if both && pure {
+                        1
+                    } else {
+                        free.power.len().max(1)
+                    };
+                    free.power.chunks(size).map(move |powers| FreePower {
+                        powers,
+                        entry: free,
+                        points: free.points,
+                    })
                 })
             })
             .collect();
@@ -172,9 +170,14 @@ impl Character {
             .flat_map(|m| &m.powers)
             .filter(|p| p.mentor)
         {
-            match free.iter().position(|f| mentor_grants(rules, f, pick)) {
-                Some(i) => drop(free.remove(i)),
-                None => extra.push(pick),
+            let Some(i) = free.iter().position(|f| f.grants(rules, pick)) else {
+                extra.push(pick);
+                continue;
+            };
+            let left = free[i].points.zip(pick_cost(rules, pick));
+            match left.map(|(points, cost)| points - cost) {
+                Some(rest) if rest > 0.0 => free[i].points = Some(rest),
+                _ => drop(free.remove(i)),
             }
         }
         (extra, free)
@@ -268,6 +271,13 @@ impl Character {
         }
     }
 
+    /// The test of the mentor's disadvantage.
+    pub fn mentor_test<'a>(&self, rules: &'a Rules) -> Option<&'a MentorTest> {
+        self.qualities
+            .iter()
+            .find_map(|pick| self.mentor(rules, pick)?.test.as_ref())
+    }
+
     pub fn tradition<'a>(&self, rules: &'a Rules) -> Option<&'a Tradition> {
         let id = self.magic.as_ref()?.tradition.as_ref()?;
         rules.traditions.iter().find(|t| t.id == *id)
@@ -333,13 +343,58 @@ fn names_skill(rules: &Rules, sets: &[SkillSet], pick: &PowerPick) -> bool {
         })
 }
 
-/// Whether a pick takes this free mentor power: one of its powers, its free
-/// levels exactly, its attribute and one of its skills if it names them.
-pub fn mentor_grants(rules: &Rules, free: &MentorPower, pick: &PowerPick) -> bool {
-    free.power.contains(&pick.id)
-        && pick.level.unwrap_or(1) == free.level.unwrap_or(1)
-        && free.attribute.is_none_or(|a| pick.attribute == Some(a))
-        && names_skill(rules, &free.skills, pick)
+/// The Power Points the pick costs undiscounted.
+fn pick_cost(rules: &Rules, pick: &PowerPick) -> Option<f64> {
+    let power = rules.adept_powers.iter().find(|p| p.id == pick.id)?;
+    power.cost_at(pick.level)
+}
+
+/// The effects of the mentor's magician advantage: the fixed ones and the
+/// alternative picked.
+pub(super) fn magician_advantage<'a>(
+    mentor: &'a MentorSpirit,
+    pick: &QualityPick,
+) -> [&'a [Effect]; 2] {
+    let choice = pick.advantage.as_ref();
+    let picked = choice.and_then(|id| mentor.magician_choice.get(id));
+    [&mentor.magician, picked.map_or(&[], Vec::as_slice)]
+}
+
+/// A free power of the mentor's adept advantage no pick has taken yet.
+#[derive(Debug, Clone, Copy)]
+pub struct FreePower<'a> {
+    /// The powers to pick one of; with `points`, any mix of them.
+    pub powers: &'a [String],
+    entry: &'a MentorPower,
+    /// What is left of its `points`.
+    points: Option<f64>,
+}
+
+impl FreePower<'_> {
+    /// Whether a pick takes this power: one of its powers, its free levels exactly
+    /// or within the points left, its attribute and one of its skills if it names
+    /// them.
+    pub fn grants(&self, rules: &Rules, pick: &PowerPick) -> bool {
+        let free = self.entry;
+        let fits = match self.points {
+            Some(points) => pick_cost(rules, pick).is_some_and(|cost| cost <= points),
+            None => pick.level.unwrap_or(1) == free.level.unwrap_or(1),
+        };
+        fits && self.powers.contains(&pick.id)
+            && free.attribute.is_none_or(|a| pick.attribute == Some(a))
+            && names_skill(rules, &free.skills, pick)
+    }
+
+    /// The levels a pick of `power` may take here; `None` for a power without.
+    pub fn levels(&self, power: &AdeptPower) -> Vec<Option<u8>> {
+        match (power.cost, self.points.zip(power.per_level)) {
+            (Some(_), _) => vec![None],
+            (None, Some((points, per_level))) => {
+                (1..=(points / per_level) as u8).map(Some).collect()
+            }
+            (None, None) => vec![Some(self.entry.level.unwrap_or(1))],
+        }
+    }
 }
 
 /// Whether a mentor's `chosen` skill may be this one.

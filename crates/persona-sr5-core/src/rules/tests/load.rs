@@ -213,6 +213,22 @@ fn mentor_problems() {
             "adept = [{ power = [\"improved-ability\"], skills = [{ group = \"nah\" }] }]",
             "`nah` not found in skill-groups",
         ),
+        (
+            "adept = [{ power = [\"mystic-armor\"], points = 0.75 }]",
+            "`mystic-armor` does not divide 0.75 Power Points",
+        ),
+        (
+            "adept = [{ power = [\"mystic-armor\"], points = 1.0, level = 2 }]",
+            "a free power takes `level` or `points`",
+        ),
+        (
+            "requires = { tradition = \"nah\" }",
+            "`nah` not found in traditions",
+        ),
+        (
+            "magician-choice.nah = []",
+            "`magician-choice` needs two alternatives",
+        ),
     ];
     for (fields, message) in cases {
         let mut files = data();

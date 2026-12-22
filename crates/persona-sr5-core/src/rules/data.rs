@@ -220,7 +220,8 @@ pub struct WayPower {
     pub limits: Vec<Limit>,
 }
 
-/// A mentor spirit, SR5 p.320-324, GRW p.319-323.
+/// A mentor spirit, SR5 p.320-324, GRW p.319-323; more in SG p.199-200, SG-DE
+/// p.231-234 and FA p.94-101.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub struct MentorSpirit {
@@ -228,6 +229,8 @@ pub struct MentorSpirit {
     /// Based on a real-world animal, for the Beast's Way.
     #[serde(default)]
     pub animal: bool,
+    /// Who may follow it.
+    pub requires: Option<Requirement>,
     /// The skills a `chosen` skill in `all` may be.
     #[serde(default)]
     pub skill_choice: Vec<SkillSet>,
@@ -235,12 +238,19 @@ pub struct MentorSpirit {
     pub all: Vec<Effect>,
     #[serde(default)]
     pub magician: Vec<Effect>,
+    /// Alternatives of the magician advantage by id, one of them the pick's
+    /// `advantage`.
+    #[serde(default)]
+    pub magician_choice: BTreeMap<String, Vec<Effect>>,
     /// The free powers of the adept advantage.
     #[serde(default)]
     pub adept: Vec<MentorPower>,
     pub test: Option<MentorTest>,
     #[serde(default)]
     pub disadvantage: Vec<Effect>,
+    /// Has rules the data does not express yet.
+    #[serde(default)]
+    pub unmodelled: bool,
 }
 
 /// A free power of a mentor's adept advantage, taken as a `mentor` power pick.
@@ -251,6 +261,9 @@ pub struct MentorPower {
     pub power: Vec<String>,
     /// Free levels, 1 if not given.
     pub level: Option<u8>,
+    /// Instead of `level`: the Power Points the picks of these powers share, for
+    /// levels or purchases that may be split.
+    pub points: Option<f64>,
     /// Narrows a `skill` choice to these.
     #[serde(default)]
     pub skills: Vec<SkillSet>,
@@ -261,9 +274,16 @@ pub struct MentorPower {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct MentorTest {
+    /// Charisma + Willpower if not given.
+    #[serde(default = "mentor_test_attributes")]
+    pub attributes: [Attribute; 2],
     pub threshold: Option<u8>,
     /// Condition ids.
     pub when: Vec<String>,
+}
+
+fn mentor_test_attributes() -> [Attribute; 2] {
+    [Attribute::Charisma, Attribute::Willpower]
 }
 
 /// Natural minimum and maximum; augmented limits are derived.
@@ -481,6 +501,15 @@ impl AdeptPower {
         element.toxic || !self.toxic_elements
     }
 
+    /// The Power Points of the power at `level`, 1 if not given.
+    pub fn cost_at(&self, level: Option<u8>) -> Option<f64> {
+        let level = level.unwrap_or(1);
+        let table = || self.levels.get(usize::from(level).checked_sub(1)?).copied();
+        self.cost
+            .or(self.per_level.map(|c| c * f64::from(level)))
+            .or_else(table)
+    }
+
     /// The highest level the power takes: its level table or `max-level`.
     pub fn level_cap(&self) -> Option<u8> {
         u8::try_from(self.levels.len())
@@ -539,7 +568,7 @@ pub struct Text {
     /// Specialization id to display name; skills only.
     #[serde(default)]
     pub specializations: BTreeMap<String, String>,
-    /// Choice id to display name; options only.
+    /// Choice id to display name; options and mentor spirits only.
     #[serde(default)]
     pub choices: BTreeMap<String, String>,
 }
@@ -548,7 +577,7 @@ impl Text {
     /// The named parts of an entry in `category` and what they're called.
     pub(super) fn parts(&self, category: &str) -> (&BTreeMap<String, String>, &'static str) {
         match category {
-            "options" => (&self.choices, "choice"),
+            "options" | "mentor-spirits" => (&self.choices, "choice"),
             _ => (&self.specializations, "specialization"),
         }
     }

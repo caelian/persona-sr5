@@ -1,10 +1,13 @@
-# Mentor spirits (SR5 p.320-324, GRW p.319-323), for the Mentor Spirit quality.
+# Mentor spirits (SR5 p.320-324, GRW p.319-323; SG p.199-200, SG-DE p.231-234; FA p.94-101,
+# VK p.93-100), for the Mentor Spirit quality.
+# `requires`: who may follow it. `magician-choice`: alternatives of the magician advantage, one
+# named by the pick's `advantage`; `points` = Power Points the free picks share instead of a level.
 # `all`: every follower; `magician`: magicians, aspected magicians (ruling Q3) and
 # mystic adepts on that side; `adept`: the free powers of adepts and mystic adepts on that side, taken as
 # `mentor = true` power picks; `level` = free levels (default 1), `skills` narrows a skill choice.
 # `skill-choice`: the skills the pick's `skill` may name for a `chosen` skill in `all`.
 # `test`: the disadvantage's Charisma + Willpower test (`Test::Mentor`), its threshold
-# (none for the berserk tests) and situations. `disadvantage`: its other effects.
+# (none for the berserk tests), situations and `attributes` if others. `disadvantage`: its other effects.
 # Ruling (user): the disadvantages bind every follower, also where the text says
 # "magician" (GRW p.320: "Die Vor- und Nachteile sind permanent in Kraft").
 # `animal`: based on a real-world animal, for the Beast's Way (SG p.176, SG-DE p.209 "tierischer
@@ -149,3 +152,264 @@ all = [{ dice = { pool = { skill = "tracking" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "combat" }, by = 2 } }]
 adept = [{ power = ["attribute-boost"], level = 2, attribute = "agility" }]
 test = { threshold = 3, when = ["retreating-from-a-fight"] }
+
+# Street Grimoire, the last seven only in the German edition (English names ours).
+
+[[mentor]]
+id = "berserker"
+all = [{ dice = { pool = { test = "composure" }, by = 2 } }]
+magician = [{ dice = { pool = { spell-category = "combat" }, by = 2, when = "physical-combat-spells" } }]
+# Two levels of one or one of each.
+adept = [{ power = ["mystic-armor", "pain-resistance"], points = 1.0 }]
+test = { threshold = 3, when = ["strong-disagreement"] }
+
+[[mentor]]
+id = "chaos"
+all = [{ dice = { pool = { skill = "con" }, by = 2 } }]
+magician = [{ dice = { pool = { spell-category = "illusion" }, by = 2 } }]
+# Two levels for one limit or one each for two.
+adept = [{ power = ["improved-potential"], points = 1.0 }]
+test = { attributes = ["intuition", "willpower"], threshold = 3, when = ["too-quiet-in-public"] }
+
+[[mentor]]
+id = "oracle"
+all = [{ dice = { pool = { skill = "arcana" }, by = 2 } }]
+magician = [{ dice = { pool = { spell-category = "detection" }, by = 2 } }]
+adept = [{ power = ["astral-perception"] }]
+test = { attributes = ["intuition", "willpower"], threshold = 3, when = ["haunting-question"] }
+# Divination as the first metamagic: stage 10.
+unmodelled = true
+
+[[mentor]]
+id = "peacemaker"
+all = [{ dice = { pool = { skill = "negotiation" }, by = 2 } }]
+magician = [{ dice = { pool = { spell-category = "detection" }, by = 2 } }]
+adept = [{ power = ["enhanced-perception"], level = 2 }]
+test = { attributes = ["charisma", "intuition"], threshold = 3, when = ["start-of-combat-peaceful"] }
+
+[[mentor]]
+id = "dachshund"
+animal = true
+all = [{ dice = { pool = { skill = "tracking" }, by = 2 } }]
+magician = [{ dice = { pool = { spell-category = "detection" }, by = 2 } }]
+adept = [{ power = ["combat-sense"], level = 2 }]
+test = { threshold = 3, when = ["following-a-leader"] }
+
+[[mentor]]
+id = "electro-marten"
+# An emerged critter, no animal (user, 2026-12-22).
+skill-choice = [{ skill = "electronic-warfare" }, { skill = "hardware" }]
+all = [{ dice = { pool = { skill = "chosen" }, by = 2 } }]
+magician = [{ dice = { pool = { spell-category = "illusion" }, by = 2 } }]
+adept = [{ power = ["elemental-strike"] }]
+test = { threshold = 3, when = ["lost-in-the-signals"] }
+
+[[mentor]]
+id = "great-mother-sg"
+# Other advantages than Forbidden Arcana's Great Mother.
+all = [{ dice = { pool = { skill = "first-aid" }, by = 2 } }]
+magician = [{ dice = { pool = { spell-category = "health" }, by = 2 } }]
+adept = [{ power = ["empathic-healing"] }]
+disadvantage = [{ dice = { by = -1, when = "violating-life-giving-nature" } }]
+
+[[mentor]]
+id = "klabautermann"
+all = [{ dice = { pool = { skill = "nautical-mechanic" }, by = 2 } }]
+magician = [{ dice = { pool = { spell-category = "detection" }, by = 2 } }]
+adept = [{ power = ["danger-sense"], level = 2 }]
+test = { threshold = 3, when = ["seeing-the-klabautermann"] }
+
+[[mentor]]
+id = "moon-goddess"
+all = [{ dice = { pool = { skill = "negotiation" }, by = 2 } }]
+magician = [{ dice = { pool = { spell-category = "illusion" }, by = 2 } }]
+# Enhanced Accuracy twice or one level of Spell Resistance.
+adept = [{ power = ["enhanced-accuracy", "spell-resistance"], points = 0.5 }]
+test = { threshold = 3, when = ["obeying-against-own-wishes"] }
+
+[[mentor]]
+id = "tatzelwurm"
+all = [{ dice = { pool = { skill = "unarmed-combat" }, by = 2 } }]
+magician = [{ dice = { pool = { spirit = { skill = "summoning", type = "earth" } }, by = 2 } }]
+adept = [{ power = ["critical-strike"] }]
+# Grants Combat Junkie without its Karma (Kreuzfeuer p.127), not in the catalogue yet.
+unmodelled = true
+
+[[mentor]]
+id = "wolpertinger"
+all = [{ dice = { pool = { test = "defense" }, by = 2, when = "dodging" } }]
+magician = [{ dice = { pool = { spell-category = "illusion" }, by = 2 } }]
+adept = [{ power = ["danger-sense"], level = 2 }]
+test = { threshold = 3, when = ["resisting-the-flight-reflex"] }
+
+# Forbidden Arcana. Bonuses for casting only leave out preparations and rituals.
+
+[[mentor]]
+id = "arcana"
+# Both ask for another first metamagic, so a Tarot mage needs Divination first (VK p.94; EN
+# silent): not at creation. Allow initiates with stage 10.
+requires = { not = { tradition = "tarot" } }
+magician = [
+    { dice = { pool = { skill = "spellcasting" }, by = 1, when = "casting-detection-spells" } },
+    { dice = { pool = { skill = "spellcasting" }, by = 2, when = "casting-clairvoyance" } },
+]
+adept = [{ power = ["danger-sense"], level = 2 }]
+disadvantage = [{ dice = { by = -2, when = "foci-without-tarot" } }]
+# Once a day, failed dice of a Tarot-led test may be rerolled; (Adept) Centering as the first
+# metamagic: stage 10.
+unmodelled = true
+
+[[mentor]]
+id = "dark-king"
+all = [{ dice = { pool = { skill = "intimidation" }, by = 2 } }]
+magician = [{ dice = { pool = { skill = "ritual-spellcasting" }, by = 2, when = "sealing-contractual-rituals" } }]
+adept = [{ power = ["spirit-ram"] }]
+disadvantage = [{ dice = { pool = { test = "damage-resistance" }, by = -1, when = "resisting-physical-damage" } }]
+
+[[mentor]]
+id = "death"
+all = [{ dice = { by = 4, when = "knowing-death" } }]
+magician = [{ dice = { pool = { skill = "spellcasting" }, by = 2, when = "casting-deaths-spells" } }]
+adept = [{ power = ["killing-hands", "plague-cloud"] }]
+test = { threshold = 3, when = ["helping-the-dying"] }
+# The 4 ranks are dice only, not part of the knowledge skill's rating.
+unmodelled = true
+
+[[mentor]]
+id = "dove"
+animal = true
+all = [{ dice = { pool = { skill = "negotiation" }, by = 2 } }]
+magician = [
+    { dice = { pool = { skill = "spellcasting" }, by = 1, when = "casting-health-spells" } },
+    { dice = { pool = { spirit = { skill = "summoning", type = "air" } }, by = 1 } },
+]
+adept = [{ power = ["enhanced-perception"] }]
+disadvantage = [
+    { dice = { pool = { skill = "spellcasting" }, by = -2, when = "casting-combat-spells" } },
+    { dice = { by = -2, when = "using-lethal-force" } },
+]
+
+[[mentor]]
+id = "great-mother"
+all = [
+    { dice = { pool = { skill = "navigation" }, by = 1, when = "outside-urban-areas" } },
+    { dice = { pool = { skill = "survival" }, by = 1, when = "outside-urban-areas" } },
+    { dice = { pool = { skill = "tracking" }, by = 1, when = "outside-urban-areas" } },
+]
+magician = [{ dice = { pool = { spell-category = "health" }, by = 2 } }]
+adept = [{ power = ["empathic-healing"] }]
+# Background count from pollution counts double.
+unmodelled = true
+
+[[mentor]]
+id = "green-man"
+all = [{ dice = { pool = { skill = "negotiation" }, by = 2 } }]
+magician = [{ dice = { pool = { spirit = { skill = "summoning", type = "plant" } }, by = 2 } }]
+test = { threshold = 3, when = ["vegetation-destroyed"] }
+# Adepts: 2 free levels of Rooting (Shadow Spells p.23, DE p.24), not in the catalogue yet.
+unmodelled = true
+
+[[mentor]]
+id = "holy-text"
+all = [{ dice = { by = 4, when = "knowing-the-holy-text" } }]
+magician-choice.banishing = [{ dice = { pool = { skill = "banishing" }, by = 2 } }]
+magician-choice.health = [{ dice = { pool = { skill = "spellcasting" }, by = 2, when = "casting-health-spells" } }]
+adept = [{ power = ["empathic-healing", "mystic-armor"] }]
+test = { threshold = 4, when = ["against-the-holy-text"] }
+# The 4 ranks are dice only, not part of the knowledge skill's rating.
+unmodelled = true
+
+[[mentor]]
+id = "moon"
+all = [{ dice = { pool = { skill = "negotiation" }, by = 2 } }]
+magician = [
+    { dice = { pool = { spell-category = "illusion" }, by = 2 } },
+    { dice = { pool = { spell-category = "manipulation" }, by = 2, when = "transformation-manipulation" } },
+]
+adept = [{ power = ["stillness"], level = 3 }]
+test = { threshold = 4, when = ["direct-confrontation"] }
+
+[[mentor]]
+id = "oak"
+requires = { all = [{ attribute = { id = "body", min = 4 } }, { attribute = { id = "strength", min = 4 } }] }
+all = [{ dice = { pool = { test = "damage-resistance" }, by = 1 } }]
+magician-choice.air = [{ dice = { pool = { spirit = { skill = "summoning", type = "air" } }, by = 2 } }]
+magician-choice.plant = [{ dice = { pool = { spirit = { skill = "summoning", type = "plant" } }, by = 2 } }]
+adept = [{ power = ["stillness"], level = 2 }]
+
+[[mentor]]
+id = "planar-entity"
+requires = { tradition = "planar" }
+disadvantage = [{ dice = { pool = { attribute = "willpower" }, by = -2 } }]
+# The gamemaster sets the advantages.
+unmodelled = true
+
+[[mentor]]
+id = "rat-alt"
+animal = true
+all = [
+    { dice = { pool = { skill = "sneaking" }, by = 1 } },
+    { dice = { pool = { skill = "perception" }, by = 1 } },
+]
+magician = [{ dice = { pool = { spell-category = "health" }, by = 1 } }]
+adept = [{ power = ["analytics"] }]
+test = { threshold = 4, when = ["teaming-with-a-traitor"] }
+
+[[mentor]]
+id = "spider-alt"
+animal = true
+all = [
+    { dice = { pool = { skill = "disguise" }, by = 2 } },
+    { dice = { pool = { skill = "palming" }, by = 2 } },
+    { dice = { pool = { skill = "sneaking" }, by = 2 } },
+]
+magician = [{ dice = { pool = { spell-category = "manipulation" }, by = 2 } }]
+# EN prints 2 levels; the power has none, DE wins.
+adept = [{ power = ["spirit-claw"] }]
+test = { threshold = 4, when = ["plan-gone-wrong"] }
+
+[[mentor]]
+id = "stag"
+animal = true
+all = [{ dice = { pool = { skill = "blades" }, by = 2 } }]
+magician = [{ dice = { pool = { spirit = { skill = "summoning", type = "earth" } }, by = 2 } }]
+adept = [{ power = ["light-body"], level = 2 }]
+test = { threshold = 3, when = ["treated-with-disrespect"] }
+
+[[mentor]]
+id = "sun"
+all = [{ dice = { pool = { skill = "perception" }, by = 2, when = "outside-in-daylight" } }]
+magician = [{ dice = { pool = { skill = "spellcasting" }, by = 2, when = "casting-light-or-fire-spells" } }]
+# Against heat only.
+adept = [{ power = ["temperature-tolerance"], level = 3 }]
+test = { threshold = 4, when = ["deceiving-others"] }
+
+[[mentor]]
+id = "tohu-wa-bohu"
+skill-choice = [{ skill = "intimidation" }, { skill = "demolitions" }]
+all = [{ dice = { pool = { skill = "chosen" }, by = 2 } }]
+# Not in the catalogue yet: Witness My Hate for magicians (Schattenläufer p.129), Adept Accident
+# for adepts (Hard Targets p.190, DE p.183), Driven without its Karma (Schattenläufer p.133). Never
+# gains teamwork or leadership dice.
+unmodelled = true
+
+[[mentor]]
+id = "war"
+magician = [{ dice = { pool = { spell-category = "combat" }, by = 2 } }]
+adept = [{ power = ["critical-strike"] }]
+test = { threshold = 4, when = ["losing-a-battle"] }
+# After creation combat skill ranks from 3 up cost 1 Karma less: career, stage 11.
+unmodelled = true
+
+[[mentor]]
+id = "wolf-alt"
+animal = true
+all = [
+    { dice = { pool = { skill = "sneaking" }, by = 1 } },
+    { dice = { pool = { skill = "tracking" }, by = 1 } },
+    { dice = { pool = { skill = "survival" }, by = 1 } },
+    { dice = { pool = { skill = "perception" }, by = 1 } },
+]
+magician = [{ dice = { pool = { spell-category = "combat" }, by = 1 } }]
+adept = [{ power = ["danger-sense"], level = 2 }]
+test = { threshold = 4, when = ["sparing-the-weak"] }

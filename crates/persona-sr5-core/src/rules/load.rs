@@ -271,10 +271,10 @@ impl Rules {
             .traditions
             .iter()
             .map(|t| (("traditions", &*t.id), none()));
-        let mentor_spirits = self
-            .mentor_spirits
-            .iter()
-            .map(|m| (("mentor-spirits", &*m.id), none()));
+        let mentor_spirits = self.mentor_spirits.iter().map(|m| {
+            let choices = m.magician_choice.keys().map(String::as_str).collect();
+            (("mentor-spirits", &*m.id), choices)
+        });
         let options = self.options.iter().map(|o| {
             let choices = o.choices.iter().map(|c| &*c.id).collect();
             (("options", &*o.id), choices)
@@ -447,8 +447,17 @@ impl Rules {
         }
         for mentor in &self.mentor_spirits {
             let mut problems = Vec::new();
-            let lists = [&mentor.all, &mentor.magician, &mentor.disadvantage];
-            for effects in lists {
+            if let Some(requires) = &mentor.requires {
+                requirement_problems(requires, &index, &mut problems);
+            }
+            if mentor.magician_choice.len() == 1 {
+                problems.push("`magician-choice` needs two alternatives".to_owned());
+            }
+            let lists: Vec<_> = [&mentor.all, &mentor.magician, &mentor.disadvantage]
+                .into_iter()
+                .chain(mentor.magician_choice.values())
+                .collect();
+            for effects in &lists {
                 effect_problems(effects, false, 0, None, false, &index, &mut problems);
                 self.grant_problems(effects, &mut problems);
                 pick_only_choice_problems(effects, "mentor", &mut problems);
@@ -471,6 +480,18 @@ impl Rules {
                     if free.level.is_some() && power.is_some_and(|p| p.per_level.is_none()) {
                         problems.push(format!("`{id}` takes no free level"));
                     }
+                    // Whole picks use up any budget that is a multiple of the cost.
+                    if let (Some(points), Some(power)) = (free.points, power)
+                        && power
+                            .cost
+                            .or(power.per_level)
+                            .is_none_or(|cost| points <= 0.0 || points % cost != 0.0)
+                    {
+                        problems.push(format!("`{id}` does not divide {points} Power Points"));
+                    }
+                }
+                if free.level.is_some() && free.points.is_some() {
+                    problems.push("a free power takes `level` or `points`".to_owned());
                 }
             }
             for id in mentor.test.iter().flat_map(|t| &t.when) {
@@ -933,6 +954,7 @@ fn requirement_problems(requirement: &Requirement, index: &Index, problems: &mut
         Requirement::Quality(id) => require(index, "qualities", id, problems),
         Requirement::Metatype(id) => require(index, "metatypes", id, problems),
         Requirement::MagicType(id) => require(index, "magic-types", id, problems),
+        Requirement::Tradition(id) => require(index, "traditions", id, problems),
         Requirement::Aspect(id) => require(index, "skill-groups", id, problems),
         Requirement::AdeptPower(id) => require(index, "adept-powers", id, problems),
         Requirement::Skill(id) => require(index, "skills", id, problems),
@@ -964,6 +986,7 @@ fn requirement_problems(requirement: &Requirement, index: &Index, problems: &mut
             }
         }
         Requirement::Magic
+        | Requirement::Attribute { .. }
         | Requirement::AcademicSkills { .. }
         | Requirement::SpellsOf { .. }
         | Requirement::RatingMax(_)

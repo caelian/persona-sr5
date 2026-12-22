@@ -6,6 +6,10 @@ source = { book = "sr5", page = 322 }
 name = "Doing anything without a plan"
 source = { book = "sr5", page = 323 }
 
+[against-the-holy-text]
+name = "Acting contrary to the teachings of the text"
+source = { book = "fa", page = 96 }
+
 [allergen-attack]
 name = "Resistance tests against an attack with the allergen"
 source = { book = "sr5", page = 78 }
@@ -34,6 +38,30 @@ source = { book = "sg", page = 174 }
 name = "All actions until you make good on a broken promise"
 source = { book = "sr5", page = 322 }
 
+[casting-clairvoyance]
+name = "Casting Clairvoyance (on top of the bonus for Detection spells)"
+source = { book = "fa", page = 95 }
+
+[casting-combat-spells]
+name = "Casting Combat spells"
+source = { book = "fa", page = 95 }
+
+[casting-deaths-spells]
+name = "Casting Death Touch, Manaball, Manabolt, One Less, Slaughter or Slay"
+source = { book = "fa", page = 97 }
+
+[casting-detection-spells]
+name = "Casting Detection spells"
+source = { book = "fa", page = 95 }
+
+[casting-health-spells]
+name = "Casting Health spells"
+source = { book = "fa", page = 95 }
+
+[casting-light-or-fire-spells]
+name = "Casting light- or fire-based spells"
+source = { book = "fa", page = 98 }
+
 [casting-on-self]
 name = "Spellcasting or Ritual Spellcasting of spells cast on yourself"
 source = { book = "fa", page = 61 }
@@ -46,9 +74,21 @@ source = { book = "sr5", page = 75 }
 name = "Climbing tests (Hang Time also: cling to a surface for 5 minutes per level, not in armor 13+)"
 source = { book = "sg", page = 171 }
 
+[deceiving-others]
+name = "Purposefully deceiving others"
+source = { book = "fa", page = 98 }
+
+[direct-confrontation]
+name = "Engaging in direct confrontation, arguments included; on a failure no such actions"
+source = { book = "fa", page = 99 }
+
 [dishonourable-act]
 name = "All actions until you atone for acting dishonorably or without courtesy"
 source = { book = "sr5", page = 324 }
+
+[dodging]
+name = "Defense tests with the Dodge Interrupt Action"
+source = { book = "sg-de", page = 234 }
 
 [evading-on-home-ground]
 name = "Avoiding detection or pursuit on your Home Ground"
@@ -69,6 +109,14 @@ source = { book = "sr5", page = 75 }
 [first-meeting]
 name = "Social tests at the first meeting in a new environment, group or job"
 source = { book = "sr5", page = 74 }
+
+[foci-without-tarot]
+name = "Using foci or fetishes that are no Tarot decks or cards"
+source = { book = "fa", page = 95 }
+
+[following-a-leader]
+name = "Yielding to a leader's orders or a group decision"
+source = { book = "sg-de", page = 232 }
 
 [fooling-biometric-scanners]
 name = "Fooling a biometric scanner with copied finger, palm or retina prints (1 minute of contact per copy level, lasts Magic minutes)"
@@ -98,9 +146,17 @@ source = { book = "sg", page = 177 }
 name = "Alchemy tests when harvesting reagents"
 source = { book = "sr5", page = 323 }
 
+[haunting-question]
+name = "Facing a haunting question; on a failure an Intuition + Logic [Mental] (5, 1 hour) Extended Test to research it"
+source = { book = "sg", page = 200 }
+
 [healing]
 name = "The character's recovery tests and healing tests made for the character"
 source = { book = "sr5", page = 77 }
+
+[helping-the-dying]
+name = "Trying to help someone injured or dying, yourself included"
+source = { book = "fa", page = 97 }
 
 [ignoring-an-insult]
 name = "Not responding to an insult in kind"
@@ -138,6 +194,14 @@ source = { book = "sr5", page = 310 }
 name = "Juryrigging gear"
 source = { book = "sr5", page = 75 }
 
+[knowing-death]
+name = "Knowledge skill Anatomy, Diseases, Infected or Undead, one of them (+4 ranks)"
+source = { book = "fa", page = 97 }
+
+[knowing-the-holy-text]
+name = "Knowledge skill about the chosen Holy Text (+4 ranks)"
+source = { book = "fa", page = 95 }
+
 [leaving-comrades]
 name = "Leaving someone behind, betraying comrades or letting another sacrifice themselves for you"
 source = { book = "sr5", page = 321 }
@@ -146,21 +210,49 @@ source = { book = "sr5", page = 321 }
 name = "All actions while sustaining a spell as a Living Focus (Force up to Magic)"
 source = { book = "sg", page = 185 }
 
+[losing-a-battle]
+name = "About to lose a battle; on a failure win by all means, at the team's cost too"
+source = { book = "fa", page = 97 }
+
+[lost-in-the-signals]
+name = "Telling signals apart; under stress distracted for 3 Combat Turns - 1 per hit, without a hit the system notices"
+source = { book = "sg-de", page = 232 }
+
 [mentor-or-local-spell]
 name = "Casting spells related to your mentor spirit or the local environment"
 source = { book = "fa", page = 74 }
+
+[obeying-against-own-wishes]
+name = "Following a direct order that isn't your own momentary wish"
+source = { book = "sg-de", page = 233 }
 
 [opposed-social-test]
 name = "Opposed tests with Social skills, whether you act or resist"
 source = { book = "sg", page = 170 }
 
+[outside-in-daylight]
+name = "Outside during the day"
+source = { book = "fa", page = 98 }
+
+[outside-urban-areas]
+name = "Outside urban areas"
+source = { book = "fa", page = 99 }
+
 [parrying-slow-projectiles]
 name = "Defending against slow projectiles like arrows, thrown knives, grenades or shuriken (Interrupt Action, -5 Initiative Score, one empty hand)"
 source = { book = "sr5", page = 310 }
 
+[physical-combat-spells]
+name = "Physical-type Combat spells, preparations and rituals"
+source = { book = "sg", page = 199 }
+
 [physical-damage-in-combat]
 name = "Taking Physical damage in combat: berserk for 3 turns - 1 per hit (wound modifiers apply)"
 source = { book = "sr5", page = 321 }
+
+[plan-gone-wrong]
+name = "No plan, or it goes wrong; on a failure -2 on all tests until there is a new plan"
+source = { book = "fa", page = 100 }
 
 [playing-by-finger]
 name = "Performance with an instrument played with the fingers"
@@ -210,6 +302,10 @@ source = { book = "sr5", page = 311 }
 name = "Resisting pathogens"
 source = { book = "sr5", page = 66 }
 
+[resisting-physical-damage]
+name = "Resisting Physical damage"
+source = { book = "fa", page = 98 }
+
 [resisting-spells]
 name = "Spell Resistance tests"
 source = { book = "sr5", page = 76 }
@@ -222,6 +318,10 @@ source = { book = "sr5", page = 311 }
 name = "Opposed tests against being subdued in unarmed combat"
 source = { book = "sg", page = 171 }
 
+[resisting-the-flight-reflex]
+name = "Danger, real or imagined; on a failure flee at once"
+source = { book = "sg-de", page = 234 }
+
 [retreating-from-a-fight]
 name = "Retreating from a fight"
 source = { book = "sr5", page = 324 }
@@ -230,9 +330,21 @@ source = { book = "sr5", page = 324 }
 name = "Social skill tests with other magicians who follow the same mentor spirit"
 source = { book = "sg", page = 178 }
 
+[sealing-contractual-rituals]
+name = "Sealing Contractual rituals"
+source = { book = "fa", page = 98 }
+
+[seeing-the-klabautermann]
+name = "Danger, real or imagined, or a long stay in or on a vehicle; on a failure panic and flee"
+source = { book = "sg-de", page = 233 }
+
 [skating]
 name = "Acrobatic moves and defensive Interrupt Actions while using Skate"
 source = { book = "sg", page = 174 }
+
+[sparing-the-weak]
+name = "Not surviving by attacking or sacrificing the weak, friends and family aside"
+source = { book = "fa", page = 100 }
 
 [standing-in-combat]
 name = "Not fleeing or seeking cover at once in a combat situation"
@@ -242,13 +354,37 @@ source = { book = "sr5", page = 323 }
 name = "Start of combat; on a failure no attack that would incapacitate the target, until you take Physical damage"
 source = { book = "sr5", page = 321 }
 
+[start-of-combat-peaceful]
+name = "Start of combat; on a failure no actions causing Physical damage in this combat (retry each Combat Turn after you or your team took damage)"
+source = { book = "sg", page = 200 }
+
+[strong-disagreement]
+name = "Someone strongly disagrees with you; on a failure attack them in any form, meaning to cause damage"
+source = { book = "sg", page = 200 }
+
 [summoning-with-extra-reagents]
 name = "Summoning when spending Force x 5 drams of reagents besides those for the limit"
 source = { book = "sg", page = 199 }
 
+[teaming-with-a-traitor]
+name = "Teamwork with someone who broke your trust (never with someone you don't trust)"
+source = { book = "fa", page = 101 }
+
 [throwing-non-explosives]
 name = "Ranged attacks with non-explosive throwing weapons"
 source = { book = "sg", page = 172 }
+
+[too-quiet-in-public]
+name = "A public situation is too quiet or stable; on a failure stir it up"
+source = { book = "sg", page = 200 }
+
+[transformation-manipulation]
+name = "Transformation-focused Manipulation spells, preparations and rituals"
+source = { book = "fa", page = 99 }
+
+[treated-with-disrespect]
+name = "Being disrespected; on a failure demand satisfaction"
+source = { book = "fa", page = 99 }
 
 [unsteady-hands-episode]
 name = "During an Unsteady Hands episode"
@@ -258,9 +394,21 @@ source = { book = "sr5", page = 87 }
 name = "Tests when interacting with AR, VR or simsense"
 source = { book = "sr5", page = 83 }
 
+[using-lethal-force]
+name = "Using lethal force"
+source = { book = "fa", page = 95 }
+
 [using-small-tools]
 name = "Tests using small tools or items with the hands (gamemaster's discretion; Nimble Fingers also: Change Gun Mode, Insert Clip, Remove Clip and Use Simple Device are Free Actions)"
 source = { book = "sg", page = 173 }
+
+[vegetation-destroyed]
+name = "Vegetation is badly damaged; on a failure stop it by all means"
+source = { book = "fa", page = 98 }
+
+[violating-life-giving-nature]
+name = "All actions until you make good on acting against life-giving nature"
+source = { book = "sg-de", page = 232 }
 
 [ward-badly-injured]
 name = "Someone under your care is badly injured: berserk for 3 turns - 1 per hit (wound modifiers apply)"

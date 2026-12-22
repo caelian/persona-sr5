@@ -71,8 +71,7 @@ pub(super) fn magic(
         let current = magic.tradition.as_deref();
         let tradition = none_select(
             "tradition",
-            rules,
-            "traditions",
+            |id| display_name(rules, "traditions", id),
             ids,
             current,
             cx,
@@ -258,14 +257,14 @@ fn mentor(
         .iter()
         .filter(|m| m.animal || !animals)
         .filter(|m| allowed(rules, character, "mentor-spirits", &m.id))
+        .filter(|m| character.meets_requires(rules, m.requires.as_ref()))
         .map(|m| &*m.id);
     let current = pick.and_then(|p| p.mentor.as_deref());
     let quality = pick.map_or(MENTOR_SPIRIT, |p| &p.id).to_owned();
     let id = quality.clone();
     let select_mentor = none_select(
         "mentor",
-        rules,
-        "mentor-spirits",
+        |id| display_name(rules, "mentor-spirits", id),
         ids,
         current,
         cx,
@@ -298,6 +297,7 @@ fn mentor(
                 edit_mentor(c, |c| {
                     if let Some(q) = c.qualities.iter_mut().find(|q| q.id == id) {
                         q.side = s;
+                        q.advantage = None;
                     }
                 })
             },
@@ -305,6 +305,38 @@ fn mentor(
         list = list.item("Mentor advantage", side, 1);
     }
     let mentor = character.mentor(rules, pick);
+    let magician = character
+        .mentor_sides(rules, pick)
+        .contains(&MentorSide::Magician);
+    let alternatives = mentor.filter(|m| magician && !m.magician_choice.is_empty());
+    if alternatives.is_some() || pick.advantage.is_some() {
+        let text = pick
+            .mentor
+            .as_ref()
+            .and_then(|id| rules.text("en", "mentor-spirits", id));
+        let name = |id: &str| {
+            let name = text.and_then(|t| t.choices.get(id));
+            name.map_or(id, |n| n).to_owned()
+        };
+        let ids = alternatives
+            .iter()
+            .flat_map(|m| m.magician_choice.keys())
+            .map(String::as_str);
+        let id = quality.clone();
+        let advantage = none_select(
+            "mentor-magician-advantage",
+            name,
+            ids,
+            pick.advantage.as_deref(),
+            cx,
+            move |c, advantage| {
+                if let Some(q) = c.qualities.iter_mut().find(|q| q.id == id) {
+                    q.advantage = advantage;
+                }
+            },
+        );
+        list = list.item("Magician advantage", advantage, 1);
+    }
     if mentor.is_some_and(|m| !m.skill_choice.is_empty()) || pick.skill.is_some() {
         // shortcut: no exotic skill is offered yet, so none needs a detail.
         let offered = rules
@@ -316,8 +348,7 @@ fn mentor(
         let current = pick.skill.as_deref();
         let skill = none_select(
             "mentor-skill",
-            rules,
-            "skills",
+            |id| display_name(rules, "skills", id),
             offered,
             current,
             cx,
@@ -487,27 +518,31 @@ fn power_list(
             .gap_2()
             .child(tree_menu("power-add", "Add power".into(), powers, cx));
     let free = character.mentor_powers(rules).1;
-    let mut ids: Vec<&String> = free.iter().flat_map(|f| &f.power).collect();
+    let mut ids: Vec<&String> = free.iter().flat_map(|f| f.powers).collect();
     ids.sort();
     ids.dedup();
     let free_powers: Vec<Node> = ids
         .into_iter()
         .filter_map(|id| rules.adept_powers.iter().find(|p| p.id == *id))
-        .filter_map(|power| {
-            let entries: Vec<_> = free
+        .flat_map(|power| {
+            let mut levels: Vec<Option<u8>> = free
                 .iter()
-                .filter(|f| f.power.contains(&power.id))
+                .filter(|f| f.powers.contains(&power.id))
+                .flat_map(|f| f.levels(power))
                 .collect();
-            // shortcut: one free level per power, as in every mentor so far; offer
-            // each entry's level if two entries of a power ever differ.
+            levels.sort();
+            levels.dedup();
+            levels.into_iter().map(move |level| (power, level))
+        })
+        .filter_map(|(power, level)| {
             let base = PowerPick {
                 id: power.id.clone(),
-                level: power.cost.is_none().then(|| entries[0].level.unwrap_or(1)),
+                level,
                 mentor: true,
                 ..Default::default()
             };
             power_node(rules, character, power, base, |p| {
-                open(p, power) && entries.iter().any(|f| mentor_grants(rules, f, p))
+                open(p, power) && free.iter().any(|f| f.grants(rules, p))
             })
         })
         .collect();
@@ -542,7 +577,10 @@ fn power_node(
     if !allowed(rules, character, "adept-powers", &power.id) {
         return None;
     }
-    let label = name("adept-powers", &power.id);
+    let mut label = name("adept-powers", &power.id);
+    if let (true, Some(level)) = (base.mentor, base.level) {
+        label = format!("{label} {level}");
+    }
     let item = |label: String, pick: PowerPick| keep(&pick).then(|| Node::Item(label, add(pick)));
     let choices: Vec<(String, PowerPick)> = match power.choice {
         None => return item(label, base),

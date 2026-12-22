@@ -61,3 +61,117 @@ source = { book = "sr5-de", page = 323 }
 [wolf]
 name = "Wolf"
 source = { book = "sr5-de", page = 323 }
+
+[berserker]
+name = "Berserker"
+source = { book = "sg-de", page = 231 }
+
+[chaos]
+name = "Chaos"
+source = { book = "sg-de", page = 231 }
+
+[oracle]
+name = "Orakel"
+source = { book = "sg-de", page = 234 }
+
+[peacemaker]
+name = "Friedensstifter"
+source = { book = "sg-de", page = 232 }
+
+[dachshund]
+name = "Dackel"
+source = { book = "sg-de", page = 231 }
+
+[electro-marten]
+name = "Elektromarder"
+source = { book = "sg-de", page = 232 }
+
+[great-mother-sg]
+name = "Große Mutter (Straßengrimoire)"
+source = { book = "sg-de", page = 232 }
+
+[klabautermann]
+name = "Klabautermann"
+source = { book = "sg-de", page = 232 }
+
+[moon-goddess]
+name = "Mondin"
+source = { book = "sg-de", page = 233 }
+
+[tatzelwurm]
+name = "Tatzelwurm"
+source = { book = "sg-de", page = 234 }
+
+[wolpertinger]
+name = "Wolpertinger"
+source = { book = "sg-de", page = 234 }
+
+[arcana]
+name = "Die Arkana"
+source = { book = "vk", page = 93 }
+
+[dark-king]
+name = "Finsterer König"
+source = { book = "vk", page = 94 }
+
+[death]
+name = "Tod"
+source = { book = "vk", page = 97 }
+
+[dove]
+name = "Taube"
+source = { book = "vk", page = 97 }
+
+[great-mother]
+name = "Große Mutter"
+source = { book = "vk", page = 94 }
+
+[green-man]
+name = "Der Grüne Mann"
+source = { book = "vk", page = 94 }
+
+[holy-text]
+name = "Heilige Schrift"
+source = { book = "vk", page = 95 }
+choices = { banishing = "Verbannen", health = "Heilzauber" }
+
+[moon]
+name = "Mond"
+source = { book = "vk", page = 96 }
+
+[oak]
+name = "Eiche"
+source = { book = "vk", page = 94 }
+choices = { air = "Luftgeister", plant = "Pflanzengeister" }
+
+[planar-entity]
+name = "Planare Wesenheit"
+source = { book = "vk", page = 97 }
+
+[rat-alt]
+name = "Ratte (Alternativ)"
+source = { book = "vk", page = 99 }
+
+[spider-alt]
+name = "Spinne (Alternativ)"
+source = { book = "vk", page = 99 }
+
+[stag]
+name = "Hirsch"
+source = { book = "vk", page = 96 }
+
+[sun]
+name = "Sonne"
+source = { book = "vk", page = 97 }
+
+[tohu-wa-bohu]
+name = "Tohuwabohu"
+source = { book = "vk", page = 98 }
+
+[war]
+name = "Krieg"
+source = { book = "vk", page = 96 }
+
+[wolf-alt]
+name = "Wolf (Alternativ)"
+source = { book = "vk", page = 99 }
