@@ -28,6 +28,14 @@ impl Character {
         })
     }
 
+    /// Whether the ritual's `requires` holds, e.g. Adept rituals (SG-DE p.142).
+    pub fn may_learn_ritual(&self, rules: &Rules, ritual: &Ritual) -> bool {
+        ritual
+            .requires
+            .as_ref()
+            .is_none_or(|r| self.meets(rules, r))
+    }
+
     /// Free formulae from the magic option, and the creation cap of Magic x 2,
     /// free ones included (ruling A4).
     pub fn formula_limits(&self, rules: &Rules) -> (usize, usize) {

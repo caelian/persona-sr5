@@ -200,6 +200,18 @@ pub(super) fn checkbox(
 
 pub(super) type MenuAction = Rc<dyn Fn(&mut Persona, &mut Window, &mut Context<Persona>)>;
 
+/// Menu action that asks for a text (`ask_text`) and hands it to `set`.
+pub(super) fn ask_action(
+    title: String,
+    set: impl Fn(&mut Character, String) + 'static,
+) -> MenuAction {
+    let set = Rc::new(set);
+    Rc::new(move |_, window, cx| {
+        let set = set.clone();
+        ask_text(title.clone(), window, cx, move |c, text| set(c, text))
+    })
+}
+
 /// Button with a dropdown of `(label, action)` items.
 pub(super) fn menu(
     id: impl Into<SharedString>,

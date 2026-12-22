@@ -605,10 +605,7 @@ fn formulae(
         .child(div().font_semibold().child(title));
     for (i, f) in learned.iter().enumerate() {
         let version = f.attribute.map(|a| format!("{a:?}")).or(f.detail.clone());
-        let label = match version {
-            Some(v) => format!("{} ({v})", name(&f.id)),
-            None => name(&f.id),
-        };
+        let label = versioned(name(&f.id), version);
         section = section.child(magic_row(label, format!("{title}-{i}"), cx, move |m| {
             list(m).remove(i);
         }));
@@ -650,14 +647,17 @@ fn formulae(
                             (!versions.is_empty()).then(|| Node::Sub(label, versions))
                         }
                         Some(SpellVersion::Detail) => {
-                            let (base, title) = (formula(None, None), format!("Add {label}"));
-                            let ask: MenuAction = Rc::new(move |_, window, cx| {
-                                let base = base.clone();
-                                ask_text(title.clone(), window, cx, move |c, detail| {
-                                    let mut formula = base.clone();
-                                    formula.detail = Some(detail);
-                                    learn(c, list, formula)
-                                })
+                            let base = formula(None, None);
+                            let ask = ask_action(format!("Add {label}"), move |c, detail| {
+                                let detail = Some(detail);
+                                learn(
+                                    c,
+                                    list,
+                                    Formula {
+                                        detail,
+                                        ..base.clone()
+                                    },
+                                )
                             });
                             Some(Node::Item(format!("{label}..."), ask))
                         }
@@ -675,12 +675,20 @@ fn formulae(
     )
 }
 
-/// Adds the formula unless that version is already learned.
-fn learn(c: &mut Character, list: FormulaList, formula: Formula) {
+/// "Name (version)" for a learned spell or ritual.
+fn versioned(name: String, version: Option<String>) -> String {
+    match version {
+        Some(v) => format!("{name} ({v})"),
+        None => name,
+    }
+}
+
+/// Adds the pick unless that version is already learned.
+fn learn<T: PartialEq>(c: &mut Character, list: fn(&mut Magic) -> &mut Vec<T>, pick: T) {
     if let Some(m) = &mut c.magic {
         let learned = list(m);
-        if !learned.contains(&formula) {
-            learned.push(formula);
+        if !learned.contains(&pick) {
+            learned.push(pick);
         }
     }
 }
@@ -698,33 +706,51 @@ fn ritual_list(
         .gap_1()
         .child(div().font_semibold().child("Rituals"));
     for (i, pick) in learned.iter().enumerate() {
-        section = section.child(magic_row(
-            name(&pick.id),
-            format!("ritual-{i}"),
-            cx,
-            move |m| {
-                m.rituals.remove(i);
-            },
-        ));
+        let label = versioned(name(&pick.id), pick.detail.clone());
+        section = section.child(magic_row(label, format!("ritual-{i}"), cx, move |m| {
+            m.rituals.remove(i);
+        }));
     }
-    let candidates: Vec<_> = rules
+    let items: Vec<(String, MenuAction)> = rules
         .rituals
         .iter()
-        .filter(|r| available && !learned.iter().any(|p| p.id == r.id))
-        .filter(|r| allowed(rules, character, "rituals", &r.id))
-        .map(|r| (name(&r.id), r.id.clone()))
+        .filter(|r| available && allowed(rules, character, "rituals", &r.id))
+        .filter(|r| character.may_learn_ritual(rules, r))
+        .filter_map(|r| {
+            let (label, id) = (name(&r.id), r.id.clone());
+            if r.version.is_some() {
+                let ask = ask_action(format!("Add {label}"), move |c, detail| {
+                    let detail = Some(detail);
+                    learn(
+                        c,
+                        |m| &mut m.rituals,
+                        RitualPick {
+                            id: id.clone(),
+                            detail,
+                        },
+                    )
+                });
+                return Some((format!("{label}..."), ask));
+            }
+            if learned.iter().any(|p| p.id == r.id) {
+                return None;
+            }
+            let add: MenuAction = Rc::new(move |this, _, cx| {
+                let pick = RitualPick {
+                    id: id.clone(),
+                    detail: None,
+                };
+                this.edit(cx, |c| learn(c, |m| &mut m.rituals, pick))
+            });
+            Some((label, add))
+        })
         .collect();
-    if !candidates.is_empty() {
-        section = section.child(div().h_flex().child(select(
+    if !items.is_empty() {
+        section = section.child(div().h_flex().child(menu(
             "ritual-add",
             "Add ritual".to_string(),
-            candidates,
+            items,
             cx,
-            |c, id| {
-                if let Some(m) = &mut c.magic {
-                    m.rituals.push(RitualPick { id });
-                }
-            },
         )));
     }
     section

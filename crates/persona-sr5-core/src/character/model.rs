@@ -118,10 +118,13 @@ pub struct Formula {
     pub detail: Option<String>,
 }
 
+/// A learned ritual; `detail` names the version for rituals that have one.
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct RitualPick {
     pub id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub detail: Option<String>,
 }
 
 /// A learned complex form; `matrix-attribute` names the version for forms

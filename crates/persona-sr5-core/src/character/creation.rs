@@ -184,6 +184,13 @@ impl Character {
                 errors.push(format!("quality `{}`: skill rated below {min}", pick.id));
             }
         }
+        for pick in self.magic.iter().flat_map(|m| &m.rituals) {
+            if let Some(ritual) = rules.rituals.iter().find(|r| r.id == pick.id)
+                && !self.may_learn_ritual(rules, ritual)
+            {
+                errors.push(format!("ritual `{}`: requirements not met", pick.id));
+            }
+        }
 
         // Magical and Resonance skills per magic type, Core p.69 + p.89 + p.142-143 /
         // GRW p.70 + p.75 + p.142-143 (rulings A8-A12 in skills.toml).

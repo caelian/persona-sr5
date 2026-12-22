@@ -347,6 +347,10 @@ pub enum SpellVersion {
 #[serde(deny_unknown_fields)]
 pub struct Ritual {
     pub id: String,
+    /// Set when each version is learned as its own ritual; only `detail` fits.
+    pub version: Option<SpellVersion>,
+    /// Who may learn the ritual; absent = everyone.
+    pub requires: Option<Requirement>,
 }
 
 /// Core p.252, GRW p.250.

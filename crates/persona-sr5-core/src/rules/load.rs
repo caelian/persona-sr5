@@ -318,6 +318,16 @@ impl Rules {
             }
             report(errors, "skills.toml", &skill.id, problems);
         }
+        for ritual in &self.rituals {
+            let mut problems = Vec::new();
+            if ritual.version == Some(SpellVersion::Attribute) {
+                problems.push("a ritual has no `attribute` version".to_owned());
+            }
+            if let Some(requires) = &ritual.requires {
+                requirement_problems(requires, &index, &mut problems);
+            }
+            report(errors, "rituals.toml", &ritual.id, problems);
+        }
         for action in &self.matrix_actions {
             let mut problems = Vec::new();
             if let Some(test) = &action.test {

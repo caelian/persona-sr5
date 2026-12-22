@@ -734,6 +734,15 @@ fn creation_spells() {
     assert!(report(&seven).is_empty(), "{:?}", report(&seven));
     assert_eq!(seven.karma(&rules).spells, 0);
     assert_eq!(report(&magician(&spells(5))), ["5 of 7 free spells chosen"]);
+    // Adept rituals (SG-DE p.142) are not for magicians.
+    let attune = magician(&format!(
+        "{}\nritual = [{{ id = \"attune-item\" }}]",
+        spells(6)
+    ));
+    assert_eq!(
+        report(&attune),
+        ["ritual `attune-item`: requirements not met"]
+    );
     // Two beyond the free seven, 5 Karma each; nine is over the cap.
     let nine = magician(&format!(
         "{}\npreparation = [{{ id = \"heal\" }}]\nritual = [{{ id = \"ward\" }}]",

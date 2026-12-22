@@ -349,7 +349,7 @@ fn check_spell_picks() {
     let rules = rules();
     let errors = |spells: &str| {
         let magic = format!("type = \"magician\"\n{spells}");
-        let text = magical(PRIORITY, &magic, "magic = 2\n");
+        let text = magical(PRIORITY, &magic, "magic = 2\n") + "\n[rules]\nbooks = [\"sg\"]\n";
         let mut e = Character::from_toml(&text).unwrap().check(&rules);
         e.retain(|e| {
             ["spell", "ritual", "preparation"]
@@ -392,6 +392,16 @@ fn check_spell_picks() {
     assert_eq!(
         errors("ritual = [{ id = \"ward\" }, { id = \"ward\" }, { id = \"nope\" }]"),
         ["ritual `ward`: listed twice", "unknown ritual `nope`"]
+    );
+    // Calling [Spirit Type]: one per spirit type (SG p.126).
+    assert_eq!(
+        errors(
+            "ritual = [{ id = \"calling-spirit-type\" }, { id = \"calling-spirit-type\", detail = \"fire\" }, { id = \"calling-spirit-type\", detail = \"air\" }, { id = \"ward\", detail = \"x\" }]"
+        ),
+        [
+            "ritual `calling-spirit-type`: needs a `detail`",
+            "ritual `ward`: takes no version",
+        ]
     );
 }
 

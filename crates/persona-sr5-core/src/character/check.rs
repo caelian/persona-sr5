@@ -81,31 +81,24 @@ impl Character {
                         errors.push(format!("{name}: listed twice"));
                     }
                     // Core p.287-288 / GRW p.281, p.293.
-                    let problem = match (spell.version, pick.attribute, &pick.detail) {
-                        (None, None, None) => None,
-                        (None, ..) => Some("takes no version"),
-                        (Some(SpellVersion::Attribute), Some(a), None)
-                            if a != Attribute::Edge && NATURAL.contains(&a) =>
-                        {
-                            None
-                        }
-                        (Some(SpellVersion::Attribute), ..) => {
-                            Some("needs a physical or mental `attribute`")
-                        }
-                        (Some(SpellVersion::Detail), None, Some(d)) if !d.trim().is_empty() => None,
-                        (Some(SpellVersion::Detail), ..) => Some("needs a `detail`"),
-                    };
-                    if let Some(problem) = problem {
+                    if let Some(problem) =
+                        version_problem(spell.version, pick.attribute, &pick.detail)
+                    {
                         errors.push(format!("{name}: {problem}"));
                     }
                 }
             }
             for (i, pick) in magic.rituals.iter().enumerate() {
-                let id = &pick.id;
-                if !rules.rituals.iter().any(|r| r.id == *id) {
-                    errors.push(format!("unknown ritual `{id}`"));
-                } else if magic.rituals[..i].contains(pick) {
-                    errors.push(format!("ritual `{id}`: listed twice"));
+                let name = format!("ritual `{}`", pick.id);
+                let Some(ritual) = rules.rituals.iter().find(|r| r.id == pick.id) else {
+                    errors.push(format!("unknown {name}"));
+                    continue;
+                };
+                if magic.rituals[..i].contains(pick) {
+                    errors.push(format!("{name}: listed twice"));
+                }
+                if let Some(problem) = version_problem(ritual.version, None, &pick.detail) {
+                    errors.push(format!("{name}: {problem}"));
                 }
             }
             for (i, pick) in magic.complex_forms.iter().enumerate() {
@@ -546,5 +539,25 @@ impl Character {
             }
         }
         errors
+    }
+}
+
+/// Why a spell or ritual pick's version doesn't fit the entry's `version`.
+fn version_problem(
+    version: Option<SpellVersion>,
+    attribute: Option<Attribute>,
+    detail: &Option<String>,
+) -> Option<&'static str> {
+    match (version, attribute, detail) {
+        (None, None, None) => None,
+        (None, ..) => Some("takes no version"),
+        (Some(SpellVersion::Attribute), Some(a), None)
+            if a != Attribute::Edge && NATURAL.contains(&a) =>
+        {
+            None
+        }
+        (Some(SpellVersion::Attribute), ..) => Some("needs a physical or mental `attribute`"),
+        (Some(SpellVersion::Detail), None, Some(d)) if !d.trim().is_empty() => None,
+        (Some(SpellVersion::Detail), ..) => Some("needs a `detail`"),
     }
 }

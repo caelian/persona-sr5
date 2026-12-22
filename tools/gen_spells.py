@@ -334,8 +334,7 @@ r("augury-and-sortilege", ("Augury and Sortilege", 124, "sg"), ("Prophezeiung un
 r("blood-bond", ("Blood Bond", 125, "sg"), ("Blutsbande", 144, "sg-de"), ["blood", "material link"], "sacrifice")
 r("blood-rite", ("Blood Rite", 125, "sg"), ("Blutritus", 144, "sg-de"), ["organic link", "blood"], "sacrifice")
 r("blood-sight", ("Blood Sight", 125, "sg"), ("Blutsicht", 144, "sg-de"), ["organic link"], "necromancy")
-# shortcut: one entry, though SG p.126 makes each Calling unique to a spirit type; give it
-# versions (like `detail` spells) if the user wants one pick per type.
+# SG p.126: each Calling is unique to a spirit type, learned per type (ruling, user 2026-12-22).
 r("calling-spirit-type", ("Calling [Spirit Type]", 126, "sg"), ("[Geisterart] rufen", 148, "sg-de"), ["contractual"])
 r("charged-ward", ("Charged Ward", 127, "sg"), ("Angriffshüter", 143, "sg-de"), ["anchored"], "reflecting")
 r("circle-of-cleansing", ("Circle of Cleansing", 127, "sg"), ("Kreis der Reinigung", 154, "sg-de"), ["mana", "anchored"], "cleansing")
@@ -387,8 +386,17 @@ for x in S:
         lines.append(f"version = {q(x[10])}")
     spells.append("\n".join(lines))
 rituals = ["# Rituals (Core p.297-298, GRW p.296-297; Street Grimoire p.122-137, SG-DE p.142-160;\n"
-           "# Forbidden Arcana p.52, p.130-131, VK p.52, p.126-127)."]
-rituals += [f"[[ritual]]\nid = {q(x[0])}" for x in R]
+           "# Forbidden Arcana p.52, p.130-131, VK p.52, p.126-127).\n"
+           "# A ritual with a `version` is learned once per `detail` (Calling: per spirit type)."]
+# Adept keyword (SG-DE p.142): only adepts and mystic adepts learn it (ruling, user 2026-12-22).
+ADEPTS = '{ any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }'
+for x in R:
+    lines = ["[[ritual]]", f"id = {q(x[0])}"]
+    if x[0] == "calling-spirit-type":
+        lines.append('version = "detail"')
+    if "adept" in x[3]:
+        lines.append(f"requires = {ADEPTS}")
+    rituals.append("\n".join(lines))
 
 write("data/spells.toml", "\n\n".join(spells) + "\n")
 write("data/rituals.toml", "\n\n".join(rituals) + "\n")

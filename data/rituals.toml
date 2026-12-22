@@ -1,5 +1,6 @@
 # Rituals (Core p.297-298, GRW p.296-297; Street Grimoire p.122-137, SG-DE p.142-160;
 # Forbidden Arcana p.52, p.130-131, VK p.52, p.126-127).
+# A ritual with a `version` is learned once per `detail` (Calling: per spirit type).
 
 [[ritual]]
 id = "curse"
@@ -45,9 +46,11 @@ id = "atonement"
 
 [[ritual]]
 id = "attune-animal"
+requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
 
 [[ritual]]
 id = "attune-item"
+requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
 
 [[ritual]]
 id = "augury-and-sortilege"
@@ -63,6 +66,7 @@ id = "blood-sight"
 
 [[ritual]]
 id = "calling-spirit-type"
+version = "detail"
 
 [[ritual]]
 id = "charged-ward"
@@ -81,6 +85,7 @@ id = "door-wards"
 
 [[ritual]]
 id = "empower"
+requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
 
 [[ritual]]
 id = "grave-binding"
@@ -150,6 +155,7 @@ id = "necro-summoning"
 
 [[ritual]]
 id = "blood-bath"
+requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
 
 [[ritual]]
 id = "blood-oath"
