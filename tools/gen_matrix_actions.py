@@ -93,5 +93,5 @@ for id, en, de, kind, marks, test, defense in A:
 
 write("data/matrix-actions.toml", "\n\n".join(rules) + "\n")
 write("data/lang/en/matrix-actions.toml", texts(A, 1, "sr5"))
-write("data/lang/de/matrix-actions.toml", texts(A, 2, "grw"))
+write("data/lang/de/matrix-actions.toml", texts(A, 2, "sr5-de"))
 print(len(A), "matrix actions,", sum(1 for x in A if x[5]), "with a test")

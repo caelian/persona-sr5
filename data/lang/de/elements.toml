@@ -1,18 +1,18 @@
 [acid]
 name = "Säure"
-source = { book = "grw", page = 175 }
+source = { book = "sr5-de", page = 175 }
 
 [cold]
 name = "Kälte"
-source = { book = "grw", page = 175 }
+source = { book = "sr5-de", page = 175 }
 
 [electricity]
 name = "Elektrizität"
-source = { book = "grw", page = 173 }
+source = { book = "sr5-de", page = 173 }
 
 [fire]
 name = "Feuer"
-source = { book = "grw", page = 174 }
+source = { book = "sr5-de", page = 174 }
 
 [water]
 name = "Wasser"

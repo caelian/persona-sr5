@@ -357,9 +357,9 @@ fn book_translation_problems() {
             "translation of `sr5` in the same language",
         ),
         (
-            book("x", "en", "grw"),
+            book("x", "en", "sr5-de"),
             "x",
-            "translation of `grw`, itself a translation",
+            "translation of `sr5-de`, itself a translation",
         ),
     ] {
         let mut files = data();
@@ -393,7 +393,7 @@ fn text_for_unknown_id() {
     append(
         &mut files,
         "lang/de/skills.toml",
-        "\n[nope]\nname = \"X\"\nsource = { book = \"grw\" }\n",
+        "\n[nope]\nname = \"X\"\nsource = { book = \"sr5-de\" }\n",
     );
     assert_error(
         files,
@@ -406,7 +406,7 @@ fn text_for_unknown_id() {
 #[test]
 fn text_with_unknown_book() {
     let mut files = data();
-    let text = files["lang/de/skill-groups.toml"].replace("\"grw\"", "\"xyz\"");
+    let text = files["lang/de/skill-groups.toml"].replace("\"sr5-de\"", "\"xyz\"");
     files.insert("lang/de/skill-groups.toml".into(), text);
     assert_error(
         files,
@@ -419,7 +419,7 @@ fn text_with_unknown_book() {
 #[test]
 fn text_with_book_in_other_language() {
     let mut files = data();
-    let text = files["lang/de/skill-groups.toml"].replace("\"grw\"", "\"sr5\"");
+    let text = files["lang/de/skill-groups.toml"].replace("\"sr5-de\"", "\"sr5\"");
     files.insert("lang/de/skill-groups.toml".into(), text);
     assert_error(
         files,
@@ -432,7 +432,7 @@ fn text_with_book_in_other_language() {
 #[test]
 fn english_text_may_cite_the_only_edition() {
     let mut files = data();
-    let text = files["lang/en/skill-groups.toml"].replace("\"sr5\"", "\"grw\"");
+    let text = files["lang/en/skill-groups.toml"].replace("\"sr5\"", "\"sr5-de\"");
     files.insert("lang/en/skill-groups.toml".into(), text);
     Rules::from_files(files.clone()).unwrap_or_else(|e| panic!("{e:#?}"));
 
@@ -441,7 +441,7 @@ fn english_text_may_cite_the_only_edition() {
         files,
         "lang/en/skill-groups.toml",
         Some("engineering"),
-        "book `grw` is in `de`",
+        "book `sr5-de` is in `de`",
     );
 }
 

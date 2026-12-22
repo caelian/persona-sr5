@@ -1,26 +1,26 @@
 [abandoning-a-plan]
 name = "Ein geplantes Vorgehen aufgeben und einem neuen Plan folgen"
-source = { book = "grw", page = 320 }
+source = { book = "sr5-de", page = 320 }
 
 [acting-without-a-plan]
 name = "Bei irgendetwas ganz ohne Plan vorgehen"
-source = { book = "grw", page = 320 }
+source = { book = "sr5-de", page = 320 }
 
 [allergen-attack]
 name = "Widerstandsproben gegen einen Angriff mit dem Allergen"
-source = { book = "grw", page = 88 }
+source = { book = "sr5-de", page = 88 }
 
 [allergen-exposure]
 name = "Solange dem Allergen ausgesetzt"
-source = { book = "grw", page = 89 }
+source = { book = "sr5-de", page = 89 }
 
 [analysing-clues]
 name = "Proben mit Logik zu Mustern, Hinweisen oder Rätseln"
-source = { book = "grw", page = 83 }
+source = { book = "sr5-de", page = 83 }
 
 [anchored-ritual]
 name = "Verankerte Rituale"
-source = { book = "grw", page = 320 }
+source = { book = "sr5-de", page = 320 }
 
 [attacking-after-a-block]
 name = "Nächster Nahkampfangriff nach erfolgreichem Blocken, ohne andere Handlung dazwischen (Unterbrechungshandlung, Initiativeergebnis -5; außerdem + Nettoerfolge beim Blocken)"
@@ -32,7 +32,7 @@ source = { book = "sg-de", page = 204 }
 
 [broken-promise]
 name = "Alle Handlungen, bis ein gebrochenes Versprechen wiedergutgemacht ist"
-source = { book = "grw", page = 321 }
+source = { book = "sr5-de", page = 321 }
 
 [casting-on-self]
 name = "Spruchzauberei- und Ritualzauberei-Proben, die einen selbst zum Ziel haben"
@@ -40,7 +40,7 @@ source = { book = "vk", page = 74 }
 
 [chasing-on-home-ground]
 name = "Proben zum Aufholen oder Abhängen auf dem Vertrauten Terrain"
-source = { book = "grw", page = 87 }
+source = { book = "sr5-de", page = 87 }
 
 [climbing]
 name = "Kletterproben (Fester Halt außerdem: 5 Minuten pro Stufe an einer Oberfläche haften, nicht mit Panzerung ab 13)"
@@ -48,11 +48,11 @@ source = { book = "sg-de", page = 198 }
 
 [dishonourable-act]
 name = "Alle Handlungen, bis für ehrloses oder unhöfliches Verhalten gebüßt ist"
-source = { book = "grw", page = 323 }
+source = { book = "sr5-de", page = 323 }
 
 [evading-on-home-ground]
 name = "Einer Entdeckung und Verfolgung auf dem Vertrauten Terrain entgehen"
-source = { book = "grw", page = 87 }
+source = { book = "sr5-de", page = 87 }
 
 [face-sculpted]
 name = "Verkleidenproben mit dem verformten Gesicht (Komplexe Handlung, bis zu Magie Stunden)"
@@ -64,11 +64,11 @@ source = { book = "sg-de", page = 196 }
 
 [finding-a-hideout]
 name = "Intuition + Straßenwissen, um schnell einen sicheren Ort zu finden"
-source = { book = "grw", page = 87 }
+source = { book = "sr5-de", page = 87 }
 
 [first-meeting]
 name = "Soziale Proben beim ersten Zusammentreffen in einer neuen sozialen Umgebung"
-source = { book = "grw", page = 86 }
+source = { book = "sr5-de", page = 86 }
 
 [fooling-biometric-scanners]
 name = "Einen biometrischen Scanner mit kopierten Finger-, Handabdrücken oder Retina-Mustern täuschen (1 Minute Kontakt pro Stufe der Kopie, hält Magie Minuten)"
@@ -76,15 +76,15 @@ source = { book = "sg-de", page = 201 }
 
 [forgoing-a-prank]
 name = "Das Unglück anderer nicht ausnutzen oder sich einen Trick oder Scherz verkneifen"
-source = { book = "grw", page = 322 }
+source = { book = "sr5-de", page = 322 }
 
 [gang-knowledge]
 name = "Wissensproben zu Gangs und deren Geschäften"
-source = { book = "grw", page = 87 }
+source = { book = "sr5-de", page = 87 }
 
 [giving-away]
 name = "Etwas Eigenes hergeben oder wohltätig sein"
-source = { book = "grw", page = 322 }
+source = { book = "sr5-de", page = 322 }
 
 [handling-animals-not-prey]
 name = "Tierführung, außer mit Beutetieren, wenn der Schutzgeist ein Raubtier ist"
@@ -96,35 +96,35 @@ source = { book = "sg-de", page = 209 }
 
 [harvesting-reagents]
 name = "Alchemieproben beim Sammeln von Reagenzien"
-source = { book = "grw", page = 322 }
+source = { book = "sr5-de", page = 322 }
 
 [healing]
 name = "Genesungsproben und Proben bei Heilung für den Charakter"
-source = { book = "grw", page = 85 }
+source = { book = "sr5-de", page = 85 }
 
 [ignoring-an-insult]
 name = "Auf eine Beleidigung nicht scharf reagieren"
-source = { book = "grw", page = 321 }
+source = { book = "sr5-de", page = 321 }
 
 [ignoring-hinted-secrets]
 name = "Hinweisen auf Geheimnisse oder seltenes Wissen nicht folgen"
-source = { book = "grw", page = 323 }
+source = { book = "sr5-de", page = 323 }
 
 [imitating-voices]
 name = "Verkörperung, um eine Person oder ein Stimmerkennungssystem mit der Stimme zu täuschen (Stimmkontrolle außerdem: +1 Soziales Limit pro Stufe beim Einsatz)"
-source = { book = "grw", page = 310 }
+source = { book = "sr5-de", page = 310 }
 
 [in-combat]
 name = "In einer Kampfsituation"
-source = { book = "grw", page = 92 }
+source = { book = "sr5-de", page = 92 }
 
 [in-home-ground-host]
 name = "Matrixproben im Host des Vertrauten Terrains"
-source = { book = "grw", page = 87 }
+source = { book = "sr5-de", page = 87 }
 
 [in-withdrawal]
 name = "Auf Entzug: Proben mit Geistigen (psychische) bzw. Körperlichen Attributen (körperliche Abhängigkeit)"
-source = { book = "grw", page = 88 }
+source = { book = "sr5-de", page = 88 }
 
 [initiating-opposed-social-test]
 name = "Vergleichende Proben auf Soziale Fertigkeiten, die man selbst initiiert"
@@ -132,15 +132,15 @@ source = { book = "sg-de", page = 199 }
 
 [jumping]
 name = "Akrobatikproben beim Springen (Leichter Körper außerdem: Geschicklichkeit + Stufe für die Sprungdistanz, Fallhöhe - Stufe in Metern)"
-source = { book = "grw", page = 310 }
+source = { book = "sr5-de", page = 310 }
 
 [juryrigging]
 name = "Geräte manipulieren"
-source = { book = "grw", page = 86 }
+source = { book = "sr5-de", page = 86 }
 
 [leaving-comrades]
 name = "Jemanden im Stich lassen, Freunde verraten oder zulassen, dass sich jemand opfert"
-source = { book = "grw", page = 321 }
+source = { book = "sr5-de", page = 321 }
 
 [living-focus-sustaining]
 name = "Alle Handlungen, während man als Lebender Fokus einen Zauber aufrechterhält (Kraftstufe höchstens Magie)"
@@ -156,11 +156,11 @@ source = { book = "sg-de", page = 201 }
 
 [parrying-slow-projectiles]
 name = "Verteidigung gegen langsame Projektile wie Granaten, Pfeile, Wurfmesser oder Shuriken (Unterbrechungshandlung, Initiativeergebnis -5, eine freie Hand)"
-source = { book = "grw", page = 309 }
+source = { book = "sr5-de", page = 309 }
 
 [physical-damage-in-combat]
 name = "Körperlicher Schaden im Kampf: Berserker für 3 Runden - 1 pro Erfolg (mit Verletzungsmodifikatoren)"
-source = { book = "grw", page = 320 }
+source = { book = "sr5-de", page = 320 }
 
 [playing-by-finger]
 name = "Vorführung mit einem Instrument, das mit den Fingern gespielt wird"
@@ -176,11 +176,11 @@ source = { book = "sg-de", page = 195 }
 
 [refusing-help]
 name = "Eine eindringliche Bitte um Hilfe verweigern"
-source = { book = "grw", page = 321 }
+source = { book = "sr5-de", page = 321 }
 
 [resisting-a-vice]
 name = "Einem Laster oder einer Neigung nicht bei erster Gelegenheit nachgeben"
-source = { book = "grw", page = 323 }
+source = { book = "sr5-de", page = 323 }
 
 [resisting-detection-spells]
 name = "Widerstand gegen Wahrnehmungszauber"
@@ -188,7 +188,7 @@ source = { book = "sg-de", page = 203 }
 
 [resisting-emotion-reading]
 name = "Widerstand gegen Soziale Proben und Proben, die Emotionen lesen, wie Menschenkenntnis oder Askennen"
-source = { book = "grw", page = 310 }
+source = { book = "sr5-de", page = 310 }
 
 [resisting-extreme-temperatures]
 name = "Widerstand gegen Schaden durch extreme Temperaturen, auch durch Feuer und Kälte als Elementareffekt"
@@ -196,27 +196,27 @@ source = { book = "sg-de", page = 205 }
 
 [resisting-fear]
 name = "Widerstand gegen Angst und Einschüchterung"
-source = { book = "grw", page = 85 }
+source = { book = "sr5-de", page = 85 }
 
 [resisting-impulsive-acts]
 name = "Soziale Proben, um nicht impulsiv oder unangebracht zu reagieren"
-source = { book = "grw", page = 95 }
+source = { book = "sr5-de", page = 95 }
 
 [resisting-pain]
 name = "Proben, um Schmerz durch Folter, Magie, Krankheit und so weiter zu widerstehen"
-source = { book = "grw", page = 310 }
+source = { book = "sr5-de", page = 310 }
 
 [resisting-pathogens]
 name = "Widerstand gegen Pathogene"
-source = { book = "grw", page = 69 }
+source = { book = "sr5-de", page = 69 }
 
 [resisting-spells]
 name = "Zauberwiderstandsproben"
-source = { book = "grw", page = 85 }
+source = { book = "sr5-de", page = 85 }
 
 [resisting-spells-and-preparations]
 name = "Widerstandsproben gegen Zauber, Alchemische Erzeugnisse, Zauberrituale oder die Critterkraft Natürlicher Zauberspruch"
-source = { book = "grw", page = 310 }
+source = { book = "sr5-de", page = 310 }
 
 [resisting-subdual]
 name = "Vergleichende Proben gegen das Festhalten im Waffenlosen Kampf"
@@ -224,7 +224,7 @@ source = { book = "sg-de", page = 198 }
 
 [retreating-from-a-fight]
 name = "Sich aus einem Kampf zurückziehen"
-source = { book = "grw", page = 323 }
+source = { book = "sr5-de", page = 323 }
 
 [same-mentor-spirit]
 name = "Proben auf Soziale Fertigkeiten beim Umgang mit anderen Zauberern, die demselben Schutzgeist folgen"
@@ -236,11 +236,11 @@ source = { book = "sg-de", page = 201 }
 
 [standing-in-combat]
 name = "Im Kampf nicht sofort fliehen"
-source = { book = "grw", page = 322 }
+source = { book = "sr5-de", page = 322 }
 
 [start-of-combat]
 name = "Kampfbeginn; sonst kein Angriff, der das Ziel handlungsunfähig macht, bis Körperlicher Schaden erlitten wird"
-source = { book = "grw", page = 322 }
+source = { book = "sr5-de", page = 322 }
 
 [summoning-with-extra-reagents]
 name = "Herbeirufen, wenn man Kraftstufe x 5 Dram Reagenzien zusätzlich zu denen für das Limit ausgibt"
@@ -252,11 +252,11 @@ source = { book = "sg-de", page = 200 }
 
 [unsteady-hands-episode]
 name = "Während das Händezittern auftritt"
-source = { book = "grw", page = 91 }
+source = { book = "sr5-de", page = 91 }
 
 [using-ar-vr-simsense]
 name = "Proben im Zusammenhang mit AR, VR oder SimSinn"
-source = { book = "grw", page = 93 }
+source = { book = "sr5-de", page = 93 }
 
 [using-small-tools]
 name = "Proben, bei denen kleine Werkzeuge oder Gegenstände mit den Händen benutzt werden (nach Maßgabe des Spielleiters; Geschickte Finger außerdem: Feuermodus Ändern, Gegenstand Benutzen, Ladestreifen Herausnehmen und Einschieben sind Freie Handlungen)"
@@ -264,4 +264,4 @@ source = { book = "sg-de", page = 200 }
 
 [ward-badly-injured]
 name = "Ein Schutzbefohlener wird schwer verletzt: Berserker für 3 Runden - 1 pro Erfolg (mit Verletzungsmodifikatoren)"
-source = { book = "grw", page = 320 }
+source = { book = "sr5-de", page = 320 }

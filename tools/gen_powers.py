@@ -235,5 +235,5 @@ for x in P:
 
 write("data/adept-powers.toml", "\n\n".join(powers) + "\n")
 write("data/lang/en/adept-powers.toml", texts(P, 1, "sr5"))
-write("data/lang/de/adept-powers.toml", texts(P, 2, "grw"))
+write("data/lang/de/adept-powers.toml", texts(P, 2, "sr5-de"))
 print(len(P), "adept powers")

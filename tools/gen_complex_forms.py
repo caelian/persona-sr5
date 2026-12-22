@@ -57,5 +57,5 @@ for x in F:
 
 write("data/complex-forms.toml", "\n\n".join(forms) + "\n")
 write("data/lang/en/complex-forms.toml", texts(F, 1, "sr5"))
-write("data/lang/de/complex-forms.toml", texts(F, 2, "grw"))
+write("data/lang/de/complex-forms.toml", texts(F, 2, "sr5-de"))
 print(len(F), "complex forms")

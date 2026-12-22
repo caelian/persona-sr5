@@ -393,7 +393,7 @@ write("data/qualities.toml", "\n".join(rules))
 en = [(t[0], t[1]) for t in TRAITS] + [(e[0], e[6]) for e in Q]
 de = [(t[0], t[2]) for t in TRAITS] + [(e[0], e[7]) for e in Q]
 write("data/lang/en/qualities.toml", texts(en, 1, "sr5"))
-write("data/lang/de/qualities.toml", texts(de, 1, "grw"))
+write("data/lang/de/qualities.toml", texts(de, 1, "sr5-de"))
 
 # Rule options: readings of Uncouth/Uneducated that leave a cost undoubled (RAW doubles
 # every cost, GRW p.94 errata "(Karma-)Kosten").
@@ -427,4 +427,4 @@ def option_text(lang, book):
     )
 
 write("data/lang/en/options.toml", option_text(0, "sr5"))
-write("data/lang/de/options.toml", option_text(1, "grw"))
+write("data/lang/de/options.toml", option_text(1, "sr5-de"))

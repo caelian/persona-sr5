@@ -7,7 +7,9 @@ use super::{Effect, Limit, Requirement, SkillSet};
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Book {
+    /// The code in lower case, with `-<language>` when another edition has it.
     pub id: String,
+    /// The abbreviation the books print; editions may share it ("SR5, S. 194").
     pub code: String,
     pub name: String,
     pub language: String,

@@ -1,10 +1,10 @@
 [hermetic]
 name = "Hermetisch"
-source = { book = "grw", page = 277 }
+source = { book = "sr5-de", page = 277 }
 
 [shamanic]
 name = "Schamanisch"
-source = { book = "grw", page = 278 }
+source = { book = "sr5-de", page = 278 }
 
 [aztec]
 name = "Aztekisch"

@@ -1,6 +1,6 @@
 [archery]
 name = "Projektilwaffen"
-source = { book = "grw", page = 131 }
+source = { book = "sr5-de", page = 131 }
 
 [archery.specializations]
 bow = "Bogen"
@@ -10,7 +10,7 @@ slingshot = "Schleuder"
 
 [automatics]
 name = "Schnellfeuerwaffen"
-source = { book = "grw", page = 132 }
+source = { book = "sr5-de", page = 132 }
 
 [automatics.specializations]
 assault-rifles = "Sturmgewehre"
@@ -20,7 +20,7 @@ submachine-guns = "Maschinenpistolen"
 
 [blades]
 name = "Klingenwaffen"
-source = { book = "grw", page = 131 }
+source = { book = "sr5-de", page = 131 }
 
 [blades.specializations]
 axes = "Äxte"
@@ -30,7 +30,7 @@ parrying = "Parieren"
 
 [clubs]
 name = "Knüppel"
-source = { book = "grw", page = 131 }
+source = { book = "sr5-de", page = 131 }
 
 [clubs.specializations]
 batons = "Schlagstöcke"
@@ -41,15 +41,15 @@ parrying = "Parieren"
 
 [exotic-melee-weapon]
 name = "Exotische Nahkampfwaffe"
-source = { book = "grw", page = 130 }
+source = { book = "sr5-de", page = 130 }
 
 [exotic-ranged-weapon]
 name = "Exotische Fernkampfwaffe"
-source = { book = "grw", page = 130 }
+source = { book = "sr5-de", page = 130 }
 
 [heavy-weapons]
 name = "Schwere Waffen"
-source = { book = "grw", page = 132 }
+source = { book = "sr5-de", page = 132 }
 
 [heavy-weapons.specializations]
 assault-cannons = "Sturmkanonen"
@@ -60,7 +60,7 @@ rocket-launchers = "Raketenwerfer"
 
 [longarms]
 name = "Gewehre"
-source = { book = "grw", page = 130 }
+source = { book = "sr5-de", page = 130 }
 
 [longarms.specializations]
 extended-range-shots = "Schießen auf Maximale Entfernung"
@@ -70,7 +70,7 @@ sniper-rifles = "Scharfschützengewehre"
 
 [pistols]
 name = "Pistolen"
-source = { book = "grw", page = 131 }
+source = { book = "sr5-de", page = 131 }
 
 [pistols.specializations]
 holdouts = "Holdout-Pistolen"
@@ -80,7 +80,7 @@ tasers = "Taser"
 
 [throwing-weapons]
 name = "Wurfwaffen"
-source = { book = "grw", page = 132 }
+source = { book = "sr5-de", page = 132 }
 
 [throwing-weapons.specializations]
 aerodynamic = "Aerodynamische Wurfwaffen"
@@ -89,7 +89,7 @@ non-aerodynamic = "Nichtaerodynamische Wurfwaffen"
 
 [unarmed-combat]
 name = "Waffenloser Kampf"
-source = { book = "grw", page = 132 }
+source = { book = "sr5-de", page = 132 }
 
 [unarmed-combat.specializations]
 blocking = "Blocken"
@@ -98,7 +98,7 @@ subduing-combat = "Festhaltekampf"
 
 [disguise]
 name = "Verkleiden"
-source = { book = "grw", page = 133 }
+source = { book = "sr5-de", page = 133 }
 
 [disguise.specializations]
 camouflage = "Tarnung"
@@ -108,7 +108,7 @@ trideo-video = "Trideo & Video"
 
 [diving]
 name = "Tauchen"
-source = { book = "grw", page = 133 }
+source = { book = "sr5-de", page = 133 }
 
 [diving.specializations]
 liquid-breathing-apparatus = "Flüssigatmung"
@@ -123,7 +123,7 @@ controlled-hyperventilation = "Kontrolliertes Hyperventilieren"
 
 [escape-artist]
 name = "Entfesseln"
-source = { book = "grw", page = 133 }
+source = { book = "sr5-de", page = 133 }
 
 [escape-artist.specializations]
 cuffs = "Handschellen"
@@ -133,7 +133,7 @@ contortionism = "Schlangenmensch"
 
 [free-fall]
 name = "Freifall"
-source = { book = "grw", page = 133 }
+source = { book = "sr5-de", page = 133 }
 
 [free-fall.specializations]
 base-jumping = "Basejumping"
@@ -149,7 +149,7 @@ zipline = "Seilrutsche"
 
 [gymnastics]
 name = "Akrobatik"
-source = { book = "grw", page = 132 }
+source = { book = "sr5-de", page = 132 }
 
 [gymnastics.specializations]
 balance = "Balancieren"
@@ -161,7 +161,7 @@ rolling = "Abrollen"
 
 [palming]
 name = "Fingerfertigkeit"
-source = { book = "grw", page = 133 }
+source = { book = "sr5-de", page = 133 }
 
 [palming.specializations]
 legerdemain = "Taschenspielerei"
@@ -170,7 +170,7 @@ pilfering = "Stehlen"
 
 [perception]
 name = "Wahrnehmung"
-source = { book = "grw", page = 133 }
+source = { book = "sr5-de", page = 133 }
 
 [perception.specializations]
 hearing = "Hören"
@@ -183,7 +183,7 @@ numinous-perception = "Ominöse Wahrnehmung"
 
 [running]
 name = "Laufen"
-source = { book = "grw", page = 133 }
+source = { book = "sr5-de", page = 133 }
 
 [running.specializations]
 distance = "Langstrecke"
@@ -194,7 +194,7 @@ wilderness = "Wildnis"
 
 [sneaking]
 name = "Schleichen"
-source = { book = "grw", page = 133 }
+source = { book = "sr5-de", page = 133 }
 
 [sneaking.specializations]
 jungle = "Dschungel"
@@ -203,7 +203,7 @@ desert = "Wüste"
 
 [survival]
 name = "Survival"
-source = { book = "grw", page = 133 }
+source = { book = "sr5-de", page = 133 }
 
 [survival.specializations]
 desert = "Wüste"
@@ -215,7 +215,7 @@ urban = "Stadt"
 
 [swimming]
 name = "Schwimmen"
-source = { book = "grw", page = 133 }
+source = { book = "sr5-de", page = 133 }
 
 [swimming.specializations]
 dash = "Kurzstrecke"
@@ -223,7 +223,7 @@ long-distance = "Langstrecke"
 
 [tracking]
 name = "Spurenlesen"
-source = { book = "grw", page = 133 }
+source = { book = "sr5-de", page = 133 }
 
 [tracking.specializations]
 desert = "Wüste"
@@ -235,7 +235,7 @@ urban = "Stadt"
 
 [con]
 name = "Überreden"
-source = { book = "grw", page = 138 }
+source = { book = "sr5-de", page = 138 }
 
 [con.specializations]
 fast-talking = "Schnellreden"
@@ -243,7 +243,7 @@ seduction = "Verführung"
 
 [etiquette]
 name = "Gebräuche"
-source = { book = "grw", page = 138 }
+source = { book = "sr5-de", page = 138 }
 
 [etiquette.specializations]
 corporate = "Konzerne"
@@ -255,7 +255,7 @@ yakuza = "Yakuza"
 
 [impersonation]
 name = "Verkörperung"
-source = { book = "grw", page = 139 }
+source = { book = "sr5-de", page = 139 }
 
 [impersonation.specializations]
 dwarf = "Zwerg"
@@ -266,7 +266,7 @@ troll = "Troll"
 
 [instruction]
 name = "Unterricht"
-source = { book = "grw", page = 138 }
+source = { book = "sr5-de", page = 138 }
 
 [instruction.specializations]
 combat = "Kampf"
@@ -277,7 +277,7 @@ street-knowledge = "Straßenwissen"
 
 [intimidation]
 name = "Einschüchtern"
-source = { book = "grw", page = 138 }
+source = { book = "sr5-de", page = 138 }
 
 [intimidation.specializations]
 interrogation = "Verhör"
@@ -287,7 +287,7 @@ torture = "Folter"
 
 [leadership]
 name = "Führung"
-source = { book = "grw", page = 138 }
+source = { book = "sr5-de", page = 138 }
 
 [leadership.specializations]
 command = "Kommandieren"
@@ -297,7 +297,7 @@ rally = "Anspornen"
 
 [negotiation]
 name = "Verhandlung"
-source = { book = "grw", page = 139 }
+source = { book = "sr5-de", page = 139 }
 
 [negotiation.specializations]
 bargaining = "Feilschen"
@@ -306,7 +306,7 @@ diplomacy = "Diplomatie"
 
 [performance]
 name = "Vorführung"
-source = { book = "grw", page = 139 }
+source = { book = "sr5-de", page = 139 }
 
 [performance.specializations]
 presentation = "Präsentation"
@@ -316,7 +316,7 @@ musical-instrument = "Musikinstrument"
 
 [alchemy]
 name = "Alchemie"
-source = { book = "grw", page = 142 }
+source = { book = "sr5-de", page = 142 }
 
 [alchemy.specializations]
 command = "Befehl"
@@ -327,7 +327,7 @@ detection-spells = "Wahrnehmungszauber"
 
 [arcana]
 name = "Arkana"
-source = { book = "grw", page = 142 }
+source = { book = "sr5-de", page = 142 }
 
 [arcana.specializations]
 spell-design = "Zauberdesign"
@@ -336,7 +336,7 @@ spirit-formula = "Geisterformeln"
 
 [artificing]
 name = "Fokusherstellung"
-source = { book = "grw", page = 143 }
+source = { book = "sr5-de", page = 143 }
 
 [artificing.specializations]
 focus-analysis = "Fokusanalyse"
@@ -344,7 +344,7 @@ crafting = "Herstellung"
 
 [assensing]
 name = "Askennen"
-source = { book = "grw", page = 142 }
+source = { book = "sr5-de", page = 142 }
 
 [assensing.specializations]
 aura-reading = "Aurenlesen"
@@ -356,7 +356,7 @@ wards = "Hüter"
 
 [astral-combat]
 name = "Astralkampf"
-source = { book = "grw", page = 143 }
+source = { book = "sr5-de", page = 143 }
 
 [astral-combat.specializations]
 magicians = "Zauberer"
@@ -365,7 +365,7 @@ mana-barriers = "Manabarrieren"
 
 [banishing]
 name = "Verbannen"
-source = { book = "grw", page = 143 }
+source = { book = "sr5-de", page = 143 }
 
 [banishing.specializations]
 spirits-of-air = "Luftgeister"
@@ -373,7 +373,7 @@ spirits-of-man = "Geister des Menschen"
 
 [binding]
 name = "Binden"
-source = { book = "grw", page = 143 }
+source = { book = "sr5-de", page = 143 }
 
 [binding.specializations]
 spirits-of-fire = "Feuergeister"
@@ -381,7 +381,7 @@ spirits-of-earth = "Erdgeister"
 
 [counterspelling]
 name = "Antimagie"
-source = { book = "grw", page = 142 }
+source = { book = "sr5-de", page = 142 }
 
 [counterspelling.specializations]
 combat-spells = "Kampfzauber"
@@ -389,7 +389,7 @@ detection-spells = "Wahrnehmungszauber"
 
 [disenchanting]
 name = "Entzaubern"
-source = { book = "grw", page = 143 }
+source = { book = "sr5-de", page = 143 }
 
 [disenchanting.specializations]
 alchemical-preparations = "Alchemische Erzeugnisse"
@@ -397,7 +397,7 @@ power-foci = "Kraftfoki"
 
 [ritual-spellcasting]
 name = "Ritualzauberei"
-source = { book = "grw", page = 143 }
+source = { book = "sr5-de", page = 143 }
 
 [ritual-spellcasting.specializations]
 anchored = "Verankert"
@@ -405,7 +405,7 @@ spell = "Zauber"
 
 [spellcasting]
 name = "Spruchzauberei"
-source = { book = "grw", page = 143 }
+source = { book = "sr5-de", page = 143 }
 
 [spellcasting.specializations]
 combat-spells = "Kampfzauber"
@@ -413,7 +413,7 @@ detection-spells = "Wahrnehmungszauber"
 
 [summoning]
 name = "Herbeirufen"
-source = { book = "grw", page = 143 }
+source = { book = "sr5-de", page = 143 }
 
 [summoning.specializations]
 spirits-of-earth = "Erdgeister"
@@ -421,7 +421,7 @@ spirits-of-man = "Geister des Menschen"
 
 [compiling]
 name = "Kompilieren"
-source = { book = "grw", page = 143 }
+source = { book = "sr5-de", page = 143 }
 
 [compiling.specializations]
 data-sprites = "Datensprites"
@@ -429,7 +429,7 @@ machine-sprites = "Maschinensprites"
 
 [decompiling]
 name = "Dekompilieren"
-source = { book = "grw", page = 143 }
+source = { book = "sr5-de", page = 143 }
 
 [decompiling.specializations]
 courier-sprites = "Kuriersprites"
@@ -437,7 +437,7 @@ fault-sprites = "Störsprites"
 
 [registering]
 name = "Registrieren"
-source = { book = "grw", page = 143 }
+source = { book = "sr5-de", page = 143 }
 
 [registering.specializations]
 crack-sprites = "Infiltratorsprites"
@@ -445,7 +445,7 @@ data-sprites = "Datensprites"
 
 [aeronautics-mechanic]
 name = "Luftfahrtmechanik"
-source = { book = "grw", page = 145 }
+source = { book = "sr5-de", page = 145 }
 
 [aeronautics-mechanic.specializations]
 aerospace = "Raumfahrzeuge"
@@ -457,7 +457,7 @@ vector-thrust = "Vektorschubmaschinen"
 
 [animal-handling]
 name = "Tierführung"
-source = { book = "grw", page = 146 }
+source = { book = "sr5-de", page = 146 }
 
 [animal-handling.specializations]
 cat = "Katzen"
@@ -471,7 +471,7 @@ training = "Abrichten"
 
 [armorer]
 name = "Waffenbau"
-source = { book = "grw", page = 146 }
+source = { book = "sr5-de", page = 146 }
 
 [armorer.specializations]
 armor = "Panzerung"
@@ -484,7 +484,7 @@ weapon-accessories = "Waffenzubehör"
 
 [artisan]
 name = "Handwerk"
-source = { book = "grw", page = 144 }
+source = { book = "sr5-de", page = 144 }
 
 [artisan.specializations]
 cooking = "Kochen"
@@ -494,7 +494,7 @@ carpentry = "Tischlerei"
 
 [automotive-mechanic]
 name = "Fahrzeugmechanik"
-source = { book = "grw", page = 144 }
+source = { book = "sr5-de", page = 144 }
 
 [automotive-mechanic.specializations]
 walker = "Läufer"
@@ -504,7 +504,7 @@ wheeled = "Radfahrzeuge"
 
 [biotechnology]
 name = "Biotechnologie"
-source = { book = "grw", page = 144 }
+source = { book = "sr5-de", page = 144 }
 
 [biotechnology.specializations]
 bioinformatics = "Bioinformatik"
@@ -515,7 +515,7 @@ vat-maintenance = "Wartung von Zuchttanks"
 
 [chemistry]
 name = "Chemie"
-source = { book = "grw", page = 144 }
+source = { book = "sr5-de", page = 144 }
 
 [chemistry.specializations]
 analytical = "Analytische Chemie"
@@ -526,7 +526,7 @@ physical = "Physikalische Chemie"
 
 [computer]
 name = "Computer"
-source = { book = "grw", page = 144 }
+source = { book = "sr5-de", page = 144 }
 
 [computer.specializations]
 edit-file = "Datei Editieren"
@@ -535,7 +535,7 @@ matrix-search = "Matrixsuche"
 
 [cybercombat]
 name = "Matrixkampf"
-source = { book = "grw", page = 145 }
+source = { book = "sr5-de", page = 145 }
 
 [cybercombat.specializations]
 devices = "Geräte"
@@ -546,7 +546,7 @@ sprites = "Sprites"
 
 [cybertechnology]
 name = "Kybernetik"
-source = { book = "grw", page = 145 }
+source = { book = "sr5-de", page = 145 }
 
 [cybertechnology.specializations]
 bodyware = "Bodyware"
@@ -556,7 +556,7 @@ repair = "Reparieren"
 
 [demolitions]
 name = "Sprengstoffe"
-source = { book = "grw", page = 145 }
+source = { book = "sr5-de", page = 145 }
 
 [demolitions.specializations]
 commercial-explosives = "Kommerzielle Sprengstoffe"
@@ -566,7 +566,7 @@ plastic-explosives = "Plastiksprengstoffe"
 
 [electronic-warfare]
 name = "Elektronische Kriegsführung"
-source = { book = "grw", page = 144 }
+source = { book = "sr5-de", page = 144 }
 
 [electronic-warfare.specializations]
 communications = "Kommunikation"
@@ -576,7 +576,7 @@ sensor-operations = "Sensoroperationen"
 
 [first-aid]
 name = "Erste Hilfe"
-source = { book = "grw", page = 144 }
+source = { book = "sr5-de", page = 144 }
 
 [first-aid.specializations]
 gunshot-wounds = "Schussverletzungen"
@@ -586,7 +586,7 @@ burns = "Verbrennungen"
 
 [forgery]
 name = "Fälschen"
-source = { book = "grw", page = 144 }
+source = { book = "sr5-de", page = 144 }
 
 [forgery.specializations]
 counterfeiting = "Produktfälschung"
@@ -597,7 +597,7 @@ paper-forgery = "Dokumentenfälschung"
 
 [hacking]
 name = "Hacking"
-source = { book = "grw", page = 144 }
+source = { book = "sr5-de", page = 144 }
 
 [hacking.specializations]
 devices = "Geräte"
@@ -607,7 +607,7 @@ personas = "Personas"
 
 [hardware]
 name = "Hardware"
-source = { book = "grw", page = 144 }
+source = { book = "sr5-de", page = 144 }
 
 [hardware.specializations]
 commlinks = "Kommlinks"
@@ -616,7 +616,7 @@ smartguns = "Smartguns"
 
 [industrial-mechanic]
 name = "Industriemechanik"
-source = { book = "grw", page = 145 }
+source = { book = "sr5-de", page = 145 }
 
 [industrial-mechanic.specializations]
 electrical-power-systems = "Elektrik"
@@ -628,7 +628,7 @@ welding = "Schweißen"
 
 [locksmith]
 name = "Schlosser"
-source = { book = "grw", page = 145 }
+source = { book = "sr5-de", page = 145 }
 
 [locksmith.specializations]
 combination = "Kombinationsschloss"
@@ -639,7 +639,7 @@ voice-recognition = "Stimmerkennung"
 
 [medicine]
 name = "Medizin"
-source = { book = "grw", page = 145 }
+source = { book = "sr5-de", page = 145 }
 
 [medicine.specializations]
 cosmetic-surgery = "Plastische Chirurgie"
@@ -651,7 +651,7 @@ trauma-surgery = "Unfallchirurgie"
 
 [nautical-mechanic]
 name = "Seefahrtmechanik"
-source = { book = "grw", page = 145 }
+source = { book = "sr5-de", page = 145 }
 
 [nautical-mechanic.specializations]
 motorboat = "Motorboote"
@@ -661,7 +661,7 @@ submarine = "U-Boote"
 
 [navigation]
 name = "Navigation"
-source = { book = "grw", page = 145 }
+source = { book = "sr5-de", page = 145 }
 
 [navigation.specializations]
 augmented-reality-markers = "AR-Wegweiser"
@@ -672,7 +672,7 @@ gps = "GPS"
 
 [software]
 name = "Software"
-source = { book = "grw", page = 145 }
+source = { book = "sr5-de", page = 145 }
 
 [software.specializations]
 data-bombs = "Datenbomben"
@@ -682,7 +682,7 @@ tattletale = "Petze"
 
 [gunnery]
 name = "Geschütze"
-source = { book = "grw", page = 147 }
+source = { book = "sr5-de", page = 147 }
 
 [gunnery.specializations]
 artillery = "Artillerie"
@@ -693,7 +693,7 @@ rocket = "Raketen"
 
 [pilot-aerospace]
 name = "Raumfahrzeuge"
-source = { book = "grw", page = 147 }
+source = { book = "sr5-de", page = 147 }
 
 [pilot-aerospace.specializations]
 deep-space = "Raumfahrt"
@@ -704,7 +704,7 @@ suborbital = "Suborbital"
 
 [pilot-aircraft]
 name = "Flugzeuge"
-source = { book = "grw", page = 147 }
+source = { book = "sr5-de", page = 147 }
 
 [pilot-aircraft.specializations]
 fixed-wing = "Starrflügler"
@@ -716,11 +716,11 @@ vectored-thrust = "Vektorschubmaschinen"
 
 [pilot-exotic-vehicle]
 name = "Exotisches Fahrzeug"
-source = { book = "grw", page = 147 }
+source = { book = "sr5-de", page = 147 }
 
 [pilot-ground-craft]
 name = "Bodenfahrzeuge"
-source = { book = "grw", page = 147 }
+source = { book = "sr5-de", page = 147 }
 
 [pilot-ground-craft.specializations]
 bike = "Motorräder"
@@ -731,7 +731,7 @@ wheeled = "Autos"
 
 [pilot-walker]
 name = "Läufer"
-source = { book = "grw", page = 147 }
+source = { book = "sr5-de", page = 147 }
 
 [pilot-walker.specializations]
 biped = "Zweibeiner"
@@ -741,7 +741,7 @@ remote = "Fernsteuerung"
 
 [pilot-watercraft]
 name = "Schiffe"
-source = { book = "grw", page = 147 }
+source = { book = "sr5-de", page = 147 }
 
 [pilot-watercraft.specializations]
 hydrofoil = "Tragflächenboote"

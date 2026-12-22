@@ -1,19 +1,19 @@
 [human]
 name = "Mensch"
-source = { book = "grw", page = 69 }
+source = { book = "sr5-de", page = 69 }
 
 [elf]
 name = "Elf"
-source = { book = "grw", page = 69 }
+source = { book = "sr5-de", page = 69 }
 
 [dwarf]
 name = "Zwerg"
-source = { book = "grw", page = 69 }
+source = { book = "sr5-de", page = 69 }
 
 [ork]
 name = "Ork"
-source = { book = "grw", page = 69 }
+source = { book = "sr5-de", page = 69 }
 
 [troll]
 name = "Troll"
-source = { book = "grw", page = 69 }
+source = { book = "sr5-de", page = 69 }

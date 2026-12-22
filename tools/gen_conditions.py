@@ -156,5 +156,5 @@ rules = ("# Situations a conditional effect applies in (`when` on `dice`, `thres
 write("data/conditions.toml", rules + "\n".join(f'[[condition]]\nid = {q(c[0])}\n' for c in C))
 
 write("data/lang/en/conditions.toml", texts(C, 1, "sr5"))
-write("data/lang/de/conditions.toml", texts(C, 2, "grw"))
+write("data/lang/de/conditions.toml", texts(C, 2, "sr5-de"))
 print(len(C), "conditions")

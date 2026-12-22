@@ -5,8 +5,8 @@ name = "Shadowrun, Fifth Edition"
 language = "en"
 
 [[book]]
-id = "grw"
-code = "GRW"
+id = "sr5-de"
+code = "SR5"
 name = "Shadowrun Grundregelwerk, 5. Edition"
 language = "de"
 translation-of = "sr5"

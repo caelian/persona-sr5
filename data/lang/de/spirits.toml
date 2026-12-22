@@ -1,27 +1,27 @@
 [air]
 name = "Luftgeist"
-source = { book = "grw", page = 303 }
+source = { book = "sr5-de", page = 303 }
 
 [beasts]
 name = "Geist des Tieres"
-source = { book = "grw", page = 303 }
+source = { book = "sr5-de", page = 303 }
 
 [earth]
 name = "Erdgeist"
-source = { book = "grw", page = 302 }
+source = { book = "sr5-de", page = 302 }
 
 [fire]
 name = "Feuergeist"
-source = { book = "grw", page = 302 }
+source = { book = "sr5-de", page = 302 }
 
 [man]
 name = "Geist des Menschen"
-source = { book = "grw", page = 303 }
+source = { book = "sr5-de", page = 303 }
 
 # GRW errata (printings 1-5) p.303: the first printing headed this block "Geist des Menschen".
 [water]
 name = "Wassergeist"
-source = { book = "grw", page = 303 }
+source = { book = "sr5-de", page = 303 }
 
 [guardian]
 name = "Beschützergeist"
