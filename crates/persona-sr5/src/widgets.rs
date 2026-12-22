@@ -155,6 +155,15 @@ pub(super) fn cell(width: f32) -> Div {
     div().w(px(width))
 }
 
+/// Small muted text after a name.
+pub(super) fn note(text: String, cx: &App) -> Div {
+    div()
+        .flex_none()
+        .text_xs()
+        .text_color(cx.theme().muted_foreground)
+        .child(text)
+}
+
 /// The English name from the language files, or the id when there is none.
 pub(super) fn display_name(rules: &Rules, category: &str, id: &str) -> String {
     rules

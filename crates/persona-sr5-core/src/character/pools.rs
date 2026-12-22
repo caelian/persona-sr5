@@ -23,9 +23,28 @@ impl Character {
         bonus
     }
 
-    /// Visits the effects other than `grant` and `choose` of the metatype, the
-    /// tradition, the picked and granted qualities, the adept powers and, in dracoform,
-    /// the drake powers, with their source.
+    /// The qualities the character has without picking them, each once.
+    pub fn granted_qualities<'a>(&'a self, rules: &'a Rules) -> Vec<GrantedQuality<'a>> {
+        let mut granted = Vec::new();
+        self.each_effect(rules, |effect, source| {
+            if let Effect::Grant { quality, parts } = effect {
+                let by = match source {
+                    Source::Quality(pick) => Some(pick),
+                    Source::Granted(_) | Source::Power(_) => None,
+                };
+                granted.push(GrantedQuality {
+                    id: quality,
+                    parts,
+                    by,
+                });
+            }
+        });
+        granted
+    }
+
+    /// Visits the effects other than `choose` of the metatype, the tradition, the picked
+    /// and granted qualities, the adept powers and, in dracoform, the drake powers, with
+    /// their source. A quality granted twice counts once, its `grant` too.
     pub(super) fn each_effect<'a>(
         &'a self,
         rules: &'a Rules,
@@ -77,6 +96,7 @@ impl Character {
                 match effect {
                     Effect::Grant { quality: id, parts } => {
                         if let Some(q) = quality(id).filter(|_| granted.insert(id)) {
+                            visit(effect, pick);
                             pending.push((&q.effects, Source::Granted(parts)));
                         }
                     }
@@ -390,6 +410,17 @@ pub struct Derived {
     pub notoriety: u8,
     /// Highest Force or level sustained once without the penalty; 0 = none.
     pub sustain_free: u8,
+}
+
+/// A quality that comes with something else, without its Karma.
+#[derive(Debug, PartialEq)]
+pub struct GrantedQuality<'a> {
+    pub id: &'a str,
+    /// The karma part options the grant names.
+    pub parts: &'a BTreeMap<String, String>,
+    /// The pick that brings it, its mentor included; `None` for the metatype.
+    // shortcut: also `None` for a tradition or power, tell them apart once the data has one that grants.
+    pub by: Option<&'a QualityPick>,
 }
 
 /// A test's dice before situational modifiers.

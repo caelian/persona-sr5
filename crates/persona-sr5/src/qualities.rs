@@ -47,6 +47,9 @@ fn section(
         QualityKind::Negative => ("Negative qualities", "Add negative quality"),
     };
     let mut section = div().v_flex().gap_1().child(heading(title, cx));
+    for (name, karma, origin) in automatic(rules, character, kind) {
+        section = section.child(name_and_karma(name, karma).child(note(origin, cx)));
+    }
     for (i, pick) in character.qualities.iter().enumerate() {
         let quality = rules.qualities.iter().find(|q| q.id == pick.id);
         // An unknown quality is listed too, so it can be removed.
@@ -63,6 +66,65 @@ fn section(
             .h_flex()
             .child(tree_menu(title, add.into(), offers, cx)),
     )
+}
+
+/// The qualities of the kind that come with the metatype, the magic type or another
+/// quality, as name, Karma and origin. They can't be changed here.
+fn automatic(
+    rules: &Rules,
+    character: &Character,
+    kind: QualityKind,
+) -> Vec<(String, String, String)> {
+    let mut rows = Vec::new();
+    if kind == QualityKind::Positive
+        && let Some(magic) = &character.magic
+    {
+        let karma = match character.karma(rules).magic_type {
+            0 => "free".into(),
+            karma => karma.to_string(),
+        };
+        let name = display_name(rules, "magic-types", &magic.kind);
+        rows.push((name, karma, "Magic type, set on the Overview".into()));
+    }
+    let mut granted: Vec<_> = character
+        .granted_qualities(rules)
+        .into_iter()
+        .filter(|g| {
+            rules
+                .qualities
+                .iter()
+                .any(|q| q.id == g.id && q.kind == kind)
+        })
+        .map(|g| {
+            let from = match g.by {
+                None => display_name(rules, "metatypes", &character.metatype),
+                Some(pick) => match &pick.mentor {
+                    Some(mentor) => display_name(rules, "mentor-spirits", mentor),
+                    None => display_name(rules, "qualities", &pick.id),
+                },
+            };
+            let mut origin = format!("From {from}");
+            for (part, option) in g.parts {
+                origin += &format!(", {part}: {option}");
+            }
+            (
+                display_name(rules, "qualities", g.id),
+                "free".into(),
+                origin,
+            )
+        })
+        .collect();
+    granted.sort();
+    rows.extend(granted);
+    rows
+}
+
+fn name_and_karma(name: String, karma: String) -> Div {
+    div()
+        .h_flex()
+        .gap_2()
+        .child(cell(300.0).child(name))
+        .child(cell(50.0).child(karma))
 }
 
 /// Where the quality is picked, when that is not here.
@@ -92,19 +154,10 @@ fn row(
             character.quality_karma(q, pick).to_string()
         }
     });
-    let mut row = div()
-        .h_flex()
-        .gap_2()
-        .child(cell(300.0).child(display_name(rules, "qualities", &pick.id)))
-        .child(cell(50.0).child(karma));
+    let mut row = name_and_karma(display_name(rules, "qualities", &pick.id), karma);
     if let Some(quality) = quality {
         row = match picked_on(rules, quality) {
-            Some(place) => row.child(
-                div()
-                    .text_sm()
-                    .text_color(cx.theme().muted_foreground)
-                    .child(place),
-            ),
+            Some(place) => row.child(note(place.into(), cx)),
             None => row.children(choices(rules, character, i, quality, cx)),
         };
     }
@@ -510,6 +563,36 @@ mod tests {
             .flat_map(|kind| offered(rules, c, kind))
             .find_map(|(_, q, picks)| (q.id == id).then_some(picks))
             .unwrap_or_default()
+    }
+
+    #[test]
+    fn automatic_qualities_are_listed() {
+        let (rules, mut c) = rules_and_human();
+        let names = |c: &Character, kind| -> Vec<_> {
+            let rows = automatic(&rules, c, kind).into_iter();
+            rows.map(|(name, _, origin)| format!("{name}; {origin}"))
+                .collect()
+        };
+        assert!(names(&c, QualityKind::Positive).is_empty());
+        c.metatype = "elf".into();
+        set_magic_type(&rules, &mut c, Some("magician".into()));
+        assert_eq!(
+            names(&c, QualityKind::Positive),
+            [
+                "Magician; Magic type, set on the Overview",
+                "Low-Light Vision; From Elf"
+            ]
+        );
+        assert!(names(&c, QualityKind::Negative).is_empty());
+        c.qualities.push(QualityPick {
+            id: MENTOR_SPIRIT.into(),
+            mentor: Some("eagle".into()),
+            ..Default::default()
+        });
+        assert_eq!(
+            names(&c, QualityKind::Negative),
+            ["Allergy; From Eagle, prevalence: common, severity: mild"]
+        );
     }
 
     #[test]

@@ -298,15 +298,6 @@ fn head_row(cx: &App) -> Div {
         .text_color(cx.theme().muted_foreground)
 }
 
-/// Small muted text after a name.
-fn note(text: String, cx: &App) -> Div {
-    div()
-        .flex_none()
-        .text_xs()
-        .text_color(cx.theme().muted_foreground)
-        .child(text)
-}
-
 /// A skill's name and the note after it, in the column that takes the spare width.
 fn name_cell(name: String, about: String, muted: bool, cx: &App) -> Div {
     // min_w_0 lets a long name wrap instead of running into the next column.
