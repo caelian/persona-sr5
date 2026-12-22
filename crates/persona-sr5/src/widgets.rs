@@ -31,6 +31,57 @@ pub(super) fn ask_text(
     });
 }
 
+/// Dialog that asks before an action: a button per action beside Cancel. The first
+/// action is the main one and starts focused.
+pub(super) fn ask(
+    title: &'static str,
+    detail: Vec<String>,
+    actions: Vec<(&'static str, MenuAction)>,
+    window: &mut Window,
+    cx: &mut Context<Persona>,
+) {
+    let cancel: MenuAction = Rc::new(|_, _, _| ());
+    let choices: Vec<_> = actions
+        .into_iter()
+        .chain([("Cancel", cancel)])
+        .map(|(label, action)| {
+            let entity = cx.entity();
+            let run = Rc::new(move |window: &mut Window, cx: &mut App| {
+                window.close_dialog(cx);
+                entity.update(cx, |this, cx| action(this, window, cx));
+            });
+            (label, cx.focus_handle(), run)
+        })
+        .collect();
+    let main = choices[0].1.clone();
+    window.open_dialog(cx, move |dialog, _, _| {
+        let buttons = choices.iter().enumerate().rev().map(|(i, choice)| {
+            let (label, focus, run) = choice.clone();
+            let button = Button::new(label)
+                .label(label)
+                .track_focus(&focus)
+                .on_click(move |_, window, cx| run(window, cx));
+            if i == 0 { button.primary() } else { button }
+        });
+        let footer = DialogFooter::new().children(buttons);
+        let choices = choices.clone();
+        dialog
+            .title(title)
+            .close_button(false)
+            .overlay_closable(false)
+            .children(detail.iter().map(|line| div().child(line.clone())))
+            .footer(footer)
+            // The dialog takes Enter before its buttons get it.
+            .on_ok(move |_, window, cx| {
+                if let Some((_, _, run)) = choices.iter().find(|(_, f, _)| f.is_focused(window)) {
+                    run(window, cx);
+                }
+                false
+            })
+    });
+    main.focus(window, cx);
+}
+
 /// A section title, in the logo's style under the Persona theme.
 pub(super) fn heading(text: impl Into<SharedString>, cx: &App) -> Div {
     let heading = div().font_semibold().child(text.into());

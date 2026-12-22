@@ -9,15 +9,16 @@ use std::sync::Arc;
 use gpui::{
     AnyElement, App, AppContext, AsyncWindowContext, Bounds, Context, Div, Entity, FocusHandle,
     Hsla, Image, ImageFormat, InteractiveElement, IntoElement, Menu, MenuItem, ParentElement,
-    PathPromptOptions, PromptLevel, QuitMode, Render, SharedString, StatefulInteractiveElement,
-    Styled, TaskExt, WeakEntity, Window, WindowBounds, WindowOptions, actions, div, img, px, size,
+    PathPromptOptions, QuitMode, Render, SharedString, StatefulInteractiveElement, Styled, TaskExt,
+    WeakEntity, Window, WindowBounds, WindowOptions, actions, div, img, px, size,
 };
 use gpui_component::{
     ActiveTheme, Disableable, GlobalState, Icon, IconName, Root, Sizable, StyledExt, TitleBar,
     WindowExt,
-    button::Button,
+    button::{Button, ButtonVariants},
     checkbox::Checkbox,
     description_list::DescriptionList,
+    dialog::DialogFooter,
     input::{Input, InputEvent, InputState},
     label::Label,
     menu::{AppMenuBar, DropdownMenu, PopupMenu, PopupMenuItem},
@@ -184,28 +185,24 @@ impl Persona {
         if !self.dirty {
             return true;
         }
-        cx.spawn_in(window, async move |this, cx| {
-            let Ok(answer) = cx.update(|window, cx| {
-                window.prompt(
-                    PromptLevel::Warning,
-                    "Save changes before closing?",
-                    None,
-                    &["Save", "Discard", "Cancel"],
-                    cx,
-                )
-            }) else {
-                return;
-            };
-            let close = match answer.await {
-                Ok(0) => save(this, false, cx).await,
-                Ok(1) => true,
-                _ => false,
-            };
-            if close {
-                cx.update(|window, _| window.remove_window()).ok();
-            }
-        })
-        .detach();
+        let save_first: MenuAction = Rc::new(|_, window, cx| {
+            cx.spawn_in(window, async move |this, cx| {
+                if save(this, false, cx).await {
+                    cx.update(|window, _| window.remove_window()).ok();
+                }
+            })
+            .detach();
+        });
+        let discard: MenuAction = Rc::new(|_, window, _| window.remove_window());
+        // The title bar stays usable under a dialog; closing again must not stack them.
+        window.close_all_dialogs(cx);
+        ask(
+            "Save changes before closing?",
+            Vec::new(),
+            vec![("Save", save_first), ("Discard", discard)],
+            window,
+            cx,
+        );
         false
     }
 

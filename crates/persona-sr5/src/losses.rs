@@ -7,7 +7,7 @@ pub(super) fn confirm_losses(
     window: &mut Window,
     cx: &mut Context<Persona>,
     set: impl Fn(&Rules, &mut Character),
-    apply: impl FnOnce(&mut Persona, &mut Context<Persona>) + 'static,
+    apply: impl Fn(&mut Persona, &mut Context<Persona>) + 'static,
 ) {
     let (Ok(rules), Some(before)) = (this.rules.as_ref(), &this.character) else {
         return;
@@ -18,24 +18,14 @@ pub(super) fn confirm_losses(
     if lost.is_empty() {
         return apply(this, cx);
     }
-    let detail = lost.join("\n");
-    cx.spawn_in(window, async move |this, cx| {
-        let Ok(answer) = cx.update(|window, cx| {
-            window.prompt(
-                PromptLevel::Warning,
-                "This also removes:",
-                Some(&detail),
-                &["Continue", "Cancel"],
-                cx,
-            )
-        }) else {
-            return;
-        };
-        if let Ok(0) = answer.await {
-            this.update(cx, apply).ok();
-        }
-    })
-    .detach();
+    let apply: MenuAction = Rc::new(move |this, _, cx| apply(this, cx));
+    ask(
+        "This also removes:",
+        lost,
+        vec![("Continue", apply)],
+        window,
+        cx,
+    );
 }
 
 /// What an edit dropped besides the entry it was made on, by name. A quality set
