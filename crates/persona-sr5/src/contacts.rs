@@ -18,7 +18,7 @@ pub(super) fn contacts(
     );
     for (i, (contact, name)) in character.contacts.iter().zip(names).enumerate() {
         let edit = |f: fn(&mut Contact, u8)| {
-            move |c: &mut Character, v: u8| {
+            move |_: &Rules, c: &mut Character, v: u8| {
                 if let Some(contact) = c.contacts.get_mut(i) {
                     f(contact, v)
                 }

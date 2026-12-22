@@ -5,7 +5,7 @@ pub(super) fn ask_text(
     title: impl Into<SharedString>,
     window: &mut Window,
     cx: &mut Context<Persona>,
-    set: impl Fn(&mut Character, String) + 'static,
+    set: impl Fn(&Rules, &mut Character, String) + 'static,
 ) {
     let input = cx.new(|cx| InputState::new(window, cx));
     let entity = cx.entity();
@@ -17,7 +17,9 @@ pub(super) fn ask_text(
         let submit = Rc::new(move |cx: &mut App| {
             let text = input.read(cx).value().trim().to_string();
             if !text.is_empty() {
-                entity.update(cx, |this, cx| this.edit(cx, |c| set(c, text)));
+                entity.update(cx, |this, cx| {
+                    edit_with_rules(this, cx, |r, c| set(r, c, text.clone()))
+                });
             }
         });
         let enter = submit.clone();
@@ -352,7 +354,7 @@ pub(super) fn stepper(
     value: u8,
     range: std::ops::RangeInclusive<u8>,
     cx: &mut Context<Persona>,
-    set: impl Fn(&mut Character, u8) + 'static,
+    set: impl Fn(&Rules, &mut Character, u8) + 'static,
 ) -> impl IntoElement {
     let set = Rc::new(set);
     let button = |label: &'static str, to: u8, enabled: bool, cx: &mut Context<Persona>| {
@@ -362,7 +364,9 @@ pub(super) fn stepper(
             .small()
             .compact()
             .disabled(!enabled)
-            .on_click(cx.listener(move |this, _, _, cx| this.edit(cx, |c| set(c, to))))
+            .on_click(
+                cx.listener(move |this, _, _, cx| edit_with_rules(this, cx, |r, c| set(r, c, to))),
+            )
     };
     div()
         .h_flex()
@@ -399,12 +403,16 @@ pub(super) fn checkbox(
     id: String,
     checked: bool,
     cx: &mut Context<Persona>,
-    set: impl Fn(&mut Character, bool) + 'static,
+    set: impl Fn(&Rules, &mut Character, bool) + 'static,
 ) -> Checkbox {
     let entity = cx.entity();
     Checkbox::new(SharedString::from(id))
         .checked(checked)
-        .on_click(move |&on, _, cx| entity.update(cx, |this, cx| this.edit(cx, |c| set(c, on))))
+        .on_click(move |&on, _, cx| {
+            entity.update(cx, |this, cx| {
+                edit_with_rules(this, cx, |r, c| set(r, c, on))
+            })
+        })
 }
 
 pub(super) type MenuAction = Rc<dyn Fn(&mut Persona, &mut Window, &mut Context<Persona>)>;
@@ -412,12 +420,12 @@ pub(super) type MenuAction = Rc<dyn Fn(&mut Persona, &mut Window, &mut Context<P
 /// Menu action that asks for a text (`ask_text`) and hands it to `set`.
 pub(super) fn ask_action(
     title: String,
-    set: impl Fn(&mut Character, String) + 'static,
+    set: impl Fn(&Rules, &mut Character, String) + 'static,
 ) -> MenuAction {
     let set = Rc::new(set);
     Rc::new(move |_, window, cx| {
         let set = set.clone();
-        ask_text(title.clone(), window, cx, move |c, text| set(c, text))
+        ask_text(title.clone(), window, cx, move |r, c, text| set(r, c, text))
     })
 }
 

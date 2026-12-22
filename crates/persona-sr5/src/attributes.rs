@@ -76,7 +76,7 @@ fn attribute_row(
             rating,
             min..=max,
             cx,
-            move |c, rating| set_attribute(c, attribute, min, rating),
+            move |r, c, rating| rate_attribute(r, c, attribute, min, rating),
         )))
         .child(
             cell(AUGMENTED)
@@ -97,13 +97,27 @@ fn attribute_row(
                 points,
                 0..=rating.saturating_sub(min),
                 cx,
-                move |c, points| set_or_remove(&mut c.attribute_points, attribute, points),
+                move |_, c, points| set_or_remove(&mut c.attribute_points, attribute, points),
             ));
         }
         row = row.child(paid);
     }
     let karma = character.attribute_karma(rules, attribute).to_string();
     row.child(muted(karma, cx).w(px(KARMA)))
+}
+
+/// Sets a rating; new ranks take points while there are any.
+fn rate_attribute(rules: &Rules, c: &mut Character, attribute: Attribute, min: u8, rating: u8) {
+    let old = c.attributes.get(&attribute).copied().unwrap_or(min);
+    set_attribute(c, attribute, min, rating);
+    let pool = if NATURAL[..8].contains(&attribute) {
+        "attribute points"
+    } else {
+        "special attribute points"
+    };
+    c.spend_points(rules, pool, rating.saturating_sub(old), |c| {
+        *c.attribute_points.entry(attribute).or_default() += 1
+    });
 }
 
 /// Lowering a rating clamps its points; nothing else is adjusted.
@@ -155,6 +169,45 @@ pub(super) fn set_metatype(rules: &Rules, character: &mut Character, id: String)
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn new_ranks_take_free_points() {
+        let (rules, mut c) = rules_and_human();
+        c.attributes = NATURAL.map(|a| (a, 1)).into();
+        let body = Attribute::Body;
+        let points = |c: &Character, a| c.attribute_points.get(&a).copied().unwrap_or(0);
+        // Point-buy has none.
+        rate_attribute(&rules, &mut c, body, 1, 3);
+        assert_eq!(points(&c, body), 0);
+        // E gives 12 attribute points, D gives a human 3 special ones.
+        c.creation = Creation::Priority {
+            level: None,
+            priorities: Priorities {
+                metatype: Priority::D,
+                attributes: Priority::E,
+                magic: Priority::A,
+                skills: Priority::B,
+                resources: Priority::C,
+            },
+        };
+        // Ranks already paid with Karma stay that way.
+        rate_attribute(&rules, &mut c, body, 1, 4);
+        assert_eq!(points(&c, body), 1);
+        c.attribute_points.insert(Attribute::Agility, 9);
+        rate_attribute(&rules, &mut c, Attribute::Logic, 1, 6);
+        assert_eq!(points(&c, Attribute::Logic), 2);
+        rate_attribute(&rules, &mut c, Attribute::Edge, 2, 6);
+        assert_eq!(points(&c, Attribute::Edge), 3);
+        // Karma ranks go first.
+        rate_attribute(&rules, &mut c, Attribute::Logic, 1, 3);
+        assert_eq!(points(&c, Attribute::Logic), 2);
+        // A broken file's points don't overflow.
+        c.attribute_points.insert(Attribute::Edge, u8::MAX);
+        c.spend_points(&rules, "special attribute points", 1, |c| {
+            *c.attribute_points.get_mut(&Attribute::Edge).unwrap() += 1
+        });
+        assert_eq!(points(&c, Attribute::Edge), u8::MAX);
+    }
 
     #[test]
     fn a_new_metatype_moves_the_ratings_with_its_start() {

@@ -191,7 +191,7 @@ fn choices(
                 level,
                 u8::from(others == 0)..=max.saturating_sub(others),
                 cx,
-                move |c, level| {
+                move |_, c, level| {
                     edit_at(c, i, repeatable, |p| {
                         set_or_remove(&mut p.limits, limit, level);
                         p.rating = Some(limit_levels(p));
@@ -213,7 +213,7 @@ fn choices(
             pick.rating.unwrap_or(0),
             1..=max,
             cx,
-            move |c, rating| edit_at(c, i, repeatable, |p| p.rating = Some(rating)),
+            move |_, c, rating| edit_at(c, i, repeatable, |p| p.rating = Some(rating)),
         );
         choices.push(rating.into_any_element());
     }
@@ -262,7 +262,7 @@ fn choices(
         let none: MenuAction = Rc::new(move |this, _, cx| {
             this.edit(cx, |c| edit_at(c, i, repeatable, |p| p.detail = None))
         });
-        let custom = ask_action("Detail".into(), move |c, text| {
+        let custom = ask_action("Detail".into(), move |_, c, text| {
             edit_at(c, i, repeatable, |p| p.detail = Some(text))
         });
         choices.push(menu(
@@ -507,7 +507,7 @@ fn offers(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Node> 
         let action = |pick: &QualityPick| -> MenuAction {
             let pick = pick.clone();
             if asks_detail(quality) {
-                ask_action(name.clone(), move |c, text| {
+                ask_action(name.clone(), move |_, c, text| {
                     let detail = Some(text);
                     add(
                         c,

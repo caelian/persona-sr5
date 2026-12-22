@@ -174,7 +174,7 @@ fn group_stepper(
     let editor = if with_points {
         let free = character.free_group_rating(rules, id);
         let id = id.to_string();
-        stepper(key, rating, free..=max, cx, move |c, rating| {
+        stepper(key, rating, free..=max, cx, move |_, c, rating| {
             let bought = if rating > free { rating } else { 0 };
             set_or_remove(&mut c.skill_groups, id.clone(), bought)
         })
@@ -183,9 +183,9 @@ fn group_stepper(
         // Point-buy has no group ratings: shift every member skill by one.
         let members: Vec<String> = members.iter().map(|s| s.id.clone()).collect();
         let range = 0..=max.saturating_sub(high - low);
-        stepper(key, low, range, cx, move |c, to| {
+        stepper(key, low, range, cx, move |r, c, to| {
             for member in &members {
-                edit_skill(c, member, None, 0, |p| p.rating = p.rating + to - low);
+                edit_skill(r, c, member, None, 0, |p| p.rating = p.rating + to - low);
             }
         })
         .into_any_element()
@@ -345,9 +345,9 @@ fn add_specific_row(
                 .compact()
                 .on_click(cx.listener(move |_, _, window, cx| {
                     let id = id.clone();
-                    ask_text(title.clone(), window, cx, move |c, detail| {
+                    ask_text(title.clone(), window, cx, move |r, c, detail| {
                         // An existing detail is reused, never listed twice.
-                        edit_skill(c, &id, Some(&detail), 0, |p| p.rating = p.rating.max(1))
+                        edit_skill(r, c, &id, Some(&detail), 0, |p| p.rating = p.rating.max(1))
                     });
                 })),
         )
@@ -391,8 +391,8 @@ fn skill_row(
     }) as u8;
     let set = |f: fn(&mut SkillPick, u8)| {
         let (id, detail) = (id.clone(), detail.clone());
-        move |c: &mut Character, value: u8| {
-            edit_skill(c, &id, detail.as_deref(), floor, |p| f(p, value))
+        move |r: &Rules, c: &mut Character, value: u8| {
+            edit_skill(r, c, &id, detail.as_deref(), floor, |p| f(p, value))
         }
     };
     let key = format!("{id}-{}", detail.as_deref().unwrap_or_default());
@@ -454,9 +454,9 @@ fn skill_row(
             Rc::new(
                 move |this: &mut Persona, _: &mut Window, cx: &mut Context<Persona>| {
                     let listed = listed.clone();
-                    this.edit(cx, |c| {
-                        edit_skill(c, &id, detail.as_deref(), floor, |p| {
-                            p.specializations = listed.into_iter().collect();
+                    edit_with_rules(this, cx, |r, c| {
+                        edit_skill(r, c, &id, detail.as_deref(), floor, |p| {
+                            p.specializations = listed.iter().cloned().collect();
                             p.custom_specializations.clear();
                         })
                     })
@@ -468,8 +468,8 @@ fn skill_row(
             Rc::new(
                 move |_: &mut Persona, window: &mut Window, cx: &mut Context<Persona>| {
                     let (id, detail) = (id.clone(), detail.clone());
-                    ask_text("Specialization", window, cx, move |c, spec| {
-                        edit_skill(c, &id, detail.as_deref(), floor, |p| {
+                    ask_text("Specialization", window, cx, move |r, c, spec| {
+                        edit_skill(r, c, &id, detail.as_deref(), floor, |p| {
                             p.specializations.clear();
                             p.custom_specializations = vec![spec];
                         })
@@ -498,7 +498,7 @@ fn skill_row(
                 format!("{key}-spec-points"),
                 points > 0,
                 cx,
-                move |c, on| set(c, u8::from(on)),
+                move |r, c, on| set(r, c, u8::from(on)),
             );
             paid = paid.child(with_tooltip(
                 format!("{key}-spec-paid"),
@@ -550,8 +550,10 @@ pub(super) fn skill_options(
 
 /// Edits the skill's pick, creating it at the group rating `floor`. Clamps points
 /// to what the rating and specializations allow, and drops a pick that no longer
-/// adds anything to its group.
+/// adds anything to its group. New ranks and a first specialization take skill points
+/// while there are any.
 fn edit_skill(
+    rules: &Rules,
     character: &mut Character,
     id: &str,
     detail: Option<&str>,
@@ -575,8 +577,11 @@ fn edit_skill(
         }
     };
     let pick = &mut skills[i];
+    let count = |p: &SkillPick| p.specializations.len() + p.custom_specializations.len();
+    let (old, had) = (pick.rating, count(pick));
     change(pick);
-    let specs = pick.specializations.len() + pick.custom_specializations.len();
+    let specs = count(pick);
+    let ranks = pick.rating.saturating_sub(old.max(floor));
     pick.points = pick.points.min(pick.rating.saturating_sub(floor));
     pick.specialization_points = pick.specialization_points.min(specs as u8);
     // A free priority skill keeps its pick: the free list needs one entry per skill.
@@ -586,5 +591,64 @@ fn edit_skill(
         .is_some_and(|m| m.free_skills.iter().any(|s| s == id));
     if pick.rating <= floor && specs == 0 && !free {
         skills.remove(i);
+        return;
+    }
+    // Core p.88: a member of a rated group takes no points.
+    let skill = rules.skills.iter().find(|s| s.id == id);
+    let group = skill.and_then(|s| s.group.as_ref());
+    if group.is_some_and(|g| character.group_rating(rules, g) > 0) {
+        return;
+    }
+    character.spend_points(rules, "skill points", ranks, |c| c.skills[i].points += 1);
+    character.spend_points(
+        rules,
+        "skill points",
+        u8::from(had == 0 && specs > 0),
+        |c| c.skills[i].specialization_points += 1,
+    );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn new_ranks_take_free_points() {
+        let (rules, mut c) = rules_and_human();
+        // Priority E gives 18 skill points.
+        c.creation = Creation::Priority {
+            level: None,
+            priorities: Priorities {
+                metatype: Priority::D,
+                attributes: Priority::A,
+                magic: Priority::B,
+                skills: Priority::E,
+                resources: Priority::C,
+            },
+        };
+        let rate = |c: &mut Character, id: &str, rating| {
+            edit_skill(&rules, c, id, None, 0, |p| p.rating = rating)
+        };
+        rate(&mut c, "pistols", 6);
+        rate(&mut c, "perception", 6);
+        rate(&mut c, "etiquette", 5);
+        let special = |p: &mut SkillPick| p.specializations = vec!["visual".into()];
+        edit_skill(&rules, &mut c, "perception", None, 0, special);
+        let points =
+            |c: &Character, i: usize| (c.skills[i].points, c.skills[i].specialization_points);
+        assert_eq!([0, 1, 2].map(|i| points(&c, i)), [(6, 0), (6, 1), (5, 0)]);
+        // None left.
+        rate(&mut c, "etiquette", 6);
+        assert_eq!(points(&c, 2), (5, 0));
+        // Unticked, it stays with Karma when another one is chosen.
+        let untick = |p: &mut SkillPick| p.specialization_points = 0;
+        edit_skill(&rules, &mut c, "perception", None, 0, untick);
+        edit_skill(&rules, &mut c, "perception", None, 0, special);
+        assert_eq!(points(&c, 1), (6, 0));
+
+        // A member of a rated group takes no points.
+        c.skill_groups.insert("athletics".into(), 2);
+        edit_skill(&rules, &mut c, "running", None, 2, |p| p.rating = 3);
+        assert_eq!(points(&c, 3), (0, 0));
     }
 }

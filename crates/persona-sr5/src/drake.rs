@@ -195,7 +195,7 @@ fn power_list(
                 times,
                 1..=max,
                 cx,
-                move |c, times| {
+                move |_, c, times| {
                     edit_pick(c, &quality, |pick| {
                         pick.drake_powers.insert(id.clone(), times);
                     })

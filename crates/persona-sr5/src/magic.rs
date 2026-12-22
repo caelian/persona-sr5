@@ -184,7 +184,7 @@ fn bought_points(character: &Character, cx: &mut Context<Persona>) -> AnyElement
         points.unwrap_or(0),
         0..=max,
         cx,
-        |c, v| {
+        |_, c, v| {
             if let Some(m) = &mut c.magic {
                 m.power_points = (v > 0).then_some(v);
             }
@@ -212,7 +212,7 @@ fn priority_gifts(
             magic.swapped_spells,
             0..=max,
             cx,
-            |c, v| {
+            |_, c, v| {
                 if let Some(m) = &mut c.magic {
                     m.swapped_spells = v;
                 }
@@ -560,7 +560,7 @@ fn power_list(
                     value,
                     1..=max,
                     cx,
-                    move |c, v| {
+                    move |_, c, v| {
                         if let Some(p) = c.magic.as_mut().and_then(|m| m.powers.get_mut(i)) {
                             p.level = Some(v);
                         }
@@ -588,7 +588,7 @@ fn power_list(
         if discounted {
             let mut discount = cell(DISCOUNT);
             if pick.way || character.way_discount_problem(rules, pick).is_none() {
-                let toggle = checkbox(format!("power-{i}-way"), pick.way, cx, move |c, on| {
+                let toggle = checkbox(format!("power-{i}-way"), pick.way, cx, move |_, c, on| {
                     if let Some(p) = c.magic.as_mut().and_then(|m| m.powers.get_mut(i)) {
                         p.way = on;
                     }
@@ -731,7 +731,7 @@ fn power_node(
             let title = format!("Add {label}");
             let ask: MenuAction = Rc::new(move |_, window, cx| {
                 let base = base.clone();
-                ask_text(title.clone(), window, cx, move |c, detail| {
+                ask_text(title.clone(), window, cx, move |_, c, detail| {
                     let pick = PowerPick {
                         detail: Some(detail),
                         ..base.clone()
@@ -966,7 +966,7 @@ fn version_node(
         ),
         Some(SpellVersion::Detail) => {
             let add = add.clone();
-            let ask = ask_action(format!("Add {label}"), move |c, d| add(c, None, Some(d)));
+            let ask = ask_action(format!("Add {label}"), move |_, c, d| add(c, None, Some(d)));
             Some(Node::Item(format!("{label}..."), ask))
         }
     }

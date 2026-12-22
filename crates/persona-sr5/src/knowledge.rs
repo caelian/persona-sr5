@@ -38,7 +38,7 @@ pub(super) fn knowledge(
                 format!("{:?}", k.kind),
                 kinds.clone(),
                 cx,
-                move |_, c, kind| edit_knowledge(c, i, |k| k.kind = kind),
+                move |r, c, kind| edit_knowledge(r, c, i, |k| k.kind = kind),
             )));
         let mut native = cell(100.0).pl_2();
         if k.kind == KnowledgeKind::Language {
@@ -47,7 +47,7 @@ pub(super) fn knowledge(
                     format!("knowledge-{i}-native"),
                     k.native,
                     cx,
-                    move |c, on| edit_knowledge(c, i, |k| k.native = on),
+                    move |r, c, on| edit_knowledge(r, c, i, |k| k.native = on),
                 )
                 .label("native")
                 .disabled(!k.native && natives_full),
@@ -61,14 +61,14 @@ pub(super) fn knowledge(
                     rating,
                     1..=character.skill_max(rules, SkillKey::Knowledge(&k.name)),
                     cx,
-                    move |c, v| edit_knowledge(c, i, |k| k.rating = Some(v)),
+                    move |r, c, v| edit_knowledge(r, c, i, |k| k.rating = Some(v)),
                 )))
                 .child(cell(120.0).child(stepper(
                     format!("knowledge-{i}-points"),
                     k.points,
                     0..=rating,
                     cx,
-                    move |c, v| edit_knowledge(c, i, |k| k.points = v),
+                    move |r, c, v| edit_knowledge(r, c, i, |k| k.points = v),
                 )));
         } else {
             row = row.child(cell(240.0));
@@ -92,24 +92,35 @@ pub(super) fn knowledge(
         |this, window, cx| {
             this.knowledge_names
                 .push(row_input(String::new(), KNOWLEDGE_NAME, window, cx));
-            this.edit(cx, |c| {
-                c.knowledge.push(KnowledgePick {
-                    name: String::new(),
-                    kind: KnowledgeKind::Street,
-                    rating: Some(1),
-                    points: 0,
-                    native: false,
-                })
-            });
+            edit_with_rules(this, cx, add_knowledge);
         },
     ))
 }
 
+fn add_knowledge(rules: &Rules, c: &mut Character) {
+    c.knowledge.push(KnowledgePick {
+        name: String::new(),
+        kind: KnowledgeKind::Street,
+        rating: None,
+        points: 0,
+        native: false,
+    });
+    // Gives it its first rank.
+    edit_knowledge(rules, c, c.knowledge.len() - 1, |_| ());
+}
+
 /// Only a language can be native, and a native language has neither rating nor points.
-fn edit_knowledge(character: &mut Character, i: usize, change: impl FnOnce(&mut KnowledgePick)) {
+/// New ranks take free points while there are any.
+fn edit_knowledge(
+    rules: &Rules,
+    character: &mut Character,
+    i: usize,
+    change: impl FnOnce(&mut KnowledgePick),
+) {
     let Some(k) = character.knowledge.get_mut(i) else {
         return;
     };
+    let old = k.rating.unwrap_or(0);
     change(k);
     k.native &= k.kind == KnowledgeKind::Language;
     if k.native {
@@ -118,6 +129,12 @@ fn edit_knowledge(character: &mut Character, i: usize, change: impl FnOnce(&mut 
     } else if k.rating.is_none() {
         k.rating = Some(1);
     }
+    let rating = k.rating.unwrap_or(0);
+    k.points = k.points.min(rating);
+    let ranks = rating.saturating_sub(old);
+    character.spend_points(rules, "free knowledge points", ranks, |c| {
+        c.knowledge[i].points += 1
+    });
 }
 
 /// Removes the knowledge skill and the qualities naming it.
@@ -152,6 +169,34 @@ pub(super) const KNOWLEDGE_NAME: RowList = (
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn new_ranks_take_free_points() {
+        let (rules, mut c) = rules_and_human();
+        // (1 + 1) x 2 free points, in point-buy too.
+        c.attributes = NATURAL.map(|a| (a, 1)).into();
+        add_knowledge(&rules, &mut c);
+        add_knowledge(&rules, &mut c);
+        let points = |c: &Character| [c.knowledge[0].points, c.knowledge[1].points];
+        assert_eq!(points(&c), [1, 1]);
+        edit_knowledge(&rules, &mut c, 0, |k| k.rating = Some(5));
+        assert_eq!(points(&c), [3, 1]);
+        edit_knowledge(&rules, &mut c, 0, |k| k.rating = Some(2));
+        assert_eq!(points(&c), [2, 1]);
+        // Further ranks don't take skill points unasked.
+        c.creation = Creation::Priority {
+            level: None,
+            priorities: Priorities {
+                metatype: Priority::D,
+                attributes: Priority::E,
+                magic: Priority::B,
+                skills: Priority::A,
+                resources: Priority::C,
+            },
+        };
+        edit_knowledge(&rules, &mut c, 1, |k| k.rating = Some(6));
+        assert_eq!(points(&c), [2, 2]);
+    }
 
     #[test]
     fn qualities_follow_knowledge() {

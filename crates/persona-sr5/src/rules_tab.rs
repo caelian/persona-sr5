@@ -62,7 +62,7 @@ fn allowed_books(rules: &Rules, character: &Character, cx: &mut Context<Persona>
         let id = book.id.clone();
         let core = id == CORE_BOOK;
         let on = core || character.rules.books.contains(&id);
-        let toggle = checkbox(format!("book-{id}"), on, cx, move |c, on| {
+        let toggle = checkbox(format!("book-{id}"), on, cx, move |_, c, on| {
             c.rules.books.retain(|b| *b != id);
             if on {
                 c.rules.books.push(id.clone());

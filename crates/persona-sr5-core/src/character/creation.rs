@@ -670,6 +670,37 @@ impl Character {
         });
         pools
     }
+
+    /// Adds up to `times` points with `add` while the pool pays for them in full, without
+    /// touching another pool.
+    pub fn spend_points(
+        &mut self,
+        rules: &Rules,
+        pool: &str,
+        times: u8,
+        add: impl Fn(&mut Character),
+    ) {
+        for _ in 0..times {
+            let before = self.pools(rules);
+            let left = |p: &Pool| p.name == pool && p.used < p.available;
+            if !before.iter().any(left) {
+                return;
+            }
+            let mut after = self.clone();
+            add(&mut after);
+            let paid = after.pools(rules).iter().zip(&before).all(|(new, old)| {
+                if new.name == pool {
+                    new.used > old.used && new.used <= new.available
+                } else {
+                    new.used == old.used
+                }
+            });
+            if !paid {
+                return;
+            }
+            *self = after;
+        }
+    }
 }
 
 #[derive(Debug, Default, PartialEq, Eq)]
