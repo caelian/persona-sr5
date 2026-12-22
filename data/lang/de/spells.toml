@@ -793,3 +793,131 @@ source = { book = "sg-de", page = 132 }
 [petrify]
 name = "Versteinern"
 source = { book = "sg-de", page = 133 }
+
+[branch]
+name = "Zweig"
+source = { book = "vk", page = 51 }
+
+[vines]
+name = "Ranken"
+source = { book = "vk", page = 51 }
+
+[thorn]
+name = "Dornenzweig"
+source = { book = "vk", page = 51 }
+
+[rosebush]
+name = "Dornenhecke"
+source = { book = "vk", page = 51 }
+
+[growth]
+name = "Wachstum"
+source = { book = "vk", page = 50 }
+
+[lash]
+name = "Auspeitschen"
+source = { book = "vk", page = 50 }
+
+[slash]
+name = "Geißelung"
+source = { book = "vk", page = 50 }
+
+[claw]
+name = "Kralle"
+source = { book = "vk", page = 50 }
+
+[barrage]
+name = "Zerfetzen"
+source = { book = "vk", page = 50 }
+
+[comet]
+name = "Komet"
+source = { book = "vk", page = 50 }
+
+[evil-eye]
+name = "Böser Blick"
+source = { book = "vk", page = 50 }
+
+[multiply-food]
+name = "Nahrung vermehren"
+source = { book = "vk", page = 49 }
+
+[gravity]
+name = "Schwerkraft"
+source = { book = "vk", page = 51 }
+
+[gravity-well]
+name = "Schwerkrafttrichter"
+source = { book = "vk", page = 51 }
+
+[alter-ballistics]
+name = "Ballistik verändern"
+source = { book = "vk", page = 50 }
+
+[boil-blood]
+name = "Kochendes Blut"
+source = { book = "vk", page = 124 }
+
+[corpse-explosion]
+name = "Leichenexplosion"
+source = { book = "vk", page = 124 }
+
+[embolism]
+name = "Embolie"
+source = { book = "vk", page = 123 }
+
+[giger-spit]
+name = "Säureblutgeschoss"
+source = { book = "vk", page = 124 }
+
+[ice-veins]
+name = "Eisadern"
+source = { book = "vk", page = 123 }
+
+[pyrohemetics]
+name = "Feuerblutgeschoss"
+source = { book = "vk", page = 123 }
+
+[rupture]
+name = "Bluteruption"
+source = { book = "vk", page = 123 }
+
+[clot]
+name = "Gerinnung"
+source = { book = "vk", page = 122 }
+
+[share-damage]
+name = "Geteiltes Leid"
+source = { book = "vk", page = 122 }
+
+[somatic-healing]
+name = "Somatische Heilung"
+source = { book = "vk", page = 123 }
+
+[sympathetic-reprisal]
+name = "Mitfühlende Vergeltung"
+source = { book = "vk", page = 123 }
+
+[blood-puppet]
+name = "Blutmarionette"
+source = { book = "vk", page = 125 }
+
+[corpse-spikes]
+name = "Leichenstacheln"
+source = { book = "vk", page = 125 }
+
+[corpse-lash]
+name = "Leichententakel"
+source = { book = "vk", page = 126 }
+
+[blood-whip]
+name = "Blutpeitsche"
+source = { book = "vk", page = 125 }
+
+[blood-blade]
+name = "Blutklinge"
+source = { book = "vk", page = 124 }
+
+[viscera-web]
+name = "Eingeweidenetz"
+source = { book = "vk", page = 125 }

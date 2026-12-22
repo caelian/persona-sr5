@@ -1,4 +1,5 @@
-# Spells (Core p.283-294, GRW p.281-294; Street Grimoire p.102-119, SG-DE p.108-139).
+# Spells (Core p.283-294, GRW p.281-294; Street Grimoire p.102-119, SG-DE p.108-139;
+# Forbidden Arcana p.49-51, p.125-129, VK p.49-51, p.122-126).
 # A spell with a `version` is learned once per version (Core p.287-288 / GRW p.281,
 # p.293; SG per spell): `attribute` = one per Physical or Mental attribute, `detail` =
 # one per named target (life form, object, element, ...).
@@ -824,4 +825,132 @@ category = "manipulation"
 
 [[spell]]
 id = "petrify"
+category = "manipulation"
+
+[[spell]]
+id = "branch"
+category = "manipulation"
+
+[[spell]]
+id = "vines"
+category = "manipulation"
+
+[[spell]]
+id = "thorn"
+category = "manipulation"
+
+[[spell]]
+id = "rosebush"
+category = "manipulation"
+
+[[spell]]
+id = "growth"
+category = "health"
+
+[[spell]]
+id = "lash"
+category = "combat"
+
+[[spell]]
+id = "slash"
+category = "combat"
+
+[[spell]]
+id = "claw"
+category = "combat"
+
+[[spell]]
+id = "barrage"
+category = "combat"
+
+[[spell]]
+id = "comet"
+category = "combat"
+
+[[spell]]
+id = "evil-eye"
+category = "combat"
+
+[[spell]]
+id = "multiply-food"
+category = "health"
+
+[[spell]]
+id = "gravity"
+category = "manipulation"
+
+[[spell]]
+id = "gravity-well"
+category = "manipulation"
+
+[[spell]]
+id = "alter-ballistics"
+category = "manipulation"
+
+[[spell]]
+id = "boil-blood"
+category = "combat"
+
+[[spell]]
+id = "corpse-explosion"
+category = "combat"
+
+[[spell]]
+id = "embolism"
+category = "combat"
+
+[[spell]]
+id = "giger-spit"
+category = "combat"
+
+[[spell]]
+id = "ice-veins"
+category = "combat"
+
+[[spell]]
+id = "pyrohemetics"
+category = "combat"
+
+[[spell]]
+id = "rupture"
+category = "combat"
+
+[[spell]]
+id = "clot"
+category = "health"
+
+[[spell]]
+id = "share-damage"
+category = "health"
+
+[[spell]]
+id = "somatic-healing"
+category = "health"
+
+[[spell]]
+id = "sympathetic-reprisal"
+category = "health"
+
+[[spell]]
+id = "blood-puppet"
+category = "manipulation"
+
+[[spell]]
+id = "corpse-spikes"
+category = "manipulation"
+
+[[spell]]
+id = "corpse-lash"
+category = "manipulation"
+
+[[spell]]
+id = "blood-whip"
+category = "manipulation"
+
+[[spell]]
+id = "blood-blade"
+category = "manipulation"
+
+[[spell]]
+id = "viscera-web"
 category = "manipulation"

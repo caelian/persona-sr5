@@ -3,7 +3,7 @@
 # Only category and version reach the data; type, range, damage, duration, drain (F + n)
 # and keywords wait here for the play sheet.
 # Pages: spells Core p.283-294 / GRW p.281-294, SG p.102-119 / SG-DE p.108-139,
-# rituals Core p.297-298 / GRW p.296-297.
+# FA p.49-51, p.125-129 / VK p.49-51, p.122-126, rituals Core p.297-298 / GRW p.296-297.
 # EN/DE differences (DE wins, used in the fields below): Mass Agony and Swarm DE add Area;
 # Mob Mind DE range LOS (A) (EN LOS, though Area). DE Herrschaft = Renascence (by description).
 # Increase/Decrease [Attribute]: one version per Physical or Mental attribute (Core p.288 /
@@ -256,6 +256,52 @@ s("turn-to-goo", ("Turn to Goo", 119, "sg"), ("Schleimverwandlung", 131, "sg-de"
 s("convince", ("Convince", 132, "sg-de"), ("Überzeugen", 132, "sg-de"), "manipulation", "P", "LOS", None, "S", -2, ["mental"], None)
 s("petrify", ("Petrify", 133, "sg-de"), ("Versteinern", 133, "sg-de"), "manipulation", "M", "LOS", None, "S", -2, ["physical"], None)
 
+# Forbidden Arcana new spells (FA p.49-51 / VK p.49-51; FA p.186 / VK p.180 reprint Alter
+# Ballistics).
+s("branch", ("Branch", 49, "fa"), ("Zweig", 51, "vk"), "manipulation", "P", "LOS", None, "S", -2, ["physical"], None)
+s("vines", ("Vines", 49, "fa"), ("Ranken", 51, "vk"), "manipulation", "P", "LOS (A)", None, "S", -1, ["physical", "area"], None)
+s("thorn", ("Thorn", 49, "fa"), ("Dornenzweig", 51, "vk"), "manipulation", "P", "LOS", None, "S", 0, ["physical"], None)
+# FA heads it Rosebush, its text says Thornbush (DE Dornenhecke).
+s("rosebush", ("Rosebush", 49, "fa"), ("Dornenhecke", 51, "vk"), "manipulation", "P", "LOS (A)", None, "S", 2, ["physical", "area"], None)
+# DE: Health spell, no keywords, range T (EN Manipulation, Physical, LOS)
+s("growth", ("Growth", 49, "fa"), ("Wachstum", 50, "vk"), "health", "P", "T", None, "S", 3, [], None)
+s("lash", ("Lash", 49, "fa"), ("Auspeitschen", 50, "vk"), "combat", "P", "LOS", "P", "I", 0, ["indirect"], None)
+s("slash", ("Slash", 49, "fa"), ("Geißelung", 50, "vk"), "combat", "P", "LOS (A)", "P", "I", 3, ["indirect", "area"], None)
+s("claw", ("Claw", 50, "fa"), ("Kralle", 50, "vk"), "combat", "P", "LOS", "P", "I", 0, ["indirect"], None)
+s("barrage", ("Barrage", 50, "fa"), ("Zerfetzen", 50, "vk"), "combat", "P", "LOS (A)", "P", "I", 3, ["indirect", "area"], None)
+s("comet", ("Comet", 50, "fa"), ("Komet", 50, "vk"), "combat", "P", "LOS (A)", "P", "I", 0, ["indirect", "area", "elemental"], None)
+s("evil-eye", ("Evil Eye", 50, "fa"), ("Böser Blick", 50, "vk"), "combat", "M", "LOS", None, "I", -3, ["direct"], None)
+# DE: no keywords (EN Essence)
+s("multiply-food", ("Multiply Food", 50, "fa"), ("Nahrung vermehren", 49, "vk"), "health", "P", "T", None, "P", -2, [], None)
+s("gravity", ("Gravity", 50, "fa"), ("Schwerkraft", 51, "vk"), "manipulation", "P", "LOS", None, "S", 1, ["physical"], None)
+s("gravity-well", ("Gravity Well", 50, "fa"), ("Schwerkrafttrichter", 51, "vk"), "manipulation", "P", "LOS (A)", None, "S", 3, ["physical", "area"], None)
+# Only learnable with the Alchemical Armorer quality (VK p.50; not in the catalogue yet).
+s("alter-ballistics", ("Alter Ballistics", 51, "fa"), ("Ballistik verändern", 50, "vk"), "manipulation", "P", "T", None, "I", -2, ["physical"], None)
+
+# Forbidden Arcana blood spells (FA p.125-129 / VK p.122-126). Casting one needs a Blood Magic
+# Point (FA p.124 / VK p.122), learning does not: play sheet.
+s("boil-blood", ("Boil Blood", 125, "fa"), ("Kochendes Blut", 124, "vk"), "combat", "P", "LOS", "P", "I", -2, ["blood", "direct", "elemental"], None)
+# DE: Indirect, adds Area, range LOS (A) (EN Direct, Elemental, LOS)
+s("corpse-explosion", ("Corpse Explosion", 126, "fa"), ("Leichenexplosion", 124, "vk"), "combat", "P", "LOS (A)", "P", "I", 0, ["blood", "indirect", "elemental", "area"], None)
+s("embolism", ("Embolism", 126, "fa"), ("Embolie", 123, "vk"), "combat", "P", "LOS", "P", "I", -2, ["blood", "direct"], None)
+# DE: Indirect, range Special (EN Direct, T; the text gives (Magic) meters)
+s("giger-spit", ("Giger Spit", 126, "fa"), ("Säureblutgeschoss", 124, "vk"), "combat", "P", "Special", "P", "I", -4, ["blood", "indirect", "elemental"], None)
+s("ice-veins", ("Ice Veins", 127, "fa"), ("Eisadern", 123, "vk"), "combat", "P", "LOS", "Special", "I", -3, ["blood", "direct"], None)
+# DE: range Special (EN LOS; the text gives (Magic) meters)
+s("pyrohemetics", ("Pyrohemetics", 127, "fa"), ("Feuerblutgeschoss", 123, "vk"), "combat", "P", "Special", "P", "I", -4, ["blood", "indirect", "elemental"], None)
+s("rupture", ("Rupture", 127, "fa"), ("Bluteruption", 123, "vk"), "combat", "P", "T", "P", "I", -6, ["blood", "direct"], None)
+s("clot", ("Clot", 127, "fa"), ("Gerinnung", 122, "vk"), "health", "M", "T", None, "S", -2, ["blood", "essence"], None)
+s("share-damage", ("Share Damage", 127, "fa"), ("Geteiltes Leid", 122, "vk"), "health", "M", "T", None, "S", -4, ["blood"], None)
+s("somatic-healing", ("Somatic Healing", 127, "fa"), ("Somatische Heilung", 123, "vk"), "health", "M", "T", None, "P", -4, ["blood", "essence"], None)
+s("sympathetic-reprisal", ("Sympathetic Reprisal", 128, "fa"), ("Mitfühlende Vergeltung", 123, "vk"), "health", "M", "T", None, "S", -2, ["blood"], None)
+s("blood-puppet", ("Blood Puppet", 128, "fa"), ("Blutmarionette", 125, "vk"), "manipulation", "P", "LOS", None, "S", -1, ["blood", "mental"], None)
+s("corpse-spikes", ("Corpse Spikes", 129, "fa"), ("Leichenstacheln", 125, "vk"), "manipulation", "P", "LOS (A)", None, "I", 0, ["blood", "environmental", "area"], None)
+s("corpse-lash", ("Corpse Lash", 129, "fa"), ("Leichententakel", 126, "vk"), "manipulation", "P", "LOS (A)", None, "I", -1, ["blood", "environmental", "area"], None)
+s("blood-whip", ("Blood Whip", 129, "fa"), ("Blutpeitsche", 125, "vk"), "manipulation", "P", "T", None, "I", -2, ["blood", "physical"], None)
+s("blood-blade", ("Blood Blade", 129, "fa"), ("Blutklinge", 124, "vk"), "manipulation", "P", "T", None, "S", -1, ["blood", "physical"], None)
+# DE: no Damaging keyword (EN Blood, Physical, Damaging)
+s("viscera-web", ("Viscera Web", 129, "fa"), ("Eingeweidenetz", 125, "vk"), "manipulation", "P", "LOS", None, "S", 4, ["blood", "physical"], None)
+
 R = []
 def r(id, en, de, keywords):
     R.append((id, en, de, keywords))
@@ -270,10 +316,11 @@ r("renascence", ("Renascence", 298), ("Herrschaft", 296), ["anchored", "spell"])
 r("watcher", ("Watcher", 298), ("Watcher", 297), ["minion"])
 r("homunculus", ("Homunculus", 298), ("Homunkulus", 297), ["minion"])
 
-assert len(S) == 199 and len({x[0] for x in S}) == 199
+assert len(S) == 231 and len({x[0] for x in S}) == 231
 assert len(R) == 9 and len({x[0] for x in R}) == 9
 
-spells = ["# Spells (Core p.283-294, GRW p.281-294; Street Grimoire p.102-119, SG-DE p.108-139).\n"
+spells = ["# Spells (Core p.283-294, GRW p.281-294; Street Grimoire p.102-119, SG-DE p.108-139;\n"
+          "# Forbidden Arcana p.49-51, p.125-129, VK p.49-51, p.122-126).\n"
           "# A spell with a `version` is learned once per version (Core p.287-288 / GRW p.281,\n"
           "# p.293; SG per spell): `attribute` = one per Physical or Mental attribute, `detail` =\n"
           "# one per named target (life form, object, element, ...)."]

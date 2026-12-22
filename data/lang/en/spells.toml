@@ -793,3 +793,131 @@ source = { book = "sg-de", page = 132 }
 [petrify]
 name = "Petrify"
 source = { book = "sg-de", page = 133 }
+
+[branch]
+name = "Branch"
+source = { book = "fa", page = 49 }
+
+[vines]
+name = "Vines"
+source = { book = "fa", page = 49 }
+
+[thorn]
+name = "Thorn"
+source = { book = "fa", page = 49 }
+
+[rosebush]
+name = "Rosebush"
+source = { book = "fa", page = 49 }
+
+[growth]
+name = "Growth"
+source = { book = "fa", page = 49 }
+
+[lash]
+name = "Lash"
+source = { book = "fa", page = 49 }
+
+[slash]
+name = "Slash"
+source = { book = "fa", page = 49 }
+
+[claw]
+name = "Claw"
+source = { book = "fa", page = 50 }
+
+[barrage]
+name = "Barrage"
+source = { book = "fa", page = 50 }
+
+[comet]
+name = "Comet"
+source = { book = "fa", page = 50 }
+
+[evil-eye]
+name = "Evil Eye"
+source = { book = "fa", page = 50 }
+
+[multiply-food]
+name = "Multiply Food"
+source = { book = "fa", page = 50 }
+
+[gravity]
+name = "Gravity"
+source = { book = "fa", page = 50 }
+
+[gravity-well]
+name = "Gravity Well"
+source = { book = "fa", page = 50 }
+
+[alter-ballistics]
+name = "Alter Ballistics"
+source = { book = "fa", page = 51 }
+
+[boil-blood]
+name = "Boil Blood"
+source = { book = "fa", page = 125 }
+
+[corpse-explosion]
+name = "Corpse Explosion"
+source = { book = "fa", page = 126 }
+
+[embolism]
+name = "Embolism"
+source = { book = "fa", page = 126 }
+
+[giger-spit]
+name = "Giger Spit"
+source = { book = "fa", page = 126 }
+
+[ice-veins]
+name = "Ice Veins"
+source = { book = "fa", page = 127 }
+
+[pyrohemetics]
+name = "Pyrohemetics"
+source = { book = "fa", page = 127 }
+
+[rupture]
+name = "Rupture"
+source = { book = "fa", page = 127 }
+
+[clot]
+name = "Clot"
+source = { book = "fa", page = 127 }
+
+[share-damage]
+name = "Share Damage"
+source = { book = "fa", page = 127 }
+
+[somatic-healing]
+name = "Somatic Healing"
+source = { book = "fa", page = 127 }
+
+[sympathetic-reprisal]
+name = "Sympathetic Reprisal"
+source = { book = "fa", page = 128 }
+
+[blood-puppet]
+name = "Blood Puppet"
+source = { book = "fa", page = 128 }
+
+[corpse-spikes]
+name = "Corpse Spikes"
+source = { book = "fa", page = 129 }
+
+[corpse-lash]
+name = "Corpse Lash"
+source = { book = "fa", page = 129 }
+
+[blood-whip]
+name = "Blood Whip"
+source = { book = "fa", page = 129 }
+
+[blood-blade]
+name = "Blood Blade"
+source = { book = "fa", page = 129 }
+
+[viscera-web]
+name = "Viscera Web"
+source = { book = "fa", page = 129 }
