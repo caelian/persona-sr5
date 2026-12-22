@@ -278,6 +278,23 @@ impl Character {
         Some(form)
     }
 
+    /// How often a drake may buy the power.
+    pub fn drake_power_max(&self, power: &DrakePower) -> u8 {
+        if power.per_magic {
+            self.natural(Attribute::Magic)
+        } else {
+            1
+        }
+    }
+
+    /// The Combat Turns a dracoform lasts before each further one costs 2S unresisted
+    /// Drain (HS p.194, CK p.192); `None` = no limit.
+    pub fn shift_turns(&self, rules: &Rules) -> Option<u8> {
+        let powers = self.drake_powers(rules);
+        let limited = powers.iter().all(|(p, _)| !p.unlimited_shift);
+        limited.then(|| self.attribute(rules, Attribute::Magic).saturating_mul(2))
+    }
+
     /// The attacks of a dracoform's powers.
     pub fn drake_attacks<'a>(&self, rules: &'a Rules) -> Vec<Attack<'a>> {
         let strength = self.attribute(rules, Attribute::Strength);
@@ -401,7 +418,7 @@ pub struct Attack<'a> {
 
 pub const MENTOR_SPIRIT: &str = "mentor-spirit";
 
-pub(super) const LATENT_DRACOMORPHOSIS: &str = "latent-dracomorphosis";
+pub const LATENT_DRACOMORPHOSIS: &str = "latent-dracomorphosis";
 
 /// The spirit type a ritual pick names, for rituals learned per spirit type.
 pub fn ritual_spirit<'a>(rules: &Rules, pick: &'a RitualPick) -> Option<&'a String> {

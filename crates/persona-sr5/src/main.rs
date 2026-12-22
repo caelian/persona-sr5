@@ -23,17 +23,19 @@ use gpui_component::{
 };
 use persona_sr5_core::character::{
     ADEPT, Character, ComplexFormPick, Contact, Creation, CreationReport, Formula, Initiative,
-    KnowledgeKind, KnowledgePick, LETTERS, Level, MENTOR_SPIRIT, MYSTIC_ADEPT, Magic, MentorSide,
-    NATURAL, PowerPick, Priorities, Priority, QualityPick, RitualPick, RuleChoices, SkillKey,
-    SkillPick, is_mastery, is_way, mentor_offers_skill, power_allows_skill, ritual_spirit,
+    KnowledgeKind, KnowledgePick, LATENT_DRACOMORPHOSIS, LETTERS, Level, MENTOR_SPIRIT,
+    MYSTIC_ADEPT, Magic, MentorSide, NATURAL, PowerPick, Priorities, Priority, QualityPick,
+    RitualPick, RuleChoices, SkillKey, SkillPick, is_mastery, is_way, mentor_offers_skill,
+    power_allows_skill, ritual_spirit,
 };
 use persona_sr5_core::rules::{
-    AdeptPower, Attribute, AttributeKind, CORE_BOOK, Limit, MatrixAttribute, MentorKind,
-    PowerChoice, Rules, Skill, SkillCategory, SpellCategory, SpellVersion, Test,
+    AdeptPower, Attribute, AttributeKind, CORE_BOOK, DrakeAttack, Limit, MatrixAttribute,
+    MentorKind, PowerChoice, Rules, Skill, SkillCategory, SpellCategory, SpellVersion, Test,
 };
 
 mod attributes;
 mod contacts;
+mod drake;
 mod knowledge;
 mod magic;
 mod overview;
@@ -43,6 +45,7 @@ mod widgets;
 
 use attributes::*;
 use contacts::*;
+use drake::*;
 use knowledge::*;
 use magic::*;
 use overview::*;
@@ -81,6 +84,7 @@ enum Tab {
     Contacts,
     Magic,
     Resonance,
+    Drake,
 }
 
 impl Persona {
@@ -365,6 +369,9 @@ impl Render for Persona {
                 {
                     shown.push(Tab::Resonance);
                 }
+                if character.drake(rules).is_some() {
+                    shown.push(Tab::Drake);
+                }
                 if !shown.contains(&self.tab) {
                     self.tab = Tab::Overview;
                 }
@@ -386,6 +393,7 @@ impl Render for Persona {
                     }
                     Tab::Magic => magic(rules, character, cx).into_any_element(),
                     Tab::Resonance => resonance(rules, character, cx).into_any_element(),
+                    Tab::Drake => drake(rules, character, cx).into_any_element(),
                 };
                 div()
                     .v_flex()
@@ -553,4 +561,15 @@ fn main() {
             open_window(cx, rules, file);
             cx.activate(true);
         });
+}
+
+/// The shipped rules and a point-buy human, for the tabs' tests.
+#[cfg(test)]
+fn rules_and_human() -> (Rules, Character) {
+    let data = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data");
+    let rules = Rules::load(data.as_ref()).unwrap();
+    let c =
+        Character::from_toml("name = \"A\"\nmetatype = \"human\"\ncreation.method = \"point-buy\"")
+            .unwrap();
+    (rules, c)
 }

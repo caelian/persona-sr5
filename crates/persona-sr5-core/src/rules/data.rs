@@ -136,6 +136,23 @@ pub struct DrakePower {
     pub effects: Vec<Effect>,
     pub attack: Option<DrakeAttack>,
     pub movement: Option<Movement>,
+    /// Lifts the limit on how long the dracoform lasts.
+    #[serde(default)]
+    pub unlimited_shift: bool,
+}
+
+impl DrakePower {
+    /// Why a drake of this type can't buy the power.
+    pub fn purchase_problem(&self, kind: &DrakeType) -> Option<String> {
+        let id = &self.id;
+        if kind.powers.contains(id) {
+            Some(format!("the drake type has `{id}` already"))
+        } else if self.karma.is_none() || !self.types.is_empty() && !self.types.contains(&kind.id) {
+            Some(format!("`{id}` is not for this drake type"))
+        } else {
+            None
+        }
+    }
 }
 
 #[derive(Debug, Deserialize)]

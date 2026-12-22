@@ -68,6 +68,7 @@ karma = 9
 [[drake-power]]
 id = "dracoform-mastery"
 karma = 50
+unlimited-shift = true
 
 [[drake-power]]
 id = "dragonspeech"

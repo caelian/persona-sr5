@@ -1739,6 +1739,10 @@ fn dracoform_values() {
         ]
     );
     assert!(human.skill_id_available(&rules, "flight"));
+    assert_eq!(form.shift_turns(&rules), Some(4));
+    let master = powers.replace("flight", "dracoform-mastery");
+    let master = drake("", "magic = 2\n", &format!("{WESTERN}{master}"));
+    assert_eq!(master.shift_turns(&rules), None);
     assert_eq!(
         human.creation_report(&rules).errors,
         ["drake powers: only bought in play"]

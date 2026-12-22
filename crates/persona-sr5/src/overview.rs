@@ -38,12 +38,15 @@ pub(super) fn overview(
             ),
             1,
         )
-        .item("Magic type", magic_type_menu(rules, character, cx), 1)
-        .item(
-            "Creation method",
-            menu("method", method.into(), methods, cx),
-            1,
-        );
+        .item("Magic type", magic_type_menu(rules, character, cx), 1);
+    if let Some(menu) = dracomorphosis_menu(rules, character, cx) {
+        basics = basics.item("Drake", menu, 1);
+    }
+    basics = basics.item(
+        "Creation method",
+        menu("method", method.into(), methods, cx),
+        1,
+    );
     // Point-buy has neither play levels nor priorities.
     if let Some(priorities) = priorities {
         let levels = [Level::Street, Level::Standard, Level::Prime]
@@ -108,6 +111,41 @@ pub(super) fn overview(
     }
     let karma = character.karma(rules);
     let (spent, available) = character.karma_budget(rules);
+    page.child(
+        DescriptionList::new()
+            .columns(2)
+            .item("Metatype Karma", karma.metatype.to_string(), 1)
+            .item("Magic type", karma.magic_type.to_string(), 1)
+            .item("Spells", karma.spells.to_string(), 1)
+            .item("Power Points", karma.power_points.to_string(), 1)
+            .item("Complex forms", karma.complex_forms.to_string(), 1)
+            .item("Attributes", karma.attributes.to_string(), 1)
+            .item("Active skills", karma.active_skills.to_string(), 1)
+            .item("Specializations", karma.specializations.to_string(), 1)
+            .item("Knowledge skills", karma.knowledge.to_string(), 1)
+            .item("Contacts (before free)", karma.contacts.to_string(), 1)
+            .item(
+                "Positive qualities",
+                karma.positive_qualities.to_string(),
+                1,
+            )
+            .item(
+                "Negative qualities",
+                format!("-{}", karma.negative_qualities),
+                1,
+            )
+            .item(
+                "Karma from swapped spells",
+                format!("-{}", karma.swapped_spells),
+                1,
+            )
+            .item("Karma spent", format!("{spent} / {available}"), 2),
+    )
+    .child(stats(rules, character))
+}
+
+/// The derived values and test pools of the character, or of its dracoform.
+pub(super) fn stats(rules: &Rules, character: &Character) -> DescriptionList {
     let d = character.derived(rules);
     let test = |t| {
         let pool = character.test_pool(rules, t);
@@ -174,51 +212,26 @@ pub(super) fn overview(
     {
         stats = stats.item("Adept Drain", test(Test::AdeptDrain), 1);
     }
-    page.child(
-        DescriptionList::new()
-            .columns(2)
-            .item("Metatype Karma", karma.metatype.to_string(), 1)
-            .item("Magic type", karma.magic_type.to_string(), 1)
-            .item("Spells", karma.spells.to_string(), 1)
-            .item("Power Points", karma.power_points.to_string(), 1)
-            .item("Complex forms", karma.complex_forms.to_string(), 1)
-            .item("Attributes", karma.attributes.to_string(), 1)
-            .item("Active skills", karma.active_skills.to_string(), 1)
-            .item("Specializations", karma.specializations.to_string(), 1)
-            .item("Knowledge skills", karma.knowledge.to_string(), 1)
-            .item("Contacts (before free)", karma.contacts.to_string(), 1)
-            .item(
-                "Positive qualities",
-                karma.positive_qualities.to_string(),
-                1,
-            )
-            .item(
-                "Negative qualities",
-                format!("-{}", karma.negative_qualities),
-                1,
-            )
-            .item(
-                "Karma from swapped spells",
-                format!("-{}", karma.swapped_spells),
-                1,
-            )
-            .item("Karma spent", format!("{spent} / {available}"), 2),
-    )
-    .child(
-        stats
-            .item("Lift / carry", format!("{} / {} kg", d.lift, d.carry), 1)
-            .item("Walk / run", format!("{} / {} m", d.walk, d.run), 1)
-            .item("Armor", d.armor.to_string(), 1)
-            .item("Reach", d.reach.to_string(), 1)
-            .item(
-                "Biofeedback filtering",
-                d.biofeedback_filtering.to_string(),
-                1,
-            )
-            .item("Wound modifier", wounds, 1)
-            .item("Notoriety", d.notoriety.to_string(), 1)
-            .item("Situational dice", situational, 3),
-    )
+    let mut armor = d.armor.to_string();
+    if d.hardened_armor > 0 {
+        armor += &format!(" ({} hardened)", d.hardened_armor);
+    }
+    if d.hardened_mystic_armor > 0 {
+        armor += &format!("; {} hardened mystic", d.hardened_mystic_armor);
+    }
+    stats
+        .item("Lift / carry", format!("{} / {} kg", d.lift, d.carry), 1)
+        .item("Walk / run", format!("{} / {} m", d.walk, d.run), 1)
+        .item("Armor", armor, 1)
+        .item("Reach", d.reach.to_string(), 1)
+        .item(
+            "Biofeedback filtering",
+            d.biofeedback_filtering.to_string(),
+            1,
+        )
+        .item("Wound modifier", wounds, 1)
+        .item("Notoriety", d.notoriety.to_string(), 1)
+        .item("Situational dice", situational, 3)
 }
 
 /// One select per rule option; "As written" removes the character's choice.

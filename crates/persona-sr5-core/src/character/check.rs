@@ -520,24 +520,15 @@ impl Character {
                 errors.push(format!("{name}: unknown drake power `{id}`"));
                 continue;
             };
-            let max = if power.per_magic {
-                self.natural(Attribute::Magic)
-            } else {
-                1
-            };
+            let max = self.drake_power_max(power);
             if times == 0 || times > max {
                 errors.push(format!(
                     "{name}: drake power `{id}` {times} times, from 1 to {max}"
                 ));
             }
             // An unknown type is reported on its own.
-            let Some(kind) = kind else { continue };
-            if kind.powers.contains(id) {
-                errors.push(format!("{name}: the drake type has `{id}` already"));
-            } else if power.karma.is_none()
-                || !power.types.is_empty() && !power.types.contains(&kind.id)
-            {
-                errors.push(format!("{name}: `{id}` is not for this drake type"));
+            if let Some(problem) = kind.and_then(|k| power.purchase_problem(k)) {
+                errors.push(format!("{name}: {problem}"));
             }
         }
     }

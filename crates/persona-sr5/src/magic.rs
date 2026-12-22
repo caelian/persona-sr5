@@ -1069,16 +1069,6 @@ fn add_free_skill(c: &mut Character, id: String, rating: u8, free: u8) {
 mod tests {
     use super::*;
 
-    fn rules_and_human() -> (Rules, Character) {
-        let data = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data");
-        let rules = Rules::load(data.as_ref()).unwrap();
-        let c = Character::from_toml(
-            "name = \"A\"\nmetatype = \"human\"\ncreation.method = \"point-buy\"",
-        )
-        .unwrap();
-        (rules, c)
-    }
-
     #[test]
     fn way_and_mentor_edits() {
         let (rules, mut c) = rules_and_human();
@@ -1140,27 +1130,5 @@ mod tests {
         assert_eq!(powers(&c), [free("killing-hands"), free("berserk")]);
         set_tradition(&rules, &mut c, None);
         assert_eq!(powers(&c), [free("killing-hands")]);
-    }
-
-    #[test]
-    fn drake_keeps_magic() {
-        let (rules, mut c) = rules_and_human();
-        let magic = |c: &Character| c.attributes.get(&Attribute::Magic).copied();
-        let drake = QualityPick {
-            id: "drake".into(),
-            drake_type: Some("sea".into()),
-            ..Default::default()
-        };
-        refit(&rules, &mut c, |c| c.qualities.push(drake));
-        assert_eq!(magic(&c), Some(1));
-        let mage = Magic {
-            kind: "magician".into(),
-            ..Default::default()
-        };
-        refit(&rules, &mut c, |c| c.magic = Some(mage));
-        refit(&rules, &mut c, |c| c.magic = None);
-        assert_eq!(magic(&c), Some(1));
-        refit(&rules, &mut c, |c| c.qualities.clear());
-        assert_eq!(magic(&c), None);
     }
 }
