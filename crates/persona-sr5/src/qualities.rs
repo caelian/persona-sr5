@@ -1,5 +1,7 @@
 use super::*;
 
+pub(super) const LIMITS: [Limit; 3] = [Limit::Physical, Limit::Mental, Limit::Social];
+
 /// Karma against the creation maximums, and the positive and negative qualities.
 pub(super) fn qualities(
     rules: &Rules,
@@ -106,7 +108,7 @@ fn row(
                     .text_color(cx.theme().muted_foreground)
                     .child(place),
             ),
-            None => row.children(choices(character, i, quality, cx)),
+            None => row.children(choices(rules, character, i, quality, cx)),
         };
     }
     row.child(remove_button(
@@ -116,8 +118,9 @@ fn row(
     ))
 }
 
-/// The pick's rating, karma parts and detail.
+/// The pick's rating, karma parts, typed choice and detail.
 fn choices(
+    rules: &Rules,
     character: &Character,
     i: usize,
     quality: &Quality,
@@ -127,7 +130,34 @@ fn choices(
     let repeatable = quality.repeatable;
     let mut choices = Vec::new();
     let max = u8::try_from(quality.ratings.len()).unwrap_or(u8::MAX);
-    if max > 0 && !chooses_limit(&quality.effects) {
+    if chooses_limit(&quality.effects) {
+        // The levels per limit make up the rating, 1 at least.
+        let total = limit_levels(pick);
+        for limit in LIMITS {
+            let level = pick.limits.get(&limit).copied().unwrap_or(0);
+            let others = total - level;
+            let levels = stepper(
+                format!("quality-{i}-{limit:?}"),
+                level,
+                u8::from(others == 0)..=max.saturating_sub(others),
+                cx,
+                move |c, level| {
+                    edit_at(c, i, repeatable, |p| {
+                        set_or_remove(&mut p.limits, limit, level);
+                        p.rating = Some(limit_levels(p));
+                    })
+                },
+            );
+            choices.push(
+                div()
+                    .h_flex()
+                    .gap_1()
+                    .child(format!("{limit:?}"))
+                    .child(levels)
+                    .into_any_element(),
+            );
+        }
+    } else if max > 0 {
         let rating = stepper(
             format!("quality-{i}-rating"),
             pick.rating.unwrap_or(0),
@@ -162,6 +192,21 @@ fn choices(
             },
         ));
     }
+    if !chooses_limit(&quality.effects)
+        && let Some(picks) = typed_picks(rules, character, quality, pick)
+    {
+        let options = picks
+            .into_iter()
+            .map(|p| (chosen(rules, &p).unwrap_or_default(), p))
+            .collect();
+        choices.push(select(
+            format!("quality-{i}-choice"),
+            chosen(rules, pick).unwrap_or("None".into()),
+            options,
+            cx,
+            move |_, c, option| edit_at(c, i, repeatable, |p| *p = option),
+        ));
+    }
     // The detail of a chosen skill is the exotic skill's name.
     if !chooses_skill(&quality.effects) {
         let none: MenuAction = Rc::new(move |this, _, cx| {
@@ -178,6 +223,13 @@ fn choices(
         ));
     }
     choices
+}
+
+/// The pick's levels over all limits; a file may hold more than a `u8` adds up to.
+fn limit_levels(pick: &QualityPick) -> u8 {
+    pick.limits
+        .values()
+        .fold(0, |sum, n| sum.saturating_add(*n))
 }
 
 /// Whether the pick can't be listed beside the others; `i` is its own place.
@@ -213,16 +265,124 @@ fn remove(rules: &Rules, c: &mut Character, i: usize) {
     }
 }
 
-/// Whether a pick has to name something this tab can't set yet.
-/// shortcut: such qualities are not offered, until the tab has menus for them.
-fn needs_choice(quality: &Quality) -> bool {
+/// The pick's typed choice, by name; of several limits the first.
+fn chosen(rules: &Rules, pick: &QualityPick) -> Option<String> {
+    let name = |category: &str, id: &Option<String>| {
+        let id = id.as_ref()?;
+        Some(display_name(rules, category, id))
+    };
+    let skill = pick.skill.as_ref();
+    pick.attribute
+        .map(|a| format!("{a:?}"))
+        .or_else(|| pick.limits.keys().next().map(|l| format!("{l:?}")))
+        .or_else(|| skill.map(|id| skill_label(rules, id, &pick.detail)))
+        .or_else(|| pick.knowledge.clone())
+        .or_else(|| name("skill-groups", &pick.group))
+        .or_else(|| name("matrix-actions", &pick.matrix_action))
+        .or_else(|| name("spirits", &pick.spirit))
+}
+
+/// `base` once per value the quality's typed choice may have for the character;
+/// `None` for a quality without one.
+fn typed_picks(
+    rules: &Rules,
+    character: &Character,
+    quality: &Quality,
+    base: &QualityPick,
+) -> Option<Vec<QualityPick>> {
     let effects = &quality.effects;
-    effects.iter().any(|e| matches!(e, Effect::Choose { .. }))
-        || chooses_skill(effects)
-        || chooses_group(effects)
-        || chooses_limit(effects)
-        || chooses_matrix_action(effects)
-        || chooses_spirit(effects)
+    let base = || base.clone();
+    let allowed = |category: &str, id: &str| allowed(rules, character, category, id);
+    let attributes = effects.iter().find_map(|e| match e {
+        Effect::Choose { attribute, .. } => Some(attribute),
+        _ => None,
+    });
+    let picks = if let Some(attributes) = attributes {
+        attributes
+            .iter()
+            .filter(|a| character.attributes.contains_key(a))
+            .map(|&a| QualityPick {
+                attribute: Some(a),
+                ..base()
+            })
+            .collect()
+    } else if chooses_limit(effects) {
+        LIMITS
+            .map(|limit| QualityPick {
+                rating: Some(1),
+                limits: BTreeMap::from([(limit, 1)]),
+                ..base()
+            })
+            .to_vec()
+    } else if chooses_skill(effects) {
+        let active = skill_options(rules, character, |s| character.skill_available(rules, s))
+            .into_iter()
+            .map(|(skill, detail)| QualityPick {
+                skill: Some(skill),
+                knowledge: None,
+                detail,
+                ..base()
+            });
+        let known = character.knowledge.iter();
+        // A native language has no rating to change.
+        let known = known.filter(|k| !k.native && !k.name.trim().is_empty());
+        let known = known.map(|k| QualityPick {
+            skill: None,
+            knowledge: Some(k.name.clone()),
+            detail: None,
+            ..base()
+        });
+        let min = quality.skill_min.unwrap_or(0);
+        active
+            .chain(known)
+            .filter(|p| {
+                p.skill_key()
+                    .is_some_and(|key| character.rating_of(rules, key) >= min)
+            })
+            .collect()
+    } else if chooses_group(effects) {
+        // Core p.81 / GRW p.92: never a group the character could not use anyway.
+        let usable = |s: &Skill| character.meets_requires(rules, s.requires.as_ref());
+        rules
+            .skill_groups
+            .iter()
+            .filter(|g| allowed("skill-groups", &g.id) && rules.members(&g.id).all(usable))
+            .map(|g| QualityPick {
+                group: Some(g.id.clone()),
+                ..base()
+            })
+            .collect()
+    } else if chooses_matrix_action(effects) {
+        // Only actions with a test the character can take.
+        let usable = |test: &MatrixTest| character.attributes.contains_key(&test.attribute);
+        rules
+            .matrix_actions
+            .iter()
+            .filter(|a| allowed("matrix-actions", &a.id) && a.test.as_ref().is_some_and(usable))
+            .map(|a| QualityPick {
+                matrix_action: Some(a.id.clone()),
+                ..base()
+            })
+            .collect()
+    } else if chooses_spirit(effects) {
+        // Ruling (user): Spirit Affinity and Spirit Bane only on different types.
+        let taken = |id: &String| {
+            let mut others = character.qualities.iter().filter(|p| p.id != quality.id);
+            others.any(|p| p.spirit.as_ref() == Some(id))
+        };
+        rules
+            .spirits
+            .iter()
+            .filter(|s| allowed("spirits", &s.id) && !taken(&s.id))
+            .map(|s| QualityPick {
+                spirit: Some(s.id.clone()),
+                ..base()
+            })
+            .collect()
+    } else {
+        return None;
+    };
+    Some(picks)
 }
 
 /// Told apart by the detail alone, so adding one asks for it.
@@ -259,56 +419,73 @@ fn new_pick(character: &Character, quality: &Quality) -> Option<QualityPick> {
         .find(|p| asks_detail(quality) || !clashes(character, None, p, quality.repeatable))
 }
 
-/// The qualities of the kind the character may add here, by name.
+/// The qualities of the kind the character may add here, by name, each with a pick
+/// per value of its typed choice.
 fn offered<'a>(
     rules: &'a Rules,
     character: &Character,
     kind: QualityKind,
-) -> Vec<(String, &'a Quality, QualityPick)> {
+) -> Vec<(String, &'a Quality, Vec<QualityPick>)> {
     let mut offered: Vec<_> = rules
         .qualities
         .iter()
-        .filter(|q| q.kind == kind && picked_on(rules, q).is_none() && !needs_choice(q))
+        .filter(|q| q.kind == kind && picked_on(rules, q).is_none())
         // Without a price it can only be granted.
         .filter(|q| q.karma.is_some() || !q.ratings.is_empty() || !q.karma_parts.is_empty())
         .filter(|q| allowed(rules, character, "qualities", &q.id))
         .filter_map(|q| Some((q, new_pick(character, q)?)))
         .filter(|(q, pick)| character.meets_quality(rules, q, pick))
-        .map(|(q, pick)| (display_name(rules, "qualities", &q.id), q, pick))
+        .map(|(q, pick)| {
+            let picks = typed_picks(rules, character, q, &pick).unwrap_or(vec![pick]);
+            (display_name(rules, "qualities", &q.id), q, picks)
+        })
+        .filter(|(.., picks)| !picks.is_empty())
         .collect();
     offered.sort_by_key(|(name, ..)| name.to_lowercase());
     offered
 }
 
-/// The "Add" menu, mastery qualities in a submenu.
+/// The "Add" menu, typed choices and mastery qualities in submenus.
 fn offers(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Node> {
     let (mut nodes, mut masteries) = (Vec::new(), Vec::new());
-    for (name, quality, pick) in offered(rules, character, kind) {
+    for (name, quality, picks) in offered(rules, character, kind) {
         let fixed = quality.karma.is_some();
         let from = if fixed { "" } else { "from " };
-        let karma = character.quality_karma(quality, &pick);
+        let karma = character.quality_karma(quality, &picks[0]);
         let label = format!("{name} ({from}{karma} Karma)");
-        let action: MenuAction = if asks_detail(quality) {
-            ask_action(name, move |c, text| {
-                let detail = Some(text);
-                add(
-                    c,
-                    QualityPick {
-                        detail,
-                        ..pick.clone()
-                    },
-                    true,
-                )
-            })
+        let repeatable = quality.repeatable;
+        let action = |pick: &QualityPick| -> MenuAction {
+            let pick = pick.clone();
+            if asks_detail(quality) {
+                ask_action(name.clone(), move |c, text| {
+                    let detail = Some(text);
+                    add(
+                        c,
+                        QualityPick {
+                            detail,
+                            ..pick.clone()
+                        },
+                        repeatable,
+                    )
+                })
+            } else {
+                Rc::new(move |this, _, cx| this.edit(cx, |c| add(c, pick.clone(), repeatable)))
+            }
+        };
+        let choices: Vec<_> = picks
+            .iter()
+            .filter_map(|p| Some(Node::Item(chosen(rules, p)?, action(p))))
+            .collect();
+        let node = if choices.is_empty() {
+            Node::Item(label, action(&picks[0]))
         } else {
-            let repeatable = quality.repeatable;
-            Rc::new(move |this, _, cx| this.edit(cx, |c| add(c, pick.clone(), repeatable)))
+            Node::Sub(label, choices)
         };
         let list = match quality.mastery {
             Some(_) => &mut masteries,
             None => &mut nodes,
         };
-        list.push(Node::Item(label, action));
+        list.push(node);
     }
     if !masteries.is_empty() {
         nodes.push(Node::Sub("Mastery qualities".into(), masteries));
@@ -327,10 +504,15 @@ mod tests {
     use super::*;
 
     fn offer(rules: &Rules, c: &Character, id: &str) -> Option<QualityPick> {
+        picks(rules, c, id).into_iter().next()
+    }
+
+    fn picks(rules: &Rules, c: &Character, id: &str) -> Vec<QualityPick> {
         [QualityKind::Positive, QualityKind::Negative]
             .into_iter()
             .flat_map(|kind| offered(rules, c, kind))
-            .find_map(|(_, q, pick)| (q.id == id).then_some(pick))
+            .find_map(|(_, q, picks)| (q.id == id).then_some(picks))
+            .unwrap_or_default()
     }
 
     #[test]
@@ -342,6 +524,8 @@ mod tests {
             .filter(|b| b.id != CORE_BOOK && b.translation_of.is_none())
             .map(|b| b.id.clone())
             .collect();
+        human.attributes = NATURAL.map(|a| (a, 3)).into();
+        rate_skills(&mut human);
         let mut mage = human.clone();
         set_magic_type(&rules, &mut mage, Some("magician".into()));
         for c in [human, mage] {
@@ -349,13 +533,80 @@ mod tests {
             for kind in [QualityKind::Positive, QualityKind::Negative] {
                 let offered = offered(&rules, &c, kind);
                 assert!(!offered.is_empty());
-                for (_, quality, pick) in offered {
-                    let mut c = c.clone();
-                    add(&mut c, pick, quality.repeatable);
-                    assert_eq!(c.check(&rules), before);
+                for (_, quality, picks) in offered {
+                    for pick in picks {
+                        let mut c = c.clone();
+                        add(&mut c, pick, quality.repeatable);
+                        assert_eq!(c.check(&rules), before);
+                    }
                 }
             }
         }
+    }
+
+    /// An exotic skill and a knowledge skill to choose, both rated 4.
+    fn rate_skills(c: &mut Character) {
+        c.skills.push(SkillPick {
+            id: "exotic-melee-weapon".into(),
+            detail: Some("Monofilament whip".into()),
+            rating: 4,
+            ..Default::default()
+        });
+        c.knowledge.push(KnowledgePick {
+            name: "Law".into(),
+            kind: KnowledgeKind::Academic,
+            rating: Some(4),
+            points: 0,
+            native: false,
+        });
+    }
+
+    #[test]
+    fn typed_choices() {
+        let (rules, mut c) = rules_and_human();
+        c.attributes = NATURAL.map(|a| (a, 3)).into();
+        let count = |c: &Character, id: &str| picks(&rules, c, id).len();
+        // The eight attributes of a mundane; no skill is rated 4 yet.
+        assert_eq!(count(&c, "exceptional-attribute"), 8);
+        assert_eq!(count(&c, "loss-of-confidence"), 0);
+        rate_skills(&mut c);
+        let names: Vec<_> = picks(&rules, &c, "loss-of-confidence")
+            .iter()
+            .filter_map(|p| chosen(&rules, p))
+            .collect();
+        assert_eq!(names, ["Exotic Melee Weapon (Monofilament whip)", "Law"]);
+        // Neither a group nor a Matrix action the character can't use.
+        let has = |c: &Character, id: &str, value: &str| {
+            let picks = picks(&rules, c, id);
+            picks.iter().any(|p| {
+                [&p.group, &p.matrix_action, &p.spirit].contains(&&Some(value.to_string()))
+            })
+        };
+        assert!(has(&c, "incompetent", "firearms"));
+        assert!(!has(&c, "incompetent", "sorcery"));
+        assert!(has(&c, "codeslinger", "hide"));
+        assert!(!has(&c, "codeslinger", "grid-hop"));
+        // Spirit Bane leaves out the type of Spirit Affinity.
+        set_magic_type(&rules, &mut c, Some("magician".into()));
+        assert!(has(&c, "spirit-bane", "air"));
+        let affinity = offer(&rules, &c, "spirit-affinity").unwrap();
+        assert_eq!(affinity.spirit.as_deref(), Some("air"));
+        add(&mut c, affinity, false);
+        assert!(!has(&c, "spirit-bane", "air"));
+        // Another choice replaces the exotic skill with its detail.
+        let exotic = offer(&rules, &c, "loss-of-confidence").unwrap();
+        let quality = rules.qualities.iter().find(|q| q.id == exotic.id).unwrap();
+        let options = typed_picks(&rules, &c, quality, &exotic).unwrap();
+        let law = options.last().unwrap();
+        assert_eq!((&law.skill, &law.detail), (&None, &None));
+        assert_eq!(law.knowledge.as_deref(), Some("Law"));
+        // Indomitable starts with one level.
+        let limits: Vec<_> = picks(&rules, &c, "indomitable");
+        assert_eq!(limits.len(), 3);
+        assert_eq!(limits[1].limits, BTreeMap::from([(Limit::Mental, 1)]));
+        let mut broken = limits[1].clone();
+        broken.limits = LIMITS.map(|l| (l, 200)).into();
+        assert_eq!(limit_levels(&broken), 255);
     }
 
     #[test]

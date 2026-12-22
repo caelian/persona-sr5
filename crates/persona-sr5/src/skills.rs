@@ -289,6 +289,43 @@ fn skill_row(
     row
 }
 
+/// A skill's name, with the exotic skill's detail.
+pub(super) fn skill_label(rules: &Rules, id: &str, detail: &Option<String>) -> String {
+    let name = display_name(rules, "skills", id);
+    match detail {
+        Some(d) => format!("{name} ({d})"),
+        None => name,
+    }
+}
+
+/// The skills in the allowed books that `fits` accepts, as id and detail.
+/// Ruling (user): an exotic skill is chosen from the character's picks of it, so
+/// its detail matches exactly.
+pub(super) fn skill_options(
+    rules: &Rules,
+    character: &Character,
+    fits: impl Fn(&Skill) -> bool,
+) -> Vec<(String, Option<String>)> {
+    rules
+        .skills
+        .iter()
+        .filter(|s| fits(s) && allowed(rules, character, "skills", &s.id))
+        .flat_map(|s| {
+            let details: Vec<_> = if s.specific {
+                character
+                    .skills
+                    .iter()
+                    .filter(|p| p.id == s.id && p.detail.is_some())
+                    .map(|p| p.detail.clone())
+                    .collect()
+            } else {
+                vec![None]
+            };
+            details.into_iter().map(|detail| (s.id.clone(), detail))
+        })
+        .collect()
+}
+
 /// Edits the skill's pick, creating it at the group rating `floor`. Clamps points
 /// to what the rating and specializations allow, and drops a pick that no longer
 /// adds anything to its group.

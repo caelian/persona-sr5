@@ -30,9 +30,9 @@ use persona_sr5_core::character::{
 };
 use persona_sr5_core::rules::{
     AdeptPower, Attribute, AttributeKind, CORE_BOOK, DrakeAttack, Effect, Limit, MatrixAttribute,
-    MentorKind, PowerChoice, Quality, QualityKind, Rules, Skill, SkillCategory, SpellCategory,
-    SpellVersion, Test, chooses_group, chooses_limit, chooses_matrix_action, chooses_skill,
-    chooses_spirit,
+    MatrixTest, MentorKind, PowerChoice, Quality, QualityKind, Rules, Skill, SkillCategory,
+    SpellCategory, SpellVersion, Test, chooses_group, chooses_limit, chooses_matrix_action,
+    chooses_skill, chooses_spirit,
 };
 
 mod attributes;

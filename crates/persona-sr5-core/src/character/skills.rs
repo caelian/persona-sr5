@@ -146,7 +146,7 @@ impl Character {
     }
 
     /// A native language has no rating and counts as 0.
-    pub(super) fn rating_of(&self, rules: &Rules, key: SkillKey) -> u8 {
+    pub fn rating_of(&self, rules: &Rules, key: SkillKey) -> u8 {
         match key {
             SkillKey::Active(id, detail) => self.skill_rating(rules, id, detail),
             SkillKey::Knowledge(name) => self

@@ -566,14 +566,10 @@ fn power_node(
                 ..base.clone()
             })
         }
-        Some(PowerChoice::Limit) => {
-            enum_choices(&[Limit::Physical, Limit::Mental, Limit::Social], |l| {
-                PowerPick {
-                    limit: Some(l),
-                    ..base.clone()
-                }
-            })
-        }
+        Some(PowerChoice::Limit) => enum_choices(&LIMITS, |l| PowerPick {
+            limit: Some(l),
+            ..base.clone()
+        }),
         Some(PowerChoice::Element) => rules
             .elements
             .iter()
@@ -586,34 +582,20 @@ fn power_node(
                 (name("elements", &e.id), pick)
             })
             .collect(),
-        // Ruling (user): an exotic skill is chosen from the character's
-        // picks of it, so its detail matches exactly.
-        Some(PowerChoice::Skill) => rules
-            .skills
-            .iter()
-            .filter(|s| power_allows_skill(power, s) && allowed(rules, character, "skills", &s.id))
-            .flat_map(|s| {
-                let details: Vec<_> = if s.specific {
-                    character
-                        .skills
-                        .iter()
-                        .filter(|p| p.id == s.id && p.detail.is_some())
-                        .map(|p| p.detail.clone())
-                        .collect()
-                } else {
-                    vec![None]
-                };
-                details.into_iter().map(|detail| {
-                    let label = skill_label(rules, &s.id, &detail);
+        Some(PowerChoice::Skill) => {
+            skill_options(rules, character, |s| power_allows_skill(power, s))
+                .into_iter()
+                .map(|(skill, detail)| {
+                    let label = skill_label(rules, &skill, &detail);
                     let pick = PowerPick {
-                        skill: Some(s.id.clone()),
+                        skill: Some(skill),
                         detail,
                         ..base.clone()
                     };
                     (label, pick)
                 })
-            })
-            .collect(),
+                .collect()
+        }
         Some(PowerChoice::Detail) => {
             let title = format!("Add {label}");
             let ask: MenuAction = Rc::new(move |_, window, cx| {
@@ -645,15 +627,6 @@ fn enum_choices<T: Copy + std::fmt::Debug>(
         .iter()
         .map(|&v| (format!("{v:?}"), pick(v)))
         .collect()
-}
-
-/// A skill's name, with the exotic skill's detail.
-fn skill_label(rules: &Rules, id: &str, detail: &Option<String>) -> String {
-    let name = display_name(rules, "skills", id);
-    match detail {
-        Some(d) => format!("{name} ({d})"),
-        None => name,
-    }
 }
 
 /// Adds the power pick unless one it clashes with is listed.

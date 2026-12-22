@@ -81,9 +81,7 @@ pub(super) fn knowledge(
             cx,
             move |this, cx| {
                 this.knowledge_names.remove(i);
-                this.edit(cx, |c| {
-                    c.knowledge.remove(i);
-                })
+                this.edit(cx, |c| remove_knowledge(c, i))
             },
         )));
     }
@@ -122,7 +120,16 @@ fn edit_knowledge(character: &mut Character, i: usize, change: impl FnOnce(&mut 
     }
 }
 
-/// Qualities naming the knowledge skill follow the rename.
+/// Removes the knowledge skill and the qualities naming it.
+fn remove_knowledge(c: &mut Character, i: usize) {
+    let name = c.knowledge.remove(i).name;
+    if !c.knowledge.iter().any(|k| k.name == name) {
+        c.qualities.retain(|q| q.knowledge.as_ref() != Some(&name));
+    }
+}
+
+/// Qualities naming the knowledge skill follow the rename, unless another skill
+/// still has the name: typing "Law enforcement" passes "Law".
 pub(super) const KNOWLEDGE_NAME: RowList = (
     |p| &p.knowledge_names,
     |c, i, value| {
@@ -130,10 +137,50 @@ pub(super) const KNOWLEDGE_NAME: RowList = (
             return;
         };
         let old = std::mem::replace(&mut k.name, value);
+        let name = k.name.clone();
+        if c.knowledge.iter().any(|k| k.name == old) {
+            return;
+        }
         for q in &mut c.qualities {
             if q.knowledge.as_ref() == Some(&old) {
-                q.knowledge = Some(k.name.clone());
+                q.knowledge = Some(name.clone());
             }
         }
     },
 );
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn qualities_follow_knowledge() {
+        let (_, mut c) = rules_and_human();
+        for name in ["Law", ""] {
+            c.knowledge.push(KnowledgePick {
+                name: name.into(),
+                kind: KnowledgeKind::Academic,
+                rating: Some(4),
+                points: 0,
+                native: false,
+            });
+        }
+        c.qualities.push(QualityPick {
+            id: "aptitude".into(),
+            knowledge: Some("Law".into()),
+            ..Default::default()
+        });
+        let (_, rename) = KNOWLEDGE_NAME;
+        let named = |c: &Character| c.qualities[0].knowledge.clone().unwrap();
+        // Another skill passing through the name does not take the quality along.
+        rename(&mut c, 1, "Law".into());
+        rename(&mut c, 1, "Law enforcement".into());
+        assert_eq!(named(&c), "Law");
+        rename(&mut c, 0, "UCAS law".into());
+        assert_eq!(named(&c), "UCAS law");
+        remove_knowledge(&mut c, 1);
+        assert_eq!(named(&c), "UCAS law");
+        remove_knowledge(&mut c, 0);
+        assert!(c.qualities.is_empty());
+    }
+}
