@@ -436,6 +436,8 @@ pub(super) fn menu(
 pub(super) enum Node {
     Item(String, MenuAction),
     Sub(String, Vec<Node>),
+    /// Shown greyed out.
+    Disabled(String),
 }
 
 /// Button with a dropdown whose items may open submenus.
@@ -474,6 +476,7 @@ fn fill_menu(
                     }),
                 )
             }
+            Node::Disabled(label) => menu.item(PopupMenuItem::new(label.clone()).disabled(true)),
             Node::Sub(label, children) => {
                 let (children, entity) = (children.clone(), entity.clone());
                 menu.submenu(label.clone(), window, cx, move |m, window, cx| {

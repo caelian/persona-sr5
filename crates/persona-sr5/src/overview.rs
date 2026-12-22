@@ -70,7 +70,7 @@ pub(super) fn overview(
         );
         basics = basics
             .child(field("Play level", narrow(level), cx))
-            .child(heading("Priorities", cx).mt_4())
+            .child(priorities_head(rules, character, priorities, cx))
             .children(
                 PRIORITY_COLUMNS
                     .map(|column| priority_row(rules, character, priorities, column, cx)),
@@ -91,11 +91,14 @@ pub(super) fn checked_stats(rules: &Rules, character: &Character, cx: &App) -> D
         .child(HIDDEN_BY_ERRORS)
 }
 
+/// What a priority letter gives the character, or why it is not available.
+type Gives = Result<String, String>;
+
 /// A priority column's title, its letter, and what a letter gives the character.
 type PriorityColumn = (
     &'static str,
     PriorityField,
-    fn(&Rules, &Character, &PriorityRow) -> String,
+    fn(&Rules, &Character, &PriorityRow) -> Gives,
 );
 
 const PRIORITY_COLUMNS: [PriorityColumn; 5] = [
@@ -103,7 +106,7 @@ const PRIORITY_COLUMNS: [PriorityColumn; 5] = [
     (
         "Attributes",
         |p| &mut p.attributes,
-        |_, _, row| counted(row.attribute_points, "point"),
+        |_, _, row| Ok(counted(row.attribute_points, "point")),
     ),
     ("Magic", |p| &mut p.magic, magic_gives),
     (
@@ -111,18 +114,44 @@ const PRIORITY_COLUMNS: [PriorityColumn; 5] = [
         |p| &mut p.skills,
         |_, _, row| {
             let groups = counted(row.skill_group_points, "group point");
-            format!("{}, {groups}", counted(row.skill_points, "skill point"))
+            Ok(format!(
+                "{}, {groups}",
+                counted(row.skill_points, "skill point")
+            ))
         },
     ),
     // shortcut: the priority table has no nuyen yet, show it once stage 9 (gear) adds it.
     (
         "Resources",
         |p| &mut p.resources,
-        |_, _, _| "Nuyen follows with gear".into(),
+        |_, _, _| Ok("Nuyen follows with gear".into()),
     ),
 ];
 
-/// A column's letter menu and what the chosen letter gives; the menu says it for each letter.
+/// The title and, under Sum to Ten, the points the letters cost.
+fn priorities_head(rules: &Rules, character: &Character, priorities: Priorities, cx: &App) -> Div {
+    let head = div()
+        .h_flex()
+        .mt_4()
+        .gap_2p5()
+        .child(heading("Priorities", cx));
+    if !matches!(character.creation, Creation::SumToTen { .. }) {
+        return head;
+    }
+    let (spent, total) = (
+        priorities.sum_to_ten(rules),
+        rules.creation.sum_to_ten_total,
+    );
+    let mut sum = note(format!("{spent} of {total} points spent"), cx);
+    if spent > total {
+        sum = sum.text_color(cx.theme().danger);
+    }
+    head.child(sum)
+}
+
+/// A column's letter menu and what the chosen letter gives. The menu says it for each
+/// letter, greys out those not available, and names the column a letter is swapped with or,
+/// under Sum to Ten, its cost and the new total.
 fn priority_row(
     rules: &Rules,
     character: &Character,
@@ -130,43 +159,78 @@ fn priority_row(
     (label, letter_of, gives): PriorityColumn,
     cx: &mut Context<Persona>,
 ) -> Div {
-    let gives = |letter: Priority| {
-        let row = rules.priority.get(&letter);
-        row.map_or(String::new(), |row| gives(rules, character, row))
+    let at = |gives: fn(&Rules, &Character, &PriorityRow) -> Gives, letter: Priority| {
+        gives(rules, character, &rules.priority[&letter])
     };
     let current = *letter_of(&mut priorities);
+    let swaps = matches!(character.creation, Creation::Priority { .. });
     let letters = LETTERS
         .map(|letter| {
+            let mut text = match at(gives, letter) {
+                Ok(text) => format!("{letter:?}: {text}"),
+                Err(problem) => return Node::Disabled(format!("{letter:?}: {problem}")),
+            };
+            if letter != current
+                && swaps
+                && let Some((other, _, other_gives)) = column_with(priorities, letter)
+            {
+                text += &format!(" (swaps with {other}");
+                if let Err(problem) = at(other_gives, current) {
+                    text += &format!(", {current:?}: {problem}");
+                }
+                text += ")";
+            }
+            if !swaps {
+                let mut changed = priorities;
+                *letter_of(&mut changed) = letter;
+                let cost = rules.priority[&letter].sum_to_ten_cost;
+                let sum = changed.sum_to_ten(rules);
+                let total = rules.creation.sum_to_ten_total;
+                text += &format!(" (costs {cost}, total {sum} of {total})");
+            }
             let action = rules_action(move |r, c| set_priority(r, c, letter_of, letter));
-            (format!("{letter:?}: {}", gives(letter)), action)
+            Node::Item(text, action)
         })
         .to_vec();
+    let given = match at(gives, current) {
+        Ok(text) => div().child(text),
+        Err(problem) => {
+            let fitting: Vec<_> = LETTERS
+                .into_iter()
+                .filter(|&letter| at(gives, letter).is_ok())
+                .map(|letter| format!("{letter:?}"))
+                .collect();
+            div()
+                .text_color(cx.theme().danger)
+                .child(format!("{problem}, pick {}", fitting.join(" or ")))
+        }
+    };
     let id = format!("priority-{label}");
     let choice = div()
         .h_flex()
         .gap_3()
-        .child(cell(52.0).child(menu(id, format!("{current:?}"), letters, cx)))
-        .child(div().flex_1().min_w_0().child(gives(current)));
+        .child(cell(52.0).child(tree_menu(id, format!("{current:?}"), letters, cx)))
+        .child(given.flex_1().min_w_0());
     field(label, choice, cx)
 }
 
-fn metatype_gives(rules: &Rules, character: &Character, row: &PriorityRow) -> String {
+fn metatype_gives(rules: &Rules, character: &Character, row: &PriorityRow) -> Gives {
     let id = &character.metatype;
     let metatype = display_name(rules, "metatypes", id);
     match row.special_attribute_points.get(id) {
-        Some(&points) => format!("{metatype}, {}", counted(points, "special point")),
-        None => format!("Not available for {metatype}"),
+        Some(&points) => Ok(format!("{metatype}, {}", counted(points, "special point"))),
+        None => Err(format!("Not available for {metatype}")),
     }
 }
 
-fn magic_gives(rules: &Rules, character: &Character, row: &PriorityRow) -> String {
+fn magic_gives(rules: &Rules, character: &Character, row: &PriorityRow) -> Gives {
     let Some(magic) = &character.magic else {
-        return "Nothing without a magic type".into();
+        return Ok("Nothing without a magic type".into());
     };
     let kind = rules.magic_types.iter().find(|t| t.id == magic.kind);
     let (Some(kind), Some(option)) = (kind, row.magic.get(&magic.kind)) else {
         let name = display_name(rules, "magic-types", &magic.kind);
-        return format!("Not available for {name}");
+        return Err(format!("Not available for {name}"));
     };
     let mut gives = vec![format!("{:?} {}", kind.attribute, option.rating)];
     for (choice, noun) in [
@@ -186,7 +250,7 @@ fn magic_gives(rules: &Rules, character: &Character, row: &PriorityRow) -> Strin
             gives.push(counted(count, noun));
         }
     }
-    gives.join(", ")
+    Ok(gives.join(", "))
 }
 
 pub(super) fn counted(count: u16, noun: &str) -> String {
@@ -369,7 +433,16 @@ pub(super) fn set_method(rules: &Rules, c: &mut Character, method: &str) {
     });
 }
 
-/// A new magic letter brings a new magic option, whose free skills are chosen anew.
+/// The column that has the letter.
+fn column_with(mut priorities: Priorities, letter: Priority) -> Option<PriorityColumn> {
+    PRIORITY_COLUMNS
+        .into_iter()
+        .find(|(_, letter_of, _)| *letter_of(&mut priorities) == letter)
+}
+
+/// The Priority method uses each letter once, so the column that had the letter takes
+/// the old one. A new magic letter brings a new magic option, whose free skills are
+/// chosen anew.
 pub(super) fn set_priority(
     rules: &Rules,
     c: &mut Character,
@@ -379,11 +452,16 @@ pub(super) fn set_priority(
     if matches!(c.creation, Creation::PointBuy { .. }) {
         return;
     }
+    let swaps = matches!(c.creation, Creation::Priority { .. });
     refit(rules, c, |c| {
         let (_, Some(p)) = creation_parts(&mut c.creation) else {
             return;
         };
         let magic = p.magic;
+        let old = *field(p);
+        if swaps && let Some((_, other, _)) = column_with(*p, letter) {
+            *other(p) = old;
+        }
         *field(p) = letter;
         if p.magic != magic
             && let Some(m) = &mut c.magic
@@ -401,7 +479,9 @@ mod tests {
     fn letters_say_what_they_give() {
         let (rules, mut c) = rules_and_human();
         let gives = |c: &Character, letter: Priority| {
-            PRIORITY_COLUMNS.map(|(_, _, gives)| gives(&rules, c, &rules.priority[&letter]))
+            PRIORITY_COLUMNS.map(|(_, _, gives)| {
+                gives(&rules, c, &rules.priority[&letter]).unwrap_or_else(|problem| problem)
+            })
         };
         let [metatype, attributes, magic, skills, _] = gives(&c, Priority::A);
         assert_eq!(metatype, "Human, 9 special points");
@@ -433,5 +513,38 @@ mod tests {
             });
             assert_eq!(gives(&c, letter)[2], expected);
         }
+    }
+
+    #[test]
+    fn a_priority_letter_swaps_columns() {
+        let (rules, mut c) = rules_and_human();
+        let mut letters = Priorities {
+            metatype: Priority::D,
+            attributes: Priority::A,
+            magic: Priority::E,
+            skills: Priority::B,
+            resources: Priority::C,
+        };
+        let creation = |priorities| Creation::Priority {
+            level: None,
+            priorities,
+        };
+        c.creation = creation(letters);
+        set_priority(&rules, &mut c, |p| &mut p.metatype, Priority::B);
+        (letters.metatype, letters.skills) = (Priority::B, Priority::D);
+        assert_eq!(c.creation, creation(letters));
+        // The same letter again changes nothing.
+        set_priority(&rules, &mut c, |p| &mut p.metatype, Priority::B);
+        assert_eq!(c.creation, creation(letters));
+
+        // Sum to Ten may repeat letters.
+        let creation = |priorities| Creation::SumToTen {
+            level: None,
+            priorities,
+        };
+        c.creation = creation(letters);
+        set_priority(&rules, &mut c, |p| &mut p.magic, Priority::B);
+        letters.magic = Priority::B;
+        assert_eq!(c.creation, creation(letters));
     }
 }

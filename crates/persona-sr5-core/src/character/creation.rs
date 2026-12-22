@@ -20,7 +20,7 @@ impl Character {
         if let Creation::Priority { priorities: p, .. } | Creation::SumToTen { priorities: p, .. } =
             &self.creation
         {
-            let letters = [p.metatype, p.attributes, p.magic, p.skills, p.resources];
+            let letters = p.letters();
             if matches!(self.creation, Creation::Priority { .. }) {
                 // Core p.65 / GRW p.66.
                 let mut seen = BTreeSet::new();
@@ -29,10 +29,7 @@ impl Character {
                     errors.push(format!("priority {letter:?}: chosen more than once"));
                 }
             } else {
-                let cost: u8 = letters
-                    .iter()
-                    .map(|l| rules.priority[l].sum_to_ten_cost)
-                    .sum();
+                let cost = p.sum_to_ten(rules);
                 let total = limits.sum_to_ten_total;
                 if cost > total {
                     errors.push(format!(

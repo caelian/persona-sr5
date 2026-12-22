@@ -213,6 +213,24 @@ pub struct Priorities {
     pub resources: Priority,
 }
 
+impl Priorities {
+    pub(super) fn letters(&self) -> [Priority; 5] {
+        [
+            self.metatype,
+            self.attributes,
+            self.magic,
+            self.skills,
+            self.resources,
+        ]
+    }
+
+    /// What the letters cost under Sum to Ten.
+    pub fn sum_to_ten(&self, rules: &Rules) -> u8 {
+        let costs = self.letters().map(|l| rules.priority[&l].sum_to_ten_cost);
+        costs.iter().sum()
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize)]
 pub enum Priority {
     A,
