@@ -7,23 +7,25 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use gpui::{
-    AnyElement, App, AppContext, AsyncWindowContext, Bounds, Context, Div, Entity, FocusHandle,
-    Hsla, Image, ImageFormat, InteractiveElement, IntoElement, Menu, MenuItem, ParentElement,
-    PathPromptOptions, QuitMode, Render, ScrollHandle, SharedString, Stateful,
-    StatefulInteractiveElement, Styled, TaskExt, WeakEntity, Window, WindowBounds, WindowOptions,
-    actions, div, img, px, size,
+    Anchor, AnyElement, App, AppContext, AsyncWindowContext, Bounds, Context, Div, Entity,
+    FocusHandle, Hsla, Image, ImageFormat, InteractiveElement, IntoElement, Menu, MenuItem,
+    ParentElement, PathPromptOptions, QuitMode, Render, ScrollHandle, SharedString, Stateful,
+    StatefulInteractiveElement, Styled, Task, TaskExt, WeakEntity, Window, WindowBounds,
+    WindowOptions, actions, div, img, px, size,
 };
 use gpui_component::{
-    ActiveTheme, Disableable, GlobalState, Icon, IconName, Root, Sizable, StyledExt, TitleBar,
-    WindowExt,
+    ActiveTheme, Disableable, GlobalState, Icon, IconName, IndexPath, Root, Sizable, StyledExt,
+    TitleBar, WindowExt,
     button::{Button, ButtonVariants},
     checkbox::Checkbox,
     description_list::DescriptionList,
     dialog::DialogFooter,
     input::{Input, InputEvent, InputState},
     label::Label,
+    list::{List, ListDelegate, ListItem, ListState},
     menu::{AppMenuBar, DropdownMenu, PopupMenu, PopupMenuItem},
     notification::Notification,
+    popover::{Popover, PopoverState},
     scroll::{ScrollableElement, ScrollbarAxis},
     tab::{Tab as TabItem, TabBar},
     tooltip::Tooltip,
@@ -38,8 +40,8 @@ use persona_sr5_core::character::{
 use persona_sr5_core::rules::{
     AdeptPower, Attribute, AttributeKind, CORE_BOOK, DrakeAttack, Effect, Limit, MatrixAttribute,
     MatrixTest, MentorKind, PowerChoice, PriorityRow, Quality, QualityKind, Rules, Skill,
-    SkillCategory, SpellCategory, SpellVersion, Test, chooses_group, chooses_limit,
-    chooses_matrix_action, chooses_skill, chooses_spirit,
+    SkillCategory, SpellVersion, Test, chooses_group, chooses_limit, chooses_matrix_action,
+    chooses_skill, chooses_spirit,
 };
 
 mod attributes;
@@ -50,6 +52,7 @@ mod losses;
 mod magic;
 mod overview;
 mod panel;
+mod picker;
 mod qualities;
 mod resonance;
 mod rules_tab;
@@ -65,6 +68,7 @@ use losses::*;
 use magic::*;
 use overview::*;
 use panel::*;
+use picker::*;
 use qualities::*;
 use resonance::*;
 use rules_tab::*;

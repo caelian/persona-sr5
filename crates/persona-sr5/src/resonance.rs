@@ -60,8 +60,8 @@ fn complex_forms(
             })
         })
         .collect();
-    let add = |pick: ComplexFormPick| -> MenuAction {
-        Rc::new(move |this, _, cx| {
+    let add = |pick: ComplexFormPick| {
+        Pick::Add(Rc::new(move |this, _, cx| {
             let pick = pick.clone();
             this.edit(cx, |c| {
                 if let Some(m) = &mut c.magic
@@ -70,7 +70,7 @@ fn complex_forms(
                     m.complex_forms.push(pick);
                 }
             })
-        })
+        }))
     };
     let forms = rules
         .complex_forms
@@ -84,20 +84,21 @@ fn complex_forms(
             let new = |p: &ComplexFormPick| !learned.contains(p);
             if !form.per_matrix_attribute {
                 let p = pick(None);
-                return new(&p).then(|| Node::Item(name(&form.id), add(p)));
+                return new(&p).then(|| Offer::new(name(&form.id), add(p)));
             }
-            let versions: Vec<Node> = MATRIX_ATTRIBUTES
+            let versions: Vec<Offer> = MATRIX_ATTRIBUTES
                 .into_iter()
                 .map(|a| (a, pick(Some(a))))
                 .filter(|(_, p)| new(p))
-                .map(|(a, p)| Node::Item(matrix_attribute_name(a).into(), add(p)))
+                .map(|(a, p)| Offer::new(matrix_attribute_name(a).into(), add(p)))
                 .collect();
-            (!versions.is_empty()).then(|| Node::Sub(name(&form.id), versions))
+            (!versions.is_empty()).then(|| Offer::new(name(&form.id), Pick::Choose(versions)))
         })
         .collect();
     let (free, max) = character.complex_form_limits(rules);
     let about = format!("{} learned: {free} free, at most {max}", learned.len());
-    let add = add_menu("form-add".into(), "Add complex form", forms, cx);
+    let add = picker("form-add", "Add complex form", forms, cx);
+    let add = add.into_iter().collect();
     let head = list_head("Complex forms", about, add, cx);
     magic_list(head, rows, "No complex forms learned", cx)
 }

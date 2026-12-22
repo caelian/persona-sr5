@@ -247,7 +247,7 @@ fn formula_lists(
     let mut lists = Vec::new();
     let spells = available("spellcasting");
     if spells || !magic.spells.is_empty() {
-        let labels = ("Spells", "Add spell", "No spells learned");
+        let labels = ["Spells", "spell-add", "Add spell", "No spells learned"];
         let learned = &magic.spells;
         lists.push(formulae(
             rules, character, labels, spells, learned, SPELLS, cx,
@@ -259,7 +259,12 @@ fn formula_lists(
     }
     let preparations = available("alchemy");
     if preparations || !magic.preparations.is_empty() {
-        let labels = ("Preparations", "Add preparation", "No preparations learned");
+        let labels = [
+            "Preparations",
+            "preparation-add",
+            "Add preparation",
+            "No preparations learned",
+        ];
         let learned = &magic.preparations;
         lists.push(formulae(
             rules,
@@ -522,7 +527,7 @@ const COST: f32 = 36.0;
 const DISCOUNT: f32 = 52.0;
 const REMOVE: f32 = 66.0;
 
-/// The table of adept powers and an "Add power" menu that hides choices already taken.
+/// The table of adept powers and an "Add power" picker that hides choices already taken.
 fn power_list(
     rules: &Rules,
     character: &Character,
@@ -622,15 +627,14 @@ fn power_list(
                 level: power.cost.is_none().then_some(1),
                 ..Default::default()
             };
-            power_node(rules, character, power, base, |p| open(p, power))
+            power_offer(rules, character, power, base, |p| open(p, power))
         })
         .collect();
-    let mut menus = Vec::new();
     let free = character.mentor_powers(rules).1;
     let mut ids: Vec<&String> = free.iter().flat_map(|f| f.powers).collect();
     ids.sort();
     ids.dedup();
-    let free_powers: Vec<Node> = ids
+    let free_powers = ids
         .into_iter()
         .filter_map(|id| rules.adept_powers.iter().find(|p| p.id == *id))
         .flat_map(|power| {
@@ -650,45 +654,63 @@ fn power_list(
                 mentor: true,
                 ..Default::default()
             };
-            power_node(rules, character, power, base, |p| {
+            power_offer(rules, character, power, base, |p| {
                 open(p, power) && free.iter().any(|f| f.grants(rules, p))
             })
         })
         .collect();
-    if !free_powers.is_empty() {
-        let label = "Add free power".into();
-        menus.push(tree_menu("mentor-power-add", label, free_powers, cx));
-    }
-    menus.push(tree_menu("power-add", "Add power".into(), powers, cx));
-    let head = list_head("Adept powers", about, menus, cx);
+    let add_free = picker("mentor-power-add", "Add free power", free_powers, cx);
+    let add = picker("power-add", "Add power", powers, cx);
+    let add = add_free.into_iter().chain(add).collect();
+    let head = list_head("Adept powers", about, add, cx);
     magic_list(head, rows, "No powers chosen", cx)
 }
 
-/// A power's menu node: an item, a submenu of its choices that `keep` lets
-/// through, or a text prompt for a free-text detail.
-fn power_node(
+/// A power's entry in a picker: added at once, after one of its choices that `keep`
+/// lets through, or after a text prompt for a free-text detail.
+fn power_offer(
     rules: &Rules,
     character: &Character,
     power: &AdeptPower,
     base: PowerPick,
     keep: impl Fn(&PowerPick) -> bool,
-) -> Option<Node> {
+) -> Option<Offer> {
     let name = |category: &str, id: &str| display_name(rules, category, id);
     let per_level = power.per_level.is_some();
-    let add = |pick: PowerPick| -> MenuAction {
-        Rc::new(move |this, _, cx| {
-            let pick = pick.clone();
-            this.edit(cx, |c| add_power(c, pick, per_level))
-        })
-    };
     if !allowed(rules, character, "adept-powers", &power.id) {
         return None;
     }
+    let price = match (power.cost_at(Some(1)), base.mentor) {
+        (_, true) => "free".into(),
+        (Some(cost), _) if per_level => format!("{cost} per level"),
+        (Some(cost), _) if !power.levels.is_empty() => format!("{cost} and up"),
+        (Some(cost), _) => cost.to_string(),
+        (None, _) => String::new(),
+    };
     let mut label = name("adept-powers", &power.id);
     if let (true, Some(level)) = (base.mentor, base.level) {
         label = format!("{label} {level}");
     }
-    let item = |label: String, pick: PowerPick| keep(&pick).then(|| Node::Item(label, add(pick)));
+    let offer = |label: String, pick: &PowerPick, action: Pick| Offer {
+        label,
+        note: price.clone(),
+        tag: character
+            .way_discount_problem(rules, pick)
+            .is_none()
+            .then_some(("Way", "The Way can halve the cost of one level")),
+        group: None,
+        affordable: (!pick.mentor).then(|| affordable(rules, character, pick).is_some()),
+        pick: action,
+    };
+    let item = |label: String, pick: PowerPick| {
+        keep(&pick).then(|| {
+            let new = pick.clone();
+            let add: MenuAction = Rc::new(move |this, _, cx| {
+                edit_with_rules(this, cx, |r, c| add_power(r, c, new.clone(), per_level))
+            });
+            offer(label, &pick, Pick::Add(add))
+        })
+    };
     let choices: Vec<(String, PowerPick)> = match power.choice {
         None => return item(label, base),
         Some(PowerChoice::Attribute) => {
@@ -728,28 +750,49 @@ fn power_node(
                 .collect()
         }
         Some(PowerChoice::Detail) => {
-            let title = format!("Add {label}");
-            let ask: MenuAction = Rc::new(move |_, window, cx| {
-                let base = base.clone();
-                ask_text(title.clone(), window, cx, move |_, c, detail| {
-                    let pick = PowerPick {
-                        detail: Some(detail),
-                        ..base.clone()
-                    };
-                    add_power(c, pick, per_level)
-                })
+            let new = base.clone();
+            let ask = ask_action(format!("Add {label}"), move |r, c, detail| {
+                let pick = PowerPick {
+                    detail: Some(detail),
+                    ..new.clone()
+                };
+                add_power(r, c, pick, per_level)
             });
-            return Some(Node::Item(format!("{label}..."), ask));
+            return Some(offer(format!("{label}..."), &base, Pick::Ask(ask)));
         }
     };
-    let items: Vec<Node> = choices
+    let choices: Vec<Offer> = choices
         .into_iter()
         .filter_map(|(l, p)| item(l, p))
         .collect();
-    (!items.is_empty()).then(|| Node::Sub(label, items))
+    // The Way may list, and so discount, only some of the choices.
+    Some(Offer {
+        tag: choices.iter().find_map(|o| o.tag),
+        affordable: choices.iter().map(|o| o.affordable).max()?,
+        pick: Pick::Choose(choices),
+        ..offer(label, &base, Pick::Choose(Vec::new()))
+    })
 }
 
-/// A menu label and pick for each value.
+/// The pick if the Power Points left pay for it, with the Way's discount when they
+/// only do so then.
+fn affordable(rules: &Rules, character: &Character, pick: &PowerPick) -> Option<PowerPick> {
+    let (spent, available) = character.power_points(rules);
+    let pays = |p: &PowerPick| power_cost(rules, p).is_some_and(|cost| spent + cost <= available);
+    if pays(pick) {
+        return Some(pick.clone());
+    }
+    let powers = character.magic.iter().flat_map(|m| &m.powers);
+    let discounted = PowerPick {
+        way: true,
+        ..pick.clone()
+    };
+    let discount = powers.filter(|p| p.way).count() < character.way_discount_max()
+        && character.way_discount_problem(rules, pick).is_none();
+    (discount && pays(&discounted)).then_some(discounted)
+}
+
+/// A label and pick for each value.
 fn enum_choices<T: Copy + std::fmt::Debug>(
     values: &[T],
     pick: impl Fn(T) -> PowerPick,
@@ -760,8 +803,10 @@ fn enum_choices<T: Copy + std::fmt::Debug>(
         .collect()
 }
 
-/// Adds the power pick unless one it clashes with is listed.
-fn add_power(c: &mut Character, pick: PowerPick, per_level: bool) {
+/// Adds the power pick unless one it clashes with is listed, discounted if that is
+/// what makes it affordable.
+fn add_power(rules: &Rules, c: &mut Character, pick: PowerPick, per_level: bool) {
+    let pick = affordable(rules, c, &pick).unwrap_or(pick);
     if let Some(m) = &mut c.magic
         && !m.powers.iter().any(|p| p.clashes(&pick, per_level))
     {
@@ -833,19 +878,11 @@ type FormulaList = fn(&mut Magic) -> &mut Vec<Formula>;
 const SPELLS: FormulaList = |m| &mut m.spells;
 const PREPARATIONS: FormulaList = |m| &mut m.preparations;
 
-const SPELL_CATEGORIES: [SpellCategory; 5] = [
-    SpellCategory::Combat,
-    SpellCategory::Detection,
-    SpellCategory::Health,
-    SpellCategory::Illusion,
-    SpellCategory::Manipulation,
-];
-
 /// Learned spells or preparations; each version of a spell is learned on its own.
 fn formulae(
     rules: &Rules,
     character: &Character,
-    (title, add_label, none): (&'static str, &'static str, &'static str),
+    [title, add_id, add_label, none]: [&'static str; 4],
     available: bool,
     learned: &[Formula],
     list: FormulaList,
@@ -864,82 +901,68 @@ fn formulae(
             })
         })
         .collect();
-    let categories: Vec<Node> = SPELL_CATEGORIES
-        .into_iter()
-        .filter(|_| available)
-        .filter_map(|category| {
-            let spells: Vec<Node> = rules
-                .spells
-                .iter()
-                .filter(|s| s.category == category && allowed(rules, character, "spells", &s.id))
-                .filter(|s| character.meets_requires(rules, s.requires.as_ref()))
-                .filter_map(|s| {
-                    let known = |attribute, detail: Option<&str>| {
-                        learned.iter().any(|f| {
-                            f.id == s.id
-                                && f.attribute == attribute
-                                && f.detail.as_deref() == detail
-                        })
-                    };
-                    let id = s.id.clone();
-                    let add: Learn = Rc::new(move |c, attribute, detail| {
-                        let id = id.clone();
-                        learn(
-                            c,
-                            list,
-                            Formula {
-                                id,
-                                attribute,
-                                detail,
-                            },
-                        )
-                    });
-                    version_node(rules, character, name(&s.id), s.version, known, add)
+    let spells = rules
+        .spells
+        .iter()
+        .filter(|s| available && allowed(rules, character, "spells", &s.id))
+        .filter(|s| character.meets_requires(rules, s.requires.as_ref()))
+        .filter_map(|s| {
+            let known = |attribute, detail: Option<&str>| {
+                learned.iter().any(|f| {
+                    f.id == s.id && f.attribute == attribute && f.detail.as_deref() == detail
                 })
-                .collect();
-            (!spells.is_empty()).then(|| Node::Sub(format!("{category:?}"), spells))
+            };
+            let id = s.id.clone();
+            let add: Learn = Rc::new(move |c, attribute, detail| {
+                let id = id.clone();
+                learn(
+                    c,
+                    list,
+                    Formula {
+                        id,
+                        attribute,
+                        detail,
+                    },
+                )
+            });
+            let category = format!("{:?}", s.category);
+            let offer = version_offer(rules, character, name(&s.id), s.version, known, add)?;
+            Some(Offer {
+                note: category.clone(),
+                group: Some(category),
+                ..offer
+            })
         })
         .collect();
-    let add = add_menu(format!("{title}-add"), add_label, categories, cx);
+    let add = picker(add_id, add_label, spells, cx).into_iter().collect();
     let head = list_head(title, learned.len().to_string(), add, cx);
     magic_list(head, rows, none, cx)
-}
-
-/// The Add menu, unless there is nothing to add.
-pub(super) fn add_menu(
-    id: String,
-    label: &str,
-    nodes: Vec<Node>,
-    cx: &mut Context<Persona>,
-) -> Vec<AnyElement> {
-    if nodes.is_empty() {
-        return Vec::new();
-    }
-    vec![tree_menu(id, label.into(), nodes, cx)]
 }
 
 /// Learns a spell or ritual in the given version (attribute, detail).
 type Learn = Rc<dyn Fn(&mut Character, Option<Attribute>, Option<String>)>;
 
-/// The Add menu entry for a spell or ritual: one item, a submenu of its
-/// unlearned versions, or a prompt for the detail. `None` when nothing is left.
-fn version_node(
+/// The picker entry for a spell or ritual: learned at once, after one of its
+/// unlearned versions, or after a prompt for the detail. `None` when nothing is left.
+fn version_offer(
     rules: &Rules,
     character: &Character,
     label: String,
     version: Option<SpellVersion>,
     known: impl Fn(Option<Attribute>, Option<&str>) -> bool,
     add: Learn,
-) -> Option<Node> {
+) -> Option<Offer> {
     let item = |label: String, attribute: Option<Attribute>, detail: Option<String>| {
         let add = add.clone();
         let action: MenuAction = Rc::new(move |this, _, cx| {
             let detail = detail.clone();
             this.edit(cx, |c| add(c, attribute, detail))
         });
-        Node::Item(label, action)
+        Offer::new(label, Pick::Add(action))
     };
-    let versions = |nodes: Vec<Node>| (!nodes.is_empty()).then(|| Node::Sub(label.clone(), nodes));
+    let versions = |versions: Vec<Offer>| {
+        (!versions.is_empty()).then(|| Offer::new(label.clone(), Pick::Choose(versions)))
+    };
     match version {
         None => (!known(None, None)).then(|| item(label.clone(), None, None)),
         Some(SpellVersion::Attribute) => versions(
@@ -967,7 +990,7 @@ fn version_node(
         Some(SpellVersion::Detail) => {
             let add = add.clone();
             let ask = ask_action(format!("Add {label}"), move |_, c, d| add(c, None, Some(d)));
-            Some(Node::Item(format!("{label}..."), ask))
+            Some(Offer::new(format!("{label}..."), Pick::Ask(ask)))
         }
     }
 }
@@ -1021,7 +1044,7 @@ fn ritual_list(
             })
         })
         .collect();
-    let nodes: Vec<Node> = rules
+    let rituals = rules
         .rituals
         .iter()
         .filter(|r| available && allowed(rules, character, "rituals", &r.id))
@@ -1037,10 +1060,11 @@ fn ritual_list(
                 let id = id.clone();
                 learn(c, |m| &mut m.rituals, RitualPick { id, detail })
             });
-            version_node(rules, character, name(&r.id), r.version, known, add)
+            version_offer(rules, character, name(&r.id), r.version, known, add)
         })
         .collect();
-    let add = add_menu("ritual-add".into(), "Add ritual", nodes, cx);
+    let add = picker("ritual-add", "Add ritual", rituals, cx);
+    let add = add.into_iter().collect();
     let head = list_head("Rituals", learned.len().to_string(), add, cx);
     magic_list(head, rows, "No rituals learned", cx)
 }
@@ -1243,5 +1267,34 @@ mod tests {
         c.magic.as_mut().unwrap().powers = vec![free("killing-hands"), free("berserk")];
         set_tradition(&rules, &mut c, None);
         assert_eq!(powers(&c), [free("killing-hands")]);
+    }
+
+    #[test]
+    fn a_power_takes_the_discount_it_needs() {
+        let (rules, mut c) = rules_and_human();
+        c.magic = Some(Magic {
+            kind: ADEPT.into(),
+            ..Default::default()
+        });
+        set_way(&rules, &mut c, Some("warriors-way"));
+        c.attributes.insert(Attribute::Magic, 2);
+        let pick = |id: &str, level| PowerPick {
+            id: id.into(),
+            level,
+            ..Default::default()
+        };
+        // 1.75 of the 2 Power Points.
+        add_power(&rules, &mut c, pick("combat-sense", Some(3)), true);
+        add_power(&rules, &mut c, pick("enhanced-accuracy", None), false);
+        // The last 0.25 pays for one with the only discount, not for another.
+        let last = pick("killing-hands", None);
+        let next = pick("critical-strike", None);
+        assert!(affordable(&rules, &c, &last).is_some_and(|p| p.way));
+        add_power(&rules, &mut c, last, false);
+        assert_eq!(affordable(&rules, &c, &next), None);
+        add_power(&rules, &mut c, next, false);
+        let powers = &c.magic.as_ref().unwrap().powers;
+        let discounts: Vec<bool> = powers.iter().map(|p| p.way).collect();
+        assert_eq!(discounts, [false, false, true, false]);
     }
 }
