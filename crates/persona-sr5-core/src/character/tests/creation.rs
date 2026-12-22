@@ -1495,6 +1495,20 @@ fn mastery_qualities() {
     assert_eq!(hunter(5), missing("spirit-hunter"));
     assert!(hunter(6).is_empty());
 
+    // A third level of Special Modifications takes Prototype Materials.
+    let modified = |rating| quality("special-modifications", rating);
+    assert!(unmet(&modified(2)).is_empty());
+    assert_eq!(unmet(&modified(3)), missing("special-modifications"));
+    let prototype = "[[quality]]\nid = \"prototype-materials\"\n";
+    assert!(unmet(&format!("{}{prototype}", modified(3))).is_empty());
+    for kind in ["adept", "technomancer"] {
+        let magic = format!("magic = {{ type = \"{kind}\" }}\n");
+        assert_eq!(
+            unmet(&format!("{magic}{}", modified(1))),
+            missing("special-modifications")
+        );
+    }
+
     // A Way's own mentor counts.
     let follower = "[[quality]]\nid = \"chosen-follower\"\n";
     let adept = "magic = { type = \"adept\" }\n";

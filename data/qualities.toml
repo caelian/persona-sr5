@@ -1391,3 +1391,167 @@ requires = { all = [
 mastery = {}
 # Mundane believers add dice and limit to rituals.
 unmodelled = true
+
+[[quality]]
+id = "barrens-rat"
+kind = "positive"
+karma = 5
+# Concealability -1 for Agility / 2 (rounded up) hidden items (stage 9).
+unmodelled = true
+
+[[quality]]
+id = "elemental-focus"
+kind = "positive"
+karma = 10
+requires = "magic"
+repeatable = true
+effects = [{ dice = { when = "casting-the-focused-element", by = 2 } }]
+# Drain from these spells is elemental damage with its secondary effects.
+unmodelled = true
+
+[[quality]]
+id = "poisoner"
+kind = "positive"
+karma = 5
+# Toxins used get Power +1 (stage 9).
+unmodelled = true
+
+[[quality]]
+id = "practice-practice-practice"
+kind = "positive"
+karma = 2
+repeatable = true
+# Limit +1 with the one non-combat skill `detail` names.
+unmodelled = true
+
+[[quality]]
+id = "code-of-honor-avenging-angel"
+kind = "negative"
+karma = 8
+effects = [{ dice = { when = "killed-the-undeserving", by = -1 } }]
+
+[[quality]]
+id = "faceless"
+kind = "negative"
+karma = 6
+effects = [{ dice = { pool = { category = "social" }, by = -2, when = "face-not-hidden" } }]
+
+[[quality]]
+id = "impassive"
+kind = "negative"
+karma = 7
+# Social limit -1 except with Intimidation.
+unmodelled = true
+
+[[quality]]
+id = "social-chameleon"
+kind = "positive"
+karma = 7
+effects = [{ dice = { pool = { skill = "etiquette" }, by = 2 } }]
+
+[[quality]]
+id = "hair-trigger"
+kind = "positive"
+karma = 2
+requires = { magic-type = "technomancer" }
+# Enters hot-sim as a Free Action; with a control rig, jumps in as a Simple Action.
+unmodelled = true
+
+[[quality]]
+id = "hi-rez"
+kind = "positive"
+karma = 4
+requires = { magic-type = "technomancer" }
+effects = [{ dice = { pool = { matrix-action = "matrix-perception" }, by = 2 } }]
+# Looks for hidden icons as a Free Action once per Combat Turn.
+unmodelled = true
+
+[[quality]]
+id = "instinctive-hack"
+kind = "positive"
+karma = 2
+# One of four Matrix actions before the first Initiative, unless surprised.
+unmodelled = true
+
+[[quality]]
+id = "prototype-materials"
+kind = "positive"
+karma = 5
+requires = { not = { any = ["magic", { magic-type = "technomancer" }] } }
+# Also takes the gamemaster's approval. Opens level 3 of Special Modifications.
+
+[[quality]]
+id = "rabble-rouser"
+kind = "positive"
+karma = 6
+effects = [{ dice = { pool = { category = "social" }, by = 2, when = "influencing-a-crowd" } }]
+
+[[quality]]
+id = "shoot-first"
+kind = "positive"
+karma = 2
+effects = [{ threshold = { pool = { category = "combat" }, by = -1, when = "quick-drawing" } }]
+# Hits (DE: net hits) on a won Surprise test raise the Initiative Score for a turn.
+unmodelled = true
+
+[[quality]]
+id = "special-modifications"
+kind = "positive"
+ratings = [5, 10, 15]
+requires = { all = [{ not = { any = ["magic", { magic-type = "technomancer" }] } }, { any = [{ rating-max = 2 }, { quality = "prototype-materials" }] }] }
+# Improves one weapon per level (stage 9).
+unmodelled = true
+
+[[quality]]
+id = "elemental-attunement"
+kind = "positive"
+karma = 5
+requires = { all = [{ adept-power = "killing-hands" }, { adept-power = "elemental-strike" }, { adept-power = "elemental-body" }] }
+mastery = {}
+# Elemental Body costs 1 unresisted box of Drain, Stun or Physical, instead of its usual Drain.
+unmodelled = true
+
+[[quality]]
+id = "resonant-discordance"
+kind = "positive"
+karma = 13
+requires = { all = [{ magic-type = "technomancer" }, "unavailable"] }
+mastery = {}
+# Needs submersion grade 1 (stage 10). Cold-sim with the hot-sim bonus; hot-sim adds 2 dice to Compiling, Decompiling and threading.
+unmodelled = true
+
+[[quality]]
+id = "quadriplegic"
+kind = "negative"
+karma = 25
+# Physical attributes but Body are 0 and can't be enhanced, no movement, lifestyle +30%.
+unmodelled = true
+
+[[quality]]
+id = "dead-sin"
+kind = "negative"
+karma = 20
+# Grants a rating 3 fake SIN with four licenses (stage 9); bought off once it is found out.
+unmodelled = true
+
+[[quality]]
+id = "hard-luck"
+kind = "negative"
+karma = 5
+# Pays for the next higher lifestyle (stage 9).
+unmodelled = true
+
+[[quality]]
+id = "arcology-fever"
+kind = "negative"
+karma = 10
+effects = [{ dice = { when = "gripped-by-arcology-fever", by = -3 } }]
+
+[[quality]]
+id = "volks-sin"
+kind = "negative"
+karma-parts.sin = [{ id = "normal", karma = 3 }, { id = "criminal", karma = 10 }]
+requires = { not = { quality = "sinner-layered" } }
+effects = [{ modify = { stat = "notoriety", by = { sin = { criminal = 1 } } } }]
+# Grants a SIN, valid in Berlin only.
+unmodelled = true

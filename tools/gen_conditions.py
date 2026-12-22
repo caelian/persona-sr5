@@ -291,6 +291,17 @@ C = [
      ("Ausweichen-, Blocken- und Parieren-Proben, während man verwurzelt ist", 24, "sz")),
     ("shooting-a-bow", ("Ranged attacks with a bow (Master Archer also: ignore 2 dice of penalty from your own movement)", 191, "ht"),
      ("Fernkampfangriffe mit einem Bogen (Meisterbogenschütze außerdem: 2 Würfel Malus durch eigene Bewegung ignorieren)", 183, "hz")),
+    # Qualities (Hard Targets / Harte Ziele; Better Than Bad / Schattenhelden; State of the Art ADL).
+    ("casting-the-focused-element", ("Casting spells of the focused element", 191, "ht"),
+     ("Zauber wirken, die auf dem konzentrierten Element basieren", 184, "hz")),
+    ("killed-the-undeserving", ("Mental tests for 24 hours after killing someone who did not deserve it (also lose 1 Karma)", 191, "ht"),
+     ("Proben mit Geistigem Limit, 24 Stunden lang nach der Tötung einer Person, die es nicht verdient hat (außerdem 1 Karma verlieren)", 184, "hz")),
+    ("face-not-hidden", ("While your face is neither disguised nor concealed, except with people you trust", 191, "ht"),
+     ("Solange das Gesicht nicht maskiert oder verborgen ist, außer bei Vertrauten", 184, "hz")),
+    ("influencing-a-crowd", ("Influencing a crowd of ten or more people", 161, "btb"),
+     ("Eine Menge von zehn oder mehr Personen beeinflussen", 166, "sh")),
+    ("gripped-by-arcology-fever", ("All actions in an arcology or a similar situation after a failed Composure (3) test", 147, "sota-adl"),
+     ("Alle Handlungen in einer Arkologie oder ähnlichen Situation nach misslungener Selbstbeherrschungsprobe (3)", 147, "sota-adl")),
 ]
 
 assert len({c[0] for c in C}) == len(C)

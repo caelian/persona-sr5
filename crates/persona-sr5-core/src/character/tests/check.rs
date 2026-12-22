@@ -342,6 +342,21 @@ fn check_quality_picks() {
     );
     let character = Character::from_toml(&PRIORITY.replacen(allergy, &home, 1)).unwrap();
     assert_eq!(character.check(&rules), Vec::<String>::new());
+    // Without karma parts, `detail` tells the picks apart.
+    let practice = |a: &str, b: &str| {
+        let twice = twice(
+            "practice-practice-practice",
+            &format!("detail = \"{a}\""),
+            &format!("detail = \"{b}\""),
+        );
+        let text = PRIORITY.replacen(allergy, &twice, 1) + "\n[rules]\nbooks = [\"ht\"]\n";
+        Character::from_toml(&text).unwrap().check(&rules)
+    };
+    assert_eq!(practice("Sneaking", "Hacking"), Vec::<String>::new());
+    assert_eq!(
+        practice("Sneaking", "Sneaking"),
+        ["quality `practice-practice-practice`: listed twice"]
+    );
 }
 
 #[test]

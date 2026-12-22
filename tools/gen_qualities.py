@@ -1,6 +1,6 @@
 # Generates data/qualities.toml and its en/de text files: metatype traits, then the
-# core rulebook positive and negative qualities, then Street Grimoire's and the mastery
-# qualities of Forbidden Arcana.
+# core rulebook positive and negative qualities, then Street Grimoire's, the mastery
+# qualities of Forbidden Arcana and those of the books after them.
 # Usage: python -I tools/gen_qualities.py .
 import sys, pathlib
 
@@ -557,13 +557,86 @@ mastery("worship-leader", 5, ("Worship Leader", 42), ("Vorbeter", 43), rated("le
         note="Mundane believers add dice and limit to rituals.")
 assert sum(1 for e in Q if "mastery = " in (e[4] or "")) == 51
 
+# Hard Targets p.191 / Harte Ziele p.184. DE lets Elemental Focus and Practice be taken again
+# for another element or skill, which `detail` names.
+def ht(id, kind, karma, en, de, **more):
+    q(id, kind, f"karma = {karma}", (en, 191, "ht"), (de, 184, "hz"), **more)
+
+ht("barrens-rat", P, 5, "Barrens Rat", "Slumratte",
+   note="Concealability -1 for Agility / 2 (rounded up) hidden items (stage 9).")
+ht("elemental-focus", P, 10, "Elemental Focus", "Konzentriertes Element", requires=MAGIC,
+   extra="repeatable = true\n"
+   'effects = [{ dice = { when = "casting-the-focused-element", by = 2 } }]',
+   note="Drain from these spells is elemental damage with its secondary effects.")
+ht("poisoner", P, 5, "Poisoner", "Giftmischer", note="Toxins used get Power +1 (stage 9).")
+ht("practice-practice-practice", P, 2, "Practice, Practice, Practice", "Übung, Übung, Übung",
+   extra="repeatable = true", note="Limit +1 with the one non-combat skill `detail` names.")
+ht("code-of-honor-avenging-angel", N, 8, "Code of Honor: Avenging Angel", "Ehrenkodex: Racheengel",
+   extra='effects = [{ dice = { when = "killed-the-undeserving", by = -1 } }]')
+# EN Social tests, DE tests with Social skills; DE wins.
+ht("faceless", N, 6, "Faceless", "Gesichtslos",
+   extra='effects = [{ dice = { pool = { category = "social" }, by = -2, when = "face-not-hidden" } }]')
+ht("impassive", N, 7, "Impassive", "Mitleidlos", note="Social limit -1 except with Intimidation.")
+
+# Better Than Bad p.139, p.160-162 / Schattenhelden p.144-145, p.166-168.
+def btb(id, kind, cost, en, de, **more):
+    q(id, kind, cost, (*en, "btb"), (*de, "sh"), **more)
+
+TECHNOMANCER = '{ magic-type = "technomancer" }'
+# Neither Awakened nor a technomancer (ruling, user 2026-12-22).
+MUNDANE = f'{{ not = {{ any = ["magic", {TECHNOMANCER}] }} }}'
+btb("social-chameleon", P, "karma = 7", ("Social Chameleon", 139), ("Gern gesehen", 144),
+    extra='effects = [{ dice = { pool = { skill = "etiquette" }, by = 2 } }]')
+btb("hair-trigger", P, "karma = 2", ("Hair Trigger", 160), ("Virtuellkinetischer Blitz", 167), requires=TECHNOMANCER,
+    note="Enters hot-sim as a Free Action; with a control rig, jumps in as a Simple Action.")
+btb("hi-rez", P, "karma = 4", ("Hi-Rez", 160), ("Hochauflösend", 166), requires=TECHNOMANCER,
+    extra='effects = [{ dice = { pool = { matrix-action = "matrix-perception" }, by = 2 } }]',
+    note="Looks for hidden icons as a Free Action once per Combat Turn.")
+btb("instinctive-hack", P, "karma = 2", ("Instinctive Hack", 160), ("Instinktives Hacking", 167),
+    note="One of four Matrix actions before the first Initiative, unless surprised.")
+btb("prototype-materials", P, "karma = 5", ("Prototype Materials", 160), ("Prototypenteile", 167), requires=MUNDANE,
+    extra="# Also takes the gamemaster's approval. Opens level 3 of Special Modifications.")
+btb("rabble-rouser", P, "karma = 6", ("Rabble Rouser", 161), ("Aufrührer", 166),
+    extra='effects = [{ dice = { pool = { category = "social" }, by = 2, when = "influencing-a-crowd" } }]')
+btb("shoot-first", P, "karma = 2", ("Shoot First, Don't Ask Questions", 161), ("Erst schießen, dann nicht fragen", 166),
+    extra='effects = [{ threshold = { pool = { category = "combat" }, by = -1, when = "quick-drawing" } }]',
+    note="Hits (DE: net hits) on a won Surprise test raise the Initiative Score for a turn.")
+btb("special-modifications", P, "ratings = [5, 10, 15]", ("Special Modifications", 161), ("Spezialmodifikationen", 167),
+    requires=every(MUNDANE, '{ any = [{ rating-max = 2 }, { quality = "prototype-materials" }] }'),
+    note="Improves one weapon per level (stage 9).")
+btb("elemental-attunement", P, "karma = 5", ("Elemental Attunement", 161), ("Elementare Einstimmung", 167),
+    requires=every(*map(power, ["killing-hands", "elemental-strike", "elemental-body"])), extra="mastery = {}",
+    note="Elemental Body costs 1 unresisted box of Drain, Stun or Physical, instead of its usual Drain.")
+btb("resonant-discordance", P, "karma = 13", ("Resonant Discordance", 161), ("Resonante Diskordanz", 168),
+    requires=every(TECHNOMANCER, NOT_YET), extra="mastery = {}",
+    note="Needs submersion grade 1 (stage 10). Cold-sim with the hot-sim bonus; hot-sim adds 2 dice to "
+         "Compiling, Decompiling and threading.")
+btb("quadriplegic", N, "karma = 25", ("Quadriplegic", 139), ("Schwere Querschnittslähmung", 145),
+    note="Physical attributes but Body are 0 and can't be enhanced, no movement, lifestyle +30%.")
+btb("dead-sin", N, "karma = 20", ("Dead SIN", 162), ("Tote SIN", 168),
+    note="Grants a rating 3 fake SIN with four licenses (stage 9); bought off once it is found out.")
+btb("hard-luck", N, "karma = 5", ("Hard Luck", 162), ("Pech im Leben", 168),
+    note="Pays for the next higher lifestyle (stage 9).")
+
+# State of the Art ADL p.147-148; German only, the English names are ours.
+def adl(id, cost, en, de, page, **more):
+    q(id, N, cost, (en, page, "sota-adl"), (de, page, "sota-adl"), **more)
+
+adl("arcology-fever", "karma = 10", "Arcology Fever", "Arkologiekoller", 147,
+    extra='effects = [{ dice = { when = "gripped-by-arcology-fever", by = -3 } }]')
+adl("volks-sin", 'karma-parts.sin = [{ id = "normal", karma = 3 }, { id = "criminal", karma = 10 }]',
+    "VolksSIN", "VolksSIN", 148, requires='{ not = { quality = "sinner-layered" } }',
+    note="Grants a SIN, valid in Berlin only.")
+
 # Notoriety per quality (see the header comment it writes).
 NOTORIETY = {id: -1 for id in ["blandness", "first-impression", "lucky"]}
 NOTORIETY |= {id: 1 for id in [
     "addiction", "bad-luck", "combat-paralysis", "elf-poser", "gremlins", "incompetent",
     "ork-poser", "scorched", "spirit-bane", "uncouth", "uneducated", "weak-immune-system",
 ]}
-NOTORIETY |= {"bad-rep": 3, "sinner-layered": "{ sin = { criminal = 1 } }"}
+CRIMINAL_SIN = "{ sin = { criminal = 1 } }"
+# A criminal VolksSIN is a criminal SIN as in SIN-Mensch (ADL p.148).
+NOTORIETY |= {"bad-rep": 3, "sinner-layered": CRIMINAL_SIN, "volks-sin": CRIMINAL_SIN}
 
 def with_notoriety(id, extra):
     if id not in NOTORIETY:

@@ -59,6 +59,9 @@ id = "casting-light-or-fire-spells"
 id = "casting-on-self"
 
 [[condition]]
+id = "casting-the-focused-element"
+
+[[condition]]
 id = "chasing-on-home-ground"
 
 [[condition]]
@@ -98,6 +101,9 @@ id = "drawn-into-combat"
 id = "evading-on-home-ground"
 
 [[condition]]
+id = "face-not-hidden"
+
+[[condition]]
 id = "face-sculpted"
 
 [[condition]]
@@ -132,6 +138,9 @@ id = "gang-knowledge"
 
 [[condition]]
 id = "giving-away"
+
+[[condition]]
+id = "gripped-by-arcology-fever"
 
 [[condition]]
 id = "handling-animals-not-prey"
@@ -176,6 +185,9 @@ id = "in-tight-spaces"
 id = "in-withdrawal"
 
 [[condition]]
+id = "influencing-a-crowd"
+
+[[condition]]
 id = "initiating-opposed-social-test"
 
 [[condition]]
@@ -186,6 +198,9 @@ id = "jumping"
 
 [[condition]]
 id = "juryrigging"
+
+[[condition]]
+id = "killed-the-undeserving"
 
 [[condition]]
 id = "knowing-death"

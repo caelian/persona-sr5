@@ -505,3 +505,91 @@ source = { book = "fa", page = 42 }
 [worship-leader]
 name = "Worship Leader"
 source = { book = "fa", page = 42 }
+
+[barrens-rat]
+name = "Barrens Rat"
+source = { book = "ht", page = 191 }
+
+[elemental-focus]
+name = "Elemental Focus"
+source = { book = "ht", page = 191 }
+
+[poisoner]
+name = "Poisoner"
+source = { book = "ht", page = 191 }
+
+[practice-practice-practice]
+name = "Practice, Practice, Practice"
+source = { book = "ht", page = 191 }
+
+[code-of-honor-avenging-angel]
+name = "Code of Honor: Avenging Angel"
+source = { book = "ht", page = 191 }
+
+[faceless]
+name = "Faceless"
+source = { book = "ht", page = 191 }
+
+[impassive]
+name = "Impassive"
+source = { book = "ht", page = 191 }
+
+[social-chameleon]
+name = "Social Chameleon"
+source = { book = "btb", page = 139 }
+
+[hair-trigger]
+name = "Hair Trigger"
+source = { book = "btb", page = 160 }
+
+[hi-rez]
+name = "Hi-Rez"
+source = { book = "btb", page = 160 }
+
+[instinctive-hack]
+name = "Instinctive Hack"
+source = { book = "btb", page = 160 }
+
+[prototype-materials]
+name = "Prototype Materials"
+source = { book = "btb", page = 160 }
+
+[rabble-rouser]
+name = "Rabble Rouser"
+source = { book = "btb", page = 161 }
+
+[shoot-first]
+name = "Shoot First, Don't Ask Questions"
+source = { book = "btb", page = 161 }
+
+[special-modifications]
+name = "Special Modifications"
+source = { book = "btb", page = 161 }
+
+[elemental-attunement]
+name = "Elemental Attunement"
+source = { book = "btb", page = 161 }
+
+[resonant-discordance]
+name = "Resonant Discordance"
+source = { book = "btb", page = 161 }
+
+[quadriplegic]
+name = "Quadriplegic"
+source = { book = "btb", page = 139 }
+
+[dead-sin]
+name = "Dead SIN"
+source = { book = "btb", page = 162 }
+
+[hard-luck]
+name = "Hard Luck"
+source = { book = "btb", page = 162 }
+
+[arcology-fever]
+name = "Arcology Fever"
+source = { book = "sota-adl", page = 147 }
+
+[volks-sin]
+name = "VolksSIN"
+source = { book = "sota-adl", page = 148 }

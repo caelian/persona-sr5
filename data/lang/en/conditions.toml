@@ -74,6 +74,10 @@ source = { book = "fa", page = 98 }
 name = "Spellcasting or Ritual Spellcasting of spells cast on yourself"
 source = { book = "fa", page = 61 }
 
+[casting-the-focused-element]
+name = "Casting spells of the focused element"
+source = { book = "ht", page = 191 }
+
 [chasing-on-home-ground]
 name = "Chase tests to catch up or break away on your Home Ground"
 source = { book = "sr5", page = 75 }
@@ -126,6 +130,10 @@ source = { book = "sota-adl", page = 122 }
 name = "Avoiding detection or pursuit on your Home Ground"
 source = { book = "sr5", page = 75 }
 
+[face-not-hidden]
+name = "While your face is neither disguised nor concealed, except with people you trust"
+source = { book = "ht", page = 191 }
+
 [face-sculpted]
 name = "Disguise tests with the sculpted face (Complex Action, up to Magic hours)"
 source = { book = "sg", page = 171 }
@@ -173,6 +181,10 @@ source = { book = "sr5", page = 75 }
 [giving-away]
 name = "Giving away something you own or being charitable"
 source = { book = "sr5", page = 323 }
+
+[gripped-by-arcology-fever]
+name = "All actions in an arcology or a similar situation after a failed Composure (3) test"
+source = { book = "sota-adl", page = 147 }
 
 [handling-animals-not-prey]
 name = "Animal Handling, except with animals a predatory mentor treats as prey"
@@ -230,6 +242,10 @@ source = { book = "sota-adl", page = 121 }
 name = "In withdrawal: Mental-attribute tests (psychological) or Physical-attribute tests (physiological)"
 source = { book = "sr5", page = 77 }
 
+[influencing-a-crowd]
+name = "Influencing a crowd of ten or more people"
+source = { book = "btb", page = 161 }
+
 [initiating-opposed-social-test]
 name = "Opposed Social skill tests you initiate"
 source = { book = "sg", page = 169 }
@@ -245,6 +261,10 @@ source = { book = "sr5", page = 310 }
 [juryrigging]
 name = "Juryrigging gear"
 source = { book = "sr5", page = 75 }
+
+[killed-the-undeserving]
+name = "Mental tests for 24 hours after killing someone who did not deserve it (also lose 1 Karma)"
+source = { book = "ht", page = 191 }
 
 [knowing-death]
 name = "Knowledge skill Anatomy, Diseases, Infected or Undead, one of them (+4 ranks)"

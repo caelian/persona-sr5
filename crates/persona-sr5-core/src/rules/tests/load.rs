@@ -288,22 +288,26 @@ fn way_problems() {
 #[test]
 fn missing_text_reports_partial_language() {
     let mut files = data();
-    files.remove("lang/de/qualities.toml");
+    files.remove("lang/de/skill-groups.toml");
     let rules = Rules::from_files(files).unwrap();
     let missing = rules.missing_text("de");
-    assert_eq!(missing.len(), rules.qualities.len());
-    assert!(missing.iter().all(|e| e.file == "lang/de/qualities.toml"));
+    assert_eq!(missing.len(), rules.skill_groups.len());
+    assert!(
+        missing
+            .iter()
+            .all(|e| e.file == "lang/de/skill-groups.toml")
+    );
 }
 
 #[test]
 fn text_falls_back_to_english() {
     let mut files = data();
-    files.remove("lang/de/qualities.toml");
+    files.remove("lang/de/skill-groups.toml");
     let rules = Rules::from_files(files).unwrap();
     let name = |category, id| rules.text("de", category, id).map(|t| t.name.as_str());
     assert_eq!(name("metatypes", "dwarf"), Some("Zwerg"));
-    assert_eq!(name("qualities", "ambidextrous"), Some("Ambidextrous"));
-    assert_eq!(name("qualities", "no-such-quality"), None);
+    assert_eq!(name("skill-groups", "acting"), Some("Acting"));
+    assert_eq!(name("skill-groups", "no-such-group"), None);
 }
 
 #[test]

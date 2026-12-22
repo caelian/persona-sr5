@@ -74,6 +74,10 @@ source = { book = "vk", page = 97 }
 name = "Spruchzauberei- und Ritualzauberei-Proben, die einen selbst zum Ziel haben"
 source = { book = "vk", page = 74 }
 
+[casting-the-focused-element]
+name = "Zauber wirken, die auf dem konzentrierten Element basieren"
+source = { book = "hz", page = 184 }
+
 [chasing-on-home-ground]
 name = "Proben zum Aufholen oder Abhängen auf dem Vertrauten Terrain"
 source = { book = "sr5-de", page = 87 }
@@ -126,6 +130,10 @@ source = { book = "sota-adl", page = 122 }
 name = "Einer Entdeckung und Verfolgung auf dem Vertrauten Terrain entgehen"
 source = { book = "sr5-de", page = 87 }
 
+[face-not-hidden]
+name = "Solange das Gesicht nicht maskiert oder verborgen ist, außer bei Vertrauten"
+source = { book = "hz", page = 184 }
+
 [face-sculpted]
 name = "Verkleidenproben mit dem verformten Gesicht (Komplexe Handlung, bis zu Magie Stunden)"
 source = { book = "sg-de", page = 200 }
@@ -173,6 +181,10 @@ source = { book = "sr5-de", page = 87 }
 [giving-away]
 name = "Etwas Eigenes hergeben oder wohltätig sein"
 source = { book = "sr5-de", page = 322 }
+
+[gripped-by-arcology-fever]
+name = "Alle Handlungen in einer Arkologie oder ähnlichen Situation nach misslungener Selbstbeherrschungsprobe (3)"
+source = { book = "sota-adl", page = 147 }
 
 [handling-animals-not-prey]
 name = "Tierführung, außer mit Beutetieren, wenn der Schutzgeist ein Raubtier ist"
@@ -230,6 +242,10 @@ source = { book = "sota-adl", page = 121 }
 name = "Auf Entzug: Proben mit Geistigen (psychische) bzw. Körperlichen Attributen (körperliche Abhängigkeit)"
 source = { book = "sr5-de", page = 88 }
 
+[influencing-a-crowd]
+name = "Eine Menge von zehn oder mehr Personen beeinflussen"
+source = { book = "sh", page = 166 }
+
 [initiating-opposed-social-test]
 name = "Vergleichende Proben auf Soziale Fertigkeiten, die man selbst initiiert"
 source = { book = "sg-de", page = 199 }
@@ -245,6 +261,10 @@ source = { book = "sr5-de", page = 310 }
 [juryrigging]
 name = "Geräte manipulieren"
 source = { book = "sr5-de", page = 86 }
+
+[killed-the-undeserving]
+name = "Proben mit Geistigem Limit, 24 Stunden lang nach der Tötung einer Person, die es nicht verdient hat (außerdem 1 Karma verlieren)"
+source = { book = "hz", page = 184 }
 
 [knowing-death]
 name = "Wissensfertigkeit Anatomie, Infizierte, Seuchen oder Untote, eine davon (+4 Stufen)"

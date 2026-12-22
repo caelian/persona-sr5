@@ -328,11 +328,13 @@ impl Character {
                 errors.push(format!("unknown {name}"));
                 continue;
             };
-            if quality.ratings.is_empty()
-                && self.qualities[..i]
-                    .iter()
-                    .any(|q| q.id == pick.id && (!quality.repeatable || q.parts == pick.parts))
-            {
+            let same = |other: &QualityPick| {
+                other.id == pick.id
+                    && (!quality.repeatable
+                        || other.parts == pick.parts
+                            && (!quality.karma_parts.is_empty() || other.detail == pick.detail))
+            };
+            if quality.ratings.is_empty() && self.qualities[..i].iter().any(same) {
                 errors.push(format!("{name}: listed twice"));
             }
             match pick.rating {

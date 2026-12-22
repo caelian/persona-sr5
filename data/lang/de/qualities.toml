@@ -505,3 +505,91 @@ source = { book = "vk", page = 36 }
 [worship-leader]
 name = "Vorbeter"
 source = { book = "vk", page = 43 }
+
+[barrens-rat]
+name = "Slumratte"
+source = { book = "hz", page = 184 }
+
+[elemental-focus]
+name = "Konzentriertes Element"
+source = { book = "hz", page = 184 }
+
+[poisoner]
+name = "Giftmischer"
+source = { book = "hz", page = 184 }
+
+[practice-practice-practice]
+name = "Übung, Übung, Übung"
+source = { book = "hz", page = 184 }
+
+[code-of-honor-avenging-angel]
+name = "Ehrenkodex: Racheengel"
+source = { book = "hz", page = 184 }
+
+[faceless]
+name = "Gesichtslos"
+source = { book = "hz", page = 184 }
+
+[impassive]
+name = "Mitleidlos"
+source = { book = "hz", page = 184 }
+
+[social-chameleon]
+name = "Gern gesehen"
+source = { book = "sh", page = 144 }
+
+[hair-trigger]
+name = "Virtuellkinetischer Blitz"
+source = { book = "sh", page = 167 }
+
+[hi-rez]
+name = "Hochauflösend"
+source = { book = "sh", page = 166 }
+
+[instinctive-hack]
+name = "Instinktives Hacking"
+source = { book = "sh", page = 167 }
+
+[prototype-materials]
+name = "Prototypenteile"
+source = { book = "sh", page = 167 }
+
+[rabble-rouser]
+name = "Aufrührer"
+source = { book = "sh", page = 166 }
+
+[shoot-first]
+name = "Erst schießen, dann nicht fragen"
+source = { book = "sh", page = 166 }
+
+[special-modifications]
+name = "Spezialmodifikationen"
+source = { book = "sh", page = 167 }
+
+[elemental-attunement]
+name = "Elementare Einstimmung"
+source = { book = "sh", page = 167 }
+
+[resonant-discordance]
+name = "Resonante Diskordanz"
+source = { book = "sh", page = 168 }
+
+[quadriplegic]
+name = "Schwere Querschnittslähmung"
+source = { book = "sh", page = 145 }
+
+[dead-sin]
+name = "Tote SIN"
+source = { book = "sh", page = 168 }
+
+[hard-luck]
+name = "Pech im Leben"
+source = { book = "sh", page = 168 }
+
+[arcology-fever]
+name = "Arkologiekoller"
+source = { book = "sota-adl", page = 147 }
+
+[volks-sin]
+name = "VolksSIN"
+source = { book = "sota-adl", page = 148 }

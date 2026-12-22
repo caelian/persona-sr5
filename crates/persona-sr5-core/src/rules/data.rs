@@ -348,7 +348,8 @@ pub struct Quality {
     #[serde(default)]
     pub effects: Vec<Effect>,
     pub requires: Option<Requirement>,
-    /// May be picked more than once, with a different `detail` each time.
+    /// May be picked more than once, with other karma parts each time or, without
+    /// parts, another `detail`.
     #[serde(default)]
     pub repeatable: bool,
     /// The lowest rating the chosen skill may have.
