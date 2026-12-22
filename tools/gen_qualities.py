@@ -50,6 +50,8 @@ EXCEPTIONAL_EFFECTS = '''effects = [
 ]'''
 
 MAGIC = '"magic"'
+# A drake without a magic type is no mundane either (ruling, user 2026-12-22).
+DRAKE = '{ quality = "drake" }'
 NOT_WEAK = '{ not = { quality = "weak-immune-system" } }'
 
 # id, kind, cost line, requires, extra (raw TOML lines), unmodelled note (None = modelled),
@@ -129,7 +131,7 @@ q("lucky", P, "karma = 12", ("Lucky", 76), ("Glück", 84),
   requires='{ not = { quality = "exceptional-attribute" } }',
   extra='effects = [{ modify = { stat = { attribute-max = "edge" }, by = 1 } }]')
 q("magic-resistance", P, "ratings = [6, 12, 18, 24]", ("Magic Resistance", 76),
-  ("Magieresistenz", 85), requires='{ not = "magic" }',
+  ("Magieresistenz", 85), requires=f'{{ not = {{ any = ["magic", {DRAKE}] }} }}',
   extra='effects = [{ dice = { when = "resisting-spells", by = [1, 2, 3, 4] } }]')
 # Awakened only per the mentor spirit rules (Core p.320 / GRW p.319), not the quality text.
 q("mentor-spirit", P, "karma = 5", ("Mentor Spirit", 76), ("Schutzgeist", 86), requires=MAGIC,
@@ -583,8 +585,8 @@ def btb(id, kind, cost, en, de, **more):
     q(id, kind, cost, (*en, "btb"), (*de, "sh"), **more)
 
 TECHNOMANCER = '{ magic-type = "technomancer" }'
-# Neither Awakened nor a technomancer (ruling, user 2026-12-22).
-MUNDANE = f'{{ not = {{ any = ["magic", {TECHNOMANCER}] }} }}'
+# Neither Awakened, technomancer nor drake (rulings, user 2026-12-22).
+MUNDANE = f'{{ not = {{ any = ["magic", {TECHNOMANCER}, {DRAKE}] }} }}'
 btb("social-chameleon", P, "karma = 7", ("Social Chameleon", 139), ("Gern gesehen", 144),
     extra='effects = [{ dice = { pool = { skill = "etiquette" }, by = 2 } }]')
 btb("hair-trigger", P, "karma = 2", ("Hair Trigger", 160), ("Virtuellkinetischer Blitz", 167), requires=TECHNOMANCER,
@@ -627,6 +629,25 @@ adl("arcology-fever", "karma = 10", "Arcology Fever", "Arkologiekoller", 147,
 adl("volks-sin", 'karma-parts.sin = [{ id = "normal", karma = 3 }, { id = "criminal", karma = 10 }]',
     "VolksSIN", "VolksSIN", 148, requires='{ not = { quality = "sinner-layered" } }',
     note="Grants a SIN, valid in Berlin only.")
+
+# Howling Shadows p.163-164 / Critterkompendium p.159-160.
+LATENT = '{ quality = "latent-dracomorphosis" }'
+def hs(id, karma, en, de, **more):
+    q(id, P, f"karma = {karma}", (*en, "hs"), (*de, "ck"), **more)
+
+# Technomancers: Magic and Resonance exclude each other (ruling, user 2026-12-22).
+hs("drake", 75, ("Drake", 163), ("Drake", 159),
+   requires=f'{{ not = {{ any = [{LATENT}, {TECHNOMANCER}] }} }}',
+   extra='drake = { magic = 1 }\n'
+         'effects = [{ grant = { quality = "wanted" } }]',
+   note="The dracoform: attributes, armor and powers.")
+hs("latent-dracomorphosis", 5, ("Latent Dracomorphosis", 164), ("Latente Dracomorphose", 160),
+   requires=f'{{ not = {DRAKE} }}',
+   extra="# Nor with Infected or Changeling qualities, once the data has them.",
+   note="The gamemaster decides on the dracomorphosis, in play (stage 10).")
+
+# Run Faster p.159 / Schattenläufer p.133. A drake has it for no Karma (HS p.163).
+q("wanted", N, "karma = 10", ("Wanted", 159, "rf"), ("Gesucht", 133, "sl-de"), requires=f'{{ not = {DRAKE} }}')
 
 # Notoriety per quality (see the header comment it writes).
 NOTORIETY = {id: -1 for id in ["blandness", "first-impression", "lucky"]}

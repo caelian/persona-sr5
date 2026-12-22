@@ -51,6 +51,19 @@ language = "de"
 translation-of = "ssp"
 
 [[book]]
+id = "rf"
+code = "RF"
+name = "Run Faster"
+language = "en"
+
+[[book]]
+id = "sl-de"
+code = "SLä"
+name = "Schattenläufer"
+language = "de"
+translation-of = "rf"
+
+[[book]]
 id = "hs"
 code = "HS"
 name = "Howling Shadows"

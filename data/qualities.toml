@@ -196,7 +196,7 @@ effects = [
 id = "magic-resistance"
 kind = "positive"
 ratings = [6, 12, 18, 24]
-requires = { not = "magic" }
+requires = { not = { any = ["magic", { quality = "drake" }] } }
 effects = [{ dice = { when = "resisting-spells", by = [1, 2, 3, 4] } }]
 
 [[quality]]
@@ -1477,7 +1477,7 @@ unmodelled = true
 id = "prototype-materials"
 kind = "positive"
 karma = 5
-requires = { not = { any = ["magic", { magic-type = "technomancer" }] } }
+requires = { not = { any = ["magic", { magic-type = "technomancer" }, { quality = "drake" }] } }
 # Also takes the gamemaster's approval. Opens level 3 of Special Modifications.
 
 [[quality]]
@@ -1498,7 +1498,7 @@ unmodelled = true
 id = "special-modifications"
 kind = "positive"
 ratings = [5, 10, 15]
-requires = { all = [{ not = { any = ["magic", { magic-type = "technomancer" }] } }, { any = [{ rating-max = 2 }, { quality = "prototype-materials" }] }] }
+requires = { all = [{ not = { any = ["magic", { magic-type = "technomancer" }, { quality = "drake" }] } }, { any = [{ rating-max = 2 }, { quality = "prototype-materials" }] }] }
 # Improves one weapon per level (stage 9).
 unmodelled = true
 
@@ -1555,3 +1555,29 @@ requires = { not = { quality = "sinner-layered" } }
 effects = [{ modify = { stat = "notoriety", by = { sin = { criminal = 1 } } } }]
 # Grants a SIN, valid in Berlin only.
 unmodelled = true
+
+[[quality]]
+id = "drake"
+kind = "positive"
+karma = 75
+requires = { not = { any = [{ quality = "latent-dracomorphosis" }, { magic-type = "technomancer" }] } }
+drake = { magic = 1 }
+effects = [{ grant = { quality = "wanted" } }]
+# The dracoform: attributes, armor and powers.
+unmodelled = true
+
+[[quality]]
+id = "latent-dracomorphosis"
+kind = "positive"
+karma = 5
+requires = { not = { quality = "drake" } }
+# Nor with Infected or Changeling qualities, once the data has them.
+# The gamemaster decides on the dracomorphosis, in play (stage 10).
+unmodelled = true
+
+[[quality]]
+id = "wanted"
+kind = "negative"
+# Run Faster p.159 / Schattenläufer p.133. A drake has it for no Karma (HS p.163).
+karma = 10
+requires = { not = { quality = "drake" } }

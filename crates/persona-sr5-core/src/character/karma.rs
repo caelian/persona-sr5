@@ -270,7 +270,12 @@ impl Character {
                 mastery += u32::from(cost);
             }
             match quality.kind {
-                QualityKind::Positive => karma.positive_qualities += u32::from(cost),
+                QualityKind::Positive => {
+                    karma.positive_qualities += u32::from(cost);
+                    if quality.drake.is_some() {
+                        karma.drake = u32::from(cost);
+                    }
+                }
                 QualityKind::Negative => karma.negative_qualities += u32::from(cost),
             }
         }
@@ -278,13 +283,13 @@ impl Character {
         karma
     }
 
-    /// The quality's listed Karma, free or not.
+    /// The quality's listed Karma less what a drake still owes, free or not.
     fn quality_karma(&self, quality: &Quality, pick: &QualityPick) -> u16 {
         let magic = self.magic.as_ref();
         let is_aspected = magic.is_some_and(|m| m.kind == ASPECTED_MAGICIAN);
         let aspected = quality.mastery.as_ref().and_then(|m| m.aspected_karma);
         let aspected = aspected.filter(|_| is_aspected);
-        aspected.or(quality.karma).unwrap_or_else(|| {
+        let listed = aspected.or(quality.karma).unwrap_or_else(|| {
             let rated = pick
                 .rating
                 .and_then(|r| quality.ratings.get(usize::from(r).checked_sub(1)?));
@@ -298,7 +303,8 @@ impl Character {
                 .map(|o| o.karma)
                 .sum::<u16>();
             rated.copied().unwrap_or(parts)
-        })
+        });
+        listed.saturating_sub(u16::from(pick.owed))
     }
 
     /// Whether the tradition gives the picked quality for no Karma.
@@ -420,6 +426,8 @@ pub struct Karma {
     /// Connection + Loyalty of every contact, before the free CHA x 3.
     pub contacts: u32,
     pub positive_qualities: u32,
+    /// The Drake quality's part of `positive_qualities`, exempt from their cap.
+    pub drake: u32,
     /// Karma gained.
     pub negative_qualities: u32,
     /// Karma from swapped spells the mastery qualities use up.

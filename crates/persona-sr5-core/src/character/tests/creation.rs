@@ -1564,3 +1564,134 @@ fn dedicated_spellslinger_discount() {
     assert_eq!(karma(""), 8);
     assert_eq!(karma("{ id = \"ward\" }"), 13);
 }
+
+/// Brick with `magic`, `attributes` below Edge and `qualities` from Howling Shadows.
+fn drake(magic: &str, attributes: &str, qualities: &str) -> Character {
+    let text = if magic.is_empty() {
+        BRICK.replace("edge = 2\n", &format!("edge = 2\n{attributes}"))
+    } else {
+        magical(BRICK, magic, attributes)
+    };
+    Character::from_toml(&format!(
+        "{text}\n{qualities}\n[rules]\nbooks = [\"hs\", \"rf\"]\n"
+    ))
+    .unwrap()
+}
+
+const WESTERN: &str = "[[quality]]\nid = \"drake\"\ndrake-type = \"western\"\n";
+
+#[test]
+fn drake_karma_and_magic() {
+    let rules = rules();
+    // 75 Karma do not count against the cap of 25: Brick has 14 besides.
+    let mundane = drake("", "magic = 1\n", WESTERN);
+    assert_eq!(mundane.check(&rules), Vec::<String>::new());
+    assert_eq!(mundane.creation_report(&rules).errors, Vec::<String>::new());
+    let brick = Character::from_toml(BRICK).unwrap();
+    let spent = |c: &Character| c.karma_budget(&rules).0;
+    assert_eq!(spent(&mundane) - spent(&brick), 75);
+    let lucky = "[[quality]]\nid = \"lucky\"\n";
+    assert_eq!(
+        drake("", "magic = 1\n", &format!("{WESTERN}{lucky}"))
+            .creation_report(&rules)
+            .errors,
+        ["positive qualities: 26 Karma, at most 25"]
+    );
+
+    let owing = drake("", "magic = 1\n", &format!("{WESTERN}owed = 50\n"));
+    assert_eq!(owing.check(&rules), Vec::<String>::new());
+    assert_eq!(spent(&owing) - spent(&brick), 25);
+    let warnings = owing.creation_report(&rules).warnings;
+    assert!(
+        warnings.contains(&"drake: 50 Karma owed, no dracoform before it is paid".to_owned()),
+        "{warnings:?}"
+    );
+
+    // Magic starts at 1, further ranks cost as usual; a magician keeps their own.
+    assert_eq!(mundane.magic_start(&rules), Some((Attribute::Magic, 1)));
+    assert_eq!(brick.magic_start(&rules), None);
+    let strong = drake("", "magic = 3\n", WESTERN);
+    assert_eq!(strong.attribute_karma(&rules, Attribute::Magic), 25);
+    let mage = drake(
+        "type = \"magician\"\ntradition = \"hermetic\"",
+        "magic = 4\n",
+        WESTERN,
+    );
+    assert_eq!(mage.check(&rules), Vec::<String>::new());
+    assert_eq!(mage.creation_report(&rules).errors, Vec::<String>::new());
+
+    // Converting pays the ranks with special attribute points.
+    let mut converted = drake("", "magic = 3\n", WESTERN);
+    converted.convert_from_point_buy(&rules, true);
+    assert_eq!(converted.check(&rules), Vec::<String>::new());
+    assert_eq!(converted.attribute_points.get(&Attribute::Magic), Some(&2));
+}
+
+#[test]
+fn drake_picks() {
+    let rules = rules();
+    let check = |attributes: &str, qualities: &str| drake("", attributes, qualities).check(&rules);
+    let bare = "[[quality]]\nid = \"drake\"\n";
+    let magic = "magic = 1\n";
+    assert_eq!(check("", WESTERN), ["Magic: missing"]);
+    assert_eq!(check(magic, ""), ["Magic: needs a magic type"]);
+    assert_eq!(check(magic, bare), ["quality `drake`: needs a drake type"]);
+    assert_eq!(
+        check(magic, &format!("{bare}drake-type = \"nope\"\nowed = 76\n")),
+        [
+            "quality `drake`: unknown drake type `nope`",
+            "quality `drake`: owes 76 Karma, at most 75"
+        ]
+    );
+    let lucky = "[[quality]]\nid = \"lucky\"\ndrake-type = \"sea\"\nowed = 1\n";
+    assert_eq!(
+        check("", lucky),
+        [
+            "quality `lucky`: takes no drake type",
+            "quality `lucky`: owes 1 Karma, at most 0"
+        ]
+    );
+}
+
+#[test]
+fn drake_exclusions() {
+    let rules = rules();
+    let unmet = |magic: &str, attributes: &str, qualities: &str| -> Vec<String> {
+        let report = drake(magic, attributes, qualities).creation_report(&rules);
+        let errors = report.errors.into_iter();
+        errors
+            .filter(|e| e.contains("requirements not met"))
+            .collect()
+    };
+    let missing = |id: &str| format!("quality `{id}`: requirements not met");
+    let other = |id: &str| format!("[[quality]]\nid = \"{id}\"\n");
+    let latent = other("latent-dracomorphosis");
+    let techno = "type = \"technomancer\"";
+    let resonance = "resonance = 1\n";
+    let with_drake = |id: &str| unmet("", "magic = 1\n", &format!("{WESTERN}{}", other(id)));
+
+    assert_eq!(unmet(techno, resonance, WESTERN), [missing("drake")]);
+    assert_eq!(
+        with_drake("latent-dracomorphosis"),
+        [missing("drake"), missing("latent-dracomorphosis")]
+    );
+    // Wanted comes with the drake; Magic alone is neither mundane nor Awakened.
+    for id in [
+        "wanted",
+        "magic-resistance",
+        "prototype-materials",
+        "astral-chameleon",
+    ] {
+        assert_eq!(with_drake(id).len(), 1, "{id}");
+    }
+
+    // A latent drake is still mundane, or a technomancer with a warning.
+    assert!(unmet("", "", &format!("{latent}{}", other("prototype-materials"))).is_empty());
+    assert!(unmet(techno, resonance, &latent).is_empty());
+    let warns = |magic: &str, attributes: &str| {
+        let report = drake(magic, attributes, &latent).creation_report(&rules);
+        report.warnings.iter().any(|w| w.contains("Resonance"))
+    };
+    assert!(warns(techno, resonance));
+    assert!(!warns("", ""));
+}

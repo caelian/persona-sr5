@@ -1,0 +1,15 @@
+[eastern]
+name = "Eastern Drake"
+source = { book = "hs", page = 162 }
+
+[western]
+name = "Western Drake"
+source = { book = "hs", page = 162 }
+
+[feathered]
+name = "Feathered Drake"
+source = { book = "hs", page = 162 }
+
+[sea]
+name = "Sea Drake"
+source = { book = "hs", page = 163 }

@@ -23,6 +23,11 @@ impl Character {
 
         // (letter, value, magic attribute and its special-point items, free aspect group)
         let mut choices = Vec::new();
+        let magic_items = |attribute, start: u8| -> (Attribute, Vec<(usize, u32)>) {
+            let ranks = 0..=self.natural(attribute).saturating_sub(start);
+            let items = ranks.map(|p| (usize::from(p), steps(start, start + p, rate)));
+            (attribute, items.collect())
+        };
         let kind = self
             .magic
             .as_ref()
@@ -53,19 +58,15 @@ impl Character {
                 }
                 let value = karma.map_or(0, |&k| u32::from(k))
                     + steps(rules.point_buy.magic_type_rating, option.rating, rate);
-                let items: Vec<_> = (0..=rating - option.rating)
-                    .map(|p| {
-                        (
-                            usize::from(p),
-                            steps(option.rating, option.rating + p, rate),
-                        )
-                    })
-                    .collect();
-                choices.push((l, value, Some((kind.attribute, items)), free_group));
+                let magic = magic_items(kind.attribute, option.rating);
+                choices.push((l, value, Some(magic), free_group));
             }
         }
         if choices.is_empty() {
-            choices.push((Priority::E, 0, None, None));
+            // A drake without a magic type has Magic all the same.
+            let drake = self.magic_start(rules).filter(|_| self.magic.is_none());
+            let magic = drake.map(|(attribute, start)| magic_items(attribute, start));
+            choices.push((Priority::E, 0, magic, None));
         }
         let special: Vec<_> = choices
             .iter()

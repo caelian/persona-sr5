@@ -180,6 +180,22 @@ impl Character {
                 errors.push(format!("quality `{}`: skill rated below {min}", pick.id));
             }
         }
+        if let Some((pick, _)) = self.drake(rules)
+            && pick.owed > 0
+        {
+            warnings.push(format!(
+                "drake: {} Karma owed, no dracoform before it is paid",
+                pick.owed
+            ));
+        }
+        // HS p.164 / CK p.160; allowed as printed (ruling, user 2026-12-22).
+        if self.magic_attribute(rules) == Some(Attribute::Resonance)
+            && self.qualities.iter().any(|q| q.id == LATENT_DRACOMORPHOSIS)
+        {
+            warnings.push(format!(
+                "quality `{LATENT_DRACOMORPHOSIS}`: Resonance is lost at the first dracomorphosis"
+            ));
+        }
         if let Some(tradition) = self.tradition(rules) {
             for id in &tradition.free_qualities {
                 let Some(quality) = rules.qualities.iter().find(|q| q.id == *id) else {
@@ -473,7 +489,7 @@ impl Character {
         for (kind, spent, max) in [
             (
                 "positive",
-                karma.positive_qualities,
+                karma.positive_qualities - karma.drake,
                 limits.positive_quality_karma_max,
             ),
             (

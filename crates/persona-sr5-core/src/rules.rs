@@ -35,6 +35,7 @@ pub struct Rules {
     pub adept_powers: Vec<AdeptPower>,
     pub spirits: Vec<Spirit>,
     pub elements: Vec<Element>,
+    pub drake_types: Vec<DrakeType>,
     pub traditions: Vec<Tradition>,
     pub mentor_spirits: Vec<MentorSpirit>,
     pub point_buy: PointBuy,

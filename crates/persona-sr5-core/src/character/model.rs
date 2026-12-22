@@ -309,6 +309,16 @@ pub struct QualityPick {
     /// Which of the mentor's `magician-choice` alternatives applies.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub advantage: Option<String>,
+    /// The dracoform of the Drake quality.
+    #[serde(
+        default,
+        rename = "drake-type",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub drake_type: Option<String>,
+    /// Karma of the Drake quality still to be paid in play; no dracoform before.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub owed: u8,
     /// Free text for picks the data does not type yet, e.g. an allergen.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,

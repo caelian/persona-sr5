@@ -10,9 +10,13 @@ impl Character {
     }
 
     /// The magic type's attribute and the rating it starts with: the Priority
-    /// option's, or the point-buy one. `None` if mundane, or the type is unknown
-    /// or not available at the magic priority.
+    /// option's, or the point-buy one; a drake without a magic type has the
+    /// quality's Magic. `None` if mundane, or the type is unknown or not available
+    /// at the magic priority.
     pub fn magic_start(&self, rules: &Rules) -> Option<(Attribute, u8)> {
+        if self.magic.is_none() {
+            return Some((Attribute::Magic, self.drake(rules)?.1.magic));
+        }
         let attribute = self.magic_attribute(rules)?;
         let start = match &self.creation {
             Creation::PointBuy { .. } => rules.point_buy.magic_type_rating,
@@ -229,6 +233,13 @@ impl Character {
             .find_map(|p| quality(rules, p)?.way.as_ref())
     }
 
+    /// The Drake quality's pick and rules.
+    pub fn drake<'a>(&self, rules: &'a Rules) -> Option<(&QualityPick, &'a Drake)> {
+        self.qualities
+            .iter()
+            .find_map(|p| Some((p, quality(rules, p)?.drake.as_ref()?)))
+    }
+
     /// The most power picks the Way may discount: one per 2 full Magic (SG p.176).
     pub fn way_discount_max(&self) -> usize {
         usize::from(self.natural(Attribute::Magic) / 2)
@@ -318,6 +329,8 @@ pub(super) const ASPECTED_MAGICIAN: &str = "aspected-magician";
 pub const MYSTIC_ADEPT: &str = "mystic-adept";
 
 pub const MENTOR_SPIRIT: &str = "mentor-spirit";
+
+pub(super) const LATENT_DRACOMORPHOSIS: &str = "latent-dracomorphosis";
 
 /// The spirit type a ritual pick names, for rituals learned per spirit type.
 pub fn ritual_spirit<'a>(rules: &Rules, pick: &'a RitualPick) -> Option<&'a String> {

@@ -107,6 +107,13 @@ pub struct Element {
     pub toxic: bool,
 }
 
+/// A drake's dracoform, HS p.162-163, CK p.158-159.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DrakeType {
+    pub id: String,
+}
+
 /// SR5 p.279-280, GRW p.277-278; more in SG p.41-53 and FA p.61-94.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -203,6 +210,15 @@ pub struct Mastery {
     /// Karma off each spell learned; not off preparations and rituals.
     #[serde(default, rename = "spell-discount")]
     pub spell_discount: u16,
+}
+
+/// Marks the Drake quality (HS p.163, CK p.159): the pick names a drake type, part
+/// of the Karma may be owed, and it does not count against the positive cap.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Drake {
+    /// The Magic of a drake without a magic type.
+    pub magic: u8,
 }
 
 /// An adept's Way (SG p.176, SG-DE p.206): the powers whose cost it may halve.
@@ -359,6 +375,7 @@ pub struct Quality {
     pub mentor: Option<MentorKind>,
     pub way: Option<Way>,
     pub mastery: Option<Mastery>,
+    pub drake: Option<Drake>,
     /// Has rules effects that `effects` does not (fully) express yet.
     #[serde(default)]
     pub unmodelled: bool,

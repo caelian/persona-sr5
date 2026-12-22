@@ -38,7 +38,7 @@ pub(super) const POINT_BUY: &str = "build/point-buy.toml";
 pub(super) const CREATION: &str = "build/creation.toml";
 pub(super) const PRIORITY: &str = "build/priority.toml";
 
-const CATEGORIES: [&str; 18] = [
+const CATEGORIES: [&str; 19] = [
     "metatypes",
     "magic-types",
     "skill-groups",
@@ -53,6 +53,7 @@ const CATEGORIES: [&str; 18] = [
     "adept-powers",
     "spirits",
     "elements",
+    "drake-types",
     "traditions",
     "mentor-spirits",
     "options",
@@ -122,6 +123,7 @@ impl Rules {
             adept_powers: list(&mut files, "adept-powers.toml", "adept-power", &mut errors),
             spirits: list(&mut files, "spirits.toml", "spirit", &mut errors),
             elements: list(&mut files, "elements.toml", "element", &mut errors),
+            drake_types: list(&mut files, "drake-types.toml", "drake-type", &mut errors),
             traditions: list(&mut files, "traditions.toml", "tradition", &mut errors),
             mentor_spirits: list(&mut files, "mentor-spirits.toml", "mentor", &mut errors),
             point_buy: table(&mut files, POINT_BUY, &mut errors),
@@ -267,6 +269,10 @@ impl Rules {
             .map(|p| (("adept-powers", &*p.id), none()));
         let spirits = self.spirits.iter().map(|s| (("spirits", &*s.id), none()));
         let elements = self.elements.iter().map(|e| (("elements", &*e.id), none()));
+        let drake_types = self
+            .drake_types
+            .iter()
+            .map(|d| (("drake-types", &*d.id), none()));
         let traditions = self
             .traditions
             .iter()
@@ -294,6 +300,7 @@ impl Rules {
             .chain(adept_powers)
             .chain(spirits)
             .chain(elements)
+            .chain(drake_types)
             .chain(traditions)
             .chain(mentor_spirits)
             .chain(options)
@@ -1039,6 +1046,7 @@ has_id!(
     ComplexForm,
     AdeptPower,
     Element,
+    DrakeType,
     Spirit,
     Tradition,
     MentorSpirit,

@@ -593,3 +593,15 @@ source = { book = "sota-adl", page = 147 }
 [volks-sin]
 name = "VolksSIN"
 source = { book = "sota-adl", page = 148 }
+
+[drake]
+name = "Drake"
+source = { book = "ck", page = 159 }
+
+[latent-dracomorphosis]
+name = "Latente Dracomorphose"
+source = { book = "ck", page = 160 }
+
+[wanted]
+name = "Gesucht"
+source = { book = "sl-de", page = 133 }

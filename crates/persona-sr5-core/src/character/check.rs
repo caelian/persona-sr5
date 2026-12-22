@@ -13,8 +13,14 @@ impl Character {
         }
         match &self.magic {
             None => {
+                let start = self.magic_start(rules).map(|(a, _)| a);
+                if let Some(a) = start.filter(|a| !self.attributes.contains_key(a)) {
+                    errors.push(format!("{a:?}: missing"));
+                }
                 for attribute in self.attributes.keys().chain(self.attribute_points.keys()) {
-                    if matches!(attribute, Attribute::Magic | Attribute::Resonance) {
+                    if matches!(attribute, Attribute::Magic | Attribute::Resonance)
+                        && start != Some(*attribute)
+                    {
                         errors.push(format!("{attribute:?}: needs a magic type"));
                     }
                 }
@@ -471,6 +477,21 @@ impl Character {
                 }
                 _ => {}
             }
+            match (&quality.drake, &pick.drake_type) {
+                (Some(_), None) => errors.push(format!("{name}: needs a drake type")),
+                (None, Some(_)) => errors.push(format!("{name}: takes no drake type")),
+                (Some(_), Some(id)) if !rules.drake_types.iter().any(|d| d.id == *id) => {
+                    errors.push(format!("{name}: unknown drake type `{id}`"))
+                }
+                _ => {}
+            }
+            let owed_max = quality.drake.as_ref().and(quality.karma).unwrap_or(0);
+            if u16::from(pick.owed) > owed_max {
+                errors.push(format!(
+                    "{name}: owes {} Karma, at most {owed_max}",
+                    pick.owed
+                ));
+            }
         }
         errors.extend(self.book_problems(rules));
         errors
@@ -491,7 +512,7 @@ impl Character {
             }
         }
         let magic = self.magic.as_ref();
-        let picks: [(&str, &str, Vec<&String>); 14] = [
+        let picks: [(&str, &str, Vec<&String>); 15] = [
             ("metatypes", "metatype", vec![&self.metatype]),
             (
                 "magic-types",
@@ -541,6 +562,14 @@ impl Character {
                             .flat_map(|m| &m.rituals)
                             .filter_map(|p| ritual_spirit(rules, p)),
                     )
+                    .collect(),
+            ),
+            (
+                "drake-types",
+                "drake type",
+                self.qualities
+                    .iter()
+                    .filter_map(|p| p.drake_type.as_ref())
                     .collect(),
             ),
             (

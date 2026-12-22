@@ -1000,18 +1000,17 @@ fn set_magic_type(rules: &Rules, c: &mut Character, kind: Option<String>) {
     });
 }
 
-/// The magic type's special attribute and starting rating. A type the magic
-/// priority doesn't offer has no start, so it takes point-buy's; the report says so.
+/// The special attribute and its starting rating. A type the magic priority
+/// doesn't offer has no start, so it takes point-buy's; the report says so.
 pub(super) fn magic_start(rules: &Rules, c: &Character) -> Option<(Attribute, u8)> {
-    let attribute = c.magic_attribute(rules)?;
-    let start = c
-        .magic_start(rules)
-        .map_or(rules.point_buy.magic_type_rating, |(_, s)| s);
-    Some((attribute, start))
+    c.magic_start(rules).or_else(|| {
+        let attribute = c.magic_attribute(rules)?;
+        Some((attribute, rules.point_buy.magic_type_rating))
+    })
 }
 
 /// Applies a change of magic type, aspect, magic priority or method and keeps
-/// `check` clean: only the type's special attribute stays, moved to the new start
+/// `check` clean: only the type's (or a drake's) special attribute stays, moved to the new start
 /// if it was still at the old one, else raised to it, with no more points than
 /// ranks above the start, and a bought aspect group does not fall below its free
 /// rating.
@@ -1070,10 +1069,19 @@ fn add_free_skill(c: &mut Character, id: String, rating: u8, free: u8) {
 mod tests {
     use super::*;
 
-    #[test]
-    fn way_and_mentor_edits() {
+    fn rules_and_human() -> (Rules, Character) {
         let data = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data");
         let rules = Rules::load(data.as_ref()).unwrap();
+        let c = Character::from_toml(
+            "name = \"A\"\nmetatype = \"human\"\ncreation.method = \"point-buy\"",
+        )
+        .unwrap();
+        (rules, c)
+    }
+
+    #[test]
+    fn way_and_mentor_edits() {
+        let (rules, mut c) = rules_and_human();
         let mentor = |c: &Character| {
             let mut picks = c.qualities.iter().map(|q| (q.id.clone(), q.mentor.clone()));
             (picks.next(), picks.next())
@@ -1086,10 +1094,6 @@ mod tests {
             mentor,
             ..Default::default()
         };
-        let mut c = Character::from_toml(
-            "name = \"A\"\nmetatype = \"human\"\ncreation.method = \"point-buy\"",
-        )
-        .unwrap();
         c.magic = Some(Magic {
             kind: ADEPT.into(),
             powers: vec![power(true, false), power(false, true)],
@@ -1118,12 +1122,7 @@ mod tests {
 
     #[test]
     fn tradition_edits() {
-        let data = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data");
-        let rules = Rules::load(data.as_ref()).unwrap();
-        let mut c = Character::from_toml(
-            "name = \"A\"\nmetatype = \"human\"\ncreation.method = \"point-buy\"",
-        )
-        .unwrap();
+        let (rules, mut c) = rules_and_human();
         let free = |id: &str| PowerPick {
             id: id.into(),
             mentor: true,
@@ -1141,5 +1140,27 @@ mod tests {
         assert_eq!(powers(&c), [free("killing-hands"), free("berserk")]);
         set_tradition(&rules, &mut c, None);
         assert_eq!(powers(&c), [free("killing-hands")]);
+    }
+
+    #[test]
+    fn drake_keeps_magic() {
+        let (rules, mut c) = rules_and_human();
+        let magic = |c: &Character| c.attributes.get(&Attribute::Magic).copied();
+        let drake = QualityPick {
+            id: "drake".into(),
+            drake_type: Some("sea".into()),
+            ..Default::default()
+        };
+        refit(&rules, &mut c, |c| c.qualities.push(drake));
+        assert_eq!(magic(&c), Some(1));
+        let mage = Magic {
+            kind: "magician".into(),
+            ..Default::default()
+        };
+        refit(&rules, &mut c, |c| c.magic = Some(mage));
+        refit(&rules, &mut c, |c| c.magic = None);
+        assert_eq!(magic(&c), Some(1));
+        refit(&rules, &mut c, |c| c.qualities.clear());
+        assert_eq!(magic(&c), None);
     }
 }
