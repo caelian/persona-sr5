@@ -89,9 +89,8 @@ impl Persona {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        // The menus stay usable under a dialog, whose answer is about the character as it
-        // is; the page of profiles hides the character.
-        if window.has_active_dialog(cx) || self.editing_profile.is_some() {
+        // The menus stay usable under a dialog.
+        if self.busy(window, cx).is_some() {
             return;
         }
         let Some(character) = &self.character else {
@@ -104,6 +103,18 @@ impl Persona {
         self.follow_profile(cx);
         self.show_names(window, cx);
         cx.notify();
+    }
+
+    /// What keeps the character from being changed behind it: a dialog's answer is about
+    /// the character as it is, the page of profiles hides it.
+    pub(super) fn busy(&self, window: &mut Window, cx: &mut App) -> Option<&'static str> {
+        if window.has_active_dialog(cx) {
+            Some("a dialog is open")
+        } else if self.editing_profile.is_some() {
+            Some("the page of rule profiles is open")
+        } else {
+            None
+        }
     }
 
     /// Takes over the followed profile as the settings have it now; no step to undo.

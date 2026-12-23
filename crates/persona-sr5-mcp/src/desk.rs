@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::{Path, PathBuf, absolute};
 use std::sync::Arc;
 
@@ -31,6 +32,19 @@ struct Opened {
     played: Arc<Rules>,
     file: Option<File>,
     unsaved: bool,
+    /// Why it can't be edited now.
+    busy: Option<&'static str>,
+}
+
+/// A character that is open in the app.
+pub struct Docked {
+    /// Never used for another one.
+    pub handle: u32,
+    pub character: Character,
+    pub file: Option<PathBuf>,
+    pub unsaved: bool,
+    /// What the window shows that an edit would pull the character away from under.
+    pub busy: Option<&'static str>,
 }
 
 struct File {
@@ -41,16 +55,46 @@ struct File {
 
 const SPECIAL: [Attribute; 2] = [Attribute::Magic, Attribute::Resonance];
 
-const NONE_OPEN: &str = "no character is open: use new_character or open_character";
+const NONE_OPEN: &str = "no character is open: one has to be created or opened first";
 
 impl Desk {
-    pub fn new(rules: Rules, profiles: ProfileSource) -> Self {
+    pub fn new(base: Arc<Rules>, profiles: ProfileSource) -> Self {
         Desk {
-            base: Arc::new(rules),
+            base,
             profiles,
             open: BTreeMap::new(),
             last: 0,
         }
+    }
+
+    /// With the characters open in the app, for one call.
+    pub fn docked(
+        base: Arc<Rules>,
+        profiles: ProfileSource,
+        open: Vec<Docked>,
+    ) -> Result<Self, String> {
+        let mut desk = Desk::new(base, profiles);
+        for docked in open {
+            let opened = Opened {
+                played: desk.played_by(&docked.character)?,
+                character: docked.character,
+                // Only the app writes it.
+                file: docked.file.map(|path| File {
+                    path,
+                    text: String::new(),
+                }),
+                unsaved: docked.unsaved,
+                busy: docked.busy,
+            };
+            desk.open.insert(docked.handle, opened);
+        }
+        Ok(desk)
+    }
+
+    /// The characters as they are now.
+    pub fn into_characters(self) -> impl Iterator<Item = (u32, Character)> {
+        let open = self.open.into_iter();
+        open.map(|(handle, open)| (handle, open.character))
     }
 
     /// The character with this handle, or the only one there is.
@@ -118,6 +162,7 @@ impl Desk {
             character,
             file,
             unsaved,
+            busy: None,
         };
         let handle = handle.unwrap_or(self.last + 1);
         self.last = self.last.max(handle);
@@ -190,6 +235,7 @@ impl Desk {
         let (rules, c) = (&open.played, &open.character);
         let mut answer = state(rules, c);
         answer.insert("handle".into(), handle.into());
+        answer.insert("revision".into(), revision(c).into());
         answer.insert("character".into(), json!(c));
         answer.insert("file".into(), json!(open.file.as_ref().map(|f| &f.path)));
         answer.insert("unsaved".into(), open.unsaved.into());
@@ -203,14 +249,42 @@ impl Desk {
     pub fn edit(
         &mut self,
         handle: Option<u32>,
+        revision: &str,
         dry_run: bool,
         edits: &[Edit],
     ) -> Result<Value, String> {
+        self.check_revision(handle, revision)?;
         // Broken settings stop only the edits that need them.
         let profiles = self.profiles();
         self.change(handle, dry_run, |rules, c| {
             edits::apply(rules, &profiles, c, edits)
         })
+    }
+
+    pub fn replace(
+        &mut self,
+        handle: Option<u32>,
+        revision: &str,
+        dry_run: bool,
+        character: Character,
+    ) -> Result<Value, String> {
+        self.check_revision(handle, revision)?;
+        self.change(handle, dry_run, |_, c| {
+            *c = character;
+            Ok(())
+        })
+    }
+
+    /// Whether the character is still the one the agent has seen: the player may have edited
+    /// it, or have started the app again, where the handle can be another character's.
+    fn check_revision(&self, handle: Option<u32>, seen: &str) -> Result<(), String> {
+        if revision(&self.open[&self.pick(handle)?].character) != seen {
+            return Err(format!(
+                "the character is not at revision {seen} (any more): read_character shows how \
+                 it is now"
+            ));
+        }
+        Ok(())
     }
 
     /// Changes the character, or with `dry_run` only says what would come of it.
@@ -222,12 +296,22 @@ impl Desk {
     ) -> Result<Value, String> {
         let handle = self.pick(handle)?;
         let open = &self.open[&handle];
+        if let Some(busy) = open.busy.filter(|_| !dry_run) {
+            return Err(format!(
+                "character {handle} can't be edited now, {busy}: try again once the player is \
+                 done there"
+            ));
+        }
         let mut after = open.character.clone();
         change(&open.played, &mut after)?;
         let played = self.played_by(&after)?;
         let mut answer = state(&played, &after);
         let losses = losses(&played, &open.character, &after);
         answer.insert("losses".into(), json!(losses));
+        let now = if dry_run { &open.character } else { &after };
+        answer.insert("handle".into(), handle.into());
+        answer.insert("name".into(), json!(now.name));
+        answer.insert("revision".into(), revision(now).into());
         if let Some(open) = self.open.get_mut(&handle).filter(|_| !dry_run) {
             open.unsaved |= open.character != after;
             open.character = after;
@@ -278,6 +362,14 @@ impl Desk {
 /// Whether both paths lead to one file, however they are written.
 fn same_file(a: &Path, b: &Path) -> bool {
     a == b || matches!((a.canonicalize(), b.canonicalize()), (Ok(a), Ok(b)) if a == b)
+}
+
+/// Tells one state of the character from another. As text: not every JSON reader keeps all
+/// digits of a large number.
+fn revision(c: &Character) -> String {
+    let mut hasher = DefaultHasher::new();
+    format!("{c:?}").hash(&mut hasher);
+    format!("{:016x}", hasher.finish())
 }
 
 /// What is wrong with the character and what it has left.

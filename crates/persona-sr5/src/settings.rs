@@ -1,4 +1,6 @@
 use super::*;
+use std::io::Write;
+
 use gpui::Global;
 use gpui_component::{Theme, ThemeConfig, ThemeRegistry};
 use serde::{Deserialize, Serialize};
@@ -8,11 +10,17 @@ use serde::{Deserialize, Serialize};
 #[serde(default, rename_all = "kebab-case")]
 pub(super) struct Settings {
     pub(super) theme: ThemeChoice,
+    #[serde(skip_serializing_if = "is_default")]
+    pub(super) agents: AgentAccess,
     #[serde(flatten)]
     pub(super) profiles: Profiles,
 }
 
 impl Global for Settings {}
+
+fn is_default(access: &AgentAccess) -> bool {
+    *access == AgentAccess::default()
+}
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -47,9 +55,22 @@ impl Settings {
         let text = toml::to_string(self).map_err(|e| e.to_string())?;
         path.parent()
             .map_or(Ok(()), std::fs::create_dir_all)
-            .and_then(|()| std::fs::write(&path, text))
+            .and_then(|()| write_private(&path, &text))
             .map_err(|e| format!("{}: {e}", path.display()))
     }
+}
+
+/// Writes a file that only its user can read: it has the agents' token. Whoever reads it
+/// meanwhile gets the old one, not half of the new one.
+fn write_private(path: &Path, text: &str) -> std::io::Result<()> {
+    let new = path.with_extension("new.toml");
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create(true).truncate(true);
+    // On Windows the folder sees to it.
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+    options.open(&new)?.write_all(text.as_bytes())?;
+    std::fs::rename(new, path)
 }
 
 /// Applies the change to every window and remembers it.
@@ -65,6 +86,7 @@ pub(super) fn change_settings(
     cx.set_global(settings.clone());
     set_menus(cx, has_character);
     apply_theme(cx);
+    apply_agents(cx);
     settings.save()
 }
 
@@ -107,6 +129,7 @@ pub(super) fn set_menus(cx: &mut App, has_character: bool) {
             MenuItem::action("Save as…", SaveAs).disabled(!has_character),
             MenuItem::separator(),
             MenuItem::action("Rule profiles…", RuleProfiles),
+            MenuItem::action("AI agents…", AiAgents),
         ]),
         Menu::new("Edit").items([
             MenuItem::action("Undo", Undo).disabled(!has_character),
@@ -146,6 +169,10 @@ mod tests {
                     method: CreationMethod::PointBuy,
                     choices: [("uncouth-points".into(), "karma-only".into())].into(),
                 }],
+            },
+            agents: AgentAccess {
+                on: true,
+                token: "secret".into(),
             },
             ..settings
         };

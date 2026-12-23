@@ -46,6 +46,7 @@ use persona_sr5_core::rules::{
     chooses_group, chooses_limit, chooses_matrix_action, chooses_skill, chooses_spirit, data_dir,
 };
 
+mod agents;
 mod attributes;
 mod breakdown;
 mod contacts;
@@ -67,6 +68,7 @@ mod skills;
 mod undo;
 mod widgets;
 
+use agents::*;
 use attributes::*;
 use breakdown::*;
 use contacts::*;
@@ -96,6 +98,7 @@ actions!(
         Save,
         SaveAs,
         RuleProfiles,
+        AiAgents,
         PersonaTheme,
         SystemTheme,
         About
@@ -105,6 +108,8 @@ actions!(
 type SharedRules = Result<Arc<Rules>, Vec<String>>;
 
 struct Persona {
+    /// What agents call the window by; it never shows a second character.
+    number: u32,
     focus: FocusHandle,
     menu_bar: Entity<AppMenuBar>,
     icon: Arc<Image>,
@@ -440,6 +445,8 @@ impl Render for Persona {
             .as_ref()
             .map_or("Persona".into(), |name| format!("Persona - {name}"));
         window.set_window_title(&title);
+        let number = (name.is_some() && cx.global::<Agents>().listening())
+            .then(|| format!("#{}", self.number));
         self.replay(window, cx);
         let mut tabs = None;
         let mut side = None;
@@ -537,6 +544,7 @@ impl Render for Persona {
                 this.change_settings(window, cx, |s| s.theme = ThemeChoice::System)
             }))
             .on_action(cx.listener(|this, _: &RuleProfiles, _, cx| this.edit_profiles(cx)))
+            .on_action(cx.listener(Self::agents_dialog))
             .child(
                 TitleBar::new()
                     .child(
@@ -549,8 +557,11 @@ impl Render for Persona {
                     )
                     .child(
                         div()
+                            .h_flex()
+                            .gap_2()
                             .text_color(cx.theme().muted_foreground)
-                            .child(name.unwrap_or_default()),
+                            .children(number)
+                            .children(name),
                     )
                     .child(div().flex_1()),
             )
@@ -617,7 +628,10 @@ fn open_window(
             if character.is_some() {
                 set_menus(cx, true);
             }
+            let handle = window.window_handle();
             let view = cx.new(|cx| {
+                let view = cx.weak_entity();
+                let number = cx.global_mut::<Agents>().add_window(handle, view);
                 let focus = cx.focus_handle();
                 focus.focus(window, cx);
                 // Shortcuts need a focus in the window; a tab change may remove the focused input.
@@ -641,6 +655,7 @@ fn open_window(
                 })
                 .detach();
                 let mut this = Persona {
+                    number,
                     focus,
                     menu_bar: AppMenuBar::new(cx),
                     icon: Arc::new(Image::from_bytes(
@@ -737,6 +752,9 @@ fn main() {
             let rules: SharedRules = Rules::load(&data_dir())
                 .map(Arc::new)
                 .map_err(|errors| errors.iter().map(ToString::to_string).collect());
+            cx.set_global(Agents::new(rules.clone()));
+            apply_agents(cx);
+            let problem = problem.or(cx.global::<Agents>().problem().cloned());
             let file = std::env::args_os()
                 .nth(1)
                 .map(|path| read_character(Path::new(&path)).map(|c| (Some(path.into()), c)));

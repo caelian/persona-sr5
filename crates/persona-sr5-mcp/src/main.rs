@@ -12,7 +12,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         let errors: Vec<_> = errors.iter().map(ToString::to_string).collect();
         errors.join("\n")
     })?;
-    Server::new(rules, Profiles::load)
+    Server::new(rules.into(), Profiles::load)
         .serve(stdio())
         .await?
         .waiting()

@@ -1,3 +1,7 @@
+use std::io::{Read as _, Write as _};
+use std::net::TcpStream;
+use std::sync::MutexGuard;
+
 use persona_sr5_core::character::{CreationMethod, Profile};
 use persona_sr5_core::profiles::Profiles;
 use rmcp::model::{CallToolRequestParams, CallToolResult};
@@ -7,13 +11,22 @@ use serde_json::json;
 
 use super::*;
 
+impl Server {
+    fn desk(&self) -> MutexGuard<'_, Desk> {
+        match &self.place {
+            Place::Here(desk) => desk.lock().unwrap(),
+            Place::App(_) => unreachable!("has no desk of its own"),
+        }
+    }
+}
+
 fn server() -> Server {
     // Never the settings of whoever runs the tests.
     server_with(|| Ok(Profiles::default()))
 }
 
 fn server_with(profiles: ProfileSource) -> Server {
-    Server::new(rules_as_written(), profiles)
+    Server::new(rules_as_written().into(), profiles)
 }
 
 fn rules_as_written() -> Rules {
@@ -30,7 +43,14 @@ fn started() -> Server {
 
 fn edit(server: &Server, edits: Value, dry_run: bool) -> Result<Value, String> {
     let edits: Vec<Edit> = serde_json::from_value(edits).unwrap();
-    server.desk().edit(None, dry_run, &edits)
+    let mut desk = server.desk();
+    let revision = revision(&desk, None);
+    desk.edit(None, &revision, dry_run, &edits)
+}
+
+fn revision(desk: &Desk, handle: Option<u32>) -> String {
+    let read = desk.read(handle).unwrap();
+    read["revision"].as_str().unwrap().to_owned()
 }
 
 /// The only character open.
@@ -61,14 +81,17 @@ async fn a_client_makes_and_saves_a_character() {
     assert_eq!(none.is_error, Some(true), "{}", text(&none));
     call(&client, "new_character", json!({ "name": "Ann" })).await;
     let edits = json!([{ "edit": "set-metatype", "id": "elf" }]);
-    let edited = call(&client, "edit_character", json!({ "edits": edits })).await;
+    let read = call(&client, "read_character", json!({})).await;
+    let read: Value = serde_json::from_str(text(&read)).unwrap();
+    let edits = json!({ "edits": edits, "revision": read["revision"] });
+    let edited = call(&client, "edit_character", edits).await;
     assert_ne!(edited.is_error, Some(true), "{}", text(&edited));
 
     // What it reads can be sent back.
     let read = call(&client, "read_character", json!({})).await;
     let read: Value = serde_json::from_str(text(&read)).unwrap();
     assert_eq!(read["character"]["metatype"], "elf");
-    let same = json!({ "character": read["character"] });
+    let same = json!({ "character": read["character"], "revision": read["revision"] });
     let same = call(&client, "replace_character", same).await;
     let same: Value = serde_json::from_str(text(&same)).unwrap();
     assert_eq!(
@@ -405,8 +428,9 @@ fn characters_follow_the_profiles_of_the_app() {
             name: Some(name.into()),
         }]
     };
-    assert!(desk.edit(None, false, &set("Nope")).is_err());
-    desk.edit(None, false, &set("Other")).unwrap();
+    let revision = revision(&desk, None);
+    assert!(desk.edit(None, &revision, false, &set("Nope")).is_err());
+    desk.edit(None, &revision, false, &set("Other")).unwrap();
     assert!(!only(&desk).rules.allows("sg"));
 
     // A file saved before the profile got its book `sg`.
@@ -424,4 +448,117 @@ fn characters_follow_the_profiles_of_the_app() {
     std::fs::remove_file(&path).ok();
     assert_eq!(kept, (json!(["Street Grimoire: allowed"]), false));
     assert_eq!(used, (Value::Null, true));
+}
+
+#[test]
+fn an_old_revision_is_refused() {
+    let server = started();
+    let mut desk = server.desk();
+    let seen = &revision(&desk, None);
+    let elf = json!([{ "edit": "set-metatype", "id": "elf" }]);
+    let elf: Vec<Edit> = serde_json::from_value(elf).unwrap();
+    // A try changes nothing, so its answer names the state there is.
+    let tried = desk.edit(None, seen, true, &elf).unwrap();
+    assert_eq!(tried["revision"], **seen);
+    // Nor is it taken for another character that has the handle now.
+    desk.start("B".into(), vec![]).unwrap();
+    assert!(desk.edit(Some(2), seen, false, &elf).is_err());
+
+    let changed = desk.edit(Some(1), seen, false, &elf).unwrap();
+    assert_eq!(changed["revision"], *revision(&desk, Some(1)));
+    assert!(desk.edit(Some(1), seen, false, &elf).is_err());
+    let same = desk.rules(Some(1)).unwrap().1.unwrap().clone();
+    assert!(desk.replace(Some(1), seen, false, same).is_err());
+}
+
+/// The status and the body of the answer to a request with these header lines.
+fn post(port: u16, headers: &str, body: &Value) -> (u16, String) {
+    let body = body.to_string();
+    let mut stream = TcpStream::connect(("127.0.0.1", port)).unwrap();
+    write!(
+        stream,
+        "POST /mcp HTTP/1.1\r\nConnection: close\r\nContent-Type: application/json\r\n\
+         Accept: application/json, text/event-stream\r\nContent-Length: {}\r\n{headers}\r\n{body}",
+        body.len()
+    )
+    .unwrap();
+    let mut answer = String::new();
+    stream.read_to_string(&mut answer).unwrap();
+    let (head, body) = answer.split_once("\r\n\r\n").unwrap();
+    (head[9..12].parse().unwrap(), body.to_owned())
+}
+
+#[test]
+fn the_app_is_reached_only_with_the_token_and_not_from_web_pages() {
+    let free = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = free.local_addr().unwrap().port();
+    drop(free);
+    let token = new_token().unwrap();
+    let (listener, mut calls) = listen(port, &token).unwrap();
+    assert!(listen(port, &token).is_err());
+
+    // Stands in for the app: one free window, and one with a dialog.
+    let app = std::thread::spawn(move || {
+        let base = Arc::new(rules_as_written());
+        let human = Desk::new(base.clone(), || Ok(Profiles::default()))
+            .start("A".into(), vec![])
+            .unwrap();
+        let human: Character = serde_json::from_value(human["character"].clone()).unwrap();
+        let mut open = [
+            (4, human.clone(), None),
+            (7, human, Some("a dialog is open")),
+        ];
+        while let Some(call) = calls.blocking_recv() {
+            let docked = open.iter().map(|(handle, character, busy)| Docked {
+                handle: *handle,
+                character: character.clone(),
+                file: None,
+                unsaved: false,
+                busy: *busy,
+            });
+            let after = call.run(&base, || Ok(Profiles::default()), docked.collect());
+            for (handle, character) in after {
+                open.iter_mut().find(|o| o.0 == handle).unwrap().1 = character;
+            }
+        }
+        open.map(|(_, character, _)| character.metatype)
+    });
+
+    let host = format!("Host: 127.0.0.1:{port}\r\n");
+    let key = format!("Authorization: Bearer {token}\r\n");
+    let list = json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/list" });
+    let status = |headers: &str| post(port, headers, &list).0;
+    assert_eq!(status(&host), 401);
+    assert_eq!(status(&format!("{host}Authorization: Bearer \r\n")), 401);
+    assert_eq!(
+        status(&format!("{host}Authorization: Bearer {token}0\r\n")),
+        401
+    );
+    let page = "Origin: http://example.com\r\n";
+    assert_eq!(status(&format!("{host}{key}{page}")), 403);
+    assert_eq!(status(&format!("Host: example.com\r\n{key}")), 403);
+    let (ok, tools) = post(port, &format!("{host}{key}"), &list);
+    assert_eq!(ok, 200, "{tools}");
+    assert!(tools.contains("edit_character") && !tools.contains("save_character"));
+
+    let call = |tool: &str, args: Value| -> Value {
+        let params = json!({ "name": tool, "arguments": args });
+        let call = json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": params });
+        let (_, answer) = post(port, &format!("{host}{key}"), &call);
+        serde_json::from_str::<Value>(&answer).unwrap()["result"].take()
+    };
+    let read = call("read_character", json!({ "handle": 4 }));
+    let read: Value = serde_json::from_str(read["content"][0]["text"].as_str().unwrap()).unwrap();
+    // Both windows have the same character.
+    let elf = |handle: u32| {
+        let edits = json!([{ "edit": "set-metatype", "id": "elf" }]);
+        let args = json!({ "handle": handle, "revision": read["revision"], "edits": edits });
+        call("edit_character", args)["isError"] == true
+    };
+    assert_eq!([4, 7, 5].map(elf), [false, true, true]);
+
+    // Dropping it ends the calls and frees the port.
+    drop(listener);
+    assert_eq!(app.join().unwrap(), ["elf", "human"]);
+    listen(port, &token).unwrap();
 }

@@ -9,6 +9,17 @@ A Shadowrun 5th Edition character builder, written in Rust with [GPUI](https://w
 
 ## Using it from an AI agent
 
+### In the app
+
+An agent can work on the characters you have open, while you watch: switch it on under File > AI agents…, copy the command shown there and run it once to register Persona in Claude Code.
+
+- **Off by default.** While on, it takes requests only from this computer, only with the secret token in the command, and none from web pages.
+- **You stay in charge.** The agent reads and edits; creating, opening, saving and closing is up to you. Each of its calls is one step to undo.
+- **`#1` in the title bar** is the number the agent knows the window by.
+- **No edits behind your back.** They are refused while a dialog, a menu or the page of rule profiles is open.
+
+### Without the app
+
 The MCP server lets an agent look up the rules and build, check and save characters, without the app running.
 
 1. Build it:
@@ -28,7 +39,7 @@ Good to know:
 - **Nothing to configure.** It uses the rule profiles set in the app, and new characters start with the same one.
 - **Saving is explicit.** The agent works on a character in memory and writes a `.psr5` file only when it saves.
 - **Several characters at once.** One session can have more than one open, each with its own rules.
-- **One program per file.** Don't edit a character in the app and through an agent at the same time: neither sees the other's changes.
+- **One program per file.** Don't edit a character in the app and through this server at the same time: neither sees the other's changes.
 
 ## Adding sourcebook data
 

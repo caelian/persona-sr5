@@ -5,12 +5,15 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+getrandom.workspace = true
+hyper.workspace = true
+hyper-util.workspace = true
 persona-sr5-core = { path = "../persona-sr5-core" }
-rmcp = { workspace = true, features = ["transport-io"] }
+rmcp = { workspace = true, features = ["transport-io", "transport-streamable-http-server"] }
 schemars.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+tokio = { workspace = true, features = ["macros", "net", "rt-multi-thread", "time"] }
 
 [dev-dependencies]
 rmcp = { workspace = true, features = ["client"] }
