@@ -6,6 +6,7 @@ mod convert;
 mod creation;
 mod essence;
 mod gear;
+mod implants;
 mod karma;
 mod model;
 mod pools;

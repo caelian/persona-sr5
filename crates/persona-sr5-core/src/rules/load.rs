@@ -449,6 +449,10 @@ impl Rules {
                 require(&index, "skills", id, &mut problems);
             }
             effect_problems(&power.effects, false, 0, None, true, &index, &mut problems);
+            let gives = |e: &Effect| matches!(e, Effect::Grant { .. } | Effect::Choose { .. });
+            if power.effects.iter().any(gives) {
+                problems.push("a power cannot `grant` or `choose`".to_owned());
+            }
             let choice = power.choice;
             if chooses_skill(&power.effects) && choice != Some(PowerChoice::Skill) {
                 problems.push("the `chosen` skill needs a `skill` choice".to_owned());
@@ -467,8 +471,16 @@ impl Rules {
             if let Some(Fits::Item(id)) = &item.fits {
                 require(&index, "gear", id, &mut problems);
             }
-            for id in item.includes.iter().chain(&item.needs) {
+            let others = item.includes.iter().chain(&item.needs);
+            let others = others.chain(&item.excludes).chain(&item.uncapped_with);
+            for id in others.chain(&item.conflicts) {
                 require(&index, "gear", id, &mut problems);
+            }
+            for id in &item.conflicts {
+                let other = self.gear.iter().find(|g| g.id == *id);
+                if other.is_some_and(|g| !g.conflicts.contains(&item.id)) {
+                    problems.push(format!("`{id}` does not list it in `conflicts`"));
+                }
             }
             for id in &item.replaces {
                 require(&index, "qualities", id, &mut problems);
@@ -911,6 +923,7 @@ fn effect_problems(
             Effect::Grant { .. }
             | Effect::Choose { .. }
             | Effect::CyberwareEssence(_)
+            | Effect::NoBioware
             | Effect::Unaware(_)
             | Effect::ForbidSkills(_)
             | Effect::ForbidGroups(_)
@@ -955,9 +968,6 @@ fn effect_problems(
             require(index, "conditions", id, problems);
         }
         match effect {
-            Effect::Grant { .. } | Effect::Choose { .. } if power => {
-                problems.push("a power cannot `grant` or `choose`".to_owned())
-            }
             Effect::Grant { quality, .. } => require(index, "qualities", quality, problems),
             Effect::Modify {
                 stat: Stat::SkillMax(SkillRef::Id(id)),
@@ -991,6 +1001,7 @@ fn effect_problems(
             | Effect::Limit { .. }
             | Effect::Opposed { .. }
             | Effect::CyberwareEssence(_)
+            | Effect::NoBioware
             | Effect::Unaware(_)
             | Effect::ForbidSkills(_)
             | Effect::ForbidGroups(_)
@@ -1065,6 +1076,7 @@ fn requirement_problems(requirement: &Requirement, index: &Index, problems: &mut
         Requirement::Tradition(id) => require(index, "traditions", id, problems),
         Requirement::Aspect(id) => require(index, "skill-groups", id, problems),
         Requirement::AdeptPower(id) => require(index, "adept-powers", id, problems),
+        Requirement::Gear(id) => require(index, "gear", id, problems),
         Requirement::DrakePower(id) => require(index, "drake-powers", id, problems),
         Requirement::Skill(id) => require(index, "skills", id, problems),
         Requirement::SkillRating {

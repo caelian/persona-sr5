@@ -1,3 +1,4 @@
+use super::implants::boosts_reaction;
 use super::*;
 
 impl Character {
@@ -23,14 +24,10 @@ impl Character {
         let mut granted = Vec::new();
         self.each_effect(rules, |effect, source| {
             if let Effect::Grant { quality, parts } = effect {
-                let by = match source {
-                    Source::Quality(pick) | Source::Mentor(pick) => Some(pick),
-                    Source::Granted { .. } | Source::Power(_) | Source::Gear { .. } => None,
-                };
                 granted.push(GrantedQuality {
                     id: quality,
                     parts,
-                    by,
+                    by: source,
                 });
             }
         });
@@ -39,7 +36,8 @@ impl Character {
 
     /// Visits the effects other than `choose` of the metatype, the tradition, the picked
     /// and granted qualities, the adept powers, the worn gear and, in dracoform, the drake
-    /// powers, with their source. A quality granted twice counts once, its `grant` too.
+    /// powers, with their source. A quality granted twice counts once, its `grant` too. Where
+    /// a power and an implant can't both raise Reaction or Initiative, the implant does.
     pub(super) fn each_effect<'a>(
         &'a self,
         rules: &'a Rules,
@@ -72,14 +70,19 @@ impl Character {
                 }
             }
         }
+        let mut outdone: Vec<&PowerPick> = Vec::new();
         for pick in self.magic.iter().flat_map(|m| &m.powers) {
             if let Some(p) = rules.adept_powers.iter().find(|p| p.id == pick.id) {
                 pending.push((&p.effects, Source::Power(pick)));
+                if self.outdone_by(rules, pick).is_some() {
+                    outdone.push(pick);
+                }
             }
         }
         for (pick, host) in self.worn_gear(rules) {
             if let Some(gear) = pick.gear(rules) {
-                pending.push((&gear.effects, Source::Gear { pick, host }));
+                let device = !gear.is_bioware();
+                pending.push((&gear.effects, Source::Gear { pick, host, device }));
             }
         }
         if self.shifted {
@@ -106,12 +109,16 @@ impl Character {
                     }
                     Effect::Choose { then, .. } => pending.push((then, pick)),
                     Effect::Modify { .. }
+                        if matches!(pick, Source::Power(p) if outdone.contains(&p)
+                            && boosts_reaction(effect, p.attribute)) => {}
+                    Effect::Modify { .. }
                     | Effect::Dice { .. }
                     | Effect::Threshold { .. }
                     | Effect::Glitch { .. }
                     | Effect::Limit { .. }
                     | Effect::Opposed { .. }
                     | Effect::CyberwareEssence(_)
+                    | Effect::NoBioware
                     | Effect::Unaware(_)
                     | Effect::ForbidSkills(_)
                     | Effect::ForbidGroups(_)
@@ -434,36 +441,20 @@ impl Character {
     }
 
     /// What the adept powers alone add, each target once per condition.
-    pub fn power_bonuses<'a>(&'a self, rules: &'a Rules) -> Vec<PowerBonus<'a>> {
-        let mut bonuses: Vec<PowerBonus> = Vec::new();
+    pub fn power_bonuses<'a>(&'a self, rules: &'a Rules) -> Vec<SourceBonus<'a>> {
+        let mut bonuses: Vec<SourceBonus> = Vec::new();
         self.each_effect(rules, |effect, source| {
-            let Source::Power(pick) = source else {
+            if !matches!(source, Source::Power(_)) {
+                return;
+            }
+            let Some(new) = SourceBonus::of(effect, source) else {
                 return;
             };
-            // shortcut: no power has another kind of effect, a test counts them; add them here once one does.
-            let (to, by, when, threshold) = match effect {
-                Effect::Modify { stat, by } => (BonusTo::stat(stat, pick), by, None, false),
-                Effect::Dice { pool, by, when } => {
-                    let to = pool
-                        .as_ref()
-                        .map_or(BonusTo::Situation, |p| BonusTo::pool(p, source));
-                    (to, by, when.as_deref(), false)
-                }
-                Effect::Threshold { pool, by, when } => {
-                    (BonusTo::pool(pool, source), by, when.as_deref(), true)
-                }
-                _ => return,
-            };
-            let by = amount(by, source);
-            let same = |b: &&mut PowerBonus| (&b.to, b.when, b.threshold) == (&to, when, threshold);
+            let same =
+                |b: &&mut SourceBonus| (&b.to, b.when, b.kind) == (&new.to, new.when, new.kind);
             match bonuses.iter_mut().find(same) {
-                Some(bonus) => bonus.by += by,
-                None => bonuses.push(PowerBonus {
-                    to,
-                    when,
-                    threshold,
-                    by,
-                }),
+                Some(bonus) => bonus.by += new.by,
+                None => bonuses.push(new),
             }
         });
         for bonus in &mut bonuses {
@@ -475,7 +466,8 @@ impl Character {
     }
 
     /// The augmented rating: natural plus `augmented` effects, whose sum is at most
-    /// `AUGMENTED_MAX`, less the penalty for armor too heavy; 0 without the attribute.
+    /// `AUGMENTED_MAX` or what two implants made for it add together, less the penalty for
+    /// armor too heavy; 0 without the attribute.
     pub fn attribute(&self, rules: &Rules, attribute: Attribute) -> u8 {
         if !self.attributes.contains_key(&attribute) {
             return 0;
@@ -485,11 +477,12 @@ impl Character {
             Stat::Augmented(r) => i32::from(names(r, pick, attribute)),
             _ => 0,
         });
+        let max = AUGMENTED_MAX.max(self.uncapped(rules, attribute));
         let penalty = match attribute {
             Attribute::Agility | Attribute::Reaction => self.worn_armor(rules).penalty,
             _ => 0,
         };
-        (i32::from(natural) + bonus.min(AUGMENTED_MAX) - i32::from(penalty)).clamp(0, 255) as u8
+        (i32::from(natural) + bonus.min(max) - i32::from(penalty)).clamp(0, 255) as u8
     }
 
     /// Core p.101, p.162 and p.169, from the augmented ratings and the effects.
@@ -526,6 +519,7 @@ impl Character {
             biofeedback_filtering: stat(0, Stat::BiofeedbackFiltering),
             wound_interval: stat(3, Stat::WoundInterval),
             wound_boxes_ignored: stat(0, Stat::WoundBoxesIgnored),
+            no_wound_modifiers: stat(0, Stat::NoWoundModifiers) > 0,
             notoriety: stat(0, Stat::Notoriety),
             sustain_free: stat(0, Stat::SustainFree),
         }
@@ -560,6 +554,7 @@ pub struct Derived {
     pub wound_interval: u8,
     /// Damage boxes not counted for wound modifiers.
     pub wound_boxes_ignored: u8,
+    pub no_wound_modifiers: bool,
     pub notoriety: u8,
     /// Highest Force or level sustained once without the penalty; 0 = none.
     pub sustain_free: u8,
@@ -568,15 +563,61 @@ pub struct Derived {
 /// The most all sources together add to an attribute (GRW p.78).
 const AUGMENTED_MAX: i32 = 4;
 
-/// What the adept powers add to one target.
+/// What an adept power or an item adds to one target.
 #[derive(Debug, PartialEq, Eq)]
-pub struct PowerBonus<'a> {
+pub struct SourceBonus<'a> {
     pub to: BonusTo<'a>,
     /// The condition it needs.
     pub when: Option<&'a str>,
-    /// Changes the tests' threshold instead of the dice.
-    pub threshold: bool,
+    pub kind: BonusKind,
     pub by: i32,
+}
+
+impl<'a> SourceBonus<'a> {
+    // shortcut: no power or gear has another kind of effect, a test counts them; add them here once one does.
+    fn of(effect: &'a Effect, source: Source<'a>) -> Option<Self> {
+        let (to, by, when, kind) = match effect {
+            Effect::Modify { stat, by } => {
+                let kind = match stat {
+                    Stat::InitiativeDice => BonusKind::InitiativeDice,
+                    Stat::ConditionMonitors | Stat::WoundBoxesIgnored => BonusKind::Boxes,
+                    _ => BonusKind::Value,
+                };
+                (BonusTo::stat(stat, source), by, None, kind)
+            }
+            Effect::Dice { pool, by, when } => {
+                let pool = pool.as_ref();
+                let to = pool.map_or(BonusTo::Situation, |p| BonusTo::pool(p, source));
+                (to, by, when.as_deref(), BonusKind::Dice)
+            }
+            Effect::Limit { pool, by, when } => {
+                let to = BonusTo::pool(pool, source);
+                (to, by, when.as_deref(), BonusKind::Limit)
+            }
+            Effect::Threshold { pool, by, when } => {
+                let to = BonusTo::pool(pool, source);
+                (to, by, when.as_deref(), BonusKind::Threshold)
+            }
+            _ => return None,
+        };
+        let by = amount(by, source);
+        Some(SourceBonus { to, when, kind, by })
+    }
+}
+
+impl GearPick {
+    /// What the item does by itself, its parts left out; the qualities it grants are
+    /// in its data.
+    pub fn bonuses<'a>(&'a self, rules: &'a Rules) -> Vec<SourceBonus<'a>> {
+        let source = Source::Gear {
+            pick: self,
+            host: None,
+            device: true,
+        };
+        let effects = self.gear(rules).map_or(&[][..], |g| &g.effects);
+        let bonuses = effects.iter().filter_map(|e| SourceBonus::of(e, source));
+        bonuses.collect()
+    }
 }
 
 /// What a bonus goes to, with the pick's choice filled in.
@@ -594,15 +635,18 @@ pub enum BonusTo<'a> {
 }
 
 impl<'a> BonusTo<'a> {
-    fn stat(stat: &'a Stat, pick: &PowerPick) -> Self {
+    fn stat(stat: &'a Stat, source: Source) -> Self {
         let attribute = match stat {
             Stat::Augmented(AttributeRef::Fixed(a)) => Some(*a),
-            Stat::Augmented(AttributeRef::Chosen) => pick.attribute,
+            Stat::Augmented(AttributeRef::Chosen) => source.attribute(),
             _ => None,
         };
         let limit = match stat {
             Stat::Limit(LimitRef::Fixed(l)) => Some(*l),
-            Stat::Limit(LimitRef::Chosen) => pick.limit,
+            Stat::Limit(LimitRef::Chosen) => match source {
+                Source::Power(pick) => pick.limit,
+                _ => None,
+            },
             _ => None,
         };
         attribute
@@ -627,9 +671,7 @@ pub struct GrantedQuality<'a> {
     pub id: &'a str,
     /// The karma part options the grant names.
     pub parts: &'a BTreeMap<String, String>,
-    /// The pick that brings it, its mentor included; `None` for the metatype.
-    // shortcut: also `None` for a tradition or power, tell them apart once the data has one that grants.
-    pub by: Option<&'a QualityPick>,
+    pub by: Source<'a>,
 }
 
 /// A test's dice and where they come from.
@@ -738,7 +780,8 @@ impl<'a> Bonus<'a> {
         if self.by == 0 {
             return;
         }
-        let gear = |b: &Bonus| b.when.is_some() && matches!(b.source, Source::Gear { .. });
+        let gear =
+            |b: &Bonus| b.when.is_some() && matches!(b.source, Source::Gear { device: true, .. });
         let same = bonuses
             .iter_mut()
             .filter(|b| (b.kind, b.scope, b.when) == (self.kind, self.scope, self.when))
@@ -830,6 +873,8 @@ pub enum Source<'a> {
     Gear {
         pick: &'a GearPick,
         host: Option<&'a GearPick>,
+        /// Not a part of the body like bioware, whose bonus adds to a device's.
+        device: bool,
     },
 }
 
@@ -856,7 +901,10 @@ impl<'a> Source<'a> {
 
     pub(super) fn skill_key(self) -> Option<SkillKey<'a>> {
         match self {
-            Source::Granted { .. } | Source::Gear { .. } => None,
+            Source::Granted { .. } => None,
+            Source::Gear { pick: p, .. } => {
+                Some(SkillKey::Active(p.skill.as_deref()?, p.detail.as_deref()))
+            }
             Source::Quality(p) | Source::Mentor(p) => p.skill_key(),
             Source::Power(p) => Some(SkillKey::Active(p.skill.as_deref()?, p.detail.as_deref())),
         }

@@ -178,6 +178,9 @@ fn qualities_change_the_essence_cost() {
     assert_eq!(essence(None, sensitive), "5");
     let way = "[[quality]]\nid = \"burnouts-way\"\n";
     assert_eq!(essence(Some("adept"), way), "5.6");
+    // Bioware too.
+    let skin = "[[gear]]\nid = \"orthoskin\"\nrating = 4\n";
+    assert_eq!(essence(Some("adept"), &format!("{skin}{way}")), "4.8");
     // Other grades stay as they are.
     let used = "[[gear]]\nid = \"datajack\"\ngrade = \"used\"\n";
     assert_eq!(essence(Some("adept"), &format!("{used}{way}")), "5.475");

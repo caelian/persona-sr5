@@ -176,6 +176,9 @@ id = "in-combat"
 id = "in-home-ground-host"
 
 [[condition]]
+id = "in-scent-range"
+
+[[condition]]
 id = "in-the-open"
 
 [[condition]]
@@ -266,6 +269,9 @@ id = "noticing-by-smell"
 id = "noticing-by-taste"
 
 [[condition]]
+id = "noticing-by-touch"
+
+[[condition]]
 id = "obeying-against-own-wishes"
 
 [[condition]]
@@ -303,6 +309,9 @@ id = "quick-drawing"
 
 [[condition]]
 id = "recognising-patterns"
+
+[[condition]]
+id = "recovering"
 
 [[condition]]
 id = "refusing-help"
@@ -456,6 +465,9 @@ id = "unsteady-hands-episode"
 
 [[condition]]
 id = "using-ar-vr-simsense"
+
+[[condition]]
+id = "using-knowledge-or-language"
 
 [[condition]]
 id = "using-lethal-force"

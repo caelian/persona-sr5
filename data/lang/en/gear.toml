@@ -800,3 +800,143 @@ source = { book = "sr5", page = 454 }
 [cyber-spatial-recognizer]
 name = "Spatial recognizer"
 source = { book = "sr5", page = 454 }
+
+[bone-lacing-plastic]
+name = "Bone lacing, plastic"
+source = { book = "sr5", page = 455 }
+
+[bone-lacing-aluminum]
+name = "Bone lacing, aluminum"
+source = { book = "sr5", page = 455 }
+
+[bone-lacing-titanium]
+name = "Bone lacing, titanium"
+source = { book = "sr5", page = 455 }
+
+[dermal-plating]
+name = "Dermal plating"
+source = { book = "sr5", page = 455 }
+
+[fingertip-compartment]
+name = "Fingertip compartment"
+source = { book = "sr5", page = 455 }
+
+[implanted-grapple-gun]
+name = "Grapple gun"
+source = { book = "sr5", page = 455 }
+
+[internal-air-tank]
+name = "Internal air tank"
+source = { book = "sr5", page = 455 }
+
+[muscle-replacement]
+name = "Muscle replacement"
+source = { book = "sr5", page = 455 }
+
+[reaction-enhancers]
+name = "Reaction enhancers"
+source = { book = "sr5", page = 455 }
+
+[skillwires]
+name = "Skillwires"
+source = { book = "sr5", page = 455 }
+
+[smuggling-compartment]
+name = "Smuggling compartment"
+source = { book = "sr5", page = 455 }
+
+[wired-reflexes]
+name = "Wired reflexes"
+source = { book = "sr5", page = 455 }
+
+[adrenaline-pump]
+name = "Adrenaline pump"
+source = { book = "sr5", page = 459 }
+
+[bone-density-augmentation]
+name = "Bone density augmentation"
+source = { book = "sr5", page = 459 }
+
+[cats-eyes]
+name = "Cat's eyes"
+source = { book = "sr5", page = 459 }
+
+[enhanced-articulation]
+name = "Enhanced articulation"
+source = { book = "sr5", page = 459 }
+
+[muscle-augmentation]
+name = "Muscle augmentation"
+source = { book = "sr5", page = 459 }
+
+[muscle-toner]
+name = "Muscle toner"
+source = { book = "sr5", page = 459 }
+
+[orthoskin]
+name = "Orthoskin"
+source = { book = "sr5", page = 459 }
+
+[pathogenic-defense]
+name = "Pathogenic defense"
+source = { book = "sr5", page = 459 }
+
+[platelet-factories]
+name = "Platelet factories"
+source = { book = "sr5", page = 459 }
+
+[skin-pocket]
+name = "Skin pocket"
+source = { book = "sr5", page = 459 }
+
+[suprathyroid-gland]
+name = "Suprathyroid gland"
+source = { book = "sr5", page = 459 }
+
+[symbiotes]
+name = "Symbiotes"
+source = { book = "sr5", page = 459 }
+
+[synthacardium]
+name = "Synthacardium"
+source = { book = "sr5", page = 459 }
+
+[tailored-pheromones]
+name = "Tailored pheromones"
+source = { book = "sr5", page = 459 }
+
+[toxin-extractor]
+name = "Toxin extractor"
+source = { book = "sr5", page = 459 }
+
+[tracheal-filter]
+name = "Tracheal filter"
+source = { book = "sr5", page = 459 }
+
+[cerebral-booster]
+name = "Cerebral booster"
+source = { book = "sr5", page = 460 }
+
+[damage-compensators]
+name = "Damage compensators"
+source = { book = "sr5", page = 460 }
+
+[mnemonic-enhancer]
+name = "Mnemonic enhancer"
+source = { book = "sr5", page = 460 }
+
+[pain-editor]
+name = "Pain editor"
+source = { book = "sr5", page = 460 }
+
+[reflex-recorder]
+name = "Reflex recorder"
+source = { book = "sr5", page = 460 }
+
+[sleep-regulator]
+name = "Sleep regulator"
+source = { book = "sr5", page = 460 }
+
+[synaptic-booster]
+name = "Synaptic booster"
+source = { book = "sr5", page = 460 }

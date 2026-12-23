@@ -595,6 +595,9 @@ pub struct AdeptPower {
     /// An `element` choice names toxic elements only (SG p.176).
     #[serde(default)]
     pub toxic_elements: bool,
+    /// Raises Reaction or Initiative only as long as no implant in use does.
+    #[serde(default)]
+    pub sole_boost: bool,
     /// `chosen` refers to the pick's `skill` or `limit`.
     #[serde(default)]
     pub effects: Vec<Effect>,

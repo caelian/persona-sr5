@@ -266,4 +266,14 @@ fn gear_problems() {
         "cost = 1\neffects = [{ modify = { stat = \"armor\", by = 1 } }]",
         "`effects` of gear",
     );
+    error("cost = 1\non-demand = true", "are for implants");
+    error("cost = 1\nexcludes = [\"nope\"]", "nope");
+    error(
+        "cost = 1\nconflicts = [\"orthoskin\"]",
+        "`orthoskin` does not list it",
+    );
+    error(
+        "cost = 1\neffects = [{ dice = { pool = { skill = \"chosen\" }, by = 1, when = \"healing\" } }]",
+        "needs a skill choice",
+    );
 }

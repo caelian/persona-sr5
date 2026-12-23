@@ -554,7 +554,11 @@ fn power_bonuses(
         .collect();
     missing.sort();
     missing.dedup();
-    if always.is_empty() && situational.is_empty() && missing.is_empty() {
+    let outdone = picks
+        .iter()
+        .filter_map(|p| outdone_text(rules, character, p));
+    let outdone: Vec<_> = outdone.collect();
+    if always.is_empty() && situational.is_empty() && missing.is_empty() && outdone.is_empty() {
         return None;
     }
     let block = div()
@@ -569,12 +573,21 @@ fn power_bonuses(
             situational
                 .into_iter()
                 .map(|(label, value)| long_line(label, value, cx)),
-        );
+        )
+        .children(outdone.into_iter().map(|text| muted(text, cx).pt_2()));
     Some(if missing.is_empty() {
         block
     } else {
         block.child(muted(format!("Not calculated: {}", missing.join(", ")), cx).pt_2())
     })
+}
+
+/// "Improved Reflexes gives way to Wired reflexes, which is in use", for a power that would
+/// raise Reaction or Initiative beside an implant.
+fn outdone_text(rules: &Rules, character: &Character, pick: &PowerPick) -> Option<String> {
+    let implant = character.outdone_by(rules, pick)?;
+    let (power, implant) = (power_label(rules, pick), gear_label(rules, implant));
+    Some(format!("{power} gives way to {implant}, which is in use"))
 }
 
 /// A `line` whose label may wrap.
@@ -587,18 +600,11 @@ fn long_line(label: String, value: String, cx: &App) -> Div {
 }
 
 /// What the bonus goes to, or its condition, and how much it is.
-fn bonus_text(rules: &Rules, bonus: &PowerBonus) -> (String, String) {
-    let by = bonus.by;
-    let by = match (&bonus.to, by) {
-        (BonusTo::Stat(Stat::InitiativeDice), _) => by_text(BonusKind::InitiativeDice, by),
-        (BonusTo::Stat(Stat::ConditionMonitors | Stat::WoundBoxesIgnored), _) => {
-            by_text(BonusKind::Boxes, by)
-        }
-        (BonusTo::Attribute(_) | BonusTo::Limit(_) | BonusTo::Stat(_), _) => {
-            by_text(BonusKind::Value, by)
-        }
-        _ if bonus.threshold => by_text(BonusKind::Threshold, by),
-        _ => by_text(BonusKind::Dice, by),
+pub(super) fn bonus_text(rules: &Rules, bonus: &SourceBonus) -> (String, String) {
+    let by = match bonus.to {
+        // There is no amount to it.
+        BonusTo::Stat(Stat::NoWoundModifiers) => String::new(),
+        _ => by_text(bonus.kind, bonus.by),
     };
     // Conditions name their tests themselves.
     let label = match (bonus.when, &bonus.to) {
@@ -610,6 +616,7 @@ fn bonus_text(rules: &Rules, bonus: &PowerBonus) -> (String, String) {
             Stat::ConditionMonitors => "Both condition monitors".into(),
             Stat::WoundBoxesIgnored => "Ignored for wound modifiers".into(),
             Stat::FreeSpells => "Free spells".into(),
+            Stat::NoWoundModifiers => "No wound modifiers".into(),
             stat => format!("{stat:?}"),
         },
         (None, BonusTo::Skill(SkillKey::Active(id, detail))) => {
@@ -618,6 +625,7 @@ fn bonus_text(rules: &Rules, bonus: &PowerBonus) -> (String, String) {
         (None, BonusTo::Skill(SkillKey::Knowledge(name))) => (*name).to_owned(),
         (None, BonusTo::Pool(PoolTarget::Test(test))) => match test {
             Test::ToxinResistance => "Toxin Resistance".into(),
+            Test::DamageResistance => "Damage Resistance".into(),
             test => format!("{test:?}"),
         },
         (None, BonusTo::Pool(pool)) => format!("{pool:?}"),
@@ -958,6 +966,8 @@ fn power_details(
         let bonuses = alone.power_bonuses(rules);
         let bonuses = bonuses.iter().map(|bonus| bonus_text(rules, bonus));
         body = body.children(bonuses.map(|(label, by)| long_line(label, by, cx)));
+        let outdone = outdone_text(rules, &after, &pick);
+        body = body.children(outdone.map(|text| muted(text, cx).py_1()));
     }
     if power.unmodelled {
         body = body.child(muted("Not calculated by the app", cx).py_1());
@@ -1479,6 +1489,23 @@ mod tests {
                 assert!(conditional || !label.contains('('), "{}: {label}", power.id);
             }
         }
+    }
+
+    #[test]
+    fn a_power_names_the_implant_it_gives_way_to() {
+        let (rules, mut c) = rules_and_human();
+        let pick = PowerPick {
+            id: "improved-reflexes".into(),
+            level: Some(1),
+            ..Default::default()
+        };
+        assert_eq!(outdone_text(&rules, &c, &pick), None);
+        let implant = "[[gear]]\nid = \"wired-reflexes\"\nrating = 1\n";
+        c = Character::from_toml(&(c.to_toml().unwrap() + implant)).unwrap();
+        assert_eq!(
+            outdone_text(&rules, &c, &pick).unwrap(),
+            "Improved Reflexes gives way to Wired reflexes, which is in use"
+        );
     }
 
     #[test]

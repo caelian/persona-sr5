@@ -122,6 +122,10 @@ source = { book = "sr5", page = 452 }
 name = "Camera"
 source = { book = "sr5", page = 453 }
 
+[less-physical-damage]
+name = "Physical damage of 2 boxes or more is 1 lower"
+source = { book = "sr5", page = 459 }
+
 [spare-parts]
 name = "Standard spare parts"
 source = { book = "sr5", page = 443 }

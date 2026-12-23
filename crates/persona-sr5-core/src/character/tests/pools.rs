@@ -63,7 +63,7 @@ fn power_bonuses_sum_the_powers_alone() {
         let mut found = bonuses.iter().filter(|b| b.to == to);
         let bonus = found.next().unwrap();
         assert_eq!(found.next(), None);
-        (bonus.by, bonus.threshold, bonus.when)
+        (bonus.by, bonus.kind == BonusKind::Threshold, bonus.when)
     };
     let skill = |id| BonusTo::Skill(SkillKey::Active(id, None));
     let plain = |by| (by, false, None);
@@ -702,6 +702,7 @@ edge = 3
             biofeedback_filtering: 0,
             wound_interval: 3,
             wound_boxes_ignored: 0,
+            no_wound_modifiers: false,
             notoriety: 0,
             sustain_free: 0,
         }
@@ -1606,7 +1607,7 @@ power = [{ id = "improved-ability", skill = "sneaking", level = 2 }, { id = "imp
     let perception = skill_dice(&c, &rules, "perception");
     let hosts: Vec<_> = perception.bonuses.iter().map(|b| b.source).collect();
     let host = |s: &Source| match s {
-        Source::Gear { pick, host } => Some((pick.id.clone(), host.unwrap().id.clone())),
+        Source::Gear { pick, host, .. } => Some((pick.id.clone(), host.unwrap().id.clone())),
         _ => None,
     };
     let part = Some(("vision-enhancement".to_owned(), "glasses".to_owned()));

@@ -1,15 +1,18 @@
 # Generates data/gear.toml, data/gear-features.toml and their en/de text files.
 # Usage: python -I tools/gen_gear.py .
-# Pages: Core p.243-246, p.267, p.436-446, p.448-449, p.451-454 / GRW p.241-243, p.439-450, p.453,
-# p.455-459. The errata to the GRW
+# Pages: Core p.243-246, p.267, p.436-446, p.448-449, p.451-461 / GRW p.241-243, p.439-450, p.453,
+# p.455-466. The errata to the GRW
 # change none of these values. Deck attribute arrays and programs, console Data Processing /
 # Firewall, credstick maximums and sensor ranges wait here for the play sheet.
 # EN/DE differences (DE wins): hacking programs EN 4R in the table on p.246, 6R on p.442;
 # chameleon suit EN 10R, 1,700; chemical seal EN 6,000; chemical protection EN table on
 # p.409 against contact only, but its text and GRW p.410 against inhalation too.
 # skilljack EN Essence Rating x 0.1, Rating x 20,000.
-# Not here yet: autosofts (drones), skillsofts (skilljack), the Capacity that headware takes in a
-# cyberlimb, what a smartlink does (weapons).
+# Not here yet: autosofts (drones), skillsofts (skilljack), the Capacity that
+# head- and bodyware take in a cyberlimb, what a smartlink does and unarmed damage (weapons),
+# the lifestyle costs of the suprathyroid gland and the symbiotes.
+# muscle toner / augmentation: EN with nothing else that raises the attribute, DE not with muscle
+# replacement only. skillwires: DE erratum availability Rating x 3, both our books print x 4.
 import sys, pathlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))  # -I leaves tools/ off sys.path
@@ -67,6 +70,9 @@ OTHER = [
     ("noise-reduction-1", ("Noise reduction 1 with WiFi", 452), ("Rauschunterdrückung 1 mit WiFi", 456)),
     ("data-storage", ("Data storage", 452), ("Datenspeicher", 456)),
     ("built-in-camera", ("Camera", 453), ("Kamera", 458)),
+    # Any damage of 2 boxes or more to the Physical monitor.
+    ("less-physical-damage", ("Physical damage of 2 boxes or more is 1 lower", 459),
+     ("Körperlicher Schaden ab 2 Kästchen ist um 1 geringer", 466)),
     ("spare-parts", ("Standard spare parts", 443), ("Standard-Ersatzteile", 447)),
 ]
 FEATURES = COMMLINK + DECK + OTHER
@@ -559,10 +565,134 @@ for id, en, de, slots, avail, cost, extra in [
 ]:
     implant(id, en, de, EARS, "earware", 10, cost, avail, extra=[*extra, *modification("earware", slots)])
 
-assert len({x[0] for x in G}) == len(G) == 196, len(G)
+# Core p.454-456 / GRW p.459-461. What goes into a body once names what can't be beside it
+# (`excludes`); of what is incompatible both may be in, but only one works (`conflicts`).
+def augments(by, *attributes):
+    return [modify(f'{{ augmented = "{a}" }}', by) for a in attributes]
 
-HEAD = """# Gear (Core p.243-246, p.267, p.436-446, p.448-449, p.451-454 / GRW p.241-243, p.439-450, p.453,
-# p.455-459).
+def modify(stat, by=BY_RATING):
+    return f"{{ modify = {{ stat = {stat}, by = {by} }} }}"
+
+def rated(top):
+    return f"ratings = [1, {top}]"
+
+FASTER = [*augments(BY_RATING, "reaction"), modify('"initiative-dice"')]
+SOLE = "sole-boost = true"
+ON_DEMAND = "on-demand = true"
+NO_WOUNDS = modify('"no-wound-modifiers"', 1)
+DAMAGE = 'test = "damage-resistance"'
+ARMOR = modify('"armor"')
+SKIN = 'replaces = ["dermal-armor"]'  # GRW p.459, p.465: a troll's bone deposits.
+BODY = (455, 460)
+LACINGS = [("plastic", "plastic", "Kunststoff", 50, 8, 8000), ("aluminum", "aluminum", "Aluminium", 100, 12, 18000),
+           ("titanium", "titanium", "Titan", 150, 16, 30000)]
+for by, (id, en, de, essence, avail, cost) in enumerate(LACINGS, 1):
+    others = ", ".join(q("bone-lacing-" + x[0]) for x in LACINGS if x[0] != id)
+    implant("bone-lacing-" + id, "Bone lacing, " + en, "Kompositknochen, " + de, BODY, "bodyware", essence, cost,
+            avail, R, [f"excludes = [{others}]",
+                       effects(dice(DAMAGE, by, "resisting-physical-damage"), modify('"armor"', by))])
+for id, en, de, essence, avail, legality, cost, extra in [
+    ("dermal-plating", "Dermal plating", "Dermalpanzerung", per(50), per(4), R, per(3000),
+     [RATED, SKIN, effects(ARMOR)]),
+    ("fingertip-compartment", "Fingertip compartment", "Fingerkuppenbehälter", 10, 4, None, 3000, []),
+    ("implanted-grapple-gun", "Grapple gun", "Enterhakenkanone", 50, 8, None, 5000, []),
+    ("internal-air-tank", "Internal air tank", "Interner Lufttank", 25, per(1), None, per(4500),
+     [rated(3), feature("breathing-air")]),
+    ("muscle-replacement", "Muscle replacement", "Kunstmuskeln", per(100), per(5), R, per(25000),
+     [rated(4), effects(*augments(BY_RATING, "strength", "agility"))]),
+    ("reaction-enhancers", "Reaction enhancers", "Reaktionsverbesserung", per(30), per(5), R, per(13000),
+     [rated(3), effects(*augments(BY_RATING, "reaction"))]),
+    ("skillwires", "Skillwires", "Talentleitungen", per(10), per(3), None, per(20000), [RATED]),
+    ("smuggling-compartment", "Smuggling compartment", "Schmuggelbehälter", 20, 6, None, 7500, []),
+    ("wired-reflexes", "Wired reflexes", "Reflexbooster", [200, 300, 500], [8, 12, 20], R, [39000, 149000, 217000],
+     [rated(3), SOLE, 'uncapped-with = "reaction-enhancers"', effects(*FASTER)]),
+]:
+    implant(id, en, de, BODY, "bodyware", essence, cost, avail, legality, extra)
+
+# Core p.459-461 / GRW p.464-466.
+def helps(when, *skills):
+    """With skills, or with whatever test the situation is."""
+    return effects(*(dice(f"skill = {q(s)}", BY_RATING, when) for s in skills))
+
+for id, en, de, essence, avail, legality, cost, extra in [
+    ("adrenaline-pump", "Adrenaline pump", "Adrenalinpumpe", per(75), per(6), F, per(55000),
+     [rated(3), ON_DEMAND, effects(*augments(BY_RATING, "strength", "agility", "reaction", "willpower"), NO_WOUNDS)]),
+    ("bone-density-augmentation", "Bone density augmentation", "Knochenverstärkung", per(30), per(4), None, per(5000),
+     [rated(4), effects(dice(DAMAGE, BY_RATING))]),
+    # Beside no cyberware for the eyes: natural eyes are gone (GRW p.464).
+    ("cats-eyes", "Cat's eyes", "Katzenaugen", 10, 4, None, 4000,
+     ["excludes = [" + ", ".join(q(x[0]) for x in G if 'category = "eyeware"' in x[3] and "essence =" in x[3]) + "]",
+      'effects = [{ grant = { quality = "low-light-vision" } }]']),
+    ("enhanced-articulation", "Enhanced articulation", "Hochleistungsgelenke", 30, 12, None, 24000,
+     [effects(dice('skill = "escape-artist"', 1), modify('{ limit = "physical" }', 1))]),
+    ("muscle-augmentation", "Muscle augmentation", "Muskelverstärkung", per(20), per(5), R, per(31000),
+     [rated(4), effects(*augments(BY_RATING, "strength"))]),
+    ("muscle-toner", "Muscle toner", "Muskelstraffung", per(20), per(5), R, per(32000),
+     [rated(4), effects(*augments(BY_RATING, "agility"))]),
+    ("orthoskin", "Orthoskin", "Orthoskin", per(25), per(4), R, per(6000), [rated(4), SKIN, effects(ARMOR)]),
+    ("pathogenic-defense", "Pathogenic defense", "Pathogenabwehr", per(10), per(2), None, per(4500),
+     [RATED, effects(dice(None, BY_RATING, "resisting-pathogens"))]),
+    ("platelet-factories", "Platelet factories", "Thrombozytenfabrik", 20, 12, None, 17000,
+     [feature("less-physical-damage")]),
+    ("skin-pocket", "Skin pocket", "Hauttasche", 10, 4, None, 12000, []),
+    ("suprathyroid-gland", "Suprathyroid gland", "Hyperschilddrüse", 70, 20, R, 140000,
+     [effects(*augments(1, "body", "agility", "reaction", "strength"))]),
+    ("symbiotes", "Symbiotes", "Symbionten", per(20), per(5), None, per(3500),
+     [rated(4), effects(dice(None, BY_RATING, "recovering"))]),
+    ("synthacardium", "Synthacardium", "Synthacardium", per(10), per(4), None, per(30000),
+     [rated(3), helps(None, "gymnastics", "running", "swimming")]),
+    ("tailored-pheromones", "Tailored pheromones", "Maßgeschneiderte Pheromone", per(20), per(4), R, per(31000),
+     [rated(3), helps("in-scent-range", "con", "impersonation", "performance", "etiquette", "leadership", "negotiation")
+      .replace("effects = [", "effects = [" + modify('{ limit = "social" }') + ", ")]),
+    ("toxin-extractor", "Toxin extractor", "Toxinextraktor", per(20), per(3), None, per(4800),
+     [RATED, effects(dice(f"test = {q(TOXINS)}", BY_RATING))]),
+    ("tracheal-filter", "Tracheal filter", "Luftröhrenfilter", per(10), per(3), None, per(4500),
+     [RATED, effects(dice(f"test = {q(TOXINS)}", BY_RATING, "resisting-inhalation-toxins"))]),
+]:
+    implant(id, en, de, (459, 465), "bioware", essence, cost, avail, legality, extra)
+for id, en, de, essence, avail, legality, cost, extra in [
+    ("cerebral-booster", "Cerebral booster", "Zerebralbooster", per(20), per(6), None, per(31500),
+     [rated(3), effects(*augments(BY_RATING, "logic"))]),
+    ("damage-compensators", "Damage compensators", "Schadenskompensator", per(10), per(3), F, per(2000),
+     [rated(12), effects(modify('"wound-boxes-ignored"'))]),
+    ("mnemonic-enhancer", "Mnemonic enhancer", "Mnemoverstärker", per(10), per(5), None, per(9000),
+     [rated(3), effects(modify('{ limit = "mental" }'), dice('test = "memory"', BY_RATING),
+                        dice(None, BY_RATING, "using-knowledge-or-language"))]),
+    ("pain-editor", "Pain editor", "Schmerzeditor", 30, 18, F, 48000,
+     [ON_DEMAND, effects(*augments(1, "willpower"), *augments(-1, "intuition"), NO_WOUNDS,
+                         dice(PERCEPTION, -4, "noticing-by-touch"))]),
+    # +1 to the skill's Rating, counted as a die.
+    ("reflex-recorder", "Reflex recorder", "Reflexrekorder", 10, 10, None, 14000,
+     ['choice = "physical-skill"', effects(dice('skill = "chosen"', 1))]),
+    ("sleep-regulator", "Sleep regulator", "Schlafregulator", 10, 6, None, 12000, []),
+    ("synaptic-booster", "Synaptic booster", "Synapsenbeschleuniger", per(50), per(6), R, per(95000),
+     [rated(3), SOLE, effects(*FASTER)]),
+]:
+    implant(id, en, de, (460, 466), "cultured-bioware", essence, cost, avail, legality, extra)
+
+# GRW p.459-466; each side lists the other. Wired reflexes and reaction enhancers do go
+# together, with the wireless of both on.
+CONFLICTS = [
+    ("dermal-plating", "orthoskin"),
+    ("muscle-replacement", "muscle-augmentation"),
+    ("muscle-replacement", "muscle-toner"),
+    ("skillwires", "reflex-recorder"),
+    *(("bone-density-augmentation", "bone-lacing-" + x[0]) for x in LACINGS),
+    ("synaptic-booster", "wired-reflexes"),
+    ("synaptic-booster", "reaction-enhancers"),
+    *((a, b) for a in ("synaptic-booster", "wired-reflexes", "reaction-enhancers")
+      for b in ("adrenaline-pump", "suprathyroid-gland")),
+]
+assert {x for pair in CONFLICTS for x in pair} <= {x[0] for x in G}
+for i, (id, en, de, toml) in enumerate(G):
+    others = sorted({a if b == id else b for a, b in CONFLICTS if id in (a, b)})
+    if others:
+        G[i] = (id, en, de, toml.replace("\ncost = ", f"\nconflicts = [{', '.join(map(q, others))}]\ncost = ", 1))
+
+assert len({x[0] for x in G}) == len(G) == 231, len(G)
+
+HEAD = """# Gear (Core p.243-246, p.267, p.436-446, p.448-449, p.451-461 / GRW p.241-243, p.439-450, p.453,
+# p.455-466).
 # `cost` (nuyen) and `avail`: a number, `{ base, per-rating }`, or one value per rating.
 # `rated-device`: the item's Rating is its Device Rating. `adds-avail`: the availability
 # adds to that of the item it goes into. `pack`: how many the price buys. `includes`: what
@@ -575,7 +705,11 @@ HEAD = """# Gear (Core p.243-246, p.267, p.436-446, p.448-449, p.451-454 / GRW p
 # what it goes into. `essence`: what an implant costs as Standard, in hundredths of a point; as a
 # part of cybereyes or cyberears it uses `slots` instead. `around`: the one part it has to have.
 # The commlink or deck in an implant keeps its price at any grade (ruling, user 2026-12-23).
-# `replaces`: the natural abilities (granted qualities) lost to it."""
+# `replaces`: the natural abilities (granted qualities) lost to it. `excludes`: never in the same
+# body. `conflicts`: both may be in, but only one works (ruling, user 2026-12-23), so they can
+# be switched off. `on-demand`: switched on for a while only. `sole-boost`: raises Reaction or
+# Initiative only without an adept power doing so. `uncapped-with`: the two together may add
+# more than +4 to an attribute."""
 write("data/gear.toml", "\n\n".join([HEAD] + [x[3] for x in G]) + "\n")
 write("data/lang/en/gear.toml", texts(G, 1, "sr5", {"fake-license": LICENSES}))
 write("data/lang/de/gear.toml", texts(G, 2, "sr5-de", {"fake-license": LICENSES}))

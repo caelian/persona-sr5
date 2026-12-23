@@ -301,6 +301,9 @@ pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
     if d.wound_boxes_ignored > 0 {
         wounds += &format!(", {} ignored", d.wound_boxes_ignored);
     }
+    if d.no_wound_modifiers {
+        wounds = "none".into();
+    }
     let mut combat = vec![
         explained(
             "Initiative",

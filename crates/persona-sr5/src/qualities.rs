@@ -129,14 +129,7 @@ fn automatic(
                 .any(|q| q.id == g.id && q.kind == kind)
         })
         .map(|g| {
-            let from = match g.by {
-                None => display_name(rules, "metatypes", &character.metatype),
-                Some(pick) => match &pick.mentor {
-                    Some(mentor) => display_name(rules, "mentor-spirits", mentor),
-                    None => display_name(rules, "qualities", &pick.id),
-                },
-            };
-            let mut origin = format!("From {from}");
+            let mut origin = format!("From {}", source_label(rules, g.by));
             for (part, option) in g.parts {
                 let [part, option] =
                     [part, option].map(|id| choice_name(rules, "qualities", g.id, id));

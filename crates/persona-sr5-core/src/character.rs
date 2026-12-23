@@ -20,6 +20,7 @@ mod convert;
 mod creation;
 mod essence;
 mod gear;
+mod implants;
 mod karma;
 mod magic;
 mod model;
@@ -175,6 +176,7 @@ impl Character {
                 .magic
                 .as_ref()
                 .is_some_and(|m| m.powers.iter().any(|p| p.id == *id)),
+            Requirement::Gear(id) => self.gear.iter().any(|p| p.id == *id),
             Requirement::DrakePower(id) => self
                 .drake(rules)
                 .is_some_and(|(pick, _)| pick.drake_powers.contains_key(id)),

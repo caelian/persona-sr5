@@ -220,8 +220,8 @@ COMMENTS = {
     "spell-resistance": "# Broader than the Magic Resistance quality: rituals, preparations, Innate Spell too.",
     "voice-control": "# EN tests Impersonation + Charisma [Mental], DE [Social] (GRW p.310); DE wins. The\n"
                      "# Social limit bonus while used is in the `imitating-voices` text.",
-    "improved-reflexes": "# No combining with other Initiative increases (EN; DE: Initiative and Reaction)\n"
-                         "# lands with stage 9 cyberware. EN caps at 5D6, DE is silent; level 3 gives 4D6.",
+    "improved-reflexes": "# No combining with technological Initiative increases (EN; DE: Initiative and Reaction).\n"
+                         "# EN caps at 5D6, DE is silent; level 3 gives 4D6.",
     "improved-sense": "# Senses are free text until stage 9 types cyber- and bioware senses. Direction Sense\n"
                       "# gives +2 Navigation, Improved Tactile +2 tactile Perception (Core p.310, GRW p.309).",
     "authoritative-tone": "# EN 0.5 per level (SG p.169), DE 0.25 (SG-DE p.199); DE wins.",
@@ -269,6 +269,8 @@ for x in P:
         lines.append(f"skills = {skills}")
         if except_:
             lines.append(f"except = {except_}")
+    if x[0] == "improved-reflexes":
+        lines.append("sole-boost = true")
     if x[0] == "toxic-strike":
         lines.append("toxic-elements = true")
     effects = EFFECTS.get(x[0], [])

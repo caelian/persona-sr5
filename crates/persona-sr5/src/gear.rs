@@ -1,6 +1,6 @@
 use super::*;
 
-const CATEGORIES: [(GearCategory, &str); 20] = [
+const CATEGORIES: [(GearCategory, &str); 23] = [
     (GearCategory::Clothing, "Clothing"),
     (GearCategory::Armor, "Armor"),
     (GearCategory::HelmetsAndShields, "Helmets and shields"),
@@ -21,6 +21,9 @@ const CATEGORIES: [(GearCategory, &str); 20] = [
     (GearCategory::Headware, "Headware"),
     (GearCategory::Eyeware, "Eyeware"),
     (GearCategory::Earware, "Earware"),
+    (GearCategory::Bodyware, "Bodyware"),
+    (GearCategory::Bioware, "Bioware"),
+    (GearCategory::CulturedBioware, "Cultured bioware"),
 ];
 
 /// A view of the Gear tab with a list and an Add button of its own.
@@ -59,10 +62,21 @@ impl GearArea {
             | GearCategory::Audio
             | GearCategory::Sensors => GearArea::Electronics,
             GearCategory::Programs | GearCategory::Software => GearArea::Software,
-            GearCategory::Headware | GearCategory::Eyeware | GearCategory::Earware => {
-                GearArea::Augmentations
-            }
+            GearCategory::Headware
+            | GearCategory::Eyeware
+            | GearCategory::Earware
+            | GearCategory::Bodyware
+            | GearCategory::Bioware
+            | GearCategory::CulturedBioware => GearArea::Augmentations,
             GearCategory::Identification | GearCategory::Tools => GearArea::General,
+        }
+    }
+
+    /// What the switch of its items says.
+    fn switch_title(self) -> &'static str {
+        match self {
+            GearArea::Augmentations => "In use",
+            _ => "Worn",
         }
     }
 
@@ -89,7 +103,7 @@ type Place = Vec<usize>;
 
 /// Beside a Rating the books call Capacity.
 const RATING_NOTE: f32 = 52.0;
-const WORN: f32 = 36.0;
+const WORN: f32 = 44.0;
 const PRICE: f32 = 80.0;
 
 /// The nuyen left and what was bought in `area`, by category.
@@ -163,7 +177,7 @@ pub(super) fn gear(
                 head = head.child(blank(STEPPER).child("Quantity"));
             }
             if columns.worn {
-                head = head.child(blank(WORN).text_center().child("Worn"));
+                head = head.child(blank(WORN).text_center().child(area.switch_title()));
             }
             head = head.children([PRICE, REMOVE].map(blank));
         }
@@ -237,7 +251,7 @@ impl Columns {
         Columns {
             rating: any(&|p| any_rated(rules, p)),
             quantity: any(&|p| shows_quantity(p.gear(rules), p)),
-            worn: any(&|p| p.gear(rules).is_some_and(Gear::wearable)),
+            worn: any(&|p| p.gear(rules).is_some_and(Gear::has_switch)),
         }
     }
 }
@@ -444,12 +458,13 @@ fn row(
         row = row.child(steps);
     }
     if columns.worn {
-        let worn = gear.filter(|g| g.wearable()).map(|_| {
+        let worn = gear.filter(|g| g.has_switch()).map(|gear| {
             let place = at();
-            let on = checkbox(format!("{id}-worn"), !pick.stowed, cx, move |_, c, on| {
-                edit_at(c, &place, |p| p.stowed = !on)
+            let on = checkbox(format!("{id}-worn"), !pick.stowed, cx, move |r, c, on| {
+                switch(r, c, &place, on)
             });
-            with_tooltip(format!("{id}-worn-about"), "Worn", on)
+            let title = GearArea::of(gear.category).switch_title();
+            with_tooltip(format!("{id}-worn-about"), title, on)
         });
         let worn = cell(WORN)
             .flex_none()
@@ -509,7 +524,7 @@ fn rating_title(gear: &Gear) -> &'static str {
 /// Several of what is worn are rare, and its row is full. Most implants are of no use
 /// twice; the others can be added again.
 fn bought_singly(gear: &Gear) -> bool {
-    gear.wearable() || gear.is_implant()
+    gear.has_switch() || gear.is_implant()
 }
 
 /// The highest Rating that fits into `host`, where the item already uses `held` Capacity;
@@ -583,27 +598,33 @@ fn set_price(rules: &Rules, c: &mut Character, place: &Place, price: u32) {
 }
 
 /// "+2 limit Noticing by sight · +2 dice Noticing by sight, WiFi on": what the item does at
-/// its Rating; `None` when it changes no test.
+/// its Rating, and what does not work while it is in use; `None` for neither.
 fn effects_row(rules: &Rules, pick: &GearPick, cx: &App) -> Option<Div> {
-    let parts = &BTreeMap::new();
-    let effects = pick.gear(rules)?.effects.iter();
-    let texts = effects.filter_map(|effect| {
-        let (kind, pool, by, when) = match effect {
-            Effect::Dice { pool, by, when } => (BonusKind::Dice, pool.as_ref(), by, when),
-            Effect::Limit { pool, by, when } => (BonusKind::Limit, Some(pool), by, when),
-            Effect::Threshold { pool, by, when } => (BonusKind::Threshold, Some(pool), by, when),
-            _ => return None,
-        };
-        // Without a condition it is for a skill.
-        let to = match (when, pool) {
-            (Some(condition), _) => display_name(rules, "conditions", condition),
-            (None, Some(PoolTarget::Skill(SkillRef::Id(id)))) => display_name(rules, "skills", id),
-            _ => return None,
-        };
-        Some(format!("{} {to}", by_text(kind, by.at(pick.rating, parts))))
-    });
-    let text = texts.collect::<Vec<_>>().join(" · ");
+    let text = effects_text(rules, pick);
     (!text.is_empty()).then(|| note_row(text, cx))
+}
+
+fn effects_text(rules: &Rules, pick: &GearPick) -> String {
+    let Some(gear) = pick.gear(rules) else {
+        return String::new();
+    };
+    let granted = gear.effects.iter().filter_map(|e| match e {
+        Effect::Grant { quality, .. } => Some(display_name(rules, "qualities", quality)),
+        _ => None,
+    });
+    let bonuses = pick.bonuses(rules);
+    let bonuses = bonuses.iter().map(|bonus| {
+        let (to, by) = bonus_text(rules, bonus);
+        format!("{by} {to}").trim_start().to_owned()
+    });
+    let conflicts = gear.conflicts.iter();
+    let conflicts = conflicts.map(|id| display_name(rules, "gear", id));
+    let conflicts = conflicts.collect::<Vec<_>>().join(", ");
+    let conflicts = (!conflicts.is_empty()).then(|| format!("Doesn't work with {conflicts}"));
+    let mut texts: Vec<_> = granted.chain(bonuses).chain(conflicts).collect();
+    // One condition may cover several skills.
+    texts.dedup();
+    texts.join(" · ")
 }
 
 /// A muted line about the item above it.
@@ -635,6 +656,7 @@ fn included_rows(rules: &Rules, pick: &GearPick, cx: &App) -> impl Iterator<Item
 pub(super) fn gear_label(rules: &Rules, pick: &GearPick) -> String {
     let mut label = display_name(rules, "gear", &pick.id);
     if let Some(skill) = &pick.skill {
+        // A specific skill's detail has its own button.
         label += &format!(" ({})", display_name(rules, "skills", skill));
     }
     label
@@ -782,7 +804,7 @@ fn gear_offer(
 /// Puts the item into the one at `place`, or into the list when that is empty.
 fn buy(rules: &Rules, c: &mut Character, place: &Place, pick: GearPick) {
     if place.is_empty() {
-        return c.gear.push(pick);
+        return c.add_gear(rules, pick);
     }
     let includes = pick.gear(rules).map_or(&[][..], |g| &g.includes);
     // Only the implant itself has the grade.
@@ -804,14 +826,31 @@ fn misfit(rules: &Rules, host: &GearPick, gear: &Gear, rating: Option<u8>) -> Op
     (!taken).then(|| "Rating too high for it".into())
 }
 
+/// Why the implant can't go into the body.
+fn barred(rules: &Rules, character: &Character, pick: &GearPick) -> Option<String> {
+    if let Some(other) = character.kept_out_by(rules, pick) {
+        return Some(match other.id == pick.id {
+            true => "Only one goes in".into(),
+            false => format!("No place beside {}", gear_label(rules, other)),
+        });
+    }
+    let bioware = pick.gear(rules).is_some_and(Gear::is_bioware);
+    let quality = character.rejects_bioware(rules).filter(|_| bioware)?;
+    let quality = display_name(rules, "qualities", &quality.id);
+    Some(format!("{quality} rejects bioware"))
+}
+
 /// The pick with the `text` typed for it, or what is still missing.
-fn finished(gear: &Gear, pick: &GearPick, text: &str) -> Result<GearPick, String> {
+fn finished(rules: &Rules, gear: &Gear, pick: &GearPick, text: &str) -> Result<GearPick, String> {
     let text = text.trim();
-    match gear.choice {
-        Some(GearChoice::Skill) if pick.skill.is_none() => return Err(not_chosen("Skill")),
-        Some(GearChoice::Detail) if text.is_empty() => return Err(not_typed("Name")),
-        Some(GearChoice::Detail) => return Ok(with_detail(pick, text.into())),
-        _ => {}
+    if gear.names_skill() && pick.skill.is_none() {
+        return Err(not_chosen("Skill"));
+    }
+    if pick.names_detail(rules) {
+        return match text {
+            "" => Err(not_typed("Name")),
+            _ => Ok(with_detail(pick, text.into())),
+        };
     }
     let mut pick = pick.clone();
     if let Some(max) = gear.max_cost.filter(|_| !text.is_empty()) {
@@ -837,7 +876,7 @@ fn draft_details(
     let pick = this.gear_draft.as_ref()?;
     let gear = pick.gear(rules)?;
     let host = pick_at(&character.gear, place);
-    let finished = finished(gear, pick, &text.read(cx).value());
+    let finished = finished(rules, gear, pick, &text.read(cx).value());
     let shown = finished.as_ref().unwrap_or(pick);
     let cost = shown.cost(rules);
     let mut bought = character.clone();
@@ -863,6 +902,10 @@ fn draft_details(
         let excess = format!("Beyond the creation limit: {excess}");
         body = body.child(div().text_color(cx.theme().danger).child(excess));
     }
+    let off = host.is_none() && bought.gear.last().is_some_and(|p| p.stowed);
+    if off {
+        body = body.child(note_row("Goes in switched off".into(), cx));
+    }
     let capacity = gear.capacity_at(pick.rating).filter(|n| *n > 0);
     // Where the Rating is the Capacity, its stepper says so.
     if let Some(capacity) = capacity.filter(|_| rating_title(gear) != "Capacity") {
@@ -886,7 +929,10 @@ fn draft_details(
         ));
     let source = source_text(rules, "gear", &gear.id);
     body = body.children(source.map(|(label, s)| line(label.into(), s, false, cx)));
-    let misfit = host.and_then(|h| misfit(rules, h, gear, pick.rating));
+    let misfit = match host {
+        Some(host) => misfit(rules, host, gear, pick.rating),
+        None => barred(rules, character, shown),
+    };
     let place = place.clone();
     let action = misfit.map_or(finished, Err).map(|pick| -> MenuAction {
         Rc::new(move |this, _, cx| {
@@ -930,8 +976,8 @@ fn draft_choices(
         let grades = menu("draft-grade", grade, grades.collect(), cx);
         lines.push(line("Grade".into(), grades, false, cx));
     }
-    if gear.choice == Some(GearChoice::Skill) {
-        let skills = rules.skills.iter();
+    if gear.names_skill() {
+        let skills = rules.skills.iter().filter(|s| gear.allows_skill(s));
         let skills = skills.filter(|s| allowed(rules, character, "skills", &s.id));
         let mut skills: Vec<_> = skills
             .map(|s| {
@@ -946,7 +992,7 @@ fn draft_choices(
         let skills = menu("draft-skill", skill, skills, cx);
         lines.push(line("Skill".into(), skills, false, cx));
     }
-    let typed = if gear.choice == Some(GearChoice::Detail) {
+    let typed = if pick.names_detail(rules) {
         Some("Name".to_string())
     } else {
         let range = |max| [gear.cost_at(pick.rating), max].map(nuyen).join(" to ");
@@ -1117,6 +1163,14 @@ fn edit_at(c: &mut Character, place: &Place, change: impl FnOnce(&mut GearPick))
     }
 }
 
+/// Puts the item on or takes it off, or switches an implant.
+fn switch(rules: &Rules, c: &mut Character, place: &Place, on: bool) {
+    match place[..] {
+        [i] => c.switch_gear(rules, i, on),
+        _ => edit_at(c, place, |p| p.stowed = !on),
+    }
+}
+
 fn remove(c: &mut Character, place: &Place) {
     if let Some((list, i)) = list_at(&mut c.gear, place) {
         list.remove(i);
@@ -1155,7 +1209,7 @@ mod tests {
         let (rules, mut c) = rules_and_human();
         c.gear_karma = 1;
         let offers = GearArea::ALL.map(|area| offers(&rules, &c, area, 2000));
-        assert_eq!(offers.each_ref().map(Vec::len), [68, 31, 16, 31, 9]);
+        assert_eq!(offers.each_ref().map(Vec::len), [68, 31, 16, 66, 9]);
         let offers = offers.concat();
         let offer = |label: &str| offers.iter().find(|o| o.label == label).unwrap();
         let link = offer("Renraku Sensei");
@@ -1179,7 +1233,8 @@ mod tests {
     #[test]
     fn items_are_bought_once_their_choices_are_made() {
         let (rules, _) = rules_and_human();
-        let buy = |pick: &GearPick, text: &str| finished(pick.gear(&rules).unwrap(), pick, text);
+        let buy =
+            |pick: &GearPick, text: &str| finished(&rules, pick.gear(&rules).unwrap(), pick, text);
         let mut sin = pick(&rules, "fake-sin");
         sin.rating = Some(4);
         assert_eq!(buy(&sin, " "), Err(not_typed("Name")));
@@ -1215,6 +1270,55 @@ mod tests {
         assert_eq!(c.gear[0].with[0].grade, Grade::Standard);
         let full = misfit(&rules, &c.gear[0], smartlink, None).unwrap();
         assert_eq!(full, "Needs 3 Capacity, 1 left");
+    }
+
+    #[test]
+    fn implants_say_what_they_do_and_when_they_do_not_fit() {
+        let (rules, mut c) = rules_and_human();
+        let text = |id: &str, rating| {
+            let mut pick = pick(&rules, id);
+            pick.rating = rating;
+            effects_text(&rules, &pick)
+        };
+        assert_eq!(text("cats-eyes", None), "Low-Light Vision");
+        assert_eq!(
+            text("wired-reflexes", Some(2)),
+            "+2 Reaction · +2D6 Initiative dice · Doesn't work with Adrenaline pump, \
+                Suprathyroid gland, Synaptic booster"
+        );
+        assert_eq!(
+            text("tailored-pheromones", Some(1))
+                .matches("+1 die")
+                .count(),
+            1
+        );
+        assert!(text("pain-editor", None).contains("· No wound modifiers ·"));
+        // None falls back to the name in the code.
+        for gear in rules.gear.iter().filter(|g| g.is_implant()) {
+            let text = text(&gear.id, gear.ratings.map(|[min, _]| min));
+            assert!(!text.contains("Id(") && !text.contains("{ "), "{text}");
+        }
+
+        let mut recorder = pick(&rules, "reflex-recorder");
+        let gear = recorder.gear(&rules).unwrap();
+        let buy = |pick: &GearPick, text| finished(&rules, gear, pick, text);
+        recorder.skill = Some("exotic-melee-weapon".into());
+        assert_eq!(buy(&recorder, ""), Err(not_typed("Name")));
+        assert_eq!(buy(&recorder, "Whip").unwrap().detail, Some("Whip".into()));
+
+        let reason = |c: &Character, id| barred(&rules, c, &pick(&rules, id));
+        c.gear = vec![pick(&rules, "cats-eyes"), pick(&rules, "orthoskin")];
+        assert_eq!(reason(&c, "orthoskin").unwrap(), "Only one goes in");
+        let eyes = reason(&c, "cybereyes").unwrap();
+        assert_eq!(eyes, "No place beside Cat's eyes");
+        assert_eq!(reason(&c, "dermal-plating"), None);
+        c.qualities.push(QualityPick {
+            id: "sensitive-system".into(),
+            ..Default::default()
+        });
+        let rejected = reason(&c, "muscle-toner").unwrap();
+        assert_eq!(rejected, "Sensitive System rejects bioware");
+        assert_eq!(reason(&c, "datajack"), None);
     }
 
     #[test]

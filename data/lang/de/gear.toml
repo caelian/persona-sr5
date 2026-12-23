@@ -800,3 +800,143 @@ source = { book = "sr5-de", page = 459 }
 [cyber-spatial-recognizer]
 name = "Richtungsdetektor"
 source = { book = "sr5-de", page = 459 }
+
+[bone-lacing-plastic]
+name = "Kompositknochen, Kunststoff"
+source = { book = "sr5-de", page = 460 }
+
+[bone-lacing-aluminum]
+name = "Kompositknochen, Aluminium"
+source = { book = "sr5-de", page = 460 }
+
+[bone-lacing-titanium]
+name = "Kompositknochen, Titan"
+source = { book = "sr5-de", page = 460 }
+
+[dermal-plating]
+name = "Dermalpanzerung"
+source = { book = "sr5-de", page = 460 }
+
+[fingertip-compartment]
+name = "Fingerkuppenbehälter"
+source = { book = "sr5-de", page = 460 }
+
+[implanted-grapple-gun]
+name = "Enterhakenkanone"
+source = { book = "sr5-de", page = 460 }
+
+[internal-air-tank]
+name = "Interner Lufttank"
+source = { book = "sr5-de", page = 460 }
+
+[muscle-replacement]
+name = "Kunstmuskeln"
+source = { book = "sr5-de", page = 460 }
+
+[reaction-enhancers]
+name = "Reaktionsverbesserung"
+source = { book = "sr5-de", page = 460 }
+
+[skillwires]
+name = "Talentleitungen"
+source = { book = "sr5-de", page = 460 }
+
+[smuggling-compartment]
+name = "Schmuggelbehälter"
+source = { book = "sr5-de", page = 460 }
+
+[wired-reflexes]
+name = "Reflexbooster"
+source = { book = "sr5-de", page = 460 }
+
+[adrenaline-pump]
+name = "Adrenalinpumpe"
+source = { book = "sr5-de", page = 465 }
+
+[bone-density-augmentation]
+name = "Knochenverstärkung"
+source = { book = "sr5-de", page = 465 }
+
+[cats-eyes]
+name = "Katzenaugen"
+source = { book = "sr5-de", page = 465 }
+
+[enhanced-articulation]
+name = "Hochleistungsgelenke"
+source = { book = "sr5-de", page = 465 }
+
+[muscle-augmentation]
+name = "Muskelverstärkung"
+source = { book = "sr5-de", page = 465 }
+
+[muscle-toner]
+name = "Muskelstraffung"
+source = { book = "sr5-de", page = 465 }
+
+[orthoskin]
+name = "Orthoskin"
+source = { book = "sr5-de", page = 465 }
+
+[pathogenic-defense]
+name = "Pathogenabwehr"
+source = { book = "sr5-de", page = 465 }
+
+[platelet-factories]
+name = "Thrombozytenfabrik"
+source = { book = "sr5-de", page = 465 }
+
+[skin-pocket]
+name = "Hauttasche"
+source = { book = "sr5-de", page = 465 }
+
+[suprathyroid-gland]
+name = "Hyperschilddrüse"
+source = { book = "sr5-de", page = 465 }
+
+[symbiotes]
+name = "Symbionten"
+source = { book = "sr5-de", page = 465 }
+
+[synthacardium]
+name = "Synthacardium"
+source = { book = "sr5-de", page = 465 }
+
+[tailored-pheromones]
+name = "Maßgeschneiderte Pheromone"
+source = { book = "sr5-de", page = 465 }
+
+[toxin-extractor]
+name = "Toxinextraktor"
+source = { book = "sr5-de", page = 465 }
+
+[tracheal-filter]
+name = "Luftröhrenfilter"
+source = { book = "sr5-de", page = 465 }
+
+[cerebral-booster]
+name = "Zerebralbooster"
+source = { book = "sr5-de", page = 466 }
+
+[damage-compensators]
+name = "Schadenskompensator"
+source = { book = "sr5-de", page = 466 }
+
+[mnemonic-enhancer]
+name = "Mnemoverstärker"
+source = { book = "sr5-de", page = 466 }
+
+[pain-editor]
+name = "Schmerzeditor"
+source = { book = "sr5-de", page = 466 }
+
+[reflex-recorder]
+name = "Reflexrekorder"
+source = { book = "sr5-de", page = 466 }
+
+[sleep-regulator]
+name = "Schlafregulator"
+source = { book = "sr5-de", page = 466 }
+
+[synaptic-booster]
+name = "Synapsenbeschleuniger"
+source = { book = "sr5-de", page = 466 }

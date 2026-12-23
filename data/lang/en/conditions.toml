@@ -230,6 +230,10 @@ source = { book = "sr5", page = 80 }
 name = "Matrix tests in your Home Ground host"
 source = { book = "sr5", page = 75 }
 
+[in-scent-range]
+name = "Acting and Influence group skills on someone at conversation distance who can smell you, never for magic"
+source = { book = "sr5", page = 460 }
+
 [in-the-open]
 name = "Magic tests under the open sky or in very large rooms (doubled in a large crowd)"
 source = { book = "hs", page = 47 }
@@ -350,6 +354,10 @@ source = { book = "sr5", page = 452 }
 name = "Noticing by taste"
 source = { book = "sr5", page = 452 }
 
+[noticing-by-touch]
+name = "Noticing by touch"
+source = { book = "sr5", page = 460 }
+
 [obeying-against-own-wishes]
 name = "Following a direct order that isn't your own momentary wish"
 source = { book = "sg-de", page = 233 }
@@ -401,6 +409,10 @@ source = { book = "sg", page = 173 }
 [recognising-patterns]
 name = "Tests to recognize patterns, analyze evidence, observe or solve puzzles and logical problems (Technical skills only to identify something)"
 source = { book = "sg", page = 169 }
+
+[recovering]
+name = "The character's own healing tests, Physical and Stun"
+source = { book = "sr5", page = 459 }
 
 [refusing-help]
 name = "Refusing someone who sincerely asks for help"
@@ -605,6 +617,10 @@ source = { book = "sr5", page = 87 }
 [using-ar-vr-simsense]
 name = "Tests when interacting with AR, VR or simsense"
 source = { book = "sr5", page = 83 }
+
+[using-knowledge-or-language]
+name = "Tests with Knowledge or Language skills"
+source = { book = "sr5", page = 460 }
 
 [using-lethal-force]
 name = "Using lethal force"

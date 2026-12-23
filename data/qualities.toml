@@ -130,9 +130,9 @@ effects = [{ dice = { when = "resisting-fear", by = 2 } }]
 [[quality]]
 id = "high-pain-tolerance"
 kind = "positive"
-# Not with Pain Resistance (Core p.74, GRW p.84); pain editor and damage compensators join in stage 9.
+# Not with Pain Resistance (Core p.74, GRW p.84), pain editor or damage compensators.
 ratings = [7, 14, 21]
-requires = { not = { adept-power = "pain-resistance" } }
+requires = { not = { any = [{ adept-power = "pain-resistance" }, { gear = "pain-editor" }, { gear = "damage-compensators" }] } }
 effects = [{ modify = { stat = "wound-boxes-ignored", by = [1, 2, 3] } }]
 
 [[quality]]
@@ -433,8 +433,8 @@ unmodelled = true
 id = "sensitive-system"
 kind = "negative"
 karma = 12
-effects = [{ cyberware-essence = 2 }]
-# No bioware (stage 9-4b); Body + Willpower (4) test before Drain or Fading (GRW p.92 errata).
+effects = [{ cyberware-essence = 2 }, "no-bioware"]
+# Body + Willpower (4) test before Drain or Fading (GRW p.92 errata).
 unmodelled = true
 
 [[quality]]

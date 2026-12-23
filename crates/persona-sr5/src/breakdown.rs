@@ -190,7 +190,7 @@ fn condition(rules: &Rules, bonus: &Bonus) -> Option<String> {
 }
 
 /// "Vision enhancement 2 (Glasses)".
-fn source_label(rules: &Rules, source: Source) -> String {
+pub(super) fn source_label(rules: &Rules, source: Source) -> String {
     let rated = |name: String, rating: Option<u8>| match rating {
         Some(n) => format!("{name} {n}"),
         None => name,
@@ -203,7 +203,7 @@ fn source_label(rules: &Rules, source: Source) -> String {
             display_name(rules, "mentor-spirits", mentor)
         }
         Source::Power(pick) => rated(power_label(rules, pick), pick.level),
-        Source::Gear { pick, host } => {
+        Source::Gear { pick, host, .. } => {
             let label = rated(gear_label(rules, pick), pick.rating);
             match host {
                 Some(host) => format!("{label} ({})", gear_label(rules, host)),

@@ -122,6 +122,10 @@ source = { book = "sr5-de", page = 456 }
 name = "Kamera"
 source = { book = "sr5-de", page = 458 }
 
+[less-physical-damage]
+name = "Körperlicher Schaden ab 2 Kästchen ist um 1 geringer"
+source = { book = "sr5-de", page = 466 }
+
 [spare-parts]
 name = "Standard-Ersatzteile"
 source = { book = "sr5-de", page = 447 }

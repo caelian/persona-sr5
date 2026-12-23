@@ -38,20 +38,29 @@ impl Character {
     pub fn essence_cost(&self, rules: &Rules, pick: &GearPick) -> Essence {
         let gear = pick.gear(rules);
         let standard = gear.map_or(0, |g| g.essence_at(pick.rating));
+        // Cyberware and bioware alike (SG p.177, SG-DE p.208).
         let burnout = self.way(rules).is_some_and(|w| w.standard_as_alphaware);
         let grade = match pick.grade {
             Grade::Standard if burnout => Grade::Alphaware,
             grade => grade,
         };
         let mut cost = i64::from(standard) * i64::from(grade.essence_percent());
-        for quality in self.picked_qualities(rules) {
-            for effect in &quality.effects {
-                if let Effect::CyberwareEssence(factor) = effect {
-                    cost *= i64::from(*factor);
+        if !gear.is_some_and(Gear::is_bioware) {
+            for quality in self.picked_qualities(rules) {
+                for effect in &quality.effects {
+                    if let Effect::CyberwareEssence(factor) = effect {
+                        cost *= i64::from(*factor);
+                    }
                 }
             }
         }
         Essence(cost * i64::from(pick.quantity))
+    }
+
+    /// The picked quality that makes the body reject bioware.
+    pub fn rejects_bioware<'a>(&self, rules: &'a Rules) -> Option<&'a Quality> {
+        let rejects = |q: &&Quality| q.effects.iter().any(|e| matches!(e, Effect::NoBioware));
+        self.picked_qualities(rules).find(rejects)
     }
 
     fn picked_qualities<'a>(&self, rules: &'a Rules) -> impl Iterator<Item = &'a Quality> {
@@ -109,34 +118,6 @@ impl Character {
             && self
                 .type_attribute(rules)
                 .is_some_and(|a| self.attribute_max(rules, a) == Some(0))
-    }
-
-    /// Eyes or ears replaced twice, or modified beside their replacement.
-    pub(super) fn organ_problems(&self, rules: &Rules) -> Vec<String> {
-        let implants = || {
-            let picks = self.gear.iter();
-            picks.filter_map(|p| Some((p, p.gear(rules).filter(|g| g.is_implant())?)))
-        };
-        let mut problems = Vec::new();
-        for (i, (organ, gear)) in implants().enumerate().filter(|(_, (_, g))| g.is_organ()) {
-            if organ.quantity > 1 {
-                problems.push(format!("gear `{}`: only one goes in", organ.id));
-            }
-            for (j, (other, other_gear)) in implants().enumerate() {
-                // Two of the same are reported once.
-                if other_gear.category != gear.category || i == j || other_gear.is_organ() && j < i
-                {
-                    continue;
-                }
-                let problem = if other_gear.is_organ() {
-                    "only one goes in".to_owned()
-                } else {
-                    format!("belongs into `{}`", organ.id)
-                };
-                problems.push(format!("gear `{}`: {problem}", other.id));
-            }
-        }
-        problems
     }
 
     /// The granted qualities that implants replace.

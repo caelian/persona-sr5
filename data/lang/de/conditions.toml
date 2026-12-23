@@ -230,6 +230,10 @@ source = { book = "sr5-de", page = 92 }
 name = "Matrixproben im Host des Vertrauten Terrains"
 source = { book = "sr5-de", page = 87 }
 
+[in-scent-range]
+name = "Schauspielerei- und Einfluss-Fertigkeiten bei Personen in Unterhaltungsentfernung, die den Charakter riechen können, nie für Magie"
+source = { book = "sr5-de", page = 465 }
+
 [in-the-open]
 name = "Proben mit Magie unter freiem Himmel oder in sehr großen Räumen (verdoppelt bei einer großen Menschenmenge)"
 source = { book = "ck", page = 46 }
@@ -350,6 +354,10 @@ source = { book = "sr5-de", page = 457 }
 name = "Wahrnehmung über Geschmack"
 source = { book = "sr5-de", page = 457 }
 
+[noticing-by-touch]
+name = "Wahrnehmung über den Tastsinn"
+source = { book = "sr5-de", page = 466 }
+
 [obeying-against-own-wishes]
 name = "Einer direkten Anweisung folgen, die nicht den eigenen momentanen Wünschen entspricht"
 source = { book = "sg-de", page = 233 }
@@ -401,6 +409,10 @@ source = { book = "sg-de", page = 204 }
 [recognising-patterns]
 name = "Proben zum Erkennen von Mustern, Analysieren von Beweisen, zur Observation und zum Lösen von Rätseln oder logischen Problemen (Technische Fertigkeiten nur zur Identifikation)"
 source = { book = "sg-de", page = 195 }
+
+[recovering]
+name = "Genesungsproben (Körperlich und Geistig)"
+source = { book = "sr5-de", page = 466 }
 
 [refusing-help]
 name = "Eine eindringliche Bitte um Hilfe verweigern"
@@ -605,6 +617,10 @@ source = { book = "sr5-de", page = 91 }
 [using-ar-vr-simsense]
 name = "Proben im Zusammenhang mit AR, VR oder SimSinn"
 source = { book = "sr5-de", page = 93 }
+
+[using-knowledge-or-language]
+name = "Proben mit Wissens- oder Sprachfertigkeiten"
+source = { book = "sr5-de", page = 466 }
 
 [using-lethal-force]
 name = "Einsatz tödlicher Gewalt"

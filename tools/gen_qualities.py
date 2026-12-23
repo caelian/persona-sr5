@@ -96,9 +96,9 @@ q("gearhead", P, "karma = 11", ("Gearhead", 74), ("Rennpilot", 85),
   note="Speed or Handling +1 for 1D6 minutes in vehicle combat or chases (GRW p.85 errata).")
 q("guts", P, "karma = 10", ("Guts", 74), ("Mut", 85),
   extra='effects = [{ dice = { when = "resisting-fear", by = 2 } }]')
-# Not with Pain Resistance (Core p.74, GRW p.84); pain editor and damage compensators join in stage 9.
+# Not with Pain Resistance (Core p.74, GRW p.84), pain editor or damage compensators.
 q("high-pain-tolerance", P, "ratings = [7, 14, 21]", ("High Pain Tolerance", 74),
-  ("Hohe Schmerztoleranz", 84), requires='{ not = { adept-power = "pain-resistance" } }',
+  ("Hohe Schmerztoleranz", 84), requires='{ not = { any = [{ adept-power = "pain-resistance" }, { gear = "pain-editor" }, { gear = "damage-compensators" }] } }',
   extra='effects = [{ modify = { stat = "wound-boxes-ignored", by = [1, 2, 3] } }]')
 HOME_GROUND = ["astral-acclimation", "you-know-a-guy", "digital-turf", "the-transporter",
                "on-the-lam", "street-politics"]
@@ -230,8 +230,8 @@ q("prejudiced", N, 'karma-parts.group = [{ id = "common", karma = 5 }, { id = "s
 q("scorched", N, "karma = 10", ("Scorched", 83), ("Gezeichnet", 90),
   note="BTL requires a BTL addiction; Black or Psychotropic IC requires a decker or technomancer. IC: Composure (4) test or panic (GRW p.91 errata).")
 q("sensitive-system", N, "karma = 12", ("Sensitive System", 83), ("Immunabstoßung", 92),
-  extra="effects = [{ cyberware-essence = 2 }]",
-  note="No bioware (stage 9-4b); Body + Willpower (4) test before Drain or Fading (GRW p.92 errata).")
+  extra="effects = [{ cyberware-essence = 2 }, \"no-bioware\"]",
+  note="Body + Willpower (4) test before Drain or Fading (GRW p.92 errata).")
 q("simsense-vertigo", N, "karma = 5", ("Simsense Vertigo", 83), ("Simsinn-Desorientierung", 93),
   extra='effects = [{ dice = { by = -2, when = "using-ar-vr-simsense" } }]')
 q("sinner-layered", N, 'karma-parts.sin = [{ id = "national", karma = 5 }, { id = "criminal", karma = 10 }, { id = "corporate-limited", karma = 15 }, { id = "corporate", karma = 25 }]', ("SINner (Layered)", 84), ("SIN-Mensch", 93),

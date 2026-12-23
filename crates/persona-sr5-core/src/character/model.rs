@@ -398,10 +398,10 @@ pub struct GearPick {
     /// Packs, for what is sold in packs.
     #[serde(default = "one", skip_serializing_if = "is_one")]
     pub quantity: u8,
-    /// The skill a tool kit is for.
+    /// The skill a tool kit or a reflex recorder is for.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub skill: Option<String>,
-    /// E.g. the name on a fake SIN.
+    /// E.g. the name on a fake SIN, or the weapon of an exotic skill.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
     /// What was paid, for an item of any price; absent = its lowest.
@@ -410,7 +410,7 @@ pub struct GearPick {
     /// Of an implant and all its parts.
     #[serde(default, skip_serializing_if = "is_standard")]
     pub grade: Grade,
-    /// Not worn, for what can be.
+    /// Not worn, or an implant that is switched off.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub stowed: bool,
     /// E.g. the licences on a fake SIN.

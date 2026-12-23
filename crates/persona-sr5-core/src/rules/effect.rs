@@ -55,6 +55,8 @@ pub enum Effect {
     },
     /// Cyberware costs this many times its Essence (Core p.83, GRW p.92).
     CyberwareEssence(u8),
+    /// The body rejects bioware, written `"no-bioware"` (Core p.83, GRW p.92).
+    NoBioware,
     /// Skills in the set without a rating can't be defaulted ("unaware", Core p.131,
     /// GRW p.131).
     Unaware(SkillSet),
@@ -258,6 +260,8 @@ pub enum Stat {
     WoundInterval,
     /// Damage boxes not counted for wound modifiers.
     WoundBoxesIgnored,
+    /// Above 0: no wound modifiers at all.
+    NoWoundModifiers,
     /// Core p.368, GRW p.371; never below 0.
     Notoriety,
     Limit(LimitRef),
@@ -425,6 +429,8 @@ pub enum Requirement {
     /// The aspected magician's skill group.
     Aspect(String),
     AdeptPower(String),
+    /// An item bought by itself, in use or not.
+    Gear(String),
     /// A bought power of the dracoform.
     DrakePower(String),
     /// The skill is available to the character.

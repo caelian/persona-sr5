@@ -494,7 +494,7 @@ impl Character {
             }
         }
         errors.extend(self.gear.iter().flat_map(|p| p.problems(rules, None)));
-        errors.extend(self.organ_problems(rules));
+        errors.extend(self.implant_problems(rules));
         errors.extend(self.book_problems(rules));
         errors
     }

@@ -16,6 +16,23 @@ impl GearPick {
         rules.gear.iter().find(|g| g.id == self.id)
     }
 
+    /// The skill it is for.
+    fn named_skill<'a>(&self, rules: &'a Rules) -> Option<&'a Skill> {
+        let id = self.skill.as_ref()?;
+        rules.skills.iter().find(|s| s.id == *id)
+    }
+
+    /// Whether it needs a `detail`: a name, or what a specific skill is for.
+    pub fn names_detail(&self, rules: &Rules) -> bool {
+        let gear = self.gear(rules);
+        // A tool kit is for the whole skill.
+        gear.is_some_and(|g| match g.choice {
+            Some(GearChoice::Detail) => true,
+            Some(GearChoice::PhysicalSkill) => self.named_skill(rules).is_some_and(|s| s.specific),
+            Some(GearChoice::Skill) | None => false,
+        })
+    }
+
     /// The pick with the grade of the implant it is part of.
     pub fn in_grade(&self, grade: Grade) -> GearPick {
         GearPick {
@@ -107,16 +124,16 @@ impl GearPick {
         if self.quantity == 0 {
             problems.push("needs a quantity".to_owned());
         }
-        let skill = gear.choice == Some(GearChoice::Skill);
-        match &self.skill {
-            Some(_) if !skill => problems.push("takes no skill".to_owned()),
-            Some(id) if !rules.skills.iter().any(|s| s.id == *id) => {
-                problems.push(format!("unknown skill `{id}`"));
+        match (&self.skill, self.named_skill(rules)) {
+            (Some(_), _) if !gear.names_skill() => problems.push("takes no skill".to_owned()),
+            (Some(id), None) => problems.push(format!("unknown skill `{id}`")),
+            (Some(id), Some(skill)) if !gear.allows_skill(skill) => {
+                problems.push(format!("not for the skill `{id}`"));
             }
-            None if skill => problems.push("needs a skill".to_owned()),
+            (None, _) if gear.names_skill() => problems.push("needs a skill".to_owned()),
             _ => {}
         }
-        let detail = gear.choice == Some(GearChoice::Detail);
+        let detail = self.names_detail(rules);
         let named = self.detail.as_ref().map(|d| !d.trim().is_empty());
         match named {
             Some(_) if !detail => problems.push("takes no detail".to_owned()),
@@ -145,7 +162,7 @@ impl GearPick {
                 problems.push(format!("needs one {kind:?}").to_lowercase());
             }
         }
-        if self.stowed && !gear.wearable() {
+        if self.stowed && !gear.has_switch() {
             problems.push("is not worn".to_owned());
         }
         if let Some(capacity) = gear.capacity_at(self.rating) {
@@ -226,7 +243,7 @@ impl Character {
         // A camera with enhancements in a pocket does nothing for the character.
         let wearable = |p: &&GearPick| {
             p.gear(rules)
-                .is_some_and(|g| g.wearable() || g.is_implant())
+                .is_some_and(|g| g.has_switch() || g.is_implant())
         };
         let on = || self.gear.iter().filter(|p| !p.stowed).filter(wearable);
         let best = on()
@@ -240,6 +257,12 @@ impl Character {
 
     pub fn nuyen_spent(&self, rules: &Rules) -> u32 {
         total(self.gear.iter().map(|p| p.cost(rules)))
+    }
+
+    /// Whether the implant is in the body and switched on.
+    pub(super) fn in_use(&self, pick: &GearPick) -> bool {
+        // Implants are inert in dracoform (HS p.164).
+        !self.shifted && !pick.stowed
     }
 
     /// Highest availability and Device Rating at creation.
@@ -288,6 +311,7 @@ impl Character {
                 report.errors.push(format!("gear `{}`: {excess}", pick.id));
             }
         }
+        self.implant_report(rules, report);
         let (spent, budget) = (self.nuyen_spent(rules), self.nuyen(rules));
         let carry = rules.creation.nuyen_carry_over_max;
         if spent > budget {

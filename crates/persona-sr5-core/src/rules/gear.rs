@@ -1,4 +1,6 @@
-use super::{Effect, PoolTarget, SkillRef};
+use super::{
+    AttributeKind, AttributeRef, Effect, LimitRef, PoolTarget, Skill, Stat, chooses_skill,
+};
 use serde::{Deserialize, Serialize};
 
 /// Something bought with nuyen, Core p.416-475, GRW p.418-474.
@@ -58,7 +60,7 @@ pub struct Gear {
     /// Put on and taken off, for what its parts do; armor and items with effects are anyway.
     #[serde(default)]
     pub worn: bool,
-    /// While worn; `per-level` goes by the Rating.
+    /// While worn or in use; `per-level` goes by the Rating.
     #[serde(default)]
     pub effects: Vec<Effect>,
     /// Of an implant, as Standard and in hundredths of a point; not paid for as a part,
@@ -69,6 +71,21 @@ pub struct Gear {
     /// Granted qualities lost while it is in, e.g. natural vision.
     #[serde(default)]
     pub replaces: Vec<String>,
+    /// Implants that can't be in the same body.
+    #[serde(default)]
+    pub excludes: Vec<String>,
+    /// Implants that don't work while it does; each of them lists it too.
+    #[serde(default)]
+    pub conflicts: Vec<String>,
+    /// Raises Reaction or Initiative only as long as no adept power does (GRW p.460, p.466).
+    #[serde(default)]
+    pub sole_boost: bool,
+    /// The implant it may raise an attribute with by more than the usual maximum, both
+    /// with their wireless on.
+    pub uncapped_with: Option<String>,
+    /// An implant switched on only for a while, so it is bought switched off.
+    #[serde(default)]
+    pub on_demand: bool,
     /// Built in: covered by its cost and availability, so never picked with it.
     #[serde(default)]
     pub includes: Vec<String>,
@@ -115,12 +132,49 @@ impl Gear {
         essence.map_or(0, |e| e.at(self.step(rating), rating))
     }
 
-    /// Whether it is cyberware, which has a grade and is never taken off.
+    /// Whether it is cyberware or bioware, which has a grade and is never taken off.
     pub fn is_implant(&self) -> bool {
+        self.is_bioware()
+            || matches!(
+                self.category,
+                GearCategory::Headware
+                    | GearCategory::Eyeware
+                    | GearCategory::Earware
+                    | GearCategory::Bodyware
+            )
+    }
+
+    pub fn is_bioware(&self) -> bool {
         matches!(
             self.category,
-            GearCategory::Headware | GearCategory::Eyeware | GearCategory::Earware
+            GearCategory::Bioware | GearCategory::CulturedBioware
         )
+    }
+
+    /// Whether a second one, for the same skill if it has one, does nothing: what always
+    /// helps would otherwise add up.
+    pub fn goes_in_once(&self) -> bool {
+        let always = |e: &Effect| match e {
+            Effect::Dice { when, .. }
+            | Effect::Limit { when, .. }
+            | Effect::Threshold { when, .. } => when.is_none(),
+            _ => true,
+        };
+        self.is_organ() || self.is_implant() && self.effects.iter().any(always)
+    }
+
+    /// Whether a purchase names a skill.
+    pub fn names_skill(&self) -> bool {
+        matches!(
+            self.choice,
+            Some(GearChoice::Skill | GearChoice::PhysicalSkill)
+        )
+    }
+
+    /// Whether it can be for the skill.
+    pub fn allows_skill(&self, skill: &Skill) -> bool {
+        let physical = AttributeKind::Physical.attributes();
+        self.choice != Some(GearChoice::PhysicalSkill) || physical.contains(&skill.attribute)
     }
 
     /// Whether it replaces the natural eyes or ears, so that what modifies them goes into it.
@@ -146,10 +200,11 @@ impl Gear {
         self.fits.is_none() || self.sold_alone
     }
 
-    /// Whether it is put on and taken off by itself, not with its host.
-    pub fn wearable(&self) -> bool {
+    /// Whether it is put on and taken off by itself, not with its host, or an implant
+    /// that can be switched off.
+    pub fn has_switch(&self) -> bool {
         if self.is_implant() {
-            return false;
+            return self.on_demand || !self.conflicts.is_empty();
         }
         let by_itself = self.worn || self.armor.is_some() || !self.effects.is_empty();
         self.armor_bonus.is_some() || self.fits.is_none() && by_itself
@@ -218,29 +273,23 @@ impl Gear {
         if self.fits.is_none() && (self.sold_alone || self.needs.is_some()) {
             problems.push("`sold-alone` and `needs` go with `fits`".to_owned());
         }
-        let supported = |e: &Effect| {
-            let (pool, when) = match e {
-                Effect::Dice { pool, when, .. } => (pool.as_ref(), when),
-                Effect::Limit { pool, when, .. } | Effect::Threshold { pool, when, .. } => {
-                    (Some(pool), when)
-                }
-                _ => return false,
-            };
-            // What is worn helps in some situations only, an implant may do so always.
-            let always = matches!(pool, Some(PoolTarget::Skill(SkillRef::Id(_))));
-            (when.is_some() || self.is_implant() && always)
-                && pool.is_none_or(|pool| {
-                    matches!(
-                        pool,
-                        PoolTarget::Test(_)
-                            | PoolTarget::Skill(SkillRef::Id(_))
-                            | PoolTarget::Category(_)
-                    )
-                })
-        };
-        if !self.effects.iter().all(supported) {
+        if !self.effects.iter().all(|e| self.supports(e)) {
             let problem = "`effects` of gear are `dice`, `limit` or `threshold` for a `test`, \
-                `skill` or `category` with `when`, or for an implant's `skill`";
+                `skill` or `category` with `when`; an implant's also work without, `grant` a \
+                quality or `modify` some stats";
+            problems.push(problem.to_owned());
+        }
+        if chooses_skill(&self.effects) && !self.names_skill() {
+            problems.push("the `chosen` skill needs a skill choice".to_owned());
+        }
+        let implants_only = self.on_demand
+            || self.sole_boost
+            || self.uncapped_with.is_some()
+            || !self.conflicts.is_empty()
+            || !self.excludes.is_empty();
+        if implants_only && !self.is_implant() {
+            let problem = "`excludes`, `conflicts`, `sole-boost`, `uncapped-with` and \
+                `on-demand` are for implants";
             problems.push(problem.to_owned());
         }
         // A part that is not sold alone never costs Essence.
@@ -260,6 +309,37 @@ impl Gear {
             problems.push("`suggestions` need a `detail` choice".to_owned());
         }
         problems
+    }
+
+    /// What is worn helps in some situations only, an implant may do so always.
+    fn supports(&self, effect: &Effect) -> bool {
+        let (pool, when) = match effect {
+            Effect::Dice { pool, when, .. } => (pool.as_ref(), when),
+            Effect::Limit { pool, when, .. } | Effect::Threshold { pool, when, .. } => {
+                (Some(pool), when)
+            }
+            Effect::Grant { .. } => return self.is_implant(),
+            Effect::Modify { stat, .. } => {
+                let supported = matches!(
+                    stat,
+                    Stat::Augmented(AttributeRef::Fixed(_))
+                        | Stat::Limit(LimitRef::Fixed(_))
+                        | Stat::InitiativeDice
+                        | Stat::Armor
+                        | Stat::WoundBoxesIgnored
+                        | Stat::NoWoundModifiers
+                );
+                return self.is_implant() && supported;
+            }
+            _ => return false,
+        };
+        (when.is_some() || self.is_implant())
+            && pool.is_none_or(|pool| {
+                matches!(
+                    pool,
+                    PoolTarget::Test(_) | PoolTarget::Skill(_) | PoolTarget::Category(_)
+                )
+            })
     }
 }
 
@@ -363,6 +443,9 @@ pub enum GearCategory {
     Headware,
     Eyeware,
     Earware,
+    Bodyware,
+    Bioware,
+    CulturedBioware,
 }
 
 /// Core p.419, GRW p.421; the stricter one is the greater.
@@ -379,6 +462,8 @@ pub enum Legality {
 pub enum GearChoice {
     /// An active skill.
     Skill,
+    /// An active skill linked to a Physical attribute.
+    PhysicalSkill,
     /// Free text, e.g. the name on a fake SIN.
     Detail,
 }
