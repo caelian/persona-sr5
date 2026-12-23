@@ -281,8 +281,8 @@ impl Wording<'_> {
                 let method = typed::<CreationMethod>(value);
                 return method.map_or(words(text), |m| method_name(m).into());
             }
-            // Of the priorities it is a letter.
-            ("priorities", ..) => return text.clone(),
+            // Of the priorities it is a letter; a side is spelled like in its label.
+            ("priorities", ..) | ("gear", "side", _) => return text.clone(),
             (_, "metatype", _) => "metatypes",
             (_, "type", _) => "magic-types",
             (_, "aspect" | "group", _) => "skill-groups",
@@ -480,11 +480,14 @@ mod tests {
             ["Magic 1 → 0", "Added gear Cybereyes (rating 2, stowed)"]
         );
 
-        let arm: GearPick = toml::from_str("id = \"obvious-hand\"").unwrap();
-        c.gear.push(arm);
+        let arm: GearPick = toml::from_str("id = \"obvious-hand\"\nside = \"left\"").unwrap();
+        assert_eq!(
+            told(&mut c, &|c| c.gear.push(arm.clone())),
+            ["Added gear Hand, obvious (left)"]
+        );
         assert_eq!(
             told(&mut c, &|c| c.gear[1].agility = Some(5)),
-            ["Hand, obvious: Agility 3 → 5"]
+            ["Hand, obvious (left): Agility 3 → 5"]
         );
 
         assert_eq!(

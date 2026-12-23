@@ -432,17 +432,32 @@ fn row(
         });
     }
     if let Some(gear) = gear {
+        if gear.limb.is_some_and(|l| l.place.is_sided()) {
+            let i = place[0];
+            let set = move |r: &Rules, c: &mut Character, side| set_side(r, c, i, side);
+            let button = format!("{id}-side");
+            let title = pick.side.map_or("Choose…".into(), side_title);
+            choices = choices.child(select(button, title, sides(), cx, set));
+        }
         if gear.is_implant() && host.is_none() {
             choices = choices.child(grade_menu(rules, character, pick, at(), cx));
         }
         choices = choices.children(add_part(rules, character, gear, pick, host, at(), cx));
     }
+    // The side has its own button.
+    let label = gear_label(
+        rules,
+        &GearPick {
+            side: None,
+            ..pick.clone()
+        },
+    );
     let name = div()
         .h_flex()
         .flex_wrap()
         .min_w_0()
         .gap_x_2()
-        .child(div().min_w_0().child(gear_label(rules, pick)))
+        .child(div().min_w_0().child(label))
         .child(about.flex_initial().min_w_0())
         .children(gauge);
     // In a narrow window the choices go below the name.
@@ -585,6 +600,14 @@ fn rating_max(
 fn quantity_range(quantity: u8) -> std::ops::RangeInclusive<u8> {
     let max = quantity.saturating_add(1);
     max.saturating_sub(25).max(1)..=max
+}
+
+fn side_title(side: Side) -> String {
+    format!("{side:?}")
+}
+
+fn sides() -> Vec<(String, Side)> {
+    Side::ALL.map(|side| (side_title(side), side)).to_vec()
 }
 
 /// The implant's grade.
@@ -733,9 +756,13 @@ fn offers(rules: &Rules, character: &Character, area: GearArea, left: i64) -> Ve
         .map(|gear| {
             let category = CATEGORIES.iter().find(|(c, _)| *c == gear.category);
             let price = lowest_price(rules, gear, Grade::Standard);
+            let pick = GearPick {
+                side: character.side_for(rules, gear),
+                ..new_pick(gear)
+            };
             Offer {
                 group: category.map(|(_, title)| title.to_string()),
-                ..gear_offer(rules, character, new_pick(gear), price, left, Vec::new())
+                ..gear_offer(rules, character, pick, price, left, Vec::new())
             }
         })
         .collect()
@@ -902,6 +929,12 @@ fn draft_choices(
         let grade = format!("{:?}", pick.grade);
         let grades = menu("draft-grade", grade, grades.collect(), cx);
         lines.push(line("Grade".into(), grades, false, cx));
+    }
+    if let Some(side) = pick.side {
+        let sides = sides().into_iter();
+        let sides = sides.map(|(label, side)| (label, draft_action(move |p| p.side = Some(side))));
+        let sides = menu("draft-side", side_title(side), sides.collect(), cx);
+        lines.push(line("Side".into(), sides, false, cx));
     }
     if gear.limb.is_some() {
         for attribute in LIMB_ATTRIBUTES {

@@ -1,7 +1,7 @@
 use std::ops::RangeInclusive;
 
 use super::*;
-use crate::character::LIMB_ATTRIBUTE;
+use crate::character::{LIMB_ATTRIBUTE, Side};
 
 /// A pick's place in the list, then for a part its place in that pick, and so on.
 pub type Place = Vec<usize>;
@@ -17,6 +17,7 @@ pub fn new_pick(gear: &Gear) -> GearPick {
         price: None,
         strength: None,
         agility: None,
+        side: None,
         grade: Grade::Standard,
         stowed: false,
         with: Vec::new(),
@@ -78,6 +79,20 @@ pub fn customize_limb(pick: &mut GearPick, attribute: Attribute, value: u8) {
     }
 }
 
+/// Moves a cyberlimb to the other side; one that is there trades places with it.
+pub fn set_side(rules: &Rules, c: &mut Character, i: usize, side: Side) {
+    let place = |p: &GearPick| p.gear(rules).and_then(|g| g.limb).map(|l| l.place);
+    let Some(kind) = c.gear.get(i).map(place) else {
+        return;
+    };
+    for other in &mut c.gear {
+        if place(other) == kind && other.side == Some(side) {
+            other.side = Some(side.other());
+        }
+    }
+    c.gear[i].side = Some(side);
+}
+
 /// The Capacity left in the item; `None` when its parts need none.
 pub fn room(rules: &Rules, host: &GearPick) -> Option<u32> {
     let capacity = host.gear(rules)?.capacity_at(host.rating)?;
@@ -109,8 +124,8 @@ pub fn barred(rules: &Rules, character: &Character, pick: &GearPick) -> Option<S
             false => format!("No place beside {}", gear_label(rules, other)),
         });
     }
-    if let Some(place) = character.no_place_for(rules, pick) {
-        return Some(format!("No {} left to replace", place.name()));
+    if let Some(place) = character.place_taken(rules, pick) {
+        return Some(format!("The {place} is replaced already"));
     }
     let bioware = pick.gear(rules).is_some_and(Gear::is_bioware);
     let quality = character.rejects_bioware(rules).filter(|_| bioware)?;
@@ -282,6 +297,31 @@ mod tests {
         assert_eq!(arm.cost(&rules), 30_000);
         customize_limb(&mut arm, Attribute::Strength, 3);
         assert_eq!((arm.strength, arm.agility), (None, Some(5)));
+    }
+
+    #[test]
+    fn limbs_trade_sides() {
+        let (rules, mut c) = rules_and_human();
+        for id in ["obvious-hand", "synthetic-lower-arm", "obvious-foot"] {
+            let mut limb = pick(&rules, id);
+            limb.side = c.side_for(&rules, limb.gear(&rules).unwrap());
+            assert_eq!(barred(&rules, &c, &limb), None);
+            c.gear.push(limb);
+        }
+        let sides = |c: &Character| c.gear.iter().map(|p| p.side.unwrap()).collect::<Vec<_>>();
+        use Side::{Left, Right};
+        assert_eq!(sides(&c), [Left, Right, Left]);
+        let taken = barred(&rules, &c, &c.gear[0]);
+        assert_eq!(taken.unwrap(), "The left arm is replaced already");
+        set_side(&rules, &mut c, 0, Right);
+        assert_eq!(sides(&c), [Right, Left, Left]);
+        set_side(&rules, &mut c, 2, Right);
+        assert_eq!(sides(&c), [Right, Left, Right]);
+        // Also for one that has none yet.
+        c.gear[0].side = None;
+        set_side(&rules, &mut c, 0, Left);
+        assert_eq!(sides(&c), [Left, Right, Right]);
+        assert!(!c.check(&rules).iter().any(|p| p.contains("gear")));
     }
 
     #[test]

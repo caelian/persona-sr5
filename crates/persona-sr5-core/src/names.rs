@@ -34,12 +34,15 @@ pub fn skill_label(rules: &Rules, id: &str, detail: &Option<String>) -> String {
     }
 }
 
-/// The item's name with the skill it is for.
+/// The item's name with the skill it is for, or the side it is on.
 pub fn gear_label(rules: &Rules, pick: &GearPick) -> String {
     let mut label = display_name(rules, "gear", &pick.id);
     if let Some(skill) = &pick.skill {
         // A specific skill's detail has its own button.
         label += &format!(" ({})", display_name(rules, "skills", skill));
+    }
+    if let Some(side) = pick.side {
+        label += &format!(" ({})", side.name());
     }
     label
 }

@@ -417,6 +417,9 @@ pub struct GearPick {
     /// A cyberlimb's Agility before enhancements, customized above the usual 3.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub agility: Option<u8>,
+    /// Which arm or leg a cyberlimb replaces.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub side: Option<Side>,
     /// Of an implant and all its parts.
     #[serde(default, skip_serializing_if = "is_standard")]
     pub grade: Grade,
@@ -426,6 +429,31 @@ pub struct GearPick {
     /// E.g. the licences on a fake SIN.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub with: Vec<GearPick>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]
+#[serde(rename_all = "kebab-case")]
+pub enum Side {
+    Left,
+    Right,
+}
+
+impl Side {
+    pub const ALL: [Side; 2] = [Self::Left, Self::Right];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Side::Left => "left",
+            Side::Right => "right",
+        }
+    }
+
+    pub fn other(self) -> Side {
+        match self {
+            Side::Left => Side::Right,
+            Side::Right => Side::Left,
+        }
+    }
 }
 
 fn is_standard(grade: &Grade) -> bool {

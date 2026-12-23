@@ -7,7 +7,16 @@ pub const LIMB_ATTRIBUTE: u8 = 3;
 /// Nuyen for each point above that; it also adds 1 to the availability.
 pub(super) const CUSTOMIZING_COST: u32 = 5000;
 
+/// What of the body a limb replaces.
+type Spot = (LimbPlace, Option<Side>);
+
 impl GearPick {
+    /// `None` for what is no limb, and while its side is missing.
+    fn spot(&self, rules: &Rules) -> Option<Spot> {
+        let place = self.gear(rules)?.limb?.place;
+        (self.side.is_some() == place.is_sided()).then_some((place, self.side))
+    }
+
     fn customized(&self) -> [(&'static str, Attribute, Option<u8>); 2] {
         [
             ("strength", Attribute::Strength, self.strength),
@@ -44,6 +53,12 @@ impl GearPick {
 
     pub(super) fn limb_problems(&self, gear: &Gear) -> Vec<String> {
         let mut problems = Vec::new();
+        let sided = gear.limb.is_some_and(|l| l.place.is_sided());
+        match self.side {
+            None if sided => problems.push("needs a side".to_owned()),
+            Some(_) if !sided => problems.push("takes no side".to_owned()),
+            _ => {}
+        }
         for (name, _, value) in self.customized() {
             match value {
                 Some(_) if gear.limb.is_none() => problems.push(format!("takes no {name}")),
@@ -54,6 +69,13 @@ impl GearPick {
             }
         }
         problems
+    }
+}
+
+fn spot_name((place, side): Spot) -> String {
+    match side {
+        Some(side) => format!("{} {}", side.name(), place.name()),
+        None => place.name().to_owned(),
     }
 }
 
@@ -71,22 +93,40 @@ impl Character {
         self.limbs(rules).filter(|(p, _)| self.in_use(p))
     }
 
-    /// The place of the limb when there is none left for it: a hand and a lower arm are
-    /// never on the same arm.
-    pub fn no_place_for(&self, rules: &Rules, pick: &GearPick) -> Option<LimbPlace> {
-        let place = pick.gear(rules)?.limb?.place;
-        let taken = self.limbs(rules).filter(|(_, l)| l.place == place);
-        (taken.count() >= place.count()).then_some(place)
+    /// The side a new limb of the kind goes to: the first one still free, left when none is.
+    pub fn side_for(&self, rules: &Rules, gear: &Gear) -> Option<Side> {
+        let place = gear.limb?.place;
+        let taken = |side| {
+            self.limbs(rules)
+                .any(|(p, _)| p.spot(rules) == Some((place, side)))
+        };
+        let free = Side::ALL.into_iter().find(|side| !taken(Some(*side)));
+        place.is_sided().then(|| free.unwrap_or(Side::Left))
+    }
+
+    /// The place of the limb, e.g. "left arm", when another one is there: a hand and a lower
+    /// arm are never on the same arm.
+    pub fn place_taken(&self, rules: &Rules, pick: &GearPick) -> Option<String> {
+        let spot = pick.spot(rules)?;
+        let taken = self.limbs(rules).any(|(p, _)| p.spot(rules) == Some(spot));
+        taken.then(|| spot_name(spot))
     }
 
     pub(super) fn limb_place_problems(&self, rules: &Rules) -> Vec<String> {
         let mut problems = Vec::new();
-        for place in LimbPlace::ALL {
-            let limbs = self.limbs(rules).filter(|(_, l)| l.place == place);
-            for (pick, _) in limbs.skip(place.count()) {
-                let problem = format!("gear `{}`: no {} left to replace", pick.id, place.name());
-                problems.push(problem);
+        let mut taken = Vec::new();
+        for (pick, _) in self.limbs(rules) {
+            let Some(spot) = pick.spot(rules) else {
+                continue;
+            };
+            if taken.contains(&spot) {
+                let name = spot_name(spot);
+                problems.push(format!(
+                    "gear `{}`: the {name} is replaced already",
+                    pick.id
+                ));
             }
+            taken.push(spot);
         }
         // Each has its own parts.
         for (pick, _) in self.limbs(rules).filter(|(p, _)| p.quantity > 1) {

@@ -2,7 +2,7 @@ use std::ops::RangeInclusive;
 
 use persona_sr5_core::character::{
     Character, Creation, CreationMethod, GearPick, KnowledgeKind, MENTOR_SPIRIT, MentorSide,
-    PowerPick, Priority, QualityPick, SkillKey, is_way,
+    PowerPick, Priority, QualityPick, Side, SkillKey, is_way,
 };
 use persona_sr5_core::edit::{self, gear, qualities};
 use persona_sr5_core::profiles::Profiles;
@@ -136,11 +136,12 @@ pub enum Edit {
         rating: u8,
     },
     /// A cyberlimb's Strength and Agility before enhancements, from 3 up to the natural
-    /// maximum.
+    /// maximum. One that is on the new `side` trades places with it.
     CustomizeLimb {
         place: gear::Place,
         strength: Option<u8>,
         agility: Option<u8>,
+        side: Option<Side>,
     },
     /// Puts it on or takes it off, or switches an implant and what doesn't work beside it.
     SwitchGear {
@@ -350,10 +351,16 @@ fn make(
             place,
             strength,
             agility,
+            side,
         } => {
             let gear = gear_at(c, place)?.gear(rules);
-            if gear.is_none_or(|g| g.limb.is_none()) {
-                return Err("the item is no cyberlimb".into());
+            let limb = gear.and_then(|g| g.limb);
+            let limb = limb.ok_or("the item is no cyberlimb")?;
+            if let Some(side) = *side {
+                if !limb.place.is_sided() {
+                    return Err("only arms and legs have a side".into());
+                }
+                gear::set_side(rules, c, place[0], side);
             }
             for (attribute, value) in [
                 (Attribute::Strength, strength),
@@ -528,6 +535,9 @@ fn buy_gear(
 ) -> Result<(), String> {
     let gear = pick.gear(rules);
     let gear = gear.ok_or_else(|| format!("no `{}` in gear", pick.id))?;
+    if pick.side.is_none() && gear.limb.is_some_and(|l| l.place.is_sided()) {
+        return Err(format!("gear `{}` needs a side", pick.id));
+    }
     let misfit = if into.is_empty() {
         gear::barred(rules, c, pick)
     } else {

@@ -33,7 +33,7 @@ use persona_sr5_core::character::{
     Creation, CreationMethod, CreationReport, DicePool, ESSENCE_MAX, Essence, Formula, GearPick,
     Initiative, KnowledgeKind, LETTERS, Level, MENTOR_SPIRIT, MYSTIC_ADEPT, Magic, MentorSide,
     NATURAL, PowerPick, Priorities, Priority, Profile, QualityPick, RitualPick, RuleChoices, Scope,
-    SkillKey, SkillPick, Source, SourceBonus, Value, is_mastery, is_way, mentor_offers_skill,
+    Side, SkillKey, SkillPick, Source, SourceBonus, Value, is_mastery, is_way, mentor_offers_skill,
     power_allows_skill, power_cost,
 };
 use persona_sr5_core::edit::*;

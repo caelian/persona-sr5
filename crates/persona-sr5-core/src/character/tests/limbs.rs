@@ -1,12 +1,16 @@
 use super::*;
-use crate::rules::LimbPlace;
 
-/// Brick, a troll (Body 7, Strength 5), with only this gear.
+/// Brick, a troll (Body 7, Strength 5), with only this gear, the limbs on the free side.
 fn with(gear: &str) -> Character {
     let mut c = Character::from_toml(BRICK).unwrap();
     c.gear = Character::from_toml(&format!("{BRICK}\n{gear}"))
         .unwrap()
         .gear;
+    let rules = rules();
+    for i in 0..c.gear.len() {
+        let side = c.gear[i].gear(&rules).and_then(|g| c.side_for(&rules, g));
+        c.gear[i].side = side;
+    }
     c
 }
 
@@ -101,9 +105,9 @@ fn a_limb_replaces_one_place() {
     let mut c = with(&(limb("obvious-full-arm", &[]) + &limb("obvious-hand", &[])));
     assert_eq!(c.check(&rules), Vec::<String>::new());
     let hand = c.gear[1].clone();
-    assert_eq!(c.no_place_for(&rules, &hand), Some(LimbPlace::Arm));
+    assert_eq!(c.place_taken(&rules, &hand), Some("right arm".to_owned()));
     let foot = with(&limb("obvious-foot", &[])).gear.remove(0);
-    assert_eq!(c.no_place_for(&rules, &foot), None);
+    assert_eq!(c.place_taken(&rules, &foot), None);
     c.gear.push(hand);
     c.gear.push(GearPick {
         quantity: 2,
@@ -112,8 +116,17 @@ fn a_limb_replaces_one_place() {
     assert_eq!(
         c.check(&rules),
         [
-            "gear `obvious-hand`: no arm left to replace",
+            "gear `obvious-hand`: the right arm is replaced already",
             "gear `obvious-foot`: one entry for each limb"
+        ]
+    );
+    let mut c = with(&(limb("obvious-hand", &[]) + &limb("obvious-skull", &[])));
+    c.gear[1].side = c.gear[0].side.take();
+    assert_eq!(
+        c.check(&rules),
+        [
+            "gear `obvious-hand`: needs a side",
+            "gear `obvious-skull`: takes no side"
         ]
     );
 }

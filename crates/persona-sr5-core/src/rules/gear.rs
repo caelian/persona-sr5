@@ -462,14 +462,9 @@ pub enum LimbPlace {
 }
 
 impl LimbPlace {
-    pub const ALL: [LimbPlace; 4] = [Self::Arm, Self::Leg, Self::Torso, Self::Skull];
-
-    /// How many of them a body has.
-    pub fn count(self) -> usize {
-        match self {
-            LimbPlace::Arm | LimbPlace::Leg => 2,
-            LimbPlace::Torso | LimbPlace::Skull => 1,
-        }
+    /// Whether a body has a left and a right one.
+    pub fn is_sided(self) -> bool {
+        matches!(self, LimbPlace::Arm | LimbPlace::Leg)
     }
 
     pub fn name(self) -> &'static str {
