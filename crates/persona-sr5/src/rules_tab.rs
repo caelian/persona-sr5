@@ -74,13 +74,10 @@ pub(super) fn set_choice(
 }
 
 /// The name of an option's choice; none is the rules as written.
-fn choice_name(rules: &Rules, option: &str, choice: Option<&str>) -> String {
+fn chosen_name(rules: &Rules, option: &str, choice: Option<&str>) -> String {
     match choice {
         None | Some(RAW) => AS_WRITTEN.to_string(),
-        Some(choice) => rules
-            .text("en", "options", option)
-            .and_then(|t| t.choices.get(choice))
-            .map_or(choice.to_string(), Clone::clone),
+        Some(choice) => choice_name(rules, "options", option, choice),
     }
 }
 
@@ -97,7 +94,7 @@ pub(super) fn option_list(
     let mut list = div().v_flex().gap_2().child(heading("Rule options", cx));
     for option in &rules.options {
         let id = &option.id;
-        let name = |choice: Option<&str>| choice_name(rules, id, choice);
+        let name = |choice: Option<&str>| chosen_name(rules, id, choice);
         let unset = match profile {
             Some(p) => format!("Profile: {}", name(p.choices.get(id).map(String::as_str))),
             None => name(None),
@@ -161,7 +158,7 @@ pub(super) fn rule_changes(rules: &Rules, old: &Character, new: &Character) -> V
     let [old, new] = [old, new].map(|c| c.rule_choices(rules).unwrap_or_default());
     let options = rules.options.iter().filter_map(|option| {
         let [was, now] = [&old, &new]
-            .map(|c| choice_name(rules, &option.id, c.get(&option.id).map(String::as_str)));
+            .map(|c| chosen_name(rules, &option.id, c.get(&option.id).map(String::as_str)));
         (was != now).then(|| {
             let name = display_name(rules, "options", &option.id);
             format!("{name}: {now}")

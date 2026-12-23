@@ -22,9 +22,9 @@ use gpui_component::{
     dialog::DialogFooter,
     input::{Input, InputEvent, InputState},
     list::{List, ListDelegate, ListItem, ListState},
-    menu::{AppMenuBar, DropdownMenu, PopupMenu, PopupMenuItem},
+    menu::{AppMenuBar, DropdownMenu, PopupMenuItem},
     notification::Notification,
-    popover::Popover,
+    popover::{Popover, PopoverState},
     scroll::{ScrollableElement, ScrollbarAxis},
     tab::{Tab as TabItem, TabBar},
     tooltip::Tooltip,
@@ -60,6 +60,7 @@ mod profiles;
 mod qualities;
 mod resonance;
 mod rules_tab;
+mod search_menu;
 mod settings;
 mod skills;
 mod widgets;
@@ -79,6 +80,7 @@ use profiles::*;
 use qualities::*;
 use resonance::*;
 use rules_tab::*;
+use search_menu::*;
 use settings::*;
 use skills::*;
 use widgets::*;
@@ -124,6 +126,7 @@ struct Persona {
     /// What is selected in a picker, as it would be added; not saved.
     gear_draft: Option<GearPick>,
     power_draft: Option<PowerPick>,
+    quality_draft: Option<QualityPick>,
     /// The profile on the page of rule profiles while that is open; empty = the first.
     editing_profile: Option<String>,
 }
@@ -729,6 +732,7 @@ fn open_window(
                     gear_area: GearArea::default(),
                     gear_draft: None,
                     power_draft: None,
+                    quality_draft: None,
                     editing_profile: None,
                 }
             });

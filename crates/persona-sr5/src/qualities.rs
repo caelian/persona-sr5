@@ -2,38 +2,55 @@ use super::*;
 
 pub(super) const LIMITS: [Limit; 3] = [Limit::Physical, Limit::Mental, Limit::Social];
 
+/// Column widths of the qualities; the name takes the rest.
+const CHOICES: f32 = 470.0;
+const KARMA: f32 = 44.0;
+
 /// Karma against the creation maximums, and the positive and negative qualities.
 pub(super) fn qualities(
     rules: &Rules,
     character: &Character,
     cx: &mut Context<Persona>,
 ) -> impl IntoElement {
-    let mut page = div().v_flex().gap_4();
-    // Karma assumes valid references.
-    if character.check(rules).is_empty() {
-        let karma = character.karma(rules);
-        let limits = &rules.creation;
-        let positive = karma.positive_qualities - karma.drake;
-        page = page.child(
-            DescriptionList::new()
-                .columns(2)
-                .item(
-                    "Positive Karma",
-                    format!("{positive} / {}", limits.positive_quality_karma_max),
-                    1,
-                )
-                .item(
-                    "Negative Karma",
-                    format!(
-                        "{} / {}",
-                        karma.negative_qualities, limits.negative_quality_karma_max
-                    ),
-                    1,
-                ),
-        );
+    let kinds = [QualityKind::Positive, QualityKind::Negative];
+    let gauges = kinds.into_iter().filter_map(|kind| {
+        let title = match kind {
+            QualityKind::Positive => "Positive Karma",
+            QualityKind::Negative => "Negative Karma",
+        };
+        let (spent, max) = kind_karma(rules, character, kind)?;
+        let (number, about) = left_of(max - spent, max.to_string(), |n| n.to_string());
+        Some(gauge(title, number, about, spent, max, cx).w(px(300.0)))
+    });
+    let gauges = div().h_flex().gap_8().children(gauges);
+    let lists = kinds.map(|kind| section(rules, character, kind, cx));
+    div()
+        .v_flex()
+        .gap_6()
+        .w(px(PAGE))
+        .text_sm()
+        .child(gauges)
+        .children(lists)
+}
+
+/// The Karma of the kind's qualities that counts against its creation maximum, and that
+/// maximum. `None` while the character has errors, as Karma assumes valid references.
+fn kind_karma(rules: &Rules, character: &Character, kind: QualityKind) -> Option<(i64, i64)> {
+    if !character.check(rules).is_empty() {
+        return None;
     }
-    page.child(section(rules, character, QualityKind::Positive, cx))
-        .child(section(rules, character, QualityKind::Negative, cx))
+    let karma = character.karma(rules);
+    let limits = &rules.creation;
+    Some(match kind {
+        QualityKind::Positive => (
+            i64::from(karma.positive_qualities) - i64::from(karma.drake),
+            limits.positive_quality_karma_max.into(),
+        ),
+        QualityKind::Negative => (
+            karma.negative_qualities.into(),
+            limits.negative_quality_karma_max.into(),
+        ),
+    })
 }
 
 fn section(
@@ -42,30 +59,45 @@ fn section(
     kind: QualityKind,
     cx: &mut Context<Persona>,
 ) -> Div {
-    let (title, add) = match kind {
-        QualityKind::Positive => ("Positive qualities", "Add positive quality"),
-        QualityKind::Negative => ("Negative qualities", "Add negative quality"),
+    let (title, none, id, add) = match kind {
+        QualityKind::Positive => (
+            "Positive qualities",
+            "No positive qualities chosen",
+            "quality-add-positive",
+            "Add positive quality",
+        ),
+        QualityKind::Negative => (
+            "Negative qualities",
+            "No negative qualities chosen",
+            "quality-add-negative",
+            "Add negative quality",
+        ),
     };
-    let mut section = div().v_flex().gap_1().child(heading(title, cx));
+    let mut rows = Vec::new();
     for (name, karma, origin) in automatic(rules, character, kind) {
-        section = section.child(name_and_karma(name, karma).child(note(origin, cx)));
+        let cells = [note(origin, cx).into_any_element()];
+        rows.push(columns_row(name, cells, karma, cx).child(cell(REMOVE)));
     }
     for (i, pick) in character.qualities.iter().enumerate() {
         let quality = rules.qualities.iter().find(|q| q.id == pick.id);
         // An unknown quality is listed too, so it can be removed.
         if quality.map_or(QualityKind::Positive, |q| q.kind) == kind {
-            section = section.child(row(rules, character, i, quality, cx));
+            rows.push(row(rules, character, i, quality, cx));
         }
     }
-    let offers = offers(rules, character, kind);
-    if offers.is_empty() {
-        return section;
+    if !rows.is_empty() {
+        let head = head_row(cx)
+            .gap_2p5()
+            .pl_2()
+            .child(div().flex_1().child("Quality"))
+            .child(cell(CHOICES).child("Choices"))
+            .child(cell(KARMA).child("Karma"))
+            .child(cell(REMOVE));
+        rows.insert(0, head);
     }
-    section.child(
-        div()
-            .h_flex()
-            .child(tree_menu(title, add.into(), offers, cx)),
-    )
+    let add = picker(id, add, offers(rules, character, kind), cx);
+    let head = list_head(title, String::new(), add.into_iter().collect(), cx);
+    magic_list(head, rows, none, cx)
 }
 
 /// The qualities of the kind that come with the metatype, the magic type or another
@@ -105,7 +137,9 @@ fn automatic(
             };
             let mut origin = format!("From {from}");
             for (part, option) in g.parts {
-                origin += &format!(", {part}: {option}");
+                let [part, option] =
+                    [part, option].map(|id| choice_name(rules, "qualities", g.id, id));
+                origin += &format!(", {}: {}", part.to_lowercase(), option.to_lowercase());
             }
             (
                 display_name(rules, "qualities", g.id),
@@ -119,12 +153,27 @@ fn automatic(
     rows
 }
 
-fn name_and_karma(name: String, karma: String) -> Div {
-    div()
+/// A row up to the Karma column.
+fn columns_row(
+    name: String,
+    choices: impl IntoIterator<Item = AnyElement>,
+    karma: String,
+    cx: &App,
+) -> Div {
+    let choices = cell(CHOICES)
         .h_flex()
-        .gap_2()
-        .child(cell(300.0).child(name))
-        .child(cell(50.0).child(karma))
+        .flex_none()
+        .flex_wrap()
+        .gap_x_3()
+        .gap_y_1()
+        .py_1()
+        .children(choices);
+    ruled_row(cx)
+        .gap_2p5()
+        .pl_2()
+        .child(name_cell(name, String::new(), false, cx))
+        .child(choices)
+        .child(muted(karma, cx).flex_none().w(px(KARMA)))
 }
 
 /// Where the quality is picked, when that is not here.
@@ -138,7 +187,7 @@ fn picked_on(rules: &Rules, quality: &Quality) -> Option<&'static str> {
     }
 }
 
-/// Name, Karma, the choices and Remove of the pick at `i`.
+/// Name, the choices, Karma and Remove of the pick at `i`.
 fn row(
     rules: &Rules,
     character: &Character,
@@ -147,36 +196,82 @@ fn row(
     cx: &mut Context<Persona>,
 ) -> Div {
     let pick = &character.qualities[i];
-    let karma = quality.map_or(String::new(), |q| {
-        if character.quality_is_free(rules, pick) {
-            "free".into()
-        } else {
-            character.quality_karma(q, pick).to_string()
+    let karma = quality.map_or(String::new(), |q| karma_text(rules, character, q, pick));
+    let cells = match quality.map(|q| (q, picked_on(rules, q))) {
+        None => Vec::new(),
+        Some((_, Some(place))) => vec![note(place.into(), cx).into_any_element()],
+        Some((quality, None)) => {
+            let choices = choices(rules, character, quality, pick, Some(i), cx);
+            let labelled = choices.into_iter().map(|(label, control)| {
+                let label = note(label, cx);
+                let pair = div().h_flex().flex_none().gap_1p5().child(label);
+                pair.child(control).into_any_element()
+            });
+            let labelled: Vec<_> = labelled.collect();
+            let detail = detail_control(rules, quality, pick, i, cx);
+            labelled.into_iter().chain(detail).collect()
         }
-    });
-    let mut row = name_and_karma(display_name(rules, "qualities", &pick.id), karma);
-    if let Some(quality) = quality {
-        row = match picked_on(rules, quality) {
-            Some(place) => row.child(note(place.into(), cx)),
-            None => row.children(choices(rules, character, i, quality, cx)),
-        };
-    }
-    row.child(remove_button(
+    };
+    let name = display_name(rules, "qualities", &pick.id);
+    let row = columns_row(name, cells, karma, cx);
+    let remove = remove_button(
         format!("quality-{i}-remove"),
         cx,
         move |this, window, cx| rules_action(move |r, c| remove(r, c, i))(this, window, cx),
-    ))
+    );
+    row.child(cell(REMOVE).flex_none().child(remove))
 }
 
-/// The pick's rating, karma parts, typed choice and detail.
+/// "7" or "free"; `pick` is the character's own, not a copy.
+fn karma_text(
+    rules: &Rules,
+    character: &Character,
+    quality: &Quality,
+    pick: &QualityPick,
+) -> String {
+    if character.quality_is_free(rules, pick) {
+        "free".into()
+    } else {
+        character.quality_karma(quality, pick).to_string()
+    }
+}
+
+/// Puts `pick` in the place of the listed one at `i`, or of the draft in the picker.
+fn put(
+    this: &mut Persona,
+    cx: &mut Context<Persona>,
+    i: Option<usize>,
+    repeatable: bool,
+    pick: QualityPick,
+) {
+    match i {
+        Some(i) => this.edit(cx, |c| edit_at(c, i, repeatable, |p| *p = pick)),
+        None => {
+            this.quality_draft = Some(pick);
+            cx.notify();
+        }
+    }
+}
+
+/// `put` from a menu, which asks first when a listed pick's change drops anything else.
+fn put_action(i: Option<usize>, repeatable: bool, pick: QualityPick) -> MenuAction {
+    match i {
+        Some(i) => rules_action(move |_, c| edit_at(c, i, repeatable, |p| *p = pick.clone())),
+        None => Rc::new(move |this, _, cx| put(this, cx, None, repeatable, pick.clone())),
+    }
+}
+
+/// The labelled controls of the pick's rating, karma parts and typed choice. `i` is its
+/// place in the list, `None` for the draft in the picker.
 fn choices(
     rules: &Rules,
     character: &Character,
-    i: usize,
     quality: &Quality,
+    pick: &QualityPick,
+    i: Option<usize>,
     cx: &mut Context<Persona>,
-) -> Vec<AnyElement> {
-    let pick = &character.qualities[i];
+) -> Vec<(String, AnyElement)> {
+    let id = i.map_or("quality-draft".to_string(), |i| format!("quality-{i}"));
     let repeatable = quality.repeatable;
     let mut choices = Vec::new();
     let max = u8::try_from(quality.ratings.len()).unwrap_or(u8::MAX);
@@ -186,94 +281,122 @@ fn choices(
         for limit in LIMITS {
             let level = pick.limits.get(&limit).copied().unwrap_or(0);
             let others = total - level;
-            let levels = stepper(
-                format!("quality-{i}-{limit:?}"),
-                level,
-                u8::from(others == 0)..=max.saturating_sub(others),
-                cx,
-                move |_, c, level| {
-                    edit_at(c, i, repeatable, |p| {
-                        set_or_remove(&mut p.limits, limit, level);
-                        p.rating = Some(limit_levels(p));
-                    })
-                },
-            );
-            choices.push(
-                div()
-                    .h_flex()
-                    .gap_1()
-                    .child(format!("{limit:?}"))
-                    .child(levels)
-                    .into_any_element(),
-            );
+            let range = u8::from(others == 0)..=max.saturating_sub(others);
+            let pick = pick.clone();
+            let id = format!("{id}-{limit:?}");
+            let levels = steps(id, level, range, cx, move |this, cx, level| {
+                let mut pick = pick.clone();
+                set_or_remove(&mut pick.limits, limit, level);
+                pick.rating = Some(limit_levels(&pick));
+                put(this, cx, i, repeatable, pick);
+            });
+            choices.push((format!("{limit:?}"), levels.into_any_element()));
         }
     } else if max > 0 {
-        let rating = stepper(
-            format!("quality-{i}-rating"),
-            pick.rating.unwrap_or(0),
-            1..=max,
-            cx,
-            move |_, c, rating| edit_at(c, i, repeatable, |p| p.rating = Some(rating)),
-        );
-        choices.push(rating.into_any_element());
+        let rating = pick.rating.unwrap_or(0);
+        let pick = pick.clone();
+        let id = format!("{id}-rating");
+        let rating = steps(id, rating, 1..=max, cx, move |this, cx, rating| {
+            let rating = Some(rating);
+            let pick = QualityPick {
+                rating,
+                ..pick.clone()
+            };
+            put(this, cx, i, repeatable, pick);
+        });
+        choices.push(("Rating".into(), rating.into_any_element()));
     }
+    let name = |part: &str| choice_name(rules, "qualities", &quality.id, part);
     for (part, options) in &quality.karma_parts {
-        let options = options
-            .iter()
-            .filter(|o| {
-                let mut other = pick.clone();
-                other.parts.insert(part.clone(), o.id.clone());
-                !clashes(character, Some(i), &other, repeatable)
-            })
-            .map(|o| (format!("{} ({})", o.id, o.karma), o.id.clone()))
-            .collect();
-        let chosen = pick.parts.get(part).map_or("None", String::as_str);
-        let label = format!("{part}: {chosen}");
-        let part = part.clone();
-        choices.push(select(
-            format!("quality-{i}-{part}"),
-            label,
-            options,
-            cx,
-            move |_, c, option| {
-                edit_at(c, i, repeatable, |p| {
-                    p.parts.insert(part.clone(), option);
-                })
-            },
-        ));
+        let options = options.iter().filter_map(|o| {
+            let mut other = pick.clone();
+            other.parts.insert(part.clone(), o.id.clone());
+            let label = format!("{} ({} Karma)", name(&o.id), o.karma);
+            let open = !clashes(character, i, &other, repeatable);
+            open.then(|| (label, put_action(i, repeatable, other)))
+        });
+        let chosen = pick.parts.get(part).map_or("Choose…".into(), |o| name(o));
+        let control = menu(format!("{id}-{part}"), chosen, options.collect(), cx);
+        choices.push((name(part), control));
     }
     if !chooses_limit(&quality.effects)
+        && let Some(title) = choice_title(quality)
         && let Some(picks) = typed_picks(rules, character, quality, pick)
     {
-        let options = picks
-            .into_iter()
-            .map(|p| (chosen(rules, &p).unwrap_or_default(), p))
-            .collect();
-        choices.push(select(
-            format!("quality-{i}-choice"),
-            chosen(rules, pick).unwrap_or("None".into()),
-            options,
-            cx,
-            move |_, c, option| edit_at(c, i, repeatable, |p| *p = option),
-        ));
-    }
-    // The detail of a chosen skill is the exotic skill's name.
-    if !chooses_skill(&quality.effects) {
-        let none: MenuAction = Rc::new(move |this, _, cx| {
-            this.edit(cx, |c| edit_at(c, i, repeatable, |p| p.detail = None))
+        let options = picks.into_iter().map(|p| {
+            let label = chosen(rules, &p).unwrap_or_default();
+            (label, put_action(i, repeatable, p))
         });
-        let custom = ask_action(
-            format!("Detail of {}", display_name(rules, "qualities", &pick.id)),
-            move |_, c, text| edit_at(c, i, repeatable, |p| p.detail = Some(text)),
-        );
-        choices.push(menu(
-            format!("quality-{i}-detail"),
-            pick.detail.clone().unwrap_or("Detail".into()),
-            vec![("None".into(), none), ("Custom…".into(), custom)],
-            cx,
-        ));
+        let current = chosen(rules, pick).unwrap_or("Choose…".into());
+        let control = menu(format!("{id}-choice"), current, options.collect(), cx);
+        choices.push((title.into(), control));
     }
     choices
+}
+
+/// What the quality's typed choice is of.
+fn choice_title(quality: &Quality) -> Option<&'static str> {
+    let effects = &quality.effects;
+    if effects.iter().any(|e| matches!(e, Effect::Choose { .. })) {
+        Some("Attribute")
+    } else if chooses_limit(effects) {
+        Some("Limit")
+    } else if chooses_skill(effects) {
+        Some("Skill")
+    } else if chooses_group(effects) {
+        Some("Skill group")
+    } else if chooses_matrix_action(effects) {
+        Some("Matrix action")
+    } else if chooses_spirit(effects) {
+        Some("Spirit")
+    } else {
+        None
+    }
+}
+
+/// What the quality's `detail` names, such as "Allergen".
+fn detail_title(rules: &Rules, quality: &Quality) -> String {
+    if quality.detail {
+        choice_name(rules, "qualities", &quality.id, "detail")
+    } else {
+        "Detail".into()
+    }
+}
+
+/// Changes the detail of the listed pick at `i`. One the quality has no use for is
+/// shown too, so it can be cleared.
+fn detail_control(
+    rules: &Rules,
+    quality: &Quality,
+    pick: &QualityPick,
+    i: usize,
+    cx: &mut Context<Persona>,
+) -> Option<AnyElement> {
+    // The detail of a chosen skill is the exotic skill's name.
+    if chooses_skill(&quality.effects) || !quality.detail && pick.detail.is_none() {
+        return None;
+    }
+    let repeatable = quality.repeatable;
+    let title = detail_title(rules, quality);
+    let name = display_name(rules, "qualities", &quality.id);
+    let ask = ask_action(
+        format!("{name}: {}", title.to_lowercase()),
+        move |_, c, text| edit_at(c, i, repeatable, |p| p.detail = Some(text)),
+    );
+    let id = SharedString::from(format!("quality-{i}-detail"));
+    let Some(detail) = &pick.detail else {
+        let button = Button::new(id).label(format!("{title}…")).small().compact();
+        let button = button.on_click(cx.listener(move |this, _, window, cx| ask(this, window, cx)));
+        return Some(button.into_any_element());
+    };
+    let mut items = vec![("Change…".into(), ask)];
+    if !asks_detail(quality) {
+        let clear = rules_action(move |_, c| edit_at(c, i, repeatable, |p| p.detail = None));
+        items.push(("Clear".into(), clear));
+    }
+    let control = menu(id, detail.clone(), items, cx);
+    let pair = div().h_flex().flex_none().gap_1p5().child(note(title, cx));
+    Some(pair.child(control).into_any_element())
 }
 
 /// The pick's levels over all limits; a file may hold more than a `u8` adds up to.
@@ -470,78 +593,161 @@ fn new_pick(character: &Character, quality: &Quality) -> Option<QualityPick> {
         .find(|p| asks_detail(quality) || !clashes(character, None, p, quality.repeatable))
 }
 
-/// The qualities of the kind the character may add here, by name, each with a pick
-/// per value of its typed choice.
+/// A quality the character may add.
+struct Offered<'a> {
+    name: String,
+    quality: &'a Quality,
+    /// As it is added, but for its typed choice and detail.
+    base: QualityPick,
+    /// `base` per value of its typed choice; itself without one.
+    picks: Vec<QualityPick>,
+}
+
+/// The qualities of the kind the character may add here.
 fn offered<'a>(
     rules: &'a Rules,
     character: &Character,
     kind: QualityKind,
-) -> Vec<(String, &'a Quality, Vec<QualityPick>)> {
-    let mut offered: Vec<_> = rules
+) -> impl Iterator<Item = Offered<'a>> {
+    rules
         .qualities
         .iter()
-        .filter(|q| q.kind == kind && picked_on(rules, q).is_none())
+        .filter(move |q| q.kind == kind && picked_on(rules, q).is_none())
         // Without a price it can only be granted.
         .filter(|q| q.karma.is_some() || !q.ratings.is_empty() || !q.karma_parts.is_empty())
         .filter(|q| allowed(rules, character, "qualities", &q.id))
         .filter_map(|q| Some((q, new_pick(character, q)?)))
-        .filter(|(q, pick)| character.meets_quality(rules, q, pick))
-        .map(|(q, pick)| {
-            let picks = typed_picks(rules, character, q, &pick).unwrap_or(vec![pick]);
-            (display_name(rules, "qualities", &q.id), q, picks)
+        .filter(|(q, base)| character.meets_quality(rules, q, base))
+        .map(|(quality, base)| Offered {
+            name: display_name(rules, "qualities", &quality.id),
+            quality,
+            picks: typed_picks(rules, character, quality, &base).unwrap_or(vec![base.clone()]),
+            base,
         })
-        .filter(|(.., picks)| !picks.is_empty())
-        .collect();
-    offered.sort_by_key(|(name, ..)| name.to_lowercase());
-    offered
+        .filter(|o| !o.picks.is_empty())
 }
 
-/// The "Add" menu, typed choices and mastery qualities in submenus.
-fn offers(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Node> {
-    let (mut nodes, mut masteries) = (Vec::new(), Vec::new());
-    for (name, quality, picks) in offered(rules, character, kind) {
-        let fixed = quality.karma.is_some();
-        let from = if fixed { "" } else { "from " };
-        let karma = character.quality_karma(quality, &picks[0]);
-        let label = format!("{name} ({from}{karma} Karma)");
-        let repeatable = quality.repeatable;
-        let action = |pick: &QualityPick| -> MenuAction {
-            let pick = pick.clone();
-            if asks_detail(quality) {
-                ask_action(name.clone(), move |_, c, text| {
-                    let detail = Some(text);
-                    add(
-                        c,
-                        QualityPick {
-                            detail,
-                            ..pick.clone()
-                        },
-                        repeatable,
-                    )
-                })
-            } else {
-                Rc::new(move |this, _, cx| this.edit(cx, |c| add(c, pick.clone(), repeatable)))
-            }
+/// The entries of the kind's picker.
+fn offers(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Offer> {
+    // Within the Karma left and, of that, the maximum for positive qualities.
+    let affordable = (kind == QualityKind::Positive)
+        .then(|| kind_karma(rules, character, kind))
+        .flatten()
+        .map(|(spent, max)| {
+            let (all, budget) = character.karma_budget(rules);
+            (max - spent).min(budget - all)
+        });
+    let offered: Vec<_> = offered(rules, character, kind).collect();
+    let masteries = offered.iter().any(|o| o.quality.mastery.is_some());
+    let offers = offered.into_iter().map(|offered| {
+        let Offered {
+            name,
+            quality,
+            base,
+            ..
+        } = offered;
+        let free = character.quality_is_free(rules, &base);
+        let karma = character.quality_karma(quality, &base);
+        let group = match quality.mastery {
+            Some(_) => "Mastery",
+            None => "General",
         };
-        let choices: Vec<_> = picks
-            .iter()
-            .filter_map(|p| Some(Node::Item(chosen(rules, p)?, action(p))))
-            .collect();
-        let node = if choices.is_empty() {
-            Node::Item(label, action(&picks[0]))
-        } else {
-            Node::Sub(label, choices)
-        };
-        let list = match quality.mastery {
-            Some(_) => &mut masteries,
-            None => &mut nodes,
-        };
-        list.push(node);
+        Offer {
+            note: match quality.karma {
+                _ if free => "free".into(),
+                Some(_) => format!("{karma} Karma"),
+                None => format!("from {karma} Karma"),
+            },
+            group: masteries.then(|| group.into()),
+            affordable: affordable.map(|left| free || i64::from(karma) <= left),
+            ..Offer::new(
+                name,
+                Pick::Show {
+                    select: Rc::new(move |this, _, _| this.quality_draft = Some(base.clone())),
+                    details: Rc::new(quality_details),
+                },
+            )
+        }
+    });
+    offers.collect()
+}
+
+/// The pick with the `text` typed for it, or what is still missing.
+fn finished(
+    rules: &Rules,
+    character: &Character,
+    quality: &Quality,
+    pick: &QualityPick,
+    text: &str,
+) -> Result<QualityPick, String> {
+    if let Some(title) = choice_title(quality).filter(|_| chosen(rules, pick).is_none()) {
+        return Err(not_chosen(title));
     }
-    if !masteries.is_empty() {
-        nodes.push(Node::Sub("Mastery qualities".into(), masteries));
+    let mut pick = pick.clone();
+    if quality.detail && !text.trim().is_empty() {
+        pick.detail = Some(text.trim().into());
+    } else if asks_detail(quality) {
+        return Err(not_typed(&detail_title(rules, quality)));
     }
-    nodes
+    if clashes(character, None, &pick, quality.repeatable) {
+        return Err("Already listed".into());
+    }
+    Ok(pick)
+}
+
+/// The selected quality's choices and Karma, and the button that adds it.
+fn quality_details(
+    this: &Persona,
+    text: &Entity<InputState>,
+    cx: &mut Context<Persona>,
+) -> Option<Details> {
+    let rules = this.rules.as_ref().as_ref().ok()?;
+    let character = this.character.as_ref()?;
+    let draft = this.quality_draft.as_ref()?;
+    let quality = rules.qualities.iter().find(|q| q.id == draft.id)?;
+    let finished = finished(rules, character, quality, draft, &text.read(cx).value());
+    let title = display_name(rules, "qualities", &quality.id);
+    let mut body = div().v_flex().child(div().font_semibold().child(title));
+    for (label, control) in choices(rules, character, quality, draft, None, cx) {
+        body = body.child(line(label, control, false, cx));
+    }
+    if quality.detail {
+        let mut title = detail_title(rules, quality);
+        if !asks_detail(quality) {
+            title += " (optional)";
+        }
+        body = body.child(text_line(title, text, cx));
+    }
+    if quality.unmodelled {
+        body = body.child(muted("Not calculated by the app", cx).py_1());
+    }
+    let mut after = character.clone();
+    after
+        .qualities
+        .push(finished.as_ref().unwrap_or(draft).clone());
+    let added = after.qualities.last()?;
+    let karma = karma_text(rules, &after, quality, added);
+    let (label, kind) = match quality.kind {
+        QualityKind::Positive => ("Karma", "Positive"),
+        QualityKind::Negative => ("Karma gained", "Negative"),
+    };
+    body = body.child(line(label.into(), karma, false, cx));
+    if let Some((spent, max)) = kind_karma(rules, &after, quality.kind) {
+        let left = max - spent;
+        let label = format!("{kind} Karma left after");
+        body = body.child(line(label, left.to_string(), left < 0, cx));
+    }
+    let source = source_text(rules, "qualities", &quality.id);
+    let body = body.children(source.map(|(label, s)| line(label.into(), s, false, cx)));
+    let repeatable = quality.repeatable;
+    let action = finished.map(|pick| -> MenuAction {
+        Rc::new(move |this, _, cx| this.edit(cx, |c| add(c, pick.clone(), repeatable)))
+    });
+    Some(Details {
+        body: body.into_any_element(),
+        button: "Add",
+        action,
+    })
 }
 
 fn add(c: &mut Character, pick: QualityPick, repeatable: bool) {
@@ -562,7 +768,7 @@ mod tests {
         [QualityKind::Positive, QualityKind::Negative]
             .into_iter()
             .flat_map(|kind| offered(rules, c, kind))
-            .find_map(|(_, q, picks)| (q.id == id).then_some(picks))
+            .find_map(|o| (o.quality.id == id).then_some(o.picks))
             .unwrap_or_default()
     }
 
@@ -612,10 +818,11 @@ mod tests {
         for c in [human, mage] {
             let before = c.check(&rules);
             for kind in [QualityKind::Positive, QualityKind::Negative] {
-                let offered = offered(&rules, &c, kind);
+                let offered: Vec<_> = offered(&rules, &c, kind).collect();
                 assert!(!offered.is_empty());
-                for (_, quality, picks) in offered {
+                for Offered { quality, picks, .. } in offered {
                     for pick in picks {
+                        let pick = finished(&rules, &c, quality, &pick, "x").unwrap();
                         let mut c = c.clone();
                         add(&mut c, pick, quality.repeatable);
                         assert_eq!(c.check(&rules), before);
@@ -715,6 +922,30 @@ mod tests {
         assert_eq!(c.check(&rules), before);
         remove(&rules, &mut c, 1);
         assert_eq!(ground(&c).map(|p| p.parts), Some(taken));
+    }
+
+    #[test]
+    fn a_draft_names_what_is_missing() {
+        let (rules, mut c) = rules_and_human();
+        set_magic_type(&rules, &mut c, Some("magician".into()));
+        c.rules.books = vec!["ht".into()];
+        let finish = |c: &Character, id: &str, text: &str| {
+            let quality = rules.qualities.iter().find(|q| q.id == id).unwrap();
+            let base = new_pick(c, quality).unwrap();
+            finished(&rules, c, quality, &base, text)
+        };
+        let missing = |result: Result<QualityPick, String>| result.unwrap_err();
+        assert_eq!(missing(finish(&c, "aptitude", "")), "Choose the skill");
+        let focus = "elemental-focus";
+        assert_eq!(missing(finish(&c, focus, " ")), "Enter the element");
+        let fire = finish(&c, focus, " Fire ").unwrap();
+        assert_eq!(fire.detail.as_deref(), Some("Fire"));
+        add(&mut c, fire, true);
+        assert_eq!(missing(finish(&c, focus, "Fire")), "Already listed");
+        assert!(finish(&c, focus, "Water").is_ok());
+        // Optional, and not kept for a quality that names nothing.
+        assert_eq!(finish(&c, "allergy", "").unwrap().detail, None);
+        assert_eq!(finish(&c, "catlike", "x").unwrap().detail, None);
     }
 
     #[test]

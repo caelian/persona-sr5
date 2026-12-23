@@ -417,14 +417,8 @@ fn mentor(rules: &Rules, character: &Character, mut form: Div, cx: &mut Context<
         .contains(&MentorSide::Magician);
     let alternatives = mentor.filter(|m| magician && !m.magician_choice.is_empty());
     if alternatives.is_some() || pick.advantage.is_some() {
-        let text = pick
-            .mentor
-            .as_ref()
-            .and_then(|id| rules.text("en", "mentor-spirits", id));
-        let name = |id: &str| {
-            let name = text.and_then(|t| t.choices.get(id));
-            name.map_or(id, |n| n).to_owned()
-        };
+        let mentor = pick.mentor.as_deref().unwrap_or_default();
+        let name = |id: &str| choice_name(rules, "mentor-spirits", mentor, id);
         let ids = alternatives
             .iter()
             .flat_map(|m| m.magician_choice.keys())
@@ -1072,7 +1066,7 @@ pub(super) fn free_skills(
         .collect();
     // A free skill names one pick, so an exotic skill needs exactly one detail.
     let free = choice.rating;
-    let candidates: Vec<_> = rules
+    let mut candidates: Vec<_> = rules
         .skills
         .iter()
         .filter(|s| {
@@ -1085,6 +1079,7 @@ pub(super) fn free_skills(
             (name("skills", &s.id), (s.id.clone(), rating))
         })
         .collect();
+    candidates.sort_by_cached_key(|(name, _)| name.to_lowercase());
     let mut add = Vec::new();
     if !candidates.is_empty() {
         add.push(select(

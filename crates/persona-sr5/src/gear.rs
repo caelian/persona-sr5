@@ -314,7 +314,7 @@ fn row(
         let set = move |c: &mut Character, text| edit_at(c, &place, |p| p.detail = Some(text));
         let button = format!("{id}-detail");
         row = row.child(match suggestions(rules, &pick.id, set.clone()) {
-            Some(nodes) => tree_menu(button, detail.clone(), nodes, cx),
+            Some(nodes) => node_menu(button, detail.clone(), nodes, cx),
             None => {
                 let rename = ask_detail(rules, &pick.id, set);
                 Button::new(SharedString::from(button))

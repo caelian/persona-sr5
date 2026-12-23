@@ -225,7 +225,7 @@ fn priority_row(
     let choice = div()
         .h_flex()
         .gap_3()
-        .child(cell(52.0).child(tree_menu(id, format!("{current:?}"), letters, cx)))
+        .child(cell(52.0).child(node_menu(id, format!("{current:?}"), letters, cx)))
         .child(given.flex_1().min_w_0());
     field(label, choice, cx)
 }

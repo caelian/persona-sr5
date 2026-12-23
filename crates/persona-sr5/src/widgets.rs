@@ -319,6 +319,14 @@ pub(super) fn display_name(rules: &Rules, category: &str, id: &str) -> String {
         .map_or(id.to_string(), |t| t.name.clone())
 }
 
+/// The English name of one of an entry's choices, or its id when there is none.
+pub(super) fn choice_name(rules: &Rules, category: &str, id: &str, choice: &str) -> String {
+    let name = rules
+        .text("en", category, id)
+        .and_then(|t| t.choices.get(choice));
+    name.map_or(choice, |n| n).to_owned()
+}
+
 /// Where the entry is printed, as a labelled "Shadowrun, Fifth Edition p. 283".
 pub(super) fn source_text(
     rules: &Rules,
@@ -522,27 +530,29 @@ pub(super) fn ask_action(
     })
 }
 
-/// Button with a dropdown of `(label, action)` items.
+/// Button with a dropdown of `(label, action)` items, searchable when there are many.
 pub(super) fn menu(
     id: impl Into<SharedString>,
     label: String,
     items: Vec<(String, MenuAction)>,
     cx: &mut Context<Persona>,
 ) -> AnyElement {
+    if items.len() > SEARCH_FROM {
+        return search_menu(id.into(), label, items, cx);
+    }
     let nodes = items.into_iter().map(|(l, a)| Node::Item(l, a)).collect();
-    tree_menu(id, label, nodes, cx)
+    node_menu(id, label, nodes, cx)
 }
 
 #[derive(Clone)]
 pub(super) enum Node {
     Item(String, MenuAction),
-    Sub(String, Vec<Node>),
     /// Shown greyed out.
     Disabled(String),
 }
 
-/// Button with a dropdown whose items may open submenus.
-pub(super) fn tree_menu(
+/// Button with a dropdown of nodes.
+pub(super) fn node_menu(
     id: impl Into<SharedString>,
     label: String,
     nodes: Vec<Node>,
@@ -554,39 +564,24 @@ pub(super) fn tree_menu(
         .small()
         .compact()
         .dropdown_caret(true)
-        .dropdown_menu(move |menu, window, cx| fill_menu(menu, &nodes, &entity, window, cx))
+        .dropdown_menu(move |menu, _, _| {
+            // gpui-component caps a menu at half the window only once it is scrollable.
+            let menu = menu.scrollable(true);
+            nodes.iter().fold(menu, |menu, node| match node {
+                Node::Item(label, action) => {
+                    let (entity, action) = (entity.clone(), action.clone());
+                    menu.item(
+                        PopupMenuItem::new(label.clone()).on_click(move |_, window, cx| {
+                            entity.update(cx, |this, cx| action(this, window, cx))
+                        }),
+                    )
+                }
+                Node::Disabled(label) => {
+                    menu.item(PopupMenuItem::new(label.clone()).disabled(true))
+                }
+            })
+        })
         .into_any_element()
-}
-
-fn fill_menu(
-    mut menu: PopupMenu,
-    nodes: &[Node],
-    entity: &Entity<Persona>,
-    window: &mut Window,
-    cx: &mut Context<PopupMenu>,
-) -> PopupMenu {
-    // gpui-component caps a menu at half the window only once it is scrollable.
-    menu = menu.scrollable(true);
-    for node in nodes {
-        menu = match node {
-            Node::Item(label, action) => {
-                let (entity, action) = (entity.clone(), action.clone());
-                menu.item(
-                    PopupMenuItem::new(label.clone()).on_click(move |_, window, cx| {
-                        entity.update(cx, |this, cx| action(this, window, cx))
-                    }),
-                )
-            }
-            Node::Disabled(label) => menu.item(PopupMenuItem::new(label.clone()).disabled(true)),
-            Node::Sub(label, children) => {
-                let (children, entity) = (children.clone(), entity.clone());
-                menu.submenu(label.clone(), window, cx, move |m, window, cx| {
-                    fill_menu(m, &children, &entity, window, cx)
-                })
-            }
-        };
-    }
-    menu
 }
 
 /// Button with a dropdown of `(label, value)` options; picking one calls `set`.

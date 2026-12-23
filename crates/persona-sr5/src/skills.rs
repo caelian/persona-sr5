@@ -521,7 +521,7 @@ pub(super) fn skill_label(rules: &Rules, id: &str, detail: &Option<String>) -> S
     }
 }
 
-/// The skills in the allowed books that `fits` accepts, as id and detail.
+/// The skills in the allowed books that `fits` accepts, as id and detail, by name.
 /// Ruling (user): an exotic skill is chosen from the character's picks of it, so
 /// its detail matches exactly.
 pub(super) fn skill_options(
@@ -529,7 +529,7 @@ pub(super) fn skill_options(
     character: &Character,
     fits: impl Fn(&Skill) -> bool,
 ) -> Vec<(String, Option<String>)> {
-    rules
+    let mut options: Vec<_> = rules
         .skills
         .iter()
         .filter(|s| fits(s) && allowed(rules, character, "skills", &s.id))
@@ -546,7 +546,9 @@ pub(super) fn skill_options(
             };
             details.into_iter().map(|detail| (s.id.clone(), detail))
         })
-        .collect()
+        .collect();
+    options.sort_by_cached_key(|(id, detail)| skill_label(rules, id, detail).to_lowercase());
+    options
 }
 
 /// Edits the skill's pick, creating it at the group rating `floor`. Clamps points
