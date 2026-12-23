@@ -25,6 +25,9 @@ pub struct Gear {
     #[serde(default = "one")]
     pub pack: u8,
     pub choice: Option<GearChoice>,
+    /// Usual details to choose from, any other is allowed too; named in the texts.
+    #[serde(default)]
+    pub suggestions: Vec<String>,
     /// Bought only as part of such an item; absent = on its own.
     pub fits: Option<Fits>,
     /// Built in: covered by its cost and availability, so never picked with it.
@@ -104,6 +107,9 @@ impl Gear {
         }
         if self.adds_avail && self.fits.is_none() {
             problems.push("`adds-avail` goes with `fits`".to_owned());
+        }
+        if !self.suggestions.is_empty() && self.choice != Some(GearChoice::Detail) {
+            problems.push("`suggestions` need a `detail` choice".to_owned());
         }
         problems
     }

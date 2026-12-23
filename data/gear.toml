@@ -3,6 +3,7 @@
 # `rated-device`: the item's Rating is its Device Rating. `adds-avail`: the availability
 # adds to that of the item it goes into. `pack`: how many the price buys. `includes`: what
 # is built in, at no extra price or availability; `features`: built in and not sold by itself.
+# `suggestions`: usual details, any other is allowed too.
 
 [[gear]]
 id = "meta-link"
@@ -659,6 +660,7 @@ id = "fake-license"
 category = "identification"
 ratings = [1, 6]
 choice = "detail"
+suggestions = ["firearms", "concealed-carry", "hunting", "magic", "combat-spell", "magical-goods", "technomancy", "augmentations", "cyberdeck", "rigger-console", "driver", "pilot", "drone", "medicine", "private-detective", "bounty-hunter", "bodyguard"]
 fits = { item = "fake-sin" }
 cost = { per-rating = 200 }
 avail = { per-rating = 3 }

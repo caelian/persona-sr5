@@ -300,7 +300,10 @@ impl Rules {
             .gear_features
             .iter()
             .map(|f| (("gear-features", &*f.id), none()));
-        let gear = self.gear.iter().map(|g| (("gear", &*g.id), none()));
+        let gear = self.gear.iter().map(|g| {
+            let suggestions = g.suggestions.iter().map(String::as_str).collect();
+            (("gear", &*g.id), suggestions)
+        });
         let options = self.options.iter().map(|o| {
             let choices = o.choices.iter().map(|c| &*c.id).collect();
             (("options", &*o.id), choices)

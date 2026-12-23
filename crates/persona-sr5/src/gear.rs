@@ -86,25 +86,28 @@ fn row(rules: &Rules, character: &Character, place: Place, cx: &mut Context<Pers
         .child(about)
         .child(div().flex_1());
     if let Some(detail) = &pick.detail {
-        let title = format!("{}: name", display_name(rules, "gear", &pick.id));
-        let rename = ask_action(title, move |_, c, text| {
-            edit_at(c, place, |p| p.detail = Some(text))
+        let set = move |c: &mut Character, text| edit_at(c, place, |p| p.detail = Some(text));
+        let button = format!("{id}-detail");
+        row = row.child(match suggestions(rules, &pick.id, set) {
+            Some(nodes) => tree_menu(button, detail.clone(), nodes, cx),
+            None => {
+                let rename = ask_detail(rules, &pick.id, set);
+                Button::new(SharedString::from(button))
+                    .label(detail.clone())
+                    .small()
+                    .compact()
+                    .on_click(cx.listener(move |this, _, window, cx| rename(this, window, cx)))
+                    .into_any_element()
+            }
         });
-        row = row.child(
-            Button::new(SharedString::from(format!("{id}-detail")))
-                .label(detail.clone())
-                .small()
-                .compact()
-                .on_click(cx.listener(move |this, _, window, cx| rename(this, window, cx))),
-        );
     }
     if let Some(gear) = gear {
         if part.is_none() {
             row = row.children(add_part(rules, gear, pick, i, cx));
         }
         if let Some([min, max]) = gear.ratings {
-            let set = move |_: &Rules, c: &mut Character, n| {
-                edit_at(c, place, |p| p.rating = Some(n));
+            let set = move |rules: &Rules, c: &mut Character, n| {
+                edit_at(c, place, |p| set_rating(rules, p, n));
             };
             let rating = pick.rating.unwrap_or(0);
             row = row.child(note("Rating".into(), cx));
@@ -206,6 +209,31 @@ fn new_pick(gear: &Gear) -> GearPick {
     }
 }
 
+/// Whether the part is worth its host's Rating: a weak licence gives a good fake SIN away.
+fn shares_rating(part: &Gear) -> bool {
+    part.ratings.is_some() && matches!(part.fits, Some(Fits::Item(_)))
+}
+
+/// One of the part for `host`, at the host's Rating where the two belong together.
+fn new_part(gear: &Gear, host: &GearPick) -> GearPick {
+    let mut part = new_pick(gear);
+    if let (true, Some([min, max]), Some(rating)) = (shares_rating(gear), gear.ratings, host.rating)
+    {
+        part.rating = Some(rating.clamp(min, max));
+    }
+    part
+}
+
+/// Sets the Rating, also of the parts that share it and had the same one.
+fn set_rating(rules: &Rules, pick: &mut GearPick, rating: u8) {
+    let before = pick.rating.replace(rating);
+    for part in &mut pick.with {
+        if part.rating == before && part.gear(rules).is_some_and(shares_rating) {
+            part.rating = Some(rating);
+        }
+    }
+}
+
 /// "from 2,500¥" where the price goes by rating.
 fn lowest_price(rules: &Rules, gear: &Gear) -> String {
     let from = if gear.ratings.is_some() { "from " } else { "" };
@@ -255,7 +283,9 @@ fn buy(rules: &Rules, character: &Character, gear: &Gear, pick: GearPick) -> Pic
     };
     match gear.choice {
         None => add(pick),
-        Some(GearChoice::Detail) => Pick::Ask(ask_detail(rules, pick, |c, pick| c.gear.push(pick))),
+        Some(GearChoice::Detail) => Pick::Ask(ask_detail(rules, &gear.id, move |c, text| {
+            c.gear.push(with_detail(&pick, text))
+        })),
         Some(GearChoice::Skill) => {
             let skills = rules.skills.iter();
             let skills = skills.filter(|s| allowed(rules, character, "skills", &s.id));
@@ -275,23 +305,44 @@ fn buy(rules: &Rules, character: &Character, gear: &Gear, pick: GearPick) -> Pic
     }
 }
 
-/// Asks for the pick's detail, then hands the pick to `add`.
+fn with_detail(pick: &GearPick, text: String) -> GearPick {
+    GearPick {
+        detail: Some(text),
+        ..pick.clone()
+    }
+}
+
+/// Asks for the detail of the item `id` and hands it to `set`.
 fn ask_detail(
     rules: &Rules,
-    pick: GearPick,
-    add: impl Fn(&mut Character, GearPick) + 'static,
+    id: &str,
+    set: impl Fn(&mut Character, String) + 'static,
 ) -> MenuAction {
-    let title = format!("{}: name", display_name(rules, "gear", &pick.id));
-    ask_action(title, move |_, c, text| {
-        let detail = Some(text);
-        add(
-            c,
-            GearPick {
-                detail,
-                ..pick.clone()
-            },
-        )
-    })
+    let title = format!("{}: name", display_name(rules, "gear", id));
+    ask_action(title, move |_, c, text| set(c, text))
+}
+
+/// The usual details to choose from, then a prompt for any other; `None` without any.
+fn suggestions(
+    rules: &Rules,
+    id: &str,
+    set: impl Fn(&mut Character, String) + Clone + 'static,
+) -> Option<Vec<Node>> {
+    let gear = rules.gear.iter().find(|g| g.id == id)?;
+    let names = &rules.text("en", "gear", id)?.choices;
+    let usual = gear.suggestions.iter().filter_map(|s| names.get(s));
+    let mut nodes: Vec<_> = usual
+        .map(|name| {
+            let (set, text) = (set.clone(), name.clone());
+            let action = rules_action(move |_, c| set(c, text.clone()));
+            Node::Item(name.clone(), action)
+        })
+        .collect();
+    if nodes.is_empty() {
+        return None;
+    }
+    nodes.push(Node::Item("Custom...".into(), ask_detail(rules, id, set)));
+    Some(nodes)
 }
 
 /// Menu of the parts that go into the item at `i`; `None` when none do.
@@ -313,22 +364,28 @@ fn add_part(
         // Only what names something is of use twice.
         .filter(|g| g.choice.is_some() || pick.with.iter().all(|p| p.id != g.id))
         .map(|gear| {
-            let part = new_pick(gear);
-            let price = lowest_price(rules, gear);
+            let part = new_part(gear, pick);
+            let price = if shares_rating(gear) {
+                nuyen(part.cost(rules))
+            } else {
+                lowest_price(rules, gear)
+            };
             let label = format!("{} ({price})", display_name(rules, "gear", &gear.id));
             let includes = gear.includes.clone();
             let add = move |c: &mut Character, part| {
                 edit_at(c, (i, None), |p| fit_part(p, part, &includes))
             };
-            let action = if gear.choice == Some(GearChoice::Detail) {
-                ask_detail(rules, part, add)
-            } else {
-                rules_action(move |_, c| add(c, part.clone()))
-            };
-            (label, action)
+            if gear.choice != Some(GearChoice::Detail) {
+                return Node::Item(label, rules_action(move |_, c| add(c, part.clone())));
+            }
+            let set = move |c: &mut Character, text| add(c, with_detail(&part, text));
+            match suggestions(rules, &gear.id, set.clone()) {
+                Some(nodes) => Node::Sub(label, nodes),
+                None => Node::Item(label, ask_detail(rules, &gear.id, set)),
+            }
         })
         .collect();
-    (!parts.is_empty()).then(|| menu(format!("gear-{i}-part"), "Add part".into(), parts, cx))
+    (!parts.is_empty()).then(|| tree_menu(format!("gear-{i}-part"), "Add part".into(), parts, cx))
 }
 
 /// Adds the part in place of those it includes, which would be paid twice.
@@ -383,6 +440,37 @@ mod tests {
         // Parts are bought on the item they go into.
         assert!(!offers.iter().any(|o| o.label == "Sim module"));
         assert!(offers.iter().all(|o| o.group.is_some()));
+    }
+
+    #[test]
+    fn usual_licences_are_listed_before_custom() {
+        let (rules, _) = rules_and_human();
+        let labels = |id| {
+            let nodes = suggestions(&rules, id, |_, _| {})?;
+            let label = |n| match n {
+                Node::Item(label, _) => label,
+                _ => unreachable!(),
+            };
+            Some(nodes.into_iter().map(label).collect::<Vec<_>>())
+        };
+        let licences = labels("fake-license").unwrap();
+        assert_eq!(licences.first().unwrap(), "Possession of firearms");
+        assert_eq!(licences.last().unwrap(), "Custom...");
+        assert_eq!(licences.len(), 18);
+        assert!(labels("fake-sin").is_none());
+    }
+
+    #[test]
+    fn licences_keep_to_the_rating_of_their_sin() {
+        let (rules, _) = rules_and_human();
+        let licence = rules.gear.iter().find(|g| g.id == "fake-license").unwrap();
+        let mut sin = pick(&rules, "fake-sin");
+        sin.rating = Some(4);
+        sin.with = vec![new_part(licence, &sin), pick(&rules, "fake-license")];
+        let ratings = |sin: &GearPick| [sin.rating, sin.with[0].rating, sin.with[1].rating];
+        assert_eq!(ratings(&sin), [Some(4), Some(4), Some(1)]);
+        set_rating(&rules, &mut sin, 3);
+        assert_eq!(ratings(&sin), [Some(3), Some(3), Some(1)]);
     }
 
     #[test]

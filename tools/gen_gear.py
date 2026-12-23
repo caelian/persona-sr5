@@ -210,8 +210,32 @@ g("tutorsoft", ("Tutorsoft", 442), ("Lehrsoft", 446), "software", per(400), per(
 # activity; `detail` = the SIN's name, or what the licence permits.
 g("fake-sin", ("Fake SIN", 443), ("Gefälschte SIN", 447), "identification",
   per(2500), per(3), F, extra=[RATED, DETAIL])
+# The usual licences: Core p.363, p.443 / GRW p.366, p.447, and what the sample characters
+# carry (p.112-125 in both). Magical goods: p.308 in both.
+# Foci, decks, hacking programs and consoles are Restricted; bounty hunter
+# and bodyguard are the user's additions (2026-12-23) to the "etc." of the registered professions.
+LICENSES = [
+    ("firearms", "Possession of firearms", "Besitz von Feuerwaffen"),
+    ("concealed-carry", "Concealed carry", "Verborgenes Tragen"),
+    ("hunting", "Hunting (bow and rifle)", "Jagd (Bogen und Gewehr)"),
+    ("magic", "Practice of magic", "Ausübung von Magie"),
+    ("combat-spell", "Combat spell", "Kampfzauber"),
+    ("magical-goods", "Foci and magical goods", "Foki und magische Güter"),
+    ("technomancy", "Technomancy", "Technomantie"),
+    ("augmentations", "Possession of augmentations", "Besitz von Bodytech"),
+    ("cyberdeck", "Cyberdeck and programs", "Cyberdeck und Programme"),
+    ("rigger-console", "Rigger console", "Riggerkonsole"),
+    ("driver", "Driver's license", "Führerschein"),
+    ("pilot", "Pilot's license", "Pilotenschein"),
+    ("drone", "Drones", "Drohnen"),
+    ("medicine", "Practice of medicine", "Praktizieren von Medizin"),
+    ("private-detective", "Private detective", "Privatdetektiv"),
+    ("bounty-hunter", "Bounty hunter", "Kopfgeldjäger"),
+    ("bodyguard", "Bodyguard", "Leibwächter"),
+]
 g("fake-license", ("Fake license", 443), ("Gefälschte Lizenz", 447), "identification",
-  per(200), per(3), F, extra=[RATED, DETAIL, 'fits = { item = "fake-sin" }'])
+  per(200), per(3), F, extra=[RATED, DETAIL, f"suggestions = [{', '.join(q(x[0]) for x in LICENSES)}]",
+                               'fits = { item = "fake-sin" }'])
 for id, en, de, holds, avail, cost in [
     ("standard-credstick", "Standard", "Standard", 5000, 0, 5),
     ("silver-credstick", "Silver", "Silber", 20000, 0, 20),
@@ -237,10 +261,11 @@ HEAD = """# Gear (Core p.243-246, p.267, p.439-443 / GRW p.241-243, p.442-447).
 # `cost` (nuyen) and `avail`: a number, `{ base, per-rating }`, or one value per rating.
 # `rated-device`: the item's Rating is its Device Rating. `adds-avail`: the availability
 # adds to that of the item it goes into. `pack`: how many the price buys. `includes`: what
-# is built in, at no extra price or availability; `features`: built in and not sold by itself."""
+# is built in, at no extra price or availability; `features`: built in and not sold by itself.
+# `suggestions`: usual details, any other is allowed too."""
 write("data/gear.toml", "\n\n".join([HEAD] + [x[3] for x in G]) + "\n")
-write("data/lang/en/gear.toml", texts(G, 1, "sr5"))
-write("data/lang/de/gear.toml", texts(G, 2, "sr5-de"))
+write("data/lang/en/gear.toml", texts(G, 1, "sr5", {"fake-license": LICENSES}))
+write("data/lang/de/gear.toml", texts(G, 2, "sr5-de", {"fake-license": LICENSES}))
 HEAD = "# What gear has built in without an item of its own; the wording is in the texts."
 entries = [f"[[gear-feature]]\nid = {q(x[0])}" for x in FEATURES]
 write("data/gear-features.toml", "\n\n".join([HEAD] + entries) + "\n")

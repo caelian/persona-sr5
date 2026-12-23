@@ -334,6 +334,25 @@ source = { book = "sr5-de", page = 447 }
 name = "Gefälschte Lizenz"
 source = { book = "sr5-de", page = 447 }
 
+[fake-license.choices]
+firearms = "Besitz von Feuerwaffen"
+concealed-carry = "Verborgenes Tragen"
+hunting = "Jagd (Bogen und Gewehr)"
+magic = "Ausübung von Magie"
+combat-spell = "Kampfzauber"
+magical-goods = "Foki und magische Güter"
+technomancy = "Technomantie"
+augmentations = "Besitz von Bodytech"
+cyberdeck = "Cyberdeck und Programme"
+rigger-console = "Riggerkonsole"
+driver = "Führerschein"
+pilot = "Pilotenschein"
+drone = "Drohnen"
+medicine = "Praktizieren von Medizin"
+private-detective = "Privatdetektiv"
+bounty-hunter = "Kopfgeldjäger"
+bodyguard = "Leibwächter"
+
 [standard-credstick]
 name = "Beglaubigter Credstick, Standard"
 source = { book = "sr5-de", page = 447 }

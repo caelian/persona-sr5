@@ -38,7 +38,7 @@ use persona_sr5_core::character::{
     is_mastery, is_way, mentor_offers_skill, power_allows_skill, power_cost, ritual_spirit,
 };
 use persona_sr5_core::rules::{
-    AdeptPower, Attribute, AttributeKind, CORE_BOOK, DrakeAttack, Effect, Gear, GearCategory,
+    AdeptPower, Attribute, AttributeKind, CORE_BOOK, DrakeAttack, Effect, Fits, Gear, GearCategory,
     GearChoice, Legality, Limit, MatrixAttribute, MatrixTest, MentorKind, PoolTarget, PowerChoice,
     PriorityRow, Quality, QualityKind, RAW, Rules, Skill, SkillCategory, SpellVersion, Stat, Test,
     chooses_group, chooses_limit, chooses_matrix_action, chooses_skill, chooses_spirit,

@@ -668,7 +668,7 @@ pub struct Text {
     /// Specialization id to display name; skills only.
     #[serde(default)]
     pub specializations: BTreeMap<String, String>,
-    /// Choice id to display name; options and mentor spirits only.
+    /// Choice id to display name; options, mentor spirits and gear only.
     #[serde(default)]
     pub choices: BTreeMap<String, String>,
 }
@@ -677,7 +677,7 @@ impl Text {
     /// The named parts of an entry in `category` and what they're called.
     pub(super) fn parts(&self, category: &str) -> (&BTreeMap<String, String>, &'static str) {
         match category {
-            "options" | "mentor-spirits" => (&self.choices, "choice"),
+            "options" | "mentor-spirits" | "gear" => (&self.choices, "choice"),
             _ => (&self.specializations, "specialization"),
         }
     }

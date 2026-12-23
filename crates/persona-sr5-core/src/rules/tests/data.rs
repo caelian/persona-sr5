@@ -246,6 +246,7 @@ fn gear_problems() {
     error("cost = 1\nrated-device = true", "`rated-device` needs");
     error("cost = 1\npack = 0", "`pack` is at least 1");
     error("cost = 1\nadds-avail = true", "goes with `fits`");
+    error("cost = 1\nsuggestions = [\"a\"]", "need a `detail` choice");
     error("cost = 1\nfits = { item = \"nope\" }", "nope");
     error("cost = 1\nincludes = [\"nope\"]", "nope");
     error("cost = 1\nfeatures = [\"nope\"]", "nope");

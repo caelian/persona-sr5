@@ -334,6 +334,25 @@ source = { book = "sr5", page = 443 }
 name = "Fake license"
 source = { book = "sr5", page = 443 }
 
+[fake-license.choices]
+firearms = "Possession of firearms"
+concealed-carry = "Concealed carry"
+hunting = "Hunting (bow and rifle)"
+magic = "Practice of magic"
+combat-spell = "Combat spell"
+magical-goods = "Foci and magical goods"
+technomancy = "Technomancy"
+augmentations = "Possession of augmentations"
+cyberdeck = "Cyberdeck and programs"
+rigger-console = "Rigger console"
+driver = "Driver's license"
+pilot = "Pilot's license"
+drone = "Drones"
+medicine = "Practice of medicine"
+private-detective = "Private detective"
+bounty-hunter = "Bounty hunter"
+bodyguard = "Bodyguard"
+
 [standard-credstick]
 name = "Certified credstick, standard"
 source = { book = "sr5", page = 443 }
