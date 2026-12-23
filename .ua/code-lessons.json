@@ -1,0 +1,2932 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-23T01:03:15.266Z",
+  "files": {
+    "README.md": {
+      "overview": "The entry document for Persona, a Shadowrun 5th Edition character builder in Rust. It names the three parts of the repository and explains the most important working rule: data files with a matching generator are never edited by hand. It is the starting point of the tour because every later step belongs to one of the parts it lists.",
+      "sections": [
+        {
+          "title": "Project and layout",
+          "lineRange": [
+            1,
+            7
+          ],
+          "explanation": "The project is split into a core crate (rules data, character model and rules engine), a desktop application built with GPUI, and Python `tools` that generate the rules data. The last bullet is a warning worth remembering: if a data file has a `tools/gen_*.py`, change the generator and rerun it. A direct edit to the TOML would be lost the next time the generator runs.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Adding sourcebook data",
+          "lineRange": [
+            9,
+            16
+          ],
+          "explanation": "This is the workflow for bringing values from a sourcebook PDF into the project: register the book in `tools/books.toml`, extract its text with `pdftotext`, find entries by field name, then put the values into a generator. Book text stays out of the repository; only values and page references go in. Step 2 also records a practical gotcha: `-layout` mode scrambles right-aligned tables and two-column pages, so such pages must be extracted again without it.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Trademark and license",
+          "lineRange": [
+            18,
+            22
+          ],
+          "explanation": "States that the project is not affiliated with the trademark owner of Shadowrun, and that the project uses the BSD-3-Clause license. The same license identifier appears in the workspace `Cargo.toml`.",
+          "tourOrder": 1
+        }
+      ]
+    },
+    "Cargo.toml": {
+      "overview": "The root manifest of the Cargo workspace. It contains no package of its own; it gathers the crates under `crates/` and holds the metadata and dependency versions they can share. Together with the README it shows the overall shape of the project.",
+      "sections": [
+        {
+          "title": "Workspace members",
+          "lineRange": [
+            1,
+            3
+          ],
+          "explanation": "The glob `crates/*` makes every crate in that folder a member, so a new crate needs no change here. `resolver = \"3\"` is set explicitly because a manifest without a `[package]` section has no edition from which Cargo could infer the resolver.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Shared package metadata",
+          "lineRange": [
+            5,
+            8
+          ],
+          "explanation": "Version, edition and license are stated once. Member crates can inherit each value with, for example, `version.workspace = true`, which keeps them in step.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Shared dependencies",
+          "lineRange": [
+            10,
+            17
+          ],
+          "explanation": "Dependency versions are declared centrally so that all crates can agree on them. Note the difference in version syntax: the GPUI crates use `=`, which allows exactly one version, while `serde`, `toml` and `embed-resource` use the normal form that accepts compatible updates. `serde` enables the `derive` feature, which the rules types in the core crate rely on.",
+          "tourOrder": 1
+        }
+      ]
+    },
+    "data/skills.toml": {
+      "overview": "The catalogue of active skills, one `[[skill]]` table per skill, ordered by category. Each entry gives the linked attribute, an optional skill group, whether the skill can be used untrained, and its specializations. The file is produced by `tools/gen_skills.py` and is read into the `Skill` type of the core crate. Display names are not here; entries only carry ids.",
+      "sections": [
+        {
+          "title": "Combat skills",
+          "lineRange": [
+            1,
+            84
+          ],
+          "explanation": "The first entry, `archery`, shows the basic format: an id, a category, the attribute added to the rating, `defaultable` and a list of specialization ids. `automatics` adds a `group`, which places it in the Firearms group with `longarms` and `pistols`.\n\nThe two exotic weapon skills are different. `specific = true` means the skill is taken once per weapon, with the pick naming the weapon, and they have no specializations.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Physical skills",
+          "lineRange": [
+            86,
+            188
+          ],
+          "explanation": "These skills use several attributes, such as Intuition for `perception` and Willpower for `survival`. A skill group can also cross categories: `outdoors` contains `survival` and `tracking` here and the technical skill `navigation` further down.\n\n`flight` is the first entry with `requires`: only a drake with one of two flying powers may take it. Comments record where the English and German editions differ, for example that `free-fall` holds the union of both specialization lists.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Social skills",
+          "lineRange": [
+            190,
+            251
+          ],
+          "explanation": "All social skills here use Charisma and can be defaulted. Most belong to the `acting` or `influence` group, while `instruction` and `intimidation` stand alone. The category matters beyond display: qualities such as Uncouth target `{ category = \"social\" }` and so reach every skill in this block without listing them.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Magical skills",
+          "lineRange": [
+            253,
+            381
+          ],
+          "explanation": "None of these skills can be defaulted, and most use Magic. Their `requires` trees express who may learn them: magicians, mystic adepts, or an aspected magician whose aspect is that skill's group.\n\nThe exceptions are instructive. `arcana` has no requirement because the German edition opens it to everyone. `assensing` accepts the Astral Perception adept power, and `spellcasting` accepts Adept Spell. These cases need no special code because the requirement format can already describe them.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Resonance skills",
+          "lineRange": [
+            383,
+            411
+          ],
+          "explanation": "Compiling, decompiling and registering form the `tasking` group and are limited to technomancers by a single `magic-type` requirement. The rules treat a technomancer as a magic type whose attribute is Resonance, which is why the key is `magic-type` here as well.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Technical skills",
+          "lineRange": [
+            413,
+            584
+          ],
+          "explanation": "The largest block, mostly linked to Logic and covering the Engineering, Biotech, Electronics and Cracking groups. `defaultable` varies from skill to skill, so it is always written out.\n\n`artisan` is the only skill with `specialization-required = true`: it must name the craft. The comment above `biotechnology` shows how conflicting sources are handled, since one page omits the group and two others state it.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Vehicle skills",
+          "lineRange": [
+            586,
+            634
+          ],
+          "explanation": "Gunnery uses Agility and all pilot skills use Reaction. No vehicle skill belongs to a group. `pilot-exotic-vehicle` uses `specific = true` like the exotic weapons, because it is taken once per vehicle.",
+          "tourOrder": 2
+        }
+      ]
+    },
+    "data/metatypes.toml": {
+      "overview": "Defines the five playable metatypes: human, elf, dwarf, ork and troll. Each entry gives the natural minimum and maximum of nine attributes, the Sprint bonus and any racial traits. Magic and Resonance are absent because no metatype rates them. The file is read into the `Metatype` type.",
+      "sections": [
+        {
+          "title": "Human baseline",
+          "lineRange": [
+            1,
+            14
+          ],
+          "explanation": "The human entry is the simplest and works as a reference: every attribute runs from 1 to 6, except Edge at 2 to 7. `sprint-per-hit` is the number of meters gained for each hit on a Sprint test. In TOML, `[metatype.attributes]` attaches to the most recent `[[metatype]]`, so the position in the file matters.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Elf and granted traits",
+          "lineRange": [
+            16,
+            30
+          ],
+          "explanation": "Elves have higher ranges for Agility and Charisma. Their low-light vision is an effect that grants a quality by id, rather than a field of its own. This reuses the quality system from `qualities.toml`, where `low-light-vision` has no Karma cost and so can only be granted.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Dwarf and unmodelled rules",
+          "lineRange": [
+            32,
+            51
+          ],
+          "explanation": "The dwarf grants two qualities, one for vision and one for resistance to pathogens and toxins. `unmodelled = true` marks an entry with rules that the data does not express yet; the comment says what is missing, here the higher lifestyle cost. The marker makes gaps explicit instead of leaving them unnoticed.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Ork",
+          "lineRange": [
+            53,
+            67
+          ],
+          "explanation": "Orks have high Body and Strength and a maximum of 5 for Logic and Charisma. They grant the same `low-light-vision` quality as elves, so the trait is defined only once.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Troll",
+          "lineRange": [
+            69,
+            89
+          ],
+          "explanation": "The troll has the widest range of differences, with Body and Strength from 5 to 10 and lower maximums for four other attributes. Its extra reach and dermal armor are granted qualities, and those qualities in turn change the `reach` and `armor` stats. Lifestyle cost is again the unmodelled part.",
+          "tourOrder": 2
+        }
+      ]
+    },
+    "data/qualities.toml": {
+      "overview": "The quality catalogue, and the richest use of the project's rule language. An entry combines a Karma cost, a requirement tree and a list of declarative effects, so many qualities work without any code of their own. The file is generated by `tools/gen_qualities.py`. Comments give page references, rulings and differences between the English and German editions, while `unmodelled` marks rules that are not expressed yet.",
+      "sections": [
+        {
+          "title": "Grant-only qualities",
+          "lineRange": [
+            1,
+            27
+          ],
+          "explanation": "These five entries have no `karma`, which means they can only be granted, for example by a metatype. `pathogen-toxin-resistance` shows two forms of the `dice` effect: one adds to a named pool (`test = \"toxin-resistance\"`), the other has only a `when` condition and applies to whatever test that condition describes.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Costs, choices and ratings",
+          "lineRange": [
+            29,
+            136
+          ],
+          "explanation": "Common patterns appear here. `catlike` is a flat cost with a fixed bonus. `aptitude` and `codeslinger` use `\"chosen\"`, which refers to the skill or Matrix action named by the player's pick. `exceptional-attribute` offers a list of attributes and applies its `then` effects to the chosen one.\n\nRated qualities such as `focused-concentration` replace `karma` with `ratings`, and the effect's `by` list then has one value per rating. `exceptional-attribute` excludes `lucky` with a `not` requirement.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Compound costs and conditions",
+          "lineRange": [
+            138,
+            274
+          ],
+          "explanation": "`home-ground` introduces `karma-parts`: the player picks one option from each part and the costs add up. Effects can refer to an option, as in `by = { category = { digital-turf = 2 } }`, and options that are not listed count as 0. `repeatable` allows it to be taken again with another category.\n\n`magic-resistance` shows a nested requirement, `not` around `any`. In `spirit-affinity`, one pick of a spirit type feeds both a Binding bonus and extra services.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Negative qualities",
+          "lineRange": [
+            276,
+            508
+          ],
+          "explanation": "Negative qualities use the same format with a different `kind`, and `karma` is still a positive number. `addiction` and `allergy` scale penalties by a severity part, and `allergy` adds a second part for prevalence.\n\n`uncouth` and `uneducated` are the best examples of the skill effects: `cost` doubles prices for a set of skills, `forbid-groups` blocks groups and `unaware` prevents defaulting. The `skill-points = true` flag in `uncouth` is exactly what `data/options/uncouth-points.toml` switches off.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Adept Ways",
+          "lineRange": [
+            510,
+            688
+          ],
+          "explanation": "Each Way requires an adept or mystic adept and has a `way` table listing the powers whose cost it may halve. An entry can be narrowed, such as `improved-ability` only for technical and vehicle skills in the Artisan's Way. `magicians-way` uses `way.except` to allow every power but one, and `spiritual-way` sets `other-way` to allow one discount from another Way's list. Where the editions disagree, the comments say that the German version is followed.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Magic traits and masteries",
+          "lineRange": [
+            690,
+            1056
+          ],
+          "explanation": "After two spirit-related qualities, the mastery qualities begin, marked by a `mastery` table that may be empty. Most have an `all` requirement starting with `\"magic\"`, followed by skill ratings, powers, spells or knowledge skills. `arcane-improviser` is a demanding example with three skills and four spells of every category.\n\n`mastery.traditions` lists traditions whose followers need lower skill ratings. The special value `\"unavailable\"` stands for a prerequisite that the data cannot represent yet, so the entry is visible but cannot be qualified for.",
+          "tourOrder": 2
+        },
+        {
+          "title": "More mastery qualities",
+          "lineRange": [
+            1057,
+            1393
+          ],
+          "explanation": "The same pattern continues with some useful variations. `mage-hunter` lists `min = [4, 7, 9]`, so each level needs a higher Spellcasting rating. `spirit-hunter` nests `all` inside `any` to offer different routes to qualify. `spectral-warden` has a drawback expressed as an effect: it forbids the Summoning skill. Nearly all carry `unmodelled = true` with a comment that summarizes the missing rule.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Qualities from other sources",
+          "lineRange": [
+            1395,
+            1557
+          ],
+          "explanation": "A mixed block of general, Matrix and lifestyle-related qualities. `faceless` and `rabble-rouser` need nothing more than a conditional bonus or penalty. `special-modifications` is the most interesting entry: its requirement says either rating 2 or lower, or the `prototype-materials` quality, which is how level 3 is locked behind another quality. `volks-sin` reuses `karma-parts` for its two SIN types.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Drake qualities",
+          "lineRange": [
+            1559,
+            1581
+          ],
+          "explanation": "`drake` carries its own `drake` table with a starting Magic of 1, the default element and the Karma for choosing another element. It also grants `wanted`, a negative quality, at no Karma. `wanted` in turn requires that the character is not a drake, so a drake cannot buy the quality a second time. `drake` and `latent-dracomorphosis` exclude each other from both sides.",
+          "tourOrder": 2
+        }
+      ]
+    },
+    "data/build/creation.toml": {
+      "overview": "Holds the limits that apply to every creation method, plus the play levels used by Priority and Sum to Ten. Keeping these numbers in data means the creation checks do not need rule constants in code. Nearly every value has a comment with page references for the English and German core books.",
+      "sections": [
+        {
+          "title": "Karma and rating limits",
+          "lineRange": [
+            1,
+            12
+          ],
+          "explanation": "These caps limit what a new character may have: 25 Karma each of positive and negative qualities, skill ratings of 6, 7 Karma per contact and 7 Karma carried over into play. Comments mention the exceptions, such as rating 7 with Aptitude. The exception itself is not here; it is an effect on the quality that raises the maximum.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Knowledge and languages",
+          "lineRange": [
+            13,
+            17
+          ],
+          "explanation": "Free knowledge and language points are (Intuition + Logic) times `knowledge-points-per-attribute`, so the file stores the multiplier rather than a total. Each character has one native language, and Bilingual adds one through the `native-languages` stat.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Magic and Resonance limits",
+          "lineRange": [
+            18,
+            30
+          ],
+          "explanation": "Several values are multipliers of Magic or Resonance, for example two spells per point of Magic with free spells included. The comments document decisions between sources: the complex form limit uses Resonance according to German errata, while the English book says Logic. `spell-swap-karma` prices a magic priority spell given up for mastery qualities.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Sum to Ten total",
+          "lineRange": [
+            31,
+            32
+          ],
+          "explanation": "Sum to Ten lets the player combine priorities freely as long as their costs add up to this total. The cost of each letter is stored in `priority.toml` as `sum-to-ten-cost`, so the two files work together.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Play levels",
+          "lineRange": [
+            34,
+            53
+          ],
+          "explanation": "Street, standard and prime set the starting Karma, the maximum Karma pool and the contact Karma per point of Charisma. They modify only Priority and Sum to Ten; point-buy has its own numbers. The comment is open about provenance: the caps for street and prime are printed, while the standard cap of 50 is the project's own ruling.",
+          "tourOrder": 3
+        }
+      ]
+    },
+    "data/build/priority.toml": {
+      "overview": "The Priority Table, with one TOML table for each row A to E. A row gives attribute, skill and special attribute points, and the magic options available at that priority. Sum to Ten uses the same rows and adds a cost per letter. Resources in nuyen are not included yet.",
+      "sections": [
+        {
+          "title": "Conventions and rulings",
+          "lineRange": [
+            1,
+            12
+          ],
+          "explanation": "Read this header before the numbers. It explains that an unlisted magic type is not available at that priority, that `free-skills` without a category or groups means any active skill, and that `spells` also counts rituals and preparations. It also records that the German edition is followed where the editions differ, which changes the technomancer values in particular.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Priority A",
+          "lineRange": [
+            14,
+            34
+          ],
+          "explanation": "The row starts with plain point budgets, then lists `special-attribute-points` per metatype. The same priority slot covers metatype and special points, so a human gets 9 and a troll only 5.\n\nThe subtables `[A.magic.<type>]` give the Magic or Resonance rating, free skills and free spells or complex forms. Adepts and aspected magicians are not listed, so they are not available at A.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Priority B",
+          "lineRange": [
+            36,
+            64
+          ],
+          "explanation": "All five magic types appear here. The adept gets one free skill without restriction, while the aspected magician gets a whole free group through `free-skill-groups`, chosen from Sorcery, Conjuring and Enchanting. A troll is available with 0 special points, which is different from not being listed at all.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Priority C",
+          "lineRange": [
+            66,
+            92
+          ],
+          "explanation": "Magicians and mystic adepts still get spells but no free skills. The troll is no longer listed under `special-attribute-points`, and the ork has 0. Technomancers keep three free skills, but at rating 2 instead of 4 or 5.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Priorities D and E",
+          "lineRange": [
+            94,
+            112
+          ],
+          "explanation": "At D only adepts and aspected magicians remain, with a rating of 2 and no free skills. E has no `magic` tables at all, so a character with Magic at E is mundane, and only human is listed as a metatype. E costs 0 points in Sum to Ten, compared with 4 for A.",
+          "tourOrder": 3
+        }
+      ]
+    },
+    "data/build/point-buy.toml": {
+      "overview": "The numbers for the Karma point-buy method, where a character is built from a single budget of 800 Karma instead of priorities. It holds the budget, the cost multipliers and the prices of metatypes and magic types. Differences between the English and German books are resolved in favor of the German one and documented at the top.",
+      "sections": [
+        {
+          "title": "Sources and edition differences",
+          "lineRange": [
+            1,
+            7
+          ],
+          "explanation": "The key formula is stated here: raising a rating costs the new rating times a multiplier. The list below it records the decisions between editions, for example a gear cap of 225 Karma instead of 235, and qualities at their base cost rather than the doubled advancement cost.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Budget and gear",
+          "lineRange": [
+            8,
+            10
+          ],
+          "explanation": "Characters start with 800 Karma and may convert up to 225 of it into money at 2,000 nuyen each. Multiplying the two gives the 450,000 nuyen named in the header comment, so that limit is not stored separately.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Karma cost multipliers",
+          "lineRange": [
+            11,
+            26
+          ],
+          "explanation": "`attribute`, `active-skill`, `skill-group` and `knowledge-skill` are multipliers for the new rating, while `specialization`, `spell`, `complex-form` and `power-point` are prices per item. The comment on `skill-group` describes an interpretation: a group can be bought up to its lowest member and members raised alone, using whichever split is cheapest. The `power-point` comment notes that an English checklist says 2, but three other passages say 5.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Contacts and starting Magic",
+          "lineRange": [
+            27,
+            31
+          ],
+          "explanation": "Free contact Karma is Charisma times 3. `magic-type-rating` is the Magic or Resonance that a character has right after buying a magic type, which is only 1. Under point-buy, a higher rating therefore has to be bought.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Metatype and magic prices",
+          "lineRange": [
+            33,
+            47
+          ],
+          "explanation": "Both tables map ids to one-time costs. Humans are free and trolls cost the most at 90. The keys must match the ids used elsewhere, such as those in `metatypes.toml`. In Priority these choices use up a letter; here they are simply paid from the same 800 Karma.",
+          "tourOrder": 3
+        }
+      ]
+    },
+    "data/options/uncouth-points.toml": {
+      "overview": "An optional rule in seven lines. It offers an alternative reading of the Uncouth quality in which only Karma costs double, not skill points. Instead of a switch in the Rust code, the file describes a patch to `qualities.toml`, which makes it a compact example of how disputed rules are handled.",
+      "sections": [
+        {
+          "title": "The choice",
+          "lineRange": [
+            1,
+            2
+          ],
+          "explanation": "An option consists of one or more `[[choice]]` entries with an id. This one offers `karma-only`. The unpatched data, where points and Karma both double, is the normal behavior and does not need a patch. The displayed wording belongs in the language files, as it does for all entries.",
+          "tourOrder": 3
+        },
+        {
+          "title": "The patch",
+          "lineRange": [
+            4,
+            7
+          ],
+          "explanation": "The patch names a file, an entry id and the values to set. The dotted key `effects.cost.skill-points` leads into the `cost` effect of `uncouth` and turns its flag off, leaving the Karma factor and specialization flag unchanged. After patching, the rules are rebuilt in the usual way, so the rest of the program does not need to know that an option is active.",
+          "tourOrder": 3
+        }
+      ]
+    },
+    "crates/persona-sr5-core/src/rules.rs": {
+      "overview": "The root of the rules module. It declares the submodules, re-exports their public items and defines `Rules`, the struct that holds everything loaded from the data directory. The rest of the program receives a `Rules` value and does not deal with TOML files itself.",
+      "sections": [
+        {
+          "title": "Modules and re-exports",
+          "lineRange": [
+            1,
+            18
+          ],
+          "explanation": "The submodules are private, but `pub use` exposes their public items, so callers write `rules::Skill` rather than `rules::data::Skill`. The file layout can therefore change without affecting other code. The module comment states a design rule: names and book references live in per-language files, keyed by entry id. `Priority` is imported from the character module because the priority rows are keyed by that type.",
+          "tourOrder": 4
+        },
+        {
+          "title": "The Rules catalogues",
+          "lineRange": [
+            20,
+            46
+          ],
+          "explanation": "Each catalogue is a `Vec` of typed entries, and most correspond to a TOML file such as `skills.toml` or `metatypes.toml`. The creation data has its own fields: `point_buy`, `creation` and `priority`, a `BTreeMap` with one row for each letter. `options` and `rulesets` cover the optional rules. The doc comment promises that the data has been checked for consistency, so later code can treat ids as valid.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Texts and raw files",
+          "lineRange": [
+            47,
+            51
+          ],
+          "explanation": "`texts` is a nested map from language to category to entry id. The private field `files` keeps the data files as they were read, before any option is applied. That is what makes the patches in `data/options` possible: the raw TOML can be changed and loaded again to produce another `Rules` value.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Test module",
+          "lineRange": [
+            53,
+            54
+          ],
+          "explanation": "The tests are in a separate file and are compiled only for test builds because of `#[cfg(test)]`. As a child of this module, the test code can also use private items such as `files`.",
+          "tourOrder": 4
+        }
+      ]
+    },
+    "crates/persona-sr5-core/src/rules/data.rs": {
+      "overview": "The Rust types that mirror the catalogue files. Most are plain structs that serde fills from TOML, with doc comments that cite the book pages. Nearly all structs use `deny_unknown_fields`, so a misspelled key is an error. Together with `effect.rs`, which supplies the `Effect` and `Requirement` types used here, this file defines the format of the rules data.",
+      "sections": [
+        {
+          "title": "Books",
+          "lineRange": [
+            1,
+            24
+          ],
+          "explanation": "`Book` separates `id`, which is unique, from `code`, the abbreviation printed in the books, because two language editions may share a code. `translation_of` links a translated edition to its original. The constants name the books with special meaning: the core book is always allowed, and Run Faster provides Sum to Ten and point-buy.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Metatypes and attribute ranges",
+          "lineRange": [
+            26,
+            71
+          ],
+          "explanation": "`MetatypeAttributes` has one named field per attribute instead of a map. With serde, this means a metatype that leaves one out fails to load. `get` provides lookup by the `Attribute` enum and returns `None` for Magic and Resonance. The `match` has no wildcard, so adding an attribute would cause a compile error here until it is handled.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Magic types, spirits and drakes",
+          "lineRange": [
+            73,
+            181
+          ],
+          "explanation": "Some of these types are deliberately small: `Spirit` and `KnowledgeSkill` are little more than ids that other entries can refer to. The drake types are richer, with attribute bonuses, starting powers, attacks and movement.\n\n`DrakePower::purchase_problem` returns `Option<String>`, where `None` means the purchase is allowed and `Some` gives the reason it is not. A power without `karma` cannot be bought, and an empty `types` list means it is open to all drake types.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Traditions and spirit lists",
+          "lineRange": [
+            183,
+            244
+          ],
+          "explanation": "A tradition has exactly two Drain attributes, which the array type `[Attribute; 2]` enforces. `spirits` is optional because some followers cannot summon.\n\n`one_or_more` is a custom deserializer that lets the TOML contain either a single id or a list. It uses an untagged helper enum and always produces a `Vec`, so the convenience for data authors does not complicate the code that uses it.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Quality extensions",
+          "lineRange": [
+            246,
+            318
+          ],
+          "explanation": "`parts_valid` checks that a pick names one existing option for every Karma part: the counts must match and each chosen id must exist. The remaining types are optional blocks of a quality: `Mastery`, `Drake`, `Way` and the mentor kind. Having the block present marks the quality as belonging to that kind, which is why an empty table such as `mastery = {}` in the TOML is meaningful.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Mentor spirits",
+          "lineRange": [
+            320,
+            385
+          ],
+          "explanation": "A mentor's benefits are split by who receives them: `all`, `magician`, `magician_choice` and `adept`, plus a `disadvantage`. The first groups are lists of the same `Effect` type used by qualities, whereas the adept advantage is a list of free powers.\n\n`mentor_test_attributes` supplies a default through serde: when the TOML omits the attributes, the test uses Charisma and Willpower. A named function is needed because the default is not simply an empty value.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Skills and qualities",
+          "lineRange": [
+            387,
+            452
+          ],
+          "explanation": "These types match `skills.toml` and `qualities.toml` from step 2. A quality has three alternative ways to state its cost: `karma`, `ratings` or `karma_parts`. If all are absent, it can only be granted. The type system does not enforce that only one is used, so the comments document the rule.\n\nNote the pattern for optional data: `#[serde(default)]` yields an empty list or `false`, while `Option` is used when absence has a meaning of its own.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Shared vocabulary enums",
+          "lineRange": [
+            454,
+            510
+          ],
+          "explanation": "`Attribute`, `SkillCategory` and `QualityKind` turn the words in the TOML into closed sets, so an unknown attribute name is rejected while loading. `kebab-case` renaming bridges Rust and TOML naming. `Attribute` also derives `Ord` and `Serialize`: the ordering lets it be a `BTreeMap` key, as in `DrakeType::attributes`. A `Condition` is only an id because its wording belongs to the language files.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Spells and adept powers",
+          "lineRange": [
+            512,
+            643
+          ],
+          "explanation": "`SpellVersion` covers spells that are learned separately for each attribute, target or spirit type. `AdeptPower` allows a fixed cost, a cost per level or a table of total costs, and `cost_at` tries them in that order. In the table, `checked_sub(1)` turns level 0 into `None` instead of an arithmetic underflow.\n\n`way_saving` computes the discount from an adept's Way as half of one level's cost, with nothing for powers that cost 0.25. Its comment explains why level tables are ignored: the only such power is on no Way's list.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Matrix tests and texts",
+          "lineRange": [
+            645,
+            691
+          ],
+          "explanation": "`MatrixTest` combines a skill, an attribute and the Matrix attribute that limits it. `Text` and `Source` describe the language files, with a name, a book and a page for each entry. `Text::parts` selects which nested names apply: options and mentor spirits have choices, everything else has specializations. It is `pub(super)` because only the rules module needs it.",
+          "tourOrder": 4
+        }
+      ]
+    },
+    "crates/persona-sr5-core/src/rules/effect.rs": {
+      "overview": "Defines the small rule language used by the data files. An `Effect` says what an entry does, an `Amount` says how much, a `Stat` or `PoolTarget` says to what, and a `Requirement` says who may take it. This file mostly describes the language; other modules, such as the dice pool code, interpret it. It is the central design idea of the rules model, since new content can often be added as data alone.",
+      "sections": [
+        {
+          "title": "The Effect enum",
+          "lineRange": [
+            1,
+            81
+          ],
+          "explanation": "Each variant is one kind of effect, and its serde name is the key used in TOML: `{ dice = { ... } }` becomes `Effect::Dice`. `Choose` contains further effects in `then`, which makes the language recursive. `Cost` carries flags such as `skill_points`, the very value that the Uncouth option patches.\n\n`skill_set` returns the affected skills for the four variants that have them. Its wildcard arm deliberately ignores the rest.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Sets of skills",
+          "lineRange": [
+            83,
+            94
+          ],
+          "explanation": "`SkillSet` lets an effect address a group, a category, some kinds of knowledge skills or a single skill. This is why Uncouth can cover all social skills in one line. The group can also be `\"chosen\"`, so that a quality like Incompetent works with whichever group the player names.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Amounts",
+          "lineRange": [
+            96,
+            130
+          ],
+          "explanation": "The enum is `untagged`, so serde picks the variant by the shape of the value: a number, a list, a `per-level` table or a table of Karma part options. Order matters with untagged enums, because the first variant that fits wins; `PerLevel` therefore comes before the general map.\n\n`at` turns an amount into a number. A list index is computed safely, a rating beyond the list uses the last value, and a missing rating counts as 1. Options not mentioned in a part table give 0.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Dice pool targets",
+          "lineRange": [
+            132,
+            176
+          ],
+          "explanation": "`PoolTarget` names the pools a bonus applies to, from a single skill to every pool that uses an attribute. `Spirit` is the most complex: a skill's tests against one spirit type, or against all types except some. The type allows both or neither of `spirit` and `except`, so the comment notes that the loader enforces exactly one. `AttributeKind` has a single variant, Physical, which expands to four attributes.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Tests with fixed formulas",
+          "lineRange": [
+            178,
+            228
+          ],
+          "explanation": "These tests always use the same attributes, such as Charisma and Willpower for Composure. Two depend on the character: `Drain` takes its attributes from the tradition and `Mentor` from the mentor spirit, and both give an empty slice when there is none.\n\nThe lifetime `'a` lets `attributes` return either a static array or a slice borrowed from the tradition or mentor, without allocating. Armor and gear are added elsewhere, as the comment points out.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Modifiable stats",
+          "lineRange": [
+            230,
+            268
+          ],
+          "explanation": "`Stat` lists the values that a `Modify` effect can change. Some are plain names, such as `armor` or `notoriety`, and others need a parameter, such as `{ skill-max = \"chosen\" }`. Note the difference between `AttributeMax`, which raises the natural maximum, and `Augmented`, a bonus used only for pools, limits and initiative.",
+          "tourOrder": 4
+        },
+        {
+          "title": "References to a choice",
+          "lineRange": [
+            270,
+            280
+          ],
+          "explanation": "`SkillRef` is either the word `\"chosen\"` or any other string, taken as an id. The `untagged` attribute on the `Id` variant is what makes this work: named variants are tried first and the string is the fallback. Despite its name, the type is also used for groups, Matrix actions and spirit types, and the surrounding field decides which. An entry with the id `chosen` could not be referred to.",
+          "tourOrder": 4
+        },
+        {
+          "title": "What must be chosen",
+          "lineRange": [
+            282,
+            368
+          ],
+          "explanation": "These functions inspect a list of effects and report whether the player has to name a group, Matrix action, spirit, skill, attribute or limit. The need for a choice is derived from the effects, so the data does not need a separate flag that could contradict them.\n\n`chooses_skill` and `chooses_limit` also look inside `Choose`. When you add an effect that uses `Chosen` in a new place, check these functions: their wildcard arms mean the compiler will not remind you.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Limit and attribute references",
+          "lineRange": [
+            370,
+            393
+          ],
+          "explanation": "`LimitRef` and `AttributeRef` follow the same pattern as `SkillRef`, but their fallback is an enum rather than a string. A misspelled attribute or limit is therefore rejected during parsing, while a misspelled skill id can only be found by a later cross-reference check.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Requirement trees",
+          "lineRange": [
+            395,
+            454
+          ],
+          "explanation": "`All`, `Any` and `Not` combine simpler conditions into a tree of any depth. `Not` uses a `Box` because a recursive type needs a known size; the `Vec` in the other two already provides that indirection.\n\nThe leaves check qualities, metatypes, powers, spells and skill ratings. In `SkillRating`, `min` is a list with one value per level of the quality, and a character without a listed specialization needs 2 more. Variants without data are written as plain strings, which is where `\"magic\"` and `\"unavailable\"` in the TOML come from.",
+          "tourOrder": 4
+        }
+      ]
+    },
+    "crates/persona-sr5-core/src/rules/load.rs": {
+      "overview": "Reads the data directory, parses every TOML file into the typed rules model and validates the result. It is the gatekeeper of tour step 5: a `Rules` value only exists if ids, cross-references, effects, costs and translations all check out. Because the rest of the crate can rely on that, later code looks up entries without re-validating them. Every problem is collected into one `Vec<LoadError>` instead of stopping at the first.",
+      "sections": [
+        {
+          "title": "Errors, file names and index type",
+          "lineRange": [
+            1,
+            65
+          ],
+          "explanation": "`LoadError` names a file, optionally an entry id, and a message; its `Display` impl prints them as `file: id: message`. `CATEGORIES` lists the catalogues that may have translated texts, so an unexpected language file can be reported. The `Index` alias maps `(category, id)` to the ids of an entry's parts, such as a skill's specializations. That one map later answers both \"does this id exist?\" and \"does this part exist?\".",
+          "tourOrder": 5
+        },
+        {
+          "title": "Loading and parsing files",
+          "lineRange": [
+            67,
+            165
+          ],
+          "explanation": "`load` reads the whole directory into a map of relative path to content, and `from_files` does the rest without touching the disk. This split lets options re-run the loader on patched text (see `options.rs`). Each `list` or `table` call **removes** its file from the map, so whatever remains must be a language file; anything else becomes an \"unknown file\" error. The untouched `base` copy is kept in `rules.files` for later patching. Only an empty error list yields `Ok(rules)`.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Text and book lookups",
+          "lineRange": [
+            167,
+            224
+          ],
+          "explanation": "`missing_text` compares the index with the texts of a language, and `text` falls back to English when a translation is absent. This is why English must be complete while other languages may have gaps. `entry_allowed` decides whether an entry may be used with the chosen books: it is enough that any language's text cites the Core book or an allowed one. `original_book` maps a translated edition to its original, so both count as the same book.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Building the id index",
+          "lineRange": [
+            226,
+            316
+          ],
+          "explanation": "`index` walks every catalogue and collects `(category, id)` keys into a `BTreeMap`. Most entries have no parts and use an empty vector. Skills contribute their specializations, mentor spirits their `magician-choice` alternatives and options their choices. The keys borrow from `self`, so building the index copies no strings.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Checks for catalogues with own rules",
+          "lineRange": [
+            318,
+            513
+          ],
+          "explanation": "The first part of `check` covers rule options, book translations and English texts, then goes through the catalogues that need individual rules. Adept powers show the style: exactly one of `cost`, `per-level` and `levels` must be set, and costs must be multiples of 0.25 because quarters add up exactly in `f64`. A `chosen` skill, attribute or limit is only valid if the power also declares the matching `choice`. Each entry gathers its `problems` first, and `report` then attaches file and id.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Shared effect checks and build tables",
+          "lineRange": [
+            514,
+            706
+          ],
+          "explanation": "Metatypes, traditions, drake powers and qualities all carry effects, so they are mapped to a common tuple and checked in one loop. Only qualities pass `Some(parts)`, which doubles as the marker for \"a pick can name something here\"; the others may not use `chosen` references. The rest compares the creation tables with the catalogues in both directions. Every metatype and magic type needs a point-buy cost and must appear at some priority, and all letters A to E and all three play levels must exist.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Text checks and linked powers",
+          "lineRange": [
+            708,
+            841
+          ],
+          "explanation": "Each text must belong to an existing entry, name only known parts and cite a known book in its own language. There is one exception: an entry printed only in another language's book may cite that book in English too. The second `impl Rules` block checks the powers that Ways, mentors and traditions refer to. For example, a free power with a budget of Power Points must cost an amount that divides the budget evenly. The `let ... else { continue }` form skips unknown ids here because they are reported elsewhere.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Effect and requirement walkers",
+          "lineRange": [
+            843,
+            1057
+          ],
+          "explanation": "`require` is the basic check: is this id in the index? `effect_problems` and `requirement_problems` walk the small rule language from step 4 recursively, following nested `choose` effects and `all`/`any`/`not` trees. Harmless variants are listed by name instead of hidden behind `_`. A new `Effect` or `Requirement` variant therefore causes a compile error here until somebody decides how to validate it.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Generic parsing helpers",
+          "lineRange": [
+            1059,
+            1183
+          ],
+          "explanation": "The `HasId` trait and its small macro let the generic `list` function detect duplicate ids for any entry type. `list` expects `[[key]]` tables and also reports tables under another key, which catches typing mistakes. `rule_files` takes all files of a folder and uses the file name as id, while `table` parses a file holding a single table. All of them push an error and return an empty or default value, so loading continues and finds more defects. `read_tree` recurses through folders and builds `/`-separated names on every platform.",
+          "tourOrder": 5
+        }
+      ]
+    },
+    "crates/persona-sr5-core/src/rules/options.rs": {
+      "overview": "Implements disputed rules as data patches. An option offers choices, a choice contains patches, and a patch sets values in one of the TOML files before it is parsed. `with_choices` applies the patches and runs the normal loader again, so tour step 5 ends with an ordinary, fully validated `Rules` value. No calculation has to ask which rule variant is active.",
+      "sections": [
+        {
+          "title": "Option, choice and patch types",
+          "lineRange": [
+            1,
+            52
+          ],
+          "explanation": "These structs mirror `options/<id>.toml` and `rulesets/<id>.toml`. The id comes from the file name, hence `#[serde(skip)]` on the `id` fields. A `Patch` names a file, optionally an entry, and a map from dotted path to new value. The constant `RAW` is the choice id for the rules as written, so a character can explicitly opt out of a ruleset's choice.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Applying choices",
+          "lineRange": [
+            54,
+            106
+          ],
+          "explanation": "`with_choices` clones the stored raw files, applies every patch to the text and calls `from_files`. Re-running the loader means a patch cannot produce a rule set that the checks would reject. Afterwards `rules.files` is reset to the unpatched text, so later calls always start from the rules as written instead of stacking patches. `choice` returns `Ok(None)` for `RAW`, separating \"nothing to do\" from \"unknown id\".",
+          "tourOrder": 5
+        },
+        {
+          "title": "Checking each option",
+          "lineRange": [
+            108,
+            142
+          ],
+          "explanation": "`check_options` runs as part of loading. It verifies that rulesets refer to existing choices, that no choice uses the reserved id `raw`, and that ids are unique. Each patch is applied once as a trial and only its error is kept. This is why `with_choices` can index `files[&patch.file]` directly: the load check has already proved that the file exists.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Detecting conflicting options",
+          "lineRange": [
+            144,
+            176
+          ],
+          "explanation": "Any two options can be active together, so they must not set the same value. The nested loop compares every pair and reports a clash when file and entry match and one path is a **prefix** of the other. Setting `a` and `a.b` conflicts too, because the first would overwrite the second. `paths` flattens an option into the `(file, entry, path segments)` tuples needed for this.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Patching the TOML tree",
+          "lineRange": [
+            178,
+            230
+          ],
+          "explanation": "`apply` parses the text, finds the table with the wanted id, sets each path and serializes the result again. A path that matches nothing is an error, so an outdated patch is noticed instead of being ignored. `set` and `descend` call each other to walk tables and arrays; reaching an array applies the rest of the path to every element. The loop uses `hit |=` rather than `any`, since `any` would stop at the first match and leave later elements unchanged.",
+          "tourOrder": 5
+        }
+      ]
+    },
+    "crates/persona-sr5-core/src/character.rs": {
+      "overview": "The root of the character module. It declares the submodules, re-exports their public types and holds the logic they all use: reading and writing files, resolving rule options and evaluating requirements. As tour step 6 explains, a character stores only the player's choices, and everything else is computed from those and the `Rules`.",
+      "sections": [
+        {
+          "title": "Module layout and exports",
+          "lineRange": [
+            1,
+            37
+          ],
+          "explanation": "The module comment states the central design rule: a character file contains choices only. Each rules area has its own private submodule, and `pub use` presents them to the app as one flat API. The submodules start with `use super::*`, so the long import list here serves all of them. From `magic`, only a selected list is public, while the glob import keeps the rest available inside the module.",
+          "tourOrder": 6
+        },
+        {
+          "title": "TOML conversion and play level",
+          "lineRange": [
+            39,
+            56
+          ],
+          "explanation": "`from_toml` and `to_toml` are thin wrappers around `serde`, which does the work through the derives in `model.rs`. `level_rules` returns the limits of the chosen play level, with standard as the default. Point-buy has no play levels, so it returns `None` and callers fall back to the point-buy numbers.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Resolving rule choices",
+          "lineRange": [
+            58,
+            101
+          ],
+          "explanation": "A character can select whole rulesets and also single choices, and its own choices win. The function first collects what the rulesets say and records which ruleset said it. Two rulesets that disagree are an error, unless the character decides that option itself. As in the loader, all errors are collected before returning.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Requirement entry points",
+          "lineRange": [
+            103,
+            122
+          ],
+          "explanation": "`meets_requires` accepts an optional requirement and treats a missing one as fulfilled. `meets_quality` adds the context of a pick: the chosen rating and a relief of 2 on skill ratings when the character's tradition matches the mastery quality. Both hand over to the recursive `meets` with a `Terms` value.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Evaluating requirement trees",
+          "lineRange": [
+            124,
+            200
+          ],
+          "explanation": "`meets` interprets the `Requirement` enum: `All`, `Any` and `Not` recurse, and the remaining variants ask a question about the character. Data entries can thus state prerequisites without any Rust code of their own. In `SkillRating`, a matching specialization is worth two points: without it the skill needs a rating two higher. `Unavailable` is always false and marks entries that no character can take.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Attribute maximum",
+          "lineRange": [
+            202,
+            216
+          ],
+          "explanation": "The base maximum comes from the metatype, or from the creation rules for Magic and Resonance. `modifier` then sums all effects that change this maximum, whichever source they come from. The sum uses `i32` and is clamped before it becomes a `u8`, so negative modifiers cannot wrap around.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Terms and attribute references",
+          "lineRange": [
+            218,
+            253
+          ],
+          "explanation": "`Terms` bundles what a requirement is read for: the quality's level and how much its ratings are lowered. `min` picks the value for that level and falls back to the last one if the list is shorter. `saturating_sub` stops at zero instead of underflowing. `names` resolves an attribute reference that is either fixed in the data or `chosen` by the pick that brings the effect.",
+          "tourOrder": 6
+        }
+      ]
+    },
+    "crates/persona-sr5-core/src/character/model.rs": {
+      "overview": "Defines the data that is saved in a character file. Every type derives `Serialize` and `Deserialize`, and nearly every optional field is left out of the file when empty, so files stay short. As described in tour step 6, there are no totals or derived values here. The few methods answer simple questions about the stored picks.",
+      "sections": [
+        {
+          "title": "The Character struct",
+          "lineRange": [
+            1,
+            35
+          ],
+          "explanation": "This is the root of the file format. Renames such as `skills` to `skill` make the repeated tables read naturally as `[[skill]]` in TOML. `deny_unknown_fields` turns a misspelled key into an error rather than silently dropping it. `shifted` is marked `#[serde(skip)]` because it only exists on temporary dracoform copies. Attributes store final ratings, while `attribute_points` records which ranks were paid with points.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Rule choices and creation method",
+          "lineRange": [
+            37,
+            80
+          ],
+          "explanation": "`RuleChoices` holds rulesets, single option choices and the allowed books. With no books listed, only the Core book applies. `Creation` is an enum tagged by `method`, so priorities can only exist for the methods that use them. The point-buy `level` is accepted by the file format but rejected by the creation report, as the comment explains.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Magic and learned formulas",
+          "lineRange": [
+            82,
+            150
+          ],
+          "explanation": "`Magic` covers all magic types, from mages to technomancers, with separate lists for spells, preparations, rituals, powers and complex forms. Entries refer to the catalogues by id. Some spells or forms are learned in versions, so a pick carries an `attribute`, `detail` or `matrix-attribute` to name the version. Which of these fields is needed depends on the rules data and is verified in `check.rs`.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Adept power picks",
+          "lineRange": [
+            152,
+            195
+          ],
+          "explanation": "A `PowerPick` has one field for each possible kind of choice, plus flags for powers that are free (`mentor`) or discounted (`way`). `same_choice` uses struct update syntax: it copies `self`, takes level and cost flags from the other pick, then compares everything at once. A choice field added later is included automatically. `clashes` permits one exception, a free pick next to a bought one of the same leveled power.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Play level and priorities",
+          "lineRange": [
+            197,
+            241
+          ],
+          "explanation": "`Priorities` assigns one letter to each of the five columns. `letters` returns them as an array so that checks can loop over them, and `sum_to_ten` adds up their costs from the rules data. The derived ordering of `Priority` makes A smaller than E. `convert.rs` uses this for its tie-break, and the letters can be used as map keys.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Skills, knowledge and contacts",
+          "lineRange": [
+            243,
+            292
+          ],
+          "explanation": "A `SkillPick` stores the total rating and how many ranks were paid with points; the rest counts as bought with Karma. Listed and custom specializations are kept apart, because only listed ones can be checked against the data. A native language has `native` set and no rating, which is why `rating` is an `Option`.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Quality picks",
+          "lineRange": [
+            294,
+            379
+          ],
+          "explanation": "Qualities differ widely, so `QualityPick` has many optional fields: rating, Karma parts, a chosen attribute, skill, group, mentor, drake type and more. The comment on each field says which kind of quality uses it. `clashes` defines when two picks may not coexist. A repeatable quality can be taken again only with other Karma parts or, if it has none, with another detail.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Skill keys and labels",
+          "lineRange": [
+            381,
+            406
+          ],
+          "explanation": "`SkillKey` identifies either an active skill with its optional detail or a knowledge skill by name. It borrows its strings and is `Copy`, so it is cheap to pass around and compare. `skill_key` turns the two optional fields of a quality pick into one such value. `label` produces the wording used in error messages.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Serde helper and constants",
+          "lineRange": [
+            408,
+            431
+          ],
+          "explanation": "`is_zero` is used by `skip_serializing_if` to leave zero values out of the file. `LETTERS` and `NATURAL` give a fixed order for looping over priorities and attributes. `NATURAL` contains Edge but not Magic and Resonance, because not every metatype rates those.",
+          "tourOrder": 6
+        }
+      ]
+    },
+    "crates/persona-sr5-core/src/character/karma.rs": {
+      "overview": "Calculates what a character costs. The first half handles budgets and the placement of skill points, the second half the Karma lines for attributes, skills, magic and qualities. Tour step 7 calls Karma the currency of creation, and this file is its price list. `convert.rs` and the creation report both build on these functions.",
+      "sections": [
+        {
+          "title": "Budget and free contact Karma",
+          "lineRange": [
+            1,
+            39
+          ],
+          "explanation": "`karma_budget` adds up all lines and subtracts the Karma gained from negative qualities and swapped spells. It returns `i64`, because the spent amount can become negative. Contacts only count beyond the allowance that Charisma pays for. The starting Karma comes from the play level or, for point-buy, from its own table.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Attribute points as knapsack items",
+          "lineRange": [
+            41,
+            66
+          ],
+          "explanation": "Each attribute becomes one item whose options are \"put 0, 1, 2, ... points here\". An option's value is the Karma those ranks would cost otherwise. Points go on the lowest ranks above the metatype minimum. The conversion code feeds these lists to `knapsack` together with the points of a priority letter.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Placing skill and group points",
+          "lineRange": [
+            68,
+            168
+          ],
+          "explanation": "`skill_plan` finds the placement that saves the most Karma. It tries every subset of the groups that could be bought, using the bits of `mask` as on/off switches. For each affordable subset it runs the knapsack over the single skills. Members of a bought or free group take no points, so they contribute a fixed value and the lone option `(0, 0)`. The option index encodes ranks and specializations together, so a division and a remainder recover both. The cost doubles with every candidate group, which the comment accepts as long as there are few.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Karma for magic, attributes and skills",
+          "lineRange": [
+            170,
+            224
+          ],
+          "explanation": "`karma` fills one field per line so that the app can show a breakdown. Metatype and magic type cost Karma only in point-buy, because the other methods pay for them with priorities. For a skill, the ranks from its group, the free rating and points come first, and `steps` charges only for the ranks above. Unknown ids cost nothing here, since `check` reports them.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Group split and remaining lines",
+          "lineRange": [
+            225,
+            290
+          ],
+          "explanation": "In point-buy, a group raised as a whole is cheaper than its members raised one by one. The code tries every group rating up to the lowest member, adds the cost of raising members alone from there, and subtracts the saving of the best split. Knowledge, contacts and qualities follow. Karma from swapped spells is capped with `min(mastery)`, because it can only pay for mastery qualities.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Quality costs and free qualities",
+          "lineRange": [
+            292,
+            340
+          ],
+          "explanation": "`quality_karma` finds the listed price: a fixed value, one per rating, or the sum of the chosen parts. It then subtracts what a drake still owes and adds the price of another element. A tradition may give a mastery quality for free, and `free_mastery` picks the most expensive one that fits. `quality_is_free` compares with `std::ptr::eq`, so only that very pick is free and not an equal one elsewhere.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Attribute Karma and cost effects",
+          "lineRange": [
+            342,
+            415
+          ],
+          "explanation": "`attribute_karma` charges for ranks above the starting rating plus points. The generic `cost` method multiplies the factors of all `cost` effects that cover something, with the test passed in as a closure. The three short methods below it reuse it for groups, knowledge skills and single skills. A group is charged more as soon as any one of its members is.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Result types",
+          "lineRange": [
+            417,
+            473
+          ],
+          "explanation": "`Karma` has one public field per line, and the comments state which free amounts are already deducted. `CostFactors` keeps ranks and specializations apart, as an effect may change only one of them, and `ONE` is the neutral starting value. `SkillPlan` holds the saved Karma and the chosen placement, so the caller can write it back to the character.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Knapsack and rank costs",
+          "lineRange": [
+            475,
+            510
+          ],
+          "explanation": "`knapsack` is dynamic programming: row `i` holds the best value of the first `i` items for every budget. The second loop walks backwards and finds an option that explains each value, which recovers the picks. Every item needs a `(0, 0)` option so that something always fits. `steps` sums the new ratings from `from + 1` to `to` and multiplies by the rate, which is the standard Karma formula for raising something step by step.",
+          "tourOrder": 7
+        }
+      ]
+    },
+    "crates/persona-sr5-core/src/character/convert.rs": {
+      "overview": "Turns a point-buy character into a Priority or Sum to Ten one. It looks for the letters whose free points cover the most Karma the character has already spent, then writes those points into the character. The placement itself comes from the knapsack functions in `karma.rs`, as tour step 7 describes. Everything happens in a single method.",
+      "sections": [
+        {
+          "title": "Setup and attribute values",
+          "lineRange": [
+            1,
+            22
+          ],
+          "explanation": "The `let ... else` guard leaves characters with another creation method unchanged. Edge is treated apart from the other natural attributes, because it is paid with special attribute points. `LETTERS.map` computes the best attribute placement once per letter. The search below can then look results up by letter instead of solving the knapsack again.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Possible magic letters",
+          "lineRange": [
+            24,
+            70
+          ],
+          "explanation": "Each entry in `choices` is a letter that could go to the magic column, with the Karma it covers. A letter is skipped if it would give a higher Magic rating or free group ranks than the character has, since conversion must not improve the character. If no letter fits, the magic column gets E with a value of 0. A drake without a magic type still has a Magic attribute, so its ranks remain available for special points.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Precomputing special and skill points",
+          "lineRange": [
+            71,
+            90
+          ],
+          "explanation": "Special points depend on the metatype letter and on the magic choice, because Edge and Magic share one pool. A letter that does not offer the metatype yields `None`, through the `?` inside the closure. Skill plans depend on the skill letter and on a possible free aspect group. Filling both tables first keeps the expensive work out of the search loop.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Searching the letter combinations",
+          "lineRange": [
+            92,
+            139
+          ],
+          "explanation": "The loop goes through all combinations of magic choice, metatype, attributes and skills. The Resources letter is not searched but follows from the others: it is the one unused letter, or the letter whose cost completes the total for Sum to Ten. Combinations without a valid Resources letter are skipped. The key `(value, Reverse(resources))` prefers more covered Karma and, on a tie, the better Resources letter, because A sorts before E.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Writing the result",
+          "lineRange": [
+            141,
+            190
+          ],
+          "explanation": "The new creation method, attribute points, group ratings and skill points are written to the character. The knapsack returns only picks in item order, so `zip` joins them with the attributes and skills again. At the end, skills that merely repeat their group's rating are removed, as the group already provides them. `in_group` is computed beforehand because `retain` borrows the skill list mutably and would not allow the lookups inside.",
+          "tourOrder": 7
+        }
+      ]
+    },
+    "crates/persona-sr5-core/src/character/skills.rs": {
+      "overview": "Answers questions about skills: what rating a skill effectively has, where it comes from, and whether the character may have it. Ratings can come from the skill itself, a skill group or the magic priority, so callers use these methods instead of reading the picks directly. The dice pools in tour step 8 start from `skill_rating`.",
+      "sections": [
+        {
+          "title": "Free skills from priority",
+          "lineRange": [
+            1,
+            31
+          ],
+          "explanation": "Some magic priority options give a few skills at a fixed rating. `free_skill_rating` returns that rating only if the player chose the skill, otherwise 0. `free_skill_allowed` answers whether another one may be added. It uses `let ... else` on a tuple of three options, which leaves the function in one step if any of them is missing.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Availability and forbidding qualities",
+          "lineRange": [
+            33,
+            99
+          ],
+          "explanation": "A skill is available if its `requires` holds and no quality forbids it. `quality_with` is the shared search: it visits all effects and remembers the name of a source whose effect matches. `forbidden_by`, `group_forbidden_by` and `unaware` only differ in the effect they look for. Returning the quality's name rather than a `bool` lets error messages say what rules the skill out.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Effective group and skill ratings",
+          "lineRange": [
+            101,
+            137
+          ],
+          "explanation": "A group rating is the higher of the bought one and the free one for an aspected magician; they do not add up. `skill_rating` uses the pick if the skill is listed. Otherwise it falls back to the rating of its group, so group members need no entry of their own. `detail` tells variants of an exotic skill apart.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Limits and ratings by key",
+          "lineRange": [
+            139,
+            177
+          ],
+          "explanation": "`rating_of` and `skill_max` take a `SkillKey`, so they work for active and knowledge skills alike. The maximum starts from the creation rules and adds matching `SkillMax` effects. Such an effect names either a fixed skill id or the one the player chose. Converting the `bool` with `i32::from` turns \"applies\" into a factor of 0 or 1.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Matching skill sets",
+          "lineRange": [
+            180,
+            191
+          ],
+          "explanation": "`covers` decides whether a `SkillSet` from the data contains a skill. The set can be a group, a category or one single skill. For a `chosen` group, the source of the effect says which group was picked. Knowledge sets never match, because this function is only about active skills.",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "crates/persona-sr5-core/src/character/magic.rs": {
+      "overview": "Holds the rules for awakened and emerged characters: magic types, spells and complex forms, adept powers, traditions, mentor spirits, Ways and drakes. It is one of the files that extend `Character` with their own `impl` block, as tour step 8 points out. Most methods return limits or lists, and `check.rs` and `creation.rs` compare the character with them.",
+      "sections": [
+        {
+          "title": "Magic attribute and starting rating",
+          "lineRange": [
+            1,
+            45
+          ],
+          "explanation": "`magic_attribute` says whether the type uses Magic or Resonance. `magic_start` adds the starting rating, which comes from the priority option or the point-buy table; a drake without a magic type gets its Magic from the quality. The `?` operator returns `None` early for mundane or unknown types. Swapped spells are capped at what the magic option gives, and `swap_karma` converts them to Karma.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Limits and costs of learned magic",
+          "lineRange": [
+            47,
+            116
+          ],
+          "explanation": "Limit methods return a pair of free amount and creation maximum, so one call serves both the cost and the check. An adept can only learn spells that effects grant, which is why its maximum equals the granted number. `formula_karma` lets the free picks cover preparations and rituals first, because a mastery quality may make spells cheaper. In `power_points`, `fold(0.0, ...)` replaces `sum`, since the sum of no floats would be `-0.0`.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Power levels and free powers",
+          "lineRange": [
+            118,
+            214
+          ],
+          "explanation": "Levels of the same power add up over free and bought picks, so `power_level_max` subtracts what the other picks already use. `mentor_powers` matches the picks marked as free with the powers a mentor or tradition offers. It returns both leftovers: picks nobody grants and offers nobody took. The first become errors and the second warnings. The `shortcut` comment admits that the matching is greedy and names the case in which it would need improving.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Traditions, Ways and drakes",
+          "lineRange": [
+            216,
+            316
+          ],
+          "explanation": "The first methods are lookups that follow a pick to its rules entry. `dracoform` returns a changed copy of the character with higher attributes and `shifted` set, so pools and derived values need no special case for the shifted state. The attribute bonus goes into the natural ratings, because it does not count toward the cap of +4 on augmentations. `drake_attacks` calculates damage and armor penetration from Strength or Magic.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Way discounts",
+          "lineRange": [
+            318,
+            353
+          ],
+          "explanation": "A Way makes some adept powers cheaper. `way_discount_problem` returns the reason a discount is not allowed, or `None` if it is fine, so checks and messages share one source. A power is accepted if the Way lists it, or if the Way works by exceptions and does not exclude it. Some Ways also allow one power from another Way's list, and the last part makes sure it stays at one.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Mentors, options and constants",
+          "lineRange": [
+            355,
+            414
+          ],
+          "explanation": "`mentor_sides` decides which advantages of a mentor apply, based on the magic type. A mystic adept picks one side but gets both through a Way. It returns a slice, which covers no, one or two sides without allocating. `magic_option` looks up the magic type in the chosen priority row and is the basis for all free amounts. The constants name magic types that the code treats specially.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Lookup helpers",
+          "lineRange": [
+            416,
+            473
+          ],
+          "explanation": "These free functions need only the rules and a pick, not the whole character. `way_lists` and `names_skill` compare a power pick with entries in the data, where an empty list means \"no restriction\". They pass `Source::Granted(&NO_PARTS)` to `covers`, because no quality pick is involved. `power_cost` subtracts the Way discount, and `magician_advantage` returns the fixed and the chosen effects together.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Free power offers",
+          "lineRange": [
+            475,
+            521
+          ],
+          "explanation": "`FreePower` is an offer that has not been taken yet, along with the Power Points left in it. `grants` tests whether a pick fits: the power, its level or cost, and the attribute and skill if the offer names them. `levels` lists the levels the app can offer. For an offer with points, these are all levels that the remaining points can pay for.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Allowed skills for choices",
+          "lineRange": [
+            523,
+            559
+          ],
+          "explanation": "Mentors and some powers let the player choose a skill from a limited set. `power_skill_problem` explains in words why a skill is not possible, including a missing or superfluous detail. `power_allows_skill` is the plain yes-or-no version. The app uses the same functions to fill its lists, so it offers only what the check will accept.",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "crates/persona-sr5-core/src/character/pools.rs": {
+      "overview": "Turns stored choices into the numbers used at the table: dice pools, augmented attributes, limits, condition monitors and initiative. Its heart is `each_effect`, which visits every effect that applies to the character. The rule language from tour step 4 is thus interpreted in one place, and each calculation only says which effects it wants.",
+      "sections": [
+        {
+          "title": "Summing modifiers",
+          "lineRange": [
+            1,
+            43
+          ],
+          "explanation": "`modifier` adds up all `modify` effects. The closure returns how often an effect applies, which also covers qualities whose levels are split over several limits. `stat` builds on it for the common case of a base value plus effects. `granted_qualities` uses the same visitor to list qualities the character has without picking them.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Visiting every effect",
+          "lineRange": [
+            45,
+            116
+          ],
+          "explanation": "`each_effect` collects effect lists from the metatype, tradition, qualities, mentor, adept powers and, in dracoform, the drake powers. Each list is paired with its `Source`, so a `chosen` value can be resolved later. `pending` works as a stack: a `grant` or `choose` pushes further lists instead of calling the function recursively. The `granted` set makes sure that a quality granted twice counts once, which also prevents endless loops.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Kinds of skill tests",
+          "lineRange": [
+            118,
+            169
+          ],
+          "explanation": "These short methods name the tests the app can show: a plain skill, a skill against a spirit type, a spell category and a Matrix action. All of them look up the skill and pass on to `skill_pool`. `None` means there is no such test, for example because the skill is unknown or cannot be used untrained. In `matrix_pool`, the bare `?` on the attribute lookup enforces that the character has the attribute at all.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Skill and attribute pools",
+          "lineRange": [
+            171,
+            242
+          ],
+          "explanation": "`skill_pool` starts with rating plus attribute, or attribute minus 1 if the skill is untrained but may be defaulted. The closure decides for each pool target whether an effect applies to this test. `test_pool` handles tests without a skill, such as damage resistance, which also adds armor. Both matches list every target, so a new kind of target cannot be forgotten.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Collecting dice and conditions",
+          "lineRange": [
+            244,
+            305
+          ],
+          "explanation": "`pool` sorts effects by what they change: dice, threshold, glitch range or the opponent's dice. A bonus with a condition is listed rather than added, because only the players know whether it applies. `situational_dice` collects effects that name a condition but no pool. Its `if let ... && let ... && ...` chain combines pattern matches and tests in a single condition.",
+          "tourOrder": 8
+        },
+        {
+          "title": "What adept powers add",
+          "lineRange": [
+            307,
+            346
+          ],
+          "explanation": "This method answers a question of the interface: what do the adept powers alone contribute? It skips every source that is not a power and merges bonuses with the same target and condition into one entry. Attribute bonuses are capped, just as in the real calculation. The `shortcut` comment notes which effect kinds are left out and that a test watches over this.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Attributes and derived values",
+          "lineRange": [
+            348,
+            420
+          ],
+          "explanation": "`natural` is the stored rating. `attribute` adds augmentations, limited to +4 in total. `derived` computes limits, monitors, movement and initiative from the augmented values, with short closures to keep the formulas readable. `div_ceil` performs the rounding up that these rules ask for. Essence is fixed at 6 until augmentations are implemented, as the comment says.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Result types",
+          "lineRange": [
+            423,
+            537
+          ],
+          "explanation": "`Derived` and `DicePool` are plain data for the app to display. `DicePool` separates base, modifier and conditional dice so that the interface can explain a number instead of only showing it. `BonusTo` describes the target of a power bonus, with the player's choice already filled in. `GrantedQuality` records which pick brought the quality along.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Effect sources",
+          "lineRange": [
+            539,
+            637
+          ],
+          "explanation": "`Source` says where an effect comes from: something granted, a quality pick or a power pick. Its methods give uniform access to the choice a pick made and return `None` where a source has no such choice. `amount` uses the source to look up a value per rating, per level or per Karma part. As the enum is `Copy` and only borrows, it can be passed around freely.",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "crates/persona-sr5-core/src/character/check.rs": {
+      "overview": "The first of the two validation stages from tour step 9. `check` finds structural faults: ids that are not in the rules, missing or superfluous choices, and point entries that make no sense. Limits and budgets are left to `creation.rs`, which can then assume valid references. The result is a list of messages, and an empty list means the character is well-formed.",
+      "sections": [
+        {
+          "title": "Rule choices, metatype and magic type",
+          "lineRange": [
+            1,
+            62
+          ],
+          "explanation": "The check begins with the errors from `rule_choices` and continues collecting. A mundane character must not have Magic or Resonance, except for a drake, whose quality brings Magic. For a magic type, the matching attribute must exist and the other one must not. Match guards such as `None if !kind.aspects.is_empty()` keep both directions of a rule, \"needs\" and \"cannot take\", next to each other.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Free skills and learned formulas",
+          "lineRange": [
+            63,
+            124
+          ],
+          "explanation": "All lists follow the same pattern: look up the id, report unknown entries and `continue`, then test for duplicates and for the right version. The slice `[..i]` contains the entries before the current one, so a duplicate is reported only at its second occurrence. Spells and preparations share one loop because their picks have the same type.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Adept powers and starting rating",
+          "lineRange": [
+            125,
+            217
+          ],
+          "explanation": "Each power is checked for its level and for its choice. The `given` array pairs every kind of choice with whether it is set. `only_wanted` then demands that exactly the one the power asks for is present. Afterwards come powers marked as free that nobody grants, and Way discounts that are not allowed. The last block verifies that points on Magic or Resonance do not exceed the ranks above the starting rating.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Attributes, skills and contacts",
+          "lineRange": [
+            218,
+            329
+          ],
+          "explanation": "All nine natural attributes must be present and at least at the metatype minimum. Points may only pay for ranks that exist, and point-buy characters may have no points at all. A skill cannot be rated below its group or its free rating. `saturating_sub` keeps the comparisons safe when a file contains impossible numbers.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Quality picks: rating, parts and mentor",
+          "lineRange": [
+            331,
+            411
+          ],
+          "explanation": "A quality's data determines which fields its pick needs. Matching on a pair such as `(quality.mentor, &pick.mentor)` covers all four cases: missing, superfluous, wrong and fine. A mystic adept must also say which mentor advantage applies, unless the mentor comes from a Way. Ratings, Karma parts, chosen attributes and split limits are handled in the same style.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Quality picks: skills, groups and drakes",
+          "lineRange": [
+            412,
+            498
+          ],
+          "explanation": "This part covers choices of a skill, group, Matrix action, spirit type and drake type. The skill case is the most involved, because the choice may be a knowledge skill and a mentor may restrict it. A Matrix action without a test is rejected, as a bonus on it would have no meaning. The method ends by adding the book problems and returning everything found.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Drake element and powers",
+          "lineRange": [
+            500,
+            529
+          ],
+          "explanation": "Drake details have their own method to keep the main loop shorter. It checks the element and, for each bought power, how often it was taken and whether the drake type may buy it. If the drake type itself is unknown, the last test is skipped, because that fault is already reported elsewhere.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Allowed books",
+          "lineRange": [
+            531,
+            670
+          ],
+          "explanation": "A character may only use content from Core and the books it lists. Translated editions must be given by their original id. The large array gathers the ids of every kind of pick with their category, so one loop at the end can test them all. Unknown ids are skipped there because they have been reported before.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Spell and ritual versions",
+          "lineRange": [
+            672,
+            697
+          ],
+          "explanation": "`version_problem` compares what the rules ask for with what the pick provides. Valid combinations return `None` early, and the others yield the text of the problem. The order of the match arms matters: the precise valid case comes first, and the general arm for the same version catches everything else.",
+          "tourOrder": 9
+        }
+      ]
+    },
+    "crates/persona-sr5-core/src/character/creation.rs": {
+      "overview": "The second validation stage from tour step 9: does the character obey the creation rules? The report separates errors from warnings, for legal states that are probably unintended. This file also computes the point pools that the app shows as points remaining. It expects a character that has already passed `check`.",
+      "sections": [
+        {
+          "title": "Method, priorities and free skills",
+          "lineRange": [
+            1,
+            89
+          ],
+          "explanation": "The report starts with the creation method itself: play levels, allowed methods and the letters. Under Priority every letter may be used once, while Sum to Ten compares the total cost and only warns about unspent points. Metatype and magic type must be offered at the chosen letter. A comment with a page reference explains where each rule comes from.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Attribute and skill maximums",
+          "lineRange": [
+            91,
+            159
+          ],
+          "explanation": "No attribute may exceed its maximum, and only one physical or mental attribute may reach its natural one. That second rule measures against the metatype's value and not the raised one, as the comment explains. Skill maximums come from `skill_max`, so qualities that raise them are respected. Each skill may have one specialization at creation, and some skills must have one.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Languages, qualities and drakes",
+          "lineRange": [
+            161,
+            233
+          ],
+          "explanation": "Here the report checks the number of native languages and the requirements of each quality. Several findings are only warnings, such as Karma still owed for a drake or a free quality the player has not picked. To test whether such a free quality would be possible, the code builds a temporary `QualityPick` with default values.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Requirements across all picks",
+          "lineRange": [
+            234,
+            338
+          ],
+          "explanation": "Powers, rituals, spells and mentors all have a `requires` field. Four iterators turn them into the same tuple and are chained, so a single loop checks them. Skills and groups must be available to the magic type and not be ruled out by a quality. The remaining checks are rules between picks, for example only one Way or mentor at a time.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Limits for magic characters",
+          "lineRange": [
+            339,
+            486
+          ],
+          "explanation": "This block compares the learned magic with the limits from `magic.rs`: formulas, complex forms, Power Points, power levels and Way discounts. More than allowed is an error, and fewer than the free amount is a warning. Stacked picks of one power are checked together and reported at the first one. An aspected magician gets a warning if the mentor's advantage does not help with the chosen aspect.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Contacts, pools and Karma",
+          "lineRange": [
+            488,
+            582
+          ],
+          "explanation": "The pools are compared in one loop, where `exact` decides whether unspent points are an error or a warning. Points may not raise single skills of a bought group, as the rules only allow Karma for that. The Karma balance comes last. Overspending is always an error, while leftover Karma is a warning whose limit depends on the creation method.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Computing the point pools",
+          "lineRange": [
+            584,
+            672
+          ],
+          "explanation": "`pools` lists used and available points for each pool. Priority and Sum to Ten have pools for special attributes, attributes, skills and groups, and every method has free knowledge points. Knowledge beyond the free points costs skill points, so the excess is moved to that pool. Costs run through the factors from `karma.rs`, because some qualities make skills more expensive.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Spending points and result types",
+          "lineRange": [
+            674,
+            743
+          ],
+          "explanation": "`spend_points` adds points one at a time on a copy and keeps the copy only if the wanted pool paid for it and no other pool changed. This way it needs no knowledge of the special rules for each pool. `CreationReport` and `Pool` are the types returned to the app. `magician_skills` finds the skills that a mentor's advantage affects, which the aspect warning above uses.",
+          "tourOrder": 9
+        }
+      ]
+    },
+    "crates/persona-sr5/src/main.rs": {
+      "overview": "The entry point of the desktop app and home of its root view, `Persona`. It loads the rules, opens windows, handles the file actions and arranges title bar, tabs and side panel. Rules questions go to the core crate, and each tab is drawn by its own module. This is the shell that tour step 10 describes and that the tabs of step 11 plug into.",
+      "sections": [
+        {
+          "title": "Imports, modules and actions",
+          "lineRange": [
+            1,
+            82
+          ],
+          "explanation": "The attribute on line 2 hides the console window on Windows in release builds only, so debug builds still show panics. The imports are long because the tab modules use `use super::*` and share them. `actions!` declares the commands New, Open, Save and so on as types. Menu entries can then trigger them without knowing the view that handles them.",
+          "tourOrder": 10
+        },
+        {
+          "title": "App state and tabs",
+          "lineRange": [
+            84,
+            120
+          ],
+          "explanation": "`Persona` is the state of one window. It keeps the rules twice: `base` as written and `rules` with the character's options applied. Both are shared through `Arc`, so several windows do not load the data again. `dirty` tracks unsaved changes. The `Tab` enum uses its `Debug` name as title, which saves a separate table of labels.",
+          "tourOrder": 10
+        },
+        {
+          "title": "New character and saving",
+          "lineRange": [
+            122,
+            190
+          ],
+          "explanation": "`new_character` builds a valid starting point: a human with minimum attributes and the Priority method. `save` and `save_as` start an async task, because the file dialog must not block the window. `write` does the actual work and shows a notification if it fails. Only after a successful write does it remember the path and clear the `dirty` mark.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Closing, opening and About",
+          "lineRange": [
+            192,
+            260
+          ],
+          "explanation": "`should_close` returns `true` when nothing is unsaved. Otherwise it returns `false`, opens a dialog, and the chosen button closes the window later. The window is removed after Save only if saving worked, so a cancelled dialog loses nothing. `open` awaits the file prompt and then returns to the view with `update_in`. The logo and version number are embedded at compile time.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Editing, showing and replaying rules",
+          "lineRange": [
+            262,
+            335
+          ],
+          "explanation": "`edit` is the central way to change the character: it applies a closure, sets `dirty` and requests a redraw. `show` opens a second window if this one already holds a character. `replay` compares the character's rule choices with those last applied and rebuilds the rules only if they differ, which matters because it runs on every render. If patching fails, the app falls back to the rules as written and reports the errors.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Save task and tab bar",
+          "lineRange": [
+            337,
+            431
+          ],
+          "explanation": "The `save` function holds a `WeakEntity`, so a pending dialog does not keep a closed window alive. It asks for a path if none exists or if Save As was chosen, and returns whether the file was written. `shown_tabs` displays only the tabs a character needs, but keeps one that still contains picks from an earlier magic type so they can be removed. `tab_bar` marks tabs with errors with a dot.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Rendering the window",
+          "lineRange": [
+            433,
+            546
+          ],
+          "explanation": "`render` is called whenever the view changes and builds the whole window from the current state. It chooses between three bodies: load errors, a start hint, or the current tab. If the open tab is no longer shown, it switches to Overview. The problem list is computed once and used for both the tab dots and the side panel. The skills list scrolls by itself, so the page adds no scrollbar around it.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Finding data and opening windows",
+          "lineRange": [
+            548,
+            646
+          ],
+          "explanation": "`find_data` searches for a `data` folder beside the program and in the folders above, which also works for builds in `target`. A comment notes that this must change for distributed builds. `open_window` creates the view, connects the name input with `edit` and registers the close handler. An error from the file on the command line is shown later through `defer`, because notifications need the window's `Root` to exist first.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Entry point and tests",
+          "lineRange": [
+            648,
+            686
+          ],
+          "explanation": "`main` sets up the component library, settings, menus and theme, then loads the rules. Load errors are kept as strings inside the shared result, so the window can display them instead of the program ending. A path given as the first argument is opened directly. Below are a test helper that loads the real rules and a test that builds in `target` find the repository data.",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "crates/persona-sr5/src/settings.rs": {
+      "overview": "Stores the one thing the app remembers between runs, the theme choice, and applies it to every window. It also builds the app menus, because the View menu shows which theme is active. This is the settings half of the desktop app shell; the colors themselves are in `assets/theme.toml`.",
+      "sections": [
+        {
+          "title": "Settings and theme choice",
+          "lineRange": [
+            1,
+            22
+          ],
+          "explanation": "`Settings` holds a single `ThemeChoice`, and implementing GPUI's `Global` marker trait makes it app-wide state that every window can read. `#[serde(default)]` lets a file with missing keys load with defaults, and `rename_all = \"kebab-case\"` controls how the variants are spelled in TOML. `#[default]` on `Persona` makes the custom dark theme the first-run choice.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Loading and saving",
+          "lineRange": [
+            24,
+            47
+          ],
+          "explanation": "`load` never fails: a missing or unreadable file, or one that does not parse, falls back to the defaults through a chain of `Option`s. `save` does the opposite and reports each failure as a text, including the path, so the caller can show it. Notice the asymmetry: lost preferences are harmless on start, but a failed save should be visible. The `shortcut:` comment records that only Windows' `APPDATA` folder is supported.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Applying a theme",
+          "lineRange": [
+            49,
+            82
+          ],
+          "explanation": "`choose_theme` updates the global, rebuilds the menus, repaints and only then saves, so the choice works for this run even if saving fails. The Persona branch applies the embedded configuration. The System branch first restores the library's default dark theme, because the Persona theme had taken its place, and then syncs with the system appearance. `include_str!` embeds the TOML at compile time, and the `expect` is reasonable because a test parses the same file.",
+          "tourOrder": 10
+        },
+        {
+          "title": "App menus",
+          "lineRange": [
+            84,
+            104
+          ],
+          "explanation": "Builds the File, View and Help menus, with a check mark at the active theme. `choose_theme` calls this again, so the marks follow the choice. The menus are also handed to `GlobalState`, whose copy is set explicitly after `cx.set_menus`.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Round-trip and theme test",
+          "lineRange": [
+            106,
+            124
+          ],
+          "explanation": "One test pins the saved text exactly, checks that it reads back, and confirms that an empty file gives the defaults. It also parses the shipped theme and looks at one color, which protects the `expect` in `persona_theme` from a broken asset.",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "crates/persona-sr5/assets/theme.toml": {
+      "overview": "The dark Persona theme in the logo's colors, embedded in the program by `settings.rs`. It is a `gpui-component` theme configuration that lists only the colors that differ from the library's dark default. Styling the library's own keys keeps standard controls consistent with the app's custom layout.",
+      "sections": [
+        {
+          "title": "Theme identity",
+          "lineRange": [
+            1,
+            3
+          ],
+          "explanation": "Names the theme and declares it dark. The comment states the key rule of the file: keys left out keep the library's dark default. The settings test checks that `mode` really is dark.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Base, status and text colors",
+          "lineRange": [
+            5,
+            21
+          ],
+          "explanation": "The `[colors]` table starts with the shared surfaces, text, caret and link colors. Each quoted key such as `\"danger.background\"` is one flat name, not a nested table. The palette repeats a few values on purpose: `#0f151b` is the page, `#151d25` a raised surface and `#62d5ea` the cyan accent.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Lists and interactive controls",
+          "lineRange": [
+            22,
+            39
+          ],
+          "explanation": "Colors for lists, popovers, buttons and selections, with separate hover and active shades. `list.active.background` and `selection.background` use eight-digit hex values, whose last two digits are transparency, so the accent tints the row without hiding its text.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Window frame and warnings",
+          "lineRange": [
+            40,
+            50
+          ],
+          "explanation": "The sidebar, tab bar, title bar and window border, plus the warning color. `tab_bar.background` and `title_bar.background` share the darkest shade, so the frame reads as one piece. The side panel takes its background and border from the `sidebar` keys and its warning icons from `warning`.",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "crates/persona-sr5/src/overview.rs": {
+      "overview": "The Overview tab: name, metatype, magic type, creation method and priorities on the left, derived values on the right. It also holds the edits that change the creation method or a priority letter without leaving the character in an inconsistent state. The tab shows how a view reads from the core crate and passes edits back through shared widgets.",
+      "sections": [
+        {
+          "title": "Character form",
+          "lineRange": [
+            1,
+            80
+          ],
+          "explanation": "`overview` builds the left column from `field` rows and pairs it with the derived stats through `columns`. The creation methods offered depend on the character's rules, and the drake row appears only when there is a menu for it. Matching on `Creation` yields `None` for point-buy priorities, so the play level and the letter rows are skipped for that method.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Guarding the derived values",
+          "lineRange": [
+            82,
+            92
+          ],
+          "explanation": "`checked_stats` calculates stats only if `character.check` reports nothing, because those calculations assume valid references. Otherwise it shows a hint that points to the \"To fix\" list. The Attributes tab uses the same helper.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Priority columns as data",
+          "lineRange": [
+            94,
+            129
+          ],
+          "explanation": "Each column is a tuple of a title, a function that returns the letter inside `Priorities`, and a function that describes what a letter gives. One generic row renderer can therefore serve all five columns. The accessor returns `&mut Priority`, so the same function pointer both reads and changes the field. `Gives` uses `Err` for the reason why a letter is not available.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Rendering a priority row",
+          "lineRange": [
+            131,
+            215
+          ],
+          "explanation": "The letter menu explains each option before it is chosen. Unavailable letters are disabled with their reason. Under Priority, the text names the column that a letter would be swapped with, and warns if that column can't use the old letter. Under Sum to Ten, it shows the cost and the resulting total, worked out on a copy of the priorities. If the current letter doesn't fit, the row turns red and lists those that do.",
+          "tourOrder": 11
+        },
+        {
+          "title": "What each letter gives",
+          "lineRange": [
+            217,
+            258
+          ],
+          "explanation": "`metatype_gives` and `magic_gives` turn a rules row into a short sentence, or into an error if the row has no entry for the metatype or magic type. Free skills, skill groups, spells and complex forms are listed only when the option includes them. `counted` handles the simple English plural and is reused by other modules.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Derived stats",
+          "lineRange": [
+            260,
+            369
+          ],
+          "explanation": "`stats` asks the core crate for derived values and test pools and only formats them. Conditional dice are appended with the name of their condition instead of being added to the total. Lines that apply to few characters, such as Drain, reach or armor, appear only when relevant, so the common case stays short. The three sections then share one rendering loop.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Changing the creation method",
+          "lineRange": [
+            371,
+            430
+          ],
+          "explanation": "Leaving point-buy goes to the core conversion, which picks letters. Priority and Sum to Ten share level and letters, so switching between them keeps both. Entering point-buy turns group ratings into picks for each member skill and clears all points, while the ratings themselves stay and are paid with Karma. The change runs inside `refit`, which repairs the special attribute afterwards.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Setting a priority letter",
+          "lineRange": [
+            432,
+            468
+          ],
+          "explanation": "The Priority method uses each letter once, so `set_priority` gives the old letter to the column that held the new one. Sum to Ten may repeat letters and skips the swap. If the magic letter changes, directly or through a swap, the free skills are cleared because they belong to the old magic option.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Tests",
+          "lineRange": [
+            470,
+            546
+          ],
+          "explanation": "The first test compares the letter descriptions with the shipped rules, including unavailable combinations. The second checks that Priority swaps columns, that choosing the same letter again changes nothing, and that Sum to Ten allows repeated letters. Both work on plain functions and data, so no window is needed.",
+          "tourOrder": 11
+        }
+      ]
+    },
+    "crates/persona-sr5/src/attributes.rs": {
+      "overview": "The Attributes tab: steppers for every rating beside the derived stats they lead to. It also contains the edit rules for ratings, points and metatype changes, which other modules reuse. The core crate supplies maximums, augmented values and Karma costs.",
+      "sections": [
+        {
+          "title": "Building the table",
+          "lineRange": [
+            1,
+            51
+          ],
+          "explanation": "The tab groups the attributes into Physical, Mental and Special by slicing the `NATURAL` array, so that array's order matters. Magic or Resonance is added only if the core gives both a starting rating and a maximum. The \"From points\" column is left out for point-buy, which has no points. The derived stats fill the right column.",
+          "tourOrder": 11
+        },
+        {
+          "title": "One attribute row",
+          "lineRange": [
+            53,
+            107
+          ],
+          "explanation": "A row shows the name with its range, a rating stepper, the augmented value, an optional points stepper and the Karma cost. The augmented value appears only when it differs from a rating that is actually set. The points stepper is limited to the ranks above the minimum. It stays visible if points are set on an attribute that can't be raised, so that such points can be removed.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Editing a rating",
+          "lineRange": [
+            109,
+            136
+          ],
+          "explanation": "`rate_attribute` stores the new rating and lets new ranks use free points from the right pool, as far as there are any. Lowering a rating goes through `set_attribute`, which clamps the points to the remaining ranks. `saturating_sub` keeps the unsigned arithmetic safe when the rating goes down. A value of zero points is stored as no entry.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Changing the metatype",
+          "lineRange": [
+            138,
+            167
+          ],
+          "explanation": "A new metatype moves the minimums, so copying ratings would silently change what the player bought. The code records the ranks above the old minimum first, then rebuilds each rating from the new minimum plus those ranks, up to the new maximum. The maximum comes from the character, since qualities can raise it. Attributes that were never set stay unset.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Tests",
+          "lineRange": [
+            169,
+            245
+          ],
+          "explanation": "The first test follows free points across methods: none in point-buy, ranks already paid with Karma stay so, and a broken file with `u8::MAX` points must not overflow. The second moves a human to troll and back, showing that ranks survive except those above the troll's maximum. It ends with Exceptional Attribute raising that maximum by one.",
+          "tourOrder": 11
+        }
+      ]
+    },
+    "crates/persona-sr5/src/widgets.rs": {
+      "overview": "Shared building blocks for all tabs: dialogs, layout pieces, buttons, steppers and menus. Most controls take a closure over `&Rules` and `&mut Character`, so a tab describes an edit and the widget handles the interface work. Keeping these pieces here gives the tabs one look and one path for changes.",
+      "sections": [
+        {
+          "title": "Dialogs",
+          "lineRange": [
+            1,
+            94
+          ],
+          "explanation": "`ask_text` asks for one line and passes on the trimmed text only if it isn't empty. `ask` offers several actions plus Cancel and focuses the main one. Both handle Enter in `on_ok`, because the dialog receives the key before its buttons do. `Rc` lets one closure be shared by the button and the key handler.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Text and page layout",
+          "lineRange": [
+            96,
+            162
+          ],
+          "explanation": "Small functions return styled `Div`s that callers can extend further. `heading` follows the theme choice with its font, and `columns` fixes the total page width so that two columns fit beside the side panel. `view_switch` is a segmented tab bar for tabs with two views, and it calls `cx.notify()` so that the page is drawn again.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Rows and cells",
+          "lineRange": [
+            164,
+            242
+          ],
+          "explanation": "The pieces of tables and lists: header row, name cell, ruled row, label-value line and muted note. `min_w_0` appears where long text should wrap instead of running into the next column. `line` can mark a bad value in red, which the side panel uses for overspent points.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Names and data helpers",
+          "lineRange": [
+            244,
+            263
+          ],
+          "explanation": "`display_name` looks up the English name and falls back to the id, so a missing translation is visible but harmless. `allowed` hides entries from books the character does not use. `set_or_remove` stores zero as no entry, which keeps the maps free of meaningless values.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Buttons and row inputs",
+          "lineRange": [
+            265,
+            337
+          ],
+          "explanation": "`add_button` and `remove_button` wrap a listener on the root view. `row_input` solves a subtle problem: rows can move when another is removed, so an index stored at creation would go stale. It finds the input's current position by entity id each time the text changes. `RowList` pairs the list of inputs with the matching rename function.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Stepper, tooltip and checkbox",
+          "lineRange": [
+            339,
+            404
+          ],
+          "explanation": "`stepper` disables each button at its end of the range, and saturating arithmetic protects the calculation at the limits of `u8`. The inner `button` closure is shared by minus and plus. `checkbox` follows the same pattern and hands the new state to its `set` closure. Both edit through `edit_with_rules`.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Menus and submenus",
+          "lineRange": [
+            406,
+            485
+          ],
+          "explanation": "`MenuAction` is a shared closure over the root view, so menus, pickers and dialogs can exchange actions. `Node` describes a menu as a tree of items, submenus and disabled lines, and `fill_menu` calls itself for each submenu. The menu is marked scrollable because the library limits its height only then.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Selects and guarded edits",
+          "lineRange": [
+            487,
+            544
+          ],
+          "explanation": "`select` maps labelled values to menu items, and `none_select` adds a \"None\" option for ids. Both end in `rules_action`, which passes the edit to `confirm_losses` so the user is asked if it would drop other choices. `edit_with_rules` is the final step: it clones the shared handle to the rules, which avoids borrowing the view twice, and edits only if the rules loaded.",
+          "tourOrder": 11
+        }
+      ]
+    },
+    "crates/persona-sr5/src/panel.rs": {
+      "overview": "The side panel beside every tab, with the Karma budget, points left and a list of problems. It turns the plain text messages of the core checks into clickable entries that open the right tab. This makes the validation of the core crate visible while the user edits.",
+      "sections": [
+        {
+          "title": "The Problem type",
+          "lineRange": [
+            1,
+            28
+          ],
+          "explanation": "A `Problem` stores its tab, whether it is an error or a warning, and its text. Two methods decide which view to open on tabs with two views, Skills and Magic. `about_powers` first excludes formula messages, because an id such as `powerbolt` also contains the word power.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Collecting problems",
+          "lineRange": [
+            30,
+            54
+          ],
+          "explanation": "The structural check comes first, and the creation report runs only if it finds nothing, since the report assumes valid references. `problem` is a closure that returns a closure, so the same mapping can be made for errors and for warnings. Errors come before warnings in the result.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Matching messages to tabs",
+          "lineRange": [
+            56,
+            149
+          ],
+          "explanation": "Tables of prefixes and phrases link the core's English messages to tabs. `problem_tab` removes a leading \"unknown \", looks for a subject and lets some quality messages point to the tab where the value is set. If the result is a hidden tab, it falls back to the Overview. The order of entries matters because the first match wins, and the `shortcut:` comment admits that this breaks once messages are translated.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Panel layout",
+          "lineRange": [
+            151,
+            181
+          ],
+          "explanation": "A fixed-width column stacks the three sections and scrolls when they don't fit. The return type `impl IntoElement + use<>` states that the result captures no lifetimes from the arguments, so it can outlive the borrowed rules and character.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Karma and gauge",
+          "lineRange": [
+            183,
+            258
+          ],
+          "explanation": "Lists what each part of the character costs and leaves out zero entries. Negative qualities and swapped spells are shown as negative numbers because they give Karma back. The gauge has 25 ticks. `gauge_ticks` lights at least one as soon as anything is spent and never leaves its scale, even when the budget is exceeded or zero.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Points left",
+          "lineRange": [
+            260,
+            312
+          ],
+          "explanation": "Shows the creation pools and marks one in red if it is overspent, or if it must be spent exactly and isn't. Free contacts, spells and complex forms follow, without the red mark, because taking more than the free ones simply costs Karma. Power Points appear only for characters that have or spend any.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Clickable problem list",
+          "lineRange": [
+            314,
+            368
+          ],
+          "explanation": "Each problem becomes a row with an icon, its text and the name of its tab. A click changes `this.tab` and picks the matching sub-view on the Skills and Magic tabs. The colors are copied out of the theme before the listener is made, which ends the borrow of `cx`. `capitalized` works on characters, not bytes, so it is safe for any text.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Tests",
+          "lineRange": [
+            370,
+            533
+          ],
+          "explanation": "`assert_tab` edits a character, collects real core messages and checks the tab. This guards against a changed message breaking the text matching. Other tests cover the sub-views, misleading quality ids, hidden tabs and the limits of the gauge.",
+          "tourOrder": 11
+        }
+      ]
+    },
+    "crates/persona-sr5/src/magic.rs": {
+      "overview": "The Magic tab: tradition, mentor, spells, rituals, preparations and adept powers. It is the largest tab because magic types differ in what they offer, and because one choice often affects others. Rendering functions sit beside plain edit functions such as `set_way` and `refit`, which other modules reuse and tests can call without a window.",
+      "sections": [
+        {
+          "title": "Page layout",
+          "lineRange": [
+            1,
+            95
+          ],
+          "explanation": "`magic` decides which parts the character needs. A type with both powers and casting gets a switch between two views, while an adept sees everything on one page. Powers left over from a former type are still shown so that the user can clear the resulting error. The form, lists and values are then placed into two columns.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Tradition, gifts and formula lists",
+          "lineRange": [
+            97,
+            291
+          ],
+          "explanation": "These functions fill the casting view: aspect and tradition selects, the values a tradition sets, bought Power Points and gifts of the magic priority. Each formula list needs the skill that uses it, but learned entries stay visible after a type change so they can be removed. The same principle, show what is set even if it is no longer allowed, recurs throughout the file.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Choosing a Way or tradition",
+          "lineRange": [
+            293,
+            344
+          ],
+          "explanation": "Ways are qualities, but they get a menu of their own here. `set_way` removes the old Way, replaces the Mentor Spirit quality if the new Way brings a mentor, and clears the discounts tied to the old one. Both edits end by dropping free powers that nothing grants any more.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Mentor spirit",
+          "lineRange": [
+            346,
+            504
+          ],
+          "explanation": "The mentor belongs to a quality, either Mentor Spirit or a Way, so the function first finds that quality. More selects follow only if the mentor offers an advantage or skill choice, or if one is already set. `set_mentor` builds a fresh pick, which resets choices of the old mentor but keeps the side. Without a mentor, the Mentor Spirit quality is removed, while a Way stays and is reported as incomplete.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Power names and bonuses",
+          "lineRange": [
+            506,
+            625
+          ],
+          "explanation": "`power_label` puts the actual choice into the name, replacing a placeholder such as \"(Skill)\". `power_bonuses` separates bonuses that always apply from situational ones and names powers the app can't calculate, so the user isn't misled. `bonus_text` matches on target and amount to choose the unit, including singular and plural.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Power table",
+          "lineRange": [
+            627,
+            769
+          ],
+          "explanation": "Each pick gets a level stepper, its cost, an optional Way discount and a Remove button. Free levels are fixed by their source and shown as text. The discount box is disabled when no discount is left, but one that is set can always be cleared. Two pickers follow, one for bought powers and one for free powers, both hiding choices that clash with existing picks.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Power offers and affordability",
+          "lineRange": [
+            771,
+            917
+          ],
+          "explanation": "`power_offer` turns a rules entry into a picker entry: added at once, after a sub-choice, or after a text prompt. `affordable` returns the pick that the remaining points can pay for, with the Way's discount only when it is needed. `add_power` uses the same function, so what the list promises and what is added agree. An unaffordable power can still be added, and the report then shows the overspending.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Free skills, spells and rituals",
+          "lineRange": [
+            919,
+            1211
+          ],
+          "explanation": "Function pointers such as `SPELLS` select a list inside `Magic`, so spells and preparations share one renderer. `version_offer` handles entries that exist in several versions and hides those already learned. Its `Learn` closure hides whether a spell or a ritual is added. `magic_list` and `magic_row` give all lists, including those of other tabs, the same appearance.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Changing type with refit",
+          "lineRange": [
+            1213,
+            1297
+          ],
+          "explanation": "`refit` wraps any change that can alter the special attribute. It compares the starting rating before and after, removes an attribute that no longer applies, and moves one that was still at the old start. A rating the user raised is kept, and only lifted if it is below the new start. Points and free aspect groups are then trimmed to match, so the structural check stays clean.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Tests",
+          "lineRange": [
+            1299,
+            1447
+          ],
+          "explanation": "The tests use the shipped rules. They check bonus texts for every adept power, the interplay of Way and mentor, and which free powers a new tradition or mentor drops. The last one spends Power Points down to a fraction and shows that the discount is used only when it makes a power affordable.",
+          "tourOrder": 12
+        }
+      ]
+    },
+    "crates/persona-sr5/src/picker.rs": {
+      "overview": "A searchable popover list for adding entries from large catalogues, used by the Magic tab for spells, rituals and powers. Callers describe entries as `Offer`s, and the picker handles search, group tabs, the price filter and nested choices. It stays open after an addition, so several entries can be added in a row.",
+      "sections": [
+        {
+          "title": "Offers and picks",
+          "lineRange": [
+            1,
+            41
+          ],
+          "explanation": "An `Offer` is what the list shows: name, note, optional tag, group and price state. `affordable` is an `Option<bool>` because \"costs no points\" is different from both yes and no. `Pick` says what happens on selection: add at once, ask in a dialog, or list further choices.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Building the popover",
+          "lineRange": [
+            43,
+            96
+          ],
+          "explanation": "`picker` returns `None` without offers, so callers need no button for an empty list. The list state is keyed and lives only while the popover is open, which resets search and filters each time. The offers are refreshed on every render, so the list follows the character after each addition. A weak handle to the popover avoids a reference cycle.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Filter row",
+          "lineRange": [
+            98,
+            156
+          ],
+          "explanation": "The line above the search box has two forms. Inside an offer's choices it is a Back button with a title; otherwise it shows group tabs and an \"Only affordable\" box. Both filters appear only if the offers have groups or prices, so simple lists stay simple.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Changing filters and levels",
+          "lineRange": [
+            158,
+            185
+          ],
+          "explanation": "`narrow` and `open` both clear the selected row, because the same index may now mean another entry. They also return the focus to the search box, so the user can continue typing. `open` additionally empties the query when moving into or out of an offer's choices.",
+          "tourOrder": 12
+        },
+        {
+          "title": "List state and search",
+          "lineRange": [
+            187,
+            250
+          ],
+          "explanation": "`PickerList` keeps all offers and the filtered `shown` list separately. The open offer is stored by label rather than by index, so it survives a refresh of the offers. `narrowed` is a pure function: it filters by text, group and price, then moves names that start with the query to the front. The sort is stable, so the alphabetical order remains within each part.",
+          "tourOrder": 12
+        },
+        {
+          "title": "List delegate",
+          "lineRange": [
+            252,
+            320
+          ],
+          "explanation": "The implementation of the library's `ListDelegate` connects search, row count and rendering. Search is immediate, so it returns a finished task. Unaffordable entries are muted but remain selectable. Each row also gets an accessibility label with its name and note.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Confirming a pick",
+          "lineRange": [
+            322,
+            355
+          ],
+          "explanation": "For a dialog, the popover is closed first, because closing returns the focus and would otherwise take it from the dialog. Changes to the list itself are deferred until the current update has finished. After an addition the selection is cleared, since the next row moves up and another Enter would add it by accident.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Test",
+          "lineRange": [
+            357,
+            384
+          ],
+          "explanation": "The filtering is tested without any window because `narrowed` takes and returns plain data. The cases cover names that start with the query before names that merely contain it, search without regard to case, the group filter, and that entries without a price pass the affordable filter.",
+          "tourOrder": 12
+        }
+      ]
+    },
+    "crates/persona-sr5/src/losses.rs": {
+      "overview": "Protects the user from side effects of an edit. The edit is tried on a copy of the character, the two versions are compared, and a dialog lists what would disappear besides the intended change. `rules_action` in `widgets.rs` routes menus and selects through this module.",
+      "sections": [
+        {
+          "title": "Try, compare, ask",
+          "lineRange": [
+            1,
+            29
+          ],
+          "explanation": "`confirm_losses` receives the edit twice: `set` for the trial on a clone and `apply` for the real change. Without losses, `apply` runs at once and the user notices nothing. Otherwise `ask` shows the list with Continue and Cancel. Comparing results means that individual edits need no code of their own to predict their effects.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Losses among qualities",
+          "lineRange": [
+            31,
+            70
+          ],
+          "explanation": "Each old quality is looked up in the new character. A removed one is reported only if the edit pushed it out, not if the user removed it directly. Values stored on it, such as drake powers or an element, are listed as well. If a quality stays but its mentor or side changes, its lost skill, advantage and detail are named.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Magic, method and points",
+          "lineRange": [
+            72,
+            120
+          ],
+          "explanation": "A special attribute counts as lost only if it was above its start, since otherwise the user had raised nothing. Entering point-buy names the priorities and the play level. A changed metatype gets a comparison of ranks instead of points, because its starting ratings move. Skill and specialization points are compared as sums.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Losses among magic picks",
+          "lineRange": [
+            122,
+            166
+          ],
+          "explanation": "`magic_losses` compares the old magic data with the new, using an empty `Magic` when none remains. That default lets one code path handle both a changed type and a removed one. Powers are matched by their choice, so a lost discount can be told apart from a lost power. `gone` is the generic helper for the simple lists.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Test",
+          "lineRange": [
+            168,
+            275
+          ],
+          "explanation": "One long scenario runs real edits and compares the exact list of names. It covers both directions: a direct removal must not ask, while a displaced Mentor Spirit or a quality that depended on removed knowledge must. Later parts cover ranks above a new maximum, switching to point-buy, a new magic letter and drake powers.",
+          "tourOrder": 12
+        }
+      ]
+    },
+    "crates/persona-sr5-core/src/rules/tests.rs": {
+      "overview": "The harness for testing the rules loader. It reads the real data directory into memory, lets a test add a faulty entry and checks the reported error. The tests themselves are in the submodules declared at the top.",
+      "sections": [
+        {
+          "title": "Modules and data path",
+          "lineRange": [
+            1,
+            11
+          ],
+          "explanation": "Declares one test module per area. `DATA` is built at compile time from `CARGO_MANIFEST_DIR`, so the tests find the shipped data no matter which directory they are started from.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Loading and changing data",
+          "lineRange": [
+            13,
+            21
+          ],
+          "explanation": "`data` reads all files into a map from relative path to text, and `append` adds text to one of them. Faults exist only in memory, so the real files are never touched. Each test starts from the complete valid data, so an error can only come from what the test added.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Asserting a load error",
+          "lineRange": [
+            23,
+            33
+          ],
+          "explanation": "`assert_error` expects loading to fail and searches all errors for one with the right file, id and message part. Because the loader reports every defect, looking for one among many is the right check. On failure it prints the full list, and `#[track_caller]` makes the panic point to the calling test.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Shared shortcuts",
+          "lineRange": [
+            35,
+            60
+          ],
+          "explanation": "`assert_power_error` adds a minimal adept power together with its English text, so the missing translation doesn't cause an additional error. `find` returns an entry by id from any catalogue through the `HasId` trait and panics with a clear message. `QUALITY` is the start of a quality entry that tests can complete.",
+          "tourOrder": 13
+        }
+      ]
+    },
+    "crates/persona-sr5-core/src/character/tests.rs": {
+      "overview": "Shared fixtures and helpers for the character tests, plus a few tests of rule choices, ratings and maximums. Fixtures are TOML texts like those a user would save, so each test also exercises the file format. The larger suites, such as creation and pools, are in submodules.",
+      "sections": [
+        {
+          "title": "Test modules",
+          "lineRange": [
+            1,
+            9
+          ],
+          "explanation": "Lists the submodules, which follow the source modules they test. They reach the fixtures and helpers below with `use super::*`, without anything being made public.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Priority fixture",
+          "lineRange": [
+            11,
+            129
+          ],
+          "explanation": "Kyra is an elf built with the Priority method at Street level. Points and Karma are balanced so that the creation report is empty. Tests replace a small part of the text and see exactly one consequence, so a change to this fixture can affect many expected numbers.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Point-buy fixture and magic helper",
+          "lineRange": [
+            131,
+            153
+          ],
+          "explanation": "`POINT_BUY` is a minimal troll that allows Run Faster. `magical` inserts a `[magic]` table and extra attribute lines into any fixture text. It asserts that the text has the expected parts, so an unsuitable fixture fails clearly instead of leaving the text unchanged.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Rules helpers",
+          "lineRange": [
+            155,
+            195
+          ],
+          "explanation": "`rules` loads the shipped data, so tests run against the real rules. `rules_with_rulesets` adds an artificial option and three rulesets, which makes conflicts testable without depending on real options. `assert_rule_choices` takes the expected result as a `Result`, so success and errors use the same helper.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Rule choice tests",
+          "lineRange": [
+            197,
+            235
+          ],
+          "explanation": "Rulesets that disagree on an option produce an error unless the character settles the choice explicitly. Several unknown ids are all reported together. The round-trip test saves and reloads a character, and checks that one without rule settings writes no `[rules]` table.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Ratings and maximums",
+          "lineRange": [
+            237,
+            262
+          ],
+          "explanation": "`skill_rating` counts a group's rating for its members and tells exotic skills apart by their detail. `attribute_max` includes qualities: Exceptional Attribute raises only the chosen attribute, and Lucky raises Edge. Each expected value depends on the shipped metatype data.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Full point-buy fixture",
+          "lineRange": [
+            264,
+            322
+          ],
+          "explanation": "`BRICK` is a fuller troll with a skill group's members bought one by one, following an example in the Core book. The submodules use it for Karma, conversion and point-buy budgets. Working from a printed example ties the expected numbers to the rulebook.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Conversion helpers",
+          "lineRange": [
+            324,
+            347
+          ],
+          "explanation": "`converted` changes a point-buy character to the Priority or Sum to Ten method and at once checks that the result is structurally valid. `priorities` builds a set of letters with magic at E, and `points` extracts the points per skill for short comparisons.",
+          "tourOrder": 13
+        }
+      ]
+    },
+    "crates/persona-sr5-core/src/character/tests/creation.rs": {
+      "overview": "The largest character suite. It checks the creation report: limits, requirements, budgets and point pools for all three creation methods. Most tests replace a little text in a shared fixture and compare the messages. The sections below are representative examples; the tests between them follow the same patterns.",
+      "sections": [
+        {
+          "title": "Edit-and-check helpers",
+          "lineRange": [
+            1,
+            30
+          ],
+          "explanation": "`creation_errors` and `priority_report` replace text in the `PRIORITY` fixture and return the report. They assert first that the text to replace exists, since a replacement that finds nothing would make a test pass for the wrong reason. `#[track_caller]` moves the reported position to the test.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Baseline and simple limits",
+          "lineRange": [
+            32,
+            99
+          ],
+          "explanation": "`creation_passes_fixture` proves that the untouched fixture gives an empty report, which all other tests rely on. The limit tests then cross one boundary at a time, such as Agility above its maximum or a skill above 6. Where a value is allowed but expensive, the exact Karma error shows that no other rule complained.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Native languages",
+          "lineRange": [
+            101,
+            130
+          ],
+          "explanation": "A local closure filters the report for lines about native languages, so unrelated messages don't matter. Named edits are combined into cases: too many languages, the Bilingual quality raising the limit, and none at all. This is a compact way to test how rules combine.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Uncouth and Uneducated",
+          "lineRange": [
+            313,
+            404
+          ],
+          "explanation": "These qualities double costs for some skills, which touches points, Karma, groups, knowledge and dice pools. The test measures differences against a character without the quality, so the numbers show just the effect. Comments explain the calculation, for example when buying single ranks is cheaper than a group. It ends with a conversion that must not overspend.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Point-buy budgets",
+          "lineRange": [
+            474,
+            536
+          ],
+          "explanation": "Compares complete reports for `BRICK`, so an unexpected extra message would also fail. It covers unspent Karma, free knowledge points and overspending. A character is then raised to exactly 800 Karma and pushed one over, testing both sides of the boundary.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Magic priority",
+          "lineRange": [
+            555,
+            619
+          ],
+          "explanation": "`adept_report` turns the fixture into an adept at magic B and lowers skills to E. The test checks a rating below the start, at the maximum and above it, and that Exceptional Attribute lifts the limit. It also confirms that starting Magic costs no Karma, and that a mundane character with a better magic letter gets a warning, not an error.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Adept powers",
+          "lineRange": [
+            621,
+            699
+          ],
+          "explanation": "Checks Power Point totals, level limits and which magic types may buy points or powers. The `report` closure first asserts that the structural check is clean, so only creation rules are tested. A small but telling case makes sure that an empty power list gives 0 and not negative zero, which would be displayed as \"-0\".",
+          "tourOrder": 13
+        },
+        {
+          "title": "Sum to Ten and pools",
+          "lineRange": [
+            1142,
+            1250
+          ],
+          "explanation": "Sum to Ten may repeat letters. Overspending is an error, while an unspent point is only a warning. The pool test distinguishes in the same way: attribute, skill and group points must be spent exactly, but special attribute and free knowledge points may remain. It also confirms that points can't raise a skill of a bought group.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Karma under Priority",
+          "lineRange": [
+            1252,
+            1304
+          ],
+          "explanation": "Covers the Karma budget at different play levels, the limit on Karma carried over, and free Karma for contacts. The comments write out each sum, so a failing number can be traced to a rule. The last part tests the cap on starting Karma plus negative minus positive qualities, at 27 and just within the limit.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Dracoform values",
+          "lineRange": [
+            1728,
+            1803
+          ],
+          "explanation": "Compares a drake's human form with its dracoform: attributes, armor, resistance tests, attacks and skills. Most checks measure the gain between the two forms. The dracoform's bonus comes on top of the usual limit for adept powers, and a character who still owes Karma for the quality has no dracoform at all.",
+          "tourOrder": 13
+        }
+      ]
+    },
+    "crates/persona-sr5-core/src/character/tests/pools.rs": {
+      "overview": "Tests for the numbers a character ends up with: dice pools, derived stats, drain, spirit and Matrix pools, and the bonuses from adept powers, traditions, Ways and mentor spirits. They load the shipped rules from `data/`, so a wrong catalogue entry can fail them just as a code bug can. Most tests start from the shared TOML fixtures `BRICK` (a troll) and `PRIORITY` (Kyra), adding text to them. The sections below pick out representative tests; the file has many more in the same style.",
+      "sections": [
+        {
+          "title": "Adept power bonuses",
+          "lineRange": [
+            3,
+            88
+          ],
+          "explanation": "`power_effects` compares an adept version of Brick with the plain one, so it asserts only the difference the powers make. It also adds an effect to `astral-perception` in memory to show that a power without levels counts as level 1. `power_bonuses_sum_the_powers_alone` checks the merged bonus list, including Reaction +3 and +2 stopping at +4. Its last loop gives an adept each catalogue power in turn and compares the number of bonuses with the number of effects, so a newly added power is covered without a new test.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Augmented attributes",
+          "lineRange": [
+            99,
+            134
+          ],
+          "explanation": "Raised attributes must flow into everything built on them: initiative, the physical limit, the physical monitor and damage resistance. Expected values are worked out from the natural ratings rather than hard-coded. A level 6 body power still gives only +4, the augmentation maximum cited from the German rulebook. The final assertion checks the opposite boundary: Karma is charged on natural ratings, so both adepts have the same attribute cost.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Synthetic effects on qualities",
+          "lineRange": [
+            136,
+            209
+          ],
+          "explanation": "The `effects` helper returns a mutable effect list for one quality, letting a test attach exactly the effects it wants to otherwise real rules. `dice_pool_applies_effects` then checks targeting by skill and by attribute, an effect granted through the elf metatype, and a conditional bonus. Conditional dice stay in a separate `conditional` list and are not added to `modifier`. Untrained arcana and an unknown skill both yield `None` instead of a zero pool.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Conditions, thresholds and severity",
+          "lineRange": [
+            246,
+            343
+          ],
+          "explanation": "These tests use the shipped quality effects. A mild allergy attaches its penalty to physical pools, while a severe one applies to every test and therefore appears in `situational_dice`, which has no specific pool. Thresholds and glitch changes are checked in their own fields. `karma_part_dice` and `addiction_effects` cover amounts that depend on the option picked, such as an addiction's severity; they first clear Brick's allergy so it cannot blur the result.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Quality effects on derived stats",
+          "lineRange": [
+            370,
+            414
+          ],
+          "explanation": "Qualities and powers can change derived values as well as dice. The first test layers Will to Live, Low Pain Tolerance and Natural Hardening on Brick and compares overflow, wound interval and biofeedback filtering with the baseline. Supernatural Toughness must add boxes to both condition monitors. Focused Concentration at rating 3 must give `sustain_free` 3.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Matrix action pools",
+          "lineRange": [
+            567,
+            633
+          ],
+          "explanation": "A Matrix action uses its own attribute instead of the one linked to the skill, which the Control Device assertion isolates by subtracting the two pools. Codeslinger and Codeblock change only the action they name and leave the ordinary Cybercombat pool alone. A table of bad picks checks the messages from `check`. The last part shows the two validation stages: erasing a signature without Resonance passes the structure check but is an error in `creation_report`.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Published sample character",
+          "lineRange": [
+            635,
+            689
+          ],
+          "explanation": "This test rebuilds Mega Pulse from page 108 of the core rulebook and compares the entire `Derived` struct with literal numbers. The expected values come from outside the code, unlike tests that recompute a formula. Because every field is written out, adding a field to `Derived` forces the author to decide its value here. Resonance is left out, as the comment says.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Tradition effects and free picks",
+          "lineRange": [
+            957,
+            1081
+          ],
+          "explanation": "Traditions can change summoning, spellcasting and drain, and `tradition_effects` includes Hermetic as an unmodified control. Some also hand out qualities for free. The tests check that a free quality costs 0 Karma only for followers who meet its requirements, that a free negative quality gives no Karma, and that an unused free pick produces a warning. For the Norse berserker, a power granted by both tradition and mentor still counts as one pick.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Way discounts",
+          "lineRange": [
+            1083,
+            1157
+          ],
+          "explanation": "`on_way` builds a Magic 5 adept with the given qualities and powers. A discount halves the cost of one level, so `power_points` returns 1.75 used of 5.0 in the first case. The rest of the test walks the limits: at most two discounts at Magic 5, only powers on the Way's list, matching skill or limit choices, and nothing that costs 0.25 points. The Spiritual Way is the exception that may borrow one power from another Way.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Splitting mentor powers",
+          "lineRange": [
+            1189,
+            1274
+          ],
+          "explanation": "Some mentors offer power levels that can be divided over several powers, or a choice between alternatives. Each table row lists a mentor, the chosen powers, how many entries the mentor does not give and how many free entries remain. Expressing the matching rules as data keeps awkward cases, such as mixing two alternatives, easy to compare. The closing cases cover adepts on a Way, who receive every alternative but cannot take one twice in place of another.",
+          "tourOrder": 13
+        }
+      ]
+    },
+    "tools/books.toml": {
+      "overview": "The index of sourcebook PDFs used by the extraction tools. Each table key, such as `en-core`, is the short name you pass to `find_field.py`. Entries store only a path and page arithmetic; the opening comment forbids committing any text from the books.",
+      "sections": [
+        {
+          "title": "Format and core books",
+          "lineRange": [
+            1,
+            13
+          ],
+          "explanation": "The header defines the three fields. `pdf` is relative to a directory given on the command line, so no personal path is stored. `book` is the id used in `data/books.toml`, and `offset` converts a PDF page into the page number printed in the book. With `offset = 2`, PDF page 74 is book page 72.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Run books and Kreuzfeuer",
+          "lineRange": [
+            15,
+            29
+          ],
+          "explanation": "Entries come in English and German versions, marked by the `en-` and `de-` prefixes. Run & Gun and Kreuzfeuer have only a `pdf` field. `find_field.py` reads `offset` directly, so it cannot search those two until an offset is added.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Magic books",
+          "lineRange": [
+            31,
+            69
+          ],
+          "explanation": "The books behind much of the magic data, listed as English and German pairs. Offsets differ from book to book: 2 for Street Grimoire, 1 for Forbidden Arcana and 0 for Shadow Spells. Each one has to be determined for the PDF at hand.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Later books",
+          "lineRange": [
+            71,
+            94
+          ],
+          "explanation": "Hard Targets, Better Than Bad and their German counterparts supply later qualities in `gen_qualities.py`. State of the Art ADL has only a German entry, and the generator notes that the English names for its qualities are the project's own.",
+          "tourOrder": 14
+        }
+      ]
+    },
+    "tools/find_field.py": {
+      "overview": "A small command-line search over one sourcebook PDF. Given a field name such as `Default`, it prints every entry with that field as `book page|heading|field text`. It supports the research before a generator is edited; it writes nothing to the repository.",
+      "sections": [
+        {
+          "title": "Usage and arguments",
+          "lineRange": [
+            1,
+            8
+          ],
+          "explanation": "The script takes the PDF directory, a book name from `tools/books.toml` and the field key. `python -I` runs Python in isolated mode, and the book list is located relative to `__file__`, so the working directory does not matter. An unknown book name simply ends in a `KeyError`, which is acceptable for a developer tool.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Extract pages and lines",
+          "lineRange": [
+            9,
+            16
+          ],
+          "explanation": "The external program `pdftotext` writes UTF-8 text to standard output, and `check=True` stops the script if it fails. The `-layout` option is deliberately not used because it would interleave the columns of two-column pages. Form feeds separate pages, so the loop index gives the PDF page, and subtracting the offset gives the printed page. Every line is kept together with its page number.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Recognise headings",
+          "lineRange": [
+            17,
+            17
+          ],
+          "explanation": "Entry headings are assumed to be lines in capitals, with German umlauts, digits and some punctuation allowed, plus an optional suffix in parentheses. This is a heuristic based on the books' typography, not on any PDF structure. A heading in mixed case will be missed.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Collect the field text",
+          "lineRange": [
+            18,
+            25
+          ],
+          "explanation": "Each line starting with the key and a colon begins a match. Following lines are joined until a blank line, a heading or the 600 character guard. The guard keeps a badly extracted page from producing an enormous result.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Find the entry heading",
+          "lineRange": [
+            26,
+            32
+          ],
+          "explanation": "The script walks backwards from the field to the nearest heading and prints that heading's page. The check for a heading starting with `(` is meant to join a name split over two lines, but the pattern on line 17 only accepts lines that start with a letter, so it does not appear reachable. If no heading precedes the field, `k` becomes -1 and Python's negative indexing returns the last line of the book, so treat the output as a lead to verify.",
+          "tourOrder": 14
+        }
+      ]
+    },
+    "tools/gen_common.py": {
+      "overview": "The helpers shared by the `gen_*.py` data generators. It fixes the repository root, quotes strings, writes files and builds the language tables with names and page references. Keeping these here gives the generators the same output format.",
+      "sections": [
+        {
+          "title": "Repository root",
+          "lineRange": [
+            1,
+            4
+          ],
+          "explanation": "The root is read from the first command-line argument when the module is imported. Generators can therefore use `root` without parsing arguments themselves. The cost is that importing the module without an argument raises an `IndexError`.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Quoting and writing",
+          "lineRange": [
+            6,
+            10
+          ],
+          "explanation": "`q` turns text into a TOML string and escapes double quotes only, which suits the names it handles but is not a general TOML encoder. `write` encodes to UTF-8 and writes bytes, so Python does not convert line endings on Windows. The generated files therefore come out the same on every system.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Language tables",
+          "lineRange": [
+            12,
+            18
+          ],
+          "explanation": "`texts` creates one table per entry with its display name and source. `col` selects the column holding the text, letting one entry list serve both English and German. The tuple is normally `(name, page)`, and an optional third element names another book. That is how a single qualities file can mix core rulebook and supplement entries.",
+          "tourOrder": 14
+        }
+      ]
+    },
+    "tools/gen_qualities.py": {
+      "overview": "Generates `data/qualities.toml`, its English and German text files, and the rule options for Uncouth and Uneducated. Each quality is one call that keeps cost, requirements, effects, names and page numbers together. Changes to qualities belong here, because the next run overwrites the TOML files. It is also a good place to see how rulings and gaps in the rules engine are recorded next to the data.",
+      "sections": [
+        {
+          "title": "Metatype traits",
+          "lineRange": [
+            1,
+            43
+          ],
+          "explanation": "The script adds `tools/` to the import path itself because `python -I` leaves it out. Traits such as Low-Light Vision and Dermal Armor are qualities too, but they have no Karma cost, so they are written as a literal TOML block. The `TRAITS` list supplies their names and pages separately for the language files.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Quality helper and vocabulary",
+          "lineRange": [
+            45,
+            62
+          ],
+          "explanation": "`MAGIC`, `DRAKE` and `NOT_WEAK` are pieces of the requirement language reused by many entries. `q` appends one tuple to the list `Q`, and nothing is written until the end of the script. `extra` holds raw TOML lines, so a new effect kind needs no change to the helper. `note` marks an entry whose rules are not fully modelled.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Core rulebook qualities",
+          "lineRange": [
+            63,
+            274
+          ],
+          "explanation": "Positive qualities come first, then negative ones. Costs take three forms: a flat `karma`, a `ratings` list with one cost per level, and `karma-parts` where the player picks options that each have a price. Comments record the page, any conflict between the English and German books, and rulings by the project's user. Where the books disagree, the notes often read \"DE wins\", meaning the German text is followed.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Adept Ways",
+          "lineRange": [
+            276,
+            353
+          ],
+          "explanation": "`sg` adds the Street Grimoire book ids to each name, and `way` builds the parts common to the adept Ways. A power can be given as a plain id or as a raw body, for example Improved Ability limited to certain skills. Raw bodies are recognised by the `=` they contain. The section ends with the spirit qualities Spirit Champion and Spirit Pariah.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Mastery building blocks",
+          "lineRange": [
+            355,
+            410
+          ],
+          "explanation": "Mastery qualities have complex prerequisites, so small functions build the requirement text: `rated` for skill ratings per level, `spells` for known spells, `either` and `every` for logic. `mastery` combines them and always adds the Magic requirement. `NOT_YET` stands for `unavailable`, used when a prerequisite such as a metamagic is not in the rules yet, so the quality cannot be taken by mistake.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Mastery qualities",
+          "lineRange": [
+            412,
+            560
+          ],
+          "explanation": "The catalogue itself reads almost like the book: name, pages, prerequisites, traditions and a note on what the play sheet would need. `ELEMENTS` lists the spells that count as related to each element, which the comment marks as the project's own ruling. The final `assert` expects exactly 51 entries, a cheap guard against losing one during an edit.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Qualities from later books",
+          "lineRange": [
+            562,
+            649
+          ],
+          "explanation": "Each book gets a short wrapper that fills in its ids and page numbers: `ht`, `btb`, `adl` and `hs`. The drake quality shows how entries interact: it excludes technomancers and latent drakes, and it grants Wanted through an effect. Wanted in turn excludes drakes, so a player cannot also buy it for Karma.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Notoriety as a cross-cut",
+          "lineRange": [
+            651,
+            669
+          ],
+          "explanation": "Notoriety changes apply to many qualities, so they are kept in one dictionary instead of being repeated in each call. `with_notoriety` adds the effect to the text of an entry, creating the `effects` list if there is no extra text. It edits TOML as a string and expects `effects` to be the last thing in `extra`; other raw lines placed after the list would break the result.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Write the catalogue and texts",
+          "lineRange": [
+            671,
+            697
+          ],
+          "explanation": "The script reads its own source to copy a comment into the output, but only the single line directly above a call that starts with `q(\"`. Comments above wrapper calls such as `mastery` are not copied. The loop then assembles each entry and adds `unmodelled = true` when a note exists. The same list `Q` finally produces the English and German name files.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Uncouth and Uneducated options",
+          "lineRange": [
+            699,
+            731
+          ],
+          "explanation": "By default these two qualities double every cost, following the German errata. Each row of `OPTIONS` creates an option file whose single patch sets one flag of the `cost` effect to false. This is the options mechanism from the tour at work: a different reading of a rule becomes a data patch, not a branch in the engine. The option names are written for both languages from the same rows.",
+          "tourOrder": 14
+        }
+      ]
+    },
+    ".github/workflows/rust.yml": {
+      "overview": "The GitHub Actions workflow that builds and tests the Rust workspace. The core tests load the real `data/` directory, so this one job checks both the engine and the rules data. It does not run the Python generators, so it cannot tell whether a generated file matches its generator.",
+      "sections": [
+        {
+          "title": "Triggers",
+          "lineRange": [
+            1,
+            7
+          ],
+          "explanation": "The workflow runs on pushes to `main` and on pull requests that target it. A push to a feature branch without a pull request does not start a run.",
+          "tourOrder": 15
+        },
+        {
+          "title": "Environment and runner",
+          "lineRange": [
+            9,
+            15
+          ],
+          "explanation": "`CARGO_TERM_COLOR: always` keeps Cargo's colored output in the logs. The single `build` job runs on `windows-latest`, so other operating systems are not tested here.",
+          "tourOrder": 15
+        },
+        {
+          "title": "Build and test steps",
+          "lineRange": [
+            17,
+            22
+          ],
+          "explanation": "After checkout, `cargo build` and `cargo test` run as separate steps, so a compile error is easy to tell from a failing test. No toolchain installation or build cache is configured. There is also no formatting or lint step, so those checks are left to developers.",
+          "tourOrder": 15
+        }
+      ]
+    },
+    "crates/persona-sr5/src/contacts.rs": {
+      "overview": "Contacts tab: editable rows of name, Connection and Loyalty whose sum is kept within the creation limit, plus the rename hook for contact name inputs.",
+      "sections": []
+    },
+    "crates/persona-sr5/src/drake.rs": {
+      "overview": "Drake tab and the drake quality menu: drake type, element, owed Karma, bought powers and the values while shifted into dracoform.",
+      "sections": []
+    },
+    "crates/persona-sr5/src/knowledge.rs": {
+      "overview": "Knowledge and language skills view of the Skills tab, with edit rules for native languages, free knowledge points and qualities that name a knowledge skill.",
+      "sections": []
+    },
+    "crates/persona-sr5/src/qualities.rs": {
+      "overview": "Qualities tab: positive and negative qualities with their typed choices, automatically granted qualities and an Add menu that offers only valid picks.",
+      "sections": []
+    },
+    "crates/persona-sr5/src/resonance.rs": {
+      "overview": "Resonance tab for technomancers: the free skills of the priority and the learned complex forms, using the list and picker helpers shared with the Magic tab.",
+      "sections": []
+    },
+    "crates/persona-sr5/src/rules_tab.rs": {
+      "overview": "Rules tab: which source books the character may use and which optional rules it is built by.",
+      "sections": []
+    },
+    "crates/persona-sr5/src/skills.rs": {
+      "overview": "Skills tab: skill groups beside the active skills with dice pools, ratings, points and specializations, or the knowledge view. Its edit function keeps picks consistent with groups, free ratings and points.",
+      "sections": []
+    },
+    "crates/persona-sr5-core/src/lib.rs": {
+      "overview": "Crate root of the Shadowrun 5E core library, exposing the character and rules modules.",
+      "sections": []
+    },
+    "crates/persona-sr5-core/src/rules/creation.rs": {
+      "overview": "Deserializable types for character creation rules: Karma point-buy rates, limits shared by all creation methods, play levels, and the Priority Table with its magic options and free skill choices.",
+      "sections": []
+    },
+    "tools/gen_complex_forms.py": {
+      "overview": "Generates data/complex-forms.toml and its English/German text files from an inline table of 14 technomancer complex forms. Target, duration and fading are recorded only in the source, for a later play sheet.",
+      "sections": []
+    },
+    "tools/gen_conditions.py": {
+      "overview": "Generates data/conditions.toml and its English/German text files: the situations in which a conditional effect applies, each worded as the granting quality, power or tradition describes it, sorted by id.",
+      "sections": []
+    },
+    "tools/gen_matrix_actions.py": {
+      "overview": "Generates data/matrix-actions.toml and its English/German text files from 30 Matrix actions. Only the skill, attribute and limit of each test reach the data; action type, marks and defense stay in the source.",
+      "sections": []
+    },
+    "tools/gen_powers.py": {
+      "overview": "Generates data/adept-powers.toml and its English/German text files from adept powers of several sourcebooks, combining costs, choices, allowed skills, modelled effects, rulings and comments. Asserts keep the side tables consistent with the power list.",
+      "sections": []
+    },
+    "tools/gen_skills.py": {
+      "overview": "Generates data/skills.toml, data/skill-groups.toml and their English/German text files from inline tables of skills, groups and bilingual specializations, adding magic, technomancer and drake prerequisites.",
+      "sections": []
+    },
+    "tools/gen_spells.py": {
+      "overview": "Generates data/spells.toml, data/rituals.toml and their English/German text files from 278 spells and 58 rituals of several sourcebooks. Category, version and prerequisites reach the data; range, damage, duration, drain and keywords stay in the source.",
+      "sections": []
+    },
+    "data/adept-powers.toml": {
+      "overview": "Catalogue of 92 adept powers with Power Point costs (once, per level or by level table), what each is bought for, prerequisites and effects; 43 are marked as not fully modelled.",
+      "sections": []
+    },
+    "data/books.toml": {
+      "overview": "List of 17 sourcebook editions with id, printed code, name and language; German editions point to the English original they translate.",
+      "sections": []
+    },
+    "data/complex-forms.toml": {
+      "overview": "Catalogue of 14 technomancer complex forms; two are learned once per Matrix attribute.",
+      "sections": []
+    },
+    "data/conditions.toml": {
+      "overview": "The 143 situation ids that conditional dice, threshold and glitch effects refer to; the wording lives in the language files.",
+      "sections": []
+    },
+    "data/drake-powers.toml": {
+      "overview": "The 31 dracoform powers with Karma cost, eligible drake types, effects, natural or elemental attacks and movement.",
+      "sections": []
+    },
+    "data/drake-types.toml": {
+      "overview": "The four drake types (eastern, western, feathered, sea) with their dracoform attribute bonuses and starting powers.",
+      "sections": []
+    },
+    "data/elements.toml": {
+      "overview": "The seven elemental damage types, with pollutant and radiation marked as toxic.",
+      "sections": []
+    },
+    "data/knowledge-skills.toml": {
+      "overview": "The four knowledge skills that requirements refer to; characters' free-text skills are matched by name against the language files.",
+      "sections": []
+    },
+    "data/magic-types.toml": {
+      "overview": "The five magic types, from magician to technomancer, with their Magic or Resonance attribute and the aspected magician's skill group choices.",
+      "sections": []
+    },
+    "data/matrix-actions.toml": {
+      "overview": "The 30 Matrix actions; 23 define a test with skill, attribute and limiting Matrix attribute.",
+      "sections": []
+    },
+    "data/mentor-spirits.toml": {
+      "overview": "The 66 mentor spirits with advantages for all followers, magicians and adepts, disadvantage tests and effects, and an animal flag for the Beast's Way.",
+      "sections": []
+    },
+    "data/rituals.toml": {
+      "overview": "Catalogue of 58 rituals; four have a requirement and one is learned separately per version.",
+      "sections": []
+    },
+    "data/skill-groups.toml": {
+      "overview": "The ids of the 15 active skill groups.",
+      "sections": []
+    },
+    "data/spells.toml": {
+      "overview": "Catalogue of 278 spells across the five spell categories; 29 are learned separately per version.",
+      "sections": []
+    },
+    "data/spirits.toml": {
+      "overview": "The 15 spirit types, including five necro spirits that always use Possession.",
+      "sections": []
+    },
+    "data/traditions.toml": {
+      "overview": "The 66 magical traditions with Drain attributes and spirit types per spell category; some add effects, free qualities or free adept powers.",
+      "sections": []
+    },
+    "data/options/uncouth-specializations.toml": {
+      "overview": "Rule option for the Uncouth quality: its choice patches qualities.toml so that specializations cost the usual amount instead of double.",
+      "sections": []
+    },
+    "data/options/uneducated-points.toml": {
+      "overview": "Rule option for the Uneducated quality: its choice patches qualities.toml so that only Karma costs are doubled, not skill points.",
+      "sections": []
+    },
+    "data/options/uneducated-specializations.toml": {
+      "overview": "Rule option for the Uneducated quality: its choice patches qualities.toml so that specializations cost the usual amount instead of double.",
+      "sections": []
+    },
+    ".gitattributes": {
+      "overview": "Git attributes that normalize every text file to LF line endings in the repository and working tree.",
+      "sections": []
+    },
+    "crates/persona-sr5-core/Cargo.toml": {
+      "overview": "Manifest of the core rules crate, which depends only on serde and toml from the workspace.",
+      "sections": []
+    },
+    "crates/persona-sr5/Cargo.toml": {
+      "overview": "Manifest of the desktop application crate, combining the GPUI libraries with persona-sr5-core and embed-resource for its build script.",
+      "sections": []
+    },
+    "crates/persona-sr5/app.rc": {
+      "overview": "Windows resource script that assigns assets/icon.ico to icon resource 1, which GPUI loads as the window icon.",
+      "sections": []
+    },
+    "crates/persona-sr5/build.rs": {
+      "overview": "Cargo build script that compiles app.rc into the executable so GPUI finds the window icon.",
+      "sections": []
+    },
+    "tools/extract_books.py": {
+      "overview": "Command-line script that runs pdftotext over every configured sourcebook PDF and writes one text file per book outside the repository.",
+      "sections": []
+    },
+    "crates/persona-sr5-core/src/character/tests/check.rs": {
+      "overview": "Tests Character::check, the validation of a character's picks and ids against the shipped rules.",
+      "sections": []
+    },
+    "crates/persona-sr5-core/src/character/tests/convert.rs": {
+      "overview": "Tests converting point-buy characters to Priority or Sum to Ten with hand-calculated optimal priorities.",
+      "sections": []
+    },
+    "crates/persona-sr5-core/src/character/tests/karma.rs": {
+      "overview": "Tests Karma totals and the per-category breakdown for the shared priority and point-buy fixtures.",
+      "sections": []
+    },
+    "crates/persona-sr5-core/src/character/tests/model.rs": {
+      "overview": "Tests parsing and saving characters as TOML, including byte-identical round trips and rejection of unknown fields.",
+      "sections": []
+    },
+    "crates/persona-sr5-core/src/rules/tests/creation.rs": {
+      "overview": "Tests that the rules loader rejects inconsistent point-buy, priority and magic type data.",
+      "sections": []
+    },
+    "crates/persona-sr5-core/src/rules/tests/data.rs": {
+      "overview": "Tests validation of adept powers, skills, Matrix actions, elements and quality Karma settings in the rules data.",
+      "sections": []
+    },
+    "crates/persona-sr5-core/src/rules/tests/effect.rs": {
+      "overview": "Tests parsing, evaluation and validation of rule effects and requirements on qualities, powers and metatypes.",
+      "sections": []
+    },
+    "crates/persona-sr5-core/src/rules/tests/load.rs": {
+      "overview": "Tests loading the shipped rules and the error reports for malformed files, texts, books, traditions, mentors, Ways and drakes.",
+      "sections": []
+    },
+    "crates/persona-sr5-core/src/rules/tests/options.rs": {
+      "overview": "Tests optional rule choices and rulesets that patch the rules data, and the validation of their definitions and texts.",
+      "sections": []
+    }
+  }
+}

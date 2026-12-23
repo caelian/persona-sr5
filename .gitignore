@@ -2,3 +2,8 @@
 .vscode/
 .idea/
 __pycache__/
+.ua/intermediate/
+.ua/tmp/
+.ua/cache/
+.ua/.trash-*/
+.ua/diff-overlay.json
