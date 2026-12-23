@@ -27,6 +27,7 @@ Good to know:
 
 - **Nothing to configure.** It uses the rule profiles set in the app, and new characters start with the same one.
 - **Saving is explicit.** The agent works on a character in memory and writes a `.psr5` file only when it saves.
+- **Several characters at once.** One session can have more than one open, each with its own rules.
 - **One program per file.** Don't edit a character in the app and through an agent at the same time: neither sees the other's changes.
 
 ## Adding sourcebook data

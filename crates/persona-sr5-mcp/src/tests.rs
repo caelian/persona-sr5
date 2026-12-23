@@ -13,20 +13,29 @@ fn server() -> Server {
 }
 
 fn server_with(profiles: ProfileSource) -> Server {
+    Server::new(rules_as_written(), profiles)
+}
+
+fn rules_as_written() -> Rules {
     let data = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data");
-    Server::new(Rules::load(data.as_ref()).unwrap(), profiles)
+    Rules::load(data.as_ref()).unwrap()
 }
 
 /// A server with a new character open.
 fn started() -> Server {
     let server = server();
-    server.desk().start("A".into(), vec![], false).unwrap();
+    server.desk().start("A".into(), vec![]).unwrap();
     server
 }
 
 fn edit(server: &Server, edits: Value, dry_run: bool) -> Result<Value, String> {
     let edits: Vec<Edit> = serde_json::from_value(edits).unwrap();
-    server.desk().edit(dry_run, &edits)
+    server.desk().edit(None, dry_run, &edits)
+}
+
+/// The only character open.
+fn only(desk: &Desk) -> Character {
+    desk.rules(None).unwrap().1.unwrap().clone()
 }
 
 fn text(result: &CallToolResult) -> &str {
@@ -46,7 +55,7 @@ async fn a_client_makes_and_saves_a_character() {
     let client = ().serve(near).await.unwrap();
     let info = client.peer_info().unwrap();
     assert!(info.instructions.is_some());
-    assert_eq!(client.list_all_tools().await.unwrap().len(), 9);
+    assert_eq!(client.list_all_tools().await.unwrap().len(), 10);
 
     let none = call(&client, "read_character", json!({})).await;
     assert_eq!(none.is_error, Some(true), "{}", text(&none));
@@ -82,42 +91,98 @@ fn a_file_is_only_replaced_when_it_is_known() {
     let server = started();
     let mut desk = server.desk();
     let mut results = vec![
-        desk.save(None, false).is_err(),
-        desk.save(Some(path.with_extension("toml")), true).is_err(),
+        desk.save(None, None, false).is_err(),
+        desk.save(None, Some(path.with_extension("toml")), true)
+            .is_err(),
     ];
     std::fs::write(&path, "another").unwrap();
-    results.push(desk.save(Some(path.clone()), false).is_err());
-    results.push(desk.save(Some(path.clone()), true).is_ok());
-    results.push(desk.save(None, false).is_ok());
+    results.push(desk.save(None, Some(path.clone()), false).is_err());
+    results.push(desk.save(None, Some(path.clone()), true).is_ok());
+    results.push(desk.save(None, None, false).is_ok());
     std::fs::write(&path, "changed").unwrap();
-    results.push(desk.save(None, false).is_err());
+    results.push(desk.save(None, None, false).is_err());
     results.push(desk.open(&path, false, false).is_err());
-    results.push(desk.character().is_some());
+    results.push(only(&desk).name == "A");
     std::fs::remove_file(&path).ok();
     assert_eq!(results, [true; 8]);
 }
 
 #[test]
-fn unsaved_changes_are_kept() {
+fn several_characters_are_kept_apart() {
     let server = started();
     let mut desk = server.desk();
-    assert!(desk.start("B".into(), vec![], false).is_err());
-    assert_eq!(desk.character().unwrap().name, "A");
-    desk.start("B".into(), vec![], true).unwrap();
-    assert_eq!(desk.character().unwrap().name, "B");
+    assert_eq!(desk.start("B".into(), vec![]).unwrap()["handle"], 2);
+    let error = desk.read(None).unwrap_err();
+    assert!(error.ends_with(r#"open are 1 = "A", 2 = "B""#), "{error}");
+    assert!(desk.rules(None).is_err() && desk.read(Some(3)).is_err());
+
+    // Each plays by its own rules.
+    desk.change(Some(2), false, |_, c| {
+        let choices = &mut c.rules.choices;
+        choices.insert("uncouth-points".into(), "karma-only".into());
+        Ok(())
+    })
+    .unwrap();
+    let uncouth = |handle| {
+        let (rules, _) = desk.rules(Some(handle)).unwrap();
+        lookup::show(rules, "qualities", &["uncouth".into()]).unwrap()
+    };
+    let as_written = lookup::show(&rules_as_written(), "qualities", &["uncouth".into()]).unwrap();
+    assert_eq!(uncouth(1), as_written);
+    assert_ne!(uncouth(2), as_written);
+
+    // Unsaved changes are only dropped when told to.
+    assert!(desk.close(Some(2), false).is_err());
+    desk.close(Some(2), true).unwrap();
+    assert_eq!(only(&desk).name, "A");
+    // A stale handle never means another character.
+    assert!(desk.read(Some(2)).is_err());
+    assert_eq!(desk.start("C".into(), vec![]).unwrap()["handle"], 3);
+}
+
+#[test]
+fn an_open_file_is_read_again_under_its_handle() {
+    let path = std::env::temp_dir().join(format!("persona-again-{}.psr5", std::process::id()));
+    let server = started();
+    let mut desk = server.desk();
+    desk.save(None, Some(path.clone()), true).unwrap();
+    let rename = |_: &Rules, c: &mut Character| {
+        c.name = "changed".into();
+        Ok(())
+    };
+    desk.change(None, false, rename).unwrap();
+    let refused = desk.open(&path, false, false).is_err();
+    // The same file, written differently.
+    let (dir, name) = (path.parent().unwrap(), path.file_name().unwrap());
+    let other = if cfg!(windows) {
+        dir.join(name.to_ascii_uppercase()).with_extension("psr5")
+    } else {
+        dir.join("..").join(dir.file_name().unwrap()).join(name)
+    };
+    let again = desk.open(&other, false, true);
+    let saved = desk.save(None, Some(path.clone()), false);
+    std::fs::remove_file(&path).ok();
+    let again = again.unwrap();
+    assert!(refused);
+    saved.unwrap();
+    assert_eq!(
+        (&again["handle"], &again["unsaved"]),
+        (&json!(1), &json!(false))
+    );
+    assert_eq!(only(&desk).name, "A");
 }
 
 #[test]
 fn edits_are_made_together_or_not_at_all() {
     let server = started();
-    let before = server.desk().character().unwrap().clone();
+    let before = only(&server.desk());
     let adept = json!([
         { "edit": "set-priority", "column": "magic", "letter": "B" },
         { "edit": "set-magic-type", "id": "adept" },
         { "edit": "add-power", "pick": { "id": "killing-hands" } },
         { "edit": "set-mentor", "id": "shark" },
     ]);
-    let unchanged = |server: &Server| *server.desk().character().unwrap() == before;
+    let unchanged = |server: &Server| only(&server.desk()) == before;
     edit(&server, adept.clone(), true).unwrap();
     assert!(unchanged(&server));
     let mut broken = adept.clone();
@@ -130,7 +195,7 @@ fn edits_are_made_together_or_not_at_all() {
     assert!(unchanged(&server));
 
     edit(&server, adept, false).unwrap();
-    let c = server.desk().character().unwrap().clone();
+    let c = only(&server.desk());
     assert_eq!(c.magic.unwrap().powers.len(), 1);
     let mundane = edit(&server, json!([{ "edit": "set-magic-type" }]), false).unwrap();
     assert!(
@@ -185,7 +250,7 @@ fn skills_and_gear() {
         { "edit": "set-gear-rating", "place": [0], "rating": 3 },
     ]);
     edit(&server, edits, false).unwrap();
-    let c = server.desk().character().unwrap().clone();
+    let c = only(&server.desk());
     assert_eq!((c.skills[0].rating, c.skills[0].points), (4, 3));
     let knowledge: Vec<_> = c.knowledge.iter().map(|k| (&*k.name, k.rating)).collect();
     assert_eq!(knowledge, [("English", None), ("Clubs", Some(2))]);
@@ -194,7 +259,7 @@ fn skills_and_gear() {
         (Some(3), Some(3))
     );
 
-    let read = server.desk().read().unwrap();
+    let read = server.desk().read(None).unwrap();
     let pistols = &read["values"]["skills"][0];
     assert_eq!(
         (&pistols["rating"], &pistols["dice"]),
@@ -250,12 +315,12 @@ fn absurd_documents_are_answered() {
     for document in [absurd, unknown] {
         let server = started();
         let character: Character = serde_json::from_value(document).unwrap();
-        let answer = server.desk().change(false, |_, c| {
+        let answer = server.desk().change(None, false, |_, c| {
             *c = character;
             Ok(())
         });
         assert_ne!(answer.unwrap()["problems"]["errors"], json!([]));
-        server.desk().read().unwrap();
+        server.desk().read(None).unwrap();
         // Edits start from what is there.
         let edits = json!([
             { "edit": "set-metatype", "id": "troll" },
@@ -271,15 +336,16 @@ fn absurd_documents_are_answered() {
 fn lookups() {
     let server = started();
     let desk = server.desk();
-    let (rules, c) = (desk.rules(), desk.character());
+    let (rules, c) = desk.rules(None).unwrap();
     let find = |category: Option<&str>, text: Option<&str>, only_allowed| {
         let search = Search {
+            handle: None,
             category: category.map(Into::into),
             text: text.map(Into::into),
             only_allowed,
             offset: 0,
         };
-        lookup::search(&rules, c, &search)
+        lookup::search(rules, c, &search)
     };
     assert!(
         find(None, None, false).unwrap()["categories"]
@@ -295,7 +361,7 @@ fn lookups() {
     assert!(total(true).as_u64() < total(false).as_u64());
     assert!(find(Some("books"), Some("forbidden"), true).unwrap()["total"] != 0);
 
-    let show = |category, id: &str| lookup::show(&rules, category, &[id.into()]);
+    let show = |category, id: &str| lookup::show(rules, category, &[id.into()]);
     let elf = show("metatypes", "elf").unwrap();
     assert_eq!(elf[0]["texts"]["en"]["name"], "Elf");
     assert!(elf[0]["values"]["attributes"].is_object());
@@ -329,8 +395,8 @@ fn profiles() -> Profiles {
 fn characters_follow_the_profiles_of_the_app() {
     let server = server_with(|| Ok(profiles()));
     let mut desk = server.desk();
-    desk.start("A".into(), vec!["fa".into()], false).unwrap();
-    let c = desk.character().unwrap().clone();
+    desk.start("A".into(), vec!["fa".into()]).unwrap();
+    let c = only(&desk);
     assert_eq!(c.creation.method(), CreationMethod::PointBuy);
     assert!(["rf", "sg", "fa"].iter().all(|b| c.rules.allows(b)));
 
@@ -339,9 +405,9 @@ fn characters_follow_the_profiles_of_the_app() {
             name: Some(name.into()),
         }]
     };
-    assert!(desk.edit(false, &set("Nope")).is_err());
-    desk.edit(false, &set("Other")).unwrap();
-    assert!(!desk.character().unwrap().rules.allows("sg"));
+    assert!(desk.edit(None, false, &set("Nope")).is_err());
+    desk.edit(None, false, &set("Other")).unwrap();
+    assert!(!only(&desk).rules.allows("sg"));
 
     // A file saved before the profile got its book `sg`.
     let mut old = c;
@@ -349,8 +415,9 @@ fn characters_follow_the_profiles_of_the_app() {
     old.rules.profile.as_mut().unwrap().books = vec!["rf".into()];
     let path = std::env::temp_dir().join(format!("persona-prof-{}.psr5", std::process::id()));
     std::fs::write(&path, old.to_toml().unwrap()).unwrap();
+    desk.close(None, true).unwrap();
     let kept = desk.open(&path, false, true);
-    let allows = |desk: &Desk| desk.character().unwrap().rules.allows("sg");
+    let allows = |desk: &Desk| only(desk).rules.allows("sg");
     let kept = (kept.unwrap()["profile-would-change"].clone(), allows(&desk));
     let used = desk.open(&path, true, true).unwrap();
     let used = (used["profile-would-change"].clone(), allows(&desk));

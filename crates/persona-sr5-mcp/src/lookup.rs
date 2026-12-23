@@ -11,11 +11,13 @@ const PAGE: usize = 50;
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Search {
+    /// Of the character whose books and rule options count. Not needed while only one is open.
+    pub handle: Option<u32>,
     /// E.g. `qualities`, `spells`, `gear`, `books`.
     pub category: Option<String>,
     /// Part of the id or of the name in any language; absent for all.
     pub text: Option<String>,
-    /// Leave out what the open character's books don't allow.
+    /// Leave out what the character's books don't allow.
     #[serde(default)]
     pub only_allowed: bool,
     /// How many matches to skip: an answer has at most 50.

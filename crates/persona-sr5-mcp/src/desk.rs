@@ -13,22 +13,27 @@ use crate::edits::{self, Edit};
 
 pub type ProfileSource = fn() -> Result<Profiles, String>;
 
-/// The rules and the character that is worked on.
+/// The rules and the characters that are worked on.
 pub struct Desk {
     /// The rules as written.
     base: Arc<Rules>,
     /// Asked each time: the app may have changed them.
     profiles: ProfileSource,
-    /// The choices the open character plays by, and `base` with them applied.
-    played: (BTreeMap<String, String>, Arc<Rules>),
-    open: Option<Opened>,
+    /// By handle.
+    open: BTreeMap<u32, Opened>,
+    /// The handle given out last: none is used twice.
+    last: u32,
 }
 
 struct Opened {
     character: Character,
+    played: Played,
     file: Option<File>,
     unsaved: bool,
 }
+
+/// The choices a character plays by, and the rules with them applied.
+type Played = (BTreeMap<String, String>, Arc<Rules>);
 
 struct File {
     path: PathBuf,
@@ -42,33 +47,55 @@ const NONE_OPEN: &str = "no character is open: use new_character or open_charact
 
 impl Desk {
     pub fn new(rules: Rules, profiles: ProfileSource) -> Self {
-        let base = Arc::new(rules);
         Desk {
-            played: (BTreeMap::new(), base.clone()),
-            base,
+            base: Arc::new(rules),
             profiles,
-            open: None,
+            open: BTreeMap::new(),
+            last: 0,
         }
     }
 
-    pub fn rules(&self) -> Arc<Rules> {
-        self.played.1.clone()
+    /// The character with this handle, or the only one there is.
+    fn pick(&self, handle: Option<u32>) -> Result<u32, String> {
+        let mut handles = self.open.keys();
+        let problem = match (handle, handles.next(), handles.next()) {
+            (_, None, _) => return Err(NONE_OPEN.into()),
+            (None, Some(&only), None) => return Ok(only),
+            (Some(handle), ..) if self.open.contains_key(&handle) => return Ok(handle),
+            (Some(handle), ..) => format!("no open character has the handle {handle}"),
+            (None, ..) => "several characters are open: give a handle".into(),
+        };
+        let open = self.open.iter();
+        let open: Vec<_> = open
+            .map(|(handle, open)| format!("{handle} = {:?}", open.character.name))
+            .collect();
+        Err(format!("{problem}; open are {}", open.join(", ")))
+    }
+
+    /// The rules to look things up in, and the character that plays by them. As written
+    /// while none is open.
+    pub fn rules(&self, handle: Option<u32>) -> Result<(&Rules, Option<&Character>), String> {
+        if handle.is_none() && self.open.is_empty() {
+            return Ok((&self.base, None));
+        }
+        let open = &self.open[&self.pick(handle)?];
+        Ok((&open.played.1, Some(&open.character)))
     }
 
     pub fn profiles(&self) -> Result<Profiles, String> {
         (self.profiles)().map_err(|e| format!("Persona's settings can't be read: {e}"))
     }
 
-    pub fn character(&self) -> Option<&Character> {
-        self.open.as_ref().map(|open| &open.character)
-    }
-
     /// The rules the character plays by; as written while its choices don't resolve,
     /// which is among its problems then.
-    fn played_by(&self, c: &Character) -> Result<(BTreeMap<String, String>, Arc<Rules>), String> {
+    fn played_by(&self, c: &Character) -> Result<Played, String> {
         let choices = c.rule_choices(&self.base).unwrap_or_default();
-        if choices == self.played.0 {
-            return Ok(self.played.clone());
+        if choices.is_empty() {
+            return Ok((choices, self.base.clone()));
+        }
+        let mut played = self.open.values().map(|open| &open.played);
+        if let Some(same) = played.find(|played| played.0 == choices) {
+            return Ok(same.clone());
         }
         let rules = self.base.with_choices(&choices).map_err(|errors| {
             let errors: Vec<_> = errors.iter().map(ToString::to_string).collect();
@@ -77,25 +104,38 @@ impl Desk {
         Ok((choices, Arc::new(rules)))
     }
 
-    fn put(&mut self, opened: Opened, discard: bool) -> Result<Value, String> {
-        if !discard && self.open.as_ref().is_some_and(|open| open.unsaved) {
-            return Err(
-                "the open character has unsaved changes: save_character first, or set \
+    /// Whether the character may go.
+    fn check_saved(&self, handle: u32, discard: bool) -> Result<(), String> {
+        if !discard && self.open[&handle].unsaved {
+            return Err(format!(
+                "character {handle} has unsaved changes: save_character first, or set \
                  discard_changes"
-                    .into(),
-            );
+            ));
         }
-        self.played = self.played_by(&opened.character)?;
-        self.open = Some(opened);
-        self.read()
+        Ok(())
     }
 
-    pub fn start(
+    /// Opens the character, in place of the one with this handle.
+    fn put(
         &mut self,
-        name: String,
-        books: Vec<String>,
-        discard: bool,
+        handle: Option<u32>,
+        character: Character,
+        file: Option<File>,
+        unsaved: bool,
     ) -> Result<Value, String> {
+        let opened = Opened {
+            played: self.played_by(&character)?,
+            character,
+            file,
+            unsaved,
+        };
+        let handle = handle.unwrap_or(self.last + 1);
+        self.last = self.last.max(handle);
+        self.open.insert(handle, opened);
+        self.read(Some(handle))
+    }
+
+    pub fn start(&mut self, name: String, books: Vec<String>) -> Result<Value, String> {
         let profile = self.profiles()?.starting().cloned();
         let character = new_character(&self.base, profile);
         let mut character = character.ok_or("the rules have no human")?;
@@ -103,16 +143,22 @@ impl Desk {
         for book in &books {
             character.rules.allow_book(book, true);
         }
-        let opened = Opened {
-            character,
-            file: None,
-            unsaved: true,
-        };
-        self.put(opened, discard)
+        self.put(None, character, None, true)
     }
 
+    /// A file that is open already is read again, under the same handle.
     pub fn open(&mut self, path: &Path, use_profile: bool, discard: bool) -> Result<Value, String> {
         let path = absolute(path).map_err(|e| e.to_string())?;
+        let has_it = |open: &Opened| {
+            open.file
+                .as_ref()
+                .is_some_and(|f| same_file(&f.path, &path))
+        };
+        let again = self.open.iter().find(|(_, open)| has_it(open));
+        let again = again.map(|(&handle, _)| handle);
+        if let Some(handle) = again {
+            self.check_saved(handle, discard)?;
+        }
         let failed = |e: String| format!("couldn't open {}: {e}", path.display());
         let text = std::fs::read_to_string(&path).map_err(|e| failed(e.to_string()))?;
         let mut character = Character::parse(&text).map_err(failed)?;
@@ -134,61 +180,80 @@ impl Desk {
                 changes = rule_changes(&self.base, &character, &using);
             }
         }
-        let opened = Opened {
-            character,
-            file: Some(File { path, text }),
-            unsaved,
-        };
-        let mut answer = self.put(opened, discard)?;
+        let mut answer = self.put(again, character, Some(File { path, text }), unsaved)?;
         if !changes.is_empty() {
             answer["profile-would-change"] = json!(changes);
         }
         Ok(answer)
     }
 
-    pub fn read(&self) -> Result<Value, String> {
-        let open = self.open.as_ref().ok_or(NONE_OPEN)?;
-        let (rules, c) = (self.rules(), &open.character);
-        let mut answer = state(&rules, c);
+    pub fn close(&mut self, handle: Option<u32>, discard: bool) -> Result<Value, String> {
+        let handle = self.pick(handle)?;
+        self.check_saved(handle, discard)?;
+        self.open.remove(&handle);
+        Ok(json!({ "closed": handle }))
+    }
+
+    pub fn read(&self, handle: Option<u32>) -> Result<Value, String> {
+        let handle = self.pick(handle)?;
+        let open = &self.open[&handle];
+        let (rules, c) = (&open.played.1, &open.character);
+        let mut answer = state(rules, c);
+        answer.insert("handle".into(), handle.into());
         answer.insert("character".into(), json!(c));
         answer.insert("file".into(), json!(open.file.as_ref().map(|f| &f.path)));
         answer.insert("unsaved".into(), open.unsaved.into());
         // They assume valid references.
-        if c.check(&rules).is_empty() {
-            answer.insert("values".into(), values(&rules, c));
+        if c.check(rules).is_empty() {
+            answer.insert("values".into(), values(rules, c));
         }
         Ok(answer.into())
     }
 
-    pub fn edit(&mut self, dry_run: bool, edits: &[Edit]) -> Result<Value, String> {
+    pub fn edit(
+        &mut self,
+        handle: Option<u32>,
+        dry_run: bool,
+        edits: &[Edit],
+    ) -> Result<Value, String> {
         // Broken settings stop only the edits that need them.
         let profiles = self.profiles();
-        self.change(dry_run, |rules, c| edits::apply(rules, &profiles, c, edits))
+        self.change(handle, dry_run, |rules, c| {
+            edits::apply(rules, &profiles, c, edits)
+        })
     }
 
     /// Changes the character, or with `dry_run` only says what would come of it.
     pub fn change(
         &mut self,
+        handle: Option<u32>,
         dry_run: bool,
         change: impl FnOnce(&Rules, &mut Character) -> Result<(), String>,
     ) -> Result<Value, String> {
-        let open = self.open.as_ref().ok_or(NONE_OPEN)?;
+        let handle = self.pick(handle)?;
+        let open = &self.open[&handle];
         let mut after = open.character.clone();
-        change(&self.played.1, &mut after)?;
+        change(&open.played.1, &mut after)?;
         let played = self.played_by(&after)?;
         let mut answer = state(&played.1, &after);
         let losses = losses(&played.1, &open.character, &after);
         answer.insert("losses".into(), json!(losses));
-        if let Some(open) = self.open.as_mut().filter(|_| !dry_run) {
+        if let Some(open) = self.open.get_mut(&handle).filter(|_| !dry_run) {
             open.unsaved |= open.character != after;
             open.character = after;
-            self.played = played;
+            open.played = played;
         }
         Ok(answer.into())
     }
 
-    pub fn save(&mut self, path: Option<PathBuf>, overwrite: bool) -> Result<Value, String> {
-        let open = self.open.as_mut().ok_or(NONE_OPEN)?;
+    pub fn save(
+        &mut self,
+        handle: Option<u32>,
+        path: Option<PathBuf>,
+        overwrite: bool,
+    ) -> Result<Value, String> {
+        let handle = self.pick(handle)?;
+        let open = self.open.get_mut(&handle).ok_or(NONE_OPEN)?;
         let own = open.file.as_ref();
         let path = match path {
             Some(path) => absolute(path).map_err(|e| e.to_string())?,
@@ -201,7 +266,7 @@ impl Desk {
         }
         let failed = |e: std::io::Error| format!("couldn't save {}: {e}", path.display());
         if !overwrite && path.try_exists().map_err(failed)? {
-            let known = own.filter(|f| f.path == path);
+            let known = own.filter(|f| same_file(&f.path, &path));
             let known = known.ok_or("there is a file already: set overwrite to replace it")?;
             if std::fs::read(&path).map_err(failed)? != known.text.as_bytes() {
                 return Err(
@@ -218,6 +283,11 @@ impl Desk {
         open.unsaved = false;
         Ok(answer)
     }
+}
+
+/// Whether both paths lead to one file, however they are written.
+fn same_file(a: &Path, b: &Path) -> bool {
+    a == b || matches!((a.canonicalize(), b.canonicalize()), (Ok(a), Ok(b)) if a == b)
 }
 
 /// What is wrong with the character and what it has left.
