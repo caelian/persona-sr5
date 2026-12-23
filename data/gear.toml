@@ -1,9 +1,11 @@
-# Gear (Core p.243-246, p.267, p.439-443 / GRW p.241-243, p.442-447).
+# Gear (Core p.243-246, p.267, p.436-443, p.448-449 / GRW p.241-243, p.439-447, p.453).
 # `cost` (nuyen) and `avail`: a number, `{ base, per-rating }`, or one value per rating.
 # `rated-device`: the item's Rating is its Device Rating. `adds-avail`: the availability
 # adds to that of the item it goes into. `pack`: how many the price buys. `includes`: what
 # is built in, at no extra price or availability; `features`: built in and not sold by itself.
-# `suggestions`: usual details, any other is allowed too.
+# `suggestions`: usual details, any other is allowed too. `takes`: the kinds of parts that
+# go in, up to `capacity`; a part uses `slots` of it. `armor`: only the highest worn counts,
+# `armor-bonus` adds to it. `effects`: while worn, `per-level` goes by the Rating.
 
 [[gear]]
 id = "meta-link"
@@ -334,6 +336,9 @@ cost = 200
 [[gear]]
 id = "trodes"
 category = "accessories"
+fits = { kind = "headgear" }
+sold-alone = true
+slots = 2
 device-rating = 3
 cost = 70
 
@@ -715,3 +720,255 @@ choice = "skill"
 features = ["spare-parts"]
 cost = 50000
 avail = 12
+
+[[gear]]
+id = "clothing"
+category = "clothing"
+max-cost = 100000
+armor = 0
+takes = ["electrochromic"]
+cost = 20
+
+[[gear]]
+id = "electrochromic-modification"
+category = "clothing"
+adds-avail = true
+fits = { kind = "electrochromic" }
+cost = 500
+avail = 2
+
+[[gear]]
+id = "feedback-clothing"
+category = "clothing"
+fits = { item = "clothing" }
+cost = 500
+avail = 8
+
+[[gear]]
+id = "synthleather"
+category = "clothing"
+armor = 4
+capacity = 4
+takes = ["protection", "armor-mod"]
+fits = { item = "clothing" }
+cost = 200
+
+[[gear]]
+id = "actioneer-business-clothes"
+category = "armor"
+armor = 8
+capacity = 8
+takes = ["protection", "armor-mod"]
+features = ["concealable-holster"]
+cost = 1500
+avail = 8
+
+[[gear]]
+id = "armor-clothing"
+category = "armor"
+armor = 6
+capacity = 6
+takes = ["protection", "armor-mod", "electrochromic"]
+cost = 450
+avail = 2
+
+[[gear]]
+id = "armor-jacket"
+category = "armor"
+armor = 12
+capacity = 12
+takes = ["protection", "armor-mod"]
+cost = 1000
+avail = 2
+
+[[gear]]
+id = "armor-vest"
+category = "armor"
+armor = 9
+capacity = 9
+takes = ["protection", "armor-mod"]
+cost = 500
+avail = 4
+
+[[gear]]
+id = "chameleon-suit"
+category = "armor"
+armor = 9
+capacity = 9
+takes = ["protection", "armor-mod"]
+features = ["ruthenium-coating"]
+cost = 4500
+avail = 12
+legality = "restricted"
+
+[[gear]]
+id = "full-body-armor"
+category = "armor"
+armor = 15
+capacity = 15
+takes = ["protection", "armor-mod"]
+cost = 2000
+avail = 14
+legality = "restricted"
+
+[[gear]]
+id = "lined-coat"
+category = "armor"
+armor = 9
+capacity = 9
+takes = ["protection", "armor-mod"]
+cost = 900
+avail = 4
+
+[[gear]]
+id = "urban-explorer-jumpsuit"
+category = "armor"
+armor = 9
+capacity = 9
+takes = ["protection", "armor-mod"]
+features = ["music-player", "biomonitor"]
+cost = 650
+avail = 8
+
+[[gear]]
+id = "full-helmet"
+category = "armor"
+armor-bonus = 3
+capacity = 6
+takes = ["headgear"]
+fits = { item = "full-body-armor" }
+cost = 500
+
+[[gear]]
+id = "chemical-seal"
+category = "armor"
+adds-avail = true
+fits = { item = "full-body-armor" }
+needs = "full-helmet"
+features = ["toxin-seal"]
+cost = 3000
+avail = 6
+
+[[gear]]
+id = "environment-adaptation"
+category = "armor"
+adds-avail = true
+fits = { item = "full-body-armor" }
+cost = 1000
+avail = 3
+
+[[gear]]
+id = "chemical-protection"
+category = "armor"
+ratings = [1, 6]
+slots = { per-rating = 1 }
+fits = { kind = "protection" }
+effects = [{ dice = { pool = { test = "toxin-resistance" }, by = { per-level = 1 }, when = "resisting-contact-and-inhalation-toxins" } }]
+cost = { per-rating = 250 }
+avail = 6
+
+[[gear]]
+id = "fire-resistance"
+category = "armor"
+ratings = [1, 6]
+slots = { per-rating = 1 }
+fits = { kind = "protection" }
+effects = [{ dice = { pool = { test = "damage-resistance" }, by = { per-level = 1 }, when = "resisting-fire" } }]
+cost = { per-rating = 250 }
+avail = 6
+
+[[gear]]
+id = "nonconductivity"
+category = "armor"
+ratings = [1, 6]
+slots = { per-rating = 1 }
+fits = { kind = "protection" }
+effects = [{ dice = { pool = { test = "damage-resistance" }, by = { per-level = 1 }, when = "resisting-electricity" } }]
+cost = { per-rating = 250 }
+avail = 6
+
+[[gear]]
+id = "insulation"
+category = "armor"
+ratings = [1, 6]
+slots = { per-rating = 1 }
+fits = { kind = "armor-mod" }
+effects = [{ dice = { pool = { test = "damage-resistance" }, by = { per-level = 1 }, when = "resisting-cold" } }]
+cost = { per-rating = 250 }
+avail = 6
+
+[[gear]]
+id = "shock-frills"
+category = "armor"
+slots = 2
+fits = { kind = "armor-mod" }
+cost = 250
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "thermal-damping"
+category = "armor"
+ratings = [1, 6]
+slots = { per-rating = 1 }
+fits = { kind = "armor-mod" }
+cost = { per-rating = 500 }
+avail = 10
+legality = "restricted"
+
+[[gear]]
+id = "helmet"
+category = "helmets-and-shields"
+armor-bonus = 2
+capacity = 6
+takes = ["headgear"]
+cost = 100
+avail = 2
+
+[[gear]]
+id = "ballistic-shield"
+category = "helmets-and-shields"
+armor-bonus = 6
+capacity = 6
+takes = ["protection"]
+cost = 1200
+avail = 12
+legality = "restricted"
+
+[[gear]]
+id = "riot-shield"
+category = "helmets-and-shields"
+armor-bonus = 6
+capacity = 6
+takes = ["protection"]
+cost = 1500
+avail = 10
+legality = "restricted"
+
+[[gear]]
+id = "chemsuit"
+category = "protective-gear"
+ratings = [1, 6]
+effects = [{ dice = { pool = { test = "toxin-resistance" }, by = { per-level = 1 }, when = "resisting-contact-and-inhalation-toxins" } }]
+cost = { per-rating = 150 }
+avail = { per-rating = 2 }
+
+[[gear]]
+id = "gas-mask"
+category = "protective-gear"
+features = ["breathing-air"]
+cost = 200
+
+[[gear]]
+id = "hazmat-suit"
+category = "protective-gear"
+features = ["toxin-seal"]
+cost = 3000
+avail = 8
+
+[[gear]]
+id = "respirator"
+category = "protective-gear"
+ratings = [1, 6]
+effects = [{ dice = { pool = { test = "toxin-resistance" }, by = { per-level = 1 }, when = "resisting-inhalation-toxins" } }]
+cost = { per-rating = 50 }

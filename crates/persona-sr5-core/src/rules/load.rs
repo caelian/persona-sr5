@@ -465,9 +465,10 @@ impl Rules {
             if let Some(Fits::Item(id)) = &item.fits {
                 require(&index, "gear", id, &mut problems);
             }
-            for id in &item.includes {
+            for id in item.includes.iter().chain(&item.needs) {
                 require(&index, "gear", id, &mut problems);
             }
+            effect_problems(&item.effects, false, 0, None, true, &index, &mut problems);
             for id in &item.features {
                 require(&index, "gear-features", id, &mut problems);
             }

@@ -78,6 +78,26 @@ source = { book = "sr5-de", page = 443 }
 name = "Ohrstöpsel"
 source = { book = "sr5-de", page = 445 }
 
+[concealable-holster]
+name = "Tarnholster im Jackett"
+source = { book = "sr5-de", page = 440 }
+
+[ruthenium-coating]
+name = "Rutheniumpolymerbeschichtung"
+source = { book = "sr5-de", page = 440 }
+
+[biomonitor]
+name = "Vitalmonitor"
+source = { book = "sr5-de", page = 441 }
+
+[toxin-seal]
+name = "Immunität gegen Kontakt- und Inhalations-Toxine"
+source = { book = "sr5-de", page = 410 }
+
+[breathing-air]
+name = "Immunität gegen Inhalations-Toxine"
+source = { book = "sr5-de", page = 410 }
+
 [spare-parts]
 name = "Standard-Ersatzteile"
 source = { book = "sr5-de", page = 447 }

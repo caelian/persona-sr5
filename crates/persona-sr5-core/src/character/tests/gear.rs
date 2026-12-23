@@ -79,6 +79,32 @@ fn gear_pick_problems() {
             "id = \"meta-link\"\n[[gear.with]]\nid = \"trodes\"",
             "gear `trodes`: does not go into `meta-link`",
         ),
+        (
+            "id = \"clothing\"\nprice = 10",
+            "gear `clothing`: needs a price from 20 to 100000",
+        ),
+        (
+            "id = \"trodes\"\nprice = 70",
+            "gear `trodes`: takes no price",
+        ),
+        (
+            "id = \"trodes\"\nstowed = true",
+            "gear `trodes`: is not worn",
+        ),
+        (
+            "id = \"riot-shield\"\n[[gear.with]]\nid = \"shock-frills\"",
+            "gear `shock-frills`: does not go into `riot-shield`",
+        ),
+        (
+            "id = \"full-body-armor\"\n[[gear.with]]\nid = \"chemical-seal\"",
+            "gear `full-body-armor`: `chemical-seal` needs `full-helmet`",
+        ),
+        (
+            "id = \"helmet\"\n[[gear.with]]\nid = \"trodes\"\nquantity = 1\n\
+             [[gear.with]]\nid = \"trodes\"\n[[gear.with]]\nid = \"trodes\"\n\
+             [[gear.with]]\nid = \"trodes\"",
+            "gear `helmet`: parts need 8 Capacity, 6 available",
+        ),
     ] {
         let problems = kyra(&format!("[[gear]]\n{gear}")).check(&rules);
         assert_eq!(problems, [problem], "{gear}");
@@ -147,4 +173,95 @@ fn gear_paid_with_karma() {
     c.pay_gear_with_karma(&rules);
     assert_eq!(c.gear_karma, 225);
     assert_eq!(Character::from_toml(&c.to_toml().unwrap()), Ok(c));
+}
+
+#[test]
+fn full_body_armor_with_its_options() {
+    let rules = rules();
+    let c = kyra(
+        "[[gear]]\nid = \"full-body-armor\"\n\
+         [[gear.with]]\nid = \"full-helmet\"\n[[gear.with.with]]\nid = \"trodes\"\n\
+         [[gear.with]]\nid = \"chemical-seal\"\n\
+         [[gear.with]]\nid = \"fire-resistance\"\nrating = 6\n\
+         [[gear.with]]\nid = \"insulation\"\nrating = 6",
+    );
+    assert_eq!(c.check(&rules), Vec::<String>::new());
+    let armor = &c.gear[0];
+    // The seal is a factory option without Capacity (ruling): 14 + 6R.
+    assert_eq!(armor.capacity_used(&rules), 12);
+    assert_eq!(armor.availability(&rules).number, 20);
+    assert_eq!(armor.cost(&rules), 2000 + 500 + 70 + 3000 + 1500 + 1500);
+    assert_eq!(Character::from_toml(&c.to_toml().unwrap()), Ok(c));
+}
+
+#[test]
+fn clothing_costs_what_was_paid() {
+    let rules = rules();
+    let cost =
+        |price: &str| kyra(&format!("[[gear]]\nid = \"clothing\"\n{price}")).nuyen_spent(&rules);
+    assert_eq!((cost(""), cost("price = 750\nquantity = 2")), (20, 1500));
+}
+
+#[test]
+fn worn_armor_and_what_it_protects_from() {
+    let rules = rules();
+    // Kyra without armor of her own, at this Strength.
+    let with = |strength: u8, gear: &str| {
+        let mut c = kyra(gear);
+        c.attributes.insert(Attribute::Strength, strength);
+        c.attribute_points.clear();
+        assert_eq!(c.check(&rules), Vec::<String>::new(), "{gear}");
+        c
+    };
+    let bare = with(2, "").derived(&rules).armor;
+    let armor = |c: &Character| c.derived(&rules).armor - bare;
+    let item = |id: &str| format!("[[gear]]\nid = \"{id}\"\n");
+    // Core p.169: of two layers the higher one counts.
+    let layers = item("actioneer-business-clothes") + &item("urban-explorer-jumpsuit");
+    assert_eq!(armor(&with(2, &layers)), 9);
+    let stowed = layers.clone() + "stowed = true\n";
+    assert_eq!(armor(&with(2, &stowed)), 8);
+    // Core p.169: Strength 2 with a riot shield is 4 over, -2 Agility and Reaction.
+    let caster = with(2, &item("riot-shield"));
+    let penalty = |c: &Character| {
+        [Attribute::Agility, Attribute::Reaction, Attribute::Body]
+            .map(|a| c.natural(a) - c.attribute(&rules, a))
+    };
+    assert_eq!((armor(&caster), penalty(&caster)), (2, [2, 2, 0]));
+    // Strength 5 with shield and helmet is 3 over, -1.
+    let wombat = with(5, &(item("riot-shield") + &item("helmet")));
+    let expected = WornArmor {
+        rating: 0,
+        accessories: 8,
+        bonus: 5,
+        penalty: 1,
+    };
+    assert_eq!(wombat.worn_armor(&rules), expected);
+    assert_eq!((armor(&wombat), penalty(&wombat)), (5, [1, 1, 0]));
+    let mut dragon = wombat.clone();
+    dragon.shifted = true;
+    assert_eq!(penalty(&dragon), [0, 0, 0]);
+
+    let protected = |id: &str, part: &str, rating: u8| {
+        item(id) + &format!("[[gear.with]]\nid = \"{part}\"\nrating = {rating}\n")
+    };
+    let against = |test, gear: &str| {
+        let pool = with(2, gear).test_pool(&rules, test);
+        let mut resisting = pool.conditional;
+        resisting.retain(|(c, _)| c.starts_with("resisting"));
+        resisting
+    };
+    // The mod of the lower layer is only ballast.
+    let coats = protected("armor-jacket", "fire-resistance", 2)
+        + &protected("lined-coat", "fire-resistance", 5);
+    let fire = |n| vec![("resisting-fire".to_owned(), n)];
+    assert_eq!(against(Test::DamageResistance, &coats), fire(2));
+    // GRW p.453: a chemsuit over protected armor, the highest counts.
+    let suits = protected("armor-jacket", "chemical-protection", 2)
+        + "[[gear]]\nid = \"chemsuit\"\nrating = 3\n[[gear]]\nid = \"respirator\"\nrating = 6\n";
+    let toxins = [
+        ("resisting-contact-and-inhalation-toxins".to_owned(), 3),
+        ("resisting-inhalation-toxins".to_owned(), 6),
+    ];
+    assert_eq!(against(Test::ToxinResistance, &suits), toxins);
 }

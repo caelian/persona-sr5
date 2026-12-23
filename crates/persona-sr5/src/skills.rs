@@ -39,10 +39,10 @@ pub(super) fn skills(
 ) -> impl IntoElement + use<> {
     let switch = view_switch(
         "skills-view",
-        ["Active skills", "Knowledge and languages"],
-        view.knowledge,
+        ["Active skills", "Knowledge and languages"].map(|l| TabItem::new().label(l)),
+        usize::from(view.knowledge),
         cx,
-        |this, second| this.skills.knowledge = second,
+        |this, i| this.skills.knowledge = i == 1,
     );
     let mut bar = div().h_flex().flex_none().gap_5().child(switch);
     if view.knowledge {

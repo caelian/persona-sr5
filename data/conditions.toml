@@ -281,10 +281,19 @@ id = "refusing-help"
 id = "resisting-a-vice"
 
 [[condition]]
+id = "resisting-cold"
+
+[[condition]]
+id = "resisting-contact-and-inhalation-toxins"
+
+[[condition]]
 id = "resisting-detection-spells"
 
 [[condition]]
 id = "resisting-displacement"
+
+[[condition]]
+id = "resisting-electricity"
 
 [[condition]]
 id = "resisting-emotion-reading"
@@ -296,6 +305,9 @@ id = "resisting-extreme-temperatures"
 id = "resisting-fear"
 
 [[condition]]
+id = "resisting-fire"
+
+[[condition]]
 id = "resisting-illusions"
 
 [[condition]]
@@ -303,6 +315,9 @@ id = "resisting-impulsive-acts"
 
 [[condition]]
 id = "resisting-ingested-toxins"
+
+[[condition]]
+id = "resisting-inhalation-toxins"
 
 [[condition]]
 id = "resisting-mind-control"

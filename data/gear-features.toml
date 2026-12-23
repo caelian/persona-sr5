@@ -61,4 +61,19 @@ id = "satellite-dish"
 id = "ear-bud"
 
 [[gear-feature]]
+id = "concealable-holster"
+
+[[gear-feature]]
+id = "ruthenium-coating"
+
+[[gear-feature]]
+id = "biomonitor"
+
+[[gear-feature]]
+id = "toxin-seal"
+
+[[gear-feature]]
+id = "breathing-air"
+
+[[gear-feature]]
 id = "spare-parts"

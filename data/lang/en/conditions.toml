@@ -370,6 +370,14 @@ source = { book = "sr5", page = 322 }
 name = "Not pursuing a vice or indulgence when it is available"
 source = { book = "sr5", page = 323 }
 
+[resisting-cold]
+name = "Resisting Cold damage"
+source = { book = "sr5", page = 437 }
+
+[resisting-contact-and-inhalation-toxins]
+name = "Resisting contact and inhalation toxins"
+source = { book = "sr5", page = 408 }
+
 [resisting-detection-spells]
 name = "Resisting Detection spells"
 source = { book = "sg", page = 169 }
@@ -377,6 +385,10 @@ source = { book = "sg", page = 169 }
 [resisting-displacement]
 name = "While rooted (Simple Action, no movement): resisting knockdown, levitation or being moved against your will (also +1 Physical limit per level against knockdown)"
 source = { book = "ssp", page = 24 }
+
+[resisting-electricity]
+name = "Resisting Electricity damage"
+source = { book = "sr5", page = 438 }
 
 [resisting-emotion-reading]
 name = "Resisting Social tests and tests to read your emotions like Judge Intentions, assensing or truthfulness tests"
@@ -390,6 +402,10 @@ source = { book = "sg", page = 175 }
 name = "Resisting fear and intimidation"
 source = { book = "sr5", page = 74 }
 
+[resisting-fire]
+name = "Resisting Fire damage"
+source = { book = "sr5", page = 437 }
+
 [resisting-illusions]
 name = "Resisting illusion-based effects"
 source = { book = "ssp", page = 24 }
@@ -401,6 +417,10 @@ source = { book = "sr5", page = 85 }
 [resisting-ingested-toxins]
 name = "Resisting ingested toxins"
 source = { book = "ssp", page = 23 }
+
+[resisting-inhalation-toxins]
+name = "Resisting inhalation toxins"
+source = { book = "sr5", page = 449 }
 
 [resisting-mind-control]
 name = "Resisting mental manipulation or mind control from spells, adept powers or spirit powers"

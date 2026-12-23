@@ -140,26 +140,31 @@ pub(super) fn columns(width: f32, left: Div, right: Div) -> Div {
         .child(right.flex_none().w(px(PAGE - width)))
 }
 
-/// Switches between a tab's two views; `set` gets whether the second one is picked.
+/// Switches between a tab's views; `set` gets the place of the picked one.
 pub(super) fn view_switch(
     id: &'static str,
-    labels: [&'static str; 2],
-    second: bool,
+    views: impl IntoIterator<Item = TabItem>,
+    current: usize,
     cx: &mut Context<Persona>,
-    set: impl Fn(&mut Persona, bool) + 'static,
+    set: impl Fn(&mut Persona, usize) + 'static,
 ) -> TabBar {
     TabBar::new(id)
         .segmented()
-        .selected_index(usize::from(second))
-        .children(labels.map(|l| TabItem::new().label(l)))
+        .selected_index(current)
+        .children(views)
         .on_click(cx.listener(move |this, i: &usize, _, cx| {
-            set(this, *i == 1);
+            set(this, *i);
             cx.notify();
         }))
 }
 
 /// A list's ruled title line: its name, a note and its Add buttons.
-pub(super) fn list_head(title: &'static str, about: String, add: Vec<AnyElement>, cx: &App) -> Div {
+pub(super) fn list_head(
+    title: impl Into<SharedString>,
+    about: String,
+    add: Vec<AnyElement>,
+    cx: &App,
+) -> Div {
     div()
         .h_flex()
         .min_h(px(34.0))
@@ -174,6 +179,8 @@ pub(super) fn list_head(title: &'static str, about: String, add: Vec<AnyElement>
 
 /// The width of a `stepper`'s column.
 pub(super) const STEPPER: f32 = 84.0;
+/// The same for a `remove_button`.
+pub(super) const REMOVE: f32 = 66.0;
 
 /// The muted line of column titles.
 pub(super) fn head_row(cx: &App) -> Div {

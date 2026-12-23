@@ -404,6 +404,12 @@ pub struct GearPick {
     /// E.g. the name on a fake SIN.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
+    /// What was paid, for an item of any price; absent = its lowest.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub price: Option<u32>,
+    /// Not worn, for what can be.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub stowed: bool,
     /// E.g. the licences on a fake SIN.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub with: Vec<GearPick>,

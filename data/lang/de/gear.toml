@@ -384,3 +384,115 @@ source = { book = "sr5-de", page = 447 }
 [tool-facility]
 name = "Werkstatt"
 source = { book = "sr5-de", page = 447 }
+
+[clothing]
+name = "Kleidung"
+source = { book = "sr5-de", page = 440 }
+
+[electrochromic-modification]
+name = "Elektrochromische Modifikation"
+source = { book = "sr5-de", page = 440 }
+
+[feedback-clothing]
+name = "Feedback-Kleidung"
+source = { book = "sr5-de", page = 440 }
+
+[synthleather]
+name = "(Kunst-)Lederkleidung"
+source = { book = "sr5-de", page = 440 }
+
+[actioneer-business-clothes]
+name = "Actioneer Geschäftskleidung"
+source = { book = "sr5-de", page = 440 }
+
+[armor-clothing]
+name = "Panzerkleidung"
+source = { book = "sr5-de", page = 440 }
+
+[armor-jacket]
+name = "Panzerjacke"
+source = { book = "sr5-de", page = 440 }
+
+[armor-vest]
+name = "Panzerweste"
+source = { book = "sr5-de", page = 440 }
+
+[chameleon-suit]
+name = "Chamäleonanzug"
+source = { book = "sr5-de", page = 440 }
+
+[full-body-armor]
+name = "Ganzkörperpanzerung"
+source = { book = "sr5-de", page = 440 }
+
+[lined-coat]
+name = "Gefütterter Mantel"
+source = { book = "sr5-de", page = 440 }
+
+[urban-explorer-jumpsuit]
+name = "Urban Explorer Overall"
+source = { book = "sr5-de", page = 440 }
+
+[full-helmet]
+name = "Vollhelm"
+source = { book = "sr5-de", page = 440 }
+
+[chemical-seal]
+name = "Chemische Versiegelung"
+source = { book = "sr5-de", page = 440 }
+
+[environment-adaptation]
+name = "Umweltanpassung"
+source = { book = "sr5-de", page = 440 }
+
+[chemical-protection]
+name = "Chemische Isolierung"
+source = { book = "sr5-de", page = 441 }
+
+[fire-resistance]
+name = "Feuerresistenz"
+source = { book = "sr5-de", page = 441 }
+
+[nonconductivity]
+name = "Elektrische Isolierung"
+source = { book = "sr5-de", page = 441 }
+
+[insulation]
+name = "Thermische Isolierung"
+source = { book = "sr5-de", page = 441 }
+
+[shock-frills]
+name = "Schockstreifen"
+source = { book = "sr5-de", page = 441 }
+
+[thermal-damping]
+name = "Wärmedämpfung"
+source = { book = "sr5-de", page = 441 }
+
+[helmet]
+name = "Helm"
+source = { book = "sr5-de", page = 441 }
+
+[ballistic-shield]
+name = "Ballistischer Schild"
+source = { book = "sr5-de", page = 441 }
+
+[riot-shield]
+name = "Schutzschild"
+source = { book = "sr5-de", page = 441 }
+
+[chemsuit]
+name = "Chemoanzug"
+source = { book = "sr5-de", page = 453 }
+
+[gas-mask]
+name = "Gasmaske"
+source = { book = "sr5-de", page = 453 }
+
+[hazmat-suit]
+name = "Hazmat-Anzug"
+source = { book = "sr5-de", page = 453 }
+
+[respirator]
+name = "Atemschutzmaske"
+source = { book = "sr5-de", page = 453 }

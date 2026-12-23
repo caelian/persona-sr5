@@ -1,9 +1,11 @@
 # Generates data/gear.toml, data/gear-features.toml and their en/de text files.
 # Usage: python -I tools/gen_gear.py .
-# Pages: Core p.243-246, p.267, p.439-443 / GRW p.241-243, p.442-447. The errata to the GRW
+# Pages: Core p.243-246, p.267, p.436-443, p.448-449 / GRW p.241-243, p.439-447, p.453. The errata to the GRW
 # change none of these values. Deck attribute arrays and programs, console Data Processing /
 # Firewall and credstick maximums wait here for the play sheet.
-# EN/DE differences (DE wins): hacking programs EN 4R in the table on p.246, 6R on p.442.
+# EN/DE differences (DE wins): hacking programs EN 4R in the table on p.246, 6R on p.442;
+# chameleon suit EN 10R, 1,700; chemical seal EN 6,000; chemical protection EN table on
+# p.409 against contact only, but its text and GRW p.410 against inhalation too.
 # Not here yet: autosofts (drones), skillsofts (skilljack).
 import sys, pathlib
 
@@ -46,6 +48,12 @@ OTHER = [
     ("paper-supply", ("Paper supply", 439), ("Papierbehälter", 443)),
     ("satellite-dish", ("Portable satellite dish", 439), ("Tragbare Satellitenschüssel", 443)),
     ("ear-bud", ("Ear bud", 441), ("Ohrstöpsel", 445)),
+    ("concealable-holster", ("Concealable holster in the jacket", 437), ("Tarnholster im Jackett", 440)),
+    ("ruthenium-coating", ("Ruthenium polymer coating", 437), ("Rutheniumpolymerbeschichtung", 440)),
+    ("biomonitor", ("Biomonitor", 437), ("Vitalmonitor", 441)),
+    ("toxin-seal", ("Immunity to contact and inhalation toxins", 409),
+     ("Immunität gegen Kontakt- und Inhalations-Toxine", 410)),
+    ("breathing-air", ("Immunity to inhalation toxins", 409), ("Immunität gegen Inhalations-Toxine", 410)),
     ("spare-parts", ("Standard spare parts", 443), ("Standard-Ersatzteile", 447)),
 ]
 FEATURES = COMMLINK + DECK + OTHER
@@ -53,8 +61,8 @@ FEATURES = COMMLINK + DECK + OTHER
 def features(entries):
     return f"features = [{', '.join(q(x[0]) for x in entries)}]"
 
-def feature(id):
-    return features([x for x in FEATURES if x[0] == id])
+def feature(*ids):
+    return features([x for x in FEATURES if x[0] in ids])
 
 def g(id, en, de, category, cost, avail=0, legality=None, device=None, extra=()):
     """`device`: the Device Rating, or "rated" where it is the item's Rating."""
@@ -135,9 +143,13 @@ for id, en, de, device, avail, cost in [
     ("trid-projector", "Trid projector", "Trideoprojektor", 3, 0, 200),
     ("trodes", "Trodes", "Troden", 3, 0, 70),
 ]:
-    built_in = {"printer": "paper-supply", "satellite-link": "satellite-dish"}.get(id)
-    g(id, (en, 440), (de, 443), "accessories", cost, avail, device=device,
-      extra=[feature(built_in)] if built_in else [])
+    extra = {
+        "printer": [feature("paper-supply")],
+        "satellite-link": [feature("satellite-dish")],
+        # Core p.439 / GRW p.443.
+        "trodes": ['fits = { kind = "headgear" }', "sold-alone = true", "slots = 2"],
+    }.get(id, [])
+    g(id, (en, 440), (de, 443), "accessories", cost, avail, device=device, extra=extra)
 
 # Core p.440 / GRW p.444; sold by ten.
 for id, en, de, device, avail, legality, cost in [
@@ -255,14 +267,101 @@ for id, en, de, avail, cost in [
     g(id, (en, 443), (de, 447), "tools", cost, avail,
       extra=['choice = "skill"'] + ([] if id == "tool-kit" else [feature("spare-parts")]))
 
-assert len({x[0] for x in G}) == len(G) == 92, len(G)
+# Core p.436-437 / GRW p.439-440.
+def fits(kind):
+    return f"fits = {{ kind = {q(kind)} }}"
 
-HEAD = """# Gear (Core p.243-246, p.267, p.439-443 / GRW p.241-243, p.442-447).
+def fits_item(id):
+    return f"fits = {{ item = {q(id)} }}"
+
+def resists(when, test="damage-resistance"):
+    return f"effects = [{{ dice = {{ pool = {{ test = {q(test)} }}, by = {{ per-level = 1 }}, when = {q(when)} }} }}]"
+
+ADDS = "adds-avail = true"
+SLOTS = "slots = { per-rating = 1 }"
+CHROMIC = 'takes = ["electrochromic"]'
+g("clothing", ("Clothing", 436), ("Kleidung", 440), "clothing", 20, extra=["max-cost = 100000", "armor = 0", CHROMIC])
+# "Even armor clothing" (GRW p.439).
+g("electrochromic-modification", ("Electrochromic modification", 436), ("Elektrochromische Modifikation", 440),
+  "clothing", 500, 2, extra=[ADDS, fits("electrochromic")])
+g("feedback-clothing", ("Feedback clothing", 436), ("Feedback-Kleidung", 440), "clothing", 500, 8,
+  extra=[fits_item("clothing")])
+def body_armor(rating):
+    return [f"armor = {rating}", f"capacity = {rating}"]
+
+MODS = 'takes = ["protection", "armor-mod"]'
+g("synthleather", ("(Synth)leather", 436), ("(Kunst-)Lederkleidung", 440), "clothing", 200,
+  extra=[*body_armor(4), MODS, fits_item("clothing")])
+# (id, en, de, Armor Rating, avail, legality, cost, features).
+for id, en, de, rating, avail, legality, cost, built_in in [
+    ("actioneer-business-clothes", "Actioneer Business Clothes", "Actioneer Geschäftskleidung", 8, 8, None, 1500,
+     ["concealable-holster"]),
+    ("armor-clothing", "Armor clothing", "Panzerkleidung", 6, 2, None, 450, []),
+    ("armor-jacket", "Armor jacket", "Panzerjacke", 12, 2, None, 1000, []),
+    ("armor-vest", "Armor vest", "Panzerweste", 9, 4, None, 500, []),
+    ("chameleon-suit", "Chameleon suit", "Chamäleonanzug", 9, 12, R, 4500, ["ruthenium-coating"]),
+    ("full-body-armor", "Full body armor", "Ganzkörperpanzerung", 15, 14, R, 2000, []),
+    ("lined-coat", "Lined coat", "Gefütterter Mantel", 9, 4, None, 900, []),
+    ("urban-explorer-jumpsuit", "Urban Explorer Jumpsuit", "Urban Explorer Overall", 9, 8, None, 650,
+     ["music-player", "biomonitor"]),
+]:
+    takes = MODS.replace("]", ', "electrochromic"]') if id == "armor-clothing" else MODS
+    g(id, (en, 436), (de, 440), "armor", cost, avail, legality,
+      extra=[*body_armor(rating), takes] + ([feature(*built_in)] if built_in else []))
+HEADGEAR = ["capacity = 6", 'takes = ["headgear"]']
+FULL_BODY = fits_item("full-body-armor")
+g("full-helmet", ("Full helmet", 436), ("Vollhelm", 440), "armor", 500,
+  extra=["armor-bonus = 3", *HEADGEAR, FULL_BODY])
+# A factory option without Capacity (ruling, user 2026-12-23), not the 12R modification on
+# p.438, which no core armor takes. Needs a helmet (Core p.437, GRW p.441).
+g("chemical-seal", ("Chemical seal", 436), ("Chemische Versiegelung", 440), "armor", 3000, 6,
+  extra=[ADDS, FULL_BODY, 'needs = "full-helmet"', feature("toxin-seal")])
+g("environment-adaptation", ("Environment adaptation", 436), ("Umweltanpassung", 440), "armor", 1000, 3,
+  extra=[ADDS, FULL_BODY])
+
+# Core p.437-438 / GRW p.441. Shields take only the first three.
+TOXINS = "toxin-resistance"
+for id, en, de, kind, effect in [
+    ("chemical-protection", "Chemical protection", "Chemische Isolierung", "protection",
+     resists("resisting-contact-and-inhalation-toxins", TOXINS)),
+    ("fire-resistance", "Fire resistance", "Feuerresistenz", "protection", resists("resisting-fire")),
+    ("nonconductivity", "Nonconductivity", "Elektrische Isolierung", "protection", resists("resisting-electricity")),
+    ("insulation", "Insulation", "Thermische Isolierung", "armor-mod", resists("resisting-cold")),
+]:
+    g(id, (en, 438), (de, 441), "armor", per(250), 6, extra=[RATED, SLOTS, fits(kind), effect])
+g("shock-frills", ("Shock frills", 438), ("Schockstreifen", 441), "armor", 250, 6, R,
+  extra=["slots = 2", fits("armor-mod")])
+g("thermal-damping", ("Thermal damping", 438), ("Wärmedämpfung", 441), "armor", per(500), 10, R,
+  extra=[RATED, SLOTS, fits("armor-mod")])
+
+# Core p.438 / GRW p.441.
+g("helmet", ("Helmet", 438), ("Helm", 441), "helmets-and-shields", 100, 2, extra=["armor-bonus = 2", *HEADGEAR])
+for id, en, de, avail, cost in [
+    ("ballistic-shield", "Ballistic shield", "Ballistischer Schild", 12, 1200),
+    ("riot-shield", "Riot shield", "Schutzschild", 10, 1500),
+]:
+    g(id, (en, 438), (de, 441), "helmets-and-shields", cost, avail, R,
+      extra=["armor-bonus = 6", "capacity = 6", 'takes = ["protection"]'])
+
+# Core p.448-449 / GRW p.453.
+g("chemsuit", ("Chemsuit", 448), ("Chemoanzug", 453), "protective-gear", per(150), per(2),
+  extra=[RATED, resists("resisting-contact-and-inhalation-toxins", TOXINS)])
+g("gas-mask", ("Gas mask", 448), ("Gasmaske", 453), "protective-gear", 200, extra=[feature("breathing-air")])
+g("hazmat-suit", ("Hazmat suit", 449), ("Hazmat-Anzug", 453), "protective-gear", 3000, 8,
+  extra=[feature("toxin-seal")])
+g("respirator", ("Respirator", 449), ("Atemschutzmaske", 453), "protective-gear", per(50),
+  extra=[RATED, resists("resisting-inhalation-toxins", TOXINS)])
+
+assert len({x[0] for x in G}) == len(G) == 120, len(G)
+
+HEAD = """# Gear (Core p.243-246, p.267, p.436-443, p.448-449 / GRW p.241-243, p.439-447, p.453).
 # `cost` (nuyen) and `avail`: a number, `{ base, per-rating }`, or one value per rating.
 # `rated-device`: the item's Rating is its Device Rating. `adds-avail`: the availability
 # adds to that of the item it goes into. `pack`: how many the price buys. `includes`: what
 # is built in, at no extra price or availability; `features`: built in and not sold by itself.
-# `suggestions`: usual details, any other is allowed too."""
+# `suggestions`: usual details, any other is allowed too. `takes`: the kinds of parts that
+# go in, up to `capacity`; a part uses `slots` of it. `armor`: only the highest worn counts,
+# `armor-bonus` adds to it. `effects`: while worn, `per-level` goes by the Rating."""
 write("data/gear.toml", "\n\n".join([HEAD] + [x[3] for x in G]) + "\n")
 write("data/lang/en/gear.toml", texts(G, 1, "sr5", {"fake-license": LICENSES}))
 write("data/lang/de/gear.toml", texts(G, 2, "sr5-de", {"fake-license": LICENSES}))

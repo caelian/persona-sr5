@@ -82,10 +82,10 @@ pub(super) fn magic(
     }
     let switch = view_switch(
         "magic-view",
-        ["Spells and tradition", "Adept powers"],
-        show_powers,
+        ["Spells and tradition", "Adept powers"].map(|l| TabItem::new().label(l)),
+        usize::from(show_powers),
         cx,
-        |this, second| this.show_powers = second,
+        |this, i| this.show_powers = i == 1,
     );
     div()
         .v_flex()
@@ -627,7 +627,6 @@ fn bonus_text(rules: &Rules, bonus: &PowerBonus) -> (String, String) {
 /// Column widths of the powers; the name takes the rest.
 const COST: f32 = 36.0;
 const DISCOUNT: f32 = 52.0;
-const REMOVE: f32 = 66.0;
 
 /// The table of adept powers and an "Add power" picker that hides choices already taken.
 fn power_list(

@@ -116,6 +116,8 @@ struct Persona {
     skills: SkillsView,
     /// The Magic tab shows a mystic adept's powers instead of the spells; not saved.
     show_powers: bool,
+    /// The area shown on the Gear tab; not saved.
+    gear_area: GearArea,
     /// The profile on the page of rule profiles while that is open; empty = the first.
     editing_profile: Option<String>,
 }
@@ -508,7 +510,7 @@ impl Render for Persona {
                     Tab::Contacts => {
                         contacts(rules, character, &self.contact_names, cx).into_any_element()
                     }
-                    Tab::Gear => gear(rules, character, cx).into_any_element(),
+                    Tab::Gear => gear(rules, character, self.gear_area, cx).into_any_element(),
                     Tab::Magic => magic(rules, character, self.show_powers, cx).into_any_element(),
                     Tab::Resonance => resonance(rules, character, cx).into_any_element(),
                     Tab::Drake => drake(rules, character, cx).into_any_element(),
@@ -667,6 +669,7 @@ fn open_window(
                     tab: Tab::Overview,
                     skills: SkillsView::default(),
                     show_powers: false,
+                    gear_area: GearArea::default(),
                     editing_profile: None,
                 }
             });

@@ -26,7 +26,7 @@ mod pools;
 mod skills;
 
 pub use creation::*;
-pub use gear::Availability;
+pub use gear::{Availability, WornArmor};
 pub use karma::*;
 pub use model::*;
 pub use pools::*;

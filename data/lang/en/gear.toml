@@ -384,3 +384,115 @@ source = { book = "sr5", page = 443 }
 [tool-facility]
 name = "Tool facility"
 source = { book = "sr5", page = 443 }
+
+[clothing]
+name = "Clothing"
+source = { book = "sr5", page = 436 }
+
+[electrochromic-modification]
+name = "Electrochromic modification"
+source = { book = "sr5", page = 436 }
+
+[feedback-clothing]
+name = "Feedback clothing"
+source = { book = "sr5", page = 436 }
+
+[synthleather]
+name = "(Synth)leather"
+source = { book = "sr5", page = 436 }
+
+[actioneer-business-clothes]
+name = "Actioneer Business Clothes"
+source = { book = "sr5", page = 436 }
+
+[armor-clothing]
+name = "Armor clothing"
+source = { book = "sr5", page = 436 }
+
+[armor-jacket]
+name = "Armor jacket"
+source = { book = "sr5", page = 436 }
+
+[armor-vest]
+name = "Armor vest"
+source = { book = "sr5", page = 436 }
+
+[chameleon-suit]
+name = "Chameleon suit"
+source = { book = "sr5", page = 436 }
+
+[full-body-armor]
+name = "Full body armor"
+source = { book = "sr5", page = 436 }
+
+[lined-coat]
+name = "Lined coat"
+source = { book = "sr5", page = 436 }
+
+[urban-explorer-jumpsuit]
+name = "Urban Explorer Jumpsuit"
+source = { book = "sr5", page = 436 }
+
+[full-helmet]
+name = "Full helmet"
+source = { book = "sr5", page = 436 }
+
+[chemical-seal]
+name = "Chemical seal"
+source = { book = "sr5", page = 436 }
+
+[environment-adaptation]
+name = "Environment adaptation"
+source = { book = "sr5", page = 436 }
+
+[chemical-protection]
+name = "Chemical protection"
+source = { book = "sr5", page = 438 }
+
+[fire-resistance]
+name = "Fire resistance"
+source = { book = "sr5", page = 438 }
+
+[nonconductivity]
+name = "Nonconductivity"
+source = { book = "sr5", page = 438 }
+
+[insulation]
+name = "Insulation"
+source = { book = "sr5", page = 438 }
+
+[shock-frills]
+name = "Shock frills"
+source = { book = "sr5", page = 438 }
+
+[thermal-damping]
+name = "Thermal damping"
+source = { book = "sr5", page = 438 }
+
+[helmet]
+name = "Helmet"
+source = { book = "sr5", page = 438 }
+
+[ballistic-shield]
+name = "Ballistic shield"
+source = { book = "sr5", page = 438 }
+
+[riot-shield]
+name = "Riot shield"
+source = { book = "sr5", page = 438 }
+
+[chemsuit]
+name = "Chemsuit"
+source = { book = "sr5", page = 448 }
+
+[gas-mask]
+name = "Gas mask"
+source = { book = "sr5", page = 448 }
+
+[hazmat-suit]
+name = "Hazmat suit"
+source = { book = "sr5", page = 449 }
+
+[respirator]
+name = "Respirator"
+source = { book = "sr5", page = 449 }

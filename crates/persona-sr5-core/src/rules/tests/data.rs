@@ -250,4 +250,14 @@ fn gear_problems() {
     error("cost = 1\nfits = { item = \"nope\" }", "nope");
     error("cost = 1\nincludes = [\"nope\"]", "nope");
     error("cost = 1\nfeatures = [\"nope\"]", "nope");
+    error(
+        "cost = 1\ncapacity = { per-rating = 1 }",
+        "`capacity` by rating",
+    );
+    error("cost = 9\nmax-cost = 9", "above a flat `cost`");
+    error("cost = 1\nneeds = \"trodes\"", "go with `fits`");
+    error(
+        "cost = 1\neffects = [{ modify = { stat = \"armor\", by = 1 } }]",
+        "`effects` of gear",
+    );
 }

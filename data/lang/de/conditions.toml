@@ -370,6 +370,14 @@ source = { book = "sr5-de", page = 321 }
 name = "Einem Laster oder einer Neigung nicht bei erster Gelegenheit nachgeben"
 source = { book = "sr5-de", page = 323 }
 
+[resisting-cold]
+name = "Widerstand gegen Kälteschaden"
+source = { book = "sr5-de", page = 441 }
+
+[resisting-contact-and-inhalation-toxins]
+name = "Widerstand gegen Kontakt- und Inhalations-Toxine"
+source = { book = "sr5-de", page = 410 }
+
 [resisting-detection-spells]
 name = "Widerstand gegen Wahrnehmungszauber"
 source = { book = "sg-de", page = 203 }
@@ -377,6 +385,10 @@ source = { book = "sg-de", page = 203 }
 [resisting-displacement]
 name = "Verwurzelt (Einfache Handlung, keine Bewegung): Widerstand gegen Niederschlag, Levitation oder Bewegen gegen den eigenen Willen (außerdem +1 Körperliches Limit pro Stufe bei Niederschlag)"
 source = { book = "sz", page = 24 }
+
+[resisting-electricity]
+name = "Widerstand gegen Elektrizitätsschaden"
+source = { book = "sr5-de", page = 441 }
 
 [resisting-emotion-reading]
 name = "Widerstand gegen Soziale Proben und Proben, die Emotionen lesen, wie Menschenkenntnis oder Askennen"
@@ -390,6 +402,10 @@ source = { book = "sg-de", page = 205 }
 name = "Widerstand gegen Angst und Einschüchterung"
 source = { book = "sr5-de", page = 85 }
 
+[resisting-fire]
+name = "Widerstand gegen Feuerschaden"
+source = { book = "sr5-de", page = 441 }
+
 [resisting-illusions]
 name = "Widerstand gegen auf Illusion basierende Effekte"
 source = { book = "sz", page = 24 }
@@ -401,6 +417,10 @@ source = { book = "sr5-de", page = 95 }
 [resisting-ingested-toxins]
 name = "Widerstand gegen Einnahme-Toxine"
 source = { book = "sz", page = 23 }
+
+[resisting-inhalation-toxins]
+name = "Widerstand gegen Inhalations-Toxine"
+source = { book = "sr5-de", page = 453 }
 
 [resisting-mind-control]
 name = "Widerstand gegen mentale Manipulation oder Gedankenkontrolle durch Zauber, Adeptenkräfte oder Critterkräfte"

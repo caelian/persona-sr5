@@ -94,7 +94,7 @@ pub enum SkillSet {
 }
 
 /// A fixed amount, one value per quality rating, one per option of a karma part, or
-/// one per adept power level.
+/// one per adept power level or gear Rating.
 #[derive(Debug, Deserialize)]
 #[serde(untagged)]
 pub enum Amount {
@@ -109,7 +109,7 @@ pub enum Amount {
 }
 
 impl Amount {
-    /// The value at the pick's rating (an adept power's level) and karma part
+    /// The value at the pick's rating (an adept power's level, gear's Rating) and karma part
     /// options; a granted quality has neither and takes the first rating's value,
     /// a power without levels counts as level 1.
     pub fn at(&self, rating: Option<u8>, parts: &BTreeMap<String, String>) -> i32 {
@@ -205,7 +205,7 @@ pub enum Test {
 }
 
 impl Test {
-    /// The formula's attributes; `Character::test_pool` adds armor and gear.
+    /// The formula's attributes; `Character::test_pool` adds armor.
     /// Drain without a tradition has none, nor `Mentor` without a mentor test.
     pub fn attributes<'a>(
         self,

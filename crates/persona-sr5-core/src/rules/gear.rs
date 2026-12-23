@@ -1,3 +1,4 @@
+use super::{Effect, PoolTarget};
 use serde::Deserialize;
 
 /// Something bought with nuyen, Core p.416-475, GRW p.418-474.
@@ -10,6 +11,8 @@ pub struct Gear {
     pub ratings: Option<[u8; 2]>,
     /// Nuyen for `pack` of them.
     pub cost: Formula,
+    /// The buyer pays anything from `cost` to this.
+    pub max_cost: Option<u32>,
     /// Absent = freely sold.
     #[serde(default)]
     pub avail: Formula,
@@ -28,8 +31,28 @@ pub struct Gear {
     /// Usual details to choose from, any other is allowed too; named in the texts.
     #[serde(default)]
     pub suggestions: Vec<String>,
-    /// Bought only as part of such an item; absent = on its own.
+    /// Bought as part of such an item; absent = only on its own.
     pub fits: Option<Fits>,
+    /// Bought on its own too, besides what it `fits`.
+    #[serde(default)]
+    pub sold_alone: bool,
+    /// The part its host has to have as well.
+    pub needs: Option<String>,
+    /// The kinds of parts it takes.
+    #[serde(default)]
+    pub takes: Vec<PartKind>,
+    /// Room for parts; absent = parts need none.
+    pub capacity: Option<Formula>,
+    /// Capacity it uses in its host.
+    #[serde(default)]
+    pub slots: Formula,
+    /// Armor Rating; only the highest one worn counts.
+    pub armor: Option<u8>,
+    /// Adds to the armor worn, printed with a `+`.
+    pub armor_bonus: Option<u8>,
+    /// While worn; `per-level` goes by the Rating.
+    #[serde(default)]
+    pub effects: Vec<Effect>,
     /// Built in: covered by its cost and availability, so never picked with it.
     #[serde(default)]
     pub includes: Vec<String>,
@@ -59,6 +82,17 @@ impl Gear {
         self.avail.at(self.step(rating), rating)
     }
 
+    /// Capacity it uses in its host.
+    pub fn slots_at(&self, rating: Option<u8>) -> u32 {
+        self.slots.at(self.step(rating), rating)
+    }
+
+    /// Room for parts; `None` when they need none.
+    pub fn capacity_at(&self, rating: Option<u8>) -> Option<u32> {
+        let capacity = self.capacity.as_ref()?;
+        Some(capacity.at(self.step(rating), rating))
+    }
+
     pub fn device_rating_at(&self, rating: Option<u8>) -> Option<u8> {
         if self.rated_device {
             rating
@@ -73,10 +107,21 @@ impl Gear {
         usize::from(rating.unwrap_or(0).saturating_sub(lowest))
     }
 
+    pub fn sold_alone(&self) -> bool {
+        self.fits.is_none() || self.sold_alone
+    }
+
+    /// Whether it is put on and taken off by itself, not with its host.
+    pub fn wearable(&self) -> bool {
+        let by_itself = self.armor.is_some() || !self.effects.is_empty();
+        self.armor_bonus.is_some() || self.fits.is_none() && by_itself
+    }
+
     pub fn goes_into(&self, other: &Gear) -> bool {
         match &self.fits {
             None => false,
             Some(Fits::Item(id)) => *id == other.id,
+            Some(Fits::Kind(kind)) => other.takes.contains(kind),
             // Parts share the category of what they go into.
             Some(Fits::Category(category)) => *category == other.category && other.fits.is_none(),
         }
@@ -88,7 +133,14 @@ impl Gear {
         if self.ratings.is_some_and(|[min, max]| min == 0 || min > max) {
             problems.push("`ratings` go up from at least 1".to_owned());
         }
-        for (key, formula) in [("cost", &self.cost), ("avail", &self.avail)] {
+        let formulas = [
+            ("cost", Some(&self.cost)),
+            ("avail", Some(&self.avail)),
+            ("capacity", self.capacity.as_ref()),
+            ("slots", Some(&self.slots)),
+        ];
+        for (key, formula) in formulas {
+            let Some(formula) = formula else { continue };
             match (formula, self.ratings) {
                 (Formula::Flat(_), _) | (Formula::PerRating { .. }, Some(_)) => {}
                 (Formula::List(values), Some([min, max]))
@@ -101,6 +153,27 @@ impl Gear {
         }
         if self.rated_device && (self.ratings.is_none() || self.device_rating.is_some()) {
             problems.push("`rated-device` needs `ratings` and no `device-rating`".to_owned());
+        }
+        if let Some(max) = self.max_cost
+            && !matches!(self.cost, Formula::Flat(min) if min < max)
+        {
+            problems.push("`max-cost` is above a flat `cost`".to_owned());
+        }
+        if self.fits.is_none() && (self.sold_alone || self.needs.is_some()) {
+            problems.push("`sold-alone` and `needs` go with `fits`".to_owned());
+        }
+        let for_a_test = |e: &Effect| {
+            matches!(
+                e,
+                Effect::Dice {
+                    pool: Some(PoolTarget::Test(_)),
+                    when: Some(_),
+                    ..
+                }
+            )
+        };
+        if !self.effects.iter().all(for_a_test) {
+            problems.push("`effects` of gear are `dice` for a `test` with `when`".to_owned());
         }
         if self.pack == 0 {
             problems.push("`pack` is at least 1".to_owned());
@@ -152,6 +225,10 @@ impl Formula {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum GearCategory {
+    Clothing,
+    Armor,
+    HelmetsAndShields,
+    ProtectiveGear,
     Commlinks,
     Cyberdecks,
     RiggerConsoles,
@@ -188,4 +265,17 @@ pub enum GearChoice {
 pub enum Fits {
     Category(GearCategory),
     Item(String),
+    /// Whatever takes such parts.
+    Kind(PartKind),
+}
+
+/// What a host takes, and a part is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum PartKind {
+    Electrochromic,
+    ArmorMod,
+    /// The armor modifications that shields take too.
+    Protection,
+    Headgear,
 }

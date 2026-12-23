@@ -15,7 +15,10 @@ impl GearPick {
 
     /// Nuyen for all of them, parts included; unknown items cost nothing.
     pub fn cost(&self, rules: &Rules) -> u32 {
-        let own = self.gear(rules).map_or(0, |g| g.cost_at(self.rating));
+        let own = self.price.unwrap_or_else(|| {
+            let gear = self.gear(rules);
+            gear.map_or(0, |g| g.cost_at(self.rating))
+        });
         total(self.with.iter().map(|p| p.cost(rules)))
             .saturating_add(own)
             .saturating_mul(self.quantity.into())
@@ -38,8 +41,29 @@ impl GearPick {
         })
     }
 
+    /// The Capacity its parts use.
+    pub fn capacity_used(&self, rules: &Rules) -> u32 {
+        let slots = |p: &GearPick| p.gear(rules).map_or(0, |g| g.slots_at(p.rating));
+        self.with.iter().map(slots).sum()
+    }
+
+    /// The highest Armor Rating of it and the parts worn with it.
+    fn armor(&self, rules: &Rules) -> Option<u8> {
+        let own = self.gear(rules).and_then(|g| g.armor);
+        self.with.iter().map(|p| p.armor(rules)).fold(own, Ord::max)
+    }
+
+    /// The pick and its parts, at every depth, without what is taken off.
+    fn worn(&self) -> Vec<&GearPick> {
+        if self.stowed {
+            return Vec::new();
+        }
+        let parts = self.with.iter().flat_map(GearPick::worn);
+        std::iter::once(self).chain(parts).collect()
+    }
+
     /// The pick and its parts, at every depth.
-    pub(super) fn all(&self) -> Vec<&GearPick> {
+    pub fn all(&self) -> Vec<&GearPick> {
         let parts = self.with.iter().flat_map(GearPick::all);
         std::iter::once(self).chain(parts).collect()
     }
@@ -78,8 +102,34 @@ impl GearPick {
             None | Some(false) if detail => problems.push("needs a detail".to_owned()),
             _ => {}
         }
+        match (gear.max_cost, self.price) {
+            (_, None) => {}
+            (None, Some(_)) => problems.push("takes no price".to_owned()),
+            (Some(max), Some(price)) => {
+                let min = gear.cost_at(self.rating);
+                if !(min..=max).contains(&price) {
+                    problems.push(format!("needs a price from {min} to {max}"));
+                }
+            }
+        }
+        if self.stowed && !gear.wearable() {
+            problems.push("is not worn".to_owned());
+        }
+        if let Some(capacity) = gear.capacity_at(self.rating) {
+            let used = self.capacity_used(rules);
+            if used > capacity {
+                problems.push(format!("parts need {used} Capacity, {capacity} available"));
+            }
+        }
+        // What a part needs beside it is a problem of the item both are in.
+        for part in &self.with {
+            let needs = part.gear(rules).and_then(|g| g.needs.as_ref());
+            if let Some(id) = needs.filter(|id| self.with.iter().all(|p| p.id != **id)) {
+                problems.push(format!("`{}` needs `{id}`", part.id));
+            }
+        }
         match host {
-            None if gear.fits.is_some() => problems.push("is only sold as a part".to_owned()),
+            None if !gear.sold_alone() => problems.push("is only sold as a part".to_owned()),
             Some(host) if !gear.goes_into(host) => {
                 problems.push(format!("does not go into `{}`", host.id));
             }
@@ -97,7 +147,52 @@ fn total(costs: impl Iterator<Item = u32>) -> u32 {
     costs.fold(0, u32::saturating_add)
 }
 
+/// The armor the character has on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WornArmor {
+    /// The highest Armor Rating worn.
+    pub rating: u8,
+    /// Of all accessories together.
+    pub accessories: u8,
+    /// The part of `accessories` that counts: at most Strength.
+    pub bonus: u8,
+    /// Off Agility and Reaction, for accessories above Strength.
+    pub penalty: u8,
+}
+
 impl Character {
+    /// Core p.169, GRW p.171-172.
+    pub fn worn_armor(&self, rules: &Rules) -> WornArmor {
+        let worn = self.worn_gear(rules);
+        let gear = || worn.iter().filter_map(|p| p.gear(rules));
+        let accessories = gear().filter_map(|g| g.armor_bonus);
+        let accessories = accessories.fold(0, u8::saturating_add);
+        let strength = self.attribute(rules, Attribute::Strength);
+        WornArmor {
+            rating: gear().filter_map(|g| g.armor).max().unwrap_or(0),
+            accessories,
+            bonus: accessories.min(strength),
+            penalty: accessories.saturating_sub(strength) / 2,
+        }
+    }
+
+    /// The gear that counts as worn, parts included: of several layers of armor only
+    /// the best one does.
+    // shortcut: a dracoform wears nothing, add armor tailored for it (+10% cost, HS p.166) once asked for.
+    pub(super) fn worn_gear(&self, rules: &Rules) -> Vec<&GearPick> {
+        if self.shifted {
+            return Vec::new();
+        }
+        let on = || self.gear.iter().filter(|p| !p.stowed);
+        let best = on()
+            .filter(|p| p.armor(rules).is_some())
+            .max_by_key(|p| p.armor(rules));
+        on().filter(|p| p.armor(rules).is_none() || best.is_some_and(|b| std::ptr::eq(b, *p)))
+            .flat_map(GearPick::worn)
+            .filter(|p| p.gear(rules).is_some())
+            .collect()
+    }
+
     pub fn nuyen_spent(&self, rules: &Rules) -> u32 {
         total(self.gear.iter().map(|p| p.cost(rules)))
     }

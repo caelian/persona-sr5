@@ -30,7 +30,7 @@ impl Character {
             if let Effect::Grant { quality, parts } = effect {
                 let by = match source {
                     Source::Quality(pick) => Some(pick),
-                    Source::Granted(_) | Source::Power(_) => None,
+                    Source::Granted(_) | Source::Power(_) | Source::Gear(_) => None,
                 };
                 granted.push(GrantedQuality {
                     id: quality,
@@ -43,8 +43,8 @@ impl Character {
     }
 
     /// Visits the effects other than `choose` of the metatype, the tradition, the picked
-    /// and granted qualities, the adept powers and, in dracoform, the drake powers, with
-    /// their source. A quality granted twice counts once, its `grant` too.
+    /// and granted qualities, the adept powers, the worn gear and, in dracoform, the drake
+    /// powers, with their source. A quality granted twice counts once, its `grant` too.
     pub(super) fn each_effect<'a>(
         &'a self,
         rules: &'a Rules,
@@ -82,6 +82,11 @@ impl Character {
         for pick in self.magic.iter().flat_map(|m| &m.powers) {
             if let Some(p) = rules.adept_powers.iter().find(|p| p.id == pick.id) {
                 pending.push((&p.effects, Source::Power(pick)));
+            }
+        }
+        for pick in self.worn_gear(rules) {
+            if let Some(gear) = pick.gear(rules) {
+                pending.push((&gear.effects, Source::Gear(pick)));
             }
         }
         if self.shifted {
@@ -223,7 +228,6 @@ impl Character {
             .iter()
             .map(|a| i32::from(self.attribute(rules, *a)))
             .sum();
-        // ponytail: no protective gear for Toxin Resistance until stage 9.
         if test == Test::DamageResistance {
             base += i32::from(self.armor(rules));
         }
@@ -255,6 +259,8 @@ impl Character {
             glitch: Vec::new(),
             opposed: 0,
         };
+        // Of the same protection only the highest counts (Core p.448, GRW p.453).
+        let mut protection: BTreeMap<&str, i32> = BTreeMap::new();
         self.each_effect(rules, |effect, pick| {
             let (target, by, when, list) = match effect {
                 Effect::Dice {
@@ -278,11 +284,17 @@ impl Character {
                 return;
             }
             match (list, when) {
+                (None, Some(condition)) if matches!(pick, Source::Gear(_)) => {
+                    let most = protection.entry(condition).or_insert(n);
+                    *most = n.max(*most);
+                }
                 (Some(list), when) => list.push((when.clone(), n)),
                 (None, Some(condition)) => pool.conditional.push((condition.clone(), n)),
                 (None, None) => pool.modifier += n,
             }
         });
+        let protection = protection.into_iter().map(|(c, n)| (c.to_owned(), n));
+        pool.conditional.extend(protection);
         pool
     }
 
@@ -346,9 +358,11 @@ impl Character {
     }
 
     fn armor(&self, rules: &Rules) -> u8 {
-        // ponytail: natural armor only; worn armor joins in stage 9.
         let hardened = self.stat(rules, 0, Stat::HardenedArmor);
+        let worn = self.worn_armor(rules);
         self.stat(rules, hardened, Stat::Armor)
+            .saturating_add(worn.rating)
+            .saturating_add(worn.bonus)
     }
 
     /// The natural rating; 0 without the attribute.
@@ -357,7 +371,7 @@ impl Character {
     }
 
     /// The augmented rating: natural plus `augmented` effects, whose sum is at most
-    /// `AUGMENTED_MAX`; 0 without the attribute.
+    /// `AUGMENTED_MAX`, less the penalty for armor too heavy; 0 without the attribute.
     pub fn attribute(&self, rules: &Rules, attribute: Attribute) -> u8 {
         let Some(&natural) = self.attributes.get(&attribute) else {
             return 0;
@@ -366,7 +380,11 @@ impl Character {
             Stat::Augmented(r) => i32::from(names(r, pick, attribute)),
             _ => 0,
         });
-        (i32::from(natural) + bonus.min(AUGMENTED_MAX)).clamp(0, 255) as u8
+        let penalty = match attribute {
+            Attribute::Agility | Attribute::Reaction => self.worn_armor(rules).penalty,
+            _ => 0,
+        };
+        (i32::from(natural) + bonus.min(AUGMENTED_MAX) - i32::from(penalty)).clamp(0, 255) as u8
     }
 
     /// Core p.101, p.162 and p.169, from the augmented ratings and the effects.
@@ -554,13 +572,14 @@ enum Against<'a> {
 pub(super) static NO_PARTS: BTreeMap<String, String> = BTreeMap::new();
 
 /// Where an effect comes from: the metatype or a granted quality with the karma
-/// parts the grant names (drake powers too), a quality pick (with its mentor's effects), or an adept
-/// power pick.
+/// parts the grant names (drake powers too), a quality pick (with its mentor's effects), an
+/// adept power pick or worn gear.
 #[derive(Debug, Clone, Copy)]
 pub(super) enum Source<'a> {
     Granted(&'a BTreeMap<String, String>),
     Quality(&'a QualityPick),
     Power(&'a PowerPick),
+    Gear(&'a GearPick),
 }
 
 impl<'a> Source<'a> {
@@ -569,12 +588,13 @@ impl<'a> Source<'a> {
             Source::Granted(_) => "a granted quality",
             Source::Quality(p) => &p.id,
             Source::Power(p) => &p.id,
+            Source::Gear(p) => &p.id,
         }
     }
 
     pub(super) fn skill_key(self) -> Option<SkillKey<'a>> {
         match self {
-            Source::Granted(_) => None,
+            Source::Granted(_) | Source::Gear(_) => None,
             Source::Quality(p) => p.skill_key(),
             Source::Power(p) => Some(SkillKey::Active(p.skill.as_deref()?, p.detail.as_deref())),
         }
@@ -582,7 +602,7 @@ impl<'a> Source<'a> {
 
     pub(super) fn attribute(self) -> Option<Attribute> {
         match self {
-            Source::Granted(_) => None,
+            Source::Granted(_) | Source::Gear(_) => None,
             Source::Quality(p) => p.attribute,
             Source::Power(p) => p.attribute,
         }
@@ -591,7 +611,7 @@ impl<'a> Source<'a> {
     /// Levels of a `chosen` limit effect that go to `limit`.
     fn limit_share(self, limit: Limit) -> u8 {
         match self {
-            Source::Granted(_) => 0,
+            Source::Granted(_) | Source::Gear(_) => 0,
             Source::Quality(p) => p.limits.get(&limit).copied().unwrap_or(0),
             Source::Power(p) => u8::from(p.limit == Some(limit)),
         }
@@ -600,21 +620,21 @@ impl<'a> Source<'a> {
     fn matrix_action(self) -> Option<&'a str> {
         match self {
             Source::Quality(p) => p.matrix_action.as_deref(),
-            Source::Granted(_) | Source::Power(_) => None,
+            Source::Granted(_) | Source::Power(_) | Source::Gear(_) => None,
         }
     }
 
     fn spirit(self) -> Option<&'a str> {
         match self {
             Source::Quality(p) => p.spirit.as_deref(),
-            Source::Granted(_) | Source::Power(_) => None,
+            Source::Granted(_) | Source::Power(_) | Source::Gear(_) => None,
         }
     }
 
     pub(super) fn group(self) -> Option<&'a str> {
         match self {
             Source::Quality(p) => p.group.as_deref(),
-            Source::Granted(_) | Source::Power(_) => None,
+            Source::Granted(_) | Source::Power(_) | Source::Gear(_) => None,
         }
     }
 }
@@ -632,6 +652,7 @@ fn amount(by: &Amount, source: Source) -> i32 {
     match source {
         Source::Quality(p) => by.at(p.rating, &p.parts),
         Source::Power(p) => by.at(p.level, &NO_PARTS),
+        Source::Gear(p) => by.at(p.rating, &NO_PARTS),
         Source::Granted(parts) => by.at(None, parts),
     }
 }

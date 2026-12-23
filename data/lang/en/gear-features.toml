@@ -78,6 +78,26 @@ source = { book = "sr5", page = 439 }
 name = "Ear bud"
 source = { book = "sr5", page = 441 }
 
+[concealable-holster]
+name = "Concealable holster in the jacket"
+source = { book = "sr5", page = 437 }
+
+[ruthenium-coating]
+name = "Ruthenium polymer coating"
+source = { book = "sr5", page = 437 }
+
+[biomonitor]
+name = "Biomonitor"
+source = { book = "sr5", page = 437 }
+
+[toxin-seal]
+name = "Immunity to contact and inhalation toxins"
+source = { book = "sr5", page = 409 }
+
+[breathing-air]
+name = "Immunity to inhalation toxins"
+source = { book = "sr5", page = 409 }
+
 [spare-parts]
 name = "Standard spare parts"
 source = { book = "sr5", page = 443 }

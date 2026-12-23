@@ -176,7 +176,7 @@ pub(super) fn panel(
                 .text_sm()
                 .child(karma(rules, character, cx))
                 .child(points(rules, character, cx))
-                .child(to_fix(problems, cx))
+                .child(to_fix(rules, problems, cx))
                 .overflow_y_scrollbar(),
         )
 }
@@ -334,12 +334,13 @@ fn points(rules: &Rules, character: &Character, cx: &App) -> Div {
 }
 
 /// The problems, errors first; a click opens the tab each is on.
-fn to_fix(problems: Vec<Problem>, cx: &mut Context<Persona>) -> Div {
+fn to_fix(rules: &Rules, problems: Vec<Problem>, cx: &mut Context<Persona>) -> Div {
     let section = div().v_flex().gap_1().child(heading("To fix", cx));
     if problems.is_empty() {
         return section.child(muted("Nothing left to fix.", cx));
     }
     let rows = problems.into_iter().enumerate().map(|(i, problem)| {
+        let area = gear_named_in(rules, &problem.text);
         let theme = cx.theme();
         let (icon, color) = if problem.error {
             (IconName::CircleAlert, theme.danger)
@@ -366,6 +367,11 @@ fn to_fix(problems: Vec<Problem>, cx: &mut Context<Persona>) -> Div {
                 }
                 if tab == Tab::Magic {
                     this.show_powers = powers;
+                }
+                if tab == Tab::Gear
+                    && let Some(area) = area
+                {
+                    this.gear_area = area;
                 }
                 cx.notify();
             }))

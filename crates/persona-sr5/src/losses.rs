@@ -70,20 +70,8 @@ pub(super) fn losses(rules: &Rules, before: &Character, after: &Character) -> Ve
         }
     }
 
-    if after.gear.len() < before.gear.len() {
-        // One of two equal items may go.
-        let mut kept = after.gear.clone();
-        let mut removed = before.gear.clone();
-        removed.retain(|p| match kept.iter().position(|k| k == p) {
-            Some(i) => {
-                kept.remove(i);
-                false
-            }
-            None => true,
-        });
-        let parts = removed.iter().flat_map(|p| &p.with);
-        lost.extend(parts.map(|p| gear_label(rules, p)));
-    }
+    let parts = lost_parts(&before.gear, &after.gear);
+    lost.extend(parts.into_iter().map(|p| gear_label(rules, p)));
 
     if let Some(old) = &before.magic {
         lost.extend(magic_losses(rules, old, after.magic.as_ref()));
@@ -133,6 +121,28 @@ pub(super) fn losses(rules: &Rules, before: &Character, after: &Character) -> Ve
         }
     }
     lost
+}
+
+/// The parts of the items that are gone, at every depth.
+fn lost_parts<'a>(before: &'a [GearPick], after: &[GearPick]) -> Vec<&'a GearPick> {
+    if after.len() >= before.len() {
+        let pairs = before.iter().zip(after);
+        return pairs
+            .flat_map(|(b, a)| lost_parts(&b.with, &a.with))
+            .collect();
+    }
+    // One of two equal items may go.
+    let mut kept: Vec<_> = after.iter().collect();
+    let mut removed: Vec<_> = before.iter().collect();
+    removed.retain(|p| match kept.iter().position(|k| k == p) {
+        Some(i) => {
+            kept.remove(i);
+            false
+        }
+        None => true,
+    });
+    let parts = removed.iter().flat_map(|p| p.all().into_iter().skip(1));
+    parts.collect()
 }
 
 /// The same for the magic type's picks; without `new` all of them go.
