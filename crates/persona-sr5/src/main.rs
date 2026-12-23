@@ -169,6 +169,7 @@ impl Persona {
             skills: Vec::new(),
             knowledge: Vec::new(),
             contacts: Vec::new(),
+            gear_karma: 0,
             qualities: Vec::new(),
             shifted: false,
         };

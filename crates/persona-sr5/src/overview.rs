@@ -74,7 +74,36 @@ pub(super) fn overview(
                     .map(|column| priority_row(rules, character, priorities, column, cx)),
             );
     }
+    basics = basics.child(field(
+        "Karma to nuyen",
+        gear_karma(rules, character, cx),
+        cx,
+    ));
     columns(480.0, basics, checked_stats(rules, character, cx))
+}
+
+/// The Karma turned into nuyen, and all nuyen the character has to spend.
+fn gear_karma(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
+    let max = character.gear_karma_max(rules);
+    let set = |rules: &Rules, c: &mut Character, karma: u8| {
+        c.gear_karma = karma.min(c.gear_karma_max(rules));
+    };
+    let steps = stepper("gear-karma".into(), character.gear_karma, 0..=max, cx, set);
+    let total = format!("{} to spend", nuyen(character.nuyen(rules)));
+    div().h_flex().gap_3().child(steps).child(note(total, cx))
+}
+
+/// `450,000¥`
+fn nuyen(amount: u32) -> String {
+    let digits = amount.to_string();
+    let mut text = String::new();
+    for (i, digit) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i).is_multiple_of(3) {
+            text.push(',');
+        }
+        text.push(digit);
+    }
+    text + "¥"
 }
 
 /// The character's `stats`, once its references are valid.
@@ -118,11 +147,13 @@ const PRIORITY_COLUMNS: [PriorityColumn; 5] = [
             ))
         },
     ),
-    // shortcut: the priority table has no nuyen yet, show it once stage 9 (gear) adds it.
     (
         "Resources",
         |p| &mut p.resources,
-        |_, _, _| Ok("Nuyen follows with gear".into()),
+        |_, character, row| {
+            let level = character.creation.level().unwrap_or(Level::Standard);
+            Ok(nuyen(row.resources[&level]))
+        },
     ),
 ];
 
@@ -501,11 +532,17 @@ mod tests {
                 gives(&rules, c, &rules.priority[&letter]).unwrap_or_else(|problem| problem)
             })
         };
-        let [metatype, attributes, magic, skills, _] = gives(&c, Priority::A);
+        let [metatype, attributes, magic, skills, resources] = gives(&c, Priority::A);
         assert_eq!(metatype, "Human, 9 special points");
         assert_eq!(attributes, "24 points");
         assert_eq!(magic, "Nothing without a magic type");
         assert_eq!(skills, "46 skill points, 10 group points");
+        assert_eq!(resources, "450,000¥");
+        assert_eq!(gives(&c, Priority::E)[4], "6,000¥");
+        assert_eq!(
+            (nuyen(0), nuyen(1_000_000)),
+            ("0¥".into(), "1,000,000¥".into())
+        );
 
         c.metatype = "dwarf".into();
         assert_eq!(gives(&c, Priority::C)[0], "Dwarf, 1 special point");

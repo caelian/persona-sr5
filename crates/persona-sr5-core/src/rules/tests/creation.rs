@@ -76,6 +76,14 @@ fn priority_missing_letter() {
 }
 
 #[test]
+fn priority_missing_resources() {
+    let mut files = data();
+    let text = files[PRIORITY].replace("street = 6000, ", "");
+    files.insert(PRIORITY.into(), text);
+    assert_error(files, PRIORITY, None, "no Street resources at `E`");
+}
+
+#[test]
 fn priority_for_unknown_metatype() {
     let mut files = data();
     let text = files[PRIORITY].replace("{ human = 1 }", "{ human = 1, nope = 0 }");

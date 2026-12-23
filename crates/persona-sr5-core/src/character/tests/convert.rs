@@ -66,6 +66,21 @@ fn convert_brick() {
 }
 
 #[test]
+fn convert_pays_nuyen_with_resources() {
+    let rules = rules();
+    let mut brick = Character::from_toml(BRICK).unwrap();
+    // Resources A pays 225 Karma, more than any other column covers.
+    brick.gear_karma = 225;
+    brick.convert_from_point_buy(&rules, false);
+    assert_eq!((brick.gear_karma, brick.nuyen(&rules)), (0, 450_000));
+    // Resources B pays 137 of 140 Karma, and metatype A is worth more than the rest.
+    let mut brick = Character::from_toml(BRICK).unwrap();
+    brick.gear_karma = 140;
+    brick.convert_from_point_buy(&rules, false);
+    assert_eq!((brick.gear_karma, brick.nuyen(&rules)), (3, 281_000));
+}
+
+#[test]
 fn convert_buys_complete_groups() {
     use Priority::*;
     let rules = rules();

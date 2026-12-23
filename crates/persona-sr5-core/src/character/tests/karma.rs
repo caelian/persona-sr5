@@ -10,6 +10,32 @@ fn karma_budget_totals() {
 }
 
 #[test]
+fn karma_buys_nuyen() {
+    let rules = rules();
+    let has = |c: &Character, error: &str| {
+        let errors = c.creation_report(&rules).errors;
+        errors.iter().any(|e| e == error)
+    };
+    // Street level, Resources D.
+    let mut kyra = Character::from_toml(PRIORITY).unwrap();
+    assert_eq!(kyra.nuyen(&rules), 15_000);
+    kyra.gear_karma = 5;
+    assert_eq!(kyra.nuyen(&rules), 25_000);
+    assert_eq!(kyra.karma_budget(&rules), (16, 13));
+    let error = "nuyen: 6 Karma converted, at most 5";
+    assert!(!has(&kyra, error));
+    kyra.gear_karma = 6;
+    assert!(has(&kyra, error));
+
+    let mut brick = Character::from_toml(BRICK).unwrap();
+    assert_eq!(brick.nuyen(&rules), 0);
+    brick.gear_karma = 225;
+    assert_eq!(brick.nuyen(&rules), 450_000);
+    assert_eq!(brick.karma_budget(&rules), (510, 800));
+    assert_eq!(Character::from_toml(&brick.to_toml().unwrap()), Ok(brick));
+}
+
+#[test]
 fn karma_priority_fixture() {
     let rules = rules();
     let character = Character::from_toml(PRIORITY).unwrap();
@@ -21,6 +47,7 @@ fn karma_priority_fixture() {
             spells: 0,
             complex_forms: 0,
             power_points: 0,
+            gear: 0,
             attributes: 0,
             active_skills: 0,
             // Perception's, bought with Karma.
@@ -55,6 +82,7 @@ fn karma_point_buy() {
             spells: 0,
             complex_forms: 0,
             power_points: 0,
+            gear: 0,
             attributes: 75,
             // Group 5 x (1..=5) = 75, Automatics 12, Unarmed Combat 6.
             active_skills: 93,

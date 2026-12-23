@@ -549,6 +549,13 @@ impl Character {
             }
         }
 
+        let most = self.gear_karma_max(rules);
+        if self.gear_karma > most {
+            errors.push(format!(
+                "nuyen: {} Karma converted, at most {most}",
+                self.gear_karma
+            ));
+        }
         let level = self.level_rules(rules);
         let (spent, budget) = self.karma_budget(rules);
         let unspent = budget - spent;

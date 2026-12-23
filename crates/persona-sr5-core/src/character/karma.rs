@@ -8,7 +8,6 @@ impl Character {
         let budget = self
             .level_rules(rules)
             .map_or(rules.point_buy.starting_karma, |l| l.starting_karma);
-        // ponytail: gear Karma joins the sum in stage 9.
         let spent = i64::from(
             karma.metatype
                 + karma.magic_type
@@ -22,10 +21,29 @@ impl Character {
                 + karma
                     .contacts
                     .saturating_sub(self.free_contact_karma(rules))
-                + karma.positive_qualities,
+                + karma.positive_qualities
+                + karma.gear,
         ) - i64::from(karma.negative_qualities)
             - i64::from(karma.swapped_spells);
         (spent, i64::from(budget))
+    }
+
+    /// Nuyen to spend at creation: the Resources priority's and what Karma was turned into.
+    pub fn nuyen(&self, rules: &Rules) -> u32 {
+        let resources = match &self.creation {
+            Creation::PointBuy { .. } => 0,
+            Creation::Priority { priorities, .. } | Creation::SumToTen { priorities, .. } => {
+                let row = &rules.priority[&priorities.resources];
+                self.creation.level().map_or(0, |l| row.resources[&l])
+            }
+        };
+        resources + u32::from(self.gear_karma) * rules.creation.nuyen_per_karma
+    }
+
+    /// Most Karma that may be turned into nuyen.
+    pub fn gear_karma_max(&self, rules: &Rules) -> u8 {
+        self.level_rules(rules)
+            .map_or(rules.point_buy.gear_karma_max, |l| l.gear_karma_max)
     }
 
     /// Connection and Loyalty that Charisma pays for.
@@ -185,6 +203,7 @@ impl Character {
                 .and_then(|m| rates.magic_type_karma.get(&m.kind))
                 .map_or(0, |&k| u32::from(k));
         }
+        karma.gear = u32::from(self.gear_karma);
         karma.spells = self.formula_karma(rules);
         let (free, _) = self.complex_form_limits(rules);
         let forms = self.magic.as_ref().map_or(0, |m| m.complex_forms.len());
@@ -435,6 +454,8 @@ pub struct Karma {
     /// Connection + Loyalty of every contact, before the free CHA x 3.
     pub contacts: u32,
     pub positive_qualities: u32,
+    /// Turned into nuyen.
+    pub gear: u32,
     /// The Drake quality's part of `positive_qualities`, exempt from their cap.
     pub drake: u32,
     /// Karma gained.

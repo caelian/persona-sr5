@@ -347,7 +347,8 @@ pub(super) fn name_inputs(
     )
 }
 
-/// `-` value `+`, each button disabled at its end of `range`.
+/// `-` value `+`, each button disabled at its end of `range`. A range of more than
+/// 25 steps also gets buttons for ten at once.
 pub(super) fn stepper(
     id: String,
     value: u8,
@@ -355,6 +356,8 @@ pub(super) fn stepper(
     cx: &mut Context<Persona>,
     set: impl Fn(&Rules, &mut Character, u8) + 'static,
 ) -> impl IntoElement {
+    let (min, max) = range.into_inner();
+    let wide = max.saturating_sub(min) > 25;
     let set = Rc::new(set);
     let button = |label: &'static str, to: u8, enabled: bool, cx: &mut Context<Persona>| {
         let set = set.clone();
@@ -370,19 +373,17 @@ pub(super) fn stepper(
     div()
         .h_flex()
         .gap_1()
-        .child(button(
-            "-",
-            value.saturating_sub(1),
-            value > *range.start(),
-            cx,
-        ))
+        .children(wide.then(|| {
+            let to = value.saturating_sub(10).max(min);
+            button("-10", to, value > min, cx)
+        }))
+        .child(button("-", value.saturating_sub(1), value > min, cx))
         .child(div().w(px(24.0)).text_center().child(value.to_string()))
-        .child(button(
-            "+",
-            value.saturating_add(1),
-            value < *range.end(),
-            cx,
-        ))
+        .child(button("+", value.saturating_add(1), value < max, cx))
+        .children(wide.then(|| {
+            let to = value.saturating_add(10).min(max);
+            button("+10", to, value < max, cx)
+        }))
 }
 
 /// Shows `text` while the mouse is over the control.

@@ -10,6 +10,8 @@ knowledge-skill-max = 6
 contact-karma-max = 7
 # Core p.98 / GRW p.101.
 karma-carry-over-max = 7
+# Karma turned into nuyen: Core p.94 / GRW p.100, RF p.64 / SL-DE p.148.
+nuyen-per-karma = 2000
 # Free knowledge and language skill points: (Intuition + Logic) x this;
 # Core p.89 / GRW p.128.
 knowledge-points-per-attribute = 2
@@ -40,14 +42,17 @@ sum-to-ten-total = 10
 starting-karma = 13
 karma-pool-max = 26
 contact-karma-per-charisma = 3
+gear-karma-max = 5
 
-# Core p.64 / GRW p.66 (25 Karma), Core p.98 / GRW p.98 (contacts).
+# Core p.64 / GRW p.66 (25 Karma), Core p.98 / GRW p.98 (contacts), Core p.94 (gear).
 [level.standard]
 starting-karma = 25
 karma-pool-max = 50
 contact-karma-per-charisma = 3
+gear-karma-max = 10
 
 [level.prime]
 starting-karma = 35
 karma-pool-max = 70
 contact-karma-per-charisma = 6
+gear-karma-max = 25

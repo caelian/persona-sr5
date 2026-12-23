@@ -6,7 +6,7 @@
 #   (EN does not say so);
 # - qualities cost their base Karma, not the advancement x 2.
 starting-karma = 800
-nuyen-per-karma = 2000
+# Karma turned into nuyen, at `nuyen-per-karma` in creation.toml.
 gear-karma-max = 225
 attribute = 5
 active-skill = 2

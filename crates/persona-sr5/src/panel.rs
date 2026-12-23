@@ -200,6 +200,7 @@ fn karma(rules: &Rules, character: &Character, cx: &App) -> Div {
         ("Complex forms", karma.complex_forms),
         ("Contacts", contacts),
         ("Positive qualities", karma.positive_qualities),
+        ("Nuyen", karma.gear),
     ]
     .map(|(label, karma)| (label, i64::from(karma)));
     let gains = [

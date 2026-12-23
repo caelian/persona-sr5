@@ -676,6 +676,12 @@ impl Rules {
             match self.priority.get(&letter) {
                 None => errors.push(LoadError::new(PRIORITY, None, format!("no `{letter:?}`"))),
                 Some(row) => {
+                    for level in [Level::Street, Level::Standard, Level::Prime] {
+                        if !row.resources.contains_key(&level) {
+                            let problem = format!("no {level:?} resources at `{letter:?}`");
+                            errors.push(LoadError::new(PRIORITY, None, problem));
+                        }
+                    }
                     for id in row.special_attribute_points.keys() {
                         let mut problems = Vec::new();
                         require(&index, "metatypes", id, &mut problems);

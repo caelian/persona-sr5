@@ -47,12 +47,8 @@ impl Character {
 
     /// The play level's rules; `None` for point-buy, which has no play levels.
     fn level_rules<'a>(&self, rules: &'a Rules) -> Option<&'a LevelRules> {
-        match &self.creation {
-            Creation::PointBuy { .. } => None,
-            Creation::Priority { level, .. } | Creation::SumToTen { level, .. } => {
-                Some(&rules.creation.level[&level.unwrap_or(Level::Standard)])
-            }
-        }
+        let level = self.creation.level()?;
+        Some(&rules.creation.level[&level])
     }
 
     /// Option id -> choice id to play by: the character's own choices, then its

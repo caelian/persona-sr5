@@ -5,6 +5,7 @@ impl Character {
     /// whose points cover the most of its Karma and writes those points. A magic
     /// type takes a letter that offers it at no more than its rating (value: the
     /// type's Karma and the free ranks), else E; free skills are left to the user.
+    /// Resources pay for nuyen bought with Karma first, the rest stays bought.
     /// On a tie the better Resources letter wins. Other methods are left alone.
     pub fn convert_from_point_buy(&mut self, rules: &Rules, sum_to_ten: bool) {
         let Creation::PointBuy { level } = self.creation else {
@@ -20,6 +21,12 @@ impl Character {
         let attributes = self.attribute_items(rules, &natural);
         let attribute =
             LETTERS.map(|l| knapsack(&attributes, usize::from(row(l).attribute_points)));
+
+        let play_level = level.unwrap_or(Level::Standard);
+        let gear = |l: Priority| {
+            let covered = row(l).resources[&play_level] / rules.creation.nuyen_per_karma;
+            covered.min(u32::from(self.gear_karma))
+        };
 
         // (letter, value, magic attribute and its special-point items, free aspect group)
         let mut choices = Vec::new();
@@ -123,7 +130,11 @@ impl Character {
             let (Some(resources), Some((meta, _))) = (resources, &special[c][m as usize]) else {
                 continue;
             };
-            let value = magic_value + meta + attribute[a as usize].0 + skill[c][s as usize].value;
+            let value = magic_value
+                + meta
+                + attribute[a as usize].0
+                + skill[c][s as usize].value
+                + gear(resources);
             let key = (value, Reverse(resources));
             if best.as_ref().is_none_or(|(k, ..)| key > *k) {
                 let priorities = Priorities {
@@ -137,6 +148,7 @@ impl Character {
             }
         }
         let Some((_, c, p)) = best else { return };
+        self.gear_karma -= gear(p.resources) as u8;
 
         self.creation = match sum_to_ten {
             false => Creation::Priority {

@@ -23,6 +23,9 @@ pub struct Character {
     pub skill_groups: BTreeMap<String, u8>,
     #[serde(default, rename = "skill", skip_serializing_if = "Vec::is_empty")]
     pub skills: Vec<SkillPick>,
+    /// Karma turned into nuyen.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub gear_karma: u8,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub knowledge: Vec<KnowledgePick>,
     #[serde(default, rename = "contact", skip_serializing_if = "Vec::is_empty")]
@@ -156,6 +159,16 @@ impl Creation {
             Self::PointBuy { .. } => CreationMethod::PointBuy,
             Self::Priority { .. } => CreationMethod::Priority,
             Self::SumToTen { .. } => CreationMethod::SumToTen,
+        }
+    }
+
+    /// `None` for point-buy, which has no play levels.
+    pub fn level(&self) -> Option<Level> {
+        match self {
+            Self::PointBuy { .. } => None,
+            Self::Priority { level, .. } | Self::SumToTen { level, .. } => {
+                Some(level.unwrap_or(Level::Standard))
+            }
         }
     }
 }

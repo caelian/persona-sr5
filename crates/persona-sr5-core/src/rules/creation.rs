@@ -10,8 +10,8 @@ use crate::character::Level;
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub struct PointBuy {
     pub starting_karma: u16,
-    pub nuyen_per_karma: u32,
-    pub gear_karma_max: u16,
+    /// Most Karma turned into nuyen.
+    pub gear_karma_max: u8,
     pub attribute: u16,
     pub active_skill: u16,
     pub skill_group: u16,
@@ -43,6 +43,7 @@ pub struct CreationRules {
     /// Connection + Loyalty.
     pub contact_karma_max: u16,
     pub karma_carry_over_max: u16,
+    pub nuyen_per_karma: u32,
     /// Free knowledge points per point of Intuition + Logic.
     pub knowledge_points_per_attribute: u16,
     pub native_languages: u8,
@@ -66,6 +67,8 @@ pub struct LevelRules {
     /// Starting Karma + negative - positive quality Karma.
     pub karma_pool_max: u16,
     pub contact_karma_per_charisma: u16,
+    /// Most Karma turned into nuyen.
+    pub gear_karma_max: u8,
 }
 
 /// One row of the Priority Table.
@@ -76,6 +79,8 @@ pub struct PriorityRow {
     pub attribute_points: u16,
     pub skill_points: u16,
     pub skill_group_points: u16,
+    /// Nuyen per play level.
+    pub resources: BTreeMap<Level, u32>,
     /// Metatype id -> special attribute points; a metatype not listed is not
     /// available at this priority.
     pub special_attribute_points: BTreeMap<String, u16>,
