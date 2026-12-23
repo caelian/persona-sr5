@@ -146,6 +146,7 @@ karma-parts.category = [
     { id = "on-the-lam", karma = 10 },
     { id = "street-politics", karma = 10 },
 ]
+detail = true
 # Once per category (Core p.75, GRW p.87); `detail` may name the place or host.
 repeatable = true
 # The Transporter: chase tests and Sneaking per GRW p.87; Core p.75 says Evasion tests (DE wins).
@@ -227,6 +228,7 @@ id = "natural-immunity"
 kind = "positive"
 karma-parts.kind = [{ id = "natural", karma = 4 }, { id = "synthetic", karma = 10 }]
 requires = { not = { quality = "weak-immune-system" } }
+detail = true
 
 [[quality]]
 id = "photographic-memory"
@@ -277,6 +279,7 @@ effects = [{ modify = { stat = "overflow", by = [1, 2, 3] } }]
 id = "addiction"
 kind = "negative"
 karma-parts.severity = [{ id = "mild", karma = 4 }, { id = "moderate", karma = 9 }, { id = "severe", karma = 20 }, { id = "burnout", karma = 25 }]
+detail = true
 # Core p.77-78 / GRW p.88. Ruling (user, 2026-12-19): "all Social Tests" = Social skills
 # plus the Charisma-based tests. Withdrawal hits Mental or Physical tests by the kind of
 # dependency; the kind is only the condition text until stage 9 drugs give it a target.
@@ -294,6 +297,7 @@ kind = "negative"
 # Ruling: Physical Tests = tests using a Physical attribute (GRW p.89); while exposed (GRW p.89, DE wins).
 karma-parts.prevalence = [{ id = "uncommon", karma = 2 }, { id = "common", karma = 7 }]
 karma-parts.severity = [{ id = "mild", karma = 3 }, { id = "moderate", karma = 8 }, { id = "severe", karma = 13 }, { id = "extreme", karma = 18 }]
+detail = true
 effects = [
     { dice = { pool = { attributes = "physical" }, by = { severity = { mild = -2, moderate = -4 } }, when = "allergen-exposure" } },
     { dice = { by = { severity = { severe = -4, extreme = -6 } }, when = "allergen-exposure" } },
@@ -322,6 +326,7 @@ effects = [{ modify = { stat = "notoriety", by = 3 } }]
 id = "code-of-honor"
 kind = "negative"
 karma = 15
+detail = true
 
 [[quality]]
 id = "codeblock"
@@ -347,11 +352,13 @@ effects = [
 id = "dependents"
 kind = "negative"
 karma-parts.commitment = [{ id = "occasional-nuisance", karma = 3 }, { id = "regular-inconvenience", karma = 6 }, { id = "close-family", karma = 9 }]
+detail = true
 
 [[quality]]
 id = "distinctive-style"
 kind = "negative"
 karma = 5
+detail = true
 
 [[quality]]
 id = "elf-poser"
@@ -411,11 +418,13 @@ id = "prejudiced"
 kind = "negative"
 karma-parts.group = [{ id = "common", karma = 5 }, { id = "specific", karma = 3 }]
 karma-parts.degree = [{ id = "biased", karma = 0 }, { id = "outspoken", karma = 2 }, { id = "radical", karma = 5 }]
+detail = true
 
 [[quality]]
 id = "scorched"
 kind = "negative"
 karma = 10
+detail = true
 effects = [{ modify = { stat = "notoriety", by = 1 } }]
 # BTL requires a BTL addiction; Black or Psychotropic IC requires a decker or technomancer. IC: Composure (4) test or panic (GRW p.91 errata).
 unmodelled = true
@@ -438,6 +447,7 @@ effects = [{ dice = { by = -2, when = "using-ar-vr-simsense" } }]
 id = "sinner-layered"
 kind = "negative"
 karma-parts.sin = [{ id = "national", karma = 5 }, { id = "criminal", karma = 10 }, { id = "corporate-limited", karma = 15 }, { id = "corporate", karma = 25 }]
+detail = true
 effects = [{ modify = { stat = "notoriety", by = { sin = { criminal = 1 } } } }]
 # Grants a SIN.
 unmodelled = true
@@ -446,6 +456,7 @@ unmodelled = true
 id = "social-stress"
 kind = "negative"
 karma = 8
+detail = true
 effects = [
     { glitch = { pool = { skill = "leadership" }, by = -1 } },
     { glitch = { pool = { skill = "etiquette" }, by = -1 } },
@@ -952,6 +963,7 @@ requires = { all = [
     { skill-rating = { id = "binding", min = [7] } },
     { skill-rating = { id = "ritual-spellcasting", min = [9] } },
 ] }
+detail = true
 mastery = {}
 # `detail` names the spirit. Binds one specific kind of spirit after a Calling ritual.
 unmodelled = true
@@ -1037,6 +1049,7 @@ requires = { all = [
         { skill-rating = { id = "summoning", min = [4], specializations = ["spirits-of-air", "spirits-of-earth", "spirits-of-fire", "spirits-of-water"] } },
     ] },
 ] }
+detail = true
 mastery = { traditions = ["wuxing"] }
 # `detail` names the element. Half damage from it, no secondary effects.
 unmodelled = true
@@ -1405,6 +1418,7 @@ id = "elemental-focus"
 kind = "positive"
 karma = 10
 requires = "magic"
+detail = true
 repeatable = true
 effects = [{ dice = { when = "casting-the-focused-element", by = 2 } }]
 # Drain from these spells is elemental damage with its secondary effects.
@@ -1421,6 +1435,7 @@ unmodelled = true
 id = "practice-practice-practice"
 kind = "positive"
 karma = 2
+detail = true
 repeatable = true
 # Limit +1 with the one non-combat skill `detail` names.
 unmodelled = true
@@ -1580,3 +1595,4 @@ kind = "negative"
 # Run Faster p.159 / Schattenläufer p.133. A drake has it for no Karma (HS p.163).
 karma = 10
 requires = { not = { quality = "drake" } }
+detail = true

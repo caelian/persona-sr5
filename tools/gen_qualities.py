@@ -669,6 +669,63 @@ def with_notoriety(id, extra):
     body = body.removesuffix("]").strip().rstrip(",")
     return head + "effects = [\n    " + body + ",\n    " + effect + ",\n]"
 
+# Names of the karma parts and their options, and under `detail` of what the pick's free
+# text names: id, en, de.
+SEVERITY = [("severity", "Severity", "Schwere"), ("mild", "Mild", "Leicht"),
+            ("moderate", "Moderate", "Mittel"), ("severe", "Severe", "Schwer")]
+CHOICES = {
+    "home-ground": [
+        ("category", "Category", "Kategorie"),
+        ("astral-acclimation", "Astral Acclimation", "Astrale Akklimatisierung"),
+        ("you-know-a-guy", "You Know a Guy", "Gute Bekannte"),
+        ("digital-turf", "Digital Turf", "Digitales Territorium"),
+        ("the-transporter", "The Transporter", "Transporter"),
+        ("on-the-lam", "On the Lam", "Unauffindbar"),
+        ("street-politics", "Street Politics", "Straßenpolitik"),
+        ("detail", "Place", "Ort")],
+    "natural-immunity": [
+        ("kind", "Kind", "Art"), ("natural", "Natural", "Natürlich"),
+        ("synthetic", "Synthetic", "Synthetisch"),
+        ("detail", "Toxin or disease", "Toxin oder Krankheit")],
+    "resistance-to-pathogens-toxins": [
+        ("resists", "Resists", "Gegen"), ("pathogens", "Pathogens", "Pathogene"),
+        ("toxins", "Toxins", "Toxine"), ("both", "Both", "Beides")],
+    "addiction": [*SEVERITY, ("burnout", "Burnout", "Ausgebrannt"),
+                  ("detail", "Addicted to", "Süchtig nach")],
+    "allergy": [
+        ("prevalence", "Prevalence", "Häufigkeit"), ("uncommon", "Uncommon", "Selten"),
+        ("common", "Common", "Häufig"), *SEVERITY, ("extreme", "Extreme", "Extrem"),
+        ("detail", "Allergen", "Allergen")],
+    "dependents": [
+        ("commitment", "Commitment", "Verpflichtung"),
+        ("occasional-nuisance", "Occasional nuisance", "Gelegentlich lästig"),
+        ("regular-inconvenience", "Regular inconvenience", "Regelmäßig störend"),
+        ("close-family", "Close family", "Nahe Angehörige"),
+        ("detail", "Person", "Person")],
+    "prejudiced": [
+        ("group", "Target group", "Zielgruppe"), ("common", "Common", "Weit verbreitet"),
+        ("specific", "Specific", "Besondere"), ("degree", "Degree", "Intensität"),
+        ("biased", "Biased", "Voreingenommen"), ("outspoken", "Outspoken", "Offen"),
+        ("radical", "Radical", "Radikal"), ("detail", "Against", "Gegenüber")],
+    "sinner-layered": [
+        ("sin", "SIN", "SIN"), ("national", "National", "Staatlich"),
+        ("criminal", "Criminal", "Kriminell"),
+        ("corporate-limited", "Corporate limited", "Eingeschränkte Konzern-SIN"),
+        ("corporate", "Corporate", "Konzernbürger"), ("detail", "Issuer", "Aussteller")],
+    "volks-sin": [("sin", "SIN", "SIN"), ("normal", "Normal", "Normal"),
+                  ("criminal", "Criminal", "Kriminell")],
+    "code-of-honor": [("detail", "Code", "Kodex")],
+    "distinctive-style": [("detail", "Style", "Stil")],
+    "scorched": [("detail", "Effect", "Auswirkung")],
+    "social-stress": [("detail", "Trigger", "Auslöser")],
+    "wanted": [("detail", "Reason", "Grund")],
+    "dark-ally": [("detail", "Spirit", "Geist")],
+    "elemental-master": [("detail", "Element", "Element")],
+    "elemental-focus": [("detail", "Element", "Element")],
+    "practice-practice-practice": [("detail", "Skill", "Fertigkeit")],
+}
+TAKES_DETAIL = {id for id, names in CHOICES.items() if names[-1][0] == "detail"}
+
 # Lines that precede an entry (rulings, notes) are kept in source order.
 src = pathlib.Path(__file__).read_text(encoding="utf-8").splitlines()
 pre = {}
@@ -684,6 +741,8 @@ for id, kind, cost, requires, extra, note, en, de in Q:
     lines.append(cost)
     if requires:
         lines.append(f"requires = {requires}")
+    if id in TAKES_DETAIL:
+        lines.append("detail = true")
     extra = with_notoriety(id, extra)
     if extra:
         lines.append(extra)
@@ -692,10 +751,9 @@ for id, kind, cost, requires, extra, note, en, de in Q:
     rules.append("\n".join(lines) + "\n")
 write("data/qualities.toml", "\n".join(rules))
 
-en = [(t[0], t[1]) for t in TRAITS] + [(e[0], e[6]) for e in Q]
-de = [(t[0], t[2]) for t in TRAITS] + [(e[0], e[7]) for e in Q]
-write("data/lang/en/qualities.toml", texts(en, 1, "sr5"))
-write("data/lang/de/qualities.toml", texts(de, 1, "sr5-de"))
+named = [*TRAITS, *((e[0], e[6], e[7]) for e in Q)]
+write("data/lang/en/qualities.toml", texts(named, 1, "sr5", CHOICES))
+write("data/lang/de/qualities.toml", texts(named, 2, "sr5-de", CHOICES))
 
 # Rule options: readings of Uncouth/Uneducated that leave a cost undoubled (RAW doubles
 # every cost, GRW p.94 errata "(Karma-)Kosten").

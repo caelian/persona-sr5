@@ -441,6 +441,10 @@ pub struct Quality {
     /// parts, another `detail`.
     #[serde(default)]
     pub repeatable: bool,
+    /// The pick's `detail` names something the data does not type, e.g. the allergen;
+    /// the choice text `detail` says what.
+    #[serde(default)]
+    pub detail: bool,
     /// The lowest rating the chosen skill may have.
     #[serde(rename = "skill-min")]
     pub skill_min: Option<u8>,
@@ -671,7 +675,7 @@ pub struct Text {
     /// Specialization id to display name; skills only.
     #[serde(default)]
     pub specializations: BTreeMap<String, String>,
-    /// Choice id to display name; options, mentor spirits and gear only.
+    /// Choice id to display name; options, mentor spirits, gear and qualities only.
     #[serde(default)]
     pub choices: BTreeMap<String, String>,
 }
@@ -680,7 +684,7 @@ impl Text {
     /// The named parts of an entry in `category` and what they're called.
     pub(super) fn parts(&self, category: &str) -> (&BTreeMap<String, String>, &'static str) {
         match category {
-            "options" | "mentor-spirits" | "gear" => (&self.choices, "choice"),
+            "options" | "mentor-spirits" | "gear" | "qualities" => (&self.choices, "choice"),
             _ => (&self.specializations, "specialization"),
         }
     }

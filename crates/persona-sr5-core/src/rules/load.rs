@@ -256,10 +256,12 @@ impl Rules {
             .knowledge_skills
             .iter()
             .map(|k| (("knowledge-skills", &*k.id), none()));
-        let qualities = self
-            .qualities
-            .iter()
-            .map(|q| (("qualities", &*q.id), none()));
+        let qualities = self.qualities.iter().map(|q| {
+            let options = q.karma_parts.values().flatten().map(|o| &*o.id);
+            let parts = q.karma_parts.keys().map(String::as_str).chain(options);
+            let detail = q.detail.then_some("detail");
+            (("qualities", &*q.id), parts.chain(detail).collect())
+        });
         let conditions = self
             .conditions
             .iter()

@@ -82,6 +82,16 @@ source = { book = "sr5-de", page = 84 }
 name = "Vertrautes Terrain"
 source = { book = "sr5-de", page = 87 }
 
+[home-ground.choices]
+category = "Kategorie"
+astral-acclimation = "Astrale Akklimatisierung"
+you-know-a-guy = "Gute Bekannte"
+digital-turf = "Digitales Territorium"
+the-transporter = "Transporter"
+on-the-lam = "Unauffindbar"
+street-politics = "Straßenpolitik"
+detail = "Ort"
+
 [human-looking]
 name = "Menschliches Aussehen"
 source = { book = "sr5-de", page = 85 }
@@ -118,6 +128,12 @@ source = { book = "sr5-de", page = 85 }
 name = "Natürliche Immunität"
 source = { book = "sr5-de", page = 85 }
 
+[natural-immunity.choices]
+kind = "Art"
+natural = "Natürlich"
+synthetic = "Synthetisch"
+detail = "Toxin oder Krankheit"
+
 [photographic-memory]
 name = "Fotografisches Gedächtnis"
 source = { book = "sr5-de", page = 84 }
@@ -129,6 +145,12 @@ source = { book = "sr5-de", page = 85 }
 [resistance-to-pathogens-toxins]
 name = "Pathogen- und Toxinresistenz"
 source = { book = "sr5-de", page = 85 }
+
+[resistance-to-pathogens-toxins.choices]
+resists = "Gegen"
+pathogens = "Pathogene"
+toxins = "Toxine"
+both = "Beides"
 
 [spirit-affinity]
 name = "Freundliche Geister"
@@ -146,9 +168,28 @@ source = { book = "sr5-de", page = 86 }
 name = "Abhängigkeit"
 source = { book = "sr5-de", page = 88 }
 
+[addiction.choices]
+severity = "Schwere"
+mild = "Leicht"
+moderate = "Mittel"
+severe = "Schwer"
+burnout = "Ausgebrannt"
+detail = "Süchtig nach"
+
 [allergy]
 name = "Allergie"
 source = { book = "sr5-de", page = 88 }
+
+[allergy.choices]
+prevalence = "Häufigkeit"
+uncommon = "Selten"
+common = "Häufig"
+severity = "Schwere"
+mild = "Leicht"
+moderate = "Mittel"
+severe = "Schwer"
+extreme = "Extrem"
+detail = "Allergen"
 
 [astral-beacon]
 name = "Astrales Leuchtfeuer"
@@ -166,6 +207,9 @@ source = { book = "sr5-de", page = 89 }
 name = "Ehrenkodex"
 source = { book = "sr5-de", page = 89 }
 
+[code-of-honor.choices]
+detail = "Kodex"
+
 [codeblock]
 name = "Programmierniete"
 source = { book = "sr5-de", page = 92 }
@@ -178,9 +222,19 @@ source = { book = "sr5-de", page = 92 }
 name = "Verpflichtungen"
 source = { book = "sr5-de", page = 95 }
 
+[dependents.choices]
+commitment = "Verpflichtung"
+occasional-nuisance = "Gelegentlich lästig"
+regular-inconvenience = "Regelmäßig störend"
+close-family = "Nahe Angehörige"
+detail = "Person"
+
 [distinctive-style]
 name = "Auffälliger Stil"
 source = { book = "sr5-de", page = 89 }
+
+[distinctive-style.choices]
+detail = "Stil"
 
 [elf-poser]
 name = "Elfenposer"
@@ -214,9 +268,22 @@ source = { book = "sr5-de", page = 92 }
 name = "Vorurteile"
 source = { book = "sr5-de", page = 96 }
 
+[prejudiced.choices]
+group = "Zielgruppe"
+common = "Weit verbreitet"
+specific = "Besondere"
+degree = "Intensität"
+biased = "Voreingenommen"
+outspoken = "Offen"
+radical = "Radikal"
+detail = "Gegenüber"
+
 [scorched]
 name = "Gezeichnet"
 source = { book = "sr5-de", page = 90 }
+
+[scorched.choices]
+detail = "Auswirkung"
 
 [sensitive-system]
 name = "Immunabstoßung"
@@ -230,9 +297,20 @@ source = { book = "sr5-de", page = 93 }
 name = "SIN-Mensch"
 source = { book = "sr5-de", page = 93 }
 
+[sinner-layered.choices]
+sin = "SIN"
+national = "Staatlich"
+criminal = "Kriminell"
+corporate-limited = "Eingeschränkte Konzern-SIN"
+corporate = "Konzernbürger"
+detail = "Aussteller"
+
 [social-stress]
 name = "Sozialstress"
 source = { book = "sr5-de", page = 94 }
+
+[social-stress.choices]
+detail = "Auslöser"
 
 [spirit-bane]
 name = "Feindliche Geister"
@@ -374,6 +452,9 @@ source = { book = "vk", page = 43 }
 name = "Unwilliger Verbündeter"
 source = { book = "vk", page = 42 }
 
+[dark-ally.choices]
+detail = "Geist"
+
 [death-dealer]
 name = "Todbringer"
 source = { book = "vk", page = 42 }
@@ -397,6 +478,9 @@ source = { book = "vk", page = 37 }
 [elemental-master]
 name = "Elementmeister"
 source = { book = "vk", page = 36 }
+
+[elemental-master.choices]
+detail = "Element"
 
 [flesh-sculpter]
 name = "Gestaltformer"
@@ -514,6 +598,9 @@ source = { book = "hz", page = 184 }
 name = "Konzentriertes Element"
 source = { book = "hz", page = 184 }
 
+[elemental-focus.choices]
+detail = "Element"
+
 [poisoner]
 name = "Giftmischer"
 source = { book = "hz", page = 184 }
@@ -521,6 +608,9 @@ source = { book = "hz", page = 184 }
 [practice-practice-practice]
 name = "Übung, Übung, Übung"
 source = { book = "hz", page = 184 }
+
+[practice-practice-practice.choices]
+detail = "Fertigkeit"
 
 [code-of-honor-avenging-angel]
 name = "Ehrenkodex: Racheengel"
@@ -594,6 +684,11 @@ source = { book = "sota-adl", page = 147 }
 name = "VolksSIN"
 source = { book = "sota-adl", page = 148 }
 
+[volks-sin.choices]
+sin = "SIN"
+normal = "Normal"
+criminal = "Kriminell"
+
 [drake]
 name = "Drake"
 source = { book = "ck", page = 159 }
@@ -605,3 +700,6 @@ source = { book = "ck", page = 160 }
 [wanted]
 name = "Gesucht"
 source = { book = "sl-de", page = 133 }
+
+[wanted.choices]
+detail = "Grund"

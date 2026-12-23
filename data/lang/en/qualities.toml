@@ -82,6 +82,16 @@ source = { book = "sr5", page = 74 }
 name = "Home Ground"
 source = { book = "sr5", page = 74 }
 
+[home-ground.choices]
+category = "Category"
+astral-acclimation = "Astral Acclimation"
+you-know-a-guy = "You Know a Guy"
+digital-turf = "Digital Turf"
+the-transporter = "The Transporter"
+on-the-lam = "On the Lam"
+street-politics = "Street Politics"
+detail = "Place"
+
 [human-looking]
 name = "Human-Looking"
 source = { book = "sr5", page = 75 }
@@ -118,6 +128,12 @@ source = { book = "sr5", page = 76 }
 name = "Natural Immunity"
 source = { book = "sr5", page = 76 }
 
+[natural-immunity.choices]
+kind = "Kind"
+natural = "Natural"
+synthetic = "Synthetic"
+detail = "Toxin or disease"
+
 [photographic-memory]
 name = "Photographic Memory"
 source = { book = "sr5", page = 76 }
@@ -129,6 +145,12 @@ source = { book = "sr5", page = 77 }
 [resistance-to-pathogens-toxins]
 name = "Resistance to Pathogens/Toxins"
 source = { book = "sr5", page = 77 }
+
+[resistance-to-pathogens-toxins.choices]
+resists = "Resists"
+pathogens = "Pathogens"
+toxins = "Toxins"
+both = "Both"
 
 [spirit-affinity]
 name = "Spirit Affinity"
@@ -146,9 +168,28 @@ source = { book = "sr5", page = 77 }
 name = "Addiction"
 source = { book = "sr5", page = 77 }
 
+[addiction.choices]
+severity = "Severity"
+mild = "Mild"
+moderate = "Moderate"
+severe = "Severe"
+burnout = "Burnout"
+detail = "Addicted to"
+
 [allergy]
 name = "Allergy"
 source = { book = "sr5", page = 78 }
+
+[allergy.choices]
+prevalence = "Prevalence"
+uncommon = "Uncommon"
+common = "Common"
+severity = "Severity"
+mild = "Mild"
+moderate = "Moderate"
+severe = "Severe"
+extreme = "Extreme"
+detail = "Allergen"
 
 [astral-beacon]
 name = "Astral Beacon"
@@ -166,6 +207,9 @@ source = { book = "sr5", page = 79 }
 name = "Code of Honor"
 source = { book = "sr5", page = 79 }
 
+[code-of-honor.choices]
+detail = "Code"
+
 [codeblock]
 name = "Codeblock"
 source = { book = "sr5", page = 80 }
@@ -178,9 +222,19 @@ source = { book = "sr5", page = 80 }
 name = "Dependents"
 source = { book = "sr5", page = 80 }
 
+[dependents.choices]
+commitment = "Commitment"
+occasional-nuisance = "Occasional nuisance"
+regular-inconvenience = "Regular inconvenience"
+close-family = "Close family"
+detail = "Person"
+
 [distinctive-style]
 name = "Distinctive Style"
 source = { book = "sr5", page = 80 }
+
+[distinctive-style.choices]
+detail = "Style"
 
 [elf-poser]
 name = "Elf Poser"
@@ -214,9 +268,22 @@ source = { book = "sr5", page = 82 }
 name = "Prejudiced"
 source = { book = "sr5", page = 82 }
 
+[prejudiced.choices]
+group = "Target group"
+common = "Common"
+specific = "Specific"
+degree = "Degree"
+biased = "Biased"
+outspoken = "Outspoken"
+radical = "Radical"
+detail = "Against"
+
 [scorched]
 name = "Scorched"
 source = { book = "sr5", page = 83 }
+
+[scorched.choices]
+detail = "Effect"
 
 [sensitive-system]
 name = "Sensitive System"
@@ -230,9 +297,20 @@ source = { book = "sr5", page = 83 }
 name = "SINner (Layered)"
 source = { book = "sr5", page = 84 }
 
+[sinner-layered.choices]
+sin = "SIN"
+national = "National"
+criminal = "Criminal"
+corporate-limited = "Corporate limited"
+corporate = "Corporate"
+detail = "Issuer"
+
 [social-stress]
 name = "Social Stress"
 source = { book = "sr5", page = 85 }
+
+[social-stress.choices]
+detail = "Trigger"
 
 [spirit-bane]
 name = "Spirit Bane"
@@ -374,6 +452,9 @@ source = { book = "fa", page = 35 }
 name = "Dark Ally"
 source = { book = "fa", page = 35 }
 
+[dark-ally.choices]
+detail = "Spirit"
+
 [death-dealer]
 name = "Death Dealer"
 source = { book = "fa", page = 35 }
@@ -397,6 +478,9 @@ source = { book = "fa", page = 36 }
 [elemental-master]
 name = "Elemental Master"
 source = { book = "fa", page = 36 }
+
+[elemental-master.choices]
+detail = "Element"
 
 [flesh-sculpter]
 name = "Flesh Sculpter"
@@ -514,6 +598,9 @@ source = { book = "ht", page = 191 }
 name = "Elemental Focus"
 source = { book = "ht", page = 191 }
 
+[elemental-focus.choices]
+detail = "Element"
+
 [poisoner]
 name = "Poisoner"
 source = { book = "ht", page = 191 }
@@ -521,6 +608,9 @@ source = { book = "ht", page = 191 }
 [practice-practice-practice]
 name = "Practice, Practice, Practice"
 source = { book = "ht", page = 191 }
+
+[practice-practice-practice.choices]
+detail = "Skill"
 
 [code-of-honor-avenging-angel]
 name = "Code of Honor: Avenging Angel"
@@ -594,6 +684,11 @@ source = { book = "sota-adl", page = 147 }
 name = "VolksSIN"
 source = { book = "sota-adl", page = 148 }
 
+[volks-sin.choices]
+sin = "SIN"
+normal = "Normal"
+criminal = "Criminal"
+
 [drake]
 name = "Drake"
 source = { book = "hs", page = 163 }
@@ -605,3 +700,6 @@ source = { book = "hs", page = 164 }
 [wanted]
 name = "Wanted"
 source = { book = "rf", page = 159 }
+
+[wanted.choices]
+detail = "Reason"
