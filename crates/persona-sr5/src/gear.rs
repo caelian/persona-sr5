@@ -323,13 +323,18 @@ fn row(
     };
     let price = nuyen(alone.cost(rules));
     let mut paid = cell(PRICE).flex_none().h_flex().justify_end();
-    paid = if gear.is_some_and(|g| g.max_cost.is_some()) {
+    paid = if let Some((gear, max)) = gear.and_then(|g| Some((g, g.max_cost?))) {
         let place = at();
-        let title = format!("{}: price", gear_label(rules, pick));
-        let ask = ask_action(title, move |r, c, text| set_price(r, c, &place, &text));
+        let range = [gear.cost_at(pick.rating), max].map(nuyen).join(" to ");
+        let title = format!("{}: price for one, {range}", gear_label(rules, pick));
         let button = Button::new(SharedString::from(format!("{id}-price")));
         let button = button.label(price).small().compact();
-        paid.child(button.on_click(cx.listener(move |this, _, window, cx| ask(this, window, cx))))
+        paid.child(button.on_click(cx.listener(move |_, _, window, cx| {
+            let place = place.clone();
+            ask_nuyen(title.clone(), window, cx, move |r, c, price| {
+                set_price(r, c, &place, price)
+            })
+        })))
     } else {
         paid.child(price)
     };
@@ -348,16 +353,15 @@ fn room(rules: &Rules, host: &GearPick) -> Option<u32> {
     Some(capacity.saturating_sub(host.capacity_used(rules)))
 }
 
-/// Sets the price for one from what was typed, such as "1,500", within what the item can cost.
-fn set_price(rules: &Rules, c: &mut Character, place: &Place, text: &str) {
-    let digits: String = text.chars().filter(char::is_ascii_digit).collect();
+/// Sets the price for one, within what the item can cost.
+fn set_price(rules: &Rules, c: &mut Character, place: &Place, price: u32) {
     edit_at(c, place, |p| {
         if let Some(gear) = p.gear(rules)
             && let Some(max) = gear.max_cost
-            && let Ok(price) = digits.parse::<u32>()
         {
             let min = gear.cost_at(p.rating);
-            p.price = Some(price.clamp(min, max)).filter(|n| *n != min);
+            let price = price.clamp(min, max);
+            p.price = Some(price).filter(|n| *n != min);
         }
     });
 }
@@ -768,12 +772,7 @@ mod tests {
     fn prices_stay_within_what_the_item_costs() {
         let (rules, mut c) = rules_and_human();
         c.gear = vec![pick(&rules, "clothing")];
-        for (typed, price) in [
-            ("1,500", Some(1500)),
-            ("nothing", Some(1500)),
-            ("999999", Some(100_000)),
-            ("5", None),
-        ] {
+        for (typed, price) in [(1500, Some(1500)), (999_999, Some(100_000)), (5, None)] {
             set_price(&rules, &mut c, &vec![0], typed);
             assert_eq!(c.gear[0].price, price, "{typed}");
         }

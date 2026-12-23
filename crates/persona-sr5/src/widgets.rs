@@ -19,12 +19,54 @@ pub(super) fn ask_input(
     cx: &mut Context<Persona>,
     set: impl Fn(&mut Persona, &mut Window, &mut Context<Persona>, String) + 'static,
 ) {
+    ask_in(title, |_| None, window, cx, set);
+}
+
+/// `ask_input` for an amount of nuyen, written out below while typing. What isn't clearly
+/// one stays as typed and isn't accepted: dropping a stray key could make it another amount.
+pub(super) fn ask_nuyen(
+    title: impl Into<SharedString>,
+    window: &mut Window,
+    cx: &mut Context<Persona>,
+    set: impl Fn(&Rules, &mut Character, u32) + 'static,
+) {
+    let read = |text: &str| {
+        Some(match parse_nuyen(text) {
+            _ if text.is_empty() => Ok(String::new()),
+            Some(amount) => Ok(nuyen(amount)),
+            None => Err("Whole numbers only, just the digits".to_string()),
+        })
+    };
+    ask_in(title, read, window, cx, move |this, _, cx, text| {
+        if let Some(amount) = parse_nuyen(&text) {
+            edit_with_rules(this, cx, |r, c| set(r, c, amount))
+        }
+    });
+}
+
+/// `ask_input` that shows below how the text is `read`, or why it isn't accepted.
+fn ask_in(
+    title: impl Into<SharedString>,
+    read: impl Fn(&str) -> Option<Result<String, String>> + 'static,
+    window: &mut Window,
+    cx: &mut Context<Persona>,
+    set: impl Fn(&mut Persona, &mut Window, &mut Context<Persona>, String) + 'static,
+) {
     let input = cx.new(|cx| InputState::new(window, cx));
     let entity = cx.entity();
     let (title, set) = (title.into(), Rc::new(set));
     input.update(cx, |input, cx| input.focus(window, cx));
-    window.open_dialog(cx, move |dialog, _, _| {
+    window.open_dialog(cx, move |dialog, _, cx| {
         let field = Input::new(&input);
+        let read = read(input.read(cx).value().trim());
+        let accepted = !matches!(read, Some(Err(_)));
+        let read = read.map(|read| {
+            let line = div().h(px(20.0)).text_sm();
+            match read {
+                Ok(text) => line.text_color(cx.theme().muted_foreground).child(text),
+                Err(text) => line.text_color(cx.theme().danger).child(text),
+            }
+        });
         let (input, entity, set) = (input.clone(), entity.clone(), set.clone());
         let submit = Rc::new(move |window: &mut Window, cx: &mut App| {
             let text = input.read(cx).value().trim().to_string();
@@ -36,18 +78,19 @@ pub(super) fn ask_input(
         dialog
             .title(title.clone())
             .child(field)
-            .footer(
-                Button::new("ok")
-                    .label("OK")
-                    .on_click(move |_, window, cx| {
-                        submit(window, cx);
-                        window.close_dialog(cx);
-                    }),
-            )
+            .children(read)
+            .footer(Button::new("ok").label("OK").disabled(!accepted).on_click(
+                move |_, window, cx| {
+                    submit(window, cx);
+                    window.close_dialog(cx);
+                },
+            ))
             // Enter in the text box goes to the dialog, not to the button.
             .on_ok(move |_, window, cx| {
-                enter(window, cx);
-                true
+                if accepted {
+                    enter(window, cx);
+                }
+                accepted
             })
     });
 }
@@ -570,6 +613,12 @@ pub(super) fn edit_with_rules(
     }
 }
 
+/// The whole amount typed, digits only: a point or comma could be thousands or decimals.
+fn parse_nuyen(text: &str) -> Option<u32> {
+    let digits = text.chars().all(|c| c.is_ascii_digit());
+    digits.then(|| text.parse().ok()).flatten()
+}
+
 /// `450,000¥`
 pub(super) fn nuyen(amount: u32) -> String {
     let digits = amount.to_string();
@@ -581,4 +630,25 @@ pub(super) fn nuyen(amount: u32) -> String {
         text.push(digit);
     }
     text + "¥"
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn amounts_are_whole_and_never_guessed() {
+        for (text, shown) in [
+            ("100000", Some("100,000¥")),
+            ("1500,50", None),
+            ("1500.00", None),
+            ("1,500", None),
+            ("1.500", None),
+            ("-5", None),
+            ("+5", None),
+            ("", None),
+        ] {
+            assert_eq!(parse_nuyen(text).map(nuyen).as_deref(), shown, "{text}");
+        }
+    }
 }
