@@ -59,7 +59,7 @@ impl Settings {
     }
 
     fn save(&self) -> Result<(), String> {
-        let path = settings_path().ok_or("no APPDATA folder")?;
+        let path = settings_path().ok_or("there is no folder for settings")?;
         let text = toml::to_string(self).map_err(|e| e.to_string())?;
         path.parent()
             .map_or(Ok(()), std::fs::create_dir_all)
@@ -69,9 +69,22 @@ impl Settings {
 }
 
 fn settings_path() -> Option<PathBuf> {
-    // shortcut: Windows only, elsewhere settings last one run; add the platform's folder when porting.
-    let folder = PathBuf::from(std::env::var_os("APPDATA")?);
-    Some(folder.join("Persona SR5").join("settings.toml"))
+    Some(config_folder()?.join("Persona SR5").join("settings.toml"))
+}
+
+/// Where the platform keeps the settings of the user's apps.
+fn config_folder() -> Option<PathBuf> {
+    let folder = |name| {
+        let path = PathBuf::from(std::env::var_os(name)?);
+        path.is_absolute().then_some(path)
+    };
+    if cfg!(windows) {
+        folder("APPDATA")
+    } else if cfg!(target_os = "macos") {
+        Some(folder("HOME")?.join("Library/Application Support"))
+    } else {
+        folder("XDG_CONFIG_HOME").or_else(|| Some(folder("HOME")?.join(".config")))
+    }
 }
 
 /// Applies the change to every window and remembers it.
