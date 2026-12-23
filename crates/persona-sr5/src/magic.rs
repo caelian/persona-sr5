@@ -17,7 +17,7 @@ pub(super) fn magic_type_menu(
 }
 
 /// The left column's width on the Magic tab.
-const FORM: f32 = 390.0;
+pub(super) const FORM: f32 = 390.0;
 
 /// The tradition, mentor and formulae, and the adept powers; `show_powers` picks one of
 /// the two for a character with both.

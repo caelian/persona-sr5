@@ -183,12 +183,14 @@ pub(super) fn field(label: impl Into<SharedString>, control: impl IntoElement, c
 /// What the two `columns` share, so that they fit beside the panel in the default window.
 pub(super) const PAGE: f32 = 900.0;
 
-/// A page of two columns, the left one `width` wide.
+/// A page of two columns, the left one `width` wide; below each other in a narrow window.
 pub(super) fn columns(width: f32, left: Div, right: Div) -> Div {
     div()
         .h_flex()
+        .flex_wrap()
         .items_start()
-        .gap_8()
+        .gap_x_8()
+        .gap_y_6()
         .child(left.flex_none().w(px(width)))
         .child(right.flex_none().w(px(PAGE - width)))
 }
@@ -296,6 +298,21 @@ pub(super) fn line(label: String, value: impl IntoElement, bad: bool, cx: &App) 
         .child(value)
 }
 
+/// Labelled values as ruled lines under a title.
+pub(super) fn titled_lines(
+    title: impl Into<SharedString>,
+    lines: Vec<(String, AnyElement)>,
+    cx: &App,
+) -> Div {
+    let lines = lines
+        .into_iter()
+        .map(|(label, value)| line(label, value, false, cx));
+    div()
+        .v_flex()
+        .child(heading(title, cx).text_base())
+        .children(lines)
+}
+
 pub(super) fn cell(width: f32) -> Div {
     div().w(px(width))
 }
@@ -371,7 +388,7 @@ pub(super) fn remove_button(
     id: String,
     cx: &mut Context<Persona>,
     remove: impl Fn(&mut Persona, &mut Window, &mut Context<Persona>) + 'static,
-) -> impl IntoElement {
+) -> Button {
     Button::new(SharedString::from(id))
         .label("Remove")
         .small()
@@ -407,6 +424,25 @@ pub(super) fn row_input(
     input
 }
 
+/// The empty name input of a row just added, ready to type in.
+pub(super) fn new_row_input(
+    list: RowList,
+    window: &mut Window,
+    cx: &mut Context<Persona>,
+) -> Entity<InputState> {
+    let input = row_input(String::new(), list, window, cx);
+    input.update(cx, |input, cx| input.focus(window, cx));
+    input
+}
+
+/// A row's name input, in the column that takes the spare width.
+pub(super) fn name_input_cell(input: &Entity<InputState>) -> Div {
+    div()
+        .flex_1()
+        .min_w(px(140.0))
+        .child(Input::new(input).small())
+}
+
 pub(super) fn name_inputs(
     character: Option<&Character>,
     window: &mut Window,
@@ -435,7 +471,7 @@ pub(super) fn stepper(
     range: std::ops::RangeInclusive<u8>,
     cx: &mut Context<Persona>,
     set: impl Fn(&Rules, &mut Character, u8) + 'static,
-) -> impl IntoElement {
+) -> Div {
     steps(id, value, range, cx, move |this, cx, to| {
         edit_with_rules(this, cx, |r, c| set(r, c, to))
     })

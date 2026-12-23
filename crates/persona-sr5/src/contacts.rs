@@ -8,14 +8,16 @@ pub(super) fn contacts(
     cx: &mut Context<Persona>,
 ) -> impl IntoElement {
     let max = rules.creation.contact_karma_max as u8;
-    let mut page = div().v_flex().gap_1().child(
-        div()
-            .h_flex()
-            .font_semibold()
-            .child(cell(200.0).child("Name"))
-            .child(cell(120.0).child("Connection"))
-            .child(cell(120.0).child("Loyalty")),
-    );
+    let mut rows = Vec::new();
+    if !character.contacts.is_empty() {
+        let head = head_row(cx)
+            .gap_2p5()
+            .child(div().flex_1().child("Name"))
+            .child(cell(STEPPER).child("Connection"))
+            .child(cell(STEPPER).child("Loyalty"))
+            .child(cell(REMOVE));
+        rows.push(head);
+    }
     for (i, (contact, name)) in character.contacts.iter().zip(names).enumerate() {
         let edit = |f: fn(&mut Contact, u8)| {
             move |_: &Rules, c: &mut Character, v: u8| {
@@ -24,25 +26,25 @@ pub(super) fn contacts(
                 }
             }
         };
-        page = page.child(
-            div()
-                .h_flex()
-                .child(cell(200.0).pr_2().child(Input::new(name)))
-                .child(cell(120.0).child(stepper(
+        rows.push(
+            ruled_row(cx)
+                .gap_2p5()
+                .child(name_input_cell(name))
+                .child(cell(STEPPER).flex_none().child(stepper(
                     format!("contact-{i}-connection"),
                     contact.connection,
                     1..=max.saturating_sub(contact.loyalty),
                     cx,
                     edit(|c, v| c.connection = v),
                 )))
-                .child(cell(120.0).child(stepper(
+                .child(cell(STEPPER).flex_none().child(stepper(
                     format!("contact-{i}-loyalty"),
                     contact.loyalty,
                     1..=max.saturating_sub(contact.connection),
                     cx,
                     edit(|c, v| c.loyalty = v),
                 )))
-                .child(remove_button(
+                .child(cell(REMOVE).flex_none().child(remove_button(
                     format!("contact-{i}-remove"),
                     cx,
                     move |this, _, cx| {
@@ -51,25 +53,26 @@ pub(super) fn contacts(
                             c.contacts.remove(i);
                         })
                     },
-                )),
+                ))),
         );
     }
-    page.child(add_button(
-        "contact-add",
-        "Add contact",
-        cx,
-        |this, window, cx| {
-            this.contact_names
-                .push(row_input(String::new(), CONTACT_NAME, window, cx));
-            this.edit(cx, |c| {
-                c.contacts.push(Contact {
-                    name: String::new(),
-                    connection: 1,
-                    loyalty: 1,
-                })
-            });
-        },
-    ))
+    let add = add_button("contact-add", "Add contact", cx, |this, window, cx| {
+        this.contact_names
+            .push(new_row_input(CONTACT_NAME, window, cx));
+        this.edit(cx, |c| {
+            c.contacts.push(Contact {
+                name: String::new(),
+                connection: 1,
+                loyalty: 1,
+            })
+        });
+    });
+    let about = format!("Connection and Loyalty together at most {max}");
+    let head = list_head("Contacts", about, vec![add.into_any_element()], cx);
+    magic_list(head, rows, "No contacts added", cx)
+        .w_full()
+        .max_w(px(PAGE))
+        .text_sm()
 }
 
 pub(super) const CONTACT_NAME: RowList = (

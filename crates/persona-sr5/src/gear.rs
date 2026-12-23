@@ -87,6 +87,8 @@ pub(super) fn gear_named_in(rules: &Rules, problem: &str) -> Option<GearArea> {
 /// A pick's place in the list, then for a part its place in that pick, and so on.
 type Place = Vec<usize>;
 
+/// Beside a Rating the books call Capacity.
+const RATING_NOTE: f32 = 52.0;
 const WORN: f32 = 36.0;
 const PRICE: f32 = 80.0;
 
@@ -136,6 +138,7 @@ pub(super) fn gear(
     let head = list_head(format!("{area:?}"), about, add.into_iter().collect(), cx);
     let mut list = div().v_flex().child(head);
     let titles = CATEGORIES.map(|(category, title)| (Some(category), title));
+    let columns = Columns::of(rules, character, area);
     let mut empty = true;
     for (category, title) in [(None, "Unknown")].into_iter().chain(titles) {
         let of = |pick: &GearPick| pick.gear(rules).map(|g| g.category) == category;
@@ -148,15 +151,26 @@ pub(super) fn gear(
         }
         let mut head = head_row(cx).mt_2().gap_2().child(title);
         // Titled once, above the first of the lists.
-        if empty && has_worn(rules, character, area) {
-            let worn = cell(WORN).flex_none().text_center().child("Worn");
-            let rest = [PRICE, REMOVE].map(|width| cell(width).flex_none());
-            head = head.child(div().flex_1()).child(worn).children(rest);
+        if empty {
+            let blank = |width| cell(width).flex_none();
+            head = head.child(div().flex_1());
+            if columns.rating {
+                head = head
+                    .child(blank(RATING_NOTE))
+                    .child(blank(STEPPER).child("Rating"));
+            }
+            if columns.quantity {
+                head = head.child(blank(STEPPER).child("Quantity"));
+            }
+            if columns.worn {
+                head = head.child(blank(WORN).text_center().child("Worn"));
+            }
+            head = head.children([PRICE, REMOVE].map(blank));
         }
         empty = false;
         list = list.child(head);
         for i in picks {
-            list = list.children(rows(rules, character, vec![i], cx));
+            list = list.children(rows(rules, character, columns, vec![i], cx));
         }
     }
     if empty {
@@ -165,12 +179,15 @@ pub(super) fn gear(
     div()
         .v_flex()
         .gap_6()
-        .w(px(820.0))
+        .w_full()
+        .max_w(px(PAGE))
         .text_sm()
         .child(
             div()
                 .h_flex()
-                .gap_8()
+                .flex_wrap()
+                .gap_x_8()
+                .gap_y_4()
                 .child(gauge.w(px(300.0)))
                 .children(essence.map(|gauge| gauge.w(px(300.0)))),
         )
@@ -203,11 +220,41 @@ fn essence_gauge(rules: &Rules, character: &Character, cx: &App) -> Div {
     gauge("Essence", essence.to_string(), about, spent, budget, cx)
 }
 
-/// Whether the area has something to put on, and so a column for it.
-fn has_worn(rules: &Rules, character: &Character, area: GearArea) -> bool {
-    let picks = character.gear.iter();
-    let mut here = picks.filter(|p| GearArea::lists(rules, p) == area);
-    here.any(|p| p.gear(rules).is_some_and(Gear::wearable))
+/// The columns an area shows: those something in it has a control for.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Columns {
+    rating: bool,
+    quantity: bool,
+    worn: bool,
+}
+
+impl Columns {
+    fn of(rules: &Rules, character: &Character, area: GearArea) -> Self {
+        let any = |has: &dyn Fn(&GearPick) -> bool| {
+            let mut picks = character.gear.iter();
+            picks.any(|p| GearArea::lists(rules, p) == area && has(p))
+        };
+        Columns {
+            rating: any(&|p| any_rated(rules, p)),
+            quantity: any(&|p| shows_quantity(p.gear(rules), p)),
+            worn: any(&|p| p.gear(rules).is_some_and(Gear::wearable)),
+        }
+    }
+}
+
+/// The lowest and highest Rating to choose from; a part rated by its host has none.
+fn own_ratings(gear: &Gear) -> Option<[u8; 2]> {
+    gear.ratings.filter(|_| !gear.host_rated)
+}
+
+/// Whether the item or something in it has a Rating to choose.
+fn any_rated(rules: &Rules, pick: &GearPick) -> bool {
+    pick.gear(rules).and_then(own_ratings).is_some()
+        || pick.with.iter().any(|p| any_rated(rules, p))
+}
+
+fn shows_quantity(gear: Option<&Gear>, pick: &GearPick) -> bool {
+    pick.quantity != 1 || !gear.is_some_and(bought_singly)
 }
 
 /// "Armor 19 worn: 15 + 4 of 9, Strength 4", and the penalty for more than that.
@@ -232,19 +279,31 @@ fn worn_note(rules: &Rules, character: &Character) -> String {
 }
 
 /// The item's row, what is built in, and the same for its parts, each indented more.
-fn rows(rules: &Rules, character: &Character, place: Place, cx: &mut Context<Persona>) -> Vec<Div> {
+fn rows(
+    rules: &Rules,
+    character: &Character,
+    columns: Columns,
+    place: Place,
+    cx: &mut Context<Persona>,
+) -> Vec<Div> {
     let Some(pick) = pick_at(&character.gear, &place) else {
         return Vec::new();
     };
     let indent = |depth: usize| px(24.0 * depth as f32);
     let depth = place.len();
-    let mut rows = vec![row(rules, character, pick, &place, cx).pl(indent(depth - 1))];
+    let mut rows = vec![row(rules, character, columns, pick, &place, cx).pl(indent(depth - 1))];
     let below = effects_row(rules, pick, cx)
         .into_iter()
         .chain(included_rows(rules, pick, cx));
     rows.extend(below.map(|r| r.pl(indent(depth))));
     for part in 0..pick.with.len() {
-        rows.extend(self::rows(rules, character, inside(&place, part), cx));
+        rows.extend(self::rows(
+            rules,
+            character,
+            columns,
+            inside(&place, part),
+            cx,
+        ));
     }
     rows
 }
@@ -277,6 +336,7 @@ fn capacity_gauge(used: u32, capacity: u32, cx: &App) -> Div {
 fn row(
     rules: &Rules,
     character: &Character,
+    columns: Columns,
     pick: &GearPick,
     place: &Place,
     cx: &mut Context<Persona>,
@@ -303,17 +363,12 @@ fn row(
         "Capacity used by parts"
     };
     let gauge = capacity.map(|gauge| with_tooltip(format!("{id}-capacity"), used_by, gauge));
-    let mut row = ruled_row(cx)
-        .gap_2()
-        .child(div().min_w_0().child(gear_label(rules, pick)))
-        .child(about)
-        .children(gauge)
-        .child(div().flex_1());
+    let mut choices = div().h_flex().flex_wrap().ml_auto().gap_2();
     if let Some(detail) = &pick.detail {
         let place = at();
         let set = move |c: &mut Character, text| edit_at(c, &place, |p| p.detail = Some(text));
         let button = format!("{id}-detail");
-        row = row.child(match suggestions(rules, &pick.id, set.clone()) {
+        choices = choices.child(match suggestions(rules, &pick.id, set.clone()) {
             Some(nodes) => node_menu(button, detail.clone(), nodes, cx),
             None => {
                 let rename = ask_detail(rules, &pick.id, set);
@@ -327,11 +382,35 @@ fn row(
         });
     }
     if let Some(gear) = gear {
-        row = row.children(add_part(rules, character, gear, pick, host, at(), cx));
         if gear.is_implant() && host.is_none() {
-            row = row.child(grade_menu(rules, character, pick, at(), cx));
+            choices = choices.child(grade_menu(rules, character, pick, at(), cx));
         }
-        if let Some([min, max]) = gear.ratings.filter(|_| !gear.host_rated) {
+        choices = choices.children(add_part(rules, character, gear, pick, host, at(), cx));
+    }
+    let name = div()
+        .h_flex()
+        .flex_wrap()
+        .min_w_0()
+        .gap_x_2()
+        .child(div().min_w_0().child(gear_label(rules, pick)))
+        .child(about.flex_initial().min_w_0())
+        .children(gauge);
+    // In a narrow window the choices go below the name.
+    let left = div()
+        .h_flex()
+        .flex_wrap()
+        .flex_1()
+        .min_w_0()
+        .gap_x_2()
+        .gap_y_1()
+        .child(name)
+        .child(choices);
+    let mut row = ruled_row(cx).gap_2().py_1().child(left);
+    // Columns of their own from here on, so that they stay in place in a row without one.
+    if columns.rating {
+        let mut title = cell(RATING_NOTE).flex_none().h_flex().justify_end();
+        let mut steps = cell(STEPPER).flex_none();
+        if let Some((gear, [min, max])) = gear.and_then(|g| Some((g, own_ratings(g)?))) {
             let place = at();
             let set = move |rules: &Rules, c: &mut Character, n| {
                 edit_at(c, &place, |p| set_rating(rules, p, n));
@@ -340,23 +419,31 @@ fn row(
             let held = gear.slots_at(pick.rating);
             let max = rating_max(rules, gear, [min, max], host, held);
             let rating = pick.rating.unwrap_or(0);
-            row = row.child(note(rating_title(gear).into(), cx));
-            let steps = stepper(format!("{id}-rating"), rating, min..=max, cx, set);
-            row = row.child(steps);
+            // The column title says "Rating".
+            if by_capacity(gear) {
+                title = title.child(note("Capacity".into(), cx));
+            }
+            steps = steps.child(stepper(format!("{id}-rating"), rating, min..=max, cx, set));
         }
+        row = row.child(title).child(steps);
     }
-    let single = pick.quantity == 1 && gear.is_some_and(bought_singly);
-    if host.is_none() && !single {
-        let place = at();
-        let set = move |_: &Rules, c: &mut Character, n| edit_at(c, &place, |p| p.quantity = n);
-        row = row.child(note("Quantity".into(), cx));
-        let range = quantity_range(pick.quantity);
-        let steps = stepper(format!("{id}-quantity"), pick.quantity, range, cx, set);
+    if columns.quantity {
+        let mut steps = cell(STEPPER).flex_none();
+        if host.is_none() && shows_quantity(gear, pick) {
+            let place = at();
+            let set = move |_: &Rules, c: &mut Character, n| edit_at(c, &place, |p| p.quantity = n);
+            let range = quantity_range(pick.quantity);
+            steps = steps.child(stepper(
+                format!("{id}-quantity"),
+                pick.quantity,
+                range,
+                cx,
+                set,
+            ));
+        }
         row = row.child(steps);
     }
-    // A column of its own, so that it stays in place beside a Rating or without one.
-    let area = GearArea::lists(rules, &character.gear[place[0]]);
-    if has_worn(rules, character, area) {
+    if columns.worn {
         let worn = gear.filter(|g| g.wearable()).map(|_| {
             let place = at();
             let on = checkbox(format!("{id}-worn"), !pick.stowed, cx, move |_, c, on| {
@@ -402,13 +489,21 @@ fn row(
         .child(cell(REMOVE).flex_none().child(remove))
 }
 
-/// What the item's Rating is called; the books sell some devices by their Capacity.
-fn rating_title(gear: &Gear) -> &'static str {
-    let by_capacity = matches!(
+/// The books sell some devices by their Capacity, which stands in for a Rating.
+fn by_capacity(gear: &Gear) -> bool {
+    matches!(
         gear.capacity,
         Some(persona_sr5_core::rules::Formula::PerRating { per_rating: 1, .. })
-    );
-    if by_capacity { "Capacity" } else { "Rating" }
+    )
+}
+
+/// What the item's Rating is called.
+fn rating_title(gear: &Gear) -> &'static str {
+    if by_capacity(gear) {
+        "Capacity"
+    } else {
+        "Rating"
+    }
 }
 
 /// Several of what is worn are rare, and its row is full. Most implants are of no use
@@ -1034,6 +1129,25 @@ mod tests {
 
     fn pick(rules: &Rules, id: &str) -> GearPick {
         new_pick(rules.gear.iter().find(|g| g.id == id).unwrap())
+    }
+
+    #[test]
+    fn areas_have_the_columns_their_items_need() {
+        let (rules, mut c) = rules_and_human();
+        let columns = |c: &Character, area| {
+            let of = Columns::of(&rules, c, area);
+            (of.rating, of.quantity, of.worn)
+        };
+        assert_eq!(columns(&c, GearArea::Electronics), (false, false, false));
+        // Glasses are worn, so bought singly, and sold by their Capacity.
+        c.gear.push(pick(&rules, "glasses"));
+        assert_eq!(columns(&c, GearArea::Electronics), (true, false, true));
+        // A scope has no Rating of its own, but its part does.
+        c.gear = vec![pick(&rules, "imaging-scope")];
+        assert_eq!(columns(&c, GearArea::Electronics), (false, true, false));
+        c.gear[0].with.push(pick(&rules, "vision-enhancement"));
+        assert_eq!(columns(&c, GearArea::Electronics), (true, true, false));
+        assert_eq!(columns(&c, GearArea::Armor), (false, false, false));
     }
 
     #[test]

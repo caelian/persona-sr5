@@ -18,7 +18,6 @@ use gpui_component::{
     StyledExt, TitleBar, WindowExt,
     button::{Button, ButtonVariants},
     checkbox::Checkbox,
-    description_list::DescriptionList,
     dialog::DialogFooter,
     input::{Input, InputEvent, InputState},
     list::{List, ListDelegate, ListItem, ListState},
@@ -543,7 +542,6 @@ impl Render for Persona {
             }
         };
         let page = div().size_full().p_4();
-        // Scrolling sideways would push the start page's hint up from the middle.
         let profiles = self.editing_profile.is_some();
         let own_scroll = !profiles
             && self.character.is_some()
@@ -553,10 +551,9 @@ impl Render for Persona {
             // The lists scroll down by themselves; a narrow window scrolls them sideways.
             let body = div().h_full().min_w(px(PAGE)).child(body);
             page.child(body).overflow_x_scrollbar().into_any_element()
-        } else if self.character.is_none() && !profiles {
-            page.child(body).overflow_y_scrollbar().into_any_element()
         } else {
-            page.child(body).overflow_scrollbar().into_any_element()
+            // Not sideways: content that may be any width never wraps to fit the window.
+            page.child(body).overflow_y_scrollbar().into_any_element()
         };
         // An id for each page, or they would share one scroll position.
         let page_id = if profiles {

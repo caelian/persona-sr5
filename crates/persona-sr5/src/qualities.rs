@@ -27,7 +27,8 @@ pub(super) fn qualities(
     div()
         .v_flex()
         .gap_6()
-        .w(px(PAGE))
+        .w_full()
+        .max_w(px(PAGE))
         .text_sm()
         .child(gauges)
         .children(lists)
@@ -76,7 +77,7 @@ fn section(
     let mut rows = Vec::new();
     for (name, karma, origin) in automatic(rules, character, kind) {
         let cells = [note(origin, cx).into_any_element()];
-        rows.push(columns_row(name, cells, karma, cx).child(cell(REMOVE)));
+        rows.push(columns_row(name, cells, karma, cx).child(cell(REMOVE).flex_none()));
     }
     for (i, pick) in character.qualities.iter().enumerate() {
         let quality = rules.qualities.iter().find(|q| q.id == pick.id);
@@ -89,10 +90,10 @@ fn section(
         let head = head_row(cx)
             .gap_2p5()
             .pl_2()
-            .child(div().flex_1().child("Quality"))
-            .child(cell(CHOICES).child("Choices"))
-            .child(cell(KARMA).child("Karma"))
-            .child(cell(REMOVE));
+            .child(div().flex_1().min_w(px(160.0)).child("Quality"))
+            .child(cell(CHOICES).min_w_0().child("Choices"))
+            .child(cell(KARMA).flex_none().child("Karma"))
+            .child(cell(REMOVE).flex_none());
         rows.insert(0, head);
     }
     let add = picker(id, add, offers(rules, character, kind), cx);
@@ -162,7 +163,7 @@ fn columns_row(
 ) -> Div {
     let choices = cell(CHOICES)
         .h_flex()
-        .flex_none()
+        .min_w_0()
         .flex_wrap()
         .gap_x_3()
         .gap_y_1()

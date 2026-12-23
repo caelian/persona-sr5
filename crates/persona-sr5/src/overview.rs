@@ -389,16 +389,7 @@ pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
         .v_flex()
         .gap_5()
         .text_sm()
-        .children(sections.map(|(title, lines)| {
-            div()
-                .v_flex()
-                .child(heading(title, cx).text_base())
-                .children(
-                    lines
-                        .into_iter()
-                        .map(|(label, value)| line(label, value, false, cx)),
-                )
-        }))
+        .children(sections.map(|(title, lines)| titled_lines(title, lines, cx)))
 }
 
 pub(super) fn method_name(method: CreationMethod) -> &'static str {
