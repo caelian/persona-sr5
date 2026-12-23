@@ -1,0 +1,294 @@
+use super::*;
+
+/// A pick's place in the list, then for a part its place in that pick, and so on.
+pub type Place = Vec<usize>;
+
+/// One of the item at its lowest rating.
+pub fn new_pick(gear: &Gear) -> GearPick {
+    GearPick {
+        id: gear.id.clone(),
+        rating: gear.ratings.map(|[min, _]| min),
+        quantity: 1,
+        skill: None,
+        detail: None,
+        price: None,
+        grade: Grade::Standard,
+        stowed: false,
+        with: Vec::new(),
+    }
+}
+
+/// Whether the part has its host's Rating, or is worth it: a weak licence gives a good
+/// fake SIN away.
+pub fn shares_rating(part: &Gear) -> bool {
+    part.host_rated || part.ratings.is_some() && matches!(part.fits, Some(Fits::Item(_)))
+}
+
+/// One of the part for `host`, at the host's Rating where the two belong together.
+pub fn new_part(gear: &Gear, host: &GearPick) -> GearPick {
+    let mut part = new_pick(gear);
+    if let (true, Some([min, max]), Some(rating)) = (shares_rating(gear), gear.ratings, host.rating)
+    {
+        part.rating = Some(rating.clamp(min, max));
+    }
+    part
+}
+
+/// Sets the Rating, also of the parts that share it and had the same one.
+pub fn set_rating(rules: &Rules, pick: &mut GearPick, rating: u8) {
+    let before = pick.rating.replace(rating);
+    for part in &mut pick.with {
+        if part.rating == before && part.gear(rules).is_some_and(shares_rating) {
+            part.rating = Some(rating);
+        }
+    }
+}
+
+/// Sets the price for one, within what the item can cost.
+pub fn set_price(rules: &Rules, c: &mut Character, place: &Place, price: u32) {
+    edit_at(c, place, |p| {
+        if let Some(gear) = p.gear(rules)
+            && let Some(max) = gear.max_cost
+        {
+            let min = gear.cost_at(p.rating);
+            let price = price.clamp(min, max);
+            p.price = Some(price).filter(|n| *n != min);
+        }
+    });
+}
+
+/// The Capacity left in the item; `None` when its parts need none.
+pub fn room(rules: &Rules, host: &GearPick) -> Option<u32> {
+    let capacity = host.gear(rules)?.capacity_at(host.rating)?;
+    Some(capacity.saturating_sub(host.capacity_used(rules)))
+}
+
+/// Why the part doesn't go into `host` as it is.
+pub fn misfit(rules: &Rules, host: &GearPick, gear: &Gear, rating: Option<u8>) -> Option<String> {
+    let slots = gear.slots_at(rating);
+    if let Some(room) = room(rules, host).filter(|room| slots > *room) {
+        return Some(format!("Needs {slots} Capacity, {room} left"));
+    }
+    let missing = |id: &&String| host.with.iter().all(|p| p.id != **id);
+    if let Some(needs) = gear.needs.as_ref().filter(missing) {
+        return Some(format!("Needs {}", display_name(rules, "gear", needs)));
+    }
+    let taken = host.gear(rules)?.takes_rating(gear, rating);
+    (!taken).then(|| "Rating too high for it".into())
+}
+
+/// Why the implant can't go into the body.
+pub fn barred(rules: &Rules, character: &Character, pick: &GearPick) -> Option<String> {
+    if let Some(other) = character.kept_out_by(rules, pick) {
+        return Some(match other.id == pick.id {
+            true => "Only one goes in".into(),
+            false => format!("No place beside {}", gear_label(rules, other)),
+        });
+    }
+    let bioware = pick.gear(rules).is_some_and(Gear::is_bioware);
+    let quality = character.rejects_bioware(rules).filter(|_| bioware)?;
+    let quality = display_name(rules, "qualities", &quality.id);
+    Some(format!("{quality} rejects bioware"))
+}
+
+/// Puts the item into the one at `place`, or into the list when that is empty.
+pub fn buy(rules: &Rules, c: &mut Character, place: &Place, pick: GearPick) {
+    if place.is_empty() {
+        return c.add_gear(rules, pick);
+    }
+    let includes = pick.gear(rules).map_or(&[][..], |g| &g.includes);
+    // Only the implant itself has the grade.
+    let part = pick.in_grade(Grade::Standard);
+    edit_at(c, place, |host| fit_part(host, part, includes));
+}
+
+/// Adds the part in place of those it includes, which would be paid twice.
+fn fit_part(host: &mut GearPick, part: GearPick, includes: &[String]) {
+    host.with.retain(|p| !includes.contains(&p.id));
+    host.with.push(part);
+}
+
+pub fn pick_at<'a>(gear: &'a [GearPick], place: &[usize]) -> Option<&'a GearPick> {
+    let (&i, inner) = place.split_first()?;
+    let pick = gear.get(i)?;
+    if inner.is_empty() {
+        Some(pick)
+    } else {
+        pick_at(&pick.with, inner)
+    }
+}
+
+/// The list the place is in, and where in it.
+fn list_at<'a>(
+    gear: &'a mut Vec<GearPick>,
+    place: &[usize],
+) -> Option<(&'a mut Vec<GearPick>, usize)> {
+    let (&i, inner) = place.split_first()?;
+    if inner.is_empty() {
+        (i < gear.len()).then_some((gear, i))
+    } else {
+        list_at(&mut gear.get_mut(i)?.with, inner)
+    }
+}
+
+pub fn edit_at(c: &mut Character, place: &Place, change: impl FnOnce(&mut GearPick)) {
+    if let Some((list, i)) = list_at(&mut c.gear, place) {
+        change(&mut list[i]);
+    }
+}
+
+/// Puts the item on or takes it off, or switches an implant.
+pub fn switch(rules: &Rules, c: &mut Character, place: &Place, on: bool) {
+    match place[..] {
+        [i] => c.switch_gear(rules, i, on),
+        _ => edit_at(c, place, |p| p.stowed = !on),
+    }
+}
+
+pub fn remove(c: &mut Character, place: &Place) {
+    if let Some((list, i)) = list_at(&mut c.gear, place) {
+        list.remove(i);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn pick(rules: &Rules, id: &str) -> GearPick {
+        new_pick(rules.gear.iter().find(|g| g.id == id).unwrap())
+    }
+
+    #[test]
+    fn parts_are_bought_into_their_item_once_they_fit() {
+        let (rules, mut c) = rules_and_human();
+        let mut eyes = pick(&rules, "cybereyes");
+        eyes.grade = Grade::Alphaware;
+        c.gear = vec![eyes];
+        let smartlink = rules.gear.iter().find(|g| g.id == "cyber-smartlink");
+        let smartlink = smartlink.unwrap();
+        let part = new_part(smartlink, &c.gear[0]).in_grade(Grade::Alphaware);
+        assert_eq!(misfit(&rules, &c.gear[0], smartlink, part.rating), None);
+        buy(&rules, &mut c, &vec![0], part);
+        // The grade stays with the implant.
+        assert_eq!(c.gear[0].with[0].grade, Grade::Standard);
+        let full = misfit(&rules, &c.gear[0], smartlink, None).unwrap();
+        assert_eq!(full, "Needs 3 Capacity, 1 left");
+    }
+
+    #[test]
+    fn a_part_replaces_nothing_with_parts_of_its_own() {
+        let (rules, _) = rules_and_human();
+        // `buy` doesn't ask before it drops what the part includes.
+        let parts = rules.gear.iter().filter(|g| g.fits.is_some());
+        let replaced: Vec<_> = parts.flat_map(|g| &g.includes).collect();
+        for host in rules.gear.iter().filter(|g| replaced.contains(&&g.id)) {
+            assert!(!rules.gear.iter().any(|g| g.goes_into(host)), "{}", host.id);
+        }
+    }
+
+    #[test]
+    fn licences_keep_to_the_rating_of_their_sin() {
+        let (rules, _) = rules_and_human();
+        let licence = rules.gear.iter().find(|g| g.id == "fake-license").unwrap();
+        let mut sin = pick(&rules, "fake-sin");
+        sin.rating = Some(4);
+        sin.with = vec![new_part(licence, &sin), pick(&rules, "fake-license")];
+        let ratings = |sin: &GearPick| [sin.rating, sin.with[0].rating, sin.with[1].rating];
+        assert_eq!(ratings(&sin), [Some(4), Some(4), Some(1)]);
+        set_rating(&rules, &mut sin, 3);
+        assert_eq!(ratings(&sin), [Some(3), Some(3), Some(1)]);
+    }
+
+    #[test]
+    fn sensor_functions_keep_to_the_rating_of_their_sensor() {
+        let (rules, _) = rules_and_human();
+        let function = |id: &str| rules.gear.iter().find(|g| g.id == id).unwrap();
+        let mut sensor = pick(&rules, "single-sensor");
+        sensor.with = vec![new_part(function("function-camera"), &sensor)];
+        assert_eq!(sensor.with[0].rating, Some(2));
+        set_rating(&rules, &mut sensor, 4);
+        assert_eq!(sensor.with[0].rating, Some(4));
+        assert_eq!(
+            new_part(function("function-ultrasound"), &sensor).rating,
+            None
+        );
+    }
+
+    #[test]
+    fn removing_an_item_names_its_parts() {
+        let (rules, mut c) = rules_and_human();
+        let mut link = pick(&rules, "meta-link");
+        link.with.push(pick(&rules, "sim-module"));
+        c.gear = vec![link.clone(), link];
+        let lost = |place| {
+            let mut after = c.clone();
+            remove(&mut after, &place);
+            losses(&rules, &c, &after)
+        };
+        assert_eq!(lost(vec![0]), ["Sim module"]);
+        assert!(lost(vec![1, 0]).is_empty());
+
+        let mut helmet = pick(&rules, "full-helmet");
+        helmet.with.push(pick(&rules, "trodes"));
+        let mut suit = pick(&rules, "full-body-armor");
+        suit.with = vec![pick(&rules, "insulation"), helmet];
+        c.gear.push(suit);
+        let lost = |place| {
+            let mut after = c.clone();
+            remove(&mut after, &place);
+            losses(&rules, &c, &after)
+        };
+        assert_eq!(lost(vec![2]), ["Insulation", "Full helmet", "Trodes"]);
+        assert_eq!(lost(vec![2, 1]), ["Trodes"]);
+        assert!(lost(vec![2, 1, 0]).is_empty());
+    }
+
+    #[test]
+    fn prices_stay_within_what_the_item_costs() {
+        let (rules, mut c) = rules_and_human();
+        c.gear = vec![pick(&rules, "clothing")];
+        for (typed, price) in [(1500, Some(1500)), (999_999, Some(100_000)), (5, None)] {
+            set_price(&rules, &mut c, &vec![0], typed);
+            assert_eq!(c.gear[0].price, price, "{typed}");
+        }
+    }
+
+    #[test]
+    fn included_items_are_free_and_go_unasked() {
+        let (rules, mut c) = rules_and_human();
+        let hot_sim = |g: &&Gear| g.includes == ["hot-sim-module"];
+        let with_hot_sim = rules.gear.iter().filter(hot_sim).map(|g| g.category);
+        let (decks, consoles): (Vec<_>, Vec<_>) =
+            with_hot_sim.partition(|c| *c == GearCategory::Cyberdecks);
+        assert_eq!((decks.len(), consoles.len()), (9, 11));
+        let deck = pick(&rules, "erika-mcd-1");
+        assert_eq!(deck.gear(&rules).unwrap().includes, ["hot-sim-module"]);
+        assert_eq!(
+            (deck.cost(&rules), deck.availability(&rules).number),
+            (49_500, 3)
+        );
+        assert!(!deck.gear(&rules).unwrap().features.is_empty());
+        c.gear = vec![deck];
+        let mut after = c.clone();
+        remove(&mut after, &vec![0]);
+        assert!(losses(&rules, &c, &after).is_empty());
+
+        let mut link = pick(&rules, "meta-link");
+        link.with.push(pick(&rules, "sim-module"));
+        let hot = pick(&rules, "hot-sim-module");
+        let includes = &hot.gear(&rules).unwrap().includes;
+        fit_part(&mut link, hot.clone(), includes);
+        assert_eq!(link.with, [hot]);
+        assert_eq!(link.cost(&rules), 350);
+    }
+
+    #[test]
+    fn point_buy_pays_the_gear_with_karma() {
+        let (rules, mut c) = rules_and_human();
+        set_method(&rules, &mut c, CreationMethod::Priority);
+        c.gear = vec![pick(&rules, "erika-mcd-1")];
+        set_method(&rules, &mut c, CreationMethod::PointBuy);
+        assert_eq!((c.gear_karma, c.nuyen(&rules)), (25, 50_000));
+    }
+}

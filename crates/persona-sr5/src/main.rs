@@ -31,13 +31,15 @@ use gpui_component::{
 use persona_sr5_core::character::{
     ADEPT, Base, BasePart, Bonus, BonusKind, BonusTo, Character, ComplexFormPick, Contact,
     Creation, CreationMethod, CreationReport, DicePool, ESSENCE_MAX, Essence, Formula, GearPick,
-    Initiative, KnowledgeKind, KnowledgePick, LATENT_DRACOMORPHOSIS, LETTERS, Level, MENTOR_SPIRIT,
-    MYSTIC_ADEPT, Magic, MentorSide, NATURAL, PowerPick, Priorities, Priority, Profile,
-    QualityPick, RitualPick, RuleChoices, Scope, SkillKey, SkillPick, Source, SourceBonus, Value,
-    is_mastery, is_way, mentor_offers_skill, power_allows_skill, power_cost, ritual_spirit,
+    Initiative, KnowledgeKind, LETTERS, Level, MENTOR_SPIRIT, MYSTIC_ADEPT, Magic, MentorSide,
+    NATURAL, PowerPick, Priorities, Priority, Profile, QualityPick, RitualPick, RuleChoices, Scope,
+    SkillKey, SkillPick, Source, SourceBonus, Value, is_mastery, is_way, mentor_offers_skill,
+    power_allows_skill, power_cost,
 };
+use persona_sr5_core::edit::*;
+use persona_sr5_core::names::*;
 use persona_sr5_core::rules::{
-    AdeptPower, Attribute, AttributeKind, CORE_BOOK, DrakeAttack, Effect, Fits, Gear, GearCategory,
+    AdeptPower, Attribute, AttributeKind, CORE_BOOK, DrakeAttack, Effect, Gear, GearCategory,
     Grade, Legality, Limit, MatrixAttribute, MatrixTest, MentorKind, PoolTarget, PowerChoice,
     PriorityRow, Quality, QualityKind, RAW, Rules, Skill, SkillCategory, SpellVersion, Stat, Test,
     chooses_group, chooses_limit, chooses_matrix_action, chooses_skill, chooses_spirit,
@@ -145,49 +147,14 @@ enum Tab {
 }
 
 impl Persona {
-    /// A mundane human at the metatype minimums, by the starting profile's creation method.
     fn new_character(&mut self, _: &New, window: &mut Window, cx: &mut Context<Self>) {
         let Ok(rules) = self.rules.as_ref() else {
             return;
         };
-        let Some(human) = rules.metatypes.iter().find(|m| m.id == "human") else {
+        let profile = new_character_profile(cx.global::<Settings>());
+        let Some(character) = new_character(rules, profile) else {
             return;
         };
-        let attributes = NATURAL
-            .into_iter()
-            .filter_map(|a| Some((a, human.attributes.get(a)?.min)))
-            .collect();
-        let mut character = Character {
-            name: "New character".into(),
-            metatype: human.id.clone(),
-            creation: Creation::Priority {
-                level: None,
-                priorities: Priorities {
-                    metatype: Priority::D,
-                    attributes: Priority::A,
-                    magic: Priority::E,
-                    skills: Priority::B,
-                    resources: Priority::C,
-                },
-            },
-            rules: RuleChoices {
-                profile: new_character_profile(cx.global::<Settings>()),
-                ..RuleChoices::default()
-            },
-            magic: None,
-            attributes,
-            attribute_points: BTreeMap::new(),
-            skill_groups: BTreeMap::new(),
-            skills: Vec::new(),
-            knowledge: Vec::new(),
-            contacts: Vec::new(),
-            gear_karma: 0,
-            gear: Vec::new(),
-            qualities: Vec::new(),
-            shifted: false,
-        };
-        let method = character.rules.starting_method();
-        set_method(rules, &mut character, method);
         self.show(None, character, window, cx);
     }
 

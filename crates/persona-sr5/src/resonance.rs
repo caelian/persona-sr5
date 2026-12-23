@@ -7,15 +7,6 @@ const MATRIX_ATTRIBUTES: [MatrixAttribute; 4] = [
     MatrixAttribute::Firewall,
 ];
 
-fn matrix_attribute_name(a: MatrixAttribute) -> &'static str {
-    match a {
-        MatrixAttribute::Attack => "Attack",
-        MatrixAttribute::Sleaze => "Sleaze",
-        MatrixAttribute::DataProcessing => "Data Processing",
-        MatrixAttribute::Firewall => "Firewall",
-    }
-}
-
 /// The resonance priority's free skills and the learned complex forms.
 pub(super) fn resonance(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
     let Some(magic) = character.magic.as_ref() else {
@@ -32,12 +23,6 @@ pub(super) fn resonance(rules: &Rules, character: &Character, cx: &mut Context<P
         .text_sm()
         .children(free_skills(rules, character, Attribute::Resonance, cx))
         .child(forms)
-}
-
-pub(super) fn form_label(rules: &Rules, pick: &ComplexFormPick) -> String {
-    let name = display_name(rules, "complex-forms", &pick.id);
-    let version = pick.matrix_attribute.map(matrix_attribute_name);
-    versioned(name, version.map(str::to_owned))
 }
 
 /// Learned complex forms; each Matrix attribute version is learned on its own.

@@ -1,0 +1,52 @@
+//! What an edit changes in a character besides the value it sets, for the app and
+//! agents alike. Nothing here checks the rules: `Character::check` and
+//! `Character::creation_report` do that for the result.
+
+use std::collections::BTreeMap;
+
+use crate::character::*;
+use crate::names::*;
+use crate::rules::*;
+
+mod attributes;
+mod creation;
+mod drake;
+pub mod gear;
+mod knowledge;
+mod losses;
+mod magic;
+pub mod qualities;
+mod skills;
+
+pub use attributes::*;
+pub use creation::*;
+pub use drake::*;
+pub use knowledge::*;
+pub use losses::*;
+pub use magic::*;
+pub use skills::*;
+
+/// Whether a catalogue entry comes from Core or one of the character's allowed books.
+pub fn allowed(rules: &Rules, character: &Character, category: &str, id: &str) -> bool {
+    rules.entry_allowed(category, id, |book| character.rules.allows(book))
+}
+
+/// Zero means "not bought", so it is stored as no entry.
+pub fn set_or_remove<K: Ord>(map: &mut BTreeMap<K, u8>, key: K, value: u8) {
+    if value == 0 {
+        map.remove(&key);
+    } else {
+        map.insert(key, value);
+    }
+}
+
+/// The shipped rules and a point-buy human, for the edits' tests.
+#[cfg(test)]
+fn rules_and_human() -> (Rules, Character) {
+    let data = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data");
+    let rules = Rules::load(data.as_ref()).unwrap();
+    let c =
+        Character::from_toml("name = \"A\"\nmetatype = \"human\"\ncreation.method = \"point-buy\"")
+            .unwrap();
+    (rules, c)
+}

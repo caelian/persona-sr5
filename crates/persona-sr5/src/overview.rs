@@ -1,8 +1,5 @@
 use super::*;
 
-/// One of the five priority columns.
-pub(super) type PriorityField = fn(&mut Priorities) -> &mut Priority;
-
 pub(super) fn overview(
     rules: &Rules,
     character: &Character,
@@ -116,32 +113,22 @@ pub(super) type PriorityColumn = (
 );
 
 pub(super) const PRIORITY_COLUMNS: [PriorityColumn; 5] = [
-    ("Metatype", |p| &mut p.metatype, metatype_gives),
-    (
-        "Attributes",
-        |p| &mut p.attributes,
-        |_, _, row| Ok(counted(row.attribute_points, "point")),
-    ),
-    ("Magic", |p| &mut p.magic, magic_gives),
-    (
-        "Skills",
-        |p| &mut p.skills,
-        |_, _, row| {
-            let groups = counted(row.skill_group_points, "group point");
-            Ok(format!(
-                "{}, {groups}",
-                counted(row.skill_points, "skill point")
-            ))
-        },
-    ),
-    (
-        "Resources",
-        |p| &mut p.resources,
-        |_, character, row| {
-            let level = character.creation.level().unwrap_or(Level::Standard);
-            Ok(nuyen(row.resources[&level]))
-        },
-    ),
+    ("Metatype", PRIORITY_FIELDS[0], metatype_gives),
+    ("Attributes", PRIORITY_FIELDS[1], |_, _, row| {
+        Ok(counted(row.attribute_points, "point"))
+    }),
+    ("Magic", PRIORITY_FIELDS[2], magic_gives),
+    ("Skills", PRIORITY_FIELDS[3], |_, _, row| {
+        let groups = counted(row.skill_group_points, "group point");
+        Ok(format!(
+            "{}, {groups}",
+            counted(row.skill_points, "skill point")
+        ))
+    }),
+    ("Resources", PRIORITY_FIELDS[4], |_, character, row| {
+        let level = character.creation.level().unwrap_or(Level::Standard);
+        Ok(nuyen(row.resources[&level]))
+    }),
 ];
 
 /// The title and, under Sum to Ten, the points the letters cost.
@@ -179,6 +166,11 @@ fn priority_row(
         gives(rules, character, &rules.priority[&letter])
     };
     let current = *letter_of(&mut priorities);
+    let column_with = |letter: Priority| {
+        let mut priorities = priorities;
+        let mut columns = PRIORITY_COLUMNS.into_iter();
+        columns.find(|(_, letter_of, _)| *letter_of(&mut priorities) == letter)
+    };
     let swaps = matches!(character.creation, Creation::Priority { .. });
     let letters = LETTERS
         .map(|letter| {
@@ -188,7 +180,7 @@ fn priority_row(
             };
             if letter != current
                 && swaps
-                && let Some((other, _, other_gives)) = column_with(priorities, letter)
+                && let Some((other, _, other_gives)) = column_with(letter)
             {
                 text += &format!(" (swaps with {other}");
                 if let Err(problem) = at(other_gives, current) {
@@ -275,10 +267,6 @@ fn magic_gives(rules: &Rules, character: &Character, row: &PriorityRow) -> Gives
         }
     }
     Ok(gives.join(", "))
-}
-
-pub(super) fn counted(count: u16, noun: &str) -> String {
-    format!("{count} {noun}{}", if count == 1 { "" } else { "s" })
 }
 
 /// The derived values and test pools of the character, or of its dracoform.
@@ -423,106 +411,6 @@ pub(super) fn method_menu(
     menu(id, method_name(current).into(), methods, cx)
 }
 
-pub(super) fn creation_parts(
-    creation: &mut Creation,
-) -> (&mut Option<Level>, Option<&mut Priorities>) {
-    match creation {
-        Creation::PointBuy { level } => (level, None),
-        Creation::Priority { level, priorities } | Creation::SumToTen { level, priorities } => {
-            (level, Some(priorities))
-        }
-    }
-}
-
-/// Priority and Sum to Ten keep level and letters between each other; leaving
-/// point-buy picks the letters that cover the most Karma. Point-buy has no points,
-/// so entering it turns group ratings into member skill picks and drops attribute,
-/// skill and specialization points; ratings stay and are paid in Karma.
-pub(super) fn set_method(rules: &Rules, c: &mut Character, method: CreationMethod) {
-    let (Creation::Priority { level, priorities } | Creation::SumToTen { level, priorities }) =
-        c.creation
-    else {
-        if method != CreationMethod::PointBuy {
-            c.convert_from_point_buy(rules, method == CreationMethod::SumToTen);
-        }
-        return;
-    };
-    refit(rules, c, |c| {
-        c.creation = match method {
-            CreationMethod::Priority => Creation::Priority { level, priorities },
-            CreationMethod::SumToTen => Creation::SumToTen { level, priorities },
-            CreationMethod::PointBuy => {
-                for skill in &rules.skills {
-                    let rating = skill.group.as_ref().map_or(0, |g| c.group_rating(rules, g));
-                    if rating > 0
-                        && !c
-                            .skills
-                            .iter()
-                            .any(|p| p.id == skill.id && p.detail.is_none())
-                    {
-                        c.skills.push(SkillPick {
-                            id: skill.id.clone(),
-                            rating,
-                            ..SkillPick::default()
-                        });
-                    }
-                }
-                c.skill_groups.clear();
-                c.attribute_points.clear();
-                for pick in &mut c.skills {
-                    pick.points = 0;
-                    pick.specialization_points = 0;
-                }
-                if let Some(m) = &mut c.magic {
-                    m.free_skills.clear();
-                }
-                Creation::PointBuy { level: None }
-            }
-        }
-    });
-    if method == CreationMethod::PointBuy {
-        c.pay_gear_with_karma(rules);
-    }
-}
-
-/// The column that has the letter.
-fn column_with(mut priorities: Priorities, letter: Priority) -> Option<PriorityColumn> {
-    PRIORITY_COLUMNS
-        .into_iter()
-        .find(|(_, letter_of, _)| *letter_of(&mut priorities) == letter)
-}
-
-/// The Priority method uses each letter once, so the column that had the letter takes
-/// the old one. A new magic letter brings a new magic option, whose free skills are
-/// chosen anew.
-pub(super) fn set_priority(
-    rules: &Rules,
-    c: &mut Character,
-    field: PriorityField,
-    letter: Priority,
-) {
-    if matches!(c.creation, Creation::PointBuy { .. }) {
-        return;
-    }
-    let swaps = matches!(c.creation, Creation::Priority { .. });
-    refit(rules, c, |c| {
-        let (_, Some(p)) = creation_parts(&mut c.creation) else {
-            return;
-        };
-        let magic = p.magic;
-        let old = *field(p);
-        if swaps && let Some((_, other, _)) = column_with(*p, letter) {
-            *other(p) = old;
-        }
-        *field(p) = letter;
-        if p.magic != magic
-            && let Some(m) = &mut c.magic
-        {
-            m.free_skills.clear();
-        }
-    });
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -571,38 +459,5 @@ mod tests {
             });
             assert_eq!(gives(&c, letter)[2], expected);
         }
-    }
-
-    #[test]
-    fn a_priority_letter_swaps_columns() {
-        let (rules, mut c) = rules_and_human();
-        let mut letters = Priorities {
-            metatype: Priority::D,
-            attributes: Priority::A,
-            magic: Priority::E,
-            skills: Priority::B,
-            resources: Priority::C,
-        };
-        let creation = |priorities| Creation::Priority {
-            level: None,
-            priorities,
-        };
-        c.creation = creation(letters);
-        set_priority(&rules, &mut c, |p| &mut p.metatype, Priority::B);
-        (letters.metatype, letters.skills) = (Priority::B, Priority::D);
-        assert_eq!(c.creation, creation(letters));
-        // The same letter again changes nothing.
-        set_priority(&rules, &mut c, |p| &mut p.metatype, Priority::B);
-        assert_eq!(c.creation, creation(letters));
-
-        // Sum to Ten may repeat letters.
-        let creation = |priorities| Creation::SumToTen {
-            level: None,
-            priorities,
-        };
-        c.creation = creation(letters);
-        set_priority(&rules, &mut c, |p| &mut p.magic, Priority::B);
-        letters.magic = Priority::B;
-        assert_eq!(c.creation, creation(letters));
     }
 }

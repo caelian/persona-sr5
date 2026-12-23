@@ -329,21 +329,6 @@ pub(super) fn note(text: String, cx: &App) -> Div {
     muted(text, cx).flex_none().text_xs()
 }
 
-/// The English name from the language files, or the id when there is none.
-pub(super) fn display_name(rules: &Rules, category: &str, id: &str) -> String {
-    rules
-        .text("en", category, id)
-        .map_or(id.to_string(), |t| t.name.clone())
-}
-
-/// The English name of one of an entry's choices, or its id when there is none.
-pub(super) fn choice_name(rules: &Rules, category: &str, id: &str, choice: &str) -> String {
-    let name = rules
-        .text("en", category, id)
-        .and_then(|t| t.choices.get(choice));
-    name.map_or(choice, |n| n).to_owned()
-}
-
 /// Where the entry is printed, as a labelled "Shadowrun, Fifth Edition p. 283".
 pub(super) fn source_text(
     rules: &Rules,
@@ -354,20 +339,6 @@ pub(super) fn source_text(
     let book = rules.books.iter().find(|b| b.id == source.book)?;
     let page = source.page.map_or(String::new(), |n| format!(" p. {n}"));
     Some(("Source", format!("{}{page}", book.name)))
-}
-
-/// Whether a catalogue entry comes from Core or one of the character's allowed books.
-pub(super) fn allowed(rules: &Rules, character: &Character, category: &str, id: &str) -> bool {
-    rules.entry_allowed(category, id, |book| character.rules.allows(book))
-}
-
-/// Zero means "not bought", so it is stored as no entry.
-pub(super) fn set_or_remove<K: Ord>(map: &mut BTreeMap<K, u8>, key: K, value: u8) {
-    if value == 0 {
-        map.remove(&key);
-    } else {
-        map.insert(key, value);
-    }
 }
 
 pub(super) fn add_button(
