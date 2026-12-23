@@ -528,11 +528,10 @@ impl Character {
         }
     }
 
-    /// Unknown or translated ids in `[rules] books`, and picks of entries no allowed book has.
+    /// Unknown or translated ids among the allowed books, and picks of entries no allowed book has.
     fn book_problems(&self, rules: &Rules) -> Vec<String> {
-        let books = &self.rules.books;
         let mut errors = Vec::new();
-        for id in books {
+        for id in self.rules.allowed_books() {
             match rules.books.iter().find(|b| b.id == *id) {
                 None => errors.push(format!("unknown book `{id}`")),
                 Some(b) if b.translation_of.is_some() => {
@@ -660,7 +659,7 @@ impl Character {
             for id in ids {
                 // Unknown ids (no English text) are reported above.
                 let known = rules.text("en", category, id).is_some();
-                if known && !rules.entry_allowed(category, id, books) {
+                if known && !rules.entry_allowed(category, id, |b| self.rules.allows(b)) {
                     errors.push(format!("{name} `{id}`: not in the allowed books"));
                 }
             }

@@ -202,15 +202,15 @@ impl Rules {
             .any(|text| text.name.to_lowercase() == name)
     }
 
-    /// Whether any language's text for the entry cites Core or a book in `books`
-    /// (original ids; a translation counts as its original).
-    pub fn entry_allowed(&self, category: &str, id: &str, books: &[String]) -> bool {
+    /// Whether any language's text for the entry cites Core or a book `allows`
+    /// accepts (asked by original id; a translation counts as its original).
+    pub fn entry_allowed(&self, category: &str, id: &str, allows: impl Fn(&str) -> bool) -> bool {
         self.texts
             .values()
             .filter_map(|texts| texts.get(category)?.get(id))
             .any(|text| {
                 let book = self.original_book(&text.source.book);
-                book == CORE_BOOK || books.iter().any(|b| b == book)
+                book == CORE_BOOK || allows(book)
             })
     }
 

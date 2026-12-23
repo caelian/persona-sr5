@@ -34,28 +34,78 @@ pub struct Character {
     pub shifted: bool,
 }
 
-/// The rule options a character plays by; empty for the rules as written.
+/// Books and rule options shared by the characters that follow the profile.
 #[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
+pub struct Profile {
+    pub name: String,
+    /// Original book ids allowed besides Core.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub books: Vec<String>,
+    /// Option id -> choice id.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub choices: BTreeMap<String, String>,
+}
+
+/// The rules a character plays by: its profile's, extended and overridden by its own;
+/// empty for the rules as written.
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub struct RuleChoices {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub rulesets: Vec<String>,
-    /// Option id -> choice id; overrides the rulesets.
+    /// Option id -> choice id; overrides the rulesets and the profile.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub choices: BTreeMap<String, String>,
-    /// Original book ids allowed besides Core; empty = Core only.
+    /// Original book ids allowed besides Core and the profile's.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub books: Vec<String>,
+    /// Books of the profile this character does without.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub without_books: Vec<String>,
+    /// The followed profile as last seen, so the file plays the same where it is missing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub profile: Option<Profile>,
 }
 
 impl RuleChoices {
     fn is_empty(&self) -> bool {
-        self.rulesets.is_empty() && self.choices.is_empty() && self.books.is_empty()
+        *self == Self::default()
+    }
+
+    pub fn profile_books(&self) -> &[String] {
+        self.profile.as_ref().map_or(&[], |p| &p.books)
+    }
+
+    /// The original books allowed besides Core.
+    pub fn allowed_books(&self) -> impl Iterator<Item = &String> {
+        let inherited = self.profile_books().iter();
+        self.books
+            .iter()
+            .chain(inherited.filter(|b| !self.without_books.contains(b)))
+    }
+
+    pub fn allows(&self, book: &str) -> bool {
+        self.allowed_books().any(|b| b == book)
+    }
+
+    /// Allows the book or not, stored only where it differs from the profile.
+    pub fn allow_book(&mut self, book: &str, on: bool) {
+        self.books.retain(|b| b != book);
+        self.without_books.retain(|b| b != book);
+        if self.allows(book) != on {
+            let list = if on {
+                &mut self.books
+            } else {
+                &mut self.without_books
+            };
+            list.push(book.to_owned());
+        }
     }
 
     /// Core has the Priority system only; RF p.62-64 adds the others (ruling, user).
     pub fn every_creation_method(&self) -> bool {
-        self.books.iter().any(|b| b == RUN_FASTER)
+        self.allows(RUN_FASTER)
     }
 }
 

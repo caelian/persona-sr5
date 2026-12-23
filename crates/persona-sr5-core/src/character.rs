@@ -10,9 +10,9 @@ use crate::rules::{
     ANY_SPIRIT, AdeptPower, Amount, Attribute, AttributeKind, AttributeRef, Drake, DrakeAttack,
     DrakePower, DrakeType, Effect, LevelRules, Limit, LimitRef, MagicOption, MatrixAttribute,
     MentorKind, MentorPower, MentorSpirit, MentorTest, PoolTarget, PowerChoice, Quality,
-    QualityKind, RUN_FASTER, Requirement, Rules, Skill, SkillRef, SkillSet, Spell, SpellCategory,
-    SpellVersion, Stat, Test, Tradition, Way, chooses_group, chooses_limit, chooses_matrix_action,
-    chooses_skill, chooses_spirit,
+    QualityKind, RAW, RUN_FASTER, Requirement, Rules, Skill, SkillRef, SkillSet, Spell,
+    SpellCategory, SpellVersion, Stat, Test, Tradition, Way, chooses_group, chooses_limit,
+    chooses_matrix_action, chooses_skill, chooses_spirit,
 };
 
 mod check;
@@ -56,7 +56,7 @@ impl Character {
     }
 
     /// Option id -> choice id to play by: the character's own choices, then its
-    /// rulesets'; options in neither stay as written.
+    /// rulesets', then its profile's; options in none stay as written.
     pub fn rule_choices(&self, rules: &Rules) -> Result<BTreeMap<String, String>, Vec<String>> {
         let mut errors = Vec::new();
         // Option id -> (choice id, ruleset id).
@@ -85,7 +85,14 @@ impl Character {
             .into_iter()
             .map(|(option, (choice, _))| (option.to_owned(), choice.to_owned()))
             .collect();
-        for (option, choice) in &self.rules.choices {
+        let inherited: Vec<_> = self
+            .rules
+            .profile
+            .iter()
+            .flat_map(|p| &p.choices)
+            .filter(|(o, _)| !choices.contains_key(*o) && !self.rules.choices.contains_key(*o))
+            .collect();
+        for (option, choice) in self.rules.choices.iter().chain(inherited) {
             match rules.choice(option, choice) {
                 Ok(_) => {
                     choices.insert(option.clone(), choice.clone());
@@ -97,6 +104,28 @@ impl Character {
             Ok(choices)
         } else {
             Err(errors)
+        }
+    }
+
+    /// Follows `profile` without a change to the rules played by: what differs becomes
+    /// the character's own.
+    pub fn keep_rules_under(&mut self, rules: &Rules, profile: Profile) {
+        let choices = |c: &Self| c.rule_choices(rules).unwrap_or_default();
+        let (old, old_choices) = (self.rules.clone(), choices(self));
+        let new_books = profile.books.clone();
+        self.rules.profile = Some(profile);
+        for book in old.profile_books().iter().chain(&new_books) {
+            if self.rules.allows(book) != old.allows(book) {
+                self.rules.allow_book(book, old.allows(book));
+            }
+        }
+        let new_choices = choices(self);
+        for option in &rules.options {
+            let [was, now] =
+                [&old_choices, &new_choices].map(|c| c.get(&option.id).map_or(RAW, String::as_str));
+            if was != now {
+                self.rules.choices.insert(option.id.clone(), was.to_owned());
+            }
         }
     }
 

@@ -4,10 +4,15 @@ use gpui_component::{Theme, ThemeConfig, ThemeRegistry};
 use serde::{Deserialize, Serialize};
 
 /// What the app remembers between runs, shared by all windows.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
-#[serde(default)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "kebab-case")]
 pub(super) struct Settings {
     pub(super) theme: ThemeChoice,
+    /// Name of the profile new characters start with.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) new_characters: Option<String>,
+    #[serde(rename = "profile", skip_serializing_if = "Vec::is_empty")]
+    pub(super) profiles: Vec<Profile>,
 }
 
 impl Global for Settings {}
@@ -22,12 +27,35 @@ pub(super) enum ThemeChoice {
 }
 
 impl Settings {
-    /// The saved settings; defaults when there are none or they can't be read.
-    pub(super) fn load() -> Self {
-        settings_path()
-            .and_then(|path| std::fs::read_to_string(path).ok())
-            .and_then(|text| toml::from_str(&text).ok())
-            .unwrap_or_default()
+    /// The saved settings, defaults when there are none, and what was wrong with them.
+    /// A broken file is moved aside, so that the next save doesn't replace it.
+    pub(super) fn load() -> (Self, Option<String>) {
+        match Self::read() {
+            Ok(settings) => (settings.unwrap_or_default(), None),
+            Err(e) => {
+                let kept = settings_path().and_then(|path| {
+                    let aside = path.with_extension("broken.toml");
+                    std::fs::rename(&path, &aside).ok()?;
+                    Some(format!("\nThe file was kept as {}.", aside.display()))
+                });
+                let kept = kept.unwrap_or_default();
+                let message = format!("The settings can't be read, defaults are used: {e}{kept}");
+                (Self::default(), Some(message))
+            }
+        }
+    }
+
+    /// `None` when nothing was saved yet.
+    fn read() -> Result<Option<Self>, String> {
+        let Some(path) = settings_path().filter(|p| p.exists()) else {
+            return Ok(None);
+        };
+        let text = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
+        toml::from_str(&text).map(Some).map_err(|e| e.to_string())
+    }
+
+    pub(super) fn profile(&self, name: &str) -> Option<&Profile> {
+        self.profiles.iter().find(|p| p.name == name)
     }
 
     fn save(&self) -> Result<(), String> {
@@ -46,10 +74,16 @@ fn settings_path() -> Option<PathBuf> {
     Some(folder.join("Persona SR5").join("settings.toml"))
 }
 
-/// Applies the choice to every window and remembers it.
-pub(super) fn choose_theme(theme: ThemeChoice, cx: &mut App) -> Result<(), String> {
-    let settings = Settings { theme };
-    cx.set_global(settings);
+/// Applies the change to every window and remembers it.
+pub(super) fn change_settings(
+    cx: &mut App,
+    change: impl FnOnce(&mut Settings),
+) -> Result<(), String> {
+    // Another running copy of the app may have saved since.
+    let saved = Settings::read().ok().flatten();
+    let mut settings = saved.unwrap_or_else(|| cx.global::<Settings>().clone());
+    change(&mut settings);
+    cx.set_global(settings.clone());
     set_menus(cx);
     apply_theme(cx);
     settings.save()
@@ -90,6 +124,7 @@ pub(super) fn set_menus(cx: &mut App) {
             MenuItem::action("Open...", Open),
             MenuItem::action("Save", Save),
             MenuItem::action("Save As...", SaveAs),
+            MenuItem::action("Rule profiles...", RuleProfiles),
         ]),
         Menu::new("View").items([
             MenuItem::action("Persona theme", PersonaTheme)
@@ -111,9 +146,21 @@ mod tests {
     fn settings_survive_a_round_trip_and_the_theme_parses() {
         let settings = Settings {
             theme: ThemeChoice::System,
+            ..Settings::default()
         };
         let text = toml::to_string(&settings).unwrap();
         assert_eq!(text, "theme = \"system\"\n");
+        assert_eq!(toml::from_str::<Settings>(&text).unwrap(), settings);
+        let settings = Settings {
+            new_characters: Some("Table".into()),
+            profiles: vec![Profile {
+                name: "Table".into(),
+                books: vec!["sg".into()],
+                choices: [("uncouth-points".into(), "karma-only".into())].into(),
+            }],
+            ..settings
+        };
+        let text = toml::to_string(&settings).unwrap();
         assert_eq!(toml::from_str::<Settings>(&text).unwrap(), settings);
         assert_eq!(toml::from_str::<Settings>("").unwrap(), Settings::default());
 

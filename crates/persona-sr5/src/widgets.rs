@@ -1,11 +1,23 @@
 use super::*;
 
-/// Dialog with one text input; OK hands the trimmed text, if any, to `set`.
+/// `ask_input` whose text goes to the character.
 pub(super) fn ask_text(
     title: impl Into<SharedString>,
     window: &mut Window,
     cx: &mut Context<Persona>,
     set: impl Fn(&Rules, &mut Character, String) + 'static,
+) {
+    ask_input(title, window, cx, move |this, _, cx, text| {
+        edit_with_rules(this, cx, |r, c| set(r, c, text.clone()))
+    });
+}
+
+/// Dialog with one text input; OK hands the trimmed text, if any, to `set`.
+pub(super) fn ask_input(
+    title: impl Into<SharedString>,
+    window: &mut Window,
+    cx: &mut Context<Persona>,
+    set: impl Fn(&mut Persona, &mut Window, &mut Context<Persona>, String) + 'static,
 ) {
     let input = cx.new(|cx| InputState::new(window, cx));
     let entity = cx.entity();
@@ -14,12 +26,10 @@ pub(super) fn ask_text(
     window.open_dialog(cx, move |dialog, _, _| {
         let field = Input::new(&input);
         let (input, entity, set) = (input.clone(), entity.clone(), set.clone());
-        let submit = Rc::new(move |cx: &mut App| {
+        let submit = Rc::new(move |window: &mut Window, cx: &mut App| {
             let text = input.read(cx).value().trim().to_string();
             if !text.is_empty() {
-                entity.update(cx, |this, cx| {
-                    edit_with_rules(this, cx, |r, c| set(r, c, text.clone()))
-                });
+                entity.update(cx, |this, cx| set(this, window, cx, text));
             }
         });
         let enter = submit.clone();
@@ -30,31 +40,32 @@ pub(super) fn ask_text(
                 Button::new("ok")
                     .label("OK")
                     .on_click(move |_, window, cx| {
-                        submit(cx);
+                        submit(window, cx);
                         window.close_dialog(cx);
                     }),
             )
             // Enter in the text box goes to the dialog, not to the button.
-            .on_ok(move |_, _, cx| {
-                enter(cx);
+            .on_ok(move |_, window, cx| {
+                enter(window, cx);
                 true
             })
     });
 }
 
-/// Dialog that asks before an action: a button per action beside Cancel. The first
-/// action is the main one and starts focused.
+/// Dialog that asks before an action: a button per action beside `dismiss`, which does
+/// nothing. The first action is the main one and starts focused.
 pub(super) fn ask(
     title: &'static str,
     detail: Vec<String>,
     actions: Vec<(&'static str, MenuAction)>,
+    dismiss: &'static str,
     window: &mut Window,
     cx: &mut Context<Persona>,
 ) {
-    let cancel: MenuAction = Rc::new(|_, _, _| ());
+    let nothing: MenuAction = Rc::new(|_, _, _| ());
     let choices: Vec<_> = actions
         .into_iter()
-        .chain([("Cancel", cancel)])
+        .chain([(dismiss, nothing)])
         .map(|(label, action)| {
             let entity = cx.entity();
             let run = Rc::new(move |window: &mut Window, cx: &mut App| {
@@ -250,7 +261,7 @@ pub(super) fn display_name(rules: &Rules, category: &str, id: &str) -> String {
 
 /// Whether a catalogue entry comes from Core or one of the character's allowed books.
 pub(super) fn allowed(rules: &Rules, character: &Character, category: &str, id: &str) -> bool {
-    rules.entry_allowed(category, id, &character.rules.books)
+    rules.entry_allowed(category, id, |book| character.rules.allows(book))
 }
 
 /// Zero means "not bought", so it is stored as no entry.
@@ -267,7 +278,7 @@ pub(super) fn add_button(
     label: &'static str,
     cx: &mut Context<Persona>,
     add: impl Fn(&mut Persona, &mut Window, &mut Context<Persona>) + 'static,
-) -> impl IntoElement {
+) -> Div {
     div().h_flex().child(
         Button::new(id)
             .label(label)
@@ -386,21 +397,29 @@ pub(super) fn with_tooltip(
         .child(control)
 }
 
-/// A checkbox whose clicks hand the new state to `set`.
+/// A `toggle` that edits the character.
 pub(super) fn checkbox(
     id: String,
     checked: bool,
     cx: &mut Context<Persona>,
     set: impl Fn(&Rules, &mut Character, bool) + 'static,
 ) -> Checkbox {
+    toggle(id, checked, cx, move |this, _, cx, on| {
+        edit_with_rules(this, cx, |r, c| set(r, c, on))
+    })
+}
+
+/// A checkbox whose clicks hand the new state to `set`.
+pub(super) fn toggle(
+    id: String,
+    checked: bool,
+    cx: &mut Context<Persona>,
+    set: impl Fn(&mut Persona, &mut Window, &mut Context<Persona>, bool) + 'static,
+) -> Checkbox {
     let entity = cx.entity();
     Checkbox::new(SharedString::from(id))
         .checked(checked)
-        .on_click(move |&on, _, cx| {
-            entity.update(cx, |this, cx| {
-                edit_with_rules(this, cx, |r, c| set(r, c, on))
-            })
-        })
+        .on_click(move |&on, window, cx| entity.update(cx, |this, cx| set(this, window, cx, on)))
 }
 
 pub(super) type MenuAction = Rc<dyn Fn(&mut Persona, &mut Window, &mut Context<Persona>)>;

@@ -219,6 +219,58 @@ fn rule_choices_resolve() {
 }
 
 #[test]
+fn a_character_extends_and_overrides_its_profile() {
+    let rules = rules_with_rulesets();
+    let profile = |books: &[&str], choice: Option<&str>| Profile {
+        name: "Table".into(),
+        books: books.iter().map(|b| b.to_string()).collect(),
+        choices: choice.map(|c| ("o".into(), c.into())).into_iter().collect(),
+    };
+    let mut c = Character::from_toml(PRIORITY).unwrap();
+    c.rules.profile = Some(profile(&["sg", "rf"], Some("a")));
+    let played = |c: &Character| c.rule_choices(&rules).unwrap()["o"].clone();
+    assert_eq!(played(&c), "a");
+    assert!(c.rules.allows("sg") && c.rules.every_creation_method());
+
+    c.rules.allow_book("fa", true);
+    c.rules.allow_book("rf", false);
+    assert_eq!(c.rules.allowed_books().collect::<Vec<_>>(), ["fa", "sg"]);
+    assert_eq!(c.rules.without_books, ["rf"]);
+    c.rules.rulesets = vec!["rb".into()];
+    assert_eq!(played(&c), "b");
+    c.rules.choices.insert("o".into(), RAW.into());
+    assert_eq!(played(&c), RAW);
+    let saved = Character::from_toml(&c.to_toml().unwrap()).unwrap();
+    assert_eq!(saved, c);
+
+    // Back to what the profile says leaves nothing of the character's own.
+    c.rules.rulesets.clear();
+    c.rules.choices.clear();
+    c.rules.allow_book("fa", false);
+    c.rules.allow_book("rf", true);
+    let followed = |profile| RuleChoices {
+        profile: Some(profile),
+        ..RuleChoices::default()
+    };
+    assert_eq!(c.rules, followed(profile(&["sg", "rf"], Some("a"))));
+
+    // A changed profile: the differences become the character's own.
+    let mut kept = c.clone();
+    kept.keep_rules_under(&rules, profile(&["sg", "fa"], None));
+    assert_eq!(kept.rules.books, ["rf"]);
+    assert_eq!(kept.rules.without_books, ["fa"]);
+    assert_eq!(played(&kept), "a");
+    // An option new in the profile stays as written.
+    let mut kept = Character::from_toml(PRIORITY).unwrap();
+    kept.keep_rules_under(&rules, profile(&[], Some("b")));
+    assert_eq!(played(&kept), RAW);
+    // The same rules need nothing kept.
+    let same = profile(&["rf", "sg"], Some("a"));
+    c.keep_rules_under(&rules, same.clone());
+    assert_eq!(c.rules, followed(same));
+}
+
+#[test]
 fn rule_choices_round_trip() {
     let rules = rules();
     let text = format!("{PRIORITY}\n[rules]\nrulesets = [\"nope\"]\nbooks = [\"sg\"]\n");

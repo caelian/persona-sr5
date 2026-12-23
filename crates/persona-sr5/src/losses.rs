@@ -23,6 +23,7 @@ pub(super) fn confirm_losses(
         "This also removes:",
         lost,
         vec![("Continue", apply)],
+        "Cancel",
         window,
         cx,
     );

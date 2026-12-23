@@ -33,13 +33,13 @@ use gpui_component::{
 use persona_sr5_core::character::{
     ADEPT, BonusTo, Character, ComplexFormPick, Contact, Creation, CreationReport, Formula,
     Initiative, KnowledgeKind, KnowledgePick, LATENT_DRACOMORPHOSIS, LETTERS, Level, MENTOR_SPIRIT,
-    MYSTIC_ADEPT, Magic, MentorSide, NATURAL, PowerBonus, PowerPick, Priorities, Priority,
+    MYSTIC_ADEPT, Magic, MentorSide, NATURAL, PowerBonus, PowerPick, Priorities, Priority, Profile,
     QualityPick, RitualPick, RuleChoices, SkillKey, SkillPick, is_mastery, is_way,
     mentor_offers_skill, power_allows_skill, power_cost, ritual_spirit,
 };
 use persona_sr5_core::rules::{
     AdeptPower, Attribute, AttributeKind, CORE_BOOK, DrakeAttack, Effect, Limit, MatrixAttribute,
-    MatrixTest, MentorKind, PoolTarget, PowerChoice, PriorityRow, Quality, QualityKind, Rules,
+    MatrixTest, MentorKind, PoolTarget, PowerChoice, PriorityRow, Quality, QualityKind, RAW, Rules,
     Skill, SkillCategory, SpellVersion, Stat, Test, chooses_group, chooses_limit,
     chooses_matrix_action, chooses_skill, chooses_spirit,
 };
@@ -53,6 +53,7 @@ mod magic;
 mod overview;
 mod panel;
 mod picker;
+mod profiles;
 mod qualities;
 mod resonance;
 mod rules_tab;
@@ -69,6 +70,7 @@ use magic::*;
 use overview::*;
 use panel::*;
 use picker::*;
+use profiles::*;
 use qualities::*;
 use resonance::*;
 use rules_tab::*;
@@ -78,7 +80,16 @@ use widgets::*;
 
 actions!(
     persona,
-    [New, Open, Save, SaveAs, PersonaTheme, SystemTheme, About]
+    [
+        New,
+        Open,
+        Save,
+        SaveAs,
+        RuleProfiles,
+        PersonaTheme,
+        SystemTheme,
+        About
+    ]
 );
 
 type SharedRules = Arc<Result<Rules, Vec<String>>>;
@@ -103,6 +114,8 @@ struct Persona {
     skills: SkillsView,
     /// The Magic tab shows a mystic adept's powers instead of the spells; not saved.
     show_powers: bool,
+    /// The profile on the page of rule profiles while that is open; empty = the first.
+    editing_profile: Option<String>,
 }
 
 /// A tab; its title is the variant name.
@@ -146,7 +159,10 @@ impl Persona {
                     resources: Priority::C,
                 },
             },
-            rules: RuleChoices::default(),
+            rules: RuleChoices {
+                profile: new_character_profile(cx.global::<Settings>()),
+                ..RuleChoices::default()
+            },
             magic: None,
             attributes,
             attribute_points: BTreeMap::new(),
@@ -209,6 +225,7 @@ impl Persona {
             "Save changes before closing?",
             Vec::new(),
             vec![("Save", save_first), ("Discard", discard)],
+            "Cancel",
             window,
             cx,
         );
@@ -259,9 +276,14 @@ impl Persona {
         });
     }
 
-    fn set_theme(&mut self, theme: ThemeChoice, window: &mut Window, cx: &mut Context<Self>) {
-        if let Err(e) = choose_theme(theme, cx) {
-            let message = format!("The theme choice was not saved: {e}");
+    fn change_settings(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        change: impl FnOnce(&mut Settings),
+    ) {
+        if let Err(e) = change_settings(cx, change) {
+            let message = format!("The settings were not saved: {e}");
             window.push_notification(Notification::error(message), cx);
         }
     }
@@ -299,6 +321,8 @@ impl Persona {
         (self.knowledge_names, self.contact_names) = name_inputs(Some(&character), window, cx);
         self.character = Some(character);
         self.path = path;
+        self.editing_profile = None;
+        self.meet_profile(window, cx);
         cx.notify();
     }
 
@@ -447,6 +471,10 @@ impl Render for Persona {
             (Err(errors), _) => {
                 messages("Rules data failed to load", errors, cx.theme().danger).into_any_element()
             }
+            (Ok(rules), _) if self.editing_profile.is_some() => {
+                let shown = self.editing_profile.as_deref().unwrap_or_default();
+                profiles_page(rules, shown, cx).into_any_element()
+            }
             (Ok(_), None) => div()
                 .v_flex()
                 .size_full()
@@ -482,11 +510,14 @@ impl Render for Persona {
         };
         let page = div().id("body").size_full().p_4().child(body);
         // Scrolling sideways would push the start page's hint up from the middle.
-        let own_scroll =
-            self.character.is_some() && self.tab == Tab::Skills && !self.skills.knowledge;
+        let profiles = self.editing_profile.is_some();
+        let own_scroll = !profiles
+            && self.character.is_some()
+            && self.tab == Tab::Skills
+            && !self.skills.knowledge;
         let page = if own_scroll {
             page.into_any_element()
-        } else if self.character.is_none() {
+        } else if self.character.is_none() && !profiles {
             page.overflow_y_scrollbar().into_any_element()
         } else {
             page.overflow_scrollbar().into_any_element()
@@ -501,11 +532,12 @@ impl Render for Persona {
             .on_action(cx.listener(Self::save_as))
             .on_action(cx.listener(Self::about))
             .on_action(cx.listener(|this, _: &PersonaTheme, window, cx| {
-                this.set_theme(ThemeChoice::Persona, window, cx)
+                this.change_settings(window, cx, |s| s.theme = ThemeChoice::Persona)
             }))
             .on_action(cx.listener(|this, _: &SystemTheme, window, cx| {
-                this.set_theme(ThemeChoice::System, window, cx)
+                this.change_settings(window, cx, |s| s.theme = ThemeChoice::System)
             }))
+            .on_action(cx.listener(|this, _: &RuleProfiles, _, cx| this.edit_profiles(cx)))
             .child(
                 TitleBar::new()
                     .child(
@@ -599,9 +631,13 @@ fn open_window(
                 })
                 .detach();
                 let (knowledge_names, contact_names) = name_inputs(character.as_ref(), window, cx);
-                // Another window may have switched the theme.
+                // Another window may have switched the theme or changed a profile.
                 cx.observe_global::<Settings>(|this: &mut Persona, cx| {
-                    this.menu_bar.update(cx, |menu_bar, cx| menu_bar.reload(cx))
+                    this.menu_bar.update(cx, |menu_bar, cx| menu_bar.reload(cx));
+                    if let Some(profile) = this.changed_profile(cx) {
+                        this.edit(cx, |c| c.rules.profile = Some(profile));
+                    }
+                    cx.notify();
                 })
                 .detach();
                 Persona {
@@ -623,6 +659,7 @@ fn open_window(
                     tab: Tab::Overview,
                     skills: SkillsView::default(),
                     show_powers: false,
+                    editing_profile: None,
                 }
             });
             let weak = view.downgrade();
@@ -633,6 +670,13 @@ fn open_window(
             window
                 .observe_window_appearance(|_, cx| apply_theme(cx))
                 .detach();
+            // Deferred: the dialog needs the Root in place.
+            let opened = view.downgrade();
+            window.defer(cx, move |window, cx| {
+                opened
+                    .update(cx, |this, cx| this.meet_profile(window, cx))
+                    .ok();
+            });
             if let Some(error) = error {
                 // Deferred: notifications need the Root in place.
                 window.defer(cx, |window, cx| {
@@ -651,7 +695,8 @@ fn main() {
         .with_quit_mode(QuitMode::LastWindowClosed)
         .run(|cx: &mut App| {
             gpui_component::init(cx);
-            cx.set_global(Settings::load());
+            let (settings, problem) = Settings::load();
+            cx.set_global(settings);
             set_menus(cx);
             apply_theme(cx);
             let rules: SharedRules = Arc::new(
@@ -661,7 +706,8 @@ fn main() {
             let file = std::env::args_os()
                 .nth(1)
                 .map(|path| read_character(Path::new(&path)).map(|c| (Some(path.into()), c)));
-            open_window(cx, rules, file);
+            // shortcut: unseen when a file opens too; show both once a window takes more errors.
+            open_window(cx, rules, file.or(problem.map(Err)));
             cx.activate(true);
         });
 }
