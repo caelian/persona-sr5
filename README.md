@@ -19,4 +19,4 @@ Shadowrun is a trademark of The Topps Company, Inc. This project is not affiliat
 
 ## License
 
-BSD-3-Clause. See `LICENSE`.
+BSD-3-Clause. See `LICENSE`. The heading font, [DINish](https://github.com/playbeing/dinish), is under the SIL Open Font License 1.1, see `crates/persona-sr5/assets/dinish/OFL.txt`.

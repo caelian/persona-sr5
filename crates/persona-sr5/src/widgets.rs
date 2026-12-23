@@ -161,7 +161,7 @@ pub(super) fn ask(
 pub(super) fn heading(text: impl Into<SharedString>, cx: &App) -> Div {
     let heading = div().font_semibold().child(text.into());
     match cx.global::<Settings>().theme {
-        ThemeChoice::Persona => heading.font_family("Bahnschrift"),
+        ThemeChoice::Persona => heading.font_family("DINish"),
         ThemeChoice::System => heading,
     }
 }

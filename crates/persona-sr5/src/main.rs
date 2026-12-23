@@ -773,12 +773,21 @@ fn bind_shortcuts(cx: &mut App) {
     cx.bind_keys(bindings);
 }
 
+/// Without it headings fall back to one of the system's fonts.
+fn add_heading_font(cx: &App) {
+    let font = include_bytes!("../assets/dinish/DINish-SemiBold.ttf");
+    if let Err(e) = cx.text_system().add_fonts(vec![font.into()]) {
+        eprintln!("the heading font can't be loaded: {e}");
+    }
+}
+
 fn main() {
     gpui_platform::application()
         .with_assets(gpui_kit_assets::Assets)
         .with_quit_mode(QuitMode::LastWindowClosed)
         .run(|cx: &mut App| {
             gpui_component::init(cx);
+            add_heading_font(cx);
             let (settings, problem) = Settings::load();
             cx.set_global(settings);
             // Before the menus, which show them.
