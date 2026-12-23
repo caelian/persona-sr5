@@ -849,6 +849,102 @@ source = { book = "sr5-de", page = 460 }
 name = "Reflexbooster"
 source = { book = "sr5-de", page = 460 }
 
+[obvious-full-arm]
+name = "Ganzer Arm, offensichtlich"
+source = { book = "sr5-de", page = 462 }
+
+[synthetic-full-arm]
+name = "Ganzer Arm, synthetisch"
+source = { book = "sr5-de", page = 462 }
+
+[obvious-lower-arm]
+name = "Unterarm, offensichtlich"
+source = { book = "sr5-de", page = 462 }
+
+[synthetic-lower-arm]
+name = "Unterarm, synthetisch"
+source = { book = "sr5-de", page = 462 }
+
+[obvious-hand]
+name = "Hand, offensichtlich"
+source = { book = "sr5-de", page = 462 }
+
+[synthetic-hand]
+name = "Hand, synthetisch"
+source = { book = "sr5-de", page = 462 }
+
+[obvious-full-leg]
+name = "Ganzes Bein, offensichtlich"
+source = { book = "sr5-de", page = 462 }
+
+[synthetic-full-leg]
+name = "Ganzes Bein, synthetisch"
+source = { book = "sr5-de", page = 462 }
+
+[obvious-lower-leg]
+name = "Unterschenkel, offensichtlich"
+source = { book = "sr5-de", page = 462 }
+
+[synthetic-lower-leg]
+name = "Unterschenkel, synthetisch"
+source = { book = "sr5-de", page = 462 }
+
+[obvious-foot]
+name = "Fuß, offensichtlich"
+source = { book = "sr5-de", page = 462 }
+
+[synthetic-foot]
+name = "Fuß, synthetisch"
+source = { book = "sr5-de", page = 462 }
+
+[obvious-torso]
+name = "Torso, offensichtlich"
+source = { book = "sr5-de", page = 462 }
+
+[synthetic-torso]
+name = "Torso, synthetisch"
+source = { book = "sr5-de", page = 462 }
+
+[obvious-skull]
+name = "Schädel, offensichtlich"
+source = { book = "sr5-de", page = 462 }
+
+[synthetic-skull]
+name = "Schädel, synthetisch"
+source = { book = "sr5-de", page = 462 }
+
+[limb-agility]
+name = "Cybergliedverstärkung, Geschicklichkeit"
+source = { book = "sr5-de", page = 463 }
+
+[limb-armor]
+name = "Cybergliedverstärkung, Panzerung"
+source = { book = "sr5-de", page = 463 }
+
+[limb-strength]
+name = "Cybergliedverstärkung, Stärke"
+source = { book = "sr5-de", page = 463 }
+
+[cyberarm-gyromount]
+name = "Cyberarm-Gyrostabilisator"
+source = { book = "sr5-de", page = 463 }
+
+[cyber-holster]
+name = "Cyberholster"
+source = { book = "sr5-de", page = 463 }
+
+[cyberarm-slide]
+name = "Cyber-Springarm"
+source = { book = "sr5-de", page = 463 }
+
+[large-smuggling-compartment]
+name = "Großer Schmuggelbehälter"
+source = { book = "sr5-de", page = 463 }
+
+[hydraulic-jacks]
+name = "Sprunghydraulik"
+source = { book = "sr5-de", page = 463 }
+
 [adrenaline-pump]
 name = "Adrenalinpumpe"
 source = { book = "sr5-de", page = 465 }

@@ -10,13 +10,16 @@
 # `worn`: put on and taken off for what its parts do.
 # `sensor-max`: the highest Rating of a sensor in it. `host-rated`: always at the Rating of
 # what it goes into. `essence`: what an implant costs as Standard, in hundredths of a point; as a
-# part of cybereyes or cyberears it uses `slots` instead. `around`: the one part it has to have.
+# part of cybereyes, cyberears or a cyberlimb it uses `slots` instead. `around`: the one part it
+# has to have.
 # The commlink or deck in an implant keeps its price at any grade (ruling, user 2026-12-23).
 # `replaces`: the natural abilities (granted qualities) lost to it. `excludes`: never in the same
 # body. `conflicts`: both may be in, but only one works (ruling, user 2026-12-23), so they can
 # be switched off. `on-demand`: switched on for a while only. `sole-boost`: raises Reaction or
 # Initiative only without an adept power doing so. `uncapped-with`: the two together may add
-# more than +4 to an attribute.
+# more than +4 to an attribute. `limb`: where a cyberlimb goes and how much of it there is;
+# `enhances`: the attribute of its limb the Rating adds to. `both-legs`: works only with one of
+# the same Rating in the other leg.
 
 [[gear]]
 id = "meta-link"
@@ -1420,6 +1423,9 @@ cost = 0
 id = "kink-bomb"
 category = "headware"
 essence = 0
+slots = 1
+fits = { kind = "cyberlimb" }
+sold-alone = true
 cost = 10000
 avail = 12
 legality = "forbidden"
@@ -1428,6 +1434,9 @@ legality = "forbidden"
 id = "microbomb"
 category = "headware"
 essence = 0
+slots = 2
+fits = { kind = "cyberlimb" }
+sold-alone = true
 cost = 25000
 avail = 16
 legality = "forbidden"
@@ -1436,6 +1445,9 @@ legality = "forbidden"
 id = "area-bomb"
 category = "headware"
 essence = 0
+slots = 3
+fits = { kind = "cyberlimb" }
+sold-alone = true
 cost = 40000
 avail = 20
 legality = "forbidden"
@@ -1445,6 +1457,9 @@ id = "implanted-cyberdeck"
 category = "headware"
 essence = 40
 around = "cyberdeck"
+slots = 4
+fits = { kind = "cyberlimb" }
+sold-alone = true
 cost = 5000
 avail = 5
 legality = "restricted"
@@ -1455,6 +1470,9 @@ category = "headware"
 essence = 20
 around = "commlink"
 includes = ["sim-module"]
+slots = 2
+fits = { kind = "cyberlimb" }
+sold-alone = true
 cost = 2000
 
 [[gear]]
@@ -1523,6 +1541,9 @@ id = "ultrasound-sensor"
 category = "headware"
 essence = 25
 ratings = [1, 6]
+slots = 2
+fits = { kind = "cyberlimb" }
+sold-alone = true
 cost = { per-rating = 12000 }
 avail = 10
 
@@ -1772,6 +1793,9 @@ legality = "restricted"
 id = "fingertip-compartment"
 category = "bodyware"
 essence = 10
+slots = 1
+fits = { kind = "cyberlimb" }
+sold-alone = true
 cost = 3000
 avail = 4
 
@@ -1779,6 +1803,9 @@ avail = 4
 id = "implanted-grapple-gun"
 category = "bodyware"
 essence = 50
+slots = 4
+fits = { kind = "cyberlimb" }
+sold-alone = true
 cost = 5000
 avail = 8
 
@@ -1788,6 +1815,9 @@ category = "bodyware"
 essence = 25
 ratings = [1, 3]
 features = ["breathing-air"]
+slots = 3
+fits = { kind = "cyberlimb" }
+sold-alone = true
 cost = { per-rating = 4500 }
 avail = { per-rating = 1 }
 
@@ -1826,6 +1856,9 @@ avail = { per-rating = 3 }
 id = "smuggling-compartment"
 category = "bodyware"
 essence = 20
+slots = 2
+fits = { kind = "cyberlimb" }
+sold-alone = true
 cost = 7500
 avail = 6
 
@@ -1841,6 +1874,261 @@ conflicts = ["adrenaline-pump", "suprathyroid-gland", "synaptic-booster"]
 cost = [39000, 149000, 217000]
 avail = [8, 12, 20]
 legality = "restricted"
+
+[[gear]]
+id = "obvious-full-arm"
+category = "cyberlimbs"
+essence = 100
+limb = { place = "arm", extent = "full" }
+capacity = 15
+takes = ["cyberlimb", "cyberarm", "sensor"]
+sensor-max = 5
+cost = 15000
+avail = 4
+
+[[gear]]
+id = "synthetic-full-arm"
+category = "cyberlimbs"
+essence = 100
+limb = { place = "arm", extent = "full" }
+capacity = 8
+takes = ["cyberlimb", "cyberarm", "sensor"]
+sensor-max = 5
+cost = 20000
+avail = 4
+
+[[gear]]
+id = "obvious-lower-arm"
+category = "cyberlimbs"
+essence = 45
+limb = { place = "arm", extent = "partial" }
+capacity = 10
+takes = ["cyberlimb", "cyberarm", "sensor"]
+sensor-max = 5
+cost = 10000
+avail = 4
+
+[[gear]]
+id = "synthetic-lower-arm"
+category = "cyberlimbs"
+essence = 45
+limb = { place = "arm", extent = "partial" }
+capacity = 5
+takes = ["cyberlimb", "cyberarm", "sensor"]
+sensor-max = 5
+cost = 12000
+avail = 4
+
+[[gear]]
+id = "obvious-hand"
+category = "cyberlimbs"
+essence = 25
+limb = { place = "arm", extent = "end" }
+capacity = 4
+takes = ["cyberlimb", "cyberarm", "sensor"]
+sensor-max = 5
+cost = 5000
+avail = 2
+
+[[gear]]
+id = "synthetic-hand"
+category = "cyberlimbs"
+essence = 25
+limb = { place = "arm", extent = "end" }
+capacity = 2
+takes = ["cyberlimb", "cyberarm", "sensor"]
+sensor-max = 5
+cost = 6000
+avail = 2
+
+[[gear]]
+id = "obvious-full-leg"
+category = "cyberlimbs"
+essence = 100
+limb = { place = "leg", extent = "full" }
+capacity = 20
+takes = ["cyberlimb", "cyberleg", "sensor"]
+sensor-max = 5
+cost = 15000
+avail = 4
+
+[[gear]]
+id = "synthetic-full-leg"
+category = "cyberlimbs"
+essence = 100
+limb = { place = "leg", extent = "full" }
+capacity = 10
+takes = ["cyberlimb", "cyberleg", "sensor"]
+sensor-max = 5
+cost = 20000
+avail = 4
+
+[[gear]]
+id = "obvious-lower-leg"
+category = "cyberlimbs"
+essence = 45
+limb = { place = "leg", extent = "partial" }
+capacity = 12
+takes = ["cyberlimb", "cyberleg", "sensor"]
+sensor-max = 5
+cost = 10000
+avail = 4
+
+[[gear]]
+id = "synthetic-lower-leg"
+category = "cyberlimbs"
+essence = 45
+limb = { place = "leg", extent = "partial" }
+capacity = 6
+takes = ["cyberlimb", "cyberleg", "sensor"]
+sensor-max = 5
+cost = 12000
+avail = 4
+
+[[gear]]
+id = "obvious-foot"
+category = "cyberlimbs"
+essence = 25
+limb = { place = "leg", extent = "end" }
+capacity = 4
+takes = ["cyberlimb", "cyberleg", "sensor"]
+sensor-max = 5
+cost = 5000
+avail = 2
+
+[[gear]]
+id = "synthetic-foot"
+category = "cyberlimbs"
+essence = 25
+limb = { place = "leg", extent = "end" }
+capacity = 2
+takes = ["cyberlimb", "cyberleg", "sensor"]
+sensor-max = 5
+cost = 6000
+avail = 2
+
+[[gear]]
+id = "obvious-torso"
+category = "cyberlimbs"
+essence = 150
+limb = { place = "torso", extent = "full" }
+capacity = 10
+takes = ["cyberlimb", "sensor"]
+sensor-max = 5
+cost = 20000
+avail = 12
+
+[[gear]]
+id = "synthetic-torso"
+category = "cyberlimbs"
+essence = 150
+limb = { place = "torso", extent = "full" }
+capacity = 5
+takes = ["cyberlimb", "sensor"]
+sensor-max = 5
+cost = 25000
+avail = 12
+
+[[gear]]
+id = "obvious-skull"
+category = "cyberlimbs"
+essence = 75
+limb = { place = "skull", extent = "full" }
+capacity = 4
+takes = ["cyberlimb", "sensor"]
+sensor-max = 5
+cost = 10000
+avail = 16
+
+[[gear]]
+id = "synthetic-skull"
+category = "cyberlimbs"
+essence = 75
+limb = { place = "skull", extent = "full" }
+capacity = 2
+takes = ["cyberlimb", "sensor"]
+sensor-max = 5
+cost = 15000
+avail = 16
+
+[[gear]]
+id = "limb-agility"
+category = "cyberlimbs"
+ratings = [1, 3]
+enhances = "agility"
+slots = { per-rating = 1 }
+fits = { kind = "cyberlimb" }
+cost = { per-rating = 6500 }
+avail = { per-rating = 3 }
+legality = "restricted"
+
+[[gear]]
+id = "limb-armor"
+category = "cyberlimbs"
+ratings = [1, 3]
+effects = [{ modify = { stat = "armor", by = { per-level = 1 } } }]
+slots = { per-rating = 1 }
+fits = { kind = "cyberlimb" }
+cost = { per-rating = 3000 }
+avail = { per-rating = 5 }
+
+[[gear]]
+id = "limb-strength"
+category = "cyberlimbs"
+ratings = [1, 3]
+enhances = "strength"
+slots = { per-rating = 1 }
+fits = { kind = "cyberlimb" }
+cost = { per-rating = 6500 }
+avail = { per-rating = 3 }
+legality = "restricted"
+
+[[gear]]
+id = "cyberarm-gyromount"
+category = "cyberlimbs"
+slots = 8
+fits = { kind = "cyberarm" }
+cost = 6000
+avail = 12
+legality = "forbidden"
+
+[[gear]]
+id = "cyber-holster"
+category = "cyberlimbs"
+slots = 5
+fits = { kind = "cyberlimb" }
+cost = 2000
+avail = 8
+legality = "restricted"
+
+[[gear]]
+id = "cyberarm-slide"
+category = "cyberlimbs"
+slots = 3
+fits = { kind = "cyberarm" }
+cost = 3000
+avail = 12
+legality = "restricted"
+
+[[gear]]
+id = "large-smuggling-compartment"
+category = "cyberlimbs"
+slots = 5
+fits = { kind = "cyberlimb" }
+cost = 8000
+avail = 6
+
+[[gear]]
+id = "hydraulic-jacks"
+category = "cyberlimbs"
+ratings = [1, 6]
+both-legs = true
+features = ["longer-jumps"]
+effects = [{ limit = { pool = { skill = "gymnastics" }, by = { per-level = 1 }, when = "jumping-or-sprinting" } }, { limit = { pool = { skill = "running" }, by = { per-level = 1 }, when = "jumping-or-sprinting" } }, { dice = { by = 1, when = "jumping-sprinting-or-lifting-wifi" } }]
+slots = { per-rating = 1 }
+fits = { kind = "cyberleg" }
+cost = { per-rating = 2500 }
+avail = 9
 
 [[gear]]
 id = "adrenaline-pump"

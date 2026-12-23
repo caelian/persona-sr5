@@ -137,7 +137,13 @@ fn base_text(base: &Base) -> String {
     match base {
         Base::Sum(parts) => sum_text(parts),
         Base::Limit(parts) => format!("(2 × {}) / 3, rounded up", sum_text(parts)),
-        Base::Monitor(part) => format!("8 + {} / 2, rounded up", sum_text(&[*part])),
+        Base::Monitor(part, limbs) => {
+            let own = format!("8 + {} / 2, rounded up", sum_text(&[*part]));
+            match limbs {
+                0 => own,
+                n => format!("{own}, + Cyberlimbs {n}"),
+            }
+        }
     }
 }
 

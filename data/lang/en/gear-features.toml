@@ -126,6 +126,10 @@ source = { book = "sr5", page = 453 }
 name = "Physical damage of 2 boxes or more is 1 lower"
 source = { book = "sr5", page = 459 }
 
+[longer-jumps]
+name = "Jump distance +20 %, height of a fall -2 m per Rating"
+source = { book = "sr5", page = 457 }
+
 [spare-parts]
 name = "Standard spare parts"
 source = { book = "sr5", page = 443 }

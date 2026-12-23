@@ -1,3 +1,4 @@
+use super::limbs::CUSTOMIZING_COST;
 use super::*;
 use crate::rules::{Fits, Gear, GearChoice, Legality};
 
@@ -53,6 +54,7 @@ impl GearPick {
             let gear = self.gear(rules);
             gear.map_or(0, |g| g.cost_at(self.rating))
         });
+        let own = own.saturating_add(self.customizing(rules) * CUSTOMIZING_COST);
         let own = self.own_grade(rules).price(own);
         total(self.with.iter().map(|p| p.in_grade(self.grade).cost(rules)))
             .saturating_add(own)
@@ -66,7 +68,7 @@ impl GearPick {
             Availability {
                 number: pick
                     .own_grade(rules)
-                    .avail(gear.map_or(0, |g| g.avail_at(pick.rating))),
+                    .avail(gear.map_or(0, |g| g.avail_at(pick.rating)) + pick.customizing(rules)),
                 legality: gear.and_then(|g| g.legality),
             }
         };
@@ -162,6 +164,13 @@ impl GearPick {
                 problems.push(format!("needs one {kind:?}").to_lowercase());
             }
         }
+        problems.extend(self.limb_problems(gear));
+        for (i, part) in self.with.iter().enumerate() {
+            let twice = part.quantity > 1 || self.with[..i].iter().any(|p| p.id == part.id);
+            if twice && part.gear(rules).is_some_and(Gear::goes_in_once) {
+                problems.push(format!("only one `{}` goes in", part.id));
+            }
+        }
         if self.stowed && !gear.has_switch() {
             problems.push("is not worn".to_owned());
         }
@@ -251,7 +260,10 @@ impl Character {
             .max_by_key(|p| p.armor(rules));
         on().filter(|p| p.armor(rules).is_none() || best.is_some_and(|b| std::ptr::eq(b, *p)))
             .flat_map(|p| p.worn(rules, None))
-            .filter(|(p, _)| p.gear(rules).is_some())
+            .filter(|(p, _)| {
+                p.gear(rules)
+                    .is_some_and(|g| !g.both_legs || self.jacks_count(rules, p))
+            })
             .collect()
     }
 
@@ -312,6 +324,7 @@ impl Character {
             }
         }
         self.implant_report(rules, report);
+        self.limb_report(rules, report);
         let (spent, budget) = (self.nuyen_spent(rules), self.nuyen(rules));
         let carry = rules.creation.nuyen_carry_over_max;
         if spent > budget {

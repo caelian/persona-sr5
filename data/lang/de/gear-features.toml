@@ -126,6 +126,10 @@ source = { book = "sr5-de", page = 458 }
 name = "Körperlicher Schaden ab 2 Kästchen ist um 1 geringer"
 source = { book = "sr5-de", page = 466 }
 
+[longer-jumps]
+name = "Sprungdistanz +20 %, Fallhöhe -2 m pro Stufe"
+source = { book = "sr5-de", page = 462 }
+
 [spare-parts]
 name = "Standard-Ersatzteile"
 source = { book = "sr5-de", page = 447 }

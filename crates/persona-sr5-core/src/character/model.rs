@@ -411,6 +411,12 @@ pub struct GearPick {
     /// What was paid, for an item of any price; absent = its lowest.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub price: Option<u32>,
+    /// A cyberlimb's Strength before enhancements, customized above the usual 3.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub strength: Option<u8>,
+    /// A cyberlimb's Agility before enhancements, customized above the usual 3.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub agility: Option<u8>,
     /// Of an implant and all its parts.
     #[serde(default, skip_serializing_if = "is_standard")]
     pub grade: Grade,

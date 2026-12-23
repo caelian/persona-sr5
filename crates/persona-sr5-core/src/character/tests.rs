@@ -8,6 +8,7 @@ mod essence;
 mod gear;
 mod implants;
 mod karma;
+mod limbs;
 mod model;
 mod pools;
 

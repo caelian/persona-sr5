@@ -3,7 +3,10 @@ use crate::rules::Gear;
 
 /// What implants in one body do to each other.
 impl Character {
-    fn implants<'a>(&'a self, rules: &'a Rules) -> impl Iterator<Item = (&'a GearPick, &'a Gear)> {
+    pub(super) fn implants<'a>(
+        &'a self,
+        rules: &'a Rules,
+    ) -> impl Iterator<Item = (&'a GearPick, &'a Gear)> {
         let picks = self.gear.iter();
         picks.filter_map(|p| Some((p, p.gear(rules).filter(|g| g.is_implant())?)))
     }
@@ -20,7 +23,7 @@ impl Character {
     /// Implants of which one goes in twice, or beside what leaves no place for it.
     pub(super) fn implant_problems(&self, rules: &Rules) -> Vec<String> {
         let implants: Vec<_> = self.implants(rules).collect();
-        let mut problems = Vec::new();
+        let mut problems = self.limb_place_problems(rules);
         for (i, &(pick, gear)) in implants.iter().enumerate() {
             let (id, before) = (&pick.id, &implants[..i]);
             if pick.quantity > 1 && gear.goes_in_once()

@@ -203,6 +203,12 @@ id = "jumped-in"
 id = "jumping"
 
 [[condition]]
+id = "jumping-or-sprinting"
+
+[[condition]]
+id = "jumping-sprinting-or-lifting-wifi"
+
+[[condition]]
 id = "juryrigging"
 
 [[condition]]

@@ -266,6 +266,14 @@ source = { book = "sr5-de", page = 457 }
 name = "Akrobatikproben beim Springen (Leichter Körper außerdem: Geschicklichkeit + Stufe für die Sprungdistanz, Fallhöhe - Stufe in Metern)"
 source = { book = "sr5-de", page = 310 }
 
+[jumping-or-sprinting]
+name = "Springen oder Sprinten"
+source = { book = "sr5-de", page = 462 }
+
+[jumping-sprinting-or-lifting-wifi]
+name = "Springen, Sprinten oder Heben aus den Beinen, WiFi an"
+source = { book = "sr5-de", page = 462 }
+
 [juryrigging]
 name = "Geräte manipulieren"
 source = { book = "sr5-de", page = 86 }

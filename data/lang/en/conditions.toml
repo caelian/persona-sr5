@@ -266,6 +266,14 @@ source = { book = "sr5", page = 452 }
 name = "Gymnastics tests to jump (Light Body also: Agility + level for jump distance, fall height - level in meters)"
 source = { book = "sr5", page = 310 }
 
+[jumping-or-sprinting]
+name = "Jumping or sprinting"
+source = { book = "sr5", page = 457 }
+
+[jumping-sprinting-or-lifting-wifi]
+name = "Jumping, sprinting or lifting with the legs, WiFi on"
+source = { book = "sr5", page = 457 }
+
 [juryrigging]
 name = "Juryrigging gear"
 source = { book = "sr5", page = 75 }

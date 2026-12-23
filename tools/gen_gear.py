@@ -8,9 +8,8 @@
 # chameleon suit EN 10R, 1,700; chemical seal EN 6,000; chemical protection EN table on
 # p.409 against contact only, but its text and GRW p.410 against inhalation too.
 # skilljack EN Essence Rating x 0.1, Rating x 20,000.
-# Not here yet: autosofts (drones), skillsofts (skilljack), the Capacity that
-# head- and bodyware take in a cyberlimb, what a smartlink does and unarmed damage (weapons),
-# the lifestyle costs of the suprathyroid gland and the symbiotes.
+# Not here yet: autosofts (drones), skillsofts (skilljack), what a smartlink and a gyromount do
+# and unarmed damage (weapons), the lifestyle costs of the suprathyroid gland and the symbiotes.
 # muscle toner / augmentation: EN with nothing else that raises the attribute, DE not with muscle
 # replacement only. skillwires: DE erratum availability Rating x 3, both our books print x 4.
 import sys, pathlib
@@ -73,6 +72,8 @@ OTHER = [
     # Any damage of 2 boxes or more to the Physical monitor.
     ("less-physical-damage", ("Physical damage of 2 boxes or more is 1 lower", 459),
      ("Körperlicher Schaden ab 2 Kästchen ist um 1 geringer", 466)),
+    ("longer-jumps", ("Jump distance +20 %, height of a fall -2 m per Rating", 457),
+     ("Sprungdistanz +20 %, Fallhöhe -2 m pro Stufe", 462)),
     ("spare-parts", ("Standard spare parts", 443), ("Standard-Ersatzteile", 447)),
 ]
 FEATURES = COMMLINK + DECK + OTHER
@@ -486,15 +487,21 @@ def effects(*entries):
 def built_around(kind):
     return f"around = {q(kind)}"
 
+def modification(kind, slots):
+    """Of an implant that is also sold as a part."""
+    return [f"slots = {slots}", fits(kind), "sold-alone = true"]
+
 PERCEPTION, VEHICLE = 'skill = "perception"', 'category = "vehicle"'
 SIM = 'includes = ["sim-module"]'
 for id, en, de, essence, avail, legality, cost, extra in [
-    ("kink-bomb", "Cortex bomb, kink", "Cortexbombe, Spleenbombe", 0, 12, F, 10000, []),
-    ("microbomb", "Cortex bomb, microbomb", "Cortexbombe, Mikrobombe", 0, 16, F, 25000, []),
-    ("area-bomb", "Cortex bomb, area bomb", "Cortexbombe, Flächenbombe", 0, 20, F, 40000, []),
+    ("kink-bomb", "Cortex bomb, kink", "Cortexbombe, Spleenbombe", 0, 12, F, 10000, modification("cyberlimb", 1)),
+    ("microbomb", "Cortex bomb, microbomb", "Cortexbombe, Mikrobombe", 0, 16, F, 25000, modification("cyberlimb", 2)),
+    ("area-bomb", "Cortex bomb, area bomb", "Cortexbombe, Flächenbombe", 0, 20, F, 40000, modification("cyberlimb", 3)),
     # The deck and the commlink are bought as their parts, at their own price and availability.
-    ("implanted-cyberdeck", "Cyberdeck", "Cyberdeck", 40, 5, R, 5000, [built_around("cyberdeck")]),
-    ("implanted-commlink", "Commlink", "Kommlink", 20, 0, None, 2000, [built_around("commlink"), SIM]),
+    ("implanted-cyberdeck", "Cyberdeck", "Cyberdeck", 40, 5, R, 5000,
+     [built_around("cyberdeck"), *modification("cyberlimb", 4)]),
+    ("implanted-commlink", "Commlink", "Kommlink", 20, 0, None, 2000,
+     [built_around("commlink"), SIM, *modification("cyberlimb", 2)]),
     ("datajack", "Datajack", "Datenbuchse", 10, 2, None, 1000,
      [feature("retractable-data-cable", "data-storage", "noise-reduction-1")]),
     ("olfactory-booster", "Olfactory booster", "Geruchsbooster", 20, per(3), None, per(4000),
@@ -510,7 +517,8 @@ for id, en, de, essence, avail, legality, cost, extra in [
     ("implanted-simrig", "Simrig", "Simrig", 20, 12, R, 4000, []),
     ("skilljack", "Skilljack", "Talentbuchse", 10, per(2), None, per(1000), [RATED]),
     ("tooth-compartment", "Tooth compartment", "Zahnbehälter", 0, 8, None, 800, []),
-    ("ultrasound-sensor", "Ultrasound sensor", "Ultraschallsensor", 25, 10, None, per(12000), [RATED]),
+    ("ultrasound-sensor", "Ultrasound sensor", "Ultraschallsensor", 25, 10, None, per(12000),
+     [RATED, *modification("cyberlimb", 2)]),
     ("voice-modulator", "Voice modulator", "Stimmenmodulator", 20, per(3), F, per(5000),
      [RATED, effects(dice('skill = "impersonation"', BY_RATING))]),
 ]:
@@ -522,9 +530,6 @@ def organ(id, en, de, page, category, costs, *extra):
     """Replaces the natural eyes or ears; its parts use Capacity instead of Essence."""
     implant(id, en, de, page, category, [20, 30, 40, 50], costs, [3, 6, 9, 12],
             extra=["ratings = [1, 4]", "capacity = { per-rating = 4 }", f"takes = [{q(category)}]", *extra])
-
-def modification(category, slots):
-    return [f"slots = {slots}", fits(category), "sold-alone = true"]
 
 EYES = (453, 458)
 organ("cybereyes", "Cybereyes", "Cyberaugen", EYES, "eyeware", [4000, 6000, 10000, 14000],
@@ -594,20 +599,64 @@ for by, (id, en, de, essence, avail, cost) in enumerate(LACINGS, 1):
 for id, en, de, essence, avail, legality, cost, extra in [
     ("dermal-plating", "Dermal plating", "Dermalpanzerung", per(50), per(4), R, per(3000),
      [RATED, SKIN, effects(ARMOR)]),
-    ("fingertip-compartment", "Fingertip compartment", "Fingerkuppenbehälter", 10, 4, None, 3000, []),
-    ("implanted-grapple-gun", "Grapple gun", "Enterhakenkanone", 50, 8, None, 5000, []),
+    ("fingertip-compartment", "Fingertip compartment", "Fingerkuppenbehälter", 10, 4, None, 3000,
+     modification("cyberlimb", 1)),
+    ("implanted-grapple-gun", "Grapple gun", "Enterhakenkanone", 50, 8, None, 5000,
+     modification("cyberlimb", 4)),
     ("internal-air-tank", "Internal air tank", "Interner Lufttank", 25, per(1), None, per(4500),
-     [rated(3), feature("breathing-air")]),
+     [rated(3), feature("breathing-air"), *modification("cyberlimb", 3)]),
     ("muscle-replacement", "Muscle replacement", "Kunstmuskeln", per(100), per(5), R, per(25000),
      [rated(4), effects(*augments(BY_RATING, "strength", "agility"))]),
     ("reaction-enhancers", "Reaction enhancers", "Reaktionsverbesserung", per(30), per(5), R, per(13000),
      [rated(3), effects(*augments(BY_RATING, "reaction"))]),
     ("skillwires", "Skillwires", "Talentleitungen", per(10), per(3), None, per(20000), [RATED]),
-    ("smuggling-compartment", "Smuggling compartment", "Schmuggelbehälter", 20, 6, None, 7500, []),
+    ("smuggling-compartment", "Smuggling compartment", "Schmuggelbehälter", 20, 6, None, 7500,
+     modification("cyberlimb", 2)),
     ("wired-reflexes", "Wired reflexes", "Reflexbooster", [200, 300, 500], [8, 12, 20], R, [39000, 149000, 217000],
      [rated(3), SOLE, 'uncapped-with = "reaction-enhancers"', effects(*FASTER)]),
 ]:
     implant(id, en, de, BODY, "bodyware", essence, cost, avail, legality, extra)
+
+# Core p.455-457 / GRW p.461-463. Strength and Agility 3, raised when it is made (`strength`,
+# `agility` of the pick) and by the enhancements. "Hand/foot" is one row of the table, but a hand
+# is on an arm and a foot on a leg. "Cyberarm" and "cyberleg" mean any part of one; torso and
+# skull give a box each (rulings, user 2026-12-23). Sensors: Core p.446 / GRW p.450.
+for id, (en, de), place, extent, essence, capacity, avail, cost in [
+    ("full-arm", ("Full arm", "Ganzer Arm"), "arm", "full", 100, (15, 8), 4, (15000, 20000)),
+    ("lower-arm", ("Lower arm", "Unterarm"), "arm", "partial", 45, (10, 5), 4, (10000, 12000)),
+    ("hand", ("Hand", "Hand"), "arm", "end", 25, (4, 2), 2, (5000, 6000)),
+    ("full-leg", ("Full leg", "Ganzes Bein"), "leg", "full", 100, (20, 10), 4, (15000, 20000)),
+    ("lower-leg", ("Lower leg", "Unterschenkel"), "leg", "partial", 45, (12, 6), 4, (10000, 12000)),
+    ("foot", ("Foot", "Fuß"), "leg", "end", 25, (4, 2), 2, (5000, 6000)),
+    ("torso", ("Torso", "Torso"), "torso", "full", 150, (10, 5), 12, (20000, 25000)),
+    ("skull", ("Skull", "Schädel"), "skull", "full", 75, (4, 2), 16, (10000, 15000)),
+]:
+    kinds = ["cyberlimb", *(["cyber" + place] if place in ("arm", "leg") else [])]
+    for look, en_look, de_look, room, price in zip(
+            ("obvious", "synthetic"), ("obvious", "synthetic"), ("offensichtlich", "synthetisch"), capacity, cost):
+        implant(f"{look}-{id}", f"{en}, {en_look}", f"{de}, {de_look}", (457, 462), "cyberlimbs", essence, price, avail,
+                extra=[f"limb = {{ place = {q(place)}, extent = {q(extent)} }}", f"capacity = {room}", *holds(5, *kinds)])
+for id, en, de, avail, legality, cost, extra in [
+    ("agility", "agility", "Geschicklichkeit", per(3), R, per(6500), 'enhances = "agility"'),
+    ("armor", "armor", "Panzerung", per(5), None, per(3000), effects(ARMOR)),
+    ("strength", "strength", "Stärke", per(3), R, per(6500), 'enhances = "strength"'),
+]:
+    g("limb-" + id, ("Cyberlimb enhancement, " + en, 457), ("Cybergliedverstärkung, " + de, 463), "cyberlimbs",
+      cost, avail, legality, extra=[rated(3), extra, f"slots = {BY_SLOTS}", fits("cyberlimb")])
+for id, en, de, kind, slots, avail, legality, cost, extra in [
+    ("cyberarm-gyromount", "Cyberarm gyromount", "Cyberarm-Gyrostabilisator", "cyberarm", 8, 12, F, 6000, []),
+    ("cyber-holster", "Cyber holster", "Cyberholster", "cyberlimb", 5, 8, R, 2000, []),
+    ("cyberarm-slide", "Cyberarm slide", "Cyber-Springarm", "cyberarm", 3, 12, R, 3000, []),
+    ("large-smuggling-compartment", "Large smuggling compartment", "Großer Schmuggelbehälter", "cyberlimb",
+     5, 6, None, 8000, []),
+    ("hydraulic-jacks", "Hydraulic jacks", "Sprunghydraulik", "cyberleg", BY_SLOTS, 9, None, per(2500),
+     [RATED, "both-legs = true", feature("longer-jumps"),
+      effects(dice('skill = "gymnastics"', BY_RATING, "jumping-or-sprinting", "limit"),
+              dice('skill = "running"', BY_RATING, "jumping-or-sprinting", "limit"),
+              dice(None, 1, "jumping-sprinting-or-lifting-wifi"))]),
+]:
+    g(id, (en, 457), (de, 463), "cyberlimbs", cost, avail, legality,
+      extra=[*extra, f"slots = {slots}", fits(kind)])
 
 # Core p.459-461 / GRW p.464-466.
 def helps(when, *skills):
@@ -689,7 +738,7 @@ for i, (id, en, de, toml) in enumerate(G):
     if others:
         G[i] = (id, en, de, toml.replace("\ncost = ", f"\nconflicts = [{', '.join(map(q, others))}]\ncost = ", 1))
 
-assert len({x[0] for x in G}) == len(G) == 231, len(G)
+assert len({x[0] for x in G}) == len(G) == 255, len(G)
 
 HEAD = """# Gear (Core p.243-246, p.267, p.436-446, p.448-449, p.451-461 / GRW p.241-243, p.439-450, p.453,
 # p.455-466).
@@ -703,13 +752,16 @@ HEAD = """# Gear (Core p.243-246, p.267, p.436-446, p.448-449, p.451-461 / GRW p
 # `worn`: put on and taken off for what its parts do.
 # `sensor-max`: the highest Rating of a sensor in it. `host-rated`: always at the Rating of
 # what it goes into. `essence`: what an implant costs as Standard, in hundredths of a point; as a
-# part of cybereyes or cyberears it uses `slots` instead. `around`: the one part it has to have.
+# part of cybereyes, cyberears or a cyberlimb it uses `slots` instead. `around`: the one part it
+# has to have.
 # The commlink or deck in an implant keeps its price at any grade (ruling, user 2026-12-23).
 # `replaces`: the natural abilities (granted qualities) lost to it. `excludes`: never in the same
 # body. `conflicts`: both may be in, but only one works (ruling, user 2026-12-23), so they can
 # be switched off. `on-demand`: switched on for a while only. `sole-boost`: raises Reaction or
 # Initiative only without an adept power doing so. `uncapped-with`: the two together may add
-# more than +4 to an attribute."""
+# more than +4 to an attribute. `limb`: where a cyberlimb goes and how much of it there is;
+# `enhances`: the attribute of its limb the Rating adds to. `both-legs`: works only with one of
+# the same Rating in the other leg."""
 write("data/gear.toml", "\n\n".join([HEAD] + [x[3] for x in G]) + "\n")
 write("data/lang/en/gear.toml", texts(G, 1, "sr5", {"fake-license": LICENSES}))
 write("data/lang/de/gear.toml", texts(G, 2, "sr5-de", {"fake-license": LICENSES}))

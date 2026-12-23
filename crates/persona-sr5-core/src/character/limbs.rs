@@ -1,0 +1,126 @@
+use super::*;
+use crate::rules::{Gear, Limb, LimbPlace};
+
+/// Strength and Agility of a cyberlimb as it is sold (Core p.456, GRW p.462).
+pub const LIMB_ATTRIBUTE: u8 = 3;
+
+/// Nuyen for each point above that; it also adds 1 to the availability.
+pub(super) const CUSTOMIZING_COST: u32 = 5000;
+
+impl GearPick {
+    fn customized(&self) -> [(&'static str, Attribute, Option<u8>); 2] {
+        [
+            ("strength", Attribute::Strength, self.strength),
+            ("agility", Attribute::Agility, self.agility),
+        ]
+    }
+
+    /// The points a cyberlimb is customized by, Strength and Agility together.
+    pub(super) fn customizing(&self, rules: &Rules) -> u32 {
+        if self.gear(rules).is_none_or(|g| g.limb.is_none()) {
+            return 0;
+        }
+        let points = |n: u8| u32::from(n.saturating_sub(LIMB_ATTRIBUTE));
+        let values = self.customized().into_iter().filter_map(|(.., n)| n);
+        values.map(points).sum()
+    }
+
+    /// The limb's own Strength or Agility, enhancements included. The usual +4 is no limit
+    /// to it (GRW p.461).
+    pub fn limb_attribute(&self, rules: &Rules, attribute: Attribute) -> Option<u8> {
+        self.gear(rules)?.limb?;
+        let mut values = self.customized().into_iter();
+        let (.., own) = values.find(|(_, a, _)| *a == attribute)?;
+        let enhances = |p: &&GearPick| p.gear(rules).is_some_and(|g| g.enhances == Some(attribute));
+        let enhancement = self.with.iter().find(enhances).and_then(|p| p.rating);
+        let own = own.unwrap_or(LIMB_ATTRIBUTE);
+        Some(own.saturating_add(enhancement.unwrap_or(0)))
+    }
+
+    pub(super) fn limb_problems(&self, gear: &Gear) -> Vec<String> {
+        let mut problems = Vec::new();
+        for (name, _, value) in self.customized() {
+            match value {
+                Some(_) if gear.limb.is_none() => problems.push(format!("takes no {name}")),
+                Some(n) if n <= LIMB_ATTRIBUTE => {
+                    problems.push(format!("needs no {name} up to {LIMB_ATTRIBUTE}"));
+                }
+                _ => {}
+            }
+        }
+        problems
+    }
+}
+
+/// Cyberlimbs, Core p.455-457, GRW p.461-463.
+impl Character {
+    pub fn limbs<'a>(&'a self, rules: &'a Rules) -> impl Iterator<Item = (&'a GearPick, Limb)> {
+        self.implants(rules).filter_map(|(p, g)| Some((p, g.limb?)))
+    }
+
+    /// The place of the limb when there is none left for it: a hand and a lower arm are
+    /// never on the same arm.
+    pub fn no_place_for(&self, rules: &Rules, pick: &GearPick) -> Option<LimbPlace> {
+        let place = pick.gear(rules)?.limb?.place;
+        let taken = self.limbs(rules).filter(|(_, l)| l.place == place);
+        (taken.count() >= place.count()).then_some(place)
+    }
+
+    pub(super) fn limb_place_problems(&self, rules: &Rules) -> Vec<String> {
+        let mut problems = Vec::new();
+        for place in LimbPlace::ALL {
+            let limbs = self.limbs(rules).filter(|(_, l)| l.place == place);
+            for (pick, _) in limbs.skip(place.count()) {
+                let problem = format!("gear `{}`: no {} left to replace", pick.id, place.name());
+                problems.push(problem);
+            }
+        }
+        // Each has its own parts.
+        for (pick, _) in self.limbs(rules).filter(|(p, _)| p.quantity > 1) {
+            problems.push(format!("gear `{}`: one entry for each limb", pick.id));
+        }
+        problems
+    }
+
+    /// The Physical boxes they give together: half ones add up, and what is left of one is
+    /// rounded up like everything without a rule of its own (Core p.48, GRW p.50;
+    /// ruling, user 2026-12-23).
+    pub(super) fn limb_boxes(&self, rules: &Rules) -> i32 {
+        let limbs = self.limbs(rules).filter(|(p, _)| self.in_use(p));
+        let halves: i32 = limbs.map(|(_, l)| l.extent.half_boxes()).sum();
+        (halves + 1) / 2
+    }
+
+    /// What works only in both legs, with the Rating the two have in common.
+    fn jacks(&self, rules: &Rules) -> (Vec<&GearPick>, bool) {
+        let parts = self.gear.iter().flat_map(|p| &p.with);
+        let both = |p: &&GearPick| p.gear(rules).is_some_and(|g| g.both_legs);
+        let jacks: Vec<_> = parts.filter(both).collect();
+        let work = matches!(jacks[..], [a, b] if a.rating == b.rating);
+        (jacks, work)
+    }
+
+    /// Whether the part is the one of the working pair that stands for both.
+    pub(super) fn jacks_count(&self, rules: &Rules, pick: &GearPick) -> bool {
+        let (jacks, work) = self.jacks(rules);
+        work && std::ptr::eq(jacks[0], pick)
+    }
+
+    pub(super) fn limb_report(&self, rules: &Rules, report: &mut CreationReport) {
+        for (pick, _) in self.limbs(rules) {
+            for (name, attribute, value) in pick.customized() {
+                let max = self.attribute_max(rules, attribute).unwrap_or(0);
+                if let Some(value) = value.filter(|n| *n > max) {
+                    let problem = format!("gear `{}`: {name} {value}, at most {max}", pick.id);
+                    report.errors.push(problem);
+                }
+            }
+        }
+        if let (jacks, false) = self.jacks(rules)
+            && let Some(jack) = jacks.first()
+        {
+            let problem = format!("gear `{}`: needs the same rating in both legs", jack.id);
+            report.errors.push(problem);
+        }
+    }
+}

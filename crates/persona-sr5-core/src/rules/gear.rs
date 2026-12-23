@@ -1,5 +1,6 @@
 use super::{
-    AttributeKind, AttributeRef, Effect, LimitRef, PoolTarget, Skill, Stat, chooses_skill,
+    Attribute, AttributeKind, AttributeRef, Effect, LimitRef, PoolTarget, Skill, Stat,
+    chooses_skill,
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -67,6 +68,13 @@ pub struct Gear {
     /// Of an implant, as Standard and in hundredths of a point; not paid for as a part,
     /// which uses its `slots` instead.
     pub essence: Option<Formula>,
+    /// What a cyberlimb replaces.
+    pub limb: Option<Limb>,
+    /// The attribute of its limb that the Rating adds to.
+    pub enhances: Option<Attribute>,
+    /// Works only with one of the same Rating in the other leg.
+    #[serde(default)]
+    pub both_legs: bool,
     /// The one part of the kind it has to have.
     pub around: Option<PartKind>,
     /// Granted qualities lost while it is in, e.g. natural vision.
@@ -142,6 +150,7 @@ impl Gear {
                     | GearCategory::Eyeware
                     | GearCategory::Earware
                     | GearCategory::Bodyware
+                    | GearCategory::Cyberlimbs
             )
     }
 
@@ -152,8 +161,8 @@ impl Gear {
         )
     }
 
-    /// Whether a second one, for the same skill if it has one, does nothing: what always
-    /// helps would otherwise add up.
+    /// Whether a second one in the same body or limb, for the same skill if it has one, does
+    /// nothing: what always helps would otherwise add up.
     pub fn goes_in_once(&self) -> bool {
         let always = |e: &Effect| match e {
             Effect::Dice { when, .. }
@@ -161,7 +170,10 @@ impl Gear {
             | Effect::Threshold { when, .. } => when.is_none(),
             _ => true,
         };
-        self.is_organ() || self.is_implant() && self.effects.iter().any(always)
+        self.is_organ()
+            || self.enhances.is_some()
+            || self.both_legs
+            || self.is_implant() && self.effects.iter().any(always)
     }
 
     /// Whether a purchase names a skill.
@@ -180,7 +192,8 @@ impl Gear {
 
     /// Whether it replaces the natural eyes or ears, so that what modifies them goes into it.
     pub fn is_organ(&self) -> bool {
-        self.is_implant() && self.capacity.is_some()
+        matches!(self.category, GearCategory::Eyeware | GearCategory::Earware)
+            && self.capacity.is_some()
     }
 
     pub fn device_rating_at(&self, rating: Option<u8>) -> Option<u8> {
@@ -296,6 +309,17 @@ impl Gear {
         // A part that is not sold alone never costs Essence.
         if self.essence.is_some() != (self.is_implant() && self.sold_alone()) {
             problems.push("`essence` goes with an implant sold alone".to_owned());
+        }
+        let limb = self.category == GearCategory::Cyberlimbs && self.fits.is_none();
+        if self.limb.is_some() != limb {
+            problems.push("`limb` goes with a cyberlimb that is no part".to_owned());
+        }
+        let of_a_limb = matches!(
+            self.enhances,
+            None | Some(Attribute::Strength | Attribute::Agility)
+        );
+        if !of_a_limb || self.enhances.is_some() && self.ratings.is_none() {
+            problems.push("`enhances` is `strength` or `agility` and needs `ratings`".to_owned());
         }
         if self.worn && self.fits.is_some() {
             problems.push("`worn` is for what is no part".to_owned());
@@ -420,6 +444,65 @@ impl Grade {
     }
 }
 
+/// Core p.455-457, GRW p.461-463.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Limb {
+    pub place: LimbPlace,
+    pub extent: LimbExtent,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum LimbPlace {
+    Arm,
+    Leg,
+    Torso,
+    Skull,
+}
+
+impl LimbPlace {
+    pub const ALL: [LimbPlace; 4] = [Self::Arm, Self::Leg, Self::Torso, Self::Skull];
+
+    /// How many of them a body has.
+    pub fn count(self) -> usize {
+        match self {
+            LimbPlace::Arm | LimbPlace::Leg => 2,
+            LimbPlace::Torso | LimbPlace::Skull => 1,
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            LimbPlace::Arm => "arm",
+            LimbPlace::Leg => "leg",
+            LimbPlace::Torso => "torso",
+            LimbPlace::Skull => "skull",
+        }
+    }
+}
+
+/// How much of the place it replaces.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum LimbExtent {
+    Full,
+    Partial,
+    /// A hand or foot.
+    End,
+}
+
+impl LimbExtent {
+    /// What it adds to the Physical monitor, in half boxes.
+    pub fn half_boxes(self) -> i32 {
+        match self {
+            LimbExtent::Full => 2,
+            LimbExtent::Partial => 1,
+            LimbExtent::End => 0,
+        }
+    }
+}
+
 /// In the order the character's gear is listed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -445,6 +528,7 @@ pub enum GearCategory {
     Eyeware,
     Earware,
     Bodyware,
+    Cyberlimbs,
     Bioware,
     CulturedBioware,
 }
@@ -498,4 +582,8 @@ pub enum PartKind {
     Cyberdeck,
     Eyeware,
     Earware,
+    /// What goes into any cyberlimb.
+    Cyberlimb,
+    Cyberarm,
+    Cyberleg,
 }

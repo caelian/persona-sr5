@@ -12,6 +12,8 @@ pub fn new_pick(gear: &Gear) -> GearPick {
         skill: None,
         detail: None,
         price: None,
+        strength: None,
+        agility: None,
         grade: Grade::Standard,
         stowed: false,
         with: Vec::new(),
@@ -69,6 +71,9 @@ pub fn misfit(rules: &Rules, host: &GearPick, gear: &Gear, rating: Option<u8>) -
     if let Some(room) = room(rules, host).filter(|room| slots > *room) {
         return Some(format!("Needs {slots} Capacity, {room} left"));
     }
+    if gear.goes_in_once() && host.with.iter().any(|p| p.id == gear.id) {
+        return Some("Only one goes in".into());
+    }
     let missing = |id: &&String| host.with.iter().all(|p| p.id != **id);
     if let Some(needs) = gear.needs.as_ref().filter(missing) {
         return Some(format!("Needs {}", display_name(rules, "gear", needs)));
@@ -84,6 +89,9 @@ pub fn barred(rules: &Rules, character: &Character, pick: &GearPick) -> Option<S
             true => "Only one goes in".into(),
             false => format!("No place beside {}", gear_label(rules, other)),
         });
+    }
+    if let Some(place) = character.no_place_for(rules, pick) {
+        return Some(format!("No {} left to replace", place.name()));
     }
     let bioware = pick.gear(rules).is_some_and(Gear::is_bioware);
     let quality = character.rejects_bioware(rules).filter(|_| bioware)?;

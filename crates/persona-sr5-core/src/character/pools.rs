@@ -415,11 +415,15 @@ impl Character {
         self.value(rules, base.into(), dice, &[Stat::InitiativeDice])
     }
 
-    /// The Physical monitor from Body, the Stun monitor from Willpower.
+    /// The Physical monitor from Body and the cyberlimbs, the Stun monitor from Willpower.
     pub fn monitor<'a>(&'a self, rules: &'a Rules, attribute: Attribute) -> Value<'a> {
         let stats = [Stat::ConditionMonitors];
+        let limbs = match attribute {
+            Attribute::Body => self.limb_boxes(rules),
+            _ => 0,
+        };
         Value {
-            base: Base::Monitor(self.part(rules, attribute)),
+            base: Base::Monitor(self.part(rules, attribute), limbs),
             ..self.value(rules, Vec::new(), BonusKind::Boxes, &stats)
         }
     }
@@ -723,8 +727,8 @@ pub enum Base {
     Sum(Vec<(BasePart, i32)>),
     /// A third of the sum, rounded up, the first counted twice.
     Limit([(BasePart, i32); 3]),
-    /// 8 and half of it, rounded up.
-    Monitor((BasePart, i32)),
+    /// 8 and half of it, rounded up, and the boxes for cyberlimbs.
+    Monitor((BasePart, i32), i32),
 }
 
 impl Base {
@@ -732,7 +736,7 @@ impl Base {
         match self {
             Base::Sum(parts) => parts.iter().map(|(_, n)| n).sum(),
             Base::Limit([(_, twice), (_, b), (_, c)]) => (2 * twice + b + c + 2) / 3,
-            Base::Monitor((_, n)) => 8 + (n + 1) / 2,
+            Base::Monitor((_, n), limbs) => 8 + (n + 1) / 2 + limbs,
         }
     }
 }

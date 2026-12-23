@@ -23,6 +23,7 @@ mod essence;
 mod gear;
 mod implants;
 mod karma;
+mod limbs;
 mod magic;
 mod model;
 mod pools;
@@ -32,6 +33,7 @@ pub use creation::*;
 pub use essence::{ESSENCE_MAX, Essence};
 pub use gear::{Availability, WornArmor};
 pub use karma::*;
+pub use limbs::LIMB_ATTRIBUTE;
 pub use model::*;
 pub use pools::*;
 

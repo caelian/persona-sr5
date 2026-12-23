@@ -97,4 +97,7 @@ id = "built-in-camera"
 id = "less-physical-damage"
 
 [[gear-feature]]
+id = "longer-jumps"
+
+[[gear-feature]]
 id = "spare-parts"

@@ -2,7 +2,7 @@ use super::*;
 
 use persona_sr5_core::edit::gear::*;
 
-const CATEGORIES: [(GearCategory, &str); 23] = [
+const CATEGORIES: [(GearCategory, &str); 24] = [
     (GearCategory::Clothing, "Clothing"),
     (GearCategory::Armor, "Armor"),
     (GearCategory::HelmetsAndShields, "Helmets and shields"),
@@ -24,6 +24,7 @@ const CATEGORIES: [(GearCategory, &str); 23] = [
     (GearCategory::Eyeware, "Eyeware"),
     (GearCategory::Earware, "Earware"),
     (GearCategory::Bodyware, "Bodyware"),
+    (GearCategory::Cyberlimbs, "Cyberlimbs"),
     (GearCategory::Bioware, "Bioware"),
     (GearCategory::CulturedBioware, "Cultured bioware"),
 ];
@@ -68,6 +69,7 @@ impl GearArea {
             | GearCategory::Eyeware
             | GearCategory::Earware
             | GearCategory::Bodyware
+            | GearCategory::Cyberlimbs
             | GearCategory::Bioware
             | GearCategory::CulturedBioware => GearArea::Augmentations,
             GearCategory::Identification | GearCategory::Tools => GearArea::General,
@@ -1050,7 +1052,7 @@ mod tests {
         let (rules, mut c) = rules_and_human();
         c.gear_karma = 1;
         let offers = GearArea::ALL.map(|area| offers(&rules, &c, area, 2000));
-        assert_eq!(offers.each_ref().map(Vec::len), [68, 31, 16, 66, 9]);
+        assert_eq!(offers.each_ref().map(Vec::len), [68, 31, 16, 82, 9]);
         let offers = offers.concat();
         let offer = |label: &str| offers.iter().find(|o| o.label == label).unwrap();
         let link = offer("Renraku Sensei");

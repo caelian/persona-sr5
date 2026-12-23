@@ -849,6 +849,102 @@ source = { book = "sr5", page = 455 }
 name = "Wired reflexes"
 source = { book = "sr5", page = 455 }
 
+[obvious-full-arm]
+name = "Full arm, obvious"
+source = { book = "sr5", page = 457 }
+
+[synthetic-full-arm]
+name = "Full arm, synthetic"
+source = { book = "sr5", page = 457 }
+
+[obvious-lower-arm]
+name = "Lower arm, obvious"
+source = { book = "sr5", page = 457 }
+
+[synthetic-lower-arm]
+name = "Lower arm, synthetic"
+source = { book = "sr5", page = 457 }
+
+[obvious-hand]
+name = "Hand, obvious"
+source = { book = "sr5", page = 457 }
+
+[synthetic-hand]
+name = "Hand, synthetic"
+source = { book = "sr5", page = 457 }
+
+[obvious-full-leg]
+name = "Full leg, obvious"
+source = { book = "sr5", page = 457 }
+
+[synthetic-full-leg]
+name = "Full leg, synthetic"
+source = { book = "sr5", page = 457 }
+
+[obvious-lower-leg]
+name = "Lower leg, obvious"
+source = { book = "sr5", page = 457 }
+
+[synthetic-lower-leg]
+name = "Lower leg, synthetic"
+source = { book = "sr5", page = 457 }
+
+[obvious-foot]
+name = "Foot, obvious"
+source = { book = "sr5", page = 457 }
+
+[synthetic-foot]
+name = "Foot, synthetic"
+source = { book = "sr5", page = 457 }
+
+[obvious-torso]
+name = "Torso, obvious"
+source = { book = "sr5", page = 457 }
+
+[synthetic-torso]
+name = "Torso, synthetic"
+source = { book = "sr5", page = 457 }
+
+[obvious-skull]
+name = "Skull, obvious"
+source = { book = "sr5", page = 457 }
+
+[synthetic-skull]
+name = "Skull, synthetic"
+source = { book = "sr5", page = 457 }
+
+[limb-agility]
+name = "Cyberlimb enhancement, agility"
+source = { book = "sr5", page = 457 }
+
+[limb-armor]
+name = "Cyberlimb enhancement, armor"
+source = { book = "sr5", page = 457 }
+
+[limb-strength]
+name = "Cyberlimb enhancement, strength"
+source = { book = "sr5", page = 457 }
+
+[cyberarm-gyromount]
+name = "Cyberarm gyromount"
+source = { book = "sr5", page = 457 }
+
+[cyber-holster]
+name = "Cyber holster"
+source = { book = "sr5", page = 457 }
+
+[cyberarm-slide]
+name = "Cyberarm slide"
+source = { book = "sr5", page = 457 }
+
+[large-smuggling-compartment]
+name = "Large smuggling compartment"
+source = { book = "sr5", page = 457 }
+
+[hydraulic-jacks]
+name = "Hydraulic jacks"
+source = { book = "sr5", page = 457 }
+
 [adrenaline-pump]
 name = "Adrenaline pump"
 source = { book = "sr5", page = 459 }
