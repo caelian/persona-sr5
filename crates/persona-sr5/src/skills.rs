@@ -12,8 +12,13 @@ const CATEGORIES: [SkillCategory; 7] = [
 
 /// Column widths of the active skills; the name takes the rest.
 const DICE: f32 = 36.0;
-const SPECIALIZATION: f32 = 178.0;
+const SPECIALIZATION: f32 = 150.0;
 const PAID: f32 = 36.0;
+
+/// Width of a skill group's row.
+const GROUP: f32 = 204.0;
+/// The narrowest window that fits the skill groups beside the skills.
+const SIDE_BY_SIDE: f32 = 1180.0;
 
 /// What the Skills tab shows; not saved with the character.
 #[derive(Default)]
@@ -35,6 +40,7 @@ pub(super) fn skills(
     character: &Character,
     knowledge_names: &[Entity<InputState>],
     view: &mut SkillsView,
+    window: &Window,
     cx: &mut Context<Persona>,
 ) -> impl IntoElement + use<> {
     let switch = view_switch(
@@ -64,43 +70,39 @@ pub(super) fn skills(
     );
     let groups = group_list(rules, character, view, cx);
     let list = skill_list(rules, character, view, cx);
+    let lists = if window.viewport_size().width < px(SIDE_BY_SIDE) {
+        div().v_flex().gap_3().child(groups.flex_none())
+    } else {
+        div()
+            .h_flex()
+            .items_stretch()
+            .gap_5()
+            .child(groups.w(px(GROUP)).flex_none().overflow_y_scrollbar())
+    };
     div()
         .v_flex()
         .size_full()
         .gap_3()
         .text_sm()
         .child(bar)
-        .child(
-            div()
-                .h_flex()
-                .items_stretch()
-                .flex_1()
-                .min_h_0()
-                .gap_5()
-                .child(groups)
-                .child(list),
-        )
+        .child(lists.flex_1().min_h_0().child(list))
 }
 
-/// Every skill group with its rating; a click on the name highlights its skills.
+/// Every skill group with its rating, in as many columns as fit; a click on the name
+/// highlights its skills.
 fn group_list(
     rules: &Rules,
     character: &Character,
     view: &SkillsView,
     cx: &mut Context<Persona>,
-) -> impl IntoElement + use<> {
+) -> Stateful<Div> {
     let mut groups: Vec<(String, &str)> = rules
         .skill_groups
         .iter()
         .map(|g| (display_name(rules, "skill-groups", &g.id), g.id.as_str()))
         .collect();
     groups.sort();
-    let mut list = div()
-        .id("skill-groups")
-        .v_flex()
-        .w(px(208.0))
-        .flex_none()
-        .child(head_row(cx).pl_2().child("Skill groups"));
+    let mut list = div().h_flex().flex_wrap().gap_x_1p5();
     for (name, id) in groups {
         let Some((rating, editor)) = group_stepper(rules, character, id, cx) else {
             continue;
@@ -130,12 +132,17 @@ fn group_list(
                 cx.notify();
             }));
         let row = table_row(format!("group-{id}"), Some(id), view, cx)
+            .w(px(GROUP))
             .justify_between()
             .child(pick)
             .child(editor);
         list = list.child(row);
     }
-    list.overflow_y_scrollbar()
+    div()
+        .id("skill-groups")
+        .v_flex()
+        .child(head_row(cx).pl_2().child("Skill groups"))
+        .child(list)
 }
 
 /// The group's rating and its stepper, or `None` when the character can't have it.
@@ -202,7 +209,7 @@ fn skill_list(
 ) -> impl IntoElement + use<> {
     let with_points = has_points(character);
     let mut header = head_row(cx)
-        .gap_2p5()
+        .gap_2()
         .px_2()
         .child(div().flex_1().child("Skill"))
         .child(cell(DICE).child("Dice"))
@@ -273,6 +280,7 @@ fn skill_list(
         .relative()
         .flex_1()
         .min_w_0()
+        .min_h_0()
         .child(
             div()
                 .id("skill-list")
@@ -280,10 +288,10 @@ fn skill_list(
                 .size_full()
                 .pr_3()
                 .track_scroll(&view.scroll)
-                .overflow_scroll()
+                .overflow_y_scroll()
                 .children(rows),
         )
-        .scrollbar(&view.scroll, ScrollbarAxis::Both)
+        .scrollbar(&view.scroll, ScrollbarAxis::Vertical)
 }
 
 /// A ruled row, marked while its skill group is picked or pointed at.
@@ -335,7 +343,7 @@ fn add_specific_row(
     let title = SharedString::from(format!("Add {name}"));
     let id = skill.id.clone();
     table_row(format!("{id}-add"), skill.group.as_deref(), view, cx)
-        .gap_2p5()
+        .gap_2()
         .px_2()
         .child(name_cell(name, abbreviation(skill.attribute), true, cx))
         .child(
@@ -416,7 +424,7 @@ fn skill_row(
     });
     let dice = dice.unwrap_or("–".into_any_element());
     let mut row = table_row(key.clone(), skill.group.as_deref(), view, cx)
-        .gap_2p5()
+        .gap_2()
         .px_2()
         .child(name)
         .child(cell(DICE).font_semibold().child(dice))

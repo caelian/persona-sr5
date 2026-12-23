@@ -527,7 +527,8 @@ impl Render for Persona {
                     Tab::Attributes => attributes(rules, character, cx).into_any_element(),
                     Tab::Skills => {
                         let names = &self.knowledge_names;
-                        skills(rules, character, names, &mut self.skills, cx).into_any_element()
+                        skills(rules, character, names, &mut self.skills, window, cx)
+                            .into_any_element()
                     }
                     Tab::Qualities => qualities(rules, character, cx).into_any_element(),
                     Tab::Contacts => {
@@ -548,9 +549,8 @@ impl Render for Persona {
             && self.tab == Tab::Skills
             && !self.skills.knowledge;
         let page = if own_scroll {
-            // The lists scroll down by themselves; a narrow window scrolls them sideways.
-            let body = div().h_full().min_w(px(PAGE)).child(body);
-            page.child(body).overflow_x_scrollbar().into_any_element()
+            // The lists scroll down by themselves.
+            page.child(body).into_any_element()
         } else {
             // Not sideways: content that may be any width never wraps to fit the window.
             page.child(body).overflow_y_scrollbar().into_any_element()
