@@ -1,7 +1,5 @@
 use super::*;
 
-const AS_WRITTEN: &str = "As written";
-
 /// What the character is built by: its profile, the allowed books and the rule options.
 pub(super) fn rules_tab(
     rules: &Rules,
@@ -42,7 +40,7 @@ pub(super) fn rules_tab(
 
 /// The profile the character follows, and the way to the page that edits them.
 fn profile_menu(character: &Character, cx: &mut Context<Persona>) -> Div {
-    let profiles = cx.global::<Settings>().profiles.clone();
+    let profiles = cx.global::<Settings>().profiles.list.clone();
     let names: Vec<_> = profiles.iter().map(|p| p.name.clone()).collect();
     let current = character.rules.profile.as_ref().map(|p| p.name.as_str());
     let label = |name: &str| {
@@ -71,14 +69,6 @@ pub(super) fn set_choice(
         Some(choice) => choices.insert(option.to_owned(), choice),
         None => choices.remove(option),
     };
-}
-
-/// The name of an option's choice; none is the rules as written.
-fn chosen_name(rules: &Rules, option: &str, choice: Option<&str>) -> String {
-    match choice {
-        None | Some(RAW) => AS_WRITTEN.to_string(),
-        Some(choice) => choice_name(rules, "options", option, choice),
-    }
 }
 
 /// One select per rule option. Under a `profile` an option without a choice follows it.
@@ -146,23 +136,4 @@ pub(super) fn book_list(
         section = section.child(check.label(label).disabled(core));
     }
     section
-}
-
-/// What playing by `new` instead of `old` changes, by name.
-pub(super) fn rule_changes(rules: &Rules, old: &Character, new: &Character) -> Vec<String> {
-    let books = rules.books.iter().filter_map(|book| {
-        let on = new.rules.allows(&book.id);
-        let state = if on { "allowed" } else { "not allowed" };
-        (on != old.rules.allows(&book.id)).then(|| format!("{}: {state}", book.name))
-    });
-    let [old, new] = [old, new].map(|c| c.rule_choices(rules).unwrap_or_default());
-    let options = rules.options.iter().filter_map(|option| {
-        let [was, now] = [&old, &new]
-            .map(|c| chosen_name(rules, &option.id, c.get(&option.id).map(String::as_str)));
-        (was != now).then(|| {
-            let name = display_name(rules, "options", &option.id);
-            format!("{name}: {now}")
-        })
-    });
-    books.chain(options).collect()
 }

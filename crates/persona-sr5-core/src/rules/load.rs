@@ -143,7 +143,8 @@ impl Rules {
             options,
             rulesets,
             texts: BTreeMap::new(),
-            files: base,
+            files: base.clone(),
+            played: base,
         };
         for (file, content) in &files {
             let text_file = match file.split('/').collect::<Vec<_>>()[..] {

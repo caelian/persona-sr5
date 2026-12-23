@@ -27,18 +27,9 @@ impl Problem {
     }
 }
 
-/// Broken references and picks, or the creation report once there are none.
+/// What [`Character::problems`] finds, each with its tab.
 pub(super) fn problems(rules: &Rules, character: &Character, shown: &[Tab]) -> Vec<Problem> {
-    let check = character.check(rules);
-    let CreationReport { errors, warnings } = if check.is_empty() {
-        // The report assumes valid references.
-        character.creation_report(rules)
-    } else {
-        CreationReport {
-            errors: check,
-            warnings: Vec::new(),
-        }
-    };
+    let CreationReport { errors, warnings } = character.problems(rules);
     let problem = |error| {
         move |text: String| Problem {
             tab: problem_tab(&text, shown),
@@ -299,26 +290,7 @@ fn points(rules: &Rules, character: &Character, cx: &App) -> Div {
             cx,
         ));
     }
-    let magic = character.magic.as_ref();
-    let forms = magic.map_or(0, |m| m.complex_forms.len());
-    // More than the free ones is no mistake, it costs Karma.
-    let free = [
-        (
-            "Free contacts",
-            character.free_contact_karma(rules) as usize,
-            character.karma(rules).contacts as usize,
-        ),
-        (
-            "Free spells",
-            character.formula_limits(rules).0,
-            character.formulae(),
-        ),
-        (
-            "Free complex forms",
-            character.complex_form_limits(rules).0,
-            forms,
-        ),
-    ];
+    let free = character.free_of_karma(rules);
     for (label, free, used) in free.into_iter().filter(|(_, free, _)| *free > 0) {
         let left = free.saturating_sub(used);
         section = section.child(line(label.into(), format!("{left} of {free}"), false, cx));

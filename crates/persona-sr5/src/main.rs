@@ -38,11 +38,12 @@ use persona_sr5_core::character::{
 };
 use persona_sr5_core::edit::*;
 use persona_sr5_core::names::*;
+use persona_sr5_core::profiles::*;
 use persona_sr5_core::rules::{
     AdeptPower, Attribute, AttributeKind, CORE_BOOK, DrakeAttack, Effect, Gear, GearCategory,
     Grade, Legality, Limit, MatrixAttribute, MatrixTest, MentorKind, PoolTarget, PowerChoice,
     PriorityRow, Quality, QualityKind, RAW, Rules, Skill, SkillCategory, SpellVersion, Stat, Test,
-    chooses_group, chooses_limit, chooses_matrix_action, chooses_skill, chooses_spirit,
+    chooses_group, chooses_limit, chooses_matrix_action, chooses_skill, chooses_spirit, data_dir,
 };
 
 mod attributes;
@@ -151,7 +152,7 @@ impl Persona {
         let Ok(rules) = self.rules.as_ref() else {
             return;
         };
-        let profile = new_character_profile(cx.global::<Settings>());
+        let profile = cx.global::<Settings>().profiles.starting().cloned();
         let Some(character) = new_character(rules, profile) else {
             return;
         };
@@ -589,33 +590,10 @@ fn messages(title: &str, lines: &[String], color: Hsla) -> impl IntoElement {
         .children(lines.iter().map(|line| div().child(line.clone())))
 }
 
-/// The rules folder of a shipped app or, for one in `target`, of the repository.
-fn data_dir() -> PathBuf {
-    let exe = std::env::current_exe().unwrap_or_default();
-    // Without one, loading names the place it belongs.
-    find_data(&exe).unwrap_or_else(|| exe.with_file_name("data"))
-}
-
-/// The nearest `data` folder with rules in it, beside the exe or further up.
-// shortcut: the search upwards is for builds in `target`; distribution builds must only look in their own place, change it with packaging.
-fn find_data(exe: &Path) -> Option<PathBuf> {
-    exe.ancestors()
-        .skip(1)
-        .map(|folder| folder.join("data"))
-        .find(|data| data.join("books.toml").is_file())
-}
-
 fn read_character(path: &Path) -> Result<Character, String> {
     std::fs::read_to_string(path)
         .map_err(|e| e.to_string())
-        .and_then(|text| {
-            Character::from_toml(&text).map_err(|e| {
-                let start = e.span().map_or(0, |span| span.start);
-                let before = text.get(..start).unwrap_or_default();
-                let line = before.matches('\n').count() + 1;
-                format!("not a valid character file, line {line}: {}", e.message())
-            })
-        })
+        .and_then(|text| Character::parse(&text))
         .map_err(|e| format!("Couldn't open {}: {e}", file_name(path)))
 }
 
@@ -783,12 +761,4 @@ fn rules_and_human() -> (Rules, Character) {
         Character::from_toml("name = \"A\"\nmetatype = \"human\"\ncreation.method = \"point-buy\"")
             .unwrap();
     (rules, c)
-}
-
-#[test]
-fn a_build_in_target_finds_the_repository_data() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).ancestors().nth(2);
-    let root = root.unwrap();
-    let exe = root.join("target/release/persona-sr5.exe");
-    assert_eq!(find_data(&exe), Some(root.join("data")));
 }

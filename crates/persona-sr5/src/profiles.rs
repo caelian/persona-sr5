@@ -1,11 +1,5 @@
 use super::*;
 
-/// The profile a new character starts with.
-pub(super) fn new_character_profile(settings: &Settings) -> Option<Profile> {
-    let name = settings.new_characters.as_ref()?;
-    settings.profile(name).cloned()
-}
-
 impl Persona {
     /// Opens the page of rule profiles, at the character's own.
     pub(super) fn edit_profiles(&mut self, cx: &mut Context<Self>) {
@@ -20,8 +14,7 @@ impl Persona {
     /// The followed profile where the settings say something else than the character's copy.
     pub(super) fn changed_profile(&self, cx: &App) -> Option<Profile> {
         let copy = self.character.as_ref()?.rules.profile.as_ref()?;
-        let current = cx.global::<Settings>().profile(&copy.name)?;
-        (current != copy).then(|| current.clone())
+        cx.global::<Settings>().profiles.changed(copy).cloned()
     }
 
     /// Brings an opened character up to its profile. When that changes the rules it plays
@@ -34,22 +27,22 @@ impl Persona {
         let (Ok(rules), Some(character)) = (base.as_ref(), &mut self.character) else {
             return;
         };
-        let (mut kept, mut followed) = (character.clone(), character.clone());
-        followed.rules.profile = Some(profile.clone());
-        kept.keep_rules_under(rules, profile);
-        if kept.rules == followed.rules {
-            character.rules = followed.rules;
+        let Some(followed) = character.meet_profile(rules, profile) else {
             return;
-        }
-        let changes = rule_changes(rules, &kept, &followed);
-        self.edit(cx, |c| c.rules = kept.rules);
+        };
+        let using = Character {
+            rules: followed.clone(),
+            ..character.clone()
+        };
+        let changes = rule_changes(rules, character, &using);
+        self.edit(cx, |_| ());
         let follow: MenuAction = Rc::new(move |this, _, cx| {
             this.edit(cx, |c| {
                 // The profile may have changed again behind the dialog.
                 let profile = c.rules.profile.take();
                 c.rules = RuleChoices {
                     profile,
-                    ..followed.rules.clone()
+                    ..followed.clone()
                 };
             })
         });
@@ -71,7 +64,7 @@ impl Persona {
         change: impl FnOnce(&mut Profile),
     ) {
         self.change_settings(window, cx, |s| {
-            if let Some(profile) = s.profiles.iter_mut().find(|p| p.name == name) {
+            if let Some(profile) = s.profiles.list.iter_mut().find(|p| p.name == name) {
                 change(profile);
             }
         });
@@ -82,13 +75,16 @@ impl Persona {
 /// and the creation method new ones start with.
 pub(super) fn profiles_page(rules: &Rules, shown: &str, cx: &mut Context<Persona>) -> Div {
     let settings = cx.global::<Settings>().clone();
-    let profile = settings.profile(shown).or(settings.profiles.first());
+    let profile = settings
+        .profiles
+        .get(shown)
+        .or(settings.profiles.list.first());
     let done = add_button("profiles-done", "Done", cx, |this, _, cx| {
         this.editing_profile = None;
         cx.notify();
     });
     let new = add_button("new-profile", "New profile…", cx, |_, window, cx| {
-        let names = cx.global::<Settings>().profiles.iter();
+        let names = cx.global::<Settings>().profiles.list.iter();
         let names: Vec<_> = names.map(|p| p.name.clone()).collect();
         let read = move |name: &str| {
             Some(match names.iter().any(|n| n == name) {
@@ -104,8 +100,8 @@ pub(super) fn profiles_page(rules: &Rules, shown: &str, cx: &mut Context<Persona
             cx,
             |this, window, cx, name| {
                 this.change_settings(window, cx, |s| {
-                    if s.profile(&name).is_none() {
-                        s.profiles.push(Profile {
+                    if s.profiles.get(&name).is_none() {
+                        s.profiles.list.push(Profile {
                             name: name.clone(),
                             ..Profile::default()
                         });
@@ -126,7 +122,7 @@ pub(super) fn profiles_page(rules: &Rules, shown: &str, cx: &mut Context<Persona
     };
 
     let name = profile.name.clone();
-    let names = settings.profiles.iter().map(|p| {
+    let names = settings.profiles.list.iter().map(|p| {
         let name = p.name.clone();
         let show: MenuAction = Rc::new(move |this, _, cx| {
             this.editing_profile = Some(name.clone());
@@ -141,8 +137,8 @@ pub(super) fn profiles_page(rules: &Rules, shown: &str, cx: &mut Context<Persona
         let title = format!("Delete \"{name}\"?");
         let delete: MenuAction = Rc::new(move |this, window, cx| {
             this.change_settings(window, cx, |s| {
-                s.profiles.retain(|p| p.name != name);
-                s.new_characters.take_if(|n| *n == name);
+                s.profiles.list.retain(|p| p.name != name);
+                s.profiles.new_characters.take_if(|n| *n == name);
             })
         });
         ask(
@@ -154,7 +150,7 @@ pub(super) fn profiles_page(rules: &Rules, shown: &str, cx: &mut Context<Persona
             cx,
         );
     });
-    let starts = settings.new_characters.as_ref() == Some(&name);
+    let starts = settings.profiles.new_characters.as_ref() == Some(&name);
     let start = name.clone();
     let start = toggle(
         "new-characters".into(),
@@ -162,7 +158,7 @@ pub(super) fn profiles_page(rules: &Rules, shown: &str, cx: &mut Context<Persona
         cx,
         move |this, window, cx, on| {
             let name = on.then(|| start.clone());
-            this.change_settings(window, cx, |s| s.new_characters = name);
+            this.change_settings(window, cx, |s| s.profiles.new_characters = name);
         },
     )
     .label("New characters start with this profile");

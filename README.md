@@ -4,7 +4,30 @@ A Shadowrun 5th Edition character builder, written in Rust with [GPUI](https://w
 
 - `crates/persona-sr5-core`: rules data, character model, rules engine and the edits of a character.
 - `crates/persona-sr5`: the desktop application.
+- `crates/persona-sr5-mcp`: an MCP server, so that an AI agent can look up the rules and build characters.
 - `tools`: generators for the rules data. Data files that have a `tools/gen_*.py` are generated: edit the generator and rerun it (`python -I tools/gen_skills.py .`), never the TOML.
+
+## Using it from an AI agent
+
+The MCP server lets an agent look up the rules and build, check and save characters, without the app running.
+
+1. Build it:
+
+   ```sh
+   cargo build --release -p persona-sr5-mcp
+   ```
+
+2. Register the program as a stdio server, for example in Claude Code:
+
+   ```sh
+   claude mcp add persona -- <repository>/target/release/persona-sr5-mcp
+   ```
+
+Good to know:
+
+- **Nothing to configure.** It uses the rule profiles set in the app, and new characters start with the same one.
+- **Saving is explicit.** The agent works on a character in memory and writes a `.psr5` file only when it saves.
+- **One program per file.** Don't edit a character in the app and through an agent at the same time: neither sees the other's changes.
 
 ## Adding sourcebook data
 

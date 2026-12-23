@@ -1,6 +1,20 @@
 use super::*;
 
 impl Character {
+    /// Broken references and picks, or the creation report once there are none.
+    pub fn problems(&self, rules: &Rules) -> CreationReport {
+        let errors = self.check(rules);
+        if errors.is_empty() {
+            // The report assumes valid references.
+            self.creation_report(rules)
+        } else {
+            CreationReport {
+                errors,
+                warnings: Vec::new(),
+            }
+        }
+    }
+
     /// Creation limits for every method, the Priority letters and pools, and the
     /// point-buy budgets.
     pub fn creation_report(&self, rules: &Rules) -> CreationReport {
@@ -680,6 +694,25 @@ impl Character {
         pools
     }
 
+    /// What the character gets free of Karma, how much of it and how much it has: more
+    /// than the free ones is no mistake, it costs Karma.
+    pub fn free_of_karma(&self, rules: &Rules) -> [(&'static str, usize, usize); 3] {
+        let magic = self.magic.as_ref();
+        [
+            (
+                "Free contacts",
+                self.free_contact_karma(rules) as usize,
+                self.karma(rules).contacts as usize,
+            ),
+            ("Free spells", self.formula_limits(rules).0, self.formulae()),
+            (
+                "Free complex forms",
+                self.complex_form_limits(rules).0,
+                magic.map_or(0, |m| m.complex_forms.len()),
+            ),
+        ]
+    }
+
     /// Adds up to `times` points with `add` while the pool pays for them in full, without
     /// touching another pool.
     pub fn spend_points(
@@ -712,7 +745,7 @@ impl Character {
     }
 }
 
-#[derive(Debug, Default, PartialEq, Eq)]
+#[derive(Debug, Default, PartialEq, Eq, Serialize)]
 pub struct CreationReport {
     pub errors: Vec<String>,
     /// Legal, but probably not what the player wants.
@@ -720,7 +753,7 @@ pub struct CreationReport {
 }
 
 /// Points over `available` are an error; under it a warning, or an error if `exact`.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Serialize)]
 pub struct Pool {
     pub name: &'static str,
     pub used: u32,

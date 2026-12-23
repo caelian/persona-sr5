@@ -384,7 +384,7 @@ fn skill_row(
         .group
         .as_ref()
         .map_or(0, |g| character.group_rating(rules, g));
-    let floor = group.max(free);
+    let floor = skill_floor(rules, character, skill);
     // Core p.88: no skill or specialization points on a member of a rated group;
     // points already there stay lowerable and creation_report names them.
     let points_max = |max: u8| if group > 0 { 0 } else { max };

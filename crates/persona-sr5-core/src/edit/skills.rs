@@ -7,6 +7,12 @@ pub fn rate_group(rules: &Rules, c: &mut Character, id: &str, rating: u8) {
     set_or_remove(&mut c.skill_groups, id.to_owned(), bought);
 }
 
+/// The rating the skill has without a pick of its own: its group's or the free one.
+pub fn skill_floor(rules: &Rules, c: &Character, skill: &Skill) -> u8 {
+    let group = skill.group.as_ref().map_or(0, |g| c.group_rating(rules, g));
+    group.max(c.free_skill_rating(rules, &skill.id))
+}
+
 /// Edits the skill's pick, creating it at the group rating `floor`. Clamps points
 /// to what the rating and specializations allow, and drops a pick that no longer
 /// adds anything to its group. New ranks and a first specialization take skill points

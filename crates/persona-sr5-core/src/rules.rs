@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 
 use crate::character::Priority;
 
+mod catalogue;
 mod creation;
 mod data;
 mod effect;
@@ -12,6 +13,7 @@ mod gear;
 mod load;
 mod options;
 
+pub use catalogue::*;
 pub use creation::*;
 pub use data::*;
 pub use effect::*;
@@ -52,6 +54,8 @@ pub struct Rules {
     pub texts: BTreeMap<String, BTreeMap<String, BTreeMap<String, Text>>>,
     /// The data files as read, before any option applies.
     files: BTreeMap<String, String>,
+    /// The data files with the options applied.
+    played: BTreeMap<String, String>,
 }
 
 #[cfg(test)]

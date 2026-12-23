@@ -526,7 +526,8 @@ impl Character {
     }
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
 pub struct Derived {
     /// Also the Matrix AR initiative.
     pub initiative: Initiative,
@@ -837,7 +838,7 @@ impl Scope<'_> {
     }
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Serialize)]
 pub struct Initiative {
     pub base: u8,
     /// Number of D6 added.

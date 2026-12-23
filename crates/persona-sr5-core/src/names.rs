@@ -1,7 +1,9 @@
 //! English display names of the rules data and of what a character picked from it.
 
-use crate::character::{ComplexFormPick, Formula, GearPick, PowerPick, RitualPick, ritual_spirit};
-use crate::rules::{MatrixAttribute, Rules};
+use crate::character::{
+    Character, ComplexFormPick, Formula, GearPick, PowerPick, RitualPick, ritual_spirit,
+};
+use crate::rules::{MatrixAttribute, RAW, Rules};
 
 /// The English name from the language files, or the id when there is none.
 pub fn display_name(rules: &Rules, category: &str, id: &str) -> String {
@@ -99,4 +101,31 @@ pub fn matrix_attribute_name(a: MatrixAttribute) -> &'static str {
         MatrixAttribute::DataProcessing => "Data Processing",
         MatrixAttribute::Firewall => "Firewall",
     }
+}
+
+/// The name of an option's choice; none is the rules as written.
+pub fn chosen_name(rules: &Rules, option: &str, choice: Option<&str>) -> String {
+    match choice {
+        None | Some(RAW) => "As written".to_string(),
+        Some(choice) => choice_name(rules, "options", option, choice),
+    }
+}
+
+/// What playing by `new` instead of `old` changes, by name.
+pub fn rule_changes(rules: &Rules, old: &Character, new: &Character) -> Vec<String> {
+    let books = rules.books.iter().filter_map(|book| {
+        let on = new.rules.allows(&book.id);
+        let state = if on { "allowed" } else { "not allowed" };
+        (on != old.rules.allows(&book.id)).then(|| format!("{}: {state}", book.name))
+    });
+    let [old, new] = [old, new].map(|c| c.rule_choices(rules).unwrap_or_default());
+    let options = rules.options.iter().filter_map(|option| {
+        let [was, now] = [&old, &new]
+            .map(|c| chosen_name(rules, &option.id, c.get(&option.id).map(String::as_str)));
+        (was != now).then(|| {
+            let name = display_name(rules, "options", &option.id);
+            format!("{name}: {now}")
+        })
+    });
+    books.chain(options).collect()
 }

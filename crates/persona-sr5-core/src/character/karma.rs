@@ -436,7 +436,8 @@ impl Character {
 }
 
 /// Karma spent per line; budgets and free pools are not applied.
-#[derive(Debug, Default, PartialEq, Eq)]
+#[derive(Debug, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
 pub struct Karma {
     /// Point-buy only.
     pub metatype: u32,

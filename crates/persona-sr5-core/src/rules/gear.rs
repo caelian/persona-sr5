@@ -1,6 +1,7 @@
 use super::{
     AttributeKind, AttributeRef, Effect, LimitRef, PoolTarget, Skill, Stat, chooses_skill,
 };
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 /// Something bought with nuyen, Core p.416-475, GRW p.418-474.
@@ -378,7 +379,7 @@ impl Formula {
 
 /// The grade of an implant and its parts. The better ones can't be had at creation
 /// (Core p.451, GRW p.455-456).
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "kebab-case")]
 pub enum Grade {
     #[default]

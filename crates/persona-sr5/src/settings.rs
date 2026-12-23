@@ -8,11 +8,8 @@ use serde::{Deserialize, Serialize};
 #[serde(default, rename_all = "kebab-case")]
 pub(super) struct Settings {
     pub(super) theme: ThemeChoice,
-    /// Name of the profile new characters start with.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub(super) new_characters: Option<String>,
-    #[serde(rename = "profile", skip_serializing_if = "Vec::is_empty")]
-    pub(super) profiles: Vec<Profile>,
+    #[serde(flatten)]
+    pub(super) profiles: Profiles,
 }
 
 impl Global for Settings {}
@@ -30,7 +27,7 @@ impl Settings {
     /// The saved settings, defaults when there are none, and what was wrong with them.
     /// A broken file is moved aside, so that the next save doesn't replace it.
     pub(super) fn load() -> (Self, Option<String>) {
-        match Self::read() {
+        match read_settings() {
             Ok(settings) => (settings.unwrap_or_default(), None),
             Err(e) => {
                 let kept = settings_path().and_then(|path| {
@@ -45,19 +42,6 @@ impl Settings {
         }
     }
 
-    /// `None` when nothing was saved yet.
-    fn read() -> Result<Option<Self>, String> {
-        let Some(path) = settings_path().filter(|p| p.exists()) else {
-            return Ok(None);
-        };
-        let text = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
-        toml::from_str(&text).map(Some).map_err(|e| e.to_string())
-    }
-
-    pub(super) fn profile(&self, name: &str) -> Option<&Profile> {
-        self.profiles.iter().find(|p| p.name == name)
-    }
-
     fn save(&self) -> Result<(), String> {
         let path = settings_path().ok_or("there is no folder for settings")?;
         let text = toml::to_string(self).map_err(|e| e.to_string())?;
@@ -68,25 +52,6 @@ impl Settings {
     }
 }
 
-fn settings_path() -> Option<PathBuf> {
-    Some(config_folder()?.join("Persona SR5").join("settings.toml"))
-}
-
-/// Where the platform keeps the settings of the user's apps.
-fn config_folder() -> Option<PathBuf> {
-    let folder = |name| {
-        let path = PathBuf::from(std::env::var_os(name)?);
-        path.is_absolute().then_some(path)
-    };
-    if cfg!(windows) {
-        folder("APPDATA")
-    } else if cfg!(target_os = "macos") {
-        Some(folder("HOME")?.join("Library/Application Support"))
-    } else {
-        folder("XDG_CONFIG_HOME").or_else(|| Some(folder("HOME")?.join(".config")))
-    }
-}
-
 /// Applies the change to every window and remembers it.
 pub(super) fn change_settings(
     cx: &mut App,
@@ -94,7 +59,7 @@ pub(super) fn change_settings(
     change: impl FnOnce(&mut Settings),
 ) -> Result<(), String> {
     // Another running copy of the app may have saved since.
-    let saved = Settings::read().ok().flatten();
+    let saved = read_settings().ok().flatten();
     let mut settings = saved.unwrap_or_else(|| cx.global::<Settings>().clone());
     change(&mut settings);
     cx.set_global(settings.clone());
@@ -169,17 +134,24 @@ mod tests {
         assert_eq!(text, "theme = \"system\"\n");
         assert_eq!(toml::from_str::<Settings>(&text).unwrap(), settings);
         let settings = Settings {
-            new_characters: Some("Table".into()),
-            profiles: vec![Profile {
-                name: "Table".into(),
-                books: vec!["sg".into()],
-                method: CreationMethod::PointBuy,
-                choices: [("uncouth-points".into(), "karma-only".into())].into(),
-            }],
+            profiles: Profiles {
+                new_characters: Some("Table".into()),
+                list: vec![Profile {
+                    name: "Table".into(),
+                    books: vec!["sg".into()],
+                    method: CreationMethod::PointBuy,
+                    choices: [("uncouth-points".into(), "karma-only".into())].into(),
+                }],
+            },
             ..settings
         };
         let text = toml::to_string(&settings).unwrap();
         assert_eq!(toml::from_str::<Settings>(&text).unwrap(), settings);
+        // Other programs read only the profiles.
+        assert_eq!(
+            toml::from_str::<Profiles>(&text).unwrap(),
+            settings.profiles
+        );
         assert_eq!(toml::from_str::<Settings>("").unwrap(), Settings::default());
 
         let theme = persona_theme();

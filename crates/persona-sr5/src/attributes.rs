@@ -6,9 +6,9 @@ const KARMA: f32 = 36.0;
 
 /// The attributes by kind, beside the values they lead to.
 pub(super) fn attributes(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
-    let Some(metatype) = rules.metatypes.iter().find(|m| m.id == character.metatype) else {
+    if rules.metatypes.iter().all(|m| m.id != character.metatype) {
         return div().child("Unknown metatype");
-    };
+    }
     let mut header = head_row(cx)
         .gap_2p5()
         .pl_2()
@@ -21,29 +21,20 @@ pub(super) fn attributes(rules: &Rules, character: &Character, cx: &mut Context<
     let mut table = div()
         .v_flex()
         .child(header.child(cell(KARMA).child("Karma")));
-    // Magic/Resonance starts at the magic type's rating; no row while the type is unavailable.
-    let magic = character
-        .magic_start(rules)
-        .and_then(|(a, start)| Some((a, start, character.attribute_max(rules, a)?)));
-    let natural = |attributes: &[Attribute]| -> Vec<_> {
-        attributes
-            .iter()
-            .map(|&a| {
-                let range = metatype.attributes.get(a).unwrap();
-                let max = character.attribute_max(rules, a).unwrap_or(range.max);
-                (a, range.min, max)
-            })
-            .collect()
-    };
-    let special = natural(&NATURAL[8..]).into_iter().chain(magic).collect();
-    for (title, rows) in [
-        ("Physical", natural(&NATURAL[..4])),
-        ("Mental", natural(&NATURAL[4..8])),
-        ("Special", special),
+    for (title, attributes) in [
+        ("Physical", &NATURAL[..4]),
+        ("Mental", &NATURAL[4..8]),
+        // No row for Magic or Resonance while the type is unavailable.
+        (
+            "Special",
+            &[Attribute::Edge, Attribute::Magic, Attribute::Resonance],
+        ),
     ] {
         table = table.child(heading(title, cx).text_base().pt_4().pb_1());
-        for (attribute, min, max) in rows {
-            table = table.child(attribute_row(rules, character, attribute, min, max, cx));
+        for &attribute in attributes {
+            if let Some(min) = attribute_start(rules, character, attribute) {
+                table = table.child(attribute_row(rules, character, attribute, min, cx));
+            }
         }
     }
     let stats = checked_stats(rules, character, cx);
@@ -55,14 +46,14 @@ fn attribute_row(
     character: &Character,
     attribute: Attribute,
     min: u8,
-    max: u8,
     cx: &mut Context<Persona>,
 ) -> Div {
     let bought = character.attributes.get(&attribute).copied().unwrap_or(min);
     let rating = bought - character.rating_loss(rules, attribute).min(bought);
     let special = matches!(attribute, Attribute::Magic | Attribute::Resonance);
     let loss = Some(character.essence_loss(rules)).filter(|n| special && *n > 0);
-    let lowest = min.saturating_sub(loss.unwrap_or(0));
+    let ratings = attribute_range(rules, character, attribute, min);
+    let (lowest, max) = (*ratings.start(), *ratings.end());
     let mut range = if lowest == max {
         max.to_string()
     } else {

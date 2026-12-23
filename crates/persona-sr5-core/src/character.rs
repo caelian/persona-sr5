@@ -4,6 +4,7 @@
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::rules::{
@@ -44,6 +45,16 @@ use skills::*;
 impl Character {
     pub fn from_toml(text: &str) -> Result<Self, toml::de::Error> {
         toml::from_str(text)
+    }
+
+    /// [`from_toml`](Self::from_toml) with an error that names the line for the user.
+    pub fn parse(text: &str) -> Result<Self, String> {
+        Self::from_toml(text).map_err(|e| {
+            let start = e.span().map_or(0, |span| span.start);
+            let before = text.get(..start).unwrap_or_default();
+            let line = before.matches('\n').count() + 1;
+            format!("not a valid character file, line {line}: {}", e.message())
+        })
     }
 
     pub fn to_toml(&self) -> Result<String, toml::ser::Error> {
@@ -128,6 +139,17 @@ impl Character {
                 self.rules.choices.insert(option.id.clone(), was.to_owned());
             }
         }
+    }
+
+    /// Takes over the profile as it is now. When that would change the rules played by, it
+    /// keeps them as its own; the answer is what they are when the profile's are used.
+    pub fn meet_profile(&mut self, rules: &Rules, profile: Profile) -> Option<RuleChoices> {
+        let followed = RuleChoices {
+            profile: Some(profile.clone()),
+            ..self.rules.clone()
+        };
+        self.keep_rules_under(rules, profile);
+        (self.rules != followed).then_some(followed)
     }
 
     /// Whether an entry's `requires` holds; absent = always.

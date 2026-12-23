@@ -3,6 +3,7 @@
 //! `Character::creation_report` do that for the result.
 
 use std::collections::BTreeMap;
+use std::ops::RangeInclusive;
 
 use crate::character::*;
 use crate::names::*;
