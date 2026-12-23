@@ -350,6 +350,7 @@ pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
     }
     tests.push(text("Lift / carry", format!("{} / {} kg", d.lift, d.carry)));
     tests.push(text("Walk / run", format!("{} / {} m", d.walk, d.run)));
+    tests.push(text("Essence", character.essence(rules).to_string()));
     // What most characters have none of is listed only when there is some.
     if d.armor > 0 {
         combat.push(explained("Armor", armor, character.armor(rules)));

@@ -28,11 +28,20 @@ impl Character {
             covered.min(u32::from(self.gear_karma))
         };
 
+        let lost = self.essence_loss(rules);
+        let left = |rating: u8| rating.saturating_sub(lost);
         // (letter, value, magic attribute and its special-point items, free aspect group)
         let mut choices = Vec::new();
         let magic_items = |attribute, start: u8| -> (Attribute, Vec<(usize, u32)>) {
-            let ranks = 0..=self.natural(attribute).saturating_sub(start);
-            let items = ranks.map(|p| (usize::from(p), steps(start, start + p, rate)));
+            // What Essence loss eats has to be bought too, but is worth nothing.
+            let ranks = 0..=self
+                .natural(rules, attribute)
+                .saturating_add(lost)
+                .saturating_sub(start);
+            let items = ranks.map(|p| {
+                let value = steps(left(start), left(start + p), rate);
+                (usize::from(p), value)
+            });
             (attribute, items.collect())
         };
         let kind = self
@@ -40,7 +49,7 @@ impl Character {
             .as_ref()
             .and_then(|m| rules.magic_types.iter().find(|t| t.id == m.kind));
         if let (Some(magic), Some(kind)) = (&self.magic, kind) {
-            let rating = self.natural(kind.attribute);
+            let rating = self.natural(rules, kind.attribute);
             let karma = rules.point_buy.magic_type_karma.get(&kind.id);
             for l in LETTERS {
                 let Some(option) = row(l).magic.get(&kind.id) else {
@@ -60,11 +69,15 @@ impl Character {
                             .any(|p| p.id == s.id && p.detail.is_none() && p.rating >= r)
                     })
                 });
-                if option.rating > rating || !covered {
+                if left(option.rating) > rating || !covered {
                     continue;
                 }
                 let value = karma.map_or(0, |&k| u32::from(k))
-                    + steps(rules.point_buy.magic_type_rating, option.rating, rate);
+                    + steps(
+                        left(rules.point_buy.magic_type_rating),
+                        left(option.rating),
+                        rate,
+                    );
                 let magic = magic_items(kind.attribute, option.rating);
                 choices.push((l, value, Some(magic), free_group));
             }
@@ -148,6 +161,9 @@ impl Character {
             }
         }
         let Some((_, c, p)) = best else { return };
+        let special = &special[c][p.metatype as usize];
+        let magic = self.magic_start(rules).map(|(a, _)| a);
+        let magic = magic.map(|a| (a, self.natural(rules, a)));
         self.gear_karma -= gear(p.resources) as u8;
 
         self.creation = match sum_to_ten {
@@ -160,9 +176,7 @@ impl Character {
                 priorities: p,
             },
         };
-        let (_, special_points) = special[c][p.metatype as usize]
-            .as_ref()
-            .expect("checked above");
+        let (_, special_points) = special.as_ref().expect("checked above");
         let special_attributes = [Attribute::Edge]
             .into_iter()
             .chain(choices[c].2.as_ref().map(|(a, _)| *a));
@@ -175,6 +189,10 @@ impl Character {
             .filter(|(_, n)| **n > 0)
             .map(|(a, &n)| (a, n as u8))
             .collect();
+        // Another start loses another part of its rating to the Essence.
+        if let Some((attribute, rating)) = magic {
+            self.set_natural(rules, attribute, rating);
+        }
         let plan = &skill[c][p.skills as usize];
         self.skill_groups = plan.groups.iter().cloned().collect();
         for (pick, &(points, specialization_points)) in self.skills.iter_mut().zip(&plan.points) {

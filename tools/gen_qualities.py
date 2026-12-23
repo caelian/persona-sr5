@@ -230,7 +230,8 @@ q("prejudiced", N, 'karma-parts.group = [{ id = "common", karma = 5 }, { id = "s
 q("scorched", N, "karma = 10", ("Scorched", 83), ("Gezeichnet", 90),
   note="BTL requires a BTL addiction; Black or Psychotropic IC requires a decker or technomancer. IC: Composure (4) test or panic (GRW p.91 errata).")
 q("sensitive-system", N, "karma = 12", ("Sensitive System", 83), ("Immunabstoßung", 92),
-  note="Cyberware Essence doubled, no bioware; Body + Willpower (4) test before Drain or Fading (GRW p.92 errata).")
+  extra="effects = [{ cyberware-essence = 2 }]",
+  note="No bioware (stage 9-4b); Body + Willpower (4) test before Drain or Fading (GRW p.92 errata).")
 q("simsense-vertigo", N, "karma = 5", ("Simsense Vertigo", 83), ("Simsinn-Desorientierung", 93),
   extra='effects = [{ dice = { by = -2, when = "using-ar-vr-simsense" } }]')
 q("sinner-layered", N, 'karma-parts.sin = [{ id = "national", karma = 5 }, { id = "criminal", karma = 10 }, { id = "corporate-limited", karma = 15 }, { id = "corporate", karma = 25 }]', ("SINner (Layered)", 84), ("SIN-Mensch", 93),
@@ -317,7 +318,7 @@ way("beasts-way", 20, ("The Beast's Way", 176), ("Der Weg des Tiers", 209),
     { dice = { pool = { skill = "animal-handling" }, by = 4, when = "handling-mentors-animal" } },
 ]''')
 way("burnouts-way", 15, ("The Burnout's Way", 177), ("Der Weg des Ausgebrannten", 207),
-    note="Standard augmentations count as alphaware for Essence (stage 9); lost after +2 Magic (stage 10).")
+    after="standard-as-alphaware = true", note="Lost after +2 Magic (stage 10).")
 way("invisible-way", 20, ("The Invisible Way", 177), ("Der Unsichtbare Weg", 209),
     ["blind-fighting", "combat-sense", "critical-strike", "enhanced-perception", "killing-hands",
      "motion-sense", "nerve-strike", "skate", "three-dimensional-memory", "traceless-walk", "wall-running"],

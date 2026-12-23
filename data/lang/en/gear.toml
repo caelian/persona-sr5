@@ -672,3 +672,131 @@ source = { book = "sr5", page = 446 }
 [function-ultrasound]
 name = "Ultrasound"
 source = { book = "sr5", page = 446 }
+
+[kink-bomb]
+name = "Cortex bomb, kink"
+source = { book = "sr5", page = 452 }
+
+[microbomb]
+name = "Cortex bomb, microbomb"
+source = { book = "sr5", page = 452 }
+
+[area-bomb]
+name = "Cortex bomb, area bomb"
+source = { book = "sr5", page = 452 }
+
+[implanted-cyberdeck]
+name = "Cyberdeck"
+source = { book = "sr5", page = 452 }
+
+[implanted-commlink]
+name = "Commlink"
+source = { book = "sr5", page = 452 }
+
+[datajack]
+name = "Datajack"
+source = { book = "sr5", page = 452 }
+
+[olfactory-booster]
+name = "Olfactory booster"
+source = { book = "sr5", page = 452 }
+
+[taste-booster]
+name = "Taste booster"
+source = { book = "sr5", page = 452 }
+
+[control-rig]
+name = "Control rig"
+source = { book = "sr5", page = 452 }
+
+[implanted-simrig]
+name = "Simrig"
+source = { book = "sr5", page = 452 }
+
+[skilljack]
+name = "Skilljack"
+source = { book = "sr5", page = 452 }
+
+[tooth-compartment]
+name = "Tooth compartment"
+source = { book = "sr5", page = 452 }
+
+[ultrasound-sensor]
+name = "Ultrasound sensor"
+source = { book = "sr5", page = 452 }
+
+[voice-modulator]
+name = "Voice modulator"
+source = { book = "sr5", page = 452 }
+
+[data-lock]
+name = "Data lock"
+source = { book = "sr5", page = 452 }
+
+[cybereyes]
+name = "Cybereyes"
+source = { book = "sr5", page = 453 }
+
+[cyber-image-link]
+name = "Image link"
+source = { book = "sr5", page = 453 }
+
+[cyber-flare-compensation]
+name = "Flare compensation"
+source = { book = "sr5", page = 453 }
+
+[cyber-low-light-vision]
+name = "Low-light vision"
+source = { book = "sr5", page = 453 }
+
+[cyber-retinal-duplication]
+name = "Retinal duplication"
+source = { book = "sr5", page = 453 }
+
+[cyber-smartlink]
+name = "Smartlink"
+source = { book = "sr5", page = 453 }
+
+[cyber-thermographic-vision]
+name = "Thermographic vision"
+source = { book = "sr5", page = 453 }
+
+[cyber-vision-enhancement]
+name = "Vision enhancement"
+source = { book = "sr5", page = 453 }
+
+[cyber-vision-magnification]
+name = "Vision magnification"
+source = { book = "sr5", page = 453 }
+
+[ocular-drone]
+name = "Ocular drone"
+source = { book = "sr5", page = 453 }
+
+[cyberears]
+name = "Cyberears"
+source = { book = "sr5", page = 454 }
+
+[sound-link]
+name = "Sound link"
+source = { book = "sr5", page = 454 }
+
+[cyber-audio-enhancement]
+name = "Audio enhancement"
+source = { book = "sr5", page = 454 }
+
+[balance-augmenter]
+name = "Balance augmenter"
+source = { book = "sr5", page = 454 }
+
+[damper]
+name = "Damper"
+source = { book = "sr5", page = 454 }
+
+[cyber-select-sound-filter]
+name = "Select sound filter"
+source = { book = "sr5", page = 454 }
+
+[cyber-spatial-recognizer]
+name = "Spatial recognizer"
+source = { book = "sr5", page = 454 }

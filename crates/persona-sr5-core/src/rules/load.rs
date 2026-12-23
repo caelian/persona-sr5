@@ -468,6 +468,9 @@ impl Rules {
             for id in item.includes.iter().chain(&item.needs) {
                 require(&index, "gear", id, &mut problems);
             }
+            for id in &item.replaces {
+                require(&index, "qualities", id, &mut problems);
+            }
             effect_problems(&item.effects, false, 0, None, true, &index, &mut problems);
             for id in &item.features {
                 require(&index, "gear-features", id, &mut problems);
@@ -905,6 +908,7 @@ fn effect_problems(
             Effect::Opposed { pool, by } => (Some(by), Some(pool), None),
             Effect::Grant { .. }
             | Effect::Choose { .. }
+            | Effect::CyberwareEssence(_)
             | Effect::Unaware(_)
             | Effect::ForbidSkills(_)
             | Effect::ForbidGroups(_)
@@ -984,6 +988,7 @@ fn effect_problems(
             | Effect::Glitch { .. }
             | Effect::Limit { .. }
             | Effect::Opposed { .. }
+            | Effect::CyberwareEssence(_)
             | Effect::Unaware(_)
             | Effect::ForbidSkills(_)
             | Effect::ForbidGroups(_)
@@ -1092,6 +1097,7 @@ fn requirement_problems(requirement: &Requirement, index: &Index, problems: &mut
         | Requirement::AcademicSkills { .. }
         | Requirement::SpellsOf { .. }
         | Requirement::RatingMax(_)
+        | Requirement::Essence(_)
         | Requirement::Unavailable => {}
     }
 }

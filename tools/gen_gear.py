@@ -1,12 +1,15 @@
 # Generates data/gear.toml, data/gear-features.toml and their en/de text files.
 # Usage: python -I tools/gen_gear.py .
-# Pages: Core p.243-246, p.267, p.436-446, p.448-449 / GRW p.241-243, p.439-450, p.453. The errata to the GRW
+# Pages: Core p.243-246, p.267, p.436-446, p.448-449, p.451-454 / GRW p.241-243, p.439-450, p.453,
+# p.455-459. The errata to the GRW
 # change none of these values. Deck attribute arrays and programs, console Data Processing /
 # Firewall, credstick maximums and sensor ranges wait here for the play sheet.
 # EN/DE differences (DE wins): hacking programs EN 4R in the table on p.246, 6R on p.442;
 # chameleon suit EN 10R, 1,700; chemical seal EN 6,000; chemical protection EN table on
 # p.409 against contact only, but its text and GRW p.410 against inhalation too.
-# Not here yet: autosofts (drones), skillsofts (skilljack).
+# skilljack EN Essence Rating x 0.1, Rating x 20,000.
+# Not here yet: autosofts (drones), skillsofts (skilljack), the Capacity that headware takes in a
+# cyberlimb, what a smartlink does (weapons).
 import sys, pathlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))  # -I leaves tools/ off sys.path
@@ -61,6 +64,9 @@ OTHER = [
     # GRW p.449 leaves out the limit, but its Sensor tests have it too (GRW p.186).
     ("sensor-perception", ("Perception with Electronic Warfare instead, limit = Rating", 445),
      ("Wahrnehmung stattdessen mit Elektronischer Kriegsführung, Limit = Stufe", 449)),
+    ("noise-reduction-1", ("Noise reduction 1 with WiFi", 452), ("Rauschunterdrückung 1 mit WiFi", 456)),
+    ("data-storage", ("Data storage", 452), ("Datenspeicher", 456)),
+    ("built-in-camera", ("Camera", 453), ("Kamera", 458)),
     ("spare-parts", ("Standard spare parts", 443), ("Standard-Ersatzteile", 447)),
 ]
 FEATURES = COMMLINK + DECK + OTHER
@@ -96,7 +102,7 @@ for name, device, avail, cost in [
     ("Fairlight Caliban", 7, 14, 8000),
 ]:
     g(name.lower().replace(" ", "-"), (name, 439), (name, 442), "commlinks", cost, avail, device=device,
-      extra=[features(COMMLINK)])
+      extra=[features(COMMLINK), 'fits = { kind = "commlink" }', "sold-alone = true"])
 IN_COMMLINK = ['fits = { category = "commlinks" }']
 g("sim-module", ("Sim module", 439), ("Sim-Modul", 442), "commlinks", 100, extra=IN_COMMLINK)
 # 250 in total, sim module included (ruling, user 2026-12-23).
@@ -117,7 +123,7 @@ for id, name, device, array, avail, cost in [
     ("fairlight-excalibur", "Fairlight Excalibur", 6, (9, 8, 7, 6), 18, 823250),
 ]:
     g(id, (name, 439), (name, 442), "cyberdecks", cost, avail, R, device,
-      HOT_SIM + [features(DECK)])
+      HOT_SIM + [features(DECK), 'fits = { kind = "cyberdeck" }', "sold-alone = true"])
 
 # "All the features of a commlink" (Core p.266 / GRW p.264).
 # Hot-sim included: ruling, user 2026-12-23, as jumping in needs VR (Core p.265).
@@ -460,9 +466,103 @@ for id, en, de, reach, kinds in [
     g("function-" + id, (en, 446), (de, 450), "sensors", 0,
       extra=[*(rated if kinds else []), "slots = 1", fits("sensor-function")])
 
-assert len({x[0] for x in G}) == len(G) == 164, len(G)
+# Core p.451-454 / GRW p.455-459. `essence` in hundredths of a point.
+def implant(id, en, de, page, category, essence, cost, avail=0, legality=None, extra=(), device=None):
+    g(id, (en, page[0]), (de, page[1]), category, cost, avail, legality, device, [f"essence = {essence}", *extra])
 
-HEAD = """# Gear (Core p.243-246, p.267, p.436-446, p.448-449 / GRW p.241-243, p.439-450, p.453).
+def dice(pool, by, when=None, kind="dice"):
+    pool = f"pool = {{ {pool} }}, " if pool else ""
+    return f"{{ {kind} = {{ {pool}by = {by}" + (f", when = {q(when)}" if when else "") + " } }"
+
+def effects(*entries):
+    return f"effects = [{', '.join(entries)}]"
+
+def built_around(kind):
+    return f"around = {q(kind)}"
+
+PERCEPTION, VEHICLE = 'skill = "perception"', 'category = "vehicle"'
+SIM = 'includes = ["sim-module"]'
+for id, en, de, essence, avail, legality, cost, extra in [
+    ("kink-bomb", "Cortex bomb, kink", "Cortexbombe, Spleenbombe", 0, 12, F, 10000, []),
+    ("microbomb", "Cortex bomb, microbomb", "Cortexbombe, Mikrobombe", 0, 16, F, 25000, []),
+    ("area-bomb", "Cortex bomb, area bomb", "Cortexbombe, Flächenbombe", 0, 20, F, 40000, []),
+    # The deck and the commlink are bought as their parts, at their own price and availability.
+    ("implanted-cyberdeck", "Cyberdeck", "Cyberdeck", 40, 5, R, 5000, [built_around("cyberdeck")]),
+    ("implanted-commlink", "Commlink", "Kommlink", 20, 0, None, 2000, [built_around("commlink"), SIM]),
+    ("datajack", "Datajack", "Datenbuchse", 10, 2, None, 1000,
+     [feature("retractable-data-cable", "data-storage", "noise-reduction-1")]),
+    ("olfactory-booster", "Olfactory booster", "Geruchsbooster", 20, per(3), None, per(4000),
+     [RATED, effects(dice(PERCEPTION, BY_RATING, "noticing-by-smell"))]),
+    # The erratum gives it Ratings.
+    ("taste-booster", "Taste booster", "Geschmacksbooster", 20, per(3), None, per(3000),
+     [RATED, effects(dice(PERCEPTION, BY_RATING, "noticing-by-taste"))]),
+    # EN raises Handling and Speed only, DE every limit of the vehicle. The threshold stays at least 1.
+    ("control-rig", "Control rig", "Riggerkontrolle", per(100), [5, 10, 15], R, [43000, 97000, 208000],
+     ["ratings = [1, 3]", SIM, feature("universal-data-connector", "retractable-data-cable"),
+      effects(dice(VEHICLE, BY_RATING, "jumped-in"), dice(VEHICLE, BY_RATING, "jumped-in", "limit"),
+              dice(VEHICLE, "{ per-level = -1 }", "jumped-in", "threshold"))]),
+    ("implanted-simrig", "Simrig", "Simrig", 20, 12, R, 4000, []),
+    ("skilljack", "Skilljack", "Talentbuchse", 10, per(2), None, per(1000), [RATED]),
+    ("tooth-compartment", "Tooth compartment", "Zahnbehälter", 0, 8, None, 800, []),
+    ("ultrasound-sensor", "Ultrasound sensor", "Ultraschallsensor", 25, 10, None, per(12000), [RATED]),
+    ("voice-modulator", "Voice modulator", "Stimmenmodulator", 20, per(3), F, per(5000),
+     [RATED, effects(dice('skill = "impersonation"', BY_RATING))]),
+]:
+    implant(id, en, de, (452, 457), "headware", essence, cost, avail, legality, extra)
+implant("data-lock", "Data lock", "Datenschloss", (452, 457), "headware", 10, per(1000), per(2),
+        extra=["ratings = [1, 12]"], device="rated")
+
+def organ(id, en, de, page, category, costs, *extra):
+    """Replaces the natural eyes or ears; its parts use Capacity instead of Essence."""
+    implant(id, en, de, page, category, [20, 30, 40, 50], costs, [3, 6, 9, 12],
+            extra=["ratings = [1, 4]", "capacity = { per-rating = 4 }", f"takes = [{q(category)}]", *extra])
+
+def modification(category, slots):
+    return [f"slots = {slots}", fits(category), "sold-alone = true"]
+
+EYES = (453, 458)
+organ("cybereyes", "Cybereyes", "Cyberaugen", EYES, "eyeware", [4000, 6000, 10000, 14000],
+      'includes = ["cyber-image-link"]', feature("built-in-camera"),
+      # GRW p.458: all natural vision enhancements are lost.
+      'replaces = ["low-light-vision", "thermographic-vision"]')
+implant("cyber-image-link", "Image link", "Bildverbindung", EYES, "eyeware", 10, 1000, 4)
+BY_SLOTS = "{ per-rating = 1 }"
+for id, en, de, slots, avail, legality, cost, extra in [
+    ("flare-compensation", "Flare compensation", "Blitzkompensation", 1, 4, None, 1000, []),
+    ("low-light-vision", "Low-light vision", "Restlichtverstärkung", 2, 4, None, 1500, []),
+    ("retinal-duplication", "Retinal duplication", "Retinaduplikat", 1, 16, F, per(20000), [RATED]),
+    ("smartlink", "Smartlink", "Smartlink", 3, 8, R, 4000, []),
+    ("thermographic-vision", "Thermographic vision", "Infrarotsicht", 2, 4, None, 1500, []),
+    ("vision-enhancement", "Vision enhancement", "Sichtverbesserung", BY_SLOTS, per(3), None, per(4000),
+     [RATED_3, perceives("noticing-by-sight", BY_RATING)]),
+    ("vision-magnification", "Vision magnification", "Sichtvergrößerung", 2, 4, None, 2000, []),
+]:
+    implant("cyber-" + id, en, de, EYES, "eyeware", 20 if id == "smartlink" else 10, cost, avail, legality,
+            [*extra, *modification("eyeware", slots)])
+g("ocular-drone", ("Ocular drone", 453), ("Okulardrohne", 458), "eyeware", 6000, 6,
+  extra=["slots = 6", fits("eyeware")])
+
+EARS = (454, 459)
+organ("cyberears", "Cyberears", "Cyberohren", EARS, "earware", [3000, 4500, 7500, 11000],
+      'includes = ["sound-link"]')
+implant("sound-link", "Sound link", "Audioverbindung", EARS, "earware", 10, 1000, 4)
+for id, en, de, slots, avail, cost, extra in [
+    ("cyber-audio-enhancement", "Audio enhancement", "Audioverbesserung", BY_SLOTS, per(3), per(4000),
+     [RATED_3, perceives("noticing-by-hearing", BY_RATING)]),
+    ("balance-augmenter", "Balance augmenter", "Balanceverstärker", 4, 8, 8000,
+     [effects(dice(None, 1, "keeping-balance"))]),
+    ("damper", "Damper", "Dämpfer", 1, 6, 2250, [effects(dice(None, 2, "resisting-sonic-attacks"))]),
+    ("cyber-select-sound-filter", "Select sound filter", "Selektiver Geräuschfilter", BY_SLOTS, per(3), per(3500),
+     [RATED, feature("sound-recognition")]),
+    ("cyber-spatial-recognizer", "Spatial recognizer", "Richtungsdetektor", 2, 8, 4000,
+     [perceives("locating-a-sound", 2)]),
+]:
+    implant(id, en, de, EARS, "earware", 10, cost, avail, extra=[*extra, *modification("earware", slots)])
+
+assert len({x[0] for x in G}) == len(G) == 196, len(G)
+
+HEAD = """# Gear (Core p.243-246, p.267, p.436-446, p.448-449, p.451-454 / GRW p.241-243, p.439-450, p.453,
+# p.455-459).
 # `cost` (nuyen) and `avail`: a number, `{ base, per-rating }`, or one value per rating.
 # `rated-device`: the item's Rating is its Device Rating. `adds-avail`: the availability
 # adds to that of the item it goes into. `pack`: how many the price buys. `includes`: what
@@ -472,7 +572,10 @@ HEAD = """# Gear (Core p.243-246, p.267, p.436-446, p.448-449 / GRW p.241-243, p
 # `armor-bonus` adds to it. `effects`: while worn, `per-level` goes by the Rating.
 # `worn`: put on and taken off for what its parts do.
 # `sensor-max`: the highest Rating of a sensor in it. `host-rated`: always at the Rating of
-# what it goes into."""
+# what it goes into. `essence`: what an implant costs as Standard, in hundredths of a point; as a
+# part of cybereyes or cyberears it uses `slots` instead. `around`: the one part it has to have.
+# The commlink or deck in an implant keeps its price at any grade (ruling, user 2026-12-23).
+# `replaces`: the natural abilities (granted qualities) lost to it."""
 write("data/gear.toml", "\n\n".join([HEAD] + [x[3] for x in G]) + "\n")
 write("data/lang/en/gear.toml", texts(G, 1, "sr5", {"fake-license": LICENSES}))
 write("data/lang/de/gear.toml", texts(G, 2, "sr5-de", {"fake-license": LICENSES}))

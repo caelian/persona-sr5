@@ -88,7 +88,8 @@ impl Character {
 
         if let Some(metatype) = rules.metatypes.iter().find(|m| m.id == self.metatype) {
             let mut at_max = Vec::new();
-            for (&attribute, &rating) in &self.attributes {
+            for &attribute in self.attributes.keys() {
+                let rating = self.natural(rules, attribute);
                 if let Some(max) = self.attribute_max(rules, attribute)
                     && rating > max
                 {
@@ -418,7 +419,7 @@ impl Character {
                 warnings.push(format!("{forms} of {free} free complex forms chosen"));
             }
 
-            let magic_rating = self.natural(Attribute::Magic);
+            let magic_rating = self.natural(rules, Attribute::Magic);
             if !magic.powers.is_empty() && !matches!(magic.kind.as_str(), ADEPT | MYSTIC_ADEPT) {
                 errors.push(format!("adept powers: not available to {who}"));
             }
@@ -463,7 +464,7 @@ impl Character {
                 }
             }
             let discounts = magic.powers.iter().filter(|p| p.way).count();
-            let max = self.way_discount_max();
+            let max = self.way_discount_max(rules);
             if discounts > max {
                 errors.push(format!("Way discounts: {discounts}, at most {max}"));
             }
@@ -585,13 +586,14 @@ impl Character {
         }
         let mut report = CreationReport { errors, warnings };
         self.gear_report(rules, &mut report);
+        self.essence_report(rules, &mut report);
         report
     }
 
     /// Creation points used and available: the Priority/Sum to Ten pools, then
     /// the free knowledge points (every method).
     pub fn pools(&self, rules: &Rules) -> Vec<Pool> {
-        let a = |attribute| u32::from(self.natural(attribute));
+        let a = |attribute| u32::from(self.natural(rules, attribute));
         let free = (a(Attribute::Intuition) + a(Attribute::Logic))
             * u32::from(rules.creation.knowledge_points_per_attribute);
         let knowledge: u32 = self

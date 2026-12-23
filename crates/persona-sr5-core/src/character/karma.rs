@@ -53,7 +53,7 @@ impl Character {
             .map_or(rules.point_buy.contact_karma_per_charisma, |l| {
                 l.contact_karma_per_charisma
             });
-        u32::from(self.natural(Attribute::Charisma)) * u32::from(rate)
+        u32::from(self.natural(rules, Attribute::Charisma)) * u32::from(rate)
     }
 
     /// Knapsack items for attribute points: option `p` puts `p` points on the
@@ -70,7 +70,7 @@ impl Character {
                 let min = metatype
                     .and_then(|m| m.attributes.get(a))
                     .map_or(0, |r| r.min);
-                let rating = self.natural(a).max(min);
+                let rating = self.natural(rules, a).max(min);
                 (0..=rating - min)
                     .map(|p| {
                         (
@@ -359,7 +359,8 @@ impl Character {
     }
 
     /// Karma for one attribute's ranks above its start plus points. The start is
-    /// the metatype minimum, or the magic type's rating for Magic and Resonance.
+    /// the metatype minimum, or the magic type's rating for Magic and Resonance;
+    /// Essence loss comes off before the Karma (ruling, user 2026-12-23).
     pub fn attribute_karma(&self, rules: &Rules, attribute: Attribute) -> u32 {
         let start = match self.magic_start(rules) {
             Some((a, start)) if a == attribute => Some(start),
@@ -371,10 +372,11 @@ impl Character {
                 .map(|range| range.min),
         };
         let Some(start) = start else { return 0 };
-        let rating = self.natural(attribute);
+        let rating = self.natural(rules, attribute);
         let points = self.attribute_points.get(&attribute).copied().unwrap_or(0);
+        let before_karma = start.saturating_add(points);
         steps(
-            start.saturating_add(points),
+            before_karma - self.rating_loss(rules, attribute),
             rating,
             rules.point_buy.attribute,
         )

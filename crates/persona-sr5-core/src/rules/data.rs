@@ -300,6 +300,9 @@ pub struct Way {
     /// Every power but these, instead of `powers`.
     #[serde(default)]
     pub except: Vec<String>,
+    /// Standard implants cost the Essence of alphaware (SG p.177, SG-DE p.207).
+    #[serde(default)]
+    pub standard_as_alphaware: bool,
     /// One discount may go to a power from another Way's `powers`.
     #[serde(default)]
     pub other_way: bool,

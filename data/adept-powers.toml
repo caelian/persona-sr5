@@ -551,6 +551,6 @@ unmodelled = true
 
 [[adept-power]]
 id = "state-of-purity"
-# Needs Essence 6: always true until augmentations (stage 9).
 cost = 1.5
+requires = { essence = 6 }
 unmodelled = true

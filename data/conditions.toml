@@ -194,10 +194,16 @@ id = "initiating-opposed-social-test"
 id = "insight-into-feelings"
 
 [[condition]]
+id = "jumped-in"
+
+[[condition]]
 id = "jumping"
 
 [[condition]]
 id = "juryrigging"
+
+[[condition]]
+id = "keeping-balance"
 
 [[condition]]
 id = "killed-the-undeserving"
@@ -252,6 +258,12 @@ id = "noticing-by-sight"
 
 [[condition]]
 id = "noticing-by-sight-wifi"
+
+[[condition]]
+id = "noticing-by-smell"
+
+[[condition]]
+id = "noticing-by-taste"
 
 [[condition]]
 id = "obeying-against-own-wishes"
@@ -351,6 +363,9 @@ id = "resisting-physical-damage"
 
 [[condition]]
 id = "resisting-running-fatigue"
+
+[[condition]]
+id = "resisting-sonic-attacks"
 
 [[condition]]
 id = "resisting-spells"

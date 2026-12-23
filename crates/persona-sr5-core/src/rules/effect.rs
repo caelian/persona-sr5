@@ -53,6 +53,8 @@ pub enum Effect {
         pool: PoolTarget,
         by: Amount,
     },
+    /// Cyberware costs this many times its Essence (Core p.83, GRW p.92).
+    CyberwareEssence(u8),
     /// Skills in the set without a rating can't be defaulted ("unaware", Core p.131,
     /// GRW p.131).
     Unaware(SkillSet),
@@ -456,6 +458,8 @@ pub enum Requirement {
         ids: Vec<String>,
         count: usize,
     },
+    /// At least this much Essence, in points.
+    Essence(u8),
     /// The quality is taken at no higher level.
     RatingMax(u8),
     /// Needs something the data does not have yet, written `"unavailable"`.

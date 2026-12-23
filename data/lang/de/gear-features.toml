@@ -110,6 +110,18 @@ source = { book = "sr5-de", page = 449 }
 name = "Wahrnehmung stattdessen mit Elektronischer Kriegsführung, Limit = Stufe"
 source = { book = "sr5-de", page = 449 }
 
+[noise-reduction-1]
+name = "Rauschunterdrückung 1 mit WiFi"
+source = { book = "sr5-de", page = 456 }
+
+[data-storage]
+name = "Datenspeicher"
+source = { book = "sr5-de", page = 456 }
+
+[built-in-camera]
+name = "Kamera"
+source = { book = "sr5-de", page = 458 }
+
 [spare-parts]
 name = "Standard-Ersatzteile"
 source = { book = "sr5-de", page = 447 }

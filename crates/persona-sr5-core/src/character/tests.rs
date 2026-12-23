@@ -4,6 +4,7 @@ use crate::rules::Amount;
 mod check;
 mod convert;
 mod creation;
+mod essence;
 mod gear;
 mod karma;
 mod model;

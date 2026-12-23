@@ -116,7 +116,7 @@ p("master-archer", ("Master Archer", 191, "ht"), ("Meisterbogenschütze", 183, "
 p("precision-throwing", ("Precision Throwing", 191, "ht"), ("Weitwurf", 183, "hz"), ("per-level", 0.25), None, True, None, "Strength +2 per level for the range of thrown weapons", max_level=3)
 # Better Than Bad p.159-160 / Schattenhelden p.165-166.
 p("mystic-aptitude", ("Mystic Aptitude", 159, "btb"), ("Mystische Fähigkeit", 166, "sh"), ("per-level", 0.75), None, True, "simple", "Magic + level replaces a Physical attribute for Magic Combat Turns; Drain level x 2; once per 30 / 15 / 1 minutes; not with Attribute Boost", max_level=3)
-p("state-of-purity", ("State of Purity", 160, "btb"), ("Innere Reinheit", 165, "sh"), ("cost", 1.5), None, True, "complex", "unarmed DV Magic + Strength, P or S, AP -(Magic / 2 round up) for Magic Combat Turns; Drain Magic / 2 round up + turns active")
+p("state-of-purity", ("State of Purity", 160, "btb"), ("Innere Reinheit", 165, "sh"), ("cost", 1.5), None, True, "complex", "unarmed DV Magic + Strength, P or S, AP -(Magic / 2 round up) for Magic Combat Turns; Drain Magic / 2 round up + turns active", requires="essence = 6")
 
 assert len(P) == 92 and len({x[0] for x in P}) == len(P)
 
@@ -245,7 +245,6 @@ COMMENTS = {
                                "# dice (SZ p.23); DE wins.",
     "iron-lungs": "# EN tests Swimming, DE Diving (SZ p.23); DE wins.",
     "adept-spell": "# Opens Spellcasting (its `requires`) for this one spell. Drain is always Physical.",
-    "state-of-purity": "# Needs Essence 6: always true until augmentations (stage 9).",
 }
 COMMENTS |= dict.fromkeys(["light-touch", "mimic"], "# No English text in Street Grimoire or its errata.")
 assert set(COMMENTS) <= {x[0] for x in P}
@@ -261,7 +260,8 @@ for x in P:
     if x[8]:
         lines.append(f"max-level = {x[8]}")
     if x[9]:
-        lines.append(f"requires = {{ adept-power = {q(x[9])} }}")
+        requires = x[9] if "=" in x[9] else f"adept-power = {q(x[9])}"
+        lines.append(f"requires = {{ {requires} }}")
     if x[4]:
         lines.append(f"choice = {q(x[4])}")
     if x[0] in SKILLS:

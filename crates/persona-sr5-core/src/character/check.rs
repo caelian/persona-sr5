@@ -207,7 +207,7 @@ impl Character {
             }
         }
         if let Some((attribute, start)) = self.magic_start(rules) {
-            let rating = self.natural(attribute);
+            let rating = self.attributes.get(&attribute).copied().unwrap_or(0);
             let points = self.attribute_points.get(&attribute).copied().unwrap_or(0);
             if points > rating.saturating_sub(start) {
                 errors.push(format!(
@@ -494,6 +494,7 @@ impl Character {
             }
         }
         errors.extend(self.gear.iter().flat_map(|p| p.problems(rules, None)));
+        errors.extend(self.organ_problems(rules));
         errors.extend(self.book_problems(rules));
         errors
     }
@@ -516,7 +517,7 @@ impl Character {
                 errors.push(format!("{name}: unknown drake power `{id}`"));
                 continue;
             };
-            let max = self.drake_power_max(power);
+            let max = self.drake_power_max(rules, power);
             if times == 0 || times > max {
                 errors.push(format!(
                     "{name}: drake power `{id}` {times} times, from 1 to {max}"

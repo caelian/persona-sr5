@@ -1,4 +1,5 @@
-# Gear (Core p.243-246, p.267, p.436-446, p.448-449 / GRW p.241-243, p.439-450, p.453).
+# Gear (Core p.243-246, p.267, p.436-446, p.448-449, p.451-454 / GRW p.241-243, p.439-450, p.453,
+# p.455-459).
 # `cost` (nuyen) and `avail`: a number, `{ base, per-rating }`, or one value per rating.
 # `rated-device`: the item's Rating is its Device Rating. `adds-avail`: the availability
 # adds to that of the item it goes into. `pack`: how many the price buys. `includes`: what
@@ -8,12 +9,17 @@
 # `armor-bonus` adds to it. `effects`: while worn, `per-level` goes by the Rating.
 # `worn`: put on and taken off for what its parts do.
 # `sensor-max`: the highest Rating of a sensor in it. `host-rated`: always at the Rating of
-# what it goes into.
+# what it goes into. `essence`: what an implant costs as Standard, in hundredths of a point; as a
+# part of cybereyes or cyberears it uses `slots` instead. `around`: the one part it has to have.
+# The commlink or deck in an implant keeps its price at any grade (ruling, user 2026-12-23).
+# `replaces`: the natural abilities (granted qualities) lost to it.
 
 [[gear]]
 id = "meta-link"
 category = "commlinks"
 features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+fits = { kind = "commlink" }
+sold-alone = true
 device-rating = 1
 cost = 100
 avail = 2
@@ -22,6 +28,8 @@ avail = 2
 id = "sony-emperor"
 category = "commlinks"
 features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+fits = { kind = "commlink" }
+sold-alone = true
 device-rating = 2
 cost = 700
 avail = 4
@@ -30,6 +38,8 @@ avail = 4
 id = "renraku-sensei"
 category = "commlinks"
 features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+fits = { kind = "commlink" }
+sold-alone = true
 device-rating = 3
 cost = 1000
 avail = 6
@@ -38,6 +48,8 @@ avail = 6
 id = "erika-elite"
 category = "commlinks"
 features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+fits = { kind = "commlink" }
+sold-alone = true
 device-rating = 4
 cost = 2500
 avail = 8
@@ -46,6 +58,8 @@ avail = 8
 id = "hermes-ikon"
 category = "commlinks"
 features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+fits = { kind = "commlink" }
+sold-alone = true
 device-rating = 5
 cost = 3000
 avail = 10
@@ -54,6 +68,8 @@ avail = 10
 id = "transys-avalon"
 category = "commlinks"
 features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+fits = { kind = "commlink" }
+sold-alone = true
 device-rating = 6
 cost = 5000
 avail = 12
@@ -62,6 +78,8 @@ avail = 12
 id = "fairlight-caliban"
 category = "commlinks"
 features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+fits = { kind = "commlink" }
+sold-alone = true
 device-rating = 7
 cost = 8000
 avail = 14
@@ -87,6 +105,8 @@ id = "erika-mcd-1"
 category = "cyberdecks"
 includes = ["hot-sim-module"]
 features = ["universal-data-connector", "retractable-data-cable"]
+fits = { kind = "cyberdeck" }
+sold-alone = true
 device-rating = 1
 cost = 49500
 avail = 3
@@ -97,6 +117,8 @@ id = "microdeck-summit"
 category = "cyberdecks"
 includes = ["hot-sim-module"]
 features = ["universal-data-connector", "retractable-data-cable"]
+fits = { kind = "cyberdeck" }
+sold-alone = true
 device-rating = 1
 cost = 58000
 avail = 3
@@ -107,6 +129,8 @@ id = "microtronica-azteca-200"
 category = "cyberdecks"
 includes = ["hot-sim-module"]
 features = ["universal-data-connector", "retractable-data-cable"]
+fits = { kind = "cyberdeck" }
+sold-alone = true
 device-rating = 2
 cost = 110250
 avail = 6
@@ -117,6 +141,8 @@ id = "hermes-chariot"
 category = "cyberdecks"
 includes = ["hot-sim-module"]
 features = ["universal-data-connector", "retractable-data-cable"]
+fits = { kind = "cyberdeck" }
+sold-alone = true
 device-rating = 2
 cost = 123000
 avail = 6
@@ -127,6 +153,8 @@ id = "novatech-navigator"
 category = "cyberdecks"
 includes = ["hot-sim-module"]
 features = ["universal-data-connector", "retractable-data-cable"]
+fits = { kind = "cyberdeck" }
+sold-alone = true
 device-rating = 3
 cost = 205750
 avail = 9
@@ -137,6 +165,8 @@ id = "renraku-tsurugi"
 category = "cyberdecks"
 includes = ["hot-sim-module"]
 features = ["universal-data-connector", "retractable-data-cable"]
+fits = { kind = "cyberdeck" }
+sold-alone = true
 device-rating = 3
 cost = 214125
 avail = 9
@@ -147,6 +177,8 @@ id = "sony-ciy-720"
 category = "cyberdecks"
 includes = ["hot-sim-module"]
 features = ["universal-data-connector", "retractable-data-cable"]
+fits = { kind = "cyberdeck" }
+sold-alone = true
 device-rating = 4
 cost = 345000
 avail = 12
@@ -157,6 +189,8 @@ id = "shiawase-cyber-5"
 category = "cyberdecks"
 includes = ["hot-sim-module"]
 features = ["universal-data-connector", "retractable-data-cable"]
+fits = { kind = "cyberdeck" }
+sold-alone = true
 device-rating = 5
 cost = 549375
 avail = 15
@@ -167,6 +201,8 @@ id = "fairlight-excalibur"
 category = "cyberdecks"
 includes = ["hot-sim-module"]
 features = ["universal-data-connector", "retractable-data-cable"]
+fits = { kind = "cyberdeck" }
+sold-alone = true
 device-rating = 6
 cost = 823250
 avail = 18
@@ -1375,3 +1411,310 @@ category = "sensors"
 slots = 1
 fits = { kind = "sensor-function" }
 cost = 0
+
+[[gear]]
+id = "kink-bomb"
+category = "headware"
+essence = 0
+cost = 10000
+avail = 12
+legality = "forbidden"
+
+[[gear]]
+id = "microbomb"
+category = "headware"
+essence = 0
+cost = 25000
+avail = 16
+legality = "forbidden"
+
+[[gear]]
+id = "area-bomb"
+category = "headware"
+essence = 0
+cost = 40000
+avail = 20
+legality = "forbidden"
+
+[[gear]]
+id = "implanted-cyberdeck"
+category = "headware"
+essence = 40
+around = "cyberdeck"
+cost = 5000
+avail = 5
+legality = "restricted"
+
+[[gear]]
+id = "implanted-commlink"
+category = "headware"
+essence = 20
+around = "commlink"
+includes = ["sim-module"]
+cost = 2000
+
+[[gear]]
+id = "datajack"
+category = "headware"
+essence = 10
+features = ["retractable-data-cable", "noise-reduction-1", "data-storage"]
+cost = 1000
+avail = 2
+
+[[gear]]
+id = "olfactory-booster"
+category = "headware"
+essence = 20
+ratings = [1, 6]
+effects = [{ dice = { pool = { skill = "perception" }, by = { per-level = 1 }, when = "noticing-by-smell" } }]
+cost = { per-rating = 4000 }
+avail = { per-rating = 3 }
+
+[[gear]]
+id = "taste-booster"
+category = "headware"
+essence = 20
+ratings = [1, 6]
+effects = [{ dice = { pool = { skill = "perception" }, by = { per-level = 1 }, when = "noticing-by-taste" } }]
+cost = { per-rating = 3000 }
+avail = { per-rating = 3 }
+
+[[gear]]
+id = "control-rig"
+category = "headware"
+essence = { per-rating = 100 }
+ratings = [1, 3]
+includes = ["sim-module"]
+features = ["universal-data-connector", "retractable-data-cable"]
+effects = [{ dice = { pool = { category = "vehicle" }, by = { per-level = 1 }, when = "jumped-in" } }, { limit = { pool = { category = "vehicle" }, by = { per-level = 1 }, when = "jumped-in" } }, { threshold = { pool = { category = "vehicle" }, by = { per-level = -1 }, when = "jumped-in" } }]
+cost = [43000, 97000, 208000]
+avail = [5, 10, 15]
+legality = "restricted"
+
+[[gear]]
+id = "implanted-simrig"
+category = "headware"
+essence = 20
+cost = 4000
+avail = 12
+legality = "restricted"
+
+[[gear]]
+id = "skilljack"
+category = "headware"
+essence = 10
+ratings = [1, 6]
+cost = { per-rating = 1000 }
+avail = { per-rating = 2 }
+
+[[gear]]
+id = "tooth-compartment"
+category = "headware"
+essence = 0
+cost = 800
+avail = 8
+
+[[gear]]
+id = "ultrasound-sensor"
+category = "headware"
+essence = 25
+ratings = [1, 6]
+cost = { per-rating = 12000 }
+avail = 10
+
+[[gear]]
+id = "voice-modulator"
+category = "headware"
+essence = 20
+ratings = [1, 6]
+effects = [{ dice = { pool = { skill = "impersonation" }, by = { per-level = 1 } } }]
+cost = { per-rating = 5000 }
+avail = { per-rating = 3 }
+legality = "forbidden"
+
+[[gear]]
+id = "data-lock"
+category = "headware"
+essence = 10
+ratings = [1, 12]
+rated-device = true
+cost = { per-rating = 1000 }
+avail = { per-rating = 2 }
+
+[[gear]]
+id = "cybereyes"
+category = "eyeware"
+essence = [20, 30, 40, 50]
+ratings = [1, 4]
+capacity = { per-rating = 4 }
+takes = ["eyeware"]
+includes = ["cyber-image-link"]
+features = ["built-in-camera"]
+replaces = ["low-light-vision", "thermographic-vision"]
+cost = [4000, 6000, 10000, 14000]
+avail = [3, 6, 9, 12]
+
+[[gear]]
+id = "cyber-image-link"
+category = "eyeware"
+essence = 10
+cost = 1000
+avail = 4
+
+[[gear]]
+id = "cyber-flare-compensation"
+category = "eyeware"
+essence = 10
+slots = 1
+fits = { kind = "eyeware" }
+sold-alone = true
+cost = 1000
+avail = 4
+
+[[gear]]
+id = "cyber-low-light-vision"
+category = "eyeware"
+essence = 10
+slots = 2
+fits = { kind = "eyeware" }
+sold-alone = true
+cost = 1500
+avail = 4
+
+[[gear]]
+id = "cyber-retinal-duplication"
+category = "eyeware"
+essence = 10
+ratings = [1, 6]
+slots = 1
+fits = { kind = "eyeware" }
+sold-alone = true
+cost = { per-rating = 20000 }
+avail = 16
+legality = "forbidden"
+
+[[gear]]
+id = "cyber-smartlink"
+category = "eyeware"
+essence = 20
+slots = 3
+fits = { kind = "eyeware" }
+sold-alone = true
+cost = 4000
+avail = 8
+legality = "restricted"
+
+[[gear]]
+id = "cyber-thermographic-vision"
+category = "eyeware"
+essence = 10
+slots = 2
+fits = { kind = "eyeware" }
+sold-alone = true
+cost = 1500
+avail = 4
+
+[[gear]]
+id = "cyber-vision-enhancement"
+category = "eyeware"
+essence = 10
+ratings = [1, 3]
+effects = [{ limit = { pool = { skill = "perception" }, by = { per-level = 1 }, when = "noticing-by-sight" } }, { dice = { pool = { skill = "perception" }, by = { per-level = 1 }, when = "noticing-by-sight-wifi" } }]
+slots = { per-rating = 1 }
+fits = { kind = "eyeware" }
+sold-alone = true
+cost = { per-rating = 4000 }
+avail = { per-rating = 3 }
+
+[[gear]]
+id = "cyber-vision-magnification"
+category = "eyeware"
+essence = 10
+slots = 2
+fits = { kind = "eyeware" }
+sold-alone = true
+cost = 2000
+avail = 4
+
+[[gear]]
+id = "ocular-drone"
+category = "eyeware"
+slots = 6
+fits = { kind = "eyeware" }
+cost = 6000
+avail = 6
+
+[[gear]]
+id = "cyberears"
+category = "earware"
+essence = [20, 30, 40, 50]
+ratings = [1, 4]
+capacity = { per-rating = 4 }
+takes = ["earware"]
+includes = ["sound-link"]
+cost = [3000, 4500, 7500, 11000]
+avail = [3, 6, 9, 12]
+
+[[gear]]
+id = "sound-link"
+category = "earware"
+essence = 10
+cost = 1000
+avail = 4
+
+[[gear]]
+id = "cyber-audio-enhancement"
+category = "earware"
+essence = 10
+ratings = [1, 3]
+effects = [{ limit = { pool = { skill = "perception" }, by = { per-level = 1 }, when = "noticing-by-hearing" } }, { dice = { pool = { skill = "perception" }, by = { per-level = 1 }, when = "noticing-by-hearing-wifi" } }]
+slots = { per-rating = 1 }
+fits = { kind = "earware" }
+sold-alone = true
+cost = { per-rating = 4000 }
+avail = { per-rating = 3 }
+
+[[gear]]
+id = "balance-augmenter"
+category = "earware"
+essence = 10
+effects = [{ dice = { by = 1, when = "keeping-balance" } }]
+slots = 4
+fits = { kind = "earware" }
+sold-alone = true
+cost = 8000
+avail = 8
+
+[[gear]]
+id = "damper"
+category = "earware"
+essence = 10
+effects = [{ dice = { by = 2, when = "resisting-sonic-attacks" } }]
+slots = 1
+fits = { kind = "earware" }
+sold-alone = true
+cost = 2250
+avail = 6
+
+[[gear]]
+id = "cyber-select-sound-filter"
+category = "earware"
+essence = 10
+ratings = [1, 6]
+features = ["sound-recognition"]
+slots = { per-rating = 1 }
+fits = { kind = "earware" }
+sold-alone = true
+cost = { per-rating = 3500 }
+avail = { per-rating = 3 }
+
+[[gear]]
+id = "cyber-spatial-recognizer"
+category = "earware"
+essence = 10
+effects = [{ limit = { pool = { skill = "perception" }, by = 2, when = "locating-a-sound" } }, { dice = { pool = { skill = "perception" }, by = 2, when = "locating-a-sound-wifi" } }]
+slots = 2
+fits = { kind = "earware" }
+sold-alone = true
+cost = 4000
+avail = 8

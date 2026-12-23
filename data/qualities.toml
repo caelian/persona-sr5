@@ -424,7 +424,8 @@ unmodelled = true
 id = "sensitive-system"
 kind = "negative"
 karma = 12
-# Cyberware Essence doubled, no bioware; Body + Willpower (4) test before Drain or Fading (GRW p.92 errata).
+effects = [{ cyberware-essence = 2 }]
+# No bioware (stage 9-4b); Body + Willpower (4) test before Drain or Fading (GRW p.92 errata).
 unmodelled = true
 
 [[quality]]
@@ -590,8 +591,8 @@ id = "burnouts-way"
 kind = "positive"
 karma = 15
 requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
-way = {}
-# Standard augmentations count as alphaware for Essence (stage 9); lost after +2 Magic (stage 10).
+way.standard-as-alphaware = true
+# Lost after +2 Magic (stage 10).
 unmodelled = true
 
 [[quality]]

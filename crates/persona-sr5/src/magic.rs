@@ -58,7 +58,7 @@ pub(super) fn magic(
     if powers && (split || magic.power_points.is_some()) {
         form = form.child(field(
             "Power Points bought",
-            bought_points(character, cx),
+            bought_points(rules, character, cx),
             cx,
         ));
     }
@@ -181,9 +181,9 @@ fn tradition_values(rules: &Rules, character: &Character, cx: &App) -> Option<Di
 }
 
 /// A mystic adept's stepper for the Power Points bought with Karma.
-fn bought_points(character: &Character, cx: &mut Context<Persona>) -> AnyElement {
+fn bought_points(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> AnyElement {
     let points = character.magic.as_ref().and_then(|m| m.power_points);
-    let max = character.natural(Attribute::Magic);
+    let max = character.natural(rules, Attribute::Magic);
     stepper(
         "power-points".into(),
         points.unwrap_or(0),
@@ -639,7 +639,7 @@ fn power_list(
     let (spent, available) = character.power_points(rules);
     let mut about = format!("{spent} of {available} Power Points");
     let discounts = picks.iter().filter(|p| p.way).count();
-    let max_discounts = character.way_discount_max();
+    let max_discounts = character.way_discount_max(rules);
     // Listed while set without a Way too, so the check's error can be cleared.
     let discounted = character.way(rules).is_some() || discounts > 0;
     let mut header = head_row(cx)
@@ -890,7 +890,7 @@ fn affordable(rules: &Rules, character: &Character, pick: &PowerPick) -> Option<
         way: true,
         ..pick.clone()
     };
-    let discount = powers.filter(|p| p.way).count() < character.way_discount_max()
+    let discount = powers.filter(|p| p.way).count() < character.way_discount_max(rules)
         && character.way_discount_problem(rules, pick).is_none();
     (discount && pays(&discounted)).then_some(discounted)
 }
@@ -1236,7 +1236,7 @@ pub(super) fn set_magic_type(rules: &Rules, c: &mut Character, kind: Option<Stri
 /// doesn't offer has no start, so it takes point-buy's; the report says so.
 pub(super) fn magic_start(rules: &Rules, c: &Character) -> Option<(Attribute, u8)> {
     c.magic_start(rules).or_else(|| {
-        let attribute = c.magic_attribute(rules)?;
+        let attribute = c.type_attribute(rules)?;
         Some((attribute, rules.point_buy.magic_type_rating))
     })
 }
@@ -1248,6 +1248,7 @@ pub(super) fn magic_start(rules: &Rules, c: &Character) -> Option<(Attribute, u8
 /// rating.
 pub(super) fn refit(rules: &Rules, c: &mut Character, change: impl FnOnce(&mut Character)) {
     let before = magic_start(rules, c);
+    let old = c.clone();
     change(c);
     let now = magic_start(rules, c);
     for a in [Attribute::Magic, Attribute::Resonance] {
@@ -1260,7 +1261,11 @@ pub(super) fn refit(rules: &Rules, c: &mut Character, change: impl FnOnce(&mut C
         return;
     };
     let rating = match c.attributes.get(&attribute) {
-        Some(&r) if before != Some((attribute, r)) => r.max(start),
+        Some(&r) if before != Some((attribute, r)) => {
+            // Another start loses another part of its rating to the Essence.
+            c.set_natural(rules, attribute, old.natural(rules, attribute));
+            c.attributes[&attribute].max(start)
+        }
         _ => start,
     };
     c.attributes.insert(attribute, rating);
@@ -1444,5 +1449,33 @@ mod tests {
         let powers = &c.magic.as_ref().unwrap().powers;
         let discounts: Vec<bool> = powers.iter().map(|p| p.way).collect();
         assert_eq!(discounts, [false, false, true, false]);
+    }
+
+    #[test]
+    fn a_new_method_keeps_the_rating_left_by_essence_loss() {
+        let (rules, human) = rules_and_human();
+        let implants = "[[gear]]\nid = \"control-rig\"\nrating = 2\n";
+        let mut c = Character::from_toml(&(human.to_toml().unwrap() + implants)).unwrap();
+        c.magic = Some(Magic {
+            kind: "adept".into(),
+            ..Magic::default()
+        });
+        c.creation = Creation::Priority {
+            level: None,
+            priorities: Priorities {
+                metatype: Priority::A,
+                attributes: Priority::B,
+                magic: Priority::D,
+                skills: Priority::C,
+                resources: Priority::E,
+            },
+        };
+        let magic = Attribute::Magic;
+        // Start 2, lost 2, raised to 3 with Karma.
+        c.attributes.insert(magic, 5);
+        assert_eq!(c.natural(&rules, magic), 3);
+        set_method(&rules, &mut c, CreationMethod::PointBuy);
+        // Point-buy starts at 1, so the loss takes less off what was bought.
+        assert_eq!((c.natural(&rules, magic), c.attributes[&magic]), (3, 4));
     }
 }

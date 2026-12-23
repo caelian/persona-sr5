@@ -145,6 +145,10 @@ fn base_part(part: BasePart, n: i32) -> String {
     match part {
         BasePart::Defaulting => format!("{n} untrained"),
         BasePart::Attribute(a) => format!("{a:?} {n}"),
+        BasePart::Essence(exact) if exact != Essence::points(n as u8) => {
+            format!("Essence {n} (from {exact})")
+        }
+        BasePart::Essence(_) => format!("Essence {n}"),
         BasePart::WornArmor => format!("Worn armor {n}"),
         part => format!("{part:?} {n}"),
     }
@@ -274,6 +278,9 @@ mod tests {
             base_text(&c.limit(&rules, Limit::Social).base),
             "(2 × Charisma 3 + Willpower 3 + Essence 6) / 3, rounded up"
         );
+        let part = BasePart::Essence(c.essence(&rules));
+        assert_eq!(base_part(part, 6), "Essence 6");
+        assert_eq!(base_part(part, 7), "Essence 7 (from 6)");
     }
 
     #[test]

@@ -407,12 +407,19 @@ pub struct GearPick {
     /// What was paid, for an item of any price; absent = its lowest.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub price: Option<u32>,
+    /// Of an implant and all its parts.
+    #[serde(default, skip_serializing_if = "is_standard")]
+    pub grade: Grade,
     /// Not worn, for what can be.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub stowed: bool,
     /// E.g. the licences on a fake SIN.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub with: Vec<GearPick>,
+}
+
+fn is_standard(grade: &Grade) -> bool {
+    *grade == Grade::Standard
 }
 
 fn one() -> u8 {

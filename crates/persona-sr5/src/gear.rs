@@ -1,6 +1,6 @@
 use super::*;
 
-const CATEGORIES: [(GearCategory, &str); 17] = [
+const CATEGORIES: [(GearCategory, &str); 20] = [
     (GearCategory::Clothing, "Clothing"),
     (GearCategory::Armor, "Armor"),
     (GearCategory::HelmetsAndShields, "Helmets and shields"),
@@ -18,6 +18,9 @@ const CATEGORIES: [(GearCategory, &str); 17] = [
     (GearCategory::Software, "Software"),
     (GearCategory::Identification, "Identification"),
     (GearCategory::Tools, "Tools"),
+    (GearCategory::Headware, "Headware"),
+    (GearCategory::Eyeware, "Eyeware"),
+    (GearCategory::Earware, "Earware"),
 ];
 
 /// A view of the Gear tab with a list and an Add button of its own.
@@ -27,14 +30,16 @@ pub(super) enum GearArea {
     Electronics,
     Software,
     Armor,
+    Augmentations,
     General,
 }
 
 impl GearArea {
-    const ALL: [GearArea; 4] = [
+    const ALL: [GearArea; 5] = [
         GearArea::Electronics,
         GearArea::Software,
         GearArea::Armor,
+        GearArea::Augmentations,
         GearArea::General,
     ];
 
@@ -54,6 +59,9 @@ impl GearArea {
             | GearCategory::Audio
             | GearCategory::Sensors => GearArea::Electronics,
             GearCategory::Programs | GearCategory::Software => GearArea::Software,
+            GearCategory::Headware | GearCategory::Eyeware | GearCategory::Earware => {
+                GearArea::Augmentations
+            }
             GearCategory::Identification | GearCategory::Tools => GearArea::General,
         }
     }
@@ -65,8 +73,11 @@ impl GearArea {
     }
 }
 
-/// The area of the item a problem names, e.g. "gear `helmet`: ...".
+/// The area of the item a problem names, e.g. "gear `helmet`: ...", or of the Essence.
 pub(super) fn gear_named_in(rules: &Rules, problem: &str) -> Option<GearArea> {
+    if problem.starts_with("Essence") {
+        return Some(GearArea::Augmentations);
+    }
     let (_, named) = problem.split_once("gear `")?;
     let (id, _) = named.split_once('`')?;
     let gear = rules.gear.iter().find(|g| g.id == id);
@@ -92,6 +103,7 @@ pub(super) fn gear(
     let number = format!("{sign}{}", nuyen(left.unsigned_abs() as u32));
     let about = format!("left of {}", nuyen(budget));
     let gauge = gauge("Nuyen", number, about, spent.into(), budget.into(), cx);
+    let essence = (area == GearArea::Augmentations).then(|| essence_gauge(rules, character, cx));
     let cost_in = |area| {
         let listed = character.gear.iter();
         let listed = listed.filter(|p| GearArea::lists(rules, p) == area);
@@ -115,6 +127,7 @@ pub(super) fn gear(
         GearArea::Electronics => ("gear-add-electronics", "Add electronics"),
         GearArea::Software => ("gear-add-software", "Add software"),
         GearArea::Armor => ("gear-add-armor", "Add armor"),
+        GearArea::Augmentations => ("gear-add-augmentations", "Add augmentation"),
         GearArea::General => ("gear-add-general", "Add gear"),
     };
     let add = picker(id, add, offers, cx);
@@ -156,9 +169,31 @@ pub(super) fn gear(
         .gap_6()
         .w(px(820.0))
         .text_sm()
-        .child(gauge.w(px(300.0)))
+        .child(
+            div()
+                .h_flex()
+                .gap_8()
+                .child(gauge.w(px(300.0)))
+                .children(essence.map(|gauge| gauge.w(px(300.0)))),
+        )
         .child(div().h_flex().child(switch))
         .child(list)
+}
+
+/// The Essence left and what its loss takes from Magic or Resonance.
+fn essence_gauge(rules: &Rules, character: &Character, cx: &App) -> Div {
+    let essence = character.essence(rules);
+    let mut about = format!("left of {ESSENCE_MAX}");
+    let loss = character.essence_loss(rules);
+    if let Some(attribute) = character.type_attribute(rules).filter(|_| loss > 0) {
+        about += &format!(" · {attribute:?} -{loss}");
+    }
+    let hundredths = |e: Essence| (e.as_f64() * 100.0).round() as i64;
+    let budget = hundredths(ESSENCE_MAX);
+    // At 0 the character is dead, so that is over the budget already.
+    let dead = i64::from(essence <= Essence::default());
+    let spent = budget - hundredths(essence) + dead;
+    gauge("Essence", essence.to_string(), about, spent, budget, cx)
 }
 
 /// Whether the area has something to put on, and so a column for it.
@@ -240,12 +275,14 @@ fn row(
     cx: &mut Context<Persona>,
 ) -> Div {
     let host = pick_at(&character.gear, &place[..place.len() - 1]);
+    // Parts have the grade of what they are in.
+    let pick = &pick.in_grade(character.gear[place[0]].grade);
     let id = format!("gear-{place:?}");
     let at = || place.clone();
     let gear = pick.gear(rules);
     let excess = character.gear_excess(rules, pick);
     let bad = excess.is_some();
-    let about = excess.unwrap_or_else(|| about(rules, pick));
+    let about = excess.unwrap_or_else(|| about(rules, character, pick, host.is_some()));
     let mut about = note(about, cx);
     if bad {
         about = about.text_color(cx.theme().danger);
@@ -283,7 +320,10 @@ fn row(
         });
     }
     if let Some(gear) = gear {
-        row = row.children(add_part(rules, gear, pick, at(), cx));
+        row = row.children(add_part(rules, gear, pick, host, at(), cx));
+        if gear.is_implant() && host.is_none() {
+            row = row.child(grade_menu(rules, character, pick, at(), cx));
+        }
         if let Some([min, max]) = gear.ratings.filter(|_| !gear.host_rated) {
             let place = at();
             let set = move |rules: &Rules, c: &mut Character, n| {
@@ -304,7 +344,7 @@ fn row(
             // The books sell such devices by their Capacity.
             let by_capacity = matches!(
                 gear.capacity,
-                Some(persona_sr5_core::rules::Formula::PerRating { .. })
+                Some(persona_sr5_core::rules::Formula::PerRating { per_rating: 1, .. })
             );
             let title = if by_capacity { "Capacity" } else { "Rating" };
             row = row.child(note(title.into(), cx));
@@ -314,7 +354,9 @@ fn row(
     }
     // Several of what is worn are rare, and its row is full.
     let one_worn = pick.quantity == 1 && gear.is_some_and(Gear::wearable);
-    if host.is_none() && !one_worn {
+    // Most implants are of no use twice; the others can be added again.
+    let one_implant = pick.quantity == 1 && gear.is_some_and(Gear::is_implant);
+    if host.is_none() && !one_worn && !one_implant {
         let place = at();
         let set = move |_: &Rules, c: &mut Character, n| edit_at(c, &place, |p| p.quantity = n);
         row = row.child(note("Quantity".into(), cx));
@@ -377,6 +419,27 @@ fn row(
         .child(cell(REMOVE).flex_none().child(remove))
 }
 
+/// The implant's grade; the menu says what each makes of the price and the rest.
+fn grade_menu(
+    rules: &Rules,
+    character: &Character,
+    pick: &GearPick,
+    place: Place,
+    cx: &mut Context<Persona>,
+) -> AnyElement {
+    let options = Grade::ALL.map(|grade| {
+        let graded = pick.in_grade(grade);
+        let about = about(rules, character, &graded, false);
+        let price = nuyen(graded.cost(rules));
+        (format!("{grade:?}: {about} · {price}"), grade)
+    });
+    let id = format!("gear-{place:?}-grade");
+    let label = format!("{:?}", pick.grade);
+    select(id, label, options.to_vec(), cx, move |_, c, grade| {
+        edit_at(c, &place, |p| p.grade = grade)
+    })
+}
+
 /// The Capacity left in the item; `None` when its parts need none.
 fn room(rules: &Rules, host: &GearPick) -> Option<u32> {
     let capacity = host.gear(rules)?.capacity_at(host.rating)?;
@@ -402,16 +465,19 @@ fn effects_row(rules: &Rules, pick: &GearPick, cx: &App) -> Option<Div> {
     let parts = &BTreeMap::new();
     let effects = pick.gear(rules)?.effects.iter();
     let texts = effects.filter_map(|effect| {
-        let (Effect::Dice { by, when, .. } | Effect::Limit { by, when, .. }) = effect else {
-            return None;
+        let (kind, pool, by, when) = match effect {
+            Effect::Dice { pool, by, when } => (BonusKind::Dice, pool.as_ref(), by, when),
+            Effect::Limit { pool, by, when } => (BonusKind::Limit, Some(pool), by, when),
+            Effect::Threshold { pool, by, when } => (BonusKind::Threshold, Some(pool), by, when),
+            _ => return None,
         };
-        let (condition, by) = (when.as_deref()?, by.at(pick.rating, parts));
-        let kind = match effect {
-            Effect::Limit { .. } => BonusKind::Limit,
-            _ => BonusKind::Dice,
+        // Without a condition it is for a skill.
+        let to = match (when, pool) {
+            (Some(condition), _) => display_name(rules, "conditions", condition),
+            (None, Some(PoolTarget::Skill(SkillRef::Id(id)))) => display_name(rules, "skills", id),
+            _ => return None,
         };
-        let condition = display_name(rules, "conditions", condition);
-        Some(format!("{} {condition}", by_text(kind, by)))
+        Some(format!("{} {to}", by_text(kind, by.at(pick.rating, parts))))
     });
     let text = texts.collect::<Vec<_>>().join(" · ");
     (!text.is_empty()).then(|| note_row(text, cx))
@@ -451,10 +517,14 @@ pub(super) fn gear_label(rules: &Rules, pick: &GearPick) -> String {
     label
 }
 
-/// "Armor 12 · Device 3 · Avail 6R", as far as the item has them.
-fn about(rules: &Rules, pick: &GearPick) -> String {
+/// "Armor 12 · Device 3 · Avail 6R", as far as the item has them. A part costs no Essence.
+fn about(rules: &Rules, character: &Character, pick: &GearPick, part: bool) -> String {
     let mut parts = Vec::new();
     if let Some(gear) = pick.gear(rules) {
+        if gear.essence.is_some() && !part {
+            let essence = character.essence_cost(rules, pick);
+            parts.push(format!("Essence {essence}"));
+        }
         if let Some(armor) = gear.armor.filter(|n| *n > 0) {
             parts.push(format!("Armor {armor}"));
         }
@@ -492,6 +562,7 @@ fn new_pick(gear: &Gear) -> GearPick {
         skill: None,
         detail: None,
         price: None,
+        grade: Grade::Standard,
         stowed: false,
         with: Vec::new(),
     }
@@ -524,17 +595,25 @@ fn set_rating(rules: &Rules, pick: &mut GearPick, rating: u8) {
 }
 
 /// "from 2,500¥" where the price goes by rating or is up to the buyer.
-fn lowest_price(rules: &Rules, gear: &Gear) -> String {
+fn lowest_price(rules: &Rules, gear: &Gear, grade: Grade) -> String {
     let open = gear.ratings.is_some() || gear.max_cost.is_some();
     let from = if open { "from " } else { "" };
-    format!("{from}{}", nuyen(new_pick(gear).cost(rules)))
+    format!(
+        "{from}{}",
+        nuyen(new_pick(gear).in_grade(grade).cost(rules))
+    )
 }
 
 /// What the area's picker lists: everything sold on its own by the allowed books.
 fn offers(rules: &Rules, character: &Character, area: GearArea, left: i64) -> Vec<Offer> {
     let (limit, _) = character.gear_limits(rules);
+    // With cybereyes, what modifies the eyes is a part of them.
+    let replaced = |g: &Gear| {
+        let mut gear = character.gear.iter().filter_map(|p| p.gear(rules));
+        g.is_implant() && gear.any(|has| has.is_organ() && has.category == g.category)
+    };
     let sold = |g: &&Gear| {
-        let here = g.sold_alone() && GearArea::of(g.category) == area;
+        let here = g.sold_alone() && GearArea::of(g.category) == area && !replaced(g);
         here && allowed(rules, character, "gear", &g.id)
     };
     rules
@@ -544,8 +623,8 @@ fn offers(rules: &Rules, character: &Character, area: GearArea, left: i64) -> Ve
         .map(|gear| {
             let pick = new_pick(gear);
             let cost = pick.cost(rules);
-            let price = lowest_price(rules, gear);
-            let about = about(rules, &pick);
+            let price = lowest_price(rules, gear, Grade::Standard);
+            let about = about(rules, character, &pick, false);
             let note = if about.is_empty() {
                 price
             } else {
@@ -643,13 +722,18 @@ fn add_part(
     rules: &Rules,
     host: &Gear,
     pick: &GearPick,
+    outer: Option<&GearPick>,
     place: Place,
     cx: &mut Context<Persona>,
 ) -> Option<AnyElement> {
     let id = format!("gear-{place:?}-part");
     let room = room(rules, pick);
+    if host.around.is_some() && !pick.with.is_empty() {
+        return None;
+    }
     let built_in = |id: &String| {
-        let mut picks = std::iter::once(pick).chain(&pick.with);
+        // An implanted commlink brings the sim module of the commlink in it.
+        let mut picks = std::iter::once(pick).chain(outer).chain(&pick.with);
         picks.any(|p| p.gear(rules).is_some_and(|g| g.includes.contains(id)))
     };
     let parts: Vec<_> = rules
@@ -663,13 +747,14 @@ fn add_part(
         })
         .map(|gear| {
             let part = new_part(gear, pick);
+            let cost = part.in_grade(pick.grade).cost(rules);
             let price = if shares_rating(gear) {
-                nuyen(part.cost(rules))
+                nuyen(cost)
             } else {
-                lowest_price(rules, gear)
+                lowest_price(rules, gear, pick.grade)
             };
             let mut label = display_name(rules, "gear", &gear.id);
-            if part.cost(rules) > 0 {
+            if cost > 0 {
                 label += &format!(" ({price})");
             }
             let slots = gear.slots_at(part.rating);
@@ -752,8 +837,7 @@ mod tests {
         let (rules, mut c) = rules_and_human();
         c.gear_karma = 1;
         let offers = GearArea::ALL.map(|area| offers(&rules, &c, area, 2000));
-        let [electronics, software, armor, general] = offers.each_ref().map(Vec::len);
-        assert_eq!((electronics, software, armor, general), (68, 31, 16, 9));
+        assert_eq!(offers.each_ref().map(Vec::len), [68, 31, 16, 31, 9]);
         let offers = offers.concat();
         let offer = |label: &str| offers.iter().find(|o| o.label == label).unwrap();
         let link = offer("Renraku Sensei");
@@ -764,9 +848,16 @@ mod tests {
         assert_eq!(sin.affordable, Some(false));
         assert!(matches!(sin.pick, Pick::Ask(_)));
         assert!(matches!(offer("Tool kit").pick, Pick::Choose(_)));
+        let jack = offer("Datajack");
+        assert_eq!(jack.note, "Essence 0.1 · Avail 2 · 1,000¥");
         // Parts are bought on the item they go into.
         assert!(!offers.iter().any(|o| o.label == "Sim module"));
         assert!(offers.iter().all(|o| o.group.is_some()));
+        // With cybereyes nothing more goes into the natural ones.
+        c.gear = vec![pick(&rules, "cybereyes")];
+        let offers = self::offers(&rules, &c, GearArea::Augmentations, 2000);
+        let eyes = |o: &&Offer| o.group.as_deref() == Some("Eyeware");
+        assert_eq!(offers.iter().filter(eyes).count(), 0);
     }
 
     #[test]
@@ -861,6 +952,8 @@ mod tests {
         assert_eq!(area("gear `helmet`: is not worn"), Some(GearArea::Armor));
         assert_eq!(area("unknown gear `x`"), Some(GearArea::General));
         assert_eq!(area("gear: 5 nuyen spent, 0 available"), None);
+        let essence = area("Essence: 0 left, must stay above 0");
+        assert_eq!(essence, Some(GearArea::Augmentations));
     }
 
     #[test]

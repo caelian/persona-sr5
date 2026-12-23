@@ -110,6 +110,18 @@ source = { book = "sr5", page = 445 }
 name = "Perception with Electronic Warfare instead, limit = Rating"
 source = { book = "sr5", page = 445 }
 
+[noise-reduction-1]
+name = "Noise reduction 1 with WiFi"
+source = { book = "sr5", page = 452 }
+
+[data-storage]
+name = "Data storage"
+source = { book = "sr5", page = 452 }
+
+[built-in-camera]
+name = "Camera"
+source = { book = "sr5", page = 453 }
+
 [spare-parts]
 name = "Standard spare parts"
 source = { book = "sr5", page = 443 }

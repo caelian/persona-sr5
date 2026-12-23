@@ -312,7 +312,7 @@ fn worn_armor_and_what_it_protects_from() {
     let caster = with(2, &item("riot-shield"));
     let penalty = |c: &Character| {
         [Attribute::Agility, Attribute::Reaction, Attribute::Body]
-            .map(|a| c.natural(a) - c.attribute(&rules, a))
+            .map(|a| c.natural(&rules, a) - c.attribute(&rules, a))
     };
     assert_eq!((armor(&caster), penalty(&caster)), (2, [2, 2, 0]));
     // Strength 5 with shield and helmet is 3 over, -1.

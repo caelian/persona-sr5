@@ -1785,10 +1785,10 @@ fn dracoform_values() {
     let adept = "type = \"adept\"\npower = [{ id = \"improved-physical-attribute\", attribute = \"body\", level = 6 }]";
     let adept = drake(adept, "magic = 6\n", WESTERN);
     let body = |c: &Character| rating(c, Attribute::Body);
-    assert_eq!(body(&adept), adept.natural(Attribute::Body) + 4);
+    assert_eq!(body(&adept), adept.natural(&rules, Attribute::Body) + 4);
     assert_eq!(
         body(&adept.dracoform(&rules).unwrap()),
-        adept.natural(Attribute::Body) + 6
+        adept.natural(&rules, Attribute::Body) + 6
     );
 
     let sea = drake("", "magic = 1\n", &WESTERN.replace("western", "sea"));

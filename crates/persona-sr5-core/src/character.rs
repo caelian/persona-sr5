@@ -8,9 +8,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::rules::{
     ANY_SPIRIT, AdeptPower, Amount, Attribute, AttributeKind, AttributeRef, Drake, DrakeAttack,
-    DrakePower, DrakeType, Effect, LevelRules, Limit, LimitRef, MagicOption, MatrixAttribute,
-    MentorKind, MentorPower, MentorSpirit, MentorTest, PoolTarget, PowerChoice, Quality,
-    QualityKind, RAW, RUN_FASTER, Requirement, Rules, Skill, SkillRef, SkillSet, Spell,
+    DrakePower, DrakeType, Effect, Grade, LevelRules, Limit, LimitRef, MagicOption,
+    MatrixAttribute, MentorKind, MentorPower, MentorSpirit, MentorTest, PoolTarget, PowerChoice,
+    Quality, QualityKind, RAW, RUN_FASTER, Requirement, Rules, Skill, SkillRef, SkillSet, Spell,
     SpellCategory, SpellVersion, Stat, Test, Tradition, Way, chooses_group, chooses_limit,
     chooses_matrix_action, chooses_skill, chooses_spirit,
 };
@@ -18,6 +18,7 @@ use crate::rules::{
 mod check;
 mod convert;
 mod creation;
+mod essence;
 mod gear;
 mod karma;
 mod magic;
@@ -26,6 +27,7 @@ mod pools;
 mod skills;
 
 pub use creation::*;
+pub use essence::{ESSENCE_MAX, Essence};
 pub use gear::{Availability, WornArmor};
 pub use karma::*;
 pub use model::*;
@@ -157,12 +159,14 @@ impl Character {
             Requirement::Quality(id) => self.qualities.iter().any(|q| q.id == *id),
             Requirement::Metatype(id) => self.metatype == *id,
             Requirement::Magic => self.magic_attribute(rules) == Some(Attribute::Magic),
-            Requirement::MagicType(id) => self.magic.as_ref().is_some_and(|m| m.kind == *id),
+            Requirement::MagicType(id) => {
+                self.magic.as_ref().is_some_and(|m| m.kind == *id) && !self.burned_out(rules)
+            }
             Requirement::Tradition(id) => self
                 .magic
                 .as_ref()
                 .is_some_and(|m| m.tradition.as_ref() == Some(id)),
-            Requirement::Attribute { id, min } => self.natural(*id) >= *min,
+            Requirement::Attribute { id, min } => self.natural(rules, *id) >= *min,
             Requirement::Aspect(id) => self
                 .magic
                 .as_ref()
@@ -215,6 +219,7 @@ impl Character {
             Requirement::SpellsAmong { ids, count } => {
                 self.spells_known(|id| ids.contains(id)) >= *count
             }
+            Requirement::Essence(min) => self.essence(rules) >= Essence::points(*min),
             Requirement::RatingMax(max) => terms.rating <= *max,
             Requirement::Unavailable => false,
         }
@@ -227,7 +232,7 @@ impl Character {
     }
 
     /// Natural maximum after metatype and quality effects, for Magic and Resonance
-    /// the creation maximum; `None` for an unknown metatype.
+    /// the creation maximum less the Essence loss; `None` for an unknown metatype.
     pub fn attribute_max(&self, rules: &Rules, attribute: Attribute) -> Option<u8> {
         let metatype = rules.metatypes.iter().find(|m| m.id == self.metatype)?;
         let base = match attribute {
@@ -238,7 +243,11 @@ impl Character {
             Stat::AttributeMax(r) => i32::from(names(r, pick, attribute)),
             _ => 0,
         });
-        Some((i32::from(base) + bonus).clamp(0, 255) as u8)
+        let loss = match attribute {
+            Attribute::Magic | Attribute::Resonance => self.essence_loss(rules),
+            _ => 0,
+        };
+        Some((i32::from(base) + bonus - i32::from(loss)).clamp(0, 255) as u8)
     }
 }
 

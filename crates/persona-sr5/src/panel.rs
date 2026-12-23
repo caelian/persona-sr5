@@ -55,7 +55,7 @@ pub(super) fn problems(rules: &Rules, character: &Character, shown: &[Tab]) -> V
 
 /// What core messages start with, and the tab they are about; the rest is on the Overview.
 // shortcut: reads the English message text, give core problems a typed area once messages are translated.
-const SUBJECTS: [(&str, Tab); 38] = [
+const SUBJECTS: [(&str, Tab); 39] = [
     ("attribute", Tab::Attributes),
     ("special attribute", Tab::Attributes),
     ("only one physical or mental attribute", Tab::Attributes),
@@ -83,6 +83,7 @@ const SUBJECTS: [(&str, Tab); 38] = [
     ("matrix action", Tab::Qualities),
     ("contact", Tab::Contacts),
     ("gear", Tab::Gear),
+    ("Essence", Tab::Gear),
     ("complex form", Tab::Resonance),
     ("drake", Tab::Drake),
     ("spell", Tab::Magic),

@@ -189,7 +189,7 @@ fn power_list(
         let power = rules.drake_powers.iter().find(|p| p.id == *id);
         if let Some(power) = power.filter(|p| p.per_magic) {
             let (quality, id) = (pick.id.clone(), id.clone());
-            let max = character.drake_power_max(power);
+            let max = character.drake_power_max(rules, power);
             count = count.child(stepper(
                 format!("{id}-times"),
                 times,

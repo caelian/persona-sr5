@@ -1,5 +1,5 @@
 use super::*;
-use crate::rules::{Gear, GearChoice, Legality};
+use crate::rules::{Fits, Gear, GearChoice, Legality};
 
 /// An item's availability; the number is 0 for goods sold freely.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -16,13 +16,28 @@ impl GearPick {
         rules.gear.iter().find(|g| g.id == self.id)
     }
 
+    /// The pick with the grade of the implant it is part of.
+    pub fn in_grade(&self, grade: Grade) -> GearPick {
+        GearPick {
+            grade,
+            ..self.clone()
+        }
+    }
+
+    /// Its grade; what is no implant has none, also as part of one.
+    fn own_grade(&self, rules: &Rules) -> Grade {
+        let implant = self.gear(rules).is_some_and(Gear::is_implant);
+        if implant { self.grade } else { Grade::Standard }
+    }
+
     /// Nuyen for all of them, parts included; unknown items cost nothing.
     pub fn cost(&self, rules: &Rules) -> u32 {
         let own = self.price.unwrap_or_else(|| {
             let gear = self.gear(rules);
             gear.map_or(0, |g| g.cost_at(self.rating))
         });
-        total(self.with.iter().map(|p| p.cost(rules)))
+        let own = self.own_grade(rules).price(own);
+        total(self.with.iter().map(|p| p.in_grade(self.grade).cost(rules)))
             .saturating_add(own)
             .saturating_mul(self.quantity.into())
     }
@@ -32,7 +47,9 @@ impl GearPick {
         let own = |pick: &GearPick| {
             let gear = pick.gear(rules);
             Availability {
-                number: gear.map_or(0, |g| g.avail_at(pick.rating)),
+                number: pick
+                    .own_grade(rules)
+                    .avail(gear.map_or(0, |g| g.avail_at(pick.rating))),
                 legality: gear.and_then(|g| g.legality),
             }
         };
@@ -116,6 +133,18 @@ impl GearPick {
                 }
             }
         }
+        if self.grade != Grade::Standard && !(gear.is_implant() && host.is_none()) {
+            problems.push("takes no grade".to_owned());
+        }
+        if let Some(kind) = gear.around {
+            let parts = self.with.iter().filter(|p| {
+                let part = p.gear(rules);
+                part.is_some_and(|g| g.fits == Some(Fits::Kind(kind)))
+            });
+            if parts.map(|p| u32::from(p.quantity)).sum::<u32>() != 1 {
+                problems.push(format!("needs one {kind:?}").to_lowercase());
+            }
+        }
         if self.stowed && !gear.wearable() {
             problems.push("is not worn".to_owned());
         }
@@ -195,7 +224,10 @@ impl Character {
             return Vec::new();
         }
         // A camera with enhancements in a pocket does nothing for the character.
-        let wearable = |p: &&GearPick| p.gear(rules).is_some_and(Gear::wearable);
+        let wearable = |p: &&GearPick| {
+            p.gear(rules)
+                .is_some_and(|g| g.wearable() || g.is_implant())
+        };
         let on = || self.gear.iter().filter(|p| !p.stowed).filter(wearable);
         let best = on()
             .filter(|p| p.armor(rules).is_some())
@@ -247,8 +279,12 @@ impl Character {
     }
 
     pub(super) fn gear_report(&self, rules: &Rules, report: &mut CreationReport) {
-        for pick in self.gear.iter().flat_map(GearPick::all) {
-            if let Some(excess) = self.gear_excess(rules, pick) {
+        let graded = |item: &GearPick| -> Vec<GearPick> {
+            let picks = item.all().into_iter();
+            picks.map(|p| p.in_grade(item.grade)).collect()
+        };
+        for pick in self.gear.iter().flat_map(graded) {
+            if let Some(excess) = self.gear_excess(rules, &pick) {
                 report.errors.push(format!("gear `{}`: {excess}", pick.id));
             }
         }

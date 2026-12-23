@@ -1,9 +1,15 @@
 use super::*;
 
 impl Character {
-    /// The magic type's special attribute; `None` if mundane or the type is
-    /// unknown.
+    /// The magic type's special attribute; `None` if mundane, burned out included, or
+    /// the type is unknown.
     pub fn magic_attribute(&self, rules: &Rules) -> Option<Attribute> {
+        self.type_attribute(rules)
+            .filter(|_| !self.burned_out(rules))
+    }
+
+    /// The attribute the magic type came with, also for the burned out.
+    pub fn type_attribute(&self, rules: &Rules) -> Option<Attribute> {
         let magic = self.magic.as_ref()?;
         let kind = rules.magic_types.iter().find(|t| t.id == magic.kind)?;
         Some(kind.attribute)
@@ -17,7 +23,7 @@ impl Character {
         if self.magic.is_none() {
             return Some((Attribute::Magic, self.drake(rules)?.1.magic));
         }
-        let attribute = self.magic_attribute(rules)?;
+        let attribute = self.type_attribute(rules)?;
         let start = match &self.creation {
             Creation::PointBuy { .. } => rules.point_buy.magic_type_rating,
             _ => self.magic_option(rules)?.rating,
@@ -52,7 +58,7 @@ impl Character {
             .magic_option(rules)
             .map_or(0, |o| usize::from(o.spells - self.swapped_spells(rules)));
         let granted = self.granted_spells(rules);
-        let magic = usize::from(self.natural(Attribute::Magic));
+        let magic = usize::from(self.natural(rules, Attribute::Magic));
         let max = if self.magic.as_ref().is_some_and(|m| m.kind == ADEPT) {
             granted
         } else {
@@ -87,7 +93,7 @@ impl Character {
         let free = self
             .magic_option(rules)
             .map_or(0, |o| usize::from(o.complex_forms));
-        let resonance = self.natural(Attribute::Resonance);
+        let resonance = self.natural(rules, Attribute::Resonance);
         (
             free,
             usize::from(resonance) * usize::from(rules.creation.complex_forms_per_resonance),
@@ -108,7 +114,7 @@ impl Character {
             // `sum` of no floats is -0.0.
             .fold(0.0, |a, b| a + b);
         let available = match magic.kind.as_str() {
-            ADEPT => self.natural(Attribute::Magic),
+            ADEPT => self.natural(rules, Attribute::Magic),
             MYSTIC_ADEPT => magic.power_points.unwrap_or(0),
             _ => 0,
         };
@@ -122,7 +128,7 @@ impl Character {
         let others = self
             .stacked_level(pick)
             .saturating_sub(pick.level.unwrap_or(0));
-        let magic = self.natural(Attribute::Magic);
+        let magic = self.natural(rules, Attribute::Magic);
         let table = rules
             .adept_powers
             .iter()
@@ -261,7 +267,7 @@ impl Character {
     pub fn dracoform(&self, rules: &Rules) -> Option<Character> {
         let (pick, _) = self.drake(rules)?;
         let kind = self.drake_type(rules)?;
-        if pick.owed > 0 || self.natural(Attribute::Magic) == 0 {
+        if pick.owed > 0 || self.natural(rules, Attribute::Magic) == 0 {
             return None;
         }
         let mut form = self.clone();
@@ -276,9 +282,9 @@ impl Character {
     }
 
     /// How often a drake may buy the power.
-    pub fn drake_power_max(&self, power: &DrakePower) -> u8 {
+    pub fn drake_power_max(&self, rules: &Rules, power: &DrakePower) -> u8 {
         if power.per_magic {
-            self.natural(Attribute::Magic)
+            self.natural(rules, Attribute::Magic)
         } else {
             1
         }
@@ -316,8 +322,8 @@ impl Character {
     }
 
     /// The most power picks the Way may discount: one per 2 full Magic (SG p.176).
-    pub fn way_discount_max(&self) -> usize {
-        usize::from(self.natural(Attribute::Magic) / 2)
+    pub fn way_discount_max(&self, rules: &Rules) -> usize {
+        usize::from(self.natural(rules, Attribute::Magic) / 2)
     }
 
     /// Why the Way can't discount this power pick, the others left as they are.

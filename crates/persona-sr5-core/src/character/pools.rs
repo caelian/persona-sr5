@@ -89,7 +89,7 @@ impl Character {
                 pending.extend(std::iter::repeat_n(effects, times.into()));
             }
         }
-        let mut granted = BTreeSet::new();
+        let mut granted: BTreeSet<_> = self.replaced_qualities(rules).collect();
         while let Some((effects, pick)) = pending.pop() {
             for effect in effects {
                 match effect {
@@ -111,6 +111,7 @@ impl Character {
                     | Effect::Glitch { .. }
                     | Effect::Limit { .. }
                     | Effect::Opposed { .. }
+                    | Effect::CyberwareEssence(_)
                     | Effect::Unaware(_)
                     | Effect::ForbidSkills(_)
                     | Effect::ForbidGroups(_)
@@ -331,11 +332,10 @@ impl Character {
         let parts = match limit {
             Limit::Physical => [Attribute::Strength, Attribute::Body, Attribute::Reaction].map(a),
             Limit::Mental => [Attribute::Logic, Attribute::Intuition, Attribute::Willpower].map(a),
-            // ponytail: Essence fixed at 6 until augmentations; it is fractional then.
             Limit::Social => [
                 a(Attribute::Charisma),
                 a(Attribute::Willpower),
-                (BasePart::Essence, 6),
+                self.essence_part(rules),
             ],
         };
         let bonuses = self.stat_bonuses(rules, BonusKind::Limit, |stat, source| match stat {
@@ -347,6 +347,12 @@ impl Character {
             base: Base::Limit(parts),
             bonuses,
         }
+    }
+
+    /// What is left, rounded up (Core p.95).
+    fn essence_part(&self, rules: &Rules) -> (BasePart, i32) {
+        let essence = self.essence(rules).max(Essence::default());
+        (BasePart::Essence(essence), essence.rounded_up() as i32)
     }
 
     /// The `modify` effects, each times how often its stat `applies` for the pick.
@@ -468,17 +474,13 @@ impl Character {
         bonuses
     }
 
-    /// The natural rating; 0 without the attribute.
-    pub fn natural(&self, attribute: Attribute) -> u8 {
-        self.attributes.get(&attribute).copied().unwrap_or(0)
-    }
-
     /// The augmented rating: natural plus `augmented` effects, whose sum is at most
     /// `AUGMENTED_MAX`, less the penalty for armor too heavy; 0 without the attribute.
     pub fn attribute(&self, rules: &Rules, attribute: Attribute) -> u8 {
-        let Some(&natural) = self.attributes.get(&attribute) else {
+        if !self.attributes.contains_key(&attribute) {
             return 0;
-        };
+        }
+        let natural = self.natural(rules, attribute);
         let bonus = self.modifier(rules, |stat, pick| match stat {
             Stat::Augmented(r) => i32::from(names(r, pick, attribute)),
             _ => 0,
@@ -708,7 +710,8 @@ pub enum BasePart {
     WornArmor,
     /// Worn with the armor, as far as Strength lets them count.
     Accessories,
-    Essence,
+    /// Exact; the value is rounded up.
+    Essence(Essence),
 }
 
 /// What one source adds to a test or limit.

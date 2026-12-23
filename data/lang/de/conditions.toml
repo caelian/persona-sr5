@@ -254,6 +254,10 @@ source = { book = "sg-de", page = 199 }
 name = "Nach Einblicken in die Gefühlswelt eines anderen diskret bleiben"
 source = { book = "sota-adl", page = 122 }
 
+[jumped-in]
+name = "In ein Fahrzeug oder eine Drohne hineingesprungen"
+source = { book = "sr5-de", page = 457 }
+
 [jumping]
 name = "Akrobatikproben beim Springen (Leichter Körper außerdem: Geschicklichkeit + Stufe für die Sprungdistanz, Fallhöhe - Stufe in Metern)"
 source = { book = "sr5-de", page = 310 }
@@ -261,6 +265,10 @@ source = { book = "sr5-de", page = 310 }
 [juryrigging]
 name = "Geräte manipulieren"
 source = { book = "sr5-de", page = 86 }
+
+[keeping-balance]
+name = "Proben, bei denen es um das Gleichgewicht geht, etwa Klettern, das Gehen über einen schmalen Steg oder das Landen nach einem Sprung"
+source = { book = "sr5-de", page = 459 }
 
 [killed-the-undeserving]
 name = "Proben mit Geistigem Limit, 24 Stunden lang nach der Tötung einer Person, die es nicht verdient hat (außerdem 1 Karma verlieren)"
@@ -333,6 +341,14 @@ source = { book = "sr5-de", page = 448 }
 [noticing-by-sight-wifi]
 name = "Visuelle Wahrnehmung, WiFi an"
 source = { book = "sr5-de", page = 448 }
+
+[noticing-by-smell]
+name = "Wahrnehmung über Geruch"
+source = { book = "sr5-de", page = 457 }
+
+[noticing-by-taste]
+name = "Wahrnehmung über Geschmack"
+source = { book = "sr5-de", page = 457 }
 
 [obeying-against-own-wishes]
 name = "Einer direkten Anweisung folgen, die nicht den eigenen momentanen Wünschen entspricht"
@@ -465,6 +481,10 @@ source = { book = "vk", page = 94 }
 [resisting-running-fatigue]
 name = "Widerstand gegen Erschöpfungsschaden durch Laufen (Eiserne Lunge außerdem: Luft anhalten 20 Sekunden pro Stufe länger, dazu 6 Sekunden pro Stufe und Erfolg bei Tauchen + Willenskraft)"
 source = { book = "sz", page = 23 }
+
+[resisting-sonic-attacks]
+name = "Widerstand gegen Schallangriffe, einschließlich Schockgranaten"
+source = { book = "sr5-de", page = 459 }
 
 [resisting-spells]
 name = "Zauberwiderstandsproben"

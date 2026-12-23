@@ -32,17 +32,18 @@ use gpui_component::{
 };
 use persona_sr5_core::character::{
     ADEPT, Base, BasePart, Bonus, BonusKind, BonusTo, Character, ComplexFormPick, Contact,
-    Creation, CreationMethod, CreationReport, DicePool, Formula, GearPick, Initiative,
-    KnowledgeKind, KnowledgePick, LATENT_DRACOMORPHOSIS, LETTERS, Level, MENTOR_SPIRIT,
+    Creation, CreationMethod, CreationReport, DicePool, ESSENCE_MAX, Essence, Formula, GearPick,
+    Initiative, KnowledgeKind, KnowledgePick, LATENT_DRACOMORPHOSIS, LETTERS, Level, MENTOR_SPIRIT,
     MYSTIC_ADEPT, Magic, MentorSide, NATURAL, PowerBonus, PowerPick, Priorities, Priority, Profile,
     QualityPick, RitualPick, RuleChoices, Scope, SkillKey, SkillPick, Source, Value, is_mastery,
     is_way, mentor_offers_skill, power_allows_skill, power_cost, ritual_spirit,
 };
 use persona_sr5_core::rules::{
     AdeptPower, Attribute, AttributeKind, CORE_BOOK, DrakeAttack, Effect, Fits, Gear, GearCategory,
-    GearChoice, Legality, Limit, MatrixAttribute, MatrixTest, MentorKind, PoolTarget, PowerChoice,
-    PriorityRow, Quality, QualityKind, RAW, Rules, Skill, SkillCategory, SpellVersion, Stat, Test,
-    chooses_group, chooses_limit, chooses_matrix_action, chooses_skill, chooses_spirit,
+    GearChoice, Grade, Legality, Limit, MatrixAttribute, MatrixTest, MentorKind, PoolTarget,
+    PowerChoice, PriorityRow, Quality, QualityKind, RAW, Rules, Skill, SkillCategory, SkillRef,
+    SpellVersion, Stat, Test, chooses_group, chooses_limit, chooses_matrix_action, chooses_skill,
+    chooses_spirit,
 };
 
 mod attributes;

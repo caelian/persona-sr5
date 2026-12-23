@@ -58,12 +58,19 @@ fn attribute_row(
     max: u8,
     cx: &mut Context<Persona>,
 ) -> Div {
-    let rating = character.attributes.get(&attribute).copied().unwrap_or(min);
-    let range = if min == max {
-        min.to_string()
+    let bought = character.attributes.get(&attribute).copied().unwrap_or(min);
+    let rating = bought - character.rating_loss(rules, attribute).min(bought);
+    let special = matches!(attribute, Attribute::Magic | Attribute::Resonance);
+    let loss = Some(character.essence_loss(rules)).filter(|n| special && *n > 0);
+    let lowest = min.saturating_sub(loss.unwrap_or(0));
+    let mut range = if lowest == max {
+        max.to_string()
     } else {
-        format!("{min} to {max}")
+        format!("{lowest} to {max}")
     };
+    if let Some(loss) = loss {
+        range += &format!(", Essence -{loss}");
+    }
     let augmented = Some(character.attribute(rules, attribute))
         .filter(|&a| character.attributes.contains_key(&attribute) && a != rating)
         .map(|a| a.to_string());
@@ -74,7 +81,7 @@ fn attribute_row(
         .child(cell(STEPPER).child(stepper(
             format!("{attribute:?}-rating"),
             rating,
-            min..=max,
+            lowest..=max,
             cx,
             move |r, c, rating| rate_attribute(r, c, attribute, min, rating),
         )))
@@ -91,13 +98,17 @@ fn attribute_row(
             .copied()
             .unwrap_or(0);
         let mut paid = cell(STEPPER);
-        if max > min || points > 0 {
+        if max > lowest || points > 0 {
             paid = paid.child(stepper(
                 format!("{attribute:?}-points"),
                 points,
-                0..=rating.saturating_sub(min),
+                0..=bought.saturating_sub(min),
                 cx,
-                move |_, c, points| set_or_remove(&mut c.attribute_points, attribute, points),
+                move |r, c, points| {
+                    let rating = c.natural(r, attribute);
+                    set_or_remove(&mut c.attribute_points, attribute, points);
+                    c.set_natural(r, attribute, rating);
+                },
             ));
         }
         row = row.child(paid);
@@ -106,18 +117,25 @@ fn attribute_row(
     row.child(muted(karma, cx).w(px(KARMA)))
 }
 
-/// Sets a rating; new ranks take points while there are any.
+/// Sets a natural rating; new ranks take points while there are any, and first fill what
+/// Essence loss eats beyond the start.
 fn rate_attribute(rules: &Rules, c: &mut Character, attribute: Attribute, min: u8, rating: u8) {
-    let old = c.attributes.get(&attribute).copied().unwrap_or(min);
-    set_attribute(c, attribute, min, rating);
+    c.attributes.entry(attribute).or_insert(min);
     let pool = if NATURAL[..8].contains(&attribute) {
         "attribute points"
     } else {
         "special attribute points"
     };
-    c.spend_points(rules, pool, rating.saturating_sub(old), |c| {
-        *c.attribute_points.entry(attribute).or_default() += 1
-    });
+    while c.natural(rules, attribute) < rating {
+        *c.attributes.entry(attribute).or_default() += 1;
+        c.spend_points(rules, pool, 1, |c| {
+            *c.attribute_points.entry(attribute).or_default() += 1
+        });
+    }
+    if c.natural(rules, attribute) > rating {
+        let bought = rating + c.rating_loss(rules, attribute);
+        set_attribute(c, attribute, min, bought);
+    }
 }
 
 /// Lowering a rating clamps its points; nothing else is adjusted.
@@ -207,6 +225,49 @@ mod tests {
             *c.attribute_points.get_mut(&Attribute::Edge).unwrap() += 1
         });
         assert_eq!(points(&c, Attribute::Edge), u8::MAX);
+    }
+
+    #[test]
+    fn magic_is_rated_with_its_essence_loss() {
+        let (rules, mut c) = rules_and_human();
+        c.magic = Some(Magic {
+            kind: "adept".into(),
+            ..Magic::default()
+        });
+        let magic = Attribute::Magic;
+        c.attributes.insert(magic, 1);
+        // 2.5 Essence lost: 3 points, of which the start covers 1.
+        let implants = "[[gear]]\nid = \"control-rig\"\nrating = 2\n\
+            [[gear]]\nid = \"cybereyes\"\nrating = 4\n";
+        let mut c = Character::from_toml(&(c.to_toml().unwrap() + implants)).unwrap();
+        for rating in [3, 1, 0, 2] {
+            rate_attribute(&rules, &mut c, magic, 1, rating);
+            assert_eq!(c.natural(&rules, magic), rating);
+            assert_eq!(c.attributes[&magic], rating + 1);
+        }
+        // Special points fill the rest of the hole before they add a rank.
+        let mut c = c.clone();
+        c.creation = Creation::Priority {
+            level: None,
+            priorities: Priorities {
+                metatype: Priority::A,
+                attributes: Priority::B,
+                magic: Priority::D,
+                skills: Priority::C,
+                resources: Priority::E,
+            },
+        };
+        let start = c.magic_start(&rules).unwrap().1;
+        assert!(start < 3);
+        c.attributes.insert(magic, start);
+        c.attribute_points.clear();
+        rate_attribute(&rules, &mut c, magic, start, 2);
+        assert_eq!(c.natural(&rules, magic), 2);
+        assert_eq!(c.attribute_points[&magic], 3 - start + 2);
+        assert_eq!(c.attribute_karma(&rules, magic), 0);
+        rate_attribute(&rules, &mut c, magic, start, 1);
+        assert_eq!(c.natural(&rules, magic), 1);
+        assert_eq!(c.attribute_points[&magic], 3 - start + 1);
     }
 
     #[test]

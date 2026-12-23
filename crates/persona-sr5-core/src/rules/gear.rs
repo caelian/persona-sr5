@@ -1,5 +1,5 @@
 use super::{Effect, PoolTarget, SkillRef};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 /// Something bought with nuyen, Core p.416-475, GRW p.418-474.
 #[derive(Debug, Deserialize)]
@@ -61,6 +61,14 @@ pub struct Gear {
     /// While worn; `per-level` goes by the Rating.
     #[serde(default)]
     pub effects: Vec<Effect>,
+    /// Of an implant, as Standard and in hundredths of a point; not paid for as a part,
+    /// which uses its `slots` instead.
+    pub essence: Option<Formula>,
+    /// The one part of the kind it has to have.
+    pub around: Option<PartKind>,
+    /// Granted qualities lost while it is in, e.g. natural vision.
+    #[serde(default)]
+    pub replaces: Vec<String>,
     /// Built in: covered by its cost and availability, so never picked with it.
     #[serde(default)]
     pub includes: Vec<String>,
@@ -101,6 +109,25 @@ impl Gear {
         Some(capacity.at(self.step(rating), rating))
     }
 
+    /// Essence as Standard, in hundredths of a point.
+    pub fn essence_at(&self, rating: Option<u8>) -> u32 {
+        let essence = self.essence.as_ref();
+        essence.map_or(0, |e| e.at(self.step(rating), rating))
+    }
+
+    /// Whether it is cyberware, which has a grade and is never taken off.
+    pub fn is_implant(&self) -> bool {
+        matches!(
+            self.category,
+            GearCategory::Headware | GearCategory::Eyeware | GearCategory::Earware
+        )
+    }
+
+    /// Whether it replaces the natural eyes or ears, so that what modifies them goes into it.
+    pub fn is_organ(&self) -> bool {
+        self.is_implant() && self.capacity.is_some()
+    }
+
     pub fn device_rating_at(&self, rating: Option<u8>) -> Option<u8> {
         if self.rated_device {
             rating
@@ -121,6 +148,9 @@ impl Gear {
 
     /// Whether it is put on and taken off by itself, not with its host.
     pub fn wearable(&self) -> bool {
+        if self.is_implant() {
+            return false;
+        }
         let by_itself = self.worn || self.armor.is_some() || !self.effects.is_empty();
         self.armor_bonus.is_some() || self.fits.is_none() && by_itself
     }
@@ -129,9 +159,11 @@ impl Gear {
         match &self.fits {
             None => false,
             Some(Fits::Item(id)) => *id == other.id,
-            Some(Fits::Kind(kind)) => other.takes.contains(kind),
+            Some(Fits::Kind(kind)) => {
+                other.takes.contains(kind) || other.around.as_ref() == Some(kind)
+            }
             // Parts share the category of what they go into.
-            Some(Fits::Category(category)) => *category == other.category && other.fits.is_none(),
+            Some(Fits::Category(category)) => *category == other.category && other.sold_alone(),
         }
     }
 
@@ -155,6 +187,7 @@ impl Gear {
             ("avail", Some(&self.avail)),
             ("capacity", self.capacity.as_ref()),
             ("slots", Some(&self.slots)),
+            ("essence", self.essence.as_ref()),
         ];
         for (key, formula) in formulas {
             let Some(formula) = formula else { continue };
@@ -185,26 +218,34 @@ impl Gear {
         if self.fits.is_none() && (self.sold_alone || self.needs.is_some()) {
             problems.push("`sold-alone` and `needs` go with `fits`".to_owned());
         }
-        let situational = |e: &Effect| {
+        let supported = |e: &Effect| {
             let (pool, when) = match e {
-                Effect::Dice {
-                    pool: Some(pool),
-                    when,
-                    ..
+                Effect::Dice { pool, when, .. } => (pool.as_ref(), when),
+                Effect::Limit { pool, when, .. } | Effect::Threshold { pool, when, .. } => {
+                    (Some(pool), when)
                 }
-                | Effect::Limit { pool, when, .. } => (pool, when),
                 _ => return false,
             };
-            when.is_some()
-                && matches!(
-                    pool,
-                    PoolTarget::Test(_) | PoolTarget::Skill(SkillRef::Id(_))
-                )
+            // What is worn helps in some situations only, an implant may do so always.
+            let always = matches!(pool, Some(PoolTarget::Skill(SkillRef::Id(_))));
+            (when.is_some() || self.is_implant() && always)
+                && pool.is_none_or(|pool| {
+                    matches!(
+                        pool,
+                        PoolTarget::Test(_)
+                            | PoolTarget::Skill(SkillRef::Id(_))
+                            | PoolTarget::Category(_)
+                    )
+                })
         };
-        if !self.effects.iter().all(situational) {
-            let problem =
-                "`effects` of gear are `dice` or `limit` for a `test` or `skill` with `when`";
+        if !self.effects.iter().all(supported) {
+            let problem = "`effects` of gear are `dice`, `limit` or `threshold` for a `test`, \
+                `skill` or `category` with `when`, or for an implant's `skill`";
             problems.push(problem.to_owned());
+        }
+        // A part that is not sold alone never costs Essence.
+        if self.essence.is_some() != (self.is_implant() && self.sold_alone()) {
+            problems.push("`essence` goes with an implant sold alone".to_owned());
         }
         if self.worn && self.fits.is_some() {
             problems.push("`worn` is for what is no part".to_owned());
@@ -255,6 +296,49 @@ impl Formula {
     }
 }
 
+/// The grade of an implant and its parts. The better ones can't be had at creation
+/// (Core p.451, GRW p.455-456).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Grade {
+    #[default]
+    Standard,
+    Alphaware,
+    /// A grade of its own: there is no used alphaware.
+    Used,
+}
+
+impl Grade {
+    pub const ALL: [Grade; 3] = [Grade::Standard, Grade::Alphaware, Grade::Used];
+
+    /// Of the Essence as Standard.
+    pub fn essence_percent(self) -> u32 {
+        match self {
+            Grade::Standard => 100,
+            Grade::Alphaware => 80,
+            Grade::Used => 125,
+        }
+    }
+
+    /// The price at this grade.
+    pub fn price(self, standard: u32) -> u32 {
+        match self {
+            Grade::Standard => standard,
+            Grade::Alphaware => standard.saturating_add(standard / 5),
+            Grade::Used => standard - standard / 4,
+        }
+    }
+
+    /// The availability at this grade.
+    pub fn avail(self, standard: u32) -> u32 {
+        match self {
+            Grade::Standard => standard,
+            Grade::Alphaware => standard + 2,
+            Grade::Used => standard.saturating_sub(4),
+        }
+    }
+}
+
 /// In the order the character's gear is listed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -276,6 +360,9 @@ pub enum GearCategory {
     Software,
     Identification,
     Tools,
+    Headware,
+    Eyeware,
+    Earware,
 }
 
 /// Core p.419, GRW p.421; the stricter one is the greater.
@@ -321,4 +408,8 @@ pub enum PartKind {
     SpatialRecognizer,
     Sensor,
     SensorFunction,
+    Commlink,
+    Cyberdeck,
+    Eyeware,
+    Earware,
 }

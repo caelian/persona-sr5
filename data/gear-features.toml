@@ -85,4 +85,13 @@ id = "sound-recognition"
 id = "sensor-perception"
 
 [[gear-feature]]
+id = "noise-reduction-1"
+
+[[gear-feature]]
+id = "data-storage"
+
+[[gear-feature]]
+id = "built-in-camera"
+
+[[gear-feature]]
 id = "spare-parts"
