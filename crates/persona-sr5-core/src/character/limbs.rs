@@ -25,16 +25,21 @@ impl GearPick {
         values.map(points).sum()
     }
 
+    /// The Strength or Agility a cyberlimb was bought with, before enhancements.
+    pub fn limb_base(&self, attribute: Attribute) -> Option<u8> {
+        let mut values = self.customized().into_iter();
+        let (.., value) = values.find(|(_, a, _)| *a == attribute)?;
+        Some(value.unwrap_or(LIMB_ATTRIBUTE))
+    }
+
     /// The limb's own Strength or Agility, enhancements included. The usual +4 is no limit
     /// to it (GRW p.461).
     pub fn limb_attribute(&self, rules: &Rules, attribute: Attribute) -> Option<u8> {
         self.gear(rules)?.limb?;
-        let mut values = self.customized().into_iter();
-        let (.., own) = values.find(|(_, a, _)| *a == attribute)?;
+        let base = self.limb_base(attribute)?;
         let enhances = |p: &&GearPick| p.gear(rules).is_some_and(|g| g.enhances == Some(attribute));
         let enhancement = self.with.iter().find(enhances).and_then(|p| p.rating);
-        let own = own.unwrap_or(LIMB_ATTRIBUTE);
-        Some(own.saturating_add(enhancement.unwrap_or(0)))
+        Some(base.saturating_add(enhancement.unwrap_or(0)))
     }
 
     pub(super) fn limb_problems(&self, gear: &Gear) -> Vec<String> {
@@ -56,6 +61,14 @@ impl GearPick {
 impl Character {
     pub fn limbs<'a>(&'a self, rules: &'a Rules) -> impl Iterator<Item = (&'a GearPick, Limb)> {
         self.implants(rules).filter_map(|(p, g)| Some((p, g.limb?)))
+    }
+
+    /// The limbs that work: none does in dracoform.
+    pub fn working_limbs<'a>(
+        &'a self,
+        rules: &'a Rules,
+    ) -> impl Iterator<Item = (&'a GearPick, Limb)> {
+        self.limbs(rules).filter(|(p, _)| self.in_use(p))
     }
 
     /// The place of the limb when there is none left for it: a hand and a lower arm are
@@ -86,7 +99,7 @@ impl Character {
     /// rounded up like everything without a rule of its own (Core p.48, GRW p.50;
     /// ruling, user 2026-12-23).
     pub(super) fn limb_boxes(&self, rules: &Rules) -> i32 {
-        let limbs = self.limbs(rules).filter(|(p, _)| self.in_use(p));
+        let limbs = self.working_limbs(rules);
         let halves: i32 = limbs.map(|(_, l)| l.extent.half_boxes()).sum();
         (halves + 1) / 2
     }

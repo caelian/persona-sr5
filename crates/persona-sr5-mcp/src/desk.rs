@@ -6,7 +6,7 @@ use std::sync::Arc;
 use persona_sr5_core::character::{Character, NATURAL, SkillKey};
 use persona_sr5_core::edit::{attribute_range, attribute_start, losses, new_character};
 use persona_sr5_core::files::replace_file;
-use persona_sr5_core::names::{rule_changes, skill_label};
+use persona_sr5_core::names::{gear_label, rule_changes, skill_label};
 use persona_sr5_core::profiles::Profiles;
 use persona_sr5_core::rules::{Attribute, Rules};
 use persona_sr5_core::wording::changes_in_words;
@@ -431,8 +431,16 @@ fn values(rules: &Rules, c: &Character) -> Value {
             })
         })
     });
+    let limbs = c.working_limbs(rules).map(|(pick, _)| {
+        json!({
+            "limb": gear_label(rules, pick),
+            "strength": pick.limb_attribute(rules, Attribute::Strength),
+            "agility": pick.limb_attribute(rules, Attribute::Agility),
+        })
+    });
     json!({
         "attributes": attributes.collect::<Vec<_>>(),
+        "cyberlimbs": limbs.collect::<Vec<_>>(),
         "skills": skills.collect::<Vec<_>>(),
         "derived": c.derived(rules),
     })

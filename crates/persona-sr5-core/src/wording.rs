@@ -332,6 +332,8 @@ fn absent(at: &At, key: &str, other: &Value) -> &'static str {
     match (at.table, key, other) {
         (_, _, Value::Boolean(_)) => "no",
         (_, "quantity", _) => "1",
+        // Of a cyberlimb, `LIMB_ATTRIBUTE`.
+        ("gear", "strength" | "agility", _) => "3",
         (_, "grade", _) | ("creation", "level", _) => "Standard",
         ("attributes", ..) | (_, "rating" | "level" | "price", _) => "none",
         (_, _, Value::Integer(_)) => "0",
@@ -476,6 +478,13 @@ mod tests {
         assert_eq!(
             told(&mut c, &|c| c.gear.push(eyes.clone())),
             ["Magic 1 → 0", "Added gear Cybereyes (rating 2, stowed)"]
+        );
+
+        let arm: GearPick = toml::from_str("id = \"obvious-hand\"").unwrap();
+        c.gear.push(arm);
+        assert_eq!(
+            told(&mut c, &|c| c.gear[1].agility = Some(5)),
+            ["Hand, obvious: Agility 3 → 5"]
         );
 
         assert_eq!(

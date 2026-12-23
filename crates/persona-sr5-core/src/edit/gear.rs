@@ -1,4 +1,7 @@
+use std::ops::RangeInclusive;
+
 use super::*;
+use crate::character::LIMB_ATTRIBUTE;
 
 /// A pick's place in the list, then for a part its place in that pick, and so on.
 pub type Place = Vec<usize>;
@@ -57,6 +60,22 @@ pub fn set_price(rules: &Rules, c: &mut Character, place: &Place, price: u32) {
             p.price = Some(price).filter(|n| *n != min);
         }
     });
+}
+
+/// What a cyberlimb's Strength or Agility can be customized to.
+pub fn limb_range(rules: &Rules, c: &Character, attribute: Attribute) -> RangeInclusive<u8> {
+    let max = c.attribute_max(rules, attribute).unwrap_or(LIMB_ATTRIBUTE);
+    LIMB_ATTRIBUTE..=max.max(LIMB_ATTRIBUTE)
+}
+
+/// Sets a cyberlimb's Strength or Agility before enhancements.
+pub fn customize_limb(pick: &mut GearPick, attribute: Attribute, value: u8) {
+    let value = Some(value).filter(|n| *n > LIMB_ATTRIBUTE);
+    match attribute {
+        Attribute::Strength => pick.strength = value,
+        Attribute::Agility => pick.agility = value,
+        _ => {}
+    }
 }
 
 /// The Capacity left in the item; `None` when its parts need none.
@@ -250,6 +269,19 @@ mod tests {
         assert_eq!(lost(vec![2]), ["Insulation", "Full helmet", "Trodes"]);
         assert_eq!(lost(vec![2, 1]), ["Trodes"]);
         assert!(lost(vec![2, 1, 0]).is_empty());
+    }
+
+    #[test]
+    fn limbs_are_customized_from_their_usual_values() {
+        let (rules, c) = rules_and_human();
+        assert_eq!(limb_range(&rules, &c, Attribute::Agility), 3..=6);
+        let mut arm = pick(&rules, "obvious-full-arm");
+        customize_limb(&mut arm, Attribute::Agility, 5);
+        customize_limb(&mut arm, Attribute::Strength, 4);
+        assert_eq!((arm.strength, arm.agility), (Some(4), Some(5)));
+        assert_eq!(arm.cost(&rules), 30_000);
+        customize_limb(&mut arm, Attribute::Strength, 3);
+        assert_eq!((arm.strength, arm.agility), (None, Some(5)));
     }
 
     #[test]

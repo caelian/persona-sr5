@@ -102,6 +102,9 @@ pub(super) fn gear_named_in(rules: &Rules, problem: &str) -> Option<GearArea> {
     Some(gear.map_or(GearArea::General, |g| GearArea::of(g.category)))
 }
 
+/// What a cyberlimb has values of its own for.
+pub(super) const LIMB_ATTRIBUTES: [Attribute; 2] = [Attribute::Strength, Attribute::Agility];
+
 /// Beside a Rating the books call Capacity.
 const RATING_NOTE: f32 = 52.0;
 const WORN: f32 = 44.0;
@@ -307,6 +310,8 @@ fn rows(
     let indent = |depth: usize| px(24.0 * depth as f32);
     let depth = place.len();
     let mut rows = vec![row(rules, character, columns, pick, &place, cx).pl(indent(depth - 1))];
+    let limb = limb_row(rules, character, pick, &place, cx);
+    rows.extend(limb.map(|r| r.pl(indent(depth))));
     let below = effects_row(rules, pick, cx)
         .into_iter()
         .chain(included_rows(rules, pick, cx));
@@ -321,6 +326,36 @@ fn rows(
         ));
     }
     rows
+}
+
+/// A cyberlimb's own Strength and Agility, and what enhancements make of them.
+fn limb_row(
+    rules: &Rules,
+    character: &Character,
+    pick: &GearPick,
+    place: &Place,
+    cx: &mut Context<Persona>,
+) -> Option<Div> {
+    pick.gear(rules)?.limb?;
+    let mut row = ruled_row(cx).flex_wrap().gap_x_6().gap_y_1().py_1();
+    for attribute in LIMB_ATTRIBUTES {
+        let base = pick.limb_base(attribute)?;
+        let at = place.clone();
+        let steps = stepper(
+            format!("gear-{place:?}-{attribute:?}"),
+            base,
+            limb_range(rules, character, attribute),
+            cx,
+            move |_, c, n| edit_at(c, &at, |p| customize_limb(p, attribute, n)),
+        );
+        let total = pick.limb_attribute(rules, attribute);
+        let total = total.filter(|n| *n != base);
+        let total = total.map(|n| note(format!("{n} with enhancement"), cx));
+        let name = note(format!("{attribute:?}"), cx);
+        let pair = div().h_flex().gap_2().child(name).child(steps);
+        row = row.child(pair.children(total));
+    }
+    Some(row)
 }
 
 fn inside(place: &Place, part: usize) -> Place {
@@ -868,6 +903,18 @@ fn draft_choices(
         let grades = menu("draft-grade", grade, grades.collect(), cx);
         lines.push(line("Grade".into(), grades, false, cx));
     }
+    if gear.limb.is_some() {
+        for attribute in LIMB_ATTRIBUTES {
+            let steps = steps(
+                format!("draft-{attribute:?}"),
+                pick.limb_base(attribute).unwrap_or(0),
+                limb_range(rules, character, attribute),
+                cx,
+                move |this, cx, n| edit_draft(this, cx, |p| customize_limb(p, attribute, n)),
+            );
+            lines.push(line(format!("{attribute:?}"), steps, false, cx));
+        }
+    }
     if gear.names_skill() {
         let skills = rules.skills.iter().filter(|s| gear.allows_skill(s));
         let skills = skills.filter(|s| allowed(rules, character, "skills", &s.id));
@@ -977,6 +1024,13 @@ fn suggestions(
     Some(nodes)
 }
 
+/// Only what names something, or has functions of its own; in a cyberlimb Capacity is the
+/// limit, e.g. for compartments.
+fn of_use_twice(part: &Gear, host: &Gear) -> bool {
+    let in_limb = host.limb.is_some() && !part.goes_in_once();
+    part.choice.is_some() || part.is_sensor() || in_limb
+}
+
 /// Picker of the parts that go into the item at `place`; `None` when none do.
 fn add_part(
     rules: &Rules,
@@ -1001,11 +1055,7 @@ fn add_part(
         .gear
         .iter()
         .filter(|g| g.goes_into(host) && !built_in(&g.id))
-        // Only what names something, or has functions of its own, is of use twice.
-        .filter(|g| {
-            let again = g.choice.is_some() || g.is_sensor();
-            again || pick.with.iter().all(|p| p.id != g.id)
-        })
+        .filter(|g| of_use_twice(g, host) || pick.with.iter().all(|p| p.id != g.id))
         .map(|gear| {
             let part = new_part(gear, pick).in_grade(pick.grade);
             let price = if shares_rating(gear) {
@@ -1145,6 +1195,16 @@ mod tests {
         let rejected = reason(&c, "muscle-toner").unwrap();
         assert_eq!(rejected, "Sensitive System rejects bioware");
         assert_eq!(reason(&c, "datajack"), None);
+    }
+
+    #[test]
+    fn limbs_take_some_parts_twice() {
+        let (rules, _) = rules_and_human();
+        let gear = |id: &str| rules.gear.iter().find(|g| g.id == id).unwrap();
+        let twice = |part, host| of_use_twice(gear(part), gear(host));
+        assert!(twice("smuggling-compartment", "obvious-full-arm"));
+        assert!(!twice("limb-armor", "obvious-full-arm"));
+        assert!(!twice("sim-module", "meta-link"));
     }
 
     #[test]

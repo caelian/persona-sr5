@@ -256,8 +256,17 @@ fn edits_out_of_range_are_refused() {
         json!({ "edit": "buy-gear", "pick": { "id": "nothing" } }),
         json!({ "edit": "buy-gear", "pick": { "id": "fake-sin", "rating": 1 }, "into": [3] }),
         json!({ "edit": "remove-gear", "place": [] }),
+        json!([
+            { "edit": "buy-gear", "pick": { "id": "datajack" } },
+            { "edit": "customize-limb", "place": [0], "agility": 4 },
+        ]),
+        json!([
+            { "edit": "buy-gear", "pick": { "id": "obvious-hand" } },
+            { "edit": "customize-limb", "place": [0], "agility": 20 },
+        ]),
     ] {
-        let result = edit(&server, json!([bad]), false);
+        let bad = if bad.is_array() { bad } else { json!([bad]) };
+        let result = edit(&server, bad.clone(), false);
         assert!(result.is_err(), "{bad}");
     }
 }
@@ -274,6 +283,9 @@ fn skills_and_gear() {
         { "edit": "buy-gear", "into": [0],
           "pick": { "id": "fake-license", "rating": 2, "detail": "Pistol" } },
         { "edit": "set-gear-rating", "place": [0], "rating": 3 },
+        { "edit": "buy-gear", "pick": { "id": "obvious-full-arm" } },
+        { "edit": "buy-gear", "into": [1], "pick": { "id": "limb-agility", "rating": 2 } },
+        { "edit": "customize-limb", "place": [1], "agility": 5 },
     ]);
     edit(&server, edits, false).unwrap();
     let c = only(&server.desk());
@@ -286,6 +298,8 @@ fn skills_and_gear() {
     );
 
     let read = server.desk().read(None).unwrap();
+    let arm = json!([{ "limb": "Full arm, obvious", "strength": 3, "agility": 7 }]);
+    assert_eq!(read["values"]["cyberlimbs"], arm);
     let pistols = &read["values"]["skills"][0];
     assert_eq!(
         (&pistols["rating"], &pistols["dice"]),

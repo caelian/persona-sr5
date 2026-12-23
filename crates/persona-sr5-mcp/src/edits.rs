@@ -135,6 +135,13 @@ pub enum Edit {
         place: gear::Place,
         rating: u8,
     },
+    /// A cyberlimb's Strength and Agility before enhancements, from 3 up to the natural
+    /// maximum.
+    CustomizeLimb {
+        place: gear::Place,
+        strength: Option<u8>,
+        agility: Option<u8>,
+    },
     /// Puts it on or takes it off, or switches an implant and what doesn't work beside it.
     SwitchGear {
         place: gear::Place,
@@ -338,6 +345,26 @@ fn make(
                 .ok_or("the item has no rating")?;
             within("the rating", *rating, min..=max)?;
             gear::edit_at(c, place, |p| gear::set_rating(rules, p, *rating));
+        }
+        Edit::CustomizeLimb {
+            place,
+            strength,
+            agility,
+        } => {
+            let gear = gear_at(c, place)?.gear(rules);
+            if gear.is_none_or(|g| g.limb.is_none()) {
+                return Err("the item is no cyberlimb".into());
+            }
+            for (attribute, value) in [
+                (Attribute::Strength, strength),
+                (Attribute::Agility, agility),
+            ] {
+                if let Some(value) = *value {
+                    let range = gear::limb_range(rules, c, attribute);
+                    within(&format!("{attribute:?}"), value, range)?;
+                    gear::edit_at(c, place, |p| gear::customize_limb(p, attribute, value));
+                }
+            }
         }
         Edit::SwitchGear { place, on } => {
             gear_at(c, place)?;
