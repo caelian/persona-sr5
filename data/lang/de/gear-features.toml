@@ -1,0 +1,83 @@
+[ar-browsing]
+name = "AR-Fähigkeit"
+source = { book = "sr5-de", page = 442 }
+
+[phone-and-radio]
+name = "Telefon und Funk"
+source = { book = "sr5-de", page = 442 }
+
+[music-player]
+name = "Musikspieler"
+source = { book = "sr5-de", page = 442 }
+
+[micro-trid-projector]
+name = "Mikro-Trideoprojektor"
+source = { book = "sr5-de", page = 442 }
+
+[touchscreen]
+name = "Touchscreen"
+source = { book = "sr5-de", page = 442 }
+
+[digital-camera]
+name = "Digitalkamera"
+source = { book = "sr5-de", page = 442 }
+
+[image-text-scanner]
+name = "Bild- und Textscanner"
+source = { book = "sr5-de", page = 442 }
+
+[rfid-scanner]
+name = "RFID-Scanner"
+source = { book = "sr5-de", page = 442 }
+
+[gps]
+name = "GPS"
+source = { book = "sr5-de", page = 442 }
+
+[chip-player]
+name = "Chipspieler"
+source = { book = "sr5-de", page = 442 }
+
+[credstick-reader]
+name = "Credstickleser"
+source = { book = "sr5-de", page = 442 }
+
+[retractable-earbuds]
+name = "Einziehbare Ohrhörer"
+source = { book = "sr5-de", page = 442 }
+
+[voice-dialing]
+name = "Sprachwahl"
+source = { book = "sr5-de", page = 442 }
+
+[speech-conversion]
+name = "Text-to-Speech und Speech-to-Text"
+source = { book = "sr5-de", page = 442 }
+
+[rugged-case]
+name = "Stoß- und wasserresistentes Gehäuse"
+source = { book = "sr5-de", page = 442 }
+
+[universal-data-connector]
+name = "Universal-Datenport"
+source = { book = "sr5-de", page = 224 }
+
+[retractable-data-cable]
+name = "Einziehbares Datenkabel (1 m)"
+source = { book = "sr5-de", page = 224 }
+
+[paper-supply]
+name = "Papierbehälter"
+source = { book = "sr5-de", page = 443 }
+
+[satellite-dish]
+name = "Tragbare Satellitenschüssel"
+source = { book = "sr5-de", page = 443 }
+
+[ear-bud]
+name = "Ohrstöpsel"
+source = { book = "sr5-de", page = 445 }
+
+[spare-parts]
+name = "Standard-Ersatzteile"
+source = { book = "sr5-de", page = 447 }

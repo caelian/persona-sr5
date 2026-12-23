@@ -802,6 +802,7 @@ fn power_offer(
             .then_some(("Way", "The Way can halve the cost of one level")),
         group: None,
         affordable: (!pick.mentor).then(|| affordable(rules, character, pick).is_some()),
+        avail: None,
         pick: action,
     };
     let item = |label: String, pick: PowerPick| {

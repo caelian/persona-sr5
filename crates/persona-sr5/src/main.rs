@@ -14,8 +14,8 @@ use gpui::{
     WindowOptions, actions, div, img, px, size,
 };
 use gpui_component::{
-    ActiveTheme, Disableable, GlobalState, Icon, IconName, IndexPath, Root, Sizable, StyledExt,
-    TitleBar, WindowExt,
+    ActiveTheme, Disableable, GlobalState, Icon, IconName, IndexPath, Root, Selectable, Sizable,
+    StyledExt, TitleBar, WindowExt,
     button::{Button, ButtonVariants},
     checkbox::Checkbox,
     description_list::DescriptionList,
@@ -32,21 +32,22 @@ use gpui_component::{
 };
 use persona_sr5_core::character::{
     ADEPT, BonusTo, Character, ComplexFormPick, Contact, Creation, CreationMethod, CreationReport,
-    Formula, Initiative, KnowledgeKind, KnowledgePick, LATENT_DRACOMORPHOSIS, LETTERS, Level,
-    MENTOR_SPIRIT, MYSTIC_ADEPT, Magic, MentorSide, NATURAL, PowerBonus, PowerPick, Priorities,
-    Priority, Profile, QualityPick, RitualPick, RuleChoices, SkillKey, SkillPick, is_mastery,
-    is_way, mentor_offers_skill, power_allows_skill, power_cost, ritual_spirit,
+    Formula, GearPick, Initiative, KnowledgeKind, KnowledgePick, LATENT_DRACOMORPHOSIS, LETTERS,
+    Level, MENTOR_SPIRIT, MYSTIC_ADEPT, Magic, MentorSide, NATURAL, PowerBonus, PowerPick,
+    Priorities, Priority, Profile, QualityPick, RitualPick, RuleChoices, SkillKey, SkillPick,
+    is_mastery, is_way, mentor_offers_skill, power_allows_skill, power_cost, ritual_spirit,
 };
 use persona_sr5_core::rules::{
-    AdeptPower, Attribute, AttributeKind, CORE_BOOK, DrakeAttack, Effect, Limit, MatrixAttribute,
-    MatrixTest, MentorKind, PoolTarget, PowerChoice, PriorityRow, Quality, QualityKind, RAW, Rules,
-    Skill, SkillCategory, SpellVersion, Stat, Test, chooses_group, chooses_limit,
-    chooses_matrix_action, chooses_skill, chooses_spirit,
+    AdeptPower, Attribute, AttributeKind, CORE_BOOK, DrakeAttack, Effect, Gear, GearCategory,
+    GearChoice, Legality, Limit, MatrixAttribute, MatrixTest, MentorKind, PoolTarget, PowerChoice,
+    PriorityRow, Quality, QualityKind, RAW, Rules, Skill, SkillCategory, SpellVersion, Stat, Test,
+    chooses_group, chooses_limit, chooses_matrix_action, chooses_skill, chooses_spirit,
 };
 
 mod attributes;
 mod contacts;
 mod drake;
+mod gear;
 mod knowledge;
 mod losses;
 mod magic;
@@ -64,6 +65,7 @@ mod widgets;
 use attributes::*;
 use contacts::*;
 use drake::*;
+use gear::*;
 use knowledge::*;
 use losses::*;
 use magic::*;
@@ -126,6 +128,7 @@ enum Tab {
     Skills,
     Qualities,
     Contacts,
+    Gear,
     Magic,
     Resonance,
     Drake,
@@ -170,6 +173,7 @@ impl Persona {
             knowledge: Vec::new(),
             contacts: Vec::new(),
             gear_karma: 0,
+            gear: Vec::new(),
             qualities: Vec::new(),
             shifted: false,
         };
@@ -406,6 +410,7 @@ fn shown_tabs(rules: &Rules, character: &Character) -> Vec<Tab> {
         Tab::Skills,
         Tab::Qualities,
         Tab::Contacts,
+        Tab::Gear,
     ];
     if attribute == Some(Attribute::Magic)
         || leftover(|m| {
@@ -503,6 +508,7 @@ impl Render for Persona {
                     Tab::Contacts => {
                         contacts(rules, character, &self.contact_names, cx).into_any_element()
                     }
+                    Tab::Gear => gear(rules, character, cx).into_any_element(),
                     Tab::Magic => magic(rules, character, self.show_powers, cx).into_any_element(),
                     Tab::Resonance => resonance(rules, character, cx).into_any_element(),
                     Tab::Drake => drake(rules, character, cx).into_any_element(),

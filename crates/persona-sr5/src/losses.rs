@@ -31,7 +31,7 @@ pub(super) fn confirm_losses(
 
 /// What an edit dropped besides the entry it was made on, by name. A quality set
 /// by a menu of its own (Way, mentor, drake) counts as that entry.
-fn losses(rules: &Rules, before: &Character, after: &Character) -> Vec<String> {
+pub(super) fn losses(rules: &Rules, before: &Character, after: &Character) -> Vec<String> {
     let name = |category: &str, id: &str| display_name(rules, category, id);
     let mut lost = Vec::new();
 
@@ -68,6 +68,21 @@ fn losses(rules: &Rules, before: &Character, after: &Character) -> Vec<String> {
                 lost.push(format!("{quality}: {detail}"));
             }
         }
+    }
+
+    if after.gear.len() < before.gear.len() {
+        // One of two equal items may go.
+        let mut kept = after.gear.clone();
+        let mut removed = before.gear.clone();
+        removed.retain(|p| match kept.iter().position(|k| k == p) {
+            Some(i) => {
+                kept.remove(i);
+                false
+            }
+            None => true,
+        });
+        let parts = removed.iter().flat_map(|p| &p.with);
+        lost.extend(parts.map(|p| gear_label(rules, p)));
     }
 
     if let Some(old) = &before.magic {

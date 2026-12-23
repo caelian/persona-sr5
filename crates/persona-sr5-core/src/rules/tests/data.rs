@@ -228,3 +228,25 @@ fn unknown_specialization() {
         "unknown specialization `nope`",
     );
 }
+
+#[test]
+fn gear_problems() {
+    let error = |fields: &str, message: &str| {
+        let mut files = data();
+        let item = format!("\n[[gear]]\nid = \"x\"\ncategory = \"tools\"\n{fields}\n");
+        append(&mut files, "gear.toml", &item);
+        let text = "\n[x]\nname = \"X\"\nsource = { book = \"sr5\" }\n";
+        append(&mut files, "lang/en/gear.toml", text);
+        assert_error(files, "gear.toml", Some("x"), message);
+    };
+    let by_rating = "cost = { per-rating = 5 }";
+    error(by_rating, "`cost` by rating needs `ratings`");
+    error("cost = 1\nratings = [3, 2]", "`ratings` go up");
+    error("cost = [1, 2]\nratings = [1, 3]", "one value per rating");
+    error("cost = 1\nrated-device = true", "`rated-device` needs");
+    error("cost = 1\npack = 0", "`pack` is at least 1");
+    error("cost = 1\nadds-avail = true", "goes with `fits`");
+    error("cost = 1\nfits = { item = \"nope\" }", "nope");
+    error("cost = 1\nincludes = [\"nope\"]", "nope");
+    error("cost = 1\nfeatures = [\"nope\"]", "nope");
+}

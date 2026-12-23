@@ -349,8 +349,8 @@ fn missing_file() {
 #[test]
 fn unknown_file() {
     let mut files = data();
-    files.insert("lang/de/gear.toml".into(), String::new());
-    assert_error(files, "lang/de/gear.toml", None, "unknown file");
+    files.insert("lang/de/gears.toml".into(), String::new());
+    assert_error(files, "lang/de/gears.toml", None, "unknown file");
 }
 
 #[test]

@@ -583,7 +583,9 @@ impl Character {
             }
             None => {}
         }
-        CreationReport { errors, warnings }
+        let mut report = CreationReport { errors, warnings };
+        self.gear_report(rules, &mut report);
+        report
     }
 
     /// Creation points used and available: the Priority/Sum to Ten pools, then

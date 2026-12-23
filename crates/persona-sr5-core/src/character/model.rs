@@ -32,6 +32,9 @@ pub struct Character {
     pub contacts: Vec<Contact>,
     #[serde(default, rename = "quality", skip_serializing_if = "Vec::is_empty")]
     pub qualities: Vec<QualityPick>,
+    /// Bought with nuyen.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub gear: Vec<GearPick>,
     /// Only set by [`Character::dracoform`]: the dracoform's effects apply.
     #[serde(skip)]
     pub shifted: bool,
@@ -383,6 +386,35 @@ pub struct Contact {
     pub name: String,
     pub connection: u8,
     pub loyalty: u8,
+}
+
+/// An item bought, with the parts bought for it.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct GearPick {
+    pub id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rating: Option<u8>,
+    /// Packs, for what is sold in packs.
+    #[serde(default = "one", skip_serializing_if = "is_one")]
+    pub quantity: u8,
+    /// The skill a tool kit is for.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skill: Option<String>,
+    /// E.g. the name on a fake SIN.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub detail: Option<String>,
+    /// E.g. the licences on a fake SIN.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub with: Vec<GearPick>,
+}
+
+fn one() -> u8 {
+    1
+}
+
+fn is_one(n: &u8) -> bool {
+    *n == 1
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]

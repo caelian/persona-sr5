@@ -1,0 +1,83 @@
+[ar-browsing]
+name = "AR browsing"
+source = { book = "sr5", page = 438 }
+
+[phone-and-radio]
+name = "Phone and radio"
+source = { book = "sr5", page = 438 }
+
+[music-player]
+name = "Music player"
+source = { book = "sr5", page = 438 }
+
+[micro-trid-projector]
+name = "Micro trid projector"
+source = { book = "sr5", page = 438 }
+
+[touchscreen]
+name = "Touchscreen"
+source = { book = "sr5", page = 438 }
+
+[digital-camera]
+name = "Digital camera"
+source = { book = "sr5", page = 438 }
+
+[image-text-scanner]
+name = "Image and text scanner"
+source = { book = "sr5", page = 438 }
+
+[rfid-scanner]
+name = "RFID scanner"
+source = { book = "sr5", page = 438 }
+
+[gps]
+name = "GPS"
+source = { book = "sr5", page = 438 }
+
+[chip-player]
+name = "Chip player"
+source = { book = "sr5", page = 438 }
+
+[credstick-reader]
+name = "Credstick reader"
+source = { book = "sr5", page = 438 }
+
+[retractable-earbuds]
+name = "Retractable earbuds"
+source = { book = "sr5", page = 438 }
+
+[voice-dialing]
+name = "Voice dialing"
+source = { book = "sr5", page = 438 }
+
+[speech-conversion]
+name = "Text-to-speech and speech-to-text"
+source = { book = "sr5", page = 438 }
+
+[rugged-case]
+name = "Shock and water resistant case"
+source = { book = "sr5", page = 438 }
+
+[universal-data-connector]
+name = "Universal data connector"
+source = { book = "sr5", page = 227 }
+
+[retractable-data-cable]
+name = "Retractable data cable (1 m)"
+source = { book = "sr5", page = 227 }
+
+[paper-supply]
+name = "Paper supply"
+source = { book = "sr5", page = 439 }
+
+[satellite-dish]
+name = "Portable satellite dish"
+source = { book = "sr5", page = 439 }
+
+[ear-bud]
+name = "Ear bud"
+source = { book = "sr5", page = 441 }
+
+[spare-parts]
+name = "Standard spare parts"
+source = { book = "sr5", page = 443 }

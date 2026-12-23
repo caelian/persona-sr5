@@ -55,7 +55,7 @@ pub(super) fn problems(rules: &Rules, character: &Character, shown: &[Tab]) -> V
 
 /// What core messages start with, and the tab they are about; the rest is on the Overview.
 // shortcut: reads the English message text, give core problems a typed area once messages are translated.
-const SUBJECTS: [(&str, Tab); 37] = [
+const SUBJECTS: [(&str, Tab); 38] = [
     ("attribute", Tab::Attributes),
     ("special attribute", Tab::Attributes),
     ("only one physical or mental attribute", Tab::Attributes),
@@ -82,6 +82,7 @@ const SUBJECTS: [(&str, Tab); 37] = [
     ("only one", Tab::Qualities),
     ("matrix action", Tab::Qualities),
     ("contact", Tab::Contacts),
+    ("gear", Tab::Gear),
     ("complex form", Tab::Resonance),
     ("drake", Tab::Drake),
     ("spell", Tab::Magic),
@@ -181,7 +182,6 @@ pub(super) fn panel(
 }
 
 fn karma(rules: &Rules, character: &Character, cx: &App) -> Div {
-    let theme = cx.theme();
     let (spent, budget) = character.karma_budget(rules);
     let left = budget - spent;
     let karma = character.karma(rules);
@@ -208,8 +208,35 @@ fn karma(rules: &Rules, character: &Character, cx: &App) -> Div {
         ("Swapped spells", karma.swapped_spells),
     ]
     .map(|(label, karma)| (label, -i64::from(karma)));
+    gauge(
+        "Karma",
+        left.to_string(),
+        format!("left of {budget}"),
+        spent,
+        budget,
+        cx,
+    )
+    .children(
+        parts
+            .into_iter()
+            .chain(gains)
+            .filter(|(_, karma)| *karma != 0)
+            .map(|(label, karma)| line(label.into(), karma.to_string(), false, cx)),
+    )
+}
+
+/// What is left of a budget, over ticks that fill as it is spent.
+pub(super) fn gauge(
+    title: &'static str,
+    left: String,
+    about: String,
+    spent: i64,
+    budget: i64,
+    cx: &App,
+) -> Div {
+    let theme = cx.theme();
     let filled = gauge_ticks(spent, budget);
-    let gauge = div()
+    let ticks = div()
         .h_flex()
         .items_end()
         .gap(px(3.0))
@@ -223,29 +250,23 @@ fn karma(rules: &Rules, character: &Character, cx: &App) -> Div {
             };
             div().flex_1().h(px(height)).bg(color)
         }));
-    let mut number = heading(left.to_string(), cx).text_3xl();
-    if left < 0 {
+    let mut number = heading(left, cx).text_3xl();
+    if spent > budget {
         number = number.text_color(theme.danger);
     }
+    let about = muted(about, cx).pb_1();
     div()
         .v_flex()
-        .child(heading("Karma", cx))
+        .child(heading(title, cx))
         .child(
-            div().h_flex().items_end().gap_2().child(number).child(
-                div()
-                    .pb_1()
-                    .text_color(theme.muted_foreground)
-                    .child(format!("left of {budget}")),
-            ),
+            div()
+                .h_flex()
+                .items_end()
+                .gap_2()
+                .child(number)
+                .child(about),
         )
-        .child(gauge)
-        .children(
-            parts
-                .into_iter()
-                .chain(gains)
-                .filter(|(_, karma)| *karma != 0)
-                .map(|(label, karma)| line(label.into(), karma.to_string(), false, cx)),
-        )
+        .child(ticks)
 }
 
 const TICKS: i64 = 25;
@@ -372,12 +393,13 @@ fn capitalized(text: &str) -> String {
 mod tests {
     use super::*;
 
-    const ALL: [Tab; 9] = [
+    const ALL: [Tab; 10] = [
         Tab::Overview,
         Tab::Attributes,
         Tab::Skills,
         Tab::Qualities,
         Tab::Contacts,
+        Tab::Gear,
         Tab::Magic,
         Tab::Resonance,
         Tab::Drake,
@@ -468,6 +490,11 @@ mod tests {
             priority(c);
             type_of(c, "technomancer");
         };
+        let gear = |c: &mut Character| {
+            natural(c);
+            c.gear_karma = 10;
+        };
+        assert_tab(gear, "nuyen unspent", Tab::Gear);
         assert_tab(forms, "free complex forms chosen", Tab::Resonance);
     }
 

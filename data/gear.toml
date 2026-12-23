@@ -1,0 +1,715 @@
+# Gear (Core p.243-246, p.267, p.439-443 / GRW p.241-243, p.442-447).
+# `cost` (nuyen) and `avail`: a number, `{ base, per-rating }`, or one value per rating.
+# `rated-device`: the item's Rating is its Device Rating. `adds-avail`: the availability
+# adds to that of the item it goes into. `pack`: how many the price buys. `includes`: what
+# is built in, at no extra price or availability; `features`: built in and not sold by itself.
+
+[[gear]]
+id = "meta-link"
+category = "commlinks"
+features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+device-rating = 1
+cost = 100
+avail = 2
+
+[[gear]]
+id = "sony-emperor"
+category = "commlinks"
+features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+device-rating = 2
+cost = 700
+avail = 4
+
+[[gear]]
+id = "renraku-sensei"
+category = "commlinks"
+features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+device-rating = 3
+cost = 1000
+avail = 6
+
+[[gear]]
+id = "erika-elite"
+category = "commlinks"
+features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+device-rating = 4
+cost = 2500
+avail = 8
+
+[[gear]]
+id = "hermes-ikon"
+category = "commlinks"
+features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+device-rating = 5
+cost = 3000
+avail = 10
+
+[[gear]]
+id = "transys-avalon"
+category = "commlinks"
+features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+device-rating = 6
+cost = 5000
+avail = 12
+
+[[gear]]
+id = "fairlight-caliban"
+category = "commlinks"
+features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+device-rating = 7
+cost = 8000
+avail = 14
+
+[[gear]]
+id = "sim-module"
+category = "commlinks"
+fits = { category = "commlinks" }
+cost = 100
+
+[[gear]]
+id = "hot-sim-module"
+category = "commlinks"
+fits = { category = "commlinks" }
+adds-avail = true
+includes = ["sim-module"]
+cost = 250
+avail = 4
+legality = "forbidden"
+
+[[gear]]
+id = "erika-mcd-1"
+category = "cyberdecks"
+includes = ["hot-sim-module"]
+features = ["universal-data-connector", "retractable-data-cable"]
+device-rating = 1
+cost = 49500
+avail = 3
+legality = "restricted"
+
+[[gear]]
+id = "microdeck-summit"
+category = "cyberdecks"
+includes = ["hot-sim-module"]
+features = ["universal-data-connector", "retractable-data-cable"]
+device-rating = 1
+cost = 58000
+avail = 3
+legality = "restricted"
+
+[[gear]]
+id = "microtronica-azteca-200"
+category = "cyberdecks"
+includes = ["hot-sim-module"]
+features = ["universal-data-connector", "retractable-data-cable"]
+device-rating = 2
+cost = 110250
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "hermes-chariot"
+category = "cyberdecks"
+includes = ["hot-sim-module"]
+features = ["universal-data-connector", "retractable-data-cable"]
+device-rating = 2
+cost = 123000
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "novatech-navigator"
+category = "cyberdecks"
+includes = ["hot-sim-module"]
+features = ["universal-data-connector", "retractable-data-cable"]
+device-rating = 3
+cost = 205750
+avail = 9
+legality = "restricted"
+
+[[gear]]
+id = "renraku-tsurugi"
+category = "cyberdecks"
+includes = ["hot-sim-module"]
+features = ["universal-data-connector", "retractable-data-cable"]
+device-rating = 3
+cost = 214125
+avail = 9
+legality = "restricted"
+
+[[gear]]
+id = "sony-ciy-720"
+category = "cyberdecks"
+includes = ["hot-sim-module"]
+features = ["universal-data-connector", "retractable-data-cable"]
+device-rating = 4
+cost = 345000
+avail = 12
+legality = "restricted"
+
+[[gear]]
+id = "shiawase-cyber-5"
+category = "cyberdecks"
+includes = ["hot-sim-module"]
+features = ["universal-data-connector", "retractable-data-cable"]
+device-rating = 5
+cost = 549375
+avail = 15
+legality = "restricted"
+
+[[gear]]
+id = "fairlight-excalibur"
+category = "cyberdecks"
+includes = ["hot-sim-module"]
+features = ["universal-data-connector", "retractable-data-cable"]
+device-rating = 6
+cost = 823250
+avail = 18
+legality = "restricted"
+
+[[gear]]
+id = "scratch-built-junk"
+category = "rigger-consoles"
+includes = ["hot-sim-module"]
+features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+device-rating = 1
+cost = 1400
+avail = 2
+legality = "restricted"
+
+[[gear]]
+id = "radio-shack-remote-controller"
+category = "rigger-consoles"
+includes = ["hot-sim-module"]
+features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+device-rating = 2
+cost = 8000
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "essy-motors-dronemaster"
+category = "rigger-consoles"
+includes = ["hot-sim-module"]
+features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+device-rating = 3
+cost = 16000
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "compuforce-taskmaster"
+category = "rigger-consoles"
+includes = ["hot-sim-module"]
+features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+device-rating = 4
+cost = 32000
+avail = 8
+legality = "restricted"
+
+[[gear]]
+id = "maersk-spider"
+category = "rigger-consoles"
+includes = ["hot-sim-module"]
+features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+device-rating = 4
+cost = 34000
+avail = 8
+legality = "restricted"
+
+[[gear]]
+id = "maser-industrial-electronics"
+category = "rigger-consoles"
+includes = ["hot-sim-module"]
+features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+device-rating = 5
+cost = 64000
+avail = 8
+legality = "restricted"
+
+[[gear]]
+id = "vulcan-liegelord"
+category = "rigger-consoles"
+includes = ["hot-sim-module"]
+features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+device-rating = 5
+cost = 66000
+avail = 10
+legality = "restricted"
+
+[[gear]]
+id = "proteus-poseidon"
+category = "rigger-consoles"
+includes = ["hot-sim-module"]
+features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+device-rating = 5
+cost = 68000
+avail = 12
+legality = "restricted"
+
+[[gear]]
+id = "lone-star-remote-commander"
+category = "rigger-consoles"
+includes = ["hot-sim-module"]
+features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+device-rating = 6
+cost = 75000
+avail = 14
+legality = "restricted"
+
+[[gear]]
+id = "mct-drone-web"
+category = "rigger-consoles"
+includes = ["hot-sim-module"]
+features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+device-rating = 6
+cost = 95000
+avail = 16
+legality = "restricted"
+
+[[gear]]
+id = "triox-ubermensch"
+category = "rigger-consoles"
+includes = ["hot-sim-module"]
+features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+device-rating = 6
+cost = 140000
+avail = 18
+legality = "restricted"
+
+[[gear]]
+id = "ar-gloves"
+category = "accessories"
+device-rating = 3
+cost = 150
+
+[[gear]]
+id = "biometric-reader"
+category = "accessories"
+device-rating = 3
+cost = 200
+avail = 4
+
+[[gear]]
+id = "electronic-paper"
+category = "accessories"
+device-rating = 1
+cost = 5
+
+[[gear]]
+id = "printer"
+category = "accessories"
+features = ["paper-supply"]
+device-rating = 3
+cost = 25
+
+[[gear]]
+id = "satellite-link"
+category = "accessories"
+features = ["satellite-dish"]
+device-rating = 4
+cost = 500
+avail = 6
+
+[[gear]]
+id = "simrig"
+category = "accessories"
+device-rating = 3
+cost = 1000
+avail = 12
+
+[[gear]]
+id = "subvocal-mic"
+category = "accessories"
+device-rating = 3
+cost = 50
+avail = 4
+
+[[gear]]
+id = "trid-projector"
+category = "accessories"
+device-rating = 3
+cost = 200
+
+[[gear]]
+id = "trodes"
+category = "accessories"
+device-rating = 3
+cost = 70
+
+[[gear]]
+id = "standard-tags"
+category = "rfid-tags"
+pack = 10
+device-rating = 1
+cost = 1
+
+[[gear]]
+id = "datachips"
+category = "rfid-tags"
+pack = 10
+device-rating = 1
+cost = 5
+
+[[gear]]
+id = "security-tags"
+category = "rfid-tags"
+pack = 10
+device-rating = 3
+cost = 5
+avail = 3
+
+[[gear]]
+id = "sensor-tags"
+category = "rfid-tags"
+pack = 10
+device-rating = 2
+cost = 40
+avail = 5
+
+[[gear]]
+id = "stealth-tags"
+category = "rfid-tags"
+pack = 10
+device-rating = 3
+cost = 10
+avail = 7
+legality = "restricted"
+
+[[gear]]
+id = "bug-scanner"
+category = "communications"
+ratings = [1, 6]
+rated-device = true
+cost = { per-rating = 100 }
+avail = { per-rating = 1 }
+legality = "restricted"
+
+[[gear]]
+id = "headjammer"
+category = "communications"
+ratings = [1, 6]
+rated-device = true
+cost = { per-rating = 150 }
+avail = { per-rating = 1 }
+legality = "restricted"
+
+[[gear]]
+id = "area-jammer"
+category = "communications"
+ratings = [1, 6]
+rated-device = true
+cost = { per-rating = 200 }
+avail = { per-rating = 3 }
+legality = "forbidden"
+
+[[gear]]
+id = "directional-jammer"
+category = "communications"
+ratings = [1, 6]
+rated-device = true
+cost = { per-rating = 200 }
+avail = { per-rating = 2 }
+legality = "forbidden"
+
+[[gear]]
+id = "white-noise-generator"
+category = "communications"
+ratings = [1, 6]
+rated-device = true
+cost = { per-rating = 50 }
+avail = { per-rating = 1 }
+
+[[gear]]
+id = "data-tap"
+category = "communications"
+cost = 300
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "micro-transceiver"
+category = "communications"
+includes = ["subvocal-mic"]
+features = ["ear-bud"]
+cost = 100
+avail = 2
+
+[[gear]]
+id = "tag-eraser"
+category = "communications"
+cost = 450
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "agent"
+category = "programs"
+ratings = [1, 6]
+cost = [1000, 2000, 3000, 8000, 10000, 12000]
+avail = { per-rating = 3 }
+
+[[gear]]
+id = "program-browse"
+category = "programs"
+cost = 80
+
+[[gear]]
+id = "program-configurator"
+category = "programs"
+cost = 80
+
+[[gear]]
+id = "program-edit"
+category = "programs"
+cost = 80
+
+[[gear]]
+id = "program-encryption"
+category = "programs"
+cost = 80
+
+[[gear]]
+id = "program-signal-scrub"
+category = "programs"
+cost = 80
+
+[[gear]]
+id = "program-toolbox"
+category = "programs"
+cost = 80
+
+[[gear]]
+id = "program-virtual-machine"
+category = "programs"
+cost = 80
+
+[[gear]]
+id = "program-armor"
+category = "programs"
+cost = 250
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "program-baby-monitor"
+category = "programs"
+cost = 250
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "program-biofeedback"
+category = "programs"
+cost = 250
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "program-biofeedback-filter"
+category = "programs"
+cost = 250
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "program-blackout"
+category = "programs"
+cost = 250
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "program-decryption"
+category = "programs"
+cost = 250
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "program-defuse"
+category = "programs"
+cost = 250
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "program-demolition"
+category = "programs"
+cost = 250
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "program-exploit"
+category = "programs"
+cost = 250
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "program-fork"
+category = "programs"
+cost = 250
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "program-guard"
+category = "programs"
+cost = 250
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "program-hammer"
+category = "programs"
+cost = 250
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "program-lockdown"
+category = "programs"
+cost = 250
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "program-mugger"
+category = "programs"
+cost = 250
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "program-shell"
+category = "programs"
+cost = 250
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "program-sneak"
+category = "programs"
+cost = 250
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "program-stealth"
+category = "programs"
+cost = 250
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "program-track"
+category = "programs"
+cost = 250
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "program-wrapper"
+category = "programs"
+cost = 250
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "datasoft"
+category = "software"
+choice = "detail"
+cost = 120
+avail = 4
+
+[[gear]]
+id = "mapsoft"
+category = "software"
+choice = "detail"
+cost = 100
+avail = 4
+
+[[gear]]
+id = "shopsoft"
+category = "software"
+choice = "detail"
+cost = 150
+avail = 4
+
+[[gear]]
+id = "tutorsoft"
+category = "software"
+ratings = [1, 6]
+choice = "detail"
+cost = { per-rating = 400 }
+avail = { per-rating = 1 }
+
+[[gear]]
+id = "fake-sin"
+category = "identification"
+ratings = [1, 6]
+choice = "detail"
+cost = { per-rating = 2500 }
+avail = { per-rating = 3 }
+legality = "forbidden"
+
+[[gear]]
+id = "fake-license"
+category = "identification"
+ratings = [1, 6]
+choice = "detail"
+fits = { item = "fake-sin" }
+cost = { per-rating = 200 }
+avail = { per-rating = 3 }
+legality = "forbidden"
+
+[[gear]]
+id = "standard-credstick"
+category = "identification"
+cost = 5
+
+[[gear]]
+id = "silver-credstick"
+category = "identification"
+cost = 20
+
+[[gear]]
+id = "gold-credstick"
+category = "identification"
+cost = 100
+avail = 5
+
+[[gear]]
+id = "platinum-credstick"
+category = "identification"
+cost = 500
+avail = 10
+
+[[gear]]
+id = "ebony-credstick"
+category = "identification"
+cost = 1000
+avail = 20
+
+[[gear]]
+id = "tool-kit"
+category = "tools"
+choice = "skill"
+cost = 500
+
+[[gear]]
+id = "tool-shop"
+category = "tools"
+choice = "skill"
+features = ["spare-parts"]
+cost = 5000
+avail = 8
+
+[[gear]]
+id = "tool-facility"
+category = "tools"
+choice = "skill"
+features = ["spare-parts"]
+cost = 50000
+avail = 12

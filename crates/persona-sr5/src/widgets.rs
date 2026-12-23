@@ -562,3 +562,16 @@ pub(super) fn edit_with_rules(
         this.edit(cx, |c| set(rules, c));
     }
 }
+
+/// `450,000¥`
+pub(super) fn nuyen(amount: u32) -> String {
+    let digits = amount.to_string();
+    let mut text = String::new();
+    for (i, digit) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i).is_multiple_of(3) {
+            text.push(',');
+        }
+        text.push(digit);
+    }
+    text + "¥"
+}

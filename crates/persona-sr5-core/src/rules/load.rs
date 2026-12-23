@@ -38,7 +38,7 @@ pub(super) const POINT_BUY: &str = "build/point-buy.toml";
 pub(super) const CREATION: &str = "build/creation.toml";
 pub(super) const PRIORITY: &str = "build/priority.toml";
 
-const CATEGORIES: [&str; 20] = [
+const CATEGORIES: [&str; 22] = [
     "metatypes",
     "magic-types",
     "skill-groups",
@@ -57,6 +57,8 @@ const CATEGORIES: [&str; 20] = [
     "drake-powers",
     "traditions",
     "mentor-spirits",
+    "gear-features",
+    "gear",
     "options",
     "rulesets",
 ];
@@ -128,6 +130,13 @@ impl Rules {
             drake_powers: list(&mut files, "drake-powers.toml", "drake-power", &mut errors),
             traditions: list(&mut files, "traditions.toml", "tradition", &mut errors),
             mentor_spirits: list(&mut files, "mentor-spirits.toml", "mentor", &mut errors),
+            gear_features: list(
+                &mut files,
+                "gear-features.toml",
+                "gear-feature",
+                &mut errors,
+            ),
+            gear: list(&mut files, "gear.toml", "gear", &mut errors),
             point_buy: table(&mut files, POINT_BUY, &mut errors),
             creation: table(&mut files, CREATION, &mut errors),
             priority: table(&mut files, PRIORITY, &mut errors),
@@ -287,6 +296,11 @@ impl Rules {
             let choices = m.magician_choice.keys().map(String::as_str).collect();
             (("mentor-spirits", &*m.id), choices)
         });
+        let gear_features = self
+            .gear_features
+            .iter()
+            .map(|f| (("gear-features", &*f.id), none()));
+        let gear = self.gear.iter().map(|g| (("gear", &*g.id), none()));
         let options = self.options.iter().map(|o| {
             let choices = o.choices.iter().map(|c| &*c.id).collect();
             (("options", &*o.id), choices)
@@ -310,6 +324,8 @@ impl Rules {
             .chain(drake_powers)
             .chain(traditions)
             .chain(mentor_spirits)
+            .chain(gear_features)
+            .chain(gear)
             .chain(options)
             .chain(rulesets)
             .collect()
@@ -440,6 +456,19 @@ impl Rules {
             }
             pick_only_choice_problems(&power.effects, "power", &mut problems);
             report(errors, "adept-powers.toml", &power.id, problems);
+        }
+        for item in &self.gear {
+            let mut problems = item.problems();
+            if let Some(Fits::Item(id)) = &item.fits {
+                require(&index, "gear", id, &mut problems);
+            }
+            for id in &item.includes {
+                require(&index, "gear", id, &mut problems);
+            }
+            for id in &item.features {
+                require(&index, "gear-features", id, &mut problems);
+            }
+            report(errors, "gear.toml", &item.id, problems);
         }
         for tradition in &self.traditions {
             let mut problems = Vec::new();
@@ -1096,6 +1125,8 @@ has_id!(
     Spirit,
     Tradition,
     MentorSpirit,
+    GearFeature,
+    Gear,
     Ruleset
 );
 

@@ -8,6 +8,9 @@
 starting-karma = 800
 # Karma turned into nuyen, at `nuyen-per-karma` in creation.toml.
 gear-karma-max = 225
+# The Core creation limits (GRW p.98).
+availability-max = 12
+device-rating-max = 6
 attribute = 5
 active-skill = 2
 # Bought up to the lowest member, then members raised alone, whichever split

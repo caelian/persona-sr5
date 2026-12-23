@@ -8,12 +8,14 @@ use crate::character::Priority;
 mod creation;
 mod data;
 mod effect;
+mod gear;
 mod load;
 mod options;
 
 pub use creation::*;
 pub use data::*;
 pub use effect::*;
+pub use gear::*;
 pub use load::*;
 pub use options::*;
 
@@ -39,6 +41,8 @@ pub struct Rules {
     pub drake_powers: Vec<DrakePower>,
     pub traditions: Vec<Tradition>,
     pub mentor_spirits: Vec<MentorSpirit>,
+    pub gear_features: Vec<GearFeature>,
+    pub gear: Vec<Gear>,
     pub point_buy: PointBuy,
     pub creation: CreationRules,
     pub priority: BTreeMap<Priority, PriorityRow>,

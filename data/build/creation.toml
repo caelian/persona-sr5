@@ -12,6 +12,8 @@ contact-karma-max = 7
 karma-carry-over-max = 7
 # Karma turned into nuyen: Core p.94 / GRW p.100, RF p.64 / SL-DE p.148.
 nuyen-per-karma = 2000
+# Core p.94-95 / GRW p.78-79; point-buy too, RF p.65.
+nuyen-carry-over-max = 5000
 # Free knowledge and language skill points: (Intuition + Logic) x this;
 # Core p.89 / GRW p.128.
 knowledge-points-per-attribute = 2
@@ -43,16 +45,23 @@ starting-karma = 13
 karma-pool-max = 26
 contact-karma-per-charisma = 3
 gear-karma-max = 5
+availability-max = 10
+device-rating-max = 4
 
-# Core p.64 / GRW p.66 (25 Karma), Core p.98 / GRW p.98 (contacts), Core p.94 (gear).
+# Core p.64 / GRW p.66 (25 Karma), Core p.98 / GRW p.98 (contacts), Core p.94 (gear),
+# GRW p.98 (availability and Device Rating).
 [level.standard]
 starting-karma = 25
 karma-pool-max = 50
 contact-karma-per-charisma = 3
 gear-karma-max = 10
+availability-max = 12
+device-rating-max = 6
 
 [level.prime]
 starting-karma = 35
 karma-pool-max = 70
 contact-karma-per-charisma = 6
 gear-karma-max = 25
+availability-max = 15
+device-rating-max = 6

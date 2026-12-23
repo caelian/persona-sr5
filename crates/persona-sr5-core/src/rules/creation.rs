@@ -12,6 +12,9 @@ pub struct PointBuy {
     pub starting_karma: u16,
     /// Most Karma turned into nuyen.
     pub gear_karma_max: u8,
+    /// Of the gear bought at creation.
+    pub availability_max: u32,
+    pub device_rating_max: u8,
     pub attribute: u16,
     pub active_skill: u16,
     pub skill_group: u16,
@@ -44,6 +47,8 @@ pub struct CreationRules {
     pub contact_karma_max: u16,
     pub karma_carry_over_max: u16,
     pub nuyen_per_karma: u32,
+    /// Unspent nuyen kept after creation.
+    pub nuyen_carry_over_max: u32,
     /// Free knowledge points per point of Intuition + Logic.
     pub knowledge_points_per_attribute: u16,
     pub native_languages: u8,
@@ -69,6 +74,9 @@ pub struct LevelRules {
     pub contact_karma_per_charisma: u16,
     /// Most Karma turned into nuyen.
     pub gear_karma_max: u8,
+    /// Of the gear bought at creation.
+    pub availability_max: u32,
+    pub device_rating_max: u8,
 }
 
 /// One row of the Priority Table.

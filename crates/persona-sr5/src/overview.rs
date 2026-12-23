@@ -93,19 +93,6 @@ fn gear_karma(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -
     div().h_flex().gap_3().child(steps).child(note(total, cx))
 }
 
-/// `450,000¥`
-fn nuyen(amount: u32) -> String {
-    let digits = amount.to_string();
-    let mut text = String::new();
-    for (i, digit) in digits.chars().enumerate() {
-        if i > 0 && (digits.len() - i).is_multiple_of(3) {
-            text.push(',');
-        }
-        text.push(digit);
-    }
-    text + "¥"
-}
-
 /// The character's `stats`, once its references are valid.
 pub(super) fn checked_stats(rules: &Rules, character: &Character, cx: &App) -> Div {
     if character.check(rules).is_empty() {
@@ -480,6 +467,9 @@ pub(super) fn set_method(rules: &Rules, c: &mut Character, method: CreationMetho
             }
         }
     });
+    if method == CreationMethod::PointBuy {
+        c.pay_gear_with_karma(rules);
+    }
 }
 
 /// The column that has the letter.

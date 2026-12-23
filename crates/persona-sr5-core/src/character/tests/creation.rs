@@ -1164,7 +1164,7 @@ fn creation_sum_to_ten() {
     assert_eq!(
         repeated,
         CreationReport {
-            errors: vec![],
+            errors: vec!["gear: 10000 nuyen spent, 6000 available".to_owned()],
             warnings: vec!["Sum to Ten: 1 points unspent".to_owned()],
         }
     );
@@ -1263,7 +1263,10 @@ fn creation_priority_karma() {
     // Standard 25: 14 left.
     assert_eq!(
         report(&[(street, "")]).warnings,
-        ["Karma: 14 unspent, only 7 carry over"]
+        [
+            "Karma: 14 unspent, only 7 carry over",
+            "gear: 40000 nuyen unspent, only 5000 carry over"
+        ]
     );
     // First Aid 5 -> 6 for 12 Karma.
     assert_eq!(
@@ -1281,7 +1284,10 @@ fn creation_priority_karma() {
     );
     assert_eq!(
         report(&[(contact, second_contact), (street, "level = \"prime\"\n")]).warnings,
-        ["Karma: 24 unspent, only 7 carry over"]
+        [
+            "Karma: 24 unspent, only 7 carry over",
+            "gear: 140000 nuyen unspent, only 5000 carry over"
+        ]
     );
 
     // Street pool: 13 + 25 negative - positive <= 26.

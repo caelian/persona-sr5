@@ -18,6 +18,7 @@ use crate::rules::{
 mod check;
 mod convert;
 mod creation;
+mod gear;
 mod karma;
 mod magic;
 mod model;
@@ -25,6 +26,7 @@ mod pools;
 mod skills;
 
 pub use creation::*;
+pub use gear::Availability;
 pub use karma::*;
 pub use model::*;
 pub use pools::*;

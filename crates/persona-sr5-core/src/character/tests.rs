@@ -4,6 +4,7 @@ use crate::rules::Amount;
 mod check;
 mod convert;
 mod creation;
+mod gear;
 mod karma;
 mod model;
 mod pools;
@@ -126,6 +127,14 @@ severity = "mild"
 [[quality]]
 id = "exceptional-attribute"
 attribute = "agility"
+
+[[gear]]
+id = "erika-elite"
+
+[[gear]]
+id = "fake-sin"
+rating = 3
+detail = "Kira Moss"
 "#;
 
 const POINT_BUY: &str = r#"name = "Brick"

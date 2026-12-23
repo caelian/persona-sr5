@@ -1,0 +1,367 @@
+[meta-link]
+name = "Meta Link"
+source = { book = "sr5-de", page = 442 }
+
+[sony-emperor]
+name = "Sony Emperor"
+source = { book = "sr5-de", page = 442 }
+
+[renraku-sensei]
+name = "Renraku Sensei"
+source = { book = "sr5-de", page = 442 }
+
+[erika-elite]
+name = "Erika Elite"
+source = { book = "sr5-de", page = 442 }
+
+[hermes-ikon]
+name = "Hermes Ikon"
+source = { book = "sr5-de", page = 442 }
+
+[transys-avalon]
+name = "Transys Avalon"
+source = { book = "sr5-de", page = 442 }
+
+[fairlight-caliban]
+name = "Fairlight Caliban"
+source = { book = "sr5-de", page = 442 }
+
+[sim-module]
+name = "Sim-Modul"
+source = { book = "sr5-de", page = 442 }
+
+[hot-sim-module]
+name = "Sim-Modul mit heißem Sim"
+source = { book = "sr5-de", page = 442 }
+
+[erika-mcd-1]
+name = "Erika MCD-1"
+source = { book = "sr5-de", page = 442 }
+
+[microdeck-summit]
+name = "Microdeck Summit"
+source = { book = "sr5-de", page = 442 }
+
+[microtronica-azteca-200]
+name = "Microtrónica Azteca 200"
+source = { book = "sr5-de", page = 442 }
+
+[hermes-chariot]
+name = "Hermes Chariot"
+source = { book = "sr5-de", page = 442 }
+
+[novatech-navigator]
+name = "Novatech Navigator"
+source = { book = "sr5-de", page = 442 }
+
+[renraku-tsurugi]
+name = "Renraku Tsurugi"
+source = { book = "sr5-de", page = 442 }
+
+[sony-ciy-720]
+name = "Sony CIY-720"
+source = { book = "sr5-de", page = 442 }
+
+[shiawase-cyber-5]
+name = "Shiawase Cyber-5"
+source = { book = "sr5-de", page = 442 }
+
+[fairlight-excalibur]
+name = "Fairlight Excalibur"
+source = { book = "sr5-de", page = 442 }
+
+[scratch-built-junk]
+name = "Aus Schrott gebastelt"
+source = { book = "sr5-de", page = 443 }
+
+[radio-shack-remote-controller]
+name = "Radio Shack Remote Controller"
+source = { book = "sr5-de", page = 443 }
+
+[essy-motors-dronemaster]
+name = "Essy Motors DroneMaster"
+source = { book = "sr5-de", page = 443 }
+
+[compuforce-taskmaster]
+name = "CompuForce TaskMaster"
+source = { book = "sr5-de", page = 443 }
+
+[maersk-spider]
+name = "Maersk Spider"
+source = { book = "sr5-de", page = 443 }
+
+[maser-industrial-electronics]
+name = "Maser Industrial Electronics"
+source = { book = "sr5-de", page = 443 }
+
+[vulcan-liegelord]
+name = "Vulcan Liegelord"
+source = { book = "sr5-de", page = 443 }
+
+[proteus-poseidon]
+name = "Proteus Poseidon"
+source = { book = "sr5-de", page = 443 }
+
+[lone-star-remote-commander]
+name = "Lone Star Remote Commander"
+source = { book = "sr5-de", page = 443 }
+
+[mct-drone-web]
+name = "MCT Drone Web"
+source = { book = "sr5-de", page = 443 }
+
+[triox-ubermensch]
+name = "Triox UberMensch"
+source = { book = "sr5-de", page = 443 }
+
+[ar-gloves]
+name = "AR-Handschuhe"
+source = { book = "sr5-de", page = 443 }
+
+[biometric-reader]
+name = "Biometrischer Scanner"
+source = { book = "sr5-de", page = 443 }
+
+[electronic-paper]
+name = "Elektronisches Papier"
+source = { book = "sr5-de", page = 443 }
+
+[printer]
+name = "Drucker"
+source = { book = "sr5-de", page = 443 }
+
+[satellite-link]
+name = "Satellitenverbindung"
+source = { book = "sr5-de", page = 443 }
+
+[simrig]
+name = "Simrig"
+source = { book = "sr5-de", page = 443 }
+
+[subvocal-mic]
+name = "Subvokales Mikrofon"
+source = { book = "sr5-de", page = 443 }
+
+[trid-projector]
+name = "Trideoprojektor"
+source = { book = "sr5-de", page = 443 }
+
+[trodes]
+name = "Troden"
+source = { book = "sr5-de", page = 443 }
+
+[standard-tags]
+name = "RFID-Chip, Standard"
+source = { book = "sr5-de", page = 444 }
+
+[datachips]
+name = "Datenchip"
+source = { book = "sr5-de", page = 444 }
+
+[security-tags]
+name = "Sicherheits-Chip"
+source = { book = "sr5-de", page = 444 }
+
+[sensor-tags]
+name = "Sensor-Chip"
+source = { book = "sr5-de", page = 444 }
+
+[stealth-tags]
+name = "Spionage-Chip"
+source = { book = "sr5-de", page = 444 }
+
+[bug-scanner]
+name = "Wanzenscanner"
+source = { book = "sr5-de", page = 445 }
+
+[headjammer]
+name = "Headkom-Blocker"
+source = { book = "sr5-de", page = 445 }
+
+[area-jammer]
+name = "Störsender, Bereich"
+source = { book = "sr5-de", page = 445 }
+
+[directional-jammer]
+name = "Störsender, zielgerichtet"
+source = { book = "sr5-de", page = 445 }
+
+[white-noise-generator]
+name = "White-Noise-Generator"
+source = { book = "sr5-de", page = 445 }
+
+[data-tap]
+name = "Datenwanze"
+source = { book = "sr5-de", page = 445 }
+
+[micro-transceiver]
+name = "Mikro-Transceiver"
+source = { book = "sr5-de", page = 445 }
+
+[tag-eraser]
+name = "RFID-Löscher"
+source = { book = "sr5-de", page = 445 }
+
+[agent]
+name = "Agent"
+source = { book = "sr5-de", page = 243 }
+
+[program-browse]
+name = "Schmöker"
+source = { book = "sr5-de", page = 242 }
+
+[program-configurator]
+name = "Konfigurator"
+source = { book = "sr5-de", page = 242 }
+
+[program-edit]
+name = "Editieren"
+source = { book = "sr5-de", page = 242 }
+
+[program-encryption]
+name = "Verschlüsselung"
+source = { book = "sr5-de", page = 242 }
+
+[program-signal-scrub]
+name = "Signalreiniger"
+source = { book = "sr5-de", page = 242 }
+
+[program-toolbox]
+name = "Toolbox"
+source = { book = "sr5-de", page = 242 }
+
+[program-virtual-machine]
+name = "Virtuelle Maschine"
+source = { book = "sr5-de", page = 242 }
+
+[program-armor]
+name = "Panzerung"
+source = { book = "sr5-de", page = 242 }
+
+[program-baby-monitor]
+name = "Babymonitor"
+source = { book = "sr5-de", page = 242 }
+
+[program-biofeedback]
+name = "Biofeedback"
+source = { book = "sr5-de", page = 242 }
+
+[program-biofeedback-filter]
+name = "Biofeedback-Filter"
+source = { book = "sr5-de", page = 242 }
+
+[program-blackout]
+name = "Blackout"
+source = { book = "sr5-de", page = 242 }
+
+[program-decryption]
+name = "Entschlüsselung"
+source = { book = "sr5-de", page = 242 }
+
+[program-defuse]
+name = "Splitterschutz"
+source = { book = "sr5-de", page = 243 }
+
+[program-demolition]
+name = "Superbombe"
+source = { book = "sr5-de", page = 243 }
+
+[program-exploit]
+name = "Ausnutzen"
+source = { book = "sr5-de", page = 242 }
+
+[program-fork]
+name = "Gabel"
+source = { book = "sr5-de", page = 242 }
+
+[program-guard]
+name = "Schild"
+source = { book = "sr5-de", page = 242 }
+
+[program-hammer]
+name = "Hammer"
+source = { book = "sr5-de", page = 242 }
+
+[program-lockdown]
+name = "Fessel"
+source = { book = "sr5-de", page = 242 }
+
+[program-mugger]
+name = "Überfall"
+source = { book = "sr5-de", page = 243 }
+
+[program-shell]
+name = "Schutzschirm"
+source = { book = "sr5-de", page = 242 }
+
+[program-sneak]
+name = "Irreführung"
+source = { book = "sr5-de", page = 242 }
+
+[program-stealth]
+name = "Tarnkappe"
+source = { book = "sr5-de", page = 243 }
+
+[program-track]
+name = "Aufspüren"
+source = { book = "sr5-de", page = 242 }
+
+[program-wrapper]
+name = "Verwandlung"
+source = { book = "sr5-de", page = 243 }
+
+[datasoft]
+name = "Datensoft"
+source = { book = "sr5-de", page = 446 }
+
+[mapsoft]
+name = "Kartensoft"
+source = { book = "sr5-de", page = 446 }
+
+[shopsoft]
+name = "Shopsoft"
+source = { book = "sr5-de", page = 446 }
+
+[tutorsoft]
+name = "Lehrsoft"
+source = { book = "sr5-de", page = 446 }
+
+[fake-sin]
+name = "Gefälschte SIN"
+source = { book = "sr5-de", page = 447 }
+
+[fake-license]
+name = "Gefälschte Lizenz"
+source = { book = "sr5-de", page = 447 }
+
+[standard-credstick]
+name = "Beglaubigter Credstick, Standard"
+source = { book = "sr5-de", page = 447 }
+
+[silver-credstick]
+name = "Beglaubigter Credstick, Silber"
+source = { book = "sr5-de", page = 447 }
+
+[gold-credstick]
+name = "Beglaubigter Credstick, Gold"
+source = { book = "sr5-de", page = 447 }
+
+[platinum-credstick]
+name = "Beglaubigter Credstick, Platin"
+source = { book = "sr5-de", page = 447 }
+
+[ebony-credstick]
+name = "Beglaubigter Credstick, Ebenholz"
+source = { book = "sr5-de", page = 447 }
+
+[tool-kit]
+name = "Werkzeugkiste"
+source = { book = "sr5-de", page = 447 }
+
+[tool-shop]
+name = "Werkzeugladen"
+source = { book = "sr5-de", page = 447 }
+
+[tool-facility]
+name = "Werkstatt"
+source = { book = "sr5-de", page = 447 }

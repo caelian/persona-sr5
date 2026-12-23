@@ -1,0 +1,64 @@
+# What gear has built in without an item of its own; the wording is in the texts.
+
+[[gear-feature]]
+id = "ar-browsing"
+
+[[gear-feature]]
+id = "phone-and-radio"
+
+[[gear-feature]]
+id = "music-player"
+
+[[gear-feature]]
+id = "micro-trid-projector"
+
+[[gear-feature]]
+id = "touchscreen"
+
+[[gear-feature]]
+id = "digital-camera"
+
+[[gear-feature]]
+id = "image-text-scanner"
+
+[[gear-feature]]
+id = "rfid-scanner"
+
+[[gear-feature]]
+id = "gps"
+
+[[gear-feature]]
+id = "chip-player"
+
+[[gear-feature]]
+id = "credstick-reader"
+
+[[gear-feature]]
+id = "retractable-earbuds"
+
+[[gear-feature]]
+id = "voice-dialing"
+
+[[gear-feature]]
+id = "speech-conversion"
+
+[[gear-feature]]
+id = "rugged-case"
+
+[[gear-feature]]
+id = "universal-data-connector"
+
+[[gear-feature]]
+id = "retractable-data-cable"
+
+[[gear-feature]]
+id = "paper-supply"
+
+[[gear-feature]]
+id = "satellite-dish"
+
+[[gear-feature]]
+id = "ear-bud"
+
+[[gear-feature]]
+id = "spare-parts"

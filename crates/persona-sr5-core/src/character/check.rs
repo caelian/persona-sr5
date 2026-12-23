@@ -493,6 +493,7 @@ impl Character {
                 ));
             }
         }
+        errors.extend(self.gear.iter().flat_map(|p| p.problems(rules, None)));
         errors.extend(self.book_problems(rules));
         errors
     }
@@ -542,7 +543,7 @@ impl Character {
             }
         }
         let magic = self.magic.as_ref();
-        let picks: [(&str, &str, Vec<&String>); 16] = [
+        let picks: [(&str, &str, Vec<&String>); 17] = [
             ("metatypes", "metatype", vec![&self.metatype]),
             (
                 "magic-types",
@@ -653,6 +654,15 @@ impl Character {
                 "complex-forms",
                 "complex form",
                 magic.map_or(vec![], |m| m.complex_forms.iter().map(|p| &p.id).collect()),
+            ),
+            (
+                "gear",
+                "gear",
+                self.gear
+                    .iter()
+                    .flat_map(GearPick::all)
+                    .map(|p| &p.id)
+                    .collect(),
             ),
         ];
         for (category, name, ids) in picks {
