@@ -396,7 +396,7 @@ fn set_price(rules: &Rules, c: &mut Character, place: &Place, price: u32) {
     });
 }
 
-/// "+2 limit Noticing by sight · +2 Noticing by sight, WiFi on": what the item does at
+/// "+2 limit Noticing by sight · +2 dice Noticing by sight, WiFi on": what the item does at
 /// its Rating; `None` when it changes no test.
 fn effects_row(rules: &Rules, pick: &GearPick, cx: &App) -> Option<Div> {
     let parts = &BTreeMap::new();
@@ -406,13 +406,12 @@ fn effects_row(rules: &Rules, pick: &GearPick, cx: &App) -> Option<Div> {
             return None;
         };
         let (condition, by) = (when.as_deref()?, by.at(pick.rating, parts));
-        Some(match effect {
-            Effect::Limit { .. } => {
-                let condition = display_name(rules, "conditions", condition);
-                format!("{by:+} limit {condition}")
-            }
-            _ => dice_text(rules, condition, by),
-        })
+        let kind = match effect {
+            Effect::Limit { .. } => BonusKind::Limit,
+            _ => BonusKind::Dice,
+        };
+        let condition = display_name(rules, "conditions", condition);
+        Some(format!("{} {condition}", by_text(kind, by)))
     });
     let text = texts.collect::<Vec<_>>().join(" · ");
     (!text.is_empty()).then(|| note_row(text, cx))

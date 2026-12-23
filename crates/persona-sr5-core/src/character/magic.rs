@@ -449,10 +449,11 @@ fn way_lists(rules: &Rules, way: &Way, pick: &PowerPick) -> bool {
 fn names_skill(rules: &Rules, sets: &[SkillSet], pick: &PowerPick) -> bool {
     let named = |s: &&Skill| Some(&s.id) == pick.skill.as_ref();
     sets.is_empty()
-        || rules.skills.iter().find(named).is_some_and(|skill| {
-            sets.iter()
-                .any(|set| covers(set, Source::Granted(&NO_PARTS), skill))
-        })
+        || rules
+            .skills
+            .iter()
+            .find(named)
+            .is_some_and(|skill| sets.iter().any(|set| covers(set, Source::NONE, skill)))
 }
 
 /// The Power Points the pick costs, less its Way discount.
@@ -525,7 +526,7 @@ pub fn mentor_offers_skill(mentor: &MentorSpirit, skill: &Skill) -> bool {
     mentor
         .skill_choice
         .iter()
-        .any(|set| covers(set, Source::Granted(&NO_PARTS), skill))
+        .any(|set| covers(set, Source::NONE, skill))
 }
 
 /// Why a power can't name this skill, if it can't.
@@ -554,6 +555,6 @@ pub fn power_allows_skill(power: &AdeptPower, skill: &Skill) -> bool {
     power
         .skills
         .iter()
-        .any(|set| covers(set, Source::Granted(&NO_PARTS), skill))
+        .any(|set| covers(set, Source::NONE, skill))
         && !power.except.contains(&skill.id)
 }

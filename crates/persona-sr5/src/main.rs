@@ -9,8 +9,8 @@ use std::sync::Arc;
 use gpui::{
     Anchor, AnyElement, App, AppContext, AsyncWindowContext, Bounds, Context, Div, Entity,
     FocusHandle, Hsla, Image, ImageFormat, InteractiveElement, IntoElement, Menu, MenuItem,
-    ParentElement, PathPromptOptions, QuitMode, Render, ScrollHandle, SharedString, Stateful,
-    StatefulInteractiveElement, Styled, Task, TaskExt, WeakEntity, Window, WindowBounds,
+    ParentElement, PathPromptOptions, Pixels, QuitMode, Render, ScrollHandle, SharedString,
+    Stateful, StatefulInteractiveElement, Styled, Task, TaskExt, WeakEntity, Window, WindowBounds,
     WindowOptions, actions, div, img, px, size,
 };
 use gpui_component::{
@@ -31,11 +31,12 @@ use gpui_component::{
     tooltip::Tooltip,
 };
 use persona_sr5_core::character::{
-    ADEPT, BonusTo, Character, ComplexFormPick, Contact, Creation, CreationMethod, CreationReport,
-    Formula, GearPick, Initiative, KnowledgeKind, KnowledgePick, LATENT_DRACOMORPHOSIS, LETTERS,
-    Level, MENTOR_SPIRIT, MYSTIC_ADEPT, Magic, MentorSide, NATURAL, PowerBonus, PowerPick,
-    Priorities, Priority, Profile, QualityPick, RitualPick, RuleChoices, SkillKey, SkillPick,
-    is_mastery, is_way, mentor_offers_skill, power_allows_skill, power_cost, ritual_spirit,
+    ADEPT, Base, BasePart, Bonus, BonusKind, BonusTo, Character, ComplexFormPick, Contact,
+    Creation, CreationMethod, CreationReport, DicePool, Formula, GearPick, Initiative,
+    KnowledgeKind, KnowledgePick, LATENT_DRACOMORPHOSIS, LETTERS, Level, MENTOR_SPIRIT,
+    MYSTIC_ADEPT, Magic, MentorSide, NATURAL, PowerBonus, PowerPick, Priorities, Priority, Profile,
+    QualityPick, RitualPick, RuleChoices, Scope, SkillKey, SkillPick, Source, Value, is_mastery,
+    is_way, mentor_offers_skill, power_allows_skill, power_cost, ritual_spirit,
 };
 use persona_sr5_core::rules::{
     AdeptPower, Attribute, AttributeKind, CORE_BOOK, DrakeAttack, Effect, Fits, Gear, GearCategory,
@@ -45,6 +46,7 @@ use persona_sr5_core::rules::{
 };
 
 mod attributes;
+mod breakdown;
 mod contacts;
 mod drake;
 mod gear;
@@ -63,6 +65,7 @@ mod skills;
 mod widgets;
 
 use attributes::*;
+use breakdown::*;
 use contacts::*;
 use drake::*;
 use gear::*;

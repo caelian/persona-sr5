@@ -410,11 +410,11 @@ fn skill_row(
         rating == 0 && !picked,
         cx,
     );
-    let dice = character
-        .dice_pool(rules, id, detail.as_deref())
-        .map_or("–".to_string(), |p| {
-            (p.base + p.modifier).max(0).to_string()
-        });
+    let dice = character.dice_pool(rules, id, detail.as_deref()).map(|p| {
+        let title = skill_label(rules, id, &detail);
+        Breakdown::pool(rules, title, &p).button(format!("{key}-dice"), cx)
+    });
+    let dice = dice.unwrap_or("–".into_any_element());
     let mut row = table_row(key.clone(), skill.group.as_deref(), view, cx)
         .gap_2p5()
         .px_2()

@@ -332,9 +332,7 @@ fn uncouth_and_uneducated() {
     assert!(kyra.dice_pool(&rules, "intimidation", None).is_some());
     assert!(uncouth.dice_pool(&rules, "intimidation", None).is_none());
     assert!(
-        uncouth
-            .situational_dice(&rules)
-            .contains(&("resisting-impulsive-acts".to_owned(), -2))
+        situational_of(&uncouth, &rules).contains(&("resisting-impulsive-acts".to_owned(), -2))
     );
     let etiquette = "id = \"etiquette\"\nrating = 6\npoints = 6\n";
     let street = format!("{etiquette}specializations = [\"street\"]\nspecialization-points = 1\n");
@@ -1754,7 +1752,7 @@ fn dracoform_values() {
     assert_eq!(after.armor, before.armor + 6);
     let resist = |c: &Character, t| {
         let pool = c.test_pool(&rules, t);
-        pool.base + pool.modifier
+        pool.base() + pool.modifier()
     };
     let gain = |t| resist(&form, t) - resist(&human, t);
     assert_eq!(gain(Test::DamageResistance), 8);
@@ -1794,9 +1792,9 @@ fn dracoform_values() {
     );
 
     let sea = drake("", "magic = 1\n", &WESTERN.replace("western", "sea"));
-    let swim = |c: &Character| c.dice_pool(&rules, "swimming", None).unwrap();
     let wet = sea.dracoform(&rules).unwrap();
-    assert_eq!(swim(&wet).modifier - swim(&sea).modifier, 4);
+    let swim = |c: &Character| skill_dice(c, &rules, "swimming").modifier();
+    assert_eq!(swim(&wet) - swim(&sea), 4);
 
     let owing = drake("", "magic = 1\n", &format!("{WESTERN}owed = 1\n"));
     assert!(owing.dracoform(&rules).is_none());

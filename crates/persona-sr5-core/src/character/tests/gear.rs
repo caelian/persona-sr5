@@ -246,8 +246,11 @@ fn enhancements_worn_help_perception() {
         let c = kyra(gear);
         assert_eq!(c.check(&rules), Vec::<String>::new());
         let pool = c.dice_pool(&rules, "perception", None).unwrap();
-        let limit = pool.limit.into_iter().map(|(when, n)| (when.unwrap(), n));
-        (limit.collect::<Vec<_>>(), pool.conditional)
+        let given = |kind| -> Vec<_> {
+            let bonuses = of(&pool, kind).into_iter();
+            bonuses.map(|(when, n)| (when.unwrap(), n)).collect()
+        };
+        (given(BonusKind::Limit), given(BonusKind::Dice))
     };
     let sharp = |device: &str, rating: u8| {
         format!(
@@ -330,9 +333,10 @@ fn worn_armor_and_what_it_protects_from() {
         item(id) + &format!("[[gear.with]]\nid = \"{part}\"\nrating = {rating}\n")
     };
     let against = |test, gear: &str| {
-        let pool = with(2, gear).test_pool(&rules, test);
-        let mut resisting = pool.conditional;
+        let c = with(2, gear);
+        let mut resisting = conditional(&c.test_pool(&rules, test));
         resisting.retain(|(c, _)| c.starts_with("resisting"));
+        resisting.sort();
         resisting
     };
     // The mod of the lower layer is only ballast.

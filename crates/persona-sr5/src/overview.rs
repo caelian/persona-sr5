@@ -276,91 +276,101 @@ pub(super) fn counted(count: u16, noun: &str) -> String {
 /// The derived values and test pools of the character, or of its dracoform.
 pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
     let d = character.derived(rules);
-    let on_condition = |(condition, dice): &(String, i32)| dice_text(rules, condition, *dice);
-    let test = |t| {
-        let pool = character.test_pool(rules, t);
-        let mut parts = vec![(pool.base + pool.modifier).to_string()];
-        parts.extend(pool.conditional.iter().map(on_condition));
-        parts.join("; ")
+    // Every value that opens a breakdown is named by its label.
+    let button = |of: Breakdown, label: &str| of.button(format!("stat-{label}"), cx);
+    let explained = |label: &str, total: String, value: Value| {
+        let of = Breakdown::value(rules, label.into(), total, &value);
+        (label.to_owned(), button(of, label))
     };
+    let value = |label: &str, value: Value| explained(label, value.total().to_string(), value);
+    let test = |label: &str, t| {
+        let of = Breakdown::pool(rules, label.into(), &character.test_pool(rules, t));
+        (label.to_owned(), button(of, label))
+    };
+    let text = |label: &str, value: String| (label.to_owned(), value.into_any_element());
     let initiative = |i: &Initiative| format!("{} + {}D6", i.base, i.dice);
     let mut wounds = format!("-1 per {} boxes", d.wound_interval);
     if d.wound_boxes_ignored > 0 {
         wounds += &format!(", {} ignored", d.wound_boxes_ignored);
     }
-    let situational = character
-        .situational_dice(rules)
-        .iter()
-        .map(on_condition)
-        .collect::<Vec<_>>()
-        .join("; ");
     let mut combat = vec![
-        ("Initiative", initiative(&d.initiative)),
-        ("Astral initiative", initiative(&d.astral_initiative)),
-        (
-            "Physical / stun monitor",
-            format!("{} / {}", d.physical_monitor, d.stun_monitor),
+        explained(
+            "Initiative",
+            initiative(&d.initiative),
+            character.initiative(rules),
         ),
-        ("Overflow", d.overflow.to_string()),
-        ("Wound modifier", wounds),
-        ("Damage Resistance", test(Test::DamageResistance)),
-        ("Toxin Resistance", test(Test::ToxinResistance)),
-        ("Surprise (3)", test(Test::Surprise)),
+        text("Astral initiative", initiative(&d.astral_initiative)),
+        value(
+            "Physical monitor",
+            character.monitor(rules, Attribute::Body),
+        ),
+        value(
+            "Stun monitor",
+            character.monitor(rules, Attribute::Willpower),
+        ),
+        value("Overflow", character.overflow(rules)),
+        text("Wound modifier", wounds),
+        test("Damage Resistance", Test::DamageResistance),
+        test("Toxin Resistance", Test::ToxinResistance),
+        test("Surprise (3)", Test::Surprise),
     ];
     // An adept's tradition gives no spellcasting Drain.
     if character.follows_tradition(rules) && character.tradition(rules).is_some() {
-        combat.push(("Drain", test(Test::Drain)));
+        combat.push(test("Drain", Test::Drain));
     }
     if character
         .magic
         .as_ref()
         .is_some_and(|m| matches!(m.kind.as_str(), ADEPT | MYSTIC_ADEPT))
     {
-        combat.push(("Adept Drain", test(Test::AdeptDrain)));
+        combat.push(test("Adept Drain", Test::AdeptDrain));
     }
     let mut armor = d.armor.to_string();
     if d.hardened_armor > 0 {
         armor += &format!(" ({} hardened)", d.hardened_armor);
     }
-    if d.hardened_mystic_armor > 0 {
-        armor += &format!("; {} hardened mystic", d.hardened_mystic_armor);
-    }
     let limits = vec![
-        ("Physical", d.physical_limit.to_string()),
-        ("Mental", d.mental_limit.to_string()),
-        ("Social", d.social_limit.to_string()),
+        value("Physical limit", character.limit(rules, Limit::Physical)),
+        value("Mental limit", character.limit(rules, Limit::Mental)),
+        value("Social limit", character.limit(rules, Limit::Social)),
     ];
     let mut tests = vec![
-        ("Composure", test(Test::Composure)),
-        ("Judge Intentions", test(Test::JudgeIntentions)),
-        ("Memory", test(Test::Memory)),
+        test("Composure", Test::Composure),
+        test("Judge Intentions", Test::JudgeIntentions),
+        test("Memory", Test::Memory),
     ];
     if character.qualities.iter().any(|q| q.id == "unsteady-hands") {
-        tests.push(("Unsteady Hands (4)", test(Test::UnsteadyHands)));
+        tests.push(test("Unsteady Hands (4)", Test::UnsteadyHands));
     }
-    let mentor;
     if let Some(t) = character.mentor_test(rules) {
-        mentor = t
+        let mentor = t
             .threshold
             .map_or("Mentor".to_owned(), |n| format!("Mentor ({n})"));
-        tests.push((&mentor, test(Test::Mentor)));
+        tests.push(test(&mentor, Test::Mentor));
     }
-    tests.push(("Lift / carry", format!("{} / {} kg", d.lift, d.carry)));
-    tests.push(("Walk / run", format!("{} / {} m", d.walk, d.run)));
+    tests.push(text("Lift / carry", format!("{} / {} kg", d.lift, d.carry)));
+    tests.push(text("Walk / run", format!("{} / {} m", d.walk, d.run)));
     // What most characters have none of is listed only when there is some.
-    let some = |(_, value): &(&str, String)| !matches!(&**value, "" | "0");
-    let biofeedback = d.biofeedback_filtering.to_string();
+    if d.armor > 0 {
+        combat.push(explained("Armor", armor, character.armor(rules)));
+    }
+    let some = |(label, stat)| {
+        let of = character.stat_value(rules, stat);
+        (of.total() > 0).then(|| value(label, of))
+    };
     let extras = [
-        ("Armor", armor),
-        ("Reach", d.reach.to_string()),
-        ("Biofeedback filtering", biofeedback),
+        ("Hardened mystic armor", Stat::HardenedMysticArmor),
+        ("Reach", Stat::Reach),
+        ("Biofeedback filtering", Stat::BiofeedbackFiltering),
     ];
-    combat.extend(extras.into_iter().filter(some));
-    let extras = [
-        ("Notoriety", d.notoriety.to_string()),
-        ("Situational dice", situational),
-    ];
-    tests.extend(extras.into_iter().filter(some));
+    combat.extend(extras.into_iter().filter_map(some));
+    tests.extend(some(("Notoriety", Stat::Notoriety)));
+    let situational = character.situational_dice(rules);
+    if !situational.is_empty() {
+        let label = "Situational dice";
+        let of = Breakdown::situations(rules, label.into(), &situational);
+        tests.push((label.into(), button(of, label)));
+    }
     let sections = [
         ("Combat", combat),
         ("Limits", limits),
@@ -377,14 +387,9 @@ pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
                 .children(
                     lines
                         .into_iter()
-                        .map(|(label, value)| line(label.into(), value, false, cx)),
+                        .map(|(label, value)| line(label, value, false, cx)),
                 )
         }))
-}
-
-/// "+2 Resisting Fire damage".
-pub(super) fn dice_text(rules: &Rules, condition: &str, dice: i32) -> String {
-    format!("{dice:+} {}", display_name(rules, "conditions", condition))
 }
 
 fn method_name(method: CreationMethod) -> &'static str {

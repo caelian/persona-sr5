@@ -268,7 +268,7 @@ pub(super) fn has_points(character: &Character) -> bool {
 }
 
 /// A label and its value at the ends of a ruled line.
-pub(super) fn line(label: String, value: String, bad: bool, cx: &App) -> Div {
+pub(super) fn line(label: String, value: impl IntoElement, bad: bool, cx: &App) -> Div {
     let theme = cx.theme();
     // min_w_0 lets a long value wrap.
     let mut value = div().min_w_0().text_right().child(value);

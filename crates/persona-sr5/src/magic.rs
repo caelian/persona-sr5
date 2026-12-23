@@ -588,15 +588,16 @@ fn power_bonuses(
 /// What the bonus goes to, or its condition, and how much it is.
 fn bonus_text(rules: &Rules, bonus: &PowerBonus) -> (String, String) {
     let by = bonus.by;
-    let unit = match (&bonus.to, by) {
-        (BonusTo::Attribute(_) | BonusTo::Limit(_), _) => "",
-        (BonusTo::Stat(Stat::InitiativeDice), _) => "D6",
-        (BonusTo::Stat(Stat::ConditionMonitors | Stat::WoundBoxesIgnored), 1) => " box",
-        (BonusTo::Stat(Stat::ConditionMonitors | Stat::WoundBoxesIgnored), _) => " boxes",
-        (BonusTo::Stat(_), _) => "",
-        _ if bonus.threshold => " threshold",
-        (_, 1 | -1) => " die",
-        _ => " dice",
+    let by = match (&bonus.to, by) {
+        (BonusTo::Stat(Stat::InitiativeDice), _) => by_text(BonusKind::InitiativeDice, by),
+        (BonusTo::Stat(Stat::ConditionMonitors | Stat::WoundBoxesIgnored), _) => {
+            by_text(BonusKind::Boxes, by)
+        }
+        (BonusTo::Attribute(_) | BonusTo::Limit(_) | BonusTo::Stat(_), _) => {
+            by_text(BonusKind::Value, by)
+        }
+        _ if bonus.threshold => by_text(BonusKind::Threshold, by),
+        _ => by_text(BonusKind::Dice, by),
     };
     // Conditions name their tests themselves.
     let label = match (bonus.when, &bonus.to) {
@@ -621,7 +622,7 @@ fn bonus_text(rules: &Rules, bonus: &PowerBonus) -> (String, String) {
         (None, BonusTo::Pool(pool)) => format!("{pool:?}"),
         (None, BonusTo::Situation) => "Situational".into(),
     };
-    (label, format!("{by:+}{unit}"))
+    (label, by)
 }
 
 /// Column widths of the powers; the name takes the rest.

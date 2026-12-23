@@ -8,6 +8,9 @@ pub struct Availability {
     pub legality: Option<Legality>,
 }
 
+/// Worn gear and what it is part of.
+type Worn<'a> = (&'a GearPick, Option<&'a GearPick>);
+
 impl GearPick {
     pub fn gear<'a>(&self, rules: &'a Rules) -> Option<&'a Gear> {
         rules.gear.iter().find(|g| g.id == self.id)
@@ -54,13 +57,13 @@ impl GearPick {
     }
 
     /// The pick and its parts, at every depth, without what is taken off and sensors,
-    /// which see and hear for themselves.
-    fn worn(&self, rules: &Rules) -> Vec<&GearPick> {
+    /// which see and hear for themselves; each with what it is part of.
+    fn worn<'a>(&'a self, rules: &Rules, host: Option<&'a GearPick>) -> Vec<Worn<'a>> {
         if self.stowed || self.gear(rules).is_some_and(Gear::is_sensor) {
             return Vec::new();
         }
-        let parts = self.with.iter().flat_map(|p| p.worn(rules));
-        std::iter::once(self).chain(parts).collect()
+        let parts = self.with.iter().flat_map(|p| p.worn(rules, Some(self)));
+        std::iter::once((self, host)).chain(parts).collect()
     }
 
     /// The pick and its parts, at every depth.
@@ -172,7 +175,7 @@ impl Character {
     /// Core p.169, GRW p.171-172.
     pub fn worn_armor(&self, rules: &Rules) -> WornArmor {
         let worn = self.worn_gear(rules);
-        let gear = || worn.iter().filter_map(|p| p.gear(rules));
+        let gear = || worn.iter().filter_map(|(p, _)| p.gear(rules));
         let accessories = gear().filter_map(|g| g.armor_bonus);
         let accessories = accessories.fold(0, u8::saturating_add);
         let strength = self.attribute(rules, Attribute::Strength);
@@ -187,7 +190,7 @@ impl Character {
     /// The gear that counts as worn, parts included: of several layers of armor only
     /// the best one does.
     // shortcut: a dracoform wears nothing, add armor tailored for it (+10% cost, HS p.166) once asked for.
-    pub(super) fn worn_gear(&self, rules: &Rules) -> Vec<&GearPick> {
+    pub(super) fn worn_gear(&self, rules: &Rules) -> Vec<Worn<'_>> {
         if self.shifted {
             return Vec::new();
         }
@@ -198,8 +201,8 @@ impl Character {
             .filter(|p| p.armor(rules).is_some())
             .max_by_key(|p| p.armor(rules));
         on().filter(|p| p.armor(rules).is_none() || best.is_some_and(|b| std::ptr::eq(b, *p)))
-            .flat_map(|p| p.worn(rules))
-            .filter(|p| p.gear(rules).is_some())
+            .flat_map(|p| p.worn(rules, None))
+            .filter(|(p, _)| p.gear(rules).is_some())
             .collect()
     }
 

@@ -18,12 +18,12 @@ fn power_effects() {
     let brick = Character::from_toml(&magical(BRICK, &magic, "magic = 6\n")).unwrap();
     let plain = Character::from_toml(BRICK).unwrap();
     assert_eq!(brick.check(&rules), Vec::<String>::new());
-    let pistols = |c: &Character| c.dice_pool(&rules, "pistols", None).unwrap().modifier;
+    let pistols = |c: &Character| c.dice_pool(&rules, "pistols", None).unwrap().modifier();
     assert_eq!(pistols(&brick) - pistols(&plain), 2);
     let defense = brick.test_pool(&rules, Test::Defense);
     let (rea, int) = (Attribute::Reaction, Attribute::Intuition);
     let sum = i32::from(brick.attribute(&rules, rea) + brick.attribute(&rules, int));
-    assert_eq!((defense.base, defense.modifier), (sum, 4));
+    assert_eq!((defense.base(), defense.modifier()), (sum, 4));
     let (after, before) = (brick.derived(&rules), plain.derived(&rules));
     assert_eq!(after.mental_limit, before.mental_limit + 2);
     assert_eq!(after.physical_limit, before.physical_limit);
@@ -93,7 +93,7 @@ fn power_threshold_per_level() {
     let magic = "type = \"adept\"\npower = [{ id = \"flexibility\", level = 2 }]";
     let brick = Character::from_toml(&magical(BRICK, magic, "magic = 6\n")).unwrap();
     let pool = brick.dice_pool(&rules, "escape-artist", None).unwrap();
-    assert_eq!(pool.threshold, [(None, -2)]);
+    assert_eq!(of(&pool, BonusKind::Threshold), [(None, -2)]);
 }
 
 #[test]
@@ -122,7 +122,7 @@ fn augmented_attributes() {
     assert_eq!(d.astral_initiative, before.astral_initiative);
     assert_eq!(d.physical_limit, (str * 2 + bod + rea).div_ceil(3));
     assert_eq!(d.physical_monitor, bod.div_ceil(2) + 8);
-    let body = |c: &Character| c.test_pool(&rules, Test::DamageResistance).base;
+    let body = |c: &Character| c.test_pool(&rules, Test::DamageResistance).base();
     assert_eq!(body(&brick) - body(&plain), 3);
     // +4 from all sources at most (GRW p.78).
     assert_eq!(body(&capped) - body(&plain), 4);
@@ -163,7 +163,7 @@ fn dice_pool_applies_effects() {
     let kyra = Character::from_toml(PRIORITY).unwrap();
     let pool = |skill, detail| {
         kyra.dice_pool(&rules, skill, detail)
-            .map(|p| (p.base, p.modifier, p.conditional))
+            .map(|p| (p.base(), p.modifier(), conditional(&p)))
     };
     let darkness = vec![("in-darkness".to_owned(), 3)];
     assert_eq!(pool("pistols", None), Some((12, 3, darkness)));
@@ -195,7 +195,7 @@ fn test_pool_uses_the_formula() {
     let kyra = Character::from_toml(PRIORITY).unwrap();
     let pool = |t| {
         let p = kyra.test_pool(&rules, t);
-        (p.base, p.modifier)
+        (p.base(), p.modifier())
     };
     let sum = |t: Test| {
         t.attributes(None, None)
@@ -221,16 +221,16 @@ fn quality_dice() {
         "\n[[quality]]\nid = \"magic-resistance\"\nrating = 3\n",
     );
     let brick = Character::from_toml(&format!("{BRICK}{picks}")).unwrap();
-    let modifier = |skill| brick.dice_pool(&rules, skill, None).unwrap().modifier;
+    let modifier = |skill| brick.dice_pool(&rules, skill, None).unwrap().modifier();
     assert_eq!(modifier("sneaking"), 2);
     assert_eq!(modifier("running"), 2);
     assert_eq!(modifier("gymnastics"), 2);
     assert_eq!(modifier("escape-artist"), 0);
-    assert_eq!(brick.test_pool(&rules, Test::Memory).modifier, 2);
+    assert_eq!(brick.test_pool(&rules, Test::Memory).modifier(), 2);
     // Body 7 + troll dermal armor 1, Toughness +1.
     let damage = brick.test_pool(&rules, Test::DamageResistance);
-    assert_eq!((damage.base, damage.modifier), (8, 1));
-    let mut situational = brick.situational_dice(&rules);
+    assert_eq!((damage.base(), damage.modifier()), (8, 1));
+    let mut situational = situational_of(&brick, &rules);
     situational.sort();
     let expected = [("resisting-fear", 2), ("resisting-spells", 3)];
     assert_eq!(situational, expected.map(|(c, n)| (c.to_owned(), n)));
@@ -238,9 +238,9 @@ fn quality_dice() {
     let dwarf = Character::from_toml(&BRICK.replacen("troll", "dwarf", 1)).unwrap();
     // Body 7 + Willpower 1, dwarf trait +2.
     let toxin = dwarf.test_pool(&rules, Test::ToxinResistance);
-    assert_eq!((toxin.base, toxin.modifier), (8, 2));
+    assert_eq!((toxin.base(), toxin.modifier()), (8, 2));
     let pathogens = [("resisting-pathogens".to_owned(), 2)];
-    assert_eq!(dwarf.situational_dice(&rules), pathogens);
+    assert_eq!(situational_of(&dwarf, &rules), pathogens);
 }
 
 #[test]
@@ -252,28 +252,39 @@ fn conditional_quality_effects() {
         let brick = BRICK.replacen("\"mild\"", &format!("\"{severity}\""), 1);
         Character::from_toml(&format!("{brick}{picks}")).unwrap()
     };
-    let pool = |c: &Character, skill| c.dice_pool(&rules, skill, None).unwrap();
     let exposure = |n| vec![("allergen-exposure".to_owned(), n)];
     let attack = |n| ("allergen-attack".to_owned(), n);
 
     let mild = picks("mild");
-    assert_eq!(pool(&mild, "running").conditional, exposure(-2));
-    assert_eq!(pool(&mild, "perception").conditional, vec![]);
+    assert_eq!(
+        conditional(&skill_dice(&mild, &rules, "running")),
+        exposure(-2)
+    );
+    assert_eq!(
+        conditional(&skill_dice(&mild, &rules, "perception")),
+        vec![]
+    );
     let surprise = mild.test_pool(&rules, Test::Surprise);
-    assert_eq!(surprise.conditional, exposure(-2));
+    assert_eq!(conditional(&surprise), exposure(-2));
     // Agility 1 + Body 7.
-    assert_eq!(mild.test_pool(&rules, Test::UnsteadyHands).base, 8);
-    assert_eq!(mild.situational_dice(&rules), vec![attack(-1)]);
-    let armorer = pool(&mild, "armorer");
+    assert_eq!(mild.test_pool(&rules, Test::UnsteadyHands).base(), 8);
+    assert_eq!(situational_of(&mild, &rules), vec![attack(-1)]);
+    let armorer = skill_dice(&mild, &rules, "armorer");
     let juryrigging = Some("juryrigging".to_owned());
-    assert_eq!(armorer.conditional, vec![("juryrigging".to_owned(), 2)]);
-    assert_eq!(armorer.threshold, vec![(juryrigging, -1)]);
-    assert_eq!(pool(&mild, "leadership").glitch, vec![(None, -1)]);
-    assert_eq!(pool(&mild, "negotiation").glitch, vec![]);
+    assert_eq!(conditional(&armorer), vec![("juryrigging".to_owned(), 2)]);
+    assert_eq!(of(&armorer, BonusKind::Threshold), vec![(juryrigging, -1)]);
+    assert_eq!(
+        of(&skill_dice(&mild, &rules, "leadership"), BonusKind::Glitch),
+        vec![(None, -1)]
+    );
+    assert_eq!(
+        of(&skill_dice(&mild, &rules, "negotiation"), BonusKind::Glitch),
+        vec![]
+    );
 
     let severe = picks("severe");
-    assert_eq!(pool(&severe, "running").conditional, vec![]);
-    let mut situational = severe.situational_dice(&rules);
+    assert_eq!(conditional(&skill_dice(&severe, &rules, "running")), vec![]);
+    let mut situational = situational_of(&severe, &rules);
     situational.sort();
     assert_eq!(situational, [attack(-3), exposure(-4).remove(0)]);
 }
@@ -290,9 +301,9 @@ fn karma_part_dice() {
         );
         Character::from_toml(&format!("{BRICK}{picks}")).unwrap()
     };
-    let toxin = |c: &Character| c.test_pool(&rules, Test::ToxinResistance).modifier;
+    let toxin = |c: &Character| c.test_pool(&rules, Test::ToxinResistance).modifier();
     let situational = |c: &Character| {
-        let mut dice = c.situational_dice(&rules);
+        let mut dice = situational_of(c, &rules);
         dice.sort();
         dice
     };
@@ -305,7 +316,10 @@ fn karma_part_dice() {
     let expected = dice(&[("chasing-on-home-ground", 2), ("resisting-pathogens", 1)]);
     assert_eq!(situational(&both), expected);
     let sneaking = both.dice_pool(&rules, "sneaking", None).unwrap();
-    assert_eq!(sneaking.conditional, dice(&[("evading-on-home-ground", 2)]));
+    assert_eq!(
+        conditional(&sneaking),
+        dice(&[("evading-on-home-ground", 2)])
+    );
 
     let toxins = brick("toxins", "astral-acclimation");
     assert_eq!(toxin(&toxins), 1);
@@ -323,11 +337,11 @@ fn addiction_effects() {
         Character::from_toml(&format!("{BRICK}{pick}")).unwrap()
     };
     let social = |c: &Character| {
-        let etiquette = c.dice_pool(&rules, "etiquette", None).unwrap().modifier;
+        let etiquette = c.dice_pool(&rules, "etiquette", None).unwrap().modifier();
         let tests = [Test::Composure, Test::JudgeIntentions, Test::Memory];
-        (etiquette, tests.map(|t| c.test_pool(&rules, t).modifier))
+        (etiquette, tests.map(|t| c.test_pool(&rules, t).modifier()))
     };
-    let withdrawal = |c: &Character| c.situational_dice(&rules);
+    let withdrawal = |c: &Character| situational_of(c, &rules);
 
     assert_eq!(social(&brick("mild")), (0, [0, 0, 0]));
     assert_eq!(
@@ -351,20 +365,25 @@ fn first_impression_and_combat_paralysis() {
 
     let first = brick("first-impression");
     let etiquette = first.dice_pool(&rules, "etiquette", None).unwrap();
-    assert_eq!(etiquette.modifier, 0);
-    assert_eq!(etiquette.conditional, vec![("first-meeting".to_owned(), 2)]);
+    assert_eq!(etiquette.modifier(), 0);
+    assert_eq!(
+        conditional(&etiquette),
+        vec![("first-meeting".to_owned(), 2)]
+    );
 
     let frozen = brick("combat-paralysis");
-    let surprise = Character::from_toml(BRICK)
-        .unwrap()
-        .test_pool(&rules, Test::Surprise);
+    let plain = Character::from_toml(BRICK).unwrap();
+    let surprise = plain.test_pool(&rules, Test::Surprise);
     assert_eq!(
-        frozen.test_pool(&rules, Test::Surprise).modifier,
-        surprise.modifier - 3
+        frozen.test_pool(&rules, Test::Surprise).modifier(),
+        surprise.modifier() - 3
     );
     let composure = frozen.test_pool(&rules, Test::Composure);
-    assert_eq!(composure.modifier, 0);
-    assert_eq!(composure.threshold, vec![(Some("in-combat".to_owned()), 1)]);
+    assert_eq!(composure.modifier(), 0);
+    assert_eq!(
+        of(&composure, BonusKind::Threshold),
+        vec![(Some("in-combat".to_owned()), 1)]
+    );
 }
 
 #[test]
@@ -501,14 +520,15 @@ fn chosen_skill_qualities() {
     assert_eq!(c.skill_max(&rules, exotic("Net gun")), 6);
 
     // Loss of Confidence: -2 dice on the named skill, rated 4 or more.
-    let plain = with(&[], "").dice_pool(&rules, "perception", None).unwrap();
+    let plain = with(&[], "");
+    let plain = skill_dice(&plain, &rules, "perception");
     let c = with(
         &[],
         &quality("loss-of-confidence", "skill = \"perception\""),
     );
     let pool = c.dice_pool(&rules, "perception", None).unwrap();
-    assert_eq!(pool.modifier, plain.modifier - 2);
-    let pistols = |c: &Character| c.dice_pool(&rules, "pistols", None).unwrap().modifier;
+    assert_eq!(pool.modifier(), plain.modifier() - 2);
+    let pistols = |c: &Character| c.dice_pool(&rules, "pistols", None).unwrap().modifier();
     assert_eq!(pistols(&c), pistols(&with(&[], "")));
     let low = |c: &Character| {
         let report = c.creation_report(&rules);
@@ -570,7 +590,10 @@ fn matrix_action_qualities() {
     let brick = |picks: &str| Character::from_toml(&format!("{BRICK}{picks}")).unwrap();
     let quality = |id: &str, pick: &str| format!("\n[[quality]]\nid = \"{id}\"\n{pick}\n");
     let slinger = |id: &str| quality(id, "matrix-action = \"brute-force\"");
-    let pool = |c: &Character, action| c.matrix_pool(&rules, action).unwrap();
+    let pool = |c: &Character, action| {
+        let pool = c.matrix_pool(&rules, action).unwrap();
+        (pool.base(), pool.modifier())
+    };
 
     // The test's attribute replaces the skill's linked one (Control Device: Intuition).
     let plain = brick("");
@@ -580,18 +603,20 @@ fn matrix_action_qualities() {
         .dice_pool(&rules, "electronic-warfare", None)
         .unwrap();
     assert_eq!(
-        pool(&decker, "control-device").base - ew.base,
+        pool(&decker, "control-device").0 - ew.base(),
         attribute(Attribute::Intuition) - attribute(Attribute::Logic)
     );
 
     // Codeslinger and Codeblock: +2 / -2 on the named action only.
-    let cybercombat = |c: &Character| c.dice_pool(&rules, "cybercombat", None).unwrap();
     for (id, by) in [("codeslinger", 2), ("codeblock", -2)] {
         let c = brick(&slinger(id));
         assert_eq!(c.check(&rules), Vec::<String>::new());
-        assert_eq!(pool(&c, "brute-force").modifier, by);
-        assert_eq!(pool(&c, "crash-program").modifier, 0);
-        assert_eq!(cybercombat(&c), cybercombat(&plain));
+        assert_eq!(pool(&c, "brute-force").1, by);
+        assert_eq!(pool(&c, "crash-program").1, 0);
+        assert_eq!(
+            skill_dice(&c, &rules, "cybercombat").total(),
+            skill_dice(&plain, &rules, "cybercombat").total()
+        );
     }
 
     let errors = |pick: &str| brick(pick).check(&rules);
@@ -623,7 +648,7 @@ fn matrix_action_qualities() {
     );
     let techno = magical(BRICK, "type = \"technomancer\"", "resonance = 3\n");
     let c = Character::from_toml(&format!("{techno}{erase}")).unwrap();
-    assert_eq!(pool(&c, "erase-matrix-signature").modifier, 2);
+    assert_eq!(pool(&c, "erase-matrix-signature").1, 2);
     assert!(
         !c.creation_report(&rules)
             .errors
@@ -681,7 +706,7 @@ edge = 3
             sustain_free: 0,
         }
     );
-    let test = |t| character.test_pool(&rules(), t).base;
+    let test = |t| character.test_pool(&rules(), t).base();
     assert_eq!(
         [Test::Composure, Test::JudgeIntentions, Test::Memory].map(test),
         [6, 7, 7]
@@ -695,7 +720,7 @@ fn drain_uses_the_tradition() {
         let magic = format!("type = \"magician\"\n{tradition}");
         let kyra = Character::from_toml(&magical(PRIORITY, &magic, "magic = 1\n")).unwrap();
         let a = |a| i32::from(kyra.attribute(&rules, a));
-        let pool = kyra.test_pool(&rules, Test::Drain).base;
+        let pool = kyra.test_pool(&rules, Test::Drain).base();
         (
             pool,
             a(Attribute::Willpower),
@@ -716,7 +741,7 @@ fn adept_drain_is_body_and_willpower() {
     let kyra = Character::from_toml(PRIORITY).unwrap();
     let a = |a| i32::from(kyra.attribute(&rules, a));
     assert_eq!(
-        kyra.test_pool(&rules, Test::AdeptDrain).base,
+        kyra.test_pool(&rules, Test::AdeptDrain).base(),
         a(Attribute::Body) + a(Attribute::Willpower)
     );
 }
@@ -736,32 +761,51 @@ fn spirit_qualities() {
     let fire = |id: &str| quality(id, "spirit = \"fire\"");
     let mage = |picks: &str| Character::from_toml(&format!("{magician}{skills}{picks}")).unwrap();
     let plain = mage("");
-    let pool = |c: &Character, skill, spirit| c.spirit_pool(&rules, skill, spirit).unwrap();
+    fn against<'a>(c: &'a Character, rules: &'a Rules, skill: &str, spirit: &str) -> DicePool<'a> {
+        c.spirit_pool(rules, skill, spirit).unwrap()
+    }
 
     // Affinity: +1 Binding and +1 service against the type only.
     let affinity = mage(&fire("spirit-affinity"));
     assert_eq!(affinity.check(&rules), Vec::<String>::new());
-    assert_eq!(pool(&affinity, "binding", "fire").modifier, 1);
+    assert_eq!(against(&affinity, &rules, "binding", "fire").modifier(), 1);
     assert_eq!(
-        pool(&affinity, "binding", "air"),
-        pool(&plain, "binding", "air")
+        against(&affinity, &rules, "binding", "air"),
+        against(&plain, &rules, "binding", "air")
     );
-    assert_eq!(pool(&affinity, "summoning", "fire").modifier, 0);
     assert_eq!(
-        affinity.dice_pool(&rules, "binding", None),
-        plain.dice_pool(&rules, "binding", None)
+        against(&affinity, &rules, "summoning", "fire").modifier(),
+        0
     );
+    // The skill alone names it without counting it.
+    let binding = skill_dice(&affinity, &rules, "binding");
+    assert_eq!(
+        binding.total(),
+        skill_dice(&plain, &rules, "binding").total()
+    );
+    assert_eq!(binding.bonuses.len(), 1);
+    assert_eq!(binding.bonuses[0].scope, Scope::Spirit("fire"));
+    assert_eq!(skill_dice(&affinity, &rules, "summoning").bonuses, []);
     assert_eq!(affinity.spirit_services(&rules, "fire"), 1);
     assert_eq!(affinity.spirit_services(&rules, "air"), 0);
 
     // Bane: -2 to summon and bind, the spirit +2 to resist banishing.
     let bane = mage(&fire("spirit-bane"));
     assert_eq!(bane.check(&rules), Vec::<String>::new());
-    assert_eq!(pool(&bane, "summoning", "fire").modifier, -2);
-    assert_eq!(pool(&bane, "binding", "fire").modifier, -2);
-    let banishing = pool(&bane, "banishing", "fire");
-    assert_eq!((banishing.modifier, banishing.opposed), (0, 2));
-    assert_eq!(pool(&bane, "banishing", "air").opposed, 0);
+    assert_eq!(against(&bane, &rules, "summoning", "fire").modifier(), -2);
+    assert_eq!(against(&bane, &rules, "binding", "fire").modifier(), -2);
+    let banishing = against(&bane, &rules, "banishing", "fire");
+    assert_eq!(
+        (banishing.modifier(), of(&banishing, BonusKind::Opposed)),
+        (0, vec![(None, 2)])
+    );
+    assert_eq!(
+        of(
+            &against(&bane, &rules, "banishing", "air"),
+            BonusKind::Opposed
+        ),
+        []
+    );
     assert_eq!(bane.spirit_services(&rules, "fire"), 0);
 
     let errors = |pick: &str| mage(pick).check(&rules);
@@ -965,11 +1009,11 @@ fn tradition_effects() {
         let text = magical(BRICK, &magic, "magic = 1\n");
         Character::from_toml(&format!("{text}{skills}")).unwrap()
     };
-    let summon = |c: &Character, t| c.spirit_pool(&rules, "summoning", t).unwrap().modifier;
+    let summon = |c: &Character, t| c.spirit_pool(&rules, "summoning", t).unwrap().modifier();
     let spell = |c: &Character, category| {
         c.spell_pool(&rules, "spellcasting", category)
             .unwrap()
-            .modifier
+            .modifier()
     };
 
     let ancestor = magician("shamanic-ancestor");
@@ -980,15 +1024,15 @@ fn tradition_effects() {
     // Also a type outside the tradition's list.
     assert_eq!(summon(&ancestor, "guardian"), -2);
     let summoning = ancestor.dice_pool(&rules, "summoning", None).unwrap();
-    assert_eq!(summoning.modifier, 0);
+    assert_eq!(summoning.modifier(), 0);
     let missionist = magician("missionist");
     assert_eq!(spell(&missionist, SpellCategory::Health), 2);
     assert_eq!(spell(&missionist, SpellCategory::Combat), -2);
     let elder = magician("elder-god");
-    assert_eq!(elder.test_pool(&rules, Test::Drain).modifier, -2);
+    assert_eq!(elder.test_pool(&rules, Test::Drain).modifier(), -2);
     let hermetic = magician("hermetic");
     assert_eq!(summon(&hermetic, "man"), 0);
-    assert_eq!(hermetic.test_pool(&rules, Test::Drain).modifier, 0);
+    assert_eq!(hermetic.test_pool(&rules, Test::Drain).modifier(), 0);
 }
 
 #[test]
@@ -1171,7 +1215,7 @@ fn ways_bring_a_mentor() {
     assert_eq!(both.check(&rules), Vec::<String>::new());
     let healing = |c: &Character| {
         let pool = c.spell_pool(&rules, "spellcasting", SpellCategory::Health);
-        pool.map(|p| p.modifier)
+        pool.map(|p| p.modifier())
     };
     let plain = on_way(mystic, "", "");
     assert_eq!(healing(&both), healing(&plain).map(|dice| dice + 2));
@@ -1322,7 +1366,7 @@ fn mentor_choices_and_requirements() {
     // One alternative of the magician advantage.
     let oak = magician("hermetic", "mentor = \"oak\"\nadvantage = \"air\"");
     assert_eq!(oak.check(&rules), Vec::<String>::new());
-    let summon = |t| oak.spirit_pool(&rules, "summoning", t).unwrap().modifier;
+    let summon = |t| oak.spirit_pool(&rules, "summoning", t).unwrap().modifier();
     assert_eq!((summon("air"), summon("plant")), (2, 0));
     let adept = "type = \"adept\"";
     for (c, error) in [
@@ -1378,7 +1422,7 @@ fn mentor_choices_and_requirements() {
     assert_eq!(strike(""), (vec![], true));
 
     // The mentor names the attributes of its test.
-    let base = |c: &Character| c.test_pool(&rules, Test::Mentor).base;
+    let base = |c: &Character| c.test_pool(&rules, Test::Mentor).base();
     let sum = |c: &Character, list: [Attribute; 2]| -> i32 {
         list.iter()
             .map(|a| i32::from(c.attribute(&rules, *a)))
@@ -1414,41 +1458,44 @@ fn mentor_spirits() {
     let spell = |c: &Character, category| {
         c.spell_pool(&rules, "spellcasting", category)
             .unwrap()
-            .modifier
+            .modifier()
     };
 
     // All + magician advantage; the category bonus only for its spells.
     let bear = magician("mentor = \"bear\"");
     assert_eq!(bear.check(&rules), Vec::<String>::new());
-    assert_eq!(bear.test_pool(&rules, Test::DamageResistance).modifier, 2);
+    assert_eq!(bear.test_pool(&rules, Test::DamageResistance).modifier(), 2);
     assert_eq!(spell(&bear, SpellCategory::Health), 2);
     assert_eq!(spell(&bear, SpellCategory::Combat), 0);
     let plain = magician("mentor = \"wolf\"");
     assert_eq!(
-        bear.dice_pool(&rules, "spellcasting", None),
-        plain.dice_pool(&rules, "spellcasting", None)
+        skill_dice(&bear, &rules, "spellcasting").total(),
+        skill_dice(&plain, &rules, "spellcasting").total()
     );
     // Magician advantage on spirits of the type.
     let eagle = magician("mentor = \"eagle\"");
-    let summon = |c: &Character, t| c.spirit_pool(&rules, "summoning", t).unwrap().modifier;
+    let summon = |c: &Character, t| c.spirit_pool(&rules, "summoning", t).unwrap().modifier();
     assert_eq!((summon(&eagle, "air"), summon(&eagle, "fire")), (2, 0));
     // Disadvantage: the granted Allergy with its parts (common, mild), on top of
     // the fixture's own Allergy.
-    let exposure = |c: &Character| c.dice_pool(&rules, "sneaking", None).unwrap().conditional;
+    let exposure = |c: &Character| conditional(&skill_dice(c, &rules, "sneaking"));
     let mut expected = exposure(&plain);
     expected.push(("allergen-exposure".to_owned(), -2));
     assert_eq!(exposure(&eagle), expected);
     // A chosen All skill from the mentor's list.
     let cat = magician("mentor = \"cat\"\nskill = \"gymnastics\"");
     assert_eq!(cat.check(&rules), Vec::<String>::new());
-    let pool = |c: &Character, s| c.dice_pool(&rules, s, None).unwrap().modifier;
+    let pool = |c: &Character, s| c.dice_pool(&rules, s, None).unwrap().modifier();
     assert_eq!((pool(&cat, "gymnastics"), pool(&cat, "sneaking")), (2, 0));
 
     // Adepts get no magician advantage; mystic adepts the side picked.
     let adept = follower("type = \"adept\"", "mentor = \"bear\"");
     assert_eq!(adept.check(&rules), Vec::<String>::new());
     assert_eq!(spell(&adept, SpellCategory::Health), 0);
-    assert_eq!(adept.test_pool(&rules, Test::DamageResistance).modifier, 2);
+    assert_eq!(
+        adept.test_pool(&rules, Test::DamageResistance).modifier(),
+        2
+    );
     let mystic = |side: &str| {
         let magic = "type = \"mystic-adept\"\ntradition = \"hermetic\"";
         follower(magic, &format!("mentor = \"bear\"\n{side}"))
@@ -1521,4 +1568,50 @@ fn mentor_spirits() {
     assert_eq!(bear.spirit_services(&rules, "fire"), 0);
     assert!(!warned(follow_as("boar", "conjuring")));
     assert!(warned(follow_as("boar", "sorcery")));
+}
+
+#[test]
+fn bonuses_name_their_source() {
+    let rules = rules();
+    let picks = "\n[[quality]]\nid = \"catlike\"\n[[gear]]\nid = \"glasses\"\nrating = 3\n\
+        [[gear.with]]\nid = \"vision-enhancement\"\nrating = 2\n";
+    let magic = r#"type = "adept"
+power = [{ id = "improved-ability", skill = "sneaking", level = 2 }, { id = "improved-potential", limit = "physical", level = 1 }]"#;
+    let text = magical(BRICK, magic, "magic = 6\n") + picks;
+    let c = Character::from_toml(&text).unwrap();
+    let names = |bonuses: &[Bonus]| -> Vec<_> {
+        let bonuses = bonuses.iter().filter(|b| b.when.is_none());
+        let mut names: Vec<_> = bonuses
+            .map(|b| (b.source.name().to_owned(), b.by))
+            .collect();
+        names.sort();
+        names
+    };
+    let named = |id: &str, by| (id.to_owned(), by);
+    let sneaking = skill_dice(&c, &rules, "sneaking");
+    let expected = [named("catlike", 2), named("improved-ability", 2)];
+    assert_eq!(names(&sneaking.bonuses), expected);
+    // Agility 1, untrained.
+    let base = [
+        (BasePart::Attribute(Attribute::Agility), 1),
+        (BasePart::Defaulting, -1),
+    ];
+    assert_eq!(sneaking.base, base);
+    assert_eq!(sneaking.total(), 4);
+
+    let physical = c.limit(&rules, Limit::Physical);
+    assert_eq!(names(&physical.bonuses), [named("improved-potential", 1)]);
+    assert_eq!(i32::from(physical.total()), physical.base.value() + 1);
+
+    let perception = skill_dice(&c, &rules, "perception");
+    let hosts: Vec<_> = perception.bonuses.iter().map(|b| b.source).collect();
+    let host = |s: &Source| match s {
+        Source::Gear { pick, host } => Some((pick.id.clone(), host.unwrap().id.clone())),
+        _ => None,
+    };
+    let part = Some(("vision-enhancement".to_owned(), "glasses".to_owned()));
+    assert_eq!(
+        hosts.iter().map(host).collect::<Vec<_>>(),
+        [part.clone(), part]
+    );
 }

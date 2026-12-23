@@ -9,6 +9,31 @@ mod karma;
 mod model;
 mod pools;
 
+/// The pool's bonuses of the kind, as condition and amount.
+fn of(pool: &DicePool, kind: BonusKind) -> Vec<(Option<String>, i32)> {
+    let bonuses = pool.bonuses.iter().filter(|b| b.kind == kind);
+    bonuses.map(|b| (b.when.map(str::to_owned), b.by)).collect()
+}
+
+/// Condition and dice of what needs one.
+fn on_condition(bonuses: &[Bonus]) -> Vec<(String, i32)> {
+    let dice = bonuses.iter().filter(|b| b.kind == BonusKind::Dice);
+    dice.filter_map(|b| Some((b.when?.to_owned(), b.by)))
+        .collect()
+}
+
+fn conditional(pool: &DicePool) -> Vec<(String, i32)> {
+    on_condition(&pool.bonuses)
+}
+
+fn situational_of(c: &Character, rules: &Rules) -> Vec<(String, i32)> {
+    on_condition(&c.situational_dice(rules))
+}
+
+fn skill_dice<'a>(c: &'a Character, rules: &'a Rules, skill: &str) -> DicePool<'a> {
+    c.dice_pool(rules, skill, None).unwrap()
+}
+
 const PRIORITY: &str = r#"name = "Kyra"
 metatype = "elf"
 

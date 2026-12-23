@@ -3,13 +3,8 @@ use super::*;
 impl Character {
     /// `base` plus the `modify` effects on `wanted`.
     pub(super) fn stat(&self, rules: &Rules, base: u8, wanted: Stat) -> u8 {
-        let bonus = self.modifier(rules, |stat, pick| match (stat, &wanted) {
-            (Stat::Limit(LimitRef::Chosen), Stat::Limit(LimitRef::Fixed(limit))) => {
-                i32::from(pick.limit_share(*limit))
-            }
-            _ => i32::from(*stat == wanted),
-        });
-        (i32::from(base) + bonus).clamp(0, 255) as u8
+        let bonus = self.modifier(rules, |stat, _| i32::from(*stat == wanted));
+        clamped(i32::from(base) + bonus)
     }
 
     /// Sum of the `modify` effects, each times how often its stat `applies` for the pick.
@@ -29,8 +24,8 @@ impl Character {
         self.each_effect(rules, |effect, source| {
             if let Effect::Grant { quality, parts } = effect {
                 let by = match source {
-                    Source::Quality(pick) => Some(pick),
-                    Source::Granted(_) | Source::Power(_) | Source::Gear(_) => None,
+                    Source::Quality(pick) | Source::Mentor(pick) => Some(pick),
+                    Source::Granted { .. } | Source::Power(_) | Source::Gear { .. } => None,
                 };
                 granted.push(GrantedQuality {
                     id: quality,
@@ -51,14 +46,12 @@ impl Character {
         mut visit: impl FnMut(&'a Effect, Source<'a>),
     ) {
         let quality = |id: &str| rules.qualities.iter().find(|q| q.id == id);
-        let mut pending: Vec<(&[Effect], Source)> = rules
-            .metatypes
-            .iter()
-            .filter(|m| m.id == self.metatype)
-            .map(|m| (m.effects.as_slice(), Source::Granted(&NO_PARTS)))
+        let metatype = rules.metatypes.iter().filter(|m| m.id == self.metatype);
+        let mut pending: Vec<(&[Effect], Source)> = metatype
+            .map(|m| (m.effects.as_slice(), Source::entry("metatypes", &m.id)))
             .chain(
                 self.tradition(rules)
-                    .map(|t| (t.effects.as_slice(), Source::Granted(&NO_PARTS))),
+                    .map(|t| (t.effects.as_slice(), Source::entry("traditions", &t.id))),
             )
             .collect();
         for pick in &self.qualities {
@@ -75,7 +68,7 @@ impl Character {
                     .into_iter()
                     .chain(side.into_iter().flatten())
                 {
-                    pending.push((effects, Source::Quality(pick)));
+                    pending.push((effects, Source::Mentor(pick)));
                 }
             }
         }
@@ -84,14 +77,15 @@ impl Character {
                 pending.push((&p.effects, Source::Power(pick)));
             }
         }
-        for pick in self.worn_gear(rules) {
+        for (pick, host) in self.worn_gear(rules) {
             if let Some(gear) = pick.gear(rules) {
-                pending.push((&gear.effects, Source::Gear(pick)));
+                pending.push((&gear.effects, Source::Gear { pick, host }));
             }
         }
         if self.shifted {
             for (power, times) in self.drake_powers(rules) {
-                let effects = (power.effects.as_slice(), Source::Granted(&NO_PARTS));
+                let source = Source::entry("drake-powers", &power.id);
+                let effects = (power.effects.as_slice(), source);
                 pending.extend(std::iter::repeat_n(effects, times.into()));
             }
         }
@@ -102,7 +96,12 @@ impl Character {
                     Effect::Grant { quality: id, parts } => {
                         if let Some(q) = quality(id).filter(|_| granted.insert(id)) {
                             visit(effect, pick);
-                            pending.push((&q.effects, Source::Granted(parts)));
+                            let source = Source::Granted {
+                                category: "qualities",
+                                id,
+                                parts,
+                            };
+                            pending.push((&q.effects, source));
                         }
                     }
                     Effect::Choose { then, .. } => pending.push((then, pick)),
@@ -124,26 +123,36 @@ impl Character {
     /// The skill's dice from natural ratings and effects. Untrained, it defaults to
     /// the attribute - 1 (Core p.130, GRW p.55); `None` for an unknown skill or one
     /// that cannot be defaulted.
-    pub fn dice_pool(&self, rules: &Rules, skill: &str, detail: Option<&str>) -> Option<DicePool> {
+    pub fn dice_pool<'a>(
+        &'a self,
+        rules: &'a Rules,
+        skill: &str,
+        detail: Option<&str>,
+    ) -> Option<DicePool<'a>> {
         let s = rules.skills.iter().find(|s| s.id == skill)?;
         self.skill_pool(rules, s, detail, s.attribute, None)
     }
 
     /// The skill's test against spirits of the type, e.g. Binding (Core p.300,
     /// GRW p.300); `None` like `dice_pool`.
-    pub fn spirit_pool(&self, rules: &Rules, skill: &str, spirit: &str) -> Option<DicePool> {
+    pub fn spirit_pool<'a>(
+        &'a self,
+        rules: &'a Rules,
+        skill: &str,
+        spirit: &str,
+    ) -> Option<DicePool<'a>> {
         let s = rules.skills.iter().find(|s| s.id == skill)?;
         self.skill_pool(rules, s, None, s.attribute, Some(Against::Spirit(spirit)))
     }
 
     /// The skill's test casting a spell, preparation or ritual of the category
     /// (Core p.320, GRW p.319); `None` like `dice_pool`.
-    pub fn spell_pool(
-        &self,
-        rules: &Rules,
+    pub fn spell_pool<'a>(
+        &'a self,
+        rules: &'a Rules,
         skill: &str,
         category: SpellCategory,
-    ) -> Option<DicePool> {
+    ) -> Option<DicePool<'a>> {
         let s = rules.skills.iter().find(|s| s.id == skill)?;
         self.skill_pool(rules, s, None, s.attribute, Some(Against::Spell(category)))
     }
@@ -160,7 +169,7 @@ impl Character {
     /// The Matrix action's test (Core p.237, GRW p.234); `None` for an unknown action,
     /// one without a test, or one whose skill can't be defaulted. Ruling (user): without
     /// a Resonance attribute there is no Erase Matrix Signature.
-    pub fn matrix_pool(&self, rules: &Rules, action: &str) -> Option<DicePool> {
+    pub fn matrix_pool<'a>(&'a self, rules: &'a Rules, action: &str) -> Option<DicePool<'a>> {
         let a = rules.matrix_actions.iter().find(|a| a.id == action)?;
         let test = a.test.as_ref()?;
         self.attributes.get(&test.attribute)?;
@@ -176,63 +185,72 @@ impl Character {
 
     /// The skill with `attribute`, which may differ from its linked one, `against`
     /// what if given.
-    fn skill_pool(
-        &self,
-        rules: &Rules,
+    fn skill_pool<'a>(
+        &'a self,
+        rules: &'a Rules,
         s: &Skill,
         detail: Option<&str>,
         attribute: Attribute,
         against: Option<Against>,
-    ) -> Option<DicePool> {
-        let (action, spirit, category) = match against {
-            Some(Against::Action(a)) => (Some(a), None, None),
-            Some(Against::Spirit(t)) => (None, Some(t), None),
-            Some(Against::Spell(c)) => (None, None, Some(c)),
-            None => (None, None, None),
-        };
-        let value = i32::from(self.attribute(rules, attribute));
+    ) -> Option<DicePool<'a>> {
+        let linked = self.part(rules, attribute);
         let base = match self.skill_rating(rules, &s.id, detail) {
-            0 if s.defaultable && !self.unaware(rules, s) => value - 1,
+            0 if s.defaultable && !self.unaware(rules, s) => {
+                vec![linked, (BasePart::Defaulting, -1)]
+            }
             0 => return None,
-            rating => i32::from(rating) + value,
+            rating => vec![(BasePart::Rating, rating.into()), linked],
         };
         let key = SkillKey::Active(&s.id, detail);
-        Some(self.pool(rules, base, |target, pick| match target {
-            PoolTarget::Skill(SkillRef::Id(id)) => *id == s.id,
-            PoolTarget::Skill(SkillRef::Chosen) => pick.skill_key() == Some(key),
-            PoolTarget::Attribute(a) => *a == attribute,
-            PoolTarget::Attributes(kind) => kind.attributes().contains(&attribute),
-            PoolTarget::Category(c) => *c == s.category,
-            PoolTarget::MatrixAction(SkillRef::Id(id)) => action == Some(id.as_str()),
-            PoolTarget::MatrixAction(SkillRef::Chosen) => {
-                action.is_some() && pick.matrix_action() == action
+        let everything = |applies: bool| applies.then_some(Scope::All);
+        Some(self.pool(rules, base, |target, pick| {
+            let scope = match target {
+                PoolTarget::Skill(SkillRef::Id(id)) => everything(*id == s.id),
+                PoolTarget::Skill(SkillRef::Chosen) => everything(pick.skill_key() == Some(key)),
+                PoolTarget::Attribute(a) => everything(*a == attribute),
+                PoolTarget::Attributes(kind) => everything(kind.attributes().contains(&attribute)),
+                PoolTarget::Category(c) => everything(*c == s.category),
+                PoolTarget::MatrixAction(r) => {
+                    let id = match r {
+                        SkillRef::Id(id) => id,
+                        SkillRef::Chosen => pick.matrix_action()?,
+                    };
+                    let action = rules.matrix_actions.iter().find(|a| a.id == id)?;
+                    let tested = action.test.as_ref().is_some_and(|t| t.skill == s.id);
+                    tested.then_some(Scope::Action(id))
+                }
+                PoolTarget::Spirit {
+                    skill,
+                    spirit,
+                    except,
+                } => {
+                    let scope = match spirit {
+                        Some(SkillRef::Id(id)) => Scope::Spirit(id),
+                        Some(SkillRef::Chosen) => Scope::Spirit(pick.spirit()?),
+                        None => Scope::OtherSpirits(except),
+                    };
+                    (*skill == s.id).then_some(scope)
+                }
+                PoolTarget::SpellCategory(c) => {
+                    let casts = ["spellcasting", "alchemy", "ritual-spellcasting"];
+                    casts.contains(&&*s.id).then_some(Scope::Spell(*c))
+                }
+                PoolTarget::Test(_) => None,
+            }?;
+            match against {
+                Some(against) if scope != Scope::All => scope.covers(against).then_some(Scope::All),
+                _ => Some(scope),
             }
-            PoolTarget::Spirit {
-                skill,
-                spirit: r,
-                except,
-            } => {
-                *skill == s.id
-                    && spirit.is_some_and(|id| match r {
-                        Some(r) => names_spirit(r, pick, id),
-                        None => !except.iter().any(|e| e == id),
-                    })
-            }
-            PoolTarget::SpellCategory(c) => category == Some(*c),
-            PoolTarget::Test(_) => false,
         }))
     }
 
-    pub fn test_pool(&self, rules: &Rules, test: Test) -> DicePool {
+    pub fn test_pool<'a>(&'a self, rules: &'a Rules, test: Test) -> DicePool<'a> {
         let attributes = test.attributes(self.tradition(rules), self.mentor_test(rules));
-        let mut base = attributes
-            .iter()
-            .map(|a| i32::from(self.attribute(rules, *a)))
-            .sum();
+        let mut base: Vec<_> = attributes.iter().map(|a| self.part(rules, *a)).collect();
         if test == Test::DamageResistance {
-            base += i32::from(self.armor(rules));
+            base.push((BasePart::Armor, self.armor(rules).total().into()));
         }
-        self.pool(rules, base, |target, _| match target {
+        let applies = |target: &PoolTarget| match target {
             PoolTarget::Skill(_)
             | PoolTarget::Category(_)
             | PoolTarget::MatrixAction(_)
@@ -243,87 +261,170 @@ impl Character {
                 attributes.iter().any(|a| kind.attributes().contains(a))
             }
             PoolTarget::Test(t) => *t == test,
-        })
+        };
+        self.pool(rules, base, |t, _| applies(t).then_some(Scope::All))
     }
 
-    fn pool(
-        &self,
-        rules: &Rules,
-        base: i32,
-        applies: impl Fn(&PoolTarget, Source) -> bool,
-    ) -> DicePool {
-        let mut pool = DicePool {
-            base,
-            modifier: 0,
-            conditional: Vec::new(),
-            threshold: Vec::new(),
-            glitch: Vec::new(),
-            limit: Vec::new(),
-            opposed: 0,
-        };
-        // Of the same protection only the highest counts (Core p.448, GRW p.453), and so
-        // for enhancements in several devices worn. Dice and limits (`true`) apart.
-        let mut from_gear: BTreeMap<(bool, &str), i32> = BTreeMap::new();
-        self.each_effect(rules, |effect, pick| {
-            let (target, by, when, list) = match effect {
+    fn pool<'a>(
+        &'a self,
+        rules: &'a Rules,
+        base: Vec<(BasePart, i32)>,
+        scope: impl Fn(&'a PoolTarget, Source<'a>) -> Option<Scope<'a>>,
+    ) -> DicePool<'a> {
+        let mut bonuses = Vec::new();
+        self.each_effect(rules, |effect, source| {
+            let (kind, target, by, when) = match effect {
                 Effect::Dice {
                     pool: Some(target),
                     by,
                     when,
-                } => (target, by, when, None),
-                Effect::Threshold { pool: t, by, when } => (t, by, when, Some(&mut pool.threshold)),
-                Effect::Glitch { pool: t, by, when } => (t, by, when, Some(&mut pool.glitch)),
-                Effect::Limit { pool: t, by, when } => (t, by, when, Some(&mut pool.limit)),
-                Effect::Opposed { pool: t, by } => {
-                    if applies(t, pick) {
-                        pool.opposed += amount(by, pick);
-                    }
-                    return;
+                } => (BonusKind::Dice, target, by, when.as_deref()),
+                Effect::Threshold { pool, by, when } => {
+                    (BonusKind::Threshold, pool, by, when.as_deref())
                 }
+                Effect::Glitch { pool, by, when } => (BonusKind::Glitch, pool, by, when.as_deref()),
+                Effect::Limit { pool, by, when } => (BonusKind::Limit, pool, by, when.as_deref()),
+                Effect::Opposed { pool, by } => (BonusKind::Opposed, pool, by, None),
                 _ => return,
             };
-            let n = amount(by, pick);
-            // 0 = a karma part option the effect leaves out.
-            if n == 0 || !applies(target, pick) {
-                return;
-            }
-            match (list, when) {
-                (list, Some(condition)) if matches!(pick, Source::Gear(_)) => {
-                    let most = from_gear.entry((list.is_some(), condition)).or_insert(n);
-                    *most = n.max(*most);
-                }
-                (Some(list), when) => list.push((when.clone(), n)),
-                (None, Some(condition)) => pool.conditional.push((condition.clone(), n)),
-                (None, None) => pool.modifier += n,
+            if let Some(scope) = scope(target, source) {
+                let by = amount(by, source);
+                let bonus = Bonus {
+                    kind,
+                    scope,
+                    when,
+                    by,
+                    source,
+                };
+                bonus.add_to(&mut bonuses);
             }
         });
-        for ((limit, condition), n) in from_gear {
-            let condition = condition.to_owned();
-            if limit {
-                pool.limit.push((Some(condition), n));
-            } else {
-                pool.conditional.push((condition, n));
-            }
-        }
-        pool
+        DicePool { base, bonuses }
     }
 
-    /// Dice for the tests a condition describes rather than a pool: condition id and dice.
-    pub fn situational_dice(&self, rules: &Rules) -> Vec<(String, i32)> {
+    /// Dice for the tests a condition describes rather than a pool.
+    pub fn situational_dice<'a>(&'a self, rules: &'a Rules) -> Vec<Bonus<'a>> {
         let mut dice = Vec::new();
-        self.each_effect(rules, |effect, pick| {
+        self.each_effect(rules, |effect, source| {
             if let Effect::Dice {
                 pool: None,
                 by,
-                when: Some(condition),
+                when,
             } = effect
-                && let n = amount(by, pick)
-                && n != 0
             {
-                dice.push((condition.clone(), n));
+                let bonus = Bonus {
+                    kind: BonusKind::Dice,
+                    scope: Scope::All,
+                    when: when.as_deref(),
+                    by: amount(by, source),
+                    source,
+                };
+                bonus.add_to(&mut dice);
             }
         });
         dice
+    }
+
+    /// Core p.101, from the augmented ratings.
+    pub fn limit<'a>(&'a self, rules: &'a Rules, limit: Limit) -> Value<'a> {
+        let a = |attribute| self.part(rules, attribute);
+        let parts = match limit {
+            Limit::Physical => [Attribute::Strength, Attribute::Body, Attribute::Reaction].map(a),
+            Limit::Mental => [Attribute::Logic, Attribute::Intuition, Attribute::Willpower].map(a),
+            // ponytail: Essence fixed at 6 until augmentations; it is fractional then.
+            Limit::Social => [
+                a(Attribute::Charisma),
+                a(Attribute::Willpower),
+                (BasePart::Essence, 6),
+            ],
+        };
+        let bonuses = self.stat_bonuses(rules, BonusKind::Limit, |stat, source| match stat {
+            Stat::Limit(LimitRef::Fixed(l)) => i32::from(*l == limit),
+            Stat::Limit(LimitRef::Chosen) => source.limit_share(limit).into(),
+            _ => 0,
+        });
+        Value {
+            base: Base::Limit(parts),
+            bonuses,
+        }
+    }
+
+    /// The `modify` effects, each times how often its stat `applies` for the pick.
+    fn stat_bonuses<'a>(
+        &'a self,
+        rules: &'a Rules,
+        kind: BonusKind,
+        applies: impl Fn(&Stat, Source) -> i32,
+    ) -> Vec<Bonus<'a>> {
+        let mut bonuses = Vec::new();
+        self.each_effect(rules, |effect, source| {
+            if let Effect::Modify { stat, by } = effect {
+                let bonus = Bonus {
+                    kind,
+                    scope: Scope::All,
+                    when: None,
+                    by: applies(stat, source) * amount(by, source),
+                    source,
+                };
+                bonus.add_to(&mut bonuses);
+            }
+        });
+        bonuses
+    }
+
+    /// A stat only effects give.
+    pub fn stat_value<'a>(&'a self, rules: &'a Rules, wanted: Stat) -> Value<'a> {
+        self.value(rules, Vec::new(), BonusKind::Value, &[wanted])
+    }
+
+    fn value<'a>(
+        &'a self,
+        rules: &'a Rules,
+        base: Vec<(BasePart, i32)>,
+        kind: BonusKind,
+        stats: &[Stat],
+    ) -> Value<'a> {
+        Value {
+            base: Base::Sum(base),
+            bonuses: self.stat_bonuses(rules, kind, |stat, _| stats.contains(stat).into()),
+        }
+    }
+
+    fn part(&self, rules: &Rules, attribute: Attribute) -> (BasePart, i32) {
+        let rating = self.attribute(rules, attribute);
+        (BasePart::Attribute(attribute), rating.into())
+    }
+
+    /// Without the dice, which the bonuses add to.
+    pub fn initiative<'a>(&'a self, rules: &'a Rules) -> Value<'a> {
+        let base = [Attribute::Reaction, Attribute::Intuition].map(|a| self.part(rules, a));
+        let dice = BonusKind::InitiativeDice;
+        self.value(rules, base.into(), dice, &[Stat::InitiativeDice])
+    }
+
+    /// The Physical monitor from Body, the Stun monitor from Willpower.
+    pub fn monitor<'a>(&'a self, rules: &'a Rules, attribute: Attribute) -> Value<'a> {
+        let stats = [Stat::ConditionMonitors];
+        Value {
+            base: Base::Monitor(self.part(rules, attribute)),
+            ..self.value(rules, Vec::new(), BonusKind::Boxes, &stats)
+        }
+    }
+
+    pub fn overflow<'a>(&'a self, rules: &'a Rules) -> Value<'a> {
+        let base = vec![self.part(rules, Attribute::Body)];
+        self.value(rules, base, BonusKind::Boxes, &[Stat::Overflow])
+    }
+
+    pub fn armor<'a>(&'a self, rules: &'a Rules) -> Value<'a> {
+        let worn = self.worn_armor(rules);
+        let mut base = vec![
+            (BasePart::WornArmor, worn.rating.into()),
+            (BasePart::Accessories, worn.bonus.into()),
+        ];
+        base.retain(|(_, n)| *n > 0);
+        let stats = [Stat::Armor, Stat::HardenedArmor];
+        self.value(rules, base, BonusKind::Value, &stats)
     }
 
     /// What the adept powers alone add, each target once per condition.
@@ -367,14 +468,6 @@ impl Character {
         bonuses
     }
 
-    fn armor(&self, rules: &Rules) -> u8 {
-        let hardened = self.stat(rules, 0, Stat::HardenedArmor);
-        let worn = self.worn_armor(rules);
-        self.stat(rules, hardened, Stat::Armor)
-            .saturating_add(worn.rating)
-            .saturating_add(worn.bonus)
-    }
-
     /// The natural rating; 0 without the attribute.
     pub fn natural(&self, attribute: Attribute) -> u8 {
         self.attributes.get(&attribute).copied().unwrap_or(0)
@@ -402,40 +495,29 @@ impl Character {
     pub fn derived(&self, rules: &Rules) -> Derived {
         let a = |attribute| self.attribute(rules, attribute);
         let stat = |base, wanted| self.stat(rules, base, wanted);
-        let limit = |base, limit| stat(base, Stat::Limit(LimitRef::Fixed(limit)));
-        let (bod, rea, str, wil) = (
-            a(Attribute::Body),
-            a(Attribute::Reaction),
-            a(Attribute::Strength),
-            a(Attribute::Willpower),
-        );
-        let (log, int, cha) = (
-            a(Attribute::Logic),
-            a(Attribute::Intuition),
-            a(Attribute::Charisma),
-        );
-        // ponytail: Essence fixed at 6 until augmentations; it is fractional then.
-        let essence = 6;
+        let limit = |limit| self.limit(rules, limit).total();
+        let (str, int) = (a(Attribute::Strength), a(Attribute::Intuition));
+        let initiative = self.initiative(rules);
         Derived {
             initiative: Initiative {
-                base: int + rea,
-                dice: stat(1, Stat::InitiativeDice),
+                base: clamped(initiative.base.value()),
+                dice: clamped(1 + initiative.bonus()),
             },
             astral_initiative: Initiative {
                 base: int * 2,
                 dice: 2,
             },
-            physical_limit: limit((str * 2 + bod + rea).div_ceil(3), Limit::Physical),
-            mental_limit: limit((log * 2 + int + wil).div_ceil(3), Limit::Mental),
-            social_limit: limit((cha * 2 + wil + essence).div_ceil(3), Limit::Social),
-            physical_monitor: stat(bod.div_ceil(2) + 8, Stat::ConditionMonitors),
-            stun_monitor: stat(wil.div_ceil(2) + 8, Stat::ConditionMonitors),
-            overflow: stat(bod, Stat::Overflow),
+            physical_limit: limit(Limit::Physical),
+            mental_limit: limit(Limit::Mental),
+            social_limit: limit(Limit::Social),
+            physical_monitor: self.monitor(rules, Attribute::Body).total(),
+            stun_monitor: self.monitor(rules, Attribute::Willpower).total(),
+            overflow: self.overflow(rules).total(),
             lift: u16::from(str) * 15,
             carry: u16::from(str) * 10,
             walk: a(Attribute::Agility) * 2,
             run: a(Attribute::Agility) * 4,
-            armor: self.armor(rules),
+            armor: self.armor(rules).total(),
             hardened_armor: stat(0, Stat::HardenedArmor),
             hardened_mystic_armor: stat(0, Stat::HardenedMysticArmor),
             reach: stat(0, Stat::Reach),
@@ -548,22 +630,165 @@ pub struct GrantedQuality<'a> {
     pub by: Option<&'a QualityPick>,
 }
 
-/// A test's dice before situational modifiers.
-#[derive(Debug, PartialEq, Eq)]
-pub struct DicePool {
-    pub base: i32,
-    /// Unconditional effects.
-    pub modifier: i32,
-    /// Condition id and dice; listed, not added, as only the table knows if it applies.
-    pub conditional: Vec<(String, i32)>,
-    /// Threshold changes, each with its condition if it has one.
-    pub threshold: Vec<(Option<String>, i32)>,
-    /// Changes to the 1s needed to glitch, each with its condition if it has one.
-    pub glitch: Vec<(Option<String>, i32)>,
-    /// Changes to the limit of these tests alone, each with its condition if it has one.
-    pub limit: Vec<(Option<String>, i32)>,
+/// A test's dice and where they come from.
+#[derive(Debug, PartialEq)]
+pub struct DicePool<'a> {
+    pub base: Vec<(BasePart, i32)>,
+    pub bonuses: Vec<Bonus<'a>>,
+}
+
+impl DicePool<'_> {
+    /// The dice before situational modifiers.
+    pub fn total(&self) -> i32 {
+        (self.base() + self.modifier()).max(0)
+    }
+
+    pub fn base(&self) -> i32 {
+        self.base.iter().map(|(_, n)| n).sum()
+    }
+
+    /// The dice that need no condition.
+    pub(super) fn modifier(&self) -> i32 {
+        let counted = self.bonuses.iter().filter(|b| b.in_total());
+        counted.map(|b| b.by).sum()
+    }
+}
+
+/// A value other than dice and where it comes from.
+#[derive(Debug, PartialEq)]
+pub struct Value<'a> {
+    pub base: Base,
+    /// None of them needs a condition.
+    pub bonuses: Vec<Bonus<'a>>,
+}
+
+impl Value<'_> {
+    pub fn total(&self) -> u8 {
+        clamped(self.base.value() + self.bonus())
+    }
+
+    fn bonus(&self) -> i32 {
+        self.bonuses.iter().map(|b| b.by).sum()
+    }
+}
+
+/// How a value without bonuses comes about.
+#[derive(Debug, PartialEq)]
+pub enum Base {
+    Sum(Vec<(BasePart, i32)>),
+    /// A third of the sum, rounded up, the first counted twice.
+    Limit([(BasePart, i32); 3]),
+    /// 8 and half of it, rounded up.
+    Monitor((BasePart, i32)),
+}
+
+impl Base {
+    pub fn value(&self) -> i32 {
+        match self {
+            Base::Sum(parts) => parts.iter().map(|(_, n)| n).sum(),
+            Base::Limit([(_, twice), (_, b), (_, c)]) => (2 * twice + b + c + 2) / 3,
+            Base::Monitor((_, n)) => 8 + (n + 1) / 2,
+        }
+    }
+}
+
+fn clamped(n: i32) -> u8 {
+    n.clamp(0, 255) as u8
+}
+
+/// What a value is worked out from, before the effects.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BasePart {
+    /// The skill's.
+    Rating,
+    /// Off the attribute without the skill.
+    Defaulting,
+    Attribute(Attribute),
+    Armor,
+    WornArmor,
+    /// Worn with the armor, as far as Strength lets them count.
+    Accessories,
+    Essence,
+}
+
+/// What one source adds to a test or limit.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Bonus<'a> {
+    pub kind: BonusKind,
+    pub scope: Scope<'a>,
+    /// The condition it needs; listed, not added, as only the table knows if it applies.
+    pub when: Option<&'a str>,
+    pub by: i32,
+    pub source: Source<'a>,
+}
+
+impl<'a> Bonus<'a> {
+    /// Whether a pool's total has it.
+    pub fn in_total(&self) -> bool {
+        (self.kind, self.scope, self.when) == (BonusKind::Dice, Scope::All, None)
+    }
+
+    /// Joins what the same source already adds. Of the same protection only the highest
+    /// counts (Core p.448, GRW p.453), and so for enhancements in several devices worn.
+    fn add_to(self, bonuses: &mut Vec<Bonus<'a>>) {
+        // 0 = a karma part option the effect leaves out.
+        if self.by == 0 {
+            return;
+        }
+        let gear = |b: &Bonus| b.when.is_some() && matches!(b.source, Source::Gear { .. });
+        let same = bonuses
+            .iter_mut()
+            .filter(|b| (b.kind, b.scope, b.when) == (self.kind, self.scope, self.when))
+            .find(|b| gear(b) && gear(&self) || b.source == self.source);
+        match same {
+            Some(other) if !gear(&self) => other.by += self.by,
+            Some(other) if other.by >= self.by => {}
+            Some(other) => *other = self,
+            None => bonuses.push(self),
+        }
+    }
+}
+
+/// What a bonus changes about a test.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BonusKind {
+    Dice,
+    Threshold,
+    /// The number of 1s that glitch it.
+    Glitch,
+    Limit,
     /// Dice the opposing pool gets.
-    pub opposed: i32,
+    Opposed,
+    InitiativeDice,
+    /// Damage boxes.
+    Boxes,
+    /// Any other value.
+    Value,
+}
+
+/// Which of a skill's tests a bonus is for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Scope<'a> {
+    All,
+    Action(&'a str),
+    /// Against spirits of the type.
+    Spirit(&'a str),
+    /// Against spirits of every type but these.
+    OtherSpirits(&'a [String]),
+    /// Casting a spell, preparation or ritual of the category.
+    Spell(SpellCategory),
+}
+
+impl Scope<'_> {
+    fn covers(self, against: Against) -> bool {
+        match (self, against) {
+            (Scope::Action(id), Against::Action(action)) => id == action,
+            (Scope::Spirit(id), Against::Spirit(spirit)) => id == spirit,
+            (Scope::OtherSpirits(not), Against::Spirit(spirit)) => !not.iter().any(|n| n == spirit),
+            (Scope::Spell(c), Against::Spell(category)) => c == category,
+            _ => false,
+        }
+    }
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -583,39 +808,61 @@ enum Against<'a> {
 
 pub(super) static NO_PARTS: BTreeMap<String, String> = BTreeMap::new();
 
-/// Where an effect comes from: the metatype or a granted quality with the karma
-/// parts the grant names (drake powers too), a quality pick (with its mentor's effects), an
-/// adept power pick or worn gear.
-#[derive(Debug, Clone, Copy)]
-pub(super) enum Source<'a> {
-    Granted(&'a BTreeMap<String, String>),
+/// Where an effect comes from.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Source<'a> {
+    /// Not a pick: the metatype, the tradition, a drake power or a granted quality.
+    Granted {
+        /// The entry's language file.
+        category: &'static str,
+        id: &'a str,
+        /// The karma part options a grant names.
+        parts: &'a BTreeMap<String, String>,
+    },
     Quality(&'a QualityPick),
+    /// The mentor of the quality pick.
+    Mentor(&'a QualityPick),
     Power(&'a PowerPick),
-    Gear(&'a GearPick),
+    /// Worn gear and what it is part of.
+    Gear {
+        pick: &'a GearPick,
+        host: Option<&'a GearPick>,
+    },
 }
 
 impl<'a> Source<'a> {
+    /// For a skill set that names no choice of a pick.
+    pub(super) const NONE: Source<'static> = Source::entry("", "");
+
+    const fn entry(category: &'static str, id: &'a str) -> Self {
+        Source::Granted {
+            category,
+            id,
+            parts: &NO_PARTS,
+        }
+    }
+
     pub(super) fn name(self) -> &'a str {
         match self {
-            Source::Granted(_) => "a granted quality",
-            Source::Quality(p) => &p.id,
+            Source::Granted { .. } => "a granted quality",
+            Source::Quality(p) | Source::Mentor(p) => &p.id,
             Source::Power(p) => &p.id,
-            Source::Gear(p) => &p.id,
+            Source::Gear { pick: p, .. } => &p.id,
         }
     }
 
     pub(super) fn skill_key(self) -> Option<SkillKey<'a>> {
         match self {
-            Source::Granted(_) | Source::Gear(_) => None,
-            Source::Quality(p) => p.skill_key(),
+            Source::Granted { .. } | Source::Gear { .. } => None,
+            Source::Quality(p) | Source::Mentor(p) => p.skill_key(),
             Source::Power(p) => Some(SkillKey::Active(p.skill.as_deref()?, p.detail.as_deref())),
         }
     }
 
     pub(super) fn attribute(self) -> Option<Attribute> {
         match self {
-            Source::Granted(_) | Source::Gear(_) => None,
-            Source::Quality(p) => p.attribute,
+            Source::Granted { .. } | Source::Gear { .. } => None,
+            Source::Quality(p) | Source::Mentor(p) => p.attribute,
             Source::Power(p) => p.attribute,
         }
     }
@@ -623,30 +870,30 @@ impl<'a> Source<'a> {
     /// Levels of a `chosen` limit effect that go to `limit`.
     fn limit_share(self, limit: Limit) -> u8 {
         match self {
-            Source::Granted(_) | Source::Gear(_) => 0,
-            Source::Quality(p) => p.limits.get(&limit).copied().unwrap_or(0),
+            Source::Granted { .. } | Source::Gear { .. } => 0,
+            Source::Quality(p) | Source::Mentor(p) => p.limits.get(&limit).copied().unwrap_or(0),
             Source::Power(p) => u8::from(p.limit == Some(limit)),
         }
     }
 
     fn matrix_action(self) -> Option<&'a str> {
         match self {
-            Source::Quality(p) => p.matrix_action.as_deref(),
-            Source::Granted(_) | Source::Power(_) | Source::Gear(_) => None,
+            Source::Quality(p) | Source::Mentor(p) => p.matrix_action.as_deref(),
+            Source::Granted { .. } | Source::Power(_) | Source::Gear { .. } => None,
         }
     }
 
     fn spirit(self) -> Option<&'a str> {
         match self {
-            Source::Quality(p) => p.spirit.as_deref(),
-            Source::Granted(_) | Source::Power(_) | Source::Gear(_) => None,
+            Source::Quality(p) | Source::Mentor(p) => p.spirit.as_deref(),
+            Source::Granted { .. } | Source::Power(_) | Source::Gear { .. } => None,
         }
     }
 
     pub(super) fn group(self) -> Option<&'a str> {
         match self {
-            Source::Quality(p) => p.group.as_deref(),
-            Source::Granted(_) | Source::Power(_) | Source::Gear(_) => None,
+            Source::Quality(p) | Source::Mentor(p) => p.group.as_deref(),
+            Source::Granted { .. } | Source::Power(_) | Source::Gear { .. } => None,
         }
     }
 }
@@ -662,9 +909,9 @@ fn names_spirit(r: &SkillRef, source: Source, spirit: &str) -> bool {
 /// An effect's amount for its source; only a pick has a rating, level or parts.
 fn amount(by: &Amount, source: Source) -> i32 {
     match source {
-        Source::Quality(p) => by.at(p.rating, &p.parts),
+        Source::Quality(p) | Source::Mentor(p) => by.at(p.rating, &p.parts),
         Source::Power(p) => by.at(p.level, &NO_PARTS),
-        Source::Gear(p) => by.at(p.rating, &NO_PARTS),
-        Source::Granted(parts) => by.at(None, parts),
+        Source::Gear { pick: p, .. } => by.at(p.rating, &NO_PARTS),
+        Source::Granted { parts, .. } => by.at(None, parts),
     }
 }
