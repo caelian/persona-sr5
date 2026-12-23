@@ -5,6 +5,7 @@ use std::sync::Arc;
 
 use persona_sr5_core::character::{Character, NATURAL, SkillKey};
 use persona_sr5_core::edit::{attribute_range, attribute_start, losses, new_character};
+use persona_sr5_core::files::replace_file;
 use persona_sr5_core::names::{rule_changes, skill_label};
 use persona_sr5_core::profiles::Profiles;
 use persona_sr5_core::rules::{Attribute, Rules};
@@ -354,7 +355,7 @@ impl Desk {
             }
         }
         let text = open.character.to_toml().map_err(|e| e.to_string())?;
-        std::fs::write(&path, &text).map_err(failed)?;
+        replace_file(&path, &text, false).map_err(failed)?;
         let answer = json!({ "file": path });
         open.file = Some(File { path, text });
         open.unsaved = false;

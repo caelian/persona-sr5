@@ -37,6 +37,7 @@ use persona_sr5_core::character::{
     power_allows_skill, power_cost,
 };
 use persona_sr5_core::edit::*;
+use persona_sr5_core::files::replace_file;
 use persona_sr5_core::names::*;
 use persona_sr5_core::profiles::*;
 use persona_sr5_core::rules::{
@@ -186,7 +187,7 @@ impl Persona {
         let written = character
             .to_toml()
             .map_err(|e| e.to_string())
-            .and_then(|text| std::fs::write(&path, text).map_err(|e| e.to_string()));
+            .and_then(|text| replace_file(&path, &text, false).map_err(|e| e.to_string()));
         if let Err(e) = written {
             let message = format!("Couldn't save {}: {e}", file_name(&path));
             window.push_notification(Notification::error(message), cx);

@@ -1,5 +1,4 @@
 use super::*;
-use std::io::Write;
 
 use gpui::Global;
 use gpui_component::{Theme, ThemeConfig, ThemeRegistry};
@@ -55,22 +54,10 @@ impl Settings {
         let text = toml::to_string(self).map_err(|e| e.to_string())?;
         path.parent()
             .map_or(Ok(()), std::fs::create_dir_all)
-            .and_then(|()| write_private(&path, &text))
+            // It has the agents' token.
+            .and_then(|()| replace_file(&path, &text, true))
             .map_err(|e| format!("{}: {e}", path.display()))
     }
-}
-
-/// Writes a file that only its user can read: it has the agents' token. Whoever reads it
-/// meanwhile gets the old one, not half of the new one.
-fn write_private(path: &Path, text: &str) -> std::io::Result<()> {
-    let new = path.with_extension("new.toml");
-    let mut options = std::fs::OpenOptions::new();
-    options.write(true).create(true).truncate(true);
-    // On Windows the folder sees to it.
-    #[cfg(unix)]
-    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
-    options.open(&new)?.write_all(text.as_bytes())?;
-    std::fs::rename(new, path)
 }
 
 /// Applies the change to every window and remembers it.
