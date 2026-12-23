@@ -112,6 +112,7 @@ pub(super) type PriorityColumn = (
     fn(&Rules, &Character, &PriorityRow) -> Gives,
 );
 
+/// In the order of `PRIORITY_FIELDS`.
 pub(super) const PRIORITY_COLUMNS: [PriorityColumn; 5] = [
     ("Metatype", PRIORITY_FIELDS[0], metatype_gives),
     ("Attributes", PRIORITY_FIELDS[1], |_, _, row| {
@@ -166,11 +167,6 @@ fn priority_row(
         gives(rules, character, &rules.priority[&letter])
     };
     let current = *letter_of(&mut priorities);
-    let column_with = |letter: Priority| {
-        let mut priorities = priorities;
-        let mut columns = PRIORITY_COLUMNS.into_iter();
-        columns.find(|(_, letter_of, _)| *letter_of(&mut priorities) == letter)
-    };
     let swaps = matches!(character.creation, Creation::Priority { .. });
     let letters = LETTERS
         .map(|letter| {
@@ -180,8 +176,9 @@ fn priority_row(
             };
             if letter != current
                 && swaps
-                && let Some((other, _, other_gives)) = column_with(letter)
+                && let Some(other) = column_with(priorities, letter)
             {
+                let (other, _, other_gives) = PRIORITY_COLUMNS[other];
                 text += &format!(" (swaps with {other}");
                 if let Err(problem) = at(other_gives, current) {
                     text += &format!(", {current:?}: {problem}");

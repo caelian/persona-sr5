@@ -114,11 +114,11 @@ pub const PRIORITY_FIELDS: [PriorityField; 5] = [
     |p| &mut p.resources,
 ];
 
-/// The column that has the letter.
-fn column_with(mut priorities: Priorities, letter: Priority) -> Option<PriorityField> {
+/// The place in `PRIORITY_FIELDS` of the column that has the letter.
+pub fn column_with(mut priorities: Priorities, letter: Priority) -> Option<usize> {
     PRIORITY_FIELDS
-        .into_iter()
-        .find(|letter_of| *letter_of(&mut priorities) == letter)
+        .iter()
+        .position(|letter_of| *letter_of(&mut priorities) == letter)
 }
 
 /// The Priority method uses each letter once, so the column that had the letter takes
@@ -136,7 +136,7 @@ pub fn set_priority(rules: &Rules, c: &mut Character, field: PriorityField, lett
         let magic = p.magic;
         let old = *field(p);
         if swaps && let Some(other) = column_with(*p, letter) {
-            *other(p) = old;
+            *PRIORITY_FIELDS[other](p) = old;
         }
         *field(p) = letter;
         if p.magic != magic

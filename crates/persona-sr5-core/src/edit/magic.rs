@@ -23,7 +23,7 @@ pub fn set_magic_type(rules: &Rules, c: &mut Character, kind: Option<String>) {
 
 /// The special attribute and its starting rating. A type the magic priority
 /// doesn't offer has no start, so it takes point-buy's; the report says so.
-pub fn magic_start(rules: &Rules, c: &Character) -> Option<(Attribute, u8)> {
+pub(super) fn magic_start(rules: &Rules, c: &Character) -> Option<(Attribute, u8)> {
     c.magic_start(rules).or_else(|| {
         let attribute = c.type_attribute(rules)?;
         Some((attribute, rules.point_buy.magic_type_rating))
