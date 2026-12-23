@@ -1,37 +1,57 @@
 use super::*;
-use gpui_component::history::History;
+use persona_sr5_core::changes::Changes;
 
-/// The states an open character went through, the current one last.
+/// How many steps can be undone.
+const STEPS: usize = 1000;
+
+/// The steps that led to the open character, and those taken back.
 #[derive(Default)]
 pub(super) struct Trail {
-    states: History<Character>,
-    /// The input whose typing made the last state; more of it is the same step.
+    done: Vec<Changes>,
+    undone: Vec<Changes>,
+    /// The input whose typing made the last step; more of it is the same step.
     typing: Option<EntityId>,
 }
 
 impl Trail {
-    fn record(&mut self, before: Character, after: &Character, typing: Option<EntityId>) {
-        if before == *after {
+    fn record(&mut self, before: &Character, after: &Character, typing: Option<EntityId>) {
+        if before == after {
             return;
         }
-        if typing.is_none() || typing != self.typing {
-            // Not always the last state: following a changed profile is no step.
-            self.states.replace_current(before);
-            self.states.push(after.clone());
-        } else {
-            self.states.replace_current(after.clone());
+        self.undone.clear();
+        let same = self
+            .done
+            .last()
+            .filter(|_| typing.is_some() && typing == self.typing);
+        let start = same.and_then(|step| step.back(before));
+        if start.is_some() {
+            self.done.pop();
         }
         self.typing = typing;
+        let start = start.as_ref().unwrap_or(before);
+        if start == after {
+            // Typed back to how it was.
+            self.typing = None;
+            return;
+        }
+        if self.done.len() == STEPS {
+            self.done.remove(0);
+        }
+        self.done.push(Changes::between(start, after));
     }
 
-    fn back(&mut self) -> Option<Character> {
+    fn back(&mut self, character: &Character) -> Option<Character> {
         self.typing = None;
-        self.states.back()
+        let before = self.done.last()?.back(character)?;
+        self.undone.extend(self.done.pop());
+        Some(before)
     }
 
-    fn forward(&mut self) -> Option<Character> {
+    fn forward(&mut self, character: &Character) -> Option<Character> {
         self.typing = None;
-        self.states.forward()
+        let after = self.undone.last()?.forward(character)?;
+        self.done.extend(self.undone.pop());
+        Some(after)
     }
 }
 
@@ -50,7 +70,7 @@ impl Persona {
         if let Some(character) = &mut self.character {
             let before = character.clone();
             change(character);
-            self.trail.record(before, character, input);
+            self.trail.record(&before, character, input);
             cx.notify();
         }
     }
@@ -65,7 +85,7 @@ impl Persona {
 
     fn step(
         &mut self,
-        to: fn(&mut Trail) -> Option<Character>,
+        to: fn(&mut Trail, &Character) -> Option<Character>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -74,7 +94,10 @@ impl Persona {
         if window.has_active_dialog(cx) || self.editing_profile.is_some() {
             return;
         }
-        let Some(character) = to(&mut self.trail) else {
+        let Some(character) = &self.character else {
+            return;
+        };
+        let Some(character) = to(&mut self.trail, character) else {
             return;
         };
         self.character = Some(character);
@@ -176,32 +199,60 @@ mod tests {
         let mut trail = Trail::default();
         let input = Some(EntityId::from(1));
         let [a, b, c, d] = ["A", "B", "C", "D"].map(named);
-        assert_eq!(trail.back(), None);
-        trail.record(a.clone(), &a, None);
-        assert_eq!(trail.back(), None);
+        trail.record(&a, &a, None);
+        assert_eq!(trail.back(&a), None);
 
-        trail.record(a.clone(), &b, None);
-        trail.record(b.clone(), &c, input);
-        trail.record(c.clone(), &d, input);
-        assert_eq!(trail.back(), Some(b.clone()));
-        assert_eq!(trail.back(), Some(a.clone()));
-        assert_eq!(trail.back(), None);
-        assert_eq!(trail.forward(), Some(b.clone()));
-        assert_eq!(trail.forward(), Some(d));
+        trail.record(&a, &b, None);
+        trail.record(&b, &c, input);
+        trail.record(&c, &d, input);
+        assert_eq!(trail.back(&d), Some(b.clone()));
+        assert_eq!(trail.back(&b), Some(a.clone()));
+        assert_eq!(trail.back(&a), None);
+        assert_eq!(trail.forward(&a), Some(b.clone()));
+        assert_eq!(trail.forward(&b), Some(d.clone()));
 
         // Typing on after an undo is a new step, and drops what was undone.
-        assert_eq!(trail.back(), Some(b.clone()));
-        trail.record(b.clone(), &c, input);
-        assert_eq!(trail.forward(), None);
-        assert_eq!(trail.back(), Some(b));
+        assert_eq!(trail.back(&d), Some(b.clone()));
+        trail.record(&b, &c, input);
+        assert_eq!(trail.forward(&c), None);
+        assert_eq!(trail.back(&c), Some(b.clone()));
+
+        // Typing back to how it was leaves no step, and the one before alone.
+        trail.record(&b, &c, input);
+        trail.record(&c, &b, input);
+        trail.record(&b, &d, input);
+        assert_eq!(trail.back(&d), Some(b.clone()));
+        assert_eq!(trail.back(&b), Some(a));
     }
 
     #[test]
     fn a_change_that_was_no_step_stays() {
         let mut trail = Trail::default();
-        let [a, b, followed, c] = ["A", "B", "F", "C"].map(named);
-        trail.record(a, &b, None);
-        trail.record(followed.clone(), &c, None);
-        assert_eq!(trail.back(), Some(followed));
+        let a = named("A");
+        let mut b = named("B");
+        trail.record(&a, &b, None);
+        b.rules.profile = Some(Profile::default());
+        let undone = trail.back(&b).unwrap();
+        assert_eq!((undone.name, undone.rules), (a.name, b.rules));
+    }
+
+    #[test]
+    fn the_oldest_steps_go_first() {
+        let mut trail = Trail::default();
+        let first = named("");
+        let names: Vec<_> = (0..STEPS + 2)
+            .map(|i| Character {
+                name: i.to_string(),
+                ..first.clone()
+            })
+            .collect();
+        for pair in names.windows(2) {
+            trail.record(&pair[0], &pair[1], None);
+        }
+        let mut now = names.last().cloned().unwrap();
+        while let Some(before) = trail.back(&now) {
+            now = before;
+        }
+        assert_eq!(now.name, "1");
     }
 }
