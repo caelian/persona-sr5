@@ -496,3 +496,179 @@ source = { book = "sr5-de", page = 453 }
 [respirator]
 name = "Atemschutzmaske"
 source = { book = "sr5-de", page = 453 }
+
+[binoculars]
+name = "Fernglas"
+source = { book = "sr5-de", page = 448 }
+
+[optical-binoculars]
+name = "Fernglas, optisch"
+source = { book = "sr5-de", page = 448 }
+
+[camera]
+name = "Kamera"
+source = { book = "sr5-de", page = 448 }
+
+[micro-camera]
+name = "Mikrokamera"
+source = { book = "sr5-de", page = 448 }
+
+[contacts]
+name = "Kontaktlinsen"
+source = { book = "sr5-de", page = 448 }
+
+[glasses]
+name = "Brille"
+source = { book = "sr5-de", page = 448 }
+
+[goggles]
+name = "Sichtgerät"
+source = { book = "sr5-de", page = 448 }
+
+[monocle]
+name = "Monokel"
+source = { book = "sr5-de", page = 448 }
+
+[imaging-scope]
+name = "Zielfernrohr"
+source = { book = "sr5-de", page = 448 }
+
+[endoscope]
+name = "Endoskop"
+source = { book = "sr5-de", page = 448 }
+
+[mage-sight-goggles]
+name = "Mage-Sight-Brille"
+source = { book = "sr5-de", page = 448 }
+
+[periscope]
+name = "Periskop"
+source = { book = "sr5-de", page = 448 }
+
+[low-light-vision]
+name = "Restlichtverstärkung"
+source = { book = "sr5-de", page = 448 }
+
+[flare-compensation]
+name = "Blitzkompensation"
+source = { book = "sr5-de", page = 448 }
+
+[image-link]
+name = "Bildverbindung"
+source = { book = "sr5-de", page = 448 }
+
+[smartlink]
+name = "Smartlink"
+source = { book = "sr5-de", page = 448 }
+
+[thermographic-vision]
+name = "Infrarotsicht"
+source = { book = "sr5-de", page = 448 }
+
+[vision-enhancement]
+name = "Sichtverbesserung"
+source = { book = "sr5-de", page = 448 }
+
+[vision-magnification]
+name = "Sichtvergrößerung"
+source = { book = "sr5-de", page = 448 }
+
+[directional-mic]
+name = "Richtmikrofon"
+source = { book = "sr5-de", page = 449 }
+
+[ear-buds]
+name = "Ohrstöpsel"
+source = { book = "sr5-de", page = 449 }
+
+[headphones]
+name = "Kopfhörer"
+source = { book = "sr5-de", page = 449 }
+
+[laser-mic]
+name = "Lasermikrofon"
+source = { book = "sr5-de", page = 449 }
+
+[omnidirectional-mic]
+name = "Mikrofon"
+source = { book = "sr5-de", page = 449 }
+
+[audio-enhancement]
+name = "Audioverbesserung"
+source = { book = "sr5-de", page = 449 }
+
+[select-sound-filter]
+name = "Selektiver Geräuschfilter"
+source = { book = "sr5-de", page = 449 }
+
+[spatial-recognizer]
+name = "Richtungsdetektor"
+source = { book = "sr5-de", page = 449 }
+
+[handheld-housing]
+name = "Tragbares Gehäuse"
+source = { book = "sr5-de", page = 450 }
+
+[wall-mounted-housing]
+name = "Wandmontiertes Gehäuse"
+source = { book = "sr5-de", page = 450 }
+
+[sensor-array]
+name = "Sensorarray"
+source = { book = "sr5-de", page = 450 }
+
+[single-sensor]
+name = "Einzelsensor"
+source = { book = "sr5-de", page = 450 }
+
+[function-atmosphere-sensor]
+name = "Atmosphärensensor"
+source = { book = "sr5-de", page = 450 }
+
+[function-camera]
+name = "Kamera"
+source = { book = "sr5-de", page = 450 }
+
+[function-cyberware-scanner]
+name = "Cyberwarescanner"
+source = { book = "sr5-de", page = 450 }
+
+[function-directional-mic]
+name = "Richtmikrofon"
+source = { book = "sr5-de", page = 450 }
+
+[function-geiger-counter]
+name = "Geigerzähler"
+source = { book = "sr5-de", page = 450 }
+
+[function-laser-mic]
+name = "Lasermikrofon"
+source = { book = "sr5-de", page = 450 }
+
+[function-laser-range-finder]
+name = "Laser-Entfernungsmesser"
+source = { book = "sr5-de", page = 450 }
+
+[function-mad-scanner]
+name = "MAD-Scanner"
+source = { book = "sr5-de", page = 450 }
+
+[function-motion-sensor]
+name = "Bewegungsmelder"
+source = { book = "sr5-de", page = 450 }
+
+[function-olfactory-scanner]
+name = "Geruchsscanner"
+source = { book = "sr5-de", page = 450 }
+
+[function-omnidirectional-mic]
+name = "Mikrofon"
+source = { book = "sr5-de", page = 450 }
+
+[function-radio-signal-scanner]
+name = "Radiosignalscanner"
+source = { book = "sr5-de", page = 450 }
+
+[function-ultrasound]
+name = "Ultraschall"
+source = { book = "sr5-de", page = 450 }

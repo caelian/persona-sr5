@@ -110,6 +110,7 @@ impl Character {
                     | Effect::Dice { .. }
                     | Effect::Threshold { .. }
                     | Effect::Glitch { .. }
+                    | Effect::Limit { .. }
                     | Effect::Opposed { .. }
                     | Effect::Unaware(_)
                     | Effect::ForbidSkills(_)
@@ -257,10 +258,12 @@ impl Character {
             conditional: Vec::new(),
             threshold: Vec::new(),
             glitch: Vec::new(),
+            limit: Vec::new(),
             opposed: 0,
         };
-        // Of the same protection only the highest counts (Core p.448, GRW p.453).
-        let mut protection: BTreeMap<&str, i32> = BTreeMap::new();
+        // Of the same protection only the highest counts (Core p.448, GRW p.453), and so
+        // for enhancements in several devices worn. Dice and limits (`true`) apart.
+        let mut from_gear: BTreeMap<(bool, &str), i32> = BTreeMap::new();
         self.each_effect(rules, |effect, pick| {
             let (target, by, when, list) = match effect {
                 Effect::Dice {
@@ -270,6 +273,7 @@ impl Character {
                 } => (target, by, when, None),
                 Effect::Threshold { pool: t, by, when } => (t, by, when, Some(&mut pool.threshold)),
                 Effect::Glitch { pool: t, by, when } => (t, by, when, Some(&mut pool.glitch)),
+                Effect::Limit { pool: t, by, when } => (t, by, when, Some(&mut pool.limit)),
                 Effect::Opposed { pool: t, by } => {
                     if applies(t, pick) {
                         pool.opposed += amount(by, pick);
@@ -284,8 +288,8 @@ impl Character {
                 return;
             }
             match (list, when) {
-                (None, Some(condition)) if matches!(pick, Source::Gear(_)) => {
-                    let most = protection.entry(condition).or_insert(n);
+                (list, Some(condition)) if matches!(pick, Source::Gear(_)) => {
+                    let most = from_gear.entry((list.is_some(), condition)).or_insert(n);
                     *most = n.max(*most);
                 }
                 (Some(list), when) => list.push((when.clone(), n)),
@@ -293,8 +297,14 @@ impl Character {
                 (None, None) => pool.modifier += n,
             }
         });
-        let protection = protection.into_iter().map(|(c, n)| (c.to_owned(), n));
-        pool.conditional.extend(protection);
+        for ((limit, condition), n) in from_gear {
+            let condition = condition.to_owned();
+            if limit {
+                pool.limit.push((Some(condition), n));
+            } else {
+                pool.conditional.push((condition, n));
+            }
+        }
         pool
     }
 
@@ -550,6 +560,8 @@ pub struct DicePool {
     pub threshold: Vec<(Option<String>, i32)>,
     /// Changes to the 1s needed to glitch, each with its condition if it has one.
     pub glitch: Vec<(Option<String>, i32)>,
+    /// Changes to the limit of these tests alone, each with its condition if it has one.
+    pub limit: Vec<(Option<String>, i32)>,
     /// Dice the opposing pool gets.
     pub opposed: i32,
 }

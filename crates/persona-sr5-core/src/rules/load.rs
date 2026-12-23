@@ -899,9 +899,9 @@ fn effect_problems(
         let (by, pool, when) = match effect {
             Effect::Modify { by, .. } => (Some(by), None, None),
             Effect::Dice { pool, by, when } => (Some(by), pool.as_ref(), when.as_ref()),
-            Effect::Threshold { pool, by, when } | Effect::Glitch { pool, by, when } => {
-                (Some(by), Some(pool), when.as_ref())
-            }
+            Effect::Threshold { pool, by, when }
+            | Effect::Glitch { pool, by, when }
+            | Effect::Limit { pool, by, when } => (Some(by), Some(pool), when.as_ref()),
             Effect::Opposed { pool, by } => (Some(by), Some(pool), None),
             Effect::Grant { .. }
             | Effect::Choose { .. }
@@ -982,6 +982,7 @@ fn effect_problems(
             | Effect::Dice { .. }
             | Effect::Threshold { .. }
             | Effect::Glitch { .. }
+            | Effect::Limit { .. }
             | Effect::Opposed { .. }
             | Effect::Unaware(_)
             | Effect::ForbidSkills(_)

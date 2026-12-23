@@ -98,6 +98,18 @@ source = { book = "sr5-de", page = 410 }
 name = "Immunität gegen Inhalations-Toxine"
 source = { book = "sr5-de", page = 410 }
 
+[optical-rope]
+name = "Glasfaserkabel mit myomerischem Seil"
+source = { book = "sr5-de", page = 448 }
+
+[sound-recognition]
+name = "Sprach-, Wort- und Geräuschmustererkennung"
+source = { book = "sr5-de", page = 449 }
+
+[sensor-perception]
+name = "Wahrnehmung stattdessen mit Elektronischer Kriegsführung, Limit = Stufe"
+source = { book = "sr5-de", page = 449 }
+
 [spare-parts]
 name = "Standard-Ersatzteile"
 source = { book = "sr5-de", page = 447 }

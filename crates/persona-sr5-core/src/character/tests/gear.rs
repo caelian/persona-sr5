@@ -7,15 +7,18 @@ fn kyra(gear: &str) -> Character {
     Character::from_toml(&format!("{bare}{gear}")).unwrap()
 }
 
+/// What valid gear costs, with the availability of its first item.
+fn cost_and_availability(rules: &Rules, gear: &str) -> (u32, u32, Option<Legality>) {
+    let c = kyra(gear);
+    assert_eq!(c.check(rules), Vec::<String>::new());
+    let avail = c.gear[0].availability(rules);
+    (c.nuyen_spent(rules), avail.number, avail.legality)
+}
+
 #[test]
 fn gear_costs_and_availability() {
     let rules = rules();
-    let of = |gear: &str| {
-        let c = kyra(gear);
-        assert_eq!(c.check(&rules), Vec::<String>::new());
-        let avail = c.gear[0].availability(&rules);
-        (c.nuyen_spent(&rules), avail.number, avail.legality)
-    };
+    let of = |gear: &str| cost_and_availability(&rules, gear);
     let tags = "[[gear]]\nid = \"stealth-tags\"\nquantity = 2";
     assert_eq!(of(tags), (20, 7, Some(Legality::Restricted)));
     // The price per rating doubles from 4 on.
@@ -105,6 +108,26 @@ fn gear_pick_problems() {
              [[gear.with]]\nid = \"trodes\"",
             "gear `helmet`: parts need 8 Capacity, 6 available",
         ),
+        (
+            "id = \"laser-mic\"\nrating = 6\n[[gear.with]]\nid = \"spatial-recognizer\"",
+            "gear `spatial-recognizer`: does not go into `laser-mic`",
+        ),
+        (
+            "id = \"goggles\"\nrating = 6\n[[gear.with]]\nid = \"single-sensor\"\nrating = 3",
+            "gear `single-sensor`: rating too high for `goggles`",
+        ),
+        // Capacity 6 never fits a handheld housing (ruling).
+        (
+            "id = \"handheld-housing\"\nrating = 3\n\
+             [[gear.with]]\nid = \"sensor-array\"\nrating = 3",
+            "gear `handheld-housing`: parts need 6 Capacity, 3 available",
+        ),
+        (
+            "id = \"handheld-housing\"\nrating = 1\n\
+             [[gear.with]]\nid = \"single-sensor\"\nrating = 3\n\
+             [[gear.with.with]]\nid = \"function-camera\"\nrating = 2",
+            "gear `single-sensor`: `function-camera` is not at its rating",
+        ),
     ] {
         let problems = kyra(&format!("[[gear]]\n{gear}")).check(&rules);
         assert_eq!(problems, [problem], "{gear}");
@@ -192,6 +215,67 @@ fn full_body_armor_with_its_options() {
     assert_eq!(armor.availability(&rules).number, 20);
     assert_eq!(armor.cost(&rules), 2000 + 500 + 70 + 3000 + 1500 + 1500);
     assert_eq!(Character::from_toml(&c.to_toml().unwrap()), Ok(c));
+}
+
+#[test]
+fn devices_with_enhancements_and_sensors() {
+    let rules = rules();
+    let of = |gear: &str| cost_and_availability(&rules, gear);
+    let contacts = "[[gear]]\nid = \"contacts\"\nrating = 3\n\
+        [[gear.with]]\nid = \"smartlink\"\n\
+        [[gear.with]]\nid = \"vision-enhancement\"\nrating = 2";
+    let restricted = Some(Legality::Restricted);
+    assert_eq!(of(contacts), (600 + 2000 + 1000, 6 + 4 + 4, restricted));
+    let helmet = "[[gear]]\nid = \"helmet\"\n[[gear.with]]\nid = \"trodes\"\n\
+        [[gear.with]]\nid = \"image-link\"\n[[gear.with]]\nid = \"spatial-recognizer\"";
+    assert_eq!(of(helmet), (100 + 70 + 25 + 1000, 2 + 4, None));
+    // The functions are free, a camera among them holds the sensor's Rating.
+    let wall = "[[gear]]\nid = \"wall-mounted-housing\"\nrating = 6\n\
+        [[gear.with]]\nid = \"sensor-array\"\nrating = 4\n\
+        [[gear.with.with]]\nid = \"function-ultrasound\"\n\
+        [[gear.with.with]]\nid = \"function-camera\"\nrating = 4\n\
+        [[gear.with.with.with]]\nid = \"low-light-vision\"\n\
+        [[gear.with.with.with]]\nid = \"audio-enhancement\"\nrating = 3";
+    assert_eq!(of(wall), (1500 + 4000 + 500 + 1500, 0, None));
+}
+
+#[test]
+fn enhancements_worn_help_perception() {
+    let rules = rules();
+    let bonuses = |gear: &str| {
+        let c = kyra(gear);
+        assert_eq!(c.check(&rules), Vec::<String>::new());
+        let pool = c.dice_pool(&rules, "perception", None).unwrap();
+        let limit = pool.limit.into_iter().map(|(when, n)| (when.unwrap(), n));
+        (limit.collect::<Vec<_>>(), pool.conditional)
+    };
+    let sharp = |device: &str, rating: u8| {
+        format!(
+            "[[gear]]\nid = \"{device}\"\nrating = 3\n\
+             [[gear.with]]\nid = \"vision-enhancement\"\nrating = {rating}\n"
+        )
+    };
+    let one = |when: &str, n| vec![(when.to_owned(), n)];
+    let sight = |n| {
+        (
+            one("noticing-by-sight", n),
+            one("noticing-by-sight-wifi", n),
+        )
+    };
+    // Of two devices the better one counts, a camera is not worn.
+    let both = sharp("contacts", 1) + &sharp("glasses", 2) + &sharp("camera", 3);
+    assert_eq!(bonuses(&both), sight(2));
+    let taken_off = sharp("glasses", 2).replacen("rating = 3", "rating = 3\nstowed = true", 1);
+    assert_eq!(bonuses(&taken_off), (vec![], vec![]));
+    let helmet = "[[gear]]\nid = \"helmet\"\n[[gear.with]]\nid = \"spatial-recognizer\"";
+    let found = (one("locating-a-sound", 2), one("locating-a-sound-wifi", 2));
+    assert_eq!(bonuses(helmet), found);
+    // A sensor in the goggles sees for itself.
+    let sensor = "[[gear]]\nid = \"goggles\"\nrating = 1\n\
+        [[gear.with]]\nid = \"single-sensor\"\nrating = 2\n\
+        [[gear.with.with]]\nid = \"function-camera\"\nrating = 2\n\
+        [[gear.with.with.with]]\nid = \"vision-enhancement\"\nrating = 2";
+    assert_eq!(bonuses(sensor), (vec![], vec![]));
 }
 
 #[test]

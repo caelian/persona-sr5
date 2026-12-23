@@ -221,6 +221,12 @@ id = "leaving-home-for-good"
 id = "living-focus-sustaining"
 
 [[condition]]
+id = "locating-a-sound"
+
+[[condition]]
+id = "locating-a-sound-wifi"
+
+[[condition]]
 id = "losing-a-battle"
 
 [[condition]]
@@ -234,6 +240,18 @@ id = "mentor-or-local-spell"
 
 [[condition]]
 id = "missed-the-reaction"
+
+[[condition]]
+id = "noticing-by-hearing"
+
+[[condition]]
+id = "noticing-by-hearing-wifi"
+
+[[condition]]
+id = "noticing-by-sight"
+
+[[condition]]
+id = "noticing-by-sight-wifi"
 
 [[condition]]
 id = "obeying-against-own-wishes"

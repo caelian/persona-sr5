@@ -496,3 +496,179 @@ source = { book = "sr5", page = 449 }
 [respirator]
 name = "Respirator"
 source = { book = "sr5", page = 449 }
+
+[binoculars]
+name = "Binoculars"
+source = { book = "sr5", page = 444 }
+
+[optical-binoculars]
+name = "Binoculars, optical"
+source = { book = "sr5", page = 444 }
+
+[camera]
+name = "Camera"
+source = { book = "sr5", page = 444 }
+
+[micro-camera]
+name = "Micro-camera"
+source = { book = "sr5", page = 444 }
+
+[contacts]
+name = "Contacts"
+source = { book = "sr5", page = 444 }
+
+[glasses]
+name = "Glasses"
+source = { book = "sr5", page = 444 }
+
+[goggles]
+name = "Goggles"
+source = { book = "sr5", page = 444 }
+
+[monocle]
+name = "Monocle"
+source = { book = "sr5", page = 444 }
+
+[imaging-scope]
+name = "Imaging scope"
+source = { book = "sr5", page = 444 }
+
+[endoscope]
+name = "Endoscope"
+source = { book = "sr5", page = 444 }
+
+[mage-sight-goggles]
+name = "Mage sight goggles"
+source = { book = "sr5", page = 444 }
+
+[periscope]
+name = "Periscope"
+source = { book = "sr5", page = 444 }
+
+[low-light-vision]
+name = "Low-light vision"
+source = { book = "sr5", page = 444 }
+
+[flare-compensation]
+name = "Flare compensation"
+source = { book = "sr5", page = 444 }
+
+[image-link]
+name = "Image link"
+source = { book = "sr5", page = 444 }
+
+[smartlink]
+name = "Smartlink"
+source = { book = "sr5", page = 444 }
+
+[thermographic-vision]
+name = "Thermographic vision"
+source = { book = "sr5", page = 444 }
+
+[vision-enhancement]
+name = "Vision enhancement"
+source = { book = "sr5", page = 444 }
+
+[vision-magnification]
+name = "Vision magnification"
+source = { book = "sr5", page = 444 }
+
+[directional-mic]
+name = "Directional mic"
+source = { book = "sr5", page = 445 }
+
+[ear-buds]
+name = "Ear buds"
+source = { book = "sr5", page = 445 }
+
+[headphones]
+name = "Headphones"
+source = { book = "sr5", page = 445 }
+
+[laser-mic]
+name = "Laser mic"
+source = { book = "sr5", page = 445 }
+
+[omnidirectional-mic]
+name = "Omni-directional mic"
+source = { book = "sr5", page = 445 }
+
+[audio-enhancement]
+name = "Audio enhancement"
+source = { book = "sr5", page = 445 }
+
+[select-sound-filter]
+name = "Select sound filter"
+source = { book = "sr5", page = 445 }
+
+[spatial-recognizer]
+name = "Spatial recognizer"
+source = { book = "sr5", page = 445 }
+
+[handheld-housing]
+name = "Handheld housing"
+source = { book = "sr5", page = 446 }
+
+[wall-mounted-housing]
+name = "Wall-mounted housing"
+source = { book = "sr5", page = 446 }
+
+[sensor-array]
+name = "Sensor array"
+source = { book = "sr5", page = 446 }
+
+[single-sensor]
+name = "Single sensor"
+source = { book = "sr5", page = 446 }
+
+[function-atmosphere-sensor]
+name = "Atmosphere sensor"
+source = { book = "sr5", page = 446 }
+
+[function-camera]
+name = "Camera"
+source = { book = "sr5", page = 446 }
+
+[function-cyberware-scanner]
+name = "Cyberware scanner"
+source = { book = "sr5", page = 446 }
+
+[function-directional-mic]
+name = "Directional microphone"
+source = { book = "sr5", page = 446 }
+
+[function-geiger-counter]
+name = "Geiger counter"
+source = { book = "sr5", page = 446 }
+
+[function-laser-mic]
+name = "Laser microphone"
+source = { book = "sr5", page = 446 }
+
+[function-laser-range-finder]
+name = "Laser range finder"
+source = { book = "sr5", page = 446 }
+
+[function-mad-scanner]
+name = "MAD scanner"
+source = { book = "sr5", page = 446 }
+
+[function-motion-sensor]
+name = "Motion sensor"
+source = { book = "sr5", page = 446 }
+
+[function-olfactory-scanner]
+name = "Olfactory scanner"
+source = { book = "sr5", page = 446 }
+
+[function-omnidirectional-mic]
+name = "Omni-directional microphone"
+source = { book = "sr5", page = 446 }
+
+[function-radio-signal-scanner]
+name = "Radio signal scanner"
+source = { book = "sr5", page = 446 }
+
+[function-ultrasound]
+name = "Ultrasound"
+source = { book = "sr5", page = 446 }

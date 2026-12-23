@@ -290,6 +290,14 @@ source = { book = "ck", page = 42 }
 name = "Alle Handlungen, während man als Lebender Fokus einen Zauber aufrechterhält (Kraftstufe höchstens Magie)"
 source = { book = "sg-de", page = 202 }
 
+[locating-a-sound]
+name = "Die Quelle eines Geräuschs finden"
+source = { book = "sr5-de", page = 449 }
+
+[locating-a-sound-wifi]
+name = "Die Quelle eines Geräuschs finden, WiFi an"
+source = { book = "sr5-de", page = 449 }
+
 [losing-a-battle]
 name = "Eine Auseinandersetzung droht verloren zu gehen; sonst mit allen Mitteln siegen, auch auf Kosten des Teams"
 source = { book = "vk", page = 96 }
@@ -309,6 +317,22 @@ source = { book = "vk", page = 72 }
 [missed-the-reaction]
 name = "Proben mit Magie bis zum nächsten Sonnenauf- oder -untergang, wenn man die Wirkung eines Streichs oder einer Reizung nicht sieht"
 source = { book = "hz", page = 131 }
+
+[noticing-by-hearing]
+name = "Wahrnehmung zum Hören"
+source = { book = "sr5-de", page = 449 }
+
+[noticing-by-hearing-wifi]
+name = "Wahrnehmung zum Hören, WiFi an"
+source = { book = "sr5-de", page = 449 }
+
+[noticing-by-sight]
+name = "Visuelle Wahrnehmung"
+source = { book = "sr5-de", page = 448 }
+
+[noticing-by-sight-wifi]
+name = "Visuelle Wahrnehmung, WiFi an"
+source = { book = "sr5-de", page = 448 }
 
 [obeying-against-own-wishes]
 name = "Einer direkten Anweisung folgen, die nicht den eigenen momentanen Wünschen entspricht"

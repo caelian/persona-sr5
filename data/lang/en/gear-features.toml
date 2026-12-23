@@ -98,6 +98,18 @@ source = { book = "sr5", page = 409 }
 name = "Immunity to inhalation toxins"
 source = { book = "sr5", page = 409 }
 
+[optical-rope]
+name = "Fiber-optic cable with myomeric rope"
+source = { book = "sr5", page = 444 }
+
+[sound-recognition]
+name = "Speech, word and sound pattern recognition"
+source = { book = "sr5", page = 445 }
+
+[sensor-perception]
+name = "Perception with Electronic Warfare instead, limit = Rating"
+source = { book = "sr5", page = 445 }
+
 [spare-parts]
 name = "Standard spare parts"
 source = { book = "sr5", page = 443 }

@@ -1,6 +1,6 @@
 use super::*;
 
-const CATEGORIES: [(GearCategory, &str); 14] = [
+const CATEGORIES: [(GearCategory, &str); 17] = [
     (GearCategory::Clothing, "Clothing"),
     (GearCategory::Armor, "Armor"),
     (GearCategory::HelmetsAndShields, "Helmets and shields"),
@@ -11,6 +11,9 @@ const CATEGORIES: [(GearCategory, &str); 14] = [
     (GearCategory::Accessories, "Accessories"),
     (GearCategory::RfidTags, "RFID tags"),
     (GearCategory::Communications, "Communications"),
+    (GearCategory::Optics, "Optics"),
+    (GearCategory::Audio, "Audio"),
+    (GearCategory::Sensors, "Sensors"),
     (GearCategory::Programs, "Programs"),
     (GearCategory::Software, "Software"),
     (GearCategory::Identification, "Identification"),
@@ -46,7 +49,10 @@ impl GearArea {
             | GearCategory::RiggerConsoles
             | GearCategory::Accessories
             | GearCategory::RfidTags
-            | GearCategory::Communications => GearArea::Electronics,
+            | GearCategory::Communications
+            | GearCategory::Optics
+            | GearCategory::Audio
+            | GearCategory::Sensors => GearArea::Electronics,
             GearCategory::Programs | GearCategory::Software => GearArea::Software,
             GearCategory::Identification | GearCategory::Tools => GearArea::General,
         }
@@ -131,7 +137,7 @@ pub(super) fn gear(
         }
         let mut head = head_row(cx).mt_2().gap_2().child(title);
         // Titled once, above the first of the lists.
-        if empty && area == GearArea::Armor {
+        if empty && has_worn(rules, character, area) {
             let worn = cell(WORN).flex_none().text_center().child("Worn");
             let rest = [PRICE, REMOVE].map(|width| cell(width).flex_none());
             head = head.child(div().flex_1()).child(worn).children(rest);
@@ -153,6 +159,13 @@ pub(super) fn gear(
         .child(gauge.w(px(300.0)))
         .child(div().h_flex().child(switch))
         .child(list)
+}
+
+/// Whether the area has something to put on, and so a column for it.
+fn has_worn(rules: &Rules, character: &Character, area: GearArea) -> bool {
+    let picks = character.gear.iter();
+    let mut here = picks.filter(|p| GearArea::lists(rules, p) == area);
+    here.any(|p| p.gear(rules).is_some_and(Gear::wearable))
 }
 
 /// "Armor 19 worn: 15 + 4 of 9, Strength 4", and the penalty for more than that.
@@ -184,7 +197,10 @@ fn rows(rules: &Rules, character: &Character, place: Place, cx: &mut Context<Per
     let indent = |depth: usize| px(24.0 * depth as f32);
     let depth = place.len();
     let mut rows = vec![row(rules, character, pick, &place, cx).pl(indent(depth - 1))];
-    rows.extend(included_rows(rules, pick, cx).map(|r| r.pl(indent(depth))));
+    let below = effects_row(rules, pick, cx)
+        .into_iter()
+        .chain(included_rows(rules, pick, cx));
+    rows.extend(below.map(|r| r.pl(indent(depth))));
     for part in 0..pick.with.len() {
         rows.extend(self::rows(rules, character, inside(&place, part), cx));
     }
@@ -236,8 +252,13 @@ fn row(
     }
     let capacity = gear.and_then(|g| g.capacity_at(pick.rating));
     let capacity = capacity.map(|c| capacity_gauge(pick.capacity_used(rules), c, cx));
-    let gauge = capacity
-        .map(|gauge| with_tooltip(format!("{id}-capacity"), "Capacity used by parts", gauge));
+    let sensor = gear.is_some_and(Gear::is_sensor);
+    let used_by = if sensor {
+        "Functions"
+    } else {
+        "Capacity used by parts"
+    };
+    let gauge = capacity.map(|gauge| with_tooltip(format!("{id}-capacity"), used_by, gauge));
     let mut row = ruled_row(cx)
         .gap_2()
         .child(div().min_w_0().child(gear_label(rules, pick)))
@@ -263,7 +284,7 @@ fn row(
     }
     if let Some(gear) = gear {
         row = row.children(add_part(rules, gear, pick, at(), cx));
-        if let Some([min, max]) = gear.ratings {
+        if let Some([min, max]) = gear.ratings.filter(|_| !gear.host_rated) {
             let place = at();
             let set = move |rules: &Rules, c: &mut Character, n| {
                 edit_at(c, &place, |p| set_rating(rules, p, n));
@@ -273,12 +294,20 @@ fn row(
                 let more = gear
                     .slots_at(Some(n))
                     .saturating_sub(gear.slots_at(pick.rating));
-                host.and_then(|h| room(rules, h))
-                    .is_none_or(|room| more <= room)
+                let taken = host.and_then(|h| h.gear(rules));
+                let taken = taken.is_none_or(|h| h.takes_rating(gear, Some(n)));
+                let room = host.and_then(|h| room(rules, h));
+                taken && room.is_none_or(|room| more <= room)
             };
             let max = (min..=max).rev().find(fitting).unwrap_or(max);
             let rating = pick.rating.unwrap_or(0);
-            row = row.child(note("Rating".into(), cx));
+            // The books sell such devices by their Capacity.
+            let by_capacity = matches!(
+                gear.capacity,
+                Some(persona_sr5_core::rules::Formula::PerRating { .. })
+            );
+            let title = if by_capacity { "Capacity" } else { "Rating" };
+            row = row.child(note(title.into(), cx));
             let steps = stepper(format!("{id}-rating"), rating, min..=max, cx, set);
             row = row.child(steps);
         }
@@ -301,7 +330,8 @@ fn row(
         row = row.child(steps);
     }
     // A column of its own, so that it stays in place beside a Rating or without one.
-    if GearArea::lists(rules, &character.gear[place[0]]) == GearArea::Armor {
+    let area = GearArea::lists(rules, &character.gear[place[0]]);
+    if has_worn(rules, character, area) {
         let worn = gear.filter(|g| g.wearable()).map(|_| {
             let place = at();
             let on = checkbox(format!("{id}-worn"), !pick.stowed, cx, move |_, c, on| {
@@ -366,6 +396,34 @@ fn set_price(rules: &Rules, c: &mut Character, place: &Place, price: u32) {
     });
 }
 
+/// "+2 limit Noticing by sight · +2 Noticing by sight, WiFi on": what the item does at
+/// its Rating; `None` when it changes no test.
+fn effects_row(rules: &Rules, pick: &GearPick, cx: &App) -> Option<Div> {
+    let parts = &BTreeMap::new();
+    let effects = pick.gear(rules)?.effects.iter();
+    let texts = effects.filter_map(|effect| {
+        let (Effect::Dice { by, when, .. } | Effect::Limit { by, when, .. }) = effect else {
+            return None;
+        };
+        let (condition, by) = (when.as_deref()?, by.at(pick.rating, parts));
+        Some(match effect {
+            Effect::Limit { .. } => {
+                let condition = display_name(rules, "conditions", condition);
+                format!("{by:+} limit {condition}")
+            }
+            _ => dice_text(rules, condition, by),
+        })
+    });
+    let text = texts.collect::<Vec<_>>().join(" · ");
+    (!text.is_empty()).then(|| note_row(text, cx))
+}
+
+/// A muted line about the item above it.
+fn note_row(text: String, cx: &App) -> Div {
+    let text = note(text, cx);
+    ruled_row(cx).py_2().child(text.flex_1().min_w_0())
+}
+
 /// What is built into the item, first what is sold by itself too; it can't be removed and costs nothing.
 fn included_rows(rules: &Rules, pick: &GearPick, cx: &App) -> impl Iterator<Item = Div> {
     let gear = pick.gear(rules);
@@ -381,10 +439,7 @@ fn included_rows(rules: &Rules, pick: &GearPick, cx: &App) -> impl Iterator<Item
         .iter()
         .map(|id| display_name(rules, "gear-features", id));
     let features = features.collect::<Vec<_>>().join(" · ");
-    let line = (!features.is_empty()).then(|| {
-        let text = note(format!("Built in: {features}"), cx);
-        ruled_row(cx).py_2().child(text.flex_1().min_w_0())
-    });
+    let line = (!features.is_empty()).then(|| note_row(format!("Built in: {features}"), cx));
     rows.chain(line)
 }
 
@@ -443,9 +498,10 @@ fn new_pick(gear: &Gear) -> GearPick {
     }
 }
 
-/// Whether the part is worth its host's Rating: a weak licence gives a good fake SIN away.
+/// Whether the part has its host's Rating, or is worth it: a weak licence gives a good
+/// fake SIN away.
 fn shares_rating(part: &Gear) -> bool {
-    part.ratings.is_some() && matches!(part.fits, Some(Fits::Item(_)))
+    part.host_rated || part.ratings.is_some() && matches!(part.fits, Some(Fits::Item(_)))
 }
 
 /// One of the part for `host`, at the host's Rating where the two belong together.
@@ -601,8 +657,11 @@ fn add_part(
         .gear
         .iter()
         .filter(|g| g.goes_into(host) && !built_in(&g.id))
-        // Only what names something is of use twice.
-        .filter(|g| g.choice.is_some() || pick.with.iter().all(|p| p.id != g.id))
+        // Only what names something, or has functions of its own, is of use twice.
+        .filter(|g| {
+            let again = g.choice.is_some() || g.is_sensor();
+            again || pick.with.iter().all(|p| p.id != g.id)
+        })
         .map(|gear| {
             let part = new_part(gear, pick);
             let price = if shares_rating(gear) {
@@ -610,7 +669,10 @@ fn add_part(
             } else {
                 lowest_price(rules, gear)
             };
-            let mut label = format!("{} ({price})", display_name(rules, "gear", &gear.id));
+            let mut label = display_name(rules, "gear", &gear.id);
+            if part.cost(rules) > 0 {
+                label += &format!(" ({price})");
+            }
             let slots = gear.slots_at(part.rating);
             if room.is_some_and(|room| slots > room) {
                 return Node::Disabled(format!("{label}, needs {slots} Capacity"));
@@ -692,7 +754,7 @@ mod tests {
         c.gear_karma = 1;
         let offers = GearArea::ALL.map(|area| offers(&rules, &c, area, 2000));
         let [electronics, software, armor, general] = offers.each_ref().map(Vec::len);
-        assert_eq!((electronics, software, armor, general), (49, 31, 16, 9));
+        assert_eq!((electronics, software, armor, general), (68, 31, 16, 9));
         let offers = offers.concat();
         let offer = |label: &str| offers.iter().find(|o| o.label == label).unwrap();
         let link = offer("Renraku Sensei");
@@ -737,6 +799,21 @@ mod tests {
         assert_eq!(ratings(&sin), [Some(4), Some(4), Some(1)]);
         set_rating(&rules, &mut sin, 3);
         assert_eq!(ratings(&sin), [Some(3), Some(3), Some(1)]);
+    }
+
+    #[test]
+    fn sensor_functions_keep_to_the_rating_of_their_sensor() {
+        let (rules, _) = rules_and_human();
+        let function = |id: &str| rules.gear.iter().find(|g| g.id == id).unwrap();
+        let mut sensor = pick(&rules, "single-sensor");
+        sensor.with = vec![new_part(function("function-camera"), &sensor)];
+        assert_eq!(sensor.with[0].rating, Some(2));
+        set_rating(&rules, &mut sensor, 4);
+        assert_eq!(sensor.with[0].rating, Some(4));
+        assert_eq!(
+            new_part(function("function-ultrasound"), &sensor).rating,
+            None
+        );
     }
 
     #[test]

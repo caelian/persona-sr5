@@ -290,6 +290,14 @@ source = { book = "hs", page = 41 }
 name = "All actions while sustaining a spell as a Living Focus (Force up to Magic)"
 source = { book = "ssp", page = 24 }
 
+[locating-a-sound]
+name = "Finding the source of a sound"
+source = { book = "sr5", page = 445 }
+
+[locating-a-sound-wifi]
+name = "Finding the source of a sound, WiFi on"
+source = { book = "sr5", page = 445 }
+
 [losing-a-battle]
 name = "About to lose a battle; on a failure win by all means, at the team's cost too"
 source = { book = "fa", page = 97 }
@@ -309,6 +317,22 @@ source = { book = "fa", page = 74 }
 [missed-the-reaction]
 name = "Magic tests until the next sunrise or sunset after missing how a prank or taunt went down"
 source = { book = "ht", page = 137 }
+
+[noticing-by-hearing]
+name = "Noticing by hearing"
+source = { book = "sr5", page = 445 }
+
+[noticing-by-hearing-wifi]
+name = "Noticing by hearing, WiFi on"
+source = { book = "sr5", page = 445 }
+
+[noticing-by-sight]
+name = "Noticing by sight"
+source = { book = "sr5", page = 444 }
+
+[noticing-by-sight-wifi]
+name = "Noticing by sight, WiFi on"
+source = { book = "sr5", page = 444 }
 
 [obeying-against-own-wishes]
 name = "Following a direct order that isn't your own momentary wish"

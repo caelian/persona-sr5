@@ -76,4 +76,13 @@ id = "toxin-seal"
 id = "breathing-air"
 
 [[gear-feature]]
+id = "optical-rope"
+
+[[gear-feature]]
+id = "sound-recognition"
+
+[[gear-feature]]
+id = "sensor-perception"
+
+[[gear-feature]]
 id = "spare-parts"

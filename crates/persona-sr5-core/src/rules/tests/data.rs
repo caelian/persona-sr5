@@ -244,6 +244,8 @@ fn gear_problems() {
     error("cost = 1\nratings = [3, 2]", "`ratings` go up");
     error("cost = [1, 2]\nratings = [1, 3]", "one value per rating");
     error("cost = 1\nrated-device = true", "`rated-device` needs");
+    error("cost = 1\nhost-rated = true", "`host-rated` needs");
+    error("cost = 1\nsensor-max = 2", "`sensor-max` goes with");
     error("cost = 1\npack = 0", "`pack` is at least 1");
     error("cost = 1\nadds-avail = true", "goes with `fits`");
     error("cost = 1\nsuggestions = [\"a\"]", "need a `detail` choice");
@@ -253,6 +255,10 @@ fn gear_problems() {
     error(
         "cost = 1\ncapacity = { per-rating = 1 }",
         "`capacity` by rating",
+    );
+    error(
+        "cost = 1\nworn = true\nfits = { kind = \"vision\" }",
+        "`worn` is for",
     );
     error("cost = 9\nmax-cost = 9", "above a flat `cost`");
     error("cost = 1\nneeds = \"trodes\"", "go with `fits`");

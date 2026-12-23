@@ -276,9 +276,7 @@ pub(super) fn counted(count: u16, noun: &str) -> String {
 /// The derived values and test pools of the character, or of its dracoform.
 pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
     let d = character.derived(rules);
-    let on_condition = |(condition, dice): &(String, i32)| {
-        format!("{dice:+} {}", display_name(rules, "conditions", condition))
-    };
+    let on_condition = |(condition, dice): &(String, i32)| dice_text(rules, condition, *dice);
     let test = |t| {
         let pool = character.test_pool(rules, t);
         let mut parts = vec![(pool.base + pool.modifier).to_string()];
@@ -382,6 +380,11 @@ pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
                         .map(|(label, value)| line(label.into(), value, false, cx)),
                 )
         }))
+}
+
+/// "+2 Resisting Fire damage".
+pub(super) fn dice_text(rules: &Rules, condition: &str, dice: i32) -> String {
+    format!("{dice:+} {}", display_name(rules, "conditions", condition))
 }
 
 fn method_name(method: CreationMethod) -> &'static str {

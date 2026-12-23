@@ -42,6 +42,12 @@ pub enum Effect {
         by: Amount,
         when: Option<String>,
     },
+    /// Added to the limit of the pool's tests alone.
+    Limit {
+        pool: PoolTarget,
+        by: Amount,
+        when: Option<String>,
+    },
     /// Dice the opposing pool gets against the character's test.
     Opposed {
         pool: PoolTarget,
@@ -311,6 +317,7 @@ pub fn chooses_spirit(effects: &[Effect]) -> bool {
         }
         | Effect::Threshold { pool, .. }
         | Effect::Glitch { pool, .. }
+        | Effect::Limit { pool, .. }
         | Effect::Opposed { pool, .. } => matches!(
             pool,
             PoolTarget::Spirit {
@@ -333,7 +340,9 @@ pub fn chooses_skill(effects: &[Effect]) -> bool {
             pool: Some(PoolTarget::Skill(SkillRef::Chosen)),
             ..
         } => true,
-        Effect::Threshold { pool, .. } | Effect::Glitch { pool, .. } => {
+        Effect::Threshold { pool, .. }
+        | Effect::Glitch { pool, .. }
+        | Effect::Limit { pool, .. } => {
             matches!(pool, PoolTarget::Skill(SkillRef::Chosen))
         }
         Effect::Choose { then, .. } => chooses_skill(then),

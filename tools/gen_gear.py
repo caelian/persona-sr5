@@ -1,8 +1,8 @@
 # Generates data/gear.toml, data/gear-features.toml and their en/de text files.
 # Usage: python -I tools/gen_gear.py .
-# Pages: Core p.243-246, p.267, p.436-443, p.448-449 / GRW p.241-243, p.439-447, p.453. The errata to the GRW
+# Pages: Core p.243-246, p.267, p.436-446, p.448-449 / GRW p.241-243, p.439-450, p.453. The errata to the GRW
 # change none of these values. Deck attribute arrays and programs, console Data Processing /
-# Firewall and credstick maximums wait here for the play sheet.
+# Firewall, credstick maximums and sensor ranges wait here for the play sheet.
 # EN/DE differences (DE wins): hacking programs EN 4R in the table on p.246, 6R on p.442;
 # chameleon suit EN 10R, 1,700; chemical seal EN 6,000; chemical protection EN table on
 # p.409 against contact only, but its text and GRW p.410 against inhalation too.
@@ -54,6 +54,13 @@ OTHER = [
     ("toxin-seal", ("Immunity to contact and inhalation toxins", 409),
      ("Immunität gegen Kontakt- und Inhalations-Toxine", 410)),
     ("breathing-air", ("Immunity to inhalation toxins", 409), ("Immunität gegen Inhalations-Toxine", 410)),
+    ("optical-rope", ("Fiber-optic cable with myomeric rope", 444),
+     ("Glasfaserkabel mit myomerischem Seil", 448)),
+    ("sound-recognition", ("Speech, word and sound pattern recognition", 445),
+     ("Sprach-, Wort- und Geräuschmustererkennung", 449)),
+    # GRW p.449 leaves out the limit, but its Sensor tests have it too (GRW p.186).
+    ("sensor-perception", ("Perception with Electronic Warfare instead, limit = Rating", 445),
+     ("Wahrnehmung stattdessen mit Elektronischer Kriegsführung, Limit = Stufe", 449)),
     ("spare-parts", ("Standard spare parts", 443), ("Standard-Ersatzteile", 447)),
 ]
 FEATURES = COMMLINK + DECK + OTHER
@@ -308,7 +315,7 @@ for id, en, de, rating, avail, legality, cost, built_in in [
     takes = MODS.replace("]", ', "electrochromic"]') if id == "armor-clothing" else MODS
     g(id, (en, 436), (de, 440), "armor", cost, avail, legality,
       extra=[*body_armor(rating), takes] + ([feature(*built_in)] if built_in else []))
-HEADGEAR = ["capacity = 6", 'takes = ["headgear"]']
+HEADGEAR = ["capacity = 6", 'takes = ["headgear", "vision", "audio", "spatial-recognizer"]']
 FULL_BODY = fits_item("full-body-armor")
 g("full-helmet", ("Full helmet", 436), ("Vollhelm", 440), "armor", 500,
   extra=["armor-bonus = 3", *HEADGEAR, FULL_BODY])
@@ -352,16 +359,120 @@ g("hazmat-suit", ("Hazmat suit", 449), ("Hazmat-Anzug", 453), "protective-gear",
 g("respirator", ("Respirator", 449), ("Atemschutzmaske", 453), "protective-gear", per(50),
   extra=[RATED, resists("resisting-inhalation-toxins", TOXINS)])
 
-assert len({x[0] for x in G}) == len(G) == 120, len(G)
+# Core p.443-446 / GRW p.447-450. The Rating of these devices is their Capacity.
+def device(top, *kinds):
+    """A device of Capacity 1 to `top`, which takes sensors like all audio and visual ones."""
+    return [f"ratings = [1, {top}]", "capacity = { per-rating = 1 }", *holds(2, *kinds)]
 
-HEAD = """# Gear (Core p.243-246, p.267, p.436-443, p.448-449 / GRW p.241-243, p.439-447, p.453).
+def holds(sensor_max, *kinds):
+    return [f"takes = [{', '.join(q(k) for k in (*kinds, 'sensor'))}]", f"sensor-max = {sensor_max}"]
+
+def perceives(when, by):
+    """Adds to the limit, and with WiFi the same to the dice."""
+    bonus = lambda kind, when: f"{{ {kind} = {{ pool = {{ skill = \"perception\" }}, by = {by}, when = {q(when)} }} }}"
+    return f"effects = [{bonus('limit', when)}, {bonus('dice', when + '-wifi')}]"
+
+WORN = "worn = true"
+BY_RATING = "{ per-level = 1 }"
+VISION, AUDIO = ["vision"], ["audio", "spatial-recognizer"]
+MAGNIFICATION = 'includes = ["vision-magnification"]'
+ROPE = feature("optical-rope")
+for id, en, de, avail, legality, cost, extra in [
+    ("binoculars", "Binoculars", "Fernglas", 0, None, per(50), [*device(3, *VISION), MAGNIFICATION]),
+    ("optical-binoculars", "Binoculars, optical", "Fernglas, optisch", 0, None, 50, [MAGNIFICATION]),
+    ("camera", "Camera", "Kamera", 0, None, per(100), device(6, *VISION, *AUDIO)),
+    ("micro-camera", "Micro-camera", "Mikrokamera", 0, None, 100, ["capacity = 1", *holds(2, *VISION, *AUDIO)]),
+    ("contacts", "Contacts", "Kontaktlinsen", 6, None, per(200), [WORN, *device(3, *VISION)]),
+    ("glasses", "Glasses", "Brille", 0, None, per(100), [WORN, *device(4, *VISION)]),
+    ("goggles", "Goggles", "Sichtgerät", 0, None, per(50), [WORN, *device(6, *VISION)]),
+    ("monocle", "Monocle", "Monokel", 0, None, per(120), [WORN, *device(4, *VISION)]),
+    # Core p.432 / GRW p.434 for what is built in.
+    ("imaging-scope", "Imaging scope", "Zielfernrohr", 2, None, 300,
+     ["capacity = 3", *holds(2, *VISION), 'includes = ["micro-camera", "vision-magnification"]']),
+    # Optical devices take no enhancements.
+    ("endoscope", "Endoscope", "Endoskop", 8, None, 250, [ROPE]),
+    ("mage-sight-goggles", "Mage sight goggles", "Mage-Sight-Brille", 12, R, 3000, [ROPE]),
+    ("periscope", "Periscope", "Periskop", 3, None, 50, []),
+]:
+    g(id, (en, 444), (de, 448), "optics", cost, avail, legality, extra=extra)
+RATED_3 = "ratings = [1, 3]"
+for id, en, de, avail, legality, cost, extra in [
+    ("low-light-vision", "Low-light vision", "Restlichtverstärkung", 4, None, 500, ["slots = 1"]),
+    ("flare-compensation", "Flare compensation", "Blitzkompensation", 1, None, 250, ["slots = 1"]),
+    ("image-link", "Image link", "Bildverbindung", 0, None, 25, ["slots = 1"]),
+    ("smartlink", "Smartlink", "Smartlink", 4, R, 2000, ["slots = 1"]),
+    ("thermographic-vision", "Thermographic vision", "Infrarotsicht", 6, None, 500, ["slots = 1"]),
+    ("vision-enhancement", "Vision enhancement", "Sichtverbesserung", per(2), None, per(500),
+     [RATED_3, SLOTS, perceives("noticing-by-sight", BY_RATING)]),
+    ("vision-magnification", "Vision magnification", "Sichtvergrößerung", 2, None, 250, ["slots = 1"]),
+]:
+    g(id, (en, 444), (de, 448), "optics", cost, avail, legality, extra=[*extra, fits("vision"), ADDS])
+
+for id, en, de, avail, legality, cost, extra in [
+    ("directional-mic", "Directional mic", "Richtmikrofon", 4, None, per(50), device(6, *AUDIO)),
+    ("ear-buds", "Ear buds", "Ohrstöpsel", 0, None, per(50), [WORN, *device(3, *AUDIO)]),
+    ("headphones", "Headphones", "Kopfhörer", 0, None, per(50), [WORN, *device(6, *AUDIO)]),
+    # No spatial recognizer.
+    ("laser-mic", "Laser mic", "Lasermikrofon", 6, R, per(100), device(6, "audio")),
+    ("omnidirectional-mic", "Omni-directional mic", "Mikrofon", 0, None, per(50), device(6, *AUDIO)),
+    ("audio-enhancement", "Audio enhancement", "Audioverbesserung", per(2), None, per(500),
+     [RATED_3, SLOTS, fits("audio"), ADDS, perceives("noticing-by-hearing", BY_RATING)]),
+    ("select-sound-filter", "Select sound filter", "Selektiver Geräuschfilter", per(3), None, per(250),
+     [RATED_3, SLOTS, fits("audio"), ADDS, feature("sound-recognition")]),
+    ("spatial-recognizer", "Spatial recognizer", "Richtungsdetektor", 4, None, 1000,
+     ["slots = 2", fits("spatial-recognizer"), ADDS, perceives("locating-a-sound", 2)]),
+]:
+    g(id, (en, 445), (de, 449), "audio", cost, avail, legality, extra=extra)
+
+for id, en, de, top, sensor_max, cost in [
+    ("handheld-housing", "Handheld housing", "Tragbares Gehäuse", 3, 3, 100),
+    ("wall-mounted-housing", "Wall-mounted housing", "Wandmontiertes Gehäuse", 6, 4, 250),
+]:
+    g(id, (en, 446), (de, 450), "sensors", per(cost),
+      extra=[f"ratings = [1, {top}]", "capacity = { per-rating = 1 }", *holds(sensor_max)])
+SENSOR_RATED = "ratings = [2, 8]"
+for id, en, de, functions, slots, avail, cost in [
+    ("sensor-array", "Sensor array", "Sensorarray", 8, 6, 7, 1000),
+    ("single-sensor", "Single sensor", "Einzelsensor", 1, 1, 5, 100),
+]:
+    g(id, (en, 446), (de, 450), "sensors", per(cost), avail,
+      extra=[SENSOR_RATED, f"capacity = {functions}", 'takes = ["sensor-function"]', f"slots = {slots}",
+             fits("sensor")] + ([feature("sensor-perception")] if id == "sensor-array" else []))
+# (id, en, de, maximum range in meters, enhancements). A function that is a device
+# too has the sensor's Rating as its Capacity (Core p.446, GRW p.450).
+for id, en, de, reach, kinds in [
+    ("atmosphere-sensor", "Atmosphere sensor", "Atmosphärensensor", None, []),
+    ("camera", "Camera", "Kamera", None, [*VISION, *AUDIO]),
+    ("cyberware-scanner", "Cyberware scanner", "Cyberwarescanner", 15, []),
+    ("directional-mic", "Directional microphone", "Richtmikrofon", None, AUDIO),
+    ("geiger-counter", "Geiger counter", "Geigerzähler", None, []),
+    ("laser-mic", "Laser microphone", "Lasermikrofon", 100, ["audio"]),
+    ("laser-range-finder", "Laser range finder", "Laser-Entfernungsmesser", 1000, []),
+    ("mad-scanner", "MAD scanner", "MAD-Scanner", 5, []),
+    ("motion-sensor", "Motion sensor", "Bewegungsmelder", 25, []),
+    ("olfactory-scanner", "Olfactory scanner", "Geruchsscanner", None, []),
+    ("omnidirectional-mic", "Omni-directional microphone", "Mikrofon", None, AUDIO),
+    ("radio-signal-scanner", "Radio signal scanner", "Radiosignalscanner", 20, []),
+    ("ultrasound", "Ultrasound", "Ultraschall", 50, []),
+]:
+    rated = [SENSOR_RATED, "host-rated = true", "capacity = { per-rating = 1 }",
+             f"takes = [{', '.join(q(k) for k in kinds)}]"]
+    g("function-" + id, (en, 446), (de, 450), "sensors", 0,
+      extra=[*(rated if kinds else []), "slots = 1", fits("sensor-function")])
+
+assert len({x[0] for x in G}) == len(G) == 164, len(G)
+
+HEAD = """# Gear (Core p.243-246, p.267, p.436-446, p.448-449 / GRW p.241-243, p.439-450, p.453).
 # `cost` (nuyen) and `avail`: a number, `{ base, per-rating }`, or one value per rating.
 # `rated-device`: the item's Rating is its Device Rating. `adds-avail`: the availability
 # adds to that of the item it goes into. `pack`: how many the price buys. `includes`: what
 # is built in, at no extra price or availability; `features`: built in and not sold by itself.
 # `suggestions`: usual details, any other is allowed too. `takes`: the kinds of parts that
 # go in, up to `capacity`; a part uses `slots` of it. `armor`: only the highest worn counts,
-# `armor-bonus` adds to it. `effects`: while worn, `per-level` goes by the Rating."""
+# `armor-bonus` adds to it. `effects`: while worn, `per-level` goes by the Rating.
+# `worn`: put on and taken off for what its parts do.
+# `sensor-max`: the highest Rating of a sensor in it. `host-rated`: always at the Rating of
+# what it goes into."""
 write("data/gear.toml", "\n\n".join([HEAD] + [x[3] for x in G]) + "\n")
 write("data/lang/en/gear.toml", texts(G, 1, "sr5", {"fake-license": LICENSES}))
 write("data/lang/de/gear.toml", texts(G, 2, "sr5-de", {"fake-license": LICENSES}))

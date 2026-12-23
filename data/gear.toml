@@ -1,4 +1,4 @@
-# Gear (Core p.243-246, p.267, p.436-443, p.448-449 / GRW p.241-243, p.439-447, p.453).
+# Gear (Core p.243-246, p.267, p.436-446, p.448-449 / GRW p.241-243, p.439-450, p.453).
 # `cost` (nuyen) and `avail`: a number, `{ base, per-rating }`, or one value per rating.
 # `rated-device`: the item's Rating is its Device Rating. `adds-avail`: the availability
 # adds to that of the item it goes into. `pack`: how many the price buys. `includes`: what
@@ -6,6 +6,9 @@
 # `suggestions`: usual details, any other is allowed too. `takes`: the kinds of parts that
 # go in, up to `capacity`; a part uses `slots` of it. `armor`: only the highest worn counts,
 # `armor-bonus` adds to it. `effects`: while worn, `per-level` goes by the Rating.
+# `worn`: put on and taken off for what its parts do.
+# `sensor-max`: the highest Rating of a sensor in it. `host-rated`: always at the Rating of
+# what it goes into.
 
 [[gear]]
 id = "meta-link"
@@ -835,7 +838,7 @@ id = "full-helmet"
 category = "armor"
 armor-bonus = 3
 capacity = 6
-takes = ["headgear"]
+takes = ["headgear", "vision", "audio", "spatial-recognizer"]
 fits = { item = "full-body-armor" }
 cost = 500
 
@@ -921,7 +924,7 @@ id = "helmet"
 category = "helmets-and-shields"
 armor-bonus = 2
 capacity = 6
-takes = ["headgear"]
+takes = ["headgear", "vision", "audio", "spatial-recognizer"]
 cost = 100
 avail = 2
 
@@ -972,3 +975,403 @@ category = "protective-gear"
 ratings = [1, 6]
 effects = [{ dice = { pool = { test = "toxin-resistance" }, by = { per-level = 1 }, when = "resisting-inhalation-toxins" } }]
 cost = { per-rating = 50 }
+
+[[gear]]
+id = "binoculars"
+category = "optics"
+ratings = [1, 3]
+capacity = { per-rating = 1 }
+takes = ["vision", "sensor"]
+sensor-max = 2
+includes = ["vision-magnification"]
+cost = { per-rating = 50 }
+
+[[gear]]
+id = "optical-binoculars"
+category = "optics"
+includes = ["vision-magnification"]
+cost = 50
+
+[[gear]]
+id = "camera"
+category = "optics"
+ratings = [1, 6]
+capacity = { per-rating = 1 }
+takes = ["vision", "audio", "spatial-recognizer", "sensor"]
+sensor-max = 2
+cost = { per-rating = 100 }
+
+[[gear]]
+id = "micro-camera"
+category = "optics"
+capacity = 1
+takes = ["vision", "audio", "spatial-recognizer", "sensor"]
+sensor-max = 2
+cost = 100
+
+[[gear]]
+id = "contacts"
+category = "optics"
+worn = true
+ratings = [1, 3]
+capacity = { per-rating = 1 }
+takes = ["vision", "sensor"]
+sensor-max = 2
+cost = { per-rating = 200 }
+avail = 6
+
+[[gear]]
+id = "glasses"
+category = "optics"
+worn = true
+ratings = [1, 4]
+capacity = { per-rating = 1 }
+takes = ["vision", "sensor"]
+sensor-max = 2
+cost = { per-rating = 100 }
+
+[[gear]]
+id = "goggles"
+category = "optics"
+worn = true
+ratings = [1, 6]
+capacity = { per-rating = 1 }
+takes = ["vision", "sensor"]
+sensor-max = 2
+cost = { per-rating = 50 }
+
+[[gear]]
+id = "monocle"
+category = "optics"
+worn = true
+ratings = [1, 4]
+capacity = { per-rating = 1 }
+takes = ["vision", "sensor"]
+sensor-max = 2
+cost = { per-rating = 120 }
+
+[[gear]]
+id = "imaging-scope"
+category = "optics"
+capacity = 3
+takes = ["vision", "sensor"]
+sensor-max = 2
+includes = ["micro-camera", "vision-magnification"]
+cost = 300
+avail = 2
+
+[[gear]]
+id = "endoscope"
+category = "optics"
+features = ["optical-rope"]
+cost = 250
+avail = 8
+
+[[gear]]
+id = "mage-sight-goggles"
+category = "optics"
+features = ["optical-rope"]
+cost = 3000
+avail = 12
+legality = "restricted"
+
+[[gear]]
+id = "periscope"
+category = "optics"
+cost = 50
+avail = 3
+
+[[gear]]
+id = "low-light-vision"
+category = "optics"
+slots = 1
+fits = { kind = "vision" }
+adds-avail = true
+cost = 500
+avail = 4
+
+[[gear]]
+id = "flare-compensation"
+category = "optics"
+slots = 1
+fits = { kind = "vision" }
+adds-avail = true
+cost = 250
+avail = 1
+
+[[gear]]
+id = "image-link"
+category = "optics"
+slots = 1
+fits = { kind = "vision" }
+adds-avail = true
+cost = 25
+
+[[gear]]
+id = "smartlink"
+category = "optics"
+slots = 1
+fits = { kind = "vision" }
+adds-avail = true
+cost = 2000
+avail = 4
+legality = "restricted"
+
+[[gear]]
+id = "thermographic-vision"
+category = "optics"
+slots = 1
+fits = { kind = "vision" }
+adds-avail = true
+cost = 500
+avail = 6
+
+[[gear]]
+id = "vision-enhancement"
+category = "optics"
+ratings = [1, 3]
+slots = { per-rating = 1 }
+effects = [{ limit = { pool = { skill = "perception" }, by = { per-level = 1 }, when = "noticing-by-sight" } }, { dice = { pool = { skill = "perception" }, by = { per-level = 1 }, when = "noticing-by-sight-wifi" } }]
+fits = { kind = "vision" }
+adds-avail = true
+cost = { per-rating = 500 }
+avail = { per-rating = 2 }
+
+[[gear]]
+id = "vision-magnification"
+category = "optics"
+slots = 1
+fits = { kind = "vision" }
+adds-avail = true
+cost = 250
+avail = 2
+
+[[gear]]
+id = "directional-mic"
+category = "audio"
+ratings = [1, 6]
+capacity = { per-rating = 1 }
+takes = ["audio", "spatial-recognizer", "sensor"]
+sensor-max = 2
+cost = { per-rating = 50 }
+avail = 4
+
+[[gear]]
+id = "ear-buds"
+category = "audio"
+worn = true
+ratings = [1, 3]
+capacity = { per-rating = 1 }
+takes = ["audio", "spatial-recognizer", "sensor"]
+sensor-max = 2
+cost = { per-rating = 50 }
+
+[[gear]]
+id = "headphones"
+category = "audio"
+worn = true
+ratings = [1, 6]
+capacity = { per-rating = 1 }
+takes = ["audio", "spatial-recognizer", "sensor"]
+sensor-max = 2
+cost = { per-rating = 50 }
+
+[[gear]]
+id = "laser-mic"
+category = "audio"
+ratings = [1, 6]
+capacity = { per-rating = 1 }
+takes = ["audio", "sensor"]
+sensor-max = 2
+cost = { per-rating = 100 }
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "omnidirectional-mic"
+category = "audio"
+ratings = [1, 6]
+capacity = { per-rating = 1 }
+takes = ["audio", "spatial-recognizer", "sensor"]
+sensor-max = 2
+cost = { per-rating = 50 }
+
+[[gear]]
+id = "audio-enhancement"
+category = "audio"
+ratings = [1, 3]
+slots = { per-rating = 1 }
+fits = { kind = "audio" }
+adds-avail = true
+effects = [{ limit = { pool = { skill = "perception" }, by = { per-level = 1 }, when = "noticing-by-hearing" } }, { dice = { pool = { skill = "perception" }, by = { per-level = 1 }, when = "noticing-by-hearing-wifi" } }]
+cost = { per-rating = 500 }
+avail = { per-rating = 2 }
+
+[[gear]]
+id = "select-sound-filter"
+category = "audio"
+ratings = [1, 3]
+slots = { per-rating = 1 }
+fits = { kind = "audio" }
+adds-avail = true
+features = ["sound-recognition"]
+cost = { per-rating = 250 }
+avail = { per-rating = 3 }
+
+[[gear]]
+id = "spatial-recognizer"
+category = "audio"
+slots = 2
+fits = { kind = "spatial-recognizer" }
+adds-avail = true
+effects = [{ limit = { pool = { skill = "perception" }, by = 2, when = "locating-a-sound" } }, { dice = { pool = { skill = "perception" }, by = 2, when = "locating-a-sound-wifi" } }]
+cost = 1000
+avail = 4
+
+[[gear]]
+id = "handheld-housing"
+category = "sensors"
+ratings = [1, 3]
+capacity = { per-rating = 1 }
+takes = ["sensor"]
+sensor-max = 3
+cost = { per-rating = 100 }
+
+[[gear]]
+id = "wall-mounted-housing"
+category = "sensors"
+ratings = [1, 6]
+capacity = { per-rating = 1 }
+takes = ["sensor"]
+sensor-max = 4
+cost = { per-rating = 250 }
+
+[[gear]]
+id = "sensor-array"
+category = "sensors"
+ratings = [2, 8]
+capacity = 8
+takes = ["sensor-function"]
+slots = 6
+fits = { kind = "sensor" }
+features = ["sensor-perception"]
+cost = { per-rating = 1000 }
+avail = 7
+
+[[gear]]
+id = "single-sensor"
+category = "sensors"
+ratings = [2, 8]
+capacity = 1
+takes = ["sensor-function"]
+slots = 1
+fits = { kind = "sensor" }
+cost = { per-rating = 100 }
+avail = 5
+
+[[gear]]
+id = "function-atmosphere-sensor"
+category = "sensors"
+slots = 1
+fits = { kind = "sensor-function" }
+cost = 0
+
+[[gear]]
+id = "function-camera"
+category = "sensors"
+ratings = [2, 8]
+host-rated = true
+capacity = { per-rating = 1 }
+takes = ["vision", "audio", "spatial-recognizer"]
+slots = 1
+fits = { kind = "sensor-function" }
+cost = 0
+
+[[gear]]
+id = "function-cyberware-scanner"
+category = "sensors"
+slots = 1
+fits = { kind = "sensor-function" }
+cost = 0
+
+[[gear]]
+id = "function-directional-mic"
+category = "sensors"
+ratings = [2, 8]
+host-rated = true
+capacity = { per-rating = 1 }
+takes = ["audio", "spatial-recognizer"]
+slots = 1
+fits = { kind = "sensor-function" }
+cost = 0
+
+[[gear]]
+id = "function-geiger-counter"
+category = "sensors"
+slots = 1
+fits = { kind = "sensor-function" }
+cost = 0
+
+[[gear]]
+id = "function-laser-mic"
+category = "sensors"
+ratings = [2, 8]
+host-rated = true
+capacity = { per-rating = 1 }
+takes = ["audio"]
+slots = 1
+fits = { kind = "sensor-function" }
+cost = 0
+
+[[gear]]
+id = "function-laser-range-finder"
+category = "sensors"
+slots = 1
+fits = { kind = "sensor-function" }
+cost = 0
+
+[[gear]]
+id = "function-mad-scanner"
+category = "sensors"
+slots = 1
+fits = { kind = "sensor-function" }
+cost = 0
+
+[[gear]]
+id = "function-motion-sensor"
+category = "sensors"
+slots = 1
+fits = { kind = "sensor-function" }
+cost = 0
+
+[[gear]]
+id = "function-olfactory-scanner"
+category = "sensors"
+slots = 1
+fits = { kind = "sensor-function" }
+cost = 0
+
+[[gear]]
+id = "function-omnidirectional-mic"
+category = "sensors"
+ratings = [2, 8]
+host-rated = true
+capacity = { per-rating = 1 }
+takes = ["audio", "spatial-recognizer"]
+slots = 1
+fits = { kind = "sensor-function" }
+cost = 0
+
+[[gear]]
+id = "function-radio-signal-scanner"
+category = "sensors"
+slots = 1
+fits = { kind = "sensor-function" }
+cost = 0
+
+[[gear]]
+id = "function-ultrasound"
+category = "sensors"
+slots = 1
+fits = { kind = "sensor-function" }
+cost = 0

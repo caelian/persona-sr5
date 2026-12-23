@@ -1,4 +1,4 @@
-use super::{Effect, PoolTarget};
+use super::{Effect, PoolTarget, SkillRef};
 use serde::Deserialize;
 
 /// Something bought with nuyen, Core p.416-475, GRW p.418-474.
@@ -25,6 +25,9 @@ pub struct Gear {
     /// The Rating is the Device Rating.
     #[serde(default)]
     pub rated_device: bool,
+    /// Its Rating is always that of what it goes into.
+    #[serde(default)]
+    pub host_rated: bool,
     #[serde(default = "one")]
     pub pack: u8,
     pub choice: Option<GearChoice>,
@@ -41,6 +44,8 @@ pub struct Gear {
     /// The kinds of parts it takes.
     #[serde(default)]
     pub takes: Vec<PartKind>,
+    /// The highest Rating of a sensor in it, Core p.446, GRW p.450.
+    pub sensor_max: Option<u8>,
     /// Room for parts; absent = parts need none.
     pub capacity: Option<Formula>,
     /// Capacity it uses in its host.
@@ -50,6 +55,9 @@ pub struct Gear {
     pub armor: Option<u8>,
     /// Adds to the armor worn, printed with a `+`.
     pub armor_bonus: Option<u8>,
+    /// Put on and taken off, for what its parts do; armor and items with effects are anyway.
+    #[serde(default)]
+    pub worn: bool,
     /// While worn; `per-level` goes by the Rating.
     #[serde(default)]
     pub effects: Vec<Effect>,
@@ -113,7 +121,7 @@ impl Gear {
 
     /// Whether it is put on and taken off by itself, not with its host.
     pub fn wearable(&self) -> bool {
-        let by_itself = self.armor.is_some() || !self.effects.is_empty();
+        let by_itself = self.worn || self.armor.is_some() || !self.effects.is_empty();
         self.armor_bonus.is_some() || self.fits.is_none() && by_itself
     }
 
@@ -125,6 +133,15 @@ impl Gear {
             // Parts share the category of what they go into.
             Some(Fits::Category(category)) => *category == other.category && other.fits.is_none(),
         }
+    }
+
+    pub fn is_sensor(&self) -> bool {
+        self.fits == Some(Fits::Kind(PartKind::Sensor))
+    }
+
+    /// Whether the part's Rating is not too high for it.
+    pub fn takes_rating(&self, part: &Gear, rating: Option<u8>) -> bool {
+        !part.is_sensor() || rating <= self.sensor_max
     }
 
     /// What is wrong with the entry by itself.
@@ -154,6 +171,12 @@ impl Gear {
         if self.rated_device && (self.ratings.is_none() || self.device_rating.is_some()) {
             problems.push("`rated-device` needs `ratings` and no `device-rating`".to_owned());
         }
+        if self.host_rated && (self.ratings.is_none() || self.fits.is_none()) {
+            problems.push("`host-rated` needs `ratings` and `fits`".to_owned());
+        }
+        if self.sensor_max.is_some() != self.takes.contains(&PartKind::Sensor) {
+            problems.push("`sensor-max` goes with taking a `sensor`".to_owned());
+        }
         if let Some(max) = self.max_cost
             && !matches!(self.cost, Formula::Flat(min) if min < max)
         {
@@ -162,18 +185,29 @@ impl Gear {
         if self.fits.is_none() && (self.sold_alone || self.needs.is_some()) {
             problems.push("`sold-alone` and `needs` go with `fits`".to_owned());
         }
-        let for_a_test = |e: &Effect| {
-            matches!(
-                e,
+        let situational = |e: &Effect| {
+            let (pool, when) = match e {
                 Effect::Dice {
-                    pool: Some(PoolTarget::Test(_)),
-                    when: Some(_),
+                    pool: Some(pool),
+                    when,
                     ..
                 }
-            )
+                | Effect::Limit { pool, when, .. } => (pool, when),
+                _ => return false,
+            };
+            when.is_some()
+                && matches!(
+                    pool,
+                    PoolTarget::Test(_) | PoolTarget::Skill(SkillRef::Id(_))
+                )
         };
-        if !self.effects.iter().all(for_a_test) {
-            problems.push("`effects` of gear are `dice` for a `test` with `when`".to_owned());
+        if !self.effects.iter().all(situational) {
+            let problem =
+                "`effects` of gear are `dice` or `limit` for a `test` or `skill` with `when`";
+            problems.push(problem.to_owned());
+        }
+        if self.worn && self.fits.is_some() {
+            problems.push("`worn` is for what is no part".to_owned());
         }
         if self.pack == 0 {
             problems.push("`pack` is at least 1".to_owned());
@@ -235,6 +269,9 @@ pub enum GearCategory {
     Accessories,
     RfidTags,
     Communications,
+    Optics,
+    Audio,
+    Sensors,
     Programs,
     Software,
     Identification,
@@ -278,4 +315,10 @@ pub enum PartKind {
     /// The armor modifications that shields take too.
     Protection,
     Headgear,
+    Vision,
+    Audio,
+    /// The audio enhancement that laser microphones don't take.
+    SpatialRecognizer,
+    Sensor,
+    SensorFunction,
 }

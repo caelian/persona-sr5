@@ -53,12 +53,13 @@ impl GearPick {
         self.with.iter().map(|p| p.armor(rules)).fold(own, Ord::max)
     }
 
-    /// The pick and its parts, at every depth, without what is taken off.
-    fn worn(&self) -> Vec<&GearPick> {
-        if self.stowed {
+    /// The pick and its parts, at every depth, without what is taken off and sensors,
+    /// which see and hear for themselves.
+    fn worn(&self, rules: &Rules) -> Vec<&GearPick> {
+        if self.stowed || self.gear(rules).is_some_and(Gear::is_sensor) {
             return Vec::new();
         }
-        let parts = self.with.iter().flat_map(GearPick::worn);
+        let parts = self.with.iter().flat_map(|p| p.worn(rules));
         std::iter::once(self).chain(parts).collect()
     }
 
@@ -123,7 +124,11 @@ impl GearPick {
         }
         // What a part needs beside it is a problem of the item both are in.
         for part in &self.with {
-            let needs = part.gear(rules).and_then(|g| g.needs.as_ref());
+            let part_gear = part.gear(rules);
+            if part_gear.is_some_and(|g| g.host_rated) && part.rating != self.rating {
+                problems.push(format!("`{}` is not at its rating", part.id));
+            }
+            let needs = part_gear.and_then(|g| g.needs.as_ref());
             if let Some(id) = needs.filter(|id| self.with.iter().all(|p| p.id != **id)) {
                 problems.push(format!("`{}` needs `{id}`", part.id));
             }
@@ -132,6 +137,9 @@ impl GearPick {
             None if !gear.sold_alone() => problems.push("is only sold as a part".to_owned()),
             Some(host) if !gear.goes_into(host) => {
                 problems.push(format!("does not go into `{}`", host.id));
+            }
+            Some(host) if !host.takes_rating(gear, self.rating) => {
+                problems.push(format!("rating too high for `{}`", host.id));
             }
             _ => {}
         }
@@ -183,12 +191,14 @@ impl Character {
         if self.shifted {
             return Vec::new();
         }
-        let on = || self.gear.iter().filter(|p| !p.stowed);
+        // A camera with enhancements in a pocket does nothing for the character.
+        let wearable = |p: &&GearPick| p.gear(rules).is_some_and(Gear::wearable);
+        let on = || self.gear.iter().filter(|p| !p.stowed).filter(wearable);
         let best = on()
             .filter(|p| p.armor(rules).is_some())
             .max_by_key(|p| p.armor(rules));
         on().filter(|p| p.armor(rules).is_none() || best.is_some_and(|b| std::ptr::eq(b, *p)))
-            .flat_map(GearPick::worn)
+            .flat_map(|p| p.worn(rules))
             .filter(|p| p.gear(rules).is_some())
             .collect()
     }
