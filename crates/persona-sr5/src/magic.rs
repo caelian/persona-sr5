@@ -801,7 +801,7 @@ fn power_details(
     text: &Entity<InputState>,
     cx: &mut Context<Persona>,
 ) -> Option<Details> {
-    let rules = this.rules.as_ref().as_ref().ok()?;
+    let rules = this.rules.as_ref().ok()?;
     let character = this.character.as_ref()?;
     let mut pick = this.power_draft.clone()?;
     let power = rules.adept_powers.iter().find(|p| p.id == pick.id)?;

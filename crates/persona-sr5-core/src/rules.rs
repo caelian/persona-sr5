@@ -2,6 +2,7 @@
 //! per-language files under `data/lang/<language>/`, keyed by entry id.
 
 use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex, Weak};
 
 use crate::character::Priority;
 
@@ -53,9 +54,11 @@ pub struct Rules {
     /// Language -> category (file stem) -> entry id -> text.
     pub texts: BTreeMap<String, BTreeMap<String, BTreeMap<String, Text>>>,
     /// The data files as read, before any option applies.
-    files: BTreeMap<String, String>,
-    /// The data files with the options applied.
-    played: BTreeMap<String, String>,
+    files: Arc<BTreeMap<String, String>>,
+    /// The data files the options changed.
+    patched: BTreeMap<String, String>,
+    /// The copies in use with choices applied, see [`Rules::playing`].
+    copies: Mutex<BTreeMap<BTreeMap<String, String>, Weak<Rules>>>,
 }
 
 #[cfg(test)]

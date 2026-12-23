@@ -624,7 +624,7 @@ pub(super) fn edit_with_rules(
     set: impl Fn(&Rules, &mut Character),
 ) {
     let rules = this.rules.clone();
-    if let Ok(rules) = &*rules {
+    if let Ok(rules) = &rules {
         this.edit(cx, |c| set(rules, c));
     }
 }

@@ -9,7 +9,7 @@ use super::*;
 impl Rules {
     /// The kinds of entries there are, named like their data file or folder.
     pub fn categories(&self) -> BTreeSet<&str> {
-        let names = self.played.keys().filter(|f| !f.starts_with("lang/"));
+        let names = self.files.keys().filter(|f| !f.starts_with("lang/"));
         names
             .map(|f| f.split(['/', '.']).next().unwrap_or(f))
             .collect()
@@ -20,7 +20,7 @@ impl Rules {
     pub fn entries(&self, category: &str) -> Vec<(String, Table)> {
         // The load check vouches for the files.
         let read = |text: &String| toml::from_str::<Table>(text).unwrap_or_default();
-        if let Some(text) = self.played.get(&format!("{category}.toml")) {
+        if let Some(text) = self.file(&format!("{category}.toml")) {
             let lists = read(text).into_iter().filter_map(|(_, list)| match list {
                 Value::Array(entries) => Some(entries),
                 _ => None,
@@ -37,13 +37,18 @@ impl Rules {
                 .collect();
         }
         let folder = format!("{category}/");
-        let files = self.played.iter();
+        let files = self.files.keys();
         files
-            .filter_map(|(file, text)| {
+            .filter_map(|file| {
                 let id = file.strip_prefix(&folder)?.strip_suffix(".toml")?;
-                Some((id.to_owned(), read(text)))
+                Some((id.to_owned(), read(self.file(file)?)))
             })
             .collect()
+    }
+
+    /// The text of a data file, with the options played by applied.
+    fn file(&self, name: &str) -> Option<&String> {
+        self.patched.get(name).or_else(|| self.files.get(name))
     }
 }
 

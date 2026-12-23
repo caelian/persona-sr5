@@ -761,7 +761,7 @@ fn draft_details(
     text: &Entity<InputState>,
     cx: &mut Context<Persona>,
 ) -> Option<Details> {
-    let rules = this.rules.as_ref().as_ref().ok()?;
+    let rules = this.rules.as_ref().ok()?;
     let character = this.character.as_ref()?;
     let pick = this.gear_draft.as_ref()?;
     let gear = pick.gear(rules)?;

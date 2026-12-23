@@ -52,12 +52,34 @@ fn option_file(id: &str) -> String {
 }
 
 impl Rules {
-    /// The rules with `choices` (option id -> choice id) applied to the data.
-    pub fn with_choices(
+    /// The rules to play by with `choices` (option id -> choice id). Everyone with the same
+    /// choices shares one copy, which goes with its last user.
+    pub fn playing(
+        self: &Arc<Self>,
+        choices: &BTreeMap<String, String>,
+    ) -> Result<Arc<Rules>, Vec<LoadError>> {
+        let mut choices = choices.clone();
+        // Unknown ones stay, to be reported.
+        choices.retain(|option, choice| !matches!(self.choice(option, choice), Ok(None)));
+        if choices.is_empty() {
+            return Ok(self.clone());
+        }
+        let mut copies = self.copies.lock().unwrap();
+        copies.retain(|_, copy| copy.strong_count() > 0);
+        if let Some(copy) = copies.get(&choices).and_then(Weak::upgrade) {
+            return Ok(copy);
+        }
+        let copy = Arc::new(self.with_choices(&choices)?);
+        copies.insert(choices, Arc::downgrade(&copy));
+        Ok(copy)
+    }
+
+    /// A copy of the rules with `choices` applied to the data.
+    pub(super) fn with_choices(
         &self,
         choices: &BTreeMap<String, String>,
     ) -> Result<Rules, Vec<LoadError>> {
-        let mut files = self.files.clone();
+        let mut patched: BTreeMap<String, String> = BTreeMap::new();
         let mut errors = Vec::new();
         for (option_id, choice_id) in choices {
             let choice = match self.choice(option_id, choice_id) {
@@ -70,9 +92,10 @@ impl Rules {
             };
             for patch in &choice.patches {
                 // The load check vouches for the file.
-                match apply(&files[&patch.file], patch) {
-                    Ok(patched) => {
-                        files.insert(patch.file.clone(), patched);
+                let content = patched.get(&patch.file);
+                match apply(content.unwrap_or_else(|| &self.files[&patch.file]), patch) {
+                    Ok(text) => {
+                        patched.insert(patch.file.clone(), text);
                     }
                     Err(message) => {
                         let file = option_file(option_id);
@@ -84,8 +107,11 @@ impl Rules {
         if !errors.is_empty() {
             return Err(errors);
         }
+        let mut files = BTreeMap::clone(&self.files);
+        files.extend(patched.clone());
         let mut rules = Self::from_files(files)?;
         rules.files = self.files.clone();
+        rules.patched = patched;
         Ok(rules)
     }
 

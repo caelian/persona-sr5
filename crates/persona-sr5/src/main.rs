@@ -102,7 +102,7 @@ actions!(
     ]
 );
 
-type SharedRules = Arc<Result<Rules, Vec<String>>>;
+type SharedRules = Result<Arc<Rules>, Vec<String>>;
 
 struct Persona {
     focus: FocusHandle,
@@ -110,7 +110,8 @@ struct Persona {
     icon: Arc<Image>,
     /// The rules as written, shared by all windows.
     base: SharedRules,
-    /// The rules this window plays by: `base` with the `played` choices applied.
+    /// The rules this window plays by: `base` with the `played` choices applied, shared by
+    /// the windows with the same ones.
     rules: SharedRules,
     played: BTreeMap<String, String>,
     character: Option<Character>,
@@ -315,25 +316,19 @@ impl Persona {
         if choices == self.played {
             return;
         }
-        self.rules = if choices.is_empty() {
-            self.base.clone()
-        } else {
-            match base.with_choices(&choices) {
-                Ok(rules) => Arc::new(Ok(rules)),
-                Err(errors) => {
-                    let message = errors
-                        .iter()
-                        .map(ToString::to_string)
-                        .collect::<Vec<_>>()
-                        .join("\n");
-                    // Deferred: the Root is mid-render.
-                    window.defer(cx, move |window, cx| {
-                        window.push_notification(Notification::error(message), cx)
-                    });
-                    self.base.clone()
-                }
-            }
-        };
+        let rules = base.playing(&choices).unwrap_or_else(|errors| {
+            let message = errors
+                .iter()
+                .map(ToString::to_string)
+                .collect::<Vec<_>>()
+                .join("\n");
+            // Deferred: the Root is mid-render.
+            window.defer(cx, move |window, cx| {
+                window.push_notification(Notification::error(message), cx)
+            });
+            base.clone()
+        });
+        self.rules = Ok(rules);
         self.played = choices;
     }
 }
@@ -739,10 +734,9 @@ fn main() {
             bind_shortcuts(cx);
             set_menus(cx, false);
             apply_theme(cx);
-            let rules: SharedRules = Arc::new(
-                Rules::load(&data_dir())
-                    .map_err(|errors| errors.iter().map(ToString::to_string).collect()),
-            );
+            let rules: SharedRules = Rules::load(&data_dir())
+                .map(Arc::new)
+                .map_err(|errors| errors.iter().map(ToString::to_string).collect());
             let file = std::env::args_os()
                 .nth(1)
                 .map(|path| read_character(Path::new(&path)).map(|c| (Some(path.into()), c)));

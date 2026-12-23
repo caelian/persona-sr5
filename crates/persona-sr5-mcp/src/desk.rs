@@ -27,13 +27,11 @@ pub struct Desk {
 
 struct Opened {
     character: Character,
-    played: Played,
+    /// The rules it plays by.
+    played: Arc<Rules>,
     file: Option<File>,
     unsaved: bool,
 }
-
-/// The choices a character plays by, and the rules with them applied.
-type Played = (BTreeMap<String, String>, Arc<Rules>);
 
 struct File {
     path: PathBuf,
@@ -79,7 +77,7 @@ impl Desk {
             return Ok((&self.base, None));
         }
         let open = &self.open[&self.pick(handle)?];
-        Ok((&open.played.1, Some(&open.character)))
+        Ok((&open.played, Some(&open.character)))
     }
 
     pub fn profiles(&self) -> Result<Profiles, String> {
@@ -88,20 +86,12 @@ impl Desk {
 
     /// The rules the character plays by; as written while its choices don't resolve,
     /// which is among its problems then.
-    fn played_by(&self, c: &Character) -> Result<Played, String> {
+    fn played_by(&self, c: &Character) -> Result<Arc<Rules>, String> {
         let choices = c.rule_choices(&self.base).unwrap_or_default();
-        if choices.is_empty() {
-            return Ok((choices, self.base.clone()));
-        }
-        let mut played = self.open.values().map(|open| &open.played);
-        if let Some(same) = played.find(|played| played.0 == choices) {
-            return Ok(same.clone());
-        }
-        let rules = self.base.with_choices(&choices).map_err(|errors| {
+        self.base.playing(&choices).map_err(|errors| {
             let errors: Vec<_> = errors.iter().map(ToString::to_string).collect();
             errors.join("\n")
-        })?;
-        Ok((choices, Arc::new(rules)))
+        })
     }
 
     /// Whether the character may go.
@@ -197,7 +187,7 @@ impl Desk {
     pub fn read(&self, handle: Option<u32>) -> Result<Value, String> {
         let handle = self.pick(handle)?;
         let open = &self.open[&handle];
-        let (rules, c) = (&open.played.1, &open.character);
+        let (rules, c) = (&open.played, &open.character);
         let mut answer = state(rules, c);
         answer.insert("handle".into(), handle.into());
         answer.insert("character".into(), json!(c));
@@ -233,10 +223,10 @@ impl Desk {
         let handle = self.pick(handle)?;
         let open = &self.open[&handle];
         let mut after = open.character.clone();
-        change(&open.played.1, &mut after)?;
+        change(&open.played, &mut after)?;
         let played = self.played_by(&after)?;
-        let mut answer = state(&played.1, &after);
-        let losses = losses(&played.1, &open.character, &after);
+        let mut answer = state(&played, &after);
+        let losses = losses(&played, &open.character, &after);
         answer.insert("losses".into(), json!(losses));
         if let Some(open) = self.open.get_mut(&handle).filter(|_| !dry_run) {
             open.unsaved |= open.character != after;

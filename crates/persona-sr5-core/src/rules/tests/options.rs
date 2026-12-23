@@ -180,3 +180,19 @@ fn patching_a_ruleset() {
     let message = "patches rule file `rulesets/house.toml`";
     assert_error(files, FILE, Some("karma-only"), message);
 }
+
+#[test]
+fn the_same_choices_share_a_copy_until_nobody_plays_by_it() {
+    let rules = Arc::new(Rules::from_files(with_option(OPTION)).unwrap());
+    let raw = rules.playing(&choose("test", RAW)).unwrap();
+    assert!(Arc::ptr_eq(&raw, &rules));
+    let one = rules.playing(&choose("test", "karma-only")).unwrap();
+    let two = rules.playing(&choose("test", "karma-only")).unwrap();
+    assert!(Arc::ptr_eq(&one, &two) && !Arc::ptr_eq(&one, &rules));
+    assert!(Arc::ptr_eq(&one.files, &rules.files));
+    assert_eq!(one.patched.keys().collect::<Vec<_>>(), ["qualities.toml"]);
+    let copy = Arc::downgrade(&one);
+    drop((one, two));
+    assert!(copy.upgrade().is_none());
+    assert!(rules.playing(&choose("test", "nope")).is_err());
+}

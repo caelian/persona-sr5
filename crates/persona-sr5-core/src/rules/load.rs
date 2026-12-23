@@ -143,8 +143,9 @@ impl Rules {
             options,
             rulesets,
             texts: BTreeMap::new(),
-            files: base.clone(),
-            played: base,
+            files: Arc::new(base),
+            patched: BTreeMap::new(),
+            copies: Mutex::default(),
         };
         for (file, content) in &files {
             let text_file = match file.split('/').collect::<Vec<_>>()[..] {
