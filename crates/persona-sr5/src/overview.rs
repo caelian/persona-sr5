@@ -15,17 +15,19 @@ pub(super) fn overview(
         .filter(|m| allowed(rules, character, "metatypes", &m.id))
         .map(|m| (display_name(rules, "metatypes", &m.id), m.id.clone()))
         .collect();
-    let (method, level, priorities) = match &character.creation {
-        Creation::PointBuy { level } => (POINT_BUY, *level, None),
-        Creation::Priority { level, priorities } => (PRIORITY, *level, Some(*priorities)),
-        Creation::SumToTen { level, priorities } => (SUM_TO_TEN, *level, Some(*priorities)),
+    let (level, priorities) = match &character.creation {
+        Creation::PointBuy { level } => (*level, None),
+        Creation::Priority { level, priorities } | Creation::SumToTen { level, priorities } => {
+            (*level, Some(*priorities))
+        }
     };
-    let every_method = character.rules.every_creation_method();
-    let methods = [PRIORITY, SUM_TO_TEN, POINT_BUY]
-        .into_iter()
-        .filter(|m| every_method || *m == PRIORITY)
-        .map(|m| (m.to_string(), rules_action(move |r, c| set_method(r, c, m))))
-        .collect();
+    let method = method_menu(
+        "method",
+        &character.rules,
+        character.creation.method(),
+        cx,
+        |m| rules_action(move |r, c| set_method(r, c, m)),
+    );
     let narrow = |menu: AnyElement| cell(220.0).child(menu);
     let mut basics = div()
         .v_flex()
@@ -51,11 +53,7 @@ pub(super) fn overview(
     if let Some(menu) = dracomorphosis_menu(rules, character, cx) {
         basics = basics.child(field("Drake", narrow(menu), cx));
     }
-    basics = basics.child(field(
-        "Creation method",
-        narrow(menu("method", method.into(), methods, cx)),
-        cx,
-    ));
+    basics = basics.child(field("Creation method", narrow(method), cx));
     // Point-buy has neither play levels nor priorities.
     if let Some(priorities) = priorities {
         let levels = [Level::Street, Level::Standard, Level::Prime]
@@ -368,9 +366,33 @@ pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
         }))
 }
 
-const POINT_BUY: &str = "Point-buy";
-const PRIORITY: &str = "Priority";
-const SUM_TO_TEN: &str = "Sum to Ten";
+fn method_name(method: CreationMethod) -> &'static str {
+    match method {
+        CreationMethod::Priority => "Priority",
+        CreationMethod::SumToTen => "Sum to Ten",
+        CreationMethod::PointBuy => "Point-buy",
+    }
+}
+
+/// Menu of the creation methods the books of `rules` have.
+pub(super) fn method_menu(
+    id: &'static str,
+    rules: &RuleChoices,
+    current: CreationMethod,
+    cx: &mut Context<Persona>,
+    action: impl Fn(CreationMethod) -> MenuAction,
+) -> AnyElement {
+    let methods = [
+        CreationMethod::Priority,
+        CreationMethod::SumToTen,
+        CreationMethod::PointBuy,
+    ]
+    .into_iter()
+    .filter(|&m| rules.allows_method(m))
+    .map(|m| (method_name(m).to_string(), action(m)))
+    .collect();
+    menu(id, method_name(current).into(), methods, cx)
+}
 
 fn creation_parts(creation: &mut Creation) -> (&mut Option<Level>, Option<&mut Priorities>) {
     match creation {
@@ -385,20 +407,20 @@ fn creation_parts(creation: &mut Creation) -> (&mut Option<Level>, Option<&mut P
 /// point-buy picks the letters that cover the most Karma. Point-buy has no points,
 /// so entering it turns group ratings into member skill picks and drops attribute,
 /// skill and specialization points; ratings stay and are paid in Karma.
-pub(super) fn set_method(rules: &Rules, c: &mut Character, method: &str) {
+pub(super) fn set_method(rules: &Rules, c: &mut Character, method: CreationMethod) {
     let (Creation::Priority { level, priorities } | Creation::SumToTen { level, priorities }) =
         c.creation
     else {
-        if method != POINT_BUY {
-            c.convert_from_point_buy(rules, method == SUM_TO_TEN);
+        if method != CreationMethod::PointBuy {
+            c.convert_from_point_buy(rules, method == CreationMethod::SumToTen);
         }
         return;
     };
     refit(rules, c, |c| {
         c.creation = match method {
-            PRIORITY => Creation::Priority { level, priorities },
-            SUM_TO_TEN => Creation::SumToTen { level, priorities },
-            _ => {
+            CreationMethod::Priority => Creation::Priority { level, priorities },
+            CreationMethod::SumToTen => Creation::SumToTen { level, priorities },
+            CreationMethod::PointBuy => {
                 for skill in &rules.skills {
                     let rating = skill.group.as_ref().map_or(0, |g| c.group_rating(rules, g));
                     if rating > 0

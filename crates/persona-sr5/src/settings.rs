@@ -156,6 +156,7 @@ mod tests {
             profiles: vec![Profile {
                 name: "Table".into(),
                 books: vec!["sg".into()],
+                method: CreationMethod::PointBuy,
                 choices: [("uncouth-points".into(), "karma-only".into())].into(),
             }],
             ..settings

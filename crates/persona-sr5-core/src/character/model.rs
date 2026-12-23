@@ -34,7 +34,8 @@ pub struct Character {
     pub shifted: bool,
 }
 
-/// Books and rule options shared by the characters that follow the profile.
+/// Books, rule options and starting creation method shared by the characters that
+/// follow the profile.
 #[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Profile {
@@ -42,6 +43,9 @@ pub struct Profile {
     /// Original book ids allowed besides Core.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub books: Vec<String>,
+    /// What new characters start with, see [`RuleChoices::starting_method`].
+    #[serde(default)]
+    pub method: CreationMethod,
     /// Option id -> choice id.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub choices: BTreeMap<String, String>,
@@ -104,9 +108,26 @@ impl RuleChoices {
     }
 
     /// Core has the Priority system only; RF p.62-64 adds the others (ruling, user).
-    pub fn every_creation_method(&self) -> bool {
-        self.allows(RUN_FASTER)
+    pub fn allows_method(&self, method: CreationMethod) -> bool {
+        method == CreationMethod::Priority || self.allows(RUN_FASTER)
     }
+
+    /// The profile's method for new characters; Priority while its books don't have that.
+    pub fn starting_method(&self) -> CreationMethod {
+        let method = self.profile.as_ref().map(|p| p.method);
+        method
+            .filter(|&m| self.allows_method(m))
+            .unwrap_or_default()
+    }
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum CreationMethod {
+    #[default]
+    Priority,
+    SumToTen,
+    PointBuy,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
@@ -127,6 +148,16 @@ pub enum Creation {
         level: Option<Level>,
         priorities: Priorities,
     },
+}
+
+impl Creation {
+    pub fn method(&self) -> CreationMethod {
+        match self {
+            Self::PointBuy { .. } => CreationMethod::PointBuy,
+            Self::Priority { .. } => CreationMethod::Priority,
+            Self::SumToTen { .. } => CreationMethod::SumToTen,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]

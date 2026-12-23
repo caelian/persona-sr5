@@ -31,11 +31,11 @@ use gpui_component::{
     tooltip::Tooltip,
 };
 use persona_sr5_core::character::{
-    ADEPT, BonusTo, Character, ComplexFormPick, Contact, Creation, CreationReport, Formula,
-    Initiative, KnowledgeKind, KnowledgePick, LATENT_DRACOMORPHOSIS, LETTERS, Level, MENTOR_SPIRIT,
-    MYSTIC_ADEPT, Magic, MentorSide, NATURAL, PowerBonus, PowerPick, Priorities, Priority, Profile,
-    QualityPick, RitualPick, RuleChoices, SkillKey, SkillPick, is_mastery, is_way,
-    mentor_offers_skill, power_allows_skill, power_cost, ritual_spirit,
+    ADEPT, BonusTo, Character, ComplexFormPick, Contact, Creation, CreationMethod, CreationReport,
+    Formula, Initiative, KnowledgeKind, KnowledgePick, LATENT_DRACOMORPHOSIS, LETTERS, Level,
+    MENTOR_SPIRIT, MYSTIC_ADEPT, Magic, MentorSide, NATURAL, PowerBonus, PowerPick, Priorities,
+    Priority, Profile, QualityPick, RitualPick, RuleChoices, SkillKey, SkillPick, is_mastery,
+    is_way, mentor_offers_skill, power_allows_skill, power_cost, ritual_spirit,
 };
 use persona_sr5_core::rules::{
     AdeptPower, Attribute, AttributeKind, CORE_BOOK, DrakeAttack, Effect, Limit, MatrixAttribute,
@@ -133,8 +133,7 @@ enum Tab {
 }
 
 impl Persona {
-    /// A mundane human Priority character (the only method in Core) at the metatype
-    /// minimums.
+    /// A mundane human at the metatype minimums, by the starting profile's creation method.
     fn new_character(&mut self, _: &New, window: &mut Window, cx: &mut Context<Self>) {
         let Ok(rules) = self.rules.as_ref() else {
             return;
@@ -146,7 +145,7 @@ impl Persona {
             .into_iter()
             .filter_map(|a| Some((a, human.attributes.get(a)?.min)))
             .collect();
-        let character = Character {
+        let mut character = Character {
             name: "New character".into(),
             metatype: human.id.clone(),
             creation: Creation::Priority {
@@ -173,6 +172,8 @@ impl Persona {
             qualities: Vec::new(),
             shifted: false,
         };
+        let method = character.rules.starting_method();
+        set_method(rules, &mut character, method);
         self.show(None, character, window, cx);
     }
 

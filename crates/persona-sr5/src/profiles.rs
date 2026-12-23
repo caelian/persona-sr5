@@ -78,7 +78,8 @@ impl Persona {
     }
 }
 
-/// The page that edits the profiles: books and rule options for all their characters.
+/// The page that edits the profiles: books and rule options for all their characters,
+/// and the creation method new ones start with.
 pub(super) fn profiles_page(rules: &Rules, shown: &str, cx: &mut Context<Persona>) -> Div {
     let settings = cx.global::<Settings>().clone();
     let profile = settings.profile(shown).or(settings.profiles.first());
@@ -156,6 +157,23 @@ pub(super) fn profiles_page(rules: &Rules, shown: &str, cx: &mut Context<Persona
     )
     .label("New characters start with this profile");
 
+    let followed = RuleChoices {
+        profile: Some(profile.clone()),
+        ..RuleChoices::default()
+    };
+    let method = method_menu(
+        "profile-method",
+        &followed,
+        followed.starting_method(),
+        cx,
+        |method| {
+            let name = name.clone();
+            Rc::new(move |this, window, cx| {
+                this.edit_profile(&name, window, cx, |p| p.method = method)
+            })
+        },
+    );
+
     let edited = name.clone();
     let books = book_list(
         rules,
@@ -187,5 +205,6 @@ pub(super) fn profiles_page(rules: &Rules, shown: &str, cx: &mut Context<Persona
         cx,
     ))
     .child(start)
+    .child(field("New characters use", cell(220.0).child(method), cx))
     .child(columns(480.0, books, options))
 }

@@ -250,7 +250,7 @@ mod tests {
                 resources: Priority::E,
             },
         };
-        let method = |c: &mut Character| set_method(&rules, c, "Point-buy");
+        let method = |c: &mut Character| set_method(&rules, c, CreationMethod::PointBuy);
         assert_eq!(
             lost(&c, &method),
             ["Priorities", "Play level Street", "Attribute points"]

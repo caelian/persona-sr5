@@ -225,12 +225,13 @@ fn a_character_extends_and_overrides_its_profile() {
         name: "Table".into(),
         books: books.iter().map(|b| b.to_string()).collect(),
         choices: choice.map(|c| ("o".into(), c.into())).into_iter().collect(),
+        ..Profile::default()
     };
     let mut c = Character::from_toml(PRIORITY).unwrap();
     c.rules.profile = Some(profile(&["sg", "rf"], Some("a")));
     let played = |c: &Character| c.rule_choices(&rules).unwrap()["o"].clone();
     assert_eq!(played(&c), "a");
-    assert!(c.rules.allows("sg") && c.rules.every_creation_method());
+    assert!(c.rules.allows("sg") && c.rules.allows_method(CreationMethod::PointBuy));
 
     c.rules.allow_book("fa", true);
     c.rules.allow_book("rf", false);
@@ -268,6 +269,20 @@ fn a_character_extends_and_overrides_its_profile() {
     let same = profile(&["rf", "sg"], Some("a"));
     c.keep_rules_under(&rules, same.clone());
     assert_eq!(c.rules, followed(same));
+}
+
+#[test]
+fn a_profile_starts_characters_with_a_method_its_books_have() {
+    let mut rules = RuleChoices::default();
+    assert_eq!(rules.starting_method(), CreationMethod::Priority);
+    rules.profile = Some(Profile {
+        books: vec!["rf".into()],
+        method: CreationMethod::SumToTen,
+        ..Profile::default()
+    });
+    assert_eq!(rules.starting_method(), CreationMethod::SumToTen);
+    rules.allow_book("rf", false);
+    assert_eq!(rules.starting_method(), CreationMethod::Priority);
 }
 
 #[test]
