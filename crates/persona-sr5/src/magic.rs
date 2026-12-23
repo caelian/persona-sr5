@@ -917,7 +917,7 @@ fn power_details(
             body = body.child(text_line("Name".into(), text, cx));
             let typed = text.read(cx).value().trim().to_string();
             if typed.is_empty() {
-                missing = Some(NOT_TYPED.to_string());
+                missing = Some(not_typed("Name"));
             } else {
                 pick.detail = Some(typed);
                 if !power_open(rules, character, power, &pick) {
@@ -932,7 +932,7 @@ fn power_details(
             if chosen.is_none() {
                 missing = Some(not_chosen(&title));
             }
-            let label = chosen.map_or("Choose...".into(), |(label, _)| label.clone());
+            let label = chosen.map_or("Choose…".into(), |(label, _)| label.clone());
             let items = choices.into_iter().map(|(label, pick)| {
                 let set: MenuAction = Rc::new(move |this, _, cx| {
                     this.power_draft = Some(pick.clone());
@@ -1209,7 +1209,7 @@ fn version_offer(
             Pick::Choose("Spirit", versions.collect())
         }
         Some(SpellVersion::Detail) => Pick::Name(
-            "Version, such as a life form or element",
+            asked_version(&label),
             Rc::new(move |this, cx, detail| {
                 let add = add.clone();
                 this.edit(cx, |c| add(c, None, Some(detail)))
@@ -1218,6 +1218,14 @@ fn version_offer(
     };
     let none = matches!(&pick, Pick::Choose(_, versions) if versions.is_empty());
     (!none).then(|| Offer::new(label, pick))
+}
+
+/// What the brackets of a name such as "Detect [Life Form]" ask for.
+fn asked_version(name: &str) -> String {
+    let inside = name
+        .split_once('[')
+        .and_then(|(_, rest)| rest.split_once(']'));
+    inside.map_or("Version", |(asked, _)| asked).to_string()
 }
 
 /// "Name (version)" for a learned spell, ritual or complex form.

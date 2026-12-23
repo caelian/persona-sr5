@@ -7,11 +7,11 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use gpui::{
-    Anchor, AnyElement, App, AppContext, AsyncWindowContext, Bounds, Context, Div, Entity,
-    FocusHandle, Hsla, Image, ImageFormat, InteractiveElement, IntoElement, Menu, MenuItem,
-    ParentElement, PathPromptOptions, Pixels, QuitMode, Render, ScrollHandle, SharedString,
-    Stateful, StatefulInteractiveElement, Styled, Task, TaskExt, WeakEntity, Window, WindowBounds,
-    WindowOptions, actions, div, img, px, size,
+    Action, Anchor, AnyElement, App, AppContext, AsyncWindowContext, Bounds, Context, Div, Entity,
+    FocusHandle, Hsla, Image, ImageFormat, InteractiveElement, IntoElement, KeyBinding, Menu,
+    MenuItem, ParentElement, PathPromptOptions, Pixels, QuitMode, Render, ScrollHandle,
+    SharedString, Stateful, StatefulInteractiveElement, Styled, Task, TaskExt, WeakEntity, Window,
+    WindowBounds, WindowOptions, actions, div, img, px, size,
 };
 use gpui_component::{
     ActiveTheme, Disableable, GlobalState, Icon, IconName, IndexPath, Root, Selectable, Sizable,
@@ -21,7 +21,6 @@ use gpui_component::{
     description_list::DescriptionList,
     dialog::DialogFooter,
     input::{Input, InputEvent, InputState},
-    label::Label,
     list::{List, ListDelegate, ListItem, ListState},
     menu::{AppMenuBar, DropdownMenu, PopupMenu, PopupMenuItem},
     notification::Notification,
@@ -210,7 +209,7 @@ impl Persona {
             .map_err(|e| e.to_string())
             .and_then(|text| std::fs::write(&path, text).map_err(|e| e.to_string()));
         if let Err(e) = written {
-            let message = format!("{}: {e}", path.display());
+            let message = format!("Couldn't save {}: {e}", file_name(&path));
             window.push_notification(Notification::error(message), cx);
             return false;
         }
@@ -222,9 +221,10 @@ impl Persona {
 
     /// Closes at once when clean; otherwise asks Save/Discard/Cancel and closes later.
     fn should_close(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        if !self.dirty {
+        let Some(character) = self.character.as_ref().filter(|_| self.dirty) else {
             return true;
-        }
+        };
+        let title = format!("Save changes to \"{}\"?", character.name);
         let save_first: MenuAction = Rc::new(|_, window, cx| {
             cx.spawn_in(window, async move |this, cx| {
                 if save(this, false, cx).await {
@@ -237,9 +237,9 @@ impl Persona {
         // The title bar stays usable under a dialog; closing again must not stack them.
         window.close_all_dialogs(cx);
         ask(
-            "Save changes before closing?",
+            title,
             Vec::new(),
-            vec![("Save", save_first), ("Discard", discard)],
+            vec![("Save", save_first), ("Discard changes", discard)],
             "Cancel",
             window,
             cx,
@@ -297,7 +297,7 @@ impl Persona {
         cx: &mut Context<Self>,
         change: impl FnOnce(&mut Settings),
     ) {
-        if let Err(e) = change_settings(cx, change) {
+        if let Err(e) = change_settings(cx, self.character.is_some(), change) {
             let message = format!("The settings were not saved: {e}");
             window.push_notification(Notification::error(message), cx);
         }
@@ -337,6 +337,8 @@ impl Persona {
         self.character = Some(character);
         self.path = path;
         self.editing_profile = None;
+        set_menus(cx, true);
+        self.menu_bar.update(cx, |menu_bar, cx| menu_bar.reload(cx));
         self.meet_profile(window, cx);
         cx.notify();
     }
@@ -496,7 +498,19 @@ impl Render for Persona {
                 .size_full()
                 .items_center()
                 .justify_center()
-                .child(Label::new("File > New or Open... a character"))
+                .gap_4()
+                .child(muted("No character open", cx))
+                .child(
+                    div()
+                        .h_flex()
+                        .gap_2()
+                        .child(Button::new("start-new").label("New character").on_click(
+                            cx.listener(|this, _, window, cx| this.new_character(&New, window, cx)),
+                        ))
+                        .child(Button::new("start-open").label("Open…").on_click(
+                            cx.listener(|this, _, window, cx| this.open(&Open, window, cx)),
+                        )),
+                )
                 .into_any_element(),
             (Ok(rules), Some(character)) => {
                 let shown = shown_tabs(rules, character);
@@ -525,7 +539,7 @@ impl Render for Persona {
                 }
             }
         };
-        let page = div().id("body").size_full().p_4().child(body);
+        let page = div().size_full().p_4();
         // Scrolling sideways would push the start page's hint up from the middle.
         let profiles = self.editing_profile.is_some();
         let own_scroll = !profiles
@@ -533,11 +547,19 @@ impl Render for Persona {
             && self.tab == Tab::Skills
             && !self.skills.knowledge;
         let page = if own_scroll {
-            page.into_any_element()
+            // The lists scroll down by themselves; a narrow window scrolls them sideways.
+            let body = div().h_full().min_w(px(PAGE)).child(body);
+            page.child(body).overflow_x_scrollbar().into_any_element()
         } else if self.character.is_none() && !profiles {
-            page.overflow_y_scrollbar().into_any_element()
+            page.child(body).overflow_y_scrollbar().into_any_element()
         } else {
-            page.overflow_scrollbar().into_any_element()
+            page.child(body).overflow_scrollbar().into_any_element()
+        };
+        // An id for each page, or they would share one scroll position.
+        let page_id = if profiles {
+            "profiles".into()
+        } else {
+            format!("{:?}", self.tab)
         };
         div()
             .v_flex()
@@ -579,7 +601,14 @@ impl Render for Persona {
                     .items_stretch()
                     .flex_1()
                     .min_h_0()
-                    .child(div().flex_1().min_w_0().h_full().child(page))
+                    .child(
+                        div()
+                            .id(SharedString::from(page_id))
+                            .flex_1()
+                            .min_w_0()
+                            .h_full()
+                            .child(page),
+                    )
                     .children(side),
             )
     }
@@ -613,8 +642,20 @@ fn find_data(exe: &Path) -> Option<PathBuf> {
 fn read_character(path: &Path) -> Result<Character, String> {
     std::fs::read_to_string(path)
         .map_err(|e| e.to_string())
-        .and_then(|text| Character::from_toml(&text).map_err(|e| e.to_string()))
-        .map_err(|e| format!("{}: {e}", path.display()))
+        .and_then(|text| {
+            Character::from_toml(&text).map_err(|e| {
+                let start = e.span().map_or(0, |span| span.start);
+                let before = text.get(..start).unwrap_or_default();
+                let line = before.matches('\n').count() + 1;
+                format!("not a valid character file, line {line}: {}", e.message())
+            })
+        })
+        .map_err(|e| format!("Couldn't open {}: {e}", file_name(path)))
+}
+
+fn file_name(path: &Path) -> String {
+    let name = path.file_name().unwrap_or(path.as_os_str());
+    name.to_string_lossy().into_owned()
 }
 
 /// `file` is shown in the window; an error becomes a notification there.
@@ -627,6 +668,7 @@ fn open_window(
     cx.open_window(
         WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
+            window_min_size: Some(size(px(960.0), px(600.0))),
             ..TitleBar::window_options()
         },
         |window, cx| {
@@ -635,9 +677,17 @@ fn open_window(
                 file => (file.and_then(Result::ok), None),
             };
             let (path, character) = file.unzip();
+            if character.is_some() {
+                set_menus(cx, true);
+            }
             let view = cx.new(|cx| {
                 let focus = cx.focus_handle();
                 focus.focus(window, cx);
+                // Shortcuts need a focus in the window; a tab change may remove the focused input.
+                cx.on_focus_lost(window, |this: &mut Persona, window, cx| {
+                    this.focus.focus(window, cx)
+                })
+                .detach();
                 let value = character.as_ref().map_or(String::new(), |c| c.name.clone());
                 let name = cx.new(|cx| InputState::new(window, cx).default_value(value));
                 cx.subscribe(&name, |this: &mut Persona, name, event, cx| {
@@ -709,6 +759,20 @@ fn open_window(
     .detach_and_log_err(cx);
 }
 
+/// `secondary` is Cmd on macOS and Ctrl elsewhere, which only `KeyBinding::load` resolves.
+fn bind_shortcuts(cx: &mut App) {
+    let shortcuts: [(&str, Box<dyn Action>); 4] = [
+        ("secondary-n", Box::new(New)),
+        ("secondary-o", Box::new(Open)),
+        ("secondary-s", Box::new(Save)),
+        ("secondary-shift-s", Box::new(SaveAs)),
+    ];
+    let bindings = shortcuts.map(|(keys, action)| {
+        KeyBinding::load(keys, action, None, false, None, cx).expect("the shortcut is valid")
+    });
+    cx.bind_keys(bindings);
+}
+
 fn main() {
     gpui_platform::application()
         .with_assets(gpui_kit_assets::Assets)
@@ -717,7 +781,9 @@ fn main() {
             gpui_component::init(cx);
             let (settings, problem) = Settings::load();
             cx.set_global(settings);
-            set_menus(cx);
+            // Before the menus, which show them.
+            bind_shortcuts(cx);
+            set_menus(cx, false);
             apply_theme(cx);
             let rules: SharedRules = Arc::new(
                 Rules::load(&data_dir())

@@ -77,6 +77,7 @@ fn settings_path() -> Option<PathBuf> {
 /// Applies the change to every window and remembers it.
 pub(super) fn change_settings(
     cx: &mut App,
+    has_character: bool,
     change: impl FnOnce(&mut Settings),
 ) -> Result<(), String> {
     // Another running copy of the app may have saved since.
@@ -84,7 +85,7 @@ pub(super) fn change_settings(
     let mut settings = saved.unwrap_or_else(|| cx.global::<Settings>().clone());
     change(&mut settings);
     cx.set_global(settings.clone());
-    set_menus(cx);
+    set_menus(cx, has_character);
     apply_theme(cx);
     settings.save()
 }
@@ -115,16 +116,19 @@ fn persona_theme() -> ThemeConfig {
     toml::from_str(include_str!("../assets/theme.toml")).expect("the shipped theme is valid")
 }
 
-/// The app menus, with a check mark at the current theme.
-pub(super) fn set_menus(cx: &mut App) {
+/// The app menus, with a check mark at the current theme. Only the first window can be
+/// without a character, and only while it is the only one.
+pub(super) fn set_menus(cx: &mut App, has_character: bool) {
     let current = cx.global::<Settings>().theme;
     cx.set_menus([
         Menu::new("File").items([
             MenuItem::action("New", New),
-            MenuItem::action("Open...", Open),
-            MenuItem::action("Save", Save),
-            MenuItem::action("Save As...", SaveAs),
-            MenuItem::action("Rule profiles...", RuleProfiles),
+            MenuItem::action("Open…", Open),
+            MenuItem::separator(),
+            MenuItem::action("Save", Save).disabled(!has_character),
+            MenuItem::action("Save as…", SaveAs).disabled(!has_character),
+            MenuItem::separator(),
+            MenuItem::action("Rule profiles…", RuleProfiles),
         ]),
         Menu::new("View").items([
             MenuItem::action("Persona theme", PersonaTheme)

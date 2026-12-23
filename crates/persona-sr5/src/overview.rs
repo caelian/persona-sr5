@@ -106,16 +106,16 @@ pub(super) fn checked_stats(rules: &Rules, character: &Character, cx: &App) -> D
 }
 
 /// What a priority letter gives the character, or why it is not available.
-type Gives = Result<String, String>;
+pub(super) type Gives = Result<String, String>;
 
 /// A priority column's title, its letter, and what a letter gives the character.
-type PriorityColumn = (
+pub(super) type PriorityColumn = (
     &'static str,
     PriorityField,
     fn(&Rules, &Character, &PriorityRow) -> Gives,
 );
 
-const PRIORITY_COLUMNS: [PriorityColumn; 5] = [
+pub(super) const PRIORITY_COLUMNS: [PriorityColumn; 5] = [
     ("Metatype", |p| &mut p.metatype, metatype_gives),
     (
         "Attributes",
@@ -218,7 +218,7 @@ fn priority_row(
                 .collect();
             div()
                 .text_color(cx.theme().danger)
-                .child(format!("{problem}, pick {}", fitting.join(" or ")))
+                .child(format!("{problem}, pick {}", one_of(&fitting)))
         }
     };
     let id = format!("priority-{label}");
@@ -228,6 +228,14 @@ fn priority_row(
         .child(cell(52.0).child(tree_menu(id, format!("{current:?}"), letters, cx)))
         .child(given.flex_1().min_w_0());
     field(label, choice, cx)
+}
+
+/// "A, B or C"
+fn one_of(names: &[String]) -> String {
+    match names {
+        [first @ .., last] if !first.is_empty() => format!("{} or {last}", first.join(", ")),
+        _ => names.concat(),
+    }
 }
 
 fn metatype_gives(rules: &Rules, character: &Character, row: &PriorityRow) -> Gives {
@@ -393,7 +401,7 @@ pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
         }))
 }
 
-fn method_name(method: CreationMethod) -> &'static str {
+pub(super) fn method_name(method: CreationMethod) -> &'static str {
     match method {
         CreationMethod::Priority => "Priority",
         CreationMethod::SumToTen => "Sum to Ten",
@@ -421,7 +429,9 @@ pub(super) fn method_menu(
     menu(id, method_name(current).into(), methods, cx)
 }
 
-fn creation_parts(creation: &mut Creation) -> (&mut Option<Level>, Option<&mut Priorities>) {
+pub(super) fn creation_parts(
+    creation: &mut Creation,
+) -> (&mut Option<Level>, Option<&mut Priorities>) {
     match creation {
         Creation::PointBuy { level } => (level, None),
         Creation::Priority { level, priorities } | Creation::SumToTen { level, priorities } => {

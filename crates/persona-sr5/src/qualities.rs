@@ -262,13 +262,14 @@ fn choices(
         let none: MenuAction = Rc::new(move |this, _, cx| {
             this.edit(cx, |c| edit_at(c, i, repeatable, |p| p.detail = None))
         });
-        let custom = ask_action("Detail".into(), move |_, c, text| {
-            edit_at(c, i, repeatable, |p| p.detail = Some(text))
-        });
+        let custom = ask_action(
+            format!("Detail of {}", display_name(rules, "qualities", &pick.id)),
+            move |_, c, text| edit_at(c, i, repeatable, |p| p.detail = Some(text)),
+        );
         choices.push(menu(
             format!("quality-{i}-detail"),
             pick.detail.clone().unwrap_or("Detail".into()),
-            vec![("None".into(), none), ("Custom...".into(), custom)],
+            vec![("None".into(), none), ("Custom…".into(), custom)],
             cx,
         ));
     }

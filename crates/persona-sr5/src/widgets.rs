@@ -1,28 +1,24 @@
 use super::*;
 
-/// `ask_input` whose text goes to the character.
+/// Dialog with one text input; `button` hands the trimmed text to the character.
 pub(super) fn ask_text(
     title: impl Into<SharedString>,
+    button: &'static str,
     window: &mut Window,
     cx: &mut Context<Persona>,
     set: impl Fn(&Rules, &mut Character, String) + 'static,
 ) {
-    ask_input(title, window, cx, move |this, _, cx, text| {
-        edit_with_rules(this, cx, |r, c| set(r, c, text.clone()))
-    });
+    ask_in(
+        title,
+        button,
+        |_| None,
+        window,
+        cx,
+        move |this, _, cx, text| edit_with_rules(this, cx, |r, c| set(r, c, text.clone())),
+    );
 }
 
-/// Dialog with one text input; OK hands the trimmed text, if any, to `set`.
-pub(super) fn ask_input(
-    title: impl Into<SharedString>,
-    window: &mut Window,
-    cx: &mut Context<Persona>,
-    set: impl Fn(&mut Persona, &mut Window, &mut Context<Persona>, String) + 'static,
-) {
-    ask_in(title, |_| None, window, cx, set);
-}
-
-/// `ask_input` for an amount of nuyen, written out below while typing. What isn't clearly
+/// `ask_text` for an amount of nuyen, written out below while typing. What isn't clearly
 /// one stays as typed and isn't accepted: dropping a stray key could make it another amount.
 pub(super) fn ask_nuyen(
     title: impl Into<SharedString>,
@@ -37,16 +33,25 @@ pub(super) fn ask_nuyen(
             None => Err(WHOLE_NUYEN.to_string()),
         })
     };
-    ask_in(title, read, window, cx, move |this, _, cx, text| {
-        if let Some(amount) = parse_nuyen(&text) {
-            edit_with_rules(this, cx, |r, c| set(r, c, amount))
-        }
-    });
+    ask_in(
+        title,
+        "Apply",
+        read,
+        window,
+        cx,
+        move |this, _, cx, text| {
+            if let Some(amount) = parse_nuyen(&text) {
+                edit_with_rules(this, cx, |r, c| set(r, c, amount))
+            }
+        },
+    );
 }
 
-/// `ask_input` that shows below how the text is `read`, or why it isn't accepted.
-fn ask_in(
+/// Dialog with one text input that shows below how the text is `read`, or why it isn't
+/// accepted; `button` hands the trimmed text to `set`.
+pub(super) fn ask_in(
     title: impl Into<SharedString>,
+    button: &'static str,
     read: impl Fn(&str) -> Option<Result<String, String>> + 'static,
     window: &mut Window,
     cx: &mut Context<Persona>,
@@ -58,8 +63,9 @@ fn ask_in(
     input.update(cx, |input, cx| input.focus(window, cx));
     window.open_dialog(cx, move |dialog, _, cx| {
         let field = Input::new(&input);
-        let read = read(input.read(cx).value().trim());
-        let accepted = !matches!(read, Some(Err(_)));
+        let text = input.read(cx).value().trim().to_string();
+        let read = read(&text);
+        let accepted = !text.is_empty() && !matches!(read, Some(Err(_)));
         let read = read.map(|read| {
             let line = div().h(px(20.0)).text_sm();
             match read {
@@ -67,24 +73,27 @@ fn ask_in(
                 Err(text) => line.text_color(cx.theme().danger).child(text),
             }
         });
-        let (input, entity, set) = (input.clone(), entity.clone(), set.clone());
+        let (entity, set) = (entity.clone(), set.clone());
         let submit = Rc::new(move |window: &mut Window, cx: &mut App| {
-            let text = input.read(cx).value().trim().to_string();
-            if !text.is_empty() {
-                entity.update(cx, |this, cx| set(this, window, cx, text));
-            }
+            entity.update(cx, |this, cx| set(this, window, cx, text.clone()));
         });
         let enter = submit.clone();
+        let cancel = Button::new("cancel")
+            .label("Cancel")
+            .on_click(|_, window, cx| window.close_dialog(cx));
+        let take = Button::new("take")
+            .label(button)
+            .primary()
+            .disabled(!accepted)
+            .on_click(move |_, window, cx| {
+                submit(window, cx);
+                window.close_dialog(cx);
+            });
         dialog
             .title(title.clone())
             .child(field)
             .children(read)
-            .footer(Button::new("ok").label("OK").disabled(!accepted).on_click(
-                move |_, window, cx| {
-                    submit(window, cx);
-                    window.close_dialog(cx);
-                },
-            ))
+            .footer(DialogFooter::new().child(cancel).child(take))
             // Enter in the text box goes to the dialog, not to the button.
             .on_ok(move |_, window, cx| {
                 if accepted {
@@ -98,7 +107,7 @@ fn ask_in(
 /// Dialog that asks before an action: a button per action beside `dismiss`, which does
 /// nothing. The first action is the main one and starts focused.
 pub(super) fn ask(
-    title: &'static str,
+    title: impl Into<SharedString>,
     detail: Vec<String>,
     actions: Vec<(&'static str, MenuAction)>,
     dismiss: &'static str,
@@ -119,6 +128,7 @@ pub(super) fn ask(
         })
         .collect();
     let main = choices[0].1.clone();
+    let title = title.into();
     window.open_dialog(cx, move |dialog, _, _| {
         let buttons = choices.iter().enumerate().rev().map(|(i, choice)| {
             let (label, focus, run) = choice.clone();
@@ -131,7 +141,7 @@ pub(super) fn ask(
         let footer = DialogFooter::new().children(buttons);
         let choices = choices.clone();
         dialog
-            .title(title)
+            .title(title.clone())
             .close_button(false)
             .overlay_closable(false)
             .children(detail.iter().map(|line| div().child(line.clone())))
@@ -171,7 +181,7 @@ pub(super) fn field(label: impl Into<SharedString>, control: impl IntoElement, c
 }
 
 /// What the two `columns` share, so that they fit beside the panel in the default window.
-const PAGE: f32 = 900.0;
+pub(super) const PAGE: f32 = 900.0;
 
 /// A page of two columns, the left one `width` wide.
 pub(super) fn columns(width: f32, left: Div, right: Div) -> Div {
@@ -506,7 +516,9 @@ pub(super) fn ask_action(
     let set = Rc::new(set);
     Rc::new(move |_, window, cx| {
         let set = set.clone();
-        ask_text(title.clone(), window, cx, move |r, c, text| set(r, c, text))
+        ask_text(title.clone(), "Apply", window, cx, move |r, c, text| {
+            set(r, c, text)
+        })
     })
 }
 

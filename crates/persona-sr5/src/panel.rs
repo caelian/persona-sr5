@@ -209,21 +209,20 @@ fn karma(rules: &Rules, character: &Character, cx: &App) -> Div {
         ("Swapped spells", karma.swapped_spells),
     ]
     .map(|(label, karma)| (label, -i64::from(karma)));
-    gauge(
-        "Karma",
-        left.to_string(),
-        format!("left of {budget}"),
-        spent,
-        budget,
-        cx,
-    )
-    .children(
+    let (number, about) = left_of(left, budget.to_string(), |n| n.to_string());
+    gauge("Karma", number, about, spent, budget, cx).children(
         parts
             .into_iter()
             .chain(gains)
             .filter(|(_, karma)| *karma != 0)
             .map(|(label, karma)| line(label.into(), karma.to_string(), false, cx)),
     )
+}
+
+/// A budget's number and what it says: ("5", "left of 25") or ("3", "over 25").
+pub(super) fn left_of(left: i64, budget: String, show: fn(u64) -> String) -> (String, String) {
+    let about = if left < 0 { "over" } else { "left of" };
+    (show(left.unsigned_abs()), format!("{about} {budget}"))
 }
 
 /// What is left of a budget, over ticks that fill as it is spent.
@@ -292,7 +291,10 @@ fn points(rules: &Rules, character: &Character, cx: &App) -> Div {
         let label = capitalized(name) + plural;
         section = section.child(line(
             label,
-            format!("{left} of {}", pool.available),
+            match left {
+                0.. => format!("{left} of {}", pool.available),
+                _ => format!("{} over {}", -left, pool.available),
+            },
             bad,
             cx,
         ));
@@ -348,19 +350,32 @@ fn to_fix(rules: &Rules, problems: Vec<Problem>, cx: &mut Context<Persona>) -> D
         } else {
             (IconName::TriangleAlert, theme.warning)
         };
-        let (hover, muted, radius) = (theme.accent, theme.muted_foreground, theme.radius);
         let tab = problem.tab;
         let knowledge = problem.about_knowledge();
         let powers = problem.about_powers();
-        div()
-            .id(("problem", i))
+        let text = capitalized(&with_names(rules, &problem.text));
+        let content = div()
             .h_flex()
             .items_start()
             .gap_2()
+            .w_full()
+            .whitespace_normal()
+            .child(Icon::new(icon).small().mt_1().text_color(color))
+            .child(
+                div()
+                    .v_flex()
+                    .flex_1()
+                    .min_w_0()
+                    .child(text.clone())
+                    .child(muted(format!("{tab:?}"), cx).text_xs()),
+            );
+        Button::new(("problem", i))
+            .ghost()
+            .h_auto()
+            .w_full()
             .p_1()
-            .rounded(radius)
-            .cursor_pointer()
-            .hover(|style| style.bg(hover))
+            .accessibility_label(text)
+            .child(content)
             .on_click(cx.listener(move |this, _, _, cx| {
                 this.tab = tab;
                 if tab == Tab::Skills {
@@ -376,17 +391,62 @@ fn to_fix(rules: &Rules, problems: Vec<Problem>, cx: &mut Context<Persona>) -> D
                 }
                 cx.notify();
             }))
-            .child(Icon::new(icon).small().mt_1().text_color(color))
-            .child(
-                div()
-                    .v_flex()
-                    .flex_1()
-                    .min_w_0()
-                    .child(capitalized(&problem.text))
-                    .child(div().text_xs().text_color(muted).child(format!("{tab:?}"))),
-            )
     });
     section.children(rows.collect::<Vec<_>>())
+}
+
+/// What stands before a quoted id in core messages, and the category of its name; the
+/// longer of two endings comes first.
+const NAMED: [(&str, &str); 26] = [
+    ("metatype", "metatypes"),
+    ("magic type", "magic-types"),
+    ("tradition", "traditions"),
+    ("spell", "spells"),
+    ("preparation", "spells"),
+    ("ritual", "rituals"),
+    ("complex form", "complex-forms"),
+    ("drake power", "drake-powers"),
+    ("drake type has", "drake-powers"),
+    ("power", "adept-powers"),
+    ("drake type", "drake-types"),
+    ("element", "elements"),
+    ("group", "skill-groups"),
+    ("aspect", "skill-groups"),
+    ("skill", "skills"),
+    ("quality", "qualities"),
+    ("ruled out by", "qualities"),
+    ("mentor", "mentor-spirits"),
+    ("atrix action", "matrix-actions"),
+    ("spirit type", "spirits"),
+    ("option", "options"),
+    ("gear", "gear"),
+    ("into", "gear"),
+    ("needs", "gear"),
+    ("too high for", "gear"),
+    ("for", "skills"),
+];
+
+/// A core message with the names of the ids it quotes; what has none stays quoted.
+fn with_names(rules: &Rules, message: &str) -> String {
+    let mut shown = String::new();
+    let mut rest = message;
+    while let Some((before, quoted)) = rest.split_once('`')
+        && let Some((id, after)) = quoted.split_once('`')
+    {
+        let kind = before.trim_end();
+        let category = NAMED.iter().find(|(end, _)| kind.ends_with(end));
+        // A part is named without its kind, after the item it is in.
+        let category = category.map(|(_, category)| *category);
+        let category = category.or(message.starts_with("gear").then_some("gear"));
+        let book = kind.ends_with("book");
+        let book = rules.books.iter().find(|b| book && b.id == id);
+        let text = category.and_then(|category| rules.text("en", category, id));
+        let name = book.map(|b| &b.name).or(text.map(|t| &t.name));
+        shown += before;
+        shown += &name.map_or(format!("\"{id}\""), String::clone);
+        rest = after;
+    }
+    shown + rest
 }
 
 fn capitalized(text: &str) -> String {
@@ -550,6 +610,42 @@ mod tests {
         assert_eq!(problem_tab(element, &ALL), Tab::Drake);
         let shown = [Tab::Overview, Tab::Resonance];
         assert_eq!(problem_tab("free skill `x`", &shown), Tab::Resonance);
+    }
+
+    #[test]
+    fn messages_show_names_for_ids() {
+        let (rules, _) = rules_and_human();
+        for (message, shown) in [
+            (
+                "magic type `mystic-adept`: not available at priority E",
+                "magic type Mystic Adept: not available at priority E",
+            ),
+            ("unknown metatype `dragon`", "unknown metatype \"dragon\""),
+            ("knowledge `Law`: above 6", "knowledge \"Law\": above 6"),
+            ("book `sg`: x", "book Street Grimoire: x"),
+            (
+                "gear `contacts`: `smartlink` is not at its rating",
+                "gear Contacts: Smartlink is not at its rating",
+            ),
+            (
+                "power `improved-ability`: level 3, at most 2 for `pistols` rated 4",
+                "power Improved Ability (Skill): level 3, at most 2 for Pistols rated 4",
+            ),
+            (
+                "the drake type has `dual-natured` already",
+                "the drake type has Dual Natured already",
+            ),
+            ("a lone ` stays", "a lone ` stays"),
+        ] {
+            assert_eq!(with_names(&rules, message), shown);
+        }
+    }
+
+    #[test]
+    fn a_budget_says_what_is_left_or_over() {
+        let shown = |left| left_of(left, "25".into(), |n| n.to_string());
+        assert_eq!(shown(5), ("5".into(), "left of 25".into()));
+        assert_eq!(shown(-3), ("3".into(), "over 25".into()));
     }
 
     #[test]

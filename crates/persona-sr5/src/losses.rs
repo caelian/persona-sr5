@@ -18,15 +18,129 @@ pub(super) fn confirm_losses(
     if lost.is_empty() {
         return apply(this, cx);
     }
+    let (title, button) = change_title(rules, before, &after);
     let apply: MenuAction = Rc::new(move |this, _, cx| apply(this, cx));
+    let detail = std::iter::once("This also removes:".to_string()).chain(lost);
     ask(
-        "This also removes:",
-        lost,
-        vec![("Continue", apply)],
+        title,
+        detail.collect(),
+        vec![(button, apply)],
         "Cancel",
         window,
         cx,
     );
+}
+
+/// What a menu sets, by the noun its loss dialog uses, with the name of what is set.
+/// The first that differs is the one the user changed; the later ones may follow from it.
+type Named = (&'static str, fn(&Rules, &Character) -> Option<String>);
+
+const NAMED_CHOICES: [Named; 10] = [
+    ("metatype", |r, c| {
+        Some(display_name(r, "metatypes", &c.metatype))
+    }),
+    ("creation method", |_, c| {
+        Some(method_name(c.creation.method()).into())
+    }),
+    ("magic type", |r, c| {
+        Some(display_name(r, "magic-types", &c.magic.as_ref()?.kind))
+    }),
+    ("Way", |r, c| {
+        let way = c.qualities.iter().find(|q| is_way(r, q))?;
+        Some(display_name(r, "qualities", &way.id))
+    }),
+    ("mentor spirit", |r, c| {
+        let mentor = c.qualities.iter().find_map(|q| q.mentor.as_ref())?;
+        Some(display_name(r, "mentor-spirits", mentor))
+    }),
+    ("mentor advantage", |_, c| {
+        let side = c.qualities.iter().find_map(|q| q.side)?;
+        Some(format!("{side:?}"))
+    }),
+    ("drake quality", |r, c| {
+        let mut qualities = c.qualities.iter();
+        let drake = qualities.find(|q| is_dracomorphosis(r, &q.id))?;
+        Some(display_name(r, "qualities", &drake.id))
+    }),
+    ("drake type", |r, c| {
+        let kind = c.qualities.iter().find_map(|q| q.drake_type.as_ref())?;
+        Some(display_name(r, "drake-types", kind))
+    }),
+    ("tradition", |r, c| {
+        let tradition = c.magic.as_ref()?.tradition.as_ref()?;
+        Some(display_name(r, "traditions", tradition))
+    }),
+    ("aspect", |r, c| {
+        let aspect = c.magic.as_ref()?.aspect.as_ref()?;
+        Some(display_name(r, "skill-groups", aspect))
+    }),
+];
+
+/// Asks for the edit by what it changes, and the button that makes it.
+fn change_title(rules: &Rules, before: &Character, after: &Character) -> (String, &'static str) {
+    for (noun, name) in NAMED_CHOICES {
+        let new = name(rules, after);
+        if new != name(rules, before) {
+            let new = new.unwrap_or("None".into());
+            return (format!("Change the {noun} to {new}?"), "Change");
+        }
+    }
+    if let Some(title) = priority_title(before, after) {
+        return (title, "Change");
+    }
+    let free = |c: &Character| c.magic.clone().map_or(Vec::new(), |m| m.free_skills);
+    if let Some(skill) = gone(&free(after), &free(before)).next() {
+        let skill = display_name(rules, "skills", skill);
+        return (format!("Make {skill} a free skill?"), "Change");
+    }
+    let knowledge = removed(&before.knowledge, &after.knowledge).map(|k| k.name.clone());
+    let name = knowledge
+        .or_else(|| removed_gear(&before.gear, &after.gear).map(|p| gear_label(rules, p)))
+        .or_else(|| {
+            let quality = removed(&before.qualities, &after.qualities)?;
+            Some(display_name(rules, "qualities", &quality.id))
+        });
+    match name {
+        Some(name) => (format!("Remove {name}?"), "Remove"),
+        None => ("Make this change?".into(), "Change"),
+    }
+}
+
+/// The Priority method swaps two letters, Sum to Ten changes one.
+fn priority_title(before: &Character, after: &Character) -> Option<String> {
+    let [mut old, mut new] = [before.creation.clone(), after.creation.clone()];
+    let [(_, Some(old)), (_, Some(new))] = [&mut old, &mut new].map(creation_parts) else {
+        return None;
+    };
+    let changed: Vec<_> = PRIORITY_COLUMNS
+        .into_iter()
+        .filter_map(|(label, letter_of, _)| {
+            let [old, new] = [*letter_of(old), *letter_of(new)];
+            (old != new).then_some((label, new))
+        })
+        .collect();
+    match changed[..] {
+        [(label, letter)] => Some(format!("Change the {label} priority to {letter:?}?")),
+        [(a, to_a), (b, to_b)] => Some(format!(
+            "Swap the priorities to {a} {to_a:?} and {b} {to_b:?}?"
+        )),
+        _ => None,
+    }
+}
+
+/// The entry that was taken out of the list; of two equal ones either.
+fn removed<'a, T: PartialEq>(before: &'a [T], after: &[T]) -> Option<&'a T> {
+    let mut entries = before.iter().enumerate();
+    let gone = entries.find(|(i, entry)| after.get(*i) != Some(*entry));
+    gone.filter(|_| after.len() < before.len()).map(|(_, e)| e)
+}
+
+/// The same for an item or, at any depth, a part.
+fn removed_gear<'a>(before: &'a [GearPick], after: &[GearPick]) -> Option<&'a GearPick> {
+    removed(before, after).or_else(|| {
+        let mut pairs = before.iter().zip(after);
+        pairs.find_map(|(b, a)| removed_gear(&b.with, &a.with))
+    })
 }
 
 /// What an edit dropped besides the entry it was made on, by name. A quality set
@@ -48,7 +162,8 @@ pub(super) fn losses(rules: &Rules, before: &Character, after: &Character) -> Ve
                 lost.push(quality);
             }
             if is_way(rules, old) {
-                lost.extend(old.mentor.iter().map(|m| name("mentor-spirits", m)));
+                let mentors = old.mentor.iter();
+                lost.extend(mentors.map(|m| format!("Mentor {}", name("mentor-spirits", m))));
             }
             lost.extend(old.element.iter().map(|e| name("elements", e)));
             lost.extend(old.drake_powers.keys().map(|p| name("drake-powers", p)));
@@ -155,7 +270,8 @@ fn magic_losses(rules: &Rules, old: &Magic, new: Option<&Magic>) -> Vec<String> 
         lost.push(format!("Aspect {}", name("skill-groups", aspect)));
     }
     if new.is_none() {
-        lost.extend(old.tradition.iter().map(|t| name("traditions", t)));
+        let traditions = old.tradition.iter();
+        lost.extend(traditions.map(|t| format!("{} tradition", name("traditions", t))));
     }
     lost.extend(
         gone(&old.free_skills, &kept.free_skills)
@@ -194,6 +310,79 @@ fn gone<'a, T: PartialEq>(old: &'a [T], new: &'a [T]) -> impl Iterator<Item = &'
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn asks_for_the_change_by_name() {
+        let (rules, c) = rules_and_human();
+        let mut after = c.clone();
+        set_metatype(&rules, &mut after, "troll".into());
+        let (title, _) = change_title(&rules, &c, &after);
+        assert_eq!(title, "Change the metatype to Troll?");
+        set_magic_type(&rules, &mut after, Some(ADEPT.into()));
+        let mut none = after.clone();
+        set_magic_type(&rules, &mut none, None);
+        let (title, _) = change_title(&rules, &after, &none);
+        assert_eq!(title, "Change the magic type to None?");
+
+        let title = |c: &Character, set: &dyn Fn(&mut Character)| {
+            let mut after = c.clone();
+            set(&mut after);
+            change_title(&rules, c, &after).0
+        };
+        let mut c = c.clone();
+        set_magic_type(&rules, &mut c, Some(ADEPT.into()));
+        set_mentor(&rules, &mut c, MENTOR_SPIRIT, Some("shark".into()));
+        let way = |c: &mut Character| set_way(&rules, c, Some("beasts-way"));
+        let name = display_name(&rules, "qualities", "beasts-way");
+        assert_eq!(title(&c, &way), format!("Change the Way to {name}?"));
+        let mentor = |c: &mut Character| set_mentor(&rules, c, MENTOR_SPIRIT, None);
+        assert_eq!(title(&c, &mentor), "Change the mentor spirit to None?");
+        let drake = |c: &mut Character| set_dracomorphosis(&rules, c, Some("drake"));
+        let name = display_name(&rules, "qualities", "drake");
+        assert_eq!(
+            title(&c, &drake),
+            format!("Change the drake quality to {name}?")
+        );
+        let free =
+            |c: &mut Character| c.magic.as_mut().unwrap().free_skills = vec!["pistols".into()];
+        assert_eq!(title(&c, &free), "Make Pistols a free skill?");
+
+        let priorities = Priorities {
+            metatype: Priority::D,
+            attributes: Priority::A,
+            magic: Priority::C,
+            skills: Priority::B,
+            resources: Priority::E,
+        };
+        let level = None;
+        let letter = |c: &mut Character| set_priority(&rules, c, |p| &mut p.magic, Priority::B);
+        c.creation = Creation::Priority { level, priorities };
+        assert_eq!(
+            title(&c, &letter),
+            "Swap the priorities to Magic B and Skills C?"
+        );
+        c.creation = Creation::SumToTen { level, priorities };
+        assert_eq!(title(&c, &letter), "Change the Magic priority to B?");
+
+        let gear = |id| new_pick(rules.gear.iter().find(|g| g.id == id).unwrap());
+        let part = gear("sim-module");
+        let part_name = gear_label(&rules, &part);
+        c.gear = vec![gear("renraku-sensei")];
+        c.gear[0].with = vec![part];
+        let remove_part = |c: &mut Character| drop(c.gear[0].with.remove(0));
+        assert_eq!(title(&c, &remove_part), format!("Remove {part_name}?"));
+        // One of two equal items.
+        c.gear.push(c.gear[0].clone());
+        let item_name = gear_label(&rules, &c.gear[0]);
+        let remove_item = |c: &mut Character| drop(c.gear.remove(1));
+        assert_eq!(title(&c, &remove_item), format!("Remove {item_name}?"));
+        c.qualities.push(QualityPick {
+            id: "aptitude".into(),
+            ..Default::default()
+        });
+        let remove_quality = |c: &mut Character| drop(c.qualities.pop());
+        assert_eq!(title(&c, &remove_quality), "Remove Aptitude?");
+    }
 
     #[test]
     fn names_what_an_edit_drops() {
@@ -247,7 +436,7 @@ mod tests {
         set_way(&rules, &mut c, Some("beasts-way"));
         set_mentor(&rules, &mut c, "beasts-way", Some("cat".into()));
         let way = |c: &mut Character| set_way(&rules, c, None);
-        assert_eq!(lost(&c, &way), ["Cat"]);
+        assert_eq!(lost(&c, &way), ["Mentor Cat"]);
 
         // A new metatype asks about ranks above its maximum, not about a lower start.
         c.attributes.insert(Attribute::Agility, 2);

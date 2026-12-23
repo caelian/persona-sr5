@@ -87,9 +87,19 @@ pub(super) fn profiles_page(rules: &Rules, shown: &str, cx: &mut Context<Persona
         this.editing_profile = None;
         cx.notify();
     });
-    let new = add_button("new-profile", "New profile...", cx, |_, window, cx| {
-        ask_input(
+    let new = add_button("new-profile", "New profile…", cx, |_, window, cx| {
+        let names = cx.global::<Settings>().profiles.iter();
+        let names: Vec<_> = names.map(|p| p.name.clone()).collect();
+        let read = move |name: &str| {
+            Some(match names.iter().any(|n| n == name) {
+                true => Err("Another profile has this name".to_string()),
+                false => Ok(String::new()),
+            })
+        };
+        ask_in(
             "Name of the new profile",
+            "Create",
+            read,
             window,
             cx,
             |this, window, cx, name| {
@@ -126,9 +136,9 @@ pub(super) fn profiles_page(rules: &Rules, shown: &str, cx: &mut Context<Persona
     });
     let pick = menu("shown-profile", name.clone(), names.collect(), cx);
     let deleted = name.clone();
-    let delete = add_button("delete-profile", "Delete...", cx, move |_, window, cx| {
+    let delete = add_button("delete-profile", "Delete…", cx, move |_, window, cx| {
         let name = deleted.clone();
-        let detail = format!("{name}: its characters keep their saved copy of it.");
+        let title = format!("Delete \"{name}\"?");
         let delete: MenuAction = Rc::new(move |this, window, cx| {
             this.change_settings(window, cx, |s| {
                 s.profiles.retain(|p| p.name != name);
@@ -136,8 +146,8 @@ pub(super) fn profiles_page(rules: &Rules, shown: &str, cx: &mut Context<Persona
             })
         });
         ask(
-            "Delete the profile?",
-            vec![detail],
+            title,
+            vec!["Its characters keep their saved copy of it.".into()],
             vec![("Delete", delete)],
             "Cancel",
             window,

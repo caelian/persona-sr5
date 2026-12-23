@@ -56,7 +56,7 @@ fn profile_menu(character: &Character, cx: &mut Context<Persona>) -> Div {
     let pick = none_select("profile", label, ids, current, cx, move |_, c, name| {
         c.rules.profile = name.and_then(|n| profiles.iter().find(|p| p.name == n).cloned());
     });
-    let edit = add_button("edit-profiles", "Edit profiles...", cx, |this, _, cx| {
+    let edit = add_button("edit-profiles", "Edit profiles…", cx, |this, _, cx| {
         this.edit_profiles(cx)
     });
     div().h_flex().gap_2().child(pick).child(edit)

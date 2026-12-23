@@ -73,7 +73,7 @@ impl GearArea {
     }
 }
 
-/// The area of the item a problem names, e.g. "gear `helmet`: ...", or of the Essence.
+/// The area of the item a problem names, e.g. "gear `helmet`: …", or of the Essence.
 pub(super) fn gear_named_in(rules: &Rules, problem: &str) -> Option<GearArea> {
     if problem.starts_with("Essence") {
         return Some(GearArea::Augmentations);
@@ -99,8 +99,7 @@ pub(super) fn gear(
 ) -> Div {
     let (spent, budget) = (character.nuyen_spent(rules), character.nuyen(rules));
     let left = nuyen_left(rules, character);
-    let number = signed_nuyen(left);
-    let about = format!("left of {}", nuyen(budget));
+    let (number, about) = left_of(left, nuyen(budget), |n| nuyen(n as u32));
     let gauge = gauge("Nuyen", number, about, spent.into(), budget.into(), cx);
     let essence = (area == GearArea::Augmentations).then(|| essence_gauge(rules, character, cx));
     let cost_in = |area| {
@@ -583,7 +582,7 @@ fn about(rules: &Rules, character: &Character, pick: &GearPick, part: bool) -> S
 }
 
 /// One of the item at its lowest rating.
-fn new_pick(gear: &Gear) -> GearPick {
+pub(super) fn new_pick(gear: &Gear) -> GearPick {
     GearPick {
         id: gear.id.clone(),
         rating: gear.ratings.map(|[min, _]| min),
@@ -715,7 +714,7 @@ fn finished(gear: &Gear, pick: &GearPick, text: &str) -> Result<GearPick, String
     let text = text.trim();
     match gear.choice {
         Some(GearChoice::Skill) if pick.skill.is_none() => return Err(not_chosen("Skill")),
-        Some(GearChoice::Detail) if text.is_empty() => return Err(NOT_TYPED.into()),
+        Some(GearChoice::Detail) if text.is_empty() => return Err(not_typed("Name")),
         Some(GearChoice::Detail) => return Ok(with_detail(pick, text.into())),
         _ => {}
     }
@@ -848,7 +847,7 @@ fn draft_choices(
             .collect();
         skills.sort_by_cached_key(|(name, _)| name.to_lowercase());
         let skill = pick.skill.as_ref();
-        let skill = skill.map_or("Choose...".into(), |id| display_name(rules, "skills", id));
+        let skill = skill.map_or("Choose…".into(), |id| display_name(rules, "skills", id));
         let skills = menu("draft-skill", skill, skills, cx);
         lines.push(line("Skill".into(), skills, false, cx));
     }
@@ -871,7 +870,7 @@ fn draft_choices(
             });
             (name, set)
         });
-        let usual = menu("draft-usual", "Choose...".into(), items.collect(), cx);
+        let usual = menu("draft-usual", "Choose…".into(), items.collect(), cx);
         lines.push(line("Usual names".into(), usual, false, cx));
     }
     if host.is_none() && !bought_singly(gear) {
@@ -941,7 +940,7 @@ fn suggestions(
     if nodes.is_empty() {
         return None;
     }
-    nodes.push(Node::Item("Custom...".into(), ask_detail(rules, id, set)));
+    nodes.push(Node::Item("Custom…".into(), ask_detail(rules, id, set)));
     Some(nodes)
 }
 
@@ -1069,7 +1068,7 @@ mod tests {
         let buy = |pick: &GearPick, text: &str| finished(pick.gear(&rules).unwrap(), pick, text);
         let mut sin = pick(&rules, "fake-sin");
         sin.rating = Some(4);
-        assert_eq!(buy(&sin, " "), Err(NOT_TYPED.into()));
+        assert_eq!(buy(&sin, " "), Err(not_typed("Name")));
         let bought = buy(&sin, " Jane Doe ").unwrap();
         assert_eq!(bought, with_detail(&sin, "Jane Doe".into()));
         assert_eq!(bought.cost(&rules), 10_000);
@@ -1128,7 +1127,7 @@ mod tests {
         };
         let licences = labels("fake-license").unwrap();
         assert_eq!(licences.first().unwrap(), "Possession of firearms");
-        assert_eq!(licences.last().unwrap(), "Custom...");
+        assert_eq!(licences.last().unwrap(), "Custom…");
         assert_eq!(licences.len(), 18);
         assert!(labels("fake-sin").is_none());
     }

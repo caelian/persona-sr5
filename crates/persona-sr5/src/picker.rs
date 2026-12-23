@@ -43,7 +43,7 @@ pub(super) enum Pick {
     /// After choosing one of the labelled versions, which the title names.
     Choose(&'static str, Vec<(String, MenuAction)>),
     /// After typing a text, which the title names.
-    Name(&'static str, SetText),
+    Name(String, SetText),
     /// Has a pane of its own.
     Show {
         /// Starts what `details` shows and changes.
@@ -208,7 +208,7 @@ fn plain_details(
                 });
                 (label.clone(), set)
             });
-            let label = version.clone().unwrap_or("Choose...".into());
+            let label = version.clone().unwrap_or("Choose…".into());
             let choice = menu("picker-version", label, items.collect(), cx);
             body = body.child(line(title.to_string(), choice, false, cx));
             let chosen = versions.iter().find(|(l, _)| Some(l) == version.as_ref());
@@ -220,7 +220,7 @@ fn plain_details(
             body = body.child(text_line(title.to_string(), text, cx));
             let (typed, set) = (text.read(cx).value().trim().to_string(), set.clone());
             if typed.is_empty() {
-                Err(NOT_TYPED.into())
+                Err(not_typed(title))
             } else {
                 Ok(Rc::new(
                     move |this: &mut Persona, _: &mut Window, cx: &mut Context<Persona>| {
@@ -238,8 +238,10 @@ fn plain_details(
     }
 }
 
-/// Why an offer can't be added before its text is typed.
-pub(super) const NOT_TYPED: &str = "Enter a name";
+/// Why an offer can't be added before the text its title asks for is typed.
+pub(super) fn not_typed(title: &str) -> String {
+    format!("Enter the {}", title.to_lowercase())
+}
 
 /// The same for a choice, by its title.
 pub(super) fn not_chosen(title: &str) -> String {

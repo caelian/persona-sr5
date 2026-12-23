@@ -340,12 +340,12 @@ fn add_specific_row(
         .child(name_cell(name, abbreviation(skill.attribute), true, cx))
         .child(
             Button::new(SharedString::from(format!("{id}-add")))
-                .label("Add...")
+                .label("Add…")
                 .small()
                 .compact()
                 .on_click(cx.listener(move |_, _, window, cx| {
                     let id = id.clone();
-                    ask_text(title.clone(), window, cx, move |r, c, detail| {
+                    ask_text(title.clone(), "Add", window, cx, move |r, c, detail| {
                         // An existing detail is reused, never listed twice.
                         edit_skill(r, c, &id, Some(&detail), 0, |p| p.rating = p.rating.max(1))
                     });
@@ -465,12 +465,18 @@ fn skill_row(
         };
         let custom = {
             let (id, detail) = (id.clone(), detail.clone());
-            ask_action("Specialization".into(), move |r, c, spec| {
-                edit_skill(r, c, &id, detail.as_deref(), floor, |p| {
-                    p.specializations.clear();
-                    p.custom_specializations = vec![spec];
-                })
-            })
+            ask_action(
+                format!(
+                    "Specialization in {}",
+                    display_name(rules, "skills", &skill.id)
+                ),
+                move |r, c, spec| {
+                    edit_skill(r, c, &id, detail.as_deref(), floor, |p| {
+                        p.specializations.clear();
+                        p.custom_specializations = vec![spec];
+                    })
+                },
+            )
         };
         let items = std::iter::once(("None".to_string(), choose(None)))
             .chain(
@@ -479,7 +485,7 @@ fn skill_row(
                     .iter()
                     .map(|s| (spec_name(s), choose(Some(s.clone())))),
             )
-            .chain(std::iter::once(("Custom...".to_string(), custom)))
+            .chain(std::iter::once(("Custom…".to_string(), custom)))
             .collect();
         spec = spec.child(menu(format!("{key}-spec"), label, items, cx));
     }
