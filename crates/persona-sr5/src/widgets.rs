@@ -375,12 +375,11 @@ pub(super) type RowList = (
 
 /// A name input whose edits go to the row it currently sits at in `list`.
 pub(super) fn row_input(
-    value: String,
     (inputs, rename): RowList,
     window: &mut Window,
     cx: &mut Context<Persona>,
 ) -> Entity<InputState> {
-    let input = cx.new(|cx| InputState::new(window, cx).default_value(value));
+    let input = cx.new(|cx| InputState::new(window, cx));
     cx.subscribe(&input, move |this: &mut Persona, input, event, cx| {
         if let InputEvent::Change = event
             && let Some(i) = inputs(this)
@@ -388,7 +387,7 @@ pub(super) fn row_input(
                 .position(|e| e.entity_id() == input.entity_id())
         {
             let value = input.read(cx).value().to_string();
-            this.edit(cx, |c| rename(c, i, value));
+            this.edit_from(Some(input.entity_id()), cx, |c| rename(c, i, value));
         }
     })
     .detach();
@@ -401,7 +400,7 @@ pub(super) fn new_row_input(
     window: &mut Window,
     cx: &mut Context<Persona>,
 ) -> Entity<InputState> {
-    let input = row_input(String::new(), list, window, cx);
+    let input = row_input(list, window, cx);
     input.update(cx, |input, cx| input.focus(window, cx));
     input
 }
@@ -412,26 +411,6 @@ pub(super) fn name_input_cell(input: &Entity<InputState>) -> Div {
         .flex_1()
         .min_w(px(140.0))
         .child(Input::new(input).small())
-}
-
-pub(super) fn name_inputs(
-    character: Option<&Character>,
-    window: &mut Window,
-    cx: &mut Context<Persona>,
-) -> (Vec<Entity<InputState>>, Vec<Entity<InputState>>) {
-    let Some(c) = character else {
-        return (Vec::new(), Vec::new());
-    };
-    (
-        c.knowledge
-            .iter()
-            .map(|k| row_input(k.name.clone(), KNOWLEDGE_NAME, window, cx))
-            .collect(),
-        c.contacts
-            .iter()
-            .map(|k| row_input(k.name.clone(), CONTACT_NAME, window, cx))
-            .collect(),
-    )
 }
 
 /// `-` value `+`, each button disabled at its end of `range`. A range of more than

@@ -8,10 +8,10 @@ use std::sync::Arc;
 
 use gpui::{
     Action, Anchor, AnyElement, App, AppContext, AsyncWindowContext, Bounds, Context, Div, Entity,
-    FocusHandle, Hsla, Image, ImageFormat, InteractiveElement, IntoElement, KeyBinding, Menu,
-    MenuItem, ParentElement, PathPromptOptions, Pixels, QuitMode, Render, ScrollHandle,
-    SharedString, Stateful, StatefulInteractiveElement, Styled, Task, TaskExt, WeakEntity, Window,
-    WindowBounds, WindowOptions, actions, div, img, px, size,
+    EntityId, FocusHandle, Focusable, Hsla, Image, ImageFormat, InteractiveElement, IntoElement,
+    KeyBinding, Menu, MenuItem, ParentElement, PathPromptOptions, Pixels, QuitMode, Render,
+    ScrollHandle, SharedString, Stateful, StatefulInteractiveElement, Styled, Task, TaskExt,
+    WeakEntity, Window, WindowBounds, WindowOptions, actions, div, img, px, size,
 };
 use gpui_component::{
     ActiveTheme, Disableable, GlobalState, Icon, IconName, IndexPath, Root, Selectable, Sizable,
@@ -19,7 +19,7 @@ use gpui_component::{
     button::{Button, ButtonVariants},
     checkbox::Checkbox,
     dialog::DialogFooter,
-    input::{Input, InputEvent, InputState},
+    input::{Input, InputEvent, InputState, Redo, Undo},
     list::{List, ListDelegate, ListItem, ListState},
     menu::{AppMenuBar, DropdownMenu, PopupMenuItem},
     notification::Notification,
@@ -64,6 +64,7 @@ mod rules_tab;
 mod search_menu;
 mod settings;
 mod skills;
+mod undo;
 mod widgets;
 
 use attributes::*;
@@ -84,6 +85,7 @@ use rules_tab::*;
 use search_menu::*;
 use settings::*;
 use skills::*;
+use undo::*;
 use widgets::*;
 
 actions!(
@@ -117,7 +119,9 @@ struct Persona {
     knowledge_names: Vec<Entity<InputState>>,
     contact_names: Vec<Entity<InputState>>,
     path: Option<PathBuf>,
-    dirty: bool,
+    /// The character as in its file, or as created.
+    saved: Option<Character>,
+    trail: Trail,
     tab: Tab,
     skills: SkillsView,
     /// The Magic tab shows a mystic adept's powers instead of the spells; not saved.
@@ -182,15 +186,15 @@ impl Persona {
             window.push_notification(Notification::error(message), cx);
             return false;
         }
+        self.saved = self.character.clone();
         self.path = Some(path);
-        self.dirty = false;
         cx.notify();
         true
     }
 
     /// Closes at once when clean; otherwise asks Save/Discard/Cancel and closes later.
     fn should_close(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        let Some(character) = self.character.as_ref().filter(|_| self.dirty) else {
+        let Some(character) = self.character.as_ref().filter(|_| self.unsaved()) else {
             return true;
         };
         let title = format!("Save changes to \"{}\"?", character.name);
@@ -272,14 +276,6 @@ impl Persona {
         }
     }
 
-    fn edit(&mut self, cx: &mut Context<Self>, change: impl FnOnce(&mut Character)) {
-        if let Some(character) = &mut self.character {
-            change(character);
-            self.dirty = true;
-            cx.notify();
-        }
-    }
-
     fn load(&mut self, path: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
         match read_character(&path) {
             Err(e) => window.push_notification(Notification::error(e), cx),
@@ -299,11 +295,9 @@ impl Persona {
             open_window(cx, self.base.clone(), Some(Ok((path, character))));
             return;
         }
-        self.name.update(cx, |name, cx| {
-            name.set_value(character.name.clone(), window, cx)
-        });
-        (self.knowledge_names, self.contact_names) = name_inputs(Some(&character), window, cx);
+        self.saved = Some(character.clone());
         self.character = Some(character);
+        self.show_names(window, cx);
         self.path = path;
         self.editing_profile = None;
         set_menus(cx, true);
@@ -446,7 +440,7 @@ impl Render for Persona {
         let name = self
             .character
             .as_ref()
-            .map(|c| format!("{}{}", c.name, if self.dirty { "*" } else { "" }));
+            .map(|c| format!("{}{}", c.name, if self.unsaved() { "*" } else { "" }));
         let title = name
             .as_ref()
             .map_or("Persona".into(), |name| format!("Persona - {name}"));
@@ -536,6 +530,10 @@ impl Render for Persona {
             .on_action(cx.listener(Self::open))
             .on_action(cx.listener(Self::save))
             .on_action(cx.listener(Self::save_as))
+            .capture_action(cx.listener(before_name_input(Self::undo)))
+            .capture_action(cx.listener(before_name_input(Self::redo)))
+            .on_action(cx.listener(Self::undo))
+            .on_action(cx.listener(Self::redo))
             .on_action(cx.listener(Self::about))
             .on_action(cx.listener(|this, _: &PersonaTheme, window, cx| {
                 this.change_settings(window, cx, |s| s.theme = ThemeChoice::Persona)
@@ -632,26 +630,22 @@ fn open_window(
                     this.focus.focus(window, cx)
                 })
                 .detach();
-                let value = character.as_ref().map_or(String::new(), |c| c.name.clone());
-                let name = cx.new(|cx| InputState::new(window, cx).default_value(value));
+                let name = cx.new(|cx| InputState::new(window, cx));
                 cx.subscribe(&name, |this: &mut Persona, name, event, cx| {
                     if let InputEvent::Change = event {
                         let value = name.read(cx).value().to_string();
-                        this.edit(cx, |c| c.name = value);
+                        this.edit_from(Some(name.entity_id()), cx, |c| c.name = value);
                     }
                 })
                 .detach();
-                let (knowledge_names, contact_names) = name_inputs(character.as_ref(), window, cx);
                 // Another window may have switched the theme or changed a profile.
                 cx.observe_global::<Settings>(|this: &mut Persona, cx| {
                     this.menu_bar.update(cx, |menu_bar, cx| menu_bar.reload(cx));
-                    if let Some(profile) = this.changed_profile(cx) {
-                        this.edit(cx, |c| c.rules.profile = Some(profile));
-                    }
+                    this.follow_profile(cx);
                     cx.notify();
                 })
                 .detach();
-                Persona {
+                let mut this = Persona {
                     focus,
                     menu_bar: AppMenuBar::new(cx),
                     icon: Arc::new(Image::from_bytes(
@@ -661,12 +655,13 @@ fn open_window(
                     base: rules.clone(),
                     rules,
                     played: BTreeMap::new(),
+                    saved: character.clone(),
                     character,
+                    trail: Trail::default(),
                     name,
-                    knowledge_names,
-                    contact_names,
+                    knowledge_names: Vec::new(),
+                    contact_names: Vec::new(),
                     path: path.flatten(),
-                    dirty: false,
                     tab: Tab::Overview,
                     skills: SkillsView::default(),
                     show_powers: false,
@@ -675,7 +670,9 @@ fn open_window(
                     power_draft: None,
                     quality_draft: None,
                     editing_profile: None,
-                }
+                };
+                this.show_names(window, cx);
+                this
             });
             let weak = view.downgrade();
             window.on_window_should_close(cx, move |window, cx| {
@@ -706,11 +703,14 @@ fn open_window(
 
 /// `secondary` is Cmd on macOS and Ctrl elsewhere, which only `KeyBinding::load` resolves.
 fn bind_shortcuts(cx: &mut App) {
-    let shortcuts: [(&str, Box<dyn Action>); 4] = [
+    let shortcuts: [(&str, Box<dyn Action>); 7] = [
         ("secondary-n", Box::new(New)),
         ("secondary-o", Box::new(Open)),
         ("secondary-s", Box::new(Save)),
         ("secondary-shift-s", Box::new(SaveAs)),
+        ("secondary-z", Box::new(Undo)),
+        ("secondary-shift-z", Box::new(Redo)),
+        ("secondary-y", Box::new(Redo)),
     ];
     let bindings = shortcuts.map(|(keys, action)| {
         KeyBinding::load(keys, action, None, false, None, cx).expect("the shortcut is valid")

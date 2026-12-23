@@ -28,6 +28,8 @@ impl Persona {
             return;
         };
         let Some(followed) = character.meet_profile(rules, profile) else {
+            // The same rules as before: nothing worth saving.
+            self.saved = self.character.clone();
             return;
         };
         let using = Character {
@@ -35,7 +37,7 @@ impl Persona {
             ..character.clone()
         };
         let changes = rule_changes(rules, character, &using);
-        self.edit(cx, |_| ());
+        cx.notify();
         let follow: MenuAction = Rc::new(move |this, _, cx| {
             this.edit(cx, |c| {
                 // The profile may have changed again behind the dialog.

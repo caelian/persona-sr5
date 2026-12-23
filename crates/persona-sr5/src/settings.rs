@@ -108,6 +108,10 @@ pub(super) fn set_menus(cx: &mut App, has_character: bool) {
             MenuItem::separator(),
             MenuItem::action("Rule profiles…", RuleProfiles),
         ]),
+        Menu::new("Edit").items([
+            MenuItem::action("Undo", Undo).disabled(!has_character),
+            MenuItem::action("Redo", Redo).disabled(!has_character),
+        ]),
         Menu::new("View").items([
             MenuItem::action("Persona theme", PersonaTheme)
                 .checked(current == ThemeChoice::Persona),
