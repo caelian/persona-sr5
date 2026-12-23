@@ -78,6 +78,10 @@ source = { book = "sr5-de", page = 443 }
 name = "Ohrstöpsel"
 source = { book = "sr5-de", page = 445 }
 
+[hard-to-spot]
+name = "Wahrnehmungsproben, um den Träger zu entdecken, mit -2 Würfeln"
+source = { book = "sr5-de", page = 440 }
+
 [concealable-holster]
 name = "Tarnholster im Jackett"
 source = { book = "sr5-de", page = 440 }
@@ -110,10 +114,6 @@ source = { book = "sr5-de", page = 449 }
 name = "Wahrnehmung stattdessen mit Elektronischer Kriegsführung, Limit = Stufe"
 source = { book = "sr5-de", page = 449 }
 
-[noise-reduction-1]
-name = "Rauschunterdrückung 1 mit WiFi"
-source = { book = "sr5-de", page = 456 }
-
 [data-storage]
 name = "Datenspeicher"
 source = { book = "sr5-de", page = 456 }
@@ -133,3 +133,95 @@ source = { book = "sr5-de", page = 462 }
 [spare-parts]
 name = "Standard-Ersatzteile"
 source = { book = "sr5-de", page = 447 }
+
+[wifi-quick-settings]
+name = "Einstellungen Ändern ist eine Freie Handlung; zeigt Bilder, Texte oder Videos"
+source = { book = "sr5-de", page = 439 }
+
+[wifi-quick-activation]
+name = "Aktivieren ist eine Freie Handlung"
+source = { book = "sr5-de", page = 441 }
+
+[wifi-quick-switch]
+name = "Aktivieren oder Deaktivieren ist eine Freie Handlung"
+source = { book = "sr5-de", page = 441 }
+
+[wifi-recharging]
+name = "Lädt sich durch Induktion auf, eine Ladung pro Stunde"
+source = { book = "sr5-de", page = 441 }
+
+[wifi-live-data]
+name = "Die Daten lassen sich in Echtzeit überwachen"
+source = { book = "sr5-de", page = 444 }
+
+[wifi-scanning]
+name = "Die Stufe kann Elektronische Kriegsführung bei der Benutzung ersetzen"
+source = { book = "sr5-de", page = 445 }
+
+[wifi-self-destruct]
+name = "Selbstzerstörung als Freie Handlung"
+source = { book = "sr5-de", page = 444 }
+
+[wifi-selective-jamming]
+name = "Kann ausgewählte Geräte und Personas verschonen"
+source = { book = "sr5-de", page = 445 }
+
+[wifi-worldwide]
+name = "Weltweite Reichweite"
+source = { book = "sr5-de", page = 445 }
+
+[wifi-triple-radius]
+name = "Dreifacher Radius"
+source = { book = "sr5-de", page = 445 }
+
+[wifi-air-analysis]
+name = "Analysiert die Umgebungsluft"
+source = { book = "sr5-de", page = 453 }
+
+[wifi-surroundings-analysis]
+name = "Analysiert die Umgebung"
+source = { book = "sr5-de", page = 453 }
+
+[wifi-biomonitor]
+name = "Der Vitalmonitor teilt seine Daten und kann einen Notfalldienst rufen"
+source = { book = "sr5-de", page = 454 }
+
+[wifi-shared-view]
+name = "Das Blickfeld lässt sich mit dem Team teilen"
+source = { book = "sr5-de", page = 436 }
+
+[wifi-around-corners]
+name = "Schießen um Ecken mit -1 statt -2 Würfeln"
+source = { book = "sr5-de", page = 435 }
+
+[wifi-smartlink]
+name = "+1 Würfel auf Angriffe mit einer Smartgun"
+source = { book = "sr5-de", page = 436 }
+
+[wifi-implanted-smartlink]
+name = "+2 Würfel auf Angriffe mit einer Smartgun"
+source = { book = "sr5-de", page = 436 }
+
+[wifi-noise-reduction]
+name = "Rauschunterdrückung 1"
+source = { book = "sr5-de", page = 456 }
+
+[wifi-skilljack]
+name = "Talentsofts bis insgesamt Stufe x 3 statt Stufe x 2"
+source = { book = "sr5-de", page = 457 }
+
+[wifi-skillwires]
+name = "+1 Limit auf Proben mit den Aktionssofts"
+source = { book = "sr5-de", page = 461 }
+
+[wifi-quick-access]
+name = "Hineinlegen oder Herausnehmen ist eine Einfache Handlung"
+source = { book = "sr5-de", page = 461 }
+
+[wifi-air-tank]
+name = "Aktivieren oder Deaktivieren ist eine Freie Handlung; Luftstand und Reinheit sind bekannt"
+source = { book = "sr5-de", page = 460 }
+
+[wifi-quick-draw]
+name = "Bereitmachen der Waffe ist eine Freie Handlung"
+source = { book = "sr5-de", page = 462 }

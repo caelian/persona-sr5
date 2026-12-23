@@ -265,6 +265,10 @@ fn edits_out_of_range_are_refused() {
             { "edit": "buy-gear", "pick": { "id": "obvious-hand", "side": "left" } },
             { "edit": "customize-limb", "place": [0], "agility": 20 },
         ]),
+        json!([
+            { "edit": "buy-gear", "pick": { "id": "datajack" } },
+            { "edit": "switch-wifi", "place": [0], "on": false },
+        ]),
     ] {
         let bad = if bad.is_array() { bad } else { json!([bad]) };
         let result = edit(&server, bad.clone(), false);
@@ -287,6 +291,9 @@ fn skills_and_gear() {
         { "edit": "buy-gear", "pick": { "id": "obvious-full-arm", "side": "left" } },
         { "edit": "buy-gear", "into": [1], "pick": { "id": "limb-agility", "rating": 2 } },
         { "edit": "customize-limb", "place": [1], "agility": 5, "side": "right" },
+        { "edit": "buy-gear", "pick": { "id": "helmet" } },
+        { "edit": "buy-gear", "into": [2], "pick": { "id": "spatial-recognizer" } },
+        { "edit": "switch-wifi", "place": [2, 0], "on": false },
     ]);
     edit(&server, edits, false).unwrap();
     let c = only(&server.desk());
@@ -297,6 +304,7 @@ fn skills_and_gear() {
         (c.gear[0].rating, c.gear[0].with[0].rating),
         (Some(3), Some(3))
     );
+    assert!(c.gear[2].with[0].offline && !c.gear[2].offline);
 
     let read = server.desk().read(None).unwrap();
     let arm = json!([{ "limb": "Full arm, obvious (right)", "strength": 3, "agility": 7 }]);

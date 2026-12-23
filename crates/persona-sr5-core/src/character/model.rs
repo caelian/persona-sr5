@@ -426,6 +426,9 @@ pub struct GearPick {
     /// Not worn, or an implant that is switched off.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub stowed: bool,
+    /// Its WiFi is switched off, and with it what needs WiFi.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub offline: bool,
     /// E.g. the licences on a fake SIN.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub with: Vec<GearPick>,

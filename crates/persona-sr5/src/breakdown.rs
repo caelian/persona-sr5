@@ -271,15 +271,13 @@ mod tests {
         assert_eq!((marked("sneaking"), marked("perception")), (false, true));
         let (_, seeing) = text("perception");
         let source = "Vision enhancement 2 (Glasses)";
-        let expected = [
-            ("noticing-by-sight", "+2 limit"),
-            ("noticing-by-sight-wifi", "+2 dice"),
-        ]
-        .map(|(id, by)| {
-            let condition = display_name(&rules, "conditions", id);
-            group(Some(&condition), source, by)
-        });
-        assert_eq!(seeing, expected);
+        let expected = BonusGroup {
+            condition: Some("Noticing by sight".to_owned()),
+            bonuses: ["+2 dice", "+2 limit"]
+                .map(|by| (source.to_owned(), by.to_owned()))
+                .to_vec(),
+        };
+        assert_eq!(seeing, [expected]);
         assert_eq!(
             base_text(&c.limit(&rules, Limit::Social).base),
             "(2 × Charisma 3 + Willpower 3 + Essence 6) / 3, rounded up"

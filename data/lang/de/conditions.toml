@@ -270,8 +270,8 @@ source = { book = "sr5-de", page = 310 }
 name = "Springen oder Sprinten"
 source = { book = "sr5-de", page = 462 }
 
-[jumping-sprinting-or-lifting-wifi]
-name = "Springen, Sprinten oder Heben aus den Beinen, WiFi an"
+[jumping-sprinting-or-lifting]
+name = "Springen, Sprinten oder Heben aus den Beinen"
 source = { book = "sr5-de", page = 462 }
 
 [juryrigging]
@@ -314,10 +314,6 @@ source = { book = "sg-de", page = 202 }
 name = "Die Quelle eines Geräuschs finden"
 source = { book = "sr5-de", page = 449 }
 
-[locating-a-sound-wifi]
-name = "Die Quelle eines Geräuschs finden, WiFi an"
-source = { book = "sr5-de", page = 449 }
-
 [losing-a-battle]
 name = "Eine Auseinandersetzung droht verloren zu gehen; sonst mit allen Mitteln siegen, auch auf Kosten des Teams"
 source = { book = "vk", page = 96 }
@@ -342,16 +338,8 @@ source = { book = "hz", page = 131 }
 name = "Wahrnehmung zum Hören"
 source = { book = "sr5-de", page = 449 }
 
-[noticing-by-hearing-wifi]
-name = "Wahrnehmung zum Hören, WiFi an"
-source = { book = "sr5-de", page = 449 }
-
 [noticing-by-sight]
 name = "Visuelle Wahrnehmung"
-source = { book = "sr5-de", page = 448 }
-
-[noticing-by-sight-wifi]
-name = "Visuelle Wahrnehmung, WiFi an"
 source = { book = "sr5-de", page = 448 }
 
 [noticing-by-smell]
@@ -561,6 +549,10 @@ source = { book = "hz", page = 183 }
 [skating]
 name = "Akrobatische Manöver und defensive Unterbrechungshandlungen beim Gleiten"
 source = { book = "sg-de", page = 201 }
+
+[sneaking-past-heat-detection]
+name = "Schleichen gegen Infrarotsicht oder Wärmesensoren"
+source = { book = "sr5-de", page = 441 }
 
 [sparing-a-beaten-opponent]
 name = "Einen überwundenen Gegner verschonen"

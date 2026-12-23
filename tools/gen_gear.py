@@ -5,7 +5,7 @@
 # change none of these values. Deck attribute arrays and programs, console Data Processing /
 # Firewall, credstick maximums and sensor ranges wait here for the play sheet.
 # EN/DE differences (DE wins): hacking programs EN 4R in the table on p.246, 6R on p.442;
-# chameleon suit EN 10R, 1,700; chemical seal EN 6,000; chemical protection EN table on
+# chameleon suit EN 10R, 1,700, +2 to the Sneaking limit and with WiFi +2 dice; chemical seal EN 6,000; chemical protection EN table on
 # p.409 against contact only, but its text and GRW p.410 against inhalation too.
 # skilljack EN Essence Rating x 0.1, Rating x 20,000.
 # Not here yet: autosofts (drones), skillsofts (skilljack), what a smartlink and a gyromount do
@@ -53,6 +53,9 @@ OTHER = [
     ("paper-supply", ("Paper supply", 439), ("Papierbehälter", 443)),
     ("satellite-dish", ("Portable satellite dish", 439), ("Tragbare Satellitenschüssel", 443)),
     ("ear-bud", ("Ear bud", 441), ("Ohrstöpsel", 445)),
+    # DE erratum: instead of +2 to the Sneaking limit, and no WiFi bonus.
+    ("hard-to-spot", ("Perception tests to spot the wearer at -2 dice", 437),
+     ("Wahrnehmungsproben, um den Träger zu entdecken, mit -2 Würfeln", 440)),
     ("concealable-holster", ("Concealable holster in the jacket", 437), ("Tarnholster im Jackett", 440)),
     ("ruthenium-coating", ("Ruthenium polymer coating", 437), ("Rutheniumpolymerbeschichtung", 440)),
     ("biomonitor", ("Biomonitor", 437), ("Vitalmonitor", 441)),
@@ -66,7 +69,6 @@ OTHER = [
     # GRW p.449 leaves out the limit, but its Sensor tests have it too (GRW p.186).
     ("sensor-perception", ("Perception with Electronic Warfare instead, limit = Rating", 445),
      ("Wahrnehmung stattdessen mit Elektronischer Kriegsführung, Limit = Stufe", 449)),
-    ("noise-reduction-1", ("Noise reduction 1 with WiFi", 452), ("Rauschunterdrückung 1 mit WiFi", 456)),
     ("data-storage", ("Data storage", 452), ("Datenspeicher", 456)),
     ("built-in-camera", ("Camera", 453), ("Kamera", 458)),
     # Any damage of 2 boxes or more to the Physical monitor.
@@ -76,13 +78,60 @@ OTHER = [
      ("Sprungdistanz +20 %, Fallhöhe -2 m pro Stufe", 462)),
     ("spare-parts", ("Standard spare parts", 443), ("Standard-Ersatzteile", 447)),
 ]
-FEATURES = COMMLINK + DECK + OTHER
+# What only works with WiFi on, beside what `wifi-effects` count (`Wireless:` / `WiFi-Vorteil:`).
+WIFI = [
+    ("wifi-quick-settings", ("Changing the settings is a Free Action; shows images, text or video", 437),
+     ("Einstellungen Ändern ist eine Freie Handlung; zeigt Bilder, Texte oder Videos", 439)),
+    ("wifi-quick-activation", ("Activating it is a Free Action", 437), ("Aktivieren ist eine Freie Handlung", 441)),
+    ("wifi-quick-switch", ("Activating or deactivating it is a Free Action", 438),
+     ("Aktivieren oder Deaktivieren ist eine Freie Handlung", 441)),
+    ("wifi-recharging", ("Recharges by induction, one charge per hour", 438),
+     ("Lädt sich durch Induktion auf, eine Ladung pro Stunde", 441)),
+    ("wifi-live-data", ("Its data can be monitored in real time", 440),
+     ("Die Daten lassen sich in Echtzeit überwachen", 444)),
+    ("wifi-scanning", ("Its Rating can replace Electronic Warfare when using it", 440),
+     ("Die Stufe kann Elektronische Kriegsführung bei der Benutzung ersetzen", 445)),
+    ("wifi-self-destruct", ("Self-destructs as a Free Action", 440),
+     ("Selbstzerstörung als Freie Handlung", 444)),
+    ("wifi-selective-jamming", ("Can spare chosen devices and personas", 441),
+     ("Kann ausgewählte Geräte und Personas verschonen", 445)),
+    ("wifi-worldwide", ("Worldwide range", 441), ("Weltweite Reichweite", 445)),
+    ("wifi-triple-radius", ("Triple radius", 441), ("Dreifacher Radius", 445)),
+    ("wifi-air-analysis", ("Analyzes the air around", 449), ("Analysiert die Umgebungsluft", 453)),
+    ("wifi-surroundings-analysis", ("Analyzes the surroundings", 449), ("Analysiert die Umgebung", 453)),
+    ("wifi-biomonitor", ("The biomonitor shares its data and can call an ambulance", 450),
+     ("Der Vitalmonitor teilt seine Daten und kann einen Notfalldienst rufen", 454)),
+    ("wifi-shared-view", ("What it sees can be shared with the team", 432),
+     ("Das Blickfeld lässt sich mit dem Team teilen", 436)),
+    ("wifi-around-corners", ("Shooting around corners at -1 die instead of -2", 432),
+     ("Schießen um Ecken mit -1 statt -2 Würfeln", 435)),
+    # Smartguns come with the weapons.
+    ("wifi-smartlink", ("+1 die on attacks with a smartgun", 433),
+     ("+1 Würfel auf Angriffe mit einer Smartgun", 436)),
+    ("wifi-implanted-smartlink", ("+2 dice on attacks with a smartgun", 433),
+     ("+2 Würfel auf Angriffe mit einer Smartgun", 436)),
+    ("wifi-noise-reduction", ("Noise reduction 1", 452), ("Rauschunterdrückung 1", 456)),
+    ("wifi-skilljack", ("Runs skillsofts up to Rating x 3 in all instead of Rating x 2", 452),
+     ("Talentsofts bis insgesamt Stufe x 3 statt Stufe x 2", 457)),
+    ("wifi-skillwires", ("+1 limit on tests with the activesofts", 455),
+     ("+1 Limit auf Proben mit den Aktionssofts", 461)),
+    ("wifi-quick-access", ("Putting something in or taking it out is a Simple Action", 455),
+     ("Hineinlegen oder Herausnehmen ist eine Einfache Handlung", 461)),
+    ("wifi-air-tank", ("Switching it on or off is a Free Action; its level and purity are known", 455),
+     ("Aktivieren oder Deaktivieren ist eine Freie Handlung; Luftstand und Reinheit sind bekannt", 460)),
+    ("wifi-quick-draw", ("Readying the weapon is a Free Action", 457),
+     ("Bereitmachen der Waffe ist eine Freie Handlung", 462)),
+]
+FEATURES = COMMLINK + DECK + OTHER + WIFI
 
-def features(entries):
-    return f"features = [{', '.join(q(x[0]) for x in entries)}]"
+def features(entries, key="features"):
+    return f"{key} = [{', '.join(q(x[0]) for x in entries)}]"
 
 def feature(*ids):
     return features([x for x in FEATURES if x[0] in ids])
+
+def needs_wifi(*ids):
+    return features([x for x in WIFI if x[0] in ["wifi-" + id for id in ids]], "wifi-features")
 
 def g(id, en, de, category, cost, avail=0, legality=None, device=None, extra=()):
     """`device`: the Device Rating, or "rated" where it is the item's Rating."""
@@ -179,21 +228,25 @@ for id, en, de, device, avail, legality, cost in [
     ("sensor-tags", "Sensor tags", "Sensor-Chip", 2, 5, None, 40),
     ("stealth-tags", "Stealth tags", "Spionage-Chip", 3, 7, R, 10),
 ]:
-    g(id, (en, 440), (de, 444), "rfid-tags", cost, avail, legality, device, ["pack = 10"])
+    g(id, (en, 440), (de, 444), "rfid-tags", cost, avail, legality, device,
+      ["pack = 10"] + ([needs_wifi("live-data")] if id == "sensor-tags" else []))
 
 # Core p.441 / GRW p.445. A jammer's Rating is its Device Rating (GRW p.445).
-for id, en, de, cost, avail, legality in [
-    ("bug-scanner", "Bug scanner", "Wanzenscanner", 100, 1, R),
-    ("headjammer", "Headjammer", "Headkom-Blocker", 150, 1, R),
-    ("area-jammer", "Area jammer", "Störsender, Bereich", 200, 3, F),
-    ("directional-jammer", "Directional jammer", "Störsender, zielgerichtet", 200, 2, F),
-    ("white-noise-generator", "White noise generator", "White-Noise-Generator", 50, 1, None),
+for id, en, de, cost, avail, legality, wifi in [
+    ("bug-scanner", "Bug scanner", "Wanzenscanner", 100, 1, R, "scanning"),
+    ("headjammer", "Headjammer", "Headkom-Blocker", 150, 1, R, None),
+    ("area-jammer", "Area jammer", "Störsender, Bereich", 200, 3, F, "selective-jamming"),
+    ("directional-jammer", "Directional jammer", "Störsender, zielgerichtet", 200, 2, F, "selective-jamming"),
+    ("white-noise-generator", "White noise generator", "White-Noise-Generator", 50, 1, None, "triple-radius"),
 ]:
-    g(id, (en, 441), (de, 445), "communications", per(cost), per(avail), legality, "rated", [RATED])
-g("data-tap", ("Data tap", 441), ("Datenwanze", 445), "communications", 300, 6, R)
+    g(id, (en, 441), (de, 445), "communications", per(cost), per(avail), legality, "rated",
+      [RATED] + ([needs_wifi(wifi)] if wifi else []))
+g("data-tap", ("Data tap", 441), ("Datenwanze", 445), "communications", 300, 6, R,
+  extra=[needs_wifi("self-destruct")])
 g("micro-transceiver", ("Micro-transceiver", 441), ("Mikro-Transceiver", 445), "communications", 100, 2,
-  extra=['includes = ["subvocal-mic"]', feature("ear-bud")])
-g("tag-eraser", ("Tag eraser", 441), ("RFID-Löscher", 445), "communications", 450, 6, R)
+  extra=['includes = ["subvocal-mic"]', feature("ear-bud"), needs_wifi("worldwide")])
+g("tag-eraser", ("Tag eraser", 441), ("RFID-Löscher", 445), "communications", 450, 6, R,
+  extra=[needs_wifi("recharging")])
 
 # Core p.245-246 / GRW p.242-243. Agents: Rating x 1,000 up to 3, x 2,000 from 4.
 g("agent", ("Agent", 246), ("Agent", 243), "programs",
@@ -297,13 +350,20 @@ def fits_item(id):
 def resists(when, test="damage-resistance"):
     return f"effects = [{{ dice = {{ pool = {{ test = {q(test)} }}, by = {{ per-level = 1 }}, when = {q(when)} }} }}]"
 
+BY_RATING = "{ per-level = 1 }"
+
+def limit_and_wifi_dice(skill, when, by=BY_RATING):
+    """Adds to the limit, and with WiFi the same to the dice."""
+    bonus = lambda kind: f"{{ {kind} = {{ pool = {{ skill = {q(skill)} }}, by = {by}, when = {q(when)} }} }}"
+    return f"effects = [{bonus('limit')}]\nwifi-effects = [{bonus('dice')}]"
+
 ADDS = "adds-avail = true"
 SLOTS = "slots = { per-rating = 1 }"
 CHROMIC = 'takes = ["electrochromic"]'
 g("clothing", ("Clothing", 436), ("Kleidung", 440), "clothing", 20, extra=["max-cost = 100000", "armor = 0", CHROMIC])
 # "Even armor clothing" (GRW p.439).
 g("electrochromic-modification", ("Electrochromic modification", 436), ("Elektrochromische Modifikation", 440),
-  "clothing", 500, 2, extra=[ADDS, fits("electrochromic")])
+  "clothing", 500, 2, extra=[ADDS, fits("electrochromic"), needs_wifi("quick-settings")])
 g("feedback-clothing", ("Feedback clothing", 436), ("Feedback-Kleidung", 440), "clothing", 500, 8,
   extra=[fits_item("clothing")])
 def body_armor(rating):
@@ -319,7 +379,8 @@ for id, en, de, rating, avail, legality, cost, built_in in [
     ("armor-clothing", "Armor clothing", "Panzerkleidung", 6, 2, None, 450, []),
     ("armor-jacket", "Armor jacket", "Panzerjacke", 12, 2, None, 1000, []),
     ("armor-vest", "Armor vest", "Panzerweste", 9, 4, None, 500, []),
-    ("chameleon-suit", "Chameleon suit", "Chamäleonanzug", 9, 12, R, 4500, ["ruthenium-coating"]),
+    ("chameleon-suit", "Chameleon suit", "Chamäleonanzug", 9, 12, R, 4500,
+     ["ruthenium-coating", "hard-to-spot"]),
     ("full-body-armor", "Full body armor", "Ganzkörperpanzerung", 15, 14, R, 2000, []),
     ("lined-coat", "Lined coat", "Gefütterter Mantel", 9, 4, None, 900, []),
     ("urban-explorer-jumpsuit", "Urban Explorer Jumpsuit", "Urban Explorer Overall", 9, 8, None, 650,
@@ -327,7 +388,8 @@ for id, en, de, rating, avail, legality, cost, built_in in [
 ]:
     takes = MODS.replace("]", ', "electrochromic"]') if id == "armor-clothing" else MODS
     g(id, (en, 436), (de, 440), "armor", cost, avail, legality,
-      extra=[*body_armor(rating), takes] + ([feature(*built_in)] if built_in else []))
+      extra=[*body_armor(rating), takes] + ([feature(*built_in)] if built_in else [])
+      + ([needs_wifi("biomonitor")] if "biomonitor" in built_in else []))
 HEADGEAR = ["capacity = 6", 'takes = ["headgear", "vision", "audio", "spatial-recognizer"]']
 FULL_BODY = fits_item("full-body-armor")
 g("full-helmet", ("Full helmet", 436), ("Vollhelm", 440), "armor", 500,
@@ -335,7 +397,7 @@ g("full-helmet", ("Full helmet", 436), ("Vollhelm", 440), "armor", 500,
 # A factory option without Capacity (ruling, user 2026-12-23), not the 12R modification on
 # p.438, which no core armor takes. Needs a helmet (Core p.437, GRW p.441).
 g("chemical-seal", ("Chemical seal", 436), ("Chemische Versiegelung", 440), "armor", 3000, 6,
-  extra=[ADDS, FULL_BODY, 'needs = "full-helmet"', feature("toxin-seal")])
+  extra=[ADDS, FULL_BODY, 'needs = "full-helmet"', feature("toxin-seal"), needs_wifi("quick-activation")])
 g("environment-adaptation", ("Environment adaptation", 436), ("Umweltanpassung", 440), "armor", 1000, 3,
   extra=[ADDS, FULL_BODY])
 
@@ -350,9 +412,9 @@ for id, en, de, kind, effect in [
 ]:
     g(id, (en, 438), (de, 441), "armor", per(250), 6, extra=[RATED, SLOTS, fits(kind), effect])
 g("shock-frills", ("Shock frills", 438), ("Schockstreifen", 441), "armor", 250, 6, R,
-  extra=["slots = 2", fits("armor-mod")])
+  extra=["slots = 2", fits("armor-mod"), needs_wifi("quick-switch", "recharging")])
 g("thermal-damping", ("Thermal damping", 438), ("Wärmedämpfung", 441), "armor", per(500), 10, R,
-  extra=[RATED, SLOTS, fits("armor-mod")])
+  extra=[RATED, SLOTS, fits("armor-mod"), limit_and_wifi_dice("sneaking", "sneaking-past-heat-detection")])
 
 # Core p.438 / GRW p.441.
 g("helmet", ("Helmet", 438), ("Helm", 441), "helmets-and-shields", 100, 2, extra=["armor-bonus = 2", *HEADGEAR])
@@ -361,14 +423,16 @@ for id, en, de, avail, cost in [
     ("riot-shield", "Riot shield", "Schutzschild", 10, 1500),
 ]:
     g(id, (en, 438), (de, 441), "helmets-and-shields", cost, avail, R,
-      extra=["armor-bonus = 6", "capacity = 6", 'takes = ["protection"]'])
+      extra=["armor-bonus = 6", "capacity = 6", 'takes = ["protection"]']
+      + ([needs_wifi("recharging")] if id == "riot-shield" else []))
 
 # Core p.448-449 / GRW p.453.
 g("chemsuit", ("Chemsuit", 448), ("Chemoanzug", 453), "protective-gear", per(150), per(2),
   extra=[RATED, resists("resisting-contact-and-inhalation-toxins", TOXINS)])
-g("gas-mask", ("Gas mask", 448), ("Gasmaske", 453), "protective-gear", 200, extra=[feature("breathing-air")])
+g("gas-mask", ("Gas mask", 448), ("Gasmaske", 453), "protective-gear", 200, 
+  extra=[feature("breathing-air"), needs_wifi("air-analysis")])
 g("hazmat-suit", ("Hazmat suit", 449), ("Hazmat-Anzug", 453), "protective-gear", 3000, 8,
-  extra=[feature("toxin-seal")])
+  extra=[feature("toxin-seal"), needs_wifi("surroundings-analysis")])
 g("respirator", ("Respirator", 449), ("Atemschutzmaske", 453), "protective-gear", per(50),
   extra=[RATED, resists("resisting-inhalation-toxins", TOXINS)])
 
@@ -381,12 +445,9 @@ def holds(sensor_max, *kinds):
     return [f"takes = [{', '.join(q(k) for k in (*kinds, 'sensor'))}]", f"sensor-max = {sensor_max}"]
 
 def perceives(when, by):
-    """Adds to the limit, and with WiFi the same to the dice."""
-    bonus = lambda kind, when: f"{{ {kind} = {{ pool = {{ skill = \"perception\" }}, by = {by}, when = {q(when)} }} }}"
-    return f"effects = [{bonus('limit', when)}, {bonus('dice', when + '-wifi')}]"
+    return limit_and_wifi_dice("perception", when, by)
 
 WORN = "worn = true"
-BY_RATING = "{ per-level = 1 }"
 VISION, AUDIO = ["vision"], ["audio", "spatial-recognizer"]
 MAGNIFICATION = 'includes = ["vision-magnification"]'
 ROPE = feature("optical-rope")
@@ -401,11 +462,12 @@ for id, en, de, avail, legality, cost, extra in [
     ("monocle", "Monocle", "Monokel", 0, None, per(120), [WORN, *device(4, *VISION)]),
     # Core p.432 / GRW p.434 for what is built in.
     ("imaging-scope", "Imaging scope", "Zielfernrohr", 2, None, 300,
-     ["capacity = 3", *holds(2, *VISION), 'includes = ["micro-camera", "vision-magnification"]']),
+     ["capacity = 3", *holds(2, *VISION), 'includes = ["micro-camera", "vision-magnification"]',
+      needs_wifi("shared-view")]),
     # Optical devices take no enhancements.
     ("endoscope", "Endoscope", "Endoskop", 8, None, 250, [ROPE]),
     ("mage-sight-goggles", "Mage sight goggles", "Mage-Sight-Brille", 12, R, 3000, [ROPE]),
-    ("periscope", "Periscope", "Periskop", 3, None, 50, []),
+    ("periscope", "Periscope", "Periskop", 3, None, 50, [needs_wifi("around-corners")]),
 ]:
     g(id, (en, 444), (de, 448), "optics", cost, avail, legality, extra=extra)
 RATED_3 = "ratings = [1, 3]"
@@ -413,7 +475,7 @@ for id, en, de, avail, legality, cost, extra in [
     ("low-light-vision", "Low-light vision", "Restlichtverstärkung", 4, None, 500, ["slots = 1"]),
     ("flare-compensation", "Flare compensation", "Blitzkompensation", 1, None, 250, ["slots = 1"]),
     ("image-link", "Image link", "Bildverbindung", 0, None, 25, ["slots = 1"]),
-    ("smartlink", "Smartlink", "Smartlink", 4, R, 2000, ["slots = 1"]),
+    ("smartlink", "Smartlink", "Smartlink", 4, R, 2000, ["slots = 1", needs_wifi("smartlink")]),
     ("thermographic-vision", "Thermographic vision", "Infrarotsicht", 6, None, 500, ["slots = 1"]),
     ("vision-enhancement", "Vision enhancement", "Sichtverbesserung", per(2), None, per(500),
      [RATED_3, SLOTS, perceives("noticing-by-sight", BY_RATING)]),
@@ -503,7 +565,7 @@ for id, en, de, essence, avail, legality, cost, extra in [
     ("implanted-commlink", "Commlink", "Kommlink", 20, 0, None, 2000,
      [built_around("commlink"), SIM, *modification("cyberlimb", 2)]),
     ("datajack", "Datajack", "Datenbuchse", 10, 2, None, 1000,
-     [feature("retractable-data-cable", "data-storage", "noise-reduction-1")]),
+     [feature("retractable-data-cable", "data-storage"), needs_wifi("noise-reduction")]),
     ("olfactory-booster", "Olfactory booster", "Geruchsbooster", 20, per(3), None, per(4000),
      [RATED, effects(dice(PERCEPTION, BY_RATING, "noticing-by-smell"))]),
     # The erratum gives it Ratings.
@@ -515,7 +577,7 @@ for id, en, de, essence, avail, legality, cost, extra in [
       effects(dice(VEHICLE, BY_RATING, "jumped-in"), dice(VEHICLE, BY_RATING, "jumped-in", "limit"),
               dice(VEHICLE, "{ per-level = -1 }", "jumped-in", "threshold"))]),
     ("implanted-simrig", "Simrig", "Simrig", 20, 12, R, 4000, []),
-    ("skilljack", "Skilljack", "Talentbuchse", 10, per(2), None, per(1000), [RATED]),
+    ("skilljack", "Skilljack", "Talentbuchse", 10, per(2), None, per(1000), [RATED, needs_wifi("skilljack")]),
     ("tooth-compartment", "Tooth compartment", "Zahnbehälter", 0, 8, None, 800, []),
     ("ultrasound-sensor", "Ultrasound sensor", "Ultraschallsensor", 25, 10, None, per(12000),
      [RATED, *modification("cyberlimb", 2)]),
@@ -542,7 +604,7 @@ for id, en, de, slots, avail, legality, cost, extra in [
     ("flare-compensation", "Flare compensation", "Blitzkompensation", 1, 4, None, 1000, []),
     ("low-light-vision", "Low-light vision", "Restlichtverstärkung", 2, 4, None, 1500, []),
     ("retinal-duplication", "Retinal duplication", "Retinaduplikat", 1, 16, F, per(20000), [RATED]),
-    ("smartlink", "Smartlink", "Smartlink", 3, 8, R, 4000, []),
+    ("smartlink", "Smartlink", "Smartlink", 3, 8, R, 4000, [needs_wifi("implanted-smartlink")]),
     ("thermographic-vision", "Thermographic vision", "Infrarotsicht", 2, 4, None, 1500, []),
     ("vision-enhancement", "Vision enhancement", "Sichtverbesserung", BY_SLOTS, per(3), None, per(4000),
      [RATED_3, perceives("noticing-by-sight", BY_RATING)]),
@@ -600,20 +662,21 @@ for id, en, de, essence, avail, legality, cost, extra in [
     ("dermal-plating", "Dermal plating", "Dermalpanzerung", per(50), per(4), R, per(3000),
      [RATED, SKIN, effects(ARMOR)]),
     ("fingertip-compartment", "Fingertip compartment", "Fingerkuppenbehälter", 10, 4, None, 3000,
-     modification("cyberlimb", 1)),
+     [needs_wifi("quick-access"), *modification("cyberlimb", 1)]),
     ("implanted-grapple-gun", "Grapple gun", "Enterhakenkanone", 50, 8, None, 5000,
      modification("cyberlimb", 4)),
     ("internal-air-tank", "Internal air tank", "Interner Lufttank", 25, per(1), None, per(4500),
-     [rated(3), feature("breathing-air"), *modification("cyberlimb", 3)]),
+     [rated(3), feature("breathing-air"), needs_wifi("air-tank"), *modification("cyberlimb", 3)]),
     ("muscle-replacement", "Muscle replacement", "Kunstmuskeln", per(100), per(5), R, per(25000),
      [rated(4), effects(*augments(BY_RATING, "strength", "agility"))]),
     ("reaction-enhancers", "Reaction enhancers", "Reaktionsverbesserung", per(30), per(5), R, per(13000),
-     [rated(3), effects(*augments(BY_RATING, "reaction"))]),
-    ("skillwires", "Skillwires", "Talentleitungen", per(10), per(3), None, per(20000), [RATED]),
+     [rated(3), 'wifi-with = "wired-reflexes"', effects(*augments(BY_RATING, "reaction"))]),
+    ("skillwires", "Skillwires", "Talentleitungen", per(10), per(3), None, per(20000),
+     [RATED, needs_wifi("skillwires")]),
     ("smuggling-compartment", "Smuggling compartment", "Schmuggelbehälter", 20, 6, None, 7500,
-     modification("cyberlimb", 2)),
+     [needs_wifi("quick-access"), *modification("cyberlimb", 2)]),
     ("wired-reflexes", "Wired reflexes", "Reflexbooster", [200, 300, 500], [8, 12, 20], R, [39000, 149000, 217000],
-     [rated(3), SOLE, 'uncapped-with = "reaction-enhancers"', effects(*FASTER)]),
+     [rated(3), SOLE, 'wifi-with = "reaction-enhancers"', effects(*FASTER)]),
 ]:
     implant(id, en, de, BODY, "bodyware", essence, cost, avail, legality, extra)
 
@@ -644,16 +707,18 @@ for id, en, de, avail, legality, cost, extra in [
     g("limb-" + id, ("Cyberlimb enhancement, " + en, 457), ("Cybergliedverstärkung, " + de, 463), "cyberlimbs",
       cost, avail, legality, extra=[rated(3), extra, f"slots = {BY_SLOTS}", fits("cyberlimb")])
 for id, en, de, kind, slots, avail, legality, cost, extra in [
-    ("cyberarm-gyromount", "Cyberarm gyromount", "Cyberarm-Gyrostabilisator", "cyberarm", 8, 12, F, 6000, []),
-    ("cyber-holster", "Cyber holster", "Cyberholster", "cyberlimb", 5, 8, R, 2000, []),
+    ("cyberarm-gyromount", "Cyberarm gyromount", "Cyberarm-Gyrostabilisator", "cyberarm", 8, 12, F, 6000,
+     [needs_wifi("quick-switch")]),
+    ("cyber-holster", "Cyber holster", "Cyberholster", "cyberlimb", 5, 8, R, 2000,
+     [needs_wifi("quick-draw")]),
     ("cyberarm-slide", "Cyberarm slide", "Cyber-Springarm", "cyberarm", 3, 12, R, 3000, []),
     ("large-smuggling-compartment", "Large smuggling compartment", "Großer Schmuggelbehälter", "cyberlimb",
-     5, 6, None, 8000, []),
+     5, 6, None, 8000, [needs_wifi("quick-access")]),
     ("hydraulic-jacks", "Hydraulic jacks", "Sprunghydraulik", "cyberleg", BY_SLOTS, 9, None, per(2500),
      [RATED, "both-legs = true", feature("longer-jumps"),
       effects(dice('skill = "gymnastics"', BY_RATING, "jumping-or-sprinting", "limit"),
-              dice('skill = "running"', BY_RATING, "jumping-or-sprinting", "limit"),
-              dice(None, 1, "jumping-sprinting-or-lifting-wifi"))]),
+              dice('skill = "running"', BY_RATING, "jumping-or-sprinting", "limit")),
+      "wifi-" + effects(dice(None, 1, "jumping-sprinting-or-lifting"))]),
 ]:
     g(id, (en, 457), (de, 463), "cyberlimbs", cost, avail, legality,
       extra=[*extra, f"slots = {slots}", fits(kind)])
@@ -720,7 +785,7 @@ for id, en, de, essence, avail, legality, cost, extra in [
     implant(id, en, de, (460, 466), "cultured-bioware", essence, cost, avail, legality, extra)
 
 # GRW p.459-466; each side lists the other. Wired reflexes and reaction enhancers do go
-# together, with the wireless of both on.
+# together with the wireless of both on (`wifi-with`).
 CONFLICTS = [
     ("dermal-plating", "orthoskin"),
     ("muscle-replacement", "muscle-augmentation"),
@@ -758,9 +823,10 @@ HEAD = """# Gear (Core p.243-246, p.267, p.436-446, p.448-449, p.451-461 / GRW p
 # `replaces`: the natural abilities (granted qualities) lost to it. `excludes`: never in the same
 # body. `conflicts`: both may be in, but only one works (ruling, user 2026-12-23), so they can
 # be switched off. `on-demand`: switched on for a while only. `sole-boost`: raises Reaction or
-# Initiative only without an adept power doing so. `uncapped-with`: the two together may add
-# more than +4 to an attribute. `limb`: where a cyberlimb goes and how much of it there is;
-# `enhances`: the attribute of its limb the Rating adds to. `both-legs`: works only with one of
+# Initiative only without an adept power doing so. `wifi-effects`: as `effects`, only with its
+# WiFi on; `wifi-features`: what else that does. `wifi-with`: the two only work together with the
+# WiFi of both on, and may then add more than +4 to an attribute. `limb`: where a cyberlimb
+# goes and how much of it there is; `enhances`: the attribute of its limb the Rating adds to. `both-legs`: works only with one of
 # the same Rating in the other leg."""
 write("data/gear.toml", "\n\n".join([HEAD] + [x[3] for x in G]) + "\n")
 write("data/lang/en/gear.toml", texts(G, 1, "sr5", {"fake-license": LICENSES}))

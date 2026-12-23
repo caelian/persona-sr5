@@ -148,6 +148,11 @@ pub enum Edit {
         place: gear::Place,
         on: bool,
     },
+    /// Switches the WiFi of an item with `wifi-effects` or `wifi-with`; it is on when bought.
+    SwitchWifi {
+        place: gear::Place,
+        on: bool,
+    },
     RemoveGear {
         place: gear::Place,
     },
@@ -376,6 +381,13 @@ fn make(
         Edit::SwitchGear { place, on } => {
             gear_at(c, place)?;
             gear::switch(rules, c, place, *on);
+        }
+        Edit::SwitchWifi { place, on } => {
+            let gear = gear_at(c, place)?.gear(rules);
+            if !gear.is_some_and(|g| g.has_wifi_switch()) {
+                return Err("the item has no WiFi to switch".into());
+            }
+            gear::switch_wifi(rules, c, place, *on);
         }
         Edit::RemoveGear { place } => {
             gear_at(c, place)?;

@@ -174,6 +174,9 @@ impl GearPick {
         if self.stowed && !gear.has_switch() {
             problems.push("is not worn".to_owned());
         }
+        if self.offline && !gear.has_wifi_switch() {
+            problems.push("has no WiFi to switch off".to_owned());
+        }
         if let Some(capacity) = gear.capacity_at(self.rating) {
             let used = self.capacity_used(rules);
             if used > capacity {

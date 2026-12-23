@@ -474,7 +474,7 @@ impl Rules {
                 require(&index, "gear", id, &mut problems);
             }
             let others = item.includes.iter().chain(&item.needs);
-            let others = others.chain(&item.excludes).chain(&item.uncapped_with);
+            let others = others.chain(&item.excludes).chain(&item.wifi_with);
             for id in others.chain(&item.conflicts) {
                 require(&index, "gear", id, &mut problems);
             }
@@ -484,11 +484,19 @@ impl Rules {
                     problems.push(format!("`{id}` does not list it in `conflicts`"));
                 }
             }
+            if let Some(id) = &item.wifi_with {
+                let other = self.gear.iter().find(|g| g.id == *id);
+                if other.is_some_and(|g| g.wifi_with.as_ref() != Some(&item.id)) {
+                    problems.push(format!("`{id}` does not list it in `wifi-with`"));
+                }
+            }
             for id in &item.replaces {
                 require(&index, "qualities", id, &mut problems);
             }
-            effect_problems(&item.effects, false, 0, None, true, &index, &mut problems);
-            for id in &item.features {
+            for effects in [&item.effects, &item.wifi_effects] {
+                effect_problems(effects, false, 0, None, true, &index, &mut problems);
+            }
+            for id in item.features.iter().chain(&item.wifi_features) {
                 require(&index, "gear-features", id, &mut problems);
             }
             report(errors, "gear.toml", &item.id, problems);

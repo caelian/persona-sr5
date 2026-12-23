@@ -44,11 +44,15 @@ impl Character {
         problems
     }
 
-    /// The implants in use that don't work while one of the item does.
-    fn conflicting<'a>(&'a self, gear: &'a Gear) -> impl Iterator<Item = usize> + 'a {
+    /// The implants in use that don't work while the item does.
+    fn conflicting<'a>(
+        &'a self,
+        pick: &'a GearPick,
+        gear: &'a Gear,
+    ) -> impl Iterator<Item = usize> + 'a {
         let picks = self.gear.iter().enumerate();
         picks
-            .filter(|(_, p)| !p.stowed && gear.conflicts.contains(&p.id))
+            .filter(move |(_, p)| !p.stowed && conflict((pick, gear), p))
             .map(|(i, _)| i)
     }
 
@@ -56,7 +60,7 @@ impl Character {
     /// work beside it: which one is in use is up to the player (ruling, user 2026-12-23).
     pub fn add_gear(&mut self, rules: &Rules, mut pick: GearPick) {
         if let Some(gear) = pick.gear(rules)
-            && (gear.on_demand || self.conflicting(gear).next().is_some())
+            && (gear.on_demand || self.conflicting(&pick, gear).next().is_some())
         {
             pick.stowed = true;
         }
@@ -66,13 +70,31 @@ impl Character {
     /// Puts the item on or takes it off; an implant switched on switches off what does not
     /// work beside it.
     pub fn switch_gear(&mut self, rules: &Rules, i: usize, on: bool) {
-        let Some(pick) = self.gear.get(i) else { return };
-        if on && let Some(gear) = pick.gear(rules) {
-            for other in self.conflicting(gear).collect::<Vec<_>>() {
+        if i >= self.gear.len() {
+            return;
+        }
+        self.gear[i].stowed = !on;
+        self.stow_conflicting(rules, i);
+    }
+
+    /// Switches the item's WiFi; off, an implant in use switches off what only works beside
+    /// it with WiFi.
+    pub fn switch_wifi(&mut self, rules: &Rules, i: usize, on: bool) {
+        if let Some(pick) = self.gear.get_mut(i) {
+            pick.offline = !on;
+            self.stow_conflicting(rules, i);
+        }
+    }
+
+    fn stow_conflicting(&mut self, rules: &Rules, i: usize) {
+        let pick = &self.gear[i];
+        if !pick.stowed
+            && let Some(gear) = pick.gear(rules)
+        {
+            for other in self.conflicting(pick, gear).collect::<Vec<_>>() {
                 self.gear[other].stowed = true;
             }
         }
-        self.gear[i].stowed = !on;
     }
 
     /// The implant in use that keeps the power from raising Reaction or Initiative: at least
@@ -91,9 +113,12 @@ impl Character {
     }
 
     /// What the implants in use that go beyond the usual maximum together add to the
-    /// attribute; their wireless is taken to be on (GRW p.460).
+    /// attribute with their WiFi on (GRW p.460).
     pub(super) fn uncapped(&self, rules: &Rules, attribute: Attribute) -> i32 {
-        let used = || self.implants(rules).filter(|(p, _)| self.in_use(p));
+        let used = || {
+            let implants = self.implants(rules);
+            implants.filter(|(p, _)| self.in_use(p) && !p.offline)
+        };
         let adds = |(pick, gear): (&GearPick, &Gear)| {
             let by = gear.effects.iter().map(|e| match e {
                 Effect::Modify {
@@ -105,7 +130,7 @@ impl Character {
             by.sum::<i32>()
         };
         let pairs = used().filter_map(|one| {
-            let id = one.1.uncapped_with.as_ref()?;
+            let id = one.1.wifi_with.as_ref()?;
             let other = used().find(|(p, _)| p.id == *id)?;
             Some(adds(one) + adds(other))
         });
@@ -120,7 +145,7 @@ impl Character {
                 report.errors.push(problem);
             }
             let mut before = self.implants(rules).take(i).filter(|(p, _)| !p.stowed);
-            let other = before.find(|(p, _)| !pick.stowed && gear.conflicts.contains(&p.id));
+            let other = before.find(|(p, _)| !pick.stowed && conflict((pick, gear), p));
             if let Some((other, _)) = other {
                 let problem = format!("gear `{}`: does not work with `{}`", pick.id, other.id);
                 report.errors.push(problem);
@@ -133,6 +158,12 @@ impl Character {
 fn same_twice((pick, gear): (&GearPick, &Gear), other: &GearPick) -> bool {
     let named = |p: &GearPick| (p.id.clone(), p.skill.clone(), p.detail.clone());
     gear.goes_in_once() && named(pick) == named(other)
+}
+
+/// Whether only one of the two works while both are in use.
+fn conflict((pick, gear): (&GearPick, &Gear), other: &GearPick) -> bool {
+    let need_wifi = gear.wifi_with.as_ref() == Some(&other.id);
+    gear.conflicts.contains(&other.id) || need_wifi && (pick.offline || other.offline)
 }
 
 fn excludes(a: &Gear, b: &Gear) -> bool {

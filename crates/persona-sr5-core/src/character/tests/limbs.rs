@@ -176,10 +176,19 @@ fn jacks_work_as_a_pair() {
         limits(&pair),
         [(Some("jumping-or-sprinting".to_owned()), 4)]
     );
-    let wifi = "jumping-sprinting-or-lifting-wifi";
-    let dice = pair.situational_dice(&rules).into_iter();
-    let dice: Vec<_> = dice.filter(|b| b.when == Some(wifi)).collect();
-    assert_eq!(dice.iter().map(|b| b.by).collect::<Vec<_>>(), [1]);
+    let dice = |c: &Character| {
+        let dice = c.situational_dice(&rules).into_iter();
+        let dice = dice.filter(|b| b.when == Some("jumping-sprinting-or-lifting"));
+        dice.map(|b| b.by).collect::<Vec<_>>()
+    };
+    assert_eq!(dice(&pair), [1]);
+    // The die needs WiFi in both legs.
+    for leg in [0, 1] {
+        let mut offline = pair.clone();
+        offline.gear[leg].with[0].offline = true;
+        assert_eq!(dice(&offline), [0; 0]);
+        assert_eq!(limits(&offline), limits(&pair));
+    }
 }
 
 #[test]

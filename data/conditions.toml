@@ -206,7 +206,7 @@ id = "jumping"
 id = "jumping-or-sprinting"
 
 [[condition]]
-id = "jumping-sprinting-or-lifting-wifi"
+id = "jumping-sprinting-or-lifting"
 
 [[condition]]
 id = "juryrigging"
@@ -239,9 +239,6 @@ id = "living-focus-sustaining"
 id = "locating-a-sound"
 
 [[condition]]
-id = "locating-a-sound-wifi"
-
-[[condition]]
 id = "losing-a-battle"
 
 [[condition]]
@@ -260,13 +257,7 @@ id = "missed-the-reaction"
 id = "noticing-by-hearing"
 
 [[condition]]
-id = "noticing-by-hearing-wifi"
-
-[[condition]]
 id = "noticing-by-sight"
-
-[[condition]]
-id = "noticing-by-sight-wifi"
 
 [[condition]]
 id = "noticing-by-smell"
@@ -423,6 +414,9 @@ id = "shooting-a-bow"
 
 [[condition]]
 id = "skating"
+
+[[condition]]
+id = "sneaking-past-heat-detection"
 
 [[condition]]
 id = "sparing-a-beaten-opponent"

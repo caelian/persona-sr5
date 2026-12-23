@@ -183,6 +183,9 @@ pub(super) fn gear(
             if columns.worn {
                 head = head.child(blank(WORN).text_center().child(area.switch_title()));
             }
+            if columns.wifi {
+                head = head.child(blank(WORN).text_center().child("WiFi"));
+            }
             head = head.children([PRICE, REMOVE].map(blank));
         }
         empty = false;
@@ -244,6 +247,7 @@ struct Columns {
     rating: bool,
     quantity: bool,
     worn: bool,
+    wifi: bool,
 }
 
 impl Columns {
@@ -256,6 +260,10 @@ impl Columns {
             rating: any(&|p| any_rated(rules, p)),
             quantity: any(&|p| shows_quantity(p.gear(rules), p)),
             worn: any(&|p| p.gear(rules).is_some_and(Gear::has_switch)),
+            wifi: any(&|p| {
+                let mut all = p.all().into_iter();
+                all.any(|p| p.gear(rules).is_some_and(Gear::has_wifi_switch))
+            }),
         }
     }
 }
@@ -312,9 +320,7 @@ fn rows(
     let mut rows = vec![row(rules, character, columns, pick, &place, cx).pl(indent(depth - 1))];
     let limb = limb_row(rules, character, pick, &place, cx);
     rows.extend(limb.map(|r| r.pl(indent(depth))));
-    let below = effects_row(rules, pick, cx)
-        .into_iter()
-        .chain(included_rows(rules, pick, cx));
+    let below = effects_rows(rules, pick, cx).chain(included_rows(rules, pick, cx));
     rows.extend(below.map(|r| r.pl(indent(depth))));
     for part in 0..pick.with.len() {
         rows.extend(self::rows(
@@ -517,12 +523,17 @@ fn row(
             let title = GearArea::of(gear.category).switch_title();
             with_tooltip(format!("{id}-worn-about"), title, on)
         });
-        let worn = cell(WORN)
-            .flex_none()
-            .h_flex()
-            .justify_center()
-            .children(worn);
-        row = row.child(worn);
+        row = row.child(switch_cell(worn));
+    }
+    if columns.wifi {
+        let wifi = gear.filter(|g| g.has_wifi_switch()).map(|_| {
+            let place = at();
+            let on = checkbox(format!("{id}-wifi"), !pick.offline, cx, move |r, c, on| {
+                switch_wifi(r, c, &place, on)
+            });
+            with_tooltip(format!("{id}-wifi-about"), "WiFi", on)
+        });
+        row = row.child(switch_cell(wifi));
     }
     // The parts have prices of their own.
     let alone = GearPick {
@@ -553,6 +564,14 @@ fn row(
     });
     row.child(paid)
         .child(cell(REMOVE).flex_none().child(remove))
+}
+
+fn switch_cell(switch: Option<impl IntoElement>) -> Div {
+    cell(WORN)
+        .flex_none()
+        .h_flex()
+        .justify_center()
+        .children(switch)
 }
 
 /// The books sell some devices by their Capacity, which stands in for a Rating.
@@ -637,11 +656,47 @@ fn grades(rules: &Rules, character: &Character, pick: &GearPick) -> Vec<(String,
     grades.to_vec()
 }
 
-/// "+2 limit Noticing by sight · +2 dice Noticing by sight, WiFi on": what the item does at
-/// its Rating, and what does not work while it is in use; `None` for neither.
-fn effects_row(rules: &Rules, pick: &GearPick, cx: &App) -> Option<Div> {
-    let text = effects_text(rules, pick);
-    (!text.is_empty()).then(|| note_row(text, cx))
+/// "+2 limit Noticing by sight": what the item does at its Rating, and what does not work
+/// while it is in use; then what it does with WiFi.
+fn effects_rows(rules: &Rules, pick: &GearPick, cx: &App) -> impl Iterator<Item = Div> {
+    let texts = [effects_text(rules, pick), wifi_text(rules, pick)];
+    let texts = texts.into_iter().filter(|t| !t.is_empty());
+    texts.map(|text| note_row(text, cx))
+}
+
+/// "Needs WiFi: +2 dice Noticing by sight", or that it is off.
+fn wifi_text(rules: &Rules, pick: &GearPick) -> String {
+    let Some(gear) = pick.gear(rules) else {
+        return String::new();
+    };
+    let together = gear.wifi_with.iter();
+    let together = together.map(|id| {
+        let other = display_name(rules, "gear", id);
+        format!("Works with {other}, together beyond +4")
+    });
+    let features = gear.wifi_features.iter();
+    let features = features.map(|id| display_name(rules, "gear-features", id));
+    let bonuses = bonus_texts(rules, &pick.wifi_bonuses(rules));
+    let pair = gear.both_legs.then(|| "WiFi on in both legs".to_owned());
+    let texts = bonuses
+        .into_iter()
+        .chain(pair)
+        .chain(together)
+        .chain(features);
+    let text = texts.collect::<Vec<_>>().join(" · ");
+    match (text.is_empty(), pick.offline) {
+        (true, _) => text,
+        (_, false) => format!("Needs WiFi: {text}"),
+        (_, true) => format!("Off without WiFi: {text}"),
+    }
+}
+
+fn bonus_texts(rules: &Rules, bonuses: &[SourceBonus]) -> Vec<String> {
+    let texts = bonuses.iter().map(|bonus| {
+        let (to, by) = bonus_text(rules, bonus);
+        format!("{by} {to}").trim_start().to_owned()
+    });
+    texts.collect()
 }
 
 fn effects_text(rules: &Rules, pick: &GearPick) -> String {
@@ -652,11 +707,7 @@ fn effects_text(rules: &Rules, pick: &GearPick) -> String {
         Effect::Grant { quality, .. } => Some(display_name(rules, "qualities", quality)),
         _ => None,
     });
-    let bonuses = pick.bonuses(rules);
-    let bonuses = bonuses.iter().map(|bonus| {
-        let (to, by) = bonus_text(rules, bonus);
-        format!("{by} {to}").trim_start().to_owned()
-    });
+    let bonuses = bonus_texts(rules, &pick.bonuses(rules));
     let conflicts = gear.conflicts.iter();
     let conflicts = conflicts.map(|id| display_name(rules, "gear", id));
     let conflicts = conflicts.collect::<Vec<_>>().join(", ");
@@ -871,7 +922,7 @@ fn draft_details(
         body = body.child(line("Capacity needed".into(), needed, slots > room, cx));
     }
     body = body
-        .children(effects_row(rules, pick, cx))
+        .children(effects_rows(rules, pick, cx))
         .children(included_rows(rules, pick, cx))
         .children(draft_choices(rules, character, host, gear, pick, text, cx))
         .child(line("Price".into(), nuyen(cost), false, cx))
@@ -1118,6 +1169,7 @@ mod tests {
             let of = Columns::of(&rules, c, area);
             (of.rating, of.quantity, of.worn)
         };
+        let wifi = |c: &Character| Columns::of(&rules, c, GearArea::Electronics).wifi;
         assert_eq!(columns(&c, GearArea::Electronics), (false, false, false));
         // Glasses are worn, so bought singly, and sold by their Capacity.
         c.gear.push(pick(&rules, "glasses"));
@@ -1125,8 +1177,10 @@ mod tests {
         // A scope has no Rating of its own, but its part does.
         c.gear = vec![pick(&rules, "imaging-scope")];
         assert_eq!(columns(&c, GearArea::Electronics), (false, true, false));
+        assert!(!wifi(&c));
         c.gear[0].with.push(pick(&rules, "vision-enhancement"));
         assert_eq!(columns(&c, GearArea::Electronics), (true, true, false));
+        assert!(wifi(&c));
         assert_eq!(columns(&c, GearArea::Armor), (false, false, false));
     }
 
@@ -1202,6 +1256,23 @@ mod tests {
             1
         );
         assert!(text("pain-editor", None).contains("· No wound modifiers ·"));
+        let wifi = |id: &str, offline| {
+            let pick = GearPick {
+                offline,
+                ..pick(&rules, id)
+            };
+            wifi_text(&rules, &pick)
+        };
+        assert_eq!(
+            wifi("vision-enhancement", false),
+            "Needs WiFi: +1 die Noticing by sight"
+        );
+        assert_eq!(
+            wifi("wired-reflexes", true),
+            "Off without WiFi: Works with Reaction enhancers, together beyond +4"
+        );
+        assert_eq!(wifi("datajack", false), "Needs WiFi: Noise reduction 1");
+        assert_eq!(wifi("tooth-compartment", false), "");
         // None falls back to the name in the code.
         for gear in rules.gear.iter().filter(|g| g.is_implant()) {
             let text = text(&gear.id, gear.ratings.map(|[min, _]| min));

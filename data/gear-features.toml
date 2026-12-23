@@ -61,6 +61,9 @@ id = "satellite-dish"
 id = "ear-bud"
 
 [[gear-feature]]
+id = "hard-to-spot"
+
+[[gear-feature]]
 id = "concealable-holster"
 
 [[gear-feature]]
@@ -85,9 +88,6 @@ id = "sound-recognition"
 id = "sensor-perception"
 
 [[gear-feature]]
-id = "noise-reduction-1"
-
-[[gear-feature]]
 id = "data-storage"
 
 [[gear-feature]]
@@ -101,3 +101,72 @@ id = "longer-jumps"
 
 [[gear-feature]]
 id = "spare-parts"
+
+[[gear-feature]]
+id = "wifi-quick-settings"
+
+[[gear-feature]]
+id = "wifi-quick-activation"
+
+[[gear-feature]]
+id = "wifi-quick-switch"
+
+[[gear-feature]]
+id = "wifi-recharging"
+
+[[gear-feature]]
+id = "wifi-live-data"
+
+[[gear-feature]]
+id = "wifi-scanning"
+
+[[gear-feature]]
+id = "wifi-self-destruct"
+
+[[gear-feature]]
+id = "wifi-selective-jamming"
+
+[[gear-feature]]
+id = "wifi-worldwide"
+
+[[gear-feature]]
+id = "wifi-triple-radius"
+
+[[gear-feature]]
+id = "wifi-air-analysis"
+
+[[gear-feature]]
+id = "wifi-surroundings-analysis"
+
+[[gear-feature]]
+id = "wifi-biomonitor"
+
+[[gear-feature]]
+id = "wifi-shared-view"
+
+[[gear-feature]]
+id = "wifi-around-corners"
+
+[[gear-feature]]
+id = "wifi-smartlink"
+
+[[gear-feature]]
+id = "wifi-implanted-smartlink"
+
+[[gear-feature]]
+id = "wifi-noise-reduction"
+
+[[gear-feature]]
+id = "wifi-skilljack"
+
+[[gear-feature]]
+id = "wifi-skillwires"
+
+[[gear-feature]]
+id = "wifi-quick-access"
+
+[[gear-feature]]
+id = "wifi-air-tank"
+
+[[gear-feature]]
+id = "wifi-quick-draw"

@@ -259,20 +259,20 @@ fn enhancements_worn_help_perception() {
         )
     };
     let one = |when: &str, n| vec![(when.to_owned(), n)];
-    let sight = |n| {
-        (
-            one("noticing-by-sight", n),
-            one("noticing-by-sight-wifi", n),
-        )
-    };
+    let sight = |n| (one("noticing-by-sight", n), one("noticing-by-sight", n));
     // Of two devices the better one counts, a camera is not worn.
     let both = sharp("contacts", 1) + &sharp("glasses", 2) + &sharp("camera", 3);
     assert_eq!(bonuses(&both), sight(2));
     let taken_off = sharp("glasses", 2).replacen("rating = 3", "rating = 3\nstowed = true", 1);
     assert_eq!(bonuses(&taken_off), (vec![], vec![]));
     let helmet = "[[gear]]\nid = \"helmet\"\n[[gear.with]]\nid = \"spatial-recognizer\"";
-    let found = (one("locating-a-sound", 2), one("locating-a-sound-wifi", 2));
+    let found = (one("locating-a-sound", 2), one("locating-a-sound", 2));
     assert_eq!(bonuses(helmet), found);
+    // The dice need WiFi.
+    let offline = helmet.to_owned() + "\noffline = true";
+    assert_eq!(bonuses(&offline), (found.0, vec![]));
+    let wrong = kyra("[[gear]]\nid = \"datajack\"\noffline = true").check(&rules);
+    assert_eq!(wrong, ["gear `datajack`: has no WiFi to switch off"]);
     // A sensor in the goggles sees for itself.
     let sensor = "[[gear]]\nid = \"goggles\"\nrating = 1\n\
         [[gear.with]]\nid = \"single-sensor\"\nrating = 2\n\
@@ -339,6 +339,12 @@ fn worn_armor_and_what_it_protects_from() {
         resisting.sort();
         resisting
     };
+    let damped = with(2, &protected("armor-jacket", "thermal-damping", 3));
+    let sneaking = damped.dice_pool(&rules, "sneaking", None).unwrap();
+    for kind in [BonusKind::Limit, BonusKind::Dice] {
+        let hot = (Some("sneaking-past-heat-detection".to_owned()), 3);
+        assert!(of(&sneaking, kind).contains(&hot));
+    }
     // The mod of the lower layer is only ballast.
     let coats = protected("armor-jacket", "fire-resistance", 2)
         + &protected("lined-coat", "fire-resistance", 5);

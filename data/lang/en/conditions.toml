@@ -270,8 +270,8 @@ source = { book = "sr5", page = 310 }
 name = "Jumping or sprinting"
 source = { book = "sr5", page = 457 }
 
-[jumping-sprinting-or-lifting-wifi]
-name = "Jumping, sprinting or lifting with the legs, WiFi on"
+[jumping-sprinting-or-lifting]
+name = "Jumping, sprinting or lifting with the legs"
 source = { book = "sr5", page = 457 }
 
 [juryrigging]
@@ -314,10 +314,6 @@ source = { book = "ssp", page = 24 }
 name = "Finding the source of a sound"
 source = { book = "sr5", page = 445 }
 
-[locating-a-sound-wifi]
-name = "Finding the source of a sound, WiFi on"
-source = { book = "sr5", page = 445 }
-
 [losing-a-battle]
 name = "About to lose a battle; on a failure win by all means, at the team's cost too"
 source = { book = "fa", page = 97 }
@@ -342,16 +338,8 @@ source = { book = "ht", page = 137 }
 name = "Noticing by hearing"
 source = { book = "sr5", page = 445 }
 
-[noticing-by-hearing-wifi]
-name = "Noticing by hearing, WiFi on"
-source = { book = "sr5", page = 445 }
-
 [noticing-by-sight]
 name = "Noticing by sight"
-source = { book = "sr5", page = 444 }
-
-[noticing-by-sight-wifi]
-name = "Noticing by sight, WiFi on"
 source = { book = "sr5", page = 444 }
 
 [noticing-by-smell]
@@ -561,6 +549,10 @@ source = { book = "ht", page = 191 }
 [skating]
 name = "Acrobatic moves and defensive Interrupt Actions while using Skate"
 source = { book = "sg", page = 174 }
+
+[sneaking-past-heat-detection]
+name = "Sneaking past thermographic vision or heat sensors"
+source = { book = "sr5", page = 438 }
 
 [sparing-a-beaten-opponent]
 name = "Sparing a beaten opponent"

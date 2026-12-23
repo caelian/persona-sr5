@@ -16,9 +16,10 @@
 # `replaces`: the natural abilities (granted qualities) lost to it. `excludes`: never in the same
 # body. `conflicts`: both may be in, but only one works (ruling, user 2026-12-23), so they can
 # be switched off. `on-demand`: switched on for a while only. `sole-boost`: raises Reaction or
-# Initiative only without an adept power doing so. `uncapped-with`: the two together may add
-# more than +4 to an attribute. `limb`: where a cyberlimb goes and how much of it there is;
-# `enhances`: the attribute of its limb the Rating adds to. `both-legs`: works only with one of
+# Initiative only without an adept power doing so. `wifi-effects`: as `effects`, only with its
+# WiFi on; `wifi-features`: what else that does. `wifi-with`: the two only work together with the
+# WiFi of both on, and may then add more than +4 to an attribute. `limb`: where a cyberlimb
+# goes and how much of it there is; `enhances`: the attribute of its limb the Rating adds to. `both-legs`: works only with one of
 # the same Rating in the other leg.
 
 [[gear]]
@@ -414,6 +415,7 @@ avail = 3
 id = "sensor-tags"
 category = "rfid-tags"
 pack = 10
+wifi-features = ["wifi-live-data"]
 device-rating = 2
 cost = 40
 avail = 5
@@ -431,6 +433,7 @@ legality = "restricted"
 id = "bug-scanner"
 category = "communications"
 ratings = [1, 6]
+wifi-features = ["wifi-scanning"]
 rated-device = true
 cost = { per-rating = 100 }
 avail = { per-rating = 1 }
@@ -449,6 +452,7 @@ legality = "restricted"
 id = "area-jammer"
 category = "communications"
 ratings = [1, 6]
+wifi-features = ["wifi-selective-jamming"]
 rated-device = true
 cost = { per-rating = 200 }
 avail = { per-rating = 3 }
@@ -458,6 +462,7 @@ legality = "forbidden"
 id = "directional-jammer"
 category = "communications"
 ratings = [1, 6]
+wifi-features = ["wifi-selective-jamming"]
 rated-device = true
 cost = { per-rating = 200 }
 avail = { per-rating = 2 }
@@ -467,6 +472,7 @@ legality = "forbidden"
 id = "white-noise-generator"
 category = "communications"
 ratings = [1, 6]
+wifi-features = ["wifi-triple-radius"]
 rated-device = true
 cost = { per-rating = 50 }
 avail = { per-rating = 1 }
@@ -474,6 +480,7 @@ avail = { per-rating = 1 }
 [[gear]]
 id = "data-tap"
 category = "communications"
+wifi-features = ["wifi-self-destruct"]
 cost = 300
 avail = 6
 legality = "restricted"
@@ -483,12 +490,14 @@ id = "micro-transceiver"
 category = "communications"
 includes = ["subvocal-mic"]
 features = ["ear-bud"]
+wifi-features = ["wifi-worldwide"]
 cost = 100
 avail = 2
 
 [[gear]]
 id = "tag-eraser"
 category = "communications"
+wifi-features = ["wifi-recharging"]
 cost = 450
 avail = 6
 legality = "restricted"
@@ -780,6 +789,7 @@ id = "electrochromic-modification"
 category = "clothing"
 adds-avail = true
 fits = { kind = "electrochromic" }
+wifi-features = ["wifi-quick-settings"]
 cost = 500
 avail = 2
 
@@ -842,7 +852,7 @@ category = "armor"
 armor = 9
 capacity = 9
 takes = ["protection", "armor-mod"]
-features = ["ruthenium-coating"]
+features = ["hard-to-spot", "ruthenium-coating"]
 cost = 4500
 avail = 12
 legality = "restricted"
@@ -873,6 +883,7 @@ armor = 9
 capacity = 9
 takes = ["protection", "armor-mod"]
 features = ["music-player", "biomonitor"]
+wifi-features = ["wifi-biomonitor"]
 cost = 650
 avail = 8
 
@@ -892,6 +903,7 @@ adds-avail = true
 fits = { item = "full-body-armor" }
 needs = "full-helmet"
 features = ["toxin-seal"]
+wifi-features = ["wifi-quick-activation"]
 cost = 3000
 avail = 6
 
@@ -948,6 +960,7 @@ id = "shock-frills"
 category = "armor"
 slots = 2
 fits = { kind = "armor-mod" }
+wifi-features = ["wifi-quick-switch", "wifi-recharging"]
 cost = 250
 avail = 6
 legality = "restricted"
@@ -958,6 +971,8 @@ category = "armor"
 ratings = [1, 6]
 slots = { per-rating = 1 }
 fits = { kind = "armor-mod" }
+effects = [{ limit = { pool = { skill = "sneaking" }, by = { per-level = 1 }, when = "sneaking-past-heat-detection" } }]
+wifi-effects = [{ dice = { pool = { skill = "sneaking" }, by = { per-level = 1 }, when = "sneaking-past-heat-detection" } }]
 cost = { per-rating = 500 }
 avail = 10
 legality = "restricted"
@@ -987,6 +1002,7 @@ category = "helmets-and-shields"
 armor-bonus = 6
 capacity = 6
 takes = ["protection"]
+wifi-features = ["wifi-recharging"]
 cost = 1500
 avail = 10
 legality = "restricted"
@@ -1003,12 +1019,14 @@ avail = { per-rating = 2 }
 id = "gas-mask"
 category = "protective-gear"
 features = ["breathing-air"]
+wifi-features = ["wifi-air-analysis"]
 cost = 200
 
 [[gear]]
 id = "hazmat-suit"
 category = "protective-gear"
 features = ["toxin-seal"]
+wifi-features = ["wifi-surroundings-analysis"]
 cost = 3000
 avail = 8
 
@@ -1100,6 +1118,7 @@ capacity = 3
 takes = ["vision", "sensor"]
 sensor-max = 2
 includes = ["micro-camera", "vision-magnification"]
+wifi-features = ["wifi-shared-view"]
 cost = 300
 avail = 2
 
@@ -1121,6 +1140,7 @@ legality = "restricted"
 [[gear]]
 id = "periscope"
 category = "optics"
+wifi-features = ["wifi-around-corners"]
 cost = 50
 avail = 3
 
@@ -1154,6 +1174,7 @@ cost = 25
 id = "smartlink"
 category = "optics"
 slots = 1
+wifi-features = ["wifi-smartlink"]
 fits = { kind = "vision" }
 adds-avail = true
 cost = 2000
@@ -1174,7 +1195,8 @@ id = "vision-enhancement"
 category = "optics"
 ratings = [1, 3]
 slots = { per-rating = 1 }
-effects = [{ limit = { pool = { skill = "perception" }, by = { per-level = 1 }, when = "noticing-by-sight" } }, { dice = { pool = { skill = "perception" }, by = { per-level = 1 }, when = "noticing-by-sight-wifi" } }]
+effects = [{ limit = { pool = { skill = "perception" }, by = { per-level = 1 }, when = "noticing-by-sight" } }]
+wifi-effects = [{ dice = { pool = { skill = "perception" }, by = { per-level = 1 }, when = "noticing-by-sight" } }]
 fits = { kind = "vision" }
 adds-avail = true
 cost = { per-rating = 500 }
@@ -1246,7 +1268,8 @@ ratings = [1, 3]
 slots = { per-rating = 1 }
 fits = { kind = "audio" }
 adds-avail = true
-effects = [{ limit = { pool = { skill = "perception" }, by = { per-level = 1 }, when = "noticing-by-hearing" } }, { dice = { pool = { skill = "perception" }, by = { per-level = 1 }, when = "noticing-by-hearing-wifi" } }]
+effects = [{ limit = { pool = { skill = "perception" }, by = { per-level = 1 }, when = "noticing-by-hearing" } }]
+wifi-effects = [{ dice = { pool = { skill = "perception" }, by = { per-level = 1 }, when = "noticing-by-hearing" } }]
 cost = { per-rating = 500 }
 avail = { per-rating = 2 }
 
@@ -1267,7 +1290,8 @@ category = "audio"
 slots = 2
 fits = { kind = "spatial-recognizer" }
 adds-avail = true
-effects = [{ limit = { pool = { skill = "perception" }, by = 2, when = "locating-a-sound" } }, { dice = { pool = { skill = "perception" }, by = 2, when = "locating-a-sound-wifi" } }]
+effects = [{ limit = { pool = { skill = "perception" }, by = 2, when = "locating-a-sound" } }]
+wifi-effects = [{ dice = { pool = { skill = "perception" }, by = 2, when = "locating-a-sound" } }]
 cost = 1000
 avail = 4
 
@@ -1479,7 +1503,8 @@ cost = 2000
 id = "datajack"
 category = "headware"
 essence = 10
-features = ["retractable-data-cable", "noise-reduction-1", "data-storage"]
+features = ["retractable-data-cable", "data-storage"]
+wifi-features = ["wifi-noise-reduction"]
 cost = 1000
 avail = 2
 
@@ -1526,6 +1551,7 @@ id = "skilljack"
 category = "headware"
 essence = 10
 ratings = [1, 6]
+wifi-features = ["wifi-skilljack"]
 cost = { per-rating = 1000 }
 avail = { per-rating = 2 }
 
@@ -1622,6 +1648,7 @@ legality = "forbidden"
 id = "cyber-smartlink"
 category = "eyeware"
 essence = 20
+wifi-features = ["wifi-implanted-smartlink"]
 slots = 3
 fits = { kind = "eyeware" }
 sold-alone = true
@@ -1644,7 +1671,8 @@ id = "cyber-vision-enhancement"
 category = "eyeware"
 essence = 10
 ratings = [1, 3]
-effects = [{ limit = { pool = { skill = "perception" }, by = { per-level = 1 }, when = "noticing-by-sight" } }, { dice = { pool = { skill = "perception" }, by = { per-level = 1 }, when = "noticing-by-sight-wifi" } }]
+effects = [{ limit = { pool = { skill = "perception" }, by = { per-level = 1 }, when = "noticing-by-sight" } }]
+wifi-effects = [{ dice = { pool = { skill = "perception" }, by = { per-level = 1 }, when = "noticing-by-sight" } }]
 slots = { per-rating = 1 }
 fits = { kind = "eyeware" }
 sold-alone = true
@@ -1692,7 +1720,8 @@ id = "cyber-audio-enhancement"
 category = "earware"
 essence = 10
 ratings = [1, 3]
-effects = [{ limit = { pool = { skill = "perception" }, by = { per-level = 1 }, when = "noticing-by-hearing" } }, { dice = { pool = { skill = "perception" }, by = { per-level = 1 }, when = "noticing-by-hearing-wifi" } }]
+effects = [{ limit = { pool = { skill = "perception" }, by = { per-level = 1 }, when = "noticing-by-hearing" } }]
+wifi-effects = [{ dice = { pool = { skill = "perception" }, by = { per-level = 1 }, when = "noticing-by-hearing" } }]
 slots = { per-rating = 1 }
 fits = { kind = "earware" }
 sold-alone = true
@@ -1737,7 +1766,8 @@ avail = { per-rating = 3 }
 id = "cyber-spatial-recognizer"
 category = "earware"
 essence = 10
-effects = [{ limit = { pool = { skill = "perception" }, by = 2, when = "locating-a-sound" } }, { dice = { pool = { skill = "perception" }, by = 2, when = "locating-a-sound-wifi" } }]
+effects = [{ limit = { pool = { skill = "perception" }, by = 2, when = "locating-a-sound" } }]
+wifi-effects = [{ dice = { pool = { skill = "perception" }, by = 2, when = "locating-a-sound" } }]
 slots = 2
 fits = { kind = "earware" }
 sold-alone = true
@@ -1793,6 +1823,7 @@ legality = "restricted"
 id = "fingertip-compartment"
 category = "bodyware"
 essence = 10
+wifi-features = ["wifi-quick-access"]
 slots = 1
 fits = { kind = "cyberlimb" }
 sold-alone = true
@@ -1815,6 +1846,7 @@ category = "bodyware"
 essence = 25
 ratings = [1, 3]
 features = ["breathing-air"]
+wifi-features = ["wifi-air-tank"]
 slots = 3
 fits = { kind = "cyberlimb" }
 sold-alone = true
@@ -1837,6 +1869,7 @@ id = "reaction-enhancers"
 category = "bodyware"
 essence = { per-rating = 30 }
 ratings = [1, 3]
+wifi-with = "wired-reflexes"
 effects = [{ modify = { stat = { augmented = "reaction" }, by = { per-level = 1 } } }]
 conflicts = ["adrenaline-pump", "suprathyroid-gland", "synaptic-booster"]
 cost = { per-rating = 13000 }
@@ -1848,6 +1881,7 @@ id = "skillwires"
 category = "bodyware"
 essence = { per-rating = 10 }
 ratings = [1, 6]
+wifi-features = ["wifi-skillwires"]
 conflicts = ["reflex-recorder"]
 cost = { per-rating = 20000 }
 avail = { per-rating = 3 }
@@ -1856,6 +1890,7 @@ avail = { per-rating = 3 }
 id = "smuggling-compartment"
 category = "bodyware"
 essence = 20
+wifi-features = ["wifi-quick-access"]
 slots = 2
 fits = { kind = "cyberlimb" }
 sold-alone = true
@@ -1868,7 +1903,7 @@ category = "bodyware"
 essence = [200, 300, 500]
 ratings = [1, 3]
 sole-boost = true
-uncapped-with = "reaction-enhancers"
+wifi-with = "reaction-enhancers"
 effects = [{ modify = { stat = { augmented = "reaction" }, by = { per-level = 1 } } }, { modify = { stat = "initiative-dice", by = { per-level = 1 } } }]
 conflicts = ["adrenaline-pump", "suprathyroid-gland", "synaptic-booster"]
 cost = [39000, 149000, 217000]
@@ -2086,6 +2121,7 @@ legality = "restricted"
 [[gear]]
 id = "cyberarm-gyromount"
 category = "cyberlimbs"
+wifi-features = ["wifi-quick-switch"]
 slots = 8
 fits = { kind = "cyberarm" }
 cost = 6000
@@ -2095,6 +2131,7 @@ legality = "forbidden"
 [[gear]]
 id = "cyber-holster"
 category = "cyberlimbs"
+wifi-features = ["wifi-quick-draw"]
 slots = 5
 fits = { kind = "cyberlimb" }
 cost = 2000
@@ -2113,6 +2150,7 @@ legality = "restricted"
 [[gear]]
 id = "large-smuggling-compartment"
 category = "cyberlimbs"
+wifi-features = ["wifi-quick-access"]
 slots = 5
 fits = { kind = "cyberlimb" }
 cost = 8000
@@ -2124,7 +2162,8 @@ category = "cyberlimbs"
 ratings = [1, 6]
 both-legs = true
 features = ["longer-jumps"]
-effects = [{ limit = { pool = { skill = "gymnastics" }, by = { per-level = 1 }, when = "jumping-or-sprinting" } }, { limit = { pool = { skill = "running" }, by = { per-level = 1 }, when = "jumping-or-sprinting" } }, { dice = { by = 1, when = "jumping-sprinting-or-lifting-wifi" } }]
+effects = [{ limit = { pool = { skill = "gymnastics" }, by = { per-level = 1 }, when = "jumping-or-sprinting" } }, { limit = { pool = { skill = "running" }, by = { per-level = 1 }, when = "jumping-or-sprinting" } }]
+wifi-effects = [{ dice = { by = 1, when = "jumping-sprinting-or-lifting" } }]
 slots = { per-rating = 1 }
 fits = { kind = "cyberleg" }
 cost = { per-rating = 2500 }

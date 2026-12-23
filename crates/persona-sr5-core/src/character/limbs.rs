@@ -159,6 +159,12 @@ impl Character {
         work && std::ptr::eq(jacks[0], pick)
     }
 
+    /// Whether what the item does with WiFi counts; a pair needs it in both legs.
+    pub(super) fn wifi_on(&self, rules: &Rules, pick: &GearPick) -> bool {
+        let pair = pick.gear(rules).is_some_and(|g| g.both_legs);
+        !pick.offline && !(pair && self.jacks(rules).0.iter().any(|p| p.offline))
+    }
+
     pub(super) fn limb_report(&self, rules: &Rules, report: &mut CreationReport) {
         for (pick, _) in self.limbs(rules) {
             for (name, attribute, value) in pick.customized() {

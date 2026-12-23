@@ -117,6 +117,21 @@ fn only_wired_reflexes_and_reaction_enhancers_go_beyond_four() {
         5
     );
     let mut c = with(&[("wired-reflexes", 3), ("reaction-enhancers", 3)]);
+    // Without WiFi only one of them works.
+    c.gear[0].offline = true;
+    assert_eq!(
+        about_gear(&c, &rules),
+        ["gear `reaction-enhancers`: does not work with `wired-reflexes`"]
+    );
+    c.gear[0].offline = false;
+    c.switch_wifi(&rules, 1, false);
+    assert!(c.gear[0].stowed && !c.gear[1].stowed);
+    c.switch_gear(&rules, 0, true);
+    assert!(!c.gear[0].stowed && c.gear[1].stowed);
+    c.switch_wifi(&rules, 1, true);
+    c.switch_gear(&rules, 1, true);
+    assert_eq!(about_gear(&c, &rules), Vec::<String>::new());
+    assert_eq!(more(&c, &rules, Attribute::Reaction), 6);
     c.shifted = true;
     assert_eq!(c.uncapped(&rules, Attribute::Reaction), 0);
     let strong = with(&[("muscle-augmentation", 4), ("suprathyroid-gland", 0)]);

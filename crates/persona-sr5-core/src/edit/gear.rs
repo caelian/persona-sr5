@@ -20,6 +20,7 @@ pub fn new_pick(gear: &Gear) -> GearPick {
         side: None,
         grade: Grade::Standard,
         stowed: false,
+        offline: false,
         with: Vec::new(),
     }
 }
@@ -184,6 +185,14 @@ pub fn switch(rules: &Rules, c: &mut Character, place: &Place, on: bool) {
     match place[..] {
         [i] => c.switch_gear(rules, i, on),
         _ => edit_at(c, place, |p| p.stowed = !on),
+    }
+}
+
+/// Switches the item's WiFi.
+pub fn switch_wifi(rules: &Rules, c: &mut Character, place: &Place, on: bool) {
+    match place[..] {
+        [i] => c.switch_wifi(rules, i, on),
+        _ => edit_at(c, place, |p| p.offline = !on),
     }
 }
 

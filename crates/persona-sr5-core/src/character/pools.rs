@@ -82,7 +82,11 @@ impl Character {
         for (pick, host) in self.worn_gear(rules) {
             if let Some(gear) = pick.gear(rules) {
                 let device = !gear.is_bioware();
-                pending.push((&gear.effects, Source::Gear { pick, host, device }));
+                let source = Source::Gear { pick, host, device };
+                pending.push((&gear.effects, source));
+                if self.wifi_on(rules, pick) {
+                    pending.push((&gear.wifi_effects, source));
+                }
             }
         }
         if self.shifted {
@@ -611,15 +615,23 @@ impl<'a> SourceBonus<'a> {
 }
 
 impl GearPick {
-    /// What the item does by itself, its parts left out; the qualities it grants are
-    /// in its data.
+    /// What the item does by itself, its parts and what needs WiFi left out; the qualities
+    /// it grants are in its data.
     pub fn bonuses<'a>(&'a self, rules: &'a Rules) -> Vec<SourceBonus<'a>> {
+        self.bonuses_of(self.gear(rules).map_or(&[], |g| &g.effects))
+    }
+
+    /// What the item does more while its WiFi is on.
+    pub fn wifi_bonuses<'a>(&'a self, rules: &'a Rules) -> Vec<SourceBonus<'a>> {
+        self.bonuses_of(self.gear(rules).map_or(&[], |g| &g.wifi_effects))
+    }
+
+    fn bonuses_of<'a>(&'a self, effects: &'a [Effect]) -> Vec<SourceBonus<'a>> {
         let source = Source::Gear {
             pick: self,
             host: None,
             device: true,
         };
-        let effects = self.gear(rules).map_or(&[][..], |g| &g.effects);
         let bonuses = effects.iter().filter_map(|e| SourceBonus::of(e, source));
         bonuses.collect()
     }

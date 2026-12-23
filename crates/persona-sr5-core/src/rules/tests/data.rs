@@ -273,6 +273,10 @@ fn gear_problems() {
         "`orthoskin` does not list it",
     );
     error(
+        "cost = 1\nwifi-with = \"wired-reflexes\"",
+        "`wired-reflexes` does not list it",
+    );
+    error(
         "cost = 1\neffects = [{ dice = { pool = { skill = \"chosen\" }, by = 1, when = \"healing\" } }]",
         "needs a skill choice",
     );

@@ -65,6 +65,12 @@ pub struct Gear {
     /// While worn or in use; `per-level` goes by the Rating.
     #[serde(default)]
     pub effects: Vec<Effect>,
+    /// Like `effects`, only with its WiFi on.
+    #[serde(default)]
+    pub wifi_effects: Vec<Effect>,
+    /// What else it only does with its WiFi on: ids of gear features.
+    #[serde(default)]
+    pub wifi_features: Vec<String>,
     /// Of an implant, as Standard and in hundredths of a point; not paid for as a part,
     /// which uses its `slots` instead.
     pub essence: Option<Formula>,
@@ -89,9 +95,9 @@ pub struct Gear {
     /// Raises Reaction or Initiative only as long as no adept power does (GRW p.460, p.466).
     #[serde(default)]
     pub sole_boost: bool,
-    /// The implant it may raise an attribute with by more than the usual maximum, both
-    /// with their wireless on.
-    pub uncapped_with: Option<String>,
+    /// The implant it works together with only while the WiFi of both is on, then raising an
+    /// attribute by more than the usual maximum too; that one lists it as well.
+    pub wifi_with: Option<String>,
     /// An implant switched on only for a while, so it is bought switched off.
     #[serde(default)]
     pub on_demand: bool,
@@ -224,6 +230,11 @@ impl Gear {
         self.armor_bonus.is_some() || self.fits.is_none() && by_itself
     }
 
+    /// Whether its WiFi can be switched off: it changes a number or what works beside it.
+    pub fn has_wifi_switch(&self) -> bool {
+        !self.wifi_effects.is_empty() || self.wifi_with.is_some()
+    }
+
     pub fn goes_into(&self, other: &Gear) -> bool {
         match &self.fits {
             None => false,
@@ -287,22 +298,24 @@ impl Gear {
         if self.fits.is_none() && (self.sold_alone || self.needs.is_some()) {
             problems.push("`sold-alone` and `needs` go with `fits`".to_owned());
         }
-        if !self.effects.iter().all(|e| self.supports(e)) {
+        let mut effects = self.effects.iter().chain(&self.wifi_effects);
+        if !effects.all(|e| self.supports(e)) {
             let problem = "`effects` of gear are `dice`, `limit` or `threshold` for a `test`, \
                 `skill` or `category` with `when`; an implant's also work without, `grant` a \
                 quality or `modify` some stats";
             problems.push(problem.to_owned());
         }
-        if chooses_skill(&self.effects) && !self.names_skill() {
+        let chosen = chooses_skill(&self.effects) || chooses_skill(&self.wifi_effects);
+        if chosen && !self.names_skill() {
             problems.push("the `chosen` skill needs a skill choice".to_owned());
         }
         let implants_only = self.on_demand
             || self.sole_boost
-            || self.uncapped_with.is_some()
+            || self.wifi_with.is_some()
             || !self.conflicts.is_empty()
             || !self.excludes.is_empty();
         if implants_only && !self.is_implant() {
-            let problem = "`excludes`, `conflicts`, `sole-boost`, `uncapped-with` and \
+            let problem = "`excludes`, `conflicts`, `sole-boost`, `wifi-with` and \
                 `on-demand` are for implants";
             problems.push(problem.to_owned());
         }

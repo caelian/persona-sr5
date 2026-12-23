@@ -78,6 +78,10 @@ source = { book = "sr5", page = 439 }
 name = "Ear bud"
 source = { book = "sr5", page = 441 }
 
+[hard-to-spot]
+name = "Perception tests to spot the wearer at -2 dice"
+source = { book = "sr5", page = 437 }
+
 [concealable-holster]
 name = "Concealable holster in the jacket"
 source = { book = "sr5", page = 437 }
@@ -110,10 +114,6 @@ source = { book = "sr5", page = 445 }
 name = "Perception with Electronic Warfare instead, limit = Rating"
 source = { book = "sr5", page = 445 }
 
-[noise-reduction-1]
-name = "Noise reduction 1 with WiFi"
-source = { book = "sr5", page = 452 }
-
 [data-storage]
 name = "Data storage"
 source = { book = "sr5", page = 452 }
@@ -133,3 +133,95 @@ source = { book = "sr5", page = 457 }
 [spare-parts]
 name = "Standard spare parts"
 source = { book = "sr5", page = 443 }
+
+[wifi-quick-settings]
+name = "Changing the settings is a Free Action; shows images, text or video"
+source = { book = "sr5", page = 437 }
+
+[wifi-quick-activation]
+name = "Activating it is a Free Action"
+source = { book = "sr5", page = 437 }
+
+[wifi-quick-switch]
+name = "Activating or deactivating it is a Free Action"
+source = { book = "sr5", page = 438 }
+
+[wifi-recharging]
+name = "Recharges by induction, one charge per hour"
+source = { book = "sr5", page = 438 }
+
+[wifi-live-data]
+name = "Its data can be monitored in real time"
+source = { book = "sr5", page = 440 }
+
+[wifi-scanning]
+name = "Its Rating can replace Electronic Warfare when using it"
+source = { book = "sr5", page = 440 }
+
+[wifi-self-destruct]
+name = "Self-destructs as a Free Action"
+source = { book = "sr5", page = 440 }
+
+[wifi-selective-jamming]
+name = "Can spare chosen devices and personas"
+source = { book = "sr5", page = 441 }
+
+[wifi-worldwide]
+name = "Worldwide range"
+source = { book = "sr5", page = 441 }
+
+[wifi-triple-radius]
+name = "Triple radius"
+source = { book = "sr5", page = 441 }
+
+[wifi-air-analysis]
+name = "Analyzes the air around"
+source = { book = "sr5", page = 449 }
+
+[wifi-surroundings-analysis]
+name = "Analyzes the surroundings"
+source = { book = "sr5", page = 449 }
+
+[wifi-biomonitor]
+name = "The biomonitor shares its data and can call an ambulance"
+source = { book = "sr5", page = 450 }
+
+[wifi-shared-view]
+name = "What it sees can be shared with the team"
+source = { book = "sr5", page = 432 }
+
+[wifi-around-corners]
+name = "Shooting around corners at -1 die instead of -2"
+source = { book = "sr5", page = 432 }
+
+[wifi-smartlink]
+name = "+1 die on attacks with a smartgun"
+source = { book = "sr5", page = 433 }
+
+[wifi-implanted-smartlink]
+name = "+2 dice on attacks with a smartgun"
+source = { book = "sr5", page = 433 }
+
+[wifi-noise-reduction]
+name = "Noise reduction 1"
+source = { book = "sr5", page = 452 }
+
+[wifi-skilljack]
+name = "Runs skillsofts up to Rating x 3 in all instead of Rating x 2"
+source = { book = "sr5", page = 452 }
+
+[wifi-skillwires]
+name = "+1 limit on tests with the activesofts"
+source = { book = "sr5", page = 455 }
+
+[wifi-quick-access]
+name = "Putting something in or taking it out is a Simple Action"
+source = { book = "sr5", page = 455 }
+
+[wifi-air-tank]
+name = "Switching it on or off is a Free Action; its level and purity are known"
+source = { book = "sr5", page = 455 }
+
+[wifi-quick-draw]
+name = "Readying the weapon is a Free Action"
+source = { book = "sr5", page = 457 }
