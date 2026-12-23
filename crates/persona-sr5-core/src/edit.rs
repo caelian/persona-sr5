@@ -43,7 +43,7 @@ pub fn set_or_remove<K: Ord>(map: &mut BTreeMap<K, u8>, key: K, value: u8) {
 
 /// The shipped rules and a point-buy human, for the edits' tests.
 #[cfg(test)]
-fn rules_and_human() -> (Rules, Character) {
+pub(crate) fn rules_and_human() -> (Rules, Character) {
     let data = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data");
     let rules = Rules::load(data.as_ref()).unwrap();
     let c =

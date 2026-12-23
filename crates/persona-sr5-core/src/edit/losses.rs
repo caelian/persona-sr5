@@ -128,7 +128,7 @@ fn magic_losses(rules: &Rules, old: &Magic, new: Option<&Magic>) -> Vec<String> 
     }
     if new.is_none() {
         let traditions = old.tradition.iter();
-        lost.extend(traditions.map(|t| format!("{} tradition", name("traditions", t))));
+        lost.extend(traditions.map(|t| format!("Tradition {}", name("traditions", t))));
     }
     lost.extend(
         gone(&old.free_skills, &kept.free_skills)

@@ -1,7 +1,8 @@
 //! English display names of the rules data and of what a character picked from it.
 
 use crate::character::{
-    Character, ComplexFormPick, Formula, GearPick, PowerPick, RitualPick, ritual_spirit,
+    Character, ComplexFormPick, CreationMethod, Formula, GearPick, PowerPick, RitualPick,
+    ritual_spirit,
 };
 use crate::rules::{MatrixAttribute, RAW, Rules};
 
@@ -100,6 +101,14 @@ pub fn matrix_attribute_name(a: MatrixAttribute) -> &'static str {
         MatrixAttribute::Sleaze => "Sleaze",
         MatrixAttribute::DataProcessing => "Data Processing",
         MatrixAttribute::Firewall => "Firewall",
+    }
+}
+
+pub fn method_name(method: CreationMethod) -> &'static str {
+    match method {
+        CreationMethod::Priority => "Priority",
+        CreationMethod::SumToTen => "Sum to Ten",
+        CreationMethod::PointBuy => "Point-buy",
     }
 }
 

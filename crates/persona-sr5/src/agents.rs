@@ -159,13 +159,8 @@ impl Persona {
         self.edit(cx, |c| *c = after);
         self.show_names(window, cx);
         self.replay(window, cx);
-        let (Ok(rules), Some(after)) = (&self.rules, &self.character) else {
-            return;
-        };
-        let lost = losses(rules, &before, after);
-        if !lost.is_empty() {
-            let message = format!("An agent's edit removed:\n{}", lost.join("\n"));
-            window.push_notification(Notification::warning(message), cx);
+        if let Some(told) = self.changes_since("Agent", &before, true) {
+            window.push_notification(told, cx);
         }
     }
 

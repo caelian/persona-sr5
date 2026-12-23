@@ -86,6 +86,9 @@ async fn a_client_makes_and_saves_a_character() {
     let edits = json!({ "edits": edits, "revision": read["revision"] });
     let edited = call(&client, "edit_character", edits).await;
     assert_ne!(edited.is_error, Some(true), "{}", text(&edited));
+    let edited: Value = serde_json::from_str(text(&edited)).unwrap();
+    let changes = edited["changes"].as_array().unwrap();
+    assert!(changes.contains(&json!("Metatype Human → Elf")), "{edited}");
 
     // What it reads can be sent back.
     let read = call(&client, "read_character", json!({})).await;

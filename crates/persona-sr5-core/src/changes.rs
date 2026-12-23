@@ -57,7 +57,7 @@ impl Change {
     }
 }
 
-fn document(character: &Character) -> Value {
+pub(crate) fn document(character: &Character) -> Value {
     Value::try_from(character).expect("a character can be written as TOML")
 }
 

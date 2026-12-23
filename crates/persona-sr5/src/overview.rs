@@ -383,14 +383,6 @@ pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
         .children(sections.map(|(title, lines)| titled_lines(title, lines, cx)))
 }
 
-pub(super) fn method_name(method: CreationMethod) -> &'static str {
-    match method {
-        CreationMethod::Priority => "Priority",
-        CreationMethod::SumToTen => "Sum to Ten",
-        CreationMethod::PointBuy => "Point-buy",
-    }
-}
-
 /// Menu of the creation methods the books of `rules` have.
 pub(super) fn method_menu(
     id: &'static str,

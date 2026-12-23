@@ -1,8 +1,15 @@
 use super::*;
 use persona_sr5_core::changes::Changes;
+use persona_sr5_core::wording::{changes_in_words, tells_loss};
 
 /// How many steps can be undone.
 const STEPS: usize = 1000;
+
+/// How many changes a notification lists.
+const TOLD: usize = 8;
+
+/// Marks the notification of an undo or redo: the next one takes its place.
+struct Stepped;
 
 /// The steps that led to the open character, and those taken back.
 #[derive(Default)]
@@ -76,15 +83,16 @@ impl Persona {
     }
 
     pub(super) fn undo(&mut self, _: &Undo, window: &mut Window, cx: &mut Context<Self>) {
-        self.step(Trail::back, window, cx);
+        self.step("Undo", Trail::back, window, cx);
     }
 
     pub(super) fn redo(&mut self, _: &Redo, window: &mut Window, cx: &mut Context<Self>) {
-        self.step(Trail::forward, window, cx);
+        self.step("Redo", Trail::forward, window, cx);
     }
 
     fn step(
         &mut self,
+        name: &str,
         to: fn(&mut Trail, &Character) -> Option<Character>,
         window: &mut Window,
         cx: &mut Context<Self>,
@@ -93,16 +101,45 @@ impl Persona {
         if self.busy(window, cx).is_some() {
             return;
         }
-        let Some(character) = &self.character else {
+        let Some(before) = self.character.clone() else {
             return;
         };
-        let Some(character) = to(&mut self.trail, character) else {
+        let Some(character) = to(&mut self.trail, &before) else {
             return;
         };
         self.character = Some(character);
         self.follow_profile(cx);
+        if let Some(told) = self.changes_since(name, &before, false) {
+            window.push_notification(told.id::<Stepped>(), cx);
+        }
         self.show_names(window, cx);
         cx.notify();
+    }
+
+    /// Tells what `by` made of the character, as a warning when `warn` is set and something
+    /// was lost; `None` when nothing the player sees changed.
+    pub(super) fn changes_since(
+        &self,
+        by: &str,
+        before: &Character,
+        warn: bool,
+    ) -> Option<Notification> {
+        let (Ok(rules), Some(after)) = (&self.rules, &self.character) else {
+            return None;
+        };
+        let changes = changes_in_words(rules, before, after);
+        let lost = if warn {
+            losses(rules, before, after)
+        } else {
+            Vec::new()
+        };
+        let text = message(changes, &lost);
+        let note = if lost.is_empty() {
+            Notification::info(text.clone())
+        } else {
+            Notification::warning(text.clone())
+        };
+        (!text.is_empty()).then(|| note.title(by.to_owned()))
     }
 
     /// What keeps the character from being changed behind it: a dialog's answer is about
@@ -150,6 +187,29 @@ impl Persona {
         let contacts = row_inputs(&self.contact_names, contacts, CONTACT_NAME, window, cx);
         (self.knowledge_names, self.contact_names) = (knowledge, contacts);
     }
+}
+
+/// Every loss first, then the changes that don't just repeat one.
+fn message(mut changes: Vec<String>, lost: &[String]) -> String {
+    changes.retain(|line| !lost.iter().any(|loss| tells_loss(line, loss)));
+    let changes = shortened(changes);
+    if lost.is_empty() {
+        return changes.join("\n");
+    }
+    let lost = format!("Lost: {}", lost.join(", "));
+    std::iter::once(lost)
+        .chain(changes)
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+/// As many lines as fit a notification, the last one counts the rest.
+fn shortened(mut lines: Vec<String>) -> Vec<String> {
+    if lines.len() > TOLD {
+        let rest = lines.split_off(TOLD - 1).len();
+        lines.push(format!("and {rest} more"));
+    }
+    lines
 }
 
 /// `step`, taken from a focused name input: its own undo would add steps to the character
@@ -234,6 +294,20 @@ mod tests {
         trail.record(&b, &d, input);
         assert_eq!(trail.back(&d), Some(b.clone()));
         assert_eq!(trail.back(&b), Some(a));
+    }
+
+    #[test]
+    fn a_notification_counts_what_it_leaves_out() {
+        let lines = |n: usize| (0..n).map(|i| i.to_string()).collect::<Vec<_>>();
+        assert_eq!(shortened(lines(TOLD)), lines(TOLD));
+        let short = shortened(lines(TOLD + 1));
+        assert_eq!((short.len(), &*short[TOLD - 1]), (TOLD, "and 2 more"));
+
+        // Losses are never left out, nor told twice.
+        let lost = lines(TOLD + 5);
+        let changes = vec!["Removed spell 3".into(), "Body 3 → 4".into()];
+        let text = format!("Lost: {}\nBody 3 → 4", lost.join(", "));
+        assert_eq!(message(changes, &lost), text);
     }
 
     #[test]

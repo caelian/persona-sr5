@@ -8,6 +8,7 @@ use persona_sr5_core::edit::{attribute_range, attribute_start, losses, new_chara
 use persona_sr5_core::names::{rule_changes, skill_label};
 use persona_sr5_core::profiles::Profiles;
 use persona_sr5_core::rules::{Attribute, Rules};
+use persona_sr5_core::wording::changes_in_words;
 use serde_json::{Map, Value, json};
 
 use crate::edits::{self, Edit};
@@ -306,6 +307,8 @@ impl Desk {
         change(&open.played, &mut after)?;
         let played = self.played_by(&after)?;
         let mut answer = state(&played, &after);
+        let changes = changes_in_words(&played, &open.character, &after);
+        answer.insert("changes".into(), json!(changes));
         let losses = losses(&played, &open.character, &after);
         answer.insert("losses".into(), json!(losses));
         let now = if dry_run { &open.character } else { &after };

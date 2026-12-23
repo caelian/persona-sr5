@@ -14,7 +14,7 @@ A Shadowrun 5th Edition character builder, written in Rust with [GPUI](https://w
 An agent can work on the characters you have open, while you watch: switch it on under File > AI agents…, copy the command shown there and run it once to register Persona in Claude Code.
 
 - **Off by default.** While on, it takes requests only from this computer, only with the secret token in the command, and none from web pages.
-- **You stay in charge.** The agent reads and edits; creating, opening, saving and closing is up to you. Each of its calls is one step to undo.
+- **You stay in charge.** The agent reads and edits; creating, opening, saving and closing is up to you. Each of its calls is one step to undo, and a notification tells you what it changed.
 - **`#1` in the title bar** is the number the agent knows the window by.
 - **No edits behind your back.** They are refused while a dialog, a menu or the page of rule profiles is open.
 

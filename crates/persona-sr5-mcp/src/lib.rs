@@ -57,9 +57,9 @@ has the priority table (`priority`), the creation limits (`creation`) and point-
 spends free points first. Set everything else (contacts, spells, play level, allowed books, \
 rule options, details of picks) by sending the changed read_character document to \
 replace_character.
-4. Every change answers with the problems left, the budgets and the `losses`: what the \
-character no longer has. dry_run shows the answer without the change. A finished character \
-has no errors, and the player knows about the warnings.
+4. Every change answers with the `changes` in words, the problems left, the budgets and the \
+`losses`: what the character no longer has. dry_run shows the answer without the change. A \
+finished character has no errors, and the player knows about the warnings.
 5. The `revision` in an answer names the state the character is in. Give the last one you \
 got with every change. It is refused when the character has changed since: read it again \
 then, and see that it is still the one you mean.
@@ -291,7 +291,7 @@ impl Server {
     }
 
     /// Edits the character with what follows from each edit, like the app does.
-    /// Answers with the problems, budgets and losses.
+    /// Answers with the changes, problems, budgets and losses.
     #[tool(annotations(destructive_hint = false, open_world_hint = false))]
     async fn edit_character(&self, Parameters(args): Parameters<EditArgs>) -> Answer {
         self.at_desk(move |desk| desk.edit(args.handle, &args.revision, args.dry_run, &args.edits))
