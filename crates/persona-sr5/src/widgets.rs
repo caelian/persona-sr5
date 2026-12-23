@@ -34,7 +34,7 @@ pub(super) fn ask_nuyen(
         Some(match parse_nuyen(text) {
             _ if text.is_empty() => Ok(String::new()),
             Some(amount) => Ok(nuyen(amount)),
-            None => Err("Whole numbers only, just the digits".to_string()),
+            None => Err(WHOLE_NUYEN.to_string()),
         })
     };
     ask_in(title, read, window, cx, move |this, _, cx, text| {
@@ -309,6 +309,18 @@ pub(super) fn display_name(rules: &Rules, category: &str, id: &str) -> String {
         .map_or(id.to_string(), |t| t.name.clone())
 }
 
+/// Where the entry is printed, as a labelled "Shadowrun, Fifth Edition p. 283".
+pub(super) fn source_text(
+    rules: &Rules,
+    category: &str,
+    id: &str,
+) -> Option<(&'static str, String)> {
+    let source = &rules.text("en", category, id)?.source;
+    let book = rules.books.iter().find(|b| b.id == source.book)?;
+    let page = source.page.map_or(String::new(), |n| format!(" p. {n}"));
+    Some(("Source", format!("{}{page}", book.name)))
+}
+
 /// Whether a catalogue entry comes from Core or one of the character's allowed books.
 pub(super) fn allowed(rules: &Rules, character: &Character, category: &str, id: &str) -> bool {
     rules.entry_allowed(category, id, |book| character.rules.allows(book))
@@ -406,6 +418,19 @@ pub(super) fn stepper(
     cx: &mut Context<Persona>,
     set: impl Fn(&Rules, &mut Character, u8) + 'static,
 ) -> impl IntoElement {
+    steps(id, value, range, cx, move |this, cx, to| {
+        edit_with_rules(this, cx, |r, c| set(r, c, to))
+    })
+}
+
+/// A `stepper` whose clicks hand the new value to `set`.
+pub(super) fn steps(
+    id: String,
+    value: u8,
+    range: std::ops::RangeInclusive<u8>,
+    cx: &mut Context<Persona>,
+    set: impl Fn(&mut Persona, &mut Context<Persona>, u8) + 'static,
+) -> Div {
     let (min, max) = range.into_inner();
     let wide = max.saturating_sub(min) > 25;
     let set = Rc::new(set);
@@ -416,9 +441,7 @@ pub(super) fn stepper(
             .small()
             .compact()
             .disabled(!enabled)
-            .on_click(
-                cx.listener(move |this, _, _, cx| edit_with_rules(this, cx, |r, c| set(r, c, to))),
-            )
+            .on_click(cx.listener(move |this, _, _, cx| set(this, cx, to)))
     };
     div()
         .h_flex()
@@ -613,8 +636,11 @@ pub(super) fn edit_with_rules(
     }
 }
 
+/// Why `parse_nuyen` takes no other text.
+pub(super) const WHOLE_NUYEN: &str = "Whole numbers only, just the digits";
+
 /// The whole amount typed, digits only: a point or comma could be thousands or decimals.
-fn parse_nuyen(text: &str) -> Option<u32> {
+pub(super) fn parse_nuyen(text: &str) -> Option<u32> {
     let digits = text.chars().all(|c| c.is_ascii_digit());
     digits.then(|| text.parse().ok()).flatten()
 }

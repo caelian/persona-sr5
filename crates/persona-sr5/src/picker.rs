@@ -15,6 +15,8 @@ pub(super) struct Offer {
     pub(super) affordable: Option<bool>,
     /// An item's availability and the character's limit for it.
     pub(super) avail: Option<(u32, u32)>,
+    /// Labelled lines shown once it is selected.
+    pub(super) about: Vec<(&'static str, String)>,
     pub(super) pick: Pick,
 }
 
@@ -28,25 +30,46 @@ impl Offer {
             group: None,
             affordable: None,
             avail: None,
+            about: Vec::new(),
             pick,
         }
     }
 }
 
-/// What picking an `Offer` does.
+/// What adds an `Offer`, once it is selected and set up in the pane beside the list.
 #[derive(Clone)]
 pub(super) enum Pick {
     Add(MenuAction),
-    /// Closes the picker, as the action opens a dialog.
-    Ask(MenuAction),
-    /// Lists these instead.
-    Choose(Vec<Offer>),
+    /// After choosing one of the labelled versions, which the title names.
+    Choose(&'static str, Vec<(String, MenuAction)>),
+    /// After typing a text, which the title names.
+    Name(&'static str, SetText),
+    /// Has a pane of its own.
+    Show {
+        /// Starts what `details` shows and changes.
+        select: MenuAction,
+        details: ShowDetails,
+    },
 }
 
+pub(super) type SetText = Rc<dyn Fn(&mut Persona, &mut Context<Persona>, String)>;
+
+/// What a picker shows beside its list about the selected offer.
+pub(super) struct Details {
+    pub(super) body: AnyElement,
+    pub(super) button: &'static str,
+    /// What the button does, or why it can't yet.
+    pub(super) action: Result<MenuAction, String>,
+}
+
+/// Builds them with the pane's text input, which each selection empties.
+pub(super) type ShowDetails =
+    Rc<dyn Fn(&Persona, &Entity<InputState>, &mut Context<Persona>) -> Option<Details>>;
+
 /// Button that opens a searchable list of the offers, which stays open to add several.
-/// `None` without offers.
+/// The selected offer is set up and added in a pane beside it. `None` without offers.
 pub(super) fn picker(
-    id: &'static str,
+    id: impl Into<SharedString>,
     label: &'static str,
     mut offers: Vec<Offer>,
     cx: &mut Context<Persona>,
@@ -55,8 +78,9 @@ pub(super) fn picker(
         return None;
     }
     offers.sort_by_cached_key(|o| o.label.to_lowercase());
+    let id = id.into();
     let persona = cx.entity();
-    let button = Button::new(id)
+    let button = Button::new(id.clone())
         .label(label)
         .small()
         .compact()
@@ -66,10 +90,9 @@ pub(super) fn picker(
         .p_2()
         .trigger(button)
         .content(move |_, window, cx| {
-            let popover = cx.entity().downgrade();
             // Lives as long as the popover is open, so each opening starts afresh.
             let list = window.use_keyed_state(format!("{id}-list"), cx, |window, cx| {
-                let state = PickerList::new(persona.clone(), popover);
+                let state = PickerList::new(persona.clone(), window, cx);
                 let mut list = ListState::new(state, window, cx).searchable(true);
                 list.focus(window, cx);
                 list
@@ -80,12 +103,12 @@ pub(super) fn picker(
                 state.refresh();
             });
             let filters = filters(&list, cx);
-            div()
+            let pane = pane(&list, &persona, cx);
+            let offers = div()
                 .v_flex()
                 .w(px(470.0))
-                .h(px(400.0))
+                .h_full()
                 .gap_1()
-                .text_sm()
                 .children(filters)
                 .child(
                     List::new(&list)
@@ -93,28 +116,149 @@ pub(super) fn picker(
                         .flex_1()
                         .min_h_0()
                         .search_placeholder("Search"),
-                )
+                );
+            div()
+                .h_flex()
+                .items_stretch()
+                .h(px(400.0))
+                .gap_3()
+                .text_sm()
+                .child(offers)
+                .child(pane)
         });
     Some(popover.into_any_element())
 }
 
-/// The line above the search box: the way back from an offer's choices, or what
-/// narrows the list.
+/// The details of the selected offer above the button that adds it.
+fn pane(list: &Entity<ListState<PickerList>>, persona: &Entity<Persona>, cx: &mut App) -> Div {
+    let pane = div()
+        .v_flex()
+        .w(px(300.0))
+        .h_full()
+        .pl_3()
+        .border_l_1()
+        .border_color(cx.theme().border);
+    let state = list.read(cx).delegate();
+    let (offer, text) = (state.shown_offer().cloned(), state.text.clone());
+    let version = state.version.clone();
+    let details = offer.and_then(|offer| {
+        persona.update(cx, |this, cx| match &offer.pick {
+            Pick::Show { details, .. } => details(this, &text, cx),
+            _ => Some(plain_details(list, &offer, version, &text, cx)),
+        })
+    });
+    let Some(details) = details else {
+        let hint = muted("Select an entry to see its details", cx);
+        return pane.items_center().justify_center().child(hint);
+    };
+    let missing = details.action.as_ref().err().cloned().unwrap_or_default();
+    let (list, persona) = (list.clone(), persona.clone());
+    let button = Button::new("picker-take")
+        .label(details.button)
+        .primary()
+        .small()
+        .disabled(details.action.is_err())
+        .on_click(move |_, window, cx| {
+            let Ok(action) = &details.action else {
+                return;
+            };
+            persona.update(cx, |this, cx| action(this, window, cx));
+            // The next row may have moved up.
+            narrow(&list, window, cx, |_| {});
+        });
+    let body = div()
+        .id("picker-details")
+        .flex_1()
+        .min_h_0()
+        .overflow_y_scroll()
+        .child(details.body);
+    let foot = div()
+        .h_flex()
+        .flex_none()
+        .justify_between()
+        .gap_2()
+        .pt_2()
+        .child(muted(missing, cx).min_w_0().text_xs())
+        .child(button);
+    pane.child(body).child(foot)
+}
+
+/// The details of an offer without a pane of its own.
+fn plain_details(
+    list: &Entity<ListState<PickerList>>,
+    offer: &Offer,
+    version: Option<String>,
+    text: &Entity<InputState>,
+    cx: &mut Context<Persona>,
+) -> Details {
+    let title = div().font_semibold().child(offer.label.clone());
+    let about = offer.about.iter();
+    let about = about.map(|(label, value)| line(label.to_string(), value.clone(), false, cx));
+    let mut body = div().v_flex().child(title).children(about);
+    let action = match &offer.pick {
+        Pick::Add(action) => Ok(action.clone()),
+        Pick::Choose(title, versions) => {
+            let items = versions.iter().map(|(label, _)| {
+                let (list, version) = (list.clone(), label.clone());
+                let set: MenuAction = Rc::new(move |_, _, cx| {
+                    list.update(cx, |list, cx| {
+                        list.delegate_mut().version = Some(version.clone());
+                        cx.notify();
+                    })
+                });
+                (label.clone(), set)
+            });
+            let label = version.clone().unwrap_or("Choose...".into());
+            let choice = menu("picker-version", label, items.collect(), cx);
+            body = body.child(line(title.to_string(), choice, false, cx));
+            let chosen = versions.iter().find(|(l, _)| Some(l) == version.as_ref());
+            chosen
+                .map(|(_, action)| action.clone())
+                .ok_or_else(|| not_chosen(title))
+        }
+        Pick::Name(title, set) => {
+            body = body.child(text_line(title.to_string(), text, cx));
+            let (typed, set) = (text.read(cx).value().trim().to_string(), set.clone());
+            if typed.is_empty() {
+                Err(NOT_TYPED.into())
+            } else {
+                Ok(Rc::new(
+                    move |this: &mut Persona, _: &mut Window, cx: &mut Context<Persona>| {
+                        set(this, cx, typed.clone())
+                    },
+                ) as MenuAction)
+            }
+        }
+        Pick::Show { .. } => unreachable!("has details of its own"),
+    };
+    Details {
+        body: body.into_any_element(),
+        button: "Add",
+        action,
+    }
+}
+
+/// Why an offer can't be added before its text is typed.
+pub(super) const NOT_TYPED: &str = "Enter a name";
+
+/// The same for a choice, by its title.
+pub(super) fn not_chosen(title: &str) -> String {
+    format!("Choose the {}", title.to_lowercase())
+}
+
+/// The pane's text input under its label.
+pub(super) fn text_line(label: String, text: &Entity<InputState>, cx: &App) -> Div {
+    div()
+        .v_flex()
+        .gap_1()
+        .py_1()
+        .child(muted(label, cx))
+        .child(Input::new(text).small())
+}
+
+/// The line above the search box: what narrows the list.
 fn filters(list: &Entity<ListState<PickerList>>, cx: &App) -> Option<Div> {
     let state = list.read(cx).delegate();
-    if let Some(chosen) = state.chosen() {
-        let back = Button::new("picker-back")
-            .icon(IconName::ChevronLeft)
-            .label("Back")
-            .ghost()
-            .small()
-            .on_click({
-                let list = list.clone();
-                move |_, window, cx| list.update(cx, |list, cx| open(list, None, window, cx))
-            });
-        let title = div().font_semibold().child(chosen.label.clone());
-        return Some(div().h_flex().flex_none().gap_2().child(back).child(title));
-    }
     let mut groups: Vec<String> = Vec::new();
     for group in state.offers.iter().filter_map(|o| o.group.as_ref()) {
         if !groups.contains(group) {
@@ -234,66 +378,55 @@ fn narrow(
     });
 }
 
-/// Shows the choices of the offer `label`, or all offers again, with an empty search box.
-fn open(
-    list: &mut ListState<PickerList>,
-    label: Option<String>,
-    window: &mut Window,
-    cx: &mut Context<ListState<PickerList>>,
-) {
-    list.delegate_mut().open = label;
-    list.set_query("", window, cx);
-    list.set_selected_index(None, window, cx);
-    list.focus(window, cx);
-}
-
 struct PickerList {
     persona: Entity<Persona>,
-    popover: WeakEntity<PopoverState>,
     offers: Vec<Offer>,
     /// The offers the search and the filters let through.
     shown: Vec<Offer>,
-    /// The offer whose choices are listed.
-    open: Option<String>,
     query: String,
     group: Option<String>,
     only_affordable: bool,
     /// Instead of the limit the offers name.
     max_avail: Option<u32>,
-    selected: Option<IndexPath>,
+    /// The label of the selected offer.
+    selected: Option<String>,
+    /// The chosen version of a `Pick::Choose`.
+    version: Option<String>,
+    text: Entity<InputState>,
 }
 
 impl PickerList {
-    fn new(persona: Entity<Persona>, popover: WeakEntity<PopoverState>) -> Self {
+    fn new(
+        persona: Entity<Persona>,
+        window: &mut Window,
+        cx: &mut Context<ListState<Self>>,
+    ) -> Self {
+        let text = cx.new(|cx| InputState::new(window, cx));
+        cx.observe(&text, |_, _, cx| cx.notify()).detach();
         PickerList {
             persona,
-            popover,
             offers: Vec::new(),
             shown: Vec::new(),
-            open: None,
             query: String::new(),
             group: None,
             only_affordable: false,
             max_avail: None,
             selected: None,
+            version: None,
+            text,
         }
     }
 
-    fn chosen(&self) -> Option<&Offer> {
-        let label = self.open.as_ref()?;
+    fn shown_offer(&self) -> Option<&Offer> {
+        let label = self.selected.as_ref()?;
         self.offers.iter().find(|o| o.label == *label)
     }
 
     fn refresh(&mut self) {
-        let group = self.group.as_deref();
-        let (offers, group) = match self.chosen().map(|o| &o.pick) {
-            Some(Pick::Choose(choices)) => (choices, None),
-            _ => (&self.offers, group),
-        };
         self.shown = narrowed(
-            offers,
+            &self.offers,
             &self.query,
-            group,
+            self.group.as_deref(),
             self.only_affordable,
             self.max_avail,
         );
@@ -321,7 +454,7 @@ fn narrowed(
         })
         .cloned()
         .collect();
-    // Enter takes the first.
+    // Typing selects the first.
     shown.sort_by_key(|o| !o.label.to_lowercase().starts_with(&query));
     shown
 }
@@ -368,9 +501,6 @@ impl ListDelegate for PickerList {
         row = row
             .child(div().flex_1())
             .child(note(offer.note.clone(), cx));
-        if let Pick::Choose(_) = offer.pick {
-            row = row.child(Icon::new(IconName::ChevronRight).small());
-        }
         Some(ListItem::new(ix.row).rounded(cx.theme().radius).child(row))
     }
 
@@ -390,43 +520,21 @@ impl ListDelegate for PickerList {
     fn set_selected_index(
         &mut self,
         ix: Option<IndexPath>,
-        _: &mut Window,
-        _: &mut Context<ListState<Self>>,
+        window: &mut Window,
+        cx: &mut Context<ListState<Self>>,
     ) {
-        self.selected = ix;
-    }
-
-    fn confirm(&mut self, _: bool, window: &mut Window, cx: &mut Context<ListState<Self>>) {
-        let offer = self.selected.and_then(|ix| self.shown.get(ix.row));
-        let Some(Offer { label, pick, .. }) = offer.cloned() else {
+        let offer = ix.and_then(|ix| self.shown.get(ix.row)).cloned();
+        let label = offer.as_ref().map(|o| o.label.clone());
+        // Selecting it again keeps what was set up.
+        if self.selected == label {
             return;
-        };
-        let run = |action: MenuAction, window: &mut Window, cx: &mut App| {
-            self.persona.update(cx, |this, cx| action(this, window, cx))
-        };
-        match pick {
-            Pick::Choose(_) => cx.defer_in(window, |list, window, cx| {
-                open(list, Some(label), window, cx)
-            }),
-            Pick::Ask(action) => {
-                // First, as closing gives the focus back.
-                self.popover
-                    .update(cx, |popover, cx| popover.dismiss(window, cx))
-                    .ok();
-                run(action, window, cx);
-            }
-            Pick::Add(action) => {
-                run(action, window, cx);
-                let chosen = self.open.is_some();
-                cx.defer_in(window, move |list, window, cx| {
-                    if chosen {
-                        open(list, None, window, cx);
-                    } else {
-                        // The next row moved up; Enter must not add it unasked.
-                        list.set_selected_index(None, window, cx);
-                    }
-                });
-            }
+        }
+        self.selected = label;
+        self.version = None;
+        self.text
+            .update(cx, |text, cx| text.set_value("", window, cx));
+        if let Some(Pick::Show { select, .. }) = offer.map(|o| o.pick) {
+            self.persona.update(cx, |this, cx| select(this, window, cx));
         }
     }
 }
@@ -436,7 +544,7 @@ fn offers_narrow_by_name_group_and_price() {
     let offer = |label: &str, group: &str, affordable| Offer {
         group: Some(group.into()),
         affordable,
-        ..Offer::new(label.into(), Pick::Choose(Vec::new()))
+        ..Offer::new(label.into(), Pick::Choose("Version", Vec::new()))
     };
     let offers = [
         offer("Camouflage", "Illusion", None),
@@ -464,7 +572,7 @@ fn offers_narrow_by_name_group_and_price() {
 fn offers_narrow_by_availability() {
     let offers = [("Deck", 15), ("Link", 6), ("Paper", 0)].map(|(label, avail)| Offer {
         avail: Some((avail, 12)),
-        ..Offer::new(label.into(), Pick::Choose(Vec::new()))
+        ..Offer::new(label.into(), Pick::Choose("Version", Vec::new()))
     });
     let shown = |max| narrowed(&offers, "", None, false, max).len();
     assert_eq!([None, Some(15), Some(5)].map(shown), [2, 3, 1]);

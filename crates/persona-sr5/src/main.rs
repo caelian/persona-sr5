@@ -25,7 +25,7 @@ use gpui_component::{
     list::{List, ListDelegate, ListItem, ListState},
     menu::{AppMenuBar, DropdownMenu, PopupMenu, PopupMenuItem},
     notification::Notification,
-    popover::{Popover, PopoverState},
+    popover::Popover,
     scroll::{ScrollableElement, ScrollbarAxis},
     tab::{Tab as TabItem, TabBar},
     tooltip::Tooltip,
@@ -122,6 +122,9 @@ struct Persona {
     show_powers: bool,
     /// The area shown on the Gear tab; not saved.
     gear_area: GearArea,
+    /// What is selected in a picker, as it would be added; not saved.
+    gear_draft: Option<GearPick>,
+    power_draft: Option<PowerPick>,
     /// The profile on the page of rule profiles while that is open; empty = the first.
     editing_profile: Option<String>,
 }
@@ -674,6 +677,8 @@ fn open_window(
                     skills: SkillsView::default(),
                     show_powers: false,
                     gear_area: GearArea::default(),
+                    gear_draft: None,
+                    power_draft: None,
                     editing_profile: None,
                 }
             });
