@@ -1,7 +1,7 @@
 use std::ops::RangeInclusive;
 
 use super::*;
-use crate::character::{Grip, LIMB_ATTRIBUTE, Side};
+use crate::character::{Grip, LIMB_ATTRIBUTE, Loaded, Side};
 
 /// A pick's place in the list, then for a part its place in that pick, and so on.
 pub type Place = Vec<usize>;
@@ -20,6 +20,7 @@ pub fn new_pick(gear: &Gear) -> GearPick {
         agility: None,
         side: None,
         hand: None,
+        loaded: Vec::new(),
         grade: Grade::Standard,
         stowed: false,
         offline: false,
@@ -102,6 +103,22 @@ pub fn set_hand(rules: &Rules, c: &mut Character, place: &Place, hand: Grip) {
     let usual = gear.map(|g| c.usual_grip(g));
     edit_at(c, place, |p| {
         p.hand = Some(hand).filter(|h| Some(*h) != usual)
+    });
+}
+
+/// Loads the weapon, for its way to attack `way`, or unloads it.
+pub fn set_loaded(
+    rules: &Rules,
+    c: &mut Character,
+    place: &Place,
+    way: usize,
+    ammo: Option<Loaded>,
+) {
+    edit_at(c, place, |p| {
+        if let Some(weapon) = p.gear(rules).and_then(|g| g.weapons.get(way)) {
+            p.loaded.retain(|l| !l.fits(rules, weapon));
+            p.loaded.extend(ammo);
+        }
     });
 }
 

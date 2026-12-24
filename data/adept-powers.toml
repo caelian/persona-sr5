@@ -528,7 +528,7 @@ unmodelled = true
 id = "focused-archery"
 per-level = 0.25
 max-level = 3
-unmodelled = true
+effects = [{ modify = { stat = "bow-strength", by = { per-level = 1 } } }]
 
 [[adept-power]]
 id = "kiai"
@@ -545,7 +545,7 @@ effects = [{ dice = { pool = { skill = "archery" }, by = 1, when = "shooting-a-b
 id = "precision-throwing"
 per-level = 0.25
 max-level = 3
-unmodelled = true
+effects = [{ modify = { stat = "throwing-range", by = { per-level = 2 } } }]
 
 [[adept-power]]
 id = "mystic-aptitude"

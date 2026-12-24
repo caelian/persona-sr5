@@ -1,7 +1,10 @@
 use super::limbs::spot_name;
 use super::*;
 use crate::names::display_name;
-use crate::rules::{Accuracy, Gear, LimbExtent, LimbPlace, TwoHanded, Weapon};
+use crate::rules::{
+    Accuracy, Blast, Damage, DamageBase, FiringRange, Gear, LimbExtent, LimbPlace, SpecialDamage,
+    TwoHanded, Weapon,
+};
 
 /// What everyone has (Core p.175, GRW p.177).
 const FREE_RECOIL: i32 = 1;
@@ -13,6 +16,9 @@ const NON_EXPLOSIVE: &str = "throwing-non-explosives";
 
 /// Off the dice with the off hand (Core p.178, p.187, GRW p.179, p.188).
 const OFF_HAND: i32 = -2;
+
+/// Off the dice for each point of Strength below the Rating of a bow (Core p.423, GRW p.426).
+const HEAVY_BOW: i32 = -3;
 
 /// The limbs an attack is made with.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -44,8 +50,19 @@ pub struct AttackValues<'a> {
     /// Recoil Compensation, Strength included, without and with everything deployed; `None`
     /// for what isn't fired.
     pub recoil: Option<[i32; 2]>,
-    /// Added to the weapon's own, `strength` aside.
-    pub damage: i32,
+    /// More with tracers when firing more than one bullet.
+    pub burst_accuracy: u8,
+    /// With what is loaded, as are `ap`, `blast` and `range`; `None` for what does none, or
+    /// for a launcher with nothing in it.
+    pub damage: Option<Damage>,
+    pub ap: i32,
+    pub blast: Option<Blast>,
+    /// In meters.
+    pub range: Option<FiringRange>,
+    /// The ammunition in it.
+    pub loaded: Option<&'a GearPick>,
+    /// What the character adds, in `damage` already, but without the Strength.
+    pub damage_bonus: i32,
     /// Of the limbs used.
     pub strength: i32,
 }
@@ -182,6 +199,7 @@ impl Character {
         });
         let striking = Some(self.striking(rules, pick, host));
         let mut attack = self.attack_with(rules, &weapon.skill, detail, Some(weapon), striking);
+        self.load(rules, pick, weapon, &mut attack);
         attack.pool = attack.pool.filter(|_| weapon.accuracy.is_some());
         let wifi = pick.gear(rules).filter(|_| self.wifi_on(rules, pick));
         attack.accuracy += wifi.map_or(0, |g| i32::from(g.wifi_accuracy));
@@ -195,6 +213,98 @@ impl Character {
         attack
     }
 
+    /// The character's ammunition for the weapon, each kind once, at its best Rating.
+    pub fn ammo_for<'a>(&'a self, rules: &Rules, weapon: &Weapon) -> Vec<&'a GearPick> {
+        let mut kinds: Vec<&GearPick> = Vec::new();
+        for ammo in &self.gear {
+            if !ammo
+                .gear(rules)
+                .is_some_and(|g| weapon.fires(g, ammo.class))
+            {
+                continue;
+            }
+            match kinds.iter_mut().find(|a| a.id == ammo.id) {
+                Some(kind) if kind.rating < ammo.rating => *kind = ammo,
+                Some(_) => {}
+                None => kinds.push(ammo),
+            }
+        }
+        kinds
+    }
+
+    /// The ammunition in `weapon` of `pick`, as long as the character has any of it.
+    pub fn loaded<'a>(
+        &'a self,
+        rules: &Rules,
+        pick: &GearPick,
+        weapon: &Weapon,
+    ) -> Option<&'a GearPick> {
+        let mut ammo = self.ammo_for(rules, weapon).into_iter();
+        ammo.find(|a| pick.loaded.contains(&Loaded::with(a)))
+    }
+
+    /// Adds damage and range, which depend on what is loaded.
+    fn load<'a>(
+        &'a self,
+        rules: &'a Rules,
+        pick: &GearPick,
+        weapon: &Weapon,
+        attack: &mut AttackValues<'a>,
+    ) {
+        attack.loaded = self.loaded(rules, pick, weapon);
+        let ammo = attack.loaded.and_then(|a| a.gear(rules));
+        let load = ammo.and_then(|g| g.load);
+        // A grenade or rocket brings its own damage.
+        let fired = ammo.and_then(|g| g.weapons.first());
+        let from = fired.unwrap_or(weapon);
+        let stat = |wanted| self.modifier(rules, |stat, _| i32::from(*stat == wanted));
+        let mut pull = attack.strength;
+        if weapon
+            .damage
+            .is_some_and(|d| d.plus == Some(DamageBase::Rating))
+        {
+            let bow = i32::from(pick.rating.unwrap_or(0));
+            let missing = bow - pull - stat(Stat::BowStrength);
+            if let Some(pool) = attack.pool.as_mut().filter(|_| missing > 0) {
+                pool.base.push((BasePart::HeavyBow, HEAVY_BOW * missing));
+            }
+            let arrow = attack.loaded.and_then(|a| a.rating);
+            pull = pull.min(bow).min(arrow.map_or(bow, i32::from));
+        } else {
+            pull += stat(Stat::ThrowingRange);
+        }
+        attack.ap = from.ap_at(pick.rating).into();
+        attack.blast = from.blast;
+        attack.damage = from.damage.map(|own| {
+            let plus = match own.plus {
+                Some(DamageBase::Strength) => attack.strength,
+                Some(DamageBase::Rating) => pull,
+                None => 0,
+            };
+            let value = i32::from(own.value) + plus + attack.damage_bonus;
+            Damage {
+                value: value.clamp(0, 255) as u8,
+                plus: None,
+                ..own
+            }
+        });
+        let load = load.filter(|_| !weapon.only_flechettes());
+        if let Some(load) = load {
+            if let Some(damage) = &mut attack.damage {
+                damage.value = damage.value.saturating_add_signed(load.damage);
+                damage.stun |= load.stun;
+                damage.special = load.special.or(damage.special);
+            }
+            let own = if load.flat_ap { 0 } else { attack.ap };
+            attack.ap = own + i32::from(load.ap);
+            attack.burst_accuracy = load.burst_accuracy;
+        }
+        let flechettes = load.is_some_and(|l| l.special == Some(SpecialDamage::Flechette));
+        let range = weapon.flechette_range.filter(|_| flechettes);
+        let range = range.or(weapon.range);
+        attack.range = range.map(|r| r.at(pull.max(0) as u32));
+    }
+
     /// Adds what the smartgun system or laser sight on the weapon does. They never add up
     /// (Core p.432, GRW p.434), so a smartlink leaves the laser without use.
     fn aim<'a>(&'a self, rules: &'a Rules, weapon: &'a GearPick, attack: &mut AttackValues<'a>) {
@@ -203,6 +313,8 @@ impl Character {
         let (source, dice) = match (smartgun, link) {
             (Some((system, aim)), Some((source, dice))) => {
                 attack.aim = aim.accuracy;
+                // Tracers help only without (Core p.434, GRW p.437).
+                attack.burst_accuracy = 0;
                 (source, if system.offline { 0 } else { dice })
             }
             _ => {
@@ -264,7 +376,13 @@ impl Character {
             aim: 0,
             aim_smartlinked: None,
             recoil: None,
-            damage: 0,
+            burst_accuracy: 0,
+            damage: None,
+            ap: 0,
+            blast: None,
+            range: None,
+            loaded: None,
+            damage_bonus: 0,
             strength,
         };
         let special = weapon.map_or(&[][..], |w| &w.specializations);
@@ -292,7 +410,7 @@ impl Character {
             counted.map(|b| b.by).sum()
         };
         attack.accuracy = sum(BonusKind::Limit);
-        attack.damage = sum(BonusKind::Damage);
+        attack.damage_bonus = sum(BonusKind::Damage);
         attack.pool = Some(pool);
         attack
     }
@@ -308,7 +426,7 @@ impl Character {
             let with = self.attack_with(rules, UNARMED_COMBAT, None, None, striking);
             Unarmed {
                 limb: striking.map(Striking::name),
-                damage: with.strength + with.damage + bones,
+                damage: with.strength + with.damage_bonus + bones,
                 ap,
                 kind: match physical {
                     _ if either => UnarmedKind::Either,

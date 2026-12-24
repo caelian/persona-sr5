@@ -454,6 +454,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
     let weapons = c.weapons(rules).flat_map(|(pick, gear, host)| {
         gear.weapons.iter().map(move |weapon| {
             let attack = c.attack(rules, pick, host, weapon);
+            let range = attack.range;
             json!({
                 "weapon": gear_label(rules, pick),
                 "skill": weapon.skill,
@@ -463,7 +464,12 @@ fn values(rules: &Rules, c: &Character) -> Value {
                 "accuracy-aimed-bonus": attack.accuracy + i32::from(attack.aim),
                 "recoil-compensation": attack.recoil.map(|[plain, _]| plain),
                 "recoil-compensation-deployed": attack.recoil.map(|[_, full]| full),
-                "damage-bonus": attack.damage,
+                "accuracy-burst-bonus": attack.burst_accuracy,
+                "damage": attack.damage.map(|d| d.to_string()),
+                "ap": attack.ap,
+                "minimum-range": range.map(|r| r.from),
+                "ranges": range.map(|r| r.to),
+                "loaded": attack.loaded.map(|a| gear_label(rules, a)),
             })
         })
     });

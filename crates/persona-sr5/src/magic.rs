@@ -479,6 +479,8 @@ pub(super) fn bonus_text(rules: &Rules, bonus: &SourceBonus) -> (String, String)
             Stat::WoundBoxesShared => "Ignored for wound modifiers, on either monitor".into(),
             Stat::FreeSpells => "Free spells".into(),
             Stat::NoWoundModifiers => "No wound modifiers".into(),
+            Stat::BowStrength => "Strength for the Rating of a bow".into(),
+            Stat::ThrowingRange => "Strength for throwing range".into(),
             Stat::UnarmedAp => "Unarmed AP".into(),
             Stat::UnarmedDamage => "Unarmed damage".into(),
             Stat::UnarmedPhysical => "Unarmed attacks do Physical damage".into(),

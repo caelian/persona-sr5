@@ -505,6 +505,11 @@ impl Rules {
             }
             for weapon in &item.weapons {
                 require(&index, "skills", &weapon.skill, &mut problems);
+                if let Some(Fires::Items(ids)) = &weapon.fires {
+                    for id in ids {
+                        require(&index, "gear", id, &mut problems);
+                    }
+                }
                 specializations_exist(
                     &index,
                     &weapon.skill,

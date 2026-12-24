@@ -26,6 +26,7 @@
 # in needs none. `two-handed`: a weapon held in both hands; absent = in one. `aim`: added to the Accuracy, only the highest counts; `recoil`: the Recoil
 # Compensation an accessory gives. `host-priced`: costs as much as what it goes into. `load`: what
 # ammunition does to the damage; `classes`: it is for weapons of one of them, named when bought.
+# `fires`: the ammunition of a weapon; `range`: where its ranges end, in meters or times Strength.
 
 [[gear]]
 id = "meta-link"
@@ -2572,7 +2573,7 @@ legality = "restricted"
 id = "bow"
 category = "bows"
 ratings = [1, 10]
-weapons = [{ skill = "archery", specializations = ["bow"], accuracy = 6, damage = { value = 2, plus = "rating" }, ap-per-ratings = 4 }]
+weapons = [{ skill = "archery", specializations = ["bow"], accuracy = 6, damage = { value = 2, plus = "rating" }, range = { to = [1, 10, 30, 60], times-strength = true }, fires = { items = ["arrow", "injection-arrow"] }, ap-per-ratings = 4 }]
 two-handed = "usually"
 cost = { per-rating = 100 }
 avail = { per-rating = 1 }
@@ -2596,7 +2597,7 @@ legality = "restricted"
 [[gear]]
 id = "light-crossbow"
 category = "crossbows"
-weapons = [{ skill = "archery", specializations = ["crossbow"], accuracy = 7, damage = { value = 5 }, ap = -1, ammo = [{ rounds = 4, feed = "internal" }] }]
+weapons = [{ skill = "archery", specializations = ["crossbow"], accuracy = 7, damage = { value = 5 }, ap = -1, ammo = [{ rounds = 4, feed = "internal" }], range = { to = [6, 24, 60, 120] }, fires = { items = ["bolt", "injection-bolt"] } }]
 two-handed = "usually"
 cost = 300
 avail = 2
@@ -2604,7 +2605,7 @@ avail = 2
 [[gear]]
 id = "medium-crossbow"
 category = "crossbows"
-weapons = [{ skill = "archery", specializations = ["crossbow"], accuracy = 6, damage = { value = 7 }, ap = -2, ammo = [{ rounds = 4, feed = "internal" }] }]
+weapons = [{ skill = "archery", specializations = ["crossbow"], accuracy = 6, damage = { value = 7 }, ap = -2, ammo = [{ rounds = 4, feed = "internal" }], range = { to = [9, 36, 90, 150] }, fires = { items = ["bolt", "injection-bolt"] } }]
 two-handed = "usually"
 cost = 500
 avail = 4
@@ -2613,7 +2614,7 @@ legality = "restricted"
 [[gear]]
 id = "heavy-crossbow"
 category = "crossbows"
-weapons = [{ skill = "archery", specializations = ["crossbow"], accuracy = 5, damage = { value = 10 }, ap = -3, ammo = [{ rounds = 4, feed = "internal" }] }]
+weapons = [{ skill = "archery", specializations = ["crossbow"], accuracy = 5, damage = { value = 10 }, ap = -3, ammo = [{ rounds = 4, feed = "internal" }], range = { to = [15, 45, 120, 180] }, fires = { items = ["bolt", "injection-bolt"] } }]
 two-handed = "usually"
 cost = 1000
 avail = 8
@@ -2636,7 +2637,7 @@ legality = "restricted"
 [[gear]]
 id = "shuriken"
 category = "throwing-weapons"
-weapons = [{ skill = "throwing-weapons", specializations = ["blades", "aerodynamic"], accuracy = "physical", damage = { value = 1, plus = "strength" }, ap = -1 }]
+weapons = [{ skill = "throwing-weapons", specializations = ["blades", "aerodynamic"], accuracy = "physical", damage = { value = 1, plus = "strength" }, ap = -1, range = { to = [1, 2, 5, 7], times-strength = true } }]
 wifi-features = ["wifi-throwing"]
 cost = 25
 avail = 4
@@ -2645,7 +2646,7 @@ legality = "restricted"
 [[gear]]
 id = "throwing-knife"
 category = "throwing-weapons"
-weapons = [{ skill = "throwing-weapons", specializations = ["blades", "aerodynamic"], accuracy = "physical", damage = { value = 1, plus = "strength" }, ap = -1 }]
+weapons = [{ skill = "throwing-weapons", specializations = ["blades", "aerodynamic"], accuracy = "physical", damage = { value = 1, plus = "strength" }, ap = -1, range = { to = [1, 2, 3, 5], times-strength = true } }]
 wifi-features = ["wifi-throwing"]
 cost = 25
 avail = 4
@@ -2654,7 +2655,7 @@ legality = "restricted"
 [[gear]]
 id = "defiance-ex-shocker"
 category = "tasers"
-weapons = [{ skill = "pistols", specializations = ["tasers"], accuracy = 4, damage = { value = 9, stun = true, special = "electricity" }, ap = -5, modes = ["single-shot"], ammo = [{ rounds = 4, feed = "internal" }] }, { usage = "melee-contacts", skill = "clubs", specializations = ["batons"], accuracy = 3, damage = { value = 8, stun = true, special = "electricity" }, ap = -5 }]
+weapons = [{ skill = "pistols", specializations = ["tasers"], accuracy = 4, damage = { value = 9, stun = true, special = "electricity" }, ap = -5, modes = ["single-shot"], ammo = [{ rounds = 4, feed = "internal" }], range = { to = [5, 10, 15, 20] }, fires = { items = ["taser-darts"] } }, { usage = "melee-contacts", skill = "clubs", specializations = ["batons"], accuracy = 3, damage = { value = 8, stun = true, special = "electricity" }, ap = -5 }]
 mounts = ["top"]
 takes = ["weapon-accessory", "smartgun"]
 wifi-features = ["wifi-firearm", "wifi-target-health"]
@@ -2663,7 +2664,7 @@ cost = 250
 [[gear]]
 id = "yamaha-pulsar"
 category = "tasers"
-weapons = [{ skill = "pistols", specializations = ["tasers"], accuracy = 5, damage = { value = 7, stun = true, special = "electricity" }, ap = -5, modes = ["semi-automatic"], ammo = [{ rounds = 4, feed = "internal" }] }]
+weapons = [{ skill = "pistols", specializations = ["tasers"], accuracy = 5, damage = { value = 7, stun = true, special = "electricity" }, ap = -5, modes = ["semi-automatic"], ammo = [{ rounds = 4, feed = "internal" }], range = { to = [5, 10, 15, 20] }, fires = { items = ["taser-darts"] } }]
 mounts = ["top"]
 takes = ["weapon-accessory", "smartgun"]
 wifi-features = ["wifi-firearm", "wifi-target-health"]
@@ -2672,7 +2673,7 @@ cost = 180
 [[gear]]
 id = "fichetti-tiffani-needler"
 category = "hold-outs"
-weapons = [{ skill = "pistols", specializations = ["holdouts"], accuracy = 5, damage = { value = 8, special = "flechette" }, ap = 5, modes = ["semi-automatic"], ammo = [{ rounds = 4, feed = "clip" }] }]
+weapons = [{ skill = "pistols", specializations = ["holdouts"], accuracy = 5, damage = { value = 8, special = "flechette" }, ap = 5, modes = ["semi-automatic"], ammo = [{ rounds = 4, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "hold-outs" } }]
 takes = ["smartgun", "clip"]
 features = ["flechettes-only"]
 wifi-features = ["wifi-firearm", "wifi-color"]
@@ -2683,7 +2684,7 @@ legality = "restricted"
 [[gear]]
 id = "streetline-special"
 category = "hold-outs"
-weapons = [{ skill = "pistols", specializations = ["holdouts"], accuracy = 4, damage = { value = 6 }, modes = ["semi-automatic"], ammo = [{ rounds = 6, feed = "clip" }] }]
+weapons = [{ skill = "pistols", specializations = ["holdouts"], accuracy = 4, damage = { value = 6 }, modes = ["semi-automatic"], ammo = [{ rounds = 6, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "hold-outs" } }]
 takes = ["smartgun", "clip"]
 features = ["hard-to-detect"]
 wifi-features = ["wifi-firearm"]
@@ -2694,7 +2695,7 @@ legality = "restricted"
 [[gear]]
 id = "walther-palm-pistol"
 category = "hold-outs"
-weapons = [{ skill = "pistols", specializations = ["holdouts"], accuracy = 4, damage = { value = 7 }, modes = ["single-shot", "burst-fire"], ammo = [{ rounds = 2, feed = "break-action" }] }]
+weapons = [{ skill = "pistols", specializations = ["holdouts"], accuracy = 4, damage = { value = 7 }, modes = ["single-shot", "burst-fire"], ammo = [{ rounds = 2, feed = "break-action" }], range = { to = [5, 15, 30, 50] }, fires = { class = "hold-outs" } }]
 takes = ["smartgun"]
 features = ["both-barrels"]
 wifi-features = ["wifi-firearm"]
@@ -2705,7 +2706,7 @@ legality = "restricted"
 [[gear]]
 id = "ares-light-fire-70"
 category = "light-pistols"
-weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 7, damage = { value = 6 }, modes = ["semi-automatic"], ammo = [{ rounds = 16, feed = "clip" }] }]
+weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 7, damage = { value = 6 }, modes = ["semi-automatic"], ammo = [{ rounds = 16, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "light-pistols" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "silencer", "smartgun", "clip"]
 wifi-features = ["wifi-firearm"]
@@ -2716,7 +2717,7 @@ legality = "restricted"
 [[gear]]
 id = "ares-light-fire-75"
 category = "light-pistols"
-weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 6, damage = { value = 6 }, modes = ["semi-automatic"], ammo = [{ rounds = 16, feed = "clip" }] }]
+weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 6, damage = { value = 6 }, modes = ["semi-automatic"], ammo = [{ rounds = 16, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "light-pistols" } }]
 mounts = ["top", "barrel"]
 capacity = 1
 takes = ["weapon-accessory", "clip", "vision"]
@@ -2730,7 +2731,7 @@ legality = "forbidden"
 [[gear]]
 id = "beretta-201t"
 category = "light-pistols"
-weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 6, damage = { value = 6 }, modes = ["semi-automatic", "burst-fire"], recoil = [0, 1], ammo = [{ rounds = 21, feed = "clip" }] }]
+weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 6, damage = { value = 6 }, modes = ["semi-automatic", "burst-fire"], recoil = [0, 1], ammo = [{ rounds = 21, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "light-pistols" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "silencer", "smartgun", "clip"]
 features = ["detachable-stock"]
@@ -2742,7 +2743,7 @@ legality = "restricted"
 [[gear]]
 id = "colt-america-l36"
 category = "light-pistols"
-weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 7, damage = { value = 7 }, modes = ["semi-automatic"], ammo = [{ rounds = 11, feed = "clip" }] }]
+weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 7, damage = { value = 7 }, modes = ["semi-automatic"], ammo = [{ rounds = 11, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "light-pistols" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "silencer", "smartgun", "clip"]
 wifi-features = ["wifi-firearm"]
@@ -2753,7 +2754,7 @@ legality = "restricted"
 [[gear]]
 id = "fichetti-security-600"
 category = "light-pistols"
-weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 6, damage = { value = 7 }, modes = ["semi-automatic"], recoil = [0, 1], ammo = [{ rounds = 30, feed = "clip" }] }]
+weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 6, damage = { value = 7 }, modes = ["semi-automatic"], recoil = [0, 1], ammo = [{ rounds = 30, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "light-pistols" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "silencer", "smartgun", "clip"]
 includes = ["laser-sight"]
@@ -2767,7 +2768,7 @@ legality = "restricted"
 [[gear]]
 id = "taurus-omni-6"
 category = "light-pistols"
-weapons = [{ skill = "pistols", specializations = ["revolvers"], accuracy = 5, damage = { value = 6 }, modes = ["semi-automatic"], ammo = [{ rounds = 6, feed = "cylinder" }] }, { usage = "heavy-pistol-ammo", skill = "pistols", specializations = ["revolvers"], accuracy = 5, damage = { value = 7 }, ap = -1, modes = ["single-shot"], ammo = [{ rounds = 6, feed = "cylinder" }] }]
+weapons = [{ skill = "pistols", specializations = ["revolvers"], accuracy = 5, damage = { value = 6 }, modes = ["semi-automatic"], ammo = [{ rounds = 6, feed = "cylinder" }], range = { to = [5, 15, 30, 50] }, fires = { class = "light-pistols" } }, { usage = "heavy-pistol-ammo", skill = "pistols", specializations = ["revolvers"], accuracy = 5, damage = { value = 7 }, ap = -1, modes = ["single-shot"], ammo = [{ rounds = 6, feed = "cylinder" }], range = { to = [5, 15, 30, 50] }, fires = { class = "heavy-pistols" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "smartgun", "speed-loader"]
 includes = ["laser-sight"]
@@ -2780,7 +2781,7 @@ legality = "restricted"
 [[gear]]
 id = "ares-predator-v"
 category = "heavy-pistols"
-weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 5, damage = { value = 8 }, ap = -1, modes = ["semi-automatic"], ammo = [{ rounds = 15, feed = "clip" }] }]
+weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 5, damage = { value = 8 }, ap = -1, modes = ["semi-automatic"], ammo = [{ rounds = 15, feed = "clip" }], range = { to = [5, 20, 40, 60] }, fires = { class = "heavy-pistols" } }]
 mounts = ["top", "barrel"]
 capacity = 1
 takes = ["weapon-accessory", "silencer", "clip", "vision"]
@@ -2794,7 +2795,7 @@ legality = "restricted"
 [[gear]]
 id = "ares-viper-slivergun"
 category = "heavy-pistols"
-weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 4, damage = { value = 9, special = "flechette" }, ap = 4, modes = ["semi-automatic", "burst-fire"], ammo = [{ rounds = 30, feed = "clip" }] }]
+weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 4, damage = { value = 9, special = "flechette" }, ap = 4, modes = ["semi-automatic", "burst-fire"], ammo = [{ rounds = 30, feed = "clip" }], range = { to = [5, 20, 40, 60] }, fires = { class = "heavy-pistols" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "smartgun", "clip"]
 includes = ["silencer"]
@@ -2807,7 +2808,7 @@ legality = "forbidden"
 [[gear]]
 id = "browning-ultra-power"
 category = "heavy-pistols"
-weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 5, damage = { value = 8 }, ap = -1, modes = ["semi-automatic"], ammo = [{ rounds = 10, feed = "clip" }] }]
+weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 5, damage = { value = 8 }, ap = -1, modes = ["semi-automatic"], ammo = [{ rounds = 10, feed = "clip" }], range = { to = [5, 20, 40, 60] }, fires = { class = "heavy-pistols" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "silencer", "smartgun", "clip"]
 includes = ["laser-sight"]
@@ -2820,7 +2821,7 @@ legality = "restricted"
 [[gear]]
 id = "colt-government-2066"
 category = "heavy-pistols"
-weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 6, damage = { value = 7 }, ap = -1, modes = ["semi-automatic"], ammo = [{ rounds = 14, feed = "clip" }] }]
+weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 6, damage = { value = 7 }, ap = -1, modes = ["semi-automatic"], ammo = [{ rounds = 14, feed = "clip" }], range = { to = [5, 20, 40, 60] }, fires = { class = "heavy-pistols" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "silencer", "smartgun", "clip"]
 wifi-features = ["wifi-firearm"]
@@ -2831,7 +2832,7 @@ legality = "restricted"
 [[gear]]
 id = "remington-roomsweeper"
 category = "heavy-pistols"
-weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 4, damage = { value = 7 }, ap = -1, modes = ["semi-automatic"], ammo = [{ rounds = 8, feed = "internal" }] }]
+weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 4, damage = { value = 7 }, ap = -1, modes = ["semi-automatic"], ammo = [{ rounds = 8, feed = "internal" }], range = { to = [5, 20, 40, 60] }, fires = { class = "heavy-pistols" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "silencer", "smartgun"]
 wifi-features = ["wifi-firearm"]
@@ -2842,7 +2843,7 @@ legality = "restricted"
 [[gear]]
 id = "ruger-super-warhawk"
 category = "heavy-pistols"
-weapons = [{ skill = "pistols", specializations = ["revolvers"], accuracy = 5, damage = { value = 9 }, ap = -2, modes = ["single-shot"], ammo = [{ rounds = 6, feed = "cylinder" }] }]
+weapons = [{ skill = "pistols", specializations = ["revolvers"], accuracy = 5, damage = { value = 9 }, ap = -2, modes = ["single-shot"], ammo = [{ rounds = 6, feed = "cylinder" }], range = { to = [5, 20, 40, 60] }, fires = { class = "heavy-pistols" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "smartgun", "speed-loader"]
 wifi-features = ["wifi-firearm"]
@@ -2853,7 +2854,7 @@ legality = "restricted"
 [[gear]]
 id = "ares-crusader-ii"
 category = "machine-pistols"
-weapons = [{ skill = "automatics", specializations = ["machine-pistols"], accuracy = 5, damage = { value = 7 }, modes = ["semi-automatic", "burst-fire"], recoil = [2, 2], ammo = [{ rounds = 40, feed = "clip" }] }]
+weapons = [{ skill = "automatics", specializations = ["machine-pistols"], accuracy = 5, damage = { value = 7 }, modes = ["semi-automatic", "burst-fire"], recoil = [2, 2], ammo = [{ rounds = 40, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "machine-pistols" } }]
 mounts = ["top", "barrel"]
 capacity = 1
 takes = ["weapon-accessory", "silencer", "clip", "vision"]
@@ -2867,7 +2868,7 @@ legality = "restricted"
 [[gear]]
 id = "ceska-black-scorpion"
 category = "machine-pistols"
-weapons = [{ skill = "automatics", specializations = ["machine-pistols"], accuracy = 5, damage = { value = 6 }, modes = ["semi-automatic", "burst-fire"], recoil = [0, 1], ammo = [{ rounds = 35, feed = "clip" }] }]
+weapons = [{ skill = "automatics", specializations = ["machine-pistols"], accuracy = 5, damage = { value = 6 }, modes = ["semi-automatic", "burst-fire"], recoil = [0, 1], ammo = [{ rounds = 35, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "machine-pistols" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "silencer", "smartgun", "clip"]
 features = ["folding-stock"]
@@ -2879,7 +2880,7 @@ legality = "restricted"
 [[gear]]
 id = "steyr-tmp"
 category = "machine-pistols"
-weapons = [{ skill = "automatics", specializations = ["machine-pistols"], accuracy = 4, damage = { value = 7 }, modes = ["semi-automatic", "burst-fire", "full-auto"], ammo = [{ rounds = 30, feed = "clip" }] }]
+weapons = [{ skill = "automatics", specializations = ["machine-pistols"], accuracy = 4, damage = { value = 7 }, modes = ["semi-automatic", "burst-fire", "full-auto"], ammo = [{ rounds = 30, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "machine-pistols" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "silencer", "smartgun", "clip"]
 includes = ["laser-sight"]
@@ -2892,7 +2893,7 @@ legality = "restricted"
 [[gear]]
 id = "colt-cobra-tz-120"
 category = "submachine-guns"
-weapons = [{ skill = "automatics", specializations = ["submachine-guns"], accuracy = 4, damage = { value = 7 }, modes = ["semi-automatic", "burst-fire", "full-auto"], recoil = [2, 3], ammo = [{ rounds = 32, feed = "clip" }] }]
+weapons = [{ skill = "automatics", specializations = ["submachine-guns"], accuracy = 4, damage = { value = 7 }, modes = ["semi-automatic", "burst-fire", "full-auto"], recoil = [2, 3], ammo = [{ rounds = 32, feed = "clip" }], range = { to = [10, 40, 80, 150] }, fires = { class = "submachine-guns" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "silencer", "smartgun", "clip"]
 includes = ["laser-sight", "gas-vent-system"]
@@ -2906,7 +2907,7 @@ legality = "restricted"
 [[gear]]
 id = "fn-p93-praetor"
 category = "submachine-guns"
-weapons = [{ skill = "automatics", specializations = ["submachine-guns"], accuracy = 6, damage = { value = 8 }, modes = ["semi-automatic", "burst-fire", "full-auto"], recoil = [1, 2], ammo = [{ rounds = 50, feed = "clip" }] }]
+weapons = [{ skill = "automatics", specializations = ["submachine-guns"], accuracy = 6, damage = { value = 8 }, modes = ["semi-automatic", "burst-fire", "full-auto"], recoil = [1, 2], ammo = [{ rounds = 50, feed = "clip" }], range = { to = [10, 40, 80, 150] }, fires = { class = "submachine-guns" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "silencer", "smartgun", "clip"]
 features = ["fixed-stock", "flashlight"]
@@ -2918,7 +2919,7 @@ legality = "forbidden"
 [[gear]]
 id = "hk-227"
 category = "submachine-guns"
-weapons = [{ skill = "automatics", specializations = ["submachine-guns"], accuracy = 5, damage = { value = 7 }, modes = ["semi-automatic", "burst-fire", "full-auto"], recoil = [0, 1], ammo = [{ rounds = 28, feed = "clip" }] }]
+weapons = [{ skill = "automatics", specializations = ["submachine-guns"], accuracy = 5, damage = { value = 7 }, modes = ["semi-automatic", "burst-fire", "full-auto"], recoil = [0, 1], ammo = [{ rounds = 28, feed = "clip" }], range = { to = [10, 40, 80, 150] }, fires = { class = "submachine-guns" } }]
 mounts = ["top", "barrel"]
 capacity = 1
 takes = ["weapon-accessory", "clip", "vision"]
@@ -2933,7 +2934,7 @@ legality = "restricted"
 [[gear]]
 id = "ingram-smartgun-x"
 category = "submachine-guns"
-weapons = [{ skill = "automatics", specializations = ["submachine-guns"], accuracy = 4, damage = { value = 8 }, modes = ["burst-fire", "full-auto"], recoil = [2, 3], ammo = [{ rounds = 32, feed = "clip" }] }]
+weapons = [{ skill = "automatics", specializations = ["submachine-guns"], accuracy = 4, damage = { value = 8 }, modes = ["burst-fire", "full-auto"], recoil = [2, 3], ammo = [{ rounds = 32, feed = "clip" }], range = { to = [10, 40, 80, 150] }, fires = { class = "submachine-guns" } }]
 mounts = ["top", "barrel"]
 capacity = 1
 takes = ["weapon-accessory", "clip", "vision"]
@@ -2948,7 +2949,7 @@ legality = "restricted"
 [[gear]]
 id = "sck-model-100"
 category = "submachine-guns"
-weapons = [{ skill = "automatics", specializations = ["submachine-guns"], accuracy = 5, damage = { value = 8 }, modes = ["semi-automatic", "burst-fire"], recoil = [0, 1], ammo = [{ rounds = 30, feed = "clip" }] }]
+weapons = [{ skill = "automatics", specializations = ["submachine-guns"], accuracy = 5, damage = { value = 8 }, modes = ["semi-automatic", "burst-fire"], recoil = [0, 1], ammo = [{ rounds = 30, feed = "clip" }], range = { to = [10, 40, 80, 150] }, fires = { class = "submachine-guns" } }]
 mounts = ["top", "barrel"]
 capacity = 1
 takes = ["weapon-accessory", "silencer", "clip", "vision"]
@@ -2963,7 +2964,7 @@ legality = "restricted"
 [[gear]]
 id = "uzi-iv"
 category = "submachine-guns"
-weapons = [{ skill = "automatics", specializations = ["submachine-guns"], accuracy = 4, damage = { value = 7 }, modes = ["burst-fire"], recoil = [0, 1], ammo = [{ rounds = 24, feed = "clip" }] }]
+weapons = [{ skill = "automatics", specializations = ["submachine-guns"], accuracy = 4, damage = { value = 7 }, modes = ["burst-fire"], recoil = [0, 1], ammo = [{ rounds = 24, feed = "clip" }], range = { to = [10, 40, 80, 150] }, fires = { class = "submachine-guns" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "silencer", "smartgun", "clip"]
 includes = ["laser-sight"]
@@ -2977,7 +2978,7 @@ legality = "restricted"
 [[gear]]
 id = "ak-97"
 category = "assault-rifles"
-weapons = [{ skill = "automatics", specializations = ["assault-rifles"], accuracy = 5, damage = { value = 10 }, ap = -2, modes = ["semi-automatic", "burst-fire", "full-auto"], ammo = [{ rounds = 38, feed = "clip" }] }]
+weapons = [{ skill = "automatics", specializations = ["assault-rifles"], accuracy = 5, damage = { value = 10 }, ap = -2, modes = ["semi-automatic", "burst-fire", "full-auto"], ammo = [{ rounds = 38, feed = "clip" }], range = { to = [25, 150, 350, 550] }, fires = { class = "assault-rifles" } }]
 two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 takes = ["weapon-accessory", "silencer", "gyro-mount", "shock-pad", "smartgun", "clip"]
@@ -2989,7 +2990,7 @@ legality = "restricted"
 [[gear]]
 id = "ares-alpha"
 category = "assault-rifles"
-weapons = [{ skill = "automatics", specializations = ["assault-rifles"], accuracy = 5, damage = { value = 11 }, ap = -2, modes = ["semi-automatic", "burst-fire", "full-auto"], recoil = [2, 2], ammo = [{ rounds = 42, feed = "clip" }] }, { usage = "grenade-launcher", skill = "heavy-weapons", specializations = ["grenade-launchers"], accuracy = 4, modes = ["single-shot"], ammo = [{ rounds = 6, feed = "clip" }] }]
+weapons = [{ skill = "automatics", specializations = ["assault-rifles"], accuracy = 5, damage = { value = 11 }, ap = -2, modes = ["semi-automatic", "burst-fire", "full-auto"], recoil = [2, 2], ammo = [{ rounds = 42, feed = "clip" }], range = { to = [25, 150, 350, 550] }, fires = { class = "assault-rifles" } }, { usage = "grenade-launcher", skill = "heavy-weapons", specializations = ["grenade-launchers"], accuracy = 4, modes = ["single-shot"], ammo = [{ rounds = 6, feed = "clip" }], range = { from = 5, to = [50, 100, 150, 500] }, fires = { items = ["flash-bang", "fragmentation-grenade", "high-explosive-grenade", "gas-grenade", "smoke-grenade", "thermal-smoke-grenade"] } }]
 two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 capacity = 1
@@ -3004,7 +3005,7 @@ legality = "forbidden"
 [[gear]]
 id = "colt-m23"
 category = "assault-rifles"
-weapons = [{ skill = "automatics", specializations = ["assault-rifles"], accuracy = 4, damage = { value = 9 }, ap = -2, modes = ["semi-automatic", "burst-fire", "full-auto"], ammo = [{ rounds = 40, feed = "clip" }] }]
+weapons = [{ skill = "automatics", specializations = ["assault-rifles"], accuracy = 4, damage = { value = 9 }, ap = -2, modes = ["semi-automatic", "burst-fire", "full-auto"], ammo = [{ rounds = 40, feed = "clip" }], range = { to = [25, 150, 350, 550] }, fires = { class = "assault-rifles" } }]
 two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 takes = ["weapon-accessory", "silencer", "gyro-mount", "shock-pad", "smartgun", "clip"]
@@ -3016,7 +3017,7 @@ legality = "restricted"
 [[gear]]
 id = "fn-har"
 category = "assault-rifles"
-weapons = [{ skill = "automatics", specializations = ["assault-rifles"], accuracy = 5, damage = { value = 10 }, ap = -2, modes = ["semi-automatic", "burst-fire", "full-auto"], recoil = [2, 2], ammo = [{ rounds = 35, feed = "clip" }] }]
+weapons = [{ skill = "automatics", specializations = ["assault-rifles"], accuracy = 5, damage = { value = 10 }, ap = -2, modes = ["semi-automatic", "burst-fire", "full-auto"], recoil = [2, 2], ammo = [{ rounds = 35, feed = "clip" }], range = { to = [25, 150, 350, 550] }, fires = { class = "assault-rifles" } }]
 two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 takes = ["weapon-accessory", "silencer", "gyro-mount", "shock-pad", "smartgun", "clip"]
@@ -3030,7 +3031,7 @@ legality = "restricted"
 [[gear]]
 id = "yamaha-raiden"
 category = "assault-rifles"
-weapons = [{ skill = "automatics", specializations = ["assault-rifles"], accuracy = 6, damage = { value = 11 }, ap = -2, modes = ["burst-fire", "full-auto"], recoil = [1, 1], ammo = [{ rounds = 60, feed = "clip" }] }]
+weapons = [{ skill = "automatics", specializations = ["assault-rifles"], accuracy = 6, damage = { value = 11 }, ap = -2, modes = ["burst-fire", "full-auto"], recoil = [1, 1], ammo = [{ rounds = 60, feed = "clip" }], range = { to = [25, 150, 350, 550] }, fires = { class = "assault-rifles" } }]
 two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 capacity = 1
@@ -3045,7 +3046,7 @@ legality = "forbidden"
 [[gear]]
 id = "ares-desert-strike"
 category = "sniper-rifles"
-weapons = [{ skill = "longarms", specializations = ["sniper-rifles"], accuracy = 7, damage = { value = 13 }, ap = -4, modes = ["semi-automatic"], recoil = [0, 1], ammo = [{ rounds = 14, feed = "clip" }] }]
+weapons = [{ skill = "longarms", specializations = ["sniper-rifles"], accuracy = 7, damage = { value = 13 }, ap = -4, modes = ["semi-automatic"], recoil = [0, 1], ammo = [{ rounds = 14, feed = "clip" }], range = { to = [50, 350, 800, 1500] }, fires = { class = "sniper-rifles" } }]
 two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 capacity = 3
@@ -3061,7 +3062,7 @@ legality = "forbidden"
 [[gear]]
 id = "cavalier-arms-crockett-ebr"
 category = "sniper-rifles"
-weapons = [{ skill = "longarms", specializations = ["sniper-rifles"], accuracy = 6, damage = { value = 12 }, ap = -3, modes = ["semi-automatic", "burst-fire"], recoil = [0, 1], ammo = [{ rounds = 20, feed = "clip" }] }]
+weapons = [{ skill = "longarms", specializations = ["sniper-rifles"], accuracy = 6, damage = { value = 12 }, ap = -3, modes = ["semi-automatic", "burst-fire"], recoil = [0, 1], ammo = [{ rounds = 20, feed = "clip" }], range = { to = [50, 350, 800, 1500] }, fires = { class = "sniper-rifles" } }]
 two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 capacity = 3
@@ -3077,7 +3078,7 @@ legality = "forbidden"
 [[gear]]
 id = "ranger-arms-sm-5"
 category = "sniper-rifles"
-weapons = [{ skill = "longarms", specializations = ["sniper-rifles"], accuracy = 8, damage = { value = 14 }, ap = -5, modes = ["semi-automatic"], recoil = [0, 1], ammo = [{ rounds = 15, feed = "clip" }] }]
+weapons = [{ skill = "longarms", specializations = ["sniper-rifles"], accuracy = 8, damage = { value = 14 }, ap = -5, modes = ["semi-automatic"], recoil = [0, 1], ammo = [{ rounds = 15, feed = "clip" }], range = { to = [50, 350, 800, 1500] }, fires = { class = "sniper-rifles" } }]
 two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 capacity = 3
@@ -3093,7 +3094,7 @@ legality = "forbidden"
 [[gear]]
 id = "remington-950"
 category = "sniper-rifles"
-weapons = [{ skill = "longarms", specializations = ["sniper-rifles"], accuracy = 7, damage = { value = 12 }, ap = -4, modes = ["single-shot"], ammo = [{ rounds = 5, feed = "internal" }] }]
+weapons = [{ skill = "longarms", specializations = ["sniper-rifles"], accuracy = 7, damage = { value = 12 }, ap = -4, modes = ["single-shot"], ammo = [{ rounds = 5, feed = "internal" }], range = { to = [50, 350, 800, 1500] }, fires = { class = "sniper-rifles" } }]
 two-handed = "usually"
 mounts = ["top", "barrel"]
 capacity = 3
@@ -3108,7 +3109,7 @@ legality = "restricted"
 [[gear]]
 id = "ruger-101"
 category = "sniper-rifles"
-weapons = [{ skill = "longarms", specializations = ["sniper-rifles"], accuracy = 6, damage = { value = 11 }, ap = -3, modes = ["semi-automatic"], recoil = [0, 1], ammo = [{ rounds = 8, feed = "internal" }] }]
+weapons = [{ skill = "longarms", specializations = ["sniper-rifles"], accuracy = 6, damage = { value = 11 }, ap = -3, modes = ["semi-automatic"], recoil = [0, 1], ammo = [{ rounds = 8, feed = "internal" }], range = { to = [50, 350, 800, 1500] }, fires = { class = "sniper-rifles" } }]
 two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 capacity = 3
@@ -3124,7 +3125,7 @@ legality = "restricted"
 [[gear]]
 id = "defiance-t-250"
 category = "shotguns"
-weapons = [{ skill = "longarms", specializations = ["shotguns"], accuracy = 4, damage = { value = 10 }, ap = -1, modes = ["single-shot", "semi-automatic"], ammo = [{ rounds = 5, feed = "internal" }] }, { usage = "short-barreled", skill = "longarms", specializations = ["shotguns"], accuracy = 4, damage = { value = 9 }, ap = -1, modes = ["single-shot", "semi-automatic"], ammo = [{ rounds = 5, feed = "internal" }] }]
+weapons = [{ skill = "longarms", specializations = ["shotguns"], accuracy = 4, damage = { value = 10 }, ap = -1, modes = ["single-shot", "semi-automatic"], ammo = [{ rounds = 5, feed = "internal" }], range = { to = [10, 40, 80, 150] }, flechette-range = { to = [15, 30, 45, 60] }, fires = { class = "shotguns" } }, { usage = "short-barreled", skill = "longarms", specializations = ["shotguns"], accuracy = 4, damage = { value = 9 }, ap = -1, modes = ["single-shot", "semi-automatic"], ammo = [{ rounds = 5, feed = "internal" }], range = { to = [5, 20, 40, 60] }, fires = { class = "shotguns" } }]
 two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 takes = ["weapon-accessory", "shock-pad", "smartgun"]
@@ -3136,7 +3137,7 @@ legality = "restricted"
 [[gear]]
 id = "enfield-as-7"
 category = "shotguns"
-weapons = [{ skill = "longarms", specializations = ["shotguns"], accuracy = 4, damage = { value = 13 }, ap = -1, modes = ["semi-automatic", "burst-fire"], ammo = [{ rounds = 10, feed = "clip" }, { rounds = 24, feed = "drum" }] }]
+weapons = [{ skill = "longarms", specializations = ["shotguns"], accuracy = 4, damage = { value = 13 }, ap = -1, modes = ["semi-automatic", "burst-fire"], ammo = [{ rounds = 10, feed = "clip" }, { rounds = 24, feed = "drum" }], range = { to = [10, 40, 80, 150] }, flechette-range = { to = [15, 30, 45, 60] }, fires = { class = "shotguns" } }]
 two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 takes = ["weapon-accessory", "shock-pad", "smartgun", "clip"]
@@ -3150,7 +3151,7 @@ legality = "forbidden"
 [[gear]]
 id = "pjss-model-55"
 category = "shotguns"
-weapons = [{ skill = "longarms", specializations = ["shotguns"], accuracy = 6, damage = { value = 11 }, ap = -1, modes = ["single-shot"], recoil = [0, 1], ammo = [{ rounds = 2, feed = "break-action" }] }]
+weapons = [{ skill = "longarms", specializations = ["shotguns"], accuracy = 6, damage = { value = 11 }, ap = -1, modes = ["single-shot"], recoil = [0, 1], ammo = [{ rounds = 2, feed = "break-action" }], range = { to = [10, 40, 80, 150] }, flechette-range = { to = [15, 30, 45, 60] }, fires = { class = "shotguns" } }]
 two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 takes = ["weapon-accessory", "smartgun"]
@@ -3164,7 +3165,7 @@ legality = "restricted"
 [[gear]]
 id = "ares-s-iii-super-squirt"
 category = "special-weapons"
-weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 3, modes = ["semi-automatic"], ammo = [{ rounds = 20, feed = "clip" }] }]
+weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 3, modes = ["semi-automatic"], ammo = [{ rounds = 20, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { items = ["dmso-gel-packs"] } }]
 mounts = ["top", "under"]
 takes = ["weapon-accessory", "smartgun", "clip"]
 wifi-features = ["wifi-firearm"]
@@ -3175,7 +3176,7 @@ legality = "restricted"
 [[gear]]
 id = "fichetti-pain-inducer"
 category = "special-weapons"
-weapons = [{ skill = "exotic-ranged-weapon", accuracy = 3, modes = ["single-shot"] }]
+weapons = [{ skill = "exotic-ranged-weapon", accuracy = 3, modes = ["single-shot"], range = { to = [10, 40, 80, 150] } }]
 mounts = ["top", "under"]
 takes = ["weapon-accessory", "smartgun"]
 features = ["ten-charges", "pain-beam"]
@@ -3187,7 +3188,7 @@ legality = "restricted"
 [[gear]]
 id = "parashield-dart-pistol"
 category = "special-weapons"
-weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 5, modes = ["semi-automatic"], ammo = [{ rounds = 5, feed = "clip" }] }]
+weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 5, modes = ["semi-automatic"], ammo = [{ rounds = 5, feed = "clip" }], range = { to = [5, 20, 40, 60] }, fires = { items = ["injection-darts"] } }]
 mounts = ["top"]
 takes = ["weapon-accessory", "smartgun", "clip"]
 wifi-features = ["wifi-firearm", "wifi-dart-report"]
@@ -3198,7 +3199,7 @@ legality = "restricted"
 [[gear]]
 id = "parashield-dart-rifle"
 category = "special-weapons"
-weapons = [{ skill = "longarms", accuracy = 6, modes = ["semi-automatic"], ammo = [{ rounds = 6, feed = "internal" }] }]
+weapons = [{ skill = "longarms", accuracy = 6, modes = ["semi-automatic"], ammo = [{ rounds = 6, feed = "internal" }], range = { to = [25, 150, 350, 550] }, fires = { items = ["injection-darts"] } }]
 two-handed = "usually"
 mounts = ["top", "under"]
 capacity = 3
@@ -3213,7 +3214,7 @@ legality = "restricted"
 [[gear]]
 id = "ingram-valiant"
 category = "machine-guns"
-weapons = [{ skill = "heavy-weapons", specializations = ["machine-guns"], accuracy = 5, damage = { value = 9 }, ap = -2, modes = ["burst-fire", "full-auto"], recoil = [2, 3], ammo = [{ rounds = 50, feed = "clip" }, { rounds = 100, feed = "belt" }] }]
+weapons = [{ skill = "heavy-weapons", specializations = ["machine-guns"], accuracy = 5, damage = { value = 9 }, ap = -2, modes = ["burst-fire", "full-auto"], recoil = [2, 3], ammo = [{ rounds = 50, feed = "clip" }, { rounds = 100, feed = "belt" }], range = { to = [25, 200, 400, 800] }, fires = { class = "machine-guns" } }]
 two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 takes = ["weapon-accessory", "silencer", "gyro-mount", "smartgun", "clip"]
@@ -3228,7 +3229,7 @@ legality = "forbidden"
 [[gear]]
 id = "stoner-ares-m202"
 category = "machine-guns"
-weapons = [{ skill = "heavy-weapons", specializations = ["machine-guns"], accuracy = 5, damage = { value = 10 }, ap = -3, modes = ["full-auto"], ammo = [{ rounds = 50, feed = "clip" }, { rounds = 100, feed = "belt" }] }]
+weapons = [{ skill = "heavy-weapons", specializations = ["machine-guns"], accuracy = 5, damage = { value = 10 }, ap = -3, modes = ["full-auto"], ammo = [{ rounds = 50, feed = "clip" }, { rounds = 100, feed = "belt" }], range = { to = [40, 250, 750, 1200] }, fires = { class = "machine-guns" } }]
 two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 takes = ["weapon-accessory", "silencer", "gyro-mount", "shock-pad", "smartgun", "clip"]
@@ -3241,7 +3242,7 @@ legality = "forbidden"
 [[gear]]
 id = "rpk-hmg"
 category = "machine-guns"
-weapons = [{ skill = "heavy-weapons", specializations = ["machine-guns"], accuracy = 5, damage = { value = 12 }, ap = -4, modes = ["full-auto"], recoil = [0, 6], ammo = [{ rounds = 50, feed = "clip" }, { rounds = 100, feed = "belt" }] }]
+weapons = [{ skill = "heavy-weapons", specializations = ["machine-guns"], accuracy = 5, damage = { value = 12 }, ap = -4, modes = ["full-auto"], recoil = [0, 6], ammo = [{ rounds = 50, feed = "clip" }, { rounds = 100, feed = "belt" }], range = { to = [40, 250, 750, 1200] }, fires = { class = "machine-guns" } }]
 two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 takes = ["weapon-accessory", "silencer", "gyro-mount", "shock-pad", "smartgun", "clip"]
@@ -3255,7 +3256,7 @@ legality = "forbidden"
 [[gear]]
 id = "ares-antioch-2"
 category = "cannons-and-launchers"
-weapons = [{ skill = "heavy-weapons", specializations = ["grenade-launchers"], accuracy = 4, modes = ["single-shot"], ammo = [{ rounds = 8, feed = "internal" }] }]
+weapons = [{ skill = "heavy-weapons", specializations = ["grenade-launchers"], accuracy = 4, modes = ["single-shot"], ammo = [{ rounds = 8, feed = "internal" }], range = { from = 5, to = [50, 100, 150, 500] }, fires = { items = ["flash-bang", "fragmentation-grenade", "high-explosive-grenade", "gas-grenade", "smoke-grenade", "thermal-smoke-grenade"] } }]
 two-handed = "usually"
 mounts = ["top", "under"]
 capacity = 1
@@ -3271,7 +3272,7 @@ legality = "forbidden"
 [[gear]]
 id = "armtech-mgl-12"
 category = "cannons-and-launchers"
-weapons = [{ skill = "heavy-weapons", specializations = ["grenade-launchers"], accuracy = 4, modes = ["semi-automatic"], ammo = [{ rounds = 12, feed = "clip" }] }]
+weapons = [{ skill = "heavy-weapons", specializations = ["grenade-launchers"], accuracy = 4, modes = ["semi-automatic"], ammo = [{ rounds = 12, feed = "clip" }], range = { from = 5, to = [50, 100, 150, 500] }, fires = { items = ["flash-bang", "fragmentation-grenade", "high-explosive-grenade", "gas-grenade", "smoke-grenade", "thermal-smoke-grenade"] } }]
 two-handed = "usually"
 mounts = ["top", "under"]
 takes = ["weapon-accessory", "gyro-mount", "shock-pad", "smartgun", "airburst-link", "clip"]
@@ -3284,7 +3285,7 @@ legality = "forbidden"
 [[gear]]
 id = "aztechnology-striker"
 category = "cannons-and-launchers"
-weapons = [{ skill = "heavy-weapons", specializations = ["rocket-launchers"], accuracy = 5, modes = ["single-shot"], ammo = [{ rounds = 1, feed = "muzzle-loader" }] }]
+weapons = [{ skill = "heavy-weapons", specializations = ["rocket-launchers"], accuracy = 5, modes = ["single-shot"], ammo = [{ rounds = 1, feed = "muzzle-loader" }], range = { from = 20, to = [70, 150, 450, 1500] }, fires = { items = ["anti-vehicle-rocket", "anti-vehicle-missile", "fragmentation-rocket", "fragmentation-missile", "high-explosive-rocket", "high-explosive-missile"] } }]
 two-handed = "usually"
 mounts = ["top", "under"]
 takes = ["weapon-accessory", "gyro-mount", "shock-pad", "smartgun", "airburst-link"]
@@ -3297,7 +3298,7 @@ legality = "forbidden"
 [[gear]]
 id = "krime-cannon"
 category = "cannons-and-launchers"
-weapons = [{ skill = "heavy-weapons", specializations = ["assault-cannons"], accuracy = 4, damage = { value = 16 }, ap = -6, modes = ["semi-automatic"], ammo = [{ rounds = 6, feed = "internal" }] }]
+weapons = [{ skill = "heavy-weapons", specializations = ["assault-cannons"], accuracy = 4, damage = { value = 16 }, ap = -6, modes = ["semi-automatic"], ammo = [{ rounds = 6, feed = "internal" }], range = { to = [50, 300, 750, 1500] }, fires = { items = ["assault-cannon-rounds"] } }]
 two-handed = "usually"
 mounts = ["top", "under"]
 takes = ["weapon-accessory", "gyro-mount", "shock-pad", "smartgun"]
@@ -3310,7 +3311,7 @@ legality = "forbidden"
 [[gear]]
 id = "onotari-interceptor"
 category = "cannons-and-launchers"
-weapons = [{ skill = "heavy-weapons", specializations = ["guided-missiles"], accuracy = 4, modes = ["single-shot"], ammo = [{ rounds = 2, feed = "muzzle-loader" }] }]
+weapons = [{ skill = "heavy-weapons", specializations = ["guided-missiles"], accuracy = 4, modes = ["single-shot"], ammo = [{ rounds = 2, feed = "muzzle-loader" }], range = { from = 20, to = [70, 150, 450, 1500] }, fires = { items = ["anti-vehicle-rocket", "anti-vehicle-missile", "fragmentation-rocket", "fragmentation-missile", "high-explosive-rocket", "high-explosive-missile"] } }]
 two-handed = "usually"
 mounts = ["top", "under"]
 capacity = 1
@@ -3326,7 +3327,7 @@ legality = "forbidden"
 [[gear]]
 id = "panther-xxl"
 category = "cannons-and-launchers"
-weapons = [{ skill = "heavy-weapons", specializations = ["assault-cannons"], accuracy = 5, damage = { value = 17 }, ap = -6, modes = ["single-shot"], ammo = [{ rounds = 15, feed = "clip" }] }]
+weapons = [{ skill = "heavy-weapons", specializations = ["assault-cannons"], accuracy = 5, damage = { value = 17 }, ap = -6, modes = ["single-shot"], ammo = [{ rounds = 15, feed = "clip" }], range = { to = [50, 300, 750, 1500] }, fires = { items = ["assault-cannon-rounds"] } }]
 two-handed = "usually"
 mounts = ["top", "under"]
 capacity = 1
@@ -3620,7 +3621,7 @@ id = "tracer-rounds"
 category = "ammunition"
 pack = 10
 classes = ["machine-pistols", "submachine-guns", "assault-rifles", "machine-guns"]
-load = {}
+load = { burst-accuracy = 1, full-auto = true }
 features = ["tracer-aim"]
 cost = 60
 avail = 6
@@ -3636,7 +3637,7 @@ avail = 3
 [[gear]]
 id = "flash-bang"
 category = "grenades"
-weapons = [{ skill = "throwing-weapons", specializations = ["non-aerodynamic"], accuracy = "physical", damage = { value = 10, stun = true }, ap = -4, blast = { radius = 10 } }]
+weapons = [{ skill = "throwing-weapons", specializations = ["non-aerodynamic"], accuracy = "physical", damage = { value = 10, stun = true }, ap = -4, range = { to = [2, 4, 6, 10], times-strength = true }, blast = { radius = 10 } }]
 wifi-features = ["wifi-detonation"]
 cost = 100
 avail = 6
@@ -3645,7 +3646,7 @@ legality = "restricted"
 [[gear]]
 id = "fragmentation-grenade"
 category = "grenades"
-weapons = [{ skill = "throwing-weapons", specializations = ["non-aerodynamic"], accuracy = "physical", damage = { value = 18, special = "flechette" }, ap = 5, blast = { per-meter = 1 } }]
+weapons = [{ skill = "throwing-weapons", specializations = ["non-aerodynamic"], accuracy = "physical", damage = { value = 18, special = "flechette" }, ap = 5, range = { to = [2, 4, 6, 10], times-strength = true }, blast = { per-meter = 1 } }]
 wifi-features = ["wifi-detonation"]
 cost = 100
 avail = 11
@@ -3654,7 +3655,7 @@ legality = "forbidden"
 [[gear]]
 id = "high-explosive-grenade"
 category = "grenades"
-weapons = [{ skill = "throwing-weapons", specializations = ["non-aerodynamic"], accuracy = "physical", damage = { value = 16 }, ap = -2, blast = { per-meter = 2 } }]
+weapons = [{ skill = "throwing-weapons", specializations = ["non-aerodynamic"], accuracy = "physical", damage = { value = 16 }, ap = -2, range = { to = [2, 4, 6, 10], times-strength = true }, blast = { per-meter = 2 } }]
 wifi-features = ["wifi-detonation"]
 cost = 100
 avail = 11
@@ -3663,7 +3664,7 @@ legality = "forbidden"
 [[gear]]
 id = "gas-grenade"
 category = "grenades"
-weapons = [{ skill = "throwing-weapons", specializations = ["non-aerodynamic"], accuracy = "physical", blast = { radius = 10 } }]
+weapons = [{ skill = "throwing-weapons", specializations = ["non-aerodynamic"], accuracy = "physical", range = { to = [2, 4, 6, 10], times-strength = true }, blast = { radius = 10 } }]
 features = ["gas-cloud"]
 wifi-features = ["wifi-detonation"]
 cost = 40
@@ -3672,7 +3673,7 @@ avail = 2
 [[gear]]
 id = "smoke-grenade"
 category = "grenades"
-weapons = [{ skill = "throwing-weapons", specializations = ["non-aerodynamic"], accuracy = "physical", blast = { radius = 10 } }]
+weapons = [{ skill = "throwing-weapons", specializations = ["non-aerodynamic"], accuracy = "physical", range = { to = [2, 4, 6, 10], times-strength = true }, blast = { radius = 10 } }]
 features = ["smoke-screen"]
 wifi-features = ["wifi-detonation"]
 cost = 40
@@ -3682,7 +3683,7 @@ legality = "restricted"
 [[gear]]
 id = "thermal-smoke-grenade"
 category = "grenades"
-weapons = [{ skill = "throwing-weapons", specializations = ["non-aerodynamic"], accuracy = "physical", blast = { radius = 10 } }]
+weapons = [{ skill = "throwing-weapons", specializations = ["non-aerodynamic"], accuracy = "physical", range = { to = [2, 4, 6, 10], times-strength = true }, blast = { radius = 10 } }]
 features = ["thermal-smoke-screen"]
 wifi-features = ["wifi-detonation"]
 cost = 60
@@ -3795,7 +3796,7 @@ legality = "restricted"
 id = "cyber-hold-out"
 category = "implant-weapons"
 essence = 10
-weapons = [{ skill = "pistols", specializations = ["holdouts"], accuracy = 4, damage = { value = 6 }, modes = ["semi-automatic"], ammo = [{ rounds = 2, feed = "internal" }, { rounds = 6, feed = "clip" }] }]
+weapons = [{ skill = "pistols", specializations = ["holdouts"], accuracy = 4, damage = { value = 6 }, modes = ["semi-automatic"], ammo = [{ rounds = 2, feed = "internal" }, { rounds = 6, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "hold-outs" } }]
 includes = ["smartgun-system-internal"]
 aim = { accuracy = 2, smartgun = true }
 takes = ["cybergun-accessory", "cyber-silencer"]
@@ -3811,7 +3812,7 @@ legality = "restricted"
 id = "cyber-light-pistol"
 category = "implant-weapons"
 essence = 25
-weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 6, damage = { value = 7 }, modes = ["semi-automatic"], ammo = [{ rounds = 10, feed = "internal" }, { rounds = 15, feed = "clip" }] }]
+weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 6, damage = { value = 7 }, modes = ["semi-automatic"], ammo = [{ rounds = 10, feed = "internal" }, { rounds = 15, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "light-pistols" } }]
 includes = ["smartgun-system-internal"]
 aim = { accuracy = 2, smartgun = true }
 takes = ["cybergun-accessory", "cyber-silencer"]
@@ -3827,7 +3828,7 @@ legality = "restricted"
 id = "cyber-machine-pistol"
 category = "implant-weapons"
 essence = 50
-weapons = [{ skill = "automatics", specializations = ["machine-pistols", "cyber-implant"], accuracy = 4, damage = { value = 6 }, modes = ["semi-automatic", "burst-fire"], recoil = [1, 1], ammo = [{ rounds = 18, feed = "internal" }, { rounds = 32, feed = "clip" }] }]
+weapons = [{ skill = "automatics", specializations = ["machine-pistols", "cyber-implant"], accuracy = 4, damage = { value = 6 }, modes = ["semi-automatic", "burst-fire"], recoil = [1, 1], ammo = [{ rounds = 18, feed = "internal" }, { rounds = 32, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "machine-pistols" } }]
 includes = ["smartgun-system-internal"]
 aim = { accuracy = 2, smartgun = true }
 takes = ["cybergun-accessory", "cyber-silencer"]
@@ -3843,7 +3844,7 @@ legality = "restricted"
 id = "cyber-heavy-pistol"
 category = "implant-weapons"
 essence = 50
-weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 4, damage = { value = 7 }, ap = -1, modes = ["semi-automatic"], ammo = [{ rounds = 8, feed = "internal" }, { rounds = 12, feed = "clip" }] }]
+weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 4, damage = { value = 7 }, ap = -1, modes = ["semi-automatic"], ammo = [{ rounds = 8, feed = "internal" }, { rounds = 12, feed = "clip" }], range = { to = [5, 20, 40, 60] }, fires = { class = "heavy-pistols" } }]
 includes = ["smartgun-system-internal"]
 aim = { accuracy = 2, smartgun = true }
 takes = ["cybergun-accessory", "cyber-silencer"]
@@ -3859,7 +3860,7 @@ legality = "restricted"
 id = "cyber-submachine-gun"
 category = "implant-weapons"
 essence = 100
-weapons = [{ skill = "automatics", specializations = ["submachine-guns", "cyber-implant"], accuracy = 4, damage = { value = 7 }, modes = ["semi-automatic", "burst-fire"], recoil = [2, 2], ammo = [{ rounds = 18, feed = "internal" }, { rounds = 32, feed = "clip" }] }]
+weapons = [{ skill = "automatics", specializations = ["submachine-guns", "cyber-implant"], accuracy = 4, damage = { value = 7 }, modes = ["semi-automatic", "burst-fire"], recoil = [2, 2], ammo = [{ rounds = 18, feed = "internal" }, { rounds = 32, feed = "clip" }], range = { to = [10, 40, 80, 150] }, fires = { class = "submachine-guns" } }]
 includes = ["smartgun-system-internal"]
 aim = { accuracy = 2, smartgun = true }
 takes = ["cybergun-accessory", "cyber-silencer"]
@@ -3875,7 +3876,7 @@ legality = "restricted"
 id = "cyber-shotgun"
 category = "implant-weapons"
 essence = 125
-weapons = [{ skill = "longarms", specializations = ["shotguns"], accuracy = 4, damage = { value = 10 }, ap = -1, modes = ["single-shot"], ammo = [{ rounds = 4, feed = "internal" }, { rounds = 10, feed = "clip" }] }]
+weapons = [{ skill = "longarms", specializations = ["shotguns"], accuracy = 4, damage = { value = 10 }, ap = -1, modes = ["single-shot"], ammo = [{ rounds = 4, feed = "internal" }, { rounds = 10, feed = "clip" }], range = { to = [10, 40, 80, 150] }, flechette-range = { to = [15, 30, 45, 60] }, fires = { class = "shotguns" } }]
 includes = ["smartgun-system-internal"]
 aim = { accuracy = 2, smartgun = true }
 takes = ["cybergun-accessory"]
@@ -3891,7 +3892,7 @@ legality = "restricted"
 id = "cyber-grenade-launcher"
 category = "implant-weapons"
 essence = 150
-weapons = [{ skill = "heavy-weapons", specializations = ["grenade-launchers"], accuracy = 4, modes = ["single-shot"], ammo = [{ rounds = 2, feed = "internal" }, { rounds = 6, feed = "clip" }] }]
+weapons = [{ skill = "heavy-weapons", specializations = ["grenade-launchers"], accuracy = 4, modes = ["single-shot"], ammo = [{ rounds = 2, feed = "internal" }, { rounds = 6, feed = "clip" }], range = { from = 5, to = [50, 100, 150, 500] }, fires = { items = ["flash-bang", "fragmentation-grenade", "high-explosive-grenade", "gas-grenade", "smoke-grenade", "thermal-smoke-grenade"] } }]
 includes = ["smartgun-system-internal"]
 aim = { accuracy = 2, smartgun = true }
 takes = ["cybergun-accessory"]

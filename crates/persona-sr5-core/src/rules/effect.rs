@@ -265,6 +265,10 @@ pub enum Stat {
     Overflow,
     BiofeedbackFiltering,
     Reach,
+    /// Strength for shooting a bow without penalty, not for its damage or range.
+    BowStrength,
+    /// Strength for the range of thrown weapons.
+    ThrowingRange,
     /// AP of attacks without a weapon.
     UnarmedAp,
     /// Damage of attacks without a weapon, but not with a cyberlimb.

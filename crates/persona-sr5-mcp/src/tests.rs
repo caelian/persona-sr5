@@ -273,6 +273,11 @@ fn edits_out_of_range_are_refused() {
             { "edit": "buy-gear", "pick": { "id": "katana" } },
             { "edit": "set-weapon-hand", "place": [0], "hand": "left" },
         ]),
+        json!([
+            { "edit": "buy-gear", "pick": { "id": "ares-predator-v" } },
+            { "edit": "buy-gear", "pick": { "id": "apds", "class": "light-pistols" } },
+            { "edit": "load-weapon", "place": [0], "ammo": 1 },
+        ]),
     ] {
         let bad = if bad.is_array() { bad } else { json!([bad]) };
         let result = edit(&server, bad.clone(), false);
@@ -345,6 +350,37 @@ fn weapons_are_held_in_a_hand() {
     edit(&server, main, false).unwrap();
     assert_eq!(dice(), [4, 4]);
     assert_eq!(only(&server.desk()).gear[0].hand, None);
+}
+
+#[test]
+fn weapons_are_loaded() {
+    let server = started();
+    let edits = json!([
+        { "edit": "buy-gear", "pick": { "id": "ares-alpha" } },
+        { "edit": "buy-gear", "pick": { "id": "apds", "class": "assault-rifles" } },
+        { "edit": "buy-gear", "pick": { "id": "gel-rounds", "class": "assault-rifles" } },
+        { "edit": "buy-gear", "pick": { "id": "high-explosive-grenade" } },
+        { "edit": "load-weapon", "place": [0], "ammo": 1 },
+        { "edit": "load-weapon", "place": [0], "ammo": 3 },
+        { "edit": "load-weapon", "place": [0], "ammo": 2 },
+    ]);
+    edit(&server, edits, false).unwrap();
+    let shots = || {
+        let read = server.desk().read(None).unwrap();
+        let weapons = read["values"]["weapons"].as_array().unwrap().clone();
+        let values = weapons.iter().take(2);
+        let values = values.map(|w| json!([w["damage"], w["ap"], w["ranges"][0], w["loaded"]]));
+        values.collect::<Vec<_>>()
+    };
+    let loaded = [
+        json!(["11S", -1, 25, "Gel rounds (Assault rifles)"]),
+        json!(["16P", -2, 50, "High-explosive grenade"]),
+    ];
+    assert_eq!(shots(), loaded);
+    let unload = json!([{ "edit": "load-weapon", "place": [0] }]);
+    edit(&server, unload, false).unwrap();
+    let empty = [json!(["11P", -2, 25, null]), json!([null, 0, 50, null])];
+    assert_eq!(shots(), empty);
 }
 
 #[test]

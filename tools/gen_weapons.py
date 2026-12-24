@@ -122,7 +122,8 @@ def damage(code):
         fields.append(f"special = {q(SPECIAL[special])}")
     return f"damage = {{ {', '.join(fields)} }}"
 
-def attack(skill, accuracy=None, dv=None, ap=0, reach=0, modes=None, rc=(0, 0), ammo=None, usage=None, special=(), more=()):
+def attack(skill, accuracy=None, dv=None, ap=0, reach=0, modes=None, rc=(0, 0), ammo=None, usage=None, special=(), more=(),
+           ranges=None, fires=None):
     fields = []
     if usage:
         fields.append(f"usage = {q(usage)}")
@@ -145,7 +146,62 @@ def attack(skill, accuracy=None, dv=None, ap=0, reach=0, modes=None, rc=(0, 0), 
         kinds = [(a.rstrip("abcdefghijklmnopqrstuvwxyz"), a.lstrip("0123456789")) for a in ammo.split("/")]
         kinds = ", ".join(f"{{ rounds = {n}, feed = {q(FEEDS[f])} }}" for n, f in kinds)
         fields.append(f"ammo = [{kinds}]")
+    if ranges:
+        fields.append(f"range = {RANGES[ranges]}")
+    if ranges == "shotguns":
+        fields.append(f"flechette-range = {RANGES['flechettes']}")
+    if fires:
+        fields.append(f"fires = {fires}")
     return f"{{ {', '.join([*fields, *more])} }}"
+
+# Where short, medium, long and extreme range end (Core p.185 / GRW p.185). The books print 45-60 m for
+# the extreme range of flechettes, where long range ends at 45 already.
+def up_to(*meters, start=0):
+    start = f"from = {start}, " if start else ""
+    return f"{{ {start}to = [{', '.join(map(str, meters))}] }}"
+
+def times_strength(*factors):
+    return f"{{ to = [{', '.join(map(str, factors))}], times-strength = true }}"
+
+RANGES = {
+    "tasers": up_to(5, 10, 15, 20),
+    "hold-outs": up_to(5, 15, 30, 50),
+    "light-pistols": up_to(5, 15, 30, 50),
+    "heavy-pistols": up_to(5, 20, 40, 60),
+    "machine-pistols": up_to(5, 15, 30, 50),
+    "submachine-guns": up_to(10, 40, 80, 150),
+    "assault-rifles": up_to(25, 150, 350, 550),
+    "flechettes": up_to(15, 30, 45, 60),
+    "shotguns": up_to(10, 40, 80, 150),
+    "sniper-rifles": up_to(50, 350, 800, 1500),
+    "light-machine-guns": up_to(25, 200, 400, 800),
+    "machine-guns": up_to(40, 250, 750, 1200),
+    "assault-cannons": up_to(50, 300, 750, 1500),
+    "grenade-launchers": up_to(50, 100, 150, 500, start=5),
+    "missile-launchers": up_to(70, 150, 450, 1500, start=20),
+    "bows": times_strength(1, 10, 30, 60),
+    "light-crossbow": up_to(6, 24, 60, 120),
+    "medium-crossbow": up_to(9, 36, 90, 150),
+    "heavy-crossbow": up_to(15, 45, 120, 180),
+    "throwing-knife": times_strength(1, 2, 3, 5),
+    "shuriken": times_strength(1, 2, 5, 7),
+    "grenades": times_strength(2, 4, 6, 10),
+}
+
+def items(*ids):
+    return f"{{ {listing('items', ids)} }}"
+
+def of_class(category):
+    return f"{{ class = {q(category)} }}"
+
+# Mini-grenades cost and do the same as the thrown ones.
+GRENADES = items("flash-bang", "fragmentation-grenade", "high-explosive-grenade", "gas-grenade", "smoke-grenade",
+                 "thermal-smoke-grenade")
+# Launchers for either fire both (Core p.431 / GRW p.434).
+ROCKETS = items(*[f"{kind}-{what}" for kind in ("anti-vehicle", "fragmentation", "high-explosive")
+                  for what in ("rocket", "missile")])
+CANNON = ("assault-cannons", items("assault-cannon-rounds"))
+GRENADE_LAUNCHER, MISSILE_LAUNCHER = ("grenade-launchers", GRENADES), ("missile-launchers", ROCKETS)
 
 def attacks(*ways):
     return f"weapons = [{', '.join(ways)}]"
@@ -177,6 +233,25 @@ def firearm_special(id, category, skill, ammo):
     pistol = "revolvers" if "cy" in (ammo or "") else "semi-automatics"
     name = SPECIAL_OF.get(id) or CLASS_SPECIAL.get(category) or (pistol if skill == "pistols" else None)
     return [name] if name else []
+
+# (ranges, what it fires) other than those of the class, Core p.429-431 / GRW p.432-434. The dart rifle has
+# those of assault rifles in GRW, of sporting rifles in Core, whose table has none.
+FIRES = {
+    "ares-s-iii-super-squirt": ("light-pistols", items("dmso-gel-packs")),
+    "fichetti-pain-inducer": ("submachine-guns", None),
+    "parashield-dart-pistol": ("heavy-pistols", items("injection-darts")),
+    "parashield-dart-rifle": ("assault-rifles", items("injection-darts")),
+    "ingram-valiant": ("light-machine-guns", of_class("machine-guns")),
+    "ares-antioch-2": GRENADE_LAUNCHER, "armtech-mgl-12": GRENADE_LAUNCHER,
+    "aztechnology-striker": MISSILE_LAUNCHER, "onotari-interceptor": MISSILE_LAUNCHER,
+    "krime-cannon": CANNON, "panther-xxl": CANNON,
+}
+
+def shoots(id, category):
+    """What `attack` gets for a firearm."""
+    usual = (category, items("taser-darts") if category == "tasers" else of_class(category))
+    ranges, fires = FIRES.get(id, usual)
+    return {"ranges": ranges, "fires": fires}
 
 MELEE_HANDS = {"combat-axe": [ALWAYS_BOTH], "katana": [ALWAYS_BOTH], "pole-arm": [USUALLY_BOTH],
                "staff": [USUALLY_BOTH], "telescoping-staff": [USUALLY_BOTH]}
@@ -265,11 +340,13 @@ OTHER_WAYS = {
     # Clubs, as for the stun baton: ruling, user 2026-12-24; the books name no skill.
     "defiance-ex-shocker": attack("clubs", 3, "8S(e)", -5, usage="melee-contacts", special=["batons"]),
     "taurus-omni-6": attack("pistols", 5, "7P", -1, modes="SS", ammo="6cy", usage="heavy-pistol-ammo",
-                            special=["revolvers"]),
+                            special=["revolvers"],
+                            # Still a light pistol; neither book gives it other ranges (ruling, user 2026-12-24).
+                            ranges="light-pistols", fires=of_class("heavy-pistols")),
     "ares-alpha": attack("heavy-weapons", 4, modes="SS", ammo="6c", usage="grenade-launcher",
-                         special=["grenade-launchers"]),
+                         special=["grenade-launchers"], ranges="grenade-launchers", fires=GRENADES),
     "defiance-t-250": attack("longarms", 4, "9P", -1, modes="SS/SA", ammo="5m", usage="short-barreled",
-                             special=["shotguns"]),
+                             special=["shotguns"], ranges="heavy-pistols", fires=of_class("shotguns")),
 }
 # What aims it; built-in ones are the weapon's own.
 AIM = {SMART: "aim = { accuracy = 2, smartgun = true }", LASER: "aim = { accuracy = 1, wifi-dice = 1 }"}
@@ -316,7 +393,8 @@ def add(g, feature, needs_wifi):
     TO_10 = "ratings = [1, 10]"
     DOSE = feature("rounds-dose")
     g("bow", ("Bow", 424), ("Bogen", 426), "bows", per(100), per(1),
-      extra=[TO_10, attacks(attack("archery", 6, "R+2P", special=["bow"], more=["ap-per-ratings = 4"])), USUALLY_BOTH])
+      extra=[TO_10, attacks(attack("archery", 6, "R+2P", special=["bow"], more=["ap-per-ratings = 4"],
+                                    ranges="bows", fires=items("arrow", "injection-arrow"))), USUALLY_BOTH])
     g("arrow", ("Arrow", 424), ("Pfeil", 426), "bows", per(2), per(1), extra=[TO_10])
     g("injection-arrow", ("Injection arrow", 424), ("Injektionspfeil", 426), "bows", per(20),
       "{ base = 2, per-rating = 1 }", R, extra=[TO_10, DOSE])
@@ -326,12 +404,14 @@ def add(g, feature, needs_wifi):
         ("Heavy", "Schwere", 5, "10P", -3, 8, R, 1000),
     ]:
         g(slug(en) + "-crossbow", (f"{en} crossbow", 424), (f"{de} Armbrust", 426), "crossbows", cost, avail, legality,
-          extra=[attacks(attack("archery", accuracy, dv, ap, ammo="4m", special=["crossbow"])), USUALLY_BOTH])
+          extra=[attacks(attack("archery", accuracy, dv, ap, ammo="4m", special=["crossbow"],
+                                ranges=slug(en) + "-crossbow", fires=items("bolt", "injection-bolt"))), USUALLY_BOTH])
     g("bolt", ("Bolt", 424), ("Bolzen", 426), "crossbows", 5, 2)
     g("injection-bolt", ("Injection bolt", 424), ("Injektionsbolzen", 426), "crossbows", 50, 8, R, extra=[DOSE])
     for id, en, de in [("shuriken", "Shuriken", "Shuriken"), ("throwing-knife", "Throwing knife", "Wurfmesser")]:
         g(id, (en, 424), (de, 426), "throwing-weapons", 25, 4, R,
-          extra=[attacks(attack("throwing-weapons", "physical", "STR+1P", -1, special=["blades", "aerodynamic"])), needs_wifi("throwing")])
+          extra=[attacks(attack("throwing-weapons", "physical", "STR+1P", -1, special=["blades", "aerodynamic"],
+                                ranges=id)), needs_wifi("throwing")])
 
     for category, en, de, accuracy, dv, ap, modes, rc, ammo, avail, legality, cost, includes, built_in, wifi in FIREARMS:
         id = slug(en)
@@ -356,7 +436,7 @@ def add(g, feature, needs_wifi):
         camera = [CAMERA[i] for i in includes if i in CAMERA]
         skill = SKILLS.get(id, skill)
         extra = [attacks(attack(skill, accuracy, dv, ap, modes=modes, rc=rc, ammo=ammo,
-                                special=firearm_special(id, category, skill, ammo)),
+                                special=firearm_special(id, category, skill, ammo), **shoots(id, category)),
                          *([OTHER_WAYS[id]] if id in OTHER_WAYS else []))]
         if category in ("assault-rifles", "sniper-rifles", "shotguns", *HEAVY) or id == "parashield-dart-rifle":
             extra.append(USUALLY_BOTH)
@@ -428,7 +508,7 @@ def add(g, feature, needs_wifi):
         ("regular-ammo", "Regular ammo", "Standardmunition", BULLETS, "", 2, R, 20, []),
         ("stick-n-shock", "Stick-n-Shock", "Schockermunition", BULLETS,
          'damage = -2, stun = true, special = "electricity", ap = -5, flat-ap = true', 6, R, 80, []),
-        ("tracer-rounds", "Tracer rounds", "Leuchtspurmunition", FULL_AUTO, "", 6, R, 60, ["tracer-aim"]),
+        ("tracer-rounds", "Tracer rounds", "Leuchtspurmunition", FULL_AUTO, "burst-accuracy = 1, full-auto = true", 6, R, 60, ["tracer-aim"]),
         ("taser-darts", "Taser darts", "Taserpfeile", None, None, 3, None, 50, []),
     ]:
         extra = ["pack = 10"]
@@ -451,7 +531,7 @@ def add(g, feature, needs_wifi):
         ("thermal-smoke-grenade", "Thermal smoke grenade", "IR-Rauchgranate", None, 0, RADIUS, 6, R, 60, ["thermal-smoke-screen"]),
     ]:
         g(id, (en, 435), (de, 438), "grenades", cost, avail, legality,
-          extra=[attacks(attack("throwing-weapons", "physical", dv, ap, special=["non-aerodynamic"], more=blast))]
+          extra=[attacks(attack("throwing-weapons", "physical", dv, ap, special=["non-aerodynamic"], more=blast, ranges="grenades"))]
           + ([feature(*does)] if does else []) + [needs_wifi("detonation")])
     g("flash-pak", ("Flash-pak", 435), ("Flash-Pack", 438), "grenades", 125, 4,
       extra=[feature("ten-charges", "strobe"), needs_wifi("recharging", "spares-friends")])
@@ -500,9 +580,12 @@ def add_implants(g, implant, modification, feature, needs_wifi):
         special = CYBER_SPECIAL.get(id, id + "s")
         special = [special] + ["cyber-implant"] * (skill == "automatics")
         does = ["double-recoil"] * (skill == "heavy-weapons")
+        # Those of the usual weapon.
+        ranges, fires = GRENADE_LAUNCHER if skill == "heavy-weapons" else (id + "s", of_class(id + "s"))
         takes = [ACCESSORY] + ([SILENCER] if id not in ("shotgun", "grenade-launcher") else [])
         implant("cyber-" + id, en, "Cybergun, " + de, PAGE, IN, essence, cost, avail, legality,
-                [attacks(attack(skill, accuracy, dv, ap, modes=modes, rc=(rc, rc), ammo=ammo, special=special)),
+                [attacks(attack(skill, accuracy, dv, ap, modes=modes, rc=(rc, rc), ammo=ammo, special=special,
+                                 ranges=ranges, fires=fires)),
                  listing("includes", [SMART]), AIM[SMART], listing("takes", takes), *([feature(*does)] if does else []),
                  needs_wifi("firearm", "smartgun"), *modification("cybergun", slots)])
     # In a cyberlimb they use its Capacity, otherwise the port costs Essence.

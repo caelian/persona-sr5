@@ -164,6 +164,7 @@ fn base_part(part: BasePart, n: i32) -> String {
         BasePart::Attribute(a) => format!("{a:?} {n}"),
         BasePart::LimbAttribute(a, with) => format!("{a:?} {n} ({})", with.name()),
         BasePart::OffHand => format!("{n} off hand"),
+        BasePart::HeavyBow => format!("{n} Strength below the bow's Rating"),
         BasePart::Skillsoft => format!("Skillsoft {n} (no Edge)"),
         BasePart::Essence(exact) if exact != Essence::points(n as u8) => {
             format!("Essence {n} (from {exact})")

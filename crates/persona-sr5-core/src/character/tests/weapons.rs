@@ -263,3 +263,192 @@ fn what_a_launcher_fires_has_no_dice_of_its_own() {
     let attack = c.attack(&rules, pick, host, &gear.weapons[0]);
     assert!(attack.pool.is_none() && gear.grips(None).is_empty());
 }
+
+/// Every way to attack with what is no ammunition itself: damage, AP and where the ranges end.
+fn shots(c: &Character) -> Vec<(String, i32, [u32; 4])> {
+    let rules = rules();
+    assert_eq!(c.check(&rules), Vec::<String>::new());
+    let mut shots = Vec::new();
+    for (pick, gear, host) in c.weapons(&rules) {
+        for weapon in gear.weapons.iter().filter(|w| w.fires.is_some()) {
+            let attack = c.attack(&rules, pick, host, weapon);
+            let damage = attack.damage.map(|d| d.to_string());
+            shots.push((
+                damage.unwrap_or_default(),
+                attack.ap,
+                attack.range.unwrap().to,
+            ));
+        }
+    }
+    shots
+}
+
+fn shot(damage: &str, ap: i32, range: [u32; 4]) -> (String, i32, [u32; 4]) {
+    (damage.to_owned(), ap, range)
+}
+
+fn bought(id: &str, class: &str) -> String {
+    let class = match class {
+        "" => String::new(),
+        class => format!("class = \"{class}\"\n"),
+    };
+    format!("[[gear]]\nid = \"{id}\"\n{class}")
+}
+
+/// A weapon with this in it, which the character has.
+fn loaded(weapon: &str, ammo: &str, class: &str) -> String {
+    let bought = bought(ammo, class);
+    let inside = bought.replace("[[gear]]", "[[gear.loaded]]");
+    format!("[[gear]]\nid = \"{weapon}\"\n{inside}{bought}")
+}
+
+#[test]
+fn ammunition_changes_the_damage() {
+    let one = |weapon: &str, ammo: &str, class: &str| {
+        let shots = shots(&with(&loaded(weapon, ammo, class)));
+        shots.into_iter().next().unwrap()
+    };
+    let pistol = [5, 20, 40, 60];
+    let heavy = |ammo: &str| one("ares-predator-v", ammo, "heavy-pistols");
+    // The example of the books (Core p.434, GRW p.436).
+    assert_eq!(heavy("explosive-rounds"), shot("9P", -2, pistol));
+    assert_eq!(heavy("stick-n-shock"), shot("6S(e)", -5, pistol));
+    assert_eq!(heavy("gel-rounds"), shot("8S", 0, pistol));
+    assert_eq!(heavy("flechette-rounds"), shot("10P(f)", 4, pistol));
+    let shotgun = one("enfield-as-7", "flechette-rounds", "shotguns");
+    assert_eq!(shotgun, shot("15P(f)", 4, [15, 30, 45, 60]));
+    // Counted in already.
+    let needler = one("ares-viper-slivergun", "flechette-rounds", "heavy-pistols");
+    assert_eq!(needler, shot("9P(f)", 4, pistol));
+    // The launcher has no damage of its own.
+    let launcher = one("ares-antioch-2", "high-explosive-grenade", "");
+    assert_eq!(launcher, shot("16P", -2, [50, 100, 150, 500]));
+}
+
+#[test]
+fn ways_with_the_same_ammunition_share_it() {
+    let rounds = bought("apds", "light-pistols") + &bought("gel-rounds", "heavy-pistols");
+    let omni = "[[gear]]\nid = \"taurus-omni-6\"\n\
+        [[gear.loaded]]\nid = \"apds\"\nclass = \"light-pistols\"\n\
+        [[gear.loaded]]\nid = \"gel-rounds\"\nclass = \"heavy-pistols\"\n";
+    let range = [5, 15, 30, 50];
+    let mut c = with(&(omni.to_owned() + &rounds));
+    assert_eq!(shots(&c), [shot("6P", -4, range), shot("7S", 0, range)]);
+    // Without any left it is as if not loaded.
+    c.gear.truncate(1);
+    assert_eq!(shots(&c), [shot("6P", 0, range), shot("7P", -1, range)]);
+
+    let c = with(&loaded("defiance-t-250", "explosive-rounds", "shotguns"));
+    let both = [
+        shot("11P", -2, [10, 40, 80, 150]),
+        shot("10P", -2, [5, 20, 40, 60]),
+    ];
+    assert_eq!(shots(&c), both);
+}
+
+#[test]
+fn a_weapon_fires_only_what_suits_it() {
+    let rules = rules();
+    for (weapon, ammo, class) in [
+        // Another class, no full-auto mode, flechettes only, for grenades.
+        ("ares-predator-v", "apds", "light-pistols"),
+        ("uzi-iv", "tracer-rounds", "submachine-guns"),
+        ("ares-viper-slivergun", "apds", "heavy-pistols"),
+        ("krime-cannon", "fragmentation-grenade", ""),
+        ("katana", "apds", "heavy-pistols"),
+    ] {
+        let problems = with(&loaded(weapon, ammo, class)).check(&rules);
+        let expected = format!("gear `{weapon}`: does not fire `{ammo}`");
+        assert_eq!(problems, [expected]);
+    }
+}
+
+#[test]
+fn tracers_help_without_a_smartgun() {
+    let rules = rules();
+    let burst = |weapon: &str, class: &str, more: &str| {
+        let c = with(&(loaded(weapon, "tracer-rounds", class) + more));
+        let (pick, gear, host) = c.weapons(&rules).next().unwrap();
+        let attack = c.attack(&rules, pick, host, &gear.weapons[0]);
+        attack.burst_accuracy
+    };
+    let link = "[[gear]]\nid = \"cyber-smartlink\"\n";
+    assert_eq!(burst("steyr-tmp", "machine-pistols", link), 1);
+    assert_eq!(burst("ares-alpha", "assault-rifles", ""), 1);
+    assert_eq!(burst("ares-alpha", "assault-rifles", link), 0);
+}
+
+#[test]
+fn a_bow_is_as_good_as_its_weakest_part() {
+    let bow = |rating: u8, arrows: &[u8]| {
+        let mut gear = format!("[[gear]]\nid = \"bow\"\nrating = {rating}\n");
+        if !arrows.is_empty() {
+            gear += "[[gear.loaded]]\nid = \"arrow\"\n";
+        }
+        for arrow in arrows {
+            gear += &format!("[[gear]]\nid = \"arrow\"\nrating = {arrow}\n");
+        }
+        let mut c = with(&gear);
+        c.skills
+            .push(toml::from_str("id = \"archery\"\nrating = 3").unwrap());
+        (attacks(&c)[0].0, shots(&c).remove(0))
+    };
+    let at = |n: u32| [n, 10 * n, 30 * n, 60 * n];
+    assert_eq!(bow(3, &[]), (7, shot("5P", -1, at(3))));
+    // Strength 5: a point short, then the best arrows are the weakest.
+    assert_eq!(bow(6, &[]), (4, shot("7P", -2, at(5))));
+    assert_eq!(bow(5, &[2, 4, 3]), (7, shot("6P", -2, at(4))));
+}
+
+#[test]
+fn focused_archery_only_spares_the_penalty() {
+    let rules = rules();
+    let mut c = with("[[gear]]\nid = \"bow\"\nrating = 8\n");
+    let mut shoot = |level: u8| {
+        let power = format!("power = [{{ id = \"focused-archery\", level = {level} }}]");
+        c.magic = Some(toml::from_str(&format!("type = \"adept\"\n{power}")).unwrap());
+        let (pick, gear, host) = c.weapons(&rules).next().unwrap();
+        let attack = c.attack(&rules, pick, host, &gear.weapons[0]);
+        let base = attack.pool.unwrap().base;
+        let penalty = base.iter().find(|(part, _)| *part == BasePart::HeavyBow);
+        (
+            penalty.map(|p| p.1),
+            attack.damage.unwrap().value,
+            attack.range.unwrap().to[0],
+        )
+    };
+    // Strength 5, three points short.
+    assert_eq!(shoot(1), (Some(-6), 7, 5));
+    assert_eq!(shoot(3), (None, 7, 5));
+}
+
+#[test]
+fn throwing_range_goes_by_strength() {
+    let rules = rules();
+    let ends = |c: &Character| {
+        let ranges = c.weapons(&rules).map(|(pick, gear, host)| {
+            let attack = c.attack(&rules, pick, host, &gear.weapons[0]);
+            attack.range.unwrap().to
+        });
+        ranges.collect::<Vec<_>>()
+    };
+    let mut c = with(&(bought("shuriken", "") + &bought("fragmentation-grenade", "")));
+    assert_eq!(ends(&c), [[5, 10, 25, 35], [10, 20, 30, 50]]);
+    let power = "type = \"adept\"\npower = [{ id = \"precision-throwing\", level = 2 }]";
+    c.magic = Some(toml::from_str(power).unwrap());
+    assert_eq!(ends(&c)[0], [9, 18, 45, 63]);
+}
+
+#[test]
+fn what_is_fired_or_thrown_has_ranges() {
+    let rules = rules();
+    let gear = rules.gear.iter();
+    for (id, weapon) in gear.flat_map(|g| g.weapons.iter().map(move |w| (&g.id, w))) {
+        let thrown = weapon.skill == "throwing-weapons";
+        let fired = !weapon.modes.is_empty() || weapon.skill == "archery";
+        assert_eq!(weapon.range.is_some(), thrown || fired, "{id}");
+        // The Pain Inducer has a battery.
+        let ammo = fired && id != "fichetti-pain-inducer";
+        assert_eq!(weapon.fires.is_some(), ammo, "{id}");
+    }
+}

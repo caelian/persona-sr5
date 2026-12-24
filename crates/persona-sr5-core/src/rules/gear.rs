@@ -900,9 +900,67 @@ pub struct Weapon {
     #[serde(default)]
     pub ammo: Vec<Magazine>,
     pub blast: Option<Blast>,
+    pub range: Option<FiringRange>,
+    /// Instead of `range` with flechettes, where they are any different.
+    pub flechette_range: Option<FiringRange>,
+    pub fires: Option<Fires>,
+}
+
+/// The ammunition of a weapon.
+#[derive(Debug, PartialEq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Fires {
+    /// What is bought for this class of weapon.
+    Class(GearCategory),
+    Items(Vec<String>),
+}
+
+/// Where the short, medium, long and extreme range end, Core p.185, GRW p.185.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub struct FiringRange {
+    /// The minimum range.
+    #[serde(default)]
+    pub from: u32,
+    pub to: [u32; 4],
+    /// `to` is in Strength, not in meters.
+    #[serde(default)]
+    pub times_strength: bool,
+}
+
+impl FiringRange {
+    /// In meters, with what counts as Strength.
+    pub fn at(mut self, strength: u32) -> FiringRange {
+        if self.times_strength {
+            self.to = self.to.map(|n| n * strength);
+            self.times_strength = false;
+        }
+        self
+    }
 }
 
 impl Weapon {
+    /// Whether it can be loaded with `ammo`, bought for `class`.
+    pub fn fires(&self, ammo: &Gear, class: Option<GearCategory>) -> bool {
+        match &self.fires {
+            None => false,
+            Some(Fires::Items(ids)) => ids.contains(&ammo.id),
+            Some(Fires::Class(own)) => {
+                let suits = |load: &Load| {
+                    (!load.full_auto || self.modes.contains(&FireMode::FullAuto))
+                        && (!self.only_flechettes()
+                            || load.special == Some(SpecialDamage::Flechette))
+                };
+                class == Some(*own) && ammo.load.as_ref().is_some_and(suits)
+            }
+        }
+    }
+
+    /// Fires nothing else, and what they do is in its values already.
+    pub fn only_flechettes(&self) -> bool {
+        self.damage.and_then(|d| d.special) == Some(SpecialDamage::Flechette)
+    }
+
     pub fn ap_at(&self, rating: Option<u8>) -> i8 {
         let steps = self
             .ap_per_ratings
@@ -950,10 +1008,20 @@ pub struct Damage {
     pub special: Option<SpecialDamage>,
 }
 
+/// "9S(e)", without `plus`.
+impl std::fmt::Display for Damage {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        let kind = if self.stun { "S" } else { "P" };
+        let mark = self.special.map_or("", SpecialDamage::mark);
+        write!(f, "{}{kind}{mark}", self.value)
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum DamageBase {
     Strength,
+    /// Of a bow, as far as the archer's Strength and the arrow's Rating go.
     Rating,
 }
 
@@ -1050,4 +1118,10 @@ pub struct Load {
     /// `ap` stands in for that of the weapon.
     #[serde(default)]
     pub flat_ap: bool,
+    /// Accuracy with more than one bullet, but not with a smartgun.
+    #[serde(default)]
+    pub burst_accuracy: u8,
+    /// Only for weapons with that mode.
+    #[serde(default)]
+    pub full_auto: bool,
 }

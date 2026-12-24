@@ -110,10 +110,10 @@ p("supernatural-toughness", ("Supernatural Toughness", 24, "ssp"), ("Übernatür
 # Hard Targets p.190-191 / Harte Ziele p.183.
 p("adept-spell", ("Adept Spell", 190, "ht"), ("Adeptenzauber", 183, "hz"), ("cost", 1), None, False, None, "one free spell, Force up to Magic, Drain always Physical with Body + Willpower; opens Spellcasting, needs a rank in it")
 p("adept-accident", ("Adept Accident", 190, "ht"), ("Adeptenunfall", 183, "hz"), ("cost", 0.5), None, True, "simple", "within Magic minutes of touching the target: Magic + Willpower vs Reaction + Intuition, glitch, critical at 4 net hits; Drain = hits")
-p("focused-archery", ("Focused Archery", 190, "ht"), ("Fokussiertes Bogenschießen", 183, "hz"), ("per-level", 0.25), None, True, None, "Strength +level for the bow rating only; Drain level x 2 after more than one shot in a Combat Turn", max_level=3)
+p("focused-archery", ("Focused Archery", 190, "ht"), ("Fokussiertes Bogenschießen", 183, "hz"), ("per-level", 0.25), None, False, None, "Strength +level for the bow rating only; Drain level x 2 after more than one shot in a Combat Turn", max_level=3)
 p("kiai", ("Kiai", 190, "ht"), ("Kiai", 183, "hz"), ("per-level", 0.25), None, True, None, "all within Magic meters: Magic + level vs Logic + Willpower, -2 dice for net hits Combat Turns, flight above Willpower; Drain = level", max_level=6)
 p("master-archer", ("Master Archer", 191, "ht"), ("Meisterbogenschütze", 183, "hz"), ("cost", 1), None, False, None, "+1 die with bows, 2 dice of own movement penalty ignored")
-p("precision-throwing", ("Precision Throwing", 191, "ht"), ("Weitwurf", 183, "hz"), ("per-level", 0.25), None, True, None, "Strength +2 per level for the range of thrown weapons", max_level=3)
+p("precision-throwing", ("Precision Throwing", 191, "ht"), ("Weitwurf", 183, "hz"), ("per-level", 0.25), None, False, None, "Strength +2 per level for the range of thrown weapons", max_level=3)
 # Better Than Bad p.159-160 / Schattenhelden p.165-166.
 p("mystic-aptitude", ("Mystic Aptitude", 159, "btb"), ("Mystische Fähigkeit", 166, "sh"), ("per-level", 0.75), None, True, "simple", "Magic + level replaces a Physical attribute for Magic Combat Turns; Drain level x 2; once per 30 / 15 / 1 minutes; not with Attribute Boost", max_level=3)
 p("state-of-purity", ("State of Purity", 160, "btb"), ("Innere Reinheit", 165, "sh"), ("cost", 1.5), None, True, "complex", "unarmed DV Magic + Strength, P or S, AP -(Magic / 2 round up) for Magic Combat Turns; Drain Magic / 2 round up + turns active", requires="essence = 6")
@@ -203,6 +203,8 @@ EFFECTS = {
                        dice(pool='{ skill = "performance" }', when="playing-by-finger", flat=True),
                        dice(when="using-small-tools", flat=True)],
     "penetrating-strike": [modify('"unarmed-ap"', -1)],
+    "focused-archery": [modify('"bow-strength"', 1)],
+    "precision-throwing": [modify('"throwing-range"', 2)],
     "rapid-draw": ['{ threshold = { pool = { category = "combat" }, by = -1, when = "quick-drawing" } }'],
     "riposte": [dice(when="attacking-after-a-parry")],
     "skate": [dice(-3, when="skating", flat=True)],
@@ -322,10 +324,9 @@ NOTES = {
     "power-swimming": ["Swimming rate x 2, and 2 meters more per hit on Swimming tests; 4 for elves and trolls"],
     "adept-spell": ["Force up to Magic, needs Spellcasting", "Drain is always Physical, resisted with Body + Willpower"],
     "adept-accident": ["Simple Action within Magic minutes of touching the target: Magic + Willpower against Reaction + Intuition makes it glitch, 4 net hits critically", "Drain: the hits"],
-    "focused-archery": ["+1 Strength per level for the rating of a bow only", "Drain: level x 2 after more than one shot in a Combat Turn"],
+    "focused-archery": ["Drain: level x 2 after more than one shot in a Combat Turn with a bow too strong without this power"],
     "kiai": ["Magic + level against Logic + Willpower of all within Magic meters: -2 dice for as many Combat Turns as net hits", "Whoever loses by more than their Willpower flees", "Drain: the level"],
     "master-archer": ["Ignores 2 dice of the penalty for the archer's own movement"],
-    "precision-throwing": ["+2 Strength per level for the range of thrown weapons"],
     "mystic-aptitude": ["Simple Action: Magic + level takes the place of a Physical attribute for Magic Combat Turns, also for limits, Initiative and damage based on it", "Drain: level x 2", "Once per 30, 15 or 1 minutes at level 1, 2 or 3", "Not together with Attribute Boost"],
     "state-of-purity": ["Complex Action: unarmed attacks do Magic + Strength, Physical or Stun, AP -(Magic / 2, rounded up) for Magic Combat Turns", "Drain: Magic / 2, rounded up, + the turns it was active"],
 }
@@ -393,10 +394,9 @@ NOTES_DE = {
     "power-swimming": ["Schwimmrate x 2 und 2 Meter mehr pro Erfolg bei Schwimmen-Proben; 4 bei Elfen und Trollen"],
     "adept-spell": ["Kraftstufe höchstens Magie, braucht Spruchzauberei", "Der Entzug ist immer Körperlich, Widerstand mit Konstitution + Willenskraft"],
     "adept-accident": ["Einfache Handlung innerhalb von Magie Minuten nach Berühren des Ziels: Magie + Willenskraft gegen Reaktion + Intuition bewirkt einen Patzer, 4 Nettoerfolge einen Kritischen Patzer", "Entzug: die Erfolge"],
-    "focused-archery": ["+1 Stärke pro Stufe, nur für die Stufe eines Bogens", "Entzug: Stufe x 2 nach mehr als einem Schuss in einer Kampfrunde"],
+    "focused-archery": ["Entzug: Stufe x 2 nach mehr als einem Schuss in einer Kampfrunde mit einem Bogen, der ohne diese Kraft zu stark wäre"],
     "kiai": ["Magie + Stufe gegen Logik + Willenskraft aller im Umkreis von Magie Metern: -2 Würfel für so viele Kampfrunden wie Nettoerfolge", "Wer um mehr als seine Willenskraft verliert, flieht", "Entzug: die Stufe"],
     "master-archer": ["Ignoriert 2 Würfel des Abzugs für eigene Bewegung"],
-    "precision-throwing": ["+2 Stärke pro Stufe für die Reichweite von Wurfwaffen"],
     "mystic-aptitude": ["Einfache Handlung: Magie + Stufe ersetzt für Magie Kampfrunden ein Körperliches Attribut, auch für Limits, Initiative und davon abhängigen Schaden", "Entzug: Stufe x 2", "Einmal in 30, 15 oder 1 Minuten auf Stufe 1, 2 oder 3", "Nicht zusammen mit Attributsschub"],
     "state-of-purity": ["Komplexe Handlung: waffenlose Angriffe richten für Magie Kampfrunden Magie + Stärke Schaden an, Körperlich oder Geistig, DK -(Magie / 2, aufgerundet)", "Entzug: Magie / 2, aufgerundet, + die Runden, die es aktiv war"],
 }

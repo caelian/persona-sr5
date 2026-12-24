@@ -1,13 +1,13 @@
 use std::ops::RangeInclusive;
 
 use persona_sr5_core::character::{
-    Character, Creation, CreationMethod, GearPick, Grip, KnowledgeKind, MENTOR_SPIRIT, MentorSide,
-    PowerPick, Priority, QualityPick, Side, SkillKey, is_way,
+    Character, Creation, CreationMethod, GearPick, Grip, KnowledgeKind, Loaded, MENTOR_SPIRIT,
+    MentorSide, PowerPick, Priority, QualityPick, Side, SkillKey, is_way,
 };
 use persona_sr5_core::edit::{self, gear, qualities};
 use persona_sr5_core::names::asked_detail;
 use persona_sr5_core::profiles::Profiles;
-use persona_sr5_core::rules::{Attribute, Rules};
+use persona_sr5_core::rules::{Attribute, Rules, Weapon};
 use schemars::JsonSchema;
 use serde::Deserialize;
 
@@ -156,6 +156,13 @@ pub enum Edit {
     SetWeaponHand {
         place: gear::Place,
         hand: Grip,
+    },
+    /// Loads a weapon with ammunition of the character, or unloads it without `ammo`. A
+    /// weapon with a grenade launcher holds one kind for each.
+    LoadWeapon {
+        place: gear::Place,
+        /// Its place in `gear`.
+        ammo: Option<usize>,
     },
     /// Puts it on or takes it off, or switches an implant and what doesn't work beside it;
     /// starts or stops a skillsoft.
@@ -403,6 +410,23 @@ fn make(
                 return Err("the item can't be held like that".into());
             }
             gear::set_hand(rules, c, place, *hand);
+        }
+        Edit::LoadWeapon { place, ammo } => {
+            let gear = gear_at(c, place)?.gear(rules);
+            let ways = gear.map_or(&[][..], |g| &g.weapons);
+            let ammo = ammo.map(|i| gear_at(c, &vec![i])).transpose()?;
+            let ammo = ammo.map(Loaded::with);
+            let fits = |w: &Weapon| match &ammo {
+                Some(ammo) => ammo.fits(rules, w),
+                None => w.fires.is_some(),
+            };
+            let ways: Vec<_> = (0..ways.len()).filter(|i| fits(&ways[*i])).collect();
+            if ways.is_empty() {
+                return Err("the item does not fire that".into());
+            }
+            for way in ways {
+                gear::set_loaded(rules, c, place, way, ammo.clone());
+            }
         }
         Edit::SwitchGear { place, on } => {
             let pick = gear_at(c, place)?;

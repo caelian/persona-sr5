@@ -515,6 +515,23 @@ fn row(
             let title = grip_title(hand).to_owned();
             choices = choices.child(select(button, title, options.collect(), cx, set));
         }
+        for (way, weapon) in gear.weapons.iter().enumerate() {
+            let ammo = character.ammo_for(rules, weapon);
+            // Ways that fire the same share what is loaded.
+            let shown = gear.weapons[..way].iter().any(|w| w.fires == weapon.fires);
+            if ammo.is_empty() || shown {
+                continue;
+            }
+            let place = at();
+            let set = move |r: &Rules, c: &mut Character, ammo| set_loaded(r, c, &place, way, ammo);
+            let name = |a: &GearPick| display_name(rules, "gear", &a.id);
+            let loaded = character.loaded(rules, pick, weapon);
+            let title = loaded.map_or("Load…".to_owned(), name);
+            let kinds = ammo.iter().map(|a| (name(a), Some(Loaded::with(a))));
+            let options = std::iter::once(("Nothing loaded".to_owned(), None)).chain(kinds);
+            let button = format!("{id}-load-{way}");
+            choices = choices.child(select(button, title, options.collect(), cx, set));
+        }
         if !gear.classes.is_empty() {
             let place = at();
             let set = move |_: &Rules, c: &mut Character, class| {

@@ -955,6 +955,8 @@ pub enum BasePart {
     LimbAttribute(Attribute, Striking),
     /// The penalty for it.
     OffHand,
+    /// The penalty for a bow with a Rating above the Strength used.
+    HeavyBow,
     Armor,
     WornArmor,
     /// Worn with the armor, as far as Strength lets them count.

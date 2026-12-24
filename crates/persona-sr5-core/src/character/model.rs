@@ -1,5 +1,5 @@
 use super::*;
-use crate::rules::GearCategory;
+use crate::rules::{GearCategory, Weapon};
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
@@ -448,6 +448,10 @@ pub struct GearPick {
     /// What a weapon is held in, or the arm an implanted one is in; absent = as usual.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hand: Option<Grip>,
+    /// What a weapon fires, at most one for each kind of ammunition it takes; does nothing
+    /// while the character has none of it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub loaded: Vec<Loaded>,
     /// Of an implant and all its parts.
     #[serde(default, skip_serializing_if = "is_standard")]
     pub grade: Grade,
@@ -460,6 +464,29 @@ pub struct GearPick {
     /// E.g. the licences on a fake SIN.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub with: Vec<GearPick>,
+}
+
+/// Ammunition in a weapon, as it was bought.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Loaded {
+    pub id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub class: Option<GearCategory>,
+}
+
+impl Loaded {
+    pub fn with(ammo: &GearPick) -> Loaded {
+        Loaded {
+            id: ammo.id.clone(),
+            class: ammo.class,
+        }
+    }
+
+    pub fn fits(&self, rules: &Rules, weapon: &Weapon) -> bool {
+        let mut gear = rules.gear.iter();
+        gear.any(|g| g.id == self.id && weapon.fires(g, self.class))
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]

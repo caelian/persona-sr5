@@ -563,8 +563,7 @@ notes = [
 name = "Focused Archery"
 source = { book = "ht", page = 190 }
 notes = [
-    "+1 Strength per level for the rating of a bow only",
-    "Drain: level x 2 after more than one shot in a Combat Turn",
+    "Drain: level x 2 after more than one shot in a Combat Turn with a bow too strong without this power",
 ]
 
 [kiai]
@@ -586,9 +585,6 @@ notes = [
 [precision-throwing]
 name = "Precision Throwing"
 source = { book = "ht", page = 191 }
-notes = [
-    "+2 Strength per level for the range of thrown weapons",
-]
 
 [mystic-aptitude]
 name = "Mystic Aptitude"

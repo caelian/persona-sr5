@@ -563,8 +563,7 @@ notes = [
 name = "Fokussiertes Bogenschießen"
 source = { book = "hz", page = 183 }
 notes = [
-    "+1 Stärke pro Stufe, nur für die Stufe eines Bogens",
-    "Entzug: Stufe x 2 nach mehr als einem Schuss in einer Kampfrunde",
+    "Entzug: Stufe x 2 nach mehr als einem Schuss in einer Kampfrunde mit einem Bogen, der ohne diese Kraft zu stark wäre",
 ]
 
 [kiai]
@@ -586,9 +585,6 @@ notes = [
 [precision-throwing]
 name = "Weitwurf"
 source = { book = "hz", page = 183 }
-notes = [
-    "+2 Stärke pro Stufe für die Reichweite von Wurfwaffen",
-]
 
 [mystic-aptitude]
 name = "Mystische Fähigkeit"

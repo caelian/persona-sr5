@@ -252,6 +252,11 @@ impl GearPick {
         if self.hand.is_some_and(|h| !gear.grips(host).contains(&h)) {
             problems.push("is not held like that".to_owned());
         }
+        for loaded in &self.loaded {
+            if !gear.weapons.iter().any(|w| loaded.fits(rules, w)) {
+                problems.push(format!("does not fire `{}`", loaded.id));
+            }
+        }
         for (i, part) in self.with.iter().enumerate() {
             let twice = part.quantity > 1 || self.with[..i].iter().any(|p| p.id == part.id);
             if twice && part.gear(rules).is_some_and(Gear::goes_in_once) {

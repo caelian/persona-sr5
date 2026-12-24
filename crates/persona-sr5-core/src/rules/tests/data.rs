@@ -251,6 +251,8 @@ fn gear_problems() {
     error("cost = 1\nmounts = [\"top\"]", "`mounts` are for");
     error("cost = 1\nclasses = [\"tasers\"]", "go with a `load`");
     error("cost = 1\nweapons = [{ skill = \"nope\" }]", "nope");
+    let fires = "weapons = [{ skill = \"pistols\", fires = { items = [\"no-ammo\"] } }]";
+    error(&format!("cost = 1\n{fires}"), "no-ammo");
     error("cost = 1\npack = 0", "`pack` is at least 1");
     error("cost = 1\nadds-avail = true", "goes with `fits`");
     error("cost = 1\nsuggestions = [\"a\"]", "need a `detail` choice");
