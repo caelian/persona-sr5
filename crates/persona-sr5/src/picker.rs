@@ -1,4 +1,13 @@
 use super::*;
+use std::collections::BTreeSet;
+
+/// More groups than this are a column beside the list instead of tabs above it.
+const MAX_TABS: usize = 6;
+/// Widths of that column and of the list with and without it: with the details,
+/// they fit the narrowest window.
+const GROUPS: f32 = 160.0;
+const NARROW_LIST: f32 = 425.0;
+const LIST: f32 = 470.0;
 
 /// An entry of a `picker`.
 #[derive(Clone)]
@@ -102,11 +111,18 @@ pub(super) fn picker(
                 state.offers = offers.clone();
                 state.refresh();
             });
-            let filters = filters(&list, cx);
+            let groups = groups(&list.read(cx).delegate().offers);
+            let beside = groups.len() > MAX_TABS;
+            let (tabs, column) = if beside {
+                (Vec::new(), Some(group_column(groups, &list, cx)))
+            } else {
+                (groups, None)
+            };
+            let filters = filters(tabs, &list, cx);
             let pane = pane(&list, &persona, cx);
             let offers = div()
                 .v_flex()
-                .w(px(470.0))
+                .w(px(if beside { NARROW_LIST } else { LIST }))
                 .h_full()
                 .gap_1()
                 .children(filters)
@@ -123,6 +139,7 @@ pub(super) fn picker(
                 .h(px(400.0))
                 .gap_3()
                 .text_sm()
+                .children(column)
                 .child(offers)
                 .child(pane)
         });
@@ -258,16 +275,15 @@ pub(super) fn text_line(label: String, text: &Entity<InputState>, cx: &App) -> D
         .child(Input::new(text).small())
 }
 
-/// The line above the search box: what narrows the list.
-fn filters(list: &Entity<ListState<PickerList>>, cx: &App) -> Option<Div> {
+/// The groups of the offers in name order.
+fn groups(offers: &[Offer]) -> Vec<String> {
+    let groups: BTreeSet<_> = offers.iter().filter_map(|o| o.group.clone()).collect();
+    groups.into_iter().collect()
+}
+
+/// The line above the search box: what narrows the list, with tabs for the `groups`.
+fn filters(mut groups: Vec<String>, list: &Entity<ListState<PickerList>>, cx: &App) -> Option<Div> {
     let state = list.read(cx).delegate();
-    let mut groups: Vec<String> = Vec::new();
-    for group in state.offers.iter().filter_map(|o| o.group.as_ref()) {
-        if !groups.contains(group) {
-            groups.push(group.clone());
-        }
-    }
-    groups.sort();
     let priced = state.offers.iter().any(|o| o.affordable.is_some());
     let limit = state.offers.iter().find_map(|o| Some(o.avail?.1));
     if groups.is_empty() && !priced && limit.is_none() {
@@ -284,22 +300,17 @@ fn filters(list: &Entity<ListState<PickerList>>, cx: &App) -> Option<Div> {
         let group = state.group.as_ref();
         let current = groups.iter().position(|g| Some(g) == group).unwrap_or(0);
         let list = list.clone();
-        // A tab bar doesn't wrap.
-        row = if groups.len() > 7 {
-            row.child(group_buttons(groups, current, list))
-        } else {
-            row.child(
-                TabBar::new("picker-groups")
-                    .segmented()
-                    .xsmall()
-                    .selected_index(current)
-                    .children(groups.iter().map(|g| TabItem::new().label(g.clone())))
-                    .on_click(move |&i, window, cx| {
-                        let group = (i > 0).then(|| groups[i].clone());
-                        narrow(&list, window, cx, |state| state.group = group);
-                    }),
-            )
-        };
+        row = row.child(
+            TabBar::new("picker-groups")
+                .segmented()
+                .xsmall()
+                .selected_index(current)
+                .children(groups.iter().map(|g| TabItem::new().label(g.clone())))
+                .on_click(move |&i, window, cx| {
+                    let group = (i > 0).then(|| groups[i].clone());
+                    narrow(&list, window, cx, |state| state.group = group);
+                }),
+        );
     }
     if priced {
         let list = list.clone();
@@ -318,21 +329,36 @@ fn filters(list: &Entity<ListState<PickerList>>, cx: &App) -> Option<Div> {
     Some(row)
 }
 
-/// A small button per group, over as many lines as they need.
-fn group_buttons(groups: Vec<String>, current: usize, list: Entity<ListState<PickerList>>) -> Div {
-    let buttons = groups.into_iter().enumerate().map(|(i, group)| {
+/// The groups below each other, scrolling on their own.
+fn group_column(
+    groups: Vec<String>,
+    list: &Entity<ListState<PickerList>>,
+    cx: &App,
+) -> impl IntoElement + use<> {
+    let current = list.read(cx).delegate().group.clone();
+    let groups = std::iter::once(None).chain(groups.into_iter().map(Some));
+    let buttons = groups.enumerate().map(|(i, group)| {
         let list = list.clone();
+        let label = group.clone().unwrap_or("All".into());
         Button::new(("picker-group", i))
-            .label(group.clone())
-            .xsmall()
+            .accessibility_label(label.clone())
+            // A label of the button's own would be centered.
+            .child(div().w_full().child(label))
+            .small()
             .ghost()
-            .selected(i == current)
+            .selected(group == current)
             .on_click(move |_, window, cx| {
-                let group = (i > 0).then(|| group.clone());
-                narrow(&list, window, cx, |state| state.group = group);
+                narrow(&list, window, cx, |state| state.group = group.clone());
             })
     });
-    div().h_flex().flex_wrap().gap_1().children(buttons)
+    div()
+        .id("picker-groups")
+        .v_flex()
+        .flex_none()
+        .w(px(GROUPS))
+        .h_full()
+        .children(buttons)
+        .overflow_y_scrollbar()
 }
 
 /// Steps the highest availability listed, from the character's `limit`.
@@ -486,7 +512,7 @@ impl ListDelegate for PickerList {
         cx: &mut Context<ListState<Self>>,
     ) -> Option<ListItem> {
         let offer = self.shown.get(ix.row)?;
-        let mut name = div().child(offer.label.clone());
+        let mut name = div().min_w_0().truncate().child(offer.label.clone());
         if offer.affordable == Some(false) {
             name = name.text_color(cx.theme().muted_foreground);
         }
@@ -502,7 +528,7 @@ impl ListDelegate for PickerList {
         }
         row = row
             .child(div().flex_1())
-            .child(note(offer.note.clone(), cx));
+            .child(note(offer.note.clone(), cx).flex_none());
         Some(ListItem::new(ix.row).rounded(cx.theme().radius).child(row))
     }
 
@@ -568,6 +594,15 @@ fn offers_narrow_by_name_group_and_price() {
         names("", None, true),
         ["Camouflage", "Fireball", "Fire Meat"]
     );
+}
+
+#[test]
+fn groups_are_listed_once_in_name_order() {
+    let offers = ["Tasers", "Bows", "Tasers"].map(|group| Offer {
+        group: Some(group.into()),
+        ..Offer::new(group.into(), Pick::Choose("Version", Vec::new()))
+    });
+    assert_eq!(groups(&offers), ["Bows", "Tasers"]);
 }
 
 #[test]
