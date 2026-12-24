@@ -3,7 +3,7 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::{Path, PathBuf, absolute};
 use std::sync::Arc;
 
-use persona_sr5_core::character::{Character, NATURAL, Scope, SkillKey};
+use persona_sr5_core::character::{Character, DicePool, NATURAL, Scope, SkillKey};
 use persona_sr5_core::edit::{attribute_range, attribute_start, losses, new_character};
 use persona_sr5_core::files::replace_file;
 use persona_sr5_core::names::{gear_label, rule_changes, skill_label, specialization_name};
@@ -401,6 +401,15 @@ fn state(rules: &Rules, c: &Character) -> Map<String, Value> {
     ])
 }
 
+/// The dice where a specialization, shown by `name`, covers the test.
+fn dice_specialized(pool: &DicePool, name: impl Fn(&str) -> String) -> Map<String, Value> {
+    let special = pool.bonuses.iter().filter_map(|b| match b.scope {
+        Scope::Specialization { name: id, .. } => Some((name(id), json!(pool.total() + b.by))),
+        _ => None,
+    });
+    special.collect()
+}
+
 /// What the picks lead to.
 fn values(rules: &Rules, c: &Character) -> Value {
     let attributes = NATURAL.into_iter().chain(SPECIAL).filter_map(|a| {
@@ -421,15 +430,8 @@ fn values(rules: &Rules, c: &Character) -> Value {
                 let key = SkillKey::Active(&skill.id, detail.as_deref());
                 let rating = c.rating_of(rules, key);
                 let pool = c.dice_pool(rules, &skill.id, detail.as_deref())?;
-                // The dice where a specialization covers the test.
-                let special = pool.bonuses.iter().filter_map(|b| match b.scope {
-                    Scope::Specialization { name, .. } => {
-                        let name = specialization_name(rules, &skill.id, name);
-                        Some((name, json!(pool.total() + b.by)))
-                    }
-                    _ => None,
-                });
-                let special: Map<_, _> = special.collect();
+                let special =
+                    dice_specialized(&pool, |name| specialization_name(rules, &skill.id, name));
                 (rating > 0 || pool.skillsoft().is_some()).then(|| {
                     let name = skill_label(rules, &skill.id, &detail);
                     json!({
@@ -437,7 +439,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
                         "rating": rating,
                         "activesoft": pool.skillsoft(),
                         "dice": pool.total(),
-                    "dice-specialized": special,
+                        "dice-specialized": special,
                     })
                 })
             })
@@ -450,18 +452,36 @@ fn values(rules: &Rules, c: &Character) -> Value {
         })
     });
     let load = c.skillsoft_load(rules);
-    let knowledge = c.skillsoft_knowledge(rules).into_iter();
-    let knowledge = knowledge
-        .map(|p| json!({ "soft": gear_label(rules, p), "detail": p.detail, "rating": p.rating }));
+    let softs = c.skillsoft_knowledge(rules).into_iter().map(|p| {
+        json!({
+            "soft": gear_label(rules, p),
+            "detail": p.detail,
+            "rating": p.rating,
+            "dice": c.knowledge_soft_pool(rules, p).map(|pool| pool.total()),
+        })
+    });
+    // A native language needs no test, so it has no dice.
+    let knowledge = c.knowledge.iter().map(|k| {
+        let pool = c.knowledge_pool(rules, k);
+        json!({
+            "skill": k.name,
+            "kind": k.kind,
+            "native": k.native,
+            "rating": k.rating,
+            "dice": pool.as_ref().map(|pool| pool.total()),
+            "dice-specialized": pool.map(|pool| dice_specialized(&pool, str::to_owned)),
+        })
+    });
     json!({
         "skillsofts": {
             "ratings-running": load.map(|(used, _)| used),
             "ratings-max": load.map(|(_, max)| max),
-            "knowledge": knowledge.collect::<Vec<_>>(),
+            "knowledge": softs.collect::<Vec<_>>(),
         },
         "attributes": attributes.collect::<Vec<_>>(),
         "cyberlimbs": limbs.collect::<Vec<_>>(),
         "skills": skills.collect::<Vec<_>>(),
+        "knowledge": knowledge.collect::<Vec<_>>(),
         "derived": c.derived(rules),
     })
 }

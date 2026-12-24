@@ -284,7 +284,7 @@ fn skillsofts_run_on_a_skilljack() {
         { "edit": "buy-gear", "pick": { "id": "skilljack", "rating": 2 } },
         { "edit": "buy-gear", "pick": { "id": "skillwires", "rating": 2 } },
         soft("activesoft", 2, "skill", "pistols"),
-        soft("knowsoft", 2, "detail", "Bars"),
+        soft("knowsoft", 2, "detail", "Law"),
         soft("knowsoft", 2, "detail", "Clubs"),
         { "edit": "switch-wifi", "place": [0], "on": false },
         { "edit": "switch-gear", "place": [4], "on": false },
@@ -292,7 +292,7 @@ fn skillsofts_run_on_a_skilljack() {
     edit(&server, edits, false).unwrap();
     let read = server.desk().read(None).unwrap();
     let softs = json!({ "ratings-running": 4, "ratings-max": 4,
-        "knowledge": [{ "soft": "Knowsoft", "detail": "Bars", "rating": 2 }] });
+        "knowledge": [{ "soft": "Knowsoft", "detail": "Law", "rating": 2, "dice": 3 }] });
     assert_eq!(read["values"]["skillsofts"], softs);
     let pistols = &read["values"]["skills"][0];
     assert_eq!(
@@ -366,6 +366,15 @@ fn skills_and_gear() {
         (&pistols["rating"], &pistols["dice"]),
         (&json!(4), &json!(5))
     );
+    let knowledge = json!([
+        { "skill": "English", "kind": "language", "native": true, "rating": null,
+          "dice": null, "dice-specialized": null },
+        { "skill": "Clubs", "kind": "street", "native": false, "rating": 2,
+          "dice": 3, "dice-specialized": {} },
+        { "skill": "biologie", "kind": "academic", "native": false, "rating": 1,
+          "dice": 2, "dice-specialized": { "Parazoology": 4 } },
+    ]);
+    assert_eq!(read["values"]["knowledge"], knowledge);
 }
 
 /// A document is only checked for its form, so its numbers can be anything.
