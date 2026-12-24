@@ -32,7 +32,7 @@ pub(super) fn problems(rules: &Rules, character: &Character, shown: &[Tab]) -> V
     let CreationReport { errors, warnings } = character.problems(rules);
     let problem = |error| {
         move |text: String| Problem {
-            tab: problem_tab(&text, shown),
+            tab: problem_tab(rules, &text, shown),
             error,
             text,
         }
@@ -101,22 +101,30 @@ const MAGIC_PARTS: [&str; 4] = [
 
 /// Parts of quality messages about what another tab sets.
 const SET_ELSEWHERE: [(&str, Tab); 6] = [
-    (" mentor", Tab::Magic),
-    ("magician advantage", Tab::Magic),
+    ("only one Way", Tab::Magic),
+    ("only one mentor", Tab::Magic),
     ("drake type", Tab::Drake),
     ("drake power", Tab::Drake),
     (" element", Tab::Drake),
     ("owes", Tab::Drake),
 ];
 
-fn problem_tab(text: &str, shown: &[Tab]) -> Tab {
+/// The tab that sets the quality a message starts with, when that is not Qualities.
+fn quality_set_on(rules: &Rules, text: &str) -> Option<Tab> {
+    let (id, _) = text.strip_prefix("quality `")?.split_once('`')?;
+    picked_on(rules, rules.qualities.iter().find(|q| q.id == id)?)
+}
+
+fn problem_tab(rules: &Rules, text: &str, shown: &[Tab]) -> Tab {
     let text = text.strip_prefix("unknown ").unwrap_or(text);
     let subject = SUBJECTS.iter().find(|(start, _)| text.starts_with(start));
     let elsewhere = SET_ELSEWHERE
         .iter()
-        .find(|(part, tab)| text.contains(part) && shown.contains(tab));
-    let tab = if let (Some((_, Tab::Qualities)), Some((_, tab))) = (subject, elsewhere) {
-        *tab
+        .find(|(part, tab)| text.contains(part) && shown.contains(tab))
+        .map(|(_, tab)| *tab)
+        .or_else(|| quality_set_on(rules, text).filter(|tab| shown.contains(tab)));
+    let tab = if let (Some((_, Tab::Qualities)), Some(tab)) = (subject, elsewhere) {
+        tab
     } else if let Some((_, tab)) = subject {
         *tab
     } else if text.contains("free complex forms") {
@@ -509,6 +517,17 @@ mod tests {
             });
         };
         assert_tab(mentor, "needs a mentor", Tab::Magic);
+        let ways = |c: &mut Character| {
+            type_of(c, ADEPT);
+            c.rules.books.push("sg".into());
+            let (rules, _) = rules_and_human();
+            let ways = rules.qualities.iter().filter(|q| q.way.is_some()).take(2);
+            c.qualities.extend(ways.map(|q| QualityPick {
+                id: q.id.clone(),
+                ..Default::default()
+            }));
+        };
+        assert_tab(ways, "only one Way", Tab::Magic);
         assert_tab(|c| type_of(c, "magician"), "needs a tradition", Tab::Magic);
         assert_tab(|c| type_of(c, ADEPT), "Power Points:", Tab::Magic);
         let priority = |c: &mut Character| {
@@ -546,9 +565,10 @@ mod tests {
 
     #[test]
     fn skill_problems_open_their_view() {
+        let (rules, _) = rules_and_human();
         let view = |text: &str| {
             Problem {
-                tab: problem_tab(text, &ALL),
+                tab: problem_tab(&rules, text, &ALL),
                 error: true,
                 text: text.into(),
             }
@@ -564,9 +584,10 @@ mod tests {
 
     #[test]
     fn magic_problems_open_their_view() {
+        let (rules, _) = rules_and_human();
         let view = |text: &str| {
             Problem {
-                tab: problem_tab(text, &ALL),
+                tab: problem_tab(&rules, text, &ALL),
                 error: true,
                 text: text.into(),
             }
@@ -582,13 +603,29 @@ mod tests {
 
     #[test]
     fn quality_ids_and_hidden_tabs_do_not_mislead() {
-        assert_eq!(problem_tab("drake: owed", &[Tab::Creation]), Tab::Creation);
+        let (rules, _) = rules_and_human();
+        assert_eq!(
+            problem_tab(&rules, "drake: owed", &[Tab::Creation]),
+            Tab::Creation
+        );
         let named = "quality `elemental-focus`: requirements not met";
-        assert_eq!(problem_tab(named, &ALL), Tab::Qualities);
+        assert_eq!(problem_tab(&rules, named, &ALL), Tab::Qualities);
         let element = "quality `drake`: unknown element `x`";
-        assert_eq!(problem_tab(element, &ALL), Tab::Drake);
+        assert_eq!(problem_tab(&rules, element, &ALL), Tab::Drake);
+        // The mentor's skill is chosen beside it; without a Magic tab only Qualities has it.
+        let mentor = "quality `mentor-spirit`: needs a skill";
+        assert_eq!(problem_tab(&rules, mentor, &ALL), Tab::Magic);
+        assert_eq!(
+            problem_tab(&rules, mentor, &[Tab::Qualities]),
+            Tab::Qualities
+        );
+        let drake = "quality `drake`: requirements not met";
+        assert_eq!(problem_tab(&rules, drake, &ALL), Tab::Creation);
         let shown = [Tab::Creation, Tab::Resonance];
-        assert_eq!(problem_tab("free skill `x`", &shown), Tab::Resonance);
+        assert_eq!(
+            problem_tab(&rules, "free skill `x`", &shown),
+            Tab::Resonance
+        );
     }
 
     #[test]

@@ -173,11 +173,11 @@ fn columns_row(
 }
 
 /// Where the quality is picked, when that is not here.
-fn picked_on(rules: &Rules, quality: &Quality) -> Option<&'static str> {
+pub(super) fn picked_on(rules: &Rules, quality: &Quality) -> Option<Tab> {
     if quality.way.is_some() || quality.mentor.is_some() {
-        Some("Set on the Magic tab")
+        Some(Tab::Magic)
     } else if is_dracomorphosis(rules, &quality.id) {
-        Some("Set on the Creation tab")
+        Some(Tab::Creation)
     } else {
         None
     }
@@ -195,7 +195,9 @@ fn row(
     let karma = quality.map_or(String::new(), |q| karma_text(rules, character, q, pick));
     let cells = match quality.map(|q| (q, picked_on(rules, q))) {
         None => Vec::new(),
-        Some((_, Some(place))) => vec![note(place.into(), cx).into_any_element()],
+        Some((_, Some(tab))) => {
+            vec![note(format!("Set on the {tab:?} tab"), cx).into_any_element()]
+        }
         Some((quality, None)) => {
             let choices = choices(rules, character, quality, pick, Some(i), cx);
             let labelled = choices.into_iter().map(|(label, control)| {
