@@ -3,13 +3,13 @@
 use super::*;
 use persona_sr5_core::rules::{Accuracy, Blast, Damage, DamageBase, Load, SpecialDamage, Weapon};
 
-/// "Pistols · Accuracy 5 (7) · DV 8P · AP -1 · SA · 15 (c)" for each way to attack with it,
-/// and what it does for the weapon it goes on or is fired from.
-pub(super) fn weapon_texts(rules: &Rules, pick: &GearPick) -> Vec<String> {
+/// The lines "Pistols · Accuracy 5 (7) · DV 8P · AP -1" and "SA · 15 (c)" for each way to
+/// attack with it, and what it does for the weapon it goes on or is fired from.
+pub(super) fn weapon_texts(rules: &Rules, pick: &GearPick) -> Vec<Vec<String>> {
     let Some(gear) = pick.gear(rules) else {
         return Vec::new();
     };
-    let ways = gear.weapons.iter().map(|w| weapon_text(rules, pick, w));
+    let ways = gear.weapons.iter().map(|w| weapon_lines(rules, pick, w));
     let mut texts: Vec<_> = ways.collect();
     let mut helps = Vec::new();
     if gear.aim > 0 {
@@ -23,20 +23,18 @@ pub(super) fn weapon_texts(rules: &Rules, pick: &GearPick) -> Vec<String> {
         helps.extend(load_texts(load));
     }
     if !helps.is_empty() {
-        texts.push(helps.join(" · "));
+        texts.push(vec![helps.join(" · ")]);
     }
     texts
 }
 
-fn weapon_text(rules: &Rules, pick: &GearPick, weapon: &Weapon) -> String {
+/// Which way it is where there are several, the attack, then the rest.
+fn weapon_lines(rules: &Rules, pick: &GearPick, weapon: &Weapon) -> Vec<String> {
     let mut parts = vec![display_name(rules, "skills", &weapon.skill)];
     if let Some(Accuracy::Limit(_)) = weapon.accuracy {
         parts.push("Accuracy Physical limit".into());
     } else if let Some([plain, aimed]) = pick.accuracy(rules, weapon) {
         parts.push(format!("Accuracy {}", bracketed(plain, aimed)));
-    }
-    if weapon.reach > 0 {
-        parts.push(format!("Reach {}", weapon.reach));
     }
     match &weapon.damage {
         Some(damage) => parts.push(damage_text(damage, pick.rating)),
@@ -47,29 +45,32 @@ fn weapon_text(rules: &Rules, pick: &GearPick, weapon: &Weapon) -> String {
     if ap != 0 {
         parts.push(format!("AP {ap:+}"));
     }
+    let mut rest = Vec::new();
+    if weapon.reach > 0 {
+        rest.push(format!("Reach {}", weapon.reach));
+    }
     match weapon.blast {
-        Some(Blast::PerMeter(less)) => parts.push(format!("Blast -{less}/m")),
-        Some(Blast::Radius(meters)) => parts.push(format!("Blast {meters} m radius")),
+        Some(Blast::PerMeter(less)) => rest.push(format!("Blast -{less}/m")),
+        Some(Blast::Radius(meters)) => rest.push(format!("Blast {meters} m radius")),
         None => {}
     }
     if !weapon.modes.is_empty() {
         let modes: Vec<_> = weapon.modes.iter().map(|m| m.name()).collect();
-        parts.push(modes.join("/"));
+        rest.push(modes.join("/"));
     }
     let [plain, full] = weapon.recoil;
     if full > 0 {
-        parts.push(format!("RC {}", bracketed(plain, full)));
+        rest.push(format!("RC {}", bracketed(plain, full)));
     }
     if !weapon.ammo.is_empty() {
         let ammo = weapon.ammo.iter();
         let ammo = ammo.map(|m| format!("{} {}", m.rounds, m.feed.name()));
-        parts.push(ammo.collect::<Vec<_>>().join(" or "));
+        rest.push(ammo.collect::<Vec<_>>().join(" or "));
     }
-    let values = parts.join(" · ");
-    match &weapon.usage {
-        Some(id) => format!("{}: {values}", display_name(rules, "gear-features", id)),
-        None => values,
-    }
+    let usage = weapon.usage.iter();
+    let usage = usage.map(|id| display_name(rules, "gear-features", id));
+    let values = [parts, rest].into_iter().filter(|p| !p.is_empty());
+    usage.chain(values.map(|p| p.join(" · "))).collect()
 }
 
 /// "5 (7)": the value with everything in use in brackets, as the books print it.
@@ -121,48 +122,59 @@ mod tests {
         let texts = |id: &str| weapon_texts(&rules, &pick(id));
         assert_eq!(
             texts("ares-predator-v"),
-            ["Pistols · Accuracy 5 (7) · DV 8P · AP -1 · SA · 15 (c)"]
+            [["Pistols · Accuracy 5 (7) · DV 8P · AP -1", "SA · 15 (c)"]]
         );
         assert_eq!(
             texts("ares-alpha"),
             [
-                "Automatics · Accuracy 5 (7) · DV 11P · AP -2 · SA/BF/FA · RC 2 · 42 (c)",
-                "Grenade launcher: Heavy Weapons · Accuracy 4 (6) · DV as loaded · SS · 6 (c)"
+                vec![
+                    "Automatics · Accuracy 5 (7) · DV 11P · AP -2",
+                    "SA/BF/FA · RC 2 · 42 (c)"
+                ],
+                vec![
+                    "Grenade launcher",
+                    "Heavy Weapons · Accuracy 4 (6) · DV as loaded",
+                    "SS · 6 (c)"
+                ]
             ]
         );
         assert_eq!(
             texts("katana"),
-            ["Blades · Accuracy 7 · Reach 1 · DV STR + 3P · AP -3"]
+            [["Blades · Accuracy 7 · DV STR + 3P · AP -3", "Reach 1"]]
         );
         assert_eq!(
             texts("ingram-valiant"),
-            [
-                "Heavy Weapons · Accuracy 5 (6) · DV 9P · AP -2 · BF/FA · RC 2 (3) · 50 (c) or 100 (belt)"
-            ]
+            [[
+                "Heavy Weapons · Accuracy 5 (6) · DV 9P · AP -2",
+                "BF/FA · RC 2 (3) · 50 (c) or 100 (belt)"
+            ]]
         );
         assert_eq!(
             texts("fragmentation-grenade"),
-            ["Throwing Weapons · Accuracy Physical limit · DV 18P(f) · AP +5 · Blast -1/m"]
+            [[
+                "Throwing Weapons · Accuracy Physical limit · DV 18P(f) · AP +5",
+                "Blast -1/m"
+            ]]
         );
         assert_eq!(
             texts("stick-n-shock"),
-            ["DV -2S(e) · AP -5 in place of the weapon's"]
+            [["DV -2S(e) · AP -5 in place of the weapon's"]]
         );
-        assert_eq!(texts("gel-rounds"), ["DV +0S · AP +1"]);
-        assert_eq!(texts("smartgun-system-external"), ["Accuracy +2"]);
+        assert_eq!(texts("gel-rounds"), [["DV +0S · AP +1"]]);
+        assert_eq!(texts("smartgun-system-external"), [["Accuracy +2"]]);
         assert!(texts("regular-ammo").is_empty() && texts("goggles").is_empty());
         // Rating / 4, rounded up.
         let mut bow = pick("bow");
         bow.rating = Some(5);
         assert_eq!(
             weapon_texts(&rules, &bow),
-            ["Archery · Accuracy 6 · DV 7P · AP -2"]
+            [["Archery · Accuracy 6 · DV 7P · AP -2"]]
         );
         // A sight bought for it counts like a built-in one, and smartgun and laser never add up.
         let mut ak = pick("ak-97");
         ak.with.push(pick("laser-sight"));
-        assert!(weapon_texts(&rules, &ak)[0].contains("Accuracy 5 (6)"));
+        assert!(weapon_texts(&rules, &ak)[0][0].contains("Accuracy 5 (6)"));
         ak.with.push(pick("smartgun-system-internal"));
-        assert!(weapon_texts(&rules, &ak)[0].contains("Accuracy 5 (7)"));
+        assert!(weapon_texts(&rules, &ak)[0][0].contains("Accuracy 5 (7)"));
     }
 }

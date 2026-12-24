@@ -341,8 +341,10 @@ fn rows(
     let mut rows = vec![row(rules, character, columns, pick, &place, cx).pl(indent(depth - 1))];
     let limb = limb_row(rules, character, pick, &place, cx);
     rows.extend(limb.map(|r| r.pl(indent(depth))));
-    let values = weapon_rows(rules, pick, cx);
+    // The list is wide enough for all values on one line.
+    let values = weapon_texts(rules, pick).into_iter();
     let below = values
+        .map(|lines| note_row(lines.join(" · "), cx))
         .chain(effects_rows(rules, pick, cx))
         .chain(included_rows(rules, pick, cx));
     rows.extend(below.map(|r| r.pl(indent(depth))));
@@ -704,9 +706,19 @@ fn grades(rules: &Rules, character: &Character, pick: &GearPick) -> Vec<(String,
     grades.to_vec()
 }
 
+/// The values of a weapon for the narrow details pane: they wrap between two values,
+/// never inside one.
 fn weapon_rows(rules: &Rules, pick: &GearPick, cx: &App) -> impl Iterator<Item = Div> {
     let texts = weapon_texts(rules, pick).into_iter();
-    texts.map(|text| note_row(text, cx))
+    texts.map(|lines| {
+        let lines = lines.into_iter().map(|line| {
+            let values = line.split_inclusive(" ·");
+            let values = values.map(|v| note(v.trim_start().to_string(), cx));
+            div().h_flex().flex_wrap().gap_x_1().children(values)
+        });
+        let lines = div().v_flex().flex_1().min_w_0().children(lines);
+        ruled_row(cx).py_2().child(lines)
+    })
 }
 
 /// "+2 limit Noticing by sight": what the item does at its Rating, and what does not work
