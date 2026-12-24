@@ -2840,7 +2840,7 @@ legality = "restricted"
 [[gear]]
 id = "alchemical-focus"
 category = "foci"
-ratings = [1, 12]
+ratings = [1, 255]
 bonding = 3
 effects = [{ dice = { pool = { skill = "alchemy" }, by = { per-level = 1 } } }]
 cost = { per-rating = 5000 }
@@ -2850,7 +2850,7 @@ legality = "restricted"
 [[gear]]
 id = "disenchanting-focus"
 category = "foci"
-ratings = [1, 12]
+ratings = [1, 255]
 bonding = 3
 effects = [{ dice = { pool = { skill = "disenchanting" }, by = { per-level = 1 }, when = "touching-the-artifact" } }]
 cost = { per-rating = 5000 }
@@ -2860,7 +2860,7 @@ legality = "restricted"
 [[gear]]
 id = "centering-focus"
 category = "foci"
-ratings = [1, 12]
+ratings = [1, 255]
 bonding = 3
 features = ["adds-to-centering"]
 cost = { per-rating = 9000 }
@@ -2870,7 +2870,7 @@ legality = "restricted"
 [[gear]]
 id = "flexible-signature-focus"
 category = "foci"
-ratings = [1, 12]
+ratings = [1, 255]
 bonding = 3
 features = ["adds-to-flexible-signature"]
 cost = { per-rating = 9000 }
@@ -2880,7 +2880,7 @@ legality = "restricted"
 [[gear]]
 id = "masking-focus"
 category = "foci"
-ratings = [1, 12]
+ratings = [1, 255]
 bonding = 3
 features = ["adds-to-masking"]
 cost = { per-rating = 9000 }
@@ -2890,7 +2890,7 @@ legality = "restricted"
 [[gear]]
 id = "spell-shaping-focus"
 category = "foci"
-ratings = [1, 12]
+ratings = [1, 255]
 bonding = 3
 features = ["adds-to-spell-shaping"]
 cost = { per-rating = 9000 }
@@ -2900,7 +2900,7 @@ legality = "restricted"
 [[gear]]
 id = "power-focus"
 category = "foci"
-ratings = [1, 12]
+ratings = [1, 255]
 bonding = 6
 effects = [{ dice = { pool = { attribute = "magic" }, by = { per-level = 1 } } }]
 cost = { per-rating = 18000 }
@@ -2910,7 +2910,7 @@ legality = "restricted"
 [[gear]]
 id = "counterspelling-focus"
 category = "foci"
-ratings = [1, 12]
+ratings = [1, 255]
 bonding = 2
 choice = "spell-category"
 effects = [{ dice = { pool = { chosen-spells = "counterspelling" }, by = { per-level = 1 } } }, { dice = { by = { per-level = 1 }, when = "resisting-spells-of-the-focus" } }]
@@ -2921,7 +2921,7 @@ legality = "restricted"
 [[gear]]
 id = "ritual-spellcasting-focus"
 category = "foci"
-ratings = [1, 12]
+ratings = [1, 255]
 bonding = 2
 choice = "spell-category"
 effects = [{ dice = { pool = { chosen-spells = "ritual-spellcasting" }, by = { per-level = 1 } } }, { dice = { pool = { skill = "ritual-spellcasting" }, by = { per-level = 1 }, when = "rituals-without-a-spell" } }]
@@ -2932,7 +2932,7 @@ legality = "restricted"
 [[gear]]
 id = "spellcasting-focus"
 category = "foci"
-ratings = [1, 12]
+ratings = [1, 255]
 bonding = 2
 choice = "spell-category"
 effects = [{ dice = { pool = { chosen-spells = "spellcasting" }, by = { per-level = 1 } } }]
@@ -2943,7 +2943,7 @@ legality = "restricted"
 [[gear]]
 id = "sustaining-focus"
 category = "foci"
-ratings = [1, 12]
+ratings = [1, 255]
 bonding = 2
 choice = "spell-category"
 features = ["no-sustaining-penalty"]
@@ -2954,7 +2954,7 @@ legality = "restricted"
 [[gear]]
 id = "banishing-focus"
 category = "foci"
-ratings = [1, 12]
+ratings = [1, 255]
 bonding = 2
 choice = "spirit"
 effects = [{ dice = { pool = { spirit = { skill = "banishing", type = "chosen" } }, by = { per-level = 1 } } }]
@@ -2965,7 +2965,7 @@ legality = "restricted"
 [[gear]]
 id = "binding-focus"
 category = "foci"
-ratings = [1, 12]
+ratings = [1, 255]
 bonding = 2
 choice = "spirit"
 effects = [{ dice = { pool = { spirit = { skill = "binding", type = "chosen" } }, by = { per-level = 1 } } }]
@@ -2976,7 +2976,7 @@ legality = "restricted"
 [[gear]]
 id = "summoning-focus"
 category = "foci"
-ratings = [1, 12]
+ratings = [1, 255]
 bonding = 2
 choice = "spirit"
 effects = [{ dice = { pool = { spirit = { skill = "summoning", type = "chosen" } }, by = { per-level = 1 } } }]
@@ -2987,7 +2987,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon-focus"
 category = "foci"
-ratings = [1, 12]
+ratings = [1, 255]
 bonding = 3
 fits = { kind = "weapon-focus" }
 features = ["focus-melee-dice"]
@@ -2999,7 +2999,7 @@ legality = "restricted"
 [[gear]]
 id = "enchanting-focus-formula"
 category = "magical-goods"
-ratings = [1, 12]
+ratings = [1, 255]
 cost = { per-rating = 1250 }
 avail = { per-rating = 3 }
 legality = "restricted"
@@ -3007,7 +3007,7 @@ legality = "restricted"
 [[gear]]
 id = "metamagic-focus-formula"
 category = "magical-goods"
-ratings = [1, 12]
+ratings = [1, 255]
 cost = { per-rating = 2250 }
 avail = { per-rating = 3 }
 legality = "restricted"
@@ -3015,7 +3015,7 @@ legality = "restricted"
 [[gear]]
 id = "power-focus-formula"
 category = "magical-goods"
-ratings = [1, 12]
+ratings = [1, 255]
 cost = { per-rating = 4500 }
 avail = { per-rating = 4 }
 legality = "restricted"
@@ -3023,7 +3023,7 @@ legality = "restricted"
 [[gear]]
 id = "qi-focus-formula"
 category = "magical-goods"
-ratings = [1, 12]
+ratings = [1, 255]
 cost = { per-rating = 750 }
 avail = { per-rating = 3 }
 legality = "restricted"
@@ -3031,7 +3031,7 @@ legality = "restricted"
 [[gear]]
 id = "spell-focus-formula"
 category = "magical-goods"
-ratings = [1, 12]
+ratings = [1, 255]
 cost = { per-rating = 1000 }
 avail = { per-rating = 3 }
 legality = "restricted"
@@ -3039,7 +3039,7 @@ legality = "restricted"
 [[gear]]
 id = "spirit-focus-formula"
 category = "magical-goods"
-ratings = [1, 12]
+ratings = [1, 255]
 cost = { per-rating = 1000 }
 avail = { per-rating = 3 }
 legality = "restricted"
@@ -3047,7 +3047,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon-focus-formula"
 category = "magical-goods"
-ratings = [1, 12]
+ratings = [1, 255]
 cost = { per-rating = 1750 }
 avail = { per-rating = 4 }
 legality = "restricted"
@@ -3055,7 +3055,7 @@ legality = "restricted"
 [[gear]]
 id = "combat-spell-formula"
 category = "magical-goods"
-choice = "detail"
+choice = { spell = "combat" }
 cost = 2000
 avail = 8
 legality = "restricted"
@@ -3063,7 +3063,7 @@ legality = "restricted"
 [[gear]]
 id = "detection-spell-formula"
 category = "magical-goods"
-choice = "detail"
+choice = { spell = "detection" }
 cost = 500
 avail = 4
 legality = "restricted"
@@ -3071,7 +3071,7 @@ legality = "restricted"
 [[gear]]
 id = "health-spell-formula"
 category = "magical-goods"
-choice = "detail"
+choice = { spell = "health" }
 cost = 500
 avail = 4
 legality = "restricted"
@@ -3079,7 +3079,7 @@ legality = "restricted"
 [[gear]]
 id = "illusion-spell-formula"
 category = "magical-goods"
-choice = "detail"
+choice = { spell = "illusion" }
 cost = 1000
 avail = 8
 legality = "restricted"
@@ -3087,7 +3087,7 @@ legality = "restricted"
 [[gear]]
 id = "manipulation-spell-formula"
 category = "magical-goods"
-choice = "detail"
+choice = { spell = "manipulation" }
 cost = 1500
 avail = 8
 legality = "restricted"
@@ -3095,7 +3095,7 @@ legality = "restricted"
 [[gear]]
 id = "magical-lodge-materials"
 category = "magical-goods"
-ratings = [1, 12]
+ratings = [1, 255]
 cost = { per-rating = 500 }
 avail = { per-rating = 2 }
 

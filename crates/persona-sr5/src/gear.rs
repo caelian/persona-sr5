@@ -135,10 +135,15 @@ pub(super) fn gear(
     let left = nuyen_left(rules, character);
     let (number, about) = left_of(left, nuyen(budget), |n| nuyen(n as u32));
     let gauge = gauge("Nuyen", number, about, spent.into(), budget.into(), cx);
+    let weapon_foci = character.gear.iter().any(|p| {
+        let mut parts = p.with.iter().filter_map(|part| part.gear(rules));
+        parts.any(Gear::is_focus)
+    });
     let second = match area {
         GearArea::Augmentations => Some(essence_gauge(rules, character, cx)),
         GearArea::Software => skillsoft_gauge(rules, character, cx),
         GearArea::Magical => foci_gauge(rules, character, cx),
+        GearArea::Weapons if weapon_foci => foci_gauge(rules, character, cx),
         _ => None,
     };
     let cost_in = |area| {
@@ -174,6 +179,7 @@ pub(super) fn gear(
     let about = match area {
         GearArea::Armor => worn_note(rules, character),
         GearArea::Magical => foci_note(rules, character),
+        GearArea::Weapons if weapon_foci => foci_note(rules, character),
         _ => String::new(),
     };
     let head = list_head(format!("{area:?}"), about, add.into_iter().collect(), cx);
@@ -585,7 +591,7 @@ fn row(
         let place = at();
         let set = move |c: &mut Character, text| edit_at(c, &place, |p| p.detail = Some(text));
         let button = format!("{id}-detail");
-        choices = choices.child(match suggestions(rules, &pick.id, set.clone()) {
+        choices = choices.child(match suggestions(rules, character, &pick.id, set.clone()) {
             Some(items) => menu(button, detail.clone(), items, cx),
             None => {
                 let rename = ask_detail(rules, &pick.id, set);
@@ -724,7 +730,8 @@ fn row(
             if own != "Rating" {
                 title = title.child(note(own.into(), cx));
             }
-            steps = steps.child(stepper(format!("{id}-rating"), rating, min..=max, cx, set));
+            let range = near(rating, [min, max]);
+            steps = steps.child(stepper(format!("{id}-rating"), rating, range, cx, set));
         }
         row = row.child(title).child(steps);
     }
@@ -733,7 +740,7 @@ fn row(
         if gear.is_none_or(|g| counted(g, host)) && shows_quantity(gear, pick) {
             let place = at();
             let set = move |_: &Rules, c: &mut Character, n| edit_at(c, &place, |p| p.quantity = n);
-            let range = quantity_range(pick.quantity);
+            let range = near(pick.quantity, [1, u8::MAX]);
             steps = steps.child(stepper(
                 format!("{id}-quantity"),
                 pick.quantity,
@@ -851,10 +858,10 @@ fn counted(gear: &Gear, host: Option<&GearPick>) -> bool {
     host.is_none() || gear.is_reload()
 }
 
-/// Narrow, to keep the stepper to two buttons.
-fn quantity_range(quantity: u8) -> std::ops::RangeInclusive<u8> {
-    let max = quantity.saturating_add(1);
-    max.saturating_sub(25).max(1)..=max
+/// The part of `min` to `max` around the `value`, to keep its stepper to two buttons.
+fn near(value: u8, [min, max]: [u8; 2]) -> std::ops::RangeInclusive<u8> {
+    let max = value.saturating_add(1).min(max);
+    max.saturating_sub(25).max(min)..=max
 }
 
 fn grip_title(grip: Grip) -> &'static str {
@@ -1329,7 +1336,7 @@ fn draft_choices(
         let steps = steps(
             "draft-rating".into(),
             rating,
-            min..=max,
+            near(rating, [min, max]),
             cx,
             |this, cx, n| edit_draft(this, cx, |p| p.rating = Some(n)),
         );
@@ -1425,7 +1432,7 @@ fn draft_choices(
     if let Some(label) = typed {
         lines.push(text_line(label, text, cx));
     }
-    let usual = usual_names(rules, gear);
+    let usual = usual_names(rules, character, gear);
     if !usual.is_empty() {
         let items = usual.into_iter().map(|name| {
             let (text, typed) = (text.clone(), name.clone());
@@ -1435,10 +1442,14 @@ fn draft_choices(
             (name, set)
         });
         let usual = menu("draft-usual", "Choose…".into(), items.collect(), cx);
-        lines.push(line("Usual names".into(), usual, false, cx));
+        let title = match gear.choice {
+            Some(GearChoice::Spell(_)) => "Spells",
+            _ => "Usual names",
+        };
+        lines.push(line(title.into(), usual, false, cx));
     }
     if counted(gear, host) && !bought_singly(gear) {
-        let range = quantity_range(pick.quantity);
+        let range = near(pick.quantity, [1, u8::MAX]);
         let steps = steps(
             "draft-quantity".into(),
             pick.quantity,
@@ -1479,34 +1490,43 @@ fn ask_detail(
     ask_action(title, move |_, c, text| set(c, text))
 }
 
-fn usual_names(rules: &Rules, gear: &Gear) -> Vec<String> {
-    let languages = match gear.choice {
-        Some(GearChoice::Knowledge) => Some(false),
-        Some(GearChoice::Language) => Some(true),
-        _ => None,
-    };
-    if let Some(languages) = languages {
+fn usual_names(rules: &Rules, character: &Character, gear: &Gear) -> Vec<String> {
+    let skills = |languages: bool| {
         let listed = rules.knowledge_skills.iter();
         let listed = listed.filter(|k| (k.kind == KnowledgeKind::Language) == languages);
         let names = listed.map(|k| display_name(rules, "knowledge-skills", &k.id));
-        let mut names: Vec<_> = names.collect();
-        names.sort_by_cached_key(|name| name.to_lowercase());
-        return names;
-    }
-    let text = rules.text("en", "gear", &gear.id);
-    let names = gear.suggestions.iter();
-    let names = names.filter_map(|s| text?.choices.get(s).cloned());
-    names.collect()
+        names.collect()
+    };
+    let mut names: Vec<_> = match gear.choice {
+        Some(GearChoice::Knowledge) => skills(false),
+        Some(GearChoice::Language) => skills(true),
+        Some(GearChoice::Spell(category)) => {
+            let spells = rules.spells.iter().filter(|s| s.category == category);
+            let spells = spells.filter(|s| allowed(rules, character, "spells", &s.id));
+            spells
+                .map(|s| display_name(rules, "spells", &s.id))
+                .collect()
+        }
+        _ => {
+            let text = rules.text("en", "gear", &gear.id);
+            let names = gear.suggestions.iter();
+            let names = names.filter_map(|s| text?.choices.get(s).cloned());
+            return names.collect();
+        }
+    };
+    names.sort_by_cached_key(|name| name.to_lowercase());
+    names
 }
 
 /// The usual details to choose from and a prompt for any other; `None` without any.
 fn suggestions(
     rules: &Rules,
+    character: &Character,
     id: &str,
     set: impl Fn(&mut Character, String) + Clone + 'static,
 ) -> Option<Vec<(String, MenuAction)>> {
     let gear = rules.gear.iter().find(|g| g.id == id)?;
-    let mut items: Vec<_> = usual_names(rules, gear)
+    let mut items: Vec<_> = usual_names(rules, character, gear)
         .iter()
         .map(|name| {
             let (set, text) = (set.clone(), name.clone());
@@ -1742,9 +1762,9 @@ mod tests {
 
     #[test]
     fn usual_details_are_listed_with_custom() {
-        let (rules, _) = rules_and_human();
+        let (rules, human) = rules_and_human();
         let labels = |id| {
-            let items = suggestions(&rules, id, |_, _| {})?;
+            let items = suggestions(&rules, &human, id, |_, _| {})?;
             Some(
                 items
                     .into_iter()
@@ -1760,6 +1780,9 @@ mod tests {
         let has = |id, name: &str| labels(id).unwrap().iter().any(|l| l == name);
         assert!(has("knowsoft", "Magical Theory") && !has("knowsoft", "Sperethiel"));
         assert!(has("linguasoft", "Sperethiel") && !has("linguasoft", "Magical Theory"));
+        // Formulas offer the spells of their category.
+        assert!(has("combat-spell-formula", "Manabolt"));
+        assert!(!has("combat-spell-formula", "Heal") && has("health-spell-formula", "Heal"));
     }
 
     #[test]

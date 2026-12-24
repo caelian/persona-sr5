@@ -982,8 +982,8 @@ for id, en, de, essence, avail, legality, cost, extra in [
     implant(id, en, de, (460, 466), "cultured-bioware", essence, cost, avail, legality, extra)
 
 # Core p.318-320, p.461 / GRW p.317-319, p.467 with its errata. The Rating is the Force.
-# shortcut: the books name no highest Force; raise it once a character needs more than 12.
-FORCE = "ratings = [1, 12]"
+# The books name no highest Force, so it is the most a Rating can hold; creation has its own limits.
+FORCE = "ratings = [1, 255]"
 # Kind: ((en, de), avail, cost, Karma to bond), all times Force.
 FOCI = {
     "enchanting": (("Enchanting", "Verzauberungsfokus"), 3, 5000, 3),
@@ -1037,7 +1037,7 @@ for en, de, avail, cost in [
     ("Manipulation", "Manipulationszauber", 8, 1500),
 ]:
     g(f"{en.lower()}-spell-formula", (f"{en} spell formula", 461), (f"Zauberformel, {de}", 467), "magical-goods",
-      cost, avail, R, extra=['choice = "detail"'])
+      cost, avail, R, extra=[f'choice = {{ spell = "{en.lower()}" }}'])
 g("magical-lodge-materials", ("Magical lodge materials", 461), ("Materialien für Magische Refugien", 467),
   "magical-goods", per(500), per(2), extra=[FORCE])
 g("reagents", ("Reagents, per dram", 461), ("Reagenzien, pro Dram", 467), "magical-goods", 20)

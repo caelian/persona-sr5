@@ -1,6 +1,6 @@
 use super::{
     Attribute, AttributeKind, AttributeRef, Effect, LimitRef, PoolTarget, Skill, SkillCategory,
-    Stat, chooses_skill, chooses_spirit,
+    SpellCategory, Stat, chooses_skill, chooses_spirit,
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -865,6 +865,8 @@ pub enum GearChoice {
     Knowledge,
     /// The same for a language.
     Language,
+    /// The same for a spell of the category.
+    Spell(SpellCategory),
     /// The spells a focus is made for.
     SpellCategory,
     /// The type of spirit a focus is made for.
