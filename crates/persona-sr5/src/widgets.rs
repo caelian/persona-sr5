@@ -236,8 +236,8 @@ pub(super) fn list_head(
         .border_b_1()
         .border_color(cx.theme().border)
         .child(heading(title, cx).flex_none().text_base())
-        .child(note(about, cx))
-        .child(div().flex_1())
+        // A long note wraps instead of pushing the buttons out.
+        .child(note(about, cx).flex_1().min_w_0())
         .children(add)
 }
 
