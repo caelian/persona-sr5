@@ -53,6 +53,9 @@ pub fn gear_label(rules: &Rules, pick: &GearPick) -> String {
         // A specific skill's detail has its own button.
         label += &format!(" ({})", display_name(rules, "skills", skill));
     }
+    if let Some(class) = pick.class {
+        label += &format!(" ({})", class.title());
+    }
     if let Some(side) = pick.side {
         label += &format!(" ({})", side.name());
     }

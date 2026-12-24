@@ -360,3 +360,81 @@ fn worn_armor_and_what_it_protects_from() {
     ];
     assert_eq!(against(Test::ToxinResistance, &suits), toxins);
 }
+
+#[test]
+fn weapons_cost_more_with_a_smartgun_system() {
+    let rules = rules();
+    let of = |gear: &str| cost_and_availability(&rules, gear);
+    let internal = "[[gear.with]]\nid = \"smartgun-system-internal\"";
+    let restricted = Some(Legality::Restricted);
+    // The weapon's price once more, and its availability +2R.
+    let taser = format!("[[gear]]\nid = \"yamaha-pulsar\"\n{internal}");
+    assert_eq!(of(&taser), (360, 2, restricted));
+    let ak = format!(
+        "[[gear]]\nid = \"ak-97\"\nquantity = 2\n{internal}\n\
+         [[gear.with]]\nid = \"spare-clip\"\nquantity = 3"
+    );
+    assert_eq!(of(&ak), (3830, 6, restricted));
+}
+
+#[test]
+fn accessories_need_a_mount_each() {
+    let rules = rules();
+    let problems = |weapon: &str, parts: &[&str]| {
+        let parts = parts.iter();
+        let parts = parts.map(|id| format!("[[gear.with]]\nid = \"{id}\"\n"));
+        let gear = format!("[[gear]]\nid = \"{weapon}\"\n{}", parts.collect::<String>());
+        kyra(&gear).check(&rules)
+    };
+    let none = Vec::<String>::new();
+    // The laser sight makes room on top by going below, in any order.
+    assert_eq!(problems("ak-97", &["laser-sight", "imaging-scope"]), none);
+    assert_eq!(problems("ak-97", &["imaging-scope", "laser-sight"]), none);
+    let full = |weapon| vec![format!("gear `{weapon}`: more accessories than mounts")];
+    let three = ["laser-sight", "imaging-scope", "bipod"];
+    assert_eq!(problems("ak-97", &three), full("ak-97"));
+    let two = ["laser-sight", "imaging-scope"];
+    assert_eq!(problems("colt-america-l36", &two), full("colt-america-l36"));
+    // What is built in uses none (Core p.417, GRW p.419).
+    assert_eq!(problems("browning-ultra-power", &["imaging-scope"]), none);
+    for (weapon, part) in [
+        ("streetline-special", "laser-sight"),
+        ("yamaha-pulsar", "gas-vent-system"),
+        ("ruger-super-warhawk", "silencer"),
+        ("defiance-t-250", "silencer"),
+        ("remington-950", "bipod"),
+        ("bow", "laser-sight"),
+        ("ares-predator-v", "light-fire-silencer"),
+    ] {
+        let misfit = format!("gear `{part}`: does not go into `{weapon}`");
+        assert!(problems(weapon, &[part]).contains(&misfit), "{weapon}");
+    }
+}
+
+#[test]
+fn ammunition_is_for_a_class_of_weapons() {
+    let rules = rules();
+    let problem = |gear: &str| kyra(&format!("[[gear]]\n{gear}")).check(&rules);
+    assert!(problem("id = \"apds\"\nclass = \"assault-rifles\"").is_empty());
+    assert_eq!(problem("id = \"apds\""), ["gear `apds`: needs a class"]);
+    assert_eq!(
+        problem("id = \"tracer-rounds\"\nclass = \"shotguns\""),
+        ["gear `tracer-rounds`: not made for shotguns"]
+    );
+    assert_eq!(
+        problem("id = \"taser-darts\"\nclass = \"tasers\""),
+        ["gear `taser-darts`: takes no class"]
+    );
+}
+
+#[test]
+fn ratings_above_six_are_beyond_creation() {
+    let rules = rules();
+    let excess = |rating| {
+        let bow = format!("[[gear]]\nid = \"bow\"\nrating = {rating}");
+        let c = kyra(&bow);
+        c.gear_excess(&rules, &c.gear[0])
+    };
+    assert_eq!(excess(6), None);
+    assert_eq!(excess(7).unwrap(), "Rating 7, at most 6");
+}

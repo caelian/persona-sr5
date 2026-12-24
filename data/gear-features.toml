@@ -64,9 +64,6 @@ id = "ear-bud"
 id = "hard-to-spot"
 
 [[gear-feature]]
-id = "concealable-holster"
-
-[[gear-feature]]
 id = "ruthenium-coating"
 
 [[gear-feature]]
@@ -101,6 +98,120 @@ id = "longer-jumps"
 
 [[gear-feature]]
 id = "spare-parts"
+
+[[gear-feature]]
+id = "grenade-launcher"
+
+[[gear-feature]]
+id = "melee-contacts"
+
+[[gear-feature]]
+id = "heavy-pistol-ammo"
+
+[[gear-feature]]
+id = "short-barreled"
+
+[[gear-feature]]
+id = "folding-stock"
+
+[[gear-feature]]
+id = "detachable-stock"
+
+[[gear-feature]]
+id = "retractable-stock"
+
+[[gear-feature]]
+id = "fixed-stock"
+
+[[gear-feature]]
+id = "flashlight"
+
+[[gear-feature]]
+id = "detachable-tripod"
+
+[[gear-feature]]
+id = "survival-tools"
+
+[[gear-feature]]
+id = "flechettes-only"
+
+[[gear-feature]]
+id = "hard-to-detect"
+
+[[gear-feature]]
+id = "both-barrels"
+
+[[gear-feature]]
+id = "sensitive-rifle"
+
+[[gear-feature]]
+id = "troll-modification"
+
+[[gear-feature]]
+id = "ten-charges"
+
+[[gear-feature]]
+id = "pain-beam"
+
+[[gear-feature]]
+id = "strobe"
+
+[[gear-feature]]
+id = "smoke-screen"
+
+[[gear-feature]]
+id = "thermal-smoke-screen"
+
+[[gear-feature]]
+id = "gas-cloud"
+
+[[gear-feature]]
+id = "armor-piercing-vehicles"
+
+[[gear-feature]]
+id = "explosive-damage"
+
+[[gear-feature]]
+id = "less-scatter"
+
+[[gear-feature]]
+id = "around-corners"
+
+[[gear-feature]]
+id = "quieter"
+
+[[gear-feature]]
+id = "much-quieter"
+
+[[gear-feature]]
+id = "fast-reload"
+
+[[gear-feature]]
+id = "easier-quick-draw"
+
+[[gear-feature]]
+id = "arm-slide"
+
+[[gear-feature]]
+id = "better-concealed"
+
+[[gear-feature]]
+id = "robotic-tripod"
+
+[[gear-feature]]
+id = "steadies-movement"
+
+[[gear-feature]]
+id = "rounds-dose"
+
+[[gear-feature]]
+id = "misfires"
+
+[[gear-feature]]
+id = "knocks-down"
+
+[[gear-feature]]
+id = "tracer-aim"
 
 [[gear-feature]]
 id = "wifi-quick-settings"
@@ -170,3 +281,57 @@ id = "wifi-air-tank"
 
 [[gear-feature]]
 id = "wifi-quick-draw"
+
+[[gear-feature]]
+id = "wifi-local-maps"
+
+[[gear-feature]]
+id = "wifi-safe-whip"
+
+[[gear-feature]]
+id = "wifi-throwing"
+
+[[gear-feature]]
+id = "wifi-firearm"
+
+[[gear-feature]]
+id = "wifi-target-health"
+
+[[gear-feature]]
+id = "wifi-color"
+
+[[gear-feature]]
+id = "wifi-dart-report"
+
+[[gear-feature]]
+id = "wifi-detonation"
+
+[[gear-feature]]
+id = "wifi-required"
+
+[[gear-feature]]
+id = "wifi-quick-folding"
+
+[[gear-feature]]
+id = "wifi-tripod"
+
+[[gear-feature]]
+id = "wifi-quick-release"
+
+[[gear-feature]]
+id = "wifi-laser"
+
+[[gear-feature]]
+id = "wifi-smartgun"
+
+[[gear-feature]]
+id = "wifi-concealment"
+
+[[gear-feature]]
+id = "wifi-remote-fire"
+
+[[gear-feature]]
+id = "wifi-spares-friends"
+
+[[gear-feature]]
+id = "wifi-detonator"

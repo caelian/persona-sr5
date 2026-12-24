@@ -502,7 +502,16 @@ impl Rules {
             for effects in [&item.effects, &item.wifi_effects] {
                 effect_problems(effects, false, 0, None, true, &index, &mut problems);
             }
-            for id in item.features.iter().chain(&item.wifi_features) {
+            for skill in item.weapons.iter().map(|w| &w.skill) {
+                require(&index, "skills", skill, &mut problems);
+            }
+            let usages = item.weapons.iter().filter_map(|w| w.usage.as_ref());
+            for id in item
+                .features
+                .iter()
+                .chain(&item.wifi_features)
+                .chain(usages)
+            {
                 require(&index, "gear-features", id, &mut problems);
             }
             report(errors, "gear.toml", &item.id, problems);

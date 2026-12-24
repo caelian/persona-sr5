@@ -2,49 +2,23 @@ use super::*;
 
 use persona_sr5_core::edit::gear::*;
 
-const CATEGORIES: [(GearCategory, &str); 25] = [
-    (GearCategory::Clothing, "Clothing"),
-    (GearCategory::Armor, "Armor"),
-    (GearCategory::HelmetsAndShields, "Helmets and shields"),
-    (GearCategory::ProtectiveGear, "Protective gear"),
-    (GearCategory::Commlinks, "Commlinks"),
-    (GearCategory::Cyberdecks, "Cyberdecks"),
-    (GearCategory::RiggerConsoles, "Rigger consoles"),
-    (GearCategory::Accessories, "Accessories"),
-    (GearCategory::RfidTags, "RFID tags"),
-    (GearCategory::Communications, "Communications"),
-    (GearCategory::Optics, "Optics"),
-    (GearCategory::Audio, "Audio"),
-    (GearCategory::Sensors, "Sensors"),
-    (GearCategory::Programs, "Programs"),
-    (GearCategory::Software, "Software"),
-    (GearCategory::Skillsofts, "Skillsofts"),
-    (GearCategory::Identification, "Identification"),
-    (GearCategory::Tools, "Tools"),
-    (GearCategory::Headware, "Headware"),
-    (GearCategory::Eyeware, "Eyeware"),
-    (GearCategory::Earware, "Earware"),
-    (GearCategory::Bodyware, "Bodyware"),
-    (GearCategory::Cyberlimbs, "Cyberlimbs"),
-    (GearCategory::Bioware, "Bioware"),
-    (GearCategory::CulturedBioware, "Cultured bioware"),
-];
-
 /// A view of the Gear tab with a list and an Add button of its own.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub(super) enum GearArea {
     #[default]
     Electronics,
     Software,
+    Weapons,
     Armor,
     Augmentations,
     General,
 }
 
 impl GearArea {
-    const ALL: [GearArea; 5] = [
+    const ALL: [GearArea; 6] = [
         GearArea::Electronics,
         GearArea::Software,
+        GearArea::Weapons,
         GearArea::Armor,
         GearArea::Augmentations,
         GearArea::General,
@@ -52,6 +26,29 @@ impl GearArea {
 
     fn of(category: GearCategory) -> Self {
         match category {
+            GearCategory::Blades
+            | GearCategory::Clubs
+            | GearCategory::OtherMelee
+            | GearCategory::Bows
+            | GearCategory::Crossbows
+            | GearCategory::ThrowingWeapons
+            | GearCategory::Tasers
+            | GearCategory::HoldOuts
+            | GearCategory::LightPistols
+            | GearCategory::HeavyPistols
+            | GearCategory::MachinePistols
+            | GearCategory::SubmachineGuns
+            | GearCategory::AssaultRifles
+            | GearCategory::SniperRifles
+            | GearCategory::Shotguns
+            | GearCategory::SpecialWeapons
+            | GearCategory::MachineGuns
+            | GearCategory::CannonsAndLaunchers
+            | GearCategory::WeaponAccessories
+            | GearCategory::Ammunition
+            | GearCategory::Grenades
+            | GearCategory::RocketsAndMissiles
+            | GearCategory::Explosives => GearArea::Weapons,
             GearCategory::Clothing
             | GearCategory::Armor
             | GearCategory::HelmetsAndShields
@@ -134,14 +131,12 @@ pub(super) fn gear(
         let listed = listed.filter(|p| GearArea::lists(rules, p) == area);
         listed.fold(0, |cost: u32, p| cost.saturating_add(p.cost(rules)))
     };
-    let areas = GearArea::ALL.map(|area| {
-        let item = TabItem::new().label(format!("{area:?}"));
-        match cost_in(area) {
-            0 => item,
-            // Closer to its name than the tab's own padding, which ends before it.
-            cost => item.suffix(note(nuyen(cost), cx).ml(px(-6.0)).mr_3()),
-        }
-    });
+    let areas = GearArea::ALL.map(|area| TabItem::new().label(format!("{area:?}")));
+    // Below the tabs: inside them the costs push the last ones out of a narrow window.
+    let costs = GearArea::ALL.map(|area| (area, cost_in(area)));
+    let costs = costs.iter().filter(|(_, cost)| *cost > 0);
+    let costs = costs.map(|(area, cost)| format!("{area:?} {}", nuyen(*cost)));
+    let costs = costs.collect::<Vec<_>>().join(" · ");
     let current = GearArea::ALL.iter().position(|a| *a == area).unwrap_or(0);
     let switch = view_switch("gear-area", areas, current, cx, |this, i| {
         this.gear_area = GearArea::ALL[i]
@@ -151,6 +146,7 @@ pub(super) fn gear(
     let (id, add) = match area {
         GearArea::Electronics => ("gear-add-electronics", "Add electronics"),
         GearArea::Software => ("gear-add-software", "Add software"),
+        GearArea::Weapons => ("gear-add-weapons", "Add weapon"),
         GearArea::Armor => ("gear-add-armor", "Add armor"),
         GearArea::Augmentations => ("gear-add-augmentations", "Add augmentation"),
         GearArea::General => ("gear-add-general", "Add gear"),
@@ -162,7 +158,7 @@ pub(super) fn gear(
     };
     let head = list_head(format!("{area:?}"), about, add.into_iter().collect(), cx);
     let mut list = div().v_flex().child(head);
-    let titles = CATEGORIES.map(|(category, title)| (Some(category), title));
+    let titles = GearCategory::ALL.map(|c| (Some(c), c.title()));
     let columns = Columns::of(rules, character, area);
     let mut empty = true;
     for (category, title) in [(None, "Unknown")].into_iter().chain(titles) {
@@ -219,7 +215,13 @@ pub(super) fn gear(
                 .child(gauge.w(px(300.0)))
                 .children(second.map(|gauge| gauge.w(px(300.0)))),
         )
-        .child(div().h_flex().child(switch))
+        .child(
+            div()
+                .v_flex()
+                .gap_2()
+                .child(div().h_flex().child(switch))
+                .children((!costs.is_empty()).then(|| note(costs, cx))),
+        )
         .child(list)
 }
 
@@ -335,7 +337,10 @@ fn rows(
     let mut rows = vec![row(rules, character, columns, pick, &place, cx).pl(indent(depth - 1))];
     let limb = limb_row(rules, character, pick, &place, cx);
     rows.extend(limb.map(|r| r.pl(indent(depth))));
-    let below = effects_rows(rules, pick, cx).chain(included_rows(rules, pick, cx));
+    let values = weapon_rows(rules, pick, cx);
+    let below = values
+        .chain(effects_rows(rules, pick, cx))
+        .chain(included_rows(rules, pick, cx));
     rows.extend(below.map(|r| r.pl(indent(depth))));
     for part in 0..pick.with.len() {
         rows.extend(self::rows(
@@ -460,16 +465,26 @@ fn row(
             let title = pick.side.map_or("Choose…".into(), side_title);
             choices = choices.child(select(button, title, sides(), cx, set));
         }
+        if !gear.classes.is_empty() {
+            let place = at();
+            let set = move |_: &Rules, c: &mut Character, class| {
+                edit_at(c, &place, |p| p.class = Some(class))
+            };
+            let title = pick.class.map_or("Choose…", GearCategory::title);
+            let button = format!("{id}-class");
+            choices = choices.child(select(button, title.into(), classes(gear), cx, set));
+        }
         if gear.is_implant() && host.is_none() {
             choices = choices.child(grade_menu(rules, character, pick, at(), cx));
         }
         choices = choices.children(add_part(rules, character, gear, pick, host, at(), cx));
     }
-    // The side has its own button.
+    // The side and the class have their own buttons.
     let label = gear_label(
         rules,
         &GearPick {
             side: None,
+            class: None,
             ..pick.clone()
         },
     );
@@ -515,7 +530,7 @@ fn row(
     }
     if columns.quantity {
         let mut steps = cell(STEPPER).flex_none();
-        if host.is_none() && shows_quantity(gear, pick) {
+        if gear.is_none_or(|g| counted(g, host)) && shows_quantity(gear, pick) {
             let place = at();
             let set = move |_: &Rules, c: &mut Character, n| edit_at(c, &place, |p| p.quantity = n);
             let range = quantity_range(pick.quantity);
@@ -559,7 +574,7 @@ fn row(
         with: Vec::new(),
         ..pick.clone()
     };
-    let price = nuyen(alone.cost(rules));
+    let price = nuyen(alone.cost_in(rules, host));
     let mut paid = cell(PRICE).flex_none().h_flex().justify_end();
     paid = if let Some((gear, max)) = gear.and_then(|g| Some((g, g.max_cost?))) {
         let place = at();
@@ -634,6 +649,11 @@ fn rating_max(
     (min..=max).rev().find(fitting).unwrap_or(max)
 }
 
+/// Whether several are bought in one row: of parts only spare clips and the like are.
+fn counted(gear: &Gear, host: Option<&GearPick>) -> bool {
+    host.is_none() || gear.is_reload()
+}
+
 /// Narrow, to keep the stepper to two buttons.
 fn quantity_range(quantity: u8) -> std::ops::RangeInclusive<u8> {
     let max = quantity.saturating_add(1);
@@ -642,6 +662,11 @@ fn quantity_range(quantity: u8) -> std::ops::RangeInclusive<u8> {
 
 fn side_title(side: Side) -> String {
     format!("{side:?}")
+}
+
+fn classes(gear: &Gear) -> Vec<(String, GearCategory)> {
+    let classes = gear.classes.iter();
+    classes.map(|c| (c.title().to_owned(), *c)).collect()
 }
 
 fn sides() -> Vec<(String, Side)> {
@@ -673,6 +698,11 @@ fn grades(rules: &Rules, character: &Character, pick: &GearPick) -> Vec<(String,
         (format!("{grade:?}: {about} · {price}"), grade)
     });
     grades.to_vec()
+}
+
+fn weapon_rows(rules: &Rules, pick: &GearPick, cx: &App) -> impl Iterator<Item = Div> {
+    let texts = weapon_texts(rules, pick).into_iter();
+    texts.map(|text| note_row(text, cx))
 }
 
 /// "+2 limit Noticing by sight": what the item does at its Rating, and what does not work
@@ -764,7 +794,10 @@ fn included_rows(rules: &Rules, pick: &GearPick, cx: &App) -> impl Iterator<Item
         .iter()
         .map(|id| display_name(rules, "gear-features", id));
     let features = features.collect::<Vec<_>>().join(" · ");
-    let line = (!features.is_empty()).then(|| note_row(format!("Built in: {features}"), cx));
+    // Those of weapons are mostly rules, not things in them.
+    let weapon = gear.is_some_and(|g| GearArea::of(g.category) == GearArea::Weapons);
+    let title = if weapon { "" } else { "Built in: " };
+    let line = (!features.is_empty()).then(|| note_row(format!("{title}{features}"), cx));
     rows.chain(line)
 }
 
@@ -805,12 +838,12 @@ fn about(rules: &Rules, character: &Character, pick: &GearPick, part: bool) -> S
 }
 
 /// "from 2,500¥" where the price goes by rating or is up to the buyer.
-fn lowest_price(rules: &Rules, gear: &Gear, grade: Grade) -> String {
+fn lowest_price(rules: &Rules, gear: &Gear, grade: Grade, host: Option<&GearPick>) -> String {
     let open = gear.ratings.is_some() || gear.max_cost.is_some();
     let from = if open { "from " } else { "" };
     format!(
         "{from}{}",
-        nuyen(new_pick(gear).in_grade(grade).cost(rules))
+        nuyen(new_pick(gear).in_grade(grade).cost_in(rules, host))
     )
 }
 
@@ -830,14 +863,13 @@ fn offers(rules: &Rules, character: &Character, area: GearArea, left: i64) -> Ve
         .iter()
         .filter(sold)
         .map(|gear| {
-            let category = CATEGORIES.iter().find(|(c, _)| *c == gear.category);
-            let price = lowest_price(rules, gear, Grade::Standard);
+            let price = lowest_price(rules, gear, Grade::Standard, None);
             let pick = GearPick {
                 side: character.side_for(rules, gear),
                 ..new_pick(gear)
             };
             Offer {
-                group: category.map(|(_, title)| title.to_string()),
+                group: Some(gear.category.title().to_string()),
                 ..gear_offer(rules, character, pick, price, left, Vec::new())
             }
         })
@@ -856,9 +888,10 @@ fn gear_offer(
     let about = about(rules, character, &pick, !place.is_empty());
     let note = [about, price].into_iter().filter(|s| !s.is_empty());
     let (limit, _) = character.gear_limits(rules);
+    let cost = pick.cost_in(rules, pick_at(&character.gear, &place));
     Offer {
         note: note.collect::<Vec<_>>().join(" · "),
-        affordable: Some(i64::from(pick.cost(rules)) <= left),
+        affordable: Some(i64::from(cost) <= left),
         avail: Some((pick.availability(rules).number, limit)),
         ..Offer::new(
             display_name(rules, "gear", &pick.id),
@@ -875,6 +908,9 @@ fn finished(rules: &Rules, gear: &Gear, pick: &GearPick, text: &str) -> Result<G
     let text = text.trim();
     if gear.names_skill() && pick.skill.is_none() {
         return Err(not_chosen("Skill"));
+    }
+    if !gear.classes.is_empty() && pick.class.is_none() {
+        return Err(not_chosen("Weapon class"));
     }
     if pick.names_detail(rules) {
         return match text {
@@ -908,7 +944,7 @@ fn draft_details(
     let host = pick_at(&character.gear, place);
     let finished = finished(rules, gear, pick, &text.read(cx).value());
     let shown = finished.as_ref().unwrap_or(pick);
-    let cost = shown.cost(rules);
+    let cost = shown.cost_in(rules, host);
     let mut bought = character.clone();
     buy(rules, &mut bought, place, shown.clone());
     let after = nuyen_left(rules, &bought);
@@ -919,14 +955,13 @@ fn draft_details(
     });
 
     let about = about(rules, character, shown, host.is_some());
-    let category = CATEGORIES.iter().find(|(c, _)| *c == gear.category);
     let title = div()
         .font_semibold()
         .child(display_name(rules, "gear", &gear.id));
     let mut body = div()
         .v_flex()
         .child(title)
-        .children(category.map(|(_, title)| note(title.to_string(), cx)))
+        .child(note(gear.category.title().to_string(), cx))
         .children((!about.is_empty()).then(|| muted(about, cx).py_1()));
     if let Some(excess) = excess {
         let excess = format!("Beyond the creation limit: {excess}");
@@ -951,6 +986,7 @@ fn draft_details(
         body = body.child(line("Capacity needed".into(), needed, slots > room, cx));
     }
     body = body
+        .children(weapon_rows(rules, pick, cx))
         .children(effects_rows(rules, pick, cx))
         .children(included_rows(rules, pick, cx))
         .children(draft_choices(rules, character, host, gear, pick, text, cx))
@@ -1028,6 +1064,15 @@ fn draft_choices(
             lines.push(line(format!("{attribute:?}"), steps, false, cx));
         }
     }
+    if !gear.classes.is_empty() {
+        let classes = classes(gear).into_iter().map(|(label, class)| {
+            let set = draft_action(move |p| p.class = Some(class));
+            (label, set)
+        });
+        let class = pick.class.map_or("Choose…", GearCategory::title);
+        let classes = menu("draft-class", class.into(), classes.collect(), cx);
+        lines.push(line("Weapon class".into(), classes, false, cx));
+    }
     if gear.names_skill() {
         let skills = rules.skills.iter().filter(|s| gear.allows_skill(s));
         let skills = skills.filter(|s| {
@@ -1069,7 +1114,7 @@ fn draft_choices(
         let usual = menu("draft-usual", "Choose…".into(), items.collect(), cx);
         lines.push(line("Usual names".into(), usual, false, cx));
     }
-    if host.is_none() && !bought_singly(gear) {
+    if counted(gear, host) && !bought_singly(gear) {
         let range = quantity_range(pick.quantity);
         let steps = steps(
             "draft-quantity".into(),
@@ -1196,7 +1241,7 @@ fn add_part(
             let price = if shares_rating(gear) {
                 nuyen(part.cost(rules))
             } else {
-                lowest_price(rules, gear, pick.grade)
+                lowest_price(rules, gear, pick.grade, Some(pick))
             };
             let price = misfit(rules, pick, gear, part.rating).unwrap_or(price);
             gear_offer(rules, character, part, price, left, place.clone())
@@ -1240,7 +1285,7 @@ mod tests {
         let (rules, mut c) = rules_and_human();
         c.gear_karma = 1;
         let offers = GearArea::ALL.map(|area| offers(&rules, &c, area, 2000));
-        assert_eq!(offers.each_ref().map(Vec::len), [68, 34, 16, 82, 9]);
+        assert_eq!(offers.each_ref().map(Vec::len), [68, 34, 111, 16, 82, 9]);
         let offers = offers.concat();
         let offer = |label: &str| offers.iter().find(|o| o.label == label).unwrap();
         let link = offer("Renraku Sensei");

@@ -15,6 +15,9 @@ pub struct Gear {
     pub ratings: Option<[u8; 2]>,
     /// Nuyen for `pack` of them.
     pub cost: Formula,
+    /// Costs as much as what it goes into, on top of `cost`.
+    #[serde(default)]
+    pub host_priced: bool,
     /// The buyer pays anything from `cost` to this.
     pub max_cost: Option<u32>,
     /// Absent = freely sold.
@@ -40,6 +43,23 @@ pub struct Gear {
     pub suggestions: Vec<String>,
     /// Bought as part of such an item; absent = only on its own.
     pub fits: Option<Fits>,
+    /// Of a weapon, those it has; of an accessory, those it can go on, using up one.
+    #[serde(default)]
+    pub mounts: Vec<Mount>,
+    /// How it attacks, one entry for each way to use it.
+    #[serde(default)]
+    pub weapons: Vec<Weapon>,
+    /// Of an accessory: added to the weapon's Accuracy. Only the highest counts.
+    #[serde(default)]
+    pub aim: u8,
+    /// Of an accessory: the Recoil Compensation it gives in use.
+    #[serde(default)]
+    pub recoil: Formula,
+    /// Of ammunition: what it does to the weapon's damage.
+    pub load: Option<Load>,
+    /// Weapons of only one of these classes use it; a purchase names the class.
+    #[serde(default)]
+    pub classes: Vec<GearCategory>,
     /// Bought on its own too, besides what it `fits`.
     #[serde(default)]
     pub sold_alone: bool,
@@ -126,6 +146,10 @@ impl Gear {
     /// Nuyen for one pack at `rating`.
     pub fn cost_at(&self, rating: Option<u8>) -> u32 {
         self.cost.at(self.step(rating), rating)
+    }
+
+    pub fn recoil_at(&self, rating: Option<u8>) -> u32 {
+        self.recoil.at(self.step(rating), rating)
     }
 
     pub fn avail_at(&self, rating: Option<u8>) -> u32 {
@@ -255,6 +279,9 @@ impl Gear {
     }
 
     pub fn goes_into(&self, other: &Gear) -> bool {
+        if !self.mounts.is_empty() && !self.mounts.iter().any(|m| other.mounts.contains(m)) {
+            return false;
+        }
         match &self.fits {
             None => false,
             Some(Fits::Item(id)) => *id == other.id,
@@ -264,6 +291,14 @@ impl Gear {
             // Parts share the category of what they go into.
             Some(Fits::Category(category)) => *category == other.category && other.sold_alone(),
         }
+    }
+
+    /// Whether a weapon takes several of it to reload.
+    pub fn is_reload(&self) -> bool {
+        matches!(
+            self.fits,
+            Some(Fits::Kind(PartKind::Clip | PartKind::SpeedLoader))
+        )
     }
 
     pub fn is_sensor(&self) -> bool {
@@ -286,6 +321,7 @@ impl Gear {
             ("avail", Some(&self.avail)),
             ("capacity", self.capacity.as_ref()),
             ("slots", Some(&self.slots)),
+            ("recoil", Some(&self.recoil)),
             ("essence", self.essence.as_ref()),
         ];
         for (key, formula) in formulas {
@@ -308,6 +344,15 @@ impl Gear {
         }
         if self.sensor_max.is_some() != self.takes.contains(&PartKind::Sensor) {
             problems.push("`sensor-max` goes with taking a `sensor`".to_owned());
+        }
+        if self.host_priced && self.fits.is_none() {
+            problems.push("`host-priced` goes with `fits`".to_owned());
+        }
+        if self.load.is_none() && !self.classes.is_empty() {
+            problems.push("`classes` go with a `load`".to_owned());
+        }
+        if !self.mounts.is_empty() && self.fits.is_none() && self.weapons.is_empty() {
+            problems.push("`mounts` are for weapons and what `fits` them".to_owned());
         }
         if let Some(max) = self.max_cost
             && !matches!(self.cost, Formula::Flat(min) if min < max)
@@ -548,10 +593,35 @@ pub enum SoftImplant {
     Wires,
 }
 
-/// In the order the character's gear is listed.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
+/// In the order the character's gear is listed; each class of weapon is one.
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize, JsonSchema,
+)]
 #[serde(rename_all = "kebab-case")]
 pub enum GearCategory {
+    Blades,
+    Clubs,
+    OtherMelee,
+    Bows,
+    Crossbows,
+    ThrowingWeapons,
+    Tasers,
+    HoldOuts,
+    LightPistols,
+    HeavyPistols,
+    MachinePistols,
+    SubmachineGuns,
+    AssaultRifles,
+    SniperRifles,
+    Shotguns,
+    SpecialWeapons,
+    MachineGuns,
+    CannonsAndLaunchers,
+    WeaponAccessories,
+    Ammunition,
+    Grenades,
+    RocketsAndMissiles,
+    Explosives,
     Clothing,
     Armor,
     HelmetsAndShields,
@@ -577,6 +647,112 @@ pub enum GearCategory {
     Cyberlimbs,
     Bioware,
     CulturedBioware,
+}
+
+impl GearCategory {
+    pub const ALL: [GearCategory; 48] = [
+        GearCategory::Blades,
+        GearCategory::Clubs,
+        GearCategory::OtherMelee,
+        GearCategory::Bows,
+        GearCategory::Crossbows,
+        GearCategory::ThrowingWeapons,
+        GearCategory::Tasers,
+        GearCategory::HoldOuts,
+        GearCategory::LightPistols,
+        GearCategory::HeavyPistols,
+        GearCategory::MachinePistols,
+        GearCategory::SubmachineGuns,
+        GearCategory::AssaultRifles,
+        GearCategory::SniperRifles,
+        GearCategory::Shotguns,
+        GearCategory::SpecialWeapons,
+        GearCategory::MachineGuns,
+        GearCategory::CannonsAndLaunchers,
+        GearCategory::WeaponAccessories,
+        GearCategory::Ammunition,
+        GearCategory::Grenades,
+        GearCategory::RocketsAndMissiles,
+        GearCategory::Explosives,
+        GearCategory::Clothing,
+        GearCategory::Armor,
+        GearCategory::HelmetsAndShields,
+        GearCategory::ProtectiveGear,
+        GearCategory::Commlinks,
+        GearCategory::Cyberdecks,
+        GearCategory::RiggerConsoles,
+        GearCategory::Accessories,
+        GearCategory::RfidTags,
+        GearCategory::Communications,
+        GearCategory::Optics,
+        GearCategory::Audio,
+        GearCategory::Sensors,
+        GearCategory::Programs,
+        GearCategory::Software,
+        GearCategory::Skillsofts,
+        GearCategory::Identification,
+        GearCategory::Tools,
+        GearCategory::Headware,
+        GearCategory::Eyeware,
+        GearCategory::Earware,
+        GearCategory::Bodyware,
+        GearCategory::Cyberlimbs,
+        GearCategory::Bioware,
+        GearCategory::CulturedBioware,
+    ];
+
+    pub fn title(self) -> &'static str {
+        match self {
+            GearCategory::Blades => "Blades",
+            GearCategory::Clubs => "Clubs",
+            GearCategory::OtherMelee => "Other melee weapons",
+            GearCategory::Bows => "Bows",
+            GearCategory::Crossbows => "Crossbows",
+            GearCategory::ThrowingWeapons => "Throwing weapons",
+            GearCategory::Tasers => "Tasers",
+            GearCategory::HoldOuts => "Hold-outs",
+            GearCategory::LightPistols => "Light pistols",
+            GearCategory::HeavyPistols => "Heavy pistols",
+            GearCategory::MachinePistols => "Machine pistols",
+            GearCategory::SubmachineGuns => "Submachine guns",
+            GearCategory::AssaultRifles => "Assault rifles",
+            GearCategory::SniperRifles => "Sniper rifles",
+            GearCategory::Shotguns => "Shotguns",
+            GearCategory::SpecialWeapons => "Special weapons",
+            GearCategory::MachineGuns => "Machine guns",
+            GearCategory::CannonsAndLaunchers => "Cannons and launchers",
+            GearCategory::WeaponAccessories => "Weapon accessories",
+            GearCategory::Ammunition => "Ammunition",
+            GearCategory::Grenades => "Grenades",
+            GearCategory::RocketsAndMissiles => "Rockets and missiles",
+            GearCategory::Explosives => "Explosives",
+            GearCategory::Clothing => "Clothing",
+            GearCategory::Armor => "Armor",
+            GearCategory::HelmetsAndShields => "Helmets and shields",
+            GearCategory::ProtectiveGear => "Protective gear",
+            GearCategory::Commlinks => "Commlinks",
+            GearCategory::Cyberdecks => "Cyberdecks",
+            GearCategory::RiggerConsoles => "Rigger consoles",
+            GearCategory::Accessories => "Accessories",
+            GearCategory::RfidTags => "RFID tags",
+            GearCategory::Communications => "Communications",
+            GearCategory::Optics => "Optics",
+            GearCategory::Audio => "Audio",
+            GearCategory::Sensors => "Sensors",
+            GearCategory::Programs => "Programs",
+            GearCategory::Software => "Software",
+            GearCategory::Skillsofts => "Skillsofts",
+            GearCategory::Identification => "Identification",
+            GearCategory::Tools => "Tools",
+            GearCategory::Headware => "Headware",
+            GearCategory::Eyeware => "Eyeware",
+            GearCategory::Earware => "Earware",
+            GearCategory::Bodyware => "Bodyware",
+            GearCategory::Cyberlimbs => "Cyberlimbs",
+            GearCategory::Bioware => "Bioware",
+            GearCategory::CulturedBioware => "Cultured bioware",
+        }
+    }
 }
 
 /// Core p.419, GRW p.421; the stricter one is the greater.
@@ -638,4 +814,186 @@ pub enum PartKind {
     Cyberlimb,
     Cyberarm,
     Cyberleg,
+    /// What goes on a mount of any weapon.
+    WeaponAccessory,
+    Silencer,
+    GyroMount,
+    ShockPad,
+    Smartgun,
+    AirburstLink,
+    Clip,
+    SpeedLoader,
+}
+
+/// Where an accessory goes on a weapon, Core p.417, GRW p.419.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Mount {
+    Top,
+    Barrel,
+    Under,
+}
+
+/// One way to attack with a weapon, Core p.416-438, GRW p.418-441.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub struct Weapon {
+    /// What sets this way apart from the usual one: id of a gear feature.
+    pub usage: Option<String>,
+    pub skill: String,
+    /// Absent = that of the launcher.
+    pub accuracy: Option<Accuracy>,
+    /// Absent = that of what it fires.
+    pub damage: Option<Damage>,
+    #[serde(default)]
+    pub ap: i8,
+    /// Another -1 AP for each of so many points of Rating, rounded up.
+    pub ap_per_ratings: Option<u8>,
+    #[serde(default)]
+    pub reach: u8,
+    #[serde(default)]
+    pub modes: Vec<FireMode>,
+    /// Recoil Compensation without and with its stock, tripod or the like.
+    #[serde(default)]
+    pub recoil: [u8; 2],
+    /// The magazines it comes with, of which one is in use.
+    #[serde(default)]
+    pub ammo: Vec<Magazine>,
+    pub blast: Option<Blast>,
+}
+
+impl Weapon {
+    pub fn ap_at(&self, rating: Option<u8>) -> i8 {
+        let steps = self
+            .ap_per_ratings
+            .map_or(0, |n| rating.unwrap_or(0).div_ceil(n));
+        self.ap - steps as i8
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(untagged)]
+pub enum Accuracy {
+    Fixed(u8),
+    Limit(PhysicalLimit),
+}
+
+/// The Physical limit instead of an Accuracy.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum PhysicalLimit {
+    Physical,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Damage {
+    pub value: u8,
+    /// What `value` is added to.
+    pub plus: Option<DamageBase>,
+    #[serde(default)]
+    pub stun: bool,
+    pub special: Option<SpecialDamage>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum DamageBase {
+    Strength,
+    Rating,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SpecialDamage {
+    Flechette,
+    Electricity,
+}
+
+impl SpecialDamage {
+    /// Behind a Damage Value.
+    pub fn mark(self) -> &'static str {
+        match self {
+            SpecialDamage::Flechette => "(f)",
+            SpecialDamage::Electricity => "(e)",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum FireMode {
+    SingleShot,
+    SemiAutomatic,
+    BurstFire,
+    FullAuto,
+}
+
+impl FireMode {
+    pub fn name(self) -> &'static str {
+        match self {
+            FireMode::SingleShot => "SS",
+            FireMode::SemiAutomatic => "SA",
+            FireMode::BurstFire => "BF",
+            FireMode::FullAuto => "FA",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Magazine {
+    pub rounds: u8,
+    pub feed: Feed,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Feed {
+    BreakAction,
+    Clip,
+    Drum,
+    MuzzleLoader,
+    Internal,
+    Cylinder,
+    Belt,
+}
+
+impl Feed {
+    pub fn name(self) -> &'static str {
+        match self {
+            Feed::BreakAction => "(b)",
+            Feed::Clip => "(c)",
+            Feed::Drum => "(d)",
+            Feed::MuzzleLoader => "(ml)",
+            Feed::Internal => "(m)",
+            Feed::Cylinder => "(cy)",
+            Feed::Belt => "(belt)",
+        }
+    }
+}
+
+/// How far an explosion reaches, in meters.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Blast {
+    /// Off the damage for each meter.
+    PerMeter(u8),
+    Radius(u8),
+}
+
+/// What ammunition changes, Core p.433, GRW p.437.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub struct Load {
+    #[serde(default)]
+    pub damage: i8,
+    #[serde(default)]
+    pub stun: bool,
+    pub special: Option<SpecialDamage>,
+    #[serde(default)]
+    pub ap: i8,
+    /// `ap` stands in for that of the weapon.
+    #[serde(default)]
+    pub flat_ap: bool,
 }

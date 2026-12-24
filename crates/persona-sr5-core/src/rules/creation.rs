@@ -46,6 +46,8 @@ pub struct CreationRules {
     /// Connection + Loyalty.
     pub contact_karma_max: u16,
     pub karma_carry_over_max: u16,
+    /// Of an item of gear.
+    pub gear_rating_max: u8,
     pub nuyen_per_karma: u32,
     /// Unspent nuyen kept after creation.
     pub nuyen_carry_over_max: u32,

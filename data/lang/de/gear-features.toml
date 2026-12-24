@@ -82,10 +82,6 @@ source = { book = "sr5-de", page = 445 }
 name = "Wahrnehmungsproben, um den Träger zu entdecken, mit -2 Würfeln"
 source = { book = "sr5-de", page = 440 }
 
-[concealable-holster]
-name = "Tarnholster im Jackett"
-source = { book = "sr5-de", page = 440 }
-
 [ruthenium-coating]
 name = "Rutheniumpolymerbeschichtung"
 source = { book = "sr5-de", page = 440 }
@@ -133,6 +129,158 @@ source = { book = "sr5-de", page = 462 }
 [spare-parts]
 name = "Standard-Ersatzteile"
 source = { book = "sr5-de", page = 447 }
+
+[grenade-launcher]
+name = "Granatwerfer"
+source = { book = "sr5-de", page = 431 }
+
+[melee-contacts]
+name = "Nahkampfkontakte"
+source = { book = "sr5-de", page = 427 }
+
+[heavy-pistol-ammo]
+name = "Mit Munition für Schwere Pistolen"
+source = { book = "sr5-de", page = 428 }
+
+[short-barreled]
+name = "Kurzläufige Version"
+source = { book = "sr5-de", page = 432 }
+
+[folding-stock]
+name = "Ausklappbare Schulterstütze"
+source = { book = "sr5-de", page = 430 }
+
+[detachable-stock]
+name = "Abnehmbare Schulterstütze"
+source = { book = "sr5-de", page = 428 }
+
+[retractable-stock]
+name = "Ausziehbare Schulterstütze"
+source = { book = "sr5-de", page = 430 }
+
+[fixed-stock]
+name = "Feste Schulterstütze"
+source = { book = "sr5-de", page = 431 }
+
+[flashlight]
+name = "Lampe: Dunkelheit zählt eine Stufe weniger"
+source = { book = "sr5-de", page = 430 }
+
+[detachable-tripod]
+name = "Abnehmbares Dreibein"
+source = { book = "sr5-de", page = 433 }
+
+[survival-tools]
+name = "GPS, Mini-Multitool, Mikrofeuerzeug, verborgenes Fach, leuchtende Klinge"
+source = { book = "sr5-de", page = 424 }
+
+[flechettes-only]
+name = "Verschießt nur Flechettemunition, schon eingerechnet"
+source = { book = "sr5-de", page = 427 }
+
+[hard-to-detect]
+name = "MAD-Scanner entdecken sie mit -2 Würfeln"
+source = { book = "sr5-de", page = 427 }
+
+[both-barrels]
+name = "Beide Läufe zugleich als kurze Salve"
+source = { book = "sr5-de", page = 428 }
+
+[sensitive-rifle]
+name = "Verliert im Gefecht in Bewegung Präzision; passt zerlegt in einen Aktenkoffer"
+source = { book = "sr5-de", page = 431 }
+
+[troll-modification]
+name = "Trollmodifikation"
+source = { book = "sr5-de", page = 433 }
+
+[ten-charges]
+name = "Zehn Ladungen"
+source = { book = "sr5-de", page = 425 }
+
+[pain-beam]
+name = "Wirkt wie ein Toxin mit Kraft 8, Widerstand mit Konstitution + Willenskraft"
+source = { book = "sr5-de", page = 432 }
+
+[strobe]
+name = "Angriffe in seine Richtung mit -4 Würfeln, weniger mit Blitzkompensation"
+source = { book = "sr5-de", page = 437 }
+
+[smoke-screen]
+name = "Behindert die Sicht für etwa 4 Kampfrunden"
+source = { book = "sr5-de", page = 438 }
+
+[thermal-smoke-screen]
+name = "Behindert Infrarotsicht für etwa 4 Kampfrunden"
+source = { book = "sr5-de", page = 437 }
+
+[gas-cloud]
+name = "Verteilt eine Chemikalie für etwa 4 Kampfrunden"
+source = { book = "sr5-de", page = 437 }
+
+[armor-piercing-vehicles]
+name = "DK -10 gegen Fahrzeuge und Barrieren"
+source = { book = "sr5-de", page = 438 }
+
+[explosive-damage]
+name = "Schaden Stufe x Wurzel der Kilogramm, DK -2, -2 pro Meter"
+source = { book = "sr5-de", page = 438 }
+
+[less-scatter]
+name = "Abweichung -2 m statt -1 m pro Erfolg mit dem WiFi-Zünder"
+source = { book = "sr5-de", page = 434 }
+
+[around-corners]
+name = "Schießen um Ecken mit -2 statt -3 Würfeln"
+source = { book = "sr5-de", page = 434 }
+
+[quieter]
+name = "Wahrnehmungsproben auf die Schüsse mit -4 Würfeln"
+source = { book = "sr5-de", page = 435 }
+
+[much-quieter]
+name = "Wahrnehmungsproben auf die Schüsse mit -5 Würfeln"
+source = { book = "sr5-de", page = 428 }
+
+[fast-reload]
+name = "Lädt die ganze Trommel mit einer Komplexen Handlung"
+source = { book = "sr5-de", page = 435 }
+
+[easier-quick-draw]
+name = "Schwellenwert für Schnellziehen -1"
+source = { book = "sr5-de", page = 435 }
+
+[arm-slide]
+name = "Schwellenwert für Schnellziehen 2, Tarnmodifikator -1"
+source = { book = "sr5-de", page = 436 }
+
+[better-concealed]
+name = "Tarnmodifikator -1"
+source = { book = "sr5-de", page = 436 }
+
+[robotic-tripod]
+name = "Feuert eine Smartgun selbst ab: Pilot 3, Zielerfassung 3"
+source = { book = "sr5-de", page = 435 }
+
+[steadies-movement]
+name = "Gleicht auch Bewegungsmodifikatoren aus, insgesamt 6 Punkte"
+source = { book = "sr5-de", page = 434 }
+
+[rounds-dose]
+name = "Jeweils eine Dosis, separat verkauft"
+source = { book = "sr5-de", page = 436 }
+
+[misfires]
+name = "Zerstört bei einem Kritischen Patzer die Waffe"
+source = { book = "sr5-de", page = 436 }
+
+[knocks-down]
+name = "Körperliches Limit -2 gegen Niederschlag"
+source = { book = "sr5-de", page = 436 }
+
+[tracer-aim]
+name = "Präzision +1 ab zwei Kugeln, nicht mit Smartgun; nur für vollautomatische Waffen"
+source = { book = "sr5-de", page = 437 }
 
 [wifi-quick-settings]
 name = "Einstellungen Ändern ist eine Freie Handlung; zeigt Bilder, Texte oder Videos"
@@ -225,3 +373,75 @@ source = { book = "sr5-de", page = 460 }
 [wifi-quick-draw]
 name = "Bereitmachen der Waffe ist eine Freie Handlung"
 source = { book = "sr5-de", page = 462 }
+
+[wifi-local-maps]
+name = "Zeigt Karten und die eigene Position, telefoniert"
+source = { book = "sr5-de", page = 424 }
+
+[wifi-safe-whip]
+name = "Präzision +2; verfängt sich nicht bei einem Patzer"
+source = { book = "sr5-de", page = 426 }
+
+[wifi-throwing]
+name = "Mit Smartlink +1 Würfel pro vorherigem Wurf auf dasselbe Ziel in der Kampfrunde"
+source = { book = "sr5-de", page = 427 }
+
+[wifi-firearm]
+name = "Zeigt die Munition; mit DNI sind Streifen Auswerfen und Moduswechsel Freie Handlungen"
+source = { book = "sr5-de", page = 427 }
+
+[wifi-target-health]
+name = "Ein Treffer verrät den Gesundheitszustand des Ziels"
+source = { book = "sr5-de", page = 427 }
+
+[wifi-color]
+name = "Farbwechsel mit einer Einfachen Handlung"
+source = { book = "sr5-de", page = 427 }
+
+[wifi-dart-report]
+name = "Der Pfeil meldet, ob er injiziert hat"
+source = { book = "sr5-de", page = 433 }
+
+[wifi-detonation]
+name = "WiFi-Zünder auch ohne DNI"
+source = { book = "sr5-de", page = 437 }
+
+[wifi-required]
+name = "Funktioniert nur damit, bei Werfer und Geschoss"
+source = { book = "sr5-de", page = 434 }
+
+[wifi-quick-folding]
+name = "Auf- oder Zusammenklappen ist eine Freie Handlung"
+source = { book = "sr5-de", page = 436 }
+
+[wifi-tripod]
+name = "Auf- oder Zusammenklappen und Abmontieren sind Freie Handlungen"
+source = { book = "sr5-de", page = 434 }
+
+[wifi-quick-release]
+name = "Das Geschirr Ablegen ist eine Freie Handlung"
+source = { book = "sr5-de", page = 434 }
+
+[wifi-laser]
+name = "+1 Würfel auf Angriffe, nicht mit Smartlink; Schalten ist eine Freie Handlung"
+source = { book = "sr5-de", page = 434 }
+
+[wifi-smartgun]
+name = "Mit Smartlink +1 Würfel auf Angriffe, +2 mit einem implantierten"
+source = { book = "sr5-de", page = 436 }
+
+[wifi-concealment]
+name = "Tarnmodifikator noch einmal -1"
+source = { book = "sr5-de", page = 436 }
+
+[wifi-remote-fire]
+name = "Lässt sich ferngesteuert abfeuern"
+source = { book = "sr5-de", page = 435 }
+
+[wifi-spares-friends]
+name = "Halber Malus für ausgewählte Charaktere"
+source = { book = "sr5-de", page = 437 }
+
+[wifi-detonator]
+name = "Timer Programmieren ist eine Einfache, Zünden eine Freie Handlung"
+source = { book = "sr5-de", page = 439 }

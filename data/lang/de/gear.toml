@@ -1048,3 +1048,507 @@ source = { book = "sr5-de", page = 466 }
 [synaptic-booster]
 name = "Synapsenbeschleuniger"
 source = { book = "sr5-de", page = 466 }
+
+[combat-axe]
+name = "Kampfaxt"
+source = { book = "sr5-de", page = 425 }
+
+[combat-knife]
+name = "Kampfmesser"
+source = { book = "sr5-de", page = 425 }
+
+[forearm-snap-blades]
+name = "Unterarmschnappklingen"
+source = { book = "sr5-de", page = 425 }
+
+[katana]
+name = "Katana"
+source = { book = "sr5-de", page = 425 }
+
+[knife]
+name = "Messer"
+source = { book = "sr5-de", page = 425 }
+
+[pole-arm]
+name = "Stangenwaffe"
+source = { book = "sr5-de", page = 425 }
+
+[survival-knife]
+name = "Überlebensmesser"
+source = { book = "sr5-de", page = 425 }
+
+[sword]
+name = "Schwert"
+source = { book = "sr5-de", page = 425 }
+
+[club]
+name = "Knüppel"
+source = { book = "sr5-de", page = 425 }
+
+[extendable-baton]
+name = "Teleskopschlagstock"
+source = { book = "sr5-de", page = 425 }
+
+[sap]
+name = "Totschläger"
+source = { book = "sr5-de", page = 425 }
+
+[staff]
+name = "Stab"
+source = { book = "sr5-de", page = 425 }
+
+[stun-baton]
+name = "Betäubungsschlagstock"
+source = { book = "sr5-de", page = 425 }
+
+[telescoping-staff]
+name = "Teleskopstab"
+source = { book = "sr5-de", page = 425 }
+
+[knucks]
+name = "Schlagring"
+source = { book = "sr5-de", page = 425 }
+
+[monofilament-whip]
+name = "Monofilamentpeitsche"
+source = { book = "sr5-de", page = 425 }
+
+[shock-gloves]
+name = "Schockhandschuhe"
+source = { book = "sr5-de", page = 425 }
+
+[bow]
+name = "Bogen"
+source = { book = "sr5-de", page = 426 }
+
+[arrow]
+name = "Pfeil"
+source = { book = "sr5-de", page = 426 }
+
+[injection-arrow]
+name = "Injektionspfeil"
+source = { book = "sr5-de", page = 426 }
+
+[light-crossbow]
+name = "Leichte Armbrust"
+source = { book = "sr5-de", page = 426 }
+
+[medium-crossbow]
+name = "Mittlere Armbrust"
+source = { book = "sr5-de", page = 426 }
+
+[heavy-crossbow]
+name = "Schwere Armbrust"
+source = { book = "sr5-de", page = 426 }
+
+[bolt]
+name = "Bolzen"
+source = { book = "sr5-de", page = 426 }
+
+[injection-bolt]
+name = "Injektionsbolzen"
+source = { book = "sr5-de", page = 426 }
+
+[shuriken]
+name = "Shuriken"
+source = { book = "sr5-de", page = 426 }
+
+[throwing-knife]
+name = "Wurfmesser"
+source = { book = "sr5-de", page = 426 }
+
+[defiance-ex-shocker]
+name = "Defiance EX-Shocker"
+source = { book = "sr5-de", page = 427 }
+
+[yamaha-pulsar]
+name = "Yamaha Pulsar"
+source = { book = "sr5-de", page = 427 }
+
+[fichetti-tiffani-needler]
+name = "Fichetti Tiffani Needler"
+source = { book = "sr5-de", page = 427 }
+
+[streetline-special]
+name = "Streetline Special"
+source = { book = "sr5-de", page = 427 }
+
+[walther-palm-pistol]
+name = "Walther Palm Pistol"
+source = { book = "sr5-de", page = 427 }
+
+[ares-light-fire-70]
+name = "Ares Light Fire 70"
+source = { book = "sr5-de", page = 428 }
+
+[ares-light-fire-75]
+name = "Ares Light Fire 75"
+source = { book = "sr5-de", page = 428 }
+
+[beretta-201t]
+name = "Beretta 201T"
+source = { book = "sr5-de", page = 428 }
+
+[colt-america-l36]
+name = "Colt America L36"
+source = { book = "sr5-de", page = 428 }
+
+[fichetti-security-600]
+name = "Fichetti Security 600"
+source = { book = "sr5-de", page = 428 }
+
+[taurus-omni-6]
+name = "Taurus Omni-6"
+source = { book = "sr5-de", page = 428 }
+
+[ares-predator-v]
+name = "Ares Predator V"
+source = { book = "sr5-de", page = 428 }
+
+[ares-viper-slivergun]
+name = "Ares Viper Slivergun"
+source = { book = "sr5-de", page = 428 }
+
+[browning-ultra-power]
+name = "Browning Ultra-Power"
+source = { book = "sr5-de", page = 428 }
+
+[colt-government-2066]
+name = "Colt Government 2066"
+source = { book = "sr5-de", page = 428 }
+
+[remington-roomsweeper]
+name = "Remington Roomsweeper"
+source = { book = "sr5-de", page = 428 }
+
+[ruger-super-warhawk]
+name = "Ruger Super Warhawk"
+source = { book = "sr5-de", page = 428 }
+
+[ares-crusader-ii]
+name = "Ares Crusader II"
+source = { book = "sr5-de", page = 429 }
+
+[ceska-black-scorpion]
+name = "Ceska Black Scorpion"
+source = { book = "sr5-de", page = 429 }
+
+[steyr-tmp]
+name = "Steyr TMP"
+source = { book = "sr5-de", page = 429 }
+
+[colt-cobra-tz-120]
+name = "Colt Cobra TZ-120"
+source = { book = "sr5-de", page = 429 }
+
+[fn-p93-praetor]
+name = "FN P93 Praetor"
+source = { book = "sr5-de", page = 429 }
+
+[hk-227]
+name = "HK-227"
+source = { book = "sr5-de", page = 429 }
+
+[ingram-smartgun-x]
+name = "Ingram Smartgun X"
+source = { book = "sr5-de", page = 429 }
+
+[sck-model-100]
+name = "SCK Modell 100"
+source = { book = "sr5-de", page = 429 }
+
+[uzi-iv]
+name = "Uzi IV"
+source = { book = "sr5-de", page = 429 }
+
+[ak-97]
+name = "AK-97"
+source = { book = "sr5-de", page = 430 }
+
+[ares-alpha]
+name = "Ares Alpha"
+source = { book = "sr5-de", page = 430 }
+
+[colt-m23]
+name = "Colt M23"
+source = { book = "sr5-de", page = 430 }
+
+[fn-har]
+name = "FN HAR"
+source = { book = "sr5-de", page = 430 }
+
+[yamaha-raiden]
+name = "Yamaha Raiden"
+source = { book = "sr5-de", page = 430 }
+
+[ares-desert-strike]
+name = "Ares Desert Strike"
+source = { book = "sr5-de", page = 430 }
+
+[cavalier-arms-crockett-ebr]
+name = "Cavalier Arms Crockett EBR"
+source = { book = "sr5-de", page = 430 }
+
+[ranger-arms-sm-5]
+name = "Ranger Arms SM-5"
+source = { book = "sr5-de", page = 430 }
+
+[remington-950]
+name = "Remington 950"
+source = { book = "sr5-de", page = 430 }
+
+[ruger-101]
+name = "Ruger 101"
+source = { book = "sr5-de", page = 430 }
+
+[defiance-t-250]
+name = "Defiance T-250"
+source = { book = "sr5-de", page = 432 }
+
+[enfield-as-7]
+name = "Enfield AS-7"
+source = { book = "sr5-de", page = 432 }
+
+[pjss-model-55]
+name = "PJSS Modell 55"
+source = { book = "sr5-de", page = 432 }
+
+[ares-s-iii-super-squirt]
+name = "Ares S-III Super Squirt"
+source = { book = "sr5-de", page = 432 }
+
+[fichetti-pain-inducer]
+name = "Fichetti Pain Inducer"
+source = { book = "sr5-de", page = 432 }
+
+[parashield-dart-pistol]
+name = "Parashield Pfeilpistole"
+source = { book = "sr5-de", page = 432 }
+
+[parashield-dart-rifle]
+name = "Parashield Pfeilgewehr"
+source = { book = "sr5-de", page = 432 }
+
+[ingram-valiant]
+name = "Ingram Valiant"
+source = { book = "sr5-de", page = 433 }
+
+[stoner-ares-m202]
+name = "Stoner-Ares M202"
+source = { book = "sr5-de", page = 433 }
+
+[rpk-hmg]
+name = "RPK SMG"
+source = { book = "sr5-de", page = 433 }
+
+[ares-antioch-2]
+name = "Ares Antioch-2"
+source = { book = "sr5-de", page = 434 }
+
+[armtech-mgl-12]
+name = "ArmTech MGL-12"
+source = { book = "sr5-de", page = 434 }
+
+[aztechnology-striker]
+name = "Aztechnology Striker"
+source = { book = "sr5-de", page = 434 }
+
+[krime-cannon]
+name = "Krime Cannon"
+source = { book = "sr5-de", page = 434 }
+
+[onotari-interceptor]
+name = "Onotari Interceptor"
+source = { book = "sr5-de", page = 434 }
+
+[panther-xxl]
+name = "Panther XXL"
+source = { book = "sr5-de", page = 434 }
+
+[airburst-link]
+name = "Airburst-Verbindung"
+source = { book = "sr5-de", page = 435 }
+
+[bipod]
+name = "Zweibein"
+source = { book = "sr5-de", page = 435 }
+
+[concealable-holster]
+name = "Tarnholster"
+source = { book = "sr5-de", page = 435 }
+
+[gas-vent-system]
+name = "Gasventilsystem"
+source = { book = "sr5-de", page = 435 }
+
+[gyro-mount]
+name = "Gyrostabilisator"
+source = { book = "sr5-de", page = 435 }
+
+[hidden-arm-slide]
+name = "Springarm"
+source = { book = "sr5-de", page = 435 }
+
+[laser-sight]
+name = "Lasermarkierer"
+source = { book = "sr5-de", page = 435 }
+
+[weapon-periscope]
+name = "Periskop"
+source = { book = "sr5-de", page = 435 }
+
+[quick-draw-holster]
+name = "Schnellziehholster"
+source = { book = "sr5-de", page = 435 }
+
+[shock-pad]
+name = "Schockpolster"
+source = { book = "sr5-de", page = 435 }
+
+[silencer]
+name = "Schalldämpfer"
+source = { book = "sr5-de", page = 435 }
+
+[smart-firing-platform]
+name = "Smart-Feuerplattform"
+source = { book = "sr5-de", page = 435 }
+
+[smartgun-system-internal]
+name = "Smartgunsystem, intern"
+source = { book = "sr5-de", page = 435 }
+
+[smartgun-system-external]
+name = "Smartgunsystem, extern"
+source = { book = "sr5-de", page = 435 }
+
+[spare-clip]
+name = "Ersatzladestreifen"
+source = { book = "sr5-de", page = 435 }
+
+[speed-loader]
+name = "Schnelllader"
+source = { book = "sr5-de", page = 435 }
+
+[tripod]
+name = "Dreibein"
+source = { book = "sr5-de", page = 435 }
+
+[light-fire-silencer]
+name = "Light-Fire-Schalldämpfer"
+source = { book = "sr5-de", page = 428 }
+
+[apds]
+name = "APDS-Munition"
+source = { book = "sr5-de", page = 437 }
+
+[assault-cannon-rounds]
+name = "Sturmkanonenmunition"
+source = { book = "sr5-de", page = 437 }
+
+[dmso-gel-packs]
+name = "DMSO-Gelpacks"
+source = { book = "sr5-de", page = 437 }
+
+[explosive-rounds]
+name = "Explosivmunition"
+source = { book = "sr5-de", page = 437 }
+
+[flechette-rounds]
+name = "Flechettemunition"
+source = { book = "sr5-de", page = 437 }
+
+[gel-rounds]
+name = "Gelmunition"
+source = { book = "sr5-de", page = 437 }
+
+[hollow-points]
+name = "Hohlspitzmunition"
+source = { book = "sr5-de", page = 437 }
+
+[injection-darts]
+name = "Injektionspfeile"
+source = { book = "sr5-de", page = 437 }
+
+[regular-ammo]
+name = "Standardmunition"
+source = { book = "sr5-de", page = 437 }
+
+[stick-n-shock]
+name = "Schockermunition"
+source = { book = "sr5-de", page = 437 }
+
+[tracer-rounds]
+name = "Leuchtspurmunition"
+source = { book = "sr5-de", page = 437 }
+
+[taser-darts]
+name = "Taserpfeile"
+source = { book = "sr5-de", page = 437 }
+
+[flash-bang]
+name = "Schockgranate"
+source = { book = "sr5-de", page = 438 }
+
+[fragmentation-grenade]
+name = "Splittergranate"
+source = { book = "sr5-de", page = 438 }
+
+[high-explosive-grenade]
+name = "Sprenggranate"
+source = { book = "sr5-de", page = 438 }
+
+[gas-grenade]
+name = "Gasgranate"
+source = { book = "sr5-de", page = 438 }
+
+[smoke-grenade]
+name = "Rauchgranate"
+source = { book = "sr5-de", page = 438 }
+
+[thermal-smoke-grenade]
+name = "IR-Rauchgranate"
+source = { book = "sr5-de", page = 438 }
+
+[flash-pak]
+name = "Flash-Pack"
+source = { book = "sr5-de", page = 438 }
+
+[anti-vehicle-rocket]
+name = "Anti-Fahrzeugrakete"
+source = { book = "sr5-de", page = 438 }
+
+[anti-vehicle-missile]
+name = "Anti-Fahrzeuglenkrakete"
+source = { book = "sr5-de", page = 438 }
+
+[fragmentation-rocket]
+name = "Splitterrakete"
+source = { book = "sr5-de", page = 438 }
+
+[fragmentation-missile]
+name = "Splitter-Lenkrakete"
+source = { book = "sr5-de", page = 438 }
+
+[high-explosive-rocket]
+name = "Sprengrakete"
+source = { book = "sr5-de", page = 438 }
+
+[high-explosive-missile]
+name = "Spreng-Lenkrakete"
+source = { book = "sr5-de", page = 438 }
+
+[commercial-explosives]
+name = "Kommerzieller Sprengstoff"
+source = { book = "sr5-de", page = 439 }
+
+[foam-explosives]
+name = "Sprengschaum"
+source = { book = "sr5-de", page = 439 }
+
+[plastic-explosives]
+name = "Plastiksprengstoff"
+source = { book = "sr5-de", page = 439 }
+
+[detonator-cap]
+name = "Sprengkapsel"
+source = { book = "sr5-de", page = 439 }

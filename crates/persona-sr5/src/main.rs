@@ -69,6 +69,7 @@ mod search_menu;
 mod settings;
 mod skills;
 mod undo;
+mod weapons;
 mod widgets;
 
 use agents::*;
@@ -91,6 +92,7 @@ use search_menu::*;
 use settings::*;
 use skills::*;
 use undo::*;
+use weapons::*;
 use widgets::*;
 
 actions!(

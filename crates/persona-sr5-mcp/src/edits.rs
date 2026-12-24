@@ -566,6 +566,9 @@ fn buy_gear(
     if pick.side.is_none() && gear.limb.is_some_and(|l| l.place.is_sided()) {
         return Err(format!("gear `{}` needs a side", pick.id));
     }
+    if pick.class.is_none() && !gear.classes.is_empty() {
+        return Err(format!("gear `{}` needs a class", pick.id));
+    }
     let misfit = if into.is_empty() {
         gear::barred(rules, c, pick)
     } else {

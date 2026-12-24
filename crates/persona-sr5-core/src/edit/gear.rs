@@ -13,6 +13,7 @@ pub fn new_pick(gear: &Gear) -> GearPick {
         rating: gear.ratings.map(|[min, _]| min),
         quantity: 1,
         skill: None,
+        class: None,
         detail: None,
         price: None,
         strength: None,
@@ -108,6 +109,9 @@ pub fn misfit(rules: &Rules, host: &GearPick, gear: &Gear, rating: Option<u8>) -
     }
     if gear.goes_in_once() && host.with.iter().any(|p| p.id == gear.id) {
         return Some("Only one goes in".into());
+    }
+    if !gear.mounts.is_empty() && !host.has_mount_for(rules, gear) {
+        return Some("No mount free".into());
     }
     let missing = |id: &&String| host.with.iter().all(|p| p.id != **id);
     if let Some(needs) = gear.needs.as_ref().filter(missing) {
@@ -233,7 +237,9 @@ mod tests {
         // `buy` doesn't ask before it drops what the part includes.
         let parts = rules.gear.iter().filter(|g| g.fits.is_some());
         let replaced: Vec<_> = parts.flat_map(|g| &g.includes).collect();
-        for host in rules.gear.iter().filter(|g| replaced.contains(&&g.id)) {
+        // Only another part of the same host can be replaced.
+        let hosts = rules.gear.iter().filter(|g| g.fits.is_some());
+        for host in hosts.filter(|g| replaced.contains(&&g.id)) {
             assert!(!rules.gear.iter().any(|g| g.goes_into(host)), "{}", host.id);
         }
     }

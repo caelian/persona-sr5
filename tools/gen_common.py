@@ -6,6 +6,15 @@ root = pathlib.Path(sys.argv[1])
 def q(s):
     return '"' + s.replace('"', '\\"') + '"'
 
+def per(n):
+    return f"{{ per-rating = {n} }}"
+
+def fits(kind):
+    return f"fits = {{ kind = {q(kind)} }}"
+
+def fits_item(id):
+    return f"fits = {{ item = {q(id)} }}"
+
 def write(rel, text):
     (root / rel).write_bytes(text.encode("utf-8"))
 

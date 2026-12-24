@@ -1,4 +1,5 @@
 use super::*;
+use crate::rules::GearCategory;
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
@@ -423,6 +424,9 @@ pub struct GearPick {
     /// The skill a tool kit or a reflex recorder is for.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub skill: Option<String>,
+    /// The class of weapon that ammunition is for.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub class: Option<GearCategory>,
     /// E.g. the name on a fake SIN, or the weapon of an exotic skill.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,

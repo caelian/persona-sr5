@@ -10,6 +10,8 @@ knowledge-skill-max = 6
 contact-karma-max = 7
 # Core p.98 / GRW p.101.
 karma-carry-over-max = 7
+# Rating of gear; Core p.418 / GRW p.420.
+gear-rating-max = 6
 # Karma turned into nuyen: Core p.94 / GRW p.100, RF p.64 / SL-DE p.148.
 nuyen-per-karma = 2000
 # Core p.94-95 / GRW p.78-79; point-buy too, RF p.65.

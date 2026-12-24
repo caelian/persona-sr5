@@ -1,6 +1,6 @@
 use super::limbs::CUSTOMIZING_COST;
 use super::*;
-use crate::rules::{Fits, Gear, GearChoice, Legality};
+use crate::rules::{Accuracy, Fits, Gear, GearChoice, Legality, Mount, Weapon};
 
 /// An item's availability; the number is 0 for goods sold freely.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -52,13 +52,19 @@ impl GearPick {
 
     /// Nuyen for all of them, parts included; unknown items cost nothing.
     pub fn cost(&self, rules: &Rules) -> u32 {
-        let own = self.price.unwrap_or_else(|| {
-            let gear = self.gear(rules);
-            gear.map_or(0, |g| g.cost_at(self.rating))
-        });
+        self.cost_in(rules, None)
+    }
+
+    /// The same as a part of `host`.
+    pub fn cost_in(&self, rules: &Rules, host: Option<&GearPick>) -> u32 {
+        let listed = |p: &GearPick| p.gear(rules).map_or(0, |g| g.cost_at(p.rating));
+        let host = host.filter(|_| self.gear(rules).is_some_and(|g| g.host_priced));
+        let listed_here = || listed(self).saturating_add(host.map_or(0, listed));
+        let own = self.price.unwrap_or_else(listed_here);
         let own = own.saturating_add(self.customizing(rules) * CUSTOMIZING_COST);
         let own = self.own_grade(rules).price(own);
-        total(self.with.iter().map(|p| p.in_grade(self.grade).cost(rules)))
+        let parts = self.with.iter().map(|p| p.in_grade(self.grade));
+        total(parts.map(|p| p.cost_in(rules, Some(self))))
             .saturating_add(own)
             .saturating_mul(self.quantity.into())
     }
@@ -86,6 +92,37 @@ impl GearPick {
     pub fn capacity_used(&self, rules: &Rules) -> u32 {
         let slots = |p: &GearPick| p.gear(rules).map_or(0, |g| g.slots_at(p.rating));
         self.with.iter().map(slots).sum()
+    }
+
+    /// Whether its accessories leave a mount for another one.
+    pub fn has_mount_for(&self, rules: &Rules, accessory: &Gear) -> bool {
+        let free = self.gear(rules).map_or(&[][..], |g| &g.mounts);
+        let mut on = self.mounted(rules);
+        on.push(&accessory.mounts);
+        all_mounted(free, &on)
+    }
+
+    /// The mounts each accessory on it can use. Built-in ones need none.
+    fn mounted<'a>(&self, rules: &'a Rules) -> Vec<&'a [Mount]> {
+        let on = self.with.iter().flat_map(|p| {
+            let mounts = p.gear(rules).map_or(&[][..], |g| &g.mounts);
+            std::iter::repeat_n(mounts, p.quantity.into())
+        });
+        on.filter(|mounts| !mounts.is_empty()).collect()
+    }
+
+    /// The Accuracy of a way to attack with it, without and with the smartgun or laser sight
+    /// in use; `None` when it goes by the Physical limit or the launcher.
+    pub fn accuracy(&self, rules: &Rules, weapon: &Weapon) -> Option<[u8; 2]> {
+        let Some(Accuracy::Fixed(accuracy)) = weapon.accuracy else {
+            return None;
+        };
+        let built_in = self.gear(rules).map_or(&[][..], |g| &g.includes);
+        let added = self.with.iter().map(|p| &p.id);
+        let ids: Vec<_> = built_in.iter().chain(added).collect();
+        let on = rules.gear.iter().filter(|g| ids.contains(&&g.id));
+        let aim = on.map(|g| g.aim).max().unwrap_or(0);
+        Some([accuracy, accuracy + aim])
     }
 
     /// The highest Armor Rating of it and the parts worn with it.
@@ -137,6 +174,14 @@ impl GearPick {
             (None, _) if gear.names_skill() => problems.push("needs a skill".to_owned()),
             _ => {}
         }
+        match self.class {
+            Some(_) if gear.classes.is_empty() => problems.push("takes no class".to_owned()),
+            None if !gear.classes.is_empty() => problems.push("needs a class".to_owned()),
+            Some(class) if !gear.classes.contains(&class) => {
+                problems.push(format!("not made for {}", class.title().to_lowercase()));
+            }
+            _ => {}
+        }
         let detail = self.names_detail(rules);
         let named = self.detail.as_ref().map(|d| !d.trim().is_empty());
         match named {
@@ -185,6 +230,9 @@ impl GearPick {
                 problems.push(format!("parts need {used} Capacity, {capacity} available"));
             }
         }
+        if !all_mounted(&gear.mounts, &self.mounted(rules)) {
+            problems.push("more accessories than mounts".to_owned());
+        }
         // What a part needs beside it is a problem of the item both are in.
         for part in &self.with {
             let part_gear = part.gear(rules);
@@ -212,6 +260,17 @@ impl GearPick {
         let parts = self.with.iter().flat_map(|p| p.problems(rules, Some(gear)));
         own.chain(parts).collect()
     }
+}
+
+/// Whether each accessory finds a mount of its own among the `free` ones.
+fn all_mounted(free: &[Mount], accessories: &[&[Mount]]) -> bool {
+    let Some((mounts, rest)) = accessories.split_first() else {
+        return true;
+    };
+    free.iter().filter(|m| mounts.contains(m)).any(|mount| {
+        let left: Vec<_> = free.iter().copied().filter(|m| m != mount).collect();
+        all_mounted(&left, rest)
+    })
 }
 
 fn total(costs: impl Iterator<Item = u32>) -> u32 {
@@ -299,7 +358,10 @@ impl Character {
             .gear(rules)
             .and_then(|g| g.device_rating_at(pick.rating))
             .unwrap_or(0);
-        if avail > avail_max {
+        let rating_max = rules.creation.gear_rating_max;
+        if let Some(rating) = pick.rating.filter(|n| *n > rating_max) {
+            Some(format!("Rating {rating}, at most {rating_max}"))
+        } else if avail > avail_max {
             Some(format!("availability {avail}, at most {avail_max}"))
         } else if device > device_max {
             Some(format!("Device Rating {device}, at most {device_max}"))

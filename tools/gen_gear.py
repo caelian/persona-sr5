@@ -8,22 +8,20 @@
 # chameleon suit EN 10R, 1,700, +2 to the Sneaking limit and with WiFi +2 dice; chemical seal EN 6,000; chemical protection EN table on
 # p.409 against contact only, but its text and GRW p.410 against inhalation too.
 # skilljack EN Essence Rating x 0.1, Rating x 20,000.
-# Not here yet: autosofts (drones), what a smartlink and a gyromount do
-# and unarmed damage (weapons), the lifestyle costs of the suprathyroid gland and the symbiotes.
+# Weapons: gen_weapons.py.
+# Not here yet: autosofts (drones), what a smartlink and a gyromount do and unarmed damage, the lifestyle costs of the suprathyroid gland and the symbiotes.
 # muscle toner / augmentation: EN with nothing else that raises the attribute, DE not with muscle
 # replacement only. skillwires: DE erratum availability Rating x 3, both our books print x 4.
 # skillsofts: EN availability 8 / 4 / 2, as DE before its erratum.
 import sys, pathlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))  # -I leaves tools/ off sys.path
-from gen_common import q, write, texts
+import gen_weapons
+from gen_common import fits, fits_item, per, q, write, texts
 
 R, F = "restricted", "forbidden"
 RATED = "ratings = [1, 6]"
 G = []
-
-def per(n):
-    return f"{{ per-rating = {n} }}"
 
 # What the books call built in but don't sell by itself: (id, (en, page), (de, page)).
 COMMLINK = [
@@ -57,7 +55,6 @@ OTHER = [
     # DE erratum: instead of +2 to the Sneaking limit, and no WiFi bonus.
     ("hard-to-spot", ("Perception tests to spot the wearer at -2 dice", 437),
      ("Wahrnehmungsproben, um den Träger zu entdecken, mit -2 Würfeln", 440)),
-    ("concealable-holster", ("Concealable holster in the jacket", 437), ("Tarnholster im Jackett", 440)),
     ("ruthenium-coating", ("Ruthenium polymer coating", 437), ("Rutheniumpolymerbeschichtung", 440)),
     ("biomonitor", ("Biomonitor", 437), ("Vitalmonitor", 441)),
     ("toxin-seal", ("Immunity to contact and inhalation toxins", 409),
@@ -123,7 +120,8 @@ WIFI = [
     ("wifi-quick-draw", ("Readying the weapon is a Free Action", 457),
      ("Bereitmachen der Waffe ist eine Freie Handlung", 462)),
 ]
-FEATURES = COMMLINK + DECK + OTHER + WIFI
+WIFI += gen_weapons.WIFI
+FEATURES = COMMLINK + DECK + OTHER + gen_weapons.FEATURES + WIFI
 
 def features(entries, key="features"):
     return f"{key} = [{', '.join(q(x[0]) for x in entries)}]"
@@ -348,12 +346,6 @@ for id, en, de, avail, cost in [
       extra=['choice = "skill"'] + ([] if id == "tool-kit" else [feature("spare-parts")]))
 
 # Core p.436-437 / GRW p.439-440.
-def fits(kind):
-    return f"fits = {{ kind = {q(kind)} }}"
-
-def fits_item(id):
-    return f"fits = {{ item = {q(id)} }}"
-
 def resists(when, test="damage-resistance"):
     return f"effects = [{{ dice = {{ pool = {{ test = {q(test)} }}, by = {{ per-level = 1 }}, when = {q(when)} }} }}]"
 
@@ -382,7 +374,7 @@ g("synthleather", ("(Synth)leather", 436), ("(Kunst-)Lederkleidung", 440), "clot
 # (id, en, de, Armor Rating, avail, legality, cost, features).
 for id, en, de, rating, avail, legality, cost, built_in in [
     ("actioneer-business-clothes", "Actioneer Business Clothes", "Actioneer Geschäftskleidung", 8, 8, None, 1500,
-     ["concealable-holster"]),
+     []),
     ("armor-clothing", "Armor clothing", "Panzerkleidung", 6, 2, None, 450, []),
     ("armor-jacket", "Armor jacket", "Panzerjacke", 12, 2, None, 1000, []),
     ("armor-vest", "Armor vest", "Panzerweste", 9, 4, None, 500, []),
@@ -396,7 +388,8 @@ for id, en, de, rating, avail, legality, cost, built_in in [
     takes = MODS.replace("]", ', "electrochromic"]') if id == "armor-clothing" else MODS
     g(id, (en, 436), (de, 440), "armor", cost, avail, legality,
       extra=[*body_armor(rating), takes] + ([feature(*built_in)] if built_in else [])
-      + ([needs_wifi("biomonitor")] if "biomonitor" in built_in else []))
+      + ([needs_wifi("biomonitor")] if "biomonitor" in built_in else [])
+      + (['includes = ["concealable-holster"]'] if id == "actioneer-business-clothes" else []))
 HEADGEAR = ["capacity = 6", 'takes = ["headgear", "vision", "audio", "spatial-recognizer"]']
 FULL_BODY = fits_item("full-body-armor")
 g("full-helmet", ("Full helmet", 436), ("Vollhelm", 440), "armor", 500,
@@ -430,7 +423,7 @@ for id, en, de, avail, cost in [
     ("riot-shield", "Riot shield", "Schutzschild", 10, 1500),
 ]:
     g(id, (en, 438), (de, 441), "helmets-and-shields", cost, avail, R,
-      extra=["armor-bonus = 6", "capacity = 6", 'takes = ["protection"]']
+      extra=["armor-bonus = 6", "capacity = 6", 'takes = ["protection"]', gen_weapons.SHIELDS[id]]
       + ([needs_wifi("recharging")] if id == "riot-shield" else []))
 
 # Core p.448-449 / GRW p.453.
@@ -470,11 +463,11 @@ for id, en, de, avail, legality, cost, extra in [
     # Core p.432 / GRW p.434 for what is built in.
     ("imaging-scope", "Imaging scope", "Zielfernrohr", 2, None, 300,
      ["capacity = 3", *holds(2, *VISION), 'includes = ["micro-camera", "vision-magnification"]',
-      needs_wifi("shared-view")]),
+      fits("weapon-accessory"), 'mounts = ["top"]', "sold-alone = true", needs_wifi("shared-view")]),
     # Optical devices take no enhancements.
     ("endoscope", "Endoscope", "Endoskop", 8, None, 250, [ROPE]),
     ("mage-sight-goggles", "Mage sight goggles", "Mage-Sight-Brille", 12, R, 3000, [ROPE]),
-    ("periscope", "Periscope", "Periskop", 3, None, 50, [needs_wifi("around-corners")]),
+    ("periscope", "Periscope", "Periskop", 3, None, 50, []),
 ]:
     g(id, (en, 444), (de, 448), "optics", cost, avail, legality, extra=extra)
 RATED_3 = "ratings = [1, 3]"
@@ -779,7 +772,7 @@ for id, en, de, essence, avail, legality, cost, extra in [
      [rated(12), effects(modify('"wound-boxes-ignored"'))]),
     ("mnemonic-enhancer", "Mnemonic enhancer", "Mnemoverstärker", per(10), per(5), None, per(9000),
      [rated(3), effects(modify('{ limit = "mental" }'), dice('test = "memory"', BY_RATING),
-                        dice(None, BY_RATING, "using-knowledge-or-language"))]),
+                        *(f'{{ dice = {{ pool = {q(pool)}, by = {BY_RATING} }} }}' for pool in ("knowledge", "language")))]),
     ("pain-editor", "Pain editor", "Schmerzeditor", 30, 18, F, 48000,
      [ON_DEMAND, effects(*augments(1, "willpower"), *augments(-1, "intuition"), NO_WOUNDS,
                          dice(PERCEPTION, -4, "noticing-by-touch"))]),
@@ -791,6 +784,8 @@ for id, en, de, essence, avail, legality, cost, extra in [
      [rated(3), SOLE, effects(*FASTER)]),
 ]:
     implant(id, en, de, (460, 466), "cultured-bioware", essence, cost, avail, legality, extra)
+
+gen_weapons.add(g, feature, needs_wifi)
 
 # GRW p.459-466; each side lists the other. Wired reflexes and reaction enhancers do go
 # together with the wireless of both on (`wifi-with`).
@@ -813,9 +808,9 @@ for i, (id, en, de, toml) in enumerate(G):
     if others:
         G[i] = (id, en, de, toml.replace("\ncost = ", f"\nconflicts = [{', '.join(map(q, others))}]\ncost = ", 1))
 
-assert len({x[0] for x in G}) == len(G) == 258, len(G)
+assert len({x[0] for x in G}) == len(G) == 384, len(G)
 
-HEAD = """# Gear (Core p.243-246, p.267, p.436-446, p.448-449, p.451-461 / GRW p.241-243, p.439-450, p.453,
+HEAD = """# Gear (Core p.243-246, p.267, p.421-446, p.448-449, p.451-461 / GRW p.241-243, p.424-450, p.453,
 # p.455-466).
 # `cost` (nuyen) and `avail`: a number, `{ base, per-rating }`, or one value per rating.
 # `rated-device`: the item's Rating is its Device Rating. `adds-avail`: the availability
@@ -837,7 +832,12 @@ HEAD = """# Gear (Core p.243-246, p.267, p.436-446, p.448-449, p.451-461 / GRW p
 # WiFi on; `wifi-features`: what else that does. `wifi-with`: the two only work together with the
 # WiFi of both on, and may then add more than +4 to an attribute. `limb`: where a cyberlimb
 # goes and how much of it there is; `enhances`: the attribute of its limb the Rating adds to. `both-legs`: works only with one of
-# the same Rating in the other leg. `skillsofts`: what the implant does for skillsofts."""
+# the same Rating in the other leg. `skillsofts`: what the implant does for skillsofts.
+# `weapons`: the ways to attack with it; `recoil` in them without and with the stock or tripod it
+# comes with. `mounts`: those of a weapon, or those an accessory can go on, using up one; what is built
+# in needs none. `aim`: added to the Accuracy, only the highest counts; `recoil`: the Recoil
+# Compensation an accessory gives. `host-priced`: costs as much as what it goes into. `load`: what
+# ammunition does to the damage; `classes`: it is for weapons of one of them, named when bought."""
 write("data/gear.toml", "\n\n".join([HEAD] + [x[3] for x in G]) + "\n")
 write("data/lang/en/gear.toml", texts(G, 1, "sr5", {"fake-license": LICENSES}))
 write("data/lang/de/gear.toml", texts(G, 2, "sr5-de", {"fake-license": LICENSES}))

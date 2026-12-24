@@ -247,6 +247,10 @@ fn gear_problems() {
     error("cost = 1\nrated-device = true", "`rated-device` needs");
     error("cost = 1\nhost-rated = true", "`host-rated` needs");
     error("cost = 1\nsensor-max = 2", "`sensor-max` goes with");
+    error("cost = 1\nhost-priced = true", "goes with `fits`");
+    error("cost = 1\nmounts = [\"top\"]", "`mounts` are for");
+    error("cost = 1\nclasses = [\"tasers\"]", "go with a `load`");
+    error("cost = 1\nweapons = [{ skill = \"nope\" }]", "nope");
     error("cost = 1\npack = 0", "`pack` is at least 1");
     error("cost = 1\nadds-avail = true", "goes with `fits`");
     error("cost = 1\nsuggestions = [\"a\"]", "need a `detail` choice");
