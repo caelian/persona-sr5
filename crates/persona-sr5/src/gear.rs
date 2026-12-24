@@ -706,19 +706,20 @@ fn grades(rules: &Rules, character: &Character, pick: &GearPick) -> Vec<(String,
     grades.to_vec()
 }
 
-/// The values of a weapon for the narrow details pane: they wrap between two values,
-/// never inside one.
+/// The values of a weapon for the narrow details pane.
 fn weapon_rows(rules: &Rules, pick: &GearPick, cx: &App) -> impl Iterator<Item = Div> {
     let texts = weapon_texts(rules, pick).into_iter();
-    texts.map(|lines| {
-        let lines = lines.into_iter().map(|line| {
-            let values = line.split_inclusive(" ·");
-            let values = values.map(|v| note(v.trim_start().to_string(), cx));
-            div().h_flex().flex_wrap().gap_x_1().children(values)
-        });
-        let lines = div().v_flex().flex_1().min_w_0().children(lines);
-        ruled_row(cx).py_2().child(lines)
-    })
+    texts.map(|lines| ruled_row(cx).py_2().child(value_lines(lines, cx)))
+}
+
+/// Lines of `weapon_texts`: they wrap between two values, never inside one.
+pub(super) fn value_lines(lines: Vec<String>, cx: &App) -> Div {
+    let lines = lines.into_iter().map(|line| {
+        let values = line.split_inclusive(" ·");
+        let values = values.map(|v| note(v.trim_start().to_string(), cx));
+        div().h_flex().flex_wrap().gap_x_1().children(values)
+    });
+    div().v_flex().flex_1().min_w_0().children(lines)
 }
 
 /// "+2 limit Noticing by sight": what the item does at its Rating, and what does not work

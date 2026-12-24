@@ -119,7 +119,7 @@ fn automatic(
             karma => karma.to_string(),
         };
         let name = display_name(rules, "magic-types", &magic.kind);
-        rows.push((name, karma, "Magic type, set on the Overview".into()));
+        rows.push((name, karma, "Magic type, set on the Creation tab".into()));
     }
     let mut granted: Vec<_> = character
         .granted_qualities(rules)
@@ -177,7 +177,7 @@ fn picked_on(rules: &Rules, quality: &Quality) -> Option<&'static str> {
     if quality.way.is_some() || quality.mentor.is_some() {
         Some("Set on the Magic tab")
     } else if is_dracomorphosis(rules, &quality.id) {
-        Some("Set on the Overview")
+        Some("Set on the Creation tab")
     } else {
         None
     }
@@ -744,7 +744,7 @@ mod tests {
         assert_eq!(
             names(&c, QualityKind::Positive),
             [
-                "Magician; Magic type, set on the Overview",
+                "Magician; Magic type, set on the Creation tab",
                 "Low-Light Vision; From Elf"
             ]
         );

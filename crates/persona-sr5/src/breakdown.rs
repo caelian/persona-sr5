@@ -58,15 +58,26 @@ impl Breakdown {
 
     /// The number as a button that opens the popover.
     pub(super) fn button(self, id: String, cx: &App) -> AnyElement {
+        let number = div().text_sm().child(self.total.clone());
+        self.opened_by(number, id, cx)
+    }
+
+    /// The same as a `figure`.
+    pub(super) fn figure(self, id: String, cx: &App) -> AnyElement {
+        let number = figure(self.total.clone(), cx);
+        self.opened_by(number, id, cx)
+    }
+
+    fn opened_by(self, number: Div, id: String, cx: &App) -> AnyElement {
         // Beside the number, so that a column's numbers stay aligned.
         let mark = self.marked.then(|| {
             let mark = div().absolute().left(px(-4.0)).size(px(5.0));
             mark.rounded_full().bg(cx.theme().primary)
         });
-        let number = div().text_sm().child(self.total.clone());
         let button = Button::new(SharedString::from(id.clone()))
             .ghost()
             .xsmall()
+            .h_auto()
             .px(PADDING)
             .child(number);
         let popover = Popover::new(SharedString::from(format!("{id}-breakdown")))

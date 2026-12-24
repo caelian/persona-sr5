@@ -11,7 +11,7 @@ use gpui::{
     EntityId, FocusHandle, Focusable, Hsla, Image, ImageFormat, InteractiveElement, IntoElement,
     KeyBinding, Menu, MenuItem, ParentElement, PathPromptOptions, Pixels, QuitMode, Render,
     ScrollHandle, SharedString, Stateful, StatefulInteractiveElement, Styled, Task, TaskExt,
-    WeakEntity, Window, WindowBounds, WindowOptions, actions, div, img, px, size,
+    WeakEntity, Window, WindowBounds, WindowOptions, actions, div, img, px, relative, size,
 };
 use gpui_component::{
     ActiveTheme, Disableable, GlobalState, Icon, IconName, IndexPath, Root, Selectable, Sizable,
@@ -30,12 +30,12 @@ use gpui_component::{
 };
 use persona_sr5_core::character::{
     ADEPT, Base, BasePart, Bonus, BonusKind, BonusTo, Character, ComplexFormPick, Contact,
-    Creation, CreationMethod, CreationReport, DicePool, ESSENCE_MAX, Essence, Formula, GearPick,
-    Initiative, KNOWLEDGE_POINTS, KnowledgeKind, KnowledgePick, LETTERS, Level, MENTOR_SPIRIT,
-    MYSTIC_ADEPT, Magic, MentorSide, NATURAL, PowerPick, Priorities, Priority, Profile,
-    QualityPick, RitualPick, RuleChoices, SPECIALIZATION_DICE, Scope, Side, SkillKey, SkillPick,
-    Source, SourceBonus, Value, is_mastery, is_way, mentor_offers_skill, power_allows_skill,
-    power_cost,
+    Creation, CreationMethod, CreationReport, Derived, DicePool, ESSENCE_MAX, Essence, Formula,
+    GearPick, Initiative, KNOWLEDGE_POINTS, KnowledgeKind, KnowledgePick, LETTERS, Level,
+    MENTOR_SPIRIT, MYSTIC_ADEPT, Magic, MentorSide, NATURAL, PowerPick, Priorities, Priority,
+    Profile, QualityPick, RitualPick, RuleChoices, SPECIALIZATION_DICE, Scope, Side, SkillKey,
+    SkillPick, Source, SourceBonus, Value, is_mastery, is_way, mentor_offers_skill,
+    power_allows_skill, power_cost,
 };
 use persona_sr5_core::edit::*;
 use persona_sr5_core::files::replace_file;
@@ -53,6 +53,7 @@ mod agents;
 mod attributes;
 mod breakdown;
 mod contacts;
+mod creation;
 mod drake;
 mod gear;
 mod knowledge;
@@ -76,6 +77,7 @@ use agents::*;
 use attributes::*;
 use breakdown::*;
 use contacts::*;
+use creation::*;
 use drake::*;
 use gear::*;
 use knowledge::*;
@@ -152,6 +154,7 @@ struct Persona {
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Tab {
     Overview,
+    Creation,
     Attributes,
     Skills,
     Qualities,
@@ -161,6 +164,13 @@ enum Tab {
     Resonance,
     Drake,
     Rules,
+}
+
+impl Tab {
+    /// Where a character opens: a new one, without a file yet, has nothing to sum up.
+    fn first(path: Option<&Path>) -> Self {
+        path.map_or(Tab::Creation, |_| Tab::Overview)
+    }
 }
 
 impl Persona {
@@ -310,6 +320,7 @@ impl Persona {
         self.saved = Some(character.clone());
         self.character = Some(character);
         self.show_names(window, cx);
+        self.tab = Tab::first(path.as_deref());
         self.path = path;
         self.editing_profile = None;
         set_menus(cx, true);
@@ -386,6 +397,7 @@ fn shown_tabs(rules: &Rules, character: &Character) -> Vec<Tab> {
     let leftover = |f: fn(&Magic) -> bool| picks.is_some_and(f);
     let mut shown = vec![
         Tab::Overview,
+        Tab::Creation,
         Tab::Attributes,
         Tab::Skills,
         Tab::Qualities,
@@ -492,7 +504,8 @@ impl Render for Persona {
                 tabs = Some(tab_bar(shown, self.tab, &problems, cx));
                 side = Some(panel(rules, character, problems, cx));
                 match self.tab {
-                    Tab::Overview => overview(rules, character, &self.name, cx).into_any_element(),
+                    Tab::Overview => overview(rules, character, cx).into_any_element(),
+                    Tab::Creation => creation(rules, character, &self.name, cx).into_any_element(),
                     Tab::Attributes => attributes(rules, character, cx).into_any_element(),
                     Tab::Skills => {
                         skills(rules, character, &mut self.skills, window, cx).into_any_element()
@@ -655,6 +668,7 @@ fn open_window(
                     cx.notify();
                 })
                 .detach();
+                let path = path.flatten();
                 let mut this = Persona {
                     number,
                     focus,
@@ -671,8 +685,8 @@ fn open_window(
                     trail: Trail::default(),
                     name,
                     contact_names: Vec::new(),
-                    path: path.flatten(),
-                    tab: Tab::Overview,
+                    tab: Tab::first(path.as_deref()),
+                    path,
                     skills: SkillsView::default(),
                     show_powers: false,
                     gear_area: GearArea::default(),

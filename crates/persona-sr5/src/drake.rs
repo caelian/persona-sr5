@@ -190,7 +190,7 @@ fn dracoform(rules: &Rules, character: &Character, element: &str, cx: &App) -> D
     };
     // The values assume valid references.
     if !character.check(rules).is_empty() {
-        return hidden(HIDDEN_BY_ERRORS);
+        return hidden("Shown once the errors under \"To fix\" are fixed.");
     }
     let Some(form) = character.dracoform(rules) else {
         return hidden("No shifting while Karma is owed or without Magic.");

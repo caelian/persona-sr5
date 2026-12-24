@@ -74,7 +74,7 @@ fn weapon_lines(rules: &Rules, pick: &GearPick, weapon: &Weapon) -> Vec<String> 
 }
 
 /// "5 (7)": the value with everything in use in brackets, as the books print it.
-fn bracketed(plain: u8, full: u8) -> String {
+pub(super) fn bracketed(plain: u8, full: u8) -> String {
     if plain == full {
         plain.to_string()
     } else {

@@ -231,14 +231,11 @@ fn skill_list(
             let available =
                 character.skill_available(rules, skill) && allowed(rules, character, "skills", id);
             let details = character.skill_details(rules, skill);
-            let chipped = |detail: &Option<String>| {
-                let pool = character.dice_pool(rules, id, detail.as_deref());
-                pool.is_some_and(|p| p.skillsoft().is_some())
-            };
             let trained = || {
                 picks().next().is_some()
-                    || character.skill_rating(rules, id, None) > 0
-                    || details.iter().any(chipped)
+                    || details
+                        .iter()
+                        .any(|d| is_trained(rules, character, id, d.as_deref()))
             };
             if !(available || picks().next().is_some())
                 || (view.trained_only && !trained() && !picked)
@@ -286,6 +283,17 @@ fn skill_list(
                 .children(rows),
         )
         .scrollbar(&view.scroll, ScrollbarAxis::Vertical)
+}
+
+/// Whether the skill is learned or comes from an activesoft.
+pub(super) fn is_trained(
+    rules: &Rules,
+    character: &Character,
+    id: &str,
+    detail: Option<&str>,
+) -> bool {
+    let pool = || character.dice_pool(rules, id, detail);
+    character.skill_rating(rules, id, detail) > 0 || pool().is_some_and(|p| p.skillsoft().is_some())
 }
 
 /// The button with a skill's dice; `None` when it can't be rolled.

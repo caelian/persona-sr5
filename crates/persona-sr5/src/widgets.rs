@@ -172,8 +172,11 @@ pub(super) fn heading(text: impl Into<SharedString>, cx: &App) -> Div {
     }
 }
 
-/// Stands in for values that assume valid references.
-pub(super) const HIDDEN_BY_ERRORS: &str = "Shown once the errors under \"To fix\" are fixed.";
+/// A number that stands out.
+pub(super) fn figure(text: impl Into<SharedString>, cx: &App) -> Div {
+    // As high in a button, which has a line height of its own.
+    heading(text, cx).text_2xl().line_height(relative(1.25))
+}
 
 /// A form row: the muted label, then its control.
 pub(super) fn field(label: impl Into<SharedString>, control: impl IntoElement, cx: &App) -> Div {

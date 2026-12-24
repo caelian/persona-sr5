@@ -37,7 +37,7 @@ pub(super) fn attributes(rules: &Rules, character: &Character, cx: &mut Context<
             }
         }
     }
-    let stats = checked_stats(rules, character, cx);
+    let stats = stats(rules, character, cx);
     columns(480.0, table, stats).text_sm()
 }
 
@@ -102,4 +102,152 @@ fn attribute_row(
     }
     let karma = character.attribute_karma(rules, attribute).to_string();
     row.child(muted(karma, cx).w(px(KARMA)))
+}
+
+/// The derived values and test pools of the character, or of its dracoform.
+pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
+    let d = character.derived(rules);
+    // Every value that opens a breakdown is named by its label.
+    let button = |of: Breakdown, label: &str| of.button(format!("stat-{label}"), cx);
+    let explained = |label: &str, total: String, value: Value| {
+        let of = Breakdown::value(rules, label.into(), total, &value);
+        (label.to_owned(), button(of, label))
+    };
+    let value = |label: &str, value: Value| explained(label, value.total().to_string(), value);
+    let test = |label: &str, t| {
+        let of = Breakdown::pool(rules, label.into(), &character.test_pool(rules, t));
+        (label.to_owned(), button(of, label))
+    };
+    let text = |label: &str, value: String| (label.to_owned(), value.into_any_element());
+    let mut combat = vec![
+        explained(
+            "Initiative",
+            initiative_text(&d.initiative),
+            character.initiative(rules),
+        ),
+        text("Astral initiative", initiative_text(&d.astral_initiative)),
+        value(
+            "Physical monitor",
+            character.monitor(rules, Attribute::Body),
+        ),
+        value(
+            "Stun monitor",
+            character.monitor(rules, Attribute::Willpower),
+        ),
+        value("Overflow", character.overflow(rules)),
+        text("Wound modifier", wound_text(&d)),
+        test("Damage Resistance", Test::DamageResistance),
+        test("Toxin Resistance", Test::ToxinResistance),
+        test("Surprise (3)", Test::Surprise),
+    ];
+    let drain = drain_tests(rules, character);
+    combat.extend(drain.map(|(label, t)| test(label, t)));
+    let limits = vec![
+        value("Physical limit", character.limit(rules, Limit::Physical)),
+        value("Mental limit", character.limit(rules, Limit::Mental)),
+        value("Social limit", character.limit(rules, Limit::Social)),
+    ];
+    let mut tests = vec![
+        test("Composure", Test::Composure),
+        test("Judge Intentions", Test::JudgeIntentions),
+        test("Memory", Test::Memory),
+    ];
+    if character.qualities.iter().any(|q| q.id == "unsteady-hands") {
+        tests.push(test("Unsteady Hands (4)", Test::UnsteadyHands));
+    }
+    if let Some(t) = character.mentor_test(rules) {
+        let mentor = t
+            .threshold
+            .map_or("Mentor".to_owned(), |n| format!("Mentor ({n})"));
+        tests.push(test(&mentor, Test::Mentor));
+    }
+    tests.push(text("Lift / carry", format!("{} / {} kg", d.lift, d.carry)));
+    tests.push(text("Walk / run", format!("{} / {} m", d.walk, d.run)));
+    tests.push(text("Essence", character.essence(rules).to_string()));
+    // What most characters have none of is listed only when there is some.
+    if d.armor > 0 {
+        combat.push(explained("Armor", armor_text(&d), character.armor(rules)));
+    }
+    let some = |(label, stat)| {
+        let of = character.stat_value(rules, stat);
+        (of.total() > 0).then(|| value(label, of))
+    };
+    let extras = [
+        ("Hardened mystic armor", Stat::HardenedMysticArmor),
+        ("Reach", Stat::Reach),
+        ("Biofeedback filtering", Stat::BiofeedbackFiltering),
+    ];
+    combat.extend(extras.into_iter().filter_map(some));
+    tests.extend(some(("Notoriety", Stat::Notoriety)));
+    let situational = character.situational_dice(rules);
+    if !situational.is_empty() {
+        let label = "Situational dice";
+        let of = Breakdown::situations(rules, label.into(), &situational);
+        tests.push((label.into(), button(of, label)));
+    }
+    let limbs = character.working_limbs(rules).map(|(pick, _)| {
+        let values = LIMB_ATTRIBUTES.map(|attribute| {
+            let value = pick.limb_attribute(rules, attribute).unwrap_or(0);
+            format!("{attribute:?} {value}")
+        });
+        text(&gear_label(rules, pick), values.join(" · "))
+    });
+    let limbs: Vec<_> = limbs.collect();
+    let limbs = (!limbs.is_empty()).then_some(("Cyberlimbs", limbs));
+    let sections = [
+        ("Combat", combat),
+        ("Limits", limits),
+        ("Tests and movement", tests),
+    ];
+    // First, to stand beside the body's attributes.
+    let sections = limbs.into_iter().chain(sections);
+    div()
+        .v_flex()
+        .gap_5()
+        .text_sm()
+        .children(sections.map(|(title, lines)| titled_lines(title, lines, cx)))
+}
+
+/// "10 + 1D6"
+pub(super) fn initiative_text(initiative: &Initiative) -> String {
+    format!("{} + {}D6", initiative.base, initiative.dice)
+}
+
+pub(super) fn armor_text(d: &Derived) -> String {
+    match d.hardened_armor {
+        0 => d.armor.to_string(),
+        hardened => format!("{} ({hardened} hardened)", d.armor),
+    }
+}
+
+/// "-1 per 3 boxes, 2 ignored, 4 more on either monitor or split"
+pub(super) fn wound_text(d: &Derived) -> String {
+    if d.no_wound_modifiers {
+        return "none".into();
+    }
+    let mut text = format!("-1 per {} boxes", d.wound_interval);
+    let (ignored, shared) = (d.wound_boxes_ignored, d.wound_boxes_shared);
+    if ignored > 0 {
+        text += &format!(", {ignored} ignored");
+    }
+    if shared > 0 {
+        let word = if ignored > 0 { "more" } else { "ignored" };
+        text += &format!(", {shared} {word} on either monitor or split");
+    }
+    text
+}
+
+/// The tests to resist Drain the character makes.
+pub(super) fn drain_tests(
+    rules: &Rules,
+    character: &Character,
+) -> impl Iterator<Item = (&'static str, Test)> + use<> {
+    // An adept's tradition gives no spellcasting Drain.
+    let casts = character.follows_tradition(rules) && character.tradition(rules).is_some();
+    let magic = character.magic.as_ref();
+    let adept = magic.is_some_and(|m| matches!(m.kind.as_str(), ADEPT | MYSTIC_ADEPT));
+    let drain = casts.then_some(("Drain", Test::Drain));
+    drain
+        .into_iter()
+        .chain(adept.then_some(("Adept Drain", Test::AdeptDrain)))
 }

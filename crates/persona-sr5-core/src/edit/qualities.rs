@@ -22,7 +22,7 @@ pub fn edit_at(
     }
 }
 
-/// Removes the pick at `i` and what the Magic tab or Overview drops along with it.
+/// Removes the pick at `i` and what the Magic or Creation tab drops along with it.
 pub fn remove(rules: &Rules, c: &mut Character, i: usize) {
     let Some(pick) = c.qualities.get(i) else {
         return;

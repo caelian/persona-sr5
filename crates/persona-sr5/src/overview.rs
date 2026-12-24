@@ -1,414 +1,344 @@
+//! The character at a glance; a part's title opens the tab it is set on.
+
 use super::*;
 
-pub(super) fn overview(
-    rules: &Rules,
-    character: &Character,
-    name: &Entity<InputState>,
-    cx: &mut Context<Persona>,
-) -> impl IntoElement {
-    let metatypes = rules
-        .metatypes
-        .iter()
-        .filter(|m| allowed(rules, character, "metatypes", &m.id))
-        .map(|m| (display_name(rules, "metatypes", &m.id), m.id.clone()))
-        .collect();
-    let (level, priorities) = match &character.creation {
-        Creation::PointBuy { level } => (*level, None),
-        Creation::Priority { level, priorities } | Creation::SumToTen { level, priorities } => {
-            (*level, Some(*priorities))
-        }
-    };
-    let method = method_menu(
-        "method",
-        &character.rules,
-        character.creation.method(),
-        cx,
-        |m| rules_action(move |r, c| set_method(r, c, m)),
-    );
-    let narrow = |menu: AnyElement| cell(220.0).child(menu);
-    let mut basics = div()
-        .v_flex()
-        .gap_2()
-        .child(heading("Character", cx))
-        .child(field("Name", Input::new(name), cx))
-        .child(field(
-            "Metatype",
-            narrow(select(
-                "metatype",
-                display_name(rules, "metatypes", &character.metatype),
-                metatypes,
-                cx,
-                set_metatype,
-            )),
-            cx,
-        ))
-        .child(field(
-            "Magic type",
-            narrow(magic_type_menu(rules, character, cx)),
-            cx,
-        ));
-    if let Some(menu) = dracomorphosis_menu(rules, character, cx) {
-        basics = basics.child(field("Drake", narrow(menu), cx));
-    }
-    basics = basics.child(field("Creation method", narrow(method), cx));
-    // Point-buy has neither play levels nor priorities.
-    if let Some(priorities) = priorities {
-        let levels = [Level::Street, Level::Standard, Level::Prime]
-            .map(|l| (format!("{l:?}"), l))
-            .to_vec();
-        let level = select(
-            "level",
-            format!("{:?}", level.unwrap_or(Level::Standard)),
-            levels,
-            cx,
-            |_, c, l| *creation_parts(&mut c.creation).0 = (l != Level::Standard).then_some(l),
-        );
-        basics = basics
-            .child(field("Play level", narrow(level), cx))
-            .child(priorities_head(rules, character, priorities, cx))
-            .children(
-                PRIORITY_COLUMNS
-                    .map(|column| priority_row(rules, character, priorities, column, cx)),
-            );
-    }
-    basics = basics.child(field(
-        "Karma to nuyen",
-        gear_karma(rules, character, cx),
-        cx,
-    ));
-    columns(480.0, basics, checked_stats(rules, character, cx))
-}
+/// The most rows a list has here.
+const ROWS: usize = 8;
+/// The labels beside the monitors and the qualities.
+const LABEL: f32 = 92.0;
+const BOX: f32 = 22.0;
 
-/// The Karma turned into nuyen, and all nuyen the character has to spend.
-fn gear_karma(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
-    let max = character.gear_karma_max(rules);
-    let set = |rules: &Rules, c: &mut Character, karma: u8| {
-        c.gear_karma = karma.min(c.gear_karma_max(rules));
-    };
-    let steps = stepper("gear-karma".into(), character.gear_karma, 0..=max, cx, set);
-    let total = format!("{} to spend", nuyen(character.nuyen(rules)));
-    div().h_flex().gap_3().child(steps).child(note(total, cx))
-}
-
-/// The character's `stats`, once its references are valid.
-pub(super) fn checked_stats(rules: &Rules, character: &Character, cx: &App) -> Div {
-    if character.check(rules).is_empty() {
-        return stats(rules, character, cx);
-    }
-    div()
-        .v_flex()
-        .gap_1()
-        .child(heading("Derived values", cx))
-        .child(HIDDEN_BY_ERRORS)
-}
-
-/// What a priority letter gives the character, or why it is not available.
-pub(super) type Gives = Result<String, String>;
-
-/// A priority column's title, its letter, and what a letter gives the character.
-pub(super) type PriorityColumn = (
-    &'static str,
-    PriorityField,
-    fn(&Rules, &Character, &PriorityRow) -> Gives,
-);
-
-/// In the order of `PRIORITY_FIELDS`.
-pub(super) const PRIORITY_COLUMNS: [PriorityColumn; 5] = [
-    ("Metatype", PRIORITY_FIELDS[0], metatype_gives),
-    ("Attributes", PRIORITY_FIELDS[1], |_, _, row| {
-        Ok(counted(row.attribute_points, "point"))
-    }),
-    ("Magic", PRIORITY_FIELDS[2], magic_gives),
-    ("Skills", PRIORITY_FIELDS[3], |_, _, row| {
-        let groups = counted(row.skill_group_points, "group point");
-        Ok(format!(
-            "{}, {groups}",
-            counted(row.skill_points, "skill point")
-        ))
-    }),
-    ("Resources", PRIORITY_FIELDS[4], |_, character, row| {
-        let level = character.creation.level().unwrap_or(Level::Standard);
-        Ok(nuyen(row.resources[&level]))
-    }),
-];
-
-/// The title and, under Sum to Ten, the points the letters cost.
-fn priorities_head(rules: &Rules, character: &Character, priorities: Priorities, cx: &App) -> Div {
-    let head = div()
-        .h_flex()
-        .mt_4()
-        .gap_2p5()
-        .child(heading("Priorities", cx));
-    if !matches!(character.creation, Creation::SumToTen { .. }) {
-        return head;
-    }
-    let (spent, total) = (
-        priorities.sum_to_ten(rules),
-        rules.creation.sum_to_ten_total,
-    );
-    let mut sum = note(format!("{spent} of {total} points spent"), cx);
-    if spent > total {
-        sum = sum.text_color(cx.theme().danger);
-    }
-    head.child(sum)
-}
-
-/// A column's letter menu and what the chosen letter gives. The menu says it for each
-/// letter, greys out those not available, and names the column a letter is swapped with or,
-/// under Sum to Ten, its cost and the new total.
-fn priority_row(
-    rules: &Rules,
-    character: &Character,
-    mut priorities: Priorities,
-    (label, letter_of, gives): PriorityColumn,
-    cx: &mut Context<Persona>,
-) -> Div {
-    let at = |gives: fn(&Rules, &Character, &PriorityRow) -> Gives, letter: Priority| {
-        gives(rules, character, &rules.priority[&letter])
-    };
-    let current = *letter_of(&mut priorities);
-    let swaps = matches!(character.creation, Creation::Priority { .. });
-    let letters = LETTERS
-        .map(|letter| {
-            let mut text = match at(gives, letter) {
-                Ok(text) => format!("{letter:?}: {text}"),
-                Err(problem) => return Node::Disabled(format!("{letter:?}: {problem}")),
-            };
-            if letter != current
-                && swaps
-                && let Some(other) = column_with(priorities, letter)
-            {
-                let (other, _, other_gives) = PRIORITY_COLUMNS[other];
-                text += &format!(" (swaps with {other}");
-                if let Err(problem) = at(other_gives, current) {
-                    text += &format!(", {current:?}: {problem}");
-                }
-                text += ")";
-            }
-            if !swaps {
-                let mut changed = priorities;
-                *letter_of(&mut changed) = letter;
-                let cost = rules.priority[&letter].sum_to_ten_cost;
-                let sum = changed.sum_to_ten(rules);
-                let total = rules.creation.sum_to_ten_total;
-                text += &format!(" (costs {cost}, total {sum} of {total})");
-            }
-            let action = rules_action(move |r, c| set_priority(r, c, letter_of, letter));
-            Node::Item(text, action)
-        })
-        .to_vec();
-    let given = match at(gives, current) {
-        Ok(text) => div().child(text),
-        Err(problem) => {
-            let fitting: Vec<_> = LETTERS
-                .into_iter()
-                .filter(|&letter| at(gives, letter).is_ok())
-                .map(|letter| format!("{letter:?}"))
-                .collect();
-            div()
-                .text_color(cx.theme().danger)
-                .child(format!("{problem}, pick {}", one_of(&fitting)))
-        }
-    };
-    let id = format!("priority-{label}");
-    let choice = div()
-        .h_flex()
-        .gap_3()
-        .child(cell(52.0).child(node_menu(id, format!("{current:?}"), letters, cx)))
-        .child(given.flex_1().min_w_0());
-    field(label, choice, cx)
-}
-
-/// "A, B or C"
-fn one_of(names: &[String]) -> String {
-    match names {
-        [first @ .., last] if !first.is_empty() => format!("{} or {last}", first.join(", ")),
-        _ => names.concat(),
-    }
-}
-
-fn metatype_gives(rules: &Rules, character: &Character, row: &PriorityRow) -> Gives {
-    let id = &character.metatype;
-    let metatype = display_name(rules, "metatypes", id);
-    match row.special_attribute_points.get(id) {
-        Some(&points) => Ok(format!("{metatype}, {}", counted(points, "special point"))),
-        None => Err(format!("Not available for {metatype}")),
-    }
-}
-
-fn magic_gives(rules: &Rules, character: &Character, row: &PriorityRow) -> Gives {
-    let Some(magic) = &character.magic else {
-        return Ok("Nothing without a magic type".into());
-    };
-    let kind = rules.magic_types.iter().find(|t| t.id == magic.kind);
-    let (Some(kind), Some(option)) = (kind, row.magic.get(&magic.kind)) else {
-        let name = display_name(rules, "magic-types", &magic.kind);
-        return Err(format!("Not available for {name}"));
-    };
-    let mut gives = vec![format!("{:?} {}", kind.attribute, option.rating)];
-    for (choice, noun) in [
-        (&option.free_skills, "skill"),
-        (&option.free_skill_groups, "skill group"),
-    ] {
-        if let Some(choice) = choice {
-            let count = counted(choice.count.into(), noun);
-            gives.push(format!("{count} at {}", choice.rating));
-        }
-    }
-    for (count, noun) in [
-        (option.spells, "spell"),
-        (option.complex_forms, "complex form"),
-    ] {
-        if count > 0 {
-            gives.push(counted(count, noun));
-        }
-    }
-    Ok(gives.join(", "))
-}
-
-/// The derived values and test pools of the character, or of its dracoform.
-pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
+pub(super) fn overview(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
     let d = character.derived(rules);
-    // Every value that opens a breakdown is named by its label.
-    let button = |of: Breakdown, label: &str| of.button(format!("stat-{label}"), cx);
-    let explained = |label: &str, total: String, value: Value| {
-        let of = Breakdown::value(rules, label.into(), total, &value);
-        (label.to_owned(), button(of, label))
+    let name = match character.name.trim() {
+        "" => "Unnamed",
+        name => name,
     };
-    let value = |label: &str, value: Value| explained(label, value.total().to_string(), value);
-    let test = |label: &str, t| {
-        let of = Breakdown::pool(rules, label.into(), &character.test_pool(rules, t));
-        (label.to_owned(), button(of, label))
-    };
-    let text = |label: &str, value: String| (label.to_owned(), value.into_any_element());
-    let initiative = |i: &Initiative| format!("{} + {}D6", i.base, i.dice);
-    let mut wounds = format!("-1 per {} boxes", d.wound_interval);
-    if d.wound_boxes_ignored > 0 {
-        wounds += &format!(", {} ignored", d.wound_boxes_ignored);
-    }
-    if d.no_wound_modifiers {
-        wounds = "none".into();
-    }
-    let mut combat = vec![
-        explained(
-            "Initiative",
-            initiative(&d.initiative),
-            character.initiative(rules),
-        ),
-        text("Astral initiative", initiative(&d.astral_initiative)),
-        value(
-            "Physical monitor",
-            character.monitor(rules, Attribute::Body),
-        ),
-        value(
-            "Stun monitor",
-            character.monitor(rules, Attribute::Willpower),
-        ),
-        value("Overflow", character.overflow(rules)),
-        text("Wound modifier", wounds),
-        test("Damage Resistance", Test::DamageResistance),
-        test("Toxin Resistance", Test::ToxinResistance),
-        test("Surprise (3)", Test::Surprise),
-    ];
-    // An adept's tradition gives no spellcasting Drain.
-    if character.follows_tradition(rules) && character.tradition(rules).is_some() {
-        combat.push(test("Drain", Test::Drain));
-    }
-    if character
-        .magic
-        .as_ref()
-        .is_some_and(|m| matches!(m.kind.as_str(), ADEPT | MYSTIC_ADEPT))
-    {
-        combat.push(test("Adept Drain", Test::AdeptDrain));
-    }
-    let mut armor = d.armor.to_string();
-    if d.hardened_armor > 0 {
-        armor += &format!(" ({} hardened)", d.hardened_armor);
-    }
-    let limits = vec![
-        value("Physical limit", character.limit(rules, Limit::Physical)),
-        value("Mental limit", character.limit(rules, Limit::Mental)),
-        value("Social limit", character.limit(rules, Limit::Social)),
-    ];
-    let mut tests = vec![
-        test("Composure", Test::Composure),
-        test("Judge Intentions", Test::JudgeIntentions),
-        test("Memory", Test::Memory),
-    ];
-    if character.qualities.iter().any(|q| q.id == "unsteady-hands") {
-        tests.push(test("Unsteady Hands (4)", Test::UnsteadyHands));
-    }
-    if let Some(t) = character.mentor_test(rules) {
-        let mentor = t
-            .threshold
-            .map_or("Mentor".to_owned(), |n| format!("Mentor ({n})"));
-        tests.push(test(&mentor, Test::Mentor));
-    }
-    tests.push(text("Lift / carry", format!("{} / {} kg", d.lift, d.carry)));
-    tests.push(text("Walk / run", format!("{} / {} m", d.walk, d.run)));
-    tests.push(text("Essence", character.essence(rules).to_string()));
-    // What most characters have none of is listed only when there is some.
-    if d.armor > 0 {
-        combat.push(explained("Armor", armor, character.armor(rules)));
-    }
-    let some = |(label, stat)| {
-        let of = character.stat_value(rules, stat);
-        (of.total() > 0).then(|| value(label, of))
-    };
-    let extras = [
-        ("Hardened mystic armor", Stat::HardenedMysticArmor),
-        ("Reach", Stat::Reach),
-        ("Biofeedback filtering", Stat::BiofeedbackFiltering),
-    ];
-    combat.extend(extras.into_iter().filter_map(some));
-    tests.extend(some(("Notoriety", Stat::Notoriety)));
-    let situational = character.situational_dice(rules);
-    if !situational.is_empty() {
-        let label = "Situational dice";
-        let of = Breakdown::situations(rules, label.into(), &situational);
-        tests.push((label.into(), button(of, label)));
-    }
-    let limbs = character.working_limbs(rules).map(|(pick, _)| {
-        let values = LIMB_ATTRIBUTES.map(|attribute| {
-            let value = pick.limb_attribute(rules, attribute).unwrap_or(0);
-            format!("{attribute:?} {value}")
-        });
-        text(&gear_label(rules, pick), values.join(" · "))
-    });
-    let limbs: Vec<_> = limbs.collect();
-    let limbs = (!limbs.is_empty()).then_some(("Cyberlimbs", limbs));
-    let sections = [
-        ("Combat", combat),
-        ("Limits", limits),
-        ("Tests and movement", tests),
-    ];
-    // First, to stand beside the body's attributes.
-    let sections = limbs.into_iter().chain(sections);
+    let magic = character.magic.iter();
+    let magic = magic.map(|m| display_name(rules, "magic-types", &m.kind));
+    let metatype = display_name(rules, "metatypes", &character.metatype);
+    let about: Vec<_> = std::iter::once(metatype).chain(magic).collect();
+    let title = div()
+        .h_flex()
+        .items_end()
+        .gap_3()
+        .child(heading(name.to_owned(), cx).text_2xl())
+        .child(muted(about.join(" · "), cx).pb_1());
+    let left = div()
+        .v_flex()
+        .gap_6()
+        .child(condition(rules, character, &d, cx))
+        .child(figures(rules, character, &d, cx))
+        .child(attribute_values(rules, character, cx))
+        .children(best_skills(rules, character, cx));
+    let right = div()
+        .v_flex()
+        .gap_6()
+        .children(magic_values(rules, character, cx))
+        .children(weapons(rules, character, cx))
+        .children(quality_names(rules, character, cx));
     div()
         .v_flex()
         .gap_5()
         .text_sm()
-        .children(sections.map(|(title, lines)| titled_lines(title, lines, cx)))
+        .child(title)
+        .child(columns(PAGE / 2.0, left, right))
 }
 
-/// Menu of the creation methods the books of `rules` have.
-pub(super) fn method_menu(
-    id: &'static str,
-    rules: &RuleChoices,
-    current: CreationMethod,
+/// A part's title, which opens its tab, and a note such as "8 of 14".
+fn section(
+    title: &'static str,
+    about: String,
     cx: &mut Context<Persona>,
-    action: impl Fn(CreationMethod) -> MenuAction,
-) -> AnyElement {
-    let methods = [
-        CreationMethod::Priority,
-        CreationMethod::SumToTen,
-        CreationMethod::PointBuy,
-    ]
-    .into_iter()
-    .filter(|&m| rules.allows_method(m))
-    .map(|m| (method_name(m).to_string(), action(m)))
-    .collect();
-    menu(id, method_name(current).into(), methods, cx)
+    open: fn(&mut Persona),
+) -> Div {
+    let icon = Icon::new(IconName::ChevronRight).xsmall();
+    let label = div()
+        .h_flex()
+        .gap_1()
+        .child(heading(title, cx).text_base())
+        .child(icon.text_color(cx.theme().muted_foreground));
+    let button = Button::new(title)
+        .ghost()
+        .small()
+        .px_1()
+        .accessibility_label(title)
+        .child(label)
+        .on_click(cx.listener(move |this, _, _, cx| {
+            open(this);
+            cx.notify();
+        }));
+    // The title, not its button's edge, is in line with what is below.
+    let head = div().h_flex().gap_2().ml_neg_1().child(button);
+    div().v_flex().gap_1().child(head.child(note(about, cx)))
+}
+
+/// "8 of 14" when not all are shown.
+fn shown_of(all: usize) -> String {
+    if all > ROWS {
+        format!("{ROWS} of {all}")
+    } else {
+        String::new()
+    }
+}
+
+/// A box of a condition monitor, by what filling it does.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum WoundBox {
+    /// Never counts for wound modifiers.
+    Ignored,
+    Counted,
+    /// The wound modifier becomes this.
+    Step(u8),
+}
+
+fn wound_boxes(count: u8, d: &Derived) -> Vec<WoundBox> {
+    let ignored = d.wound_boxes_ignored;
+    let interval = d.wound_interval.max(1);
+    let filling = |n: u8| match n {
+        _ if d.no_wound_modifiers => WoundBox::Counted,
+        _ if n <= ignored => WoundBox::Ignored,
+        _ if (n - ignored).is_multiple_of(interval) => WoundBox::Step((n - ignored) / interval),
+        _ => WoundBox::Counted,
+    };
+    (1..=count).map(filling).collect()
+}
+
+/// The monitors as rows of boxes, and what they do to the character's tests.
+fn condition(rules: &Rules, character: &Character, d: &Derived, cx: &mut Context<Persona>) -> Div {
+    let row = |label: &'static str, value: Value, boxes: Vec<WoundBox>| {
+        let of = Breakdown::value(rules, label.into(), value.total().to_string(), &value);
+        div()
+            .h_flex()
+            .gap_3()
+            .child(muted(label, cx).flex_none().w(px(LABEL)))
+            .child(box_row(boxes, cx))
+            .child(of.button(format!("overview-{label}"), cx))
+    };
+    let monitor = |label, attribute| {
+        let value = character.monitor(rules, attribute);
+        let boxes = wound_boxes(value.total(), d);
+        row(label, value, boxes)
+    };
+    let plain = |label, value: Value| {
+        let boxes = vec![WoundBox::Counted; value.total().into()];
+        row(label, value, boxes)
+    };
+    // One pool for both monitors, used up as damage comes in.
+    let shared = character.stat_value(rules, Stat::WoundBoxesShared);
+    let shared = (shared.total() > 0).then(|| plain("Compensators", shared));
+    let rows = [
+        monitor("Physical", Attribute::Body),
+        plain("Overflow", character.overflow(rules)),
+        monitor("Stun", Attribute::Willpower),
+    ];
+    let wounds = muted(format!("Wound modifier: {}", wound_text(d)), cx).text_xs();
+    section("Condition", String::new(), cx, |this| {
+        this.tab = Tab::Attributes
+    })
+    .gap_2()
+    .children(rows)
+    .children(shared)
+    .child(wounds)
+}
+
+/// Boxes that shrink to fit, a gap after each wound modifier; dashed ones don't count.
+/// None is filled, that would read as damage taken.
+fn box_row(boxes: Vec<WoundBox>, cx: &App) -> Div {
+    let theme = cx.theme();
+    let boxes = boxes.into_iter().map(|kind| {
+        let shape = div()
+            .h_flex()
+            .justify_center()
+            .flex_1()
+            .min_w_0()
+            .max_w(px(BOX))
+            .h(px(BOX))
+            .border_1()
+            .border_color(theme.border)
+            .text_xs();
+        match kind {
+            WoundBox::Ignored => shape.border_dashed().border_color(theme.muted_foreground),
+            WoundBox::Counted => shape,
+            WoundBox::Step(by) => shape
+                .mr_1p5()
+                .border_color(theme.muted_foreground)
+                .child(format!("-{by}")),
+        }
+    });
+    let row = div().h_flex().flex_1().min_w_0().gap(px(3.0));
+    row.children(boxes)
+}
+
+/// The numbers asked for most.
+fn figures(rules: &Rules, character: &Character, d: &Derived, cx: &App) -> Div {
+    let of = |label: &'static str, total: String, value: Value| {
+        let of = Breakdown::value(rules, label.into(), total, &value);
+        (label, of.figure(format!("overview-{label}"), cx))
+    };
+    let limit = |label, limit| {
+        let value = character.limit(rules, limit);
+        of(label, value.total().to_string(), value)
+    };
+    let essence = character.essence(rules).to_string();
+    let figures = [
+        of(
+            "Initiative",
+            initiative_text(&d.initiative),
+            character.initiative(rules),
+        ),
+        of("Armor", armor_text(d), character.armor(rules)),
+        ("Essence", figure(essence, cx).into_any_element()),
+        limit("Physical limit", Limit::Physical),
+        limit("Mental limit", Limit::Mental),
+        limit("Social limit", Limit::Social),
+    ];
+    let cells = figures.map(|(label, number)| {
+        // The number's button is as wide as the number.
+        let number = div().h_flex().child(number);
+        div()
+            .v_flex()
+            .w(relative(1.0 / 3.0))
+            .child(muted(label, cx).text_xs())
+            .child(number)
+    });
+    div().h_flex().flex_wrap().gap_y_3().children(cells)
+}
+
+/// "AGI 3 (5)", augmented in brackets.
+fn attribute_values(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
+    let special = [Attribute::Magic, Attribute::Resonance];
+    let shown = NATURAL.into_iter().chain(special);
+    let shown = shown.filter(|a| character.attributes.contains_key(a));
+    let cells = shown.map(|attribute| {
+        let (natural, augmented) = (
+            character.natural(rules, attribute),
+            character.attribute(rules, attribute),
+        );
+        div()
+            .h_flex()
+            .w(relative(0.25))
+            .gap_2()
+            .child(muted(abbreviation(attribute), cx).w(px(36.0)))
+            .child(div().font_semibold().child(bracketed(natural, augmented)))
+    });
+    let cells: Vec<_> = cells.collect();
+    section("Attributes", String::new(), cx, |this| {
+        this.tab = Tab::Attributes
+    })
+    .child(div().h_flex().flex_wrap().gap_y_1().children(cells))
+}
+
+/// The trained skills with the most dice.
+fn best_skills(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Option<Div> {
+    let skills = trained_pools(rules, character);
+    if skills.is_empty() {
+        return None;
+    }
+    let about = shown_of(skills.len());
+    let rows = skills.into_iter().take(ROWS).map(|(name, pool)| {
+        let of = Breakdown::pool(rules, name.clone(), &pool);
+        let dice = of.button(format!("overview-{name}"), cx);
+        line(name, dice, false, cx)
+    });
+    let rows: Vec<_> = rows.collect();
+    let section = section("Best skills", about, cx, |this| {
+        this.tab = Tab::Skills;
+        this.skills.knowledge = false;
+    });
+    Some(section.child(div().v_flex().children(rows)))
+}
+
+/// The trained active skills that can be rolled, most dice first, then by name.
+fn trained_pools<'a>(rules: &'a Rules, character: &'a Character) -> Vec<(String, DicePool<'a>)> {
+    let mut pools = Vec::new();
+    for skill in &rules.skills {
+        for detail in character.skill_details(rules, skill) {
+            let picked = detail.as_deref();
+            if is_trained(rules, character, &skill.id, picked)
+                && let Some(pool) = character.dice_pool(rules, &skill.id, picked)
+            {
+                pools.push((skill_label(rules, &skill.id, &detail), pool));
+            }
+        }
+    }
+    pools.sort_by(|(a, x), (b, y)| y.total().cmp(&x.total()).then_with(|| a.cmp(b)));
+    pools
+}
+
+/// The tradition and the dice against Drain.
+fn magic_values(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Option<Div> {
+    let tradition = character.tradition(rules);
+    let tradition = tradition.map(|t| display_name(rules, "traditions", &t.id));
+    let tradition = tradition.map(|name| line("Tradition".into(), name, false, cx));
+    let drain = drain_tests(rules, character).map(|(label, test)| {
+        let of = Breakdown::pool(rules, label.into(), &character.test_pool(rules, test));
+        let dice = of.button(format!("overview-{label}"), cx);
+        line(label.into(), dice, false, cx)
+    });
+    let rows: Vec<_> = tradition.into_iter().chain(drain).collect();
+    (!rows.is_empty()).then(|| {
+        section("Magic", String::new(), cx, |this| this.tab = Tab::Magic)
+            .child(div().v_flex().children(rows))
+    })
+}
+
+fn weapons(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Option<Div> {
+    let picks = character.gear.iter();
+    let picks = picks.filter(|p| p.gear(rules).is_some_and(|g| !g.weapons.is_empty()));
+    let picks: Vec<_> = picks.collect();
+    if picks.is_empty() {
+        return None;
+    }
+    let rows = picks.iter().take(ROWS).map(|pick| {
+        let ways = weapon_texts(rules, pick).into_iter();
+        ruled_row(cx).py_1().child(
+            div()
+                .v_flex()
+                .flex_1()
+                .min_w_0()
+                .child(gear_label(rules, pick))
+                .children(ways.map(|lines| value_lines(lines, cx))),
+        )
+    });
+    let rows: Vec<_> = rows.collect();
+    let section = section("Weapons", shown_of(picks.len()), cx, |this| {
+        this.tab = Tab::Gear;
+        this.gear_area = GearArea::Weapons;
+    });
+    Some(section.child(div().v_flex().children(rows)))
+}
+
+fn quality_names(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Option<Div> {
+    let picked = character.qualities.iter();
+    let picked = picked.map(|p| (p.id.as_str(), source_label(rules, Source::Quality(p))));
+    let granted = character.granted_qualities(rules).into_iter();
+    let granted = granted.map(|g| (g.id, display_name(rules, "qualities", g.id)));
+    let named: Vec<_> = picked.chain(granted).collect();
+    let kinds = [
+        ("Positive", QualityKind::Positive),
+        ("Negative", QualityKind::Negative),
+    ];
+    let rows = kinds.into_iter().filter_map(|(label, kind)| {
+        let is_kind = |id: &str| rules.qualities.iter().any(|q| q.id == id && q.kind == kind);
+        let names = named.iter().filter(|(id, _)| is_kind(id));
+        let names: Vec<_> = names.map(|(_, name)| name.as_str()).collect();
+        (!names.is_empty()).then(|| {
+            div()
+                .h_flex()
+                .items_start()
+                .gap_3()
+                .child(muted(label, cx).flex_none().w(px(LABEL)))
+                .child(div().flex_1().min_w_0().child(names.join(", ")))
+        })
+    });
+    let rows: Vec<_> = rows.collect();
+    (!rows.is_empty()).then(|| {
+        section("Qualities", String::new(), cx, |this| {
+            this.tab = Tab::Qualities
+        })
+        .children(rows)
+    })
 }
 
 #[cfg(test)]
@@ -416,48 +346,71 @@ mod tests {
     use super::*;
 
     #[test]
-    fn letters_say_what_they_give() {
-        let (rules, mut c) = rules_and_human();
-        let gives = |c: &Character, letter: Priority| {
-            PRIORITY_COLUMNS.map(|(_, _, gives)| {
-                gives(&rules, c, &rules.priority[&letter]).unwrap_or_else(|problem| problem)
-            })
-        };
-        let [metatype, attributes, magic, skills, resources] = gives(&c, Priority::A);
-        assert_eq!(metatype, "Human, 9 special points");
-        assert_eq!(attributes, "24 points");
-        assert_eq!(magic, "Nothing without a magic type");
-        assert_eq!(skills, "46 skill points, 10 group points");
-        assert_eq!(resources, "450,000¥");
-        assert_eq!(gives(&c, Priority::E)[4], "6,000¥");
-        assert_eq!(
-            (nuyen(0), nuyen(1_000_000)),
-            ("0¥".into(), "1,000,000¥".into())
-        );
-
-        c.metatype = "dwarf".into();
-        assert_eq!(gives(&c, Priority::C)[0], "Dwarf, 1 special point");
-        assert_eq!(gives(&c, Priority::E)[0], "Not available for Dwarf");
-
-        for (kind, letter, expected) in [
-            ("magician", Priority::A, "Magic 6, 2 skills at 5, 10 spells"),
-            (
-                "aspected-magician",
-                Priority::B,
-                "Magic 5, 1 skill group at 4",
-            ),
-            (
-                "technomancer",
-                Priority::C,
-                "Resonance 3, 3 skills at 2, 3 complex forms",
-            ),
-            ("magician", Priority::E, "Not available for Magician"),
-        ] {
-            c.magic = Some(Magic {
-                kind: kind.into(),
-                ..Magic::default()
+    fn boxes_follow_what_changes_wound_modifiers() {
+        let (rules, human) = rules_and_human();
+        let boxes = |picks: &str| {
+            let mut c = Character::from_toml(&(human.to_toml().unwrap() + picks)).unwrap();
+            c.attributes = NATURAL.map(|a| (a, 3)).into();
+            let d = c.derived(&rules);
+            let boxes = wound_boxes(10, &d).into_iter().map(|b| match b {
+                WoundBox::Ignored => 'i',
+                WoundBox::Counted => '.',
+                WoundBox::Step(by) => (b'0' + by) as char,
             });
-            assert_eq!(gives(&c, letter)[2], expected);
+            (boxes.collect::<String>(), wound_text(&d))
+        };
+        let quality = |id: &str| format!("[[quality]]\nid = \"{id}\"\n");
+        let rated = |id: &str| format!("[[gear]]\nid = \"{id}\"\nrating = 4\n");
+        let tolerant = quality("high-pain-tolerance") + "rating = 2\n";
+        let compensators = rated("damage-compensators");
+        let editor = "[[gear]]\nid = \"pain-editor\"\n";
+        let split = "4 ignored on either monitor or split";
+        for (picks, shown, text) in [
+            (String::new(), "..1..2..3.", "-1 per 3 boxes".to_owned()),
+            (
+                quality("low-pain-tolerance"),
+                ".1.2.3.4.5",
+                "-1 per 2 boxes".into(),
+            ),
+            // "The -1 would kick in when the character takes her fifth box."
+            (
+                tolerant.clone(),
+                "ii..1..2..",
+                "-1 per 3 boxes, 2 ignored".into(),
+            ),
+            (
+                compensators.clone(),
+                "..1..2..3.",
+                format!("-1 per 3 boxes, {split}"),
+            ),
+            (editor.into(), "..........", "none".into()),
+        ] {
+            assert_eq!(boxes(&picks), (shown.to_owned(), text), "{picks}");
         }
+    }
+
+    #[test]
+    fn best_skills_come_first() {
+        let (rules, human) = rules_and_human();
+        let picks = "[[skill]]\nid = \"pistols\"\nrating = 2\n\
+            [[skill]]\nid = \"con\"\nrating = 5\n[[skill]]\nid = \"clubs\"\nrating = 2\n";
+        let mut c = Character::from_toml(&(human.to_toml().unwrap() + picks)).unwrap();
+        c.attributes = NATURAL.map(|a| (a, 3)).into();
+        let pools = trained_pools(&rules, &c);
+        let shown: Vec<_> = pools.iter().map(|(n, p)| (n.as_str(), p.total())).collect();
+        assert_eq!(shown, [("Con", 8), ("Clubs", 5), ("Pistols", 5)]);
+    }
+
+    #[test]
+    fn a_character_with_errors_is_still_summed_up() {
+        let (rules, human) = rules_and_human();
+        let picks = "[[gear]]\nid = \"x\"\n[[quality]]\nid = \"x\"\n\
+            [[skill]]\nid = \"x\"\nrating = 2\n[magic]\ntype = \"x\"\ntradition = \"x\"\n";
+        let mut c = Character::from_toml(&(human.to_toml().unwrap() + picks)).unwrap();
+        c.metatype = "x".into();
+        c.attributes = NATURAL.map(|a| (a, 3)).into();
+        assert!(!c.check(&rules).is_empty());
+        assert_eq!(c.derived(&rules).physical_monitor, 10);
+        assert_eq!(trained_pools(&rules, &c).len(), 0);
     }
 }

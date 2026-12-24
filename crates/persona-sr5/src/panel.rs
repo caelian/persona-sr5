@@ -44,7 +44,7 @@ pub(super) fn problems(rules: &Rules, character: &Character, shown: &[Tab]) -> V
         .collect()
 }
 
-/// What core messages start with, and the tab they are about; the rest is on the Overview.
+/// What core messages start with, and the tab they are about; the rest is on the Creation tab.
 // shortcut: reads the English message text, give core problems a typed area once messages are translated.
 const SUBJECTS: [(&str, Tab); 39] = [
     ("attribute", Tab::Attributes),
@@ -132,12 +132,12 @@ fn problem_tab(text: &str, shown: &[Tab]) -> Tab {
             Tab::Resonance
         }
     } else {
-        Tab::Overview
+        Tab::Creation
     };
     if shown.contains(&tab) {
         tab
     } else {
-        Tab::Overview
+        Tab::Creation
     }
 }
 
@@ -432,8 +432,9 @@ pub(super) fn capitalized(text: &str) -> String {
 mod tests {
     use super::*;
 
-    const ALL: [Tab; 10] = [
+    const ALL: [Tab; 11] = [
         Tab::Overview,
+        Tab::Creation,
         Tab::Attributes,
         Tab::Skills,
         Tab::Qualities,
@@ -471,7 +472,7 @@ mod tests {
     fn problems_open_the_tab_they_are_on() {
         assert_tab(|_| (), "Body: missing", Tab::Attributes);
         assert_tab(natural, "no native language", Tab::Skills);
-        assert_tab(natural, "Karma:", Tab::Overview);
+        assert_tab(natural, "Karma:", Tab::Creation);
         let book = |c: &mut Character| c.rules.books.push("x".into());
         assert_tab(book, "unknown book", Tab::Rules);
         let option = |c: &mut Character| {
@@ -575,12 +576,12 @@ mod tests {
 
     #[test]
     fn quality_ids_and_hidden_tabs_do_not_mislead() {
-        assert_eq!(problem_tab("drake: owed", &[Tab::Overview]), Tab::Overview);
+        assert_eq!(problem_tab("drake: owed", &[Tab::Creation]), Tab::Creation);
         let named = "quality `elemental-focus`: requirements not met";
         assert_eq!(problem_tab(named, &ALL), Tab::Qualities);
         let element = "quality `drake`: unknown element `x`";
         assert_eq!(problem_tab(element, &ALL), Tab::Drake);
-        let shown = [Tab::Overview, Tab::Resonance];
+        let shown = [Tab::Creation, Tab::Resonance];
         assert_eq!(problem_tab("free skill `x`", &shown), Tab::Resonance);
     }
 
