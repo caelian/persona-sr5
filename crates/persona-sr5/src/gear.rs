@@ -131,12 +131,15 @@ pub(super) fn gear(
         let listed = listed.filter(|p| GearArea::lists(rules, p) == area);
         listed.fold(0, |cost: u32, p| cost.saturating_add(p.cost(rules)))
     };
-    let areas = GearArea::ALL.map(|area| TabItem::new().label(format!("{area:?}")));
-    // Below the tabs: inside them the costs push the last ones out of a narrow window.
     let costs = GearArea::ALL.map(|area| (area, cost_in(area)));
-    let costs = costs.iter().filter(|(_, cost)| *cost > 0);
-    let costs = costs.map(|(area, cost)| format!("{area:?} {}", nuyen(*cost)));
-    let costs = costs.collect::<Vec<_>>().join(" · ");
+    let costs = costs.into_iter().filter(|(_, cost)| *cost > 0);
+    let costs = costs.map(|(area, cost)| line(format!("{area:?}"), nuyen(cost), false, cx));
+    let costs: Vec<_> = costs.collect();
+    let costs = (!costs.is_empty()).then(|| {
+        let title = heading("Spent", cx);
+        div().v_flex().flex_1().child(title).children(costs)
+    });
+    let areas = GearArea::ALL.map(|area| TabItem::new().label(format!("{area:?}")));
     let current = GearArea::ALL.iter().position(|a| *a == area).unwrap_or(0);
     let switch = view_switch("gear-area", areas, current, cx, |this, i| {
         this.gear_area = GearArea::ALL[i]
@@ -209,19 +212,20 @@ pub(super) fn gear(
         .child(
             div()
                 .h_flex()
-                .flex_wrap()
-                .gap_x_8()
-                .gap_y_4()
-                .child(gauge.w(px(300.0)))
-                .children(second.map(|gauge| gauge.w(px(300.0)))),
+                .items_start()
+                .gap_8()
+                .child(
+                    div()
+                        .v_flex()
+                        .flex_none()
+                        .w(px(300.0))
+                        .gap_4()
+                        .child(gauge)
+                        .children(second),
+                )
+                .children(costs),
         )
-        .child(
-            div()
-                .v_flex()
-                .gap_2()
-                .child(div().h_flex().child(switch))
-                .children((!costs.is_empty()).then(|| note(costs, cx))),
-        )
+        .child(div().h_flex().child(switch))
         .child(list)
 }
 
