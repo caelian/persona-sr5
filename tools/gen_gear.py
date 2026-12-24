@@ -1,7 +1,6 @@
 # Generates data/gear.toml, data/gear-features.toml and their en/de text files.
 # Usage: python -I tools/gen_gear.py .
-# Pages: Core p.243-246, p.267, p.436-446, p.448-449, p.451-461 / GRW p.241-243, p.439-450, p.453,
-# p.455-466. The errata to the GRW
+# Pages: Core p.243-246, p.267, p.436-461 / GRW p.241-243, p.439-466. The errata to the GRW
 # change none of these values. Deck attribute arrays and programs, console Data Processing /
 # Firewall, credstick maximums and sensor ranges wait here for the play sheet.
 # EN/DE differences (DE wins): hacking programs EN 4R in the table on p.246, 6R on p.442;
@@ -59,6 +58,62 @@ OTHER = [
     ("biomonitor", ("Biomonitor", 437), ("Vitalmonitor", 441)),
     ("toxin-seal", ("Immunity to contact and inhalation toxins", 409),
      ("Immunität gegen Kontakt- und Inhalations-Toxine", 410)),
+    ("cyberweapon-blocker", ("Keeps implant weapons in and allows no more than a shuffle", 447),
+     ("Hält Implantatwaffen eingefahren und erlaubt nur zu schlurfen", 451)),
+    ("cut-to-open", ("Only comes off by cutting it", 447), ("Muss aufgeschnitten werden", 451)),
+    ("fools-print-readers", ("Copies a finger or palm print for some biometric locks", 447),
+     ("Kopiert einen Finger- oder Handabdruck für einige biometrische Schlösser", 452)),
+    ("double-strength-forcing", ("Strength counts double when forcing a door or container", 447),
+     ("Die Stärke zählt doppelt beim Aufbrechen von Türen und Behältern", 452)),
+    ("copies-keycards", ("Copies keycards; a new one takes 10 minutes and a Hardware + Logic [Mental] (2) test", 447),
+     ("Kopiert Magnetkarten; eine neue braucht 10 Minuten und eine Probe auf Hardware + Logik [Geistig] (2)", 452)),
+    ("fools-card-readers", ("Opens maglocks with a card reader", 448), ("Öffnet Magschlösser mit Kartenleser", 452)),
+    ("defeats-keypads", ("Opens maglocks with a keypad", 448), ("Öffnet Magschlösser mit Tastatur", 452)),
+    ("cuts-barriers", ("Damage Value 25 against barriers, runs for 30 minutes", 448),
+     ("Schadenscode 25 gegen Barrieren, läuft 30 Minuten", 452)),
+    ("double-damage-barriers", ("Double Damage Value against barriers", 448), ("Doppelter Schadenscode gegen Barrieren", 452)),
+    ("square-meter-solvent", ("Dissolves a square meter of glue", 448), ("Löst einen Quadratmeter Kleber", 452)),
+    ("square-meter-glue", ("Covers a square meter, hardens in 1 Combat Turn, Body and Strength 5 against forcing it", 448),
+     ("Reicht für einen Quadratmeter, härtet in 1 Kampfrunde, Konstitution und Stärke 5 gegen Aufbrechen", 452)),
+    ("burns-barriers", ("Fire damage 30P to melt through metal, no weapon", 448),
+     ("Feuerschaden 30K zum Durchbrennen von Metall, keine Waffe", 452)),
+    ("low-light-flashlight", ("Flashlight for low-light vision", 449), ("Lampe für Restlichtverstärkung", 453)),
+    ("infrared-flashlight", ("Flashlight for thermographic vision", 449), ("Lampe für Infrarotsicht", 453)),
+    ("light-for-hours", ("Lights up a radius of 10 meters for 3 hours", 449), ("Erhellt 3 Stunden lang einen Radius von 10 Metern", 453)),
+    ("light-for-minutes", ("Bright light for 5 minutes", 449), ("Helles Licht für 5 Minuten", 453)),
+    ("flare-light", ("Lights up a city block for a few minutes, from up to 200 meters high", 449),
+     ("Beleuchtet einen Häuserblock für ein paar Minuten, aus bis zu 200 Metern Höhe", 453)),
+    ("rope-grip", ("+2 dice to hold on to a rope; needed for microwire", 449),
+     ("+2 Würfel, um sich am Seil festzuhalten; nötig für Microwire", 453)),
+    ("one-hour-air", ("Clean air for one hour", 449), ("Saubere Luft für eine Stunde", 453)),
+    ("two-hours-air", ("Air for two hours", 448), ("Luft für zwei Stunden", 453)),
+    ("survival-supplies", ("Knife, lighter, matches, compass, thermal blanket, rations for several days, water purifier", 449),
+     ("Messer, Feuerzeug, Streichhölzer, Kompass, Isolationsdecke, Nahrung für mehrere Tage, Wasserreinigung", 453)),
+    ("rope-winch", ("Winch for the hook or small loads", 449), ("Winde für den Haken oder kleine Gewichte", 454)),
+    ("dissolves-stealth-rope", ("Turns stealth rope to dust, reusable", 449), ("Lässt Camouflageseil zerfallen, wiederverwendbar", 454)),
+    ("carries-100-kg", ("Carries up to 100 kg", 449), ("Trägt bis zu 100 kg", 454)),
+    ("carries-400-kg", ("Carries up to 400 kg", 449), ("Trägt bis zu 400 kg", 454)),
+    ("cuts-hands", ("Damage 8P, AP -8 to bare hands; needs rappelling gloves", 449),
+     ("Schaden 8K, DK -8 für bloße Hände; braucht Kletterhandschuhe", 454)),
+    ("moves-by-remote", ("Moves by remote control, 2 meters per Combat Turn, up to 30 meters long", 449),
+     ("Ferngesteuert beweglich, 2 Meter pro Kampfrunde, bis 30 Meter Länge", 454)),
+    ("medkit-supplies", ("Restocks a medkit, due after as many uses as its Rating", 450),
+     ("Füllt ein Medkit auf, fällig nach so vielen Anwendungen wie seine Stufe", 454)),
+    ("docwagon-team", ("Armed trauma team within 10 minutes; resuscitation and High Threat Response 5,000 each", 450),
+     ("Bewaffnetes Rettungsteam in 10 Minuten; Reanimation und HTR-Einsatz je 5.000", 455)),
+    ("docwagon-gold", ("A year: 1 free resuscitation; High Threat Response at half price, extended care 10% off", 450),
+     ("Pro Jahr 1 kostenlose Reanimation; HTR-Einsatz zum halben Preis, stationäre Behandlung 10% günstiger", 455)),
+    ("docwagon-platinum", ("A year: 4 free resuscitations; High Threat Response free, extended care at half price", 450),
+     ("Pro Jahr 4 kostenlose Reanimationen; HTR-Einsatz kostenlos, stationäre Behandlung zum halben Preis", 455)),
+    ("docwagon-super-platinum", ("A year: 5 free resuscitations; High Threat Response and death compensation free", 450),
+     ("Pro Jahr 5 kostenlose Reanimationen; HTR-Einsatz und Kompensationszahlungen kostenlos", 455)),
+    ("holds-a-dose", ("Holds one dose of a chemical or toxin", 451), ("Fasst eine Dosis einer Chemikalie oder eines Toxins", 455)),
+    ("stim-patch", ("Removes its Rating in Stun boxes for Rating x 10 minutes, then Rating + 1 unresisted Stun damage", 451),
+     ("Entfernt Stufe Kästchen Geistigen Schaden für Stufe x 10 Minuten, danach Stufe + 1 Geistiger Schaden ohne Widerstand", 455)),
+    ("tranq-patch", ("Its Rating in Stun damage, resisted with Body only", 451),
+     ("Geistiger Schaden in Höhe der Stufe, Widerstand nur mit Konstitution", 455)),
+    ("trauma-patch", ("A dying patient makes a stabilization test at once, with Body instead of First Aid or Medicine", 451),
+     ("Sterbende legen sofort eine Stabilisierungsprobe ab, mit Konstitution statt Erste Hilfe oder Medizin", 455)),
     ("breathing-air", ("Immunity to inhalation toxins", 409), ("Immunität gegen Inhalations-Toxine", 410)),
     ("optical-rope", ("Fiber-optic cable with myomeric rope", 444),
      ("Glasfaserkabel mit myomerischem Seil", 448)),
@@ -95,6 +150,13 @@ WIFI = [
      ("Kann ausgewählte Geräte und Personas verschonen", 445)),
     ("wifi-worldwide", ("Worldwide range", 441), ("Weltweite Reichweite", 445)),
     ("wifi-triple-radius", ("Triple radius", 441), ("Dreifacher Radius", 445)),
+    ("wifi-higher-rating", ("Its Rating counts as 1 higher", 448), ("Die Stufe zählt um 1 höher", 452)),
+    ("wifi-remote-activation", ("Can be activated remotely", 448), ("Kann ferngesteuert aktiviert werden", 452)),
+    ("wifi-glove-release", ("The adhesive can be switched off to put the gloves on or take them off", 449),
+     ("Die Haftschicht lässt sich zum An- und Ausziehen abschalten", 453)),
+    ("wifi-medkit", ("Can treat by itself with Rating x 2 dice and its Rating as the limit", 450),
+     ("Kann selbst behandeln, mit Stufe x 2 Würfeln und der Stufe als Limit", 454)),
+    ("wifi-trauma-patch", ("Stabilizes at once, without a test", 451), ("Stabilisiert sofort, ohne Probe", 455)),
     ("wifi-air-analysis", ("Analyzes the air around", 449), ("Analysiert die Umgebungsluft", 453)),
     ("wifi-surroundings-analysis", ("Analyzes the surroundings", 449), ("Analysiert die Umgebung", 453)),
     ("wifi-biomonitor", ("The biomonitor shares its data and can call an ambulance", 450),
@@ -157,7 +219,7 @@ for name, device, avail, cost in [
     ("Fairlight Caliban", 7, 14, 8000),
 ]:
     g(name.lower().replace(" ", "-"), (name, 439), (name, 442), "commlinks", cost, avail, device=device,
-      extra=[features(COMMLINK), 'fits = { kind = "commlink" }', "sold-alone = true"])
+      extra=[features(COMMLINK), 'fits = { kind = "commlink" }', "sold-alone = true", 'takes = ["biomonitor"]'])
 IN_COMMLINK = ['fits = { category = "commlinks" }']
 g("sim-module", ("Sim module", 439), ("Sim-Modul", 442), "commlinks", 100, extra=IN_COMMLINK)
 # 250 in total, sim module included (ruling, user 2026-12-23).
@@ -358,7 +420,7 @@ def limit_and_wifi_dice(skill, when, by=BY_RATING):
 
 ADDS = "adds-avail = true"
 SLOTS = "slots = { per-rating = 1 }"
-CHROMIC = 'takes = ["electrochromic"]'
+CHROMIC = 'takes = ["electrochromic", "biomonitor"]'
 g("clothing", ("Clothing", 436), ("Kleidung", 440), "clothing", 20, extra=["max-cost = 100000", "armor = 0", CHROMIC])
 # "Even armor clothing" (GRW p.439).
 g("electrochromic-modification", ("Electrochromic modification", 436), ("Elektrochromische Modifikation", 440),
@@ -368,7 +430,9 @@ g("feedback-clothing", ("Feedback clothing", 436), ("Feedback-Kleidung", 440), "
 def body_armor(rating):
     return [f"armor = {rating}", f"capacity = {rating}"]
 
-MODS = 'takes = ["protection", "armor-mod"]'
+# A biomonitor goes into clothing and commlinks (Core p.450, GRW p.454), and so into body armor
+# (ruling, user 2026-12-24).
+MODS = 'takes = ["protection", "armor-mod", "biomonitor"]'
 g("synthleather", ("(Synth)leather", 436), ("(Kunst-)Lederkleidung", 440), "clothing", 200,
   extra=[*body_armor(4), MODS, fits_item("clothing")])
 # (id, en, de, Armor Rating, avail, legality, cost, features).
@@ -435,6 +499,124 @@ g("hazmat-suit", ("Hazmat suit", 449), ("Hazmat-Anzug", 453), "protective-gear",
   extra=[feature("toxin-seal"), needs_wifi("surroundings-analysis")])
 g("respirator", ("Respirator", 449), ("Atemschutzmaske", 453), "protective-gear", per(50),
   extra=[RATED, resists("resisting-inhalation-toxins", TOXINS)])
+
+g("gas-mask-air-supply", ("Gas mask air supply", 449), ("Luftversorgung für Gasmasken", 453), "protective-gear", 40,
+  extra=[feature("one-hour-air")])
+
+# Core p.447 / GRW p.451.
+RATED_4 = "ratings = [1, 4]"
+g("key-or-combination-lock", ("Key or combination lock", 447), ("Zylinder- oder Kombinationsschloss", 451),
+  "security-devices", per(10), per(1), extra=[RATED])
+g("maglock", ("Maglock", 447), ("Magschloss", 451), "security-devices", per(100), per(1), extra=[RATED])
+for id, en, de, avail, cost, extra in [
+    ("maglock-reader", "Keypad or card reader", "Tastatur oder Kartenleser", 0, 50, []),
+    ("anti-tamper-circuits", "Anti-tamper circuits", "Anti-Manipulations-System", per(1), per(250), [RATED_4]),
+    ("maglock-biometric-reader", "Biometric reader", "Biometrischer Scanner", 4, 200, []),
+]:
+    g(id, (en, 447), (de, 451), "security-devices", cost, avail, extra=[*extra, fits_item("maglock"), ADDS])
+for id, en, de, avail, legality, cost, extra in [
+    ("metal-restraints", "Metal restraints", "Metallhandschellen", 0, None, 20, []),
+    ("plasteel-restraints", "Plasteel restraints", "Plasstahlhandschellen", 6, R, 50, [feature("cut-to-open")]),
+    ("plastic-restraints", "Plastic restraints", "Plastikhandschellen", 0, None, 5, ["pack = 10"]),
+    ("containment-manacles", "Containment manacles", "Cyberwareblocker", 6, R, 250, [feature("cyberweapon-blocker")]),
+]:
+    g(id, (en, 447), (de, 451), "security-devices", cost, avail, legality, extra=extra)
+
+# Core p.447-448 / GRW p.451-452.
+for id, en, de, page, de_page, avail, legality, cost, extra in [
+    ("autopicker", "Autopicker", "Automatischer Dietrich", 447, 451, 8, R, per(500),
+     [RATED, limit_and_wifi_dice("locksmith", "picking-mechanical-locks")]),
+    ("cellular-glove-molder", "Cellular glove molder", "Gussform für Abdruckhandschuh", 447, 452, 12, F, per(500),
+     [RATED_4, feature("fools-print-readers")]),
+    ("crowbar", "Chisel or crowbar", "Brecheisen", 447, 452, 0, None, 20, [feature("double-strength-forcing")]),
+    ("keycard-copier", "Keycard copier", "Magnetkarten-Kopierer", 447, 452, 8, F, per(600),
+     [RATED, feature("copies-keycards")]),
+    ("lockpick-set", "Lockpick set", "Dietrich-Set", 448, 452, 4, R, 250, []),
+    ("maglock-passkey", "Maglock passkey", "Magschlossknacker", 448, 452, per(3), F, per(2000),
+     [RATED_4, feature("fools-card-readers"), needs_wifi("higher-rating")]),
+    ("miniwelder", "Miniwelder", "Mini-Schweißgerät", 448, 452, 2, None, 250, [feature("cuts-barriers")]),
+    ("miniwelder-fuel", "Miniwelder fuel canister", "Treibstoffkanister für Mini-Schweißgerät", 448, 452, 2, None, 80, []),
+    ("sequencer", "Sequencer", "Sequencer", 448, 452, per(3), F, per(250),
+     [RATED, feature("defeats-keypads"), needs_wifi("higher-rating")]),
+]:
+    g(id, (en, page), (de, de_page), "burglary-tools", cost, avail, legality, extra=extra)
+for id, en, de, avail, legality, cost, extra in [
+    ("glue-solvent", "Glue solvent", "Kleber-Lösungsmittel", 2, None, 90, [feature("square-meter-solvent")]),
+    ("glue-sprayer", "Glue sprayer", "Sprühkleber", 2, None, 150, [feature("square-meter-glue")]),
+    ("thermite-burning-bar", "Thermite burning bar", "Thermit-Brennstab", 16, R, 500,
+     [feature("burns-barriers"), needs_wifi("remote-activation")]),
+]:
+    g(id, (en, 448), (de, 452), "industrial-chemicals", cost, avail, legality, extra=extra)
+
+# Core p.448-450 / GRW p.453-454. Climbing with gear: +2 dice (p.134 in both).
+CLIMBING = 'effects = [{ dice = { pool = { skill = "gymnastics" }, by = 2, when = "climbing-with-gear" } }]'
+FLASHLIGHT = [fits("weapon-accessory"), 'mounts = ["top", "under"]', "sold-alone = true"]
+for id, en, de, page, avail, cost, extra in [
+    ("climbing-gear", "Climbing gear", "Kletterausrüstung", 448, 0, 200, [CLIMBING]),
+    ("diving-gear", "Diving gear", "Taucherausrüstung", 448, 6, 2000,
+     [feature("breathing-air", "two-hours-air"),
+      'effects = [{ dice = { pool = { test = "damage-resistance" }, by = 1, when = "resisting-cold" } }]']),
+    ("flashlight", "Flashlight", "Taschenlampe", 449, 0, 25, [feature("flashlight"), *FLASHLIGHT]),
+    ("flashlight-low-light", "Flashlight, low-light", "Taschenlampe, Restlicht", 449, 0, 25,
+     [feature("low-light-flashlight"), *FLASHLIGHT]),
+    ("flashlight-infrared", "Flashlight, infrared", "Taschenlampe, Infrarot", 449, 0, 25,
+     [feature("infrared-flashlight"), *FLASHLIGHT]),
+    ("gecko-tape-gloves", "Gecko tape gloves", "Geckotape-Handschuhe", 449, 12, 250,
+     [CLIMBING, needs_wifi("glove-release")]),
+    ("light-stick", "Light stick", "Leuchtstab", 449, 0, 25, [feature("light-for-hours")]),
+    ("magnesium-torch", "Magnesium torch", "Magnesiumfackel", 449, 0, 5, [feature("light-for-minutes")]),
+    ("rappelling-gloves", "Rappelling gloves", "Kletterhandschuhe", 449, 0, 50, [feature("rope-grip")]),
+    ("survival-kit", "Survival kit", "Survival-Kit", 449, 4, 200, [feature("survival-supplies")]),
+]:
+    g(id, (en, page), (de, 453), "survival-gear", cost, avail, extra=extra)
+for id, en, de, avail, legality, cost, extra in [
+    ("catalyst-stick", "Catalyst stick", "Katalysatorstab", 8, F, 120, [feature("dissolves-stealth-rope")]),
+    ("microwire", "Microwire (100 m)", "Microwire (100 m)", 4, None, 50, [feature("carries-100-kg", "cuts-hands")]),
+    ("myomeric-rope", "Myomeric rope (10 m)", "Myomerisches Seil (10 m)", 10, None, 200, [feature("moves-by-remote")]),
+    ("standard-rope", "Standard rope (100 m)", "Standardseil (100 m)", 0, None, 50, [feature("carries-400-kg")]),
+    ("stealth-rope", "Stealth rope (100 m)", "Camouflageseil (100 m)", 8, F, 85, [feature("carries-400-kg")]),
+]:
+    g(id, (en, 449), (de, 454), "survival-gear", cost, avail, legality, extra=extra)
+# What of it is a weapon; the flare launcher has no printed ranges.
+g("monofilament-chainsaw", ("Monofilament chainsaw", 448), ("Monofilamentkettensäge", 452), "other-melee", 500, 8,
+  extra=[gen_weapons.attacks(gen_weapons.attack("exotic-melee-weapon", 3, "8P", -6, 1)),
+         feature("double-damage-barriers")])
+g("micro-flare-launcher", ("Micro flare launcher", 449), ("Mini-Signalraketenkanone", 453), "special-weapons", 175,
+  extra=[gen_weapons.attacks(gen_weapons.attack("exotic-ranged-weapon", 3, "5P(fire)", -5, modes="SS", ammo="1ml",
+                                                fires=gen_weapons.items("micro-flare")))])
+g("micro-flare", ("Micro flare", 449), ("Mini-Signalrakete", 453), "ammunition", 25, extra=[feature("flare-light")])
+g("grapple-gun", ("Grapple gun", 449), ("Enterhakenkanone", 454), "special-weapons", 500, 8, R,
+  extra=[gen_weapons.attacks(gen_weapons.attack("exotic-ranged-weapon", 3, "7S", -2, modes="SS", ammo="1ml",
+                                                ranges="light-crossbow")), feature("rope-winch")])
+
+# Core p.450-451 / GRW p.454-455.
+for id, en, de, avail, cost, extra in [
+    ("biomonitor", "Biomonitor", "Vitalmonitor", 3, 300,
+     [needs_wifi("biomonitor"), fits("biomonitor"), "sold-alone = true"]),
+    ("disposable-syringe", "Disposable syringe", "Einweg-Spritze", 3, 10, [feature("holds-a-dose")]),
+    ("medkit", "Medkit", "Medkit", per(1), per(250),
+     [RATED, limit_and_wifi_dice("first-aid", "using-a-medkit"), needs_wifi("medkit")]),
+    ("medkit-supplies", "Medkit supplies", "Medkit-Nachfüllpack", 0, 100, [feature("medkit-supplies")]),
+]:
+    g(id, (en, 450), (de, 454), "medical", cost, avail, extra=extra)
+for id, en, de, avail, cost, extra in [
+    ("antidote-patch", "Antidote patch", "Antidot-Patch", per(1), per(50),
+     [RATED, resists("wearing-an-antidote-patch", TOXINS)]),
+    ("chem-patch", "Chem patch", "Chem-Patch", 6, 200, [feature("holds-a-dose")]),
+    ("stim-patch", "Stim patch", "Stim-Patch", per(2), per(25), [RATED, feature("stim-patch")]),
+    ("tranq-patch", "Tranq patch", "Tranq-Patch", per(2), per(20), ["ratings = [1, 10]", feature("tranq-patch")]),
+    ("trauma-patch", "Trauma patch", "Trauma-Patch", 6, 500, [feature("trauma-patch"), needs_wifi("trauma-patch")]),
+]:
+    g(id, (en, 451), (de, 455), "medical", cost, avail, extra=extra)
+# Paid per year; the biomonitor comes with it.
+for en, de, cost, more in [
+    ("basic", "Standard", 5000, []),
+    ("gold", "Gold", 25000, ["docwagon-gold"]),
+    ("platinum", "Platin", 50000, ["docwagon-platinum"]),
+    ("super-platinum", "Superplatin", 100000, ["docwagon-super-platinum"]),
+]:
+    g(f"docwagon-{en}", (f"DocWagon contract, {en} (1 year)", 450), (f"DocWagon-Vertrag, {de} (1 Jahr)", 455),
+      "medical", cost, extra=[feature("biomonitor", "docwagon-team", *more)])
 
 # Core p.443-446 / GRW p.447-450. The Rating of these devices is their Capacity.
 def device(top, *kinds):
@@ -811,10 +993,9 @@ for i, (id, en, de, toml) in enumerate(G):
     if others:
         G[i] = (id, en, de, toml.replace("\ncost = ", f"\nconflicts = [{', '.join(map(q, others))}]\ncost = ", 1))
 
-assert len({x[0] for x in G}) == len(G) == 398, len(G)
+assert len({x[0] for x in G}) == len(G) == 452, len(G)
 
-HEAD = """# Gear (Core p.243-246, p.267, p.421-446, p.448-449, p.451-461 / GRW p.241-243, p.424-450, p.453,
-# p.455-466).
+HEAD = """# Gear (Core p.243-246, p.267, p.421-461 / GRW p.241-243, p.424-466).
 # `cost` (nuyen) and `avail`: a number, `{ base, per-rating }`, or one value per rating.
 # `rated-device`: the item's Rating is its Device Rating. `adds-avail`: the availability
 # adds to that of the item it goes into. `pack`: how many the price buys. `includes`: what

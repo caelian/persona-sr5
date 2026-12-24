@@ -94,6 +94,150 @@ source = { book = "sr5", page = 437 }
 name = "Immunity to contact and inhalation toxins"
 source = { book = "sr5", page = 409 }
 
+[cyberweapon-blocker]
+name = "Keeps implant weapons in and allows no more than a shuffle"
+source = { book = "sr5", page = 447 }
+
+[cut-to-open]
+name = "Only comes off by cutting it"
+source = { book = "sr5", page = 447 }
+
+[fools-print-readers]
+name = "Copies a finger or palm print for some biometric locks"
+source = { book = "sr5", page = 447 }
+
+[double-strength-forcing]
+name = "Strength counts double when forcing a door or container"
+source = { book = "sr5", page = 447 }
+
+[copies-keycards]
+name = "Copies keycards; a new one takes 10 minutes and a Hardware + Logic [Mental] (2) test"
+source = { book = "sr5", page = 447 }
+
+[fools-card-readers]
+name = "Opens maglocks with a card reader"
+source = { book = "sr5", page = 448 }
+
+[defeats-keypads]
+name = "Opens maglocks with a keypad"
+source = { book = "sr5", page = 448 }
+
+[cuts-barriers]
+name = "Damage Value 25 against barriers, runs for 30 minutes"
+source = { book = "sr5", page = 448 }
+
+[double-damage-barriers]
+name = "Double Damage Value against barriers"
+source = { book = "sr5", page = 448 }
+
+[square-meter-solvent]
+name = "Dissolves a square meter of glue"
+source = { book = "sr5", page = 448 }
+
+[square-meter-glue]
+name = "Covers a square meter, hardens in 1 Combat Turn, Body and Strength 5 against forcing it"
+source = { book = "sr5", page = 448 }
+
+[burns-barriers]
+name = "Fire damage 30P to melt through metal, no weapon"
+source = { book = "sr5", page = 448 }
+
+[low-light-flashlight]
+name = "Flashlight for low-light vision"
+source = { book = "sr5", page = 449 }
+
+[infrared-flashlight]
+name = "Flashlight for thermographic vision"
+source = { book = "sr5", page = 449 }
+
+[light-for-hours]
+name = "Lights up a radius of 10 meters for 3 hours"
+source = { book = "sr5", page = 449 }
+
+[light-for-minutes]
+name = "Bright light for 5 minutes"
+source = { book = "sr5", page = 449 }
+
+[flare-light]
+name = "Lights up a city block for a few minutes, from up to 200 meters high"
+source = { book = "sr5", page = 449 }
+
+[rope-grip]
+name = "+2 dice to hold on to a rope; needed for microwire"
+source = { book = "sr5", page = 449 }
+
+[one-hour-air]
+name = "Clean air for one hour"
+source = { book = "sr5", page = 449 }
+
+[two-hours-air]
+name = "Air for two hours"
+source = { book = "sr5", page = 448 }
+
+[survival-supplies]
+name = "Knife, lighter, matches, compass, thermal blanket, rations for several days, water purifier"
+source = { book = "sr5", page = 449 }
+
+[rope-winch]
+name = "Winch for the hook or small loads"
+source = { book = "sr5", page = 449 }
+
+[dissolves-stealth-rope]
+name = "Turns stealth rope to dust, reusable"
+source = { book = "sr5", page = 449 }
+
+[carries-100-kg]
+name = "Carries up to 100 kg"
+source = { book = "sr5", page = 449 }
+
+[carries-400-kg]
+name = "Carries up to 400 kg"
+source = { book = "sr5", page = 449 }
+
+[cuts-hands]
+name = "Damage 8P, AP -8 to bare hands; needs rappelling gloves"
+source = { book = "sr5", page = 449 }
+
+[moves-by-remote]
+name = "Moves by remote control, 2 meters per Combat Turn, up to 30 meters long"
+source = { book = "sr5", page = 449 }
+
+[medkit-supplies]
+name = "Restocks a medkit, due after as many uses as its Rating"
+source = { book = "sr5", page = 450 }
+
+[docwagon-team]
+name = "Armed trauma team within 10 minutes; resuscitation and High Threat Response 5,000 each"
+source = { book = "sr5", page = 450 }
+
+[docwagon-gold]
+name = "A year: 1 free resuscitation; High Threat Response at half price, extended care 10% off"
+source = { book = "sr5", page = 450 }
+
+[docwagon-platinum]
+name = "A year: 4 free resuscitations; High Threat Response free, extended care at half price"
+source = { book = "sr5", page = 450 }
+
+[docwagon-super-platinum]
+name = "A year: 5 free resuscitations; High Threat Response and death compensation free"
+source = { book = "sr5", page = 450 }
+
+[holds-a-dose]
+name = "Holds one dose of a chemical or toxin"
+source = { book = "sr5", page = 451 }
+
+[stim-patch]
+name = "Removes its Rating in Stun boxes for Rating x 10 minutes, then Rating + 1 unresisted Stun damage"
+source = { book = "sr5", page = 451 }
+
+[tranq-patch]
+name = "Its Rating in Stun damage, resisted with Body only"
+source = { book = "sr5", page = 451 }
+
+[trauma-patch]
+name = "A dying patient makes a stabilization test at once, with Body instead of First Aid or Medicine"
+source = { book = "sr5", page = 451 }
+
 [breathing-air]
 name = "Immunity to inhalation toxins"
 source = { book = "sr5", page = 409 }
@@ -321,6 +465,26 @@ source = { book = "sr5", page = 441 }
 [wifi-triple-radius]
 name = "Triple radius"
 source = { book = "sr5", page = 441 }
+
+[wifi-higher-rating]
+name = "Its Rating counts as 1 higher"
+source = { book = "sr5", page = 448 }
+
+[wifi-remote-activation]
+name = "Can be activated remotely"
+source = { book = "sr5", page = 448 }
+
+[wifi-glove-release]
+name = "The adhesive can be switched off to put the gloves on or take them off"
+source = { book = "sr5", page = 449 }
+
+[wifi-medkit]
+name = "Can treat by itself with Rating x 2 dice and its Rating as the limit"
+source = { book = "sr5", page = 450 }
+
+[wifi-trauma-patch]
+name = "Stabilizes at once, without a test"
+source = { book = "sr5", page = 451 }
 
 [wifi-air-analysis]
 name = "Analyzes the air around"

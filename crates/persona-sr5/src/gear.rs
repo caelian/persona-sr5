@@ -74,14 +74,20 @@ impl GearArea {
             | GearCategory::ImplantWeapons
             | GearCategory::Bioware
             | GearCategory::CulturedBioware => GearArea::Augmentations,
-            GearCategory::Identification | GearCategory::Tools => GearArea::General,
+            GearCategory::Identification
+            | GearCategory::Tools
+            | GearCategory::SecurityDevices
+            | GearCategory::BurglaryTools
+            | GearCategory::IndustrialChemicals
+            | GearCategory::SurvivalGear
+            | GearCategory::Medical => GearArea::General,
         }
     }
 
     /// What the switch of its items says.
     fn switch_title(self) -> &'static str {
         match self {
-            GearArea::Augmentations | GearArea::Software => "In use",
+            GearArea::Augmentations | GearArea::Software | GearArea::General => "In use",
             _ => "Worn",
         }
     }
@@ -1417,10 +1423,10 @@ fn add_part(
     if host.around.is_some() && !pick.with.is_empty() {
         return None;
     }
-    let built_in = |id: &String| {
+    let built_in = |id: &str| {
         // An implanted commlink brings the sim module of the commlink in it.
         let mut picks = std::iter::once(pick).chain(outer).chain(&pick.with);
-        picks.any(|p| p.gear(rules).is_some_and(|g| g.includes.contains(id)))
+        picks.any(|p| p.gear(rules).is_some_and(|g| g.has_built_in(id)))
     };
     let parts: Vec<_> = rules
         .gear
@@ -1483,7 +1489,7 @@ mod tests {
         let (rules, mut c) = rules_and_human();
         c.gear_karma = 1;
         let offers = GearArea::ALL.map(|area| offers(&rules, &c, area, 2000));
-        assert_eq!(offers.each_ref().map(Vec::len), [68, 34, 111, 16, 93, 9]);
+        assert_eq!(offers.each_ref().map(Vec::len), [68, 34, 115, 17, 93, 55]);
         let offers = offers.concat();
         let offer = |label: &str| offers.iter().find(|o| o.label == label).unwrap();
         let link = offer("Renraku Sensei");

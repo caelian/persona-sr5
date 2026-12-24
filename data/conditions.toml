@@ -71,6 +71,9 @@ id = "chosen-mentor-advantage"
 id = "climbing"
 
 [[condition]]
+id = "climbing-with-gear"
+
+[[condition]]
 id = "cooped-up"
 
 [[condition]]
@@ -290,6 +293,9 @@ id = "physical-combat-spells"
 id = "physical-damage-in-combat"
 
 [[condition]]
+id = "picking-mechanical-locks"
+
+[[condition]]
 id = "plan-against-own-will"
 
 [[condition]]
@@ -464,7 +470,13 @@ id = "treated-with-disrespect"
 id = "unsteady-hands-episode"
 
 [[condition]]
+id = "using-a-medkit"
+
+[[condition]]
 id = "using-ar-vr-simsense"
+
+[[condition]]
+id = "using-knowledge-or-language"
 
 [[condition]]
 id = "using-lethal-force"
@@ -480,6 +492,9 @@ id = "violating-life-giving-nature"
 
 [[condition]]
 id = "ward-badly-injured"
+
+[[condition]]
+id = "wearing-an-antidote-patch"
 
 [[condition]]
 id = "weeks-in-one-place"

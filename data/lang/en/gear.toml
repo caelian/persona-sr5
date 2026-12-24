@@ -509,6 +509,222 @@ source = { book = "sr5", page = 449 }
 name = "Respirator"
 source = { book = "sr5", page = 449 }
 
+[gas-mask-air-supply]
+name = "Gas mask air supply"
+source = { book = "sr5", page = 449 }
+
+[key-or-combination-lock]
+name = "Key or combination lock"
+source = { book = "sr5", page = 447 }
+
+[maglock]
+name = "Maglock"
+source = { book = "sr5", page = 447 }
+
+[maglock-reader]
+name = "Keypad or card reader"
+source = { book = "sr5", page = 447 }
+
+[anti-tamper-circuits]
+name = "Anti-tamper circuits"
+source = { book = "sr5", page = 447 }
+
+[maglock-biometric-reader]
+name = "Biometric reader"
+source = { book = "sr5", page = 447 }
+
+[metal-restraints]
+name = "Metal restraints"
+source = { book = "sr5", page = 447 }
+
+[plasteel-restraints]
+name = "Plasteel restraints"
+source = { book = "sr5", page = 447 }
+
+[plastic-restraints]
+name = "Plastic restraints"
+source = { book = "sr5", page = 447 }
+
+[containment-manacles]
+name = "Containment manacles"
+source = { book = "sr5", page = 447 }
+
+[autopicker]
+name = "Autopicker"
+source = { book = "sr5", page = 447 }
+
+[cellular-glove-molder]
+name = "Cellular glove molder"
+source = { book = "sr5", page = 447 }
+
+[crowbar]
+name = "Chisel or crowbar"
+source = { book = "sr5", page = 447 }
+
+[keycard-copier]
+name = "Keycard copier"
+source = { book = "sr5", page = 447 }
+
+[lockpick-set]
+name = "Lockpick set"
+source = { book = "sr5", page = 448 }
+
+[maglock-passkey]
+name = "Maglock passkey"
+source = { book = "sr5", page = 448 }
+
+[miniwelder]
+name = "Miniwelder"
+source = { book = "sr5", page = 448 }
+
+[miniwelder-fuel]
+name = "Miniwelder fuel canister"
+source = { book = "sr5", page = 448 }
+
+[sequencer]
+name = "Sequencer"
+source = { book = "sr5", page = 448 }
+
+[glue-solvent]
+name = "Glue solvent"
+source = { book = "sr5", page = 448 }
+
+[glue-sprayer]
+name = "Glue sprayer"
+source = { book = "sr5", page = 448 }
+
+[thermite-burning-bar]
+name = "Thermite burning bar"
+source = { book = "sr5", page = 448 }
+
+[climbing-gear]
+name = "Climbing gear"
+source = { book = "sr5", page = 448 }
+
+[diving-gear]
+name = "Diving gear"
+source = { book = "sr5", page = 448 }
+
+[flashlight]
+name = "Flashlight"
+source = { book = "sr5", page = 449 }
+
+[flashlight-low-light]
+name = "Flashlight, low-light"
+source = { book = "sr5", page = 449 }
+
+[flashlight-infrared]
+name = "Flashlight, infrared"
+source = { book = "sr5", page = 449 }
+
+[gecko-tape-gloves]
+name = "Gecko tape gloves"
+source = { book = "sr5", page = 449 }
+
+[light-stick]
+name = "Light stick"
+source = { book = "sr5", page = 449 }
+
+[magnesium-torch]
+name = "Magnesium torch"
+source = { book = "sr5", page = 449 }
+
+[rappelling-gloves]
+name = "Rappelling gloves"
+source = { book = "sr5", page = 449 }
+
+[survival-kit]
+name = "Survival kit"
+source = { book = "sr5", page = 449 }
+
+[catalyst-stick]
+name = "Catalyst stick"
+source = { book = "sr5", page = 449 }
+
+[microwire]
+name = "Microwire (100 m)"
+source = { book = "sr5", page = 449 }
+
+[myomeric-rope]
+name = "Myomeric rope (10 m)"
+source = { book = "sr5", page = 449 }
+
+[standard-rope]
+name = "Standard rope (100 m)"
+source = { book = "sr5", page = 449 }
+
+[stealth-rope]
+name = "Stealth rope (100 m)"
+source = { book = "sr5", page = 449 }
+
+[monofilament-chainsaw]
+name = "Monofilament chainsaw"
+source = { book = "sr5", page = 448 }
+
+[micro-flare-launcher]
+name = "Micro flare launcher"
+source = { book = "sr5", page = 449 }
+
+[micro-flare]
+name = "Micro flare"
+source = { book = "sr5", page = 449 }
+
+[grapple-gun]
+name = "Grapple gun"
+source = { book = "sr5", page = 449 }
+
+[biomonitor]
+name = "Biomonitor"
+source = { book = "sr5", page = 450 }
+
+[disposable-syringe]
+name = "Disposable syringe"
+source = { book = "sr5", page = 450 }
+
+[medkit]
+name = "Medkit"
+source = { book = "sr5", page = 450 }
+
+[medkit-supplies]
+name = "Medkit supplies"
+source = { book = "sr5", page = 450 }
+
+[antidote-patch]
+name = "Antidote patch"
+source = { book = "sr5", page = 451 }
+
+[chem-patch]
+name = "Chem patch"
+source = { book = "sr5", page = 451 }
+
+[stim-patch]
+name = "Stim patch"
+source = { book = "sr5", page = 451 }
+
+[tranq-patch]
+name = "Tranq patch"
+source = { book = "sr5", page = 451 }
+
+[trauma-patch]
+name = "Trauma patch"
+source = { book = "sr5", page = 451 }
+
+[docwagon-basic]
+name = "DocWagon contract, basic (1 year)"
+source = { book = "sr5", page = 450 }
+
+[docwagon-gold]
+name = "DocWagon contract, gold (1 year)"
+source = { book = "sr5", page = 450 }
+
+[docwagon-platinum]
+name = "DocWagon contract, platinum (1 year)"
+source = { book = "sr5", page = 450 }
+
+[docwagon-super-platinum]
+name = "DocWagon contract, super-platinum (1 year)"
+source = { book = "sr5", page = 450 }
+
 [binoculars]
 name = "Binoculars"
 source = { book = "sr5", page = 444 }

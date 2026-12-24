@@ -362,6 +362,88 @@ fn worn_armor_and_what_it_protects_from() {
 }
 
 #[test]
+fn tools_help_in_their_situations() {
+    let rules = rules();
+    let gear = |id: &str, more: &str| format!("[[gear]]\nid = \"{id}\"\n{more}\n");
+    let bonuses = |gear: &str, skill: &str, kind: BonusKind, when: &str| {
+        let c = kyra(gear);
+        let pool = c.dice_pool(&rules, skill, None).unwrap();
+        let of = pool.bonuses.iter().filter(|b| b.kind == kind);
+        of.filter(|b| b.when == Some(when))
+            .map(|b| b.by)
+            .collect::<Vec<_>>()
+    };
+    // Core p.450: the limit always, the dice with WiFi only.
+    let medkit = |more| gear("medkit", more);
+    let first_aid = |gear: &str, kind| bonuses(gear, "first-aid", kind, "using-a-medkit");
+    assert_eq!(first_aid(&medkit("rating = 3"), BonusKind::Limit), [3]);
+    assert_eq!(first_aid(&medkit("rating = 3"), BonusKind::Dice), [3]);
+    let offline = medkit("rating = 3\noffline = true");
+    assert_eq!(first_aid(&offline, BonusKind::Limit), [3]);
+    assert!(first_aid(&offline, BonusKind::Dice).is_empty());
+    // Core p.134: +2 for climbing with gear, whatever the gear.
+    let climbing = gear("climbing-gear", "") + &gear("gecko-tape-gloves", "");
+    let dice = bonuses(
+        &climbing,
+        "gymnastics",
+        BonusKind::Dice,
+        "climbing-with-gear",
+    );
+    assert_eq!(dice, [2]);
+}
+
+#[test]
+fn what_is_built_in_does_not_go_in_again() {
+    let rules = rules();
+    let built_in = |host: &str, parts: &[&str]| {
+        let parts = parts.iter();
+        let parts = parts.map(|id| format!("[[gear.with]]\nid = \"{id}\"\n"));
+        let gear = format!("[[gear]]\nid = \"{host}\"\n{}", parts.collect::<String>());
+        let problems = kyra(&gear).check(&rules);
+        assert!(problems.len() < 2, "{problems:?}");
+        problems.iter().any(|p| p.ends_with("is built in already"))
+    };
+    // Built-in features count like included items.
+    assert!(built_in("urban-explorer-jumpsuit", &["biomonitor"]));
+    assert!(!built_in("armor-jacket", &["biomonitor"]));
+    assert!(built_in("fn-p93-praetor", &["flashlight"]));
+    assert!(!built_in("ak-97", &["flashlight"]));
+    assert!(built_in("ares-desert-strike", &["shock-pad"]));
+    assert!(built_in("rpk-hmg", &["tripod"]));
+    assert!(!built_in("rpk-hmg", &["bipod"]));
+    assert!(!built_in("stoner-ares-m202", &["tripod"]));
+    // Also by another part.
+    assert!(built_in("meta-link", &["sim-module", "hot-sim-module"]));
+    assert!(!built_in("meta-link", &["hot-sim-module", "biomonitor"]));
+}
+
+#[test]
+fn locks_flashlights_and_patches_cost_as_printed() {
+    let rules = rules();
+    let of = |gear: &str| cost_and_availability(&rules, gear);
+    let maglock = "[[gear]]\nid = \"maglock\"\nrating = 3\n\
+        [[gear.with]]\nid = \"maglock-biometric-reader\"\n\
+        [[gear.with]]\nid = \"anti-tamper-circuits\"\nrating = 2";
+    assert_eq!(of(maglock), (1000, 9, None));
+    // Core p.450: by itself, or in clothing or a commlink, whose availability it leaves alone.
+    let monitor = |host: &str| {
+        let part = "[[gear.with]]\nid = \"biomonitor\"";
+        of(&format!("[[gear]]\nid = \"{host}\"\n{part}"))
+    };
+    assert_eq!(of("[[gear]]\nid = \"biomonitor\""), (300, 3, None));
+    assert_eq!(monitor("meta-link"), (400, 2, None));
+    assert_eq!(monitor("armor-clothing"), (750, 2, None));
+    let restricted = Some(Legality::Restricted);
+    assert_eq!(monitor("full-body-armor"), (2300, 14, restricted));
+    let light = "[[gear]]\nid = \"ak-97\"\n[[gear.with]]\nid = \"flashlight\"";
+    let bare = of("[[gear]]\nid = \"ak-97\"").0;
+    assert_eq!(of(light).0, bare + 25);
+    assert_eq!(of("[[gear]]\nid = \"flashlight\"").0, 25);
+    let patch = "[[gear]]\nid = \"tranq-patch\"\nrating = 10\nquantity = 2";
+    assert_eq!(of(patch), (400, 20, None));
+}
+
+#[test]
 fn weapons_cost_more_with_a_smartgun_system() {
     let rules = rules();
     let of = |gear: &str| cost_and_availability(&rules, gear);

@@ -90,6 +90,10 @@ source = { book = "ck", page = 41 }
 name = "Kletterproben (Fester Halt außerdem: 5 Minuten pro Stufe an einer Oberfläche haften, nicht mit Panzerung ab 13)"
 source = { book = "sg-de", page = 198 }
 
+[climbing-with-gear]
+name = "Klettern mit Ausrüstung"
+source = { book = "sr5-de", page = 134 }
+
 [cooped-up]
 name = "Proben mit Aktionsfertigkeiten nach einem Tag ohne vier Stunden Bewegung im Freien (kumulativ pro Tag)"
 source = { book = "ck", page = 45 }
@@ -382,6 +386,10 @@ source = { book = "sg-de", page = 231 }
 name = "Körperlicher Schaden im Kampf: Berserker für 3 Runden - 1 pro Erfolg (mit Verletzungsmodifikatoren)"
 source = { book = "sr5-de", page = 320 }
 
+[picking-mechanical-locks]
+name = "Ein mechanisches Schloss knacken"
+source = { book = "sr5-de", page = 451 }
+
 [plan-against-own-will]
 name = "Der Plan läuft nicht wie gewünscht; sonst keine Kooperation"
 source = { book = "hz", page = 131 }
@@ -614,9 +622,17 @@ source = { book = "vk", page = 96 }
 name = "Während das Händezittern auftritt"
 source = { book = "sr5-de", page = 91 }
 
+[using-a-medkit]
+name = "Mit dem Medkit"
+source = { book = "sr5-de", page = 454 }
+
 [using-ar-vr-simsense]
 name = "Proben im Zusammenhang mit AR, VR oder SimSinn"
 source = { book = "sr5-de", page = 93 }
+
+[using-knowledge-or-language]
+name = "Proben mit Wissens- oder Sprachfertigkeiten"
+source = { book = "sr5-de", page = 466 }
 
 [using-lethal-force]
 name = "Einsatz tödlicher Gewalt"
@@ -637,6 +653,10 @@ source = { book = "sg-de", page = 232 }
 [ward-badly-injured]
 name = "Ein Schutzbefohlener wird schwer verletzt: Berserker für 3 Runden - 1 pro Erfolg (mit Verletzungsmodifikatoren)"
 source = { book = "sr5-de", page = 320 }
+
+[wearing-an-antidote-patch]
+name = "Widerstand gegen Toxine innerhalb von 20 Minuten nach Anlegen des Antidot-Patches"
+source = { book = "sr5-de", page = 455 }
 
 [weeks-in-one-place]
 name = "Alle Handlungen, je Woche am selben Ort, bis man weiterzieht"

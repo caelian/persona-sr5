@@ -103,7 +103,7 @@ WIFI = [
 MODES = {"SS": "single-shot", "SA": "semi-automatic", "BF": "burst-fire", "FA": "full-auto"}
 FEEDS = {"b": "break-action", "c": "clip", "d": "drum", "ml": "muzzle-loader", "m": "internal",
          "cy": "cylinder", "belt": "belt"}
-SPECIAL = {"(e)": "electricity", "(f)": "flechette"}
+SPECIAL = {"(e)": "electricity", "(f)": "flechette", "(fire)": "fire"}
 
 def listing(key, values):
     return f"{key} = [{', '.join(q(v) for v in values)}]"
@@ -423,7 +423,7 @@ def add(g, feature, needs_wifi):
             takes.append("silencer")
         if category in ("assault-rifles", *HEAVY):
             takes.append("gyro-mount")
-        if category in ("assault-rifles", "sniper-rifles", "shotguns", *HEAVY) and PAD not in includes:
+        if category in ("assault-rifles", "sniper-rifles", "shotguns", *HEAVY):
             takes.append("shock-pad")
         if SMART not in includes:
             takes.append("smartgun")

@@ -315,6 +315,12 @@ impl Gear {
         }
     }
 
+    /// Whether the item is built in, so a second one doesn't go in (ruling, user 2026-12-24).
+    /// A feature that is sold as an item too has the same id.
+    pub fn has_built_in(&self, id: &str) -> bool {
+        self.includes.iter().chain(&self.features).any(|b| b == id)
+    }
+
     /// Whether a weapon takes several of it to reload.
     pub fn is_reload(&self) -> bool {
         matches!(
@@ -669,6 +675,11 @@ pub enum GearCategory {
     Skillsofts,
     Identification,
     Tools,
+    SecurityDevices,
+    BurglaryTools,
+    IndustrialChemicals,
+    SurvivalGear,
+    Medical,
     Headware,
     Eyeware,
     Earware,
@@ -680,7 +691,7 @@ pub enum GearCategory {
 }
 
 impl GearCategory {
-    pub const ALL: [GearCategory; 49] = [
+    pub const ALL: [GearCategory; 54] = [
         GearCategory::Blades,
         GearCategory::Clubs,
         GearCategory::OtherMelee,
@@ -722,6 +733,11 @@ impl GearCategory {
         GearCategory::Skillsofts,
         GearCategory::Identification,
         GearCategory::Tools,
+        GearCategory::SecurityDevices,
+        GearCategory::BurglaryTools,
+        GearCategory::IndustrialChemicals,
+        GearCategory::SurvivalGear,
+        GearCategory::Medical,
         GearCategory::Headware,
         GearCategory::Eyeware,
         GearCategory::Earware,
@@ -775,6 +791,11 @@ impl GearCategory {
             GearCategory::Skillsofts => "Skillsofts",
             GearCategory::Identification => "Identification",
             GearCategory::Tools => "Tools",
+            GearCategory::SecurityDevices => "Security devices",
+            GearCategory::BurglaryTools => "Burglary tools",
+            GearCategory::IndustrialChemicals => "Industrial chemicals",
+            GearCategory::SurvivalGear => "Survival gear",
+            GearCategory::Medical => "Medical",
             GearCategory::Headware => "Headware",
             GearCategory::Eyeware => "Eyeware",
             GearCategory::Earware => "Earware",
@@ -838,6 +859,7 @@ pub enum PartKind {
     SpatialRecognizer,
     Sensor,
     SensorFunction,
+    Biomonitor,
     Commlink,
     Cyberdeck,
     Eyeware,
@@ -1030,6 +1052,7 @@ pub enum DamageBase {
 pub enum SpecialDamage {
     Flechette,
     Electricity,
+    Fire,
 }
 
 impl SpecialDamage {
@@ -1038,6 +1061,7 @@ impl SpecialDamage {
         match self {
             SpecialDamage::Flechette => "(f)",
             SpecialDamage::Electricity => "(e)",
+            SpecialDamage::Fire => " (fire)",
         }
     }
 }

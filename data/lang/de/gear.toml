@@ -509,6 +509,222 @@ source = { book = "sr5-de", page = 453 }
 name = "Atemschutzmaske"
 source = { book = "sr5-de", page = 453 }
 
+[gas-mask-air-supply]
+name = "Luftversorgung für Gasmasken"
+source = { book = "sr5-de", page = 453 }
+
+[key-or-combination-lock]
+name = "Zylinder- oder Kombinationsschloss"
+source = { book = "sr5-de", page = 451 }
+
+[maglock]
+name = "Magschloss"
+source = { book = "sr5-de", page = 451 }
+
+[maglock-reader]
+name = "Tastatur oder Kartenleser"
+source = { book = "sr5-de", page = 451 }
+
+[anti-tamper-circuits]
+name = "Anti-Manipulations-System"
+source = { book = "sr5-de", page = 451 }
+
+[maglock-biometric-reader]
+name = "Biometrischer Scanner"
+source = { book = "sr5-de", page = 451 }
+
+[metal-restraints]
+name = "Metallhandschellen"
+source = { book = "sr5-de", page = 451 }
+
+[plasteel-restraints]
+name = "Plasstahlhandschellen"
+source = { book = "sr5-de", page = 451 }
+
+[plastic-restraints]
+name = "Plastikhandschellen"
+source = { book = "sr5-de", page = 451 }
+
+[containment-manacles]
+name = "Cyberwareblocker"
+source = { book = "sr5-de", page = 451 }
+
+[autopicker]
+name = "Automatischer Dietrich"
+source = { book = "sr5-de", page = 451 }
+
+[cellular-glove-molder]
+name = "Gussform für Abdruckhandschuh"
+source = { book = "sr5-de", page = 452 }
+
+[crowbar]
+name = "Brecheisen"
+source = { book = "sr5-de", page = 452 }
+
+[keycard-copier]
+name = "Magnetkarten-Kopierer"
+source = { book = "sr5-de", page = 452 }
+
+[lockpick-set]
+name = "Dietrich-Set"
+source = { book = "sr5-de", page = 452 }
+
+[maglock-passkey]
+name = "Magschlossknacker"
+source = { book = "sr5-de", page = 452 }
+
+[miniwelder]
+name = "Mini-Schweißgerät"
+source = { book = "sr5-de", page = 452 }
+
+[miniwelder-fuel]
+name = "Treibstoffkanister für Mini-Schweißgerät"
+source = { book = "sr5-de", page = 452 }
+
+[sequencer]
+name = "Sequencer"
+source = { book = "sr5-de", page = 452 }
+
+[glue-solvent]
+name = "Kleber-Lösungsmittel"
+source = { book = "sr5-de", page = 452 }
+
+[glue-sprayer]
+name = "Sprühkleber"
+source = { book = "sr5-de", page = 452 }
+
+[thermite-burning-bar]
+name = "Thermit-Brennstab"
+source = { book = "sr5-de", page = 452 }
+
+[climbing-gear]
+name = "Kletterausrüstung"
+source = { book = "sr5-de", page = 453 }
+
+[diving-gear]
+name = "Taucherausrüstung"
+source = { book = "sr5-de", page = 453 }
+
+[flashlight]
+name = "Taschenlampe"
+source = { book = "sr5-de", page = 453 }
+
+[flashlight-low-light]
+name = "Taschenlampe, Restlicht"
+source = { book = "sr5-de", page = 453 }
+
+[flashlight-infrared]
+name = "Taschenlampe, Infrarot"
+source = { book = "sr5-de", page = 453 }
+
+[gecko-tape-gloves]
+name = "Geckotape-Handschuhe"
+source = { book = "sr5-de", page = 453 }
+
+[light-stick]
+name = "Leuchtstab"
+source = { book = "sr5-de", page = 453 }
+
+[magnesium-torch]
+name = "Magnesiumfackel"
+source = { book = "sr5-de", page = 453 }
+
+[rappelling-gloves]
+name = "Kletterhandschuhe"
+source = { book = "sr5-de", page = 453 }
+
+[survival-kit]
+name = "Survival-Kit"
+source = { book = "sr5-de", page = 453 }
+
+[catalyst-stick]
+name = "Katalysatorstab"
+source = { book = "sr5-de", page = 454 }
+
+[microwire]
+name = "Microwire (100 m)"
+source = { book = "sr5-de", page = 454 }
+
+[myomeric-rope]
+name = "Myomerisches Seil (10 m)"
+source = { book = "sr5-de", page = 454 }
+
+[standard-rope]
+name = "Standardseil (100 m)"
+source = { book = "sr5-de", page = 454 }
+
+[stealth-rope]
+name = "Camouflageseil (100 m)"
+source = { book = "sr5-de", page = 454 }
+
+[monofilament-chainsaw]
+name = "Monofilamentkettensäge"
+source = { book = "sr5-de", page = 452 }
+
+[micro-flare-launcher]
+name = "Mini-Signalraketenkanone"
+source = { book = "sr5-de", page = 453 }
+
+[micro-flare]
+name = "Mini-Signalrakete"
+source = { book = "sr5-de", page = 453 }
+
+[grapple-gun]
+name = "Enterhakenkanone"
+source = { book = "sr5-de", page = 454 }
+
+[biomonitor]
+name = "Vitalmonitor"
+source = { book = "sr5-de", page = 454 }
+
+[disposable-syringe]
+name = "Einweg-Spritze"
+source = { book = "sr5-de", page = 454 }
+
+[medkit]
+name = "Medkit"
+source = { book = "sr5-de", page = 454 }
+
+[medkit-supplies]
+name = "Medkit-Nachfüllpack"
+source = { book = "sr5-de", page = 454 }
+
+[antidote-patch]
+name = "Antidot-Patch"
+source = { book = "sr5-de", page = 455 }
+
+[chem-patch]
+name = "Chem-Patch"
+source = { book = "sr5-de", page = 455 }
+
+[stim-patch]
+name = "Stim-Patch"
+source = { book = "sr5-de", page = 455 }
+
+[tranq-patch]
+name = "Tranq-Patch"
+source = { book = "sr5-de", page = 455 }
+
+[trauma-patch]
+name = "Trauma-Patch"
+source = { book = "sr5-de", page = 455 }
+
+[docwagon-basic]
+name = "DocWagon-Vertrag, Standard (1 Jahr)"
+source = { book = "sr5-de", page = 455 }
+
+[docwagon-gold]
+name = "DocWagon-Vertrag, Gold (1 Jahr)"
+source = { book = "sr5-de", page = 455 }
+
+[docwagon-platinum]
+name = "DocWagon-Vertrag, Platin (1 Jahr)"
+source = { book = "sr5-de", page = 455 }
+
+[docwagon-super-platinum]
+name = "DocWagon-Vertrag, Superplatin (1 Jahr)"
+source = { book = "sr5-de", page = 455 }
+
 [binoculars]
 name = "Fernglas"
 source = { book = "sr5-de", page = 448 }

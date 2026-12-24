@@ -90,6 +90,10 @@ source = { book = "hs", page = 42 }
 name = "Climbing tests (Hang Time also: cling to a surface for 5 minutes per level, not in armor 13+)"
 source = { book = "sg", page = 171 }
 
+[climbing-with-gear]
+name = "Climbing with gear"
+source = { book = "sr5", page = 134 }
+
 [cooped-up]
 name = "Action skill tests after a day without four hours outside on the move (cumulative per day)"
 source = { book = "hs", page = 46 }
@@ -382,6 +386,10 @@ source = { book = "sg", page = 199 }
 name = "Taking Physical damage in combat: berserk for 3 turns - 1 per hit (wound modifiers apply)"
 source = { book = "sr5", page = 321 }
 
+[picking-mechanical-locks]
+name = "Picking a mechanical lock"
+source = { book = "sr5", page = 447 }
+
 [plan-against-own-will]
 name = "The plan doesn't go your way; on a failure don't cooperate"
 source = { book = "ht", page = 136 }
@@ -614,9 +622,17 @@ source = { book = "fa", page = 99 }
 name = "During an Unsteady Hands episode"
 source = { book = "sr5", page = 87 }
 
+[using-a-medkit]
+name = "Using the medkit"
+source = { book = "sr5", page = 450 }
+
 [using-ar-vr-simsense]
 name = "Tests when interacting with AR, VR or simsense"
 source = { book = "sr5", page = 83 }
+
+[using-knowledge-or-language]
+name = "Tests with Knowledge or Language skills"
+source = { book = "sr5", page = 460 }
 
 [using-lethal-force]
 name = "Using lethal force"
@@ -637,6 +653,10 @@ source = { book = "sg-de", page = 232 }
 [ward-badly-injured]
 name = "Someone under your care is badly injured: berserk for 3 turns - 1 per hit (wound modifiers apply)"
 source = { book = "sr5", page = 321 }
+
+[wearing-an-antidote-patch]
+name = "Resisting toxins within 20 minutes of applying the antidote patch"
+source = { book = "sr5", page = 451 }
 
 [weeks-in-one-place]
 name = "All actions, for each week in the same place, until you move on"

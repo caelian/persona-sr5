@@ -94,6 +94,150 @@ source = { book = "sr5-de", page = 441 }
 name = "Immunität gegen Kontakt- und Inhalations-Toxine"
 source = { book = "sr5-de", page = 410 }
 
+[cyberweapon-blocker]
+name = "Hält Implantatwaffen eingefahren und erlaubt nur zu schlurfen"
+source = { book = "sr5-de", page = 451 }
+
+[cut-to-open]
+name = "Muss aufgeschnitten werden"
+source = { book = "sr5-de", page = 451 }
+
+[fools-print-readers]
+name = "Kopiert einen Finger- oder Handabdruck für einige biometrische Schlösser"
+source = { book = "sr5-de", page = 452 }
+
+[double-strength-forcing]
+name = "Die Stärke zählt doppelt beim Aufbrechen von Türen und Behältern"
+source = { book = "sr5-de", page = 452 }
+
+[copies-keycards]
+name = "Kopiert Magnetkarten; eine neue braucht 10 Minuten und eine Probe auf Hardware + Logik [Geistig] (2)"
+source = { book = "sr5-de", page = 452 }
+
+[fools-card-readers]
+name = "Öffnet Magschlösser mit Kartenleser"
+source = { book = "sr5-de", page = 452 }
+
+[defeats-keypads]
+name = "Öffnet Magschlösser mit Tastatur"
+source = { book = "sr5-de", page = 452 }
+
+[cuts-barriers]
+name = "Schadenscode 25 gegen Barrieren, läuft 30 Minuten"
+source = { book = "sr5-de", page = 452 }
+
+[double-damage-barriers]
+name = "Doppelter Schadenscode gegen Barrieren"
+source = { book = "sr5-de", page = 452 }
+
+[square-meter-solvent]
+name = "Löst einen Quadratmeter Kleber"
+source = { book = "sr5-de", page = 452 }
+
+[square-meter-glue]
+name = "Reicht für einen Quadratmeter, härtet in 1 Kampfrunde, Konstitution und Stärke 5 gegen Aufbrechen"
+source = { book = "sr5-de", page = 452 }
+
+[burns-barriers]
+name = "Feuerschaden 30K zum Durchbrennen von Metall, keine Waffe"
+source = { book = "sr5-de", page = 452 }
+
+[low-light-flashlight]
+name = "Lampe für Restlichtverstärkung"
+source = { book = "sr5-de", page = 453 }
+
+[infrared-flashlight]
+name = "Lampe für Infrarotsicht"
+source = { book = "sr5-de", page = 453 }
+
+[light-for-hours]
+name = "Erhellt 3 Stunden lang einen Radius von 10 Metern"
+source = { book = "sr5-de", page = 453 }
+
+[light-for-minutes]
+name = "Helles Licht für 5 Minuten"
+source = { book = "sr5-de", page = 453 }
+
+[flare-light]
+name = "Beleuchtet einen Häuserblock für ein paar Minuten, aus bis zu 200 Metern Höhe"
+source = { book = "sr5-de", page = 453 }
+
+[rope-grip]
+name = "+2 Würfel, um sich am Seil festzuhalten; nötig für Microwire"
+source = { book = "sr5-de", page = 453 }
+
+[one-hour-air]
+name = "Saubere Luft für eine Stunde"
+source = { book = "sr5-de", page = 453 }
+
+[two-hours-air]
+name = "Luft für zwei Stunden"
+source = { book = "sr5-de", page = 453 }
+
+[survival-supplies]
+name = "Messer, Feuerzeug, Streichhölzer, Kompass, Isolationsdecke, Nahrung für mehrere Tage, Wasserreinigung"
+source = { book = "sr5-de", page = 453 }
+
+[rope-winch]
+name = "Winde für den Haken oder kleine Gewichte"
+source = { book = "sr5-de", page = 454 }
+
+[dissolves-stealth-rope]
+name = "Lässt Camouflageseil zerfallen, wiederverwendbar"
+source = { book = "sr5-de", page = 454 }
+
+[carries-100-kg]
+name = "Trägt bis zu 100 kg"
+source = { book = "sr5-de", page = 454 }
+
+[carries-400-kg]
+name = "Trägt bis zu 400 kg"
+source = { book = "sr5-de", page = 454 }
+
+[cuts-hands]
+name = "Schaden 8K, DK -8 für bloße Hände; braucht Kletterhandschuhe"
+source = { book = "sr5-de", page = 454 }
+
+[moves-by-remote]
+name = "Ferngesteuert beweglich, 2 Meter pro Kampfrunde, bis 30 Meter Länge"
+source = { book = "sr5-de", page = 454 }
+
+[medkit-supplies]
+name = "Füllt ein Medkit auf, fällig nach so vielen Anwendungen wie seine Stufe"
+source = { book = "sr5-de", page = 454 }
+
+[docwagon-team]
+name = "Bewaffnetes Rettungsteam in 10 Minuten; Reanimation und HTR-Einsatz je 5.000"
+source = { book = "sr5-de", page = 455 }
+
+[docwagon-gold]
+name = "Pro Jahr 1 kostenlose Reanimation; HTR-Einsatz zum halben Preis, stationäre Behandlung 10% günstiger"
+source = { book = "sr5-de", page = 455 }
+
+[docwagon-platinum]
+name = "Pro Jahr 4 kostenlose Reanimationen; HTR-Einsatz kostenlos, stationäre Behandlung zum halben Preis"
+source = { book = "sr5-de", page = 455 }
+
+[docwagon-super-platinum]
+name = "Pro Jahr 5 kostenlose Reanimationen; HTR-Einsatz und Kompensationszahlungen kostenlos"
+source = { book = "sr5-de", page = 455 }
+
+[holds-a-dose]
+name = "Fasst eine Dosis einer Chemikalie oder eines Toxins"
+source = { book = "sr5-de", page = 455 }
+
+[stim-patch]
+name = "Entfernt Stufe Kästchen Geistigen Schaden für Stufe x 10 Minuten, danach Stufe + 1 Geistiger Schaden ohne Widerstand"
+source = { book = "sr5-de", page = 455 }
+
+[tranq-patch]
+name = "Geistiger Schaden in Höhe der Stufe, Widerstand nur mit Konstitution"
+source = { book = "sr5-de", page = 455 }
+
+[trauma-patch]
+name = "Sterbende legen sofort eine Stabilisierungsprobe ab, mit Konstitution statt Erste Hilfe oder Medizin"
+source = { book = "sr5-de", page = 455 }
+
 [breathing-air]
 name = "Immunität gegen Inhalations-Toxine"
 source = { book = "sr5-de", page = 410 }
@@ -321,6 +465,26 @@ source = { book = "sr5-de", page = 445 }
 [wifi-triple-radius]
 name = "Dreifacher Radius"
 source = { book = "sr5-de", page = 445 }
+
+[wifi-higher-rating]
+name = "Die Stufe zählt um 1 höher"
+source = { book = "sr5-de", page = 452 }
+
+[wifi-remote-activation]
+name = "Kann ferngesteuert aktiviert werden"
+source = { book = "sr5-de", page = 452 }
+
+[wifi-glove-release]
+name = "Die Haftschicht lässt sich zum An- und Ausziehen abschalten"
+source = { book = "sr5-de", page = 453 }
+
+[wifi-medkit]
+name = "Kann selbst behandeln, mit Stufe x 2 Würfeln und der Stufe als Limit"
+source = { book = "sr5-de", page = 454 }
+
+[wifi-trauma-patch]
+name = "Stabilisiert sofort, ohne Probe"
+source = { book = "sr5-de", page = 455 }
 
 [wifi-air-analysis]
 name = "Analysiert die Umgebungsluft"

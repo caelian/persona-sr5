@@ -73,6 +73,114 @@ id = "biomonitor"
 id = "toxin-seal"
 
 [[gear-feature]]
+id = "cyberweapon-blocker"
+
+[[gear-feature]]
+id = "cut-to-open"
+
+[[gear-feature]]
+id = "fools-print-readers"
+
+[[gear-feature]]
+id = "double-strength-forcing"
+
+[[gear-feature]]
+id = "copies-keycards"
+
+[[gear-feature]]
+id = "fools-card-readers"
+
+[[gear-feature]]
+id = "defeats-keypads"
+
+[[gear-feature]]
+id = "cuts-barriers"
+
+[[gear-feature]]
+id = "double-damage-barriers"
+
+[[gear-feature]]
+id = "square-meter-solvent"
+
+[[gear-feature]]
+id = "square-meter-glue"
+
+[[gear-feature]]
+id = "burns-barriers"
+
+[[gear-feature]]
+id = "low-light-flashlight"
+
+[[gear-feature]]
+id = "infrared-flashlight"
+
+[[gear-feature]]
+id = "light-for-hours"
+
+[[gear-feature]]
+id = "light-for-minutes"
+
+[[gear-feature]]
+id = "flare-light"
+
+[[gear-feature]]
+id = "rope-grip"
+
+[[gear-feature]]
+id = "one-hour-air"
+
+[[gear-feature]]
+id = "two-hours-air"
+
+[[gear-feature]]
+id = "survival-supplies"
+
+[[gear-feature]]
+id = "rope-winch"
+
+[[gear-feature]]
+id = "dissolves-stealth-rope"
+
+[[gear-feature]]
+id = "carries-100-kg"
+
+[[gear-feature]]
+id = "carries-400-kg"
+
+[[gear-feature]]
+id = "cuts-hands"
+
+[[gear-feature]]
+id = "moves-by-remote"
+
+[[gear-feature]]
+id = "medkit-supplies"
+
+[[gear-feature]]
+id = "docwagon-team"
+
+[[gear-feature]]
+id = "docwagon-gold"
+
+[[gear-feature]]
+id = "docwagon-platinum"
+
+[[gear-feature]]
+id = "docwagon-super-platinum"
+
+[[gear-feature]]
+id = "holds-a-dose"
+
+[[gear-feature]]
+id = "stim-patch"
+
+[[gear-feature]]
+id = "tranq-patch"
+
+[[gear-feature]]
+id = "trauma-patch"
+
+[[gear-feature]]
 id = "breathing-air"
 
 [[gear-feature]]
@@ -242,6 +350,21 @@ id = "wifi-worldwide"
 
 [[gear-feature]]
 id = "wifi-triple-radius"
+
+[[gear-feature]]
+id = "wifi-higher-rating"
+
+[[gear-feature]]
+id = "wifi-remote-activation"
+
+[[gear-feature]]
+id = "wifi-glove-release"
+
+[[gear-feature]]
+id = "wifi-medkit"
+
+[[gear-feature]]
+id = "wifi-trauma-patch"
 
 [[gear-feature]]
 id = "wifi-air-analysis"

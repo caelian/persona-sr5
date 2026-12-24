@@ -1,5 +1,4 @@
-# Gear (Core p.243-246, p.267, p.421-446, p.448-449, p.451-461 / GRW p.241-243, p.424-450, p.453,
-# p.455-466).
+# Gear (Core p.243-246, p.267, p.421-461 / GRW p.241-243, p.424-466).
 # `cost` (nuyen) and `avail`: a number, `{ base, per-rating }`, or one value per rating.
 # `rated-device`: the item's Rating is its Device Rating. `adds-avail`: the availability
 # adds to that of the item it goes into. `pack`: how many the price buys. `includes`: what
@@ -34,6 +33,7 @@ category = "commlinks"
 features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
 fits = { kind = "commlink" }
 sold-alone = true
+takes = ["biomonitor"]
 device-rating = 1
 cost = 100
 avail = 2
@@ -44,6 +44,7 @@ category = "commlinks"
 features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
 fits = { kind = "commlink" }
 sold-alone = true
+takes = ["biomonitor"]
 device-rating = 2
 cost = 700
 avail = 4
@@ -54,6 +55,7 @@ category = "commlinks"
 features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
 fits = { kind = "commlink" }
 sold-alone = true
+takes = ["biomonitor"]
 device-rating = 3
 cost = 1000
 avail = 6
@@ -64,6 +66,7 @@ category = "commlinks"
 features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
 fits = { kind = "commlink" }
 sold-alone = true
+takes = ["biomonitor"]
 device-rating = 4
 cost = 2500
 avail = 8
@@ -74,6 +77,7 @@ category = "commlinks"
 features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
 fits = { kind = "commlink" }
 sold-alone = true
+takes = ["biomonitor"]
 device-rating = 5
 cost = 3000
 avail = 10
@@ -84,6 +88,7 @@ category = "commlinks"
 features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
 fits = { kind = "commlink" }
 sold-alone = true
+takes = ["biomonitor"]
 device-rating = 6
 cost = 5000
 avail = 12
@@ -94,6 +99,7 @@ category = "commlinks"
 features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
 fits = { kind = "commlink" }
 sold-alone = true
+takes = ["biomonitor"]
 device-rating = 7
 cost = 8000
 avail = 14
@@ -811,7 +817,7 @@ id = "clothing"
 category = "clothing"
 max-cost = 100000
 armor = 0
-takes = ["electrochromic"]
+takes = ["electrochromic", "biomonitor"]
 cost = 20
 
 [[gear]]
@@ -835,7 +841,7 @@ id = "synthleather"
 category = "clothing"
 armor = 4
 capacity = 4
-takes = ["protection", "armor-mod"]
+takes = ["protection", "armor-mod", "biomonitor"]
 fits = { item = "clothing" }
 cost = 200
 
@@ -844,7 +850,7 @@ id = "actioneer-business-clothes"
 category = "armor"
 armor = 8
 capacity = 8
-takes = ["protection", "armor-mod"]
+takes = ["protection", "armor-mod", "biomonitor"]
 includes = ["concealable-holster"]
 cost = 1500
 avail = 8
@@ -854,7 +860,7 @@ id = "armor-clothing"
 category = "armor"
 armor = 6
 capacity = 6
-takes = ["protection", "armor-mod", "electrochromic"]
+takes = ["protection", "armor-mod", "biomonitor", "electrochromic"]
 cost = 450
 avail = 2
 
@@ -863,7 +869,7 @@ id = "armor-jacket"
 category = "armor"
 armor = 12
 capacity = 12
-takes = ["protection", "armor-mod"]
+takes = ["protection", "armor-mod", "biomonitor"]
 cost = 1000
 avail = 2
 
@@ -872,7 +878,7 @@ id = "armor-vest"
 category = "armor"
 armor = 9
 capacity = 9
-takes = ["protection", "armor-mod"]
+takes = ["protection", "armor-mod", "biomonitor"]
 cost = 500
 avail = 4
 
@@ -881,7 +887,7 @@ id = "chameleon-suit"
 category = "armor"
 armor = 9
 capacity = 9
-takes = ["protection", "armor-mod"]
+takes = ["protection", "armor-mod", "biomonitor"]
 features = ["hard-to-spot", "ruthenium-coating"]
 cost = 4500
 avail = 12
@@ -892,7 +898,7 @@ id = "full-body-armor"
 category = "armor"
 armor = 15
 capacity = 15
-takes = ["protection", "armor-mod"]
+takes = ["protection", "armor-mod", "biomonitor"]
 cost = 2000
 avail = 14
 legality = "restricted"
@@ -902,7 +908,7 @@ id = "lined-coat"
 category = "armor"
 armor = 9
 capacity = 9
-takes = ["protection", "armor-mod"]
+takes = ["protection", "armor-mod", "biomonitor"]
 cost = 900
 avail = 4
 
@@ -911,7 +917,7 @@ id = "urban-explorer-jumpsuit"
 category = "armor"
 armor = 9
 capacity = 9
-takes = ["protection", "armor-mod"]
+takes = ["protection", "armor-mod", "biomonitor"]
 features = ["music-player", "biomonitor"]
 wifi-features = ["wifi-biomonitor"]
 cost = 650
@@ -1068,6 +1074,408 @@ category = "protective-gear"
 ratings = [1, 6]
 effects = [{ dice = { pool = { test = "toxin-resistance" }, by = { per-level = 1 }, when = "resisting-inhalation-toxins" } }]
 cost = { per-rating = 50 }
+
+[[gear]]
+id = "gas-mask-air-supply"
+category = "protective-gear"
+features = ["one-hour-air"]
+cost = 40
+
+[[gear]]
+id = "key-or-combination-lock"
+category = "security-devices"
+ratings = [1, 6]
+cost = { per-rating = 10 }
+avail = { per-rating = 1 }
+
+[[gear]]
+id = "maglock"
+category = "security-devices"
+ratings = [1, 6]
+cost = { per-rating = 100 }
+avail = { per-rating = 1 }
+
+[[gear]]
+id = "maglock-reader"
+category = "security-devices"
+fits = { item = "maglock" }
+adds-avail = true
+cost = 50
+
+[[gear]]
+id = "anti-tamper-circuits"
+category = "security-devices"
+ratings = [1, 4]
+fits = { item = "maglock" }
+adds-avail = true
+cost = { per-rating = 250 }
+avail = { per-rating = 1 }
+
+[[gear]]
+id = "maglock-biometric-reader"
+category = "security-devices"
+fits = { item = "maglock" }
+adds-avail = true
+cost = 200
+avail = 4
+
+[[gear]]
+id = "metal-restraints"
+category = "security-devices"
+cost = 20
+
+[[gear]]
+id = "plasteel-restraints"
+category = "security-devices"
+features = ["cut-to-open"]
+cost = 50
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "plastic-restraints"
+category = "security-devices"
+pack = 10
+cost = 5
+
+[[gear]]
+id = "containment-manacles"
+category = "security-devices"
+features = ["cyberweapon-blocker"]
+cost = 250
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "autopicker"
+category = "burglary-tools"
+ratings = [1, 6]
+effects = [{ limit = { pool = { skill = "locksmith" }, by = { per-level = 1 }, when = "picking-mechanical-locks" } }]
+wifi-effects = [{ dice = { pool = { skill = "locksmith" }, by = { per-level = 1 }, when = "picking-mechanical-locks" } }]
+cost = { per-rating = 500 }
+avail = 8
+legality = "restricted"
+
+[[gear]]
+id = "cellular-glove-molder"
+category = "burglary-tools"
+ratings = [1, 4]
+features = ["fools-print-readers"]
+cost = { per-rating = 500 }
+avail = 12
+legality = "forbidden"
+
+[[gear]]
+id = "crowbar"
+category = "burglary-tools"
+features = ["double-strength-forcing"]
+cost = 20
+
+[[gear]]
+id = "keycard-copier"
+category = "burglary-tools"
+ratings = [1, 6]
+features = ["copies-keycards"]
+cost = { per-rating = 600 }
+avail = 8
+legality = "forbidden"
+
+[[gear]]
+id = "lockpick-set"
+category = "burglary-tools"
+cost = 250
+avail = 4
+legality = "restricted"
+
+[[gear]]
+id = "maglock-passkey"
+category = "burglary-tools"
+ratings = [1, 4]
+features = ["fools-card-readers"]
+wifi-features = ["wifi-higher-rating"]
+cost = { per-rating = 2000 }
+avail = { per-rating = 3 }
+legality = "forbidden"
+
+[[gear]]
+id = "miniwelder"
+category = "burglary-tools"
+features = ["cuts-barriers"]
+cost = 250
+avail = 2
+
+[[gear]]
+id = "miniwelder-fuel"
+category = "burglary-tools"
+cost = 80
+avail = 2
+
+[[gear]]
+id = "sequencer"
+category = "burglary-tools"
+ratings = [1, 6]
+features = ["defeats-keypads"]
+wifi-features = ["wifi-higher-rating"]
+cost = { per-rating = 250 }
+avail = { per-rating = 3 }
+legality = "forbidden"
+
+[[gear]]
+id = "glue-solvent"
+category = "industrial-chemicals"
+features = ["square-meter-solvent"]
+cost = 90
+avail = 2
+
+[[gear]]
+id = "glue-sprayer"
+category = "industrial-chemicals"
+features = ["square-meter-glue"]
+cost = 150
+avail = 2
+
+[[gear]]
+id = "thermite-burning-bar"
+category = "industrial-chemicals"
+features = ["burns-barriers"]
+wifi-features = ["wifi-remote-activation"]
+cost = 500
+avail = 16
+legality = "restricted"
+
+[[gear]]
+id = "climbing-gear"
+category = "survival-gear"
+effects = [{ dice = { pool = { skill = "gymnastics" }, by = 2, when = "climbing-with-gear" } }]
+cost = 200
+
+[[gear]]
+id = "diving-gear"
+category = "survival-gear"
+features = ["two-hours-air", "breathing-air"]
+effects = [{ dice = { pool = { test = "damage-resistance" }, by = 1, when = "resisting-cold" } }]
+cost = 2000
+avail = 6
+
+[[gear]]
+id = "flashlight"
+category = "survival-gear"
+features = ["flashlight"]
+fits = { kind = "weapon-accessory" }
+mounts = ["top", "under"]
+sold-alone = true
+cost = 25
+
+[[gear]]
+id = "flashlight-low-light"
+category = "survival-gear"
+features = ["low-light-flashlight"]
+fits = { kind = "weapon-accessory" }
+mounts = ["top", "under"]
+sold-alone = true
+cost = 25
+
+[[gear]]
+id = "flashlight-infrared"
+category = "survival-gear"
+features = ["infrared-flashlight"]
+fits = { kind = "weapon-accessory" }
+mounts = ["top", "under"]
+sold-alone = true
+cost = 25
+
+[[gear]]
+id = "gecko-tape-gloves"
+category = "survival-gear"
+effects = [{ dice = { pool = { skill = "gymnastics" }, by = 2, when = "climbing-with-gear" } }]
+wifi-features = ["wifi-glove-release"]
+cost = 250
+avail = 12
+
+[[gear]]
+id = "light-stick"
+category = "survival-gear"
+features = ["light-for-hours"]
+cost = 25
+
+[[gear]]
+id = "magnesium-torch"
+category = "survival-gear"
+features = ["light-for-minutes"]
+cost = 5
+
+[[gear]]
+id = "rappelling-gloves"
+category = "survival-gear"
+features = ["rope-grip"]
+cost = 50
+
+[[gear]]
+id = "survival-kit"
+category = "survival-gear"
+features = ["survival-supplies"]
+cost = 200
+avail = 4
+
+[[gear]]
+id = "catalyst-stick"
+category = "survival-gear"
+features = ["dissolves-stealth-rope"]
+cost = 120
+avail = 8
+legality = "forbidden"
+
+[[gear]]
+id = "microwire"
+category = "survival-gear"
+features = ["carries-100-kg", "cuts-hands"]
+cost = 50
+avail = 4
+
+[[gear]]
+id = "myomeric-rope"
+category = "survival-gear"
+features = ["moves-by-remote"]
+cost = 200
+avail = 10
+
+[[gear]]
+id = "standard-rope"
+category = "survival-gear"
+features = ["carries-400-kg"]
+cost = 50
+
+[[gear]]
+id = "stealth-rope"
+category = "survival-gear"
+features = ["carries-400-kg"]
+cost = 85
+avail = 8
+legality = "forbidden"
+
+[[gear]]
+id = "monofilament-chainsaw"
+category = "other-melee"
+weapons = [{ skill = "exotic-melee-weapon", accuracy = 3, damage = { value = 8 }, ap = -6, reach = 1 }]
+features = ["double-damage-barriers"]
+cost = 500
+avail = 8
+
+[[gear]]
+id = "micro-flare-launcher"
+category = "special-weapons"
+weapons = [{ skill = "exotic-ranged-weapon", accuracy = 3, damage = { value = 5, special = "fire" }, ap = -5, modes = ["single-shot"], ammo = [{ rounds = 1, feed = "muzzle-loader" }], fires = { items = ["micro-flare"] } }]
+cost = 175
+
+[[gear]]
+id = "micro-flare"
+category = "ammunition"
+features = ["flare-light"]
+cost = 25
+
+[[gear]]
+id = "grapple-gun"
+category = "special-weapons"
+weapons = [{ skill = "exotic-ranged-weapon", accuracy = 3, damage = { value = 7, stun = true }, ap = -2, modes = ["single-shot"], ammo = [{ rounds = 1, feed = "muzzle-loader" }], range = { to = [6, 24, 60, 120] } }]
+features = ["rope-winch"]
+cost = 500
+avail = 8
+legality = "restricted"
+
+[[gear]]
+id = "biomonitor"
+category = "medical"
+wifi-features = ["wifi-biomonitor"]
+fits = { kind = "biomonitor" }
+sold-alone = true
+cost = 300
+avail = 3
+
+[[gear]]
+id = "disposable-syringe"
+category = "medical"
+features = ["holds-a-dose"]
+cost = 10
+avail = 3
+
+[[gear]]
+id = "medkit"
+category = "medical"
+ratings = [1, 6]
+effects = [{ limit = { pool = { skill = "first-aid" }, by = { per-level = 1 }, when = "using-a-medkit" } }]
+wifi-effects = [{ dice = { pool = { skill = "first-aid" }, by = { per-level = 1 }, when = "using-a-medkit" } }]
+wifi-features = ["wifi-medkit"]
+cost = { per-rating = 250 }
+avail = { per-rating = 1 }
+
+[[gear]]
+id = "medkit-supplies"
+category = "medical"
+features = ["medkit-supplies"]
+cost = 100
+
+[[gear]]
+id = "antidote-patch"
+category = "medical"
+ratings = [1, 6]
+effects = [{ dice = { pool = { test = "toxin-resistance" }, by = { per-level = 1 }, when = "wearing-an-antidote-patch" } }]
+cost = { per-rating = 50 }
+avail = { per-rating = 1 }
+
+[[gear]]
+id = "chem-patch"
+category = "medical"
+features = ["holds-a-dose"]
+cost = 200
+avail = 6
+
+[[gear]]
+id = "stim-patch"
+category = "medical"
+ratings = [1, 6]
+features = ["stim-patch"]
+cost = { per-rating = 25 }
+avail = { per-rating = 2 }
+
+[[gear]]
+id = "tranq-patch"
+category = "medical"
+ratings = [1, 10]
+features = ["tranq-patch"]
+cost = { per-rating = 20 }
+avail = { per-rating = 2 }
+
+[[gear]]
+id = "trauma-patch"
+category = "medical"
+features = ["trauma-patch"]
+wifi-features = ["wifi-trauma-patch"]
+cost = 500
+avail = 6
+
+[[gear]]
+id = "docwagon-basic"
+category = "medical"
+features = ["biomonitor", "docwagon-team"]
+cost = 5000
+
+[[gear]]
+id = "docwagon-gold"
+category = "medical"
+features = ["biomonitor", "docwagon-team", "docwagon-gold"]
+cost = 25000
+
+[[gear]]
+id = "docwagon-platinum"
+category = "medical"
+features = ["biomonitor", "docwagon-team", "docwagon-platinum"]
+cost = 50000
+
+[[gear]]
+id = "docwagon-super-platinum"
+category = "medical"
+features = ["biomonitor", "docwagon-team", "docwagon-super-platinum"]
+cost = 100000
 
 [[gear]]
 id = "binoculars"
@@ -3051,7 +3459,7 @@ two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 capacity = 3
 sensor-max = 2
-takes = ["weapon-accessory", "silencer", "smartgun", "clip", "vision", "sensor"]
+takes = ["weapon-accessory", "silencer", "shock-pad", "smartgun", "clip", "vision", "sensor"]
 includes = ["imaging-scope", "shock-pad", "vision-magnification"]
 features = ["fixed-stock"]
 wifi-features = ["wifi-firearm"]
@@ -3067,7 +3475,7 @@ two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 capacity = 3
 sensor-max = 2
-takes = ["weapon-accessory", "silencer", "smartgun", "clip", "vision", "sensor"]
+takes = ["weapon-accessory", "silencer", "shock-pad", "smartgun", "clip", "vision", "sensor"]
 includes = ["imaging-scope", "shock-pad", "vision-magnification"]
 features = ["fixed-stock"]
 wifi-features = ["wifi-firearm"]
@@ -3083,7 +3491,7 @@ two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 capacity = 3
 sensor-max = 2
-takes = ["weapon-accessory", "smartgun", "clip", "vision", "sensor"]
+takes = ["weapon-accessory", "shock-pad", "smartgun", "clip", "vision", "sensor"]
 includes = ["imaging-scope", "shock-pad", "silencer", "vision-magnification"]
 features = ["fixed-stock", "sensitive-rifle"]
 wifi-features = ["wifi-firearm"]
@@ -3114,7 +3522,7 @@ two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 capacity = 3
 sensor-max = 2
-takes = ["weapon-accessory", "silencer", "smartgun", "vision", "sensor"]
+takes = ["weapon-accessory", "silencer", "shock-pad", "smartgun", "vision", "sensor"]
 includes = ["imaging-scope", "shock-pad", "vision-magnification"]
 features = ["fixed-stock"]
 wifi-features = ["wifi-firearm"]
@@ -3154,7 +3562,7 @@ category = "shotguns"
 weapons = [{ skill = "longarms", specializations = ["shotguns"], accuracy = 6, damage = { value = 11 }, ap = -1, modes = ["single-shot"], recoil = [0, 1], ammo = [{ rounds = 2, feed = "break-action" }], range = { to = [10, 40, 80, 150] }, flechette-range = { to = [15, 30, 45, 60] }, fires = { class = "shotguns" } }]
 two-handed = "usually"
 mounts = ["top", "barrel", "under"]
-takes = ["weapon-accessory", "smartgun"]
+takes = ["weapon-accessory", "shock-pad", "smartgun"]
 includes = ["shock-pad"]
 features = ["fixed-stock", "both-barrels"]
 wifi-features = ["wifi-firearm"]
@@ -3217,7 +3625,7 @@ category = "machine-guns"
 weapons = [{ skill = "heavy-weapons", specializations = ["machine-guns"], accuracy = 5, damage = { value = 9 }, ap = -2, modes = ["burst-fire", "full-auto"], recoil = [2, 3], ammo = [{ rounds = 50, feed = "clip" }, { rounds = 100, feed = "belt" }], range = { to = [25, 200, 400, 800] }, fires = { class = "machine-guns" } }]
 two-handed = "usually"
 mounts = ["top", "barrel", "under"]
-takes = ["weapon-accessory", "silencer", "gyro-mount", "smartgun", "clip"]
+takes = ["weapon-accessory", "silencer", "gyro-mount", "shock-pad", "smartgun", "clip"]
 includes = ["laser-sight", "gas-vent-system", "shock-pad"]
 aim = { accuracy = 1, wifi-dice = 1 }
 features = ["fixed-stock", "double-recoil"]

@@ -271,6 +271,13 @@ impl GearPick {
             if twice && part.gear(rules).is_some_and(Gear::goes_in_once) {
                 problems.push(format!("only one `{}` goes in", part.id));
             }
+            // An implant brings the sim module of the commlink in it.
+            let others = self.with.iter().enumerate().filter(|(j, _)| *j != i);
+            let others = others.filter_map(|(_, p)| p.gear(rules));
+            let mut around = others.chain([gear]).chain(host);
+            if around.any(|g| g.has_built_in(&part.id)) {
+                problems.push(format!("`{}` is built in already", part.id));
+            }
         }
         if self.stowed && !gear.has_switch() {
             problems.push("is not worn".to_owned());

@@ -446,9 +446,11 @@ fn what_is_fired_or_thrown_has_ranges() {
     for (id, weapon) in gear.flat_map(|g| g.weapons.iter().map(move |w| (&g.id, w))) {
         let thrown = weapon.skill == "throwing-weapons";
         let fired = !weapon.modes.is_empty() || weapon.skill == "archery";
-        assert_eq!(weapon.range.is_some(), thrown || fired, "{id}");
-        // The Pain Inducer has a battery.
-        let ammo = fired && id != "fichetti-pain-inducer";
+        // The books print none for the flare launcher.
+        let ranged = thrown || fired && id != "micro-flare-launcher";
+        assert_eq!(weapon.range.is_some(), ranged, "{id}");
+        // The Pain Inducer has a battery, the grapple gun its hook.
+        let ammo = fired && id != "fichetti-pain-inducer" && id != "grapple-gun";
         assert_eq!(weapon.fires.is_some(), ammo, "{id}");
     }
 }
