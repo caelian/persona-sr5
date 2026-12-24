@@ -267,9 +267,7 @@ impl Wording<'_> {
                 return choice_name(self.rules, "mentor-spirits", mentor.unwrap_or(""), text);
             }
             (_, "specializations", Some((_, entry))) => {
-                let skill = self.rules.text("en", "skills", id(entry));
-                let name = skill.and_then(|t| t.specializations.get(text));
-                return name.unwrap_or(text).clone();
+                return specialization_name(self.rules, id(entry), text);
             }
             (_, "detail", Some(("gear" | "with", entry))) => {
                 return choice_name(self.rules, "gear", id(entry), text);

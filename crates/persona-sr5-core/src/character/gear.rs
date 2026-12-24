@@ -18,7 +18,7 @@ impl GearPick {
     }
 
     /// The skill it is for.
-    fn named_skill<'a>(&self, rules: &'a Rules) -> Option<&'a Skill> {
+    pub(super) fn named_skill<'a>(&self, rules: &'a Rules) -> Option<&'a Skill> {
         let id = self.skill.as_ref()?;
         rules.skills.iter().find(|s| s.id == *id)
     }
@@ -29,7 +29,9 @@ impl GearPick {
         // A tool kit is for the whole skill.
         gear.is_some_and(|g| match g.choice {
             Some(GearChoice::Detail) => true,
-            Some(GearChoice::PhysicalSkill) => self.named_skill(rules).is_some_and(|s| s.specific),
+            Some(GearChoice::PhysicalSkill | GearChoice::MundaneSkill) => {
+                self.named_skill(rules).is_some_and(|s| s.specific)
+            }
             Some(GearChoice::Skill) | None => false,
         })
     }
@@ -328,6 +330,7 @@ impl Character {
         }
         self.implant_report(rules, report);
         self.limb_report(rules, report);
+        self.skillsoft_report(rules, report);
         let (spent, budget) = (self.nuyen_spent(rules), self.nuyen(rules));
         let carry = rules.creation.nuyen_carry_over_max;
         if spent > budget {

@@ -143,12 +143,13 @@ pub enum Edit {
         agility: Option<u8>,
         side: Option<Side>,
     },
-    /// Puts it on or takes it off, or switches an implant and what doesn't work beside it.
+    /// Puts it on or takes it off, or switches an implant and what doesn't work beside it;
+    /// starts or stops a skillsoft.
     SwitchGear {
         place: gear::Place,
         on: bool,
     },
-    /// Switches the WiFi of an item with `wifi-effects` or `wifi-with`; it is on when bought.
+    /// Switches the WiFi of an item with `wifi-effects`, `wifi-with` or `skillsofts`; it is on when bought.
     SwitchWifi {
         place: gear::Place,
         on: bool,
@@ -379,7 +380,11 @@ fn make(
             }
         }
         Edit::SwitchGear { place, on } => {
-            gear_at(c, place)?;
+            let pick = gear_at(c, place)?;
+            let stopped = c.skillsoft_stopped_by(rules, pick);
+            if let Some(why) = stopped.filter(|_| *on && pick.stowed) {
+                return Err(format!("gear `{}`: {why}", pick.id));
+            }
             gear::switch(rules, c, place, *on);
         }
         Edit::SwitchWifi { place, on } => {

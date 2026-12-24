@@ -466,12 +466,13 @@ pub(super) fn steps(
 /// Shows `text` while the mouse is over the control.
 pub(super) fn with_tooltip(
     id: String,
-    text: &'static str,
+    text: impl Into<SharedString>,
     control: impl IntoElement,
 ) -> impl IntoElement {
+    let text = text.into();
     div()
         .id(SharedString::from(id))
-        .tooltip(move |window, cx| Tooltip::new(text).build(window, cx))
+        .tooltip(move |window, cx| Tooltip::new(text.clone()).build(window, cx))
         .child(control)
 }
 

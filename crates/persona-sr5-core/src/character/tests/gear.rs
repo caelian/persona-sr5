@@ -247,8 +247,9 @@ fn enhancements_worn_help_perception() {
         assert_eq!(c.check(&rules), Vec::<String>::new());
         let pool = c.dice_pool(&rules, "perception", None).unwrap();
         let given = |kind| -> Vec<_> {
+            // Her specialization has no condition.
             let bonuses = of(&pool, kind).into_iter();
-            bonuses.map(|(when, n)| (when.unwrap(), n)).collect()
+            bonuses.filter_map(|(when, n)| Some((when?, n))).collect()
         };
         (given(BonusKind::Limit), given(BonusKind::Dice))
     };

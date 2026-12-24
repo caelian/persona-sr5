@@ -28,6 +28,7 @@ mod magic;
 mod model;
 mod pools;
 mod skills;
+mod skillsofts;
 
 pub use creation::*;
 pub use essence::{ESSENCE_MAX, Essence};

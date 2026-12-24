@@ -52,15 +52,18 @@ impl Character {
     ) -> impl Iterator<Item = usize> + 'a {
         let picks = self.gear.iter().enumerate();
         picks
-            .filter(move |(_, p)| !p.stowed && conflict((pick, gear), p))
+            .filter(move |(_, p)| !p.stowed && !std::ptr::eq(*p, pick) && conflict((pick, gear), p))
             .map(|(i, _)| i)
     }
 
-    /// Adds the item, switched off if it is for a while only or something in use does not
-    /// work beside it: which one is in use is up to the player (ruling, user 2026-12-23).
+    /// Adds the item, switched off if it is for a while only, something in use does not
+    /// work beside it or no skilljack has room for it: which one is in use is up to the
+    /// player (ruling, user 2026-12-23).
     pub fn add_gear(&mut self, rules: &Rules, mut pick: GearPick) {
         if let Some(gear) = pick.gear(rules)
-            && (gear.on_demand || self.conflicting(&pick, gear).next().is_some())
+            && (gear.on_demand
+                || self.conflicting(&pick, gear).next().is_some()
+                || self.skillsoft_stopped_by(rules, &pick).is_some())
         {
             pick.stowed = true;
         }

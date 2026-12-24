@@ -1,0 +1,221 @@
+use super::*;
+
+const NO_JACK: &str = "needs a skilljack in use";
+
+fn pick(id: &str, rating: u8, more: &str) -> GearPick {
+    toml::from_str(&format!("id = \"{id}\"\nrating = {rating}\n{more}")).unwrap()
+}
+
+fn activesoft(skill: &str, rating: u8) -> GearPick {
+    pick("activesoft", rating, &format!("skill = \"{skill}\""))
+}
+
+/// Without skills, so that every one is by a soft or untrained.
+fn with(rules: &Rules, gear: Vec<GearPick>) -> Character {
+    let mut c = Character::from_toml(BRICK).unwrap();
+    c.gear.clear();
+    c.skills.clear();
+    c.skill_groups.clear();
+    for pick in gear {
+        c.add_gear(rules, pick);
+    }
+    assert_eq!(c.check(rules), Vec::<String>::new());
+    c
+}
+
+fn wired(rules: &Rules, softs: Vec<GearPick>) -> Character {
+    let mut gear = vec![pick("skilljack", 4, ""), pick("skillwires", 3, "")];
+    gear.extend(softs);
+    with(rules, gear)
+}
+
+fn soft_used(c: &Character, rules: &Rules, skill: &str) -> Option<i32> {
+    c.dice_pool(rules, skill, None)?.skillsoft()
+}
+
+fn problems(c: &Character, rules: &Rules) -> Vec<String> {
+    let errors = c.creation_report(rules).errors.into_iter();
+    let soft = |e: &String| e.contains("soft`") || e.contains("skilljack`");
+    errors
+        .filter(|e| soft(e) && !e.contains("availability"))
+        .collect()
+}
+
+#[test]
+fn the_skilljack_limits_what_runs() {
+    let rules = rules();
+    let soft = |rating| pick("linguasoft", rating, "detail = \"Or'zet\"");
+    // Nothing to run it yet.
+    let mut c = with(&rules, vec![soft(2)]);
+    assert!(c.gear[0].stowed);
+    assert_eq!(c.skillsoft_load(&rules), None);
+    let stopped = |c: &Character, pick| c.skillsoft_stopped_by(&rules, &pick);
+    assert_eq!(stopped(&c, soft(2)).unwrap(), NO_JACK);
+    c.gear[0].stowed = false;
+    assert_eq!(
+        problems(&c, &rules),
+        [format!("gear `linguasoft`: {NO_JACK}")]
+    );
+
+    let mut c = with(&rules, vec![pick("skilljack", 2, ""), soft(2), soft(2)]);
+    assert_eq!(c.skillsoft_load(&rules), Some((4, 6)));
+    assert_eq!(
+        stopped(&c, soft(3)).unwrap(),
+        "Rating 3, the skilljack runs at most 2"
+    );
+    assert_eq!(stopped(&c, soft(2)), None);
+    c.switch_wifi(&rules, 0, false);
+    assert_eq!(c.skillsoft_load(&rules), Some((4, 4)));
+    assert_eq!(problems(&c, &rules), Vec::<String>::new());
+    assert_eq!(
+        stopped(&c, soft(1)).unwrap(),
+        "Rating 1, 0 of 4 left on the skilljack"
+    );
+    c.add_gear(&rules, soft(1));
+    assert!(c.gear[3].stowed);
+    assert_eq!(c.skillsoft_knowledge(&rules).len(), 2);
+    c.gear[3].stowed = false;
+    assert_eq!(
+        problems(&c, &rules),
+        ["gear `linguasoft`: skillsofts run at 5 in all, the skilljack at most 4"]
+    );
+    // Inert in dracoform, but nothing is wrong with them.
+    c.gear.pop();
+    c.shifted = true;
+    assert!(c.skillsoft_knowledge(&rules).is_empty());
+    assert_eq!(problems(&c, &rules), Vec::<String>::new());
+}
+
+#[test]
+fn one_of_several_skilljacks_works() {
+    let rules = rules();
+    let mut c = with(
+        &rules,
+        vec![pick("skilljack", 2, ""), pick("skilljack", 5, "")],
+    );
+    let on = |c: &Character| [0, 1].map(|i| !c.gear[i].stowed);
+    assert_eq!(on(&c), [true, false]);
+    assert_eq!(c.skillsoft_load(&rules), Some((0, 6)));
+    c.switch_gear(&rules, 1, true);
+    assert_eq!(on(&c), [false, true]);
+    assert_eq!(c.skillsoft_load(&rules), Some((0, 15)));
+    c.gear[0].stowed = false;
+    assert_eq!(
+        problems(&c, &rules),
+        ["gear `skilljack`: does not work with `skilljack`"]
+    );
+}
+
+#[test]
+fn activesofts_replace_skills_with_skillwires() {
+    let rules = rules();
+    let mut c = wired(&rules, vec![activesoft("pistols", 3)]);
+    let agility = i32::from(c.attribute(&rules, Attribute::Agility));
+    let pool = skill_dice(&c, &rules, "pistols");
+    assert_eq!((pool.skillsoft(), pool.base()), (Some(3), 3 + agility));
+    assert_eq!(of(&pool, BonusKind::Limit), [(None, 1)]);
+    assert!(c.skillsoft_knowledge(&rules).is_empty());
+    // It is not learned.
+    assert_eq!(c.skill_rating(&rules, "pistols", None), 0);
+    c.switch_wifi(&rules, 1, false);
+    let pool = skill_dice(&c, &rules, "pistols");
+    assert_eq!(of(&pool, BonusKind::Limit), []);
+
+    // Beyond the wires, or without them, it is knowledge only.
+    let above = wired(&rules, vec![activesoft("pistols", 4)]);
+    c.gear[1].stowed = true;
+    for c in [&above, &c] {
+        assert_eq!(soft_used(c, &rules, "pistols"), None);
+        assert_eq!(c.skillsoft_knowledge(&rules).len(), 1);
+    }
+
+    // The better one counts, on a tie the one with Edge.
+    c.gear[1].stowed = false;
+    for (learned, soft) in [(2, Some(3)), (3, None)] {
+        c.skills = vec![SkillPick {
+            id: "pistols".into(),
+            rating: learned,
+            ..Default::default()
+        }];
+        assert_eq!(soft_used(&c, &rules, "pistols"), soft, "{learned}");
+    }
+
+    // The specialization makes up for up to two ranks, on the tests it covers.
+    for (learned, instead) in [
+        (1, Some((true, 0))),
+        (2, Some((true, 1))),
+        (3, Some((false, 2))),
+    ] {
+        c.skills[0].rating = learned;
+        c.skills[0].specializations = vec!["semi-automatics".into()];
+        let pool = skill_dice(&c, &rules, "pistols");
+        let special = pool.bonuses.iter().find_map(|b| match b.scope {
+            Scope::Specialization {
+                learned_instead, ..
+            } => Some((learned_instead, b.by)),
+            _ => None,
+        });
+        assert_eq!(special, instead, "{learned}");
+    }
+    c.skills[0].specializations.clear();
+
+    let magical = activesoft("spellcasting", 1);
+    c.gear.push(magical);
+    assert_eq!(
+        c.check(&rules),
+        ["gear `activesoft`: not for the skill `spellcasting`"]
+    );
+}
+
+#[test]
+fn exotic_activesofts_are_listed_with_their_detail() {
+    let rules = rules();
+    let mut whip = activesoft("exotic-melee-weapon", 2);
+    whip.detail = Some("Whip".into());
+    let c = wired(&rules, vec![whip]);
+    let skill = rules.skills.iter().find(|s| s.id == "exotic-melee-weapon");
+    let details = c.skill_details(&rules, skill.unwrap());
+    assert_eq!(details, [Some("Whip".to_owned())]);
+    let pool = c.dice_pool(&rules, "exotic-melee-weapon", Some("Whip"));
+    assert_eq!(pool.unwrap().skillsoft(), Some(2));
+    assert_eq!(soft_used(&c, &rules, "exotic-melee-weapon"), None);
+}
+
+#[test]
+fn improved_ability_and_incompetent_leave_softs_alone() {
+    let rules = rules();
+    let powers =
+        "type = \"adept\"\npower = [{ id = \"improved-ability\", skill = \"pistols\", level = 2 }]";
+    let mut c = Character::from_toml(&magical(BRICK, powers, "magic = 6\n")).unwrap();
+    c.gear = wired(&rules, vec![activesoft("pistols", 3)]).gear;
+    c.skills.retain(|p| p.id != "pistols");
+    c.skill_groups.clear();
+    let mut learn = |rating| {
+        c.skills.retain(|p| p.id != "pistols");
+        c.skills.push(SkillPick {
+            id: "pistols".into(),
+            rating,
+            ..Default::default()
+        });
+        let pool = skill_dice(&c, &rules, "pistols");
+        (pool.skillsoft(), pool.modifier())
+    };
+    // 1 + 2 is as good as the soft, whose test the power doesn't help.
+    assert_eq!(learn(1), (None, 2));
+    c.magic.as_mut().unwrap().powers[0].level = Some(1);
+    assert_eq!(soft_used(&c, &rules, "pistols"), Some(3));
+    let pool = skill_dice(&c, &rules, "pistols");
+    assert_eq!(pool.modifier(), 0);
+
+    let mut c = wired(&rules, vec![activesoft("sneaking", 3)]);
+    c.qualities.push(QualityPick {
+        id: "incompetent".into(),
+        group: Some("stealth".into()),
+        ..Default::default()
+    });
+    assert_eq!(soft_used(&c, &rules, "sneaking"), None);
+    assert_eq!(
+        problems(&c, &rules),
+        ["gear `activesoft`: no benefit with Incompetent"]
+    );
+}

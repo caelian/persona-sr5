@@ -20,7 +20,7 @@
 # WiFi on; `wifi-features`: what else that does. `wifi-with`: the two only work together with the
 # WiFi of both on, and may then add more than +4 to an attribute. `limb`: where a cyberlimb
 # goes and how much of it there is; `enhances`: the attribute of its limb the Rating adds to. `both-legs`: works only with one of
-# the same Rating in the other leg.
+# the same Rating in the other leg. `skillsofts`: what the implant does for skillsofts.
 
 [[gear]]
 id = "meta-link"
@@ -704,6 +704,30 @@ category = "software"
 ratings = [1, 6]
 choice = "detail"
 cost = { per-rating = 400 }
+avail = { per-rating = 1 }
+
+[[gear]]
+id = "activesoft"
+category = "skillsofts"
+ratings = [1, 6]
+choice = "mundane-skill"
+cost = { per-rating = 5000 }
+avail = { per-rating = 2 }
+
+[[gear]]
+id = "knowsoft"
+category = "skillsofts"
+ratings = [1, 6]
+choice = "detail"
+cost = { per-rating = 2000 }
+avail = { per-rating = 1 }
+
+[[gear]]
+id = "linguasoft"
+category = "skillsofts"
+ratings = [1, 6]
+choice = "detail"
+cost = { per-rating = 1000 }
 avail = { per-rating = 1 }
 
 [[gear]]
@@ -1551,7 +1575,9 @@ id = "skilljack"
 category = "headware"
 essence = 10
 ratings = [1, 6]
+skillsofts = "jack"
 wifi-features = ["wifi-skilljack"]
+conflicts = ["skilljack"]
 cost = { per-rating = 1000 }
 avail = { per-rating = 2 }
 
@@ -1881,6 +1907,7 @@ id = "skillwires"
 category = "bodyware"
 essence = { per-rating = 10 }
 ratings = [1, 6]
+skillsofts = "wires"
 wifi-features = ["wifi-skillwires"]
 conflicts = ["reflex-recorder"]
 cost = { per-rating = 20000 }

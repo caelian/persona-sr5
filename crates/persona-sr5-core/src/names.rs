@@ -34,6 +34,13 @@ pub fn skill_label(rules: &Rules, id: &str, detail: &Option<String>) -> String {
     }
 }
 
+/// The name of one of the skill's usual specializations; any other names itself.
+pub fn specialization_name(rules: &Rules, skill: &str, specialization: &str) -> String {
+    let text = rules.text("en", "skills", skill);
+    let name = text.and_then(|t| t.specializations.get(specialization));
+    name.map_or(specialization, |n| n).to_owned()
+}
+
 /// The item's name with the skill it is for, or the side it is on.
 pub fn gear_label(rules: &Rules, pick: &GearPick) -> String {
     let mut label = display_name(rules, "gear", &pick.id);

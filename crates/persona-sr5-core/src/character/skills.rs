@@ -136,6 +136,22 @@ impl Character {
             .map_or(0, |g| self.group_rating(rules, g))
     }
 
+    /// What the character has the skill for, `None` where it needs no detail; learned or by
+    /// an activesoft.
+    pub fn skill_details(&self, rules: &Rules, skill: &Skill) -> Vec<Option<String>> {
+        let picked = self.skills.iter().filter(|p| p.id == skill.id);
+        let picked = picked.map(|p| &p.detail);
+        let softs = self.activesofts(rules).into_iter();
+        let softs = softs.filter(|p| p.skill.as_ref() == Some(&skill.id));
+        let mut details: Vec<_> = (!skill.specific).then_some(None).into_iter().collect();
+        for detail in picked.chain(softs.map(|p| &p.detail)) {
+            if detail.is_some() && !details.contains(detail) {
+                details.push(detail.clone());
+            }
+        }
+        details
+    }
+
     /// Free native languages: the creation base plus quality effects.
     pub fn native_languages_max(&self, rules: &Rules) -> u8 {
         self.stat(

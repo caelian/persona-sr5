@@ -151,6 +151,7 @@ fn base_part(part: BasePart, n: i32) -> String {
     match part {
         BasePart::Defaulting => format!("{n} untrained"),
         BasePart::Attribute(a) => format!("{a:?} {n}"),
+        BasePart::Skillsoft => format!("Activesoft {n} (no Edge)"),
         BasePart::Essence(exact) if exact != Essence::points(n as u8) => {
             format!("Essence {n} (from {exact})")
         }
@@ -190,6 +191,20 @@ fn condition(rules: &Rules, bonus: &Bonus) -> Option<String> {
             Some(format!("All but {}", not.join(", ")))
         }
         Scope::Spell(category) => Some(format!("{category:?} spells")),
+        Scope::Specialization {
+            name,
+            learned_instead,
+        } => {
+            let skill = match bonus.source {
+                Source::Granted { id, .. } => id,
+                _ => "",
+            };
+            let name = specialization_name(rules, skill, name);
+            Some(match learned_instead {
+                true => format!("{name}, learned instead (Edge)"),
+                false => name,
+            })
+        }
     };
     let when = bonus.when.map(|c| display_name(rules, "conditions", c));
     when.or(scope)
@@ -303,6 +318,25 @@ mod tests {
             bonuses: vec![("Codeslinger".into(), "+2 dice".into())],
         };
         assert_eq!(of.groups, [action]);
+
+        // A soft beats the skill, but not what it is specialized in.
+        let picks = "[[gear]]\nid = \"skilljack\"\nrating = 3\n\
+            [[gear]]\nid = \"skillwires\"\nrating = 3\noffline = true\n\
+            [[gear]]\nid = \"activesoft\"\nrating = 3\nskill = \"pistols\"\n\
+            [[skill]]\nid = \"pistols\"\nrating = 2\nspecializations = [\"semi-automatics\"]\n";
+        let mut chipped = Character::from_toml(&(human.to_toml().unwrap() + picks)).unwrap();
+        chipped.attributes = NATURAL.map(|a| (a, 3)).into();
+        let specialized = |c: &Character| {
+            let pool = c.dice_pool(&rules, "pistols", None).unwrap();
+            let group = groups(&rules, &pool.bonuses).remove(0);
+            (pool.total(), group.condition.unwrap(), group.bonuses)
+        };
+        let dice = |by: &str| vec![("Pistols".to_owned(), by.to_owned())];
+        let instead = "Semi-Automatics, learned instead (Edge)".to_owned();
+        assert_eq!(specialized(&chipped), (6, instead, dice("+1 die")));
+        chipped.gear.clear();
+        let expected = (5, "Semi-Automatics".to_owned(), dice("+2 dice"));
+        assert_eq!(specialized(&chipped), expected);
 
         let monitor = c.monitor(&rules, Attribute::Body);
         assert_eq!(base_text(&monitor.base), "8 + Body 3 / 2, rounded up");

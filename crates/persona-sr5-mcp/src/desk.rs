@@ -3,10 +3,10 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::{Path, PathBuf, absolute};
 use std::sync::Arc;
 
-use persona_sr5_core::character::{Character, NATURAL, SkillKey};
+use persona_sr5_core::character::{Character, NATURAL, Scope, SkillKey};
 use persona_sr5_core::edit::{attribute_range, attribute_start, losses, new_character};
 use persona_sr5_core::files::replace_file;
-use persona_sr5_core::names::{gear_label, rule_changes, skill_label};
+use persona_sr5_core::names::{gear_label, rule_changes, skill_label, specialization_name};
 use persona_sr5_core::profiles::Profiles;
 use persona_sr5_core::rules::{Attribute, Rules};
 use persona_sr5_core::wording::changes_in_words;
@@ -415,21 +415,32 @@ fn values(rules: &Rules, c: &Character) -> Value {
         Some(value)
     });
     let skills = rules.skills.iter().flat_map(|skill| {
-        let picks = c.skills.iter().filter(|p| p.id == skill.id);
-        let mut details: Vec<_> = picks.map(|p| p.detail.clone()).collect();
-        if details.is_empty() {
-            // Its group may have a rating.
-            details.push(None);
-        }
-        details.into_iter().filter_map(|detail| {
-            let key = SkillKey::Active(&skill.id, detail.as_deref());
-            let rating = c.rating_of(rules, key);
-            let dice = c.dice_pool(rules, &skill.id, detail.as_deref())?.total();
-            (rating > 0).then(|| {
-                let name = skill_label(rules, &skill.id, &detail);
-                json!({ "skill": name, "rating": rating, "dice": dice })
+        c.skill_details(rules, skill)
+            .into_iter()
+            .filter_map(|detail| {
+                let key = SkillKey::Active(&skill.id, detail.as_deref());
+                let rating = c.rating_of(rules, key);
+                let pool = c.dice_pool(rules, &skill.id, detail.as_deref())?;
+                // The dice where a specialization covers the test.
+                let special = pool.bonuses.iter().filter_map(|b| match b.scope {
+                    Scope::Specialization { name, .. } => {
+                        let name = specialization_name(rules, &skill.id, name);
+                        Some((name, json!(pool.total() + b.by)))
+                    }
+                    _ => None,
+                });
+                let special: Map<_, _> = special.collect();
+                (rating > 0 || pool.skillsoft().is_some()).then(|| {
+                    let name = skill_label(rules, &skill.id, &detail);
+                    json!({
+                        "skill": name,
+                        "rating": rating,
+                        "activesoft": pool.skillsoft(),
+                        "dice": pool.total(),
+                    "dice-specialized": special,
+                    })
+                })
             })
-        })
     });
     let limbs = c.working_limbs(rules).map(|(pick, _)| {
         json!({
@@ -438,7 +449,16 @@ fn values(rules: &Rules, c: &Character) -> Value {
             "agility": pick.limb_attribute(rules, Attribute::Agility),
         })
     });
+    let load = c.skillsoft_load(rules);
+    let knowledge = c.skillsoft_knowledge(rules).into_iter();
+    let knowledge = knowledge
+        .map(|p| json!({ "soft": gear_label(rules, p), "detail": p.detail, "rating": p.rating }));
     json!({
+        "skillsofts": {
+            "ratings-running": load.map(|(used, _)| used),
+            "ratings-max": load.map(|(_, max)| max),
+            "knowledge": knowledge.collect::<Vec<_>>(),
+        },
         "attributes": attributes.collect::<Vec<_>>(),
         "cyberlimbs": limbs.collect::<Vec<_>>(),
         "skills": skills.collect::<Vec<_>>(),

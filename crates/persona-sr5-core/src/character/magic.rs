@@ -212,7 +212,7 @@ impl Character {
         rules: &Rules,
         pick: &'a PowerPick,
     ) -> Option<(&'a str, u8, u8)> {
-        let ("improved-ability", Some(id)) = (pick.id.as_str(), &pick.skill) else {
+        let (IMPROVED_ABILITY, Some(id)) = (pick.id.as_str(), &pick.skill) else {
             return None;
         };
         let rating = self.skill_rating(rules, id, pick.detail.as_deref());
@@ -408,6 +408,8 @@ pub const ADEPT: &str = "adept";
 pub(super) const ASPECTED_MAGICIAN: &str = "aspected-magician";
 
 pub const MYSTIC_ADEPT: &str = "mystic-adept";
+
+pub(super) const IMPROVED_ABILITY: &str = "improved-ability";
 
 /// A drake power's attack; the damage is Physical.
 #[derive(Debug, PartialEq, Eq)]

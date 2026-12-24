@@ -1,6 +1,6 @@
 use super::{
-    Attribute, AttributeKind, AttributeRef, Effect, LimitRef, PoolTarget, Skill, Stat,
-    chooses_skill,
+    Attribute, AttributeKind, AttributeRef, Effect, LimitRef, PoolTarget, Skill, SkillCategory,
+    Stat, chooses_skill,
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -81,6 +81,8 @@ pub struct Gear {
     /// Works only with one of the same Rating in the other leg.
     #[serde(default)]
     pub both_legs: bool,
+    /// What it does for skillsofts.
+    pub skillsofts: Option<SoftImplant>,
     /// The one part of the kind it has to have.
     pub around: Option<PartKind>,
     /// Granted qualities lost while it is in, e.g. natural vision.
@@ -179,21 +181,35 @@ impl Gear {
         self.is_organ()
             || self.enhances.is_some()
             || self.both_legs
+            || self.skillsofts == Some(SoftImplant::Wires)
             || self.is_implant() && self.effects.iter().any(always)
+    }
+
+    pub fn is_skillsoft(&self) -> bool {
+        self.category == GearCategory::Skillsofts
     }
 
     /// Whether a purchase names a skill.
     pub fn names_skill(&self) -> bool {
         matches!(
             self.choice,
-            Some(GearChoice::Skill | GearChoice::PhysicalSkill)
+            Some(GearChoice::Skill | GearChoice::PhysicalSkill | GearChoice::MundaneSkill)
         )
     }
 
     /// Whether it can be for the skill.
     pub fn allows_skill(&self, skill: &Skill) -> bool {
-        let physical = AttributeKind::Physical.attributes();
-        self.choice != Some(GearChoice::PhysicalSkill) || physical.contains(&skill.attribute)
+        match self.choice {
+            Some(GearChoice::PhysicalSkill) => {
+                let physical = AttributeKind::Physical.attributes();
+                physical.contains(&skill.attribute)
+            }
+            Some(GearChoice::MundaneSkill) => !matches!(
+                skill.category,
+                SkillCategory::Magical | SkillCategory::Resonance
+            ),
+            _ => true,
+        }
     }
 
     /// Whether it replaces the natural eyes or ears, so that what modifies them goes into it.
@@ -221,8 +237,11 @@ impl Gear {
     }
 
     /// Whether it is put on and taken off by itself, not with its host, or an implant
-    /// that can be switched off.
+    /// that can be switched off, or a skillsoft that can be stopped.
     pub fn has_switch(&self) -> bool {
+        if self.is_skillsoft() {
+            return true;
+        }
         if self.is_implant() {
             return self.on_demand || !self.conflicts.is_empty();
         }
@@ -232,7 +251,7 @@ impl Gear {
 
     /// Whether its WiFi can be switched off: it changes a number or what works beside it.
     pub fn has_wifi_switch(&self) -> bool {
-        !self.wifi_effects.is_empty() || self.wifi_with.is_some()
+        !self.wifi_effects.is_empty() || self.wifi_with.is_some() || self.skillsofts.is_some()
     }
 
     pub fn goes_into(&self, other: &Gear) -> bool {
@@ -312,11 +331,12 @@ impl Gear {
         let implants_only = self.on_demand
             || self.sole_boost
             || self.wifi_with.is_some()
+            || self.skillsofts.is_some()
             || !self.conflicts.is_empty()
             || !self.excludes.is_empty();
         if implants_only && !self.is_implant() {
-            let problem = "`excludes`, `conflicts`, `sole-boost`, `wifi-with` and \
-                `on-demand` are for implants";
+            let problem = "`excludes`, `conflicts`, `sole-boost`, `wifi-with`, `skillsofts` \
+                and `on-demand` are for implants";
             problems.push(problem.to_owned());
         }
         // A part that is not sold alone never costs Essence.
@@ -333,6 +353,9 @@ impl Gear {
         );
         if !of_a_limb || self.enhances.is_some() && self.ratings.is_none() {
             problems.push("`enhances` is `strength` or `agility` and needs `ratings`".to_owned());
+        }
+        if (self.skillsofts.is_some() || self.is_skillsoft()) && self.ratings.is_none() {
+            problems.push("skillsofts and what runs them need `ratings`".to_owned());
         }
         if self.worn && self.fits.is_some() {
             problems.push("`worn` is for what is no part".to_owned());
@@ -511,6 +534,16 @@ impl LimbExtent {
     }
 }
 
+/// Core p.452, p.455, GRW p.457, p.461.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SoftImplant {
+    /// Runs them.
+    Jack,
+    /// Makes active skills of activesofts, which are knowledge without.
+    Wires,
+}
+
 /// In the order the character's gear is listed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -530,6 +563,7 @@ pub enum GearCategory {
     Sensors,
     Programs,
     Software,
+    Skillsofts,
     Identification,
     Tools,
     Headware,
@@ -557,6 +591,8 @@ pub enum GearChoice {
     Skill,
     /// An active skill linked to a Physical attribute.
     PhysicalSkill,
+    /// An active skill not based on Magic or Resonance.
+    MundaneSkill,
     /// Free text, e.g. the name on a fake SIN.
     Detail,
 }

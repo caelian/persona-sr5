@@ -2,7 +2,7 @@ use super::*;
 
 use persona_sr5_core::edit::gear::*;
 
-const CATEGORIES: [(GearCategory, &str); 24] = [
+const CATEGORIES: [(GearCategory, &str); 25] = [
     (GearCategory::Clothing, "Clothing"),
     (GearCategory::Armor, "Armor"),
     (GearCategory::HelmetsAndShields, "Helmets and shields"),
@@ -18,6 +18,7 @@ const CATEGORIES: [(GearCategory, &str); 24] = [
     (GearCategory::Sensors, "Sensors"),
     (GearCategory::Programs, "Programs"),
     (GearCategory::Software, "Software"),
+    (GearCategory::Skillsofts, "Skillsofts"),
     (GearCategory::Identification, "Identification"),
     (GearCategory::Tools, "Tools"),
     (GearCategory::Headware, "Headware"),
@@ -64,7 +65,9 @@ impl GearArea {
             | GearCategory::Optics
             | GearCategory::Audio
             | GearCategory::Sensors => GearArea::Electronics,
-            GearCategory::Programs | GearCategory::Software => GearArea::Software,
+            GearCategory::Programs | GearCategory::Software | GearCategory::Skillsofts => {
+                GearArea::Software
+            }
             GearCategory::Headware
             | GearCategory::Eyeware
             | GearCategory::Earware
@@ -79,7 +82,7 @@ impl GearArea {
     /// What the switch of its items says.
     fn switch_title(self) -> &'static str {
         match self {
-            GearArea::Augmentations => "In use",
+            GearArea::Augmentations | GearArea::Software => "In use",
             _ => "Worn",
         }
     }
@@ -121,7 +124,11 @@ pub(super) fn gear(
     let left = nuyen_left(rules, character);
     let (number, about) = left_of(left, nuyen(budget), |n| nuyen(n as u32));
     let gauge = gauge("Nuyen", number, about, spent.into(), budget.into(), cx);
-    let essence = (area == GearArea::Augmentations).then(|| essence_gauge(rules, character, cx));
+    let second = match area {
+        GearArea::Augmentations => Some(essence_gauge(rules, character, cx)),
+        GearArea::Software => skillsoft_gauge(rules, character, cx),
+        _ => None,
+    };
     let cost_in = |area| {
         let listed = character.gear.iter();
         let listed = listed.filter(|p| GearArea::lists(rules, p) == area);
@@ -210,7 +217,7 @@ pub(super) fn gear(
                 .gap_x_8()
                 .gap_y_4()
                 .child(gauge.w(px(300.0)))
-                .children(essence.map(|gauge| gauge.w(px(300.0)))),
+                .children(second.map(|gauge| gauge.w(px(300.0)))),
         )
         .child(div().h_flex().child(switch))
         .child(list)
@@ -239,6 +246,14 @@ fn essence_gauge(rules: &Rules, character: &Character, cx: &App) -> Div {
     let dead = i64::from(essence <= Essence::default());
     let spent = budget - hundredths(essence) + dead;
     gauge("Essence", essence.to_string(), about, spent, budget, cx)
+}
+
+/// The Ratings the skilljack in use can still run.
+fn skillsoft_gauge(rules: &Rules, character: &Character, cx: &App) -> Option<Div> {
+    let (used, max) = character.skillsoft_load(rules)?;
+    let [used, max] = [used, max].map(i64::from);
+    let (number, about) = left_of(max - used, max.to_string(), |n| n.to_string());
+    Some(gauge("Skilljack", number, about, used, max, cx))
 }
 
 /// The columns an area shows: those something in it has a control for.
@@ -517,10 +532,14 @@ fn row(
     if columns.worn {
         let worn = gear.filter(|g| g.has_switch()).map(|gear| {
             let place = at();
+            let stopped = character.skillsoft_stopped_by(rules, pick);
+            let stopped = stopped.filter(|_| pick.stowed);
             let on = checkbox(format!("{id}-worn"), !pick.stowed, cx, move |r, c, on| {
                 switch(r, c, &place, on)
-            });
+            })
+            .disabled(stopped.is_some());
             let title = GearArea::of(gear.category).switch_title();
+            let title = stopped.map_or(title.to_owned(), |why| capitalized(&why));
             with_tooltip(format!("{id}-worn-about"), title, on)
         });
         row = row.child(switch_cell(worn));
@@ -708,11 +727,17 @@ fn effects_text(rules: &Rules, pick: &GearPick) -> String {
         _ => None,
     });
     let bonuses = bonus_texts(rules, &pick.bonuses(rules));
-    let conflicts = gear.conflicts.iter();
+    let alone = gear.conflicts.contains(&gear.id);
+    let alone = alone.then(|| "Only one works at a time".to_owned());
+    let conflicts = gear.conflicts.iter().filter(|id| **id != gear.id);
     let conflicts = conflicts.map(|id| display_name(rules, "gear", id));
     let conflicts = conflicts.collect::<Vec<_>>().join(", ");
     let conflicts = (!conflicts.is_empty()).then(|| format!("Doesn't work with {conflicts}"));
-    let mut texts: Vec<_> = granted.chain(bonuses).chain(conflicts).collect();
+    let mut texts: Vec<_> = granted
+        .chain(bonuses)
+        .chain(alone)
+        .chain(conflicts)
+        .collect();
     // One condition may cover several skills.
     texts.dedup();
     texts.join(" · ")
@@ -909,7 +934,11 @@ fn draft_details(
     }
     let off = host.is_none() && bought.gear.last().is_some_and(|p| p.stowed);
     if off {
-        body = body.child(note_row("Goes in switched off".into(), cx));
+        let why = character.skillsoft_stopped_by(rules, shown);
+        let why = why.map_or("Goes in switched off".into(), |why| {
+            format!("Not running yet: {why}")
+        });
+        body = body.child(note_row(why, cx));
     }
     let capacity = gear.capacity_at(pick.rating).filter(|n| *n > 0);
     // Where the Rating is the Capacity, its stepper says so.
@@ -1001,7 +1030,10 @@ fn draft_choices(
     }
     if gear.names_skill() {
         let skills = rules.skills.iter().filter(|s| gear.allows_skill(s));
-        let skills = skills.filter(|s| allowed(rules, character, "skills", &s.id));
+        let skills = skills.filter(|s| {
+            allowed(rules, character, "skills", &s.id)
+                && (!gear.is_skillsoft() || character.skill_available(rules, s))
+        });
         let mut skills: Vec<_> = skills
             .map(|s| {
                 let id = s.id.clone();
@@ -1189,7 +1221,7 @@ mod tests {
         let (rules, mut c) = rules_and_human();
         c.gear_karma = 1;
         let offers = GearArea::ALL.map(|area| offers(&rules, &c, area, 2000));
-        assert_eq!(offers.each_ref().map(Vec::len), [68, 31, 16, 82, 9]);
+        assert_eq!(offers.each_ref().map(Vec::len), [68, 34, 16, 82, 9]);
         let offers = offers.concat();
         let offer = |label: &str| offers.iter().find(|o| o.label == label).unwrap();
         let link = offer("Renraku Sensei");

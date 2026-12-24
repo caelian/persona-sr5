@@ -20,7 +20,8 @@ pub(super) fn knowledge(
     cx: &mut Context<Persona>,
 ) -> impl IntoElement {
     let mut rows = Vec::new();
-    if !character.knowledge.is_empty() {
+    let softs = character.skillsoft_knowledge(rules);
+    if !character.knowledge.is_empty() || !softs.is_empty() {
         let head = head_row(cx)
             .gap_2p5()
             .child(div().flex_1().child("Name"))
@@ -89,6 +90,25 @@ pub(super) fn knowledge(
             },
         );
         rows.push(row.child(cell(REMOVE).flex_none().child(remove)));
+    }
+    for soft in softs {
+        let skill = soft.skill.as_ref();
+        let name = skill.map(|id| skill_label(rules, id, &soft.detail));
+        let name = name.or(soft.detail.clone()).unwrap_or_default();
+        let rating = soft.rating.unwrap_or(0).to_string();
+        let row = ruled_row(cx)
+            .gap_2p5()
+            .py_1()
+            .child(div().flex_1().min_w_0().child(name))
+            .child(
+                cell(KIND)
+                    .flex_none()
+                    .child(note(display_name(rules, "gear", &soft.id), cx)),
+            )
+            .child(cell(NATIVE).flex_none())
+            .child(cell(STEPPER).flex_none().text_center().child(rating))
+            .children([STEPPER, REMOVE].map(|width| cell(width).flex_none()));
+        rows.push(row);
     }
     let add = add_button(
         "knowledge-add",

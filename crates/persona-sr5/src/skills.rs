@@ -237,20 +237,25 @@ fn skill_list(
             let picks = || character.skills.iter().filter(|p| &p.id == id);
             let available =
                 character.skill_available(rules, skill) && allowed(rules, character, "skills", id);
-            let trained = picks().next().is_some() || character.skill_rating(rules, id, None) > 0;
+            let details = character.skill_details(rules, skill);
+            let chipped = |detail: &Option<String>| {
+                let pool = character.dice_pool(rules, id, detail.as_deref());
+                pool.is_some_and(|p| p.skillsoft().is_some())
+            };
+            let trained = || {
+                picks().next().is_some()
+                    || character.skill_rating(rules, id, None) > 0
+                    || details.iter().any(chipped)
+            };
             if !(available || picks().next().is_some())
-                || (view.trained_only && !trained && !picked)
+                || (view.trained_only && !trained() && !picked)
             {
                 continue;
             }
             if picked && first_picked.is_none() {
                 first_picked = Some(rows.len());
             }
-            if !skill.specific {
-                rows.push(skill_row(rules, character, skill, None, view, cx));
-            }
-            for pick in picks().filter(|p| p.detail.is_some()) {
-                let detail = pick.detail.clone();
+            for detail in details {
                 rows.push(skill_row(rules, character, skill, detail, view, cx));
             }
             if skill.specific && !view.trained_only {
@@ -373,12 +378,7 @@ fn skill_row(
     let with_points = has_points(character);
     let id = &skill.id;
     let max = character.skill_max(rules, SkillKey::Active(id, detail.as_deref()));
-    let text = rules.text("en", "skills", id);
-    let spec_name = |s: &String| {
-        text.and_then(|t| t.specializations.get(s))
-            .unwrap_or(s)
-            .clone()
-    };
+    let spec_name = |s: &String| specialization_name(rules, id, s);
     let free = character.free_skill_rating(rules, id);
     let group = skill
         .group
@@ -410,14 +410,19 @@ fn skill_row(
     if group > 0 && rating == group {
         about += " · from group";
     }
+    let pool = character.dice_pool(rules, id, detail.as_deref());
+    let soft = pool.as_ref().and_then(DicePool::skillsoft);
+    if let Some(soft) = soft {
+        about += &format!(" · activesoft {soft}");
+    }
     let picked = skill.group.is_some() && skill.group == view.group;
     let name = name_cell(
         skill_label(rules, id, &detail),
         about,
-        rating == 0 && !picked,
+        rating == 0 && soft.is_none() && !picked,
         cx,
     );
-    let dice = character.dice_pool(rules, id, detail.as_deref()).map(|p| {
+    let dice = pool.map(|p| {
         let title = skill_label(rules, id, &detail);
         Breakdown::pool(rules, title, &p).button(format!("{key}-dice"), cx)
     });

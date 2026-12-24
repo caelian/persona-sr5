@@ -326,6 +326,18 @@ source = { book = "sr5-de", page = 446 }
 name = "Lehrsoft"
 source = { book = "sr5-de", page = 446 }
 
+[activesoft]
+name = "Aktionssoft"
+source = { book = "sr5-de", page = 446 }
+
+[knowsoft]
+name = "Wissenssoft"
+source = { book = "sr5-de", page = 446 }
+
+[linguasoft]
+name = "Linguasoft"
+source = { book = "sr5-de", page = 446 }
+
 [fake-sin]
 name = "Gefälschte SIN"
 source = { book = "sr5-de", page = 447 }

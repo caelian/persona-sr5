@@ -277,6 +277,45 @@ fn edits_out_of_range_are_refused() {
 }
 
 #[test]
+fn skillsofts_run_on_a_skilljack() {
+    let server = started();
+    let soft = |id: &str, rating: u8, key: &str, name: &str| json!({ "edit": "buy-gear", "pick": { "id": id, "rating": rating, key: name } });
+    let edits = json!([
+        { "edit": "buy-gear", "pick": { "id": "skilljack", "rating": 2 } },
+        { "edit": "buy-gear", "pick": { "id": "skillwires", "rating": 2 } },
+        soft("activesoft", 2, "skill", "pistols"),
+        soft("knowsoft", 2, "detail", "Bars"),
+        soft("knowsoft", 2, "detail", "Clubs"),
+        { "edit": "switch-wifi", "place": [0], "on": false },
+        { "edit": "switch-gear", "place": [4], "on": false },
+    ]);
+    edit(&server, edits, false).unwrap();
+    let read = server.desk().read(None).unwrap();
+    let softs = json!({ "ratings-running": 4, "ratings-max": 4,
+        "knowledge": [{ "soft": "Knowsoft", "detail": "Bars", "rating": 2 }] });
+    assert_eq!(read["values"]["skillsofts"], softs);
+    let pistols = &read["values"]["skills"][0];
+    assert_eq!(
+        (&pistols["rating"], &pistols["activesoft"]),
+        (&json!(0), &json!(2))
+    );
+    // Learned 1 with the specialization is one die better than the soft.
+    let learn = json!([{ "edit": "set-skill", "id": "pistols", "rating": 1,
+        "specializations": ["semi-automatics"] }]);
+    edit(&server, learn, false).unwrap();
+    let read = server.desk().read(None).unwrap();
+    let pistols = &read["values"]["skills"][0];
+    let dice = pistols["dice"].as_i64().unwrap();
+    assert_eq!(
+        pistols["dice-specialized"],
+        json!({ "Semi-Automatics": dice + 1 })
+    );
+    // No room without WiFi.
+    let start = json!([{ "edit": "switch-gear", "place": [4], "on": true }]);
+    assert!(edit(&server, start, false).is_err());
+}
+
+#[test]
 fn skills_and_gear() {
     let server = started();
     let edits = json!([

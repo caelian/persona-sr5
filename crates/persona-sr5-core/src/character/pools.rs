@@ -196,26 +196,26 @@ impl Character {
     }
 
     /// The skill with `attribute`, which may differ from its linked one, `against`
-    /// what if given.
+    /// what if given; by a skillsoft where that is better.
     fn skill_pool<'a>(
         &'a self,
         rules: &'a Rules,
-        s: &Skill,
+        s: &'a Skill,
         detail: Option<&str>,
         attribute: Attribute,
         against: Option<Against>,
     ) -> Option<DicePool<'a>> {
         let linked = self.part(rules, attribute);
-        let base = match self.skill_rating(rules, &s.id, detail) {
+        let learned = match self.skill_rating(rules, &s.id, detail) {
             0 if s.defaultable && !self.unaware(rules, s) => {
-                vec![linked, (BasePart::Defaulting, -1)]
+                Some(vec![linked, (BasePart::Defaulting, -1)])
             }
-            0 => return None,
-            rating => vec![(BasePart::Rating, rating.into()), linked],
+            0 => None,
+            rating => Some(vec![(BasePart::Rating, rating.into()), linked]),
         };
         let key = SkillKey::Active(&s.id, detail);
         let everything = |applies: bool| applies.then_some(Scope::All);
-        Some(self.pool(rules, base, |target, pick| {
+        let scope = |target: &'a PoolTarget, pick: Source<'a>| {
             let scope = match target {
                 PoolTarget::Skill(SkillRef::Id(id)) => everything(*id == s.id),
                 PoolTarget::Skill(SkillRef::Chosen) => everything(pick.skill_key() == Some(key)),
@@ -253,7 +253,66 @@ impl Character {
                 Some(against) if scope != Scope::All => scope.covers(against).then_some(Scope::All),
                 _ => Some(scope),
             }
-        }))
+        };
+        let mut learned = learned.map(|base| self.pool(rules, base, scope));
+        let mut picks = self.skills.iter();
+        let pick = picks.find(|p| p.id == s.id && p.detail.as_deref() == detail && p.rating > 0);
+        let special = pick.into_iter().flat_map(|p| {
+            let names = p.specializations.iter().chain(&p.custom_specializations);
+            names.map(String::as_str)
+        });
+        let specialized = |name, by, learned_instead| Bonus {
+            kind: BonusKind::Dice,
+            scope: Scope::Specialization {
+                name,
+                learned_instead,
+            },
+            when: None,
+            by,
+            source: Source::entry("skills", &s.id),
+        };
+        if let Some(pool) = &mut learned {
+            let dice = special
+                .clone()
+                .map(|name| specialized(name, SPECIALIZATION_DICE, false));
+            pool.bonuses.extend(dice);
+        }
+        let Some((soft, wires)) = self.activesoft(rules, &s.id, detail) else {
+            return learned;
+        };
+        let rating = soft.rating.unwrap_or(0).into();
+        let base = vec![(BasePart::Skillsoft, rating), linked];
+        let mut chipped = self.pool(rules, base, |target, pick| match pick {
+            // It raises the learned skill only (ruling, user 2026-12-24).
+            Source::Power(p) if p.id == IMPROVED_ABILITY => None,
+            _ => scope(target, pick),
+        });
+        // As good, the learned skill has Edge on its side.
+        if let Some(learned) = learned {
+            let ahead = learned.total() - chipped.total();
+            if ahead >= 0 {
+                return Some(learned);
+            }
+            let ahead = ahead + SPECIALIZATION_DICE;
+            if ahead >= 0 {
+                let dice = special.map(|name| specialized(name, ahead, true));
+                chipped.bonuses.extend(dice);
+            }
+        }
+        if !wires.offline {
+            chipped.bonuses.push(Bonus {
+                kind: BonusKind::Limit,
+                scope: Scope::All,
+                when: None,
+                by: 1,
+                source: Source::Gear {
+                    pick: wires,
+                    host: None,
+                    device: true,
+                },
+            });
+        }
+        Some(chipped)
     }
 
     pub fn test_pool<'a>(&'a self, rules: &'a Rules, test: Test) -> DicePool<'a> {
@@ -569,6 +628,9 @@ pub struct Derived {
     pub sustain_free: u8,
 }
 
+/// On tests the specialization covers (Core p.129, GRW p.129).
+const SPECIALIZATION_DICE: i32 = 2;
+
 /// The most all sources together add to an attribute (GRW p.78).
 const AUGMENTED_MAX: i32 = 4;
 
@@ -704,6 +766,12 @@ impl DicePool<'_> {
         (self.base() + self.modifier()).max(0)
     }
 
+    /// The Rating of the skillsoft used in place of the skill.
+    pub fn skillsoft(&self) -> Option<i32> {
+        let soft = |(part, n): &(BasePart, i32)| (*part == BasePart::Skillsoft).then_some(*n);
+        self.base.iter().find_map(soft)
+    }
+
     pub fn base(&self) -> i32 {
         self.base.iter().map(|(_, n)| n).sum()
     }
@@ -762,6 +830,8 @@ fn clamped(n: i32) -> u8 {
 pub enum BasePart {
     /// The skill's.
     Rating,
+    /// Used in place of the skill's; no Edge on the test.
+    Skillsoft,
     /// Off the attribute without the skill.
     Defaulting,
     Attribute(Attribute),
@@ -840,6 +910,12 @@ pub enum Scope<'a> {
     OtherSpirits(&'a [String]),
     /// Casting a spell, preparation or ritual of the category.
     Spell(SpellCategory),
+    /// What the specialization covers.
+    Specialization {
+        name: &'a str,
+        /// The learned skill is used there instead of the skillsoft, with Edge.
+        learned_instead: bool,
+    },
 }
 
 impl Scope<'_> {

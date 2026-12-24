@@ -8,10 +8,11 @@
 # chameleon suit EN 10R, 1,700, +2 to the Sneaking limit and with WiFi +2 dice; chemical seal EN 6,000; chemical protection EN table on
 # p.409 against contact only, but its text and GRW p.410 against inhalation too.
 # skilljack EN Essence Rating x 0.1, Rating x 20,000.
-# Not here yet: autosofts (drones), skillsofts (skilljack), what a smartlink and a gyromount do
+# Not here yet: autosofts (drones), what a smartlink and a gyromount do
 # and unarmed damage (weapons), the lifestyle costs of the suprathyroid gland and the symbiotes.
 # muscle toner / augmentation: EN with nothing else that raises the attribute, DE not with muscle
 # replacement only. skillwires: DE erratum availability Rating x 3, both our books print x 4.
+# skillsofts: EN availability 8 / 4 / 2, as DE before its erratum.
 import sys, pathlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))  # -I leaves tools/ off sys.path
@@ -290,6 +291,12 @@ g("datasoft", ("Datasoft", 442), ("Datensoft", 446), "software", 120, 4, extra=[
 g("mapsoft", ("Mapsoft", 442), ("Kartensoft", 446), "software", 100, 4, extra=[DETAIL])
 g("shopsoft", ("Shopsoft", 442), ("Shopsoft", 446), "software", 150, 4, extra=[DETAIL])
 g("tutorsoft", ("Tutorsoft", 442), ("Lehrsoft", 446), "software", per(400), per(1), extra=[RATED, DETAIL])
+for id, en, de, cost, avail, choice in [
+    ("activesoft", "Activesoft", "Aktionssoft", 5000, 2, "mundane-skill"),
+    ("knowsoft", "Knowsoft", "Wissenssoft", 2000, 1, "detail"),
+    ("linguasoft", "Linguasoft", None, 1000, 1, "detail"),
+]:
+    g(id, (en, 442), (de or en, 446), "skillsofts", per(cost), per(avail), extra=[RATED, f"choice = {q(choice)}"])
 
 # Core p.443 / GRW p.446-447. Each licence belongs to one fake SIN and one kind of item or
 # activity; `detail` = the SIN's name, or what the licence permits.
@@ -577,7 +584,8 @@ for id, en, de, essence, avail, legality, cost, extra in [
       effects(dice(VEHICLE, BY_RATING, "jumped-in"), dice(VEHICLE, BY_RATING, "jumped-in", "limit"),
               dice(VEHICLE, "{ per-level = -1 }", "jumped-in", "threshold"))]),
     ("implanted-simrig", "Simrig", "Simrig", 20, 12, R, 4000, []),
-    ("skilljack", "Skilljack", "Talentbuchse", 10, per(2), None, per(1000), [RATED, needs_wifi("skilljack")]),
+    ("skilljack", "Skilljack", "Talentbuchse", 10, per(2), None, per(1000),
+     [RATED, 'skillsofts = "jack"', needs_wifi("skilljack")]),
     ("tooth-compartment", "Tooth compartment", "Zahnbehälter", 0, 8, None, 800, []),
     ("ultrasound-sensor", "Ultrasound sensor", "Ultraschallsensor", 25, 10, None, per(12000),
      [RATED, *modification("cyberlimb", 2)]),
@@ -672,7 +680,7 @@ for id, en, de, essence, avail, legality, cost, extra in [
     ("reaction-enhancers", "Reaction enhancers", "Reaktionsverbesserung", per(30), per(5), R, per(13000),
      [rated(3), 'wifi-with = "wired-reflexes"', effects(*augments(BY_RATING, "reaction"))]),
     ("skillwires", "Skillwires", "Talentleitungen", per(10), per(3), None, per(20000),
-     [RATED, needs_wifi("skillwires")]),
+     [RATED, 'skillsofts = "wires"', needs_wifi("skillwires")]),
     ("smuggling-compartment", "Smuggling compartment", "Schmuggelbehälter", 20, 6, None, 7500,
      [needs_wifi("quick-access"), *modification("cyberlimb", 2)]),
     ("wired-reflexes", "Wired reflexes", "Reflexbooster", [200, 300, 500], [8, 12, 20], R, [39000, 149000, 217000],
@@ -791,6 +799,8 @@ CONFLICTS = [
     ("muscle-replacement", "muscle-augmentation"),
     ("muscle-replacement", "muscle-toner"),
     ("skillwires", "reflex-recorder"),
+    # Of several only one works at a time (Core p.452 / GRW p.457).
+    ("skilljack", "skilljack"),
     *(("bone-density-augmentation", "bone-lacing-" + x[0]) for x in LACINGS),
     ("synaptic-booster", "wired-reflexes"),
     ("synaptic-booster", "reaction-enhancers"),
@@ -803,7 +813,7 @@ for i, (id, en, de, toml) in enumerate(G):
     if others:
         G[i] = (id, en, de, toml.replace("\ncost = ", f"\nconflicts = [{', '.join(map(q, others))}]\ncost = ", 1))
 
-assert len({x[0] for x in G}) == len(G) == 255, len(G)
+assert len({x[0] for x in G}) == len(G) == 258, len(G)
 
 HEAD = """# Gear (Core p.243-246, p.267, p.436-446, p.448-449, p.451-461 / GRW p.241-243, p.439-450, p.453,
 # p.455-466).
@@ -827,7 +837,7 @@ HEAD = """# Gear (Core p.243-246, p.267, p.436-446, p.448-449, p.451-461 / GRW p
 # WiFi on; `wifi-features`: what else that does. `wifi-with`: the two only work together with the
 # WiFi of both on, and may then add more than +4 to an attribute. `limb`: where a cyberlimb
 # goes and how much of it there is; `enhances`: the attribute of its limb the Rating adds to. `both-legs`: works only with one of
-# the same Rating in the other leg."""
+# the same Rating in the other leg. `skillsofts`: what the implant does for skillsofts."""
 write("data/gear.toml", "\n\n".join([HEAD] + [x[3] for x in G]) + "\n")
 write("data/lang/en/gear.toml", texts(G, 1, "sr5", {"fake-license": LICENSES}))
 write("data/lang/de/gear.toml", texts(G, 2, "sr5-de", {"fake-license": LICENSES}))
