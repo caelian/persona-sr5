@@ -291,7 +291,11 @@ fn weapons(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> D
     let picks: Vec<_> = character.weapons(rules).collect();
     let ways = |id: String, texts: Vec<AttackText>, cx: &App| {
         let rows = texts.into_iter().enumerate();
-        let rows = rows.map(|(i, text)| attack_row(rules, format!("overview-{id}-{i}"), text, cx));
+        let rows = rows.map(|(i, mut text)| {
+            // Room for one line, unlike in the shop.
+            text.lines = vec![text.lines.join(" · ")];
+            attack_row(rules, format!("overview-{id}-{i}"), text, cx)
+        });
         rows.collect::<Vec<_>>()
     };
     let unarmed = ruled_row(cx).py_1().child(
