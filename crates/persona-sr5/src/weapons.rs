@@ -3,7 +3,7 @@
 use super::*;
 use persona_sr5_core::rules::{Accuracy, Blast, Damage, DamageBase, Load, SpecialDamage, Weapon};
 
-/// The lines "Pistols · Accuracy 5 (7) · DV 8P · AP -1" and "SA · 15 (c)" for each way to
+/// The lines "Pistols · Accuracy 5 (7)" and "DV 8P · AP -1 · SA · 15 (c)" for each way to
 /// attack with it, and what it does for the weapon it goes on or is fired from.
 pub(super) fn weapon_texts(rules: &Rules, pick: &GearPick) -> Vec<Vec<String>> {
     let Some(gear) = pick.gear(rules) else {
@@ -28,7 +28,7 @@ pub(super) fn weapon_texts(rules: &Rules, pick: &GearPick) -> Vec<Vec<String>> {
     texts
 }
 
-/// Which way it is where there are several, the attack, then the rest.
+/// Which way it is where there are several, what it is rolled with, then the rest.
 fn weapon_lines(rules: &Rules, pick: &GearPick, weapon: &Weapon) -> Vec<String> {
     let mut parts = vec![display_name(rules, "skills", &weapon.skill)];
     if let Some(Accuracy::Limit(_)) = weapon.accuracy {
@@ -36,16 +36,16 @@ fn weapon_lines(rules: &Rules, pick: &GearPick, weapon: &Weapon) -> Vec<String> 
     } else if let Some([plain, aimed]) = pick.accuracy(rules, weapon) {
         parts.push(format!("Accuracy {}", bracketed(plain, aimed)));
     }
+    let mut rest = Vec::new();
     match &weapon.damage {
-        Some(damage) => parts.push(damage_text(damage, pick.rating)),
-        None if !weapon.ammo.is_empty() => parts.push("DV as loaded".into()),
+        Some(damage) => rest.push(damage_text(damage, pick.rating)),
+        None if !weapon.ammo.is_empty() => rest.push("DV as loaded".into()),
         None => {}
     }
     let ap = weapon.ap_at(pick.rating);
     if ap != 0 {
-        parts.push(format!("AP {ap:+}"));
+        rest.push(format!("AP {ap:+}"));
     }
-    let mut rest = Vec::new();
     if weapon.reach > 0 {
         rest.push(format!("Reach {}", weapon.reach));
     }
@@ -122,38 +122,38 @@ mod tests {
         let texts = |id: &str| weapon_texts(&rules, &pick(id));
         assert_eq!(
             texts("ares-predator-v"),
-            [["Pistols · Accuracy 5 (7) · DV 8P · AP -1", "SA · 15 (c)"]]
+            [["Pistols · Accuracy 5 (7)", "DV 8P · AP -1 · SA · 15 (c)"]]
         );
         assert_eq!(
             texts("ares-alpha"),
             [
                 vec![
-                    "Automatics · Accuracy 5 (7) · DV 11P · AP -2",
-                    "SA/BF/FA · RC 2 · 42 (c)"
+                    "Automatics · Accuracy 5 (7)",
+                    "DV 11P · AP -2 · SA/BF/FA · RC 2 · 42 (c)"
                 ],
                 vec![
                     "Grenade launcher",
-                    "Heavy Weapons · Accuracy 4 (6) · DV as loaded",
-                    "SS · 6 (c)"
+                    "Heavy Weapons · Accuracy 4 (6)",
+                    "DV as loaded · SS · 6 (c)"
                 ]
             ]
         );
         assert_eq!(
             texts("katana"),
-            [["Blades · Accuracy 7 · DV STR + 3P · AP -3", "Reach 1"]]
+            [["Blades · Accuracy 7", "DV STR + 3P · AP -3 · Reach 1"]]
         );
         assert_eq!(
             texts("ingram-valiant"),
             [[
-                "Heavy Weapons · Accuracy 5 (6) · DV 9P · AP -2",
-                "BF/FA · RC 2 (3) · 50 (c) or 100 (belt)"
+                "Heavy Weapons · Accuracy 5 (6)",
+                "DV 9P · AP -2 · BF/FA · RC 2 (3) · 50 (c) or 100 (belt)"
             ]]
         );
         assert_eq!(
             texts("fragmentation-grenade"),
             [[
-                "Throwing Weapons · Accuracy Physical limit · DV 18P(f) · AP +5",
-                "Blast -1/m"
+                "Throwing Weapons · Accuracy Physical limit",
+                "DV 18P(f) · AP +5 · Blast -1/m"
             ]]
         );
         assert_eq!(
@@ -168,7 +168,7 @@ mod tests {
         bow.rating = Some(5);
         assert_eq!(
             weapon_texts(&rules, &bow),
-            [["Archery · Accuracy 6 · DV 7P · AP -2"]]
+            [["Archery · Accuracy 6", "DV 7P · AP -2"]]
         );
         // A sight bought for it counts like a built-in one, and smartgun and laser never add up.
         let mut ak = pick("ak-97");
