@@ -386,6 +386,9 @@ id = "resisting-spells"
 id = "resisting-spells-and-preparations"
 
 [[condition]]
+id = "resisting-spells-of-the-focus"
+
+[[condition]]
 id = "resisting-subdual"
 
 [[condition]]
@@ -393,6 +396,9 @@ id = "resisting-the-flight-reflex"
 
 [[condition]]
 id = "retreating-from-a-fight"
+
+[[condition]]
+id = "rituals-without-a-spell"
 
 [[condition]]
 id = "rooted"
@@ -461,6 +467,9 @@ id = "throwing-non-explosives"
 id = "too-quiet-in-public"
 
 [[condition]]
+id = "touching-the-artifact"
+
+[[condition]]
 id = "transformation-manipulation"
 
 [[condition]]
@@ -498,6 +507,9 @@ id = "wearing-an-antidote-patch"
 
 [[condition]]
 id = "weeks-in-one-place"
+
+[[condition]]
+id = "with-the-weapon-focus"
 
 [[condition]]
 id = "without-a-new-home"

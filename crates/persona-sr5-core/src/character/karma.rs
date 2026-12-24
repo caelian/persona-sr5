@@ -22,6 +22,7 @@ impl Character {
                     .contacts
                     .saturating_sub(self.free_contact_karma(rules))
                 + karma.positive_qualities
+                + karma.foci
                 + karma.gear,
         ) - i64::from(karma.negative_qualities)
             - i64::from(karma.swapped_spells);
@@ -204,6 +205,8 @@ impl Character {
                 .map_or(0, |&k| u32::from(k));
         }
         karma.gear = u32::from(self.gear_karma);
+        let bonded = self.bonded_foci();
+        karma.foci = bonded.map(|(p, n)| self.bonding_karma(rules, p) * n).sum();
         karma.spells = self.formula_karma(rules);
         let (free, _) = self.complex_form_limits(rules);
         let forms = self.magic.as_ref().map_or(0, |m| m.complex_forms.len());
@@ -458,6 +461,8 @@ pub struct Karma {
     /// Connection + Loyalty of every contact, before the free CHA x 3.
     pub contacts: u32,
     pub positive_qualities: u32,
+    /// For bonding them.
+    pub foci: u32,
     /// Turned into nuyen.
     pub gear: u32,
     /// The Drake quality's part of `positive_qualities`, exempt from their cap.

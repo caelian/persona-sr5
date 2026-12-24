@@ -343,7 +343,7 @@ way("warriors-way", 20, ("The Warrior's Way", 178), ("Der Weg des Kriegers", 208
     ["blind-fighting", "combat-sense", "counterstrike", "critical-strike",
      IMPROVED + '[{ category = "combat" }]', 'id = "improved-potential", limits = ["physical"]',
      "killing-hands", "missile-mastery", "motion-sense", "rapid-draw"],
-    before="# Improved Ability: EN any skill, DE combat skills; DE wins.", note=FOCUS.format("weapon focus"))
+    before="# Improved Ability: EN any skill, DE combat skills; DE wins.", after='foci = ["weapon-focus"]')
 sg("spirit-champion", P, "karma = 14", ("Spirit Champion", 199), ("Held der Geisterwelt", 231), requires=MAGIC,
   extra='''effects = [
     { dice = { pool = { skill = "summoning" }, by = 1, when = "summoning-with-extra-reagents" } },

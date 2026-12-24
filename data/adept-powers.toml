@@ -239,9 +239,9 @@ unmodelled = true
 
 [[adept-power]]
 id = "elemental-weapon"
-# One element per purchase. The prerequisite is a weapon focus (SG p.170, SG-DE p.197):
-# gear, stage 9.
+# One element per purchase (SG p.170, SG-DE p.197).
 cost = 0.5
+requires = { gear = "weapon-focus" }
 choice = "element"
 unmodelled = true
 

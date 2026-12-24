@@ -512,6 +512,9 @@ fn pool_name(rules: &Rules, pool: &PoolTarget) -> String {
         PoolTarget::Attribute(a) => format!("Tests with {a:?}"),
         PoolTarget::Category(category) => format!("{category:?} skills"),
         PoolTarget::SpellCategory(category) => format!("{category:?} spells"),
+        PoolTarget::ChosenSpells(skill) => {
+            format!("{} (chosen spells)", display_name(rules, "skills", skill))
+        }
         PoolTarget::Spirit {
             skill,
             spirit,

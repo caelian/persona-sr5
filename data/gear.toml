@@ -1,4 +1,4 @@
-# Gear (Core p.243-246, p.267, p.421-461 / GRW p.241-243, p.424-466).
+# Gear (Core p.243-246, p.267, p.318-320, p.421-461 / GRW p.241-243, p.317-319, p.424-467).
 # `cost` (nuyen) and `avail`: a number, `{ base, per-rating }`, or one value per rating.
 # `rated-device`: the item's Rating is its Device Rating. `adds-avail`: the availability
 # adds to that of the item it goes into. `pack`: how many the price buys. `includes`: what
@@ -25,6 +25,7 @@
 # in needs none. `two-handed`: a weapon held in both hands; absent = in one. `aim`: added to the Accuracy, only the highest counts; `recoil`: the Recoil
 # Compensation an accessory gives. `host-priced`: costs as much as what it goes into. `load`: what
 # ammunition does to the damage; `classes`: it is for weapons of one of them, named when bought.
+# `bonding`: Karma to bond a focus, times its Force, which is its Rating; it works only then.
 # `fires`: the ammunition of a weapon; `range`: where its ranges end, in meters or times Strength.
 
 [[gear]]
@@ -2837,8 +2838,276 @@ avail = { per-rating = 6 }
 legality = "restricted"
 
 [[gear]]
+id = "alchemical-focus"
+category = "foci"
+ratings = [1, 12]
+bonding = 3
+effects = [{ dice = { pool = { skill = "alchemy" }, by = { per-level = 1 } } }]
+cost = { per-rating = 5000 }
+avail = { per-rating = 3 }
+legality = "restricted"
+
+[[gear]]
+id = "disenchanting-focus"
+category = "foci"
+ratings = [1, 12]
+bonding = 3
+effects = [{ dice = { pool = { skill = "disenchanting" }, by = { per-level = 1 }, when = "touching-the-artifact" } }]
+cost = { per-rating = 5000 }
+avail = { per-rating = 3 }
+legality = "restricted"
+
+[[gear]]
+id = "centering-focus"
+category = "foci"
+ratings = [1, 12]
+bonding = 3
+features = ["adds-to-centering"]
+cost = { per-rating = 9000 }
+avail = { per-rating = 3 }
+legality = "restricted"
+
+[[gear]]
+id = "flexible-signature-focus"
+category = "foci"
+ratings = [1, 12]
+bonding = 3
+features = ["adds-to-flexible-signature"]
+cost = { per-rating = 9000 }
+avail = { per-rating = 3 }
+legality = "restricted"
+
+[[gear]]
+id = "masking-focus"
+category = "foci"
+ratings = [1, 12]
+bonding = 3
+features = ["adds-to-masking"]
+cost = { per-rating = 9000 }
+avail = { per-rating = 3 }
+legality = "restricted"
+
+[[gear]]
+id = "spell-shaping-focus"
+category = "foci"
+ratings = [1, 12]
+bonding = 3
+features = ["adds-to-spell-shaping"]
+cost = { per-rating = 9000 }
+avail = { per-rating = 3 }
+legality = "restricted"
+
+[[gear]]
+id = "power-focus"
+category = "foci"
+ratings = [1, 12]
+bonding = 6
+effects = [{ dice = { pool = { attribute = "magic" }, by = { per-level = 1 } } }]
+cost = { per-rating = 18000 }
+avail = { per-rating = 4 }
+legality = "restricted"
+
+[[gear]]
+id = "counterspelling-focus"
+category = "foci"
+ratings = [1, 12]
+bonding = 2
+choice = "spell-category"
+effects = [{ dice = { pool = { chosen-spells = "counterspelling" }, by = { per-level = 1 } } }, { dice = { by = { per-level = 1 }, when = "resisting-spells-of-the-focus" } }]
+cost = { per-rating = 4000 }
+avail = { per-rating = 3 }
+legality = "restricted"
+
+[[gear]]
+id = "ritual-spellcasting-focus"
+category = "foci"
+ratings = [1, 12]
+bonding = 2
+choice = "spell-category"
+effects = [{ dice = { pool = { chosen-spells = "ritual-spellcasting" }, by = { per-level = 1 } } }, { dice = { pool = { skill = "ritual-spellcasting" }, by = { per-level = 1 }, when = "rituals-without-a-spell" } }]
+cost = { per-rating = 4000 }
+avail = { per-rating = 3 }
+legality = "restricted"
+
+[[gear]]
+id = "spellcasting-focus"
+category = "foci"
+ratings = [1, 12]
+bonding = 2
+choice = "spell-category"
+effects = [{ dice = { pool = { chosen-spells = "spellcasting" }, by = { per-level = 1 } } }]
+cost = { per-rating = 4000 }
+avail = { per-rating = 3 }
+legality = "restricted"
+
+[[gear]]
+id = "sustaining-focus"
+category = "foci"
+ratings = [1, 12]
+bonding = 2
+choice = "spell-category"
+features = ["no-sustaining-penalty"]
+cost = { per-rating = 4000 }
+avail = { per-rating = 3 }
+legality = "restricted"
+
+[[gear]]
+id = "banishing-focus"
+category = "foci"
+ratings = [1, 12]
+bonding = 2
+choice = "spirit"
+effects = [{ dice = { pool = { spirit = { skill = "banishing", type = "chosen" } }, by = { per-level = 1 } } }]
+cost = { per-rating = 4000 }
+avail = { per-rating = 3 }
+legality = "restricted"
+
+[[gear]]
+id = "binding-focus"
+category = "foci"
+ratings = [1, 12]
+bonding = 2
+choice = "spirit"
+effects = [{ dice = { pool = { spirit = { skill = "binding", type = "chosen" } }, by = { per-level = 1 } } }]
+cost = { per-rating = 4000 }
+avail = { per-rating = 3 }
+legality = "restricted"
+
+[[gear]]
+id = "summoning-focus"
+category = "foci"
+ratings = [1, 12]
+bonding = 2
+choice = "spirit"
+effects = [{ dice = { pool = { spirit = { skill = "summoning", type = "chosen" } }, by = { per-level = 1 } } }]
+cost = { per-rating = 4000 }
+avail = { per-rating = 3 }
+legality = "restricted"
+
+[[gear]]
+id = "weapon-focus"
+category = "foci"
+ratings = [1, 12]
+bonding = 3
+fits = { kind = "weapon-focus" }
+features = ["focus-melee-dice"]
+effects = [{ dice = { pool = { skill = "astral-combat" }, by = { per-level = 1 }, when = "with-the-weapon-focus" } }]
+cost = { per-rating = 7000 }
+avail = { per-rating = 4 }
+legality = "restricted"
+
+[[gear]]
+id = "enchanting-focus-formula"
+category = "magical-goods"
+ratings = [1, 12]
+cost = { per-rating = 1250 }
+avail = { per-rating = 3 }
+legality = "restricted"
+
+[[gear]]
+id = "metamagic-focus-formula"
+category = "magical-goods"
+ratings = [1, 12]
+cost = { per-rating = 2250 }
+avail = { per-rating = 3 }
+legality = "restricted"
+
+[[gear]]
+id = "power-focus-formula"
+category = "magical-goods"
+ratings = [1, 12]
+cost = { per-rating = 4500 }
+avail = { per-rating = 4 }
+legality = "restricted"
+
+[[gear]]
+id = "qi-focus-formula"
+category = "magical-goods"
+ratings = [1, 12]
+cost = { per-rating = 750 }
+avail = { per-rating = 3 }
+legality = "restricted"
+
+[[gear]]
+id = "spell-focus-formula"
+category = "magical-goods"
+ratings = [1, 12]
+cost = { per-rating = 1000 }
+avail = { per-rating = 3 }
+legality = "restricted"
+
+[[gear]]
+id = "spirit-focus-formula"
+category = "magical-goods"
+ratings = [1, 12]
+cost = { per-rating = 1000 }
+avail = { per-rating = 3 }
+legality = "restricted"
+
+[[gear]]
+id = "weapon-focus-formula"
+category = "magical-goods"
+ratings = [1, 12]
+cost = { per-rating = 1750 }
+avail = { per-rating = 4 }
+legality = "restricted"
+
+[[gear]]
+id = "combat-spell-formula"
+category = "magical-goods"
+choice = "detail"
+cost = 2000
+avail = 8
+legality = "restricted"
+
+[[gear]]
+id = "detection-spell-formula"
+category = "magical-goods"
+choice = "detail"
+cost = 500
+avail = 4
+legality = "restricted"
+
+[[gear]]
+id = "health-spell-formula"
+category = "magical-goods"
+choice = "detail"
+cost = 500
+avail = 4
+legality = "restricted"
+
+[[gear]]
+id = "illusion-spell-formula"
+category = "magical-goods"
+choice = "detail"
+cost = 1000
+avail = 8
+legality = "restricted"
+
+[[gear]]
+id = "manipulation-spell-formula"
+category = "magical-goods"
+choice = "detail"
+cost = 1500
+avail = 8
+legality = "restricted"
+
+[[gear]]
+id = "magical-lodge-materials"
+category = "magical-goods"
+ratings = [1, 12]
+cost = { per-rating = 500 }
+avail = { per-rating = 2 }
+
+[[gear]]
+id = "reagents"
+category = "magical-goods"
+cost = 20
+
+[[gear]]
 id = "combat-axe"
 category = "blades"
+takes = ["weapon-focus"]
 weapons = [{ skill = "blades", specializations = ["axes"], accuracy = 4, damage = { value = 5, plus = "strength" }, ap = -4, reach = 2 }]
 two-handed = "always"
 cost = 4000
@@ -2848,6 +3117,7 @@ legality = "restricted"
 [[gear]]
 id = "combat-knife"
 category = "blades"
+takes = ["weapon-focus"]
 weapons = [{ skill = "blades", specializations = ["knives"], accuracy = 6, damage = { value = 2, plus = "strength" }, ap = -3 }]
 cost = 300
 avail = 4
@@ -2855,6 +3125,7 @@ avail = 4
 [[gear]]
 id = "forearm-snap-blades"
 category = "blades"
+takes = ["weapon-focus"]
 weapons = [{ skill = "blades", accuracy = 4, damage = { value = 2, plus = "strength" }, ap = -2 }]
 wifi-features = ["wifi-quick-draw"]
 cost = 200
@@ -2864,6 +3135,7 @@ legality = "restricted"
 [[gear]]
 id = "katana"
 category = "blades"
+takes = ["weapon-focus"]
 weapons = [{ skill = "blades", specializations = ["swords"], accuracy = 7, damage = { value = 3, plus = "strength" }, ap = -3, reach = 1 }]
 two-handed = "always"
 cost = 1000
@@ -2873,12 +3145,14 @@ legality = "restricted"
 [[gear]]
 id = "knife"
 category = "blades"
+takes = ["weapon-focus"]
 weapons = [{ skill = "blades", specializations = ["knives"], accuracy = 5, damage = { value = 1, plus = "strength" }, ap = -1 }]
 cost = 10
 
 [[gear]]
 id = "pole-arm"
 category = "blades"
+takes = ["weapon-focus"]
 weapons = [{ skill = "blades", accuracy = 5, damage = { value = 3, plus = "strength" }, ap = -2, reach = 3 }]
 two-handed = "usually"
 cost = 1000
@@ -2888,6 +3162,7 @@ legality = "restricted"
 [[gear]]
 id = "survival-knife"
 category = "blades"
+takes = ["weapon-focus"]
 weapons = [{ skill = "blades", specializations = ["knives"], accuracy = 5, damage = { value = 2, plus = "strength" }, ap = -1 }]
 features = ["survival-tools"]
 wifi-features = ["wifi-local-maps"]
@@ -2896,6 +3171,7 @@ cost = 100
 [[gear]]
 id = "sword"
 category = "blades"
+takes = ["weapon-focus"]
 weapons = [{ skill = "blades", specializations = ["swords"], accuracy = 6, damage = { value = 3, plus = "strength" }, ap = -2, reach = 1 }]
 cost = 500
 avail = 5
@@ -2904,12 +3180,14 @@ legality = "restricted"
 [[gear]]
 id = "club"
 category = "clubs"
+takes = ["weapon-focus"]
 weapons = [{ skill = "clubs", accuracy = 4, damage = { value = 3, plus = "strength" }, reach = 1 }]
 cost = 30
 
 [[gear]]
 id = "extendable-baton"
 category = "clubs"
+takes = ["weapon-focus"]
 weapons = [{ skill = "clubs", specializations = ["batons"], accuracy = 5, damage = { value = 2, plus = "strength" }, reach = 1 }]
 wifi-features = ["wifi-quick-draw"]
 cost = 100
@@ -2918,6 +3196,7 @@ avail = 4
 [[gear]]
 id = "sap"
 category = "clubs"
+takes = ["weapon-focus"]
 weapons = [{ skill = "clubs", specializations = ["saps"], accuracy = 5, damage = { value = 2, plus = "strength" } }]
 cost = 30
 avail = 2
@@ -2925,6 +3204,7 @@ avail = 2
 [[gear]]
 id = "staff"
 category = "clubs"
+takes = ["weapon-focus"]
 weapons = [{ skill = "clubs", specializations = ["staves"], accuracy = 6, damage = { value = 3, plus = "strength" }, reach = 2 }]
 two-handed = "usually"
 cost = 100
@@ -2933,6 +3213,7 @@ avail = 3
 [[gear]]
 id = "stun-baton"
 category = "clubs"
+takes = ["weapon-focus"]
 weapons = [{ skill = "clubs", specializations = ["batons"], accuracy = 4, damage = { value = 9, stun = true, special = "electricity" }, ap = -5, reach = 1 }]
 features = ["ten-charges"]
 wifi-features = ["wifi-recharging"]
@@ -2943,6 +3224,7 @@ legality = "restricted"
 [[gear]]
 id = "telescoping-staff"
 category = "clubs"
+takes = ["weapon-focus"]
 weapons = [{ skill = "clubs", specializations = ["staves"], accuracy = 4, damage = { value = 2, plus = "strength" }, reach = 2 }]
 two-handed = "usually"
 wifi-features = ["wifi-quick-draw"]
@@ -2952,6 +3234,7 @@ avail = 4
 [[gear]]
 id = "knucks"
 category = "other-melee"
+takes = ["weapon-focus"]
 weapons = [{ skill = "unarmed-combat", accuracy = "physical", damage = { value = 1, plus = "strength" } }]
 cost = 100
 avail = 2
@@ -2960,6 +3243,7 @@ legality = "restricted"
 [[gear]]
 id = "monofilament-whip"
 category = "other-melee"
+takes = ["weapon-focus"]
 weapons = [{ skill = "exotic-melee-weapon", accuracy = 5, damage = { value = 12 }, ap = -8, reach = 2 }]
 wifi-accuracy = 2
 wifi-features = ["wifi-quick-draw", "wifi-safe-whip"]
@@ -2970,6 +3254,7 @@ legality = "forbidden"
 [[gear]]
 id = "shock-gloves"
 category = "other-melee"
+takes = ["weapon-focus"]
 weapons = [{ skill = "unarmed-combat", accuracy = "physical", damage = { value = 8, stun = true, special = "electricity" }, ap = -5 }]
 features = ["ten-charges"]
 wifi-features = ["wifi-recharging"]

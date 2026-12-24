@@ -510,6 +510,10 @@ source = { book = "sr5-de", page = 85 }
 name = "Widerstandsproben gegen Zauber, Alchemische Erzeugnisse, Zauberrituale oder die Critterkraft Natürlicher Zauberspruch"
 source = { book = "sr5-de", page = 310 }
 
+[resisting-spells-of-the-focus]
+name = "Widerstandsproben gegen Zauber der Kategorie des Fokus"
+source = { book = "sr5-de", page = 319 }
+
 [resisting-subdual]
 name = "Vergleichende Proben gegen das Festhalten im Waffenlosen Kampf"
 source = { book = "sg-de", page = 198 }
@@ -521,6 +525,10 @@ source = { book = "sg-de", page = 234 }
 [retreating-from-a-fight]
 name = "Sich aus einem Kampf zurückziehen"
 source = { book = "sr5-de", page = 323 }
+
+[rituals-without-a-spell]
+name = "Rituale ohne Zauberanteil"
+source = { book = "sr5-de", page = 319 }
 
 [rooted]
 name = "Ausweichen-, Blocken- und Parieren-Proben, während man verwurzelt ist"
@@ -610,6 +618,10 @@ source = { book = "sg-de", page = 200 }
 name = "Eine öffentliche Situation ist zu ruhig und friedlich; sonst die Lage anheizen"
 source = { book = "sg-de", page = 231 }
 
+[touching-the-artifact]
+name = "Entzaubern eines Gegenstands, den der Fokus berührt"
+source = { book = "sr5-de", page = 319 }
+
 [transformation-manipulation]
 name = "Zauber, Alchemische Erzeugnisse und Rituale der Kategorie Transformations-Manipulation"
 source = { book = "vk", page = 96 }
@@ -661,6 +673,10 @@ source = { book = "sr5-de", page = 455 }
 [weeks-in-one-place]
 name = "Alle Handlungen, je Woche am selben Ort, bis man weiterzieht"
 source = { book = "hz", page = 131 }
+
+[with-the-weapon-focus]
+name = "Astralkampf mit dem Waffenfokus"
+source = { book = "sr5-de", page = 319 }
 
 [without-a-new-home]
 name = "Proben mit Aktionsfertigkeiten für 3 Wochen nach endgültigem Verlassen des Zuhauses, bis ein neues Heim und neue Routinen gefunden sind"

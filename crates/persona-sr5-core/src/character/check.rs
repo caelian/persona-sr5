@@ -552,6 +552,7 @@ impl Character {
             }
         }
         let magic = self.magic.as_ref();
+        let foci = self.gear.iter().flat_map(GearPick::all);
         let picks: [(&str, &str, Vec<&String>); 17] = [
             ("metatypes", "metatype", vec![&self.metatype]),
             (
@@ -596,6 +597,7 @@ impl Character {
                 self.qualities
                     .iter()
                     .filter_map(|p| p.spirit.as_ref())
+                    .chain(foci.filter_map(|p| p.spirit.as_ref()))
                     .chain(
                         magic
                             .into_iter()

@@ -278,6 +278,11 @@ fn edits_out_of_range_are_refused() {
             { "edit": "buy-gear", "pick": { "id": "apds", "class": "light-pistols" } },
             { "edit": "load-weapon", "place": [0], "ammo": 1 },
         ]),
+        json!({ "edit": "buy-gear", "pick": { "id": "spellcasting-focus", "rating": 1 } }),
+        json!([
+            { "edit": "buy-gear", "pick": { "id": "trodes" } },
+            { "edit": "bond-focus", "place": [0], "on": true },
+        ]),
     ] {
         let bad = if bad.is_array() { bad } else { json!([bad]) };
         let result = edit(&server, bad.clone(), false);
@@ -402,6 +407,8 @@ fn skills_and_gear() {
         { "edit": "buy-gear", "pick": { "id": "helmet" } },
         { "edit": "buy-gear", "into": [2], "pick": { "id": "spatial-recognizer" } },
         { "edit": "switch-wifi", "place": [2, 0], "on": false },
+        { "edit": "buy-gear", "pick": { "id": "summoning-focus", "rating": 1, "spirit": "fire" } },
+        { "edit": "bond-focus", "place": [3], "on": true },
     ]);
     edit(&server, edits, false).unwrap();
     let c = only(&server.desk());
@@ -425,6 +432,7 @@ fn skills_and_gear() {
         (Some(3), Some(3))
     );
     assert!(c.gear[2].with[0].offline && !c.gear[2].offline);
+    assert!(c.gear[3].bonded);
 
     let read = server.desk().read(None).unwrap();
     let arm = json!([{ "limb": "Full arm, obvious (right)", "strength": 3, "agility": 7 }]);

@@ -216,7 +216,6 @@ notes = [
 name = "Elemental Weapon"
 source = { book = "sg", page = 170 }
 notes = [
-    "Needs a weapon focus",
     "Simple Action: attacks with it get the element's effect for Magic Combat Turns",
 ]
 

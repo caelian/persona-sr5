@@ -46,9 +46,9 @@ use persona_sr5_core::rules::{
     ANY_SPIRIT, AdeptPower, Attribute, AttributeKind, CORE_BOOK, DrakeAttack, DrakePower, Effect,
     Gear, GearCategory, GearChoice, Grade, KnowledgeSkill, Legality, Limit, MagicOption, MagicType,
     MatrixAttribute, MatrixTest, MentorKind, MentorSpirit, PoolTarget, PowerChoice, PriorityRow,
-    Quality, QualityKind, RAW, Rules, Skill, SkillCategory, SkillRef, SkillSet, SpellVersion, Stat,
-    Test, Tradition, chooses_group, chooses_limit, chooses_matrix_action, chooses_skill,
-    chooses_spirit, data_dir,
+    Quality, QualityKind, RAW, Rules, Skill, SkillCategory, SkillRef, SkillSet, SpellCategory,
+    SpellVersion, Stat, Test, Tradition, chooses_group, chooses_limit, chooses_matrix_action,
+    chooses_skill, chooses_spirit, data_dir,
 };
 
 mod agents;

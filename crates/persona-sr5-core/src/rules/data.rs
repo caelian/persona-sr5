@@ -315,6 +315,9 @@ pub struct Way {
     /// One discount may go to a power from another Way's `powers`.
     #[serde(default)]
     pub other_way: bool,
+    /// Foci that cost 2 Karma less to bond.
+    #[serde(default)]
+    pub foci: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -539,7 +542,7 @@ pub struct Spell {
     pub requires: Option<Requirement>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "kebab-case")]
 pub enum SpellCategory {
     Combat,
@@ -547,6 +550,16 @@ pub enum SpellCategory {
     Health,
     Illusion,
     Manipulation,
+}
+
+impl SpellCategory {
+    pub const ALL: [SpellCategory; 5] = [
+        SpellCategory::Combat,
+        SpellCategory::Detection,
+        SpellCategory::Health,
+        SpellCategory::Illusion,
+        SpellCategory::Manipulation,
+    ];
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]

@@ -1,6 +1,6 @@
 use super::{
     Attribute, AttributeKind, AttributeRef, Effect, LimitRef, PoolTarget, Skill, SkillCategory,
-    Stat, chooses_skill,
+    Stat, chooses_skill, chooses_spirit,
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -108,6 +108,8 @@ pub struct Gear {
     /// Works only with one of the same Rating in the other leg.
     #[serde(default)]
     pub both_legs: bool,
+    /// Of a focus: the Karma to bond it, times its Force (Core p.318, GRW p.318).
+    pub bonding: Option<u8>,
     /// What it does for skillsofts.
     pub skillsofts: Option<SoftImplant>,
     /// The one part of the kind it has to have.
@@ -219,11 +221,17 @@ impl Gear {
             _ => true,
         };
         self.is_organ()
+            || self.is_focus()
             || self.enhances.is_some()
             || self.both_legs
             || self.skillsofts == Some(SoftImplant::Wires)
             || self.category == GearCategory::ImplantWeapons && !self.sold_alone()
             || self.is_implant() && self.effects.iter().any(always)
+    }
+
+    /// Does something only while it is bonded and active.
+    pub fn is_focus(&self) -> bool {
+        self.bonding.is_some()
     }
 
     pub fn is_skillsoft(&self) -> bool {
@@ -278,9 +286,9 @@ impl Gear {
     }
 
     /// Whether it is put on and taken off by itself, not with its host, or an implant
-    /// that can be switched off, or a skillsoft that can be stopped.
+    /// that can be switched off, a skillsoft that can be stopped or a focus.
     pub fn has_switch(&self) -> bool {
-        if self.is_skillsoft() {
+        if self.is_skillsoft() || self.is_focus() {
             return true;
         }
         if self.is_implant() {
@@ -390,16 +398,28 @@ impl Gear {
         if self.fits.is_none() && (self.sold_alone || self.needs.is_some()) {
             problems.push("`sold-alone` and `needs` go with `fits`".to_owned());
         }
-        let mut effects = self.effects.iter().chain(&self.wifi_effects);
-        if !effects.all(|e| self.supports(e)) {
+        let effects = || self.effects.iter().chain(&self.wifi_effects);
+        if !effects().all(|e| self.supports(e)) {
             let problem = "`effects` of gear are `dice`, `limit` or `threshold` for a `test`, \
                 `skill` or `category` with `when`; an implant's also work without, `grant` a \
-                quality or `modify` some stats";
+                quality or `modify` some stats; a focus' also work without";
             problems.push(problem.to_owned());
         }
         let chosen = chooses_skill(&self.effects) || chooses_skill(&self.wifi_effects);
         if chosen && !self.names_skill() {
             problems.push("the `chosen` skill needs a skill choice".to_owned());
+        }
+        let spirit = matches!(self.choice, Some(GearChoice::Spirit));
+        if chooses_spirit(&self.effects) && !spirit {
+            problems.push("the `chosen` spirit needs a `spirit` choice".to_owned());
+        }
+        let spells = matches!(self.choice, Some(GearChoice::SpellCategory));
+        let about_spells = |e: &Effect| matches!(e.pool(), Some(PoolTarget::ChosenSpells(_)));
+        if effects().any(about_spells) && !spells {
+            problems.push("`chosen-spells` need a `spell-category` choice".to_owned());
+        }
+        if self.is_focus() && self.ratings.is_none() {
+            problems.push("a focus needs `ratings`".to_owned());
         }
         let implants_only = self.on_demand
             || self.sole_boost
@@ -450,7 +470,7 @@ impl Gear {
         problems
     }
 
-    /// What is worn helps in some situations only, an implant may do so always.
+    /// What is worn helps in some situations only, an implant or a focus may do so always.
     fn supports(&self, effect: &Effect) -> bool {
         let (pool, when) = match effect {
             Effect::Dice { pool, when, .. } => (pool.as_ref(), when),
@@ -474,16 +494,23 @@ impl Gear {
             }
             _ => return false,
         };
-        (when.is_some() || self.is_implant())
+        (when.is_some() || self.is_implant() || self.is_focus())
             && pool.is_none_or(|pool| {
-                matches!(
+                let magical = matches!(
                     pool,
-                    PoolTarget::Test(_)
-                        | PoolTarget::Skill(_)
-                        | PoolTarget::Category(_)
-                        | PoolTarget::Knowledge
-                        | PoolTarget::Language
-                )
+                    PoolTarget::Attribute(Attribute::Magic)
+                        | PoolTarget::Spirit { .. }
+                        | PoolTarget::ChosenSpells(_)
+                );
+                magical && self.is_focus()
+                    || matches!(
+                        pool,
+                        PoolTarget::Test(_)
+                            | PoolTarget::Skill(_)
+                            | PoolTarget::Category(_)
+                            | PoolTarget::Knowledge
+                            | PoolTarget::Language
+                    )
             })
     }
 }
@@ -680,6 +707,8 @@ pub enum GearCategory {
     IndustrialChemicals,
     SurvivalGear,
     Medical,
+    Foci,
+    MagicalGoods,
     Headware,
     Eyeware,
     Earware,
@@ -691,7 +720,7 @@ pub enum GearCategory {
 }
 
 impl GearCategory {
-    pub const ALL: [GearCategory; 54] = [
+    pub const ALL: [GearCategory; 56] = [
         GearCategory::Blades,
         GearCategory::Clubs,
         GearCategory::OtherMelee,
@@ -738,6 +767,8 @@ impl GearCategory {
         GearCategory::IndustrialChemicals,
         GearCategory::SurvivalGear,
         GearCategory::Medical,
+        GearCategory::Foci,
+        GearCategory::MagicalGoods,
         GearCategory::Headware,
         GearCategory::Eyeware,
         GearCategory::Earware,
@@ -796,6 +827,8 @@ impl GearCategory {
             GearCategory::IndustrialChemicals => "Industrial chemicals",
             GearCategory::SurvivalGear => "Survival gear",
             GearCategory::Medical => "Medical",
+            GearCategory::Foci => "Foci",
+            GearCategory::MagicalGoods => "Magical goods",
             GearCategory::Headware => "Headware",
             GearCategory::Eyeware => "Eyeware",
             GearCategory::Earware => "Earware",
@@ -832,6 +865,10 @@ pub enum GearChoice {
     Knowledge,
     /// The same for a language.
     Language,
+    /// The spells a focus is made for.
+    SpellCategory,
+    /// The type of spirit a focus is made for.
+    Spirit,
 }
 
 /// What a part goes into.
@@ -882,6 +919,8 @@ pub enum PartKind {
     AirburstLink,
     Clip,
     SpeedLoader,
+    /// What makes a melee weapon a focus.
+    WeaponFocus,
 }
 
 /// Where an accessory goes on a weapon, Core p.417, GRW p.419.

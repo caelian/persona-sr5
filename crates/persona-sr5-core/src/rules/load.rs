@@ -855,6 +855,9 @@ impl Rules {
         for id in &way.except {
             require(index, "adept-powers", id, problems);
         }
+        for id in &way.foci {
+            require(index, "gear", id, problems);
+        }
         for listed in &way.powers {
             active_set_problems(&listed.skills, "skills", index, problems);
             let narrows = [
@@ -1011,6 +1014,7 @@ fn effect_problems(
                     require(index, "spirits", id, problems);
                 }
             }
+            Some(PoolTarget::ChosenSpells(id)) => require(index, "skills", id, problems),
             _ => {}
         }
         if let Some(id) = when {

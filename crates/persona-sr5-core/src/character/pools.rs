@@ -1,3 +1,4 @@
+use super::foci::only_best_focus;
 use super::implants::boosts_reaction;
 use super::*;
 use crate::rules::GearChoice;
@@ -264,6 +265,10 @@ impl Character {
                     let casts = ["spellcasting", "alchemy", "ritual-spellcasting"];
                     casts.contains(&&*s.id).then_some(Scope::Spell(*c))
                 }
+                PoolTarget::ChosenSpells(id) => {
+                    let scope = Scope::Spell(pick.spells()?);
+                    (*id == s.id).then_some(scope)
+                }
                 PoolTarget::Knowledge | PoolTarget::Language | PoolTarget::Test(_) => None,
             }?;
             match against {
@@ -384,6 +389,7 @@ impl Character {
             | PoolTarget::Test(_)
             | PoolTarget::MatrixAction(_)
             | PoolTarget::Spirit { .. }
+            | PoolTarget::ChosenSpells(_)
             | PoolTarget::SpellCategory(_) => false,
         };
         let base = vec![rating, self.part(rules, attribute)];
@@ -403,6 +409,7 @@ impl Character {
             | PoolTarget::Language
             | PoolTarget::MatrixAction(_)
             | PoolTarget::Spirit { .. }
+            | PoolTarget::ChosenSpells(_)
             | PoolTarget::SpellCategory(_) => false,
             PoolTarget::Attribute(a) => attributes.contains(a),
             PoolTarget::Attributes(kind) => {
@@ -448,6 +455,7 @@ impl Character {
                 bonus.add_to(&mut bonuses);
             }
         });
+        only_best_focus(&mut bonuses);
         DicePool { base, bonuses }
     }
 
@@ -463,7 +471,8 @@ impl Character {
             {
                 let bonus = Bonus {
                     kind: BonusKind::Dice,
-                    scope: Scope::All,
+                    // Foci for other spells help against others.
+                    scope: source.spells().map_or(Scope::All, Scope::Spell),
                     when: when.as_deref(),
                     by: amount(by, source),
                     source,
@@ -1046,7 +1055,7 @@ pub enum Scope<'a> {
     Spirit(&'a str),
     /// Against spirits of every type but these.
     OtherSpirits(&'a [String]),
-    /// Casting a spell, preparation or ritual of the category.
+    /// With or against a spell, preparation or ritual of the category.
     Spell(SpellCategory),
     /// What the specialization covers.
     Specialization {
@@ -1178,7 +1187,16 @@ impl<'a> Source<'a> {
     fn spirit(self) -> Option<&'a str> {
         match self {
             Source::Quality(p) | Source::Mentor(p) => p.spirit.as_deref(),
-            Source::Granted { .. } | Source::Power(_) | Source::Gear { .. } => None,
+            Source::Gear { pick: p, .. } => p.spirit.as_deref(),
+            Source::Granted { .. } | Source::Power(_) => None,
+        }
+    }
+
+    /// The spells a focus is made for.
+    fn spells(self) -> Option<SpellCategory> {
+        match self {
+            Source::Gear { pick, .. } => pick.spells,
+            _ => None,
         }
     }
 

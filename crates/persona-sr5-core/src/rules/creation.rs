@@ -60,6 +60,8 @@ pub struct CreationRules {
     pub spells_per_magic: u8,
     /// Karma for mastery qualities per free spell given up.
     pub spell_swap_karma: u16,
+    /// Force of all bonded foci together per point of Magic.
+    pub focus_force_per_magic: u8,
     /// Complex forms per point of Resonance, free ones included.
     pub complex_forms_per_resonance: u8,
     pub sum_to_ten_total: u8,

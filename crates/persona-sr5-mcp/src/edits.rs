@@ -7,7 +7,7 @@ use persona_sr5_core::character::{
 use persona_sr5_core::edit::{self, gear, qualities};
 use persona_sr5_core::names::asked_detail;
 use persona_sr5_core::profiles::Profiles;
-use persona_sr5_core::rules::{Attribute, Rules, Weapon};
+use persona_sr5_core::rules::{Attribute, Gear, GearChoice, Rules, Weapon};
 use schemars::JsonSchema;
 use serde::Deserialize;
 
@@ -173,6 +173,11 @@ pub enum Edit {
     /// Switches the WiFi of an item with `wifi-effects`, `wifi-with`, `skillsofts`, `aim`,
     /// `smartlink` or `wifi-accuracy`; it is on when bought.
     SwitchWifi {
+        place: gear::Place,
+        on: bool,
+    },
+    /// Bonds a focus, for Karma, or gives that up.
+    BondFocus {
         place: gear::Place,
         on: bool,
     },
@@ -443,6 +448,13 @@ fn make(
             }
             gear::switch_wifi(rules, c, place, *on);
         }
+        Edit::BondFocus { place, on } => {
+            let gear = gear_at(c, place)?.gear(rules);
+            if !gear.is_some_and(Gear::is_focus) {
+                return Err("the item is no focus".into());
+            }
+            gear::edit_at(c, place, |p| p.bonded = *on);
+        }
         Edit::RemoveGear { place } => {
             gear_at(c, place)?;
             gear::remove(c, place);
@@ -613,6 +625,14 @@ fn buy_gear(
     }
     if pick.class.is_none() && !gear.classes.is_empty() {
         return Err(format!("gear `{}` needs a class", pick.id));
+    }
+    let missing = match gear.choice {
+        Some(GearChoice::SpellCategory) if pick.spells.is_none() => Some("`spells`"),
+        Some(GearChoice::Spirit) if pick.spirit.is_none() => Some("a `spirit`"),
+        _ => None,
+    };
+    if let Some(missing) = missing {
+        return Err(format!("gear `{}` needs {missing}", pick.id));
     }
     let misfit = if into.is_empty() {
         gear::barred(rules, c, pick)

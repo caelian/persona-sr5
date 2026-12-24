@@ -216,7 +216,6 @@ notes = [
 name = "Elementare Waffe"
 source = { book = "sg-de", page = 197 }
 notes = [
-    "Braucht einen Waffenfokus",
     "Einfache Handlung: Angriffe damit erhalten für Magie Kampfrunden die Wirkung des Elements",
 ]
 

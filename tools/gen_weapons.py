@@ -385,7 +385,7 @@ def add(g, feature, needs_wifi):
          ["ten-charges"], ["recharging"]),
     ]:
         g(id, (en, 423), (de, 425), category, cost, avail, legality,
-          extra=[attacks(attack(skill, accuracy, dv, ap, reach, special=MELEE_SPECIAL.get(id, ())))] + MELEE_HANDS.get(id, [])
+          extra=['takes = ["weapon-focus"]', attacks(attack(skill, accuracy, dv, ap, reach, special=MELEE_SPECIAL.get(id, ())))] + MELEE_HANDS.get(id, [])
           + (["wifi-accuracy = 2"] if "safe-whip" in wifi else [])
           + ([feature(*built_in)] if built_in else []) + ([needs_wifi(*wifi)] if wifi else []))
 

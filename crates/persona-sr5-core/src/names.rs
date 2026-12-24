@@ -53,7 +53,7 @@ pub fn asked_detail(specialization: &str) -> Option<&str> {
     specialization.strip_prefix('[')?.strip_suffix(']')
 }
 
-/// The item's name with the skill it is for, or the side it is on.
+/// The item's name with what it is for, or the side it is on.
 pub fn gear_label(rules: &Rules, pick: &GearPick) -> String {
     let mut label = display_name(rules, "gear", &pick.id);
     if let Some(skill) = &pick.skill {
@@ -62,6 +62,12 @@ pub fn gear_label(rules: &Rules, pick: &GearPick) -> String {
     }
     if let Some(class) = pick.class {
         label += &format!(" ({})", class.title());
+    }
+    if let Some(spells) = pick.spells {
+        label += &format!(" ({spells:?} spells)");
+    }
+    if let Some(spirit) = &pick.spirit {
+        label += &format!(" ({})", display_name(rules, "spirits", spirit));
     }
     if let Some(side) = pick.side {
         label += &format!(" ({})", side.name());

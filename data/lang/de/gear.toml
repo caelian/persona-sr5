@@ -1265,6 +1265,122 @@ source = { book = "sr5-de", page = 466 }
 name = "Synapsenbeschleuniger"
 source = { book = "sr5-de", page = 466 }
 
+[alchemical-focus]
+name = "Alchemiefokus"
+source = { book = "sr5-de", page = 467 }
+
+[disenchanting-focus]
+name = "Entzauberungsfokus"
+source = { book = "sr5-de", page = 467 }
+
+[centering-focus]
+name = "Zentrierungsfokus"
+source = { book = "sr5-de", page = 467 }
+
+[flexible-signature-focus]
+name = "Signaturschleier"
+source = { book = "sr5-de", page = 467 }
+
+[masking-focus]
+name = "Maskierungsfokus"
+source = { book = "sr5-de", page = 467 }
+
+[spell-shaping-focus]
+name = "Formungsfokus"
+source = { book = "sr5-de", page = 467 }
+
+[power-focus]
+name = "Kraftfokus"
+source = { book = "sr5-de", page = 467 }
+
+[counterspelling-focus]
+name = "Antimagiefokus"
+source = { book = "sr5-de", page = 467 }
+
+[ritual-spellcasting-focus]
+name = "Ritualfokus"
+source = { book = "sr5-de", page = 467 }
+
+[spellcasting-focus]
+name = "Zauberspruchfokus"
+source = { book = "sr5-de", page = 467 }
+
+[sustaining-focus]
+name = "Zauberspeicher"
+source = { book = "sr5-de", page = 467 }
+
+[banishing-focus]
+name = "Verbannungsfokus"
+source = { book = "sr5-de", page = 467 }
+
+[binding-focus]
+name = "Bindungsfokus"
+source = { book = "sr5-de", page = 467 }
+
+[summoning-focus]
+name = "Herbeirufungsfokus"
+source = { book = "sr5-de", page = 467 }
+
+[weapon-focus]
+name = "Waffenfokus"
+source = { book = "sr5-de", page = 467 }
+
+[enchanting-focus-formula]
+name = "Fokusformel, Verzauberungsfokus"
+source = { book = "sr5-de", page = 467 }
+
+[metamagic-focus-formula]
+name = "Fokusformel, Metamagiefokus"
+source = { book = "sr5-de", page = 467 }
+
+[power-focus-formula]
+name = "Fokusformel, Kraftfokus"
+source = { book = "sr5-de", page = 467 }
+
+[qi-focus-formula]
+name = "Fokusformel, Qi-Fokus"
+source = { book = "sr5-de", page = 467 }
+
+[spell-focus-formula]
+name = "Fokusformel, Zauberfokus"
+source = { book = "sr5-de", page = 467 }
+
+[spirit-focus-formula]
+name = "Fokusformel, Geisterfokus"
+source = { book = "sr5-de", page = 467 }
+
+[weapon-focus-formula]
+name = "Fokusformel, Waffenfokus"
+source = { book = "sr5-de", page = 467 }
+
+[combat-spell-formula]
+name = "Zauberformel, Kampfzauber"
+source = { book = "sr5-de", page = 467 }
+
+[detection-spell-formula]
+name = "Zauberformel, Wahrnehmungszauber"
+source = { book = "sr5-de", page = 467 }
+
+[health-spell-formula]
+name = "Zauberformel, Heilzauber"
+source = { book = "sr5-de", page = 467 }
+
+[illusion-spell-formula]
+name = "Zauberformel, Illusionszauber"
+source = { book = "sr5-de", page = 467 }
+
+[manipulation-spell-formula]
+name = "Zauberformel, Manipulationszauber"
+source = { book = "sr5-de", page = 467 }
+
+[magical-lodge-materials]
+name = "Materialien für Magische Refugien"
+source = { book = "sr5-de", page = 467 }
+
+[reagents]
+name = "Reagenzien, pro Dram"
+source = { book = "sr5-de", page = 467 }
+
 [combat-axe]
 name = "Kampfaxt"
 source = { book = "sr5-de", page = 425 }

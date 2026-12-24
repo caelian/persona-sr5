@@ -89,6 +89,19 @@ pub enum Effect {
 }
 
 impl Effect {
+    /// The tests it changes, where it names them.
+    pub fn pool(&self) -> Option<&PoolTarget> {
+        match self {
+            Effect::Dice { pool, .. } => pool.as_ref(),
+            Effect::Threshold { pool, .. }
+            | Effect::Glitch { pool, .. }
+            | Effect::Limit { pool, .. }
+            | Effect::Damage { pool, .. }
+            | Effect::Opposed { pool, .. } => Some(pool),
+            _ => None,
+        }
+    }
+
     pub fn skill_set(&self) -> Option<&SkillSet> {
         match self {
             Effect::Unaware(set)
@@ -177,6 +190,8 @@ pub enum PoolTarget {
     },
     /// Tests casting a spell, preparation or ritual of the category.
     SpellCategory(SpellCategory),
+    /// The skill's tests with or against spells of the category a focus is made for.
+    ChosenSpells(String),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -461,7 +476,7 @@ pub enum Requirement {
     /// The aspected magician's skill group.
     Aspect(String),
     AdeptPower(String),
-    /// An item bought by itself, in use or not.
+    /// An item, by itself or in another, in use or not.
     Gear(String),
     /// A bought power of the dracoform.
     DrakePower(String),

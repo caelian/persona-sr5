@@ -53,7 +53,7 @@ p("cool-resolve", ("Cool Resolve", 170, "sg"), ("Kalte Entschlossenheit", 201, "
 p("counterstrike", ("Counterstrike", 170, "sg"), ("Gegenangriff", 199, "sg-de"), ("per-level", 1), None, False, "interrupt -5", "after a successful Block, +level + net hits dice on the next melee attack")
 p("elemental-body", ("Elemental Body", 170, "sg"), ("Elementarer Körper", 197, "sg-de"), ("cost", 1), "element", True, "complex", "elemental field, DV (Magic x 2)P, AP -(Magic / 2), also against melee attackers; lasts Magic Initiative Passes; Drain Magic / 2 + passes active", requires="elemental-strike")
 p("elemental-strike", ("Elemental Strike", 170, "sg"), ("Elementarer Schlag", 197, "sg-de"), ("cost", 0.5), "element", True, "simple", "elemental effect on Killing Hands attacks for Magic Combat Turns", requires="killing-hands")
-p("elemental-weapon", ("Elemental Weapon", 170, "sg"), ("Elementare Waffe", 197, "sg-de"), ("cost", 0.5), "element", True, "simple", "elemental effect through a weapon focus for Magic Combat Turns")
+p("elemental-weapon", ("Elemental Weapon", 170, "sg"), ("Elementare Waffe", 197, "sg-de"), ("cost", 0.5), "element", True, "simple", "elemental effect through a weapon focus for Magic Combat Turns", requires='gear = "weapon-focus"')
 p("empathic-healing", ("Empathic Healing", 171, "sg"), ("Empathische Heilung", 198, "sg-de"), ("cost", 0.5), None, True, "see text", "Magic + Willpower, each hit moves one box of Physical damage to the adept; - lost Essence of the target; 2 Combat Turns per box")
 p("facial-sculpt", ("Facial Sculpt", 171, "sg"), ("Gesichtsformung", 200, "sg-de"), ("per-level", 0.25), None, False, "complex", "+1 die per level on Disguise tests, up to Magic hours")
 p("flexibility", ("Flexibility", 171, "sg"), ("Flexibilität", 198, "sg-de"), ("per-level", 0.25), None, False, None, "threshold -level for restraints and tight spaces; +1 die per level against being subdued", max_level=3)
@@ -241,8 +241,7 @@ COMMENTS = {
     "elemental-body": "# One element per purchase. EN lasts Combat Turns, DE Initiative Passes (SG-DE p.197);\n"
                       "# DE wins.",
     "elemental-strike": "# One element per purchase (SG p.170, SG-DE p.198).",
-    "elemental-weapon": "# One element per purchase. The prerequisite is a weapon focus (SG p.170, SG-DE p.197):\n"
-                        "# gear, stage 9.",
+    "elemental-weapon": "# One element per purchase (SG p.170, SG-DE p.197).",
     "inertia-strike": "# EN adds to the Damage Value, DE to Strength (SG-DE p.206); DE wins.",
     "missile-mastery": "# Missing: improvised thrown weapons (stage 9 weapons).",
     "nerve-strike": "# EN any melee attack, DE unarmed only (SG-DE p.203); DE wins.",
@@ -269,7 +268,7 @@ NOTES = {
     "combat-sense": ["A Perception test before a possible surprise"],
     "elemental-body": ["Complex Action: an elemental field around the body, Damage Value (Magic x 2)P, AP -(Magic / 2)", "Also hurts whoever hits the adept in melee", "Lasts up to Magic Initiative Passes", "Drain: Magic / 2 + the passes it was active"],
     "elemental-strike": ["Simple Action: unarmed attacks with Killing Hands get the element's effect for Magic Combat Turns", "Not together with Penetrating Strike"],
-    "elemental-weapon": ["Needs a weapon focus", "Simple Action: attacks with it get the element's effect for Magic Combat Turns"],
+    "elemental-weapon": ["Simple Action: attacks with it get the element's effect for Magic Combat Turns"],
     "empathic-healing": ["Magic + Willpower test, less the Essence the patient has lost: each hit moves one box of Physical damage from the patient to the adept", "Takes 2 Combat Turns per box"],
     "berserk": ["Simple Action: +1 to all Physical and -1 to all Mental attributes (at least 1) for Magic x 2 Combat Turns", "Willpower + Charisma (Magic / 2) test to end it early", "Drain: Magic / 2, rounded up"],
     "berserkers-rage": ["Complex Action: Berserk with +2 and -2 for Magic x 4 Combat Turns", "Willpower + Charisma (9 - Magic, at least 3) test to end it early", "Drain: Magic / 2, rounded up"],
@@ -339,7 +338,7 @@ NOTES_DE = {
     "combat-sense": ["Eine Wahrnehmungsprobe vor einer möglichen Überraschung"],
     "elemental-body": ["Komplexe Handlung: ein Elementarfeld um den Körper, Schaden (Magie x 2)K, DK -(Magie / 2)", "Verletzt auch jeden, der den Adepten im Nahkampf trifft", "Hält bis zu Magie Initiativedurchgänge", "Entzug: Magie / 2 + die Durchgänge, die es aktiv war"],
     "elemental-strike": ["Einfache Handlung: waffenlose Angriffe mit Todeskralle erhalten für Magie Kampfrunden die Wirkung des Elements", "Nicht zusammen mit Durchdringender Schlag"],
-    "elemental-weapon": ["Braucht einen Waffenfokus", "Einfache Handlung: Angriffe damit erhalten für Magie Kampfrunden die Wirkung des Elements"],
+    "elemental-weapon": ["Einfache Handlung: Angriffe damit erhalten für Magie Kampfrunden die Wirkung des Elements"],
     "empathic-healing": ["Probe auf Magie + Willenskraft, abzüglich der verlorenen Essenz des Patienten: jeder Erfolg überträgt ein Kästchen Körperlichen Schaden vom Patienten auf den Adepten", "Dauert 2 Kampfrunden pro Kästchen"],
     "berserk": ["Einfache Handlung: +1 auf alle Körperlichen und -1 auf alle Geistigen Attribute (mindestens 1) für Magie x 2 Kampfrunden", "Probe auf Willenskraft + Charisma (Magie / 2), um es vorzeitig zu beenden", "Entzug: Magie / 2, aufgerundet"],
     "berserkers-rage": ["Komplexe Handlung: Berserker mit +2 und -2 für Magie x 4 Kampfrunden", "Probe auf Willenskraft + Charisma (9 - Magie, mindestens 3), um es vorzeitig zu beenden", "Entzug: Magie / 2, aufgerundet"],

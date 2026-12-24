@@ -695,8 +695,7 @@ way.powers = [
     { id = "motion-sense" },
     { id = "rapid-draw" },
 ]
-# Bonding a weapon focus costs 2 Karma less (stage 9).
-unmodelled = true
+way.foci = ["weapon-focus"]
 
 [[quality]]
 id = "spirit-champion"

@@ -20,6 +20,7 @@ mod check;
 mod convert;
 mod creation;
 mod essence;
+mod foci;
 mod gear;
 mod implants;
 mod karma;
@@ -33,6 +34,7 @@ mod weapons;
 
 pub use creation::*;
 pub use essence::{ESSENCE_MAX, Essence};
+pub use foci::Foci;
 pub use gear::{Availability, WornArmor};
 pub use karma::*;
 pub use limbs::LIMB_ATTRIBUTE;
@@ -203,7 +205,10 @@ impl Character {
                 .magic
                 .as_ref()
                 .is_some_and(|m| m.powers.iter().any(|p| p.id == *id)),
-            Requirement::Gear(id) => self.gear.iter().any(|p| p.id == *id),
+            Requirement::Gear(id) => {
+                let mut picks = self.gear.iter().flat_map(GearPick::all);
+                picks.any(|p| p.id == *id)
+            }
             Requirement::DrakePower(id) => self
                 .drake(rules)
                 .is_some_and(|(pick, _)| pick.drake_powers.contains_key(id)),

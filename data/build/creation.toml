@@ -30,6 +30,8 @@ spells-per-magic = 2
 # Karma per spell of the magic priority given up, for mastery qualities only; the rest
 # is lost. FA p.31 / VK p.33.
 spell-swap-karma = 5
+# Force of all bonded foci together at creation: Magic x this. Core p.98 / GRW p.98.
+focus-force-per-magic = 2
 # Complex forms at creation: Resonance x this, free ones included. GRW p.98 per the
 # errata to printings 1-5 (EN Core p.98: Logic); also the general limit, Core p.252 /
 # GRW p.250.

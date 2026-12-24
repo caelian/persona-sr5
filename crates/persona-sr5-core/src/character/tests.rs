@@ -5,6 +5,7 @@ mod check;
 mod convert;
 mod creation;
 mod essence;
+mod foci;
 mod gear;
 mod implants;
 mod karma;

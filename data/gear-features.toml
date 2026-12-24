@@ -181,6 +181,24 @@ id = "tranq-patch"
 id = "trauma-patch"
 
 [[gear-feature]]
+id = "no-sustaining-penalty"
+
+[[gear-feature]]
+id = "adds-to-centering"
+
+[[gear-feature]]
+id = "adds-to-flexible-signature"
+
+[[gear-feature]]
+id = "adds-to-masking"
+
+[[gear-feature]]
+id = "adds-to-spell-shaping"
+
+[[gear-feature]]
+id = "focus-melee-dice"
+
+[[gear-feature]]
 id = "breathing-air"
 
 [[gear-feature]]

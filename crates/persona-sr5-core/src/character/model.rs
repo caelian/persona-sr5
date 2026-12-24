@@ -433,6 +433,15 @@ pub struct GearPick {
     /// E.g. the name on a fake SIN, or the weapon of an exotic skill.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
+    /// The spells a focus is made for.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spells: Option<SpellCategory>,
+    /// The type of spirit a focus is made for.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spirit: Option<String>,
+    /// Of a focus: Karma was spent to use it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub bonded: bool,
     /// What was paid, for an item of any price; absent = its lowest.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub price: Option<u32>,
@@ -455,7 +464,7 @@ pub struct GearPick {
     /// Of an implant and all its parts.
     #[serde(default, skip_serializing_if = "is_standard")]
     pub grade: Grade,
-    /// Not worn, or an implant that is switched off.
+    /// Not worn, or an implant or focus that is switched off.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub stowed: bool,
     /// Its WiFi is switched off, and with it what needs WiFi.

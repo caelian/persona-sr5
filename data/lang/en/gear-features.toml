@@ -238,6 +238,30 @@ source = { book = "sr5", page = 451 }
 name = "A dying patient makes a stabilization test at once, with Body instead of First Aid or Medicine"
 source = { book = "sr5", page = 451 }
 
+[no-sustaining-penalty]
+name = "Keeps up one spell of its category cast through it, up to its Force, without the penalty; no rituals"
+source = { book = "sr5", page = 320 }
+
+[adds-to-centering]
+name = "Adds its Force to the initiate grade for Centering against Drain"
+source = { book = "sr5", page = 319 }
+
+[adds-to-flexible-signature]
+name = "Adds its Force to the initiate grade for Flexible Signature"
+source = { book = "sr5", page = 319 }
+
+[adds-to-masking]
+name = "Adds its Force to the dice for Masking against Assensing"
+source = { book = "sr5", page = 319 }
+
+[adds-to-spell-shaping]
+name = "Magic counts as higher by its Force for how far spells can be shaped"
+source = { book = "sr5", page = 319 }
+
+[focus-melee-dice]
+name = "Adds its Force to the dice of attacks with the weapon"
+source = { book = "sr5", page = 320 }
+
 [breathing-air]
 name = "Immunity to inhalation toxins"
 source = { book = "sr5", page = 409 }

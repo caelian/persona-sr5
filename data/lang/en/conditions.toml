@@ -510,6 +510,10 @@ source = { book = "sr5", page = 76 }
 name = "Resistance tests against spells, spell rituals, alchemical preparations or the Innate Spell critter power"
 source = { book = "sr5", page = 311 }
 
+[resisting-spells-of-the-focus]
+name = "Resisting spells of the category of the focus"
+source = { book = "sr5", page = 320 }
+
 [resisting-subdual]
 name = "Opposed tests against being subdued in unarmed combat"
 source = { book = "sg", page = 171 }
@@ -521,6 +525,10 @@ source = { book = "sg-de", page = 234 }
 [retreating-from-a-fight]
 name = "Retreating from a fight"
 source = { book = "sr5", page = 324 }
+
+[rituals-without-a-spell]
+name = "Rituals that involve no spell"
+source = { book = "sr5", page = 320 }
 
 [rooted]
 name = "Dodge, Block and Parry tests while rooted"
@@ -610,6 +618,10 @@ source = { book = "sg", page = 172 }
 name = "A public situation is too quiet or stable; on a failure stir it up"
 source = { book = "sg", page = 200 }
 
+[touching-the-artifact]
+name = "Disenchanting an artifact the focus touches"
+source = { book = "sr5", page = 319 }
+
 [transformation-manipulation]
 name = "Transformation-focused Manipulation spells, preparations and rituals"
 source = { book = "fa", page = 99 }
@@ -661,6 +673,10 @@ source = { book = "sr5", page = 451 }
 [weeks-in-one-place]
 name = "All actions, for each week in the same place, until you move on"
 source = { book = "ht", page = 137 }
+
+[with-the-weapon-focus]
+name = "Astral Combat with the weapon focus"
+source = { book = "sr5", page = 320 }
 
 [without-a-new-home]
 name = "Action skill tests for 3 weeks after leaving home for good, until there is a new home and routine"

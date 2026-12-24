@@ -46,7 +46,7 @@ pub(super) fn problems(rules: &Rules, character: &Character, shown: &[Tab]) -> V
 
 /// What core messages start with, and the tab they are about; the rest is on the Creation tab.
 // shortcut: reads the English message text, give core problems a typed area once messages are translated.
-const SUBJECTS: [(&str, Tab); 40] = [
+const SUBJECTS: [(&str, Tab); 41] = [
     ("attribute", Tab::Attributes),
     ("special attribute", Tab::Attributes),
     ("only one physical or mental attribute", Tab::Attributes),
@@ -76,6 +76,7 @@ const SUBJECTS: [(&str, Tab); 40] = [
     ("gear", Tab::Gear),
     ("nuyen", Tab::Gear),
     ("Essence", Tab::Gear),
+    ("foci:", Tab::Gear),
     ("complex form", Tab::Resonance),
     ("drake", Tab::Drake),
     ("spell", Tab::Magic),
@@ -201,6 +202,7 @@ fn karma(rules: &Rules, character: &Character, cx: &App) -> Div {
         ("Complex forms", karma.complex_forms),
         ("Contacts", contacts),
         ("Positive qualities", karma.positive_qualities),
+        ("Foci", karma.foci),
         ("Nuyen", karma.gear),
     ]
     .map(|(label, karma)| (label, i64::from(karma)));

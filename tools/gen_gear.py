@@ -8,7 +8,7 @@
 # p.409 against contact only, but its text and GRW p.410 against inhalation too.
 # skilljack EN Essence Rating x 0.1, Rating x 20,000.
 # Weapons: gen_weapons.py.
-# Not here yet: autosofts (drones), the lifestyle costs of the suprathyroid gland and the symbiotes.
+# Not here yet: qi foci, autosofts (drones), the lifestyle costs of the suprathyroid gland and the symbiotes.
 # muscle toner / augmentation: EN with nothing else that raises the attribute, DE not with muscle
 # replacement only. skillwires: DE erratum availability Rating x 3, both our books print x 4.
 # skillsofts: EN availability 8 / 4 / 2, as DE before its erratum.
@@ -114,6 +114,18 @@ OTHER = [
      ("Geistiger Schaden in Höhe der Stufe, Widerstand nur mit Konstitution", 455)),
     ("trauma-patch", ("A dying patient makes a stabilization test at once, with Body instead of First Aid or Medicine", 451),
      ("Sterbende legen sofort eine Stabilisierungsprobe ab, mit Konstitution statt Erste Hilfe oder Medizin", 455)),
+    ("no-sustaining-penalty", ("Keeps up one spell of its category cast through it, up to its Force, without the penalty; no rituals", 320),
+     ("Erhält einen durch ihn gewirkten Zauber seiner Kategorie bis zu seiner Kraftstufe ohne Malus aufrecht; keine Ritualzauber", 319)),
+    ("adds-to-centering", ("Adds its Force to the initiate grade for Centering against Drain", 319),
+     ("Addiert seine Kraftstufe zum Initiatengrad für Zentrierung gegen Entzug", 318)),
+    ("adds-to-flexible-signature", ("Adds its Force to the initiate grade for Flexible Signature", 319),
+     ("Addiert seine Kraftstufe zum Initiatengrad für Flexible Signatur", 318)),
+    ("adds-to-masking", ("Adds its Force to the dice for Masking against Assensing", 319),
+     ("Addiert seine Kraftstufe zum Würfelpool für Maskierung gegen Askennen", 318)),
+    ("adds-to-spell-shaping", ("Magic counts as higher by its Force for how far spells can be shaped", 319),
+     ("Magie zählt um seine Kraftstufe höher dafür, wie stark Zauber geformt werden können", 318)),
+    ("focus-melee-dice", ("Adds its Force to the dice of attacks with the weapon", 320),
+     ("Addiert seine Kraftstufe zum Würfelpool für Angriffe mit der Waffe", 319)),
     ("breathing-air", ("Immunity to inhalation toxins", 409), ("Immunität gegen Inhalations-Toxine", 410)),
     ("optical-rope", ("Fiber-optic cable with myomeric rope", 444),
      ("Glasfaserkabel mit myomerischem Seil", 448)),
@@ -969,6 +981,67 @@ for id, en, de, essence, avail, legality, cost, extra in [
 ]:
     implant(id, en, de, (460, 466), "cultured-bioware", essence, cost, avail, legality, extra)
 
+# Core p.318-320, p.461 / GRW p.317-319, p.467 with its errata. The Rating is the Force.
+# shortcut: the books name no highest Force; raise it once a character needs more than 12.
+FORCE = "ratings = [1, 12]"
+# Kind: ((en, de), avail, cost, Karma to bond), all times Force.
+FOCI = {
+    "enchanting": (("Enchanting", "Verzauberungsfokus"), 3, 5000, 3),
+    "metamagic": (("Metamagic", "Metamagiefokus"), 3, 9000, 3),
+    "power": (("Power", "Kraftfokus"), 4, 18000, 6),
+    "qi": (("Qi", "Qi-Fokus"), 3, 3000, 2),
+    "spell": (("Spell", "Zauberfokus"), 3, 4000, 2),
+    "spirit": (("Spirit", "Geisterfokus"), 3, 4000, 2),
+    "weapon": (("Weapon", "Waffenfokus"), 4, 7000, 3),
+}
+SPELLS, SPIRIT = 'choice = "spell-category"', 'choice = "spirit"'
+def about_spells(skill):
+    return f"{{ dice = {{ pool = {{ chosen-spells = {q(skill)} }}, by = {BY_RATING} }} }}"
+def spirits(skill):
+    return [SPIRIT, effects(f'{{ dice = {{ pool = {{ spirit = {{ skill = {q(skill)}, type = "chosen" }} }}, by = {BY_RATING} }} }}')]
+for id, en, de, kind, extra in [
+    ("alchemical-focus", "Alchemical focus", "Alchemiefokus", "enchanting", [effects(dice('skill = "alchemy"', BY_RATING))]),
+    ("disenchanting-focus", "Disenchanting focus", "Entzauberungsfokus", "enchanting",
+     [effects(dice('skill = "disenchanting"', BY_RATING, "touching-the-artifact"))]),
+    ("centering-focus", "Centering focus", "Zentrierungsfokus", "metamagic", [feature("adds-to-centering")]),
+    ("flexible-signature-focus", "Flexible signature focus", "Signaturschleier", "metamagic", [feature("adds-to-flexible-signature")]),
+    ("masking-focus", "Masking focus", "Maskierungsfokus", "metamagic", [feature("adds-to-masking")]),
+    ("spell-shaping-focus", "Spell shaping focus", "Formungsfokus", "metamagic", [feature("adds-to-spell-shaping")]),
+    # EN raises Magic, DE adds dice to Sorcery, Conjuring, Enchanting and all tests with Magic; DE wins.
+    ("power-focus", "Power focus", "Kraftfokus", "power", [effects(dice('attribute = "magic"', BY_RATING))]),
+    ("counterspelling-focus", "Counterspelling focus", "Antimagiefokus", "spell",
+     [SPELLS, effects(about_spells("counterspelling"), dice(None, BY_RATING, "resisting-spells-of-the-focus"))]),
+    ("ritual-spellcasting-focus", "Ritual spellcasting focus", "Ritualfokus", "spell",
+     [SPELLS, effects(about_spells("ritual-spellcasting"), dice('skill = "ritual-spellcasting"', BY_RATING, "rituals-without-a-spell"))]),
+    ("spellcasting-focus", "Spellcasting focus", "Zauberspruchfokus", "spell", [SPELLS, effects(about_spells("spellcasting"))]),
+    ("sustaining-focus", "Sustaining focus", "Zauberspeicher", "spell", [SPELLS, feature("no-sustaining-penalty")]),
+    # EN raises the limit of banishing, DE adds dice; DE wins.
+    ("banishing-focus", "Banishing focus", "Verbannungsfokus", "spirit", spirits("banishing")),
+    ("binding-focus", "Binding focus", "Bindungsfokus", "spirit", spirits("binding")),
+    ("summoning-focus", "Summoning focus", "Herbeirufungsfokus", "spirit", spirits("summoning")),
+    # On top of the price of the weapon (ruling, user 2026-12-24). The weapon's own dice are in the code.
+    ("weapon-focus", "Weapon focus", "Waffenfokus", "weapon",
+     [fits("weapon-focus"), feature("focus-melee-dice"),
+      effects(dice('skill = "astral-combat"', BY_RATING, "with-the-weapon-focus"))]),
+]:
+    _, avail, cost, karma = FOCI[kind]
+    g(id, (en, 461), (de, 467), "foci", per(cost), per(avail), R, extra=[FORCE, f"bonding = {karma}", *extra])
+for kind, ((en, de), avail, cost, _) in FOCI.items():
+    g(f"{kind}-focus-formula", (f"{en} focus formula", 461), (f"Fokusformel, {de}", 467), "magical-goods",
+      per(cost // 4), per(avail), R, extra=[FORCE])
+for en, de, avail, cost in [
+    ("Combat", "Kampfzauber", 8, 2000),
+    ("Detection", "Wahrnehmungszauber", 4, 500),
+    ("Health", "Heilzauber", 4, 500),
+    ("Illusion", "Illusionszauber", 8, 1000),
+    ("Manipulation", "Manipulationszauber", 8, 1500),
+]:
+    g(f"{en.lower()}-spell-formula", (f"{en} spell formula", 461), (f"Zauberformel, {de}", 467), "magical-goods",
+      cost, avail, R, extra=['choice = "detail"'])
+g("magical-lodge-materials", ("Magical lodge materials", 461), ("Materialien für Magische Refugien", 467),
+  "magical-goods", per(500), per(2), extra=[FORCE])
+g("reagents", ("Reagents, per dram", 461), ("Reagenzien, pro Dram", 467), "magical-goods", 20)
+
 gen_weapons.add(g, feature, needs_wifi)
 gen_weapons.add_implants(g, implant, modification, feature, needs_wifi)
 
@@ -993,9 +1066,9 @@ for i, (id, en, de, toml) in enumerate(G):
     if others:
         G[i] = (id, en, de, toml.replace("\ncost = ", f"\nconflicts = [{', '.join(map(q, others))}]\ncost = ", 1))
 
-assert len({x[0] for x in G}) == len(G) == 452, len(G)
+assert len({x[0] for x in G}) == len(G) == 481, len(G)
 
-HEAD = """# Gear (Core p.243-246, p.267, p.421-461 / GRW p.241-243, p.424-466).
+HEAD = """# Gear (Core p.243-246, p.267, p.318-320, p.421-461 / GRW p.241-243, p.317-319, p.424-467).
 # `cost` (nuyen) and `avail`: a number, `{ base, per-rating }`, or one value per rating.
 # `rated-device`: the item's Rating is its Device Rating. `adds-avail`: the availability
 # adds to that of the item it goes into. `pack`: how many the price buys. `includes`: what
@@ -1022,6 +1095,7 @@ HEAD = """# Gear (Core p.243-246, p.267, p.421-461 / GRW p.241-243, p.424-466).
 # in needs none. `two-handed`: a weapon held in both hands; absent = in one. `aim`: added to the Accuracy, only the highest counts; `recoil`: the Recoil
 # Compensation an accessory gives. `host-priced`: costs as much as what it goes into. `load`: what
 # ammunition does to the damage; `classes`: it is for weapons of one of them, named when bought.
+# `bonding`: Karma to bond a focus, times its Force, which is its Rating; it works only then.
 # `fires`: the ammunition of a weapon; `range`: where its ranges end, in meters or times Strength."""
 write("data/gear.toml", "\n\n".join([HEAD] + [x[3] for x in G]) + "\n")
 write("data/lang/en/gear.toml", texts(G, 1, "sr5", {"fake-license": LICENSES}))

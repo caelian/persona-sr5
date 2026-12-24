@@ -32,7 +32,9 @@ impl GearPick {
             Some(GearChoice::PhysicalSkill | GearChoice::MundaneSkill) => {
                 self.named_skill(rules).is_some_and(|s| s.specific)
             }
-            Some(GearChoice::Skill) | None => false,
+            Some(GearChoice::Skill | GearChoice::SpellCategory | GearChoice::Spirit) | None => {
+                false
+            }
         })
     }
 
@@ -172,10 +174,11 @@ impl GearPick {
         self.with.iter().map(|p| p.armor(rules)).fold(own, Ord::max)
     }
 
-    /// The pick and its parts, at every depth, without what is taken off and sensors,
-    /// which see and hear for themselves; each with what it is part of.
+    /// The pick and its parts, at every depth, without what is taken off, foci that are not
+    /// bonded and sensors, which see and hear for themselves; each with what it is part of.
     fn worn<'a>(&'a self, rules: &Rules, host: Option<&'a GearPick>) -> Vec<Hosted<'a>> {
-        if self.stowed || self.gear(rules).is_some_and(Gear::is_sensor) {
+        let sensor = self.gear(rules).is_some_and(Gear::is_sensor);
+        if self.stowed || sensor || self.is_dormant(rules) {
             return Vec::new();
         }
         let parts = self.with.iter().flat_map(|p| p.worn(rules, Some(self)));
@@ -234,6 +237,26 @@ impl GearPick {
             Some(_) if !detail => problems.push("takes no detail".to_owned()),
             None | Some(false) if detail => problems.push("needs a detail".to_owned()),
             _ => {}
+        }
+        match (gear.choice, self.spells) {
+            (Some(GearChoice::SpellCategory), None) => {
+                problems.push("needs a spell category".to_owned());
+            }
+            (Some(GearChoice::SpellCategory), Some(_)) | (_, None) => {}
+            (_, Some(_)) => problems.push("takes no spell category".to_owned()),
+        }
+        match (gear.choice, &self.spirit) {
+            (Some(GearChoice::Spirit), None) => problems.push("needs a spirit type".to_owned()),
+            (Some(GearChoice::Spirit), Some(id)) => {
+                if !rules.spirits.iter().any(|s| s.id == *id) {
+                    problems.push(format!("unknown spirit type `{id}`"));
+                }
+            }
+            (_, None) => {}
+            (_, Some(_)) => problems.push("takes no spirit type".to_owned()),
+        }
+        if self.bonded && !gear.is_focus() {
+            problems.push("is no focus to bond".to_owned());
         }
         match (gear.max_cost, self.price) {
             (_, None) => {}
@@ -380,6 +403,7 @@ impl Character {
         let wearable = |p: &&GearPick| {
             p.gear(rules)
                 .is_some_and(|g| g.has_switch() || g.is_implant())
+                || p.with.iter().any(|part| part.bonded)
         };
         let on = || self.gear.iter().filter(|p| !p.stowed).filter(wearable);
         let best = on()
@@ -453,6 +477,7 @@ impl Character {
                 report.errors.push(format!("gear `{}`: {excess}", pick.id));
             }
         }
+        self.foci_report(rules, report);
         self.implant_report(rules, report);
         self.limb_report(rules, report);
         self.skillsoft_report(rules, report);

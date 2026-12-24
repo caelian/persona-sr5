@@ -1265,6 +1265,122 @@ source = { book = "sr5", page = 460 }
 name = "Synaptic booster"
 source = { book = "sr5", page = 460 }
 
+[alchemical-focus]
+name = "Alchemical focus"
+source = { book = "sr5", page = 461 }
+
+[disenchanting-focus]
+name = "Disenchanting focus"
+source = { book = "sr5", page = 461 }
+
+[centering-focus]
+name = "Centering focus"
+source = { book = "sr5", page = 461 }
+
+[flexible-signature-focus]
+name = "Flexible signature focus"
+source = { book = "sr5", page = 461 }
+
+[masking-focus]
+name = "Masking focus"
+source = { book = "sr5", page = 461 }
+
+[spell-shaping-focus]
+name = "Spell shaping focus"
+source = { book = "sr5", page = 461 }
+
+[power-focus]
+name = "Power focus"
+source = { book = "sr5", page = 461 }
+
+[counterspelling-focus]
+name = "Counterspelling focus"
+source = { book = "sr5", page = 461 }
+
+[ritual-spellcasting-focus]
+name = "Ritual spellcasting focus"
+source = { book = "sr5", page = 461 }
+
+[spellcasting-focus]
+name = "Spellcasting focus"
+source = { book = "sr5", page = 461 }
+
+[sustaining-focus]
+name = "Sustaining focus"
+source = { book = "sr5", page = 461 }
+
+[banishing-focus]
+name = "Banishing focus"
+source = { book = "sr5", page = 461 }
+
+[binding-focus]
+name = "Binding focus"
+source = { book = "sr5", page = 461 }
+
+[summoning-focus]
+name = "Summoning focus"
+source = { book = "sr5", page = 461 }
+
+[weapon-focus]
+name = "Weapon focus"
+source = { book = "sr5", page = 461 }
+
+[enchanting-focus-formula]
+name = "Enchanting focus formula"
+source = { book = "sr5", page = 461 }
+
+[metamagic-focus-formula]
+name = "Metamagic focus formula"
+source = { book = "sr5", page = 461 }
+
+[power-focus-formula]
+name = "Power focus formula"
+source = { book = "sr5", page = 461 }
+
+[qi-focus-formula]
+name = "Qi focus formula"
+source = { book = "sr5", page = 461 }
+
+[spell-focus-formula]
+name = "Spell focus formula"
+source = { book = "sr5", page = 461 }
+
+[spirit-focus-formula]
+name = "Spirit focus formula"
+source = { book = "sr5", page = 461 }
+
+[weapon-focus-formula]
+name = "Weapon focus formula"
+source = { book = "sr5", page = 461 }
+
+[combat-spell-formula]
+name = "Combat spell formula"
+source = { book = "sr5", page = 461 }
+
+[detection-spell-formula]
+name = "Detection spell formula"
+source = { book = "sr5", page = 461 }
+
+[health-spell-formula]
+name = "Health spell formula"
+source = { book = "sr5", page = 461 }
+
+[illusion-spell-formula]
+name = "Illusion spell formula"
+source = { book = "sr5", page = 461 }
+
+[manipulation-spell-formula]
+name = "Manipulation spell formula"
+source = { book = "sr5", page = 461 }
+
+[magical-lodge-materials]
+name = "Magical lodge materials"
+source = { book = "sr5", page = 461 }
+
+[reagents]
+name = "Reagents, per dram"
+source = { book = "sr5", page = 461 }
+
 [combat-axe]
 name = "Combat axe"
 source = { book = "sr5", page = 423 }

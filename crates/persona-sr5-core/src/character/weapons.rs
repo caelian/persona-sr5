@@ -203,6 +203,7 @@ impl Character {
         attack.pool = attack.pool.filter(|_| weapon.accuracy.is_some());
         let wifi = pick.gear(rules).filter(|_| self.wifi_on(rules, pick));
         attack.accuracy += wifi.map_or(0, |g| i32::from(g.wifi_accuracy));
+        self.focus_dice(pick, &mut attack);
         if weapon.modes.is_empty() {
             return attack;
         }
@@ -211,6 +212,24 @@ impl Character {
         attack.recoil = Some(pick.recoil(rules, weapon).map(|n| own + n as i32));
         self.aim(rules, pick, &mut attack);
         attack
+    }
+
+    /// Adds the Force of the weapon focus it is (Core p.320, GRW p.319).
+    fn focus_dice<'a>(&'a self, weapon: &'a GearPick, attack: &mut AttackValues<'a>) {
+        let focus = weapon.with.iter().find(|p| p.bonded && self.in_use(p));
+        if let (Some(focus), Some(pool)) = (focus, &mut attack.pool) {
+            pool.bonuses.push(Bonus {
+                kind: BonusKind::Dice,
+                scope: Scope::All,
+                when: None,
+                by: focus.rating.unwrap_or(0).into(),
+                source: Source::Gear {
+                    pick: focus,
+                    host: Some(weapon),
+                    device: true,
+                },
+            });
+        }
     }
 
     /// The character's ammunition for the weapon, each kind once, at its best Rating.

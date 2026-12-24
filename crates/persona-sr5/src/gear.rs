@@ -12,16 +12,18 @@ pub(super) enum GearArea {
     Weapons,
     Armor,
     Augmentations,
+    Magical,
     General,
 }
 
 impl GearArea {
-    const ALL: [GearArea; 6] = [
+    const ALL: [GearArea; 7] = [
         GearArea::Electronics,
         GearArea::Software,
         GearArea::Weapons,
         GearArea::Armor,
         GearArea::Augmentations,
+        GearArea::Magical,
         GearArea::General,
     ];
 
@@ -74,6 +76,7 @@ impl GearArea {
             | GearCategory::ImplantWeapons
             | GearCategory::Bioware
             | GearCategory::CulturedBioware => GearArea::Augmentations,
+            GearCategory::Foci | GearCategory::MagicalGoods => GearArea::Magical,
             GearCategory::Identification
             | GearCategory::Tools
             | GearCategory::SecurityDevices
@@ -87,8 +90,8 @@ impl GearArea {
     /// What the switch of its items says.
     fn switch_title(self) -> &'static str {
         match self {
-            GearArea::Augmentations | GearArea::Software | GearArea::General => "In use",
-            _ => "Worn",
+            GearArea::Armor | GearArea::Electronics => "Worn",
+            _ => "In use",
         }
     }
 
@@ -99,10 +102,13 @@ impl GearArea {
     }
 }
 
-/// The area of the item a problem names, e.g. "gear `helmet`: …", or of the Essence.
+/// The area of the item a problem names, e.g. "gear `helmet`: …", or of the Essence or the foci.
 pub(super) fn gear_named_in(rules: &Rules, problem: &str) -> Option<GearArea> {
     if problem.starts_with("Essence") {
         return Some(GearArea::Augmentations);
+    }
+    if problem.starts_with("foci:") {
+        return Some(GearArea::Magical);
     }
     let (_, named) = problem.split_once("gear `")?;
     let (id, _) = named.split_once('`')?;
@@ -113,7 +119,7 @@ pub(super) fn gear_named_in(rules: &Rules, problem: &str) -> Option<GearArea> {
 /// What a cyberlimb has values of its own for.
 pub(super) const LIMB_ATTRIBUTES: [Attribute; 2] = [Attribute::Strength, Attribute::Agility];
 
-/// Beside a Rating the books call Capacity.
+/// Beside a Rating the books call Capacity or Force.
 const RATING_NOTE: f32 = 52.0;
 const WORN: f32 = 44.0;
 const PRICE: f32 = 80.0;
@@ -132,6 +138,7 @@ pub(super) fn gear(
     let second = match area {
         GearArea::Augmentations => Some(essence_gauge(rules, character, cx)),
         GearArea::Software => skillsoft_gauge(rules, character, cx),
+        GearArea::Magical => foci_gauge(rules, character, cx),
         _ => None,
     };
     let cost_in = |area| {
@@ -160,11 +167,13 @@ pub(super) fn gear(
         GearArea::Weapons => ("gear-add-weapons", "Add weapon"),
         GearArea::Armor => ("gear-add-armor", "Add armor"),
         GearArea::Augmentations => ("gear-add-augmentations", "Add augmentation"),
+        GearArea::Magical => ("gear-add-magical", "Add magical gear"),
         GearArea::General => ("gear-add-general", "Add gear"),
     };
     let add = picker(id, add, offers, cx);
     let about = match area {
         GearArea::Armor => worn_note(rules, character),
+        GearArea::Magical => foci_note(rules, character),
         _ => String::new(),
     };
     let head = list_head(format!("{area:?}"), about, add.into_iter().collect(), cx);
@@ -281,6 +290,28 @@ fn skillsoft_gauge(rules: &Rules, character: &Character, cx: &App) -> Option<Div
     Some(gauge("Skilljack", number, about, used, max, cx))
 }
 
+/// The Force of foci that can still be bonded; `None` for characters who can't.
+fn foci_gauge(rules: &Rules, character: &Character, cx: &App) -> Option<Div> {
+    let foci = character.foci(rules);
+    if foci.magic == 0 {
+        return None;
+    }
+    let [force, max] = [foci.force, foci.force_max].map(i64::from);
+    let (number, about) = left_of(max - force, format!("{max} Force"), |n| n.to_string());
+    let about = format!("{about} · {} of {} foci bonded", foci.count, foci.magic);
+    Some(gauge("Foci", number, about, force, max, cx))
+}
+
+/// The risk of more active Force than Magic.
+fn foci_note(rules: &Rules, character: &Character) -> String {
+    let foci = character.foci(rules);
+    let (force, magic) = (foci.active_force, foci.magic);
+    if magic == 0 || force <= magic {
+        return String::new();
+    }
+    format!("Force {force} in use, above Magic {magic}: risk of focus addiction")
+}
+
 /// The columns an area shows: those something in it has a control for.
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Columns {
@@ -302,13 +333,18 @@ impl Columns {
                 let reload = |p: &&GearPick| p.gear(rules).is_some_and(Gear::is_reload);
                 shows_quantity(p.gear(rules), p) || p.all().iter().any(reload)
             }),
-            worn: any(&|p| p.gear(rules).is_some_and(Gear::has_switch)),
+            worn: any(&|p| p.all().iter().any(|p| switched(rules, p))),
             wifi: any(&|p| {
                 let mut all = p.all().into_iter();
                 all.any(|p| p.gear(rules).is_some_and(Gear::has_wifi_switch))
             }),
         }
     }
+}
+
+/// Whether the item has a switch now: a focus only once it is bonded.
+fn switched(rules: &Rules, pick: &GearPick) -> bool {
+    pick.gear(rules).is_some_and(Gear::has_switch) && !pick.is_dormant(rules)
 }
 
 /// The lowest and highest Rating to choose from; a part rated by its host has none.
@@ -606,17 +642,47 @@ fn row(
             let button = format!("{id}-class");
             choices = choices.child(select(button, title.into(), classes(gear), cx, set));
         }
+        if gear.choice == Some(GearChoice::SpellCategory) {
+            let place = at();
+            let set = move |_: &Rules, c: &mut Character, spells| {
+                edit_at(c, &place, |p| p.spells = Some(spells))
+            };
+            let title = pick.spells.map_or("Choose…".into(), spells_title);
+            let button = format!("{id}-spells");
+            choices = choices.child(select(button, title, spell_categories(), cx, set));
+        }
+        if gear.choice == Some(GearChoice::Spirit) {
+            let place = at();
+            let set = move |_: &Rules, c: &mut Character, spirit| {
+                edit_at(c, &place, |p| p.spirit = Some(spirit))
+            };
+            let title = spirit_title(rules, pick);
+            let button = format!("{id}-spirit");
+            let spirits = spirits(rules, character);
+            choices = choices.child(select(button, title, spirits, cx, set));
+        }
+        // Shown while bonded too, so that a problem can be cleared.
+        if gear.is_focus() && (pick.bonded || character.foci(rules).magic > 0) {
+            let place = at();
+            let title = format!("Bonded · {} Karma", character.bonding_karma(rules, pick));
+            let on = checkbox(format!("{id}-bonded"), pick.bonded, cx, move |_, c, on| {
+                edit_at(c, &place, |p| p.bonded = on)
+            });
+            choices = choices.child(on.label(title));
+        }
         if gear.is_implant() && host.is_none() {
             choices = choices.child(grade_menu(rules, character, pick, at(), cx));
         }
         choices = choices.children(add_part(rules, character, gear, pick, host, at(), cx));
     }
-    // The side and the class have their own buttons.
+    // These have their own buttons.
     let label = gear_label(
         rules,
         &GearPick {
             side: None,
             class: None,
+            spells: None,
+            spirit: None,
             ..pick.clone()
         },
     );
@@ -654,8 +720,9 @@ fn row(
             let max = rating_max(rules, gear, [min, max], host, room, held);
             let rating = pick.rating.unwrap_or(0);
             // The column title says "Rating".
-            if by_capacity(gear) {
-                title = title.child(note("Capacity".into(), cx));
+            let own = rating_title(gear);
+            if own != "Rating" {
+                title = title.child(note(own.into(), cx));
             }
             steps = steps.child(stepper(format!("{id}-rating"), rating, min..=max, cx, set));
         }
@@ -678,7 +745,7 @@ fn row(
         row = row.child(steps);
     }
     if columns.worn {
-        let worn = gear.filter(|g| g.has_switch()).map(|gear| {
+        let worn = gear.filter(|_| switched(rules, pick)).map(|gear| {
             let place = at();
             let stopped = character.skillsoft_stopped_by(rules, pick);
             let stopped = stopped.filter(|_| pick.stowed);
@@ -748,6 +815,8 @@ fn by_capacity(gear: &Gear) -> bool {
 fn rating_title(gear: &Gear) -> &'static str {
     if by_capacity(gear) {
         "Capacity"
+    } else if GearArea::of(gear.category) == GearArea::Magical {
+        "Force"
     } else {
         "Rating"
     }
@@ -803,6 +872,28 @@ pub(super) fn side_title(side: Side) -> String {
 fn classes(gear: &Gear) -> Vec<(String, GearCategory)> {
     let classes = gear.classes.iter();
     classes.map(|c| (c.title().to_owned(), *c)).collect()
+}
+
+fn spells_title(category: SpellCategory) -> String {
+    format!("{category:?} spells")
+}
+
+fn spell_categories() -> Vec<(String, SpellCategory)> {
+    SpellCategory::ALL.map(|c| (spells_title(c), c)).to_vec()
+}
+
+fn spirit_title(rules: &Rules, pick: &GearPick) -> String {
+    let spirit = pick.spirit.as_ref();
+    spirit.map_or("Choose…".into(), |id| display_name(rules, "spirits", id))
+}
+
+/// The types of the allowed books.
+fn spirits(rules: &Rules, character: &Character) -> Vec<(String, String)> {
+    let spirits = rules.spirits.iter();
+    let spirits = spirits.filter(|s| allowed(rules, character, "spirits", &s.id));
+    spirits
+        .map(|s| (display_name(rules, "spirits", &s.id), s.id.clone()))
+        .collect()
 }
 
 pub(super) fn sides() -> Vec<(String, Side)> {
@@ -964,11 +1055,13 @@ fn included_rows(rules: &Rules, pick: &GearPick, cx: &App) -> impl Iterator<Item
         .iter()
         .map(|id| display_name(rules, "gear-features", id));
     let features = features.collect::<Vec<_>>().join(" · ");
-    // Those of weapons are mostly rules, not things in them.
-    let weapon = gear.is_some_and(|g| {
-        GearArea::of(g.category) == GearArea::Weapons || g.category == GearCategory::ImplantWeapons
+    // Those of weapons are mostly rules, not things in them, and those of foci always.
+    let rules_only = gear.is_some_and(|g| {
+        GearArea::of(g.category) == GearArea::Weapons
+            || g.category == GearCategory::ImplantWeapons
+            || g.is_focus()
     });
-    let title = if weapon { "" } else { "Built in: " };
+    let title = if rules_only { "" } else { "Built in: " };
     let line = (!features.is_empty()).then(|| note_row(format!("{title}{features}"), cx));
     rows.chain(line)
 }
@@ -1085,6 +1178,12 @@ fn finished(rules: &Rules, gear: &Gear, pick: &GearPick, text: &str) -> Result<G
     }
     if !gear.classes.is_empty() && pick.class.is_none() {
         return Err(not_chosen("Weapon class"));
+    }
+    if gear.choice == Some(GearChoice::SpellCategory) && pick.spells.is_none() {
+        return Err(not_chosen("Spells"));
+    }
+    if gear.choice == Some(GearChoice::Spirit) && pick.spirit.is_none() {
+        return Err(not_chosen("Spirit"));
     }
     if pick.names_detail(rules) {
         return match text {
@@ -1269,6 +1368,33 @@ fn draft_choices(
         let class = pick.class.map_or("Choose…", GearCategory::title);
         let classes = menu("draft-class", class.into(), classes.collect(), cx);
         lines.push(line("Weapon class".into(), classes, false, cx));
+    }
+    if gear.choice == Some(GearChoice::SpellCategory) {
+        let categories = spell_categories().into_iter().map(|(label, category)| {
+            let set = draft_action(move |p| p.spells = Some(category));
+            (label, set)
+        });
+        let title = pick.spells.map_or("Choose…".into(), spells_title);
+        let categories = menu("draft-spells", title, categories.collect(), cx);
+        lines.push(line("Spells".into(), categories, false, cx));
+    }
+    if gear.choice == Some(GearChoice::Spirit) {
+        let spirits = spirits(rules, character).into_iter().map(|(label, id)| {
+            let set = draft_action(move |p| p.spirit = Some(id.clone()));
+            (label, set)
+        });
+        let title = spirit_title(rules, pick);
+        let spirits = menu("draft-spirit", title, spirits.collect(), cx);
+        lines.push(line("Spirit".into(), spirits, false, cx));
+    }
+    if gear.is_focus() {
+        let karma = character.bonding_karma(rules, pick);
+        lines.push(line(
+            "To bond it".into(),
+            format!("{karma} Karma"),
+            false,
+            cx,
+        ));
     }
     if gear.names_skill() {
         let skills = rules.skills.iter().filter(|s| gear.allows_skill(s));
@@ -1489,7 +1615,10 @@ mod tests {
         let (rules, mut c) = rules_and_human();
         c.gear_karma = 1;
         let offers = GearArea::ALL.map(|area| offers(&rules, &c, area, 2000));
-        assert_eq!(offers.each_ref().map(Vec::len), [68, 34, 115, 17, 93, 55]);
+        assert_eq!(
+            offers.each_ref().map(Vec::len),
+            [68, 34, 115, 17, 93, 28, 55]
+        );
         let offers = offers.concat();
         let offer = |label: &str| offers.iter().find(|o| o.label == label).unwrap();
         let link = offer("Renraku Sensei");
