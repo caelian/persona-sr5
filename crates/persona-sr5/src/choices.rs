@@ -58,9 +58,7 @@ fn entry_body(rules: &Rules, entry: Entry, cx: &App) -> Div {
             .child(div().font_semibold().child(section.title))
             .children(lines.map(|(label, value)| long_line(label, value, cx)))
     });
-    let more = entry
-        .unmodelled
-        .then(|| muted("Does more, not calculated by the app", cx).pt_2());
+    let more = notes_or_flag(rules, entry.category, entry.id, entry.unmodelled, cx);
     let source = source_text(rules, entry.category, entry.id);
     div()
         .v_flex()
@@ -68,6 +66,30 @@ fn entry_body(rules: &Rules, entry: Entry, cx: &App) -> Div {
         .children(sections)
         .children(more)
         .children(source.map(|(label, s)| line(label.into(), s, false, cx).pt_2()))
+}
+
+/// The rules no value shows, or where nobody wrote them down yet, that there are some.
+pub(super) fn notes_or_flag(
+    rules: &Rules,
+    category: &str,
+    id: &str,
+    unmodelled: bool,
+    cx: &App,
+) -> Option<Div> {
+    let notes = notes(rules, category, id);
+    if notes.is_empty() {
+        return unmodelled.then(|| muted("Does more, not calculated by the app", cx).pt_2());
+    }
+    Some(notes_block("Also", notes, cx).pt_2())
+}
+
+pub(super) fn notes_block(title: impl Into<SharedString>, notes: &[String], cx: &App) -> Div {
+    let lines = notes.iter();
+    let lines = lines.map(|note| long_line(note.clone(), String::new(), cx));
+    div()
+        .v_flex()
+        .child(div().font_semibold().child(title.into()))
+        .children(lines)
 }
 
 /// What the effects of `source` add and grant. `skills` are those a skill still to be

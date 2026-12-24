@@ -49,6 +49,12 @@ pub enum Effect {
         by: Amount,
         when: Option<String>,
     },
+    /// Added to the Damage Value of attacks with the pool's skill.
+    Damage {
+        pool: PoolTarget,
+        by: Amount,
+        when: Option<String>,
+    },
     /// Dice the opposing pool gets against the character's test.
     Opposed {
         pool: PoolTarget,
@@ -256,6 +262,14 @@ pub enum Stat {
     Overflow,
     BiofeedbackFiltering,
     Reach,
+    /// AP of attacks without a weapon.
+    UnarmedAp,
+    /// Damage of attacks without a weapon, but not with a cyberlimb.
+    UnarmedDamage,
+    /// Above 0: the same attacks do Physical damage instead of Stun.
+    UnarmedPhysical,
+    /// Above 0: any attack without a weapon does Physical or Stun damage as the attacker likes.
+    UnarmedEither,
     Armor,
     /// Armor whose rating also stops weaker attacks outright (Core p.397, GRW p.401).
     HardenedArmor,
@@ -331,6 +345,7 @@ pub fn chooses_spirit(effects: &[Effect]) -> bool {
         | Effect::Threshold { pool, .. }
         | Effect::Glitch { pool, .. }
         | Effect::Limit { pool, .. }
+        | Effect::Damage { pool, .. }
         | Effect::Opposed { pool, .. } => matches!(
             pool,
             PoolTarget::Spirit {
@@ -355,7 +370,8 @@ pub fn chooses_skill(effects: &[Effect]) -> bool {
         } => true,
         Effect::Threshold { pool, .. }
         | Effect::Glitch { pool, .. }
-        | Effect::Limit { pool, .. } => {
+        | Effect::Limit { pool, .. }
+        | Effect::Damage { pool, .. } => {
             matches!(pool, PoolTarget::Skill(SkillRef::Chosen))
         }
         Effect::Choose { then, .. } => chooses_skill(then),

@@ -451,6 +451,18 @@ fn values(rules: &Rules, c: &Character) -> Value {
             "agility": pick.limb_attribute(rules, Attribute::Agility),
         })
     });
+    let weapons = c.gear.iter().flat_map(|pick| {
+        let ways = pick.gear(rules).map_or(&[][..], |g| &g.weapons);
+        ways.iter().map(|weapon| {
+            let bonus = c.attack_bonus(rules, &pick.id, weapon);
+            json!({
+                "weapon": gear_label(rules, pick),
+                "skill": weapon.skill,
+                "accuracy-bonus": bonus.accuracy,
+                "damage-bonus": bonus.damage,
+            })
+        })
+    });
     let load = c.skillsoft_load(rules);
     let softs = c.skillsoft_knowledge(rules).into_iter().map(|p| {
         json!({
@@ -479,6 +491,8 @@ fn values(rules: &Rules, c: &Character) -> Value {
             "knowledge": softs.collect::<Vec<_>>(),
         },
         "attributes": attributes.collect::<Vec<_>>(),
+        "unarmed": c.unarmed(rules),
+        "weapons": weapons.collect::<Vec<_>>(),
         "cyberlimbs": limbs.collect::<Vec<_>>(),
         "skills": skills.collect::<Vec<_>>(),
         "knowledge": knowledge.collect::<Vec<_>>(),

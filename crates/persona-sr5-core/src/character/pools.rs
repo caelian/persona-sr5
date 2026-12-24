@@ -121,6 +121,7 @@ impl Character {
                     | Effect::Threshold { .. }
                     | Effect::Glitch { .. }
                     | Effect::Limit { .. }
+                    | Effect::Damage { .. }
                     | Effect::Opposed { .. }
                     | Effect::CyberwareEssence(_)
                     | Effect::NoBioware
@@ -417,6 +418,7 @@ impl Character {
                 }
                 Effect::Glitch { pool, by, when } => (BonusKind::Glitch, pool, by, when.as_deref()),
                 Effect::Limit { pool, by, when } => (BonusKind::Limit, pool, by, when.as_deref()),
+                Effect::Damage { pool, by, when } => (BonusKind::Damage, pool, by, when.as_deref()),
                 Effect::Opposed { pool, by } => (BonusKind::Opposed, pool, by, None),
                 _ => return,
             };
@@ -733,6 +735,10 @@ impl<'a> SourceBonus<'a> {
                 let to = BonusTo::pool(pool, source);
                 (to, by, when.as_deref(), BonusKind::Limit)
             }
+            Effect::Damage { pool, by, when } => {
+                let to = BonusTo::pool(pool, source);
+                (to, by, when.as_deref(), BonusKind::Damage)
+            }
             Effect::Threshold { pool, by, when } => {
                 let to = BonusTo::pool(pool, source);
                 (to, by, when.as_deref(), BonusKind::Threshold)
@@ -763,7 +769,8 @@ impl GearPick {
             device: true,
         };
         let bonuses = effects.iter().filter_map(|e| SourceBonus::of(e, source));
-        bonuses.collect()
+        // The first Rating may add nothing yet.
+        bonuses.filter(|b| b.by != 0).collect()
     }
 }
 
@@ -971,6 +978,8 @@ pub enum BonusKind {
     /// The number of 1s that glitch it.
     Glitch,
     Limit,
+    /// The Damage Value of an attack.
+    Damage,
     /// Dice the opposing pool gets.
     Opposed,
     InitiativeDice,

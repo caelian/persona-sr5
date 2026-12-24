@@ -94,19 +94,20 @@ fn tradition_entry<'a>(rules: &'a Rules, character: &Character, id: &str) -> Opt
     }
     set_tradition(rules, &mut after, Some(id.into()));
     let mut values = Vec::new();
-    if character.follows_tradition(rules) {
+    let casts = character.follows_tradition(rules);
+    if casts {
         let mut with = character.clone();
         set_tradition(rules, &mut with, Some(id.into()));
         let dice = with.test_pool(rules, Test::Drain).total();
         values.push(("Dice to resist Drain".into(), dice.to_string()));
-        let lines = tradition_lines(rules, tradition).into_iter();
-        values.extend(lines.map(|(label, value)| (label.to_owned(), value)));
-        if tradition.possession {
-            values.push((
-                "Spirits possess instead of materializing".into(),
-                String::new(),
-            ));
-        }
+    }
+    let lines = tradition_lines(rules, tradition).into_iter();
+    values.extend(lines.map(|(label, value)| (label.to_owned(), value)));
+    if tradition.possession {
+        values.push((
+            "Spirits possess instead of materializing".into(),
+            String::new(),
+        ));
     }
     let source = Source::entry("traditions", &tradition.id);
     let mut effects = effect_lines(rules, &tradition.effects, source, &[]);
@@ -123,7 +124,13 @@ fn tradition_entry<'a>(rules: &'a Rules, character: &Character, id: &str) -> Opt
         category: "traditions",
         id: &tradition.id,
         sections: vec![
-            section("Drain and spirits", values),
+            section(
+                match casts {
+                    true => "Drain and spirits",
+                    false => "Drain and spirits, for spellcasters",
+                },
+                values,
+            ),
             section("Effects", effects),
             section("Qualities open to you for no Karma", free),
         ],
@@ -299,7 +306,7 @@ mod tests {
     }
 
     #[test]
-    fn a_tradition_tells_its_drain_only_to_casters() {
+    fn a_tradition_tells_its_drain_dice_only_to_casters() {
         let (rules, mut magician) = awakened("magician");
         magician.attributes.insert(Attribute::Logic, 5);
         let hermetic = tradition_entry(&rules, &magician, "hermetic").unwrap();
@@ -321,7 +328,8 @@ mod tests {
             ..Default::default()
         });
         let berserker = tradition_entry(&rules, &adept, "norse-berserker").unwrap();
-        assert!(lines(&berserker, "Drain and spirits").is_empty());
+        let values = lines(&berserker, "Drain and spirits, for spellcasters");
+        assert_eq!(values[0], "Drain: Willpower + Charisma");
         assert_eq!(lines(&berserker, "Effects"), ["Berserk: free"]);
     }
 

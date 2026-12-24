@@ -9,7 +9,7 @@
 # p.409 against contact only, but its text and GRW p.410 against inhalation too.
 # skilljack EN Essence Rating x 0.1, Rating x 20,000.
 # Weapons: gen_weapons.py.
-# Not here yet: autosofts (drones), what a smartlink and a gyromount do and unarmed damage, the lifestyle costs of the suprathyroid gland and the symbiotes.
+# Not here yet: autosofts (drones), what a smartlink and a gyromount do, the lifestyle costs of the suprathyroid gland and the symbiotes.
 # muscle toner / augmentation: EN with nothing else that raises the attribute, DE not with muscle
 # replacement only. skillwires: DE erratum availability Rating x 3, both our books print x 4.
 # skillsofts: EN availability 8 / 4 / 2, as DE before its erratum.
@@ -654,11 +654,13 @@ SKIN = 'replaces = ["dermal-armor"]'  # GRW p.459, p.465: a troll's bone deposit
 BODY = (455, 460)
 LACINGS = [("plastic", "plastic", "Kunststoff", 50, 8, 8000), ("aluminum", "aluminum", "Aluminium", 100, 12, 18000),
            ("titanium", "titanium", "Titan", 150, 16, 30000)]
+PHYSICAL = modify('"unarmed-physical"', 1)
 for by, (id, en, de, essence, avail, cost) in enumerate(LACINGS, 1):
     others = ", ".join(q("bone-lacing-" + x[0]) for x in LACINGS if x[0] != id)
     implant("bone-lacing-" + id, "Bone lacing, " + en, "Kompositknochen, " + de, BODY, "bodyware", essence, cost,
             avail, R, [f"excludes = [{others}]",
-                       effects(dice(DAMAGE, by, "resisting-physical-damage"), modify('"armor"', by))])
+                       effects(dice(DAMAGE, by, "resisting-physical-damage"), modify('"armor"', by),
+                               modify('"unarmed-damage"', by), PHYSICAL)])
 for id, en, de, essence, avail, legality, cost, extra in [
     ("dermal-plating", "Dermal plating", "Dermalpanzerung", per(50), per(4), R, per(3000),
      [RATED, SKIN, effects(ARMOR)]),
@@ -733,7 +735,7 @@ for id, en, de, essence, avail, legality, cost, extra in [
     ("adrenaline-pump", "Adrenaline pump", "Adrenalinpumpe", per(75), per(6), F, per(55000),
      [rated(3), ON_DEMAND, effects(*augments(BY_RATING, "strength", "agility", "reaction", "willpower"), NO_WOUNDS)]),
     ("bone-density-augmentation", "Bone density augmentation", "Knochenverstärkung", per(30), per(4), None, per(5000),
-     [rated(4), effects(dice(DAMAGE, BY_RATING))]),
+     [rated(4), effects(dice(DAMAGE, BY_RATING), modify('"unarmed-damage"', [0, 1, 2, 3]), PHYSICAL)]),
     # Beside no cyberware for the eyes: natural eyes are gone (GRW p.464).
     ("cats-eyes", "Cat's eyes", "Katzenaugen", 10, 4, None, 4000,
      ["excludes = [" + ", ".join(q(x[0]) for x in G if 'category = "eyeware"' in x[3] and "essence =" in x[3]) + "]",

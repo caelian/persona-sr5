@@ -1,15 +1,24 @@
 //! What weapons, their accessories and ammunition do, in the words of the book tables.
 
 use super::*;
+use persona_sr5_core::character::UnarmedKind;
 use persona_sr5_core::rules::{Accuracy, Blast, Damage, DamageBase, Load, SpecialDamage, Weapon};
 
-/// The lines "Pistols · Accuracy 5 (7)" and "DV 8P · AP -1 · SA · 15 (c)" for each way to
-/// attack with it, and what it does for the weapon it goes on or is fired from.
-pub(super) fn weapon_texts(rules: &Rules, pick: &GearPick) -> Vec<Vec<String>> {
+/// In the hands of `character`: the lines "Pistols · Accuracy 5 (7)" and "DV 8P · AP -1 · SA ·
+/// 15 (c)" for each way to attack with it, and what it does for the weapon it goes on or is
+/// fired from.
+pub(super) fn weapon_texts(
+    rules: &Rules,
+    character: &Character,
+    pick: &GearPick,
+) -> Vec<Vec<String>> {
     let Some(gear) = pick.gear(rules) else {
         return Vec::new();
     };
-    let ways = gear.weapons.iter().map(|w| weapon_lines(rules, pick, w));
+    let ways = gear.weapons.iter().map(|w| {
+        let bonus = character.attack_bonus(rules, &pick.id, w);
+        weapon_lines(rules, pick, w, bonus)
+    });
     let mut texts: Vec<_> = ways.collect();
     let mut helps = Vec::new();
     if gear.aim > 0 {
@@ -29,16 +38,26 @@ pub(super) fn weapon_texts(rules: &Rules, pick: &GearPick) -> Vec<Vec<String>> {
 }
 
 /// Which way it is where there are several, what it is rolled with, then the rest.
-fn weapon_lines(rules: &Rules, pick: &GearPick, weapon: &Weapon) -> Vec<String> {
+fn weapon_lines(
+    rules: &Rules,
+    pick: &GearPick,
+    weapon: &Weapon,
+    bonus: AttackBonus,
+) -> Vec<String> {
     let mut parts = vec![display_name(rules, "skills", &weapon.skill)];
     if let Some(Accuracy::Limit(_)) = weapon.accuracy {
-        parts.push("Accuracy Physical limit".into());
-    } else if let Some([plain, aimed]) = pick.accuracy(rules, weapon) {
+        let more = match bonus.accuracy {
+            0 => String::new(),
+            n => format!(" {n:+}"),
+        };
+        parts.push(format!("Accuracy Physical limit{more}"));
+    } else if let Some(accuracy) = pick.accuracy(rules, weapon) {
+        let [plain, aimed] = accuracy.map(|n| plus(n, bonus.accuracy));
         parts.push(format!("Accuracy {}", bracketed(plain, aimed)));
     }
     let mut rest = Vec::new();
     match &weapon.damage {
-        Some(damage) => rest.push(damage_text(damage, pick.rating)),
+        Some(damage) => rest.push(damage_text(damage, pick.rating, bonus.damage)),
         None if !weapon.ammo.is_empty() => rest.push("DV as loaded".into()),
         None => {}
     }
@@ -73,6 +92,30 @@ fn weapon_lines(rules: &Rules, pick: &GearPick, weapon: &Weapon) -> Vec<String> 
     usage.chain(values.map(|p| p.join(" · "))).collect()
 }
 
+fn plus(value: u8, bonus: i32) -> u8 {
+    (i32::from(value) + bonus).clamp(0, 255) as u8
+}
+
+/// "Accuracy Physical limit · DV 5P or S · AP -2", "Left arm · DV 9P": the attacks without a
+/// weapon, the body's first.
+pub(super) fn unarmed_texts(rules: &Rules, character: &Character) -> Vec<String> {
+    let texts = character.unarmed(rules).into_iter().map(|attack| {
+        let with = attack.limb.map(|limb| capitalized(&limb));
+        let with = with.unwrap_or_else(|| "Accuracy Physical limit".to_owned());
+        let kind = match attack.kind {
+            UnarmedKind::Stun => "S",
+            UnarmedKind::Physical => "P",
+            UnarmedKind::Either => "P or S",
+        };
+        let ap = match attack.ap {
+            0 => String::new(),
+            ap => format!(" · AP {ap:+}"),
+        };
+        format!("{with} · DV {}{kind}{ap}", attack.damage)
+    });
+    texts.collect()
+}
+
 /// "5 (7)": the value with everything in use in brackets, as the books print it.
 pub(super) fn bracketed(plain: u8, full: u8) -> String {
     if plain == full {
@@ -83,13 +126,14 @@ pub(super) fn bracketed(plain: u8, full: u8) -> String {
 }
 
 /// "DV STR + 3P", "DV 9S(e)".
-fn damage_text(damage: &Damage, rating: Option<u8>) -> String {
+fn damage_text(damage: &Damage, rating: Option<u8>, bonus: i32) -> String {
     let kind = if damage.stun { "S" } else { "P" };
     let mark = damage.special.map_or("", SpecialDamage::mark);
+    let own = plus(damage.value, bonus);
     let value = match damage.plus {
-        Some(DamageBase::Strength) => format!("STR + {}", damage.value),
-        Some(DamageBase::Rating) => damage.value.saturating_add(rating.unwrap_or(0)).to_string(),
-        None => damage.value.to_string(),
+        Some(DamageBase::Strength) => format!("STR + {own}"),
+        Some(DamageBase::Rating) => own.saturating_add(rating.unwrap_or(0)).to_string(),
+        None => own.to_string(),
     };
     format!("DV {value}{kind}{mark}")
 }
@@ -117,9 +161,10 @@ mod tests {
 
     #[test]
     fn weapons_read_like_the_book_tables() {
-        let (rules, _) = rules_and_human();
+        let (rules, human) = rules_and_human();
         let pick = |id: &str| new_pick(rules.gear.iter().find(|g| g.id == id).unwrap());
-        let texts = |id: &str| weapon_texts(&rules, &pick(id));
+        let weapon_texts = |pick: &GearPick| weapon_texts(&rules, &human, pick);
+        let texts = |id: &str| weapon_texts(&pick(id));
         assert_eq!(
             texts("ares-predator-v"),
             [["Pistols · Accuracy 5 (7)", "DV 8P · AP -1 · SA · 15 (c)"]]
@@ -167,14 +212,65 @@ mod tests {
         let mut bow = pick("bow");
         bow.rating = Some(5);
         assert_eq!(
-            weapon_texts(&rules, &bow),
+            weapon_texts(&bow),
             [["Archery · Accuracy 6", "DV 7P · AP -2"]]
         );
         // A sight bought for it counts like a built-in one, and smartgun and laser never add up.
         let mut ak = pick("ak-97");
         ak.with.push(pick("laser-sight"));
-        assert!(weapon_texts(&rules, &ak)[0][0].contains("Accuracy 5 (6)"));
+        assert!(weapon_texts(&ak)[0][0].contains("Accuracy 5 (6)"));
         ak.with.push(pick("smartgun-system-internal"));
-        assert!(weapon_texts(&rules, &ak)[0][0].contains("Accuracy 5 (7)"));
+        assert!(weapon_texts(&ak)[0][0].contains("Accuracy 5 (7)"));
+    }
+
+    #[test]
+    fn powers_change_the_attacks_with_their_skill() {
+        let (rules, mut adept) = rules_and_human();
+        adept.attributes = NATURAL.map(|a| (a, 4)).into();
+        assert_eq!(
+            unarmed_texts(&rules, &adept),
+            ["Accuracy Physical limit · DV 4S"]
+        );
+        adept.rules.books = vec!["sg".to_owned()];
+        set_magic_type(&rules, &mut adept, Some(ADEPT.into()));
+        adept.attributes.insert(Attribute::Magic, 6);
+        let power = |id: &str, skill: Option<&str>, level| PowerPick {
+            id: id.into(),
+            skill: skill.map(str::to_owned),
+            level,
+            ..Default::default()
+        };
+        adept.magic.as_mut().unwrap().powers = vec![
+            power("enhanced-accuracy", Some("pistols"), None),
+            power("enhanced-accuracy", Some("throwing-weapons"), None),
+            power("critical-strike", Some("blades"), None),
+            power("critical-strike", Some("unarmed-combat"), None),
+            power("killing-hands", None, None),
+            power("penetrating-strike", None, Some(2)),
+            power("missile-mastery", None, None),
+        ];
+        assert_eq!(adept.check(&rules), Vec::<String>::new());
+        let pick = |id: &str| new_pick(rules.gear.iter().find(|g| g.id == id).unwrap());
+        let texts = |id: &str| weapon_texts(&rules, &adept, &pick(id)).concat().join(" / ");
+        assert!(texts("ares-predator-v").starts_with("Pistols · Accuracy 6 (8) / DV 8P"));
+        assert!(texts("ares-alpha").starts_with("Automatics · Accuracy 5 (7) / DV 11P"));
+        assert!(texts("katana").contains("Accuracy 7 / DV STR + 4P"));
+        // Its skill is Unarmed Combat, but it is a weapon with an AP of its own.
+        assert!(texts("shock-gloves").contains("DV 9S(e) · AP -5"));
+        // Missile Mastery leaves explosives alone, Enhanced Accuracy doesn't.
+        let grenade = texts("fragmentation-grenade");
+        assert!(grenade.contains("Accuracy Physical limit +1 / DV 18P"));
+        assert!(texts("throwing-knife").contains("DV STR + 2P"));
+        assert_eq!(
+            unarmed_texts(&rules, &adept),
+            ["Accuracy Physical limit · DV 5P or S · AP -2"]
+        );
+        let mut arm = pick("obvious-full-arm");
+        (arm.side, arm.strength) = (Some(Side::Left), Some(6));
+        adept.gear.push(arm);
+        assert_eq!(
+            unarmed_texts(&rules, &adept)[1..],
+            ["Left arm · DV 7P or S · AP -2"]
+        );
     }
 }

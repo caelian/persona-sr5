@@ -221,3 +221,40 @@ fn only_what_has_a_capacity_cost_goes_into_a_limb() {
     assert_eq!(c.essence(&rules).to_string(), "5.75");
     assert_eq!(c.nuyen_spent(&rules), 5000 + 2000 + 100);
 }
+
+#[test]
+fn unarmed_damage_goes_by_what_hits() {
+    let rules = rules();
+    let attacks = |gear: &str| {
+        let c = with(gear);
+        assert_eq!(c.check(&rules), Vec::<String>::new());
+        let attacks = c.unarmed(&rules).into_iter();
+        let attacks = attacks.map(|a| (a.limb.unwrap_or_default(), a.damage, a.kind));
+        attacks.collect::<Vec<_>>()
+    };
+    let body = |damage, kind| (String::new(), damage, kind);
+    let physical = |limb: &str, damage| (limb.to_owned(), damage, UnarmedKind::Physical);
+    let stun = body(5, UnarmedKind::Stun);
+    assert_eq!(attacks(""), std::slice::from_ref(&stun));
+    // A full limb has its own Strength, weaker or not; behind a hand is the body's.
+    let gear = limb("obvious-full-arm", &[("limb-strength", 3)])
+        + &limb("synthetic-full-leg", &[])
+        + &limb("obvious-hand", &[("limb-strength", 1)])
+        + &limb("obvious-skull", &[]);
+    assert_eq!(
+        attacks(&gear),
+        [
+            stun,
+            physical("left arm", 6),
+            physical("left leg", 3),
+            physical("right arm", 5)
+        ]
+    );
+    // Bones change the body's attacks alone.
+    let density = |n| format!("[[gear]]\nid = \"bone-density-augmentation\"\nrating = {n}\n");
+    let bones = |damage| body(damage, UnarmedKind::Physical);
+    assert_eq!(attacks(&density(1)), [bones(5)]);
+    assert_eq!(attacks(&density(4)), [bones(8)]);
+    let laced = limb("bone-lacing-titanium", &[]) + &limb("obvious-full-arm", &[]);
+    assert_eq!(attacks(&laced), [bones(8), physical("left arm", 3)]);
+}

@@ -257,6 +257,7 @@ pub(super) fn by_text(kind: BonusKind, by: i32) -> String {
         (BonusKind::Threshold, _) => "threshold",
         (BonusKind::Glitch, _) => "to the 1s for a glitch",
         (BonusKind::Limit, _) => "limit",
+        (BonusKind::Damage, _) => "DV",
         (BonusKind::Opposed, 1 | -1) => "die for the opponent",
         (BonusKind::Opposed, _) => "dice for the opponent",
     };

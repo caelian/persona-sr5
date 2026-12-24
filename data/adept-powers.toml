@@ -35,7 +35,7 @@ id = "critical-strike"
 cost = 0.5
 choice = "skill"
 skills = [{ skill = "unarmed-combat" }, { skill = "clubs" }, { skill = "blades" }, { skill = "astral-combat" }, { skill = "exotic-melee-weapon" }]
-unmodelled = true
+effects = [{ damage = { pool = { skill = "chosen" }, by = 1 } }]
 
 [[adept-power]]
 id = "danger-sense"
@@ -56,7 +56,7 @@ cost = 0.25
 choice = "skill"
 skills = [{ category = "combat" }]
 except = ["unarmed-combat"]
-unmodelled = true
+effects = [{ limit = { pool = { skill = "chosen" }, by = 1 } }]
 
 [[adept-power]]
 id = "improved-ability"
@@ -104,7 +104,7 @@ unmodelled = true
 [[adept-power]]
 id = "killing-hands"
 cost = 0.5
-unmodelled = true
+effects = [{ modify = { stat = "unarmed-either", by = 1 } }]
 
 [[adept-power]]
 id = "kinesics"
@@ -306,9 +306,12 @@ unmodelled = true
 
 [[adept-power]]
 id = "missile-mastery"
-# Missing: improvised thrown weapons and +1 DV (stage 9 weapons).
+# Missing: improvised thrown weapons (stage 9 weapons).
 cost = 1
-effects = [{ dice = { pool = { skill = "throwing-weapons" }, by = 1, when = "throwing-non-explosives" } }]
+effects = [
+    { dice = { pool = { skill = "throwing-weapons" }, by = 1, when = "throwing-non-explosives" } },
+    { damage = { pool = { skill = "throwing-weapons" }, by = 1, when = "throwing-non-explosives" } },
+]
 unmodelled = true
 
 [[adept-power]]
@@ -340,7 +343,7 @@ unmodelled = true
 id = "penetrating-strike"
 per-level = 0.25
 max-level = 4
-unmodelled = true
+effects = [{ modify = { stat = "unarmed-ap", by = { per-level = -1 } } }]
 
 [[adept-power]]
 id = "plague-cloud"

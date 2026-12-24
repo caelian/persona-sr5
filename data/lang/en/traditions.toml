@@ -97,6 +97,12 @@ source = { book = "sg-de", page = 53 }
 [druidic-fa]
 name = "Druidic (Updated)"
 source = { book = "fa", page = 65 }
+notes = [
+    "No Alchemy",
+    "May build a Sacred Circle: a lodge that can't be moved, for Force x 1,500 nuyen and twice the time, Force meters across",
+    "Within Magic x 10 km of it, lowers its Force by 1 once per Combat Turn for +2 dice on a skill test with Magic",
+    "The circle regains 1 Force a day, or all of it in a day for 500 nuyen per point",
+]
 
 [norse]
 name = "Norse"
@@ -105,94 +111,211 @@ source = { book = "fa", page = 68 }
 [black-magic-traditional]
 name = "Black Magic (Traditional)"
 source = { book = "fa", page = 61 }
+notes = [
+    "Health spells that help only on oneself, no health rituals and no health preparations",
+    "Each summoned spirit gets one of: the power Fear, the skill Flight at its Force, or Natural Weaponry (Strength + 2)",
+    "The Dark Ally is a boggle",
+]
 
 [buddhist-traditionalist]
 name = "Buddhist (Traditionalist)"
 source = { book = "fa", page = 62 }
+notes = [
+    "No Enchanting skills",
+    "No reagents and no fetishes",
+    "Each initiation takes an ordeal",
+]
 
 [christian-theurgy-traditional]
 name = "Christian Theurgy (Traditional)"
 source = { book = "fa", page = 64 }
+notes = [
+    "No Enchanting skills and no Binding",
+    "Summoning only with leave from above",
+    "No magic on Sundays",
+    "The metamagic Exorcism is free",
+]
 
 [christian-theurgy-vigilia]
 name = "Christian Theurgy (Vigilia Evangelica)"
 source = { book = "fa", page = 64 }
+notes = [
+    "The rules of traditional theurgists, but Enchanting is allowed: no Binding, summoning only with leave from above, no magic on Sundays, Exorcism is free",
+    "A vow of silence, writing is allowed",
+    "Sworn to secrecy about the vaults",
+    "Has the negative quality Pacifist (10 Karma) without its Karma",
+]
 
 [christian-theurgy-westphalian]
 name = "Christian Theurgy (Westphalian Theurgists)"
 source = { book = "fa", page = 64 }
+notes = [
+    "The rules of traditional theurgists: no Binding, summoning only with leave from above, no magic on Sundays, Exorcism is free",
+    "Of the Enchanting skills only Disenchanting",
+    "Learns only Combat and Health spells",
+]
 
 [druidic-traditionalist]
 name = "Druidic (Traditionalist)"
 source = { book = "fa", page = 66 }
+notes = [
+    "No Enchanting skills and no Binding",
+    "Harvests reagents with Arcana instead of Alchemy",
+    "Can't build lodges, only Sacred Circles",
+    "Drain of a ritual is 1 lower for each druid who takes part",
+    "The opposing Force of the ritual is 2 lower when calling the Wild Hunt",
+]
 
 [druidic-wild]
 name = "Druidic (Wild Druids)"
 source = { book = "fa", page = 67 }
+notes = [
+    "Harvests reagents with Arcana instead of Alchemy",
+    "The opposing Force of the ritual is 2 lower when calling the Green Man",
+]
 
 [druidic-english]
 name = "Druidic (English Druids)"
 source = { book = "fa", page = 67 }
+notes = [
+    "The opposing Force of the ritual is 2 lower when calling the Heart of the City",
+]
 
 [norse-godi]
 name = "Norse (Godi/Runemaster)"
 source = { book = "fa", page = 68 }
+notes = [
+    "No Conjuring skills",
+    "Attunes items as an adept does",
+    "The opposing Force of the ritual is 2 lower when imbuing or attuning items",
+]
 
 [norse-cunning-woman]
 name = "Norse (Cunning Woman)"
 source = { book = "fa", page = 68 }
+notes = [
+    "Counts as an aspected magician for Sorcery, with a leaning towards Health spells",
+]
 
 [norse-seidman]
 name = "Norse (Seidman)"
 source = { book = "fa", page = 68 }
+notes = [
+    "No Sorcery skills",
+]
 
 [norse-berserker]
 name = "Norse (Berserker)"
 source = { book = "fa", page = 68 }
+notes = [
+    "Adepts only",
+    "After taking Physical damage, or when someone in their care is badly hurt: Charisma + Willpower test, berserk for 3 Combat Turns, 1 less per hit; adds to the turns from a mentor spirit",
+    "The power Berserk gives no bonus meanwhile",
+]
 
 [islamic-alchemist]
 name = "Islamic (Alchemist)"
 source = { book = "fa", page = 70 }
+notes = [
+    "No Spellcasting and no Ritual Spellcasting",
+    "No Conjuring skills before initiate grade 5",
+    "The first metamagics are Fixation, Quickening and Advanced Alchemy, in this order",
+    "Enchanting tests: one die without a hit per initiate grade may be rolled again",
+]
 
 [islamic-quranic]
 name = "Islamic (Licit Qur'anic Mage)"
 source = { book = "fa", page = 70 }
+notes = [
+    "Casts only with fetishes that bear verses of the Qur'an",
+    "Rituals only with religious leave",
+    "No summoning before initiate grade 7, then only with religious leave",
+    "Centering at initiate grade 1, Structured Spellcasting at grade 2",
+]
 
 [islamic-djinn]
 name = "Islamic (Djinn)"
 source = { book = "fa", page = 72 }
+notes = [
+    "The spirits are djinn, in the order of the list: jinn, jann, shaitan, marid and ifrit",
+    "All are Restless and may have Innate Spell (Trid Phantasm)",
+    "A severe allergy to copper, iron, silver or gold gives a djinn one more optional power",
+    "The color of the skin shows the Force: Arcana + Logic [Mental] (2) test",
+    "Ifrit and shaitan may lie; Judge Intentions finds out",
+]
 
 [shamanic-traditionalist]
 name = "Shamanic (Traditionalist)"
 source = { book = "fa", page = 74 }
+notes = [
+    "Must have a mentor spirit",
+    "Summons only spirits native to the place, and binds none",
+    "Spirit Affinity is free at initiate grade 3",
+    "+2 dice to summon one spirit type of choice from initiate grade 5",
+]
 
 [shamanic-ancestor]
 name = "Shamanic (Ancestor Shamans)"
 source = { book = "fa", page = 74 }
+notes = [
+    "Can't bind spirits of man",
+    "From initiate grade 2, channels spirits of man as with the metamagic Channeling",
+]
 
 [cosmic]
 name = "Cosmic"
 source = { book = "fa", page = 76 }
+notes = [
+    "Only Sun, Moon or Star as a mentor spirit",
+    "At initiate grades 1, 3 and 5: +1 die on Spellcasting for one more of the tradition's preferred spells",
+]
 
 [draconic]
 name = "Draconic"
 source = { book = "fa", page = 78 }
+notes = [
+    "Drakes only",
+    "No mentor spirit",
+    "Joins no magical group, initiates alone and never benefits from others' help",
+    "Needs no lodge and no ritual materials",
+    "Any spirit that materializes, and each helps with any task and spell",
+    "Without a tutor the magic becomes hermetic until a new one is found",
+]
 
 [elder-god]
 name = "Elder God"
 source = { book = "fa", page = 79 }
+notes = [
+    "Must take Corruption at initiate grade 1",
+    "Taint comes on top of the metamagic at grade 3",
+]
 
 [green]
 name = "Green Magic"
 source = { book = "fa", page = 80 }
+notes = [
+    "No beast spirits and no spirits of man",
+    "Must take Cleansing at initiate grade 1",
+]
 
 [missionist]
 name = "Missionist"
 source = { book = "fa", page = 81 }
+notes = [
+    "Binds no spirits",
+    "Only Peacemaker or Holy Text as a mentor spirit",
+    "Must take Shielding at initiate grade 1 and Noble Sacrifice at grade 3",
+]
 
 [necro]
 name = "Necro Magic"
 source = { book = "fa", page = 83 }
+notes = [
+    "Summons only by the ritual Necro Summoning, so needs Ritual Spellcasting",
+    "Starts with one such ritual, each for one spirit type; one more for free at initiate grades 1, 2, 3 and 5",
+    "+2 dice on these rituals at grade 4",
+    "May take their reckless version as a metamagic from grade 6",
+]
 
 [olympianism]
 name = "Olympianism"
@@ -201,22 +324,48 @@ source = { book = "fa", page = 85 }
 [pariah]
 name = "Path of Pariah"
 source = { book = "fa", page = 86 }
+notes = [
+    "Uses only Counterspelling, Banishing and Disenchanting of all magical skill groups",
+    "No mentor spirit",
+    "Must take Shielding at initiate grade 1 and Reflecting at grade 2",
+    "+2 more dice on Disenchanting at grade 3, on Counterspelling at grade 4, on Banishing at grade 5",
+]
 
 [planar]
 name = "Planar Magic"
 source = { book = "fa", page = 88 }
+notes = [
+    "Has a planar entity as mentor spirit",
+    "Must know the ritual Spirit Pact before initiating, and make such a pact to reach grade 3",
+    "Each initiation after the first needs a journey to a new metaplane",
+    "From grade 4, each initiation may swap the spirit type of a spell category for one met on the metaplanes",
+]
 
 [red]
 name = "Red Magic"
 source = { book = "fa", page = 89 }
+notes = [
+    "No plant spirits",
+    "May learn the ritual Attune Animal as an adept does from initiate grade 2",
+    "The metamagic Totem Form comes with grade 4",
+]
 
 [romani]
 name = "Romani"
 source = { book = "fa", page = 91 }
+notes = [
+    "Never stays in one place for more than a week, and owns no home that can't move",
+    "No magic without a bath in the last 24 hours",
+    "No health spells, rituals or preparations",
+]
 
 [tarot]
 name = "Tarot"
 source = { book = "fa", page = 94 }
+notes = [
+    "The first metamagic must be Divination",
+    "From initiate grade 2, may take the metamagic Tarot Summoning up to five times: a suit each, the Major Arcana last",
+]
 
 [aboriginal]
 name = "Aboriginal"

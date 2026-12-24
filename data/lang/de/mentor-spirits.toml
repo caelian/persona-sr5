@@ -1,6 +1,9 @@
 [bear]
 name = "Bär"
 source = { book = "sr5-de", page = 320 }
+notes = [
+    "Als Berserker: greift den Verursacher ohne Rücksicht auf die eigene Sicherheit an, bis dieser ausgeschaltet ist",
+]
 
 [cat]
 name = "Katze"
@@ -29,6 +32,9 @@ source = { book = "sr5-de", page = 320 }
 [rat]
 name = "Ratte"
 source = { book = "sr5-de", page = 322 }
+notes = [
+    "Zauberer benutzen Reagenzien jeder Tradition ohne Wirkungsverlust",
+]
 
 [raven]
 name = "Rabe"
@@ -45,6 +51,9 @@ source = { book = "sr5-de", page = 323 }
 [shark]
 name = "Hai"
 source = { book = "sr5-de", page = 321 }
+notes = [
+    "Als Berserker: greift den Verursacher ohne Rücksicht auf die eigene Sicherheit an, und die Körper, wenn kein Ziel mehr übrig ist",
+]
 
 [snake]
 name = "Schlange"
@@ -69,10 +78,16 @@ source = { book = "sg-de", page = 231 }
 [chaos]
 name = "Chaos"
 source = { book = "sg-de", page = 231 }
+notes = [
+    "Kann verfängliche Geheimnisse nicht für sich behalten",
+]
 
 [oracle]
 name = "Orakel"
 source = { book = "sg-de", page = 234 }
+notes = [
+    "Muss mit Initiatengrad 1 Weissagung als erste Metamagie wählen",
+]
 
 [peacemaker]
 name = "Friedensstifter"
@@ -101,6 +116,11 @@ source = { book = "sg-de", page = 233 }
 [tatzelwurm]
 name = "Tatzelwurm"
 source = { book = "sg-de", page = 234 }
+notes = [
+    "Hat den Nachteil Kampfsüchtig ohne dessen Karma",
+    "In einer angespannten Lage: Probe auf Selbstbeherrschung (4), sonst folgt der Versuch, sie mit Gewalt zu lösen",
+    "Wenn ein Plan schiefgeht: Probe auf Logik + Intuition (4), sonst ist die erste Reaktion gewalttätig",
+]
 
 [wolpertinger]
 name = "Wolpertinger"
@@ -109,6 +129,10 @@ source = { book = "sg-de", page = 234 }
 [arcana]
 name = "Die Arkana"
 source = { book = "vk", page = 93 }
+notes = [
+    "Einmal am Tag dürfen bei einer Probe oder Entscheidung, die eine Tarotlesung leitet, alle Würfel ohne Erfolg neu geworfen werden",
+    "Muss mit Initiatengrad 1 Zentrierung oder Adeptenzentrierung als erste Metamagie wählen",
+]
 
 [dark-king]
 name = "Finsterer König"
@@ -117,6 +141,9 @@ source = { book = "vk", page = 94 }
 [death]
 name = "Tod"
 source = { book = "vk", page = 97 }
+notes = [
+    "Die App rechnet die 4 Stufen keiner Wissensfertigkeit zu, sondern nur als Würfel",
+]
 
 [dove]
 name = "Taube"
@@ -125,6 +152,9 @@ source = { book = "vk", page = 97 }
 [great-mother]
 name = "Große Mutter"
 source = { book = "vk", page = 94 }
+notes = [
+    "Hintergrundstrahlung durch Verschmutzung oder verzerrte Elemente zählt doppelt",
+]
 
 [green-man]
 name = "Der Grüne Mann"
@@ -133,6 +163,9 @@ source = { book = "vk", page = 94 }
 [holy-text]
 name = "Heilige Schrift"
 source = { book = "vk", page = 95 }
+notes = [
+    "Die App rechnet die 4 Stufen keiner Wissensfertigkeit zu, sondern nur als Würfel",
+]
 choices = { banishing = "Verbannen", health = "Heilzauber" }
 
 [moon]
@@ -147,6 +180,9 @@ choices = { air = "Luftgeister", plant = "Pflanzengeister" }
 [planar-entity]
 name = "Planare Wesenheit"
 source = { book = "vk", page = 97 }
+notes = [
+    "Der Spielleiter legt die Vorteile nach der Art der Wesenheit fest",
+]
 
 [rat-alt]
 name = "Ratte (Alternativ)"
@@ -163,14 +199,25 @@ source = { book = "vk", page = 96 }
 [sun]
 name = "Sonne"
 source = { book = "vk", page = 97 }
+notes = [
+    "Die kostenlose Temperaturresistenz schützt nur gegen Hitze",
+]
 
 [tohu-wa-bohu]
 name = "Tohuwabohu"
 source = { book = "vk", page = 98 }
+notes = [
+    "Zauberer haben den Vorteil Spürt meinen Zorn gratis: direkte Kampfzauber gegen ein einzelnes Ziel richten +2 Schaden an, bei +2 Entzug",
+    "Hat den Nachteil Getriebener ohne dessen Karma, für die Gelegenheit, etwas Bedeutendes zu zerstören: Probe auf Willenskraft + Logik (4), sonst wird dafür alles stehen und liegen gelassen; +1 Willenskraft währenddessen",
+    "Profitiert nie von Teamwork oder Führung",
+]
 
 [war]
 name = "Krieg"
 source = { book = "vk", page = 96 }
+notes = [
+    "Nach der Erschaffung kostet das Steigern einer Kampffertigkeit auf Stufe 3 oder höher 1 Karma weniger",
+]
 
 [wolf-alt]
 name = "Wolf (Alternativ)"
@@ -204,6 +251,9 @@ source = { book = "sota-adl", page = 122 }
 [seal]
 name = "Robbe"
 source = { book = "sota-adl", page = 122 }
+notes = [
+    "Jeder Patzer bei einer sozialen Probe ist ein Kritischer Patzer",
+]
 choices = { illusion = "Illusionszauber", water = "Wassergeister" }
 
 [pig]
@@ -227,6 +277,9 @@ choices = { man = "Geister des Menschen", water = "Wassergeister" }
 [boar]
 name = "Wildschwein"
 source = { book = "ck", page = 42 }
+notes = [
+    "Hat den Vorteil Vertrautes Terrain gratis, die Art bestimmt der Spieler",
+]
 
 [giraffe]
 name = "Giraffe"
@@ -239,10 +292,17 @@ source = { book = "ck", page = 42 }
 [whale]
 name = "Wal"
 source = { book = "ck", page = 43 }
+notes = [
+    "Muss jede Vereinbarung einhalten: eine gebrochene kostet einen Punkt Magie, außer es lag nicht in der eigenen Hand",
+]
 
 [horse]
 name = "Pferd"
 source = { book = "ck", page = 45 }
+notes = [
+    "Zauberer: Entzug durch Schnellbeschwören -1",
+    "Adepten dürfen die Critterkraft Bewegung als Metamagie lernen, nur für sich selbst, dreimal täglich",
+]
 
 [raccoon]
 name = "Waschbär"
@@ -263,6 +323,9 @@ source = { book = "hz", page = 131 }
 [adversary]
 name = "Der Widersacher"
 source = { book = "hz", page = 131 }
+notes = [
+    "Führung durch ein Teammitglied kostet Würfel oder Initiative, statt zu helfen",
+]
 
 [guanyin]
 name = "Guanyin"

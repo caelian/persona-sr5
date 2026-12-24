@@ -35,7 +35,7 @@ pub(super) fn overview(rules: &Rules, character: &Character, cx: &mut Context<Pe
         .v_flex()
         .gap_6()
         .children(magic_values(rules, character, cx))
-        .children(weapons(rules, character, cx))
+        .child(weapons(rules, character, cx))
         .children(quality_names(rules, character, cx));
     div()
         .v_flex()
@@ -283,15 +283,20 @@ fn magic_values(rules: &Rules, character: &Character, cx: &mut Context<Persona>)
     })
 }
 
-fn weapons(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Option<Div> {
+fn weapons(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
     let picks = character.gear.iter();
     let picks = picks.filter(|p| p.gear(rules).is_some_and(|g| !g.weapons.is_empty()));
     let picks: Vec<_> = picks.collect();
-    if picks.is_empty() {
-        return None;
-    }
+    let unarmed = ruled_row(cx).py_1().child(
+        div()
+            .v_flex()
+            .flex_1()
+            .min_w_0()
+            .child("Unarmed")
+            .child(value_lines(unarmed_texts(rules, character), cx)),
+    );
     let rows = picks.iter().take(ROWS).map(|pick| {
-        let ways = weapon_texts(rules, pick).into_iter();
+        let ways = weapon_texts(rules, character, pick).into_iter();
         ruled_row(cx).py_1().child(
             div()
                 .v_flex()
@@ -301,12 +306,12 @@ fn weapons(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> O
                 .children(ways.map(|lines| value_lines(lines, cx))),
         )
     });
-    let rows: Vec<_> = rows.collect();
+    let rows: Vec<_> = rows.chain([unarmed]).collect();
     let section = section("Weapons", shown_of(picks.len()), cx, |this| {
         this.tab = Tab::Gear;
         this.gear_area = GearArea::Weapons;
     });
-    Some(section.child(div().v_flex().children(rows)))
+    section.child(div().v_flex().children(rows))
 }
 
 fn quality_names(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Option<Div> {

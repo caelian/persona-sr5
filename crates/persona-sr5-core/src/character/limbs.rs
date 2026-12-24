@@ -12,7 +12,7 @@ type Spot = (LimbPlace, Option<Side>);
 
 impl GearPick {
     /// `None` for what is no limb, and while its side is missing.
-    fn spot(&self, rules: &Rules) -> Option<Spot> {
+    pub(super) fn spot(&self, rules: &Rules) -> Option<Spot> {
         let place = self.gear(rules)?.limb?.place;
         (self.side.is_some() == place.is_sided()).then_some((place, self.side))
     }
@@ -72,7 +72,7 @@ impl GearPick {
     }
 }
 
-fn spot_name((place, side): Spot) -> String {
+pub(super) fn spot_name((place, side): Spot) -> String {
     match side {
         Some(side) => format!("{} {}", side.name(), place.name()),
         None => place.name().to_owned(),

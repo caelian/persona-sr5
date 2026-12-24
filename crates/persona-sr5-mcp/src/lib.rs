@@ -65,7 +65,7 @@ got with every change. It is refused when the character has changed since: read 
 then, and see that it is still the one you mean.
 
 Entries marked `unmodelled` have effects that Persona does not work out yet: tell the \
-player.";
+player. The `notes` in an entry's texts are rules that no value shows.";
 
 const HEADLESS_END: &str = " Persona does not see changes another program makes to an open \
 file, and the app does not see yours.";

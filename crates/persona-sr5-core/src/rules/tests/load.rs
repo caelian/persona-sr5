@@ -572,3 +572,35 @@ fn drake_problems() {
         assert_error(files, file, Some("nah"), message);
     }
 }
+
+/// Whatever the app leaves out of these is told in words.
+#[test]
+fn what_magic_leaves_out_is_noted() {
+    let rules = Rules::from_files(data()).unwrap();
+    let traditions = rules
+        .traditions
+        .iter()
+        .map(|t| ("traditions", &t.id, t.unmodelled));
+    let mentors = rules.mentor_spirits.iter();
+    let mentors = mentors.map(|m| ("mentor-spirits", &m.id, m.unmodelled));
+    let powers = rules.adept_powers.iter();
+    let powers = powers.map(|p| ("adept-powers", &p.id, p.unmodelled));
+    for (category, id, unmodelled) in traditions.chain(mentors).chain(powers) {
+        let noted = !crate::names::notes(&rules, category, id).is_empty();
+        assert!(noted || !unmodelled, "{category} {id}");
+    }
+}
+
+/// Line by line, so that no rule is told in one language only.
+#[test]
+fn notes_match_in_every_language() {
+    let rules = Rules::from_files(data()).unwrap();
+    for (lang, texts) in &rules.texts {
+        for (category, entries) in &rules.texts["en"] {
+            for (id, en) in entries {
+                let count = texts[category].get(id).map(|t| t.notes.len());
+                assert_eq!(count, Some(en.notes.len()), "{lang}: {category} {id}");
+            }
+        }
+    }
+}

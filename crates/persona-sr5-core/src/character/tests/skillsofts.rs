@@ -267,3 +267,17 @@ fn knowledge_pools_use_the_attribute_of_the_kind() {
     // In the pools, so not listed as a situation too.
     assert_eq!(situational_of(&c, &rules), before);
 }
+
+#[test]
+fn skillwires_raise_no_accuracy_of_a_weapon() {
+    let rules = rules();
+    let softs = ["pistols", "throwing-weapons"].map(|skill| activesoft(skill, 2));
+    let c = wired(&rules, softs.into());
+    let accuracy = |id: &str| {
+        let gear = rules.gear.iter().find(|g| g.id == id).unwrap();
+        c.attack_bonus(&rules, id, &gear.weapons[0]).accuracy
+    };
+    assert_eq!(accuracy("ares-predator-v"), 0);
+    // Thrown by the Physical limit.
+    assert_eq!(accuracy("fragmentation-grenade"), 1);
+}

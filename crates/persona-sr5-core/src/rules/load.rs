@@ -499,8 +499,9 @@ impl Rules {
             for id in &item.replaces {
                 require(&index, "qualities", id, &mut problems);
             }
+            let ratings = item.ratings.map_or(0, |[_, top]| usize::from(top));
             for effects in [&item.effects, &item.wifi_effects] {
-                effect_problems(effects, false, 0, None, true, &index, &mut problems);
+                effect_problems(effects, false, ratings, None, true, &index, &mut problems);
             }
             for skill in item.weapons.iter().map(|w| &w.skill) {
                 require(&index, "skills", skill, &mut problems);
@@ -927,7 +928,7 @@ fn require(index: &Index, category: &str, id: &str, problems: &mut Vec<String>) 
     }
 }
 
-/// `ratings` is the entry's rating count, 0 when it has none.
+/// `ratings` is the entry's highest rating, 0 when it has none.
 fn effect_problems(
     effects: &[Effect],
     in_choose: bool,
@@ -943,7 +944,8 @@ fn effect_problems(
             Effect::Dice { pool, by, when } => (Some(by), pool.as_ref(), when.as_ref()),
             Effect::Threshold { pool, by, when }
             | Effect::Glitch { pool, by, when }
-            | Effect::Limit { pool, by, when } => (Some(by), Some(pool), when.as_ref()),
+            | Effect::Limit { pool, by, when }
+            | Effect::Damage { pool, by, when } => (Some(by), Some(pool), when.as_ref()),
             Effect::Opposed { pool, by } => (Some(by), Some(pool), None),
             Effect::Grant { .. }
             | Effect::Choose { .. }
@@ -1024,6 +1026,7 @@ fn effect_problems(
             | Effect::Threshold { .. }
             | Effect::Glitch { .. }
             | Effect::Limit { .. }
+            | Effect::Damage { .. }
             | Effect::Opposed { .. }
             | Effect::CyberwareEssence(_)
             | Effect::NoBioware

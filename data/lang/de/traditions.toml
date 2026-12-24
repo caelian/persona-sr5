@@ -93,6 +93,12 @@ source = { book = "sg-de", page = 53 }
 [druidic-fa]
 name = "Druidisch (Update)"
 source = { book = "vk", page = 64 }
+notes = [
+    "Keine Alchemie",
+    "Kann einen Heiligen Kreis bauen: ein magisches Refugium, das sich nicht bewegen lässt, für Kraftstufe x 1.500 Nuyen und die doppelte Zeit, mit Kraftstufe Metern Durchmesser",
+    "Senkt im Umkreis von Magie x 10 km einmal pro Kampfrunde dessen Kraftstufe um 1 für +2 Würfel auf eine Fertigkeitsprobe mit Magie",
+    "Der Kreis gewinnt 1 Kraftstufe pro Tag zurück, oder alle an einem Tag für 500 Nuyen pro Punkt",
+]
 
 [norse]
 name = "Nordisch"
@@ -101,94 +107,211 @@ source = { book = "vk", page = 71 }
 [black-magic-traditional]
 name = "Schwarze Magie (Traditionell)"
 source = { book = "vk", page = 73 }
+notes = [
+    "Nützliche Heilzauber nur auf sich selbst, keine Heilrituale und keine Heilerzeugnisse",
+    "Jeder herbeigerufene Geist erhält eins davon: die Kraft Grauen, die Fertigkeit Fliegen in Höhe der Kraftstufe oder eine Natürliche Waffe (Stärke + 2)",
+    "Der Unwillige Verbündete ist ein Zersetzer",
+]
 
 [buddhist-traditionalist]
 name = "Buddhistisch (Traditionell)"
 source = { book = "vk", page = 61 }
+notes = [
+    "Keine Fertigkeiten der Gruppe Verzaubern",
+    "Keine Reagenzien und keine Fetische",
+    "Jede Initiation braucht eine Prüfung",
+]
 
 [christian-theurgy-traditional]
 name = "Christliche Theurgie (Traditionell)"
 source = { book = "vk", page = 63 }
+notes = [
+    "Keine Fertigkeiten der Gruppe Verzaubern und kein Binden",
+    "Herbeirufen nur mit Erlaubnis von oben",
+    "Keine Magie an Sonntagen",
+    "Die Metamagie Exorzismus ist gratis",
+]
 
 [christian-theurgy-vigilia]
 name = "Christliche Theurgie (Vigilia Evangelica)"
 source = { book = "vk", page = 63 }
+notes = [
+    "Es gelten die Regeln traditioneller Theurgen, doch Verzaubern ist erlaubt: kein Binden, Herbeirufen nur mit Erlaubnis von oben, keine Magie an Sonntagen, Exorzismus ist gratis",
+    "Ein Schweigegelübde, Schreiben ist erlaubt",
+    "Zur Geheimhaltung über das Wissen der Archive verpflichtet",
+    "Hat den Nachteil Pazifist (10 Karma) ohne dessen Karma",
+]
 
 [christian-theurgy-westphalian]
 name = "Christliche Theurgie (Westphälische Theurgen)"
 source = { book = "vk", page = 63 }
+notes = [
+    "Es gelten die Regeln traditioneller Theurgen: kein Binden, Herbeirufen nur mit Erlaubnis von oben, keine Magie an Sonntagen, Exorzismus ist gratis",
+    "Aus der Gruppe Verzaubern nur Entzaubern",
+    "Lernt nur Kampf- und Heilzauber",
+]
 
 [druidic-traditionalist]
 name = "Druidisch (Traditionalisten)"
 source = { book = "vk", page = 65 }
+notes = [
+    "Keine Fertigkeiten der Gruppe Verzaubern und kein Binden",
+    "Erntet Reagenzien mit Arkana statt Alchemie",
+    "Kann keine magischen Refugien bauen, nur Heilige Kreise",
+    "Der Entzug eines Rituals ist für jeden teilnehmenden Druiden um 1 niedriger",
+    "Die Kraftstufe, die dem Ritual widersteht, ist um 2 niedriger, wenn die Wilde Jagd gerufen wird",
+]
 
 [druidic-wild]
 name = "Druidisch (Wilde Druiden)"
 source = { book = "vk", page = 65 }
+notes = [
+    "Erntet Reagenzien mit Arkana statt Alchemie",
+    "Die Kraftstufe, die dem Ritual widersteht, ist um 2 niedriger, wenn der Grüne Mann gerufen wird",
+]
 
 [druidic-english]
 name = "Druidisch (Englische Druiden)"
 source = { book = "vk", page = 65 }
+notes = [
+    "Die Kraftstufe, die dem Ritual widersteht, ist um 2 niedriger, wenn das Stadtherz gerufen wird",
+]
 
 [norse-godi]
 name = "Nordisch (Godi/Runenmeister)"
 source = { book = "vk", page = 71 }
+notes = [
+    "Keine Fertigkeiten der Gruppe Beschwören",
+    "Stimmt Gegenstände wie ein Adept ein",
+    "Die Kraftstufe, die dem Ritual widersteht, ist beim Erfüllen oder Einstimmen von Gegenständen um 2 niedriger",
+]
 
 [norse-cunning-woman]
 name = "Nordisch (Schlaue Frau)"
 source = { book = "vk", page = 71 }
+notes = [
+    "Gilt als Aspektzauberer für Hexerei mit einer Neigung zu Heilzaubern",
+]
 
 [norse-seidman]
 name = "Nordisch (Seidwerker)"
 source = { book = "vk", page = 71 }
+notes = [
+    "Keine Fertigkeiten der Gruppe Hexerei",
+]
 
 [norse-berserker]
 name = "Nordisch (Berserker)"
 source = { book = "vk", page = 71 }
+notes = [
+    "Nur für Adepten",
+    "Nach Körperlichem Schaden, oder wenn ein Schützling schwer verletzt wird: Probe auf Charisma + Willenskraft, Berserker für 3 Kampfrunden, 1 weniger pro Erfolg; zählt zu den Runden durch einen Schutzgeist hinzu",
+    "Die Kraft Berserker gibt währenddessen keinen Bonus",
+]
 
 [islamic-alchemist]
 name = "Islamisch (Alchemist)"
 source = { book = "vk", page = 67 }
+notes = [
+    "Keine Spruchzauberei und keine Ritualzauberei",
+    "Keine Fertigkeiten der Gruppe Beschwören vor Initiatengrad 5",
+    "Die ersten Metamagien sind Fixierung, Intensivierung und Fortgeschrittene Alchemie, in dieser Reihenfolge",
+    "Proben auf Verzaubern: pro Initiatengrad darf ein Würfel ohne Erfolg neu geworfen werden",
+]
 
 [islamic-quranic]
 name = "Islamisch (Erlaubte Koranmagie)"
 source = { book = "vk", page = 67 }
+notes = [
+    "Zaubert nur mit Fetischen, die Koranverse tragen",
+    "Rituale nur mit religiöser Erlaubnis",
+    "Kein Herbeirufen vor Initiatengrad 7, danach nur mit religiöser Erlaubnis",
+    "Zentrierung mit Initiatengrad 1, Strukturierte Spruchzauberei mit Grad 2",
+]
 
 [islamic-djinn]
 name = "Islamisch (Dschinn)"
 source = { book = "vk", page = 68 }
+notes = [
+    "Die Geister sind Dschinn: Jinn (Kampf), Jann (Wahrnehmung), Schaitan (Heilung), Marid (Illusion) und Ifrit (Manipulation)",
+    "Alle sind Rastlos und können Natürlicher Zauberspruch (Trideo-Trugbild) haben",
+    "Eine schwere Allergie gegen Kupfer, Eisen, Silber oder Gold gibt einem Dschinn eine weitere Zusätzliche Kraft",
+    "Die Hautfarbe zeigt die Kraftstufe: Probe auf Arkana + Logik [Geistig] (2)",
+    "Ifrit und Schaitan dürfen lügen; Menschenkenntnis deckt es auf",
+]
 
 [shamanic-traditionalist]
 name = "Schamanisch (Traditionalisten)"
 source = { book = "vk", page = 72 }
+notes = [
+    "Muss einen Schutzgeist haben",
+    "Ruft nur Geister herbei, die am Ort heimisch sind, und bindet keine",
+    "Freundliche Geister ist mit Initiatengrad 3 gratis",
+    "+2 Würfel auf das Herbeirufen einer Geisterart nach Wahl ab Initiatengrad 5",
+]
 
 [shamanic-ancestor]
 name = "Schamanisch (Ahnenschamanen)"
 source = { book = "vk", page = 72 }
+notes = [
+    "Kann Geister des Menschen nicht binden",
+    "Kanalisiert ab Initiatengrad 2 Geister des Menschen wie mit der Metamagie Kanalisierung",
+]
 
 [cosmic]
 name = "Kosmisch"
 source = { book = "vk", page = 80 }
+notes = [
+    "Nur Sonne, Mond oder Stern als Schutzgeist",
+    "Mit Initiatengrad 1, 3 und 5: +1 Würfel auf Spruchzauberei für je einen weiteren der bevorzugten Zauber der Tradition",
+]
 
 [draconic]
 name = "Drakonisch"
 source = { book = "vk", page = 77 }
+notes = [
+    "Nur für Drakes",
+    "Kein Schutzgeist",
+    "Tritt keiner magischen Gruppe bei, initiiert allein und profitiert nie von der Hilfe anderer",
+    "Braucht kein magisches Refugium und keine Ritualmaterialien",
+    "Jeder Geist, der sich materialisiert, und jeder hilft bei allen Aufgaben und Zaubern",
+    "Ohne Mentor wird die Magie hermetisch, bis ein neuer gefunden ist",
+]
 
 [elder-god]
 name = "Alte Götter"
 source = { book = "vk", page = 76 }
+notes = [
+    "Muss mit Initiatengrad 1 Korrumpierung wählen",
+    "Trübung kommt mit Grad 3 zur gewählten Metamagie hinzu",
+]
 
 [green]
 name = "Grüne Magie"
 source = { book = "vk", page = 78 }
+notes = [
+    "Keine Geister des Tieres und keine Geister des Menschen",
+    "Muss mit Initiatengrad 1 Reinigung wählen",
+]
 
 [missionist]
 name = "Missionisten"
 source = { book = "vk", page = 81 }
+notes = [
+    "Bindet keine Geister",
+    "Nur Friedensstifter oder Heilige Schrift als Schutzgeist",
+    "Muss mit Initiatengrad 1 Abschirmung und mit Grad 3 Edles Opfer wählen",
+]
 
 [necro]
 name = "Nekromagie"
 source = { book = "vk", page = 83 }
+notes = [
+    "Ruft Geister nur mit dem Ritual Dunkelbeschwörung herbei, braucht also Ritualzauberei",
+    "Beginnt mit einem solchen Ritual, jedes für eine Geisterart; je ein weiteres gratis mit Initiatengrad 1, 2, 3 und 5",
+    "+2 Würfel auf diese Rituale ab Grad 4",
+    "Kann ab Grad 6 die Metamagie Schnelle Dunkelbeschwörung wählen",
+]
 
 [olympianism]
 name = "Olympisch"
@@ -197,22 +320,48 @@ source = { book = "vk", page = 84 }
 [pariah]
 name = "Pfad des Parias"
 source = { book = "vk", page = 86 }
+notes = [
+    "Setzt aus allen magischen Fertigkeitsgruppen nur Antimagie, Verbannen und Entzaubern ein",
+    "Kein Schutzgeist",
+    "Muss mit Initiatengrad 1 Abschirmung und mit Grad 2 Spiegelung wählen",
+    "+2 weitere Würfel auf Entzaubern mit Grad 3, auf Antimagie mit Grad 4, auf Verbannen mit Grad 5",
+]
 
 [planar]
 name = "Planarmagie"
 source = { book = "vk", page = 87 }
+notes = [
+    "Hat eine Planare Wesenheit als Schutzgeist",
+    "Muss vor der Initiation das Ritual Geisterpakt beherrschen und für Grad 3 einen solchen Pakt schließen",
+    "Jede Initiation nach der ersten braucht eine Reise auf eine neue Metaebene",
+    "Ab Grad 4 darf jede Initiation die Geisterart einer Zauberkategorie gegen eine auf den Metaebenen getroffene tauschen",
+]
 
 [red]
 name = "Rote Magie"
 source = { book = "vk", page = 90 }
+notes = [
+    "Keine Pflanzengeister",
+    "Kann ab Initiatengrad 2 das Ritual [Tier] einstimmen wie ein Adept lernen",
+    "Die Metamagie Totemform kommt mit Grad 4",
+]
 
 [romani]
 name = "Roma"
 source = { book = "vk", page = 88 }
+notes = [
+    "Bleibt nie länger als eine Woche an einem Ort und besitzt keinen festen Wohnsitz, der sich nicht bewegen lässt",
+    "Keine Magie ohne ein Bad in den letzten 24 Stunden",
+    "Keine Zauber, Rituale oder Alchemischen Erzeugnisse der Kategorie Heilung",
+]
 
 [tarot]
 name = "Tarot"
 source = { book = "vk", page = 93 }
+notes = [
+    "Die erste Metamagie muss Weissagung sein",
+    "Kann ab Initiatengrad 2 die Metamagie Tarot-Rufen bis zu fünfmal wählen: je eine Farbe, zuletzt die Großen Arkana",
+]
 
 [aboriginal]
 name = "Aborigines"

@@ -1814,7 +1814,7 @@ id = "bone-lacing-plastic"
 category = "bodyware"
 essence = 50
 excludes = ["bone-lacing-aluminum", "bone-lacing-titanium"]
-effects = [{ dice = { pool = { test = "damage-resistance" }, by = 1, when = "resisting-physical-damage" } }, { modify = { stat = "armor", by = 1 } }]
+effects = [{ dice = { pool = { test = "damage-resistance" }, by = 1, when = "resisting-physical-damage" } }, { modify = { stat = "armor", by = 1 } }, { modify = { stat = "unarmed-damage", by = 1 } }, { modify = { stat = "unarmed-physical", by = 1 } }]
 conflicts = ["bone-density-augmentation"]
 cost = 8000
 avail = 8
@@ -1825,7 +1825,7 @@ id = "bone-lacing-aluminum"
 category = "bodyware"
 essence = 100
 excludes = ["bone-lacing-plastic", "bone-lacing-titanium"]
-effects = [{ dice = { pool = { test = "damage-resistance" }, by = 2, when = "resisting-physical-damage" } }, { modify = { stat = "armor", by = 2 } }]
+effects = [{ dice = { pool = { test = "damage-resistance" }, by = 2, when = "resisting-physical-damage" } }, { modify = { stat = "armor", by = 2 } }, { modify = { stat = "unarmed-damage", by = 2 } }, { modify = { stat = "unarmed-physical", by = 1 } }]
 conflicts = ["bone-density-augmentation"]
 cost = 18000
 avail = 12
@@ -1836,7 +1836,7 @@ id = "bone-lacing-titanium"
 category = "bodyware"
 essence = 150
 excludes = ["bone-lacing-plastic", "bone-lacing-aluminum"]
-effects = [{ dice = { pool = { test = "damage-resistance" }, by = 3, when = "resisting-physical-damage" } }, { modify = { stat = "armor", by = 3 } }]
+effects = [{ dice = { pool = { test = "damage-resistance" }, by = 3, when = "resisting-physical-damage" } }, { modify = { stat = "armor", by = 3 } }, { modify = { stat = "unarmed-damage", by = 3 } }, { modify = { stat = "unarmed-physical", by = 1 } }]
 conflicts = ["bone-density-augmentation"]
 cost = 30000
 avail = 16
@@ -2222,7 +2222,7 @@ id = "bone-density-augmentation"
 category = "bioware"
 essence = { per-rating = 30 }
 ratings = [1, 4]
-effects = [{ dice = { pool = { test = "damage-resistance" }, by = { per-level = 1 } } }]
+effects = [{ dice = { pool = { test = "damage-resistance" }, by = { per-level = 1 } } }, { modify = { stat = "unarmed-damage", by = [0, 1, 2, 3] } }, { modify = { stat = "unarmed-physical", by = 1 } }]
 conflicts = ["bone-lacing-aluminum", "bone-lacing-plastic", "bone-lacing-titanium"]
 cost = { per-rating = 5000 }
 avail = { per-rating = 4 }

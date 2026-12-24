@@ -1,6 +1,9 @@
 [bear]
 name = "Bear"
 source = { book = "sr5", page = 321 }
+notes = [
+    "While berserk: attacks whoever did it without regard for their own safety, until they are out of action",
+]
 
 [cat]
 name = "Cat"
@@ -29,6 +32,9 @@ source = { book = "sr5", page = 322 }
 [rat]
 name = "Rat"
 source = { book = "sr5", page = 323 }
+notes = [
+    "Magicians use reagents of any tradition at full strength",
+]
 
 [raven]
 name = "Raven"
@@ -45,6 +51,9 @@ source = { book = "sr5", page = 323 }
 [shark]
 name = "Shark"
 source = { book = "sr5", page = 323 }
+notes = [
+    "While berserk: attacks whoever did it without regard for their own safety, and the bodies when no target is left",
+]
 
 [snake]
 name = "Snake"
@@ -69,10 +78,16 @@ source = { book = "sg", page = 199 }
 [chaos]
 name = "Chaos"
 source = { book = "sg", page = 200 }
+notes = [
+    "Can't keep damaging secrets to themselves",
+]
 
 [oracle]
 name = "Oracle"
 source = { book = "sg", page = 200 }
+notes = [
+    "Must take Divination as the first metamagic at initiate grade 1",
+]
 
 [peacemaker]
 name = "Peacemaker"
@@ -101,6 +116,11 @@ source = { book = "sg-de", page = 233 }
 [tatzelwurm]
 name = "Tatzelwurm"
 source = { book = "sg-de", page = 234 }
+notes = [
+    "Has the negative quality Combat Junkie without its Karma",
+    "In a tense situation: Composure (4) test, or tries to solve it by violence",
+    "When a plan goes wrong: Logic + Intuition (4) test, or the first reaction is violent",
+]
 
 [wolpertinger]
 name = "Wolpertinger"
@@ -109,6 +129,10 @@ source = { book = "sg-de", page = 234 }
 [arcana]
 name = "The Arcana"
 source = { book = "fa", page = 95 }
+notes = [
+    "Once a day all dice without a hit may be rolled again, on a test or decision guided by a Tarot reading",
+    "Must take Centering or Adept Centering as the first metamagic at initiate grade 1",
+]
 
 [dark-king]
 name = "Dark King"
@@ -117,6 +141,9 @@ source = { book = "fa", page = 98 }
 [death]
 name = "Death"
 source = { book = "fa", page = 96 }
+notes = [
+    "The app adds the 4 ranks to no knowledge skill, only as dice",
+]
 
 [dove]
 name = "Dove"
@@ -125,6 +152,9 @@ source = { book = "fa", page = 94 }
 [great-mother]
 name = "Great Mother"
 source = { book = "fa", page = 99 }
+notes = [
+    "Background count from pollution or twisted elements counts double",
+]
 
 [green-man]
 name = "Green Man"
@@ -133,6 +163,9 @@ source = { book = "fa", page = 98 }
 [holy-text]
 name = "Holy Text"
 source = { book = "fa", page = 95 }
+notes = [
+    "The app adds the 4 ranks to no knowledge skill, only as dice",
+]
 choices = { banishing = "Banishing", health = "Health spells" }
 
 [moon]
@@ -147,6 +180,9 @@ choices = { air = "Air spirits", plant = "Plant spirits" }
 [planar-entity]
 name = "Planar Entity"
 source = { book = "fa", page = 95 }
+notes = [
+    "The gamemaster sets the advantages by the kind of entity",
+]
 
 [rat-alt]
 name = "Rat (alt)"
@@ -163,14 +199,25 @@ source = { book = "fa", page = 99 }
 [sun]
 name = "Sun"
 source = { book = "fa", page = 98 }
+notes = [
+    "The free Temperature Tolerance protects against heat only",
+]
 
 [tohu-wa-bohu]
 name = "Tohu Wa-Bohu"
 source = { book = "fa", page = 97 }
+notes = [
+    "Magicians have the quality Witness My Hate for free: direct Combat spells on a single target do +2 Damage Value, with +2 Drain",
+    "Has the negative quality Driven without its Karma, about a chance to destroy something that matters: Willpower + Logic (4) test, or drops everything for it; +1 Willpower while at it",
+    "Never benefits from teamwork or leadership",
+]
 
 [war]
 name = "War"
 source = { book = "fa", page = 97 }
+notes = [
+    "After creation, raising a combat skill to rank 3 or higher costs 1 Karma less",
+]
 
 [wolf-alt]
 name = "Wolf (alt)"
@@ -204,6 +251,9 @@ source = { book = "sota-adl", page = 122 }
 [seal]
 name = "Seal"
 source = { book = "sota-adl", page = 122 }
+notes = [
+    "Every glitch on a social test is a critical glitch",
+]
 choices = { illusion = "Illusion spells", water = "Water spirits" }
 
 [pig]
@@ -227,6 +277,9 @@ choices = { man = "Spirits of man", water = "Water spirits" }
 [boar]
 name = "Boar"
 source = { book = "hs", page = 41 }
+notes = [
+    "Has the quality Home Ground for free, its kind is the player's choice",
+]
 
 [giraffe]
 name = "Giraffe"
@@ -239,10 +292,17 @@ source = { book = "hs", page = 43 }
 [whale]
 name = "Whale"
 source = { book = "hs", page = 43 }
+notes = [
+    "Has to keep every agreement: a broken one costs a point of Magic, unless it was out of their hands",
+]
 
 [horse]
 name = "Horse"
 source = { book = "hs", page = 46 }
+notes = [
+    "Magicians: Drain of Reckless Summoning -1",
+    "Adepts may learn the critter power Movement as a metamagic, on themselves only, three times a day",
+]
 
 [raccoon]
 name = "Raccoon"
@@ -263,6 +323,9 @@ source = { book = "ht", page = 137 }
 [adversary]
 name = "Adversary"
 source = { book = "ht", page = 136 }
+notes = [
+    "A teammate's Leadership costs the follower dice or Initiative instead of helping",
+]
 
 [guanyin]
 name = "Guanyin"

@@ -21,6 +21,13 @@ pub fn choice_name(rules: &Rules, category: &str, id: &str, choice: &str) -> Str
     name.map_or(choice, |n| n).to_owned()
 }
 
+/// The entry's rules that no value shows, in English.
+pub fn notes<'a>(rules: &'a Rules, category: &str, id: &str) -> &'a [String] {
+    rules
+        .text("en", category, id)
+        .map_or(&[], |t| t.notes.as_slice())
+}
+
 pub fn counted(count: u16, noun: &str) -> String {
     format!("{count} {noun}{}", if count == 1 { "" } else { "s" })
 }

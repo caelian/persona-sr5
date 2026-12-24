@@ -342,7 +342,7 @@ fn rows(
     let limb = limb_row(rules, character, pick, &place, cx);
     rows.extend(limb.map(|r| r.pl(indent(depth))));
     // The list is wide enough for all values on one line.
-    let values = weapon_texts(rules, pick).into_iter();
+    let values = weapon_texts(rules, character, pick).into_iter();
     let below = values
         .map(|lines| note_row(lines.join(" · "), cx))
         .chain(effects_rows(rules, pick, cx))
@@ -707,8 +707,13 @@ fn grades(rules: &Rules, character: &Character, pick: &GearPick) -> Vec<(String,
 }
 
 /// The values of a weapon for the narrow details pane.
-fn weapon_rows(rules: &Rules, pick: &GearPick, cx: &App) -> impl Iterator<Item = Div> {
-    let texts = weapon_texts(rules, pick).into_iter();
+fn weapon_rows(
+    rules: &Rules,
+    character: &Character,
+    pick: &GearPick,
+    cx: &App,
+) -> impl Iterator<Item = Div> {
+    let texts = weapon_texts(rules, character, pick).into_iter();
     texts.map(|lines| ruled_row(cx).py_2().child(value_lines(lines, cx)))
 }
 
@@ -1003,7 +1008,7 @@ fn draft_details(
         body = body.child(line("Capacity needed".into(), needed, slots > room, cx));
     }
     body = body
-        .children(weapon_rows(rules, pick, cx))
+        .children(weapon_rows(rules, character, pick, cx))
         .children(effects_rows(rules, pick, cx))
         .children(included_rows(rules, pick, cx))
         .children(draft_choices(rules, character, host, gear, pick, text, cx))

@@ -692,6 +692,9 @@ pub struct Text {
     /// Choice id to display name; options, mentor spirits, gear and qualities only.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub choices: BTreeMap<String, String>,
+    /// Rules of the entry that no value shows, one per line.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub notes: Vec<String>,
 }
 
 impl Text {

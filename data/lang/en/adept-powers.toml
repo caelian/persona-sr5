@@ -1,18 +1,34 @@
 [adrenaline-boost]
 name = "Adrenaline Boost"
 source = { book = "sr5", page = 308 }
+notes = [
+    "Free Action: +2 to the Initiative Score per level for this Combat Turn",
+    "Drain: the level",
+]
 
 [astral-perception]
 name = "Astral Perception"
 source = { book = "sr5", page = 309 }
+notes = [
+    "Simple Action: perceive the astral plane",
+    "Needed to use Assensing",
+]
 
 [attribute-boost]
 name = "Attribute Boost (Attribute)"
 source = { book = "sr5", page = 309 }
+notes = [
+    "Simple Action: roll Magic + level, each hit adds 1 to the attribute's dice pools",
+    "Lasts 2 Combat Turns per hit; no change to limits, Initiative or condition monitor; +4 at most from all sources",
+    "Drain: the level",
+]
 
 [combat-sense]
 name = "Combat Sense"
 source = { book = "sr5", page = 309 }
+notes = [
+    "A Perception test before a possible surprise",
+]
 
 [critical-strike]
 name = "Critical Strike (Skill)"
@@ -29,6 +45,9 @@ source = { book = "sr5", page = 309 }
 [enhanced-accuracy]
 name = "Enhanced Accuracy (Skill)"
 source = { book = "sr5", page = 309 }
+notes = [
+    "The limit is the Accuracy of the weapon used with the skill",
+]
 
 [improved-ability]
 name = "Improved Ability (Skill)"
@@ -45,14 +64,25 @@ source = { book = "sr5", page = 309 }
 [improved-reflexes]
 name = "Improved Reflexes"
 source = { book = "sr5", page = 310 }
+notes = [
+    "Does not add up with implants that raise Initiative or Reaction",
+]
 
 [improved-sense]
 name = "Improved Sense"
 source = { book = "sr5", page = 310 }
+notes = [
+    "Any sense that cyberware or bioware can give, unless it adds dice or needs WiFi",
+    "Direction Sense: +2 dice on Navigation",
+    "Improved Tactile: +2 dice on Perception by touch",
+]
 
 [killing-hands]
 name = "Killing Hands"
 source = { book = "sr5", page = 310 }
+notes = [
+    "Unarmed attacks are magical: they get past Immunity to Normal Weapons, and with Astral Perception work in astral combat",
+]
 
 [kinesics]
 name = "Kinesics"
@@ -61,6 +91,10 @@ source = { book = "sr5", page = 310 }
 [light-body]
 name = "Light Body"
 source = { book = "sr5", page = 310 }
+notes = [
+    "Jumping distance goes by Agility + level",
+    "Falls count as one meter less per level",
+]
 
 [missile-parry]
 name = "Missile Parry"
@@ -69,6 +103,9 @@ source = { book = "sr5", page = 310 }
 [mystic-armor]
 name = "Mystic Armor"
 source = { book = "sr5", page = 310 }
+notes = [
+    "Also protects on the astral plane, and never encumbers",
+]
 
 [natural-immunity]
 name = "Natural Immunity"
@@ -85,6 +122,9 @@ source = { book = "sr5", page = 311 }
 [wall-running]
 name = "Wall Running"
 source = { book = "sr5", page = 311 }
+notes = [
+    "Simple Action: Running + Strength [Magic] test, runs up or along a wall one meter per hit",
+]
 
 [spell-resistance]
 name = "Spell Resistance"
@@ -93,10 +133,17 @@ source = { book = "sr5", page = 311 }
 [traceless-walk]
 name = "Traceless Walk"
 source = { book = "sr5", page = 311 }
+notes = [
+    "Leaves no visible tracks and sets off no pressure sensors in the ground",
+    "Others get -4 dice to hear the adept move and -2 dice to track them other than by sight",
+]
 
 [voice-control]
 name = "Voice Control"
 source = { book = "sr5", page = 311 }
+notes = [
+    "+1 per level to the Social limit while imitating a voice",
+]
 
 [analytics]
 name = "Analytics"
@@ -113,10 +160,20 @@ source = { book = "sg", page = 169 }
 [berserk]
 name = "Berserk"
 source = { book = "sg", page = 169 }
+notes = [
+    "Simple Action: +1 to all Physical and -1 to all Mental attributes (at least 1) for Magic x 2 Combat Turns",
+    "Willpower + Charisma (Magic / 2) test to end it early",
+    "Drain: Magic / 2, rounded up",
+]
 
 [berserkers-rage]
 name = "Berserker's Rage"
 source = { book = "sg", page = 169 }
+notes = [
+    "Complex Action: Berserk with +2 and -2 for Magic x 4 Combat Turns",
+    "Willpower + Charisma (9 - Magic, at least 3) test to end it early",
+    "Drain: Magic / 2, rounded up",
+]
 
 [blind-fighting]
 name = "Blind Fighting"
@@ -133,26 +190,50 @@ source = { book = "sg", page = 170 }
 [counterstrike]
 name = "Counterstrike"
 source = { book = "sg", page = 170 }
+notes = [
+    "Interrupt Action, -5 Initiative: after a successful Block the net hits are added to the next melee attack too",
+]
 
 [elemental-body]
 name = "Elemental Body"
 source = { book = "sg", page = 170 }
+notes = [
+    "Complex Action: an elemental field around the body, Damage Value (Magic x 2)P, AP -(Magic / 2)",
+    "Also hurts whoever hits the adept in melee",
+    "Lasts up to Magic Initiative Passes",
+    "Drain: Magic / 2 + the passes it was active",
+]
 
 [elemental-strike]
 name = "Elemental Strike"
 source = { book = "sg", page = 170 }
+notes = [
+    "Simple Action: unarmed attacks with Killing Hands get the element's effect for Magic Combat Turns",
+    "Not together with Penetrating Strike",
+]
 
 [elemental-weapon]
 name = "Elemental Weapon"
 source = { book = "sg", page = 170 }
+notes = [
+    "Needs a weapon focus",
+    "Simple Action: attacks with it get the element's effect for Magic Combat Turns",
+]
 
 [empathic-healing]
 name = "Empathic Healing"
 source = { book = "sg", page = 171 }
+notes = [
+    "Magic + Willpower test, less the Essence the patient has lost: each hit moves one box of Physical damage from the patient to the adept",
+    "Takes 2 Combat Turns per box",
+]
 
 [facial-sculpt]
 name = "Facial Sculpt"
 source = { book = "sg", page = 171 }
+notes = [
+    "Complex Action: lasts up to Magic hours",
+]
 
 [flexibility]
 name = "Flexibility"
@@ -161,94 +242,174 @@ source = { book = "sg", page = 171 }
 [freefall]
 name = "Freefall"
 source = { book = "sg", page = 171 }
+notes = [
+    "Falls 3 meters further per level without damage",
+    "Damage Value of a fall -3 per level",
+]
 
 [hang-time]
 name = "Hang Time"
 source = { book = "sg", page = 171 }
+notes = [
+    "Clings to a surface for 5 minutes per level",
+]
 
 [inertia-strike]
 name = "Inertia Strike"
 source = { book = "sg", page = 171 }
+notes = [
+    "Free Action: +Magic / 2 to Strength to find out if a melee hit knocks the target down",
+    "Counts as a Called Shot",
+]
 
 [kinesics-mastery]
 name = "Kinesics Mastery"
 source = { book = "sg", page = 172 }
+notes = [
+    "Two adepts with the power talk in detail without a word",
+]
 
 [linguistics]
 name = "Linguistics"
 source = { book = "sg", page = 172 }
+notes = [
+    "After 12 - Magic hours (at least 1) of hearing a language, a Logic + Intuition (1-3) test teaches it at rating 1",
+]
 
 [magic-sense]
 name = "Magic Sense"
 source = { book = "sg", page = 172 }
+notes = [
+    "Senses magic within Magic x 10 meters, like the spell Detect Magic",
+    "Perception + Magic [Mental] test, on the astral plane with Assensing",
+]
 
 [melanin-control]
 name = "Melanin Control"
 source = { book = "sg", page = 172 }
+notes = [
+    "Complex Action: changes the color of skin and hair for Magic hours",
+]
 
 [metabolic-control]
 name = "Metabolic Control"
 source = { book = "sg", page = 172 }
+notes = [
+    "In a trance each hour puts off the effects of missing sleep by 3 hours",
+    "Starts by itself in Damage Overflow, which then takes only one more box every Body hours",
+]
 
 [missile-mastery]
 name = "Missile Mastery"
 source = { book = "sg", page = 172 }
+notes = [
+    "Throws everyday items as weapons: Accuracy 3, Damage Value (STR), Physical or Stun",
+]
 
 [motion-sense]
 name = "Motion Sense"
 source = { book = "sg", page = 172 }
+notes = [
+    "Perception + Magic [Mental] (1-3 by size) test to sense what moves within Magic meters",
+]
 
 [nerve-strike]
 name = "Nerve Strike"
 source = { book = "sg", page = 173 }
+notes = [
+    "An unarmed attack can lower Agility or Reaction by 1 per net hit instead of doing damage; 1 per 2 net hits on critters",
+]
 
 [nimble-fingers]
 name = "Nimble Fingers"
 source = { book = "sg", page = 173 }
+notes = [
+    "Free Actions: Change Gun Mode, Insert or Remove Clip, Use Simple Device",
+]
 
 [pain-relief]
 name = "Pain Relief"
 source = { book = "sg", page = 173 }
+notes = [
+    "Magic + Agility test: each hit takes away one box of Stun damage for Magic hours",
+    "Takes 5 minutes per box",
+]
 
 [penetrating-strike]
 name = "Penetrating Strike"
 source = { book = "sg", page = 173 }
+notes = [
+    "Not together with Elemental Strike",
+]
 
 [plague-cloud]
 name = "Plague Cloud"
 source = { book = "sg", page = 173 }
+notes = [
+    "Toxic adepts only",
+    "Free Action: ranged attacks through the cloud, at the adept or by them, count as at least Moderate Fog or Smoke",
+    "Whoever hits the adept in melee has to resist pollution",
+]
 
 [rapid-draw]
 name = "Rapid Draw"
 source = { book = "sg", page = 173 }
+notes = [
+    "Free Action, with any weapon that is holstered or slung",
+]
 
 [riposte]
 name = "Riposte"
 source = { book = "sg", page = 174 }
+notes = [
+    "Interrupt Action, -5 Initiative: after a successful Parry the net hits are added to the next melee attack too",
+]
 
 [skate]
 name = "Skate"
 source = { book = "sg", page = 174 }
+notes = [
+    "Crosses up to Magic meters of water or thin ice",
+]
 
 [smashing-blow]
 name = "Smashing Blow"
 source = { book = "sg", page = 174 }
+notes = [
+    "Base Damage Value of unarmed attacks x 2 against barriers",
+]
 
 [spirit-claw]
 name = "Spirit Claw"
 source = { book = "sg", page = 174 }
+notes = [
+    "Free Action: +Magic / 2 to the Damage Value of unarmed attacks against spirits",
+    "For one strike or Magic / 2 Combat Turns",
+]
 
 [spirit-ram]
 name = "Spirit Ram"
 source = { book = "sg", page = 174 }
+notes = [
+    "Simple Action: charge attack on a spirit with Reach Magic / 2, Damage Value (Magic)P, AP -(Magic / 2)",
+    "Lasts for one attack, at most Magic / 2 Combat Turns",
+]
 
 [stillness]
 name = "Stillness"
 source = { book = "sg", page = 174 }
+notes = [
+    "Stays motionless for one hour per level",
+    "Meanwhile others get -1 die per level to notice the adept by hearing or thermographic vision",
+]
 
 [sustenance]
 name = "Sustenance"
 source = { book = "sg", page = 174 }
+notes = [
+    "One meal a day is enough",
+    "Hunger is checked every 7 days, thirst every 3",
+]
 
 [temperature-tolerance]
 name = "Temperature Tolerance"
@@ -257,42 +418,75 @@ source = { book = "sg", page = 175 }
 [three-dimensional-memory]
 name = "Three-Dimensional Memory"
 source = { book = "sg", page = 175 }
+notes = [
+    "Complex Action: remembers a place of up to Magic x Magic cubic meters, Magic places in all",
+    "Perception + Magic [Mental] (1-5 by age) test to recall a detail",
+]
 
 [toxic-strike]
 name = "Toxic Strike"
 source = { book = "sg", page = 176 }
+notes = [
+    "Toxic adepts only",
+    "Simple Action: unarmed attacks with Killing Hands get the element's effect for Magic Combat Turns",
+]
 
 [keratin-control]
 name = "Keratin Control"
 source = { book = "ssp", page = 24 }
+notes = [
+    "Hair, nails and horns grow or shrink within hours",
+    "Each hour saved costs one box of Stun damage that can't be resisted",
+]
 
 [living-focus]
 name = "Living Focus"
 source = { book = "ssp", page = 24 }
+notes = [
+    "Takes over a spell from its caster and sustains it, Force up to Magic",
+]
 
 [heightened-concentration]
 name = "Heightened Concentration"
 source = { book = "ssp", page = 23 }
+notes = [
+    "Complex Action: ignores one situational modifier of up to the level",
+]
 
 [mimic]
 name = "Mimic"
 source = { book = "sg-de", page = 201 }
+notes = [
+    "Copies prints of fingers and palms and retina patterns",
+]
 
 [light-touch]
 name = "Light Touch"
 source = { book = "sg-de", page = 203 }
+notes = [
+    "Others get -1 die per level on Perception to notice the adept's pickpocketing",
+]
 
 [demara]
 name = "Demara"
 source = { book = "ssp", page = 23 }
+notes = [
+    "After watching a skill for an hour, uses it at rating 1 for Magic hours without having learned it",
+]
 
 [eidetic-sense-memory]
 name = "Eidetic Sense Memory"
 source = { book = "ssp", page = 23 }
+notes = [
+    "Remembers all that the senses took in, and whole pages at a glance",
+]
 
 [enthralling-performance]
 name = "Enthralling Performance (Skill)"
 source = { book = "ssp", page = 23 }
+notes = [
+    "Skill + Magic test: each hit takes 1 die from the audience's Perception tests",
+]
 
 [indomitable-will]
 name = "Indomitable Will"
@@ -305,6 +499,9 @@ source = { book = "ssp", page = 23 }
 [iron-lungs]
 name = "Iron Lungs"
 source = { book = "ssp", page = 23 }
+notes = [
+    "Holds the breath 20 seconds longer per level, and 6 more seconds per level for each hit on Diving + Willpower",
+]
 
 [iron-will]
 name = "Iron Will"
@@ -313,10 +510,16 @@ source = { book = "ssp", page = 23 }
 [maintain-warmth]
 name = "Maintain Warmth"
 source = { book = "ssp", page = 24 }
+notes = [
+    "No weather modifiers on Survival tests",
+]
 
 [memory-displacement]
 name = "Memory Displacement"
 source = { book = "ssp", page = 24 }
+notes = [
+    "Complex Action: puts away chosen memories for a set time",
+]
 
 [piercing-senses]
 name = "Piercing Senses"
@@ -325,10 +528,16 @@ source = { book = "ssp", page = 24 }
 [power-swimming]
 name = "Power Swimming"
 source = { book = "ssp", page = 24 }
+notes = [
+    "Swimming rate x 2, and 2 meters more per hit on Swimming tests; 4 for elves and trolls",
+]
 
 [rooting]
 name = "Rooting"
 source = { book = "ssp", page = 24 }
+notes = [
+    "Simple Action: stays in place, +1 per level to the Physical limit against being knocked down",
+]
 
 [supernatural-toughness]
 name = "Supernatural Toughness"
@@ -337,31 +546,64 @@ source = { book = "ssp", page = 24 }
 [adept-spell]
 name = "Adept Spell"
 source = { book = "ht", page = 190 }
+notes = [
+    "Force up to Magic, needs Spellcasting",
+    "Drain is always Physical, resisted with Body + Willpower",
+]
 
 [adept-accident]
 name = "Adept Accident"
 source = { book = "ht", page = 190 }
+notes = [
+    "Simple Action within Magic minutes of touching the target: Magic + Willpower against Reaction + Intuition makes it glitch, 4 net hits critically",
+    "Drain: the hits",
+]
 
 [focused-archery]
 name = "Focused Archery"
 source = { book = "ht", page = 190 }
+notes = [
+    "+1 Strength per level for the rating of a bow only",
+    "Drain: level x 2 after more than one shot in a Combat Turn",
+]
 
 [kiai]
 name = "Kiai"
 source = { book = "ht", page = 190 }
+notes = [
+    "Magic + level against Logic + Willpower of all within Magic meters: -2 dice for as many Combat Turns as net hits",
+    "Whoever loses by more than their Willpower flees",
+    "Drain: the level",
+]
 
 [master-archer]
 name = "Master Archer"
 source = { book = "ht", page = 191 }
+notes = [
+    "Ignores 2 dice of the penalty for the archer's own movement",
+]
 
 [precision-throwing]
 name = "Precision Throwing"
 source = { book = "ht", page = 191 }
+notes = [
+    "+2 Strength per level for the range of thrown weapons",
+]
 
 [mystic-aptitude]
 name = "Mystic Aptitude"
 source = { book = "btb", page = 159 }
+notes = [
+    "Simple Action: Magic + level takes the place of a Physical attribute for Magic Combat Turns, also for limits, Initiative and damage based on it",
+    "Drain: level x 2",
+    "Once per 30, 15 or 1 minutes at level 1, 2 or 3",
+    "Not together with Attribute Boost",
+]
 
 [state-of-purity]
 name = "State of Purity"
 source = { book = "btb", page = 160 }
+notes = [
+    "Complex Action: unarmed attacks do Magic + Strength, Physical or Stun, AP -(Magic / 2, rounded up) for Magic Combat Turns",
+    "Drain: Magic / 2, rounded up, + the turns it was active",
+]

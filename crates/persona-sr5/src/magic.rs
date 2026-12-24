@@ -126,7 +126,9 @@ fn tradition_values(rules: &Rules, character: &Character, cx: &App) -> Option<Di
     let title = heading(format!("{name} tradition"), cx).text_base();
     let lines = tradition_lines(rules, tradition).into_iter();
     let lines = lines.map(|(label, value)| line(label.into(), value, false, cx));
-    Some(div().v_flex().child(title).children(lines))
+    let more = notes(rules, "traditions", &tradition.id);
+    let more = (!more.is_empty()).then(|| notes_block("Also", more, cx).pt_2());
+    Some(div().v_flex().child(title).children(lines).children(more))
 }
 
 /// The Drain attributes and the spirits of a tradition.
@@ -384,7 +386,7 @@ fn mentor(rules: &Rules, character: &Character, mut form: Div, cx: &mut Context<
     form
 }
 
-/// What the powers alone add, and which of them the app can't work out.
+/// What the powers alone add, and what else they do.
 fn power_bonuses(
     rules: &Rules,
     character: &Character,
@@ -407,21 +409,18 @@ fn power_bonuses(
     }
     always.sort();
     situational.sort();
-    let mut missing: Vec<_> = picks
-        .iter()
-        .filter(|p| {
-            let power = rules.adept_powers.iter().find(|a| a.id == p.id);
-            power.is_some_and(|a| a.unmodelled)
-        })
-        .map(|p| power_label(rules, p))
-        .collect();
-    missing.sort();
-    missing.dedup();
+    // By name; the levels a mentor gives are a pick of their own.
+    let noted = picks.iter().map(|p| {
+        let notes = notes(rules, "adept-powers", &p.id);
+        (power_label(rules, p), notes)
+    });
+    let mut noted: BTreeMap<_, _> = noted.collect();
+    noted.retain(|_, notes| !notes.is_empty());
     let outdone = picks
         .iter()
         .filter_map(|p| outdone_text(rules, character, p));
     let outdone: Vec<_> = outdone.collect();
-    if always.is_empty() && situational.is_empty() && missing.is_empty() && outdone.is_empty() {
+    if always.is_empty() && situational.is_empty() && noted.is_empty() && outdone.is_empty() {
         return None;
     }
     let block = div()
@@ -438,11 +437,8 @@ fn power_bonuses(
                 .map(|(label, value)| long_line(label, value, cx)),
         )
         .children(outdone.into_iter().map(|text| muted(text, cx).pt_2()));
-    Some(if missing.is_empty() {
-        block
-    } else {
-        block.child(muted(format!("Not calculated: {}", missing.join(", ")), cx).pt_2())
-    })
+    let noted = noted.into_iter();
+    Some(block.children(noted.map(|(power, notes)| notes_block(power, notes, cx).pt_2())))
 }
 
 /// "Improved Reflexes gives way to Wired reflexes, which is in use", for a power that would
@@ -466,7 +462,9 @@ pub(super) fn long_line(label: String, value: String, cx: &App) -> Div {
 pub(super) fn bonus_text(rules: &Rules, bonus: &SourceBonus) -> (String, String) {
     let by = match bonus.to {
         // There is no amount to it.
-        BonusTo::Stat(Stat::NoWoundModifiers) => String::new(),
+        BonusTo::Stat(Stat::NoWoundModifiers | Stat::UnarmedPhysical | Stat::UnarmedEither) => {
+            String::new()
+        }
         _ => by_text(bonus.kind, bonus.by),
     };
     // Conditions name their tests themselves.
@@ -481,6 +479,10 @@ pub(super) fn bonus_text(rules: &Rules, bonus: &SourceBonus) -> (String, String)
             Stat::WoundBoxesShared => "Ignored for wound modifiers, on either monitor".into(),
             Stat::FreeSpells => "Free spells".into(),
             Stat::NoWoundModifiers => "No wound modifiers".into(),
+            Stat::UnarmedAp => "Unarmed AP".into(),
+            Stat::UnarmedDamage => "Unarmed damage".into(),
+            Stat::UnarmedPhysical => "Unarmed attacks do Physical damage".into(),
+            Stat::UnarmedEither => "Unarmed attacks do Physical or Stun damage".into(),
             Stat::SpiritServices(_) => "Services of each spirit".into(),
             stat => format!("{stat:?}"),
         },
@@ -863,9 +865,13 @@ fn power_details(
         let outdone = outdone_text(rules, &after, &pick);
         body = body.children(outdone.map(|text| muted(text, cx).py_1()));
     }
-    if power.unmodelled {
-        body = body.child(muted("Not calculated by the app", cx).py_1());
-    }
+    body = body.children(notes_or_flag(
+        rules,
+        "adept-powers",
+        &power.id,
+        power.unmodelled,
+        cx,
+    ));
     if pick.mentor {
         body = body.child(line("Cost".into(), "free", false, cx));
     } else {

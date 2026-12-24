@@ -434,6 +434,8 @@ impl Gear {
                         | Stat::Armor
                         | Stat::WoundBoxesShared
                         | Stat::NoWoundModifiers
+                        | Stat::UnarmedDamage
+                        | Stat::UnarmedPhysical
                 );
                 return self.is_implant() && supported;
             }
