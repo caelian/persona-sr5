@@ -542,7 +542,7 @@ fn power_list(
     cx: &mut Context<Persona>,
 ) -> Div {
     let (spent, available) = character.power_points(rules);
-    let mut about = format!("{spent} of {available} Power Points");
+    let about = format!("{spent} of {available} Power Points");
     let discounts = picks.iter().filter(|p| p.way).count();
     let max_discounts = character.way_discount_max(rules);
     // Listed while set without a Way too, so the check's error can be cleared.
@@ -554,8 +554,9 @@ fn power_list(
         .child(cell(STEPPER).child("Level"))
         .child(cell(COST).child("Cost"));
     if discounted {
-        about += &format!(", {discounts} of {max_discounts} discounts");
-        header = header.child(cell(DISCOUNT).child("Discount"));
+        let title = format!("Discount {discounts}/{max_discounts}");
+        // Runs on above the Remove buttons, which have no title.
+        header = header.child(cell(DISCOUNT).whitespace_nowrap().child(title));
     }
     let mut rows = Vec::new();
     if !picks.is_empty() {
