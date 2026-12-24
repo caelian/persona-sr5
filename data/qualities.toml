@@ -30,8 +30,7 @@ effects = [{ modify = { stat = "armor", by = 1 } }]
 id = "ambidextrous"
 kind = "positive"
 karma = 4
-# No off-hand penalty.
-unmodelled = true
+effects = ["no-off-hand"]
 
 [[quality]]
 id = "analytical-mind"

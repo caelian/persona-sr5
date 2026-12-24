@@ -1,7 +1,7 @@
 use std::ops::RangeInclusive;
 
 use persona_sr5_core::character::{
-    Character, Creation, CreationMethod, GearPick, KnowledgeKind, MENTOR_SPIRIT, MentorSide,
+    Character, Creation, CreationMethod, GearPick, Grip, KnowledgeKind, MENTOR_SPIRIT, MentorSide,
     PowerPick, Priority, QualityPick, Side, SkillKey, is_way,
 };
 use persona_sr5_core::edit::{self, gear, qualities};
@@ -29,6 +29,10 @@ pub enum Edit {
     /// Keeps the ranks above the metatype's minimums, up to its maximums.
     SetMetatype {
         id: String,
+    },
+    /// The hand without a penalty on attacks.
+    SetMainHand {
+        side: Side,
     },
     /// Sum to Ten and point-buy need the book `rf`.
     SetMethod {
@@ -146,6 +150,12 @@ pub enum Edit {
         strength: Option<u8>,
         agility: Option<u8>,
         side: Option<Side>,
+    },
+    /// What a weapon is held in, or the arm an implanted one is in; usually the main hand, or
+    /// both for `two-handed` ones.
+    SetWeaponHand {
+        place: gear::Place,
+        hand: Grip,
     },
     /// Puts it on or takes it off, or switches an implant and what doesn't work beside it;
     /// starts or stops a skillsoft.
@@ -382,6 +392,16 @@ fn make(
                     gear::edit_at(c, place, |p| gear::customize_limb(p, attribute, value));
                 }
             }
+        }
+        Edit::SetMainHand { side } => c.main_hand = *side,
+        Edit::SetWeaponHand { place, hand } => {
+            let gear = gear_at(c, place)?.gear(rules);
+            let host = gear::pick_at(&c.gear, &place[..place.len() - 1]);
+            let host = host.and_then(|p| p.gear(rules));
+            if !gear.is_some_and(|g| g.grips(host).contains(hand)) {
+                return Err("the item can't be held like that".into());
+            }
+            gear::set_hand(rules, c, place, *hand);
         }
         Edit::SwitchGear { place, on } => {
             let pick = gear_at(c, place)?;

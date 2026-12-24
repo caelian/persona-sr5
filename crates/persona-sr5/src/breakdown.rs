@@ -162,6 +162,8 @@ fn base_part(part: BasePart, n: i32) -> String {
     match part {
         BasePart::Defaulting => format!("{n} untrained"),
         BasePart::Attribute(a) => format!("{a:?} {n}"),
+        BasePart::LimbAttribute(a, with) => format!("{a:?} {n} ({})", with.name()),
+        BasePart::OffHand => format!("{n} off hand"),
         BasePart::Skillsoft => format!("Skillsoft {n} (no Edge)"),
         BasePart::Essence(exact) if exact != Essence::points(n as u8) => {
             format!("Essence {n} (from {exact})")
@@ -267,6 +269,8 @@ pub(super) fn by_text(kind: BonusKind, by: i32) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use persona_sr5_core::character::Striking;
+    use persona_sr5_core::rules::LimbPlace;
 
     #[test]
     fn numbers_are_explained() {
@@ -349,6 +353,17 @@ mod tests {
         chipped.gear.clear();
         let expected = (5, "Semi-Automatics".to_owned(), dice("+2 dice"));
         assert_eq!(specialized(&chipped), expected);
+
+        let arm = Striking::Limb(LimbPlace::Arm, Some(Side::Left));
+        let off_hand = [
+            (BasePart::Rating, 3),
+            (BasePart::LimbAttribute(Attribute::Agility, arm), 5),
+            (BasePart::OffHand, -2),
+        ];
+        assert_eq!(
+            sum_text(&off_hand),
+            "Rating 3 + Agility 5 (left arm) - 2 off hand"
+        );
 
         let monitor = c.monitor(&rules, Attribute::Body);
         assert_eq!(base_text(&monitor.base), "8 + Body 3 / 2, rounded up");

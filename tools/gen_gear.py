@@ -838,7 +838,7 @@ HEAD = """# Gear (Core p.243-246, p.267, p.421-446, p.448-449, p.451-461 / GRW p
 # the same Rating in the other leg. `skillsofts`: what the implant does for skillsofts.
 # `weapons`: the ways to attack with it; `recoil` in them without and with the stock or tripod it
 # comes with. `mounts`: those of a weapon, or those an accessory can go on, using up one; what is built
-# in needs none. `aim`: added to the Accuracy, only the highest counts; `recoil`: the Recoil
+# in needs none. `two-handed`: a weapon held in both hands; absent = in one. `aim`: added to the Accuracy, only the highest counts; `recoil`: the Recoil
 # Compensation an accessory gives. `host-priced`: costs as much as what it goes into. `load`: what
 # ammunition does to the damage; `classes`: it is for weapons of one of them, named when bought."""
 write("data/gear.toml", "\n\n".join([HEAD] + [x[3] for x in G]) + "\n")

@@ -346,9 +346,18 @@ fn rows(
     let limb = limb_row(rules, character, pick, &place, cx);
     rows.extend(limb.map(|r| r.pl(indent(depth))));
     // The list is wide enough for all values on one line.
-    let values = weapon_texts(rules, character, pick).into_iter();
+    let host = pick_at(&character.gear, &place[..depth - 1]);
+    let values = weapon_texts(rules, character, pick, host).into_iter();
+    let values = values.enumerate().map(|(i, mut text)| {
+        text.lines = vec![text.lines.join(" · ")];
+        ruled_row(cx).py_2().child(attack_row(
+            rules,
+            format!("gear-{place:?}-attack-{i}"),
+            text,
+            cx,
+        ))
+    });
     let below = values
-        .map(|lines| note_row(lines.join(" · "), cx))
         .chain(effects_rows(rules, pick, cx))
         .chain(included_rows(rules, pick, cx));
     rows.extend(below.map(|r| r.pl(indent(depth))));
@@ -484,6 +493,16 @@ fn row(
             let button = format!("{id}-side");
             let title = pick.side.map_or("Choose…".into(), side_title);
             choices = choices.child(select(button, title, sides(), cx, set));
+        }
+        let grips = gear.grips(host.and_then(|h| h.gear(rules)));
+        if !grips.is_empty() {
+            let place = at();
+            let set = move |r: &Rules, c: &mut Character, hand| set_hand(r, c, &place, hand);
+            let hand = pick.hand.unwrap_or(character.usual_grip(gear));
+            let options = grips.iter().map(|g| (grip_title(*g).to_owned(), *g));
+            let button = format!("{id}-hand");
+            let title = grip_title(hand).to_owned();
+            choices = choices.child(select(button, title, options.collect(), cx, set));
         }
         if !gear.classes.is_empty() {
             let place = at();
@@ -675,7 +694,15 @@ fn quantity_range(quantity: u8) -> std::ops::RangeInclusive<u8> {
     max.saturating_sub(25).max(1)..=max
 }
 
-fn side_title(side: Side) -> String {
+fn grip_title(grip: Grip) -> &'static str {
+    match grip {
+        Grip::Left => "Left hand",
+        Grip::Right => "Right hand",
+        Grip::Both => "Both hands",
+    }
+}
+
+pub(super) fn side_title(side: Side) -> String {
     format!("{side:?}")
 }
 
@@ -684,7 +711,7 @@ fn classes(gear: &Gear) -> Vec<(String, GearCategory)> {
     classes.map(|c| (c.title().to_owned(), *c)).collect()
 }
 
-fn sides() -> Vec<(String, Side)> {
+pub(super) fn sides() -> Vec<(String, Side)> {
     Side::ALL.map(|side| (side_title(side), side)).to_vec()
 }
 
@@ -721,20 +748,37 @@ fn weapon_rows(
     rules: &Rules,
     character: &Character,
     pick: &GearPick,
+    host: Option<&GearPick>,
     cx: &App,
-) -> impl Iterator<Item = Div> {
-    let texts = weapon_texts(rules, character, pick).into_iter();
-    texts.map(|lines| ruled_row(cx).py_2().child(value_lines(lines, cx)))
+) -> Vec<Div> {
+    let texts = weapon_texts(rules, character, pick, host).into_iter();
+    let rows = texts.enumerate().map(|(i, text)| {
+        let row = attack_row(rules, format!("draft-attack-{i}"), text, cx);
+        ruled_row(cx).py_2().child(row)
+    });
+    rows.collect()
 }
 
-/// Lines of `weapon_texts`: they wrap between two values, never inside one.
-pub(super) fn value_lines(lines: Vec<String>, cx: &App) -> Div {
-    let lines = lines.into_iter().map(|line| {
+/// The lines, which wrap between two values and never inside one, beside the dice.
+pub(super) fn attack_row(rules: &Rules, id: String, text: AttackText, cx: &App) -> Div {
+    let dice = text.pool.map(|pool| {
+        let of = Breakdown::pool(rules, text.title, &pool);
+        let dice = div().h_flex().flex_none().gap_3();
+        dice.child(note("Dice".into(), cx)).child(of.button(id, cx))
+    });
+    let lines = text.lines.into_iter().map(|line| {
         let values = line.split_inclusive(" ·");
         let values = values.map(|v| note(v.trim_start().to_string(), cx));
         div().h_flex().flex_wrap().gap_x_1().children(values)
     });
-    div().v_flex().flex_1().min_w_0().children(lines)
+    let lines = div().v_flex().flex_1().min_w_0().children(lines);
+    div()
+        .h_flex()
+        .items_start()
+        .w_full()
+        .gap_4()
+        .child(lines)
+        .children(dice)
 }
 
 /// "+2 limit Noticing by sight": what the item does at its Rating, and what does not work
@@ -1024,7 +1068,7 @@ fn draft_details(
         body = body.child(line("Capacity needed".into(), needed, slots > room, cx));
     }
     body = body
-        .children(weapon_rows(rules, character, pick, cx))
+        .children(weapon_rows(rules, character, pick, host, cx))
         .children(effects_rows(rules, pick, cx))
         .children(included_rows(rules, pick, cx))
         .children(draft_choices(rules, character, place, gear, pick, text, cx))

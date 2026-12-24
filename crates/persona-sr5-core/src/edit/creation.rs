@@ -46,6 +46,7 @@ pub fn new_character(rules: &Rules, profile: Option<Profile>) -> Option<Characte
         contacts: Vec::new(),
         gear_karma: 0,
         gear: Vec::new(),
+        main_hand: Side::Right,
         qualities: Vec::new(),
         shifted: false,
     };

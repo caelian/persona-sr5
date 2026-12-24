@@ -36,6 +36,9 @@ pub struct Character {
     /// Bought with nuyen.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub gear: Vec<GearPick>,
+    /// Attacks with the other one alone are at a penalty.
+    #[serde(default = "right", skip_serializing_if = "is_right")]
+    pub main_hand: Side,
     /// Only set by [`Character::dracoform`]: the dracoform's effects apply.
     #[serde(skip)]
     pub shifted: bool,
@@ -442,6 +445,9 @@ pub struct GearPick {
     /// Which arm or leg a cyberlimb replaces.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub side: Option<Side>,
+    /// What a weapon is held in, or the arm an implanted one is in; absent = as usual.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hand: Option<Grip>,
     /// Of an implant and all its parts.
     #[serde(default, skip_serializing_if = "is_standard")]
     pub grade: Grade,
@@ -477,6 +483,36 @@ impl Side {
         match self {
             Side::Left => Side::Right,
             Side::Right => Side::Left,
+        }
+    }
+}
+
+fn right() -> Side {
+    Side::Right
+}
+
+fn is_right(side: &Side) -> bool {
+    *side == Side::Right
+}
+
+/// The hands that hold a weapon.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]
+#[serde(rename_all = "kebab-case")]
+pub enum Grip {
+    Left,
+    Right,
+    Both,
+}
+
+impl Grip {
+    pub const ALL: [Grip; 3] = [Self::Left, Self::Right, Self::Both];
+}
+
+impl From<Side> for Grip {
+    fn from(side: Side) -> Self {
+        match side {
+            Side::Left => Self::Left,
+            Side::Right => Self::Right,
         }
     }
 }

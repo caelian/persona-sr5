@@ -274,8 +274,9 @@ fn skillwires_raise_no_accuracy_of_a_weapon() {
     let softs = ["pistols", "throwing-weapons"].map(|skill| activesoft(skill, 2));
     let c = wired(&rules, softs.into());
     let accuracy = |id: &str| {
-        let gear = rules.gear.iter().find(|g| g.id == id).unwrap();
-        c.attack_bonus(&rules, id, &gear.weapons[0]).accuracy
+        let weapon = pick(id, 0, "");
+        let gear = weapon.gear(&rules).unwrap();
+        c.attack(&rules, &weapon, None, &gear.weapons[0]).accuracy
     };
     assert_eq!(accuracy("ares-predator-v"), 0);
     // Thrown by the Physical limit.

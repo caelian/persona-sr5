@@ -49,6 +49,8 @@ pub struct Gear {
     /// How it attacks, one entry for each way to use it.
     #[serde(default)]
     pub weapons: Vec<Weapon>,
+    /// A weapon held in both hands; absent = in one.
+    pub two_handed: Option<TwoHanded>,
     /// Of an accessory: added to the weapon's Accuracy. Only the highest counts.
     #[serde(default)]
     pub aim: u8,
@@ -129,6 +131,14 @@ pub struct Gear {
     /// Built in, but no item by itself: ids of gear features.
     #[serde(default)]
     pub features: Vec<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum TwoHanded {
+    Always,
+    /// Unless the player says otherwise.
+    Usually,
 }
 
 /// Something gear has built in; its wording is in the texts.

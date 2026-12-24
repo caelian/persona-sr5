@@ -12,6 +12,7 @@ mod limbs;
 mod model;
 mod pools;
 mod skillsofts;
+mod weapons;
 
 /// The pool's bonuses of the kind, as condition and amount.
 fn of(pool: &DicePool, kind: BonusKind) -> Vec<(Option<String>, i32)> {

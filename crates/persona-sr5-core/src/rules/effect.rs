@@ -64,6 +64,9 @@ pub enum Effect {
     CyberwareEssence(u8),
     /// The body rejects bioware, written `"no-bioware"` (Core p.83, GRW p.92).
     NoBioware,
+    /// Attacks with either hand are without penalty, written `"no-off-hand"` (Core p.71,
+    /// GRW p.83).
+    NoOffHand,
     /// Skills in the set without a rating can't be defaulted ("unaware", Core p.131,
     /// GRW p.131).
     Unaware(SkillSet),

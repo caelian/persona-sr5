@@ -23,7 +23,7 @@
 # the same Rating in the other leg. `skillsofts`: what the implant does for skillsofts.
 # `weapons`: the ways to attack with it; `recoil` in them without and with the stock or tripod it
 # comes with. `mounts`: those of a weapon, or those an accessory can go on, using up one; what is built
-# in needs none. `aim`: added to the Accuracy, only the highest counts; `recoil`: the Recoil
+# in needs none. `two-handed`: a weapon held in both hands; absent = in one. `aim`: added to the Accuracy, only the highest counts; `recoil`: the Recoil
 # Compensation an accessory gives. `host-priced`: costs as much as what it goes into. `load`: what
 # ammunition does to the damage; `classes`: it is for weapons of one of them, named when bought.
 
@@ -2429,6 +2429,7 @@ legality = "restricted"
 id = "combat-axe"
 category = "blades"
 weapons = [{ skill = "blades", accuracy = 4, damage = { value = 5, plus = "strength" }, ap = -4, reach = 2 }]
+two-handed = "always"
 cost = 4000
 avail = 12
 legality = "restricted"
@@ -2453,6 +2454,7 @@ legality = "restricted"
 id = "katana"
 category = "blades"
 weapons = [{ skill = "blades", accuracy = 7, damage = { value = 3, plus = "strength" }, ap = -3, reach = 1 }]
+two-handed = "always"
 cost = 1000
 avail = 9
 legality = "restricted"
@@ -2467,6 +2469,7 @@ cost = 10
 id = "pole-arm"
 category = "blades"
 weapons = [{ skill = "blades", accuracy = 5, damage = { value = 3, plus = "strength" }, ap = -2, reach = 3 }]
+two-handed = "usually"
 cost = 1000
 avail = 6
 legality = "restricted"
@@ -2512,6 +2515,7 @@ avail = 2
 id = "staff"
 category = "clubs"
 weapons = [{ skill = "clubs", accuracy = 6, damage = { value = 3, plus = "strength" }, reach = 2 }]
+two-handed = "usually"
 cost = 100
 avail = 3
 
@@ -2529,6 +2533,7 @@ legality = "restricted"
 id = "telescoping-staff"
 category = "clubs"
 weapons = [{ skill = "clubs", accuracy = 4, damage = { value = 2, plus = "strength" }, reach = 2 }]
+two-handed = "usually"
 wifi-features = ["wifi-quick-draw"]
 cost = 350
 avail = 4
@@ -2565,6 +2570,7 @@ id = "bow"
 category = "bows"
 ratings = [1, 10]
 weapons = [{ skill = "archery", accuracy = 6, damage = { value = 2, plus = "rating" }, ap-per-ratings = 4 }]
+two-handed = "usually"
 cost = { per-rating = 100 }
 avail = { per-rating = 1 }
 
@@ -2588,6 +2594,7 @@ legality = "restricted"
 id = "light-crossbow"
 category = "crossbows"
 weapons = [{ skill = "archery", accuracy = 7, damage = { value = 5 }, ap = -1, ammo = [{ rounds = 4, feed = "internal" }] }]
+two-handed = "usually"
 cost = 300
 avail = 2
 
@@ -2595,6 +2602,7 @@ avail = 2
 id = "medium-crossbow"
 category = "crossbows"
 weapons = [{ skill = "archery", accuracy = 6, damage = { value = 7 }, ap = -2, ammo = [{ rounds = 4, feed = "internal" }] }]
+two-handed = "usually"
 cost = 500
 avail = 4
 legality = "restricted"
@@ -2603,6 +2611,7 @@ legality = "restricted"
 id = "heavy-crossbow"
 category = "crossbows"
 weapons = [{ skill = "archery", accuracy = 5, damage = { value = 10 }, ap = -3, ammo = [{ rounds = 4, feed = "internal" }] }]
+two-handed = "usually"
 cost = 1000
 avail = 8
 legality = "restricted"
@@ -2954,6 +2963,7 @@ legality = "restricted"
 id = "ak-97"
 category = "assault-rifles"
 weapons = [{ skill = "automatics", accuracy = 5, damage = { value = 10 }, ap = -2, modes = ["semi-automatic", "burst-fire", "full-auto"], ammo = [{ rounds = 38, feed = "clip" }] }]
+two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 takes = ["weapon-accessory", "silencer", "gyro-mount", "shock-pad", "smartgun", "clip"]
 wifi-features = ["wifi-firearm"]
@@ -2965,6 +2975,7 @@ legality = "restricted"
 id = "ares-alpha"
 category = "assault-rifles"
 weapons = [{ skill = "automatics", accuracy = 5, damage = { value = 11 }, ap = -2, modes = ["semi-automatic", "burst-fire", "full-auto"], recoil = [2, 2], ammo = [{ rounds = 42, feed = "clip" }] }, { usage = "grenade-launcher", skill = "heavy-weapons", accuracy = 4, modes = ["single-shot"], ammo = [{ rounds = 6, feed = "clip" }] }]
+two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 capacity = 1
 takes = ["weapon-accessory", "silencer", "gyro-mount", "shock-pad", "airburst-link", "clip", "vision"]
@@ -2978,6 +2989,7 @@ legality = "forbidden"
 id = "colt-m23"
 category = "assault-rifles"
 weapons = [{ skill = "automatics", accuracy = 4, damage = { value = 9 }, ap = -2, modes = ["semi-automatic", "burst-fire", "full-auto"], ammo = [{ rounds = 40, feed = "clip" }] }]
+two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 takes = ["weapon-accessory", "silencer", "gyro-mount", "shock-pad", "smartgun", "clip"]
 wifi-features = ["wifi-firearm"]
@@ -2989,6 +3001,7 @@ legality = "restricted"
 id = "fn-har"
 category = "assault-rifles"
 weapons = [{ skill = "automatics", accuracy = 5, damage = { value = 10 }, ap = -2, modes = ["semi-automatic", "burst-fire", "full-auto"], recoil = [2, 2], ammo = [{ rounds = 35, feed = "clip" }] }]
+two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 takes = ["weapon-accessory", "silencer", "gyro-mount", "shock-pad", "smartgun", "clip"]
 includes = ["laser-sight", "gas-vent-system"]
@@ -3001,6 +3014,7 @@ legality = "restricted"
 id = "yamaha-raiden"
 category = "assault-rifles"
 weapons = [{ skill = "automatics", accuracy = 6, damage = { value = 11 }, ap = -2, modes = ["burst-fire", "full-auto"], recoil = [1, 1], ammo = [{ rounds = 60, feed = "clip" }] }]
+two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 capacity = 1
 takes = ["weapon-accessory", "gyro-mount", "shock-pad", "clip", "vision"]
@@ -3014,6 +3028,7 @@ legality = "forbidden"
 id = "ares-desert-strike"
 category = "sniper-rifles"
 weapons = [{ skill = "longarms", accuracy = 7, damage = { value = 13 }, ap = -4, modes = ["semi-automatic"], recoil = [0, 1], ammo = [{ rounds = 14, feed = "clip" }] }]
+two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 capacity = 3
 sensor-max = 2
@@ -3029,6 +3044,7 @@ legality = "forbidden"
 id = "cavalier-arms-crockett-ebr"
 category = "sniper-rifles"
 weapons = [{ skill = "longarms", accuracy = 6, damage = { value = 12 }, ap = -3, modes = ["semi-automatic", "burst-fire"], recoil = [0, 1], ammo = [{ rounds = 20, feed = "clip" }] }]
+two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 capacity = 3
 sensor-max = 2
@@ -3044,6 +3060,7 @@ legality = "forbidden"
 id = "ranger-arms-sm-5"
 category = "sniper-rifles"
 weapons = [{ skill = "longarms", accuracy = 8, damage = { value = 14 }, ap = -5, modes = ["semi-automatic"], recoil = [0, 1], ammo = [{ rounds = 15, feed = "clip" }] }]
+two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 capacity = 3
 sensor-max = 2
@@ -3059,6 +3076,7 @@ legality = "forbidden"
 id = "remington-950"
 category = "sniper-rifles"
 weapons = [{ skill = "longarms", accuracy = 7, damage = { value = 12 }, ap = -4, modes = ["single-shot"], ammo = [{ rounds = 5, feed = "internal" }] }]
+two-handed = "usually"
 mounts = ["top", "barrel"]
 capacity = 3
 sensor-max = 2
@@ -3073,6 +3091,7 @@ legality = "restricted"
 id = "ruger-101"
 category = "sniper-rifles"
 weapons = [{ skill = "longarms", accuracy = 6, damage = { value = 11 }, ap = -3, modes = ["semi-automatic"], recoil = [0, 1], ammo = [{ rounds = 8, feed = "internal" }] }]
+two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 capacity = 3
 sensor-max = 2
@@ -3088,6 +3107,7 @@ legality = "restricted"
 id = "defiance-t-250"
 category = "shotguns"
 weapons = [{ skill = "longarms", accuracy = 4, damage = { value = 10 }, ap = -1, modes = ["single-shot", "semi-automatic"], ammo = [{ rounds = 5, feed = "internal" }] }, { usage = "short-barreled", skill = "longarms", accuracy = 4, damage = { value = 9 }, ap = -1, modes = ["single-shot", "semi-automatic"], ammo = [{ rounds = 5, feed = "internal" }] }]
+two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 takes = ["weapon-accessory", "shock-pad", "smartgun"]
 wifi-features = ["wifi-firearm"]
@@ -3099,6 +3119,7 @@ legality = "restricted"
 id = "enfield-as-7"
 category = "shotguns"
 weapons = [{ skill = "longarms", accuracy = 4, damage = { value = 13 }, ap = -1, modes = ["semi-automatic", "burst-fire"], ammo = [{ rounds = 10, feed = "clip" }, { rounds = 24, feed = "drum" }] }]
+two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 takes = ["weapon-accessory", "shock-pad", "smartgun", "clip"]
 includes = ["laser-sight"]
@@ -3111,6 +3132,7 @@ legality = "forbidden"
 id = "pjss-model-55"
 category = "shotguns"
 weapons = [{ skill = "longarms", accuracy = 6, damage = { value = 11 }, ap = -1, modes = ["single-shot"], recoil = [0, 1], ammo = [{ rounds = 2, feed = "break-action" }] }]
+two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 takes = ["weapon-accessory", "smartgun"]
 includes = ["shock-pad"]
@@ -3158,6 +3180,7 @@ legality = "restricted"
 id = "parashield-dart-rifle"
 category = "special-weapons"
 weapons = [{ skill = "longarms", accuracy = 6, modes = ["semi-automatic"], ammo = [{ rounds = 6, feed = "internal" }] }]
+two-handed = "usually"
 mounts = ["top", "under"]
 capacity = 3
 sensor-max = 2
@@ -3172,6 +3195,7 @@ legality = "restricted"
 id = "ingram-valiant"
 category = "machine-guns"
 weapons = [{ skill = "heavy-weapons", accuracy = 5, damage = { value = 9 }, ap = -2, modes = ["burst-fire", "full-auto"], recoil = [2, 3], ammo = [{ rounds = 50, feed = "clip" }, { rounds = 100, feed = "belt" }] }]
+two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 takes = ["weapon-accessory", "silencer", "gyro-mount", "smartgun", "clip"]
 includes = ["laser-sight", "gas-vent-system", "shock-pad"]
@@ -3185,6 +3209,7 @@ legality = "forbidden"
 id = "stoner-ares-m202"
 category = "machine-guns"
 weapons = [{ skill = "heavy-weapons", accuracy = 5, damage = { value = 10 }, ap = -3, modes = ["full-auto"], ammo = [{ rounds = 50, feed = "clip" }, { rounds = 100, feed = "belt" }] }]
+two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 takes = ["weapon-accessory", "silencer", "gyro-mount", "shock-pad", "smartgun", "clip"]
 wifi-features = ["wifi-firearm"]
@@ -3196,6 +3221,7 @@ legality = "forbidden"
 id = "rpk-hmg"
 category = "machine-guns"
 weapons = [{ skill = "heavy-weapons", accuracy = 5, damage = { value = 12 }, ap = -4, modes = ["full-auto"], recoil = [0, 6], ammo = [{ rounds = 50, feed = "clip" }, { rounds = 100, feed = "belt" }] }]
+two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 takes = ["weapon-accessory", "silencer", "gyro-mount", "shock-pad", "smartgun", "clip"]
 features = ["detachable-tripod"]
@@ -3208,6 +3234,7 @@ legality = "forbidden"
 id = "ares-antioch-2"
 category = "cannons-and-launchers"
 weapons = [{ skill = "heavy-weapons", accuracy = 4, modes = ["single-shot"], ammo = [{ rounds = 8, feed = "internal" }] }]
+two-handed = "usually"
 mounts = ["top", "under"]
 capacity = 1
 takes = ["weapon-accessory", "gyro-mount", "shock-pad", "airburst-link", "vision"]
@@ -3221,6 +3248,7 @@ legality = "forbidden"
 id = "armtech-mgl-12"
 category = "cannons-and-launchers"
 weapons = [{ skill = "heavy-weapons", accuracy = 4, modes = ["semi-automatic"], ammo = [{ rounds = 12, feed = "clip" }] }]
+two-handed = "usually"
 mounts = ["top", "under"]
 takes = ["weapon-accessory", "gyro-mount", "shock-pad", "smartgun", "airburst-link", "clip"]
 wifi-features = ["wifi-firearm", "wifi-detonation"]
@@ -3232,6 +3260,7 @@ legality = "forbidden"
 id = "aztechnology-striker"
 category = "cannons-and-launchers"
 weapons = [{ skill = "heavy-weapons", accuracy = 5, modes = ["single-shot"], ammo = [{ rounds = 1, feed = "muzzle-loader" }] }]
+two-handed = "usually"
 mounts = ["top", "under"]
 takes = ["weapon-accessory", "gyro-mount", "shock-pad", "smartgun", "airburst-link"]
 wifi-features = ["wifi-firearm", "wifi-detonation"]
@@ -3243,6 +3272,7 @@ legality = "forbidden"
 id = "krime-cannon"
 category = "cannons-and-launchers"
 weapons = [{ skill = "heavy-weapons", accuracy = 4, damage = { value = 16 }, ap = -6, modes = ["semi-automatic"], ammo = [{ rounds = 6, feed = "internal" }] }]
+two-handed = "usually"
 mounts = ["top", "under"]
 takes = ["weapon-accessory", "gyro-mount", "shock-pad", "smartgun"]
 features = ["troll-modification"]
@@ -3255,6 +3285,7 @@ legality = "forbidden"
 id = "onotari-interceptor"
 category = "cannons-and-launchers"
 weapons = [{ skill = "heavy-weapons", accuracy = 4, modes = ["single-shot"], ammo = [{ rounds = 2, feed = "muzzle-loader" }] }]
+two-handed = "usually"
 mounts = ["top", "under"]
 capacity = 1
 takes = ["weapon-accessory", "gyro-mount", "shock-pad", "airburst-link", "vision"]
@@ -3268,6 +3299,7 @@ legality = "forbidden"
 id = "panther-xxl"
 category = "cannons-and-launchers"
 weapons = [{ skill = "heavy-weapons", accuracy = 5, damage = { value = 17 }, ap = -6, modes = ["single-shot"], ammo = [{ rounds = 15, feed = "clip" }] }]
+two-handed = "usually"
 mounts = ["top", "under"]
 capacity = 1
 takes = ["weapon-accessory", "gyro-mount", "shock-pad", "clip", "vision"]

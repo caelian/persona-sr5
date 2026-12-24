@@ -951,6 +951,7 @@ fn effect_problems(
             | Effect::Choose { .. }
             | Effect::CyberwareEssence(_)
             | Effect::NoBioware
+            | Effect::NoOffHand
             | Effect::Unaware(_)
             | Effect::ForbidSkills(_)
             | Effect::ForbidGroups(_)
@@ -1030,6 +1031,7 @@ fn effect_problems(
             | Effect::Opposed { .. }
             | Effect::CyberwareEssence(_)
             | Effect::NoBioware
+            | Effect::NoOffHand
             | Effect::Unaware(_)
             | Effect::ForbidSkills(_)
             | Effect::ForbidGroups(_)

@@ -38,7 +38,7 @@ pub use karma::*;
 pub use limbs::LIMB_ATTRIBUTE;
 pub use model::*;
 pub use pools::*;
-pub use weapons::{AttackBonus, Unarmed, UnarmedKind};
+pub use weapons::{AttackValues, Striking, Unarmed, UnarmedKind};
 
 use magic::*;
 pub use magic::{

@@ -62,7 +62,7 @@ def q(id, kind, cost, en, de, requires=None, extra=None, note=None):
 
 P, N = "positive", "negative"
 q("ambidextrous", P, "karma = 4", ("Ambidextrous", 71), ("Beidhändigkeit", 83),
-  note="No off-hand penalty.")
+  extra='effects = ["no-off-hand"]')
 q("analytical-mind", P, "karma = 5", ("Analytical Mind", 72), ("Analytischer Geist", 83),
   extra='effects = [{ dice = { pool = { attribute = "logic" }, by = 2, when = "analysing-clues" } }]')
 q("aptitude", P, "karma = 14", ("Aptitude", 72), ("Talentiert", 86),

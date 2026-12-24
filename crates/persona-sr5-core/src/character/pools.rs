@@ -125,6 +125,7 @@ impl Character {
                     | Effect::Opposed { .. }
                     | Effect::CyberwareEssence(_)
                     | Effect::NoBioware
+                    | Effect::NoOffHand
                     | Effect::Unaware(_)
                     | Effect::ForbidSkills(_)
                     | Effect::ForbidGroups(_)
@@ -530,7 +531,7 @@ impl Character {
         }
     }
 
-    fn part(&self, rules: &Rules, attribute: Attribute) -> (BasePart, i32) {
+    pub(super) fn part(&self, rules: &Rules, attribute: Attribute) -> (BasePart, i32) {
         let rating = self.attribute(rules, attribute);
         (BasePart::Attribute(attribute), rating.into())
     }
@@ -910,6 +911,10 @@ pub enum BasePart {
     /// Off the attribute without the skill.
     Defaulting,
     Attribute(Attribute),
+    /// Of the limbs used where one of them is cyber.
+    LimbAttribute(Attribute, Striking),
+    /// The penalty for it.
+    OffHand,
     Armor,
     WornArmor,
     /// Worn with the armor, as far as Strength lets them count.

@@ -30,12 +30,12 @@ use gpui_component::{
     tooltip::Tooltip,
 };
 use persona_sr5_core::character::{
-    ADEPT, AttackBonus, Base, BasePart, Bonus, BonusKind, BonusTo, Character, ComplexFormPick,
+    ADEPT, AttackValues, Base, BasePart, Bonus, BonusKind, BonusTo, Character, ComplexFormPick,
     Contact, Creation, CreationMethod, CreationReport, Derived, DicePool, ESSENCE_MAX, Essence,
-    Formula, GearPick, Initiative, KNOWLEDGE_POINTS, KnowledgeKind, KnowledgePick, LETTERS, Level,
-    MENTOR_SPIRIT, MYSTIC_ADEPT, Magic, MentorSide, NATURAL, PowerPick, Priorities, Priority,
-    Profile, QualityPick, RitualPick, RuleChoices, SPECIALIZATION_DICE, Scope, Side, SkillKey,
-    SkillPick, Source, SourceBonus, Value, is_mastery, is_way, mentor_offers_skill,
+    Formula, GearPick, Grip, Initiative, KNOWLEDGE_POINTS, KnowledgeKind, KnowledgePick, LETTERS,
+    Level, MENTOR_SPIRIT, MYSTIC_ADEPT, Magic, MentorSide, NATURAL, PowerPick, Priorities,
+    Priority, Profile, QualityPick, RitualPick, RuleChoices, SPECIALIZATION_DICE, Scope, Side,
+    SkillKey, SkillPick, Source, SourceBonus, Value, is_mastery, is_way, mentor_offers_skill,
     power_allows_skill, power_cost,
 };
 use persona_sr5_core::edit::*;

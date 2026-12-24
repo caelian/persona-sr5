@@ -1,7 +1,7 @@
 use std::ops::RangeInclusive;
 
 use super::*;
-use crate::character::{LIMB_ATTRIBUTE, Side};
+use crate::character::{Grip, LIMB_ATTRIBUTE, Side};
 
 /// A pick's place in the list, then for a part its place in that pick, and so on.
 pub type Place = Vec<usize>;
@@ -19,6 +19,7 @@ pub fn new_pick(gear: &Gear) -> GearPick {
         strength: None,
         agility: None,
         side: None,
+        hand: None,
         grade: Grade::Standard,
         stowed: false,
         offline: false,
@@ -93,6 +94,15 @@ pub fn set_side(rules: &Rules, c: &mut Character, i: usize, side: Side) {
         }
     }
     c.gear[i].side = Some(side);
+}
+
+/// Sets what the weapon is held in. The usual one is left out, so that it follows the main hand.
+pub fn set_hand(rules: &Rules, c: &mut Character, place: &Place, hand: Grip) {
+    let gear = pick_at(&c.gear, place).and_then(|p| p.gear(rules));
+    let usual = gear.map(|g| c.usual_grip(g));
+    edit_at(c, place, |p| {
+        p.hand = Some(hand).filter(|h| Some(*h) != usual)
+    });
 }
 
 /// The Capacity left for parts of the item at `place`: its own, or that of what it is in.

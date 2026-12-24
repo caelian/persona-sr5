@@ -284,26 +284,35 @@ fn magic_values(rules: &Rules, character: &Character, cx: &mut Context<Persona>)
 }
 
 fn weapons(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
-    let picks: Vec<_> = character.weapons(rules).map(|(p, _)| p).collect();
+    let picks: Vec<_> = character.weapons(rules).collect();
+    let ways = |id: String, texts: Vec<AttackText>, cx: &App| {
+        let rows = texts.into_iter().enumerate();
+        let rows = rows.map(|(i, text)| attack_row(rules, format!("overview-{id}-{i}"), text, cx));
+        rows.collect::<Vec<_>>()
+    };
     let unarmed = ruled_row(cx).py_1().child(
         div()
             .v_flex()
             .flex_1()
             .min_w_0()
             .child("Unarmed")
-            .child(value_lines(unarmed_texts(rules, character), cx)),
+            .children(ways("unarmed".into(), unarmed_texts(rules, character), cx)),
     );
-    let rows = picks.iter().take(ROWS).map(|pick| {
-        let ways = weapon_texts(rules, character, pick).into_iter();
-        ruled_row(cx).py_1().child(
-            div()
-                .v_flex()
-                .flex_1()
-                .min_w_0()
-                .child(gear_label(rules, pick))
-                .children(ways.map(|lines| value_lines(lines, cx))),
-        )
-    });
+    let rows = picks
+        .iter()
+        .take(ROWS)
+        .enumerate()
+        .map(|(i, (pick, _, host))| {
+            let texts = weapon_texts(rules, character, pick, *host);
+            ruled_row(cx).py_1().child(
+                div()
+                    .v_flex()
+                    .flex_1()
+                    .min_w_0()
+                    .child(gear_label(rules, pick))
+                    .children(ways(format!("weapon-{i}"), texts, cx)),
+            )
+        });
     let rows: Vec<_> = rows.chain([unarmed]).collect();
     let section = section("Weapons", shown_of(picks.len()), cx, |this| {
         this.tab = Tab::Gear;

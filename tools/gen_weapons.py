@@ -152,6 +152,12 @@ SHIELDS = {
     "riot-shield": attacks(attack("exotic-melee-weapon", 4, "9S(e)", -5)),
 }
 
+# The books call only the combat axe and the katana two-handed; for the others both hands are a
+# default the player can change (ruling, user 2026-12-24).
+ALWAYS_BOTH, USUALLY_BOTH = 'two-handed = "always"', 'two-handed = "usually"'
+MELEE_HANDS = {"combat-axe": [ALWAYS_BOTH], "katana": [ALWAYS_BOTH], "pole-arm": [USUALLY_BOTH],
+               "staff": [USUALLY_BOTH], "telescoping-staff": [USUALLY_BOTH]}
+
 TOP_BARREL, ALL_MOUNTS, TOP_UNDER = ("top", "barrel"), ("top", "barrel", "under"), ("top", "under")
 HEAVY = ("machine-guns", "cannons-and-launchers")
 # category: (skill, mounts, EN page, DE page).
@@ -273,14 +279,14 @@ def add(g, feature, needs_wifi):
          ["ten-charges"], ["recharging"]),
     ]:
         g(id, (en, 423), (de, 425), category, cost, avail, legality,
-          extra=[attacks(attack(skill, accuracy, dv, ap, reach))]
+          extra=[attacks(attack(skill, accuracy, dv, ap, reach))] + MELEE_HANDS.get(id, [])
           + ([feature(*built_in)] if built_in else []) + ([needs_wifi(*wifi)] if wifi else []))
 
     # Up to Rating 10; what an arrow does depends on the bow.
     TO_10 = "ratings = [1, 10]"
     DOSE = feature("rounds-dose")
     g("bow", ("Bow", 424), ("Bogen", 426), "bows", per(100), per(1),
-      extra=[TO_10, attacks(attack("archery", 6, "R+2P", more=["ap-per-ratings = 4"]))])
+      extra=[TO_10, attacks(attack("archery", 6, "R+2P", more=["ap-per-ratings = 4"])), USUALLY_BOTH])
     g("arrow", ("Arrow", 424), ("Pfeil", 426), "bows", per(2), per(1), extra=[TO_10])
     g("injection-arrow", ("Injection arrow", 424), ("Injektionspfeil", 426), "bows", per(20),
       "{ base = 2, per-rating = 1 }", R, extra=[TO_10, DOSE])
@@ -290,7 +296,7 @@ def add(g, feature, needs_wifi):
         ("Heavy", "Schwere", 5, "10P", -3, 8, R, 1000),
     ]:
         g(slug(en) + "-crossbow", (f"{en} crossbow", 424), (f"{de} Armbrust", 426), "crossbows", cost, avail, legality,
-          extra=[attacks(attack("archery", accuracy, dv, ap, ammo="4m"))])
+          extra=[attacks(attack("archery", accuracy, dv, ap, ammo="4m")), USUALLY_BOTH])
     g("bolt", ("Bolt", 424), ("Bolzen", 426), "crossbows", 5, 2)
     g("injection-bolt", ("Injection bolt", 424), ("Injektionsbolzen", 426), "crossbows", 50, 8, R, extra=[DOSE])
     for id, en, de in [("shuriken", "Shuriken", "Shuriken"), ("throwing-knife", "Throwing knife", "Wurfmesser")]:
@@ -320,6 +326,8 @@ def add(g, feature, needs_wifi):
         camera = [CAMERA[i] for i in includes if i in CAMERA]
         extra = [attacks(attack(SKILLS.get(id, skill), accuracy, dv, ap, modes=modes, rc=rc, ammo=ammo),
                          *([OTHER_WAYS[id]] if id in OTHER_WAYS else []))]
+        if category in ("assault-rifles", "sniper-rifles", "shotguns", *HEAVY) or id == "parashield-dart-rifle":
+            extra.append(USUALLY_BOTH)
         if mounts:
             extra.append(listing("mounts", mounts))
         for capacity, kinds in camera:

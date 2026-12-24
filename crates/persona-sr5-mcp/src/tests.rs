@@ -269,6 +269,10 @@ fn edits_out_of_range_are_refused() {
             { "edit": "buy-gear", "pick": { "id": "datajack" } },
             { "edit": "switch-wifi", "place": [0], "on": false },
         ]),
+        json!([
+            { "edit": "buy-gear", "pick": { "id": "katana" } },
+            { "edit": "set-weapon-hand", "place": [0], "hand": "left" },
+        ]),
     ] {
         let bad = if bad.is_array() { bad } else { json!([bad]) };
         let result = edit(&server, bad.clone(), false);
@@ -313,6 +317,34 @@ fn skillsofts_run_on_a_skilljack() {
     // No room without WiFi.
     let start = json!([{ "edit": "switch-gear", "place": [4], "on": true }]);
     assert!(edit(&server, start, false).is_err());
+}
+
+#[test]
+fn weapons_are_held_in_a_hand() {
+    let server = started();
+    let edits = json!([
+        { "edit": "buy-gear", "pick": { "id": "sword" } },
+        { "edit": "set-weapon-hand", "place": [0], "hand": "left" },
+    ]);
+    edit(&server, edits, false).unwrap();
+    let dice = || {
+        let read = server.desk().read(None).unwrap();
+        ["weapons", "unarmed"].map(|key| read["values"][key][0]["dice"].as_i64().unwrap())
+    };
+    // Agility 1 untrained, never below 0.
+    assert_eq!(dice(), [0, 0]);
+    let learn = json!([
+        { "edit": "set-skill", "id": "blades", "rating": 3 },
+        { "edit": "set-skill", "id": "unarmed-combat", "rating": 3 },
+    ]);
+    edit(&server, learn, false).unwrap();
+    assert_eq!(dice(), [2, 4]);
+    // The usual hand is no choice, so the sword follows the main hand from then on.
+    let main = json!([{ "edit": "set-main-hand", "side": "left" },
+        { "edit": "set-weapon-hand", "place": [0], "hand": "left" }]);
+    edit(&server, main, false).unwrap();
+    assert_eq!(dice(), [4, 4]);
+    assert_eq!(only(&server.desk()).gear[0].hand, None);
 }
 
 #[test]

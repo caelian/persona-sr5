@@ -42,6 +42,14 @@ pub(super) fn creation(
     if let Some(menu) = dracomorphosis_chooser(rules, character, cx) {
         basics = basics.child(field("Drake", narrow(menu), cx));
     }
+    let hand = select(
+        "main-hand",
+        side_title(character.main_hand),
+        sides(),
+        cx,
+        |_, c, side| c.main_hand = side,
+    );
+    basics = basics.child(field("Main hand", narrow(hand), cx));
     basics = basics.child(field("Creation method", narrow(method), cx));
     // Point-buy has neither play levels nor priorities.
     if let Some(priorities) = priorities {

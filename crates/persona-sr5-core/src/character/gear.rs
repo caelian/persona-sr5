@@ -9,8 +9,8 @@ pub struct Availability {
     pub legality: Option<Legality>,
 }
 
-/// Worn gear and what it is part of.
-type Worn<'a> = (&'a GearPick, Option<&'a GearPick>);
+/// An item and what it is part of.
+pub(super) type Hosted<'a> = (&'a GearPick, Option<&'a GearPick>);
 
 impl GearPick {
     pub fn gear<'a>(&self, rules: &'a Rules) -> Option<&'a Gear> {
@@ -144,7 +144,7 @@ impl GearPick {
 
     /// The pick and its parts, at every depth, without what is taken off and sensors,
     /// which see and hear for themselves; each with what it is part of.
-    fn worn<'a>(&'a self, rules: &Rules, host: Option<&'a GearPick>) -> Vec<Worn<'a>> {
+    fn worn<'a>(&'a self, rules: &Rules, host: Option<&'a GearPick>) -> Vec<Hosted<'a>> {
         if self.stowed || self.gear(rules).is_some_and(Gear::is_sensor) {
             return Vec::new();
         }
@@ -154,8 +154,13 @@ impl GearPick {
 
     /// The pick and its parts, at every depth.
     pub fn all(&self) -> Vec<&GearPick> {
-        let parts = self.with.iter().flat_map(GearPick::all);
-        std::iter::once(self).chain(parts).collect()
+        self.hosted(None).into_iter().map(|(p, _)| p).collect()
+    }
+
+    /// The same, each with what it is part of.
+    pub(super) fn hosted<'a>(&'a self, host: Option<&'a GearPick>) -> Vec<Hosted<'a>> {
+        let parts = self.with.iter().flat_map(|p| p.hosted(Some(self)));
+        std::iter::once((self, host)).chain(parts).collect()
     }
 
     /// Malformed picks in it; `host` is what it is part of.
@@ -223,6 +228,9 @@ impl GearPick {
             }
         }
         problems.extend(self.limb_problems(gear));
+        if self.hand.is_some_and(|h| !gear.grips(host).contains(&h)) {
+            problems.push("is not held like that".to_owned());
+        }
         for (i, part) in self.with.iter().enumerate() {
             let twice = part.quantity > 1 || self.with[..i].iter().any(|p| p.id == part.id);
             if twice && part.gear(rules).is_some_and(Gear::goes_in_once) {
@@ -320,7 +328,7 @@ impl Character {
     /// The gear that counts as worn, parts included: of several layers of armor only
     /// the best one does.
     // shortcut: a dracoform wears nothing, add armor tailored for it (+10% cost, HS p.166) once asked for.
-    pub(super) fn worn_gear(&self, rules: &Rules) -> Vec<Worn<'_>> {
+    pub(super) fn worn_gear(&self, rules: &Rules) -> Vec<Hosted<'_>> {
         if self.shifted {
             return Vec::new();
         }
