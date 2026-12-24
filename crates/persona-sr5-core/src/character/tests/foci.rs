@@ -209,3 +209,183 @@ fn creation_limits_bonded_foci() {
     c.gear.iter_mut().for_each(|p| p.bonded = false);
     assert!(errors(&c).is_empty());
 }
+
+/// A qi focus at the Force for its power.
+fn qi(rules: &Rules, power: &str) -> GearPick {
+    let gear = rules.gear.iter().find(|g| g.id == "qi-focus").unwrap();
+    let mut pick = crate::edit::gear::new_pick(gear);
+    pick.bonded = true;
+    crate::edit::gear::set_power(rules, &mut pick, toml::from_str(power).unwrap());
+    pick
+}
+
+const BLADES: &str = "id = \"improved-ability\"\nskill = \"blades\"\nlevel = ";
+
+#[test]
+fn a_qi_focus_has_the_force_for_its_power() {
+    let rules = rules();
+    let force = |power: &str| qi(&rules, power).rating.unwrap();
+    assert_eq!(force(&format!("{BLADES}1")), 2);
+    assert_eq!(force("id = \"improved-reflexes\"\nlevel = 1"), 6);
+    assert_eq!(force("id = \"killing-hands\""), 2);
+    // Every power has a whole Force.
+    for power in &rules.adept_powers {
+        for level in 1..=power.level_cap().unwrap_or(1) {
+            let force = power.cost_at(Some(level)).unwrap() * 4.0;
+            assert!(force >= 1.0 && force.fract() == 0.0, "{}", power.id);
+        }
+    }
+
+    let problems = |pick: GearPick| {
+        let mut c = awakened("adept", "");
+        c.gear = vec![pick];
+        c.check(&rules)
+    };
+    assert!(problems(qi(&rules, &format!("{BLADES}1"))).is_empty());
+    let changed = |change: fn(&mut GearPick)| {
+        let mut pick = qi(&rules, &format!("{BLADES}1"));
+        change(&mut pick);
+        problems(pick)
+    };
+    assert_eq!(changed(|p| p.rating = Some(1)).len(), 1);
+    assert!(changed(|p| p.power = None)[0].ends_with("needs a power"));
+    assert!(changed(|p| p.power.as_mut().unwrap().way = true)[0].contains("costs no Power Points"));
+    assert!(changed(|p| p.power.as_mut().unwrap().skill = None)[0].contains("needs a `skill`"));
+    assert!(changed(|p| p.id = "power-focus".into())[0].ends_with("takes no power"));
+}
+
+#[test]
+fn a_qi_focus_raises_the_power_up_to_its_maximum() {
+    let rules = rules();
+    let own = format!("[[magic.power]]\n{BLADES}1\n");
+    let mut c = awakened("adept", &own);
+    let blades = |c: &Character| total(c.dice_pool(&rules, "blades", None));
+    let warnings = |c: &Character| {
+        let warnings = c.creation_report(&rules).warnings.into_iter();
+        warnings.filter(|w| w.contains("qi-focus")).count()
+    };
+    assert_eq!(blades(&c), 7);
+    c.gear = vec![qi(&rules, &format!("{BLADES}1"))];
+    assert_eq!((blades(&c), warnings(&c)), (8, 0));
+    // At most half the rating of 3, rounded up.
+    c.gear = vec![qi(&rules, &format!("{BLADES}3"))];
+    assert_eq!((blades(&c), warnings(&c)), (8, 1));
+    // The levels of its own cost the same as before.
+    assert_eq!(c.power_points(&rules).0, 0.5);
+    c.gear[0].stowed = true;
+    assert_eq!((blades(&c), warnings(&c)), (7, 0));
+    c.gear[0].stowed = false;
+    c.gear[0].bonded = false;
+    assert_eq!(blades(&c), 7);
+
+    // A power without levels is no better twice.
+    let accuracy = "id = \"enhanced-accuracy\"\nskill = \"blades\"";
+    c.gear = vec![qi(&rules, accuracy), qi(&rules, accuracy)];
+    assert_eq!(c.active_powers(&rules).len(), 2);
+    assert_eq!(warnings(&c), 1);
+
+    // It adds to the best other focus, as it isn't its Force that helps.
+    c.gear = vec![qi(&rules, &format!("{BLADES}1"))];
+    let katana = Character::from_toml(&format!("{}{}", c.to_toml().unwrap(), weapon_focus(2, 1)));
+    let c = katana.unwrap();
+    let (pick, gear, host) = c.weapons(&rules).next().unwrap();
+    let attack = c.attack(&rules, pick, host, &gear.weapons[0]);
+    assert_eq!(total(attack.pool), 10);
+}
+
+#[test]
+fn qi_foci_are_for_adepts_who_meet_the_requirements() {
+    let rules = rules();
+    let errors = |c: &Character| {
+        let errors = c.creation_report(&rules).errors.into_iter();
+        let errors = errors.filter(|e| e.contains("qi-focus"));
+        errors.collect::<Vec<_>>()
+    };
+    let mut c = awakened("magician", "");
+    c.gear = vec![qi(&rules, &format!("{BLADES}1"))];
+    assert_eq!(total(c.dice_pool(&rules, "blades", None)), 6);
+    assert!(errors(&c)[0].ends_with("only for adepts"));
+
+    let strike = "id = \"elemental-strike\"\nelement = \"fire\"";
+    let mut c = awakened("mystic-adept", "");
+    let works = |c: &Character| {
+        let powers = c.active_powers(&rules);
+        let works = powers.iter().any(|p| p.pick.id == "elemental-strike");
+        let warnings = c.creation_report(&rules).warnings;
+        let warned = warnings.iter().any(|w| w.contains("requirements not met"));
+        assert!(works != warned && errors(c).is_empty());
+        works
+    };
+    c.gear = vec![qi(&rules, strike)];
+    assert!(!works(&c));
+    // One focus may need another, wherever it is in the list.
+    c.gear.push(qi(&rules, "id = \"killing-hands\""));
+    assert!(works(&c));
+    c.gear[1].stowed = true;
+    assert!(!works(&c));
+
+    // Those bought with Power Points need the adept's own (ruling, user 2026-12-24).
+    let own = format!("[[magic.power]]\n{strike}\n");
+    let mut c = awakened("adept", &own);
+    let unmet = |c: &Character| {
+        let errors = c.creation_report(&rules).errors;
+        errors.contains(&"power `elemental-strike`: requirements not met".to_owned())
+    };
+    c.gear = vec![qi(&rules, "id = \"killing-hands\"")];
+    assert!(unmet(&c));
+    let killing_hands = c.gear[0].power.clone().unwrap();
+    c.magic.as_mut().unwrap().powers.push(killing_hands);
+    assert!(!unmet(&c));
+}
+
+#[test]
+fn ways_ease_bonding_qi_foci_for_their_skills() {
+    let rules = rules();
+    let karma = |way: &str, skill: &str| {
+        let mut c = awakened("adept", &format!("[[quality]]\nid = \"{way}\""));
+        let power = format!("id = \"improved-ability\"\nlevel = 1\nskill = \"{skill}\"");
+        c.gear = vec![qi(&rules, &power)];
+        c.karma(&rules).foci
+    };
+    for (way, skill) in [
+        ("artisans-way", "first-aid"),
+        ("artists-way", "artisan"),
+        ("speakers-way", "con"),
+        ("invisible-way", "sneaking"),
+    ] {
+        assert_eq!((karma(way, skill), karma(way, "blades")), (2, 4), "{way}");
+    }
+    assert_eq!(karma("warriors-way", "blades"), 4);
+}
+
+#[test]
+fn masteries_need_powers_that_are_no_foci() {
+    let rules = rules();
+    let meets = |c: &Character, id: &str| {
+        let quality = rules.qualities.iter().find(|q| q.id == id).unwrap();
+        let pick = QualityPick {
+            id: id.to_owned(),
+            ..Default::default()
+        };
+        c.meets_quality(&rules, quality, &pick)
+    };
+    let powers = [
+        "id = \"killing-hands\"",
+        "id = \"elemental-strike\"\nelement = \"fire\"",
+        "id = \"elemental-body\"\nelement = \"fire\"",
+    ];
+    let mut c = awakened("adept", "");
+    c.gear = powers.map(|p| qi(&rules, p)).to_vec();
+    assert_eq!(c.active_powers(&rules).len(), 3);
+    assert!(!meets(&c, "elemental-attunement"));
+    let mut own: Vec<_> = c.gear.drain(..).filter_map(|p| p.power).collect();
+    // A mentor's gift is as good as a bought one.
+    own[0].mentor = true;
+    c.magic.as_mut().unwrap().powers = own;
+    assert!(meets(&c, "elemental-attunement"));
+
+    // What a quality excludes counts from a focus too.
+    assert!(meets(&c, "high-pain-tolerance"));
+    c.gear = vec![qi(&rules, "id = \"pain-resistance\"\nlevel = 1")];
+    assert!(!meets(&c, "high-pain-tolerance"));
+}

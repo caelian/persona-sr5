@@ -1293,6 +1293,10 @@ source = { book = "sr5", page = 461 }
 name = "Power focus"
 source = { book = "sr5", page = 461 }
 
+[qi-focus]
+name = "Qi focus"
+source = { book = "sr5", page = 461 }
+
 [counterspelling-focus]
 name = "Counterspelling focus"
 source = { book = "sr5", page = 461 }

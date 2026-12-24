@@ -318,6 +318,9 @@ pub struct Way {
     /// Foci that cost 2 Karma less to bond.
     #[serde(default)]
     pub foci: Vec<String>,
+    /// The same for a qi focus with Improved Ability for one of these skills.
+    #[serde(default)]
+    pub qi_foci: Vec<SkillSet>,
 }
 
 #[derive(Debug, Deserialize)]

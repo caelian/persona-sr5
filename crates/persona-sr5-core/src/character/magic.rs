@@ -121,27 +121,86 @@ impl Character {
         (spent, f64::from(available))
     }
 
-    /// The highest level a power pick may take: Magic, the power's level table
-    /// or `max-level` if it has one, and for Improved Ability the skill's cap, less the levels
-    /// of the other picks it stacks with (ruling Q8); at least 1.
+    /// Whether the magic type has adept powers.
+    pub fn is_adept(&self) -> bool {
+        let kind = self.magic.as_ref().map(|m| m.kind.as_str());
+        matches!(kind, Some(ADEPT | MYSTIC_ADEPT))
+    }
+
+    pub(super) fn own_powers(&self) -> Vec<ActivePower<'_>> {
+        let own = self.magic.iter().flat_map(|m| &m.powers);
+        let own = own.map(|pick| ActivePower {
+            pick,
+            level: pick.level,
+            focus: None,
+        });
+        own.collect()
+    }
+
+    /// The adept powers that work: the character's own and those of the active qi foci, which
+    /// raise a level up to the power's maximum and do nothing for a power without levels that
+    /// is there already (GRW p.318). A focus only works while the prerequisites of its power
+    /// do, own or from another focus (ruling, user 2026-12-24).
+    pub fn active_powers<'a>(&'a self, rules: &Rules) -> Vec<ActivePower<'a>> {
+        let mut powers = self.own_powers();
+        if !self.is_adept() || self.natural(rules, Attribute::Magic) == 0 {
+            return powers;
+        }
+        let worn = self.worn_gear(rules).into_iter();
+        let mut waiting: Vec<_> = worn
+            .filter_map(|(focus, _)| Some((focus, focus.power.as_ref()?)))
+            .collect();
+        let works = |pick: &PowerPick, powers: &[ActivePower]| {
+            let power = pick.power(rules);
+            power.is_none_or(|p| self.meets_beside(rules, p, powers))
+        };
+        // Each one that works may be what another waits for.
+        while let Some(i) = waiting.iter().position(|(_, pick)| works(pick, &powers)) {
+            let (focus, pick) = waiting.remove(i);
+            let mut same = powers.iter().filter(|p| p.pick.same_choice(pick));
+            let level = match pick.level {
+                None if same.next().is_some() => continue,
+                None => None,
+                Some(level) => {
+                    let levels = same.map(|p| p.level.unwrap_or(0));
+                    let left = levels.fold(self.power_level_cap(rules, pick), u8::saturating_sub);
+                    Some(level.saturating_mul(focus.quantity).min(left))
+                }
+            };
+            if level != Some(0) {
+                let focus = Some(focus);
+                powers.push(ActivePower { pick, level, focus });
+            }
+        }
+        powers
+    }
+
+    /// The highest level a power pick may take: its cap less the levels of the other picks it
+    /// stacks with (ruling Q8); at least 1.
     pub fn power_level_max(&self, rules: &Rules, pick: &PowerPick) -> u8 {
         let others = self
             .stacked_level(pick)
             .saturating_sub(pick.level.unwrap_or(0));
+        let cap = self.power_level_cap(rules, pick);
+        cap.saturating_sub(others).max(1)
+    }
+
+    /// The highest level of a power from all sources: Magic, the power's level table or
+    /// `max-level` if it has one, and for Improved Ability the skill's cap.
+    fn power_level_cap(&self, rules: &Rules, pick: &PowerPick) -> u8 {
         let magic = self.natural(rules, Attribute::Magic);
-        let table = rules
-            .adept_powers
-            .iter()
-            .find(|p| p.id == pick.id)
+        let table = pick
+            .power(rules)
             .and_then(AdeptPower::level_cap)
             .unwrap_or(u8::MAX);
         let ability = self
             .improved_ability_max(rules, pick)
             .map_or(u8::MAX, |(_, _, max)| max);
-        magic.min(table).min(ability).saturating_sub(others).max(1)
+        magic.min(table).min(ability)
     }
 
-    /// A power's levels over all picks of its choice, free and bought (ruling Q8).
+    /// A power's levels over all of the character's own picks of its choice, free and bought
+    /// (ruling Q8).
     pub fn stacked_level(&self, pick: &PowerPick) -> u8 {
         self.magic
             .iter()
@@ -331,7 +390,7 @@ impl Character {
         let Some(way) = self.way(rules) else {
             return Some("no Way to discount it");
         };
-        let saving = rules.adept_powers.iter().find(|p| p.id == pick.id);
+        let saving = pick.power(rules);
         if pick.mentor || saving.is_some_and(|p| p.way_saving() == 0.0) {
             return Some("cost cannot be halved");
         }
@@ -403,6 +462,16 @@ impl Character {
     }
 }
 
+/// An adept power at work.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ActivePower<'a> {
+    pub pick: &'a PowerPick,
+    /// What counts of the pick's level.
+    pub level: Option<u8>,
+    /// The qi focus that gives it.
+    pub focus: Option<&'a GearPick>,
+}
+
 pub const ADEPT: &str = "adept";
 
 pub(super) const ASPECTED_MAGICIAN: &str = "aspected-magician";
@@ -454,7 +523,7 @@ fn way_lists(rules: &Rules, way: &Way, pick: &PowerPick) -> bool {
 }
 
 /// Whether the pick's skill is in one of the sets; no sets allow any pick.
-fn names_skill(rules: &Rules, sets: &[SkillSet], pick: &PowerPick) -> bool {
+pub(super) fn names_skill(rules: &Rules, sets: &[SkillSet], pick: &PowerPick) -> bool {
     let named = |s: &&Skill| Some(&s.id) == pick.skill.as_ref();
     sets.is_empty()
         || rules
@@ -466,7 +535,7 @@ fn names_skill(rules: &Rules, sets: &[SkillSet], pick: &PowerPick) -> bool {
 
 /// The Power Points the pick costs, less its Way discount.
 pub fn power_cost(rules: &Rules, pick: &PowerPick) -> Option<f64> {
-    let power = rules.adept_powers.iter().find(|p| p.id == pick.id)?;
+    let power = pick.power(rules)?;
     Some(power.cost_at(pick.level)? - if pick.way { power.way_saving() } else { 0.0 })
 }
 

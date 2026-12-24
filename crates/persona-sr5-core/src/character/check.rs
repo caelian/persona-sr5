@@ -124,7 +124,7 @@ impl Character {
             }
             for (i, pick) in magic.powers.iter().enumerate() {
                 let name = format!("power `{}`", pick.id);
-                let Some(power) = rules.adept_powers.iter().find(|p| p.id == pick.id) else {
+                let Some(power) = pick.power(rules) else {
                     errors.push(format!("unknown {name}"));
                     continue;
                 };
@@ -134,64 +134,8 @@ impl Character {
                 {
                     errors.push(format!("{name}: listed twice"));
                 }
-                match (pick.level, power.cost.is_some(), power.level_cap()) {
-                    (None, true, _) => {}
-                    (Some(_), true, _) => errors.push(format!("{name}: takes no level")),
-                    (Some(level), false, None) if level > 0 => {}
-                    (Some(level), false, Some(n)) if (1..=n).contains(&level) => {}
-                    (_, false, None) => errors.push(format!("{name}: needs a level")),
-                    (_, false, Some(n)) => {
-                        errors.push(format!("{name}: needs a level from 1 to {n}"))
-                    }
-                }
-                let given = [
-                    (PowerChoice::Attribute, pick.attribute.is_some()),
-                    (PowerChoice::Skill, pick.skill.is_some()),
-                    (PowerChoice::Limit, pick.limit.is_some()),
-                    (PowerChoice::Element, pick.element.is_some()),
-                    (
-                        PowerChoice::Detail,
-                        pick.detail.is_some() && pick.skill.is_none(),
-                    ),
-                ];
-                let only_wanted = given
-                    .iter()
-                    .all(|&(c, set)| set == (power.choice == Some(c)));
-                let message = match power.choice {
-                    None => "takes no choice",
-                    // Core p.309 / GRW p.308-309.
-                    Some(PowerChoice::Attribute) => "needs a Physical `attribute`",
-                    Some(PowerChoice::Skill) => "needs a `skill`",
-                    Some(PowerChoice::Limit) => "needs a `limit`",
-                    Some(PowerChoice::Element) => "needs an `element`",
-                    Some(PowerChoice::Detail) => "needs a `detail`",
-                };
-                let physical = AttributeKind::Physical.attributes();
-                let bad_attribute = pick.attribute.is_some_and(|a| !physical.contains(&a));
-                let blank = pick.skill.is_none()
-                    && pick.detail.as_deref().is_some_and(|d| d.trim().is_empty());
-                let problem = if !only_wanted || bad_attribute || blank {
-                    Some(message.to_owned())
-                } else {
-                    let skill = pick.skill.as_deref();
-                    skill
-                        .and_then(|id| {
-                            power_skill_problem(rules, power, id, pick.detail.as_deref())
-                        })
-                        .or_else(|| {
-                            let id = pick.element.as_ref()?;
-                            match rules.elements.iter().find(|e| e.id == *id) {
-                                None => Some(format!("unknown element `{id}`")),
-                                Some(e) if !power.allows_element(e) => {
-                                    Some(format!("element `{id}` not allowed"))
-                                }
-                                Some(_) => None,
-                            }
-                        })
-                };
-                if let Some(problem) = problem {
-                    errors.push(format!("{name}: {problem}"));
-                }
+                let problems = power_problems(rules, power, pick).into_iter();
+                errors.extend(problems.map(|p| format!("{name}: {p}")));
             }
         }
         for pick in self.mentor_powers(rules).0 {
@@ -553,6 +497,11 @@ impl Character {
         }
         let magic = self.magic.as_ref();
         let foci = self.gear.iter().flat_map(GearPick::all);
+        let powers = || {
+            let own = magic.into_iter().flat_map(|m| &m.powers);
+            let items = self.gear.iter().flat_map(GearPick::all);
+            own.chain(items.filter_map(|p| p.power.as_ref()))
+        };
         let picks: [(&str, &str, Vec<&String>); 17] = [
             ("metatypes", "metatype", vec![&self.metatype]),
             (
@@ -646,17 +595,11 @@ impl Character {
                 "ritual",
                 magic.map_or(vec![], |m| m.rituals.iter().map(|p| &p.id).collect()),
             ),
-            (
-                "adept-powers",
-                "power",
-                magic.map_or(vec![], |m| m.powers.iter().map(|p| &p.id).collect()),
-            ),
+            ("adept-powers", "power", powers().map(|p| &p.id).collect()),
             (
                 "elements",
                 "element",
-                magic
-                    .into_iter()
-                    .flat_map(|m| &m.powers)
+                powers()
                     .filter_map(|p| p.element.as_ref())
                     .chain(self.qualities.iter().filter_map(|p| p.element.as_ref()))
                     .collect(),
@@ -687,6 +630,63 @@ impl Character {
         }
         errors
     }
+}
+
+/// What is wrong with the pick's level or choice.
+pub(super) fn power_problems(rules: &Rules, power: &AdeptPower, pick: &PowerPick) -> Vec<String> {
+    let mut problems = Vec::new();
+    match (pick.level, power.cost.is_some(), power.level_cap()) {
+        (None, true, _) => {}
+        (Some(_), true, _) => problems.push("takes no level".to_owned()),
+        (Some(level), false, None) if level > 0 => {}
+        (Some(level), false, Some(n)) if (1..=n).contains(&level) => {}
+        (_, false, None) => problems.push("needs a level".to_owned()),
+        (_, false, Some(n)) => problems.push(format!("needs a level from 1 to {n}")),
+    }
+    let given = [
+        (PowerChoice::Attribute, pick.attribute.is_some()),
+        (PowerChoice::Skill, pick.skill.is_some()),
+        (PowerChoice::Limit, pick.limit.is_some()),
+        (PowerChoice::Element, pick.element.is_some()),
+        (
+            PowerChoice::Detail,
+            pick.detail.is_some() && pick.skill.is_none(),
+        ),
+    ];
+    let only_wanted = given
+        .iter()
+        .all(|&(c, set)| set == (power.choice == Some(c)));
+    let message = match power.choice {
+        None => "takes no choice",
+        // Core p.309 / GRW p.308-309.
+        Some(PowerChoice::Attribute) => "needs a Physical `attribute`",
+        Some(PowerChoice::Skill) => "needs a `skill`",
+        Some(PowerChoice::Limit) => "needs a `limit`",
+        Some(PowerChoice::Element) => "needs an `element`",
+        Some(PowerChoice::Detail) => "needs a `detail`",
+    };
+    let physical = AttributeKind::Physical.attributes();
+    let bad_attribute = pick.attribute.is_some_and(|a| !physical.contains(&a));
+    let blank = pick.skill.is_none() && pick.detail.as_deref().is_some_and(|d| d.trim().is_empty());
+    let problem = if !only_wanted || bad_attribute || blank {
+        Some(message.to_owned())
+    } else {
+        let skill = pick.skill.as_deref();
+        skill
+            .and_then(|id| power_skill_problem(rules, power, id, pick.detail.as_deref()))
+            .or_else(|| {
+                let id = pick.element.as_ref()?;
+                match rules.elements.iter().find(|e| e.id == *id) {
+                    None => Some(format!("unknown element `{id}`")),
+                    Some(e) if !power.allows_element(e) => {
+                        Some(format!("element `{id}` not allowed"))
+                    }
+                    Some(_) => None,
+                }
+            })
+    };
+    problems.extend(problem);
+    problems
 }
 
 /// Why a spell or ritual pick's version doesn't fit the entry's `version`.

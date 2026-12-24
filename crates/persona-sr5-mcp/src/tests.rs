@@ -279,6 +279,11 @@ fn edits_out_of_range_are_refused() {
             { "edit": "load-weapon", "place": [0], "ammo": 1 },
         ]),
         json!({ "edit": "buy-gear", "pick": { "id": "spellcasting-focus", "rating": 1 } }),
+        json!({ "edit": "buy-gear", "pick": { "id": "qi-focus" } }),
+        json!([
+            { "edit": "buy-gear", "pick": { "id": "qi-focus", "power": { "id": "killing-hands" } } },
+            { "edit": "set-gear-rating", "place": [0], "rating": 3 },
+        ]),
         json!([
             { "edit": "buy-gear", "pick": { "id": "trodes" } },
             { "edit": "bond-focus", "place": [0], "on": true },
@@ -409,10 +414,14 @@ fn skills_and_gear() {
         { "edit": "switch-wifi", "place": [2, 0], "on": false },
         { "edit": "buy-gear", "pick": { "id": "summoning-focus", "rating": 1, "spirit": "fire" } },
         { "edit": "bond-focus", "place": [3], "on": true },
+        { "edit": "buy-gear", "pick": { "id": "qi-focus", "power": { "id": "killing-hands" } } },
+        { "edit": "set-focus-power", "place": [4], "power": { "id": "danger-sense", "level": 3 } },
     ]);
     edit(&server, edits, false).unwrap();
     let c = only(&server.desk());
     assert_eq!((c.skills[0].rating, c.skills[0].points), (4, 3));
+    // The Force follows from the power.
+    assert_eq!(c.gear[4].rating, Some(3));
     let knowledge: Vec<_> = c.knowledge.iter().map(|k| (&*k.name, k.rating)).collect();
     assert_eq!(
         knowledge,

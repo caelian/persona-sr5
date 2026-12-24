@@ -103,7 +103,7 @@ impl Character {
     /// The implant in use that keeps the power from raising Reaction or Initiative: at least
     /// one of the two only does so alone. The implant's switch decides which one it is.
     pub fn outdone_by<'a>(&'a self, rules: &'a Rules, pick: &PowerPick) -> Option<&'a GearPick> {
-        let power = rules.adept_powers.iter().find(|p| p.id == pick.id)?;
+        let power = pick.power(rules)?;
         let mut effects = power.effects.iter();
         if !effects.any(|e| boosts_reaction(e, pick.attribute)) {
             return None;

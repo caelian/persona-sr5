@@ -35,6 +35,7 @@ mod weapons;
 pub use creation::*;
 pub use essence::{ESSENCE_MAX, Essence};
 pub use foci::Foci;
+pub use foci::focus_force;
 pub use gear::{Availability, WornArmor};
 pub use karma::*;
 pub use limbs::LIMB_ATTRIBUTE;
@@ -44,8 +45,8 @@ pub use weapons::{AttackValues, Striking, Unarmed, UnarmedKind};
 
 use magic::*;
 pub use magic::{
-    ADEPT, Attack, FreePower, LATENT_DRACOMORPHOSIS, MENTOR_SPIRIT, MYSTIC_ADEPT, is_mastery,
-    is_way, mentor_offers_skill, power_allows_skill, power_cost, ritual_spirit,
+    ADEPT, ActivePower, Attack, FreePower, LATENT_DRACOMORPHOSIS, MENTOR_SPIRIT, MYSTIC_ADEPT,
+    is_mastery, is_way, mentor_offers_skill, power_allows_skill, power_cost, ritual_spirit,
 };
 use skills::*;
 
@@ -164,6 +165,22 @@ impl Character {
         requires.is_none_or(|r| self.meets(rules, r, Terms::default()))
     }
 
+    /// Whether the adept may buy the power: those of qi foci are no prerequisites for it
+    /// (ruling, user 2026-12-24).
+    pub fn may_buy_power(&self, rules: &Rules, power: &AdeptPower) -> bool {
+        self.meets_beside(rules, power, &self.own_powers())
+    }
+
+    /// Whether the power's `requires` holds with these powers.
+    fn meets_beside(&self, rules: &Rules, power: &AdeptPower, powers: &[ActivePower]) -> bool {
+        let terms = Terms {
+            powers: Some(powers),
+            ..Terms::default()
+        };
+        let requires = power.requires.as_ref();
+        requires.is_none_or(|r| self.meets(rules, r, terms))
+    }
+
     /// Whether the quality's `requires` holds at the pick's rating.
     pub fn meets_quality(&self, rules: &Rules, quality: &Quality, pick: &QualityPick) -> bool {
         let tradition = self.magic.as_ref().and_then(|m| m.tradition.as_ref());
@@ -171,10 +188,14 @@ impl Character {
             .mastery
             .as_ref()
             .is_some_and(|m| tradition.is_some_and(|t| m.traditions.contains(t)));
+        // Masteries need permanent powers, a mentor's included, not those of qi foci (ruling,
+        // user 2026-12-24).
+        let own = quality.mastery.as_ref().map(|_| self.own_powers());
         let terms = Terms {
             rating: pick.rating.unwrap_or(1),
             // FA p.31 / VK p.33.
             relief: if eased { 2 } else { 0 },
+            powers: own.as_deref(),
         };
         let requires = quality.requires.as_ref();
         requires.is_none_or(|r| self.meets(rules, r, terms))
@@ -201,10 +222,12 @@ impl Character {
                 .magic
                 .as_ref()
                 .is_some_and(|m| m.aspect.as_ref() == Some(id)),
-            Requirement::AdeptPower(id) => self
-                .magic
-                .as_ref()
-                .is_some_and(|m| m.powers.iter().any(|p| p.id == *id)),
+            Requirement::AdeptPower(id) => {
+                let has = |powers: &[ActivePower]| powers.iter().any(|p| p.pick.id == *id);
+                terms
+                    .powers
+                    .map_or_else(|| has(&self.active_powers(rules)), has)
+            }
             Requirement::Gear(id) => {
                 let mut picks = self.gear.iter().flat_map(GearPick::all);
                 picks.any(|p| p.id == *id)
@@ -288,21 +311,24 @@ impl Character {
 /// What a requirement is read for: the quality's level, and how much lower its
 /// skill ratings are for the character.
 #[derive(Clone, Copy)]
-struct Terms {
+struct Terms<'a> {
     rating: u8,
     relief: u8,
+    /// The adept powers that count; absent = the active ones.
+    powers: Option<&'a [ActivePower<'a>]>,
 }
 
-impl Default for Terms {
+impl Default for Terms<'_> {
     fn default() -> Self {
         Terms {
             rating: 1,
             relief: 0,
+            powers: None,
         }
     }
 }
 
-impl Terms {
+impl Terms<'_> {
     /// The rating needed out of a minimum per level.
     fn min(self, per_level: &[u8]) -> u8 {
         let level = usize::from(self.rating.max(1)) - 1;

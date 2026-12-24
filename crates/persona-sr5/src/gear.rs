@@ -1,5 +1,6 @@
 use super::*;
 
+use super::magic::{all_power_choices, lowest_power};
 use persona_sr5_core::edit::gear::*;
 use persona_sr5_core::rules::Mount;
 
@@ -354,13 +355,30 @@ fn switched(rules: &Rules, pick: &GearPick) -> bool {
 }
 
 /// The lowest and highest Rating to choose from; a part rated by its host has none.
+/// The Ratings to choose from; that of a qi focus follows from its power.
 fn own_ratings(gear: &Gear) -> Option<[u8; 2]> {
-    gear.ratings.filter(|_| !gear.host_rated)
+    let set = gear.host_rated || gear.choice == Some(GearChoice::Power);
+    gear.ratings.filter(|_| !set)
+}
+
+/// The levels of the power in a qi focus and the one it has; `None` for one without levels.
+fn power_levels(rules: &Rules, pick: &GearPick) -> Option<(u8, [u8; 2])> {
+    let held = pick.power.as_ref()?;
+    let power = held.power(rules)?;
+    Some((held.level?, [1, power.level_cap().unwrap_or(u8::MAX)]))
+}
+
+fn set_power_level(rules: &Rules, pick: &mut GearPick, level: u8) {
+    if let Some(power) = pick.power.clone() {
+        let level = Some(level);
+        set_power(rules, pick, PowerPick { level, ..power });
+    }
 }
 
 /// Whether the item or something in it has a Rating to choose.
 fn any_rated(rules: &Rules, pick: &GearPick) -> bool {
     pick.gear(rules).and_then(own_ratings).is_some()
+        || power_levels(rules, pick).is_some()
         || pick.with.iter().any(|p| any_rated(rules, p))
 }
 
@@ -732,6 +750,14 @@ fn row(
             }
             let range = near(rating, [min, max]);
             steps = steps.child(stepper(format!("{id}-rating"), rating, range, cx, set));
+        } else if let Some((level, range)) = power_levels(rules, pick) {
+            let place = at();
+            let set = move |rules: &Rules, c: &mut Character, n| {
+                edit_at(c, &place, |p| set_power_level(rules, p, n));
+            };
+            title = title.child(note("Level".into(), cx));
+            let range = near(level, range);
+            steps = steps.child(stepper(format!("{id}-level"), level, range, cx, set));
         }
         row = row.child(title).child(steps);
     }
@@ -1093,6 +1119,9 @@ fn about(rules: &Rules, pick: &GearPick, essence: Option<Essence>) -> String {
         if let Some(rating) = gear.device_rating {
             parts.push(format!("Device {rating}"));
         }
+        if let Some(force) = pick.rating.filter(|_| pick.power.is_some()) {
+            parts.push(format!("Force {force}"));
+        }
     }
     let avail = pick.availability(rules);
     if avail.number > 0 {
@@ -1192,6 +1221,9 @@ fn finished(rules: &Rules, gear: &Gear, pick: &GearPick, text: &str) -> Result<G
     if gear.choice == Some(GearChoice::Spirit) && pick.spirit.is_none() {
         return Err(not_chosen("Spirit"));
     }
+    if gear.choice == Some(GearChoice::Power) {
+        return with_typed_power(rules, pick, text);
+    }
     if pick.names_detail(rules) {
         return match text {
             "" => Err(not_typed("Name")),
@@ -1206,6 +1238,32 @@ fn finished(rules: &Rules, gear: &Gear, pick: &GearPick, text: &str) -> Result<G
             return Err(format!("Costs {}", [min, max].map(nuyen).join(" to ")));
         }
         pick.price = Some(price).filter(|n| *n != min);
+    }
+    Ok(pick)
+}
+
+/// The qi focus with what is typed for its power, or what is still missing.
+fn with_typed_power(rules: &Rules, pick: &GearPick, text: &str) -> Result<GearPick, String> {
+    let power = pick.power.as_ref();
+    let held = power.and_then(|p| p.power(rules));
+    let (Some(power), Some(held)) = (power, held) else {
+        return Err(not_chosen("Power"));
+    };
+    let mut pick = pick.clone();
+    match held.choice {
+        None => {}
+        Some(PowerChoice::Detail) if text.is_empty() => return Err(not_typed("Name")),
+        Some(PowerChoice::Detail) => {
+            let detail = Some(text.to_owned());
+            pick.power = Some(PowerPick {
+                detail,
+                ..power.clone()
+            });
+        }
+        Some(choice) if power.same_choice(&lowest_power(held)) => {
+            return Err(not_chosen(&format!("{choice:?}")));
+        }
+        Some(_) => {}
     }
     Ok(pick)
 }
@@ -1329,7 +1387,7 @@ fn draft_choices(
 ) -> Vec<Div> {
     let host = pick_at(&character.gear, place);
     let mut lines = Vec::new();
-    if let Some([min, max]) = gear.ratings.filter(|_| !gear.host_rated) {
+    if let Some([min, max]) = own_ratings(gear) {
         let rating = pick.rating.unwrap_or(min);
         let room = room(rules, &character.gear, place);
         let max = rating_max(rules, gear, [min, max], host, room, 0);
@@ -1394,6 +1452,9 @@ fn draft_choices(
         let spirits = menu("draft-spirit", title, spirits.collect(), cx);
         lines.push(line("Spirit".into(), spirits, false, cx));
     }
+    if gear.choice == Some(GearChoice::Power) {
+        lines.extend(draft_power(rules, character, pick, cx));
+    }
     if gear.is_focus() {
         let karma = character.bonding_karma(rules, pick);
         lines.push(line(
@@ -1422,7 +1483,10 @@ fn draft_choices(
         let skills = menu("draft-skill", skill, skills, cx);
         lines.push(line("Skill".into(), skills, false, cx));
     }
-    let typed = if pick.names_detail(rules) {
+    let held = pick.power.as_ref();
+    let held = held.and_then(|p| p.power(rules));
+    let names_power = held.is_some_and(|p| p.choice == Some(PowerChoice::Detail));
+    let typed = if names_power || pick.names_detail(rules) {
         Some("Name".to_string())
     } else {
         let range = |max| [gear.cost_at(pick.rating), max].map(nuyen).join(" to ");
@@ -1460,6 +1524,79 @@ fn draft_choices(
         lines.push(line("Quantity".into(), steps, false, cx));
     }
     lines
+}
+
+/// The lines to choose the power of a qi focus, its choice and its level.
+fn draft_power(
+    rules: &Rules,
+    character: &Character,
+    pick: &GearPick,
+    cx: &mut Context<Persona>,
+) -> Vec<Div> {
+    let powers = rules.adept_powers.iter();
+    let powers = powers.filter(|p| allowed(rules, character, "adept-powers", &p.id));
+    let mut powers: Vec<_> = powers
+        .map(|p| (display_name(rules, "adept-powers", &p.id), lowest_power(p)))
+        .collect();
+    powers.sort_by_cached_key(|(name, _)| name.to_lowercase());
+    let held = pick.power.as_ref();
+    let title = held.map_or("Choose…".into(), |p| {
+        display_name(rules, "adept-powers", &p.id)
+    });
+    let powers = powers.into_iter().map(draft_power_item).collect();
+    let powers = menu("draft-power", title, powers, cx);
+    let mut lines = vec![line("Power".into(), powers, false, cx)];
+    let Some(held) = held else {
+        return lines;
+    };
+    let Some(power) = held.power(rules) else {
+        return lines;
+    };
+    if let Some(choice) = power.choice.filter(|c| *c != PowerChoice::Detail) {
+        let choices = all_power_choices(rules, character, power, held);
+        let chosen = choices.iter().find(|(_, p)| p.same_choice(held));
+        let title = chosen.map_or("Choose…".into(), |(label, _)| label.clone());
+        let items = choices.into_iter().map(draft_power_item).collect();
+        let choices = menu("draft-choice", title, items, cx);
+        lines.push(line(format!("{choice:?}"), choices, false, cx));
+    }
+    if let Some((level, range)) = power_levels(rules, pick) {
+        let range = near(level, range);
+        let steps = steps("draft-level".into(), level, range, cx, |this, cx, n| {
+            edit_draft_power(this, cx, |r, p| set_power_level(r, p, n))
+        });
+        lines.push(line("Level".into(), steps, false, cx));
+    }
+    if !character.meets_requires(rules, power.requires.as_ref()) {
+        let text = "Requirements not met: does nothing until they are";
+        lines.push(note_row(text.into(), cx));
+    }
+    lines.extend(notes_or_flag(
+        rules,
+        "adept-powers",
+        &power.id,
+        power.unmodelled,
+        cx,
+    ));
+    lines
+}
+
+fn draft_power_item((label, power): (String, PowerPick)) -> (String, MenuAction) {
+    let set: MenuAction = Rc::new(move |this, _, cx| {
+        edit_draft_power(this, cx, |r, p| set_power(r, p, power.clone()))
+    });
+    (label, set)
+}
+
+fn edit_draft_power(
+    this: &mut Persona,
+    cx: &mut Context<Persona>,
+    change: impl FnOnce(&Rules, &mut GearPick),
+) {
+    if let (Ok(rules), Some(pick)) = (&this.rules, &mut this.gear_draft) {
+        change(rules, pick);
+        cx.notify();
+    }
 }
 
 fn draft_action(change: impl Fn(&mut GearPick) + 'static) -> MenuAction {
@@ -1637,7 +1774,7 @@ mod tests {
         let offers = GearArea::ALL.map(|area| offers(&rules, &c, area, 2000));
         assert_eq!(
             offers.each_ref().map(Vec::len),
-            [68, 34, 115, 17, 93, 28, 55]
+            [68, 34, 115, 17, 93, 29, 55]
         );
         let offers = offers.concat();
         let offer = |label: &str| offers.iter().find(|o| o.label == label).unwrap();
@@ -1682,6 +1819,31 @@ mod tests {
         assert_eq!(price("1500"), Ok(Some(1500)));
         assert_eq!(price("1.5"), Err(WHOLE_NUYEN.into()));
         assert!(price("999999").unwrap_err().starts_with("Costs"));
+    }
+
+    #[test]
+    fn qi_foci_are_bought_once_their_power_is_complete() {
+        let (rules, _) = rules_and_human();
+        let gear = rules.gear.iter().find(|g| g.id == "qi-focus").unwrap();
+        let mut focus = new_pick(gear);
+        let buy = |pick: &GearPick, text| finished(&rules, gear, pick, text);
+        let lowest = |id: &str| {
+            let mut powers = rules.adept_powers.iter();
+            lowest_power(powers.find(|p| p.id == id).unwrap())
+        };
+        assert_eq!(buy(&focus, ""), Err(not_chosen("Power")));
+        set_power(&rules, &mut focus, lowest("improved-ability"));
+        assert_eq!(buy(&focus, ""), Err(not_chosen("Skill")));
+        assert_eq!(effects_text(&rules, &focus), "");
+        focus.power.as_mut().unwrap().skill = Some("blades".into());
+        set_power_level(&rules, &mut focus, 2);
+        assert_eq!(focus.rating, Some(4));
+        assert_eq!(buy(&focus, "").as_ref(), Ok(&focus));
+        assert_eq!(effects_text(&rules, &focus), "+2 dice Blades");
+        set_power(&rules, &mut focus, lowest("improved-sense"));
+        assert_eq!(buy(&focus, ""), Err(not_typed("Name")));
+        let power = buy(&focus, "Thermographic").unwrap().power.unwrap();
+        assert_eq!(power.detail, Some("Thermographic".into()));
     }
 
     #[test]
@@ -1731,6 +1893,8 @@ mod tests {
         let mut recorder = pick(&rules, "reflex-recorder");
         let gear = recorder.gear(&rules).unwrap();
         let buy = |pick: &GearPick, text| finished(&rules, gear, pick, text);
+        let open = effects_text(&rules, &recorder);
+        assert_eq!(open, "Doesn't work with Skillwires");
         recorder.skill = Some("exotic-melee-weapon".into());
         assert_eq!(buy(&recorder, ""), Err(not_typed("Name")));
         assert_eq!(buy(&recorder, "Whip").unwrap().detail, Some("Whip".into()));

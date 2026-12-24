@@ -278,6 +278,10 @@ pub struct PowerPick {
 }
 
 impl PowerPick {
+    pub fn power<'a>(&self, rules: &'a Rules) -> Option<&'a AdeptPower> {
+        rules.adept_powers.iter().find(|p| p.id == self.id)
+    }
+
     /// Whether both pick the same power and choice, at any level and cost.
     pub fn same_choice(&self, other: &PowerPick) -> bool {
         PowerPick {
@@ -439,6 +443,9 @@ pub struct GearPick {
     /// The type of spirit a focus is made for.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub spirit: Option<String>,
+    /// What a qi focus gives; its Force is 4 times the Power Points that would cost.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub power: Option<PowerPick>,
     /// Of a focus: Karma was spent to use it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub bonded: bool,

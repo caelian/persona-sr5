@@ -73,11 +73,11 @@ impl Character {
             }
         }
         let mut outdone: Vec<&PowerPick> = Vec::new();
-        for pick in self.magic.iter().flat_map(|m| &m.powers) {
-            if let Some(p) = rules.adept_powers.iter().find(|p| p.id == pick.id) {
-                pending.push((&p.effects, Source::Power(pick)));
-                if self.outdone_by(rules, pick).is_some() {
-                    outdone.push(pick);
+        for active in self.active_powers(rules) {
+            if let Some(p) = active.pick.power(rules) {
+                pending.push((&p.effects, Source::Power(active)));
+                if self.outdone_by(rules, active.pick).is_some() {
+                    outdone.push(active.pick);
                 }
             }
         }
@@ -115,8 +115,8 @@ impl Character {
                     }
                     Effect::Choose { then, .. } => pending.push((then, pick)),
                     Effect::Modify { .. }
-                        if matches!(pick, Source::Power(p) if outdone.contains(&p)
-                            && boosts_reaction(effect, p.attribute)) => {}
+                        if matches!(pick, Source::Power(p) if outdone.contains(&p.pick)
+                            && boosts_reaction(effect, p.pick.attribute)) => {}
                     Effect::Modify { .. }
                     | Effect::Dice { .. }
                     | Effect::Threshold { .. }
@@ -294,7 +294,7 @@ impl Character {
         let base = vec![(BasePart::Skillsoft, rating), linked];
         let mut chipped = self.pool(rules, base, |target, pick| match pick {
             // It raises the learned skill only (ruling, user 2026-12-24).
-            Source::Power(p) if p.id == IMPROVED_ABILITY => None,
+            Source::Power(p) if p.pick.id == IMPROVED_ABILITY => None,
             _ => scope(target, pick),
         });
         // As good, the learned skill has Edge on its side.
@@ -801,10 +801,22 @@ impl<'a> SourceBonus<'a> {
 }
 
 impl GearPick {
-    /// What the item does by itself, its parts and what needs WiFi left out; the qualities
-    /// it grants are in its data.
+    /// What the item does by itself, a power in it included, its parts and what needs WiFi
+    /// left out; the qualities it grants are in its data.
     pub fn bonuses<'a>(&'a self, rules: &'a Rules) -> Vec<SourceBonus<'a>> {
-        self.bonuses_of(self.gear(rules).map_or(&[], |g| &g.effects))
+        let mut bonuses = self.bonuses_of(self.gear(rules).map_or(&[], |g| &g.effects));
+        if let Some(pick) = &self.power {
+            let source = Source::Power(ActivePower {
+                pick,
+                level: pick.level,
+                focus: Some(self),
+            });
+            let effects = pick.power(rules).map_or(&[][..], |p| &p.effects);
+            bonuses.extend(effects.iter().filter_map(|e| SourceBonus::of(e, source)));
+        }
+        // While its choice is still to be made there is nothing to name.
+        bonuses.retain(|b| !b.to.is_open());
+        bonuses
     }
 
     /// What the item does more while its WiFi is on.
@@ -839,6 +851,17 @@ pub enum BonusTo<'a> {
 }
 
 impl<'a> BonusTo<'a> {
+    /// Whether it depends on a choice the pick lacks.
+    fn is_open(&self) -> bool {
+        matches!(
+            self,
+            BonusTo::Pool(PoolTarget::Skill(SkillRef::Chosen))
+                | BonusTo::Stat(
+                    Stat::Augmented(AttributeRef::Chosen) | Stat::Limit(LimitRef::Chosen)
+                )
+        )
+    }
+
     fn stat(stat: &'a Stat, source: Source) -> Self {
         let attribute = match stat {
             Stat::Augmented(AttributeRef::Fixed(a)) => Some(*a),
@@ -848,7 +871,7 @@ impl<'a> BonusTo<'a> {
         let limit = match stat {
             Stat::Limit(LimitRef::Fixed(l)) => Some(*l),
             Stat::Limit(LimitRef::Chosen) => match source {
-                Source::Power(pick) => pick.limit,
+                Source::Power(p) => p.pick.limit,
                 _ => None,
             },
             _ => None,
@@ -1118,7 +1141,7 @@ pub enum Source<'a> {
     Quality(&'a QualityPick),
     /// The mentor of the quality pick.
     Mentor(&'a QualityPick),
-    Power(&'a PowerPick),
+    Power(ActivePower<'a>),
     /// Worn gear and what it is part of.
     Gear {
         pick: &'a GearPick,
@@ -1144,7 +1167,7 @@ impl<'a> Source<'a> {
         match self {
             Source::Granted { .. } => "a granted quality",
             Source::Quality(p) | Source::Mentor(p) => &p.id,
-            Source::Power(p) => &p.id,
+            Source::Power(p) => &p.pick.id,
             Source::Gear { pick: p, .. } => &p.id,
         }
     }
@@ -1156,7 +1179,9 @@ impl<'a> Source<'a> {
                 Some(SkillKey::Active(p.skill.as_deref()?, p.detail.as_deref()))
             }
             Source::Quality(p) | Source::Mentor(p) => p.skill_key(),
-            Source::Power(p) => Some(SkillKey::Active(p.skill.as_deref()?, p.detail.as_deref())),
+            Source::Power(ActivePower { pick: p, .. }) => {
+                Some(SkillKey::Active(p.skill.as_deref()?, p.detail.as_deref()))
+            }
         }
     }
 
@@ -1164,7 +1189,7 @@ impl<'a> Source<'a> {
         match self {
             Source::Granted { .. } | Source::Gear { .. } => None,
             Source::Quality(p) | Source::Mentor(p) => p.attribute,
-            Source::Power(p) => p.attribute,
+            Source::Power(p) => p.pick.attribute,
         }
     }
 
@@ -1173,7 +1198,7 @@ impl<'a> Source<'a> {
         match self {
             Source::Granted { .. } | Source::Gear { .. } => 0,
             Source::Quality(p) | Source::Mentor(p) => p.limits.get(&limit).copied().unwrap_or(0),
-            Source::Power(p) => u8::from(p.limit == Some(limit)),
+            Source::Power(p) => u8::from(p.pick.limit == Some(limit)),
         }
     }
 

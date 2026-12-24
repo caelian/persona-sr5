@@ -255,14 +255,15 @@ impl Character {
         }
         let magic = self.magic.as_ref();
         // Ruling (user, 2026-12-22): a mentor's free powers waive their prerequisites.
-        let powers = magic
-            .into_iter()
-            .flat_map(|m| &m.powers)
-            .filter(|pick| !pick.mentor)
-            .filter_map(|pick| {
-                let power = rules.adept_powers.iter().find(|p| p.id == pick.id)?;
-                Some(("power", &power.id, &power.requires))
-            });
+        let powers = magic.into_iter().flat_map(|m| &m.powers);
+        for pick in powers.filter(|pick| !pick.mentor) {
+            if pick
+                .power(rules)
+                .is_some_and(|p| !self.may_buy_power(rules, p))
+            {
+                errors.push(format!("power `{}`: requirements not met", pick.id));
+            }
+        }
         let rituals = magic
             .into_iter()
             .flat_map(|m| &m.rituals)
@@ -281,7 +282,7 @@ impl Character {
             let mentor = self.mentor(rules, pick)?;
             Some(("mentor", &mentor.id, &mentor.requires))
         });
-        for (kind, id, requires) in powers.chain(rituals).chain(spells).chain(mentors) {
+        for (kind, id, requires) in rituals.chain(spells).chain(mentors) {
             if !self.meets_requires(rules, requires.as_ref()) {
                 errors.push(format!("{kind} `{id}`: requirements not met"));
             }
@@ -443,7 +444,7 @@ impl Character {
             }
 
             let magic_rating = self.natural(rules, Attribute::Magic);
-            if !magic.powers.is_empty() && !matches!(magic.kind.as_str(), ADEPT | MYSTIC_ADEPT) {
+            if !magic.powers.is_empty() && !self.is_adept() {
                 errors.push(format!("adept powers: not available to {who}"));
             }
             match magic.power_points {
@@ -468,11 +469,7 @@ impl Character {
                     ));
                 }
                 // `check` already reports a single pick over the cap; only stacked ones add up here.
-                if let Some(max) = rules
-                    .adept_powers
-                    .iter()
-                    .find(|p| p.id == pick.id)
-                    .and_then(|p| p.max_level)
+                if let Some(max) = pick.power(rules).and_then(|p| p.max_level)
                     && level > max
                     && level > pick.level.unwrap_or(0)
                 {

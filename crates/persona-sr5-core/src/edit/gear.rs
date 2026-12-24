@@ -1,7 +1,7 @@
 use std::ops::RangeInclusive;
 
 use super::*;
-use crate::character::{Grip, LIMB_ATTRIBUTE, Loaded, Side};
+use crate::character::{Grip, LIMB_ATTRIBUTE, Loaded, Side, focus_force};
 
 /// A pick's place in the list, then for a part its place in that pick, and so on.
 pub type Place = Vec<usize>;
@@ -17,6 +17,7 @@ pub fn new_pick(gear: &Gear) -> GearPick {
         detail: None,
         spells: None,
         spirit: None,
+        power: None,
         bonded: false,
         price: None,
         strength: None,
@@ -55,6 +56,12 @@ pub fn set_rating(rules: &Rules, pick: &mut GearPick, rating: u8) {
             part.rating = Some(rating);
         }
     }
+}
+
+/// Puts the power into the qi focus, which then has the Force for it.
+pub fn set_power(rules: &Rules, pick: &mut GearPick, power: PowerPick) {
+    pick.rating = focus_force(rules, &power).or(pick.rating);
+    pick.power = Some(power);
 }
 
 /// Sets the price for one, within what the item can cost.

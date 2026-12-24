@@ -245,7 +245,13 @@ pub(super) fn source_label(rules: &Rules, source: Source) -> String {
             let mentor = pick.mentor.as_deref().unwrap_or_default();
             display_name(rules, "mentor-spirits", mentor)
         }
-        Source::Power(pick) => rated(power_label(rules, pick), pick.level),
+        Source::Power(power) => {
+            let label = rated(power_label(rules, power.pick), power.level);
+            match power.focus {
+                Some(focus) => format!("{label} ({})", display_name(rules, "gear", &focus.id)),
+                None => label,
+            }
+        }
         Source::Gear { pick, host, .. } => {
             let label = rated(gear_label(rules, pick), pick.rating);
             match host {

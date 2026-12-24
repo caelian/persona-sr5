@@ -1,3 +1,4 @@
+use super::check::power_problems;
 use super::limbs::CUSTOMIZING_COST;
 use super::*;
 use crate::rules::{Aim, Fits, Gear, GearChoice, Legality, Mount, Weapon};
@@ -37,9 +38,13 @@ impl GearPick {
             Some(GearChoice::PhysicalSkill | GearChoice::MundaneSkill) => {
                 self.named_skill(rules).is_some_and(|s| s.specific)
             }
-            Some(GearChoice::Skill | GearChoice::SpellCategory | GearChoice::Spirit) | None => {
-                false
-            }
+            Some(
+                GearChoice::Skill
+                | GearChoice::SpellCategory
+                | GearChoice::Spirit
+                | GearChoice::Power,
+            )
+            | None => false,
         })
     }
 
@@ -201,6 +206,29 @@ impl GearPick {
         std::iter::once((self, host)).chain(parts).collect()
     }
 
+    /// Why the item can't hold its power like this.
+    fn power_in_problems(&self, rules: &Rules, gear: &Gear) -> Vec<String> {
+        let pick = match (gear.choice, &self.power) {
+            (Some(GearChoice::Power), None) => return vec!["needs a power".to_owned()],
+            (Some(GearChoice::Power), Some(pick)) => pick,
+            (_, None) => return Vec::new(),
+            (_, Some(_)) => return vec!["takes no power".to_owned()],
+        };
+        let name = format!("power `{}`", pick.id);
+        let Some(power) = pick.power(rules) else {
+            return vec![format!("unknown {name}")];
+        };
+        let mut problems = power_problems(rules, power, pick);
+        if pick.mentor || pick.way {
+            problems.push("costs no Power Points in a focus".to_owned());
+        }
+        let mut problems: Vec<_> = problems.iter().map(|p| format!("{name}: {p}")).collect();
+        if let Some(force) = focus_force(rules, pick).filter(|n| Some(*n) != self.rating) {
+            problems.push(format!("needs Force {force} for its power"));
+        }
+        problems
+    }
+
     /// Malformed picks in it; `host` is what it is part of.
     pub(super) fn problems(&self, rules: &Rules, host: Option<&Gear>) -> Vec<String> {
         let Some(gear) = self.gear(rules) else {
@@ -260,6 +288,7 @@ impl GearPick {
             (_, None) => {}
             (_, Some(_)) => problems.push("takes no spirit type".to_owned()),
         }
+        problems.extend(self.power_in_problems(rules, gear));
         if self.bonded && !gear.is_focus() {
             problems.push("is no focus to bond".to_owned());
         }

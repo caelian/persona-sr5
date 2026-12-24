@@ -292,18 +292,17 @@ def way(id, cost, en, de, powers=(), before="", after="", mentor=None, effects=N
     lines += [f"way.{k}" for k in keys + ([after] if after else [])] or ["way = {}"]
     sg(id, P, f"karma = {cost}", en, de, requires=ADEPTS, extra="\n".join(lines), note=note)
 
-FOCUS = "Bonding a {} costs 2 Karma less (stage 9)."
-QI_FOCUS = FOCUS.format("qi focus for a listed Improved Ability")
 way("artisans-way", 20, ("The Artisan's Way", 176), ("Der Weg des Handwerkers", 208),
     ["analytics", "enhanced-perception", "heightened-concentration",
      IMPROVED + '[{ category = "technical" }, { category = "vehicle" }]',
      'id = "improved-potential", limits = ["mental"]', "metabolic-control", "three-dimensional-memory"],
-    note="Adept Centering for Vehicle and Technical skills (stage 10). " + QI_FOCUS)
+    after='qi-foci = [{ category = "technical" }, { category = "vehicle" }]',
+    note="Adept Centering for Vehicle and Technical skills (stage 10).")
 way("artists-way", 20, ("The Artist's Way", 176), ("Der Weg des Künstlers", 209),
     ["astral-perception", "cool-resolve", "enhanced-perception", IMPROVED + '[{ skill = "artisan" }]',
      "kinesics-mastery", "metabolic-control", "voice-control"],
-    before="# EN also lists Three-Dimensional Memory; DE wins.",
-    note="Adept Centering for artistic Performance and Artisan tests (stage 10). " + QI_FOCUS)
+    before="# EN also lists Three-Dimensional Memory; DE wins.", after='qi-foci = [{ skill = "artisan" }]',
+    note="Adept Centering for artistic Performance and Artisan tests (stage 10).")
 way("athletes-way", 20, ("The Athlete's Way", 176), ("Der Weg des Athleten", 207),
     ["improved-ability", "improved-physical-attribute", "improved-potential", "pain-resistance",
      "rapid-healing", "skate", "spirit-ram", "wall-running"],
@@ -322,14 +321,16 @@ way("burnouts-way", 15, ("The Burnout's Way", 177), ("Der Weg des Ausgebrannten"
 way("invisible-way", 20, ("The Invisible Way", 177), ("Der Unsichtbare Weg", 209),
     ["blind-fighting", "combat-sense", "critical-strike", "enhanced-perception", "killing-hands",
      "motion-sense", "nerve-strike", "skate", "three-dimensional-memory", "traceless-walk", "wall-running"],
-    before="# EN also lists Light Body (errata: was Great Leap); DE wins.", note=FOCUS.format("qi focus for Improved Ability with a non-combat physical skill"))
+    before="# EN also lists Light Body (errata: was Great Leap); DE wins.",
+    after='qi-foci = [{ category = "physical" }]')
 way("magicians-way", 20, ("The Magician's Way", 178), ("Der Weg des Zauberers", 209),
     after='except = ["improved-reflexes"]', note="Every metamagic is open (SG-DE errata; stage 10).")
 way("speakers-way", 20, ("The Speaker's Way", 178), ("Der Weg des Sprechers", 209),
     ["analytics", "cool-resolve", "enhanced-perception", IMPROVED + '[{ category = "social" }]',
      'id = "improved-potential", limits = ["mental", "social"]', "kinesics-mastery",
      "three-dimensional-memory", "voice-control"],
-    note="+1 die with Flexible Signature and Masking (stage 10). " + QI_FOCUS)
+    after='qi-foci = [{ category = "social" }]',
+    note="+1 die with Flexible Signature and Masking (stage 10).")
 way("spiritual-way", 20, ("The Spiritual Way", 178), ("Der Geisterweg", 208),
     ["astral-perception", "elemental-strike", "elemental-weapon", "enhanced-perception",
      "killing-hands", "magic-sense", "mystic-armor"], after="other-way = true", mentor="any",

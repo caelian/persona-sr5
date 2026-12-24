@@ -15,9 +15,8 @@ pub(super) fn magic(
         return div();
     };
     // Listed while set on another type too, so the report's error can be cleared.
-    let has_powers = matches!(magic.kind.as_str(), ADEPT | MYSTIC_ADEPT)
-        || !magic.powers.is_empty()
-        || magic.power_points.is_some();
+    let has_powers =
+        character.is_adept() || !magic.powers.is_empty() || magic.power_points.is_some();
     let split = has_powers && magic.kind != ADEPT;
     let powers = has_powers && (show_powers || !split);
     let casting = !(split && powers);
@@ -58,7 +57,7 @@ pub(super) fn magic(
         right = right.children(formula_lists(rules, character, magic, cx));
     }
     if powers {
-        left = left.children(power_bonuses(rules, character, &magic.powers, cx));
+        left = left.children(power_bonuses(rules, character, cx));
     }
     let page = columns(FORM, left, right).text_sm();
     if !split {
@@ -387,12 +386,9 @@ fn mentor(rules: &Rules, character: &Character, mut form: Div, cx: &mut Context<
 }
 
 /// What the powers alone add, and what else they do.
-fn power_bonuses(
-    rules: &Rules,
-    character: &Character,
-    picks: &[PowerPick],
-    cx: &App,
-) -> Option<Div> {
+fn power_bonuses(rules: &Rules, character: &Character, cx: &App) -> Option<Div> {
+    let active = character.active_powers(rules);
+    let picks = || active.iter().map(|p| p.pick);
     let (mut always, mut situational) = (Vec::new(), Vec::new());
     for bonus in character.power_bonuses(rules) {
         let order = match bonus.to {
@@ -409,17 +405,15 @@ fn power_bonuses(
     }
     always.sort();
     situational.sort();
-    // By name; the levels a mentor gives are a pick of their own.
-    let noted = picks.iter().map(|p| {
+    // By name; the levels a mentor or a focus gives are a pick of their own.
+    let noted = picks().map(|p| {
         let notes = notes(rules, "adept-powers", &p.id);
         (power_label(rules, p), notes)
     });
     let mut noted: BTreeMap<_, _> = noted.collect();
     noted.retain(|_, notes| !notes.is_empty());
-    let outdone = picks
-        .iter()
-        .filter_map(|p| outdone_text(rules, character, p));
-    let outdone: Vec<_> = outdone.collect();
+    let outdone = picks().filter_map(|p| outdone_text(rules, character, p));
+    let outdone: std::collections::BTreeSet<_> = outdone.collect();
     if always.is_empty() && situational.is_empty() && noted.is_empty() && outdone.is_empty() {
         return None;
     }
@@ -563,7 +557,8 @@ fn power_list(
         header = header.child(cell(DISCOUNT).whitespace_nowrap().child(title));
     }
     let mut rows = Vec::new();
-    if !picks.is_empty() {
+    let active = character.active_powers(rules);
+    if !active.is_empty() {
         rows.push(header.child(cell(REMOVE)));
     }
     for (i, pick) in picks.iter().enumerate() {
@@ -624,18 +619,30 @@ fn power_list(
         });
         rows.push(row.child(cell(REMOVE).child(remove)));
     }
+    // Those of qi foci are changed on the Gear tab.
+    for power in active.iter().filter(|p| p.focus.is_some()) {
+        let level = power.level.map_or(String::new(), |n| n.to_string());
+        let mut row = ruled_row(cx)
+            .gap_2p5()
+            .pl_2()
+            .child(name_cell(
+                power_label(rules, power.pick),
+                String::new(),
+                false,
+                cx,
+            ))
+            .child(muted(level, cx).w(px(STEPPER)))
+            .child(muted("focus", cx).w(px(COST)));
+        if discounted {
+            row = row.child(cell(DISCOUNT));
+        }
+        rows.push(row.child(cell(REMOVE)));
+    }
     let powers = rules
         .adept_powers
         .iter()
-        .filter(|power| character.meets_requires(rules, power.requires.as_ref()))
-        .filter_map(|power| {
-            let base = PowerPick {
-                id: power.id.clone(),
-                level: power.cost.is_none().then_some(1),
-                ..Default::default()
-            };
-            power_offer(rules, character, power, base)
-        })
+        .filter(|power| character.may_buy_power(rules, power))
+        .filter_map(|power| power_offer(rules, character, power, lowest_power(power)))
         .collect();
     let free = character.mentor_powers(rules).1;
     let mut ids: Vec<&String> = free.iter().flat_map(|f| f.powers).collect();
@@ -669,6 +676,15 @@ fn power_list(
     let add = add_free.into_iter().chain(add).collect();
     let head = list_head("Adept powers", about, add, cx);
     magic_list(head, rows, "No powers chosen", cx)
+}
+
+/// The power at its first level, without its choice.
+pub(super) fn lowest_power(power: &AdeptPower) -> PowerPick {
+    PowerPick {
+        id: power.id.clone(),
+        level: power.cost.is_none().then_some(1),
+        ..Default::default()
+    }
 }
 
 /// Whether the pick can be added beside those listed; a free one also has to be granted.
@@ -730,15 +746,27 @@ fn power_offer(
     })
 }
 
-/// `base` with each of the power's choices still open, by name; as it is for a power
-/// without one, or with one to type.
+/// Those of `all_power_choices` still open.
 fn power_choices(
     rules: &Rules,
     character: &Character,
     power: &AdeptPower,
     base: &PowerPick,
 ) -> Vec<(String, PowerPick)> {
-    let choices: Vec<(String, PowerPick)> = match power.choice {
+    let open = |(_, pick): &(String, PowerPick)| power_open(rules, character, power, pick);
+    let choices = all_power_choices(rules, character, power, base);
+    choices.into_iter().filter(open).collect()
+}
+
+/// `base` with each of the power's choices, by name; as it is for a power without one, or
+/// with one to type.
+pub(super) fn all_power_choices(
+    rules: &Rules,
+    character: &Character,
+    power: &AdeptPower,
+    base: &PowerPick,
+) -> Vec<(String, PowerPick)> {
+    match power.choice {
         None | Some(PowerChoice::Detail) => vec![(String::new(), base.clone())],
         Some(PowerChoice::Attribute) => {
             enum_choices(AttributeKind::Physical.attributes(), |a| PowerPick {
@@ -776,9 +804,7 @@ fn power_choices(
                 })
                 .collect()
         }
-    };
-    let open = |(_, pick): &(String, PowerPick)| power_open(rules, character, power, pick);
-    choices.into_iter().filter(open).collect()
+    }
 }
 
 /// The character with the power added, unless it is listed already, and the pick as
@@ -810,7 +836,7 @@ fn power_details(
     let rules = this.rules.as_ref().ok()?;
     let character = this.character.as_ref()?;
     let mut pick = this.power_draft.clone()?;
-    let power = rules.adept_powers.iter().find(|p| p.id == pick.id)?;
+    let power = pick.power(rules)?;
     let title = display_name(rules, "adept-powers", &power.id);
     let mut body = div().v_flex().child(div().font_semibold().child(title));
     let mut missing = None;

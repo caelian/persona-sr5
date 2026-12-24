@@ -871,6 +871,8 @@ pub enum GearChoice {
     SpellCategory,
     /// The type of spirit a focus is made for.
     Spirit,
+    /// The adept power in a qi focus, which sets its Force.
+    Power,
 }
 
 /// What a part goes into.

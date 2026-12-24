@@ -532,7 +532,8 @@ way.powers = [
     { id = "metabolic-control" },
     { id = "three-dimensional-memory" },
 ]
-# Adept Centering for Vehicle and Technical skills (stage 10). Bonding a qi focus for a listed Improved Ability costs 2 Karma less (stage 9).
+way.qi-foci = [{ category = "technical" }, { category = "vehicle" }]
+# Adept Centering for Vehicle and Technical skills (stage 10).
 unmodelled = true
 
 [[quality]]
@@ -550,7 +551,8 @@ way.powers = [
     { id = "metabolic-control" },
     { id = "voice-control" },
 ]
-# Adept Centering for artistic Performance and Artisan tests (stage 10). Bonding a qi focus for a listed Improved Ability costs 2 Karma less (stage 9).
+way.qi-foci = [{ skill = "artisan" }]
+# Adept Centering for artistic Performance and Artisan tests (stage 10).
 unmodelled = true
 
 [[quality]]
@@ -624,8 +626,7 @@ way.powers = [
     { id = "traceless-walk" },
     { id = "wall-running" },
 ]
-# Bonding a qi focus for Improved Ability with a non-combat physical skill costs 2 Karma less (stage 9).
-unmodelled = true
+way.qi-foci = [{ category = "physical" }]
 
 [[quality]]
 id = "magicians-way"
@@ -651,7 +652,8 @@ way.powers = [
     { id = "three-dimensional-memory" },
     { id = "voice-control" },
 ]
-# +1 die with Flexible Signature and Masking (stage 10). Bonding a qi focus for a listed Improved Ability costs 2 Karma less (stage 9).
+way.qi-foci = [{ category = "social" }]
+# +1 die with Flexible Signature and Masking (stage 10).
 unmodelled = true
 
 [[quality]]

@@ -4,6 +4,16 @@ use crate::rules::Gear;
 /// Off the Karma to bond a focus that the character's Way favors (SG p.178, SG-DE p.208).
 const WAY_DISCOUNT: u32 = 2;
 
+/// Force of a qi focus for each Power Point its power costs (Core p.319, GRW p.318).
+const FORCE_PER_POWER_POINT: f64 = 4.0;
+
+/// The Force of a qi focus with the power, at the printed cost (ruling, user 2026-12-24);
+/// `None` for one that is unknown or has no such level.
+pub fn focus_force(rules: &Rules, pick: &PowerPick) -> Option<u8> {
+    let power = pick.power(rules)?;
+    Some((power.cost_at(pick.level)? * FORCE_PER_POWER_POINT) as u8)
+}
+
 /// The bonded foci of a character.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Foci {
@@ -30,7 +40,12 @@ impl Character {
     /// Karma to bond the focus; 0 for anything else.
     pub fn bonding_karma(&self, rules: &Rules, pick: &GearPick) -> u32 {
         let rate = pick.gear(rules).and_then(|g| g.bonding).unwrap_or(0);
-        let favored = self.way(rules).is_some_and(|w| w.foci.contains(&pick.id));
+        let ability = pick.power.as_ref().filter(|p| p.id == IMPROVED_ABILITY);
+        let favored = self.way(rules).is_some_and(|way| {
+            let sets = &way.qi_foci;
+            let listed = |p: &PowerPick| !sets.is_empty() && names_skill(rules, sets, p);
+            way.foci.contains(&pick.id) || ability.is_some_and(listed)
+        });
         let discount = if favored { WAY_DISCOUNT } else { 0 };
         (u32::from(rate) * u32::from(pick.rating.unwrap_or(0))).saturating_sub(discount)
     }
@@ -83,6 +98,39 @@ impl Character {
         if foci.force > foci.force_max {
             let (force, max) = (foci.force, foci.force_max);
             errors.push(format!("foci: Force {force} bonded in all, at most {max}"));
+        }
+        self.qi_foci_report(rules, report);
+    }
+
+    /// Core p.319, GRW p.318.
+    fn qi_foci_report(&self, rules: &Rules, report: &mut CreationReport) {
+        let active = self.active_powers(rules);
+        for (focus, _) in self.bonded_foci() {
+            let Some(pick) = &focus.power else {
+                continue;
+            };
+            let name = format!("gear `{}`: power `{}`", focus.id, pick.id);
+            if !self.is_adept() {
+                report.errors.push(format!("{name}: only for adepts"));
+                continue;
+            }
+            if !self.in_use(focus) {
+                continue;
+            }
+            let power = pick.power(rules);
+            let requires = power.and_then(|p| p.requires.as_ref());
+            if !self.meets_requires(rules, requires) {
+                let problem = "requirements not met, does nothing until they are";
+                report.warnings.push(format!("{name}: {problem}"));
+                continue;
+            }
+            let mut given = active.iter();
+            let given = given.find(|p| p.focus.is_some_and(|f| std::ptr::eq(f, focus)));
+            let level = pick.level.map(|n| n.saturating_mul(focus.quantity));
+            if given.is_none_or(|p| p.level < level) {
+                let problem = "more than the power's maximum, the rest does nothing";
+                report.warnings.push(format!("{name}: {problem}"));
+            }
         }
     }
 }

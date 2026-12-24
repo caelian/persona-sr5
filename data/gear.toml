@@ -2908,6 +2908,16 @@ avail = { per-rating = 4 }
 legality = "restricted"
 
 [[gear]]
+id = "qi-focus"
+category = "foci"
+ratings = [1, 255]
+bonding = 2
+choice = "power"
+cost = { per-rating = 3000 }
+avail = { per-rating = 3 }
+legality = "restricted"
+
+[[gear]]
 id = "counterspelling-focus"
 category = "foci"
 ratings = [1, 255]

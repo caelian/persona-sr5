@@ -858,6 +858,7 @@ impl Rules {
         for id in &way.foci {
             require(index, "gear", id, problems);
         }
+        active_set_problems(&way.qi_foci, "qi-foci", index, problems);
         for listed in &way.powers {
             active_set_problems(&listed.skills, "skills", index, problems);
             let narrows = [

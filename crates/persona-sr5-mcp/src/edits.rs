@@ -132,13 +132,19 @@ pub enum Edit {
     AddPower {
         pick: PowerPick,
     },
-    /// Buys an item, or a part for the item at the place `into`.
+    /// Buys an item, or a part for the item at the place `into`. The rating of a qi focus
+    /// follows from its `power`.
     BuyGear {
         pick: GearPick,
         #[serde(default)]
         into: gear::Place,
     },
-    /// Parts that share the rating follow.
+    /// Changes the power in a qi focus, and with it the Force.
+    SetFocusPower {
+        place: gear::Place,
+        power: PowerPick,
+    },
+    /// Parts that share the rating follow; not for a qi focus.
     SetGearRating {
         place: gear::Place,
         rating: u8,
@@ -362,7 +368,7 @@ fn make(
         }
         Edit::AddPower { pick } => {
             has_magic(c)?;
-            let power = rules.adept_powers.iter().find(|p| p.id == pick.id);
+            let power = pick.power(rules);
             let power = power.ok_or_else(|| format!("no `{}` in adept-powers", pick.id))?;
             let per_level = power.per_level.is_some();
             let listed = c.magic.iter().flat_map(|m| &m.powers).count();
@@ -372,8 +378,19 @@ fn make(
             }
         }
         Edit::BuyGear { pick, into } => buy_gear(rules, c, pick, into)?,
+        Edit::SetFocusPower { place, power } => {
+            let gear = gear_at(c, place)?.gear(rules);
+            if !gear.is_some_and(holds_power) {
+                return Err("the item holds no power".into());
+            }
+            known(rules, "adept-powers", &power.id)?;
+            gear::edit_at(c, place, |p| gear::set_power(rules, p, power.clone()));
+        }
         Edit::SetGearRating { place, rating } => {
             let gear = gear_at(c, place)?.gear(rules);
+            if gear.is_some_and(holds_power) {
+                return Err("its Force follows from its power, use set-focus-power".into());
+            }
             let [min, max] = gear
                 .and_then(|g| g.ratings)
                 .ok_or("the item has no rating")?;
@@ -629,13 +646,19 @@ fn buy_gear(
     let missing = match gear.choice {
         Some(GearChoice::SpellCategory) if pick.spells.is_none() => Some("`spells`"),
         Some(GearChoice::Spirit) if pick.spirit.is_none() => Some("a `spirit`"),
+        Some(GearChoice::Power) if pick.power.is_none() => Some("a `power`"),
         _ => None,
     };
     if let Some(missing) = missing {
         return Err(format!("gear `{}` needs {missing}", pick.id));
     }
+    let mut pick = pick.clone();
+    if let Some(power) = pick.power.clone().filter(|_| holds_power(gear)) {
+        known(rules, "adept-powers", &power.id)?;
+        gear::set_power(rules, &mut pick, power);
+    }
     let misfit = if into.is_empty() {
-        gear::barred(rules, c, pick)
+        gear::barred(rules, c, &pick)
     } else {
         gear_at(c, into)?;
         gear::misfit(rules, c, into, gear, pick.rating)
@@ -643,6 +666,10 @@ fn buy_gear(
     if let Some(misfit) = misfit {
         return Err(format!("gear `{}`: {misfit}", pick.id));
     }
-    gear::buy(rules, c, into, pick.clone());
+    gear::buy(rules, c, into, pick);
     Ok(())
+}
+
+fn holds_power(gear: &Gear) -> bool {
+    gear.choice == Some(GearChoice::Power)
 }

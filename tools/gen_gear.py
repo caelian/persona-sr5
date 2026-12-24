@@ -8,7 +8,7 @@
 # p.409 against contact only, but its text and GRW p.410 against inhalation too.
 # skilljack EN Essence Rating x 0.1, Rating x 20,000.
 # Weapons: gen_weapons.py.
-# Not here yet: qi foci, autosofts (drones), the lifestyle costs of the suprathyroid gland and the symbiotes.
+# Not here yet: autosofts (drones), the lifestyle costs of the suprathyroid gland and the symbiotes.
 # muscle toner / augmentation: EN with nothing else that raises the attribute, DE not with muscle
 # replacement only. skillwires: DE erratum availability Rating x 3, both our books print x 4.
 # skillsofts: EN availability 8 / 4 / 2, as DE before its erratum.
@@ -1009,6 +1009,9 @@ for id, en, de, kind, extra in [
     ("spell-shaping-focus", "Spell shaping focus", "Formungsfokus", "metamagic", [feature("adds-to-spell-shaping")]),
     # EN raises Magic, DE adds dice to Sorcery, Conjuring, Enchanting and all tests with Magic; DE wins.
     ("power-focus", "Power focus", "Kraftfokus", "power", [effects(dice('attribute = "magic"', BY_RATING))]),
+    # The power in it sets its Force: 4 times the Power Points it costs, without a Way's discount
+    # (ruling, user 2026-12-24). EN asks for less Force for a power the adept has, DE doesn't; DE wins.
+    ("qi-focus", "Qi focus", "Qi-Fokus", "qi", ['choice = "power"']),
     ("counterspelling-focus", "Counterspelling focus", "Antimagiefokus", "spell",
      [SPELLS, effects(about_spells("counterspelling"), dice(None, BY_RATING, "resisting-spells-of-the-focus"))]),
     ("ritual-spellcasting-focus", "Ritual spellcasting focus", "Ritualfokus", "spell",
@@ -1066,7 +1069,7 @@ for i, (id, en, de, toml) in enumerate(G):
     if others:
         G[i] = (id, en, de, toml.replace("\ncost = ", f"\nconflicts = [{', '.join(map(q, others))}]\ncost = ", 1))
 
-assert len({x[0] for x in G}) == len(G) == 481, len(G)
+assert len({x[0] for x in G}) == len(G) == 482, len(G)
 
 HEAD = """# Gear (Core p.243-246, p.267, p.318-320, p.421-461 / GRW p.241-243, p.317-319, p.424-467).
 # `cost` (nuyen) and `avail`: a number, `{ base, per-rating }`, or one value per rating.
