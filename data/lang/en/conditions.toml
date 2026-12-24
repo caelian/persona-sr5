@@ -618,10 +618,6 @@ source = { book = "sr5", page = 87 }
 name = "Tests when interacting with AR, VR or simsense"
 source = { book = "sr5", page = 83 }
 
-[using-knowledge-or-language]
-name = "Tests with Knowledge or Language skills"
-source = { book = "sr5", page = 460 }
-
 [using-lethal-force]
 name = "Using lethal force"
 source = { book = "fa", page = 95 }

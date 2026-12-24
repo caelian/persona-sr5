@@ -2373,7 +2373,7 @@ id = "mnemonic-enhancer"
 category = "cultured-bioware"
 essence = { per-rating = 10 }
 ratings = [1, 3]
-effects = [{ modify = { stat = { limit = "mental" }, by = { per-level = 1 } } }, { dice = { pool = { test = "memory" }, by = { per-level = 1 } } }, { dice = { by = { per-level = 1 }, when = "using-knowledge-or-language" } }]
+effects = [{ modify = { stat = { limit = "mental" }, by = { per-level = 1 } } }, { dice = { pool = { test = "memory" }, by = { per-level = 1 } } }, { dice = { pool = "knowledge", by = { per-level = 1 } } }, { dice = { pool = "language", by = { per-level = 1 } } }]
 cost = { per-rating = 9000 }
 avail = { per-rating = 5 }
 

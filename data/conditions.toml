@@ -467,9 +467,6 @@ id = "unsteady-hands-episode"
 id = "using-ar-vr-simsense"
 
 [[condition]]
-id = "using-knowledge-or-language"
-
-[[condition]]
 id = "using-lethal-force"
 
 [[condition]]

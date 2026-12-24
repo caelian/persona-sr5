@@ -96,6 +96,7 @@ pub(super) fn profiles_page(rules: &Rules, shown: &str, cx: &mut Context<Persona
         };
         ask_in(
             "Name of the new profile",
+            "",
             "Create",
             read,
             window,

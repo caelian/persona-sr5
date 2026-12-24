@@ -31,10 +31,11 @@ use gpui_component::{
 use persona_sr5_core::character::{
     ADEPT, Base, BasePart, Bonus, BonusKind, BonusTo, Character, ComplexFormPick, Contact,
     Creation, CreationMethod, CreationReport, DicePool, ESSENCE_MAX, Essence, Formula, GearPick,
-    Initiative, KnowledgeKind, KnowledgePick, LETTERS, Level, MENTOR_SPIRIT, MYSTIC_ADEPT, Magic,
-    MentorSide, NATURAL, PowerPick, Priorities, Priority, Profile, QualityPick, RitualPick,
-    RuleChoices, Scope, Side, SkillKey, SkillPick, Source, SourceBonus, Value, is_mastery, is_way,
-    mentor_offers_skill, power_allows_skill, power_cost,
+    Initiative, KNOWLEDGE_POINTS, KnowledgeKind, KnowledgePick, LETTERS, Level, MENTOR_SPIRIT,
+    MYSTIC_ADEPT, Magic, MentorSide, NATURAL, PowerPick, Priorities, Priority, Profile,
+    QualityPick, RitualPick, RuleChoices, SPECIALIZATION_DICE, Scope, Side, SkillKey, SkillPick,
+    Source, SourceBonus, Value, is_mastery, is_way, mentor_offers_skill, power_allows_skill,
+    power_cost,
 };
 use persona_sr5_core::edit::*;
 use persona_sr5_core::files::replace_file;
@@ -123,8 +124,7 @@ struct Persona {
     played: BTreeMap<String, String>,
     character: Option<Character>,
     name: Entity<InputState>,
-    /// One name input per knowledge pick / contact, in list order.
-    knowledge_names: Vec<Entity<InputState>>,
+    /// One name input per contact, in list order.
     contact_names: Vec<Entity<InputState>>,
     path: Option<PathBuf>,
     /// The character as in its file, or as created.
@@ -140,6 +140,8 @@ struct Persona {
     gear_draft: Option<GearPick>,
     power_draft: Option<PowerPick>,
     quality_draft: Option<QualityPick>,
+    /// The same for the knowledge picker; an open specialization is still in brackets.
+    knowledge_draft: Option<KnowledgePick>,
     /// The profile on the page of rule profiles while that is open; empty = the first.
     editing_profile: Option<String>,
 }
@@ -491,9 +493,7 @@ impl Render for Persona {
                     Tab::Overview => overview(rules, character, &self.name, cx).into_any_element(),
                     Tab::Attributes => attributes(rules, character, cx).into_any_element(),
                     Tab::Skills => {
-                        let names = &self.knowledge_names;
-                        skills(rules, character, names, &mut self.skills, window, cx)
-                            .into_any_element()
+                        skills(rules, character, &mut self.skills, window, cx).into_any_element()
                     }
                     Tab::Qualities => qualities(rules, character, cx).into_any_element(),
                     Tab::Contacts => {
@@ -509,10 +509,7 @@ impl Render for Persona {
         };
         let page = div().size_full().p_4();
         let profiles = self.editing_profile.is_some();
-        let own_scroll = !profiles
-            && self.character.is_some()
-            && self.tab == Tab::Skills
-            && !self.skills.knowledge;
+        let own_scroll = !profiles && self.character.is_some() && self.tab == Tab::Skills;
         let page = if own_scroll {
             // The lists scroll down by themselves.
             page.child(body).into_any_element()
@@ -671,7 +668,6 @@ fn open_window(
                     character,
                     trail: Trail::default(),
                     name,
-                    knowledge_names: Vec::new(),
                     contact_names: Vec::new(),
                     path: path.flatten(),
                     tab: Tab::Overview,
@@ -681,6 +677,7 @@ fn open_window(
                     gear_draft: None,
                     power_draft: None,
                     quality_draft: None,
+                    knowledge_draft: None,
                     editing_profile: None,
                 };
                 this.show_names(window, cx);

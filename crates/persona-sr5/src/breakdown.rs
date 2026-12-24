@@ -151,7 +151,7 @@ fn base_part(part: BasePart, n: i32) -> String {
     match part {
         BasePart::Defaulting => format!("{n} untrained"),
         BasePart::Attribute(a) => format!("{a:?} {n}"),
-        BasePart::Skillsoft => format!("Activesoft {n} (no Edge)"),
+        BasePart::Skillsoft => format!("Skillsoft {n} (no Edge)"),
         BasePart::Essence(exact) if exact != Essence::points(n as u8) => {
             format!("Essence {n} (from {exact})")
         }

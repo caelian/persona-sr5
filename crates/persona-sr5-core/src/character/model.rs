@@ -390,6 +390,18 @@ pub enum KnowledgeKind {
     Language,
 }
 
+impl KnowledgeKind {
+    /// The attribute its skills are linked to: Core p.148, p.150 / GRW p.75, p.149-150.
+    pub fn attribute(self) -> Attribute {
+        match self {
+            KnowledgeKind::Academic | KnowledgeKind::Professional => Attribute::Logic,
+            KnowledgeKind::Street | KnowledgeKind::Interest | KnowledgeKind::Language => {
+                Attribute::Intuition
+            }
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Contact {

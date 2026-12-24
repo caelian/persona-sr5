@@ -10,6 +10,7 @@ pub(super) fn ask_text(
 ) {
     ask_in(
         title,
+        "",
         button,
         |_| None,
         window,
@@ -35,6 +36,7 @@ pub(super) fn ask_nuyen(
     };
     ask_in(
         title,
+        "",
         "Apply",
         read,
         window,
@@ -47,20 +49,24 @@ pub(super) fn ask_nuyen(
     );
 }
 
-/// Dialog with one text input that shows below how the text is `read`, or why it isn't
+/// Dialog with one text input, `present` in it, that shows below how the text is `read`, or why it isn't
 /// accepted; `button` hands the trimmed text to `set`.
 pub(super) fn ask_in(
     title: impl Into<SharedString>,
+    present: &str,
     button: &'static str,
     read: impl Fn(&str) -> Option<Result<String, String>> + 'static,
     window: &mut Window,
     cx: &mut Context<Persona>,
     set: impl Fn(&mut Persona, &mut Window, &mut Context<Persona>, String) + 'static,
 ) {
-    let input = cx.new(|cx| InputState::new(window, cx));
+    let input = cx.new(|cx| InputState::new(window, cx).default_value(present.to_string()));
     let entity = cx.entity();
     let (title, set) = (title.into(), Rc::new(set));
-    input.update(cx, |input, cx| input.focus(window, cx));
+    input.update(cx, |input, cx| {
+        input.focus(window, cx);
+        input.select_all(window, cx);
+    });
     window.open_dialog(cx, move |dialog, _, cx| {
         let field = Input::new(&input);
         let text = input.read(cx).value().trim().to_string();

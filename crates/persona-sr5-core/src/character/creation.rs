@@ -1,5 +1,8 @@
 use super::*;
 
+/// The pool for knowledge and language skills, there with every creation method.
+pub const KNOWLEDGE_POINTS: &str = "free knowledge points";
+
 impl Character {
     /// Broken references and picks, or the creation report once there are none.
     pub fn problems(&self, rules: &Rules) -> CreationReport {
@@ -697,7 +700,7 @@ impl Character {
         }
 
         pools.push(Pool {
-            name: "free knowledge points",
+            name: KNOWLEDGE_POINTS,
             used: knowledge_used,
             available: free,
             exact: false,

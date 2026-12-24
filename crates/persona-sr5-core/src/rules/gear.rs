@@ -398,7 +398,11 @@ impl Gear {
             && pool.is_none_or(|pool| {
                 matches!(
                     pool,
-                    PoolTarget::Test(_) | PoolTarget::Skill(_) | PoolTarget::Category(_)
+                    PoolTarget::Test(_)
+                        | PoolTarget::Skill(_)
+                        | PoolTarget::Category(_)
+                        | PoolTarget::Knowledge
+                        | PoolTarget::Language
                 )
             })
     }

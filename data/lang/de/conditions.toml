@@ -618,10 +618,6 @@ source = { book = "sr5-de", page = 91 }
 name = "Proben im Zusammenhang mit AR, VR oder SimSinn"
 source = { book = "sr5-de", page = 93 }
 
-[using-knowledge-or-language]
-name = "Proben mit Wissens- oder Sprachfertigkeiten"
-source = { book = "sr5-de", page = 466 }
-
 [using-lethal-force]
 name = "Einsatz tödlicher Gewalt"
 source = { book = "vk", page = 97 }

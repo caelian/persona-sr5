@@ -1,18 +1,29 @@
 use super::*;
 
-pub fn add_knowledge(rules: &Rules, c: &mut Character) {
-    add_named_knowledge(rules, c, String::new(), KnowledgeKind::default());
-}
-
 /// Adds the skill at its first rank.
 pub fn add_named_knowledge(rules: &Rules, c: &mut Character, name: String, kind: KnowledgeKind) {
-    c.knowledge.push(KnowledgePick {
+    let pick = KnowledgePick {
         name,
         kind,
         ..Default::default()
+    };
+    add_knowledge_pick(rules, c, pick);
+}
+
+/// Adds the skill as set up; free points pay for it while there are any, whatever `pick`
+/// says of points.
+pub fn add_knowledge_pick(rules: &Rules, c: &mut Character, pick: KnowledgePick) {
+    c.knowledge.push(KnowledgePick {
+        name: pick.name,
+        kind: pick.kind,
+        ..Default::default()
     });
-    // Gives it its first rank, whose price goes by the kind.
-    edit_knowledge(rules, c, c.knowledge.len() - 1, |_| ());
+    // The price of the ranks goes by the kind, so that comes first.
+    edit_knowledge(rules, c, c.knowledge.len() - 1, |k| {
+        k.rating = pick.rating;
+        k.native = pick.native;
+        k.specializations = pick.specializations;
+    });
 }
 
 /// Only a language can be native, and a native language has neither rating, points nor
@@ -42,7 +53,7 @@ pub fn edit_knowledge(
     let specs = k.specializations.len();
     k.specialization_points = k.specialization_points.min(specs as u8);
     let ranks = rating.saturating_sub(old);
-    let pool = "free knowledge points";
+    let pool = KNOWLEDGE_POINTS;
     character.spend_points(rules, pool, ranks, |c| c.knowledge[i].points += 1);
     let first = u8::from(had == 0 && specs > 0);
     character.spend_points(rules, pool, first, |c| {
@@ -62,7 +73,7 @@ pub fn remove_knowledge(c: &mut Character, i: usize) {
 }
 
 /// Qualities naming the knowledge skill follow the rename, unless another skill
-/// still has the name: typing "Law enforcement" passes "Law".
+/// still has the name.
 pub fn rename_knowledge(c: &mut Character, i: usize, value: String) {
     let Some(k) = c.knowledge.get_mut(i) else {
         return;
@@ -82,6 +93,10 @@ pub fn rename_knowledge(c: &mut Character, i: usize, value: String) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn add_knowledge(rules: &Rules, c: &mut Character) {
+        add_named_knowledge(rules, c, String::new(), KnowledgeKind::Street);
+    }
 
     #[test]
     fn new_ranks_take_free_points() {
@@ -151,6 +166,27 @@ mod tests {
     }
 
     #[test]
+    fn a_pick_set_up_beforehand_takes_free_points() {
+        let (rules, mut c) = rules_and_human();
+        // (1 + 1) x 2 free points.
+        c.attributes = NATURAL.map(|a| (a, 1)).into();
+        let pick = KnowledgePick {
+            name: "Law".into(),
+            kind: KnowledgeKind::Academic,
+            rating: Some(3),
+            specializations: vec!["UCAS".into()],
+            ..Default::default()
+        };
+        add_knowledge_pick(&rules, &mut c, pick.clone());
+        let paid = KnowledgePick {
+            points: 3,
+            specialization_points: 1,
+            ..pick
+        };
+        assert_eq!(c.knowledge, [paid]);
+    }
+
+    #[test]
     fn qualities_follow_knowledge() {
         let (_, mut c) = rules_and_human();
         for name in ["Law", ""] {
@@ -167,7 +203,7 @@ mod tests {
             ..Default::default()
         });
         let named = |c: &Character| c.qualities[0].knowledge.clone().unwrap();
-        // Another skill passing through the name does not take the quality along.
+        // Another skill that had the name for a while does not take the quality along.
         rename_knowledge(&mut c, 1, "Law".into());
         rename_knowledge(&mut c, 1, "Law enforcement".into());
         assert_eq!(named(&c), "Law");

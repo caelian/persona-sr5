@@ -1,5 +1,6 @@
 use super::implants::boosts_reaction;
 use super::*;
+use crate::rules::GearChoice;
 
 impl Character {
     /// `base` plus the `modify` effects on `wanted`.
@@ -247,7 +248,7 @@ impl Character {
                     let casts = ["spellcasting", "alchemy", "ritual-spellcasting"];
                     casts.contains(&&*s.id).then_some(Scope::Spell(*c))
                 }
-                PoolTarget::Test(_) => None,
+                PoolTarget::Knowledge | PoolTarget::Language | PoolTarget::Test(_) => None,
             }?;
             match against {
                 Some(against) if scope != Scope::All => scope.covers(against).then_some(Scope::All),
@@ -261,16 +262,9 @@ impl Character {
             let names = p.specializations.iter().chain(&p.custom_specializations);
             names.map(String::as_str)
         });
-        let specialized = |name, by, learned_instead| Bonus {
-            kind: BonusKind::Dice,
-            scope: Scope::Specialization {
-                name,
-                learned_instead,
-            },
-            when: None,
-            by,
-            source: Source::entry("skills", &s.id),
-        };
+        let source = Source::entry("skills", &s.id);
+        let specialized =
+            |name, by, learned_instead| Bonus::specialized(name, by, learned_instead, source);
         if let Some(pool) = &mut learned {
             let dice = special
                 .clone()
@@ -315,6 +309,72 @@ impl Character {
         Some(chipped)
     }
 
+    /// The knowledge skill's or language's dice; `None` for a native language, which
+    /// needs no test.
+    pub fn knowledge_pool<'a>(
+        &'a self,
+        rules: &'a Rules,
+        pick: &'a KnowledgePick,
+    ) -> Option<DicePool<'a>> {
+        let rating = (BasePart::Rating, pick.rating?.into());
+        let mut pool = self.knowledge_dice(rules, &pick.name, pick.kind, rating);
+        let source = Source::entry("knowledge-skills", &pick.name);
+        let special = pick.specializations.iter();
+        let special =
+            special.map(|name| Bonus::specialized(name, SPECIALIZATION_DICE, false, source));
+        pool.bonuses.extend(special);
+        Some(pool)
+    }
+
+    /// The dice with one of `skillsoft_knowledge`; `None` where its kind, and so the
+    /// attribute, is unknown.
+    pub fn knowledge_soft_pool<'a>(
+        &'a self,
+        rules: &'a Rules,
+        soft: &'a GearPick,
+    ) -> Option<DicePool<'a>> {
+        let name = soft.detail.as_deref()?;
+        let kind = match soft.gear(rules)?.choice? {
+            GearChoice::Language => KnowledgeKind::Language,
+            GearChoice::Knowledge => {
+                let own = self.knowledge.iter().find(|k| k.name == name);
+                let listed = || rules.knowledge_named(name).map(|k| k.kind);
+                own.map(|k| k.kind).or_else(listed)?
+            }
+            _ => return None,
+        };
+        let rating = (BasePart::Skillsoft, soft.rating.unwrap_or(0).into());
+        Some(self.knowledge_dice(rules, name, kind, rating))
+    }
+
+    fn knowledge_dice<'a>(
+        &'a self,
+        rules: &'a Rules,
+        name: &str,
+        kind: KnowledgeKind,
+        rating: (BasePart, i32),
+    ) -> DicePool<'a> {
+        let attribute = kind.attribute();
+        let language = kind == KnowledgeKind::Language;
+        let applies = |target: &PoolTarget, source: Source| match target {
+            PoolTarget::Skill(SkillRef::Chosen) => {
+                source.skill_key() == Some(SkillKey::Knowledge(name))
+            }
+            PoolTarget::Attribute(a) => *a == attribute,
+            PoolTarget::Attributes(kind) => kind.attributes().contains(&attribute),
+            PoolTarget::Knowledge => !language,
+            PoolTarget::Language => language,
+            PoolTarget::Skill(SkillRef::Id(_))
+            | PoolTarget::Category(_)
+            | PoolTarget::Test(_)
+            | PoolTarget::MatrixAction(_)
+            | PoolTarget::Spirit { .. }
+            | PoolTarget::SpellCategory(_) => false,
+        };
+        let base = vec![rating, self.part(rules, attribute)];
+        self.pool(rules, base, |t, s| applies(t, s).then_some(Scope::All))
+    }
+
     pub fn test_pool<'a>(&'a self, rules: &'a Rules, test: Test) -> DicePool<'a> {
         let attributes = test.attributes(self.tradition(rules), self.mentor_test(rules));
         let mut base: Vec<_> = attributes.iter().map(|a| self.part(rules, *a)).collect();
@@ -324,6 +384,8 @@ impl Character {
         let applies = |target: &PoolTarget| match target {
             PoolTarget::Skill(_)
             | PoolTarget::Category(_)
+            | PoolTarget::Knowledge
+            | PoolTarget::Language
             | PoolTarget::MatrixAction(_)
             | PoolTarget::Spirit { .. }
             | PoolTarget::SpellCategory(_) => false,
@@ -629,7 +691,7 @@ pub struct Derived {
 }
 
 /// On tests the specialization covers (Core p.129, GRW p.129).
-const SPECIALIZATION_DICE: i32 = 2;
+pub const SPECIALIZATION_DICE: i32 = 2;
 
 /// The most all sources together add to an attribute (GRW p.78).
 const AUGMENTED_MAX: i32 = 4;
@@ -855,6 +917,19 @@ pub struct Bonus<'a> {
 }
 
 impl<'a> Bonus<'a> {
+    fn specialized(name: &'a str, by: i32, learned_instead: bool, source: Source<'a>) -> Self {
+        Bonus {
+            kind: BonusKind::Dice,
+            scope: Scope::Specialization {
+                name,
+                learned_instead,
+            },
+            when: None,
+            by,
+            source,
+        }
+    }
+
     /// Whether a pool's total has it.
     pub fn in_total(&self) -> bool {
         (self.kind, self.scope, self.when) == (BonusKind::Dice, Scope::All, None)

@@ -11,9 +11,9 @@ const CATEGORIES: [SkillCategory; 7] = [
 ];
 
 /// Column widths of the active skills; the name takes the rest.
-const DICE: f32 = 36.0;
+pub(super) const DICE: f32 = 36.0;
 const SPECIALIZATION: f32 = 150.0;
-const PAID: f32 = 36.0;
+pub(super) const PAID: f32 = 36.0;
 
 /// Width of a skill group's row.
 const GROUP: f32 = 204.0;
@@ -38,7 +38,6 @@ pub(super) struct SkillsView {
 pub(super) fn skills(
     rules: &Rules,
     character: &Character,
-    knowledge_names: &[Entity<InputState>],
     view: &mut SkillsView,
     window: &Window,
     cx: &mut Context<Persona>,
@@ -50,14 +49,14 @@ pub(super) fn skills(
         cx,
         |this, i| this.skills.knowledge = i == 1,
     );
+    let page = div().v_flex().size_full().gap_3().text_sm();
     let mut bar = div().h_flex().flex_none().gap_5().child(switch);
     if view.knowledge {
-        return div().v_flex().gap_3().text_sm().child(bar).child(knowledge(
-            rules,
-            character,
-            knowledge_names,
-            cx,
-        ));
+        let add = add_knowledge_buttons(rules, character, cx);
+        let list = knowledge(rules, character, cx);
+        return page
+            .child(bar.justify_between().child(add))
+            .child(div().flex_1().min_h_0().child(list.overflow_y_scrollbar()));
     }
     bar = bar.child(
         Checkbox::new("trained-only")
@@ -79,13 +78,7 @@ pub(super) fn skills(
             .gap_5()
             .child(groups.w(px(GROUP)).flex_none().overflow_y_scrollbar())
     };
-    div()
-        .v_flex()
-        .size_full()
-        .gap_3()
-        .text_sm()
-        .child(bar)
-        .child(lists.flex_1().min_h_0().child(list))
+    page.child(bar).child(lists.flex_1().min_h_0().child(list))
 }
 
 /// Every skill group with its rating, in as many columns as fit; a click on the name
@@ -263,10 +256,7 @@ fn skill_list(
             }
         }
         if rows.len() > title {
-            let title_row = heading(format!("{category:?}"), cx)
-                .flex_none()
-                .pt_4()
-                .pb_1();
+            let title_row = list_title(format!("{category:?}"), cx);
             rows.insert(title, title_row.into_any_element());
             if let Some(i) = first_picked.as_mut().filter(|i| **i >= title) {
                 *i += 1;
@@ -296,6 +286,17 @@ fn skill_list(
                 .children(rows),
         )
         .scrollbar(&view.scroll, ScrollbarAxis::Vertical)
+}
+
+/// The button with a skill's dice; `None` when it can't be rolled.
+pub(super) fn dice_cell(dice: Option<AnyElement>) -> Div {
+    let dice = dice.unwrap_or("–".into_any_element());
+    cell(DICE).flex_none().font_semibold().child(dice)
+}
+
+/// The title of a category's rows.
+pub(super) fn list_title(text: impl Into<SharedString>, cx: &App) -> Div {
+    heading(text, cx).flex_none().pt_4().pb_1()
 }
 
 /// A ruled row, marked while its skill group is picked or pointed at.
@@ -332,7 +333,7 @@ fn table_row(
 }
 
 /// The linked attribute's usual abbreviation, e.g. AGI.
-fn abbreviation(attribute: Attribute) -> String {
+pub(super) fn abbreviation(attribute: Attribute) -> String {
     format!("{attribute:?}")[..3].to_uppercase()
 }
 
@@ -426,12 +427,11 @@ fn skill_row(
         let title = skill_label(rules, id, &detail);
         Breakdown::pool(rules, title, &p).button(format!("{key}-dice"), cx)
     });
-    let dice = dice.unwrap_or("–".into_any_element());
     let mut row = table_row(key.clone(), skill.group.as_deref(), view, cx)
         .gap_2()
         .px_2()
         .child(name)
-        .child(cell(DICE).font_semibold().child(dice))
+        .child(dice_cell(dice))
         .child(cell(STEPPER).child(stepper(
             format!("{key}-rating"),
             rating,
@@ -488,13 +488,9 @@ fn skill_row(
         let mut paid = cell(PAID);
         if points.max(points_max(specs)) > 0 {
             let set = set(|p, v| p.specialization_points = v);
-            let toggle = checkbox(
-                format!("{key}-spec-points"),
-                points > 0,
-                cx,
-                move |r, c, on| set(r, c, u8::from(on)),
-            );
-            paid = paid.child(paid_with_point(&key, toggle));
+            paid = paid.child(paid_with_point(&key, points > 0, cx, move |r, c, on| {
+                set(r, c, u8::from(on))
+            }));
         }
         row = row.child(paid);
     }
@@ -517,16 +513,32 @@ pub(super) fn specialization_menu(
         let set = set.clone();
         rules_action(move |r, c| set(r, c, value.clone(), None))
     };
-    let ask = |title: String| {
+    let ask = |detail: Option<&str>| {
         let set = set.clone();
+        let title = match detail {
+            Some(detail) => format!("{of}: {detail}"),
+            None => format!("Specialization in {of}"),
+        };
         ask_action(title, move |r, c, text| set(r, c, None, Some(text)))
     };
+    let nodes = specialization_nodes(listed, answers, choose, ask);
+    node_menu(format!("{key}-spec"), label, nodes, cx)
+}
+
+/// The entries of a `specialization_menu`: `choose` takes a listed one's value or nothing,
+/// `ask` has the player type one, or the detail a listed one asks for.
+pub(super) fn specialization_nodes(
+    listed: Vec<(String, String)>,
+    answers: impl Fn(&str) -> Vec<String>,
+    choose: impl Fn(Option<String>) -> MenuAction,
+    ask: impl Fn(Option<&str>) -> MenuAction,
+) -> Vec<Node> {
     let mut nodes = vec![Node::Item("None".into(), choose(None))];
     nodes.extend(listed.into_iter().map(|(name, s)| {
         let Some(detail) = asked_detail(&name) else {
             return Node::Item(name, choose(Some(s)));
         };
-        let other = ask(format!("{of}: {detail}"));
+        let other = ask(Some(detail));
         let usual = answers(&s);
         if usual.is_empty() {
             return Node::Item(format!("{detail}…"), other);
@@ -536,13 +548,18 @@ pub(super) fn specialization_menu(
         let other = Node::Item("Other…".into(), other);
         Node::Group(detail.into(), usual.chain([other]).collect())
     }));
-    let custom = ask(format!("Specialization in {of}"));
-    nodes.push(Node::Item("Custom…".into(), custom));
-    node_menu(format!("{key}-spec"), label, nodes, cx)
+    nodes.push(Node::Item("Custom…".into(), ask(None)));
+    nodes
 }
 
-/// The tooltip of the `toggle` that pays for a specialization.
-pub(super) fn paid_with_point(key: &str, toggle: impl IntoElement) -> impl IntoElement {
+/// The checkbox that pays for a specialization.
+pub(super) fn paid_with_point(
+    key: &str,
+    on: bool,
+    cx: &mut Context<Persona>,
+    set: impl Fn(&Rules, &mut Character, bool) + 'static,
+) -> impl IntoElement {
+    let toggle = checkbox(format!("{key}-spec-points"), on, cx, set);
     with_tooltip(
         format!("{key}-spec-paid"),
         "Paid with a point instead of Karma",

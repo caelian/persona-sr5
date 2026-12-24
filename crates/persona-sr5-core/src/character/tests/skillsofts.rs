@@ -219,3 +219,51 @@ fn improved_ability_and_incompetent_leave_softs_alone() {
         ["gear `activesoft`: no benefit with Incompetent"]
     );
 }
+
+#[test]
+fn knowledge_pools_use_the_attribute_of_the_kind() {
+    let rules = rules();
+    let mut c = with(
+        &rules,
+        vec![
+            pick("skilljack", 4, ""),
+            pick("linguasoft", 2, "detail = \"Or'zet\""),
+            pick("knowsoft", 3, "detail = \"Law\""),
+            pick("knowsoft", 1, "detail = \"My own street\""),
+        ],
+    );
+    c.attributes.insert(Attribute::Logic, 5);
+    c.attributes.insert(Attribute::Intuition, 2);
+    let know = |more: &str| -> KnowledgePick {
+        toml::from_str(&format!("name = \"My own street\"\n{more}")).unwrap()
+    };
+    let total = |c: &Character, kind: &str| {
+        let k = know(&format!("kind = \"{kind}\"\nrating = 3"));
+        c.knowledge_pool(&rules, &k).unwrap().total()
+    };
+    let kinds = ["academic", "professional", "street", "interest", "language"];
+    assert_eq!(kinds.map(|kind| total(&c, kind)), [8, 8, 5, 5, 5]);
+
+    let native = know("kind = \"language\"\nnative = true");
+    assert!(c.knowledge_pool(&rules, &native).is_none());
+    let special = know("kind = \"street\"\nrating = 3\nspecializations = [\"Bars\"]");
+    let pool = c.knowledge_pool(&rules, &special).unwrap();
+    assert_eq!((pool.total(), pool.bonuses[0].by), (5, 2));
+
+    let softs = |c: &Character| -> Vec<_> {
+        let softs = c.skillsoft_knowledge(&rules).into_iter();
+        let pools = softs.map(|s| Some(c.knowledge_soft_pool(&rules, s)?.total()));
+        pools.collect()
+    };
+    // Neither listed nor the character's own: its kind is unknown.
+    assert_eq!(softs(&c), [Some(4), Some(8), None]);
+    c.knowledge.push(special.clone());
+    assert_eq!(softs(&c), [Some(4), Some(8), Some(3)]);
+
+    let before = situational_of(&c, &rules);
+    c.add_gear(&rules, pick("mnemonic-enhancer", 2, ""));
+    assert_eq!(kinds.map(|kind| total(&c, kind)), [10, 10, 7, 7, 7]);
+    assert_eq!(softs(&c), [Some(6), Some(10), Some(5)]);
+    // In the pools, so not listed as a situation too.
+    assert_eq!(situational_of(&c, &rules), before);
+}

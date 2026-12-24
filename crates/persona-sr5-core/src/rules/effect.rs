@@ -150,6 +150,10 @@ pub enum PoolTarget {
     Attributes(AttributeKind),
     /// Every pool of a skill in the category.
     Category(SkillCategory),
+    /// Every pool of a knowledge skill, languages not among them.
+    Knowledge,
+    /// Every pool of a language.
+    Language,
     Test(Test),
     MatrixAction(SkillRef),
     /// The skill's tests against one spirit type, or with `except` against

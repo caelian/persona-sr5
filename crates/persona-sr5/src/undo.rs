@@ -170,7 +170,6 @@ impl Persona {
 
     fn typing_name(&self, window: &Window, cx: &App) -> bool {
         std::iter::once(&self.name)
-            .chain(&self.knowledge_names)
             .chain(&self.contact_names)
             .any(|input| input.focus_handle(cx).is_focused(window))
     }
@@ -181,11 +180,8 @@ impl Persona {
             return;
         };
         show_text(&self.name, &c.name, window, cx);
-        let knowledge = c.knowledge.iter().map(|k| k.name.as_str());
         let contacts = c.contacts.iter().map(|k| k.name.as_str());
-        let knowledge = row_inputs(&self.knowledge_names, knowledge, KNOWLEDGE_NAME, window, cx);
-        let contacts = row_inputs(&self.contact_names, contacts, CONTACT_NAME, window, cx);
-        (self.knowledge_names, self.contact_names) = (knowledge, contacts);
+        self.contact_names = row_inputs(&self.contact_names, contacts, CONTACT_NAME, window, cx);
     }
 }
 
