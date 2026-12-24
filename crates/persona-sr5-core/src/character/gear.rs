@@ -90,8 +90,19 @@ impl GearPick {
 
     /// The Capacity its parts use.
     pub fn capacity_used(&self, rules: &Rules) -> u32 {
-        let slots = |p: &GearPick| p.gear(rules).map_or(0, |g| g.slots_at(p.rating));
-        self.with.iter().map(slots).sum()
+        self.with.iter().map(|p| p.slots(rules)).sum()
+    }
+
+    /// The Capacity it takes up in its host. Its parts need theirs there as well when it has
+    /// none itself, e.g. the accessories of a cybergun (Core p.458, GRW p.464).
+    fn slots(&self, rules: &Rules) -> u32 {
+        self.gear(rules).map_or(0, |gear| {
+            let parts = match gear.capacity {
+                Some(_) => 0,
+                None => self.capacity_used(rules),
+            };
+            gear.slots_at(self.rating) + parts
+        })
     }
 
     /// Whether its accessories leave a mount for another one.

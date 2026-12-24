@@ -572,7 +572,8 @@ fn buy_gear(
     let misfit = if into.is_empty() {
         gear::barred(rules, c, pick)
     } else {
-        gear::misfit(rules, gear_at(c, into)?, gear, pick.rating)
+        gear_at(c, into)?;
+        gear::misfit(rules, c, into, gear, pick.rating)
     };
     if let Some(misfit) = misfit {
         return Err(format!("gear `{}`: {misfit}", pick.id));

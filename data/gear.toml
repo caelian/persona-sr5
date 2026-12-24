@@ -1952,7 +1952,7 @@ category = "cyberlimbs"
 essence = 100
 limb = { place = "arm", extent = "full" }
 capacity = 15
-takes = ["cyberlimb", "cyberarm", "sensor"]
+takes = ["cyberlimb", "cyberarm", "cybergun", "sensor"]
 sensor-max = 5
 cost = 15000
 avail = 4
@@ -1963,7 +1963,7 @@ category = "cyberlimbs"
 essence = 100
 limb = { place = "arm", extent = "full" }
 capacity = 8
-takes = ["cyberlimb", "cyberarm", "sensor"]
+takes = ["cyberlimb", "cyberarm", "cybergun", "sensor"]
 sensor-max = 5
 cost = 20000
 avail = 4
@@ -1974,7 +1974,7 @@ category = "cyberlimbs"
 essence = 45
 limb = { place = "arm", extent = "partial" }
 capacity = 10
-takes = ["cyberlimb", "cyberarm", "sensor"]
+takes = ["cyberlimb", "cyberarm", "cybergun", "sensor"]
 sensor-max = 5
 cost = 10000
 avail = 4
@@ -1985,7 +1985,7 @@ category = "cyberlimbs"
 essence = 45
 limb = { place = "arm", extent = "partial" }
 capacity = 5
-takes = ["cyberlimb", "cyberarm", "sensor"]
+takes = ["cyberlimb", "cyberarm", "cybergun", "sensor"]
 sensor-max = 5
 cost = 12000
 avail = 4
@@ -1996,7 +1996,7 @@ category = "cyberlimbs"
 essence = 25
 limb = { place = "arm", extent = "end" }
 capacity = 4
-takes = ["cyberlimb", "cyberarm", "sensor"]
+takes = ["cyberlimb", "cyberarm", "cybergun", "sensor"]
 sensor-max = 5
 cost = 5000
 avail = 2
@@ -2007,7 +2007,7 @@ category = "cyberlimbs"
 essence = 25
 limb = { place = "arm", extent = "end" }
 capacity = 2
-takes = ["cyberlimb", "cyberarm", "sensor"]
+takes = ["cyberlimb", "cyberarm", "cybergun", "sensor"]
 sensor-max = 5
 cost = 6000
 avail = 2
@@ -2018,7 +2018,7 @@ category = "cyberlimbs"
 essence = 100
 limb = { place = "leg", extent = "full" }
 capacity = 20
-takes = ["cyberlimb", "cyberleg", "sensor"]
+takes = ["cyberlimb", "cyberleg", "cybergun", "sensor"]
 sensor-max = 5
 cost = 15000
 avail = 4
@@ -2029,7 +2029,7 @@ category = "cyberlimbs"
 essence = 100
 limb = { place = "leg", extent = "full" }
 capacity = 10
-takes = ["cyberlimb", "cyberleg", "sensor"]
+takes = ["cyberlimb", "cyberleg", "cybergun", "sensor"]
 sensor-max = 5
 cost = 20000
 avail = 4
@@ -2040,7 +2040,7 @@ category = "cyberlimbs"
 essence = 45
 limb = { place = "leg", extent = "partial" }
 capacity = 12
-takes = ["cyberlimb", "cyberleg", "sensor"]
+takes = ["cyberlimb", "cyberleg", "cybergun", "sensor"]
 sensor-max = 5
 cost = 10000
 avail = 4
@@ -2051,7 +2051,7 @@ category = "cyberlimbs"
 essence = 45
 limb = { place = "leg", extent = "partial" }
 capacity = 6
-takes = ["cyberlimb", "cyberleg", "sensor"]
+takes = ["cyberlimb", "cyberleg", "cybergun", "sensor"]
 sensor-max = 5
 cost = 12000
 avail = 4
@@ -2062,7 +2062,7 @@ category = "cyberlimbs"
 essence = 25
 limb = { place = "leg", extent = "end" }
 capacity = 4
-takes = ["cyberlimb", "cyberleg", "sensor"]
+takes = ["cyberlimb", "cyberleg", "cybergun", "sensor"]
 sensor-max = 5
 cost = 5000
 avail = 2
@@ -2073,7 +2073,7 @@ category = "cyberlimbs"
 essence = 25
 limb = { place = "leg", extent = "end" }
 capacity = 2
-takes = ["cyberlimb", "cyberleg", "sensor"]
+takes = ["cyberlimb", "cyberleg", "cybergun", "sensor"]
 sensor-max = 5
 cost = 6000
 avail = 2
@@ -2084,7 +2084,7 @@ category = "cyberlimbs"
 essence = 150
 limb = { place = "torso", extent = "full" }
 capacity = 10
-takes = ["cyberlimb", "sensor"]
+takes = ["cyberlimb", "cybergun", "sensor"]
 sensor-max = 5
 cost = 20000
 avail = 12
@@ -2095,7 +2095,7 @@ category = "cyberlimbs"
 essence = 150
 limb = { place = "torso", extent = "full" }
 capacity = 5
-takes = ["cyberlimb", "sensor"]
+takes = ["cyberlimb", "cybergun", "sensor"]
 sensor-max = 5
 cost = 25000
 avail = 12
@@ -3726,5 +3726,185 @@ id = "detonator-cap"
 category = "explosives"
 wifi-features = ["wifi-detonator"]
 cost = 75
+avail = 8
+legality = "restricted"
+
+[[gear]]
+id = "cyber-hold-out"
+category = "implant-weapons"
+essence = 10
+weapons = [{ skill = "pistols", accuracy = 4, damage = { value = 6 }, modes = ["semi-automatic"], ammo = [{ rounds = 2, feed = "internal" }, { rounds = 6, feed = "clip" }] }]
+includes = ["smartgun-system-internal"]
+takes = ["cybergun-accessory", "cyber-silencer"]
+wifi-features = ["wifi-firearm"]
+slots = 2
+fits = { kind = "cybergun" }
+sold-alone = true
+cost = 2000
+avail = 8
+legality = "restricted"
+
+[[gear]]
+id = "cyber-light-pistol"
+category = "implant-weapons"
+essence = 25
+weapons = [{ skill = "pistols", accuracy = 6, damage = { value = 7 }, modes = ["semi-automatic"], ammo = [{ rounds = 10, feed = "internal" }, { rounds = 15, feed = "clip" }] }]
+includes = ["smartgun-system-internal"]
+takes = ["cybergun-accessory", "cyber-silencer"]
+wifi-features = ["wifi-firearm"]
+slots = 4
+fits = { kind = "cybergun" }
+sold-alone = true
+cost = 3900
+avail = 10
+legality = "restricted"
+
+[[gear]]
+id = "cyber-machine-pistol"
+category = "implant-weapons"
+essence = 50
+weapons = [{ skill = "automatics", accuracy = 4, damage = { value = 6 }, modes = ["semi-automatic", "burst-fire"], recoil = [1, 1], ammo = [{ rounds = 18, feed = "internal" }, { rounds = 32, feed = "clip" }] }]
+includes = ["smartgun-system-internal"]
+takes = ["cybergun-accessory", "cyber-silencer"]
+wifi-features = ["wifi-firearm"]
+slots = 6
+fits = { kind = "cybergun" }
+sold-alone = true
+cost = 3500
+avail = 12
+legality = "restricted"
+
+[[gear]]
+id = "cyber-heavy-pistol"
+category = "implant-weapons"
+essence = 50
+weapons = [{ skill = "pistols", accuracy = 4, damage = { value = 7 }, ap = -1, modes = ["semi-automatic"], ammo = [{ rounds = 8, feed = "internal" }, { rounds = 12, feed = "clip" }] }]
+includes = ["smartgun-system-internal"]
+takes = ["cybergun-accessory", "cyber-silencer"]
+wifi-features = ["wifi-firearm"]
+slots = 6
+fits = { kind = "cybergun" }
+sold-alone = true
+cost = 4300
+avail = 12
+legality = "restricted"
+
+[[gear]]
+id = "cyber-submachine-gun"
+category = "implant-weapons"
+essence = 100
+weapons = [{ skill = "automatics", accuracy = 4, damage = { value = 7 }, modes = ["semi-automatic", "burst-fire"], recoil = [2, 2], ammo = [{ rounds = 18, feed = "internal" }, { rounds = 32, feed = "clip" }] }]
+includes = ["smartgun-system-internal"]
+takes = ["cybergun-accessory", "cyber-silencer"]
+wifi-features = ["wifi-firearm"]
+slots = 8
+fits = { kind = "cybergun" }
+sold-alone = true
+cost = 4800
+avail = 12
+legality = "restricted"
+
+[[gear]]
+id = "cyber-shotgun"
+category = "implant-weapons"
+essence = 125
+weapons = [{ skill = "longarms", accuracy = 4, damage = { value = 10 }, ap = -1, modes = ["single-shot"], ammo = [{ rounds = 4, feed = "internal" }, { rounds = 10, feed = "clip" }] }]
+includes = ["smartgun-system-internal"]
+takes = ["cybergun-accessory"]
+wifi-features = ["wifi-firearm"]
+slots = 10
+fits = { kind = "cybergun" }
+sold-alone = true
+cost = 8500
+avail = 12
+legality = "restricted"
+
+[[gear]]
+id = "cyber-grenade-launcher"
+category = "implant-weapons"
+essence = 150
+weapons = [{ skill = "heavy-weapons", accuracy = 4, modes = ["single-shot"], ammo = [{ rounds = 2, feed = "internal" }, { rounds = 6, feed = "clip" }] }]
+includes = ["smartgun-system-internal"]
+takes = ["cybergun-accessory"]
+wifi-features = ["wifi-firearm"]
+slots = 15
+fits = { kind = "cybergun" }
+sold-alone = true
+cost = 30000
+avail = 20
+legality = "forbidden"
+
+[[gear]]
+id = "external-clip-port"
+category = "implant-weapons"
+essence = 10
+slots = 1
+fits = { kind = "cybergun-accessory" }
+takes = ["clip"]
+cost = 1000
+
+[[gear]]
+id = "cyber-laser-sight"
+category = "implant-weapons"
+aim = 1
+slots = 1
+fits = { kind = "cybergun-accessory" }
+wifi-features = ["wifi-laser"]
+cost = 1000
+
+[[gear]]
+id = "cyber-silencer"
+category = "implant-weapons"
+slots = 2
+fits = { kind = "cyber-silencer" }
+features = ["quieter"]
+cost = 1000
+
+[[gear]]
+id = "hand-blade"
+category = "implant-weapons"
+essence = 25
+weapons = [{ skill = "unarmed-combat", accuracy = "physical", damage = { value = 2, plus = "strength" }, ap = -2 }]
+slots = 2
+fits = { kind = "cyberarm" }
+sold-alone = true
+cost = 2500
+avail = 10
+legality = "forbidden"
+
+[[gear]]
+id = "hand-razors"
+category = "implant-weapons"
+essence = 20
+weapons = [{ skill = "unarmed-combat", accuracy = "physical", damage = { value = 1, plus = "strength" }, ap = -3 }]
+slots = 2
+fits = { kind = "cyberarm" }
+sold-alone = true
+cost = 1250
+avail = 8
+legality = "forbidden"
+
+[[gear]]
+id = "spurs"
+category = "implant-weapons"
+essence = 30
+weapons = [{ skill = "unarmed-combat", accuracy = "physical", damage = { value = 3, plus = "strength" }, ap = -2 }]
+slots = 3
+fits = { kind = "cyberarm" }
+sold-alone = true
+cost = 5000
+avail = 12
+legality = "forbidden"
+
+[[gear]]
+id = "shock-hand"
+category = "implant-weapons"
+essence = 25
+weapons = [{ skill = "unarmed-combat", accuracy = "physical", damage = { value = 9, stun = true, special = "electricity" }, ap = -5 }]
+features = ["ten-charges"]
+slots = 4
+fits = { kind = "cyberarm" }
+sold-alone = true
+cost = 5000
 avail = 8
 legality = "restricted"

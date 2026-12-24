@@ -92,7 +92,7 @@ pub struct Gear {
     #[serde(default)]
     pub wifi_features: Vec<String>,
     /// Of an implant, as Standard and in hundredths of a point; not paid for as a part,
-    /// which uses its `slots` instead.
+    /// which uses its `slots` instead, unless its host has no Capacity.
     pub essence: Option<Formula>,
     /// What a cyberlimb replaces.
     pub limb: Option<Limb>,
@@ -183,6 +183,7 @@ impl Gear {
                     | GearCategory::Earware
                     | GearCategory::Bodyware
                     | GearCategory::Cyberlimbs
+                    | GearCategory::ImplantWeapons
             )
     }
 
@@ -206,6 +207,7 @@ impl Gear {
             || self.enhances.is_some()
             || self.both_legs
             || self.skillsofts == Some(SoftImplant::Wires)
+            || self.category == GearCategory::ImplantWeapons && !self.sold_alone()
             || self.is_implant() && self.effects.iter().any(always)
     }
 
@@ -384,9 +386,11 @@ impl Gear {
                 and `on-demand` are for implants";
             problems.push(problem.to_owned());
         }
-        // A part that is not sold alone never costs Essence.
-        if self.essence.is_some() != (self.is_implant() && self.sold_alone()) {
-            problems.push("`essence` goes with an implant sold alone".to_owned());
+        // Of what is only a part, few cost Essence: those of an implant without Capacity.
+        if self.essence.is_some() && !self.is_implant()
+            || self.essence.is_none() && self.is_implant() && self.sold_alone()
+        {
+            problems.push("`essence` goes with an implant, always with one sold alone".to_owned());
         }
         let limb = self.category == GearCategory::Cyberlimbs && self.fits.is_none();
         if self.limb.is_some() != limb {
@@ -647,12 +651,13 @@ pub enum GearCategory {
     Earware,
     Bodyware,
     Cyberlimbs,
+    ImplantWeapons,
     Bioware,
     CulturedBioware,
 }
 
 impl GearCategory {
-    pub const ALL: [GearCategory; 48] = [
+    pub const ALL: [GearCategory; 49] = [
         GearCategory::Blades,
         GearCategory::Clubs,
         GearCategory::OtherMelee,
@@ -699,6 +704,7 @@ impl GearCategory {
         GearCategory::Earware,
         GearCategory::Bodyware,
         GearCategory::Cyberlimbs,
+        GearCategory::ImplantWeapons,
         GearCategory::Bioware,
         GearCategory::CulturedBioware,
     ];
@@ -751,6 +757,7 @@ impl GearCategory {
             GearCategory::Earware => "Earware",
             GearCategory::Bodyware => "Bodyware",
             GearCategory::Cyberlimbs => "Cyberlimbs",
+            GearCategory::ImplantWeapons => "Implant weapons",
             GearCategory::Bioware => "Bioware",
             GearCategory::CulturedBioware => "Cultured bioware",
         }
@@ -816,6 +823,11 @@ pub enum PartKind {
     Cyberlimb,
     Cyberarm,
     Cyberleg,
+    /// The gun itself, for any limb but the skull.
+    Cybergun,
+    CybergunAccessory,
+    /// The accessory that cyber shotguns and grenade launchers don't take.
+    CyberSilencer,
     /// What goes on a mount of any weapon.
     WeaponAccessory,
     Silencer,

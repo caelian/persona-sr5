@@ -1552,3 +1552,59 @@ source = { book = "sr5-de", page = 439 }
 [detonator-cap]
 name = "Sprengkapsel"
 source = { book = "sr5-de", page = 439 }
+
+[cyber-hold-out]
+name = "Cybergun, Holdout-Pistole"
+source = { book = "sr5-de", page = 463 }
+
+[cyber-light-pistol]
+name = "Cybergun, Leichte Pistole"
+source = { book = "sr5-de", page = 463 }
+
+[cyber-machine-pistol]
+name = "Cybergun, Automatikpistole"
+source = { book = "sr5-de", page = 463 }
+
+[cyber-heavy-pistol]
+name = "Cybergun, Schwere Pistole"
+source = { book = "sr5-de", page = 463 }
+
+[cyber-submachine-gun]
+name = "Cybergun, Maschinenpistole"
+source = { book = "sr5-de", page = 463 }
+
+[cyber-shotgun]
+name = "Cybergun, Schrotflinte"
+source = { book = "sr5-de", page = 463 }
+
+[cyber-grenade-launcher]
+name = "Cybergun, Granatwerfer"
+source = { book = "sr5-de", page = 463 }
+
+[external-clip-port]
+name = "Externer Munitionsport"
+source = { book = "sr5-de", page = 464 }
+
+[cyber-laser-sight]
+name = "Lasermarkierer"
+source = { book = "sr5-de", page = 464 }
+
+[cyber-silencer]
+name = "Schalldämpfer"
+source = { book = "sr5-de", page = 464 }
+
+[hand-blade]
+name = "Handklinge"
+source = { book = "sr5-de", page = 464 }
+
+[hand-razors]
+name = "Nagelmesser"
+source = { book = "sr5-de", page = 464 }
+
+[spurs]
+name = "Sporn"
+source = { book = "sr5-de", page = 464 }
+
+[shock-hand]
+name = "Schockhand"
+source = { book = "sr5-de", page = 464 }

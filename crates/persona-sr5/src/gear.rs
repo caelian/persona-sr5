@@ -70,6 +70,7 @@ impl GearArea {
             | GearCategory::Earware
             | GearCategory::Bodyware
             | GearCategory::Cyberlimbs
+            | GearCategory::ImplantWeapons
             | GearCategory::Bioware
             | GearCategory::CulturedBioware => GearArea::Augmentations,
             GearCategory::Identification | GearCategory::Tools => GearArea::General,
@@ -279,7 +280,10 @@ impl Columns {
         };
         Columns {
             rating: any(&|p| any_rated(rules, p)),
-            quantity: any(&|p| shows_quantity(p.gear(rules), p)),
+            quantity: any(&|p| {
+                let reload = |p: &&GearPick| p.gear(rules).is_some_and(Gear::is_reload);
+                shows_quantity(p.gear(rules), p) || p.all().iter().any(reload)
+            }),
             worn: any(&|p| p.gear(rules).is_some_and(Gear::has_switch)),
             wifi: any(&|p| {
                 let mut all = p.all().into_iter();
@@ -423,15 +427,25 @@ fn row(
     place: &Place,
     cx: &mut Context<Persona>,
 ) -> Div {
-    let host = pick_at(&character.gear, &place[..place.len() - 1]);
+    let host_place = &place[..place.len() - 1];
+    let host = pick_at(&character.gear, host_place);
+    let room = room(rules, &character.gear, host_place);
     // Parts have the grade of what they are in.
     let pick = &pick.in_grade(character.gear[place[0]].grade);
+    // The parts have prices, and may have Essence, of their own.
+    let alone = GearPick {
+        with: Vec::new(),
+        ..pick.clone()
+    };
     let id = format!("gear-{place:?}");
     let at = || place.clone();
     let gear = pick.gear(rules);
     let excess = character.gear_excess(rules, pick);
     let bad = excess.is_some();
-    let about = excess.unwrap_or_else(|| about(rules, character, pick, host.is_some()));
+    let essence = room
+        .is_none()
+        .then(|| character.essence_cost(rules, &alone));
+    let about = excess.unwrap_or_else(|| about(rules, pick, essence));
     let mut about = note(about, cx);
     if bad {
         about = about.text_color(cx.theme().danger);
@@ -524,7 +538,7 @@ fn row(
             };
             // Never below what it has.
             let held = gear.slots_at(pick.rating);
-            let max = rating_max(rules, gear, [min, max], host, held);
+            let max = rating_max(rules, gear, [min, max], host, room, held);
             let rating = pick.rating.unwrap_or(0);
             // The column title says "Rating".
             if by_capacity(gear) {
@@ -575,11 +589,6 @@ fn row(
         });
         row = row.child(switch_cell(wifi));
     }
-    // The parts have prices of their own.
-    let alone = GearPick {
-        with: Vec::new(),
-        ..pick.clone()
-    };
     let price = nuyen(alone.cost_in(rules, host));
     let mut paid = cell(PRICE).flex_none().h_flex().justify_end();
     paid = if let Some((gear, max)) = gear.and_then(|g| Some((g, g.max_cost?))) {
@@ -637,16 +646,16 @@ fn bought_singly(gear: &Gear) -> bool {
     gear.has_switch() || gear.is_implant()
 }
 
-/// The highest Rating that fits into `host`, where the item already uses `held` Capacity;
-/// the item's own highest when none does.
+/// The highest Rating that fits into `host` with `room` left, where the item already uses
+/// `held` Capacity; the item's own highest when none does.
 fn rating_max(
     rules: &Rules,
     gear: &Gear,
     [min, max]: [u8; 2],
     host: Option<&GearPick>,
+    room: Option<u32>,
     held: u32,
 ) -> u8 {
-    let room = host.and_then(|h| room(rules, h));
     let taker = host.and_then(|h| h.gear(rules));
     let fitting = |&n: &u8| {
         let more = gear.slots_at(Some(n)).saturating_sub(held);
@@ -699,7 +708,8 @@ fn grade_menu(
 fn grades(rules: &Rules, character: &Character, pick: &GearPick) -> Vec<(String, Grade)> {
     let grades = Grade::ALL.map(|grade| {
         let graded = pick.in_grade(grade);
-        let about = about(rules, character, &graded, false);
+        let essence = character.essence_cost(rules, &graded);
+        let about = about(rules, &graded, Some(essence));
         let price = nuyen(graded.cost(rules));
         (format!("{grade:?}: {about} · {price}"), grade)
     });
@@ -817,18 +827,20 @@ fn included_rows(rules: &Rules, pick: &GearPick, cx: &App) -> impl Iterator<Item
         .map(|id| display_name(rules, "gear-features", id));
     let features = features.collect::<Vec<_>>().join(" · ");
     // Those of weapons are mostly rules, not things in them.
-    let weapon = gear.is_some_and(|g| GearArea::of(g.category) == GearArea::Weapons);
+    let weapon = gear.is_some_and(|g| {
+        GearArea::of(g.category) == GearArea::Weapons || g.category == GearCategory::ImplantWeapons
+    });
     let title = if weapon { "" } else { "Built in: " };
     let line = (!features.is_empty()).then(|| note_row(format!("{title}{features}"), cx));
     rows.chain(line)
 }
 
-/// "Armor 12 · Device 3 · Avail 6R", as far as the item has them. A part costs no Essence.
-fn about(rules: &Rules, character: &Character, pick: &GearPick, part: bool) -> String {
+/// "Armor 12 · Device 3 · Avail 6R", as far as the item has them; `essence` unless it uses
+/// Capacity instead.
+fn about(rules: &Rules, pick: &GearPick, essence: Option<Essence>) -> String {
     let mut parts = Vec::new();
     if let Some(gear) = pick.gear(rules) {
-        if gear.essence.is_some() && !part {
-            let essence = character.essence_cost(rules, pick);
+        if let Some(essence) = essence.filter(|_| gear.essence.is_some()) {
             parts.push(format!("Essence {essence}"));
         }
         if let Some(armor) = gear.armor.filter(|n| *n > 0) {
@@ -907,7 +919,9 @@ fn gear_offer(
     left: i64,
     place: Place,
 ) -> Offer {
-    let about = about(rules, character, &pick, !place.is_empty());
+    let essence = room(rules, &character.gear, &place).is_none();
+    let essence = essence.then(|| character.essence_cost(rules, &pick));
+    let about = about(rules, &pick, essence);
     let note = [about, price].into_iter().filter(|s| !s.is_empty());
     let (limit, _) = character.gear_limits(rules);
     let cost = pick.cost_in(rules, pick_at(&character.gear, &place));
@@ -976,7 +990,9 @@ fn draft_details(
         character.gear_excess(rules, &host.in_grade(pick.grade))
     });
 
-    let about = about(rules, character, shown, host.is_some());
+    let room = room(rules, &character.gear, place);
+    let essence = room.is_none().then(|| character.essence_cost(rules, shown));
+    let about = about(rules, shown, essence);
     let title = div()
         .font_semibold()
         .child(display_name(rules, "gear", &gear.id));
@@ -1003,7 +1019,7 @@ fn draft_details(
         body = body.child(line("Capacity".into(), capacity.to_string(), false, cx));
     }
     let slots = gear.slots_at(pick.rating);
-    if let Some(room) = host.and_then(|h| room(rules, h)).filter(|_| slots > 0) {
+    if let Some(room) = room.filter(|_| slots > 0) {
         let needed = format!("{slots} of {room} left");
         body = body.child(line("Capacity needed".into(), needed, slots > room, cx));
     }
@@ -1011,7 +1027,7 @@ fn draft_details(
         .children(weapon_rows(rules, character, pick, cx))
         .children(effects_rows(rules, pick, cx))
         .children(included_rows(rules, pick, cx))
-        .children(draft_choices(rules, character, host, gear, pick, text, cx))
+        .children(draft_choices(rules, character, place, gear, pick, text, cx))
         .child(line("Price".into(), nuyen(cost), false, cx))
         .child(line(
             "Nuyen left after".into(),
@@ -1022,7 +1038,7 @@ fn draft_details(
     let source = source_text(rules, "gear", &gear.id);
     body = body.children(source.map(|(label, s)| line(label.into(), s, false, cx)));
     let misfit = match host {
-        Some(host) => misfit(rules, host, gear, pick.rating),
+        Some(_) => misfit(rules, character, place, gear, pick.rating),
         None => barred(rules, character, shown),
     };
     let place = place.clone();
@@ -1042,16 +1058,18 @@ fn draft_details(
 fn draft_choices(
     rules: &Rules,
     character: &Character,
-    host: Option<&GearPick>,
+    place: &Place,
     gear: &Gear,
     pick: &GearPick,
     text: &Entity<InputState>,
     cx: &mut Context<Persona>,
 ) -> Vec<Div> {
+    let host = pick_at(&character.gear, place);
     let mut lines = Vec::new();
     if let Some([min, max]) = gear.ratings.filter(|_| !gear.host_rated) {
         let rating = pick.rating.unwrap_or(min);
-        let max = rating_max(rules, gear, [min, max], host, 0);
+        let room = room(rules, &character.gear, place);
+        let max = rating_max(rules, gear, [min, max], host, room, 0);
         let steps = steps(
             "draft-rating".into(),
             rating,
@@ -1265,7 +1283,7 @@ fn add_part(
             } else {
                 lowest_price(rules, gear, pick.grade, Some(pick))
             };
-            let price = misfit(rules, pick, gear, part.rating).unwrap_or(price);
+            let price = misfit(rules, character, &place, gear, part.rating).unwrap_or(price);
             gear_offer(rules, character, part, price, left, place.clone())
         })
         .collect();
@@ -1300,6 +1318,13 @@ mod tests {
         assert_eq!(columns(&c, GearArea::Electronics), (true, true, false));
         assert!(wifi(&c));
         assert_eq!(columns(&c, GearArea::Armor), (false, false, false));
+        // Implants are bought singly, the clips in the port of a cybergun are not.
+        let mut gun = pick(&rules, "cyber-hold-out");
+        gun.with.push(pick(&rules, "external-clip-port"));
+        c.gear = vec![gun];
+        assert_eq!(columns(&c, GearArea::Augmentations), (false, false, false));
+        c.gear[0].with[0].with.push(pick(&rules, "spare-clip"));
+        assert_eq!(columns(&c, GearArea::Augmentations), (false, true, false));
     }
 
     #[test]
@@ -1307,7 +1332,7 @@ mod tests {
         let (rules, mut c) = rules_and_human();
         c.gear_karma = 1;
         let offers = GearArea::ALL.map(|area| offers(&rules, &c, area, 2000));
-        assert_eq!(offers.each_ref().map(Vec::len), [68, 34, 111, 16, 82, 9]);
+        assert_eq!(offers.each_ref().map(Vec::len), [68, 34, 111, 16, 93, 9]);
         let offers = offers.concat();
         let offer = |label: &str| offers.iter().find(|o| o.label == label).unwrap();
         let link = offer("Renraku Sensei");

@@ -284,9 +284,7 @@ fn magic_values(rules: &Rules, character: &Character, cx: &mut Context<Persona>)
 }
 
 fn weapons(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
-    let picks = character.gear.iter();
-    let picks = picks.filter(|p| p.gear(rules).is_some_and(|g| !g.weapons.is_empty()));
-    let picks: Vec<_> = picks.collect();
+    let picks: Vec<_> = character.weapons(rules).map(|(p, _)| p).collect();
     let unarmed = ruled_row(cx).py_1().child(
         div()
             .v_flex()

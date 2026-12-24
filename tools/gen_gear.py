@@ -697,7 +697,7 @@ for id, (en, de), place, extent, essence, capacity, avail, cost in [
     ("torso", ("Torso", "Torso"), "torso", "full", 150, (10, 5), 12, (20000, 25000)),
     ("skull", ("Skull", "Schädel"), "skull", "full", 75, (4, 2), 16, (10000, 15000)),
 ]:
-    kinds = ["cyberlimb", *(["cyber" + place] if place in ("arm", "leg") else [])]
+    kinds = ["cyberlimb", *(["cyber" + place] if place in ("arm", "leg") else []), *(["cybergun"] if place != "skull" else [])]
     for look, en_look, de_look, room, price in zip(
             ("obvious", "synthetic"), ("obvious", "synthetic"), ("offensichtlich", "synthetisch"), capacity, cost):
         implant(f"{look}-{id}", f"{en}, {en_look}", f"{de}, {de_look}", (457, 462), "cyberlimbs", essence, price, avail,
@@ -788,6 +788,7 @@ for id, en, de, essence, avail, legality, cost, extra in [
     implant(id, en, de, (460, 466), "cultured-bioware", essence, cost, avail, legality, extra)
 
 gen_weapons.add(g, feature, needs_wifi)
+gen_weapons.add_implants(g, implant, modification, feature, needs_wifi)
 
 # GRW p.459-466; each side lists the other. Wired reflexes and reaction enhancers do go
 # together with the wireless of both on (`wifi-with`).
@@ -810,7 +811,7 @@ for i, (id, en, de, toml) in enumerate(G):
     if others:
         G[i] = (id, en, de, toml.replace("\ncost = ", f"\nconflicts = [{', '.join(map(q, others))}]\ncost = ", 1))
 
-assert len({x[0] for x in G}) == len(G) == 384, len(G)
+assert len({x[0] for x in G}) == len(G) == 398, len(G)
 
 HEAD = """# Gear (Core p.243-246, p.267, p.421-446, p.448-449, p.451-461 / GRW p.241-243, p.424-450, p.453,
 # p.455-466).

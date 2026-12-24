@@ -307,3 +307,32 @@ fn a_broken_rating_does_not_overflow() {
     c.creation_report(&rules);
     c.convert_from_point_buy(&rules, false);
 }
+
+#[test]
+fn what_goes_into_a_cybergun_costs_essence_or_the_capacity_of_the_limb() {
+    let rules = rules();
+    let gun = "id = \"cyber-light-pistol\"\n";
+    let parts = |path: &str| {
+        let part = |id: &str| format!("[[{path}]]\nid = \"{id}\"\n");
+        part("cyber-silencer") + &part("external-clip-port")
+    };
+    let mut c = mundane(&format!("[[gear]]\n{gun}{}", parts("gear.with")));
+    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.essence(&rules).to_string(), "5.65");
+    assert_eq!(c.nuyen_spent(&rules), 5_900);
+    c.gear[0].grade = Grade::Alphaware;
+    assert_eq!(c.essence(&rules).to_string(), "5.72");
+
+    // 4 for the gun, 2 and 1 for the parts.
+    let in_arm = |arm: &str| {
+        let parts = parts("gear.with.with");
+        let arm = format!("[[gear]]\nid = \"{arm}\"\nside = \"left\"\n");
+        mundane(&format!("{arm}[[gear.with]]\n{gun}{parts}"))
+    };
+    let c = in_arm("synthetic-full-arm");
+    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.gear[0].capacity_used(&rules), 7);
+    assert_eq!(c.essence(&rules).to_string(), "5");
+    let problem = "gear `synthetic-lower-arm`: parts need 7 Capacity, 5 available";
+    assert_eq!(in_arm("synthetic-lower-arm").check(&rules), [problem]);
+}

@@ -1552,3 +1552,59 @@ source = { book = "sr5", page = 436 }
 [detonator-cap]
 name = "Detonator cap"
 source = { book = "sr5", page = 436 }
+
+[cyber-hold-out]
+name = "Cyber hold-out"
+source = { book = "sr5", page = 458 }
+
+[cyber-light-pistol]
+name = "Light cyber pistol"
+source = { book = "sr5", page = 458 }
+
+[cyber-machine-pistol]
+name = "Cyber machine pistol"
+source = { book = "sr5", page = 458 }
+
+[cyber-heavy-pistol]
+name = "Heavy cyber pistol"
+source = { book = "sr5", page = 458 }
+
+[cyber-submachine-gun]
+name = "Cyber submachine gun"
+source = { book = "sr5", page = 458 }
+
+[cyber-shotgun]
+name = "Cyber shotgun"
+source = { book = "sr5", page = 458 }
+
+[cyber-grenade-launcher]
+name = "Cyber microgrenade launcher"
+source = { book = "sr5", page = 458 }
+
+[external-clip-port]
+name = "External clip port"
+source = { book = "sr5", page = 458 }
+
+[cyber-laser-sight]
+name = "Laser sight"
+source = { book = "sr5", page = 458 }
+
+[cyber-silencer]
+name = "Silencer/suppressor"
+source = { book = "sr5", page = 458 }
+
+[hand-blade]
+name = "Hand blade"
+source = { book = "sr5", page = 458 }
+
+[hand-razors]
+name = "Hand razors"
+source = { book = "sr5", page = 458 }
+
+[spurs]
+name = "Spurs"
+source = { book = "sr5", page = 458 }
+
+[shock-hand]
+name = "Shock hand"
+source = { book = "sr5", page = 458 }

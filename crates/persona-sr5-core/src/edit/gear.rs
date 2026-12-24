@@ -95,16 +95,27 @@ pub fn set_side(rules: &Rules, c: &mut Character, i: usize, side: Side) {
     c.gear[i].side = Some(side);
 }
 
-/// The Capacity left in the item; `None` when its parts need none.
-pub fn room(rules: &Rules, host: &GearPick) -> Option<u32> {
-    let capacity = host.gear(rules)?.capacity_at(host.rating)?;
-    Some(capacity.saturating_sub(host.capacity_used(rules)))
+/// The Capacity left for parts of the item at `place`: its own, or that of what it is in.
+/// `None` when they need none; those of an implant cost Essence then.
+pub fn room(rules: &Rules, gear: &[GearPick], place: &[usize]) -> Option<u32> {
+    let host = pick_at(gear, place)?;
+    match host.gear(rules)?.capacity_at(host.rating) {
+        Some(capacity) => Some(capacity.saturating_sub(host.capacity_used(rules))),
+        None => room(rules, gear, &place[..place.len() - 1]),
+    }
 }
 
-/// Why the part doesn't go into `host` as it is.
-pub fn misfit(rules: &Rules, host: &GearPick, gear: &Gear, rating: Option<u8>) -> Option<String> {
+/// Why the part doesn't go into the item at `place` as it is.
+pub fn misfit(
+    rules: &Rules,
+    c: &Character,
+    place: &[usize],
+    gear: &Gear,
+    rating: Option<u8>,
+) -> Option<String> {
+    let host = pick_at(&c.gear, place)?;
     let slots = gear.slots_at(rating);
-    if let Some(room) = room(rules, host).filter(|room| slots > *room) {
+    if let Some(room) = room(rules, &c.gear, place).filter(|room| slots > *room) {
         return Some(format!("Needs {slots} Capacity, {room} left"));
     }
     if gear.goes_in_once() && host.with.iter().any(|p| p.id == gear.id) {
@@ -223,24 +234,60 @@ mod tests {
         let smartlink = rules.gear.iter().find(|g| g.id == "cyber-smartlink");
         let smartlink = smartlink.unwrap();
         let part = new_part(smartlink, &c.gear[0]).in_grade(Grade::Alphaware);
-        assert_eq!(misfit(&rules, &c.gear[0], smartlink, part.rating), None);
+        assert_eq!(misfit(&rules, &c, &[0], smartlink, part.rating), None);
         buy(&rules, &mut c, &vec![0], part);
         // The grade stays with the implant.
         assert_eq!(c.gear[0].with[0].grade, Grade::Standard);
-        let full = misfit(&rules, &c.gear[0], smartlink, None).unwrap();
+        let full = misfit(&rules, &c, &[0], smartlink, None).unwrap();
         assert_eq!(full, "Needs 3 Capacity, 1 left");
+    }
+
+    #[test]
+    fn cyberguns_take_only_what_fits_them_and_their_limb() {
+        let (rules, mut c) = rules_and_human();
+        let gear = |id: &str| rules.gear.iter().find(|g| g.id == id).unwrap();
+        let into = |part: &str, host: &str| gear(part).goes_into(gear(host));
+        assert!(into("cyber-hold-out", "obvious-foot") && into("cyber-hold-out", "obvious-torso"));
+        assert!(!into("cyber-hold-out", "obvious-skull") && !into("spurs", "obvious-foot"));
+        assert!(into("cyber-silencer", "cyber-heavy-pistol"));
+        assert!(!into("cyber-silencer", "cyber-shotgun"));
+        assert!(!into("cyber-silencer", "ares-predator-v"));
+        assert!(!into("silencer", "cyber-heavy-pistol") && !into("laser-sight", "cyber-shotgun"));
+
+        c.gear = vec![pick(&rules, "synthetic-lower-arm")];
+        buy(&rules, &mut c, &vec![0], pick(&rules, "cyber-light-pistol"));
+        let misfit = |c: &Character, id: &str| misfit(&rules, c, &[0, 0], gear(id), None);
+        let full = misfit(&c, "cyber-silencer").unwrap();
+        assert_eq!(full, "Needs 2 Capacity, 1 left");
+        assert_eq!(misfit(&c, "external-clip-port"), None);
+        // In the body there is no Capacity to run out of.
+        c.gear.push(pick(&rules, "cyber-light-pistol"));
+        buy(&rules, &mut c, &vec![1], pick(&rules, "external-clip-port"));
+        assert_eq!(room(&rules, &c.gear, &[1]), None);
+        let again = super::misfit(&rules, &c, &[1], gear("external-clip-port"), None);
+        assert_eq!(again.unwrap(), "Only one goes in");
+        let weapons = |c: &Character| c.weapons(&rules).count();
+        assert_eq!(weapons(&c), 2);
+        // Implants are inert in dracoform.
+        c.shifted = true;
+        assert_eq!(weapons(&c), 0);
     }
 
     #[test]
     fn a_part_replaces_nothing_with_parts_of_its_own() {
         let (rules, _) = rules_and_human();
         // `buy` doesn't ask before it drops what the part includes.
-        let parts = rules.gear.iter().filter(|g| g.fits.is_some());
-        let replaced: Vec<_> = parts.flat_map(|g| &g.includes).collect();
-        // Only another part of the same host can be replaced.
-        let hosts = rules.gear.iter().filter(|g| g.fits.is_some());
-        for host in hosts.filter(|g| replaced.contains(&&g.id)) {
-            assert!(!rules.gear.iter().any(|g| g.goes_into(host)), "{}", host.id);
+        let parts = || rules.gear.iter().filter(|g| g.fits.is_some());
+        for part in parts() {
+            // Only another part of the same host can be replaced.
+            let beside = |g: &&Gear| {
+                let mut hosts = rules.gear.iter();
+                hosts.any(|host| part.goes_into(host) && g.goes_into(host))
+            };
+            let replaced = parts().filter(|g| part.includes.contains(&g.id));
+            for host in replaced.filter(beside) {
+                assert!(!rules.gear.iter().any(|g| g.goes_into(host)), "{}", host.id);
+            }
         }
     }
 

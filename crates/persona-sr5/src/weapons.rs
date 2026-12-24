@@ -188,6 +188,20 @@ mod tests {
             [["Blades · Accuracy 7", "DV STR + 3P · AP -3 · Reach 1"]]
         );
         assert_eq!(
+            texts("cyber-submachine-gun"),
+            [[
+                "Automatics · Accuracy 4 (6)",
+                "DV 7P · SA/BF · RC 2 · 18 (m) or 32 (c)"
+            ]]
+        );
+        assert_eq!(
+            texts("spurs"),
+            [[
+                "Unarmed Combat · Accuracy Physical limit",
+                "DV STR + 3P · AP -2"
+            ]]
+        );
+        assert_eq!(
             texts("ingram-valiant"),
             [[
                 "Heavy Weapons · Accuracy 5 (6)",

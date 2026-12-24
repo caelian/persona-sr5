@@ -34,10 +34,10 @@ impl std::fmt::Display for Essence {
 pub const ESSENCE_MAX: Essence = Essence::points(6);
 
 impl Character {
-    /// What the implant costs the character; its parts use Capacity instead.
+    /// What the implant costs the character; its parts use its Capacity instead if it has any.
     pub fn essence_cost(&self, rules: &Rules, pick: &GearPick) -> Essence {
         let gear = pick.gear(rules);
-        let standard = gear.map_or(0, |g| g.essence_at(pick.rating));
+        let standard = standard_essence(rules, pick);
         // Cyberware and bioware alike (SG p.177, SG-DE p.208).
         let burnout = self.way(rules).is_some_and(|w| w.standard_as_alphaware);
         let grade = match pick.grade {
@@ -141,4 +141,16 @@ impl Character {
             report.warnings.push(problem);
         }
     }
+}
+
+/// As Standard and in hundredths of a point.
+fn standard_essence(rules: &Rules, pick: &GearPick) -> u32 {
+    let Some(gear) = pick.gear(rules) else {
+        return 0;
+    };
+    let parts = match gear.capacity {
+        Some(_) => 0,
+        None => pick.with.iter().map(|p| standard_essence(rules, p)).sum(),
+    };
+    gear.essence_at(pick.rating) + parts
 }

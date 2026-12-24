@@ -1,5 +1,5 @@
-# The weapons, their accessories and ammunition of gen_gear.py, which calls `add`.
-# Pages: Core p.421-436, shields p.438 / GRW p.424-439, shields p.441.
+# The weapons, their accessories and ammunition of gen_gear.py, which calls `add` and `add_implants`.
+# Pages: Core p.421-436, shields p.438, implants p.458 / GRW p.424-439, shields p.441, implants p.463-464.
 # EN/DE differences (DE wins): Steyr TMP Accuracy with its laser sight EN 4; Krime Cannon RC EN (1);
 # Ruger 101 "100" in the EN table; Ingram Smartgun X RC EN 2 (DE erratum adds the stock); DMSO gel
 # packs only in DE; shuriken and throwing knives one entry in EN; the internal smartgun
@@ -433,3 +433,43 @@ def add(g, feature, needs_wifi):
         g(id, (en, 436), (de, 439), "explosives", cost, avail, legality,
           extra=[f"ratings = {ratings}", feature("explosive-damage")])
     g("detonator-cap", ("Detonator cap", 436), ("Sprengkapsel", 439), "explosives", 75, 8, R, extra=[needs_wifi("detonator")])
+
+def add_implants(g, implant, modification, feature, needs_wifi):
+    """Cyberguns, what goes into them, and cyber melee weapons, for the body or a cyberlimb;
+    `implant` and `modification` of gen_gear.py."""
+    PAGE, IN = (458, 463), "implant-weapons"
+    ACCESSORY, SILENCER = "cybergun-accessory", "cyber-silencer"
+    # All have a smartgun system, so the table's second Accuracy is computed. Its camera takes
+    # nothing, as no other accessories go in (ruling, user 2026-12-24). The skill is that of the usual weapon.
+    # (id, en, de, skill, Accuracy, damage, AP, modes, RC, ammo, Essence, Capacity, avail, legality, cost).
+    for id, en, de, skill, accuracy, dv, ap, modes, rc, ammo, essence, slots, avail, legality, cost in [
+        ("hold-out", "Cyber hold-out", "Holdout-Pistole", "pistols", 4, "6P", 0, "SA", 0, "2m/6c", 10, 2, 8, R, 2000),
+        ("light-pistol", "Light cyber pistol", "Leichte Pistole", "pistols", 6, "7P", 0, "SA", 0, "10m/15c", 25, 4, 10, R, 3900),
+        ("machine-pistol", "Cyber machine pistol", "Automatikpistole", "automatics", 4, "6P", 0, "SA/BF", 1, "18m/32c", 50, 6, 12, R, 3500),
+        ("heavy-pistol", "Heavy cyber pistol", "Schwere Pistole", "pistols", 4, "7P", -1, "SA", 0, "8m/12c", 50, 6, 12, R, 4300),
+        ("submachine-gun", "Cyber submachine gun", "Maschinenpistole", "automatics", 4, "7P", 0, "SA/BF", 2, "18m/32c", 100, 8, 12, R, 4800),
+        ("shotgun", "Cyber shotgun", "Schrotflinte", "longarms", 4, "10P", -1, "SS", 0, "4m/10c", 125, 10, 12, R, 8500),
+        ("grenade-launcher", "Cyber microgrenade launcher", "Granatwerfer", "heavy-weapons", 4, None, 0, "SS", 0, "2m/6c", 150, 15, 20, F, 30000),
+    ]:
+        # No usual shotgun or launcher takes a silencer either (Core p.432 / GRW p.435, mounts;
+        # ruling, user 2026-12-24).
+        takes = [ACCESSORY] + ([SILENCER] if id not in ("shotgun", "grenade-launcher") else [])
+        implant("cyber-" + id, en, "Cybergun, " + de, PAGE, IN, essence, cost, avail, legality,
+                [attacks(attack(skill, accuracy, dv, ap, modes=modes, rc=(rc, rc), ammo=ammo)), listing("includes", [SMART]),
+                 listing("takes", takes), needs_wifi("firearm"), *modification("cybergun", slots)])
+    # In a cyberlimb they use its Capacity, otherwise the port costs Essence.
+    implant("external-clip-port", "External clip port", "Externer Munitionsport", (458, 464), IN, 10, 1000,
+            extra=["slots = 1", fits(ACCESSORY), 'takes = ["clip"]'])
+    g("cyber-laser-sight", ("Laser sight", 458), ("Lasermarkierer", 464), IN, 1000,
+      extra=["aim = 1", "slots = 1", fits(ACCESSORY), needs_wifi("laser")])
+    g("cyber-silencer", ("Silencer/suppressor", 458), ("Schalldämpfer", 464), IN, 1000,
+      extra=["slots = 2", fits(SILENCER), feature("quieter")])
+
+    for id, en, de, dv, ap, essence, slots, avail, legality, cost, extra in [
+        ("hand-blade", "Hand blade", "Handklinge", "STR+2P", -2, 25, 2, 10, F, 2500, []),
+        ("hand-razors", "Hand razors", "Nagelmesser", "STR+1P", -3, 20, 2, 8, F, 1250, []),
+        ("spurs", "Spurs", "Sporn", "STR+3P", -2, 30, 3, 12, F, 5000, []),
+        ("shock-hand", "Shock hand", "Schockhand", "9S(e)", -5, 25, 4, 8, R, 5000, [feature("ten-charges")]),
+    ]:
+        implant(id, en, de, (458, 464), IN, essence, cost, avail, legality,
+                [attacks(attack("unarmed-combat", "physical", dv, ap)), *extra, *modification("cyberarm", slots)])

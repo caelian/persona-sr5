@@ -451,9 +451,8 @@ fn values(rules: &Rules, c: &Character) -> Value {
             "agility": pick.limb_attribute(rules, Attribute::Agility),
         })
     });
-    let weapons = c.gear.iter().flat_map(|pick| {
-        let ways = pick.gear(rules).map_or(&[][..], |g| &g.weapons);
-        ways.iter().map(|weapon| {
+    let weapons = c.weapons(rules).flat_map(|(pick, gear)| {
+        gear.weapons.iter().map(move |weapon| {
             let bonus = c.attack_bonus(rules, &pick.id, weapon);
             json!({
                 "weapon": gear_label(rules, pick),

@@ -1,7 +1,7 @@
 use super::limbs::spot_name;
 use super::*;
 use crate::names::display_name;
-use crate::rules::{Accuracy, LimbExtent, Weapon};
+use crate::rules::{Accuracy, Gear, LimbExtent, Weapon};
 
 const UNARMED_COMBAT: &str = "unarmed-combat";
 
@@ -36,6 +36,16 @@ pub struct Unarmed {
 }
 
 impl Character {
+    /// What the character can attack with, also what is built into a cyberlimb.
+    pub fn weapons<'a>(
+        &'a self,
+        rules: &'a Rules,
+    ) -> impl Iterator<Item = (&'a GearPick, &'a Gear)> {
+        let picks = self.gear.iter().flat_map(GearPick::all);
+        let picks = picks.filter_map(|p| Some((p, p.gear(rules)?)));
+        picks.filter(|(p, g)| !g.weapons.is_empty() && (!g.is_implant() || self.in_use(p)))
+    }
+
     /// What the character's skill, powers and gear add to an attack with `weapon` of the
     /// gear `id`.
     pub fn attack_bonus(&self, rules: &Rules, id: &str, weapon: &Weapon) -> AttackBonus {
