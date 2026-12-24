@@ -28,7 +28,7 @@ impl GearPick {
         let gear = self.gear(rules);
         // A tool kit is for the whole skill.
         gear.is_some_and(|g| match g.choice {
-            Some(GearChoice::Detail) => true,
+            Some(GearChoice::Detail | GearChoice::Knowledge | GearChoice::Language) => true,
             Some(GearChoice::PhysicalSkill | GearChoice::MundaneSkill) => {
                 self.named_skill(rules).is_some_and(|s| s.specific)
             }

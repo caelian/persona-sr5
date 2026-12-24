@@ -213,6 +213,12 @@ impl Rules {
             .any(|text| text.name.to_lowercase() == name)
     }
 
+    /// The listed knowledge skill or language of that name in any language.
+    pub fn knowledge_named(&self, name: &str) -> Option<&KnowledgeSkill> {
+        let mut listed = self.knowledge_skills.iter();
+        listed.find(|k| self.names_knowledge(&k.id, name))
+    }
+
     /// Whether any language's text for the entry cites Core or a book `allows`
     /// accepts (asked by original id; a translation counts as its original).
     pub fn entry_allowed(&self, category: &str, id: &str, allows: impl Fn(&str) -> bool) -> bool {
@@ -254,10 +260,10 @@ impl Rules {
                 s.specializations.iter().map(String::as_str).collect(),
             )
         });
-        let knowledge_skills = self
-            .knowledge_skills
-            .iter()
-            .map(|k| (("knowledge-skills", &*k.id), none()));
+        let knowledge_skills = self.knowledge_skills.iter().map(|k| {
+            let specializations = k.specializations.iter().map(String::as_str);
+            (("knowledge-skills", &*k.id), specializations.collect())
+        });
         let qualities = self.qualities.iter().map(|q| {
             let options = q.karma_parts.values().flatten().map(|o| &*o.id);
             let parts = q.karma_parts.keys().map(String::as_str).chain(options);

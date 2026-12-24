@@ -293,8 +293,8 @@ g("shopsoft", ("Shopsoft", 442), ("Shopsoft", 446), "software", 150, 4, extra=[D
 g("tutorsoft", ("Tutorsoft", 442), ("Lehrsoft", 446), "software", per(400), per(1), extra=[RATED, DETAIL])
 for id, en, de, cost, avail, choice in [
     ("activesoft", "Activesoft", "Aktionssoft", 5000, 2, "mundane-skill"),
-    ("knowsoft", "Knowsoft", "Wissenssoft", 2000, 1, "detail"),
-    ("linguasoft", "Linguasoft", None, 1000, 1, "detail"),
+    ("knowsoft", "Knowsoft", "Wissenssoft", 2000, 1, "knowledge"),
+    ("linguasoft", "Linguasoft", None, 1000, 1, "language"),
 ]:
     g(id, (en, 442), (de or en, 446), "skillsofts", per(cost), per(avail), extra=[RATED, f"choice = {q(choice)}"])
 

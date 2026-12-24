@@ -266,6 +266,7 @@ impl Wording<'_> {
                 let mentor = entry.get("mentor").and_then(Value::as_str);
                 return choice_name(self.rules, "mentor-spirits", mentor.unwrap_or(""), text);
             }
+            ("knowledge", "specializations", _) => return format!("\"{text}\""),
             (_, "specializations", Some((_, entry))) => {
                 return specialization_name(self.rules, id(entry), text);
             }

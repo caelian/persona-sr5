@@ -1,15 +1,2927 @@
+[seattle-street-gangs]
+name = "Seattle Street Gangs"
+source = { book = "sr5", page = 149 }
+
+[seattle-street-gangs.specializations]
+ancients = "Ancients"
+brain-eaters = "Brain Eaters"
+crimson-crush = "Crimson Crush"
+halloweeners = "Halloweeners"
+405-hellhounds = "405 Hellhounds"
+rusted-stilettos = "Rusted Stilettos"
+gang = "[Gang]"
+
+[street-gang-identification]
+name = "Street Gang Identification"
+source = { book = "sr5", page = 88 }
+
+[street-gang-identification.specializations]
+colors = "Colors"
+tags = "Tags"
+tattoos = "Tattoos"
+
+[street-gang-politics]
+name = "Street Gang Politics"
+source = { book = "sr5", page = 147 }
+
+[street-gang-politics.specializations]
+gang = "[Gang]"
+district = "[District]"
+
+[go-gangs]
+name = "Go-Gangs"
+source = { book = "sr5", page = 147 }
+
+[go-gangs.specializations]
+ancients = "Ancients"
+405-hellhounds = "405 Hellhounds"
+go-gang = "[Go-Gang]"
+
+[fixers]
+name = "Fixers"
+source = { book = "sr5", page = 88 }
+
+[fixers.specializations]
+gear = "Gear"
+information = "Information"
+jobs = "Jobs"
+city = "[City]"
+
+[mr-johnsons]
+name = "Mr. Johnsons"
+source = { book = "sr5", page = 88 }
+
+[mr-johnsons.specializations]
+government = "Government"
+syndicates = "Syndicates"
+corporation = "[Corporation]"
+
+[fences]
+name = "Fences"
+source = { book = "sr5", page = 147 }
+
+[fences.specializations]
+art = "Art"
+electronics = "Electronics"
+magical-goods = "Magical Goods"
+vehicles = "Vehicles"
+city = "[City]"
+
+[shadowrunner-reputations]
+name = "Shadowrunner Reputations"
+source = { book = "sr5", page = 147 }
+
+[shadowrunner-reputations.specializations]
+deckers = "Deckers"
+magicians = "Magicians"
+riggers = "Riggers"
+street-samurai = "Street Samurai"
+city = "[City]"
+
+[local-deckers]
+name = "Local Deckers"
+source = { book = "sr5", page = 147 }
+
+[local-deckers.specializations]
+data-brokers = "Data Brokers"
+city = "[City]"
+decker-crew = "[Decker Crew]"
+
+[local-technomancers]
+name = "Local Technomancers"
+source = { book = "sr5", page = 147 }
+
+[local-technomancers.specializations]
+city = "[City]"
+tribe = "[Tribe]"
+
+[riggers]
+name = "Riggers"
+source = { book = "sr5", page = 88 }
+
+[riggers.specializations]
+drone-jockeys = "Drone Jockeys"
+getaway-drivers = "Getaway Drivers"
+smugglers = "Smugglers"
+
+[bounty-hunters]
+name = "Bounty Hunters"
+source = { book = "sr5", page = 147 }
+
+[bounty-hunters.specializations]
+ghoul-bounties = "Ghoul Bounties"
+city = "[City]"
+
+[assassin-networks]
+name = "Assassin Networks"
+source = { book = "sr5", page = 147 }
+
+[assassin-networks.specializations]
+corporate-assassins = "Corporate Assassins"
+assassin = "[Assassin]"
+syndicate = "[Syndicate]"
+
+[information-brokers]
+name = "Information Brokers"
+source = { book = "sr5", page = 147 }
+
+[information-brokers.specializations]
+blackmail = "Blackmail"
+corporate-secrets = "Corporate Secrets"
+city = "[City]"
+
+[organized-crime]
+name = "Organized Crime"
+source = { book = "sr5", page = 88 }
+
+[organized-crime.specializations]
+koshari = "Koshari"
+mafia = "Mafia"
+triads = "Triads"
+vory = "Vory"
+yakuza = "Yakuza"
+syndicate = "[Syndicate]"
+
+[hong-kong-triads]
+name = "Hong Kong Triads"
+source = { book = "sr5", page = 149 }
+
+[hong-kong-triads.specializations]
+black-chrysanthemums = "Black Chrysanthemums"
+red-dragons = "Red Dragons"
+yellow-lotus = "Yellow Lotus"
+
+[ghost-cartels]
+name = "Ghost Cartels"
+source = { book = "sr5", page = 147 }
+
+[ghost-cartels.specializations]
+tempo = "Tempo"
+cartel = "[Cartel]"
+
+[black-market-pipelines]
+name = "Black Market Pipelines"
+source = { book = "sr5", page = 88 }
+
+[black-market-pipelines.specializations]
+augmentations = "Augmentations"
+drugs = "Drugs"
+vehicles = "Vehicles"
+weapons = "Weapons"
+
+[smuggling-routes]
+name = "Smuggling Routes"
+source = { book = "sr5", page = 147 }
+
+[smuggling-routes.specializations]
+caribbean-league = "Caribbean League"
+trans-polar-aleut = "Trans-Polar Aleut"
+border = "[Border]"
+
+[smugglers]
+name = "Smugglers"
+source = { book = "sr5", page = 88 }
+
+[smugglers.specializations]
+cargo = "Cargo"
+coyotes = "Coyotes"
+t-bird-pilots = "T-Bird Pilots"
+
+[smuggler-safe-houses]
+name = "Smuggler Safe Houses"
+source = { book = "sr5", page = 147 }
+
+[smuggler-safe-houses.specializations]
+airstrips = "Airstrips"
+hidden-coves = "Hidden Coves"
+region = "[Region]"
+
+[btl-dealers]
+name = "BTL Dealers"
+source = { book = "sr5", page = 147 }
+
+[btl-dealers.specializations]
+chip-houses = "Chip Houses"
+personafix = "Personafix"
+district = "[District]"
+
+[street-drug-dealers]
+name = "Street Drug Dealers"
+source = { book = "sr5", page = 147 }
+
+[street-drug-dealers.specializations]
+cram = "Cram"
+novacoke = "Novacoke"
+tempo = "Tempo"
+district = "[District]"
+
+[organlegging-rings]
+name = "Organlegging Rings"
+source = { book = "sr5", page = 147 }
+
+[organlegging-rings.specializations]
+body-shops = "Body Shops"
+second-hand-cyberware = "Second-Hand Cyberware"
+tamanous = "Tamanous"
+
+[bunraku-parlors]
+name = "Bunraku Parlors"
+source = { book = "sr5", page = 147 }
+
+[bunraku-parlors.specializations]
+personafixes = "Personafixes"
+yakuza-parlors = "Yakuza Parlors"
+city = "[City]"
+
+[underground-gambling]
+name = "Underground Gambling"
+source = { book = "sr5", page = 147 }
+
+[underground-gambling.specializations]
+bookmakers = "Bookmakers"
+card-rooms = "Card Rooms"
+pit-fights = "Pit Fights"
+city = "[City]"
+
+[chop-shops]
+name = "Chop Shops"
+source = { book = "sr5", page = 147 }
+
+[chop-shops.specializations]
+drones = "Drones"
+motorcycles = "Motorcycles"
+city = "[City]"
+
+[sin-forgers]
+name = "SIN Forgers"
+source = { book = "sr5", page = 147 }
+
+[sin-forgers.specializations]
+forged-licenses = "Forged Licenses"
+city = "[City]"
+nation = "[Nation]"
+
+[money-laundering]
+name = "Money Laundering"
+source = { book = "sr5", page = 147 }
+
+[money-laundering.specializations]
+casinos = "Casinos"
+credsticks = "Credsticks"
+shell-companies = "Shell Companies"
+
+[protection-rackets]
+name = "Protection Rackets"
+source = { book = "sr5", page = 147 }
+
+[protection-rackets.specializations]
+mafia = "Mafia"
+yakuza = "Yakuza"
+district = "[District]"
+
+[talislegging]
+name = "Talislegging"
+source = { book = "sr5", page = 147 }
+
+[talislegging.specializations]
+awakened-critter-parts = "Awakened Critter Parts"
+foci = "Foci"
+telesma = "Telesma"
+
+[black-clinics]
+name = "Black Clinics"
+source = { book = "sr5", page = 147 }
+
+[black-clinics.specializations]
+bioware = "Bioware"
+cyberware = "Cyberware"
+tamanous = "Tamanous"
+city = "[City]"
+
+[runner-hangouts]
+name = "Runner Hangouts"
+source = { book = "sr5", page = 88 }
+
+[runner-hangouts.specializations]
+dantes-inferno = "Dante's Inferno"
+penumbra = "Penumbra"
+big-rhino = "Big Rhino"
+bar-or-club = "[Bar or Club]"
+matrix-host = "[Matrix Host]"
+
+[safe-houses]
+name = "Safe Houses"
+source = { book = "sr5", page = 147 }
+
+[safe-houses.specializations]
+corporate-districts = "Corporate Districts"
+city = "[City]"
+
+[street-clinics]
+name = "Street Clinics"
+source = { book = "sr5", page = 147 }
+
+[street-clinics.specializations]
+cyberdocs = "Cyberdocs"
+free-clinics = "Free Clinics"
+magical-healing = "Magical Healing"
+city = "[City]"
+
+[dive-bars]
+name = "Dive Bars"
+source = { book = "sr5", page = 147 }
+
+[dive-bars.specializations]
+bar = "[Bar]"
+district = "[District]"
+
+[charity-shelters]
+name = "Charity Shelters"
+source = { book = "sr5", page = 147 }
+
+[charity-shelters.specializations]
+food-banks = "Food Banks"
+city = "[City]"
+
+[sniper-nests]
+name = "Sniper Nests"
+source = { book = "sr5", page = 147 }
+
+[sniper-nests.specializations]
+rooftops = "Rooftops"
+district = "[District]"
+
+[squats-and-abandoned-buildings]
+name = "Squats and Abandoned Buildings"
+source = { book = "sr5", page = 147 }
+
+[squats-and-abandoned-buildings.specializations]
+subway-stations = "Subway Stations"
+warehouses = "Warehouses"
+district = "[District]"
+
+[ork-underground]
+name = "Ork Underground"
+source = { book = "sr5", page = 147 }
+
+[ork-underground.specializations]
+hidden-entrances = "Hidden Entrances"
+black-markets = "Black Markets"
+skraacha = "Skraacha"
+
+[sewers-and-service-tunnels]
+name = "Sewers and Service Tunnels"
+source = { book = "sr5", page = 147 }
+
+[sewers-and-service-tunnels.specializations]
+sewer-dwellers = "Sewer Dwellers"
+subway-tunnels = "Subway Tunnels"
+city = "[City]"
+
+[barrens-survival]
+name = "Barrens Survival"
+source = { book = "sr5", page = 147 }
+
+[barrens-survival.specializations]
+glow-city = "Glow City"
+puyallup = "Puyallup"
+redmond = "Redmond"
+scavenging = "Scavenging"
+
+[dead-zones]
+name = "Dead Zones"
+source = { book = "sr5", page = 147 }
+
+[dead-zones.specializations]
+spam-zones = "Spam Zones"
+static-zones = "Static Zones"
+city = "[City]"
+
+[drop-points]
+name = "Drop Points"
+source = { book = "sr5", page = 147 }
+
+[drop-points.specializations]
+matrix = "Matrix"
+city = "[City]"
+district = "[District]"
+
+[back-alleys-and-shortcuts]
+name = "Back Alleys and Shortcuts"
+source = { book = "sr5", page = 147 }
+
+[back-alleys-and-shortcuts.specializations]
+rooftops = "Rooftops"
+district = "[District]"
+
+[seattle-city-knowledge]
+name = "Seattle City Knowledge"
+source = { book = "sr5", page = 88 }
+
+[seattle-city-knowledge.specializations]
+downtown = "Downtown"
+everett = "Everett"
+redmond = "Redmond"
+tacoma = "Tacoma"
+tarislar = "Tarislar"
+district = "[District]"
+
+[denver-city-knowledge]
+name = "Denver City Knowledge"
+source = { book = "sr5", page = 88 }
+
+[denver-city-knowledge.specializations]
+border-checkpoints = "Border Checkpoints"
+ghostwalker = "Ghostwalker"
+sector = "[Sector]"
+
+[chicago-city-knowledge]
+name = "Chicago City Knowledge"
+source = { book = "sr5", page = 88 }
+
+[chicago-city-knowledge.specializations]
+containment-zone = "Containment Zone"
+cermak-blast = "Cermak Blast"
+district = "[District]"
+
+[hong-kong-city-knowledge]
+name = "Hong Kong City Knowledge"
+source = { book = "sr5", page = 88 }
+
+[hong-kong-city-knowledge.specializations]
+harbor = "Harbor"
+kowloon = "Kowloon"
+district = "[District]"
+
+[berlin-city-knowledge]
+name = "Berlin City Knowledge"
+source = { book = "sr5", page = 88 }
+
+[berlin-city-knowledge.specializations]
+anarchist-districts = "Anarchist Districts"
+corporate-districts = "Corporate Districts"
+district = "[District]"
+
+[rhine-ruhr-city-knowledge]
+name = "Rhine-Ruhr City Knowledge"
+source = { book = "sr5", page = 88 }
+
+[rhine-ruhr-city-knowledge.specializations]
+dusseldorf = "Düsseldorf"
+essen = "Essen"
+cologne = "Cologne"
+district = "[District]"
+
+[sprawl-life]
+name = "Sprawl Life"
+source = { book = "sr5", page = 149 }
+
+[sprawl-life.specializations]
+scavenging = "Scavenging"
+soup-kitchens = "Soup Kitchens"
+squats = "Squats"
+street-docs = "Street Docs"
+
+[street-rumors]
+name = "Street Rumors"
+source = { book = "sr5", page = 147 }
+
+[street-rumors.specializations]
+corporate-rumors = "Corporate Rumors"
+magical-rumors = "Magical Rumors"
+district = "[District]"
+
+[street-magicians]
+name = "Street Magicians"
+source = { book = "sr5", page = 147 }
+
+[street-magicians.specializations]
+adepts = "Adepts"
+shamans = "Shamans"
+talismongers = "Talismongers"
+city = "[City]"
+
+[law-enforcement-tactics]
+name = "Law Enforcement Tactics"
+source = { book = "sr5", page = 147 }
+
+[law-enforcement-tactics.specializations]
+knight-errant = "Knight Errant"
+lone-star = "Lone Star"
+raids = "Raids"
+agency = "[Agency]"
+
+[patrol-routes]
+name = "Patrol Routes"
+source = { book = "sr5", page = 147 }
+
+[patrol-routes.specializations]
+drones = "Drones"
+watcher-spirits = "Watcher Spirits"
+district = "[District]"
+
+[border-patrol-tactics]
+name = "Border Patrol Tactics"
+source = { book = "sr5", page = 147 }
+
+[border-patrol-tactics.specializations]
+drones = "Drones"
+nan = "NAN"
+border = "[Border]"
+
+[security-companies]
+name = "Security Companies"
+source = { book = "sr5", page = 149 }
+
+[security-companies.specializations]
+hard-corps = "Hard Corps"
+knight-errant = "Knight Errant"
+lone-star = "Lone Star"
+seattle-sec-corps = "Seattle Sec Corps"
+company = "[Company]"
+
+[ares-macrotechnology]
+name = "Ares Macrotechnology"
+source = { book = "sr5", page = 149 }
+
+[ares-macrotechnology.specializations]
+ares-arms = "Ares Arms"
+aresspace = "AresSpace"
+damien-knight = "Damien Knight"
+seattle-operations = "Seattle Operations"
+
+[corporations]
+name = "Corporations"
+source = { book = "sr5", page = 147 }
+
+[corporations.specializations]
+ares-macrotechnology = "Ares Macrotechnology"
+aztechnology = "Aztechnology"
+evo-corporation = "Evo Corporation"
+horizon-group = "Horizon Group"
+mitsuhama-computer-technologies = "Mitsuhama Computer Technologies"
+neonet = "NeoNET"
+renraku-computer-systems = "Renraku Computer Systems"
+saeder-krupp-heavy-industries = "Saeder-Krupp Heavy Industries"
+shiawase-corporation = "Shiawase Corporation"
+spinrad-global = "Spinrad Global"
+wuxing-incorporated = "Wuxing Incorporated"
+
+[ucas-politics]
+name = "UCAS Politics"
+source = { book = "sr5", page = 149 }
+
+[ucas-politics.specializations]
+congressional = "Congressional"
+presidential = "Presidential"
+lobby-group = "[Lobby Group]"
+state = "[State]"
+
+[neo-anarchists]
+name = "Neo-Anarchists"
+source = { book = "sr5", page = 147 }
+
+[neo-anarchists.specializations]
+black-star = "Black Star"
+manifestos = "Manifestos"
+group = "[Group]"
+
+[policlubs]
+name = "Policlubs"
+source = { book = "sr5", page = 147 }
+
+[policlubs.specializations]
+alamos-20-000 = "Alamos 20,000"
+humanis = "Humanis"
+mothers-of-metahumans = "Mothers of Metahumans"
+ork-rights-committee = "Ork Rights Committee"
+sons-of-sauron = "Sons of Sauron"
+terrafirst = "TerraFirst!"
+policlub = "[Policlub]"
+
+[ghoul-communities]
+name = "Ghoul Communities"
+source = { book = "sr5", page = 147 }
+
+[ghoul-communities.specializations]
+etiquette = "Etiquette"
+food-supply = "Food Supply"
+city = "[City]"
+
+[urban-critters]
+name = "Urban Critters"
+source = { book = "sr5", page = 147 }
+
+[urban-critters.specializations]
+devil-rats = "Devil Rats"
+ghouls = "Ghouls"
+technocritters = "Technocritters"
+critter = "[Critter]"
+
+[magic-threats]
+name = "Magic Threats"
+source = { book = "sr5", page = 88 }
+
+[magic-threats.specializations]
+insect-spirits = "Insect Spirits"
+shedim = "Shedim"
+toxics = "Toxics"
+
+[vices]
+name = "Vices"
+source = { book = "sr5", page = 88 }
+
+[vices.specializations]
+btls = "BTLs"
+drugs = "Drugs"
+gambling = "Gambling"
+
 [magical-theory]
 name = "Magical Theory"
 source = { book = "fa", page = 32 }
+
+[magical-theory.specializations]
+conjuring = "Conjuring"
+enchanting = "Enchanting"
+spell-design = "Spell Design"
+astral-space = "Astral Space"
 
 [magical-traditions]
 name = "Magical Traditions"
 source = { book = "fa", page = 40 }
 
+[magical-traditions.specializations]
+black-magic = "Black Magic"
+chaos-magic = "Chaos Magic"
+hermeticism = "Hermeticism"
+shamanism = "Shamanism"
+tradition = "[Tradition]"
+
+[magic-groups]
+name = "Magic Groups"
+source = { book = "sr5", page = 88 }
+
+[magic-groups.specializations]
+atlantean-foundation = "Atlantean Foundation"
+black-lodge = "Black Lodge"
+illuminates-of-the-new-dawn = "Illuminates of the New Dawn"
+group = "[Group]"
+
+[metaplanes]
+name = "Metaplanes"
+source = { book = "sr5", page = 147 }
+
+[metaplanes.specializations]
+astral-quests = "Astral Quests"
+elemental-planes = "Elemental Planes"
+metaplane = "[Metaplane]"
+
+[aetherology]
+name = "Aetherology"
+source = { book = "sr5", page = 147 }
+
+[aetherology.specializations]
+background-counts = "Background Counts"
+mana-storms = "Mana Storms"
+maya-cloud = "Maya Cloud"
+watergate-rift = "Watergate Rift"
+
+[alchera]
+name = "Alchera"
+source = { book = "sr5", page = 147 }
+
+[alchera.specializations]
+predicting-manifestations = "Predicting Manifestations"
+site = "[Site]"
+
+[mana-lines-and-places-of-power]
+name = "Mana Lines and Places of Power"
+source = { book = "sr5", page = 147 }
+
+[mana-lines-and-places-of-power.specializations]
+brocken = "Brocken"
+crater-lake = "Crater Lake"
+externsteine = "Externsteine"
+mount-shasta = "Mount Shasta"
+stonehenge = "Stonehenge"
+site = "[Site]"
+
+[spirits]
+name = "Spirits"
+source = { book = "sr5", page = 147 }
+
+[spirits.specializations]
+free-spirits = "Free Spirits"
+insect-spirits = "Insect Spirits"
+nature-spirits = "Nature Spirits"
+spirit-type = "[Spirit Type]"
+
+[dragons]
+name = "Dragons"
+source = { book = "sr5", page = 88 }
+
+[dragons.specializations]
+dunkelzahn = "Dunkelzahn"
+ghostwalker = "Ghostwalker"
+hestaby = "Hestaby"
+lofwyr = "Lofwyr"
+feathered-serpents = "Feathered Serpents"
+dragon = "[Dragon]"
+
+[parazoology]
+name = "Parazoology"
+source = { book = "sr5", page = 88 }
+
+[parazoology.specializations]
+behavior = "Behavior"
+infected = "Infected"
+powers = "Powers"
+critter = "[Critter]"
+
+[parabotany]
+name = "Parabotany"
+source = { book = "sr5", page = 147 }
+
+[parabotany.specializations]
+carnivorous = "Carnivorous"
+medicinal = "Medicinal"
+reagents = "Reagents"
+
+[hmhvv-research]
+name = "HMHVV Research"
+source = { book = "sr5", page = 147 }
+
+[hmhvv-research.specializations]
+ghouls = "Ghouls"
+strains = "Strains"
+vampires = "Vampires"
+
+[fourth-world-myths]
+name = "Fourth World Myths"
+source = { book = "sr5", page = 147 }
+
+[fourth-world-myths.specializations]
+atlantis = "Atlantis"
+horrors = "Horrors"
+immortals = "Immortals"
+
+[awakened-archaeology]
+name = "Awakened Archaeology"
+source = { book = "sr5", page = 147 }
+
+[awakened-archaeology.specializations]
+artifacts = "Artifacts"
+pyramids = "Pyramids"
+site = "[Site]"
+
+[resonance-theory]
+name = "Resonance Theory"
+source = { book = "sr5", page = 147 }
+
+[resonance-theory.specializations]
+dissonance = "Dissonance"
+resonance-realms = "Resonance Realms"
+sprites = "Sprites"
+
+[artificial-intelligences]
+name = "Artificial Intelligences"
+source = { book = "sr5", page = 147 }
+
+[artificial-intelligences.specializations]
+ai-rights = "AI Rights"
+deus = "Deus"
+megaera = "Megaera"
+ai = "[AI]"
+
+[metahuman-biology]
+name = "Metahuman Biology"
+source = { book = "sr5", page = 147 }
+
+[metahuman-biology.specializations]
+changelings = "Changelings"
+troll-physiology = "Troll Physiology"
+metatype = "[Metatype]"
+
+[cognitive-fragmentation-disorder-cfd]
+name = "Cognitive Fragmentation Disorder (CFD)"
+source = { book = "sr5", page = 147 }
+
+[cognitive-fragmentation-disorder-cfd.specializations]
+boston-outbreak = "Boston Outbreak"
+symptoms = "Symptoms"
+treatment = "Treatment"
+
+[orichalcum-and-telesma]
+name = "Orichalcum and Telesma"
+source = { book = "sr5", page = 147 }
+
+[orichalcum-and-telesma.specializations]
+radicals = "Radicals"
+refining = "Refining"
+
+[history]
+name = "History"
+source = { book = "sr5", page = 149 }
+
+[history.specializations]
+american = "American"
+ancient = "Ancient"
+asian = "Asian"
+european = "European"
+medieval = "Medieval"
+modern = "Modern"
+nation = "[Nation]"
+era = "[Era]"
+
+[military-history]
+name = "Military History"
+source = { book = "sr5", page = 147 }
+
+[military-history.specializations]
+amazonian-aztlan-war = "Amazonian-Aztlan War"
+eurowars = "EuroWars"
+world-wars = "World Wars"
+war = "[War]"
+
+[history-of-the-awakening]
+name = "History of the Awakening"
+source = { book = "sr5", page = 147 }
+
+[history-of-the-awakening.specializations]
+goblinization = "Goblinization"
+great-ghost-dance = "Great Ghost Dance"
+vitas = "VITAS"
+
+[matrix-history]
+name = "Matrix History"
+source = { book = "sr5", page = 147 }
+
+[matrix-history.specializations]
+crash-2-0 = "Crash 2.0"
+crash-of-29 = "Crash of '29"
+early-deckers = "Early Deckers"
+
+[history-of-native-american-nations]
+name = "History of Native American Nations"
+source = { book = "sr5", page = 147 }
+
+[history-of-native-american-nations.specializations]
+relocation-camps = "Relocation Camps"
+sioux-nation = "Sioux Nation"
+treaty-of-denver = "Treaty of Denver"
+nation = "[Nation]"
+
+[corporate-history]
+name = "Corporate History"
+source = { book = "sr5", page = 147 }
+
+[corporate-history.specializations]
+corp-wars = "Corp Wars"
+shiawase-decision = "Shiawase Decision"
+corporation = "[Corporation]"
+
+[national-politics]
+name = "National Politics"
+source = { book = "sr5", page = 88 }
+
+[national-politics.specializations]
+intelligence-services = "Intelligence Services"
+nation = "[Nation]"
+party = "[Party]"
+
+[international-relations]
+name = "International Relations"
+source = { book = "sr5", page = 147 }
+
+[international-relations.specializations]
+border-disputes = "Border Disputes"
+extraterritoriality = "Extraterritoriality"
+nation = "[Nation]"
+
+[tir-tairngire-society]
+name = "Tír Tairngire Society"
+source = { book = "sr5", page = 147 }
+
+[tir-tairngire-society.specializations]
+etiquette = "Etiquette"
+nobility = "Nobility"
+rinelle = "Rinelle"
+
+[tir-na-nog-society]
+name = "Tír na nÓg Society"
+source = { book = "sr5", page = 147 }
+
+[tir-na-nog-society.specializations]
+danaan-families = "Danaan Families"
+veil = "Veil"
+paths = "Paths"
+
+[politics-of-the-allied-german-states]
+name = "Politics of the Allied German States"
+source = { book = "sr5", page = 147 }
+
+[politics-of-the-allied-german-states.specializations]
+berlin = "Berlin"
+black-forest-troll-republic = "Black Forest Troll Republic"
+pomorya = "Pomorya"
+state = "[State]"
+
+[magical-law]
+name = "Magical Law"
+source = { book = "sr5", page = 147 }
+
+[magical-law.specializations]
+extraterritorial = "Extraterritorial"
+licensing = "Licensing"
+summoned-spirits = "Summoned Spirits"
+
+[law]
+name = "Law"
+source = { book = "sr5", page = 147 }
+
+[law.specializations]
+civil = "Civil"
+corporate = "Corporate"
+criminal = "Criminal"
+international = "International"
+nation = "[Nation]"
+
+[corporate-court]
+name = "Corporate Court"
+source = { book = "sr5", page = 147 }
+
+[corporate-court.specializations]
+justices = "Justices"
+rulings = "Rulings"
+zurich-orbital = "Zurich-Orbital"
+
+[anarchism]
+name = "Anarchism"
+source = { book = "sr5", page = 147 }
+
+[anarchism.specializations]
+berlin = "Berlin"
+communes = "Communes"
+theory = "Theory"
+
+[literature]
+name = "Literature"
+source = { book = "sr5", page = 149 }
+
+[literature.specializations]
+early-twentieth-century = "Early Twentieth Century"
+japanese = "Japanese"
+poetry = "Poetry"
+science-fiction = "Science Fiction"
+author = "[Author]"
+
+[art-history]
+name = "Art History"
+source = { book = "sr5", page = 147 }
+
+[art-history.specializations]
+elven = "Elven"
+digital = "Digital"
+forgeries = "Forgeries"
+modern = "Modern"
+
+[musicology]
+name = "Musicology"
+source = { book = "sr5", page = 147 }
+
+[musicology.specializations]
+classical = "Classical"
+folk = "Folk"
+instrument = "[Instrument]"
+
+[philosophy]
+name = "Philosophy"
+source = { book = "sr5", page = 147 }
+
+[philosophy.specializations]
+eastern = "Eastern"
+ethics = "Ethics"
+logic = "Logic"
+transhumanism = "Transhumanism"
+
+[religion]
+name = "Religion"
+source = { book = "sr5", page = 147 }
+
+[religion.specializations]
+christianity = "Christianity"
+islam = "Islam"
+neo-paganism = "Neo-Paganism"
+shinto = "Shinto"
+religion = "[Religion]"
+
+[linguistics]
+name = "Linguistics"
+source = { book = "sr5", page = 147 }
+
+[linguistics.specializations]
+ancient-languages = "Ancient Languages"
+metahuman-languages = "Metahuman Languages"
+slang = "Slang"
+
+[archaeology]
+name = "Archaeology"
+source = { book = "sr5", page = 147 }
+
+[archaeology.specializations]
+egyptian = "Egyptian"
+maya = "Maya"
+pre-awakening = "Pre-Awakening"
+culture = "[Culture]"
+
+[anthropology]
+name = "Anthropology"
+source = { book = "sr5", page = 147 }
+
+[anthropology.specializations]
+cultural = "Cultural"
+metahuman = "Metahuman"
+tribal = "Tribal"
+
+[sociology]
+name = "Sociology"
+source = { book = "sr5", page = 147 }
+
+[sociology.specializations]
+corporate-enclaves = "Corporate Enclaves"
+metahumanity = "Metahumanity"
+sinless = "SINless"
+
 [psychology]
 name = "Psychology"
 source = { book = "fa", page = 39 }
 
+[psychology.specializations]
+criminal = "Criminal"
+cyberpsychosis = "Cyberpsychosis"
+manipulation = "Manipulation"
+simsense-addiction = "Simsense Addiction"
+
+[criminology]
+name = "Criminology"
+source = { book = "sr5", page = 147 }
+
+[criminology.specializations]
+gangs = "Gangs"
+serial-offenders = "Serial Offenders"
+syndicates = "Syndicates"
+
+[economics]
+name = "Economics"
+source = { book = "sr5", page = 149 }
+
+[economics.specializations]
+macro-economics = "Macro-Economics"
+micro-economics = "Micro-Economics"
+nuyen-markets = "Nuyen Markets"
+
+[biology]
+name = "Biology"
+source = { book = "sr5", page = 149 }
+
+[biology.specializations]
+anatomy = "Anatomy"
+microbiology = "Microbiology"
+parazoology = "Parazoology"
+physiology = "Physiology"
+
 [zoology]
 name = "Zoology"
 source = { book = "fa", page = 37 }
+
+[zoology.specializations]
+birds = "Birds"
+insects = "Insects"
+mammals = "Mammals"
+marine = "Marine"
+
+[botany]
+name = "Botany"
+source = { book = "sr5", page = 147 }
+
+[botany.specializations]
+crops = "Crops"
+forests = "Forests"
+toxins = "Toxins"
+
+[genetics]
+name = "Genetics"
+source = { book = "sr5", page = 147 }
+
+[genetics.specializations]
+bioware = "Bioware"
+cloning = "Cloning"
+genetech = "Genetech"
+metahuman-genes = "Metahuman Genes"
+
+[chemistry]
+name = "Chemistry"
+source = { book = "sr5", page = 149 }
+
+[chemistry.specializations]
+industrial-chemicals = "Industrial Chemicals"
+inorganic = "Inorganic"
+organic = "Organic"
+pharmaceuticals = "Pharmaceuticals"
+
+[physics]
+name = "Physics"
+source = { book = "sr5", page = 147 }
+
+[physics.specializations]
+astrophysics = "Astrophysics"
+ballistics = "Ballistics"
+nuclear = "Nuclear"
+
+[mathematics]
+name = "Mathematics"
+source = { book = "sr5", page = 147 }
+
+[mathematics.specializations]
+cryptography = "Cryptography"
+probability = "Probability"
+statistics = "Statistics"
+
+[geology]
+name = "Geology"
+source = { book = "sr5", page = 147 }
+
+[geology.specializations]
+minerals = "Minerals"
+oil-and-gas = "Oil and Gas"
+volcanoes = "Volcanoes"
+
+[geography]
+name = "Geography"
+source = { book = "sr5", page = 147 }
+
+[geography.specializations]
+arctic = "Arctic"
+caribbean = "Caribbean"
+toxic-zones = "Toxic Zones"
+region = "[Region]"
+
+[ecology]
+name = "Ecology"
+source = { book = "sr5", page = 147 }
+
+[ecology.specializations]
+oceans = "Oceans"
+pollution = "Pollution"
+restoration = "Restoration"
+
+[astronomy]
+name = "Astronomy"
+source = { book = "sr5", page = 147 }
+
+[astronomy.specializations]
+halleys-comet = "Halley's Comet"
+mars = "Mars"
+orbital-habitats = "Orbital Habitats"
+
+[medicine]
+name = "Medicine"
+source = { book = "sr5", page = 147 }
+
+[medicine.specializations]
+awakened-diseases = "Awakened Diseases"
+neurology = "Neurology"
+surgery = "Surgery"
+toxicology = "Toxicology"
+
+[matrix-design]
+name = "Matrix Design"
+source = { book = "sr5", page = 147 }
+
+[matrix-design.specializations]
+host-architecture = "Host Architecture"
+protocols = "Protocols"
+user-interfaces = "User Interfaces"
+
+[security-procedures]
+name = "Security Procedures"
+source = { book = "sr5", page = 147 }
+
+[security-procedures.specializations]
+corporate = "Corporate"
+matrix = "Matrix"
+prisons = "Prisons"
+private = "Private"
+
+[security-design]
+name = "Security Design"
+source = { book = "sr5", page = 147 }
+
+[security-design.specializations]
+alarm-systems = "Alarm Systems"
+magical = "Magical"
+matrix = "Matrix"
+physical = "Physical"
+
+[corporate-security]
+name = "Corporate Security"
+source = { book = "sr5", page = 88 }
+
+[corporate-security.specializations]
+red-samurai = "Red Samurai"
+zero-zones = "Zero Zones"
+corporation = "[Corporation]"
+
+[magical-security]
+name = "Magical Security"
+source = { book = "sr5", page = 147 }
+
+[magical-security.specializations]
+awakened-guards = "Awakened Guards"
+spirits = "Spirits"
+wards = "Wards"
+
+[matrix-security]
+name = "Matrix Security"
+source = { book = "sr5", page = 147 }
+
+[matrix-security.specializations]
+grid-overwatch-division = "Grid Overwatch Division"
+hosts = "Hosts"
+intrusion-countermeasures = "Intrusion Countermeasures"
+security-spiders = "Security Spiders"
+
+[police-procedures]
+name = "Police Procedures"
+source = { book = "sr5", page = 149 }
+
+[police-procedures.specializations]
+aztechnology = "Aztechnology"
+knight-errant = "Knight Errant"
+lone-star = "Lone Star"
+agency = "[Agency]"
+
+[forensics]
+name = "Forensics"
+source = { book = "sr5", page = 147 }
+
+[forensics.specializations]
+ballistics = "Ballistics"
+dna = "DNA"
+matrix = "Matrix"
+ritual-links = "Ritual Links"
+
+[bodyguarding]
+name = "Bodyguarding"
+source = { book = "sr5", page = 147 }
+
+[bodyguarding.specializations]
+celebrities = "Celebrities"
+executives = "Executives"
+motorcades = "Motorcades"
+
+[private-investigation]
+name = "Private Investigation"
+source = { book = "sr5", page = 147 }
+
+[private-investigation.specializations]
+missing-persons = "Missing Persons"
+surveillance = "Surveillance"
+city = "[City]"
+
+[drone-security]
+name = "Drone Security"
+source = { book = "sr5", page = 147 }
+
+[drone-security.specializations]
+aerial = "Aerial"
+countermeasures = "Countermeasures"
+patrol-patterns = "Patrol Patterns"
+
+[hostage-negotiation]
+name = "Hostage Negotiation"
+source = { book = "sr5", page = 147 }
+
+[hostage-negotiation.specializations]
+corporate-policy = "Corporate Policy"
+ransoms = "Ransoms"
+
+[intelligence-tradecraft]
+name = "Intelligence Tradecraft"
+source = { book = "sr5", page = 147 }
+
+[intelligence-tradecraft.specializations]
+codes = "Codes"
+counterintelligence = "Counterintelligence"
+dead-drops = "Dead Drops"
+
+[customs-regulations]
+name = "Customs Regulations"
+source = { book = "sr5", page = 147 }
+
+[customs-regulations.specializations]
+cas = "CAS"
+seaports = "Seaports"
+ucas = "UCAS"
+nation = "[Nation]"
+
+[military]
+name = "Military"
+source = { book = "sr5", page = 149 }
+
+[military.specializations]
+air-force = "Air Force"
+army = "Army"
+marines = "Marines"
+navy = "Navy"
+special-forces = "Special Forces"
+
+[small-group-tactics]
+name = "Small Group Tactics"
+source = { book = "sr5", page = 147 }
+
+[small-group-tactics.specializations]
+ambushes = "Ambushes"
+astral-support = "Astral Support"
+room-clearing = "Room Clearing"
+
+[mercenary-companies]
+name = "Mercenary Companies"
+source = { book = "sr5", page = 147 }
+
+[mercenary-companies.specializations]
+10-000-daggers = "10,000 Daggers"
+free-marine-corps = "Free Marine Corps"
+desert-wars = "Desert Wars"
+company = "[Company]"
+
+[military-vehicles]
+name = "Military Vehicles"
+source = { book = "sr5", page = 147 }
+
+[military-vehicles.specializations]
+aircraft = "Aircraft"
+armor = "Armor"
+naval = "Naval"
+
+[weapon-design]
+name = "Weapon Design"
+source = { book = "sr5", page = 147 }
+
+[weapon-design.specializations]
+blades = "Blades"
+explosives = "Explosives"
+firearms = "Firearms"
+
+[bomb-disposal]
+name = "Bomb Disposal"
+source = { book = "sr5", page = 147 }
+
+[bomb-disposal.specializations]
+improvised-devices = "Improvised Devices"
+mines = "Mines"
+
+[business]
+name = "Business"
+source = { book = "sr5", page = 149 }
+
+[business.specializations]
+digital-accountancy = "Digital Accountancy"
+distribution = "Distribution"
+finance = "Finance"
+manufacturing = "Manufacturing"
+small-business = "Small Business"
+
+[corporate-culture]
+name = "Corporate Culture"
+source = { book = "sr5", page = 147 }
+
+[corporate-culture.specializations]
+etiquette = "Etiquette"
+wageslave-life = "Wageslave Life"
+corporation = "[Corporation]"
+
+[corporate-politics]
+name = "Corporate Politics"
+source = { book = "sr5", page = 88 }
+
+[corporate-politics.specializations]
+mergers = "Mergers"
+succession-struggles = "Succession Struggles"
+corporation = "[Corporation]"
+
+[corporate-finance]
+name = "Corporate Finance"
+source = { book = "sr5", page = 147 }
+
+[corporate-finance.specializations]
+audits = "Audits"
+corporate-scrip = "Corporate Scrip"
+shell-companies = "Shell Companies"
+
+[corporate-logos]
+name = "Corporate Logos"
+source = { book = "sr5", page = 147 }
+
+[corporate-logos.specializations]
+defunct-corporations = "Defunct Corporations"
+subsidiaries = "Subsidiaries"
+corporation = "[Corporation]"
+
+[research-and-development]
+name = "Research and Development"
+source = { book = "sr5", page = 147 }
+
+[research-and-development.specializations]
+cyberware = "Cyberware"
+lab-procedures = "Lab Procedures"
+prototypes = "Prototypes"
+corporation = "[Corporation]"
+
+[stock-market]
+name = "Stock Market"
+source = { book = "sr5", page = 147 }
+
+[stock-market.specializations]
+boston = "Boston"
+futures = "Futures"
+insider-trading = "Insider Trading"
+tokyo = "Tokyo"
+corporation = "[Corporation]"
+
+[public-relations]
+name = "Public Relations"
+source = { book = "sr5", page = 147 }
+
+[public-relations.specializations]
+crisis-management = "Crisis Management"
+horizon-group = "Horizon Group"
+social-media = "Social Media"
+
+[human-resources]
+name = "Human Resources"
+source = { book = "sr5", page = 147 }
+
+[human-resources.specializations]
+extraction-targets = "Extraction Targets"
+loyalty-programs = "Loyalty Programs"
+recruiting = "Recruiting"
+
+[insurance]
+name = "Insurance"
+source = { book = "sr5", page = 147 }
+
+[insurance.specializations]
+docwagon-contracts = "DocWagon Contracts"
+insurance-fraud = "Insurance Fraud"
+valuables = "Valuables"
+
+[shipping-and-logistics]
+name = "Shipping and Logistics"
+source = { book = "sr5", page = 147 }
+
+[shipping-and-logistics.specializations]
+air-freight = "Air Freight"
+container-ports = "Container Ports"
+rail = "Rail"
+tracking = "Tracking"
+
+[real-estate]
+name = "Real Estate"
+source = { book = "sr5", page = 147 }
+
+[real-estate.specializations]
+arcologies = "Arcologies"
+barrens = "Barrens"
+commercial = "Commercial"
+
+[retail-operations]
+name = "Retail Operations"
+source = { book = "sr5", page = 147 }
+
+[retail-operations.specializations]
+loss-prevention = "Loss Prevention"
+mchughs = "McHugh's"
+stuffer-shack = "Stuffer Shack"
+chain = "[Chain]"
+
+[advertising]
+name = "Advertising"
+source = { book = "sr5", page = 147 }
+
+[advertising.specializations]
+ar-billboards = "AR Billboards"
+subliminals = "Subliminals"
+brand = "[Brand]"
+
+[government-procedures]
+name = "Government Procedures"
+source = { book = "sr5", page = 147 }
+
+[government-procedures.specializations]
+permits = "Permits"
+sin-registration = "SIN Registration"
+taxes = "Taxes"
+nation = "[Nation]"
+
+[politics]
+name = "Politics"
+source = { book = "sr5", page = 147 }
+
+[politics.specializations]
+campaigns = "Campaigns"
+lobbying = "Lobbying"
+seattle = "Seattle"
+city = "[City]"
+
+[journalism]
+name = "Journalism"
+source = { book = "sr5", page = 147 }
+
+[journalism.specializations]
+investigative = "Investigative"
+pirate-broadcasts = "Pirate Broadcasts"
+war-reporting = "War Reporting"
+
+[trideo-production]
+name = "Trideo Production"
+source = { book = "sr5", page = 147 }
+
+[trideo-production.specializations]
+news = "News"
+special-effects = "Special Effects"
+studio = "[Studio]"
+
+[simsense-production]
+name = "Simsense Production"
+source = { book = "sr5", page = 147 }
+
+[simsense-production.specializations]
+btl-conversion = "BTL Conversion"
+editing = "Editing"
+emotive-tracks = "Emotive Tracks"
+
+[music-industry]
+name = "Music Industry"
+source = { book = "sr5", page = 147 }
+
+[music-industry.specializations]
+talent-scouting = "Talent Scouting"
+touring = "Touring"
+label = "[Label]"
+
+[architecture]
+name = "Architecture"
+source = { book = "sr5", page = 149 }
+
+[architecture.specializations]
+arcologies = "Arcologies"
+commercial = "Commercial"
+residential = "Residential"
+
+[engineering]
+name = "Engineering"
+source = { book = "sr5", page = 149 }
+
+[engineering.specializations]
+chemical = "Chemical"
+civil = "Civil"
+electrical = "Electrical"
+mechanical = "Mechanical"
+nuclear = "Nuclear"
+
+[construction]
+name = "Construction"
+source = { book = "sr5", page = 147 }
+
+[construction.specializations]
+demolition = "Demolition"
+high-rises = "High-Rises"
+tunnels = "Tunnels"
+
+[operating-systems]
+name = "Operating Systems"
+source = { book = "sr5", page = 147 }
+
+[operating-systems.specializations]
+commlinks = "Commlinks"
+cyberdecks = "Cyberdecks"
+vehicles = "Vehicles"
+
+[drones]
+name = "Drones"
+source = { book = "sr5", page = 147 }
+
+[drones.specializations]
+ares-macrotechnology = "Ares Macrotechnology"
+mitsuhama-computer-technologies = "Mitsuhama Computer Technologies"
+renraku-computer-systems = "Renraku Computer Systems"
+steel-lynx = "Steel Lynx"
+manufacturer = "[Manufacturer]"
+
+[power-grids]
+name = "Power Grids"
+source = { book = "sr5", page = 147 }
+
+[power-grids.specializations]
+fusion = "Fusion"
+solar = "Solar"
+sprawl-infrastructure = "Sprawl Infrastructure"
+
+[medical-practice]
+name = "Medical Practice"
+source = { book = "sr5", page = 147 }
+
+[medical-practice.specializations]
+billing = "Billing"
+docwagon = "DocWagon"
+pharmacy = "Pharmacy"
+triage = "Triage"
+
+[augmentation-clinics]
+name = "Augmentation Clinics"
+source = { book = "sr5", page = 147 }
+
+[augmentation-clinics.specializations]
+betaware = "Betaware"
+deltaware = "Deltaware"
+clinic = "[Clinic]"
+
+[talismongering]
+name = "Talismongering"
+source = { book = "sr5", page = 147 }
+
+[talismongering.specializations]
+foci = "Foci"
+reagents = "Reagents"
+telesma = "Telesma"
+
+[paranormal-animal-handling]
+name = "Paranormal Animal Handling"
+source = { book = "sr5", page = 147 }
+
+[paranormal-animal-handling.specializations]
+barghests = "Barghests"
+critter-trafficking = "Critter Trafficking"
+critter = "[Critter]"
+
+[farming]
+name = "Farming"
+source = { book = "sr5", page = 147 }
+
+[farming.specializations]
+hydroponics = "Hydroponics"
+soy = "Soy"
+urban = "Urban"
+
+[fishing-industry]
+name = "Fishing Industry"
+source = { book = "sr5", page = 147 }
+
+[fishing-industry.specializations]
+krill-farms = "Krill Farms"
+trawlers = "Trawlers"
+
+[mining]
+name = "Mining"
+source = { book = "sr5", page = 147 }
+
+[mining.specializations]
+deep-sea = "Deep Sea"
+reagents = "Reagents"
+safety = "Safety"
+
+[seafaring]
+name = "Seafaring"
+source = { book = "sr5", page = 147 }
+
+[seafaring.specializations]
+navigation = "Navigation"
+pirates = "Pirates"
+port = "[Port]"
+
+[aviation]
+name = "Aviation"
+source = { book = "sr5", page = 147 }
+
+[aviation.specializations]
+air-traffic-control = "Air Traffic Control"
+suborbitals = "Suborbitals"
+zeppelins = "Zeppelins"
+
+[trucking]
+name = "Trucking"
+source = { book = "sr5", page = 147 }
+
+[trucking.specializations]
+convoys = "Convoys"
+road-trains = "Road Trains"
+route = "[Route]"
+
+[space-operations]
+name = "Space Operations"
+source = { book = "sr5", page = 147 }
+
+[space-operations.specializations]
+orbital-habitats = "Orbital Habitats"
+zero-gravity = "Zero Gravity"
+zurich-orbital = "Zurich-Orbital"
+
+[waste-disposal]
+name = "Waste Disposal"
+source = { book = "sr5", page = 147 }
+
+[waste-disposal.specializations]
+recycling = "Recycling"
+toxic-waste = "Toxic Waste"
+
+[hospitality]
+name = "Hospitality"
+source = { book = "sr5", page = 147 }
+
+[hospitality.specializations]
+coffin-hotels = "Coffin Hotels"
+kitchens = "Kitchens"
+luxury-hotels = "Luxury Hotels"
+
+[funeral-services]
+name = "Funeral Services"
+source = { book = "sr5", page = 147 }
+
+[funeral-services.specializations]
+cremation = "Cremation"
+record-keeping = "Record Keeping"
+
+[teaching]
+name = "Teaching"
+source = { book = "sr5", page = 147 }
+
+[teaching.specializations]
+corporate-schools = "Corporate Schools"
+thaumaturgy = "Thaumaturgy"
+
+[sports]
+name = "Sports"
+source = { book = "sr5", page = 149 }
+
+[sports.specializations]
+baseball = "Baseball"
+basketball = "Basketball"
+football = "Football"
+hockey = "Hockey"
+mma = "MMA"
+soccer = "Soccer"
+team = "[Team]"
+
+[urban-brawl]
+name = "Urban Brawl"
+source = { book = "sr5", page = 147 }
+
+[urban-brawl.specializations]
+player = "[Player]"
+season = "[Season]"
+team = "[Team]"
+
+[combat-biking]
+name = "Combat Biking"
+source = { book = "sr5", page = 147 }
+
+[combat-biking.specializations]
+texas-rattlers = "Texas Rattlers"
+player = "[Player]"
+team = "[Team]"
+
+[desert-wars]
+name = "Desert Wars"
+source = { book = "sr5", page = 147 }
+
+[desert-wars.specializations]
+betting = "Betting"
+season = "[Season]"
+team = "[Team]"
+
+[miracle-shooter]
+name = "Miracle Shooter"
+source = { book = "sr5", page = 147 }
+
+[miracle-shooter.specializations]
+league = "[League]"
+player = "[Player]"
+
+[court-ball]
+name = "Court Ball"
+source = { book = "sr5", page = 147 }
+
+[court-ball.specializations]
+mesoamerican-origins = "Mesoamerican Origins"
+player = "[Player]"
+team = "[Team]"
+
+[martial-arts-legends]
+name = "Martial Arts Legends"
+source = { book = "sr5", page = 147 }
+
+[martial-arts-legends.specializations]
+fighter = "[Fighter]"
+style = "[Style]"
+
+[street-racing]
+name = "Street Racing"
+source = { book = "sr5", page = 147 }
+
+[street-racing.specializations]
+tuning = "Tuning"
+city = "[City]"
+driver = "[Driver]"
+
+[drone-racing]
+name = "Drone Racing"
+source = { book = "sr5", page = 147 }
+
+[drone-racing.specializations]
+tuning = "Tuning"
+drone-model = "[Drone Model]"
+pilot = "[Pilot]"
+
+[professional-wrestling]
+name = "Professional Wrestling"
+source = { book = "sr5", page = 147 }
+
+[professional-wrestling.specializations]
+troll-league = "Troll League"
+wrestler = "[Wrestler]"
+
+[club-music]
+name = "Club Music"
+source = { book = "sr5", page = 149 }
+
+[club-music.specializations]
+astral-rock = "Astral Rock"
+electron-wave = "Electron Wave"
+goblin-rock = "Goblin Rock"
+powernoize = "Powernoize"
+rockabilly = "Rockabilly"
+sinthcore = "Sinthcore"
+wizpunk = "WizPunk"
+
+[orxploitation]
+name = "Orxploitation"
+source = { book = "sr5", page = 147 }
+
+[orxploitation.specializations]
+crimetime = "CrimeTime"
+orxanne = "Orxanne"
+artist = "[Artist]"
+
+[elven-folk]
+name = "Elven Folk"
+source = { book = "sr5", page = 147 }
+
+[elven-folk.specializations]
+deirdre = "Deirdre"
+artist = "[Artist]"
+instrument = "[Instrument]"
+
+[classic-rock]
+name = "Classic Rock"
+source = { book = "sr5", page = 147 }
+
+[classic-rock.specializations]
+concrete-dreams = "Concrete Dreams"
+maria-mercurial = "Maria Mercurial"
+band = "[Band]"
+
+[underground-concerts]
+name = "Underground Concerts"
+source = { book = "sr5", page = 147 }
+
+[underground-concerts.specializations]
+band = "[Band]"
+venue = "[Venue]"
+
+[vinyl-records]
+name = "Vinyl Records"
+source = { book = "sr5", page = 147 }
+
+[vinyl-records.specializations]
+jazz = "Jazz"
+twentieth-century = "Twentieth Century"
+artist = "[Artist]"
+
+[matrix-games]
+name = "Matrix Games"
+source = { book = "sr5", page = 149 }
+
+[matrix-games.specializations]
+dawn-of-atlantis-iii = "Dawn of Atlantis III"
+dragon-storm = "Dragon Storm"
+grand-larceny = "Grand Larceny"
+killing-floor = "Killing Floor"
+shadowrun-online = "Shadowrun Online"
+game = "[Game]"
+
+[popular-trideo-shows]
+name = "Popular Trideo Shows"
+source = { book = "sr5", page = 147 }
+
+[popular-trideo-shows.specializations]
+cree-dido = "Cree & Dido"
+neil-the-ork-barbarian = "Neil the Ork Barbarian"
+toxic-hunter = "Toxic Hunter"
+water-margin = "Water Margin"
+show = "[Show]"
+
+[simsense-stars]
+name = "Simsense Stars"
+source = { book = "sr5", page = 147 }
+
+[simsense-stars.specializations]
+horizon-contracts = "Horizon Contracts"
+star = "[Star]"
+studio = "[Studio]"
+
+[vintage-simsense]
+name = "Vintage Simsense"
+source = { book = "sr5", page = 147 }
+
+[vintage-simsense.specializations]
+early-chips = "Early Chips"
+star = "[Star]"
+
+[flatvid-classics]
+name = "Flatvid Classics"
+source = { book = "sr5", page = 147 }
+
+[flatvid-classics.specializations]
+horror = "Horror"
+noir = "Noir"
+samurai = "Samurai"
+westerns = "Westerns"
+director = "[Director]"
+
+[anime-and-manga]
+name = "Anime and Manga"
+source = { book = "sr5", page = 147 }
+
+[anime-and-manga.specializations]
+mecha = "Mecha"
+magical-girls = "Magical Girls"
+series = "[Series]"
+
+[pirate-trideo]
+name = "Pirate Trideo"
+source = { book = "sr5", page = 147 }
+
+[pirate-trideo.specializations]
+ksaf = "KSAF"
+station = "[Station]"
+
+[matrix-memes]
+name = "Matrix Memes"
+source = { book = "sr5", page = 147 }
+
+[matrix-memes.specializations]
+viral-hoaxes = "Viral Hoaxes"
+meme = "[Meme]"
+
+[shadow-host-lore]
+name = "Shadow Host Lore"
+source = { book = "sr5", page = 147 }
+
+[shadow-host-lore.specializations]
+denver-nexus = "Denver Nexus"
+jackpoint = "JackPoint"
+shadowland = "Shadowland"
+
+[famous-hacks]
+name = "Famous Hacks"
+source = { book = "sr5", page = 147 }
+
+[famous-hacks.specializations]
+crash-2-0 = "Crash 2.0"
+fastjack = "FastJack"
+hacker = "[Hacker]"
+
+[retro-computers]
+name = "Retro Computers"
+source = { book = "sr5", page = 147 }
+
+[retro-computers.specializations]
+early-cyberdecks = "Early Cyberdecks"
+fuchi-industrial-electronics = "Fuchi Industrial Electronics"
+game-consoles = "Game Consoles"
+
+[tabletop-games]
+name = "Tabletop Games"
+source = { book = "sr5", page = 147 }
+
+[tabletop-games.specializations]
+chess = "Chess"
+go = "Go"
+mahjong = "Mahjong"
+roleplaying-games = "Roleplaying Games"
+game = "[Game]"
+
+[gambling-card-games]
+name = "Gambling Card Games"
+source = { book = "sr5", page = 147 }
+
+[gambling-card-games.specializations]
+blackjack = "Blackjack"
+cheating = "Cheating"
+poker = "Poker"
+
+[street-drugs]
+name = "Street Drugs"
+source = { book = "sr5", page = 149 }
+
+[street-drugs.specializations]
+btls = "BTLs"
+cram = "Cram"
+deepweed = "Deepweed"
+novacoke = "Novacoke"
+tempo = "Tempo"
+
+[elven-wine]
+name = "Elven Wine"
+source = { book = "sr5", page = 147 }
+
+[elven-wine.specializations]
+forged-vintages = "Forged Vintages"
+tir-tairngire = "Tír Tairngire"
+vineyard = "[Vineyard]"
+
+[soykaf-blends]
+name = "Soykaf Blends"
+source = { book = "sr5", page = 147 }
+
+[soykaf-blends.specializations]
+real-coffee = "Real Coffee"
+brand = "[Brand]"
+
+[beer]
+name = "Beer"
+source = { book = "sr5", page = 147 }
+
+[beer.specializations]
+homebrew = "Homebrew"
+dwarven-breweries = "Dwarven Breweries"
+brewery = "[Brewery]"
+
+[fine-spirits]
+name = "Fine Spirits"
+source = { book = "sr5", page = 147 }
+
+[fine-spirits.specializations]
+sake = "Sake"
+vodka = "Vodka"
+whiskey = "Whiskey"
+
+[cocktails]
+name = "Cocktails"
+source = { book = "sr5", page = 147 }
+
+[cocktails.specializations]
+synthahol = "Synthahol"
+bar-or-club = "[Bar or Club]"
+
+[tobacco]
+name = "Tobacco"
+source = { book = "sr5", page = 147 }
+
+[tobacco.specializations]
+cigars = "Cigars"
+ritual-tobacco = "Ritual Tobacco"
+
+[street-food]
+name = "Street Food"
+source = { book = "sr5", page = 147 }
+
+[street-food.specializations]
+noodle-stands = "Noodle Stands"
+soy-dishes = "Soy Dishes"
+city = "[City]"
+
+[real-food-cooking]
+name = "Real Food Cooking"
+source = { book = "sr5", page = 147 }
+
+[real-food-cooking.specializations]
+baking = "Baking"
+french = "French"
+japanese = "Japanese"
+cuisine = "[Cuisine]"
+
+[troll-cuisine]
+name = "Troll Cuisine"
+source = { book = "sr5", page = 147 }
+
+[troll-cuisine.specializations]
+barbecue = "Barbecue"
+feasts = "Feasts"
+
+[fashion]
+name = "Fashion"
+source = { book = "sr5", page = 149 }
+
+[fashion.specializations]
+harajuku = "Harajuku"
+london = "London"
+new-york = "New York"
+paris = "Paris"
+designer = "[Designer]"
+
+[armored-fashion]
+name = "Armored Fashion"
+source = { book = "sr5", page = 147 }
+
+[armored-fashion.specializations]
+couture = "Couture"
+discreet-armor = "Discreet Armor"
+
+[tattoos]
+name = "Tattoos"
+source = { book = "sr5", page = 147 }
+
+[tattoos.specializations]
+gang-marks = "Gang Marks"
+nanotattoos = "Nanotattoos"
+yakuza-irezumi = "Yakuza Irezumi"
+artist = "[Artist]"
+
+[graffiti]
+name = "Graffiti"
+source = { book = "sr5", page = 147 }
+
+[graffiti.specializations]
+ar-tags = "AR Tags"
+political = "Political"
+artist = "[Artist]"
+
+[dance]
+name = "Dance"
+source = { book = "sr5", page = 147 }
+
+[dance.specializations]
+ballroom = "Ballroom"
+breakdancing = "Breakdancing"
+tribal = "Tribal"
+
+[poetry]
+name = "Poetry"
+source = { book = "sr5", page = 147 }
+
+[poetry.specializations]
+haiku = "Haiku"
+ork-slam = "Ork Slam"
+sperethiel-verse = "Sperethiel Verse"
+poet = "[Poet]"
+
+[theater]
+name = "Theater"
+source = { book = "sr5", page = 147 }
+
+[theater.specializations]
+improvisation = "Improvisation"
+kabuki = "Kabuki"
+shakespeare = "Shakespeare"
+playwright = "[Playwright]"
+
+[romance-novels]
+name = "Romance Novels"
+source = { book = "sr5", page = 147 }
+
+[romance-novels.specializations]
+corporate-affairs = "Corporate Affairs"
+vampires = "Vampires"
+author = "[Author]"
+
+[celebrity-gossip]
+name = "Celebrity Gossip"
+source = { book = "sr5", page = 147 }
+
+[celebrity-gossip.specializations]
+elven-nobility = "Elven Nobility"
+runner-legends = "Runner Legends"
+celebrity = "[Celebrity]"
+
+[vintage-firearms]
+name = "Vintage Firearms"
+source = { book = "sr5", page = 147 }
+
+[vintage-firearms.specializations]
+revolvers = "Revolvers"
+world-wars = "World Wars"
+manufacturer = "[Manufacturer]"
+
+[historical-swords]
+name = "Historical Swords"
+source = { book = "sr5", page = 147 }
+
+[historical-swords.specializations]
+european = "European"
+katana = "Katana"
+restoration = "Restoration"
+
+[classic-cars]
+name = "Classic Cars"
+source = { book = "sr5", page = 147 }
+
+[classic-cars.specializations]
+combustion-engines = "Combustion Engines"
+muscle-cars = "Muscle Cars"
+make = "[Make]"
+
+[motorcycles]
+name = "Motorcycles"
+source = { book = "sr5", page = 147 }
+
+[motorcycles.specializations]
+choppers = "Choppers"
+harley-davidson = "Harley-Davidson"
+yamaha-rapier = "Yamaha Rapier"
+make = "[Make]"
+
+[model-building]
+name = "Model Building"
+source = { book = "sr5", page = 147 }
+
+[model-building.specializations]
+drones = "Drones"
+ships = "Ships"
+trains = "Trains"
+
+[twentieth-century-trivia]
+name = "Twentieth Century Trivia"
+source = { book = "sr5", page = 147 }
+
+[twentieth-century-trivia.specializations]
+advertising = "Advertising"
+pop-culture = "Pop Culture"
+politics = "Politics"
+
+[paper-books]
+name = "Paper Books"
+source = { book = "sr5", page = 147 }
+
+[paper-books.specializations]
+first-editions = "First Editions"
+occult = "Occult"
+author = "[Author]"
+
+[corporate-memorabilia]
+name = "Corporate Memorabilia"
+source = { book = "sr5", page = 147 }
+
+[corporate-memorabilia.specializations]
+fuchi-industrial-electronics = "Fuchi Industrial Electronics"
+corporation = "[Corporation]"
+
+[wilderness-survival]
+name = "Wilderness Survival"
+source = { book = "sr5", page = 88 }
+
+[wilderness-survival.specializations]
+arctic = "Arctic"
+desert = "Desert"
+forest = "Forest"
+region = "[Region]"
+
+[dragon-spotting]
+name = "Dragon Spotting"
+source = { book = "sr5", page = 147 }
+
+[dragon-spotting.specializations]
+feathered-serpents = "Feathered Serpents"
+dragon = "[Dragon]"
+region = "[Region]"
+
+[critter-watching]
+name = "Critter Watching"
+source = { book = "sr5", page = 147 }
+
+[critter-watching.specializations]
+birds = "Birds"
+sasquatches = "Sasquatches"
+critter = "[Critter]"
+
+[hunting]
+name = "Hunting"
+source = { book = "sr5", page = 147 }
+
+[hunting.specializations]
+paranormal-game = "Paranormal Game"
+region = "[Region]"
+quarry = "[Quarry]"
+
+[pets]
+name = "Pets"
+source = { book = "sr5", page = 147 }
+
+[pets.specializations]
+awakened = "Awakened"
+cats = "Cats"
+dogs = "Dogs"
+breed = "[Breed]"
+
+[rooftop-gardening]
+name = "Rooftop Gardening"
+source = { book = "sr5", page = 147 }
+
+[rooftop-gardening.specializations]
+awakened-herbs = "Awakened Herbs"
+vegetables = "Vegetables"
+
+[parkour]
+name = "Parkour"
+source = { book = "sr5", page = 147 }
+
+[parkour.specializations]
+urban-brawl-parkour = "Urban Brawl Parkour"
+city = "[City]"
+
+[conspiracy-theories]
+name = "Conspiracy Theories"
+source = { book = "sr5", page = 147 }
+
+[conspiracy-theories.specializations]
+corporate-court = "Corporate Court"
+dunkelzahns-death = "Dunkelzahn's Death"
+immortal-elves = "Immortal Elves"
+theory = "[Theory]"
+
+[urban-legends]
+name = "Urban Legends"
+source = { book = "sr5", page = 147 }
+
+[urban-legends.specializations]
+haunted-hosts = "Haunted Hosts"
+sewers = "Sewers"
+city = "[City]"
+legend = "[Legend]"
+
+[ghost-stories]
+name = "Ghost Stories"
+source = { book = "sr5", page = 147 }
+
+[ghost-stories.specializations]
+haunted-places = "Haunted Places"
+shedim = "Shedim"
+city = "[City]"
+
+[fortune-telling]
+name = "Fortune Telling"
+source = { book = "sr5", page = 147 }
+
+[fortune-telling.specializations]
+astrology = "Astrology"
+i-ching = "I Ching"
+tarot = "Tarot"
+
+[true-crime]
+name = "True Crime"
+source = { book = "sr5", page = 147 }
+
+[true-crime.specializations]
+heists = "Heists"
+unsolved-cases = "Unsolved Cases"
+case = "[Case]"
+
+[failed-cyberware]
+name = "Failed Cyberware"
+source = { book = "sr5", page = 147 }
+
+[failed-cyberware.specializations]
+recalls-and-lawsuits = "Recalls and Lawsuits"
+manufacturer = "[Manufacturer]"
+
+[english]
+name = "English"
+source = { book = "sr5", page = 150 }
+
+[english.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+cityspeak = "Cityspeak"
+creole = "Creole"
+l33tspeak = "'l33tspeak"
+orbital = "Orbital"
+corp = "Corp"
+milspec = "Milspec"
+street = "Street"
+
+[japanese]
+name = "Japanese"
+source = { book = "sr5", page = 150 }
+
+[japanese.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+cityspeak = "Cityspeak"
+corp = "Corp"
+milspec = "Milspec"
+street = "Street"
+
+[mandarin]
+name = "Mandarin"
+source = { book = "sr5", page = 150 }
+
+[mandarin.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+corp = "Corp"
+milspec = "Milspec"
+street = "Street"
+
+[cantonese]
+name = "Cantonese"
+source = { book = "sr5", page = 150 }
+
+[cantonese.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+street = "Street"
+
+[spanish]
+name = "Spanish"
+source = { book = "sr5", page = 150 }
+
+[spanish.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+corp = "Corp"
+milspec = "Milspec"
+street = "Street"
+
+[aztlaner-spanish]
+name = "Aztlaner Spanish"
+source = { book = "sr5", page = 150 }
+
+[aztlaner-spanish.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+corp = "Corp"
+milspec = "Milspec"
+street = "Street"
+
+[german]
+name = "German"
+source = { book = "sr5", page = 150 }
+
+[german.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+corp = "Corp"
+milspec = "Milspec"
+street = "Street"
+
+[french]
+name = "French"
+source = { book = "sr5", page = 150 }
+
+[french.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+creole = "Creole"
+corp = "Corp"
+milspec = "Milspec"
+street = "Street"
+
+[russian]
+name = "Russian"
+source = { book = "sr5", page = 150 }
+
+[russian.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+corp = "Corp"
+milspec = "Milspec"
+street = "Street"
+
+[italian]
+name = "Italian"
+source = { book = "sr5", page = 150 }
+
+[italian.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+street = "Street"
+
+[sperethiel]
+name = "Sperethiel"
+source = { book = "sr5", page = 150 }
+
+[sperethiel.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+tir-na-nog-dialect = "Tír na nÓg Dialect"
+tir-tairngire-dialect = "Tír Tairngire Dialect"
+
+[orzet]
+name = "Or'zet"
+source = { book = "sr5", page = 150 }
+
+[orzet.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[dragonspeak]
+name = "Dragonspeak"
+source = { book = "sr5", page = 150 }
+
+[sasquatch]
+name = "Sasquatch"
+source = { book = "sr5", page = 150 }
+
+[naga]
+name = "Naga"
+source = { book = "sr5", page = 150 }
+
+[lakota]
+name = "Lakota"
+source = { book = "sr5", page = 150 }
+
+[lakota.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[dakota]
+name = "Dakota"
+source = { book = "sr5", page = 150 }
+
+[dakota.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[dine]
+name = "Diné"
+source = { book = "sr5", page = 150 }
+
+[dine.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[cherokee]
+name = "Cherokee"
+source = { book = "sr5", page = 150 }
+
+[cherokee.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[cree]
+name = "Cree"
+source = { book = "sr5", page = 150 }
+
+[cree.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[salish]
+name = "Salish"
+source = { book = "sr5", page = 150 }
+
+[salish.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[nahuatl]
+name = "Nahuatl"
+source = { book = "sr5", page = 150 }
+
+[nahuatl.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[mayan]
+name = "Mayan"
+source = { book = "sr5", page = 150 }
+
+[mayan.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[quechua]
+name = "Quechua"
+source = { book = "sr5", page = 150 }
+
+[quechua.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[inuktitut]
+name = "Inuktitut"
+source = { book = "sr5", page = 150 }
+
+[inuktitut.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[arabic]
+name = "Arabic"
+source = { book = "sr5", page = 150 }
+
+[arabic.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[hebrew]
+name = "Hebrew"
+source = { book = "sr5", page = 150 }
+
+[hebrew.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[turkish]
+name = "Turkish"
+source = { book = "sr5", page = 150 }
+
+[turkish.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[farsi]
+name = "Farsi"
+source = { book = "sr5", page = 150 }
+
+[farsi.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[hindi]
+name = "Hindi"
+source = { book = "sr5", page = 150 }
+
+[hindi.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[urdu]
+name = "Urdu"
+source = { book = "sr5", page = 150 }
+
+[urdu.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[bengali]
+name = "Bengali"
+source = { book = "sr5", page = 150 }
+
+[bengali.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[korean]
+name = "Korean"
+source = { book = "sr5", page = 150 }
+
+[korean.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[vietnamese]
+name = "Vietnamese"
+source = { book = "sr5", page = 150 }
+
+[vietnamese.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[thai]
+name = "Thai"
+source = { book = "sr5", page = 150 }
+
+[thai.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[tagalog]
+name = "Tagalog"
+source = { book = "sr5", page = 150 }
+
+[tagalog.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[indonesian]
+name = "Indonesian"
+source = { book = "sr5", page = 150 }
+
+[indonesian.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[portuguese]
+name = "Portuguese"
+source = { book = "sr5", page = 150 }
+
+[portuguese.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[dutch]
+name = "Dutch"
+source = { book = "sr5", page = 150 }
+
+[dutch.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[danish]
+name = "Danish"
+source = { book = "sr5", page = 150 }
+
+[danish.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[norwegian]
+name = "Norwegian"
+source = { book = "sr5", page = 150 }
+
+[norwegian.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[swedish]
+name = "Swedish"
+source = { book = "sr5", page = 150 }
+
+[swedish.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[finnish]
+name = "Finnish"
+source = { book = "sr5", page = 150 }
+
+[finnish.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[polish]
+name = "Polish"
+source = { book = "sr5", page = 150 }
+
+[polish.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[czech]
+name = "Czech"
+source = { book = "sr5", page = 150 }
+
+[czech.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[hungarian]
+name = "Hungarian"
+source = { book = "sr5", page = 150 }
+
+[hungarian.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[romanian]
+name = "Romanian"
+source = { book = "sr5", page = 150 }
+
+[romanian.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[greek]
+name = "Greek"
+source = { book = "sr5", page = 150 }
+
+[greek.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[ukrainian]
+name = "Ukrainian"
+source = { book = "sr5", page = 150 }
+
+[ukrainian.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[serbo-croatian]
+name = "Serbo-Croatian"
+source = { book = "sr5", page = 150 }
+
+[serbo-croatian.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[albanian]
+name = "Albanian"
+source = { book = "sr5", page = 150 }
+
+[albanian.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[romani]
+name = "Romani"
+source = { book = "sr5", page = 150 }
+
+[romani.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[irish-gaelic]
+name = "Irish Gaelic"
+source = { book = "sr5", page = 150 }
+
+[irish-gaelic.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[welsh]
+name = "Welsh"
+source = { book = "sr5", page = 150 }
+
+[welsh.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[swahili]
+name = "Swahili"
+source = { book = "sr5", page = 150 }
+
+[swahili.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[yoruba]
+name = "Yoruba"
+source = { book = "sr5", page = 150 }
+
+[yoruba.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[zulu]
+name = "Zulu"
+source = { book = "sr5", page = 150 }
+
+[zulu.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[amharic]
+name = "Amharic"
+source = { book = "sr5", page = 150 }
+
+[amharic.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[haitian-creole]
+name = "Haitian Creole"
+source = { book = "sr5", page = 150 }
+
+[haitian-creole.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[sign-language]
+name = "Sign Language"
+source = { book = "sr5", page = 150 }
+
+[sign-language.specializations]
+read-write = "Read/Write"
+speak = "Speak"
+
+[latin]
+name = "Latin"
+source = { book = "sr5", page = 150 }
+
+[latin.specializations]
+hermetic-texts = "Hermetic Texts"
+liturgy = "Liturgy"
+
+[ancient-greek]
+name = "Ancient Greek"
+source = { book = "sr5", page = 150 }
+
+[ancient-greek.specializations]
+philosophical-texts = "Philosophical Texts"
+
+[sanskrit]
+name = "Sanskrit"
+source = { book = "sr5", page = 150 }
+
+[sanskrit.specializations]
+religious-texts = "Religious Texts"
+
+[ancient-egyptian]
+name = "Ancient Egyptian"
+source = { book = "sr5", page = 150 }
+
+[ancient-egyptian.specializations]
+hieroglyphs = "Hieroglyphs"

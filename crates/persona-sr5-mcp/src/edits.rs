@@ -5,6 +5,7 @@ use persona_sr5_core::character::{
     PowerPick, Priority, QualityPick, Side, SkillKey, is_way,
 };
 use persona_sr5_core::edit::{self, gear, qualities};
+use persona_sr5_core::names::asked_detail;
 use persona_sr5_core::profiles::Profiles;
 use persona_sr5_core::rules::{Attribute, Rules};
 use schemars::JsonSchema;
@@ -81,13 +82,16 @@ pub enum Edit {
     SetKnowledge {
         name: String,
         new_name: Option<String>,
-        /// Needed for a new one.
+        /// Needed for a new one that `knowledge-skills` doesn't list.
         kind: Option<KnowledgeKind>,
         rating: Option<u8>,
         /// How many of the ranks points pay for.
         points: Option<u8>,
         /// Languages only; a native language has no rating.
         native: Option<bool>,
+        /// Free text; one at creation, none for a native language. A listed one in brackets
+        /// stands for a name to fill in: "Texas Rattlers" for "[Team]".
+        specializations: Option<Vec<String>>,
     },
     /// Also removes the qualities that name it.
     RemoveKnowledge {
@@ -472,6 +476,7 @@ fn set_knowledge(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), St
         rating,
         points,
         native,
+        specializations,
     } = edit
     else {
         unreachable!("only called for its own edit")
@@ -479,14 +484,17 @@ fn set_knowledge(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), St
     let i = match c.knowledge.iter().position(|k| k.name == *name) {
         Some(i) => i,
         None => {
+            let listed = || rules.knowledge_named(name).map(|k| k.kind);
+            let kind = kind.or_else(listed);
             let kind = kind.ok_or("a new knowledge skill needs a kind")?;
-            edit::add_knowledge(rules, c);
-            let i = c.knowledge.len() - 1;
-            c.knowledge[i].name.clone_from(name);
-            c.knowledge[i].kind = kind;
-            i
+            edit::add_named_knowledge(rules, c, name.clone(), kind);
+            c.knowledge.len() - 1
         }
     };
+    let mut names = specializations.iter().flatten();
+    if let Some(open) = names.find(|name| asked_detail(name).is_some()) {
+        return Err(format!("{open} stands for a name: give that instead"));
+    }
     if let Some(rating) = *rating {
         within(
             "the rating",
@@ -498,6 +506,9 @@ fn set_knowledge(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), St
         k.kind = kind.unwrap_or(k.kind);
         k.native = native.unwrap_or(k.native);
         k.rating = rating.or(k.rating);
+        if let Some(names) = specializations {
+            k.specializations.clone_from(names);
+        }
     });
     // After the ranks, which take points by themselves.
     if let Some(points) = *points {

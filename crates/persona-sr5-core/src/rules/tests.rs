@@ -1,5 +1,6 @@
 use super::*;
-use crate::character::Level;
+use crate::character::{KnowledgeKind, Level};
+use std::collections::BTreeSet;
 use std::path::Path;
 
 mod creation;

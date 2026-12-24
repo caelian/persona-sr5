@@ -440,7 +440,7 @@ fn row(
         let set = move |c: &mut Character, text| edit_at(c, &place, |p| p.detail = Some(text));
         let button = format!("{id}-detail");
         choices = choices.child(match suggestions(rules, &pick.id, set.clone()) {
-            Some(nodes) => node_menu(button, detail.clone(), nodes, cx),
+            Some(items) => menu(button, detail.clone(), items, cx),
             None => {
                 let rename = ask_detail(rules, &pick.id, set);
                 Button::new(SharedString::from(button))
@@ -1112,32 +1112,51 @@ fn ask_detail(
 }
 
 fn usual_names(rules: &Rules, gear: &Gear) -> Vec<String> {
+    let languages = match gear.choice {
+        Some(GearChoice::Knowledge) => Some(false),
+        Some(GearChoice::Language) => Some(true),
+        _ => None,
+    };
+    if let Some(languages) = languages {
+        let listed = rules.knowledge_skills.iter();
+        let listed = listed.filter(|k| (k.kind == KnowledgeKind::Language) == languages);
+        let names = listed.map(|k| display_name(rules, "knowledge-skills", &k.id));
+        let mut names: Vec<_> = names.collect();
+        names.sort_by_cached_key(|name| name.to_lowercase());
+        return names;
+    }
     let text = rules.text("en", "gear", &gear.id);
     let names = gear.suggestions.iter();
     let names = names.filter_map(|s| text?.choices.get(s).cloned());
     names.collect()
 }
 
-/// The usual details to choose from, then a prompt for any other; `None` without any.
+/// The usual details to choose from and a prompt for any other; `None` without any.
 fn suggestions(
     rules: &Rules,
     id: &str,
     set: impl Fn(&mut Character, String) + Clone + 'static,
-) -> Option<Vec<Node>> {
+) -> Option<Vec<(String, MenuAction)>> {
     let gear = rules.gear.iter().find(|g| g.id == id)?;
-    let mut nodes: Vec<_> = usual_names(rules, gear)
+    let mut items: Vec<_> = usual_names(rules, gear)
         .iter()
         .map(|name| {
             let (set, text) = (set.clone(), name.clone());
             let action = rules_action(move |_, c| set(c, text.clone()));
-            Node::Item(name.clone(), action)
+            (name.clone(), action)
         })
         .collect();
-    if nodes.is_empty() {
+    if items.is_empty() {
         return None;
     }
-    nodes.push(Node::Item("Custom…".into(), ask_detail(rules, id, set)));
-    Some(nodes)
+    // At the end of a long list nobody would see it.
+    let end = if items.len() < SEARCH_FROM {
+        items.len()
+    } else {
+        0
+    };
+    items.insert(end, ("Custom…".into(), ask_detail(rules, id, set)));
+    Some(items)
 }
 
 /// Only what names something, or has functions of its own; in a cyberlimb Capacity is the
@@ -1344,21 +1363,25 @@ mod tests {
     }
 
     #[test]
-    fn usual_licences_are_listed_before_custom() {
+    fn usual_details_are_listed_with_custom() {
         let (rules, _) = rules_and_human();
         let labels = |id| {
-            let nodes = suggestions(&rules, id, |_, _| {})?;
-            let label = |n| match n {
-                Node::Item(label, _) => label,
-                _ => unreachable!(),
-            };
-            Some(nodes.into_iter().map(label).collect::<Vec<_>>())
+            let items = suggestions(&rules, id, |_, _| {})?;
+            Some(
+                items
+                    .into_iter()
+                    .map(|(label, _)| label)
+                    .collect::<Vec<_>>(),
+            )
         };
         let licences = labels("fake-license").unwrap();
-        assert_eq!(licences.first().unwrap(), "Possession of firearms");
-        assert_eq!(licences.last().unwrap(), "Custom…");
+        assert_eq!(licences[..2], ["Custom…", "Possession of firearms"]);
         assert_eq!(licences.len(), 18);
         assert!(labels("fake-sin").is_none());
+        // Softs offer the knowledge skills, or the languages.
+        let has = |id, name: &str| labels(id).unwrap().iter().any(|l| l == name);
+        assert!(has("knowsoft", "Magical Theory") && !has("knowsoft", "Sperethiel"));
+        assert!(has("linguasoft", "Sperethiel") && !has("linguasoft", "Magical Theory"));
     }
 
     #[test]

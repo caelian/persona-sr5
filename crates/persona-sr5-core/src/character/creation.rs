@@ -169,6 +169,12 @@ impl Character {
             if pick.rating.is_some_and(|r| r > max) {
                 errors.push(format!("knowledge `{}`: above {max}", pick.name));
             }
+            if pick.specializations.len() > 1 {
+                errors.push(format!(
+                    "knowledge `{}`: only one specialization at creation",
+                    pick.name
+                ));
+            }
         }
 
         // Core p.89 + p.91 / GRW p.75: one free native language, a second with Bilingual.
@@ -613,7 +619,12 @@ impl Character {
         let knowledge: u32 = self
             .knowledge
             .iter()
-            .map(|k| u32::from(k.points) * self.knowledge_cost(rules, k.kind).points)
+            .map(|k| {
+                // Core p.89 / GRW p.75: spent in the same way as other skill points.
+                let cost = self.knowledge_cost(rules, k.kind);
+                u32::from(k.points) * cost.points
+                    + u32::from(k.specialization_points) * cost.specialization_points
+            })
             .sum();
         let mut knowledge_used = knowledge;
         let mut pools = Vec::new();

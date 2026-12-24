@@ -718,7 +718,7 @@ avail = { per-rating = 2 }
 id = "knowsoft"
 category = "skillsofts"
 ratings = [1, 6]
-choice = "detail"
+choice = "knowledge"
 cost = { per-rating = 2000 }
 avail = { per-rating = 1 }
 
@@ -726,7 +726,7 @@ avail = { per-rating = 1 }
 id = "linguasoft"
 category = "skillsofts"
 ratings = [1, 6]
-choice = "detail"
+choice = "language"
 cost = { per-rating = 1000 }
 avail = { per-rating = 1 }
 

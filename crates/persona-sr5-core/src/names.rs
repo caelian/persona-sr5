@@ -41,6 +41,11 @@ pub fn specialization_name(rules: &Rules, skill: &str, specialization: &str) -> 
     name.map_or(specialization, |n| n).to_owned()
 }
 
+/// What a listed specialization such as "[Team]" asks for; any other is one itself.
+pub fn asked_detail(specialization: &str) -> Option<&str> {
+    specialization.strip_prefix('[')?.strip_suffix(']')
+}
+
 /// The item's name with the skill it is for, or the side it is on.
 pub fn gear_label(rules: &Rules, pick: &GearPick) -> String {
     let mut label = display_name(rules, "gear", &pick.id);

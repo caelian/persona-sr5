@@ -317,6 +317,14 @@ impl Character {
                 }
                 _ => {}
             }
+            if k.native && !k.specializations.is_empty() {
+                errors.push(format!("{name}: a native language has no specialization"));
+            }
+            if usize::from(k.specialization_points) > k.specializations.len() {
+                errors.push(format!(
+                    "{name}: more specialization points than specializations"
+                ));
+            }
         }
 
         for c in &self.contacts {

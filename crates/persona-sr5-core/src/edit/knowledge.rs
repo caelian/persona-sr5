@@ -1,19 +1,23 @@
 use super::*;
 
 pub fn add_knowledge(rules: &Rules, c: &mut Character) {
+    add_named_knowledge(rules, c, String::new(), KnowledgeKind::default());
+}
+
+/// Adds the skill at its first rank.
+pub fn add_named_knowledge(rules: &Rules, c: &mut Character, name: String, kind: KnowledgeKind) {
     c.knowledge.push(KnowledgePick {
-        name: String::new(),
-        kind: KnowledgeKind::Street,
-        rating: None,
-        points: 0,
-        native: false,
+        name,
+        kind,
+        ..Default::default()
     });
-    // Gives it its first rank.
+    // Gives it its first rank, whose price goes by the kind.
     edit_knowledge(rules, c, c.knowledge.len() - 1, |_| ());
 }
 
-/// Only a language can be native, and a native language has neither rating nor points.
-/// New ranks take free points while there are any.
+/// Only a language can be native, and a native language has neither rating, points nor
+/// specializations. New ranks and a first specialization take free points while there
+/// are any.
 pub fn edit_knowledge(
     rules: &Rules,
     character: &mut Character,
@@ -23,20 +27,26 @@ pub fn edit_knowledge(
     let Some(k) = character.knowledge.get_mut(i) else {
         return;
     };
-    let old = k.rating.unwrap_or(0);
+    let (old, had) = (k.rating.unwrap_or(0), k.specializations.len());
     change(k);
     k.native &= k.kind == KnowledgeKind::Language;
     if k.native {
         k.rating = None;
         k.points = 0;
+        k.specializations.clear();
     } else if k.rating.is_none() {
         k.rating = Some(1);
     }
     let rating = k.rating.unwrap_or(0);
     k.points = k.points.min(rating);
+    let specs = k.specializations.len();
+    k.specialization_points = k.specialization_points.min(specs as u8);
     let ranks = rating.saturating_sub(old);
-    character.spend_points(rules, "free knowledge points", ranks, |c| {
-        c.knowledge[i].points += 1
+    let pool = "free knowledge points";
+    character.spend_points(rules, pool, ranks, |c| c.knowledge[i].points += 1);
+    let first = u8::from(had == 0 && specs > 0);
+    character.spend_points(rules, pool, first, |c| {
+        c.knowledge[i].specialization_points += 1
     });
 }
 
@@ -102,6 +112,45 @@ mod tests {
     }
 
     #[test]
+    fn first_rank_is_paid_by_kind() {
+        let (rules, mut c) = rules_and_human();
+        c.attributes = NATURAL.map(|a| (a, 1)).into();
+        c.qualities.push(QualityPick {
+            id: "uneducated".into(),
+            ..Default::default()
+        });
+        add_knowledge(&rules, &mut c);
+        edit_knowledge(&rules, &mut c, 0, |k| k.rating = Some(3));
+        // The one free point left doesn't pay for an academic rank, which costs two.
+        add_named_knowledge(&rules, &mut c, "Law".into(), KnowledgeKind::Academic);
+        assert_eq!((c.knowledge[0].points, c.knowledge[1].points), (3, 0));
+    }
+
+    #[test]
+    fn specializations_take_free_points() {
+        let (rules, mut c) = rules_and_human();
+        // (1 + 1) x 2 free points: 2 ranks, a specialization and one left.
+        c.attributes = NATURAL.map(|a| (a, 1)).into();
+        add_knowledge(&rules, &mut c);
+        let special = |k: &mut KnowledgePick, name: &str| k.specializations = vec![name.into()];
+        edit_knowledge(&rules, &mut c, 0, |k| {
+            k.kind = KnowledgeKind::Language;
+            k.rating = Some(2);
+            special(k, "Speak");
+        });
+        let paid = |c: &Character| (c.knowledge[0].points, c.knowledge[0].specialization_points);
+        assert_eq!(paid(&c), (2, 1));
+        // One paid with Karma stays so when it is replaced.
+        edit_knowledge(&rules, &mut c, 0, |k| k.specialization_points = 0);
+        edit_knowledge(&rules, &mut c, 0, |k| special(k, "Read/Write"));
+        assert_eq!(paid(&c), (2, 0));
+        edit_knowledge(&rules, &mut c, 0, |k| k.specialization_points = 1);
+        edit_knowledge(&rules, &mut c, 0, |k| k.native = true);
+        assert_eq!(paid(&c), (0, 0));
+        assert!(c.knowledge[0].specializations.is_empty());
+    }
+
+    #[test]
     fn qualities_follow_knowledge() {
         let (_, mut c) = rules_and_human();
         for name in ["Law", ""] {
@@ -109,8 +158,7 @@ mod tests {
                 name: name.into(),
                 kind: KnowledgeKind::Academic,
                 rating: Some(4),
-                points: 0,
-                native: false,
+                ..Default::default()
             });
         }
         c.qualities.push(QualityPick {

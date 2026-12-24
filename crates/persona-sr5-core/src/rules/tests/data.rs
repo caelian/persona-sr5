@@ -1,4 +1,5 @@
 use super::*;
+use crate::names::asked_detail;
 
 #[test]
 fn adept_power_needs_one_cost() {
@@ -280,4 +281,55 @@ fn gear_problems() {
         "cost = 1\neffects = [{ dice = { pool = { skill = \"chosen\" }, by = 1, when = \"healing\" } }]",
         "needs a skill choice",
     );
+}
+
+/// Characters write knowledge skills as free text, so a name must mean one of them.
+#[test]
+fn knowledge_names_are_unique() {
+    let rules = Rules::from_files(data()).unwrap();
+    for (lang, texts) in &rules.texts {
+        let mut seen = BTreeSet::new();
+        for text in texts["knowledge-skills"].values() {
+            let name = text.name.to_lowercase();
+            assert!(seen.insert(name), "{lang}: {}", text.name);
+        }
+    }
+    let named = |name: &str| rules.knowledge_named(name).map(|k| (&*k.id, k.kind));
+    let theory = Some(("magical-theory", KnowledgeKind::Academic));
+    assert_eq!(named("Magical Theory"), theory);
+    assert_eq!(named(" magietheorie "), theory);
+    assert_eq!(named("Tribal Dances"), None);
+}
+
+/// What asks for a detail does so in every language.
+#[test]
+fn open_specializations_match() {
+    let rules = Rules::from_files(data()).unwrap();
+    let mut open = 0;
+    let mut answered = BTreeSet::new();
+    for skill in &rules.knowledge_skills {
+        for id in &skill.specializations {
+            let names = ["en", "de"].map(|lang| {
+                &rules
+                    .text(lang, "knowledge-skills", &skill.id)
+                    .unwrap()
+                    .specializations[id]
+            });
+            let asks = names.map(|name| asked_detail(name).is_some());
+            assert_eq!(
+                asks,
+                names.map(|name| name.contains(['[', ']'])),
+                "{names:?}"
+            );
+            assert_eq!(asks[0], asks[1], "{names:?}");
+            open += usize::from(asks[0]);
+            answered.extend(asks[0].then_some(id));
+        }
+    }
+    assert!(open > 0);
+    let mut answers = rules
+        .knowledge_skills
+        .iter()
+        .filter_map(|k| k.answers.as_ref());
+    assert!(answers.all(|id| answered.contains(id)));
 }

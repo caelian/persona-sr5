@@ -460,46 +460,27 @@ fn skill_row(
                     .or_else(|| p.custom_specializations.first().cloned())
             })
             .unwrap_or("None".to_string());
-        // At creation a skill takes one specialization, so every choice replaces it.
-        let choose = |listed: Option<String>| -> MenuAction {
+        let set = {
             let (id, detail) = (id.clone(), detail.clone());
-            Rc::new(
-                move |this: &mut Persona, _: &mut Window, cx: &mut Context<Persona>| {
-                    let listed = listed.clone();
-                    edit_with_rules(this, cx, |r, c| {
-                        edit_skill(r, c, &id, detail.as_deref(), floor, |p| {
-                            p.specializations = listed.iter().cloned().collect();
-                            p.custom_specializations.clear();
-                        })
-                    })
-                },
-            )
+            move |r: &Rules, c: &mut Character, listed: Option<String>, custom: Option<String>| {
+                edit_skill(r, c, &id, detail.as_deref(), floor, |p| {
+                    p.specializations = listed.into_iter().collect();
+                    p.custom_specializations = custom.into_iter().collect();
+                })
+            }
         };
-        let custom = {
-            let (id, detail) = (id.clone(), detail.clone());
-            ask_action(
-                format!(
-                    "Specialization in {}",
-                    display_name(rules, "skills", &skill.id)
-                ),
-                move |r, c, spec| {
-                    edit_skill(r, c, &id, detail.as_deref(), floor, |p| {
-                        p.specializations.clear();
-                        p.custom_specializations = vec![spec];
-                    })
-                },
-            )
-        };
-        let items = std::iter::once(("None".to_string(), choose(None)))
-            .chain(
-                skill
-                    .specializations
-                    .iter()
-                    .map(|s| (spec_name(s), choose(Some(s.clone())))),
-            )
-            .chain(std::iter::once(("Custom…".to_string(), custom)))
-            .collect();
-        spec = spec.child(menu(format!("{key}-spec"), label, items, cx));
+        let listed = skill.specializations.iter();
+        let listed = listed.map(|s| (spec_name(s), s.clone())).collect();
+        let of = display_name(rules, "skills", &skill.id);
+        spec = spec.child(specialization_menu(
+            &key,
+            label,
+            &of,
+            listed,
+            |_| Vec::new(),
+            cx,
+            set,
+        ));
     }
     row = row.child(spec);
     if with_points {
@@ -513,15 +494,60 @@ fn skill_row(
                 cx,
                 move |r, c, on| set(r, c, u8::from(on)),
             );
-            paid = paid.child(with_tooltip(
-                format!("{key}-spec-paid"),
-                "Paid with a skill point instead of Karma",
-                toggle,
-            ));
+            paid = paid.child(paid_with_point(&key, toggle));
         }
         row = row.child(paid);
     }
     row.into_any_element()
+}
+
+/// Chooses the one specialization a skill takes at creation, so every choice replaces it:
+/// `set` gets a `listed` one's value or the text of a custom one, neither for "None".
+/// `answers`: the usual ones to a `listed` value that asks for a detail.
+pub(super) fn specialization_menu(
+    key: &str,
+    label: String,
+    of: &str,
+    listed: Vec<(String, String)>,
+    answers: impl Fn(&str) -> Vec<String>,
+    cx: &mut Context<Persona>,
+    set: impl Fn(&Rules, &mut Character, Option<String>, Option<String>) + Clone + 'static,
+) -> AnyElement {
+    let choose = |value: Option<String>| {
+        let set = set.clone();
+        rules_action(move |r, c| set(r, c, value.clone(), None))
+    };
+    let ask = |title: String| {
+        let set = set.clone();
+        ask_action(title, move |r, c, text| set(r, c, None, Some(text)))
+    };
+    let mut nodes = vec![Node::Item("None".into(), choose(None))];
+    nodes.extend(listed.into_iter().map(|(name, s)| {
+        let Some(detail) = asked_detail(&name) else {
+            return Node::Item(name, choose(Some(s)));
+        };
+        let other = ask(format!("{of}: {detail}"));
+        let usual = answers(&s);
+        if usual.is_empty() {
+            return Node::Item(format!("{detail}…"), other);
+        }
+        let usual = usual.into_iter();
+        let usual = usual.map(|name| Node::Item(name.clone(), choose(Some(name))));
+        let other = Node::Item("Other…".into(), other);
+        Node::Group(detail.into(), usual.chain([other]).collect())
+    }));
+    let custom = ask(format!("Specialization in {of}"));
+    nodes.push(Node::Item("Custom…".into(), custom));
+    node_menu(format!("{key}-spec"), label, nodes, cx)
+}
+
+/// The tooltip of the `toggle` that pays for a specialization.
+pub(super) fn paid_with_point(key: &str, toggle: impl IntoElement) -> impl IntoElement {
+    with_tooltip(
+        format!("{key}-spec-paid"),
+        "Paid with a point instead of Karma",
+        toggle,
+    )
 }
 
 /// The skills in the allowed books that `fits` accepts, as id and detail, by name.

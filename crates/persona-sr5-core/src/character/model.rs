@@ -360,7 +360,7 @@ pub struct SkillPick {
     pub specialization_points: u8,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize, Serialize, JsonSchema)]
+#[derive(Debug, Default, Clone, PartialEq, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub struct KnowledgePick {
     pub name: String,
@@ -372,11 +372,17 @@ pub struct KnowledgePick {
     pub points: u8,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub native: bool,
+    /// Free text like the name.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub specializations: Vec<String>,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub specialization_points: u8,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "kebab-case")]
 pub enum KnowledgeKind {
+    #[default]
     Street,
     Academic,
     Professional,

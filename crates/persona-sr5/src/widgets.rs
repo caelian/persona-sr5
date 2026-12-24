@@ -536,6 +536,8 @@ pub(super) enum Node {
     Item(String, MenuAction),
     /// Shown greyed out.
     Disabled(String),
+    /// Opens a menu of its own.
+    Group(String, Vec<Node>),
 }
 
 /// Button with a dropdown of nodes.
@@ -551,24 +553,36 @@ pub(super) fn node_menu(
         .small()
         .compact()
         .dropdown_caret(true)
-        .dropdown_menu(move |menu, _, _| {
-            // gpui-component caps a menu at half the window only once it is scrollable.
-            let menu = menu.scrollable(true);
-            nodes.iter().fold(menu, |menu, node| match node {
-                Node::Item(label, action) => {
-                    let (entity, action) = (entity.clone(), action.clone());
-                    menu.item(
-                        PopupMenuItem::new(label.clone()).on_click(move |_, window, cx| {
-                            entity.update(cx, |this, cx| action(this, window, cx))
-                        }),
-                    )
-                }
-                Node::Disabled(label) => {
-                    menu.item(PopupMenuItem::new(label.clone()).disabled(true))
-                }
-            })
-        })
+        .dropdown_menu(move |menu, window, cx| with_nodes(menu, &nodes, &entity, window, cx))
         .into_any_element()
+}
+
+fn with_nodes(
+    menu: PopupMenu,
+    nodes: &[Node],
+    entity: &Entity<Persona>,
+    window: &mut Window,
+    cx: &mut Context<PopupMenu>,
+) -> PopupMenu {
+    // gpui-component caps a menu at half the window only once it is scrollable.
+    let menu = menu.scrollable(true);
+    nodes.iter().fold(menu, |menu, node| match node {
+        Node::Item(label, action) => {
+            let (entity, action) = (entity.clone(), action.clone());
+            menu.item(
+                PopupMenuItem::new(label.clone()).on_click(move |_, window, cx| {
+                    entity.update(cx, |this, cx| action(this, window, cx))
+                }),
+            )
+        }
+        Node::Disabled(label) => menu.item(PopupMenuItem::new(label.clone()).disabled(true)),
+        Node::Group(label, nodes) => {
+            let (entity, nodes) = (entity.clone(), nodes.clone());
+            menu.submenu(label.clone(), window, cx, move |menu, window, cx| {
+                with_nodes(menu, &nodes, &entity, window, cx)
+            })
+        }
+    })
 }
 
 /// Button with a dropdown of `(label, value)` options; picking one calls `set`.

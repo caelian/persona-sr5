@@ -2,7 +2,7 @@ use std::io::{Read as _, Write as _};
 use std::net::TcpStream;
 use std::sync::MutexGuard;
 
-use persona_sr5_core::character::{CreationMethod, Profile};
+use persona_sr5_core::character::{CreationMethod, KnowledgeKind, Profile};
 use persona_sr5_core::profiles::Profiles;
 use rmcp::model::{CallToolRequestParams, CallToolResult};
 use rmcp::service::RunningService;
@@ -323,6 +323,7 @@ fn skills_and_gear() {
         { "edit": "set-knowledge", "name": "English", "kind": "language", "native": true },
         { "edit": "set-knowledge", "name": "Bars", "kind": "street", "rating": 2 },
         { "edit": "set-knowledge", "name": "Bars", "new-name": "Clubs" },
+        { "edit": "set-knowledge", "name": "biologie", "specializations": ["Parazoology"] },
         { "edit": "buy-gear", "pick": { "id": "fake-sin", "rating": 2, "detail": "Ann Smith" } },
         { "edit": "buy-gear", "into": [0],
           "pick": { "id": "fake-license", "rating": 2, "detail": "Pistol" } },
@@ -338,7 +339,19 @@ fn skills_and_gear() {
     let c = only(&server.desk());
     assert_eq!((c.skills[0].rating, c.skills[0].points), (4, 3));
     let knowledge: Vec<_> = c.knowledge.iter().map(|k| (&*k.name, k.rating)).collect();
-    assert_eq!(knowledge, [("English", None), ("Clubs", Some(2))]);
+    assert_eq!(
+        knowledge,
+        [("English", None), ("Clubs", Some(2)), ("biologie", Some(1))]
+    );
+    // A listed one brings its kind.
+    let biology = &c.knowledge[2];
+    assert_eq!(biology.kind, KnowledgeKind::Academic);
+    assert_eq!(biology.specializations, ["Parazoology"]);
+    let open =
+        json!([{ "edit": "set-knowledge", "name": "Urban Brawl", "specializations": ["[Team]"] }]);
+    assert!(edit(&server, open, false).is_err());
+    let c = only(&server.desk());
+    assert_eq!(c.knowledge.len(), 3);
     assert_eq!(
         (c.gear[0].rating, c.gear[0].with[0].rating),
         (Some(3), Some(3))

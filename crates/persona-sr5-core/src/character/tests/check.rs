@@ -263,6 +263,18 @@ fn check_knowledge() {
         "rating = 2\npoints = 4",
         "more points than ranks",
     );
+    assert_check(
+        &rules,
+        "native = true",
+        "native = true\nspecializations = [\"Speak\"]",
+        "a native language has no specialization",
+    );
+    assert_check(
+        &rules,
+        "rating = 4\npoints = 4",
+        "rating = 4\npoints = 4\nspecialization-points = 1",
+        "Seattle gangs`: more specialization points than specializations",
+    );
 }
 
 #[test]

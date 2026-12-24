@@ -1,14 +1,1598 @@
-# Knowledge skills that requirements name. Knowledge skills are free text otherwise; a
-# character's counts when its name matches one in `lang/*/knowledge-skills.toml`.
+# Knowledge skills and languages to choose from; any other is allowed too (Core p.147, GRW p.148).
+# A character's are free text: where a requirement names one, the name has to match one in
+# `lang/*/knowledge-skills.toml`. `specializations`: usual ones, any other is allowed too;
+# one named in brackets, such as "[Team]", asks for the team instead. `answers`: the open one
+# of other skills that the specializations of this skill are the usual answers to.
+
+[[knowledge-skill]]
+id = "seattle-street-gangs"
+kind = "street"
+specializations = ["ancients", "brain-eaters", "crimson-crush", "halloweeners", "405-hellhounds", "rusted-stilettos", "gang"]
+
+[[knowledge-skill]]
+id = "street-gang-identification"
+kind = "street"
+specializations = ["colors", "tags", "tattoos"]
+
+[[knowledge-skill]]
+id = "street-gang-politics"
+kind = "street"
+specializations = ["gang", "district"]
+
+[[knowledge-skill]]
+id = "go-gangs"
+kind = "street"
+specializations = ["ancients", "405-hellhounds", "go-gang"]
+
+[[knowledge-skill]]
+id = "fixers"
+kind = "street"
+specializations = ["gear", "information", "jobs", "city"]
+
+[[knowledge-skill]]
+id = "mr-johnsons"
+kind = "street"
+specializations = ["government", "syndicates", "corporation"]
+
+[[knowledge-skill]]
+id = "fences"
+kind = "street"
+specializations = ["art", "electronics", "magical-goods", "vehicles", "city"]
+
+[[knowledge-skill]]
+id = "shadowrunner-reputations"
+kind = "street"
+specializations = ["deckers", "magicians", "riggers", "street-samurai", "city"]
+
+[[knowledge-skill]]
+id = "local-deckers"
+kind = "street"
+specializations = ["data-brokers", "city", "decker-crew"]
+
+[[knowledge-skill]]
+id = "local-technomancers"
+kind = "street"
+specializations = ["city", "tribe"]
+
+[[knowledge-skill]]
+id = "riggers"
+kind = "street"
+specializations = ["drone-jockeys", "getaway-drivers", "smugglers"]
+
+[[knowledge-skill]]
+id = "bounty-hunters"
+kind = "street"
+specializations = ["ghoul-bounties", "city"]
+
+[[knowledge-skill]]
+id = "assassin-networks"
+kind = "street"
+specializations = ["corporate-assassins", "assassin", "syndicate"]
+
+[[knowledge-skill]]
+id = "information-brokers"
+kind = "street"
+specializations = ["blackmail", "corporate-secrets", "city"]
+
+[[knowledge-skill]]
+id = "organized-crime"
+kind = "street"
+specializations = ["koshari", "mafia", "triads", "vory", "yakuza", "syndicate"]
+
+[[knowledge-skill]]
+id = "hong-kong-triads"
+kind = "street"
+specializations = ["black-chrysanthemums", "red-dragons", "yellow-lotus"]
+
+[[knowledge-skill]]
+id = "ghost-cartels"
+kind = "street"
+specializations = ["tempo", "cartel"]
+
+[[knowledge-skill]]
+id = "black-market-pipelines"
+kind = "street"
+specializations = ["augmentations", "drugs", "vehicles", "weapons"]
+
+[[knowledge-skill]]
+id = "smuggling-routes"
+kind = "street"
+specializations = ["caribbean-league", "trans-polar-aleut", "border"]
+
+[[knowledge-skill]]
+id = "smugglers"
+kind = "street"
+specializations = ["cargo", "coyotes", "t-bird-pilots"]
+
+[[knowledge-skill]]
+id = "smuggler-safe-houses"
+kind = "street"
+specializations = ["airstrips", "hidden-coves", "region"]
+
+[[knowledge-skill]]
+id = "btl-dealers"
+kind = "street"
+specializations = ["chip-houses", "personafix", "district"]
+
+[[knowledge-skill]]
+id = "street-drug-dealers"
+kind = "street"
+specializations = ["cram", "novacoke", "tempo", "district"]
+
+[[knowledge-skill]]
+id = "organlegging-rings"
+kind = "street"
+specializations = ["body-shops", "second-hand-cyberware", "tamanous"]
+
+[[knowledge-skill]]
+id = "bunraku-parlors"
+kind = "street"
+specializations = ["personafixes", "yakuza-parlors", "city"]
+
+[[knowledge-skill]]
+id = "underground-gambling"
+kind = "street"
+specializations = ["bookmakers", "card-rooms", "pit-fights", "city"]
+
+[[knowledge-skill]]
+id = "chop-shops"
+kind = "street"
+specializations = ["drones", "motorcycles", "city"]
+
+[[knowledge-skill]]
+id = "sin-forgers"
+kind = "street"
+specializations = ["forged-licenses", "city", "nation"]
+
+[[knowledge-skill]]
+id = "money-laundering"
+kind = "street"
+specializations = ["casinos", "credsticks", "shell-companies"]
+
+[[knowledge-skill]]
+id = "protection-rackets"
+kind = "street"
+specializations = ["mafia", "yakuza", "district"]
+
+[[knowledge-skill]]
+id = "talislegging"
+kind = "street"
+specializations = ["awakened-critter-parts", "foci", "telesma"]
+
+[[knowledge-skill]]
+id = "black-clinics"
+kind = "street"
+specializations = ["bioware", "cyberware", "tamanous", "city"]
+
+[[knowledge-skill]]
+id = "runner-hangouts"
+kind = "street"
+specializations = ["dantes-inferno", "penumbra", "big-rhino", "bar-or-club", "matrix-host"]
+
+[[knowledge-skill]]
+id = "safe-houses"
+kind = "street"
+specializations = ["corporate-districts", "city"]
+
+[[knowledge-skill]]
+id = "street-clinics"
+kind = "street"
+specializations = ["cyberdocs", "free-clinics", "magical-healing", "city"]
+
+[[knowledge-skill]]
+id = "dive-bars"
+kind = "street"
+specializations = ["bar", "district"]
+
+[[knowledge-skill]]
+id = "charity-shelters"
+kind = "street"
+specializations = ["food-banks", "city"]
+
+[[knowledge-skill]]
+id = "sniper-nests"
+kind = "street"
+specializations = ["rooftops", "district"]
+
+[[knowledge-skill]]
+id = "squats-and-abandoned-buildings"
+kind = "street"
+specializations = ["subway-stations", "warehouses", "district"]
+
+[[knowledge-skill]]
+id = "ork-underground"
+kind = "street"
+specializations = ["hidden-entrances", "black-markets", "skraacha"]
+
+[[knowledge-skill]]
+id = "sewers-and-service-tunnels"
+kind = "street"
+specializations = ["sewer-dwellers", "subway-tunnels", "city"]
+
+[[knowledge-skill]]
+id = "barrens-survival"
+kind = "street"
+specializations = ["glow-city", "puyallup", "redmond", "scavenging"]
+
+[[knowledge-skill]]
+id = "dead-zones"
+kind = "street"
+specializations = ["spam-zones", "static-zones", "city"]
+
+[[knowledge-skill]]
+id = "drop-points"
+kind = "street"
+specializations = ["matrix", "city", "district"]
+
+[[knowledge-skill]]
+id = "back-alleys-and-shortcuts"
+kind = "street"
+specializations = ["rooftops", "district"]
+
+[[knowledge-skill]]
+id = "seattle-city-knowledge"
+kind = "street"
+specializations = ["downtown", "everett", "redmond", "tacoma", "tarislar", "district"]
+
+[[knowledge-skill]]
+id = "denver-city-knowledge"
+kind = "street"
+specializations = ["border-checkpoints", "ghostwalker", "sector"]
+
+[[knowledge-skill]]
+id = "chicago-city-knowledge"
+kind = "street"
+specializations = ["containment-zone", "cermak-blast", "district"]
+
+[[knowledge-skill]]
+id = "hong-kong-city-knowledge"
+kind = "street"
+specializations = ["harbor", "kowloon", "district"]
+
+[[knowledge-skill]]
+id = "berlin-city-knowledge"
+kind = "street"
+specializations = ["anarchist-districts", "corporate-districts", "district"]
+
+[[knowledge-skill]]
+id = "rhine-ruhr-city-knowledge"
+kind = "street"
+specializations = ["dusseldorf", "essen", "cologne", "district"]
+
+[[knowledge-skill]]
+id = "sprawl-life"
+kind = "street"
+specializations = ["scavenging", "soup-kitchens", "squats", "street-docs"]
+
+[[knowledge-skill]]
+id = "street-rumors"
+kind = "street"
+specializations = ["corporate-rumors", "magical-rumors", "district"]
+
+[[knowledge-skill]]
+id = "street-magicians"
+kind = "street"
+specializations = ["adepts", "shamans", "talismongers", "city"]
+
+[[knowledge-skill]]
+id = "law-enforcement-tactics"
+kind = "street"
+specializations = ["knight-errant", "lone-star", "raids", "agency"]
+
+[[knowledge-skill]]
+id = "patrol-routes"
+kind = "street"
+specializations = ["drones", "watcher-spirits", "district"]
+
+[[knowledge-skill]]
+id = "border-patrol-tactics"
+kind = "street"
+specializations = ["drones", "nan", "border"]
+
+[[knowledge-skill]]
+id = "security-companies"
+kind = "street"
+specializations = ["hard-corps", "knight-errant", "lone-star", "seattle-sec-corps", "company"]
+
+[[knowledge-skill]]
+id = "ares-macrotechnology"
+kind = "street"
+specializations = ["ares-arms", "aresspace", "damien-knight", "seattle-operations"]
+
+[[knowledge-skill]]
+id = "corporations"
+kind = "street"
+specializations = ["ares-macrotechnology", "aztechnology", "evo-corporation", "horizon-group", "mitsuhama-computer-technologies", "neonet", "renraku-computer-systems", "saeder-krupp-heavy-industries", "shiawase-corporation", "spinrad-global", "wuxing-incorporated"]
+answers = "corporation"
+
+[[knowledge-skill]]
+id = "ucas-politics"
+kind = "street"
+specializations = ["congressional", "presidential", "lobby-group", "state"]
+
+[[knowledge-skill]]
+id = "neo-anarchists"
+kind = "street"
+specializations = ["black-star", "manifestos", "group"]
+
+[[knowledge-skill]]
+id = "policlubs"
+kind = "street"
+specializations = ["alamos-20-000", "humanis", "mothers-of-metahumans", "ork-rights-committee", "sons-of-sauron", "terrafirst", "policlub"]
+
+[[knowledge-skill]]
+id = "ghoul-communities"
+kind = "street"
+specializations = ["etiquette", "food-supply", "city"]
+
+[[knowledge-skill]]
+id = "urban-critters"
+kind = "street"
+specializations = ["devil-rats", "ghouls", "technocritters", "critter"]
+
+[[knowledge-skill]]
+id = "magic-threats"
+kind = "street"
+specializations = ["insect-spirits", "shedim", "toxics"]
+
+[[knowledge-skill]]
+id = "vices"
+kind = "street"
+specializations = ["btls", "drugs", "gambling"]
 
 [[knowledge-skill]]
 id = "magical-theory"
+kind = "academic"
+specializations = ["conjuring", "enchanting", "spell-design", "astral-space"]
 
 [[knowledge-skill]]
 id = "magical-traditions"
+kind = "academic"
+specializations = ["black-magic", "chaos-magic", "hermeticism", "shamanism", "tradition"]
+
+[[knowledge-skill]]
+id = "magic-groups"
+kind = "academic"
+specializations = ["atlantean-foundation", "black-lodge", "illuminates-of-the-new-dawn", "group"]
+
+[[knowledge-skill]]
+id = "metaplanes"
+kind = "academic"
+specializations = ["astral-quests", "elemental-planes", "metaplane"]
+
+[[knowledge-skill]]
+id = "aetherology"
+kind = "academic"
+specializations = ["background-counts", "mana-storms", "maya-cloud", "watergate-rift"]
+
+[[knowledge-skill]]
+id = "alchera"
+kind = "academic"
+specializations = ["predicting-manifestations", "site"]
+
+[[knowledge-skill]]
+id = "mana-lines-and-places-of-power"
+kind = "academic"
+specializations = ["brocken", "crater-lake", "externsteine", "mount-shasta", "stonehenge", "site"]
+
+[[knowledge-skill]]
+id = "spirits"
+kind = "academic"
+specializations = ["free-spirits", "insect-spirits", "nature-spirits", "spirit-type"]
+
+[[knowledge-skill]]
+id = "dragons"
+kind = "academic"
+specializations = ["dunkelzahn", "ghostwalker", "hestaby", "lofwyr", "feathered-serpents", "dragon"]
+
+[[knowledge-skill]]
+id = "parazoology"
+kind = "academic"
+specializations = ["behavior", "infected", "powers", "critter"]
+
+[[knowledge-skill]]
+id = "parabotany"
+kind = "academic"
+specializations = ["carnivorous", "medicinal", "reagents"]
+
+[[knowledge-skill]]
+id = "hmhvv-research"
+kind = "academic"
+specializations = ["ghouls", "strains", "vampires"]
+
+[[knowledge-skill]]
+id = "fourth-world-myths"
+kind = "academic"
+specializations = ["atlantis", "horrors", "immortals"]
+
+[[knowledge-skill]]
+id = "awakened-archaeology"
+kind = "academic"
+specializations = ["artifacts", "pyramids", "site"]
+
+[[knowledge-skill]]
+id = "resonance-theory"
+kind = "academic"
+specializations = ["dissonance", "resonance-realms", "sprites"]
+
+[[knowledge-skill]]
+id = "artificial-intelligences"
+kind = "academic"
+specializations = ["ai-rights", "deus", "megaera", "ai"]
+
+[[knowledge-skill]]
+id = "metahuman-biology"
+kind = "academic"
+specializations = ["changelings", "troll-physiology", "metatype"]
+
+[[knowledge-skill]]
+id = "cognitive-fragmentation-disorder-cfd"
+kind = "academic"
+specializations = ["boston-outbreak", "symptoms", "treatment"]
+
+[[knowledge-skill]]
+id = "orichalcum-and-telesma"
+kind = "academic"
+specializations = ["radicals", "refining"]
+
+[[knowledge-skill]]
+id = "history"
+kind = "academic"
+specializations = ["american", "ancient", "asian", "european", "medieval", "modern", "nation", "era"]
+
+[[knowledge-skill]]
+id = "military-history"
+kind = "academic"
+specializations = ["amazonian-aztlan-war", "eurowars", "world-wars", "war"]
+
+[[knowledge-skill]]
+id = "history-of-the-awakening"
+kind = "academic"
+specializations = ["goblinization", "great-ghost-dance", "vitas"]
+
+[[knowledge-skill]]
+id = "matrix-history"
+kind = "academic"
+specializations = ["crash-2-0", "crash-of-29", "early-deckers"]
+
+[[knowledge-skill]]
+id = "history-of-native-american-nations"
+kind = "academic"
+specializations = ["relocation-camps", "sioux-nation", "treaty-of-denver", "nation"]
+
+[[knowledge-skill]]
+id = "corporate-history"
+kind = "academic"
+specializations = ["corp-wars", "shiawase-decision", "corporation"]
+
+[[knowledge-skill]]
+id = "national-politics"
+kind = "academic"
+specializations = ["intelligence-services", "nation", "party"]
+
+[[knowledge-skill]]
+id = "international-relations"
+kind = "academic"
+specializations = ["border-disputes", "extraterritoriality", "nation"]
+
+[[knowledge-skill]]
+id = "tir-tairngire-society"
+kind = "academic"
+specializations = ["etiquette", "nobility", "rinelle"]
+
+[[knowledge-skill]]
+id = "tir-na-nog-society"
+kind = "academic"
+specializations = ["danaan-families", "veil", "paths"]
+
+[[knowledge-skill]]
+id = "politics-of-the-allied-german-states"
+kind = "academic"
+specializations = ["berlin", "black-forest-troll-republic", "pomorya", "state"]
+
+[[knowledge-skill]]
+id = "magical-law"
+kind = "academic"
+specializations = ["extraterritorial", "licensing", "summoned-spirits"]
+
+[[knowledge-skill]]
+id = "law"
+kind = "academic"
+specializations = ["civil", "corporate", "criminal", "international", "nation"]
+
+[[knowledge-skill]]
+id = "corporate-court"
+kind = "academic"
+specializations = ["justices", "rulings", "zurich-orbital"]
+
+[[knowledge-skill]]
+id = "anarchism"
+kind = "academic"
+specializations = ["berlin", "communes", "theory"]
+
+[[knowledge-skill]]
+id = "literature"
+kind = "academic"
+specializations = ["early-twentieth-century", "japanese", "poetry", "science-fiction", "author"]
+
+[[knowledge-skill]]
+id = "art-history"
+kind = "academic"
+specializations = ["elven", "digital", "forgeries", "modern"]
+
+[[knowledge-skill]]
+id = "musicology"
+kind = "academic"
+specializations = ["classical", "folk", "instrument"]
+
+[[knowledge-skill]]
+id = "philosophy"
+kind = "academic"
+specializations = ["eastern", "ethics", "logic", "transhumanism"]
+
+[[knowledge-skill]]
+id = "religion"
+kind = "academic"
+specializations = ["christianity", "islam", "neo-paganism", "shinto", "religion"]
+
+[[knowledge-skill]]
+id = "linguistics"
+kind = "academic"
+specializations = ["ancient-languages", "metahuman-languages", "slang"]
+
+[[knowledge-skill]]
+id = "archaeology"
+kind = "academic"
+specializations = ["egyptian", "maya", "pre-awakening", "culture"]
+
+[[knowledge-skill]]
+id = "anthropology"
+kind = "academic"
+specializations = ["cultural", "metahuman", "tribal"]
+
+[[knowledge-skill]]
+id = "sociology"
+kind = "academic"
+specializations = ["corporate-enclaves", "metahumanity", "sinless"]
 
 [[knowledge-skill]]
 id = "psychology"
+kind = "academic"
+specializations = ["criminal", "cyberpsychosis", "manipulation", "simsense-addiction"]
+
+[[knowledge-skill]]
+id = "criminology"
+kind = "academic"
+specializations = ["gangs", "serial-offenders", "syndicates"]
+
+[[knowledge-skill]]
+id = "economics"
+kind = "academic"
+specializations = ["macro-economics", "micro-economics", "nuyen-markets"]
+
+[[knowledge-skill]]
+id = "biology"
+kind = "academic"
+specializations = ["anatomy", "microbiology", "parazoology", "physiology"]
 
 [[knowledge-skill]]
 id = "zoology"
+kind = "academic"
+specializations = ["birds", "insects", "mammals", "marine"]
+
+[[knowledge-skill]]
+id = "botany"
+kind = "academic"
+specializations = ["crops", "forests", "toxins"]
+
+[[knowledge-skill]]
+id = "genetics"
+kind = "academic"
+specializations = ["bioware", "cloning", "genetech", "metahuman-genes"]
+
+[[knowledge-skill]]
+id = "chemistry"
+kind = "academic"
+specializations = ["industrial-chemicals", "inorganic", "organic", "pharmaceuticals"]
+
+[[knowledge-skill]]
+id = "physics"
+kind = "academic"
+specializations = ["astrophysics", "ballistics", "nuclear"]
+
+[[knowledge-skill]]
+id = "mathematics"
+kind = "academic"
+specializations = ["cryptography", "probability", "statistics"]
+
+[[knowledge-skill]]
+id = "geology"
+kind = "academic"
+specializations = ["minerals", "oil-and-gas", "volcanoes"]
+
+[[knowledge-skill]]
+id = "geography"
+kind = "academic"
+specializations = ["arctic", "caribbean", "toxic-zones", "region"]
+
+[[knowledge-skill]]
+id = "ecology"
+kind = "academic"
+specializations = ["oceans", "pollution", "restoration"]
+
+[[knowledge-skill]]
+id = "astronomy"
+kind = "academic"
+specializations = ["halleys-comet", "mars", "orbital-habitats"]
+
+[[knowledge-skill]]
+id = "medicine"
+kind = "academic"
+specializations = ["awakened-diseases", "neurology", "surgery", "toxicology"]
+
+[[knowledge-skill]]
+id = "matrix-design"
+kind = "academic"
+specializations = ["host-architecture", "protocols", "user-interfaces"]
+
+[[knowledge-skill]]
+id = "security-procedures"
+kind = "professional"
+specializations = ["corporate", "matrix", "prisons", "private"]
+
+[[knowledge-skill]]
+id = "security-design"
+kind = "professional"
+specializations = ["alarm-systems", "magical", "matrix", "physical"]
+
+[[knowledge-skill]]
+id = "corporate-security"
+kind = "professional"
+specializations = ["red-samurai", "zero-zones", "corporation"]
+
+[[knowledge-skill]]
+id = "magical-security"
+kind = "professional"
+specializations = ["awakened-guards", "spirits", "wards"]
+
+[[knowledge-skill]]
+id = "matrix-security"
+kind = "professional"
+specializations = ["grid-overwatch-division", "hosts", "intrusion-countermeasures", "security-spiders"]
+
+[[knowledge-skill]]
+id = "police-procedures"
+kind = "professional"
+specializations = ["aztechnology", "knight-errant", "lone-star", "agency"]
+
+[[knowledge-skill]]
+id = "forensics"
+kind = "professional"
+specializations = ["ballistics", "dna", "matrix", "ritual-links"]
+
+[[knowledge-skill]]
+id = "bodyguarding"
+kind = "professional"
+specializations = ["celebrities", "executives", "motorcades"]
+
+[[knowledge-skill]]
+id = "private-investigation"
+kind = "professional"
+specializations = ["missing-persons", "surveillance", "city"]
+
+[[knowledge-skill]]
+id = "drone-security"
+kind = "professional"
+specializations = ["aerial", "countermeasures", "patrol-patterns"]
+
+[[knowledge-skill]]
+id = "hostage-negotiation"
+kind = "professional"
+specializations = ["corporate-policy", "ransoms"]
+
+[[knowledge-skill]]
+id = "intelligence-tradecraft"
+kind = "professional"
+specializations = ["codes", "counterintelligence", "dead-drops"]
+
+[[knowledge-skill]]
+id = "customs-regulations"
+kind = "professional"
+specializations = ["cas", "seaports", "ucas", "nation"]
+
+[[knowledge-skill]]
+id = "military"
+kind = "professional"
+specializations = ["air-force", "army", "marines", "navy", "special-forces"]
+
+[[knowledge-skill]]
+id = "small-group-tactics"
+kind = "professional"
+specializations = ["ambushes", "astral-support", "room-clearing"]
+
+[[knowledge-skill]]
+id = "mercenary-companies"
+kind = "professional"
+specializations = ["10-000-daggers", "free-marine-corps", "desert-wars", "company"]
+
+[[knowledge-skill]]
+id = "military-vehicles"
+kind = "professional"
+specializations = ["aircraft", "armor", "naval"]
+
+[[knowledge-skill]]
+id = "weapon-design"
+kind = "professional"
+specializations = ["blades", "explosives", "firearms"]
+
+[[knowledge-skill]]
+id = "bomb-disposal"
+kind = "professional"
+specializations = ["improvised-devices", "mines"]
+
+[[knowledge-skill]]
+id = "business"
+kind = "professional"
+specializations = ["digital-accountancy", "distribution", "finance", "manufacturing", "small-business"]
+
+[[knowledge-skill]]
+id = "corporate-culture"
+kind = "professional"
+specializations = ["etiquette", "wageslave-life", "corporation"]
+
+[[knowledge-skill]]
+id = "corporate-politics"
+kind = "professional"
+specializations = ["mergers", "succession-struggles", "corporation"]
+
+[[knowledge-skill]]
+id = "corporate-finance"
+kind = "professional"
+specializations = ["audits", "corporate-scrip", "shell-companies"]
+
+[[knowledge-skill]]
+id = "corporate-logos"
+kind = "professional"
+specializations = ["defunct-corporations", "subsidiaries", "corporation"]
+
+[[knowledge-skill]]
+id = "research-and-development"
+kind = "professional"
+specializations = ["cyberware", "lab-procedures", "prototypes", "corporation"]
+
+[[knowledge-skill]]
+id = "stock-market"
+kind = "professional"
+specializations = ["boston", "futures", "insider-trading", "tokyo", "corporation"]
+
+[[knowledge-skill]]
+id = "public-relations"
+kind = "professional"
+specializations = ["crisis-management", "horizon-group", "social-media"]
+
+[[knowledge-skill]]
+id = "human-resources"
+kind = "professional"
+specializations = ["extraction-targets", "loyalty-programs", "recruiting"]
+
+[[knowledge-skill]]
+id = "insurance"
+kind = "professional"
+specializations = ["docwagon-contracts", "insurance-fraud", "valuables"]
+
+[[knowledge-skill]]
+id = "shipping-and-logistics"
+kind = "professional"
+specializations = ["air-freight", "container-ports", "rail", "tracking"]
+
+[[knowledge-skill]]
+id = "real-estate"
+kind = "professional"
+specializations = ["arcologies", "barrens", "commercial"]
+
+[[knowledge-skill]]
+id = "retail-operations"
+kind = "professional"
+specializations = ["loss-prevention", "mchughs", "stuffer-shack", "chain"]
+
+[[knowledge-skill]]
+id = "advertising"
+kind = "professional"
+specializations = ["ar-billboards", "subliminals", "brand"]
+
+[[knowledge-skill]]
+id = "government-procedures"
+kind = "professional"
+specializations = ["permits", "sin-registration", "taxes", "nation"]
+
+[[knowledge-skill]]
+id = "politics"
+kind = "professional"
+specializations = ["campaigns", "lobbying", "seattle", "city"]
+
+[[knowledge-skill]]
+id = "journalism"
+kind = "professional"
+specializations = ["investigative", "pirate-broadcasts", "war-reporting"]
+
+[[knowledge-skill]]
+id = "trideo-production"
+kind = "professional"
+specializations = ["news", "special-effects", "studio"]
+
+[[knowledge-skill]]
+id = "simsense-production"
+kind = "professional"
+specializations = ["btl-conversion", "editing", "emotive-tracks"]
+
+[[knowledge-skill]]
+id = "music-industry"
+kind = "professional"
+specializations = ["talent-scouting", "touring", "label"]
+
+[[knowledge-skill]]
+id = "architecture"
+kind = "professional"
+specializations = ["arcologies", "commercial", "residential"]
+
+[[knowledge-skill]]
+id = "engineering"
+kind = "professional"
+specializations = ["chemical", "civil", "electrical", "mechanical", "nuclear"]
+
+[[knowledge-skill]]
+id = "construction"
+kind = "professional"
+specializations = ["demolition", "high-rises", "tunnels"]
+
+[[knowledge-skill]]
+id = "operating-systems"
+kind = "professional"
+specializations = ["commlinks", "cyberdecks", "vehicles"]
+
+[[knowledge-skill]]
+id = "drones"
+kind = "professional"
+specializations = ["ares-macrotechnology", "mitsuhama-computer-technologies", "renraku-computer-systems", "steel-lynx", "manufacturer"]
+
+[[knowledge-skill]]
+id = "power-grids"
+kind = "professional"
+specializations = ["fusion", "solar", "sprawl-infrastructure"]
+
+[[knowledge-skill]]
+id = "medical-practice"
+kind = "professional"
+specializations = ["billing", "docwagon", "pharmacy", "triage"]
+
+[[knowledge-skill]]
+id = "augmentation-clinics"
+kind = "professional"
+specializations = ["betaware", "deltaware", "clinic"]
+
+[[knowledge-skill]]
+id = "talismongering"
+kind = "professional"
+specializations = ["foci", "reagents", "telesma"]
+
+[[knowledge-skill]]
+id = "paranormal-animal-handling"
+kind = "professional"
+specializations = ["barghests", "critter-trafficking", "critter"]
+
+[[knowledge-skill]]
+id = "farming"
+kind = "professional"
+specializations = ["hydroponics", "soy", "urban"]
+
+[[knowledge-skill]]
+id = "fishing-industry"
+kind = "professional"
+specializations = ["krill-farms", "trawlers"]
+
+[[knowledge-skill]]
+id = "mining"
+kind = "professional"
+specializations = ["deep-sea", "reagents", "safety"]
+
+[[knowledge-skill]]
+id = "seafaring"
+kind = "professional"
+specializations = ["navigation", "pirates", "port"]
+
+[[knowledge-skill]]
+id = "aviation"
+kind = "professional"
+specializations = ["air-traffic-control", "suborbitals", "zeppelins"]
+
+[[knowledge-skill]]
+id = "trucking"
+kind = "professional"
+specializations = ["convoys", "road-trains", "route"]
+
+[[knowledge-skill]]
+id = "space-operations"
+kind = "professional"
+specializations = ["orbital-habitats", "zero-gravity", "zurich-orbital"]
+
+[[knowledge-skill]]
+id = "waste-disposal"
+kind = "professional"
+specializations = ["recycling", "toxic-waste"]
+
+[[knowledge-skill]]
+id = "hospitality"
+kind = "professional"
+specializations = ["coffin-hotels", "kitchens", "luxury-hotels"]
+
+[[knowledge-skill]]
+id = "funeral-services"
+kind = "professional"
+specializations = ["cremation", "record-keeping"]
+
+[[knowledge-skill]]
+id = "teaching"
+kind = "professional"
+specializations = ["corporate-schools", "thaumaturgy"]
+
+[[knowledge-skill]]
+id = "sports"
+kind = "interest"
+specializations = ["baseball", "basketball", "football", "hockey", "mma", "soccer", "team"]
+
+[[knowledge-skill]]
+id = "urban-brawl"
+kind = "interest"
+specializations = ["player", "season", "team"]
+
+[[knowledge-skill]]
+id = "combat-biking"
+kind = "interest"
+specializations = ["texas-rattlers", "player", "team"]
+
+[[knowledge-skill]]
+id = "desert-wars"
+kind = "interest"
+specializations = ["betting", "season", "team"]
+
+[[knowledge-skill]]
+id = "miracle-shooter"
+kind = "interest"
+specializations = ["league", "player"]
+
+[[knowledge-skill]]
+id = "court-ball"
+kind = "interest"
+specializations = ["mesoamerican-origins", "player", "team"]
+
+[[knowledge-skill]]
+id = "martial-arts-legends"
+kind = "interest"
+specializations = ["fighter", "style"]
+
+[[knowledge-skill]]
+id = "street-racing"
+kind = "interest"
+specializations = ["tuning", "city", "driver"]
+
+[[knowledge-skill]]
+id = "drone-racing"
+kind = "interest"
+specializations = ["tuning", "drone-model", "pilot"]
+
+[[knowledge-skill]]
+id = "professional-wrestling"
+kind = "interest"
+specializations = ["troll-league", "wrestler"]
+
+[[knowledge-skill]]
+id = "club-music"
+kind = "interest"
+specializations = ["astral-rock", "electron-wave", "goblin-rock", "powernoize", "rockabilly", "sinthcore", "wizpunk"]
+
+[[knowledge-skill]]
+id = "orxploitation"
+kind = "interest"
+specializations = ["crimetime", "orxanne", "artist"]
+
+[[knowledge-skill]]
+id = "elven-folk"
+kind = "interest"
+specializations = ["deirdre", "artist", "instrument"]
+
+[[knowledge-skill]]
+id = "classic-rock"
+kind = "interest"
+specializations = ["concrete-dreams", "maria-mercurial", "band"]
+
+[[knowledge-skill]]
+id = "underground-concerts"
+kind = "interest"
+specializations = ["band", "venue"]
+
+[[knowledge-skill]]
+id = "vinyl-records"
+kind = "interest"
+specializations = ["jazz", "twentieth-century", "artist"]
+
+[[knowledge-skill]]
+id = "matrix-games"
+kind = "interest"
+specializations = ["dawn-of-atlantis-iii", "dragon-storm", "grand-larceny", "killing-floor", "shadowrun-online", "game"]
+
+[[knowledge-skill]]
+id = "popular-trideo-shows"
+kind = "interest"
+specializations = ["cree-dido", "neil-the-ork-barbarian", "toxic-hunter", "water-margin", "show"]
+
+[[knowledge-skill]]
+id = "simsense-stars"
+kind = "interest"
+specializations = ["horizon-contracts", "star", "studio"]
+
+[[knowledge-skill]]
+id = "vintage-simsense"
+kind = "interest"
+specializations = ["early-chips", "star"]
+
+[[knowledge-skill]]
+id = "flatvid-classics"
+kind = "interest"
+specializations = ["horror", "noir", "samurai", "westerns", "director"]
+
+[[knowledge-skill]]
+id = "anime-and-manga"
+kind = "interest"
+specializations = ["mecha", "magical-girls", "series"]
+
+[[knowledge-skill]]
+id = "pirate-trideo"
+kind = "interest"
+specializations = ["ksaf", "station"]
+
+[[knowledge-skill]]
+id = "matrix-memes"
+kind = "interest"
+specializations = ["viral-hoaxes", "meme"]
+
+[[knowledge-skill]]
+id = "shadow-host-lore"
+kind = "interest"
+specializations = ["denver-nexus", "jackpoint", "shadowland"]
+
+[[knowledge-skill]]
+id = "famous-hacks"
+kind = "interest"
+specializations = ["crash-2-0", "fastjack", "hacker"]
+
+[[knowledge-skill]]
+id = "retro-computers"
+kind = "interest"
+specializations = ["early-cyberdecks", "fuchi-industrial-electronics", "game-consoles"]
+
+[[knowledge-skill]]
+id = "tabletop-games"
+kind = "interest"
+specializations = ["chess", "go", "mahjong", "roleplaying-games", "game"]
+
+[[knowledge-skill]]
+id = "gambling-card-games"
+kind = "interest"
+specializations = ["blackjack", "cheating", "poker"]
+
+[[knowledge-skill]]
+id = "street-drugs"
+kind = "interest"
+specializations = ["btls", "cram", "deepweed", "novacoke", "tempo"]
+
+[[knowledge-skill]]
+id = "elven-wine"
+kind = "interest"
+specializations = ["forged-vintages", "tir-tairngire", "vineyard"]
+
+[[knowledge-skill]]
+id = "soykaf-blends"
+kind = "interest"
+specializations = ["real-coffee", "brand"]
+
+[[knowledge-skill]]
+id = "beer"
+kind = "interest"
+specializations = ["homebrew", "dwarven-breweries", "brewery"]
+
+[[knowledge-skill]]
+id = "fine-spirits"
+kind = "interest"
+specializations = ["sake", "vodka", "whiskey"]
+
+[[knowledge-skill]]
+id = "cocktails"
+kind = "interest"
+specializations = ["synthahol", "bar-or-club"]
+
+[[knowledge-skill]]
+id = "tobacco"
+kind = "interest"
+specializations = ["cigars", "ritual-tobacco"]
+
+[[knowledge-skill]]
+id = "street-food"
+kind = "interest"
+specializations = ["noodle-stands", "soy-dishes", "city"]
+
+[[knowledge-skill]]
+id = "real-food-cooking"
+kind = "interest"
+specializations = ["baking", "french", "japanese", "cuisine"]
+
+[[knowledge-skill]]
+id = "troll-cuisine"
+kind = "interest"
+specializations = ["barbecue", "feasts"]
+
+[[knowledge-skill]]
+id = "fashion"
+kind = "interest"
+specializations = ["harajuku", "london", "new-york", "paris", "designer"]
+
+[[knowledge-skill]]
+id = "armored-fashion"
+kind = "interest"
+specializations = ["couture", "discreet-armor"]
+
+[[knowledge-skill]]
+id = "tattoos"
+kind = "interest"
+specializations = ["gang-marks", "nanotattoos", "yakuza-irezumi", "artist"]
+
+[[knowledge-skill]]
+id = "graffiti"
+kind = "interest"
+specializations = ["ar-tags", "political", "artist"]
+
+[[knowledge-skill]]
+id = "dance"
+kind = "interest"
+specializations = ["ballroom", "breakdancing", "tribal"]
+
+[[knowledge-skill]]
+id = "poetry"
+kind = "interest"
+specializations = ["haiku", "ork-slam", "sperethiel-verse", "poet"]
+
+[[knowledge-skill]]
+id = "theater"
+kind = "interest"
+specializations = ["improvisation", "kabuki", "shakespeare", "playwright"]
+
+[[knowledge-skill]]
+id = "romance-novels"
+kind = "interest"
+specializations = ["corporate-affairs", "vampires", "author"]
+
+[[knowledge-skill]]
+id = "celebrity-gossip"
+kind = "interest"
+specializations = ["elven-nobility", "runner-legends", "celebrity"]
+
+[[knowledge-skill]]
+id = "vintage-firearms"
+kind = "interest"
+specializations = ["revolvers", "world-wars", "manufacturer"]
+
+[[knowledge-skill]]
+id = "historical-swords"
+kind = "interest"
+specializations = ["european", "katana", "restoration"]
+
+[[knowledge-skill]]
+id = "classic-cars"
+kind = "interest"
+specializations = ["combustion-engines", "muscle-cars", "make"]
+
+[[knowledge-skill]]
+id = "motorcycles"
+kind = "interest"
+specializations = ["choppers", "harley-davidson", "yamaha-rapier", "make"]
+
+[[knowledge-skill]]
+id = "model-building"
+kind = "interest"
+specializations = ["drones", "ships", "trains"]
+
+[[knowledge-skill]]
+id = "twentieth-century-trivia"
+kind = "interest"
+specializations = ["advertising", "pop-culture", "politics"]
+
+[[knowledge-skill]]
+id = "paper-books"
+kind = "interest"
+specializations = ["first-editions", "occult", "author"]
+
+[[knowledge-skill]]
+id = "corporate-memorabilia"
+kind = "interest"
+specializations = ["fuchi-industrial-electronics", "corporation"]
+
+[[knowledge-skill]]
+id = "wilderness-survival"
+kind = "interest"
+specializations = ["arctic", "desert", "forest", "region"]
+
+[[knowledge-skill]]
+id = "dragon-spotting"
+kind = "interest"
+specializations = ["feathered-serpents", "dragon", "region"]
+
+[[knowledge-skill]]
+id = "critter-watching"
+kind = "interest"
+specializations = ["birds", "sasquatches", "critter"]
+
+[[knowledge-skill]]
+id = "hunting"
+kind = "interest"
+specializations = ["paranormal-game", "region", "quarry"]
+
+[[knowledge-skill]]
+id = "pets"
+kind = "interest"
+specializations = ["awakened", "cats", "dogs", "breed"]
+
+[[knowledge-skill]]
+id = "rooftop-gardening"
+kind = "interest"
+specializations = ["awakened-herbs", "vegetables"]
+
+[[knowledge-skill]]
+id = "parkour"
+kind = "interest"
+specializations = ["urban-brawl-parkour", "city"]
+
+[[knowledge-skill]]
+id = "conspiracy-theories"
+kind = "interest"
+specializations = ["corporate-court", "dunkelzahns-death", "immortal-elves", "theory"]
+
+[[knowledge-skill]]
+id = "urban-legends"
+kind = "interest"
+specializations = ["haunted-hosts", "sewers", "city", "legend"]
+
+[[knowledge-skill]]
+id = "ghost-stories"
+kind = "interest"
+specializations = ["haunted-places", "shedim", "city"]
+
+[[knowledge-skill]]
+id = "fortune-telling"
+kind = "interest"
+specializations = ["astrology", "i-ching", "tarot"]
+
+[[knowledge-skill]]
+id = "true-crime"
+kind = "interest"
+specializations = ["heists", "unsolved-cases", "case"]
+
+[[knowledge-skill]]
+id = "failed-cyberware"
+kind = "interest"
+specializations = ["recalls-and-lawsuits", "manufacturer"]
+
+[[knowledge-skill]]
+id = "english"
+kind = "language"
+specializations = ["read-write", "speak", "cityspeak", "creole", "l33tspeak", "orbital", "corp", "milspec", "street"]
+
+[[knowledge-skill]]
+id = "japanese"
+kind = "language"
+specializations = ["read-write", "speak", "cityspeak", "corp", "milspec", "street"]
+
+[[knowledge-skill]]
+id = "mandarin"
+kind = "language"
+specializations = ["read-write", "speak", "corp", "milspec", "street"]
+
+[[knowledge-skill]]
+id = "cantonese"
+kind = "language"
+specializations = ["read-write", "speak", "street"]
+
+[[knowledge-skill]]
+id = "spanish"
+kind = "language"
+specializations = ["read-write", "speak", "corp", "milspec", "street"]
+
+[[knowledge-skill]]
+id = "aztlaner-spanish"
+kind = "language"
+specializations = ["read-write", "speak", "corp", "milspec", "street"]
+
+[[knowledge-skill]]
+id = "german"
+kind = "language"
+specializations = ["read-write", "speak", "corp", "milspec", "street"]
+
+[[knowledge-skill]]
+id = "french"
+kind = "language"
+specializations = ["read-write", "speak", "creole", "corp", "milspec", "street"]
+
+[[knowledge-skill]]
+id = "russian"
+kind = "language"
+specializations = ["read-write", "speak", "corp", "milspec", "street"]
+
+[[knowledge-skill]]
+id = "italian"
+kind = "language"
+specializations = ["read-write", "speak", "street"]
+
+[[knowledge-skill]]
+id = "sperethiel"
+kind = "language"
+specializations = ["read-write", "speak", "tir-na-nog-dialect", "tir-tairngire-dialect"]
+
+[[knowledge-skill]]
+id = "orzet"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "dragonspeak"
+kind = "language"
+
+[[knowledge-skill]]
+id = "sasquatch"
+kind = "language"
+
+[[knowledge-skill]]
+id = "naga"
+kind = "language"
+
+[[knowledge-skill]]
+id = "lakota"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "dakota"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "dine"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "cherokee"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "cree"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "salish"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "nahuatl"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "mayan"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "quechua"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "inuktitut"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "arabic"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "hebrew"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "turkish"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "farsi"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "hindi"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "urdu"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "bengali"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "korean"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "vietnamese"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "thai"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "tagalog"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "indonesian"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "portuguese"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "dutch"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "danish"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "norwegian"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "swedish"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "finnish"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "polish"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "czech"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "hungarian"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "romanian"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "greek"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "ukrainian"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "serbo-croatian"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "albanian"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "romani"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "irish-gaelic"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "welsh"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "swahili"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "yoruba"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "zulu"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "amharic"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "haitian-creole"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "sign-language"
+kind = "language"
+specializations = ["read-write", "speak"]
+
+[[knowledge-skill]]
+id = "latin"
+kind = "language"
+specializations = ["hermetic-texts", "liturgy"]
+
+[[knowledge-skill]]
+id = "ancient-greek"
+kind = "language"
+specializations = ["philosophical-texts"]
+
+[[knowledge-skill]]
+id = "sanskrit"
+kind = "language"
+specializations = ["religious-texts"]
+
+[[knowledge-skill]]
+id = "ancient-egyptian"
+kind = "language"
+specializations = ["hieroglyphs"]

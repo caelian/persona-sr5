@@ -236,10 +236,8 @@ impl Character {
                     rates.active_skill,
                 );
             let specializations = pick.specializations.len() + pick.custom_specializations.len();
-            karma.specializations += (specializations as u32)
-                .saturating_sub(u32::from(pick.specialization_points))
-                * u32::from(rates.specialization)
-                * cost.specializations;
+            karma.specializations +=
+                cost.specializations_karma(rules, specializations, pick.specialization_points);
         }
         // Point-buy creation only: RF p.64 says it works like Character Advancement,
         // so a group is bought up to its lowest member, then members are raised
@@ -274,9 +272,12 @@ impl Character {
         }
 
         for k in self.knowledge.iter().filter(|k| !k.native) {
-            let factor = self.knowledge_cost(rules, k.kind).karma;
+            let cost = self.knowledge_cost(rules, k.kind);
             karma.knowledge +=
-                factor * steps(k.points, k.rating.unwrap_or(0), rates.knowledge_skill);
+                cost.karma * steps(k.points, k.rating.unwrap_or(0), rates.knowledge_skill);
+            // Core p.107 / GRW p.106: the same for active, knowledge and language skills.
+            karma.specializations +=
+                cost.specializations_karma(rules, k.specializations.len(), k.specialization_points);
         }
         for c in &self.contacts {
             karma.contacts += u32::from(c.connection) + u32::from(c.loyalty);
@@ -484,6 +485,13 @@ impl CostFactors {
         specializations: 1,
         specialization_points: 1,
     };
+
+    /// Karma for the `bought` specializations points don't pay for.
+    fn specializations_karma(self, rules: &Rules, bought: usize, points: u8) -> u32 {
+        (bought as u32).saturating_sub(points.into())
+            * u32::from(rules.point_buy.specialization)
+            * self.specializations
+    }
 }
 
 /// Where `Character::skill_plan` puts the points, and the Karma they cover.

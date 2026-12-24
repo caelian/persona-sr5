@@ -595,6 +595,10 @@ pub enum GearChoice {
     MundaneSkill,
     /// Free text, e.g. the name on a fake SIN.
     Detail,
+    /// Free text too: a knowledge skill, the listed ones are only suggestions.
+    Knowledge,
+    /// The same for a language.
+    Language,
 }
 
 /// What a part goes into.

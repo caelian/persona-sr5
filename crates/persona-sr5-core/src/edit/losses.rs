@@ -181,8 +181,7 @@ mod tests {
             name: "Law".into(),
             kind: KnowledgeKind::Academic,
             rating: Some(4),
-            points: 0,
-            native: false,
+            ..Default::default()
         });
         assert!(lost(&c, &|c| remove_knowledge(c, 0)).is_empty());
         c.qualities.push(QualityPick {

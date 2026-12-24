@@ -4,6 +4,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::{Effect, Limit, Requirement, SkillSet};
+use crate::character::KnowledgeKind;
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -92,12 +93,19 @@ pub struct Spirit {
     pub possession: bool,
 }
 
-/// A knowledge skill a rule names. Characters write theirs as free text, matched
-/// against the names in every language.
+/// A knowledge skill or language to choose from. Characters write theirs as free text;
+/// where a rule names one, theirs is matched against the names in every language.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct KnowledgeSkill {
     pub id: String,
+    pub kind: KnowledgeKind,
+    /// Usual ones, any other is allowed too.
+    #[serde(default)]
+    pub specializations: Vec<String>,
+    /// The open specialization of other skills, such as "corporation", that this skill's
+    /// are the usual answers to.
+    pub answers: Option<String>,
 }
 
 /// A type of elemental damage, Core p.170-171, GRW p.173-175; more in SG p.105.
@@ -678,7 +686,7 @@ pub enum MatrixAttribute {
 pub struct Text {
     pub name: String,
     pub source: Source,
-    /// Specialization id to display name; skills only.
+    /// Specialization id to display name; active and knowledge skills only.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub specializations: BTreeMap<String, String>,
     /// Choice id to display name; options, mentor spirits, gear and qualities only.

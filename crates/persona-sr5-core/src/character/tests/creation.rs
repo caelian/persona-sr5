@@ -96,6 +96,12 @@ fn creation_skill_limits() {
         "name = \"Japanese\"\nkind = \"language\"\nrating = 7",
         "knowledge `Japanese`: above 6",
     );
+    assert_creation(
+        &rules,
+        "name = \"Japanese\"",
+        "name = \"Japanese\"\nspecializations = [\"Read/Write\", \"Speak\"]",
+        "knowledge `Japanese`: only one specialization at creation",
+    );
 }
 
 #[test]
@@ -370,6 +376,24 @@ fn uncouth_and_uneducated() {
     assert_eq!(karma.specializations, 14 + 14);
     let academic = "\n[[knowledge]]\nname = \"Chemistry\"\nkind = \"academic\"\nrating = 2\n";
     assert_eq!(uneducated(academic).knowledge, 6 + 6);
+    // 7 Karma or a point for a knowledge specialization, here doubled.
+    let anatomy = format!("{academic}specializations = [\"Anatomy\"]\n");
+    let plain = with(BRICK, &anatomy, "lucky").karma(&rules).specializations;
+    let double = uneducated(&anatomy).specializations;
+    assert_eq!(double - uneducated("").specializations, 14);
+    assert_eq!(
+        plain - with(BRICK, "", "lucky").karma(&rules).specializations,
+        7
+    );
+    let paid = format!("{anatomy}specialization-points = 1\n");
+    assert_eq!(
+        uneducated(&paid).specializations,
+        uneducated("").specializations
+    );
+    assert_eq!(
+        used(&with(BRICK, &paid, "uneducated"), "free knowledge points"),
+        2
+    );
     let outdoors = "\n[[skill]]\nid = \"navigation\"\nrating = 1\n\n[[skill]]\nid = \"survival\"\nrating = 1\n\n[[skill]]\nid = \"tracking\"\nrating = 1\n";
     assert_eq!(
         with(BRICK, outdoors, "lucky").karma(&rules).active_skills - brick,
