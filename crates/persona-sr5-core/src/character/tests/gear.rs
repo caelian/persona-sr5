@@ -1,5 +1,5 @@
 use super::*;
-use crate::rules::Legality;
+use crate::rules::{Legality, Mount};
 
 /// Kyra (street level) with only this gear.
 fn kyra(gear: &str) -> Character {
@@ -390,6 +390,17 @@ fn accessories_need_a_mount_each() {
     // The laser sight makes room on top by going below, in any order.
     assert_eq!(problems("ak-97", &["laser-sight", "imaging-scope"]), none);
     assert_eq!(problems("ak-97", &["imaging-scope", "laser-sight"]), none);
+    let ak = "[[gear]]\nid = \"ak-97\"\n[[gear.with]]\nid = \"laser-sight\"\n\
+              [[gear.with]]\nid = \"imaging-scope\"";
+    let ak = kyra(ak);
+    let mounts = ak.gear[0].mounts(&rules).unwrap().into_iter();
+    let mounts: Vec<_> = mounts.map(|(m, p)| (m, p.map(|p| &*p.id))).collect();
+    let on = [
+        (Mount::Top, Some("imaging-scope")),
+        (Mount::Barrel, None),
+        (Mount::Under, Some("laser-sight")),
+    ];
+    assert_eq!(mounts, on);
     let full = |weapon| vec![format!("gear `{weapon}`: more accessories than mounts")];
     let three = ["laser-sight", "imaging-scope", "bipod"];
     assert_eq!(problems("ak-97", &three), full("ak-97"));

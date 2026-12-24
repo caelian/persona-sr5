@@ -1,6 +1,7 @@
 use super::*;
 
 use persona_sr5_core::edit::gear::*;
+use persona_sr5_core::rules::Mount;
 
 /// A view of the Gear tab with a list and an Add button of its own.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -438,6 +439,57 @@ fn capacity_gauge(used: u32, capacity: u32, cx: &App) -> Div {
         .child(number)
 }
 
+/// Whether its Capacity is that of a camera on or in a weapon, not room for accessories.
+fn has_weapon_camera(gear: &Gear) -> bool {
+    let for_weapons = GearArea::of(gear.category) == GearArea::Weapons || !gear.mounts.is_empty();
+    gear.capacity.is_some() && for_weapons
+}
+
+fn mount_title(mount: Mount) -> &'static str {
+    match mount {
+        Mount::Top => "Top",
+        Mount::Barrel => "Barrel",
+        Mount::Under => "Under",
+    }
+}
+
+fn mount_titles(mounts: &[Mount], between: &str) -> String {
+    let titles: Vec<_> = mounts.iter().map(|m| mount_title(*m)).collect();
+    titles.join(between)
+}
+
+/// A box for each mount of the weapon, filled when an accessory is on it.
+fn mount_boxes(rules: &Rules, id: &str, gear: &Gear, pick: &GearPick, cx: &App) -> Option<Div> {
+    if gear.weapons.is_empty() || gear.mounts.is_empty() {
+        return None;
+    }
+    let theme = cx.theme();
+    let on = pick.mounts(rules);
+    let boxes = gear.mounts.iter().enumerate().map(|(i, mount)| {
+        let title = mount_title(*mount);
+        let (color, about) = match &on {
+            None => (Some(theme.danger), "more accessories than mounts".into()),
+            Some(on) => match on[i].1 {
+                Some(part) => (Some(theme.primary), gear_label(rules, part)),
+                None => (None, "free".into()),
+            },
+        };
+        let square = div().size_2p5().border_1();
+        let square = match color {
+            Some(color) => square.border_color(color).bg(color),
+            None => square.border_color(theme.muted_foreground),
+        };
+        let mount = div().h_flex().gap_1().child(square);
+        let mount = mount.child(note(title.into(), cx));
+        with_tooltip(
+            format!("{id}-mount-{i}"),
+            format!("{title} mount: {about}"),
+            mount,
+        )
+    });
+    Some(div().h_flex().flex_none().gap_2().children(boxes))
+}
+
 /// Name, what limits it, its choices, price and Remove.
 fn row(
     rules: &Rules,
@@ -472,13 +524,20 @@ fn row(
     }
     let capacity = gear.and_then(|g| g.capacity_at(pick.rating));
     let capacity = capacity.map(|c| capacity_gauge(pick.capacity_used(rules), c, cx));
-    let sensor = gear.is_some_and(Gear::is_sensor);
-    let used_by = if sensor {
+    let camera = gear.is_some_and(has_weapon_camera);
+    let used_by = if gear.is_some_and(Gear::is_sensor) {
         "Functions"
+    } else if camera {
+        "Capacity of its camera. Accessories of a weapon use mounts instead."
     } else {
         "Capacity used by parts"
     };
-    let gauge = capacity.map(|gauge| with_tooltip(format!("{id}-capacity"), used_by, gauge));
+    let gauge = capacity.map(|gauge| {
+        let title = camera.then(|| note("Camera".into(), cx));
+        let gauge = div().h_flex().gap_2().children(title).child(gauge);
+        with_tooltip(format!("{id}-capacity"), used_by, gauge)
+    });
+    let mounts = gear.and_then(|g| mount_boxes(rules, &id, g, pick, cx));
     let mut choices = div().h_flex().flex_wrap().ml_auto().gap_2();
     if let Some(detail) = &pick.detail {
         let place = at();
@@ -562,6 +621,7 @@ fn row(
         .gap_x_2()
         .child(div().min_w_0().child(label))
         .child(about.flex_initial().min_w_0())
+        .children(mounts)
         .children(gauge);
     // In a narrow window the choices go below the name.
     let left = div()
@@ -1088,12 +1148,31 @@ fn draft_details(
     let capacity = gear.capacity_at(pick.rating).filter(|n| *n > 0);
     // Where the Rating is the Capacity, its stepper says so.
     if let Some(capacity) = capacity.filter(|_| rating_title(gear) != "Capacity") {
-        body = body.child(line("Capacity".into(), capacity.to_string(), false, cx));
+        let title = if has_weapon_camera(gear) {
+            "Room in its camera"
+        } else {
+            "Room for parts"
+        };
+        body = body.child(line(
+            title.into(),
+            format!("{capacity} Capacity"),
+            false,
+            cx,
+        ));
     }
     let slots = gear.slots_at(pick.rating);
     if let Some(room) = room.filter(|_| slots > 0) {
-        let needed = format!("{slots} of {room} left");
-        body = body.child(line("Capacity needed".into(), needed, slots > room, cx));
+        let needed = format!("{slots} of {room} Capacity left");
+        body = body.child(line("Takes up".into(), needed, slots > room, cx));
+    }
+    if !gear.mounts.is_empty() {
+        let (title, between) = match gear.weapons.is_empty() {
+            true => ("Goes on mount", " or "),
+            false => ("Mounts", ", "),
+        };
+        let full = host.is_some_and(|h| !h.has_mount_for(rules, gear));
+        let mounts = mount_titles(&gear.mounts, between);
+        body = body.child(line(title.into(), mounts, full, cx));
     }
     body = body
         .children(weapon_rows(rules, character, pick, host, cx))

@@ -108,18 +108,27 @@ impl GearPick {
     /// Whether its accessories leave a mount for another one.
     pub fn has_mount_for(&self, rules: &Rules, accessory: &Gear) -> bool {
         let free = self.gear(rules).map_or(&[][..], |g| &g.mounts);
-        let mut on = self.mounted(rules);
+        let mut on: Vec<_> = self.mounted(rules).map(|(_, mounts)| mounts).collect();
         on.push(&accessory.mounts);
-        all_mounted(free, &on)
+        assign_mounts(free, &on).is_some()
     }
 
-    /// The mounts each accessory on it can use. Built-in ones need none.
-    fn mounted<'a>(&self, rules: &'a Rules) -> Vec<&'a [Mount]> {
+    /// Its mounts, each with the accessory on it; `None` when it has more than fit.
+    pub fn mounts<'a>(&'a self, rules: &'a Rules) -> Option<Vec<(Mount, Option<&'a Self>)>> {
+        let free = self.gear(rules).map_or(&[][..], |g| &g.mounts);
+        let (parts, needs): (Vec<_>, Vec<_>) = self.mounted(rules).unzip();
+        let taken = assign_mounts(free, &needs)?;
+        let on = |mount| taken.iter().position(|m| *m == mount).map(|i| parts[i]);
+        Some(free.iter().map(|mount| (*mount, on(*mount))).collect())
+    }
+
+    /// Each accessory on it with the mounts it can use. Built-in ones need none.
+    fn mounted<'a>(&'a self, rules: &'a Rules) -> impl Iterator<Item = (&'a Self, &'a [Mount])> {
         let on = self.with.iter().flat_map(|p| {
             let mounts = p.gear(rules).map_or(&[][..], |g| &g.mounts);
-            std::iter::repeat_n(mounts, p.quantity.into())
+            std::iter::repeat_n((p, mounts), p.quantity.into())
         });
-        on.filter(|mounts| !mounts.is_empty()).collect()
+        on.filter(|(_, mounts)| !mounts.is_empty())
     }
 
     /// The best smartgun system or laser sight it has, built in or added.
@@ -275,7 +284,7 @@ impl GearPick {
                 problems.push(format!("parts need {used} Capacity, {capacity} available"));
             }
         }
-        if !all_mounted(&gear.mounts, &self.mounted(rules)) {
+        if self.mounts(rules).is_none() {
             problems.push("more accessories than mounts".to_owned());
         }
         // What a part needs beside it is a problem of the item both are in.
@@ -307,14 +316,16 @@ impl GearPick {
     }
 }
 
-/// Whether each accessory finds a mount of its own among the `free` ones.
-fn all_mounted(free: &[Mount], accessories: &[&[Mount]]) -> bool {
+/// One of the `free` mounts for each accessory, `None` when they don't all find one.
+fn assign_mounts(free: &[Mount], accessories: &[&[Mount]]) -> Option<Vec<Mount>> {
     let Some((mounts, rest)) = accessories.split_first() else {
-        return true;
+        return Some(Vec::new());
     };
-    free.iter().filter(|m| mounts.contains(m)).any(|mount| {
+    let mut fitting = free.iter().filter(|m| mounts.contains(m));
+    fitting.find_map(|mount| {
         let left: Vec<_> = free.iter().copied().filter(|m| m != mount).collect();
-        all_mounted(&left, rest)
+        let others = assign_mounts(&left, rest)?;
+        Some(std::iter::once(*mount).chain(others).collect())
     })
 }
 
