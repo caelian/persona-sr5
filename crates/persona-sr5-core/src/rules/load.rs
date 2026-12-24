@@ -38,7 +38,7 @@ pub(super) const POINT_BUY: &str = "build/point-buy.toml";
 pub(super) const CREATION: &str = "build/creation.toml";
 pub(super) const PRIORITY: &str = "build/priority.toml";
 
-const CATEGORIES: [&str; 22] = [
+const CATEGORIES: [&str; 24] = [
     "metatypes",
     "magic-types",
     "skill-groups",
@@ -59,6 +59,8 @@ const CATEGORIES: [&str; 22] = [
     "mentor-spirits",
     "gear-features",
     "gear",
+    "lifestyles",
+    "lifestyle-options",
     "options",
     "rulesets",
 ];
@@ -137,6 +139,13 @@ impl Rules {
                 &mut errors,
             ),
             gear: list(&mut files, "gear.toml", "gear", &mut errors),
+            lifestyles: list(&mut files, "lifestyles.toml", "lifestyle", &mut errors),
+            lifestyle_options: list(
+                &mut files,
+                "lifestyle-options.toml",
+                "lifestyle-option",
+                &mut errors,
+            ),
             point_buy: table(&mut files, POINT_BUY, &mut errors),
             creation: table(&mut files, CREATION, &mut errors),
             priority: table(&mut files, PRIORITY, &mut errors),
@@ -314,6 +323,14 @@ impl Rules {
             let suggestions = g.suggestions.iter().map(String::as_str).collect();
             (("gear", &*g.id), suggestions)
         });
+        let lifestyles = self
+            .lifestyles
+            .iter()
+            .map(|l| (("lifestyles", &*l.id), none()));
+        let lifestyle_options = self
+            .lifestyle_options
+            .iter()
+            .map(|o| (("lifestyle-options", &*o.id), none()));
         let options = self.options.iter().map(|o| {
             let choices = o.choices.iter().map(|c| &*c.id).collect();
             (("options", &*o.id), choices)
@@ -339,6 +356,8 @@ impl Rules {
             .chain(mentor_spirits)
             .chain(gear_features)
             .chain(gear)
+            .chain(lifestyles)
+            .chain(lifestyle_options)
             .chain(options)
             .chain(rulesets)
             .collect()
@@ -385,6 +404,13 @@ impl Rules {
                 requirement_problems(requires, &index, &mut problems);
             }
             report(errors, "skills.toml", &skill.id, problems);
+        }
+        for lifestyle in &self.lifestyles {
+            let mut problems = Vec::new();
+            if let Some(next) = &lifestyle.next {
+                require(&index, "lifestyles", next, &mut problems);
+            }
+            report(errors, "lifestyles.toml", &lifestyle.id, problems);
         }
         for spell in &self.spells {
             let mut problems = Vec::new();
@@ -1203,6 +1229,8 @@ has_id!(
     MentorSpirit,
     GearFeature,
     Gear,
+    Lifestyle,
+    LifestyleOption,
     Ruleset
 );
 

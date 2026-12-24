@@ -320,6 +320,12 @@ pub enum Stat {
     /// Spells learned for free besides the magic option's, the only ones an
     /// adept may have.
     FreeSpells,
+    /// Percent on top of what a lifestyle costs the character.
+    LifestyleCost,
+    /// How many levels above the one chosen a lifestyle is paid for.
+    LifestyleLevel,
+    /// Nuyen a month, unless a lifestyle covers it.
+    Upkeep,
 }
 
 /// A skill id, or the one the pick names in `skill` or `knowledge`; in a

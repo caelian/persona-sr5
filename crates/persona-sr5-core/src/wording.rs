@@ -281,6 +281,7 @@ impl Wording<'_> {
                 return method.map_or(words(text), |m| method_name(m).into());
             }
             // Of the priorities it is a letter; a side is spelled like in its label.
+            ("lifestyle", "options", _) => "lifestyle-options",
             ("priorities", ..) | ("gear", "side", _) => return text.clone(),
             (_, "metatype", _) => "metatypes",
             (_, "type", _) => "magic-types",
@@ -309,6 +310,7 @@ impl Wording<'_> {
             "power" => typed(entry).map(|p| power_label(rules, &p)),
             "spell" | "preparation" => typed(entry).map(|f| formula_label(rules, &f)),
             "ritual" => typed(entry).map(|p| ritual_label(rules, &p)),
+            "lifestyle" => typed(entry).map(|p| lifestyle_label(rules, &p)),
             "complex-form" => typed(entry).map(|p| form_label(rules, &p)),
             "quality" => Some(display_name(rules, "qualities", id(table))),
             _ => None,
@@ -330,7 +332,7 @@ fn id(entry: &Table) -> &str {
 fn absent(at: &At, key: &str, other: &Value) -> &'static str {
     match (at.table, key, other) {
         (_, _, Value::Boolean(_)) => "no",
-        (_, "quantity", _) => "1",
+        (_, "quantity", _) | ("lifestyle", "months" | "people", _) => "1",
         // Of a cyberlimb, `LIMB_ATTRIBUTE`.
         ("gear", "strength" | "agility", _) => "3",
         (_, "grade", _) | ("creation", "level", _) => "Standard",
@@ -487,6 +489,17 @@ mod tests {
         assert_eq!(
             told(&mut c, &|c| c.gear[1].agility = Some(5)),
             ["Hand, obvious (left): Agility 3 → 5"]
+        );
+
+        let home: LifestylePick =
+            toml::from_str("id = \"low\"\nname = \"Attic\"\noptions = [\"cramped\"]").unwrap();
+        assert_eq!(
+            told(&mut c, &|c| c.lifestyles.push(home.clone())),
+            ["Added lifestyle Low (Attic) (option Cramped)"]
+        );
+        assert_eq!(
+            told(&mut c, &|c| c.lifestyles[0].months = 3),
+            ["Low (Attic): Months 1 → 3"]
         );
 
         assert_eq!(

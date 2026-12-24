@@ -9,6 +9,7 @@ mod foci;
 mod gear;
 mod implants;
 mod karma;
+mod lifestyles;
 mod limbs;
 mod model;
 mod pools;
@@ -158,6 +159,9 @@ severity = "mild"
 [[quality]]
 id = "exceptional-attribute"
 attribute = "agility"
+
+[[lifestyle]]
+id = "street"
 
 [[gear]]
 id = "erika-elite"
@@ -385,6 +389,9 @@ logic = 1
 intuition = 1
 charisma = 1
 edge = 2
+
+[[lifestyle]]
+id = "street"
 
 [[skill]]
 id = "automatics"

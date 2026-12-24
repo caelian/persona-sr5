@@ -1,0 +1,21 @@
+# Core p.370 / GRW p.374. `percent` of the lifestyle's own cost, `cost` in nuyen a month.
+
+[[lifestyle-option]]
+id = "special-work-area"
+cost = 1000
+
+[[lifestyle-option]]
+id = "extra-secure"
+percent = 20
+
+[[lifestyle-option]]
+id = "obscure"
+percent = 10
+
+[[lifestyle-option]]
+id = "cramped"
+percent = -10
+
+[[lifestyle-option]]
+id = "dangerous-area"
+percent = -20

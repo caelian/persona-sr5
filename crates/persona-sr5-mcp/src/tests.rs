@@ -2,7 +2,7 @@ use std::io::{Read as _, Write as _};
 use std::net::TcpStream;
 use std::sync::MutexGuard;
 
-use persona_sr5_core::character::{CreationMethod, KnowledgeKind, Profile};
+use persona_sr5_core::character::{CreationMethod, KnowledgeKind, LifestylePick, Profile};
 use persona_sr5_core::profiles::Profiles;
 use rmcp::model::{CallToolRequestParams, CallToolResult};
 use rmcp::service::RunningService;
@@ -131,6 +131,23 @@ fn a_file_is_only_replaced_when_it_is_known() {
     results.push(only(&desk).name == "A");
     std::fs::remove_file(&path).ok();
     assert_eq!(results, [true; 8]);
+}
+
+#[test]
+fn lifestyles_come_with_their_cost() {
+    let server = started();
+    let mut desk = server.desk();
+    let read = desk.read(None).unwrap();
+    let mut c = only(&desk);
+    c.lifestyles = vec![LifestylePick {
+        months: 3,
+        ..LifestylePick::new("low".into())
+    }];
+    let revision = read["revision"].as_str().unwrap();
+    desk.replace(None, revision, false, c).unwrap();
+    let costs = json!([{ "lifestyle": "Low", "nuyen-a-month": 2000, "nuyen-in-all": 6000 }]);
+    let read = desk.read(None).unwrap();
+    assert_eq!(read["values"]["lifestyles"], costs);
 }
 
 #[test]

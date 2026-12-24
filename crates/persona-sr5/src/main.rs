@@ -31,12 +31,12 @@ use gpui_component::{
 };
 use persona_sr5_core::character::{
     ADEPT, AttackValues, Base, BasePart, Bonus, BonusKind, BonusTo, Character, ComplexFormPick,
-    Contact, Creation, CreationMethod, CreationReport, Derived, DicePool, ESSENCE_MAX, Essence,
-    Formula, GearPick, Grip, Initiative, KNOWLEDGE_POINTS, KnowledgeKind, KnowledgePick, LETTERS,
-    Level, Loaded, MENTOR_SPIRIT, MYSTIC_ADEPT, Magic, MentorSide, NATURAL, PowerPick, Priorities,
-    Priority, Profile, QualityPick, RitualPick, RuleChoices, SPECIALIZATION_DICE, Scope, Side,
-    SkillKey, SkillPick, Source, SourceBonus, Specialized, Value, is_mastery, is_way,
-    mentor_offers_skill, power_allows_skill, power_cost,
+    Contact, CostPart, Creation, CreationMethod, CreationReport, Derived, DicePool, ESSENCE_MAX,
+    Essence, Formula, GearPick, Grip, Initiative, KNOWLEDGE_POINTS, KnowledgeKind, KnowledgePick,
+    LETTERS, Level, LifestyleCost, Loaded, MENTOR_SPIRIT, MYSTIC_ADEPT, Magic, MentorSide, NATURAL,
+    PowerPick, Priorities, Priority, Profile, QualityPick, RitualPick, RuleChoices,
+    SPECIALIZATION_DICE, Scope, Side, SkillKey, SkillPick, Source, SourceBonus, Specialized, Value,
+    is_mastery, is_way, mentor_offers_skill, power_allows_skill, power_cost,
 };
 use persona_sr5_core::edit::*;
 use persona_sr5_core::files::replace_file;
@@ -61,6 +61,7 @@ mod creation_choices;
 mod drake;
 mod gear;
 mod knowledge;
+mod lifestyles;
 mod losses;
 mod magic;
 mod magic_choices;
@@ -88,6 +89,7 @@ use creation_choices::*;
 use drake::*;
 use gear::*;
 use knowledge::*;
+use lifestyles::*;
 use losses::*;
 use magic::*;
 use magic_choices::*;
@@ -171,6 +173,7 @@ enum Tab {
     Qualities,
     Skills,
     Gear,
+    Lifestyle,
     Contacts,
 }
 
@@ -421,7 +424,13 @@ fn shown_tabs(rules: &Rules, character: &Character) -> Vec<Tab> {
     if character.drake(rules).is_some() {
         shown.push(Tab::Drake);
     }
-    shown.extend([Tab::Qualities, Tab::Skills, Tab::Gear, Tab::Contacts]);
+    shown.extend([
+        Tab::Qualities,
+        Tab::Skills,
+        Tab::Gear,
+        Tab::Lifestyle,
+        Tab::Contacts,
+    ]);
     shown
 }
 
@@ -515,6 +524,7 @@ impl Render for Persona {
                         contacts(rules, character, &self.contact_names, cx).into_any_element()
                     }
                     Tab::Gear => gear(rules, character, self.gear_area, cx).into_any_element(),
+                    Tab::Lifestyle => lifestyles(rules, character, cx).into_any_element(),
                     Tab::Magic => magic(rules, character, self.show_powers, cx).into_any_element(),
                     Tab::Resonance => resonance(rules, character, cx).into_any_element(),
                     Tab::Drake => drake(rules, character, cx).into_any_element(),

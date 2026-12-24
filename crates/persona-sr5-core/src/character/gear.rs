@@ -393,7 +393,7 @@ fn assign_mounts(free: &[Mount], accessories: &[&[Mount]]) -> Option<Vec<Mount>>
     })
 }
 
-fn total(costs: impl Iterator<Item = u32>) -> u32 {
+pub(super) fn total(costs: impl Iterator<Item = u32>) -> u32 {
     costs.fold(0, u32::saturating_add)
 }
 
@@ -453,7 +453,10 @@ impl Character {
     }
 
     pub fn nuyen_spent(&self, rules: &Rules) -> u32 {
-        total(self.gear.iter().map(|p| p.cost(rules)))
+        let gear = total(self.gear.iter().map(|p| p.cost(rules)));
+        let upkeep = total(self.upkeep(rules).iter().map(|(_, cost)| *cost));
+        gear.saturating_add(self.lifestyle_nuyen(rules))
+            .saturating_add(upkeep)
     }
 
     /// Whether the implant is in the body and switched on.

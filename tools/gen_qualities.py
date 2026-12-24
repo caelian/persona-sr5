@@ -201,7 +201,8 @@ effects = [
     { dice = { pool = { test = "surprise" }, by = -3 } },
     { threshold = { pool = { test = "composure" }, by = 1, when = "in-combat" } },
 ]''')
-q("dependents", N, 'karma-parts.commitment = [{ id = "occasional-nuisance", karma = 3 }, { id = "regular-inconvenience", karma = 6 }, { id = "close-family", karma = 9 }]', ("Dependents", 80), ("Verpflichtungen", 95))
+q("dependents", N, 'karma-parts.commitment = [{ id = "occasional-nuisance", karma = 3 }, { id = "regular-inconvenience", karma = 6 }, { id = "close-family", karma = 9 }]', ("Dependents", 80), ("Verpflichtungen", 95),
+  extra='effects = [{ modify = { stat = "lifestyle-cost", by = { commitment = { occasional-nuisance = 10, regular-inconvenience = 20, close-family = 30 } } } }]')
 q("distinctive-style", N, "karma = 5", ("Distinctive Style", 80), ("Auffälliger Stil", 89))
 q("elf-poser", N, "karma = 6", ("Elf Poser", 81), ("Elfenposer", 90),
   requires='{ metatype = "human" }')
@@ -616,11 +617,12 @@ btb("resonant-discordance", P, "karma = 13", ("Resonant Discordance", 161), ("Re
     note="Needs submersion grade 1 (stage 10). Cold-sim with the hot-sim bonus; hot-sim adds 2 dice to "
          "Compiling, Decompiling and threading.")
 btb("quadriplegic", N, "karma = 25", ("Quadriplegic", 139), ("Schwere Querschnittslähmung", 145),
-    note="Physical attributes but Body are 0 and can't be enhanced, no movement, lifestyle +30%.")
+    extra='effects = [{ modify = { stat = "lifestyle-cost", by = 30 } }]',
+    note="Physical attributes but Body are 0 and can't be enhanced, no movement.")
 btb("dead-sin", N, "karma = 20", ("Dead SIN", 162), ("Tote SIN", 168),
     note="Grants a rating 3 fake SIN with four licenses (stage 9); bought off once it is found out.")
 btb("hard-luck", N, "karma = 5", ("Hard Luck", 162), ("Pech im Leben", 168),
-    note="Pays for the next higher lifestyle (stage 9).")
+    extra='effects = [{ modify = { stat = "lifestyle-level", by = 1 } }]')
 
 # State of the Art ADL p.147-148; German only, the English names are ours.
 def adl(id, cost, en, de, page, **more):

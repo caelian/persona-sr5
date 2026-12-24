@@ -459,6 +459,8 @@ pub(super) fn bonus_text(rules: &Rules, bonus: &SourceBonus) -> (String, String)
         BonusTo::Stat(Stat::NoWoundModifiers | Stat::UnarmedPhysical | Stat::UnarmedEither) => {
             String::new()
         }
+        BonusTo::Stat(Stat::LifestyleCost) => format!("{:+}%", bonus.by),
+        BonusTo::Stat(Stat::Upkeep) => format!("+{}", nuyen(bonus.by.unsigned_abs())),
         _ => by_text(bonus.kind, bonus.by),
     };
     // Conditions name their tests themselves.
@@ -480,6 +482,8 @@ pub(super) fn bonus_text(rules: &Rules, bonus: &SourceBonus) -> (String, String)
             Stat::UnarmedPhysical => "Unarmed attacks do Physical damage".into(),
             Stat::UnarmedEither => "Unarmed attacks do Physical or Stun damage".into(),
             Stat::SpiritServices(_) => "Services of each spirit".into(),
+            Stat::LifestyleCost => "Lifestyle cost".into(),
+            Stat::Upkeep => "a month unless a lifestyle is High or better".into(),
             stat => format!("{stat:?}"),
         },
         (None, BonusTo::Skill(SkillKey::Active(id, detail))) => {

@@ -36,7 +36,8 @@ pub(super) fn overview(rules: &Rules, character: &Character, cx: &mut Context<Pe
         .gap_6()
         .children(magic_values(rules, character, cx))
         .child(weapons(rules, character, cx))
-        .children(quality_names(rules, character, cx));
+        .children(quality_names(rules, character, cx))
+        .children(lifestyle_costs(rules, character, cx));
     div()
         .v_flex()
         .gap_5()
@@ -327,6 +328,31 @@ fn weapons(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> D
         this.gear_area = GearArea::Weapons;
     });
     section.child(div().v_flex().children(rows))
+}
+
+fn lifestyle_costs(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Option<Div> {
+    let costs = character.lifestyle_costs(rules);
+    let picks = character.lifestyles.iter().zip(&costs);
+    let rows = picks.map(|(pick, cost)| {
+        let paid = match pick.permanent {
+            true => "permanent".into(),
+            false => format!(
+                "{} a month, {}",
+                nuyen(cost.month),
+                counted(pick.months.into(), "month")
+            ),
+        };
+        line(lifestyle_label(rules, pick), paid, false, cx)
+    });
+    let upkeep = upkeep(rules, character).into_iter();
+    let upkeep = upkeep.map(|(label, cost)| line(label, nuyen(cost), false, cx));
+    let rows: Vec<_> = rows.chain(upkeep).collect();
+    (!rows.is_empty()).then(|| {
+        section("Lifestyle", String::new(), cx, |this| {
+            this.tab = Tab::Lifestyle
+        })
+        .child(div().v_flex().children(rows))
+    })
 }
 
 fn quality_names(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Option<Div> {

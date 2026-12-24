@@ -6,7 +6,9 @@ use std::sync::Arc;
 use persona_sr5_core::character::{Character, DicePool, NATURAL, Scope, SkillKey};
 use persona_sr5_core::edit::{attribute_range, attribute_start, losses, new_character};
 use persona_sr5_core::files::replace_file;
-use persona_sr5_core::names::{gear_label, rule_changes, skill_label, specialization_name};
+use persona_sr5_core::names::{
+    gear_label, lifestyle_label, rule_changes, skill_label, specialization_name,
+};
 use persona_sr5_core::profiles::Profiles;
 use persona_sr5_core::rules::{Attribute, Rules};
 use persona_sr5_core::wording::changes_in_words;
@@ -444,6 +446,16 @@ fn values(rules: &Rules, c: &Character) -> Value {
                 })
             })
     });
+    let lifestyles = c.lifestyles.iter().zip(c.lifestyle_costs(rules));
+    let lifestyles = lifestyles.map(|(pick, cost)| {
+        json!({
+            "lifestyle": lifestyle_label(rules, pick),
+            "nuyen-a-month": cost.month,
+            "nuyen-in-all": cost.total,
+        })
+    });
+    let upkeep = c.upkeep(rules);
+    let upkeep: u32 = upkeep.iter().map(|(_, cost)| cost).sum();
     let limbs = c.working_limbs(rules).map(|(pick, _)| {
         json!({
             "limb": gear_label(rules, pick),
@@ -509,6 +521,8 @@ fn values(rules: &Rules, c: &Character) -> Value {
         "unarmed": unarmed.collect::<Vec<_>>(),
         "weapons": weapons.collect::<Vec<_>>(),
         "cyberlimbs": limbs.collect::<Vec<_>>(),
+        "lifestyles": lifestyles.collect::<Vec<_>>(),
+        "other-upkeep-a-month": upkeep,
         "skills": skills.collect::<Vec<_>>(),
         "knowledge": knowledge.collect::<Vec<_>>(),
         "derived": c.derived(rules),

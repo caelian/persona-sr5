@@ -132,10 +132,7 @@ pub(super) fn gear(
     area: GearArea,
     cx: &mut Context<Persona>,
 ) -> Div {
-    let (spent, budget) = (character.nuyen_spent(rules), character.nuyen(rules));
     let left = nuyen_left(rules, character);
-    let (number, about) = left_of(left, nuyen(budget), |n| nuyen(n as u32));
-    let gauge = gauge("Nuyen", number, about, spent.into(), budget.into(), cx);
     let weapon_foci = character.gear.iter().any(|p| {
         let mut parts = p.with.iter().filter_map(|part| part.gear(rules));
         parts.any(Gear::is_focus)
@@ -152,9 +149,12 @@ pub(super) fn gear(
         let listed = listed.filter(|p| GearArea::lists(rules, p) == area);
         listed.fold(0, |cost: u32, p| cost.saturating_add(p.cost(rules)))
     };
-    let costs = GearArea::ALL.map(|area| (area, cost_in(area)));
-    let costs = costs.into_iter().filter(|(_, cost)| *cost > 0);
-    let costs = costs.map(|(area, cost)| line(format!("{area:?}"), nuyen(cost), false, cx));
+    let costs = GearArea::ALL.map(|area| (format!("{area:?}"), cost_in(area)));
+    let lifestyle = ("Lifestyle".to_owned(), character.lifestyle_nuyen(rules));
+    let costs = costs.into_iter().chain([lifestyle]);
+    let costs = costs.chain(upkeep(rules, character));
+    let costs = costs.filter(|(_, cost)| *cost > 0);
+    let costs = costs.map(|(area, cost)| line(area, nuyen(cost), false, cx));
     let costs: Vec<_> = costs.collect();
     let costs = (!costs.is_empty()).then(|| {
         let title = heading("Spent", cx);
@@ -244,7 +244,7 @@ pub(super) fn gear(
                         .flex_none()
                         .w(px(300.0))
                         .gap_4()
-                        .child(gauge)
+                        .child(nuyen_gauge(rules, character, cx))
                         .child(gear_karma(rules, character, cx))
                         .children(second),
                 )
@@ -254,8 +254,16 @@ pub(super) fn gear(
         .child(list)
 }
 
+/// What is left of the nuyen, for gear and lifestyles alike.
+pub(super) fn nuyen_gauge(rules: &Rules, character: &Character, cx: &App) -> Div {
+    let (spent, budget) = (character.nuyen_spent(rules), character.nuyen(rules));
+    let left = nuyen_left(rules, character);
+    let (number, about) = left_of(left, nuyen(budget), |n| nuyen(n as u32));
+    gauge("Nuyen", number, about, spent.into(), budget.into(), cx)
+}
+
 /// The Karma turned into nuyen.
-fn gear_karma(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
+pub(super) fn gear_karma(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
     let max = character.gear_karma_max(rules);
     let set = |rules: &Rules, c: &mut Character, karma: u8| {
         c.gear_karma = karma.min(c.gear_karma_max(rules));
@@ -264,11 +272,11 @@ fn gear_karma(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -
     field("Karma to nuyen", steps, cx)
 }
 
-fn nuyen_left(rules: &Rules, character: &Character) -> i64 {
+pub(super) fn nuyen_left(rules: &Rules, character: &Character) -> i64 {
     i64::from(character.nuyen(rules)) - i64::from(character.nuyen_spent(rules))
 }
 
-fn signed_nuyen(amount: i64) -> String {
+pub(super) fn signed_nuyen(amount: i64) -> String {
     let sign = if amount < 0 { "-" } else { "" };
     format!("{sign}{}", nuyen(amount.unsigned_abs() as u32))
 }
@@ -885,7 +893,7 @@ fn counted(gear: &Gear, host: Option<&GearPick>) -> bool {
 }
 
 /// The part of `min` to `max` around the `value`, to keep its stepper to two buttons.
-fn near(value: u8, [min, max]: [u8; 2]) -> std::ops::RangeInclusive<u8> {
+pub(super) fn near(value: u8, [min, max]: [u8; 2]) -> std::ops::RangeInclusive<u8> {
     let max = value.saturating_add(1).min(max);
     max.saturating_sub(25).max(min)..=max
 }

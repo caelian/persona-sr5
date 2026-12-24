@@ -32,11 +32,10 @@ edge = { min = 1, max = 6 }
 [[metatype]]
 id = "dwarf"
 sprint-per-hit = 1
-# +20% lifestyle cost.
-unmodelled = true
 effects = [
     { grant = { quality = "thermographic-vision" } },
     { grant = { quality = "pathogen-toxin-resistance" } },
+    { modify = { stat = "lifestyle-cost", by = 20 } },
 ]
 
 [metatype.attributes]
@@ -69,12 +68,11 @@ edge = { min = 1, max = 6 }
 [[metatype]]
 id = "troll"
 sprint-per-hit = 1
-# +100% lifestyle cost.
-unmodelled = true
 effects = [
     { grant = { quality = "thermographic-vision" } },
     { grant = { quality = "reach" } },
     { grant = { quality = "dermal-armor" } },
+    { modify = { stat = "lifestyle-cost", by = 100 } },
 ]
 
 [metatype.attributes]

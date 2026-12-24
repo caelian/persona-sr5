@@ -606,6 +606,7 @@ impl Character {
         }
         let mut report = CreationReport { errors, warnings };
         self.gear_report(rules, &mut report);
+        self.lifestyle_report(&mut report);
         self.essence_report(rules, &mut report);
         report
     }

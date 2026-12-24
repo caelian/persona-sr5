@@ -1,0 +1,40 @@
+# Core p.95, p.369 / GRW p.79, p.372. `cost` in nuyen a month, `next`: the next higher one,
+# `covers-upkeep`: pays for what symbiotes need (Core p.460 / GRW p.466).
+
+[[lifestyle]]
+id = "street"
+cost = 0
+starting-nuyen = { dice = 1, times = 20 }
+next = "squatter"
+no-options = true
+
+[[lifestyle]]
+id = "squatter"
+cost = 500
+starting-nuyen = { dice = 2, times = 40 }
+next = "low"
+
+[[lifestyle]]
+id = "low"
+cost = 2000
+starting-nuyen = { dice = 3, times = 60 }
+next = "middle"
+
+[[lifestyle]]
+id = "middle"
+cost = 5000
+starting-nuyen = { dice = 4, times = 100 }
+next = "high"
+
+[[lifestyle]]
+id = "high"
+cost = 10000
+starting-nuyen = { dice = 5, times = 500 }
+next = "luxury"
+covers-upkeep = true
+
+[[lifestyle]]
+id = "luxury"
+cost = 100000
+starting-nuyen = { dice = 6, times = 1000 }
+covers-upkeep = true

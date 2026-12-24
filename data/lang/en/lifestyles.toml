@@ -1,0 +1,23 @@
+[street]
+name = "Street"
+source = { book = "sr5", page = 369 }
+
+[squatter]
+name = "Squatter"
+source = { book = "sr5", page = 369 }
+
+[low]
+name = "Low"
+source = { book = "sr5", page = 369 }
+
+[middle]
+name = "Middle"
+source = { book = "sr5", page = 369 }
+
+[high]
+name = "High"
+source = { book = "sr5", page = 369 }
+
+[luxury]
+name = "Luxury"
+source = { book = "sr5", page = 369 }

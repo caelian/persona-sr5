@@ -352,6 +352,7 @@ id = "dependents"
 kind = "negative"
 karma-parts.commitment = [{ id = "occasional-nuisance", karma = 3 }, { id = "regular-inconvenience", karma = 6 }, { id = "close-family", karma = 9 }]
 detail = true
+effects = [{ modify = { stat = "lifestyle-cost", by = { commitment = { occasional-nuisance = 10, regular-inconvenience = 20, close-family = 30 } } } }]
 
 [[quality]]
 id = "distinctive-style"
@@ -1540,7 +1541,8 @@ unmodelled = true
 id = "quadriplegic"
 kind = "negative"
 karma = 25
-# Physical attributes but Body are 0 and can't be enhanced, no movement, lifestyle +30%.
+effects = [{ modify = { stat = "lifestyle-cost", by = 30 } }]
+# Physical attributes but Body are 0 and can't be enhanced, no movement.
 unmodelled = true
 
 [[quality]]
@@ -1554,8 +1556,7 @@ unmodelled = true
 id = "hard-luck"
 kind = "negative"
 karma = 5
-# Pays for the next higher lifestyle (stage 9).
-unmodelled = true
+effects = [{ modify = { stat = "lifestyle-level", by = 1 } }]
 
 [[quality]]
 id = "arcology-fever"

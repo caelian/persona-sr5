@@ -46,7 +46,7 @@ pub(super) fn problems(rules: &Rules, character: &Character, shown: &[Tab]) -> V
 
 /// What core messages start with, and the tab they are about; the rest is on the Creation tab.
 // shortcut: reads the English message text, give core problems a typed area once messages are translated.
-const SUBJECTS: [(&str, Tab); 41] = [
+const SUBJECTS: [(&str, Tab); 42] = [
     ("attribute", Tab::Attributes),
     ("special attribute", Tab::Attributes),
     ("only one physical or mental attribute", Tab::Attributes),
@@ -75,6 +75,7 @@ const SUBJECTS: [(&str, Tab); 41] = [
     ("contact", Tab::Contacts),
     ("gear", Tab::Gear),
     ("nuyen", Tab::Gear),
+    ("lifestyle", Tab::Lifestyle),
     ("Essence", Tab::Gear),
     ("foci:", Tab::Gear),
     ("complex form", Tab::Resonance),
@@ -380,7 +381,7 @@ fn to_fix(rules: &Rules, problems: Vec<Problem>, cx: &mut Context<Persona>) -> D
 
 /// What stands before a quoted id in core messages, and the category of its name; the
 /// longer of two endings comes first.
-const NAMED: [(&str, &str); 26] = [
+const NAMED: [(&str, &str); 28] = [
     ("metatype", "metatypes"),
     ("magic type", "magic-types"),
     ("tradition", "traditions"),
@@ -401,6 +402,8 @@ const NAMED: [(&str, &str); 26] = [
     ("mentor", "mentor-spirits"),
     ("atrix action", "matrix-actions"),
     ("spirit type", "spirits"),
+    ("lifestyle option", "lifestyle-options"),
+    ("lifestyle", "lifestyles"),
     ("option", "options"),
     ("gear", "gear"),
     ("into", "gear"),
@@ -443,7 +446,7 @@ pub(super) fn capitalized(text: &str) -> String {
 mod tests {
     use super::*;
 
-    const ALL: [Tab; 11] = [
+    const ALL: [Tab; 12] = [
         Tab::Overview,
         Tab::Creation,
         Tab::Attributes,
@@ -451,6 +454,7 @@ mod tests {
         Tab::Qualities,
         Tab::Contacts,
         Tab::Gear,
+        Tab::Lifestyle,
         Tab::Magic,
         Tab::Resonance,
         Tab::Drake,
@@ -557,6 +561,7 @@ mod tests {
             c.gear_karma = 10;
         };
         assert_tab(gear, "nuyen unspent", Tab::Gear);
+        assert_tab(natural, "lifestyle: none chosen", Tab::Lifestyle);
         let converted = |c: &mut Character| {
             natural(c);
             c.gear_karma = u8::MAX;

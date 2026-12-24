@@ -2718,7 +2718,7 @@ avail = 4
 id = "suprathyroid-gland"
 category = "bioware"
 essence = 70
-effects = [{ modify = { stat = { augmented = "body" }, by = 1 } }, { modify = { stat = { augmented = "agility" }, by = 1 } }, { modify = { stat = { augmented = "reaction" }, by = 1 } }, { modify = { stat = { augmented = "strength" }, by = 1 } }]
+effects = [{ modify = { stat = { augmented = "body" }, by = 1 } }, { modify = { stat = { augmented = "agility" }, by = 1 } }, { modify = { stat = { augmented = "reaction" }, by = 1 } }, { modify = { stat = { augmented = "strength" }, by = 1 } }, { modify = { stat = "lifestyle-cost", by = 25 } }]
 conflicts = ["reaction-enhancers", "synaptic-booster", "wired-reflexes"]
 cost = 140000
 avail = 20
@@ -2729,7 +2729,7 @@ id = "symbiotes"
 category = "bioware"
 essence = { per-rating = 20 }
 ratings = [1, 4]
-effects = [{ dice = { by = { per-level = 1 }, when = "recovering" } }]
+effects = [{ dice = { by = { per-level = 1 }, when = "recovering" } }, { modify = { stat = "upkeep", by = { per-level = 200 } } }]
 cost = { per-rating = 3500 }
 avail = { per-rating = 5 }
 

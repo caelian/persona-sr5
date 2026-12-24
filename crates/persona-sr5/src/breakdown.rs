@@ -44,6 +44,30 @@ impl Breakdown {
         }
     }
 
+    /// What a month of a lifestyle is made of.
+    pub(super) fn lifestyle(rules: &Rules, title: String, cost: &LifestyleCost) -> Self {
+        let line = |(part, by): &(CostPart, i64)| {
+            let label = match part {
+                CostPart::Lifestyle(id) => display_name(rules, "lifestyles", id),
+                CostPart::Option(id) => display_name(rules, "lifestyle-options", id),
+                CostPart::People => "More people".into(),
+                CostPart::Others => "Paid by the others".into(),
+                CostPart::Own(source) => source_label(rules, *source),
+            };
+            (label, signed_nuyen(*by))
+        };
+        Breakdown {
+            title,
+            total: nuyen(cost.month),
+            base: None,
+            groups: vec![BonusGroup {
+                condition: None,
+                bonuses: cost.parts.iter().map(line).collect(),
+            }],
+            marked: false,
+        }
+    }
+
     /// Bonuses to whatever test their condition describes.
     pub(super) fn situations(rules: &Rules, title: String, bonuses: &[Bonus]) -> Self {
         let groups = groups(rules, bonuses);

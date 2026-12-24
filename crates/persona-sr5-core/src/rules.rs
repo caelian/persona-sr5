@@ -46,6 +46,8 @@ pub struct Rules {
     pub mentor_spirits: Vec<MentorSpirit>,
     pub gear_features: Vec<GearFeature>,
     pub gear: Vec<Gear>,
+    pub lifestyles: Vec<Lifestyle>,
+    pub lifestyle_options: Vec<LifestyleOption>,
     pub point_buy: PointBuy,
     pub creation: CreationRules,
     pub priority: BTreeMap<Priority, PriorityRow>,

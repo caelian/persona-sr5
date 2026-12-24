@@ -33,6 +33,9 @@ pub struct Character {
     pub contacts: Vec<Contact>,
     #[serde(default, rename = "quality", skip_serializing_if = "Vec::is_empty")]
     pub qualities: Vec<QualityPick>,
+    /// Paid for with nuyen; the first is the primary one.
+    #[serde(default, rename = "lifestyle", skip_serializing_if = "Vec::is_empty")]
+    pub lifestyles: Vec<LifestylePick>,
     /// Bought with nuyen.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub gear: Vec<GearPick>,
@@ -416,6 +419,42 @@ pub struct Contact {
     pub name: String,
     pub connection: u8,
     pub loyalty: u8,
+}
+
+/// A lifestyle, paid for in advance.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct LifestylePick {
+    pub id: String,
+    /// What the player calls the home.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub name: String,
+    /// Not used for a permanent one.
+    #[serde(default = "one", skip_serializing_if = "is_one")]
+    pub months: u8,
+    /// Bought for good.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub permanent: bool,
+    /// Everyone who lives there, the character included; they split the cost.
+    #[serde(default = "one", skip_serializing_if = "is_one")]
+    pub people: u8,
+    /// Lifestyle option ids.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub options: Vec<String>,
+}
+
+impl LifestylePick {
+    /// One month of it, for the character alone.
+    pub fn new(id: String) -> Self {
+        LifestylePick {
+            id,
+            name: String::new(),
+            months: 1,
+            permanent: false,
+            people: 1,
+            options: Vec::new(),
+        }
+    }
 }
 
 /// An item bought, with the parts bought for it.

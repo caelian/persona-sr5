@@ -597,6 +597,45 @@ pub struct ComplexForm {
     pub per_matrix_attribute: bool,
 }
 
+/// Core p.369, GRW p.372.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub struct Lifestyle {
+    pub id: String,
+    /// Nuyen a month.
+    pub cost: u32,
+    pub starting_nuyen: StartingNuyen,
+    /// The next higher lifestyle.
+    pub next: Option<String>,
+    #[serde(default)]
+    pub no_options: bool,
+    /// Whether it pays for `Stat::Upkeep` too.
+    #[serde(default)]
+    pub covers_upkeep: bool,
+}
+
+/// What a character starts with on this primary lifestyle: the sum of the `dice` `times` this
+/// (Core p.95, GRW p.79).
+#[derive(Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StartingNuyen {
+    pub dice: u8,
+    pub times: u32,
+}
+
+/// Core p.370, GRW p.374.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LifestyleOption {
+    pub id: String,
+    /// Of the lifestyle's own cost.
+    #[serde(default)]
+    pub percent: i32,
+    /// Nuyen a month.
+    #[serde(default)]
+    pub cost: u32,
+}
+
 /// Core p.308, GRW p.308. Costs are in Power Points; exactly one is set.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]

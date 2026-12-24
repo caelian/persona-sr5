@@ -45,6 +45,14 @@ pub fn losses(rules: &Rules, before: &Character, after: &Character) -> Vec<Strin
     let parts = lost_parts(&before.gear, &after.gear);
     lost.extend(parts.into_iter().map(|p| gear_label(rules, p)));
 
+    // What was removed is what the user asked for.
+    if before.lifestyles.len() == after.lifestyles.len() {
+        for (old, new) in before.lifestyles.iter().zip(&after.lifestyles) {
+            let options = gone(&old.options, &new.options).filter(|_| old.id != new.id);
+            lost.extend(options.map(|id| name("lifestyle-options", id)));
+        }
+    }
+
     if let Some(old) = &before.magic {
         lost.extend(magic_losses(rules, old, after.magic.as_ref()));
     }

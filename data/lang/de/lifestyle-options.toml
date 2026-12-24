@@ -1,0 +1,34 @@
+[special-work-area]
+name = "Spezieller Arbeitsbereich"
+source = { book = "sr5-de", page = 374 }
+notes = [
+    "Limit +2 bei dort abgelegten Fertigkeitsproben, die zum Arbeitsbereich passen",
+]
+
+[extra-secure]
+name = "Besonders sicher"
+source = { book = "sr5-de", page = 374 }
+notes = [
+    "Sicherheitskräfte reagieren wie in einer um eine Stufe besseren Gegend",
+]
+
+[obscure]
+name = "Schwer zu finden"
+source = { book = "sr5-de", page = 374 }
+notes = [
+    "Andere haben -2 Würfel auf Schleichen-Proben in der Nähe der Wohnung",
+]
+
+[cramped]
+name = "Beengt"
+source = { book = "sr5-de", page = 374 }
+notes = [
+    "Limit -2, mindestens 1, bei dort abgelegten Fertigkeitsproben mit Logik",
+]
+
+[dangerous-area]
+name = "Gefährliche Gegend"
+source = { book = "sr5-de", page = 374 }
+notes = [
+    "Sicherheitskräfte reagieren wie in einer um eine Stufe schlechteren Gegend",
+]

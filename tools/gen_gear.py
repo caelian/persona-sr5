@@ -8,7 +8,7 @@
 # p.409 against contact only, but its text and GRW p.410 against inhalation too.
 # skilljack EN Essence Rating x 0.1, Rating x 20,000.
 # Weapons: gen_weapons.py.
-# Not here yet: autosofts (drones), the lifestyle costs of the suprathyroid gland and the symbiotes.
+# Not here yet: autosofts (drones).
 # muscle toner / augmentation: EN with nothing else that raises the attribute, DE not with muscle
 # replacement only. skillwires: DE erratum availability Rating x 3, both our books print x 4.
 # skillsofts: EN availability 8 / 4 / 2, as DE before its erratum.
@@ -947,9 +947,9 @@ for id, en, de, essence, avail, legality, cost, extra in [
      [feature("less-physical-damage")]),
     ("skin-pocket", "Skin pocket", "Hauttasche", 10, 4, None, 12000, []),
     ("suprathyroid-gland", "Suprathyroid gland", "Hyperschilddrüse", 70, 20, R, 140000,
-     [effects(*augments(1, "body", "agility", "reaction", "strength"))]),
+     [effects(*augments(1, "body", "agility", "reaction", "strength"), modify('"lifestyle-cost"', 25))]),
     ("symbiotes", "Symbiotes", "Symbionten", per(20), per(5), None, per(3500),
-     [rated(4), effects(dice(None, BY_RATING, "recovering"))]),
+     [rated(4), effects(dice(None, BY_RATING, "recovering"), modify('"upkeep"', "{ per-level = 200 }"))]),
     ("synthacardium", "Synthacardium", "Synthacardium", per(10), per(4), None, per(30000),
      [rated(3), helps(None, "gymnastics", "running", "swimming")]),
     ("tailored-pheromones", "Tailored pheromones", "Maßgeschneiderte Pheromone", per(20), per(4), R, per(31000),

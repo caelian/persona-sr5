@@ -1,0 +1,34 @@
+[special-work-area]
+name = "Special Work Area"
+source = { book = "sr5", page = 370 }
+notes = [
+    "Limit +2 on skill tests that fit the work area, made there",
+]
+
+[extra-secure]
+name = "Extra Secure"
+source = { book = "sr5", page = 370 }
+notes = [
+    "Security responds as if the area were one level better",
+]
+
+[obscure]
+name = "Obscure/Difficult to Find"
+source = { book = "sr5", page = 370 }
+notes = [
+    "Others have -2 dice on Sneaking tests near the home",
+]
+
+[cramped]
+name = "Cramped"
+source = { book = "sr5", page = 370 }
+notes = [
+    "Limit -2, at least 1, on Logic skill tests made there",
+]
+
+[dangerous-area]
+name = "Dangerous Area"
+source = { book = "sr5", page = 370 }
+notes = [
+    "Security responds as if the area were one level worse",
+]

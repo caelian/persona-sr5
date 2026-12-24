@@ -19,7 +19,7 @@ fn data_loads() {
         (troll.attributes.body.min, troll.attributes.body.max),
         (5, 10)
     );
-    assert!(troll.unmodelled);
+    assert!(!troll.unmodelled);
     assert!(find(&rules.qualities, "weak-immune-system").unmodelled);
 
     let skill = find(&rules.skills, "aeronautics-mechanic");
