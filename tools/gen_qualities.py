@@ -113,7 +113,7 @@ effects = [
     { dice = { when = "chasing-on-home-ground", by = { category = { the-transporter = 2 } } } },
     { dice = { pool = { skill = "sneaking" }, by = { category = { the-transporter = 2 } }, when = "evading-on-home-ground" } },
     { dice = { when = "finding-a-hideout", by = { category = { on-the-lam = 2 } } } },
-    { dice = { when = "gang-knowledge", by = { category = { street-politics = 2 } } } },
+    { dice = { pool = "knowledge", when = "gang-knowledge", by = { category = { street-politics = 2 } } } },
 ]''',
   note="Astral Acclimation (background count) and You Know a Guy (Street Cred).")
 q("human-looking", P, "karma = 6", ("Human-Looking", 75), ("Menschliches Aussehen", 85),
