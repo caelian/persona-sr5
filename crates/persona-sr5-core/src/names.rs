@@ -75,15 +75,17 @@ pub fn power_label(rules: &Rules, pick: &PowerPick) -> String {
         .or(pick.limit.map(|l| format!("{l:?}")))
         .or(pick.element.as_deref().map(|e| name("elements", e)))
         .or(pick.detail.clone());
-    // Book names like "Improved Ability (Skill)" name the choice; the pick fills it in.
-    let power = name("adept-powers", &pick.id);
-    match choice {
-        Some(c) => {
-            let base = power.strip_suffix(')').and_then(|p| p.rsplit_once(" ("));
-            format!("{} ({c})", base.map_or(power.as_str(), |(b, _)| b))
-        }
-        None => power,
+    with_choice(name("adept-powers", &pick.id), &choice.unwrap_or_default())
+}
+
+/// "Improved Ability (Pistols)", or the name alone without a choice. Book names like
+/// "Improved Ability (Skill)" name the choice, which takes its place.
+pub fn with_choice(name: String, choice: &str) -> String {
+    if choice.is_empty() {
+        return name;
     }
+    let base = name.strip_suffix(')').and_then(|n| n.rsplit_once(" ("));
+    format!("{} ({choice})", base.map_or(name.as_str(), |(b, _)| b))
 }
 
 /// "Name (version)" for a learned spell, ritual or complex form.

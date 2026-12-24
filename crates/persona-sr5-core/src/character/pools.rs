@@ -710,8 +710,9 @@ pub struct SourceBonus<'a> {
 }
 
 impl<'a> SourceBonus<'a> {
-    // shortcut: no power or gear has another kind of effect, a test counts them; add them here once one does.
-    fn of(effect: &'a Effect, source: Source<'a>) -> Option<Self> {
+    /// What the effect adds; `None` for a granted quality.
+    // shortcut: no power, gear, mentor or tradition has another kind of effect, tests count them; add them here once one does.
+    pub fn of(effect: &'a Effect, source: Source<'a>) -> Option<Self> {
         let (to, by, when, kind) = match effect {
             Effect::Modify { stat, by } => {
                 let kind = match stat {
@@ -1055,7 +1056,7 @@ impl<'a> Source<'a> {
     /// For a skill set that names no choice of a pick.
     pub(super) const NONE: Source<'static> = Source::entry("", "");
 
-    const fn entry(category: &'static str, id: &'a str) -> Self {
+    pub const fn entry(category: &'static str, id: &'a str) -> Self {
         Source::Granted {
             category,
             id,

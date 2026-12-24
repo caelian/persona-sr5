@@ -85,15 +85,50 @@ pub(super) fn picker(
         return None;
     }
     offers.sort_by_cached_key(|o| o.label.to_lowercase());
-    let id = id.into();
+    let popover = popover(id.into(), label.into(), offers, None, cx);
+    Some(popover.anchor(Anchor::TopRight).into_any_element())
+}
+
+/// The label of a `chooser`'s entry for no choice.
+const NONE: &str = "None";
+
+/// A picker that sets one choice, labelled with the `chosen` one, and closes once it is
+/// made. "None" comes first and does `clear`.
+pub(super) fn chooser(
+    id: impl Into<SharedString>,
+    chosen: Option<String>,
+    mut offers: Vec<Offer>,
+    clear: MenuAction,
+    cx: &mut Context<Persona>,
+) -> AnyElement {
+    offers.sort_by_cached_key(|o| o.label.to_lowercase());
+    offers.insert(0, Offer::new(NONE.into(), Pick::Add(clear)));
+    let chosen = chosen.unwrap_or(NONE.into());
+    for offer in offers.iter_mut().filter(|o| o.label == chosen) {
+        offer.tag = Some(("Chosen", "The current choice"));
+    }
+    // As wide as the dropdowns beside it.
+    popover(id.into(), chosen.clone(), offers, Some(chosen), cx)
+        .trigger_style(StyleRefinement::default().w_full())
+        .into_any_element()
+}
+
+/// The button and what it opens. With a `chosen` label, it sets that one choice.
+fn popover(
+    id: SharedString,
+    label: String,
+    offers: Vec<Offer>,
+    chosen: Option<String>,
+    cx: &mut Context<Persona>,
+) -> Popover {
     let persona = cx.entity();
     let button = Button::new(id.clone())
         .label(label)
         .small()
         .compact()
+        .when(chosen.is_some(), |button| button.w_full())
         .dropdown_caret(true);
-    let popover = Popover::new(format!("{id}-picker"))
-        .anchor(Anchor::TopRight)
+    Popover::new(format!("{id}-picker"))
         .p_2()
         .trigger(button)
         .content(move |_, window, cx| {
@@ -102,6 +137,14 @@ pub(super) fn picker(
                 let state = PickerList::new(persona.clone(), window, cx);
                 let mut list = ListState::new(state, window, cx).searchable(true);
                 list.focus(window, cx);
+                if let Some(chosen) = &chosen {
+                    let state = list.delegate_mut();
+                    state.offers = offers.clone();
+                    state.refresh();
+                    let row = state.shown.iter().position(|o| o.label == *chosen);
+                    list.set_selected_index(row.map(IndexPath::new), window, cx);
+                    list.scroll_to_selected_item(window, cx);
+                }
                 list
             });
             list.update(cx, |list, _| {
@@ -112,7 +155,8 @@ pub(super) fn picker(
             let groups = groups(&list.read(cx).delegate().offers);
             let column = (!groups.is_empty()).then(|| group_column(groups, &list, cx));
             let filters = filters(&list, cx);
-            let pane = pane(&list, &persona, cx);
+            let closes = chosen.is_some().then(|| cx.entity());
+            let pane = pane(&list, &persona, chosen.as_deref(), closes, cx);
             let offers = div()
                 .v_flex()
                 .w(px(if column.is_some() { NARROW_LIST } else { LIST }))
@@ -136,12 +180,18 @@ pub(super) fn picker(
                 .children(column)
                 .child(offers)
                 .child(pane)
-        });
-    Some(popover.into_any_element())
+        })
 }
 
-/// The details of the selected offer above the button that adds it.
-fn pane(list: &Entity<ListState<PickerList>>, persona: &Entity<Persona>, cx: &mut App) -> Div {
+/// The details of the selected offer above the button that adds it, or that chooses it
+/// instead of the `chosen` one and `closes` the picker.
+fn pane(
+    list: &Entity<ListState<PickerList>>,
+    persona: &Entity<Persona>,
+    chosen: Option<&str>,
+    closes: Option<Entity<PopoverState>>,
+    cx: &mut App,
+) -> Div {
     let pane = div()
         .v_flex()
         .w(px(300.0))
@@ -152,16 +202,23 @@ fn pane(list: &Entity<ListState<PickerList>>, persona: &Entity<Persona>, cx: &mu
     let state = list.read(cx).delegate();
     let (offer, text) = (state.shown_offer().cloned(), state.text.clone());
     let version = state.version.clone();
+    let already = chosen.is_some() && state.selected.as_deref() == chosen;
     let details = offer.and_then(|offer| {
         persona.update(cx, |this, cx| match &offer.pick {
             Pick::Show { details, .. } => details(this, &text, cx),
             _ => Some(plain_details(list, &offer, version, &text, cx)),
         })
     });
-    let Some(details) = details else {
+    let Some(mut details) = details else {
         let hint = muted("Select an entry to see its details", cx);
         return pane.items_center().justify_center().child(hint);
     };
+    if chosen.is_some() {
+        details.button = "Choose";
+    }
+    if already {
+        details.action = Err("The current choice".into());
+    }
     let missing = details.action.as_ref().err().cloned().unwrap_or_default();
     let (list, persona) = (list.clone(), persona.clone());
     let button = Button::new("picker-take")
@@ -173,7 +230,14 @@ fn pane(list: &Entity<ListState<PickerList>>, persona: &Entity<Persona>, cx: &mu
             let Ok(action) = &details.action else {
                 return;
             };
+            // First, as it gives the focus back that a dialog of the action takes.
+            if let Some(popover) = &closes {
+                popover.update(cx, |popover, cx| popover.dismiss(window, cx));
+            }
             persona.update(cx, |this, cx| action(this, window, cx));
+            if closes.is_some() {
+                return;
+            }
             // The next row may have moved up.
             narrow(&list, window, cx, |_| {});
         });

@@ -127,16 +127,9 @@ fn tradition(
     let traditions = rules
         .traditions
         .iter()
-        .filter(|t| allowed(rules, character, "traditions", &t.id))
-        .map(|t| &*t.id);
-    let select_tradition = none_select(
-        "tradition",
-        |id| name("traditions", id),
-        traditions,
-        magic.tradition.as_deref(),
-        cx,
-        set_tradition,
-    );
+        .filter(|t| allowed(rules, character, "traditions", &t.id));
+    let current = magic.tradition.as_deref();
+    let select_tradition = tradition_chooser(rules, character, traditions, current, cx);
     form.child(field("Tradition", select_tradition, cx))
 }
 
@@ -145,13 +138,25 @@ fn tradition_values(rules: &Rules, character: &Character, cx: &App) -> Option<Di
     let tradition = character
         .tradition(rules)
         .filter(|_| character.follows_tradition(rules))?;
+    let name = display_name(rules, "traditions", &tradition.id);
+    let title = heading(format!("{name} tradition"), cx).text_base();
+    let lines = tradition_lines(rules, tradition).into_iter();
+    let lines = lines.map(|(label, value)| line(label.into(), value, false, cx));
+    Some(div().v_flex().child(title).children(lines))
+}
+
+/// The Drain attributes and the spirits of a tradition.
+pub(super) fn tradition_lines(rules: &Rules, tradition: &Tradition) -> Vec<(&'static str, String)> {
     let [a, b] = tradition.drain;
     let mut lines = vec![("Drain", format!("{a:?} + {b:?}"))];
     if let Some(spirits) = &tradition.spirits {
         let names = |ids: &[String]| {
             let names: Vec<_> = ids
                 .iter()
-                .map(|id| display_name(rules, "spirits", id))
+                .map(|id| match id == ANY_SPIRIT {
+                    true => "Any".into(),
+                    false => display_name(rules, "spirits", id),
+                })
                 .collect();
             names.join(", ")
         };
@@ -163,15 +168,7 @@ fn tradition_values(rules: &Rules, character: &Character, cx: &App) -> Option<Di
             ("Manipulation", names(&spirits.manipulation)),
         ]);
     }
-    let name = display_name(rules, "traditions", &tradition.id);
-    let title = heading(format!("{name} tradition"), cx).text_base();
-    Some(
-        div().v_flex().child(title).children(
-            lines
-                .into_iter()
-                .map(|(label, value)| line(label.into(), value, false, cx)),
-        ),
-    )
+    lines
 }
 
 /// A mystic adept's stepper for the Power Points bought with Karma.
@@ -286,14 +283,12 @@ fn formula_lists(
 
 /// Way select, listed while an allowed book offers the character one.
 fn way(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Option<AnyElement> {
-    let name = |id: &str| display_name(rules, "qualities", id);
     let ways: Vec<_> = rules
         .qualities
         .iter()
         .filter(|q| q.way.is_some())
         .filter(|q| character.meets_requires(rules, q.requires.as_ref()))
         .filter(|q| allowed(rules, character, "qualities", &q.id))
-        .map(|q| &*q.id)
         .collect();
     let current = character.qualities.iter().find(|q| is_way(rules, q));
     // Listed while set on another type too, so the report's error can be cleared.
@@ -301,9 +296,7 @@ fn way(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Optio
         return None;
     }
     let current = current.map(|q| &*q.id);
-    Some(none_select("way", name, ways, current, cx, |r, c, id| {
-        set_way(r, c, id.as_deref())
-    }))
+    Some(way_chooser(rules, ways, current, cx))
 }
 
 /// Mentor select (the Mentor Spirit quality's or the Way's), a mystic adept's
@@ -318,24 +311,15 @@ fn mentor(rules: &Rules, character: &Character, mut form: Div, cx: &mut Context<
         return form;
     }
     let animals = pick.and_then(|p| mentor_kind(rules, p)) == Some(MentorKind::Animal);
-    let ids = rules
+    let mentors = rules
         .mentor_spirits
         .iter()
         .filter(|m| m.animal || !animals)
         .filter(|m| allowed(rules, character, "mentor-spirits", &m.id))
-        .filter(|m| character.meets_requires(rules, m.requires.as_ref()))
-        .map(|m| &*m.id);
+        .filter(|m| character.meets_requires(rules, m.requires.as_ref()));
     let current = pick.and_then(|p| p.mentor.as_deref());
     let quality = pick.map_or(MENTOR_SPIRIT, |p| &p.id).to_owned();
-    let id = quality.clone();
-    let select_mentor = none_select(
-        "mentor",
-        |id| display_name(rules, "mentor-spirits", id),
-        ids,
-        current,
-        cx,
-        move |r, c, mentor| set_mentor(r, c, &id, mentor),
-    );
+    let select_mentor = mentor_chooser(rules, &quality, mentors, current, cx);
     form = form.child(field("Mentor spirit", select_mentor, cx));
     let Some(pick) = pick else {
         return form;
@@ -486,7 +470,7 @@ fn outdone_text(rules: &Rules, character: &Character, pick: &PowerPick) -> Optio
 }
 
 /// A `line` whose label may wrap.
-fn long_line(label: String, value: String, cx: &App) -> Div {
+pub(super) fn long_line(label: String, value: String, cx: &App) -> Div {
     ruled_row(cx)
         .gap_4()
         .py_1()
@@ -513,21 +497,50 @@ pub(super) fn bonus_text(rules: &Rules, bonus: &SourceBonus) -> (String, String)
             Stat::WoundBoxesShared => "Ignored for wound modifiers, on either monitor".into(),
             Stat::FreeSpells => "Free spells".into(),
             Stat::NoWoundModifiers => "No wound modifiers".into(),
+            Stat::SpiritServices(_) => "Services of each spirit".into(),
             stat => format!("{stat:?}"),
         },
         (None, BonusTo::Skill(SkillKey::Active(id, detail))) => {
             skill_label(rules, id, &detail.map(str::to_owned))
         }
         (None, BonusTo::Skill(SkillKey::Knowledge(name))) => (*name).to_owned(),
-        (None, BonusTo::Pool(PoolTarget::Test(test))) => match test {
-            Test::ToxinResistance => "Toxin Resistance".into(),
-            Test::DamageResistance => "Damage Resistance".into(),
-            test => format!("{test:?}"),
-        },
-        (None, BonusTo::Pool(pool)) => format!("{pool:?}"),
+        (None, BonusTo::Pool(pool)) => pool_name(rules, pool),
         (None, BonusTo::Situation) => "Situational".into(),
     };
     (label, by)
+}
+
+/// The tests of a pool other than one skill's.
+fn pool_name(rules: &Rules, pool: &PoolTarget) -> String {
+    let spirits = |id: &str| display_name(rules, "spirits", id);
+    match pool {
+        PoolTarget::Test(test) => match test {
+            Test::ToxinResistance => "Toxin Resistance".into(),
+            Test::DamageResistance => "Damage Resistance".into(),
+            Test::JudgeIntentions => "Judge Intentions".into(),
+            Test::AdeptDrain => "Adept Drain".into(),
+            test => format!("{test:?}"),
+        },
+        PoolTarget::Attribute(a) => format!("Tests with {a:?}"),
+        PoolTarget::Category(category) => format!("{category:?} skills"),
+        PoolTarget::SpellCategory(category) => format!("{category:?} spells"),
+        PoolTarget::Spirit {
+            skill,
+            spirit,
+            except,
+        } => {
+            let skill = display_name(rules, "skills", skill);
+            match spirit {
+                Some(SkillRef::Id(id)) => format!("{skill} ({})", spirits(id)),
+                Some(SkillRef::Chosen) => format!("{skill} (chosen spirit)"),
+                None => {
+                    let except: Vec<_> = except.iter().map(|id| spirits(id)).collect();
+                    format!("{skill} (all but {})", except.join(", "))
+                }
+            }
+        }
+        pool => format!("{pool:?}"),
+    }
 }
 
 /// Column widths of the powers; the name takes the rest.

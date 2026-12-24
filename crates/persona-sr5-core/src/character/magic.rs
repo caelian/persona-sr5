@@ -486,7 +486,7 @@ pub(super) fn magician_advantage<'a>(
 pub struct FreePower<'a> {
     /// The powers to pick one of; with `points`, any mix of them.
     pub powers: &'a [String],
-    entry: &'a MentorPower,
+    pub entry: &'a MentorPower,
     /// What is left of its `points`.
     points: Option<f64>,
 }
