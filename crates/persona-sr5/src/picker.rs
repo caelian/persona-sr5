@@ -1,10 +1,8 @@
 use super::*;
 use std::collections::BTreeSet;
 
-/// More groups than this are a column beside the list instead of tabs above it.
-const MAX_TABS: usize = 6;
-/// Widths of that column and of the list with and without it: with the details,
-/// they fit the narrowest window.
+/// Widths of the group column and of the list with and without it: with the
+/// details, they fit the narrowest window.
 const GROUPS: f32 = 160.0;
 const NARROW_LIST: f32 = 425.0;
 const LIST: f32 = 470.0;
@@ -112,17 +110,12 @@ pub(super) fn picker(
                 state.refresh();
             });
             let groups = groups(&list.read(cx).delegate().offers);
-            let beside = groups.len() > MAX_TABS;
-            let (tabs, column) = if beside {
-                (Vec::new(), Some(group_column(groups, &list, cx)))
-            } else {
-                (groups, None)
-            };
-            let filters = filters(tabs, &list, cx);
+            let column = (!groups.is_empty()).then(|| group_column(groups, &list, cx));
+            let filters = filters(&list, cx);
             let pane = pane(&list, &persona, cx);
             let offers = div()
                 .v_flex()
-                .w(px(if beside { NARROW_LIST } else { LIST }))
+                .w(px(if column.is_some() { NARROW_LIST } else { LIST }))
                 .h_full()
                 .gap_1()
                 .children(filters)
@@ -281,12 +274,12 @@ fn groups(offers: &[Offer]) -> Vec<String> {
     groups.into_iter().collect()
 }
 
-/// The line above the search box: what narrows the list, with tabs for the `groups`.
-fn filters(mut groups: Vec<String>, list: &Entity<ListState<PickerList>>, cx: &App) -> Option<Div> {
+/// The line above the search box: what narrows the list besides its group.
+fn filters(list: &Entity<ListState<PickerList>>, cx: &App) -> Option<Div> {
     let state = list.read(cx).delegate();
     let priced = state.offers.iter().any(|o| o.affordable.is_some());
     let limit = state.offers.iter().find_map(|o| Some(o.avail?.1));
-    if groups.is_empty() && !priced && limit.is_none() {
+    if !priced && limit.is_none() {
         return None;
     }
     let mut row = div()
@@ -295,23 +288,6 @@ fn filters(mut groups: Vec<String>, list: &Entity<ListState<PickerList>>, cx: &A
         .flex_wrap()
         .gap_2()
         .min_h(px(28.0));
-    if !groups.is_empty() {
-        groups.insert(0, "All".into());
-        let group = state.group.as_ref();
-        let current = groups.iter().position(|g| Some(g) == group).unwrap_or(0);
-        let list = list.clone();
-        row = row.child(
-            TabBar::new("picker-groups")
-                .segmented()
-                .xsmall()
-                .selected_index(current)
-                .children(groups.iter().map(|g| TabItem::new().label(g.clone())))
-                .on_click(move |&i, window, cx| {
-                    let group = (i > 0).then(|| groups[i].clone());
-                    narrow(&list, window, cx, |state| state.group = group);
-                }),
-        );
-    }
     if priced {
         let list = list.clone();
         row = row.child(
@@ -344,7 +320,7 @@ fn group_column(
             .accessibility_label(label.clone())
             // A label of the button's own would be centered.
             .child(div().w_full().child(label))
-            .small()
+            .xsmall()
             .ghost()
             .selected(group == current)
             .on_click(move |_, window, cx| {
