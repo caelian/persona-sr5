@@ -46,7 +46,7 @@ pub(super) fn problems(rules: &Rules, character: &Character, shown: &[Tab]) -> V
 
 /// What core messages start with, and the tab they are about; the rest is on the Creation tab.
 // shortcut: reads the English message text, give core problems a typed area once messages are translated.
-const SUBJECTS: [(&str, Tab); 39] = [
+const SUBJECTS: [(&str, Tab); 40] = [
     ("attribute", Tab::Attributes),
     ("special attribute", Tab::Attributes),
     ("only one physical or mental attribute", Tab::Attributes),
@@ -74,6 +74,7 @@ const SUBJECTS: [(&str, Tab); 39] = [
     ("matrix action", Tab::Qualities),
     ("contact", Tab::Contacts),
     ("gear", Tab::Gear),
+    ("nuyen", Tab::Gear),
     ("Essence", Tab::Gear),
     ("complex form", Tab::Resonance),
     ("drake", Tab::Drake),
@@ -535,6 +536,11 @@ mod tests {
             c.gear_karma = 10;
         };
         assert_tab(gear, "nuyen unspent", Tab::Gear);
+        let converted = |c: &mut Character| {
+            natural(c);
+            c.gear_karma = u8::MAX;
+        };
+        assert_tab(converted, "Karma converted", Tab::Gear);
         assert_tab(forms, "free complex forms chosen", Tab::Resonance);
     }
 

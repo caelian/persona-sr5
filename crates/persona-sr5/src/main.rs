@@ -162,16 +162,16 @@ struct Persona {
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Tab {
     Overview,
+    Rules,
     Creation,
     Attributes,
-    Skills,
-    Qualities,
-    Contacts,
-    Gear,
     Magic,
     Resonance,
     Drake,
-    Rules,
+    Qualities,
+    Skills,
+    Gear,
+    Contacts,
 }
 
 impl Tab {
@@ -397,21 +397,13 @@ async fn save(this: WeakEntity<Persona>, ask: bool, cx: &mut AsyncWindowContext)
         .unwrap_or(false)
 }
 
-/// The tabs the character needs, in order.
+/// The tabs the character needs, in the order a character is made.
 fn shown_tabs(rules: &Rules, character: &Character) -> Vec<Tab> {
     // A list learned under another type keeps its tab so it can be removed.
     let attribute = character.magic_attribute(rules);
     let picks = character.magic.as_ref();
     let leftover = |f: fn(&Magic) -> bool| picks.is_some_and(f);
-    let mut shown = vec![
-        Tab::Overview,
-        Tab::Creation,
-        Tab::Attributes,
-        Tab::Skills,
-        Tab::Qualities,
-        Tab::Contacts,
-        Tab::Gear,
-    ];
+    let mut shown = vec![Tab::Overview, Tab::Rules, Tab::Creation, Tab::Attributes];
     if attribute == Some(Attribute::Magic)
         || leftover(|m| {
             !m.spells.is_empty()
@@ -429,7 +421,7 @@ fn shown_tabs(rules: &Rules, character: &Character) -> Vec<Tab> {
     if character.drake(rules).is_some() {
         shown.push(Tab::Drake);
     }
-    shown.push(Tab::Rules);
+    shown.extend([Tab::Qualities, Tab::Skills, Tab::Gear, Tab::Contacts]);
     shown
 }
 

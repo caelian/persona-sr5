@@ -222,12 +222,23 @@ pub(super) fn gear(
                         .w(px(300.0))
                         .gap_4()
                         .child(gauge)
+                        .child(gear_karma(rules, character, cx))
                         .children(second),
                 )
                 .children(costs),
         )
         .child(div().h_flex().child(switch))
         .child(list)
+}
+
+/// The Karma turned into nuyen.
+fn gear_karma(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
+    let max = character.gear_karma_max(rules);
+    let set = |rules: &Rules, c: &mut Character, karma: u8| {
+        c.gear_karma = karma.min(c.gear_karma_max(rules));
+    };
+    let steps = stepper("gear-karma".into(), character.gear_karma, 0..=max, cx, set);
+    field("Karma to nuyen", steps, cx)
 }
 
 fn nuyen_left(rules: &Rules, character: &Character) -> i64 {

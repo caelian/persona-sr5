@@ -71,23 +71,7 @@ pub(super) fn creation(
                     .map(|column| priority_row(rules, character, priorities, column, cx)),
             );
     }
-    basics = basics.child(field(
-        "Karma to nuyen",
-        gear_karma(rules, character, cx),
-        cx,
-    ));
     basics.w_full().max_w(px(CREATION))
-}
-
-/// The Karma turned into nuyen, and all nuyen the character has to spend.
-fn gear_karma(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
-    let max = character.gear_karma_max(rules);
-    let set = |rules: &Rules, c: &mut Character, karma: u8| {
-        c.gear_karma = karma.min(c.gear_karma_max(rules));
-    };
-    let steps = stepper("gear-karma".into(), character.gear_karma, 0..=max, cx, set);
-    let total = format!("{} to spend", nuyen(character.nuyen(rules)));
-    div().h_flex().gap_3().child(steps).child(note(total, cx))
 }
 
 /// What a priority letter gives the character, or why it is not available.
