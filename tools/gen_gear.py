@@ -769,7 +769,7 @@ for id, en, de, essence, avail, legality, cost, extra in [
     ("cerebral-booster", "Cerebral booster", "Zerebralbooster", per(20), per(6), None, per(31500),
      [rated(3), effects(*augments(BY_RATING, "logic"))]),
     ("damage-compensators", "Damage compensators", "Schadenskompensator", per(10), per(3), F, per(2000),
-     [rated(12), effects(modify('"wound-boxes-ignored"'))]),
+     [rated(12), effects(modify('"wound-boxes-shared"'))]),
     ("mnemonic-enhancer", "Mnemonic enhancer", "Mnemoverstärker", per(10), per(5), None, per(9000),
      [rated(3), effects(modify('{ limit = "mental" }'), dice('test = "memory"', BY_RATING),
                         *(f'{{ dice = {{ pool = {q(pool)}, by = {BY_RATING} }} }}' for pool in ("knowledge", "language")))]),

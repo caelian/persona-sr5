@@ -130,7 +130,7 @@ effects = [{ dice = { when = "resisting-fear", by = 2 } }]
 [[quality]]
 id = "high-pain-tolerance"
 kind = "positive"
-# Not with Pain Resistance (Core p.74, GRW p.84), pain editor or damage compensators.
+# Not with Pain Resistance (Core p.74, GRW p.84), pain editor or damage compensators. Ruling (user, 2026-12-24): ignores boxes on each monitor.
 ratings = [7, 14, 21]
 requires = { not = { any = [{ adept-power = "pain-resistance" }, { gear = "pain-editor" }, { gear = "damage-compensators" }] } }
 effects = [{ modify = { stat = "wound-boxes-ignored", by = [1, 2, 3] } }]

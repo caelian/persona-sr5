@@ -702,6 +702,7 @@ edge = 3
             biofeedback_filtering: 0,
             wound_interval: 3,
             wound_boxes_ignored: 0,
+            wound_boxes_shared: 0,
             no_wound_modifiers: false,
             notoriety: 0,
             sustain_free: 0,

@@ -96,7 +96,7 @@ q("gearhead", P, "karma = 11", ("Gearhead", 74), ("Rennpilot", 85),
   note="Speed or Handling +1 for 1D6 minutes in vehicle combat or chases (GRW p.85 errata).")
 q("guts", P, "karma = 10", ("Guts", 74), ("Mut", 85),
   extra='effects = [{ dice = { when = "resisting-fear", by = 2 } }]')
-# Not with Pain Resistance (Core p.74, GRW p.84), pain editor or damage compensators.
+# Not with Pain Resistance (Core p.74, GRW p.84), pain editor or damage compensators. Ruling (user, 2026-12-24): ignores boxes on each monitor.
 q("high-pain-tolerance", P, "ratings = [7, 14, 21]", ("High Pain Tolerance", 74),
   ("Hohe Schmerztoleranz", 84), requires='{ not = { any = [{ adept-power = "pain-resistance" }, { gear = "pain-editor" }, { gear = "damage-compensators" }] } }',
   extra='effects = [{ modify = { stat = "wound-boxes-ignored", by = [1, 2, 3] } }]')

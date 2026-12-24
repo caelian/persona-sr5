@@ -510,6 +510,7 @@ pub(super) fn bonus_text(rules: &Rules, bonus: &SourceBonus) -> (String, String)
             Stat::InitiativeDice => "Initiative dice".into(),
             Stat::ConditionMonitors => "Both condition monitors".into(),
             Stat::WoundBoxesIgnored => "Ignored for wound modifiers".into(),
+            Stat::WoundBoxesShared => "Ignored for wound modifiers, on either monitor".into(),
             Stat::FreeSpells => "Free spells".into(),
             Stat::NoWoundModifiers => "No wound modifiers".into(),
             stat => format!("{stat:?}"),

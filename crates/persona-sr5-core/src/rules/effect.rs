@@ -263,8 +263,10 @@ pub enum Stat {
     HardenedMysticArmor,
     /// Boxes of damage per -1 wound modifier (Core p.169).
     WoundInterval,
-    /// Damage boxes not counted for wound modifiers.
+    /// Damage boxes not counted for wound modifiers, on each monitor.
     WoundBoxesIgnored,
+    /// The same, but in all: on one monitor or split between the two (Core p.460, GRW p.466).
+    WoundBoxesShared,
     /// Above 0: no wound modifiers at all.
     NoWoundModifiers,
     /// Core p.368, GRW p.371; never below 0.

@@ -432,7 +432,7 @@ impl Gear {
                         | Stat::Limit(LimitRef::Fixed(_))
                         | Stat::InitiativeDice
                         | Stat::Armor
-                        | Stat::WoundBoxesIgnored
+                        | Stat::WoundBoxesShared
                         | Stat::NoWoundModifiers
                 );
                 return self.is_implant() && supported;

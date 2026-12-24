@@ -54,7 +54,8 @@ fn implants_raise_attributes_and_values() {
     }
     let d = c.derived(&rules);
     assert_eq!(d.initiative.dice, bare.initiative.dice + 1);
-    assert_eq!(d.wound_boxes_ignored, bare.wound_boxes_ignored + 4);
+    assert_eq!(d.wound_boxes_ignored, bare.wound_boxes_ignored);
+    assert_eq!(d.wound_boxes_shared, 4);
     assert_eq!(d.armor, bare.armor + 3);
     let bonuses = c.limit(&rules, Limit::Physical).bonuses;
     assert_eq!(bonuses.iter().map(|b| b.by).sum::<i32>(), 1);

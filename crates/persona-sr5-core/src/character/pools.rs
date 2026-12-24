@@ -648,6 +648,7 @@ impl Character {
             biofeedback_filtering: stat(0, Stat::BiofeedbackFiltering),
             wound_interval: stat(3, Stat::WoundInterval),
             wound_boxes_ignored: stat(0, Stat::WoundBoxesIgnored),
+            wound_boxes_shared: stat(0, Stat::WoundBoxesShared),
             no_wound_modifiers: stat(0, Stat::NoWoundModifiers) > 0,
             notoriety: stat(0, Stat::Notoriety),
             sustain_free: stat(0, Stat::SustainFree),
@@ -682,8 +683,10 @@ pub struct Derived {
     pub biofeedback_filtering: u8,
     /// Damage boxes per -1 wound modifier.
     pub wound_interval: u8,
-    /// Damage boxes not counted for wound modifiers.
+    /// Damage boxes not counted for wound modifiers, on each monitor.
     pub wound_boxes_ignored: u8,
+    /// More of them, on one monitor or split between the two.
+    pub wound_boxes_shared: u8,
     pub no_wound_modifiers: bool,
     pub notoriety: u8,
     /// Highest Force or level sustained once without the penalty; 0 = none.
@@ -713,7 +716,9 @@ impl<'a> SourceBonus<'a> {
             Effect::Modify { stat, by } => {
                 let kind = match stat {
                     Stat::InitiativeDice => BonusKind::InitiativeDice,
-                    Stat::ConditionMonitors | Stat::WoundBoxesIgnored => BonusKind::Boxes,
+                    Stat::ConditionMonitors | Stat::WoundBoxesIgnored | Stat::WoundBoxesShared => {
+                        BonusKind::Boxes
+                    }
                     _ => BonusKind::Value,
                 };
                 (BonusTo::stat(stat, source), by, None, kind)

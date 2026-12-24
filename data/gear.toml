@@ -2372,7 +2372,7 @@ id = "damage-compensators"
 category = "cultured-bioware"
 essence = { per-rating = 10 }
 ratings = [1, 12]
-effects = [{ modify = { stat = "wound-boxes-ignored", by = { per-level = 1 } } }]
+effects = [{ modify = { stat = "wound-boxes-shared", by = { per-level = 1 } } }]
 cost = { per-rating = 2000 }
 avail = { per-rating = 3 }
 legality = "forbidden"
