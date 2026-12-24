@@ -1,6 +1,6 @@
 use super::limbs::CUSTOMIZING_COST;
 use super::*;
-use crate::rules::{Accuracy, Fits, Gear, GearChoice, Legality, Mount, Weapon};
+use crate::rules::{Aim, Fits, Gear, GearChoice, Legality, Mount, Weapon};
 
 /// An item's availability; the number is 0 for goods sold freely.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -122,18 +122,39 @@ impl GearPick {
         on.filter(|mounts| !mounts.is_empty()).collect()
     }
 
-    /// The Accuracy of a way to attack with it, without and with the smartgun or laser sight
-    /// in use; `None` when it goes by the Physical limit or the launcher.
-    pub fn accuracy(&self, rules: &Rules, weapon: &Weapon) -> Option<[u8; 2]> {
-        let Some(Accuracy::Fixed(accuracy)) = weapon.accuracy else {
-            return None;
-        };
+    /// The best smartgun system or laser sight it has, built in or added.
+    pub(super) fn aim(&self, rules: &Rules, smartgun: bool) -> Option<(&GearPick, Aim)> {
+        let picks = std::iter::once(self).chain(&self.with);
+        let aims = picks.filter_map(|p| Some((p, p.gear(rules)?.aim?)));
+        // Of two alike the one with its WiFi on.
+        aims.filter(|(_, aim)| aim.smartgun == smartgun)
+            .max_by_key(|(p, aim)| (aim.accuracy, !p.offline))
+    }
+
+    /// The Recoil Compensation of it and its accessories without and with what has to be
+    /// deployed, like the weapon tables print it.
+    pub(super) fn recoil(&self, rules: &Rules, weapon: &Weapon) -> [u32; 2] {
+        let [mut plain, mut full] = weapon.recoil.map(u32::from);
+        // It stands on one support at a time: what is added replaces a built-in tripod.
         let built_in = self.gear(rules).map_or(&[][..], |g| &g.includes);
-        let added = self.with.iter().map(|p| &p.id);
-        let ids: Vec<_> = built_in.iter().chain(added).collect();
-        let on = rules.gear.iter().filter(|g| ids.contains(&&g.id));
-        let aim = on.map(|g| g.aim).max().unwrap_or(0);
-        Some([accuracy, accuracy + aim])
+        let supports = rules.gear.iter().filter(|g| g.mounts == [Mount::Under]);
+        let supports = supports.filter(|g| built_in.contains(&g.id));
+        let support = supports.map(|g| g.recoil_at(None)).max().unwrap_or(0);
+        for part in &self.with {
+            let Some(gear) = part.gear(rules) else {
+                continue;
+            };
+            let recoil = gear.recoil_at(part.rating);
+            full += match gear.mounts[..] {
+                [Mount::Under] => recoil.saturating_sub(support),
+                _ => recoil,
+            };
+            // A gas-vent system is always at work.
+            if gear.mounts == [Mount::Barrel] {
+                plain += recoil;
+            }
+        }
+        [plain, full]
     }
 
     /// The highest Armor Rating of it and the parts worn with it.

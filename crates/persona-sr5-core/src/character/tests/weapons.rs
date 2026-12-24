@@ -108,6 +108,154 @@ fn unarmed_dice_go_by_the_limb() {
     assert_eq!(dice, [7, 6]);
 }
 
+/// The dice, the Accuracy bonus without and with aim, and the Recoil Compensation.
+fn aimed(c: &Character) -> Vec<(i32, [i32; 2], [i32; 2])> {
+    let rules = rules();
+    assert_eq!(c.check(&rules), Vec::<String>::new());
+    let attacks = c.weapons(&rules).map(|(pick, gear, host)| {
+        let attack = c.attack(&rules, pick, host, &gear.weapons[0]);
+        let accuracy = [attack.accuracy, attack.accuracy + i32::from(attack.aim)];
+        let dice = attack.pool.unwrap().total();
+        (dice, accuracy, attack.recoil.unwrap_or_default())
+    });
+    attacks.collect()
+}
+
+#[test]
+fn a_smartlink_or_a_laser_sight_aims() {
+    let linked = |link: &str, gun: &str| {
+        let c = with(&format!("{link}{}{gun}", held("ares-predator-v", "")));
+        aimed(&c)[0]
+    };
+    let laser = "[[gear.with]]\nid = \"laser-sight\"\n";
+    let glasses = "[[gear]]\nid = \"glasses\"\nrating = 1\n\
+        [[gear.with]]\nid = \"smartlink\"\n";
+    let implant = "[[gear]]\nid = \"cyber-smartlink\"\n";
+    let off = "offline = true\n";
+    let both = &format!("{glasses}{implant}");
+    let rc = [3, 3];
+    assert_eq!(linked("", ""), (7, [0, 0], rc));
+    assert_eq!(linked(glasses, ""), (8, [0, 2], rc));
+    assert_eq!(linked(both, ""), (9, [0, 2], rc));
+    assert_eq!(linked(&format!("{both}{off}"), ""), (8, [0, 2], rc));
+    assert_eq!(linked(both, off), (7, [0, 2], rc));
+    // The laser only without the smartlink, never both.
+    assert_eq!(linked("", laser), (8, [0, 1], rc));
+    assert_eq!(linked("", &format!("{laser}{off}")), (7, [0, 1], rc));
+    assert_eq!(linked(both, laser), (9, [0, 2], rc));
+    // Glasses in a pocket.
+    let stowed = glasses.replace("rating = 1\n", "rating = 1\nstowed = true\n");
+    assert_eq!(linked(&stowed, ""), (7, [0, 0], rc));
+}
+
+#[test]
+fn a_whip_is_more_accurate_with_wifi() {
+    let whip = held("monofilament-whip", "");
+    let accuracy = |gear: &str| {
+        let c = with(gear);
+        let rules = rules();
+        let (pick, gear, host) = c.weapons(&rules).next().unwrap();
+        c.attack(&rules, pick, host, &gear.weapons[0]).accuracy
+    };
+    assert_eq!(accuracy(&whip), 2);
+    assert_eq!(accuracy(&format!("{whip}offline = true\n")), 0);
+}
+
+#[test]
+fn recoil_goes_by_the_arms_and_what_is_deployed() {
+    let ak = held("ak-97", "right");
+    let parts = "[[gear.with]]\nid = \"gas-vent-system\"\nrating = 3\n\
+        [[gear.with]]\nid = \"bipod\"\n";
+    let recoil = |gear: &str| aimed(&with(gear)).pop().unwrap().2;
+    // 1 + 5 / 3, rounded up.
+    assert_eq!(recoil(&ak), [3, 3]);
+    assert_eq!(recoil(&format!("{ak}{parts}")), [6, 8]);
+    assert_eq!(recoil(&held("ingram-smartgun-x", "")), [5, 6]);
+    // The built-in tripod or a bipod, not both.
+    let rpk = held("rpk-hmg", "");
+    assert_eq!(recoil(&rpk), [3, 9]);
+    assert_eq!(recoil(&format!("{rpk}{parts}")), [6, 12]);
+    let left = held("ak-97", "left");
+    assert_eq!(recoil(&format!("{LEFT_ARM}{left}")), [4, 4]);
+}
+
+#[test]
+fn a_specialization_counts_with_what_it_covers() {
+    let specialized = |skill: &str, name: &str, custom: bool, weapon: &str| {
+        let mut c = with(&held(weapon, ""));
+        let pick = c.skills.iter_mut().find(|s| s.id == skill).unwrap();
+        let names = match custom {
+            true => &mut pick.custom_specializations,
+            false => &mut pick.specializations,
+        };
+        names.push(name.into());
+        let rules = rules();
+        let (pick, gear, host) = c.weapons(&rules).next().unwrap();
+        let pool = c.attack(&rules, pick, host, &gear.weapons[0]).pool.unwrap();
+        // Listed for some of the attacks.
+        let listed = pool.bonuses.iter().any(|b| !b.in_total());
+        (pool.total(), listed)
+    };
+    let pistols = |name, weapon| specialized("pistols", name, false, weapon);
+    assert_eq!(pistols("semi-automatics", "ares-predator-v"), (9, false));
+    assert_eq!(
+        pistols("semi-automatics", "ruger-super-warhawk"),
+        (7, false)
+    );
+    assert_eq!(pistols("revolvers", "ruger-super-warhawk"), (9, false));
+    assert_eq!(
+        specialized("blades", "parrying", false, "sword"),
+        (7, false)
+    );
+    let own = specialized("pistols", "Ares pistols", true, "ares-predator-v");
+    assert_eq!(own, (7, true));
+}
+
+#[test]
+fn a_covering_specialization_competes_with_the_activesoft() {
+    let gear = "[[gear]]\nid = \"skilljack\"\nrating = 6\n\
+        [[gear]]\nid = \"skillwires\"\nrating = 6\n\
+        [[gear]]\nid = \"activesoft\"\nskill = \"pistols\"\nrating = RATED\n";
+    let dice = |rating: &str| {
+        let gear = gear.replace("RATED", rating) + &held("ares-predator-v", "");
+        let mut c = with(&gear);
+        c.skills[0].specializations.push("semi-automatics".into());
+        let rules = rules();
+        let (pick, gear, host) = c.weapons(&rules).next().unwrap();
+        let attack = c.attack(&rules, pick, host, &gear.weapons[0]);
+        let pool = attack.pool.unwrap();
+        (pool.total(), pool.skillsoft())
+    };
+    // Learned 3 + 2 against 4, 5 and 6.
+    assert_eq!(dice("4"), (9, None));
+    assert_eq!(dice("5"), (9, None));
+    assert_eq!(dice("6"), (10, Some(6)));
+}
+
+#[test]
+fn encumbrance_spares_a_cyberarm() {
+    let armor = "[[gear]]\nid = \"armor-jacket\"\n\
+        [[gear]]\nid = \"helmet\"\n[[gear]]\nid = \"ballistic-shield\"\n";
+    let hands = ["right", "left", "both"].map(|hand| held("ares-predator-v", hand));
+    let dice = |gear: &str| {
+        let mut c = with(&format!("{LEFT_ARM}{gear}{}", hands.concat()));
+        c.attributes.insert(Attribute::Strength, 2);
+        let rules = rules();
+        let lowered = c.attribute(&rules, Attribute::Agility);
+        let attacks = c
+            .weapons(&rules)
+            .filter(|(_, g, _)| g.id == "ares-predator-v");
+        let dice = attacks.map(|(pick, gear, host)| {
+            let attack = c.attack(&rules, pick, host, &gear.weapons[0]);
+            attack.pool.unwrap().total()
+        });
+        (lowered, dice.collect::<Vec<_>>())
+    };
+    assert_eq!(dice(""), (4, vec![7, 6, 8]));
+    // Armor +8 with Strength 2: Agility -3, in both hands only for the natural arm.
+    assert_eq!(dice(armor), (1, vec![4, 6, 6]));
+}
+
 #[test]
 fn what_a_launcher_fires_has_no_dice_of_its_own() {
     let (c, rules) = (with(&held("fragmentation-rocket", "")), rules());

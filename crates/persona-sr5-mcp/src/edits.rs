@@ -163,7 +163,8 @@ pub enum Edit {
         place: gear::Place,
         on: bool,
     },
-    /// Switches the WiFi of an item with `wifi-effects`, `wifi-with` or `skillsofts`; it is on when bought.
+    /// Switches the WiFi of an item with `wifi-effects`, `wifi-with`, `skillsofts`, `aim`,
+    /// `smartlink` or `wifi-accuracy`; it is on when bought.
     SwitchWifi {
         place: gear::Place,
         on: bool,

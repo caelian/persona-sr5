@@ -9,7 +9,7 @@
 # p.409 against contact only, but its text and GRW p.410 against inhalation too.
 # skilljack EN Essence Rating x 0.1, Rating x 20,000.
 # Weapons: gen_weapons.py.
-# Not here yet: autosofts (drones), what a smartlink and a gyromount do, the lifestyle costs of the suprathyroid gland and the symbiotes.
+# Not here yet: autosofts (drones), the lifestyle costs of the suprathyroid gland and the symbiotes.
 # muscle toner / augmentation: EN with nothing else that raises the attribute, DE not with muscle
 # replacement only. skillwires: DE erratum availability Rating x 3, both our books print x 4.
 # skillsofts: EN availability 8 / 4 / 2, as DE before its erratum.
@@ -475,7 +475,7 @@ for id, en, de, avail, legality, cost, extra in [
     ("low-light-vision", "Low-light vision", "Restlichtverstärkung", 4, None, 500, ["slots = 1"]),
     ("flare-compensation", "Flare compensation", "Blitzkompensation", 1, None, 250, ["slots = 1"]),
     ("image-link", "Image link", "Bildverbindung", 0, None, 25, ["slots = 1"]),
-    ("smartlink", "Smartlink", "Smartlink", 4, R, 2000, ["slots = 1", needs_wifi("smartlink")]),
+    ("smartlink", "Smartlink", "Smartlink", 4, R, 2000, ["slots = 1", "smartlink = 1", needs_wifi("smartlink")]),
     ("thermographic-vision", "Thermographic vision", "Infrarotsicht", 6, None, 500, ["slots = 1"]),
     ("vision-enhancement", "Vision enhancement", "Sichtverbesserung", per(2), None, per(500),
      [RATED_3, SLOTS, perceives("noticing-by-sight", BY_RATING)]),
@@ -605,7 +605,7 @@ for id, en, de, slots, avail, legality, cost, extra in [
     ("flare-compensation", "Flare compensation", "Blitzkompensation", 1, 4, None, 1000, []),
     ("low-light-vision", "Low-light vision", "Restlichtverstärkung", 2, 4, None, 1500, []),
     ("retinal-duplication", "Retinal duplication", "Retinaduplikat", 1, 16, F, per(20000), [RATED]),
-    ("smartlink", "Smartlink", "Smartlink", 3, 8, R, 4000, [needs_wifi("implanted-smartlink")]),
+    ("smartlink", "Smartlink", "Smartlink", 3, 8, R, 4000, ["smartlink = 2", needs_wifi("implanted-smartlink")]),
     ("thermographic-vision", "Thermographic vision", "Infrarotsicht", 2, 4, None, 1500, []),
     ("vision-enhancement", "Vision enhancement", "Sichtverbesserung", BY_SLOTS, per(3), None, per(4000),
      [RATED_3, perceives("noticing-by-sight", BY_RATING)]),

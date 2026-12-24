@@ -166,10 +166,6 @@ source = { book = "sr5-de", page = 431 }
 name = "Lampe: Dunkelheit zählt eine Stufe weniger"
 source = { book = "sr5-de", page = 430 }
 
-[detachable-tripod]
-name = "Abnehmbares Dreibein"
-source = { book = "sr5-de", page = 433 }
-
 [survival-tools]
 name = "GPS, Mini-Multitool, Mikrofeuerzeug, verborgenes Fach, leuchtende Klinge"
 source = { book = "sr5-de", page = 424 }
@@ -277,6 +273,10 @@ source = { book = "sr5-de", page = 436 }
 [knocks-down]
 name = "Körperliches Limit -2 gegen Niederschlag"
 source = { book = "sr5-de", page = 436 }
+
+[double-recoil]
+name = "Rückstoß über die Kompensation hinaus zählt doppelt"
+source = { book = "sr5-de", page = 433 }
 
 [tracer-aim]
 name = "Präzision +1 ab zwei Kugeln, nicht mit Smartgun; nur für vollautomatische Waffen"

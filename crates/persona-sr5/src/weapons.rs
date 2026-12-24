@@ -18,7 +18,7 @@ pub(super) struct AttackText<'a> {
 pub(super) fn weapon_texts<'a>(
     rules: &'a Rules,
     character: &'a Character,
-    pick: &GearPick,
+    pick: &'a GearPick,
     host: Option<&GearPick>,
 ) -> Vec<AttackText<'a>> {
     let Some(gear) = pick.gear(rules) else {
@@ -34,8 +34,14 @@ pub(super) fn weapon_texts<'a>(
     });
     let mut texts: Vec<_> = ways.collect();
     let mut helps = Vec::new();
-    if gear.aim > 0 {
-        helps.push(format!("Accuracy +{}", gear.aim));
+    // Built-in ones are in the weapon's own lines.
+    if let Some(aim) = gear.aim.filter(|_| gear.weapons.is_empty()) {
+        let link = if aim.smartgun {
+            " with a smartlink"
+        } else {
+            ""
+        };
+        helps.push(format!("Accuracy +{}{link}", aim.accuracy));
     }
     let recoil = gear.recoil_at(pick.rating);
     if recoil > 0 {
@@ -62,15 +68,16 @@ fn weapon_lines(
     attack: &AttackValues,
 ) -> Vec<String> {
     let mut parts = vec![display_name(rules, "skills", &weapon.skill)];
-    if let Some(Accuracy::Limit(_)) = weapon.accuracy {
-        let more = match attack.accuracy {
-            0 => String::new(),
-            n => format!(" {n:+}"),
-        };
-        parts.push(format!("Accuracy Physical limit{more}"));
-    } else if let Some(accuracy) = pick.accuracy(rules, weapon) {
-        let [plain, aimed] = accuracy.map(|n| plus(n, attack.accuracy));
-        parts.push(format!("Accuracy {}", bracketed(plain, aimed)));
+    match weapon.accuracy {
+        Some(Accuracy::Limit(_)) => {
+            let more = match attack.accuracy {
+                0 => String::new(),
+                n => format!(" {n:+}"),
+            };
+            parts.push(format!("Accuracy Physical limit{more}"));
+        }
+        Some(Accuracy::Fixed(own)) => parts.push(accuracy_text(own, attack)),
+        None => {}
     }
     let mut rest = Vec::new();
     match &weapon.damage {
@@ -94,8 +101,7 @@ fn weapon_lines(
         let modes: Vec<_> = weapon.modes.iter().map(|m| m.name()).collect();
         rest.push(modes.join("/"));
     }
-    let [plain, full] = weapon.recoil;
-    if full > 0 {
+    if let Some([plain, full]) = attack.recoil {
         rest.push(format!("RC {}", bracketed(plain, full)));
     }
     if !weapon.ammo.is_empty() {
@@ -107,6 +113,19 @@ fn weapon_lines(
     let usage = usage.map(|id| display_name(rules, "gear-features", id));
     let values = [parts, rest].into_iter().filter(|p| !p.is_empty());
     usage.chain(values.map(|p| p.join(" · "))).collect()
+}
+
+/// "Accuracy 5 (7)", "Accuracy 5 (6, 7 with a smartlink)".
+fn accuracy_text(own: u8, attack: &AttackValues) -> String {
+    let plain = plus(own, attack.accuracy);
+    let linked = attack.aim_smartlinked;
+    let linked = linked.map(|n| format!("{} with a smartlink", plain.saturating_add(n)));
+    let aimed = (attack.aim > 0).then(|| plain.saturating_add(attack.aim).to_string());
+    let more: Vec<_> = aimed.into_iter().chain(linked).collect();
+    match more.is_empty() {
+        true => format!("Accuracy {plain}"),
+        false => format!("Accuracy {plain} ({})", more.join(", ")),
+    }
 }
 
 fn plus(value: u8, bonus: i32) -> u8 {
@@ -138,7 +157,7 @@ pub(super) fn unarmed_texts<'a>(rules: &'a Rules, character: &'a Character) -> V
 }
 
 /// "5 (7)": the value with everything in use in brackets, as the books print it.
-pub(super) fn bracketed(plain: u8, full: u8) -> String {
+pub(super) fn bracketed(plain: i32, full: i32) -> String {
     if plain == full {
         plain.to_string()
     } else {
@@ -189,23 +208,35 @@ mod tests {
         let (rules, mut human) = rules_and_human();
         human.attributes = NATURAL.map(|a| (a, 4)).into();
         let pick = |id: &str| new_pick(rules.gear.iter().find(|g| g.id == id).unwrap());
+        // Lines without a smartlink, and with one after this.
+        let unlinked =
+            |id: &str| lines(weapon_texts(&rules, &human, &pick(id), None))[0][0].clone();
+        assert_eq!(
+            unlinked("ares-predator-v"),
+            "Pistols · Accuracy 5 (7 with a smartlink)"
+        );
+        assert_eq!(unlinked("steyr-tmp"), "Automatics · Accuracy 4 (5)");
+        human.gear.push(pick("cyber-smartlink"));
         let weapon_texts = |pick: &GearPick| lines(weapon_texts(&rules, &human, pick, None));
         let texts = |id: &str| weapon_texts(&pick(id));
         assert_eq!(
             texts("ares-predator-v"),
-            [["Pistols · Accuracy 5 (7)", "DV 8P · AP -1 · SA · 15 (c)"]]
+            [[
+                "Pistols · Accuracy 5 (7)",
+                "DV 8P · AP -1 · SA · RC 3 · 15 (c)"
+            ]]
         );
         assert_eq!(
             texts("ares-alpha"),
             [
                 vec![
                     "Automatics · Accuracy 5 (7)",
-                    "DV 11P · AP -2 · SA/BF/FA · RC 2 · 42 (c)"
+                    "DV 11P · AP -2 · SA/BF/FA · RC 5 · 42 (c)"
                 ],
                 vec![
                     "Grenade launcher",
                     "Heavy Weapons · Accuracy 4 (6)",
-                    "DV as loaded · SS · 6 (c)"
+                    "DV as loaded · SS · RC 3 · 6 (c)"
                 ]
             ]
         );
@@ -217,7 +248,7 @@ mod tests {
             texts("cyber-submachine-gun"),
             [[
                 "Automatics · Accuracy 4 (6)",
-                "DV 7P · SA/BF · RC 2 · 18 (m) or 32 (c)"
+                "DV 7P · SA/BF · RC 5 · 18 (m) or 32 (c)"
             ]]
         );
         assert_eq!(
@@ -228,7 +259,7 @@ mod tests {
             texts("ingram-valiant"),
             [[
                 "Heavy Weapons · Accuracy 5 (6)",
-                "DV 9P · AP -2 · BF/FA · RC 2 (3) · 50 (c) or 100 (belt)"
+                "DV 9P · AP -2 · BF/FA · RC 5 (6) · 50 (c) or 100 (belt)"
             ]]
         );
         assert_eq!(
@@ -243,7 +274,10 @@ mod tests {
             [["DV -2S(e) · AP -5 in place of the weapon's"]]
         );
         assert_eq!(texts("gel-rounds"), [["DV +0S · AP +1"]]);
-        assert_eq!(texts("smartgun-system-external"), [["Accuracy +2"]]);
+        assert_eq!(
+            texts("smartgun-system-external"),
+            [["Accuracy +2 with a smartlink"]]
+        );
         assert!(texts("regular-ammo").is_empty() && texts("goggles").is_empty());
         // Rating / 4, rounded up.
         let mut bow = pick("bow");
@@ -289,11 +323,18 @@ mod tests {
         assert_eq!(adept.check(&rules), Vec::<String>::new());
         let pick = |id: &str| new_pick(rules.gear.iter().find(|g| g.id == id).unwrap());
         let texts = |id: &str| {
-            let texts = weapon_texts(&rules, &adept, &pick(id), None);
+            let pick = pick(id);
+            let texts = weapon_texts(&rules, &adept, &pick, None);
             lines(texts).concat().join(" / ")
         };
-        assert!(texts("ares-predator-v").starts_with("Pistols · Accuracy 6 (8) / DV 8P"));
-        assert!(texts("ares-alpha").starts_with("Automatics · Accuracy 5 (7) / DV 11P"));
+        assert!(
+            texts("ares-predator-v")
+                .starts_with("Pistols · Accuracy 6 (8 with a smartlink) / DV 8P")
+        );
+        assert!(
+            texts("ares-alpha")
+                .starts_with("Automatics · Accuracy 5 (7 with a smartlink) / DV 11P")
+        );
         assert!(texts("katana").contains("Accuracy 7 / DV 8P"));
         // Its skill is Unarmed Combat, but it is a weapon with an AP of its own.
         assert!(texts("shock-gloves").contains("DV 9S(e) · AP -5"));

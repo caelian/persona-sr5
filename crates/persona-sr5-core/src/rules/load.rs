@@ -503,8 +503,14 @@ impl Rules {
             for effects in [&item.effects, &item.wifi_effects] {
                 effect_problems(effects, false, ratings, None, true, &index, &mut problems);
             }
-            for skill in item.weapons.iter().map(|w| &w.skill) {
-                require(&index, "skills", skill, &mut problems);
+            for weapon in &item.weapons {
+                require(&index, "skills", &weapon.skill, &mut problems);
+                specializations_exist(
+                    &index,
+                    &weapon.skill,
+                    &weapon.specializations,
+                    &mut problems,
+                );
             }
             let usages = item.weapons.iter().filter_map(|w| w.usage.as_ref());
             for id in item
@@ -928,6 +934,16 @@ fn require(index: &Index, category: &str, id: &str, problems: &mut Vec<String>) 
     }
 }
 
+/// Nothing for an unknown skill, which is a problem of its own.
+fn specializations_exist(index: &Index, skill: &str, ids: &[String], problems: &mut Vec<String>) {
+    let known = index.get(&("skills", skill));
+    for id in ids {
+        if known.is_some_and(|parts| !parts.contains(&id.as_str())) {
+            problems.push(format!("skill `{skill}` has no specialization `{id}`"));
+        }
+    }
+}
+
 /// `ratings` is the entry's highest rating, 0 when it has none.
 fn effect_problems(
     effects: &[Effect],
@@ -1118,12 +1134,7 @@ fn requirement_problems(requirement: &Requirement, index: &Index, problems: &mut
             if min.is_empty() {
                 problems.push(format!("skill `{id}` needs a `min`"));
             }
-            let known = index.get(&("skills", id.as_str()));
-            for s in specializations {
-                if known.is_some_and(|parts| !parts.contains(&s.as_str())) {
-                    problems.push(format!("skill `{id}` has no specialization `{s}`"));
-                }
-            }
+            specializations_exist(index, id, specializations, problems);
         }
         Requirement::KnowledgeRating { id, min } => {
             require(index, "knowledge-skills", id, problems);

@@ -3,6 +3,9 @@ use super::*;
 use crate::names::display_name;
 use crate::rules::{Accuracy, Gear, LimbExtent, LimbPlace, TwoHanded, Weapon};
 
+/// What everyone has (Core p.175, GRW p.177).
+const FREE_RECOIL: i32 = 1;
+
 const UNARMED_COMBAT: &str = "unarmed-combat";
 
 /// The condition a weapon meets or not by itself, whatever the situation.
@@ -32,8 +35,15 @@ impl Striking {
 pub struct AttackValues<'a> {
     /// `None` without the skill where it can't be defaulted, and for what a launcher fires.
     pub pool: Option<DicePool<'a>>,
-    /// Added to the weapon's own.
+    /// Added to the weapon's own, `aim` aside.
     pub accuracy: i32,
+    /// More with the smartgun system or laser sight in use.
+    pub aim: u8,
+    /// `aim` with the smartlink the character lacks.
+    pub aim_smartlinked: Option<u8>,
+    /// Recoil Compensation, Strength included, without and with everything deployed; `None`
+    /// for what isn't fired.
+    pub recoil: Option<[i32; 2]>,
     /// Added to the weapon's own, `strength` aside.
     pub damage: i32,
     /// Of the limbs used.
@@ -116,6 +126,7 @@ impl Character {
 
     /// The Strength or Agility used: that of the limb, or the average of both arms, rounded
     /// up (Core p.455, GRW p.461). The body moves what is left of a partly natural limb.
+    /// Encumbrance lowers only the body's (ruling, user 2026-12-24).
     fn limb_part(
         &self,
         rules: &Rules,
@@ -158,7 +169,7 @@ impl Character {
     pub fn attack<'a>(
         &'a self,
         rules: &'a Rules,
-        pick: &GearPick,
+        pick: &'a GearPick,
         host: Option<&GearPick>,
         weapon: &Weapon,
     ) -> AttackValues<'a> {
@@ -170,11 +181,67 @@ impl Character {
             (detail.trim().to_lowercase() == name.to_lowercase()).then_some(detail)
         });
         let striking = Some(self.striking(rules, pick, host));
-        let attack = self.attack_with(rules, &weapon.skill, detail, Some(weapon), striking);
-        AttackValues {
-            pool: attack.pool.filter(|_| weapon.accuracy.is_some()),
-            ..attack
+        let mut attack = self.attack_with(rules, &weapon.skill, detail, Some(weapon), striking);
+        attack.pool = attack.pool.filter(|_| weapon.accuracy.is_some());
+        let wifi = pick.gear(rules).filter(|_| self.wifi_on(rules, pick));
+        attack.accuracy += wifi.map_or(0, |g| i32::from(g.wifi_accuracy));
+        if weapon.modes.is_empty() {
+            return attack;
         }
+        // Strength / 3, rounded up (Core p.175, GRW p.177).
+        let own = FREE_RECOIL + (attack.strength + 2) / 3;
+        attack.recoil = Some(pick.recoil(rules, weapon).map(|n| own + n as i32));
+        self.aim(rules, pick, &mut attack);
+        attack
+    }
+
+    /// Adds what the smartgun system or laser sight on the weapon does. They never add up
+    /// (Core p.432, GRW p.434), so a smartlink leaves the laser without use.
+    fn aim<'a>(&'a self, rules: &'a Rules, weapon: &'a GearPick, attack: &mut AttackValues<'a>) {
+        let smartgun = weapon.aim(rules, true);
+        let link = smartgun.and_then(|_| self.smartlink(rules));
+        let (source, dice) = match (smartgun, link) {
+            (Some((system, aim)), Some((source, dice))) => {
+                attack.aim = aim.accuracy;
+                (source, if system.offline { 0 } else { dice })
+            }
+            _ => {
+                attack.aim_smartlinked = smartgun.map(|(_, aim)| aim.accuracy);
+                let Some((laser, aim)) = weapon.aim(rules, false) else {
+                    return;
+                };
+                attack.aim = aim.accuracy;
+                let source = Source::Gear {
+                    pick: laser,
+                    host: (!std::ptr::eq(laser, weapon)).then_some(weapon),
+                    device: true,
+                };
+                (source, if laser.offline { 0 } else { aim.wifi_dice })
+            }
+        };
+        if let Some(pool) = attack.pool.as_mut().filter(|_| dice > 0) {
+            pool.bonuses.push(Bonus {
+                kind: BonusKind::Dice,
+                scope: Scope::All,
+                when: None,
+                by: dice.into(),
+                source,
+            });
+        }
+    }
+
+    /// The best one worn or implanted, and the dice it gives.
+    fn smartlink<'a>(&'a self, rules: &'a Rules) -> Option<(Source<'a>, u8)> {
+        let links = self
+            .worn_gear(rules)
+            .into_iter()
+            .filter_map(|(pick, host)| {
+                let dice = pick.gear(rules)?.smartlink;
+                let device = true;
+                let source = Source::Gear { pick, host, device };
+                (dice > 0).then_some((source, if pick.offline { 0 } else { dice }))
+            });
+        links.max_by_key(|(_, dice)| *dice)
     }
 
     /// Without `striking` with the whole body.
@@ -191,13 +258,18 @@ impl Character {
             None => self.part(rules, attribute),
         };
         let (_, strength) = part(Attribute::Strength);
-        let Some(mut pool) = self.dice_pool(rules, skill, detail) else {
-            return AttackValues {
-                pool: None,
-                accuracy: 0,
-                damage: 0,
-                strength,
-            };
+        let mut attack = AttackValues {
+            pool: None,
+            accuracy: 0,
+            aim: 0,
+            aim_smartlinked: None,
+            recoil: None,
+            damage: 0,
+            strength,
+        };
+        let special = weapon.map_or(&[][..], |w| &w.specializations);
+        let Some(mut pool) = self.attack_pool(rules, skill, detail, special) else {
+            return attack;
         };
         for base in &mut pool.base {
             if base.0 == BasePart::Attribute(Attribute::Agility) {
@@ -219,12 +291,10 @@ impl Character {
             });
             counted.map(|b| b.by).sum()
         };
-        AttackValues {
-            accuracy: sum(BonusKind::Limit),
-            damage: sum(BonusKind::Damage),
-            strength,
-            pool: Some(pool),
-        }
+        attack.accuracy = sum(BonusKind::Limit);
+        attack.damage = sum(BonusKind::Damage);
+        attack.pool = Some(pool);
+        attack
     }
 
     /// With the natural body (STR)S, then with each cyberarm and cyberleg (STR)P (Core p.168,

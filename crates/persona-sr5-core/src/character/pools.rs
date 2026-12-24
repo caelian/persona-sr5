@@ -148,6 +148,20 @@ impl Character {
         self.skill_pool(rules, s, detail, s.attribute, None)
     }
 
+    /// The skill's dice in an attack that these of its specializations always cover; `None`
+    /// like `dice_pool`.
+    pub(super) fn attack_pool<'a>(
+        &'a self,
+        rules: &'a Rules,
+        skill: &str,
+        detail: Option<&str>,
+        specializations: &[String],
+    ) -> Option<DicePool<'a>> {
+        let s = rules.skills.iter().find(|s| s.id == skill)?;
+        let attack = Against::Attack(specializations);
+        self.skill_pool(rules, s, detail, s.attribute, Some(attack))
+    }
+
     /// The skill's test against spirits of the type, e.g. Binding (Core p.300,
     /// GRW p.300); `None` like `dice_pool`.
     pub fn spirit_pool<'a>(
@@ -260,17 +274,12 @@ impl Character {
         let mut learned = learned.map(|base| self.pool(rules, base, scope));
         let mut picks = self.skills.iter();
         let pick = picks.find(|p| p.id == s.id && p.detail.as_deref() == detail && p.rating > 0);
-        let special = pick.into_iter().flat_map(|p| {
-            let names = p.specializations.iter().chain(&p.custom_specializations);
-            names.map(String::as_str)
-        });
+        let special = pick.map_or_else(Vec::new, |p| specialized(p, against));
         let source = Source::entry("skills", &s.id);
-        let specialized =
-            |name, by, learned_instead| Bonus::specialized(name, by, learned_instead, source);
         if let Some(pool) = &mut learned {
-            let dice = special
-                .clone()
-                .map(|name| specialized(name, SPECIALIZATION_DICE, false));
+            let dice = special.iter();
+            let dice =
+                dice.map(|(name, of)| Bonus::specialized(name, SPECIALIZATION_DICE, *of, source));
             pool.bonuses.extend(dice);
         }
         let Some((soft, wires)) = self.activesoft(rules, &s.id, detail) else {
@@ -291,7 +300,10 @@ impl Character {
             }
             let ahead = ahead + SPECIALIZATION_DICE;
             if ahead >= 0 {
-                let dice = special.map(|name| specialized(name, ahead, true));
+                let instead = Specialized::LearnedInstead;
+                // One that covers all of it is in the learned dice already.
+                let dice = special.iter().filter(|(_, c)| *c == Specialized::SomeTests);
+                let dice = dice.map(|(name, _)| Bonus::specialized(name, ahead, instead, source));
                 chipped.bonuses.extend(dice);
             }
         }
@@ -322,8 +334,9 @@ impl Character {
         let mut pool = self.knowledge_dice(rules, &pick.name, pick.kind, rating);
         let source = Source::entry("knowledge-skills", &pick.name);
         let special = pick.specializations.iter();
+        let some = Specialized::SomeTests;
         let special =
-            special.map(|name| Bonus::specialized(name, SPECIALIZATION_DICE, false, source));
+            special.map(|name| Bonus::specialized(name, SPECIALIZATION_DICE, some, source));
         pool.bonuses.extend(special);
         Some(pool)
     }
@@ -699,6 +712,33 @@ pub struct Derived {
 /// On tests the specialization covers (Core p.129, GRW p.129).
 pub const SPECIALIZATION_DICE: i32 = 2;
 
+/// Those that cover some attacks with any weapon of the skill, the rest of what a weapon doesn't
+/// name never covers one with it.
+const AT_TIMES: [&str; 4] = [
+    "extended-range-shots",
+    "long-range-shots",
+    "non-standard-ammunition",
+    "subduing-combat",
+];
+
+/// The specializations that can matter `against` it, one at most covering all of it.
+fn specialized<'a>(pick: &'a SkillPick, against: Option<Against>) -> Vec<(&'a str, Specialized)> {
+    let listed = pick.specializations.iter().map(String::as_str);
+    let custom = pick.custom_specializations.iter().map(String::as_str);
+    let some = |name| (name, Specialized::SomeTests);
+    let Some(Against::Attack(fitting)) = against else {
+        return listed.chain(custom).map(some).collect();
+    };
+    let mut fits = listed
+        .clone()
+        .filter(|name| fitting.iter().any(|f| f == name));
+    if let Some(name) = fits.next() {
+        return vec![(name, Specialized::Always)];
+    }
+    let at_times = listed.filter(|name| AT_TIMES.contains(name));
+    at_times.chain(custom).map(some).collect()
+}
+
 /// The most all sources together add to an attribute (GRW p.78).
 const AUGMENTED_MAX: i32 = 4;
 
@@ -935,13 +975,10 @@ pub struct Bonus<'a> {
 }
 
 impl<'a> Bonus<'a> {
-    fn specialized(name: &'a str, by: i32, learned_instead: bool, source: Source<'a>) -> Self {
+    fn specialized(name: &'a str, by: i32, covers: Specialized, source: Source<'a>) -> Self {
         Bonus {
             kind: BonusKind::Dice,
-            scope: Scope::Specialization {
-                name,
-                learned_instead,
-            },
+            scope: Scope::Specialization { name, covers },
             when: None,
             by,
             source,
@@ -950,7 +987,11 @@ impl<'a> Bonus<'a> {
 
     /// Whether a pool's total has it.
     pub fn in_total(&self) -> bool {
-        (self.kind, self.scope, self.when) == (BonusKind::Dice, Scope::All, None)
+        let always = match self.scope {
+            Scope::Specialization { covers, .. } => covers == Specialized::Always,
+            scope => scope == Scope::All,
+        };
+        self.kind == BonusKind::Dice && always && self.when.is_none()
     }
 
     /// Joins what the same source already adds. Of the same protection only the highest
@@ -1008,9 +1049,17 @@ pub enum Scope<'a> {
     /// What the specialization covers.
     Specialization {
         name: &'a str,
-        /// The learned skill is used there instead of the skillsoft, with Edge.
-        learned_instead: bool,
+        covers: Specialized,
     },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Specialized {
+    SomeTests,
+    /// The attack the dice are for.
+    Always,
+    /// Some tests, with the learned skill instead of the skillsoft and so with Edge.
+    LearnedInstead,
 }
 
 impl Scope<'_> {
@@ -1038,6 +1087,8 @@ enum Against<'a> {
     Action(&'a str),
     Spirit(&'a str),
     Spell(SpellCategory),
+    /// With a weapon that these specializations of the skill cover.
+    Attack(&'a [String]),
 }
 
 pub(super) static NO_PARTS: BTreeMap<String, String> = BTreeMap::new();

@@ -460,6 +460,9 @@ fn values(rules: &Rules, c: &Character) -> Value {
                 "dice": attack.pool.as_ref().map(|pool| pool.total()),
                 "strength": attack.strength,
                 "accuracy-bonus": attack.accuracy,
+                "accuracy-aimed-bonus": attack.accuracy + i32::from(attack.aim),
+                "recoil-compensation": attack.recoil.map(|[plain, _]| plain),
+                "recoil-compensation-deployed": attack.recoil.map(|[_, full]| full),
                 "damage-bonus": attack.damage,
             })
         })

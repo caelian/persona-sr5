@@ -23,7 +23,6 @@ FEATURES = [
     ("fixed-stock", ("Rigid stock", 428), ("Feste Schulterstütze", 431)),
     ("flashlight", ("Flashlight: darkness counts one step less", 427),
      ("Lampe: Dunkelheit zählt eine Stufe weniger", 430)),
-    ("detachable-tripod", ("Detachable tripod", 430), ("Abnehmbares Dreibein", 433)),
     ("survival-tools", ("GPS, mini-multitool, micro-lighter, hidden compartment, glowing blade", 422),
      ("GPS, Mini-Multitool, Mikrofeuerzeug, verborgenes Fach, leuchtende Klinge", 424)),
     ("flechettes-only", ("Fires flechettes only, counted in already", 425),
@@ -65,6 +64,8 @@ FEATURES = [
     ("rounds-dose", ("Each holds a dose, sold separately", 433), ("Jeweils eine Dosis, separat verkauft", 436)),
     ("misfires", ("Destroys the weapon on a critical glitch", 433), ("Zerstört bei einem Kritischen Patzer die Waffe", 436)),
     ("knocks-down", ("Physical limit -2 against knockdown", 433), ("Körperliches Limit -2 gegen Niederschlag", 436)),
+    ("double-recoil", ("Recoil beyond the compensation counts double", 430),
+     ("Rückstoß über die Kompensation hinaus zählt doppelt", 433)),
     ("tracer-aim", ("Accuracy +1 with more than one bullet, not with a smartgun; full-auto weapons only", 434),
      ("Präzision +1 ab zwei Kugeln, nicht mit Smartgun; nur für vollautomatische Waffen", 437)),
 ]
@@ -121,11 +122,13 @@ def damage(code):
         fields.append(f"special = {q(SPECIAL[special])}")
     return f"damage = {{ {', '.join(fields)} }}"
 
-def attack(skill, accuracy=None, dv=None, ap=0, reach=0, modes=None, rc=(0, 0), ammo=None, usage=None, more=()):
+def attack(skill, accuracy=None, dv=None, ap=0, reach=0, modes=None, rc=(0, 0), ammo=None, usage=None, special=(), more=()):
     fields = []
     if usage:
         fields.append(f"usage = {q(usage)}")
     fields.append(f"skill = {q(skill)}")
+    if special:
+        fields.append(listing("specializations", special))
     if accuracy:
         fields.append(f"accuracy = {q(accuracy) if isinstance(accuracy, str) else accuracy}")
     if dv:
@@ -155,6 +158,26 @@ SHIELDS = {
 # The books call only the combat axe and the katana two-handed; for the others both hands are a
 # default the player can change (ruling, user 2026-12-24).
 ALWAYS_BOTH, USUALLY_BOTH = 'two-handed = "always"', 'two-handed = "usually"'
+# The specializations that cover them (Core p.130-132 / GRW p.130-132); no listed one names a pole arm,
+# a plain club, knucks, shock gloves or snap-blades.
+MELEE_SPECIAL = {"combat-axe": ["axes"], "combat-knife": ["knives"], "knife": ["knives"], "survival-knife": ["knives"],
+                 "katana": ["swords"], "sword": ["swords"], "extendable-baton": ["batons"], "stun-baton": ["batons"],
+                 "sap": ["saps"], "staff": ["staves"], "telescoping-staff": ["staves"]}
+# By class; the other pistols are revolvers or semi-automatics. Where the books don't say (ruling,
+# user 2026-12-24): hold-outs only holdouts, dart pistol and Super Squirt semi-automatics, throwing
+# knives and shuriken both blades and aerodynamic, grenades non-aerodynamic, the dart rifle none.
+CLASS_SPECIAL = {"tasers": "tasers", "hold-outs": "holdouts", "machine-pistols": "machine-pistols",
+                 "submachine-guns": "submachine-guns", "assault-rifles": "assault-rifles",
+                 "sniper-rifles": "sniper-rifles", "shotguns": "shotguns", "machine-guns": "machine-guns"}
+SPECIAL_OF = {"ares-antioch-2": "grenade-launchers", "armtech-mgl-12": "grenade-launchers",
+              "aztechnology-striker": "rocket-launchers", "onotari-interceptor": "guided-missiles",
+              "krime-cannon": "assault-cannons", "panther-xxl": "assault-cannons"}
+
+def firearm_special(id, category, skill, ammo):
+    pistol = "revolvers" if "cy" in (ammo or "") else "semi-automatics"
+    name = SPECIAL_OF.get(id) or CLASS_SPECIAL.get(category) or (pistol if skill == "pistols" else None)
+    return [name] if name else []
+
 MELEE_HANDS = {"combat-axe": [ALWAYS_BOTH], "katana": [ALWAYS_BOTH], "pole-arm": [USUALLY_BOTH],
                "staff": [USUALLY_BOTH], "telescoping-staff": [USUALLY_BOTH]}
 
@@ -225,7 +248,7 @@ FIREARMS = [
     ("special-weapons", "Parashield Dart Rifle", "Parashield Pfeilgewehr", 6, None, 0, "SA", (0, 0), "6m", 6, R, 1200, [SCOPE], [], ["dart-report"]),
     ("machine-guns", "Ingram Valiant", None, 5, "9P", -2, "BF/FA", (2, 3), "50c/100belt", 12, F, 5800, [LASER, VENT, PAD], ["fixed-stock"], []),
     ("machine-guns", "Stoner-Ares M202", None, 5, "10P", -3, "FA", (0, 0), "50c/100belt", 12, F, 7000, [], [], []),
-    ("machine-guns", "RPK HMG", "RPK SMG", 5, "12P", -4, "FA", (0, 6), "50c/100belt", 16, F, 16300, [], ["detachable-tripod"], []),
+    ("machine-guns", "RPK HMG", "RPK SMG", 5, "12P", -4, "FA", (0, 6), "50c/100belt", 16, F, 16300, ["tripod"], [], []),
     ("cannons-and-launchers", "Ares Antioch-2", None, 4, None, 0, "SS", (0, 0), "8m", 8, F, 3200, [SMART], [], ["detonation"]),
     ("cannons-and-launchers", "ArmTech MGL-12", None, 4, None, 0, "SA", (0, 0), "12c", 10, F, 5000, [], [], ["detonation"]),
     ("cannons-and-launchers", "Aztechnology Striker", None, 5, None, 0, "SS", (0, 0), "1ml", 10, F, 1200, [], [], ["detonation"]),
@@ -240,11 +263,17 @@ MOUNTS = {"parashield-dart-pistol": ("top",), "remington-950": TOP_BARREL}
 TAKE_AIRBURST = {"ares-alpha", "ares-antioch-2", "armtech-mgl-12", "aztechnology-striker", "onotari-interceptor"}
 OTHER_WAYS = {
     # Clubs, as for the stun baton: ruling, user 2026-12-24; the books name no skill.
-    "defiance-ex-shocker": attack("clubs", 3, "8S(e)", -5, usage="melee-contacts"),
-    "taurus-omni-6": attack("pistols", 5, "7P", -1, modes="SS", ammo="6cy", usage="heavy-pistol-ammo"),
-    "ares-alpha": attack("heavy-weapons", 4, modes="SS", ammo="6c", usage="grenade-launcher"),
-    "defiance-t-250": attack("longarms", 4, "9P", -1, modes="SS/SA", ammo="5m", usage="short-barreled"),
+    "defiance-ex-shocker": attack("clubs", 3, "8S(e)", -5, usage="melee-contacts", special=["batons"]),
+    "taurus-omni-6": attack("pistols", 5, "7P", -1, modes="SS", ammo="6cy", usage="heavy-pistol-ammo",
+                            special=["revolvers"]),
+    "ares-alpha": attack("heavy-weapons", 4, modes="SS", ammo="6c", usage="grenade-launcher",
+                         special=["grenade-launchers"]),
+    "defiance-t-250": attack("longarms", 4, "9P", -1, modes="SS/SA", ammo="5m", usage="short-barreled",
+                             special=["shotguns"]),
 }
+# What aims it; built-in ones are the weapon's own.
+AIM = {SMART: "aim = { accuracy = 2, smartgun = true }", LASER: "aim = { accuracy = 1, wifi-dice = 1 }"}
+AIM_WIFI = {SMART: "smartgun", LASER: "laser"}
 # What the built-in camera of a scope or smartgun system takes.
 CAMERA = {SCOPE: (3, ["vision", "sensor"]), SMART: (1, ["vision"])}
 BULLETS = ["hold-outs", "light-pistols", "heavy-pistols", "machine-pistols", "submachine-guns", "assault-rifles",
@@ -279,14 +308,15 @@ def add(g, feature, needs_wifi):
          ["ten-charges"], ["recharging"]),
     ]:
         g(id, (en, 423), (de, 425), category, cost, avail, legality,
-          extra=[attacks(attack(skill, accuracy, dv, ap, reach))] + MELEE_HANDS.get(id, [])
+          extra=[attacks(attack(skill, accuracy, dv, ap, reach, special=MELEE_SPECIAL.get(id, ())))] + MELEE_HANDS.get(id, [])
+          + (["wifi-accuracy = 2"] if "safe-whip" in wifi else [])
           + ([feature(*built_in)] if built_in else []) + ([needs_wifi(*wifi)] if wifi else []))
 
     # Up to Rating 10; what an arrow does depends on the bow.
     TO_10 = "ratings = [1, 10]"
     DOSE = feature("rounds-dose")
     g("bow", ("Bow", 424), ("Bogen", 426), "bows", per(100), per(1),
-      extra=[TO_10, attacks(attack("archery", 6, "R+2P", more=["ap-per-ratings = 4"])), USUALLY_BOTH])
+      extra=[TO_10, attacks(attack("archery", 6, "R+2P", special=["bow"], more=["ap-per-ratings = 4"])), USUALLY_BOTH])
     g("arrow", ("Arrow", 424), ("Pfeil", 426), "bows", per(2), per(1), extra=[TO_10])
     g("injection-arrow", ("Injection arrow", 424), ("Injektionspfeil", 426), "bows", per(20),
       "{ base = 2, per-rating = 1 }", R, extra=[TO_10, DOSE])
@@ -296,12 +326,12 @@ def add(g, feature, needs_wifi):
         ("Heavy", "Schwere", 5, "10P", -3, 8, R, 1000),
     ]:
         g(slug(en) + "-crossbow", (f"{en} crossbow", 424), (f"{de} Armbrust", 426), "crossbows", cost, avail, legality,
-          extra=[attacks(attack("archery", accuracy, dv, ap, ammo="4m")), USUALLY_BOTH])
+          extra=[attacks(attack("archery", accuracy, dv, ap, ammo="4m", special=["crossbow"])), USUALLY_BOTH])
     g("bolt", ("Bolt", 424), ("Bolzen", 426), "crossbows", 5, 2)
     g("injection-bolt", ("Injection bolt", 424), ("Injektionsbolzen", 426), "crossbows", 50, 8, R, extra=[DOSE])
     for id, en, de in [("shuriken", "Shuriken", "Shuriken"), ("throwing-knife", "Throwing knife", "Wurfmesser")]:
         g(id, (en, 424), (de, 426), "throwing-weapons", 25, 4, R,
-          extra=[attacks(attack("throwing-weapons", "physical", "STR+1P", -1)), needs_wifi("throwing")])
+          extra=[attacks(attack("throwing-weapons", "physical", "STR+1P", -1, special=["blades", "aerodynamic"])), needs_wifi("throwing")])
 
     for category, en, de, accuracy, dv, ap, modes, rc, ammo, avail, legality, cost, includes, built_in, wifi in FIREARMS:
         id = slug(en)
@@ -324,7 +354,9 @@ def add(g, feature, needs_wifi):
         elif "c" in (ammo or ""):
             takes.append("clip")
         camera = [CAMERA[i] for i in includes if i in CAMERA]
-        extra = [attacks(attack(SKILLS.get(id, skill), accuracy, dv, ap, modes=modes, rc=rc, ammo=ammo),
+        skill = SKILLS.get(id, skill)
+        extra = [attacks(attack(skill, accuracy, dv, ap, modes=modes, rc=rc, ammo=ammo,
+                                special=firearm_special(id, category, skill, ammo)),
                          *([OTHER_WAYS[id]] if id in OTHER_WAYS else []))]
         if category in ("assault-rifles", "sniper-rifles", "shotguns", *HEAVY) or id == "parashield-dart-rifle":
             extra.append(USUALLY_BOTH)
@@ -339,9 +371,12 @@ def add(g, feature, needs_wifi):
         if includes:
             # What a scope brings along is not bought for it again.
             extra.append(listing("includes", includes + ["vision-magnification"] * (SCOPE in includes)))
+        aimed = [i for i in includes if i in AIM]
+        extra += [AIM[i] for i in aimed]
+        built_in = built_in + ["double-recoil"] * (category in HEAVY)
         if built_in:
             extra.append(feature(*built_in))
-        extra.append(needs_wifi("firearm", *wifi))
+        extra.append(needs_wifi("firearm", *wifi, *[AIM_WIFI[i] for i in aimed]))
         g(id, (en, page), (de or en, de_page), category, cost, avail, legality, extra=extra)
 
     # (id, en, de, kind, mounts, avail, legality, cost, extra).
@@ -357,7 +392,7 @@ def add(g, feature, needs_wifi):
         ("gyro-mount", "Gyro mount", "Gyrostabilisator", fits("gyro-mount"), ("under",), 7, None, 1400,
          ["recoil = 6", feature("steadies-movement"), needs_wifi("quick-release")]),
         ("hidden-arm-slide", "Hidden arm slide", "Springarm", None, (), 4, R, 350, [feature("arm-slide"), needs_wifi("quick-draw")]),
-        (LASER, "Laser sight", "Lasermarkierer", any_weapon, TOP_UNDER, 2, None, 125, ["aim = 1", needs_wifi("laser")]),
+        (LASER, "Laser sight", "Lasermarkierer", any_weapon, TOP_UNDER, 2, None, 125, [AIM[LASER], needs_wifi("laser")]),
         ("weapon-periscope", "Periscope", "Periskop", any_weapon, ("top",), 3, None, 70,
          [feature("around-corners"), needs_wifi("around-corners")]),
         ("quick-draw-holster", "Quick-draw holster", "Schnellziehholster", None, (), 4, None, 175, [feature("easier-quick-draw")]),
@@ -367,9 +402,9 @@ def add(g, feature, needs_wifi):
          ["recoil = 5", feature("robotic-tripod"), needs_wifi("remote-fire")]),
         # Also in hold-outs and tasers (ruling, user 2026-12-24).
         (SMART, "Smartgun system, internal", "Smartgunsystem, intern", fits("smartgun"), (), 2, R, 0,
-         ["host-priced = true", "adds-avail = true", "aim = 2", "capacity = 1", 'takes = ["vision"]', needs_wifi("smartgun")]),
+         ["host-priced = true", "adds-avail = true", AIM[SMART], "capacity = 1", 'takes = ["vision"]', needs_wifi("smartgun")]),
         ("smartgun-system-external", "Smartgun system, external", "Smartgunsystem, extern", any_weapon, TOP_UNDER, 4, R, 200,
-         ["aim = 2", "capacity = 1", 'takes = ["vision"]', needs_wifi("smartgun")]),
+         [AIM[SMART], "capacity = 1", 'takes = ["vision"]', needs_wifi("smartgun")]),
         ("spare-clip", "Spare clip", "Ersatzladestreifen", fits("clip"), (), 4, None, 5, []),
         ("speed-loader", "Speed loader", "Schnelllader", fits("speed-loader"), (), 2, None, 25, [feature("fast-reload")]),
         ("tripod", "Tripod", "Dreibein", any_weapon, ("under",), 4, None, 500, ["recoil = 6", needs_wifi("tripod")]),
@@ -416,7 +451,7 @@ def add(g, feature, needs_wifi):
         ("thermal-smoke-grenade", "Thermal smoke grenade", "IR-Rauchgranate", None, 0, RADIUS, 6, R, 60, ["thermal-smoke-screen"]),
     ]:
         g(id, (en, 435), (de, 438), "grenades", cost, avail, legality,
-          extra=[attacks(attack("throwing-weapons", "physical", dv, ap, more=blast))]
+          extra=[attacks(attack("throwing-weapons", "physical", dv, ap, special=["non-aerodynamic"], more=blast))]
           + ([feature(*does)] if does else []) + [needs_wifi("detonation")])
     g("flash-pak", ("Flash-pak", 435), ("Flash-Pack", 438), "grenades", 125, 4,
       extra=[feature("ten-charges", "strobe"), needs_wifi("recharging", "spares-friends")])
@@ -446,6 +481,7 @@ def add_implants(g, implant, modification, feature, needs_wifi):
     """Cyberguns, what goes into them, and cyber melee weapons, for the body or a cyberlimb;
     `implant` and `modification` of gen_gear.py."""
     PAGE, IN = (458, 463), "implant-weapons"
+    CYBER_SPECIAL = {"hold-out": "holdouts", "light-pistol": "semi-automatics", "heavy-pistol": "semi-automatics"}
     ACCESSORY, SILENCER = "cybergun-accessory", "cyber-silencer"
     # All have a smartgun system, so the table's second Accuracy is computed. Its camera takes
     # nothing, as no other accessories go in (ruling, user 2026-12-24). The skill is that of the usual weapon.
@@ -461,15 +497,19 @@ def add_implants(g, implant, modification, feature, needs_wifi):
     ]:
         # No usual shotgun or launcher takes a silencer either (Core p.432 / GRW p.435, mounts;
         # ruling, user 2026-12-24).
+        special = CYBER_SPECIAL.get(id, id + "s")
+        special = [special] + ["cyber-implant"] * (skill == "automatics")
+        does = ["double-recoil"] * (skill == "heavy-weapons")
         takes = [ACCESSORY] + ([SILENCER] if id not in ("shotgun", "grenade-launcher") else [])
         implant("cyber-" + id, en, "Cybergun, " + de, PAGE, IN, essence, cost, avail, legality,
-                [attacks(attack(skill, accuracy, dv, ap, modes=modes, rc=(rc, rc), ammo=ammo)), listing("includes", [SMART]),
-                 listing("takes", takes), needs_wifi("firearm"), *modification("cybergun", slots)])
+                [attacks(attack(skill, accuracy, dv, ap, modes=modes, rc=(rc, rc), ammo=ammo, special=special)),
+                 listing("includes", [SMART]), AIM[SMART], listing("takes", takes), *([feature(*does)] if does else []),
+                 needs_wifi("firearm", "smartgun"), *modification("cybergun", slots)])
     # In a cyberlimb they use its Capacity, otherwise the port costs Essence.
     implant("external-clip-port", "External clip port", "Externer Munitionsport", (458, 464), IN, 10, 1000,
             extra=["slots = 1", fits(ACCESSORY), 'takes = ["clip"]'])
     g("cyber-laser-sight", ("Laser sight", 458), ("Lasermarkierer", 464), IN, 1000,
-      extra=["aim = 1", "slots = 1", fits(ACCESSORY), needs_wifi("laser")])
+      extra=[AIM[LASER], "slots = 1", fits(ACCESSORY), needs_wifi("laser")])
     g("cyber-silencer", ("Silencer/suppressor", 458), ("Schalldämpfer", 464), IN, 1000,
       extra=["slots = 2", fits(SILENCER), feature("quieter")])
 
@@ -480,4 +520,4 @@ def add_implants(g, implant, modification, feature, needs_wifi):
         ("shock-hand", "Shock hand", "Schockhand", "9S(e)", -5, 25, 4, 8, R, 5000, [feature("ten-charges")]),
     ]:
         implant(id, en, de, (458, 464), IN, essence, cost, avail, legality,
-                [attacks(attack("unarmed-combat", "physical", dv, ap)), *extra, *modification("cyberarm", slots)])
+                [attacks(attack("unarmed-combat", "physical", dv, ap, special=["cyber-implants"])), *extra, *modification("cyberarm", slots)])

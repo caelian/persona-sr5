@@ -150,9 +150,9 @@ fn activesofts_replace_skills_with_skillwires() {
         c.skills[0].specializations = vec!["semi-automatics".into()];
         let pool = skill_dice(&c, &rules, "pistols");
         let special = pool.bonuses.iter().find_map(|b| match b.scope {
-            Scope::Specialization {
-                learned_instead, ..
-            } => Some((learned_instead, b.by)),
+            Scope::Specialization { covers, .. } => {
+                Some((covers == Specialized::LearnedInstead, b.by))
+            }
             _ => None,
         });
         assert_eq!(special, instead, "{learned}");

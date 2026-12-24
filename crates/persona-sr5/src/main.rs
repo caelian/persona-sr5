@@ -35,8 +35,8 @@ use persona_sr5_core::character::{
     Formula, GearPick, Grip, Initiative, KNOWLEDGE_POINTS, KnowledgeKind, KnowledgePick, LETTERS,
     Level, MENTOR_SPIRIT, MYSTIC_ADEPT, Magic, MentorSide, NATURAL, PowerPick, Priorities,
     Priority, Profile, QualityPick, RitualPick, RuleChoices, SPECIALIZATION_DICE, Scope, Side,
-    SkillKey, SkillPick, Source, SourceBonus, Value, is_mastery, is_way, mentor_offers_skill,
-    power_allows_skill, power_cost,
+    SkillKey, SkillPick, Source, SourceBonus, Specialized, Value, is_mastery, is_way,
+    mentor_offers_skill, power_allows_skill, power_cost,
 };
 use persona_sr5_core::edit::*;
 use persona_sr5_core::files::replace_file;

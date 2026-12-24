@@ -127,9 +127,6 @@ id = "fixed-stock"
 id = "flashlight"
 
 [[gear-feature]]
-id = "detachable-tripod"
-
-[[gear-feature]]
 id = "survival-tools"
 
 [[gear-feature]]
@@ -209,6 +206,9 @@ id = "misfires"
 
 [[gear-feature]]
 id = "knocks-down"
+
+[[gear-feature]]
+id = "double-recoil"
 
 [[gear-feature]]
 id = "tracer-aim"

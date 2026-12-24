@@ -220,7 +220,11 @@ fn attribute_values(rules: &Rules, character: &Character, cx: &mut Context<Perso
             .w(relative(0.25))
             .gap_2()
             .child(muted(abbreviation(attribute), cx).w(px(36.0)))
-            .child(div().font_semibold().child(bracketed(natural, augmented)))
+            .child(
+                div()
+                    .font_semibold()
+                    .child(bracketed(natural.into(), augmented.into())),
+            )
     });
     let cells: Vec<_> = cells.collect();
     section("Attributes", String::new(), cx, |this| {

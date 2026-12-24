@@ -166,10 +166,6 @@ source = { book = "sr5", page = 428 }
 name = "Flashlight: darkness counts one step less"
 source = { book = "sr5", page = 427 }
 
-[detachable-tripod]
-name = "Detachable tripod"
-source = { book = "sr5", page = 430 }
-
 [survival-tools]
 name = "GPS, mini-multitool, micro-lighter, hidden compartment, glowing blade"
 source = { book = "sr5", page = 422 }
@@ -277,6 +273,10 @@ source = { book = "sr5", page = 433 }
 [knocks-down]
 name = "Physical limit -2 against knockdown"
 source = { book = "sr5", page = 433 }
+
+[double-recoil]
+name = "Recoil beyond the compensation counts double"
+source = { book = "sr5", page = 430 }
 
 [tracer-aim]
 name = "Accuracy +1 with more than one bullet, not with a smartgun; full-auto weapons only"

@@ -179,10 +179,17 @@ fn groups(rules: &Rules, bonuses: &[Bonus]) -> Vec<BonusGroup> {
     let mut groups: BTreeMap<Option<String>, Vec<(String, String)>> = BTreeMap::new();
     for bonus in bonuses {
         let condition = condition(rules, bonus);
-        let text = (
-            source_label(rules, bonus.source),
-            by_text(bonus.kind, bonus.by),
-        );
+        let label = match (bonus.scope, bonus.source) {
+            (
+                Scope::Specialization {
+                    name,
+                    covers: Specialized::Always,
+                },
+                Source::Granted { id, .. },
+            ) => specialization_name(rules, id, name),
+            _ => source_label(rules, bonus.source),
+        };
+        let text = (label, by_text(bonus.kind, bonus.by));
         groups.entry(condition).or_default().push(text);
     }
     let groups = groups.into_iter().map(|(condition, mut bonuses)| {
@@ -205,17 +212,18 @@ fn condition(rules: &Rules, bonus: &Bonus) -> Option<String> {
         }
         Scope::Spell(category) => Some(format!("{category:?} spells")),
         Scope::Specialization {
-            name,
-            learned_instead,
-        } => {
+            covers: Specialized::Always,
+            ..
+        } => None,
+        Scope::Specialization { name, covers } => {
             let skill = match bonus.source {
                 Source::Granted { id, .. } => id,
                 _ => "",
             };
             let name = specialization_name(rules, skill, name);
-            Some(match learned_instead {
-                true => format!("{name}, learned instead (Edge)"),
-                false => name,
+            Some(match covers {
+                Specialized::LearnedInstead => format!("{name}, learned instead (Edge)"),
+                _ => name,
             })
         }
     };

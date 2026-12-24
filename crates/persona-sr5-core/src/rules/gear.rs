@@ -51,9 +51,14 @@ pub struct Gear {
     pub weapons: Vec<Weapon>,
     /// A weapon held in both hands; absent = in one.
     pub two_handed: Option<TwoHanded>,
-    /// Of an accessory: added to the weapon's Accuracy. Only the highest counts.
+    /// How it aims the weapon it is on or built into; only the best counts.
+    pub aim: Option<Aim>,
+    /// Of a smartlink: dice on attacks with a smartgun, with the WiFi of both on.
     #[serde(default)]
-    pub aim: u8,
+    pub smartlink: u8,
+    /// Of a weapon: added to its Accuracy with its WiFi on.
+    #[serde(default)]
+    pub wifi_accuracy: u8,
     /// Of an accessory: the Recoil Compensation it gives in use.
     #[serde(default)]
     pub recoil: Formula,
@@ -287,7 +292,12 @@ impl Gear {
 
     /// Whether its WiFi can be switched off: it changes a number or what works beside it.
     pub fn has_wifi_switch(&self) -> bool {
-        !self.wifi_effects.is_empty() || self.wifi_with.is_some() || self.skillsofts.is_some()
+        !self.wifi_effects.is_empty()
+            || self.wifi_with.is_some()
+            || self.skillsofts.is_some()
+            || self.aim.is_some()
+            || self.smartlink > 0
+            || self.wifi_accuracy > 0
     }
 
     pub fn goes_into(&self, other: &Gear) -> bool {
@@ -418,6 +428,9 @@ impl Gear {
         }
         if self.worn && self.fits.is_some() {
             problems.push("`worn` is for what is no part".to_owned());
+        }
+        if self.wifi_accuracy > 0 && self.weapons.is_empty() {
+            problems.push("`wifi-accuracy` is for weapons".to_owned());
         }
         if self.pack == 0 {
             problems.push("`pack` is at least 1".to_owned());
@@ -865,6 +878,9 @@ pub struct Weapon {
     /// What sets this way apart from the usual one: id of a gear feature.
     pub usage: Option<String>,
     pub skill: String,
+    /// Those of the skill that always cover it, the first one the character has counts.
+    #[serde(default)]
+    pub specializations: Vec<String>,
     /// Absent = that of the launcher.
     pub accuracy: Option<Accuracy>,
     /// Absent = that of what it fires.
@@ -893,6 +909,20 @@ impl Weapon {
             .map_or(0, |n| rating.unwrap_or(0).div_ceil(n));
         self.ap - steps as i8
     }
+}
+
+/// A smartgun system or a laser sight, Core p.432-433, GRW p.434-436.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub struct Aim {
+    /// Added to the weapon's.
+    pub accuracy: u8,
+    /// On attacks, with its WiFi on.
+    #[serde(default)]
+    pub wifi_dice: u8,
+    /// Does nothing without a smartlink, which gives the dice.
+    #[serde(default)]
+    pub smartgun: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
