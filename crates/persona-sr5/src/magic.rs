@@ -1,21 +1,5 @@
 use super::*;
 
-/// The "Magic type" menu; "None" removes the magic.
-pub(super) fn magic_type_menu(
-    rules: &Rules,
-    character: &Character,
-    cx: &mut Context<Persona>,
-) -> AnyElement {
-    let name = |id: &str| display_name(rules, "magic-types", id);
-    let ids = rules
-        .magic_types
-        .iter()
-        .filter(|t| allowed(rules, character, "magic-types", &t.id))
-        .map(|t| &*t.id);
-    let current = character.magic.as_ref().map(|m| &*m.kind);
-    none_select("magic-type", name, ids, current, cx, set_magic_type)
-}
-
 /// The left column's width on the Magic tab.
 pub(super) const FORM: f32 = 390.0;
 

@@ -1,37 +1,153 @@
 use super::*;
 
-/// The menu of both drake qualities, while an allowed book offers one.
-pub(super) fn dracomorphosis_menu(
+/// The choice of both drake qualities, while an allowed book offers one.
+pub(super) fn dracomorphosis_chooser(
     rules: &Rules,
     character: &Character,
     cx: &mut Context<Persona>,
 ) -> Option<AnyElement> {
-    let name = |id: &str| display_name(rules, "qualities", id);
+    let set = |r: &Rules, c: &mut Character, id: &str| set_dracomorphosis(r, c, Some(id));
+    let offers: Vec<_> = rules
+        .qualities
+        .iter()
+        .filter(|q| is_dracomorphosis(rules, &q.id))
+        .filter(|q| allowed(rules, character, "qualities", &q.id))
+        .map(|q| {
+            let problem = dracomorphosis_problem(rules, character, q);
+            let karma = format!("{} Karma", q.karma.unwrap_or(0));
+            Offer {
+                note: problem.map_or(karma, str::to_owned),
+                problem,
+                ..offer(rules, "qualities", &q.id, set, dracomorphosis_entry)
+            }
+        })
+        .collect();
+    let mut picks = character.qualities.iter();
+    let current = picks.find(|q| is_dracomorphosis(rules, &q.id));
+    // Listed while set, so the report's error can be cleared.
+    if offers.is_empty() && current.is_none() {
+        return None;
+    }
+    let chosen = current.map(|q| display_name(rules, "qualities", &q.id));
+    let clear = rules_action(|r, c| set_dracomorphosis(r, c, None));
+    Some(chooser("dracomorphosis", chosen, offers, Some(clear), cx))
+}
+
+/// Why the character can't pick the drake quality.
+fn dracomorphosis_problem(
+    rules: &Rules,
+    character: &Character,
+    quality: &Quality,
+) -> Option<&'static str> {
     // Each excludes the other, but picking one replaces it.
     let mut without = character.clone();
     without
         .qualities
         .retain(|q| !is_dracomorphosis(rules, &q.id));
-    let ids: Vec<_> = rules
-        .qualities
-        .iter()
-        .filter(|q| is_dracomorphosis(rules, &q.id))
-        .filter(|q| without.meets_requires(rules, q.requires.as_ref()))
-        .filter(|q| allowed(rules, character, "qualities", &q.id))
-        .map(|q| &*q.id)
-        .collect();
-    let current = character
-        .qualities
-        .iter()
-        .find(|q| is_dracomorphosis(rules, &q.id));
-    // Listed while set, so the report's error can be cleared.
-    if ids.is_empty() && current.is_none() {
-        return None;
+    let open = without.meets_requires(rules, quality.requires.as_ref());
+    // The only requirement left.
+    (!open).then_some("Not for technomancers")
+}
+
+fn dracomorphosis_entry<'a>(rules: &'a Rules, _: &Character, id: &str) -> Option<Entry<'a>> {
+    let quality = rules.qualities.iter().find(|q| q.id == id)?;
+    let pick = QualityPick {
+        id: id.into(),
+        ..Default::default()
+    };
+    let mut cost = vec![("Karma".into(), quality.karma.unwrap_or(0).to_string())];
+    let mut effects = effect_lines(rules, &quality.effects, Source::Quality(&pick), &[]);
+    if let Some(drake) = &quality.drake {
+        let element = display_name(rules, "elements", &drake.element);
+        cost.push((
+            format!("Another element than {element}"),
+            format!("{} Karma", drake.element_karma),
+        ));
+        cost.push((
+            "Part of it may be owed, no shifting until paid".into(),
+            String::new(),
+        ));
+        effects.push(("Magic without a magic type".into(), drake.magic.to_string()));
+        effects.push(("Shifts into a dracoform".into(), String::new()));
     }
-    let current = current.map(|q| &*q.id);
-    let set =
-        |r: &Rules, c: &mut Character, id: Option<String>| set_dracomorphosis(r, c, id.as_deref());
-    Some(none_select("dracomorphosis", name, ids, current, cx, set))
+    Some(Entry {
+        category: "qualities",
+        id: &quality.id,
+        sections: vec![section("Cost", cost), section("Effects", effects)],
+        unmodelled: quality.unmodelled,
+    })
+}
+
+fn drake_type_chooser(
+    rules: &Rules,
+    character: &Character,
+    pick: &QualityPick,
+    cx: &mut Context<Persona>,
+) -> AnyElement {
+    let types = rules.drake_types.iter();
+    let types = types.filter(|d| allowed(rules, character, "drake-types", &d.id));
+    let offers = types.map(|d| {
+        let quality = pick.id.clone();
+        let set = move |r: &Rules, c: &mut Character, id: &str| set_drake_type(r, c, &quality, id);
+        offer(rules, "drake-types", &d.id, set, drake_type_entry)
+    });
+    let kind = pick.drake_type.as_ref();
+    let chosen = kind.map(|id| display_name(rules, "drake-types", id));
+    chooser("drake-type", chosen, offers.collect(), None, cx)
+}
+
+fn drake_type_entry<'a>(rules: &'a Rules, _: &Character, id: &str) -> Option<Entry<'a>> {
+    let kind = rules.drake_types.iter().find(|d| d.id == id)?;
+    let name = |power: &DrakePower| display_name(rules, "drake-powers", &power.id);
+    let attributes = kind.attributes.iter();
+    let attributes = attributes.map(|(a, by)| (format!("{a:?}"), format!("+{by}")));
+    let powers = kind.powers.iter();
+    let powers = powers.filter_map(|id| rules.drake_powers.iter().find(|p| p.id == *id));
+    // Those open to every type don't tell them apart.
+    let buys = rules.drake_powers.iter();
+    let buys = buys.filter(|p| !p.types.is_empty() && p.purchase_problem(kind).is_none());
+    let buys = buys.map(|p| (name(p), format!("{} Karma", p.karma.unwrap_or(0))));
+    Some(Entry {
+        category: "drake-types",
+        id: &kind.id,
+        sections: vec![
+            section("Attributes in dracoform", attributes.collect()),
+            section(
+                "Powers",
+                powers.map(|p| power_line(rules, p, name(p))).collect(),
+            ),
+            section("Can buy in play, unlike some types", buys.collect()),
+        ],
+        unmodelled: false,
+    })
+}
+
+/// "Natural Weapon (Claws): STR + 1P, AP -1", or "Vestigial Wings (Jumping)" and "+2 dice".
+fn power_line(rules: &Rules, power: &DrakePower, name: String) -> (String, String) {
+    if let Some(DrakeAttack::Natural { damage, ap, reach }) = power.attack {
+        let attack = attack_text(&format!("STR + {damage}"), ap.into(), reach);
+        return (format!("{name}: {attack}"), String::new());
+    }
+    let source = Source::entry("drake-powers", &power.id);
+    let bonus = power
+        .effects
+        .iter()
+        .find_map(|e| SourceBonus::of(e, source));
+    let Some(bonus) = bonus else {
+        return (name, String::new());
+    };
+    let (label, by) = bonus_text(rules, &bonus);
+    match bonus.to {
+        // The power is named after it.
+        BonusTo::Stat(_) => (name, by),
+        _ => (format!("{name}: {label}"), by),
+    }
+}
+
+/// "5P, AP -1, Reach +1".
+fn attack_text(damage: &str, ap: i16, reach: u8) -> String {
+    let reach = (reach > 0).then(|| format!(", Reach +{reach}"));
+    format!("{damage}P, AP {ap}{}", reach.unwrap_or_default())
 }
 
 /// The Drake quality's choices, its powers and the values in dracoform.
@@ -44,21 +160,7 @@ pub(super) fn drake(
         return div();
     };
     let quality = pick.id.clone();
-    let types = rules
-        .drake_types
-        .iter()
-        .filter(|d| allowed(rules, character, "drake-types", &d.id))
-        .map(|d| {
-            let (quality, id) = (quality.clone(), d.id.clone());
-            let action = rules_action(move |r, c| set_drake_type(r, c, &quality, &id));
-            (display_name(rules, "drake-types", &d.id), action)
-        })
-        .collect();
-    let kind = pick.drake_type.as_ref();
-    let kind = kind.map_or("None".to_string(), |id| {
-        display_name(rules, "drake-types", id)
-    });
-
+    let kinds = drake_type_chooser(rules, character, pick, cx);
     let listed = rules.qualities.iter().find(|q| q.id == quality);
     let price = listed.and_then(|q| q.karma).unwrap_or(0);
     let id = quality.clone();
@@ -98,7 +200,7 @@ pub(super) fn drake(
         .v_flex()
         .gap_2()
         .child(heading("Drake", cx).text_base())
-        .child(field("Drake type", menu("drake-type", kind, types, cx), cx))
+        .child(field("Drake type", kinds, cx))
         .child(field(format!("Karma owed (of {price})"), owed, cx))
         .child(field("Elemental Attack", elements, cx));
     let left = div()
@@ -217,12 +319,9 @@ fn dracoform(rules: &Rules, character: &Character, element: &str, cx: &App) -> D
     for attack in form.drake_attacks(rules) {
         let power = rules.drake_powers.iter().find(|p| p.id == attack.power);
         let elemental = power.is_some_and(|p| matches!(p.attack, Some(DrakeAttack::Elemental)));
-        let mut value = format!("{}P, AP {}", attack.damage, attack.ap);
+        let mut value = attack_text(&attack.damage.to_string(), attack.ap, attack.reach);
         if elemental {
             value += &format!(", {element}");
-        }
-        if attack.reach > 0 {
-            value += &format!(", Reach +{}", attack.reach);
         }
         moves.push(text(name(attack.power), value));
     }
@@ -241,4 +340,52 @@ fn dracoform(rules: &Rules, character: &Character, element: &str, cx: &App) -> D
         .child(titled_lines("Dracoform", lines, cx))
         .children(moves)
         .child(stats(rules, &form, cx))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_drake_type_tells_its_dracoform() {
+        let (rules, c) = rules_and_human();
+        let entry = |id| drake_type_entry(&rules, &c, id).unwrap();
+        let feathered = entry("feathered");
+        assert_eq!(lines(&feathered, "Attributes in dracoform").len(), 5);
+        let powers = lines(&feathered, "Powers");
+        assert!(powers.contains(&"Hardened Armor: +2".into()), "{powers:?}");
+        assert!(powers.contains(&"Natural Weapon (Tail): STR + 3P, AP -1, Reach +1: ".into()));
+        let jumping = |p: &String| p.starts_with("Vestigial Wings: Gymnastics tests to jump");
+        assert!(powers.iter().any(jumping));
+        let sea = entry("sea");
+        let buys = lines(&sea, "Can buy in play, unlike some types");
+        assert_eq!(buys, ["Adaptive Coloration: 9 Karma"]);
+    }
+
+    #[test]
+    fn only_technomancers_cannot_be_drakes() {
+        let (rules, mut c) = rules_and_human();
+        let blocked = |c: &Character| {
+            ["drake", "latent-dracomorphosis"].map(|id| {
+                let quality = rules.qualities.iter().find(|q| q.id == id).unwrap();
+                dracomorphosis_problem(&rules, c, quality).is_some()
+            })
+        };
+        set_dracomorphosis(&rules, &mut c, Some("latent-dracomorphosis"));
+        for kind in std::iter::once(None).chain(rules.magic_types.iter().map(|t| Some(&t.id))) {
+            set_magic_type(&rules, &mut c, kind.cloned());
+            let technomancer = kind.is_some_and(|k| k == "technomancer");
+            assert_eq!(blocked(&c), [technomancer, false], "{kind:?}");
+        }
+    }
+
+    #[test]
+    fn a_drake_tells_its_cost() {
+        let (rules, c) = rules_and_human();
+        let drake = dracomorphosis_entry(&rules, &c, "drake").unwrap();
+        assert_eq!(lines(&drake, "Cost")[0], "Karma: 75");
+        assert!(lines(&drake, "Effects")[0].ends_with(": granted"));
+        let latent = dracomorphosis_entry(&rules, &c, "latent-dracomorphosis").unwrap();
+        assert_eq!(lines(&latent, "Cost"), ["Karma: 5"]);
+    }
 }

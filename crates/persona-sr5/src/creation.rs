@@ -10,12 +10,6 @@ pub(super) fn creation(
     name: &Entity<InputState>,
     cx: &mut Context<Persona>,
 ) -> impl IntoElement {
-    let metatypes = rules
-        .metatypes
-        .iter()
-        .filter(|m| allowed(rules, character, "metatypes", &m.id))
-        .map(|m| (display_name(rules, "metatypes", &m.id), m.id.clone()))
-        .collect();
     let (level, priorities) = match &character.creation {
         Creation::PointBuy { level } => (*level, None),
         Creation::Priority { level, priorities } | Creation::SumToTen { level, priorities } => {
@@ -37,21 +31,15 @@ pub(super) fn creation(
         .child(field("Name", Input::new(name), cx))
         .child(field(
             "Metatype",
-            narrow(select(
-                "metatype",
-                display_name(rules, "metatypes", &character.metatype),
-                metatypes,
-                cx,
-                set_metatype,
-            )),
+            narrow(metatype_chooser(rules, character, cx)),
             cx,
         ))
         .child(field(
             "Magic type",
-            narrow(magic_type_menu(rules, character, cx)),
+            narrow(magic_type_chooser(rules, character, cx)),
             cx,
         ));
-    if let Some(menu) = dracomorphosis_menu(rules, character, cx) {
+    if let Some(menu) = dracomorphosis_chooser(rules, character, cx) {
         basics = basics.child(field("Drake", narrow(menu), cx));
     }
     basics = basics.child(field("Creation method", narrow(method), cx));
@@ -237,6 +225,11 @@ fn magic_gives(rules: &Rules, character: &Character, row: &PriorityRow) -> Gives
         let name = display_name(rules, "magic-types", &magic.kind);
         return Err(format!("Not available for {name}"));
     };
+    Ok(magic_option_text(kind, option))
+}
+
+/// "Magic 6, 2 skills at 5, 10 spells".
+pub(super) fn magic_option_text(kind: &MagicType, option: &MagicOption) -> String {
     let mut gives = vec![format!("{:?} {}", kind.attribute, option.rating)];
     for (choice, noun) in [
         (&option.free_skills, "skill"),
@@ -255,7 +248,7 @@ fn magic_gives(rules: &Rules, character: &Character, row: &PriorityRow) -> Gives
             gives.push(counted(count, noun));
         }
     }
-    Ok(gives.join(", "))
+    gives.join(", ")
 }
 
 /// Menu of the creation methods the books of `rules` have.

@@ -22,6 +22,8 @@ pub(super) struct Offer {
     pub(super) affordable: Option<bool>,
     /// An item's availability and the character's limit for it.
     pub(super) avail: Option<(u32, u32)>,
+    /// Why it is listed but can't be taken.
+    pub(super) problem: Option<&'static str>,
     /// Labelled lines shown once it is selected.
     pub(super) about: Vec<(&'static str, String)>,
     pub(super) pick: Pick,
@@ -37,6 +39,7 @@ impl Offer {
             group: None,
             affordable: None,
             avail: None,
+            problem: None,
             about: Vec::new(),
             pick,
         }
@@ -93,16 +96,18 @@ pub(super) fn picker(
 const NONE: &str = "None";
 
 /// A picker that sets one choice, labelled with the `chosen` one, and closes once it is
-/// made. "None" comes first and does `clear`.
+/// made. "None" comes first and does `clear`, if there may be no choice.
 pub(super) fn chooser(
     id: impl Into<SharedString>,
     chosen: Option<String>,
     mut offers: Vec<Offer>,
-    clear: MenuAction,
+    clear: Option<MenuAction>,
     cx: &mut Context<Persona>,
 ) -> AnyElement {
     offers.sort_by_cached_key(|o| o.label.to_lowercase());
-    offers.insert(0, Offer::new(NONE.into(), Pick::Add(clear)));
+    if let Some(clear) = clear {
+        offers.insert(0, Offer::new(NONE.into(), Pick::Add(clear)));
+    }
     let chosen = chosen.unwrap_or(NONE.into());
     for offer in offers.iter_mut().filter(|o| o.label == chosen) {
         offer.tag = Some(("Chosen", "The current choice"));
@@ -202,6 +207,7 @@ fn pane(
     let state = list.read(cx).delegate();
     let (offer, text) = (state.shown_offer().cloned(), state.text.clone());
     let version = state.version.clone();
+    let problem = offer.as_ref().and_then(|o| o.problem);
     let already = chosen.is_some() && state.selected.as_deref() == chosen;
     let details = offer.and_then(|offer| {
         persona.update(cx, |this, cx| match &offer.pick {
@@ -215,6 +221,9 @@ fn pane(
     };
     if chosen.is_some() {
         details.button = "Choose";
+    }
+    if let Some(problem) = problem {
+        details.action = Err(problem.into());
     }
     if already {
         details.action = Err("The current choice".into());
@@ -573,7 +582,7 @@ impl ListDelegate for PickerList {
     ) -> Option<ListItem> {
         let offer = self.shown.get(ix.row)?;
         let mut name = div().min_w_0().truncate().child(offer.label.clone());
-        if offer.affordable == Some(false) {
+        if offer.affordable == Some(false) || offer.problem.is_some() {
             name = name.text_color(cx.theme().muted_foreground);
         }
         let mut row = div().h_flex().gap_2().h(px(22.0)).text_sm().child(name);

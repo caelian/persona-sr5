@@ -43,18 +43,21 @@ use persona_sr5_core::files::replace_file;
 use persona_sr5_core::names::*;
 use persona_sr5_core::profiles::*;
 use persona_sr5_core::rules::{
-    ANY_SPIRIT, AdeptPower, Attribute, AttributeKind, CORE_BOOK, DrakeAttack, Effect, Gear,
-    GearCategory, GearChoice, Grade, KnowledgeSkill, Legality, Limit, MatrixAttribute, MatrixTest,
-    MentorKind, MentorSpirit, PoolTarget, PowerChoice, PriorityRow, Quality, QualityKind, RAW,
-    Rules, Skill, SkillCategory, SkillRef, SkillSet, SpellVersion, Stat, Test, Tradition,
-    chooses_group, chooses_limit, chooses_matrix_action, chooses_skill, chooses_spirit, data_dir,
+    ANY_SPIRIT, AdeptPower, Attribute, AttributeKind, CORE_BOOK, DrakeAttack, DrakePower, Effect,
+    Gear, GearCategory, GearChoice, Grade, KnowledgeSkill, Legality, Limit, MagicOption, MagicType,
+    MatrixAttribute, MatrixTest, MentorKind, MentorSpirit, PoolTarget, PowerChoice, PriorityRow,
+    Quality, QualityKind, RAW, Rules, Skill, SkillCategory, SkillRef, SkillSet, SpellVersion, Stat,
+    Test, Tradition, chooses_group, chooses_limit, chooses_matrix_action, chooses_skill,
+    chooses_spirit, data_dir,
 };
 
 mod agents;
 mod attributes;
 mod breakdown;
+mod choices;
 mod contacts;
 mod creation;
+mod creation_choices;
 mod drake;
 mod gear;
 mod knowledge;
@@ -78,8 +81,10 @@ mod widgets;
 use agents::*;
 use attributes::*;
 use breakdown::*;
+use choices::*;
 use contacts::*;
 use creation::*;
+use creation_choices::*;
 use drake::*;
 use gear::*;
 use knowledge::*;
