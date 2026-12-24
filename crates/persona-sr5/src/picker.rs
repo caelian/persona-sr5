@@ -125,7 +125,8 @@ pub(super) fn picker(
                         .flex_1()
                         .min_h_0()
                         .search_placeholder("Search"),
-                );
+                )
+                .children(above_text(list.read(cx).delegate()).map(|text| note(text, cx).px_2()));
             div()
                 .h_flex()
                 .items_stretch()
@@ -337,6 +338,13 @@ fn group_column(
         .overflow_y_scrollbar()
 }
 
+/// "1 more above availability 12": what a search finds but the filter leaves out.
+fn above_text(state: &PickerList) -> Option<String> {
+    let limit = state.offers.iter().find_map(|o| Some(o.avail?.1))?;
+    let max = state.max_avail.unwrap_or(limit);
+    (state.above > 0).then(|| format!("{} more above availability {max}", state.above))
+}
+
 /// Steps the highest availability listed, from the character's `limit`.
 fn avail_filter(
     list: &Entity<ListState<PickerList>>,
@@ -387,6 +395,8 @@ struct PickerList {
     offers: Vec<Offer>,
     /// The offers the search and the filters let through.
     shown: Vec<Offer>,
+    /// How many more a search finds above the highest availability listed.
+    above: usize,
     query: String,
     group: Option<String>,
     only_affordable: bool,
@@ -411,6 +421,7 @@ impl PickerList {
             persona,
             offers: Vec::new(),
             shown: Vec::new(),
+            above: 0,
             query: String::new(),
             group: None,
             only_affordable: false,
@@ -427,13 +438,22 @@ impl PickerList {
     }
 
     fn refresh(&mut self) {
-        self.shown = narrowed(
-            &self.offers,
-            &self.query,
-            self.group.as_deref(),
-            self.only_affordable,
-            self.max_avail,
-        );
+        let found = |max_avail| {
+            narrowed(
+                &self.offers,
+                &self.query,
+                self.group.as_deref(),
+                self.only_affordable,
+                max_avail,
+            )
+        };
+        let shown = found(self.max_avail);
+        self.above = if self.query.is_empty() {
+            0
+        } else {
+            found(Some(u32::MAX)).len() - shown.len()
+        };
+        self.shown = shown;
     }
 }
 
@@ -588,5 +608,8 @@ fn offers_narrow_by_availability() {
         ..Offer::new(label.into(), Pick::Choose("Version", Vec::new()))
     });
     let shown = |max| narrowed(&offers, "", None, false, max).len();
-    assert_eq!([None, Some(15), Some(5)].map(shown), [2, 3, 1]);
+    assert_eq!(
+        [None, Some(15), Some(5), Some(u32::MAX)].map(shown),
+        [2, 3, 1, 3]
+    );
 }
