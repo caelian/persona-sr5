@@ -226,6 +226,22 @@ fn groups(rules: &Rules, bonuses: &[Bonus]) -> Vec<BonusGroup> {
     groups.collect()
 }
 
+/// "Semi-Automatics +2 dice", "+1 limit (Skillwires 3)": what a pool's total leaves out.
+pub(super) fn left_out(rules: &Rules, bonuses: &[Bonus]) -> Vec<String> {
+    let bonuses: Vec<_> = bonuses.iter().filter(|b| !b.in_total()).cloned().collect();
+    let texts = groups(rules, &bonuses).into_iter().flat_map(|group| {
+        let by = group.bonuses.iter();
+        match group.condition {
+            Some(condition) => {
+                let by: Vec<_> = by.map(|(_, by)| by.as_str()).collect();
+                vec![format!("{condition} {}", by.join(", "))]
+            }
+            None => by.map(|(from, by)| format!("{by} ({from})")).collect(),
+        }
+    });
+    texts.collect()
+}
+
 /// When the bonus counts; `None` = always. A condition names its tests itself.
 fn condition(rules: &Rules, bonus: &Bonus) -> Option<String> {
     let spirits = |id: &str| display_name(rules, "spirits", id);

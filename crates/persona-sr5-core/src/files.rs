@@ -5,8 +5,8 @@ use std::io::{Result, Write};
 use std::path::Path;
 
 /// Writes the file whole or not at all: when it fails, and for whoever reads it meanwhile,
-/// it still has the old text. With `private` only its user can read it.
-pub fn replace_file(path: &Path, text: &str, private: bool) -> Result<()> {
+/// it still has the old content. With `private` only its user can read it.
+pub fn replace_file(path: &Path, text: impl AsRef<[u8]>, private: bool) -> Result<()> {
     // A link stays one: the file it leads to is replaced.
     let path = path.canonicalize().unwrap_or_else(|_| path.to_owned());
     let mut new = path.clone().into_os_string();
@@ -21,7 +21,7 @@ pub fn replace_file(path: &Path, text: &str, private: bool) -> Result<()> {
     #[cfg(not(unix))]
     let _ = private;
     let written = options.open(&new).and_then(|mut file| {
-        file.write_all(text.as_bytes())?;
+        file.write_all(text.as_ref())?;
         file.sync_all()
     });
     let replaced = written.and_then(|()| std::fs::rename(&new, &path));

@@ -1,0 +1,800 @@
+//! The character as a play sheet needs it, in the terms of the app: finished values and texts,
+//! nothing about how they look. This is what a layout can use; every field has its name there.
+
+use super::*;
+use persona_sr5_core::{character::Formula as CharacterFormula, rules::Test as CharacterTest};
+
+#[derive(Debug, Serialize)]
+pub(super) struct Sheet {
+    name: String,
+    metatype: String,
+    /// "Magician", "Technomancer"
+    kind: Option<String>,
+    /// The values as they are now; for a drake those of their metahuman form.
+    form: Form,
+    dracoform: Option<Dracoform>,
+    weapons: Vec<Weapon>,
+    /// By category, only the trained ones.
+    skills: Vec<Group<Skill>>,
+    /// The others the character can roll.
+    untrained: Vec<Line>,
+    /// Knowledge and languages.
+    knowledge: Vec<Group<Knowledge>>,
+    tradition: Option<Tradition>,
+    mentors: Vec<Listed>,
+    spells: Vec<Group<Formula>>,
+    preparations: Vec<Group<Formula>>,
+    rituals: Vec<Formula>,
+    powers: Vec<Power>,
+    complex_forms: Vec<Listed>,
+    positive_qualities: Vec<Listed>,
+    negative_qualities: Vec<Listed>,
+    armor: Vec<Armor>,
+    implants: Vec<Implant>,
+    vehicles: Vec<Vehicle>,
+    /// What has no place of its own, by category.
+    gear: Vec<Group<Item>>,
+    lifestyles: Vec<Lifestyle>,
+    /// What else has to be paid.
+    upkeep: Vec<Line>,
+    nuyen_left: String,
+    karma_left: i64,
+    contacts: Vec<Contact>,
+}
+
+#[derive(Debug, Serialize)]
+struct Line {
+    label: String,
+    value: String,
+}
+
+#[derive(Debug, Serialize)]
+struct Group<T> {
+    title: String,
+    entries: Vec<T>,
+}
+
+/// A name with its page and what there is to say about it.
+#[derive(Debug, Serialize)]
+struct Listed {
+    name: String,
+    /// "SR5 p. 283"
+    source: Option<String>,
+    remarks: Vec<String>,
+}
+
+#[derive(Debug, Serialize)]
+struct Dice {
+    total: i32,
+    /// What changes them only sometimes.
+    remarks: Vec<String>,
+}
+
+#[derive(Debug, Serialize)]
+struct Test {
+    label: String,
+    dice: Dice,
+}
+
+/// What changes with the form of a drake.
+#[derive(Debug, Serialize)]
+struct Form {
+    attributes: Vec<AttributeValue>,
+    /// Edge, and Magic or Resonance.
+    special_attributes: Vec<AttributeValue>,
+    essence: String,
+    initiative: String,
+    /// Only with Magic.
+    astral_initiative: Option<String>,
+    armor: String,
+    /// Defense, the resistances, Drain.
+    combat_tests: Vec<Test>,
+    /// Composure, Memory and the like.
+    attribute_tests: Vec<Test>,
+    /// Reach and the like.
+    combat_values: Vec<Line>,
+    limits: Vec<Line>,
+    /// In meters.
+    walk: String,
+    run: String,
+    /// In kg.
+    lift: String,
+    carry: String,
+    physical_monitor: Vec<MonitorBox>,
+    overflow: u8,
+    stun_monitor: Vec<MonitorBox>,
+    /// Boxes of either monitor whose wound modifiers are ignored, as the player likes.
+    compensators: u8,
+    wound_modifier: String,
+    edge: u8,
+    /// What changes dice in ways no single value shows.
+    situational: Vec<String>,
+}
+
+#[derive(Debug, Serialize)]
+struct AttributeValue {
+    /// "Agility"
+    name: String,
+    /// "AGI"
+    short: String,
+    natural: u8,
+    value: u8,
+}
+
+#[derive(Debug, Serialize)]
+struct MonitorBox {
+    /// Without a wound modifier.
+    ignored: bool,
+    /// The dice lost from this box on, where it changes.
+    modifier: Option<String>,
+}
+
+#[derive(Debug, Serialize)]
+struct Dracoform {
+    form: Form,
+    powers: Vec<String>,
+    /// Shifting and the attacks.
+    moves: Vec<Line>,
+}
+
+#[derive(Debug, Serialize)]
+struct Weapon {
+    name: String,
+    skill: Option<String>,
+    /// Which way it is used where there are several.
+    usage: Option<String>,
+    /// Fired by hand from a vehicle; all but dice and accuracy is as by remote control.
+    by_hand: bool,
+    dice: Option<Dice>,
+    accuracy: Option<String>,
+    damage: Option<String>,
+    ap: i32,
+    modes: Option<String>,
+    recoil: Option<String>,
+    ammo: Option<String>,
+    range: Option<String>,
+    reach: u8,
+    blast: Option<String>,
+    loaded: Option<String>,
+    /// What else changes the limit.
+    limits: Vec<String>,
+    /// The vehicle, with its first way only, like the parts.
+    on: Option<String>,
+    parts: Option<String>,
+}
+
+#[derive(Debug, Serialize)]
+struct Skill {
+    name: String,
+    attribute: String,
+    rating: i32,
+    /// Without Edge.
+    skillsoft: bool,
+    dice: Dice,
+}
+
+#[derive(Debug, Serialize)]
+struct Knowledge {
+    name: String,
+    /// `None` for a native language.
+    rating: Option<u8>,
+    dice: Option<Dice>,
+}
+
+#[derive(Debug, Serialize)]
+struct Tradition {
+    #[serde(flatten)]
+    listed: Listed,
+    /// Drain and spirits.
+    lines: Vec<Line>,
+}
+
+/// A spell, preparation or ritual.
+#[derive(Debug, Serialize)]
+struct Formula {
+    name: String,
+    dice: Option<Dice>,
+    source: Option<String>,
+}
+
+#[derive(Debug, Serialize)]
+struct Power {
+    #[serde(flatten)]
+    listed: Listed,
+    /// Power Points, or how it is paid for instead.
+    cost: Option<String>,
+    bonuses: Vec<String>,
+}
+
+#[derive(Debug, Serialize)]
+struct Item {
+    name: String,
+    source: Option<String>,
+    parts: Option<String>,
+    /// Not worn, or switched off.
+    stowed: bool,
+    bonded: bool,
+    wifi_off: bool,
+}
+
+#[derive(Debug, Serialize)]
+struct Armor {
+    #[serde(flatten)]
+    item: Item,
+    armor: Option<String>,
+}
+
+#[derive(Debug, Serialize)]
+struct Implant {
+    #[serde(flatten)]
+    item: Item,
+    grade: String,
+    essence: String,
+    /// Those of a cyberlimb.
+    attributes: Vec<Line>,
+}
+
+#[derive(Debug, Serialize)]
+struct Vehicle {
+    #[serde(flatten)]
+    item: Item,
+    quantity: u8,
+    skill: String,
+    dice: Option<Dice>,
+    handling: String,
+    speed: String,
+    acceleration: u8,
+    body: u8,
+    armor: u8,
+    soak: u8,
+    pilot: u8,
+    sensor: Option<u8>,
+    seats: Option<u8>,
+    /// Boxes of the monitor of each.
+    monitor: u8,
+}
+
+#[derive(Debug, Serialize)]
+struct Lifestyle {
+    name: String,
+    paid: String,
+    options: Vec<String>,
+}
+
+#[derive(Debug, Serialize)]
+struct Contact {
+    name: String,
+    connection: u8,
+    loyalty: u8,
+}
+
+fn line(label: impl Into<String>, value: impl ToString) -> Line {
+    Line {
+        label: label.into(),
+        value: value.to_string(),
+    }
+}
+
+/// `None` for an empty group.
+fn group<T>(title: impl Into<String>, entries: Vec<T>) -> Option<Group<T>> {
+    let title = title.into();
+    (!entries.is_empty()).then_some(Group { title, entries })
+}
+
+/// "SR5 p. 283"
+fn source(rules: &Rules, category: &str, id: &str) -> Option<String> {
+    let source = &rules.text("en", category, id)?.source;
+    let book = rules.books.iter().find(|b| b.id == source.book)?;
+    let page = source.page.map_or(String::new(), |n| format!(" p. {n}"));
+    Some(format!("{}{page}", book.code))
+}
+
+fn listed(rules: &Rules, category: &str, id: &str) -> Listed {
+    Listed {
+        name: display_name(rules, category, id),
+        source: source(rules, category, id),
+        remarks: notes(rules, category, id).to_vec(),
+    }
+}
+
+fn dice(rules: &Rules, pool: &DicePool) -> Dice {
+    Dice {
+        total: pool.total(),
+        remarks: left_out(rules, &pool.bonuses),
+    }
+}
+
+impl Sheet {
+    pub(super) fn of(rules: &Rules, character: &Character) -> Sheet {
+        let form = Form::of(rules, character);
+        let magic = character.magic.as_ref();
+        let formulae = |skill: &str, picks: Option<&Vec<CharacterFormula>>| {
+            let picks = picks.map_or(&[][..], Vec::as_slice);
+            let groups = SpellCategory::ALL.into_iter().filter_map(|category| {
+                let of = |id: &str| {
+                    let mut spells = rules.spells.iter();
+                    spells.any(|s| s.id == id && s.category == category)
+                };
+                let pool = character.spell_pool(rules, skill, category);
+                let entries = picks.iter().filter(|f| of(&f.id)).map(|f| Formula {
+                    name: formula_label(rules, f),
+                    dice: pool.as_ref().map(|pool| dice(rules, pool)),
+                    source: source(rules, "spells", &f.id),
+                });
+                group(format!("{category:?}"), entries.collect())
+            });
+            groups.collect()
+        };
+        let rituals = magic.iter().flat_map(|m| &m.rituals).map(|pick| {
+            let pool = character.dice_pool(rules, "skill/ritual-spellcasting", None);
+            Formula {
+                name: ritual_label(rules, pick),
+                dice: pool.as_ref().map(|pool| dice(rules, pool)),
+                source: source(rules, "rituals", &pick.id),
+            }
+        });
+        let forms = magic.iter().flat_map(|m| &m.complex_forms);
+        let forms = forms.map(|pick| Listed {
+            name: form_label(rules, pick),
+            ..listed(rules, "complex-forms", &pick.id)
+        });
+        let mentors = character.qualities.iter();
+        let mentors = mentors.filter_map(|pick| character.mentor(rules, pick));
+        let untrained = skill_pools(rules, character).filter(|s| !s.trained);
+        let untrained = untrained.filter(|s| s.pool.total() > 0);
+        let (spent, budget) = character.karma_budget(rules);
+        let upkeep = upkeep(rules, character).into_iter();
+        let contacts = character.contacts.iter().map(|contact| Contact {
+            name: contact.name.clone(),
+            connection: contact.connection,
+            loyalty: contact.loyalty,
+        });
+        Sheet {
+            name: match character.name.trim() {
+                "" => "Unnamed".into(),
+                name => name.into(),
+            },
+            metatype: display_name(rules, "metatypes", &character.metatype),
+            kind: magic.map(|m| display_name(rules, "magic-types", &m.kind)),
+            dracoform: dracoform(rules, character),
+            weapons: weapons(rules, character),
+            skills: skills(rules, character),
+            untrained: untrained.map(|s| line(s.name, s.pool.total())).collect(),
+            knowledge: knowledge(rules, character),
+            tradition: character.tradition(rules).map(|tradition| {
+                let lines = tradition_lines(rules, tradition).into_iter();
+                Tradition {
+                    listed: listed(rules, "traditions", &tradition.id),
+                    lines: lines.map(|(label, value)| line(label, value)).collect(),
+                }
+            }),
+            mentors: mentors
+                .map(|m| listed(rules, "mentor-spirits", &m.id))
+                .collect(),
+            spells: formulae("skill/spellcasting", magic.map(|m| &m.spells)),
+            preparations: formulae("skill/alchemy", magic.map(|m| &m.preparations)),
+            rituals: rituals.collect(),
+            powers: powers(rules, character),
+            complex_forms: forms.collect(),
+            positive_qualities: qualities(rules, character, QualityKind::Positive),
+            negative_qualities: qualities(rules, character, QualityKind::Negative),
+            armor: armor(rules, character),
+            implants: implants(rules, character),
+            vehicles: vehicles(rules, character),
+            gear: other_gear(rules, character),
+            lifestyles: lifestyles(rules, character),
+            upkeep: upkeep
+                .map(|(label, cost)| line(label, nuyen(cost)))
+                .collect(),
+            nuyen_left: signed_nuyen(nuyen_left(rules, character)),
+            karma_left: budget - spent,
+            contacts: contacts.collect(),
+            form,
+        }
+    }
+}
+
+impl Form {
+    fn of(rules: &Rules, character: &Character) -> Form {
+        let d = character.derived(rules);
+        let value = |attribute| AttributeValue {
+            name: format!("{attribute:?}"),
+            short: abbreviation(attribute),
+            natural: character.natural(rules, attribute),
+            value: character.attribute(rules, attribute),
+        };
+        let special = [Attribute::Edge, Attribute::Magic, Attribute::Resonance];
+        let (special, attributes): (Vec<_>, Vec<_>) = NATURAL
+            .into_iter()
+            .chain([Attribute::Magic, Attribute::Resonance])
+            .filter(|a| NATURAL.contains(a) || character.attributes.contains_key(a))
+            .partition(|a| special.contains(a));
+        let test = |label: &str, test| Test {
+            label: label.to_owned(),
+            dice: dice(rules, &character.test_pool(rules, test)),
+        };
+        let combat = [
+            ("Defense", CharacterTest::Defense),
+            ("Damage Resistance", CharacterTest::DamageResistance),
+            ("Toxin Resistance", CharacterTest::ToxinResistance),
+            ("Surprise (3)", CharacterTest::Surprise),
+        ];
+        let combat = combat.into_iter().chain(drain_tests(rules, character));
+        let others = attribute_tests(rules, character).into_iter();
+        let extras = COMBAT_EXTRAS.into_iter().filter_map(|(label, stat)| {
+            let value = character.stat_value(rules, stat).total();
+            (value > 0).then(|| line(label, value))
+        });
+        let limits = [Limit::Physical, Limit::Mental, Limit::Social];
+        let limits = limits.map(|limit| {
+            let value = character.limit(rules, limit).total();
+            line(format!("{limit:?}"), value)
+        });
+        let monitor = |count: u8| {
+            let boxes = wound_boxes(count, &d).into_iter();
+            let boxes = boxes.map(|b| MonitorBox {
+                ignored: matches!(b, WoundBox::Ignored),
+                modifier: match b {
+                    WoundBox::Step(by) => Some(format!("-{by}")),
+                    _ => None,
+                },
+            });
+            boxes.collect()
+        };
+        let astral = character.magic_attribute(rules) == Some(Attribute::Magic);
+        Form {
+            attributes: attributes.into_iter().map(value).collect(),
+            special_attributes: special.into_iter().map(value).collect(),
+            essence: character.essence(rules).to_string(),
+            initiative: initiative_text(&d.initiative),
+            astral_initiative: astral.then(|| initiative_text(&d.astral_initiative)),
+            armor: armor_text(&d),
+            combat_tests: combat.map(|(label, t)| test(label, t)).collect(),
+            attribute_tests: others.map(|(label, t)| test(&label, t)).collect(),
+            combat_values: extras.collect(),
+            limits: limits.into(),
+            walk: d.walk.to_string(),
+            run: d.run.to_string(),
+            lift: d.lift.to_string(),
+            carry: d.carry.to_string(),
+            physical_monitor: monitor(d.physical_monitor),
+            overflow: d.overflow,
+            stun_monitor: monitor(d.stun_monitor),
+            compensators: d.wound_boxes_shared,
+            wound_modifier: wound_text(&d),
+            edge: character.attribute(rules, Attribute::Edge),
+            situational: left_out(rules, &character.situational_dice(rules)),
+        }
+    }
+}
+
+/// The character again, as it is while shifted.
+fn dracoform(rules: &Rules, character: &Character) -> Option<Dracoform> {
+    let (pick, drake) = character.drake(rules)?;
+    // Its values assume valid references.
+    if !character.check(rules).is_empty() {
+        return None;
+    }
+    let form = character.dracoform(rules)?;
+    let element = drake_element(rules, pick, drake);
+    let moves =
+        std::iter::once(shift_text(rules, &form)).chain(drake_moves(rules, &form, &element));
+    let powers = form.drake_powers(rules).into_iter();
+    let powers = powers.map(|(power, times)| {
+        let name = display_name(rules, "drake-powers", &power.id);
+        times_text(name, times.into())
+    });
+    Some(Dracoform {
+        powers: powers.collect(),
+        moves: moves.map(|(label, value)| line(label, value)).collect(),
+        form: Form::of(rules, &form),
+    })
+}
+
+fn weapons(rules: &Rules, character: &Character) -> Vec<Weapon> {
+    let filled = |text: String| (!text.is_empty()).then_some(text);
+    let picks = character.weapons(rules);
+    let ways = picks.flat_map(|(pick, gear, host)| {
+        let carrier = character.carrier(rules, pick, host);
+        let on = carrier.filter(|v| !std::ptr::eq(*v, pick));
+        let ways = weapon_ways(rules, character, pick, gear, host).enumerate();
+        ways.map(move |(i, way)| Weapon {
+            name: item_name(rules, pick),
+            skill: Some(way.skill),
+            usage: way.usage,
+            by_hand: way.by_hand,
+            dice: way.pool.map(|pool| dice(rules, &pool)),
+            accuracy: way.accuracy,
+            damage: way.damage,
+            ap: way.ap,
+            modes: filled(way.modes),
+            recoil: way.recoil,
+            ammo: filled(way.ammo),
+            range: way.range,
+            reach: way.reach,
+            blast: way.blast,
+            loaded: way.loaded,
+            limits: way.limits,
+            on: on.filter(|_| i == 0).map(|v| gear_label(rules, v)),
+            parts: parts_text(rules, pick).filter(|_| i == 0),
+        })
+    });
+    let unarmed = character.unarmed(rules).into_iter();
+    let unarmed = unarmed.map(|attack| Weapon {
+        name: "Unarmed".into(),
+        skill: None,
+        usage: attack.limb.as_deref().map(capitalized),
+        by_hand: false,
+        dice: attack.pool.as_ref().map(|pool| dice(rules, pool)),
+        accuracy: Some("Physical limit".into()),
+        damage: Some(unarmed_damage(&attack)),
+        ap: attack.ap,
+        modes: None,
+        recoil: None,
+        ammo: None,
+        range: None,
+        reach: 0,
+        blast: None,
+        loaded: None,
+        limits: Vec::new(),
+        on: None,
+        parts: None,
+    });
+    ways.chain(unarmed).collect()
+}
+
+fn times_text(name: String, times: u32) -> String {
+    match times {
+        1 => name,
+        n => format!("{name} × {n}"),
+    }
+}
+
+/// "Fake SIN 4: Jane Doe × 2"
+fn item_name(rules: &Rules, pick: &GearPick) -> String {
+    let source = Source::Gear {
+        pick,
+        host: None,
+        device: true,
+    };
+    let mut name = source_label(rules, source);
+    if let Some(detail) = &pick.detail {
+        name += &format!(": {detail}");
+    }
+    let pack = pick.gear(rules).map_or(1, |g| g.pack);
+    times_text(name, u32::from(pick.quantity) * u32::from(pack))
+}
+
+/// "Smartgun, Gas-Vent 2 (…)"
+fn parts_text(rules: &Rules, pick: &GearPick) -> Option<String> {
+    fn list(rules: &Rules, parts: &[GearPick]) -> String {
+        let parts = parts.iter().map(|part| match list(rules, &part.with) {
+            inner if inner.is_empty() => item_name(rules, part),
+            inner => format!("{} ({inner})", item_name(rules, part)),
+        });
+        parts.collect::<Vec<_>>().join(", ")
+    }
+    let parts = list(rules, &pick.with);
+    (!parts.is_empty()).then_some(parts)
+}
+
+fn skill_categories() -> [SkillCategory; 7] {
+    [
+        SkillCategory::Combat,
+        SkillCategory::Physical,
+        SkillCategory::Social,
+        SkillCategory::Magical,
+        SkillCategory::Resonance,
+        SkillCategory::Technical,
+        SkillCategory::Vehicle,
+    ]
+}
+
+fn skills(rules: &Rules, character: &Character) -> Vec<Group<Skill>> {
+    let trained: Vec<_> = skill_pools(rules, character)
+        .filter(|s| s.trained)
+        .collect();
+    let groups = skill_categories().into_iter().filter_map(|category| {
+        let of = trained.iter().filter(|s| s.skill.category == category);
+        let mut entries: Vec<_> = of
+            .map(|s| {
+                let soft = s.pool.skillsoft();
+                let rating = character.skill_rating(rules, &s.skill.id, s.detail.as_deref());
+                Skill {
+                    name: s.name.clone(),
+                    attribute: abbreviation(s.skill.attribute),
+                    rating: soft.unwrap_or(rating.into()),
+                    skillsoft: soft.is_some(),
+                    dice: dice(rules, &s.pool),
+                }
+            })
+            .collect();
+        entries.sort_by(|a, b| a.name.cmp(&b.name));
+        group(format!("{category:?}"), entries)
+    });
+    groups.collect()
+}
+
+fn knowledge(rules: &Rules, character: &Character) -> Vec<Group<Knowledge>> {
+    let dice = |pool: Option<DicePool>| pool.map(|pool| dice(rules, &pool));
+    let kinds = KINDS.into_iter().filter_map(|kind| {
+        let shown = character.knowledge.iter().filter(|k| k.kind == kind);
+        let mut shown: Vec<_> = shown.collect();
+        shown.sort_by_cached_key(|k| k.name.to_lowercase());
+        let shown = shown.into_iter().map(|k| Knowledge {
+            name: k.name.clone(),
+            rating: k.rating,
+            dice: dice(character.knowledge_pool(rules, k)),
+        });
+        group(format!("{kind:?}"), shown.collect())
+    });
+    let softs = character.skillsoft_knowledge(rules).into_iter();
+    let softs = softs.map(|soft| {
+        let skill = soft.skill.as_ref();
+        let name = skill.map(|id| skill_label(rules, id, &soft.detail));
+        Knowledge {
+            name: name.or(soft.detail.clone()).unwrap_or_default(),
+            rating: soft.rating,
+            dice: dice(character.knowledge_soft_pool(rules, soft)),
+        }
+    });
+    kinds.chain(group("Skillsofts", softs.collect())).collect()
+}
+
+fn powers(rules: &Rules, character: &Character) -> Vec<Power> {
+    let powers = character.active_powers(rules);
+    let powers = powers.iter().map(|active| {
+        let pick = active.pick;
+        let effects = pick.power(rules).map_or(&[][..], |p| &p.effects).iter();
+        let bonuses = effects.filter_map(|e| SourceBonus::of(e, Source::Power(*active)));
+        let bonuses = bonuses.map(|b| {
+            let (to, by) = bonus_text(rules, &b);
+            format!("{by} {to}").trim_start().to_owned()
+        });
+        Power {
+            listed: Listed {
+                name: source_label(rules, Source::Power(*active)),
+                ..listed(rules, "adept-powers", &pick.id)
+            },
+            cost: match (active.focus, pick.mentor) {
+                (Some(_), _) => Some("Focus".into()),
+                (None, true) => Some("Free".into()),
+                _ => power_cost(rules, pick).map(|c| c.to_string()),
+            },
+            bonuses: bonuses.collect(),
+        }
+    });
+    powers.collect()
+}
+
+/// The choices made for each come before its rules.
+fn qualities(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Listed> {
+    let picked = character.qualities.iter().map(|pick| {
+        let skill = pick.skill.iter().map(|s| display_name(rules, "skills", s));
+        let choices = pick.detail.iter().cloned().chain(skill);
+        let choices = choices.chain(pick.knowledge.clone()).collect::<Vec<_>>();
+        let label = source_label(rules, Source::Quality(pick));
+        (pick.id.as_str(), label, choices)
+    });
+    let granted = character.granted_qualities(rules).into_iter().map(|g| {
+        let by = format!("From {}", source_label(rules, g.by));
+        (g.id, display_name(rules, "qualities", g.id), vec![by])
+    });
+    let is_kind = |id: &str| rules.qualities.iter().any(|q| q.id == id && q.kind == kind);
+    let all = picked.chain(granted).filter(|(id, ..)| is_kind(id));
+    let all = all.map(|(id, name, mut remarks)| {
+        let known = listed(rules, "qualities", id);
+        remarks.extend(known.remarks);
+        Listed {
+            name,
+            source: known.source,
+            remarks,
+        }
+    });
+    all.collect()
+}
+
+fn item(rules: &Rules, pick: &GearPick) -> Item {
+    Item {
+        name: item_name(rules, pick),
+        source: source(rules, "gear", &pick.id),
+        parts: parts_text(rules, pick),
+        stowed: pick.stowed,
+        bonded: pick.bonded,
+        wifi_off: pick.offline,
+    }
+}
+
+fn known_gear<'a>(
+    rules: &'a Rules,
+    character: &'a Character,
+) -> impl Iterator<Item = (&'a GearPick, &'a Gear)> {
+    let picks = character.gear.iter();
+    picks.filter_map(|pick| Some((pick, pick.gear(rules)?)))
+}
+
+fn is_armor(gear: &Gear) -> bool {
+    GearArea::of(gear.category) == GearArea::Armor
+}
+
+fn armor(rules: &Rules, character: &Character) -> Vec<Armor> {
+    let worn = known_gear(rules, character).filter(|(_, g)| is_armor(g));
+    let worn = worn.map(|(pick, gear)| Armor {
+        item: item(rules, pick),
+        armor: match (gear.armor, gear.armor_bonus) {
+            (Some(n), _) => Some(n.to_string()),
+            (None, bonus) => bonus.map(|n| format!("+{n}")),
+        },
+    });
+    worn.collect()
+}
+
+fn implants(rules: &Rules, character: &Character) -> Vec<Implant> {
+    let implants = known_gear(rules, character).filter(|(_, g)| g.is_implant());
+    let implants = implants.map(|(pick, _)| {
+        let limb = LIMB_ATTRIBUTES.into_iter().filter_map(|attribute| {
+            let value = pick.limb_attribute(rules, attribute)?;
+            Some(line(format!("{attribute:?}"), value))
+        });
+        Implant {
+            item: item(rules, pick),
+            grade: format!("{:?}", pick.grade),
+            essence: character.essence_cost(rules, pick).to_string(),
+            attributes: limb.collect(),
+        }
+    });
+    implants.collect()
+}
+
+fn vehicles(rules: &Rules, character: &Character) -> Vec<Vehicle> {
+    let vehicles = character.vehicles(rules).map(|(pick, vehicle)| {
+        let pool = character.vehicle_pool(rules, vehicle);
+        Vehicle {
+            item: item(rules, pick),
+            quantity: pick.quantity,
+            skill: display_name(rules, "skills", &vehicle.skill),
+            dice: pool.map(|pool| dice(rules, &pool)),
+            handling: road_text(vehicle.handling),
+            speed: road_text(vehicle.speed),
+            acceleration: vehicle.acceleration,
+            body: vehicle.body,
+            armor: vehicle.armor,
+            soak: vehicle.soak(),
+            pilot: vehicle.pilot,
+            sensor: pick.sensor(rules),
+            seats: vehicle.seats,
+            monitor: vehicle.monitor(),
+        }
+    });
+    vehicles.collect()
+}
+
+fn other_gear(rules: &Rules, character: &Character) -> Vec<Group<Item>> {
+    let elsewhere =
+        |g: &Gear| is_armor(g) || g.is_implant() || g.vehicle.is_some() || !g.weapons.is_empty();
+    let others = known_gear(rules, character).filter(|(_, g)| !elsewhere(g));
+    let mut others: Vec<_> = others.collect();
+    others.sort_by_key(|(_, g)| g.category as usize);
+    let groups = others.chunk_by(|(_, a), (_, b)| a.category == b.category);
+    let groups = groups.filter_map(|items| {
+        let entries = items.iter().map(|(pick, _)| item(rules, pick));
+        group(items[0].1.category.title(), entries.collect())
+    });
+    groups.collect()
+}
+
+fn lifestyles(rules: &Rules, character: &Character) -> Vec<Lifestyle> {
+    let costs = character.lifestyle_costs(rules);
+    let homes = character.lifestyles.iter().zip(&costs).map(|(pick, cost)| {
+        let options = pick.options.iter();
+        let options = options.map(|id| display_name(rules, "lifestyle-options", id));
+        let fun = pick.entertainments.iter();
+        let fun = fun.map(|e| entertainment_label(rules, e));
+        Lifestyle {
+            name: lifestyle_label(rules, pick),
+            paid: paid_text(pick, cost),
+            options: options.chain(fun).collect(),
+        }
+    });
+    homes.collect()
+}

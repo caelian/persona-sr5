@@ -1,7 +1,7 @@
 use super::*;
 
 use gpui::Global;
-use gpui_component::{Theme, ThemeConfig, ThemeRegistry};
+use gpui_component::{Theme, ThemeConfig, ThemeRegistry, radio::RadioGroup};
 use serde::{Deserialize, Serialize};
 
 /// What the app remembers between runs, shared by all windows.
@@ -9,6 +9,8 @@ use serde::{Deserialize, Serialize};
 #[serde(default, rename_all = "kebab-case")]
 pub(super) struct Settings {
     pub(super) theme: ThemeChoice,
+    /// What play sheets are printed on.
+    pub(super) paper: Paper,
     #[serde(skip_serializing_if = "is_default")]
     pub(super) agents: AgentAccess,
     #[serde(flatten)]
@@ -99,6 +101,37 @@ pub(super) fn apply_theme(cx: &mut App) {
     }
 }
 
+impl Persona {
+    pub(super) fn settings_dialog(
+        &mut self,
+        _: &OpenSettings,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        // The menus stay usable under a dialog.
+        if window.has_active_dialog(cx) {
+            return;
+        }
+        let entity = cx.entity();
+        window.open_dialog(cx, move |dialog, _, cx| {
+            let paper = entity.update(cx, |_, cx| paper_setting(cx));
+            dialog.w(px(420.0)).title("Settings").child(paper)
+        });
+    }
+}
+
+fn paper_setting(cx: &mut Context<Persona>) -> Div {
+    let current = cx.global::<Settings>().paper;
+    let sizes = RadioGroup::horizontal("paper")
+        .children(Paper::ALL.map(|paper| format!("{paper:?}")))
+        .selected_index(Paper::ALL.iter().position(|paper| *paper == current))
+        .on_click(cx.listener(|this, chosen: &usize, window, cx| {
+            this.change_settings(window, cx, |s| s.paper = Paper::ALL[*chosen]);
+            window.refresh();
+        }));
+    field("Play sheet paper", sizes, cx)
+}
+
 fn persona_theme() -> ThemeConfig {
     toml::from_str(include_str!("../assets/theme.toml")).expect("the shipped theme is valid")
 }
@@ -115,8 +148,11 @@ pub(super) fn set_menus(cx: &mut App, has_character: bool) {
             MenuItem::action("Save", Save).disabled(!has_character),
             MenuItem::action("Save as…", SaveAs).disabled(!has_character),
             MenuItem::separator(),
+            MenuItem::action("Print to PDF…", Print).disabled(!has_character),
+            MenuItem::separator(),
             MenuItem::action("Rule profiles…", RuleProfiles),
             MenuItem::action("AI agents…", AiAgents),
+            MenuItem::action("Settings…", OpenSettings),
         ]),
         Menu::new("Edit").items([
             MenuItem::action("Undo", Undo).disabled(!has_character),
@@ -142,10 +178,11 @@ mod tests {
     fn settings_survive_a_round_trip_and_the_theme_parses() {
         let settings = Settings {
             theme: ThemeChoice::System,
+            paper: Paper::Letter,
             ..Settings::default()
         };
         let text = toml::to_string(&settings).unwrap();
-        assert_eq!(text, "theme = \"system\"\n");
+        assert_eq!(text, "theme = \"system\"\npaper = \"letter\"\n");
         assert_eq!(toml::from_str::<Settings>(&text).unwrap(), settings);
         let settings = Settings {
             profiles: Profiles {

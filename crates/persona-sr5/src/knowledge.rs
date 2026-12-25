@@ -1,6 +1,6 @@
 use super::*;
 
-const KINDS: [KnowledgeKind; 5] = [
+pub(super) const KINDS: [KnowledgeKind; 5] = [
     KnowledgeKind::Street,
     KnowledgeKind::Academic,
     KnowledgeKind::Professional,

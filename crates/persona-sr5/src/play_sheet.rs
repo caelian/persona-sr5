@@ -1,0 +1,284 @@
+//! The character on paper: a PDF to print or to have on a tablet at the table.
+//!
+//! `sheet` is what there is to show, a layout how it looks: the files `sheet.html`, a Jinja
+//! template, and `sheet.css`, which are all that another layout has to bring.
+
+use super::*;
+use gpui_component::spinner::Spinner;
+use ironpress::{HtmlConverter, PageSize};
+use minijinja::{Environment, HtmlEscape, Value, context, value::Serde};
+use serde::{Deserialize, Serialize};
+
+mod sheet;
+use sheet::Sheet;
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub(super) enum Paper {
+    #[default]
+    A4,
+    Letter,
+    Legal,
+}
+
+impl Paper {
+    pub(super) const ALL: [Paper; 3] = [Paper::A4, Paper::Letter, Paper::Legal];
+
+    fn size(self) -> PageSize {
+        match self {
+            Paper::A4 => PageSize::A4,
+            Paper::Letter => PageSize::LETTER,
+            Paper::Legal => PageSize::LEGAL,
+        }
+    }
+}
+
+/// The files of a layout.
+#[derive(Debug, Clone, Copy)]
+struct Layout<'a> {
+    html: &'a str,
+    css: &'a str,
+}
+
+const STANDARD: Layout = Layout {
+    html: include_str!("../assets/play-sheet/sheet.html"),
+    css: include_str!("../assets/play-sheet/sheet.css"),
+};
+
+/// The sheet in the layout; what isn't markup in the template is escaped.
+fn html(sheet: &Sheet, layout: Layout) -> Result<String, minijinja::Error> {
+    let mut environment = Environment::new();
+    environment.add_filter("halves", halves);
+    environment.add_filter("css_string", css_string);
+    environment.add_filter("whole_words", whole_words);
+    environment.add_template("sheet.css", layout.css)?;
+    environment.add_template("sheet.html", layout.html)?;
+    let template = environment.get_template("sheet.html")?;
+    template.render(context! { sheet => Value::from(Serde(sheet)) })
+}
+
+/// The text as a CSS string.
+fn css_string(text: &str) -> Value {
+    let escaped = text.chars().map(|c| match c {
+        c if c.is_alphanumeric() || c == ' ' => c.to_string(),
+        c => format!("\\{:x} ", u32::from(c)),
+    });
+    Value::from_safe_string(format!("\"{}\"", escaped.collect::<String>()))
+}
+
+/// The text with nothing but its spaces to break it at: the renderer breaks words with
+/// brackets, slashes or plus signs anywhere.
+fn whole_words(text: Value) -> Value {
+    let Some(words) = text.as_str().filter(|_| !text.is_safe()) else {
+        return text;
+    };
+    let words = words.split(' ').map(|word| {
+        let escaped = HtmlEscape(word);
+        match word.contains(['/', '+', '(', ')', '[', ']', '{', '}']) {
+            true => format!("<span class=\"whole\">{escaped}</span>"),
+            false => escaped.to_string(),
+        }
+    });
+    Value::from_safe_string(words.collect::<Vec<_>>().join(" "))
+}
+
+/// Groups of entries as two lists of about the same height; a group may be in both.
+fn halves(groups: Vec<Value>) -> Result<Vec<Vec<Value>>, minijinja::Error> {
+    let mut read = Vec::new();
+    for group in groups {
+        let mut entries = Vec::new();
+        for entry in group.get_attr("entries")?.try_iter()? {
+            // The remarks are below it.
+            let dice = entry.get_attr("dice").unwrap_or_default();
+            let remarks = dice.get_attr("remarks").unwrap_or_default();
+            entries.push((1 + remarks.len().unwrap_or(0), entry));
+        }
+        read.push((group.get_attr("title")?, entries));
+    }
+    // A title takes a line too.
+    let lines = read.iter();
+    let lines = lines.map(|(_, entries)| 1 + entries.iter().map(|(n, _)| n).sum::<usize>());
+    let all: usize = lines.sum();
+    let mut halves = vec![Vec::new(), Vec::new()];
+    let mut above = 0;
+    for (title, entries) in read {
+        above += 1;
+        let mut parts = [Vec::new(), Vec::new()];
+        for (lines, entry) in entries {
+            // Where its middle is.
+            let right = 2 * above + lines > all && !(halves[0].is_empty() && parts[0].is_empty());
+            parts[usize::from(right)].push(entry);
+            above += lines;
+        }
+        for (half, entries) in halves.iter_mut().zip(parts) {
+            if !entries.is_empty() {
+                half.push(context! { title => title.clone(), entries });
+            }
+        }
+    }
+    Ok(halves)
+}
+
+fn pdf(html: &str, paper: Paper) -> Result<Vec<u8>, String> {
+    // Embedded, so that the sheet looks the same on every system.
+    let fonts: [(&str, &[u8]); 3] = [
+        (
+            "DINish",
+            include_bytes!("../assets/dinish/DINish-Regular.ttf"),
+        ),
+        ("DINish SemiBold", HEADING_FONT),
+        (
+            "DINish Condensed",
+            include_bytes!("../assets/dinish/DINishCondensed-SemiBold.ttf"),
+        ),
+    ];
+    let converter = HtmlConverter::new().page_size(paper.size());
+    let converter = fonts
+        .into_iter()
+        .fold(converter, |converter, (name, font)| {
+            converter.add_font(name, font.to_vec())
+        });
+    converter.convert(html).map_err(|e| e.to_string())
+}
+
+impl Persona {
+    /// Asks where to, writes the PDF there and opens it in the system's viewer, which prints.
+    /// The sheet shows the character as it is now, whatever is changed meanwhile.
+    pub(super) fn print(&mut self, _: &Print, window: &mut Window, cx: &mut Context<Self>) {
+        let (Ok(rules), Some(character), false) = (&self.rules, &self.character, self.printing)
+        else {
+            return;
+        };
+        let sheet = Sheet::of(rules, character);
+        let paper = cx.global::<Settings>().paper;
+        let suggested = match &self.path {
+            Some(path) => path.with_extension("pdf"),
+            None => PathBuf::from(format!("{}.pdf", character.name)),
+        };
+        self.printing = true;
+        cx.spawn_in(window, async move |this, cx| {
+            if let Some(path) = ask_path(&suggested, cx).await {
+                write_sheet(sheet, paper, path, cx).await;
+            }
+            this.update(cx, |this, _| this.printing = false).ok();
+        })
+        .detach();
+    }
+}
+
+/// Tells that it is at work, as that takes a second or more.
+async fn write_sheet(sheet: Sheet, paper: Paper, path: PathBuf, cx: &mut AsyncWindowContext) {
+    struct Generating;
+    let told = Notification::new()
+        .id::<Generating>()
+        .autohide(false)
+        .content(|_, _, _| {
+            let row = div().h_flex().gap_3().text_sm();
+            row.child(Spinner::new())
+                .child("Generating play sheet")
+                .into_any_element()
+        });
+    cx.update(|window, cx| window.push_notification(told, cx))
+        .ok();
+    let file = path.clone();
+    let made = cx.background_spawn(async move {
+        let html = html(&sheet, STANDARD).map_err(|e| e.to_string())?;
+        let pdf = pdf(&html, paper)?;
+        replace_file(&file, pdf, false).map_err(|e| e.to_string())
+    });
+    let made = made.await;
+    cx.update(|window, cx| {
+        window.remove_notification::<Generating>(cx);
+        match made {
+            Ok(()) => cx.open_with_system(&path),
+            Err(e) => {
+                let message = format!("Couldn't write {}: {e}", file_name(&path));
+                window.push_notification(Notification::error(message), cx);
+            }
+        }
+    })
+    .ok();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use persona_sr5_core::character::Contact;
+
+    fn contact(name: &str) -> Contact {
+        Contact {
+            name: name.into(),
+            connection: 3,
+            loyalty: 2,
+        }
+    }
+
+    fn standard(rules: &Rules, character: &Character) -> String {
+        html(&Sheet::of(rules, character), STANDARD).unwrap()
+    }
+
+    #[test]
+    fn names_never_become_markup() {
+        let (rules, mut character) = rules_and_human();
+        character.name = "Night & \"</style><i>Day".into();
+        character.contacts = vec![contact("<b>Fixer</b>")];
+        let html = standard(&rules, &character);
+        assert_eq!(html.matches("</style>").count(), 1);
+        assert!(!html.contains("<i>Day") && !html.contains("<b>Fixer"));
+        assert!(html.contains("<span class=\"whole\">&lt;b&gt;Fixer&lt;&#x2f;b&gt;</span>"));
+        assert!(html.contains("content: \"Night \\26  \\22 \\3c \\2f style"));
+    }
+
+    #[test]
+    fn long_lists_go_on_over_the_page() {
+        let (rules, mut character) = rules_and_human();
+        let pages = |character: &Character, paper| {
+            let pdf = pdf(&standard(&rules, character), paper).unwrap();
+            assert!(pdf.starts_with(b"%PDF"));
+            let text = String::from_utf8_lossy(&pdf).replace("/Type /Pages", "");
+            text.matches("/Type /Page").count()
+        };
+        for paper in Paper::ALL {
+            assert_eq!(pages(&character, paper), 1, "{paper:?}");
+        }
+        // Beside another column, where the renderer may cut off what doesn't fit.
+        character.contacts = (0..150).map(|i| contact(&i.to_string())).collect();
+        assert!(pages(&character, Paper::A4) >= 4);
+    }
+
+    #[test]
+    fn a_group_may_be_in_both_halves() {
+        let group = |title: &str, entries: &[i32]| context! { title, entries => entries.to_vec() };
+        let shown = |groups| {
+            let halves = halves(groups).unwrap().into_iter();
+            let halves = halves.map(|half| {
+                let groups = half.iter();
+                let groups = groups.map(|g| {
+                    let of = |name| g.get_attr(name).unwrap();
+                    format!("{}{}", of("title"), of("entries"))
+                });
+                groups.collect::<Vec<_>>().join(" ")
+            });
+            halves.collect::<Vec<_>>()
+        };
+        let split = shown(vec![group("a", &[1]), group("b", &[2, 3, 4, 5])]);
+        assert_eq!(split, ["a[1] b[2]", "b[3, 4, 5]"]);
+        assert_eq!(shown(vec![group("a", &[1])]), ["a[1]", ""]);
+        assert_eq!(shown(Vec::new()), ["", ""]);
+    }
+
+    #[test]
+    fn notes_stand_by_their_values() {
+        let (rules, mut character) = rules_and_human();
+        let line = |character: &Character| {
+            let html = standard(&rules, character);
+            let start = html.find("Toxin Resistance").unwrap();
+            html[start..start + html[start..].find("</tr>").unwrap()].to_owned()
+        };
+        assert!(!line(&character).contains("class=\"note\""));
+        let allergy =
+            "id = \"quality/allergy\"\nparts = { prevalence = \"common\", severity = \"mild\" }";
+        character.qualities = vec![toml::from_str(allergy).unwrap()];
+        assert_eq!(line(&character).matches("class=\"note\"").count(), 2);
+    }
+}

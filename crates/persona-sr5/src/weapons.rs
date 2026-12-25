@@ -1,7 +1,7 @@
 //! What weapons, their accessories and ammunition do, in the words of the book tables.
 
 use super::*;
-use persona_sr5_core::character::UnarmedKind;
+use persona_sr5_core::character::{Unarmed, UnarmedKind};
 use persona_sr5_core::rules::{Accuracy, Blast, FiringRange, Load, SpecialDamage, Weapon};
 
 /// A way to attack, or what an accessory or ammunition does for one.
@@ -24,18 +24,11 @@ pub(super) fn weapon_texts<'a>(
     let Some(gear) = pick.gear(rules) else {
         return Vec::new();
     };
-    let ways = gear.weapons.iter().flat_map(|w| {
-        let by_hand = character.attack_by_hand(rules, pick, host, w);
-        let attacks = std::iter::once(character.attack(rules, pick, host, w)).chain(by_hand);
-        attacks.map(|attack| {
-            let skill = attack.mounted.map_or(&*w.skill, |_| GUNNERY);
-            let title = display_name(rules, "skills", skill);
-            AttackText {
-                lines: weapon_lines(rules, title.clone(), w, &attack),
-                title,
-                pool: attack.pool,
-            }
-        })
+    let ways = weapon_ways(rules, character, pick, gear, host);
+    let ways = ways.map(|mut way| AttackText {
+        lines: weapon_lines(&way),
+        title: way.skill,
+        pool: way.pool.take(),
     });
     let mut texts: Vec<_> = ways.collect();
     let mut helps = Vec::new();
@@ -65,86 +58,126 @@ pub(super) fn weapon_texts<'a>(
     texts
 }
 
-/// Which way it is where there are several, what it is rolled with, then the rest.
-fn weapon_lines(
-    rules: &Rules,
-    skill: String,
-    weapon: &Weapon,
-    attack: &AttackValues,
-) -> Vec<String> {
-    let mut parts = vec![skill];
-    let by_hand = attack.mounted.is_some_and(|m| m.by_hand);
-    if by_hand {
-        parts.push("By hand".into());
-    }
-    match weapon.accuracy {
-        Some(Accuracy::Limit(_)) => {
-            let more = match attack.accuracy {
-                0 => String::new(),
-                n => format!(" {n:+}"),
-            };
-            parts.push(format!("Accuracy Physical limit{more}"));
-        }
-        Some(Accuracy::Fixed(own)) => parts.push(accuracy_text(own, attack)),
-        None => {}
-    }
+/// A way to attack with a weapon, its values as the book tables write them.
+pub(super) struct WeaponWay<'a> {
+    /// The skill's name.
+    pub(super) skill: String,
+    /// Which way it is where there are several.
+    pub(super) usage: Option<String>,
+    /// Fired by hand from a vehicle; the values are those by remote control.
+    pub(super) by_hand: bool,
+    pub(super) accuracy: Option<String>,
+    /// What else changes the limit.
+    pub(super) limits: Vec<String>,
+    pub(super) damage: Option<String>,
+    pub(super) ap: i32,
+    pub(super) reach: u8,
+    pub(super) blast: Option<String>,
+    pub(super) modes: String,
+    pub(super) recoil: Option<String>,
+    pub(super) ammo: String,
+    pub(super) range: Option<String>,
+    pub(super) loaded: Option<String>,
+    pub(super) pool: Option<DicePool<'a>>,
+}
+
+/// Each way to attack with the weapon `pick`, which is part of `host`.
+pub(super) fn weapon_ways<'a>(
+    rules: &'a Rules,
+    character: &'a Character,
+    pick: &'a GearPick,
+    gear: &'a Gear,
+    host: Option<&GearPick>,
+) -> impl Iterator<Item = WeaponWay<'a>> {
+    gear.weapons.iter().flat_map(move |w| {
+        let by_hand = character.attack_by_hand(rules, pick, host, w);
+        let attacks = std::iter::once(character.attack(rules, pick, host, w)).chain(by_hand);
+        attacks.map(|attack| weapon_way(rules, w, attack))
+    })
+}
+
+fn weapon_way<'a>(rules: &Rules, weapon: &Weapon, attack: AttackValues<'a>) -> WeaponWay<'a> {
+    let skill = attack.mounted.map_or(&*weapon.skill, |_| GUNNERY);
+    let mut limits = Vec::new();
     if attack.burst_accuracy > 0 {
         let more = attack.burst_accuracy;
-        parts.push(format!("+{more} for more than one bullet"));
+        limits.push(format!("+{more} for more than one bullet"));
     }
     if let Some(sensor) = attack.mounted.and_then(|m| m.sensor) {
-        parts.push(format!("Sensor {sensor} with passive targeting"));
+        limits.push(format!("Sensor {sensor} with passive targeting"));
     }
     if let Some(more) = attack.mounted.map(|m| m.jumped_in).filter(|n| *n > 0) {
-        parts.push(format!("Limit +{more} jumped in"));
+        limits.push(format!("Limit +{more} jumped in"));
     }
-    if by_hand {
+    let modes: Vec<_> = weapon.modes.iter().map(|m| m.name()).collect();
+    let ammo = weapon.ammo.iter();
+    let ammo = ammo.map(|m| format!("{} {}", m.rounds, m.feed.name()));
+    let usage = weapon.usage.as_ref();
+    WeaponWay {
+        skill: display_name(rules, "skills", skill),
+        usage: usage.map(|id| display_name(rules, "gear-features", id)),
+        by_hand: attack.mounted.is_some_and(|m| m.by_hand),
+        accuracy: weapon.accuracy.map(|accuracy| match accuracy {
+            Accuracy::Limit(_) => match attack.accuracy {
+                0 => "Physical limit".into(),
+                n => format!("Physical limit {n:+}"),
+            },
+            Accuracy::Fixed(own) => accuracy_text(own, &attack),
+        }),
+        limits,
+        damage: match &attack.damage {
+            Some(damage) => Some(damage.to_string()),
+            None if weapon.fires.is_some() && attack.loaded.is_none() => Some("as loaded".into()),
+            None => None,
+        },
+        ap: attack.ap,
+        reach: weapon.reach,
+        blast: attack.blast.map(|blast| match blast {
+            Blast::PerMeter(less) => format!("-{less}/m"),
+            Blast::Radius(meters) => format!("{meters} m radius"),
+        }),
+        modes: modes.join("/"),
+        recoil: attack.recoil.map(|[plain, full]| bracketed(plain, full)),
+        ammo: ammo.collect::<Vec<_>>().join(" or "),
+        range: attack.range.map(range_text),
+        loaded: attack.loaded.map(|a| display_name(rules, "gear", &a.id)),
+        pool: attack.pool,
+    }
+}
+
+/// Which way it is where there are several, what it is rolled with, then the rest.
+fn weapon_lines(way: &WeaponWay) -> Vec<String> {
+    let mut parts = vec![way.skill.clone()];
+    if way.by_hand {
+        parts.push("By hand".into());
+    }
+    parts.extend(way.accuracy.iter().map(|a| format!("Accuracy {a}")));
+    parts.extend(way.limits.iter().cloned());
+    if way.by_hand {
         // The rest is above, with the remote control.
         return vec![parts.join(" · ")];
     }
     let mut rest = Vec::new();
-    match &attack.damage {
-        Some(damage) => rest.push(format!("DV {damage}")),
-        None if weapon.fires.is_some() && attack.loaded.is_none() => {
-            rest.push("DV as loaded".into());
-        }
-        None => {}
+    rest.extend(way.damage.iter().map(|d| format!("DV {d}")));
+    if way.ap != 0 {
+        rest.push(format!("AP {:+}", way.ap));
     }
-    if attack.ap != 0 {
-        rest.push(format!("AP {:+}", attack.ap));
+    if way.reach > 0 {
+        rest.push(format!("Reach {}", way.reach));
     }
-    if weapon.reach > 0 {
-        rest.push(format!("Reach {}", weapon.reach));
-    }
-    match attack.blast {
-        Some(Blast::PerMeter(less)) => rest.push(format!("Blast -{less}/m")),
-        Some(Blast::Radius(meters)) => rest.push(format!("Blast {meters} m radius")),
-        None => {}
-    }
-    if !weapon.modes.is_empty() {
-        let modes: Vec<_> = weapon.modes.iter().map(|m| m.name()).collect();
-        rest.push(modes.join("/"));
-    }
-    if let Some([plain, full]) = attack.recoil {
-        rest.push(format!("RC {}", bracketed(plain, full)));
-    }
-    if !weapon.ammo.is_empty() {
-        let ammo = weapon.ammo.iter();
-        let ammo = ammo.map(|m| format!("{} {}", m.rounds, m.feed.name()));
-        rest.push(ammo.collect::<Vec<_>>().join(" or "));
-    }
-    rest.extend(attack.range.map(range_text));
-    if let Some(ammo) = attack.loaded {
-        let name = display_name(rules, "gear", &ammo.id);
-        rest.push(format!("Loaded: {name}"));
-    }
-    let usage = weapon.usage.iter();
-    let usage = usage.map(|id| display_name(rules, "gear-features", id));
+    rest.extend(way.blast.iter().map(|b| format!("Blast {b}")));
+    rest.push(way.modes.clone());
+    rest.extend(way.recoil.iter().map(|r| format!("RC {r}")));
+    rest.push(way.ammo.clone());
+    rest.extend(way.range.iter().map(|r| format!("Range {r}")));
+    rest.extend(way.loaded.iter().map(|name| format!("Loaded: {name}")));
+    rest.retain(|text| !text.is_empty());
     let values = [parts, rest].into_iter().filter(|p| !p.is_empty());
+    let usage = way.usage.iter().cloned();
     usage.chain(values.map(|p| p.join(" · "))).collect()
 }
 
-/// "Accuracy 5 (7)", "Accuracy 5 (6, 7 with a smartlink)".
+/// "5 (7)", "5 (6, 7 with a smartlink)".
 fn accuracy_text(own: u8, attack: &AttackValues) -> String {
     let plain = plus(own, attack.accuracy);
     let linked = attack.aim_smartlinked;
@@ -152,8 +185,8 @@ fn accuracy_text(own: u8, attack: &AttackValues) -> String {
     let aimed = (attack.aim > 0).then(|| plain.saturating_add(attack.aim).to_string());
     let more: Vec<_> = aimed.into_iter().chain(linked).collect();
     match more.is_empty() {
-        true => format!("Accuracy {plain}"),
-        false => format!("Accuracy {plain} ({})", more.join(", ")),
+        true => plain.to_string(),
+        false => format!("{plain} ({})", more.join(", ")),
     }
 }
 
@@ -165,24 +198,29 @@ fn plus(value: u8, bonus: i32) -> u8 {
 /// weapon, the body's first.
 pub(super) fn unarmed_texts<'a>(rules: &'a Rules, character: &'a Character) -> Vec<AttackText<'a>> {
     let texts = character.unarmed(rules).into_iter().map(|attack| {
-        let with = attack.limb.map(|limb| capitalized(&limb));
+        let with = attack.limb.as_ref().map(|limb| capitalized(limb));
         let with = with.unwrap_or_else(|| "Accuracy Physical limit".to_owned());
-        let kind = match attack.kind {
-            UnarmedKind::Stun => "S",
-            UnarmedKind::Physical => "P",
-            UnarmedKind::Either => "P or S",
-        };
         let ap = match attack.ap {
             0 => String::new(),
             ap => format!(" · AP {ap:+}"),
         };
         AttackText {
             title: "Unarmed".to_owned(),
-            lines: vec![format!("{with} · DV {}{kind}{ap}", attack.damage)],
+            lines: vec![format!("{with} · DV {}{ap}", unarmed_damage(&attack))],
             pool: attack.pool,
         }
     });
     texts.collect()
+}
+
+/// "5S", "7P or S".
+pub(super) fn unarmed_damage(attack: &Unarmed) -> String {
+    let kind = match attack.kind {
+        UnarmedKind::Stun => "S",
+        UnarmedKind::Physical => "P",
+        UnarmedKind::Either => "P or S",
+    };
+    format!("{}{kind}", attack.damage)
 }
 
 /// "5 (7)": the value with everything in use in brackets, as the books print it.
@@ -194,16 +232,13 @@ pub(super) fn bracketed(plain: i32, full: i32) -> String {
     }
 }
 
-/// "Range 5/20/40/60 m", "Range 5-50/100/150/500 m": where short to extreme range end.
+/// "5/20/40/60 m", "5-50/100/150/500 m": where short to extreme range end.
 fn range_text(range: FiringRange) -> String {
     let from = match range.from {
         0 => String::new(),
         from => format!("{from}-"),
     };
-    format!(
-        "Range {from}{} m",
-        range.to.map(|n| n.to_string()).join("/")
-    )
+    format!("{from}{} m", range.to.map(|n| n.to_string()).join("/"))
 }
 
 /// "DV -2S(e)", "AP -5 in place of the weapon's".

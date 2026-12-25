@@ -172,21 +172,20 @@ pub(super) fn drake(
         move |_, c, owed| edit_pick(c, &id, |pick| pick.owed = owed),
     );
 
-    let element_name = |id: &str| display_name(rules, "elements", id);
     let elements = rules
         .elements
         .iter()
         .filter(|e| e.id == drake.element || allowed(rules, character, "elements", &e.id))
         .map(|e| {
             let own = e.id == drake.element;
-            let mut label = element_name(&e.id);
+            let mut label = display_name(rules, "elements", &e.id);
             if !own {
                 label += &format!(" ({} Karma)", drake.element_karma);
             }
             (label, (!own).then(|| e.id.clone()))
         })
         .collect();
-    let element = element_name(pick.element.as_ref().unwrap_or(&drake.element));
+    let element = drake_element(rules, pick, drake);
     let id = quality.clone();
     let elements = select(
         "drake-element",
@@ -297,12 +296,8 @@ fn dracoform(rules: &Rules, character: &Character, element: &str, cx: &App) -> D
     let Some(form) = character.dracoform(rules) else {
         return hidden("No shifting while Karma is owed or without Magic.");
     };
-    let name = |id: &str| display_name(rules, "drake-powers", id);
-    let text = |label: String, value: String| (label, value.into_any_element());
-    let lasts = form.shift_turns(rules).map_or("no limit".into(), |turns| {
-        format!("{turns} Combat Turns, then 2S unresisted per turn")
-    });
-    let mut lines = vec![text("Shift (Complex Action)".into(), lasts)];
+    let text = |(label, value): (String, String)| (label, value.into_any_element());
+    let mut lines = vec![text(shift_text(rules, &form))];
     lines.extend(NATURAL.map(|attribute| {
         let (own, shifted) = (
             character.attribute(rules, attribute),
@@ -313,8 +308,36 @@ fn dracoform(rules: &Rules, character: &Character, element: &str, cx: &App) -> D
         } else {
             format!("{shifted} (from {own})")
         };
-        text(format!("{attribute:?}"), value)
+        text((format!("{attribute:?}"), value))
     }));
+    let moves = drake_moves(rules, &form, element).into_iter();
+    let moves: Vec<_> = moves.map(text).collect();
+    let moves = (!moves.is_empty()).then(|| titled_lines("Attacks and movement", moves, cx));
+    div()
+        .v_flex()
+        .gap_5()
+        .child(titled_lines("Dracoform", lines, cx))
+        .children(moves)
+        .child(stats(rules, &form, cx))
+}
+
+/// The element of the dracoform's Elemental Attack.
+pub(super) fn drake_element(rules: &Rules, pick: &QualityPick, drake: &Drake) -> String {
+    let element = pick.element.as_ref().unwrap_or(&drake.element);
+    display_name(rules, "elements", element)
+}
+
+/// What shifting takes and how long it lasts.
+pub(super) fn shift_text(rules: &Rules, form: &Character) -> (String, String) {
+    let lasts = form.shift_turns(rules).map_or("no limit".into(), |turns| {
+        format!("{turns} Combat Turns, then 2S unresisted per turn")
+    });
+    ("Shift (Complex Action)".into(), lasts)
+}
+
+/// The attacks and the movement of the dracoform `form`.
+pub(super) fn drake_moves(rules: &Rules, form: &Character, element: &str) -> Vec<(String, String)> {
+    let name = |id: &str| display_name(rules, "drake-powers", id);
     let mut moves = Vec::new();
     for attack in form.drake_attacks(rules) {
         let power = rules.drake_powers.iter().find(|p| p.id == attack.power);
@@ -323,23 +346,17 @@ fn dracoform(rules: &Rules, character: &Character, element: &str, cx: &App) -> D
         if elemental {
             value += &format!(", {element}");
         }
-        moves.push(text(name(attack.power), value));
+        moves.push((name(attack.power), value));
     }
     let agility = u16::from(form.attribute(rules, Attribute::Agility));
     for (power, _) in form.drake_powers(rules) {
         if let Some(m) = &power.movement {
             let [walk, run] = [m.walk, m.run].map(|by| agility * u16::from(by));
             let value = format!("{walk} / {run} m, +{} m per Sprint hit", m.sprint);
-            moves.push(text(name(&power.id), value));
+            moves.push((name(&power.id), value));
         }
     }
-    let moves = (!moves.is_empty()).then(|| titled_lines("Attacks and movement", moves, cx));
-    div()
-        .v_flex()
-        .gap_5()
-        .child(titled_lines("Dracoform", lines, cx))
-        .children(moves)
-        .child(stats(rules, &form, cx))
+    moves
 }
 
 #[cfg(test)]

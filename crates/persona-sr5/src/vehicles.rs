@@ -35,7 +35,7 @@ pub(super) fn vehicle_text<'a>(
 }
 
 /// "4/3" on and off the road, or one number for both.
-fn road_text([road, off]: [u8; 2]) -> String {
+pub(super) fn road_text([road, off]: [u8; 2]) -> String {
     if road == off {
         road.to_string()
     } else {

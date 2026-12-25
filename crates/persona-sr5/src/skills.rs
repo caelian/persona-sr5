@@ -285,6 +285,34 @@ fn skill_list(
         .scrollbar(&view.scroll, ScrollbarAxis::Vertical)
 }
 
+/// A skill the character can roll, untrained ones included.
+pub(super) struct SkillPool<'a> {
+    pub(super) skill: &'a Skill,
+    pub(super) detail: Option<String>,
+    pub(super) name: String,
+    pub(super) pool: DicePool<'a>,
+    pub(super) trained: bool,
+}
+
+pub(super) fn skill_pools<'a>(
+    rules: &'a Rules,
+    character: &'a Character,
+) -> impl Iterator<Item = SkillPool<'a>> {
+    rules.skills.iter().flat_map(move |skill| {
+        let details = character.skill_details(rules, skill).into_iter();
+        details.filter_map(move |detail| {
+            let pool = character.dice_pool(rules, &skill.id, detail.as_deref())?;
+            Some(SkillPool {
+                skill,
+                name: skill_label(rules, &skill.id, &detail),
+                pool,
+                trained: is_trained(rules, character, &skill.id, detail.as_deref()),
+                detail,
+            })
+        })
+    })
+}
+
 /// Whether the skill is learned or comes from an activesoft.
 pub(super) fn is_trained(
     rules: &Rules,

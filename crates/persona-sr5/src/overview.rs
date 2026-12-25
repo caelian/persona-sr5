@@ -86,7 +86,7 @@ fn shown_of(all: usize) -> String {
 
 /// A box of a condition monitor, by what filling it does.
 #[derive(Debug, Clone, Copy, PartialEq)]
-enum WoundBox {
+pub(super) enum WoundBox {
     /// Never counts for wound modifiers.
     Ignored,
     Counted,
@@ -94,7 +94,7 @@ enum WoundBox {
     Step(u8),
 }
 
-fn wound_boxes(count: u8, d: &Derived) -> Vec<WoundBox> {
+pub(super) fn wound_boxes(count: u8, d: &Derived) -> Vec<WoundBox> {
     let ignored = d.wound_boxes_ignored;
     let interval = d.wound_interval.max(1);
     let filling = |n: u8| match n {
@@ -257,17 +257,8 @@ fn best_skills(rules: &Rules, character: &Character, cx: &mut Context<Persona>) 
 
 /// The trained active skills that can be rolled, most dice first, then by name.
 fn trained_pools<'a>(rules: &'a Rules, character: &'a Character) -> Vec<(String, DicePool<'a>)> {
-    let mut pools = Vec::new();
-    for skill in &rules.skills {
-        for detail in character.skill_details(rules, skill) {
-            let picked = detail.as_deref();
-            if is_trained(rules, character, &skill.id, picked)
-                && let Some(pool) = character.dice_pool(rules, &skill.id, picked)
-            {
-                pools.push((skill_label(rules, &skill.id, &detail), pool));
-            }
-        }
-    }
+    let pools = skill_pools(rules, character).filter(|s| s.trained);
+    let mut pools: Vec<_> = pools.map(|s| (s.name, s.pool)).collect();
     pools.sort_by(|(a, x), (b, y)| y.total().cmp(&x.total()).then_with(|| a.cmp(b)));
     pools
 }
@@ -362,15 +353,12 @@ fn lifestyle_costs(rules: &Rules, character: &Character, cx: &mut Context<Person
     let costs = character.lifestyle_costs(rules);
     let picks = character.lifestyles.iter().zip(&costs);
     let rows = picks.map(|(pick, cost)| {
-        let paid = match pick.permanent {
-            true => "permanent".into(),
-            false => format!(
-                "{} a month, {}",
-                nuyen(cost.month),
-                counted(pick.months.into(), "month")
-            ),
-        };
-        line(lifestyle_label(rules, pick), paid, false, cx)
+        line(
+            lifestyle_label(rules, pick),
+            paid_text(pick, cost),
+            false,
+            cx,
+        )
     });
     let upkeep = upkeep(rules, character).into_iter();
     let upkeep = upkeep.map(|(label, cost)| line(label, nuyen(cost), false, cx));

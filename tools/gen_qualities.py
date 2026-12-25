@@ -183,7 +183,8 @@ q("allergy", N, 'karma-parts.prevalence = [{ id = "uncommon", karma = 2 }, { id 
   extra='''effects = [
     { dice = { pool = { attributes = "physical" }, by = { severity = { mild = -2, moderate = -4 } }, when = "condition/allergen-exposure" } },
     { dice = { by = { severity = { severe = -4, extreme = -6 } }, when = "condition/allergen-exposure" } },
-    { dice = { by = { severity = { mild = -1, moderate = -2, severe = -3, extreme = -4 } }, when = "condition/allergen-attack" } },
+    { dice = { pool = { test = "damage-resistance" }, by = { severity = { mild = -1, moderate = -2, severe = -3, extreme = -4 } }, when = "condition/allergen-attack" } },
+    { dice = { pool = { test = "toxin-resistance" }, by = { severity = { mild = -1, moderate = -2, severe = -3, extreme = -4 } }, when = "condition/allergen-attack" } },
 ]''')
 q("astral-beacon", N, "karma = 10", ("Astral Beacon", 78), ("Astrales Leuchtfeuer", 89),
   requires=MAGIC)

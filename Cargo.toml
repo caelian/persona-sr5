@@ -16,9 +16,15 @@ embed-resource = "3.0.12"
 getrandom = "0.4"
 hyper = { version = "1", features = ["http1", "server"] }
 hyper-util = { version = "0.1", features = ["tokio"] }
+ironpress = "=1.7.0"
+minijinja = { version = "3.1.0", features = ["serde"] }
 schemars = "1.2.3"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1"
 toml = "1.2.3"
 rmcp = { version = "3.17.0", default-features = false, features = ["macros", "server"] }
 tokio = "1"
+
+# Unoptimized it takes ten seconds for a play sheet.
+[profile.dev.package.ironpress]
+opt-level = 2

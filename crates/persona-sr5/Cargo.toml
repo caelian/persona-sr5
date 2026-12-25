@@ -9,6 +9,8 @@ gpui.workspace = true
 gpui_platform.workspace = true
 gpui-component.workspace = true
 gpui-kit-assets.workspace = true
+ironpress.workspace = true
+minijinja.workspace = true
 persona-sr5-core = { path = "../persona-sr5-core" }
 persona-sr5-mcp = { path = "../persona-sr5-mcp" }
 serde.workspace = true

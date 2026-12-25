@@ -43,12 +43,12 @@ use persona_sr5_core::files::replace_file;
 use persona_sr5_core::names::*;
 use persona_sr5_core::profiles::*;
 use persona_sr5_core::rules::{
-    ANY_SPIRIT, AdeptPower, Attribute, AttributeKind, CORE_BOOK, DrakeAttack, DrakePower, Effect,
-    Gear, GearCategory, GearChoice, Grade, KnowledgeSkill, Legality, Limit, MagicOption, MagicType,
-    MatrixAttribute, MatrixTest, MentorKind, MentorSpirit, PoolTarget, PowerChoice, PriorityRow,
-    Quality, QualityKind, RAW, Rules, Skill, SkillCategory, SkillRef, SkillSet, SpellCategory,
-    SpellVersion, Stat, Test, Tradition, chooses_group, chooses_limit, chooses_matrix_action,
-    chooses_skill, chooses_spirit, data_dir,
+    ANY_SPIRIT, AdeptPower, Attribute, AttributeKind, CORE_BOOK, Drake, DrakeAttack, DrakePower,
+    Effect, Gear, GearCategory, GearChoice, Grade, KnowledgeSkill, Legality, Limit, MagicOption,
+    MagicType, MatrixAttribute, MatrixTest, MentorKind, MentorSpirit, PoolTarget, PowerChoice,
+    PriorityRow, Quality, QualityKind, RAW, Rules, Skill, SkillCategory, SkillRef, SkillSet,
+    SpellCategory, SpellVersion, Stat, Test, Tradition, chooses_group, chooses_limit,
+    chooses_matrix_action, chooses_skill, chooses_spirit, data_dir,
 };
 
 mod agents;
@@ -68,6 +68,7 @@ mod magic_choices;
 mod overview;
 mod panel;
 mod picker;
+mod play_sheet;
 mod profiles;
 mod qualities;
 mod resonance;
@@ -97,6 +98,7 @@ use magic_choices::*;
 use overview::*;
 use panel::*;
 use picker::*;
+use play_sheet::*;
 use profiles::*;
 use qualities::*;
 use resonance::*;
@@ -116,8 +118,10 @@ actions!(
         Open,
         Save,
         SaveAs,
+        Print,
         RuleProfiles,
         AiAgents,
+        OpenSettings,
         PersonaTheme,
         SystemTheme,
         About
@@ -160,6 +164,8 @@ struct Persona {
     knowledge_draft: Option<KnowledgePick>,
     /// The profile on the page of rule profiles while that is open; empty = the first.
     editing_profile: Option<String>,
+    /// A play sheet is being asked for or made; one at a time.
+    printing: bool,
 }
 
 /// A tab; its title is the variant name.
@@ -384,22 +390,22 @@ async fn save(this: WeakEntity<Persona>, ask: bool, cx: &mut AsyncWindowContext)
     let path = match path {
         Some(path) => path,
         None => {
-            let dir = suggested.parent().unwrap_or(Path::new("")).to_path_buf();
-            let name = suggested
-                .file_name()
-                .map(|n| n.to_string_lossy().into_owned());
-            let Ok(chosen) = cx.update(|_, cx| cx.prompt_for_new_path(&dir, name.as_deref()))
-            else {
+            let Some(path) = ask_path(&suggested, cx).await else {
                 return false;
             };
-            match chosen.await {
-                Ok(Ok(Some(path))) => path,
-                _ => return false,
-            }
+            path
         }
     };
     this.update_in(cx, |this, window, cx| this.write(path, window, cx))
         .unwrap_or(false)
+}
+
+/// Where to write a file; `None` when cancelled.
+async fn ask_path(suggested: &Path, cx: &mut AsyncWindowContext) -> Option<PathBuf> {
+    let dir = suggested.parent().unwrap_or(Path::new(""));
+    let name = suggested.file_name().map(|n| n.to_string_lossy());
+    let chosen = cx.update(|_, cx| cx.prompt_for_new_path(dir, name.as_deref()));
+    chosen.ok()?.await.ok()?.ok()?
 }
 
 /// The tabs the character needs, in the order a character is made.
@@ -558,6 +564,7 @@ impl Render for Persona {
             .on_action(cx.listener(Self::open))
             .on_action(cx.listener(Self::save))
             .on_action(cx.listener(Self::save_as))
+            .on_action(cx.listener(Self::print))
             .capture_action(cx.listener(before_name_input(Self::undo)))
             .capture_action(cx.listener(before_name_input(Self::redo)))
             .on_action(cx.listener(Self::undo))
@@ -571,6 +578,7 @@ impl Render for Persona {
             }))
             .on_action(cx.listener(|this, _: &RuleProfiles, _, cx| this.edit_profiles(cx)))
             .on_action(cx.listener(Self::agents_dialog))
+            .on_action(cx.listener(Self::settings_dialog))
             .child(
                 TitleBar::new()
                     .child(
@@ -707,6 +715,7 @@ fn open_window(
                     quality_draft: None,
                     knowledge_draft: None,
                     editing_profile: None,
+                    printing: false,
                 };
                 this.show_names(window, cx);
                 this
@@ -740,11 +749,12 @@ fn open_window(
 
 /// `secondary` is Cmd on macOS and Ctrl elsewhere, which only `KeyBinding::load` resolves.
 fn bind_shortcuts(cx: &mut App) {
-    let shortcuts: [(&str, Box<dyn Action>); 7] = [
+    let shortcuts: [(&str, Box<dyn Action>); 8] = [
         ("secondary-n", Box::new(New)),
         ("secondary-o", Box::new(Open)),
         ("secondary-s", Box::new(Save)),
         ("secondary-shift-s", Box::new(SaveAs)),
+        ("secondary-p", Box::new(Print)),
         ("secondary-z", Box::new(Undo)),
         ("secondary-shift-z", Box::new(Redo)),
         ("secondary-y", Box::new(Redo)),
@@ -755,10 +765,11 @@ fn bind_shortcuts(cx: &mut App) {
     cx.bind_keys(bindings);
 }
 
+const HEADING_FONT: &[u8] = include_bytes!("../assets/dinish/DINish-SemiBold.ttf");
+
 /// Without it headings fall back to one of the system's fonts.
 fn add_heading_font(cx: &App) {
-    let font = include_bytes!("../assets/dinish/DINish-SemiBold.ttf");
-    if let Err(e) = cx.text_system().add_fonts(vec![font.into()]) {
+    if let Err(e) = cx.text_system().add_fonts(vec![HEADING_FONT.into()]) {
         eprintln!("the heading font can't be loaded: {e}");
     }
 }

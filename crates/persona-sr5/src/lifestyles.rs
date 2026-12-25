@@ -57,6 +57,18 @@ pub(super) fn lifestyles(rules: &Rules, character: &Character, cx: &mut Context<
         .child(magic_list(head, rows, "No lifestyle chosen", cx))
 }
 
+/// "2,000¥ a month, 3 months".
+pub(super) fn paid_text(pick: &LifestylePick, cost: &LifestyleCost) -> String {
+    match pick.permanent {
+        true => "permanent".into(),
+        false => format!(
+            "{} a month, {}",
+            nuyen(cost.month),
+            counted(pick.months.into(), "month")
+        ),
+    }
+}
+
 /// What costs nuyen every month besides the lifestyles.
 pub(super) fn upkeep(rules: &Rules, character: &Character) -> Vec<(String, u32)> {
     let costs = character.upkeep(rules).into_iter();

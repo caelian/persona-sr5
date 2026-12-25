@@ -147,24 +147,8 @@ pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
         value("Mental limit", character.limit(rules, Limit::Mental)),
         value("Social limit", character.limit(rules, Limit::Social)),
     ];
-    let mut tests = vec![
-        test("Composure", Test::Composure),
-        test("Judge Intentions", Test::JudgeIntentions),
-        test("Memory", Test::Memory),
-    ];
-    if character
-        .qualities
-        .iter()
-        .any(|q| q.id == "quality/unsteady-hands")
-    {
-        tests.push(test("Unsteady Hands (4)", Test::UnsteadyHands));
-    }
-    if let Some(t) = character.mentor_test(rules) {
-        let mentor = t
-            .threshold
-            .map_or("Mentor".to_owned(), |n| format!("Mentor ({n})"));
-        tests.push(test(&mentor, Test::Mentor));
-    }
+    let tests = attribute_tests(rules, character).into_iter();
+    let mut tests: Vec<_> = tests.map(|(label, t)| test(&label, t)).collect();
     tests.push(text("Lift / carry", format!("{} / {} kg", d.lift, d.carry)));
     tests.push(text("Walk / run", format!("{} / {} m", d.walk, d.run)));
     tests.push(text("Essence", character.essence(rules).to_string()));
@@ -176,12 +160,7 @@ pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
         let of = character.stat_value(rules, stat);
         (of.total() > 0).then(|| value(label, of))
     };
-    let extras = [
-        ("Hardened mystic armor", Stat::HardenedMysticArmor),
-        ("Reach", Stat::Reach),
-        ("Biofeedback filtering", Stat::BiofeedbackFiltering),
-    ];
-    combat.extend(extras.into_iter().filter_map(some));
+    combat.extend(COMBAT_EXTRAS.into_iter().filter_map(some));
     tests.extend(some(("Notoriety", Stat::Notoriety)));
     let situational = character.situational_dice(rules);
     if !situational.is_empty() {
@@ -210,6 +189,32 @@ pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
         .gap_5()
         .text_sm()
         .children(sections.map(|(title, lines)| titled_lines(title, lines, cx)))
+}
+
+/// Combat values most characters have none of.
+pub(super) const COMBAT_EXTRAS: [(&str, Stat); 3] = [
+    ("Hardened mystic armor", Stat::HardenedMysticArmor),
+    ("Reach", Stat::Reach),
+    ("Biofeedback filtering", Stat::BiofeedbackFiltering),
+];
+
+/// The tests of attributes alone the character makes outside of combat, with their thresholds.
+pub(super) fn attribute_tests(rules: &Rules, character: &Character) -> Vec<(String, Test)> {
+    let mut tests = vec![
+        ("Composure".to_owned(), Test::Composure),
+        ("Judge Intentions".to_owned(), Test::JudgeIntentions),
+        ("Memory".to_owned(), Test::Memory),
+    ];
+    let mut qualities = character.qualities.iter();
+    if qualities.any(|q| q.id == "quality/unsteady-hands") {
+        tests.push(("Unsteady Hands (4)".to_owned(), Test::UnsteadyHands));
+    }
+    if let Some(t) = character.mentor_test(rules) {
+        let threshold = t.threshold.map(|n| format!(" ({n})"));
+        let label = format!("Mentor{}", threshold.unwrap_or_default());
+        tests.push((label, Test::Mentor));
+    }
+    tests
 }
 
 /// "10 + 1D6"

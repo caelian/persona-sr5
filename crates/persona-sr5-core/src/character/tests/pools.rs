@@ -281,7 +281,12 @@ fn conditional_quality_effects() {
     assert_eq!(conditional(&surprise), exposure(-2));
     // Agility 1 + Body 7.
     assert_eq!(mild.test_pool(&rules, Test::UnsteadyHands).base(), 8);
-    assert_eq!(situational_of(&mild, &rules), vec![attack(-1)]);
+    assert_eq!(situational_of(&mild, &rules), vec![]);
+    for test in [Test::DamageResistance, Test::ToxinResistance] {
+        let mut dice = conditional(&mild.test_pool(&rules, test));
+        dice.sort();
+        assert_eq!(dice, [attack(-1), exposure(-2).remove(0)], "{test:?}");
+    }
     let armorer = skill_dice(&mild, &rules, "skill/armorer");
     let juryrigging = Some("condition/juryrigging".to_owned());
     assert_eq!(
@@ -309,9 +314,9 @@ fn conditional_quality_effects() {
         conditional(&skill_dice(&severe, &rules, "skill/running")),
         vec![]
     );
-    let mut situational = situational_of(&severe, &rules);
-    situational.sort();
-    assert_eq!(situational, [attack(-3), exposure(-4).remove(0)]);
+    assert_eq!(situational_of(&severe, &rules), exposure(-4));
+    let toxin = severe.test_pool(&rules, Test::ToxinResistance);
+    assert_eq!(conditional(&toxin), vec![attack(-3)]);
 }
 
 #[test]

@@ -30,7 +30,7 @@ impl GearArea {
         GearArea::General,
     ];
 
-    fn of(category: GearCategory) -> Self {
+    pub(super) fn of(category: GearCategory) -> Self {
         match category {
             GearCategory::Blades
             | GearCategory::Clubs
