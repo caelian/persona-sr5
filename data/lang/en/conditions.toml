@@ -94,6 +94,14 @@ source = { book = "book/sg", page = 171 }
 name = "Climbing with gear"
 source = { book = "book/sr5", page = 134 }
 
+["condition/coaxed-vehicle-stunts"]
+name = "Difficult maneuvers (threshold 3 or higher) or stunts in those 1D6 minutes"
+source = { book = "book/sr5", page = 74 }
+
+["condition/coaxing-a-vehicle"]
+name = "Handling or Speed raised for 1D6 minutes in vehicle combat or a chase"
+source = { book = "book/sr5", page = 74 }
+
 ["condition/cooped-up"]
 name = "Action skill tests after a day without four hours outside on the move (cumulative per day)"
 source = { book = "book/hs", page = 46 }

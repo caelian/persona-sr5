@@ -117,8 +117,7 @@ effects = [{ modify = { stat = "sustain-free", by = [1, 2, 3, 4, 5, 6] } }]
 id = "quality/gearhead"
 kind = "positive"
 karma = 11
-# Speed or Handling +1 for 1D6 minutes in vehicle combat or chases (GRW p.85 errata).
-unmodelled = true
+effects = [{ limit = { pool = { category = "vehicle" }, when = "condition/coaxing-a-vehicle", by = 1 } }, { dice = { pool = { category = "vehicle" }, when = "condition/coaxed-vehicle-stunts", by = 2 } }]
 
 [[quality]]
 id = "quality/guts"

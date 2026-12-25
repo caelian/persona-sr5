@@ -74,6 +74,12 @@ id = "condition/climbing"
 id = "condition/climbing-with-gear"
 
 [[condition]]
+id = "condition/coaxed-vehicle-stunts"
+
+[[condition]]
+id = "condition/coaxing-a-vehicle"
+
+[[condition]]
 id = "condition/cooped-up"
 
 [[condition]]

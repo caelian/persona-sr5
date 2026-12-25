@@ -93,7 +93,8 @@ q("focused-concentration", P, "ratings = [4, 8, 12, 16, 20, 24]", ("Focused Conc
   requires='{ any = [{ skill = "skill/spellcasting" }, { magic-type = "magic-type/technomancer" }] }',
   extra='effects = [{ modify = { stat = "sustain-free", by = [1, 2, 3, 4, 5, 6] } }]')
 q("gearhead", P, "karma = 11", ("Gearhead", 74), ("Rennpilot", 85),
-  note="Speed or Handling +1 for 1D6 minutes in vehicle combat or chases (GRW p.85 errata).")
+  # Handling and Speed are the limits of the tests. DE: either is +1 (GRW p.85 errata), EN: Speed +20%.
+  extra='effects = [{ limit = { pool = { category = "vehicle" }, when = "condition/coaxing-a-vehicle", by = 1 } }, { dice = { pool = { category = "vehicle" }, when = "condition/coaxed-vehicle-stunts", by = 2 } }]')
 q("guts", P, "karma = 10", ("Guts", 74), ("Mut", 85),
   extra='effects = [{ dice = { when = "condition/resisting-fear", by = 2 } }]')
 # Not with Pain Resistance (Core p.74, GRW p.84), pain editor or damage compensators. Ruling (user, 2026-12-24): ignores boxes on each monitor.

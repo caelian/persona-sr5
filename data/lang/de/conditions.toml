@@ -94,6 +94,14 @@ source = { book = "book/sg-de", page = 198 }
 name = "Klettern mit Ausrüstung"
 source = { book = "book/sr5-de", page = 134 }
 
+["condition/coaxed-vehicle-stunts"]
+name = "Schwierige Manöver (Schwellenwert 3 oder höher) oder Stunts in diesen 1W6 Minuten"
+source = { book = "book/sr5-de", page = 85 }
+
+["condition/coaxing-a-vehicle"]
+name = "Handling oder Geschwindigkeit für 1W6 Minuten erhöht, im Kampf oder auf einer Verfolgungsjagd"
+source = { book = "book/sr5-de", page = 85 }
+
 ["condition/cooped-up"]
 name = "Proben mit Aktionsfertigkeiten nach einem Tag ohne vier Stunden Bewegung im Freien (kumulativ pro Tag)"
 source = { book = "book/ck", page = 45 }
