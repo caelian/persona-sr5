@@ -410,8 +410,8 @@ fn switched(rules: &Rules, pick: &GearPick) -> bool {
     pick.gear(rules).is_some_and(Gear::has_switch) && !pick.is_dormant(rules)
 }
 
-/// The lowest and highest Rating to choose from; a part rated by its host has none.
-/// The Ratings to choose from; that of a qi focus follows from its power.
+/// The lowest and highest Rating to choose from; `None` for a part rated by its host and for a
+/// qi focus, whose Force follows from its power.
 fn own_ratings(gear: &Gear) -> Option<[u8; 2]> {
     let set = gear.host_rated || gear.choice == Some(GearChoice::Power);
     gear.ratings.filter(|_| !set)
