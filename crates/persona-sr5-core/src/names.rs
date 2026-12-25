@@ -81,6 +81,16 @@ pub fn gear_label(rules: &Rules, pick: &GearPick) -> String {
     label
 }
 
+/// "Gas grenade (Pepper punch)": the ammunition with the substance in it.
+pub fn ammo_label(rules: &Rules, ammo: &GearPick) -> String {
+    let dose = ammo.dose(rules);
+    let dose = dose.map(|p| display_name(rules, "gear", &p.id));
+    with_choice(
+        display_name(rules, "gear", &ammo.id),
+        &dose.unwrap_or_default(),
+    )
+}
+
 /// The lifestyle with the name of the home.
 pub fn lifestyle_label(rules: &Rules, pick: &LifestylePick) -> String {
     with_choice(display_name(rules, "lifestyles", &pick.id), &pick.name)

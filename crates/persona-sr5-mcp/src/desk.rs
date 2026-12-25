@@ -4,12 +4,12 @@ use std::path::{Path, PathBuf, absolute};
 use std::sync::Arc;
 
 use persona_sr5_core::character::{
-    Character, DicePool, GUNNERY, GearPick, NATURAL, Scope, SkillKey,
+    Character, DicePool, GUNNERY, GearPick, NATURAL, Scope, SkillKey, ToxinValues,
 };
 use persona_sr5_core::edit::{attribute_range, attribute_start, losses, new_character};
 use persona_sr5_core::files::replace_file;
 use persona_sr5_core::names::{
-    gear_label, lifestyle_label, rule_changes, skill_label, specialization_name,
+    display_name, gear_label, lifestyle_label, rule_changes, skill_label, specialization_name,
 };
 use persona_sr5_core::profiles::Profiles;
 use persona_sr5_core::rules::{Attribute, LifestyleCategory, RUN_FASTER, Rules};
@@ -437,6 +437,19 @@ fn autopilot(rules: &Rules, c: &Character, pick: &GearPick) -> Option<Value> {
 }
 
 /// What the picks lead to.
+fn toxin(rules: &Rules, values: &ToxinValues) -> Value {
+    let features = values.gear.features.iter();
+    let effects = features.map(|id| display_name(rules, "gear-features", id));
+    json!({
+        "toxin": values.gear.id,
+        "power": values.power,
+        "penetration": values.toxin.penetration,
+        "damage": values.damage().map(|d| d.to_string()),
+        "combat-turns-until-effect": values.toxin.speed,
+        "effects": effects.collect::<Vec<_>>(),
+    })
+}
+
 fn values(rules: &Rules, c: &Character) -> Value {
     let attributes = NATURAL.into_iter().chain(SPECIAL).filter_map(|a| {
         let range = attribute_range(rules, c, a, attribute_start(rules, c, a)?);
@@ -542,7 +555,8 @@ fn values(rules: &Rules, c: &Character) -> Value {
                 "recoil-compensation": attack.recoil.map(|[plain, _]| plain),
                 "recoil-compensation-deployed": attack.recoil.map(|[_, full]| full),
                 "accuracy-burst-bonus": attack.burst_accuracy,
-                "damage": attack.damage.map(|d| d.to_string()),
+                "damage": attack.dealt().map(|d| d.to_string()),
+                "toxin": attack.toxin.map(|t| toxin(rules, &t)),
                 "ap": attack.ap,
                 "reach": attack.reach,
                 "rounds": weapon.ammo.iter().map(|m| pick.capacity_of(m.rounds)).collect::<Vec<_>>(),
@@ -555,6 +569,10 @@ fn values(rules: &Rules, c: &Character) -> Value {
             })
         })
     });
+    let picks = c.gear.iter().flat_map(GearPick::all);
+    let picks = picks.filter(|p| p.gear(rules).is_some_and(|g| g.toxin.is_some()));
+    let toxins = picks.filter_map(|p| c.toxin(rules, p));
+    let toxins = toxins.map(|t| toxin(rules, &t));
     let unarmed = c.unarmed(rules).into_iter().map(|attack| {
         let mut value = json!(attack);
         value["dice"] = json!(attack.pool.map(|pool| pool.total()));
@@ -645,6 +663,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
             json!({ "concealability": by, "items": items })
         }),
         "weapons": weapons.collect::<Vec<_>>(),
+        "toxins": toxins.collect::<Vec<_>>(),
         "vehicles": vehicles.collect::<Vec<_>>(),
         "rigger-console": console,
         "cyberlimbs": limbs.collect::<Vec<_>>(),

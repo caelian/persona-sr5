@@ -31,7 +31,9 @@
 # `mounts` in it: the weapon mounts it is sold with, `mount-body`: more Body when counting how many
 # fit; `mount-size`: the largest weapon they take, `manual-mounts`: those it is sold with work by hand
 # too. `autosoft`: what test of a vehicle it is for; `targeting`: the Rating of the Targeting
-# autosoft it is sold with. `weapon-mount`: the kind of mount a modification is; `size`: how large a weapon for one is.
+# autosoft it is sold with. `toxin`: `penetration` is like AP, `speed` in Combat Turns, `damage`: does its
+# Power as damage; `vectors`: how it gets into a body; `doses`: holds one of a substance with any of these
+# vectors, `dose-avail`: whose availability adds to its own. `weapon-mount`: the kind of mount a modification is; `size`: how large a weapon for one is.
 
 [[gear]]
 id = "device/meta-link"
@@ -1513,6 +1515,7 @@ avail = 3
 id = "medical/disposable-syringe"
 category = "medical"
 features = ["feature/holds-a-dose"]
+doses = ["injection"]
 cost = 10
 avail = 3
 
@@ -1547,6 +1550,7 @@ id = "medical/chem-patch"
 category = "medical"
 concealability = -6
 features = ["feature/holds-a-dose"]
+doses = ["contact", "ingestion", "inhalation", "injection"]
 cost = 200
 avail = 6
 
@@ -3432,6 +3436,7 @@ id = "weapon/injection-arrow"
 category = "bows"
 ratings = [1, 10]
 features = ["feature/rounds-dose"]
+doses = ["injection"]
 cost = { per-rating = 20 }
 avail = { base = 2, per-rating = 1 }
 legality = "restricted"
@@ -3475,6 +3480,7 @@ avail = 2
 id = "weapon/injection-bolt"
 category = "crossbows"
 features = ["feature/rounds-dose"]
+doses = ["injection"]
 cost = 50
 avail = 8
 legality = "restricted"
@@ -4489,6 +4495,7 @@ id = "ammo/dmso-gel-packs"
 category = "ammunition"
 pack = 10
 features = ["feature/rounds-dose"]
+doses = ["contact", "ingestion", "inhalation", "injection"]
 cost = 20
 avail = 2
 legality = "restricted"
@@ -4540,6 +4547,7 @@ id = "ammo/injection-darts"
 category = "ammunition"
 pack = 10
 features = ["feature/rounds-dose"]
+doses = ["injection"]
 cost = 75
 avail = 4
 legality = "restricted"
@@ -4617,6 +4625,8 @@ id = "explosive/gas-grenade"
 category = "grenades"
 concealability = 0
 weapons = [{ skill = "skill/throwing-weapons", specializations = ["non-aerodynamic"], accuracy = "physical", range = { to = [2, 4, 6, 10], times-strength = true }, blast = { radius = 10 } }]
+doses = ["inhalation"]
+dose-avail = true
 features = ["feature/gas-cloud"]
 wifi-features = ["wifi/detonation"]
 cost = 40
@@ -5369,3 +5379,90 @@ fits = { kind = "manual-operation" }
 adds-avail = true
 cost = 500
 avail = 1
+
+[[gear]]
+id = "toxin/cs-tear-gas"
+category = "toxins"
+vectors = ["contact", "inhalation"]
+toxin = { power = 8, speed = 1, damage = "stun" }
+features = ["feature/disorientation", "feature/nausea", "feature/inert-after-2"]
+cost = 20
+avail = 4
+legality = "restricted"
+
+[[gear]]
+id = "toxin/gamma-scopolamine"
+category = "toxins"
+vectors = ["injection"]
+toxin = { power = 12 }
+features = ["feature/paralysis", "feature/truth-serum"]
+cost = 200
+avail = 14
+legality = "forbidden"
+
+[[gear]]
+id = "toxin/narcoject"
+category = "toxins"
+vectors = ["injection"]
+toxin = { power = 15, damage = "stun" }
+cost = 50
+avail = 8
+legality = "restricted"
+
+[[gear]]
+id = "toxin/nausea-gas"
+category = "toxins"
+vectors = ["inhalation"]
+toxin = { power = 9, speed = 3 }
+features = ["feature/disorientation", "feature/nausea", "feature/inert-after-2"]
+cost = 25
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "toxin/neuro-stun-viii"
+category = "toxins"
+vectors = ["contact", "inhalation"]
+toxin = { power = 15, speed = 1, damage = "stun" }
+features = ["feature/disorientation", "feature/inert-after-10"]
+cost = 60
+avail = 12
+legality = "restricted"
+
+[[gear]]
+id = "toxin/neuro-stun-ix"
+category = "toxins"
+vectors = ["contact", "inhalation"]
+toxin = { power = 15, speed = 1, damage = "stun" }
+features = ["feature/disorientation", "feature/inert-after-1"]
+cost = 60
+avail = 13
+legality = "restricted"
+
+[[gear]]
+id = "toxin/neuro-stun-x"
+category = "toxins"
+vectors = ["contact", "inhalation"]
+toxin = { power = 15, penetration = -2, speed = 1, damage = "stun" }
+features = ["feature/disorientation", "feature/inert-after-1"]
+cost = 100
+avail = 14
+legality = "restricted"
+
+[[gear]]
+id = "toxin/pepper-punch"
+category = "toxins"
+vectors = ["contact", "inhalation"]
+toxin = { power = 11, speed = 1, damage = "stun" }
+features = ["feature/nausea"]
+cost = 5
+
+[[gear]]
+id = "toxin/seven-7"
+category = "toxins"
+vectors = ["contact", "inhalation"]
+toxin = { power = 12, penetration = -2, speed = 1, damage = "physical" }
+features = ["feature/disorientation", "feature/nausea", "feature/inert-after-10"]
+cost = 1000
+avail = 20
+legality = "forbidden"

@@ -7,7 +7,7 @@
 # chameleon suit EN 10R, 1,700, +2 to the Sneaking limit and with WiFi +2 dice; chemical seal EN 6,000; chemical protection EN table on
 # p.409 against contact only, but its text and GRW p.410 against inhalation too.
 # skilljack EN Essence Rating x 0.1, Rating x 20,000.
-# Weapons: gen_weapons.py. Vehicles and drones: gen_vehicles.py.
+# Weapons: gen_weapons.py. Vehicles and drones: gen_vehicles.py. Toxins: gen_toxins.py.
 # Not here yet: autosofts (drones).
 # muscle toner / augmentation: EN with nothing else that raises the attribute, DE not with muscle
 # replacement only. skillwires: DE erratum availability Rating x 3, both our books print x 4.
@@ -15,6 +15,7 @@
 import sys, pathlib, tomllib
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))  # -I leaves tools/ off sys.path
+import gen_toxins
 import gen_vehicles
 import gen_weapons
 from gen_common import fits, fits_item, per, q, write, texts
@@ -197,7 +198,7 @@ WIFI = [
 ]
 WIFI += gen_weapons.WIFI
 FEATURES = [("feature/" + x[0], *x[1:])
-            for x in COMMLINK + DECK + OTHER + gen_weapons.FEATURES + gen_vehicles.FEATURES]
+            for x in COMMLINK + DECK + OTHER + gen_weapons.FEATURES + gen_vehicles.FEATURES + gen_toxins.FEATURES]
 FEATURES += [("wifi/" + x[0], *x[1:]) for x in WIFI]
 # Those that are the same thing as an item, which then doesn't go in again.
 SAME_AS = {"feature/biomonitor": "medical/biomonitor", "feature/flashlight": "tool/flashlight"}
@@ -233,6 +234,7 @@ KINDS = {
     "identity": ["identification"],
     "tool": ["tools", "security-devices", "burglary-tools", "industrial-chemicals", "survival-gear"],
     "medical": ["medical"],
+    "toxin": ["toxins"],
     "vehicle": ["motorcycles", "cars", "trucks-and-vans", "boats", "submarines", "fixed-wing-aircraft",
                 "rotorcraft", "vectored-thrust-aircraft"],
     "drone": ["microdrones", "minidrones", "small-drones", "medium-drones", "large-drones"],
@@ -696,7 +698,7 @@ g("grapple-gun", ("Grapple gun", 449), ("Enterhakenkanone", 454), "special-weapo
 for id, en, de, avail, cost, extra in [
     ("biomonitor", "Biomonitor", "Vitalmonitor", 3, 300,
      [needs_wifi("biomonitor"), fits("biomonitor"), "sold-alone = true"]),
-    ("disposable-syringe", "Disposable syringe", "Einweg-Spritze", 3, 10, [feature("holds-a-dose")]),
+    ("disposable-syringe", "Disposable syringe", "Einweg-Spritze", 3, 10, [feature("holds-a-dose"), gen_toxins.doses("injection")]),
     ("medkit", "Medkit", "Medkit", per(1), per(250),
      [RATED, limit_and_wifi_dice("first-aid", "using-a-medkit"), needs_wifi("medkit")]),
     ("medkit-supplies", "Medkit supplies", "Medkit-Nachfüllpack", 0, 100, [feature("medkit-supplies")]),
@@ -705,7 +707,7 @@ for id, en, de, avail, cost, extra in [
 for id, en, de, avail, cost, extra in [
     ("antidote-patch", "Antidote patch", "Antidot-Patch", per(1), per(50),
      [RATED, resists("wearing-an-antidote-patch", TOXINS)]),
-    ("chem-patch", "Chem patch", "Chem-Patch", 6, 200, [feature("holds-a-dose")]),
+    ("chem-patch", "Chem patch", "Chem-Patch", 6, 200, [feature("holds-a-dose"), gen_toxins.ANY_DOSE]),
     ("stim-patch", "Stim patch", "Stim-Patch", per(2), per(25), [RATED, feature("stim-patch")]),
     ("tranq-patch", "Tranq patch", "Tranq-Patch", per(2), per(20), ["ratings = [1, 10]", feature("tranq-patch")]),
     ("trauma-patch", "Trauma patch", "Trauma-Patch", 6, 500, [feature("trauma-patch"), needs_wifi("trauma-patch")]),
@@ -1139,6 +1141,7 @@ g("reagents", ("Reagents, per dram", 461), ("Reagenzien, pro Dram", 467), "magic
 gen_weapons.add(g, feature, needs_wifi)
 gen_weapons.add_implants(g, implant, modification, feature, needs_wifi)
 gen_vehicles.add(g, feature)
+gen_toxins.add(g, feature)
 
 # GRW p.459-466; each side lists the other. Wired reflexes and reaction enhancers do go
 # together with the wireless of both on (`wifi-with`).
@@ -1161,7 +1164,7 @@ for i, (id, en, de, toml) in enumerate(G):
         G[i] = (id, en, de, toml.replace("\ncost = ", f"\nconflicts = [{', '.join(map(q, others))}]\ncost = ", 1))
 
 ids, built_in = {x[0] for x in G}, {x[0] for x in FEATURES}
-assert len(ids) == len(G) == 533, len(G)
+assert len(ids) == len(G) == 542, len(G)
 assert len(built_in) == len(FEATURES), "a feature is there twice"
 assert {*SAME_AS} <= built_in, SAME_AS
 named = {*SAME_AS.values()} | {x for pair in CONFLICTS for x in pair}
@@ -1206,7 +1209,9 @@ HEAD = """# Gear (Core p.243-246, p.267, p.318-320, p.421-466 / GRW p.241-243, p
 # `mounts` in it: the weapon mounts it is sold with, `mount-body`: more Body when counting how many
 # fit; `mount-size`: the largest weapon they take, `manual-mounts`: those it is sold with work by hand
 # too. `autosoft`: what test of a vehicle it is for; `targeting`: the Rating of the Targeting
-# autosoft it is sold with. `weapon-mount`: the kind of mount a modification is; `size`: how large a weapon for one is."""
+# autosoft it is sold with. `toxin`: `penetration` is like AP, `speed` in Combat Turns, `damage`: does its
+# Power as damage; `vectors`: how it gets into a body; `doses`: holds one of a substance with any of these
+# vectors, `dose-avail`: whose availability adds to its own. `weapon-mount`: the kind of mount a modification is; `size`: how large a weapon for one is."""
 assert not UNUSED_CONCEALABILITY, UNUSED_CONCEALABILITY
 write("data/gear.toml", "\n\n".join([HEAD] + [x[3] for x in G]) + "\n")
 write("data/lang/en/gear.toml", texts(G, 1, "sr5", {"identity/fake-license": LICENSES}))

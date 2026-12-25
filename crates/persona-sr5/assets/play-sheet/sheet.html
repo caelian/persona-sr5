@@ -79,7 +79,7 @@
 {%- set about = [w.usage, w.skill, w.control|lower if w.control else none]|select|join(", ") %}
 {%- set values = ["On " ~ w.on if w.on else none, "Reach " ~ w.reach if w.reach else none, "Blast " ~ w.blast if w.blast else none, "Loaded: " ~ w.loaded if w.loaded else none]|select|list + w.limits + w.item %}
 {%- set ap = "–" if not w.ap else ("+" ~ w.ap if w.ap > 0 else w.ap) %}
-{%- set more = [values|join(" · ")] + (w.dice.remarks if w.dice else []) + [parts(w)] %}
+{%- set more = [values|join(" · ")] + (w.dice.remarks if w.dice else []) + w.toxin + [parts(w)] %}
 {%- if w.control and not w.differs %}{{ row([name(w.name, about), dice(w.dice), dash(w.accuracy), "–", "–", "–", dash(w.recoil), "–", "–"], more) }}
 {%- else %}{{ row([name(w.name, about), dice(w.dice), dash(w.accuracy), name(dash(w.damage)), ap, dash(w.modes), dash(w.recoil), dash(w.ammo), dash(w.range)], more) }}{% endif %}
 {%- endmacro %}
@@ -88,7 +88,7 @@
 {%- macro knowledge_row(k, group) %}{{ row([name(k.name), "Native" if k.rating is none else k.rating, dice(k.dice)], k.dice.remarks if k.dice else [], group) }}{% endmacro %}
 {%- macro formula_row(f, group=none) %}{{ row([name(f.name), dice(f.dice), source(f.source)], f.dice.remarks if f.dice else [], group) }}{% endmacro %}
 {%- macro listed_row(it, group=none) %}{{ row([name(it.name, mark="Meta" if it.metatype else ""), source(it.source)], it.remarks, group) }}{% endmacro %}
-{%- macro gear_row(it, group) %}{{ row([item(it, "Off" if it.stowed else ("Bonded" if it.bonded else "")), source(it.source)], [parts(it)], group) }}{% endmacro %}
+{%- macro gear_row(it, group) %}{{ row([item(it, "Off" if it.stowed else ("Bonded" if it.bonded else "")), source(it.source)], [parts(it)] + it.toxin, group) }}{% endmacro %}
 
 {%- set number = namespace(n=1) -%}
 <!DOCTYPE html>

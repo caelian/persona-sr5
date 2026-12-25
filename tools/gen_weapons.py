@@ -9,6 +9,7 @@
 # Not here yet: ranges, the chemicals in gas grenades, darts and gel packs, the autosofts of the
 # smart firing platform.
 from gen_common import fits, fits_item, per, q
+from gen_toxins import ANY_DOSE, doses
 
 R, F = "restricted", "forbidden"
 
@@ -401,13 +402,14 @@ def add(g, feature, needs_wifi):
 
     # Up to Rating 10; what an arrow does depends on the bow.
     TO_10 = "ratings = [1, 10]"
-    DOSE = feature("rounds-dose")
+    # Injections only in what pierces the skin, anything in DMSO, gas in grenades (ruling, user 2026-12-25).
+    DOSE = [feature("rounds-dose"), doses("injection")]
     g("bow", ("Bow", 424), ("Bogen", 426), "bows", per(100), per(1),
       extra=[TO_10, attacks(attack("archery", 6, "R+2P", special=["bow"], more=["ap-per-ratings = 4"],
                                     ranges="bows", fires=items("weapon/arrow", "weapon/injection-arrow"))), USUALLY_BOTH])
     g("arrow", ("Arrow", 424), ("Pfeil", 426), "bows", per(2), per(1), extra=[TO_10])
     g("injection-arrow", ("Injection arrow", 424), ("Injektionspfeil", 426), "bows", per(20),
-      "{ base = 2, per-rating = 1 }", R, extra=[TO_10, DOSE])
+      "{ base = 2, per-rating = 1 }", R, extra=[TO_10, *DOSE])
     for en, de, accuracy, dv, ap, avail, legality, cost in [
         ("Light", "Leichte", 7, "5P", -1, 2, None, 300),
         ("Medium", "Mittlere", 6, "7P", -2, 4, R, 500),
@@ -417,7 +419,7 @@ def add(g, feature, needs_wifi):
           extra=[attacks(attack("archery", accuracy, dv, ap, ammo="4m", special=["crossbow"],
                                 ranges=slug(en) + "-crossbow", fires=items("weapon/bolt", "weapon/injection-bolt"))), USUALLY_BOTH])
     g("bolt", ("Bolt", 424), ("Bolzen", 426), "crossbows", 5, 2)
-    g("injection-bolt", ("Injection bolt", 424), ("Injektionsbolzen", 426), "crossbows", 50, 8, R, extra=[DOSE])
+    g("injection-bolt", ("Injection bolt", 424), ("Injektionsbolzen", 426), "crossbows", 50, 8, R, extra=DOSE)
     for id, en, de in [("shuriken", "Shuriken", "Shuriken"), ("throwing-knife", "Throwing knife", "Wurfmesser")]:
         g(id, (en, 424), (de, 426), "throwing-weapons", 25, 4, R,
           extra=[attacks(attack("throwing-weapons", "physical", "STR+1P", -1, special=["blades", "aerodynamic"],
@@ -505,6 +507,7 @@ def add(g, feature, needs_wifi):
     g("light-fire-silencer", ("Light Fire silencer", 425), ("Light-Fire-Schalldämpfer", 428), "weapon-accessories", 750, 9, F,
       extra=[fits_item("weapon/ares-light-fire-70"), listing("mounts", ["barrel"]), feature("much-quieter")])
 
+    HOLDS = {"dmso-gel-packs": [ANY_DOSE], "injection-darts": [doses("injection")]}
     # Sold by ten. (id, en, de, classes, load, avail, legality, cost, features).
     for id, en, de, classes, load, avail, legality, cost, does in [
         ("apds", "APDS", "APDS-Munition", BULLETS, "ap = -4", 12, F, 120, []),
@@ -526,7 +529,7 @@ def add(g, feature, needs_wifi):
             extra += [listing("classes", classes), f"load = {{ {load} }}" if load else "load = {}"]
         # The DMSO gel packs are not in Core: their weapon's page.
         g(id, (en, 429 if id == "dmso-gel-packs" else 433), (de, 437), "ammunition", cost, avail, legality,
-          extra=extra + ([feature(*does)] if does else []))
+          extra=extra + ([feature(*does)] if does else []) + HOLDS.get(id, []))
 
     per_meter = lambda n: [f"blast = {{ per-meter = {n} }}"]
     RADIUS = ["blast = { radius = 10 }"]
@@ -542,6 +545,7 @@ def add(g, feature, needs_wifi):
     ]:
         g(id, (en, 435), (de, 438), "grenades", cost, avail, legality,
           extra=[attacks(attack("throwing-weapons", "physical", dv, ap, special=["non-aerodynamic"], more=blast, ranges="grenades"))]
+          + ([doses("inhalation"), "dose-avail = true"] if id == "gas-grenade" else [])
           + ([feature(*does)] if does else []) + [needs_wifi("detonation")])
     g("flash-pak", ("Flash-pak", 435), ("Flash-Pack", 438), "grenades", 125, 4,
       extra=[feature("ten-charges", "strobe"), needs_wifi("recharging", "spares-friends")])

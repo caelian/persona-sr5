@@ -72,6 +72,7 @@ impl GearPick {
     /// The same as a part of `host`.
     pub fn cost_in(&self, rules: &Rules, host: Option<&GearPick>) -> u32 {
         let listed = |p: &GearPick| p.gear(rules).map_or(0, |g| g.cost_at(p.rating));
+        let doses = host.map_or(1, |h| self.doses_in(rules, h));
         let host = host.filter(|_| self.gear(rules).is_some_and(|g| g.host_priced));
         let listed_here = || listed(self).saturating_add(host.map_or(0, listed));
         let own = match self.factory {
@@ -84,6 +85,7 @@ impl GearPick {
         total(parts.map(|p| p.cost_in(rules, Some(self))))
             .saturating_add(own)
             .saturating_mul(self.quantity.into())
+            .saturating_mul(doses)
     }
 
     /// The item's own availability and what its parts add to it.
@@ -97,8 +99,12 @@ impl GearPick {
                 legality: gear.and_then(|g| g.legality),
             }
         };
+        let with_dose = self.gear(rules).is_some_and(|g| g.dose_avail);
         let adding = self.with.iter();
-        let adding = adding.filter(|p| p.gear(rules).is_some_and(|g| g.adds_avail));
+        let adding = adding.filter(|p| {
+            let gear = p.gear(rules);
+            gear.is_some_and(|g| g.adds_avail || with_dose && g.is_substance())
+        });
         adding.map(own).fold(own(self), |sum, part| Availability {
             number: sum.number + part.number,
             legality: sum.legality.max(part.legality),
@@ -379,6 +385,7 @@ impl GearPick {
             problems.push("is no vehicle to slave to a console".to_owned());
         }
         problems.extend(self.modification_problems(gear));
+        problems.extend(self.dose_problems(rules));
         // What a part needs beside it is a problem of the item both are in.
         for part in &self.with {
             let part_gear = part.gear(rules);

@@ -459,7 +459,7 @@ fn make(
             let gear = gear_at(c, place)?.gear(rules);
             let ways = gear.map_or(&[][..], |g| &g.weapons);
             let ammo = ammo.map(|i| gear_at(c, &vec![i])).transpose()?;
-            let ammo = ammo.map(Loaded::with);
+            let ammo = ammo.map(|a| Loaded::with(rules, a));
             let fits = |w: &Weapon| match &ammo {
                 Some(ammo) => ammo.fits(rules, w),
                 None => w.fires.is_some(),

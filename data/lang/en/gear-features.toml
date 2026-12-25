@@ -494,6 +494,34 @@ source = { book = "book/sr5", page = 466 }
 name = "Two fixed swords"
 source = { book = "book/sr5", page = 466 }
 
+["feature/disorientation"]
+name = "Disorientation: -2 dice for 10 minutes"
+source = { book = "book/sr5", page = 409 }
+
+["feature/nausea"]
+name = "Nausea: no actions for 3 Combat Turns if more Power is left than Willpower; wound modifiers doubled for 10 minutes"
+source = { book = "book/sr5", page = 409 }
+
+["feature/paralysis"]
+name = "Paralysis for 1 hour: no physical actions if more Power is left than Reaction, else -2 dice"
+source = { book = "book/sr5", page = 409 }
+
+["feature/truth-serum"]
+name = "Truth serum: after that, Willpower -3 for another hour, at least 1"
+source = { book = "book/sr5", page = 410 }
+
+["feature/inert-after-1"]
+name = "Inert after 1 minute in air"
+source = { book = "book/sr5", page = 410 }
+
+["feature/inert-after-2"]
+name = "Inert after 2 minutes in air"
+source = { book = "book/sr5", page = 410 }
+
+["feature/inert-after-10"]
+name = "Inert after 10 minutes in air"
+source = { book = "book/sr5", page = 410 }
+
 ["wifi/quick-settings"]
 name = "Changing the settings is a Free Action; shows images, text or video"
 source = { book = "book/sr5", page = 437 }

@@ -573,7 +573,8 @@ ht("elemental-focus", P, 10, "Elemental Focus", "Konzentriertes Element", requir
    extra="repeatable = true\n"
    'effects = [{ dice = { when = "condition/casting-the-focused-element", by = 2 } }]',
    note="Drain from these spells is elemental damage with its secondary effects.")
-ht("poisoner", P, 5, "Poisoner", "Giftmischer", note="Toxins used get Power +1 (stage 9-8).")
+ht("poisoner", P, 5, "Poisoner", "Giftmischer",
+   extra='effects = [{ modify = { stat = "toxin-power", by = 1 } }]')
 ht("practice-practice-practice", P, 2, "Practice, Practice, Practice", "Übung, Übung, Übung",
    extra="repeatable = true", note="Limit +1 with the one non-combat skill `detail` names.")
 ht("code-of-honor-avenging-angel", N, 8, "Code of Honor: Avenging Angel", "Ehrenkodex: Racheengel",

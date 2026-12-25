@@ -33,6 +33,7 @@ mod modifications;
 mod pools;
 mod skills;
 mod skillsofts;
+mod toxins;
 mod vehicles;
 mod weapons;
 
@@ -51,6 +52,7 @@ pub use limbs::LIMB_ATTRIBUTE;
 pub use model::*;
 pub use modifications::WeaponModification;
 pub use pools::*;
+pub use toxins::ToxinValues;
 pub use vehicles::FactoryPart;
 pub use weapons::{AttackValues, Control, Mounted, Striking, Unarmed, UnarmedKind};
 

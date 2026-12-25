@@ -590,13 +590,17 @@ pub struct Loaded {
     pub id: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub class: Option<GearCategory>,
+    /// The substance in it. Without any of these left, the same with another one is used.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dose: Option<String>,
 }
 
 impl Loaded {
-    pub fn with(ammo: &GearPick) -> Loaded {
+    pub fn with(rules: &Rules, ammo: &GearPick) -> Loaded {
         Loaded {
             id: ammo.id.clone(),
             class: ammo.class,
+            dose: ammo.dose(rules).map(|p| p.id.clone()),
         }
     }
 

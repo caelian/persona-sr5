@@ -1422,8 +1422,7 @@ unmodelled = true
 id = "quality/poisoner"
 kind = "positive"
 karma = 5
-# Toxins used get Power +1 (stage 9-8).
-unmodelled = true
+effects = [{ modify = { stat = "toxin-power", by = 1 } }]
 
 [[quality]]
 id = "quality/practice-practice-practice"

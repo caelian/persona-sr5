@@ -159,6 +159,8 @@ struct Weapon {
     reach: u8,
     blast: Option<String>,
     loaded: Option<String>,
+    /// What the toxin in it is and does.
+    toxin: Vec<String>,
     /// What else changes the limit.
     limits: Vec<String>,
     /// Concealability and modifications.
@@ -224,6 +226,8 @@ struct Item {
     name: String,
     source: Option<String>,
     parts: Option<String>,
+    /// What the toxin it is or holds is and does.
+    toxin: Vec<String>,
     /// Not worn, or switched off.
     stowed: bool,
     bonded: bool,
@@ -524,6 +528,7 @@ impl Weapon {
             reach: way.reach,
             blast: way.blast,
             loaded: way.loaded,
+            toxin: way.toxin,
             limits: way.limits,
             item: Vec::new(),
             on: None,
@@ -574,6 +579,7 @@ fn weapons(rules: &Rules, character: &Character) -> Vec<Weapon> {
         reach: 0,
         blast: None,
         loaded: None,
+        toxin: Vec::new(),
         limits: Vec::new(),
         item: Vec::new(),
         on: None,
@@ -745,11 +751,12 @@ fn qualities(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Qua
     all.collect()
 }
 
-fn item(rules: &Rules, pick: &GearPick) -> Item {
+fn item(rules: &Rules, character: &Character, pick: &GearPick) -> Item {
     Item {
         name: item_name(rules, pick),
         source: source(rules, "gear", &pick.id),
         parts: parts_text(rules, pick),
+        toxin: toxin_notes(rules, character, pick),
         stowed: pick.stowed,
         bonded: pick.bonded,
         wifi_off: pick.offline,
@@ -771,7 +778,7 @@ fn is_armor(gear: &Gear) -> bool {
 fn armor(rules: &Rules, character: &Character) -> Vec<Armor> {
     let worn = known_gear(rules, character).filter(|(_, g)| is_armor(g));
     let worn = worn.map(|(pick, gear)| Armor {
-        item: item(rules, pick),
+        item: item(rules, character, pick),
         armor: match (gear.armor, gear.armor_bonus) {
             (Some(n), _) => Some(n.to_string()),
             (None, bonus) => bonus.map(|n| format!("+{n}")),
@@ -788,7 +795,7 @@ fn implants(rules: &Rules, character: &Character) -> Vec<Implant> {
             Some(line(format!("{attribute:?}"), value))
         });
         Implant {
-            item: item(rules, pick),
+            item: item(rules, character, pick),
             grade: format!("{:?}", pick.grade),
             essence: character.essence_cost(rules, pick).to_string(),
             attributes: limb.collect(),
@@ -801,7 +808,7 @@ fn vehicles(rules: &Rules, character: &Character) -> Vec<Vehicle> {
     let vehicles = character.vehicles(rules).map(|(pick, vehicle)| {
         let pool = character.vehicle_pool(rules, vehicle);
         Vehicle {
-            item: item(rules, pick),
+            item: item(rules, character, pick),
             quantity: pick.quantity,
             skill: display_name(rules, "skills", &vehicle.skill),
             dice: pool.map(|pool| dice(rules, &pool)),
@@ -829,7 +836,7 @@ fn other_gear(rules: &Rules, character: &Character) -> Vec<Group<Item>> {
     others.sort_by_key(|(_, g)| g.category as usize);
     let groups = others.chunk_by(|(_, a), (_, b)| a.category == b.category);
     let groups = groups.filter_map(|items| {
-        let entries = items.iter().map(|(pick, _)| item(rules, pick));
+        let entries = items.iter().map(|(pick, _)| item(rules, character, pick));
         group(items[0].1.category.title(), entries.collect())
     });
     groups.collect()

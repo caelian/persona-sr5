@@ -16,6 +16,7 @@ mod model;
 mod modifications;
 mod pools;
 mod skillsofts;
+mod toxins;
 mod vehicles;
 mod weapons;
 

@@ -63,6 +63,8 @@ pub struct AttackValues<'a> {
     pub range: Option<FiringRange>,
     /// The ammunition in it.
     pub loaded: Option<&'a GearPick>,
+    /// What is in that, or in what is thrown.
+    pub toxin: Option<ToxinValues<'a>>,
     /// What the character adds, in `damage` already, but without the Strength.
     pub damage_bonus: i32,
     /// Of the limbs used; 0 for what a vehicle carries.
@@ -146,6 +148,7 @@ impl<'a> AttackValues<'a> {
             blast: None,
             range: None,
             loaded: None,
+            toxin: None,
             damage_bonus: 0,
             strength,
             reach: weapon.map_or(0, |w| w.reach),
@@ -176,6 +179,11 @@ impl<'a> AttackValues<'a> {
         attack.damage_bonus = sum(BonusKind::Damage);
         attack.pool = Some(pool);
         attack
+    }
+
+    /// Its damage, or that of the toxin where only that does any.
+    pub fn dealt(&self) -> Option<Damage> {
+        self.damage.or_else(|| self.toxin?.damage())
     }
 }
 
@@ -415,7 +423,8 @@ impl Character {
         }
     }
 
-    /// The character's ammunition for the weapon, each kind once, at its best Rating.
+    /// The character's ammunition for the weapon, each kind once for every substance in it, at
+    /// its best Rating.
     pub fn ammo_for<'a>(&'a self, rules: &Rules, weapon: &Weapon) -> Vec<&'a GearPick> {
         let mut kinds: Vec<&GearPick> = Vec::new();
         for ammo in &self.gear {
@@ -425,7 +434,8 @@ impl Character {
             {
                 continue;
             }
-            match kinds.iter_mut().find(|a| a.id == ammo.id) {
+            let kind = Loaded::with(rules, ammo);
+            match kinds.iter_mut().find(|a| Loaded::with(rules, a) == kind) {
                 Some(kind) if kind.rating < ammo.rating => *kind = ammo,
                 Some(_) => {}
                 None => kinds.push(ammo),
@@ -441,8 +451,15 @@ impl Character {
         pick: &GearPick,
         weapon: &Weapon,
     ) -> Option<&'a GearPick> {
-        let mut ammo = self.ammo_for(rules, weapon).into_iter();
-        ammo.find(|a| pick.loaded.contains(&Loaded::with(a)))
+        let ammo = self.ammo_for(rules, weapon);
+        let kinds = || ammo.iter().map(|a| (*a, Loaded::with(rules, a)));
+        let same = |kind: &Loaded| {
+            let mut loaded = pick.loaded.iter();
+            loaded.any(|l| (&l.id, l.class) == (&kind.id, kind.class))
+        };
+        let exact = kinds().find(|(_, kind)| pick.loaded.contains(kind));
+        let found = exact.or_else(|| kinds().find(|(_, kind)| same(kind)));
+        found.map(|(ammo, _)| ammo)
     }
 
     /// Adds damage and range, which depend on what is loaded; without a `pick` for what is no
@@ -456,6 +473,8 @@ impl Character {
     ) {
         let rating = pick.and_then(|p| p.rating);
         attack.loaded = pick.and_then(|p| self.loaded(rules, p, weapon));
+        let used = attack.loaded.or(pick);
+        attack.toxin = used.and_then(|p| self.toxin(rules, p));
         let ammo = attack.loaded.and_then(|a| a.gear(rules));
         let load = ammo.and_then(|g| g.load);
         // A grenade or rocket brings its own damage.

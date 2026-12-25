@@ -1,7 +1,7 @@
 use super::{
     Attribute, AttributeKind, AttributeRef, Autosoft, Effect, LimitRef, PoolTarget, Rules, Skill,
-    SkillCategory, SpellCategory, Stat, Vehicle, WeaponMount, WeaponSize, chooses_skill,
-    chooses_spirit,
+    SkillCategory, SpellCategory, Stat, Toxin, Vector, Vehicle, WeaponMount, WeaponSize,
+    chooses_skill, chooses_spirit,
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -47,6 +47,16 @@ pub struct Gear {
     /// Of a weapon, those it has; of an accessory, those it can go on, using up one.
     #[serde(default)]
     pub mounts: Vec<Mount>,
+    /// Of a substance: how it is taken or used on others.
+    #[serde(default)]
+    pub vectors: Vec<Vector>,
+    /// Each one holds a dose of a substance with any of these vectors, sold separately.
+    #[serde(default)]
+    pub doses: Vec<Vector>,
+    /// The availability of the substance in it adds to its own.
+    #[serde(default)]
+    pub dose_avail: bool,
+    pub toxin: Option<Toxin>,
     /// What it is as a vehicle or drone.
     pub vehicle: Option<Vehicle>,
     /// Of a modification: the mount it adds to a vehicle.
@@ -253,6 +263,11 @@ impl Gear {
             || self.is_implant() && self.effects.iter().any(always)
     }
 
+    /// Whether it is a dose of something that goes into a body.
+    pub fn is_substance(&self) -> bool {
+        !self.vectors.is_empty()
+    }
+
     /// Does something only while it is bonded and active.
     pub fn is_focus(&self) -> bool {
         self.bonding.is_some()
@@ -383,6 +398,7 @@ impl Gear {
             None => {
                 let mount = other.weapon_mount.zip(self.size);
                 mount.is_some_and(|(mount, size)| mount.holds(size))
+                    || self.vectors.iter().any(|v| other.doses.contains(v))
             }
             Some(Fits::Item(id)) => *id == other.id,
             Some(Fits::Kind(kind)) => {
@@ -462,6 +478,16 @@ impl Gear {
         }
         if self.sensor_max.is_some() != self.takes.contains(&PartKind::Sensor) {
             problems.push("`sensor-max` goes with taking a `sensor`".to_owned());
+        }
+        if self.toxin.is_some() != (self.category == GearCategory::Toxins) {
+            problems.push("`toxin` goes with the category".to_owned());
+        }
+        if self.is_substance() != self.toxin.is_some() || self.is_substance() && self.fits.is_some()
+        {
+            problems.push("`vectors` go with a `toxin`, which is no part".to_owned());
+        }
+        if self.dose_avail && self.doses.is_empty() {
+            problems.push("`dose-avail` goes with `doses`".to_owned());
         }
         if self.host_priced && self.fits.is_none() {
             problems.push("`host-priced` goes with `fits`".to_owned());
@@ -816,6 +842,7 @@ pub enum GearCategory {
     IndustrialChemicals,
     SurvivalGear,
     Medical,
+    Toxins,
     Motorcycles,
     Cars,
     TrucksAndVans,
@@ -843,7 +870,7 @@ pub enum GearCategory {
 }
 
 impl GearCategory {
-    pub const ALL: [GearCategory; 71] = [
+    pub const ALL: [GearCategory; 72] = [
         GearCategory::Blades,
         GearCategory::Clubs,
         GearCategory::OtherMelee,
@@ -891,6 +918,7 @@ impl GearCategory {
         GearCategory::IndustrialChemicals,
         GearCategory::SurvivalGear,
         GearCategory::Medical,
+        GearCategory::Toxins,
         GearCategory::Motorcycles,
         GearCategory::Cars,
         GearCategory::TrucksAndVans,
@@ -967,6 +995,7 @@ impl GearCategory {
             | GearCategory::IndustrialChemicals
             | GearCategory::SurvivalGear => "tool",
             GearCategory::Medical => "medical",
+            GearCategory::Toxins => "toxin",
             GearCategory::Motorcycles
             | GearCategory::Cars
             | GearCategory::TrucksAndVans
@@ -1042,6 +1071,7 @@ impl GearCategory {
             GearCategory::IndustrialChemicals => "Industrial chemicals",
             GearCategory::SurvivalGear => "Survival gear",
             GearCategory::Medical => "Medical",
+            GearCategory::Toxins => "Toxins",
             GearCategory::Motorcycles => "Motorcycles",
             GearCategory::Cars => "Cars",
             GearCategory::TrucksAndVans => "Trucks and vans",

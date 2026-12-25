@@ -103,7 +103,8 @@ impl GearArea {
             | GearCategory::BurglaryTools
             | GearCategory::IndustrialChemicals
             | GearCategory::SurvivalGear
-            | GearCategory::Medical => GearArea::General,
+            | GearCategory::Medical
+            | GearCategory::Toxins => GearArea::General,
         }
     }
 
@@ -728,10 +729,10 @@ fn row(
             }
             let place = at();
             let set = move |r: &Rules, c: &mut Character, ammo| set_loaded(r, c, &place, way, ammo);
-            let name = |a: &GearPick| display_name(rules, "gear", &a.id);
+            let name = |a: &GearPick| ammo_label(rules, a);
             let loaded = character.loaded(rules, pick, weapon);
             let title = loaded.map_or("Load…".to_owned(), name);
-            let kinds = ammo.iter().map(|a| (name(a), Some(Loaded::with(a))));
+            let kinds = ammo.iter().map(|a| (name(a), Some(Loaded::with(rules, a))));
             let options = std::iter::once(("Nothing loaded".to_owned(), None)).chain(kinds);
             let button = format!("{id}-load-{way}");
             choices = choices.child(select(button, title, options.collect(), cx, set));
@@ -1299,6 +1300,7 @@ fn included_rows(rules: &Rules, pick: &GearPick, cx: &App) -> impl Iterator<Item
     let rules_only = gear.is_some_and(|g| {
         GearArea::of(g.category) == GearArea::Weapons
             || g.category == GearCategory::ImplantWeapons
+            || g.is_substance()
             || g.is_focus()
     });
     let title = if rules_only { "" } else { "Built in: " };
@@ -1558,6 +1560,10 @@ fn draft_details(
     if let Some(room) = room.filter(|_| slots > 0) {
         let needed = format!("{slots} of {room} Capacity left");
         body = body.child(line("Takes up".into(), needed, slots > room, cx));
+    }
+    if let Some(doses) = host.map(|h| shown.doses_in(rules, h)).filter(|n| *n > 1) {
+        let doses = format!("{doses}, one in each");
+        body = body.child(line("Doses".into(), doses, false, cx));
     }
     if let Some((used, max)) = pick.weapon_mounts(rules) {
         let free = format!("{} of {max} free", max.saturating_sub(used));
@@ -1954,7 +1960,8 @@ fn add_part(
 ) -> Option<AnyElement> {
     let id = format!("gear-{place:?}-part");
     let left = nuyen_left(rules, character);
-    if host.around.is_some() && !pick.with.is_empty() {
+    let single = host.around.is_some() || !host.doses.is_empty();
+    if single && !pick.with.is_empty() {
         return None;
     }
     let outer_gear = outer.and_then(|o| o.gear(rules));
@@ -2035,7 +2042,7 @@ mod tests {
         let offers = GearArea::ALL.map(|area| offers(&rules, &c, area, 2000));
         assert_eq!(
             offers.each_ref().map(Vec::len),
-            [68, 34, 115, 17, 93, 29, 41, 55]
+            [68, 34, 115, 17, 93, 29, 41, 64]
         );
         let offers = offers.concat();
         let offer = |label: &str| offers.iter().find(|o| o.label == label).unwrap();

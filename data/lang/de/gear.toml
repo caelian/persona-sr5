@@ -2148,3 +2148,39 @@ source = { book = "book/sr5-de", page = 467 }
 ["vehicle-mod/manual-operation"]
 name = "Manuelle Bedienung"
 source = { book = "book/sr5-de", page = 467 }
+
+["toxin/cs-tear-gas"]
+name = "CS-/Tränengas"
+source = { book = "book/sr5-de", page = 411 }
+
+["toxin/gamma-scopolamine"]
+name = "Gamma-Skopolamin"
+source = { book = "book/sr5-de", page = 412 }
+
+["toxin/narcoject"]
+name = "Narcoject"
+source = { book = "book/sr5-de", page = 412 }
+
+["toxin/nausea-gas"]
+name = "Brechreiz-Gas"
+source = { book = "book/sr5-de", page = 411 }
+
+["toxin/neuro-stun-viii"]
+name = "Neuro-Stun VIII"
+source = { book = "book/sr5-de", page = 412 }
+
+["toxin/neuro-stun-ix"]
+name = "Neuro-Stun IX"
+source = { book = "book/sr5-de", page = 412 }
+
+["toxin/neuro-stun-x"]
+name = "Neuro-Stun X"
+source = { book = "book/sr5-de", page = 412 }
+
+["toxin/pepper-punch"]
+name = "Pepper Punch"
+source = { book = "book/sr5-de", page = 412 }
+
+["toxin/seven-7"]
+name = "Seven-7"
+source = { book = "book/sr5-de", page = 412 }

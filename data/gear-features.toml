@@ -376,6 +376,27 @@ id = "feature/pistol-mount"
 id = "feature/sword-arms"
 
 [[gear-feature]]
+id = "feature/disorientation"
+
+[[gear-feature]]
+id = "feature/nausea"
+
+[[gear-feature]]
+id = "feature/paralysis"
+
+[[gear-feature]]
+id = "feature/truth-serum"
+
+[[gear-feature]]
+id = "feature/inert-after-1"
+
+[[gear-feature]]
+id = "feature/inert-after-2"
+
+[[gear-feature]]
+id = "feature/inert-after-10"
+
+[[gear-feature]]
 id = "wifi/quick-settings"
 
 [[gear-feature]]

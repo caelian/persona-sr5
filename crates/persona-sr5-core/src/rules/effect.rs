@@ -334,6 +334,8 @@ pub enum Stat {
     Upkeep,
     /// Added to Magic for the Force of foci in use without a risk of addiction.
     FocusAddiction,
+    /// Power of the toxins the character uses.
+    ToxinPower,
     /// Points of `WeaponModification`s one weapon can have.
     WeaponModifications,
     /// Concealability of what the character hides, for up to Agility / 2 (rounded up) items.

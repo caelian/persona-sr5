@@ -484,6 +484,7 @@ pub(super) fn bonus_text(rules: &Rules, bonus: &SourceBonus) -> (String, String)
             Stat::SpiritServices(_) => "Services of each spirit".into(),
             Stat::FocusAddiction => "Magic against focus addiction".into(),
             Stat::WeaponModifications => "Points to modify one weapon".into(),
+            Stat::ToxinPower => "Power of toxins".into(),
             Stat::HiddenItems => "Concealability of hidden items".into(),
             Stat::LifestyleCost => "Lifestyle cost".into(),
             Stat::Upkeep => "a month unless a lifestyle is High or better".into(),

@@ -13,6 +13,7 @@ mod effect;
 mod gear;
 mod load;
 mod options;
+mod toxins;
 mod vehicles;
 
 pub use catalogue::*;
@@ -22,6 +23,7 @@ pub use effect::*;
 pub use gear::*;
 pub use load::*;
 pub use options::*;
+pub use toxins::*;
 pub use vehicles::*;
 
 /// All rules data from one data directory, checked for consistency.

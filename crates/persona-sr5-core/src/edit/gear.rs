@@ -231,6 +231,9 @@ pub fn misfit(
             return Some(format!("Needs {needed}, {left} left"));
         }
     }
+    if gear.is_substance() && host.dose(rules).is_some() {
+        return Some("Holds a dose already".into());
+    }
     if gear.size.is_some() && host.armed_with(rules) > 0 {
         return Some("Holds a weapon already".into());
     }

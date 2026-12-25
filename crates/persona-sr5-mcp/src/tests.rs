@@ -456,6 +456,26 @@ fn weapons_are_loaded() {
 }
 
 #[test]
+fn toxins_go_into_what_holds_a_dose() {
+    let server = started();
+    let edits = json!([
+        { "edit": "buy-gear", "pick": { "id": "weapon/parashield-dart-pistol" } },
+        { "edit": "buy-gear", "pick": { "id": "ammo/injection-darts" } },
+        { "edit": "buy-gear", "pick": { "id": "toxin/narcoject" }, "into": [1] },
+        { "edit": "load-weapon", "place": [0], "ammo": 1 },
+    ]);
+    edit(&server, edits, false).unwrap();
+    let values = server.desk().read(None).unwrap()["values"].take();
+    let weapon = &values["weapons"][0];
+    let shown = json!([weapon["damage"], weapon["toxin"]["power"]]);
+    assert_eq!(shown, json!(["15S", 15]));
+    assert_eq!(values["toxins"][0]["toxin"], "toxin/narcoject");
+    let another = json!([{ "edit": "buy-gear", "pick": { "id": "toxin/narcoject" }, "into": [1] }]);
+    let refused = edit(&server, another, false).unwrap_err();
+    assert!(refused.contains("Holds a dose already"), "{refused}");
+}
+
+#[test]
 fn vehicles_come_with_their_values() {
     let server = started();
     let mount = json!([

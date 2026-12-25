@@ -1,9 +1,9 @@
 //! What weapons, their accessories and ammunition do, in the words of the book tables.
 
 use super::*;
-use persona_sr5_core::character::{Control, Unarmed, UnarmedKind, WeaponModification};
+use persona_sr5_core::character::{Control, ToxinValues, Unarmed, UnarmedKind, WeaponModification};
 use persona_sr5_core::rules::{
-    Accuracy, Autosoft, Blast, FiringRange, Load, SpecialDamage, Weapon,
+    Accuracy, Autosoft, Blast, FiringRange, Load, SpecialDamage, ToxinDamage, Weapon,
 };
 
 /// A way to attack, or what an accessory or ammunition does for one.
@@ -45,13 +45,15 @@ pub(super) fn weapon_texts<'a>(
     if let Some(load) = &gear.load {
         helps.extend(load_texts(load));
     }
-    if !helps.is_empty() {
-        texts.push(AttackText {
-            title: String::new(),
-            lines: vec![helps.join(" · ")],
-            pool: None,
-        });
-    }
+    // What holds one has it below as a part.
+    let toxin = character.toxin(rules, pick).filter(|_| gear.is_substance());
+    let toxin = toxin.map(|t| toxin_text(rules, &t, false));
+    let helps = (!helps.is_empty()).then(|| helps.join(" · "));
+    texts.extend(helps.into_iter().chain(toxin).map(|line| AttackText {
+        title: String::new(),
+        lines: vec![line],
+        pool: None,
+    }));
     texts
 }
 
@@ -85,6 +87,8 @@ pub(super) struct WeaponWay<'a> {
     pub(super) ammo: String,
     pub(super) range: Option<String>,
     pub(super) loaded: Option<String>,
+    /// A line for its values, then one for each thing it does.
+    pub(super) toxin: Vec<String>,
     pub(super) pool: Option<DicePool<'a>>,
 }
 
@@ -167,7 +171,7 @@ fn weapon_way<'a>(
             Accuracy::Fixed(own) => accuracy_text(own, &attack),
         }),
         limits,
-        damage: match &attack.damage {
+        damage: match attack.dealt() {
             Some(damage) => Some(damage.to_string()),
             None if weapon.fires.is_some() && attack.loaded.is_none() => Some("as loaded".into()),
             None => None,
@@ -186,7 +190,10 @@ fn weapon_way<'a>(
             .map(|[plain, full]| bracketed(plain, full)),
         ammo: ammo.collect::<Vec<_>>().join(" or "),
         range: attack.range.map(range_text),
-        loaded: attack.loaded.map(|a| display_name(rules, "gear", &a.id)),
+        loaded: attack.loaded.map(|a| ammo_label(rules, a)),
+        toxin: attack
+            .toxin
+            .map_or(Vec::new(), |t| toxin_lines(rules, &t, true)),
         pool: attack.pool,
     }
 }
@@ -219,7 +226,51 @@ fn weapon_lines(way: &WeaponWay) -> Vec<String> {
     rest.retain(|text| !text.is_empty());
     let values = [parts, rest].into_iter().filter(|p| !p.is_empty());
     let usage = way.usage.iter().cloned();
-    usage.chain(values.map(|p| p.join(" · "))).collect()
+    let values = values.map(|p| p.join(" · "));
+    usage
+        .chain(values)
+        // The ammunition's own row says what else it does.
+        .chain(way.toxin.first().cloned())
+        .collect()
+}
+
+/// "Seven-7: Power 12 · Penetration -2 · Physical damage · Contact, inhalation · After 1 Combat Turn"
+fn toxin_text(rules: &Rules, values: &ToxinValues, named: bool) -> String {
+    let toxin = values.toxin;
+    let mut parts = vec![format!("Power {}", values.power)];
+    if toxin.penetration != 0 {
+        parts.push(format!("Penetration {}", toxin.penetration));
+    }
+    parts.extend(toxin.damage.map(|damage| match damage {
+        ToxinDamage::Physical => "Physical damage".to_owned(),
+        ToxinDamage::Stun => "Stun damage".to_owned(),
+    }));
+    let vectors = values.gear.vectors.iter();
+    let vectors: Vec<_> = vectors.map(|v| format!("{v:?}").to_lowercase()).collect();
+    parts.push(capitalized(&vectors.join(", ")));
+    parts.push(match toxin.speed {
+        0 => "Immediate".to_owned(),
+        turns => format!("After {}", counted(turns.into(), "Combat Turn")),
+    });
+    let text = parts.join(" · ");
+    match named {
+        true => format!("{}: {text}", display_name(rules, "gear", &values.gear.id)),
+        false => text,
+    }
+}
+
+fn toxin_lines(rules: &Rules, values: &ToxinValues, named: bool) -> Vec<String> {
+    let features = values.gear.features.iter();
+    let features = features.map(|id| display_name(rules, "gear-features", id));
+    std::iter::once(toxin_text(rules, values, named))
+        .chain(features)
+        .collect()
+}
+
+/// The same for what is no weapon, without its name for a toxin itself.
+pub(super) fn toxin_notes(rules: &Rules, character: &Character, pick: &GearPick) -> Vec<String> {
+    let values = character.toxin(rules, pick);
+    values.map_or(Vec::new(), |v| toxin_lines(rules, &v, v.gear.id != pick.id))
 }
 
 /// "5 (7)", "5 (6, 7 with a smartlink)".
@@ -473,13 +524,43 @@ mod tests {
             pick("explosive/fragmentation-grenade", None),
         ];
         let mut alpha = pick("weapon/ares-alpha", None);
-        alpha.loaded = human.gear.iter().map(Loaded::with).collect();
+        alpha.loaded = human.gear.iter().map(|a| Loaded::with(&rules, a)).collect();
         let texts = lines(weapon_texts(&rules, &human, &alpha, None)).concat();
         assert!(texts[0].ends_with(" · +1 for more than one bullet"));
         assert!(texts[1].starts_with("DV 11P · AP -2 · "));
         assert!(texts[1].ends_with(" · Loaded: Tracer rounds"));
         assert!(texts[4].starts_with("DV 18P(f) · AP +5 · Blast -1/m · SS"));
         assert!(texts[4].ends_with(" · Loaded: Fragmentation grenade"));
+    }
+
+    #[test]
+    fn toxins_show_what_they_do() {
+        let (rules, human) = rules_and_human();
+        let pick = |id: &str| new_pick(rules.gear.iter().find(|g| g.id == id).unwrap());
+        let holding = |id: &str, dose: &str| GearPick {
+            with: vec![pick(dose)],
+            ..pick(id)
+        };
+        let texts = |pick: &GearPick| lines(weapon_texts(&rules, &human, pick, None)).concat();
+        let seven = "Power 12 · Penetration -2 · Physical damage · Contact, inhalation · \
+            After 1 Combat Turn";
+        assert_eq!(texts(&pick("toxin/seven-7")), [seven]);
+        let patch = holding("medical/chem-patch", "toxin/seven-7");
+        assert!(texts(&patch).is_empty());
+        let effects = [
+            "Disorientation: -2 dice for 10 minutes",
+            "Nausea: no actions for 3 Combat Turns if more Power is left than Willpower; \
+                wound modifiers doubled for 10 minutes",
+            "Inert after 10 minutes in air",
+        ];
+        let notes = toxin_notes(&rules, &human, &patch);
+        assert_eq!(notes[0], format!("Seven-7: {seven}"));
+        assert_eq!(notes[1..], effects);
+        let grenade = texts(&holding("explosive/gas-grenade", "toxin/seven-7"));
+        assert!(grenade[1].starts_with("DV 12P · Blast 10 m radius"));
+        assert_eq!(grenade[2..], notes[..1]);
+        // Without a dose it is only the grenade.
+        assert_eq!(texts(&pick("explosive/gas-grenade")).len(), 2);
     }
 
     #[test]

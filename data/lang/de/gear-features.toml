@@ -494,6 +494,34 @@ source = { book = "book/sr5-de", page = 472 }
 name = "Zwei feste Schwerter"
 source = { book = "book/sr5-de", page = 472 }
 
+["feature/disorientation"]
+name = "Desorientierung: -2 Würfel für 10 Minuten"
+source = { book = "book/sr5-de", page = 410 }
+
+["feature/nausea"]
+name = "Übelkeit: 3 Kampfrunden handlungsunfähig, wenn mehr Kraft übrig ist als Willenskraft; Verletzungsmodifikatoren 10 Minuten lang verdoppelt"
+source = { book = "book/sr5-de", page = 410 }
+
+["feature/paralysis"]
+name = "Lähmung für 1 Stunde: keine körperlichen Handlungen, wenn mehr Kraft übrig ist als Reaktion, sonst -2 Würfel"
+source = { book = "book/sr5-de", page = 410 }
+
+["feature/truth-serum"]
+name = "Wahrheitsserum: danach eine weitere Stunde Willenskraft -3, mindestens 1"
+source = { book = "book/sr5-de", page = 412 }
+
+["feature/inert-after-1"]
+name = "Nach 1 Minute an der Luft wirkungslos"
+source = { book = "book/sr5-de", page = 412 }
+
+["feature/inert-after-2"]
+name = "Nach 2 Minuten an der Luft wirkungslos"
+source = { book = "book/sr5-de", page = 412 }
+
+["feature/inert-after-10"]
+name = "Nach 10 Minuten an der Luft wirkungslos"
+source = { book = "book/sr5-de", page = 412 }
+
 ["wifi/quick-settings"]
 name = "Einstellungen Ändern ist eine Freie Handlung; zeigt Bilder, Texte oder Videos"
 source = { book = "book/sr5-de", page = 439 }
