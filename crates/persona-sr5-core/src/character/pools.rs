@@ -718,20 +718,23 @@ impl Character {
         bonuses
     }
 
-    /// The augmented rating: natural plus `augmented` effects, whose sum is at most
-    /// `AUGMENTED_MAX` or what two implants made for it add together, less the penalty for
-    /// armor too heavy; 0 without the attribute.
+    /// The augmented rating: natural plus what `augmented` effects raise it by, at most
+    /// `AUGMENTED_MAX` or what two implants made for it add together, less what others lower it
+    /// by and the penalty for armor too heavy; 0 without the attribute.
     pub fn attribute(&self, rules: &Rules, attribute: Attribute) -> u8 {
         if !self.attributes.contains_key(&attribute) {
             return 0;
         }
         let natural = self.natural(rules, attribute);
-        let (mut bonus, mut reduced) = (0, false);
+        let (mut raised, mut lowered, mut reduced) = (0, 0, false);
         self.each_effect(rules, |effect, pick| match effect {
             Effect::Modify {
                 stat: Stat::Augmented(r),
                 by,
-            } if names(r, pick, attribute) => bonus += amount(by, pick),
+            } if names(r, pick, attribute) => match amount(by, pick) {
+                by if by > 0 => raised += by,
+                by => lowered -= by,
+            },
             Effect::Modify {
                 stat: Stat::ReducedToOne(a),
                 ..
@@ -746,7 +749,7 @@ impl Character {
             Attribute::Agility | Attribute::Reaction => self.worn_armor(rules).penalty,
             _ => 0,
         };
-        (i32::from(natural) + bonus.min(max) - i32::from(penalty)).clamp(0, 255) as u8
+        clamped(i32::from(natural) + raised.min(max) - lowered - i32::from(penalty))
     }
 
     /// Of a quality and drugs only the highest counts (ruling, user 2026-12-25).

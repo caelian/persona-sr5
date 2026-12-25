@@ -186,3 +186,16 @@ fn all_limits_include_those_of_vehicles_and_devices() {
         (4, 0)
     );
 }
+
+#[test]
+fn a_penalty_comes_off_the_most_that_all_sources_add() {
+    let rules = rules();
+    let bare = on("").attribute(&rules, Attribute::Reaction);
+    let more =
+        |gear: &str| i32::from(on(gear).attribute(&rules, Attribute::Reaction)) - i32::from(bare);
+    let enhancers = "[[gear]]\nid = \"cyber/reaction-enhancers\"\nrating = 3\n".to_owned();
+    // 3 + 1 + 1, of which 4 count (GRW p.78).
+    let raised = enhancers + &taken("jazz", "in-effect") + &taken("novacoke", "in-effect");
+    assert_eq!(more(&raised), 4);
+    assert_eq!(more(&(raised + &taken("zen", "in-effect"))), 2);
+}
