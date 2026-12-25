@@ -70,8 +70,8 @@ impl WeaponMount {
     /// The item it is when bought.
     pub fn id(self) -> &'static str {
         match self {
-            WeaponMount::Standard => "standard-weapon-mount",
-            WeaponMount::Heavy => "heavy-weapon-mount",
+            WeaponMount::Standard => "vehicle-mod/standard-weapon-mount",
+            WeaponMount::Heavy => "vehicle-mod/heavy-weapon-mount",
         }
     }
 }

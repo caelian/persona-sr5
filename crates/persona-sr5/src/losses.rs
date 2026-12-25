@@ -202,9 +202,9 @@ mod tests {
         assert_eq!(title(&c, &letter), "Change the Magic priority to B?");
 
         let gear = |id| new_pick(rules.gear.iter().find(|g| g.id == id).unwrap());
-        let part = gear("sim-module");
+        let part = gear("device/sim-module");
         let part_name = gear_label(&rules, &part);
-        c.gear = vec![gear("renraku-sensei")];
+        c.gear = vec![gear("device/renraku-sensei")];
         c.gear[0].with = vec![part];
         let remove_part = |c: &mut Character| drop(c.gear[0].with.remove(0));
         assert_eq!(title(&c, &remove_part), format!("Remove {part_name}?"));

@@ -1,7 +1,7 @@
 use super::*;
 use crate::rules::Vehicle;
 
-const SENSOR_ARRAY: &str = "sensor-array";
+const SENSOR_ARRAY: &str = "sensor/array";
 
 impl GearPick {
     pub fn vehicle<'a>(&self, rules: &'a Rules) -> Option<&'a Vehicle> {

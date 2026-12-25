@@ -1575,8 +1575,8 @@ fn mentor_spirits() {
 #[test]
 fn bonuses_name_their_source() {
     let rules = rules();
-    let picks = "\n[[quality]]\nid = \"catlike\"\n[[gear]]\nid = \"glasses\"\nrating = 3\n\
-        [[gear.with]]\nid = \"vision-enhancement\"\nrating = 2\n";
+    let picks = "\n[[quality]]\nid = \"catlike\"\n[[gear]]\nid = \"vision/glasses\"\nrating = 3\n\
+        [[gear.with]]\nid = \"vision/enhancement\"\nrating = 2\n";
     let magic = r#"type = "adept"
 power = [{ id = "improved-ability", skill = "sneaking", level = 2 }, { id = "improved-potential", limit = "physical", level = 1 }]"#;
     let text = magical(BRICK, magic, "magic = 6\n") + picks;
@@ -1611,7 +1611,7 @@ power = [{ id = "improved-ability", skill = "sneaking", level = 2 }, { id = "imp
         Source::Gear { pick, host, .. } => Some((pick.id.clone(), host.unwrap().id.clone())),
         _ => None,
     };
-    let part = Some(("vision-enhancement".to_owned(), "glasses".to_owned()));
+    let part = Some(("vision/enhancement".to_owned(), "vision/glasses".to_owned()));
     assert_eq!(
         hosts.iter().map(host).collect::<Vec<_>>(),
         [part.clone(), part]

@@ -476,14 +476,14 @@ mod tests {
         );
 
         // The Essence it costs shows too.
-        let eyes = "id = \"cybereyes\"\nrating = 2\nstowed = true";
+        let eyes = "id = \"cyber/cybereyes\"\nrating = 2\nstowed = true";
         let eyes: GearPick = toml::from_str(eyes).unwrap();
         assert_eq!(
             told(&mut c, &|c| c.gear.push(eyes.clone())),
             ["Magic 1 → 0", "Added gear Cybereyes (rating 2, stowed)"]
         );
 
-        let arm: GearPick = toml::from_str("id = \"obvious-hand\"\nside = \"left\"").unwrap();
+        let arm: GearPick = toml::from_str("id = \"cyber/obvious-hand\"\nside = \"left\"").unwrap();
         assert_eq!(
             told(&mut c, &|c| c.gear.push(arm.clone())),
             ["Added gear Hand, obvious (left)"]

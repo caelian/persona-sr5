@@ -1,352 +1,352 @@
-[meta-link]
+["device/meta-link"]
 name = "Meta Link"
 source = { book = "sr5-de", page = 442 }
 
-[sony-emperor]
+["device/sony-emperor"]
 name = "Sony Emperor"
 source = { book = "sr5-de", page = 442 }
 
-[renraku-sensei]
+["device/renraku-sensei"]
 name = "Renraku Sensei"
 source = { book = "sr5-de", page = 442 }
 
-[erika-elite]
+["device/erika-elite"]
 name = "Erika Elite"
 source = { book = "sr5-de", page = 442 }
 
-[hermes-ikon]
+["device/hermes-ikon"]
 name = "Hermes Ikon"
 source = { book = "sr5-de", page = 442 }
 
-[transys-avalon]
+["device/transys-avalon"]
 name = "Transys Avalon"
 source = { book = "sr5-de", page = 442 }
 
-[fairlight-caliban]
+["device/fairlight-caliban"]
 name = "Fairlight Caliban"
 source = { book = "sr5-de", page = 442 }
 
-[sim-module]
+["device/sim-module"]
 name = "Sim-Modul"
 source = { book = "sr5-de", page = 442 }
 
-[hot-sim-module]
+["device/hot-sim-module"]
 name = "Sim-Modul mit heißem Sim"
 source = { book = "sr5-de", page = 442 }
 
-[erika-mcd-1]
+["device/erika-mcd-1"]
 name = "Erika MCD-1"
 source = { book = "sr5-de", page = 442 }
 
-[microdeck-summit]
+["device/microdeck-summit"]
 name = "Microdeck Summit"
 source = { book = "sr5-de", page = 442 }
 
-[microtronica-azteca-200]
+["device/microtronica-azteca-200"]
 name = "Microtrónica Azteca 200"
 source = { book = "sr5-de", page = 442 }
 
-[hermes-chariot]
+["device/hermes-chariot"]
 name = "Hermes Chariot"
 source = { book = "sr5-de", page = 442 }
 
-[novatech-navigator]
+["device/novatech-navigator"]
 name = "Novatech Navigator"
 source = { book = "sr5-de", page = 442 }
 
-[renraku-tsurugi]
+["device/renraku-tsurugi"]
 name = "Renraku Tsurugi"
 source = { book = "sr5-de", page = 442 }
 
-[sony-ciy-720]
+["device/sony-ciy-720"]
 name = "Sony CIY-720"
 source = { book = "sr5-de", page = 442 }
 
-[shiawase-cyber-5]
+["device/shiawase-cyber-5"]
 name = "Shiawase Cyber-5"
 source = { book = "sr5-de", page = 442 }
 
-[fairlight-excalibur]
+["device/fairlight-excalibur"]
 name = "Fairlight Excalibur"
 source = { book = "sr5-de", page = 442 }
 
-[scratch-built-junk]
+["device/scratch-built-junk"]
 name = "Aus Schrott gebastelt"
 source = { book = "sr5-de", page = 443 }
 
-[radio-shack-remote-controller]
+["device/radio-shack-remote-controller"]
 name = "Radio Shack Remote Controller"
 source = { book = "sr5-de", page = 443 }
 
-[essy-motors-dronemaster]
+["device/essy-motors-dronemaster"]
 name = "Essy Motors DroneMaster"
 source = { book = "sr5-de", page = 443 }
 
-[compuforce-taskmaster]
+["device/compuforce-taskmaster"]
 name = "CompuForce TaskMaster"
 source = { book = "sr5-de", page = 443 }
 
-[maersk-spider]
+["device/maersk-spider"]
 name = "Maersk Spider"
 source = { book = "sr5-de", page = 443 }
 
-[maser-industrial-electronics]
+["device/maser-industrial-electronics"]
 name = "Maser Industrial Electronics"
 source = { book = "sr5-de", page = 443 }
 
-[vulcan-liegelord]
+["device/vulcan-liegelord"]
 name = "Vulcan Liegelord"
 source = { book = "sr5-de", page = 443 }
 
-[proteus-poseidon]
+["device/proteus-poseidon"]
 name = "Proteus Poseidon"
 source = { book = "sr5-de", page = 443 }
 
-[lone-star-remote-commander]
+["device/lone-star-remote-commander"]
 name = "Lone Star Remote Commander"
 source = { book = "sr5-de", page = 443 }
 
-[mct-drone-web]
+["device/mct-drone-web"]
 name = "MCT Drone Web"
 source = { book = "sr5-de", page = 443 }
 
-[triox-ubermensch]
+["device/triox-ubermensch"]
 name = "Triox UberMensch"
 source = { book = "sr5-de", page = 443 }
 
-[ar-gloves]
+["device/ar-gloves"]
 name = "AR-Handschuhe"
 source = { book = "sr5-de", page = 443 }
 
-[biometric-reader]
+["device/biometric-reader"]
 name = "Biometrischer Scanner"
 source = { book = "sr5-de", page = 443 }
 
-[electronic-paper]
+["device/electronic-paper"]
 name = "Elektronisches Papier"
 source = { book = "sr5-de", page = 443 }
 
-[printer]
+["device/printer"]
 name = "Drucker"
 source = { book = "sr5-de", page = 443 }
 
-[satellite-link]
+["device/satellite-link"]
 name = "Satellitenverbindung"
 source = { book = "sr5-de", page = 443 }
 
-[simrig]
+["device/simrig"]
 name = "Simrig"
 source = { book = "sr5-de", page = 443 }
 
-[subvocal-mic]
+["device/subvocal-mic"]
 name = "Subvokales Mikrofon"
 source = { book = "sr5-de", page = 443 }
 
-[trid-projector]
+["device/trid-projector"]
 name = "Trideoprojektor"
 source = { book = "sr5-de", page = 443 }
 
-[trodes]
+["device/trodes"]
 name = "Troden"
 source = { book = "sr5-de", page = 443 }
 
-[standard-tags]
+["device/standard-tags"]
 name = "RFID-Chip, Standard"
 source = { book = "sr5-de", page = 444 }
 
-[datachips]
+["device/datachips"]
 name = "Datenchip"
 source = { book = "sr5-de", page = 444 }
 
-[security-tags]
+["device/security-tags"]
 name = "Sicherheits-Chip"
 source = { book = "sr5-de", page = 444 }
 
-[sensor-tags]
+["device/sensor-tags"]
 name = "Sensor-Chip"
 source = { book = "sr5-de", page = 444 }
 
-[stealth-tags]
+["device/stealth-tags"]
 name = "Spionage-Chip"
 source = { book = "sr5-de", page = 444 }
 
-[bug-scanner]
+["device/bug-scanner"]
 name = "Wanzenscanner"
 source = { book = "sr5-de", page = 445 }
 
-[headjammer]
+["device/headjammer"]
 name = "Headkom-Blocker"
 source = { book = "sr5-de", page = 445 }
 
-[area-jammer]
+["device/area-jammer"]
 name = "Störsender, Bereich"
 source = { book = "sr5-de", page = 445 }
 
-[directional-jammer]
+["device/directional-jammer"]
 name = "Störsender, zielgerichtet"
 source = { book = "sr5-de", page = 445 }
 
-[white-noise-generator]
+["device/white-noise-generator"]
 name = "White-Noise-Generator"
 source = { book = "sr5-de", page = 445 }
 
-[data-tap]
+["device/data-tap"]
 name = "Datenwanze"
 source = { book = "sr5-de", page = 445 }
 
-[micro-transceiver]
+["device/micro-transceiver"]
 name = "Mikro-Transceiver"
 source = { book = "sr5-de", page = 445 }
 
-[tag-eraser]
+["device/tag-eraser"]
 name = "RFID-Löscher"
 source = { book = "sr5-de", page = 445 }
 
-[agent]
+["software/agent"]
 name = "Agent"
 source = { book = "sr5-de", page = 243 }
 
-[program-browse]
+["software/browse"]
 name = "Schmöker"
 source = { book = "sr5-de", page = 242 }
 
-[program-configurator]
+["software/configurator"]
 name = "Konfigurator"
 source = { book = "sr5-de", page = 242 }
 
-[program-edit]
+["software/edit"]
 name = "Editieren"
 source = { book = "sr5-de", page = 242 }
 
-[program-encryption]
+["software/encryption"]
 name = "Verschlüsselung"
 source = { book = "sr5-de", page = 242 }
 
-[program-signal-scrub]
+["software/signal-scrub"]
 name = "Signalreiniger"
 source = { book = "sr5-de", page = 242 }
 
-[program-toolbox]
+["software/toolbox"]
 name = "Toolbox"
 source = { book = "sr5-de", page = 242 }
 
-[program-virtual-machine]
+["software/virtual-machine"]
 name = "Virtuelle Maschine"
 source = { book = "sr5-de", page = 242 }
 
-[program-armor]
+["software/armor"]
 name = "Panzerung"
 source = { book = "sr5-de", page = 242 }
 
-[program-baby-monitor]
+["software/baby-monitor"]
 name = "Babymonitor"
 source = { book = "sr5-de", page = 242 }
 
-[program-biofeedback]
+["software/biofeedback"]
 name = "Biofeedback"
 source = { book = "sr5-de", page = 242 }
 
-[program-biofeedback-filter]
+["software/biofeedback-filter"]
 name = "Biofeedback-Filter"
 source = { book = "sr5-de", page = 242 }
 
-[program-blackout]
+["software/blackout"]
 name = "Blackout"
 source = { book = "sr5-de", page = 242 }
 
-[program-decryption]
+["software/decryption"]
 name = "Entschlüsselung"
 source = { book = "sr5-de", page = 242 }
 
-[program-defuse]
+["software/defuse"]
 name = "Splitterschutz"
 source = { book = "sr5-de", page = 243 }
 
-[program-demolition]
+["software/demolition"]
 name = "Superbombe"
 source = { book = "sr5-de", page = 243 }
 
-[program-exploit]
+["software/exploit"]
 name = "Ausnutzen"
 source = { book = "sr5-de", page = 242 }
 
-[program-fork]
+["software/fork"]
 name = "Gabel"
 source = { book = "sr5-de", page = 242 }
 
-[program-guard]
+["software/guard"]
 name = "Schild"
 source = { book = "sr5-de", page = 242 }
 
-[program-hammer]
+["software/hammer"]
 name = "Hammer"
 source = { book = "sr5-de", page = 242 }
 
-[program-lockdown]
+["software/lockdown"]
 name = "Fessel"
 source = { book = "sr5-de", page = 242 }
 
-[program-mugger]
+["software/mugger"]
 name = "Überfall"
 source = { book = "sr5-de", page = 243 }
 
-[program-shell]
+["software/shell"]
 name = "Schutzschirm"
 source = { book = "sr5-de", page = 242 }
 
-[program-sneak]
+["software/sneak"]
 name = "Irreführung"
 source = { book = "sr5-de", page = 242 }
 
-[program-stealth]
+["software/stealth"]
 name = "Tarnkappe"
 source = { book = "sr5-de", page = 243 }
 
-[program-track]
+["software/track"]
 name = "Aufspüren"
 source = { book = "sr5-de", page = 242 }
 
-[program-wrapper]
+["software/wrapper"]
 name = "Verwandlung"
 source = { book = "sr5-de", page = 243 }
 
-[datasoft]
+["software/datasoft"]
 name = "Datensoft"
 source = { book = "sr5-de", page = 446 }
 
-[mapsoft]
+["software/mapsoft"]
 name = "Kartensoft"
 source = { book = "sr5-de", page = 446 }
 
-[shopsoft]
+["software/shopsoft"]
 name = "Shopsoft"
 source = { book = "sr5-de", page = 446 }
 
-[tutorsoft]
+["software/tutorsoft"]
 name = "Lehrsoft"
 source = { book = "sr5-de", page = 446 }
 
-[activesoft]
+["software/activesoft"]
 name = "Aktionssoft"
 source = { book = "sr5-de", page = 446 }
 
-[knowsoft]
+["software/knowsoft"]
 name = "Wissenssoft"
 source = { book = "sr5-de", page = 446 }
 
-[linguasoft]
+["software/linguasoft"]
 name = "Linguasoft"
 source = { book = "sr5-de", page = 446 }
 
-[fake-sin]
+["identity/fake-sin"]
 name = "Gefälschte SIN"
 source = { book = "sr5-de", page = 447 }
 
-[fake-license]
+["identity/fake-license"]
 name = "Gefälschte Lizenz"
 source = { book = "sr5-de", page = 447 }
 
-[fake-license.choices]
+["identity/fake-license".choices]
 firearms = "Besitz von Feuerwaffen"
 concealed-carry = "Verborgenes Tragen"
 hunting = "Jagd (Bogen und Gewehr)"
@@ -365,1762 +365,1762 @@ private-detective = "Privatdetektiv"
 bounty-hunter = "Kopfgeldjäger"
 bodyguard = "Leibwächter"
 
-[standard-credstick]
+["identity/standard-credstick"]
 name = "Beglaubigter Credstick, Standard"
 source = { book = "sr5-de", page = 447 }
 
-[silver-credstick]
+["identity/silver-credstick"]
 name = "Beglaubigter Credstick, Silber"
 source = { book = "sr5-de", page = 447 }
 
-[gold-credstick]
+["identity/gold-credstick"]
 name = "Beglaubigter Credstick, Gold"
 source = { book = "sr5-de", page = 447 }
 
-[platinum-credstick]
+["identity/platinum-credstick"]
 name = "Beglaubigter Credstick, Platin"
 source = { book = "sr5-de", page = 447 }
 
-[ebony-credstick]
+["identity/ebony-credstick"]
 name = "Beglaubigter Credstick, Ebenholz"
 source = { book = "sr5-de", page = 447 }
 
-[tool-kit]
+["tool/kit"]
 name = "Werkzeugkiste"
 source = { book = "sr5-de", page = 447 }
 
-[tool-shop]
+["tool/shop"]
 name = "Werkzeugladen"
 source = { book = "sr5-de", page = 447 }
 
-[tool-facility]
+["tool/facility"]
 name = "Werkstatt"
 source = { book = "sr5-de", page = 447 }
 
-[clothing]
+["clothing/clothing"]
 name = "Kleidung"
 source = { book = "sr5-de", page = 440 }
 
-[electrochromic-modification]
+["clothing/electrochromic-modification"]
 name = "Elektrochromische Modifikation"
 source = { book = "sr5-de", page = 440 }
 
-[feedback-clothing]
+["clothing/feedback-clothing"]
 name = "Feedback-Kleidung"
 source = { book = "sr5-de", page = 440 }
 
-[synthleather]
+["clothing/synthleather"]
 name = "(Kunst-)Lederkleidung"
 source = { book = "sr5-de", page = 440 }
 
-[actioneer-business-clothes]
+["armor/actioneer-business-clothes"]
 name = "Actioneer Geschäftskleidung"
 source = { book = "sr5-de", page = 440 }
 
-[armor-clothing]
+["armor/armor-clothing"]
 name = "Panzerkleidung"
 source = { book = "sr5-de", page = 440 }
 
-[armor-jacket]
+["armor/armor-jacket"]
 name = "Panzerjacke"
 source = { book = "sr5-de", page = 440 }
 
-[armor-vest]
+["armor/armor-vest"]
 name = "Panzerweste"
 source = { book = "sr5-de", page = 440 }
 
-[chameleon-suit]
+["armor/chameleon-suit"]
 name = "Chamäleonanzug"
 source = { book = "sr5-de", page = 440 }
 
-[full-body-armor]
+["armor/full-body-armor"]
 name = "Ganzkörperpanzerung"
 source = { book = "sr5-de", page = 440 }
 
-[lined-coat]
+["armor/lined-coat"]
 name = "Gefütterter Mantel"
 source = { book = "sr5-de", page = 440 }
 
-[urban-explorer-jumpsuit]
+["armor/urban-explorer-jumpsuit"]
 name = "Urban Explorer Overall"
 source = { book = "sr5-de", page = 440 }
 
-[full-helmet]
+["armor/full-helmet"]
 name = "Vollhelm"
 source = { book = "sr5-de", page = 440 }
 
-[chemical-seal]
+["armor/chemical-seal"]
 name = "Chemische Versiegelung"
 source = { book = "sr5-de", page = 440 }
 
-[environment-adaptation]
+["armor/environment-adaptation"]
 name = "Umweltanpassung"
 source = { book = "sr5-de", page = 440 }
 
-[chemical-protection]
+["armor/chemical-protection"]
 name = "Chemische Isolierung"
 source = { book = "sr5-de", page = 441 }
 
-[fire-resistance]
+["armor/fire-resistance"]
 name = "Feuerresistenz"
 source = { book = "sr5-de", page = 441 }
 
-[nonconductivity]
+["armor/nonconductivity"]
 name = "Elektrische Isolierung"
 source = { book = "sr5-de", page = 441 }
 
-[insulation]
+["armor/insulation"]
 name = "Thermische Isolierung"
 source = { book = "sr5-de", page = 441 }
 
-[shock-frills]
+["armor/shock-frills"]
 name = "Schockstreifen"
 source = { book = "sr5-de", page = 441 }
 
-[thermal-damping]
+["armor/thermal-damping"]
 name = "Wärmedämpfung"
 source = { book = "sr5-de", page = 441 }
 
-[helmet]
+["armor/helmet"]
 name = "Helm"
 source = { book = "sr5-de", page = 441 }
 
-[ballistic-shield]
+["armor/ballistic-shield"]
 name = "Ballistischer Schild"
 source = { book = "sr5-de", page = 441 }
 
-[riot-shield]
+["armor/riot-shield"]
 name = "Schutzschild"
 source = { book = "sr5-de", page = 441 }
 
-[chemsuit]
+["armor/chemsuit"]
 name = "Chemoanzug"
 source = { book = "sr5-de", page = 453 }
 
-[gas-mask]
+["armor/gas-mask"]
 name = "Gasmaske"
 source = { book = "sr5-de", page = 453 }
 
-[hazmat-suit]
+["armor/hazmat-suit"]
 name = "Hazmat-Anzug"
 source = { book = "sr5-de", page = 453 }
 
-[respirator]
+["armor/respirator"]
 name = "Atemschutzmaske"
 source = { book = "sr5-de", page = 453 }
 
-[gas-mask-air-supply]
+["armor/gas-mask-air-supply"]
 name = "Luftversorgung für Gasmasken"
 source = { book = "sr5-de", page = 453 }
 
-[key-or-combination-lock]
+["tool/key-or-combination-lock"]
 name = "Zylinder- oder Kombinationsschloss"
 source = { book = "sr5-de", page = 451 }
 
-[maglock]
+["tool/maglock"]
 name = "Magschloss"
 source = { book = "sr5-de", page = 451 }
 
-[maglock-reader]
+["tool/maglock-reader"]
 name = "Tastatur oder Kartenleser"
 source = { book = "sr5-de", page = 451 }
 
-[anti-tamper-circuits]
+["tool/anti-tamper-circuits"]
 name = "Anti-Manipulations-System"
 source = { book = "sr5-de", page = 451 }
 
-[maglock-biometric-reader]
+["tool/maglock-biometric-reader"]
 name = "Biometrischer Scanner"
 source = { book = "sr5-de", page = 451 }
 
-[metal-restraints]
+["tool/metal-restraints"]
 name = "Metallhandschellen"
 source = { book = "sr5-de", page = 451 }
 
-[plasteel-restraints]
+["tool/plasteel-restraints"]
 name = "Plasstahlhandschellen"
 source = { book = "sr5-de", page = 451 }
 
-[plastic-restraints]
+["tool/plastic-restraints"]
 name = "Plastikhandschellen"
 source = { book = "sr5-de", page = 451 }
 
-[containment-manacles]
+["tool/containment-manacles"]
 name = "Cyberwareblocker"
 source = { book = "sr5-de", page = 451 }
 
-[autopicker]
+["tool/autopicker"]
 name = "Automatischer Dietrich"
 source = { book = "sr5-de", page = 451 }
 
-[cellular-glove-molder]
+["tool/cellular-glove-molder"]
 name = "Gussform für Abdruckhandschuh"
 source = { book = "sr5-de", page = 452 }
 
-[crowbar]
+["tool/crowbar"]
 name = "Brecheisen"
 source = { book = "sr5-de", page = 452 }
 
-[keycard-copier]
+["tool/keycard-copier"]
 name = "Magnetkarten-Kopierer"
 source = { book = "sr5-de", page = 452 }
 
-[lockpick-set]
+["tool/lockpick-set"]
 name = "Dietrich-Set"
 source = { book = "sr5-de", page = 452 }
 
-[maglock-passkey]
+["tool/maglock-passkey"]
 name = "Magschlossknacker"
 source = { book = "sr5-de", page = 452 }
 
-[miniwelder]
+["tool/miniwelder"]
 name = "Mini-Schweißgerät"
 source = { book = "sr5-de", page = 452 }
 
-[miniwelder-fuel]
+["tool/miniwelder-fuel"]
 name = "Treibstoffkanister für Mini-Schweißgerät"
 source = { book = "sr5-de", page = 452 }
 
-[sequencer]
+["tool/sequencer"]
 name = "Sequencer"
 source = { book = "sr5-de", page = 452 }
 
-[glue-solvent]
+["tool/glue-solvent"]
 name = "Kleber-Lösungsmittel"
 source = { book = "sr5-de", page = 452 }
 
-[glue-sprayer]
+["tool/glue-sprayer"]
 name = "Sprühkleber"
 source = { book = "sr5-de", page = 452 }
 
-[thermite-burning-bar]
+["tool/thermite-burning-bar"]
 name = "Thermit-Brennstab"
 source = { book = "sr5-de", page = 452 }
 
-[climbing-gear]
+["tool/climbing-gear"]
 name = "Kletterausrüstung"
 source = { book = "sr5-de", page = 453 }
 
-[diving-gear]
+["tool/diving-gear"]
 name = "Taucherausrüstung"
 source = { book = "sr5-de", page = 453 }
 
-[flashlight]
+["tool/flashlight"]
 name = "Taschenlampe"
 source = { book = "sr5-de", page = 453 }
 
-[flashlight-low-light]
+["tool/flashlight-low-light"]
 name = "Taschenlampe, Restlicht"
 source = { book = "sr5-de", page = 453 }
 
-[flashlight-infrared]
+["tool/flashlight-infrared"]
 name = "Taschenlampe, Infrarot"
 source = { book = "sr5-de", page = 453 }
 
-[gecko-tape-gloves]
+["tool/gecko-tape-gloves"]
 name = "Geckotape-Handschuhe"
 source = { book = "sr5-de", page = 453 }
 
-[light-stick]
+["tool/light-stick"]
 name = "Leuchtstab"
 source = { book = "sr5-de", page = 453 }
 
-[magnesium-torch]
+["tool/magnesium-torch"]
 name = "Magnesiumfackel"
 source = { book = "sr5-de", page = 453 }
 
-[rappelling-gloves]
+["tool/rappelling-gloves"]
 name = "Kletterhandschuhe"
 source = { book = "sr5-de", page = 453 }
 
-[survival-kit]
+["tool/survival-kit"]
 name = "Survival-Kit"
 source = { book = "sr5-de", page = 453 }
 
-[catalyst-stick]
+["tool/catalyst-stick"]
 name = "Katalysatorstab"
 source = { book = "sr5-de", page = 454 }
 
-[microwire]
+["tool/microwire"]
 name = "Microwire (100 m)"
 source = { book = "sr5-de", page = 454 }
 
-[myomeric-rope]
+["tool/myomeric-rope"]
 name = "Myomerisches Seil (10 m)"
 source = { book = "sr5-de", page = 454 }
 
-[standard-rope]
+["tool/standard-rope"]
 name = "Standardseil (100 m)"
 source = { book = "sr5-de", page = 454 }
 
-[stealth-rope]
+["tool/stealth-rope"]
 name = "Camouflageseil (100 m)"
 source = { book = "sr5-de", page = 454 }
 
-[monofilament-chainsaw]
+["weapon/monofilament-chainsaw"]
 name = "Monofilamentkettensäge"
 source = { book = "sr5-de", page = 452 }
 
-[micro-flare-launcher]
+["weapon/micro-flare-launcher"]
 name = "Mini-Signalraketenkanone"
 source = { book = "sr5-de", page = 453 }
 
-[micro-flare]
+["ammo/micro-flare"]
 name = "Mini-Signalrakete"
 source = { book = "sr5-de", page = 453 }
 
-[grapple-gun]
+["weapon/grapple-gun"]
 name = "Enterhakenkanone"
 source = { book = "sr5-de", page = 454 }
 
-[biomonitor]
+["medical/biomonitor"]
 name = "Vitalmonitor"
 source = { book = "sr5-de", page = 454 }
 
-[disposable-syringe]
+["medical/disposable-syringe"]
 name = "Einweg-Spritze"
 source = { book = "sr5-de", page = 454 }
 
-[medkit]
+["medical/medkit"]
 name = "Medkit"
 source = { book = "sr5-de", page = 454 }
 
-[medkit-supplies]
+["medical/medkit-supplies"]
 name = "Medkit-Nachfüllpack"
 source = { book = "sr5-de", page = 454 }
 
-[antidote-patch]
+["medical/antidote-patch"]
 name = "Antidot-Patch"
 source = { book = "sr5-de", page = 455 }
 
-[chem-patch]
+["medical/chem-patch"]
 name = "Chem-Patch"
 source = { book = "sr5-de", page = 455 }
 
-[stim-patch]
+["medical/stim-patch"]
 name = "Stim-Patch"
 source = { book = "sr5-de", page = 455 }
 
-[tranq-patch]
+["medical/tranq-patch"]
 name = "Tranq-Patch"
 source = { book = "sr5-de", page = 455 }
 
-[trauma-patch]
+["medical/trauma-patch"]
 name = "Trauma-Patch"
 source = { book = "sr5-de", page = 455 }
 
-[docwagon-basic]
+["medical/docwagon-basic"]
 name = "DocWagon-Vertrag, Standard (1 Jahr)"
 source = { book = "sr5-de", page = 455 }
 
-[docwagon-gold]
+["medical/docwagon-gold"]
 name = "DocWagon-Vertrag, Gold (1 Jahr)"
 source = { book = "sr5-de", page = 455 }
 
-[docwagon-platinum]
+["medical/docwagon-platinum"]
 name = "DocWagon-Vertrag, Platin (1 Jahr)"
 source = { book = "sr5-de", page = 455 }
 
-[docwagon-super-platinum]
+["medical/docwagon-super-platinum"]
 name = "DocWagon-Vertrag, Superplatin (1 Jahr)"
 source = { book = "sr5-de", page = 455 }
 
-[binoculars]
+["vision/binoculars"]
 name = "Fernglas"
 source = { book = "sr5-de", page = 448 }
 
-[optical-binoculars]
+["vision/optical-binoculars"]
 name = "Fernglas, optisch"
 source = { book = "sr5-de", page = 448 }
 
-[camera]
+["vision/camera"]
 name = "Kamera"
 source = { book = "sr5-de", page = 448 }
 
-[micro-camera]
+["vision/micro-camera"]
 name = "Mikrokamera"
 source = { book = "sr5-de", page = 448 }
 
-[contacts]
+["vision/contacts"]
 name = "Kontaktlinsen"
 source = { book = "sr5-de", page = 448 }
 
-[glasses]
+["vision/glasses"]
 name = "Brille"
 source = { book = "sr5-de", page = 448 }
 
-[goggles]
+["vision/goggles"]
 name = "Sichtgerät"
 source = { book = "sr5-de", page = 448 }
 
-[monocle]
+["vision/monocle"]
 name = "Monokel"
 source = { book = "sr5-de", page = 448 }
 
-[imaging-scope]
+["vision/imaging-scope"]
 name = "Zielfernrohr"
 source = { book = "sr5-de", page = 448 }
 
-[endoscope]
+["vision/endoscope"]
 name = "Endoskop"
 source = { book = "sr5-de", page = 448 }
 
-[mage-sight-goggles]
+["vision/mage-sight-goggles"]
 name = "Mage-Sight-Brille"
 source = { book = "sr5-de", page = 448 }
 
-[periscope]
+["vision/periscope"]
 name = "Periskop"
 source = { book = "sr5-de", page = 448 }
 
-[low-light-vision]
+["vision/low-light"]
 name = "Restlichtverstärkung"
 source = { book = "sr5-de", page = 448 }
 
-[flare-compensation]
+["vision/flare-compensation"]
 name = "Blitzkompensation"
 source = { book = "sr5-de", page = 448 }
 
-[image-link]
+["vision/image-link"]
 name = "Bildverbindung"
 source = { book = "sr5-de", page = 448 }
 
-[smartlink]
+["vision/smartlink"]
 name = "Smartlink"
 source = { book = "sr5-de", page = 448 }
 
-[thermographic-vision]
+["vision/thermographic"]
 name = "Infrarotsicht"
 source = { book = "sr5-de", page = 448 }
 
-[vision-enhancement]
+["vision/enhancement"]
 name = "Sichtverbesserung"
 source = { book = "sr5-de", page = 448 }
 
-[vision-magnification]
+["vision/magnification"]
 name = "Sichtvergrößerung"
 source = { book = "sr5-de", page = 448 }
 
-[directional-mic]
+["audio/directional-mic"]
 name = "Richtmikrofon"
 source = { book = "sr5-de", page = 449 }
 
-[ear-buds]
+["audio/ear-buds"]
 name = "Ohrstöpsel"
 source = { book = "sr5-de", page = 449 }
 
-[headphones]
+["audio/headphones"]
 name = "Kopfhörer"
 source = { book = "sr5-de", page = 449 }
 
-[laser-mic]
+["audio/laser-mic"]
 name = "Lasermikrofon"
 source = { book = "sr5-de", page = 449 }
 
-[omnidirectional-mic]
+["audio/omnidirectional-mic"]
 name = "Mikrofon"
 source = { book = "sr5-de", page = 449 }
 
-[audio-enhancement]
+["audio/enhancement"]
 name = "Audioverbesserung"
 source = { book = "sr5-de", page = 449 }
 
-[select-sound-filter]
+["audio/select-sound-filter"]
 name = "Selektiver Geräuschfilter"
 source = { book = "sr5-de", page = 449 }
 
-[spatial-recognizer]
+["audio/spatial-recognizer"]
 name = "Richtungsdetektor"
 source = { book = "sr5-de", page = 449 }
 
-[handheld-housing]
+["sensor/handheld-housing"]
 name = "Tragbares Gehäuse"
 source = { book = "sr5-de", page = 450 }
 
-[wall-mounted-housing]
+["sensor/wall-mounted-housing"]
 name = "Wandmontiertes Gehäuse"
 source = { book = "sr5-de", page = 450 }
 
-[sensor-array]
+["sensor/array"]
 name = "Sensorarray"
 source = { book = "sr5-de", page = 450 }
 
-[single-sensor]
+["sensor/single"]
 name = "Einzelsensor"
 source = { book = "sr5-de", page = 450 }
 
-[function-atmosphere-sensor]
+["sensor/atmosphere-sensor"]
 name = "Atmosphärensensor"
 source = { book = "sr5-de", page = 450 }
 
-[function-camera]
+["sensor/camera"]
 name = "Kamera"
 source = { book = "sr5-de", page = 450 }
 
-[function-cyberware-scanner]
+["sensor/cyberware-scanner"]
 name = "Cyberwarescanner"
 source = { book = "sr5-de", page = 450 }
 
-[function-directional-mic]
+["sensor/directional-mic"]
 name = "Richtmikrofon"
 source = { book = "sr5-de", page = 450 }
 
-[function-geiger-counter]
+["sensor/geiger-counter"]
 name = "Geigerzähler"
 source = { book = "sr5-de", page = 450 }
 
-[function-laser-mic]
+["sensor/laser-mic"]
 name = "Lasermikrofon"
 source = { book = "sr5-de", page = 450 }
 
-[function-laser-range-finder]
+["sensor/laser-range-finder"]
 name = "Laser-Entfernungsmesser"
 source = { book = "sr5-de", page = 450 }
 
-[function-mad-scanner]
+["sensor/mad-scanner"]
 name = "MAD-Scanner"
 source = { book = "sr5-de", page = 450 }
 
-[function-motion-sensor]
+["sensor/motion-sensor"]
 name = "Bewegungsmelder"
 source = { book = "sr5-de", page = 450 }
 
-[function-olfactory-scanner]
+["sensor/olfactory-scanner"]
 name = "Geruchsscanner"
 source = { book = "sr5-de", page = 450 }
 
-[function-omnidirectional-mic]
+["sensor/omnidirectional-mic"]
 name = "Mikrofon"
 source = { book = "sr5-de", page = 450 }
 
-[function-radio-signal-scanner]
+["sensor/radio-signal-scanner"]
 name = "Radiosignalscanner"
 source = { book = "sr5-de", page = 450 }
 
-[function-ultrasound]
+["sensor/ultrasound"]
 name = "Ultraschall"
 source = { book = "sr5-de", page = 450 }
 
-[kink-bomb]
+["cyber/kink-bomb"]
 name = "Cortexbombe, Spleenbombe"
 source = { book = "sr5-de", page = 457 }
 
-[microbomb]
+["cyber/microbomb"]
 name = "Cortexbombe, Mikrobombe"
 source = { book = "sr5-de", page = 457 }
 
-[area-bomb]
+["cyber/area-bomb"]
 name = "Cortexbombe, Flächenbombe"
 source = { book = "sr5-de", page = 457 }
 
-[implanted-cyberdeck]
+["cyber/cyberdeck"]
 name = "Cyberdeck"
 source = { book = "sr5-de", page = 457 }
 
-[implanted-commlink]
+["cyber/commlink"]
 name = "Kommlink"
 source = { book = "sr5-de", page = 457 }
 
-[datajack]
+["cyber/datajack"]
 name = "Datenbuchse"
 source = { book = "sr5-de", page = 457 }
 
-[olfactory-booster]
+["cyber/olfactory-booster"]
 name = "Geruchsbooster"
 source = { book = "sr5-de", page = 457 }
 
-[taste-booster]
+["cyber/taste-booster"]
 name = "Geschmacksbooster"
 source = { book = "sr5-de", page = 457 }
 
-[control-rig]
+["cyber/control-rig"]
 name = "Riggerkontrolle"
 source = { book = "sr5-de", page = 457 }
 
-[implanted-simrig]
+["cyber/simrig"]
 name = "Simrig"
 source = { book = "sr5-de", page = 457 }
 
-[skilljack]
+["cyber/skilljack"]
 name = "Talentbuchse"
 source = { book = "sr5-de", page = 457 }
 
-[tooth-compartment]
+["cyber/tooth-compartment"]
 name = "Zahnbehälter"
 source = { book = "sr5-de", page = 457 }
 
-[ultrasound-sensor]
+["cyber/ultrasound-sensor"]
 name = "Ultraschallsensor"
 source = { book = "sr5-de", page = 457 }
 
-[voice-modulator]
+["cyber/voice-modulator"]
 name = "Stimmenmodulator"
 source = { book = "sr5-de", page = 457 }
 
-[data-lock]
+["cyber/data-lock"]
 name = "Datenschloss"
 source = { book = "sr5-de", page = 457 }
 
-[cybereyes]
+["cyber/cybereyes"]
 name = "Cyberaugen"
 source = { book = "sr5-de", page = 458 }
 
-[cyber-image-link]
+["cyber/image-link"]
 name = "Bildverbindung"
 source = { book = "sr5-de", page = 458 }
 
-[cyber-flare-compensation]
+["cyber/flare-compensation"]
 name = "Blitzkompensation"
 source = { book = "sr5-de", page = 458 }
 
-[cyber-low-light-vision]
+["cyber/low-light-vision"]
 name = "Restlichtverstärkung"
 source = { book = "sr5-de", page = 458 }
 
-[cyber-retinal-duplication]
+["cyber/retinal-duplication"]
 name = "Retinaduplikat"
 source = { book = "sr5-de", page = 458 }
 
-[cyber-smartlink]
+["cyber/smartlink"]
 name = "Smartlink"
 source = { book = "sr5-de", page = 458 }
 
-[cyber-thermographic-vision]
+["cyber/thermographic-vision"]
 name = "Infrarotsicht"
 source = { book = "sr5-de", page = 458 }
 
-[cyber-vision-enhancement]
+["cyber/vision-enhancement"]
 name = "Sichtverbesserung"
 source = { book = "sr5-de", page = 458 }
 
-[cyber-vision-magnification]
+["cyber/vision-magnification"]
 name = "Sichtvergrößerung"
 source = { book = "sr5-de", page = 458 }
 
-[ocular-drone]
+["cyber/ocular-drone"]
 name = "Okulardrohne"
 source = { book = "sr5-de", page = 458 }
 
-[cyberears]
+["cyber/cyberears"]
 name = "Cyberohren"
 source = { book = "sr5-de", page = 459 }
 
-[sound-link]
+["cyber/sound-link"]
 name = "Audioverbindung"
 source = { book = "sr5-de", page = 459 }
 
-[cyber-audio-enhancement]
+["cyber/audio-enhancement"]
 name = "Audioverbesserung"
 source = { book = "sr5-de", page = 459 }
 
-[balance-augmenter]
+["cyber/balance-augmenter"]
 name = "Balanceverstärker"
 source = { book = "sr5-de", page = 459 }
 
-[damper]
+["cyber/damper"]
 name = "Dämpfer"
 source = { book = "sr5-de", page = 459 }
 
-[cyber-select-sound-filter]
+["cyber/select-sound-filter"]
 name = "Selektiver Geräuschfilter"
 source = { book = "sr5-de", page = 459 }
 
-[cyber-spatial-recognizer]
+["cyber/spatial-recognizer"]
 name = "Richtungsdetektor"
 source = { book = "sr5-de", page = 459 }
 
-[bone-lacing-plastic]
+["cyber/bone-lacing-plastic"]
 name = "Kompositknochen, Kunststoff"
 source = { book = "sr5-de", page = 460 }
 
-[bone-lacing-aluminum]
+["cyber/bone-lacing-aluminum"]
 name = "Kompositknochen, Aluminium"
 source = { book = "sr5-de", page = 460 }
 
-[bone-lacing-titanium]
+["cyber/bone-lacing-titanium"]
 name = "Kompositknochen, Titan"
 source = { book = "sr5-de", page = 460 }
 
-[dermal-plating]
+["cyber/dermal-plating"]
 name = "Dermalpanzerung"
 source = { book = "sr5-de", page = 460 }
 
-[fingertip-compartment]
+["cyber/fingertip-compartment"]
 name = "Fingerkuppenbehälter"
 source = { book = "sr5-de", page = 460 }
 
-[implanted-grapple-gun]
+["cyber/grapple-gun"]
 name = "Enterhakenkanone"
 source = { book = "sr5-de", page = 460 }
 
-[internal-air-tank]
+["cyber/internal-air-tank"]
 name = "Interner Lufttank"
 source = { book = "sr5-de", page = 460 }
 
-[muscle-replacement]
+["cyber/muscle-replacement"]
 name = "Kunstmuskeln"
 source = { book = "sr5-de", page = 460 }
 
-[reaction-enhancers]
+["cyber/reaction-enhancers"]
 name = "Reaktionsverbesserung"
 source = { book = "sr5-de", page = 460 }
 
-[skillwires]
+["cyber/skillwires"]
 name = "Talentleitungen"
 source = { book = "sr5-de", page = 460 }
 
-[smuggling-compartment]
+["cyber/smuggling-compartment"]
 name = "Schmuggelbehälter"
 source = { book = "sr5-de", page = 460 }
 
-[wired-reflexes]
+["cyber/wired-reflexes"]
 name = "Reflexbooster"
 source = { book = "sr5-de", page = 460 }
 
-[obvious-full-arm]
+["cyber/obvious-full-arm"]
 name = "Ganzer Arm, offensichtlich"
 source = { book = "sr5-de", page = 462 }
 
-[synthetic-full-arm]
+["cyber/synthetic-full-arm"]
 name = "Ganzer Arm, synthetisch"
 source = { book = "sr5-de", page = 462 }
 
-[obvious-lower-arm]
+["cyber/obvious-lower-arm"]
 name = "Unterarm, offensichtlich"
 source = { book = "sr5-de", page = 462 }
 
-[synthetic-lower-arm]
+["cyber/synthetic-lower-arm"]
 name = "Unterarm, synthetisch"
 source = { book = "sr5-de", page = 462 }
 
-[obvious-hand]
+["cyber/obvious-hand"]
 name = "Hand, offensichtlich"
 source = { book = "sr5-de", page = 462 }
 
-[synthetic-hand]
+["cyber/synthetic-hand"]
 name = "Hand, synthetisch"
 source = { book = "sr5-de", page = 462 }
 
-[obvious-full-leg]
+["cyber/obvious-full-leg"]
 name = "Ganzes Bein, offensichtlich"
 source = { book = "sr5-de", page = 462 }
 
-[synthetic-full-leg]
+["cyber/synthetic-full-leg"]
 name = "Ganzes Bein, synthetisch"
 source = { book = "sr5-de", page = 462 }
 
-[obvious-lower-leg]
+["cyber/obvious-lower-leg"]
 name = "Unterschenkel, offensichtlich"
 source = { book = "sr5-de", page = 462 }
 
-[synthetic-lower-leg]
+["cyber/synthetic-lower-leg"]
 name = "Unterschenkel, synthetisch"
 source = { book = "sr5-de", page = 462 }
 
-[obvious-foot]
+["cyber/obvious-foot"]
 name = "Fuß, offensichtlich"
 source = { book = "sr5-de", page = 462 }
 
-[synthetic-foot]
+["cyber/synthetic-foot"]
 name = "Fuß, synthetisch"
 source = { book = "sr5-de", page = 462 }
 
-[obvious-torso]
+["cyber/obvious-torso"]
 name = "Torso, offensichtlich"
 source = { book = "sr5-de", page = 462 }
 
-[synthetic-torso]
+["cyber/synthetic-torso"]
 name = "Torso, synthetisch"
 source = { book = "sr5-de", page = 462 }
 
-[obvious-skull]
+["cyber/obvious-skull"]
 name = "Schädel, offensichtlich"
 source = { book = "sr5-de", page = 462 }
 
-[synthetic-skull]
+["cyber/synthetic-skull"]
 name = "Schädel, synthetisch"
 source = { book = "sr5-de", page = 462 }
 
-[limb-agility]
+["cyber/limb-agility"]
 name = "Cybergliedverstärkung, Geschicklichkeit"
 source = { book = "sr5-de", page = 463 }
 
-[limb-armor]
+["cyber/limb-armor"]
 name = "Cybergliedverstärkung, Panzerung"
 source = { book = "sr5-de", page = 463 }
 
-[limb-strength]
+["cyber/limb-strength"]
 name = "Cybergliedverstärkung, Stärke"
 source = { book = "sr5-de", page = 463 }
 
-[cyberarm-gyromount]
+["cyber/cyberarm-gyromount"]
 name = "Cyberarm-Gyrostabilisator"
 source = { book = "sr5-de", page = 463 }
 
-[cyber-holster]
+["cyber/holster"]
 name = "Cyberholster"
 source = { book = "sr5-de", page = 463 }
 
-[cyberarm-slide]
+["cyber/cyberarm-slide"]
 name = "Cyber-Springarm"
 source = { book = "sr5-de", page = 463 }
 
-[large-smuggling-compartment]
+["cyber/large-smuggling-compartment"]
 name = "Großer Schmuggelbehälter"
 source = { book = "sr5-de", page = 463 }
 
-[hydraulic-jacks]
+["cyber/hydraulic-jacks"]
 name = "Sprunghydraulik"
 source = { book = "sr5-de", page = 463 }
 
-[adrenaline-pump]
+["bio/adrenaline-pump"]
 name = "Adrenalinpumpe"
 source = { book = "sr5-de", page = 465 }
 
-[bone-density-augmentation]
+["bio/bone-density-augmentation"]
 name = "Knochenverstärkung"
 source = { book = "sr5-de", page = 465 }
 
-[cats-eyes]
+["bio/cats-eyes"]
 name = "Katzenaugen"
 source = { book = "sr5-de", page = 465 }
 
-[enhanced-articulation]
+["bio/enhanced-articulation"]
 name = "Hochleistungsgelenke"
 source = { book = "sr5-de", page = 465 }
 
-[muscle-augmentation]
+["bio/muscle-augmentation"]
 name = "Muskelverstärkung"
 source = { book = "sr5-de", page = 465 }
 
-[muscle-toner]
+["bio/muscle-toner"]
 name = "Muskelstraffung"
 source = { book = "sr5-de", page = 465 }
 
-[orthoskin]
+["bio/orthoskin"]
 name = "Orthoskin"
 source = { book = "sr5-de", page = 465 }
 
-[pathogenic-defense]
+["bio/pathogenic-defense"]
 name = "Pathogenabwehr"
 source = { book = "sr5-de", page = 465 }
 
-[platelet-factories]
+["bio/platelet-factories"]
 name = "Thrombozytenfabrik"
 source = { book = "sr5-de", page = 465 }
 
-[skin-pocket]
+["bio/skin-pocket"]
 name = "Hauttasche"
 source = { book = "sr5-de", page = 465 }
 
-[suprathyroid-gland]
+["bio/suprathyroid-gland"]
 name = "Hyperschilddrüse"
 source = { book = "sr5-de", page = 465 }
 
-[symbiotes]
+["bio/symbiotes"]
 name = "Symbionten"
 source = { book = "sr5-de", page = 465 }
 
-[synthacardium]
+["bio/synthacardium"]
 name = "Synthacardium"
 source = { book = "sr5-de", page = 465 }
 
-[tailored-pheromones]
+["bio/tailored-pheromones"]
 name = "Maßgeschneiderte Pheromone"
 source = { book = "sr5-de", page = 465 }
 
-[toxin-extractor]
+["bio/toxin-extractor"]
 name = "Toxinextraktor"
 source = { book = "sr5-de", page = 465 }
 
-[tracheal-filter]
+["bio/tracheal-filter"]
 name = "Luftröhrenfilter"
 source = { book = "sr5-de", page = 465 }
 
-[cerebral-booster]
+["bio/cerebral-booster"]
 name = "Zerebralbooster"
 source = { book = "sr5-de", page = 466 }
 
-[damage-compensators]
+["bio/damage-compensators"]
 name = "Schadenskompensator"
 source = { book = "sr5-de", page = 466 }
 
-[mnemonic-enhancer]
+["bio/mnemonic-enhancer"]
 name = "Mnemoverstärker"
 source = { book = "sr5-de", page = 466 }
 
-[pain-editor]
+["bio/pain-editor"]
 name = "Schmerzeditor"
 source = { book = "sr5-de", page = 466 }
 
-[reflex-recorder]
+["bio/reflex-recorder"]
 name = "Reflexrekorder"
 source = { book = "sr5-de", page = 466 }
 
-[sleep-regulator]
+["bio/sleep-regulator"]
 name = "Schlafregulator"
 source = { book = "sr5-de", page = 466 }
 
-[synaptic-booster]
+["bio/synaptic-booster"]
 name = "Synapsenbeschleuniger"
 source = { book = "sr5-de", page = 466 }
 
-[alchemical-focus]
+["focus/alchemical"]
 name = "Alchemiefokus"
 source = { book = "sr5-de", page = 467 }
 
-[disenchanting-focus]
+["focus/disenchanting"]
 name = "Entzauberungsfokus"
 source = { book = "sr5-de", page = 467 }
 
-[centering-focus]
+["focus/centering"]
 name = "Zentrierungsfokus"
 source = { book = "sr5-de", page = 467 }
 
-[flexible-signature-focus]
+["focus/flexible-signature"]
 name = "Signaturschleier"
 source = { book = "sr5-de", page = 467 }
 
-[masking-focus]
+["focus/masking"]
 name = "Maskierungsfokus"
 source = { book = "sr5-de", page = 467 }
 
-[spell-shaping-focus]
+["focus/spell-shaping"]
 name = "Formungsfokus"
 source = { book = "sr5-de", page = 467 }
 
-[power-focus]
+["focus/power"]
 name = "Kraftfokus"
 source = { book = "sr5-de", page = 467 }
 
-[qi-focus]
+["focus/qi"]
 name = "Qi-Fokus"
 source = { book = "sr5-de", page = 467 }
 
-[counterspelling-focus]
+["focus/counterspelling"]
 name = "Antimagiefokus"
 source = { book = "sr5-de", page = 467 }
 
-[ritual-spellcasting-focus]
+["focus/ritual-spellcasting"]
 name = "Ritualfokus"
 source = { book = "sr5-de", page = 467 }
 
-[spellcasting-focus]
+["focus/spellcasting"]
 name = "Zauberspruchfokus"
 source = { book = "sr5-de", page = 467 }
 
-[sustaining-focus]
+["focus/sustaining"]
 name = "Zauberspeicher"
 source = { book = "sr5-de", page = 467 }
 
-[banishing-focus]
+["focus/banishing"]
 name = "Verbannungsfokus"
 source = { book = "sr5-de", page = 467 }
 
-[binding-focus]
+["focus/binding"]
 name = "Bindungsfokus"
 source = { book = "sr5-de", page = 467 }
 
-[summoning-focus]
+["focus/summoning"]
 name = "Herbeirufungsfokus"
 source = { book = "sr5-de", page = 467 }
 
-[weapon-focus]
+["focus/weapon"]
 name = "Waffenfokus"
 source = { book = "sr5-de", page = 467 }
 
-[enchanting-focus-formula]
+["magic/enchanting-focus-formula"]
 name = "Fokusformel, Verzauberungsfokus"
 source = { book = "sr5-de", page = 467 }
 
-[metamagic-focus-formula]
+["magic/metamagic-focus-formula"]
 name = "Fokusformel, Metamagiefokus"
 source = { book = "sr5-de", page = 467 }
 
-[power-focus-formula]
+["magic/power-focus-formula"]
 name = "Fokusformel, Kraftfokus"
 source = { book = "sr5-de", page = 467 }
 
-[qi-focus-formula]
+["magic/qi-focus-formula"]
 name = "Fokusformel, Qi-Fokus"
 source = { book = "sr5-de", page = 467 }
 
-[spell-focus-formula]
+["magic/spell-focus-formula"]
 name = "Fokusformel, Zauberfokus"
 source = { book = "sr5-de", page = 467 }
 
-[spirit-focus-formula]
+["magic/spirit-focus-formula"]
 name = "Fokusformel, Geisterfokus"
 source = { book = "sr5-de", page = 467 }
 
-[weapon-focus-formula]
+["magic/weapon-focus-formula"]
 name = "Fokusformel, Waffenfokus"
 source = { book = "sr5-de", page = 467 }
 
-[combat-spell-formula]
+["magic/combat-spell-formula"]
 name = "Zauberformel, Kampfzauber"
 source = { book = "sr5-de", page = 467 }
 
-[detection-spell-formula]
+["magic/detection-spell-formula"]
 name = "Zauberformel, Wahrnehmungszauber"
 source = { book = "sr5-de", page = 467 }
 
-[health-spell-formula]
+["magic/health-spell-formula"]
 name = "Zauberformel, Heilzauber"
 source = { book = "sr5-de", page = 467 }
 
-[illusion-spell-formula]
+["magic/illusion-spell-formula"]
 name = "Zauberformel, Illusionszauber"
 source = { book = "sr5-de", page = 467 }
 
-[manipulation-spell-formula]
+["magic/manipulation-spell-formula"]
 name = "Zauberformel, Manipulationszauber"
 source = { book = "sr5-de", page = 467 }
 
-[magical-lodge-materials]
+["magic/magical-lodge-materials"]
 name = "Materialien für Magische Refugien"
 source = { book = "sr5-de", page = 467 }
 
-[reagents]
+["magic/reagents"]
 name = "Reagenzien, pro Dram"
 source = { book = "sr5-de", page = 467 }
 
-[combat-axe]
+["weapon/combat-axe"]
 name = "Kampfaxt"
 source = { book = "sr5-de", page = 425 }
 
-[combat-knife]
+["weapon/combat-knife"]
 name = "Kampfmesser"
 source = { book = "sr5-de", page = 425 }
 
-[forearm-snap-blades]
+["weapon/forearm-snap-blades"]
 name = "Unterarmschnappklingen"
 source = { book = "sr5-de", page = 425 }
 
-[katana]
+["weapon/katana"]
 name = "Katana"
 source = { book = "sr5-de", page = 425 }
 
-[knife]
+["weapon/knife"]
 name = "Messer"
 source = { book = "sr5-de", page = 425 }
 
-[pole-arm]
+["weapon/pole-arm"]
 name = "Stangenwaffe"
 source = { book = "sr5-de", page = 425 }
 
-[survival-knife]
+["weapon/survival-knife"]
 name = "Überlebensmesser"
 source = { book = "sr5-de", page = 425 }
 
-[sword]
+["weapon/sword"]
 name = "Schwert"
 source = { book = "sr5-de", page = 425 }
 
-[club]
+["weapon/club"]
 name = "Knüppel"
 source = { book = "sr5-de", page = 425 }
 
-[extendable-baton]
+["weapon/extendable-baton"]
 name = "Teleskopschlagstock"
 source = { book = "sr5-de", page = 425 }
 
-[sap]
+["weapon/sap"]
 name = "Totschläger"
 source = { book = "sr5-de", page = 425 }
 
-[staff]
+["weapon/staff"]
 name = "Stab"
 source = { book = "sr5-de", page = 425 }
 
-[stun-baton]
+["weapon/stun-baton"]
 name = "Betäubungsschlagstock"
 source = { book = "sr5-de", page = 425 }
 
-[telescoping-staff]
+["weapon/telescoping-staff"]
 name = "Teleskopstab"
 source = { book = "sr5-de", page = 425 }
 
-[knucks]
+["weapon/knucks"]
 name = "Schlagring"
 source = { book = "sr5-de", page = 425 }
 
-[monofilament-whip]
+["weapon/monofilament-whip"]
 name = "Monofilamentpeitsche"
 source = { book = "sr5-de", page = 425 }
 
-[shock-gloves]
+["weapon/shock-gloves"]
 name = "Schockhandschuhe"
 source = { book = "sr5-de", page = 425 }
 
-[bow]
+["weapon/bow"]
 name = "Bogen"
 source = { book = "sr5-de", page = 426 }
 
-[arrow]
+["weapon/arrow"]
 name = "Pfeil"
 source = { book = "sr5-de", page = 426 }
 
-[injection-arrow]
+["weapon/injection-arrow"]
 name = "Injektionspfeil"
 source = { book = "sr5-de", page = 426 }
 
-[light-crossbow]
+["weapon/light-crossbow"]
 name = "Leichte Armbrust"
 source = { book = "sr5-de", page = 426 }
 
-[medium-crossbow]
+["weapon/medium-crossbow"]
 name = "Mittlere Armbrust"
 source = { book = "sr5-de", page = 426 }
 
-[heavy-crossbow]
+["weapon/heavy-crossbow"]
 name = "Schwere Armbrust"
 source = { book = "sr5-de", page = 426 }
 
-[bolt]
+["weapon/bolt"]
 name = "Bolzen"
 source = { book = "sr5-de", page = 426 }
 
-[injection-bolt]
+["weapon/injection-bolt"]
 name = "Injektionsbolzen"
 source = { book = "sr5-de", page = 426 }
 
-[shuriken]
+["weapon/shuriken"]
 name = "Shuriken"
 source = { book = "sr5-de", page = 426 }
 
-[throwing-knife]
+["weapon/throwing-knife"]
 name = "Wurfmesser"
 source = { book = "sr5-de", page = 426 }
 
-[defiance-ex-shocker]
+["weapon/defiance-ex-shocker"]
 name = "Defiance EX-Shocker"
 source = { book = "sr5-de", page = 427 }
 
-[yamaha-pulsar]
+["weapon/yamaha-pulsar"]
 name = "Yamaha Pulsar"
 source = { book = "sr5-de", page = 427 }
 
-[fichetti-tiffani-needler]
+["weapon/fichetti-tiffani-needler"]
 name = "Fichetti Tiffani Needler"
 source = { book = "sr5-de", page = 427 }
 
-[streetline-special]
+["weapon/streetline-special"]
 name = "Streetline Special"
 source = { book = "sr5-de", page = 427 }
 
-[walther-palm-pistol]
+["weapon/walther-palm-pistol"]
 name = "Walther Palm Pistol"
 source = { book = "sr5-de", page = 427 }
 
-[ares-light-fire-70]
+["weapon/ares-light-fire-70"]
 name = "Ares Light Fire 70"
 source = { book = "sr5-de", page = 428 }
 
-[ares-light-fire-75]
+["weapon/ares-light-fire-75"]
 name = "Ares Light Fire 75"
 source = { book = "sr5-de", page = 428 }
 
-[beretta-201t]
+["weapon/beretta-201t"]
 name = "Beretta 201T"
 source = { book = "sr5-de", page = 428 }
 
-[colt-america-l36]
+["weapon/colt-america-l36"]
 name = "Colt America L36"
 source = { book = "sr5-de", page = 428 }
 
-[fichetti-security-600]
+["weapon/fichetti-security-600"]
 name = "Fichetti Security 600"
 source = { book = "sr5-de", page = 428 }
 
-[taurus-omni-6]
+["weapon/taurus-omni-6"]
 name = "Taurus Omni-6"
 source = { book = "sr5-de", page = 428 }
 
-[ares-predator-v]
+["weapon/ares-predator-v"]
 name = "Ares Predator V"
 source = { book = "sr5-de", page = 428 }
 
-[ares-viper-slivergun]
+["weapon/ares-viper-slivergun"]
 name = "Ares Viper Slivergun"
 source = { book = "sr5-de", page = 428 }
 
-[browning-ultra-power]
+["weapon/browning-ultra-power"]
 name = "Browning Ultra-Power"
 source = { book = "sr5-de", page = 428 }
 
-[colt-government-2066]
+["weapon/colt-government-2066"]
 name = "Colt Government 2066"
 source = { book = "sr5-de", page = 428 }
 
-[remington-roomsweeper]
+["weapon/remington-roomsweeper"]
 name = "Remington Roomsweeper"
 source = { book = "sr5-de", page = 428 }
 
-[ruger-super-warhawk]
+["weapon/ruger-super-warhawk"]
 name = "Ruger Super Warhawk"
 source = { book = "sr5-de", page = 428 }
 
-[ares-crusader-ii]
+["weapon/ares-crusader-ii"]
 name = "Ares Crusader II"
 source = { book = "sr5-de", page = 429 }
 
-[ceska-black-scorpion]
+["weapon/ceska-black-scorpion"]
 name = "Ceska Black Scorpion"
 source = { book = "sr5-de", page = 429 }
 
-[steyr-tmp]
+["weapon/steyr-tmp"]
 name = "Steyr TMP"
 source = { book = "sr5-de", page = 429 }
 
-[colt-cobra-tz-120]
+["weapon/colt-cobra-tz-120"]
 name = "Colt Cobra TZ-120"
 source = { book = "sr5-de", page = 429 }
 
-[fn-p93-praetor]
+["weapon/fn-p93-praetor"]
 name = "FN P93 Praetor"
 source = { book = "sr5-de", page = 429 }
 
-[hk-227]
+["weapon/hk-227"]
 name = "HK-227"
 source = { book = "sr5-de", page = 429 }
 
-[ingram-smartgun-x]
+["weapon/ingram-smartgun-x"]
 name = "Ingram Smartgun X"
 source = { book = "sr5-de", page = 429 }
 
-[sck-model-100]
+["weapon/sck-model-100"]
 name = "SCK Modell 100"
 source = { book = "sr5-de", page = 429 }
 
-[uzi-iv]
+["weapon/uzi-iv"]
 name = "Uzi IV"
 source = { book = "sr5-de", page = 429 }
 
-[ak-97]
+["weapon/ak-97"]
 name = "AK-97"
 source = { book = "sr5-de", page = 430 }
 
-[ares-alpha]
+["weapon/ares-alpha"]
 name = "Ares Alpha"
 source = { book = "sr5-de", page = 430 }
 
-[colt-m23]
+["weapon/colt-m23"]
 name = "Colt M23"
 source = { book = "sr5-de", page = 430 }
 
-[fn-har]
+["weapon/fn-har"]
 name = "FN HAR"
 source = { book = "sr5-de", page = 430 }
 
-[yamaha-raiden]
+["weapon/yamaha-raiden"]
 name = "Yamaha Raiden"
 source = { book = "sr5-de", page = 430 }
 
-[ares-desert-strike]
+["weapon/ares-desert-strike"]
 name = "Ares Desert Strike"
 source = { book = "sr5-de", page = 430 }
 
-[cavalier-arms-crockett-ebr]
+["weapon/cavalier-arms-crockett-ebr"]
 name = "Cavalier Arms Crockett EBR"
 source = { book = "sr5-de", page = 430 }
 
-[ranger-arms-sm-5]
+["weapon/ranger-arms-sm-5"]
 name = "Ranger Arms SM-5"
 source = { book = "sr5-de", page = 430 }
 
-[remington-950]
+["weapon/remington-950"]
 name = "Remington 950"
 source = { book = "sr5-de", page = 430 }
 
-[ruger-101]
+["weapon/ruger-101"]
 name = "Ruger 101"
 source = { book = "sr5-de", page = 430 }
 
-[defiance-t-250]
+["weapon/defiance-t-250"]
 name = "Defiance T-250"
 source = { book = "sr5-de", page = 432 }
 
-[enfield-as-7]
+["weapon/enfield-as-7"]
 name = "Enfield AS-7"
 source = { book = "sr5-de", page = 432 }
 
-[pjss-model-55]
+["weapon/pjss-model-55"]
 name = "PJSS Modell 55"
 source = { book = "sr5-de", page = 432 }
 
-[ares-s-iii-super-squirt]
+["weapon/ares-s-iii-super-squirt"]
 name = "Ares S-III Super Squirt"
 source = { book = "sr5-de", page = 432 }
 
-[fichetti-pain-inducer]
+["weapon/fichetti-pain-inducer"]
 name = "Fichetti Pain Inducer"
 source = { book = "sr5-de", page = 432 }
 
-[parashield-dart-pistol]
+["weapon/parashield-dart-pistol"]
 name = "Parashield Pfeilpistole"
 source = { book = "sr5-de", page = 432 }
 
-[parashield-dart-rifle]
+["weapon/parashield-dart-rifle"]
 name = "Parashield Pfeilgewehr"
 source = { book = "sr5-de", page = 432 }
 
-[ingram-valiant]
+["weapon/ingram-valiant"]
 name = "Ingram Valiant"
 source = { book = "sr5-de", page = 433 }
 
-[stoner-ares-m202]
+["weapon/stoner-ares-m202"]
 name = "Stoner-Ares M202"
 source = { book = "sr5-de", page = 433 }
 
-[rpk-hmg]
+["weapon/rpk-hmg"]
 name = "RPK SMG"
 source = { book = "sr5-de", page = 433 }
 
-[ares-antioch-2]
+["weapon/ares-antioch-2"]
 name = "Ares Antioch-2"
 source = { book = "sr5-de", page = 434 }
 
-[armtech-mgl-12]
+["weapon/armtech-mgl-12"]
 name = "ArmTech MGL-12"
 source = { book = "sr5-de", page = 434 }
 
-[aztechnology-striker]
+["weapon/aztechnology-striker"]
 name = "Aztechnology Striker"
 source = { book = "sr5-de", page = 434 }
 
-[krime-cannon]
+["weapon/krime-cannon"]
 name = "Krime Cannon"
 source = { book = "sr5-de", page = 434 }
 
-[onotari-interceptor]
+["weapon/onotari-interceptor"]
 name = "Onotari Interceptor"
 source = { book = "sr5-de", page = 434 }
 
-[panther-xxl]
+["weapon/panther-xxl"]
 name = "Panther XXL"
 source = { book = "sr5-de", page = 434 }
 
-[airburst-link]
+["accessory/airburst-link"]
 name = "Airburst-Verbindung"
 source = { book = "sr5-de", page = 435 }
 
-[bipod]
+["accessory/bipod"]
 name = "Zweibein"
 source = { book = "sr5-de", page = 435 }
 
-[concealable-holster]
+["accessory/concealable-holster"]
 name = "Tarnholster"
 source = { book = "sr5-de", page = 435 }
 
-[gas-vent-system]
+["accessory/gas-vent-system"]
 name = "Gasventilsystem"
 source = { book = "sr5-de", page = 435 }
 
-[gyro-mount]
+["accessory/gyro-mount"]
 name = "Gyrostabilisator"
 source = { book = "sr5-de", page = 435 }
 
-[hidden-arm-slide]
+["accessory/hidden-arm-slide"]
 name = "Springarm"
 source = { book = "sr5-de", page = 435 }
 
-[laser-sight]
+["accessory/laser-sight"]
 name = "Lasermarkierer"
 source = { book = "sr5-de", page = 435 }
 
-[weapon-periscope]
+["accessory/weapon-periscope"]
 name = "Periskop"
 source = { book = "sr5-de", page = 435 }
 
-[quick-draw-holster]
+["accessory/quick-draw-holster"]
 name = "Schnellziehholster"
 source = { book = "sr5-de", page = 435 }
 
-[shock-pad]
+["accessory/shock-pad"]
 name = "Schockpolster"
 source = { book = "sr5-de", page = 435 }
 
-[silencer]
+["accessory/silencer"]
 name = "Schalldämpfer"
 source = { book = "sr5-de", page = 435 }
 
-[smart-firing-platform]
+["accessory/smart-firing-platform"]
 name = "Smart-Feuerplattform"
 source = { book = "sr5-de", page = 435 }
 
-[smartgun-system-internal]
+["accessory/smartgun-system-internal"]
 name = "Smartgunsystem, intern"
 source = { book = "sr5-de", page = 435 }
 
-[smartgun-system-external]
+["accessory/smartgun-system-external"]
 name = "Smartgunsystem, extern"
 source = { book = "sr5-de", page = 435 }
 
-[spare-clip]
+["accessory/spare-clip"]
 name = "Ersatzladestreifen"
 source = { book = "sr5-de", page = 435 }
 
-[speed-loader]
+["accessory/speed-loader"]
 name = "Schnelllader"
 source = { book = "sr5-de", page = 435 }
 
-[tripod]
+["accessory/tripod"]
 name = "Dreibein"
 source = { book = "sr5-de", page = 435 }
 
-[light-fire-silencer]
+["accessory/light-fire-silencer"]
 name = "Light-Fire-Schalldämpfer"
 source = { book = "sr5-de", page = 428 }
 
-[apds]
+["ammo/apds"]
 name = "APDS-Munition"
 source = { book = "sr5-de", page = 437 }
 
-[assault-cannon-rounds]
+["ammo/assault-cannon-rounds"]
 name = "Sturmkanonenmunition"
 source = { book = "sr5-de", page = 437 }
 
-[dmso-gel-packs]
+["ammo/dmso-gel-packs"]
 name = "DMSO-Gelpacks"
 source = { book = "sr5-de", page = 437 }
 
-[explosive-rounds]
+["ammo/explosive-rounds"]
 name = "Explosivmunition"
 source = { book = "sr5-de", page = 437 }
 
-[flechette-rounds]
+["ammo/flechette-rounds"]
 name = "Flechettemunition"
 source = { book = "sr5-de", page = 437 }
 
-[gel-rounds]
+["ammo/gel-rounds"]
 name = "Gelmunition"
 source = { book = "sr5-de", page = 437 }
 
-[hollow-points]
+["ammo/hollow-points"]
 name = "Hohlspitzmunition"
 source = { book = "sr5-de", page = 437 }
 
-[injection-darts]
+["ammo/injection-darts"]
 name = "Injektionspfeile"
 source = { book = "sr5-de", page = 437 }
 
-[regular-ammo]
+["ammo/regular-ammo"]
 name = "Standardmunition"
 source = { book = "sr5-de", page = 437 }
 
-[stick-n-shock]
+["ammo/stick-n-shock"]
 name = "Schockermunition"
 source = { book = "sr5-de", page = 437 }
 
-[tracer-rounds]
+["ammo/tracer-rounds"]
 name = "Leuchtspurmunition"
 source = { book = "sr5-de", page = 437 }
 
-[taser-darts]
+["ammo/taser-darts"]
 name = "Taserpfeile"
 source = { book = "sr5-de", page = 437 }
 
-[flash-bang]
+["explosive/flash-bang"]
 name = "Schockgranate"
 source = { book = "sr5-de", page = 438 }
 
-[fragmentation-grenade]
+["explosive/fragmentation-grenade"]
 name = "Splittergranate"
 source = { book = "sr5-de", page = 438 }
 
-[high-explosive-grenade]
+["explosive/high-explosive-grenade"]
 name = "Sprenggranate"
 source = { book = "sr5-de", page = 438 }
 
-[gas-grenade]
+["explosive/gas-grenade"]
 name = "Gasgranate"
 source = { book = "sr5-de", page = 438 }
 
-[smoke-grenade]
+["explosive/smoke-grenade"]
 name = "Rauchgranate"
 source = { book = "sr5-de", page = 438 }
 
-[thermal-smoke-grenade]
+["explosive/thermal-smoke-grenade"]
 name = "IR-Rauchgranate"
 source = { book = "sr5-de", page = 438 }
 
-[flash-pak]
+["explosive/flash-pak"]
 name = "Flash-Pack"
 source = { book = "sr5-de", page = 438 }
 
-[anti-vehicle-rocket]
+["explosive/anti-vehicle-rocket"]
 name = "Anti-Fahrzeugrakete"
 source = { book = "sr5-de", page = 438 }
 
-[anti-vehicle-missile]
+["explosive/anti-vehicle-missile"]
 name = "Anti-Fahrzeuglenkrakete"
 source = { book = "sr5-de", page = 438 }
 
-[fragmentation-rocket]
+["explosive/fragmentation-rocket"]
 name = "Splitterrakete"
 source = { book = "sr5-de", page = 438 }
 
-[fragmentation-missile]
+["explosive/fragmentation-missile"]
 name = "Splitter-Lenkrakete"
 source = { book = "sr5-de", page = 438 }
 
-[high-explosive-rocket]
+["explosive/high-explosive-rocket"]
 name = "Sprengrakete"
 source = { book = "sr5-de", page = 438 }
 
-[high-explosive-missile]
+["explosive/high-explosive-missile"]
 name = "Spreng-Lenkrakete"
 source = { book = "sr5-de", page = 438 }
 
-[commercial-explosives]
+["explosive/commercial-explosives"]
 name = "Kommerzieller Sprengstoff"
 source = { book = "sr5-de", page = 439 }
 
-[foam-explosives]
+["explosive/foam-explosives"]
 name = "Sprengschaum"
 source = { book = "sr5-de", page = 439 }
 
-[plastic-explosives]
+["explosive/plastic-explosives"]
 name = "Plastiksprengstoff"
 source = { book = "sr5-de", page = 439 }
 
-[detonator-cap]
+["explosive/detonator-cap"]
 name = "Sprengkapsel"
 source = { book = "sr5-de", page = 439 }
 
-[cyber-hold-out]
+["cyber/hold-out"]
 name = "Cybergun, Holdout-Pistole"
 source = { book = "sr5-de", page = 463 }
 
-[cyber-light-pistol]
+["cyber/light-pistol"]
 name = "Cybergun, Leichte Pistole"
 source = { book = "sr5-de", page = 463 }
 
-[cyber-machine-pistol]
+["cyber/machine-pistol"]
 name = "Cybergun, Automatikpistole"
 source = { book = "sr5-de", page = 463 }
 
-[cyber-heavy-pistol]
+["cyber/heavy-pistol"]
 name = "Cybergun, Schwere Pistole"
 source = { book = "sr5-de", page = 463 }
 
-[cyber-submachine-gun]
+["cyber/submachine-gun"]
 name = "Cybergun, Maschinenpistole"
 source = { book = "sr5-de", page = 463 }
 
-[cyber-shotgun]
+["cyber/shotgun"]
 name = "Cybergun, Schrotflinte"
 source = { book = "sr5-de", page = 463 }
 
-[cyber-grenade-launcher]
+["cyber/grenade-launcher"]
 name = "Cybergun, Granatwerfer"
 source = { book = "sr5-de", page = 463 }
 
-[external-clip-port]
+["cyber/external-clip-port"]
 name = "Externer Munitionsport"
 source = { book = "sr5-de", page = 464 }
 
-[cyber-laser-sight]
+["cyber/laser-sight"]
 name = "Lasermarkierer"
 source = { book = "sr5-de", page = 464 }
 
-[cyber-silencer]
+["cyber/silencer"]
 name = "Schalldämpfer"
 source = { book = "sr5-de", page = 464 }
 
-[hand-blade]
+["cyber/hand-blade"]
 name = "Handklinge"
 source = { book = "sr5-de", page = 464 }
 
-[hand-razors]
+["cyber/hand-razors"]
 name = "Nagelmesser"
 source = { book = "sr5-de", page = 464 }
 
-[spurs]
+["cyber/spurs"]
 name = "Sporn"
 source = { book = "sr5-de", page = 464 }
 
-[shock-hand]
+["cyber/shock-hand"]
 name = "Schockhand"
 source = { book = "sr5-de", page = 464 }
 
-[dodge-scoot]
+["vehicle/dodge-scoot"]
 name = "Dodge Scoot"
 source = { book = "sr5-de", page = 467 }
 
-[harley-davidson-scorpion]
+["vehicle/harley-davidson-scorpion"]
 name = "Harley-Davidson Scorpion"
 source = { book = "sr5-de", page = 467 }
 
-[suzuki-mirage]
+["vehicle/suzuki-mirage"]
 name = "Suzuki Mirage"
 source = { book = "sr5-de", page = 467 }
 
-[yamaha-growler]
+["vehicle/yamaha-growler"]
 name = "Yamaha Growler"
 source = { book = "sr5-de", page = 467 }
 
-[chrysler-nissan-jackrabbit]
+["vehicle/chrysler-nissan-jackrabbit"]
 name = "Chrysler-Nissan Jackrabbit"
 source = { book = "sr5-de", page = 468 }
 
-[eurocar-westwind-3000]
+["vehicle/eurocar-westwind-3000"]
 name = "Eurocar Westwind 3000"
 source = { book = "sr5-de", page = 468 }
 
-[ford-americar]
+["vehicle/ford-americar"]
 name = "Ford Americar"
 source = { book = "sr5-de", page = 468 }
 
-[honda-spirit]
+["vehicle/honda-spirit"]
 name = "Honda Spirit"
 source = { book = "sr5-de", page = 468 }
 
-[hyundai-shin-hyung]
+["vehicle/hyundai-shin-hyung"]
 name = "Hyundai Shin-Hyung"
 source = { book = "sr5-de", page = 468 }
 
-[mitsubishi-nightsky]
+["vehicle/mitsubishi-nightsky"]
 name = "Mitsubishi Nightsky"
 source = { book = "sr5-de", page = 468 }
 
-[saeder-krupp-bentley-concordat]
+["vehicle/saeder-krupp-bentley-concordat"]
 name = "Saeder-Krupp-Bentley Concordat"
 source = { book = "sr5-de", page = 468 }
 
-[ares-roadmaster]
+["vehicle/ares-roadmaster"]
 name = "Ares Roadmaster"
 source = { book = "sr5-de", page = 469 }
 
-[gmc-bulldog-step-van]
+["vehicle/gmc-bulldog-step-van"]
 name = "GMC Bulldog Step-Van"
 source = { book = "sr5-de", page = 469 }
 
-[rover-model-2072]
+["vehicle/rover-model-2072"]
 name = "Rover Modell 2072"
 source = { book = "sr5-de", page = 469 }
 
-[toyota-gopher]
+["vehicle/toyota-gopher"]
 name = "Toyota Gopher"
 source = { book = "sr5-de", page = 469 }
 
-[morgan-cutlass]
+["vehicle/morgan-cutlass"]
 name = "Morgan Cutlass"
 source = { book = "sr5-de", page = 470 }
 
-[samuvani-criscraft-otter]
+["vehicle/samuvani-criscraft-otter"]
 name = "Samuvani-Criscraft Otter"
 source = { book = "sr5-de", page = 470 }
 
-[yongkang-gala-trinity]
+["vehicle/yongkang-gala-trinity"]
 name = "Yongkang Gala Trinity"
 source = { book = "sr5-de", page = 470 }
 
-[proteus-lamprey]
+["vehicle/proteus-lamprey"]
 name = "Proteus Lamprey"
 source = { book = "sr5-de", page = 470 }
 
-[vulkan-electronaut]
+["vehicle/vulkan-electronaut"]
 name = "Vulkan Electronaut"
 source = { book = "sr5-de", page = 470 }
 
-[artemis-industries-nightwing]
+["vehicle/artemis-industries-nightwing"]
 name = "Artemis Industries Nightwing"
 source = { book = "sr5-de", page = 470 }
 
-[cessna-c750]
+["vehicle/cessna-c750"]
 name = "Cessna C750"
 source = { book = "sr5-de", page = 470 }
 
-[renault-fiat-fokker-tundra-9]
+["vehicle/renault-fiat-fokker-tundra-9"]
 name = "Renault-Fiat Fokker Tundra-9"
 source = { book = "sr5-de", page = 470 }
 
-[ares-dragon]
+["vehicle/ares-dragon"]
 name = "Ares Dragon"
 source = { book = "sr5-de", page = 471 }
 
-[nissan-hound]
+["vehicle/nissan-hound"]
 name = "Nissan Hound"
 source = { book = "sr5-de", page = 471 }
 
-[northrup-wasp]
+["vehicle/northrup-wasp"]
 name = "Northrup Wasp"
 source = { book = "sr5-de", page = 471 }
 
-[ares-venture]
+["vehicle/ares-venture"]
 name = "Ares Venture"
 source = { book = "sr5-de", page = 471 }
 
-[federated-boeing-commuter]
+["vehicle/federated-boeing-commuter"]
 name = "Federated-Boeing Commuter"
 source = { book = "sr5-de", page = 471 }
 
-[gmc-banshee]
+["vehicle/gmc-banshee"]
 name = "GMC Banshee"
 source = { book = "sr5-de", page = 471 }
 
-[shiawase-kanmushi]
+["drone/shiawase-kanmushi"]
 name = "Shiawase Kanmushi"
 source = { book = "sr5-de", page = 472 }
 
-[sikorsky-bell-microskimmer]
+["drone/sikorsky-bell-microskimmer"]
 name = "Sikorsky-Bell Mikroskimmer"
 source = { book = "sr5-de", page = 472 }
 
-[horizon-flying-eye]
+["drone/horizon-flying-eye"]
 name = "Horizon Flying Eye"
 source = { book = "sr5-de", page = 472 }
 
-[horizon-flying-eye-armed]
+["drone/horizon-flying-eye-armed"]
 name = "Horizon Flying Eye mit Flash-Pack und Rauchgranate"
 source = { book = "sr5-de", page = 472 }
 
-[mct-fly-spy]
+["drone/mct-fly-spy"]
 name = "MCT Fly-Spy"
 source = { book = "sr5-de", page = 472 }
 
-[aztechnology-crawler]
+["drone/aztechnology-crawler"]
 name = "Aztechnology Crawler"
 source = { book = "sr5-de", page = 472 }
 
-[lockheed-optic-x2]
+["drone/lockheed-optic-x2"]
 name = "Lockheed Optic-X2"
 source = { book = "sr5-de", page = 472 }
 
-[ares-duelist]
+["drone/ares-duelist"]
 name = "Ares Duelist"
 source = { book = "sr5-de", page = 472 }
 
-[gm-nissan-doberman]
+["drone/gm-nissan-doberman"]
 name = "GM-Nissan Dobermann"
 source = { book = "sr5-de", page = 472 }
 
-[mct-nissan-roto-drone]
+["drone/mct-nissan-roto-drone"]
 name = "MCT-Nissan Roto-Drohne"
 source = { book = "sr5-de", page = 472 }
 
-[cyberspace-designs-dalmatian]
+["drone/cyberspace-designs-dalmatian"]
 name = "Cyberspace Designs Dalmatian"
 source = { book = "sr5-de", page = 473 }
 
-[steel-lynx]
+["drone/steel-lynx"]
 name = "Steel Lynx"
 source = { book = "sr5-de", page = 473 }
 
-[rigger-interface]
+["vehicle-mod/rigger-interface"]
 name = "Riggerinterface"
 source = { book = "sr5-de", page = 467 }
 
-[standard-weapon-mount]
+["vehicle-mod/standard-weapon-mount"]
 name = "Standardwaffenhalterung"
 source = { book = "sr5-de", page = 467 }
 
-[heavy-weapon-mount]
+["vehicle-mod/heavy-weapon-mount"]
 name = "Schwere Waffenhalterung"
 source = { book = "sr5-de", page = 467 }
 
-[manual-operation]
+["vehicle-mod/manual-operation"]
 name = "Manuelle Bedienung"
 source = { book = "sr5-de", page = 467 }

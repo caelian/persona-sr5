@@ -32,9 +32,9 @@
 # fit. `weapon-mount`: the kind of mount a modification is.
 
 [[gear]]
-id = "meta-link"
+id = "device/meta-link"
 category = "commlinks"
-features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 fits = { kind = "commlink" }
 sold-alone = true
 takes = ["biomonitor"]
@@ -43,9 +43,9 @@ cost = 100
 avail = 2
 
 [[gear]]
-id = "sony-emperor"
+id = "device/sony-emperor"
 category = "commlinks"
-features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 fits = { kind = "commlink" }
 sold-alone = true
 takes = ["biomonitor"]
@@ -54,9 +54,9 @@ cost = 700
 avail = 4
 
 [[gear]]
-id = "renraku-sensei"
+id = "device/renraku-sensei"
 category = "commlinks"
-features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 fits = { kind = "commlink" }
 sold-alone = true
 takes = ["biomonitor"]
@@ -65,9 +65,9 @@ cost = 1000
 avail = 6
 
 [[gear]]
-id = "erika-elite"
+id = "device/erika-elite"
 category = "commlinks"
-features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 fits = { kind = "commlink" }
 sold-alone = true
 takes = ["biomonitor"]
@@ -76,9 +76,9 @@ cost = 2500
 avail = 8
 
 [[gear]]
-id = "hermes-ikon"
+id = "device/hermes-ikon"
 category = "commlinks"
-features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 fits = { kind = "commlink" }
 sold-alone = true
 takes = ["biomonitor"]
@@ -87,9 +87,9 @@ cost = 3000
 avail = 10
 
 [[gear]]
-id = "transys-avalon"
+id = "device/transys-avalon"
 category = "commlinks"
-features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 fits = { kind = "commlink" }
 sold-alone = true
 takes = ["biomonitor"]
@@ -98,9 +98,9 @@ cost = 5000
 avail = 12
 
 [[gear]]
-id = "fairlight-caliban"
+id = "device/fairlight-caliban"
 category = "commlinks"
-features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 fits = { kind = "commlink" }
 sold-alone = true
 takes = ["biomonitor"]
@@ -109,26 +109,26 @@ cost = 8000
 avail = 14
 
 [[gear]]
-id = "sim-module"
+id = "device/sim-module"
 category = "commlinks"
 fits = { category = "commlinks" }
 cost = 100
 
 [[gear]]
-id = "hot-sim-module"
+id = "device/hot-sim-module"
 category = "commlinks"
 fits = { category = "commlinks" }
 adds-avail = true
-includes = ["sim-module"]
+includes = ["device/sim-module"]
 cost = 250
 avail = 4
 legality = "forbidden"
 
 [[gear]]
-id = "erika-mcd-1"
+id = "device/erika-mcd-1"
 category = "cyberdecks"
-includes = ["hot-sim-module"]
-features = ["universal-data-connector", "retractable-data-cable"]
+includes = ["device/hot-sim-module"]
+features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 fits = { kind = "cyberdeck" }
 sold-alone = true
 device-rating = 1
@@ -137,10 +137,10 @@ avail = 3
 legality = "restricted"
 
 [[gear]]
-id = "microdeck-summit"
+id = "device/microdeck-summit"
 category = "cyberdecks"
-includes = ["hot-sim-module"]
-features = ["universal-data-connector", "retractable-data-cable"]
+includes = ["device/hot-sim-module"]
+features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 fits = { kind = "cyberdeck" }
 sold-alone = true
 device-rating = 1
@@ -149,10 +149,10 @@ avail = 3
 legality = "restricted"
 
 [[gear]]
-id = "microtronica-azteca-200"
+id = "device/microtronica-azteca-200"
 category = "cyberdecks"
-includes = ["hot-sim-module"]
-features = ["universal-data-connector", "retractable-data-cable"]
+includes = ["device/hot-sim-module"]
+features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 fits = { kind = "cyberdeck" }
 sold-alone = true
 device-rating = 2
@@ -161,10 +161,10 @@ avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "hermes-chariot"
+id = "device/hermes-chariot"
 category = "cyberdecks"
-includes = ["hot-sim-module"]
-features = ["universal-data-connector", "retractable-data-cable"]
+includes = ["device/hot-sim-module"]
+features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 fits = { kind = "cyberdeck" }
 sold-alone = true
 device-rating = 2
@@ -173,10 +173,10 @@ avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "novatech-navigator"
+id = "device/novatech-navigator"
 category = "cyberdecks"
-includes = ["hot-sim-module"]
-features = ["universal-data-connector", "retractable-data-cable"]
+includes = ["device/hot-sim-module"]
+features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 fits = { kind = "cyberdeck" }
 sold-alone = true
 device-rating = 3
@@ -185,10 +185,10 @@ avail = 9
 legality = "restricted"
 
 [[gear]]
-id = "renraku-tsurugi"
+id = "device/renraku-tsurugi"
 category = "cyberdecks"
-includes = ["hot-sim-module"]
-features = ["universal-data-connector", "retractable-data-cable"]
+includes = ["device/hot-sim-module"]
+features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 fits = { kind = "cyberdeck" }
 sold-alone = true
 device-rating = 3
@@ -197,10 +197,10 @@ avail = 9
 legality = "restricted"
 
 [[gear]]
-id = "sony-ciy-720"
+id = "device/sony-ciy-720"
 category = "cyberdecks"
-includes = ["hot-sim-module"]
-features = ["universal-data-connector", "retractable-data-cable"]
+includes = ["device/hot-sim-module"]
+features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 fits = { kind = "cyberdeck" }
 sold-alone = true
 device-rating = 4
@@ -209,10 +209,10 @@ avail = 12
 legality = "restricted"
 
 [[gear]]
-id = "shiawase-cyber-5"
+id = "device/shiawase-cyber-5"
 category = "cyberdecks"
-includes = ["hot-sim-module"]
-features = ["universal-data-connector", "retractable-data-cable"]
+includes = ["device/hot-sim-module"]
+features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 fits = { kind = "cyberdeck" }
 sold-alone = true
 device-rating = 5
@@ -221,10 +221,10 @@ avail = 15
 legality = "restricted"
 
 [[gear]]
-id = "fairlight-excalibur"
+id = "device/fairlight-excalibur"
 category = "cyberdecks"
-includes = ["hot-sim-module"]
-features = ["universal-data-connector", "retractable-data-cable"]
+includes = ["device/hot-sim-module"]
+features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 fits = { kind = "cyberdeck" }
 sold-alone = true
 device-rating = 6
@@ -233,171 +233,171 @@ avail = 18
 legality = "restricted"
 
 [[gear]]
-id = "scratch-built-junk"
+id = "device/scratch-built-junk"
 category = "rigger-consoles"
-includes = ["hot-sim-module"]
-features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+includes = ["device/hot-sim-module"]
+features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 device-rating = 1
 cost = 1400
 avail = 2
 legality = "restricted"
 
 [[gear]]
-id = "radio-shack-remote-controller"
+id = "device/radio-shack-remote-controller"
 category = "rigger-consoles"
-includes = ["hot-sim-module"]
-features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+includes = ["device/hot-sim-module"]
+features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 device-rating = 2
 cost = 8000
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "essy-motors-dronemaster"
+id = "device/essy-motors-dronemaster"
 category = "rigger-consoles"
-includes = ["hot-sim-module"]
-features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+includes = ["device/hot-sim-module"]
+features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 device-rating = 3
 cost = 16000
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "compuforce-taskmaster"
+id = "device/compuforce-taskmaster"
 category = "rigger-consoles"
-includes = ["hot-sim-module"]
-features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+includes = ["device/hot-sim-module"]
+features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 device-rating = 4
 cost = 32000
 avail = 8
 legality = "restricted"
 
 [[gear]]
-id = "maersk-spider"
+id = "device/maersk-spider"
 category = "rigger-consoles"
-includes = ["hot-sim-module"]
-features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+includes = ["device/hot-sim-module"]
+features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 device-rating = 4
 cost = 34000
 avail = 8
 legality = "restricted"
 
 [[gear]]
-id = "maser-industrial-electronics"
+id = "device/maser-industrial-electronics"
 category = "rigger-consoles"
-includes = ["hot-sim-module"]
-features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+includes = ["device/hot-sim-module"]
+features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 device-rating = 5
 cost = 64000
 avail = 8
 legality = "restricted"
 
 [[gear]]
-id = "vulcan-liegelord"
+id = "device/vulcan-liegelord"
 category = "rigger-consoles"
-includes = ["hot-sim-module"]
-features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+includes = ["device/hot-sim-module"]
+features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 device-rating = 5
 cost = 66000
 avail = 10
 legality = "restricted"
 
 [[gear]]
-id = "proteus-poseidon"
+id = "device/proteus-poseidon"
 category = "rigger-consoles"
-includes = ["hot-sim-module"]
-features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+includes = ["device/hot-sim-module"]
+features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 device-rating = 5
 cost = 68000
 avail = 12
 legality = "restricted"
 
 [[gear]]
-id = "lone-star-remote-commander"
+id = "device/lone-star-remote-commander"
 category = "rigger-consoles"
-includes = ["hot-sim-module"]
-features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+includes = ["device/hot-sim-module"]
+features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 device-rating = 6
 cost = 75000
 avail = 14
 legality = "restricted"
 
 [[gear]]
-id = "mct-drone-web"
+id = "device/mct-drone-web"
 category = "rigger-consoles"
-includes = ["hot-sim-module"]
-features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+includes = ["device/hot-sim-module"]
+features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 device-rating = 6
 cost = 95000
 avail = 16
 legality = "restricted"
 
 [[gear]]
-id = "triox-ubermensch"
+id = "device/triox-ubermensch"
 category = "rigger-consoles"
-includes = ["hot-sim-module"]
-features = ["ar-browsing", "phone-and-radio", "music-player", "micro-trid-projector", "touchscreen", "digital-camera", "image-text-scanner", "rfid-scanner", "gps", "chip-player", "credstick-reader", "retractable-earbuds", "voice-dialing", "speech-conversion", "rugged-case"]
+includes = ["device/hot-sim-module"]
+features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 device-rating = 6
 cost = 140000
 avail = 18
 legality = "restricted"
 
 [[gear]]
-id = "ar-gloves"
+id = "device/ar-gloves"
 category = "accessories"
 device-rating = 3
 cost = 150
 
 [[gear]]
-id = "biometric-reader"
+id = "device/biometric-reader"
 category = "accessories"
 device-rating = 3
 cost = 200
 avail = 4
 
 [[gear]]
-id = "electronic-paper"
+id = "device/electronic-paper"
 category = "accessories"
 device-rating = 1
 cost = 5
 
 [[gear]]
-id = "printer"
+id = "device/printer"
 category = "accessories"
-features = ["paper-supply"]
+features = ["feature/paper-supply"]
 device-rating = 3
 cost = 25
 
 [[gear]]
-id = "satellite-link"
+id = "device/satellite-link"
 category = "accessories"
-features = ["satellite-dish"]
+features = ["feature/satellite-dish"]
 device-rating = 4
 cost = 500
 avail = 6
 
 [[gear]]
-id = "simrig"
+id = "device/simrig"
 category = "accessories"
 device-rating = 3
 cost = 1000
 avail = 12
 
 [[gear]]
-id = "subvocal-mic"
+id = "device/subvocal-mic"
 category = "accessories"
 device-rating = 3
 cost = 50
 avail = 4
 
 [[gear]]
-id = "trid-projector"
+id = "device/trid-projector"
 category = "accessories"
 device-rating = 3
 cost = 200
 
 [[gear]]
-id = "trodes"
+id = "device/trodes"
 category = "accessories"
 fits = { kind = "headgear" }
 sold-alone = true
@@ -406,21 +406,21 @@ device-rating = 3
 cost = 70
 
 [[gear]]
-id = "standard-tags"
+id = "device/standard-tags"
 category = "rfid-tags"
 pack = 10
 device-rating = 1
 cost = 1
 
 [[gear]]
-id = "datachips"
+id = "device/datachips"
 category = "rfid-tags"
 pack = 10
 device-rating = 1
 cost = 5
 
 [[gear]]
-id = "security-tags"
+id = "device/security-tags"
 category = "rfid-tags"
 pack = 10
 device-rating = 3
@@ -428,16 +428,16 @@ cost = 5
 avail = 3
 
 [[gear]]
-id = "sensor-tags"
+id = "device/sensor-tags"
 category = "rfid-tags"
 pack = 10
-wifi-features = ["wifi-live-data"]
+wifi-features = ["wifi/live-data"]
 device-rating = 2
 cost = 40
 avail = 5
 
 [[gear]]
-id = "stealth-tags"
+id = "device/stealth-tags"
 category = "rfid-tags"
 pack = 10
 device-rating = 3
@@ -446,17 +446,17 @@ avail = 7
 legality = "restricted"
 
 [[gear]]
-id = "bug-scanner"
+id = "device/bug-scanner"
 category = "communications"
 ratings = [1, 6]
-wifi-features = ["wifi-scanning"]
+wifi-features = ["wifi/scanning"]
 rated-device = true
 cost = { per-rating = 100 }
 avail = { per-rating = 1 }
 legality = "restricted"
 
 [[gear]]
-id = "headjammer"
+id = "device/headjammer"
 category = "communications"
 ratings = [1, 6]
 rated-device = true
@@ -465,257 +465,257 @@ avail = { per-rating = 1 }
 legality = "restricted"
 
 [[gear]]
-id = "area-jammer"
+id = "device/area-jammer"
 category = "communications"
 ratings = [1, 6]
-wifi-features = ["wifi-selective-jamming"]
+wifi-features = ["wifi/selective-jamming"]
 rated-device = true
 cost = { per-rating = 200 }
 avail = { per-rating = 3 }
 legality = "forbidden"
 
 [[gear]]
-id = "directional-jammer"
+id = "device/directional-jammer"
 category = "communications"
 ratings = [1, 6]
-wifi-features = ["wifi-selective-jamming"]
+wifi-features = ["wifi/selective-jamming"]
 rated-device = true
 cost = { per-rating = 200 }
 avail = { per-rating = 2 }
 legality = "forbidden"
 
 [[gear]]
-id = "white-noise-generator"
+id = "device/white-noise-generator"
 category = "communications"
 ratings = [1, 6]
-wifi-features = ["wifi-triple-radius"]
+wifi-features = ["wifi/triple-radius"]
 rated-device = true
 cost = { per-rating = 50 }
 avail = { per-rating = 1 }
 
 [[gear]]
-id = "data-tap"
+id = "device/data-tap"
 category = "communications"
-wifi-features = ["wifi-self-destruct"]
+wifi-features = ["wifi/self-destruct"]
 cost = 300
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "micro-transceiver"
+id = "device/micro-transceiver"
 category = "communications"
-includes = ["subvocal-mic"]
-features = ["ear-bud"]
-wifi-features = ["wifi-worldwide"]
+includes = ["device/subvocal-mic"]
+features = ["feature/ear-bud"]
+wifi-features = ["wifi/worldwide"]
 cost = 100
 avail = 2
 
 [[gear]]
-id = "tag-eraser"
+id = "device/tag-eraser"
 category = "communications"
-wifi-features = ["wifi-recharging"]
+wifi-features = ["wifi/recharging"]
 cost = 450
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "agent"
+id = "software/agent"
 category = "programs"
 ratings = [1, 6]
 cost = [1000, 2000, 3000, 8000, 10000, 12000]
 avail = { per-rating = 3 }
 
 [[gear]]
-id = "program-browse"
+id = "software/browse"
 category = "programs"
 cost = 80
 
 [[gear]]
-id = "program-configurator"
+id = "software/configurator"
 category = "programs"
 cost = 80
 
 [[gear]]
-id = "program-edit"
+id = "software/edit"
 category = "programs"
 cost = 80
 
 [[gear]]
-id = "program-encryption"
+id = "software/encryption"
 category = "programs"
 cost = 80
 
 [[gear]]
-id = "program-signal-scrub"
+id = "software/signal-scrub"
 category = "programs"
 cost = 80
 
 [[gear]]
-id = "program-toolbox"
+id = "software/toolbox"
 category = "programs"
 cost = 80
 
 [[gear]]
-id = "program-virtual-machine"
+id = "software/virtual-machine"
 category = "programs"
 cost = 80
 
 [[gear]]
-id = "program-armor"
+id = "software/armor"
 category = "programs"
 cost = 250
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "program-baby-monitor"
+id = "software/baby-monitor"
 category = "programs"
 cost = 250
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "program-biofeedback"
+id = "software/biofeedback"
 category = "programs"
 cost = 250
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "program-biofeedback-filter"
+id = "software/biofeedback-filter"
 category = "programs"
 cost = 250
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "program-blackout"
+id = "software/blackout"
 category = "programs"
 cost = 250
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "program-decryption"
+id = "software/decryption"
 category = "programs"
 cost = 250
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "program-defuse"
+id = "software/defuse"
 category = "programs"
 cost = 250
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "program-demolition"
+id = "software/demolition"
 category = "programs"
 cost = 250
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "program-exploit"
+id = "software/exploit"
 category = "programs"
 cost = 250
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "program-fork"
+id = "software/fork"
 category = "programs"
 cost = 250
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "program-guard"
+id = "software/guard"
 category = "programs"
 cost = 250
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "program-hammer"
+id = "software/hammer"
 category = "programs"
 cost = 250
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "program-lockdown"
+id = "software/lockdown"
 category = "programs"
 cost = 250
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "program-mugger"
+id = "software/mugger"
 category = "programs"
 cost = 250
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "program-shell"
+id = "software/shell"
 category = "programs"
 cost = 250
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "program-sneak"
+id = "software/sneak"
 category = "programs"
 cost = 250
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "program-stealth"
+id = "software/stealth"
 category = "programs"
 cost = 250
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "program-track"
+id = "software/track"
 category = "programs"
 cost = 250
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "program-wrapper"
+id = "software/wrapper"
 category = "programs"
 cost = 250
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "datasoft"
+id = "software/datasoft"
 category = "software"
 choice = "detail"
 cost = 120
 avail = 4
 
 [[gear]]
-id = "mapsoft"
+id = "software/mapsoft"
 category = "software"
 choice = "detail"
 cost = 100
 avail = 4
 
 [[gear]]
-id = "shopsoft"
+id = "software/shopsoft"
 category = "software"
 choice = "detail"
 cost = 150
 avail = 4
 
 [[gear]]
-id = "tutorsoft"
+id = "software/tutorsoft"
 category = "software"
 ratings = [1, 6]
 choice = "detail"
@@ -723,7 +723,7 @@ cost = { per-rating = 400 }
 avail = { per-rating = 1 }
 
 [[gear]]
-id = "activesoft"
+id = "software/activesoft"
 category = "skillsofts"
 ratings = [1, 6]
 choice = "mundane-skill"
@@ -731,7 +731,7 @@ cost = { per-rating = 5000 }
 avail = { per-rating = 2 }
 
 [[gear]]
-id = "knowsoft"
+id = "software/knowsoft"
 category = "skillsofts"
 ratings = [1, 6]
 choice = "knowledge"
@@ -739,7 +739,7 @@ cost = { per-rating = 2000 }
 avail = { per-rating = 1 }
 
 [[gear]]
-id = "linguasoft"
+id = "software/linguasoft"
 category = "skillsofts"
 ratings = [1, 6]
 choice = "language"
@@ -747,7 +747,7 @@ cost = { per-rating = 1000 }
 avail = { per-rating = 1 }
 
 [[gear]]
-id = "fake-sin"
+id = "identity/fake-sin"
 category = "identification"
 ratings = [1, 6]
 choice = "detail"
@@ -756,68 +756,68 @@ avail = { per-rating = 3 }
 legality = "forbidden"
 
 [[gear]]
-id = "fake-license"
+id = "identity/fake-license"
 category = "identification"
 ratings = [1, 6]
 choice = "detail"
 suggestions = ["firearms", "concealed-carry", "hunting", "magic", "combat-spell", "magical-goods", "technomancy", "augmentations", "cyberdeck", "rigger-console", "driver", "pilot", "drone", "medicine", "private-detective", "bounty-hunter", "bodyguard"]
-fits = { item = "fake-sin" }
+fits = { item = "identity/fake-sin" }
 cost = { per-rating = 200 }
 avail = { per-rating = 3 }
 legality = "forbidden"
 
 [[gear]]
-id = "standard-credstick"
+id = "identity/standard-credstick"
 category = "identification"
 cost = 5
 
 [[gear]]
-id = "silver-credstick"
+id = "identity/silver-credstick"
 category = "identification"
 cost = 20
 
 [[gear]]
-id = "gold-credstick"
+id = "identity/gold-credstick"
 category = "identification"
 cost = 100
 avail = 5
 
 [[gear]]
-id = "platinum-credstick"
+id = "identity/platinum-credstick"
 category = "identification"
 cost = 500
 avail = 10
 
 [[gear]]
-id = "ebony-credstick"
+id = "identity/ebony-credstick"
 category = "identification"
 cost = 1000
 avail = 20
 
 [[gear]]
-id = "tool-kit"
+id = "tool/kit"
 category = "tools"
 choice = "skill"
 cost = 500
 
 [[gear]]
-id = "tool-shop"
+id = "tool/shop"
 category = "tools"
 choice = "skill"
-features = ["spare-parts"]
+features = ["feature/spare-parts"]
 cost = 5000
 avail = 8
 
 [[gear]]
-id = "tool-facility"
+id = "tool/facility"
 category = "tools"
 choice = "skill"
-features = ["spare-parts"]
+features = ["feature/spare-parts"]
 cost = 50000
 avail = 12
 
 [[gear]]
-id = "clothing"
+id = "clothing/clothing"
 category = "clothing"
 max-cost = 100000
 armor = 0
@@ -825,42 +825,42 @@ takes = ["electrochromic", "biomonitor"]
 cost = 20
 
 [[gear]]
-id = "electrochromic-modification"
+id = "clothing/electrochromic-modification"
 category = "clothing"
 adds-avail = true
 fits = { kind = "electrochromic" }
-wifi-features = ["wifi-quick-settings"]
+wifi-features = ["wifi/quick-settings"]
 cost = 500
 avail = 2
 
 [[gear]]
-id = "feedback-clothing"
+id = "clothing/feedback-clothing"
 category = "clothing"
-fits = { item = "clothing" }
+fits = { item = "clothing/clothing" }
 cost = 500
 avail = 8
 
 [[gear]]
-id = "synthleather"
+id = "clothing/synthleather"
 category = "clothing"
 armor = 4
 capacity = 4
 takes = ["protection", "armor-mod", "biomonitor"]
-fits = { item = "clothing" }
+fits = { item = "clothing/clothing" }
 cost = 200
 
 [[gear]]
-id = "actioneer-business-clothes"
+id = "armor/actioneer-business-clothes"
 category = "armor"
 armor = 8
 capacity = 8
 takes = ["protection", "armor-mod", "biomonitor"]
-includes = ["concealable-holster"]
+includes = ["accessory/concealable-holster"]
 cost = 1500
 avail = 8
 
 [[gear]]
-id = "armor-clothing"
+id = "armor/armor-clothing"
 category = "armor"
 armor = 6
 capacity = 6
@@ -869,7 +869,7 @@ cost = 450
 avail = 2
 
 [[gear]]
-id = "armor-jacket"
+id = "armor/armor-jacket"
 category = "armor"
 armor = 12
 capacity = 12
@@ -878,7 +878,7 @@ cost = 1000
 avail = 2
 
 [[gear]]
-id = "armor-vest"
+id = "armor/armor-vest"
 category = "armor"
 armor = 9
 capacity = 9
@@ -887,18 +887,18 @@ cost = 500
 avail = 4
 
 [[gear]]
-id = "chameleon-suit"
+id = "armor/chameleon-suit"
 category = "armor"
 armor = 9
 capacity = 9
 takes = ["protection", "armor-mod", "biomonitor"]
-features = ["hard-to-spot", "ruthenium-coating"]
+features = ["feature/hard-to-spot", "feature/ruthenium-coating"]
 cost = 4500
 avail = 12
 legality = "restricted"
 
 [[gear]]
-id = "full-body-armor"
+id = "armor/full-body-armor"
 category = "armor"
 armor = 15
 capacity = 15
@@ -908,7 +908,7 @@ avail = 14
 legality = "restricted"
 
 [[gear]]
-id = "lined-coat"
+id = "armor/lined-coat"
 category = "armor"
 armor = 9
 capacity = 9
@@ -917,46 +917,46 @@ cost = 900
 avail = 4
 
 [[gear]]
-id = "urban-explorer-jumpsuit"
+id = "armor/urban-explorer-jumpsuit"
 category = "armor"
 armor = 9
 capacity = 9
 takes = ["protection", "armor-mod", "biomonitor"]
-features = ["music-player", "biomonitor"]
-wifi-features = ["wifi-biomonitor"]
+features = ["feature/music-player", "feature/biomonitor"]
+wifi-features = ["wifi/biomonitor"]
 cost = 650
 avail = 8
 
 [[gear]]
-id = "full-helmet"
+id = "armor/full-helmet"
 category = "armor"
 armor-bonus = 3
 capacity = 6
 takes = ["headgear", "vision", "audio", "spatial-recognizer"]
-fits = { item = "full-body-armor" }
+fits = { item = "armor/full-body-armor" }
 cost = 500
 
 [[gear]]
-id = "chemical-seal"
+id = "armor/chemical-seal"
 category = "armor"
 adds-avail = true
-fits = { item = "full-body-armor" }
-needs = "full-helmet"
-features = ["toxin-seal"]
-wifi-features = ["wifi-quick-activation"]
+fits = { item = "armor/full-body-armor" }
+needs = "armor/full-helmet"
+features = ["feature/toxin-seal"]
+wifi-features = ["wifi/quick-activation"]
 cost = 3000
 avail = 6
 
 [[gear]]
-id = "environment-adaptation"
+id = "armor/environment-adaptation"
 category = "armor"
 adds-avail = true
-fits = { item = "full-body-armor" }
+fits = { item = "armor/full-body-armor" }
 cost = 1000
 avail = 3
 
 [[gear]]
-id = "chemical-protection"
+id = "armor/chemical-protection"
 category = "armor"
 ratings = [1, 6]
 slots = { per-rating = 1 }
@@ -966,7 +966,7 @@ cost = { per-rating = 250 }
 avail = 6
 
 [[gear]]
-id = "fire-resistance"
+id = "armor/fire-resistance"
 category = "armor"
 ratings = [1, 6]
 slots = { per-rating = 1 }
@@ -976,7 +976,7 @@ cost = { per-rating = 250 }
 avail = 6
 
 [[gear]]
-id = "nonconductivity"
+id = "armor/nonconductivity"
 category = "armor"
 ratings = [1, 6]
 slots = { per-rating = 1 }
@@ -986,7 +986,7 @@ cost = { per-rating = 250 }
 avail = 6
 
 [[gear]]
-id = "insulation"
+id = "armor/insulation"
 category = "armor"
 ratings = [1, 6]
 slots = { per-rating = 1 }
@@ -996,17 +996,17 @@ cost = { per-rating = 250 }
 avail = 6
 
 [[gear]]
-id = "shock-frills"
+id = "armor/shock-frills"
 category = "armor"
 slots = 2
 fits = { kind = "armor-mod" }
-wifi-features = ["wifi-quick-switch", "wifi-recharging"]
+wifi-features = ["wifi/quick-switch", "wifi/recharging"]
 cost = 250
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "thermal-damping"
+id = "armor/thermal-damping"
 category = "armor"
 ratings = [1, 6]
 slots = { per-rating = 1 }
@@ -1018,7 +1018,7 @@ avail = 10
 legality = "restricted"
 
 [[gear]]
-id = "helmet"
+id = "armor/helmet"
 category = "helmets-and-shields"
 armor-bonus = 2
 capacity = 6
@@ -1027,7 +1027,7 @@ cost = 100
 avail = 2
 
 [[gear]]
-id = "ballistic-shield"
+id = "armor/ballistic-shield"
 category = "helmets-and-shields"
 armor-bonus = 6
 capacity = 6
@@ -1038,19 +1038,19 @@ avail = 12
 legality = "restricted"
 
 [[gear]]
-id = "riot-shield"
+id = "armor/riot-shield"
 category = "helmets-and-shields"
 armor-bonus = 6
 capacity = 6
 takes = ["protection"]
 weapons = [{ skill = "exotic-melee-weapon", accuracy = 4, damage = { value = 9, stun = true, special = "electricity" }, ap = -5 }]
-wifi-features = ["wifi-recharging"]
+wifi-features = ["wifi/recharging"]
 cost = 1500
 avail = 10
 legality = "restricted"
 
 [[gear]]
-id = "chemsuit"
+id = "armor/chemsuit"
 category = "protective-gear"
 ratings = [1, 6]
 effects = [{ dice = { pool = { test = "toxin-resistance" }, by = { per-level = 1 }, when = "resisting-contact-and-inhalation-toxins" } }]
@@ -1058,100 +1058,100 @@ cost = { per-rating = 150 }
 avail = { per-rating = 2 }
 
 [[gear]]
-id = "gas-mask"
+id = "armor/gas-mask"
 category = "protective-gear"
-features = ["breathing-air"]
-wifi-features = ["wifi-air-analysis"]
+features = ["feature/breathing-air"]
+wifi-features = ["wifi/air-analysis"]
 cost = 200
 
 [[gear]]
-id = "hazmat-suit"
+id = "armor/hazmat-suit"
 category = "protective-gear"
-features = ["toxin-seal"]
-wifi-features = ["wifi-surroundings-analysis"]
+features = ["feature/toxin-seal"]
+wifi-features = ["wifi/surroundings-analysis"]
 cost = 3000
 avail = 8
 
 [[gear]]
-id = "respirator"
+id = "armor/respirator"
 category = "protective-gear"
 ratings = [1, 6]
 effects = [{ dice = { pool = { test = "toxin-resistance" }, by = { per-level = 1 }, when = "resisting-inhalation-toxins" } }]
 cost = { per-rating = 50 }
 
 [[gear]]
-id = "gas-mask-air-supply"
+id = "armor/gas-mask-air-supply"
 category = "protective-gear"
-features = ["one-hour-air"]
+features = ["feature/one-hour-air"]
 cost = 40
 
 [[gear]]
-id = "key-or-combination-lock"
+id = "tool/key-or-combination-lock"
 category = "security-devices"
 ratings = [1, 6]
 cost = { per-rating = 10 }
 avail = { per-rating = 1 }
 
 [[gear]]
-id = "maglock"
+id = "tool/maglock"
 category = "security-devices"
 ratings = [1, 6]
 cost = { per-rating = 100 }
 avail = { per-rating = 1 }
 
 [[gear]]
-id = "maglock-reader"
+id = "tool/maglock-reader"
 category = "security-devices"
-fits = { item = "maglock" }
+fits = { item = "tool/maglock" }
 adds-avail = true
 cost = 50
 
 [[gear]]
-id = "anti-tamper-circuits"
+id = "tool/anti-tamper-circuits"
 category = "security-devices"
 ratings = [1, 4]
-fits = { item = "maglock" }
+fits = { item = "tool/maglock" }
 adds-avail = true
 cost = { per-rating = 250 }
 avail = { per-rating = 1 }
 
 [[gear]]
-id = "maglock-biometric-reader"
+id = "tool/maglock-biometric-reader"
 category = "security-devices"
-fits = { item = "maglock" }
+fits = { item = "tool/maglock" }
 adds-avail = true
 cost = 200
 avail = 4
 
 [[gear]]
-id = "metal-restraints"
+id = "tool/metal-restraints"
 category = "security-devices"
 cost = 20
 
 [[gear]]
-id = "plasteel-restraints"
+id = "tool/plasteel-restraints"
 category = "security-devices"
-features = ["cut-to-open"]
+features = ["feature/cut-to-open"]
 cost = 50
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "plastic-restraints"
+id = "tool/plastic-restraints"
 category = "security-devices"
 pack = 10
 cost = 5
 
 [[gear]]
-id = "containment-manacles"
+id = "tool/containment-manacles"
 category = "security-devices"
-features = ["cyberweapon-blocker"]
+features = ["feature/cyberweapon-blocker"]
 cost = 250
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "autopicker"
+id = "tool/autopicker"
 category = "burglary-tools"
 ratings = [1, 6]
 effects = [{ limit = { pool = { skill = "locksmith" }, by = { per-level = 1 }, when = "picking-mechanical-locks" } }]
@@ -1161,265 +1161,265 @@ avail = 8
 legality = "restricted"
 
 [[gear]]
-id = "cellular-glove-molder"
+id = "tool/cellular-glove-molder"
 category = "burglary-tools"
 ratings = [1, 4]
-features = ["fools-print-readers"]
+features = ["feature/fools-print-readers"]
 cost = { per-rating = 500 }
 avail = 12
 legality = "forbidden"
 
 [[gear]]
-id = "crowbar"
+id = "tool/crowbar"
 category = "burglary-tools"
-features = ["double-strength-forcing"]
+features = ["feature/double-strength-forcing"]
 cost = 20
 
 [[gear]]
-id = "keycard-copier"
+id = "tool/keycard-copier"
 category = "burglary-tools"
 ratings = [1, 6]
-features = ["copies-keycards"]
+features = ["feature/copies-keycards"]
 cost = { per-rating = 600 }
 avail = 8
 legality = "forbidden"
 
 [[gear]]
-id = "lockpick-set"
+id = "tool/lockpick-set"
 category = "burglary-tools"
 cost = 250
 avail = 4
 legality = "restricted"
 
 [[gear]]
-id = "maglock-passkey"
+id = "tool/maglock-passkey"
 category = "burglary-tools"
 ratings = [1, 4]
-features = ["fools-card-readers"]
-wifi-features = ["wifi-higher-rating"]
+features = ["feature/fools-card-readers"]
+wifi-features = ["wifi/higher-rating"]
 cost = { per-rating = 2000 }
 avail = { per-rating = 3 }
 legality = "forbidden"
 
 [[gear]]
-id = "miniwelder"
+id = "tool/miniwelder"
 category = "burglary-tools"
-features = ["cuts-barriers"]
+features = ["feature/cuts-barriers"]
 cost = 250
 avail = 2
 
 [[gear]]
-id = "miniwelder-fuel"
+id = "tool/miniwelder-fuel"
 category = "burglary-tools"
 cost = 80
 avail = 2
 
 [[gear]]
-id = "sequencer"
+id = "tool/sequencer"
 category = "burglary-tools"
 ratings = [1, 6]
-features = ["defeats-keypads"]
-wifi-features = ["wifi-higher-rating"]
+features = ["feature/defeats-keypads"]
+wifi-features = ["wifi/higher-rating"]
 cost = { per-rating = 250 }
 avail = { per-rating = 3 }
 legality = "forbidden"
 
 [[gear]]
-id = "glue-solvent"
+id = "tool/glue-solvent"
 category = "industrial-chemicals"
-features = ["square-meter-solvent"]
+features = ["feature/square-meter-solvent"]
 cost = 90
 avail = 2
 
 [[gear]]
-id = "glue-sprayer"
+id = "tool/glue-sprayer"
 category = "industrial-chemicals"
-features = ["square-meter-glue"]
+features = ["feature/square-meter-glue"]
 cost = 150
 avail = 2
 
 [[gear]]
-id = "thermite-burning-bar"
+id = "tool/thermite-burning-bar"
 category = "industrial-chemicals"
-features = ["burns-barriers"]
-wifi-features = ["wifi-remote-activation"]
+features = ["feature/burns-barriers"]
+wifi-features = ["wifi/remote-activation"]
 cost = 500
 avail = 16
 legality = "restricted"
 
 [[gear]]
-id = "climbing-gear"
+id = "tool/climbing-gear"
 category = "survival-gear"
 effects = [{ dice = { pool = { skill = "gymnastics" }, by = 2, when = "climbing-with-gear" } }]
 cost = 200
 
 [[gear]]
-id = "diving-gear"
+id = "tool/diving-gear"
 category = "survival-gear"
-features = ["two-hours-air", "breathing-air"]
+features = ["feature/two-hours-air", "feature/breathing-air"]
 effects = [{ dice = { pool = { test = "damage-resistance" }, by = 1, when = "resisting-cold" } }]
 cost = 2000
 avail = 6
 
 [[gear]]
-id = "flashlight"
+id = "tool/flashlight"
 category = "survival-gear"
-features = ["flashlight"]
+features = ["feature/flashlight"]
 fits = { kind = "weapon-accessory" }
 mounts = ["top", "under"]
 sold-alone = true
 cost = 25
 
 [[gear]]
-id = "flashlight-low-light"
+id = "tool/flashlight-low-light"
 category = "survival-gear"
-features = ["low-light-flashlight"]
+features = ["feature/low-light-flashlight"]
 fits = { kind = "weapon-accessory" }
 mounts = ["top", "under"]
 sold-alone = true
 cost = 25
 
 [[gear]]
-id = "flashlight-infrared"
+id = "tool/flashlight-infrared"
 category = "survival-gear"
-features = ["infrared-flashlight"]
+features = ["feature/infrared-flashlight"]
 fits = { kind = "weapon-accessory" }
 mounts = ["top", "under"]
 sold-alone = true
 cost = 25
 
 [[gear]]
-id = "gecko-tape-gloves"
+id = "tool/gecko-tape-gloves"
 category = "survival-gear"
 effects = [{ dice = { pool = { skill = "gymnastics" }, by = 2, when = "climbing-with-gear" } }]
-wifi-features = ["wifi-glove-release"]
+wifi-features = ["wifi/glove-release"]
 cost = 250
 avail = 12
 
 [[gear]]
-id = "light-stick"
+id = "tool/light-stick"
 category = "survival-gear"
-features = ["light-for-hours"]
+features = ["feature/light-for-hours"]
 cost = 25
 
 [[gear]]
-id = "magnesium-torch"
+id = "tool/magnesium-torch"
 category = "survival-gear"
-features = ["light-for-minutes"]
+features = ["feature/light-for-minutes"]
 cost = 5
 
 [[gear]]
-id = "rappelling-gloves"
+id = "tool/rappelling-gloves"
 category = "survival-gear"
-features = ["rope-grip"]
+features = ["feature/rope-grip"]
 cost = 50
 
 [[gear]]
-id = "survival-kit"
+id = "tool/survival-kit"
 category = "survival-gear"
-features = ["survival-supplies"]
+features = ["feature/survival-supplies"]
 cost = 200
 avail = 4
 
 [[gear]]
-id = "catalyst-stick"
+id = "tool/catalyst-stick"
 category = "survival-gear"
-features = ["dissolves-stealth-rope"]
+features = ["feature/dissolves-stealth-rope"]
 cost = 120
 avail = 8
 legality = "forbidden"
 
 [[gear]]
-id = "microwire"
+id = "tool/microwire"
 category = "survival-gear"
-features = ["carries-100-kg", "cuts-hands"]
+features = ["feature/carries-100-kg", "feature/cuts-hands"]
 cost = 50
 avail = 4
 
 [[gear]]
-id = "myomeric-rope"
+id = "tool/myomeric-rope"
 category = "survival-gear"
-features = ["moves-by-remote"]
+features = ["feature/moves-by-remote"]
 cost = 200
 avail = 10
 
 [[gear]]
-id = "standard-rope"
+id = "tool/standard-rope"
 category = "survival-gear"
-features = ["carries-400-kg"]
+features = ["feature/carries-400-kg"]
 cost = 50
 
 [[gear]]
-id = "stealth-rope"
+id = "tool/stealth-rope"
 category = "survival-gear"
-features = ["carries-400-kg"]
+features = ["feature/carries-400-kg"]
 cost = 85
 avail = 8
 legality = "forbidden"
 
 [[gear]]
-id = "monofilament-chainsaw"
+id = "weapon/monofilament-chainsaw"
 category = "other-melee"
 weapons = [{ skill = "exotic-melee-weapon", accuracy = 3, damage = { value = 8 }, ap = -6, reach = 1 }]
-features = ["double-damage-barriers"]
+features = ["feature/double-damage-barriers"]
 cost = 500
 avail = 8
 
 [[gear]]
-id = "micro-flare-launcher"
+id = "weapon/micro-flare-launcher"
 category = "special-weapons"
-weapons = [{ skill = "exotic-ranged-weapon", accuracy = 3, damage = { value = 5, special = "fire" }, ap = -5, modes = ["single-shot"], ammo = [{ rounds = 1, feed = "muzzle-loader" }], fires = { items = ["micro-flare"] } }]
+weapons = [{ skill = "exotic-ranged-weapon", accuracy = 3, damage = { value = 5, special = "fire" }, ap = -5, modes = ["single-shot"], ammo = [{ rounds = 1, feed = "muzzle-loader" }], fires = { items = ["ammo/micro-flare"] } }]
 cost = 175
 
 [[gear]]
-id = "micro-flare"
+id = "ammo/micro-flare"
 category = "ammunition"
-features = ["flare-light"]
+features = ["feature/flare-light"]
 cost = 25
 
 [[gear]]
-id = "grapple-gun"
+id = "weapon/grapple-gun"
 category = "special-weapons"
 weapons = [{ skill = "exotic-ranged-weapon", accuracy = 3, damage = { value = 7, stun = true }, ap = -2, modes = ["single-shot"], ammo = [{ rounds = 1, feed = "muzzle-loader" }], range = { to = [6, 24, 60, 120] } }]
-features = ["rope-winch"]
+features = ["feature/rope-winch"]
 cost = 500
 avail = 8
 legality = "restricted"
 
 [[gear]]
-id = "biomonitor"
+id = "medical/biomonitor"
 category = "medical"
-wifi-features = ["wifi-biomonitor"]
+wifi-features = ["wifi/biomonitor"]
 fits = { kind = "biomonitor" }
 sold-alone = true
 cost = 300
 avail = 3
 
 [[gear]]
-id = "disposable-syringe"
+id = "medical/disposable-syringe"
 category = "medical"
-features = ["holds-a-dose"]
+features = ["feature/holds-a-dose"]
 cost = 10
 avail = 3
 
 [[gear]]
-id = "medkit"
+id = "medical/medkit"
 category = "medical"
 ratings = [1, 6]
 effects = [{ limit = { pool = { skill = "first-aid" }, by = { per-level = 1 }, when = "using-a-medkit" } }]
 wifi-effects = [{ dice = { pool = { skill = "first-aid" }, by = { per-level = 1 }, when = "using-a-medkit" } }]
-wifi-features = ["wifi-medkit"]
+wifi-features = ["wifi/medkit"]
 cost = { per-rating = 250 }
 avail = { per-rating = 1 }
 
 [[gear]]
-id = "medkit-supplies"
+id = "medical/medkit-supplies"
 category = "medical"
-features = ["medkit-supplies"]
+features = ["feature/medkit-supplies"]
 cost = 100
 
 [[gear]]
-id = "antidote-patch"
+id = "medical/antidote-patch"
 category = "medical"
 ratings = [1, 6]
 effects = [{ dice = { pool = { test = "toxin-resistance" }, by = { per-level = 1 }, when = "wearing-an-antidote-patch" } }]
@@ -1427,78 +1427,78 @@ cost = { per-rating = 50 }
 avail = { per-rating = 1 }
 
 [[gear]]
-id = "chem-patch"
+id = "medical/chem-patch"
 category = "medical"
-features = ["holds-a-dose"]
+features = ["feature/holds-a-dose"]
 cost = 200
 avail = 6
 
 [[gear]]
-id = "stim-patch"
+id = "medical/stim-patch"
 category = "medical"
 ratings = [1, 6]
-features = ["stim-patch"]
+features = ["feature/stim-patch"]
 cost = { per-rating = 25 }
 avail = { per-rating = 2 }
 
 [[gear]]
-id = "tranq-patch"
+id = "medical/tranq-patch"
 category = "medical"
 ratings = [1, 10]
-features = ["tranq-patch"]
+features = ["feature/tranq-patch"]
 cost = { per-rating = 20 }
 avail = { per-rating = 2 }
 
 [[gear]]
-id = "trauma-patch"
+id = "medical/trauma-patch"
 category = "medical"
-features = ["trauma-patch"]
-wifi-features = ["wifi-trauma-patch"]
+features = ["feature/trauma-patch"]
+wifi-features = ["wifi/trauma-patch"]
 cost = 500
 avail = 6
 
 [[gear]]
-id = "docwagon-basic"
+id = "medical/docwagon-basic"
 category = "medical"
-features = ["biomonitor", "docwagon-team"]
+features = ["feature/biomonitor", "feature/docwagon-team"]
 cost = 5000
 
 [[gear]]
-id = "docwagon-gold"
+id = "medical/docwagon-gold"
 category = "medical"
-features = ["biomonitor", "docwagon-team", "docwagon-gold"]
+features = ["feature/biomonitor", "feature/docwagon-team", "feature/docwagon-gold"]
 cost = 25000
 
 [[gear]]
-id = "docwagon-platinum"
+id = "medical/docwagon-platinum"
 category = "medical"
-features = ["biomonitor", "docwagon-team", "docwagon-platinum"]
+features = ["feature/biomonitor", "feature/docwagon-team", "feature/docwagon-platinum"]
 cost = 50000
 
 [[gear]]
-id = "docwagon-super-platinum"
+id = "medical/docwagon-super-platinum"
 category = "medical"
-features = ["biomonitor", "docwagon-team", "docwagon-super-platinum"]
+features = ["feature/biomonitor", "feature/docwagon-team", "feature/docwagon-super-platinum"]
 cost = 100000
 
 [[gear]]
-id = "binoculars"
+id = "vision/binoculars"
 category = "optics"
 ratings = [1, 3]
 capacity = { per-rating = 1 }
 takes = ["vision", "sensor"]
 sensor-max = 2
-includes = ["vision-magnification"]
+includes = ["vision/magnification"]
 cost = { per-rating = 50 }
 
 [[gear]]
-id = "optical-binoculars"
+id = "vision/optical-binoculars"
 category = "optics"
-includes = ["vision-magnification"]
+includes = ["vision/magnification"]
 cost = 50
 
 [[gear]]
-id = "camera"
+id = "vision/camera"
 category = "optics"
 ratings = [1, 6]
 capacity = { per-rating = 1 }
@@ -1507,7 +1507,7 @@ sensor-max = 2
 cost = { per-rating = 100 }
 
 [[gear]]
-id = "micro-camera"
+id = "vision/micro-camera"
 category = "optics"
 capacity = 1
 takes = ["vision", "audio", "spatial-recognizer", "sensor"]
@@ -1515,7 +1515,7 @@ sensor-max = 2
 cost = 100
 
 [[gear]]
-id = "contacts"
+id = "vision/contacts"
 category = "optics"
 worn = true
 ratings = [1, 3]
@@ -1526,7 +1526,7 @@ cost = { per-rating = 200 }
 avail = 6
 
 [[gear]]
-id = "glasses"
+id = "vision/glasses"
 category = "optics"
 worn = true
 ratings = [1, 4]
@@ -1536,7 +1536,7 @@ sensor-max = 2
 cost = { per-rating = 100 }
 
 [[gear]]
-id = "goggles"
+id = "vision/goggles"
 category = "optics"
 worn = true
 ratings = [1, 6]
@@ -1546,7 +1546,7 @@ sensor-max = 2
 cost = { per-rating = 50 }
 
 [[gear]]
-id = "monocle"
+id = "vision/monocle"
 category = "optics"
 worn = true
 ratings = [1, 4]
@@ -1556,42 +1556,42 @@ sensor-max = 2
 cost = { per-rating = 120 }
 
 [[gear]]
-id = "imaging-scope"
+id = "vision/imaging-scope"
 category = "optics"
 capacity = 3
 takes = ["vision", "sensor"]
 sensor-max = 2
-includes = ["micro-camera", "vision-magnification"]
+includes = ["vision/micro-camera", "vision/magnification"]
 fits = { kind = "weapon-accessory" }
 mounts = ["top"]
 sold-alone = true
-wifi-features = ["wifi-shared-view"]
+wifi-features = ["wifi/shared-view"]
 cost = 300
 avail = 2
 
 [[gear]]
-id = "endoscope"
+id = "vision/endoscope"
 category = "optics"
-features = ["optical-rope"]
+features = ["feature/optical-rope"]
 cost = 250
 avail = 8
 
 [[gear]]
-id = "mage-sight-goggles"
+id = "vision/mage-sight-goggles"
 category = "optics"
-features = ["optical-rope"]
+features = ["feature/optical-rope"]
 cost = 3000
 avail = 12
 legality = "restricted"
 
 [[gear]]
-id = "periscope"
+id = "vision/periscope"
 category = "optics"
 cost = 50
 avail = 3
 
 [[gear]]
-id = "low-light-vision"
+id = "vision/low-light"
 category = "optics"
 slots = 1
 fits = { kind = "vision" }
@@ -1600,7 +1600,7 @@ cost = 500
 avail = 4
 
 [[gear]]
-id = "flare-compensation"
+id = "vision/flare-compensation"
 category = "optics"
 slots = 1
 fits = { kind = "vision" }
@@ -1609,7 +1609,7 @@ cost = 250
 avail = 1
 
 [[gear]]
-id = "image-link"
+id = "vision/image-link"
 category = "optics"
 slots = 1
 fits = { kind = "vision" }
@@ -1617,11 +1617,11 @@ adds-avail = true
 cost = 25
 
 [[gear]]
-id = "smartlink"
+id = "vision/smartlink"
 category = "optics"
 slots = 1
 smartlink = 1
-wifi-features = ["wifi-smartlink"]
+wifi-features = ["wifi/smartlink"]
 fits = { kind = "vision" }
 adds-avail = true
 cost = 2000
@@ -1629,7 +1629,7 @@ avail = 4
 legality = "restricted"
 
 [[gear]]
-id = "thermographic-vision"
+id = "vision/thermographic"
 category = "optics"
 slots = 1
 fits = { kind = "vision" }
@@ -1638,7 +1638,7 @@ cost = 500
 avail = 6
 
 [[gear]]
-id = "vision-enhancement"
+id = "vision/enhancement"
 category = "optics"
 ratings = [1, 3]
 slots = { per-rating = 1 }
@@ -1650,7 +1650,7 @@ cost = { per-rating = 500 }
 avail = { per-rating = 2 }
 
 [[gear]]
-id = "vision-magnification"
+id = "vision/magnification"
 category = "optics"
 slots = 1
 fits = { kind = "vision" }
@@ -1659,7 +1659,7 @@ cost = 250
 avail = 2
 
 [[gear]]
-id = "directional-mic"
+id = "audio/directional-mic"
 category = "audio"
 ratings = [1, 6]
 capacity = { per-rating = 1 }
@@ -1669,7 +1669,7 @@ cost = { per-rating = 50 }
 avail = 4
 
 [[gear]]
-id = "ear-buds"
+id = "audio/ear-buds"
 category = "audio"
 worn = true
 ratings = [1, 3]
@@ -1679,7 +1679,7 @@ sensor-max = 2
 cost = { per-rating = 50 }
 
 [[gear]]
-id = "headphones"
+id = "audio/headphones"
 category = "audio"
 worn = true
 ratings = [1, 6]
@@ -1689,7 +1689,7 @@ sensor-max = 2
 cost = { per-rating = 50 }
 
 [[gear]]
-id = "laser-mic"
+id = "audio/laser-mic"
 category = "audio"
 ratings = [1, 6]
 capacity = { per-rating = 1 }
@@ -1700,7 +1700,7 @@ avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "omnidirectional-mic"
+id = "audio/omnidirectional-mic"
 category = "audio"
 ratings = [1, 6]
 capacity = { per-rating = 1 }
@@ -1709,7 +1709,7 @@ sensor-max = 2
 cost = { per-rating = 50 }
 
 [[gear]]
-id = "audio-enhancement"
+id = "audio/enhancement"
 category = "audio"
 ratings = [1, 3]
 slots = { per-rating = 1 }
@@ -1721,18 +1721,18 @@ cost = { per-rating = 500 }
 avail = { per-rating = 2 }
 
 [[gear]]
-id = "select-sound-filter"
+id = "audio/select-sound-filter"
 category = "audio"
 ratings = [1, 3]
 slots = { per-rating = 1 }
 fits = { kind = "audio" }
 adds-avail = true
-features = ["sound-recognition"]
+features = ["feature/sound-recognition"]
 cost = { per-rating = 250 }
 avail = { per-rating = 3 }
 
 [[gear]]
-id = "spatial-recognizer"
+id = "audio/spatial-recognizer"
 category = "audio"
 slots = 2
 fits = { kind = "spatial-recognizer" }
@@ -1743,7 +1743,7 @@ cost = 1000
 avail = 4
 
 [[gear]]
-id = "handheld-housing"
+id = "sensor/handheld-housing"
 category = "sensors"
 ratings = [1, 3]
 capacity = { per-rating = 1 }
@@ -1752,7 +1752,7 @@ sensor-max = 3
 cost = { per-rating = 100 }
 
 [[gear]]
-id = "wall-mounted-housing"
+id = "sensor/wall-mounted-housing"
 category = "sensors"
 ratings = [1, 6]
 capacity = { per-rating = 1 }
@@ -1761,19 +1761,19 @@ sensor-max = 4
 cost = { per-rating = 250 }
 
 [[gear]]
-id = "sensor-array"
+id = "sensor/array"
 category = "sensors"
 ratings = [2, 8]
 capacity = 8
 takes = ["sensor-function"]
 slots = 6
 fits = { kind = "sensor" }
-features = ["sensor-perception"]
+features = ["feature/sensor-perception"]
 cost = { per-rating = 1000 }
 avail = 7
 
 [[gear]]
-id = "single-sensor"
+id = "sensor/single"
 category = "sensors"
 ratings = [2, 8]
 capacity = 1
@@ -1784,14 +1784,14 @@ cost = { per-rating = 100 }
 avail = 5
 
 [[gear]]
-id = "function-atmosphere-sensor"
+id = "sensor/atmosphere-sensor"
 category = "sensors"
 slots = 1
 fits = { kind = "sensor-function" }
 cost = 0
 
 [[gear]]
-id = "function-camera"
+id = "sensor/camera"
 category = "sensors"
 ratings = [2, 8]
 host-rated = true
@@ -1802,14 +1802,14 @@ fits = { kind = "sensor-function" }
 cost = 0
 
 [[gear]]
-id = "function-cyberware-scanner"
+id = "sensor/cyberware-scanner"
 category = "sensors"
 slots = 1
 fits = { kind = "sensor-function" }
 cost = 0
 
 [[gear]]
-id = "function-directional-mic"
+id = "sensor/directional-mic"
 category = "sensors"
 ratings = [2, 8]
 host-rated = true
@@ -1820,14 +1820,14 @@ fits = { kind = "sensor-function" }
 cost = 0
 
 [[gear]]
-id = "function-geiger-counter"
+id = "sensor/geiger-counter"
 category = "sensors"
 slots = 1
 fits = { kind = "sensor-function" }
 cost = 0
 
 [[gear]]
-id = "function-laser-mic"
+id = "sensor/laser-mic"
 category = "sensors"
 ratings = [2, 8]
 host-rated = true
@@ -1838,35 +1838,35 @@ fits = { kind = "sensor-function" }
 cost = 0
 
 [[gear]]
-id = "function-laser-range-finder"
+id = "sensor/laser-range-finder"
 category = "sensors"
 slots = 1
 fits = { kind = "sensor-function" }
 cost = 0
 
 [[gear]]
-id = "function-mad-scanner"
+id = "sensor/mad-scanner"
 category = "sensors"
 slots = 1
 fits = { kind = "sensor-function" }
 cost = 0
 
 [[gear]]
-id = "function-motion-sensor"
+id = "sensor/motion-sensor"
 category = "sensors"
 slots = 1
 fits = { kind = "sensor-function" }
 cost = 0
 
 [[gear]]
-id = "function-olfactory-scanner"
+id = "sensor/olfactory-scanner"
 category = "sensors"
 slots = 1
 fits = { kind = "sensor-function" }
 cost = 0
 
 [[gear]]
-id = "function-omnidirectional-mic"
+id = "sensor/omnidirectional-mic"
 category = "sensors"
 ratings = [2, 8]
 host-rated = true
@@ -1877,21 +1877,21 @@ fits = { kind = "sensor-function" }
 cost = 0
 
 [[gear]]
-id = "function-radio-signal-scanner"
+id = "sensor/radio-signal-scanner"
 category = "sensors"
 slots = 1
 fits = { kind = "sensor-function" }
 cost = 0
 
 [[gear]]
-id = "function-ultrasound"
+id = "sensor/ultrasound"
 category = "sensors"
 slots = 1
 fits = { kind = "sensor-function" }
 cost = 0
 
 [[gear]]
-id = "kink-bomb"
+id = "cyber/kink-bomb"
 category = "headware"
 essence = 0
 slots = 1
@@ -1902,7 +1902,7 @@ avail = 12
 legality = "forbidden"
 
 [[gear]]
-id = "microbomb"
+id = "cyber/microbomb"
 category = "headware"
 essence = 0
 slots = 2
@@ -1913,7 +1913,7 @@ avail = 16
 legality = "forbidden"
 
 [[gear]]
-id = "area-bomb"
+id = "cyber/area-bomb"
 category = "headware"
 essence = 0
 slots = 3
@@ -1924,7 +1924,7 @@ avail = 20
 legality = "forbidden"
 
 [[gear]]
-id = "implanted-cyberdeck"
+id = "cyber/cyberdeck"
 category = "headware"
 essence = 40
 around = "cyberdeck"
@@ -1936,27 +1936,27 @@ avail = 5
 legality = "restricted"
 
 [[gear]]
-id = "implanted-commlink"
+id = "cyber/commlink"
 category = "headware"
 essence = 20
 around = "commlink"
-includes = ["sim-module"]
+includes = ["device/sim-module"]
 slots = 2
 fits = { kind = "cyberlimb" }
 sold-alone = true
 cost = 2000
 
 [[gear]]
-id = "datajack"
+id = "cyber/datajack"
 category = "headware"
 essence = 10
-features = ["retractable-data-cable", "data-storage"]
-wifi-features = ["wifi-noise-reduction"]
+features = ["feature/retractable-data-cable", "feature/data-storage"]
+wifi-features = ["wifi/noise-reduction"]
 cost = 1000
 avail = 2
 
 [[gear]]
-id = "olfactory-booster"
+id = "cyber/olfactory-booster"
 category = "headware"
 essence = 20
 ratings = [1, 6]
@@ -1965,7 +1965,7 @@ cost = { per-rating = 4000 }
 avail = { per-rating = 3 }
 
 [[gear]]
-id = "taste-booster"
+id = "cyber/taste-booster"
 category = "headware"
 essence = 20
 ratings = [1, 6]
@@ -1974,19 +1974,19 @@ cost = { per-rating = 3000 }
 avail = { per-rating = 3 }
 
 [[gear]]
-id = "control-rig"
+id = "cyber/control-rig"
 category = "headware"
 essence = { per-rating = 100 }
 ratings = [1, 3]
-includes = ["sim-module"]
-features = ["universal-data-connector", "retractable-data-cable"]
+includes = ["device/sim-module"]
+features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 effects = [{ dice = { pool = { category = "vehicle" }, by = { per-level = 1 }, when = "jumped-in" } }, { limit = { pool = { category = "vehicle" }, by = { per-level = 1 }, when = "jumped-in" } }, { threshold = { pool = { category = "vehicle" }, by = { per-level = -1 }, when = "jumped-in" } }]
 cost = [43000, 97000, 208000]
 avail = [5, 10, 15]
 legality = "restricted"
 
 [[gear]]
-id = "implanted-simrig"
+id = "cyber/simrig"
 category = "headware"
 essence = 20
 cost = 4000
@@ -1994,25 +1994,25 @@ avail = 12
 legality = "restricted"
 
 [[gear]]
-id = "skilljack"
+id = "cyber/skilljack"
 category = "headware"
 essence = 10
 ratings = [1, 6]
 skillsofts = "jack"
-wifi-features = ["wifi-skilljack"]
-conflicts = ["skilljack"]
+wifi-features = ["wifi/skilljack"]
+conflicts = ["cyber/skilljack"]
 cost = { per-rating = 1000 }
 avail = { per-rating = 2 }
 
 [[gear]]
-id = "tooth-compartment"
+id = "cyber/tooth-compartment"
 category = "headware"
 essence = 0
 cost = 800
 avail = 8
 
 [[gear]]
-id = "ultrasound-sensor"
+id = "cyber/ultrasound-sensor"
 category = "headware"
 essence = 25
 ratings = [1, 6]
@@ -2023,7 +2023,7 @@ cost = { per-rating = 12000 }
 avail = 10
 
 [[gear]]
-id = "voice-modulator"
+id = "cyber/voice-modulator"
 category = "headware"
 essence = 20
 ratings = [1, 6]
@@ -2033,7 +2033,7 @@ avail = { per-rating = 3 }
 legality = "forbidden"
 
 [[gear]]
-id = "data-lock"
+id = "cyber/data-lock"
 category = "headware"
 essence = 10
 ratings = [1, 12]
@@ -2042,27 +2042,27 @@ cost = { per-rating = 1000 }
 avail = { per-rating = 2 }
 
 [[gear]]
-id = "cybereyes"
+id = "cyber/cybereyes"
 category = "eyeware"
 essence = [20, 30, 40, 50]
 ratings = [1, 4]
 capacity = { per-rating = 4 }
 takes = ["eyeware"]
-includes = ["cyber-image-link"]
-features = ["built-in-camera"]
+includes = ["cyber/image-link"]
+features = ["feature/built-in-camera"]
 replaces = ["low-light-vision", "thermographic-vision"]
 cost = [4000, 6000, 10000, 14000]
 avail = [3, 6, 9, 12]
 
 [[gear]]
-id = "cyber-image-link"
+id = "cyber/image-link"
 category = "eyeware"
 essence = 10
 cost = 1000
 avail = 4
 
 [[gear]]
-id = "cyber-flare-compensation"
+id = "cyber/flare-compensation"
 category = "eyeware"
 essence = 10
 slots = 1
@@ -2072,7 +2072,7 @@ cost = 1000
 avail = 4
 
 [[gear]]
-id = "cyber-low-light-vision"
+id = "cyber/low-light-vision"
 category = "eyeware"
 essence = 10
 slots = 2
@@ -2082,7 +2082,7 @@ cost = 1500
 avail = 4
 
 [[gear]]
-id = "cyber-retinal-duplication"
+id = "cyber/retinal-duplication"
 category = "eyeware"
 essence = 10
 ratings = [1, 6]
@@ -2094,11 +2094,11 @@ avail = 16
 legality = "forbidden"
 
 [[gear]]
-id = "cyber-smartlink"
+id = "cyber/smartlink"
 category = "eyeware"
 essence = 20
 smartlink = 2
-wifi-features = ["wifi-implanted-smartlink"]
+wifi-features = ["wifi/implanted-smartlink"]
 slots = 3
 fits = { kind = "eyeware" }
 sold-alone = true
@@ -2107,7 +2107,7 @@ avail = 8
 legality = "restricted"
 
 [[gear]]
-id = "cyber-thermographic-vision"
+id = "cyber/thermographic-vision"
 category = "eyeware"
 essence = 10
 slots = 2
@@ -2117,7 +2117,7 @@ cost = 1500
 avail = 4
 
 [[gear]]
-id = "cyber-vision-enhancement"
+id = "cyber/vision-enhancement"
 category = "eyeware"
 essence = 10
 ratings = [1, 3]
@@ -2130,7 +2130,7 @@ cost = { per-rating = 4000 }
 avail = { per-rating = 3 }
 
 [[gear]]
-id = "cyber-vision-magnification"
+id = "cyber/vision-magnification"
 category = "eyeware"
 essence = 10
 slots = 2
@@ -2140,7 +2140,7 @@ cost = 2000
 avail = 4
 
 [[gear]]
-id = "ocular-drone"
+id = "cyber/ocular-drone"
 category = "eyeware"
 slots = 6
 fits = { kind = "eyeware" }
@@ -2148,25 +2148,25 @@ cost = 6000
 avail = 6
 
 [[gear]]
-id = "cyberears"
+id = "cyber/cyberears"
 category = "earware"
 essence = [20, 30, 40, 50]
 ratings = [1, 4]
 capacity = { per-rating = 4 }
 takes = ["earware"]
-includes = ["sound-link"]
+includes = ["cyber/sound-link"]
 cost = [3000, 4500, 7500, 11000]
 avail = [3, 6, 9, 12]
 
 [[gear]]
-id = "sound-link"
+id = "cyber/sound-link"
 category = "earware"
 essence = 10
 cost = 1000
 avail = 4
 
 [[gear]]
-id = "cyber-audio-enhancement"
+id = "cyber/audio-enhancement"
 category = "earware"
 essence = 10
 ratings = [1, 3]
@@ -2179,7 +2179,7 @@ cost = { per-rating = 4000 }
 avail = { per-rating = 3 }
 
 [[gear]]
-id = "balance-augmenter"
+id = "cyber/balance-augmenter"
 category = "earware"
 essence = 10
 effects = [{ dice = { by = 1, when = "keeping-balance" } }]
@@ -2190,7 +2190,7 @@ cost = 8000
 avail = 8
 
 [[gear]]
-id = "damper"
+id = "cyber/damper"
 category = "earware"
 essence = 10
 effects = [{ dice = { by = 2, when = "resisting-sonic-attacks" } }]
@@ -2201,11 +2201,11 @@ cost = 2250
 avail = 6
 
 [[gear]]
-id = "cyber-select-sound-filter"
+id = "cyber/select-sound-filter"
 category = "earware"
 essence = 10
 ratings = [1, 6]
-features = ["sound-recognition"]
+features = ["feature/sound-recognition"]
 slots = { per-rating = 1 }
 fits = { kind = "earware" }
 sold-alone = true
@@ -2213,7 +2213,7 @@ cost = { per-rating = 3500 }
 avail = { per-rating = 3 }
 
 [[gear]]
-id = "cyber-spatial-recognizer"
+id = "cyber/spatial-recognizer"
 category = "earware"
 essence = 10
 effects = [{ limit = { pool = { skill = "perception" }, by = 2, when = "locating-a-sound" } }]
@@ -2225,55 +2225,55 @@ cost = 4000
 avail = 8
 
 [[gear]]
-id = "bone-lacing-plastic"
+id = "cyber/bone-lacing-plastic"
 category = "bodyware"
 essence = 50
-excludes = ["bone-lacing-aluminum", "bone-lacing-titanium"]
+excludes = ["cyber/bone-lacing-aluminum", "cyber/bone-lacing-titanium"]
 effects = [{ dice = { pool = { test = "damage-resistance" }, by = 1, when = "resisting-physical-damage" } }, { modify = { stat = "armor", by = 1 } }, { modify = { stat = "unarmed-damage", by = 1 } }, { modify = { stat = "unarmed-physical", by = 1 } }]
-conflicts = ["bone-density-augmentation"]
+conflicts = ["bio/bone-density-augmentation"]
 cost = 8000
 avail = 8
 legality = "restricted"
 
 [[gear]]
-id = "bone-lacing-aluminum"
+id = "cyber/bone-lacing-aluminum"
 category = "bodyware"
 essence = 100
-excludes = ["bone-lacing-plastic", "bone-lacing-titanium"]
+excludes = ["cyber/bone-lacing-plastic", "cyber/bone-lacing-titanium"]
 effects = [{ dice = { pool = { test = "damage-resistance" }, by = 2, when = "resisting-physical-damage" } }, { modify = { stat = "armor", by = 2 } }, { modify = { stat = "unarmed-damage", by = 2 } }, { modify = { stat = "unarmed-physical", by = 1 } }]
-conflicts = ["bone-density-augmentation"]
+conflicts = ["bio/bone-density-augmentation"]
 cost = 18000
 avail = 12
 legality = "restricted"
 
 [[gear]]
-id = "bone-lacing-titanium"
+id = "cyber/bone-lacing-titanium"
 category = "bodyware"
 essence = 150
-excludes = ["bone-lacing-plastic", "bone-lacing-aluminum"]
+excludes = ["cyber/bone-lacing-plastic", "cyber/bone-lacing-aluminum"]
 effects = [{ dice = { pool = { test = "damage-resistance" }, by = 3, when = "resisting-physical-damage" } }, { modify = { stat = "armor", by = 3 } }, { modify = { stat = "unarmed-damage", by = 3 } }, { modify = { stat = "unarmed-physical", by = 1 } }]
-conflicts = ["bone-density-augmentation"]
+conflicts = ["bio/bone-density-augmentation"]
 cost = 30000
 avail = 16
 legality = "restricted"
 
 [[gear]]
-id = "dermal-plating"
+id = "cyber/dermal-plating"
 category = "bodyware"
 essence = { per-rating = 50 }
 ratings = [1, 6]
 replaces = ["dermal-armor"]
 effects = [{ modify = { stat = "armor", by = { per-level = 1 } } }]
-conflicts = ["orthoskin"]
+conflicts = ["bio/orthoskin"]
 cost = { per-rating = 3000 }
 avail = { per-rating = 4 }
 legality = "restricted"
 
 [[gear]]
-id = "fingertip-compartment"
+id = "cyber/fingertip-compartment"
 category = "bodyware"
 essence = 10
-wifi-features = ["wifi-quick-access"]
+wifi-features = ["wifi/quick-access"]
 slots = 1
 fits = { kind = "cyberlimb" }
 sold-alone = true
@@ -2281,7 +2281,7 @@ cost = 3000
 avail = 4
 
 [[gear]]
-id = "implanted-grapple-gun"
+id = "cyber/grapple-gun"
 category = "bodyware"
 essence = 50
 slots = 4
@@ -2291,12 +2291,12 @@ cost = 5000
 avail = 8
 
 [[gear]]
-id = "internal-air-tank"
+id = "cyber/internal-air-tank"
 category = "bodyware"
 essence = 25
 ratings = [1, 3]
-features = ["breathing-air"]
-wifi-features = ["wifi-air-tank"]
+features = ["feature/breathing-air"]
+wifi-features = ["wifi/air-tank"]
 slots = 3
 fits = { kind = "cyberlimb" }
 sold-alone = true
@@ -2304,44 +2304,44 @@ cost = { per-rating = 4500 }
 avail = { per-rating = 1 }
 
 [[gear]]
-id = "muscle-replacement"
+id = "cyber/muscle-replacement"
 category = "bodyware"
 essence = { per-rating = 100 }
 ratings = [1, 4]
 effects = [{ modify = { stat = { augmented = "strength" }, by = { per-level = 1 } } }, { modify = { stat = { augmented = "agility" }, by = { per-level = 1 } } }]
-conflicts = ["muscle-augmentation", "muscle-toner"]
+conflicts = ["bio/muscle-augmentation", "bio/muscle-toner"]
 cost = { per-rating = 25000 }
 avail = { per-rating = 5 }
 legality = "restricted"
 
 [[gear]]
-id = "reaction-enhancers"
+id = "cyber/reaction-enhancers"
 category = "bodyware"
 essence = { per-rating = 30 }
 ratings = [1, 3]
-wifi-with = "wired-reflexes"
+wifi-with = "cyber/wired-reflexes"
 effects = [{ modify = { stat = { augmented = "reaction" }, by = { per-level = 1 } } }]
-conflicts = ["adrenaline-pump", "suprathyroid-gland", "synaptic-booster"]
+conflicts = ["bio/adrenaline-pump", "bio/suprathyroid-gland", "bio/synaptic-booster"]
 cost = { per-rating = 13000 }
 avail = { per-rating = 5 }
 legality = "restricted"
 
 [[gear]]
-id = "skillwires"
+id = "cyber/skillwires"
 category = "bodyware"
 essence = { per-rating = 10 }
 ratings = [1, 6]
 skillsofts = "wires"
-wifi-features = ["wifi-skillwires"]
-conflicts = ["reflex-recorder"]
+wifi-features = ["wifi/skillwires"]
+conflicts = ["bio/reflex-recorder"]
 cost = { per-rating = 20000 }
 avail = { per-rating = 3 }
 
 [[gear]]
-id = "smuggling-compartment"
+id = "cyber/smuggling-compartment"
 category = "bodyware"
 essence = 20
-wifi-features = ["wifi-quick-access"]
+wifi-features = ["wifi/quick-access"]
 slots = 2
 fits = { kind = "cyberlimb" }
 sold-alone = true
@@ -2349,20 +2349,20 @@ cost = 7500
 avail = 6
 
 [[gear]]
-id = "wired-reflexes"
+id = "cyber/wired-reflexes"
 category = "bodyware"
 essence = [200, 300, 500]
 ratings = [1, 3]
 sole-boost = true
-wifi-with = "reaction-enhancers"
+wifi-with = "cyber/reaction-enhancers"
 effects = [{ modify = { stat = { augmented = "reaction" }, by = { per-level = 1 } } }, { modify = { stat = "initiative-dice", by = { per-level = 1 } } }]
-conflicts = ["adrenaline-pump", "suprathyroid-gland", "synaptic-booster"]
+conflicts = ["bio/adrenaline-pump", "bio/suprathyroid-gland", "bio/synaptic-booster"]
 cost = [39000, 149000, 217000]
 avail = [8, 12, 20]
 legality = "restricted"
 
 [[gear]]
-id = "obvious-full-arm"
+id = "cyber/obvious-full-arm"
 category = "cyberlimbs"
 essence = 100
 limb = { place = "arm", extent = "full" }
@@ -2373,7 +2373,7 @@ cost = 15000
 avail = 4
 
 [[gear]]
-id = "synthetic-full-arm"
+id = "cyber/synthetic-full-arm"
 category = "cyberlimbs"
 essence = 100
 limb = { place = "arm", extent = "full" }
@@ -2384,7 +2384,7 @@ cost = 20000
 avail = 4
 
 [[gear]]
-id = "obvious-lower-arm"
+id = "cyber/obvious-lower-arm"
 category = "cyberlimbs"
 essence = 45
 limb = { place = "arm", extent = "partial" }
@@ -2395,7 +2395,7 @@ cost = 10000
 avail = 4
 
 [[gear]]
-id = "synthetic-lower-arm"
+id = "cyber/synthetic-lower-arm"
 category = "cyberlimbs"
 essence = 45
 limb = { place = "arm", extent = "partial" }
@@ -2406,7 +2406,7 @@ cost = 12000
 avail = 4
 
 [[gear]]
-id = "obvious-hand"
+id = "cyber/obvious-hand"
 category = "cyberlimbs"
 essence = 25
 limb = { place = "arm", extent = "end" }
@@ -2417,7 +2417,7 @@ cost = 5000
 avail = 2
 
 [[gear]]
-id = "synthetic-hand"
+id = "cyber/synthetic-hand"
 category = "cyberlimbs"
 essence = 25
 limb = { place = "arm", extent = "end" }
@@ -2428,7 +2428,7 @@ cost = 6000
 avail = 2
 
 [[gear]]
-id = "obvious-full-leg"
+id = "cyber/obvious-full-leg"
 category = "cyberlimbs"
 essence = 100
 limb = { place = "leg", extent = "full" }
@@ -2439,7 +2439,7 @@ cost = 15000
 avail = 4
 
 [[gear]]
-id = "synthetic-full-leg"
+id = "cyber/synthetic-full-leg"
 category = "cyberlimbs"
 essence = 100
 limb = { place = "leg", extent = "full" }
@@ -2450,7 +2450,7 @@ cost = 20000
 avail = 4
 
 [[gear]]
-id = "obvious-lower-leg"
+id = "cyber/obvious-lower-leg"
 category = "cyberlimbs"
 essence = 45
 limb = { place = "leg", extent = "partial" }
@@ -2461,7 +2461,7 @@ cost = 10000
 avail = 4
 
 [[gear]]
-id = "synthetic-lower-leg"
+id = "cyber/synthetic-lower-leg"
 category = "cyberlimbs"
 essence = 45
 limb = { place = "leg", extent = "partial" }
@@ -2472,7 +2472,7 @@ cost = 12000
 avail = 4
 
 [[gear]]
-id = "obvious-foot"
+id = "cyber/obvious-foot"
 category = "cyberlimbs"
 essence = 25
 limb = { place = "leg", extent = "end" }
@@ -2483,7 +2483,7 @@ cost = 5000
 avail = 2
 
 [[gear]]
-id = "synthetic-foot"
+id = "cyber/synthetic-foot"
 category = "cyberlimbs"
 essence = 25
 limb = { place = "leg", extent = "end" }
@@ -2494,7 +2494,7 @@ cost = 6000
 avail = 2
 
 [[gear]]
-id = "obvious-torso"
+id = "cyber/obvious-torso"
 category = "cyberlimbs"
 essence = 150
 limb = { place = "torso", extent = "full" }
@@ -2505,7 +2505,7 @@ cost = 20000
 avail = 12
 
 [[gear]]
-id = "synthetic-torso"
+id = "cyber/synthetic-torso"
 category = "cyberlimbs"
 essence = 150
 limb = { place = "torso", extent = "full" }
@@ -2516,7 +2516,7 @@ cost = 25000
 avail = 12
 
 [[gear]]
-id = "obvious-skull"
+id = "cyber/obvious-skull"
 category = "cyberlimbs"
 essence = 75
 limb = { place = "skull", extent = "full" }
@@ -2527,7 +2527,7 @@ cost = 10000
 avail = 16
 
 [[gear]]
-id = "synthetic-skull"
+id = "cyber/synthetic-skull"
 category = "cyberlimbs"
 essence = 75
 limb = { place = "skull", extent = "full" }
@@ -2538,7 +2538,7 @@ cost = 15000
 avail = 16
 
 [[gear]]
-id = "limb-agility"
+id = "cyber/limb-agility"
 category = "cyberlimbs"
 ratings = [1, 3]
 enhances = "agility"
@@ -2549,7 +2549,7 @@ avail = { per-rating = 3 }
 legality = "restricted"
 
 [[gear]]
-id = "limb-armor"
+id = "cyber/limb-armor"
 category = "cyberlimbs"
 ratings = [1, 3]
 effects = [{ modify = { stat = "armor", by = { per-level = 1 } } }]
@@ -2559,7 +2559,7 @@ cost = { per-rating = 3000 }
 avail = { per-rating = 5 }
 
 [[gear]]
-id = "limb-strength"
+id = "cyber/limb-strength"
 category = "cyberlimbs"
 ratings = [1, 3]
 enhances = "strength"
@@ -2570,9 +2570,9 @@ avail = { per-rating = 3 }
 legality = "restricted"
 
 [[gear]]
-id = "cyberarm-gyromount"
+id = "cyber/cyberarm-gyromount"
 category = "cyberlimbs"
-wifi-features = ["wifi-quick-switch"]
+wifi-features = ["wifi/quick-switch"]
 slots = 8
 fits = { kind = "cyberarm" }
 cost = 6000
@@ -2580,9 +2580,9 @@ avail = 12
 legality = "forbidden"
 
 [[gear]]
-id = "cyber-holster"
+id = "cyber/holster"
 category = "cyberlimbs"
-wifi-features = ["wifi-quick-draw"]
+wifi-features = ["wifi/quick-draw"]
 slots = 5
 fits = { kind = "cyberlimb" }
 cost = 2000
@@ -2590,7 +2590,7 @@ avail = 8
 legality = "restricted"
 
 [[gear]]
-id = "cyberarm-slide"
+id = "cyber/cyberarm-slide"
 category = "cyberlimbs"
 slots = 3
 fits = { kind = "cyberarm" }
@@ -2599,20 +2599,20 @@ avail = 12
 legality = "restricted"
 
 [[gear]]
-id = "large-smuggling-compartment"
+id = "cyber/large-smuggling-compartment"
 category = "cyberlimbs"
-wifi-features = ["wifi-quick-access"]
+wifi-features = ["wifi/quick-access"]
 slots = 5
 fits = { kind = "cyberlimb" }
 cost = 8000
 avail = 6
 
 [[gear]]
-id = "hydraulic-jacks"
+id = "cyber/hydraulic-jacks"
 category = "cyberlimbs"
 ratings = [1, 6]
 both-legs = true
-features = ["longer-jumps"]
+features = ["feature/longer-jumps"]
 effects = [{ limit = { pool = { skill = "gymnastics" }, by = { per-level = 1 }, when = "jumping-or-sprinting" } }, { limit = { pool = { skill = "running" }, by = { per-level = 1 }, when = "jumping-or-sprinting" } }]
 wifi-effects = [{ dice = { by = 1, when = "jumping-sprinting-or-lifting" } }]
 slots = { per-rating = 1 }
@@ -2621,38 +2621,38 @@ cost = { per-rating = 2500 }
 avail = 9
 
 [[gear]]
-id = "adrenaline-pump"
+id = "bio/adrenaline-pump"
 category = "bioware"
 essence = { per-rating = 75 }
 ratings = [1, 3]
 on-demand = true
 effects = [{ modify = { stat = { augmented = "strength" }, by = { per-level = 1 } } }, { modify = { stat = { augmented = "agility" }, by = { per-level = 1 } } }, { modify = { stat = { augmented = "reaction" }, by = { per-level = 1 } } }, { modify = { stat = { augmented = "willpower" }, by = { per-level = 1 } } }, { modify = { stat = "no-wound-modifiers", by = 1 } }]
-conflicts = ["reaction-enhancers", "synaptic-booster", "wired-reflexes"]
+conflicts = ["bio/synaptic-booster", "cyber/reaction-enhancers", "cyber/wired-reflexes"]
 cost = { per-rating = 55000 }
 avail = { per-rating = 6 }
 legality = "forbidden"
 
 [[gear]]
-id = "bone-density-augmentation"
+id = "bio/bone-density-augmentation"
 category = "bioware"
 essence = { per-rating = 30 }
 ratings = [1, 4]
 effects = [{ dice = { pool = { test = "damage-resistance" }, by = { per-level = 1 } } }, { modify = { stat = "unarmed-damage", by = [0, 1, 2, 3] } }, { modify = { stat = "unarmed-physical", by = 1 } }]
-conflicts = ["bone-lacing-aluminum", "bone-lacing-plastic", "bone-lacing-titanium"]
+conflicts = ["cyber/bone-lacing-aluminum", "cyber/bone-lacing-plastic", "cyber/bone-lacing-titanium"]
 cost = { per-rating = 5000 }
 avail = { per-rating = 4 }
 
 [[gear]]
-id = "cats-eyes"
+id = "bio/cats-eyes"
 category = "bioware"
 essence = 10
-excludes = ["cybereyes", "cyber-image-link", "cyber-flare-compensation", "cyber-low-light-vision", "cyber-retinal-duplication", "cyber-smartlink", "cyber-thermographic-vision", "cyber-vision-enhancement", "cyber-vision-magnification"]
+excludes = ["cyber/cybereyes", "cyber/image-link", "cyber/flare-compensation", "cyber/low-light-vision", "cyber/retinal-duplication", "cyber/smartlink", "cyber/thermographic-vision", "cyber/vision-enhancement", "cyber/vision-magnification"]
 effects = [{ grant = { quality = "low-light-vision" } }]
 cost = 4000
 avail = 4
 
 [[gear]]
-id = "enhanced-articulation"
+id = "bio/enhanced-articulation"
 category = "bioware"
 essence = 30
 effects = [{ dice = { pool = { skill = "escape-artist" }, by = 1 } }, { modify = { stat = { limit = "physical" }, by = 1 } }]
@@ -2660,41 +2660,41 @@ cost = 24000
 avail = 12
 
 [[gear]]
-id = "muscle-augmentation"
+id = "bio/muscle-augmentation"
 category = "bioware"
 essence = { per-rating = 20 }
 ratings = [1, 4]
 effects = [{ modify = { stat = { augmented = "strength" }, by = { per-level = 1 } } }]
-conflicts = ["muscle-replacement"]
+conflicts = ["cyber/muscle-replacement"]
 cost = { per-rating = 31000 }
 avail = { per-rating = 5 }
 legality = "restricted"
 
 [[gear]]
-id = "muscle-toner"
+id = "bio/muscle-toner"
 category = "bioware"
 essence = { per-rating = 20 }
 ratings = [1, 4]
 effects = [{ modify = { stat = { augmented = "agility" }, by = { per-level = 1 } } }]
-conflicts = ["muscle-replacement"]
+conflicts = ["cyber/muscle-replacement"]
 cost = { per-rating = 32000 }
 avail = { per-rating = 5 }
 legality = "restricted"
 
 [[gear]]
-id = "orthoskin"
+id = "bio/orthoskin"
 category = "bioware"
 essence = { per-rating = 25 }
 ratings = [1, 4]
 replaces = ["dermal-armor"]
 effects = [{ modify = { stat = "armor", by = { per-level = 1 } } }]
-conflicts = ["dermal-plating"]
+conflicts = ["cyber/dermal-plating"]
 cost = { per-rating = 6000 }
 avail = { per-rating = 4 }
 legality = "restricted"
 
 [[gear]]
-id = "pathogenic-defense"
+id = "bio/pathogenic-defense"
 category = "bioware"
 essence = { per-rating = 10 }
 ratings = [1, 6]
@@ -2703,32 +2703,32 @@ cost = { per-rating = 4500 }
 avail = { per-rating = 2 }
 
 [[gear]]
-id = "platelet-factories"
+id = "bio/platelet-factories"
 category = "bioware"
 essence = 20
-features = ["less-physical-damage"]
+features = ["feature/less-physical-damage"]
 cost = 17000
 avail = 12
 
 [[gear]]
-id = "skin-pocket"
+id = "bio/skin-pocket"
 category = "bioware"
 essence = 10
 cost = 12000
 avail = 4
 
 [[gear]]
-id = "suprathyroid-gland"
+id = "bio/suprathyroid-gland"
 category = "bioware"
 essence = 70
 effects = [{ modify = { stat = { augmented = "body" }, by = 1 } }, { modify = { stat = { augmented = "agility" }, by = 1 } }, { modify = { stat = { augmented = "reaction" }, by = 1 } }, { modify = { stat = { augmented = "strength" }, by = 1 } }, { modify = { stat = "lifestyle-cost", by = 25 } }]
-conflicts = ["reaction-enhancers", "synaptic-booster", "wired-reflexes"]
+conflicts = ["bio/synaptic-booster", "cyber/reaction-enhancers", "cyber/wired-reflexes"]
 cost = 140000
 avail = 20
 legality = "restricted"
 
 [[gear]]
-id = "symbiotes"
+id = "bio/symbiotes"
 category = "bioware"
 essence = { per-rating = 20 }
 ratings = [1, 4]
@@ -2737,7 +2737,7 @@ cost = { per-rating = 3500 }
 avail = { per-rating = 5 }
 
 [[gear]]
-id = "synthacardium"
+id = "bio/synthacardium"
 category = "bioware"
 essence = { per-rating = 10 }
 ratings = [1, 3]
@@ -2746,7 +2746,7 @@ cost = { per-rating = 30000 }
 avail = { per-rating = 4 }
 
 [[gear]]
-id = "tailored-pheromones"
+id = "bio/tailored-pheromones"
 category = "bioware"
 essence = { per-rating = 20 }
 ratings = [1, 3]
@@ -2756,7 +2756,7 @@ avail = { per-rating = 4 }
 legality = "restricted"
 
 [[gear]]
-id = "toxin-extractor"
+id = "bio/toxin-extractor"
 category = "bioware"
 essence = { per-rating = 20 }
 ratings = [1, 6]
@@ -2765,7 +2765,7 @@ cost = { per-rating = 4800 }
 avail = { per-rating = 3 }
 
 [[gear]]
-id = "tracheal-filter"
+id = "bio/tracheal-filter"
 category = "bioware"
 essence = { per-rating = 10 }
 ratings = [1, 6]
@@ -2774,7 +2774,7 @@ cost = { per-rating = 4500 }
 avail = { per-rating = 3 }
 
 [[gear]]
-id = "cerebral-booster"
+id = "bio/cerebral-booster"
 category = "cultured-bioware"
 essence = { per-rating = 20 }
 ratings = [1, 3]
@@ -2783,7 +2783,7 @@ cost = { per-rating = 31500 }
 avail = { per-rating = 6 }
 
 [[gear]]
-id = "damage-compensators"
+id = "bio/damage-compensators"
 category = "cultured-bioware"
 essence = { per-rating = 10 }
 ratings = [1, 12]
@@ -2793,7 +2793,7 @@ avail = { per-rating = 3 }
 legality = "forbidden"
 
 [[gear]]
-id = "mnemonic-enhancer"
+id = "bio/mnemonic-enhancer"
 category = "cultured-bioware"
 essence = { per-rating = 10 }
 ratings = [1, 3]
@@ -2802,7 +2802,7 @@ cost = { per-rating = 9000 }
 avail = { per-rating = 5 }
 
 [[gear]]
-id = "pain-editor"
+id = "bio/pain-editor"
 category = "cultured-bioware"
 essence = 30
 on-demand = true
@@ -2812,36 +2812,36 @@ avail = 18
 legality = "forbidden"
 
 [[gear]]
-id = "reflex-recorder"
+id = "bio/reflex-recorder"
 category = "cultured-bioware"
 essence = 10
 choice = "physical-skill"
 effects = [{ dice = { pool = { skill = "chosen" }, by = 1 } }]
-conflicts = ["skillwires"]
+conflicts = ["cyber/skillwires"]
 cost = 14000
 avail = 10
 
 [[gear]]
-id = "sleep-regulator"
+id = "bio/sleep-regulator"
 category = "cultured-bioware"
 essence = 10
 cost = 12000
 avail = 6
 
 [[gear]]
-id = "synaptic-booster"
+id = "bio/synaptic-booster"
 category = "cultured-bioware"
 essence = { per-rating = 50 }
 ratings = [1, 3]
 sole-boost = true
 effects = [{ modify = { stat = { augmented = "reaction" }, by = { per-level = 1 } } }, { modify = { stat = "initiative-dice", by = { per-level = 1 } } }]
-conflicts = ["adrenaline-pump", "reaction-enhancers", "suprathyroid-gland", "wired-reflexes"]
+conflicts = ["bio/adrenaline-pump", "bio/suprathyroid-gland", "cyber/reaction-enhancers", "cyber/wired-reflexes"]
 cost = { per-rating = 95000 }
 avail = { per-rating = 6 }
 legality = "restricted"
 
 [[gear]]
-id = "alchemical-focus"
+id = "focus/alchemical"
 category = "foci"
 ratings = [1, 255]
 bonding = 3
@@ -2851,7 +2851,7 @@ avail = { per-rating = 3 }
 legality = "restricted"
 
 [[gear]]
-id = "disenchanting-focus"
+id = "focus/disenchanting"
 category = "foci"
 ratings = [1, 255]
 bonding = 3
@@ -2861,47 +2861,47 @@ avail = { per-rating = 3 }
 legality = "restricted"
 
 [[gear]]
-id = "centering-focus"
+id = "focus/centering"
 category = "foci"
 ratings = [1, 255]
 bonding = 3
-features = ["adds-to-centering"]
+features = ["feature/adds-to-centering"]
 cost = { per-rating = 9000 }
 avail = { per-rating = 3 }
 legality = "restricted"
 
 [[gear]]
-id = "flexible-signature-focus"
+id = "focus/flexible-signature"
 category = "foci"
 ratings = [1, 255]
 bonding = 3
-features = ["adds-to-flexible-signature"]
+features = ["feature/adds-to-flexible-signature"]
 cost = { per-rating = 9000 }
 avail = { per-rating = 3 }
 legality = "restricted"
 
 [[gear]]
-id = "masking-focus"
+id = "focus/masking"
 category = "foci"
 ratings = [1, 255]
 bonding = 3
-features = ["adds-to-masking"]
+features = ["feature/adds-to-masking"]
 cost = { per-rating = 9000 }
 avail = { per-rating = 3 }
 legality = "restricted"
 
 [[gear]]
-id = "spell-shaping-focus"
+id = "focus/spell-shaping"
 category = "foci"
 ratings = [1, 255]
 bonding = 3
-features = ["adds-to-spell-shaping"]
+features = ["feature/adds-to-spell-shaping"]
 cost = { per-rating = 9000 }
 avail = { per-rating = 3 }
 legality = "restricted"
 
 [[gear]]
-id = "power-focus"
+id = "focus/power"
 category = "foci"
 ratings = [1, 255]
 bonding = 6
@@ -2911,7 +2911,7 @@ avail = { per-rating = 4 }
 legality = "restricted"
 
 [[gear]]
-id = "qi-focus"
+id = "focus/qi"
 category = "foci"
 ratings = [1, 255]
 bonding = 2
@@ -2921,7 +2921,7 @@ avail = { per-rating = 3 }
 legality = "restricted"
 
 [[gear]]
-id = "counterspelling-focus"
+id = "focus/counterspelling"
 category = "foci"
 ratings = [1, 255]
 bonding = 2
@@ -2932,7 +2932,7 @@ avail = { per-rating = 3 }
 legality = "restricted"
 
 [[gear]]
-id = "ritual-spellcasting-focus"
+id = "focus/ritual-spellcasting"
 category = "foci"
 ratings = [1, 255]
 bonding = 2
@@ -2943,7 +2943,7 @@ avail = { per-rating = 3 }
 legality = "restricted"
 
 [[gear]]
-id = "spellcasting-focus"
+id = "focus/spellcasting"
 category = "foci"
 ratings = [1, 255]
 bonding = 2
@@ -2954,18 +2954,18 @@ avail = { per-rating = 3 }
 legality = "restricted"
 
 [[gear]]
-id = "sustaining-focus"
+id = "focus/sustaining"
 category = "foci"
 ratings = [1, 255]
 bonding = 2
 choice = "spell-category"
-features = ["no-sustaining-penalty"]
+features = ["feature/no-sustaining-penalty"]
 cost = { per-rating = 4000 }
 avail = { per-rating = 3 }
 legality = "restricted"
 
 [[gear]]
-id = "banishing-focus"
+id = "focus/banishing"
 category = "foci"
 ratings = [1, 255]
 bonding = 2
@@ -2976,7 +2976,7 @@ avail = { per-rating = 3 }
 legality = "restricted"
 
 [[gear]]
-id = "binding-focus"
+id = "focus/binding"
 category = "foci"
 ratings = [1, 255]
 bonding = 2
@@ -2987,7 +2987,7 @@ avail = { per-rating = 3 }
 legality = "restricted"
 
 [[gear]]
-id = "summoning-focus"
+id = "focus/summoning"
 category = "foci"
 ratings = [1, 255]
 bonding = 2
@@ -2998,19 +2998,19 @@ avail = { per-rating = 3 }
 legality = "restricted"
 
 [[gear]]
-id = "weapon-focus"
+id = "focus/weapon"
 category = "foci"
 ratings = [1, 255]
 bonding = 3
 fits = { kind = "weapon-focus" }
-features = ["focus-melee-dice"]
+features = ["feature/focus-melee-dice"]
 effects = [{ dice = { pool = { skill = "astral-combat" }, by = { per-level = 1 }, when = "with-the-weapon-focus" } }]
 cost = { per-rating = 7000 }
 avail = { per-rating = 4 }
 legality = "restricted"
 
 [[gear]]
-id = "enchanting-focus-formula"
+id = "magic/enchanting-focus-formula"
 category = "magical-goods"
 ratings = [1, 255]
 cost = { per-rating = 1250 }
@@ -3018,7 +3018,7 @@ avail = { per-rating = 3 }
 legality = "restricted"
 
 [[gear]]
-id = "metamagic-focus-formula"
+id = "magic/metamagic-focus-formula"
 category = "magical-goods"
 ratings = [1, 255]
 cost = { per-rating = 2250 }
@@ -3026,7 +3026,7 @@ avail = { per-rating = 3 }
 legality = "restricted"
 
 [[gear]]
-id = "power-focus-formula"
+id = "magic/power-focus-formula"
 category = "magical-goods"
 ratings = [1, 255]
 cost = { per-rating = 4500 }
@@ -3034,7 +3034,7 @@ avail = { per-rating = 4 }
 legality = "restricted"
 
 [[gear]]
-id = "qi-focus-formula"
+id = "magic/qi-focus-formula"
 category = "magical-goods"
 ratings = [1, 255]
 cost = { per-rating = 750 }
@@ -3042,7 +3042,7 @@ avail = { per-rating = 3 }
 legality = "restricted"
 
 [[gear]]
-id = "spell-focus-formula"
+id = "magic/spell-focus-formula"
 category = "magical-goods"
 ratings = [1, 255]
 cost = { per-rating = 1000 }
@@ -3050,7 +3050,7 @@ avail = { per-rating = 3 }
 legality = "restricted"
 
 [[gear]]
-id = "spirit-focus-formula"
+id = "magic/spirit-focus-formula"
 category = "magical-goods"
 ratings = [1, 255]
 cost = { per-rating = 1000 }
@@ -3058,7 +3058,7 @@ avail = { per-rating = 3 }
 legality = "restricted"
 
 [[gear]]
-id = "weapon-focus-formula"
+id = "magic/weapon-focus-formula"
 category = "magical-goods"
 ratings = [1, 255]
 cost = { per-rating = 1750 }
@@ -3066,7 +3066,7 @@ avail = { per-rating = 4 }
 legality = "restricted"
 
 [[gear]]
-id = "combat-spell-formula"
+id = "magic/combat-spell-formula"
 category = "magical-goods"
 choice = { spell = "combat" }
 cost = 2000
@@ -3074,7 +3074,7 @@ avail = 8
 legality = "restricted"
 
 [[gear]]
-id = "detection-spell-formula"
+id = "magic/detection-spell-formula"
 category = "magical-goods"
 choice = { spell = "detection" }
 cost = 500
@@ -3082,7 +3082,7 @@ avail = 4
 legality = "restricted"
 
 [[gear]]
-id = "health-spell-formula"
+id = "magic/health-spell-formula"
 category = "magical-goods"
 choice = { spell = "health" }
 cost = 500
@@ -3090,7 +3090,7 @@ avail = 4
 legality = "restricted"
 
 [[gear]]
-id = "illusion-spell-formula"
+id = "magic/illusion-spell-formula"
 category = "magical-goods"
 choice = { spell = "illusion" }
 cost = 1000
@@ -3098,7 +3098,7 @@ avail = 8
 legality = "restricted"
 
 [[gear]]
-id = "manipulation-spell-formula"
+id = "magic/manipulation-spell-formula"
 category = "magical-goods"
 choice = { spell = "manipulation" }
 cost = 1500
@@ -3106,19 +3106,19 @@ avail = 8
 legality = "restricted"
 
 [[gear]]
-id = "magical-lodge-materials"
+id = "magic/magical-lodge-materials"
 category = "magical-goods"
 ratings = [1, 255]
 cost = { per-rating = 500 }
 avail = { per-rating = 2 }
 
 [[gear]]
-id = "reagents"
+id = "magic/reagents"
 category = "magical-goods"
 cost = 20
 
 [[gear]]
-id = "combat-axe"
+id = "weapon/combat-axe"
 category = "blades"
 takes = ["weapon-focus"]
 weapons = [{ skill = "blades", specializations = ["axes"], accuracy = 4, damage = { value = 5, plus = "strength" }, ap = -4, reach = 2 }]
@@ -3128,7 +3128,7 @@ avail = 12
 legality = "restricted"
 
 [[gear]]
-id = "combat-knife"
+id = "weapon/combat-knife"
 category = "blades"
 takes = ["weapon-focus"]
 weapons = [{ skill = "blades", specializations = ["knives"], accuracy = 6, damage = { value = 2, plus = "strength" }, ap = -3 }]
@@ -3136,17 +3136,17 @@ cost = 300
 avail = 4
 
 [[gear]]
-id = "forearm-snap-blades"
+id = "weapon/forearm-snap-blades"
 category = "blades"
 takes = ["weapon-focus"]
 weapons = [{ skill = "blades", accuracy = 4, damage = { value = 2, plus = "strength" }, ap = -2 }]
-wifi-features = ["wifi-quick-draw"]
+wifi-features = ["wifi/quick-draw"]
 cost = 200
 avail = 7
 legality = "restricted"
 
 [[gear]]
-id = "katana"
+id = "weapon/katana"
 category = "blades"
 takes = ["weapon-focus"]
 weapons = [{ skill = "blades", specializations = ["swords"], accuracy = 7, damage = { value = 3, plus = "strength" }, ap = -3, reach = 1 }]
@@ -3156,14 +3156,14 @@ avail = 9
 legality = "restricted"
 
 [[gear]]
-id = "knife"
+id = "weapon/knife"
 category = "blades"
 takes = ["weapon-focus"]
 weapons = [{ skill = "blades", specializations = ["knives"], accuracy = 5, damage = { value = 1, plus = "strength" }, ap = -1 }]
 cost = 10
 
 [[gear]]
-id = "pole-arm"
+id = "weapon/pole-arm"
 category = "blades"
 takes = ["weapon-focus"]
 weapons = [{ skill = "blades", accuracy = 5, damage = { value = 3, plus = "strength" }, ap = -2, reach = 3 }]
@@ -3173,16 +3173,16 @@ avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "survival-knife"
+id = "weapon/survival-knife"
 category = "blades"
 takes = ["weapon-focus"]
 weapons = [{ skill = "blades", specializations = ["knives"], accuracy = 5, damage = { value = 2, plus = "strength" }, ap = -1 }]
-features = ["survival-tools"]
-wifi-features = ["wifi-local-maps"]
+features = ["feature/survival-tools"]
+wifi-features = ["wifi/local-maps"]
 cost = 100
 
 [[gear]]
-id = "sword"
+id = "weapon/sword"
 category = "blades"
 takes = ["weapon-focus"]
 weapons = [{ skill = "blades", specializations = ["swords"], accuracy = 6, damage = { value = 3, plus = "strength" }, ap = -2, reach = 1 }]
@@ -3191,23 +3191,23 @@ avail = 5
 legality = "restricted"
 
 [[gear]]
-id = "club"
+id = "weapon/club"
 category = "clubs"
 takes = ["weapon-focus"]
 weapons = [{ skill = "clubs", accuracy = 4, damage = { value = 3, plus = "strength" }, reach = 1 }]
 cost = 30
 
 [[gear]]
-id = "extendable-baton"
+id = "weapon/extendable-baton"
 category = "clubs"
 takes = ["weapon-focus"]
 weapons = [{ skill = "clubs", specializations = ["batons"], accuracy = 5, damage = { value = 2, plus = "strength" }, reach = 1 }]
-wifi-features = ["wifi-quick-draw"]
+wifi-features = ["wifi/quick-draw"]
 cost = 100
 avail = 4
 
 [[gear]]
-id = "sap"
+id = "weapon/sap"
 category = "clubs"
 takes = ["weapon-focus"]
 weapons = [{ skill = "clubs", specializations = ["saps"], accuracy = 5, damage = { value = 2, plus = "strength" } }]
@@ -3215,7 +3215,7 @@ cost = 30
 avail = 2
 
 [[gear]]
-id = "staff"
+id = "weapon/staff"
 category = "clubs"
 takes = ["weapon-focus"]
 weapons = [{ skill = "clubs", specializations = ["staves"], accuracy = 6, damage = { value = 3, plus = "strength" }, reach = 2 }]
@@ -3224,28 +3224,28 @@ cost = 100
 avail = 3
 
 [[gear]]
-id = "stun-baton"
+id = "weapon/stun-baton"
 category = "clubs"
 takes = ["weapon-focus"]
 weapons = [{ skill = "clubs", specializations = ["batons"], accuracy = 4, damage = { value = 9, stun = true, special = "electricity" }, ap = -5, reach = 1 }]
-features = ["ten-charges"]
-wifi-features = ["wifi-recharging"]
+features = ["feature/ten-charges"]
+wifi-features = ["wifi/recharging"]
 cost = 750
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "telescoping-staff"
+id = "weapon/telescoping-staff"
 category = "clubs"
 takes = ["weapon-focus"]
 weapons = [{ skill = "clubs", specializations = ["staves"], accuracy = 4, damage = { value = 2, plus = "strength" }, reach = 2 }]
 two-handed = "usually"
-wifi-features = ["wifi-quick-draw"]
+wifi-features = ["wifi/quick-draw"]
 cost = 350
 avail = 4
 
 [[gear]]
-id = "knucks"
+id = "weapon/knucks"
 category = "other-melee"
 takes = ["weapon-focus"]
 weapons = [{ skill = "unarmed-combat", accuracy = "physical", damage = { value = 1, plus = "strength" } }]
@@ -3254,503 +3254,503 @@ avail = 2
 legality = "restricted"
 
 [[gear]]
-id = "monofilament-whip"
+id = "weapon/monofilament-whip"
 category = "other-melee"
 takes = ["weapon-focus"]
 weapons = [{ skill = "exotic-melee-weapon", accuracy = 5, damage = { value = 12 }, ap = -8, reach = 2 }]
 wifi-accuracy = 2
-wifi-features = ["wifi-quick-draw", "wifi-safe-whip"]
+wifi-features = ["wifi/quick-draw", "wifi/safe-whip"]
 cost = 10000
 avail = 12
 legality = "forbidden"
 
 [[gear]]
-id = "shock-gloves"
+id = "weapon/shock-gloves"
 category = "other-melee"
 takes = ["weapon-focus"]
 weapons = [{ skill = "unarmed-combat", accuracy = "physical", damage = { value = 8, stun = true, special = "electricity" }, ap = -5 }]
-features = ["ten-charges"]
-wifi-features = ["wifi-recharging"]
+features = ["feature/ten-charges"]
+wifi-features = ["wifi/recharging"]
 cost = 550
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "bow"
+id = "weapon/bow"
 category = "bows"
 ratings = [1, 10]
-weapons = [{ skill = "archery", specializations = ["bow"], accuracy = 6, damage = { value = 2, plus = "rating" }, range = { to = [1, 10, 30, 60], times-strength = true }, fires = { items = ["arrow", "injection-arrow"] }, ap-per-ratings = 4 }]
+weapons = [{ skill = "archery", specializations = ["bow"], accuracy = 6, damage = { value = 2, plus = "rating" }, range = { to = [1, 10, 30, 60], times-strength = true }, fires = { items = ["weapon/arrow", "weapon/injection-arrow"] }, ap-per-ratings = 4 }]
 two-handed = "usually"
 cost = { per-rating = 100 }
 avail = { per-rating = 1 }
 
 [[gear]]
-id = "arrow"
+id = "weapon/arrow"
 category = "bows"
 ratings = [1, 10]
 cost = { per-rating = 2 }
 avail = { per-rating = 1 }
 
 [[gear]]
-id = "injection-arrow"
+id = "weapon/injection-arrow"
 category = "bows"
 ratings = [1, 10]
-features = ["rounds-dose"]
+features = ["feature/rounds-dose"]
 cost = { per-rating = 20 }
 avail = { base = 2, per-rating = 1 }
 legality = "restricted"
 
 [[gear]]
-id = "light-crossbow"
+id = "weapon/light-crossbow"
 category = "crossbows"
-weapons = [{ skill = "archery", specializations = ["crossbow"], accuracy = 7, damage = { value = 5 }, ap = -1, ammo = [{ rounds = 4, feed = "internal" }], range = { to = [6, 24, 60, 120] }, fires = { items = ["bolt", "injection-bolt"] } }]
+weapons = [{ skill = "archery", specializations = ["crossbow"], accuracy = 7, damage = { value = 5 }, ap = -1, ammo = [{ rounds = 4, feed = "internal" }], range = { to = [6, 24, 60, 120] }, fires = { items = ["weapon/bolt", "weapon/injection-bolt"] } }]
 two-handed = "usually"
 cost = 300
 avail = 2
 
 [[gear]]
-id = "medium-crossbow"
+id = "weapon/medium-crossbow"
 category = "crossbows"
-weapons = [{ skill = "archery", specializations = ["crossbow"], accuracy = 6, damage = { value = 7 }, ap = -2, ammo = [{ rounds = 4, feed = "internal" }], range = { to = [9, 36, 90, 150] }, fires = { items = ["bolt", "injection-bolt"] } }]
+weapons = [{ skill = "archery", specializations = ["crossbow"], accuracy = 6, damage = { value = 7 }, ap = -2, ammo = [{ rounds = 4, feed = "internal" }], range = { to = [9, 36, 90, 150] }, fires = { items = ["weapon/bolt", "weapon/injection-bolt"] } }]
 two-handed = "usually"
 cost = 500
 avail = 4
 legality = "restricted"
 
 [[gear]]
-id = "heavy-crossbow"
+id = "weapon/heavy-crossbow"
 category = "crossbows"
-weapons = [{ skill = "archery", specializations = ["crossbow"], accuracy = 5, damage = { value = 10 }, ap = -3, ammo = [{ rounds = 4, feed = "internal" }], range = { to = [15, 45, 120, 180] }, fires = { items = ["bolt", "injection-bolt"] } }]
+weapons = [{ skill = "archery", specializations = ["crossbow"], accuracy = 5, damage = { value = 10 }, ap = -3, ammo = [{ rounds = 4, feed = "internal" }], range = { to = [15, 45, 120, 180] }, fires = { items = ["weapon/bolt", "weapon/injection-bolt"] } }]
 two-handed = "usually"
 cost = 1000
 avail = 8
 legality = "restricted"
 
 [[gear]]
-id = "bolt"
+id = "weapon/bolt"
 category = "crossbows"
 cost = 5
 avail = 2
 
 [[gear]]
-id = "injection-bolt"
+id = "weapon/injection-bolt"
 category = "crossbows"
-features = ["rounds-dose"]
+features = ["feature/rounds-dose"]
 cost = 50
 avail = 8
 legality = "restricted"
 
 [[gear]]
-id = "shuriken"
+id = "weapon/shuriken"
 category = "throwing-weapons"
 weapons = [{ skill = "throwing-weapons", specializations = ["blades", "aerodynamic"], accuracy = "physical", damage = { value = 1, plus = "strength" }, ap = -1, range = { to = [1, 2, 5, 7], times-strength = true } }]
-wifi-features = ["wifi-throwing"]
+wifi-features = ["wifi/throwing"]
 cost = 25
 avail = 4
 legality = "restricted"
 
 [[gear]]
-id = "throwing-knife"
+id = "weapon/throwing-knife"
 category = "throwing-weapons"
 weapons = [{ skill = "throwing-weapons", specializations = ["blades", "aerodynamic"], accuracy = "physical", damage = { value = 1, plus = "strength" }, ap = -1, range = { to = [1, 2, 3, 5], times-strength = true } }]
-wifi-features = ["wifi-throwing"]
+wifi-features = ["wifi/throwing"]
 cost = 25
 avail = 4
 legality = "restricted"
 
 [[gear]]
-id = "defiance-ex-shocker"
+id = "weapon/defiance-ex-shocker"
 category = "tasers"
-weapons = [{ skill = "pistols", specializations = ["tasers"], accuracy = 4, damage = { value = 9, stun = true, special = "electricity" }, ap = -5, modes = ["single-shot"], ammo = [{ rounds = 4, feed = "internal" }], range = { to = [5, 10, 15, 20] }, fires = { items = ["taser-darts"] } }, { usage = "melee-contacts", skill = "clubs", specializations = ["batons"], accuracy = 3, damage = { value = 8, stun = true, special = "electricity" }, ap = -5 }]
+weapons = [{ skill = "pistols", specializations = ["tasers"], accuracy = 4, damage = { value = 9, stun = true, special = "electricity" }, ap = -5, modes = ["single-shot"], ammo = [{ rounds = 4, feed = "internal" }], range = { to = [5, 10, 15, 20] }, fires = { items = ["ammo/taser-darts"] } }, { usage = "feature/melee-contacts", skill = "clubs", specializations = ["batons"], accuracy = 3, damage = { value = 8, stun = true, special = "electricity" }, ap = -5 }]
 mounts = ["top"]
 takes = ["weapon-accessory", "smartgun"]
-wifi-features = ["wifi-firearm", "wifi-target-health"]
+wifi-features = ["wifi/firearm", "wifi/target-health"]
 cost = 250
 
 [[gear]]
-id = "yamaha-pulsar"
+id = "weapon/yamaha-pulsar"
 category = "tasers"
-weapons = [{ skill = "pistols", specializations = ["tasers"], accuracy = 5, damage = { value = 7, stun = true, special = "electricity" }, ap = -5, modes = ["semi-automatic"], ammo = [{ rounds = 4, feed = "internal" }], range = { to = [5, 10, 15, 20] }, fires = { items = ["taser-darts"] } }]
+weapons = [{ skill = "pistols", specializations = ["tasers"], accuracy = 5, damage = { value = 7, stun = true, special = "electricity" }, ap = -5, modes = ["semi-automatic"], ammo = [{ rounds = 4, feed = "internal" }], range = { to = [5, 10, 15, 20] }, fires = { items = ["ammo/taser-darts"] } }]
 mounts = ["top"]
 takes = ["weapon-accessory", "smartgun"]
-wifi-features = ["wifi-firearm", "wifi-target-health"]
+wifi-features = ["wifi/firearm", "wifi/target-health"]
 cost = 180
 
 [[gear]]
-id = "fichetti-tiffani-needler"
+id = "weapon/fichetti-tiffani-needler"
 category = "hold-outs"
 weapons = [{ skill = "pistols", specializations = ["holdouts"], accuracy = 5, damage = { value = 8, special = "flechette" }, ap = 5, modes = ["semi-automatic"], ammo = [{ rounds = 4, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "hold-outs" } }]
 takes = ["smartgun", "clip"]
-features = ["flechettes-only"]
-wifi-features = ["wifi-firearm", "wifi-color"]
+features = ["feature/flechettes-only"]
+wifi-features = ["wifi/firearm", "wifi/color"]
 cost = 1000
 avail = 5
 legality = "restricted"
 
 [[gear]]
-id = "streetline-special"
+id = "weapon/streetline-special"
 category = "hold-outs"
 weapons = [{ skill = "pistols", specializations = ["holdouts"], accuracy = 4, damage = { value = 6 }, modes = ["semi-automatic"], ammo = [{ rounds = 6, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "hold-outs" } }]
 takes = ["smartgun", "clip"]
-features = ["hard-to-detect"]
-wifi-features = ["wifi-firearm"]
+features = ["feature/hard-to-detect"]
+wifi-features = ["wifi/firearm"]
 cost = 120
 avail = 4
 legality = "restricted"
 
 [[gear]]
-id = "walther-palm-pistol"
+id = "weapon/walther-palm-pistol"
 category = "hold-outs"
 weapons = [{ skill = "pistols", specializations = ["holdouts"], accuracy = 4, damage = { value = 7 }, modes = ["single-shot", "burst-fire"], ammo = [{ rounds = 2, feed = "break-action" }], range = { to = [5, 15, 30, 50] }, fires = { class = "hold-outs" } }]
 takes = ["smartgun"]
-features = ["both-barrels"]
-wifi-features = ["wifi-firearm"]
+features = ["feature/both-barrels"]
+wifi-features = ["wifi/firearm"]
 cost = 180
 avail = 4
 legality = "restricted"
 
 [[gear]]
-id = "ares-light-fire-70"
+id = "weapon/ares-light-fire-70"
 category = "light-pistols"
 weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 7, damage = { value = 6 }, modes = ["semi-automatic"], ammo = [{ rounds = 16, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "light-pistols" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "silencer", "smartgun", "clip"]
-wifi-features = ["wifi-firearm"]
+wifi-features = ["wifi/firearm"]
 cost = 200
 avail = 3
 legality = "restricted"
 
 [[gear]]
-id = "ares-light-fire-75"
+id = "weapon/ares-light-fire-75"
 category = "light-pistols"
 weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 6, damage = { value = 6 }, modes = ["semi-automatic"], ammo = [{ rounds = 16, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "light-pistols" } }]
 mounts = ["top", "barrel"]
 capacity = 1
 takes = ["weapon-accessory", "clip", "vision"]
-includes = ["smartgun-system-internal", "light-fire-silencer"]
+includes = ["accessory/smartgun-system-internal", "accessory/light-fire-silencer"]
 aim = { accuracy = 2, smartgun = true }
-wifi-features = ["wifi-firearm", "wifi-smartgun"]
+wifi-features = ["wifi/firearm", "wifi/smartgun"]
 cost = 1250
 avail = 6
 legality = "forbidden"
 
 [[gear]]
-id = "beretta-201t"
+id = "weapon/beretta-201t"
 category = "light-pistols"
 weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 6, damage = { value = 6 }, modes = ["semi-automatic", "burst-fire"], recoil = [0, 1], ammo = [{ rounds = 21, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "light-pistols" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "silencer", "smartgun", "clip"]
-features = ["detachable-stock"]
-wifi-features = ["wifi-firearm"]
+features = ["feature/detachable-stock"]
+wifi-features = ["wifi/firearm"]
 cost = 210
 avail = 7
 legality = "restricted"
 
 [[gear]]
-id = "colt-america-l36"
+id = "weapon/colt-america-l36"
 category = "light-pistols"
 weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 7, damage = { value = 7 }, modes = ["semi-automatic"], ammo = [{ rounds = 11, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "light-pistols" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "silencer", "smartgun", "clip"]
-wifi-features = ["wifi-firearm"]
+wifi-features = ["wifi/firearm"]
 cost = 320
 avail = 4
 legality = "restricted"
 
 [[gear]]
-id = "fichetti-security-600"
+id = "weapon/fichetti-security-600"
 category = "light-pistols"
 weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 6, damage = { value = 7 }, modes = ["semi-automatic"], recoil = [0, 1], ammo = [{ rounds = 30, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "light-pistols" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "silencer", "smartgun", "clip"]
-includes = ["laser-sight"]
+includes = ["accessory/laser-sight"]
 aim = { accuracy = 1, wifi-dice = 1 }
-features = ["detachable-stock"]
-wifi-features = ["wifi-firearm", "wifi-laser"]
+features = ["feature/detachable-stock"]
+wifi-features = ["wifi/firearm", "wifi/laser"]
 cost = 350
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "taurus-omni-6"
+id = "weapon/taurus-omni-6"
 category = "light-pistols"
-weapons = [{ skill = "pistols", specializations = ["revolvers"], accuracy = 5, damage = { value = 6 }, modes = ["semi-automatic"], ammo = [{ rounds = 6, feed = "cylinder" }], range = { to = [5, 15, 30, 50] }, fires = { class = "light-pistols" } }, { usage = "heavy-pistol-ammo", skill = "pistols", specializations = ["revolvers"], accuracy = 5, damage = { value = 7 }, ap = -1, modes = ["single-shot"], ammo = [{ rounds = 6, feed = "cylinder" }], range = { to = [5, 15, 30, 50] }, fires = { class = "heavy-pistols" } }]
+weapons = [{ skill = "pistols", specializations = ["revolvers"], accuracy = 5, damage = { value = 6 }, modes = ["semi-automatic"], ammo = [{ rounds = 6, feed = "cylinder" }], range = { to = [5, 15, 30, 50] }, fires = { class = "light-pistols" } }, { usage = "feature/heavy-pistol-ammo", skill = "pistols", specializations = ["revolvers"], accuracy = 5, damage = { value = 7 }, ap = -1, modes = ["single-shot"], ammo = [{ rounds = 6, feed = "cylinder" }], range = { to = [5, 15, 30, 50] }, fires = { class = "heavy-pistols" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "smartgun", "speed-loader"]
-includes = ["laser-sight"]
+includes = ["accessory/laser-sight"]
 aim = { accuracy = 1, wifi-dice = 1 }
-wifi-features = ["wifi-firearm", "wifi-laser"]
+wifi-features = ["wifi/firearm", "wifi/laser"]
 cost = 300
 avail = 3
 legality = "restricted"
 
 [[gear]]
-id = "ares-predator-v"
+id = "weapon/ares-predator-v"
 category = "heavy-pistols"
 weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 5, damage = { value = 8 }, ap = -1, modes = ["semi-automatic"], ammo = [{ rounds = 15, feed = "clip" }], range = { to = [5, 20, 40, 60] }, fires = { class = "heavy-pistols" } }]
 mounts = ["top", "barrel"]
 capacity = 1
 takes = ["weapon-accessory", "silencer", "clip", "vision"]
-includes = ["smartgun-system-internal"]
+includes = ["accessory/smartgun-system-internal"]
 aim = { accuracy = 2, smartgun = true }
-wifi-features = ["wifi-firearm", "wifi-smartgun"]
+wifi-features = ["wifi/firearm", "wifi/smartgun"]
 cost = 725
 avail = 5
 legality = "restricted"
 
 [[gear]]
-id = "ares-viper-slivergun"
+id = "weapon/ares-viper-slivergun"
 category = "heavy-pistols"
 weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 4, damage = { value = 9, special = "flechette" }, ap = 4, modes = ["semi-automatic", "burst-fire"], ammo = [{ rounds = 30, feed = "clip" }], range = { to = [5, 20, 40, 60] }, fires = { class = "heavy-pistols" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "smartgun", "clip"]
-includes = ["silencer"]
-features = ["flechettes-only"]
-wifi-features = ["wifi-firearm"]
+includes = ["accessory/silencer"]
+features = ["feature/flechettes-only"]
+wifi-features = ["wifi/firearm"]
 cost = 380
 avail = 8
 legality = "forbidden"
 
 [[gear]]
-id = "browning-ultra-power"
+id = "weapon/browning-ultra-power"
 category = "heavy-pistols"
 weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 5, damage = { value = 8 }, ap = -1, modes = ["semi-automatic"], ammo = [{ rounds = 10, feed = "clip" }], range = { to = [5, 20, 40, 60] }, fires = { class = "heavy-pistols" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "silencer", "smartgun", "clip"]
-includes = ["laser-sight"]
+includes = ["accessory/laser-sight"]
 aim = { accuracy = 1, wifi-dice = 1 }
-wifi-features = ["wifi-firearm", "wifi-laser"]
+wifi-features = ["wifi/firearm", "wifi/laser"]
 cost = 640
 avail = 4
 legality = "restricted"
 
 [[gear]]
-id = "colt-government-2066"
+id = "weapon/colt-government-2066"
 category = "heavy-pistols"
 weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 6, damage = { value = 7 }, ap = -1, modes = ["semi-automatic"], ammo = [{ rounds = 14, feed = "clip" }], range = { to = [5, 20, 40, 60] }, fires = { class = "heavy-pistols" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "silencer", "smartgun", "clip"]
-wifi-features = ["wifi-firearm"]
+wifi-features = ["wifi/firearm"]
 cost = 425
 avail = 7
 legality = "restricted"
 
 [[gear]]
-id = "remington-roomsweeper"
+id = "weapon/remington-roomsweeper"
 category = "heavy-pistols"
 weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 4, damage = { value = 7 }, ap = -1, modes = ["semi-automatic"], ammo = [{ rounds = 8, feed = "internal" }], range = { to = [5, 20, 40, 60] }, fires = { class = "heavy-pistols" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "silencer", "smartgun"]
-wifi-features = ["wifi-firearm"]
+wifi-features = ["wifi/firearm"]
 cost = 250
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "ruger-super-warhawk"
+id = "weapon/ruger-super-warhawk"
 category = "heavy-pistols"
 weapons = [{ skill = "pistols", specializations = ["revolvers"], accuracy = 5, damage = { value = 9 }, ap = -2, modes = ["single-shot"], ammo = [{ rounds = 6, feed = "cylinder" }], range = { to = [5, 20, 40, 60] }, fires = { class = "heavy-pistols" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "smartgun", "speed-loader"]
-wifi-features = ["wifi-firearm"]
+wifi-features = ["wifi/firearm"]
 cost = 400
 avail = 4
 legality = "restricted"
 
 [[gear]]
-id = "ares-crusader-ii"
+id = "weapon/ares-crusader-ii"
 category = "machine-pistols"
 weapons = [{ skill = "automatics", specializations = ["machine-pistols"], accuracy = 5, damage = { value = 7 }, modes = ["semi-automatic", "burst-fire"], recoil = [2, 2], ammo = [{ rounds = 40, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "machine-pistols" } }]
 mounts = ["top", "barrel"]
 capacity = 1
 takes = ["weapon-accessory", "silencer", "clip", "vision"]
-includes = ["smartgun-system-internal", "gas-vent-system"]
+includes = ["accessory/smartgun-system-internal", "accessory/gas-vent-system"]
 aim = { accuracy = 2, smartgun = true }
-wifi-features = ["wifi-firearm", "wifi-smartgun"]
+wifi-features = ["wifi/firearm", "wifi/smartgun"]
 cost = 830
 avail = 9
 legality = "restricted"
 
 [[gear]]
-id = "ceska-black-scorpion"
+id = "weapon/ceska-black-scorpion"
 category = "machine-pistols"
 weapons = [{ skill = "automatics", specializations = ["machine-pistols"], accuracy = 5, damage = { value = 6 }, modes = ["semi-automatic", "burst-fire"], recoil = [0, 1], ammo = [{ rounds = 35, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "machine-pistols" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "silencer", "smartgun", "clip"]
-features = ["folding-stock"]
-wifi-features = ["wifi-firearm"]
+features = ["feature/folding-stock"]
+wifi-features = ["wifi/firearm"]
 cost = 270
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "steyr-tmp"
+id = "weapon/steyr-tmp"
 category = "machine-pistols"
 weapons = [{ skill = "automatics", specializations = ["machine-pistols"], accuracy = 4, damage = { value = 7 }, modes = ["semi-automatic", "burst-fire", "full-auto"], ammo = [{ rounds = 30, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "machine-pistols" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "silencer", "smartgun", "clip"]
-includes = ["laser-sight"]
+includes = ["accessory/laser-sight"]
 aim = { accuracy = 1, wifi-dice = 1 }
-wifi-features = ["wifi-firearm", "wifi-laser"]
+wifi-features = ["wifi/firearm", "wifi/laser"]
 cost = 350
 avail = 8
 legality = "restricted"
 
 [[gear]]
-id = "colt-cobra-tz-120"
+id = "weapon/colt-cobra-tz-120"
 category = "submachine-guns"
 weapons = [{ skill = "automatics", specializations = ["submachine-guns"], accuracy = 4, damage = { value = 7 }, modes = ["semi-automatic", "burst-fire", "full-auto"], recoil = [2, 3], ammo = [{ rounds = 32, feed = "clip" }], range = { to = [10, 40, 80, 150] }, fires = { class = "submachine-guns" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "silencer", "smartgun", "clip"]
-includes = ["laser-sight", "gas-vent-system"]
+includes = ["accessory/laser-sight", "accessory/gas-vent-system"]
 aim = { accuracy = 1, wifi-dice = 1 }
-features = ["folding-stock"]
-wifi-features = ["wifi-firearm", "wifi-laser"]
+features = ["feature/folding-stock"]
+wifi-features = ["wifi/firearm", "wifi/laser"]
 cost = 660
 avail = 5
 legality = "restricted"
 
 [[gear]]
-id = "fn-p93-praetor"
+id = "weapon/fn-p93-praetor"
 category = "submachine-guns"
 weapons = [{ skill = "automatics", specializations = ["submachine-guns"], accuracy = 6, damage = { value = 8 }, modes = ["semi-automatic", "burst-fire", "full-auto"], recoil = [1, 2], ammo = [{ rounds = 50, feed = "clip" }], range = { to = [10, 40, 80, 150] }, fires = { class = "submachine-guns" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "silencer", "smartgun", "clip"]
-features = ["fixed-stock", "flashlight"]
-wifi-features = ["wifi-firearm"]
+features = ["feature/fixed-stock", "feature/flashlight"]
+wifi-features = ["wifi/firearm"]
 cost = 900
 avail = 11
 legality = "forbidden"
 
 [[gear]]
-id = "hk-227"
+id = "weapon/hk-227"
 category = "submachine-guns"
 weapons = [{ skill = "automatics", specializations = ["submachine-guns"], accuracy = 5, damage = { value = 7 }, modes = ["semi-automatic", "burst-fire", "full-auto"], recoil = [0, 1], ammo = [{ rounds = 28, feed = "clip" }], range = { to = [10, 40, 80, 150] }, fires = { class = "submachine-guns" } }]
 mounts = ["top", "barrel"]
 capacity = 1
 takes = ["weapon-accessory", "clip", "vision"]
-includes = ["smartgun-system-internal", "silencer"]
+includes = ["accessory/smartgun-system-internal", "accessory/silencer"]
 aim = { accuracy = 2, smartgun = true }
-features = ["retractable-stock"]
-wifi-features = ["wifi-firearm", "wifi-smartgun"]
+features = ["feature/retractable-stock"]
+wifi-features = ["wifi/firearm", "wifi/smartgun"]
 cost = 730
 avail = 8
 legality = "restricted"
 
 [[gear]]
-id = "ingram-smartgun-x"
+id = "weapon/ingram-smartgun-x"
 category = "submachine-guns"
 weapons = [{ skill = "automatics", specializations = ["submachine-guns"], accuracy = 4, damage = { value = 8 }, modes = ["burst-fire", "full-auto"], recoil = [2, 3], ammo = [{ rounds = 32, feed = "clip" }], range = { to = [10, 40, 80, 150] }, fires = { class = "submachine-guns" } }]
 mounts = ["top", "barrel"]
 capacity = 1
 takes = ["weapon-accessory", "clip", "vision"]
-includes = ["smartgun-system-internal", "gas-vent-system", "silencer"]
+includes = ["accessory/smartgun-system-internal", "accessory/gas-vent-system", "accessory/silencer"]
 aim = { accuracy = 2, smartgun = true }
-features = ["retractable-stock"]
-wifi-features = ["wifi-firearm", "wifi-smartgun"]
+features = ["feature/retractable-stock"]
+wifi-features = ["wifi/firearm", "wifi/smartgun"]
 cost = 800
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "sck-model-100"
+id = "weapon/sck-model-100"
 category = "submachine-guns"
 weapons = [{ skill = "automatics", specializations = ["submachine-guns"], accuracy = 5, damage = { value = 8 }, modes = ["semi-automatic", "burst-fire"], recoil = [0, 1], ammo = [{ rounds = 30, feed = "clip" }], range = { to = [10, 40, 80, 150] }, fires = { class = "submachine-guns" } }]
 mounts = ["top", "barrel"]
 capacity = 1
 takes = ["weapon-accessory", "silencer", "clip", "vision"]
-includes = ["smartgun-system-internal"]
+includes = ["accessory/smartgun-system-internal"]
 aim = { accuracy = 2, smartgun = true }
-features = ["folding-stock"]
-wifi-features = ["wifi-firearm", "wifi-smartgun"]
+features = ["feature/folding-stock"]
+wifi-features = ["wifi/firearm", "wifi/smartgun"]
 cost = 875
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "uzi-iv"
+id = "weapon/uzi-iv"
 category = "submachine-guns"
 weapons = [{ skill = "automatics", specializations = ["submachine-guns"], accuracy = 4, damage = { value = 7 }, modes = ["burst-fire"], recoil = [0, 1], ammo = [{ rounds = 24, feed = "clip" }], range = { to = [10, 40, 80, 150] }, fires = { class = "submachine-guns" } }]
 mounts = ["top", "barrel"]
 takes = ["weapon-accessory", "silencer", "smartgun", "clip"]
-includes = ["laser-sight"]
+includes = ["accessory/laser-sight"]
 aim = { accuracy = 1, wifi-dice = 1 }
-features = ["folding-stock"]
-wifi-features = ["wifi-firearm", "wifi-laser"]
+features = ["feature/folding-stock"]
+wifi-features = ["wifi/firearm", "wifi/laser"]
 cost = 450
 avail = 4
 legality = "restricted"
 
 [[gear]]
-id = "ak-97"
+id = "weapon/ak-97"
 category = "assault-rifles"
 weapons = [{ skill = "automatics", specializations = ["assault-rifles"], accuracy = 5, damage = { value = 10 }, ap = -2, modes = ["semi-automatic", "burst-fire", "full-auto"], ammo = [{ rounds = 38, feed = "clip" }], range = { to = [25, 150, 350, 550] }, fires = { class = "assault-rifles" } }]
 two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 takes = ["weapon-accessory", "silencer", "gyro-mount", "shock-pad", "smartgun", "clip"]
-wifi-features = ["wifi-firearm"]
+wifi-features = ["wifi/firearm"]
 cost = 950
 avail = 4
 legality = "restricted"
 
 [[gear]]
-id = "ares-alpha"
+id = "weapon/ares-alpha"
 category = "assault-rifles"
-weapons = [{ skill = "automatics", specializations = ["assault-rifles"], accuracy = 5, damage = { value = 11 }, ap = -2, modes = ["semi-automatic", "burst-fire", "full-auto"], recoil = [2, 2], ammo = [{ rounds = 42, feed = "clip" }], range = { to = [25, 150, 350, 550] }, fires = { class = "assault-rifles" } }, { usage = "grenade-launcher", skill = "heavy-weapons", specializations = ["grenade-launchers"], accuracy = 4, modes = ["single-shot"], ammo = [{ rounds = 6, feed = "clip" }], range = { from = 5, to = [50, 100, 150, 500] }, fires = { items = ["flash-bang", "fragmentation-grenade", "high-explosive-grenade", "gas-grenade", "smoke-grenade", "thermal-smoke-grenade"] } }]
+weapons = [{ skill = "automatics", specializations = ["assault-rifles"], accuracy = 5, damage = { value = 11 }, ap = -2, modes = ["semi-automatic", "burst-fire", "full-auto"], recoil = [2, 2], ammo = [{ rounds = 42, feed = "clip" }], range = { to = [25, 150, 350, 550] }, fires = { class = "assault-rifles" } }, { usage = "feature/grenade-launcher", skill = "heavy-weapons", specializations = ["grenade-launchers"], accuracy = 4, modes = ["single-shot"], ammo = [{ rounds = 6, feed = "clip" }], range = { from = 5, to = [50, 100, 150, 500] }, fires = { items = ["explosive/flash-bang", "explosive/fragmentation-grenade", "explosive/high-explosive-grenade", "explosive/gas-grenade", "explosive/smoke-grenade", "explosive/thermal-smoke-grenade"] } }]
 two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 capacity = 1
 takes = ["weapon-accessory", "silencer", "gyro-mount", "shock-pad", "airburst-link", "clip", "vision"]
-includes = ["smartgun-system-internal"]
+includes = ["accessory/smartgun-system-internal"]
 aim = { accuracy = 2, smartgun = true }
-wifi-features = ["wifi-firearm", "wifi-smartgun"]
+wifi-features = ["wifi/firearm", "wifi/smartgun"]
 cost = 2650
 avail = 11
 legality = "forbidden"
 
 [[gear]]
-id = "colt-m23"
+id = "weapon/colt-m23"
 category = "assault-rifles"
 weapons = [{ skill = "automatics", specializations = ["assault-rifles"], accuracy = 4, damage = { value = 9 }, ap = -2, modes = ["semi-automatic", "burst-fire", "full-auto"], ammo = [{ rounds = 40, feed = "clip" }], range = { to = [25, 150, 350, 550] }, fires = { class = "assault-rifles" } }]
 two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 takes = ["weapon-accessory", "silencer", "gyro-mount", "shock-pad", "smartgun", "clip"]
-wifi-features = ["wifi-firearm"]
+wifi-features = ["wifi/firearm"]
 cost = 550
 avail = 4
 legality = "restricted"
 
 [[gear]]
-id = "fn-har"
+id = "weapon/fn-har"
 category = "assault-rifles"
 weapons = [{ skill = "automatics", specializations = ["assault-rifles"], accuracy = 5, damage = { value = 10 }, ap = -2, modes = ["semi-automatic", "burst-fire", "full-auto"], recoil = [2, 2], ammo = [{ rounds = 35, feed = "clip" }], range = { to = [25, 150, 350, 550] }, fires = { class = "assault-rifles" } }]
 two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 takes = ["weapon-accessory", "silencer", "gyro-mount", "shock-pad", "smartgun", "clip"]
-includes = ["laser-sight", "gas-vent-system"]
+includes = ["accessory/laser-sight", "accessory/gas-vent-system"]
 aim = { accuracy = 1, wifi-dice = 1 }
-wifi-features = ["wifi-firearm", "wifi-laser"]
+wifi-features = ["wifi/firearm", "wifi/laser"]
 cost = 1500
 avail = 8
 legality = "restricted"
 
 [[gear]]
-id = "yamaha-raiden"
+id = "weapon/yamaha-raiden"
 category = "assault-rifles"
 weapons = [{ skill = "automatics", specializations = ["assault-rifles"], accuracy = 6, damage = { value = 11 }, ap = -2, modes = ["burst-fire", "full-auto"], recoil = [1, 1], ammo = [{ rounds = 60, feed = "clip" }], range = { to = [25, 150, 350, 550] }, fires = { class = "assault-rifles" } }]
 two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 capacity = 1
 takes = ["weapon-accessory", "gyro-mount", "shock-pad", "clip", "vision"]
-includes = ["smartgun-system-internal", "silencer"]
+includes = ["accessory/smartgun-system-internal", "accessory/silencer"]
 aim = { accuracy = 2, smartgun = true }
-wifi-features = ["wifi-firearm", "wifi-smartgun"]
+wifi-features = ["wifi/firearm", "wifi/smartgun"]
 cost = 2600
 avail = 14
 legality = "forbidden"
 
 [[gear]]
-id = "ares-desert-strike"
+id = "weapon/ares-desert-strike"
 category = "sniper-rifles"
 weapons = [{ skill = "longarms", specializations = ["sniper-rifles"], accuracy = 7, damage = { value = 13 }, ap = -4, modes = ["semi-automatic"], recoil = [0, 1], ammo = [{ rounds = 14, feed = "clip" }], range = { to = [50, 350, 800, 1500] }, fires = { class = "sniper-rifles" } }]
 two-handed = "usually"
@@ -3758,15 +3758,15 @@ mounts = ["top", "barrel", "under"]
 capacity = 3
 sensor-max = 2
 takes = ["weapon-accessory", "silencer", "shock-pad", "smartgun", "clip", "vision", "sensor"]
-includes = ["imaging-scope", "shock-pad", "vision-magnification"]
-features = ["fixed-stock"]
-wifi-features = ["wifi-firearm"]
+includes = ["vision/imaging-scope", "accessory/shock-pad", "vision/magnification"]
+features = ["feature/fixed-stock"]
+wifi-features = ["wifi/firearm"]
 cost = 17500
 avail = 10
 legality = "forbidden"
 
 [[gear]]
-id = "cavalier-arms-crockett-ebr"
+id = "weapon/cavalier-arms-crockett-ebr"
 category = "sniper-rifles"
 weapons = [{ skill = "longarms", specializations = ["sniper-rifles"], accuracy = 6, damage = { value = 12 }, ap = -3, modes = ["semi-automatic", "burst-fire"], recoil = [0, 1], ammo = [{ rounds = 20, feed = "clip" }], range = { to = [50, 350, 800, 1500] }, fires = { class = "sniper-rifles" } }]
 two-handed = "usually"
@@ -3774,15 +3774,15 @@ mounts = ["top", "barrel", "under"]
 capacity = 3
 sensor-max = 2
 takes = ["weapon-accessory", "silencer", "shock-pad", "smartgun", "clip", "vision", "sensor"]
-includes = ["imaging-scope", "shock-pad", "vision-magnification"]
-features = ["fixed-stock"]
-wifi-features = ["wifi-firearm"]
+includes = ["vision/imaging-scope", "accessory/shock-pad", "vision/magnification"]
+features = ["feature/fixed-stock"]
+wifi-features = ["wifi/firearm"]
 cost = 10300
 avail = 12
 legality = "forbidden"
 
 [[gear]]
-id = "ranger-arms-sm-5"
+id = "weapon/ranger-arms-sm-5"
 category = "sniper-rifles"
 weapons = [{ skill = "longarms", specializations = ["sniper-rifles"], accuracy = 8, damage = { value = 14 }, ap = -5, modes = ["semi-automatic"], recoil = [0, 1], ammo = [{ rounds = 15, feed = "clip" }], range = { to = [50, 350, 800, 1500] }, fires = { class = "sniper-rifles" } }]
 two-handed = "usually"
@@ -3790,15 +3790,15 @@ mounts = ["top", "barrel", "under"]
 capacity = 3
 sensor-max = 2
 takes = ["weapon-accessory", "shock-pad", "smartgun", "clip", "vision", "sensor"]
-includes = ["imaging-scope", "shock-pad", "silencer", "vision-magnification"]
-features = ["fixed-stock", "sensitive-rifle"]
-wifi-features = ["wifi-firearm"]
+includes = ["vision/imaging-scope", "accessory/shock-pad", "accessory/silencer", "vision/magnification"]
+features = ["feature/fixed-stock", "feature/sensitive-rifle"]
+wifi-features = ["wifi/firearm"]
 cost = 28000
 avail = 16
 legality = "forbidden"
 
 [[gear]]
-id = "remington-950"
+id = "weapon/remington-950"
 category = "sniper-rifles"
 weapons = [{ skill = "longarms", specializations = ["sniper-rifles"], accuracy = 7, damage = { value = 12 }, ap = -4, modes = ["single-shot"], ammo = [{ rounds = 5, feed = "internal" }], range = { to = [50, 350, 800, 1500] }, fires = { class = "sniper-rifles" } }]
 two-handed = "usually"
@@ -3806,14 +3806,14 @@ mounts = ["top", "barrel"]
 capacity = 3
 sensor-max = 2
 takes = ["weapon-accessory", "silencer", "shock-pad", "smartgun", "vision", "sensor"]
-includes = ["imaging-scope", "vision-magnification"]
-wifi-features = ["wifi-firearm"]
+includes = ["vision/imaging-scope", "vision/magnification"]
+wifi-features = ["wifi/firearm"]
 cost = 2100
 avail = 4
 legality = "restricted"
 
 [[gear]]
-id = "ruger-101"
+id = "weapon/ruger-101"
 category = "sniper-rifles"
 weapons = [{ skill = "longarms", specializations = ["sniper-rifles"], accuracy = 6, damage = { value = 11 }, ap = -3, modes = ["semi-automatic"], recoil = [0, 1], ammo = [{ rounds = 8, feed = "internal" }], range = { to = [50, 350, 800, 1500] }, fires = { class = "sniper-rifles" } }]
 two-handed = "usually"
@@ -3821,261 +3821,261 @@ mounts = ["top", "barrel", "under"]
 capacity = 3
 sensor-max = 2
 takes = ["weapon-accessory", "silencer", "shock-pad", "smartgun", "vision", "sensor"]
-includes = ["imaging-scope", "shock-pad", "vision-magnification"]
-features = ["fixed-stock"]
-wifi-features = ["wifi-firearm"]
+includes = ["vision/imaging-scope", "accessory/shock-pad", "vision/magnification"]
+features = ["feature/fixed-stock"]
+wifi-features = ["wifi/firearm"]
 cost = 1300
 avail = 4
 legality = "restricted"
 
 [[gear]]
-id = "defiance-t-250"
+id = "weapon/defiance-t-250"
 category = "shotguns"
-weapons = [{ skill = "longarms", specializations = ["shotguns"], accuracy = 4, damage = { value = 10 }, ap = -1, modes = ["single-shot", "semi-automatic"], ammo = [{ rounds = 5, feed = "internal" }], range = { to = [10, 40, 80, 150] }, flechette-range = { to = [15, 30, 45, 60] }, fires = { class = "shotguns" } }, { usage = "short-barreled", skill = "longarms", specializations = ["shotguns"], accuracy = 4, damage = { value = 9 }, ap = -1, modes = ["single-shot", "semi-automatic"], ammo = [{ rounds = 5, feed = "internal" }], range = { to = [5, 20, 40, 60] }, fires = { class = "shotguns" } }]
+weapons = [{ skill = "longarms", specializations = ["shotguns"], accuracy = 4, damage = { value = 10 }, ap = -1, modes = ["single-shot", "semi-automatic"], ammo = [{ rounds = 5, feed = "internal" }], range = { to = [10, 40, 80, 150] }, flechette-range = { to = [15, 30, 45, 60] }, fires = { class = "shotguns" } }, { usage = "feature/short-barreled", skill = "longarms", specializations = ["shotguns"], accuracy = 4, damage = { value = 9 }, ap = -1, modes = ["single-shot", "semi-automatic"], ammo = [{ rounds = 5, feed = "internal" }], range = { to = [5, 20, 40, 60] }, fires = { class = "shotguns" } }]
 two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 takes = ["weapon-accessory", "shock-pad", "smartgun"]
-wifi-features = ["wifi-firearm"]
+wifi-features = ["wifi/firearm"]
 cost = 450
 avail = 4
 legality = "restricted"
 
 [[gear]]
-id = "enfield-as-7"
+id = "weapon/enfield-as-7"
 category = "shotguns"
 weapons = [{ skill = "longarms", specializations = ["shotguns"], accuracy = 4, damage = { value = 13 }, ap = -1, modes = ["semi-automatic", "burst-fire"], ammo = [{ rounds = 10, feed = "clip" }, { rounds = 24, feed = "drum" }], range = { to = [10, 40, 80, 150] }, flechette-range = { to = [15, 30, 45, 60] }, fires = { class = "shotguns" } }]
 two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 takes = ["weapon-accessory", "shock-pad", "smartgun", "clip"]
-includes = ["laser-sight"]
+includes = ["accessory/laser-sight"]
 aim = { accuracy = 1, wifi-dice = 1 }
-wifi-features = ["wifi-firearm", "wifi-laser"]
+wifi-features = ["wifi/firearm", "wifi/laser"]
 cost = 1100
 avail = 12
 legality = "forbidden"
 
 [[gear]]
-id = "pjss-model-55"
+id = "weapon/pjss-model-55"
 category = "shotguns"
 weapons = [{ skill = "longarms", specializations = ["shotguns"], accuracy = 6, damage = { value = 11 }, ap = -1, modes = ["single-shot"], recoil = [0, 1], ammo = [{ rounds = 2, feed = "break-action" }], range = { to = [10, 40, 80, 150] }, flechette-range = { to = [15, 30, 45, 60] }, fires = { class = "shotguns" } }]
 two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 takes = ["weapon-accessory", "shock-pad", "smartgun"]
-includes = ["shock-pad"]
-features = ["fixed-stock", "both-barrels"]
-wifi-features = ["wifi-firearm"]
+includes = ["accessory/shock-pad"]
+features = ["feature/fixed-stock", "feature/both-barrels"]
+wifi-features = ["wifi/firearm"]
 cost = 1000
 avail = 9
 legality = "restricted"
 
 [[gear]]
-id = "ares-s-iii-super-squirt"
+id = "weapon/ares-s-iii-super-squirt"
 category = "special-weapons"
-weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 3, modes = ["semi-automatic"], ammo = [{ rounds = 20, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { items = ["dmso-gel-packs"] } }]
+weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 3, modes = ["semi-automatic"], ammo = [{ rounds = 20, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { items = ["ammo/dmso-gel-packs"] } }]
 mounts = ["top", "under"]
 takes = ["weapon-accessory", "smartgun", "clip"]
-wifi-features = ["wifi-firearm"]
+wifi-features = ["wifi/firearm"]
 cost = 950
 avail = 7
 legality = "restricted"
 
 [[gear]]
-id = "fichetti-pain-inducer"
+id = "weapon/fichetti-pain-inducer"
 category = "special-weapons"
 weapons = [{ skill = "exotic-ranged-weapon", accuracy = 3, modes = ["single-shot"], range = { to = [10, 40, 80, 150] } }]
 mounts = ["top", "under"]
 takes = ["weapon-accessory", "smartgun"]
-features = ["ten-charges", "pain-beam"]
-wifi-features = ["wifi-recharging", "wifi-firearm"]
+features = ["feature/ten-charges", "feature/pain-beam"]
+wifi-features = ["wifi/recharging", "wifi/firearm"]
 cost = 5000
 avail = 11
 legality = "restricted"
 
 [[gear]]
-id = "parashield-dart-pistol"
+id = "weapon/parashield-dart-pistol"
 category = "special-weapons"
-weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 5, modes = ["semi-automatic"], ammo = [{ rounds = 5, feed = "clip" }], range = { to = [5, 20, 40, 60] }, fires = { items = ["injection-darts"] } }]
+weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 5, modes = ["semi-automatic"], ammo = [{ rounds = 5, feed = "clip" }], range = { to = [5, 20, 40, 60] }, fires = { items = ["ammo/injection-darts"] } }]
 mounts = ["top"]
 takes = ["weapon-accessory", "smartgun", "clip"]
-wifi-features = ["wifi-firearm", "wifi-dart-report"]
+wifi-features = ["wifi/firearm", "wifi/dart-report"]
 cost = 600
 avail = 4
 legality = "restricted"
 
 [[gear]]
-id = "parashield-dart-rifle"
+id = "weapon/parashield-dart-rifle"
 category = "special-weapons"
-weapons = [{ skill = "longarms", accuracy = 6, modes = ["semi-automatic"], ammo = [{ rounds = 6, feed = "internal" }], range = { to = [25, 150, 350, 550] }, fires = { items = ["injection-darts"] } }]
+weapons = [{ skill = "longarms", accuracy = 6, modes = ["semi-automatic"], ammo = [{ rounds = 6, feed = "internal" }], range = { to = [25, 150, 350, 550] }, fires = { items = ["ammo/injection-darts"] } }]
 two-handed = "usually"
 mounts = ["top", "under"]
 capacity = 3
 sensor-max = 2
 takes = ["weapon-accessory", "smartgun", "vision", "sensor"]
-includes = ["imaging-scope", "vision-magnification"]
-wifi-features = ["wifi-firearm", "wifi-dart-report"]
+includes = ["vision/imaging-scope", "vision/magnification"]
+wifi-features = ["wifi/firearm", "wifi/dart-report"]
 cost = 1200
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "ingram-valiant"
+id = "weapon/ingram-valiant"
 category = "machine-guns"
 weapons = [{ skill = "heavy-weapons", specializations = ["machine-guns"], accuracy = 5, damage = { value = 9 }, ap = -2, modes = ["burst-fire", "full-auto"], recoil = [2, 3], ammo = [{ rounds = 50, feed = "clip" }, { rounds = 100, feed = "belt" }], range = { to = [25, 200, 400, 800] }, fires = { class = "machine-guns" } }]
 two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 takes = ["weapon-accessory", "silencer", "gyro-mount", "shock-pad", "smartgun", "clip"]
-includes = ["laser-sight", "gas-vent-system", "shock-pad"]
+includes = ["accessory/laser-sight", "accessory/gas-vent-system", "accessory/shock-pad"]
 aim = { accuracy = 1, wifi-dice = 1 }
-features = ["fixed-stock", "double-recoil"]
-wifi-features = ["wifi-firearm", "wifi-laser"]
+features = ["feature/fixed-stock", "feature/double-recoil"]
+wifi-features = ["wifi/firearm", "wifi/laser"]
 cost = 5800
 avail = 12
 legality = "forbidden"
 
 [[gear]]
-id = "stoner-ares-m202"
+id = "weapon/stoner-ares-m202"
 category = "machine-guns"
 weapons = [{ skill = "heavy-weapons", specializations = ["machine-guns"], accuracy = 5, damage = { value = 10 }, ap = -3, modes = ["full-auto"], ammo = [{ rounds = 50, feed = "clip" }, { rounds = 100, feed = "belt" }], range = { to = [40, 250, 750, 1200] }, fires = { class = "machine-guns" } }]
 two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 takes = ["weapon-accessory", "silencer", "gyro-mount", "shock-pad", "smartgun", "clip"]
-features = ["double-recoil"]
-wifi-features = ["wifi-firearm"]
+features = ["feature/double-recoil"]
+wifi-features = ["wifi/firearm"]
 cost = 7000
 avail = 12
 legality = "forbidden"
 
 [[gear]]
-id = "rpk-hmg"
+id = "weapon/rpk-hmg"
 category = "machine-guns"
 weapons = [{ skill = "heavy-weapons", specializations = ["machine-guns"], accuracy = 5, damage = { value = 12 }, ap = -4, modes = ["full-auto"], recoil = [0, 6], ammo = [{ rounds = 50, feed = "clip" }, { rounds = 100, feed = "belt" }], range = { to = [40, 250, 750, 1200] }, fires = { class = "machine-guns" } }]
 two-handed = "usually"
 mounts = ["top", "barrel", "under"]
 takes = ["weapon-accessory", "silencer", "gyro-mount", "shock-pad", "smartgun", "clip"]
-includes = ["tripod"]
-features = ["double-recoil"]
-wifi-features = ["wifi-firearm"]
+includes = ["accessory/tripod"]
+features = ["feature/double-recoil"]
+wifi-features = ["wifi/firearm"]
 cost = 16300
 avail = 16
 legality = "forbidden"
 
 [[gear]]
-id = "ares-antioch-2"
+id = "weapon/ares-antioch-2"
 category = "cannons-and-launchers"
-weapons = [{ skill = "heavy-weapons", specializations = ["grenade-launchers"], accuracy = 4, modes = ["single-shot"], ammo = [{ rounds = 8, feed = "internal" }], range = { from = 5, to = [50, 100, 150, 500] }, fires = { items = ["flash-bang", "fragmentation-grenade", "high-explosive-grenade", "gas-grenade", "smoke-grenade", "thermal-smoke-grenade"] } }]
+weapons = [{ skill = "heavy-weapons", specializations = ["grenade-launchers"], accuracy = 4, modes = ["single-shot"], ammo = [{ rounds = 8, feed = "internal" }], range = { from = 5, to = [50, 100, 150, 500] }, fires = { items = ["explosive/flash-bang", "explosive/fragmentation-grenade", "explosive/high-explosive-grenade", "explosive/gas-grenade", "explosive/smoke-grenade", "explosive/thermal-smoke-grenade"] } }]
 two-handed = "usually"
 mounts = ["top", "under"]
 capacity = 1
 takes = ["weapon-accessory", "gyro-mount", "shock-pad", "airburst-link", "vision"]
-includes = ["smartgun-system-internal"]
+includes = ["accessory/smartgun-system-internal"]
 aim = { accuracy = 2, smartgun = true }
-features = ["double-recoil"]
-wifi-features = ["wifi-firearm", "wifi-detonation", "wifi-smartgun"]
+features = ["feature/double-recoil"]
+wifi-features = ["wifi/firearm", "wifi/detonation", "wifi/smartgun"]
 cost = 3200
 avail = 8
 legality = "forbidden"
 
 [[gear]]
-id = "armtech-mgl-12"
+id = "weapon/armtech-mgl-12"
 category = "cannons-and-launchers"
-weapons = [{ skill = "heavy-weapons", specializations = ["grenade-launchers"], accuracy = 4, modes = ["semi-automatic"], ammo = [{ rounds = 12, feed = "clip" }], range = { from = 5, to = [50, 100, 150, 500] }, fires = { items = ["flash-bang", "fragmentation-grenade", "high-explosive-grenade", "gas-grenade", "smoke-grenade", "thermal-smoke-grenade"] } }]
+weapons = [{ skill = "heavy-weapons", specializations = ["grenade-launchers"], accuracy = 4, modes = ["semi-automatic"], ammo = [{ rounds = 12, feed = "clip" }], range = { from = 5, to = [50, 100, 150, 500] }, fires = { items = ["explosive/flash-bang", "explosive/fragmentation-grenade", "explosive/high-explosive-grenade", "explosive/gas-grenade", "explosive/smoke-grenade", "explosive/thermal-smoke-grenade"] } }]
 two-handed = "usually"
 mounts = ["top", "under"]
 takes = ["weapon-accessory", "gyro-mount", "shock-pad", "smartgun", "airburst-link", "clip"]
-features = ["double-recoil"]
-wifi-features = ["wifi-firearm", "wifi-detonation"]
+features = ["feature/double-recoil"]
+wifi-features = ["wifi/firearm", "wifi/detonation"]
 cost = 5000
 avail = 10
 legality = "forbidden"
 
 [[gear]]
-id = "aztechnology-striker"
+id = "weapon/aztechnology-striker"
 category = "cannons-and-launchers"
-weapons = [{ skill = "heavy-weapons", specializations = ["rocket-launchers"], accuracy = 5, modes = ["single-shot"], ammo = [{ rounds = 1, feed = "muzzle-loader" }], range = { from = 20, to = [70, 150, 450, 1500] }, fires = { items = ["anti-vehicle-rocket", "anti-vehicle-missile", "fragmentation-rocket", "fragmentation-missile", "high-explosive-rocket", "high-explosive-missile"] } }]
+weapons = [{ skill = "heavy-weapons", specializations = ["rocket-launchers"], accuracy = 5, modes = ["single-shot"], ammo = [{ rounds = 1, feed = "muzzle-loader" }], range = { from = 20, to = [70, 150, 450, 1500] }, fires = { items = ["explosive/anti-vehicle-rocket", "explosive/anti-vehicle-missile", "explosive/fragmentation-rocket", "explosive/fragmentation-missile", "explosive/high-explosive-rocket", "explosive/high-explosive-missile"] } }]
 two-handed = "usually"
 mounts = ["top", "under"]
 takes = ["weapon-accessory", "gyro-mount", "shock-pad", "smartgun", "airburst-link"]
-features = ["double-recoil"]
-wifi-features = ["wifi-firearm", "wifi-detonation"]
+features = ["feature/double-recoil"]
+wifi-features = ["wifi/firearm", "wifi/detonation"]
 cost = 1200
 avail = 10
 legality = "forbidden"
 
 [[gear]]
-id = "krime-cannon"
+id = "weapon/krime-cannon"
 category = "cannons-and-launchers"
-weapons = [{ skill = "heavy-weapons", specializations = ["assault-cannons"], accuracy = 4, damage = { value = 16 }, ap = -6, modes = ["semi-automatic"], ammo = [{ rounds = 6, feed = "internal" }], range = { to = [50, 300, 750, 1500] }, fires = { items = ["assault-cannon-rounds"] } }]
+weapons = [{ skill = "heavy-weapons", specializations = ["assault-cannons"], accuracy = 4, damage = { value = 16 }, ap = -6, modes = ["semi-automatic"], ammo = [{ rounds = 6, feed = "internal" }], range = { to = [50, 300, 750, 1500] }, fires = { items = ["ammo/assault-cannon-rounds"] } }]
 two-handed = "usually"
 mounts = ["top", "under"]
 takes = ["weapon-accessory", "gyro-mount", "shock-pad", "smartgun"]
-features = ["troll-modification", "double-recoil"]
-wifi-features = ["wifi-firearm"]
+features = ["feature/troll-modification", "feature/double-recoil"]
+wifi-features = ["wifi/firearm"]
 cost = 21000
 avail = 20
 legality = "forbidden"
 
 [[gear]]
-id = "onotari-interceptor"
+id = "weapon/onotari-interceptor"
 category = "cannons-and-launchers"
-weapons = [{ skill = "heavy-weapons", specializations = ["guided-missiles"], accuracy = 4, modes = ["single-shot"], ammo = [{ rounds = 2, feed = "muzzle-loader" }], range = { from = 20, to = [70, 150, 450, 1500] }, fires = { items = ["anti-vehicle-rocket", "anti-vehicle-missile", "fragmentation-rocket", "fragmentation-missile", "high-explosive-rocket", "high-explosive-missile"] } }]
+weapons = [{ skill = "heavy-weapons", specializations = ["guided-missiles"], accuracy = 4, modes = ["single-shot"], ammo = [{ rounds = 2, feed = "muzzle-loader" }], range = { from = 20, to = [70, 150, 450, 1500] }, fires = { items = ["explosive/anti-vehicle-rocket", "explosive/anti-vehicle-missile", "explosive/fragmentation-rocket", "explosive/fragmentation-missile", "explosive/high-explosive-rocket", "explosive/high-explosive-missile"] } }]
 two-handed = "usually"
 mounts = ["top", "under"]
 capacity = 1
 takes = ["weapon-accessory", "gyro-mount", "shock-pad", "airburst-link", "vision"]
-includes = ["smartgun-system-internal"]
+includes = ["accessory/smartgun-system-internal"]
 aim = { accuracy = 2, smartgun = true }
-features = ["double-recoil"]
-wifi-features = ["wifi-firearm", "wifi-detonation", "wifi-smartgun"]
+features = ["feature/double-recoil"]
+wifi-features = ["wifi/firearm", "wifi/detonation", "wifi/smartgun"]
 cost = 14000
 avail = 18
 legality = "forbidden"
 
 [[gear]]
-id = "panther-xxl"
+id = "weapon/panther-xxl"
 category = "cannons-and-launchers"
-weapons = [{ skill = "heavy-weapons", specializations = ["assault-cannons"], accuracy = 5, damage = { value = 17 }, ap = -6, modes = ["single-shot"], ammo = [{ rounds = 15, feed = "clip" }], range = { to = [50, 300, 750, 1500] }, fires = { items = ["assault-cannon-rounds"] } }]
+weapons = [{ skill = "heavy-weapons", specializations = ["assault-cannons"], accuracy = 5, damage = { value = 17 }, ap = -6, modes = ["single-shot"], ammo = [{ rounds = 15, feed = "clip" }], range = { to = [50, 300, 750, 1500] }, fires = { items = ["ammo/assault-cannon-rounds"] } }]
 two-handed = "usually"
 mounts = ["top", "under"]
 capacity = 1
 takes = ["weapon-accessory", "gyro-mount", "shock-pad", "clip", "vision"]
-includes = ["smartgun-system-internal"]
+includes = ["accessory/smartgun-system-internal"]
 aim = { accuracy = 2, smartgun = true }
-features = ["double-recoil"]
-wifi-features = ["wifi-firearm", "wifi-smartgun"]
+features = ["feature/double-recoil"]
+wifi-features = ["wifi/firearm", "wifi/smartgun"]
 cost = 43000
 avail = 20
 legality = "forbidden"
 
 [[gear]]
-id = "airburst-link"
+id = "accessory/airburst-link"
 category = "weapon-accessories"
 fits = { kind = "airburst-link" }
-features = ["less-scatter"]
-wifi-features = ["wifi-required"]
+features = ["feature/less-scatter"]
+wifi-features = ["wifi/required"]
 cost = 600
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "bipod"
+id = "accessory/bipod"
 category = "weapon-accessories"
 fits = { kind = "weapon-accessory" }
 mounts = ["under"]
 recoil = 2
-wifi-features = ["wifi-quick-folding"]
+wifi-features = ["wifi/quick-folding"]
 cost = 200
 avail = 2
 
 [[gear]]
-id = "concealable-holster"
+id = "accessory/concealable-holster"
 category = "weapon-accessories"
-features = ["better-concealed"]
-wifi-features = ["wifi-concealment"]
+features = ["feature/better-concealed"]
+wifi-features = ["wifi/concealment"]
 cost = 150
 avail = 2
 
 [[gear]]
-id = "gas-vent-system"
+id = "accessory/gas-vent-system"
 category = "weapon-accessories"
 fits = { kind = "weapon-accessory" }
 mounts = ["barrel"]
@@ -4086,54 +4086,54 @@ avail = { per-rating = 3 }
 legality = "restricted"
 
 [[gear]]
-id = "gyro-mount"
+id = "accessory/gyro-mount"
 category = "weapon-accessories"
 fits = { kind = "gyro-mount" }
 mounts = ["under"]
 recoil = 6
-features = ["steadies-movement"]
-wifi-features = ["wifi-quick-release"]
+features = ["feature/steadies-movement"]
+wifi-features = ["wifi/quick-release"]
 cost = 1400
 avail = 7
 
 [[gear]]
-id = "hidden-arm-slide"
+id = "accessory/hidden-arm-slide"
 category = "weapon-accessories"
-features = ["arm-slide"]
-wifi-features = ["wifi-quick-draw"]
+features = ["feature/arm-slide"]
+wifi-features = ["wifi/quick-draw"]
 cost = 350
 avail = 4
 legality = "restricted"
 
 [[gear]]
-id = "laser-sight"
+id = "accessory/laser-sight"
 category = "weapon-accessories"
 fits = { kind = "weapon-accessory" }
 mounts = ["top", "under"]
 aim = { accuracy = 1, wifi-dice = 1 }
-wifi-features = ["wifi-laser"]
+wifi-features = ["wifi/laser"]
 cost = 125
 avail = 2
 
 [[gear]]
-id = "weapon-periscope"
+id = "accessory/weapon-periscope"
 category = "weapon-accessories"
 fits = { kind = "weapon-accessory" }
 mounts = ["top"]
-features = ["around-corners"]
-wifi-features = ["wifi-around-corners"]
+features = ["feature/around-corners"]
+wifi-features = ["wifi/around-corners"]
 cost = 70
 avail = 3
 
 [[gear]]
-id = "quick-draw-holster"
+id = "accessory/quick-draw-holster"
 category = "weapon-accessories"
-features = ["easier-quick-draw"]
+features = ["feature/easier-quick-draw"]
 cost = 175
 avail = 4
 
 [[gear]]
-id = "shock-pad"
+id = "accessory/shock-pad"
 category = "weapon-accessories"
 fits = { kind = "shock-pad" }
 recoil = 1
@@ -4141,29 +4141,29 @@ cost = 50
 avail = 2
 
 [[gear]]
-id = "silencer"
+id = "accessory/silencer"
 category = "weapon-accessories"
 fits = { kind = "silencer" }
 mounts = ["barrel"]
-features = ["quieter"]
+features = ["feature/quieter"]
 cost = 500
 avail = 9
 legality = "forbidden"
 
 [[gear]]
-id = "smart-firing-platform"
+id = "accessory/smart-firing-platform"
 category = "weapon-accessories"
 fits = { kind = "weapon-accessory" }
 mounts = ["under"]
 recoil = 5
-features = ["robotic-tripod"]
-wifi-features = ["wifi-remote-fire"]
+features = ["feature/robotic-tripod"]
+wifi-features = ["wifi/remote-fire"]
 cost = 2500
 avail = 12
 legality = "forbidden"
 
 [[gear]]
-id = "smartgun-system-internal"
+id = "accessory/smartgun-system-internal"
 category = "weapon-accessories"
 fits = { kind = "smartgun" }
 host-priced = true
@@ -4171,61 +4171,61 @@ adds-avail = true
 aim = { accuracy = 2, smartgun = true }
 capacity = 1
 takes = ["vision"]
-wifi-features = ["wifi-smartgun"]
+wifi-features = ["wifi/smartgun"]
 cost = 0
 avail = 2
 legality = "restricted"
 
 [[gear]]
-id = "smartgun-system-external"
+id = "accessory/smartgun-system-external"
 category = "weapon-accessories"
 fits = { kind = "weapon-accessory" }
 mounts = ["top", "under"]
 aim = { accuracy = 2, smartgun = true }
 capacity = 1
 takes = ["vision"]
-wifi-features = ["wifi-smartgun"]
+wifi-features = ["wifi/smartgun"]
 cost = 200
 avail = 4
 legality = "restricted"
 
 [[gear]]
-id = "spare-clip"
+id = "accessory/spare-clip"
 category = "weapon-accessories"
 fits = { kind = "clip" }
 cost = 5
 avail = 4
 
 [[gear]]
-id = "speed-loader"
+id = "accessory/speed-loader"
 category = "weapon-accessories"
 fits = { kind = "speed-loader" }
-features = ["fast-reload"]
+features = ["feature/fast-reload"]
 cost = 25
 avail = 2
 
 [[gear]]
-id = "tripod"
+id = "accessory/tripod"
 category = "weapon-accessories"
 fits = { kind = "weapon-accessory" }
 mounts = ["under"]
 recoil = 6
-wifi-features = ["wifi-tripod"]
+wifi-features = ["wifi/tripod"]
 cost = 500
 avail = 4
 
 [[gear]]
-id = "light-fire-silencer"
+id = "accessory/light-fire-silencer"
 category = "weapon-accessories"
-fits = { item = "ares-light-fire-70" }
+fits = { item = "weapon/ares-light-fire-70" }
 mounts = ["barrel"]
-features = ["much-quieter"]
+features = ["feature/much-quieter"]
 cost = 750
 avail = 9
 legality = "forbidden"
 
 [[gear]]
-id = "apds"
+id = "ammo/apds"
 category = "ammunition"
 pack = 10
 classes = ["hold-outs", "light-pistols", "heavy-pistols", "machine-pistols", "submachine-guns", "assault-rifles", "sniper-rifles", "shotguns", "machine-guns"]
@@ -4235,7 +4235,7 @@ avail = 12
 legality = "forbidden"
 
 [[gear]]
-id = "assault-cannon-rounds"
+id = "ammo/assault-cannon-rounds"
 category = "ammunition"
 pack = 10
 cost = 400
@@ -4243,27 +4243,27 @@ avail = 12
 legality = "forbidden"
 
 [[gear]]
-id = "dmso-gel-packs"
+id = "ammo/dmso-gel-packs"
 category = "ammunition"
 pack = 10
-features = ["rounds-dose"]
+features = ["feature/rounds-dose"]
 cost = 20
 avail = 2
 legality = "restricted"
 
 [[gear]]
-id = "explosive-rounds"
+id = "ammo/explosive-rounds"
 category = "ammunition"
 pack = 10
 classes = ["hold-outs", "light-pistols", "heavy-pistols", "machine-pistols", "submachine-guns", "assault-rifles", "sniper-rifles", "shotguns", "machine-guns"]
 load = { damage = 1, ap = -1 }
-features = ["misfires"]
+features = ["feature/misfires"]
 cost = 80
 avail = 9
 legality = "forbidden"
 
 [[gear]]
-id = "flechette-rounds"
+id = "ammo/flechette-rounds"
 category = "ammunition"
 pack = 10
 classes = ["hold-outs", "light-pistols", "heavy-pistols", "machine-pistols", "submachine-guns", "assault-rifles", "sniper-rifles", "shotguns", "machine-guns"]
@@ -4273,18 +4273,18 @@ avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "gel-rounds"
+id = "ammo/gel-rounds"
 category = "ammunition"
 pack = 10
 classes = ["hold-outs", "light-pistols", "heavy-pistols", "machine-pistols", "submachine-guns", "assault-rifles", "sniper-rifles", "shotguns", "machine-guns"]
 load = { stun = true, ap = 1 }
-features = ["knocks-down"]
+features = ["feature/knocks-down"]
 cost = 25
 avail = 2
 legality = "restricted"
 
 [[gear]]
-id = "hollow-points"
+id = "ammo/hollow-points"
 category = "ammunition"
 pack = 10
 classes = ["hold-outs", "light-pistols", "heavy-pistols", "machine-pistols", "submachine-guns", "assault-rifles", "sniper-rifles", "shotguns", "machine-guns"]
@@ -4294,16 +4294,16 @@ avail = 4
 legality = "forbidden"
 
 [[gear]]
-id = "injection-darts"
+id = "ammo/injection-darts"
 category = "ammunition"
 pack = 10
-features = ["rounds-dose"]
+features = ["feature/rounds-dose"]
 cost = 75
 avail = 4
 legality = "restricted"
 
 [[gear]]
-id = "regular-ammo"
+id = "ammo/regular-ammo"
 category = "ammunition"
 pack = 10
 classes = ["hold-outs", "light-pistols", "heavy-pistols", "machine-pistols", "submachine-guns", "assault-rifles", "sniper-rifles", "shotguns", "machine-guns"]
@@ -4313,7 +4313,7 @@ avail = 2
 legality = "restricted"
 
 [[gear]]
-id = "stick-n-shock"
+id = "ammo/stick-n-shock"
 category = "ammunition"
 pack = 10
 classes = ["hold-outs", "light-pistols", "heavy-pistols", "machine-pistols", "submachine-guns", "assault-rifles", "sniper-rifles", "shotguns", "machine-guns"]
@@ -4323,190 +4323,190 @@ avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "tracer-rounds"
+id = "ammo/tracer-rounds"
 category = "ammunition"
 pack = 10
 classes = ["machine-pistols", "submachine-guns", "assault-rifles", "machine-guns"]
 load = { burst-accuracy = 1, full-auto = true }
-features = ["tracer-aim"]
+features = ["feature/tracer-aim"]
 cost = 60
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "taser-darts"
+id = "ammo/taser-darts"
 category = "ammunition"
 pack = 10
 cost = 50
 avail = 3
 
 [[gear]]
-id = "flash-bang"
+id = "explosive/flash-bang"
 category = "grenades"
 weapons = [{ skill = "throwing-weapons", specializations = ["non-aerodynamic"], accuracy = "physical", damage = { value = 10, stun = true }, ap = -4, range = { to = [2, 4, 6, 10], times-strength = true }, blast = { radius = 10 } }]
-wifi-features = ["wifi-detonation"]
+wifi-features = ["wifi/detonation"]
 cost = 100
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "fragmentation-grenade"
+id = "explosive/fragmentation-grenade"
 category = "grenades"
 weapons = [{ skill = "throwing-weapons", specializations = ["non-aerodynamic"], accuracy = "physical", damage = { value = 18, special = "flechette" }, ap = 5, range = { to = [2, 4, 6, 10], times-strength = true }, blast = { per-meter = 1 } }]
-wifi-features = ["wifi-detonation"]
+wifi-features = ["wifi/detonation"]
 cost = 100
 avail = 11
 legality = "forbidden"
 
 [[gear]]
-id = "high-explosive-grenade"
+id = "explosive/high-explosive-grenade"
 category = "grenades"
 weapons = [{ skill = "throwing-weapons", specializations = ["non-aerodynamic"], accuracy = "physical", damage = { value = 16 }, ap = -2, range = { to = [2, 4, 6, 10], times-strength = true }, blast = { per-meter = 2 } }]
-wifi-features = ["wifi-detonation"]
+wifi-features = ["wifi/detonation"]
 cost = 100
 avail = 11
 legality = "forbidden"
 
 [[gear]]
-id = "gas-grenade"
+id = "explosive/gas-grenade"
 category = "grenades"
 weapons = [{ skill = "throwing-weapons", specializations = ["non-aerodynamic"], accuracy = "physical", range = { to = [2, 4, 6, 10], times-strength = true }, blast = { radius = 10 } }]
-features = ["gas-cloud"]
-wifi-features = ["wifi-detonation"]
+features = ["feature/gas-cloud"]
+wifi-features = ["wifi/detonation"]
 cost = 40
 avail = 2
 
 [[gear]]
-id = "smoke-grenade"
+id = "explosive/smoke-grenade"
 category = "grenades"
 weapons = [{ skill = "throwing-weapons", specializations = ["non-aerodynamic"], accuracy = "physical", range = { to = [2, 4, 6, 10], times-strength = true }, blast = { radius = 10 } }]
-features = ["smoke-screen"]
-wifi-features = ["wifi-detonation"]
+features = ["feature/smoke-screen"]
+wifi-features = ["wifi/detonation"]
 cost = 40
 avail = 4
 legality = "restricted"
 
 [[gear]]
-id = "thermal-smoke-grenade"
+id = "explosive/thermal-smoke-grenade"
 category = "grenades"
 weapons = [{ skill = "throwing-weapons", specializations = ["non-aerodynamic"], accuracy = "physical", range = { to = [2, 4, 6, 10], times-strength = true }, blast = { radius = 10 } }]
-features = ["thermal-smoke-screen"]
-wifi-features = ["wifi-detonation"]
+features = ["feature/thermal-smoke-screen"]
+wifi-features = ["wifi/detonation"]
 cost = 60
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "flash-pak"
+id = "explosive/flash-pak"
 category = "grenades"
-features = ["ten-charges", "strobe"]
-wifi-features = ["wifi-recharging", "wifi-spares-friends"]
+features = ["feature/ten-charges", "feature/strobe"]
+wifi-features = ["wifi/recharging", "wifi/spares-friends"]
 cost = 125
 avail = 4
 
 [[gear]]
-id = "anti-vehicle-rocket"
+id = "explosive/anti-vehicle-rocket"
 category = "rockets-and-missiles"
 weapons = [{ skill = "heavy-weapons", damage = { value = 24 }, ap = -4, blast = { per-meter = 4 } }]
-features = ["armor-piercing-vehicles"]
-wifi-features = ["wifi-detonation"]
+features = ["feature/armor-piercing-vehicles"]
+wifi-features = ["wifi/detonation"]
 cost = 2800
 avail = 18
 legality = "forbidden"
 
 [[gear]]
-id = "anti-vehicle-missile"
+id = "explosive/anti-vehicle-missile"
 category = "rockets-and-missiles"
 ratings = [1, 6]
 weapons = [{ skill = "heavy-weapons", damage = { value = 24 }, ap = -4, blast = { per-meter = 4 } }]
-features = ["armor-piercing-vehicles"]
-wifi-features = ["wifi-detonation"]
+features = ["feature/armor-piercing-vehicles"]
+wifi-features = ["wifi/detonation"]
 cost = { base = 2800, per-rating = 500 }
 avail = 22
 legality = "forbidden"
 
 [[gear]]
-id = "fragmentation-rocket"
+id = "explosive/fragmentation-rocket"
 category = "rockets-and-missiles"
 weapons = [{ skill = "heavy-weapons", damage = { value = 23, special = "flechette" }, ap = 5, blast = { per-meter = 1 } }]
-wifi-features = ["wifi-detonation"]
+wifi-features = ["wifi/detonation"]
 cost = 2000
 avail = 12
 legality = "forbidden"
 
 [[gear]]
-id = "fragmentation-missile"
+id = "explosive/fragmentation-missile"
 category = "rockets-and-missiles"
 ratings = [1, 6]
 weapons = [{ skill = "heavy-weapons", damage = { value = 23, special = "flechette" }, ap = 5, blast = { per-meter = 1 } }]
-wifi-features = ["wifi-detonation"]
+wifi-features = ["wifi/detonation"]
 cost = { base = 2000, per-rating = 500 }
 avail = 16
 legality = "forbidden"
 
 [[gear]]
-id = "high-explosive-rocket"
+id = "explosive/high-explosive-rocket"
 category = "rockets-and-missiles"
 weapons = [{ skill = "heavy-weapons", damage = { value = 21 }, ap = -2, blast = { per-meter = 2 } }]
-wifi-features = ["wifi-detonation"]
+wifi-features = ["wifi/detonation"]
 cost = 2100
 avail = 18
 legality = "forbidden"
 
 [[gear]]
-id = "high-explosive-missile"
+id = "explosive/high-explosive-missile"
 category = "rockets-and-missiles"
 ratings = [1, 6]
 weapons = [{ skill = "heavy-weapons", damage = { value = 21 }, ap = -2, blast = { per-meter = 2 } }]
-wifi-features = ["wifi-detonation"]
+wifi-features = ["wifi/detonation"]
 cost = { base = 2100, per-rating = 500 }
 avail = 22
 legality = "forbidden"
 
 [[gear]]
-id = "commercial-explosives"
+id = "explosive/commercial-explosives"
 category = "explosives"
 ratings = [5, 5]
-features = ["explosive-damage"]
+features = ["feature/explosive-damage"]
 cost = 100
 avail = 8
 legality = "restricted"
 
 [[gear]]
-id = "foam-explosives"
+id = "explosive/foam-explosives"
 category = "explosives"
 ratings = [6, 25]
-features = ["explosive-damage"]
+features = ["feature/explosive-damage"]
 cost = { per-rating = 100 }
 avail = 12
 legality = "forbidden"
 
 [[gear]]
-id = "plastic-explosives"
+id = "explosive/plastic-explosives"
 category = "explosives"
 ratings = [6, 25]
-features = ["explosive-damage"]
+features = ["feature/explosive-damage"]
 cost = { per-rating = 100 }
 avail = 16
 legality = "forbidden"
 
 [[gear]]
-id = "detonator-cap"
+id = "explosive/detonator-cap"
 category = "explosives"
-wifi-features = ["wifi-detonator"]
+wifi-features = ["wifi/detonator"]
 cost = 75
 avail = 8
 legality = "restricted"
 
 [[gear]]
-id = "cyber-hold-out"
+id = "cyber/hold-out"
 category = "implant-weapons"
 essence = 10
 weapons = [{ skill = "pistols", specializations = ["holdouts"], accuracy = 4, damage = { value = 6 }, modes = ["semi-automatic"], ammo = [{ rounds = 2, feed = "internal" }, { rounds = 6, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "hold-outs" } }]
-includes = ["smartgun-system-internal"]
+includes = ["accessory/smartgun-system-internal"]
 aim = { accuracy = 2, smartgun = true }
 takes = ["cybergun-accessory", "cyber-silencer"]
-wifi-features = ["wifi-firearm", "wifi-smartgun"]
+wifi-features = ["wifi/firearm", "wifi/smartgun"]
 slots = 2
 fits = { kind = "cybergun" }
 sold-alone = true
@@ -4515,14 +4515,14 @@ avail = 8
 legality = "restricted"
 
 [[gear]]
-id = "cyber-light-pistol"
+id = "cyber/light-pistol"
 category = "implant-weapons"
 essence = 25
 weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 6, damage = { value = 7 }, modes = ["semi-automatic"], ammo = [{ rounds = 10, feed = "internal" }, { rounds = 15, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "light-pistols" } }]
-includes = ["smartgun-system-internal"]
+includes = ["accessory/smartgun-system-internal"]
 aim = { accuracy = 2, smartgun = true }
 takes = ["cybergun-accessory", "cyber-silencer"]
-wifi-features = ["wifi-firearm", "wifi-smartgun"]
+wifi-features = ["wifi/firearm", "wifi/smartgun"]
 slots = 4
 fits = { kind = "cybergun" }
 sold-alone = true
@@ -4531,14 +4531,14 @@ avail = 10
 legality = "restricted"
 
 [[gear]]
-id = "cyber-machine-pistol"
+id = "cyber/machine-pistol"
 category = "implant-weapons"
 essence = 50
 weapons = [{ skill = "automatics", specializations = ["machine-pistols", "cyber-implant"], accuracy = 4, damage = { value = 6 }, modes = ["semi-automatic", "burst-fire"], recoil = [1, 1], ammo = [{ rounds = 18, feed = "internal" }, { rounds = 32, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "machine-pistols" } }]
-includes = ["smartgun-system-internal"]
+includes = ["accessory/smartgun-system-internal"]
 aim = { accuracy = 2, smartgun = true }
 takes = ["cybergun-accessory", "cyber-silencer"]
-wifi-features = ["wifi-firearm", "wifi-smartgun"]
+wifi-features = ["wifi/firearm", "wifi/smartgun"]
 slots = 6
 fits = { kind = "cybergun" }
 sold-alone = true
@@ -4547,14 +4547,14 @@ avail = 12
 legality = "restricted"
 
 [[gear]]
-id = "cyber-heavy-pistol"
+id = "cyber/heavy-pistol"
 category = "implant-weapons"
 essence = 50
 weapons = [{ skill = "pistols", specializations = ["semi-automatics"], accuracy = 4, damage = { value = 7 }, ap = -1, modes = ["semi-automatic"], ammo = [{ rounds = 8, feed = "internal" }, { rounds = 12, feed = "clip" }], range = { to = [5, 20, 40, 60] }, fires = { class = "heavy-pistols" } }]
-includes = ["smartgun-system-internal"]
+includes = ["accessory/smartgun-system-internal"]
 aim = { accuracy = 2, smartgun = true }
 takes = ["cybergun-accessory", "cyber-silencer"]
-wifi-features = ["wifi-firearm", "wifi-smartgun"]
+wifi-features = ["wifi/firearm", "wifi/smartgun"]
 slots = 6
 fits = { kind = "cybergun" }
 sold-alone = true
@@ -4563,14 +4563,14 @@ avail = 12
 legality = "restricted"
 
 [[gear]]
-id = "cyber-submachine-gun"
+id = "cyber/submachine-gun"
 category = "implant-weapons"
 essence = 100
 weapons = [{ skill = "automatics", specializations = ["submachine-guns", "cyber-implant"], accuracy = 4, damage = { value = 7 }, modes = ["semi-automatic", "burst-fire"], recoil = [2, 2], ammo = [{ rounds = 18, feed = "internal" }, { rounds = 32, feed = "clip" }], range = { to = [10, 40, 80, 150] }, fires = { class = "submachine-guns" } }]
-includes = ["smartgun-system-internal"]
+includes = ["accessory/smartgun-system-internal"]
 aim = { accuracy = 2, smartgun = true }
 takes = ["cybergun-accessory", "cyber-silencer"]
-wifi-features = ["wifi-firearm", "wifi-smartgun"]
+wifi-features = ["wifi/firearm", "wifi/smartgun"]
 slots = 8
 fits = { kind = "cybergun" }
 sold-alone = true
@@ -4579,14 +4579,14 @@ avail = 12
 legality = "restricted"
 
 [[gear]]
-id = "cyber-shotgun"
+id = "cyber/shotgun"
 category = "implant-weapons"
 essence = 125
 weapons = [{ skill = "longarms", specializations = ["shotguns"], accuracy = 4, damage = { value = 10 }, ap = -1, modes = ["single-shot"], ammo = [{ rounds = 4, feed = "internal" }, { rounds = 10, feed = "clip" }], range = { to = [10, 40, 80, 150] }, flechette-range = { to = [15, 30, 45, 60] }, fires = { class = "shotguns" } }]
-includes = ["smartgun-system-internal"]
+includes = ["accessory/smartgun-system-internal"]
 aim = { accuracy = 2, smartgun = true }
 takes = ["cybergun-accessory"]
-wifi-features = ["wifi-firearm", "wifi-smartgun"]
+wifi-features = ["wifi/firearm", "wifi/smartgun"]
 slots = 10
 fits = { kind = "cybergun" }
 sold-alone = true
@@ -4595,15 +4595,15 @@ avail = 12
 legality = "restricted"
 
 [[gear]]
-id = "cyber-grenade-launcher"
+id = "cyber/grenade-launcher"
 category = "implant-weapons"
 essence = 150
-weapons = [{ skill = "heavy-weapons", specializations = ["grenade-launchers"], accuracy = 4, modes = ["single-shot"], ammo = [{ rounds = 2, feed = "internal" }, { rounds = 6, feed = "clip" }], range = { from = 5, to = [50, 100, 150, 500] }, fires = { items = ["flash-bang", "fragmentation-grenade", "high-explosive-grenade", "gas-grenade", "smoke-grenade", "thermal-smoke-grenade"] } }]
-includes = ["smartgun-system-internal"]
+weapons = [{ skill = "heavy-weapons", specializations = ["grenade-launchers"], accuracy = 4, modes = ["single-shot"], ammo = [{ rounds = 2, feed = "internal" }, { rounds = 6, feed = "clip" }], range = { from = 5, to = [50, 100, 150, 500] }, fires = { items = ["explosive/flash-bang", "explosive/fragmentation-grenade", "explosive/high-explosive-grenade", "explosive/gas-grenade", "explosive/smoke-grenade", "explosive/thermal-smoke-grenade"] } }]
+includes = ["accessory/smartgun-system-internal"]
 aim = { accuracy = 2, smartgun = true }
 takes = ["cybergun-accessory"]
-features = ["double-recoil"]
-wifi-features = ["wifi-firearm", "wifi-smartgun"]
+features = ["feature/double-recoil"]
+wifi-features = ["wifi/firearm", "wifi/smartgun"]
 slots = 15
 fits = { kind = "cybergun" }
 sold-alone = true
@@ -4612,7 +4612,7 @@ avail = 20
 legality = "forbidden"
 
 [[gear]]
-id = "external-clip-port"
+id = "cyber/external-clip-port"
 category = "implant-weapons"
 essence = 10
 slots = 1
@@ -4621,24 +4621,24 @@ takes = ["clip"]
 cost = 1000
 
 [[gear]]
-id = "cyber-laser-sight"
+id = "cyber/laser-sight"
 category = "implant-weapons"
 aim = { accuracy = 1, wifi-dice = 1 }
 slots = 1
 fits = { kind = "cybergun-accessory" }
-wifi-features = ["wifi-laser"]
+wifi-features = ["wifi/laser"]
 cost = 1000
 
 [[gear]]
-id = "cyber-silencer"
+id = "cyber/silencer"
 category = "implant-weapons"
 slots = 2
 fits = { kind = "cyber-silencer" }
-features = ["quieter"]
+features = ["feature/quieter"]
 cost = 1000
 
 [[gear]]
-id = "hand-blade"
+id = "cyber/hand-blade"
 category = "implant-weapons"
 essence = 25
 weapons = [{ skill = "unarmed-combat", specializations = ["cyber-implants"], accuracy = "physical", damage = { value = 2, plus = "strength" }, ap = -2 }]
@@ -4650,7 +4650,7 @@ avail = 10
 legality = "forbidden"
 
 [[gear]]
-id = "hand-razors"
+id = "cyber/hand-razors"
 category = "implant-weapons"
 essence = 20
 weapons = [{ skill = "unarmed-combat", specializations = ["cyber-implants"], accuracy = "physical", damage = { value = 1, plus = "strength" }, ap = -3 }]
@@ -4662,7 +4662,7 @@ avail = 8
 legality = "forbidden"
 
 [[gear]]
-id = "spurs"
+id = "cyber/spurs"
 category = "implant-weapons"
 essence = 30
 weapons = [{ skill = "unarmed-combat", specializations = ["cyber-implants"], accuracy = "physical", damage = { value = 3, plus = "strength" }, ap = -2 }]
@@ -4674,11 +4674,11 @@ avail = 12
 legality = "forbidden"
 
 [[gear]]
-id = "shock-hand"
+id = "cyber/shock-hand"
 category = "implant-weapons"
 essence = 25
 weapons = [{ skill = "unarmed-combat", specializations = ["cyber-implants"], accuracy = "physical", damage = { value = 9, stun = true, special = "electricity" }, ap = -5 }]
-features = ["ten-charges"]
+features = ["feature/ten-charges"]
 slots = 4
 fits = { kind = "cyberarm" }
 sold-alone = true
@@ -4687,7 +4687,7 @@ avail = 8
 legality = "restricted"
 
 [[gear]]
-id = "dodge-scoot"
+id = "vehicle/dodge-scoot"
 category = "motorcycles"
 vehicle = { skill = "pilot-ground-craft", specializations = ["bike"], handling = [4, 3], speed = [3, 3], acceleration = 1, body = 4, armor = 4, pilot = 1, sensor = 1, seats = 1 }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
@@ -4695,7 +4695,7 @@ sensor-max = 6
 cost = 3000
 
 [[gear]]
-id = "harley-davidson-scorpion"
+id = "vehicle/harley-davidson-scorpion"
 category = "motorcycles"
 vehicle = { skill = "pilot-ground-craft", specializations = ["bike"], handling = [4, 3], speed = [4, 4], acceleration = 2, body = 8, armor = 9, pilot = 1, sensor = 2, seats = 1 }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
@@ -4703,7 +4703,7 @@ sensor-max = 6
 cost = 12000
 
 [[gear]]
-id = "suzuki-mirage"
+id = "vehicle/suzuki-mirage"
 category = "motorcycles"
 vehicle = { skill = "pilot-ground-craft", specializations = ["bike"], handling = [5, 3], speed = [6, 6], acceleration = 3, body = 5, armor = 6, pilot = 1, sensor = 2, seats = 1 }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
@@ -4711,7 +4711,7 @@ sensor-max = 6
 cost = 8500
 
 [[gear]]
-id = "yamaha-growler"
+id = "vehicle/yamaha-growler"
 category = "motorcycles"
 vehicle = { skill = "pilot-ground-craft", specializations = ["bike"], handling = [4, 5], speed = [3, 4], acceleration = 1, body = 5, armor = 5, pilot = 1, sensor = 1, seats = 1 }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
@@ -4719,7 +4719,7 @@ sensor-max = 6
 cost = 5000
 
 [[gear]]
-id = "chrysler-nissan-jackrabbit"
+id = "vehicle/chrysler-nissan-jackrabbit"
 category = "cars"
 vehicle = { skill = "pilot-ground-craft", specializations = ["wheeled"], handling = [4, 3], speed = [3, 3], acceleration = 2, body = 8, armor = 4, pilot = 1, sensor = 2, seats = 2 }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
@@ -4727,7 +4727,7 @@ sensor-max = 7
 cost = 10000
 
 [[gear]]
-id = "eurocar-westwind-3000"
+id = "vehicle/eurocar-westwind-3000"
 category = "cars"
 vehicle = { skill = "pilot-ground-craft", specializations = ["wheeled"], handling = [6, 4], speed = [7, 7], acceleration = 3, body = 10, armor = 8, pilot = 3, sensor = 5, seats = 2 }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
@@ -4736,7 +4736,7 @@ cost = 110000
 avail = 13
 
 [[gear]]
-id = "ford-americar"
+id = "vehicle/ford-americar"
 category = "cars"
 vehicle = { skill = "pilot-ground-craft", specializations = ["wheeled"], handling = [4, 3], speed = [3, 3], acceleration = 2, body = 11, armor = 6, pilot = 1, sensor = 2, seats = 4 }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
@@ -4744,7 +4744,7 @@ sensor-max = 7
 cost = 16000
 
 [[gear]]
-id = "honda-spirit"
+id = "vehicle/honda-spirit"
 category = "cars"
 vehicle = { skill = "pilot-ground-craft", specializations = ["wheeled"], handling = [3, 2], speed = [4, 4], acceleration = 2, body = 8, armor = 6, pilot = 1, sensor = 2, seats = 2 }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
@@ -4752,7 +4752,7 @@ sensor-max = 7
 cost = 12000
 
 [[gear]]
-id = "hyundai-shin-hyung"
+id = "vehicle/hyundai-shin-hyung"
 category = "cars"
 vehicle = { skill = "pilot-ground-craft", specializations = ["wheeled"], handling = [5, 4], speed = [6, 6], acceleration = 3, body = 10, armor = 6, pilot = 1, sensor = 2, seats = 4 }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
@@ -4760,7 +4760,7 @@ sensor-max = 7
 cost = 28500
 
 [[gear]]
-id = "mitsubishi-nightsky"
+id = "vehicle/mitsubishi-nightsky"
 category = "cars"
 vehicle = { skill = "pilot-ground-craft", specializations = ["wheeled"], handling = [4, 3], speed = [4, 4], acceleration = 2, body = 15, armor = 15, pilot = 3, sensor = 5, seats = 8 }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
@@ -4769,7 +4769,7 @@ cost = 320000
 avail = 16
 
 [[gear]]
-id = "saeder-krupp-bentley-concordat"
+id = "vehicle/saeder-krupp-bentley-concordat"
 category = "cars"
 vehicle = { skill = "pilot-ground-craft", specializations = ["wheeled"], handling = [5, 4], speed = [5, 5], acceleration = 2, body = 12, armor = 12, pilot = 2, sensor = 4, seats = 4 }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
@@ -4778,7 +4778,7 @@ cost = 65000
 avail = 10
 
 [[gear]]
-id = "ares-roadmaster"
+id = "vehicle/ares-roadmaster"
 category = "trucks-and-vans"
 vehicle = { skill = "pilot-ground-craft", specializations = ["wheeled"], handling = [3, 3], speed = [3, 3], acceleration = 1, body = 18, armor = 18, pilot = 3, sensor = 3, seats = 8 }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
@@ -4787,7 +4787,7 @@ cost = 52000
 avail = 8
 
 [[gear]]
-id = "gmc-bulldog-step-van"
+id = "vehicle/gmc-bulldog-step-van"
 category = "trucks-and-vans"
 vehicle = { skill = "pilot-ground-craft", specializations = ["wheeled"], handling = [3, 3], speed = [3, 3], acceleration = 1, body = 16, armor = 12, pilot = 1, sensor = 2, seats = 6 }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
@@ -4795,7 +4795,7 @@ sensor-max = 7
 cost = 35000
 
 [[gear]]
-id = "rover-model-2072"
+id = "vehicle/rover-model-2072"
 category = "trucks-and-vans"
 vehicle = { skill = "pilot-ground-craft", specializations = ["wheeled"], handling = [5, 5], speed = [4, 4], acceleration = 2, body = 15, armor = 12, pilot = 2, sensor = 4, seats = 6 }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
@@ -4804,7 +4804,7 @@ cost = 68000
 avail = 10
 
 [[gear]]
-id = "toyota-gopher"
+id = "vehicle/toyota-gopher"
 category = "trucks-and-vans"
 vehicle = { skill = "pilot-ground-craft", specializations = ["wheeled"], handling = [5, 5], speed = [4, 4], acceleration = 2, body = 14, armor = 10, pilot = 1, sensor = 2, seats = 3 }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
@@ -4812,18 +4812,18 @@ sensor-max = 7
 cost = 25000
 
 [[gear]]
-id = "morgan-cutlass"
+id = "vehicle/morgan-cutlass"
 category = "boats"
 vehicle = { skill = "pilot-watercraft", specializations = ["motorboat"], handling = [5, 5], speed = [4, 4], acceleration = 2, body = 16, armor = 10, pilot = 3, sensor = 5, seats = 6, mounts = ["heavy", "heavy"] }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
 sensor-max = 7
-features = ["manual-mounts"]
+features = ["feature/manual-mounts"]
 cost = 96000
 avail = 14
 legality = "restricted"
 
 [[gear]]
-id = "samuvani-criscraft-otter"
+id = "vehicle/samuvani-criscraft-otter"
 category = "boats"
 vehicle = { skill = "pilot-watercraft", specializations = ["motorboat"], handling = [4, 4], speed = [3, 3], acceleration = 2, body = 12, armor = 6, pilot = 2, sensor = 2, seats = 8 }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
@@ -4831,7 +4831,7 @@ sensor-max = 7
 cost = 21000
 
 [[gear]]
-id = "yongkang-gala-trinity"
+id = "vehicle/yongkang-gala-trinity"
 category = "boats"
 vehicle = { skill = "pilot-watercraft", specializations = ["motorboat"], handling = [5, 5], speed = [6, 6], acceleration = 3, body = 10, armor = 6, pilot = 1, sensor = 1, seats = 3 }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
@@ -4840,16 +4840,16 @@ cost = 37000
 avail = 8
 
 [[gear]]
-id = "proteus-lamprey"
+id = "vehicle/proteus-lamprey"
 category = "submarines"
 vehicle = { skill = "pilot-watercraft", specializations = ["submarine"], handling = [3, 3], speed = [2, 2], acceleration = 1, body = 6, armor = 6, pilot = 1, sensor = 3, seats = 4 }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
 sensor-max = 7
-features = ["drone-rack", "open-to-the-water"]
+features = ["feature/drone-rack", "feature/open-to-the-water"]
 cost = 14000
 
 [[gear]]
-id = "vulkan-electronaut"
+id = "vehicle/vulkan-electronaut"
 category = "submarines"
 vehicle = { skill = "pilot-watercraft", specializations = ["submarine"], handling = [3, 3], speed = [3, 3], acceleration = 1, body = 12, armor = 10, pilot = 4, sensor = 4, seats = 2 }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
@@ -4858,7 +4858,7 @@ cost = 108000
 avail = 10
 
 [[gear]]
-id = "artemis-industries-nightwing"
+id = "vehicle/artemis-industries-nightwing"
 category = "fixed-wing-aircraft"
 vehicle = { skill = "pilot-aircraft", specializations = ["fixed-wing"], handling = [6, 6], speed = [3, 3], acceleration = 1, body = 4, armor = 0, pilot = 1, sensor = 1, seats = 1 }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
@@ -4867,7 +4867,7 @@ cost = 20000
 avail = 8
 
 [[gear]]
-id = "cessna-c750"
+id = "vehicle/cessna-c750"
 category = "fixed-wing-aircraft"
 vehicle = { skill = "pilot-aircraft", specializations = ["fixed-wing"], handling = [3, 3], speed = [5, 5], acceleration = 3, body = 18, armor = 4, pilot = 2, sensor = 2, seats = 4 }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
@@ -4876,17 +4876,17 @@ cost = 146000
 avail = 8
 
 [[gear]]
-id = "renault-fiat-fokker-tundra-9"
+id = "vehicle/renault-fiat-fokker-tundra-9"
 category = "fixed-wing-aircraft"
 vehicle = { skill = "pilot-aircraft", specializations = ["fixed-wing"], handling = [3, 3], speed = [4, 4], acceleration = 3, body = 20, armor = 10, pilot = 3, sensor = 3, seats = 24 }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
 sensor-max = 7
-features = ["amphibious"]
+features = ["feature/amphibious"]
 cost = 300000
 avail = 12
 
 [[gear]]
-id = "ares-dragon"
+id = "vehicle/ares-dragon"
 category = "rotorcraft"
 vehicle = { skill = "pilot-aircraft", specializations = ["rotary-wing"], handling = [4, 4], speed = [4, 4], acceleration = 3, body = 22, armor = 8, pilot = 3, sensor = 3, seats = 18 }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
@@ -4895,7 +4895,7 @@ cost = 355000
 avail = 12
 
 [[gear]]
-id = "nissan-hound"
+id = "vehicle/nissan-hound"
 category = "rotorcraft"
 vehicle = { skill = "pilot-aircraft", specializations = ["rotary-wing"], handling = [5, 5], speed = [4, 4], acceleration = 3, body = 16, armor = 16, pilot = 2, sensor = 4, seats = 12, mounts = ["standard", "standard"] }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
@@ -4905,7 +4905,7 @@ avail = 13
 legality = "restricted"
 
 [[gear]]
-id = "northrup-wasp"
+id = "vehicle/northrup-wasp"
 category = "rotorcraft"
 vehicle = { skill = "pilot-aircraft", specializations = ["rotary-wing"], handling = [5, 5], speed = [5, 5], acceleration = 3, body = 10, armor = 8, pilot = 3, sensor = 3, seats = 1, mounts = ["heavy"] }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
@@ -4915,7 +4915,7 @@ avail = 12
 legality = "restricted"
 
 [[gear]]
-id = "ares-venture"
+id = "vehicle/ares-venture"
 category = "vectored-thrust-aircraft"
 vehicle = { skill = "pilot-aircraft", specializations = ["vectored-thrust"], handling = [5, 5], speed = [7, 7], acceleration = 4, body = 16, armor = 14, pilot = 4, sensor = 4, seats = 6 }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
@@ -4925,7 +4925,7 @@ avail = 12
 legality = "forbidden"
 
 [[gear]]
-id = "federated-boeing-commuter"
+id = "vehicle/federated-boeing-commuter"
 category = "vectored-thrust-aircraft"
 vehicle = { skill = "pilot-aircraft", specializations = ["tilt-wing"], handling = [3, 3], speed = [3, 3], acceleration = 3, body = 16, armor = 8, pilot = 3, sensor = 3, seats = 30 }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
@@ -4934,7 +4934,7 @@ cost = 350000
 avail = 10
 
 [[gear]]
-id = "gmc-banshee"
+id = "vehicle/gmc-banshee"
 category = "vectored-thrust-aircraft"
 vehicle = { skill = "pilot-aircraft", specializations = ["vectored-thrust"], handling = [6, 6], speed = [8, 8], acceleration = 4, body = 20, armor = 18, pilot = 4, sensor = 6, seats = 12 }
 takes = ["weapon-mount", "sensor", "rigger-interface"]
@@ -4944,145 +4944,145 @@ avail = 24
 legality = "forbidden"
 
 [[gear]]
-id = "shiawase-kanmushi"
+id = "drone/shiawase-kanmushi"
 category = "microdrones"
 vehicle = { skill = "pilot-walker", specializations = ["quadruped"], handling = [4, 4], speed = [2, 2], acceleration = 1, body = 0, armor = 0, pilot = 3, sensor = 3 }
 takes = ["weapon-mount", "sensor"]
 sensor-max = 3
-includes = ["rigger-interface"]
-features = ["climbs-walls"]
+includes = ["vehicle-mod/rigger-interface"]
+features = ["feature/climbs-walls"]
 cost = 1000
 avail = 8
 
 [[gear]]
-id = "sikorsky-bell-microskimmer"
+id = "drone/sikorsky-bell-microskimmer"
 category = "microdrones"
 vehicle = { skill = "pilot-ground-craft", specializations = ["hovercraft"], handling = [3, 3], speed = [3, 3], acceleration = 1, body = 0, armor = 0, pilot = 3, sensor = 3 }
 takes = ["weapon-mount", "sensor"]
 sensor-max = 3
-includes = ["rigger-interface"]
-features = ["crosses-water"]
+includes = ["vehicle-mod/rigger-interface"]
+features = ["feature/crosses-water"]
 cost = 1000
 avail = 6
 
 [[gear]]
-id = "horizon-flying-eye"
+id = "drone/horizon-flying-eye"
 category = "minidrones"
 vehicle = { skill = "pilot-aircraft", handling = [4, 4], speed = [3, 3], acceleration = 2, body = 1, armor = 0, pilot = 3, sensor = 3 }
 takes = ["weapon-mount", "sensor"]
 sensor-max = 3
-includes = ["rigger-interface"]
+includes = ["vehicle-mod/rigger-interface"]
 cost = 2000
 avail = 8
 
 [[gear]]
-id = "horizon-flying-eye-armed"
+id = "drone/horizon-flying-eye-armed"
 category = "minidrones"
 vehicle = { skill = "pilot-aircraft", handling = [4, 4], speed = [3, 3], acceleration = 2, body = 1, armor = 0, pilot = 3, sensor = 3 }
 takes = ["weapon-mount", "sensor"]
 sensor-max = 3
-includes = ["rigger-interface", "flash-pak", "smoke-grenade"]
-features = ["flash-pak-and-grenade"]
+includes = ["vehicle-mod/rigger-interface", "explosive/flash-pak", "explosive/smoke-grenade"]
+features = ["feature/flash-pak-and-grenade"]
 cost = 2500
 avail = 8
 
 [[gear]]
-id = "mct-fly-spy"
+id = "drone/mct-fly-spy"
 category = "minidrones"
 vehicle = { skill = "pilot-aircraft", handling = [4, 4], speed = [3, 3], acceleration = 2, body = 1, armor = 0, pilot = 3, sensor = 3 }
 takes = ["weapon-mount", "sensor"]
 sensor-max = 3
-includes = ["rigger-interface"]
+includes = ["vehicle-mod/rigger-interface"]
 cost = 2000
 avail = 8
 
 [[gear]]
-id = "aztechnology-crawler"
+id = "drone/aztechnology-crawler"
 category = "small-drones"
 vehicle = { skill = "pilot-walker", handling = [4, 4], speed = [3, 3], acceleration = 1, body = 3, armor = 3, pilot = 4, sensor = 3 }
 takes = ["weapon-mount", "sensor"]
 sensor-max = 3
-includes = ["rigger-interface"]
-features = ["pistol-mount"]
+includes = ["vehicle-mod/rigger-interface"]
+features = ["feature/pistol-mount"]
 cost = 4000
 avail = 4
 
 [[gear]]
-id = "lockheed-optic-x2"
+id = "drone/lockheed-optic-x2"
 category = "small-drones"
 vehicle = { skill = "pilot-aircraft", handling = [4, 4], speed = [4, 4], acceleration = 3, body = 2, armor = 2, pilot = 3, sensor = 3 }
 takes = ["weapon-mount", "sensor"]
 sensor-max = 3
-includes = ["rigger-interface"]
-features = ["signature-reduction"]
+includes = ["vehicle-mod/rigger-interface"]
+features = ["feature/signature-reduction"]
 cost = 21000
 avail = 10
 
 [[gear]]
-id = "ares-duelist"
+id = "drone/ares-duelist"
 category = "medium-drones"
 vehicle = { skill = "pilot-walker", specializations = ["biped"], handling = [3, 3], speed = [3, 3], acceleration = 1, body = 4, armor = 4, pilot = 3, sensor = 3 }
 takes = ["weapon-mount", "sensor"]
 sensor-max = 4
-includes = ["rigger-interface"]
-features = ["sword-arms"]
+includes = ["vehicle-mod/rigger-interface"]
+features = ["feature/sword-arms"]
 cost = 4500
 avail = 5
 legality = "restricted"
 
 [[gear]]
-id = "gm-nissan-doberman"
+id = "drone/gm-nissan-doberman"
 category = "medium-drones"
 vehicle = { skill = "pilot-ground-craft", specializations = ["tracked"], handling = [5, 5], speed = [3, 3], acceleration = 1, body = 4, armor = 4, pilot = 3, sensor = 3, mounts = ["standard"] }
 takes = ["weapon-mount", "sensor"]
 sensor-max = 4
-includes = ["rigger-interface"]
+includes = ["vehicle-mod/rigger-interface"]
 cost = 5000
 avail = 4
 legality = "restricted"
 
 [[gear]]
-id = "mct-nissan-roto-drone"
+id = "drone/mct-nissan-roto-drone"
 category = "medium-drones"
 vehicle = { skill = "pilot-aircraft", specializations = ["rotary-wing"], handling = [4, 4], speed = [4, 4], acceleration = 2, body = 4, armor = 4, pilot = 3, sensor = 3, mount-body = 3 }
 takes = ["weapon-mount", "sensor"]
 sensor-max = 4
-includes = ["rigger-interface"]
-features = ["more-mounts"]
+includes = ["vehicle-mod/rigger-interface"]
+features = ["feature/more-mounts"]
 cost = 5000
 avail = 6
 
 [[gear]]
-id = "cyberspace-designs-dalmatian"
+id = "drone/cyberspace-designs-dalmatian"
 category = "large-drones"
 vehicle = { skill = "pilot-aircraft", handling = [5, 5], speed = [5, 5], acceleration = 3, body = 5, armor = 5, pilot = 3, sensor = 3 }
 takes = ["weapon-mount", "sensor"]
 sensor-max = 5
-includes = ["rigger-interface"]
+includes = ["vehicle-mod/rigger-interface"]
 cost = 10000
 avail = 6
 legality = "restricted"
 
 [[gear]]
-id = "steel-lynx"
+id = "drone/steel-lynx"
 category = "large-drones"
 vehicle = { skill = "pilot-ground-craft", specializations = ["wheeled"], handling = [5, 5], speed = [4, 4], acceleration = 2, body = 6, armor = 12, pilot = 3, sensor = 3, mounts = ["heavy"] }
 takes = ["weapon-mount", "sensor"]
 sensor-max = 5
-includes = ["rigger-interface"]
+includes = ["vehicle-mod/rigger-interface"]
 cost = 25000
 avail = 10
 legality = "restricted"
 
 [[gear]]
-id = "rigger-interface"
+id = "vehicle-mod/rigger-interface"
 category = "vehicle-modifications"
 fits = { kind = "rigger-interface" }
 cost = 1000
 avail = 4
 
 [[gear]]
-id = "standard-weapon-mount"
+id = "vehicle-mod/standard-weapon-mount"
 category = "vehicle-modifications"
 fits = { kind = "weapon-mount" }
 takes = ["manual-operation"]
@@ -5092,7 +5092,7 @@ avail = 8
 legality = "forbidden"
 
 [[gear]]
-id = "heavy-weapon-mount"
+id = "vehicle-mod/heavy-weapon-mount"
 category = "vehicle-modifications"
 fits = { kind = "weapon-mount" }
 takes = ["manual-operation"]
@@ -5102,7 +5102,7 @@ avail = 14
 legality = "forbidden"
 
 [[gear]]
-id = "manual-operation"
+id = "vehicle-mod/manual-operation"
 category = "vehicle-modifications"
 fits = { kind = "manual-operation" }
 adds-avail = true

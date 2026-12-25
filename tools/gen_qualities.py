@@ -98,7 +98,7 @@ q("guts", P, "karma = 10", ("Guts", 74), ("Mut", 85),
   extra='effects = [{ dice = { when = "resisting-fear", by = 2 } }]')
 # Not with Pain Resistance (Core p.74, GRW p.84), pain editor or damage compensators. Ruling (user, 2026-12-24): ignores boxes on each monitor.
 q("high-pain-tolerance", P, "ratings = [7, 14, 21]", ("High Pain Tolerance", 74),
-  ("Hohe Schmerztoleranz", 84), requires='{ not = { any = [{ adept-power = "pain-resistance" }, { gear = "pain-editor" }, { gear = "damage-compensators" }] } }',
+  ("Hohe Schmerztoleranz", 84), requires='{ not = { any = [{ adept-power = "pain-resistance" }, { gear = "bio/pain-editor" }, { gear = "bio/damage-compensators" }] } }',
   extra='effects = [{ modify = { stat = "wound-boxes-ignored", by = [1, 2, 3] } }]')
 HOME_GROUND = ["astral-acclimation", "you-know-a-guy", "digital-turf", "the-transporter",
                "on-the-lam", "street-politics"]
@@ -345,7 +345,7 @@ way("warriors-way", 20, ("The Warrior's Way", 178), ("Der Weg des Kriegers", 208
     ["blind-fighting", "combat-sense", "counterstrike", "critical-strike",
      IMPROVED + '[{ category = "combat" }]', 'id = "improved-potential", limits = ["physical"]',
      "killing-hands", "missile-mastery", "motion-sense", "rapid-draw"],
-    before="# Improved Ability: EN any skill, DE combat skills; DE wins.", after='foci = ["weapon-focus"]')
+    before="# Improved Ability: EN any skill, DE combat skills; DE wins.", after='foci = ["focus/weapon"]')
 sg("spirit-champion", P, "karma = 14", ("Spirit Champion", 199), ("Held der Geisterwelt", 231), requires=MAGIC,
   extra='''effects = [
     { dice = { pool = { skill = "summoning" }, by = 1, when = "summoning-with-extra-reagents" } },

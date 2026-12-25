@@ -41,12 +41,12 @@ fn held(id: &str, hand: &str) -> String {
     format!("[[gear]]\nid = \"{id}\"\n{hand}")
 }
 
-const LEFT_ARM: &str = "[[gear]]\nid = \"obvious-full-arm\"\nside = \"left\"\n\
+const LEFT_ARM: &str = "[[gear]]\nid = \"cyber/obvious-full-arm\"\nside = \"left\"\n\
     agility = 5\nstrength = 9\n";
 
 #[test]
 fn the_off_hand_costs_two_dice() {
-    let each = ["", "right", "left", "both"].map(|hand| held("ares-predator-v", hand));
+    let each = ["", "right", "left", "both"].map(|hand| held("weapon/ares-predator-v", hand));
     let mut c = with(&each.concat());
     assert_eq!(attacks(&c), [(7, 5), (7, 5), (5, 5), (7, 5)]);
     c.main_hand = Side::Left;
@@ -58,30 +58,30 @@ fn the_off_hand_costs_two_dice() {
 #[test]
 fn a_weapon_goes_by_the_arms_that_hold_it() {
     let each = [
-        held("sword", ""),
-        held("sword", "left"),
-        held("sword", "both"),
-        held("katana", ""),
-        held("ak-97", ""),
-        held("ak-97", "right"),
+        held("weapon/sword", ""),
+        held("weapon/sword", "left"),
+        held("weapon/sword", "both"),
+        held("weapon/katana", ""),
+        held("weapon/ak-97", ""),
+        held("weapon/ak-97", "right"),
     ];
     // Both arms: (4 + 5) / 2 and (5 + 9) / 2, rounded up.
     let c = with(&(LEFT_ARM.to_owned() + &each.concat()));
     let both = (8, 7);
     assert_eq!(attacks(&c), [(7, 5), (6, 9), both, both, both, (7, 5)]);
     // Behind a cyberhand is the body's arm.
-    let hand = LEFT_ARM.replace("obvious-full-arm", "obvious-hand");
-    let c = with(&(hand + &held("sword", "left")));
+    let hand = LEFT_ARM.replace("cyber/obvious-full-arm", "cyber/obvious-hand");
+    let c = with(&(hand + &held("weapon/sword", "left")));
     assert_eq!(attacks(&c), [(5, 5)]);
 }
 
 #[test]
 fn a_built_in_weapon_goes_by_its_limb() {
-    let spurs = "[[gear.with]]\nid = \"spurs\"\n";
-    let c = with(&format!("{LEFT_ARM}{spurs}{}", held("spurs", "left")));
+    let spurs = "[[gear.with]]\nid = \"cyber/spurs\"\n";
+    let c = with(&format!("{LEFT_ARM}{spurs}{}", held("cyber/spurs", "left")));
     assert_eq!(attacks(&c), [(6, 9), (6, 9)]);
-    let leg = "[[gear]]\nid = \"obvious-full-leg\"\nside = \"left\"\n\
-        [[gear.with]]\nid = \"cyber-light-pistol\"\n";
+    let leg = "[[gear]]\nid = \"cyber/obvious-full-leg\"\nside = \"left\"\n\
+        [[gear.with]]\nid = \"cyber/light-pistol\"\n";
     // No hand, no off hand.
     assert_eq!(attacks(&with(leg)), [(6, 3)]);
 
@@ -89,9 +89,9 @@ fn a_built_in_weapon_goes_by_its_limb() {
     let limb = format!("{LEFT_ARM}{spurs}hand = \"left\"\n");
     for gear in [
         &limb,
-        &held("spurs", "both"),
-        &held("katana", "left"),
-        &held("glasses", "left"),
+        &held("cyber/spurs", "both"),
+        &held("weapon/katana", "left"),
+        &held("vision/glasses", "left"),
     ] {
         let problems = with(gear).check(&rules);
         let refused = |p: &String| p.contains("is not held like that");
@@ -124,13 +124,16 @@ fn aimed(c: &Character) -> Vec<(i32, [i32; 2], [i32; 2])> {
 #[test]
 fn a_smartlink_or_a_laser_sight_aims() {
     let linked = |link: &str, gun: &str| {
-        let c = with(&format!("{link}{}{gun}", held("ares-predator-v", "")));
+        let c = with(&format!(
+            "{link}{}{gun}",
+            held("weapon/ares-predator-v", "")
+        ));
         aimed(&c)[0]
     };
-    let laser = "[[gear.with]]\nid = \"laser-sight\"\n";
-    let glasses = "[[gear]]\nid = \"glasses\"\nrating = 1\n\
-        [[gear.with]]\nid = \"smartlink\"\n";
-    let implant = "[[gear]]\nid = \"cyber-smartlink\"\n";
+    let laser = "[[gear.with]]\nid = \"accessory/laser-sight\"\n";
+    let glasses = "[[gear]]\nid = \"vision/glasses\"\nrating = 1\n\
+        [[gear.with]]\nid = \"vision/smartlink\"\n";
+    let implant = "[[gear]]\nid = \"cyber/smartlink\"\n";
     let off = "offline = true\n";
     let both = &format!("{glasses}{implant}");
     let rc = [3, 3];
@@ -150,7 +153,7 @@ fn a_smartlink_or_a_laser_sight_aims() {
 
 #[test]
 fn a_whip_is_more_accurate_with_wifi() {
-    let whip = held("monofilament-whip", "");
+    let whip = held("weapon/monofilament-whip", "");
     let accuracy = |gear: &str| {
         let c = with(gear);
         let rules = rules();
@@ -163,19 +166,19 @@ fn a_whip_is_more_accurate_with_wifi() {
 
 #[test]
 fn recoil_goes_by_the_arms_and_what_is_deployed() {
-    let ak = held("ak-97", "right");
-    let parts = "[[gear.with]]\nid = \"gas-vent-system\"\nrating = 3\n\
-        [[gear.with]]\nid = \"bipod\"\n";
+    let ak = held("weapon/ak-97", "right");
+    let parts = "[[gear.with]]\nid = \"accessory/gas-vent-system\"\nrating = 3\n\
+        [[gear.with]]\nid = \"accessory/bipod\"\n";
     let recoil = |gear: &str| aimed(&with(gear)).pop().unwrap().2;
     // 1 + 5 / 3, rounded up.
     assert_eq!(recoil(&ak), [3, 3]);
     assert_eq!(recoil(&format!("{ak}{parts}")), [6, 8]);
-    assert_eq!(recoil(&held("ingram-smartgun-x", "")), [5, 6]);
+    assert_eq!(recoil(&held("weapon/ingram-smartgun-x", "")), [5, 6]);
     // The built-in tripod or a bipod, not both.
-    let rpk = held("rpk-hmg", "");
+    let rpk = held("weapon/rpk-hmg", "");
     assert_eq!(recoil(&rpk), [3, 9]);
     assert_eq!(recoil(&format!("{rpk}{parts}")), [6, 12]);
-    let left = held("ak-97", "left");
+    let left = held("weapon/ak-97", "left");
     assert_eq!(recoil(&format!("{LEFT_ARM}{left}")), [4, 4]);
 }
 
@@ -197,27 +200,33 @@ fn a_specialization_counts_with_what_it_covers() {
         (pool.total(), listed)
     };
     let pistols = |name, weapon| specialized("pistols", name, false, weapon);
-    assert_eq!(pistols("semi-automatics", "ares-predator-v"), (9, false));
     assert_eq!(
-        pistols("semi-automatics", "ruger-super-warhawk"),
+        pistols("semi-automatics", "weapon/ares-predator-v"),
+        (9, false)
+    );
+    assert_eq!(
+        pistols("semi-automatics", "weapon/ruger-super-warhawk"),
         (7, false)
     );
-    assert_eq!(pistols("revolvers", "ruger-super-warhawk"), (9, false));
     assert_eq!(
-        specialized("blades", "parrying", false, "sword"),
+        pistols("revolvers", "weapon/ruger-super-warhawk"),
+        (9, false)
+    );
+    assert_eq!(
+        specialized("blades", "parrying", false, "weapon/sword"),
         (7, false)
     );
-    let own = specialized("pistols", "Ares pistols", true, "ares-predator-v");
+    let own = specialized("pistols", "Ares pistols", true, "weapon/ares-predator-v");
     assert_eq!(own, (7, true));
 }
 
 #[test]
 fn a_covering_specialization_competes_with_the_activesoft() {
-    let gear = "[[gear]]\nid = \"skilljack\"\nrating = 6\n\
-        [[gear]]\nid = \"skillwires\"\nrating = 6\n\
-        [[gear]]\nid = \"activesoft\"\nskill = \"pistols\"\nrating = RATED\n";
+    let gear = "[[gear]]\nid = \"cyber/skilljack\"\nrating = 6\n\
+        [[gear]]\nid = \"cyber/skillwires\"\nrating = 6\n\
+        [[gear]]\nid = \"software/activesoft\"\nskill = \"pistols\"\nrating = RATED\n";
     let dice = |rating: &str| {
-        let gear = gear.replace("RATED", rating) + &held("ares-predator-v", "");
+        let gear = gear.replace("RATED", rating) + &held("weapon/ares-predator-v", "");
         let mut c = with(&gear);
         c.skills[0].specializations.push("semi-automatics".into());
         let rules = rules();
@@ -234,9 +243,9 @@ fn a_covering_specialization_competes_with_the_activesoft() {
 
 #[test]
 fn encumbrance_spares_a_cyberarm() {
-    let armor = "[[gear]]\nid = \"armor-jacket\"\n\
-        [[gear]]\nid = \"helmet\"\n[[gear]]\nid = \"ballistic-shield\"\n";
-    let hands = ["right", "left", "both"].map(|hand| held("ares-predator-v", hand));
+    let armor = "[[gear]]\nid = \"armor/armor-jacket\"\n\
+        [[gear]]\nid = \"armor/helmet\"\n[[gear]]\nid = \"armor/ballistic-shield\"\n";
+    let hands = ["right", "left", "both"].map(|hand| held("weapon/ares-predator-v", hand));
     let dice = |gear: &str| {
         let mut c = with(&format!("{LEFT_ARM}{gear}{}", hands.concat()));
         c.attributes.insert(Attribute::Strength, 2);
@@ -244,7 +253,7 @@ fn encumbrance_spares_a_cyberarm() {
         let lowered = c.attribute(&rules, Attribute::Agility);
         let attacks = c
             .weapons(&rules)
-            .filter(|(_, g, _)| g.id == "ares-predator-v");
+            .filter(|(_, g, _)| g.id == "weapon/ares-predator-v");
         let dice = attacks.map(|(pick, gear, host)| {
             let attack = c.attack(&rules, pick, host, &gear.weapons[0]);
             attack.pool.unwrap().total()
@@ -258,7 +267,7 @@ fn encumbrance_spares_a_cyberarm() {
 
 #[test]
 fn what_a_launcher_fires_has_no_dice_of_its_own() {
-    let (c, rules) = (with(&held("fragmentation-rocket", "")), rules());
+    let (c, rules) = (with(&held("explosive/fragmentation-rocket", "")), rules());
     let (pick, gear, host) = c.weapons(&rules).next().unwrap();
     let attack = c.attack(&rules, pick, host, &gear.weapons[0]);
     assert!(attack.pool.is_none() && gear.grips(None).is_empty());
@@ -309,28 +318,36 @@ fn ammunition_changes_the_damage() {
         shots.into_iter().next().unwrap()
     };
     let pistol = [5, 20, 40, 60];
-    let heavy = |ammo: &str| one("ares-predator-v", ammo, "heavy-pistols");
+    let heavy = |ammo: &str| one("weapon/ares-predator-v", ammo, "heavy-pistols");
     // The example of the books (Core p.434, GRW p.436).
-    assert_eq!(heavy("explosive-rounds"), shot("9P", -2, pistol));
-    assert_eq!(heavy("stick-n-shock"), shot("6S(e)", -5, pistol));
-    assert_eq!(heavy("gel-rounds"), shot("8S", 0, pistol));
-    assert_eq!(heavy("flechette-rounds"), shot("10P(f)", 4, pistol));
-    let shotgun = one("enfield-as-7", "flechette-rounds", "shotguns");
+    assert_eq!(heavy("ammo/explosive-rounds"), shot("9P", -2, pistol));
+    assert_eq!(heavy("ammo/stick-n-shock"), shot("6S(e)", -5, pistol));
+    assert_eq!(heavy("ammo/gel-rounds"), shot("8S", 0, pistol));
+    assert_eq!(heavy("ammo/flechette-rounds"), shot("10P(f)", 4, pistol));
+    let shotgun = one("weapon/enfield-as-7", "ammo/flechette-rounds", "shotguns");
     assert_eq!(shotgun, shot("15P(f)", 4, [15, 30, 45, 60]));
     // Counted in already.
-    let needler = one("ares-viper-slivergun", "flechette-rounds", "heavy-pistols");
+    let needler = one(
+        "weapon/ares-viper-slivergun",
+        "ammo/flechette-rounds",
+        "heavy-pistols",
+    );
     assert_eq!(needler, shot("9P(f)", 4, pistol));
     // The launcher has no damage of its own.
-    let launcher = one("ares-antioch-2", "high-explosive-grenade", "");
+    let launcher = one(
+        "weapon/ares-antioch-2",
+        "explosive/high-explosive-grenade",
+        "",
+    );
     assert_eq!(launcher, shot("16P", -2, [50, 100, 150, 500]));
 }
 
 #[test]
 fn ways_with_the_same_ammunition_share_it() {
-    let rounds = bought("apds", "light-pistols") + &bought("gel-rounds", "heavy-pistols");
-    let omni = "[[gear]]\nid = \"taurus-omni-6\"\n\
-        [[gear.loaded]]\nid = \"apds\"\nclass = \"light-pistols\"\n\
-        [[gear.loaded]]\nid = \"gel-rounds\"\nclass = \"heavy-pistols\"\n";
+    let rounds = bought("ammo/apds", "light-pistols") + &bought("ammo/gel-rounds", "heavy-pistols");
+    let omni = "[[gear]]\nid = \"weapon/taurus-omni-6\"\n\
+        [[gear.loaded]]\nid = \"ammo/apds\"\nclass = \"light-pistols\"\n\
+        [[gear.loaded]]\nid = \"ammo/gel-rounds\"\nclass = \"heavy-pistols\"\n";
     let range = [5, 15, 30, 50];
     let mut c = with(&(omni.to_owned() + &rounds));
     assert_eq!(shots(&c), [shot("6P", -4, range), shot("7S", 0, range)]);
@@ -338,7 +355,11 @@ fn ways_with_the_same_ammunition_share_it() {
     c.gear.truncate(1);
     assert_eq!(shots(&c), [shot("6P", 0, range), shot("7P", -1, range)]);
 
-    let c = with(&loaded("defiance-t-250", "explosive-rounds", "shotguns"));
+    let c = with(&loaded(
+        "weapon/defiance-t-250",
+        "ammo/explosive-rounds",
+        "shotguns",
+    ));
     let both = [
         shot("11P", -2, [10, 40, 80, 150]),
         shot("10P", -2, [5, 20, 40, 60]),
@@ -351,11 +372,11 @@ fn a_weapon_fires_only_what_suits_it() {
     let rules = rules();
     for (weapon, ammo, class) in [
         // Another class, no full-auto mode, flechettes only, for grenades.
-        ("ares-predator-v", "apds", "light-pistols"),
-        ("uzi-iv", "tracer-rounds", "submachine-guns"),
-        ("ares-viper-slivergun", "apds", "heavy-pistols"),
-        ("krime-cannon", "fragmentation-grenade", ""),
-        ("katana", "apds", "heavy-pistols"),
+        ("weapon/ares-predator-v", "ammo/apds", "light-pistols"),
+        ("weapon/uzi-iv", "ammo/tracer-rounds", "submachine-guns"),
+        ("weapon/ares-viper-slivergun", "ammo/apds", "heavy-pistols"),
+        ("weapon/krime-cannon", "explosive/fragmentation-grenade", ""),
+        ("weapon/katana", "ammo/apds", "heavy-pistols"),
     ] {
         let problems = with(&loaded(weapon, ammo, class)).check(&rules);
         let expected = format!("gear `{weapon}`: does not fire `{ammo}`");
@@ -367,26 +388,26 @@ fn a_weapon_fires_only_what_suits_it() {
 fn tracers_help_without_a_smartgun() {
     let rules = rules();
     let burst = |weapon: &str, class: &str, more: &str| {
-        let c = with(&(loaded(weapon, "tracer-rounds", class) + more));
+        let c = with(&(loaded(weapon, "ammo/tracer-rounds", class) + more));
         let (pick, gear, host) = c.weapons(&rules).next().unwrap();
         let attack = c.attack(&rules, pick, host, &gear.weapons[0]);
         attack.burst_accuracy
     };
-    let link = "[[gear]]\nid = \"cyber-smartlink\"\n";
-    assert_eq!(burst("steyr-tmp", "machine-pistols", link), 1);
-    assert_eq!(burst("ares-alpha", "assault-rifles", ""), 1);
-    assert_eq!(burst("ares-alpha", "assault-rifles", link), 0);
+    let link = "[[gear]]\nid = \"cyber/smartlink\"\n";
+    assert_eq!(burst("weapon/steyr-tmp", "machine-pistols", link), 1);
+    assert_eq!(burst("weapon/ares-alpha", "assault-rifles", ""), 1);
+    assert_eq!(burst("weapon/ares-alpha", "assault-rifles", link), 0);
 }
 
 #[test]
 fn a_bow_is_as_good_as_its_weakest_part() {
     let bow = |rating: u8, arrows: &[u8]| {
-        let mut gear = format!("[[gear]]\nid = \"bow\"\nrating = {rating}\n");
+        let mut gear = format!("[[gear]]\nid = \"weapon/bow\"\nrating = {rating}\n");
         if !arrows.is_empty() {
-            gear += "[[gear.loaded]]\nid = \"arrow\"\n";
+            gear += "[[gear.loaded]]\nid = \"weapon/arrow\"\n";
         }
         for arrow in arrows {
-            gear += &format!("[[gear]]\nid = \"arrow\"\nrating = {arrow}\n");
+            gear += &format!("[[gear]]\nid = \"weapon/arrow\"\nrating = {arrow}\n");
         }
         let mut c = with(&gear);
         c.skills
@@ -403,7 +424,7 @@ fn a_bow_is_as_good_as_its_weakest_part() {
 #[test]
 fn focused_archery_only_spares_the_penalty() {
     let rules = rules();
-    let mut c = with("[[gear]]\nid = \"bow\"\nrating = 8\n");
+    let mut c = with("[[gear]]\nid = \"weapon/bow\"\nrating = 8\n");
     let mut shoot = |level: u8| {
         let power = format!("power = [{{ id = \"focused-archery\", level = {level} }}]");
         c.magic = Some(toml::from_str(&format!("type = \"adept\"\n{power}")).unwrap());
@@ -432,7 +453,8 @@ fn throwing_range_goes_by_strength() {
         });
         ranges.collect::<Vec<_>>()
     };
-    let mut c = with(&(bought("shuriken", "") + &bought("fragmentation-grenade", "")));
+    let mut c =
+        with(&(bought("weapon/shuriken", "") + &bought("explosive/fragmentation-grenade", "")));
     assert_eq!(ends(&c), [[5, 10, 25, 35], [10, 20, 30, 50]]);
     let power = "type = \"adept\"\npower = [{ id = \"precision-throwing\", level = 2 }]";
     c.magic = Some(toml::from_str(power).unwrap());
@@ -447,10 +469,10 @@ fn what_is_fired_or_thrown_has_ranges() {
         let thrown = weapon.skill == "throwing-weapons";
         let fired = !weapon.modes.is_empty() || weapon.skill == "archery";
         // The books print none for the flare launcher.
-        let ranged = thrown || fired && id != "micro-flare-launcher";
+        let ranged = thrown || fired && id != "weapon/micro-flare-launcher";
         assert_eq!(weapon.range.is_some(), ranged, "{id}");
         // The Pain Inducer has a battery, the grapple gun its hook.
-        let ammo = fired && id != "fichetti-pain-inducer" && id != "grapple-gun";
+        let ammo = fired && id != "weapon/fichetti-pain-inducer" && id != "weapon/grapple-gun";
         assert_eq!(weapon.fires.is_some(), ammo, "{id}");
     }
 }

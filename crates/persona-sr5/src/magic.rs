@@ -1284,7 +1284,7 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(outdone_text(&rules, &c, &pick), None);
-        let implant = "[[gear]]\nid = \"wired-reflexes\"\nrating = 1\n";
+        let implant = "[[gear]]\nid = \"cyber/wired-reflexes\"\nrating = 1\n";
         c = Character::from_toml(&(c.to_toml().unwrap() + implant)).unwrap();
         assert_eq!(
             outdone_text(&rules, &c, &pick).unwrap(),

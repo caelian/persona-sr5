@@ -433,8 +433,8 @@ mod tests {
         let quality = |id: &str| format!("[[quality]]\nid = \"{id}\"\n");
         let rated = |id: &str| format!("[[gear]]\nid = \"{id}\"\nrating = 4\n");
         let tolerant = quality("high-pain-tolerance") + "rating = 2\n";
-        let compensators = rated("damage-compensators");
-        let editor = "[[gear]]\nid = \"pain-editor\"\n";
+        let compensators = rated("bio/damage-compensators");
+        let editor = "[[gear]]\nid = \"bio/pain-editor\"\n";
         let split = "4 ignored on either monitor or split";
         for (picks, shown, text) in [
             (String::new(), "..1..2..3.", "-1 per 3 boxes".to_owned()),

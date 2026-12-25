@@ -70,33 +70,33 @@ FEATURES = [
      ("Präzision +1 ab zwei Kugeln, nicht mit Smartgun; nur für vollautomatische Waffen", 437)),
 ]
 WIFI = [
-    ("wifi-local-maps", ("Shows local maps and your position, makes calls", 422),
+    ("local-maps", ("Shows local maps and your position, makes calls", 422),
      ("Zeigt Karten und die eigene Position, telefoniert", 424)),
-    ("wifi-safe-whip", ("Accuracy +2; no entangling on a glitch", 423), ("Präzision +2; verfängt sich nicht bei einem Patzer", 426)),
-    ("wifi-throwing", ("With a smartlink +1 die per throw before at the same target this turn", 424),
+    ("safe-whip", ("Accuracy +2; no entangling on a glitch", 423), ("Präzision +2; verfängt sich nicht bei einem Patzer", 426)),
+    ("throwing", ("With a smartlink +1 die per throw before at the same target this turn", 424),
      ("Mit Smartlink +1 Würfel pro vorherigem Wurf auf dasselbe Ziel in der Kampfrunde", 427)),
-    ("wifi-firearm", ("Shows the ammo; with a DNI, ejecting a clip and changing the mode are Free Actions", 424),
+    ("firearm", ("Shows the ammo; with a DNI, ejecting a clip and changing the mode are Free Actions", 424),
      ("Zeigt die Munition; mit DNI sind Streifen Auswerfen und Moduswechsel Freie Handlungen", 427)),
-    ("wifi-target-health", ("A hit tells the target's health", 424), ("Ein Treffer verrät den Gesundheitszustand des Ziels", 427)),
-    ("wifi-color", ("Changes its color with a Simple Action", 425), ("Farbwechsel mit einer Einfachen Handlung", 427)),
-    ("wifi-dart-report", ("The dart reports whether it injected", 430), ("Der Pfeil meldet, ob er injiziert hat", 433)),
-    ("wifi-detonation", ("The wireless link detonates it even without a DNI", 434),
+    ("target-health", ("A hit tells the target's health", 424), ("Ein Treffer verrät den Gesundheitszustand des Ziels", 427)),
+    ("color", ("Changes its color with a Simple Action", 425), ("Farbwechsel mit einer Einfachen Handlung", 427)),
+    ("dart-report", ("The dart reports whether it injected", 430), ("Der Pfeil meldet, ob er injiziert hat", 433)),
+    ("detonation", ("The wireless link detonates it even without a DNI", 434),
      ("WiFi-Zünder auch ohne DNI", 437)),
-    ("wifi-required", ("Works only with it, on the launcher and what it fires", 431),
+    ("required", ("Works only with it, on the launcher and what it fires", 431),
      ("Funktioniert nur damit, bei Werfer und Geschoss", 434)),
-    ("wifi-quick-folding", ("Folding it is a Free Action", 431), ("Auf- oder Zusammenklappen ist eine Freie Handlung", 436)),
-    ("wifi-tripod", ("Folding and removing it are Free Actions", 433),
+    ("quick-folding", ("Folding it is a Free Action", 431), ("Auf- oder Zusammenklappen ist eine Freie Handlung", 436)),
+    ("tripod", ("Folding and removing it are Free Actions", 433),
      ("Auf- oder Zusammenklappen und Abmontieren sind Freie Handlungen", 434)),
-    ("wifi-quick-release", ("Leaving the harness is a Free Action", 432), ("Das Geschirr Ablegen ist eine Freie Handlung", 434)),
-    ("wifi-laser", ("+1 die on attacks, not with a smartlink; switching it is a Free Action", 432),
+    ("quick-release", ("Leaving the harness is a Free Action", 432), ("Das Geschirr Ablegen ist eine Freie Handlung", 434)),
+    ("laser", ("+1 die on attacks, not with a smartlink; switching it is a Free Action", 432),
      ("+1 Würfel auf Angriffe, nicht mit Smartlink; Schalten ist eine Freie Handlung", 434)),
-    ("wifi-smartgun", ("With a smartlink +1 die on attacks, +2 with an implanted one", 433),
+    ("smartgun", ("With a smartlink +1 die on attacks, +2 with an implanted one", 433),
      ("Mit Smartlink +1 Würfel auf Angriffe, +2 mit einem implantierten", 436)),
-    ("wifi-concealment", ("Another -1 to Concealability", 431), ("Tarnmodifikator noch einmal -1", 436)),
-    ("wifi-remote-fire", ("Fires by remote control", 433), ("Lässt sich ferngesteuert abfeuern", 435)),
-    ("wifi-spares-friends", ("Halves its penalty for chosen characters", 434),
+    ("concealment", ("Another -1 to Concealability", 431), ("Tarnmodifikator noch einmal -1", 436)),
+    ("remote-fire", ("Fires by remote control", 433), ("Lässt sich ferngesteuert abfeuern", 435)),
+    ("spares-friends", ("Halves its penalty for chosen characters", 434),
      ("Halber Malus für ausgewählte Charaktere", 437)),
-    ("wifi-detonator", ("Setting the timer is a Simple Action, detonating a Free Action", 436),
+    ("detonator", ("Setting the timer is a Simple Action, detonating a Free Action", 436),
      ("Timer Programmieren ist eine Einfache, Zünden eine Freie Handlung", 439)),
 ]
 
@@ -126,7 +126,7 @@ def attack(skill, accuracy=None, dv=None, ap=0, reach=0, modes=None, rc=(0, 0), 
            ranges=None, fires=None):
     fields = []
     if usage:
-        fields.append(f"usage = {q(usage)}")
+        fields.append(f"usage = {q('feature/' + usage)}")
     fields.append(f"skill = {q(skill)}")
     if special:
         fields.append(listing("specializations", special))
@@ -195,12 +195,12 @@ def of_class(category):
     return f"{{ class = {q(category)} }}"
 
 # Mini-grenades cost and do the same as the thrown ones.
-GRENADES = items("flash-bang", "fragmentation-grenade", "high-explosive-grenade", "gas-grenade", "smoke-grenade",
-                 "thermal-smoke-grenade")
+GRENADES = items("explosive/flash-bang", "explosive/fragmentation-grenade", "explosive/high-explosive-grenade", "explosive/gas-grenade", "explosive/smoke-grenade",
+                 "explosive/thermal-smoke-grenade")
 # Launchers for either fire both (Core p.431 / GRW p.434).
-ROCKETS = items(*[f"{kind}-{what}" for kind in ("anti-vehicle", "fragmentation", "high-explosive")
+ROCKETS = items(*[f"explosive/{kind}-{what}" for kind in ("anti-vehicle", "fragmentation", "high-explosive")
                   for what in ("rocket", "missile")])
-CANNON = ("assault-cannons", items("assault-cannon-rounds"))
+CANNON = ("assault-cannons", items("ammo/assault-cannon-rounds"))
 GRENADE_LAUNCHER, MISSILE_LAUNCHER = ("grenade-launchers", GRENADES), ("missile-launchers", ROCKETS)
 
 def attacks(*ways):
@@ -237,10 +237,10 @@ def firearm_special(id, category, skill, ammo):
 # (ranges, what it fires) other than those of the class, Core p.429-431 / GRW p.432-434. The dart rifle has
 # those of assault rifles in GRW, of sporting rifles in Core, whose table has none.
 FIRES = {
-    "ares-s-iii-super-squirt": ("light-pistols", items("dmso-gel-packs")),
+    "ares-s-iii-super-squirt": ("light-pistols", items("ammo/dmso-gel-packs")),
     "fichetti-pain-inducer": ("submachine-guns", None),
-    "parashield-dart-pistol": ("heavy-pistols", items("injection-darts")),
-    "parashield-dart-rifle": ("assault-rifles", items("injection-darts")),
+    "parashield-dart-pistol": ("heavy-pistols", items("ammo/injection-darts")),
+    "parashield-dart-rifle": ("assault-rifles", items("ammo/injection-darts")),
     "ingram-valiant": ("light-machine-guns", of_class("machine-guns")),
     "ares-antioch-2": GRENADE_LAUNCHER, "armtech-mgl-12": GRENADE_LAUNCHER,
     "aztechnology-striker": MISSILE_LAUNCHER, "onotari-interceptor": MISSILE_LAUNCHER,
@@ -249,7 +249,7 @@ FIRES = {
 
 def shoots(id, category):
     """What `attack` gets for a firearm."""
-    usual = (category, items("taser-darts") if category == "tasers" else of_class(category))
+    usual = (category, items("ammo/taser-darts") if category == "tasers" else of_class(category))
     ranges, fires = FIRES.get(id, usual)
     return {"ranges": ranges, "fires": fires}
 
@@ -274,7 +274,7 @@ CLASSES = {
     "cannons-and-launchers": ("heavy-weapons", TOP_UNDER, 431, 434),
 }
 SMART, LASER, VENT, PAD, SCOPE, QUIET = (
-    "smartgun-system-internal", "laser-sight", "gas-vent-system", "shock-pad", "imaging-scope", "silencer")
+    "accessory/smartgun-system-internal", "accessory/laser-sight", "accessory/gas-vent-system", "accessory/shock-pad", "vision/imaging-scope", "accessory/silencer")
 # (class, name, DE name, Accuracy, damage, AP, modes, RC, ammo, avail, legality, cost, includes, features, WiFi).
 FIREARMS = [
     ("tasers", "Defiance EX Shocker", "Defiance EX-Shocker", 4, "9S(e)", -5, "SS", (0, 0), "4m", 0, None, 250, [], [], ["target-health"]),
@@ -283,7 +283,7 @@ FIREARMS = [
     ("hold-outs", "Streetline Special", None, 4, "6P", 0, "SA", (0, 0), "6c", 4, R, 120, [], ["hard-to-detect"], []),
     ("hold-outs", "Walther Palm Pistol", None, 4, "7P", 0, "SS/BF", (0, 0), "2b", 4, R, 180, [], ["both-barrels"], []),
     ("light-pistols", "Ares Light Fire 70", None, 7, "6P", 0, "SA", (0, 0), "16c", 3, R, 200, [], [], []),
-    ("light-pistols", "Ares Light Fire 75", None, 6, "6P", 0, "SA", (0, 0), "16c", 6, F, 1250, [SMART, "light-fire-silencer"], [], []),
+    ("light-pistols", "Ares Light Fire 75", None, 6, "6P", 0, "SA", (0, 0), "16c", 6, F, 1250, [SMART, "accessory/light-fire-silencer"], [], []),
     ("light-pistols", "Beretta 201T", None, 6, "6P", 0, "SA/BF", (0, 1), "21c", 7, R, 210, [], ["detachable-stock"], []),
     ("light-pistols", "Colt America L36", None, 7, "7P", 0, "SA", (0, 0), "11c", 4, R, 320, [], [], []),
     ("light-pistols", "Fichetti Security 600", None, 6, "7P", 0, "SA", (0, 1), "30c", 6, R, 350, [LASER], ["detachable-stock"], []),
@@ -323,7 +323,7 @@ FIREARMS = [
     ("special-weapons", "Parashield Dart Rifle", "Parashield Pfeilgewehr", 6, None, 0, "SA", (0, 0), "6m", 6, R, 1200, [SCOPE], [], ["dart-report"]),
     ("machine-guns", "Ingram Valiant", None, 5, "9P", -2, "BF/FA", (2, 3), "50c/100belt", 12, F, 5800, [LASER, VENT, PAD], ["fixed-stock"], []),
     ("machine-guns", "Stoner-Ares M202", None, 5, "10P", -3, "FA", (0, 0), "50c/100belt", 12, F, 7000, [], [], []),
-    ("machine-guns", "RPK HMG", "RPK SMG", 5, "12P", -4, "FA", (0, 6), "50c/100belt", 16, F, 16300, ["tripod"], [], []),
+    ("machine-guns", "RPK HMG", "RPK SMG", 5, "12P", -4, "FA", (0, 6), "50c/100belt", 16, F, 16300, ["accessory/tripod"], [], []),
     ("cannons-and-launchers", "Ares Antioch-2", None, 4, None, 0, "SS", (0, 0), "8m", 8, F, 3200, [SMART], [], ["detonation"]),
     ("cannons-and-launchers", "ArmTech MGL-12", None, 4, None, 0, "SA", (0, 0), "12c", 10, F, 5000, [], [], ["detonation"]),
     ("cannons-and-launchers", "Aztechnology Striker", None, 5, None, 0, "SS", (0, 0), "1ml", 10, F, 1200, [], [], ["detonation"]),
@@ -394,7 +394,7 @@ def add(g, feature, needs_wifi):
     DOSE = feature("rounds-dose")
     g("bow", ("Bow", 424), ("Bogen", 426), "bows", per(100), per(1),
       extra=[TO_10, attacks(attack("archery", 6, "R+2P", special=["bow"], more=["ap-per-ratings = 4"],
-                                    ranges="bows", fires=items("arrow", "injection-arrow"))), USUALLY_BOTH])
+                                    ranges="bows", fires=items("weapon/arrow", "weapon/injection-arrow"))), USUALLY_BOTH])
     g("arrow", ("Arrow", 424), ("Pfeil", 426), "bows", per(2), per(1), extra=[TO_10])
     g("injection-arrow", ("Injection arrow", 424), ("Injektionspfeil", 426), "bows", per(20),
       "{ base = 2, per-rating = 1 }", R, extra=[TO_10, DOSE])
@@ -405,7 +405,7 @@ def add(g, feature, needs_wifi):
     ]:
         g(slug(en) + "-crossbow", (f"{en} crossbow", 424), (f"{de} Armbrust", 426), "crossbows", cost, avail, legality,
           extra=[attacks(attack("archery", accuracy, dv, ap, ammo="4m", special=["crossbow"],
-                                ranges=slug(en) + "-crossbow", fires=items("bolt", "injection-bolt"))), USUALLY_BOTH])
+                                ranges=slug(en) + "-crossbow", fires=items("weapon/bolt", "weapon/injection-bolt"))), USUALLY_BOTH])
     g("bolt", ("Bolt", 424), ("Bolzen", 426), "crossbows", 5, 2)
     g("injection-bolt", ("Injection bolt", 424), ("Injektionsbolzen", 426), "crossbows", 50, 8, R, extra=[DOSE])
     for id, en, de in [("shuriken", "Shuriken", "Shuriken"), ("throwing-knife", "Throwing knife", "Wurfmesser")]:
@@ -418,7 +418,7 @@ def add(g, feature, needs_wifi):
         skill, mounts, page, de_page = CLASSES[category]
         mounts = MOUNTS.get(id, mounts)
         takes = ["weapon-accessory"] if mounts else []
-        silent = {QUIET, "light-fire-silencer"} & {*includes}
+        silent = {QUIET, "accessory/light-fire-silencer"} & {*includes}
         if "barrel" in mounts and category != "shotguns" and "cy" not in (ammo or "") and not silent:
             takes.append("silencer")
         if category in ("assault-rifles", *HEAVY):
@@ -450,7 +450,7 @@ def add(g, feature, needs_wifi):
         extra.append(listing("takes", takes))
         if includes:
             # What a scope brings along is not bought for it again.
-            extra.append(listing("includes", includes + ["vision-magnification"] * (SCOPE in includes)))
+            extra.append(listing("includes", includes + ["vision/magnification"] * (SCOPE in includes)))
         aimed = [i for i in includes if i in AIM]
         extra += [AIM[i] for i in aimed]
         built_in = built_in + ["double-recoil"] * (category in HEAVY)
@@ -493,7 +493,7 @@ def add(g, feature, needs_wifi):
           extra=([goes] if goes else []) + ([listing("mounts", mounts)] if mounts else []) + extra)
     # Neither book prints an availability: that of the usual silencer (ruling, user 2026-12-24).
     g("light-fire-silencer", ("Light Fire silencer", 425), ("Light-Fire-Schalldämpfer", 428), "weapon-accessories", 750, 9, F,
-      extra=[fits_item("ares-light-fire-70"), listing("mounts", ["barrel"]), feature("much-quieter")])
+      extra=[fits_item("weapon/ares-light-fire-70"), listing("mounts", ["barrel"]), feature("much-quieter")])
 
     # Sold by ten. (id, en, de, classes, load, avail, legality, cost, features).
     for id, en, de, classes, load, avail, legality, cost, does in [
@@ -583,7 +583,7 @@ def add_implants(g, implant, modification, feature, needs_wifi):
         # Those of the usual weapon.
         ranges, fires = GRENADE_LAUNCHER if skill == "heavy-weapons" else (id + "s", of_class(id + "s"))
         takes = [ACCESSORY] + ([SILENCER] if id not in ("shotgun", "grenade-launcher") else [])
-        implant("cyber-" + id, en, "Cybergun, " + de, PAGE, IN, essence, cost, avail, legality,
+        implant(id, en, "Cybergun, " + de, PAGE, IN, essence, cost, avail, legality,
                 [attacks(attack(skill, accuracy, dv, ap, modes=modes, rc=(rc, rc), ammo=ammo, special=special,
                                  ranges=ranges, fires=fires)),
                  listing("includes", [SMART]), AIM[SMART], listing("takes", takes), *([feature(*does)] if does else []),
@@ -591,9 +591,9 @@ def add_implants(g, implant, modification, feature, needs_wifi):
     # In a cyberlimb they use its Capacity, otherwise the port costs Essence.
     implant("external-clip-port", "External clip port", "Externer Munitionsport", (458, 464), IN, 10, 1000,
             extra=["slots = 1", fits(ACCESSORY), 'takes = ["clip"]'])
-    g("cyber-laser-sight", ("Laser sight", 458), ("Lasermarkierer", 464), IN, 1000,
+    g("laser-sight", ("Laser sight", 458), ("Lasermarkierer", 464), IN, 1000,
       extra=[AIM[LASER], "slots = 1", fits(ACCESSORY), needs_wifi("laser")])
-    g("cyber-silencer", ("Silencer/suppressor", 458), ("Schalldämpfer", 464), IN, 1000,
+    g("silencer", ("Silencer/suppressor", 458), ("Schalldämpfer", 464), IN, 1000,
       extra=["slots = 2", fits(SILENCER), feature("quieter")])
 
     for id, en, de, dv, ap, essence, slots, avail, legality, cost, extra in [

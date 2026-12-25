@@ -241,7 +241,7 @@ unmodelled = true
 id = "elemental-weapon"
 # One element per purchase (SG p.170, SG-DE p.197).
 cost = 0.5
-requires = { gear = "weapon-focus" }
+requires = { gear = "focus/weapon" }
 choice = "element"
 unmodelled = true
 

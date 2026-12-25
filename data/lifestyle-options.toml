@@ -93,7 +93,7 @@ id = "safety-third"
 on = "workplace"
 repeatable = true
 points = 1
-requires = { any = [{ gear = "tool-shop" }, { gear = "tool-facility" }] }
+requires = { any = [{ gear = "tool/shop" }, { gear = "tool/facility" }] }
 effects = [{ glitch = { by = -1, when = "in-the-hazardous-workplace" } }]
 
 [[lifestyle-option]]

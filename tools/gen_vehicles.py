@@ -65,7 +65,7 @@ def add(g, feature):
         values += [f"mounts = [{', '.join(map(q, mounts))}]"] if mounts else []
         values += more
         # Drones have the interface (Core p.265 / GRW p.263).
-        includes = (["rigger-interface"] if drone else []) + [*includes]
+        includes = (["vehicle-mod/rigger-interface"] if drone else []) + [*includes]
         takes = ["weapon-mount", "sensor"] + ([] if drone else ["rigger-interface"])
         g(id, (en, page), (de, de_page), category, cost, avail, legality,
           extra=[f"vehicle = {{ {', '.join(values)} }}", f"takes = [{', '.join(map(q, takes))}]", f"sensor-max = {sensor_max}"]
@@ -123,7 +123,7 @@ def add(g, feature):
         ("horizon-flying-eye", "Horizon Flying Eye", None, "minidrones", AIR, None, EYE, 8, None, 2000, {}),
         ("horizon-flying-eye-armed", "Horizon Flying Eye with flash-pak and smoke grenade",
          "Horizon Flying Eye mit Flash-Pack und Rauchgranate", "minidrones", AIR, None, EYE, 8, None, 2500,
-         dict(includes=["flash-pak", "smoke-grenade"], features=["flash-pak-and-grenade"])),
+         dict(includes=["explosive/flash-pak", "explosive/smoke-grenade"], features=["flash-pak-and-grenade"])),
         ("mct-fly-spy", "MCT Fly-Spy", None, "minidrones", AIR, None, EYE, 8, None, 2000, {}),
         ("aztechnology-crawler", "Aztechnology Crawler", None, "small-drones", WALKER, None, (4, 3, 1, 3, 3, 4, 3), 4, None, 4000,
          dict(features=["pistol-mount"])),

@@ -189,7 +189,7 @@ mod tests {
     #[test]
     fn a_new_method_keeps_the_rating_left_by_essence_loss() {
         let (rules, human) = rules_and_human();
-        let implants = "[[gear]]\nid = \"control-rig\"\nrating = 2\n";
+        let implants = "[[gear]]\nid = \"cyber/control-rig\"\nrating = 2\n";
         let mut c = Character::from_toml(&(human.to_toml().unwrap() + implants)).unwrap();
         c.magic = Some(Magic {
             kind: "adept".into(),

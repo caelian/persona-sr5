@@ -1,511 +1,514 @@
-# What gear has built in without an item of its own; the wording is in the texts.
+# What gear has built in; the wording is in the texts.
+# `same-as`: the item that is the same thing, so it doesn't go in again.
 
 [[gear-feature]]
-id = "ar-browsing"
+id = "feature/ar-browsing"
 
 [[gear-feature]]
-id = "phone-and-radio"
+id = "feature/phone-and-radio"
 
 [[gear-feature]]
-id = "music-player"
+id = "feature/music-player"
 
 [[gear-feature]]
-id = "micro-trid-projector"
+id = "feature/micro-trid-projector"
 
 [[gear-feature]]
-id = "touchscreen"
+id = "feature/touchscreen"
 
 [[gear-feature]]
-id = "digital-camera"
+id = "feature/digital-camera"
 
 [[gear-feature]]
-id = "image-text-scanner"
+id = "feature/image-text-scanner"
 
 [[gear-feature]]
-id = "rfid-scanner"
+id = "feature/rfid-scanner"
 
 [[gear-feature]]
-id = "gps"
+id = "feature/gps"
 
 [[gear-feature]]
-id = "chip-player"
+id = "feature/chip-player"
 
 [[gear-feature]]
-id = "credstick-reader"
+id = "feature/credstick-reader"
 
 [[gear-feature]]
-id = "retractable-earbuds"
+id = "feature/retractable-earbuds"
 
 [[gear-feature]]
-id = "voice-dialing"
+id = "feature/voice-dialing"
 
 [[gear-feature]]
-id = "speech-conversion"
+id = "feature/speech-conversion"
 
 [[gear-feature]]
-id = "rugged-case"
+id = "feature/rugged-case"
 
 [[gear-feature]]
-id = "universal-data-connector"
+id = "feature/universal-data-connector"
 
 [[gear-feature]]
-id = "retractable-data-cable"
+id = "feature/retractable-data-cable"
 
 [[gear-feature]]
-id = "paper-supply"
+id = "feature/paper-supply"
 
 [[gear-feature]]
-id = "satellite-dish"
+id = "feature/satellite-dish"
 
 [[gear-feature]]
-id = "ear-bud"
+id = "feature/ear-bud"
 
 [[gear-feature]]
-id = "hard-to-spot"
+id = "feature/hard-to-spot"
 
 [[gear-feature]]
-id = "ruthenium-coating"
+id = "feature/ruthenium-coating"
 
 [[gear-feature]]
-id = "biomonitor"
+id = "feature/biomonitor"
+same-as = "medical/biomonitor"
 
 [[gear-feature]]
-id = "toxin-seal"
+id = "feature/toxin-seal"
 
 [[gear-feature]]
-id = "cyberweapon-blocker"
+id = "feature/cyberweapon-blocker"
 
 [[gear-feature]]
-id = "cut-to-open"
+id = "feature/cut-to-open"
 
 [[gear-feature]]
-id = "fools-print-readers"
+id = "feature/fools-print-readers"
 
 [[gear-feature]]
-id = "double-strength-forcing"
+id = "feature/double-strength-forcing"
 
 [[gear-feature]]
-id = "copies-keycards"
+id = "feature/copies-keycards"
 
 [[gear-feature]]
-id = "fools-card-readers"
+id = "feature/fools-card-readers"
 
 [[gear-feature]]
-id = "defeats-keypads"
+id = "feature/defeats-keypads"
 
 [[gear-feature]]
-id = "cuts-barriers"
+id = "feature/cuts-barriers"
 
 [[gear-feature]]
-id = "double-damage-barriers"
+id = "feature/double-damage-barriers"
 
 [[gear-feature]]
-id = "square-meter-solvent"
+id = "feature/square-meter-solvent"
 
 [[gear-feature]]
-id = "square-meter-glue"
+id = "feature/square-meter-glue"
 
 [[gear-feature]]
-id = "burns-barriers"
+id = "feature/burns-barriers"
 
 [[gear-feature]]
-id = "low-light-flashlight"
+id = "feature/low-light-flashlight"
 
 [[gear-feature]]
-id = "infrared-flashlight"
+id = "feature/infrared-flashlight"
 
 [[gear-feature]]
-id = "light-for-hours"
+id = "feature/light-for-hours"
 
 [[gear-feature]]
-id = "light-for-minutes"
+id = "feature/light-for-minutes"
 
 [[gear-feature]]
-id = "flare-light"
+id = "feature/flare-light"
 
 [[gear-feature]]
-id = "rope-grip"
+id = "feature/rope-grip"
 
 [[gear-feature]]
-id = "one-hour-air"
+id = "feature/one-hour-air"
 
 [[gear-feature]]
-id = "two-hours-air"
+id = "feature/two-hours-air"
 
 [[gear-feature]]
-id = "survival-supplies"
+id = "feature/survival-supplies"
 
 [[gear-feature]]
-id = "rope-winch"
+id = "feature/rope-winch"
 
 [[gear-feature]]
-id = "dissolves-stealth-rope"
+id = "feature/dissolves-stealth-rope"
 
 [[gear-feature]]
-id = "carries-100-kg"
+id = "feature/carries-100-kg"
 
 [[gear-feature]]
-id = "carries-400-kg"
+id = "feature/carries-400-kg"
 
 [[gear-feature]]
-id = "cuts-hands"
+id = "feature/cuts-hands"
 
 [[gear-feature]]
-id = "moves-by-remote"
+id = "feature/moves-by-remote"
 
 [[gear-feature]]
-id = "medkit-supplies"
+id = "feature/medkit-supplies"
 
 [[gear-feature]]
-id = "docwagon-team"
+id = "feature/docwagon-team"
 
 [[gear-feature]]
-id = "docwagon-gold"
+id = "feature/docwagon-gold"
 
 [[gear-feature]]
-id = "docwagon-platinum"
+id = "feature/docwagon-platinum"
 
 [[gear-feature]]
-id = "docwagon-super-platinum"
+id = "feature/docwagon-super-platinum"
 
 [[gear-feature]]
-id = "holds-a-dose"
+id = "feature/holds-a-dose"
 
 [[gear-feature]]
-id = "stim-patch"
+id = "feature/stim-patch"
 
 [[gear-feature]]
-id = "tranq-patch"
+id = "feature/tranq-patch"
 
 [[gear-feature]]
-id = "trauma-patch"
+id = "feature/trauma-patch"
 
 [[gear-feature]]
-id = "no-sustaining-penalty"
+id = "feature/no-sustaining-penalty"
 
 [[gear-feature]]
-id = "adds-to-centering"
+id = "feature/adds-to-centering"
 
 [[gear-feature]]
-id = "adds-to-flexible-signature"
+id = "feature/adds-to-flexible-signature"
 
 [[gear-feature]]
-id = "adds-to-masking"
+id = "feature/adds-to-masking"
 
 [[gear-feature]]
-id = "adds-to-spell-shaping"
+id = "feature/adds-to-spell-shaping"
 
 [[gear-feature]]
-id = "focus-melee-dice"
+id = "feature/focus-melee-dice"
 
 [[gear-feature]]
-id = "breathing-air"
+id = "feature/breathing-air"
 
 [[gear-feature]]
-id = "optical-rope"
+id = "feature/optical-rope"
 
 [[gear-feature]]
-id = "sound-recognition"
+id = "feature/sound-recognition"
 
 [[gear-feature]]
-id = "sensor-perception"
+id = "feature/sensor-perception"
 
 [[gear-feature]]
-id = "data-storage"
+id = "feature/data-storage"
 
 [[gear-feature]]
-id = "built-in-camera"
+id = "feature/built-in-camera"
 
 [[gear-feature]]
-id = "less-physical-damage"
+id = "feature/less-physical-damage"
 
 [[gear-feature]]
-id = "longer-jumps"
+id = "feature/longer-jumps"
 
 [[gear-feature]]
-id = "spare-parts"
+id = "feature/spare-parts"
 
 [[gear-feature]]
-id = "grenade-launcher"
+id = "feature/grenade-launcher"
 
 [[gear-feature]]
-id = "melee-contacts"
+id = "feature/melee-contacts"
 
 [[gear-feature]]
-id = "heavy-pistol-ammo"
+id = "feature/heavy-pistol-ammo"
 
 [[gear-feature]]
-id = "short-barreled"
+id = "feature/short-barreled"
 
 [[gear-feature]]
-id = "folding-stock"
+id = "feature/folding-stock"
 
 [[gear-feature]]
-id = "detachable-stock"
+id = "feature/detachable-stock"
 
 [[gear-feature]]
-id = "retractable-stock"
+id = "feature/retractable-stock"
 
 [[gear-feature]]
-id = "fixed-stock"
+id = "feature/fixed-stock"
 
 [[gear-feature]]
-id = "flashlight"
+id = "feature/flashlight"
+same-as = "tool/flashlight"
 
 [[gear-feature]]
-id = "survival-tools"
+id = "feature/survival-tools"
 
 [[gear-feature]]
-id = "flechettes-only"
+id = "feature/flechettes-only"
 
 [[gear-feature]]
-id = "hard-to-detect"
+id = "feature/hard-to-detect"
 
 [[gear-feature]]
-id = "both-barrels"
+id = "feature/both-barrels"
 
 [[gear-feature]]
-id = "sensitive-rifle"
+id = "feature/sensitive-rifle"
 
 [[gear-feature]]
-id = "troll-modification"
+id = "feature/troll-modification"
 
 [[gear-feature]]
-id = "ten-charges"
+id = "feature/ten-charges"
 
 [[gear-feature]]
-id = "pain-beam"
+id = "feature/pain-beam"
 
 [[gear-feature]]
-id = "strobe"
+id = "feature/strobe"
 
 [[gear-feature]]
-id = "smoke-screen"
+id = "feature/smoke-screen"
 
 [[gear-feature]]
-id = "thermal-smoke-screen"
+id = "feature/thermal-smoke-screen"
 
 [[gear-feature]]
-id = "gas-cloud"
+id = "feature/gas-cloud"
 
 [[gear-feature]]
-id = "armor-piercing-vehicles"
+id = "feature/armor-piercing-vehicles"
 
 [[gear-feature]]
-id = "explosive-damage"
+id = "feature/explosive-damage"
 
 [[gear-feature]]
-id = "less-scatter"
+id = "feature/less-scatter"
 
 [[gear-feature]]
-id = "around-corners"
+id = "feature/around-corners"
 
 [[gear-feature]]
-id = "quieter"
+id = "feature/quieter"
 
 [[gear-feature]]
-id = "much-quieter"
+id = "feature/much-quieter"
 
 [[gear-feature]]
-id = "fast-reload"
+id = "feature/fast-reload"
 
 [[gear-feature]]
-id = "easier-quick-draw"
+id = "feature/easier-quick-draw"
 
 [[gear-feature]]
-id = "arm-slide"
+id = "feature/arm-slide"
 
 [[gear-feature]]
-id = "better-concealed"
+id = "feature/better-concealed"
 
 [[gear-feature]]
-id = "robotic-tripod"
+id = "feature/robotic-tripod"
 
 [[gear-feature]]
-id = "steadies-movement"
+id = "feature/steadies-movement"
 
 [[gear-feature]]
-id = "rounds-dose"
+id = "feature/rounds-dose"
 
 [[gear-feature]]
-id = "misfires"
+id = "feature/misfires"
 
 [[gear-feature]]
-id = "knocks-down"
+id = "feature/knocks-down"
 
 [[gear-feature]]
-id = "double-recoil"
+id = "feature/double-recoil"
 
 [[gear-feature]]
-id = "tracer-aim"
+id = "feature/tracer-aim"
 
 [[gear-feature]]
-id = "amphibious"
+id = "feature/amphibious"
 
 [[gear-feature]]
-id = "climbs-walls"
+id = "feature/climbs-walls"
 
 [[gear-feature]]
-id = "crosses-water"
+id = "feature/crosses-water"
 
 [[gear-feature]]
-id = "drone-rack"
+id = "feature/drone-rack"
 
 [[gear-feature]]
-id = "flash-pak-and-grenade"
+id = "feature/flash-pak-and-grenade"
 
 [[gear-feature]]
-id = "signature-reduction"
+id = "feature/signature-reduction"
 
 [[gear-feature]]
-id = "manual-mounts"
+id = "feature/manual-mounts"
 
 [[gear-feature]]
-id = "more-mounts"
+id = "feature/more-mounts"
 
 [[gear-feature]]
-id = "open-to-the-water"
+id = "feature/open-to-the-water"
 
 [[gear-feature]]
-id = "pistol-mount"
+id = "feature/pistol-mount"
 
 [[gear-feature]]
-id = "sword-arms"
+id = "feature/sword-arms"
 
 [[gear-feature]]
-id = "wifi-quick-settings"
+id = "wifi/quick-settings"
 
 [[gear-feature]]
-id = "wifi-quick-activation"
+id = "wifi/quick-activation"
 
 [[gear-feature]]
-id = "wifi-quick-switch"
+id = "wifi/quick-switch"
 
 [[gear-feature]]
-id = "wifi-recharging"
+id = "wifi/recharging"
 
 [[gear-feature]]
-id = "wifi-live-data"
+id = "wifi/live-data"
 
 [[gear-feature]]
-id = "wifi-scanning"
+id = "wifi/scanning"
 
 [[gear-feature]]
-id = "wifi-self-destruct"
+id = "wifi/self-destruct"
 
 [[gear-feature]]
-id = "wifi-selective-jamming"
+id = "wifi/selective-jamming"
 
 [[gear-feature]]
-id = "wifi-worldwide"
+id = "wifi/worldwide"
 
 [[gear-feature]]
-id = "wifi-triple-radius"
+id = "wifi/triple-radius"
 
 [[gear-feature]]
-id = "wifi-higher-rating"
+id = "wifi/higher-rating"
 
 [[gear-feature]]
-id = "wifi-remote-activation"
+id = "wifi/remote-activation"
 
 [[gear-feature]]
-id = "wifi-glove-release"
+id = "wifi/glove-release"
 
 [[gear-feature]]
-id = "wifi-medkit"
+id = "wifi/medkit"
 
 [[gear-feature]]
-id = "wifi-trauma-patch"
+id = "wifi/trauma-patch"
 
 [[gear-feature]]
-id = "wifi-air-analysis"
+id = "wifi/air-analysis"
 
 [[gear-feature]]
-id = "wifi-surroundings-analysis"
+id = "wifi/surroundings-analysis"
 
 [[gear-feature]]
-id = "wifi-biomonitor"
+id = "wifi/biomonitor"
 
 [[gear-feature]]
-id = "wifi-shared-view"
+id = "wifi/shared-view"
 
 [[gear-feature]]
-id = "wifi-around-corners"
+id = "wifi/around-corners"
 
 [[gear-feature]]
-id = "wifi-smartlink"
+id = "wifi/smartlink"
 
 [[gear-feature]]
-id = "wifi-implanted-smartlink"
+id = "wifi/implanted-smartlink"
 
 [[gear-feature]]
-id = "wifi-noise-reduction"
+id = "wifi/noise-reduction"
 
 [[gear-feature]]
-id = "wifi-skilljack"
+id = "wifi/skilljack"
 
 [[gear-feature]]
-id = "wifi-skillwires"
+id = "wifi/skillwires"
 
 [[gear-feature]]
-id = "wifi-quick-access"
+id = "wifi/quick-access"
 
 [[gear-feature]]
-id = "wifi-air-tank"
+id = "wifi/air-tank"
 
 [[gear-feature]]
-id = "wifi-quick-draw"
+id = "wifi/quick-draw"
 
 [[gear-feature]]
-id = "wifi-local-maps"
+id = "wifi/local-maps"
 
 [[gear-feature]]
-id = "wifi-safe-whip"
+id = "wifi/safe-whip"
 
 [[gear-feature]]
-id = "wifi-throwing"
+id = "wifi/throwing"
 
 [[gear-feature]]
-id = "wifi-firearm"
+id = "wifi/firearm"
 
 [[gear-feature]]
-id = "wifi-target-health"
+id = "wifi/target-health"
 
 [[gear-feature]]
-id = "wifi-color"
+id = "wifi/color"
 
 [[gear-feature]]
-id = "wifi-dart-report"
+id = "wifi/dart-report"
 
 [[gear-feature]]
-id = "wifi-detonation"
+id = "wifi/detonation"
 
 [[gear-feature]]
-id = "wifi-required"
+id = "wifi/required"
 
 [[gear-feature]]
-id = "wifi-quick-folding"
+id = "wifi/quick-folding"
 
 [[gear-feature]]
-id = "wifi-tripod"
+id = "wifi/tripod"
 
 [[gear-feature]]
-id = "wifi-quick-release"
+id = "wifi/quick-release"
 
 [[gear-feature]]
-id = "wifi-laser"
+id = "wifi/laser"
 
 [[gear-feature]]
-id = "wifi-smartgun"
+id = "wifi/smartgun"
 
 [[gear-feature]]
-id = "wifi-concealment"
+id = "wifi/concealment"
 
 [[gear-feature]]
-id = "wifi-remote-fire"
+id = "wifi/remote-fire"
 
 [[gear-feature]]
-id = "wifi-spares-friends"
+id = "wifi/spares-friends"
 
 [[gear-feature]]
-id = "wifi-detonator"
+id = "wifi/detonator"

@@ -7,7 +7,11 @@ fn pick(id: &str, rating: u8, more: &str) -> GearPick {
 }
 
 fn activesoft(skill: &str, rating: u8) -> GearPick {
-    pick("activesoft", rating, &format!("skill = \"{skill}\""))
+    pick(
+        "software/activesoft",
+        rating,
+        &format!("skill = \"{skill}\""),
+    )
 }
 
 /// Without skills, so that every one is by a soft or untrained.
@@ -24,7 +28,10 @@ fn with(rules: &Rules, gear: Vec<GearPick>) -> Character {
 }
 
 fn wired(rules: &Rules, softs: Vec<GearPick>) -> Character {
-    let mut gear = vec![pick("skilljack", 4, ""), pick("skillwires", 3, "")];
+    let mut gear = vec![
+        pick("cyber/skilljack", 4, ""),
+        pick("cyber/skillwires", 3, ""),
+    ];
     gear.extend(softs);
     with(rules, gear)
 }
@@ -35,7 +42,7 @@ fn soft_used(c: &Character, rules: &Rules, skill: &str) -> Option<i32> {
 
 fn problems(c: &Character, rules: &Rules) -> Vec<String> {
     let errors = c.creation_report(rules).errors.into_iter();
-    let soft = |e: &String| e.contains("soft`") || e.contains("skilljack`");
+    let soft = |e: &String| e.contains("soft`") || e.contains("cyber/skilljack`");
     errors
         .filter(|e| soft(e) && !e.contains("availability"))
         .collect()
@@ -44,7 +51,7 @@ fn problems(c: &Character, rules: &Rules) -> Vec<String> {
 #[test]
 fn the_skilljack_limits_what_runs() {
     let rules = rules();
-    let soft = |rating| pick("linguasoft", rating, "detail = \"Or'zet\"");
+    let soft = |rating| pick("software/linguasoft", rating, "detail = \"Or'zet\"");
     // Nothing to run it yet.
     let mut c = with(&rules, vec![soft(2)]);
     assert!(c.gear[0].stowed);
@@ -54,10 +61,13 @@ fn the_skilljack_limits_what_runs() {
     c.gear[0].stowed = false;
     assert_eq!(
         problems(&c, &rules),
-        [format!("gear `linguasoft`: {NO_JACK}")]
+        [format!("gear `software/linguasoft`: {NO_JACK}")]
     );
 
-    let mut c = with(&rules, vec![pick("skilljack", 2, ""), soft(2), soft(2)]);
+    let mut c = with(
+        &rules,
+        vec![pick("cyber/skilljack", 2, ""), soft(2), soft(2)],
+    );
     assert_eq!(c.skillsoft_load(&rules), Some((4, 6)));
     assert_eq!(
         stopped(&c, soft(3)).unwrap(),
@@ -77,7 +87,7 @@ fn the_skilljack_limits_what_runs() {
     c.gear[3].stowed = false;
     assert_eq!(
         problems(&c, &rules),
-        ["gear `linguasoft`: skillsofts run at 5 in all, the skilljack at most 4"]
+        ["gear `software/linguasoft`: skillsofts run at 5 in all, the skilljack at most 4"]
     );
     // Inert in dracoform, but nothing is wrong with them.
     c.gear.pop();
@@ -91,7 +101,10 @@ fn one_of_several_skilljacks_works() {
     let rules = rules();
     let mut c = with(
         &rules,
-        vec![pick("skilljack", 2, ""), pick("skilljack", 5, "")],
+        vec![
+            pick("cyber/skilljack", 2, ""),
+            pick("cyber/skilljack", 5, ""),
+        ],
     );
     let on = |c: &Character| [0, 1].map(|i| !c.gear[i].stowed);
     assert_eq!(on(&c), [true, false]);
@@ -102,7 +115,7 @@ fn one_of_several_skilljacks_works() {
     c.gear[0].stowed = false;
     assert_eq!(
         problems(&c, &rules),
-        ["gear `skilljack`: does not work with `skilljack`"]
+        ["gear `cyber/skilljack`: does not work with `cyber/skilljack`"]
     );
 }
 
@@ -163,7 +176,7 @@ fn activesofts_replace_skills_with_skillwires() {
     c.gear.push(magical);
     assert_eq!(
         c.check(&rules),
-        ["gear `activesoft`: not for the skill `spellcasting`"]
+        ["gear `software/activesoft`: not for the skill `spellcasting`"]
     );
 }
 
@@ -216,7 +229,7 @@ fn improved_ability_and_incompetent_leave_softs_alone() {
     assert_eq!(soft_used(&c, &rules, "sneaking"), None);
     assert_eq!(
         problems(&c, &rules),
-        ["gear `activesoft`: no benefit with Incompetent"]
+        ["gear `software/activesoft`: no benefit with Incompetent"]
     );
 }
 
@@ -226,10 +239,10 @@ fn knowledge_pools_use_the_attribute_of_the_kind() {
     let mut c = with(
         &rules,
         vec![
-            pick("skilljack", 4, ""),
-            pick("linguasoft", 2, "detail = \"Or'zet\""),
-            pick("knowsoft", 3, "detail = \"Law\""),
-            pick("knowsoft", 1, "detail = \"My own street\""),
+            pick("cyber/skilljack", 4, ""),
+            pick("software/linguasoft", 2, "detail = \"Or'zet\""),
+            pick("software/knowsoft", 3, "detail = \"Law\""),
+            pick("software/knowsoft", 1, "detail = \"My own street\""),
         ],
     );
     c.attributes.insert(Attribute::Logic, 5);
@@ -261,7 +274,7 @@ fn knowledge_pools_use_the_attribute_of_the_kind() {
     assert_eq!(softs(&c), [Some(4), Some(8), Some(3)]);
 
     let before = situational_of(&c, &rules);
-    c.add_gear(&rules, pick("mnemonic-enhancer", 2, ""));
+    c.add_gear(&rules, pick("bio/mnemonic-enhancer", 2, ""));
     assert_eq!(kinds.map(|kind| total(&c, kind)), [10, 10, 7, 7, 7]);
     assert_eq!(softs(&c), [Some(6), Some(10), Some(5)]);
     // In the pools, so not listed as a situation too.
@@ -278,7 +291,7 @@ fn skillwires_raise_no_accuracy_of_a_weapon() {
         let gear = weapon.gear(&rules).unwrap();
         c.attack(&rules, &weapon, None, &gear.weapons[0]).accuracy
     };
-    assert_eq!(accuracy("ares-predator-v"), 0);
+    assert_eq!(accuracy("weapon/ares-predator-v"), 0);
     // Thrown by the Physical limit.
-    assert_eq!(accuracy("fragmentation-grenade"), 1);
+    assert_eq!(accuracy("explosive/fragmentation-grenade"), 1);
 }

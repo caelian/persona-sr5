@@ -220,6 +220,12 @@ impl Rules {
             .find_map(|lang| self.texts.get(lang)?.get(category)?.get(id))
     }
 
+    /// The item that is the same thing as the feature (its `same-as`), if one is sold.
+    pub fn item_of_feature(&self, id: &str) -> Option<&str> {
+        let feature = self.gear_features.iter().find(|f| f.id == id)?;
+        feature.same_as.as_deref()
+    }
+
     /// Whether `name` is the knowledge skill's in any language.
     pub fn names_knowledge(&self, id: &str, name: &str) -> bool {
         let name = name.trim().to_lowercase();
@@ -543,6 +549,16 @@ impl Rules {
             }
             pick_only_choice_problems(&power.effects, "power", &mut problems);
             report(errors, "adept-powers.toml", &power.id, problems);
+        }
+        for GearFeature { id, same_as } in &self.gear_features {
+            let mut problems = Vec::new();
+            if !["feature/", "wifi/"].iter().any(|k| id.starts_with(k)) {
+                problems.push("its id needs to start with `feature/` or `wifi/`".to_owned());
+            }
+            if let Some(item) = same_as {
+                require(&index, "gear", item, &mut problems);
+            }
+            report(errors, "gear-features.toml", id, problems);
         }
         for item in &self.gear {
             let mut problems = item.problems();

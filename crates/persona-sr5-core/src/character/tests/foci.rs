@@ -30,8 +30,8 @@ const COMBAT: &str = "spells = \"combat\"";
 
 fn weapon_focus(force: u8, quantity: u8) -> String {
     format!(
-        "[[gear]]\nid = \"katana\"\nquantity = {quantity}\n\
-        [[gear.with]]\nid = \"weapon-focus\"\nrating = {force}\nbonded = true\n"
+        "[[gear]]\nid = \"weapon/katana\"\nquantity = {quantity}\n\
+        [[gear.with]]\nid = \"focus/weapon\"\nrating = {force}\nbonded = true\n"
     )
 }
 
@@ -47,14 +47,14 @@ fn only_the_best_focus_adds_to_a_test() {
         let all = total(c.dice_pool(&rules, "spellcasting", None));
         [all, on(SpellCategory::Combat), on(SpellCategory::Health)]
     };
-    let power = focus("power-focus", 1, "");
-    let combat = |force| focus("spellcasting-focus", force, COMBAT);
+    let power = focus("focus/power", 1, "");
+    let combat = |force| focus("focus/spellcasting", force, COMBAT);
     let of = |gear: String| casting(&awakened("magician", &gear));
     assert_eq!(of(String::new()), [7, 7, 7]);
     assert_eq!(of(combat(3)), [7, 10, 7]);
     assert_eq!(of(power.clone() + &combat(3)), [8, 10, 8]);
     assert_eq!(of(combat(1) + &combat(3) + &power), [8, 10, 8]);
-    assert_eq!(of(focus("power-focus", 3, "") + &combat(2)), [10, 10, 10]);
+    assert_eq!(of(focus("focus/power", 3, "") + &combat(2)), [10, 10, 10]);
 
     // Beside the power focus the other one adds only the rest.
     let c = awakened("magician", &(power + &combat(3)));
@@ -70,7 +70,7 @@ fn only_the_best_focus_adds_to_a_test() {
 fn a_focus_works_only_bonded_and_switched_on() {
     let rules = rules();
     let casting = |more: &str| {
-        let gear = format!("[[gear]]\nid = \"power-focus\"\nrating = 2\n{more}");
+        let gear = format!("[[gear]]\nid = \"focus/power\"\nrating = 2\n{more}");
         let c = awakened("magician", &gear);
         assert_eq!(c.check(&rules), Vec::<String>::new());
         total(c.dice_pool(&rules, "spellcasting", None))
@@ -83,9 +83,9 @@ fn a_focus_works_only_bonded_and_switched_on() {
 #[test]
 fn foci_are_made_for_spells_or_spirits() {
     let rules = rules();
-    let gear = focus("summoning-focus", 2, "spirit = \"fire\"")
-        + &focus("counterspelling-focus", 1, COMBAT)
-        + &focus("counterspelling-focus", 2, "spells = \"health\"");
+    let gear = focus("focus/summoning", 2, "spirit = \"fire\"")
+        + &focus("focus/counterspelling", 1, COMBAT)
+        + &focus("focus/counterspelling", 2, "spells = \"health\"");
     let c = awakened("magician", &gear);
     assert_eq!(c.check(&rules), Vec::<String>::new());
     assert_eq!(total(c.spirit_pool(&rules, "summoning", "fire")), 9);
@@ -98,28 +98,31 @@ fn foci_are_made_for_spells_or_spirits() {
 
     for (gear, problem) in [
         (
-            "id = \"spellcasting-focus\"\nrating = 1",
+            "id = \"focus/spellcasting\"\nrating = 1",
             "needs a spell category",
         ),
         (
-            "id = \"summoning-focus\"\nrating = 1",
+            "id = \"focus/summoning\"\nrating = 1",
             "needs a spirit type",
         ),
         (
-            "id = \"binding-focus\"\nrating = 1\nspirit = \"nope\"",
+            "id = \"focus/binding\"\nrating = 1\nspirit = \"nope\"",
             "unknown spirit type `nope`",
         ),
         (
-            "id = \"power-focus\"\nrating = 1\nspells = \"combat\"",
+            "id = \"focus/power\"\nrating = 1\nspells = \"combat\"",
             "takes no spell category",
         ),
-        ("id = \"trodes\"\nbonded = true", "is no focus to bond"),
+        (
+            "id = \"device/trodes\"\nbonded = true",
+            "is no focus to bond",
+        ),
     ] {
         let problems = awakened("magician", &format!("[[gear]]\n{gear}")).check(&rules);
         assert!(problems[0].ends_with(problem), "{problems:?}");
     }
     // Plant spirits are from Street Grimoire.
-    let mut c = awakened("magician", &focus("binding-focus", 1, "spirit = \"plant\""));
+    let mut c = awakened("magician", &focus("focus/binding", 1, "spirit = \"plant\""));
     assert_eq!(c.check(&rules), Vec::<String>::new());
     c.rules.books = vec!["rf".into()];
     assert_eq!(c.check(&rules).len(), 1);
@@ -130,7 +133,7 @@ fn weapon_foci_help_with_their_weapon() {
     let rules = rules();
     let mut c = awakened(
         "adept",
-        &(weapon_focus(2, 1) + "[[gear]]\nid = \"knife\"\n"),
+        &(weapon_focus(2, 1) + "[[gear]]\nid = \"weapon/knife\"\n"),
     );
     assert_eq!(c.check(&rules), Vec::<String>::new());
     let dice = |c: &Character| -> Vec<i32> {
@@ -154,7 +157,7 @@ fn weapon_foci_help_with_their_weapon() {
     );
 
     let gear = |id: &str| rules.gear.iter().find(|g| g.id == id).unwrap();
-    assert!(!gear("weapon-focus").goes_into(gear("ares-predator-v")));
+    assert!(!gear("focus/weapon").goes_into(gear("weapon/ares-predator-v")));
     // A weapon focus opens Elemental Weapon.
     let power = rules
         .adept_powers
@@ -172,7 +175,7 @@ fn bonding_costs_karma_by_kind_and_force() {
     let karma = |c: &Character| c.karma(&rules).foci;
     let mut c = awakened(
         "adept",
-        &(weapon_focus(2, 2) + &focus("power-focus", 1, "")),
+        &(weapon_focus(2, 2) + &focus("focus/power", 1, "")),
     );
     assert_eq!(karma(&c), 2 * 6 + 6);
     let spent = c.karma_budget(&rules).0;
@@ -192,7 +195,7 @@ fn creation_limits_bonded_foci() {
         let errors = c.creation_report(&rules).errors.into_iter();
         errors.filter(|e| e.starts_with("foci")).collect::<Vec<_>>()
     };
-    let spells = |n: usize, force| focus("spellcasting-focus", force, COMBAT).repeat(n);
+    let spells = |n: usize, force| focus("focus/spellcasting", force, COMBAT).repeat(n);
     let of = |gear: String| errors(&awakened("magician", &gear));
     assert!(of(spells(4, 2)).is_empty());
     assert_eq!(of(spells(5, 1)), ["foci: 5 bonded, at most 4"]);
@@ -212,7 +215,7 @@ fn creation_limits_bonded_foci() {
 
 /// A qi focus at the Force for its power.
 fn qi(rules: &Rules, power: &str) -> GearPick {
-    let gear = rules.gear.iter().find(|g| g.id == "qi-focus").unwrap();
+    let gear = rules.gear.iter().find(|g| g.id == "focus/qi").unwrap();
     let mut pick = crate::edit::gear::new_pick(gear);
     pick.bonded = true;
     crate::edit::gear::set_power(rules, &mut pick, toml::from_str(power).unwrap());
@@ -251,7 +254,7 @@ fn a_qi_focus_has_the_force_for_its_power() {
     assert!(changed(|p| p.power = None)[0].ends_with("needs a power"));
     assert!(changed(|p| p.power.as_mut().unwrap().way = true)[0].contains("costs no Power Points"));
     assert!(changed(|p| p.power.as_mut().unwrap().skill = None)[0].contains("needs a `skill`"));
-    assert!(changed(|p| p.id = "power-focus".into())[0].ends_with("takes no power"));
+    assert!(changed(|p| p.id = "focus/power".into())[0].ends_with("takes no power"));
 }
 
 #[test]
@@ -262,7 +265,7 @@ fn a_qi_focus_raises_the_power_up_to_its_maximum() {
     let blades = |c: &Character| total(c.dice_pool(&rules, "blades", None));
     let warnings = |c: &Character| {
         let warnings = c.creation_report(&rules).warnings.into_iter();
-        warnings.filter(|w| w.contains("qi-focus")).count()
+        warnings.filter(|w| w.contains("focus/qi")).count()
     };
     assert_eq!(blades(&c), 7);
     c.gear = vec![qi(&rules, &format!("{BLADES}1"))];
@@ -298,7 +301,7 @@ fn qi_foci_are_for_adepts_who_meet_the_requirements() {
     let rules = rules();
     let errors = |c: &Character| {
         let errors = c.creation_report(&rules).errors.into_iter();
-        let errors = errors.filter(|e| e.contains("qi-focus"));
+        let errors = errors.filter(|e| e.contains("focus/qi"));
         errors.collect::<Vec<_>>()
     };
     let mut c = awakened("magician", "");

@@ -1,6 +1,6 @@
 use super::{
-    Attribute, AttributeKind, AttributeRef, Effect, LimitRef, PoolTarget, Skill, SkillCategory,
-    SpellCategory, Stat, Vehicle, WeaponMount, chooses_skill, chooses_spirit,
+    Attribute, AttributeKind, AttributeRef, Effect, LimitRef, PoolTarget, Rules, Skill,
+    SkillCategory, SpellCategory, Stat, Vehicle, WeaponMount, chooses_skill, chooses_spirit,
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -154,9 +154,11 @@ pub enum TwoHanded {
 
 /// Something gear has built in; its wording is in the texts.
 #[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub struct GearFeature {
     pub id: String,
+    /// The item that is the same thing.
+    pub same_as: Option<String>,
 }
 
 fn one() -> u8 {
@@ -335,9 +337,9 @@ impl Gear {
     }
 
     /// Whether the item is built in, so a second one doesn't go in (ruling, user 2026-12-24).
-    /// A feature that is sold as an item too has the same id.
-    pub fn has_built_in(&self, id: &str) -> bool {
-        self.includes.iter().chain(&self.features).any(|b| b == id)
+    pub fn has_built_in(&self, rules: &Rules, id: &str) -> bool {
+        let same = |feature: &String| rules.item_of_feature(feature) == Some(id);
+        self.includes.iter().any(|i| i == id) || self.features.iter().any(same)
     }
 
     /// Whether the part can't be anywhere in it: weapon mounts of drones are never operated by
@@ -367,6 +369,10 @@ impl Gear {
     /// What is wrong with the entry by itself.
     pub(super) fn problems(&self) -> Vec<String> {
         let mut problems = Vec::new();
+        let kind = self.category.kind();
+        if self.id.split_once('/').is_none_or(|(k, _)| k != kind) {
+            problems.push(format!("its id needs to start with `{kind}/`"));
+        }
         if self.ratings.is_some_and(|[min, max]| min == 0 || min > max) {
             problems.push("`ratings` go up from at least 1".to_owned());
         }
@@ -838,6 +844,81 @@ impl GearCategory {
         GearCategory::Bioware,
         GearCategory::CulturedBioware,
     ];
+
+    /// What the ids of its items start with: `<kind>/<name>`.
+    pub fn kind(self) -> &'static str {
+        match self {
+            GearCategory::Blades
+            | GearCategory::Clubs
+            | GearCategory::OtherMelee
+            | GearCategory::Bows
+            | GearCategory::Crossbows
+            | GearCategory::ThrowingWeapons
+            | GearCategory::Tasers
+            | GearCategory::HoldOuts
+            | GearCategory::LightPistols
+            | GearCategory::HeavyPistols
+            | GearCategory::MachinePistols
+            | GearCategory::SubmachineGuns
+            | GearCategory::AssaultRifles
+            | GearCategory::SniperRifles
+            | GearCategory::Shotguns
+            | GearCategory::SpecialWeapons
+            | GearCategory::MachineGuns
+            | GearCategory::CannonsAndLaunchers => "weapon",
+            GearCategory::WeaponAccessories => "accessory",
+            GearCategory::Ammunition => "ammo",
+            GearCategory::Grenades
+            | GearCategory::RocketsAndMissiles
+            | GearCategory::Explosives => "explosive",
+            GearCategory::Clothing => "clothing",
+            GearCategory::Armor
+            | GearCategory::HelmetsAndShields
+            | GearCategory::ProtectiveGear => "armor",
+            GearCategory::Commlinks
+            | GearCategory::Cyberdecks
+            | GearCategory::RiggerConsoles
+            | GearCategory::Accessories
+            | GearCategory::RfidTags
+            | GearCategory::Communications => "device",
+            GearCategory::Optics => "vision",
+            GearCategory::Audio => "audio",
+            GearCategory::Sensors => "sensor",
+            GearCategory::Programs | GearCategory::Software | GearCategory::Skillsofts => {
+                "software"
+            }
+            GearCategory::Identification => "identity",
+            GearCategory::Tools
+            | GearCategory::SecurityDevices
+            | GearCategory::BurglaryTools
+            | GearCategory::IndustrialChemicals
+            | GearCategory::SurvivalGear => "tool",
+            GearCategory::Medical => "medical",
+            GearCategory::Motorcycles
+            | GearCategory::Cars
+            | GearCategory::TrucksAndVans
+            | GearCategory::Boats
+            | GearCategory::Submarines
+            | GearCategory::FixedWingAircraft
+            | GearCategory::Rotorcraft
+            | GearCategory::VectoredThrustAircraft => "vehicle",
+            GearCategory::Microdrones
+            | GearCategory::Minidrones
+            | GearCategory::SmallDrones
+            | GearCategory::MediumDrones
+            | GearCategory::LargeDrones => "drone",
+            GearCategory::VehicleModifications => "vehicle-mod",
+            GearCategory::Foci => "focus",
+            GearCategory::MagicalGoods => "magic",
+            GearCategory::Headware
+            | GearCategory::Eyeware
+            | GearCategory::Earware
+            | GearCategory::Bodyware
+            | GearCategory::Cyberlimbs
+            | GearCategory::ImplantWeapons => "cyber",
+            GearCategory::Bioware | GearCategory::CulturedBioware => "bio",
+        }
+    }
 
     pub fn title(self) -> &'static str {
         match self {

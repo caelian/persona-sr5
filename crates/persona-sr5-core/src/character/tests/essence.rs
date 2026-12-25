@@ -1,7 +1,7 @@
 use super::*;
 
-const EYES: &str = "[[gear]]\nid = \"cybereyes\"\nrating = 4\n";
-const RIG: &str = "[[gear]]\nid = \"control-rig\"\nrating = 2\n";
+const EYES: &str = "[[gear]]\nid = \"cyber/cybereyes\"\nrating = 4\n";
+const RIG: &str = "[[gear]]\nid = \"cyber/control-rig\"\nrating = 2\n";
 
 /// Brick (point-buy) of the magic type, bought up to `magic`, with the implants.
 fn brick(kind: &str, magic: u8, gear: &str) -> Character {
@@ -33,13 +33,13 @@ fn essence_counts_grades_exactly() {
     let essence = |gear: &str| mundane(gear).essence(&rules).to_string();
     assert_eq!(essence(""), "6");
     assert_eq!(essence(EYES), "5.5");
-    let jack = |grade: &str| essence(&format!("[[gear]]\nid = \"datajack\"\n{grade}"));
+    let jack = |grade: &str| essence(&format!("[[gear]]\nid = \"cyber/datajack\"\n{grade}"));
     assert_eq!(jack(""), "5.9");
     assert_eq!(jack("grade = \"alphaware\""), "5.92");
     assert_eq!(jack("grade = \"used\""), "5.875");
     assert_eq!(jack("quantity = 2"), "5.8");
     // Parts of cybereyes use Capacity, in natural eyes they cost Essence.
-    let part = "id = \"cyber-low-light-vision\"\n";
+    let part = "id = \"cyber/low-light-vision\"\n";
     assert_eq!(essence(&format!("{EYES}[[gear.with]]\n{part}")), "5.5");
     assert_eq!(essence(&format!("[[gear]]\n{part}")), "5.9");
 }
@@ -47,7 +47,7 @@ fn essence_counts_grades_exactly() {
 #[test]
 fn grades_change_price_and_availability_of_the_parts_too() {
     let rules = rules();
-    let part = "[[gear.with]]\nid = \"cyber-low-light-vision\"\n";
+    let part = "[[gear.with]]\nid = \"cyber/low-light-vision\"\n";
     let of = |grade: &str| {
         let c = mundane(&format!("{EYES}grade = \"{grade}\"\n{part}"));
         let avail = c.gear[0].availability(&rules).number;
@@ -57,13 +57,13 @@ fn grades_change_price_and_availability_of_the_parts_too() {
     assert_eq!(of("alphaware"), (18_600, 14));
     assert_eq!(of("used"), (11_625, 8));
     // The commlink in an implant has no grade.
-    let link = "[[gear]]\nid = \"implanted-commlink\"\ngrade = \"alphaware\"\n\
-        [[gear.with]]\nid = \"renraku-sensei\"\n";
+    let link = "[[gear]]\nid = \"cyber/commlink\"\ngrade = \"alphaware\"\n\
+        [[gear.with]]\nid = \"device/renraku-sensei\"\n";
     let link = mundane(link);
     assert_eq!(link.check(&rules), Vec::<String>::new());
     assert_eq!(link.nuyen_spent(&rules), 2400 + 1000);
     // A part's availability is reported at the implant's grade.
-    let duplicate = "[[gear.with]]\nid = \"cyber-retinal-duplication\"\nrating = 1\n";
+    let duplicate = "[[gear.with]]\nid = \"cyber/retinal-duplication\"\nrating = 1\n";
     let errors = |grade: &str| {
         let c = mundane(&format!("{EYES}grade = \"{grade}\"\n{duplicate}"));
         let errors = c.creation_report(&rules).errors;
@@ -71,7 +71,7 @@ fn grades_change_price_and_availability_of_the_parts_too() {
         about.collect::<Vec<_>>()
     };
     assert_eq!(errors("used"), Vec::<String>::new());
-    let unavailable = "gear `cyber-retinal-duplication`: availability 16, at most 12";
+    let unavailable = "gear `cyber/retinal-duplication`: availability 16, at most 12";
     assert_eq!(errors("standard"), [unavailable]);
 }
 
@@ -123,7 +123,7 @@ fn conversion_keeps_the_reduced_rating() {
 #[test]
 fn too_little_essence_burns_out_or_kills() {
     let rules = rules();
-    let rig = "[[gear]]\nid = \"control-rig\"\nrating = 3\n";
+    let rig = "[[gear]]\nid = \"cyber/control-rig\"\nrating = 3\n";
     // 3 + 2 + 0.5: 0.5 left.
     let burned = brick("magician", 1, &format!("{rig}{RIG}{EYES}"));
     assert!(burned.burned_out(&rules));
@@ -132,7 +132,7 @@ fn too_little_essence_burns_out_or_kills() {
     let lines = about_essence(&burned, &rules);
     assert_eq!(lines, ["Essence: burned out at 0.5, mundane for good"]);
     // Anything past 5 lost does it, in every method (ruling, user); exactly 5 doesn't.
-    let datajack = "[[gear]]\nid = \"datajack\"\n";
+    let datajack = "[[gear]]\nid = \"cyber/datajack\"\n";
     for (implants, out) in [("", false), (datajack, true)] {
         let mut c = brick("magician", 6, &format!("{rig}{RIG}{implants}"));
         assert_eq!(c.burned_out(&rules), out);
@@ -179,10 +179,10 @@ fn qualities_change_the_essence_cost() {
     let way = "[[quality]]\nid = \"burnouts-way\"\n";
     assert_eq!(essence(Some("adept"), way), "5.6");
     // Bioware too.
-    let skin = "[[gear]]\nid = \"orthoskin\"\nrating = 4\n";
+    let skin = "[[gear]]\nid = \"bio/orthoskin\"\nrating = 4\n";
     assert_eq!(essence(Some("adept"), &format!("{skin}{way}")), "4.8");
     // Other grades stay as they are.
-    let used = "[[gear]]\nid = \"datajack\"\ngrade = \"used\"\n";
+    let used = "[[gear]]\nid = \"cyber/datajack\"\ngrade = \"used\"\n";
     assert_eq!(essence(Some("adept"), &format!("{used}{way}")), "5.475");
 }
 
@@ -224,18 +224,18 @@ fn cybereyes_replace_natural_vision() {
         granted.iter().any(|q| q.id == "thermographic-vision")
     };
     assert!(sees(""));
-    assert!(sees("[[gear]]\nid = \"cyber-flare-compensation\"\n"));
+    assert!(sees("[[gear]]\nid = \"cyber/flare-compensation\"\n"));
     assert!(!sees(EYES));
 }
 
 #[test]
 fn implants_help_without_being_worn() {
     let rules = rules();
-    let gear = "[[gear]]\nid = \"voice-modulator\"\nrating = 2\n\
-        [[gear]]\nid = \"control-rig\"\nrating = 1\n[[gear]]\nid = \"damper\"\n\
-        [[gear]]\nid = \"cyber-vision-enhancement\"\nrating = 1\n\
-        [[gear]]\nid = \"glasses\"\nrating = 2\n\
-        [[gear.with]]\nid = \"vision-enhancement\"\nrating = 2\n";
+    let gear = "[[gear]]\nid = \"cyber/voice-modulator\"\nrating = 2\n\
+        [[gear]]\nid = \"cyber/control-rig\"\nrating = 1\n[[gear]]\nid = \"cyber/damper\"\n\
+        [[gear]]\nid = \"cyber/vision-enhancement\"\nrating = 1\n\
+        [[gear]]\nid = \"vision/glasses\"\nrating = 2\n\
+        [[gear.with]]\nid = \"vision/enhancement\"\nrating = 2\n";
     let (with, without) = (mundane(gear), mundane(""));
     assert_eq!(with.check(&rules), Vec::<String>::new());
     let dice = |c: &Character, skill| skill_dice(c, &rules, skill).total();
@@ -259,40 +259,40 @@ fn implant_problems() {
     let rules = rules();
     for (gear, problem) in [
         (
-            "[[gear]]\nid = \"implanted-commlink\"\n",
-            "gear `implanted-commlink`: needs one commlink",
+            "[[gear]]\nid = \"cyber/commlink\"\n",
+            "gear `cyber/commlink`: needs one commlink",
         ),
         (
             "[[gear]]\nid = \"cyber-ocular\"\n",
             "unknown gear `cyber-ocular`",
         ),
         (
-            "[[gear]]\nid = \"ocular-drone\"\n",
-            "gear `ocular-drone`: is only sold as a part",
+            "[[gear]]\nid = \"cyber/ocular-drone\"\n",
+            "gear `cyber/ocular-drone`: is only sold as a part",
         ),
         (
-            "[[gear]]\nid = \"trodes\"\ngrade = \"used\"\n",
-            "gear `trodes`: takes no grade",
+            "[[gear]]\nid = \"device/trodes\"\ngrade = \"used\"\n",
+            "gear `device/trodes`: takes no grade",
         ),
         (
-            "[[gear]]\nid = \"datajack\"\nstowed = true\n",
-            "gear `datajack`: is not worn",
+            "[[gear]]\nid = \"cyber/datajack\"\nstowed = true\n",
+            "gear `cyber/datajack`: is not worn",
         ),
         (
-            &format!("{EYES}[[gear]]\nid = \"cyber-smartlink\"\n"),
-            "gear `cyber-smartlink`: belongs into `cybereyes`",
+            &format!("{EYES}[[gear]]\nid = \"cyber/smartlink\"\n"),
+            "gear `cyber/smartlink`: belongs into `cyber/cybereyes`",
         ),
         (
             &format!("{EYES}{EYES}"),
-            "gear `cybereyes`: only one goes in",
+            "gear `cyber/cybereyes`: only one goes in",
         ),
         (
             &format!("{EYES}quantity = 2\n"),
-            "gear `cybereyes`: only one goes in",
+            "gear `cyber/cybereyes`: only one goes in",
         ),
         (
-            &format!("{EYES}[[gear.with]]\nid = \"cyber-smartlink\"\ngrade = \"used\"\n"),
-            "gear `cyber-smartlink`: takes no grade",
+            &format!("{EYES}[[gear.with]]\nid = \"cyber/smartlink\"\ngrade = \"used\"\n"),
+            "gear `cyber/smartlink`: takes no grade",
         ),
     ] {
         assert_eq!(mundane(gear).check(&rules), [problem], "{gear}");
@@ -311,10 +311,10 @@ fn a_broken_rating_does_not_overflow() {
 #[test]
 fn what_goes_into_a_cybergun_costs_essence_or_the_capacity_of_the_limb() {
     let rules = rules();
-    let gun = "id = \"cyber-light-pistol\"\n";
+    let gun = "id = \"cyber/light-pistol\"\n";
     let parts = |path: &str| {
         let part = |id: &str| format!("[[{path}]]\nid = \"{id}\"\n");
-        part("cyber-silencer") + &part("external-clip-port")
+        part("cyber/silencer") + &part("cyber/external-clip-port")
     };
     let mut c = mundane(&format!("[[gear]]\n{gun}{}", parts("gear.with")));
     assert_eq!(c.check(&rules), Vec::<String>::new());
@@ -329,10 +329,10 @@ fn what_goes_into_a_cybergun_costs_essence_or_the_capacity_of_the_limb() {
         let arm = format!("[[gear]]\nid = \"{arm}\"\nside = \"left\"\n");
         mundane(&format!("{arm}[[gear.with]]\n{gun}{parts}"))
     };
-    let c = in_arm("synthetic-full-arm");
+    let c = in_arm("cyber/synthetic-full-arm");
     assert_eq!(c.check(&rules), Vec::<String>::new());
     assert_eq!(c.gear[0].capacity_used(&rules), 7);
     assert_eq!(c.essence(&rules).to_string(), "5");
-    let problem = "gear `synthetic-lower-arm`: parts need 7 Capacity, 5 available";
-    assert_eq!(in_arm("synthetic-lower-arm").check(&rules), [problem]);
+    let problem = "gear `cyber/synthetic-lower-arm`: parts need 7 Capacity, 5 available";
+    assert_eq!(in_arm("cyber/synthetic-lower-arm").check(&rules), [problem]);
 }

@@ -9,6 +9,10 @@ def q(s):
 def per(n):
     return f"{{ per-rating = {n} }}"
 
+def key(id):
+    """A TOML key; an id with its kind needs quotes."""
+    return q(id) if "/" in id else id
+
 def fits(kind):
     return f"fits = {{ kind = {q(kind)} }}"
 
@@ -25,11 +29,11 @@ def texts(entries, col, book, choices={}, notes={}):
     no value shows, one per line."""
     def named(id):
         lines = [f"\n{c[0]} = {q(c[col])}" for c in choices.get(id, [])]
-        return f"\n\n[{id}.choices]" + "".join(lines) if lines else ""
+        return f"\n\n[{key(id)}.choices]" + "".join(lines) if lines else ""
     def noted(id):
         return "\nnotes = [\n" + "".join(f"    {q(n)},\n" for n in notes[id]) + "]" if id in notes else ""
     return "\n\n".join(
-        f"[{x[0]}]\nname = {q(x[col][0])}\nsource = {{ book = {q(x[col][2] if len(x[col]) > 2 else book)}, page = {x[col][1]} }}"
+        f"[{key(x[0])}]\nname = {q(x[col][0])}\nsource = {{ book = {q(x[col][2] if len(x[col]) > 2 else book)}, page = {x[col][1]} }}"
         + noted(x[0]) + named(x[0])
         for x in entries
     ) + "\n"

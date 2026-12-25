@@ -12,7 +12,7 @@
 # muscle toner / augmentation: EN with nothing else that raises the attribute, DE not with muscle
 # replacement only. skillwires: DE erratum availability Rating x 3, both our books print x 4.
 # skillsofts: EN availability 8 / 4 / 2, as DE before its erratum.
-import sys, pathlib
+import sys, pathlib, tomllib
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))  # -I leaves tools/ off sys.path
 import gen_vehicles
@@ -146,69 +146,109 @@ OTHER = [
 ]
 # What only works with WiFi on, beside what `wifi-effects` count (`Wireless:` / `WiFi-Vorteil:`).
 WIFI = [
-    ("wifi-quick-settings", ("Changing the settings is a Free Action; shows images, text or video", 437),
+    ("quick-settings", ("Changing the settings is a Free Action; shows images, text or video", 437),
      ("Einstellungen Ändern ist eine Freie Handlung; zeigt Bilder, Texte oder Videos", 439)),
-    ("wifi-quick-activation", ("Activating it is a Free Action", 437), ("Aktivieren ist eine Freie Handlung", 441)),
-    ("wifi-quick-switch", ("Activating or deactivating it is a Free Action", 438),
+    ("quick-activation", ("Activating it is a Free Action", 437), ("Aktivieren ist eine Freie Handlung", 441)),
+    ("quick-switch", ("Activating or deactivating it is a Free Action", 438),
      ("Aktivieren oder Deaktivieren ist eine Freie Handlung", 441)),
-    ("wifi-recharging", ("Recharges by induction, one charge per hour", 438),
+    ("recharging", ("Recharges by induction, one charge per hour", 438),
      ("Lädt sich durch Induktion auf, eine Ladung pro Stunde", 441)),
-    ("wifi-live-data", ("Its data can be monitored in real time", 440),
+    ("live-data", ("Its data can be monitored in real time", 440),
      ("Die Daten lassen sich in Echtzeit überwachen", 444)),
-    ("wifi-scanning", ("Its Rating can replace Electronic Warfare when using it", 440),
+    ("scanning", ("Its Rating can replace Electronic Warfare when using it", 440),
      ("Die Stufe kann Elektronische Kriegsführung bei der Benutzung ersetzen", 445)),
-    ("wifi-self-destruct", ("Self-destructs as a Free Action", 440),
+    ("self-destruct", ("Self-destructs as a Free Action", 440),
      ("Selbstzerstörung als Freie Handlung", 444)),
-    ("wifi-selective-jamming", ("Can spare chosen devices and personas", 441),
+    ("selective-jamming", ("Can spare chosen devices and personas", 441),
      ("Kann ausgewählte Geräte und Personas verschonen", 445)),
-    ("wifi-worldwide", ("Worldwide range", 441), ("Weltweite Reichweite", 445)),
-    ("wifi-triple-radius", ("Triple radius", 441), ("Dreifacher Radius", 445)),
-    ("wifi-higher-rating", ("Its Rating counts as 1 higher", 448), ("Die Stufe zählt um 1 höher", 452)),
-    ("wifi-remote-activation", ("Can be activated remotely", 448), ("Kann ferngesteuert aktiviert werden", 452)),
-    ("wifi-glove-release", ("The adhesive can be switched off to put the gloves on or take them off", 449),
+    ("worldwide", ("Worldwide range", 441), ("Weltweite Reichweite", 445)),
+    ("triple-radius", ("Triple radius", 441), ("Dreifacher Radius", 445)),
+    ("higher-rating", ("Its Rating counts as 1 higher", 448), ("Die Stufe zählt um 1 höher", 452)),
+    ("remote-activation", ("Can be activated remotely", 448), ("Kann ferngesteuert aktiviert werden", 452)),
+    ("glove-release", ("The adhesive can be switched off to put the gloves on or take them off", 449),
      ("Die Haftschicht lässt sich zum An- und Ausziehen abschalten", 453)),
-    ("wifi-medkit", ("Can treat by itself with Rating x 2 dice and its Rating as the limit", 450),
+    ("medkit", ("Can treat by itself with Rating x 2 dice and its Rating as the limit", 450),
      ("Kann selbst behandeln, mit Stufe x 2 Würfeln und der Stufe als Limit", 454)),
-    ("wifi-trauma-patch", ("Stabilizes at once, without a test", 451), ("Stabilisiert sofort, ohne Probe", 455)),
-    ("wifi-air-analysis", ("Analyzes the air around", 449), ("Analysiert die Umgebungsluft", 453)),
-    ("wifi-surroundings-analysis", ("Analyzes the surroundings", 449), ("Analysiert die Umgebung", 453)),
-    ("wifi-biomonitor", ("The biomonitor shares its data and can call an ambulance", 450),
+    ("trauma-patch", ("Stabilizes at once, without a test", 451), ("Stabilisiert sofort, ohne Probe", 455)),
+    ("air-analysis", ("Analyzes the air around", 449), ("Analysiert die Umgebungsluft", 453)),
+    ("surroundings-analysis", ("Analyzes the surroundings", 449), ("Analysiert die Umgebung", 453)),
+    ("biomonitor", ("The biomonitor shares its data and can call an ambulance", 450),
      ("Der Vitalmonitor teilt seine Daten und kann einen Notfalldienst rufen", 454)),
-    ("wifi-shared-view", ("What it sees can be shared with the team", 432),
+    ("shared-view", ("What it sees can be shared with the team", 432),
      ("Das Blickfeld lässt sich mit dem Team teilen", 436)),
-    ("wifi-around-corners", ("Shooting around corners at -1 die instead of -2", 432),
+    ("around-corners", ("Shooting around corners at -1 die instead of -2", 432),
      ("Schießen um Ecken mit -1 statt -2 Würfeln", 435)),
     # Smartguns come with the weapons.
-    ("wifi-smartlink", ("+1 die on attacks with a smartgun", 433),
+    ("smartlink", ("+1 die on attacks with a smartgun", 433),
      ("+1 Würfel auf Angriffe mit einer Smartgun", 436)),
-    ("wifi-implanted-smartlink", ("+2 dice on attacks with a smartgun", 433),
+    ("implanted-smartlink", ("+2 dice on attacks with a smartgun", 433),
      ("+2 Würfel auf Angriffe mit einer Smartgun", 436)),
-    ("wifi-noise-reduction", ("Noise reduction 1", 452), ("Rauschunterdrückung 1", 456)),
-    ("wifi-skilljack", ("Runs skillsofts up to Rating x 3 in all instead of Rating x 2", 452),
+    ("noise-reduction", ("Noise reduction 1", 452), ("Rauschunterdrückung 1", 456)),
+    ("skilljack", ("Runs skillsofts up to Rating x 3 in all instead of Rating x 2", 452),
      ("Talentsofts bis insgesamt Stufe x 3 statt Stufe x 2", 457)),
-    ("wifi-skillwires", ("+1 limit on tests with the activesofts", 455),
+    ("skillwires", ("+1 limit on tests with the activesofts", 455),
      ("+1 Limit auf Proben mit den Aktionssofts", 461)),
-    ("wifi-quick-access", ("Putting something in or taking it out is a Simple Action", 455),
+    ("quick-access", ("Putting something in or taking it out is a Simple Action", 455),
      ("Hineinlegen oder Herausnehmen ist eine Einfache Handlung", 461)),
-    ("wifi-air-tank", ("Switching it on or off is a Free Action; its level and purity are known", 455),
+    ("air-tank", ("Switching it on or off is a Free Action; its level and purity are known", 455),
      ("Aktivieren oder Deaktivieren ist eine Freie Handlung; Luftstand und Reinheit sind bekannt", 460)),
-    ("wifi-quick-draw", ("Readying the weapon is a Free Action", 457),
+    ("quick-draw", ("Readying the weapon is a Free Action", 457),
      ("Bereitmachen der Waffe ist eine Freie Handlung", 462)),
 ]
 WIFI += gen_weapons.WIFI
-FEATURES = COMMLINK + DECK + OTHER + gen_weapons.FEATURES + gen_vehicles.FEATURES + WIFI
+FEATURES = [("feature/" + x[0], *x[1:])
+            for x in COMMLINK + DECK + OTHER + gen_weapons.FEATURES + gen_vehicles.FEATURES]
+FEATURES += [("wifi/" + x[0], *x[1:]) for x in WIFI]
+# Those that are the same thing as an item, which then doesn't go in again.
+SAME_AS = {"feature/biomonitor": "medical/biomonitor", "feature/flashlight": "tool/flashlight"}
 
-def features(entries, key="features"):
-    return f"{key} = [{', '.join(q(x[0]) for x in entries)}]"
+def features(kind, ids, key="features"):
+    """In the order of the tables."""
+    ids = {f"{kind}/{id}" for id in ids}
+    known = [x[0] for x in FEATURES if x[0] in ids]
+    assert len(known) == len(ids), f"unknown: {ids - {*known}}"
+    return f"{key} = [{', '.join(map(q, known))}]"
 
 def feature(*ids):
-    return features([x for x in FEATURES if x[0] in ids])
+    return features("feature", ids)
 
 def needs_wifi(*ids):
-    return features([x for x in WIFI if x[0] in ["wifi-" + id for id in ids]], "wifi-features")
+    return features("wifi", ids, "wifi-features")
+
+# The id of an item is `<kind>/<name>`; the same kinds are in the code (`GearCategory::kind`).
+KINDS = {
+    "weapon": ["blades", "clubs", "other-melee", "bows", "crossbows", "throwing-weapons", "tasers", "hold-outs",
+               "light-pistols", "heavy-pistols", "machine-pistols", "submachine-guns", "assault-rifles",
+               "sniper-rifles", "shotguns", "special-weapons", "machine-guns", "cannons-and-launchers"],
+    "accessory": ["weapon-accessories"],
+    "ammo": ["ammunition"],
+    "explosive": ["grenades", "rockets-and-missiles", "explosives"],
+    "clothing": ["clothing"],
+    "armor": ["armor", "helmets-and-shields", "protective-gear"],
+    "device": ["commlinks", "cyberdecks", "rigger-consoles", "accessories", "rfid-tags", "communications"],
+    "vision": ["optics"],
+    "audio": ["audio"],
+    "sensor": ["sensors"],
+    "software": ["programs", "software", "skillsofts"],
+    "identity": ["identification"],
+    "tool": ["tools", "security-devices", "burglary-tools", "industrial-chemicals", "survival-gear"],
+    "medical": ["medical"],
+    "vehicle": ["motorcycles", "cars", "trucks-and-vans", "boats", "submarines", "fixed-wing-aircraft",
+                "rotorcraft", "vectored-thrust-aircraft"],
+    "drone": ["microdrones", "minidrones", "small-drones", "medium-drones", "large-drones"],
+    "vehicle-mod": ["vehicle-modifications"],
+    "focus": ["foci"],
+    "magic": ["magical-goods"],
+    "cyber": ["headware", "eyeware", "earware", "bodyware", "cyberlimbs", "implant-weapons"],
+    "bio": ["bioware", "cultured-bioware"],
+}
+KIND = {category: kind for kind, categories in KINDS.items() for category in categories}
 
 def g(id, en, de, category, cost, avail=0, legality=None, device=None, extra=()):
     """`device`: the Device Rating, or "rated" where it is the item's Rating."""
+    kind = KIND[category]
+    id = id if "/" in id else f"{kind}/{id}"
+    assert id.startswith(kind + "/"), f"{id} is {category}"
     lines = ["[[gear]]", f"id = {q(id)}", f"category = {q(category)}", *extra]
     if device == "rated":
         lines.append("rated-device = true")
@@ -232,14 +272,14 @@ for name, device, avail, cost in [
     ("Fairlight Caliban", 7, 14, 8000),
 ]:
     g(name.lower().replace(" ", "-"), (name, 439), (name, 442), "commlinks", cost, avail, device=device,
-      extra=[features(COMMLINK), 'fits = { kind = "commlink" }', "sold-alone = true", 'takes = ["biomonitor"]'])
+      extra=[feature(*(x[0] for x in COMMLINK)), 'fits = { kind = "commlink" }', "sold-alone = true", 'takes = ["biomonitor"]'])
 IN_COMMLINK = ['fits = { category = "commlinks" }']
 g("sim-module", ("Sim module", 439), ("Sim-Modul", 442), "commlinks", 100, extra=IN_COMMLINK)
 # 250 in total, sim module included (ruling, user 2026-12-23).
 g("hot-sim-module", ("Sim module with hot-sim", 439), ("Sim-Modul mit heißem Sim", 442),
-  "commlinks", 250, 4, F, extra=IN_COMMLINK + ["adds-avail = true", 'includes = ["sim-module"]'])
+  "commlinks", 250, 4, F, extra=IN_COMMLINK + ["adds-avail = true", 'includes = ["device/sim-module"]'])
 
-HOT_SIM = ['includes = ["hot-sim-module"]']
+HOT_SIM = ['includes = ["device/hot-sim-module"]']
 # (id, name, Device Rating, attribute array, avail, cost); programs = Device Rating.
 for id, name, device, array, avail, cost in [
     ("erika-mcd-1", "Erika MCD-1", 1, (4, 3, 2, 1), 3, 49500),
@@ -253,7 +293,7 @@ for id, name, device, array, avail, cost in [
     ("fairlight-excalibur", "Fairlight Excalibur", 6, (9, 8, 7, 6), 18, 823250),
 ]:
     g(id, (name, 439), (name, 442), "cyberdecks", cost, avail, R, device,
-      HOT_SIM + [features(DECK), 'fits = { kind = "cyberdeck" }', "sold-alone = true"])
+      HOT_SIM + [feature(*(x[0] for x in DECK)), 'fits = { kind = "cyberdeck" }', "sold-alone = true"])
 
 # "All the features of a commlink" (Core p.266 / GRW p.264).
 # Hot-sim included: ruling, user 2026-12-23, as jumping in needs VR (Core p.265).
@@ -272,7 +312,7 @@ for id, en, de, device, avail, cost, processing, firewall in [
     ("triox-ubermensch", "Triox UberMensch", None, 6, 18, 140000, 8, 7),
 ]:
     g(id, (en, 267), (de or en, 443), "rigger-consoles", cost, avail, R, device,
-      HOT_SIM + [features(COMMLINK)])
+      HOT_SIM + [feature(*(x[0] for x in COMMLINK))])
 
 # Core p.440 / GRW p.443.
 for id, en, de, device, avail, cost in [
@@ -318,7 +358,7 @@ for id, en, de, cost, avail, legality, wifi in [
 g("data-tap", ("Data tap", 441), ("Datenwanze", 445), "communications", 300, 6, R,
   extra=[needs_wifi("self-destruct")])
 g("micro-transceiver", ("Micro-transceiver", 441), ("Mikro-Transceiver", 445), "communications", 100, 2,
-  extra=['includes = ["subvocal-mic"]', feature("ear-bud"), needs_wifi("worldwide")])
+  extra=['includes = ["device/subvocal-mic"]', feature("ear-bud"), needs_wifi("worldwide")])
 g("tag-eraser", ("Tag eraser", 441), ("RFID-Löscher", 445), "communications", 450, 6, R,
   extra=[needs_wifi("recharging")])
 
@@ -334,7 +374,7 @@ for en, de in [
     ("Toolbox", "Toolbox"),
     ("Virtual Machine", "Virtuelle Maschine"),
 ]:
-    g("program-" + en.lower().replace(" ", "-"), (en, 245), (de, 242), "programs", 80)
+    g(en.lower().replace(" ", "-"), (en, 245), (de, 242), "programs", 80)
 for en, page, de, de_page in [
     ("Armor", 245, "Panzerung", 242),
     ("Baby Monitor", 245, "Babymonitor", 242),
@@ -356,7 +396,7 @@ for en, page, de, de_page in [
     ("Track", 246, "Aufspüren", 242),
     ("Wrapper", 246, "Verwandlung", 243),
 ]:
-    g("program-" + en.lower().replace(" ", "-"), (en, page), (de, de_page), "programs", 250, 6, R)
+    g(en.lower().replace(" ", "-"), (en, page), (de, de_page), "programs", 250, 6, R)
 
 # Core p.441-442 / GRW p.445-446; `detail` = the subject, region, goods or skill.
 DETAIL = 'choice = "detail"'
@@ -400,7 +440,7 @@ LICENSES = [
 ]
 g("fake-license", ("Fake license", 443), ("Gefälschte Lizenz", 447), "identification",
   per(200), per(3), F, extra=[RATED, DETAIL, f"suggestions = [{', '.join(q(x[0]) for x in LICENSES)}]",
-                               'fits = { item = "fake-sin" }'])
+                               'fits = { item = "identity/fake-sin" }'])
 for id, en, de, holds, avail, cost in [
     ("standard-credstick", "Standard", "Standard", 5000, 0, 5),
     ("silver-credstick", "Silver", "Silber", 20000, 0, 20),
@@ -413,12 +453,12 @@ for id, en, de, holds, avail, cost in [
 
 # Core p.443 / GRW p.447; bought for one skill each.
 for id, en, de, avail, cost in [
-    ("tool-kit", "Tool kit", "Werkzeugkiste", 0, 500),
-    ("tool-shop", "Tool shop", "Werkzeugladen", 8, 5000),
-    ("tool-facility", "Tool facility", "Werkstatt", 12, 50000),
+    ("kit", "Tool kit", "Werkzeugkiste", 0, 500),
+    ("shop", "Tool shop", "Werkzeugladen", 8, 5000),
+    ("facility", "Tool facility", "Werkstatt", 12, 50000),
 ]:
     g(id, (en, 443), (de, 447), "tools", cost, avail,
-      extra=['choice = "skill"'] + ([] if id == "tool-kit" else [feature("spare-parts")]))
+      extra=['choice = "skill"'] + ([] if id == "kit" else [feature("spare-parts")]))
 
 # Core p.436-437 / GRW p.439-440.
 def resists(when, test="damage-resistance"):
@@ -439,7 +479,7 @@ g("clothing", ("Clothing", 436), ("Kleidung", 440), "clothing", 20, extra=["max-
 g("electrochromic-modification", ("Electrochromic modification", 436), ("Elektrochromische Modifikation", 440),
   "clothing", 500, 2, extra=[ADDS, fits("electrochromic"), needs_wifi("quick-settings")])
 g("feedback-clothing", ("Feedback clothing", 436), ("Feedback-Kleidung", 440), "clothing", 500, 8,
-  extra=[fits_item("clothing")])
+  extra=[fits_item("clothing/clothing")])
 def body_armor(rating):
     return [f"armor = {rating}", f"capacity = {rating}"]
 
@@ -447,7 +487,7 @@ def body_armor(rating):
 # (ruling, user 2026-12-24).
 MODS = 'takes = ["protection", "armor-mod", "biomonitor"]'
 g("synthleather", ("(Synth)leather", 436), ("(Kunst-)Lederkleidung", 440), "clothing", 200,
-  extra=[*body_armor(4), MODS, fits_item("clothing")])
+  extra=[*body_armor(4), MODS, fits_item("clothing/clothing")])
 # (id, en, de, Armor Rating, avail, legality, cost, features).
 for id, en, de, rating, avail, legality, cost, built_in in [
     ("actioneer-business-clothes", "Actioneer Business Clothes", "Actioneer Geschäftskleidung", 8, 8, None, 1500,
@@ -466,15 +506,15 @@ for id, en, de, rating, avail, legality, cost, built_in in [
     g(id, (en, 436), (de, 440), "armor", cost, avail, legality,
       extra=[*body_armor(rating), takes] + ([feature(*built_in)] if built_in else [])
       + ([needs_wifi("biomonitor")] if "biomonitor" in built_in else [])
-      + (['includes = ["concealable-holster"]'] if id == "actioneer-business-clothes" else []))
+      + (['includes = ["accessory/concealable-holster"]'] if id == "actioneer-business-clothes" else []))
 HEADGEAR = ["capacity = 6", 'takes = ["headgear", "vision", "audio", "spatial-recognizer"]']
-FULL_BODY = fits_item("full-body-armor")
+FULL_BODY = fits_item("armor/full-body-armor")
 g("full-helmet", ("Full helmet", 436), ("Vollhelm", 440), "armor", 500,
   extra=["armor-bonus = 3", *HEADGEAR, FULL_BODY])
 # A factory option without Capacity (ruling, user 2026-12-23), not the 12R modification on
 # p.438, which no core armor takes. Needs a helmet (Core p.437, GRW p.441).
 g("chemical-seal", ("Chemical seal", 436), ("Chemische Versiegelung", 440), "armor", 3000, 6,
-  extra=[ADDS, FULL_BODY, 'needs = "full-helmet"', feature("toxin-seal"), needs_wifi("quick-activation")])
+  extra=[ADDS, FULL_BODY, 'needs = "armor/full-helmet"', feature("toxin-seal"), needs_wifi("quick-activation")])
 g("environment-adaptation", ("Environment adaptation", 436), ("Umweltanpassung", 440), "armor", 1000, 3,
   extra=[ADDS, FULL_BODY])
 
@@ -526,7 +566,7 @@ for id, en, de, avail, cost, extra in [
     ("anti-tamper-circuits", "Anti-tamper circuits", "Anti-Manipulations-System", per(1), per(250), [RATED_4]),
     ("maglock-biometric-reader", "Biometric reader", "Biometrischer Scanner", 4, 200, []),
 ]:
-    g(id, (en, 447), (de, 451), "security-devices", cost, avail, extra=[*extra, fits_item("maglock"), ADDS])
+    g(id, (en, 447), (de, 451), "security-devices", cost, avail, extra=[*extra, fits_item("tool/maglock"), ADDS])
 for id, en, de, avail, legality, cost, extra in [
     ("metal-restraints", "Metal restraints", "Metallhandschellen", 0, None, 20, []),
     ("plasteel-restraints", "Plasteel restraints", "Plasstahlhandschellen", 6, R, 50, [feature("cut-to-open")]),
@@ -596,7 +636,7 @@ g("monofilament-chainsaw", ("Monofilament chainsaw", 448), ("Monofilamentkettens
          feature("double-damage-barriers")])
 g("micro-flare-launcher", ("Micro flare launcher", 449), ("Mini-Signalraketenkanone", 453), "special-weapons", 175,
   extra=[gen_weapons.attacks(gen_weapons.attack("exotic-ranged-weapon", 3, "5P(fire)", -5, modes="SS", ammo="1ml",
-                                                fires=gen_weapons.items("micro-flare")))])
+                                                fires=gen_weapons.items("ammo/micro-flare")))])
 g("micro-flare", ("Micro flare", 449), ("Mini-Signalrakete", 453), "ammunition", 25, extra=[feature("flare-light")])
 g("grapple-gun", ("Grapple gun", 449), ("Enterhakenkanone", 454), "special-weapons", 500, 8, R,
   extra=[gen_weapons.attacks(gen_weapons.attack("exotic-ranged-weapon", 3, "7S", -2, modes="SS", ammo="1ml",
@@ -644,7 +684,7 @@ def perceives(when, by):
 
 WORN = "worn = true"
 VISION, AUDIO = ["vision"], ["audio", "spatial-recognizer"]
-MAGNIFICATION = 'includes = ["vision-magnification"]'
+MAGNIFICATION = 'includes = ["vision/magnification"]'
 ROPE = feature("optical-rope")
 for id, en, de, avail, legality, cost, extra in [
     ("binoculars", "Binoculars", "Fernglas", 0, None, per(50), [*device(3, *VISION), MAGNIFICATION]),
@@ -657,7 +697,7 @@ for id, en, de, avail, legality, cost, extra in [
     ("monocle", "Monocle", "Monokel", 0, None, per(120), [WORN, *device(4, *VISION)]),
     # Core p.432 / GRW p.434 for what is built in.
     ("imaging-scope", "Imaging scope", "Zielfernrohr", 2, None, 300,
-     ["capacity = 3", *holds(2, *VISION), 'includes = ["micro-camera", "vision-magnification"]',
+     ["capacity = 3", *holds(2, *VISION), 'includes = ["vision/micro-camera", "vision/magnification"]',
       fits("weapon-accessory"), 'mounts = ["top"]', "sold-alone = true", needs_wifi("shared-view")]),
     # Optical devices take no enhancements.
     ("endoscope", "Endoscope", "Endoskop", 8, None, 250, [ROPE]),
@@ -667,14 +707,14 @@ for id, en, de, avail, legality, cost, extra in [
     g(id, (en, 444), (de, 448), "optics", cost, avail, legality, extra=extra)
 RATED_3 = "ratings = [1, 3]"
 for id, en, de, avail, legality, cost, extra in [
-    ("low-light-vision", "Low-light vision", "Restlichtverstärkung", 4, None, 500, ["slots = 1"]),
+    ("low-light", "Low-light vision", "Restlichtverstärkung", 4, None, 500, ["slots = 1"]),
     ("flare-compensation", "Flare compensation", "Blitzkompensation", 1, None, 250, ["slots = 1"]),
     ("image-link", "Image link", "Bildverbindung", 0, None, 25, ["slots = 1"]),
     ("smartlink", "Smartlink", "Smartlink", 4, R, 2000, ["slots = 1", "smartlink = 1", needs_wifi("smartlink")]),
-    ("thermographic-vision", "Thermographic vision", "Infrarotsicht", 6, None, 500, ["slots = 1"]),
-    ("vision-enhancement", "Vision enhancement", "Sichtverbesserung", per(2), None, per(500),
+    ("thermographic", "Thermographic vision", "Infrarotsicht", 6, None, 500, ["slots = 1"]),
+    ("enhancement", "Vision enhancement", "Sichtverbesserung", per(2), None, per(500),
      [RATED_3, SLOTS, perceives("noticing-by-sight", BY_RATING)]),
-    ("vision-magnification", "Vision magnification", "Sichtvergrößerung", 2, None, 250, ["slots = 1"]),
+    ("magnification", "Vision magnification", "Sichtvergrößerung", 2, None, 250, ["slots = 1"]),
 ]:
     g(id, (en, 444), (de, 448), "optics", cost, avail, legality, extra=[*extra, fits("vision"), ADDS])
 
@@ -685,7 +725,7 @@ for id, en, de, avail, legality, cost, extra in [
     # No spatial recognizer.
     ("laser-mic", "Laser mic", "Lasermikrofon", 6, R, per(100), device(6, "audio")),
     ("omnidirectional-mic", "Omni-directional mic", "Mikrofon", 0, None, per(50), device(6, *AUDIO)),
-    ("audio-enhancement", "Audio enhancement", "Audioverbesserung", per(2), None, per(500),
+    ("enhancement", "Audio enhancement", "Audioverbesserung", per(2), None, per(500),
      [RATED_3, SLOTS, fits("audio"), ADDS, perceives("noticing-by-hearing", BY_RATING)]),
     ("select-sound-filter", "Select sound filter", "Selektiver Geräuschfilter", per(3), None, per(250),
      [RATED_3, SLOTS, fits("audio"), ADDS, feature("sound-recognition")]),
@@ -702,12 +742,12 @@ for id, en, de, top, sensor_max, cost in [
       extra=[f"ratings = [1, {top}]", "capacity = { per-rating = 1 }", *holds(sensor_max)])
 SENSOR_RATED = "ratings = [2, 8]"
 for id, en, de, functions, slots, avail, cost in [
-    ("sensor-array", "Sensor array", "Sensorarray", 8, 6, 7, 1000),
-    ("single-sensor", "Single sensor", "Einzelsensor", 1, 1, 5, 100),
+    ("array", "Sensor array", "Sensorarray", 8, 6, 7, 1000),
+    ("single", "Single sensor", "Einzelsensor", 1, 1, 5, 100),
 ]:
     g(id, (en, 446), (de, 450), "sensors", per(cost), avail,
       extra=[SENSOR_RATED, f"capacity = {functions}", 'takes = ["sensor-function"]', f"slots = {slots}",
-             fits("sensor")] + ([feature("sensor-perception")] if id == "sensor-array" else []))
+             fits("sensor")] + ([feature("sensor-perception")] if id == "array" else []))
 # (id, en, de, maximum range in meters, enhancements). A function that is a device
 # too has the sensor's Rating as its Capacity (Core p.446, GRW p.450).
 for id, en, de, reach, kinds in [
@@ -727,7 +767,7 @@ for id, en, de, reach, kinds in [
 ]:
     rated = [SENSOR_RATED, "host-rated = true", "capacity = { per-rating = 1 }",
              f"takes = [{', '.join(q(k) for k in kinds)}]"]
-    g("function-" + id, (en, 446), (de, 450), "sensors", 0,
+    g(id, (en, 446), (de, 450), "sensors", 0,
       extra=[*(rated if kinds else []), "slots = 1", fits("sensor-function")])
 
 # Core p.451-454 / GRW p.455-459. `essence` in hundredths of a point.
@@ -749,15 +789,15 @@ def modification(kind, slots):
     return [f"slots = {slots}", fits(kind), "sold-alone = true"]
 
 PERCEPTION, VEHICLE = 'skill = "perception"', 'category = "vehicle"'
-SIM = 'includes = ["sim-module"]'
+SIM = 'includes = ["device/sim-module"]'
 for id, en, de, essence, avail, legality, cost, extra in [
     ("kink-bomb", "Cortex bomb, kink", "Cortexbombe, Spleenbombe", 0, 12, F, 10000, modification("cyberlimb", 1)),
     ("microbomb", "Cortex bomb, microbomb", "Cortexbombe, Mikrobombe", 0, 16, F, 25000, modification("cyberlimb", 2)),
     ("area-bomb", "Cortex bomb, area bomb", "Cortexbombe, Flächenbombe", 0, 20, F, 40000, modification("cyberlimb", 3)),
     # The deck and the commlink are bought as their parts, at their own price and availability.
-    ("implanted-cyberdeck", "Cyberdeck", "Cyberdeck", 40, 5, R, 5000,
+    ("cyberdeck", "Cyberdeck", "Cyberdeck", 40, 5, R, 5000,
      [built_around("cyberdeck"), *modification("cyberlimb", 4)]),
-    ("implanted-commlink", "Commlink", "Kommlink", 20, 0, None, 2000,
+    ("commlink", "Commlink", "Kommlink", 20, 0, None, 2000,
      [built_around("commlink"), SIM, *modification("cyberlimb", 2)]),
     ("datajack", "Datajack", "Datenbuchse", 10, 2, None, 1000,
      [feature("retractable-data-cable", "data-storage"), needs_wifi("noise-reduction")]),
@@ -771,7 +811,7 @@ for id, en, de, essence, avail, legality, cost, extra in [
      ["ratings = [1, 3]", SIM, feature("universal-data-connector", "retractable-data-cable"),
       effects(dice(VEHICLE, BY_RATING, "jumped-in"), dice(VEHICLE, BY_RATING, "jumped-in", "limit"),
               dice(VEHICLE, "{ per-level = -1 }", "jumped-in", "threshold"))]),
-    ("implanted-simrig", "Simrig", "Simrig", 20, 12, R, 4000, []),
+    ("simrig", "Simrig", "Simrig", 20, 12, R, 4000, []),
     ("skilljack", "Skilljack", "Talentbuchse", 10, per(2), None, per(1000),
      [RATED, 'skillsofts = "jack"', needs_wifi("skilljack")]),
     ("tooth-compartment", "Tooth compartment", "Zahnbehälter", 0, 8, None, 800, []),
@@ -791,10 +831,10 @@ def organ(id, en, de, page, category, costs, *extra):
 
 EYES = (453, 458)
 organ("cybereyes", "Cybereyes", "Cyberaugen", EYES, "eyeware", [4000, 6000, 10000, 14000],
-      'includes = ["cyber-image-link"]', feature("built-in-camera"),
+      'includes = ["cyber/image-link"]', feature("built-in-camera"),
       # GRW p.458: all natural vision enhancements are lost.
       'replaces = ["low-light-vision", "thermographic-vision"]')
-implant("cyber-image-link", "Image link", "Bildverbindung", EYES, "eyeware", 10, 1000, 4)
+implant("image-link", "Image link", "Bildverbindung", EYES, "eyeware", 10, 1000, 4)
 BY_SLOTS = "{ per-rating = 1 }"
 for id, en, de, slots, avail, legality, cost, extra in [
     ("flare-compensation", "Flare compensation", "Blitzkompensation", 1, 4, None, 1000, []),
@@ -806,24 +846,24 @@ for id, en, de, slots, avail, legality, cost, extra in [
      [RATED_3, perceives("noticing-by-sight", BY_RATING)]),
     ("vision-magnification", "Vision magnification", "Sichtvergrößerung", 2, 4, None, 2000, []),
 ]:
-    implant("cyber-" + id, en, de, EYES, "eyeware", 20 if id == "smartlink" else 10, cost, avail, legality,
+    implant(id, en, de, EYES, "eyeware", 20 if id == "smartlink" else 10, cost, avail, legality,
             [*extra, *modification("eyeware", slots)])
 g("ocular-drone", ("Ocular drone", 453), ("Okulardrohne", 458), "eyeware", 6000, 6,
   extra=["slots = 6", fits("eyeware")])
 
 EARS = (454, 459)
 organ("cyberears", "Cyberears", "Cyberohren", EARS, "earware", [3000, 4500, 7500, 11000],
-      'includes = ["sound-link"]')
+      'includes = ["cyber/sound-link"]')
 implant("sound-link", "Sound link", "Audioverbindung", EARS, "earware", 10, 1000, 4)
 for id, en, de, slots, avail, cost, extra in [
-    ("cyber-audio-enhancement", "Audio enhancement", "Audioverbesserung", BY_SLOTS, per(3), per(4000),
+    ("audio-enhancement", "Audio enhancement", "Audioverbesserung", BY_SLOTS, per(3), per(4000),
      [RATED_3, perceives("noticing-by-hearing", BY_RATING)]),
     ("balance-augmenter", "Balance augmenter", "Balanceverstärker", 4, 8, 8000,
      [effects(dice(None, 1, "keeping-balance"))]),
     ("damper", "Damper", "Dämpfer", 1, 6, 2250, [effects(dice(None, 2, "resisting-sonic-attacks"))]),
-    ("cyber-select-sound-filter", "Select sound filter", "Selektiver Geräuschfilter", BY_SLOTS, per(3), per(3500),
+    ("select-sound-filter", "Select sound filter", "Selektiver Geräuschfilter", BY_SLOTS, per(3), per(3500),
      [RATED, feature("sound-recognition")]),
-    ("cyber-spatial-recognizer", "Spatial recognizer", "Richtungsdetektor", 2, 8, 4000,
+    ("spatial-recognizer", "Spatial recognizer", "Richtungsdetektor", 2, 8, 4000,
      [perceives("locating-a-sound", 2)]),
 ]:
     implant(id, en, de, EARS, "earware", 10, cost, avail, extra=[*extra, *modification("earware", slots)])
@@ -851,7 +891,7 @@ LACINGS = [("plastic", "plastic", "Kunststoff", 50, 8, 8000), ("aluminum", "alum
            ("titanium", "titanium", "Titan", 150, 16, 30000)]
 PHYSICAL = modify('"unarmed-physical"', 1)
 for by, (id, en, de, essence, avail, cost) in enumerate(LACINGS, 1):
-    others = ", ".join(q("bone-lacing-" + x[0]) for x in LACINGS if x[0] != id)
+    others = ", ".join(q("cyber/bone-lacing-" + x[0]) for x in LACINGS if x[0] != id)
     implant("bone-lacing-" + id, "Bone lacing, " + en, "Kompositknochen, " + de, BODY, "bodyware", essence, cost,
             avail, R, [f"excludes = [{others}]",
                        effects(dice(DAMAGE, by, "resisting-physical-damage"), modify('"armor"', by),
@@ -861,20 +901,20 @@ for id, en, de, essence, avail, legality, cost, extra in [
      [RATED, SKIN, effects(ARMOR)]),
     ("fingertip-compartment", "Fingertip compartment", "Fingerkuppenbehälter", 10, 4, None, 3000,
      [needs_wifi("quick-access"), *modification("cyberlimb", 1)]),
-    ("implanted-grapple-gun", "Grapple gun", "Enterhakenkanone", 50, 8, None, 5000,
+    ("grapple-gun", "Grapple gun", "Enterhakenkanone", 50, 8, None, 5000,
      modification("cyberlimb", 4)),
     ("internal-air-tank", "Internal air tank", "Interner Lufttank", 25, per(1), None, per(4500),
      [rated(3), feature("breathing-air"), needs_wifi("air-tank"), *modification("cyberlimb", 3)]),
     ("muscle-replacement", "Muscle replacement", "Kunstmuskeln", per(100), per(5), R, per(25000),
      [rated(4), effects(*augments(BY_RATING, "strength", "agility"))]),
     ("reaction-enhancers", "Reaction enhancers", "Reaktionsverbesserung", per(30), per(5), R, per(13000),
-     [rated(3), 'wifi-with = "wired-reflexes"', effects(*augments(BY_RATING, "reaction"))]),
+     [rated(3), 'wifi-with = "cyber/wired-reflexes"', effects(*augments(BY_RATING, "reaction"))]),
     ("skillwires", "Skillwires", "Talentleitungen", per(10), per(3), None, per(20000),
      [RATED, 'skillsofts = "wires"', needs_wifi("skillwires")]),
     ("smuggling-compartment", "Smuggling compartment", "Schmuggelbehälter", 20, 6, None, 7500,
      [needs_wifi("quick-access"), *modification("cyberlimb", 2)]),
     ("wired-reflexes", "Wired reflexes", "Reflexbooster", [200, 300, 500], [8, 12, 20], R, [39000, 149000, 217000],
-     [rated(3), SOLE, 'wifi-with = "reaction-enhancers"', effects(*FASTER)]),
+     [rated(3), SOLE, 'wifi-with = "cyber/reaction-enhancers"', effects(*FASTER)]),
 ]:
     implant(id, en, de, BODY, "bodyware", essence, cost, avail, legality, extra)
 
@@ -907,7 +947,7 @@ for id, en, de, avail, legality, cost, extra in [
 for id, en, de, kind, slots, avail, legality, cost, extra in [
     ("cyberarm-gyromount", "Cyberarm gyromount", "Cyberarm-Gyrostabilisator", "cyberarm", 8, 12, F, 6000,
      [needs_wifi("quick-switch")]),
-    ("cyber-holster", "Cyber holster", "Cyberholster", "cyberlimb", 5, 8, R, 2000,
+    ("holster", "Cyber holster", "Cyberholster", "cyberlimb", 5, 8, R, 2000,
      [needs_wifi("quick-draw")]),
     ("cyberarm-slide", "Cyberarm slide", "Cyber-Springarm", "cyberarm", 3, 12, R, 3000, []),
     ("large-smuggling-compartment", "Large smuggling compartment", "Großer Schmuggelbehälter", "cyberlimb",
@@ -1001,30 +1041,30 @@ def about_spells(skill):
 def spirits(skill):
     return [SPIRIT, effects(f'{{ dice = {{ pool = {{ spirit = {{ skill = {q(skill)}, type = "chosen" }} }}, by = {BY_RATING} }} }}')]
 for id, en, de, kind, extra in [
-    ("alchemical-focus", "Alchemical focus", "Alchemiefokus", "enchanting", [effects(dice('skill = "alchemy"', BY_RATING))]),
-    ("disenchanting-focus", "Disenchanting focus", "Entzauberungsfokus", "enchanting",
+    ("alchemical", "Alchemical focus", "Alchemiefokus", "enchanting", [effects(dice('skill = "alchemy"', BY_RATING))]),
+    ("disenchanting", "Disenchanting focus", "Entzauberungsfokus", "enchanting",
      [effects(dice('skill = "disenchanting"', BY_RATING, "touching-the-artifact"))]),
-    ("centering-focus", "Centering focus", "Zentrierungsfokus", "metamagic", [feature("adds-to-centering")]),
-    ("flexible-signature-focus", "Flexible signature focus", "Signaturschleier", "metamagic", [feature("adds-to-flexible-signature")]),
-    ("masking-focus", "Masking focus", "Maskierungsfokus", "metamagic", [feature("adds-to-masking")]),
-    ("spell-shaping-focus", "Spell shaping focus", "Formungsfokus", "metamagic", [feature("adds-to-spell-shaping")]),
+    ("centering", "Centering focus", "Zentrierungsfokus", "metamagic", [feature("adds-to-centering")]),
+    ("flexible-signature", "Flexible signature focus", "Signaturschleier", "metamagic", [feature("adds-to-flexible-signature")]),
+    ("masking", "Masking focus", "Maskierungsfokus", "metamagic", [feature("adds-to-masking")]),
+    ("spell-shaping", "Spell shaping focus", "Formungsfokus", "metamagic", [feature("adds-to-spell-shaping")]),
     # EN raises Magic, DE adds dice to Sorcery, Conjuring, Enchanting and all tests with Magic; DE wins.
-    ("power-focus", "Power focus", "Kraftfokus", "power", [effects(dice('attribute = "magic"', BY_RATING))]),
+    ("power", "Power focus", "Kraftfokus", "power", [effects(dice('attribute = "magic"', BY_RATING))]),
     # The power in it sets its Force: 4 times the Power Points it costs, without a Way's discount
     # (ruling, user 2026-12-24). EN asks for less Force for a power the adept has, DE doesn't; DE wins.
-    ("qi-focus", "Qi focus", "Qi-Fokus", "qi", ['choice = "power"']),
-    ("counterspelling-focus", "Counterspelling focus", "Antimagiefokus", "spell",
+    ("qi", "Qi focus", "Qi-Fokus", "qi", ['choice = "power"']),
+    ("counterspelling", "Counterspelling focus", "Antimagiefokus", "spell",
      [SPELLS, effects(about_spells("counterspelling"), dice(None, BY_RATING, "resisting-spells-of-the-focus"))]),
-    ("ritual-spellcasting-focus", "Ritual spellcasting focus", "Ritualfokus", "spell",
+    ("ritual-spellcasting", "Ritual spellcasting focus", "Ritualfokus", "spell",
      [SPELLS, effects(about_spells("ritual-spellcasting"), dice('skill = "ritual-spellcasting"', BY_RATING, "rituals-without-a-spell"))]),
-    ("spellcasting-focus", "Spellcasting focus", "Zauberspruchfokus", "spell", [SPELLS, effects(about_spells("spellcasting"))]),
-    ("sustaining-focus", "Sustaining focus", "Zauberspeicher", "spell", [SPELLS, feature("no-sustaining-penalty")]),
+    ("spellcasting", "Spellcasting focus", "Zauberspruchfokus", "spell", [SPELLS, effects(about_spells("spellcasting"))]),
+    ("sustaining", "Sustaining focus", "Zauberspeicher", "spell", [SPELLS, feature("no-sustaining-penalty")]),
     # EN raises the limit of banishing, DE adds dice; DE wins.
-    ("banishing-focus", "Banishing focus", "Verbannungsfokus", "spirit", spirits("banishing")),
-    ("binding-focus", "Binding focus", "Bindungsfokus", "spirit", spirits("binding")),
-    ("summoning-focus", "Summoning focus", "Herbeirufungsfokus", "spirit", spirits("summoning")),
+    ("banishing", "Banishing focus", "Verbannungsfokus", "spirit", spirits("banishing")),
+    ("binding", "Binding focus", "Bindungsfokus", "spirit", spirits("binding")),
+    ("summoning", "Summoning focus", "Herbeirufungsfokus", "spirit", spirits("summoning")),
     # On top of the price of the weapon (ruling, user 2026-12-24). The weapon's own dice are in the code.
-    ("weapon-focus", "Weapon focus", "Waffenfokus", "weapon",
+    ("weapon", "Weapon focus", "Waffenfokus", "weapon",
      [fits("weapon-focus"), feature("focus-melee-dice"),
       effects(dice('skill = "astral-combat"', BY_RATING, "with-the-weapon-focus"))]),
 ]:
@@ -1053,25 +1093,35 @@ gen_vehicles.add(g, feature)
 # GRW p.459-466; each side lists the other. Wired reflexes and reaction enhancers do go
 # together with the wireless of both on (`wifi-with`).
 CONFLICTS = [
-    ("dermal-plating", "orthoskin"),
-    ("muscle-replacement", "muscle-augmentation"),
-    ("muscle-replacement", "muscle-toner"),
-    ("skillwires", "reflex-recorder"),
+    ("cyber/dermal-plating", "bio/orthoskin"),
+    ("cyber/muscle-replacement", "bio/muscle-augmentation"),
+    ("cyber/muscle-replacement", "bio/muscle-toner"),
+    ("cyber/skillwires", "bio/reflex-recorder"),
     # Of several only one works at a time (Core p.452 / GRW p.457).
-    ("skilljack", "skilljack"),
-    *(("bone-density-augmentation", "bone-lacing-" + x[0]) for x in LACINGS),
-    ("synaptic-booster", "wired-reflexes"),
-    ("synaptic-booster", "reaction-enhancers"),
-    *((a, b) for a in ("synaptic-booster", "wired-reflexes", "reaction-enhancers")
-      for b in ("adrenaline-pump", "suprathyroid-gland")),
+    ("cyber/skilljack", "cyber/skilljack"),
+    *(("bio/bone-density-augmentation", "cyber/bone-lacing-" + x[0]) for x in LACINGS),
+    ("bio/synaptic-booster", "cyber/wired-reflexes"),
+    ("bio/synaptic-booster", "cyber/reaction-enhancers"),
+    *((a, b) for a in ("bio/synaptic-booster", "cyber/wired-reflexes", "cyber/reaction-enhancers")
+      for b in ("bio/adrenaline-pump", "bio/suprathyroid-gland")),
 ]
-assert {x for pair in CONFLICTS for x in pair} <= {x[0] for x in G}
 for i, (id, en, de, toml) in enumerate(G):
     others = sorted({a if b == id else b for a, b in CONFLICTS if id in (a, b)})
     if others:
         G[i] = (id, en, de, toml.replace("\ncost = ", f"\nconflicts = [{', '.join(map(q, others))}]\ncost = ", 1))
 
-assert len({x[0] for x in G}) == len(G) == 527, len(G)
+ids, built_in = {x[0] for x in G}, {x[0] for x in FEATURES}
+assert len(ids) == len(G) == 527, len(G)
+assert len(built_in) == len(FEATURES), "a feature is there twice"
+assert {*SAME_AS} <= built_in, SAME_AS
+named = {*SAME_AS.values()} | {x for pair in CONFLICTS for x in pair}
+for item in tomllib.loads("\n\n".join(x[3] for x in G))["gear"]:
+    named |= {*item.get("includes", []), *item.get("excludes", [])}
+    named |= {x for x in (item.get("needs"), item.get("wifi-with"), item.get("fits", {}).get("item")) if x}
+    for way in item.get("weapons", []):
+        named |= {*way.get("fires", {}).get("items", [])}
+        assert way.get("usage", FEATURES[0][0]) in built_in, way["usage"]
+assert named <= ids, f"unknown: {named - ids}"
 
 HEAD = """# Gear (Core p.243-246, p.267, p.318-320, p.421-466 / GRW p.241-243, p.317-319, p.424-473).
 # `cost` (nuyen) and `avail`: a number, `{ base, per-rating }`, or one value per rating.
@@ -1106,10 +1156,12 @@ HEAD = """# Gear (Core p.243-246, p.267, p.318-320, p.421-466 / GRW p.241-243, p
 # `mounts` in it: the weapon mounts it is sold with, `mount-body`: more Body when counting how many
 # fit. `weapon-mount`: the kind of mount a modification is."""
 write("data/gear.toml", "\n\n".join([HEAD] + [x[3] for x in G]) + "\n")
-write("data/lang/en/gear.toml", texts(G, 1, "sr5", {"fake-license": LICENSES}))
-write("data/lang/de/gear.toml", texts(G, 2, "sr5-de", {"fake-license": LICENSES}))
-HEAD = "# What gear has built in without an item of its own; the wording is in the texts."
-entries = [f"[[gear-feature]]\nid = {q(x[0])}" for x in FEATURES]
+write("data/lang/en/gear.toml", texts(G, 1, "sr5", {"identity/fake-license": LICENSES}))
+write("data/lang/de/gear.toml", texts(G, 2, "sr5-de", {"identity/fake-license": LICENSES}))
+HEAD = """# What gear has built in; the wording is in the texts.
+# `same-as`: the item that is the same thing, so it doesn't go in again."""
+entries = [f"[[gear-feature]]\nid = {q(x[0])}" + (f"\nsame-as = {q(SAME_AS[x[0]])}" if x[0] in SAME_AS else "")
+           for x in FEATURES]
 write("data/gear-features.toml", "\n\n".join([HEAD] + entries) + "\n")
 write("data/lang/en/gear-features.toml", texts(FEATURES, 1, "sr5"))
 write("data/lang/de/gear-features.toml", texts(FEATURES, 2, "sr5-de"))

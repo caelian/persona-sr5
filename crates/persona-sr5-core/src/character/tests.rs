@@ -165,10 +165,10 @@ attribute = "agility"
 id = "street"
 
 [[gear]]
-id = "erika-elite"
+id = "device/erika-elite"
 
 [[gear]]
-id = "fake-sin"
+id = "identity/fake-sin"
 rating = 3
 detail = "Kira Moss"
 "#;

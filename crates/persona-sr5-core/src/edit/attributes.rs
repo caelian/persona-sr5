@@ -151,8 +151,8 @@ mod tests {
         let magic = Attribute::Magic;
         c.attributes.insert(magic, 1);
         // 2.5 Essence lost: 3 points, of which the start covers 1.
-        let implants = "[[gear]]\nid = \"control-rig\"\nrating = 2\n\
-            [[gear]]\nid = \"cybereyes\"\nrating = 4\n";
+        let implants = "[[gear]]\nid = \"cyber/control-rig\"\nrating = 2\n\
+            [[gear]]\nid = \"cyber/cybereyes\"\nrating = 4\n";
         let mut c = Character::from_toml(&(c.to_toml().unwrap() + implants)).unwrap();
         for rating in [3, 1, 0, 2] {
             rate_attribute(&rules, &mut c, magic, 1, rating);

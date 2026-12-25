@@ -661,7 +661,7 @@ mod tests {
             ("knowledge `Law`: above 6", "knowledge \"Law\": above 6"),
             ("book `sg`: x", "book Street Grimoire: x"),
             (
-                "gear `contacts`: `smartlink` is not at its rating",
+                "gear `vision/contacts`: `vision/smartlink` is not at its rating",
                 "gear Contacts: Smartlink is not at its rating",
             ),
             (

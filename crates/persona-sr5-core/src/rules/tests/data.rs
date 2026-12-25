@@ -231,14 +231,38 @@ fn unknown_specialization() {
 }
 
 #[test]
+fn gear_ids_start_with_their_kind() {
+    for (file, from, to, message) in [
+        (
+            "gear.toml",
+            "id = \"tool/crowbar\"",
+            "id = \"weapon/crowbar\"",
+            "its id needs to start with `tool/`",
+        ),
+        (
+            "gear-features.toml",
+            "id = \"feature/ear-bud\"",
+            "id = \"ear-bud\"",
+            "its id needs to start with `feature/` or `wifi/`",
+        ),
+    ] {
+        let mut files = data();
+        let text = files[file].replacen(from, to, 1);
+        files.insert(file.into(), text);
+        let id = to.split('"').nth(1);
+        assert_error(files, file, id, message);
+    }
+}
+
+#[test]
 fn gear_problems() {
     let error = |fields: &str, message: &str| {
         let mut files = data();
-        let item = format!("\n[[gear]]\nid = \"x\"\ncategory = \"tools\"\n{fields}\n");
+        let item = format!("\n[[gear]]\nid = \"tool/x\"\ncategory = \"tools\"\n{fields}\n");
         append(&mut files, "gear.toml", &item);
-        let text = "\n[x]\nname = \"X\"\nsource = { book = \"sr5\" }\n";
+        let text = "\n[\"tool/x\"]\nname = \"X\"\nsource = { book = \"sr5\" }\n";
         append(&mut files, "lang/en/gear.toml", text);
-        assert_error(files, "gear.toml", Some("x"), message);
+        assert_error(files, "gear.toml", Some("tool/x"), message);
     };
     let by_rating = "cost = { per-rating = 5 }";
     error(by_rating, "`cost` by rating needs `ratings`");
@@ -278,7 +302,7 @@ fn gear_problems() {
         "`worn` is for",
     );
     error("cost = 9\nmax-cost = 9", "above a flat `cost`");
-    error("cost = 1\nneeds = \"trodes\"", "go with `fits`");
+    error("cost = 1\nneeds = \"device/trodes\"", "go with `fits`");
     error(
         "cost = 1\neffects = [{ modify = { stat = \"armor\", by = 1 } }]",
         "`effects` of gear",
@@ -286,12 +310,12 @@ fn gear_problems() {
     error("cost = 1\non-demand = true", "are for implants");
     error("cost = 1\nexcludes = [\"nope\"]", "nope");
     error(
-        "cost = 1\nconflicts = [\"orthoskin\"]",
-        "`orthoskin` does not list it",
+        "cost = 1\nconflicts = [\"bio/orthoskin\"]",
+        "`bio/orthoskin` does not list it",
     );
     error(
-        "cost = 1\nwifi-with = \"wired-reflexes\"",
-        "`wired-reflexes` does not list it",
+        "cost = 1\nwifi-with = \"cyber/wired-reflexes\"",
+        "`cyber/wired-reflexes` does not list it",
     );
     error(
         "cost = 1\neffects = [{ dice = { pool = { skill = \"chosen\" }, by = 1, when = \"healing\" } }]",

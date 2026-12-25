@@ -285,38 +285,38 @@ fn edits_out_of_range_are_refused() {
         json!({ "edit": "set-mentor-side", "side": "adept" }),
         json!({ "edit": "set-drake-type", "id": "eastern" }),
         json!({ "edit": "buy-gear", "pick": { "id": "nothing" } }),
-        json!({ "edit": "buy-gear", "pick": { "id": "fake-sin", "rating": 1 }, "into": [3] }),
+        json!({ "edit": "buy-gear", "pick": { "id": "identity/fake-sin", "rating": 1 }, "into": [3] }),
         json!({ "edit": "remove-gear", "place": [] }),
-        json!({ "edit": "buy-gear", "pick": { "id": "obvious-hand" } }),
+        json!({ "edit": "buy-gear", "pick": { "id": "cyber/obvious-hand" } }),
         json!([
-            { "edit": "buy-gear", "pick": { "id": "datajack" } },
+            { "edit": "buy-gear", "pick": { "id": "cyber/datajack" } },
             { "edit": "customize-limb", "place": [0], "agility": 4 },
         ]),
         json!([
-            { "edit": "buy-gear", "pick": { "id": "obvious-hand", "side": "left" } },
+            { "edit": "buy-gear", "pick": { "id": "cyber/obvious-hand", "side": "left" } },
             { "edit": "customize-limb", "place": [0], "agility": 20 },
         ]),
         json!([
-            { "edit": "buy-gear", "pick": { "id": "datajack" } },
+            { "edit": "buy-gear", "pick": { "id": "cyber/datajack" } },
             { "edit": "switch-wifi", "place": [0], "on": false },
         ]),
         json!([
-            { "edit": "buy-gear", "pick": { "id": "katana" } },
+            { "edit": "buy-gear", "pick": { "id": "weapon/katana" } },
             { "edit": "set-weapon-hand", "place": [0], "hand": "left" },
         ]),
         json!([
-            { "edit": "buy-gear", "pick": { "id": "ares-predator-v" } },
-            { "edit": "buy-gear", "pick": { "id": "apds", "class": "light-pistols" } },
+            { "edit": "buy-gear", "pick": { "id": "weapon/ares-predator-v" } },
+            { "edit": "buy-gear", "pick": { "id": "ammo/apds", "class": "light-pistols" } },
             { "edit": "load-weapon", "place": [0], "ammo": 1 },
         ]),
-        json!({ "edit": "buy-gear", "pick": { "id": "spellcasting-focus", "rating": 1 } }),
-        json!({ "edit": "buy-gear", "pick": { "id": "qi-focus" } }),
+        json!({ "edit": "buy-gear", "pick": { "id": "focus/spellcasting", "rating": 1 } }),
+        json!({ "edit": "buy-gear", "pick": { "id": "focus/qi" } }),
         json!([
-            { "edit": "buy-gear", "pick": { "id": "qi-focus", "power": { "id": "killing-hands" } } },
+            { "edit": "buy-gear", "pick": { "id": "focus/qi", "power": { "id": "killing-hands" } } },
             { "edit": "set-gear-rating", "place": [0], "rating": 3 },
         ]),
         json!([
-            { "edit": "buy-gear", "pick": { "id": "trodes" } },
+            { "edit": "buy-gear", "pick": { "id": "device/trodes" } },
             { "edit": "bond-focus", "place": [0], "on": true },
         ]),
     ] {
@@ -331,11 +331,11 @@ fn skillsofts_run_on_a_skilljack() {
     let server = started();
     let soft = |id: &str, rating: u8, key: &str, name: &str| json!({ "edit": "buy-gear", "pick": { "id": id, "rating": rating, key: name } });
     let edits = json!([
-        { "edit": "buy-gear", "pick": { "id": "skilljack", "rating": 2 } },
-        { "edit": "buy-gear", "pick": { "id": "skillwires", "rating": 2 } },
-        soft("activesoft", 2, "skill", "pistols"),
-        soft("knowsoft", 2, "detail", "Law"),
-        soft("knowsoft", 2, "detail", "Clubs"),
+        { "edit": "buy-gear", "pick": { "id": "cyber/skilljack", "rating": 2 } },
+        { "edit": "buy-gear", "pick": { "id": "cyber/skillwires", "rating": 2 } },
+        soft("software/activesoft", 2, "skill", "pistols"),
+        soft("software/knowsoft", 2, "detail", "Law"),
+        soft("software/knowsoft", 2, "detail", "Clubs"),
         { "edit": "switch-wifi", "place": [0], "on": false },
         { "edit": "switch-gear", "place": [4], "on": false },
     ]);
@@ -346,7 +346,7 @@ fn skillsofts_run_on_a_skilljack() {
     assert_eq!(read["values"]["skillsofts"], softs);
     let pistols = &read["values"]["skills"][0];
     assert_eq!(
-        (&pistols["rating"], &pistols["activesoft"]),
+        (&pistols["rating"], &pistols["software/activesoft"]),
         (&json!(0), &json!(2))
     );
     // Learned 1 with the specialization is one die better than the soft.
@@ -369,7 +369,7 @@ fn skillsofts_run_on_a_skilljack() {
 fn weapons_are_held_in_a_hand() {
     let server = started();
     let edits = json!([
-        { "edit": "buy-gear", "pick": { "id": "sword" } },
+        { "edit": "buy-gear", "pick": { "id": "weapon/sword" } },
         { "edit": "set-weapon-hand", "place": [0], "hand": "left" },
     ]);
     edit(&server, edits, false).unwrap();
@@ -397,10 +397,10 @@ fn weapons_are_held_in_a_hand() {
 fn weapons_are_loaded() {
     let server = started();
     let edits = json!([
-        { "edit": "buy-gear", "pick": { "id": "ares-alpha" } },
-        { "edit": "buy-gear", "pick": { "id": "apds", "class": "assault-rifles" } },
-        { "edit": "buy-gear", "pick": { "id": "gel-rounds", "class": "assault-rifles" } },
-        { "edit": "buy-gear", "pick": { "id": "high-explosive-grenade" } },
+        { "edit": "buy-gear", "pick": { "id": "weapon/ares-alpha" } },
+        { "edit": "buy-gear", "pick": { "id": "ammo/apds", "class": "assault-rifles" } },
+        { "edit": "buy-gear", "pick": { "id": "ammo/gel-rounds", "class": "assault-rifles" } },
+        { "edit": "buy-gear", "pick": { "id": "explosive/high-explosive-grenade" } },
         { "edit": "load-weapon", "place": [0], "ammo": 1 },
         { "edit": "load-weapon", "place": [0], "ammo": 3 },
         { "edit": "load-weapon", "place": [0], "ammo": 2 },
@@ -428,9 +428,9 @@ fn weapons_are_loaded() {
 fn vehicles_come_with_their_values() {
     let server = started();
     let mount = json!([
-        { "edit": "buy-gear", "pick": { "id": "mct-nissan-roto-drone" } },
-        { "edit": "buy-gear", "pick": { "id": "heavy-weapon-mount" }, "into": [0] },
-        { "edit": "buy-gear", "pick": { "id": "sensor-array", "rating": 4 }, "into": [0] },
+        { "edit": "buy-gear", "pick": { "id": "drone/mct-nissan-roto-drone" } },
+        { "edit": "buy-gear", "pick": { "id": "vehicle-mod/heavy-weapon-mount" }, "into": [0] },
+        { "edit": "buy-gear", "pick": { "id": "sensor/array", "rating": 4 }, "into": [0] },
     ]);
     edit(&server, mount, false).unwrap();
     let read = server.desk().read(None).unwrap();
@@ -438,8 +438,7 @@ fn vehicles_come_with_their_values() {
     let values = ["drone", "dice", "monitor", "damage-resistance", "sensor"];
     let values = values.map(|key| drone[key].clone());
     assert_eq!(json!(values), json!([true, null, 8, 8, 4]));
-    let another =
-        json!([{ "edit": "buy-gear", "pick": { "id": "standard-weapon-mount" }, "into": [0] }]);
+    let another = json!([{ "edit": "buy-gear", "pick": { "id": "vehicle-mod/standard-weapon-mount" }, "into": [0] }]);
     let refused = edit(&server, another, false).unwrap_err();
     assert!(
         refused.contains("Needs 1 weapon mount, 0 left"),
@@ -456,19 +455,19 @@ fn skills_and_gear() {
         { "edit": "set-knowledge", "name": "Bars", "kind": "street", "rating": 2 },
         { "edit": "set-knowledge", "name": "Bars", "new-name": "Clubs" },
         { "edit": "set-knowledge", "name": "biologie", "specializations": ["Parazoology"] },
-        { "edit": "buy-gear", "pick": { "id": "fake-sin", "rating": 2, "detail": "Ann Smith" } },
+        { "edit": "buy-gear", "pick": { "id": "identity/fake-sin", "rating": 2, "detail": "Ann Smith" } },
         { "edit": "buy-gear", "into": [0],
-          "pick": { "id": "fake-license", "rating": 2, "detail": "Pistol" } },
+          "pick": { "id": "identity/fake-license", "rating": 2, "detail": "Pistol" } },
         { "edit": "set-gear-rating", "place": [0], "rating": 3 },
-        { "edit": "buy-gear", "pick": { "id": "obvious-full-arm", "side": "left" } },
-        { "edit": "buy-gear", "into": [1], "pick": { "id": "limb-agility", "rating": 2 } },
+        { "edit": "buy-gear", "pick": { "id": "cyber/obvious-full-arm", "side": "left" } },
+        { "edit": "buy-gear", "into": [1], "pick": { "id": "cyber/limb-agility", "rating": 2 } },
         { "edit": "customize-limb", "place": [1], "agility": 5, "side": "right" },
-        { "edit": "buy-gear", "pick": { "id": "helmet" } },
-        { "edit": "buy-gear", "into": [2], "pick": { "id": "spatial-recognizer" } },
+        { "edit": "buy-gear", "pick": { "id": "armor/helmet" } },
+        { "edit": "buy-gear", "into": [2], "pick": { "id": "audio/spatial-recognizer" } },
         { "edit": "switch-wifi", "place": [2, 0], "on": false },
-        { "edit": "buy-gear", "pick": { "id": "summoning-focus", "rating": 1, "spirit": "fire" } },
+        { "edit": "buy-gear", "pick": { "id": "focus/summoning", "rating": 1, "spirit": "fire" } },
         { "edit": "bond-focus", "place": [3], "on": true },
-        { "edit": "buy-gear", "pick": { "id": "qi-focus", "power": { "id": "killing-hands" } } },
+        { "edit": "buy-gear", "pick": { "id": "focus/qi", "power": { "id": "killing-hands" } } },
         { "edit": "set-focus-power", "place": [4], "power": { "id": "danger-sense", "level": 3 } },
     ]);
     edit(&server, edits, false).unwrap();
@@ -526,8 +525,8 @@ fn absurd_documents_are_answered() {
     let letters = json!({
         "metatype": "A", "attributes": "A", "magic": "A", "skills": "A", "resources": "A",
     });
-    let gear = json!({ "id": "fake-sin", "rating": 4, "quantity": 255, "detail": "x",
-        "price": u32::MAX, "with": [{ "id": "fake-license", "rating": 255, "quantity": 255 }] });
+    let gear = json!({ "id": "identity/fake-sin", "rating": 4, "quantity": 255, "detail": "x",
+        "price": u32::MAX, "with": [{ "id": "identity/fake-license", "rating": 255, "quantity": 255 }] });
     let absurd = json!({
         "name": "", "metatype": "human",
         "creation": { "method": "priority", "priorities": letters },

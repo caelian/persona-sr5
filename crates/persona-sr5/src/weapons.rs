@@ -216,22 +216,22 @@ mod tests {
         let unlinked =
             |id: &str| lines(weapon_texts(&rules, &human, &pick(id), None))[0][0].clone();
         assert_eq!(
-            unlinked("ares-predator-v"),
+            unlinked("weapon/ares-predator-v"),
             "Pistols · Accuracy 5 (7 with a smartlink)"
         );
-        assert_eq!(unlinked("steyr-tmp"), "Automatics · Accuracy 4 (5)");
-        human.gear.push(pick("cyber-smartlink"));
+        assert_eq!(unlinked("weapon/steyr-tmp"), "Automatics · Accuracy 4 (5)");
+        human.gear.push(pick("cyber/smartlink"));
         let weapon_texts = |pick: &GearPick| lines(weapon_texts(&rules, &human, pick, None));
         let texts = |id: &str| weapon_texts(&pick(id));
         assert_eq!(
-            texts("ares-predator-v"),
+            texts("weapon/ares-predator-v"),
             [[
                 "Pistols · Accuracy 5 (7)",
                 "DV 8P · AP -1 · SA · RC 3 · 15 (c) · Range 5/20/40/60 m"
             ]]
         );
         assert_eq!(
-            texts("ares-alpha"),
+            texts("weapon/ares-alpha"),
             [
                 vec![
                     "Automatics · Accuracy 5 (7)",
@@ -245,46 +245,46 @@ mod tests {
             ]
         );
         assert_eq!(
-            texts("katana"),
+            texts("weapon/katana"),
             [["Blades · Accuracy 7", "DV 7P · AP -3 · Reach 1"]]
         );
         assert_eq!(
-            texts("cyber-submachine-gun"),
+            texts("cyber/submachine-gun"),
             [[
                 "Automatics · Accuracy 4 (6)",
                 "DV 7P · SA/BF · RC 5 · 18 (m) or 32 (c) · Range 10/40/80/150 m"
             ]]
         );
         assert_eq!(
-            texts("spurs"),
+            texts("cyber/spurs"),
             [["Unarmed Combat · Accuracy Physical limit", "DV 7P · AP -2"]]
         );
         assert_eq!(
-            texts("ingram-valiant"),
+            texts("weapon/ingram-valiant"),
             [[
                 "Heavy Weapons · Accuracy 5 (6)",
                 "DV 9P · AP -2 · BF/FA · RC 5 (6) · 50 (c) or 100 (belt) · Range 25/200/400/800 m"
             ]]
         );
         assert_eq!(
-            texts("fragmentation-grenade"),
+            texts("explosive/fragmentation-grenade"),
             [[
                 "Throwing Weapons · Accuracy Physical limit",
                 "DV 18P(f) · AP +5 · Blast -1/m · Range 8/16/24/40 m"
             ]]
         );
         assert_eq!(
-            texts("stick-n-shock"),
+            texts("ammo/stick-n-shock"),
             [["DV -2S(e) · AP -5 in place of the weapon's"]]
         );
-        assert_eq!(texts("gel-rounds"), [["DV +0S · AP +1"]]);
+        assert_eq!(texts("ammo/gel-rounds"), [["DV +0S · AP +1"]]);
         assert_eq!(
-            texts("smartgun-system-external"),
+            texts("accessory/smartgun-system-external"),
             [["Accuracy +2 with a smartlink"]]
         );
-        assert!(texts("regular-ammo").is_empty() && texts("goggles").is_empty());
+        assert!(texts("ammo/regular-ammo").is_empty() && texts("vision/goggles").is_empty());
         // Rating / 4, rounded up. Strength 4 is all there is for damage and range.
-        let mut bow = pick("bow");
+        let mut bow = pick("weapon/bow");
         bow.rating = Some(5);
         assert_eq!(
             weapon_texts(&bow),
@@ -294,10 +294,10 @@ mod tests {
             ]]
         );
         // A sight bought for it counts like a built-in one, and smartgun and laser never add up.
-        let mut ak = pick("ak-97");
-        ak.with.push(pick("laser-sight"));
+        let mut ak = pick("weapon/ak-97");
+        ak.with.push(pick("accessory/laser-sight"));
         assert!(weapon_texts(&ak)[0][0].contains("Accuracy 5 (6)"));
-        ak.with.push(pick("smartgun-system-internal"));
+        ak.with.push(pick("accessory/smartgun-system-internal"));
         assert!(weapon_texts(&ak)[0][0].contains("Accuracy 5 (7)"));
     }
 
@@ -311,10 +311,10 @@ mod tests {
         };
         let rifles = Some(GearCategory::AssaultRifles);
         human.gear = vec![
-            pick("tracer-rounds", rifles),
-            pick("fragmentation-grenade", None),
+            pick("ammo/tracer-rounds", rifles),
+            pick("explosive/fragmentation-grenade", None),
         ];
-        let mut alpha = pick("ares-alpha", None);
+        let mut alpha = pick("weapon/ares-alpha", None);
         alpha.loaded = human.gear.iter().map(Loaded::with).collect();
         let texts = lines(weapon_texts(&rules, &human, &alpha, None)).concat();
         assert!(texts[0].ends_with(" · +1 for more than one bullet"));
@@ -358,25 +358,25 @@ mod tests {
             lines(texts).concat().join(" / ")
         };
         assert!(
-            texts("ares-predator-v")
+            texts("weapon/ares-predator-v")
                 .starts_with("Pistols · Accuracy 6 (8 with a smartlink) / DV 8P")
         );
         assert!(
-            texts("ares-alpha")
+            texts("weapon/ares-alpha")
                 .starts_with("Automatics · Accuracy 5 (7 with a smartlink) / DV 11P")
         );
-        assert!(texts("katana").contains("Accuracy 7 / DV 8P"));
+        assert!(texts("weapon/katana").contains("Accuracy 7 / DV 8P"));
         // Its skill is Unarmed Combat, but it is a weapon with an AP of its own.
-        assert!(texts("shock-gloves").contains("DV 9S(e) · AP -5"));
+        assert!(texts("weapon/shock-gloves").contains("DV 9S(e) · AP -5"));
         // Missile Mastery leaves explosives alone, Enhanced Accuracy doesn't.
-        let grenade = texts("fragmentation-grenade");
+        let grenade = texts("explosive/fragmentation-grenade");
         assert!(grenade.contains("Accuracy Physical limit +1 / DV 18P"));
-        assert!(texts("throwing-knife").contains("DV 6P"));
+        assert!(texts("weapon/throwing-knife").contains("DV 6P"));
         assert_eq!(
             lines(unarmed_texts(&rules, &adept)),
             [["Accuracy Physical limit · DV 5P or S · AP -2"]]
         );
-        let mut arm = pick("obvious-full-arm");
+        let mut arm = pick("cyber/obvious-full-arm");
         (arm.side, arm.strength) = (Some(Side::Left), Some(6));
         adept.gear.push(arm);
         assert_eq!(

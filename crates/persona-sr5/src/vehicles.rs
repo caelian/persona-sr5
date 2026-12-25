@@ -55,7 +55,7 @@ mod tests {
             let text = vehicle_text(&rules, &c, &pick).unwrap();
             (text.lines, text.pool.is_some())
         };
-        let (lines, dice) = text("id = \"yamaha-growler\"");
+        let (lines, dice) = text("id = \"vehicle/yamaha-growler\"");
         assert_eq!(
             lines,
             [
@@ -64,7 +64,7 @@ mod tests {
             ]
         );
         assert!(dice);
-        let drone = "id = \"mct-fly-spy\"\n[[with]]\nid = \"sensor-array\"\nrating = 2";
+        let drone = "id = \"drone/mct-fly-spy\"\n[[with]]\nid = \"sensor/array\"\nrating = 2";
         let (lines, dice) = text(drone);
         assert_eq!(
             lines[1],

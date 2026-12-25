@@ -119,7 +119,7 @@ impl GearArea {
     }
 }
 
-/// The area of the item a problem names, e.g. "gear `helmet`: …", or of the Essence or the foci.
+/// The area of the item a problem names ("gear `armor/helmet`: …"), or of the Essence or the foci.
 pub(super) fn gear_named_in(rules: &Rules, problem: &str) -> Option<GearArea> {
     if problem.starts_with("Essence") {
         return Some(GearArea::Implants);
@@ -1780,7 +1780,7 @@ fn add_part(
     let built_in = |id: &str| {
         // An implanted commlink brings the sim module of the commlink in it.
         let mut picks = std::iter::once(pick).chain(outer).chain(&pick.with);
-        picks.any(|p| p.gear(rules).is_some_and(|g| g.has_built_in(id)))
+        picks.any(|p| p.gear(rules).is_some_and(|g| g.has_built_in(rules, id)))
     };
     let parts: Vec<_> = rules
         .gear
@@ -1820,22 +1820,24 @@ mod tests {
         let wifi = |c: &Character| Columns::of(&rules, c, GearArea::Electronics).wifi;
         assert_eq!(columns(&c, GearArea::Electronics), (false, false, false));
         // Glasses are worn, so bought singly, and sold by their Capacity.
-        c.gear.push(pick(&rules, "glasses"));
+        c.gear.push(pick(&rules, "vision/glasses"));
         assert_eq!(columns(&c, GearArea::Electronics), (true, false, true));
         // A scope has no Rating of its own, but its part does.
-        c.gear = vec![pick(&rules, "imaging-scope")];
+        c.gear = vec![pick(&rules, "vision/imaging-scope")];
         assert_eq!(columns(&c, GearArea::Electronics), (false, true, false));
         assert!(!wifi(&c));
-        c.gear[0].with.push(pick(&rules, "vision-enhancement"));
+        c.gear[0].with.push(pick(&rules, "vision/enhancement"));
         assert_eq!(columns(&c, GearArea::Electronics), (true, true, false));
         assert!(wifi(&c));
         assert_eq!(columns(&c, GearArea::Armor), (false, false, false));
         // Implants are bought singly, the clips in the port of a cybergun are not.
-        let mut gun = pick(&rules, "cyber-hold-out");
-        gun.with.push(pick(&rules, "external-clip-port"));
+        let mut gun = pick(&rules, "cyber/hold-out");
+        gun.with.push(pick(&rules, "cyber/external-clip-port"));
         c.gear = vec![gun];
         assert_eq!(columns(&c, GearArea::Implants), (false, false, false));
-        c.gear[0].with[0].with.push(pick(&rules, "spare-clip"));
+        c.gear[0].with[0]
+            .with
+            .push(pick(&rules, "accessory/spare-clip"));
         assert_eq!(columns(&c, GearArea::Implants), (false, true, false));
     }
 
@@ -1862,7 +1864,7 @@ mod tests {
         assert!(!offers.iter().any(|o| o.label == "Sim module"));
         assert!(offers.iter().all(|o| o.group.is_some()));
         // With cybereyes nothing more goes into the natural ones.
-        c.gear = vec![pick(&rules, "cybereyes")];
+        c.gear = vec![pick(&rules, "cyber/cybereyes")];
         let offers = self::offers(&rules, &c, GearArea::Implants, 2000);
         let eyes = |o: &&Offer| o.group.as_deref() == Some("Eyeware");
         assert_eq!(offers.iter().filter(eyes).count(), 0);
@@ -1873,19 +1875,19 @@ mod tests {
         let (rules, _) = rules_and_human();
         let buy =
             |pick: &GearPick, text: &str| finished(&rules, pick.gear(&rules).unwrap(), pick, text);
-        let mut sin = pick(&rules, "fake-sin");
+        let mut sin = pick(&rules, "identity/fake-sin");
         sin.rating = Some(4);
         assert_eq!(buy(&sin, " "), Err(not_typed("Name")));
         let bought = buy(&sin, " Jane Doe ").unwrap();
         assert_eq!(bought, with_detail(&sin, "Jane Doe".into()));
         assert_eq!(bought.cost(&rules), 10_000);
 
-        let mut kit = pick(&rules, "tool-kit");
+        let mut kit = pick(&rules, "tool/kit");
         assert_eq!(buy(&kit, ""), Err(not_chosen("Skill")));
         kit.skill = Some("first-aid".into());
         assert_eq!(buy(&kit, ""), Ok(kit.clone()));
 
-        let clothing = pick(&rules, "clothing");
+        let clothing = pick(&rules, "clothing/clothing");
         let price = |text| buy(&clothing, text).map(|p| p.price);
         assert_eq!(price(""), Ok(None));
         assert_eq!(price("1500"), Ok(Some(1500)));
@@ -1896,7 +1898,7 @@ mod tests {
     #[test]
     fn qi_foci_are_bought_once_their_power_is_complete() {
         let (rules, _) = rules_and_human();
-        let gear = rules.gear.iter().find(|g| g.id == "qi-focus").unwrap();
+        let gear = rules.gear.iter().find(|g| g.id == "focus/qi").unwrap();
         let mut focus = new_pick(gear);
         let buy = |pick: &GearPick, text| finished(&rules, gear, pick, text);
         let lowest = |id: &str| {
@@ -1926,19 +1928,19 @@ mod tests {
             pick.rating = rating;
             effects_text(&rules, &pick)
         };
-        assert_eq!(text("cats-eyes", None), "Low-Light Vision");
+        assert_eq!(text("bio/cats-eyes", None), "Low-Light Vision");
         assert_eq!(
-            text("wired-reflexes", Some(2)),
+            text("cyber/wired-reflexes", Some(2)),
             "+2 Reaction · +2D6 Initiative dice · Doesn't work with Adrenaline pump, \
                 Suprathyroid gland, Synaptic booster"
         );
         assert_eq!(
-            text("tailored-pheromones", Some(1))
+            text("bio/tailored-pheromones", Some(1))
                 .matches("+1 die")
                 .count(),
             1
         );
-        assert!(text("pain-editor", None).contains("· No wound modifiers ·"));
+        assert!(text("bio/pain-editor", None).contains("· No wound modifiers ·"));
         let wifi = |id: &str, offline| {
             let pick = GearPick {
                 offline,
@@ -1947,22 +1949,25 @@ mod tests {
             wifi_text(&rules, &pick)
         };
         assert_eq!(
-            wifi("vision-enhancement", false),
+            wifi("vision/enhancement", false),
             "Needs WiFi: +1 die Noticing by sight"
         );
         assert_eq!(
-            wifi("wired-reflexes", true),
+            wifi("cyber/wired-reflexes", true),
             "Off without WiFi: Works with Reaction enhancers, together beyond +4"
         );
-        assert_eq!(wifi("datajack", false), "Needs WiFi: Noise reduction 1");
-        assert_eq!(wifi("tooth-compartment", false), "");
+        assert_eq!(
+            wifi("cyber/datajack", false),
+            "Needs WiFi: Noise reduction 1"
+        );
+        assert_eq!(wifi("cyber/tooth-compartment", false), "");
         // None falls back to the name in the code.
         for gear in rules.gear.iter().filter(|g| g.is_implant()) {
             let text = text(&gear.id, gear.ratings.map(|[min, _]| min));
             assert!(!text.contains("Id(") && !text.contains("{ "), "{text}");
         }
 
-        let mut recorder = pick(&rules, "reflex-recorder");
+        let mut recorder = pick(&rules, "bio/reflex-recorder");
         let gear = recorder.gear(&rules).unwrap();
         let buy = |pick: &GearPick, text| finished(&rules, gear, pick, text);
         let open = effects_text(&rules, &recorder);
@@ -1972,18 +1977,18 @@ mod tests {
         assert_eq!(buy(&recorder, "Whip").unwrap().detail, Some("Whip".into()));
 
         let reason = |c: &Character, id| barred(&rules, c, &pick(&rules, id));
-        c.gear = vec![pick(&rules, "cats-eyes"), pick(&rules, "orthoskin")];
-        assert_eq!(reason(&c, "orthoskin").unwrap(), "Only one goes in");
-        let eyes = reason(&c, "cybereyes").unwrap();
+        c.gear = vec![pick(&rules, "bio/cats-eyes"), pick(&rules, "bio/orthoskin")];
+        assert_eq!(reason(&c, "bio/orthoskin").unwrap(), "Only one goes in");
+        let eyes = reason(&c, "cyber/cybereyes").unwrap();
         assert_eq!(eyes, "No place beside Cat's eyes");
-        assert_eq!(reason(&c, "dermal-plating"), None);
+        assert_eq!(reason(&c, "cyber/dermal-plating"), None);
         c.qualities.push(QualityPick {
             id: "sensitive-system".into(),
             ..Default::default()
         });
-        let rejected = reason(&c, "muscle-toner").unwrap();
+        let rejected = reason(&c, "bio/muscle-toner").unwrap();
         assert_eq!(rejected, "Sensitive System rejects bioware");
-        assert_eq!(reason(&c, "datajack"), None);
+        assert_eq!(reason(&c, "cyber/datajack"), None);
     }
 
     #[test]
@@ -1991,9 +1996,12 @@ mod tests {
         let (rules, _) = rules_and_human();
         let gear = |id: &str| rules.gear.iter().find(|g| g.id == id).unwrap();
         let twice = |part, host| of_use_twice(gear(part), gear(host));
-        assert!(twice("smuggling-compartment", "obvious-full-arm"));
-        assert!(!twice("limb-armor", "obvious-full-arm"));
-        assert!(!twice("sim-module", "meta-link"));
+        assert!(twice(
+            "cyber/smuggling-compartment",
+            "cyber/obvious-full-arm"
+        ));
+        assert!(!twice("cyber/limb-armor", "cyber/obvious-full-arm"));
+        assert!(!twice("device/sim-module", "device/meta-link"));
     }
 
     #[test]
@@ -2008,24 +2016,34 @@ mod tests {
                     .collect::<Vec<_>>(),
             )
         };
-        let licences = labels("fake-license").unwrap();
+        let licences = labels("identity/fake-license").unwrap();
         assert_eq!(licences[..2], ["Custom…", "Possession of firearms"]);
         assert_eq!(licences.len(), 18);
-        assert!(labels("fake-sin").is_none());
+        assert!(labels("identity/fake-sin").is_none());
         // Softs offer the knowledge skills, or the languages.
         let has = |id, name: &str| labels(id).unwrap().iter().any(|l| l == name);
-        assert!(has("knowsoft", "Magical Theory") && !has("knowsoft", "Sperethiel"));
-        assert!(has("linguasoft", "Sperethiel") && !has("linguasoft", "Magical Theory"));
+        assert!(
+            has("software/knowsoft", "Magical Theory") && !has("software/knowsoft", "Sperethiel")
+        );
+        assert!(
+            has("software/linguasoft", "Sperethiel")
+                && !has("software/linguasoft", "Magical Theory")
+        );
         // Formulas offer the spells of their category.
-        assert!(has("combat-spell-formula", "Manabolt"));
-        assert!(!has("combat-spell-formula", "Heal") && has("health-spell-formula", "Heal"));
+        assert!(has("magic/combat-spell-formula", "Manabolt"));
+        assert!(
+            !has("magic/combat-spell-formula", "Heal") && has("magic/health-spell-formula", "Heal")
+        );
     }
 
     #[test]
     fn problems_open_the_area_of_their_item() {
         let (rules, _) = rules_and_human();
         let area = |text| gear_named_in(&rules, text);
-        assert_eq!(area("gear `helmet`: is not worn"), Some(GearArea::Armor));
+        assert_eq!(
+            area("gear `armor/helmet`: is not worn"),
+            Some(GearArea::Armor)
+        );
         assert_eq!(area("unknown gear `x`"), Some(GearArea::General));
         assert_eq!(area("gear: 5 nuyen spent, 0 available"), None);
         let essence = area("Essence: 0 left, must stay above 0");

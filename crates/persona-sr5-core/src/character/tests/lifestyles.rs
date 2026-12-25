@@ -75,14 +75,14 @@ fn qualities_and_bioware_raise_the_cost() {
     let luxury = hard_luck.replace("low", "luxury");
     assert_eq!(month(&rules, "human", &luxury), 100_000);
 
-    let gland = format!("{LOW}[[gear]]\nid = \"suprathyroid-gland\"\n");
+    let gland = format!("{LOW}[[gear]]\nid = \"bio/suprathyroid-gland\"\n");
     assert_eq!(month(&rules, "human", &gland), 2_500);
 }
 
 #[test]
 fn symbiotes_are_fed_apart_from_the_lifestyles() {
     let rules = rules();
-    let symbiotes = "[[gear]]\nid = \"symbiotes\"\nrating = 3\n";
+    let symbiotes = "[[gear]]\nid = \"bio/symbiotes\"\nrating = 3\n";
     let fed = |lifestyles: &str| {
         let c = character("human", &format!("{lifestyles}{symbiotes}"));
         let food: u32 = c.upkeep(&rules).iter().map(|(_, cost)| cost).sum();
@@ -391,7 +391,7 @@ fn what_does_not_fit_is_reported() {
         ),
         (
             home("low", "", &["garage-car"]) + "options = [\"safety-third\"]\n",
-            "low`: lifestyle option `safety-third` needs `tool-shop` or needs `tool-facility`",
+            "low`: lifestyle option `safety-third` needs `tool/shop` or needs `tool/facility`",
         ),
     ] {
         assert_eq!(report(&rules, &picks), [format!("lifestyle `{problem}")]);

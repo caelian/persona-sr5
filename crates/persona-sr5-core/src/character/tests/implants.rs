@@ -34,13 +34,13 @@ fn implants_raise_attributes_and_values() {
     let rules = rules();
     let bare = with(&[]).derived(&rules);
     let c = with(&[
-        ("muscle-replacement", 2),
-        ("cerebral-booster", 3),
-        ("wired-reflexes", 1),
-        ("damage-compensators", 4),
-        ("enhanced-articulation", 0),
-        ("bone-lacing-titanium", 0),
-        ("synthacardium", 2),
+        ("cyber/muscle-replacement", 2),
+        ("bio/cerebral-booster", 3),
+        ("cyber/wired-reflexes", 1),
+        ("bio/damage-compensators", 4),
+        ("bio/enhanced-articulation", 0),
+        ("cyber/bone-lacing-titanium", 0),
+        ("bio/synthacardium", 2),
     ]);
     assert_eq!(c.check(&rules), Vec::<String>::new());
     for (attribute, by) in [
@@ -67,9 +67,9 @@ fn implants_raise_attributes_and_values() {
 fn skin_armor_replaces_the_trolls_own() {
     let rules = rules();
     let armor = |implants: &[(&str, u8)]| with(implants).derived(&rules).armor;
-    assert_eq!(armor(&[("orthoskin", 3)]), armor(&[]) + 3 - 1);
+    assert_eq!(armor(&[("bio/orthoskin", 3)]), armor(&[]) + 3 - 1);
     // Switched off, it is still in the skin.
-    let mut c = with(&[("orthoskin", 3)]);
+    let mut c = with(&[("bio/orthoskin", 3)]);
     c.gear[0].stowed = true;
     assert_eq!(c.derived(&rules).armor, armor(&[]) - 1);
 }
@@ -78,8 +78,8 @@ fn skin_armor_replaces_the_trolls_own() {
 fn one_of_incompatible_implants_is_in_use() {
     let rules = rules();
     let mut c = with(&[]);
-    c.add_gear(&rules, implant("wired-reflexes", 2));
-    c.add_gear(&rules, implant("synaptic-booster", 1));
+    c.add_gear(&rules, implant("cyber/wired-reflexes", 2));
+    c.add_gear(&rules, implant("bio/synaptic-booster", 1));
     let used = |c: &Character| c.gear.iter().map(|p| !p.stowed).collect::<Vec<_>>();
     // Never chosen for the player (ruling, user).
     assert_eq!(used(&c), [true, false]);
@@ -92,11 +92,11 @@ fn one_of_incompatible_implants_is_in_use() {
     assert_eq!(c.check(&rules), Vec::<String>::new());
     assert_eq!(
         about_gear(&c, &rules),
-        ["gear `synaptic-booster`: does not work with `wired-reflexes`"]
+        ["gear `bio/synaptic-booster`: does not work with `cyber/wired-reflexes`"]
     );
     // Used for a while only, so it goes in switched off.
     let mut c = with(&[]);
-    c.add_gear(&rules, implant("pain-editor", 0));
+    c.add_gear(&rules, implant("bio/pain-editor", 0));
     assert_eq!(used(&c), [false]);
     assert!(!c.derived(&rules).no_wound_modifiers);
     c.switch_gear(&rules, 0, true);
@@ -114,15 +114,15 @@ fn only_wired_reflexes_and_reaction_enhancers_go_beyond_four() {
         more(&c, &rules, Attribute::Reaction)
     };
     assert_eq!(
-        reaction(&[("wired-reflexes", 3), ("reaction-enhancers", 2)]),
+        reaction(&[("cyber/wired-reflexes", 3), ("cyber/reaction-enhancers", 2)]),
         5
     );
-    let mut c = with(&[("wired-reflexes", 3), ("reaction-enhancers", 3)]);
+    let mut c = with(&[("cyber/wired-reflexes", 3), ("cyber/reaction-enhancers", 3)]);
     // Without WiFi only one of them works.
     c.gear[0].offline = true;
     assert_eq!(
         about_gear(&c, &rules),
-        ["gear `reaction-enhancers`: does not work with `wired-reflexes`"]
+        ["gear `cyber/reaction-enhancers`: does not work with `cyber/wired-reflexes`"]
     );
     c.gear[0].offline = false;
     c.switch_wifi(&rules, 1, false);
@@ -135,7 +135,10 @@ fn only_wired_reflexes_and_reaction_enhancers_go_beyond_four() {
     assert_eq!(more(&c, &rules, Attribute::Reaction), 6);
     c.shifted = true;
     assert_eq!(c.uncapped(&rules, Attribute::Reaction), 0);
-    let strong = with(&[("muscle-augmentation", 4), ("suprathyroid-gland", 0)]);
+    let strong = with(&[
+        ("bio/muscle-augmentation", 4),
+        ("bio/suprathyroid-gland", 0),
+    ]);
     assert_eq!(more(&strong, &rules, Attribute::Strength), 4);
 }
 
@@ -150,9 +153,9 @@ fn an_implant_in_use_outdoes_reaction_powers() {
     let reaction = |c: &Character| more(c, &rules, Attribute::Reaction);
     assert_eq!(reaction(&c), 3);
     // Improved Reflexes with no technological boost, the attribute power with some.
-    c.gear = vec![implant("reaction-enhancers", 1)];
+    c.gear = vec![implant("cyber/reaction-enhancers", 1)];
     assert_eq!(reaction(&c), 1 + 1);
-    c.gear = vec![implant("wired-reflexes", 1)];
+    c.gear = vec![implant("cyber/wired-reflexes", 1)];
     assert_eq!((reaction(&c), c.derived(&rules).initiative.dice), (1, 2));
     assert_eq!(more(&c, &rules, Attribute::Agility), 1);
     c.gear[0].stowed = true;
@@ -162,7 +165,7 @@ fn an_implant_in_use_outdoes_reaction_powers() {
 #[test]
 fn cats_eyes_give_low_light_vision() {
     let rules = rules();
-    let c = with(&[("cats-eyes", 0)]);
+    let c = with(&[("bio/cats-eyes", 0)]);
     let granted = c.granted_qualities(&rules);
     let vision = granted.iter().find(|q| q.id == "low-light-vision").unwrap();
     assert!(matches!(vision.by, Source::Gear { .. }));
@@ -171,9 +174,9 @@ fn cats_eyes_give_low_light_vision() {
 #[test]
 fn bioware_adds_to_a_device() {
     let rules = rules();
-    let mask = "\n[[gear]]\nid = \"respirator\"\nrating = 2\n\
-        [[gear]]\nid = \"tracheal-filter\"\nrating = 1\n\
-        [[gear]]\nid = \"toxin-extractor\"\nrating = 3\n";
+    let mask = "\n[[gear]]\nid = \"armor/respirator\"\nrating = 2\n\
+        [[gear]]\nid = \"bio/tracheal-filter\"\nrating = 1\n\
+        [[gear]]\nid = \"bio/toxin-extractor\"\nrating = 3\n";
     let base = with(&[]);
     let c = Character::from_toml(&format!("{BRICK}{mask}")).unwrap();
     let pool = c.test_pool(&rules, Test::ToxinResistance);
@@ -191,7 +194,7 @@ fn a_reflex_recorder_is_for_one_physical_skill() {
     let recorder = |skill: &str, detail: Option<&str>| GearPick {
         skill: Some(skill.into()),
         detail: detail.map(Into::into),
-        ..implant("reflex-recorder", 0)
+        ..implant("bio/reflex-recorder", 0)
     };
     let mut c = with(&[]);
     c.gear = vec![recorder("running", None), recorder("swimming", None)];
@@ -204,9 +207,9 @@ fn a_reflex_recorder_is_for_one_physical_skill() {
     assert_eq!(
         c.check(&rules),
         [
-            "gear `reflex-recorder`: not for the skill `computer`",
-            "gear `reflex-recorder`: needs a detail",
-            "gear `reflex-recorder`: only one goes in"
+            "gear `bio/reflex-recorder`: not for the skill `computer`",
+            "gear `bio/reflex-recorder`: needs a detail",
+            "gear `bio/reflex-recorder`: only one goes in"
         ]
     );
     c.gear = vec![recorder("exotic-melee-weapon", Some("Whip"))];
@@ -218,22 +221,25 @@ fn some_implants_leave_no_place_for_others() {
     let rules = rules();
     let problems = |implants: &[(&str, u8)]| with(implants).check(&rules);
     assert_eq!(
-        problems(&[("cyber-smartlink", 0), ("cats-eyes", 0)]),
-        ["gear `cats-eyes`: no place beside `cyber-smartlink`"]
+        problems(&[("cyber/smartlink", 0), ("bio/cats-eyes", 0)]),
+        ["gear `bio/cats-eyes`: no place beside `cyber/smartlink`"]
     );
     assert_eq!(
-        problems(&[("bone-lacing-plastic", 0), ("bone-lacing-aluminum", 0)]),
-        ["gear `bone-lacing-aluminum`: no place beside `bone-lacing-plastic`"]
+        problems(&[
+            ("cyber/bone-lacing-plastic", 0),
+            ("cyber/bone-lacing-aluminum", 0)
+        ]),
+        ["gear `cyber/bone-lacing-aluminum`: no place beside `cyber/bone-lacing-plastic`"]
     );
     assert_eq!(
-        problems(&[("muscle-toner", 1), ("muscle-toner", 2)]),
-        ["gear `muscle-toner`: only one goes in"]
+        problems(&[("bio/muscle-toner", 1), ("bio/muscle-toner", 2)]),
+        ["gear `bio/muscle-toner`: only one goes in"]
     );
-    assert!(problems(&[("skin-pocket", 0), ("skin-pocket", 0)]).is_empty());
-    let c = with(&[("cats-eyes", 0)]);
+    assert!(problems(&[("bio/skin-pocket", 0), ("bio/skin-pocket", 0)]).is_empty());
+    let c = with(&[("bio/cats-eyes", 0)]);
     let kept_out = |id| c.kept_out_by(&rules, &implant(id, 0)).is_some();
-    assert!(kept_out("cats-eyes") && kept_out("cyber-smartlink"));
-    assert!(!kept_out("datajack"));
+    assert!(kept_out("bio/cats-eyes") && kept_out("cyber/smartlink"));
+    assert!(!kept_out("cyber/datajack"));
 }
 
 #[test]
@@ -245,14 +251,14 @@ fn bioware_and_qualities() {
         ..Default::default()
     };
     // Its Essence factor is for cyberware only.
-    let mut c = with(&[("orthoskin", 2)]);
+    let mut c = with(&[("bio/orthoskin", 2)]);
     c.qualities.push(quality("sensitive-system"));
     assert_eq!(c.essence(&rules).to_string(), "5.5");
     assert_eq!(
         about_gear(&c, &rules),
-        ["gear `orthoskin`: rejected, `sensitive-system`"]
+        ["gear `bio/orthoskin`: rejected, `sensitive-system`"]
     );
-    let mut c = with(&[("damage-compensators", 1)]);
+    let mut c = with(&[("bio/damage-compensators", 1)]);
     c.qualities.push(quality("high-pain-tolerance"));
     let errors = c.creation_report(&rules).errors;
     assert!(errors.iter().any(|e| e.contains("high-pain-tolerance")));

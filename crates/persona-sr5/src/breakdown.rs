@@ -316,8 +316,8 @@ mod tests {
     #[test]
     fn numbers_are_explained() {
         let (rules, human) = rules_and_human();
-        let picks = "[[quality]]\nid = \"catlike\"\n[[gear]]\nid = \"glasses\"\nrating = 3\n\
-            [[gear.with]]\nid = \"vision-enhancement\"\nrating = 2\n";
+        let picks = "[[quality]]\nid = \"catlike\"\n[[gear]]\nid = \"vision/glasses\"\nrating = 3\n\
+            [[gear.with]]\nid = \"vision/enhancement\"\nrating = 2\n";
         let mut c = Character::from_toml(&(human.to_toml().unwrap() + picks)).unwrap();
         c.attributes = NATURAL.map(|a| (a, 3)).into();
         assert_eq!(c.check(&rules), Vec::<String>::new());
@@ -377,9 +377,9 @@ mod tests {
         assert_eq!(of.groups, [action]);
 
         // A soft beats the skill, but not what it is specialized in.
-        let picks = "[[gear]]\nid = \"skilljack\"\nrating = 3\n\
-            [[gear]]\nid = \"skillwires\"\nrating = 3\noffline = true\n\
-            [[gear]]\nid = \"activesoft\"\nrating = 3\nskill = \"pistols\"\n\
+        let picks = "[[gear]]\nid = \"cyber/skilljack\"\nrating = 3\n\
+            [[gear]]\nid = \"cyber/skillwires\"\nrating = 3\noffline = true\n\
+            [[gear]]\nid = \"software/activesoft\"\nrating = 3\nskill = \"pistols\"\n\
             [[skill]]\nid = \"pistols\"\nrating = 2\nspecializations = [\"semi-automatics\"]\n";
         let mut chipped = Character::from_toml(&(human.to_toml().unwrap() + picks)).unwrap();
         chipped.attributes = NATURAL.map(|a| (a, 3)).into();

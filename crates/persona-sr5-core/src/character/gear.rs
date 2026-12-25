@@ -332,7 +332,7 @@ impl GearPick {
             let others = self.with.iter().enumerate().filter(|(j, _)| *j != i);
             let others = others.filter_map(|(_, p)| p.gear(rules));
             let mut around = others.chain([gear]).chain(host);
-            if around.any(|g| g.has_built_in(&part.id)) {
+            if around.any(|g| g.has_built_in(rules, &part.id)) {
                 problems.push(format!("`{}` is built in already", part.id));
             }
             let outer = host.zip(part.gear(rules));

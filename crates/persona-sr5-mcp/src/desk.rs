@@ -439,7 +439,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
                     json!({
                         "skill": name,
                         "rating": rating,
-                        "activesoft": pool.skillsoft(),
+                        "software/activesoft": pool.skillsoft(),
                         "dice": pool.total(),
                         "dice-specialized": special,
                     })

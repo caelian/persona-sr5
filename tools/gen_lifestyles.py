@@ -109,7 +109,7 @@ O = [
      ['on = "workplace"', "percent = -10", "points = 1", when("limit", -2, "in-the-cramped-workplace")], [], []),
     ("safety-third", en("Safety Third", 226), de("Kein Arbeitsschutz", 230),
      ['on = "workplace"', "repeatable = true", "points = 1",
-      'requires = { any = [{ gear = "tool-shop" }, { gear = "tool-facility" }] }',
+      'requires = { any = [{ gear = "tool/shop" }, { gear = "tool/facility" }] }',
       when("glitch", -1, "in-the-hazardous-workplace")], [], []),
     ("work-area-workplace", en("Special Work Area", 226), de("Spezieller Arbeitsbereich", 231),
      ['on = "workplace"', "repeatable = true", "cost = 1000", when("limit", 2, "in-the-equipped-workplace")], [], []),
