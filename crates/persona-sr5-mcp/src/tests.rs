@@ -332,6 +332,20 @@ fn edits_out_of_range_are_refused() {
 }
 
 #[test]
+fn agents_choose_the_skill_of_an_exotic_weapon() {
+    let server = started();
+    let edits = json!([
+        { "edit": "set-skill", "id": "skill/exotic-melee-weapon", "detail": "Whip", "rating": 1 },
+        { "edit": "buy-gear", "pick": { "id": "weapon/monofilament-whip" } },
+    ]);
+    edit(&server, edits, false).unwrap();
+    let name = |detail: &str| json!([{ "edit": "name-gear", "place": [0], "detail": detail }]);
+    assert!(edit(&server, name("Lasso"), false).is_err());
+    edit(&server, name("Whip"), false).unwrap();
+    assert_eq!(only(&server.desk()).gear[0].detail.as_deref(), Some("Whip"));
+}
+
+#[test]
 fn agents_modify_weapons_and_name_what_comes_with_a_quality() {
     let server = started();
     let edits = json!([

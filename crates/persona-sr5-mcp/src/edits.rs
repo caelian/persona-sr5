@@ -196,7 +196,8 @@ pub enum Edit {
         vehicle: usize,
         on: bool,
     },
-    /// Sets the `detail` of an item that has one, e.g. what a fake licence is for.
+    /// Sets the `detail` of an item that has one, e.g. what a fake licence is for, or that of
+    /// the character's exotic skill an exotic weapon is used with.
     NameGear {
         place: gear::Place,
         detail: String,
@@ -512,7 +513,16 @@ fn make(
             c.gear[*vehicle].slaved = *on;
         }
         Edit::NameGear { place, detail } => {
-            if !gear_at(c, place)?.names_detail(rules) {
+            let pick = gear_at(c, place)?;
+            let exotic = pick.gear(rules).and_then(|g| g.exotic_skill(rules));
+            if let Some(skill) = exotic {
+                if !c
+                    .skill_details(rules, skill)
+                    .contains(&Some(detail.clone()))
+                {
+                    return Err(format!("the character has no `{}` for that", skill.id));
+                }
+            } else if !pick.names_detail(rules) {
                 return Err("the item takes no detail".into());
             }
             if detail.trim().is_empty() {

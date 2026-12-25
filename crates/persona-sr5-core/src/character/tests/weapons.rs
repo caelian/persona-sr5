@@ -487,3 +487,36 @@ fn what_is_fired_or_thrown_has_ranges() {
         assert_eq!(weapon.fires.is_some(), ammo, "{id}");
     }
 }
+
+#[test]
+fn an_exotic_weapon_goes_by_the_skill_it_names() {
+    let rules = rules();
+    let mut c = with(&held("weapon/monofilament-whip", ""));
+    let used = |c: &Character| {
+        assert_eq!(c.check(&rules), Vec::<String>::new());
+        let (pick, gear, host) = c.weapons(&rules).next().unwrap();
+        let attack = c.attack(&rules, pick, host, &gear.weapons[0]);
+        (attack.detail, attack.pool.map(|pool| pool.total()))
+    };
+    let learn = |c: &mut Character, detail: &str, rating: u8| {
+        c.skills.push(SkillPick {
+            id: "skill/exotic-melee-weapon".into(),
+            rating,
+            detail: Some(detail.into()),
+            ..SkillPick::default()
+        });
+    };
+    assert_eq!(used(&c), (None, None));
+    // One with another name counts only once it is chosen.
+    learn(&mut c, "Whips", 2);
+    assert_eq!(used(&c), (None, None));
+    c.gear[0].detail = Some("Whips".into());
+    assert_eq!(used(&c), (Some("Whips".into()), Some(6)));
+    learn(&mut c, "monofilament whip", 3);
+    assert_eq!(used(&c), (Some("Whips".into()), Some(6)));
+    c.gear[0].detail = None;
+    assert_eq!(used(&c), (Some("monofilament whip".into()), Some(7)));
+    // The chosen one is gone.
+    c.gear[0].detail = Some("Lasso".into());
+    assert_eq!(used(&c), (None, None));
+}

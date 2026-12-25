@@ -190,6 +190,11 @@ fn one() -> u8 {
 }
 
 impl Gear {
+    /// The exotic skill it is used with as a weapon.
+    pub fn exotic_skill<'a>(&self, rules: &'a Rules) -> Option<&'a Skill> {
+        self.weapons.iter().find_map(|w| w.exotic_skill(rules))
+    }
+
     /// Nuyen for one pack at `rating`.
     pub fn cost_at(&self, rating: Option<u8>) -> u32 {
         self.cost.at(self.step(rating), rating)
@@ -1295,6 +1300,12 @@ impl FiringRange {
 }
 
 impl Weapon {
+    /// The skill it is used with, if that is learned for one kind of weapon each time.
+    pub fn exotic_skill<'a>(&self, rules: &'a Rules) -> Option<&'a Skill> {
+        let mut skills = rules.skills.iter();
+        skills.find(|s| s.id == self.skill && s.specific)
+    }
+
     /// Whether it can be loaded with `ammo`, bought for `class`.
     pub fn fires(&self, ammo: &Gear, class: Option<GearCategory>) -> bool {
         match &self.fires {

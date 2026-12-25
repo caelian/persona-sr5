@@ -609,7 +609,8 @@ fn item_name(rules: &Rules, pick: &GearPick) -> String {
         device: true,
     };
     let mut name = source_label(rules, source);
-    if let Some(detail) = &pick.detail {
+    // That of an exotic weapon is with the skill.
+    if let Some(detail) = pick.detail.as_ref().filter(|_| pick.names_detail(rules)) {
         name += &format!(": {detail}");
     }
     let pack = pick.gear(rules).map_or(1, |g| g.pack);

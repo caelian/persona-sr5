@@ -690,7 +690,7 @@ fn row(
         titled("autosofts", title, about, slots)
     });
     let mut choices = div().h_flex().flex_wrap().ml_auto().gap_2();
-    if pick.detail.is_some() || pick.names_detail(rules) {
+    if pick.names_detail(rules) {
         let detail = pick.detail.clone().unwrap_or("Choose…".into());
         let place = at();
         let set = move |c: &mut Character, text| edit_at(c, &place, |p| p.detail = Some(text));
@@ -715,6 +715,17 @@ fn row(
             let button = format!("{id}-side");
             let title = pick.side.map_or("Choose…".into(), side_title);
             choices = choices.child(select(button, title, sides(), cx, set));
+        }
+        // What a vehicle carries is fired with Gunnery.
+        let by_vehicle = character.carrier(rules, pick, host).is_some();
+        let exotic = exotic_skills(rules, character, gear);
+        if !by_vehicle && !exotic.is_empty() {
+            let place = at();
+            let set = move |_: &Rules, c: &mut Character, detail| {
+                edit_at(c, &place, |p| p.detail = Some(detail))
+            };
+            let title = exotic_title(rules, character, pick);
+            choices = choices.child(select(format!("{id}-exotic"), title, exotic, cx, set));
         }
         let grips = gear.grips(host.and_then(|h| h.gear(rules)));
         if !grips.is_empty() {
@@ -1709,6 +1720,16 @@ fn draft_choices(
         let classes = menu("draft-class", class.into(), classes.collect(), cx);
         lines.push(line("Weapon class".into(), classes, false, cx));
     }
+    let exotic = exotic_skills(rules, character, gear);
+    if !exotic.is_empty() && host.is_none() {
+        let exotic = exotic.into_iter().map(|(label, detail)| {
+            let set = draft_action(move |p| p.detail = Some(detail.clone()));
+            (label, set)
+        });
+        let title = exotic_title(rules, character, pick);
+        let exotic = menu("draft-exotic", title, exotic.collect(), cx);
+        lines.push(line("Skill".into(), exotic, false, cx));
+    }
     if gear.choice == Some(GearChoice::SpellCategory) {
         let categories = spell_categories().into_iter().map(|(label, category)| {
             let set = draft_action(move |p| p.spells = Some(category));
@@ -1877,6 +1898,20 @@ fn edit_draft(this: &mut Persona, cx: &mut Context<Persona>, change: impl FnOnce
         change(pick);
         cx.notify();
     }
+}
+
+/// What the character has the exotic skill of the weapon for.
+fn exotic_skills(rules: &Rules, character: &Character, gear: &Gear) -> Vec<(String, String)> {
+    let skill = gear.exotic_skill(rules);
+    let known = skill.map_or(Vec::new(), |s| character.skill_details(rules, s));
+    let known = known.into_iter().flatten();
+    known.map(|detail| (detail.clone(), detail)).collect()
+}
+
+/// The one of them the weapon is used with.
+fn exotic_title(rules: &Rules, character: &Character, pick: &GearPick) -> String {
+    let used = character.exotic_detail(rules, pick);
+    used.unwrap_or("Untrained".into())
 }
 
 fn with_detail(pick: &GearPick, text: String) -> GearPick {

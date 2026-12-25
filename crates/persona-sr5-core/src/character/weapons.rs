@@ -43,6 +43,8 @@ impl Striking {
 pub struct AttackValues<'a> {
     /// `None` without the skill where it can't be defaulted, and for what a launcher fires.
     pub pool: Option<DicePool<'a>>,
+    /// What the character has the exotic skill of the weapon for; `None` also without it.
+    pub detail: Option<String>,
     /// Added to the weapon's own, `aim` aside.
     pub accuracy: i32,
     /// More with the smartgun system or laser sight in use.
@@ -138,6 +140,7 @@ impl<'a> AttackValues<'a> {
     fn new(pool: Option<DicePool<'a>>, strength: i32, weapon: Option<&Weapon>) -> Self {
         let mut attack = AttackValues {
             pool: None,
+            detail: None,
             accuracy: 0,
             aim: 0,
             aim_smartlinked: None,
@@ -272,6 +275,16 @@ impl Character {
         !ambidextrous
     }
 
+    /// The detail of the exotic skill that the weapon `pick` is used with: the one the pick
+    /// names, or else the one called like the weapon.
+    pub fn exotic_detail(&self, rules: &Rules, pick: &GearPick) -> Option<String> {
+        let known = self.skill_details(rules, pick.gear(rules)?.exotic_skill(rules)?);
+        let named = pick.detail.clone();
+        let named = named.unwrap_or_else(|| display_name(rules, "gear", &pick.id));
+        let same = |d: &String| d.trim().to_lowercase() == named.trim().to_lowercase();
+        known.into_iter().flatten().find(same)
+    }
+
     /// The dice, Accuracy and damage with `weapon` of `pick`, which is part of `host`; by remote
     /// control for what a vehicle carries.
     pub fn attack<'a>(
@@ -284,15 +297,17 @@ impl Character {
         if let Some(carrier) = self.carrier(rules, pick, host) {
             return self.mounted_attack(rules, pick, carrier, weapon, false);
         }
-        // shortcut: an exotic weapon goes by its skill only where that is called like it, until
-        // the pick of an exotic weapon names the skill.
-        let name = display_name(rules, "gear", &pick.id);
-        let detail = self.skills.iter().find_map(|p| {
-            let detail = p.detail.as_deref().filter(|_| p.id == weapon.skill)?;
-            (detail.trim().to_lowercase() == name.to_lowercase()).then_some(detail)
-        });
+        let exotic = weapon.exotic_skill(rules);
+        let detail = exotic.and_then(|_| self.exotic_detail(rules, pick));
         let striking = Some(self.striking(rules, pick, host));
-        let mut attack = self.attack_with(rules, &weapon.skill, detail, Some(weapon), striking);
+        let mut attack = self.attack_with(
+            rules,
+            &weapon.skill,
+            detail.as_deref(),
+            Some(weapon),
+            striking,
+        );
+        attack.detail = detail;
         self.load(rules, Some(pick), weapon, &mut attack);
         attack.pool = attack.pool.filter(|_| weapon.accuracy.is_some());
         let wifi = pick.gear(rules).filter(|_| self.wifi_on(rules, pick));

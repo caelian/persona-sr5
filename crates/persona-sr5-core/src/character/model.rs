@@ -520,7 +520,8 @@ pub struct GearPick {
     /// The class of weapon that ammunition is for.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub class: Option<GearCategory>,
-    /// E.g. the name on a fake SIN, or the weapon of an exotic skill.
+    /// E.g. the name on a fake SIN, or the weapon of an exotic skill. Of an exotic weapon the
+    /// detail of the skill it is used with; absent = the skill called like the weapon.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
     /// The spells a focus is made for.

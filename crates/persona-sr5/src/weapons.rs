@@ -130,6 +130,10 @@ fn weapon_way<'a>(
 ) -> WeaponWay<'a> {
     let control = attack.mounted.map(|m| m.control);
     let skill = match control {
+        None if weapon.exotic_skill(rules).is_some() => {
+            let detail = attack.detail.clone().unwrap_or("untrained".into());
+            skill_label(rules, &weapon.skill, &Some(detail))
+        }
         None => display_name(rules, "skills", &weapon.skill),
         Some(Control::Itself) => Autosoft::Targeting.name().to_owned(),
         Some(_) => display_name(rules, "skills", GUNNERY),

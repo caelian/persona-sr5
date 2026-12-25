@@ -600,6 +600,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
                 "weapon": gear_label(rules, pick),
                 "vehicle": carrier.map(|v| gear_label(rules, v)),
                 "skill": mounted.map_or(&*weapon.skill, |_| GUNNERY),
+                "skill-detail": attack.detail,
                 "dice-by-hand": by_hand.and_then(|a| a.pool).map(|pool| pool.total()),
                 "by-itself": by_itself,
                 "firing-platform": platform,
