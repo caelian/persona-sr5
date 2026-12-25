@@ -31,8 +31,7 @@ fn price(
 fn metatype_price(rules: &Rules, character: &Character, id: &str) -> (String, Section) {
     let karma = rules.point_buy.metatype_karma.get(id);
     price(rules, character, PRIORITY_FIELDS[0], karma, |row| {
-        let points = row.special_attribute_points.get(id)?;
-        Some(counted(*points, "special point"))
+        metatype_points(rules, row, id)
     })
 }
 
@@ -43,6 +42,17 @@ fn magic_type_price(rules: &Rules, character: &Character, kind: &MagicType) -> (
     })
 }
 
+/// "7 special points, 4 Karma": what a priority row gives and asks for the metatype.
+pub(super) fn metatype_points(rules: &Rules, row: &PriorityRow, id: &str) -> Option<String> {
+    let points = counted(*row.special_attribute_points.get(id)?, "special point");
+    let metatype = rules.metatype(id)?;
+    Some(match metatype.priority_karma {
+        0 => points,
+        karma => format!("{points}, {karma} Karma"),
+    })
+}
+
+/// The metatypes, each followed by its metavariants as a further stage.
 pub(super) fn metatype_chooser(
     rules: &Rules,
     character: &Character,
@@ -53,6 +63,10 @@ pub(super) fn metatype_chooser(
     let set = |r: &Rules, c: &mut Character, id: &str| set_metatype(r, c, id.into());
     let offers = metatypes.map(|m| Offer {
         note: metatype_price(rules, character, &m.id).0,
+        under: m.variant_of.as_ref().map(|base| Under {
+            parent: display_name(rules, "metatypes", base),
+            stage: "Metavariant",
+        }),
         ..offer(rules, "metatypes", &m.id, set, metatype_entry)
     });
     let chosen = display_name(rules, "metatypes", &character.metatype);
@@ -60,7 +74,7 @@ pub(super) fn metatype_chooser(
 }
 
 fn metatype_entry<'a>(rules: &'a Rules, character: &Character, id: &str) -> Option<Entry<'a>> {
-    let metatype = rules.metatypes.iter().find(|m| m.id == id)?;
+    let metatype = rules.metatype(id)?;
     let attributes = NATURAL.into_iter().filter_map(|a| {
         let range = metatype.attributes.get(a)?;
         Some((format!("{a:?}"), format!("{} to {}", range.min, range.max)))
@@ -199,6 +213,11 @@ mod tests {
         );
         let human = metatype_entry(&rules, &c, "metatype/human").unwrap();
         assert!(lines(&human, "By priority")[3].ends_with(": yours"));
+        let oni = metatype_entry(&rules, &c, "metatype/oni").unwrap();
+        assert_eq!(
+            lines(&oni, "By priority")[0],
+            "A: 7 special points, 4 Karma: "
+        );
     }
 
     #[test]

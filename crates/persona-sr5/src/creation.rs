@@ -202,8 +202,8 @@ fn one_of(names: &[String]) -> String {
 fn metatype_gives(rules: &Rules, character: &Character, row: &PriorityRow) -> Gives {
     let id = &character.metatype;
     let metatype = display_name(rules, "metatypes", id);
-    match row.special_attribute_points.get(id) {
-        Some(&points) => Ok(format!("{metatype}, {}", counted(points, "special point"))),
+    match metatype_points(rules, row, id) {
+        Some(points) => Ok(format!("{metatype}, {points}")),
         None => Err(format!("Not available for {metatype}")),
     }
 }

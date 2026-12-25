@@ -6,6 +6,13 @@ use std::collections::BTreeSet;
 const GROUPS: f32 = 160.0;
 const NARROW_LIST: f32 = 425.0;
 const LIST: f32 = 470.0;
+/// Widths of the first stage and of the ones after it together, as wide as the group
+/// column and its list.
+const FIRST_STAGE: f32 = 285.0;
+const STAGES: f32 = 300.0;
+/// Heights that line the later stages up with the search box and the rows of the list.
+const STAGE_TITLE: f32 = 25.0;
+const STAGE_ROW: f32 = 30.0;
 
 /// An entry of a `picker`.
 #[derive(Clone)]
@@ -18,6 +25,8 @@ pub(super) struct Offer {
     pub(super) tag: Option<(&'static str, &'static str)>,
     /// What the list can be narrowed to, such as a spell's category.
     pub(super) group: Option<String>,
+    /// The offer it refines, listed in a stage of its own once that one is selected.
+    pub(super) under: Option<Under>,
     /// Whether the points left pay for it; `None` when it costs none.
     pub(super) affordable: Option<bool>,
     /// An item's availability and the character's limit for it.
@@ -29,6 +38,14 @@ pub(super) struct Offer {
     pub(super) pick: Pick,
 }
 
+#[derive(Clone)]
+pub(super) struct Under {
+    /// The label of the other offer.
+    pub(super) parent: String,
+    /// What is chosen in this stage.
+    pub(super) stage: &'static str,
+}
+
 impl Offer {
     /// One with nothing but its name.
     pub(super) fn new(label: String, pick: Pick) -> Self {
@@ -37,6 +54,7 @@ impl Offer {
             note: String::new(),
             tag: None,
             group: None,
+            under: None,
             affordable: None,
             avail: None,
             problem: None,
@@ -113,7 +131,8 @@ pub(super) fn chooser(
         offer.tag = Some(("Chosen", "The current choice"));
     }
     // As wide as the dropdowns beside it.
-    popover(id.into(), chosen.clone(), offers, Some(chosen), cx)
+    let label = path(&offers, &chosen).join(" › ");
+    popover(id.into(), label, offers, Some(chosen), cx)
         .trigger_style(StyleRefinement::default().w_full())
         .into_any_element()
 }
@@ -146,8 +165,7 @@ fn popover(
                     let state = list.delegate_mut();
                     state.offers = offers.clone();
                     state.refresh();
-                    let row = state.shown.iter().position(|o| o.label == *chosen);
-                    list.set_selected_index(row.map(IndexPath::new), window, cx);
+                    show(&mut list, chosen, window, cx);
                     list.scroll_to_selected_item(window, cx);
                 }
                 list
@@ -159,12 +177,18 @@ fn popover(
             });
             let groups = groups(&list.read(cx).delegate().offers);
             let column = (!groups.is_empty()).then(|| group_column(groups, &list, cx));
+            let staged = offers.iter().any(|o| o.under.is_some());
+            let stages = staged.then(|| stage_columns(&list, cx));
             let filters = filters(&list, cx);
             let closes = chosen.is_some().then(|| cx.entity());
             let pane = pane(&list, &persona, chosen.as_deref(), closes, cx);
             let offers = div()
                 .v_flex()
-                .w(px(if column.is_some() { NARROW_LIST } else { LIST }))
+                .w(px(match (&stages, &column) {
+                    (Some(_), _) => FIRST_STAGE,
+                    (_, Some(_)) => NARROW_LIST,
+                    _ => LIST,
+                }))
                 .h_full()
                 .gap_1()
                 .children(filters)
@@ -184,6 +208,7 @@ fn popover(
                 .text_sm()
                 .children(column)
                 .child(offers)
+                .children(stages)
                 .child(pane)
         })
 }
@@ -411,6 +436,87 @@ fn group_column(
         .overflow_y_scrollbar()
 }
 
+/// The labels from the first stage to the offer of this one.
+fn path(offers: &[Offer], label: &str) -> Vec<String> {
+    let offer = offers.iter().find(|o| o.label == label);
+    let mut path = match offer.and_then(|o| o.under.as_ref()) {
+        Some(under) => path(offers, &under.parent),
+        None => Vec::new(),
+    };
+    path.push(label.into());
+    path
+}
+
+/// Selects the offer in its stage, and in the list the first one of its path it shows.
+fn show(
+    list: &mut ListState<PickerList>,
+    label: &str,
+    window: &mut Window,
+    cx: &mut Context<ListState<PickerList>>,
+) {
+    let state = list.delegate();
+    let path = path(&state.offers, label);
+    let row = state.shown.iter().position(|o| path.contains(&o.label));
+    let offer = state.offers.iter().find(|o| o.label == label).cloned();
+    list.set_selected_index(row.map(IndexPath::new), window, cx);
+    list.delegate_mut().select(offer, window, cx);
+}
+
+/// The stages after the list: what refines each offer on the way to the selected one.
+fn stage_columns(list: &Entity<ListState<PickerList>>, cx: &App) -> Div {
+    let state = list.read(cx).delegate();
+    let path = match &state.selected {
+        Some(selected) => path(&state.offers, selected),
+        None => Vec::new(),
+    };
+    let stages = path.iter().filter_map(|parent| {
+        let of = |o: &&Offer| o.under.as_ref().is_some_and(|u| u.parent == *parent);
+        let offers: Vec<_> = state.offers.iter().filter(of).collect();
+        let title = offers.first()?.under.as_ref()?.stage;
+        let buttons = offers.into_iter().map(|offer| {
+            let (list, chosen) = (list.clone(), offer.label.clone());
+            let row = div()
+                .h_flex()
+                .w_full()
+                .gap_2()
+                .justify_between()
+                .child(offer.label.clone())
+                .child(note(offer.note.clone(), cx));
+            Button::new(SharedString::from(format!("picker-stage-{}", offer.label)))
+                .accessibility_label(format!("{} {}", offer.label, offer.note))
+                .child(row)
+                .small()
+                .h(px(STAGE_ROW))
+                .ghost()
+                .selected(path.contains(&offer.label))
+                .on_click(move |_, window, cx| {
+                    list.update(cx, |list, cx| {
+                        show(list, &chosen, window, cx);
+                        cx.notify();
+                    })
+                })
+        });
+        let column = div()
+            .id(SharedString::from(format!("picker-stage-of-{parent}")))
+            .v_flex()
+            .flex_1()
+            .min_w_0()
+            .h_full()
+            .child(muted(title, cx).flex_none().h(px(STAGE_TITLE)).px_2())
+            .children(buttons)
+            .overflow_y_scrollbar();
+        Some(column)
+    });
+    div()
+        .h_flex()
+        .items_stretch()
+        .flex_none()
+        .w(px(STAGES))
+        .h_full()
+        .gap_3()
+        .children(stages)
+}
+
 /// "1 more above availability 12": what a search finds but the filter leaves out.
 fn above_text(state: &PickerList) -> Option<String> {
     let limit = state.offers.iter().find_map(|o| Some(o.avail?.1))?;
@@ -505,6 +611,26 @@ impl PickerList {
         }
     }
 
+    fn select(
+        &mut self,
+        offer: Option<Offer>,
+        window: &mut Window,
+        cx: &mut Context<ListState<Self>>,
+    ) {
+        let label = offer.as_ref().map(|o| o.label.clone());
+        // Selecting it again keeps what was set up.
+        if self.selected == label {
+            return;
+        }
+        self.selected = label;
+        self.version = None;
+        self.text
+            .update(cx, |text, cx| text.set_value("", window, cx));
+        if let Some(Pick::Show { select, .. }) = offer.map(|o| o.pick) {
+            self.persona.update(cx, |this, cx| select(this, window, cx));
+        }
+    }
+
     fn shown_offer(&self) -> Option<&Offer> {
         let label = self.selected.as_ref()?;
         self.offers.iter().find(|o| o.label == *label)
@@ -530,8 +656,15 @@ impl PickerList {
     }
 }
 
+/// What the list shows behind the name: for a later stage's offer, which one it refines.
+fn row_note(offer: &Offer) -> String {
+    let under = offer.under.as_ref();
+    under.map_or(&offer.note, |u| &u.parent).clone()
+}
+
 /// The offers whose name contains `query`, those starting with it first, of the `group`
 /// if one is given, and of no higher availability than `max_avail` or else their limit.
+/// Those of later stages only turn up in a search.
 fn narrowed(
     offers: &[Offer],
     query: &str,
@@ -543,6 +676,7 @@ fn narrowed(
     let mut shown: Vec<Offer> = offers
         .iter()
         .filter(|o| o.label.to_lowercase().contains(&query))
+        .filter(|o| o.under.is_none() || !query.is_empty())
         .filter(|o| group.is_none() || o.group.as_deref() == group)
         .filter(|o| !only_affordable || o.affordable != Some(false))
         .filter(|o| {
@@ -597,13 +731,13 @@ impl ListDelegate for PickerList {
         }
         row = row
             .child(div().flex_1())
-            .child(note(offer.note.clone(), cx).flex_none());
+            .child(note(row_note(offer), cx).flex_none());
         Some(ListItem::new(ix.row).rounded(cx.theme().radius).child(row))
     }
 
     fn item_accessibility_label(&self, ix: IndexPath, _: &App) -> Option<SharedString> {
         let offer = self.shown.get(ix.row)?;
-        Some(format!("{} {}", offer.label, offer.note).into())
+        Some(format!("{} {}", offer.label, row_note(offer)).into())
     }
 
     fn render_empty(
@@ -621,19 +755,33 @@ impl ListDelegate for PickerList {
         cx: &mut Context<ListState<Self>>,
     ) {
         let offer = ix.and_then(|ix| self.shown.get(ix.row)).cloned();
-        let label = offer.as_ref().map(|o| o.label.clone());
-        // Selecting it again keeps what was set up.
-        if self.selected == label {
-            return;
-        }
-        self.selected = label;
-        self.version = None;
-        self.text
-            .update(cx, |text, cx| text.set_value("", window, cx));
-        if let Some(Pick::Show { select, .. }) = offer.map(|o| o.pick) {
-            self.persona.update(cx, |this, cx| select(this, window, cx));
-        }
+        self.select(offer, window, cx);
     }
+}
+
+#[test]
+fn later_stages_only_turn_up_in_a_search() {
+    let offer = |label: &str, parent: Option<&str>| Offer {
+        under: parent.map(|parent| Under {
+            parent: parent.into(),
+            stage: "Metavariant",
+        }),
+        note: "0 Karma".into(),
+        ..Offer::new(label.into(), Pick::Choose("Version", Vec::new()))
+    };
+    let offers = [
+        offer("Metahuman", None),
+        offer("Ork", Some("Metahuman")),
+        offer("Oni", Some("Ork")),
+    ];
+    let notes = |query: &str| -> Vec<String> {
+        let shown = narrowed(&offers, query, None, false, None);
+        shown.iter().map(row_note).collect()
+    };
+    assert_eq!(notes(""), ["0 Karma"]);
+    assert_eq!(notes("on"), ["Ork"]);
+    assert_eq!(path(&offers, "Oni"), ["Metahuman", "Ork", "Oni"]);
+    assert_eq!(path(&offers, "None"), ["None"]);
 }
 
 #[test]

@@ -7,7 +7,7 @@ const KARMA: f32 = 36.0;
 
 /// The attributes by kind, beside the values they lead to.
 pub(super) fn attributes(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
-    if rules.metatypes.iter().all(|m| m.id != character.metatype) {
+    if rules.metatype(&character.metatype).is_none() {
         return div().child("Unknown metatype");
     }
     let mut header = head_row(cx)
