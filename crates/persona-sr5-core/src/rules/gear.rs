@@ -491,9 +491,11 @@ impl Gear {
         if self.is_substance() != dose || dose && self.fits.is_some() {
             problems.push("`vectors` go with a `toxin` or `drug`, which is no part".to_owned());
         }
-        let addictive = matches!(self.category, GearCategory::Drugs | GearCategory::Btls);
-        if self.addiction.is_some() != addictive {
-            problems.push("`addiction` goes with drugs and BTLs".to_owned());
+        let drug = matches!(self.category, GearCategory::Drugs | GearCategory::Btls);
+        let known = |a: Addiction| a.rating.is_some() && (a.kind.is_some() || !drug);
+        if !self.addiction.map_or(!drug, known) {
+            let problem = "drugs and BTLs need an `addiction` with a `kind`, any needs a `rating`";
+            problems.push(problem.to_owned());
         }
         if self.dose_avail && self.doses.is_empty() {
             problems.push("`dose-avail` goes with `doses`".to_owned());

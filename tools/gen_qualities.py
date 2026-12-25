@@ -107,7 +107,7 @@ q("home-ground", P, "karma-parts.category = [\n    "
   + ",\n    ".join(f'{{ id = "{c}", karma = 10 }}' for c in HOME_GROUND) + ",\n]",
   ("Home Ground", 74), ("Vertrautes Terrain", 87),
   extra='''# Once per category (Core p.75, GRW p.87); `detail` may name the place or host.
-repeatable = true
+repeatable = "per-part"
 # The Transporter: chase tests and Sneaking per GRW p.87; Core p.75 says Evasion tests (DE wins).
 effects = [
     { dice = { when = "condition/in-home-ground-host", by = { category = { digital-turf = 2 } } } },
@@ -171,12 +171,13 @@ q("will-to-live", P, "ratings = [3, 6, 9]", ("Will to Live", 77), ("Überlebensw
 q("addiction", N, 'karma-parts.severity = [{ id = "mild", karma = 4 }, { id = "moderate", karma = 9 }, { id = "severe", karma = 20 }, { id = "burnout", karma = 25 }]', ("Addiction", 77), ("Abhängigkeit", 88),
   extra='''# Core p.77-78 / GRW p.88. Ruling (user, 2026-12-19): "all Social Tests" = Social skills
 # plus the Charisma-based tests. Withdrawal hits Mental or Physical tests by the kind of
-# dependency; the kind is only the condition text until stage 9 drugs give it a target.
+# dependency. Once for each thing one is addicted to (p.414 / GRW p.416).
+repeatable = "per-detail"
 effects = [
     { dice = { pool = { category = "social" }, by = { severity = { severe = -2, burnout = -3 } } } },
     { dice = { pool = { test = "composure" }, by = { severity = { severe = -2, burnout = -3 } } } },
     { dice = { pool = { test = "judge-intentions" }, by = { severity = { severe = -2, burnout = -3 } } } },
-    { dice = { by = { severity = { mild = -2, moderate = -4, severe = -4, burnout = -6 } }, when = "condition/in-withdrawal" } },
+    { dice = { pool = "dependency", by = { severity = { mild = -2, moderate = -4, severe = -4, burnout = -6 } }, when = "condition/in-withdrawal" } },
 ]''')
 # Ruling: Physical Tests = tests using a Physical attribute (GRW p.89); while exposed (GRW p.89, DE wins).
 q("allergy", N, 'karma-parts.prevalence = [{ id = "uncommon", karma = 2 }, { id = "common", karma = 7 }]\n'
@@ -570,13 +571,13 @@ def ht(id, kind, karma, en, de, **more):
 ht("barrens-rat", P, 5, "Barrens Rat", "Slumratte",
    extra='effects = [{ modify = { stat = "hidden-items", by = -1 } }]')
 ht("elemental-focus", P, 10, "Elemental Focus", "Konzentriertes Element", requires=MAGIC,
-   extra="repeatable = true\n"
+   extra='repeatable = "per-detail"\n'
    'effects = [{ dice = { when = "condition/casting-the-focused-element", by = 2 } }]',
    note="Drain from these spells is elemental damage with its secondary effects.")
 ht("poisoner", P, 5, "Poisoner", "Giftmischer",
    extra='effects = [{ modify = { stat = "toxin-power", by = 1 } }]')
 ht("practice-practice-practice", P, 2, "Practice, Practice, Practice", "Übung, Übung, Übung",
-   extra="repeatable = true", note="Limit +1 with the one non-combat skill `detail` names.")
+   extra='repeatable = "per-detail"', note="Limit +1 with the one non-combat skill `detail` names.")
 ht("code-of-honor-avenging-angel", N, 8, "Code of Honor: Avenging Angel", "Ehrenkodex: Racheengel",
    extra='effects = [{ dice = { when = "condition/killed-the-undeserving", by = -1 } }]')
 # EN Social tests, DE tests with Social skills; DE wins.
@@ -734,6 +735,10 @@ TAKES_DETAIL = {id for id, names in CHOICES.items() if any(name[0] == "detail" f
 
 # What no value shows, in our own words; line by line the same in German.
 NOTES = {
+    "addiction": ["Craving: mild once a month, moderate every two weeks, severe every week, burnout every day; without a fix a Withdrawal Test, and withdrawal if it fails",
+                  "A fix: 1 dose or hour when mild or moderate, 2 when severe, at least 3 at burnout",
+                  "A failed Addiction Test raises the severity by a step; at burnout it lowers Body or Willpower, the higher one, and its maximum by 1 for good",
+                  "To buy it off: stay clean for as many weeks as the Addiction Rating, then pass an Addiction Test"],
     "dead-sin": ["Counts as dead; a scanner exposes this SIN on a tie too", "Once it is exposed, the quality has to be bought off at once, with Karma debt if need be"],
     "special-modifications": ["They work only for the owner; another weapon of the same model can replace a lost one after a month of work and its lifestyle costs"],
     "sensitive-system": ["Magic users and technomancers: if a Body + Willpower (4) test before Drain or Fading fails, its value rises by 2"],
@@ -742,6 +747,10 @@ NOTES = {
     "volks-sin": ["A real national SIN, valid only in Berlin and recognized by the ADL", "Taxes: 10% of the gross income", "Comes with a free VolksKOMM"],
 }
 NOTES_DE = {
+    "addiction": ["Verlangen: leicht einmal im Monat, mittel alle zwei Wochen, schwer jede Woche, ausgebrannt jeden Tag; ohne Schuss eine Entzugsprobe, misslingt sie, Entzug",
+                  "Ein Schuss: leicht und mittel 1 Dosis oder Stunde, schwer 2, ausgebrannt mindestens 3",
+                  "Eine misslungene Abhängigkeitsprobe erhöht die Schwere um eine Stufe; ausgebrannt senkt sie Konstitution oder Willenskraft, den höheren Wert, und sein Maximum dauerhaft um 1",
+                  "Zum Abkaufen: so viele Wochen clean bleiben wie der Abhängigkeitswert, dann eine Abhängigkeitsprobe bestehen"],
     "dead-sin": ["Gilt als tot; ein Scanner entlarvt diese SIN auch bei Gleichstand", "Sobald sie auffliegt, muss der Nachteil sofort abgekauft werden, notfalls mit Karmaschulden"],
     "special-modifications": ["Wirken nur beim Besitzer; eine verlorene Waffe ersetzt eine baugleiche nach einem Monat Arbeit und den Lebensstilkosten"],
     "sensitive-system": ["Magieanwender und Technomancer: misslingt vor Entzug oder Schwund eine Probe auf Konstitution + Willenskraft (4), steigt dessen Wert um 2"],

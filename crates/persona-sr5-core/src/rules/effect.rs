@@ -177,6 +177,8 @@ pub enum PoolTarget {
     Attribute(Attribute),
     /// Every pool that uses an attribute of the kind.
     Attributes(AttributeKind),
+    /// Every pool that withdrawal from what the pick names makes harder.
+    Dependency,
     /// Every pool of a skill in the category.
     Category(SkillCategory),
     /// Every pool of a knowledge skill, languages not among them.
@@ -206,6 +208,7 @@ pub enum PoolTarget {
 pub enum AttributeKind {
     /// Core p.51-52, GRW p.53.
     Physical,
+    Mental,
 }
 
 impl AttributeKind {
@@ -216,6 +219,12 @@ impl AttributeKind {
                 Attribute::Agility,
                 Attribute::Reaction,
                 Attribute::Strength,
+            ],
+            AttributeKind::Mental => &[
+                Attribute::Willpower,
+                Attribute::Logic,
+                Attribute::Intuition,
+                Attribute::Charisma,
             ],
         }
     }
@@ -251,6 +260,10 @@ pub enum Test {
     /// The mentor's attributes, mostly Charisma + Willpower, against its
     /// disadvantage (Core p.321-324, GRW p.320-323).
     Mentor,
+    /// Logic + Willpower, also as the Withdrawal Test (Core p.414-415, GRW p.416-417).
+    PsychologicalAddiction,
+    /// The same with Body.
+    PhysiologicalAddiction,
 }
 
 impl Test {
@@ -262,7 +275,9 @@ impl Test {
             | Test::Drain
             | Test::AdeptDrain
             | Test::SensitiveSystem
-            | Test::Mentor => true,
+            | Test::Mentor
+            | Test::PsychologicalAddiction
+            | Test::PhysiologicalAddiction => true,
             Test::Composure
             | Test::JudgeIntentions
             | Test::Memory
@@ -283,12 +298,16 @@ impl Test {
             Test::Drain => tradition.map_or(&[], |t| &t.drain),
             Test::Composure => &[Attribute::Charisma, Attribute::Willpower],
             Test::JudgeIntentions => &[Attribute::Charisma, Attribute::Intuition],
-            Test::Memory => &[Attribute::Logic, Attribute::Willpower],
+            Test::Memory | Test::PsychologicalAddiction => {
+                &[Attribute::Logic, Attribute::Willpower]
+            }
             Test::DamageResistance => &[Attribute::Body],
-            Test::ToxinResistance => &[Attribute::Body, Attribute::Willpower],
             Test::Surprise | Test::Defense => &[Attribute::Reaction, Attribute::Intuition],
             Test::UnsteadyHands => &[Attribute::Agility, Attribute::Body],
-            Test::AdeptDrain | Test::SensitiveSystem => &[Attribute::Body, Attribute::Willpower],
+            Test::ToxinResistance
+            | Test::AdeptDrain
+            | Test::SensitiveSystem
+            | Test::PhysiologicalAddiction => &[Attribute::Body, Attribute::Willpower],
             Test::Mentor => mentor.map_or(&[], |t| &t.attributes),
         }
     }
@@ -418,6 +437,13 @@ pub fn chooses_spirit(effects: &[Effect]) -> bool {
             })
         ),
     })
+}
+
+/// Whether a quality pick names what the character is addicted to.
+pub fn chooses_dependency(effects: &[Effect]) -> bool {
+    effects
+        .iter()
+        .any(|e| e.pool() == Some(&PoolTarget::Dependency))
 }
 
 /// Whether a pick has to name a skill.

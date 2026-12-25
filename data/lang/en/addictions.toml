@@ -1,0 +1,23 @@
+["addiction/alcohol"]
+name = "Alcohol"
+source = { book = "book/sr5", page = 414 }
+
+["addiction/hot-sim"]
+name = "Hot sim"
+source = { book = "book/sr5", page = 414 }
+
+["addiction/simsense"]
+name = "Legal simsense"
+source = { book = "book/sr5", page = 414 }
+
+["addiction/soykaf"]
+name = "Soykaf"
+source = { book = "book/sr5", page = 414 }
+
+["addiction/foci"]
+name = "Foci"
+source = { book = "book/sr5", page = 414 }
+
+["addiction/essence-drain"]
+name = "Essence Drain"
+source = { book = "book/sr5", page = 414 }

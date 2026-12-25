@@ -1,3 +1,4 @@
+use super::drugs::dependency_name;
 use super::*;
 
 /// Column widths beside the steppers; the name takes the rest.
@@ -114,10 +115,11 @@ pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
         (label.to_owned(), button(of, label))
     };
     let value = |label: &str, value: Value| explained(label, value.total().to_string(), value);
-    let test = |label: &str, t| {
-        let of = Breakdown::pool(rules, label.into(), &character.test_pool(rules, t));
+    let pool = |label: &str, pool: &DicePool| {
+        let of = Breakdown::pool(rules, label.into(), pool);
         (label.to_owned(), button(of, label))
     };
+    let test = |label: &str, t| pool(label, &character.test_pool(rules, t));
     let text = |label: &str, value: String| (label.to_owned(), value.into_any_element());
     let mut combat = vec![
         explained(
@@ -156,7 +158,7 @@ pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
         ));
     }
     let tests = attribute_tests(rules, character).into_iter();
-    let mut tests: Vec<_> = tests.map(|(label, t)| test(&label, t)).collect();
+    let mut tests: Vec<_> = tests.map(|(label, dice)| pool(&label, &dice)).collect();
     tests.push(text("Lift / carry", format!("{} / {} kg", d.lift, d.carry)));
     tests.push(text("Walk / run", format!("{} / {} m", d.walk, d.run)));
     tests.push(text("Essence", character.essence(rules).to_string()));
@@ -207,7 +209,10 @@ pub(super) const COMBAT_EXTRAS: [(&str, Stat); 3] = [
 ];
 
 /// The tests of attributes alone the character makes outside of combat, with their thresholds.
-pub(super) fn attribute_tests(rules: &Rules, character: &Character) -> Vec<(String, Test)> {
+pub(super) fn attribute_tests<'a>(
+    rules: &'a Rules,
+    character: &'a Character,
+) -> Vec<(String, DicePool<'a>)> {
     let mut tests = vec![
         ("Composure".to_owned(), Test::Composure),
         ("Judge Intentions".to_owned(), Test::JudgeIntentions),
@@ -224,6 +229,41 @@ pub(super) fn attribute_tests(rules: &Rules, character: &Character) -> Vec<(Stri
         let threshold = t.threshold.map(|n| format!(" ({n})"));
         let label = format!("Mentor{}", threshold.unwrap_or_default());
         tests.push((label, Test::Mentor));
+    }
+    let tests = tests.into_iter();
+    let tests = tests.map(|(label, test)| (label, character.test_pool(rules, test)));
+    tests.chain(addiction_tests(rules, character)).collect()
+}
+
+/// The Addiction Tests for what the character has that is addictive and the Withdrawal Tests of
+/// an addict.
+fn addiction_tests<'a>(rules: &'a Rules, character: &'a Character) -> Vec<(String, DicePool<'a>)> {
+    let habits = character.habits(rules);
+    let mut tests: Vec<(String, DicePool)> = Vec::new();
+    for habit in &habits {
+        for (kind, pool) in character.addiction_pools(rules, habit) {
+            // Whatever it is of, the dice are the same but for a technomancer's hot sim.
+            let own = pool
+                .base
+                .iter()
+                .any(|(part, _)| *part == BasePart::Attribute(Attribute::Resonance));
+            let of = own.then(|| format!(" to {}", habit_name(rules, habit.of)));
+            let of = of.unwrap_or_default();
+            let label = format!("Addiction{of}, {}", dependency_name(kind));
+            if tests.iter().all(|(other, _)| *other != label) {
+                tests.push((label, pool));
+            }
+        }
+    }
+    for habit in habits.iter().filter(|habit| habit.pick.is_some()) {
+        let name = habit_name(rules, habit.of);
+        let threshold = habit.threshold.map(|n| format!(" ({n})"));
+        let threshold = threshold.unwrap_or_default();
+        let pools = character.withdrawal_pools(rules, habit).into_iter();
+        tests.extend(pools.map(|(kind, pool)| {
+            let kind = dependency_name(kind);
+            (format!("Withdrawal: {name}, {kind}{threshold}"), pool)
+        }));
     }
     tests
 }

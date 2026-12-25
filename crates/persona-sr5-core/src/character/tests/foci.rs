@@ -420,3 +420,20 @@ fn masteries_need_powers_that_are_no_foci() {
     )];
     assert!(!meets(&c, "quality/high-pain-tolerance"));
 }
+
+#[test]
+fn more_active_force_than_magic_can_become_an_addiction() {
+    let rules = rules();
+    let foci = |force: u8| {
+        let c = awakened("magic-type/magician", &focus("focus/power", force, ""));
+        let habits = c.habits(&rules);
+        habits
+            .first()
+            .map(|h| (h.of.to_owned(), h.rating, h.weeks()))
+    };
+    assert_eq!(foci(4), None);
+    assert_eq!(foci(5), Some(("addiction/foci".into(), Some(5), Some(6))));
+    // Without a focus in use there is no Rating.
+    let none = awakened("magic-type/magician", "").habit(&rules, "addiction/foci");
+    assert_eq!((none.rating, none.weeks()), (None, None));
+}

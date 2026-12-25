@@ -1,0 +1,23 @@
+["addiction/alcohol"]
+name = "Alkohol"
+source = { book = "book/sr5-de", page = 416 }
+
+["addiction/hot-sim"]
+name = "Heißes Sim"
+source = { book = "book/sr5-de", page = 416 }
+
+["addiction/simsense"]
+name = "Legales SimSinn"
+source = { book = "book/sr5-de", page = 416 }
+
+["addiction/soykaf"]
+name = "Soykaf"
+source = { book = "book/sr5-de", page = 416 }
+
+["addiction/foci"]
+name = "Foki"
+source = { book = "book/sr5-de", page = 416 }
+
+["addiction/essence-drain"]
+name = "Essenzentzug"
+source = { book = "book/sr5-de", page = 416 }

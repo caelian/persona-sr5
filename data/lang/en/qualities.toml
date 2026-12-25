@@ -167,6 +167,12 @@ source = { book = "book/sr5", page = 77 }
 ["quality/addiction"]
 name = "Addiction"
 source = { book = "book/sr5", page = 77 }
+notes = [
+    "Craving: mild once a month, moderate every two weeks, severe every week, burnout every day; without a fix a Withdrawal Test, and withdrawal if it fails",
+    "A fix: 1 dose or hour when mild or moderate, 2 when severe, at least 3 at burnout",
+    "A failed Addiction Test raises the severity by a step; at burnout it lowers Body or Willpower, the higher one, and its maximum by 1 for good",
+    "To buy it off: stay clean for as many weeks as the Addiction Rating, then pass an Addiction Test",
+]
 
 ["quality/addiction".choices]
 severity = "Severity"

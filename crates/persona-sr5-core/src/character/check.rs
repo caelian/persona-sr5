@@ -424,6 +424,18 @@ impl Character {
                 }
                 _ => {}
             }
+            if chooses_dependency(&quality.effects) {
+                if pick.depends(rules).is_none() {
+                    errors.push(format!(
+                        "{name}: needs a `dependency`, as `detail` names nothing with a known one"
+                    ));
+                }
+                if pick.dependency.is_some() && pick.dependency != pick.depends(rules) {
+                    errors.push(format!("{name}: `detail` has another `dependency`"));
+                }
+            } else if pick.dependency.is_some() {
+                errors.push(format!("{name}: takes no dependency"));
+            }
             match (&quality.drake, &pick.drake_type) {
                 (Some(_), None) => errors.push(format!("{name}: needs a drake type")),
                 (None, Some(_)) => errors.push(format!("{name}: takes no drake type")),

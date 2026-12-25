@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf, absolute};
 use std::sync::Arc;
 
 use persona_sr5_core::character::{
-    Character, DicePool, GUNNERY, GearPick, NATURAL, Scope, SkillKey, ToxinValues,
+    Character, DicePool, GUNNERY, GearPick, Habit, NATURAL, Scope, SkillKey, ToxinValues,
 };
 use persona_sr5_core::edit::{attribute_range, attribute_start, losses, new_character};
 use persona_sr5_core::files::replace_file;
@@ -12,7 +12,9 @@ use persona_sr5_core::names::{
     display_name, gear_label, lifestyle_label, rule_changes, skill_label, specialization_name,
 };
 use persona_sr5_core::profiles::Profiles;
-use persona_sr5_core::rules::{Attribute, Duration, LifestyleCategory, RUN_FASTER, Rules, Speed};
+use persona_sr5_core::rules::{
+    Attribute, Dependency, Duration, LifestyleCategory, RUN_FASTER, Rules, Speed,
+};
 use persona_sr5_core::wording::changes_in_words;
 use serde_json::{Map, Value, json};
 
@@ -475,7 +477,6 @@ fn drug(rules: &Rules, c: &Character, pick: &GearPick) -> Option<Value> {
             Duration::Days(days) => format!("{days} days"),
         },
         "stun-damage-afterwards": drug.crash,
-        "addiction": gear.addiction,
         "effects": effects.collect::<Vec<_>>(),
         "raises-no-reaction-beside": c.drug_outdone_by(rules, pick).map(|p| &p.id),
         "overdose-by-another-dose": c.second_dose(rules, pick).map(|n| format!("{n}S")),
@@ -484,6 +485,26 @@ fn drug(rules: &Rules, c: &Character, pick: &GearPick) -> Option<Value> {
             json!({ "while-on": others, "damage": format!("{damage}S") })
         }),
     }))
+}
+
+/// An addiction or what may become one, with the dice of its tests.
+fn habit(rules: &Rules, c: &Character, habit: &Habit) -> Value {
+    let dice = |pools: Vec<(Dependency, DicePool)>| {
+        let pools = pools.into_iter();
+        let pools = pools.map(|(kind, pool)| json!({ "kind": kind, "dice": pool.total() }));
+        pools.collect::<Vec<_>>()
+    };
+    json!({
+        "to": habit.of,
+        // Absent without the quality: only a risk.
+        "addicted": habit.pick.map(|pick| &pick.parts),
+        "kind": habit.kind,
+        "rating": habit.rating,
+        "threshold": habit.threshold,
+        "test-after-weeks-in-a-row": habit.weeks(),
+        "addiction-tests": dice(c.addiction_pools(rules, habit)),
+        "withdrawal-tests": habit.pick.map(|_| dice(c.withdrawal_pools(rules, habit))),
+    })
 }
 
 fn values(rules: &Rules, c: &Character) -> Value {
@@ -656,6 +677,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
             "by-itself": autopilot(rules, c, pick),
         })
     });
+    let habits = c.habits(rules);
     let console = c.console(rules).map(|console| {
         let sharing = console.autosoft_slots(rules);
         let slaves = c.slaves(rules);
@@ -704,6 +726,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
         "weapons": weapons.collect::<Vec<_>>(),
         "toxins": toxins.collect::<Vec<_>>(),
         "drugs": drugs.collect::<Vec<_>>(),
+        "addictions": habits.iter().map(|h| habit(rules, c, h)).collect::<Vec<_>>(),
         "vehicles": vehicles.collect::<Vec<_>>(),
         "rigger-console": console,
         "cyberlimbs": limbs.collect::<Vec<_>>(),

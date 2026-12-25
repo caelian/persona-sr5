@@ -35,7 +35,8 @@
 # Power as damage; `vectors`: how it gets into a body; `doses`: holds one of a substance with any of these
 # vectors, `dose-avail`: whose availability adds to its own. `weapon-mount`: the kind of mount a modification is; `size`: how large a weapon for one is.
 # `drug`: `duration`: `hours` less Body, `tens-of-minutes` = 10 x 1D6 minutes; `effects` last that long, `afterwards`
-# as long again; `crash`: unresisted Stun damage in between. `addiction`: how hard it is to give up.
+# as long again; `crash`: unresisted Stun damage in between. `addiction`: how hard it is to give up,
+# without `kind` where the books print none.
 
 [[gear]]
 id = "device/meta-link"
@@ -2462,6 +2463,7 @@ essence = { per-rating = 10 }
 ratings = [1, 6]
 skillsofts = "wires"
 wifi-features = ["wifi/skillwires"]
+addiction = { rating = 5, threshold = 2 }
 conflicts = ["bio/reflex-recorder"]
 cost = { per-rating = 20000 }
 avail = { per-rating = 3 }

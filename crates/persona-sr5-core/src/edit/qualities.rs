@@ -1,7 +1,12 @@
 use super::*;
 
 /// Whether the pick can't be listed beside the others; `i` is its own place.
-pub fn clashes(c: &Character, i: Option<usize>, pick: &QualityPick, repeatable: bool) -> bool {
+pub fn clashes(
+    c: &Character,
+    i: Option<usize>,
+    pick: &QualityPick,
+    repeatable: Repeatable,
+) -> bool {
     let mut others = c.qualities.iter().enumerate();
     others.any(|(j, other)| Some(j) != i && other.clashes(pick, repeatable))
 }
@@ -10,7 +15,7 @@ pub fn clashes(c: &Character, i: Option<usize>, pick: &QualityPick, repeatable: 
 pub fn edit_at(
     c: &mut Character,
     i: usize,
-    repeatable: bool,
+    repeatable: Repeatable,
     change: impl FnOnce(&mut QualityPick),
 ) {
     let Some(mut pick) = c.qualities.get(i).cloned() else {
@@ -44,7 +49,7 @@ pub fn remove(rules: &Rules, c: &mut Character, i: usize) {
 }
 
 /// Adds the pick, with the gear that comes with it.
-pub fn add(rules: &Rules, c: &mut Character, pick: QualityPick, repeatable: bool) {
+pub fn add(rules: &Rules, c: &mut Character, pick: QualityPick, repeatable: Repeatable) {
     if !clashes(c, None, &pick, repeatable) {
         c.gear.extend(gear_with(rules, &pick).iter().cloned());
         c.qualities.push(pick);

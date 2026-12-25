@@ -38,7 +38,7 @@ pub(super) const POINT_BUY: &str = "build/point-buy.toml";
 pub(super) const CREATION: &str = "build/creation.toml";
 pub(super) const PRIORITY: &str = "build/priority.toml";
 
-const CATEGORIES: [&str; 25] = [
+const CATEGORIES: [&str; 26] = [
     "metatypes",
     "magic-types",
     "skill-groups",
@@ -59,6 +59,7 @@ const CATEGORIES: [&str; 25] = [
     "mentor-spirits",
     "gear-features",
     "gear",
+    "addictions",
     "lifestyles",
     "lifestyle-options",
     "entertainments",
@@ -140,6 +141,7 @@ impl Rules {
                 &mut errors,
             ),
             gear: list(&mut files, "gear.toml", "gear", &mut errors),
+            addictions: list(&mut files, "addictions.toml", "addiction", &mut errors),
             lifestyles: list(&mut files, "lifestyles.toml", "lifestyle", &mut errors),
             lifestyle_options: list(
                 &mut files,
@@ -340,6 +342,10 @@ impl Rules {
             let suggestions = g.suggestions.iter().map(String::as_str).collect();
             (("gear", &*g.id), suggestions)
         });
+        let addictions = self
+            .addictions
+            .iter()
+            .map(|a| (("addictions", &*a.id), none()));
         let lifestyles = self
             .lifestyles
             .iter()
@@ -377,6 +383,7 @@ impl Rules {
             .chain(mentor_spirits)
             .chain(gear_features)
             .chain(gear)
+            .chain(addictions)
             .chain(lifestyles)
             .chain(lifestyle_options)
             .chain(entertainments)
@@ -1357,6 +1364,7 @@ has_id!(
     MentorSpirit,
     GearFeature,
     Gear,
+    Addictive,
     Lifestyle,
     LifestyleOption,
     Entertainment,

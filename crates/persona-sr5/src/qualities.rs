@@ -1,3 +1,4 @@
+use super::drugs::habit_text;
 use super::*;
 
 use persona_sr5_core::edit::qualities::*;
@@ -208,7 +209,10 @@ fn row(
             });
             let labelled: Vec<_> = labelled.collect();
             let detail = detail_control(rules, quality, pick, i, cx);
-            labelled.into_iter().chain(detail).collect()
+            let habit = character.addiction(rules, pick);
+            let about = habit.as_ref().and_then(habit_text);
+            let about = about.map(|text| muted(text, cx).w_full().text_xs().into_any_element());
+            labelled.into_iter().chain(detail).chain(about).collect()
         }
     };
     let name = display_name(rules, "qualities", &pick.id);
@@ -240,7 +244,7 @@ fn put(
     this: &mut Persona,
     cx: &mut Context<Persona>,
     i: Option<usize>,
-    repeatable: bool,
+    repeatable: Repeatable,
     pick: QualityPick,
 ) {
     match i {
@@ -253,7 +257,7 @@ fn put(
 }
 
 /// `put` from a menu, which asks first when a listed pick's change drops anything else.
-fn put_action(i: Option<usize>, repeatable: bool, pick: QualityPick) -> MenuAction {
+fn put_action(i: Option<usize>, repeatable: Repeatable, pick: QualityPick) -> MenuAction {
     match i {
         Some(i) => rules_action(move |_, c| edit_at(c, i, repeatable, |p| *p = pick.clone())),
         None => Rc::new(move |this, _, cx| put(this, cx, None, repeatable, pick.clone())),
@@ -318,6 +322,23 @@ fn choices(
         let control = menu(format!("{id}-{part}"), chosen, options.collect(), cx);
         choices.push((name(part), control));
     }
+    if chooses_dependency(&quality.effects) {
+        let habits = habit_menu(rules, character, quality, pick, i, &id, cx);
+        choices.push((detail_title(rules, quality), habits));
+        if has_open_kind(rules, pick) {
+            let kinds = Dependency::ALL.map(|kind| {
+                let pick = QualityPick {
+                    dependency: Some(kind),
+                    ..pick.clone()
+                };
+                (format!("{kind:?}"), put_action(i, repeatable, pick))
+            });
+            let current = pick.dependency.map(|kind| format!("{kind:?}"));
+            let current = current.unwrap_or("Choose…".into());
+            let control = menu(format!("{id}-dependency"), current, kinds.into(), cx);
+            choices.push(("Dependency".into(), control));
+        }
+    }
     if !chooses_limit(&quality.effects)
         && let Some(title) = choice_title(quality)
         && let Some(picks) = typed_picks(rules, character, quality, pick)
@@ -331,6 +352,84 @@ fn choices(
         choices.push((title.into(), control));
     }
     choices
+}
+
+/// Whether what the addiction is to leaves its kind to the player.
+fn has_open_kind(rules: &Rules, pick: &QualityPick) -> bool {
+    let chosen = QualityPick {
+        dependency: None,
+        ..pick.clone()
+    };
+    chosen.depends(rules).is_none()
+}
+
+/// The addictive things to choose from, or something else to type.
+fn habit_menu(
+    rules: &Rules,
+    character: &Character,
+    quality: &Quality,
+    pick: &QualityPick,
+    i: Option<usize>,
+    id: &str,
+    cx: &mut Context<Persona>,
+) -> AnyElement {
+    let repeatable = quality.repeatable;
+    let item = |category: &str, of: &str| {
+        let mut other = QualityPick {
+            detail: Some(of.to_owned()),
+            ..pick.clone()
+        };
+        if !has_open_kind(rules, &other) {
+            other.dependency = None;
+        }
+        let open =
+            allowed(rules, character, category, of) && !clashes(character, i, &other, repeatable);
+        open.then(|| (habit_name(rules, of), put_action(i, repeatable, other)))
+    };
+    let gear = |wanted: fn(GearCategory) -> bool| {
+        let gear = rules.gear.iter();
+        let gear = gear.filter(move |g| g.addiction.is_some() && wanted(g.category));
+        gear.filter_map(|g| item("gear", &g.id))
+    };
+    let nodes = |mut items: Vec<(String, MenuAction)>| -> Vec<Node> {
+        items.sort_by(|(a, _), (b, _)| a.cmp(b));
+        items.into_iter().map(|(l, a)| Node::Item(l, a)).collect()
+    };
+    let group = |title: &str, items: Vec<_>| {
+        (!items.is_empty()).then(|| Node::Group(title.to_owned(), nodes(items)))
+    };
+    let drugs = gear(|c| c == GearCategory::Drugs).collect();
+    let btls = gear(|c| c == GearCategory::Btls).collect();
+    let others = gear(|c| !matches!(c, GearCategory::Drugs | GearCategory::Btls));
+    let more = rules.addictions.iter();
+    let more = more.filter_map(|a| item("addictions", &a.id));
+    // The draft has a text field for it.
+    let typed = match i {
+        Some(i) => {
+            let title = detail_title(rules, quality);
+            Node::Item(
+                "Something else…".into(),
+                ask_action(title, move |_, c, text| {
+                    edit_at(c, i, repeatable, |p| p.detail = Some(text))
+                }),
+            )
+        }
+        None => {
+            let pick = QualityPick {
+                detail: None,
+                ..pick.clone()
+            };
+            Node::Item("Something else".into(), put_action(i, repeatable, pick))
+        }
+    };
+    let nodes = group("Drugs", drugs)
+        .into_iter()
+        .chain(group("BTLs", btls))
+        .chain(nodes(others.chain(more).collect()))
+        .chain([typed]);
+    let current = pick.detail.as_deref();
+    let current = current.map_or("Choose…".into(), |of| habit_name(rules, of));
+    node_menu(format!("{id}-habit"), current, nodes.collect(), cx)
 }
 
 /// What the quality's typed choice is of.
@@ -371,8 +470,11 @@ fn detail_control(
     i: usize,
     cx: &mut Context<Persona>,
 ) -> Option<AnyElement> {
-    // The detail of a chosen skill is the exotic skill's name.
-    if chooses_skill(&quality.effects) || !quality.detail && pick.detail.is_none() {
+    // The detail of a chosen skill is the exotic skill's name, that of an addiction a choice.
+    if chooses_skill(&quality.effects)
+        || chooses_dependency(&quality.effects)
+        || !quality.detail && pick.detail.is_none()
+    {
         return None;
     }
     let repeatable = quality.repeatable;
@@ -527,7 +629,7 @@ fn typed_picks(
 
 /// Told apart by the detail alone, so adding one asks for it.
 fn asks_detail(quality: &Quality) -> bool {
-    quality.repeatable && quality.karma_parts.is_empty()
+    quality.repeatable == Repeatable::PerDetail
 }
 
 /// A valid new pick: rating 1 and the cheapest options, or the first others not taken.
@@ -650,10 +752,17 @@ fn finished(
         return Err(not_chosen(title));
     }
     let mut pick = pick.clone();
-    if quality.detail && !text.trim().is_empty() {
+    if quality.detail && pick.detail.is_none() && !text.trim().is_empty() {
         pick.detail = Some(text.trim().into());
-    } else if asks_detail(quality) {
+    }
+    if chooses_dependency(&quality.effects) && pick.detail.is_none() {
+        return Err("Choose what the addiction is to".into());
+    }
+    if asks_detail(quality) && pick.detail.is_none() {
         return Err(not_typed(&detail_title(rules, quality)));
+    }
+    if chooses_dependency(&quality.effects) && pick.depends(rules).is_none() {
+        return Err(not_chosen("Dependency"));
     }
     if clashes(character, None, &pick, quality.repeatable) {
         return Err("Already listed".into());
@@ -677,13 +786,18 @@ fn quality_details(
     for (label, control) in choices(rules, character, quality, draft, None, cx) {
         body = body.child(line(label, control, false, cx));
     }
-    if quality.detail {
+    if quality.detail && draft.detail.is_none() {
         let mut title = detail_title(rules, quality);
-        if !asks_detail(quality) {
+        if chooses_dependency(&quality.effects) {
+            title = "Or something else".into();
+        } else if !asks_detail(quality) {
             title += " (optional)";
         }
         body = body.child(text_line(title, text, cx));
     }
+    let habit = character.addiction(rules, draft);
+    let about = habit.as_ref().and_then(habit_text);
+    body = body.children(about.map(|text| muted(text, cx).py_1()));
     body = body.children(notes_or_flag(
         rules,
         "qualities",
@@ -788,7 +902,10 @@ mod tests {
                 let offered: Vec<_> = offered(&rules, &c, kind).collect();
                 assert!(!offered.is_empty());
                 for Offered { quality, picks, .. } in offered {
-                    for pick in picks {
+                    for mut pick in picks {
+                        // The text says nothing about the kind of an addiction.
+                        pick.dependency = chooses_dependency(&quality.effects)
+                            .then_some(Dependency::Psychological);
                         let pick = finished(&rules, &c, quality, &pick, "x").unwrap();
                         let mut c = c.clone();
                         add(&rules, &mut c, pick, quality.repeatable);
@@ -849,7 +966,7 @@ mod tests {
         assert!(has(&c, "quality/spirit-bane", "spirit/air"));
         let affinity = offer(&rules, &c, "quality/spirit-affinity").unwrap();
         assert_eq!(affinity.spirit.as_deref(), Some("spirit/air"));
-        add(&rules, &mut c, affinity, false);
+        add(&rules, &mut c, affinity, Repeatable::Never);
         assert!(!has(&c, "quality/spirit-bane", "spirit/air"));
         // Another choice replaces the exotic skill with its detail.
         let exotic = offer(&rules, &c, "quality/loss-of-confidence").unwrap();
@@ -882,21 +999,47 @@ mod tests {
         // A rated quality is offered once.
         let guard = offer(&rules, &c, "quality/magic-resistance").unwrap();
         assert_eq!(guard.rating, Some(1));
-        add(&rules, &mut c, guard, false);
+        add(&rules, &mut c, guard, Repeatable::Never);
         assert_eq!(offer(&rules, &c, "quality/magic-resistance"), None);
         let before = c.check(&rules);
         // Home Ground is offered until each category is taken, never one twice.
         let ground = |c: &Character| offer(&rules, c, "quality/home-ground");
         while let Some(pick) = ground(&c) {
-            add(&rules, &mut c, pick, true);
+            add(&rules, &mut c, pick, Repeatable::PerPart);
         }
         assert_eq!(c.qualities.len(), 1 + 6);
         let taken = c.qualities[1].parts.clone();
-        edit_at(&mut c, 2, true, |p| p.parts = taken.clone());
+        edit_at(&mut c, 2, Repeatable::PerPart, |p| p.parts = taken.clone());
         assert_ne!(c.qualities[2].parts, taken);
         assert_eq!(c.check(&rules), before);
         remove(&rules, &mut c, 1);
         assert_eq!(ground(&c).map(|p| p.parts), Some(taken));
+    }
+
+    #[test]
+    fn an_addiction_needs_something_and_its_kind() {
+        let (rules, c) = rules_and_human();
+        let mut qualities = rules.qualities.iter();
+        let quality = qualities.find(|q| q.id == "quality/addiction").unwrap();
+        let draft = offer(&rules, &c, &quality.id).unwrap();
+        let finish = |pick: &QualityPick, text| finished(&rules, &c, quality, pick, text);
+        assert_eq!(
+            finish(&draft, "").unwrap_err(),
+            "Choose what the addiction is to"
+        );
+        let typed = finish(&draft, "Gambling").unwrap_err();
+        assert_eq!(typed, "Choose the dependency");
+        let jazz = QualityPick {
+            detail: Some("drug/jazz".into()),
+            ..draft
+        };
+        // What was typed before choosing counts no more.
+        let pick = finish(&jazz, "Gambling").unwrap();
+        assert_eq!(pick.detail.as_deref(), Some("drug/jazz"));
+        assert_eq!(
+            super::breakdown::source_label(&rules, Source::Quality(&pick)),
+            "Addiction (Jazz)"
+        );
     }
 
     #[test]
@@ -918,7 +1061,7 @@ mod tests {
         assert_eq!(missing(finish(&c, focus, " ")), "Enter the element");
         let fire = finish(&c, focus, " Fire ").unwrap();
         assert_eq!(fire.detail.as_deref(), Some("Fire"));
-        add(&rules, &mut c, fire, true);
+        add(&rules, &mut c, fire, Repeatable::PerDetail);
         assert_eq!(missing(finish(&c, focus, "Fire")), "Already listed");
         assert!(finish(&c, focus, "Water").is_ok());
         // Optional, and not kept for a quality that names nothing.

@@ -1,6 +1,7 @@
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use super::Effect;
+use super::{Attribute, AttributeKind, Effect, Test};
 
 /// How a substance gets into the body, Core p.408, GRW p.410.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -92,20 +93,67 @@ impl Duration {
     }
 }
 
-/// How hard a substance or a chip is to give up, Core p.414-415, GRW p.416-417.
+/// How hard a thing is to give up, Core p.414-415, GRW p.416-417.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Addiction {
-    pub kind: Dependency,
-    pub rating: u8,
+    /// Absent where the books name none: the player's choice.
+    pub kind: Option<Dependency>,
+    /// Absent where it is no fixed number.
+    pub rating: Option<u8>,
     pub threshold: u8,
 }
 
+/// Something addictive that is no item.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Addictive {
+    pub id: String,
+    pub addiction: Addiction,
+    /// The foci in use, their Force together is the Rating.
+    #[serde(default)]
+    pub foci: bool,
+    /// Technomancers add their Resonance to the Addiction Test.
+    #[serde(default)]
+    pub resonance: bool,
+}
+
 /// Decides what resists it: Logic or Body with Willpower, or each in a test of its own.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "kebab-case")]
 pub enum Dependency {
     Psychological,
     Physiological,
     Both,
+}
+
+impl Dependency {
+    pub const ALL: [Dependency; 3] = [
+        Dependency::Psychological,
+        Dependency::Physiological,
+        Dependency::Both,
+    ];
+
+    /// The tests it takes, each with the kind it is for.
+    pub fn tests(self) -> &'static [(Dependency, Test)] {
+        let both = &[
+            (Dependency::Psychological, Test::PsychologicalAddiction),
+            (Dependency::Physiological, Test::PhysiologicalAddiction),
+        ];
+        match self {
+            Dependency::Psychological => &both[..1],
+            Dependency::Physiological => &both[1..],
+            Dependency::Both => both,
+        }
+    }
+
+    /// Whether withdrawal makes tests with the attribute harder.
+    pub fn affects(self, attribute: Attribute) -> bool {
+        let is = |kind: AttributeKind| kind.attributes().contains(&attribute);
+        match self {
+            Dependency::Psychological => is(AttributeKind::Mental),
+            Dependency::Physiological => is(AttributeKind::Physical),
+            Dependency::Both => is(AttributeKind::Mental) || is(AttributeKind::Physical),
+        }
+    }
 }

@@ -82,6 +82,12 @@ impl Character {
         foci
     }
 
+    /// Whether so much Force is in use that it can become an addiction.
+    pub fn risks_focus_addiction(&self, rules: &Rules) -> bool {
+        let foci = self.foci(rules);
+        foci.magic > 0 && foci.active_force > foci.safe_force
+    }
+
     /// Core p.98, p.318, GRW p.98, p.317.
     pub(super) fn foci_report(&self, rules: &Rules, report: &mut CreationReport) {
         let foci = self.foci(rules);

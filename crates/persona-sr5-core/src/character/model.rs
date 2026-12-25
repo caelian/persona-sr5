@@ -753,19 +753,25 @@ pub struct QualityPick {
         skip_serializing_if = "BTreeMap::is_empty"
     )]
     pub drake_powers: BTreeMap<String, u8>,
-    /// Free text for picks the data does not type yet, e.g. an allergen.
+    /// Free text for picks the data does not type yet, e.g. an allergen; for an addiction
+    /// the id of the drug, BTL or other addictive item, or of an entry in `addictions`, or
+    /// free text for anything else.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
+    /// The kind of an addiction, where what `detail` names has none of its own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dependency: Option<Dependency>,
 }
 
 impl QualityPick {
-    /// Whether both can't be listed together: a `repeatable` quality needs other
-    /// karma parts each time or, without parts, another detail.
-    pub fn clashes(&self, other: &QualityPick, repeatable: bool) -> bool {
+    /// Whether both can't be listed together.
+    pub fn clashes(&self, other: &QualityPick, repeatable: Repeatable) -> bool {
         self.id == other.id
-            && (!repeatable
-                || self.parts == other.parts
-                    && (!self.parts.is_empty() || self.detail == other.detail))
+            && match repeatable {
+                Repeatable::Never => true,
+                Repeatable::PerPart => self.parts == other.parts,
+                Repeatable::PerDetail => self.detail == other.detail,
+            }
     }
 }
 

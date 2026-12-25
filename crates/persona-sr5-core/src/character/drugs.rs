@@ -95,7 +95,7 @@ impl Character {
 
 fn addiction_rating(rules: &Rules, pick: &GearPick) -> u32 {
     let addiction = pick.gear(rules).and_then(|g| g.addiction);
-    addiction.map_or(0, |a| a.rating.into())
+    addiction.and_then(|a| a.rating).unwrap_or(0).into()
 }
 
 fn raises_reaction(effect: &Effect) -> bool {

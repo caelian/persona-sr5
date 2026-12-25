@@ -283,7 +283,18 @@ pub(super) fn source_label(rules: &Rules, source: Source) -> String {
     };
     match source {
         Source::Granted { category, id, .. } => display_name(rules, category, id),
-        Source::Quality(pick) => rated(display_name(rules, "qualities", &pick.id), pick.rating),
+        Source::Quality(pick) => {
+            let label = rated(display_name(rules, "qualities", &pick.id), pick.rating);
+            // One can have several addictions.
+            match pick
+                .detail
+                .as_deref()
+                .filter(|_| pick.depends(rules).is_some())
+            {
+                Some(of) => with_choice(label, &habit_name(rules, of)),
+                None => label,
+            }
+        }
         Source::Mentor(pick) => {
             let mentor = pick.mentor.as_deref().unwrap_or_default();
             display_name(rules, "mentor-spirits", mentor)

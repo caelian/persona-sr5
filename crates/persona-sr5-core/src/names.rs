@@ -28,6 +28,13 @@ pub fn notes<'a>(rules: &'a Rules, category: &str, id: &str) -> &'a [String] {
         .map_or(&[], |t| t.notes.as_slice())
 }
 
+/// What a habit is of: the name of the item or addiction, or the text itself.
+pub fn habit_name(rules: &Rules, of: &str) -> String {
+    let mut categories = ["gear", "addictions"].into_iter();
+    let category = categories.find(|category| rules.text("en", category, of).is_some());
+    category.map_or(of.to_owned(), |category| display_name(rules, category, of))
+}
+
 pub fn counted(count: u16, noun: &str) -> String {
     format!("{count} {noun}{}", if count == 1 { "" } else { "s" })
 }

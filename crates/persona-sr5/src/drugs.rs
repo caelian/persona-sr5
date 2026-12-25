@@ -2,8 +2,8 @@ use super::gear::bonus_texts;
 use super::weapons::{speed_text, vectors_text};
 use super::*;
 
-use persona_sr5_core::character::DrugPhase;
-use persona_sr5_core::rules::{Dependency, Drug, Duration, Gear};
+use persona_sr5_core::character::{DrugPhase, Habit};
+use persona_sr5_core::rules::{Dependency, Drug, Duration};
 
 /// The states to choose from, `None` = not taken.
 pub(super) fn phases(drug: &Drug) -> Vec<(String, Option<DrugPhase>)> {
@@ -28,7 +28,7 @@ pub(super) fn drug_lines(rules: &Rules, character: &Character, pick: &GearPick) 
     let Some(gear) = pick.gear(rules) else {
         return Vec::new();
     };
-    let addiction = addiction_text(gear);
+    let addiction = habit_text(&character.habit(rules, &pick.id));
     let Some(drug) = &gear.drug else {
         return addiction.into_iter().collect();
     };
@@ -109,15 +109,26 @@ fn duration_text(duration: Duration, body: u8) -> String {
     }
 }
 
-fn addiction_text(gear: &Gear) -> Option<String> {
-    let addiction = gear.addiction?;
-    let kind = match addiction.kind {
+/// "Addiction 8, threshold 3, psychological, test after 3 weeks of use in a row", as far as the
+/// books say it.
+pub(super) fn habit_text(habit: &Habit) -> Option<String> {
+    let weeks = habit.weeks().and_then(|n| u16::try_from(n).ok());
+    let threshold = habit.threshold?;
+    let texts = [
+        habit.rating.map(|n| format!("Addiction {n}")),
+        Some(format!("threshold {threshold}")),
+        habit.kind.map(|kind| dependency_name(kind).to_owned()),
+        weeks.map(|n| format!("test after {} of use in a row", counted(n, "week"))),
+    ];
+    Some(texts.into_iter().flatten().collect::<Vec<_>>().join(", "))
+}
+
+pub(super) fn dependency_name(kind: Dependency) -> &'static str {
+    match kind {
         Dependency::Psychological => "psychological",
         Dependency::Physiological => "physiological",
         Dependency::Both => "psychological and physiological",
-    };
-    let (rating, threshold) = (addiction.rating, addiction.threshold);
-    Some(format!("Addiction {rating}, threshold {threshold}, {kind}"))
+    }
 }
 
 #[cfg(test)]
@@ -136,7 +147,7 @@ mod tests {
         let cram = drug("drug/cram", None);
         let lines = [
             "Ingestion, inhalation · After 10 minutes · Lasts 9 hours · \
-                Addiction 4, threshold 3, psychological",
+                Addiction 4, threshold 3, psychological, test after 7 weeks of use in a row",
             "In effect: +1 Reaction · +1D6 Initiative dice",
             "Afterwards: 6 Stun damage, unresisted",
         ];
@@ -157,7 +168,8 @@ mod tests {
         assert_eq!(taken_title(&rules, &syringe), Some("In effect"));
         assert!(drug_notes(&rules, &human, &syringe)[0].starts_with("Bliss: Inhalation"));
         let chip = drug("btl/moodchip", None);
-        let addiction = "Addiction 6, threshold 2, psychological";
+        let addiction = "Addiction 6, threshold 2, psychological, \
+            test after 5 weeks of use in a row";
         assert_eq!(drug_lines(&rules, &human, &chip), [addiction]);
     }
 }

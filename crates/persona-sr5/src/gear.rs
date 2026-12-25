@@ -1,6 +1,6 @@
 use super::*;
 
-use super::drugs::{drug_lines, phase_title, phases};
+use super::drugs::{drug_lines, habit_text, phase_title, phases};
 use super::magic::{all_power_choices, lowest_power, names_menu, power_names};
 use persona_sr5_core::character::WeaponModification;
 use persona_sr5_core::edit::gear::*;
@@ -353,14 +353,17 @@ fn foci_gauge(rules: &Rules, character: &Character, cx: &App) -> Option<Div> {
 fn foci_note(rules: &Rules, character: &Character) -> String {
     let foci = character.foci(rules);
     let (force, safe) = (foci.active_force, foci.safe_force);
-    if foci.magic == 0 || force <= safe {
+    if !character.risks_focus_addiction(rules) {
         return String::new();
     }
     let magic = match safe - foci.magic {
         0 => format!("Magic {safe}"),
         more => format!("Magic {} + {more}", foci.magic),
     };
-    format!("Force {force} in use, above {magic}: risk of focus addiction")
+    let habit = rules.addictions.iter().find(|a| a.foci);
+    let habit = habit.and_then(|a| habit_text(&character.habit(rules, &a.id)));
+    let habit = habit.map_or(String::new(), |text| format!(" ({text})"));
+    format!("Force {force} in use, above {magic}: risk of focus addiction{habit}")
 }
 
 /// "Concealability -1 for up to 3 hidden items"

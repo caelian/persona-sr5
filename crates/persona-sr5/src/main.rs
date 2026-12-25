@@ -43,12 +43,12 @@ use persona_sr5_core::files::replace_file;
 use persona_sr5_core::names::*;
 use persona_sr5_core::profiles::*;
 use persona_sr5_core::rules::{
-    ANY_SPIRIT, AdeptPower, Attribute, AttributeKind, CORE_BOOK, Drake, DrakeAttack, DrakePower,
-    Effect, Gear, GearCategory, GearChoice, Grade, KnowledgeSkill, Legality, Limit, MagicOption,
-    MagicType, MatrixAttribute, MatrixTest, MentorKind, MentorSpirit, PoolTarget, PowerChoice,
-    PriorityRow, Quality, QualityKind, RAW, Rules, Skill, SkillCategory, SkillRef, SkillSet,
-    SpellCategory, SpellVersion, Stat, Test, Tradition, chooses_group, chooses_limit,
-    chooses_matrix_action, chooses_skill, chooses_spirit, data_dir,
+    ANY_SPIRIT, AdeptPower, Attribute, AttributeKind, CORE_BOOK, Dependency, Drake, DrakeAttack,
+    DrakePower, Effect, Gear, GearCategory, GearChoice, Grade, KnowledgeSkill, Legality, Limit,
+    MagicOption, MagicType, MatrixAttribute, MatrixTest, MentorKind, MentorSpirit, PoolTarget,
+    PowerChoice, PriorityRow, Quality, QualityKind, RAW, Repeatable, Rules, Skill, SkillCategory,
+    SkillRef, SkillSet, SpellCategory, SpellVersion, Stat, Test, Tradition, chooses_dependency,
+    chooses_group, chooses_limit, chooses_matrix_action, chooses_skill, chooses_spirit, data_dir,
 };
 
 mod agents;

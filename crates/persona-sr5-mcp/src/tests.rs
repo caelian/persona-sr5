@@ -499,6 +499,25 @@ fn drugs_are_taken_and_overlap() {
 }
 
 #[test]
+fn addictions_come_with_their_tests() {
+    let server = started();
+    let addiction = |detail: &str| {
+        json!([{ "edit": "add-quality", "pick": {
+            "id": "quality/addiction", "parts": { "severity": "mild" }, "detail": detail } }])
+    };
+    edit(&server, addiction("drug/cram"), false).unwrap();
+    let twice = edit(&server, addiction("drug/cram"), false).unwrap_err();
+    assert!(twice.contains("listed already"), "{twice}");
+    let values = server.desk().read(None).unwrap()["values"].take();
+    let cram = &values["addictions"][0];
+    let shown = ["to", "kind", "rating", "test-after-weeks-in-a-row"].map(|key| cram[key].clone());
+    assert_eq!(json!(shown), json!(["drug/cram", "psychological", 4, 7]));
+    let dice = |tests: &str| cram[tests][0]["dice"].as_i64().unwrap();
+    let withdrawn = (dice("addiction-tests") - 2).max(0);
+    assert_eq!(dice("withdrawal-tests"), withdrawn);
+}
+
+#[test]
 fn vehicles_come_with_their_values() {
     let server = started();
     let mount = json!([

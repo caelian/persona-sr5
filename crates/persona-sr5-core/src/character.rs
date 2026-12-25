@@ -8,14 +8,16 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::rules::{
-    ANY_SPIRIT, AdeptPower, Amount, Attribute, AttributeKind, AttributeRef, Drake, DrakeAttack,
-    DrakePower, DrakeType, Effect, Grade, HARD_TARGETS, LevelRules, Limit, LimitRef, MagicOption,
-    MatrixAttribute, MentorKind, MentorPower, MentorSpirit, MentorTest, PoolTarget, PowerChoice,
-    Quality, QualityKind, RAW, RUN_FASTER, Requirement, Rules, Skill, SkillRef, SkillSet, Spell,
-    SpellCategory, SpellVersion, Stat, Test, Tradition, Way, chooses_group, chooses_limit,
-    chooses_matrix_action, chooses_skill, chooses_spirit,
+    ANY_SPIRIT, AdeptPower, Amount, Attribute, AttributeKind, AttributeRef, Dependency, Drake,
+    DrakeAttack, DrakePower, DrakeType, Effect, Grade, HARD_TARGETS, LevelRules, Limit, LimitRef,
+    MagicOption, MatrixAttribute, MentorKind, MentorPower, MentorSpirit, MentorTest, PoolTarget,
+    PowerChoice, Quality, QualityKind, RAW, RUN_FASTER, Repeatable, Requirement, Rules, Skill,
+    SkillRef, SkillSet, Spell, SpellCategory, SpellVersion, Stat, Test, Tradition, Way,
+    chooses_dependency, chooses_group, chooses_limit, chooses_matrix_action, chooses_skill,
+    chooses_spirit,
 };
 
+mod addiction;
 mod autosofts;
 mod check;
 mod convert;
@@ -38,6 +40,7 @@ mod toxins;
 mod vehicles;
 mod weapons;
 
+pub use addiction::Habit;
 pub use autosofts::{Autopilot, AutopilotTest};
 pub use creation::*;
 pub use essence::{ESSENCE_MAX, Essence};

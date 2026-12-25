@@ -368,39 +368,6 @@ fn karma_part_dice() {
 }
 
 #[test]
-fn addiction_effects() {
-    let mut rules = rules();
-    effects(&mut rules, "quality/allergy").clear();
-    let brick = |severity: &str| {
-        let pick = format!(
-            "\n[[quality]]\nid = \"quality/addiction\"\nparts = {{ severity = \"{severity}\" }}\n"
-        );
-        Character::from_toml(&format!("{BRICK}{pick}")).unwrap()
-    };
-    let social = |c: &Character| {
-        let etiquette = c
-            .dice_pool(&rules, "skill/etiquette", None)
-            .unwrap()
-            .modifier();
-        let tests = [Test::Composure, Test::JudgeIntentions, Test::Memory];
-        (etiquette, tests.map(|t| c.test_pool(&rules, t).modifier()))
-    };
-    let withdrawal = |c: &Character| situational_of(c, &rules);
-
-    assert_eq!(social(&brick("mild")), (0, [0, 0, 0]));
-    assert_eq!(
-        withdrawal(&brick("mild")),
-        vec![("condition/in-withdrawal".to_owned(), -2)]
-    );
-    assert_eq!(social(&brick("severe")), (-2, [-2, -2, 0]));
-    assert_eq!(social(&brick("burnout")), (-3, [-3, -3, 0]));
-    assert_eq!(
-        withdrawal(&brick("burnout")),
-        vec![("condition/in-withdrawal".to_owned(), -6)]
-    );
-}
-
-#[test]
 fn first_impression_and_combat_paralysis() {
     let mut rules = rules();
     effects(&mut rules, "quality/allergy").clear();

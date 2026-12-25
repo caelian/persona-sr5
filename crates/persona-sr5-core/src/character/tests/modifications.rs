@@ -130,7 +130,7 @@ fn a_dead_sin_comes_with_the_quality() {
     let mut c = owner("");
     let pick = quality("quality/dead-sin", "");
     let paid = c.nuyen_spent(&rules);
-    qualities::add(&rules, &mut c, pick.clone(), false);
+    qualities::add(&rules, &mut c, pick.clone(), Repeatable::Never);
     let [sin] = &c.gear[..] else { panic!() };
     assert_eq!((sin.rating, sin.with.len()), (Some(3), 4));
     assert!(sin.with.iter().all(|p| p.rating == Some(3)));

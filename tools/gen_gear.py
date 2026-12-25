@@ -964,7 +964,7 @@ for id, en, de, essence, avail, legality, cost, extra in [
     ("reaction-enhancers", "Reaction enhancers", "Reaktionsverbesserung", per(30), per(5), R, per(13000),
      [rated(3), 'wifi-with = "cyber/wired-reflexes"', effects(*augments(BY_RATING, "reaction"))]),
     ("skillwires", "Skillwires", "Talentleitungen", per(10), per(3), None, per(20000),
-     [RATED, 'skillsofts = "wires"', needs_wifi("skillwires")]),
+     [RATED, 'skillsofts = "wires"', needs_wifi("skillwires"), gen_toxins.addiction(None, 5, 2)]),
     ("smuggling-compartment", "Smuggling compartment", "Schmuggelbehälter", 20, 6, None, 7500,
      [needs_wifi("quick-access"), *modification("cyberlimb", 2)]),
     ("wired-reflexes", "Wired reflexes", "Reflexbooster", [200, 300, 500], [8, 12, 20], R, [39000, 149000, 217000],
@@ -1215,7 +1215,8 @@ HEAD = """# Gear (Core p.243-246, p.267, p.318-320, p.421-466 / GRW p.241-243, p
 # Power as damage; `vectors`: how it gets into a body; `doses`: holds one of a substance with any of these
 # vectors, `dose-avail`: whose availability adds to its own. `weapon-mount`: the kind of mount a modification is; `size`: how large a weapon for one is.
 # `drug`: `duration`: `hours` less Body, `tens-of-minutes` = 10 x 1D6 minutes; `effects` last that long, `afterwards`
-# as long again; `crash`: unresisted Stun damage in between. `addiction`: how hard it is to give up."""
+# as long again; `crash`: unresisted Stun damage in between. `addiction`: how hard it is to give up,
+# without `kind` where the books print none."""
 assert not UNUSED_CONCEALABILITY, UNUSED_CONCEALABILITY
 write("data/gear.toml", "\n\n".join([HEAD] + [x[3] for x in G]) + "\n")
 write("data/lang/en/gear.toml", texts(G, 1, "sr5", {"identity/fake-license": LICENSES}))

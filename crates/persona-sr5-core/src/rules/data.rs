@@ -437,6 +437,18 @@ pub struct Skill {
     pub requires: Option<Requirement>,
 }
 
+/// Whether a quality may be picked more than once.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Repeatable {
+    #[default]
+    Never,
+    /// With other karma parts each time.
+    PerPart,
+    /// With another `detail` each time.
+    PerDetail,
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Quality {
@@ -457,10 +469,8 @@ pub struct Quality {
     #[serde(default)]
     pub effects: Vec<Effect>,
     pub requires: Option<Requirement>,
-    /// May be picked more than once, with other karma parts each time or, without
-    /// parts, another `detail`.
     #[serde(default)]
-    pub repeatable: bool,
+    pub repeatable: Repeatable,
     /// The pick's `detail` names something the data does not type, e.g. the allergen;
     /// the choice text `detail` says what.
     #[serde(default)]

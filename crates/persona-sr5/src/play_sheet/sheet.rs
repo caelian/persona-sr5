@@ -1,7 +1,7 @@
 //! The character as a play sheet needs it, in the terms of the app: finished values and texts,
 //! nothing about how they look. This is what a layout can use; every field has its name there.
 
-use super::drugs::{drug_notes, taken_title};
+use super::drugs::{drug_notes, habit_text, taken_title};
 use super::*;
 use persona_sr5_core::{character::Formula as CharacterFormula, rules::Test as CharacterTest};
 
@@ -428,10 +428,11 @@ impl Form {
             .chain([Attribute::Magic, Attribute::Resonance])
             .filter(|a| NATURAL.contains(a) || character.attributes.contains_key(a))
             .partition(|a| special.contains(a));
-        let test = |label: &str, test| Test {
+        let pool = |label: &str, pool: &DicePool| Test {
             label: label.to_owned(),
-            dice: dice(rules, &character.test_pool(rules, test)),
+            dice: dice(rules, pool),
         };
+        let test = |label: &str, test| pool(label, &character.test_pool(rules, test));
         let combat = [
             ("Defense", CharacterTest::Defense),
             ("Damage Resistance", CharacterTest::DamageResistance),
@@ -471,7 +472,7 @@ impl Form {
             astral_initiative: astral.then(|| initiative_text(&d.astral_initiative)),
             armor: armor_text(&d),
             combat_tests: combat.map(|(label, t)| test(label, t)).collect(),
-            attribute_tests: others.map(|(label, t)| test(&label, t)).collect(),
+            attribute_tests: others.map(|(label, dice)| pool(&label, &dice)).collect(),
             combat_values: extras.collect(),
             limits: limits.into_iter().chain(other).collect(),
             walk: d.walk.to_string(),
@@ -720,9 +721,19 @@ fn powers(rules: &Rules, character: &Character) -> Vec<Power> {
 /// The choices made for each come before its rules.
 fn qualities(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Quality> {
     let picked = character.qualities.iter().map(|pick| {
+        let habit = character.addiction(rules, pick);
+        let parts = pick.parts.values();
+        let parts = parts.map(|option| choice_name(rules, "qualities", &pick.id, option));
+        let parts = parts.collect::<Vec<_>>().join(", ");
+        // The name says what an addiction is to.
+        let detail = pick.detail.iter().filter(|_| habit.is_none());
         let skill = pick.skill.iter().map(|s| display_name(rules, "skills", s));
-        let choices = pick.detail.iter().cloned().chain(skill);
-        let choices = choices.chain(pick.knowledge.clone()).collect::<Vec<_>>();
+        let choices = (!parts.is_empty()).then_some(parts).into_iter();
+        let choices = choices.chain(detail.cloned()).chain(skill);
+        let choices = choices.chain(pick.knowledge.clone());
+        let choices = choices
+            .chain(habit.as_ref().and_then(habit_text))
+            .collect::<Vec<_>>();
         let label = source_label(rules, Source::Quality(pick));
         (pick.id.as_str(), label, false, choices)
     });

@@ -167,6 +167,12 @@ source = { book = "book/sr5-de", page = 86 }
 ["quality/addiction"]
 name = "Abhängigkeit"
 source = { book = "book/sr5-de", page = 88 }
+notes = [
+    "Verlangen: leicht einmal im Monat, mittel alle zwei Wochen, schwer jede Woche, ausgebrannt jeden Tag; ohne Schuss eine Entzugsprobe, misslingt sie, Entzug",
+    "Ein Schuss: leicht und mittel 1 Dosis oder Stunde, schwer 2, ausgebrannt mindestens 3",
+    "Eine misslungene Abhängigkeitsprobe erhöht die Schwere um eine Stufe; ausgebrannt senkt sie Konstitution oder Willenskraft, den höheren Wert, und sein Maximum dauerhaft um 1",
+    "Zum Abkaufen: so viele Wochen clean bleiben wie der Abhängigkeitswert, dann eine Abhängigkeitsprobe bestehen",
+]
 
 ["quality/addiction".choices]
 severity = "Schwere"

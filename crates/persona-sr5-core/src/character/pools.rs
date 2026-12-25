@@ -315,6 +315,7 @@ impl Character {
                 PoolTarget::Skill(SkillRef::Chosen) => everything(pick.skill_key() == Some(key)),
                 PoolTarget::Attribute(a) => everything(*a == attribute),
                 PoolTarget::Attributes(kind) => everything(kind.attributes().contains(&attribute)),
+                PoolTarget::Dependency => everything(pick.withdrawal_affects(rules, &[attribute])),
                 PoolTarget::Category(c) => everything(*c == s.category),
                 PoolTarget::MatrixAction(r) => {
                     let id = match r {
@@ -466,6 +467,7 @@ impl Character {
             }
             PoolTarget::Attribute(a) => *a == attribute,
             PoolTarget::Attributes(kind) => kind.attributes().contains(&attribute),
+            PoolTarget::Dependency => source.withdrawal_affects(rules, &[attribute]),
             PoolTarget::Knowledge => !language,
             PoolTarget::Language => language,
             PoolTarget::Skill(SkillRef::Id(_))
@@ -486,7 +488,7 @@ impl Character {
         if test == Test::DamageResistance {
             base.push((BasePart::Armor, self.armor(rules).total().into()));
         }
-        let applies = |target: &PoolTarget| match target {
+        let applies = |target: &PoolTarget, source: Source| match target {
             PoolTarget::All => true,
             PoolTarget::Actions => !test.resists(),
             PoolTarget::Skill(_)
@@ -501,9 +503,10 @@ impl Character {
             PoolTarget::Attributes(kind) => {
                 attributes.iter().any(|a| kind.attributes().contains(a))
             }
+            PoolTarget::Dependency => source.withdrawal_affects(rules, attributes),
             PoolTarget::Test(t) => *t == test,
         };
-        self.pool(rules, base, |t, _| applies(t).then_some(Scope::All))
+        self.pool(rules, base, |t, s| applies(t, s).then_some(Scope::All))
     }
 
     fn pool<'a>(
@@ -1341,6 +1344,15 @@ impl<'a> Source<'a> {
             Source::Quality(p) | Source::Mentor(p) => p.matrix_action.as_deref(),
             Source::Granted { .. } | Source::Power(_) | Source::Gear { .. } => None,
         }
+    }
+
+    /// Whether a test with these attributes is harder in withdrawal from what the pick names.
+    fn withdrawal_affects(self, rules: &Rules, attributes: &[Attribute]) -> bool {
+        let kind = match self {
+            Source::Quality(p) => p.depends(rules),
+            _ => None,
+        };
+        kind.is_some_and(|kind| attributes.iter().any(|a| kind.affects(*a)))
     }
 
     fn spirit(self) -> Option<&'a str> {

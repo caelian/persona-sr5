@@ -146,7 +146,7 @@ karma-parts.category = [
 ]
 detail = true
 # Once per category (Core p.75, GRW p.87); `detail` may name the place or host.
-repeatable = true
+repeatable = "per-part"
 # The Transporter: chase tests and Sneaking per GRW p.87; Core p.75 says Evasion tests (DE wins).
 effects = [
     { dice = { when = "condition/in-home-ground-host", by = { category = { digital-turf = 2 } } } },
@@ -280,12 +280,13 @@ karma-parts.severity = [{ id = "mild", karma = 4 }, { id = "moderate", karma = 9
 detail = true
 # Core p.77-78 / GRW p.88. Ruling (user, 2026-12-19): "all Social Tests" = Social skills
 # plus the Charisma-based tests. Withdrawal hits Mental or Physical tests by the kind of
-# dependency; the kind is only the condition text until stage 9 drugs give it a target.
+# dependency. Once for each thing one is addicted to (p.414 / GRW p.416).
+repeatable = "per-detail"
 effects = [
     { dice = { pool = { category = "social" }, by = { severity = { severe = -2, burnout = -3 } } } },
     { dice = { pool = { test = "composure" }, by = { severity = { severe = -2, burnout = -3 } } } },
     { dice = { pool = { test = "judge-intentions" }, by = { severity = { severe = -2, burnout = -3 } } } },
-    { dice = { by = { severity = { mild = -2, moderate = -4, severe = -4, burnout = -6 } }, when = "condition/in-withdrawal" } },
+    { dice = { pool = "dependency", by = { severity = { mild = -2, moderate = -4, severe = -4, burnout = -6 } }, when = "condition/in-withdrawal" } },
     { modify = { stat = "notoriety", by = 1 } },
 ]
 
@@ -1413,7 +1414,7 @@ kind = "positive"
 karma = 10
 requires = "magic"
 detail = true
-repeatable = true
+repeatable = "per-detail"
 effects = [{ dice = { when = "condition/casting-the-focused-element", by = 2 } }]
 # Drain from these spells is elemental damage with its secondary effects.
 unmodelled = true
@@ -1429,7 +1430,7 @@ id = "quality/practice-practice-practice"
 kind = "positive"
 karma = 2
 detail = true
-repeatable = true
+repeatable = "per-detail"
 # Limit +1 with the one non-combat skill `detail` names.
 unmodelled = true
 

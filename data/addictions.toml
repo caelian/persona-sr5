@@ -1,0 +1,29 @@
+# Addictive things that are no items; drugs, BTLs and the like say it in gear.toml.
+# `addiction` as there, its `rating` absent where it depends: with `foci` the Force of all in use.
+# `resonance`: technomancers add theirs to the Addiction Test.
+
+[[addiction]]
+id = "addiction/alcohol"
+addiction = { rating = 3, threshold = 2 }
+
+[[addiction]]
+id = "addiction/hot-sim"
+addiction = { rating = 3, threshold = 1 }
+resonance = true
+
+[[addiction]]
+id = "addiction/simsense"
+addiction = { rating = 2, threshold = 1 }
+
+[[addiction]]
+id = "addiction/soykaf"
+addiction = { rating = 1, threshold = 2 }
+
+[[addiction]]
+id = "addiction/foci"
+addiction = { kind = "psychological", threshold = 2 }
+foci = true
+
+[[addiction]]
+id = "addiction/essence-drain"
+addiction = { kind = "psychological", threshold = 2 }
