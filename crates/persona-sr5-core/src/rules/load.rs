@@ -602,7 +602,8 @@ impl Rules {
                 require(&index, "qualities", id, &mut problems);
             }
             let ratings = item.ratings.map_or(0, |[_, top]| usize::from(top));
-            for effects in [&item.effects, &item.wifi_effects] {
+            let drug = item.drug.iter().flat_map(|d| [&d.effects, &d.afterwards]);
+            for effects in [&item.effects, &item.wifi_effects].into_iter().chain(drug) {
                 effect_problems(effects, false, ratings, None, true, &index, &mut problems);
             }
             for weapon in &item.weapons {

@@ -31,9 +31,11 @@
 # `mounts` in it: the weapon mounts it is sold with, `mount-body`: more Body when counting how many
 # fit; `mount-size`: the largest weapon they take, `manual-mounts`: those it is sold with work by hand
 # too. `autosoft`: what test of a vehicle it is for; `targeting`: the Rating of the Targeting
-# autosoft it is sold with. `toxin`: `penetration` is like AP, `speed` in Combat Turns, `damage`: does its
+# autosoft it is sold with. `toxin`: `penetration` is like AP, `speed` in Combat Turns unless it says `minutes`, `damage`: does its
 # Power as damage; `vectors`: how it gets into a body; `doses`: holds one of a substance with any of these
 # vectors, `dose-avail`: whose availability adds to its own. `weapon-mount`: the kind of mount a modification is; `size`: how large a weapon for one is.
+# `drug`: `duration`: `hours` less Body, `tens-of-minutes` = 10 x 1D6 minutes; `effects` last that long, `afterwards`
+# as long again; `crash`: unresisted Stun damage in between. `addiction`: how hard it is to give up.
 
 [[gear]]
 id = "device/meta-link"
@@ -5465,4 +5467,138 @@ toxin = { power = 12, penetration = -2, speed = 1, damage = "physical" }
 features = ["feature/disorientation", "feature/nausea", "feature/inert-after-10"]
 cost = 1000
 avail = 20
+legality = "forbidden"
+
+[[gear]]
+id = "drug/bliss"
+category = "drugs"
+vectors = ["inhalation", "injection"]
+drug = { speed = 1, duration = { hours = 6 }, effects = [{ modify = { stat = { augmented = "reaction" }, by = -1 } }, { threshold = { pool = "all", by = 1 } }, { modify = { stat = "all-limits", by = -1 } }, { modify = { stat = "high-pain-tolerance", by = 3 } }] }
+addiction = { kind = "both", rating = 5, threshold = 3 }
+cost = 15
+avail = 3
+legality = "forbidden"
+
+[[gear]]
+id = "drug/cram"
+category = "drugs"
+vectors = ["ingestion", "inhalation"]
+drug = { speed = { minutes = 10 }, duration = { hours = 12 }, effects = [{ modify = { stat = { augmented = "reaction" }, by = 1 } }, { modify = { stat = "initiative-dice", by = 1 } }], crash = 6 }
+addiction = { kind = "psychological", rating = 4, threshold = 3 }
+cost = 10
+avail = 2
+legality = "restricted"
+
+[[gear]]
+id = "drug/deepweed"
+category = "drugs"
+vectors = ["ingestion", "inhalation"]
+drug = { duration = { hours = 6 }, effects = [{ modify = { stat = { augmented = "willpower" }, by = 1 } }, { modify = { stat = { limit = "mental" }, by = 1 } }, { modify = { stat = { limit = "physical" }, by = -1 } }], afterwards = [{ dice = { pool = "all", by = -1 } }, { modify = { stat = "all-limits", by = -1 } }] }
+addiction = { kind = "physiological", rating = 5, threshold = 2 }
+features = ["feature/forced-astral-perception"]
+cost = 400
+avail = 8
+legality = "forbidden"
+
+[[gear]]
+id = "drug/jazz"
+category = "drugs"
+vectors = ["inhalation"]
+drug = { duration = "tens-of-minutes", effects = [{ modify = { stat = { augmented = "reaction" }, by = 1 } }, { modify = { stat = { limit = "physical" }, by = 1 } }, { modify = { stat = "initiative-dice", by = 2 } }], afterwards = [{ dice = { pool = "actions", by = -2 } }] }
+addiction = { kind = "both", rating = 8, threshold = 3 }
+cost = 75
+avail = 2
+legality = "restricted"
+
+[[gear]]
+id = "drug/kamikaze"
+category = "drugs"
+vectors = ["inhalation"]
+drug = { duration = "tens-of-minutes", effects = [{ modify = { stat = { augmented = "body" }, by = 1 } }, { modify = { stat = { augmented = "agility" }, by = 1 } }, { modify = { stat = { augmented = "strength" }, by = 2 } }, { modify = { stat = { augmented = "willpower" }, by = 1 } }, { modify = { stat = { limit = "physical" }, by = 2 } }, { modify = { stat = "initiative-dice", by = 2 } }, { modify = { stat = "high-pain-tolerance", by = 3 } }], afterwards = [{ modify = { stat = { augmented = "reaction" }, by = -1 } }, { modify = { stat = { augmented = "willpower" }, by = -1 } }, { modify = { stat = "all-limits", by = -2 } }], crash = 6 }
+addiction = { kind = "physiological", rating = 9, threshold = 3 }
+cost = 100
+avail = 4
+legality = "restricted"
+
+[[gear]]
+id = "drug/long-haul"
+category = "drugs"
+vectors = ["injection"]
+drug = { speed = { minutes = 10 }, duration = { days = 4 } }
+addiction = { kind = "psychological", rating = 2, threshold = 1 }
+features = ["feature/no-need-for-sleep", "feature/long-haul-crash", "feature/long-haul-again"]
+cost = 50
+
+[[gear]]
+id = "drug/nitro"
+category = "drugs"
+vectors = ["inhalation"]
+drug = { speed = 1, duration = "tens-of-minutes", effects = [{ modify = { stat = { augmented = "strength" }, by = 2 } }, { modify = { stat = { augmented = "willpower" }, by = 2 } }, { dice = { pool = { skill = "skill/perception" }, by = 2 } }, { modify = { stat = { limit = "physical" }, by = 2 } }, { modify = { stat = "high-pain-tolerance", by = 6 } }], afterwards = [{ modify = { stat = "all-limits", by = -2 } }], crash = 9 }
+addiction = { kind = "both", rating = 9, threshold = 3 }
+cost = 50
+avail = 2
+legality = "restricted"
+
+[[gear]]
+id = "drug/novacoke"
+category = "drugs"
+vectors = ["inhalation", "injection"]
+drug = { speed = 1, duration = { hours = 10 }, effects = [{ modify = { stat = { augmented = "reaction" }, by = 1 } }, { modify = { stat = { augmented = "charisma" }, by = 1 } }, { dice = { pool = { skill = "skill/perception" }, by = 1 } }, { modify = { stat = { limit = "social" }, by = 1 } }, { modify = { stat = "high-pain-tolerance", by = 1 } }], afterwards = [{ modify = { stat = { reduced-to-one = "charisma" }, by = 1 } }, { modify = { stat = { reduced-to-one = "willpower" }, by = 1 } }, { modify = { stat = "all-limits", by = -1 } }] }
+addiction = { kind = "both", rating = 7, threshold = 2 }
+cost = 10
+avail = 2
+legality = "restricted"
+
+[[gear]]
+id = "drug/psyche"
+category = "drugs"
+vectors = ["ingestion"]
+drug = { speed = { minutes = 10 }, duration = { hours = 12 }, effects = [{ modify = { stat = { augmented = "intuition" }, by = 1 } }, { modify = { stat = { augmented = "logic" }, by = 1 } }, { modify = { stat = { limit = "mental" }, by = 1 } }, { dice = { by = 1, when = "condition/sustaining-on-psyche" } }] }
+addiction = { kind = "psychological", rating = 6, threshold = 2 }
+cost = 200
+
+[[gear]]
+id = "drug/zen"
+category = "drugs"
+vectors = ["inhalation"]
+drug = { speed = { minutes = 5 }, duration = "tens-of-minutes", effects = [{ modify = { stat = { augmented = "reaction" }, by = -2 } }, { modify = { stat = { augmented = "willpower" }, by = 1 } }, { dice = { pool = { attributes = "physical" }, by = -1 } }] }
+addiction = { kind = "psychological", rating = 3, threshold = 1 }
+cost = 5
+avail = 4
+legality = "restricted"
+
+[[gear]]
+id = "btl/dreamchip"
+category = "btls"
+addiction = { kind = "psychological", rating = 6, threshold = 1 }
+features = ["feature/btl", "feature/btl-player"]
+cost = 20
+avail = 4
+legality = "forbidden"
+
+[[gear]]
+id = "btl/moodchip"
+category = "btls"
+addiction = { kind = "psychological", rating = 6, threshold = 2 }
+features = ["feature/btl", "feature/btl-player"]
+cost = 50
+avail = 4
+legality = "forbidden"
+
+[[gear]]
+id = "btl/personafix"
+category = "btls"
+addiction = { kind = "psychological", rating = 7, threshold = 2 }
+features = ["feature/btl", "feature/btl-player"]
+cost = 200
+avail = 4
+legality = "forbidden"
+
+[[gear]]
+id = "btl/tripchip"
+category = "btls"
+addiction = { kind = "psychological", rating = 8, threshold = 3 }
+features = ["feature/btl", "feature/btl-player"]
+cost = 100
+avail = 4
 legality = "forbidden"

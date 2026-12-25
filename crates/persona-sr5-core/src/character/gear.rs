@@ -358,6 +358,15 @@ impl GearPick {
         if self.stowed && !gear.has_switch() {
             problems.push("is not worn".to_owned());
         }
+        if let Some(phase) = self.taken {
+            match &gear.drug {
+                None => problems.push("is no drug to take".to_owned()),
+                Some(drug) if phase == DrugPhase::Afterwards && !drug.has_aftermath() => {
+                    problems.push("does nothing afterwards".to_owned());
+                }
+                Some(_) => {}
+            }
+        }
         if self.offline && !gear.has_wifi_switch() {
             problems.push("has no WiFi to switch off".to_owned());
         }

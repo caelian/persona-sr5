@@ -476,6 +476,29 @@ fn toxins_go_into_what_holds_a_dose() {
 }
 
 #[test]
+fn drugs_are_taken_and_overlap() {
+    let server = started();
+    let edits = json!([
+        { "edit": "buy-gear", "pick": { "id": "drug/cram" } },
+        { "edit": "buy-gear", "pick": { "id": "drug/novacoke" } },
+        { "edit": "buy-gear", "pick": { "id": "device/meta-link" } },
+        { "edit": "take-drug", "place": [0], "taken": "in-effect" },
+    ]);
+    edit(&server, edits, false).unwrap();
+    let values = server.desk().read(None).unwrap()["values"].take();
+    assert_eq!(values["derived"]["initiative"]["dice"], 2);
+    let [cram, novacoke] = [0, 1].map(|i| &values["drugs"][i]);
+    assert_eq!(cram["taken"], "in-effect");
+    assert_eq!(
+        novacoke["overdose"],
+        json!({ "while-on": ["drug/cram"], "damage": "11S" })
+    );
+    let other = json!([{ "edit": "take-drug", "place": [2], "taken": "in-effect" }]);
+    let refused = edit(&server, other, false).unwrap_err();
+    assert!(refused.contains("the item is no drug"), "{refused}");
+}
+
+#[test]
 fn vehicles_come_with_their_values() {
     let server = started();
     let mount = json!([

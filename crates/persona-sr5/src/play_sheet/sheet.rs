@@ -1,6 +1,7 @@
 //! The character as a play sheet needs it, in the terms of the app: finished values and texts,
 //! nothing about how they look. This is what a layout can use; every field has its name there.
 
+use super::drugs::{drug_notes, taken_title};
 use super::*;
 use persona_sr5_core::{character::Formula as CharacterFormula, rules::Test as CharacterTest};
 
@@ -226,8 +227,10 @@ struct Item {
     name: String,
     source: Option<String>,
     parts: Option<String>,
-    /// What the toxin it is or holds is and does.
-    toxin: Vec<String>,
+    /// What the toxin or drug it is or holds is and does.
+    substance: Vec<String>,
+    /// Of a drug that was taken, or what holds it.
+    taken: Option<&'static str>,
     /// Not worn, or switched off.
     stowed: bool,
     bonded: bool,
@@ -756,7 +759,11 @@ fn item(rules: &Rules, character: &Character, pick: &GearPick) -> Item {
         name: item_name(rules, pick),
         source: source(rules, "gear", &pick.id),
         parts: parts_text(rules, pick),
-        toxin: toxin_notes(rules, character, pick),
+        substance: toxin_notes(rules, character, pick)
+            .into_iter()
+            .chain(drug_notes(rules, character, pick))
+            .collect(),
+        taken: taken_title(rules, pick),
         stowed: pick.stowed,
         bonded: pick.bonded,
         wifi_off: pick.offline,

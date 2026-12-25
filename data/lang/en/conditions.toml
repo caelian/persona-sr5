@@ -638,6 +638,10 @@ source = { book = "book/sg", page = 200 }
 name = "Summoning when spending Force x 5 drams of reagents besides those for the limit"
 source = { book = "book/sg", page = 199 }
 
+["condition/sustaining-on-psyche"]
+name = "For each spell an Awakened character sustains (-1 die instead of -2)"
+source = { book = "book/sr5", page = 412 }
+
 ["condition/team-changes-the-plan"]
 name = "The team switches to plan B; on a failure keep to plan A"
 source = { book = "book/hs", page = 39 }

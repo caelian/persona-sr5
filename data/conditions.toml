@@ -482,6 +482,9 @@ id = "condition/strong-disagreement"
 id = "condition/summoning-with-extra-reagents"
 
 [[condition]]
+id = "condition/sustaining-on-psyche"
+
+[[condition]]
 id = "condition/team-changes-the-plan"
 
 [[condition]]

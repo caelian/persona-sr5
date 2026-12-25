@@ -1,0 +1,163 @@
+use super::gear::bonus_texts;
+use super::weapons::{speed_text, vectors_text};
+use super::*;
+
+use persona_sr5_core::character::DrugPhase;
+use persona_sr5_core::rules::{Dependency, Drug, Duration, Gear};
+
+/// The states to choose from, `None` = not taken.
+pub(super) fn phases(drug: &Drug) -> Vec<(String, Option<DrugPhase>)> {
+    let afterwards = drug.has_aftermath().then_some(Some(DrugPhase::Afterwards));
+    let phases = [None, Some(DrugPhase::InEffect)].into_iter();
+    let phases = phases.chain(afterwards);
+    phases.map(|p| (phase_title(p).to_owned(), p)).collect()
+}
+
+pub(super) fn phase_title(phase: Option<DrugPhase>) -> &'static str {
+    match phase {
+        None => "Not taken",
+        Some(DrugPhase::InEffect) => "In effect",
+        Some(DrugPhase::Afterwards) => "Afterwards",
+    }
+}
+
+/// "Inhalation · Immediate · Lasts 10 x 1D6 minutes · Addiction 8, threshold 3, …", what it does
+/// in effect and afterwards, then how it gets along with what else is in use; only the addiction
+/// of a BTL.
+pub(super) fn drug_lines(rules: &Rules, character: &Character, pick: &GearPick) -> Vec<String> {
+    let Some(gear) = pick.gear(rules) else {
+        return Vec::new();
+    };
+    let addiction = addiction_text(gear);
+    let Some(drug) = &gear.drug else {
+        return addiction.into_iter().collect();
+    };
+    let body = character.attribute(rules, Attribute::Body);
+    let about = [
+        vectors_text(gear),
+        speed_text(drug.speed),
+        duration_text(drug.duration, body),
+    ];
+    let about = about.into_iter().chain(addiction).collect::<Vec<_>>();
+    let phase = |phase, crash: Option<String>| {
+        let bonuses = bonus_texts(rules, &pick.drug_bonuses(rules, phase));
+        let texts: Vec<_> = crash.into_iter().chain(bonuses).collect();
+        let title = phase_title(Some(phase));
+        (!texts.is_empty()).then(|| format!("{title}: {}", texts.join(" · ")))
+    };
+    let crash = (drug.crash > 0).then(|| format!("{} Stun damage, unresisted", drug.crash));
+    let outdone = character.drug_outdone_by(rules, pick).map(|implant| {
+        let implant = gear_label(rules, implant);
+        format!("Doesn't raise Reaction or Initiative beside {implant}, which is in use")
+    });
+    // What has worn off already did its harm.
+    let overdose = character.overdose(rules, pick);
+    let overdose = overdose.filter(|_| pick.taken != Some(DrugPhase::Afterwards));
+    let overdose = overdose.map(|(others, damage)| {
+        let others: Vec<_> = others.iter().map(|p| gear_label(rules, p)).collect();
+        let others = others.join(", ");
+        format!("Overdose if taken while on {others}: DV {damage}S, resisted with Body + Willpower")
+    });
+    let second = character.second_dose(rules, pick);
+    let second = second.map(|damage| {
+        format!("Overdose with another dose: DV {damage}S, resisted with Body + Willpower")
+    });
+    std::iter::once(about.join(" · "))
+        .chain(phase(DrugPhase::InEffect, None))
+        .chain(phase(DrugPhase::Afterwards, crash))
+        .chain(outdone)
+        .chain(overdose)
+        .chain(second)
+        .collect()
+}
+
+/// "In effect", also of a drug in the item.
+pub(super) fn taken_title(rules: &Rules, pick: &GearPick) -> Option<&'static str> {
+    let dose = || pick.dose(rules).and_then(|dose| dose.taken);
+    let phase = pick.taken.or_else(dose)?;
+    Some(phase_title(Some(phase)))
+}
+
+/// The same with its features, for the drug in the item if it is none itself.
+pub(super) fn drug_notes(rules: &Rules, character: &Character, pick: &GearPick) -> Vec<String> {
+    let addictive = |p: &&GearPick| p.gear(rules).is_some_and(|g| g.addiction.is_some());
+    let Some(drug) = std::iter::once(pick)
+        .chain(pick.dose(rules))
+        .find(addictive)
+    else {
+        return Vec::new();
+    };
+    let mut lines = drug_lines(rules, character, drug);
+    if drug.id != pick.id
+        && let Some(first) = lines.first_mut()
+    {
+        *first = format!("{}: {first}", gear_label(rules, drug));
+    }
+    let features = drug.gear(rules).map_or(&[][..], |g| &g.features).iter();
+    lines.extend(features.map(|id| display_name(rules, "gear-features", id)));
+    lines
+}
+
+fn duration_text(duration: Duration, body: u8) -> String {
+    match duration {
+        Duration::Hours(most) => {
+            let hours = Duration::hours_left(most, body);
+            format!("Lasts {}", counted(hours.into(), "hour"))
+        }
+        Duration::TensOfMinutes => "Lasts 10 x 1D6 minutes".to_owned(),
+        Duration::Days(days) => format!("Lasts {}", counted(days.into(), "day")),
+    }
+}
+
+fn addiction_text(gear: &Gear) -> Option<String> {
+    let addiction = gear.addiction?;
+    let kind = match addiction.kind {
+        Dependency::Psychological => "psychological",
+        Dependency::Physiological => "physiological",
+        Dependency::Both => "psychological and physiological",
+    };
+    let (rating, threshold) = (addiction.rating, addiction.threshold);
+    Some(format!("Addiction {rating}, threshold {threshold}, {kind}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use persona_sr5_core::edit::gear::new_pick;
+
+    #[test]
+    fn drugs_say_what_they_do_and_what_they_get_in_the_way_of() {
+        let (rules, mut human) = rules_and_human();
+        let drug = |id: &str, taken| GearPick {
+            taken,
+            ..new_pick(rules.gear.iter().find(|g| g.id == id).unwrap())
+        };
+        human.attributes.insert(Attribute::Body, 3);
+        let cram = drug("drug/cram", None);
+        let lines = [
+            "Ingestion, inhalation · After 10 minutes · Lasts 9 hours · \
+                Addiction 4, threshold 3, psychological",
+            "In effect: +1 Reaction · +1D6 Initiative dice",
+            "Afterwards: 6 Stun damage, unresisted",
+        ];
+        assert_eq!(drug_lines(&rules, &human, &cram), lines);
+        human
+            .gear
+            .push(drug("drug/novacoke", Some(DrugPhase::InEffect)));
+        let overdose =
+            "Overdose if taken while on Novacoke: DV 11S, resisted with Body + Willpower";
+        assert_eq!(drug_lines(&rules, &human, &cram)[3], overdose);
+        let another = "Overdose with another dose: DV 14S, resisted with Body + Willpower";
+        let novacoke = drug_lines(&rules, &human, &human.gear[0]);
+        assert_eq!(novacoke.last().unwrap(), another);
+        let syringe = GearPick {
+            with: vec![drug("drug/bliss", Some(DrugPhase::InEffect))],
+            ..drug("medical/disposable-syringe", None)
+        };
+        assert_eq!(taken_title(&rules, &syringe), Some("In effect"));
+        assert!(drug_notes(&rules, &human, &syringe)[0].starts_with("Bliss: Inhalation"));
+        let chip = drug("btl/moodchip", None);
+        let addiction = "Addiction 6, threshold 2, psychological";
+        assert_eq!(drug_lines(&rules, &human, &chip), [addiction]);
+    }
+}

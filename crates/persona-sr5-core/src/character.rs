@@ -20,6 +20,7 @@ mod autosofts;
 mod check;
 mod convert;
 mod creation;
+mod drugs;
 mod essence;
 mod foci;
 mod gear;

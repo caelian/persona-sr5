@@ -12,7 +12,7 @@ use persona_sr5_core::names::{
     display_name, gear_label, lifestyle_label, rule_changes, skill_label, specialization_name,
 };
 use persona_sr5_core::profiles::Profiles;
-use persona_sr5_core::rules::{Attribute, LifestyleCategory, RUN_FASTER, Rules};
+use persona_sr5_core::rules::{Attribute, Duration, LifestyleCategory, RUN_FASTER, Rules, Speed};
 use persona_sr5_core::wording::changes_in_words;
 use serde_json::{Map, Value, json};
 
@@ -445,9 +445,45 @@ fn toxin(rules: &Rules, values: &ToxinValues) -> Value {
         "power": values.power,
         "penetration": values.toxin.penetration,
         "damage": values.damage().map(|d| d.to_string()),
-        "combat-turns-until-effect": values.toxin.speed,
+        "speed": speed(values.toxin.speed),
         "effects": effects.collect::<Vec<_>>(),
     })
+}
+
+fn speed(speed: Speed) -> Value {
+    match speed {
+        Speed::Turns(turns) => json!({ "combat-turns": turns }),
+        Speed::Minutes { minutes } => json!({ "minutes": minutes }),
+    }
+}
+
+fn drug(rules: &Rules, c: &Character, pick: &GearPick) -> Option<Value> {
+    let gear = pick.gear(rules)?;
+    let drug = gear.drug.as_ref()?;
+    let features = gear.features.iter();
+    let effects = features.map(|id| display_name(rules, "gear-features", id));
+    Some(json!({
+        "drug": pick.id,
+        "taken": pick.taken,
+        "speed": speed(drug.speed),
+        "duration": match drug.duration {
+            Duration::Hours(most) => {
+                let body = c.attribute(rules, Attribute::Body);
+                format!("{} h", Duration::hours_left(most, body))
+            }
+            Duration::TensOfMinutes => "10 x 1D6 min".to_owned(),
+            Duration::Days(days) => format!("{days} days"),
+        },
+        "stun-damage-afterwards": drug.crash,
+        "addiction": gear.addiction,
+        "effects": effects.collect::<Vec<_>>(),
+        "raises-no-reaction-beside": c.drug_outdone_by(rules, pick).map(|p| &p.id),
+        "overdose-by-another-dose": c.second_dose(rules, pick).map(|n| format!("{n}S")),
+        "overdose": c.overdose(rules, pick).map(|(others, damage)| {
+            let others: Vec<_> = others.iter().map(|p| &p.id).collect();
+            json!({ "while-on": others, "damage": format!("{damage}S") })
+        }),
+    }))
 }
 
 fn values(rules: &Rules, c: &Character) -> Value {
@@ -569,8 +605,9 @@ fn values(rules: &Rules, c: &Character) -> Value {
             })
         })
     });
-    let picks = c.gear.iter().flat_map(GearPick::all);
-    let picks = picks.filter(|p| p.gear(rules).is_some_and(|g| g.toxin.is_some()));
+    let picks = || c.gear.iter().flat_map(GearPick::all);
+    let drugs = picks().filter_map(|p| drug(rules, c, p));
+    let picks = picks().filter(|p| p.gear(rules).is_some_and(|g| g.toxin.is_some()));
     let toxins = picks.filter_map(|p| c.toxin(rules, p));
     let toxins = toxins.map(|t| toxin(rules, &t));
     let unarmed = c.unarmed(rules).into_iter().map(|attack| {
@@ -664,6 +701,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
         }),
         "weapons": weapons.collect::<Vec<_>>(),
         "toxins": toxins.collect::<Vec<_>>(),
+        "drugs": drugs.collect::<Vec<_>>(),
         "vehicles": vehicles.collect::<Vec<_>>(),
         "rigger-console": console,
         "cyberlimbs": limbs.collect::<Vec<_>>(),

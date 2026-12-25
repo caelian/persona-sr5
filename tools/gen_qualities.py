@@ -100,7 +100,7 @@ q("guts", P, "karma = 10", ("Guts", 74), ("Mut", 85),
 # Not with Pain Resistance (Core p.74, GRW p.84), pain editor or damage compensators. Ruling (user, 2026-12-24): ignores boxes on each monitor.
 q("high-pain-tolerance", P, "ratings = [7, 14, 21]", ("High Pain Tolerance", 74),
   ("Hohe Schmerztoleranz", 84), requires='{ not = { any = [{ adept-power = "adept-power/pain-resistance" }, { gear = "bio/pain-editor" }, { gear = "bio/damage-compensators" }] } }',
-  extra='effects = [{ modify = { stat = "wound-boxes-ignored", by = [1, 2, 3] } }]')
+  extra='effects = [{ modify = { stat = "high-pain-tolerance", by = [1, 2, 3] } }]')
 HOME_GROUND = ["astral-acclimation", "you-know-a-guy", "digital-turf", "the-transporter",
                "on-the-lam", "street-politics"]
 q("home-ground", P, "karma-parts.category = [\n    "

@@ -3,7 +3,7 @@
 use super::*;
 use persona_sr5_core::character::{Control, ToxinValues, Unarmed, UnarmedKind, WeaponModification};
 use persona_sr5_core::rules::{
-    Accuracy, Autosoft, Blast, FiringRange, Load, SpecialDamage, ToxinDamage, Weapon,
+    Accuracy, Autosoft, Blast, FiringRange, Load, SpecialDamage, Speed, ToxinDamage, Weapon,
 };
 
 /// A way to attack, or what an accessory or ammunition does for one.
@@ -245,17 +245,27 @@ fn toxin_text(rules: &Rules, values: &ToxinValues, named: bool) -> String {
         ToxinDamage::Physical => "Physical damage".to_owned(),
         ToxinDamage::Stun => "Stun damage".to_owned(),
     }));
-    let vectors = values.gear.vectors.iter();
-    let vectors: Vec<_> = vectors.map(|v| format!("{v:?}").to_lowercase()).collect();
-    parts.push(capitalized(&vectors.join(", ")));
-    parts.push(match toxin.speed {
-        0 => "Immediate".to_owned(),
-        turns => format!("After {}", counted(turns.into(), "Combat Turn")),
-    });
+    parts.push(vectors_text(values.gear));
+    parts.push(speed_text(toxin.speed));
     let text = parts.join(" · ");
     match named {
         true => format!("{}: {text}", display_name(rules, "gear", &values.gear.id)),
         false => text,
+    }
+}
+
+/// "Contact, inhalation"
+pub(super) fn vectors_text(gear: &Gear) -> String {
+    let vectors = gear.vectors.iter();
+    let vectors: Vec<_> = vectors.map(|v| format!("{v:?}").to_lowercase()).collect();
+    capitalized(&vectors.join(", "))
+}
+
+pub(super) fn speed_text(speed: Speed) -> String {
+    match speed {
+        Speed::Turns(0) => "Immediate".to_owned(),
+        Speed::Turns(turns) => format!("After {}", counted(turns.into(), "Combat Turn")),
+        Speed::Minutes { minutes } => format!("After {}", counted(minutes.into(), "minute")),
     }
 }
 

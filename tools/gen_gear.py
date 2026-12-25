@@ -7,7 +7,7 @@
 # chameleon suit EN 10R, 1,700, +2 to the Sneaking limit and with WiFi +2 dice; chemical seal EN 6,000; chemical protection EN table on
 # p.409 against contact only, but its text and GRW p.410 against inhalation too.
 # skilljack EN Essence Rating x 0.1, Rating x 20,000.
-# Weapons: gen_weapons.py. Vehicles and drones: gen_vehicles.py. Toxins: gen_toxins.py.
+# Weapons: gen_weapons.py. Vehicles and drones: gen_vehicles.py. Toxins, drugs and BTLs: gen_toxins.py.
 # Not here yet: autosofts (drones).
 # muscle toner / augmentation: EN with nothing else that raises the attribute, DE not with muscle
 # replacement only. skillwires: DE erratum availability Rating x 3, both our books print x 4.
@@ -235,6 +235,8 @@ KINDS = {
     "tool": ["tools", "security-devices", "burglary-tools", "industrial-chemicals", "survival-gear"],
     "medical": ["medical"],
     "toxin": ["toxins"],
+    "drug": ["drugs"],
+    "btl": ["btls"],
     "vehicle": ["motorcycles", "cars", "trucks-and-vans", "boats", "submarines", "fixed-wing-aircraft",
                 "rotorcraft", "vectored-thrust-aircraft"],
     "drone": ["microdrones", "minidrones", "small-drones", "medium-drones", "large-drones"],
@@ -1164,7 +1166,7 @@ for i, (id, en, de, toml) in enumerate(G):
         G[i] = (id, en, de, toml.replace("\ncost = ", f"\nconflicts = [{', '.join(map(q, others))}]\ncost = ", 1))
 
 ids, built_in = {x[0] for x in G}, {x[0] for x in FEATURES}
-assert len(ids) == len(G) == 542, len(G)
+assert len(ids) == len(G) == 556, len(G)
 assert len(built_in) == len(FEATURES), "a feature is there twice"
 assert {*SAME_AS} <= built_in, SAME_AS
 named = {*SAME_AS.values()} | {x for pair in CONFLICTS for x in pair}
@@ -1209,9 +1211,11 @@ HEAD = """# Gear (Core p.243-246, p.267, p.318-320, p.421-466 / GRW p.241-243, p
 # `mounts` in it: the weapon mounts it is sold with, `mount-body`: more Body when counting how many
 # fit; `mount-size`: the largest weapon they take, `manual-mounts`: those it is sold with work by hand
 # too. `autosoft`: what test of a vehicle it is for; `targeting`: the Rating of the Targeting
-# autosoft it is sold with. `toxin`: `penetration` is like AP, `speed` in Combat Turns, `damage`: does its
+# autosoft it is sold with. `toxin`: `penetration` is like AP, `speed` in Combat Turns unless it says `minutes`, `damage`: does its
 # Power as damage; `vectors`: how it gets into a body; `doses`: holds one of a substance with any of these
-# vectors, `dose-avail`: whose availability adds to its own. `weapon-mount`: the kind of mount a modification is; `size`: how large a weapon for one is."""
+# vectors, `dose-avail`: whose availability adds to its own. `weapon-mount`: the kind of mount a modification is; `size`: how large a weapon for one is.
+# `drug`: `duration`: `hours` less Body, `tens-of-minutes` = 10 x 1D6 minutes; `effects` last that long, `afterwards`
+# as long again; `crash`: unresisted Stun damage in between. `addiction`: how hard it is to give up."""
 assert not UNUSED_CONCEALABILITY, UNUSED_CONCEALABILITY
 write("data/gear.toml", "\n\n".join([HEAD] + [x[3] for x in G]) + "\n")
 write("data/lang/en/gear.toml", texts(G, 1, "sr5", {"identity/fake-license": LICENSES}))

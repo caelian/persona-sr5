@@ -88,7 +88,7 @@
 {%- macro knowledge_row(k, group) %}{{ row([name(k.name), "Native" if k.rating is none else k.rating, dice(k.dice)], k.dice.remarks if k.dice else [], group) }}{% endmacro %}
 {%- macro formula_row(f, group=none) %}{{ row([name(f.name), dice(f.dice), source(f.source)], f.dice.remarks if f.dice else [], group) }}{% endmacro %}
 {%- macro listed_row(it, group=none) %}{{ row([name(it.name, mark="Meta" if it.metatype else ""), source(it.source)], it.remarks, group) }}{% endmacro %}
-{%- macro gear_row(it, group) %}{{ row([item(it, "Off" if it.stowed else ("Bonded" if it.bonded else "")), source(it.source)], [parts(it)] + it.toxin, group) }}{% endmacro %}
+{%- macro gear_row(it, group) %}{{ row([item(it, it.taken or ("Off" if it.stowed else ("Bonded" if it.bonded else ""))), source(it.source)], [parts(it)] + it.substance, group) }}{% endmacro %}
 
 {%- set number = namespace(n=1) -%}
 <!DOCTYPE html>

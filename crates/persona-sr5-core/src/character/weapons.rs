@@ -252,6 +252,14 @@ impl Character {
         value.map_or(body, |n| (BasePart::LimbAttribute(attribute, striking), n))
     }
 
+    /// What changes all limits is in the inherent ones already.
+    fn accuracy_change(&self, rules: &Rules, weapon: &Weapon) -> i32 {
+        match weapon.accuracy {
+            Some(Accuracy::Fixed(_)) => self.stat_bonus(rules, Stat::AllLimits),
+            _ => 0,
+        }
+    }
+
     fn is_off_hand(&self, rules: &Rules, striking: Striking) -> bool {
         let other = Striking::Limb(LimbPlace::Arm, Some(self.main_hand.other()));
         if striking != other {
@@ -287,6 +295,7 @@ impl Character {
         let mut attack = self.attack_with(rules, &weapon.skill, detail, Some(weapon), striking);
         self.load(rules, Some(pick), weapon, &mut attack);
         attack.pool = attack.pool.filter(|_| weapon.accuracy.is_some());
+        attack.accuracy += self.accuracy_change(rules, weapon);
         let wifi = pick.gear(rules).filter(|_| self.wifi_on(rules, pick));
         attack.accuracy += wifi.map_or(0, |g| i32::from(g.wifi_accuracy));
         self.focus_dice(pick, &mut attack);
@@ -336,6 +345,7 @@ impl Character {
             jumped_in = limits.map(|b| b.by).sum();
         }
         let mut attack = AttackValues::new(pool, 0, Some(weapon));
+        attack.accuracy += self.accuracy_change(rules, weapon);
         self.load(rules, Some(pick), weapon, &mut attack);
         let fired = !weapon.modes.is_empty();
         if fired {

@@ -169,6 +169,10 @@ impl Amount {
 #[serde(rename_all = "kebab-case")]
 pub enum PoolTarget {
     Skill(SkillRef),
+    /// Every pool.
+    All,
+    /// Every pool but those that only resist something.
+    Actions,
     /// Every pool that uses the attribute.
     Attribute(Attribute),
     /// Every pool that uses an attribute of the kind.
@@ -250,6 +254,24 @@ pub enum Test {
 }
 
 impl Test {
+    /// Whether it only resists something, which is no action.
+    pub fn resists(self) -> bool {
+        match self {
+            Test::DamageResistance
+            | Test::ToxinResistance
+            | Test::Drain
+            | Test::AdeptDrain
+            | Test::SensitiveSystem
+            | Test::Mentor => true,
+            Test::Composure
+            | Test::JudgeIntentions
+            | Test::Memory
+            | Test::Surprise
+            | Test::Defense
+            | Test::UnsteadyHands => false,
+        }
+    }
+
     /// The formula's attributes; `Character::test_pool` adds armor.
     /// Drain without a tradition has none, nor `Mentor` without a mentor test.
     pub fn attributes<'a>(
@@ -278,6 +300,8 @@ pub enum Stat {
     AttributeMax(AttributeRef),
     /// Bonus on top of the natural rating, for pools, limits and initiative only.
     Augmented(AttributeRef),
+    /// Above 0: the augmented attribute is 1, whatever else changes it.
+    ReducedToOne(Attribute),
     /// Initiative Dice beyond the first.
     InitiativeDice,
     /// Free native languages at creation.
@@ -309,11 +333,16 @@ pub enum Stat {
     WoundBoxesIgnored,
     /// The same, but in all: on one monitor or split between the two (Core p.460, GRW p.466).
     WoundBoxesShared,
+    /// The same as `WoundBoxesIgnored`, but of several only the highest counts (ruling,
+    /// user 2026-12-25).
+    HighPainTolerance,
     /// Above 0: no wound modifiers at all.
     NoWoundModifiers,
     /// Core p.368, GRW p.371; never below 0.
     Notoriety,
     Limit(LimitRef),
+    /// Every limit, that of a weapon or device too (ruling, user 2026-12-25).
+    AllLimits,
     /// The highest rating at creation.
     SkillMax(SkillRef),
     /// Extra services from each spirit of the type, or of every type (`ANY_SPIRIT`).

@@ -47,9 +47,10 @@ impl Character {
     }
 
     /// Visits the effects other than `choose` of the metatype, the tradition, the picked
-    /// and granted qualities, the adept powers, the worn gear, the homes and, in dracoform, the
-    /// drake powers, with their source. A quality granted twice counts once, its `grant` too. Where
-    /// a power and an implant can't both raise Reaction or Initiative, the implant does.
+    /// and granted qualities, the adept powers, the worn gear, the drugs taken, the homes and, in
+    /// dracoform, the drake powers, with their source. A quality granted twice counts once, its
+    /// `grant` too. Where a power and an implant can't both raise Reaction or Initiative, the
+    /// implant does.
     pub(super) fn each_effect<'a>(
         &'a self,
         rules: &'a Rules,
@@ -100,6 +101,14 @@ impl Character {
                     pending.push((&gear.wifi_effects, source));
                 }
             }
+        }
+        for (pick, effect) in self.drug_effects(rules) {
+            let source = Source::Gear {
+                pick,
+                host: None,
+                device: false,
+            };
+            pending.push((std::slice::from_ref(effect), source));
         }
         for (effects, source, times) in self.home_effects(rules) {
             pending.extend(std::iter::repeat_n((effects, source), times));
@@ -270,6 +279,7 @@ impl Character {
         let everything = |applies: bool| applies.then_some(Scope::All);
         let scope = |target: &'a PoolTarget, pick: Source<'a>| {
             let scope = match target {
+                PoolTarget::All | PoolTarget::Actions => everything(true),
                 PoolTarget::Skill(SkillRef::Id(id)) => everything(*id == s.id),
                 PoolTarget::Skill(SkillRef::Chosen) => everything(pick.skill_key() == Some(key)),
                 PoolTarget::Attribute(a) => everything(*a == attribute),
@@ -416,6 +426,7 @@ impl Character {
         let attribute = kind.attribute();
         let language = kind == KnowledgeKind::Language;
         let applies = |target: &PoolTarget, source: Source| match target {
+            PoolTarget::All | PoolTarget::Actions => true,
             PoolTarget::Skill(SkillRef::Chosen) => {
                 source.skill_key() == Some(SkillKey::Knowledge(name))
             }
@@ -442,6 +453,8 @@ impl Character {
             base.push((BasePart::Armor, self.armor(rules).total().into()));
         }
         let applies = |target: &PoolTarget| match target {
+            PoolTarget::All => true,
+            PoolTarget::Actions => !test.resists(),
             PoolTarget::Skill(_)
             | PoolTarget::Category(_)
             | PoolTarget::Knowledge
@@ -546,6 +559,7 @@ impl Character {
         let bonuses = self.stat_bonuses(rules, BonusKind::Limit, |stat, source| match stat {
             Stat::Limit(LimitRef::Fixed(l)) => i32::from(*l == limit),
             Stat::Limit(LimitRef::Chosen) => source.limit_share(limit).into(),
+            Stat::AllLimits => 1,
             _ => 0,
         });
         Value {
@@ -675,16 +689,33 @@ impl Character {
             return 0;
         }
         let natural = self.natural(rules, attribute);
-        let bonus = self.modifier(rules, |stat, pick| match stat {
-            Stat::Augmented(r) => i32::from(names(r, pick, attribute)),
-            _ => 0,
+        let (mut bonus, mut reduced) = (0, false);
+        self.each_effect(rules, |effect, pick| match effect {
+            Effect::Modify {
+                stat: Stat::Augmented(r),
+                by,
+            } if names(r, pick, attribute) => bonus += amount(by, pick),
+            Effect::Modify {
+                stat: Stat::ReducedToOne(a),
+                ..
+            } => reduced |= *a == attribute,
+            _ => {}
         });
+        if reduced {
+            return 1;
+        }
         let max = AUGMENTED_MAX.max(self.uncapped(rules, attribute));
         let penalty = match attribute {
             Attribute::Agility | Attribute::Reaction => self.worn_armor(rules).penalty,
             _ => 0,
         };
         (i32::from(natural) + bonus.min(max) - i32::from(penalty)).clamp(0, 255) as u8
+    }
+
+    /// Of a quality and drugs only the highest counts (ruling, user 2026-12-25).
+    fn high_pain_tolerance(&self, rules: &Rules) -> u8 {
+        let values = self.stat_value(rules, Stat::HighPainTolerance).bonuses;
+        clamped(values.iter().map(|b| b.by).max().unwrap_or(0))
     }
 
     /// Core p.101, p.162 and p.169, from the augmented ratings and the effects.
@@ -698,7 +729,7 @@ impl Character {
         Derived {
             initiative: Initiative {
                 base: clamped(initiative.base.value()),
-                dice: clamped(1 + initiative.bonus()),
+                dice: clamped(1 + initiative.bonus()).min(INITIATIVE_DICE_MAX),
             },
             astral_initiative: Initiative {
                 base: int * 2,
@@ -720,7 +751,7 @@ impl Character {
             reach: stat(0, Stat::Reach),
             biofeedback_filtering: stat(0, Stat::BiofeedbackFiltering),
             wound_interval: stat(3, Stat::WoundInterval),
-            wound_boxes_ignored: stat(0, Stat::WoundBoxesIgnored),
+            wound_boxes_ignored: stat(self.high_pain_tolerance(rules), Stat::WoundBoxesIgnored),
             wound_boxes_shared: stat(0, Stat::WoundBoxesShared),
             no_wound_modifiers: stat(0, Stat::NoWoundModifiers) > 0,
             notoriety: stat(0, Stat::Notoriety),
@@ -800,6 +831,9 @@ fn specialized<'a>(pick: &'a SkillPick, against: Option<Against>) -> Vec<(&'a st
     at_times.chain(custom).map(some).collect()
 }
 
+/// Core p.159, GRW p.161.
+const INITIATIVE_DICE_MAX: u8 = 5;
+
 /// The most all sources together add to an attribute (GRW p.78).
 const AUGMENTED_MAX: i32 = 4;
 
@@ -822,9 +856,10 @@ impl<'a> SourceBonus<'a> {
             Effect::Modify { stat, by } => {
                 let kind = match stat {
                     Stat::InitiativeDice => BonusKind::InitiativeDice,
-                    Stat::ConditionMonitors | Stat::WoundBoxesIgnored | Stat::WoundBoxesShared => {
-                        BonusKind::Boxes
-                    }
+                    Stat::ConditionMonitors
+                    | Stat::WoundBoxesIgnored
+                    | Stat::WoundBoxesShared
+                    | Stat::HighPainTolerance => BonusKind::Boxes,
                     _ => BonusKind::Value,
                 };
                 (BonusTo::stat(stat, source), by, None, kind)
@@ -880,7 +915,7 @@ impl GearPick {
         self.bonuses_of(self.gear(rules).map_or(&[], |g| &g.wifi_effects))
     }
 
-    fn bonuses_of<'a>(&'a self, effects: &'a [Effect]) -> Vec<SourceBonus<'a>> {
+    pub(super) fn bonuses_of<'a>(&'a self, effects: &'a [Effect]) -> Vec<SourceBonus<'a>> {
         let source = Source::Gear {
             pick: self,
             host: None,

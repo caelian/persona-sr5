@@ -567,6 +567,10 @@ pub struct GearPick {
     /// Not worn, or an implant, focus or soft that is switched off.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub stowed: bool,
+    /// Of a drug, what a dose of it does to the character; absent = none is taken. Of several
+    /// entries of a drug only the first one counts.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub taken: Option<DrugPhase>,
     /// Its WiFi is switched off, and with it what needs WiFi.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub offline: bool,
@@ -608,6 +612,14 @@ impl Loaded {
         let mut gear = rules.gear.iter();
         gear.any(|g| g.id == self.id && weapon.fires(g, self.class))
     }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]
+#[serde(rename_all = "kebab-case")]
+pub enum DrugPhase {
+    InEffect,
+    /// It has worn off, which has effects of its own.
+    Afterwards,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]

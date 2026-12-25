@@ -388,6 +388,24 @@ id = "feature/paralysis"
 id = "feature/truth-serum"
 
 [[gear-feature]]
+id = "feature/no-need-for-sleep"
+
+[[gear-feature]]
+id = "feature/long-haul-crash"
+
+[[gear-feature]]
+id = "feature/long-haul-again"
+
+[[gear-feature]]
+id = "feature/forced-astral-perception"
+
+[[gear-feature]]
+id = "feature/btl"
+
+[[gear-feature]]
+id = "feature/btl-player"
+
+[[gear-feature]]
 id = "feature/inert-after-1"
 
 [[gear-feature]]

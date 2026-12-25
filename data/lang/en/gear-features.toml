@@ -510,6 +510,30 @@ source = { book = "book/sr5", page = 409 }
 name = "Truth serum: after that, Willpower -3 for another hour, at least 1"
 source = { book = "book/sr5", page = 410 }
 
+["feature/no-need-for-sleep"]
+name = "No need for sleep, no penalties for fatigue"
+source = { book = "book/sr5", page = 412 }
+
+["feature/long-haul-crash"]
+name = "Afterwards 8D6 hours of sleep; kept awake, disorientation (-2 dice)"
+source = { book = "book/sr5", page = 412 }
+
+["feature/long-haul-again"]
+name = "A second dose afterwards: 1D6 / 2 more days awake, then 10 Stun damage, unresisted, and the sleep"
+source = { book = "book/sr5", page = 412 }
+
+["feature/forced-astral-perception"]
+name = "Awakened characters have to perceive astrally, even without the ability"
+source = { book = "book/sr5", page = 411 }
+
+["feature/btl"]
+name = "Works at once, usually for 10 x 1D6 minutes, and only once"
+source = { book = "book/sr5", page = 413 }
+
+["feature/btl-player"]
+name = "A chip needs a skilljack or datajack, or a sim deck or module changed for it; a download a commlink with a hot-sim module"
+source = { book = "book/sr5", page = 413 }
+
 ["feature/inert-after-1"]
 name = "Inert after 1 minute in air"
 source = { book = "book/sr5", page = 410 }

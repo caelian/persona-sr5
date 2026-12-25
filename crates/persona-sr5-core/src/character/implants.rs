@@ -109,11 +109,22 @@ impl Character {
         if !effects.any(|e| boosts_reaction(e, pick.attribute)) {
             return None;
         }
-        let mut boosting = self
-            .implants(rules)
-            .filter(|(p, g)| self.in_use(p) && g.effects.iter().any(|e| boosts_reaction(e, None)));
         let outdoes = |(_, g): &(_, &Gear)| power.sole_boost || g.sole_boost;
-        boosting.find(outdoes).map(|(p, _)| p)
+        self.boosting(rules).find(outdoes).map(|(p, _)| p)
+    }
+
+    /// The implant in use that alone may raise Reaction or Initiative, so that drugs don't.
+    /// Its switch decides which one does.
+    pub(super) fn sole_booster<'a>(&'a self, rules: &'a Rules) -> Option<&'a GearPick> {
+        let mut boosting = self.boosting(rules);
+        boosting.find(|(_, g)| g.sole_boost).map(|(p, _)| p)
+    }
+
+    /// The implants in use that raise Reaction or Initiative.
+    fn boosting<'a>(&'a self, rules: &'a Rules) -> impl Iterator<Item = (&'a GearPick, &'a Gear)> {
+        let boosts = |g: &Gear| g.effects.iter().any(|e| boosts_reaction(e, None));
+        let implants = self.implants(rules);
+        implants.filter(move |(p, g)| self.in_use(p) && boosts(g))
     }
 
     /// What the implants in use that go beyond the usual maximum together add to the

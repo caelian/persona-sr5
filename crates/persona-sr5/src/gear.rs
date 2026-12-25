@@ -1,5 +1,6 @@
 use super::*;
 
+use super::drugs::{drug_lines, phase_title, phases};
 use super::magic::{all_power_choices, lowest_power, names_menu, power_names};
 use persona_sr5_core::character::WeaponModification;
 use persona_sr5_core::edit::gear::*;
@@ -104,7 +105,9 @@ impl GearArea {
             | GearCategory::IndustrialChemicals
             | GearCategory::SurvivalGear
             | GearCategory::Medical
-            | GearCategory::Toxins => GearArea::General,
+            | GearCategory::Toxins
+            | GearCategory::Drugs
+            | GearCategory::Btls => GearArea::General,
         }
     }
 
@@ -737,6 +740,12 @@ fn row(
             let button = format!("{id}-load-{way}");
             choices = choices.child(select(button, title, options.collect(), cx, set));
         }
+        if let Some(drug) = &gear.drug {
+            let place = at();
+            let set = move |_: &Rules, c: &mut Character, taken| set_taken(c, &place, taken);
+            let title = phase_title(pick.taken).to_owned();
+            choices = choices.child(select(format!("{id}-taken"), title, phases(drug), cx, set));
+        }
         choices = choices.children(modify_menu(rules, character, pick, at(), cx));
         if !gear.classes.is_empty() {
             let place = at();
@@ -1203,6 +1212,7 @@ fn effects_rows(
     let own = [effects_text(rules, pick), wifi_text(rules, pick)];
     let texts = autopilot_texts(rules, character, pick).into_iter();
     let texts = texts.chain(console).chain(own);
+    let texts = texts.chain(drug_lines(rules, character, pick));
     let texts = texts.filter(|t| !t.is_empty());
     texts.map(|text| note_row(text, cx))
 }
@@ -1234,7 +1244,7 @@ fn wifi_text(rules: &Rules, pick: &GearPick) -> String {
     }
 }
 
-fn bonus_texts(rules: &Rules, bonuses: &[SourceBonus]) -> Vec<String> {
+pub(super) fn bonus_texts(rules: &Rules, bonuses: &[SourceBonus]) -> Vec<String> {
     let texts = bonuses.iter().map(|bonus| {
         let (to, by) = bonus_text(rules, bonus);
         format!("{by} {to}").trim_start().to_owned()
@@ -1301,6 +1311,7 @@ fn included_rows(rules: &Rules, pick: &GearPick, cx: &App) -> impl Iterator<Item
         GearArea::of(g.category) == GearArea::Weapons
             || g.category == GearCategory::ImplantWeapons
             || g.is_substance()
+            || g.addiction.is_some()
             || g.is_focus()
     });
     let title = if rules_only { "" } else { "Built in: " };
@@ -2042,7 +2053,7 @@ mod tests {
         let offers = GearArea::ALL.map(|area| offers(&rules, &c, area, 2000));
         assert_eq!(
             offers.each_ref().map(Vec::len),
-            [68, 34, 115, 17, 93, 29, 41, 64]
+            [68, 34, 115, 17, 93, 29, 41, 78]
         );
         let offers = offers.concat();
         let offer = |label: &str| offers.iter().find(|o| o.label == label).unwrap();

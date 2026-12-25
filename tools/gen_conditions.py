@@ -8,6 +8,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))  # -I leaves tools/ off s
 from gen_common import root, q, write, texts
 
 C = [
+    ("sustaining-on-psyche", ("For each spell an Awakened character sustains (-1 die instead of -2)", 412),
+     ("Für jeden Zauber, den ein Erwachter aufrechterhält (-1 statt -2 Würfel)", 414)),
     ("in-the-special-work-area", ("Skill tests that fit the special work area at home", 370),
      ("Fertigkeitsproben, die zum speziellen Arbeitsbereich der Wohnung passen", 374)),
     ("in-the-cramped-home", ("Skill tests with Logic in the cramped home (limit at least 1)", 370),

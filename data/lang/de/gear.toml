@@ -2184,3 +2184,59 @@ source = { book = "book/sr5-de", page = 412 }
 ["toxin/seven-7"]
 name = "Seven-7"
 source = { book = "book/sr5-de", page = 412 }
+
+["drug/bliss"]
+name = "Bliss"
+source = { book = "book/sr5-de", page = 413 }
+
+["drug/cram"]
+name = "Cram"
+source = { book = "book/sr5-de", page = 413 }
+
+["drug/deepweed"]
+name = "Deepweed"
+source = { book = "book/sr5-de", page = 413 }
+
+["drug/jazz"]
+name = "Jazz"
+source = { book = "book/sr5-de", page = 413 }
+
+["drug/kamikaze"]
+name = "Kamikaze"
+source = { book = "book/sr5-de", page = 413 }
+
+["drug/long-haul"]
+name = "Long Haul"
+source = { book = "book/sr5-de", page = 414 }
+
+["drug/nitro"]
+name = "Nitro"
+source = { book = "book/sr5-de", page = 414 }
+
+["drug/novacoke"]
+name = "Novacoke"
+source = { book = "book/sr5-de", page = 414 }
+
+["drug/psyche"]
+name = "Psyche"
+source = { book = "book/sr5-de", page = 414 }
+
+["drug/zen"]
+name = "Zen"
+source = { book = "book/sr5-de", page = 414 }
+
+["btl/dreamchip"]
+name = "Dreamchip"
+source = { book = "book/sr5-de", page = 414 }
+
+["btl/moodchip"]
+name = "Moodchip"
+source = { book = "book/sr5-de", page = 414 }
+
+["btl/personafix"]
+name = "Personafix"
+source = { book = "book/sr5-de", page = 414 }
+
+["btl/tripchip"]
+name = "Tripchip"
+source = { book = "book/sr5-de", page = 414 }

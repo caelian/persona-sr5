@@ -456,9 +456,12 @@ pub(super) fn long_line(label: String, value: String, cx: &App) -> Div {
 pub(super) fn bonus_text(rules: &Rules, bonus: &SourceBonus) -> (String, String) {
     let by = match bonus.to {
         // There is no amount to it.
-        BonusTo::Stat(Stat::NoWoundModifiers | Stat::UnarmedPhysical | Stat::UnarmedEither) => {
-            String::new()
-        }
+        BonusTo::Stat(
+            Stat::NoWoundModifiers
+            | Stat::UnarmedPhysical
+            | Stat::UnarmedEither
+            | Stat::ReducedToOne(_),
+        ) => String::new(),
         BonusTo::Stat(Stat::LifestyleCost) => format!("{:+}%", bonus.by),
         BonusTo::Stat(Stat::Upkeep) => format!("+{}", nuyen(bonus.by.unsigned_abs())),
         _ => by_text(bonus.kind, bonus.by),
@@ -471,6 +474,9 @@ pub(super) fn bonus_text(rules: &Rules, bonus: &SourceBonus) -> (String, String)
         (None, BonusTo::Stat(stat)) => match stat {
             Stat::InitiativeDice => "Initiative dice".into(),
             Stat::ConditionMonitors => "Both condition monitors".into(),
+            Stat::ReducedToOne(a) => format!("{a:?} is reduced to 1"),
+            Stat::AllLimits => "All limits".into(),
+            Stat::HighPainTolerance => "Ignored for wound modifiers (High Pain Tolerance)".into(),
             Stat::WoundBoxesIgnored => "Ignored for wound modifiers".into(),
             Stat::WoundBoxesShared => "Ignored for wound modifiers, on either monitor".into(),
             Stat::FreeSpells => "Free spells".into(),
@@ -511,6 +517,9 @@ fn pool_name(rules: &Rules, pool: &PoolTarget) -> String {
             Test::AdeptDrain => "Adept Drain".into(),
             test => format!("{test:?}"),
         },
+        PoolTarget::All => "All tests".into(),
+        PoolTarget::Actions => "All actions".into(),
+        PoolTarget::Attributes(kind) => format!("Tests with a {kind:?} attribute"),
         PoolTarget::Attribute(a) => format!("Tests with {a:?}"),
         PoolTarget::Category(category) => format!("{category:?} skills"),
         PoolTarget::SpellCategory(category) => format!("{category:?} spells"),

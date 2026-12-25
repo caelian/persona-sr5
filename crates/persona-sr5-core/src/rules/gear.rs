@@ -1,7 +1,7 @@
 use super::{
-    Attribute, AttributeKind, AttributeRef, Autosoft, Effect, LimitRef, PoolTarget, Rules, Skill,
-    SkillCategory, SpellCategory, Stat, Toxin, Vector, Vehicle, WeaponMount, WeaponSize,
-    chooses_skill, chooses_spirit,
+    Addiction, Attribute, AttributeKind, AttributeRef, Autosoft, Drug, Effect, LimitRef,
+    PoolTarget, Rules, Skill, SkillCategory, SpellCategory, Stat, Toxin, Vector, Vehicle,
+    WeaponMount, WeaponSize, chooses_skill, chooses_spirit,
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -57,6 +57,8 @@ pub struct Gear {
     #[serde(default)]
     pub dose_avail: bool,
     pub toxin: Option<Toxin>,
+    pub drug: Option<Drug>,
+    pub addiction: Option<Addiction>,
     /// What it is as a vehicle or drone.
     pub vehicle: Option<Vehicle>,
     /// Of a modification: the mount it adds to a vehicle.
@@ -482,9 +484,16 @@ impl Gear {
         if self.toxin.is_some() != (self.category == GearCategory::Toxins) {
             problems.push("`toxin` goes with the category".to_owned());
         }
-        if self.is_substance() != self.toxin.is_some() || self.is_substance() && self.fits.is_some()
-        {
-            problems.push("`vectors` go with a `toxin`, which is no part".to_owned());
+        if self.drug.is_some() != (self.category == GearCategory::Drugs) {
+            problems.push("`drug` goes with the category".to_owned());
+        }
+        let dose = self.toxin.is_some() || self.drug.is_some();
+        if self.is_substance() != dose || dose && self.fits.is_some() {
+            problems.push("`vectors` go with a `toxin` or `drug`, which is no part".to_owned());
+        }
+        let addictive = matches!(self.category, GearCategory::Drugs | GearCategory::Btls);
+        if self.addiction.is_some() != addictive {
+            problems.push("`addiction` goes with drugs and BTLs".to_owned());
         }
         if self.dose_avail && self.doses.is_empty() {
             problems.push("`dose-avail` goes with `doses`".to_owned());
@@ -843,6 +852,8 @@ pub enum GearCategory {
     SurvivalGear,
     Medical,
     Toxins,
+    Drugs,
+    Btls,
     Motorcycles,
     Cars,
     TrucksAndVans,
@@ -870,7 +881,7 @@ pub enum GearCategory {
 }
 
 impl GearCategory {
-    pub const ALL: [GearCategory; 72] = [
+    pub const ALL: [GearCategory; 74] = [
         GearCategory::Blades,
         GearCategory::Clubs,
         GearCategory::OtherMelee,
@@ -919,6 +930,8 @@ impl GearCategory {
         GearCategory::SurvivalGear,
         GearCategory::Medical,
         GearCategory::Toxins,
+        GearCategory::Drugs,
+        GearCategory::Btls,
         GearCategory::Motorcycles,
         GearCategory::Cars,
         GearCategory::TrucksAndVans,
@@ -996,6 +1009,8 @@ impl GearCategory {
             | GearCategory::SurvivalGear => "tool",
             GearCategory::Medical => "medical",
             GearCategory::Toxins => "toxin",
+            GearCategory::Drugs => "drug",
+            GearCategory::Btls => "btl",
             GearCategory::Motorcycles
             | GearCategory::Cars
             | GearCategory::TrucksAndVans
@@ -1072,6 +1087,8 @@ impl GearCategory {
             GearCategory::SurvivalGear => "Survival gear",
             GearCategory::Medical => "Medical",
             GearCategory::Toxins => "Toxins",
+            GearCategory::Drugs => "Drugs",
+            GearCategory::Btls => "BTLs",
             GearCategory::Motorcycles => "Motorcycles",
             GearCategory::Cars => "Cars",
             GearCategory::TrucksAndVans => "Trucks and vans",

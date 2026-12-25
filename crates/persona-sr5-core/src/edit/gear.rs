@@ -1,7 +1,9 @@
 use std::ops::RangeInclusive;
 
 use super::*;
-use crate::character::{Grip, LIMB_ATTRIBUTE, Loaded, Side, WeaponModification, focus_force};
+use crate::character::{
+    DrugPhase, Grip, LIMB_ATTRIBUTE, Loaded, Side, WeaponModification, focus_force,
+};
 
 /// A pick's place in the list, then for a part its place in that pick, and so on.
 pub type Place = Vec<usize>;
@@ -29,6 +31,7 @@ pub fn new_pick(gear: &Gear) -> GearPick {
         modifications: Vec::new(),
         grade: Grade::Standard,
         stowed: false,
+        taken: None,
         offline: false,
         slaved: false,
         factory: false,
@@ -342,6 +345,22 @@ pub fn switch(rules: &Rules, c: &mut Character, place: &Place, on: bool) {
     match place[..] {
         [i] => c.switch_gear(rules, i, on),
         _ => edit_at(c, place, |p| p.stowed = !on),
+    }
+}
+
+/// Sets what the drug does to the character, whichever of its doses that is.
+pub fn set_taken(c: &mut Character, place: &Place, taken: Option<DrugPhase>) {
+    fn clear(gear: &mut [GearPick], id: &str) {
+        for pick in gear {
+            if pick.id == id {
+                pick.taken = None;
+            }
+            clear(&mut pick.with, id);
+        }
+    }
+    if let Some(id) = pick_at(&c.gear, place).map(|p| p.id.clone()) {
+        clear(&mut c.gear, &id);
+        edit_at(c, place, |p| p.taken = taken);
     }
 }
 

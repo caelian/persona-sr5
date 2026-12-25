@@ -1,8 +1,9 @@
 use std::ops::RangeInclusive;
 
 use persona_sr5_core::character::{
-    Character, Creation, CreationMethod, GearPick, Grip, KnowledgeKind, Loaded, MENTOR_SPIRIT,
-    MentorSide, PowerPick, Priority, QualityPick, Side, SkillKey, WeaponModification, is_way,
+    Character, Creation, CreationMethod, DrugPhase, GearPick, Grip, KnowledgeKind, Loaded,
+    MENTOR_SPIRIT, MentorSide, PowerPick, Priority, QualityPick, Side, SkillKey,
+    WeaponModification, is_way,
 };
 use persona_sr5_core::edit::{self, gear, qualities};
 use persona_sr5_core::names::asked_detail;
@@ -175,6 +176,12 @@ pub enum Edit {
     SwitchGear {
         place: gear::Place,
         on: bool,
+    },
+    /// Sets what a dose of the drug does to the character; without `taken` nothing. Afterwards is
+    /// for those that do something once they have worn off.
+    TakeDrug {
+        place: gear::Place,
+        taken: Option<DrugPhase>,
     },
     /// Switches the WiFi of an item with `wifi-effects`, `wifi-with`, `skillsofts`, `aim`,
     /// `smartlink` or `wifi-accuracy`; it is on when bought.
@@ -478,6 +485,12 @@ fn make(
                 return Err(format!("gear `{}`: {why}", pick.id));
             }
             gear::switch(rules, c, place, *on);
+        }
+        Edit::TakeDrug { place, taken } => {
+            if gear_at(c, place)?.drug(rules).is_none() {
+                return Err("the item is no drug".into());
+            }
+            gear::set_taken(c, place, *taken);
         }
         Edit::SwitchWifi { place, on } => {
             let gear = gear_at(c, place)?.gear(rules);
