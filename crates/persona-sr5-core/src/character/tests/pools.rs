@@ -769,6 +769,7 @@ edge = 3
             physical_limit: 4,
             mental_limit: 5,
             social_limit: 5,
+            unlisted_limits: 0,
             physical_monitor: 10,
             stun_monitor: 10,
             overflow: 3,

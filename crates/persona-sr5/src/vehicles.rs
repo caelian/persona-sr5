@@ -23,10 +23,19 @@ pub(super) fn vehicle_text<'a>(
         format!("Sensor {sensor}"),
     ];
     rest.extend(vehicle.seats.map(|n| format!("Seats {n}")));
+    // The printed values stay, as a drone by itself goes by them.
+    let limit = |name: &str, printed: [u8; 2]| {
+        let own = printed.map(|n| character.gear_limit(rules, n));
+        let printed_text = road_text(printed);
+        match own == printed {
+            true => format!("{name} {printed_text}"),
+            false => format!("{name} {printed_text} (limit {})", road_text(own)),
+        }
+    };
     let driving = [
         title.clone(),
-        format!("Handling {}", road_text(vehicle.handling)),
-        format!("Speed {}", road_text(vehicle.speed)),
+        limit("Handling", vehicle.handling),
+        limit("Speed", vehicle.speed),
         format!("Acceleration {}", vehicle.acceleration),
     ];
     Some(AttackText {
@@ -157,6 +166,18 @@ mod tests {
             ]
         );
         assert!(dice);
+        let mut dazed = c.clone();
+        let bliss = "id = \"drug/bliss\"\ntaken = \"in-effect\"";
+        dazed.gear.push(toml::from_str(bliss).unwrap());
+        let growler = toml::from_str("id = \"vehicle/yamaha-growler\"").unwrap();
+        let driving = vehicle_text(&rules, &dazed, &growler)
+            .unwrap()
+            .lines
+            .remove(0);
+        assert_eq!(
+            driving,
+            "Pilot Ground Craft · Handling 4/5 (limit 3/4) · Speed 3/4 (limit 2/3) · Acceleration 1"
+        );
         let drone = "id = \"drone/mct-fly-spy\"\n[[with]]\nid = \"sensor/array\"\nrating = 2";
         let (lines, dice) = text(drone);
         assert_eq!(

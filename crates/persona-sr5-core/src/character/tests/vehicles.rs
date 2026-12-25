@@ -255,6 +255,22 @@ fn mounts_take_one_weapon_of_their_size() {
 }
 
 #[test]
+fn a_drug_changes_the_limits_of_the_gunner() {
+    let rules = rules();
+    let limits = |c: &Character| {
+        let (pick, gear, host) = c.weapons(&rules).next().unwrap();
+        let attack = c.attack(&rules, pick, host, &gear.weapons[0]);
+        (attack.accuracy, attack.mounted.unwrap().sensor.unwrap())
+    };
+    let mut c = gunner("drone/gm-nissan-doberman", &[(&[0, 0], "weapon/ak-97")]);
+    let (accuracy, sensor) = limits(&c);
+    let mut bliss = new_pick(gear(&rules, "drug/bliss"));
+    bliss.taken = Some(DrugPhase::InEffect);
+    c.gear.push(bliss);
+    assert_eq!(limits(&c), (accuracy - 1, sensor - 1));
+}
+
+#[test]
 fn mounted_weapons_are_fired_with_gunnery() {
     let rules = rules();
     let shot = |c: &Character| {

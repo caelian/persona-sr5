@@ -138,3 +138,51 @@ fn only_drugs_are_taken() {
     let phases: Vec<_> = c.gear.iter().map(|p| p.taken).collect();
     assert_eq!(phases, [None, Some(DrugPhase::Afterwards)]);
 }
+
+#[test]
+fn all_limits_include_force_and_level() {
+    let rules = rules();
+    let limits = |drugs: &str, skill: &str| {
+        let mut c = on(drugs);
+        c.attributes
+            .extend([(Attribute::Magic, 4), (Attribute::Resonance, 4)]);
+        let pick = format!("id = \"{skill}\"\nrating = 3\n");
+        c.skills = vec![toml::from_str(&pick).unwrap()];
+        of(&c.dice_pool(&rules, skill, None).unwrap(), BonusKind::Limit)
+    };
+    let bliss = taken("bliss", "in-effect");
+    for skill in LIMITED_BY_FORCE {
+        assert_eq!(limits("", skill), vec![], "{skill}");
+        assert_eq!(limits(&bliss, skill), vec![(None, -1)], "{skill}");
+    }
+    // The inherent limits have it in them already.
+    for skill in ["skill/counterspelling", "skill/decompiling"] {
+        assert_eq!(limits(&bliss, skill), vec![], "{skill}");
+    }
+    let other = |drugs: &str| on(drugs).derived(&rules).unlisted_limits;
+    assert_eq!([other(""), other(&bliss)], [0, -1]);
+}
+
+#[test]
+fn all_limits_include_those_of_vehicles_and_devices() {
+    let rules = rules();
+    let drone = "[[gear]]\nid = \"drone/steel-lynx\"\n";
+    let changes = |c: &Character| {
+        let (_, vehicle) = c.vehicles(&rules).next().unwrap();
+        let limits = |pool: DicePool| of(&pool, BonusKind::Limit);
+        let hack = "matrix-action/edit-file";
+        [
+            limits(c.vehicle_pool(&rules, vehicle).unwrap()),
+            limits(c.matrix_pool(&rules, hack).unwrap()),
+        ]
+    };
+    let sober = on(drone);
+    assert_eq!(changes(&sober), [vec![], vec![]]);
+    assert_eq!(sober.gear_limit(&rules, 5), 5);
+    let bliss = on(&(drone.to_owned() + &taken("bliss", "in-effect")));
+    assert_eq!(changes(&bliss), [vec![(None, -1)], vec![(None, -1)]]);
+    assert_eq!(
+        (bliss.gear_limit(&rules, 5), bliss.gear_limit(&rules, 0)),
+        (4, 0)
+    );
+}

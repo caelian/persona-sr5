@@ -3,6 +3,20 @@ use super::implants::boosts_reaction;
 use super::*;
 use crate::rules::{Autosoft, Fires, GearChoice, Weapon};
 
+/// Force or level is the limit of their tests (Core p.250, p.281-307, GRW p.249,
+/// p.279-306). The other magical and Resonance skills go by inherent limits, as the Astral one
+/// is the better of two (Core p.278, GRW p.276).
+pub(super) const LIMITED_BY_FORCE: [&str; 8] = [
+    "skill/alchemy",
+    "skill/artificing",
+    "skill/binding",
+    "skill/compiling",
+    "skill/registering",
+    "skill/ritual-spellcasting",
+    "skill/spellcasting",
+    "skill/summoning",
+];
+
 impl Character {
     /// `base` plus the `modify` effects on `wanted`.
     pub(super) fn stat(&self, rules: &Rules, base: u8, wanted: Stat) -> u8 {
@@ -248,13 +262,30 @@ impl Character {
         let test = a.test.as_ref()?;
         self.attributes.get(&test.attribute)?;
         let s = rules.skills.iter().find(|s| s.id == test.skill)?;
-        self.skill_pool(
-            rules,
-            s,
-            None,
-            test.attribute,
-            Some(Against::Action(action)),
-        )
+        let against = Some(Against::Action(action));
+        let pool = self.skill_pool(rules, s, None, test.attribute, against)?;
+        Some(self.with_other_limit(rules, pool))
+    }
+
+    /// What changes every limit that is not an inherent one: Force, level, Accuracy and those of
+    /// devices and vehicles. The inherent ones have it in them already.
+    pub fn other_limits<'a>(&'a self, rules: &'a Rules) -> Value<'a> {
+        self.value(rules, Vec::new(), BonusKind::Limit, &[Stat::AllLimits])
+    }
+
+    /// The pool of a test that goes by such a limit.
+    pub(super) fn with_other_limit<'a>(
+        &'a self,
+        rules: &'a Rules,
+        mut pool: DicePool<'a>,
+    ) -> DicePool<'a> {
+        pool.bonuses.extend(self.other_limits(rules).bonuses);
+        pool
+    }
+
+    /// The limit of the character's tests with a device or vehicle that has the `printed` one.
+    pub fn gear_limit(&self, rules: &Rules, printed: u8) -> u8 {
+        clamped(i32::from(printed) + self.stat_bonus(rules, Stat::AllLimits))
     }
 
     /// The skill with `attribute`, which may differ from its linked one, `against`
@@ -335,6 +366,9 @@ impl Character {
             let dice =
                 dice.map(|(name, of)| Bonus::specialized(name, SPECIALIZATION_DICE, *of, source));
             pool.bonuses.extend(dice);
+        }
+        if LIMITED_BY_FORCE.contains(&&*s.id) {
+            return learned.map(|pool| self.with_other_limit(rules, pool));
         }
         let Some((soft, wires)) = self.activesoft(rules, &s.id, detail) else {
             return learned;
@@ -738,6 +772,7 @@ impl Character {
             physical_limit: limit(Limit::Physical),
             mental_limit: limit(Limit::Mental),
             social_limit: limit(Limit::Social),
+            unlisted_limits: self.stat_bonus(rules, Stat::AllLimits),
             physical_monitor: self.monitor(rules, Attribute::Body).total(),
             stun_monitor: self.monitor(rules, Attribute::Willpower).total(),
             overflow: self.overflow(rules).total(),
@@ -769,6 +804,9 @@ pub struct Derived {
     pub physical_limit: u8,
     pub mental_limit: u8,
     pub social_limit: u8,
+    /// What changes a limit nothing here gives the number of, e.g. Force or level. That of a
+    /// weapon or vehicle has it in it.
+    pub unlisted_limits: i32,
     pub physical_monitor: u8,
     pub stun_monitor: u8,
     pub overflow: u8,

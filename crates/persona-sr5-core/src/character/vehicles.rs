@@ -137,10 +137,12 @@ impl Character {
 
     /// The dice to drive, steer or fly it (Core p.199, GRW p.198); `None` like `dice_pool`.
     pub fn vehicle_pool<'a>(&'a self, rules: &'a Rules, vehicle: &Vehicle) -> Option<DicePool<'a>> {
+        let (skill, special) = (&vehicle.skill, &vehicle.specializations);
         // Any of them may cover it then.
-        if vehicle.specializations.is_empty() {
-            return self.dice_pool(rules, &vehicle.skill, None);
-        }
-        self.attack_pool(rules, &vehicle.skill, None, &vehicle.specializations)
+        let pool = match special.is_empty() {
+            true => self.dice_pool(rules, skill, None),
+            false => self.attack_pool(rules, skill, None, special),
+        };
+        Some(self.with_other_limit(rules, pool?))
     }
 }

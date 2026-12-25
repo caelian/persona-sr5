@@ -449,6 +449,8 @@ impl Form {
             let value = character.limit(rules, limit).total();
             line(format!("{limit:?}"), value)
         });
+        let other = d.unlisted_limits;
+        let other = (other != 0).then(|| line("Unlisted", format!("{other:+}")));
         let monitor = |count: u8| {
             let boxes = wound_boxes(count, &d).into_iter();
             let boxes = boxes.map(|b| MonitorBox {
@@ -471,7 +473,7 @@ impl Form {
             combat_tests: combat.map(|(label, t)| test(label, t)).collect(),
             attribute_tests: others.map(|(label, t)| test(&label, t)).collect(),
             combat_values: extras.collect(),
-            limits: limits.into(),
+            limits: limits.into_iter().chain(other).collect(),
             walk: d.walk.to_string(),
             run: d.run.to_string(),
             lift: d.lift.to_string(),

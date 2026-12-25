@@ -142,11 +142,19 @@ pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
     ];
     let drain = drain_tests(rules, character);
     combat.extend(drain.map(|(label, t)| test(label, t)));
-    let limits = vec![
+    let mut limits = vec![
         value("Physical limit", character.limit(rules, Limit::Physical)),
         value("Mental limit", character.limit(rules, Limit::Mental)),
         value("Social limit", character.limit(rules, Limit::Social)),
     ];
+    if d.unlisted_limits != 0 {
+        let by = format!("{:+}", d.unlisted_limits);
+        limits.push(explained(
+            "Unlisted limits",
+            by,
+            character.other_limits(rules),
+        ));
+    }
     let tests = attribute_tests(rules, character).into_iter();
     let mut tests: Vec<_> = tests.map(|(label, t)| test(&label, t)).collect();
     tests.push(text("Lift / carry", format!("{} / {} kg", d.lift, d.carry)));

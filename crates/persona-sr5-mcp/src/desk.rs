@@ -638,6 +638,8 @@ fn values(rules: &Rules, c: &Character) -> Value {
             "dice-specialized": pool.map(|pool| dice_specialized(&pool, name)),
             "handling": vehicle.handling[0],
             "handling-off-road": vehicle.handling[1],
+            "handling-limit": vehicle.handling.map(|n| c.gear_limit(rules, n)),
+            "speed-limit": vehicle.speed.map(|n| c.gear_limit(rules, n)),
             "speed": vehicle.speed[0],
             "speed-off-road": vehicle.speed[1],
             "acceleration": vehicle.acceleration,

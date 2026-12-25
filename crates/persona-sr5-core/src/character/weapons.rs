@@ -356,6 +356,7 @@ impl Character {
             self.aim(rules, pick, &mut attack);
         }
         let sensor = carrier.sensor(rules).filter(|_| fired && !by_hand);
+        let sensor = sensor.map(|n| self.gear_limit(rules, n));
         let control = if by_hand {
             Control::ByHand
         } else {
