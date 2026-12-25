@@ -1,6 +1,6 @@
 use super::*;
 
-use super::magic::{all_power_choices, lowest_power};
+use super::magic::{all_power_choices, lowest_power, names_menu, power_names};
 use persona_sr5_core::edit::gear::*;
 use persona_sr5_core::rules::Mount;
 
@@ -1390,7 +1390,7 @@ fn with_typed_power(rules: &Rules, pick: &GearPick, text: &str) -> Result<GearPi
         None => {}
         Some(PowerChoice::Detail) if text.is_empty() => return Err(not_typed("Name")),
         Some(PowerChoice::Detail) => {
-            let detail = Some(text.to_owned());
+            let detail = Some(power_detail(rules, held, text));
             pick.power = Some(PowerPick {
                 detail,
                 ..power.clone()
@@ -1669,16 +1669,10 @@ fn draft_choices(
     if let Some(label) = typed {
         lines.push(text_line(label, text, cx));
     }
+    lines.extend(held.and_then(|p| power_names(rules, p, text, cx)));
     let usual = usual_names(rules, character, gear);
     if !usual.is_empty() {
-        let items = usual.into_iter().map(|name| {
-            let (text, typed) = (text.clone(), name.clone());
-            let set: MenuAction = Rc::new(move |_, window, cx| {
-                text.update(cx, |text, cx| text.set_value(typed.clone(), window, cx))
-            });
-            (name, set)
-        });
-        let usual = menu("draft-usual", "Choose…".into(), items.collect(), cx);
+        let usual = names_menu(usual, text, cx);
         let title = match gear.choice {
             Some(GearChoice::Spell(_)) => "Spells",
             _ => "Usual names",
@@ -2030,6 +2024,9 @@ mod tests {
         assert_eq!(buy(&focus, ""), Err(not_typed("Name")));
         let power = buy(&focus, "Thermographic").unwrap().power.unwrap();
         assert_eq!(power.detail, Some("Thermographic".into()));
+        // A name the power offers stands for its effects.
+        let listed = buy(&focus, "Direction Sense").unwrap();
+        assert_eq!(effects_text(&rules, &listed), "+2 dice Navigation");
     }
 
     #[test]

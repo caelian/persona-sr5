@@ -73,9 +73,20 @@ name = "Geschärfter Sinn"
 source = { book = "book/sr5-de", page = 309 }
 notes = [
     "Jeder Sinn, den Cyberware oder Bioware geben kann, außer er bringt Würfel oder braucht WiFi",
-    "Richtungssinn: +2 Würfel auf Navigation",
-    "Verbesserter Tastsinn: +2 Würfel auf Wahrnehmung durch Tasten",
+    "Richtungssinn, Absolutes Gehör und Menschliche Waage: eine Probe auf Wahrnehmung + Intuition [Geistig] (2) verrät Himmelsrichtung und Höhe zum Meeresspiegel, einen Ton oder das Gewicht dessen, was der Adept hebt",
 ]
+
+["adept-power/improved-sense".choices]
+low-light-vision = "Restlichtverstärkung"
+thermographic-vision = "Infrarotsicht"
+flare-compensation = "Blendkompensation"
+vision-magnification = "Sichtvergrößerung"
+high-frequency-hearing = "Ultraschallgehör"
+low-frequency-hearing = "Infraschallgehör"
+direction-sense = "Richtungssinn"
+improved-tactile = "Geschärfter Tastsinn"
+perfect-pitch = "Absolutes Gehör"
+human-scale = "Menschliche Waage"
 
 ["adept-power/killing-hands"]
 name = "Todeskralle"

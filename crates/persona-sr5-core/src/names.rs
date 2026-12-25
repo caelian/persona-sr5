@@ -4,7 +4,7 @@ use crate::character::{
     Character, ComplexFormPick, CreationMethod, EntertainmentPick, Formula, GearPick,
     LifestylePick, PowerPick, RitualPick, ritual_spirit,
 };
-use crate::rules::{MatrixAttribute, RAW, Rules};
+use crate::rules::{AdeptPower, MatrixAttribute, RAW, Rules};
 
 /// The English name from the language files, or the id when there is none.
 pub fn display_name(rules: &Rules, category: &str, id: &str) -> String {
@@ -106,8 +106,20 @@ pub fn power_label(rules: &Rules, pick: &PowerPick) -> String {
             .map(|s| skill_label(rules, s, &pick.detail)))
         .or(pick.limit.map(|l| format!("{l:?}")))
         .or(pick.element.as_deref().map(|e| name("elements", e)))
-        .or(pick.detail.clone());
+        .or(pick
+            .detail
+            .as_deref()
+            .map(|d| choice_name(rules, "adept-powers", &pick.id, d)));
     with_choice(name("adept-powers", &pick.id), &choice.unwrap_or_default())
+}
+
+/// The id of a detail the power offers under the name `typed`; any other is one itself.
+pub fn power_detail(rules: &Rules, power: &AdeptPower, typed: &str) -> String {
+    let mut details = power.details.iter();
+    let named = details.find(|d| {
+        choice_name(rules, "adept-powers", &power.id, d).to_lowercase() == typed.to_lowercase()
+    });
+    named.map_or(typed, |d| d).to_owned()
 }
 
 /// "Improved Ability (Pistols)", or the name alone without a choice. Book names like

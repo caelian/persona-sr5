@@ -435,8 +435,6 @@ id = "quality/sensitive-system"
 kind = "negative"
 karma = 12
 effects = [{ cyberware-essence = 2 }, "no-bioware"]
-# Body + Willpower (4) test before Drain or Fading (GRW p.92 errata).
-unmodelled = true
 
 [[quality]]
 id = "quality/simsense-vertigo"
@@ -450,8 +448,6 @@ kind = "negative"
 karma-parts.sin = [{ id = "national", karma = 5 }, { id = "criminal", karma = 10 }, { id = "corporate-limited", karma = 15 }, { id = "corporate", karma = 25 }]
 detail = true
 effects = [{ modify = { stat = "notoriety", by = { sin = { criminal = 1 } } } }]
-# Grants a SIN.
-unmodelled = true
 
 [[quality]]
 id = "quality/social-stress"
@@ -517,8 +513,6 @@ kind = "negative"
 karma = 10
 requires = { not = { any = [{ quality = "quality/natural-immunity" }, { quality = "quality/resistance-to-pathogens-toxins" }] } }
 effects = [{ modify = { stat = "notoriety", by = 1 } }]
-# Disease and toxin resistance penalties.
-unmodelled = true
 
 [[quality]]
 id = "quality/artisans-way"
@@ -1571,8 +1565,6 @@ kind = "negative"
 karma-parts.sin = [{ id = "normal", karma = 3 }, { id = "criminal", karma = 10 }]
 requires = { not = { quality = "quality/sinner-layered" } }
 effects = [{ modify = { stat = "notoriety", by = { sin = { criminal = 1 } } } }]
-# Grants a SIN, valid in Berlin only.
-unmodelled = true
 
 [[quality]]
 id = "quality/drake"

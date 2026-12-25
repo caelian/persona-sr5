@@ -95,11 +95,15 @@ effects = [
 
 [[adept-power]]
 id = "adept-power/improved-sense"
-# Senses are free text until stage 9 types cyber- and bioware senses. Direction Sense
-# gives +2 Navigation, Improved Tactile +2 tactile Perception (Core p.310, GRW p.309).
+# Any sense of an implant without Perception dice or WiFi counts (Core p.310, GRW p.309),
+# so other names can be typed. EN Direction Sense only when traveling; DE wins.
 cost = 0.25
 choice = "detail"
-unmodelled = true
+details = ["low-light-vision", "thermographic-vision", "flare-compensation", "vision-magnification", "high-frequency-hearing", "low-frequency-hearing", "direction-sense", "improved-tactile", "perfect-pitch", "human-scale"]
+effects = [
+    { dice = { pool = { skill = "skill/navigation" }, by = { detail = { direction-sense = 2 } } } },
+    { dice = { pool = { skill = "skill/perception" }, by = { detail = { improved-tactile = 2 } }, when = "condition/noticing-by-touch" } },
+]
 
 [[adept-power]]
 id = "adept-power/killing-hands"

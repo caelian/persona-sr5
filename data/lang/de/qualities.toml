@@ -289,6 +289,9 @@ detail = "Auswirkung"
 ["quality/sensitive-system"]
 name = "Immunabstoßung"
 source = { book = "book/sr5-de", page = 92 }
+notes = [
+    "Magieanwender und Technomancer: misslingt vor Entzug oder Schwund eine Probe auf Konstitution + Willenskraft (4), steigt dessen Wert um 2",
+]
 
 ["quality/simsense-vertigo"]
 name = "Simsinn-Desorientierung"
@@ -297,6 +300,10 @@ source = { book = "book/sr5-de", page = 93 }
 ["quality/sinner-layered"]
 name = "SIN-Mensch"
 source = { book = "book/sr5-de", page = 93 }
+notes = [
+    "Hat eine echte SIN und muss sie von Gesetzes wegen senden",
+    "Steuern auf das Bruttoeinkommen: Staatlich und Kriminell 15 %, Eingeschränkte Konzern-SIN 20 %, Konzernbürger 10 %",
+]
 
 ["quality/sinner-layered".choices]
 sin = "SIN"
@@ -332,6 +339,9 @@ source = { book = "book/sr5-de", page = 91 }
 ["quality/weak-immune-system"]
 name = "Schwaches Immunsystem"
 source = { book = "book/sr5-de", page = 93 }
+notes = [
+    "Krankheiten haben bei jeder Widerstandsprobe Kraft +2",
+]
 
 ["quality/artisans-way"]
 name = "Der Weg des Handwerkers"
@@ -684,6 +694,11 @@ source = { book = "book/sota-adl", page = 147 }
 ["quality/volks-sin"]
 name = "VolksSIN"
 source = { book = "book/sota-adl", page = 148 }
+notes = [
+    "Eine echte staatliche SIN, gültig nur in Berlin und von der ADL anerkannt",
+    "Steuern: 10 % des Bruttoeinkommens",
+    "Dazu gibt es ein kostenloses VolksKOMM",
+]
 
 ["quality/volks-sin".choices]
 sin = "SIN"

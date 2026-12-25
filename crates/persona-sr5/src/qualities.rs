@@ -684,9 +684,13 @@ fn quality_details(
         }
         body = body.child(text_line(title, text, cx));
     }
-    if quality.unmodelled {
-        body = body.child(muted("Not calculated by the app", cx).py_1());
-    }
+    body = body.children(notes_or_flag(
+        rules,
+        "qualities",
+        &quality.id,
+        quality.unmodelled,
+        cx,
+    ));
     let mut after = character.clone();
     after
         .qualities

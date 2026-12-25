@@ -848,11 +848,12 @@ fn power_details(
         None => {}
         Some(PowerChoice::Detail) => {
             body = body.child(text_line("Name".into(), text, cx));
+            body = body.children(power_names(rules, power, text, cx));
             let typed = text.read(cx).value().trim().to_string();
             if typed.is_empty() {
                 missing = Some(not_typed("Name"));
             } else {
-                pick.detail = Some(typed);
+                pick.detail = Some(power_detail(rules, power, &typed));
                 if !power_open(rules, character, power, &pick) {
                     missing = Some("Already listed".into());
                 }
@@ -936,6 +937,39 @@ fn power_details(
         button: "Add",
         action: missing.map_or(Ok(add), Err),
     })
+}
+
+/// The names a power with a detail offers; choosing one types it.
+pub(super) fn power_names(
+    rules: &Rules,
+    power: &AdeptPower,
+    text: &Entity<InputState>,
+    cx: &mut Context<Persona>,
+) -> Option<Div> {
+    let details = power.details.iter();
+    let names: Vec<_> = details
+        .map(|d| choice_name(rules, "adept-powers", &power.id, d))
+        .collect();
+    (!names.is_empty()).then(|| {
+        let names = names_menu(names, text, cx);
+        line("Usual names".into(), names, false, cx)
+    })
+}
+
+/// A menu whose names go into the text field.
+pub(super) fn names_menu(
+    names: Vec<String>,
+    text: &Entity<InputState>,
+    cx: &mut Context<Persona>,
+) -> impl IntoElement + use<> {
+    let items = names.into_iter().map(|name| {
+        let (text, typed) = (text.clone(), name.clone());
+        let set: MenuAction = Rc::new(move |_, window, cx| {
+            text.update(cx, |text, cx| text.set_value(typed.clone(), window, cx))
+        });
+        (name, set)
+    });
+    menu("draft-usual", "Choose…".into(), items.collect(), cx)
 }
 
 /// A label and pick for each value.

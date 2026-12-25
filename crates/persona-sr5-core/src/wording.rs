@@ -274,6 +274,9 @@ impl Wording<'_> {
             (_, "detail", Some(("gear" | "with", entry))) => {
                 return choice_name(self.rules, "gear", id(entry), text);
             }
+            (_, "detail", Some(("power", entry))) => {
+                return choice_name(self.rules, "adept-powers", id(entry), text);
+            }
             (_, "name" | "detail" | "knowledge" | "custom-specializations", _) => {
                 return format!("\"{text}\"");
             }

@@ -236,6 +236,9 @@ pub enum Test {
     /// Agility + Body (4) after a stressful encounter, for Unsteady Hands
     /// (Core p.87, GRW p.91).
     UnsteadyHands,
+    /// Body + Willpower (4) before Drain or Fading, for Sensitive System; a failure adds 2
+    /// to its value (GRW p.92 errata; Core p.83: Willpower (2)).
+    SensitiveSystem,
     /// The tradition's two attributes (Core p.279-280, GRW p.277-278).
     Drain,
     /// Drain from adept powers, Stun unless the power says otherwise
@@ -263,7 +266,7 @@ impl Test {
             Test::ToxinResistance => &[Attribute::Body, Attribute::Willpower],
             Test::Surprise | Test::Defense => &[Attribute::Reaction, Attribute::Intuition],
             Test::UnsteadyHands => &[Attribute::Agility, Attribute::Body],
-            Test::AdeptDrain => &[Attribute::Body, Attribute::Willpower],
+            Test::AdeptDrain | Test::SensitiveSystem => &[Attribute::Body, Attribute::Willpower],
             Test::Mentor => mentor.map_or(&[], |t| &t.attributes),
         }
     }

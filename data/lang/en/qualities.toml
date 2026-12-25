@@ -289,6 +289,9 @@ detail = "Effect"
 ["quality/sensitive-system"]
 name = "Sensitive System"
 source = { book = "book/sr5", page = 83 }
+notes = [
+    "Magic users and technomancers: if a Body + Willpower (4) test before Drain or Fading fails, its value rises by 2",
+]
 
 ["quality/simsense-vertigo"]
 name = "Simsense Vertigo"
@@ -297,6 +300,10 @@ source = { book = "book/sr5", page = 83 }
 ["quality/sinner-layered"]
 name = "SINner (Layered)"
 source = { book = "book/sr5", page = 84 }
+notes = [
+    "Has a real SIN and has to broadcast it by law",
+    "Taxes on the gross income: National and Criminal 15%, Corporate limited 20%, Corporate 10%",
+]
 
 ["quality/sinner-layered".choices]
 sin = "SIN"
@@ -332,6 +339,9 @@ source = { book = "book/sr5", page = 87 }
 ["quality/weak-immune-system"]
 name = "Weak Immune System"
 source = { book = "book/sr5", page = 87 }
+notes = [
+    "Diseases have +2 Power on every Resistance test",
+]
 
 ["quality/artisans-way"]
 name = "The Artisan's Way"
@@ -684,6 +694,11 @@ source = { book = "book/sota-adl", page = 147 }
 ["quality/volks-sin"]
 name = "VolksSIN"
 source = { book = "book/sota-adl", page = 148 }
+notes = [
+    "A real national SIN, valid only in Berlin and recognized by the ADL",
+    "Taxes: 10% of the gross income",
+    "Comes with a free VolksKOMM",
+]
 
 ["quality/volks-sin".choices]
 sin = "SIN"

@@ -310,10 +310,10 @@ impl Rules {
             .complex_forms
             .iter()
             .map(|f| (("complex-forms", &*f.id), none()));
-        let adept_powers = self
-            .adept_powers
-            .iter()
-            .map(|p| (("adept-powers", &*p.id), none()));
+        let adept_powers = self.adept_powers.iter().map(|p| {
+            let details = p.details.iter().map(String::as_str).collect();
+            (("adept-powers", &*p.id), details)
+        });
         let spirits = self.spirits.iter().map(|s| (("spirits", &*s.id), none()));
         let elements = self.elements.iter().map(|e| (("elements", &*e.id), none()));
         let drake_types = self
@@ -536,7 +536,16 @@ impl Rules {
             for id in &power.except {
                 require(&index, "skills", id, &mut problems);
             }
-            effect_problems(&power.effects, false, 0, None, true, &index, &mut problems);
+            if !power.details.is_empty() && power.choice != Some(PowerChoice::Detail) {
+                problems.push("`details` goes with a `detail` choice".to_owned());
+            }
+            let details = power.details.iter().map(|id| PartOption {
+                id: id.clone(),
+                karma: 0,
+            });
+            let parts = BTreeMap::from([("detail".to_owned(), details.collect())]);
+            let effects = &power.effects;
+            effect_problems(effects, false, 0, Some(&parts), true, &index, &mut problems);
             let gives = |e: &Effect| matches!(e, Effect::Grant { .. } | Effect::Choose { .. });
             if power.effects.iter().any(gives) {
                 problems.push("a power cannot `grant` or `choose`".to_owned());

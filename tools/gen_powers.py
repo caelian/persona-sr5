@@ -27,7 +27,7 @@ p("improved-ability", ("Improved Ability (Skill)", 309), ("Verbesserte Fertigkei
 p("improved-physical-attribute", ("Improved Physical Attribute", 309), ("Gesteigertes Körperliches Attribut", 309), ("per-level", 1), "attribute", False, None, "+level augmented; Body/Agility/Reaction/Strength")
 p("improved-potential", ("Improved Potential (Limit)", 309), ("Erhöhtes Potenzial (Limit)", 309), ("per-level", 0.5), "limit", False, None, "+1 limit per level (DE)")
 p("improved-reflexes", ("Improved Reflexes", 310), ("Gesteigerte Reflexe", 309), ("levels", [1.5, 2.5, 3.5]), None, False, None, "+level Reaction, +level D6 Initiative (max 5D6); no stacking")
-p("improved-sense", ("Improved Sense", 310), ("Geschärfter Sinn", 309), ("cost", 0.25), "detail", True, None, "one sense each; Direction Sense +2 Navigation, Improved Tactile +2 tactile Perception")
+p("improved-sense", ("Improved Sense", 310), ("Geschärfter Sinn", 309), ("cost", 0.25), "detail", False, None, "one sense each; Direction Sense +2 Navigation, Improved Tactile +2 tactile Perception")
 p("killing-hands", ("Killing Hands", 310), ("Todeskralle", 310), ("cost", 0.5), None, False, "free", "unarmed attacks magical, Stun or Physical")
 p("kinesics", ("Kinesics", 310), ("Körpersprache", 309), ("per-level", 0.25), None, False, None, "+1 die per level resisting Social tests and emotion reading")
 p("light-body", ("Light Body", 310), ("Leichter Körper", 310), ("per-level", 0.25), None, False, None, "jump distance Agility + level, +1 die per level Gymnastics jumping, fall -level m")
@@ -159,6 +159,10 @@ def damage(pool, when=None):
     fields = [f"pool = {pool}", "by = 1"] + ([f"when = {q('condition/' + when)}"] if when else [])
     return "{ damage = { " + ", ".join(fields) + " } }"
 
+def sense(id, pool, when=None):
+    when = f', when = "condition/{when}"' if when else ""
+    return f"{{ dice = {{ pool = {pool}, by = {{ detail = {{ {id} = 2 }} }}{when} }} }}"
+
 def modify(stat, by=1):
     return f"{{ modify = {{ stat = {stat}, by = {per_level(by)} }} }}"
 
@@ -174,6 +178,8 @@ EFFECTS = {
     "improved-physical-attribute": [modify('{ augmented = "chosen" }')],
     "improved-potential": [modify('{ limit = "chosen" }')],
     "improved-reflexes": [modify('{ augmented = "reaction" }'), modify('"initiative-dice"')],
+    "improved-sense": [sense("direction-sense", '{ skill = "skill/navigation" }'),
+                       sense("improved-tactile", '{ skill = "skill/perception" }', "noticing-by-touch")],
     "kinesics": [dice(when="resisting-emotion-reading")],
     "light-body": [dice(pool='{ skill = "skill/gymnastics" }', when="jumping")],
     "missile-parry": [dice(pool='{ test = "defense" }', when="parrying-slow-projectiles")],
@@ -223,6 +229,22 @@ EFFECTS = {
 }
 assert set(EFFECTS) <= {x[0] for x in P}
 
+# What a `detail` choice offers by name; anything else can be typed.
+DETAILS = {
+    "improved-sense": [
+        ("low-light-vision", "Low-Light Vision", "Restlichtverstärkung"),
+        ("thermographic-vision", "Thermographic Vision", "Infrarotsicht"),
+        ("flare-compensation", "Flare Compensation", "Blendkompensation"),
+        ("vision-magnification", "Vision Magnification", "Sichtvergrößerung"),
+        ("high-frequency-hearing", "High-Frequency Hearing", "Ultraschallgehör"),
+        ("low-frequency-hearing", "Low-Frequency Hearing", "Infraschallgehör"),
+        ("direction-sense", "Direction Sense", "Richtungssinn"),
+        ("improved-tactile", "Improved Tactile", "Geschärfter Tastsinn"),
+        ("perfect-pitch", "Perfect Pitch", "Absolutes Gehör"),
+        ("human-scale", "Human Scale", "Menschliche Waage"),
+    ],
+}
+
 COMMENTS = {
     "combat-sense": "# A Perception test before a possible surprise, alerted on success (Core p.309, GRW p.309):\n"
                     "# narrative, not on the sheet.",
@@ -233,8 +255,8 @@ COMMENTS = {
                      "# Social limit bonus while used is in the `imitating-voices` text.",
     "improved-reflexes": "# No combining with technological Initiative increases (EN; DE: Initiative and Reaction).\n"
                          "# EN caps at 5D6, DE is silent; level 3 gives 4D6.",
-    "improved-sense": "# Senses are free text until stage 9 types cyber- and bioware senses. Direction Sense\n"
-                      "# gives +2 Navigation, Improved Tactile +2 tactile Perception (Core p.310, GRW p.309).",
+    "improved-sense": "# Any sense of an implant without Perception dice or WiFi counts (Core p.310, GRW p.309),\n"
+                      "# so other names can be typed. EN Direction Sense only when traveling; DE wins.",
     "authoritative-tone": "# EN 0.5 per level (SG p.169), DE 0.25 (SG-DE p.199); DE wins.",
     "berserkers-rage": "# EN lasts Magic x 4 minutes and takes (Magic / 2) + 2 to end early, DE Magic x 4 Combat\n"
                        "# Turns and 9 - Magic (min 3 in both, SG-DE p.196); DE wins.",
@@ -280,7 +302,7 @@ NOTES = {
     "hang-time": ["Clings to a surface for 5 minutes per level"],
     "inertia-strike": ["Free Action: +Magic / 2 to Strength to find out if a melee hit knocks the target down", "Counts as a Called Shot"],
     "improved-reflexes": ["Does not add up with implants that raise Initiative or Reaction"],
-    "improved-sense": ["Any sense that cyberware or bioware can give, unless it adds dice or needs WiFi", "Direction Sense: +2 dice on Navigation", "Improved Tactile: +2 dice on Perception by touch"],
+    "improved-sense": ["Any sense that cyberware or bioware can give, unless it adds dice or needs WiFi", "Direction Sense, Perfect Pitch and Human Scale: a Perception + Intuition [Mental] (2) test tells the direction and height above sea level, a tone, or the weight of what the adept lifts"],
     "killing-hands": ["Unarmed attacks are magical: they get past Immunity to Normal Weapons, and with Astral Perception work in astral combat"],
     "kinesics-mastery": ["Two adepts with the power talk in detail without a word"],
     "light-body": ["Jumping distance goes by Agility + level", "Falls count as one meter less per level"],
@@ -350,7 +372,7 @@ NOTES_DE = {
     "hang-time": ["Hält sich 5 Minuten pro Stufe an einer Oberfläche fest"],
     "inertia-strike": ["Freie Handlung: +Magie / 2 auf die Stärke, nur um zu ermitteln, ob ein Nahkampftreffer das Ziel niederschlägt", "Gilt als Angesagtes Ziel"],
     "improved-reflexes": ["Nicht zusammen mit Implantaten, die Initiative oder Reaktion erhöhen"],
-    "improved-sense": ["Jeder Sinn, den Cyberware oder Bioware geben kann, außer er bringt Würfel oder braucht WiFi", "Richtungssinn: +2 Würfel auf Navigation", "Verbesserter Tastsinn: +2 Würfel auf Wahrnehmung durch Tasten"],
+    "improved-sense": ["Jeder Sinn, den Cyberware oder Bioware geben kann, außer er bringt Würfel oder braucht WiFi", "Richtungssinn, Absolutes Gehör und Menschliche Waage: eine Probe auf Wahrnehmung + Intuition [Geistig] (2) verrät Himmelsrichtung und Höhe zum Meeresspiegel, einen Ton oder das Gewicht dessen, was der Adept hebt"],
     "killing-hands": ["Waffenlose Angriffe sind magisch: sie umgehen Immunität gegen Normale Waffen und wirken mit Astraler Wahrnehmung im Astralkampf"],
     "kinesics-mastery": ["Zwei Adepten mit der Kraft verständigen sich ohne ein Wort in allen Einzelheiten"],
     "light-body": ["Die Sprungweite richtet sich nach Geschicklichkeit + Stufe", "Stürze zählen pro Stufe als einen Meter weniger tief"],
@@ -416,6 +438,8 @@ for x in P:
         lines.append(f"requires = {{ {requires} }}")
     if x[4]:
         lines.append(f"choice = {q(x[4])}")
+    if x[0] in DETAILS:
+        lines.append("details = [" + ", ".join(q(d[0]) for d in DETAILS[x[0]]) + "]")
     if x[0] in SKILLS:
         skills, except_ = SKILLS[x[0]]
         lines.append(f"skills = {skills}")
@@ -435,6 +459,6 @@ for x in P:
     powers.append("\n".join(lines))
 
 write("data/adept-powers.toml", "\n\n".join(powers) + "\n")
-write("data/lang/en/adept-powers.toml", texts(P, 1, "sr5", notes=NOTES, kind="adept-power"))
-write("data/lang/de/adept-powers.toml", texts(P, 2, "sr5-de", notes=NOTES_DE, kind="adept-power"))
+write("data/lang/en/adept-powers.toml", texts(P, 1, "sr5", DETAILS, NOTES, kind="adept-power"))
+write("data/lang/de/adept-powers.toml", texts(P, 2, "sr5-de", DETAILS, NOTES_DE, kind="adept-power"))
 print(len(P), "adept powers")

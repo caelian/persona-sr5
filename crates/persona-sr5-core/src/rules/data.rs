@@ -809,6 +809,10 @@ pub struct AdeptPower {
     /// Who may take the power, e.g. a prerequisite power (SG p.169); absent = every adept.
     pub requires: Option<Requirement>,
     pub choice: Option<PowerChoice>,
+    /// What a `detail` choice offers by name; anything else can be typed. An effect's
+    /// value per option names them under `detail`.
+    #[serde(default)]
+    pub details: Vec<String>,
     /// For a `skill` choice: the skills it may name, minus `except`.
     #[serde(default)]
     pub skills: Vec<SkillSet>,
@@ -900,7 +904,8 @@ pub struct Text {
     /// Specialization id to display name; active and knowledge skills only.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub specializations: BTreeMap<String, String>,
-    /// Choice id to display name; options, mentor spirits, gear and qualities only.
+    /// Choice id to display name; options, mentor spirits, gear, qualities and
+    /// adept powers only.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub choices: BTreeMap<String, String>,
     /// Rules of the entry that no value shows, one per line.
@@ -912,7 +917,9 @@ impl Text {
     /// The named parts of an entry in `category` and what they're called.
     pub(super) fn parts(&self, category: &str) -> (&BTreeMap<String, String>, &'static str) {
         match category {
-            "options" | "mentor-spirits" | "gear" | "qualities" => (&self.choices, "choice"),
+            "options" | "mentor-spirits" | "gear" | "qualities" | "adept-powers" => {
+                (&self.choices, "choice")
+            }
             _ => (&self.specializations, "specialization"),
         }
     }

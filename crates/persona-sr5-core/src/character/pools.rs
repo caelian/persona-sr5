@@ -810,7 +810,8 @@ pub struct SourceBonus<'a> {
 }
 
 impl<'a> SourceBonus<'a> {
-    /// What the effect adds; `None` for a granted quality.
+    /// What the effect adds; `None` for a granted quality, and where the pick's Rating or
+    /// choice adds nothing.
     // shortcut: no power, gear, mentor or tradition has another kind of effect, tests count them; add them here once one does.
     pub fn of(effect: &'a Effect, source: Source<'a>) -> Option<Self> {
         let (to, by, when, kind) = match effect {
@@ -847,7 +848,7 @@ impl<'a> SourceBonus<'a> {
             _ => return None,
         };
         let by = amount(by, source);
-        Some(SourceBonus { to, when, kind, by })
+        (by != 0).then_some(SourceBonus { to, when, kind, by })
     }
 }
 
@@ -882,8 +883,7 @@ impl GearPick {
             device: true,
         };
         let bonuses = effects.iter().filter_map(|e| SourceBonus::of(e, source));
-        // The first Rating may add nothing yet.
-        bonuses.filter(|b| b.by != 0).collect()
+        bonuses.collect()
     }
 }
 
@@ -1302,7 +1302,13 @@ fn names_spirit(r: &SkillRef, source: Source, spirit: &str) -> bool {
 fn amount(by: &Amount, source: Source) -> i32 {
     match source {
         Source::Quality(p) | Source::Mentor(p) => by.at(p.rating, &p.parts),
-        Source::Power(p) => by.at(p.level, &NO_PARTS),
+        Source::Power(p) => {
+            let detail = p.pick.detail.iter();
+            by.at(
+                p.level,
+                &detail.map(|d| ("detail".into(), d.clone())).collect(),
+            )
+        }
         Source::Gear { pick: p, .. } => by.at(p.rating, &NO_PARTS),
         Source::Granted { parts, .. } => by.at(None, parts),
     }

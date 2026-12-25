@@ -205,9 +205,12 @@ pub(super) fn attribute_tests(rules: &Rules, character: &Character) -> Vec<(Stri
         ("Judge Intentions".to_owned(), Test::JudgeIntentions),
         ("Memory".to_owned(), Test::Memory),
     ];
-    let mut qualities = character.qualities.iter();
-    if qualities.any(|q| q.id == "quality/unsteady-hands") {
+    let has = |id: &str| character.qualities.iter().any(|q| q.id == id);
+    if has("quality/unsteady-hands") {
         tests.push(("Unsteady Hands (4)".to_owned(), Test::UnsteadyHands));
+    }
+    if has("quality/sensitive-system") && character.magic_attribute(rules).is_some() {
+        tests.push(("Sensitive System (4)".to_owned(), Test::SensitiveSystem));
     }
     if let Some(t) = character.mentor_test(rules) {
         let threshold = t.threshold.map(|n| format!(" ({n})"));

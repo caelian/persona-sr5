@@ -85,11 +85,18 @@ fn power_bonuses_sum_the_powers_alone() {
     );
     assert_eq!(bonuses.len(), 7);
 
-    // No effect of any power is left out.
+    // No effect of any power is left out; one with details has an effect for some of them.
     for power in &rules.adept_powers {
-        let c = adept(&format!("{{ id = \"{}\" }}", power.id));
-        let count = c.power_bonuses(&rules).len();
-        assert_eq!(count, power.effects.len(), "{}", power.id);
+        let id = &power.id;
+        let count = |pick: String| adept(&pick).power_bonuses(&rules).len();
+        let count = if power.details.is_empty() {
+            count(format!(r#"{{ id = "{id}" }}"#))
+        } else {
+            let details = power.details.iter();
+            let picks = details.map(|d| format!(r#"{{ id = "{id}", detail = "{d}" }}"#));
+            picks.map(count).sum()
+        };
+        assert_eq!(count, power.effects.len(), "{id}");
     }
 }
 
@@ -1872,4 +1879,32 @@ power = [{ id = "adept-power/improved-ability", skill = "skill/sneaking", level 
         hosts.iter().map(host).collect::<Vec<_>>(),
         [part.clone(), part]
     );
+}
+
+#[test]
+fn improved_sense_adds_what_the_chosen_sense_gives() {
+    let rules = rules();
+    let with = |detail: &str| {
+        Character::from_toml(&format!(
+            "{BRICK}\n[magic]\ntype = \"magic-type/adept\"\n\n[[magic.power]]\nid = \"adept-power/improved-sense\"\ndetail = \"{detail}\"\n"
+        ))
+        .unwrap()
+    };
+    let bonus = |detail: &str, skill: &str| {
+        let dice = |c: &Character| skill_dice(c, &rules, skill).total();
+        dice(&with(detail)) - dice(&with("Taste"))
+    };
+    assert_eq!(bonus("direction-sense", "skill/navigation"), 2);
+    assert_eq!(bonus("improved-tactile", "skill/navigation"), 0);
+    let touch = with("improved-tactile");
+    let dice = conditional(&skill_dice(&touch, &rules, "skill/perception"));
+    let by_touch = ("condition/noticing-by-touch".to_owned(), 2);
+    assert!(dice.contains(&by_touch), "{dice:?}");
+
+    let power = touch.magic.as_ref().unwrap().powers[0]
+        .power(&rules)
+        .unwrap();
+    let id = |typed| crate::names::power_detail(&rules, power, typed);
+    assert_eq!(id("direction sense"), "direction-sense");
+    assert_eq!(id("Taste"), "Taste");
 }

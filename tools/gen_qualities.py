@@ -233,12 +233,11 @@ q("prejudiced", N, 'karma-parts.group = [{ id = "common", karma = 5 }, { id = "s
 q("scorched", N, "karma = 10", ("Scorched", 83), ("Gezeichnet", 90),
   note="BTL requires a BTL addiction; Black or Psychotropic IC requires a decker or technomancer. IC: Composure (4) test or panic (GRW p.91 errata).")
 q("sensitive-system", N, "karma = 12", ("Sensitive System", 83), ("Immunabstoßung", 92),
-  extra="effects = [{ cyberware-essence = 2 }, \"no-bioware\"]",
-  note="Body + Willpower (4) test before Drain or Fading (GRW p.92 errata).")
+  # `Test::SensitiveSystem` is its test before Drain or Fading.
+  extra="effects = [{ cyberware-essence = 2 }, \"no-bioware\"]")
 q("simsense-vertigo", N, "karma = 5", ("Simsense Vertigo", 83), ("Simsinn-Desorientierung", 93),
   extra='effects = [{ dice = { by = -2, when = "condition/using-ar-vr-simsense" } }]')
-q("sinner-layered", N, 'karma-parts.sin = [{ id = "national", karma = 5 }, { id = "criminal", karma = 10 }, { id = "corporate-limited", karma = 15 }, { id = "corporate", karma = 25 }]', ("SINner (Layered)", 84), ("SIN-Mensch", 93),
-  note="Grants a SIN.")
+q("sinner-layered", N, 'karma-parts.sin = [{ id = "national", karma = 5 }, { id = "criminal", karma = 10 }, { id = "corporate-limited", karma = 15 }, { id = "corporate", karma = 25 }]', ("SINner (Layered)", 84), ("SIN-Mensch", 93))
 q("social-stress", N, "karma = 8", ("Social Stress", 85), ("Sozialstress", 94),
   extra='''effects = [
     { glitch = { pool = { skill = "skill/leadership" }, by = -1 } },
@@ -274,8 +273,7 @@ q("unsteady-hands", N, "karma = 7", ("Unsteady Hands", 87), ("Händezittern", 91
   extra='effects = [{ dice = { pool = { attribute = "agility" }, by = -2, when = "condition/unsteady-hands-episode" } }]')
 q("weak-immune-system", N, "karma = 10", ("Weak Immune System", 87),
   ("Schwaches Immunsystem", 93),
-  requires='{ not = { any = [{ quality = "quality/natural-immunity" }, { quality = "quality/resistance-to-pathogens-toxins" }] } }',
-  note="Disease and toxin resistance penalties.")
+  requires='{ not = { any = [{ quality = "quality/natural-immunity" }, { quality = "quality/resistance-to-pathogens-toxins" }] } }')
 
 # Street Grimoire (SG p.176-178, p.199 / SG-DE p.206-209, p.230-231).
 def sg(id, kind, cost, en, de, **more):
@@ -633,8 +631,7 @@ def adl(id, cost, en, de, page, **more):
 adl("arcology-fever", "karma = 10", "Arcology Fever", "Arkologiekoller", 147,
     extra='effects = [{ dice = { when = "condition/gripped-by-arcology-fever", by = -3 } }]')
 adl("volks-sin", 'karma-parts.sin = [{ id = "normal", karma = 3 }, { id = "criminal", karma = 10 }]',
-    "VolksSIN", "VolksSIN", 148, requires='{ not = { quality = "quality/sinner-layered" } }',
-    note="Grants a SIN, valid in Berlin only.")
+    "VolksSIN", "VolksSIN", 148, requires='{ not = { quality = "quality/sinner-layered" } }')
 
 # Howling Shadows p.163-164 / Critterkompendium p.159-160.
 LATENT = '{ quality = "quality/latent-dracomorphosis" }'
@@ -731,6 +728,21 @@ CHOICES = {
 }
 TAKES_DETAIL = {id for id, names in CHOICES.items() if any(name[0] == "detail" for name in names)}
 
+# What no value shows, in our own words; line by line the same in German.
+NOTES = {
+    "sensitive-system": ["Magic users and technomancers: if a Body + Willpower (4) test before Drain or Fading fails, its value rises by 2"],
+    "sinner-layered": ["Has a real SIN and has to broadcast it by law", "Taxes on the gross income: National and Criminal 15%, Corporate limited 20%, Corporate 10%"],
+    "weak-immune-system": ["Diseases have +2 Power on every Resistance test"],
+    "volks-sin": ["A real national SIN, valid only in Berlin and recognized by the ADL", "Taxes: 10% of the gross income", "Comes with a free VolksKOMM"],
+}
+NOTES_DE = {
+    "sensitive-system": ["Magieanwender und Technomancer: misslingt vor Entzug oder Schwund eine Probe auf Konstitution + Willenskraft (4), steigt dessen Wert um 2"],
+    "sinner-layered": ["Hat eine echte SIN und muss sie von Gesetzes wegen senden", "Steuern auf das Bruttoeinkommen: Staatlich und Kriminell 15 %, Eingeschränkte Konzern-SIN 20 %, Konzernbürger 10 %"],
+    "weak-immune-system": ["Krankheiten haben bei jeder Widerstandsprobe Kraft +2"],
+    "volks-sin": ["Eine echte staatliche SIN, gültig nur in Berlin und von der ADL anerkannt", "Steuern: 10 % des Bruttoeinkommens", "Dazu gibt es ein kostenloses VolksKOMM"],
+}
+assert set(NOTES) <= {e[0] for e in Q}
+
 # Lines that precede an entry (rulings, notes) are kept in source order.
 src = pathlib.Path(__file__).read_text(encoding="utf-8").splitlines()
 pre = {}
@@ -757,8 +769,8 @@ for id, kind, cost, requires, extra, note, en, de in Q:
 write("data/qualities.toml", "\n".join(rules))
 
 named = [*TRAITS, *((e[0], e[6], e[7]) for e in Q)]
-write("data/lang/en/qualities.toml", texts(named, 1, "sr5", CHOICES, kind="quality"))
-write("data/lang/de/qualities.toml", texts(named, 2, "sr5-de", CHOICES, kind="quality"))
+write("data/lang/en/qualities.toml", texts(named, 1, "sr5", CHOICES, NOTES, kind="quality"))
+write("data/lang/de/qualities.toml", texts(named, 2, "sr5-de", CHOICES, NOTES_DE, kind="quality"))
 
 # Rule options: readings of Uncouth/Uneducated that leave a cost undoubled (RAW doubles
 # every cost, GRW p.94 errata "(Karma-)Kosten").

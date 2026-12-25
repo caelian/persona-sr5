@@ -73,9 +73,20 @@ name = "Improved Sense"
 source = { book = "book/sr5", page = 310 }
 notes = [
     "Any sense that cyberware or bioware can give, unless it adds dice or needs WiFi",
-    "Direction Sense: +2 dice on Navigation",
-    "Improved Tactile: +2 dice on Perception by touch",
+    "Direction Sense, Perfect Pitch and Human Scale: a Perception + Intuition [Mental] (2) test tells the direction and height above sea level, a tone, or the weight of what the adept lifts",
 ]
+
+["adept-power/improved-sense".choices]
+low-light-vision = "Low-Light Vision"
+thermographic-vision = "Thermographic Vision"
+flare-compensation = "Flare Compensation"
+vision-magnification = "Vision Magnification"
+high-frequency-hearing = "High-Frequency Hearing"
+low-frequency-hearing = "Low-Frequency Hearing"
+direction-sense = "Direction Sense"
+improved-tactile = "Improved Tactile"
+perfect-pitch = "Perfect Pitch"
+human-scale = "Human Scale"
 
 ["adept-power/killing-hands"]
 name = "Killing Hands"
