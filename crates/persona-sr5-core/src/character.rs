@@ -16,6 +16,7 @@ use crate::rules::{
     chooses_matrix_action, chooses_skill, chooses_spirit,
 };
 
+mod autosofts;
 mod check;
 mod convert;
 mod creation;
@@ -34,6 +35,7 @@ mod skillsofts;
 mod vehicles;
 mod weapons;
 
+pub use autosofts::{Autopilot, AutopilotTest};
 pub use creation::*;
 pub use essence::{ESSENCE_MAX, Essence};
 pub use foci::Foci;
@@ -47,7 +49,8 @@ pub use lifestyles::{
 pub use limbs::LIMB_ATTRIBUTE;
 pub use model::*;
 pub use pools::*;
-pub use weapons::{AttackValues, Mounted, Striking, Unarmed, UnarmedKind};
+pub use vehicles::FactoryPart;
+pub use weapons::{AttackValues, Control, Mounted, Striking, Unarmed, UnarmedKind};
 
 use magic::*;
 pub use magic::{

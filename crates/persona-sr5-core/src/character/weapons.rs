@@ -67,15 +67,24 @@ pub struct AttackValues<'a> {
     pub damage_bonus: i32,
     /// Of the limbs used; 0 for what a vehicle carries.
     pub strength: i32,
-    /// With a weapon of a vehicle.
+    /// With a weapon that is not held.
     pub mounted: Option<Mounted>,
 }
 
-/// How a weapon of a vehicle is fired with Gunnery.
+/// Who fires a weapon that a vehicle or a firing platform carries.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Control {
+    /// The character, with Gunnery.
+    Remote,
+    ByHand,
+    /// Its Pilot, with a Targeting autosoft.
+    Itself,
+}
+
+/// How such a weapon is fired.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Mounted {
-    /// Not by remote control.
-    pub by_hand: bool,
+    pub control: Control,
     /// Added to the limit while jumped in.
     pub jumped_in: i32,
     /// The limit with passive targeting, in place of the Accuracy.
@@ -321,12 +330,53 @@ impl Character {
             self.aim(rules, pick, &mut attack);
         }
         let sensor = carrier.sensor(rules).filter(|_| fired && !by_hand);
+        let control = if by_hand {
+            Control::ByHand
+        } else {
+            Control::Remote
+        };
         attack.mounted = Some(Mounted {
-            by_hand,
+            control,
             jumped_in,
             sensor,
         });
         attack
+    }
+
+    /// The same by its vehicle's Pilot (Core p.183, GRW p.186) or that of the firing platform it is
+    /// on (Core p.433, GRW p.435); `None` without a Targeting autosoft for it.
+    pub fn attack_by_itself<'a>(
+        &'a self,
+        rules: &'a Rules,
+        pick: &'a GearPick,
+        host: Option<&GearPick>,
+        weapon: &Weapon,
+    ) -> Option<AttackValues<'a>> {
+        let carrier = self.carrier(rules, pick, host);
+        let platform = pick.platform(rules);
+        let by = carrier.or(platform)?;
+        let pool = self.targeting_pool(rules, by, &pick.id)?;
+        let mut attack = AttackValues::new(Some(pool), 0, Some(weapon));
+        self.load(rules, pick, weapon, &mut attack);
+        let fired = !weapon.modes.is_empty();
+        let [own, _] = pick.recoil(rules, weapon).map(|n| n as i32);
+        if carrier.is_none() {
+            // It fires smartguns only, with their Accuracy (ruling, user 2026-12-25).
+            let (_, aim) = pick.aim(rules, true).filter(|_| fired)?;
+            attack.aim = aim.accuracy;
+            attack.burst_accuracy = 0;
+            let support = by.gear(rules)?.recoil_at(by.rating);
+            attack.recoil = Some([own + support as i32; 2]);
+        } else if fired {
+            let body = by.vehicle(rules).map_or(0, |v| i32::from(v.body));
+            attack.recoil = Some([body + own; 2]);
+        }
+        attack.mounted = Some(Mounted {
+            control: Control::Itself,
+            jumped_in: 0,
+            sensor: by.sensor(rules).filter(|_| fired),
+        });
+        Some(attack)
     }
 
     /// Puts the Agility of the limbs used into the pool.

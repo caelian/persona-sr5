@@ -423,7 +423,7 @@ name = "Tarnmodifikator -1"
 source = { book = "book/sr5-de", page = 436 }
 
 ["feature/robotic-tripod"]
-name = "Feuert eine Smartgun selbst ab: Pilot 3, Zielerfassung 3"
+name = "Feuert eine Smartgun selbst ab"
 source = { book = "book/sr5-de", page = 435 }
 
 ["feature/steadies-movement"]
@@ -491,7 +491,7 @@ name = "Waffenhalterung für höchstens pistolengroße Waffen"
 source = { book = "book/sr5-de", page = 472 }
 
 ["feature/sword-arms"]
-name = "Zwei feste Schwerter mit Zielerfassung (Schwerter) 3"
+name = "Zwei feste Schwerter"
 source = { book = "book/sr5-de", page = 472 }
 
 ["wifi/quick-settings"]

@@ -68,9 +68,10 @@ impl GearArea {
             | GearCategory::Optics
             | GearCategory::Audio
             | GearCategory::Sensors => GearArea::Electronics,
-            GearCategory::Programs | GearCategory::Software | GearCategory::Skillsofts => {
-                GearArea::Software
-            }
+            GearCategory::Programs
+            | GearCategory::Software
+            | GearCategory::Skillsofts
+            | GearCategory::Autosofts => GearArea::Software,
             GearCategory::Headware
             | GearCategory::Eyeware
             | GearCategory::Earware
@@ -107,7 +108,7 @@ impl GearArea {
     /// What the switch of its items says.
     fn switch_title(self) -> &'static str {
         match self {
-            GearArea::Armor | GearArea::Electronics => "Worn",
+            GearArea::Armor => "Worn",
             _ => "In use",
         }
     }
@@ -463,7 +464,7 @@ fn rows(
         ))
     });
     let below = values
-        .chain(effects_rows(rules, pick, cx))
+        .chain(effects_rows(rules, character, pick, cx))
         .chain(included_rows(rules, pick, cx));
     rows.extend(below.map(|r| r.pl(indent(depth))));
     for part in 0..pick.with.len() {
@@ -632,15 +633,25 @@ fn row(
     });
     let mounts = gear.and_then(|g| mount_boxes(rules, &id, g, pick, cx));
     let weapon_mounts = pick.weapon_mounts(rules).filter(|(_, max)| *max > 0);
-    let weapon_mounts = weapon_mounts.map(|(used, max)| {
+    let titled = |key: &str, title: &str, about: &'static str, (used, max)| {
         let gauge = capacity_gauge(used, max, cx);
-        let gauge = div()
-            .h_flex()
-            .gap_2()
-            .child(note("Mounts".into(), cx))
-            .child(gauge);
+        let title = note(title.to_owned(), cx);
+        let gauge = div().h_flex().gap_2().child(title).child(gauge);
+        with_tooltip(format!("{id}-{key}"), about, gauge)
+    };
+    let weapon_mounts = weapon_mounts.map(|slots| {
         let about = "Weapon mounts. A heavy one counts as two.";
-        with_tooltip(format!("{id}-weapon-mounts"), about, gauge)
+        titled("weapon-mounts", "Mounts", about, slots)
+    });
+    let autosofts = pick.autosoft_slots(rules).map(|slots| {
+        let (title, about) = match gear.is_some_and(Gear::is_console) {
+            true => (
+                "Sharing",
+                "Autosofts the slaves of the console use, unless they run any of their own",
+            ),
+            false => ("Autosofts", "Autosofts that run at the same time"),
+        };
+        titled("autosofts", title, about, slots)
     });
     let mut choices = div().h_flex().flex_wrap().ml_auto().gap_2();
     if let Some(detail) = &pick.detail {
@@ -723,6 +734,27 @@ fn row(
             let spirits = spirits(rules, character);
             choices = choices.child(select(button, title, spirits, cx, set));
         }
+        if !pick.factory && asks_model(gear, host.and_then(|h| h.gear(rules))) {
+            let place = at();
+            let set = move |_: &Rules, c: &mut Character, model| {
+                edit_at(c, &place, |p| p.model = Some(model))
+            };
+            let title = model_title(rules, pick);
+            let models = models(rules, character, gear);
+            choices = choices.child(select(format!("{id}-model"), title, models, cx, set));
+        }
+        // Also without a console, so that it can be cleared.
+        if gear.vehicle.is_some() && (pick.slaved || character.console(rules).is_some()) {
+            let i = place[0];
+            let stopped = slaving_stopped_by(rules, character, i);
+            let on = checkbox(format!("{id}-slaved"), pick.slaved, cx, move |_, c, on| {
+                c.gear[i].slaved = on;
+            });
+            let on = on.label("Slaved").disabled(stopped.is_some());
+            let about = "Slave of the rigger console";
+            let about = stopped.map_or(about.to_owned(), |why| capitalized(&why));
+            choices = choices.child(with_tooltip(format!("{id}-slaved-about"), about, on));
+        }
         // Shown while bonded too, so that a problem can be cleared.
         if gear.is_focus() && (pick.bonded || character.foci(rules).magic > 0) {
             let place = at();
@@ -738,9 +770,11 @@ fn row(
         choices = choices.children(add_part(rules, character, gear, pick, host, at(), cx));
     }
     // These have their own buttons.
+    let asks = gear.is_some_and(|g| asks_model(g, host.and_then(|h| h.gear(rules))));
     let label = gear_label(
         rules,
         &GearPick {
+            model: pick.model.clone().filter(|_| pick.factory || !asks),
             side: None,
             class: None,
             spells: None,
@@ -757,6 +791,7 @@ fn row(
         .child(about.flex_initial().min_w_0())
         .children(mounts)
         .children(weapon_mounts)
+        .children(autosofts)
         .children(gauge);
     // In a narrow window the choices go below the name.
     let left = div()
@@ -773,7 +808,8 @@ fn row(
     if columns.rating {
         let mut title = cell(RATING_NOTE).flex_none().h_flex().justify_end();
         let mut steps = cell(STEPPER).flex_none();
-        if let Some((gear, [min, max])) = gear.and_then(|g| Some((g, own_ratings(g)?))) {
+        let rated = gear.filter(|_| !pick.factory);
+        if let Some((gear, [min, max])) = rated.and_then(|g| Some((g, own_ratings(g)?))) {
             let place = at();
             let set = move |rules: &Rules, c: &mut Character, n| {
                 edit_at(c, &place, |p| set_rating(rules, p, n));
@@ -798,6 +834,9 @@ fn row(
             let range = near(level, range);
             steps = steps.child(stepper(format!("{id}-level"), level, range, cx, set));
         }
+        if let Some(rating) = pick.rating.filter(|_| pick.factory) {
+            steps = steps.h_flex().justify_center().child(rating.to_string());
+        }
         row = row.child(title).child(steps);
     }
     if columns.quantity {
@@ -819,8 +858,7 @@ fn row(
     if columns.worn {
         let worn = gear.filter(|_| switched(rules, pick)).map(|gear| {
             let place = at();
-            let stopped = character.skillsoft_stopped_by(rules, pick);
-            let stopped = stopped.filter(|_| pick.stowed);
+            let stopped = stopped_by(rules, character, &place);
             let on = checkbox(format!("{id}-worn"), !pick.stowed, cx, move |r, c, on| {
                 switch(r, c, &place, on)
             })
@@ -972,6 +1010,24 @@ fn spirits(rules: &Rules, character: &Character) -> Vec<(String, String)> {
         .collect()
 }
 
+fn model_title(rules: &Rules, pick: &GearPick) -> String {
+    let model = pick.model.as_ref();
+    model.map_or("Choose…".into(), |id| display_name(rules, "gear", id))
+}
+
+/// What the autosoft can be made for, first what the character has.
+fn models(rules: &Rules, character: &Character, gear: &Gear) -> Vec<(String, String)> {
+    let owned: Vec<_> = character.gear.iter().flat_map(GearPick::all).collect();
+    let owned = |id: &str| owned.iter().any(|p| p.id == id);
+    let models = rules.gear.iter().filter(|g| gear.allows_model(g));
+    let models = models.filter(|g| owned(&g.id) || allowed(rules, character, "gear", &g.id));
+    let mut models: Vec<_> = models
+        .map(|g| (display_name(rules, "gear", &g.id), g.id.clone()))
+        .collect();
+    models.sort_by_cached_key(|(name, id)| (!owned(id), name.to_lowercase()));
+    models
+}
+
 pub(super) fn sides() -> Vec<(String, Side)> {
     Side::ALL.map(|side| (side_title(side), side)).to_vec()
 }
@@ -1055,10 +1111,18 @@ pub(super) fn attack_row(rules: &Rules, id: String, text: AttackText, cx: &App) 
 }
 
 /// "+2 limit Noticing by sight": what the item does at its Rating, and what does not work
-/// while it is in use; then what it does with WiFi.
-fn effects_rows(rules: &Rules, pick: &GearPick, cx: &App) -> impl Iterator<Item = Div> {
-    let texts = [effects_text(rules, pick), wifi_text(rules, pick)];
-    let texts = texts.into_iter().filter(|t| !t.is_empty());
+/// while it is in use, after what it does by itself; then what it does with WiFi.
+fn effects_rows(
+    rules: &Rules,
+    character: &Character,
+    pick: &GearPick,
+    cx: &App,
+) -> impl Iterator<Item = Div> {
+    let console = console_text(rules, character, pick);
+    let own = [effects_text(rules, pick), wifi_text(rules, pick)];
+    let texts = autopilot_texts(rules, character, pick).into_iter();
+    let texts = texts.chain(console).chain(own);
+    let texts = texts.filter(|t| !t.is_empty());
     texts.map(|text| note_row(text, cx))
 }
 
@@ -1131,17 +1195,19 @@ fn note_row(text: String, cx: &App) -> Div {
 /// What is built into the item, first what is sold by itself too; it can't be removed and costs nothing.
 fn included_rows(rules: &Rules, pick: &GearPick, cx: &App) -> impl Iterator<Item = Div> {
     let gear = pick.gear(rules);
-    let vehicle = gear.and_then(|g| g.vehicle.as_ref());
-    // Once bought they are parts, as something goes into them.
-    let mounts = vehicle.filter(|_| pick.with.iter().all(|p| !p.factory));
-    let mounts = mounts.map_or(&[][..], |v| &v.mounts);
-    let mounts = mounts.iter().map(|m| m.id());
+    // Once bought they are parts of their own.
+    let sold = gear.filter(|_| pick.with.iter().all(|p| !p.factory));
+    let sold = sold.into_iter().flat_map(Gear::factory_parts);
+    let sold = sold.map(|part| {
+        let rating = part.rating.map(|n| format!(" {n}")).unwrap_or_default();
+        display_name(rules, "gear", part.id) + &rating
+    });
     let items = gear.map_or(&[][..], |g| &g.includes);
-    let items = items.iter().map(String::as_str);
-    let rows = mounts.chain(items).map(move |id| {
+    let items = items.iter().map(|id| display_name(rules, "gear", id));
+    let rows = sold.chain(items).map(move |name| {
         ruled_row(cx)
             .gap_2()
-            .child(display_name(rules, "gear", id))
+            .child(name)
             .child(note("Included".into(), cx))
     });
     let features = gear.map_or(&[][..], |g| &g.features);
@@ -1268,8 +1334,17 @@ fn gear_offer(
 }
 
 /// The pick with the `text` typed for it, or what is still missing.
-fn finished(rules: &Rules, gear: &Gear, pick: &GearPick, text: &str) -> Result<GearPick, String> {
+fn finished(
+    rules: &Rules,
+    gear: &Gear,
+    host: Option<&GearPick>,
+    pick: &GearPick,
+    text: &str,
+) -> Result<GearPick, String> {
     let text = text.trim();
+    if pick.model.is_none() && asks_model(gear, host.and_then(|h| h.gear(rules))) {
+        return Err(not_chosen("Model"));
+    }
     if gear.names_skill() && pick.skill.is_none() {
         return Err(not_chosen("Skill"));
     }
@@ -1341,7 +1416,7 @@ fn draft_details(
     let pick = this.gear_draft.as_ref()?;
     let gear = pick.gear(rules)?;
     let host = pick_at(&character.gear, place);
-    let finished = finished(rules, gear, pick, &text.read(cx).value());
+    let finished = finished(rules, gear, host, pick, &text.read(cx).value());
     let shown = finished.as_ref().unwrap_or(pick);
     let cost = shown.cost_in(rules, host);
     let mut bought = character.clone();
@@ -1368,9 +1443,15 @@ fn draft_details(
         let excess = format!("Beyond the creation limit: {excess}");
         body = body.child(div().text_color(cx.theme().danger).child(excess));
     }
-    let off = host.is_none() && bought.gear.last().is_some_and(|p| p.stowed);
-    if off {
-        let why = character.skillsoft_stopped_by(rules, shown);
+    let bought_into = match host {
+        Some(_) => pick_at(&bought.gear, place).map_or(&[][..], |h| &h.with),
+        None => &bought.gear[..],
+    };
+    if bought_into.last().is_some_and(|p| p.stowed) {
+        let why = match host {
+            Some(host) => character.autosoft_stopped_by(rules, host),
+            None => character.skillsoft_stopped_by(rules, shown),
+        };
         let why = why.map_or("Goes in switched off".into(), |why| {
             format!("Not running yet: {why}")
         });
@@ -1423,7 +1504,7 @@ fn draft_details(
     }
     body = body
         .children(value_rows(rules, character, pick, host, cx))
-        .children(effects_rows(rules, pick, cx))
+        .children(effects_rows(rules, character, pick, cx))
         .children(included_rows(rules, pick, cx))
         .children(draft_choices(rules, character, place, gear, pick, text, cx))
         .child(line("Price".into(), nuyen(cost), false, cx))
@@ -1476,6 +1557,21 @@ fn draft_choices(
             |this, cx, n| edit_draft(this, cx, |p| p.rating = Some(n)),
         );
         lines.push(line(rating_title(gear).into(), steps, false, cx));
+    }
+    if asks_model(gear, host.and_then(|h| h.gear(rules))) {
+        let models = models(rules, character, gear)
+            .into_iter()
+            .map(|(label, id)| {
+                let set = draft_action(move |p| p.model = Some(id.clone()));
+                (label, set)
+            });
+        let models = menu(
+            "draft-model",
+            model_title(rules, pick),
+            models.collect(),
+            cx,
+        );
+        lines.push(line("Model".into(), models, false, cx));
     }
     if gear.is_implant() && host.is_none() {
         let grades = grades(rules, character, pick).into_iter();
@@ -1765,7 +1861,9 @@ fn suggestions(
 /// limit, e.g. for compartments.
 fn of_use_twice(part: &Gear, host: &Gear) -> bool {
     let in_limb = host.limb.is_some() && !part.goes_in_once();
-    part.choice.is_some() || part.is_sensor() || part.weapon_mount.is_some() || in_limb
+    // A vehicle runs only the autosofts for itself.
+    let named = part.choice.is_some() && !(host.vehicle.is_some() && part.names_own_vehicle());
+    named || part.is_sensor() || part.weapon_mount.is_some() || in_limb
 }
 
 /// Picker of the parts that go into the item at `place`; `None` when none do.
@@ -1797,7 +1895,7 @@ fn add_part(
         .filter(|g| g.size.is_none() || pick.armed_with(rules) == 0)
         .filter(|g| of_use_twice(g, host) || pick.with.iter().all(|p| p.id != g.id))
         .map(|gear| {
-            let part = new_part(gear, pick).in_grade(pick.grade);
+            let part = new_part(rules, gear, pick).in_grade(pick.grade);
             let price = if shares_rating(gear) {
                 nuyen(part.cost(rules))
             } else {
@@ -1886,8 +1984,9 @@ mod tests {
     #[test]
     fn items_are_bought_once_their_choices_are_made() {
         let (rules, _) = rules_and_human();
-        let buy =
-            |pick: &GearPick, text: &str| finished(&rules, pick.gear(&rules).unwrap(), pick, text);
+        let buy = |pick: &GearPick, text: &str| {
+            finished(&rules, pick.gear(&rules).unwrap(), None, pick, text)
+        };
         let mut sin = pick(&rules, "identity/fake-sin");
         sin.rating = Some(4);
         assert_eq!(buy(&sin, " "), Err(not_typed("Name")));
@@ -1913,7 +2012,7 @@ mod tests {
         let (rules, _) = rules_and_human();
         let gear = rules.gear.iter().find(|g| g.id == "focus/qi").unwrap();
         let mut focus = new_pick(gear);
-        let buy = |pick: &GearPick, text| finished(&rules, gear, pick, text);
+        let buy = |pick: &GearPick, text| finished(&rules, gear, None, pick, text);
         let lowest = |id: &str| {
             let mut powers = rules.adept_powers.iter();
             lowest_power(powers.find(|p| p.id == id).unwrap())
@@ -1982,7 +2081,7 @@ mod tests {
 
         let mut recorder = pick(&rules, "bio/reflex-recorder");
         let gear = recorder.gear(&rules).unwrap();
-        let buy = |pick: &GearPick, text| finished(&rules, gear, pick, text);
+        let buy = |pick: &GearPick, text| finished(&rules, gear, None, pick, text);
         let open = effects_text(&rules, &recorder);
         assert_eq!(open, "Doesn't work with Skillwires");
         recorder.skill = Some("skill/exotic-melee-weapon".into());
@@ -2015,6 +2114,10 @@ mod tests {
         ));
         assert!(!twice("cyber/limb-armor", "cyber/obvious-full-arm"));
         assert!(!twice("device/sim-module", "device/meta-link"));
+        // A vehicle runs only those for itself.
+        let (evasion, targeting) = ("software/evasion-autosoft", "software/targeting-autosoft");
+        assert!(twice(evasion, "device/radio-shack-remote-controller"));
+        assert!(!twice(evasion, "drone/steel-lynx") && twice(targeting, "drone/steel-lynx"));
     }
 
     #[test]

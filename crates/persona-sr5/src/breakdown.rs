@@ -196,6 +196,7 @@ fn base_part(part: BasePart, n: i32) -> String {
             format!("Essence {n} (from {exact})")
         }
         BasePart::Essence(_) => format!("Essence {n}"),
+        BasePart::Autosoft(soft) => format!("{} {n}", soft.name()),
         BasePart::WornArmor => format!("Worn armor {n}"),
         part => format!("{part:?} {n}"),
     }

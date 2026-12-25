@@ -3,7 +3,34 @@ use crate::rules::{Fits, Gear, PartKind, Vehicle, WeaponSize};
 
 const SENSOR_ARRAY: &str = "sensor/array";
 const RIGGER_INTERFACE: &str = "vehicle-mod/rigger-interface";
+const TARGETING: &str = "software/targeting-autosoft";
 const MANUAL_OPERATION: &str = "vehicle-mod/manual-operation";
+
+/// A part an item is sold with, which something goes into or which can be switched off.
+#[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct FactoryPart<'a> {
+    pub id: &'a str,
+    pub rating: Option<u8>,
+    pub model: Option<&'a str>,
+}
+
+impl Gear {
+    pub fn factory_parts(&self) -> impl Iterator<Item = FactoryPart<'_>> {
+        let mounts = self.vehicle.iter().flat_map(|v| &v.mounts);
+        let mounts = mounts.map(|m| FactoryPart {
+            id: m.id(),
+            rating: None,
+            model: None,
+        });
+        let targeting = self.targeting.map(|rating| FactoryPart {
+            id: TARGETING,
+            rating: Some(rating),
+            // For a vehicle's own weapon; a firing platform's is for whatever it is on.
+            model: self.vehicle.is_some().then_some(&*self.id),
+        });
+        mounts.chain(targeting)
+    }
+}
 
 impl GearPick {
     pub fn vehicle<'a>(&self, rules: &'a Rules) -> Option<&'a Vehicle> {
@@ -30,11 +57,19 @@ impl GearPick {
     }
 
     /// Whether the parts it is sold with are those `gear`, the item it is, has.
-    pub(super) fn has_factory_mounts(&self, gear: &Gear) -> bool {
-        let sold = gear.vehicle.iter().flat_map(|v| &v.mounts);
-        let mut sold: Vec<_> = sold.map(|m| (m.id(), 1)).collect();
+    pub(super) fn has_factory_parts(&self, gear: &Gear) -> bool {
+        let mut sold: Vec<_> = gear.factory_parts().map(|part| (part, 1)).collect();
         let has = self.with.iter().filter(|p| p.factory);
-        let mut has: Vec<_> = has.map(|p| (&*p.id, p.quantity)).collect();
+        let has = has.map(|p| {
+            let (id, model) = (&*p.id, p.model.as_deref());
+            let part = FactoryPart {
+                id,
+                rating: p.rating,
+                model,
+            };
+            (part, p.quantity)
+        });
+        let mut has: Vec<_> = has.collect();
         sold.sort_unstable();
         has.sort_unstable();
         sold == has

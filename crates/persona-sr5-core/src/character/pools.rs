@@ -1,7 +1,7 @@
 use super::foci::only_best_focus;
 use super::implants::boosts_reaction;
 use super::*;
-use crate::rules::{Fires, GearChoice, Weapon};
+use crate::rules::{Autosoft, Fires, GearChoice, Weapon};
 
 impl Character {
     /// `base` plus the `modify` effects on `wanted`.
@@ -1048,6 +1048,10 @@ pub enum BasePart {
     Accessories,
     /// Exact; the value is rounded up.
     Essence(Essence),
+    /// What a vehicle has in place of attributes.
+    Pilot,
+    /// What it has in place of the skill.
+    Autosoft(Autosoft),
 }
 
 /// What one source adds to a test or limit.

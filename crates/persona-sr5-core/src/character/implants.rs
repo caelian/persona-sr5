@@ -68,6 +68,7 @@ impl Character {
             pick.stowed = true;
         }
         self.gear.push(pick);
+        self.slave_drones(rules, self.gear.len() - 1);
     }
 
     /// Puts the item on or takes it off; an implant switched on switches off what does not

@@ -17,6 +17,7 @@ pub fn new_pick(gear: &Gear) -> GearPick {
         detail: None,
         spells: None,
         spirit: None,
+        model: None,
         power: None,
         bonded: false,
         price: None,
@@ -28,6 +29,7 @@ pub fn new_pick(gear: &Gear) -> GearPick {
         grade: Grade::Standard,
         stowed: false,
         offline: false,
+        slaved: false,
         factory: false,
         with: Vec::new(),
     }
@@ -40,13 +42,44 @@ pub fn shares_rating(part: &Gear) -> bool {
 }
 
 /// One of the part for `host`, at the host's Rating where the two belong together.
-pub fn new_part(gear: &Gear, host: &GearPick) -> GearPick {
+pub fn new_part(rules: &Rules, gear: &Gear, host: &GearPick) -> GearPick {
     let mut part = new_pick(gear);
     if let (true, Some([min, max]), Some(rating)) = (shares_rating(gear), gear.ratings, host.rating)
     {
         part.rating = Some(rating.clamp(min, max));
     }
+    if gear.names_own_vehicle() && host.vehicle(rules).is_some() {
+        part.model = Some(host.id.clone());
+    }
     part
+}
+
+/// Whether the player chooses what the autosoft is made for: not where only one makes sense.
+pub fn asks_model(gear: &Gear, host: Option<&Gear>) -> bool {
+    match gear.choice {
+        Some(GearChoice::Vehicle) => host.is_none_or(Gear::is_console),
+        Some(GearChoice::MountedWeapon) => host.is_none_or(Gear::names_models),
+        _ => false,
+    }
+}
+
+/// Why the soft at `place` can't be switched on beside what runs already.
+pub fn stopped_by(rules: &Rules, c: &Character, place: &[usize]) -> Option<String> {
+    let pick = pick_at(&c.gear, place).filter(|p| p.stowed)?;
+    if pick.gear(rules)?.autosoft.is_some() {
+        let host = pick_at(&c.gear, &place[..place.len() - 1])?;
+        return c.autosoft_stopped_by(rules, host);
+    }
+    c.skillsoft_stopped_by(rules, pick)
+}
+
+/// Why no more of the vehicle can be slaves of the console.
+pub fn slaving_stopped_by(rules: &Rules, c: &Character, i: usize) -> Option<String> {
+    let pick = c.gear.get(i).filter(|p| !p.slaved)?;
+    let (used, max) = c.slaves(rules)?;
+    let left = max.saturating_sub(used);
+    let taken = u32::from(pick.quantity) > left;
+    taken.then(|| format!("{left} of {max} slaves of the console left"))
 }
 
 /// Sets the Rating, also of the parts that share it and had the same one.
@@ -203,9 +236,15 @@ pub fn barred(rules: &Rules, character: &Character, pick: &GearPick) -> Option<S
 
 /// Puts the item into the one at `place`, or into the list when that is empty.
 pub fn buy(rules: &Rules, c: &mut Character, place: &Place, mut pick: GearPick) {
+    add_factory_parts(rules, &mut pick);
     if place.is_empty() {
-        add_factory_mounts(rules, &mut pick);
         return c.add_gear(rules, pick);
+    }
+    let gear = pick.gear(rules);
+    if gear.is_some_and(|g| g.autosoft.is_some())
+        && let Some(host) = pick_at(&c.gear, place)
+    {
+        pick.stowed = c.autosoft_stopped_by(rules, host).is_some();
     }
     let includes = pick.gear(rules).map_or(&[][..], |g| &g.includes);
     // Only the implant itself has the grade.
@@ -213,20 +252,22 @@ pub fn buy(rules: &Rules, c: &mut Character, place: &Place, mut pick: GearPick) 
     edit_at(c, place, |host| fit_part(host, part, includes));
 }
 
-/// Adds the weapon mounts a vehicle is sold with, unless they are there.
-fn add_factory_mounts(rules: &Rules, pick: &mut GearPick) {
+/// Adds the parts the item is sold with, unless they are there.
+fn add_factory_parts(rules: &Rules, pick: &mut GearPick) {
     if pick.with.iter().any(|p| p.factory) {
         return;
     }
-    let mounts = pick.vehicle(rules).map_or(&[][..], |v| &v.mounts);
-    let mounts = mounts.iter().filter_map(|m| {
-        let gear = rules.gear.iter().find(|g| g.id == m.id())?;
+    let parts = pick.gear(rules).into_iter().flat_map(Gear::factory_parts);
+    let parts = parts.filter_map(|part| {
+        let gear = rules.gear.iter().find(|g| g.id == part.id)?;
         Some(GearPick {
+            rating: part.rating,
+            model: part.model.map(str::to_owned),
             factory: true,
             ..new_pick(gear)
         })
     });
-    pick.with.splice(0..0, mounts);
+    pick.with.splice(0..0, parts);
 }
 
 /// Adds the part in place of those it includes, which would be paid twice.
@@ -302,7 +343,7 @@ mod tests {
         c.gear = vec![eyes];
         let smartlink = rules.gear.iter().find(|g| g.id == "cyber/smartlink");
         let smartlink = smartlink.unwrap();
-        let part = new_part(smartlink, &c.gear[0]).in_grade(Grade::Alphaware);
+        let part = new_part(&rules, smartlink, &c.gear[0]).in_grade(Grade::Alphaware);
         assert_eq!(misfit(&rules, &c, &[0], smartlink, part.rating), None);
         buy(&rules, &mut c, &vec![0], part);
         // The grade stays with the implant.
@@ -385,7 +426,7 @@ mod tests {
         let mut sin = pick(&rules, "identity/fake-sin");
         sin.rating = Some(4);
         sin.with = vec![
-            new_part(licence, &sin),
+            new_part(&rules, licence, &sin),
             pick(&rules, "identity/fake-license"),
         ];
         let ratings = |sin: &GearPick| [sin.rating, sin.with[0].rating, sin.with[1].rating];
@@ -399,12 +440,12 @@ mod tests {
         let (rules, _) = rules_and_human();
         let function = |id: &str| rules.gear.iter().find(|g| g.id == id).unwrap();
         let mut sensor = pick(&rules, "sensor/single");
-        sensor.with = vec![new_part(function("sensor/camera"), &sensor)];
+        sensor.with = vec![new_part(&rules, function("sensor/camera"), &sensor)];
         assert_eq!(sensor.with[0].rating, Some(2));
         set_rating(&rules, &mut sensor, 4);
         assert_eq!(sensor.with[0].rating, Some(4));
         assert_eq!(
-            new_part(function("sensor/ultrasound"), &sensor).rating,
+            new_part(&rules, function("sensor/ultrasound"), &sensor).rating,
             None
         );
     }

@@ -529,6 +529,10 @@ pub struct GearPick {
     /// The type of spirit a focus is made for.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub spirit: Option<String>,
+    /// The item an autosoft is made for: the vehicle, or for Targeting the weapon. Left out in a
+    /// smart firing platform, where it is always the weapon that is on it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub model: Option<String>,
     /// What a qi focus gives; its Force is 4 times the Power Points that would cost.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub power: Option<PowerPick>,
@@ -557,14 +561,18 @@ pub struct GearPick {
     /// Of an implant and all its parts.
     #[serde(default, skip_serializing_if = "is_standard")]
     pub grade: Grade,
-    /// Not worn, or an implant or focus that is switched off.
+    /// Not worn, or an implant, focus or soft that is switched off.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub stowed: bool,
     /// Its WiFi is switched off, and with it what needs WiFi.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub offline: bool,
-    /// Of a weapon mount: its vehicle is sold with it, so it costs nothing and stays. They come
-    /// with the vehicle when it is bought.
+    /// Of a vehicle: a slave of the rigger console, whose autosofts it uses while it runs none
+    /// of its own.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub slaved: bool,
+    /// Of a weapon mount or an autosoft: what it is in is sold with it, so it costs nothing and
+    /// stays. They come with the item when it is bought.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub factory: bool,
     /// E.g. the licences on a fake SIN.

@@ -89,6 +89,39 @@ impl WeaponMount {
     }
 }
 
+/// What a vehicle does by itself, each with an autosoft of its own (Core p.269, GRW p.267).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Autosoft {
+    Clearsight,
+    ElectronicWarfare,
+    Evasion,
+    Maneuvering,
+    Stealth,
+    Targeting,
+}
+
+impl Autosoft {
+    pub fn name(self) -> &'static str {
+        match self {
+            Autosoft::Clearsight => "Clearsight",
+            Autosoft::ElectronicWarfare => "Electronic Warfare",
+            Autosoft::Evasion => "Evasion",
+            Autosoft::Maneuvering => "Maneuvering",
+            Autosoft::Stealth => "Stealth",
+            Autosoft::Targeting => "Targeting",
+        }
+    }
+
+    /// What it is rolled for.
+    pub fn test(self) -> &'static str {
+        match self {
+            Autosoft::Clearsight => "Perception",
+            other => other.name(),
+        }
+    }
+}
+
 /// How large a firearm is, by the Concealability table (Core p.420, GRW p.422).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
 #[serde(rename_all = "kebab-case")]

@@ -338,6 +338,30 @@ source = { book = "book/sr5-de", page = 446 }
 name = "Linguasoft"
 source = { book = "book/sr5-de", page = 446 }
 
+["software/clearsight-autosoft"]
+name = "Clearsight-Autosoft"
+source = { book = "book/sr5-de", page = 267 }
+
+["software/electronic-warfare-autosoft"]
+name = "Autosoft Elektronische Kriegsführung"
+source = { book = "book/sr5-de", page = 267 }
+
+["software/evasion-autosoft"]
+name = "Ausweichen-Autosoft"
+source = { book = "book/sr5-de", page = 267 }
+
+["software/maneuvering-autosoft"]
+name = "Manövrieren-Autosoft"
+source = { book = "book/sr5-de", page = 267 }
+
+["software/stealth-autosoft"]
+name = "Stealth-Autosoft"
+source = { book = "book/sr5-de", page = 267 }
+
+["software/targeting-autosoft"]
+name = "Zielerfassungs-Autosoft"
+source = { book = "book/sr5-de", page = 267 }
+
 ["identity/fake-sin"]
 name = "Gefälschte SIN"
 source = { book = "book/sr5-de", page = 447 }

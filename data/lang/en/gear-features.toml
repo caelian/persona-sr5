@@ -423,7 +423,7 @@ name = "Concealability -1"
 source = { book = "book/sr5", page = 431 }
 
 ["feature/robotic-tripod"]
-name = "Fires a smartgun by itself: Pilot 3, Targeting 3"
+name = "Fires a smartgun by itself"
 source = { book = "book/sr5", page = 433 }
 
 ["feature/steadies-movement"]
@@ -491,7 +491,7 @@ name = "Its weapon mount takes a pistol-sized weapon at most"
 source = { book = "book/sr5", page = 466 }
 
 ["feature/sword-arms"]
-name = "Two fixed swords with Targeting (Swords) 3"
+name = "Two fixed swords"
 source = { book = "book/sr5", page = 466 }
 
 ["wifi/quick-settings"]

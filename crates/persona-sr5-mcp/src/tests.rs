@@ -473,6 +473,51 @@ fn vehicles_come_with_their_values() {
 }
 
 #[test]
+fn drones_run_autosofts() {
+    let server = started();
+    let clearsight = "software/clearsight-autosoft";
+    let evasion = "software/evasion-autosoft";
+    let setup = json!([
+        { "edit": "buy-gear", "pick": { "id": "device/radio-shack-remote-controller" } },
+        { "edit": "buy-gear", "pick": { "id": "drone/ares-duelist" } },
+    ]);
+    edit(&server, setup, false).unwrap();
+    let refused = |edits| edit(&server, edits, false).unwrap_err();
+    let into_console = |model: Value| json!([{ "edit": "buy-gear", "pick": { "id": evasion, "rating": 2, "model": model }, "into": [0] }]);
+    assert!(refused(into_console(json!(null))).contains("needs a `model`"));
+    assert!(refused(into_console(json!("weapon/ak-97"))).contains("not made for"));
+    edit(&server, into_console(json!("drone/ares-duelist")), false).unwrap();
+    let read = || server.desk().read(None).unwrap()["values"].take();
+    let evade = |values: &Value| {
+        let test = &values["vehicles"][0]["by-itself"]["tests"][2];
+        json!([test["test"], test["dice"], test["autosoft"]])
+    };
+    // Its own Targeting keeps the console's out.
+    let values = read();
+    assert_eq!(evade(&values), json!(["Evasion", 3, false]));
+    assert_eq!(values["weapons"][0]["by-itself"]["dice"], 6);
+    assert_eq!(values["rigger-console"]["slaves"], 1);
+    assert_eq!(values["rigger-console"]["noise-reduction-left"], 1);
+    let off = json!([{ "edit": "switch-gear", "place": [1, 0], "on": false }]);
+    edit(&server, off, false).unwrap();
+    assert_eq!(evade(&read()), json!(["Evasion", 5, true]));
+    let freed = json!([{ "edit": "slave-vehicle", "vehicle": 1, "on": false }]);
+    edit(&server, freed, false).unwrap();
+    assert_eq!(evade(&read()), json!(["Evasion", 3, false]));
+
+    // For the drone it goes into without a word; the third finds no slot.
+    let own = |id| json!({ "edit": "buy-gear", "pick": { "id": id, "rating": 1 }, "into": [1] });
+    edit(&server, json!([own(clearsight), own(evasion)]), false).unwrap();
+    assert_eq!(evade(&read()), json!(["Evasion", 4, true]));
+    let on = json!([{ "edit": "switch-gear", "place": [1, 0], "on": true }]);
+    assert!(refused(on).contains("no autosoft slot left"));
+    let rate = json!([{ "edit": "set-gear-rating", "place": [1, 0], "rating": 6 }]);
+    assert!(refused(rate).contains("sold with"));
+    let console = json!([{ "edit": "slave-vehicle", "vehicle": 0, "on": true }]);
+    assert!(refused(console).contains("no vehicle"));
+}
+
+#[test]
 fn skills_and_gear() {
     let server = started();
     let edits = json!([

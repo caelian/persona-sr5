@@ -1,5 +1,5 @@
 use super::{
-    Attribute, AttributeKind, AttributeRef, Effect, LimitRef, PoolTarget, Rules, Skill,
+    Attribute, AttributeKind, AttributeRef, Autosoft, Effect, LimitRef, PoolTarget, Rules, Skill,
     SkillCategory, SpellCategory, Stat, Vehicle, WeaponMount, WeaponSize, chooses_skill,
     chooses_spirit,
 };
@@ -51,6 +51,10 @@ pub struct Gear {
     pub vehicle: Option<Vehicle>,
     /// Of a modification: the mount it adds to a vehicle.
     pub weapon_mount: Option<WeaponMount>,
+    /// The test of a vehicle it is for.
+    pub autosoft: Option<Autosoft>,
+    /// The Rating of the Targeting autosoft it is sold with.
+    pub targeting: Option<u8>,
     /// Of a firearm: what decides which weapon mounts of vehicles take it.
     pub size: Option<WeaponSize>,
     /// How it attacks, one entry for each way to use it.
@@ -253,6 +257,47 @@ impl Gear {
         self.category == GearCategory::Skillsofts
     }
 
+    /// Whether a purchase names the model of vehicle or weapon it is made for.
+    pub fn names_model(&self) -> bool {
+        matches!(
+            self.choice,
+            Some(GearChoice::Vehicle | GearChoice::MountedWeapon)
+        )
+    }
+
+    /// Whether it is an autosoft that a vehicle runs only for its own model.
+    pub fn names_own_vehicle(&self) -> bool {
+        self.choice == Some(GearChoice::Vehicle)
+    }
+
+    /// Whether it can be for such an item.
+    pub fn allows_model(&self, model: &Gear) -> bool {
+        match self.choice {
+            Some(GearChoice::Vehicle) => model.vehicle.is_some(),
+            // Also a vehicle that is armed by itself.
+            Some(GearChoice::MountedWeapon) => {
+                model.size.is_some() || model.vehicle.is_some() && !model.weapons.is_empty()
+            }
+            _ => false,
+        }
+    }
+
+    pub fn is_console(&self) -> bool {
+        self.category == GearCategory::RiggerConsoles
+    }
+
+    /// How many autosofts run on it at once: up to the Sharing of a console, else half the
+    /// Device Rating, rounded up (Core p.267, p.269, GRW p.265, p.267).
+    pub fn autosofts_max(&self) -> Option<u8> {
+        let runs = self.takes.contains(&PartKind::Autosoft);
+        let device = self.device_rating_at(None).filter(|_| runs)?;
+        Some(if self.is_console() {
+            device
+        } else {
+            device.div_ceil(2)
+        })
+    }
+
     /// Whether a purchase names a skill.
     pub fn names_skill(&self) -> bool {
         matches!(
@@ -302,9 +347,9 @@ impl Gear {
     }
 
     /// Whether it is put on and taken off by itself, not with its host, or an implant
-    /// that can be switched off, a skillsoft that can be stopped or a focus.
+    /// that can be switched off, a soft that can be stopped or a focus.
     pub fn has_switch(&self) -> bool {
-        if self.is_skillsoft() || self.is_focus() {
+        if self.is_skillsoft() || self.is_focus() || self.autosoft.is_some() {
             return true;
         }
         if self.is_implant() {
@@ -492,6 +537,15 @@ impl Gear {
         }
         if self.weapon_mount.is_some() != (self.fits == Some(Fits::Kind(PartKind::WeaponMount))) {
             problems.push("`weapon-mount` goes with fitting as one".to_owned());
+        }
+        if self.targeting.is_some() && !self.takes.contains(&PartKind::Autosoft) {
+            problems.push("`targeting` is for what takes an `autosoft`".to_owned());
+        }
+        if self.autosoft.is_some() != (self.category == GearCategory::Autosofts) {
+            problems.push("`autosoft` goes with the category".to_owned());
+        }
+        if self.autosoft.is_some() && self.ratings.is_none() {
+            problems.push("an autosoft needs `ratings`".to_owned());
         }
         if self.size.is_some() && (self.weapons.is_empty() || self.fits.is_some()) {
             problems.push("`size` is for weapons that are no part".to_owned());
@@ -749,6 +803,7 @@ pub enum GearCategory {
     Programs,
     Software,
     Skillsofts,
+    Autosofts,
     Identification,
     Tools,
     SecurityDevices,
@@ -783,7 +838,7 @@ pub enum GearCategory {
 }
 
 impl GearCategory {
-    pub const ALL: [GearCategory; 70] = [
+    pub const ALL: [GearCategory; 71] = [
         GearCategory::Blades,
         GearCategory::Clubs,
         GearCategory::OtherMelee,
@@ -823,6 +878,7 @@ impl GearCategory {
         GearCategory::Programs,
         GearCategory::Software,
         GearCategory::Skillsofts,
+        GearCategory::Autosofts,
         GearCategory::Identification,
         GearCategory::Tools,
         GearCategory::SecurityDevices,
@@ -895,9 +951,10 @@ impl GearCategory {
             GearCategory::Optics => "vision",
             GearCategory::Audio => "audio",
             GearCategory::Sensors => "sensor",
-            GearCategory::Programs | GearCategory::Software | GearCategory::Skillsofts => {
-                "software"
-            }
+            GearCategory::Programs
+            | GearCategory::Software
+            | GearCategory::Skillsofts
+            | GearCategory::Autosofts => "software",
             GearCategory::Identification => "identity",
             GearCategory::Tools
             | GearCategory::SecurityDevices
@@ -972,6 +1029,7 @@ impl GearCategory {
             GearCategory::Programs => "Programs",
             GearCategory::Software => "Software",
             GearCategory::Skillsofts => "Skillsofts",
+            GearCategory::Autosofts => "Autosofts",
             GearCategory::Identification => "Identification",
             GearCategory::Tools => "Tools",
             GearCategory::SecurityDevices => "Security devices",
@@ -1039,6 +1097,10 @@ pub enum GearChoice {
     Spirit,
     /// The adept power in a qi focus, which sets its Force.
     Power,
+    /// The model of vehicle or drone an autosoft is made for.
+    Vehicle,
+    /// The model of weapon one is made for, that a vehicle can carry.
+    MountedWeapon,
 }
 
 /// What a part goes into.
@@ -1095,6 +1157,10 @@ pub enum PartKind {
     /// A weapon mount on a vehicle.
     WeaponMount,
     ManualOperation,
+    /// What anything with a Pilot runs.
+    Autosoft,
+    /// What only the vehicle it is made for runs, or a console for it.
+    ModelAutosoft,
 }
 
 /// Where an accessory goes on a weapon, Core p.417, GRW p.419.

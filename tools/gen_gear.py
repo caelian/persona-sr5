@@ -229,7 +229,7 @@ KINDS = {
     "vision": ["optics"],
     "audio": ["audio"],
     "sensor": ["sensors"],
-    "software": ["programs", "software", "skillsofts"],
+    "software": ["programs", "software", "skillsofts", "autosofts"],
     "identity": ["identification"],
     "tool": ["tools", "security-devices", "burglary-tools", "industrial-chemicals", "survival-gear"],
     "medical": ["medical"],
@@ -312,7 +312,7 @@ for id, en, de, device, avail, cost, processing, firewall in [
     ("triox-ubermensch", "Triox UberMensch", None, 6, 18, 140000, 8, 7),
 ]:
     g(id, (en, 267), (de or en, 443), "rigger-consoles", cost, avail, R, device,
-      HOT_SIM + [feature(*(x[0] for x in COMMLINK))])
+      HOT_SIM + [feature(*(x[0] for x in COMMLINK)), 'takes = ["autosoft", "model-autosoft"]'])
 
 # Core p.440 / GRW p.443.
 for id, en, de, device, avail, cost in [
@@ -410,6 +410,20 @@ for id, en, de, cost, avail, choice in [
     ("linguasoft", "Linguasoft", None, 1000, 1, "language"),
 ]:
     g(id, (en, 442), (de or en, 446), "skillsofts", per(cost), per(avail), extra=[RATED, f"choice = {q(choice)}"])
+
+# Core p.269-270, p.442 / GRW p.267, p.446. `model`: made for one model of vehicle or weapon, by
+# the rule text; an example has Targeting for a class of weapons instead (Core p.184 / GRW p.186).
+for soft, en, page, de, choice in [
+    ("clearsight", "Clearsight", 269, "Clearsight-Autosoft", None),
+    ("electronic-warfare", "Electronic Warfare", 269, "Autosoft Elektronische Kriegsführung", None),
+    ("evasion", "Evasion", 269, "Ausweichen-Autosoft", "vehicle"),
+    ("maneuvering", "Maneuvering", 269, "Manövrieren-Autosoft", "vehicle"),
+    ("stealth", "Stealth", 270, "Stealth-Autosoft", "vehicle"),
+    ("targeting", "Targeting", 270, "Zielerfassungs-Autosoft", "mounted-weapon"),
+]:
+    g(soft + "-autosoft", (en + " autosoft", page), (de, 267), "autosofts", per(500), per(2),
+      extra=[RATED, fits("model-autosoft" if choice == "vehicle" else "autosoft"), f"autosoft = {q(soft)}"]
+      + ([f"choice = {q(choice)}"] if choice else []))
 
 # Core p.443 / GRW p.446-447. Each licence belongs to one fake SIN and one kind of item or
 # activity; `detail` = the SIN's name, or what the licence permits.
@@ -1111,7 +1125,7 @@ for i, (id, en, de, toml) in enumerate(G):
         G[i] = (id, en, de, toml.replace("\ncost = ", f"\nconflicts = [{', '.join(map(q, others))}]\ncost = ", 1))
 
 ids, built_in = {x[0] for x in G}, {x[0] for x in FEATURES}
-assert len(ids) == len(G) == 527, len(G)
+assert len(ids) == len(G) == 533, len(G)
 assert len(built_in) == len(FEATURES), "a feature is there twice"
 assert {*SAME_AS} <= built_in, SAME_AS
 named = {*SAME_AS.values()} | {x for pair in CONFLICTS for x in pair}
@@ -1155,7 +1169,8 @@ HEAD = """# Gear (Core p.243-246, p.267, p.318-320, p.421-466 / GRW p.241-243, p
 # `vehicle`: its values, `handling` and `speed` on and off the road; without `seats` it is a drone.
 # `mounts` in it: the weapon mounts it is sold with, `mount-body`: more Body when counting how many
 # fit; `mount-size`: the largest weapon they take, `manual-mounts`: those it is sold with work by hand
-# too. `weapon-mount`: the kind of mount a modification is; `size`: how large a weapon for one is."""
+# too. `autosoft`: what test of a vehicle it is for; `targeting`: the Rating of the Targeting
+# autosoft it is sold with. `weapon-mount`: the kind of mount a modification is; `size`: how large a weapon for one is."""
 write("data/gear.toml", "\n\n".join([HEAD] + [x[3] for x in G]) + "\n")
 write("data/lang/en/gear.toml", texts(G, 1, "sr5", {"identity/fake-license": LICENSES}))
 write("data/lang/de/gear.toml", texts(G, 2, "sr5-de", {"identity/fake-license": LICENSES}))

@@ -1,6 +1,7 @@
 use super::*;
 use crate::rules::Amount;
 
+mod autosofts;
 mod check;
 mod convert;
 mod creation;

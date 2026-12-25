@@ -3,7 +3,9 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::{Path, PathBuf, absolute};
 use std::sync::Arc;
 
-use persona_sr5_core::character::{Character, DicePool, GUNNERY, NATURAL, Scope, SkillKey};
+use persona_sr5_core::character::{
+    Character, DicePool, GUNNERY, GearPick, NATURAL, Scope, SkillKey,
+};
 use persona_sr5_core::edit::{attribute_range, attribute_start, losses, new_character};
 use persona_sr5_core::files::replace_file;
 use persona_sr5_core::names::{
@@ -412,6 +414,28 @@ fn dice_specialized(pool: &DicePool, name: impl Fn(&str) -> String) -> Map<Strin
     special.collect()
 }
 
+/// What the Pilot of the vehicle or firing platform rolls when nobody controls it.
+fn autopilot(rules: &Rules, c: &Character, pick: &GearPick) -> Option<Value> {
+    let auto = c.autopilot(rules, pick)?;
+    let slots = pick.autosoft_slots(rules);
+    let tests = auto.tests.iter();
+    let tests = tests.map(|t| {
+        json!({
+            "test": t.kind.test(),
+            "dice": t.dice,
+            // Without one the books have no rule: the dice are Persona's reading.
+            "autosoft": t.trained,
+        })
+    });
+    Some(json!({
+        "initiative": auto.initiative.map(|(value, dice)| format!("{value} + {dice}D6")),
+        "autosofts-running": slots.map(|(used, _)| used),
+        "autosofts-max": slots.map(|(_, max)| max),
+        "autosofts-of-console": auto.shared,
+        "tests": tests.collect::<Vec<_>>(),
+    }))
+}
+
 /// What the picks lead to.
 fn values(rules: &Rules, c: &Character) -> Value {
     let attributes = NATURAL.into_iter().chain(SPECIAL).filter_map(|a| {
@@ -490,12 +514,25 @@ fn values(rules: &Rules, c: &Character) -> Value {
             let range = attack.range;
             let carrier = c.carrier(rules, pick, host);
             let by_hand = c.attack_by_hand(rules, pick, host, weapon);
+            let by_itself = c.attack_by_itself(rules, pick, host, weapon);
+            let by_itself = by_itself.map(|a| {
+                json!({
+                    "dice": a.pool.as_ref().map(|pool| pool.total()),
+                    "accuracy-bonus": a.accuracy + i32::from(a.aim),
+                    "limit-with-sensor-targeting": a.mounted.and_then(|m| m.sensor),
+                    "recoil-compensation": a.recoil.map(|[plain, _]| plain),
+                })
+            });
+            let platforms = pick.with.iter();
+            let platform = platforms.filter_map(|p| autopilot(rules, c, p)).next();
             let mounted = attack.mounted;
             json!({
                 "weapon": gear_label(rules, pick),
                 "vehicle": carrier.map(|v| gear_label(rules, v)),
                 "skill": mounted.map_or(&*weapon.skill, |_| GUNNERY),
                 "dice-by-hand": by_hand.and_then(|a| a.pool).map(|pool| pool.total()),
+                "by-itself": by_itself,
+                "firing-platform": platform,
                 "limit-with-sensor-targeting": mounted.and_then(|m| m.sensor),
                 "limit-bonus-jumped-in": mounted.map(|m| m.jumped_in),
                 "dice": attack.pool.as_ref().map(|pool| pool.total()),
@@ -543,6 +580,20 @@ fn values(rules: &Rules, c: &Character) -> Value {
             "seats": vehicle.seats,
             "weapon-mounts-used": mounts.map(|(used, _)| used),
             "weapon-mounts-max": mounts.map(|(_, max)| max),
+            "slaved": pick.slaved,
+            "by-itself": autopilot(rules, c, pick),
+        })
+    });
+    let console = c.console(rules).map(|console| {
+        let sharing = console.autosoft_slots(rules);
+        let slaves = c.slaves(rules);
+        json!({
+            "console": gear_label(rules, console),
+            "autosofts-shared": sharing.map(|(used, _)| used),
+            "autosofts-max": sharing.map(|(_, max)| max),
+            "noise-reduction-left": sharing.map(|(used, max)| max.saturating_sub(used)),
+            "slaves": slaves.map(|(used, _)| used),
+            "slaves-max": slaves.map(|(_, max)| max),
         })
     });
     let load = c.skillsoft_load(rules);
@@ -576,6 +627,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
         "unarmed": unarmed.collect::<Vec<_>>(),
         "weapons": weapons.collect::<Vec<_>>(),
         "vehicles": vehicles.collect::<Vec<_>>(),
+        "rigger-console": console,
         "cyberlimbs": limbs.collect::<Vec<_>>(),
         "lifestyles": lifestyles.collect::<Vec<_>>(),
         "other-upkeep-a-month": upkeep,

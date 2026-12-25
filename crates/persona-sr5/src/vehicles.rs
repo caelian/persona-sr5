@@ -1,6 +1,8 @@
 //! What vehicles and drones are like, in the words of the book tables.
 
 use super::*;
+use persona_sr5_core::character::AutopilotTest;
+use persona_sr5_core::rules::Autosoft;
 
 /// The lines "Pilot Aircraft · Handling 4 · Speed 3 · Acceleration 2" and "Body 1 · Armor 0 · …"
 /// with the dice of `character` to drive it.
@@ -34,6 +36,70 @@ pub(super) fn vehicle_text<'a>(
     })
 }
 
+/// "By itself: Initiative 6 + 4D6 · Perception 5 (Sensor 3)": what the Pilot of a vehicle or a
+/// firing platform rolls, first with its autosofts, then without. Not for what only moves with
+/// someone at the controls.
+pub(super) fn autopilot_texts(
+    rules: &Rules,
+    character: &Character,
+    pick: &GearPick,
+) -> Vec<String> {
+    let Some(auto) = character.autopilot(rules, pick) else {
+        return Vec::new();
+    };
+    if auto.initiative.is_none() && !auto.runs_autosofts() {
+        return Vec::new();
+    }
+    let vehicle = pick.vehicle(rules);
+    let test = |test: &AutopilotTest| {
+        let limit = match test.kind {
+            Autosoft::Clearsight => pick.sensor(rules).map(|n| format!(" (Sensor {n})")),
+            Autosoft::ElectronicWarfare | Autosoft::Targeting => None,
+            _ => vehicle.map(|v| format!(" (Handling {})", road_text(v.handling))),
+        };
+        let limit = limit.unwrap_or_default();
+        Some(format!("{} {}{limit}", test.kind.test(), test.dice?))
+    };
+    let tests = |trained| auto.tests.iter().filter(move |t| t.trained == trained);
+    let initiative = auto.initiative;
+    let initiative = initiative.map(|(value, dice)| format!("Initiative {value} + {dice}D6"));
+    let shared = auto.shared && auto.runs_autosofts();
+    let shared = shared.then(|| "Autosofts of the console".to_owned());
+    let own = initiative.into_iter().chain(tests(true).filter_map(test));
+    let own: Vec<_> = own.chain(shared).collect();
+    let untrained: Vec<_> = tests(false).filter_map(test).collect();
+    let lines = [
+        ("By itself", own),
+        ("Without autosoft, no printed rule", untrained),
+    ];
+    let lines = lines.into_iter().filter(|(_, parts)| !parts.is_empty());
+    lines
+        .map(|(title, parts)| format!("{title}: {}", parts.join(" · ")))
+        .collect()
+}
+
+/// "Noise reduction up to 3 · Slaves 2 of 12": what the autosofts it shares leave of it.
+pub(super) fn console_text(
+    rules: &Rules,
+    character: &Character,
+    pick: &GearPick,
+) -> Option<String> {
+    let gear = pick.gear(rules).filter(|g| g.is_console())?;
+    let (used, _) = pick.autosoft_slots(rules)?;
+    let device = u32::from(gear.device_rating?);
+    let mut text = format!("Noise reduction up to {}", device.saturating_sub(used));
+    match character.console(rules) {
+        Some(console) if std::ptr::eq(console, pick) => {
+            let (slaves, max) = character.slaves(rules)?;
+            text += &format!(" · Slaves {slaves} of {max}");
+        }
+        Some(_) => text += " · Another console is in use",
+        // Not bought yet.
+        None => text += &format!(" · Up to {} slaves", gear.slaves_max()?),
+    }
+    Some(text)
+}
+
 /// "4/3" on and off the road, or one number for both.
 pub(super) fn road_text([road, off]: [u8; 2]) -> String {
     if road == off {
@@ -46,6 +112,33 @@ pub(super) fn road_text([road, off]: [u8; 2]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_pilot_tells_what_it_does_by_itself() {
+        let (rules, mut c) = rules_and_human();
+        let pick = |gear: &str| toml::from_str::<GearPick>(gear).unwrap();
+        let text = |c: &Character, gear: &str| autopilot_texts(&rules, c, &pick(gear));
+        let soft = "[[with]]\nid = \"software/clearsight-autosoft\"\nrating = 4";
+        assert_eq!(
+            text(&c, &format!("id = \"drone/steel-lynx\"\n{soft}")),
+            [
+                "By itself: Initiative 6 + 4D6 · Perception 7 (Sensor 3)",
+                "Without autosoft, no printed rule: Maneuvering 2 (Handling 5) · \
+                    Evasion 3 (Handling 5) · Stealth 2 (Handling 5)"
+            ]
+        );
+        assert!(text(&c, "id = \"vehicle/ford-americar\"").is_empty());
+        let car = text(&c, &format!("id = \"vehicle/ford-americar\"\n{soft}"));
+        assert!(car[0].starts_with("By itself: Perception 5"), "{car:?}");
+
+        let console = "id = \"device/radio-shack-remote-controller\"";
+        let shown = |c: &Character, p: &GearPick| console_text(&rules, c, p).unwrap();
+        let text = shown(&c, &pick(console));
+        assert_eq!(text, "Noise reduction up to 2 · Up to 6 slaves");
+        c.gear = vec![pick(&format!("{console}\n{soft}"))];
+        let text = shown(&c, &c.gear[0]);
+        assert_eq!(text, "Noise reduction up to 1 · Slaves 0 of 6");
+    }
 
     #[test]
     fn vehicles_read_like_the_table() {

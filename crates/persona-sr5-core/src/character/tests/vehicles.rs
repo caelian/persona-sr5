@@ -163,12 +163,12 @@ fn factory_sensors_are_within_their_maximum() {
     assert_eq!(count, 29 + 12);
 }
 
-fn gear<'a>(rules: &'a Rules, id: &str) -> &'a Gear {
+pub(super) fn gear<'a>(rules: &'a Rules, id: &str) -> &'a Gear {
     rules.gear.iter().find(|g| g.id == id).unwrap()
 }
 
 /// Agility 4, Logic 5 and Gunnery 3, with this vehicle and what is bought into it.
-fn gunner(vehicle: &str, parts: &[(&[usize], &str)]) -> Character {
+pub(super) fn gunner(vehicle: &str, parts: &[(&[usize], &str)]) -> Character {
     let rules = rules();
     let mut c = driver("");
     c.attributes.insert(Attribute::Agility, 4);

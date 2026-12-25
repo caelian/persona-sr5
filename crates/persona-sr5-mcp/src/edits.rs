@@ -171,7 +171,7 @@ pub enum Edit {
         ammo: Option<usize>,
     },
     /// Puts it on or takes it off, or switches an implant and what doesn't work beside it;
-    /// starts or stops a skillsoft.
+    /// starts or stops a skillsoft or an autosoft.
     SwitchGear {
         place: gear::Place,
         on: bool,
@@ -180,6 +180,13 @@ pub enum Edit {
     /// `smartlink` or `wifi-accuracy`; it is on when bought.
     SwitchWifi {
         place: gear::Place,
+        on: bool,
+    },
+    /// Makes the vehicle a slave of the rigger console, whose autosofts it uses while it runs none
+    /// of its own, or stops that.
+    SlaveVehicle {
+        /// Its place in `gear`.
+        vehicle: usize,
         on: bool,
     },
     /// Bonds a focus, for Karma, or gives that up.
@@ -387,7 +394,11 @@ fn make(
             gear::edit_at(c, place, |p| gear::set_power(rules, p, power.clone()));
         }
         Edit::SetGearRating { place, rating } => {
-            let gear = gear_at(c, place)?.gear(rules);
+            let pick = gear_at(c, place)?;
+            if pick.factory {
+                return Err("its rating is the one it is sold with".into());
+            }
+            let gear = pick.gear(rules);
             if gear.is_some_and(holds_power) {
                 return Err("its Force follows from its power, use set-focus-power".into());
             }
@@ -452,8 +463,7 @@ fn make(
         }
         Edit::SwitchGear { place, on } => {
             let pick = gear_at(c, place)?;
-            let stopped = c.skillsoft_stopped_by(rules, pick);
-            if let Some(why) = stopped.filter(|_| *on && pick.stowed) {
+            if let Some(why) = gear::stopped_by(rules, c, place).filter(|_| *on) {
                 return Err(format!("gear `{}`: {why}", pick.id));
             }
             gear::switch(rules, c, place, *on);
@@ -465,6 +475,18 @@ fn make(
             }
             gear::switch_wifi(rules, c, place, *on);
         }
+        Edit::SlaveVehicle { vehicle, on } => {
+            if gear_at(c, &vec![*vehicle])?.vehicle(rules).is_none() {
+                return Err("the item is no vehicle".into());
+            }
+            if *on && c.console(rules).is_none() {
+                return Err("the character has no rigger console".into());
+            }
+            if let Some(why) = gear::slaving_stopped_by(rules, c, *vehicle).filter(|_| *on) {
+                return Err(why);
+            }
+            c.gear[*vehicle].slaved = *on;
+        }
         Edit::BondFocus { place, on } => {
             let gear = gear_at(c, place)?.gear(rules);
             if !gear.is_some_and(Gear::is_focus) {
@@ -474,7 +496,7 @@ fn make(
         }
         Edit::RemoveGear { place } => {
             if gear_at(c, place)?.factory {
-                return Err("its vehicle is sold with it".into());
+                return Err("what it is in is sold with it".into());
             }
             gear::remove(c, place);
         }
@@ -645,7 +667,9 @@ fn buy_gear(
     if pick.class.is_none() && !gear.classes.is_empty() {
         return Err(format!("gear `{}` needs a class", pick.id));
     }
+    let host = gear::pick_at(&c.gear, into).and_then(|p| p.gear(rules));
     let missing = match gear.choice {
+        _ if pick.model.is_none() && gear::asks_model(gear, host) => Some("a `model`"),
         Some(GearChoice::SpellCategory) if pick.spells.is_none() => Some("`spells`"),
         Some(GearChoice::Spirit) if pick.spirit.is_none() => Some("a `spirit`"),
         Some(GearChoice::Power) if pick.power.is_none() => Some("a `power`"),
@@ -655,6 +679,17 @@ fn buy_gear(
         return Err(format!("gear `{}` needs {missing}", pick.id));
     }
     let mut pick = pick.clone();
+    if let Some(host) = gear::pick_at(&c.gear, into)
+        && pick.model.is_none()
+    {
+        pick.model = gear::new_part(rules, gear, host).model;
+    }
+    if let Some(model) = &pick.model {
+        let model = rules.gear.iter().find(|g| g.id == *model);
+        if !model.is_some_and(|m| gear.allows_model(m)) {
+            return Err(format!("gear `{}` is not made for that `model`", pick.id));
+        }
+    }
     if let Some(power) = pick.power.clone().filter(|_| holds_power(gear)) {
         known(rules, "adept-powers", &power.id)?;
         gear::set_power(rules, &mut pick, power);

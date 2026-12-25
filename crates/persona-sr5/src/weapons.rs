@@ -1,8 +1,10 @@
 //! What weapons, their accessories and ammunition do, in the words of the book tables.
 
 use super::*;
-use persona_sr5_core::character::{Unarmed, UnarmedKind};
-use persona_sr5_core::rules::{Accuracy, Blast, FiringRange, Load, SpecialDamage, Weapon};
+use persona_sr5_core::character::{Control, Unarmed, UnarmedKind};
+use persona_sr5_core::rules::{
+    Accuracy, Autosoft, Blast, FiringRange, Load, SpecialDamage, Weapon,
+};
 
 /// A way to attack, or what an accessory or ammunition does for one.
 pub(super) struct AttackText<'a> {
@@ -64,8 +66,8 @@ pub(super) struct WeaponWay<'a> {
     pub(super) skill: String,
     /// Which way it is where there are several.
     pub(super) usage: Option<String>,
-    /// Fired by hand from a vehicle; the values are those by remote control.
-    pub(super) by_hand: bool,
+    /// Another way to fire what a vehicle or a platform carries; the values left out are the same.
+    pub(super) control: Option<&'static str>,
     pub(super) accuracy: Option<String>,
     /// What else changes the limit.
     pub(super) limits: Vec<String>,
@@ -91,13 +93,20 @@ pub(super) fn weapon_ways<'a>(
 ) -> impl Iterator<Item = WeaponWay<'a>> {
     gear.weapons.iter().flat_map(move |w| {
         let by_hand = character.attack_by_hand(rules, pick, host, w);
-        let attacks = std::iter::once(character.attack(rules, pick, host, w)).chain(by_hand);
+        let by_itself = character.attack_by_itself(rules, pick, host, w);
+        let attacks = std::iter::once(character.attack(rules, pick, host, w));
+        let attacks = attacks.chain(by_hand).chain(by_itself);
         attacks.map(|attack| weapon_way(rules, w, attack))
     })
 }
 
 fn weapon_way<'a>(rules: &Rules, weapon: &Weapon, attack: AttackValues<'a>) -> WeaponWay<'a> {
-    let skill = attack.mounted.map_or(&*weapon.skill, |_| GUNNERY);
+    let control = attack.mounted.map(|m| m.control);
+    let skill = match control {
+        None => display_name(rules, "skills", &weapon.skill),
+        Some(Control::Itself) => Autosoft::Targeting.name().to_owned(),
+        Some(_) => display_name(rules, "skills", GUNNERY),
+    };
     let mut limits = Vec::new();
     if attack.burst_accuracy > 0 {
         let more = attack.burst_accuracy;
@@ -114,9 +123,13 @@ fn weapon_way<'a>(rules: &Rules, weapon: &Weapon, attack: AttackValues<'a>) -> W
     let ammo = ammo.map(|m| format!("{} {}", m.rounds, m.feed.name()));
     let usage = weapon.usage.as_ref();
     WeaponWay {
-        skill: display_name(rules, "skills", skill),
+        skill,
         usage: usage.map(|id| display_name(rules, "gear-features", id)),
-        by_hand: attack.mounted.is_some_and(|m| m.by_hand),
+        control: match control {
+            None | Some(Control::Remote) => None,
+            Some(Control::ByHand) => Some("By hand"),
+            Some(Control::Itself) => Some("By itself"),
+        },
         accuracy: weapon.accuracy.map(|accuracy| match accuracy {
             Accuracy::Limit(_) => match attack.accuracy {
                 0 => "Physical limit".into(),
@@ -137,7 +150,11 @@ fn weapon_way<'a>(rules: &Rules, weapon: &Weapon, attack: AttackValues<'a>) -> W
             Blast::Radius(meters) => format!("{meters} m radius"),
         }),
         modes: modes.join("/"),
-        recoil: attack.recoil.map(|[plain, full]| bracketed(plain, full)),
+        // By hand it is the same as by remote control.
+        recoil: attack
+            .recoil
+            .filter(|_| control != Some(Control::ByHand))
+            .map(|[plain, full]| bracketed(plain, full)),
         ammo: ammo.collect::<Vec<_>>().join(" or "),
         range: attack.range.map(range_text),
         loaded: attack.loaded.map(|a| display_name(rules, "gear", &a.id)),
@@ -148,13 +165,12 @@ fn weapon_way<'a>(rules: &Rules, weapon: &Weapon, attack: AttackValues<'a>) -> W
 /// Which way it is where there are several, what it is rolled with, then the rest.
 fn weapon_lines(way: &WeaponWay) -> Vec<String> {
     let mut parts = vec![way.skill.clone()];
-    if way.by_hand {
-        parts.push("By hand".into());
-    }
+    parts.extend(way.control.map(str::to_owned));
     parts.extend(way.accuracy.iter().map(|a| format!("Accuracy {a}")));
     parts.extend(way.limits.iter().cloned());
-    if way.by_hand {
-        // The rest is above, with the remote control.
+    if way.control.is_some() {
+        // The rest is above, as it is the same.
+        parts.extend(way.recoil.iter().map(|r| format!("RC {r}")));
         return vec![parts.join(" · ")];
     }
     let mut rest = Vec::new();

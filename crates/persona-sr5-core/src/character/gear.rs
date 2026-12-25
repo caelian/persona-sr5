@@ -42,7 +42,9 @@ impl GearPick {
                 GearChoice::Skill
                 | GearChoice::SpellCategory
                 | GearChoice::Spirit
-                | GearChoice::Power,
+                | GearChoice::Power
+                | GearChoice::Vehicle
+                | GearChoice::MountedWeapon,
             )
             | None => false,
         })
@@ -294,6 +296,7 @@ impl GearPick {
             (_, None) => {}
             (_, Some(_)) => problems.push("takes no spirit type".to_owned()),
         }
+        problems.extend(self.model_problems(rules, gear, host));
         problems.extend(self.power_in_problems(rules, gear));
         if self.bonded && !gear.is_focus() {
             problems.push("is no focus to bond".to_owned());
@@ -367,8 +370,11 @@ impl GearPick {
         if gear.weapon_mount.is_some() && self.armed_with(rules) > 1 {
             problems.push("holds more than one weapon".to_owned());
         }
-        if !self.has_factory_mounts(gear) {
+        if !self.has_factory_parts(gear) {
             problems.push("has other built-in parts than it is sold with".to_owned());
+        }
+        if self.slaved && gear.vehicle.is_none() {
+            problems.push("is no vehicle to slave to a console".to_owned());
         }
         if self.factory && host.is_none() {
             problems.push("is not built into anything".to_owned());
@@ -540,6 +546,7 @@ impl Character {
         self.implant_report(rules, report);
         self.limb_report(rules, report);
         self.skillsoft_report(rules, report);
+        self.autosoft_report(rules, report);
         let (spent, budget) = (self.nuyen_spent(rules), self.nuyen(rules));
         let carry = rules.creation.nuyen_carry_over_max;
         if spent > budget {

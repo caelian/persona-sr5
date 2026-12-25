@@ -76,11 +76,11 @@
 {%- endmacro %}
 
 {%- macro weapon_row(w) %}
-{%- set about = [w.usage, w.skill, "by hand" if w.by_hand else none]|select|join(", ") %}
+{%- set about = [w.usage, w.skill, w.control|lower if w.control else none]|select|join(", ") %}
 {%- set values = ["On " ~ w.on if w.on else none, "Reach " ~ w.reach if w.reach else none, "Blast " ~ w.blast if w.blast else none, "Loaded: " ~ w.loaded if w.loaded else none]|select|list + w.limits %}
 {%- set ap = "–" if not w.ap else ("+" ~ w.ap if w.ap > 0 else w.ap) %}
 {%- set more = [values|join(" · ")] + (w.dice.remarks if w.dice else []) + [parts(w)] %}
-{%- if w.by_hand %}{{ row([name(w.name, about), dice(w.dice), dash(w.accuracy), "–", "–", "–", "–", "–", "–"], more) }}
+{%- if w.control %}{{ row([name(w.name, about), dice(w.dice), dash(w.accuracy), "–", "–", "–", dash(w.recoil), "–", "–"], more) }}
 {%- else %}{{ row([name(w.name, about), dice(w.dice), dash(w.accuracy), name(dash(w.damage)), ap, dash(w.modes), dash(w.recoil), dash(w.ammo), dash(w.range)], more) }}{% endif %}
 {%- endmacro %}
 
@@ -192,7 +192,7 @@
 {% call table("Vehicles and drones", [["Vehicle or drone", 28], ["Dice", 7], ["Handling", 9], ["Speed", 7], ["Accel", 7], ["Body", 7], ["Armor", 7], ["Soak", 7], ["Pilot", 7], ["Sensor", 7], ["Seats", 7]]) %}
 {%- for v in sheet.vehicles %}
 {%- set monitors %}{% for _ in range(v.quantity) %}<div class="track">{{ boxes(v.monitor) }}</div>{% endfor %}{% endset %}
-{{- row([item(v), dice(v.dice), v.handling, v.speed, v.acceleration, v.body, v.armor, v.soak, v.pilot, dash(v.sensor), dash(v.seats)], [v.skill] + (v.dice.remarks if v.dice else []) + [parts(v)], tracks=monitors) }}
+{{- row([item(v), dice(v.dice), v.handling, v.speed, v.acceleration, v.body, v.armor, v.soak, v.pilot, dash(v.sensor), dash(v.seats)], [v.skill] + (v.dice.remarks if v.dice else []) + v.by_itself + [parts(v)], tracks=monitors) }}
 {%- endfor %}
 {%- endcall %}
 {% endif %}

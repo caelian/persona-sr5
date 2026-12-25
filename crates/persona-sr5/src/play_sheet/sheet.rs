@@ -143,8 +143,9 @@ struct Weapon {
     skill: Option<String>,
     /// Which way it is used where there are several.
     usage: Option<String>,
-    /// Fired by hand from a vehicle; all but dice and accuracy is as by remote control.
-    by_hand: bool,
+    /// Another way to fire what a vehicle or a platform carries; all but dice, accuracy and
+    /// recoil compensation is as in the way before.
+    control: Option<&'static str>,
     dice: Option<Dice>,
     accuracy: Option<String>,
     damage: Option<String>,
@@ -260,6 +261,7 @@ struct Vehicle {
     seats: Option<u8>,
     /// Boxes of the monitor of each.
     monitor: u8,
+    by_itself: Vec<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -503,12 +505,15 @@ fn weapons(rules: &Rules, character: &Character) -> Vec<Weapon> {
     let ways = picks.flat_map(|(pick, gear, host)| {
         let carrier = character.carrier(rules, pick, host);
         let on = carrier.filter(|v| !std::ptr::eq(*v, pick));
+        let platforms = pick.with.iter();
+        let platforms = platforms.flat_map(|p| autopilot_texts(rules, character, p));
+        let mut platforms: Vec<_> = platforms.collect();
         let ways = weapon_ways(rules, character, pick, gear, host).enumerate();
         ways.map(move |(i, way)| Weapon {
             name: item_name(rules, pick),
             skill: Some(way.skill),
             usage: way.usage,
-            by_hand: way.by_hand,
+            control: way.control,
             dice: way.pool.map(|pool| dice(rules, &pool)),
             accuracy: way.accuracy,
             damage: way.damage,
@@ -520,7 +525,8 @@ fn weapons(rules: &Rules, character: &Character) -> Vec<Weapon> {
             reach: way.reach,
             blast: way.blast,
             loaded: way.loaded,
-            limits: way.limits,
+            // Those of a firing platform go with the first way.
+            limits: way.limits.into_iter().chain(platforms.drain(..)).collect(),
             on: on.filter(|_| i == 0).map(|v| gear_label(rules, v)),
             parts: parts_text(rules, pick).filter(|_| i == 0),
         })
@@ -530,7 +536,7 @@ fn weapons(rules: &Rules, character: &Character) -> Vec<Weapon> {
         name: "Unarmed".into(),
         skill: None,
         usage: attack.limb.as_deref().map(capitalized),
-        by_hand: false,
+        control: None,
         dice: attack.pool.as_ref().map(|pool| dice(rules, pool)),
         accuracy: Some("Physical limit".into()),
         damage: Some(unarmed_damage(&attack)),
@@ -782,6 +788,7 @@ fn vehicles(rules: &Rules, character: &Character) -> Vec<Vehicle> {
             sensor: pick.sensor(rules),
             seats: vehicle.seats,
             monitor: vehicle.monitor(),
+            by_itself: autopilot_texts(rules, character, pick),
         }
     });
     vehicles.collect()

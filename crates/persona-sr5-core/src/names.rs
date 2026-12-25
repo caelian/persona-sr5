@@ -69,6 +69,9 @@ pub fn gear_label(rules: &Rules, pick: &GearPick) -> String {
     if let Some(spirit) = &pick.spirit {
         label += &format!(" ({})", display_name(rules, "spirits", spirit));
     }
+    if let Some(model) = &pick.model {
+        label += &format!(" [{}]", display_name(rules, "gear", model));
+    }
     if let Some(power) = &pick.power {
         label += &format!(": {}", power_label(rules, power));
     }
