@@ -187,6 +187,12 @@ fn missile_mastery_throws_everyday_items() {
     assert_eq!((attack.ap, attack.range), (0, None));
     let pool = attack.pool.as_ref().unwrap();
     assert_eq!((pool.base(), pool.total()), (7, 8));
+    assert_eq!(attack.accuracy, 0);
+    // What changes all limits changes that of an improvised weapon too.
+    let bliss = "id = \"drug/bliss\"\nquantity = 1\ntaken = \"in-effect\"";
+    c.gear.push(toml::from_str(bliss).unwrap());
+    let (_, _, attack) = c.power_attacks(&rules).next().unwrap();
+    assert_eq!(attack.accuracy, -1);
 }
 
 #[test]

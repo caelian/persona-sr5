@@ -295,7 +295,6 @@ impl Character {
         let mut attack = self.attack_with(rules, &weapon.skill, detail, Some(weapon), striking);
         self.load(rules, Some(pick), weapon, &mut attack);
         attack.pool = attack.pool.filter(|_| weapon.accuracy.is_some());
-        attack.accuracy += self.accuracy_change(rules, weapon);
         let wifi = pick.gear(rules).filter(|_| self.wifi_on(rules, pick));
         attack.accuracy += wifi.map_or(0, |g| i32::from(g.wifi_accuracy));
         self.focus_dice(pick, &mut attack);
@@ -611,7 +610,9 @@ impl Character {
                 pool.base.push((BasePart::OffHand, OFF_HAND));
             }
         }
-        AttackValues::new(pool, strength, weapon)
+        let mut attack = AttackValues::new(pool, strength, weapon);
+        attack.accuracy += weapon.map_or(0, |w| self.accuracy_change(rules, w));
+        attack
     }
 
     /// The attacks powers allow with whatever is at hand.
