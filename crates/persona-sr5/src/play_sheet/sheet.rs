@@ -16,8 +16,8 @@ pub(super) struct Sheet {
     weapons: Vec<Weapon>,
     /// By category, only the trained ones.
     skills: Vec<Group<Skill>>,
-    /// The others the character can roll.
-    untrained: Vec<Line>,
+    /// The others the character can roll, by defaulting, also without any dice left.
+    untrained: Vec<Group<Skill>>,
     /// Knowledge and languages.
     knowledge: Vec<Group<Knowledge>>,
     tradition: Option<Tradition>,
@@ -27,8 +27,8 @@ pub(super) struct Sheet {
     rituals: Vec<Formula>,
     powers: Vec<Power>,
     complex_forms: Vec<Listed>,
-    positive_qualities: Vec<Listed>,
-    negative_qualities: Vec<Listed>,
+    positive_qualities: Vec<Quality>,
+    negative_qualities: Vec<Quality>,
     armor: Vec<Armor>,
     implants: Vec<Implant>,
     vehicles: Vec<Vehicle>,
@@ -207,6 +207,14 @@ struct Power {
 }
 
 #[derive(Debug, Serialize)]
+struct Quality {
+    #[serde(flatten)]
+    listed: Listed,
+    /// Comes with the metatype.
+    metatype: bool,
+}
+
+#[derive(Debug, Serialize)]
 struct Item {
     name: String,
     source: Option<String>,
@@ -340,8 +348,6 @@ impl Sheet {
         });
         let mentors = character.qualities.iter();
         let mentors = mentors.filter_map(|pick| character.mentor(rules, pick));
-        let untrained = skill_pools(rules, character).filter(|s| !s.trained);
-        let untrained = untrained.filter(|s| s.pool.total() > 0);
         let (spent, budget) = character.karma_budget(rules);
         let upkeep = upkeep(rules, character).into_iter();
         let contacts = character.contacts.iter().map(|contact| Contact {
@@ -358,8 +364,8 @@ impl Sheet {
             kind: magic.map(|m| display_name(rules, "magic-types", &m.kind)),
             dracoform: dracoform(rules, character),
             weapons: weapons(rules, character),
-            skills: skills(rules, character),
-            untrained: untrained.map(|s| line(s.name, s.pool.total())).collect(),
+            skills: skills(rules, character, true),
+            untrained: skills(rules, character, false),
             knowledge: knowledge(rules, character),
             tradition: character.tradition(rules).map(|tradition| {
                 let lines = tradition_lines(rules, tradition).into_iter();
@@ -590,12 +596,12 @@ fn skill_categories() -> [SkillCategory; 7] {
     ]
 }
 
-fn skills(rules: &Rules, character: &Character) -> Vec<Group<Skill>> {
-    let trained: Vec<_> = skill_pools(rules, character)
-        .filter(|s| s.trained)
+fn skills(rules: &Rules, character: &Character, trained: bool) -> Vec<Group<Skill>> {
+    let pools: Vec<_> = skill_pools(rules, character)
+        .filter(|s| s.trained == trained)
         .collect();
     let groups = skill_categories().into_iter().filter_map(|category| {
-        let of = trained.iter().filter(|s| s.skill.category == category);
+        let of = pools.iter().filter(|s| s.skill.category == category);
         let mut entries: Vec<_> = of
             .map(|s| {
                 let soft = s.pool.skillsoft();
@@ -668,27 +674,38 @@ fn powers(rules: &Rules, character: &Character) -> Vec<Power> {
 }
 
 /// The choices made for each come before its rules.
-fn qualities(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Listed> {
+fn qualities(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Quality> {
     let picked = character.qualities.iter().map(|pick| {
         let skill = pick.skill.iter().map(|s| display_name(rules, "skills", s));
         let choices = pick.detail.iter().cloned().chain(skill);
         let choices = choices.chain(pick.knowledge.clone()).collect::<Vec<_>>();
         let label = source_label(rules, Source::Quality(pick));
-        (pick.id.as_str(), label, choices)
+        (pick.id.as_str(), label, false, choices)
     });
     let granted = character.granted_qualities(rules).into_iter().map(|g| {
-        let by = format!("From {}", source_label(rules, g.by));
-        (g.id, display_name(rules, "qualities", g.id), vec![by])
+        let metatype = matches!(
+            g.by,
+            Source::Granted {
+                category: "metatypes",
+                ..
+            }
+        );
+        let by = (!metatype).then(|| format!("From {}", source_label(rules, g.by)));
+        let name = display_name(rules, "qualities", g.id);
+        (g.id, name, metatype, by.into_iter().collect())
     });
     let is_kind = |id: &str| rules.qualities.iter().any(|q| q.id == id && q.kind == kind);
     let all = picked.chain(granted).filter(|(id, ..)| is_kind(id));
-    let all = all.map(|(id, name, mut remarks)| {
+    let all = all.map(|(id, name, metatype, mut remarks)| {
         let known = listed(rules, "qualities", id);
         remarks.extend(known.remarks);
-        Listed {
-            name,
-            source: known.source,
-            remarks,
+        Quality {
+            listed: Listed {
+                name,
+                source: known.source,
+                remarks,
+            },
+            metatype,
         }
     });
     all.collect()

@@ -281,4 +281,30 @@ mod tests {
         character.qualities = vec![toml::from_str(allergy).unwrap()];
         assert_eq!(line(&character).matches("class=\"note\"").count(), 2);
     }
+
+    #[test]
+    fn untrained_skills_show_their_attribute() {
+        let (rules, mut character) = rules_and_human();
+        character.attributes.insert(Attribute::Agility, 4);
+        let html = standard(&rules, &character);
+        let shown = |name, attribute, dice| {
+            let of = format!("{name} <span class=\"small\">{attribute}</span> <b>{dice}</b>");
+            html.contains(&of)
+        };
+        assert!(shown("Archery", "AGI", 3));
+        // Another attribute may leave dice.
+        assert!(shown("Hacking", "LOG", 0));
+        // It can't be defaulted.
+        assert!(!html.contains("Spellcasting"));
+    }
+
+    #[test]
+    fn qualities_of_the_metatype_have_a_tag() {
+        let (rules, mut character) = rules_and_human();
+        assert!(!standard(&rules, &character).contains(">Meta<"));
+        character.metatype = "metatype/troll".into();
+        let html = standard(&rules, &character);
+        assert!(html.contains("<b>Dermal Armor</b> <span class=\"tag origin\">Meta</span>"));
+        assert!(!html.contains("From Troll"));
+    }
 }

@@ -6,12 +6,12 @@
 <div class="bar"><div class="number">{{ "%02d"|format(number) }}</div><svg width="13" height="21" viewBox="0 0 13 21"><polygon points="0,0 13,0 1,21 0,21" fill="#8b1a1a"/></svg><div class="title">{{ title }}</div></div>
 {%- endmacro %}
 
-{#- `columns` are the titles and how much of the width they take, in percent. The title is in the
-    table head, so that it is never left alone at the end of a page. -#}
+{#- `columns` are the titles and how much of the width they take, in percent; a third item puts one
+    on the left like the first. The title is in the table head, so that it is never left alone at the end of a page. -#}
 {%- macro table(title, columns) %}
 <table><colgroup>{% for column in columns %}<col style="width: {{ column[1] }}%">{% endfor %}</colgroup>
 <thead><tr><th class="titles" colspan="{{ columns|length }}"><div class="table-title">{{ title }}</div></th></tr>
-<tr class="heads">{% for column in columns %}<th{% if loop.first %} class="first"{% endif %}>{{ column[0] }}</th>{% endfor %}</tr></thead>
+<tr class="heads">{% for column in columns %}<th{% if loop.first or column[2] %} class="first"{% endif %}>{{ column[0] }}</th>{% endfor %}</tr></thead>
 {{ caller() }}</table>
 {%- endmacro %}
 
@@ -23,9 +23,11 @@
 {%- if more or tracks %}<tr><td class="more" colspan="{{ cells|length }}">{% for line in more %}<div class="note">{{ line|whole_words }}</div>{% endfor %}{{ tracks }}</td></tr>{% endif %}</tbody>
 {%- endmacro %}
 
-{%- macro name(shown, about="") %}<b>{{ shown|whole_words }}</b>{% if about %} <span class="small">{{ about }}</span>{% endif %}{% endmacro %}
+{#- `kind`: "origin", "on" or "off". -#}
+{%- macro tag(shown, kind) %}{% if shown %} <span class="tag {{ kind }}">{{ shown }}</span>{% endif %}{% endmacro %}
+{%- macro name(shown, about="", mark="") %}<b>{{ shown|whole_words }}</b>{{ tag(mark, "origin") }}{% if about %} <span class="small">{{ about }}</span>{% endif %}{% endmacro %}
 {%- macro source(shown) %}<span class="small">{{ shown or "" }}</span>{% endmacro %}
-{%- macro item(it, state="") %}<b>{{ it.name|whole_words }}</b> <span class="flag">{{ state }}{{ " WiFi off" if it.wifi_off }}</span>{% endmacro %}
+{%- macro item(it, state="") %}<b>{{ it.name|whole_words }}</b>{{ tag(state, "off" if state == "Off" else "on") }}{{ tag("WiFi off" if it.wifi_off else "", "off") }}{% endmacro %}
 {%- macro parts(it) %}{% if it.parts %}With: {{ it.parts }}{% endif %}{% endmacro %}
 
 {#- Two tables beside each other for a long list. `entry` makes the row. -#}
@@ -45,7 +47,7 @@
 {%- for a in form.attributes %}<div class="attribute{{ ' start' if loop.first }}"><div class="label">{{ a.short }}</div><div class="value">{{ a.natural }}{% if a.value != a.natural %} ({{ a.value }}){% endif %}</div></div>{% endfor %}
 {%- for a in form.special_attributes %}<div class="attribute special"><div class="label">{{ a.short }}</div><div class="value">{{ a.natural }}{% if a.value != a.natural %} ({{ a.value }}){% endif %}</div></div>{% endfor -%}
 <div class="attribute special"><div class="label">ESS</div><div class="value">{{ form.essence }}</div></div></div>
-<div class="columns"><div class="column"><table class="lines"><tbody>
+<div class="columns"><div class="column"><table class="lines values"><tbody>
 {{ line("Initiative", form.initiative) }}
 {%- if form.astral_initiative %}{{ line("Astral initiative", form.astral_initiative) }}{% endif %}
 {{- line("Armor", form.armor) }}
@@ -85,7 +87,7 @@
 {%- macro skill_row(s, group) %}{{ row([name(s.name), s.attribute, s.rating, dice(s.dice)], ["Skillsoft, no Edge" if s.skillsoft else ""] + s.dice.remarks, group) }}{% endmacro %}
 {%- macro knowledge_row(k, group) %}{{ row([name(k.name), "Native" if k.rating is none else k.rating, dice(k.dice)], k.dice.remarks if k.dice else [], group) }}{% endmacro %}
 {%- macro formula_row(f, group=none) %}{{ row([name(f.name), dice(f.dice), source(f.source)], f.dice.remarks if f.dice else [], group) }}{% endmacro %}
-{%- macro listed_row(it, group=none) %}{{ row([name(it.name), source(it.source)], it.remarks, group) }}{% endmacro %}
+{%- macro listed_row(it, group=none) %}{{ row([name(it.name, mark="Meta" if it.metatype else ""), source(it.source)], it.remarks, group) }}{% endmacro %}
 {%- macro gear_row(it, group) %}{{ row([item(it, "Off" if it.stowed else ("Bonded" if it.bonded else "")), source(it.source)], [parts(it)], group) }}{% endmacro %}
 
 {%- set number = namespace(n=1) -%}
@@ -124,7 +126,10 @@
 {% if sheet.skills or sheet.untrained or sheet.knowledge %}{% set number.n = number.n + 1 %}
 {{ bar(number.n, "Skills") }}
 {% if sheet.skills %}{{ halves_table("Active skills", [["Skill", 61], ["Attr", 13], ["Rating", 13], ["Dice", 13]], sheet.skills, skill_row) }}{% endif %}
-{% if sheet.untrained %}<div class="text"><b>Untrained dice</b> <span class="small">{% for s in sheet.untrained %}{{ s.label }} {{ s.value }}{{ " · " if not loop.last }}{% endfor %}</span></div>{% endif %}
+{% if sheet.untrained %}{% call table("Untrained skills", [["Category", 13], ["Skill, linked attribute and dice (-1 for defaulting included)", 87, "left"]]) %}
+{%- for group in sheet.untrained %}<tbody><tr><td class="first"><b>{{ group.title }}</b></td><td class="first">
+{%- for s in group.entries %}<span class="whole">{{ s.name }} <span class="small">{{ s.attribute }}</span> <b>{{ s.dice.total }}</b>{{ " ·" if not loop.last }}</span> {% endfor %}</td></tr></tbody>{% endfor %}
+{%- endcall %}{% endif %}
 {% if sheet.knowledge %}{{ halves_table("Knowledge and languages", [["Skill", 70], ["Rating", 15], ["Dice", 15]], sheet.knowledge, knowledge_row) }}{% endif %}
 {% endif %}
 

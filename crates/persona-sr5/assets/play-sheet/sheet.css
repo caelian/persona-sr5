@@ -36,6 +36,7 @@ table.lines { margin-top: 0; }
 .lines .dice { margin: 0 0 0 auto; }
 .whole { display: inline-block; text-indent: 0; }
 .lines .value { width: 40%; font-family: "DINish SemiBold"; text-align: right; }
+.values .value { width: 30%; }
 .caption { margin-top: 7px; font-family: "DINish SemiBold"; font-size: 8pt; letter-spacing: .5px; text-transform: uppercase; }
 
 .track { display: flex; flex-wrap: wrap; margin-top: 2px; }
@@ -57,5 +58,9 @@ tr.main td { border-bottom: 0; }
 td.more { padding-top: 0; text-align: left; }
 tr.group td { background: #f1f1ec; font-family: "DINish SemiBold"; font-size: 7.5pt; letter-spacing: .5px; text-transform: uppercase; text-align: left; }
 .dice { width: 24px; margin: 0 auto; background: #8b1a1a; color: #ffffff; font-family: "DINish SemiBold"; text-align: center; }
-.flag { font-family: "DINish SemiBold"; font-size: 6.5pt; text-transform: uppercase; color: #8b1a1a; }
+.tag { display: inline-block; padding: 0 3px; color: #ffffff; font-family: "DINish SemiBold"; font-size: 6.9pt; line-height: 1.15; text-transform: uppercase; }
+/* Told apart without colors too. */
+.tag.origin { background: #8b1a1a; }
+.tag.on { background: #26262b; }
+.tag.off { border: 1px solid #7a7a74; color: #5c5c57; }
 .text { margin-top: 5px; padding: 0 4px; }
