@@ -449,6 +449,27 @@ fn vehicles_come_with_their_values() {
         refused.contains("Needs 1 weapon mount, 0 left"),
         "{refused}"
     );
+    let armed = json!([
+        { "edit": "buy-gear", "pick": { "id": "weapon/ingram-valiant" }, "into": [0, 0] },
+        { "edit": "buy-gear", "pick": { "id": "drone/steel-lynx" } },
+    ]);
+    edit(&server, armed, false).unwrap();
+    let read = server.desk().read(None).unwrap();
+    let weapon = &read["values"]["weapons"][0];
+    let values = [
+        "vehicle",
+        "skill",
+        "recoil-compensation",
+        "limit-with-sensor-targeting",
+    ];
+    let values = values.map(|key| weapon[key].clone());
+    assert_eq!(
+        json!(values),
+        json!(["MCT-Nissan Roto-Drone", "skill/gunnery", 6, 4])
+    );
+    let sold = json!([{ "edit": "remove-gear", "place": [1, 0] }]);
+    let refused = edit(&server, sold, false).unwrap_err();
+    assert!(refused.contains("sold with it"), "{refused}");
 }
 
 #[test]

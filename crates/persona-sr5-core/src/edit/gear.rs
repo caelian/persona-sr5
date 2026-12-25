@@ -28,6 +28,7 @@ pub fn new_pick(gear: &Gear) -> GearPick {
         grade: Grade::Standard,
         stowed: false,
         offline: false,
+        factory: false,
         with: Vec::new(),
     }
 }
@@ -158,7 +159,7 @@ pub fn misfit(
     if gear.goes_in_once() && host.with.iter().any(|p| p.id == gear.id) {
         return Some("Only one goes in".into());
     }
-    if !gear.mounts.is_empty() && !host.has_mount_for(rules, gear) {
+    if !host.has_mount_for(rules, gear) {
         return Some("No mount free".into());
     }
     if let (Some(mount), Some((used, max))) = (gear.weapon_mount, host.weapon_mounts(rules)) {
@@ -168,9 +169,12 @@ pub fn misfit(
             return Some(format!("Needs {needed}, {left} left"));
         }
     }
+    if gear.size.is_some() && host.armed_with(rules) > 0 {
+        return Some("Holds a weapon already".into());
+    }
     let outer = pick_at(&c.gear, &place[..place.len() - 1]).and_then(|p| p.gear(rules));
-    if outer.is_some_and(|g| g.refuses(gear)) {
-        return Some("Not for drones".into());
+    if let Some(why) = outer.and_then(|outer| host.refuses(outer, gear)) {
+        return Some(capitalized(why));
     }
     let missing = |id: &&String| host.with.iter().all(|p| p.id != **id);
     if let Some(needs) = gear.needs.as_ref().filter(missing) {
@@ -198,14 +202,31 @@ pub fn barred(rules: &Rules, character: &Character, pick: &GearPick) -> Option<S
 }
 
 /// Puts the item into the one at `place`, or into the list when that is empty.
-pub fn buy(rules: &Rules, c: &mut Character, place: &Place, pick: GearPick) {
+pub fn buy(rules: &Rules, c: &mut Character, place: &Place, mut pick: GearPick) {
     if place.is_empty() {
+        add_factory_mounts(rules, &mut pick);
         return c.add_gear(rules, pick);
     }
     let includes = pick.gear(rules).map_or(&[][..], |g| &g.includes);
     // Only the implant itself has the grade.
     let part = pick.in_grade(Grade::Standard);
     edit_at(c, place, |host| fit_part(host, part, includes));
+}
+
+/// Adds the weapon mounts a vehicle is sold with, unless they are there.
+fn add_factory_mounts(rules: &Rules, pick: &mut GearPick) {
+    if pick.with.iter().any(|p| p.factory) {
+        return;
+    }
+    let mounts = pick.vehicle(rules).map_or(&[][..], |v| &v.mounts);
+    let mounts = mounts.iter().filter_map(|m| {
+        let gear = rules.gear.iter().find(|g| g.id == m.id())?;
+        Some(GearPick {
+            factory: true,
+            ..new_pick(gear)
+        })
+    });
+    pick.with.splice(0..0, mounts);
 }
 
 /// Adds the part in place of those it includes, which would be paid twice.

@@ -229,6 +229,16 @@ SPECIAL_OF = {"ares-antioch-2": "grenade-launchers", "armtech-mgl-12": "grenade-
               "aztechnology-striker": "rocket-launchers", "onotari-interceptor": "guided-missiles",
               "krime-cannon": "assault-cannons", "panther-xxl": "assault-cannons"}
 
+# By concealability (Core p.420 / GRW p.422): what decides which weapon mounts take it. Sport rifles
+# are no larger than assault rifles. The flare launcher and the grapple gun have no printed size.
+SIZE_OF = {"remington-950": "rifle", "ruger-101": "rifle", "ares-s-iii-super-squirt": "pistol",
+           "parashield-dart-pistol": "pistol"}
+PISTOLS = ("tasers", "hold-outs", "light-pistols", "heavy-pistols", "machine-pistols")
+
+def size(id, category):
+    kind = "pistol" if category in PISTOLS else "heavy" if category in ("sniper-rifles", *HEAVY) else "rifle"
+    return f"size = {q(SIZE_OF.get(id, kind))}"
+
 def firearm_special(id, category, skill, ammo):
     pistol = "revolvers" if "cy" in (ammo or "") else "semi-automatics"
     name = SPECIAL_OF.get(id) or CLASS_SPECIAL.get(category) or (pistol if skill == "pistols" else None)
@@ -437,7 +447,7 @@ def add(g, feature, needs_wifi):
         skill = SKILLS.get(id, skill)
         extra = [attacks(attack(skill, accuracy, dv, ap, modes=modes, rc=rc, ammo=ammo,
                                 special=firearm_special(id, category, skill, ammo), **shoots(id, category)),
-                         *([OTHER_WAYS[id]] if id in OTHER_WAYS else []))]
+                         *([OTHER_WAYS[id]] if id in OTHER_WAYS else [])), size(id, category)]
         if category in ("assault-rifles", "sniper-rifles", "shotguns", *HEAVY) or id == "parashield-dart-rifle":
             extra.append(USUALLY_BOTH)
         if mounts:

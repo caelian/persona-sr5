@@ -401,13 +401,6 @@ fn name_of<'a>(rules: &'a Rules, id: &str) -> Option<&'a String> {
     book.or_else(|| texts.find_map(|entries| Some(&entries.get(id)?.name)))
 }
 
-pub(super) fn capitalized(text: &str) -> String {
-    let mut chars = text.chars();
-    chars.next().map_or(String::new(), |first| {
-        first.to_uppercase().chain(chars).collect()
-    })
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -123,7 +123,7 @@ pub fn losses(rules: &Rules, before: &Character, after: &Character) -> Vec<Strin
     lost
 }
 
-/// The parts of the items that are gone, at every depth.
+/// The parts of the items that are gone, at every depth, without what they are sold with.
 fn lost_parts<'a>(before: &'a [GearPick], after: &[GearPick]) -> Vec<&'a GearPick> {
     if after.len() >= before.len() {
         let pairs = before.iter().zip(after);
@@ -142,7 +142,7 @@ fn lost_parts<'a>(before: &'a [GearPick], after: &[GearPick]) -> Vec<&'a GearPic
         None => true,
     });
     let parts = removed.iter().flat_map(|p| p.all().into_iter().skip(1));
-    parts.collect()
+    parts.filter(|p| !p.factory).collect()
 }
 
 /// The same for the magic type's picks; without `new` all of them go.

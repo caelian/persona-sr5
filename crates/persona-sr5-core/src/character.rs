@@ -47,7 +47,7 @@ pub use lifestyles::{
 pub use limbs::LIMB_ATTRIBUTE;
 pub use model::*;
 pub use pools::*;
-pub use weapons::{AttackValues, Striking, Unarmed, UnarmedKind};
+pub use weapons::{AttackValues, Mounted, Striking, Unarmed, UnarmedKind};
 
 use magic::*;
 pub use magic::{

@@ -1,7 +1,9 @@
 use super::*;
-use crate::rules::Vehicle;
+use crate::rules::{Fits, Gear, PartKind, Vehicle, WeaponSize};
 
 const SENSOR_ARRAY: &str = "sensor/array";
+const RIGGER_INTERFACE: &str = "vehicle-mod/rigger-interface";
+const MANUAL_OPERATION: &str = "vehicle-mod/manual-operation";
 
 impl GearPick {
     pub fn vehicle<'a>(&self, rules: &'a Rules) -> Option<&'a Vehicle> {
@@ -20,11 +22,56 @@ impl GearPick {
     pub fn weapon_mounts(&self, rules: &Rules) -> Option<(u32, u32)> {
         let vehicle = self.vehicle(rules)?;
         let own = vehicle.mounts.iter().map(|m| u32::from(m.slots()));
-        let added = self.with.iter().filter_map(|p| {
+        let added = self.with.iter().filter(|p| !p.factory).filter_map(|p| {
             let mount = p.gear(rules)?.weapon_mount?;
             Some(u32::from(mount.slots()) * u32::from(p.quantity))
         });
         Some((own.chain(added).sum(), vehicle.mounts_max().into()))
+    }
+
+    /// Whether the parts it is sold with are those `gear`, the item it is, has.
+    pub(super) fn has_factory_mounts(&self, gear: &Gear) -> bool {
+        let sold = gear.vehicle.iter().flat_map(|v| &v.mounts);
+        let mut sold: Vec<_> = sold.map(|m| (m.id(), 1)).collect();
+        let has = self.with.iter().filter(|p| p.factory);
+        let mut has: Vec<_> = has.map(|p| (&*p.id, p.quantity)).collect();
+        sold.sort_unstable();
+        has.sort_unstable();
+        sold == has
+    }
+
+    /// How many weapons a weapon mount holds.
+    pub fn armed_with(&self, rules: &Rules) -> u32 {
+        let weapons = self.with.iter();
+        let weapons = weapons.filter(|p| p.gear(rules).is_some_and(|g| g.size.is_some()));
+        weapons.map(|p| u32::from(p.quantity)).sum()
+    }
+
+    /// Why `part` can't go into this part of the vehicle `outer`.
+    pub fn refuses(&self, outer: &Gear, part: &Gear) -> Option<&'static str> {
+        let vehicle = outer.vehicle.as_ref()?;
+        if part.fits == Some(Fits::Kind(PartKind::ManualOperation)) {
+            // Core p.461, GRW p.467.
+            let drone = vehicle.is_drone().then_some("not for drones");
+            let built_in = self.factory && vehicle.manual_mounts;
+            return drone.or(built_in.then_some("built in already"));
+        }
+        let too_large = |max: WeaponSize| part.size.is_some_and(|size| size > max);
+        let refused = vehicle.mount_size.is_some_and(too_large);
+        refused.then_some("too large for it")
+    }
+
+    /// Whether someone can jump into it; drones always have the interface.
+    pub(super) fn is_rigged(&self, rules: &Rules) -> bool {
+        let built_in = self.gear(rules);
+        built_in.is_some_and(|g| g.includes.iter().any(|id| id == RIGGER_INTERFACE))
+            || self.with.iter().any(|p| p.id == RIGGER_INTERFACE)
+    }
+
+    /// Whether the weapon in this mount of `carrier` can be fired by hand.
+    pub(super) fn is_manual(&self, rules: &Rules, carrier: &GearPick) -> bool {
+        let sold = carrier.vehicle(rules).is_some_and(|v| v.manual_mounts);
+        self.factory && sold || self.with.iter().any(|p| p.id == MANUAL_OPERATION)
     }
 }
 
@@ -35,6 +82,22 @@ impl Character {
     ) -> impl Iterator<Item = (&'a GearPick, &'a Vehicle)> {
         let picks = self.gear.iter();
         picks.filter_map(|p| Some((p, p.vehicle(rules)?)))
+    }
+
+    /// The vehicle that carries the weapon `pick` in the weapon mount `host`, or itself if it
+    /// has weapons of its own.
+    pub fn carrier<'a>(
+        &'a self,
+        rules: &Rules,
+        pick: &'a GearPick,
+        host: Option<&GearPick>,
+    ) -> Option<&'a GearPick> {
+        if pick.vehicle(rules).is_some() {
+            return Some(pick);
+        }
+        let mount = host?;
+        let mut vehicles = self.gear.iter().filter(|p| p.vehicle(rules).is_some());
+        vehicles.find(|v| v.with.iter().any(|p| std::ptr::eq(p, mount)))
     }
 
     /// The dice to drive, steer or fly it (Core p.199, GRW p.198); `None` like `dice_pool`.

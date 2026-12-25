@@ -9,6 +9,8 @@ use crate::rules::{
 /// What everyone has (Core p.175, GRW p.177).
 const FREE_RECOIL: i32 = 1;
 
+const JUMPED_IN: &str = "condition/jumped-in";
+
 const UNARMED_COMBAT: &str = "skill/unarmed-combat";
 
 /// The condition a weapon meets or not by itself, whatever the situation.
@@ -63,8 +65,21 @@ pub struct AttackValues<'a> {
     pub loaded: Option<&'a GearPick>,
     /// What the character adds, in `damage` already, but without the Strength.
     pub damage_bonus: i32,
-    /// Of the limbs used.
+    /// Of the limbs used; 0 for what a vehicle carries.
     pub strength: i32,
+    /// With a weapon of a vehicle.
+    pub mounted: Option<Mounted>,
+}
+
+/// How a weapon of a vehicle is fired with Gunnery.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Mounted {
+    /// Not by remote control.
+    pub by_hand: bool,
+    /// Added to the limit while jumped in.
+    pub jumped_in: i32,
+    /// The limit with passive targeting, in place of the Accuracy.
+    pub sensor: Option<u8>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -94,7 +109,8 @@ impl Gear {
     /// there is no choice.
     pub fn grips(&self, host: Option<&Gear>) -> &'static [Grip] {
         let held = self.weapons.iter().any(|w| w.accuracy.is_some());
-        if !held || self.two_handed == Some(TwoHanded::Always) {
+        let mounted = self.vehicle.is_some() || host.is_some_and(|h| h.weapon_mount.is_some());
+        if !held || mounted || self.two_handed == Some(TwoHanded::Always) {
             return &[];
         }
         match host.and_then(|h| h.limb) {
@@ -102,6 +118,47 @@ impl Gear {
             _ if self.is_implant() => &[Grip::Left, Grip::Right],
             _ => &Grip::ALL,
         }
+    }
+}
+
+impl<'a> AttackValues<'a> {
+    /// With what the pool's bonuses add, before what depends on the item.
+    fn new(pool: Option<DicePool<'a>>, strength: i32, weapon: Option<&Weapon>) -> Self {
+        let mut attack = AttackValues {
+            pool: None,
+            accuracy: 0,
+            aim: 0,
+            aim_smartlinked: None,
+            recoil: None,
+            burst_accuracy: 0,
+            damage: None,
+            ap: 0,
+            blast: None,
+            range: None,
+            loaded: None,
+            damage_bonus: 0,
+            strength,
+            mounted: None,
+        };
+        let Some(pool) = pool else {
+            return attack;
+        };
+        let non_explosive = weapon.is_some_and(|w| w.blast.is_none());
+        let fixed = weapon.is_some_and(|w| matches!(w.accuracy, Some(Accuracy::Fixed(_))));
+        // Skillwires raise the inherent limits, not what a weapon has instead (Core p.455).
+        let inherent =
+            |b: &Bonus| b.kind == BonusKind::Limit && matches!(b.source, Source::Gear { .. });
+        let sum = |kind| {
+            let counted = pool.bonuses.iter().filter(|b| {
+                let met = b.when.is_none() || non_explosive && b.when == Some(NON_EXPLOSIVE);
+                b.kind == kind && b.scope == Scope::All && met && !(fixed && inherent(b))
+            });
+            counted.map(|b| b.by).sum()
+        };
+        attack.accuracy = sum(BonusKind::Limit);
+        attack.damage_bonus = sum(BonusKind::Damage);
+        attack.pool = Some(pool);
+        attack
     }
 }
 
@@ -182,7 +239,8 @@ impl Character {
         !ambidextrous
     }
 
-    /// The dice, Accuracy and damage with `weapon` of `pick`, which is part of `host`.
+    /// The dice, Accuracy and damage with `weapon` of `pick`, which is part of `host`; by remote
+    /// control for what a vehicle carries.
     pub fn attack<'a>(
         &'a self,
         rules: &'a Rules,
@@ -190,6 +248,9 @@ impl Character {
         host: Option<&GearPick>,
         weapon: &Weapon,
     ) -> AttackValues<'a> {
+        if let Some(carrier) = self.carrier(rules, pick, host) {
+            return self.mounted_attack(rules, pick, carrier, weapon, false);
+        }
         // shortcut: an exotic weapon goes by its skill only where that is called like it, until
         // the pick of an exotic weapon names the skill.
         let name = display_name(rules, "gear", &pick.id);
@@ -212,6 +273,69 @@ impl Character {
         attack.recoil = Some(pick.recoil(rules, weapon).map(|n| own + n as i32));
         self.aim(rules, pick, &mut attack);
         attack
+    }
+
+    /// The same by hand, for a vehicle's weapon that can be fired like that.
+    pub fn attack_by_hand<'a>(
+        &'a self,
+        rules: &'a Rules,
+        pick: &'a GearPick,
+        host: Option<&GearPick>,
+        weapon: &Weapon,
+    ) -> Option<AttackValues<'a>> {
+        let carrier = self.carrier(rules, pick, host)?;
+        let by_hand = host?.is_manual(rules, carrier);
+        by_hand.then(|| self.mounted_attack(rules, pick, carrier, weapon, true))
+    }
+
+    /// Core p.175, p.183, GRW p.177, p.186.
+    fn mounted_attack<'a>(
+        &'a self,
+        rules: &'a Rules,
+        pick: &'a GearPick,
+        carrier: &GearPick,
+        weapon: &Weapon,
+        by_hand: bool,
+    ) -> AttackValues<'a> {
+        let mut pool = self.gunnery_pool(rules, weapon, by_hand);
+        let mut jumped_in = 0;
+        if let Some(pool) = &mut pool {
+            if by_hand || !carrier.is_rigged(rules) {
+                pool.bonuses.retain(|b| b.when != Some(JUMPED_IN));
+            }
+            if by_hand {
+                self.use_limbs(rules, pool, Striking::BothArms);
+            }
+            let limits = pool.bonuses.iter();
+            let limits = limits.filter(|b| b.kind == BonusKind::Limit && b.when == Some(JUMPED_IN));
+            jumped_in = limits.map(|b| b.by).sum();
+        }
+        let mut attack = AttackValues::new(pool, 0, Some(weapon));
+        self.load(rules, pick, weapon, &mut attack);
+        let fired = !weapon.modes.is_empty();
+        if fired {
+            // What is deployed or put to a shoulder is of no use there.
+            let [own, _] = pick.recoil(rules, weapon).map(|n| n as i32);
+            let body = carrier.vehicle(rules).map_or(0, |v| i32::from(v.body));
+            attack.recoil = Some([body + own; 2]);
+            self.aim(rules, pick, &mut attack);
+        }
+        let sensor = carrier.sensor(rules).filter(|_| fired && !by_hand);
+        attack.mounted = Some(Mounted {
+            by_hand,
+            jumped_in,
+            sensor,
+        });
+        attack
+    }
+
+    /// Puts the Agility of the limbs used into the pool.
+    fn use_limbs(&self, rules: &Rules, pool: &mut DicePool, striking: Striking) {
+        for base in &mut pool.base {
+            if base.0 == BasePart::Attribute(Attribute::Agility) {
+                *base = self.limb_part(rules, Attribute::Agility, striking);
+            }
+        }
     }
 
     /// Adds the Force of the weapon focus it is (Core p.320, GRW p.319).
@@ -384,54 +508,19 @@ impl Character {
         weapon: Option<&Weapon>,
         striking: Option<Striking>,
     ) -> AttackValues<'a> {
-        let part = |attribute| match striking {
-            Some(striking) => self.limb_part(rules, attribute, striking),
-            None => self.part(rules, attribute),
-        };
-        let (_, strength) = part(Attribute::Strength);
-        let mut attack = AttackValues {
-            pool: None,
-            accuracy: 0,
-            aim: 0,
-            aim_smartlinked: None,
-            recoil: None,
-            burst_accuracy: 0,
-            damage: None,
-            ap: 0,
-            blast: None,
-            range: None,
-            loaded: None,
-            damage_bonus: 0,
-            strength,
+        let (_, strength) = match striking {
+            Some(striking) => self.limb_part(rules, Attribute::Strength, striking),
+            None => self.part(rules, Attribute::Strength),
         };
         let special = weapon.map_or(&[][..], |w| &w.specializations);
-        let Some(mut pool) = self.attack_pool(rules, skill, detail, special) else {
-            return attack;
-        };
-        for base in &mut pool.base {
-            if base.0 == BasePart::Attribute(Attribute::Agility) {
-                *base = part(Attribute::Agility);
+        let mut pool = self.attack_pool(rules, skill, detail, special);
+        if let (Some(pool), Some(striking)) = (&mut pool, striking) {
+            self.use_limbs(rules, pool, striking);
+            if self.is_off_hand(rules, striking) {
+                pool.base.push((BasePart::OffHand, OFF_HAND));
             }
         }
-        if striking.is_some_and(|s| self.is_off_hand(rules, s)) {
-            pool.base.push((BasePart::OffHand, OFF_HAND));
-        }
-        let non_explosive = weapon.is_some_and(|w| w.blast.is_none());
-        let fixed = weapon.is_some_and(|w| matches!(w.accuracy, Some(Accuracy::Fixed(_))));
-        // Skillwires raise the inherent limits, not what a weapon has instead (Core p.455).
-        let inherent =
-            |b: &Bonus| b.kind == BonusKind::Limit && matches!(b.source, Source::Gear { .. });
-        let sum = |kind| {
-            let counted = pool.bonuses.iter().filter(|b| {
-                let met = b.when.is_none() || non_explosive && b.when == Some(NON_EXPLOSIVE);
-                b.kind == kind && b.scope == Scope::All && met && !(fixed && inherent(b))
-            });
-            counted.map(|b| b.by).sum()
-        };
-        attack.accuracy = sum(BonusKind::Limit);
-        attack.damage_bonus = sum(BonusKind::Damage);
-        attack.pool = Some(pool);
-        attack
+        AttackValues::new(pool, strength, weapon)
     }
 
     /// With the natural body (STR)S, then with each cyberarm and cyberleg (STR)P (Core p.168,

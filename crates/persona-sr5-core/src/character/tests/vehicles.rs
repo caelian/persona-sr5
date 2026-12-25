@@ -1,5 +1,6 @@
 use super::*;
-use crate::edit::gear::{misfit, new_pick, pick_at};
+use crate::edit::gear::{buy, misfit, new_pick, pick_at};
+use crate::rules::Gear;
 
 /// Reaction 4, with only this gear and Pilot Ground Craft 3.
 fn driver(gear: &str) -> Character {
@@ -66,7 +67,9 @@ fn weapon_mounts_are_limited_by_body() {
         part("vehicle-mod/heavy-weapon-mount"),
     );
     let of = |id: &str, parts: &str| {
-        let c = driver(&vehicle(id, parts));
+        let mut c = driver("");
+        let bought = driver(&vehicle(id, parts)).gear.remove(0);
+        buy(&rules, &mut c, &vec![], bought);
         (c.gear[0].weapon_mounts(&rules).unwrap(), c.check(&rules))
     };
     let fine = Vec::<String>::new();
@@ -158,4 +161,171 @@ fn factory_sensors_are_within_their_maximum() {
         count += 1;
     }
     assert_eq!(count, 29 + 12);
+}
+
+fn gear<'a>(rules: &'a Rules, id: &str) -> &'a Gear {
+    rules.gear.iter().find(|g| g.id == id).unwrap()
+}
+
+/// Agility 4, Logic 5 and Gunnery 3, with this vehicle and what is bought into it.
+fn gunner(vehicle: &str, parts: &[(&[usize], &str)]) -> Character {
+    let rules = rules();
+    let mut c = driver("");
+    c.attributes.insert(Attribute::Agility, 4);
+    c.attributes.insert(Attribute::Logic, 5);
+    let skill = "id = \"skill/gunnery\"\nrating = 3\nspecializations = [\"ballistic\"]";
+    c.skills.push(toml::from_str(skill).unwrap());
+    buy(&rules, &mut c, &vec![], new_pick(gear(&rules, vehicle)));
+    for (place, id) in parts {
+        let part = gear(&rules, id);
+        assert!(
+            part.goes_into(pick_at(&c.gear, place).unwrap().gear(&rules).unwrap()),
+            "{id}"
+        );
+        assert_eq!(misfit(&rules, &c, place, part, None), None);
+        buy(&rules, &mut c, &place.to_vec(), new_pick(part));
+    }
+    assert_eq!(c.check(&rules), Vec::<String>::new());
+    c
+}
+
+#[test]
+fn vehicles_come_with_their_mounts() {
+    let rules = rules();
+    let mut c = gunner("vehicle/morgan-cutlass", &[]);
+    let boat = &c.gear[0];
+    assert_eq!(boat.with.iter().filter(|p| p.factory).count(), 2);
+    // Paid with the boat, and not beyond the limits by themselves.
+    assert_eq!(boat.cost(&rules), 96_000);
+    assert_eq!(boat.with[0].availability(&rules).number, 0);
+    assert_eq!(boat.weapon_mounts(&rules), Some((4, 5)));
+    let manual = gear(&rules, "vehicle-mod/manual-operation");
+    let why = misfit(&rules, &c, &[0, 0], manual, None);
+    assert_eq!(why.unwrap(), "Built in already");
+
+    c.gear[0].with.remove(0);
+    let problem = "gear `vehicle/morgan-cutlass`: has other built-in parts than it is sold with";
+    assert_eq!(c.check(&rules), [problem]);
+    // None of the others is.
+    let mut other = driver(&vehicle("vehicle/ford-americar", &part("sensor/array")));
+    other.gear[0].with[0].rating = Some(2);
+    other.gear[0].with[0].factory = true;
+    assert_eq!(other.check(&rules).len(), 1);
+}
+
+#[test]
+fn mounts_take_one_weapon_of_their_size() {
+    let rules = rules();
+    let into = |weapon: &str, mount: &str| {
+        let mount = format!("vehicle-mod/{mount}-weapon-mount");
+        gear(&rules, weapon).goes_into(gear(&rules, &mount))
+    };
+    for fits in [
+        "weapon/ares-alpha",
+        "weapon/enfield-as-7",
+        "weapon/ruger-101",
+    ] {
+        assert!(into(fits, "standard") && into(fits, "heavy"), "{fits}");
+    }
+    for large in [
+        "weapon/ares-desert-strike",
+        "weapon/ingram-valiant",
+        "weapon/ares-antioch-2",
+    ] {
+        assert!(!into(large, "standard") && into(large, "heavy"), "{large}");
+    }
+    assert!(!into("weapon/katana", "heavy") && !into("cyber/heavy-pistol", "heavy"));
+
+    let mut c = gunner("drone/gm-nissan-doberman", &[(&[0, 0], "weapon/ak-97")]);
+    let another = gear(&rules, "weapon/colt-m23");
+    let why = misfit(&rules, &c, &[0, 0], another, None);
+    assert_eq!(why.unwrap(), "Holds a weapon already");
+    c.gear[0].with[0].with.push(new_pick(another));
+    let problem = "gear `vehicle-mod/standard-weapon-mount`: holds more than one weapon";
+    assert_eq!(c.check(&rules), [problem]);
+
+    let mount = "vehicle-mod/standard-weapon-mount";
+    let mut crawler = gunner("drone/aztechnology-crawler", &[(&[0], mount)]);
+    let why = |id| misfit(&rules, &crawler, &[0, 0], gear(&rules, id), None);
+    assert_eq!(why("weapon/ares-predator-v"), None);
+    assert_eq!(why("weapon/ak-97").unwrap(), "Too large for it");
+    let rifle = new_pick(gear(&rules, "weapon/ak-97"));
+    crawler.gear[0].with[0].with.push(rifle);
+    assert_eq!(crawler.check(&rules).len(), 1);
+}
+
+#[test]
+fn mounted_weapons_are_fired_with_gunnery() {
+    let rules = rules();
+    let shot = |c: &Character| {
+        let (pick, gear, host) = c.weapons(&rules).next().unwrap();
+        let way = &gear.weapons[0];
+        let remote = c.attack(&rules, pick, host, way);
+        assert!(gear.grips(host.and_then(|h| h.gear(&rules))).is_empty());
+        let by_hand = c.attack_by_hand(&rules, pick, host, way);
+        let by_hand = by_hand.map(|a| {
+            assert_eq!(a.mounted.unwrap().sensor, None);
+            assert_eq!(a.recoil, remote.recoil);
+            a.pool.unwrap().total()
+        });
+        let mounted = remote.mounted.unwrap();
+        let recoil = remote.recoil.map(|[own, _]| own);
+        let dice = remote.pool.unwrap().total();
+        (dice, by_hand, recoil, mounted.sensor, mounted.jumped_in)
+    };
+    // Gunnery 3, Logic 5, the specialization and the gun's laser; Body 6 stands in for Strength, and nobody
+    // puts the stock (2 -> 3) to a shoulder.
+    let lynx = &[(&[0, 0][..], "weapon/ingram-valiant")];
+    let mut c = gunner("drone/steel-lynx", lynx);
+    assert_eq!(shot(&c), (11, None, Some(8), Some(3), 0));
+    let rig = "[[gear]]\nid = \"cyber/control-rig\"\nrating = 2\n";
+    c.gear.extend(driver(rig).gear);
+    assert_eq!(shot(&c), (11, None, Some(8), Some(3), 2));
+    // No jumping into a car without the interface, but someone can hold the gun.
+    let standard = "vehicle-mod/standard-weapon-mount";
+    let car = [
+        (&[0][..], standard),
+        (&[0, 0], "vehicle-mod/manual-operation"),
+        (&[0, 0], "weapon/ak-97"),
+    ];
+    let mut c = gunner("vehicle/ford-americar", &car);
+    c.gear.extend(driver(rig).gear);
+    assert_eq!(shot(&c), (10, Some(9), Some(11), Some(2), 0));
+    let interface = new_pick(gear(&rules, "vehicle-mod/rigger-interface"));
+    c.gear[0].with.push(interface);
+    assert_eq!(shot(&c), (10, Some(9), Some(11), Some(2), 2));
+    // The boat's own mounts are for both; what covers a launcher is open.
+    let boat = &[(&[0, 1][..], "weapon/ares-antioch-2")];
+    let c = gunner("vehicle/morgan-cutlass", boat);
+    assert_eq!(shot(&c), (8, Some(7), Some(16), Some(5), 0));
+}
+
+#[test]
+fn a_smartgun_on_a_vehicle_helps_who_fires_it() {
+    let rules = rules();
+    let mut c = gunner(
+        "drone/gm-nissan-doberman",
+        &[(&[0, 0], "weapon/ares-alpha")],
+    );
+    let aimed = |c: &Character| {
+        let (pick, gear, host) = c.weapons(&rules).next().unwrap();
+        let attack = c.attack(&rules, pick, host, &gear.weapons[0]);
+        (attack.aim, attack.pool.unwrap().total())
+    };
+    assert_eq!(aimed(&c), (0, 10));
+    c.gear.push(new_pick(gear(&rules, "cyber/smartlink")));
+    assert_eq!(aimed(&c), (2, 12));
+}
+
+#[test]
+fn the_duelist_has_swords_of_its_own() {
+    let rules = rules();
+    let c = gunner("drone/ares-duelist", &[]);
+    let (pick, gear, host) = c.weapons(&rules).next().unwrap();
+    let attack = c.attack(&rules, pick, host, &gear.weapons[0]);
+    assert_eq!(attack.damage.unwrap().to_string(), "7P");
+    assert_eq!((attack.ap, attack.recoil), (-2, None));
+    // Ballistic covers no sword.
+    assert_eq!(attack.pool.unwrap().total(), 8);
+    assert!(gear.grips(None).is_empty());
 }

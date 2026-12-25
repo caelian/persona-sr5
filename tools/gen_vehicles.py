@@ -2,8 +2,10 @@
 # Pages: Core p.461-466 / GRW p.467-473, sensor maximums Core p.446 / GRW p.450.
 # The tables agree in EN and DE. The specializations are those the entry names or its kind has;
 # where neither says which one covers it (Fly-Spy, Flying Eye, Optic-X2, Dalmatian, Crawler), none.
-# Not here yet: the Duelist's swords as weapons and its autosoft, the weapons in the mounts.
+# The Duelist's swords: DV (Body + 3)P, AP -2, Reach +1; "standard swords", so their Accuracy. Fired
+# or not, a vehicle's weapons use Gunnery. Not here yet: its autosoft.
 from gen_common import fits, q
+from gen_weapons import attack, attacks
 
 R, F = "restricted", "forbidden"
 
@@ -25,8 +27,8 @@ FEATURES = [
     # Only in DE.
     ("pistol-mount", ("Its weapon mount takes a pistol-sized weapon at most", 466),
      ("Waffenhalterung für höchstens pistolengroße Waffen", 472)),
-    ("sword-arms", ("Two fixed swords: DV (Body + 3)P, AP -2, Reach +1; Targeting (Swords) 3", 466),
-     ("Zwei feste Schwerter: Schaden (Rumpf + 3)K, DK -2, Reichweite +1; Zielerfassung (Schwerter) 3", 472)),
+    ("sword-arms", ("Two fixed swords with Targeting (Swords) 3", 466),
+     ("Zwei feste Schwerter mit Zielerfassung (Schwerter) 3", 472)),
 ]
 
 GROUND, AIR, WATER, WALKER = "pilot-ground-craft", "pilot-aircraft", "pilot-watercraft", "pilot-walker"
@@ -53,7 +55,7 @@ def both(value):
 
 def add(g, feature):
     def vehicle(id, en, de, category, skill, special, stats, seats, avail, legality, cost, mounts=(),
-                features=(), includes=(), more=()):
+                features=(), includes=(), more=(), extra=()):
         """`stats`: Handling, Speed, Acceleration, Body, Armor, Pilot, Sensor as in the table."""
         drone = category in DRONES
         page, de_page, sensor_max = (DRONES if drone else VEHICLES)[category]
@@ -70,7 +72,7 @@ def add(g, feature):
         g(id, (en, page), (de, de_page), category, cost, avail, legality,
           extra=[f"vehicle = {{ {', '.join(values)} }}", f"takes = [{', '.join(map(q, takes))}]", f"sensor-max = {sensor_max}"]
           + ([f"includes = [{', '.join(map(q, includes))}]"] if includes else [])
-          + ([feature(*features)] if features else []))
+          + ([feature(*features)] if features else []) + [*extra])
 
     # Name (EN, DE where it differs), category, stats, seats, avail, legality, cost.
     for en, de, category, stats, seats, avail, cost in [
@@ -94,7 +96,7 @@ def add(g, feature):
                 stats, seats, avail, None, cost)
     for en, category, skill, special, stats, seats, avail, legality, cost, extra in [
         ("Morgan Cutlass", "boats", WATER, "motorboat", (5, 4, 2, 16, 10, 3, 5), 6, 14, R, 96000,
-         dict(mounts=[HEAVY, HEAVY], features=["manual-mounts"])),
+         dict(mounts=[HEAVY, HEAVY], features=["manual-mounts"], more=["manual-mounts = true"])),
         ("Samuvani-Criscraft Otter", "boats", WATER, "motorboat", (4, 3, 2, 12, 6, 2, 2), 8, 0, None, 21000, {}),
         ("Yongkang Gala Trinity", "boats", WATER, "motorboat", (5, 6, 3, 10, 6, 1, 1), 3, 8, None, 37000, {}),
         ("Proteus Lamprey", "submarines", WATER, "submarine", (3, 2, 1, 6, 6, 1, 3), 4, 0, None, 14000,
@@ -126,12 +128,12 @@ def add(g, feature):
          dict(includes=["explosive/flash-pak", "explosive/smoke-grenade"], features=["flash-pak-and-grenade"])),
         ("mct-fly-spy", "MCT Fly-Spy", None, "minidrones", AIR, None, EYE, 8, None, 2000, {}),
         ("aztechnology-crawler", "Aztechnology Crawler", None, "small-drones", WALKER, None, (4, 3, 1, 3, 3, 4, 3), 4, None, 4000,
-         dict(features=["pistol-mount"])),
+         dict(features=["pistol-mount"], more=['mount-size = "pistol"'])),
         ("lockheed-optic-x2", "Lockheed Optic-X2", None, "small-drones", AIR, None, (4, 4, 3, 2, 2, 3, 3), 10, None, 21000,
          dict(features=["signature-reduction"])),
         # Its swords' mounts leave room for the usual ones (ruling, user 2026-12-25).
         ("ares-duelist", "Ares Duelist", None, "medium-drones", WALKER, "biped", (3, 3, 1, 4, 4, 3, 3), 5, R, 4500,
-         dict(features=["sword-arms"])),
+         dict(features=["sword-arms"], extra=[attacks(attack("gunnery", 6, "7P", -2, 1))])),
         ("gm-nissan-doberman", "GM-Nissan Doberman", "GM-Nissan Dobermann", "medium-drones", GROUND, "tracked",
          (5, 3, 1, 4, 4, 3, 3), 4, R, 5000, dict(mounts=[STANDARD])),
         ("mct-nissan-roto-drone", "MCT-Nissan Roto-Drone", "MCT-Nissan Roto-Drohne", "medium-drones", AIR, "rotary-wing",

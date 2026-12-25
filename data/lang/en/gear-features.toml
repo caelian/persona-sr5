@@ -491,7 +491,7 @@ name = "Its weapon mount takes a pistol-sized weapon at most"
 source = { book = "book/sr5", page = 466 }
 
 ["feature/sword-arms"]
-name = "Two fixed swords: DV (Body + 3)P, AP -2, Reach +1; Targeting (Swords) 3"
+name = "Two fixed swords with Targeting (Swords) 3"
 source = { book = "book/sr5", page = 466 }
 
 ["wifi/quick-settings"]

@@ -3,7 +3,7 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::{Path, PathBuf, absolute};
 use std::sync::Arc;
 
-use persona_sr5_core::character::{Character, DicePool, NATURAL, Scope, SkillKey};
+use persona_sr5_core::character::{Character, DicePool, GUNNERY, NATURAL, Scope, SkillKey};
 use persona_sr5_core::edit::{attribute_range, attribute_start, losses, new_character};
 use persona_sr5_core::files::replace_file;
 use persona_sr5_core::names::{
@@ -488,11 +488,18 @@ fn values(rules: &Rules, c: &Character) -> Value {
         gear.weapons.iter().map(move |weapon| {
             let attack = c.attack(rules, pick, host, weapon);
             let range = attack.range;
+            let carrier = c.carrier(rules, pick, host);
+            let by_hand = c.attack_by_hand(rules, pick, host, weapon);
+            let mounted = attack.mounted;
             json!({
                 "weapon": gear_label(rules, pick),
-                "skill": weapon.skill,
+                "vehicle": carrier.map(|v| gear_label(rules, v)),
+                "skill": mounted.map_or(&*weapon.skill, |_| GUNNERY),
+                "dice-by-hand": by_hand.and_then(|a| a.pool).map(|pool| pool.total()),
+                "limit-with-sensor-targeting": mounted.and_then(|m| m.sensor),
+                "limit-bonus-jumped-in": mounted.map(|m| m.jumped_in),
                 "dice": attack.pool.as_ref().map(|pool| pool.total()),
-                "strength": attack.strength,
+                "strength": mounted.is_none().then_some(attack.strength),
                 "accuracy-bonus": attack.accuracy,
                 "accuracy-aimed-bonus": attack.accuracy + i32::from(attack.aim),
                 "recoil-compensation": attack.recoil.map(|[plain, _]| plain),

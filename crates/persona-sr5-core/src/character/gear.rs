@@ -72,7 +72,10 @@ impl GearPick {
         let listed = |p: &GearPick| p.gear(rules).map_or(0, |g| g.cost_at(p.rating));
         let host = host.filter(|_| self.gear(rules).is_some_and(|g| g.host_priced));
         let listed_here = || listed(self).saturating_add(host.map_or(0, listed));
-        let own = self.price.unwrap_or_else(listed_here);
+        let own = match self.factory {
+            true => 0,
+            false => self.price.unwrap_or_else(listed_here),
+        };
         let own = own.saturating_add(self.customizing(rules) * CUSTOMIZING_COST);
         let own = self.own_grade(rules).price(own);
         let parts = self.with.iter().map(|p| p.in_grade(self.grade));
@@ -84,7 +87,7 @@ impl GearPick {
     /// The item's own availability and what its parts add to it.
     pub fn availability(&self, rules: &Rules) -> Availability {
         let own = |pick: &GearPick| {
-            let gear = pick.gear(rules);
+            let gear = pick.gear(rules).filter(|_| !pick.factory);
             Availability {
                 number: pick
                     .own_grade(rules)
@@ -119,9 +122,12 @@ impl GearPick {
 
     /// Whether its accessories leave a mount for another one.
     pub fn has_mount_for(&self, rules: &Rules, accessory: &Gear) -> bool {
+        if accessory.goes_on().is_empty() {
+            return true;
+        }
         let free = self.gear(rules).map_or(&[][..], |g| &g.mounts);
         let mut on: Vec<_> = self.mounted(rules).map(|(_, mounts)| mounts).collect();
-        on.push(&accessory.mounts);
+        on.push(accessory.goes_on());
         assign_mounts(free, &on).is_some()
     }
 
@@ -137,7 +143,7 @@ impl GearPick {
     /// Each accessory on it with the mounts it can use. Built-in ones need none.
     fn mounted<'a>(&'a self, rules: &'a Rules) -> impl Iterator<Item = (&'a Self, &'a [Mount])> {
         let on = self.with.iter().flat_map(|p| {
-            let mounts = p.gear(rules).map_or(&[][..], |g| &g.mounts);
+            let mounts = p.gear(rules).map_or(&[][..], Gear::goes_on);
             std::iter::repeat_n((p, mounts), p.quantity.into())
         });
         on.filter(|(_, mounts)| !mounts.is_empty())
@@ -336,8 +342,8 @@ impl GearPick {
                 problems.push(format!("`{}` is built in already", part.id));
             }
             let outer = host.zip(part.gear(rules));
-            if outer.is_some_and(|(host, part)| host.refuses(part)) {
-                problems.push(format!("`{}` is not for drones", part.id));
+            if let Some(why) = outer.and_then(|(host, part)| self.refuses(host, part)) {
+                problems.push(format!("`{}` is {why}", part.id));
             }
         }
         if self.stowed && !gear.has_switch() {
@@ -357,6 +363,15 @@ impl GearPick {
         }
         if let Some((used, max)) = self.weapon_mounts(rules).filter(|(used, max)| used > max) {
             problems.push(format!("has {used} weapon mounts, {max} fit"));
+        }
+        if gear.weapon_mount.is_some() && self.armed_with(rules) > 1 {
+            problems.push("holds more than one weapon".to_owned());
+        }
+        if !self.has_factory_mounts(gear) {
+            problems.push("has other built-in parts than it is sold with".to_owned());
+        }
+        if self.factory && host.is_none() {
+            problems.push("is not built into anything".to_owned());
         }
         // What a part needs beside it is a problem of the item both are in.
         for part in &self.with {

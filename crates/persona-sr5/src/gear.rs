@@ -855,16 +855,20 @@ fn row(
                 set_price(r, c, &place, price)
             })
         })))
+    } else if pick.factory {
+        paid.child(note("Included".into(), cx))
     } else {
         paid.child(price)
     };
-    let place = at();
-    let remove = rules_action(move |_, c| remove(c, &place));
-    let remove = remove_button(format!("{id}-remove"), cx, move |this, window, cx| {
-        remove(this, window, cx)
+    let remove = (!pick.factory).then(|| {
+        let place = at();
+        let remove = rules_action(move |_, c| remove(c, &place));
+        remove_button(format!("{id}-remove"), cx, move |this, window, cx| {
+            remove(this, window, cx)
+        })
     });
     row.child(paid)
-        .child(cell(REMOVE).flex_none().child(remove))
+        .child(cell(REMOVE).flex_none().children(remove))
 }
 
 fn switch_cell(switch: Option<impl IntoElement>) -> Div {
@@ -1009,7 +1013,7 @@ fn value_texts<'a>(
 ) -> impl Iterator<Item = AttackText<'a>> {
     let weapons = weapon_texts(rules, character, pick, host);
     let vehicle = vehicle_text(rules, character, pick);
-    weapons.into_iter().chain(vehicle)
+    vehicle.into_iter().chain(weapons)
 }
 
 /// The values of a weapon or vehicle for the narrow details pane.
@@ -1128,7 +1132,9 @@ fn note_row(text: String, cx: &App) -> Div {
 fn included_rows(rules: &Rules, pick: &GearPick, cx: &App) -> impl Iterator<Item = Div> {
     let gear = pick.gear(rules);
     let vehicle = gear.and_then(|g| g.vehicle.as_ref());
-    let mounts = vehicle.map_or(&[][..], |v| &v.mounts);
+    // Once bought they are parts, as something goes into them.
+    let mounts = vehicle.filter(|_| pick.with.iter().all(|p| !p.factory));
+    let mounts = mounts.map_or(&[][..], |v| &v.mounts);
     let mounts = mounts.iter().map(|m| m.id());
     let items = gear.map_or(&[][..], |g| &g.includes);
     let items = items.iter().map(String::as_str);
@@ -1777,6 +1783,7 @@ fn add_part(
     if host.around.is_some() && !pick.with.is_empty() {
         return None;
     }
+    let outer_gear = outer.and_then(|o| o.gear(rules));
     let built_in = |id: &str| {
         // An implanted commlink brings the sim module of the commlink in it.
         let mut picks = std::iter::once(pick).chain(outer).chain(&pick.with);
@@ -1786,7 +1793,8 @@ fn add_part(
         .gear
         .iter()
         .filter(|g| g.goes_into(host) && !built_in(&g.id))
-        .filter(|g| !outer.is_some_and(|o| o.gear(rules).is_some_and(|o| o.refuses(g))))
+        .filter(|g| outer_gear.is_none_or(|o| pick.refuses(o, g).is_none()))
+        .filter(|g| g.size.is_none() || pick.armed_with(rules) == 0)
         .filter(|g| of_use_twice(g, host) || pick.with.iter().all(|p| p.id != g.id))
         .map(|gear| {
             let part = new_part(gear, pick).in_grade(pick.grade);
@@ -1796,7 +1804,12 @@ fn add_part(
                 lowest_price(rules, gear, pick.grade, Some(pick))
             };
             let price = misfit(rules, character, &place, gear, part.rating).unwrap_or(price);
-            gear_offer(rules, character, part, price, left, place.clone())
+            // The weapons for a mount are too many for one list.
+            let group = host.weapon_mount.map(|_| gear.category.title().to_string());
+            Offer {
+                group,
+                ..gear_offer(rules, character, part, price, left, place.clone())
+            }
         })
         .collect();
     picker(id, "Add part", parts, cx)

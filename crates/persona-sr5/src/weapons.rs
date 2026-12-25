@@ -24,13 +24,18 @@ pub(super) fn weapon_texts<'a>(
     let Some(gear) = pick.gear(rules) else {
         return Vec::new();
     };
-    let ways = gear.weapons.iter().map(|w| {
-        let attack = character.attack(rules, pick, host, w);
-        AttackText {
-            title: display_name(rules, "skills", &w.skill),
-            lines: weapon_lines(rules, w, &attack),
-            pool: attack.pool,
-        }
+    let ways = gear.weapons.iter().flat_map(|w| {
+        let by_hand = character.attack_by_hand(rules, pick, host, w);
+        let attacks = std::iter::once(character.attack(rules, pick, host, w)).chain(by_hand);
+        attacks.map(|attack| {
+            let skill = attack.mounted.map_or(&*w.skill, |_| GUNNERY);
+            let title = display_name(rules, "skills", skill);
+            AttackText {
+                lines: weapon_lines(rules, title.clone(), w, &attack),
+                title,
+                pool: attack.pool,
+            }
+        })
     });
     let mut texts: Vec<_> = ways.collect();
     let mut helps = Vec::new();
@@ -61,8 +66,17 @@ pub(super) fn weapon_texts<'a>(
 }
 
 /// Which way it is where there are several, what it is rolled with, then the rest.
-fn weapon_lines(rules: &Rules, weapon: &Weapon, attack: &AttackValues) -> Vec<String> {
-    let mut parts = vec![display_name(rules, "skills", &weapon.skill)];
+fn weapon_lines(
+    rules: &Rules,
+    skill: String,
+    weapon: &Weapon,
+    attack: &AttackValues,
+) -> Vec<String> {
+    let mut parts = vec![skill];
+    let by_hand = attack.mounted.is_some_and(|m| m.by_hand);
+    if by_hand {
+        parts.push("By hand".into());
+    }
     match weapon.accuracy {
         Some(Accuracy::Limit(_)) => {
             let more = match attack.accuracy {
@@ -77,6 +91,16 @@ fn weapon_lines(rules: &Rules, weapon: &Weapon, attack: &AttackValues) -> Vec<St
     if attack.burst_accuracy > 0 {
         let more = attack.burst_accuracy;
         parts.push(format!("+{more} for more than one bullet"));
+    }
+    if let Some(sensor) = attack.mounted.and_then(|m| m.sensor) {
+        parts.push(format!("Sensor {sensor} with passive targeting"));
+    }
+    if let Some(more) = attack.mounted.map(|m| m.jumped_in).filter(|n| *n > 0) {
+        parts.push(format!("Limit +{more} jumped in"));
+    }
+    if by_hand {
+        // The rest is above, with the remote control.
+        return vec![parts.join(" · ")];
     }
     let mut rest = Vec::new();
     match &attack.damage {
@@ -299,6 +323,26 @@ mod tests {
         assert!(weapon_texts(&ak)[0][0].contains("Accuracy 5 (6)"));
         ak.with.push(pick("accessory/smartgun-system-internal"));
         assert!(weapon_texts(&ak)[0][0].contains("Accuracy 5 (7)"));
+    }
+
+    #[test]
+    fn mounted_weapons_show_how_they_are_fired() {
+        let (rules, mut c) = rules_and_human();
+        let pick = |id: &str| new_pick(rules.gear.iter().find(|g| g.id == id).unwrap());
+        let boat = pick("vehicle/morgan-cutlass");
+        persona_sr5_core::edit::gear::buy(&rules, &mut c, &vec![], boat);
+        c.gear[0].with[0].with.push(pick("weapon/stoner-ares-m202"));
+        let mount = &c.gear[0].with[0];
+        assert_eq!(
+            lines(weapon_texts(&rules, &c, &mount.with[0], Some(mount))),
+            [
+                vec![
+                    "Gunnery · Accuracy 5 · Sensor 5 with passive targeting",
+                    "DV 10P · AP -3 · FA · RC 16 · 50 (c) or 100 (belt) · Range 40/250/750/1200 m"
+                ],
+                vec!["Gunnery · By hand · Accuracy 5"]
+            ]
+        );
     }
 
     #[test]

@@ -1,7 +1,7 @@
 use super::foci::only_best_focus;
 use super::implants::boosts_reaction;
 use super::*;
-use crate::rules::GearChoice;
+use crate::rules::{Fires, GearChoice, Weapon};
 
 impl Character {
     /// `base` plus the `modify` effects on `wanted`.
@@ -164,6 +164,26 @@ impl Character {
         let s = rules.skills.iter().find(|s| s.id == skill)?;
         let attack = Against::Attack(specializations);
         self.skill_pool(rules, s, detail, s.attribute, Some(attack))
+    }
+
+    /// The dice to fire a vehicle's weapon by remote control or by hand (Core p.183, GRW p.186);
+    /// `None` like `dice_pool`.
+    pub(super) fn gunnery_pool<'a>(
+        &'a self,
+        rules: &'a Rules,
+        weapon: &Weapon,
+        by_hand: bool,
+    ) -> Option<DicePool<'a>> {
+        let s = rules.skills.iter().find(|s| s.id == GUNNERY)?;
+        let attribute = match by_hand {
+            true => s.attribute,
+            false => Attribute::Logic,
+        };
+        // The books don't say which one covers launchers, cannons and the like: any may.
+        let ballistic = matches!(weapon.fires, Some(Fires::Class(_)));
+        let ballistic = ballistic.then(|| ["ballistic".to_owned()]);
+        let against = ballistic.as_ref().map(|b| Against::Attack(b));
+        self.skill_pool(rules, s, None, attribute, against)
     }
 
     /// The skill's test against spirits of the type, e.g. Binding (Core p.300,
@@ -733,6 +753,8 @@ pub struct Derived {
     /// Highest Force or level sustained once without the penalty; 0 = none.
     pub sustain_free: u8,
 }
+
+pub const GUNNERY: &str = "skill/gunnery";
 
 /// On tests the specialization covers (Core p.129, GRW p.129).
 pub const SPECIALIZATION_DICE: i32 = 2;

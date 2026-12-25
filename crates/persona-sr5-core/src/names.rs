@@ -187,3 +187,10 @@ pub fn rule_changes(rules: &Rules, old: &Character, new: &Character) -> Vec<Stri
     });
     books.chain(options).collect()
 }
+
+pub fn capitalized(text: &str) -> String {
+    let mut chars = text.chars();
+    chars.next().map_or(String::new(), |first| {
+        first.to_uppercase().chain(chars).collect()
+    })
+}

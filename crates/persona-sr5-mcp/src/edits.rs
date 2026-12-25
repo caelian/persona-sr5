@@ -473,7 +473,9 @@ fn make(
             gear::edit_at(c, place, |p| p.bonded = *on);
         }
         Edit::RemoveGear { place } => {
-            gear_at(c, place)?;
+            if gear_at(c, place)?.factory {
+                return Err("its vehicle is sold with it".into());
+            }
             gear::remove(c, place);
         }
     }

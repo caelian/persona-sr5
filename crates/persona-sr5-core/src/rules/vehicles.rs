@@ -27,6 +27,11 @@ pub struct Vehicle {
     /// Added to Body to find out how many weapon mounts fit.
     #[serde(default)]
     pub mount_body: u8,
+    /// The largest weapon its mounts take, where that is less than usual.
+    pub mount_size: Option<WeaponSize>,
+    /// The mounts it is sold with can be operated by hand too.
+    #[serde(default)]
+    pub manual_mounts: bool,
 }
 
 impl Vehicle {
@@ -67,6 +72,14 @@ impl WeaponMount {
         }
     }
 
+    /// Core p.461, GRW p.467.
+    pub fn holds(self, size: WeaponSize) -> bool {
+        match self {
+            WeaponMount::Standard => size <= WeaponSize::Rifle,
+            WeaponMount::Heavy => true,
+        }
+    }
+
     /// The item it is when bought.
     pub fn id(self) -> &'static str {
         match self {
@@ -74,4 +87,14 @@ impl WeaponMount {
             WeaponMount::Heavy => "vehicle-mod/heavy-weapon-mount",
         }
     }
+}
+
+/// How large a firearm is, by the Concealability table (Core p.420, GRW p.422).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum WeaponSize {
+    Pistol,
+    /// An assault rifle or smaller; shotguns and sport rifles too.
+    Rifle,
+    Heavy,
 }

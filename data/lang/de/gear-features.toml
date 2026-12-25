@@ -491,7 +491,7 @@ name = "Waffenhalterung für höchstens pistolengroße Waffen"
 source = { book = "book/sr5-de", page = 472 }
 
 ["feature/sword-arms"]
-name = "Zwei feste Schwerter: Schaden (Rumpf + 3)K, DK -2, Reichweite +1; Zielerfassung (Schwerter) 3"
+name = "Zwei feste Schwerter mit Zielerfassung (Schwerter) 3"
 source = { book = "book/sr5-de", page = 472 }
 
 ["wifi/quick-settings"]

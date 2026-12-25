@@ -1154,7 +1154,8 @@ HEAD = """# Gear (Core p.243-246, p.267, p.318-320, p.421-466 / GRW p.241-243, p
 # `fires`: the ammunition of a weapon; `range`: where its ranges end, in meters or times Strength.
 # `vehicle`: its values, `handling` and `speed` on and off the road; without `seats` it is a drone.
 # `mounts` in it: the weapon mounts it is sold with, `mount-body`: more Body when counting how many
-# fit. `weapon-mount`: the kind of mount a modification is."""
+# fit; `mount-size`: the largest weapon they take, `manual-mounts`: those it is sold with work by hand
+# too. `weapon-mount`: the kind of mount a modification is; `size`: how large a weapon for one is."""
 write("data/gear.toml", "\n\n".join([HEAD] + [x[3] for x in G]) + "\n")
 write("data/lang/en/gear.toml", texts(G, 1, "sr5", {"identity/fake-license": LICENSES}))
 write("data/lang/de/gear.toml", texts(G, 2, "sr5-de", {"identity/fake-license": LICENSES}))

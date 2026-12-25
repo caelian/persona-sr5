@@ -314,12 +314,15 @@ fn weapons(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> D
         .enumerate()
         .map(|(i, (pick, _, host))| {
             let texts = weapon_texts(rules, character, pick, *host);
+            let carrier = character.carrier(rules, pick, *host);
+            let on = carrier.filter(|v| !std::ptr::eq(*v, *pick));
+            let on = on.map_or(String::new(), |v| format!(" on {}", gear_label(rules, v)));
             ruled_row(cx).py_1().child(
                 div()
                     .v_flex()
                     .flex_1()
                     .min_w_0()
-                    .child(gear_label(rules, pick))
+                    .child(format!("{}{on}", gear_label(rules, pick)))
                     .children(ways(format!("weapon-{i}"), texts, cx)),
             )
         });

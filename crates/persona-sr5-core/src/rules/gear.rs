@@ -1,6 +1,7 @@
 use super::{
     Attribute, AttributeKind, AttributeRef, Effect, LimitRef, PoolTarget, Rules, Skill,
-    SkillCategory, SpellCategory, Stat, Vehicle, WeaponMount, chooses_skill, chooses_spirit,
+    SkillCategory, SpellCategory, Stat, Vehicle, WeaponMount, WeaponSize, chooses_skill,
+    chooses_spirit,
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -50,6 +51,8 @@ pub struct Gear {
     pub vehicle: Option<Vehicle>,
     /// Of a modification: the mount it adds to a vehicle.
     pub weapon_mount: Option<WeaponMount>,
+    /// Of a firearm: what decides which weapon mounts of vehicles take it.
+    pub size: Option<WeaponSize>,
     /// How it attacks, one entry for each way to use it.
     #[serde(default)]
     pub weapons: Vec<Weapon>,
@@ -322,11 +325,15 @@ impl Gear {
     }
 
     pub fn goes_into(&self, other: &Gear) -> bool {
-        if !self.mounts.is_empty() && !self.mounts.iter().any(|m| other.mounts.contains(m)) {
+        let on = self.goes_on();
+        if !on.is_empty() && !on.iter().any(|m| other.mounts.contains(m)) {
             return false;
         }
         match &self.fits {
-            None => false,
+            None => {
+                let mount = other.weapon_mount.zip(self.size);
+                mount.is_some_and(|(mount, size)| mount.holds(size))
+            }
             Some(Fits::Item(id)) => *id == other.id,
             Some(Fits::Kind(kind)) => {
                 other.takes.contains(kind) || other.around.as_ref() == Some(kind)
@@ -336,17 +343,18 @@ impl Gear {
         }
     }
 
+    /// The mounts of a weapon that an accessory can go on.
+    pub fn goes_on(&self) -> &[Mount] {
+        match self.weapons.is_empty() {
+            true => &self.mounts,
+            false => &[],
+        }
+    }
+
     /// Whether the item is built in, so a second one doesn't go in (ruling, user 2026-12-24).
     pub fn has_built_in(&self, rules: &Rules, id: &str) -> bool {
         let same = |feature: &String| rules.item_of_feature(feature) == Some(id);
         self.includes.iter().any(|i| i == id) || self.features.iter().any(same)
-    }
-
-    /// Whether the part can't be anywhere in it: weapon mounts of drones are never operated by
-    /// hand (Core p.461, GRW p.467).
-    pub fn refuses(&self, part: &Gear) -> bool {
-        self.vehicle.as_ref().is_some_and(Vehicle::is_drone)
-            && part.fits == Some(Fits::Kind(PartKind::ManualOperation))
     }
 
     /// Whether a weapon takes several of it to reload.
@@ -484,6 +492,9 @@ impl Gear {
         }
         if self.weapon_mount.is_some() != (self.fits == Some(Fits::Kind(PartKind::WeaponMount))) {
             problems.push("`weapon-mount` goes with fitting as one".to_owned());
+        }
+        if self.size.is_some() && (self.weapons.is_empty() || self.fits.is_some()) {
+            problems.push("`size` is for weapons that are no part".to_owned());
         }
         let mounts = self.vehicle.iter().flat_map(|v| &v.mounts);
         let mounts: u8 = mounts.map(|m| m.slots()).sum();

@@ -563,6 +563,10 @@ pub struct GearPick {
     /// Its WiFi is switched off, and with it what needs WiFi.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub offline: bool,
+    /// Of a weapon mount: its vehicle is sold with it, so it costs nothing and stays. They come
+    /// with the vehicle when it is bought.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub factory: bool,
     /// E.g. the licences on a fake SIN.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub with: Vec<GearPick>,
