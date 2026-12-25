@@ -1,60 +1,60 @@
-[air]
+["spirit/air"]
 name = "Luftgeist"
-source = { book = "sr5-de", page = 303 }
+source = { book = "book/sr5-de", page = 303 }
 
-[beasts]
+["spirit/beasts"]
 name = "Geist des Tieres"
-source = { book = "sr5-de", page = 303 }
+source = { book = "book/sr5-de", page = 303 }
 
-[earth]
+["spirit/earth"]
 name = "Erdgeist"
-source = { book = "sr5-de", page = 302 }
+source = { book = "book/sr5-de", page = 302 }
 
-[fire]
+["spirit/fire"]
 name = "Feuergeist"
-source = { book = "sr5-de", page = 302 }
+source = { book = "book/sr5-de", page = 302 }
 
-[man]
+["spirit/man"]
 name = "Geist des Menschen"
-source = { book = "sr5-de", page = 303 }
+source = { book = "book/sr5-de", page = 303 }
 
 # GRW errata (printings 1-5) p.303: the first printing headed this block "Geist des Menschen".
-[water]
+["spirit/water"]
 name = "Wassergeist"
-source = { book = "sr5-de", page = 303 }
+source = { book = "book/sr5-de", page = 303 }
 
-[guardian]
+["spirit/guardian"]
 name = "Beschützergeist"
-source = { book = "sg-de", page = 223 }
+source = { book = "book/sg-de", page = 223 }
 
-[guidance]
+["spirit/guidance"]
 name = "Ratgebergeist"
-source = { book = "sg-de", page = 224 }
+source = { book = "book/sg-de", page = 224 }
 
-[plant]
+["spirit/plant"]
 name = "Pflanzengeist"
-source = { book = "sg-de", page = 223 }
+source = { book = "book/sg-de", page = 223 }
 
-[task]
+["spirit/task"]
 name = "Helfergeist"
-source = { book = "sg-de", page = 223 }
+source = { book = "book/sg-de", page = 223 }
 
-[corpse]
+["spirit/corpse"]
 name = "Leichengeist"
-source = { book = "vk", page = 53 }
+source = { book = "book/vk", page = 53 }
 
-[carcass]
+["spirit/carcass"]
 name = "Kadavergeist"
-source = { book = "vk", page = 53 }
+source = { book = "book/vk", page = 53 }
 
-[rot]
+["spirit/rot"]
 name = "Fäulnisgeist"
-source = { book = "vk", page = 53 }
+source = { book = "book/vk", page = 53 }
 
-[detritus]
+["spirit/detritus"]
 name = "Geröllgeist"
-source = { book = "vk", page = 53 }
+source = { book = "book/vk", page = 53 }
 
-[palefire]
+["spirit/palefire"]
 name = "Fahlfeuergeist"
-source = { book = "vk", page = 53 }
+source = { book = "book/vk", page = 53 }

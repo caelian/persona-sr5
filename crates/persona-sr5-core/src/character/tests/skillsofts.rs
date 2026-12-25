@@ -122,23 +122,23 @@ fn one_of_several_skilljacks_works() {
 #[test]
 fn activesofts_replace_skills_with_skillwires() {
     let rules = rules();
-    let mut c = wired(&rules, vec![activesoft("pistols", 3)]);
+    let mut c = wired(&rules, vec![activesoft("skill/pistols", 3)]);
     let agility = i32::from(c.attribute(&rules, Attribute::Agility));
-    let pool = skill_dice(&c, &rules, "pistols");
+    let pool = skill_dice(&c, &rules, "skill/pistols");
     assert_eq!((pool.skillsoft(), pool.base()), (Some(3), 3 + agility));
     assert_eq!(of(&pool, BonusKind::Limit), [(None, 1)]);
     assert!(c.skillsoft_knowledge(&rules).is_empty());
     // It is not learned.
-    assert_eq!(c.skill_rating(&rules, "pistols", None), 0);
+    assert_eq!(c.skill_rating(&rules, "skill/pistols", None), 0);
     c.switch_wifi(&rules, 1, false);
-    let pool = skill_dice(&c, &rules, "pistols");
+    let pool = skill_dice(&c, &rules, "skill/pistols");
     assert_eq!(of(&pool, BonusKind::Limit), []);
 
     // Beyond the wires, or without them, it is knowledge only.
-    let above = wired(&rules, vec![activesoft("pistols", 4)]);
+    let above = wired(&rules, vec![activesoft("skill/pistols", 4)]);
     c.gear[1].stowed = true;
     for c in [&above, &c] {
-        assert_eq!(soft_used(c, &rules, "pistols"), None);
+        assert_eq!(soft_used(c, &rules, "skill/pistols"), None);
         assert_eq!(c.skillsoft_knowledge(&rules).len(), 1);
     }
 
@@ -146,11 +146,11 @@ fn activesofts_replace_skills_with_skillwires() {
     c.gear[1].stowed = false;
     for (learned, soft) in [(2, Some(3)), (3, None)] {
         c.skills = vec![SkillPick {
-            id: "pistols".into(),
+            id: "skill/pistols".into(),
             rating: learned,
             ..Default::default()
         }];
-        assert_eq!(soft_used(&c, &rules, "pistols"), soft, "{learned}");
+        assert_eq!(soft_used(&c, &rules, "skill/pistols"), soft, "{learned}");
     }
 
     // The specialization makes up for up to two ranks, on the tests it covers.
@@ -161,7 +161,7 @@ fn activesofts_replace_skills_with_skillwires() {
     ] {
         c.skills[0].rating = learned;
         c.skills[0].specializations = vec!["semi-automatics".into()];
-        let pool = skill_dice(&c, &rules, "pistols");
+        let pool = skill_dice(&c, &rules, "skill/pistols");
         let special = pool.bonuses.iter().find_map(|b| match b.scope {
             Scope::Specialization { covers, .. } => {
                 Some((covers == Specialized::LearnedInstead, b.by))
@@ -172,61 +172,63 @@ fn activesofts_replace_skills_with_skillwires() {
     }
     c.skills[0].specializations.clear();
 
-    let magical = activesoft("spellcasting", 1);
+    let magical = activesoft("skill/spellcasting", 1);
     c.gear.push(magical);
     assert_eq!(
         c.check(&rules),
-        ["gear `software/activesoft`: not for the skill `spellcasting`"]
+        ["gear `software/activesoft`: not for the skill `skill/spellcasting`"]
     );
 }
 
 #[test]
 fn exotic_activesofts_are_listed_with_their_detail() {
     let rules = rules();
-    let mut whip = activesoft("exotic-melee-weapon", 2);
+    let mut whip = activesoft("skill/exotic-melee-weapon", 2);
     whip.detail = Some("Whip".into());
     let c = wired(&rules, vec![whip]);
-    let skill = rules.skills.iter().find(|s| s.id == "exotic-melee-weapon");
+    let skill = rules
+        .skills
+        .iter()
+        .find(|s| s.id == "skill/exotic-melee-weapon");
     let details = c.skill_details(&rules, skill.unwrap());
     assert_eq!(details, [Some("Whip".to_owned())]);
-    let pool = c.dice_pool(&rules, "exotic-melee-weapon", Some("Whip"));
+    let pool = c.dice_pool(&rules, "skill/exotic-melee-weapon", Some("Whip"));
     assert_eq!(pool.unwrap().skillsoft(), Some(2));
-    assert_eq!(soft_used(&c, &rules, "exotic-melee-weapon"), None);
+    assert_eq!(soft_used(&c, &rules, "skill/exotic-melee-weapon"), None);
 }
 
 #[test]
 fn improved_ability_and_incompetent_leave_softs_alone() {
     let rules = rules();
-    let powers =
-        "type = \"adept\"\npower = [{ id = \"improved-ability\", skill = \"pistols\", level = 2 }]";
+    let powers = "type = \"magic-type/adept\"\npower = [{ id = \"adept-power/improved-ability\", skill = \"skill/pistols\", level = 2 }]";
     let mut c = Character::from_toml(&magical(BRICK, powers, "magic = 6\n")).unwrap();
-    c.gear = wired(&rules, vec![activesoft("pistols", 3)]).gear;
-    c.skills.retain(|p| p.id != "pistols");
+    c.gear = wired(&rules, vec![activesoft("skill/pistols", 3)]).gear;
+    c.skills.retain(|p| p.id != "skill/pistols");
     c.skill_groups.clear();
     let mut learn = |rating| {
-        c.skills.retain(|p| p.id != "pistols");
+        c.skills.retain(|p| p.id != "skill/pistols");
         c.skills.push(SkillPick {
-            id: "pistols".into(),
+            id: "skill/pistols".into(),
             rating,
             ..Default::default()
         });
-        let pool = skill_dice(&c, &rules, "pistols");
+        let pool = skill_dice(&c, &rules, "skill/pistols");
         (pool.skillsoft(), pool.modifier())
     };
     // 1 + 2 is as good as the soft, whose test the power doesn't help.
     assert_eq!(learn(1), (None, 2));
     c.magic.as_mut().unwrap().powers[0].level = Some(1);
-    assert_eq!(soft_used(&c, &rules, "pistols"), Some(3));
-    let pool = skill_dice(&c, &rules, "pistols");
+    assert_eq!(soft_used(&c, &rules, "skill/pistols"), Some(3));
+    let pool = skill_dice(&c, &rules, "skill/pistols");
     assert_eq!(pool.modifier(), 0);
 
-    let mut c = wired(&rules, vec![activesoft("sneaking", 3)]);
+    let mut c = wired(&rules, vec![activesoft("skill/sneaking", 3)]);
     c.qualities.push(QualityPick {
-        id: "incompetent".into(),
-        group: Some("stealth".into()),
+        id: "quality/incompetent".into(),
+        group: Some("skill-group/stealth".into()),
         ..Default::default()
     });
-    assert_eq!(soft_used(&c, &rules, "sneaking"), None);
+    assert_eq!(soft_used(&c, &rules, "skill/sneaking"), None);
     assert_eq!(
         problems(&c, &rules),
         ["gear `software/activesoft`: no benefit with Incompetent"]
@@ -284,7 +286,7 @@ fn knowledge_pools_use_the_attribute_of_the_kind() {
 #[test]
 fn skillwires_raise_no_accuracy_of_a_weapon() {
     let rules = rules();
-    let softs = ["pistols", "throwing-weapons"].map(|skill| activesoft(skill, 2));
+    let softs = ["skill/pistols", "skill/throwing-weapons"].map(|skill| activesoft(skill, 2));
     let c = wired(&rules, softs.into());
     let accuracy = |id: &str| {
         let weapon = pick(id, 0, "");

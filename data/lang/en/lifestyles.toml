@@ -1,48 +1,48 @@
-[street]
+["lifestyle/street"]
 name = "Street"
-source = { book = "sr5", page = 369 }
+source = { book = "book/sr5", page = 369 }
 notes = [
     "Assets and services have to be open to the public",
 ]
 
-[squatter]
+["lifestyle/squatter"]
 name = "Squatter"
-source = { book = "sr5", page = 369 }
+source = { book = "book/sr5", page = 369 }
 
-[low]
+["lifestyle/low"]
 name = "Low"
-source = { book = "sr5", page = 369 }
+source = { book = "book/sr5", page = 369 }
 
-[middle]
+["lifestyle/middle"]
 name = "Middle"
-source = { book = "sr5", page = 369 }
+source = { book = "book/sr5", page = 369 }
 
-[high]
+["lifestyle/high"]
 name = "High"
-source = { book = "sr5", page = 369 }
+source = { book = "book/sr5", page = 369 }
 
-[luxury]
+["lifestyle/luxury"]
 name = "Luxury"
-source = { book = "sr5", page = 369 }
+source = { book = "book/sr5", page = 369 }
 
-[bolt-hole]
+["lifestyle/bolt-hole"]
 name = "Bolt Hole"
-source = { book = "rf", page = 216 }
+source = { book = "book/rf", page = 216 }
 notes = [
     "Threshold +4 on tests to track someone who hides here",
     "Costs nothing in a month it isn't used",
 ]
 
-[traveler]
+["lifestyle/traveler"]
 name = "Traveler"
-source = { book = "rf", page = 218 }
+source = { book = "book/rf", page = 218 }
 notes = [
     "A new place every month; the gamemaster decides what it offers",
 ]
 
-[commercial]
+["lifestyle/commercial"]
 name = "Commercial"
-source = { book = "rf", page = 218 }
+source = { book = "book/rf", page = 218 }
 notes = [
     "Charisma + Etiquette (Corporate) [Social] at the start of a month: 1,000¥ less for each hit",
     "A storefront with permits to sell some legal goods, not a residence",

@@ -4,142 +4,142 @@
 # `needs-levels`: the least levels the home has to have.
 
 [[lifestyle-option]]
-id = "special-work-area"
+id = "lifestyle-option/special-work-area"
 cost = 1000
-effects = [{ limit = { by = 2, when = "in-the-special-work-area" } }]
+effects = [{ limit = { by = 2, when = "condition/in-the-special-work-area" } }]
 
 [[lifestyle-option]]
-id = "extra-secure"
+id = "lifestyle-option/extra-secure"
 percent = 20
 response = 1
 
 [[lifestyle-option]]
-id = "obscure"
+id = "lifestyle-option/obscure"
 percent = 10
 points = 1
-excludes = ["discreet-deliveryman", "candyman"]
+excludes = ["entertainment/discreet-deliveryman", "entertainment/candyman"]
 
 [[lifestyle-option]]
-id = "cramped"
+id = "lifestyle-option/cramped"
 percent = -10
 points = 1
-effects = [{ limit = { pool = { attribute = "logic" }, by = -2, when = "in-the-cramped-home" } }]
+effects = [{ limit = { pool = { attribute = "logic" }, by = -2, when = "condition/in-the-cramped-home" } }]
 
 [[lifestyle-option]]
-id = "dangerous-area"
+id = "lifestyle-option/dangerous-area"
 percent = -20
 points = 1
 response = -1
 
 [[lifestyle-option]]
-id = "angry-drunk"
+id = "lifestyle-option/angry-drunk"
 points = 1
-excludes = ["local-bar-patron", "patron-private-club"]
+excludes = ["entertainment/local-bar-patron", "entertainment/patron-private-club"]
 excludes-everywhere = true
 
 [[lifestyle-option]]
-id = "corporate-owned"
+id = "lifestyle-option/corporate-owned"
 points = -3
 levels = { comforts = 1, security = 1 }
 maximums = { comforts = 1, security = 1 }
-requires = { quality-option = { id = "sinner-layered", options = ["corporate", "corporate-limited"] } }
+requires = { quality-option = { id = "quality/sinner-layered", options = ["corporate", "corporate-limited"] } }
 
 [[lifestyle-option]]
-id = "hotel-california"
+id = "lifestyle-option/hotel-california"
 points = 1
 
 [[lifestyle-option]]
-id = "maid-is-out"
-points = 1
-maximums = { comforts = -1 }
-excludes = ["cleaning", "cleaning-mage", "cleaning-pollution"]
-
-[[lifestyle-option]]
-id = "not-a-home"
+id = "lifestyle-option/maid-is-out"
 points = 1
 maximums = { comforts = -1 }
+excludes = ["entertainment/cleaning", "entertainment/cleaning-mage", "entertainment/cleaning-pollution"]
 
 [[lifestyle-option]]
-id = "safehouse"
+id = "lifestyle-option/not-a-home"
+points = 1
+maximums = { comforts = -1 }
+
+[[lifestyle-option]]
+id = "lifestyle-option/safehouse"
 cost = 500
 provides = ["asset"]
 
 [[lifestyle-option]]
-id = "thrifty"
+id = "lifestyle-option/thrifty"
 points = -2
 cost = -1000
-only = "traveler"
+only = "lifestyle/traveler"
 
 [[lifestyle-option]]
-id = "w-zone"
+id = "lifestyle-option/w-zone"
 points = 1
 levels = { neighborhood = -1 }
 remote = true
 
 [[lifestyle-option]]
-id = "one-good-thing"
+id = "lifestyle-option/one-good-thing"
 on = "small-asset"
-only = "traveler"
+only = "lifestyle/traveler"
 
 [[lifestyle-option]]
-id = "cramped-workplace"
+id = "lifestyle-option/cramped-workplace"
 on = "workplace"
 percent = -10
 points = 1
-effects = [{ limit = { by = -2, when = "in-the-cramped-workplace" } }]
+effects = [{ limit = { by = -2, when = "condition/in-the-cramped-workplace" } }]
 
 [[lifestyle-option]]
-id = "safety-third"
+id = "lifestyle-option/safety-third"
 on = "workplace"
 repeatable = true
 points = 1
 requires = { any = [{ gear = "tool/shop" }, { gear = "tool/facility" }] }
-effects = [{ glitch = { by = -1, when = "in-the-hazardous-workplace" } }]
+effects = [{ glitch = { by = -1, when = "condition/in-the-hazardous-workplace" } }]
 
 [[lifestyle-option]]
-id = "work-area-workplace"
+id = "lifestyle-option/work-area-workplace"
 on = "workplace"
 repeatable = true
 cost = 1000
-effects = [{ limit = { by = 2, when = "in-the-equipped-workplace" } }]
+effects = [{ limit = { by = 2, when = "condition/in-the-equipped-workplace" } }]
 
 [[lifestyle-option]]
-id = "dug-a-hole"
+id = "lifestyle-option/dug-a-hole"
 cost = 2000
-only = "bolt-hole"
+only = "lifestyle/bolt-hole"
 
 [[lifestyle-option]]
-id = "household-gremlins-1"
+id = "lifestyle-option/household-gremlins-1"
 cost = -300
 points = 1
 needs-levels = { comforts = 1 }
-excludes-options = ["household-gremlins-2"]
+excludes-options = ["lifestyle-option/household-gremlins-2"]
 
 [[lifestyle-option]]
-id = "household-gremlins-2"
+id = "lifestyle-option/household-gremlins-2"
 cost = -600
 points = 1
 needs-levels = { comforts = 2 }
-excludes-options = ["household-gremlins-1"]
+excludes-options = ["lifestyle-option/household-gremlins-1"]
 
 [[lifestyle-option]]
-id = "lax-security"
+id = "lifestyle-option/lax-security"
 points = 1
 levels = { security = -1 }
 
 [[lifestyle-option]]
-id = "limited-space"
+id = "lifestyle-option/limited-space"
 points = 1
-effects = [{ dice = { by = -1, when = "in-the-crowded-home" } }]
+effects = [{ dice = { by = -1, when = "condition/in-the-crowded-home" } }]
 
 [[lifestyle-option]]
-id = "no-masters"
+id = "lifestyle-option/no-masters"
 percent = -10
 points = 1
-excludes-options = ["corporate-owned"]
-requires = { not = { quality-option = { id = "sinner-layered", options = ["corporate", "corporate-limited"] } } }
+excludes-options = ["lifestyle-option/corporate-owned"]
+requires = { not = { quality-option = { id = "quality/sinner-layered", options = ["corporate", "corporate-limited"] } } }
 
 [[lifestyle-option]]
-id = "rough-neighborhood"
+id = "lifestyle-option/rough-neighborhood"
 points = 1
 levels = { neighborhood = -1 }

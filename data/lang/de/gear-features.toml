@@ -1,679 +1,679 @@
 ["feature/ar-browsing"]
 name = "AR-Fähigkeit"
-source = { book = "sr5-de", page = 442 }
+source = { book = "book/sr5-de", page = 442 }
 
 ["feature/phone-and-radio"]
 name = "Telefon und Funk"
-source = { book = "sr5-de", page = 442 }
+source = { book = "book/sr5-de", page = 442 }
 
 ["feature/music-player"]
 name = "Musikspieler"
-source = { book = "sr5-de", page = 442 }
+source = { book = "book/sr5-de", page = 442 }
 
 ["feature/micro-trid-projector"]
 name = "Mikro-Trideoprojektor"
-source = { book = "sr5-de", page = 442 }
+source = { book = "book/sr5-de", page = 442 }
 
 ["feature/touchscreen"]
 name = "Touchscreen"
-source = { book = "sr5-de", page = 442 }
+source = { book = "book/sr5-de", page = 442 }
 
 ["feature/digital-camera"]
 name = "Digitalkamera"
-source = { book = "sr5-de", page = 442 }
+source = { book = "book/sr5-de", page = 442 }
 
 ["feature/image-text-scanner"]
 name = "Bild- und Textscanner"
-source = { book = "sr5-de", page = 442 }
+source = { book = "book/sr5-de", page = 442 }
 
 ["feature/rfid-scanner"]
 name = "RFID-Scanner"
-source = { book = "sr5-de", page = 442 }
+source = { book = "book/sr5-de", page = 442 }
 
 ["feature/gps"]
 name = "GPS"
-source = { book = "sr5-de", page = 442 }
+source = { book = "book/sr5-de", page = 442 }
 
 ["feature/chip-player"]
 name = "Chipspieler"
-source = { book = "sr5-de", page = 442 }
+source = { book = "book/sr5-de", page = 442 }
 
 ["feature/credstick-reader"]
 name = "Credstickleser"
-source = { book = "sr5-de", page = 442 }
+source = { book = "book/sr5-de", page = 442 }
 
 ["feature/retractable-earbuds"]
 name = "Einziehbare Ohrhörer"
-source = { book = "sr5-de", page = 442 }
+source = { book = "book/sr5-de", page = 442 }
 
 ["feature/voice-dialing"]
 name = "Sprachwahl"
-source = { book = "sr5-de", page = 442 }
+source = { book = "book/sr5-de", page = 442 }
 
 ["feature/speech-conversion"]
 name = "Text-to-Speech und Speech-to-Text"
-source = { book = "sr5-de", page = 442 }
+source = { book = "book/sr5-de", page = 442 }
 
 ["feature/rugged-case"]
 name = "Stoß- und wasserresistentes Gehäuse"
-source = { book = "sr5-de", page = 442 }
+source = { book = "book/sr5-de", page = 442 }
 
 ["feature/universal-data-connector"]
 name = "Universal-Datenport"
-source = { book = "sr5-de", page = 224 }
+source = { book = "book/sr5-de", page = 224 }
 
 ["feature/retractable-data-cable"]
 name = "Einziehbares Datenkabel (1 m)"
-source = { book = "sr5-de", page = 224 }
+source = { book = "book/sr5-de", page = 224 }
 
 ["feature/paper-supply"]
 name = "Papierbehälter"
-source = { book = "sr5-de", page = 443 }
+source = { book = "book/sr5-de", page = 443 }
 
 ["feature/satellite-dish"]
 name = "Tragbare Satellitenschüssel"
-source = { book = "sr5-de", page = 443 }
+source = { book = "book/sr5-de", page = 443 }
 
 ["feature/ear-bud"]
 name = "Ohrstöpsel"
-source = { book = "sr5-de", page = 445 }
+source = { book = "book/sr5-de", page = 445 }
 
 ["feature/hard-to-spot"]
 name = "Wahrnehmungsproben, um den Träger zu entdecken, mit -2 Würfeln"
-source = { book = "sr5-de", page = 440 }
+source = { book = "book/sr5-de", page = 440 }
 
 ["feature/ruthenium-coating"]
 name = "Rutheniumpolymerbeschichtung"
-source = { book = "sr5-de", page = 440 }
+source = { book = "book/sr5-de", page = 440 }
 
 ["feature/biomonitor"]
 name = "Vitalmonitor"
-source = { book = "sr5-de", page = 441 }
+source = { book = "book/sr5-de", page = 441 }
 
 ["feature/toxin-seal"]
 name = "Immunität gegen Kontakt- und Inhalations-Toxine"
-source = { book = "sr5-de", page = 410 }
+source = { book = "book/sr5-de", page = 410 }
 
 ["feature/cyberweapon-blocker"]
 name = "Hält Implantatwaffen eingefahren und erlaubt nur zu schlurfen"
-source = { book = "sr5-de", page = 451 }
+source = { book = "book/sr5-de", page = 451 }
 
 ["feature/cut-to-open"]
 name = "Muss aufgeschnitten werden"
-source = { book = "sr5-de", page = 451 }
+source = { book = "book/sr5-de", page = 451 }
 
 ["feature/fools-print-readers"]
 name = "Kopiert einen Finger- oder Handabdruck für einige biometrische Schlösser"
-source = { book = "sr5-de", page = 452 }
+source = { book = "book/sr5-de", page = 452 }
 
 ["feature/double-strength-forcing"]
 name = "Die Stärke zählt doppelt beim Aufbrechen von Türen und Behältern"
-source = { book = "sr5-de", page = 452 }
+source = { book = "book/sr5-de", page = 452 }
 
 ["feature/copies-keycards"]
 name = "Kopiert Magnetkarten; eine neue braucht 10 Minuten und eine Probe auf Hardware + Logik [Geistig] (2)"
-source = { book = "sr5-de", page = 452 }
+source = { book = "book/sr5-de", page = 452 }
 
 ["feature/fools-card-readers"]
 name = "Öffnet Magschlösser mit Kartenleser"
-source = { book = "sr5-de", page = 452 }
+source = { book = "book/sr5-de", page = 452 }
 
 ["feature/defeats-keypads"]
 name = "Öffnet Magschlösser mit Tastatur"
-source = { book = "sr5-de", page = 452 }
+source = { book = "book/sr5-de", page = 452 }
 
 ["feature/cuts-barriers"]
 name = "Schadenscode 25 gegen Barrieren, läuft 30 Minuten"
-source = { book = "sr5-de", page = 452 }
+source = { book = "book/sr5-de", page = 452 }
 
 ["feature/double-damage-barriers"]
 name = "Doppelter Schadenscode gegen Barrieren"
-source = { book = "sr5-de", page = 452 }
+source = { book = "book/sr5-de", page = 452 }
 
 ["feature/square-meter-solvent"]
 name = "Löst einen Quadratmeter Kleber"
-source = { book = "sr5-de", page = 452 }
+source = { book = "book/sr5-de", page = 452 }
 
 ["feature/square-meter-glue"]
 name = "Reicht für einen Quadratmeter, härtet in 1 Kampfrunde, Konstitution und Stärke 5 gegen Aufbrechen"
-source = { book = "sr5-de", page = 452 }
+source = { book = "book/sr5-de", page = 452 }
 
 ["feature/burns-barriers"]
 name = "Feuerschaden 30K zum Durchbrennen von Metall, keine Waffe"
-source = { book = "sr5-de", page = 452 }
+source = { book = "book/sr5-de", page = 452 }
 
 ["feature/low-light-flashlight"]
 name = "Lampe für Restlichtverstärkung"
-source = { book = "sr5-de", page = 453 }
+source = { book = "book/sr5-de", page = 453 }
 
 ["feature/infrared-flashlight"]
 name = "Lampe für Infrarotsicht"
-source = { book = "sr5-de", page = 453 }
+source = { book = "book/sr5-de", page = 453 }
 
 ["feature/light-for-hours"]
 name = "Erhellt 3 Stunden lang einen Radius von 10 Metern"
-source = { book = "sr5-de", page = 453 }
+source = { book = "book/sr5-de", page = 453 }
 
 ["feature/light-for-minutes"]
 name = "Helles Licht für 5 Minuten"
-source = { book = "sr5-de", page = 453 }
+source = { book = "book/sr5-de", page = 453 }
 
 ["feature/flare-light"]
 name = "Beleuchtet einen Häuserblock für ein paar Minuten, aus bis zu 200 Metern Höhe"
-source = { book = "sr5-de", page = 453 }
+source = { book = "book/sr5-de", page = 453 }
 
 ["feature/rope-grip"]
 name = "+2 Würfel, um sich am Seil festzuhalten; nötig für Microwire"
-source = { book = "sr5-de", page = 453 }
+source = { book = "book/sr5-de", page = 453 }
 
 ["feature/one-hour-air"]
 name = "Saubere Luft für eine Stunde"
-source = { book = "sr5-de", page = 453 }
+source = { book = "book/sr5-de", page = 453 }
 
 ["feature/two-hours-air"]
 name = "Luft für zwei Stunden"
-source = { book = "sr5-de", page = 453 }
+source = { book = "book/sr5-de", page = 453 }
 
 ["feature/survival-supplies"]
 name = "Messer, Feuerzeug, Streichhölzer, Kompass, Isolationsdecke, Nahrung für mehrere Tage, Wasserreinigung"
-source = { book = "sr5-de", page = 453 }
+source = { book = "book/sr5-de", page = 453 }
 
 ["feature/rope-winch"]
 name = "Winde für den Haken oder kleine Gewichte"
-source = { book = "sr5-de", page = 454 }
+source = { book = "book/sr5-de", page = 454 }
 
 ["feature/dissolves-stealth-rope"]
 name = "Lässt Camouflageseil zerfallen, wiederverwendbar"
-source = { book = "sr5-de", page = 454 }
+source = { book = "book/sr5-de", page = 454 }
 
 ["feature/carries-100-kg"]
 name = "Trägt bis zu 100 kg"
-source = { book = "sr5-de", page = 454 }
+source = { book = "book/sr5-de", page = 454 }
 
 ["feature/carries-400-kg"]
 name = "Trägt bis zu 400 kg"
-source = { book = "sr5-de", page = 454 }
+source = { book = "book/sr5-de", page = 454 }
 
 ["feature/cuts-hands"]
 name = "Schaden 8K, DK -8 für bloße Hände; braucht Kletterhandschuhe"
-source = { book = "sr5-de", page = 454 }
+source = { book = "book/sr5-de", page = 454 }
 
 ["feature/moves-by-remote"]
 name = "Ferngesteuert beweglich, 2 Meter pro Kampfrunde, bis 30 Meter Länge"
-source = { book = "sr5-de", page = 454 }
+source = { book = "book/sr5-de", page = 454 }
 
 ["feature/medkit-supplies"]
 name = "Füllt ein Medkit auf, fällig nach so vielen Anwendungen wie seine Stufe"
-source = { book = "sr5-de", page = 454 }
+source = { book = "book/sr5-de", page = 454 }
 
 ["feature/docwagon-team"]
 name = "Bewaffnetes Rettungsteam in 10 Minuten; Reanimation und HTR-Einsatz je 5.000"
-source = { book = "sr5-de", page = 455 }
+source = { book = "book/sr5-de", page = 455 }
 
 ["feature/docwagon-gold"]
 name = "Pro Jahr 1 kostenlose Reanimation; HTR-Einsatz zum halben Preis, stationäre Behandlung 10% günstiger"
-source = { book = "sr5-de", page = 455 }
+source = { book = "book/sr5-de", page = 455 }
 
 ["feature/docwagon-platinum"]
 name = "Pro Jahr 4 kostenlose Reanimationen; HTR-Einsatz kostenlos, stationäre Behandlung zum halben Preis"
-source = { book = "sr5-de", page = 455 }
+source = { book = "book/sr5-de", page = 455 }
 
 ["feature/docwagon-super-platinum"]
 name = "Pro Jahr 5 kostenlose Reanimationen; HTR-Einsatz und Kompensationszahlungen kostenlos"
-source = { book = "sr5-de", page = 455 }
+source = { book = "book/sr5-de", page = 455 }
 
 ["feature/holds-a-dose"]
 name = "Fasst eine Dosis einer Chemikalie oder eines Toxins"
-source = { book = "sr5-de", page = 455 }
+source = { book = "book/sr5-de", page = 455 }
 
 ["feature/stim-patch"]
 name = "Entfernt Stufe Kästchen Geistigen Schaden für Stufe x 10 Minuten, danach Stufe + 1 Geistiger Schaden ohne Widerstand"
-source = { book = "sr5-de", page = 455 }
+source = { book = "book/sr5-de", page = 455 }
 
 ["feature/tranq-patch"]
 name = "Geistiger Schaden in Höhe der Stufe, Widerstand nur mit Konstitution"
-source = { book = "sr5-de", page = 455 }
+source = { book = "book/sr5-de", page = 455 }
 
 ["feature/trauma-patch"]
 name = "Sterbende legen sofort eine Stabilisierungsprobe ab, mit Konstitution statt Erste Hilfe oder Medizin"
-source = { book = "sr5-de", page = 455 }
+source = { book = "book/sr5-de", page = 455 }
 
 ["feature/no-sustaining-penalty"]
 name = "Erhält einen durch ihn gewirkten Zauber seiner Kategorie bis zu seiner Kraftstufe ohne Malus aufrecht; keine Ritualzauber"
-source = { book = "sr5-de", page = 319 }
+source = { book = "book/sr5-de", page = 319 }
 
 ["feature/adds-to-centering"]
 name = "Addiert seine Kraftstufe zum Initiatengrad für Zentrierung gegen Entzug"
-source = { book = "sr5-de", page = 318 }
+source = { book = "book/sr5-de", page = 318 }
 
 ["feature/adds-to-flexible-signature"]
 name = "Addiert seine Kraftstufe zum Initiatengrad für Flexible Signatur"
-source = { book = "sr5-de", page = 318 }
+source = { book = "book/sr5-de", page = 318 }
 
 ["feature/adds-to-masking"]
 name = "Addiert seine Kraftstufe zum Würfelpool für Maskierung gegen Askennen"
-source = { book = "sr5-de", page = 318 }
+source = { book = "book/sr5-de", page = 318 }
 
 ["feature/adds-to-spell-shaping"]
 name = "Magie zählt um seine Kraftstufe höher dafür, wie stark Zauber geformt werden können"
-source = { book = "sr5-de", page = 318 }
+source = { book = "book/sr5-de", page = 318 }
 
 ["feature/focus-melee-dice"]
 name = "Addiert seine Kraftstufe zum Würfelpool für Angriffe mit der Waffe"
-source = { book = "sr5-de", page = 319 }
+source = { book = "book/sr5-de", page = 319 }
 
 ["feature/breathing-air"]
 name = "Immunität gegen Inhalations-Toxine"
-source = { book = "sr5-de", page = 410 }
+source = { book = "book/sr5-de", page = 410 }
 
 ["feature/optical-rope"]
 name = "Glasfaserkabel mit myomerischem Seil"
-source = { book = "sr5-de", page = 448 }
+source = { book = "book/sr5-de", page = 448 }
 
 ["feature/sound-recognition"]
 name = "Sprach-, Wort- und Geräuschmustererkennung"
-source = { book = "sr5-de", page = 449 }
+source = { book = "book/sr5-de", page = 449 }
 
 ["feature/sensor-perception"]
 name = "Wahrnehmung stattdessen mit Elektronischer Kriegsführung, Limit = Stufe"
-source = { book = "sr5-de", page = 449 }
+source = { book = "book/sr5-de", page = 449 }
 
 ["feature/data-storage"]
 name = "Datenspeicher"
-source = { book = "sr5-de", page = 456 }
+source = { book = "book/sr5-de", page = 456 }
 
 ["feature/built-in-camera"]
 name = "Kamera"
-source = { book = "sr5-de", page = 458 }
+source = { book = "book/sr5-de", page = 458 }
 
 ["feature/less-physical-damage"]
 name = "Körperlicher Schaden ab 2 Kästchen ist um 1 geringer"
-source = { book = "sr5-de", page = 466 }
+source = { book = "book/sr5-de", page = 466 }
 
 ["feature/longer-jumps"]
 name = "Sprungdistanz +20 %, Fallhöhe -2 m pro Stufe"
-source = { book = "sr5-de", page = 462 }
+source = { book = "book/sr5-de", page = 462 }
 
 ["feature/spare-parts"]
 name = "Standard-Ersatzteile"
-source = { book = "sr5-de", page = 447 }
+source = { book = "book/sr5-de", page = 447 }
 
 ["feature/grenade-launcher"]
 name = "Granatwerfer"
-source = { book = "sr5-de", page = 431 }
+source = { book = "book/sr5-de", page = 431 }
 
 ["feature/melee-contacts"]
 name = "Nahkampfkontakte"
-source = { book = "sr5-de", page = 427 }
+source = { book = "book/sr5-de", page = 427 }
 
 ["feature/heavy-pistol-ammo"]
 name = "Mit Munition für Schwere Pistolen"
-source = { book = "sr5-de", page = 428 }
+source = { book = "book/sr5-de", page = 428 }
 
 ["feature/short-barreled"]
 name = "Kurzläufige Version"
-source = { book = "sr5-de", page = 432 }
+source = { book = "book/sr5-de", page = 432 }
 
 ["feature/folding-stock"]
 name = "Ausklappbare Schulterstütze"
-source = { book = "sr5-de", page = 430 }
+source = { book = "book/sr5-de", page = 430 }
 
 ["feature/detachable-stock"]
 name = "Abnehmbare Schulterstütze"
-source = { book = "sr5-de", page = 428 }
+source = { book = "book/sr5-de", page = 428 }
 
 ["feature/retractable-stock"]
 name = "Ausziehbare Schulterstütze"
-source = { book = "sr5-de", page = 430 }
+source = { book = "book/sr5-de", page = 430 }
 
 ["feature/fixed-stock"]
 name = "Feste Schulterstütze"
-source = { book = "sr5-de", page = 431 }
+source = { book = "book/sr5-de", page = 431 }
 
 ["feature/flashlight"]
 name = "Lampe: Dunkelheit zählt eine Stufe weniger"
-source = { book = "sr5-de", page = 430 }
+source = { book = "book/sr5-de", page = 430 }
 
 ["feature/survival-tools"]
 name = "GPS, Mini-Multitool, Mikrofeuerzeug, verborgenes Fach, leuchtende Klinge"
-source = { book = "sr5-de", page = 424 }
+source = { book = "book/sr5-de", page = 424 }
 
 ["feature/flechettes-only"]
 name = "Verschießt nur Flechettemunition, schon eingerechnet"
-source = { book = "sr5-de", page = 427 }
+source = { book = "book/sr5-de", page = 427 }
 
 ["feature/hard-to-detect"]
 name = "MAD-Scanner entdecken sie mit -2 Würfeln"
-source = { book = "sr5-de", page = 427 }
+source = { book = "book/sr5-de", page = 427 }
 
 ["feature/both-barrels"]
 name = "Beide Läufe zugleich als kurze Salve"
-source = { book = "sr5-de", page = 428 }
+source = { book = "book/sr5-de", page = 428 }
 
 ["feature/sensitive-rifle"]
 name = "Verliert im Gefecht in Bewegung Präzision; passt zerlegt in einen Aktenkoffer"
-source = { book = "sr5-de", page = 431 }
+source = { book = "book/sr5-de", page = 431 }
 
 ["feature/troll-modification"]
 name = "Trollmodifikation"
-source = { book = "sr5-de", page = 433 }
+source = { book = "book/sr5-de", page = 433 }
 
 ["feature/ten-charges"]
 name = "Zehn Ladungen"
-source = { book = "sr5-de", page = 425 }
+source = { book = "book/sr5-de", page = 425 }
 
 ["feature/pain-beam"]
 name = "Wirkt wie ein Toxin mit Kraft 8, Widerstand mit Konstitution + Willenskraft"
-source = { book = "sr5-de", page = 432 }
+source = { book = "book/sr5-de", page = 432 }
 
 ["feature/strobe"]
 name = "Angriffe in seine Richtung mit -4 Würfeln, weniger mit Blitzkompensation"
-source = { book = "sr5-de", page = 437 }
+source = { book = "book/sr5-de", page = 437 }
 
 ["feature/smoke-screen"]
 name = "Behindert die Sicht für etwa 4 Kampfrunden"
-source = { book = "sr5-de", page = 438 }
+source = { book = "book/sr5-de", page = 438 }
 
 ["feature/thermal-smoke-screen"]
 name = "Behindert Infrarotsicht für etwa 4 Kampfrunden"
-source = { book = "sr5-de", page = 437 }
+source = { book = "book/sr5-de", page = 437 }
 
 ["feature/gas-cloud"]
 name = "Verteilt eine Chemikalie für etwa 4 Kampfrunden"
-source = { book = "sr5-de", page = 437 }
+source = { book = "book/sr5-de", page = 437 }
 
 ["feature/armor-piercing-vehicles"]
 name = "DK -10 gegen Fahrzeuge und Barrieren"
-source = { book = "sr5-de", page = 438 }
+source = { book = "book/sr5-de", page = 438 }
 
 ["feature/explosive-damage"]
 name = "Schaden Stufe x Wurzel der Kilogramm, DK -2, -2 pro Meter"
-source = { book = "sr5-de", page = 438 }
+source = { book = "book/sr5-de", page = 438 }
 
 ["feature/less-scatter"]
 name = "Abweichung -2 m statt -1 m pro Erfolg mit dem WiFi-Zünder"
-source = { book = "sr5-de", page = 434 }
+source = { book = "book/sr5-de", page = 434 }
 
 ["feature/around-corners"]
 name = "Schießen um Ecken mit -2 statt -3 Würfeln"
-source = { book = "sr5-de", page = 434 }
+source = { book = "book/sr5-de", page = 434 }
 
 ["feature/quieter"]
 name = "Wahrnehmungsproben auf die Schüsse mit -4 Würfeln"
-source = { book = "sr5-de", page = 435 }
+source = { book = "book/sr5-de", page = 435 }
 
 ["feature/much-quieter"]
 name = "Wahrnehmungsproben auf die Schüsse mit -5 Würfeln"
-source = { book = "sr5-de", page = 428 }
+source = { book = "book/sr5-de", page = 428 }
 
 ["feature/fast-reload"]
 name = "Lädt die ganze Trommel mit einer Komplexen Handlung"
-source = { book = "sr5-de", page = 435 }
+source = { book = "book/sr5-de", page = 435 }
 
 ["feature/easier-quick-draw"]
 name = "Schwellenwert für Schnellziehen -1"
-source = { book = "sr5-de", page = 435 }
+source = { book = "book/sr5-de", page = 435 }
 
 ["feature/arm-slide"]
 name = "Schwellenwert für Schnellziehen 2, Tarnmodifikator -1"
-source = { book = "sr5-de", page = 436 }
+source = { book = "book/sr5-de", page = 436 }
 
 ["feature/better-concealed"]
 name = "Tarnmodifikator -1"
-source = { book = "sr5-de", page = 436 }
+source = { book = "book/sr5-de", page = 436 }
 
 ["feature/robotic-tripod"]
 name = "Feuert eine Smartgun selbst ab: Pilot 3, Zielerfassung 3"
-source = { book = "sr5-de", page = 435 }
+source = { book = "book/sr5-de", page = 435 }
 
 ["feature/steadies-movement"]
 name = "Gleicht auch Bewegungsmodifikatoren aus, insgesamt 6 Punkte"
-source = { book = "sr5-de", page = 434 }
+source = { book = "book/sr5-de", page = 434 }
 
 ["feature/rounds-dose"]
 name = "Jeweils eine Dosis, separat verkauft"
-source = { book = "sr5-de", page = 436 }
+source = { book = "book/sr5-de", page = 436 }
 
 ["feature/misfires"]
 name = "Zerstört bei einem Kritischen Patzer die Waffe"
-source = { book = "sr5-de", page = 436 }
+source = { book = "book/sr5-de", page = 436 }
 
 ["feature/knocks-down"]
 name = "Körperliches Limit -2 gegen Niederschlag"
-source = { book = "sr5-de", page = 436 }
+source = { book = "book/sr5-de", page = 436 }
 
 ["feature/double-recoil"]
 name = "Rückstoß über die Kompensation hinaus zählt doppelt"
-source = { book = "sr5-de", page = 433 }
+source = { book = "book/sr5-de", page = 433 }
 
 ["feature/tracer-aim"]
 name = "Präzision +1 ab zwei Kugeln, nicht mit Smartgun; nur für vollautomatische Waffen"
-source = { book = "sr5-de", page = 437 }
+source = { book = "book/sr5-de", page = 437 }
 
 ["feature/amphibious"]
 name = "Startet von Land und Wasser"
-source = { book = "sr5-de", page = 471 }
+source = { book = "book/sr5-de", page = 471 }
 
 ["feature/climbs-walls"]
 name = "Klettert an Wänden und Decken"
-source = { book = "sr5-de", page = 472 }
+source = { book = "book/sr5-de", page = 472 }
 
 ["feature/crosses-water"]
 name = "Schwebt auch über Wasser"
-source = { book = "sr5-de", page = 472 }
+source = { book = "book/sr5-de", page = 472 }
 
 ["feature/drone-rack"]
 name = "Halterung für eine seetaugliche Drohne, höchstens mittelgroß"
-source = { book = "sr5-de", page = 470 }
+source = { book = "book/sr5-de", page = 470 }
 
 ["feature/flash-pak-and-grenade"]
 name = "Die Detonation von Flash-Pack oder Granate zerstört sie"
-source = { book = "sr5-de", page = 472 }
+source = { book = "book/sr5-de", page = 472 }
 
 ["feature/signature-reduction"]
 name = "Wahrnehmungsproben und Radar mit -3 Würfeln, um sie zu entdecken"
-source = { book = "sr5-de", page = 472 }
+source = { book = "book/sr5-de", page = 472 }
 
 ["feature/manual-mounts"]
 name = "Manuell bediente Waffenhalterungen"
-source = { book = "sr5-de", page = 470 }
+source = { book = "book/sr5-de", page = 470 }
 
 ["feature/more-mounts"]
 name = "Rumpf zählt für Waffenhalterungen als 3 höher"
-source = { book = "sr5-de", page = 473 }
+source = { book = "book/sr5-de", page = 473 }
 
 ["feature/open-to-the-water"]
 name = "Passagiere brauchen Tauchausrüstung und spüren den Druck der Tiefe"
-source = { book = "sr5-de", page = 470 }
+source = { book = "book/sr5-de", page = 470 }
 
 ["feature/pistol-mount"]
 name = "Waffenhalterung für höchstens pistolengroße Waffen"
-source = { book = "sr5-de", page = 472 }
+source = { book = "book/sr5-de", page = 472 }
 
 ["feature/sword-arms"]
 name = "Zwei feste Schwerter: Schaden (Rumpf + 3)K, DK -2, Reichweite +1; Zielerfassung (Schwerter) 3"
-source = { book = "sr5-de", page = 472 }
+source = { book = "book/sr5-de", page = 472 }
 
 ["wifi/quick-settings"]
 name = "Einstellungen Ändern ist eine Freie Handlung; zeigt Bilder, Texte oder Videos"
-source = { book = "sr5-de", page = 439 }
+source = { book = "book/sr5-de", page = 439 }
 
 ["wifi/quick-activation"]
 name = "Aktivieren ist eine Freie Handlung"
-source = { book = "sr5-de", page = 441 }
+source = { book = "book/sr5-de", page = 441 }
 
 ["wifi/quick-switch"]
 name = "Aktivieren oder Deaktivieren ist eine Freie Handlung"
-source = { book = "sr5-de", page = 441 }
+source = { book = "book/sr5-de", page = 441 }
 
 ["wifi/recharging"]
 name = "Lädt sich durch Induktion auf, eine Ladung pro Stunde"
-source = { book = "sr5-de", page = 441 }
+source = { book = "book/sr5-de", page = 441 }
 
 ["wifi/live-data"]
 name = "Die Daten lassen sich in Echtzeit überwachen"
-source = { book = "sr5-de", page = 444 }
+source = { book = "book/sr5-de", page = 444 }
 
 ["wifi/scanning"]
 name = "Die Stufe kann Elektronische Kriegsführung bei der Benutzung ersetzen"
-source = { book = "sr5-de", page = 445 }
+source = { book = "book/sr5-de", page = 445 }
 
 ["wifi/self-destruct"]
 name = "Selbstzerstörung als Freie Handlung"
-source = { book = "sr5-de", page = 444 }
+source = { book = "book/sr5-de", page = 444 }
 
 ["wifi/selective-jamming"]
 name = "Kann ausgewählte Geräte und Personas verschonen"
-source = { book = "sr5-de", page = 445 }
+source = { book = "book/sr5-de", page = 445 }
 
 ["wifi/worldwide"]
 name = "Weltweite Reichweite"
-source = { book = "sr5-de", page = 445 }
+source = { book = "book/sr5-de", page = 445 }
 
 ["wifi/triple-radius"]
 name = "Dreifacher Radius"
-source = { book = "sr5-de", page = 445 }
+source = { book = "book/sr5-de", page = 445 }
 
 ["wifi/higher-rating"]
 name = "Die Stufe zählt um 1 höher"
-source = { book = "sr5-de", page = 452 }
+source = { book = "book/sr5-de", page = 452 }
 
 ["wifi/remote-activation"]
 name = "Kann ferngesteuert aktiviert werden"
-source = { book = "sr5-de", page = 452 }
+source = { book = "book/sr5-de", page = 452 }
 
 ["wifi/glove-release"]
 name = "Die Haftschicht lässt sich zum An- und Ausziehen abschalten"
-source = { book = "sr5-de", page = 453 }
+source = { book = "book/sr5-de", page = 453 }
 
 ["wifi/medkit"]
 name = "Kann selbst behandeln, mit Stufe x 2 Würfeln und der Stufe als Limit"
-source = { book = "sr5-de", page = 454 }
+source = { book = "book/sr5-de", page = 454 }
 
 ["wifi/trauma-patch"]
 name = "Stabilisiert sofort, ohne Probe"
-source = { book = "sr5-de", page = 455 }
+source = { book = "book/sr5-de", page = 455 }
 
 ["wifi/air-analysis"]
 name = "Analysiert die Umgebungsluft"
-source = { book = "sr5-de", page = 453 }
+source = { book = "book/sr5-de", page = 453 }
 
 ["wifi/surroundings-analysis"]
 name = "Analysiert die Umgebung"
-source = { book = "sr5-de", page = 453 }
+source = { book = "book/sr5-de", page = 453 }
 
 ["wifi/biomonitor"]
 name = "Der Vitalmonitor teilt seine Daten und kann einen Notfalldienst rufen"
-source = { book = "sr5-de", page = 454 }
+source = { book = "book/sr5-de", page = 454 }
 
 ["wifi/shared-view"]
 name = "Das Blickfeld lässt sich mit dem Team teilen"
-source = { book = "sr5-de", page = 436 }
+source = { book = "book/sr5-de", page = 436 }
 
 ["wifi/around-corners"]
 name = "Schießen um Ecken mit -1 statt -2 Würfeln"
-source = { book = "sr5-de", page = 435 }
+source = { book = "book/sr5-de", page = 435 }
 
 ["wifi/smartlink"]
 name = "+1 Würfel auf Angriffe mit einer Smartgun"
-source = { book = "sr5-de", page = 436 }
+source = { book = "book/sr5-de", page = 436 }
 
 ["wifi/implanted-smartlink"]
 name = "+2 Würfel auf Angriffe mit einer Smartgun"
-source = { book = "sr5-de", page = 436 }
+source = { book = "book/sr5-de", page = 436 }
 
 ["wifi/noise-reduction"]
 name = "Rauschunterdrückung 1"
-source = { book = "sr5-de", page = 456 }
+source = { book = "book/sr5-de", page = 456 }
 
 ["wifi/skilljack"]
 name = "Talentsofts bis insgesamt Stufe x 3 statt Stufe x 2"
-source = { book = "sr5-de", page = 457 }
+source = { book = "book/sr5-de", page = 457 }
 
 ["wifi/skillwires"]
 name = "+1 Limit auf Proben mit den Aktionssofts"
-source = { book = "sr5-de", page = 461 }
+source = { book = "book/sr5-de", page = 461 }
 
 ["wifi/quick-access"]
 name = "Hineinlegen oder Herausnehmen ist eine Einfache Handlung"
-source = { book = "sr5-de", page = 461 }
+source = { book = "book/sr5-de", page = 461 }
 
 ["wifi/air-tank"]
 name = "Aktivieren oder Deaktivieren ist eine Freie Handlung; Luftstand und Reinheit sind bekannt"
-source = { book = "sr5-de", page = 460 }
+source = { book = "book/sr5-de", page = 460 }
 
 ["wifi/quick-draw"]
 name = "Bereitmachen der Waffe ist eine Freie Handlung"
-source = { book = "sr5-de", page = 462 }
+source = { book = "book/sr5-de", page = 462 }
 
 ["wifi/local-maps"]
 name = "Zeigt Karten und die eigene Position, telefoniert"
-source = { book = "sr5-de", page = 424 }
+source = { book = "book/sr5-de", page = 424 }
 
 ["wifi/safe-whip"]
 name = "Präzision +2; verfängt sich nicht bei einem Patzer"
-source = { book = "sr5-de", page = 426 }
+source = { book = "book/sr5-de", page = 426 }
 
 ["wifi/throwing"]
 name = "Mit Smartlink +1 Würfel pro vorherigem Wurf auf dasselbe Ziel in der Kampfrunde"
-source = { book = "sr5-de", page = 427 }
+source = { book = "book/sr5-de", page = 427 }
 
 ["wifi/firearm"]
 name = "Zeigt die Munition; mit DNI sind Streifen Auswerfen und Moduswechsel Freie Handlungen"
-source = { book = "sr5-de", page = 427 }
+source = { book = "book/sr5-de", page = 427 }
 
 ["wifi/target-health"]
 name = "Ein Treffer verrät den Gesundheitszustand des Ziels"
-source = { book = "sr5-de", page = 427 }
+source = { book = "book/sr5-de", page = 427 }
 
 ["wifi/color"]
 name = "Farbwechsel mit einer Einfachen Handlung"
-source = { book = "sr5-de", page = 427 }
+source = { book = "book/sr5-de", page = 427 }
 
 ["wifi/dart-report"]
 name = "Der Pfeil meldet, ob er injiziert hat"
-source = { book = "sr5-de", page = 433 }
+source = { book = "book/sr5-de", page = 433 }
 
 ["wifi/detonation"]
 name = "WiFi-Zünder auch ohne DNI"
-source = { book = "sr5-de", page = 437 }
+source = { book = "book/sr5-de", page = 437 }
 
 ["wifi/required"]
 name = "Funktioniert nur damit, bei Werfer und Geschoss"
-source = { book = "sr5-de", page = 434 }
+source = { book = "book/sr5-de", page = 434 }
 
 ["wifi/quick-folding"]
 name = "Auf- oder Zusammenklappen ist eine Freie Handlung"
-source = { book = "sr5-de", page = 436 }
+source = { book = "book/sr5-de", page = 436 }
 
 ["wifi/tripod"]
 name = "Auf- oder Zusammenklappen und Abmontieren sind Freie Handlungen"
-source = { book = "sr5-de", page = 434 }
+source = { book = "book/sr5-de", page = 434 }
 
 ["wifi/quick-release"]
 name = "Das Geschirr Ablegen ist eine Freie Handlung"
-source = { book = "sr5-de", page = 434 }
+source = { book = "book/sr5-de", page = 434 }
 
 ["wifi/laser"]
 name = "+1 Würfel auf Angriffe, nicht mit Smartlink; Schalten ist eine Freie Handlung"
-source = { book = "sr5-de", page = 434 }
+source = { book = "book/sr5-de", page = 434 }
 
 ["wifi/smartgun"]
 name = "Mit Smartlink +1 Würfel auf Angriffe, +2 mit einem implantierten"
-source = { book = "sr5-de", page = 436 }
+source = { book = "book/sr5-de", page = 436 }
 
 ["wifi/concealment"]
 name = "Tarnmodifikator noch einmal -1"
-source = { book = "sr5-de", page = 436 }
+source = { book = "book/sr5-de", page = 436 }
 
 ["wifi/remote-fire"]
 name = "Lässt sich ferngesteuert abfeuern"
-source = { book = "sr5-de", page = 435 }
+source = { book = "book/sr5-de", page = 435 }
 
 ["wifi/spares-friends"]
 name = "Halber Malus für ausgewählte Charaktere"
-source = { book = "sr5-de", page = 437 }
+source = { book = "book/sr5-de", page = 437 }
 
 ["wifi/detonator"]
 name = "Timer Programmieren ist eine Einfache, Zünden eine Freie Handlung"
-source = { book = "sr5-de", page = 439 }
+source = { book = "book/sr5-de", page = 439 }

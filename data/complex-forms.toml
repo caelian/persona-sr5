@@ -2,45 +2,45 @@
 # Matrix attribute, each learned on its own (Core p.252 / GRW p.250).
 
 [[complex-form]]
-id = "cleaner"
+id = "complex-form/cleaner"
 
 [[complex-form]]
-id = "diffusion-of-matrix-attribute"
+id = "complex-form/diffusion-of-matrix-attribute"
 per-matrix-attribute = true
 
 [[complex-form]]
-id = "editor"
+id = "complex-form/editor"
 
 [[complex-form]]
-id = "infusion-of-matrix-attribute"
+id = "complex-form/infusion-of-matrix-attribute"
 per-matrix-attribute = true
 
 [[complex-form]]
-id = "static-veil"
+id = "complex-form/static-veil"
 
 [[complex-form]]
-id = "pulse-storm"
+id = "complex-form/pulse-storm"
 
 [[complex-form]]
-id = "puppeteer"
+id = "complex-form/puppeteer"
 
 [[complex-form]]
-id = "resonance-channel"
+id = "complex-form/resonance-channel"
 
 [[complex-form]]
-id = "resonance-spike"
+id = "complex-form/resonance-spike"
 
 [[complex-form]]
-id = "resonance-veil"
+id = "complex-form/resonance-veil"
 
 [[complex-form]]
-id = "static-bomb"
+id = "complex-form/static-bomb"
 
 [[complex-form]]
-id = "stitches"
+id = "complex-form/stitches"
 
 [[complex-form]]
-id = "transcendent-grid"
+id = "complex-form/transcendent-grid"
 
 [[complex-form]]
-id = "tattletale"
+id = "complex-form/tattletale"

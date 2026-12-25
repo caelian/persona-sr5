@@ -80,7 +80,7 @@ async fn a_client_makes_and_saves_a_character() {
     let none = call(&client, "read_character", json!({})).await;
     assert_eq!(none.is_error, Some(true), "{}", text(&none));
     call(&client, "new_character", json!({ "name": "Ann" })).await;
-    let edits = json!([{ "edit": "set-metatype", "id": "elf" }]);
+    let edits = json!([{ "edit": "set-metatype", "id": "metatype/elf" }]);
     let read = call(&client, "read_character", json!({})).await;
     let read: Value = serde_json::from_str(text(&read)).unwrap();
     let edits = json!({ "edits": edits, "revision": read["revision"] });
@@ -93,7 +93,7 @@ async fn a_client_makes_and_saves_a_character() {
     // What it reads can be sent back.
     let read = call(&client, "read_character", json!({})).await;
     let read: Value = serde_json::from_str(text(&read)).unwrap();
-    assert_eq!(read["character"]["metatype"], "elf");
+    assert_eq!(read["character"]["metatype"], "metatype/elf");
     let same = json!({ "character": read["character"], "revision": read["revision"] });
     let same = call(&client, "replace_character", same).await;
     let same: Value = serde_json::from_str(text(&same)).unwrap();
@@ -141,7 +141,7 @@ fn lifestyles_come_with_their_cost() {
     let mut c = only(&desk);
     c.lifestyles = vec![LifestylePick {
         months: 3,
-        ..LifestylePick::new("low".into())
+        ..LifestylePick::new("lifestyle/low".into())
     }];
     let revision = read["revision"].as_str().unwrap();
     desk.replace(None, revision, false, c).unwrap();
@@ -151,7 +151,7 @@ fn lifestyles_come_with_their_cost() {
 
     // With Run Faster its levels and points come along.
     let mut c = only(&desk);
-    c.rules.allow_book("rf", true);
+    c.rules.allow_book("book/rf", true);
     let revision = read["revision"].as_str().unwrap();
     desk.replace(None, revision, false, c).unwrap();
     let read = desk.read(None).unwrap();
@@ -176,15 +176,20 @@ fn several_characters_are_kept_apart() {
     // Each plays by its own rules.
     desk.change(Some(2), false, |_, c| {
         let choices = &mut c.rules.choices;
-        choices.insert("uncouth-points".into(), "karma-only".into());
+        choices.insert("option/uncouth-points".into(), "karma-only".into());
         Ok(())
     })
     .unwrap();
     let uncouth = |handle| {
         let (rules, _) = desk.rules(Some(handle)).unwrap();
-        lookup::show(rules, "qualities", &["uncouth".into()]).unwrap()
+        lookup::show(rules, "qualities", &["quality/uncouth".into()]).unwrap()
     };
-    let as_written = lookup::show(&rules_as_written(), "qualities", &["uncouth".into()]).unwrap();
+    let as_written = lookup::show(
+        &rules_as_written(),
+        "qualities",
+        &["quality/uncouth".into()],
+    )
+    .unwrap();
     assert_eq!(uncouth(1), as_written);
     assert_ne!(uncouth(2), as_written);
 
@@ -235,9 +240,9 @@ fn edits_are_made_together_or_not_at_all() {
     let before = only(&server.desk());
     let adept = json!([
         { "edit": "set-priority", "column": "magic", "letter": "B" },
-        { "edit": "set-magic-type", "id": "adept" },
-        { "edit": "add-power", "pick": { "id": "killing-hands" } },
-        { "edit": "set-mentor", "id": "shark" },
+        { "edit": "set-magic-type", "id": "magic-type/adept" },
+        { "edit": "add-power", "pick": { "id": "adept-power/killing-hands" } },
+        { "edit": "set-mentor", "id": "mentor/shark" },
     ]);
     let unchanged = |server: &Server| only(&server.desk()) == before;
     edit(&server, adept.clone(), true).unwrap();
@@ -269,21 +274,21 @@ fn edits_out_of_range_are_refused() {
         json!({ "edit": "set-attribute", "attribute": "body", "rating": 0 }),
         json!({ "edit": "set-attribute", "attribute": "body", "points": 1 }),
         json!({ "edit": "set-attribute", "attribute": "magic", "rating": 1 }),
-        json!({ "edit": "set-aspect", "id": "sorcery" }),
-        json!({ "edit": "set-tradition", "id": "hermetic" }),
-        json!({ "edit": "add-free-skill", "id": "spellcasting" }),
-        json!({ "edit": "set-skill", "id": "pistols", "rating": 200 }),
-        json!({ "edit": "set-skill", "id": "pistols", "points": 1 }),
-        json!({ "edit": "set-skill", "id": "pistols", "detail": "x", "rating": 1 }),
-        json!({ "edit": "set-skill-group", "id": "firearms", "rating": 200 }),
+        json!({ "edit": "set-aspect", "id": "skill-group/sorcery" }),
+        json!({ "edit": "set-tradition", "id": "tradition/hermetic" }),
+        json!({ "edit": "add-free-skill", "id": "skill/spellcasting" }),
+        json!({ "edit": "set-skill", "id": "skill/pistols", "rating": 200 }),
+        json!({ "edit": "set-skill", "id": "skill/pistols", "points": 1 }),
+        json!({ "edit": "set-skill", "id": "skill/pistols", "detail": "x", "rating": 1 }),
+        json!({ "edit": "set-skill-group", "id": "skill-group/firearms", "rating": 200 }),
         json!({ "edit": "set-knowledge", "name": "Bars" }),
         json!({ "edit": "set-knowledge", "name": "Bars", "kind": "street", "rating": 99 }),
         json!({ "edit": "remove-knowledge", "name": "Bars" }),
-        json!({ "edit": "add-quality", "pick": { "id": "mentor-spirit" } }),
-        json!({ "edit": "remove-quality", "id": "ambidextrous" }),
-        json!({ "edit": "set-way", "id": "ambidextrous" }),
+        json!({ "edit": "add-quality", "pick": { "id": "quality/mentor-spirit" } }),
+        json!({ "edit": "remove-quality", "id": "quality/ambidextrous" }),
+        json!({ "edit": "set-way", "id": "quality/ambidextrous" }),
         json!({ "edit": "set-mentor-side", "side": "adept" }),
-        json!({ "edit": "set-drake-type", "id": "eastern" }),
+        json!({ "edit": "set-drake-type", "id": "drake-type/eastern" }),
         json!({ "edit": "buy-gear", "pick": { "id": "nothing" } }),
         json!({ "edit": "buy-gear", "pick": { "id": "identity/fake-sin", "rating": 1 }, "into": [3] }),
         json!({ "edit": "remove-gear", "place": [] }),
@@ -312,7 +317,7 @@ fn edits_out_of_range_are_refused() {
         json!({ "edit": "buy-gear", "pick": { "id": "focus/spellcasting", "rating": 1 } }),
         json!({ "edit": "buy-gear", "pick": { "id": "focus/qi" } }),
         json!([
-            { "edit": "buy-gear", "pick": { "id": "focus/qi", "power": { "id": "killing-hands" } } },
+            { "edit": "buy-gear", "pick": { "id": "focus/qi", "power": { "id": "adept-power/killing-hands" } } },
             { "edit": "set-gear-rating", "place": [0], "rating": 3 },
         ]),
         json!([
@@ -333,7 +338,7 @@ fn skillsofts_run_on_a_skilljack() {
     let edits = json!([
         { "edit": "buy-gear", "pick": { "id": "cyber/skilljack", "rating": 2 } },
         { "edit": "buy-gear", "pick": { "id": "cyber/skillwires", "rating": 2 } },
-        soft("software/activesoft", 2, "skill", "pistols"),
+        soft("software/activesoft", 2, "skill", "skill/pistols"),
         soft("software/knowsoft", 2, "detail", "Law"),
         soft("software/knowsoft", 2, "detail", "Clubs"),
         { "edit": "switch-wifi", "place": [0], "on": false },
@@ -350,7 +355,7 @@ fn skillsofts_run_on_a_skilljack() {
         (&json!(0), &json!(2))
     );
     // Learned 1 with the specialization is one die better than the soft.
-    let learn = json!([{ "edit": "set-skill", "id": "pistols", "rating": 1,
+    let learn = json!([{ "edit": "set-skill", "id": "skill/pistols", "rating": 1,
         "specializations": ["semi-automatics"] }]);
     edit(&server, learn, false).unwrap();
     let read = server.desk().read(None).unwrap();
@@ -380,8 +385,8 @@ fn weapons_are_held_in_a_hand() {
     // Agility 1 untrained, never below 0.
     assert_eq!(dice(), [0, 0]);
     let learn = json!([
-        { "edit": "set-skill", "id": "blades", "rating": 3 },
-        { "edit": "set-skill", "id": "unarmed-combat", "rating": 3 },
+        { "edit": "set-skill", "id": "skill/blades", "rating": 3 },
+        { "edit": "set-skill", "id": "skill/unarmed-combat", "rating": 3 },
     ]);
     edit(&server, learn, false).unwrap();
     assert_eq!(dice(), [2, 4]);
@@ -450,7 +455,7 @@ fn vehicles_come_with_their_values() {
 fn skills_and_gear() {
     let server = started();
     let edits = json!([
-        { "edit": "set-skill", "id": "pistols", "rating": 4, "points": 3 },
+        { "edit": "set-skill", "id": "skill/pistols", "rating": 4, "points": 3 },
         { "edit": "set-knowledge", "name": "English", "kind": "language", "native": true },
         { "edit": "set-knowledge", "name": "Bars", "kind": "street", "rating": 2 },
         { "edit": "set-knowledge", "name": "Bars", "new-name": "Clubs" },
@@ -465,10 +470,10 @@ fn skills_and_gear() {
         { "edit": "buy-gear", "pick": { "id": "armor/helmet" } },
         { "edit": "buy-gear", "into": [2], "pick": { "id": "audio/spatial-recognizer" } },
         { "edit": "switch-wifi", "place": [2, 0], "on": false },
-        { "edit": "buy-gear", "pick": { "id": "focus/summoning", "rating": 1, "spirit": "fire" } },
+        { "edit": "buy-gear", "pick": { "id": "focus/summoning", "rating": 1, "spirit": "spirit/fire" } },
         { "edit": "bond-focus", "place": [3], "on": true },
-        { "edit": "buy-gear", "pick": { "id": "focus/qi", "power": { "id": "killing-hands" } } },
-        { "edit": "set-focus-power", "place": [4], "power": { "id": "danger-sense", "level": 3 } },
+        { "edit": "buy-gear", "pick": { "id": "focus/qi", "power": { "id": "adept-power/killing-hands" } } },
+        { "edit": "set-focus-power", "place": [4], "power": { "id": "adept-power/danger-sense", "level": 3 } },
     ]);
     edit(&server, edits, false).unwrap();
     let c = only(&server.desk());
@@ -528,18 +533,18 @@ fn absurd_documents_are_answered() {
     let gear = json!({ "id": "identity/fake-sin", "rating": 4, "quantity": 255, "detail": "x",
         "price": u32::MAX, "with": [{ "id": "identity/fake-license", "rating": 255, "quantity": 255 }] });
     let absurd = json!({
-        "name": "", "metatype": "human",
+        "name": "", "metatype": "metatype/human",
         "creation": { "method": "priority", "priorities": letters },
-        "magic": { "type": "mystic-adept", "power-points": 255, "swapped-spells": 255,
-            "power": [{ "id": "improved-reflexes", "level": 255 }] },
+        "magic": { "type": "magic-type/mystic-adept", "power-points": 255, "swapped-spells": 255,
+            "power": [{ "id": "adept-power/improved-reflexes", "level": 255 }] },
         "attributes": attributes, "attribute-points": attributes,
-        "skill-groups": { "firearms": 255 },
-        "skill": [{ "id": "pistols", "rating": 255, "points": 255,
+        "skill-groups": { "skill-group/firearms": 255 },
+        "skill": [{ "id": "skill/pistols", "rating": 255, "points": 255,
             "specialization-points": 255 }],
         "gear-karma": 255,
         "knowledge": [{ "name": "", "kind": "street", "rating": 255, "points": 255 }],
         "contact": [{ "name": "", "connection": 255, "loyalty": 255 }],
-        "quality": [{ "id": "toughness", "rating": 255 }],
+        "quality": [{ "id": "quality/toughness", "rating": 255 }],
         "gear": vec![gear; 9],
     });
     let mut unknown = absurd.clone();
@@ -571,8 +576,8 @@ fn absurd_documents_are_answered() {
         server.desk().read(None).unwrap();
         // Edits start from what is there.
         let edits = json!([
-            { "edit": "set-metatype", "id": "troll" },
-            { "edit": "set-magic-type", "id": "adept" },
+            { "edit": "set-metatype", "id": "metatype/troll" },
+            { "edit": "set-magic-type", "id": "magic-type/adept" },
             { "edit": "set-method", "method": "point-buy" },
             { "edit": "set-method", "method": "sum-to-ten" },
         ]);
@@ -602,15 +607,15 @@ fn lookups() {
     );
     assert!(find(Some("nope"), None, false).is_err());
     // By the German name.
-    let elves = find(Some("metatypes"), Some("elf"), false).unwrap();
-    assert_eq!(elves["entries"][0]["source"]["book"], "sr5");
+    let elves = find(Some("metatypes"), Some("metatype/elf"), false).unwrap();
+    assert_eq!(elves["entries"][0]["source"]["book"], "book/sr5");
     let total =
         |only_allowed| find(Some("qualities"), None, only_allowed).unwrap()["total"].clone();
     assert!(total(true).as_u64() < total(false).as_u64());
     assert!(find(Some("books"), Some("forbidden"), true).unwrap()["total"] != 0);
 
     let show = |category, id: &str| lookup::show(rules, category, &[id.into()]);
-    let elf = show("metatypes", "elf").unwrap();
+    let elf = show("metatypes", "metatype/elf").unwrap();
     assert_eq!(elf[0]["texts"]["en"]["name"], "Elf");
     assert!(elf[0]["values"]["attributes"].is_object());
     assert!(show("build", "priority").is_ok());
@@ -623,14 +628,14 @@ fn profiles() -> Profiles {
         name: name.into(),
         books: books.iter().map(|b| b.to_string()).collect(),
         method,
-        choices: [("uncouth-points".into(), choice.into())].into(),
+        choices: [("option/uncouth-points".into(), choice.into())].into(),
     };
     Profiles {
         new_characters: Some("Table".into()),
         list: vec![
             profile(
                 "Table",
-                &["rf", "sg"],
+                &["book/rf", "book/sg"],
                 "karma-only",
                 CreationMethod::PointBuy,
             ),
@@ -643,10 +648,14 @@ fn profiles() -> Profiles {
 fn characters_follow_the_profiles_of_the_app() {
     let server = server_with(|| Ok(profiles()));
     let mut desk = server.desk();
-    desk.start("A".into(), vec!["fa".into()]).unwrap();
+    desk.start("A".into(), vec!["book/fa".into()]).unwrap();
     let c = only(&desk);
     assert_eq!(c.creation.method(), CreationMethod::PointBuy);
-    assert!(["rf", "sg", "fa"].iter().all(|b| c.rules.allows(b)));
+    assert!(
+        ["book/rf", "book/sg", "book/fa"]
+            .iter()
+            .all(|b| c.rules.allows(b))
+    );
 
     let set = |name: &str| {
         vec![Edit::SetProfile {
@@ -656,17 +665,17 @@ fn characters_follow_the_profiles_of_the_app() {
     let revision = revision(&desk, None);
     assert!(desk.edit(None, &revision, false, &set("Nope")).is_err());
     desk.edit(None, &revision, false, &set("Other")).unwrap();
-    assert!(!only(&desk).rules.allows("sg"));
+    assert!(!only(&desk).rules.allows("book/sg"));
 
-    // A file saved before the profile got its book `sg`.
+    // A file saved before the profile got its book `book/sg`.
     let mut old = c;
     old.rules.books.clear();
-    old.rules.profile.as_mut().unwrap().books = vec!["rf".into()];
+    old.rules.profile.as_mut().unwrap().books = vec!["book/rf".into()];
     let path = std::env::temp_dir().join(format!("persona-prof-{}.psr5", std::process::id()));
     std::fs::write(&path, old.to_toml().unwrap()).unwrap();
     desk.close(None, true).unwrap();
     let kept = desk.open(&path, false, true);
-    let allows = |desk: &Desk| only(desk).rules.allows("sg");
+    let allows = |desk: &Desk| only(desk).rules.allows("book/sg");
     let kept = (kept.unwrap()["profile-would-change"].clone(), allows(&desk));
     let used = desk.open(&path, true, true).unwrap();
     let used = (used["profile-would-change"].clone(), allows(&desk));
@@ -680,7 +689,7 @@ fn an_old_revision_is_refused() {
     let server = started();
     let mut desk = server.desk();
     let seen = &revision(&desk, None);
-    let elf = json!([{ "edit": "set-metatype", "id": "elf" }]);
+    let elf = json!([{ "edit": "set-metatype", "id": "metatype/elf" }]);
     let elf: Vec<Edit> = serde_json::from_value(elf).unwrap();
     // A try changes nothing, so its answer names the state there is.
     let tried = desk.edit(None, seen, true, &elf).unwrap();
@@ -776,7 +785,7 @@ fn the_app_is_reached_only_with_the_token_and_not_from_web_pages() {
     let read: Value = serde_json::from_str(read["content"][0]["text"].as_str().unwrap()).unwrap();
     // Both windows have the same character.
     let elf = |handle: u32| {
-        let edits = json!([{ "edit": "set-metatype", "id": "elf" }]);
+        let edits = json!([{ "edit": "set-metatype", "id": "metatype/elf" }]);
         let args = json!({ "handle": handle, "revision": read["revision"], "edits": edits });
         call("edit_character", args)["isError"] == true
     };
@@ -784,6 +793,6 @@ fn the_app_is_reached_only_with_the_token_and_not_from_web_pages() {
 
     // Dropping it ends the calls and frees the port.
     drop(listener);
-    assert_eq!(app.join().unwrap(), ["elf", "human"]);
+    assert_eq!(app.join().unwrap(), ["metatype/elf", "metatype/human"]);
     listen(port, &token).unwrap();
 }

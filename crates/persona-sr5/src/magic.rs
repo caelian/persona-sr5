@@ -226,7 +226,7 @@ fn formula_lists(
     // listed after a type change so they can be removed.
     let available = |skill: &str| character.skill_id_available(rules, skill);
     let mut lists = Vec::new();
-    let spells = available("spellcasting");
+    let spells = available("skill/spellcasting");
     if spells || !magic.spells.is_empty() {
         let labels = ["Spells", "spell-add", "Add spell", "No spells learned"];
         let learned = &magic.spells;
@@ -234,11 +234,11 @@ fn formula_lists(
             rules, character, labels, spells, learned, SPELLS, cx,
         ));
     }
-    let rituals = available("ritual-spellcasting");
+    let rituals = available("skill/ritual-spellcasting");
     if rituals || !magic.rituals.is_empty() {
         lists.push(ritual_list(rules, character, rituals, &magic.rituals, cx));
     }
-    let preparations = available("alchemy");
+    let preparations = available("skill/alchemy");
     if preparations || !magic.preparations.is_empty() {
         let labels = [
             "Preparations",
@@ -1238,7 +1238,7 @@ mod tests {
                 id: id.into(),
                 level,
                 attribute: Some(Attribute::Agility),
-                skill: Some("pistols".into()),
+                skill: Some("skill/pistols".into()),
                 limit: Some(Limit::Mental),
                 ..Default::default()
             };
@@ -1256,13 +1256,28 @@ mod tests {
             texts
         };
         for (id, level, label, value) in [
-            ("improved-physical-attribute", 2, "Agility", "+2"),
-            ("improved-potential", 1, "Mental limit", "+1"),
-            ("improved-reflexes", 2, "Initiative dice", "+2D6"),
-            ("improved-ability", 1, "Pistols", "+1 die"),
-            ("combat-sense", 2, "Defense", "+2 dice"),
-            ("flexibility", 2, "Escape Artist", "-2 threshold"),
-            ("mystic-armor", 3, "Armor", "+3"),
+            (
+                "adept-power/improved-physical-attribute",
+                2,
+                "Agility",
+                "+2",
+            ),
+            ("adept-power/improved-potential", 1, "Mental limit", "+1"),
+            (
+                "adept-power/improved-reflexes",
+                2,
+                "Initiative dice",
+                "+2D6",
+            ),
+            ("adept-power/improved-ability", 1, "Pistols", "+1 die"),
+            ("adept-power/combat-sense", 2, "Defense", "+2 dice"),
+            (
+                "adept-power/flexibility",
+                2,
+                "Escape Artist",
+                "-2 threshold",
+            ),
+            ("adept-power/mystic-armor", 3, "Armor", "+3"),
         ] {
             let first = texts(id, Some(level)).remove(0);
             assert_eq!(first, (false, (label.into(), value.into())));
@@ -1279,7 +1294,7 @@ mod tests {
     fn a_power_names_the_implant_it_gives_way_to() {
         let (rules, mut c) = rules_and_human();
         let pick = PowerPick {
-            id: "improved-reflexes".into(),
+            id: "adept-power/improved-reflexes".into(),
             level: Some(1),
             ..Default::default()
         };
@@ -1296,10 +1311,10 @@ mod tests {
 #[test]
 fn a_power_is_set_up_within_its_limits_before_it_is_added() {
     let (rules, mut c) = rules_and_human();
-    set_magic_type(&rules, &mut c, Some("adept".into()));
+    set_magic_type(&rules, &mut c, Some("magic-type/adept".into()));
     c.attributes.insert(Attribute::Magic, 3);
     let power = |id: &str| rules.adept_powers.iter().find(|p| p.id == id).unwrap();
-    let attribute = power("improved-physical-attribute");
+    let attribute = power("adept-power/improved-physical-attribute");
     let base = PowerPick {
         id: attribute.id.clone(),
         level: Some(9),
@@ -1317,7 +1332,7 @@ fn a_power_is_set_up_within_its_limits_before_it_is_added() {
     // One listed already is still shown as itself, not as the last of the list.
     let mut listed = after.clone();
     let other = PowerPick {
-        id: "improved-sense".into(),
+        id: "adept-power/improved-sense".into(),
         ..Default::default()
     };
     listed.magic.as_mut().unwrap().powers.push(other);

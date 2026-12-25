@@ -68,26 +68,26 @@ fn creation_skill_limits() {
         &rules,
         "rating = 6",
         "rating = 7",
-        "skill `pistols`: above 6",
+        "skill `skill/pistols`: above 6",
     );
     assert_creation(
         &rules,
-        "athletics = 2",
-        "athletics = 7",
-        "skill group `athletics`: above 6",
+        "\"skill-group/athletics\" = 2",
+        "\"skill-group/athletics\" = 7",
+        "skill group `skill-group/athletics`: above 6",
     );
     assert_creation(
         &rules,
         "specialization-points = 1",
         "custom-specializations = [\"Ares Predator\"]\nspecialization-points = 1",
-        "skill `pistols`: only one specialization at creation",
+        "skill `skill/pistols`: only one specialization at creation",
     );
-    let next = "[[skill]]\nid = \"exotic-ranged-weapon\"";
+    let next = "[[skill]]\nid = \"skill/exotic-ranged-weapon\"";
     let artisan = |spec: &str| {
-        let to = format!("[[skill]]\nid = \"artisan\"\nrating = 1\n{spec}\n\n{next}");
+        let to = format!("[[skill]]\nid = \"skill/artisan\"\nrating = 1\n{spec}\n\n{next}");
         creation_errors(&rules, next, &to)
     };
-    let needs = "skill `artisan`: needs a specialization".to_owned();
+    let needs = "skill `skill/artisan`: needs a specialization".to_owned();
     assert!(artisan("").contains(&needs));
     assert!(!artisan("custom-specializations = [\"Pottery\"]").contains(&needs));
     assert_creation(
@@ -117,8 +117,8 @@ fn creation_native_languages() {
         "kind = \"language\"\nnative = true",
     );
     let bilingual = (
-        "[[quality]]\nid = \"allergy\"",
-        "[[quality]]\nid = \"bilingual\"\n\n[[quality]]\nid = \"allergy\"",
+        "[[quality]]\nid = \"quality/allergy\"",
+        "[[quality]]\nid = \"quality/bilingual\"\n\n[[quality]]\nid = \"quality/allergy\"",
     );
     let wine = (
         "kind = \"interest\"\nrating = 6\npoints = 6",
@@ -138,17 +138,27 @@ fn creation_native_languages() {
 #[test]
 fn creation_quality_requirements() {
     let rules = rules();
-    let allergy = "[[quality]]\nid = \"allergy\"";
-    let lucky = "[[quality]]\nid = \"lucky\"\n\n[[quality]]\nid = \"allergy\"";
-    assert_creation(&rules, allergy, lucky, "`lucky`: requirements not met");
+    let allergy = "[[quality]]\nid = \"quality/allergy\"";
+    let lucky = "[[quality]]\nid = \"quality/lucky\"\n\n[[quality]]\nid = \"quality/allergy\"";
     assert_creation(
         &rules,
         allergy,
         lucky,
-        "`exceptional-attribute`: requirements not met",
+        "`quality/lucky`: requirements not met",
     );
-    let poser = "[[quality]]\nid = \"elf-poser\"\n\n[[quality]]\nid = \"allergy\"";
-    assert_creation(&rules, allergy, poser, "`elf-poser`: requirements not met");
+    assert_creation(
+        &rules,
+        allergy,
+        lucky,
+        "`quality/exceptional-attribute`: requirements not met",
+    );
+    let poser = "[[quality]]\nid = \"quality/elf-poser\"\n\n[[quality]]\nid = \"quality/allergy\"";
+    assert_creation(
+        &rules,
+        allergy,
+        poser,
+        "`quality/elf-poser`: requirements not met",
+    );
 }
 
 #[test]
@@ -166,31 +176,46 @@ fn creation_magic_requirement() {
             .errors
     };
     let unmet = |q: &str| format!("quality `{q}`: requirements not met");
-    let mage = "type = \"magician\"";
-    let techno = "type = \"technomancer\"";
-    assert!(errors("", "", "astral-chameleon").contains(&unmet("astral-chameleon")));
+    let mage = "type = \"magic-type/magician\"";
+    let techno = "type = \"magic-type/technomancer\"";
     assert!(
-        errors(techno, "resonance = 1\n", "astral-chameleon").contains(&unmet("astral-chameleon"))
+        errors("", "", "quality/astral-chameleon").contains(&unmet("quality/astral-chameleon"))
     );
-    assert!(!errors(mage, "magic = 1\n", "astral-chameleon").contains(&unmet("astral-chameleon")));
+    assert!(
+        errors(techno, "resonance = 1\n", "quality/astral-chameleon")
+            .contains(&unmet("quality/astral-chameleon"))
+    );
+    assert!(
+        !errors(mage, "magic = 1\n", "quality/astral-chameleon")
+            .contains(&unmet("quality/astral-chameleon"))
+    );
     // Still a magic user at Magic 0.
-    assert!(!errors(mage, "magic = 0\n", "astral-chameleon").contains(&unmet("astral-chameleon")));
-    assert!(errors(mage, "magic = 1\n", "magic-resistance").contains(&unmet("magic-resistance")));
-    assert!(!errors("", "", "magic-resistance").contains(&unmet("magic-resistance")));
+    assert!(
+        !errors(mage, "magic = 0\n", "quality/astral-chameleon")
+            .contains(&unmet("quality/astral-chameleon"))
+    );
+    assert!(
+        errors(mage, "magic = 1\n", "quality/magic-resistance")
+            .contains(&unmet("quality/magic-resistance"))
+    );
+    assert!(
+        !errors("", "", "quality/magic-resistance").contains(&unmet("quality/magic-resistance"))
+    );
 
     // Ruling (user): Sorcery available or technomancer.
     let focused = |magic: &str, attributes: &str| {
-        !errors(magic, attributes, "focused-concentration")
-            .contains(&unmet("focused-concentration"))
+        !errors(magic, attributes, "quality/focused-concentration")
+            .contains(&unmet("quality/focused-concentration"))
     };
-    let aspected = |group: &str| format!("type = \"aspected-magician\"\naspect = \"{group}\"");
+    let aspected =
+        |group: &str| format!("type = \"magic-type/aspected-magician\"\naspect = \"{group}\"");
     assert!(!focused("", ""));
     assert!(focused(mage, "magic = 1\n"));
-    assert!(focused("type = \"mystic-adept\"", "magic = 1\n"));
-    assert!(focused(&aspected("sorcery"), "magic = 1\n"));
-    assert!(!focused(&aspected("conjuring"), "magic = 1\n"));
-    assert!(!focused("type = \"adept\"", "magic = 1\n"));
-    let spell = "type = \"adept\"\npower = [{ id = \"adept-spell\" }]";
+    assert!(focused("type = \"magic-type/mystic-adept\"", "magic = 1\n"));
+    assert!(focused(&aspected("skill-group/sorcery"), "magic = 1\n"));
+    assert!(!focused(&aspected("skill-group/conjuring"), "magic = 1\n"));
+    assert!(!focused("type = \"magic-type/adept\"", "magic = 1\n"));
+    let spell = "type = \"magic-type/adept\"\npower = [{ id = \"adept-power/adept-spell\" }]";
     assert!(focused(spell, "magic = 1\n"));
     assert!(focused(techno, "resonance = 1\n"));
 }
@@ -212,44 +237,47 @@ fn creation_skill_restrictions() {
             .into_iter()
             .find(|e| e.starts_with(&format!("skill `{skill}`: not available")))
     };
-    let adept = "type = \"adept\"";
-    let conjurer = "type = \"aspected-magician\"\naspect = \"conjuring\"";
-    let mage = "type = \"magician\"";
-    let techno = "type = \"technomancer\"";
+    let adept = "type = \"magic-type/adept\"";
+    let conjurer = "type = \"magic-type/aspected-magician\"\naspect = \"skill-group/conjuring\"";
+    let mage = "type = \"magic-type/magician\"";
+    let techno = "type = \"magic-type/technomancer\"";
     let magic = "magic = 1\n";
     assert_eq!(
-        blocked(adept, magic, "spellcasting").as_deref(),
-        Some("skill `spellcasting`: not available to adept")
+        blocked(adept, magic, "skill/spellcasting").as_deref(),
+        Some("skill `skill/spellcasting`: not available to `magic-type/adept`")
     );
-    assert_eq!(blocked(adept, magic, "astral-combat"), None);
-    assert!(blocked(conjurer, magic, "spellcasting").is_some());
-    assert_eq!(blocked(conjurer, magic, "summoning"), None);
-    assert_eq!(blocked(conjurer, magic, "assensing"), None);
-    assert_eq!(blocked("", "", "arcana"), None);
+    assert_eq!(blocked(adept, magic, "skill/astral-combat"), None);
+    assert!(blocked(conjurer, magic, "skill/spellcasting").is_some());
+    assert_eq!(blocked(conjurer, magic, "skill/summoning"), None);
+    assert_eq!(blocked(conjurer, magic, "skill/assensing"), None);
+    assert_eq!(blocked("", "", "skill/arcana"), None);
     assert_eq!(
-        blocked("", "", "astral-combat").as_deref(),
-        Some("skill `astral-combat`: not available to mundanes")
+        blocked("", "", "skill/astral-combat").as_deref(),
+        Some("skill `skill/astral-combat`: not available to mundanes")
     );
-    assert!(blocked(mage, magic, "compiling").is_some());
-    assert_eq!(blocked(techno, "resonance = 1\n", "compiling"), None);
-    assert_eq!(blocked(mage, magic, "spellcasting"), None);
+    assert!(blocked(mage, magic, "skill/compiling").is_some());
+    assert_eq!(blocked(techno, "resonance = 1\n", "skill/compiling"), None);
+    assert_eq!(blocked(mage, magic, "skill/spellcasting"), None);
     // Q7a: adepts and mystic adepts assense only with Astral Perception.
-    let perceiving = "power = [{ id = \"astral-perception\" }]";
-    for kind in ["adept", "mystic-adept"] {
+    let perceiving = "power = [{ id = \"adept-power/astral-perception\" }]";
+    for kind in ["magic-type/adept", "magic-type/mystic-adept"] {
         let kind = format!("type = \"{kind}\"");
-        assert!(blocked(&kind, magic, "assensing").is_some());
+        assert!(blocked(&kind, magic, "skill/assensing").is_some());
         let with = format!("{kind}\n{perceiving}");
-        assert_eq!(blocked(&with, magic, "assensing"), None);
+        assert_eq!(blocked(&with, magic, "skill/assensing"), None);
     }
 
     let report = priority_report(
         &rules,
-        &[("athletics = 2\n", "athletics = 2\nsorcery = 1\n")],
+        &[(
+            "\"skill-group/athletics\" = 2\n",
+            "\"skill-group/athletics\" = 2\n\"skill-group/sorcery\" = 1\n",
+        )],
     );
     assert!(
         report
             .errors
-            .contains(&"skill group `sorcery`: not available to mundanes".to_owned())
+            .contains(&"skill group `skill-group/sorcery`: not available to mundanes".to_owned())
     );
 }
 
@@ -257,7 +285,8 @@ fn creation_skill_restrictions() {
 fn incompetent_skill_group() {
     let rules = rules();
     let incompetent = |pick: &str, skills: &str| {
-        let text = format!("{PRIORITY}{skills}\n[[quality]]\nid = \"incompetent\"\n{pick}\n");
+        let text =
+            format!("{PRIORITY}{skills}\n[[quality]]\nid = \"quality/incompetent\"\n{pick}\n");
         Character::from_toml(&text).unwrap()
     };
     let errors = |c: &Character| -> Vec<String> {
@@ -268,32 +297,41 @@ fn incompetent_skill_group() {
     };
 
     // Unaware: no defaulting, not even for a defaultable member.
-    let c = incompetent("group = \"electronics\"", "");
+    let c = incompetent("group = \"skill-group/electronics\"", "");
     assert_eq!(errors(&c), Vec::<String>::new());
     assert!(
         incompetent("", "")
-            .dice_pool(&rules, "computer", None)
+            .dice_pool(&rules, "skill/computer", None)
             .is_some()
     );
-    assert!(c.dice_pool(&rules, "computer", None).is_none());
-    assert!(c.dice_pool(&rules, "pistols", None).is_some());
-    let computer = rules.skills.iter().find(|s| s.id == "computer").unwrap();
+    assert!(c.dice_pool(&rules, "skill/computer", None).is_none());
+    assert!(c.dice_pool(&rules, "skill/pistols", None).is_some());
+    let computer = rules
+        .skills
+        .iter()
+        .find(|s| s.id == "skill/computer")
+        .unwrap();
     assert!(!c.skill_available(&rules, computer));
 
     let c = incompetent(
-        "group = \"electronics\"",
-        "\n[[skill]]\nid = \"computer\"\nrating = 1\n",
+        "group = \"skill-group/electronics\"",
+        "\n[[skill]]\nid = \"skill/computer\"\nrating = 1\n",
     );
-    assert_eq!(errors(&c), ["skill `computer`: ruled out by `incompetent`"]);
-    let c = incompetent("group = \"athletics\"", "");
     assert_eq!(
         errors(&c),
-        ["skill group `athletics`: ruled out by `incompetent`"]
+        ["skill `skill/computer`: ruled out by `quality/incompetent`"]
     );
-    let c = incompetent("group = \"sorcery\"", "");
+    let c = incompetent("group = \"skill-group/athletics\"", "");
     assert_eq!(
         errors(&c),
-        ["quality `incompetent`: skill group `sorcery` not available to mundanes"]
+        ["skill group `skill-group/athletics`: ruled out by `quality/incompetent`"]
+    );
+    let c = incompetent("group = \"skill-group/sorcery\"", "");
+    assert_eq!(
+        errors(&c),
+        [
+            "quality `quality/incompetent`: skill group `skill-group/sorcery` not available to mundanes"
+        ]
     );
 
     for (pick, message) in [
@@ -307,7 +345,9 @@ fn incompetent_skill_group() {
             "{message}"
         );
     }
-    let text = format!("{PRIORITY}\n[[quality]]\nid = \"lucky\"\ngroup = \"electronics\"\n");
+    let text = format!(
+        "{PRIORITY}\n[[quality]]\nid = \"quality/lucky\"\ngroup = \"skill-group/electronics\"\n"
+    );
     let lucky = Character::from_toml(&text).unwrap();
     assert!(
         errors(&lucky)
@@ -332,45 +372,68 @@ fn uncouth_and_uneducated() {
     // Uncouth: Social ranks cost double skill points (etiquette, con 6 each),
     // the Combat spec point does not.
     let kyra = Character::from_toml(PRIORITY).unwrap();
-    let uncouth = with(PRIORITY, "", "uncouth");
+    let uncouth = with(PRIORITY, "", "quality/uncouth");
     assert_eq!(skill_points(&kyra), 36);
     assert_eq!(skill_points(&uncouth), 48);
-    assert!(kyra.dice_pool(&rules, "intimidation", None).is_some());
-    assert!(uncouth.dice_pool(&rules, "intimidation", None).is_none());
+    assert!(kyra.dice_pool(&rules, "skill/intimidation", None).is_some());
     assert!(
-        situational_of(&uncouth, &rules).contains(&("resisting-impulsive-acts".to_owned(), -2))
+        uncouth
+            .dice_pool(&rules, "skill/intimidation", None)
+            .is_none()
     );
-    let etiquette = "id = \"etiquette\"\nrating = 6\npoints = 6\n";
+    assert!(
+        situational_of(&uncouth, &rules)
+            .contains(&("condition/resisting-impulsive-acts".to_owned(), -2))
+    );
+    let etiquette = "id = \"skill/etiquette\"\nrating = 6\npoints = 6\n";
     let street = format!("{etiquette}specializations = [\"street\"]\nspecialization-points = 1\n");
     let spec = PRIORITY.replace(etiquette, &street);
-    assert_eq!(skill_points(&with(&spec, "", "uncouth")), 50);
-    let acting = PRIORITY.replace("stealth = 3", "acting = 3");
-    let errors = with(&acting, "", "uncouth").creation_report(&rules).errors;
-    assert!(errors.contains(&"skill group `acting`: ruled out by `uncouth`".to_owned()));
-    let acting =
-        |c: &Character| ["athletics", "acting", "influence"].map(|g| c.group_available(&rules, g));
+    assert_eq!(skill_points(&with(&spec, "", "quality/uncouth")), 50);
+    let acting = PRIORITY.replace("\"skill-group/stealth\" = 3", "\"skill-group/acting\" = 3");
+    let errors = with(&acting, "", "quality/uncouth")
+        .creation_report(&rules)
+        .errors;
+    assert!(
+        errors.contains(
+            &"skill group `skill-group/acting`: ruled out by `quality/uncouth`".to_owned()
+        )
+    );
+    let acting = |c: &Character| {
+        [
+            "skill-group/athletics",
+            "skill-group/acting",
+            "skill-group/influence",
+        ]
+        .map(|g| c.group_available(&rules, g))
+    };
     assert_eq!(acting(&uncouth), [true, false, false]);
 
     // Point-buy: Acting all at 1 is a group (5) without Uncouth; with it only
     // single ranks at double Karma (3 x 2 x 2).
-    let members = "\n[[skill]]\nid = \"con\"\nrating = 1\n\n[[skill]]\nid = \"impersonation\"\nrating = 1\n\n[[skill]]\nid = \"performance\"\nrating = 1\n";
+    let members = "\n[[skill]]\nid = \"skill/con\"\nrating = 1\n\n[[skill]]\nid = \"skill/impersonation\"\nrating = 1\n\n[[skill]]\nid = \"skill/performance\"\nrating = 1\n";
     let brick = Character::from_toml(BRICK)
         .unwrap()
         .karma(&rules)
         .active_skills;
-    let plain = with(BRICK, members, "lucky").karma(&rules).active_skills;
+    let plain = with(BRICK, members, "quality/lucky")
+        .karma(&rules)
+        .active_skills;
     assert_eq!(plain - brick, 5);
-    let doubled = with(BRICK, members, "uncouth").karma(&rules).active_skills;
+    let doubled = with(BRICK, members, "quality/uncouth")
+        .karma(&rules)
+        .active_skills;
     assert_eq!(doubled - brick, 12);
-    let street = "\n[[skill]]\nid = \"etiquette\"\nrating = 1\nspecializations = [\"street\"]\n";
+    let street =
+        "\n[[skill]]\nid = \"skill/etiquette\"\nrating = 1\nspecializations = [\"street\"]\n";
     let specs = |q| with(BRICK, street, q).karma(&rules).specializations;
-    assert_eq!(specs("uncouth") - specs("lucky"), 7);
+    assert_eq!(specs("quality/uncouth") - specs("quality/lucky"), 7);
 
     // Uneducated: double Karma for Technical ranks and specializations and
     // academic/professional knowledge; Outdoors counts as Technical through
     // Navigation, so its group costs 10 and single ranks (2 x 2 + 2 + 2) win.
-    let uneducated = |extra: &str| with(BRICK, extra, "uneducated").karma(&rules);
-    let computer = "\n[[skill]]\nid = \"computer\"\nrating = 2\nspecializations = [\"hacking\"]\n";
+    let uneducated = |extra: &str| with(BRICK, extra, "quality/uneducated").karma(&rules);
+    let computer =
+        "\n[[skill]]\nid = \"skill/computer\"\nrating = 2\nspecializations = [\"hacking\"]\n";
     let karma = uneducated(computer);
     assert_eq!(karma.active_skills - brick, 12);
     assert_eq!(karma.specializations, 14 + 14);
@@ -378,11 +441,16 @@ fn uncouth_and_uneducated() {
     assert_eq!(uneducated(academic).knowledge, 6 + 6);
     // 7 Karma or a point for a knowledge specialization, here doubled.
     let anatomy = format!("{academic}specializations = [\"Anatomy\"]\n");
-    let plain = with(BRICK, &anatomy, "lucky").karma(&rules).specializations;
+    let plain = with(BRICK, &anatomy, "quality/lucky")
+        .karma(&rules)
+        .specializations;
     let double = uneducated(&anatomy).specializations;
     assert_eq!(double - uneducated("").specializations, 14);
     assert_eq!(
-        plain - with(BRICK, "", "lucky").karma(&rules).specializations,
+        plain
+            - with(BRICK, "", "quality/lucky")
+                .karma(&rules)
+                .specializations,
         7
     );
     let paid = format!("{anatomy}specialization-points = 1\n");
@@ -391,38 +459,47 @@ fn uncouth_and_uneducated() {
         uneducated("").specializations
     );
     assert_eq!(
-        used(&with(BRICK, &paid, "uneducated"), "free knowledge points"),
+        used(
+            &with(BRICK, &paid, "quality/uneducated"),
+            "free knowledge points"
+        ),
         2
     );
-    let outdoors = "\n[[skill]]\nid = \"navigation\"\nrating = 1\n\n[[skill]]\nid = \"survival\"\nrating = 1\n\n[[skill]]\nid = \"tracking\"\nrating = 1\n";
+    let outdoors = "\n[[skill]]\nid = \"skill/navigation\"\nrating = 1\n\n[[skill]]\nid = \"skill/survival\"\nrating = 1\n\n[[skill]]\nid = \"skill/tracking\"\nrating = 1\n";
     assert_eq!(
-        with(BRICK, outdoors, "lucky").karma(&rules).active_skills - brick,
+        with(BRICK, outdoors, "quality/lucky")
+            .karma(&rules)
+            .active_skills
+            - brick,
         5
     );
     assert_eq!(uneducated(outdoors).active_skills - brick, 8);
     assert!(
-        with(BRICK, "", "uneducated")
-            .dice_pool(&rules, "computer", None)
+        with(BRICK, "", "quality/uneducated")
+            .dice_pool(&rules, "skill/computer", None)
             .is_none()
     );
 
     // Uneducated, Priority: double points for Technical ranks (first aid 5),
     // groups (Electronics 3) and academic knowledge (2, beyond the free 16).
-    let technical = PRIORITY.replace("stealth = 3", "electronics = 3");
+    let technical = PRIORITY.replace(
+        "\"skill-group/stealth\" = 3",
+        "\"skill-group/electronics\" = 3",
+    );
     let chemistry = academic.replace("rating = 2", "rating = 2\npoints = 2");
-    let c = with(&technical, &chemistry, "uneducated");
+    let c = with(&technical, &chemistry, "quality/uneducated");
     assert_eq!(used(&c, "skill group points"), 2 + 6);
     assert_eq!(used(&c, "free knowledge points"), 16);
     assert_eq!(skill_points(&c), 36 + 5 + 4);
 
     // Converting spends double points on Social ranks and never overspends.
-    let con = "\n[[skill]]\nid = \"con\"\nrating = 6\n";
-    let text = format!("{BRICK}{con}\n[[quality]]\nid = \"uncouth\"\n");
+    let con = "\n[[skill]]\nid = \"skill/con\"\nrating = 6\n";
+    let text = format!("{BRICK}{con}\n[[quality]]\nid = \"quality/uncouth\"\n");
     let c = converted(&rules, &text, false);
     let pools = c.pools(&rules);
     let pool = pools.iter().find(|p| p.name == "skill points").unwrap();
     assert!(pool.used <= pool.available, "{pool:?}");
-    assert!(c.skills.iter().any(|p| p.id == "con" && p.points > 0));
+    assert!(c.skills.iter().any(|p| p.id == "skill/con" && p.points > 0));
 }
 
 #[test]
@@ -450,7 +527,7 @@ fn creation_methods_need_run_faster() {
             .errors
     };
     let core_only = "creation method: not in the allowed books".to_owned();
-    let without = |text: &str| text.replace("books = [\"rf\"]", "books = []");
+    let without = |text: &str| text.replace("books = [\"book/rf\"]", "books = []");
     assert!(!errors(PRIORITY).contains(&core_only));
     assert!(!errors(POINT_BUY).contains(&core_only));
     assert!(errors(&without(POINT_BUY)).contains(&core_only));
@@ -476,8 +553,8 @@ fn creation_quality_caps() {
     let rules = rules();
     assert_creation(
         &rules,
-        "id = \"exceptional-attribute\"",
-        "id = \"lucky\"\n\n[[quality]]\nid = \"exceptional-attribute\"",
+        "id = \"quality/exceptional-attribute\"",
+        "id = \"quality/lucky\"\n\n[[quality]]\nid = \"quality/exceptional-attribute\"",
         "positive qualities: 26 Karma, at most 25",
     );
     let allergy = "severity = \"mild\"";
@@ -488,7 +565,7 @@ fn creation_quality_caps() {
     assert_creation(
         &rules,
         "severity = \"mild\"",
-        "severity = \"extreme\"\n\n[[quality]]\nid = \"combat-paralysis\"",
+        "severity = \"extreme\"\n\n[[quality]]\nid = \"quality/combat-paralysis\"",
         "negative qualities: 37 Karma, at most 25",
     );
 }
@@ -540,8 +617,8 @@ fn creation_point_buy_budgets() {
         .replace("willpower = 1", "willpower = 5")
         .replace("edge = 2", "edge = 6")
         .replace(
-            "[[quality]]\nid = \"high",
-            "[[contact]]\nname = \"Bartender\"\nconnection = 3\nloyalty = 2\n\n[[quality]]\nid = \"high",
+            "[[quality]]\nid = \"quality/high",
+            "[[contact]]\nname = \"Bartender\"\nconnection = 3\nloyalty = 2\n\n[[quality]]\nid = \"quality/high",
         );
     assert_eq!(
         report(&full),
@@ -570,15 +647,19 @@ fn creation_priority_letters() {
         &rules,
         "metatype = \"C\"",
         "metatype = \"E\"",
-        "metatype `elf`: not available at priority E",
+        "metatype `metatype/elf`: not available at priority E",
     );
 }
 
 /// `PRIORITY` as an adept at magic B with `magic`, skills dropped to E.
 fn adept_report(rules: &Rules, magic: &str, edits: &[(&str, &str)]) -> CreationReport {
-    let mut text = magical(PRIORITY, "type = \"adept\"", &format!("magic = {magic}\n"))
-        .replacen("magic = \"E\"", "magic = \"B\"", 1)
-        .replacen("skills = \"B\"", "skills = \"E\"", 1);
+    let mut text = magical(
+        PRIORITY,
+        "type = \"magic-type/adept\"",
+        &format!("magic = {magic}\n"),
+    )
+    .replacen("magic = \"E\"", "magic = \"B\"", 1)
+    .replacen("skills = \"B\"", "skills = \"E\"", 1);
     for (from, to) in edits {
         assert!(text.contains(from), "no `{from}` in the fixture");
         text = text.replacen(from, to, 1);
@@ -620,10 +701,10 @@ fn creation_magic_priority() {
             "6",
             &[("magic = \"B\"", "magic = \"E\"")]
         )),
-        ["magic type `adept`: not available at priority E"]
+        ["magic type `magic-type/adept`: not available at priority E"]
     );
     // Only the free ranks: a magic rating at its start costs nothing.
-    let text = magical(PRIORITY, "type = \"adept\"", "magic = 6\n").replacen(
+    let text = magical(PRIORITY, "type = \"magic-type/adept\"", "magic = 6\n").replacen(
         "magic = \"E\"",
         "magic = \"B\"",
         1,
@@ -654,10 +735,14 @@ fn creation_powers() {
         let lines = r.errors.into_iter().chain(r.warnings);
         lines.filter(|l| l.contains("ower")).collect::<Vec<_>>()
     };
-    let adept =
-        |powers: &str, rating| character(&format!("type = \"adept\"\npower = [{powers}]"), rating);
+    let adept = |powers: &str, rating| {
+        character(
+            &format!("type = \"magic-type/adept\"\npower = [{powers}]"),
+            rating,
+        )
+    };
     // 1.5 + 0.5 + 0.25 x 2 = 2.5 of Magic 3.
-    let some = r#"{ id = "improved-reflexes", level = 1 }, { id = "critical-strike", skill = "blades" }, { id = "danger-sense", level = 2 }"#;
+    let some = r#"{ id = "adept-power/improved-reflexes", level = 1 }, { id = "adept-power/critical-strike", skill = "skill/blades" }, { id = "adept-power/danger-sense", level = 2 }"#;
     let a = adept(some, 3);
     assert_eq!(a.power_points(&rules), (2.5, 3.0));
     // Shown as "spent 0", not "-0".
@@ -668,28 +753,35 @@ fn creation_powers() {
         ["Power Points: 2.5 spent, 2 available"]
     );
     assert_eq!(
-        report(&adept(r#"{ id = "danger-sense", level = 4 }"#, 3)),
+        report(&adept(
+            r#"{ id = "adept-power/danger-sense", level = 4 }"#,
+            3
+        )),
         [
-            "power `danger-sense`: level 4, at most Magic 3",
+            "power `adept-power/danger-sense`: level 4, at most Magic 3",
             "Power Points: 2 unspent",
         ]
     );
     // Q3: Pistols 5 allows at most ceil(7.5) - 5 = 3 levels.
     assert_eq!(
         report(&adept(
-            r#"{ id = "improved-ability", skill = "pistols", level = 4 }"#,
+            r#"{ id = "adept-power/improved-ability", skill = "skill/pistols", level = 4 }"#,
             6
         )),
         [
-            "power `improved-ability`: level 4, at most 3 for `pistols` rated 5",
+            "power `adept-power/improved-ability`: level 4, at most 3 for `skill/pistols` rated 5",
             "Power Points: 4 unspent",
         ]
     );
 
-    let mystic =
-        |rest: &str, rating| character(&format!("type = \"mystic-adept\"\n{rest}"), rating);
+    let mystic = |rest: &str, rating| {
+        character(
+            &format!("type = \"magic-type/mystic-adept\"\n{rest}"),
+            rating,
+        )
+    };
     let m = mystic(
-        "power-points = 2\npower = [{ id = \"astral-perception\" }]",
+        "power-points = 2\npower = [{ id = \"adept-power/astral-perception\" }]",
         3,
     );
     assert_eq!(m.karma(&rules).power_points, 10);
@@ -702,7 +794,10 @@ fn creation_powers() {
         ]
     );
     assert_eq!(
-        report(&character("type = \"adept\"\npower-points = 1", 1)),
+        report(&character(
+            "type = \"magic-type/adept\"\npower-points = 1",
+            1
+        )),
         [
             "power-points: only mystic adepts buy Power Points",
             "Power Points: 1 unspent",
@@ -710,11 +805,11 @@ fn creation_powers() {
     );
     assert_eq!(
         report(&character(
-            "type = \"magician\"\npower = [{ id = \"astral-perception\" }]",
+            "type = \"magic-type/magician\"\npower = [{ id = \"adept-power/astral-perception\" }]",
             1
         )),
         [
-            "adept powers: not available to magician",
+            "adept powers: not available to `magic-type/magician`",
             "Power Points: 1 spent, 0 available",
         ]
     );
@@ -732,21 +827,26 @@ fn adept_spell() {
         lines.retain(|l| l.contains("spell"));
         (c.karma(&rules).spells, lines)
     };
-    let power = r#"{ id = "adept-spell" }"#;
-    let one = r#"spell = [{ id = "manabolt" }]"#;
-    let two = r#"spell = [{ id = "manabolt" }, { id = "manaball" }]"#;
-    assert_eq!(spells("adept", power, one), (0, vec![]));
-    let none = spells("adept", power, "").1;
+    let power = r#"{ id = "adept-power/adept-spell" }"#;
+    let one = r#"spell = [{ id = "spell/manabolt" }]"#;
+    let two = r#"spell = [{ id = "spell/manabolt" }, { id = "spell/manaball" }]"#;
+    assert_eq!(spells("magic-type/adept", power, one), (0, vec![]));
+    let none = spells("magic-type/adept", power, "").1;
     assert_eq!(none, ["0 of 1 free spells chosen"]);
-    let many = spells("adept", power, two).1;
+    let many = spells("magic-type/adept", power, two).1;
     assert_eq!(many, ["spells, rituals and preparations: 2, at most 1"]);
-    let without = spells("adept", "", one).1;
-    assert!(without.contains(&"spells: skill `spellcasting` not available to adept".to_owned()));
+    let without = spells("magic-type/adept", "", one).1;
+    assert!(without.contains(
+        &"spells: skill `skill/spellcasting` not available to `magic-type/adept`".to_owned()
+    ));
     // A mystic adept learns more for Karma, and the free one is a spell.
     let rate = u32::from(rules.point_buy.spell);
-    assert_eq!(spells("mystic-adept", power, two).0, rate);
-    let preparation = r#"preparation = [{ id = "manabolt" }]"#;
-    assert_eq!(spells("mystic-adept", power, preparation).0, rate);
+    assert_eq!(spells("magic-type/mystic-adept", power, two).0, rate);
+    let preparation = r#"preparation = [{ id = "spell/manabolt" }]"#;
+    assert_eq!(
+        spells("magic-type/mystic-adept", power, preparation).0,
+        rate
+    );
 }
 
 #[test]
@@ -756,15 +856,21 @@ fn power_level_max() {
     let max = |power: &str, magic: u8| {
         let text = magical(
             BRICK,
-            &format!("type = \"adept\"\npower = [{power}]"),
+            &format!("type = \"magic-type/adept\"\npower = [{power}]"),
             &format!("magic = {magic}\n"),
         );
         let c = Character::from_toml(&text).unwrap();
         c.power_level_max(&rules, &c.magic.as_ref().unwrap().powers[0])
     };
-    assert_eq!(max(r#"{ id = "danger-sense", level = 1 }"#, 4), 4);
-    assert_eq!(max(r#"{ id = "improved-reflexes", level = 1 }"#, 6), 3);
-    let pistols = r#"{ id = "improved-ability", skill = "pistols", level = 1 }"#;
+    assert_eq!(
+        max(r#"{ id = "adept-power/danger-sense", level = 1 }"#, 4),
+        4
+    );
+    assert_eq!(
+        max(r#"{ id = "adept-power/improved-reflexes", level = 1 }"#, 6),
+        3
+    );
+    let pistols = r#"{ id = "adept-power/improved-ability", skill = "skill/pistols", level = 1 }"#;
     assert_eq!(max(pistols, 6), 3);
     assert_eq!(max(pistols, 2), 2);
 }
@@ -773,9 +879,9 @@ fn power_level_max() {
 fn power_cap_and_requires() {
     let rules = rules();
     let adept = |powers: &str| {
-        let magic = format!("type = \"adept\"\npower = [{powers}]");
+        let magic = format!("type = \"magic-type/adept\"\npower = [{powers}]");
         let text = magical(BRICK, &magic, "magic = 4\n");
-        Character::from_toml(&format!("{text}\n[rules]\nbooks = [\"sg\"]\n")).unwrap()
+        Character::from_toml(&format!("{text}\n[rules]\nbooks = [\"book/sg\"]\n")).unwrap()
     };
     let errors = |c: &Character| {
         let r = c.creation_report(&rules);
@@ -783,29 +889,31 @@ fn power_cap_and_requires() {
         e.retain(|e| e.contains("power `"));
         e
     };
-    let flexible = adept(r#"{ id = "flexibility", level = 1 }"#);
+    let flexible = adept(r#"{ id = "adept-power/flexibility", level = 1 }"#);
     assert_eq!(
         flexible.power_level_max(&rules, &flexible.magic.as_ref().unwrap().powers[0]),
         3
     );
     assert_eq!(
-        errors(&adept(r#"{ id = "flexibility", level = 4 }"#)),
-        ["power `flexibility`: needs a level from 1 to 3"]
+        errors(&adept(r#"{ id = "adept-power/flexibility", level = 4 }"#)),
+        ["power `adept-power/flexibility`: needs a level from 1 to 3"]
     );
     // Stacked picks (free mentor + bought, ruling Q8) are capped together; creation
     // alone sums them, so `check`'s "listed twice" for two bought ones stays out.
-    let stacked = adept(r#"{ id = "flexibility", level = 1 }, { id = "flexibility", level = 3 }"#);
+    let stacked = adept(
+        r#"{ id = "adept-power/flexibility", level = 1 }, { id = "adept-power/flexibility", level = 3 }"#,
+    );
     let creation = stacked.creation_report(&rules).errors;
     assert!(
-        creation.contains(&"power `flexibility`: level 4, at most 3".to_owned()),
+        creation.contains(&"power `adept-power/flexibility`: level 4, at most 3".to_owned()),
         "{creation:?}"
     );
-    let rage = r#"{ id = "berserkers-rage" }"#;
+    let rage = r#"{ id = "adept-power/berserkers-rage" }"#;
     assert_eq!(
         errors(&adept(rage)),
-        ["power `berserkers-rage`: requirements not met"]
+        ["power `adept-power/berserkers-rage`: requirements not met"]
     );
-    let with_berserk = adept(&format!(r#"{rage}, {{ id = "berserk" }}"#));
+    let with_berserk = adept(&format!(r#"{rage}, {{ id = "adept-power/berserk" }}"#));
     assert_eq!(errors(&with_berserk), Vec::<String>::new());
 }
 
@@ -820,7 +928,13 @@ fn creation_spells() {
     };
     let spells = |n: usize| {
         let ids = [
-            "fireball", "heal", "manabolt", "punch", "clout", "blast", "stunbolt",
+            "spell/fireball",
+            "spell/heal",
+            "spell/manabolt",
+            "spell/punch",
+            "spell/clout",
+            "spell/blast",
+            "spell/stunbolt",
         ];
         let list: Vec<_> = ids
             .iter()
@@ -842,7 +956,7 @@ fn creation_spells() {
     };
     let magician = |rest: &str| {
         character(&format!(
-            "type = \"magician\"\nfree-skills = [\"pistols\"]\n{rest}"
+            "type = \"magic-type/magician\"\nfree-skills = [\"skill/pistols\"]\n{rest}"
         ))
     };
     let seven = magician(&spells(7));
@@ -851,16 +965,16 @@ fn creation_spells() {
     assert_eq!(report(&magician(&spells(5))), ["5 of 7 free spells chosen"]);
     // Adept rituals (SG-DE p.142) are not for magicians.
     let attune = magician(&format!(
-        "{}\nritual = [{{ id = \"attune-item\" }}]",
+        "{}\nritual = [{{ id = \"ritual/attune-item\" }}]",
         spells(6)
     ));
     assert_eq!(
         report(&attune),
-        ["ritual `attune-item`: requirements not met"]
+        ["ritual `ritual/attune-item`: requirements not met"]
     );
     // Two beyond the free seven, 5 Karma each; nine is over the cap.
     let nine = magician(&format!(
-        "{}\npreparation = [{{ id = \"heal\" }}]\nritual = [{{ id = \"ward\" }}]",
+        "{}\npreparation = [{{ id = \"spell/heal\" }}]\nritual = [{{ id = \"ritual/ward\" }}]",
         spells(7)
     ));
     assert_eq!(nine.karma(&rules).spells, 10);
@@ -871,35 +985,38 @@ fn creation_spells() {
 
     let aspected = |aspect: &str, rest: &str| {
         character(&format!(
-            "type = \"aspected-magician\"\naspect = \"{aspect}\"\n{rest}"
+            "type = \"magic-type/aspected-magician\"\naspect = \"{aspect}\"\n{rest}"
         ))
     };
     assert!(
         report(&aspected(
-            "sorcery",
-            "spell = [{ id = \"heal\" }]\nritual = [{ id = \"ward\" }]"
+            "skill-group/sorcery",
+            "spell = [{ id = \"spell/heal\" }]\nritual = [{ id = \"ritual/ward\" }]"
         ))
         .is_empty()
     );
     assert_eq!(
-        report(&aspected("sorcery", "preparation = [{ id = \"heal\" }]")),
-        ["preparations: skill `alchemy` not available to aspected-magician"]
+        report(&aspected(
+            "skill-group/sorcery",
+            "preparation = [{ id = \"spell/heal\" }]"
+        )),
+        ["preparations: skill `skill/alchemy` not available to `magic-type/aspected-magician`"]
     );
     assert_eq!(
         report(&aspected(
-            "enchanting",
-            "spell = [{ id = \"heal\" }]\nritual = [{ id = \"ward\" }]"
+            "skill-group/enchanting",
+            "spell = [{ id = \"spell/heal\" }]\nritual = [{ id = \"ritual/ward\" }]"
         )),
         [
-            "spells: skill `spellcasting` not available to aspected-magician",
-            "rituals: skill `ritual-spellcasting` not available to aspected-magician",
+            "spells: skill `skill/spellcasting` not available to `magic-type/aspected-magician`",
+            "rituals: skill `skill/ritual-spellcasting` not available to `magic-type/aspected-magician`",
         ]
     );
 
     // Point-buy: no free spells.
     let text = magical(
         BRICK,
-        "type = \"magician\"\nspell = [{ id = \"heal\" }]",
+        "type = \"magic-type/magician\"\nspell = [{ id = \"spell/heal\" }]",
         "magic = 1\n",
     );
     let point_buy = Character::from_toml(&text).unwrap();
@@ -919,14 +1036,14 @@ fn creation_complex_forms() {
     };
     let forms = |n: usize| {
         let ids = [
-            "cleaner",
-            "editor",
-            "static-veil",
-            "pulse-storm",
-            "puppeteer",
-            "resonance-channel",
-            "resonance-spike",
-            "resonance-veil",
+            "complex-form/cleaner",
+            "complex-form/editor",
+            "complex-form/static-veil",
+            "complex-form/pulse-storm",
+            "complex-form/puppeteer",
+            "complex-form/resonance-channel",
+            "complex-form/resonance-spike",
+            "complex-form/resonance-veil",
         ];
         let list: Vec<_> = ids
             .iter()
@@ -937,7 +1054,7 @@ fn creation_complex_forms() {
     };
     // Technomancer at B: Resonance 4, 4 free forms, at most 8 (Resonance x 2).
     let techno = |rest: &str| {
-        let magic = format!("type = \"technomancer\"\n{rest}");
+        let magic = format!("type = \"magic-type/technomancer\"\n{rest}");
         let text = magical(PRIORITY, &magic, "resonance = 4\n").replacen(
             "magic = \"E\"",
             "magic = \"B\"",
@@ -955,20 +1072,20 @@ fn creation_complex_forms() {
     // Five beyond the free four, 4 Karma each (Core p.98 / GRW p.98).
     let nine = techno(&forms(8).replace(
         "]",
-        ", { id = \"infusion-of-matrix-attribute\", matrix-attribute = \"attack\" }]",
+        ", { id = \"complex-form/infusion-of-matrix-attribute\", matrix-attribute = \"attack\" }]",
     ));
     assert_eq!(nine.karma(&rules).complex_forms, 20);
     assert_eq!(report(&nine), ["complex forms: 9, at most 8"]);
 
     let magician = magical(
         PRIORITY,
-        "type = \"magician\"\ncomplex-form = [{ id = \"editor\" }]",
+        "type = \"magic-type/magician\"\ncomplex-form = [{ id = \"complex-form/editor\" }]",
         "magic = 2\n",
     );
     assert_eq!(
         report(&Character::from_toml(&magician).unwrap()),
         [
-            "complex forms: not available to magician",
+            "complex forms: not available to `magic-type/magician`",
             "complex forms: 1, at most 0",
         ]
     );
@@ -976,7 +1093,7 @@ fn creation_complex_forms() {
     // Point-buy: no free forms.
     let text = magical(
         BRICK,
-        &format!("type = \"technomancer\"\n{}", forms(1)),
+        &format!("type = \"magic-type/technomancer\"\n{}", forms(1)),
         "resonance = 1\n",
     );
     let point_buy = Character::from_toml(&text).unwrap();
@@ -1003,55 +1120,61 @@ fn creation_free_skills() {
             .filter(|l| l.contains("free skill"))
             .collect::<Vec<_>>()
     };
-    let adept = |skills: &str| format!("type = \"adept\"\nfree-skills = {skills}");
+    let adept = |skills: &str| format!("type = \"magic-type/adept\"\nfree-skills = {skills}");
     let six = "magic = 6\n";
     assert_eq!(
-        free(character(&adept("[\"pistols\"]"), six, &[])),
+        free(character(&adept("[\"skill/pistols\"]"), six, &[])),
         Vec::<String>::new()
     );
     assert_eq!(
         free(character(&adept("[]"), six, &[])),
-        ["magic type `adept`: 0 of 1 free skills chosen"]
+        ["magic type `magic-type/adept`: 0 of 1 free skills chosen"]
     );
     assert_eq!(
-        free(character(&adept("[\"pistols\", \"perception\"]"), six, &[])),
-        ["magic type `adept`: 2 free skills, at most 1"]
+        free(character(
+            &adept("[\"skill/pistols\", \"skill/perception\"]"),
+            six,
+            &[]
+        )),
+        ["magic type `magic-type/adept`: 2 free skills, at most 1"]
     );
     // Ranks 5-6 above the free 4 with Karma: 2 x (5 + 6).
     let karma = character(
-        &adept("[\"pistols\"]"),
+        &adept("[\"skill/pistols\"]"),
         six,
         &[("rating = 6\npoints = 6", "rating = 6")],
     )
     .karma(&rules);
     assert_eq!(karma.active_skills, 22);
 
-    let magician = "type = \"magician\"\nfree-skills = [\"pistols\"]";
+    let magician = "type = \"magic-type/magician\"\nfree-skills = [\"skill/pistols\"]";
     assert_eq!(
         free(character(magician, "magic = 4\n", &[])),
         [
-            "free skill `pistols`: not allowed for magic type `magician`",
-            "magic type `magician`: 1 of 2 free skills chosen",
+            "free skill `skill/pistols`: not allowed for magic type `magic-type/magician`",
+            "magic type `magic-type/magician`: 1 of 2 free skills chosen",
         ]
     );
-    let techno = "type = \"technomancer\"\nfree-skills = [\"hacking\", \"pistols\"]";
-    let hacking = "[[skill]]\nid = \"hacking\"\nrating = 4\n\n[[skill]]\nid = \"pistols\"";
+    let techno =
+        "type = \"magic-type/technomancer\"\nfree-skills = [\"skill/hacking\", \"skill/pistols\"]";
+    let hacking =
+        "[[skill]]\nid = \"skill/hacking\"\nrating = 4\n\n[[skill]]\nid = \"skill/pistols\"";
     assert_eq!(
         free(character(
             techno,
             "resonance = 4\n",
-            &[("[[skill]]\nid = \"pistols\"", hacking)]
+            &[("[[skill]]\nid = \"skill/pistols\"", hacking)]
         )),
         [
-            "free skill `pistols`: not allowed for magic type `technomancer`",
-            "magic type `technomancer`: 2 of 3 free skills chosen",
+            "free skill `skill/pistols`: not allowed for magic type `magic-type/technomancer`",
+            "magic type `magic-type/technomancer`: 2 of 3 free skills chosen",
         ]
     );
 
     // Aspected at B: the aspect group at 4; group points count above it.
-    let aspected = "type = \"aspected-magician\"\naspect = \"sorcery\"";
+    let aspected = "type = \"magic-type/aspected-magician\"\naspect = \"skill-group/sorcery\"";
     let c = character(aspected, "magic = 5\n", &[]);
-    assert_eq!(c.skill_rating(&rules, "spellcasting", None), 4);
+    assert_eq!(c.skill_rating(&rules, "skill/spellcasting", None), 4);
     let group_points = |c: Character| {
         let pools = c.pools(&rules);
         pools
@@ -1061,24 +1184,30 @@ fn creation_free_skills() {
             .used
     };
     assert_eq!(group_points(c), 5);
-    let sorcery = ("stealth = 3", "stealth = 3\nsorcery = 5");
+    let sorcery = (
+        "\"skill-group/stealth\" = 3",
+        "\"skill-group/stealth\" = 3\n\"skill-group/sorcery\" = 5",
+    );
     assert_eq!(
         group_points(character(aspected, "magic = 5\n", &[sorcery])),
         6
     );
-    let below = ("stealth = 3", "stealth = 3\nsorcery = 2");
+    let below = (
+        "\"skill-group/stealth\" = 3",
+        "\"skill-group/stealth\" = 3\n\"skill-group/sorcery\" = 2",
+    );
     assert_eq!(
         character(aspected, "magic = 5\n", &[below]).check(&rules),
-        ["skill group `sorcery`: below its free rating 4"]
+        ["skill group `skill-group/sorcery`: below its free rating 4"]
     );
     let raised = (
-        "[[skill]]\nid = \"pistols\"",
-        "[[skill]]\nid = \"spellcasting\"\nrating = 5\npoints = 1\n\n[[skill]]\nid = \"pistols\"",
+        "[[skill]]\nid = \"skill/pistols\"",
+        "[[skill]]\nid = \"skill/spellcasting\"\nrating = 5\npoints = 1\n\n[[skill]]\nid = \"skill/pistols\"",
     );
     let report = character(aspected, "magic = 5\n", &[raised]).creation_report(&rules);
     assert!(
         report.errors.contains(
-            &"skill `spellcasting`: points can't raise the bought group `sorcery`".to_owned()
+            &"skill `skill/spellcasting`: points can't raise the bought group `skill-group/sorcery`".to_owned()
         ),
         "{report:#?}"
     );
@@ -1096,27 +1225,32 @@ fn free_skill_allowed_filters() {
             .map(|id| c.free_skill_allowed(&rules, id))
             .collect::<Vec<_>>()
     };
-    let ids = ["pistols", "spellcasting", "summoning", "nonexistent"];
+    let ids = [
+        "skill/pistols",
+        "skill/spellcasting",
+        "skill/summoning",
+        "nonexistent",
+    ];
     // Any active skill, but adepts can't take Spellcasting.
     assert_eq!(
-        allowed("type = \"adept\"", "magic = 6\n", "", &ids),
+        allowed("type = \"magic-type/adept\"", "magic = 6\n", "", &ids),
         [true, false, false, false]
     );
     // Full: one of one chosen.
-    let adept = "type = \"adept\"\nfree-skills = [\"pistols\"]";
+    let adept = "type = \"magic-type/adept\"\nfree-skills = [\"skill/pistols\"]";
     assert_eq!(
         allowed(adept, "magic = 6\n", "", &ids),
         [false, false, false, false]
     );
     // Magical only, and not chosen twice.
-    let magician = "type = \"magician\"\nfree-skills = [\"spellcasting\"]";
-    let spellcasting = "\n[[skill]]\nid = \"spellcasting\"\nrating = 4\n\n";
+    let magician = "type = \"magic-type/magician\"\nfree-skills = [\"skill/spellcasting\"]";
+    let spellcasting = "\n[[skill]]\nid = \"skill/spellcasting\"\nrating = 4\n\n";
     assert_eq!(
         allowed(magician, "magic = 4\n", spellcasting, &ids),
         [false, false, true, false]
     );
     // Aspected magicians get a group, not skills.
-    let aspected = "type = \"aspected-magician\"\naspect = \"sorcery\"";
+    let aspected = "type = \"magic-type/aspected-magician\"\naspect = \"skill-group/sorcery\"";
     assert_eq!(
         allowed(aspected, "magic = 5\n", "", &ids),
         [false, false, false, false]
@@ -1129,7 +1263,7 @@ fn creation_technomancer_point_buy() {
     let techno = |resonance: &str| {
         let text = magical(
             BRICK,
-            "type = \"technomancer\"",
+            "type = \"magic-type/technomancer\"",
             &format!("resonance = {resonance}\n"),
         );
         let mut c = Character::from_toml(&text).unwrap();
@@ -1169,7 +1303,7 @@ fn creation_sum_to_ten() {
             .replacen("method = \"priority\"", "method = \"sum-to-ten\"", 1)
             .replacen(
                 "[attributes]",
-                "[rules]\nbooks = [\"rf\"]\n\n[attributes]",
+                "[rules]\nbooks = [\"book/rf\"]\n\n[attributes]",
                 1,
             )
             .replacen(from, to, 1);
@@ -1197,8 +1331,8 @@ fn creation_priority_pools() {
     let rules = rules();
     let report = |edits: &[(&str, &str)]| priority_report(&rules, edits);
     let errors = |edits: &[(&str, &str)]| report(edits).errors;
-    let unarmed = "id = \"unarmed-combat\"\nrating = 5\npoints = 5";
-    let unarmed_4 = "id = \"unarmed-combat\"\nrating = 4\npoints = 4";
+    let unarmed = "id = \"skill/unarmed-combat\"\nrating = 5\npoints = 5";
+    let unarmed_4 = "id = \"skill/unarmed-combat\"\nrating = 4\npoints = 4";
     let gangs = "rating = 4\npoints = 4";
 
     // Elf at metatype C: 3 special attribute points.
@@ -1231,7 +1365,7 @@ fn creation_priority_pools() {
         ["skill points: 35 spent, 36 available"]
     );
     assert_eq!(
-        errors(&[("stealth = 3", "stealth = 2")]),
+        errors(&[("\"skill-group/stealth\" = 3", "\"skill-group/stealth\" = 2")]),
         ["skill group points: 4 spent, 5 available"]
     );
 
@@ -1259,11 +1393,12 @@ fn creation_priority_pools() {
             (unarmed, unarmed_4),
             (
                 "[[knowledge]]",
-                &format!("[[skill]]\nid = \"gymnastics\"\n{pick}\n\n[[knowledge]]"),
+                &format!("[[skill]]\nid = \"skill/gymnastics\"\n{pick}\n\n[[knowledge]]"),
             ),
         ])
     };
-    let broken = ["skill `gymnastics`: points can't raise the bought group `athletics`"];
+    let broken =
+        ["skill `skill/gymnastics`: points can't raise the bought group `skill-group/athletics`"];
     assert_eq!(gymnastics("rating = 3\npoints = 1"), broken);
     assert_eq!(
         gymnastics("rating = 2\ncustom-specializations = [\"Parkour\"]\nspecialization-points = 1"),
@@ -1276,9 +1411,9 @@ fn creation_priority_karma() {
     let rules = rules();
     let report = |edits: &[(&str, &str)]| priority_report(&rules, edits);
     let street = "level = \"street\"\n";
-    let exceptional = "id = \"exceptional-attribute\"\nattribute = \"agility\"";
-    let contact = "[[quality]]\nid = \"allergy\"";
-    let second_contact = "[[contact]]\nname = \"Fence\"\nconnection = 4\nloyalty = 3\n\n[[quality]]\nid = \"allergy\"";
+    let exceptional = "id = \"quality/exceptional-attribute\"\nattribute = \"agility\"";
+    let contact = "[[quality]]\nid = \"quality/allergy\"";
+    let second_contact = "[[contact]]\nname = \"Fence\"\nconnection = 4\nloyalty = 3\n\n[[quality]]\nid = \"quality/allergy\"";
 
     // Street 13 Karma, spent 7 + 14 - 10 = 11 (contacts 6 within CHA 4 x 3): 2 carry over.
     assert_eq!(report(&[]), CreationReport::default());
@@ -1293,8 +1428,8 @@ fn creation_priority_karma() {
     // First Aid 5 -> 6 for 12 Karma.
     assert_eq!(
         report(&[(
-            "id = \"first-aid\"\nrating = 5",
-            "id = \"first-aid\"\nrating = 6"
+            "id = \"skill/first-aid\"\nrating = 5",
+            "id = \"skill/first-aid\"\nrating = 6"
         )])
         .errors,
         ["Karma: 23 spent, 13 available"]
@@ -1315,7 +1450,7 @@ fn creation_priority_karma() {
     // Street pool: 13 + 25 negative - positive <= 26.
     let allergy = ("severity = \"mild\"", "severity = \"extreme\"");
     assert_eq!(
-        report(&[allergy, (exceptional, "id = \"first-impression\"")]).errors,
+        report(&[allergy, (exceptional, "id = \"quality/first-impression\"")]).errors,
         ["Karma pool: 27, at most 26 (starting + negative - positive qualities)"]
     );
     assert_eq!(
@@ -1323,7 +1458,7 @@ fn creation_priority_karma() {
             allergy,
             (
                 exceptional,
-                "id = \"human-looking\"\n\n[[quality]]\nid = \"double-jointed\""
+                "id = \"quality/human-looking\"\n\n[[quality]]\nid = \"quality/double-jointed\""
             ),
         ])
         .errors,
@@ -1368,19 +1503,22 @@ fn tradition_by_magic_type() {
             .collect::<Vec<_>>()
     };
     for (kind, aspect) in [
-        ("magician", ""),
-        ("mystic-adept", ""),
-        ("aspected-magician", "aspect = \"sorcery\"\n"),
+        ("magic-type/magician", ""),
+        ("magic-type/mystic-adept", ""),
+        (
+            "magic-type/aspected-magician",
+            "aspect = \"skill-group/sorcery\"\n",
+        ),
     ] {
         let magic = format!("type = \"{kind}\"\n{aspect}");
-        assert_eq!(report(&magic), [format!("{kind}: needs a tradition")]);
-        assert!(report(&format!("{magic}tradition = \"shamanic\"")).is_empty());
+        assert_eq!(report(&magic), [format!("`{kind}`: needs a tradition")]);
+        assert!(report(&format!("{magic}tradition = \"tradition/shamanic\"")).is_empty());
     }
-    assert!(report("type = \"adept\"").is_empty());
-    assert!(report("type = \"adept\"\ntradition = \"hermetic\"").is_empty());
+    assert!(report("type = \"magic-type/adept\"").is_empty());
+    assert!(report("type = \"magic-type/adept\"\ntradition = \"tradition/hermetic\"").is_empty());
     assert_eq!(
-        report("type = \"technomancer\"\ntradition = \"hermetic\""),
-        ["tradition `hermetic`: not used by technomancer"]
+        report("type = \"magic-type/technomancer\"\ntradition = \"tradition/hermetic\""),
+        ["tradition `tradition/hermetic`: not used by `magic-type/technomancer`"]
     );
 }
 
@@ -1396,10 +1534,10 @@ fn rules_with_mastery(fields: &str) -> Rules {
 fn mastery_requirements() {
     let met = |requires: &str, rating: u8, character: &str| {
         let fields = format!(
-            "ratings = [5, 10, 15]\nrequires = {requires}\nmastery = {{ traditions = [\"sioux\"] }}"
+            "ratings = [5, 10, 15]\nrequires = {requires}\nmastery = {{ traditions = [\"tradition/sioux\"] }}"
         );
         let text = format!(
-            "name = \"A\"\nmetatype = \"human\"\ncreation.method = \"point-buy\"\n{character}"
+            "name = \"A\"\nmetatype = \"metatype/human\"\ncreation.method = \"point-buy\"\n{character}"
         );
         let rules = rules_with_mastery(&fields);
         let c = Character::from_toml(&text).unwrap();
@@ -1409,14 +1547,15 @@ fn mastery_requirements() {
         };
         c.meets_quality(&rules, rules.qualities.last().unwrap(), &pick)
     };
-    let arcana =
-        |rating: u8, rest: &str| format!("{rest}\n[[skill]]\nid = \"arcana\"\nrating = {rating}\n");
+    let arcana = |rating: u8, rest: &str| {
+        format!("{rest}\n[[skill]]\nid = \"skill/arcana\"\nrating = {rating}\n")
+    };
     let special = "specializations = [\"spell-design\"]";
-    let sioux = "magic = { type = \"magician\", tradition = \"sioux\" }";
-    let hermetic = "magic = { type = \"magician\", tradition = \"hermetic\" }";
+    let sioux = "magic = { type = \"magic-type/magician\", tradition = \"tradition/sioux\" }";
+    let hermetic = "magic = { type = \"magic-type/magician\", tradition = \"tradition/hermetic\" }";
 
     // One minimum per level, the last for the levels after it.
-    let rated = "{ skill-rating = { id = \"arcana\", min = [4, 6] } }";
+    let rated = "{ skill-rating = { id = \"skill/arcana\", min = [4, 6] } }";
     assert!(met(rated, 1, &arcana(4, "")));
     assert!(!met(rated, 1, &arcana(3, "")));
     assert!(!met(rated, 2, &arcana(5, "")));
@@ -1427,7 +1566,7 @@ fn mastery_requirements() {
     assert!(!met(rated, 2, &arcana(3, sioux)));
     assert!(!met(rated, 1, &arcana(3, hermetic)));
     // 2 ranks more stand in for the specialization.
-    let needs = format!("{{ skill-rating = {{ id = \"arcana\", min = [4], {special} }} }}");
+    let needs = format!("{{ skill-rating = {{ id = \"skill/arcana\", min = [4], {special} }} }}");
     assert!(!met(&needs, 1, &arcana(5, "")));
     assert!(met(&needs, 1, &arcana(6, "")));
     assert!(met(&needs, 1, &format!("{}{special}", arcana(4, ""))));
@@ -1437,7 +1576,7 @@ fn mastery_requirements() {
     let knows = |name: &str, rating: u8| {
         format!("[[knowledge]]\nname = \"{name}\"\nkind = \"academic\"\nrating = {rating}\n")
     };
-    let zoology = "{ knowledge-rating = { id = \"zoology\", min = [2] } }";
+    let zoology = "{ knowledge-rating = { id = \"knowledge-skill/zoology\", min = [2] } }";
     assert!(met(zoology, 1, &knows("Zoology", 2)));
     assert!(met(zoology, 1, &knows("zoologie", 2)));
     assert!(!met(zoology, 1, &knows("Zoology", 1)));
@@ -1448,12 +1587,15 @@ fn mastery_requirements() {
     let two = format!("{}{}", knows("Botany", 6), knows("Zoology", 4));
     assert!(met(academic, 1, &two));
 
-    let spells = "magic = { type = \"magician\", spell = [{ id = \"fireball\" }, { id = \"heal\" }, { id = \"punch\" }] }";
+    let spells = "magic = { type = \"magic-type/magician\", spell = [{ id = \"spell/fireball\" }, { id = \"spell/heal\" }, { id = \"spell/punch\" }] }";
     let combat = |n: u8| format!("{{ spells-of = {{ category = \"combat\", count = {n} }} }}");
     assert!(met(&combat(2), 1, spells));
     assert!(!met(&combat(3), 1, spells));
-    let among =
-        |n: u8| format!("{{ spells-among = {{ ids = [\"heal\", \"fireball\"], count = {n} }} }}");
+    let among = |n: u8| {
+        format!(
+            "{{ spells-among = {{ ids = [\"spell/heal\", \"spell/fireball\"], count = {n} }} }}"
+        )
+    };
     assert!(met(&among(2), 1, spells));
     assert!(!met(&among(3), 1, spells));
 
@@ -1468,7 +1610,7 @@ fn spells_swapped_for_mastery_karma() {
     // Magician at B: 7 free spells, at most 8.
     let character = |swapped: u8, quality: &str| {
         let magic = format!(
-            "type = \"magician\"\nswapped-spells = {swapped}\nspell = [{{ id = \"heal\" }}, {{ id = \"punch\" }}]"
+            "type = \"magic-type/magician\"\nswapped-spells = {swapped}\nspell = [{{ id = \"spell/heal\" }}, {{ id = \"spell/punch\" }}]"
         );
         let text =
             magical(PRIORITY, &magic, "magic = 4\n").replacen("magic = \"E\"", "magic = \"B\"", 1);
@@ -1507,8 +1649,9 @@ fn spells_swapped_for_mastery_karma() {
 fn mastery_qualities() {
     let rules = rules();
     let character = |rest: &str| {
-        let text =
-            format!("name = \"A\"\nmetatype = \"human\"\ncreation.method = \"point-buy\"\n{rest}");
+        let text = format!(
+            "name = \"A\"\nmetatype = \"metatype/human\"\ncreation.method = \"point-buy\"\n{rest}"
+        );
         Character::from_toml(&text).unwrap()
     };
     let unmet = |rest: &str| -> Vec<String> {
@@ -1519,61 +1662,72 @@ fn mastery_qualities() {
     let quality = |id: &str, rating: u8| format!("[[quality]]\nid = \"{id}\"\nrating = {rating}\n");
     let skill = |id: &str, rating: u8| format!("[[skill]]\nid = \"{id}\"\nrating = {rating}\n");
     let missing = |id: &str| [format!("quality `{id}`: requirements not met")];
-    let adept =
-        |power: &str| format!("magic = {{ type = \"adept\", power = [{{ id = \"{power}\" }}] }}\n");
+    let adept = |power: &str| {
+        format!("magic = {{ type = \"magic-type/adept\", power = [{{ id = \"{power}\" }}] }}\n")
+    };
 
     // Half price for aspected magicians; Binding is given up.
-    let breaker = "[[quality]]\nid = \"chain-breaker\"\n";
-    let magician = character(&format!("magic = {{ type = \"magician\" }}\n{breaker}"));
+    let breaker = "[[quality]]\nid = \"quality/chain-breaker\"\n";
+    let magician = character(&format!(
+        "magic = {{ type = \"magic-type/magician\" }}\n{breaker}"
+    ));
     assert_eq!(magician.karma(&rules).positive_qualities, 10);
-    assert!(!magician.skill_id_available(&rules, "binding"));
-    let aspected = "magic = { type = \"aspected-magician\", aspect = \"conjuring\" }\n";
+    assert!(!magician.skill_id_available(&rules, "skill/binding"));
+    let aspected =
+        "magic = { type = \"magic-type/aspected-magician\", aspect = \"skill-group/conjuring\" }\n";
     let aspected = character(&format!("{aspected}{breaker}"));
     assert_eq!(aspected.karma(&rules).positive_qualities, 5);
-    let sorcerer = "magic = { type = \"aspected-magician\", aspect = \"sorcery\" }\n";
+    let sorcerer =
+        "magic = { type = \"magic-type/aspected-magician\", aspect = \"skill-group/sorcery\" }\n";
     assert_eq!(
         unmet(&format!("{sorcerer}{breaker}")),
-        missing("chain-breaker")
+        missing("quality/chain-breaker")
     );
 
     // Adepts take one level of Death Dealer.
-    let strike = adept("critical-strike");
-    assert!(unmet(&format!("{strike}{}", quality("death-dealer", 1))).is_empty());
-    let two = format!("{strike}{}", quality("death-dealer", 2));
-    assert_eq!(unmet(&two), missing("death-dealer"));
+    let strike = adept("adept-power/critical-strike");
+    assert!(unmet(&format!("{strike}{}", quality("quality/death-dealer", 1))).is_empty());
+    let two = format!("{strike}{}", quality("quality/death-dealer", 2));
+    assert_eq!(unmet(&two), missing("quality/death-dealer"));
 
     // Killing Hands alone does for one level of Spirit Hunter.
-    let hands = adept("killing-hands");
-    assert!(unmet(&format!("{hands}{}", quality("spirit-hunter", 1))).is_empty());
+    let hands = adept("adept-power/killing-hands");
+    assert!(unmet(&format!("{hands}{}", quality("quality/spirit-hunter", 1))).is_empty());
     let hunter = |rating| {
-        let combat = skill("astral-combat", rating);
-        unmet(&format!("{hands}{}{combat}", quality("spirit-hunter", 2)))
+        let combat = skill("skill/astral-combat", rating);
+        unmet(&format!(
+            "{hands}{}{combat}",
+            quality("quality/spirit-hunter", 2)
+        ))
     };
-    assert_eq!(hunter(5), missing("spirit-hunter"));
+    assert_eq!(hunter(5), missing("quality/spirit-hunter"));
     assert!(hunter(6).is_empty());
 
     // A third level of Special Modifications takes Prototype Materials.
-    let modified = |rating| quality("special-modifications", rating);
+    let modified = |rating| quality("quality/special-modifications", rating);
     assert!(unmet(&modified(2)).is_empty());
-    assert_eq!(unmet(&modified(3)), missing("special-modifications"));
-    let prototype = "[[quality]]\nid = \"prototype-materials\"\n";
+    assert_eq!(
+        unmet(&modified(3)),
+        missing("quality/special-modifications")
+    );
+    let prototype = "[[quality]]\nid = \"quality/prototype-materials\"\n";
     assert!(unmet(&format!("{}{prototype}", modified(3))).is_empty());
-    for kind in ["adept", "technomancer"] {
+    for kind in ["magic-type/adept", "magic-type/technomancer"] {
         let magic = format!("magic = {{ type = \"{kind}\" }}\n");
         assert_eq!(
             unmet(&format!("{magic}{}", modified(1))),
-            missing("special-modifications")
+            missing("quality/special-modifications")
         );
     }
 
     // A Way's own mentor counts.
-    let follower = "[[quality]]\nid = \"chosen-follower\"\n";
-    let adept = "magic = { type = \"adept\" }\n";
+    let follower = "[[quality]]\nid = \"quality/chosen-follower\"\n";
+    let adept = "magic = { type = \"magic-type/adept\" }\n";
     assert_eq!(
         unmet(&format!("{adept}{follower}")),
-        missing("chosen-follower")
+        missing("quality/chosen-follower")
     );
-    let way = "[[quality]]\nid = \"beasts-way\"\nmentor = \"cat\"\n";
+    let way = "[[quality]]\nid = \"quality/beasts-way\"\nmentor = \"mentor/cat\"\n";
     assert!(unmet(&format!("{adept}{follower}{way}")).is_empty());
 
     // Five spells of one element, not of several.
@@ -1583,23 +1737,36 @@ fn mastery_qualities() {
             .map(|s| format!("{{ id = \"{s}\" }}"))
             .collect();
         let magic = format!(
-            "magic = {{ type = \"magician\", spell = [{}] }}",
+            "magic = {{ type = \"magic-type/magician\", spell = [{}] }}",
             spells.join(", ")
         );
         unmet(&format!(
-            "{magic}\n[[quality]]\nid = \"elemental-master\"\n"
+            "{magic}\n[[quality]]\nid = \"quality/elemental-master\"\n"
         ))
     };
-    let fire = ["fireball", "flamethrower", "ignite", "napalm", "firewater"];
+    let fire = [
+        "spell/fireball",
+        "spell/flamethrower",
+        "spell/ignite",
+        "spell/napalm",
+        "spell/firewater",
+    ];
     assert!(master(&fire).is_empty());
-    let mixed = ["fireball", "flamethrower", "ignite", "napalm", "ice-sheet"];
-    assert_eq!(master(&mixed), missing("elemental-master"));
+    let mixed = [
+        "spell/fireball",
+        "spell/flamethrower",
+        "spell/ignite",
+        "spell/napalm",
+        "spell/ice-sheet",
+    ];
+    assert_eq!(master(&mixed), missing("quality/elemental-master"));
 
     // VK p.50: only with Alchemical Armorer.
-    let spell = "magic = { type = \"magician\", spell = [{ id = \"alter-ballistics\" }] }";
+    let spell =
+        "magic = { type = \"magic-type/magician\", spell = [{ id = \"spell/alter-ballistics\" }] }";
     assert_eq!(
         unmet(spell),
-        ["spell `alter-ballistics`: requirements not met"]
+        ["spell `spell/alter-ballistics`: requirements not met"]
     );
 }
 
@@ -1610,16 +1777,16 @@ fn dedicated_spellslinger_discount() {
     let karma = |rituals: &str| {
         let text = format!(
             r#"name = "A"
-            metatype = "human"
+            metatype = "metatype/human"
             creation.method = "point-buy"
-            magic = {{ type = "magician", spell = [{{ id = "heal" }}, {{ id = "punch" }}], ritual = [{rituals}] }}
+            magic = {{ type = "magic-type/magician", spell = [{{ id = "spell/heal" }}, {{ id = "spell/punch" }}], ritual = [{rituals}] }}
             [[quality]]
-            id = "dedicated-spellslinger""#
+            id = "quality/dedicated-spellslinger""#
         );
         Character::from_toml(&text).unwrap().karma(&rules).spells
     };
     assert_eq!(karma(""), 8);
-    assert_eq!(karma("{ id = \"ward\" }"), 13);
+    assert_eq!(karma("{ id = \"ritual/ward\" }"), 13);
 }
 
 /// Brick with `magic`, `attributes` below Edge and `qualities` from Howling Shadows.
@@ -1630,12 +1797,12 @@ fn drake(magic: &str, attributes: &str, qualities: &str) -> Character {
         magical(BRICK, magic, attributes)
     };
     Character::from_toml(&format!(
-        "{text}\n{qualities}\n[rules]\nbooks = [\"hs\", \"rf\"]\n"
+        "{text}\n{qualities}\n[rules]\nbooks = [\"book/hs\", \"book/rf\"]\n"
     ))
     .unwrap()
 }
 
-const WESTERN: &str = "[[quality]]\nid = \"drake\"\ndrake-type = \"western\"\n";
+const WESTERN: &str = "[[quality]]\nid = \"quality/drake\"\ndrake-type = \"drake-type/western\"\n";
 
 #[test]
 fn drake_karma_and_magic() {
@@ -1647,7 +1814,7 @@ fn drake_karma_and_magic() {
     let brick = Character::from_toml(BRICK).unwrap();
     let spent = |c: &Character| c.karma_budget(&rules).0;
     assert_eq!(spent(&mundane) - spent(&brick), 75);
-    let lucky = "[[quality]]\nid = \"lucky\"\n";
+    let lucky = "[[quality]]\nid = \"quality/lucky\"\n";
     assert_eq!(
         drake("", "magic = 1\n", &format!("{WESTERN}{lucky}"))
             .creation_report(&rules)
@@ -1670,7 +1837,7 @@ fn drake_karma_and_magic() {
     let strong = drake("", "magic = 3\n", WESTERN);
     assert_eq!(strong.attribute_karma(&rules, Attribute::Magic), 25);
     let mage = drake(
-        "type = \"magician\"\ntradition = \"hermetic\"",
+        "type = \"magic-type/magician\"\ntradition = \"tradition/hermetic\"",
         "magic = 4\n",
         WESTERN,
     );
@@ -1688,24 +1855,27 @@ fn drake_karma_and_magic() {
 fn drake_picks() {
     let rules = rules();
     let check = |attributes: &str, qualities: &str| drake("", attributes, qualities).check(&rules);
-    let bare = "[[quality]]\nid = \"drake\"\n";
+    let bare = "[[quality]]\nid = \"quality/drake\"\n";
     let magic = "magic = 1\n";
     assert_eq!(check("", WESTERN), ["Magic: missing"]);
     assert_eq!(check(magic, ""), ["Magic: needs a magic type"]);
-    assert_eq!(check(magic, bare), ["quality `drake`: needs a drake type"]);
+    assert_eq!(
+        check(magic, bare),
+        ["quality `quality/drake`: needs a drake type"]
+    );
     assert_eq!(
         check(magic, &format!("{bare}drake-type = \"nope\"\nowed = 76\n")),
         [
-            "quality `drake`: unknown drake type `nope`",
-            "quality `drake`: owes 76 Karma, at most 75"
+            "quality `quality/drake`: unknown drake type `nope`",
+            "quality `quality/drake`: owes 76 Karma, at most 75"
         ]
     );
-    let lucky = "[[quality]]\nid = \"lucky\"\ndrake-type = \"sea\"\nowed = 1\n";
+    let lucky = "[[quality]]\nid = \"quality/lucky\"\ndrake-type = \"drake-type/sea\"\nowed = 1\n";
     assert_eq!(
         check("", lucky),
         [
-            "quality `lucky`: takes no drake type",
-            "quality `lucky`: owes 1 Karma, at most 0"
+            "quality `quality/lucky`: takes no drake type",
+            "quality `quality/lucky`: owes 1 Karma, at most 0"
         ]
     );
 }
@@ -1722,28 +1892,41 @@ fn drake_exclusions() {
     };
     let missing = |id: &str| format!("quality `{id}`: requirements not met");
     let other = |id: &str| format!("[[quality]]\nid = \"{id}\"\n");
-    let latent = other("latent-dracomorphosis");
-    let techno = "type = \"technomancer\"";
+    let latent = other("quality/latent-dracomorphosis");
+    let techno = "type = \"magic-type/technomancer\"";
     let resonance = "resonance = 1\n";
     let with_drake = |id: &str| unmet("", "magic = 1\n", &format!("{WESTERN}{}", other(id)));
 
-    assert_eq!(unmet(techno, resonance, WESTERN), [missing("drake")]);
     assert_eq!(
-        with_drake("latent-dracomorphosis"),
-        [missing("drake"), missing("latent-dracomorphosis")]
+        unmet(techno, resonance, WESTERN),
+        [missing("quality/drake")]
+    );
+    assert_eq!(
+        with_drake("quality/latent-dracomorphosis"),
+        [
+            missing("quality/drake"),
+            missing("quality/latent-dracomorphosis")
+        ]
     );
     // Wanted comes with the drake; Magic alone is neither mundane nor Awakened.
     for id in [
-        "wanted",
-        "magic-resistance",
-        "prototype-materials",
-        "astral-chameleon",
+        "quality/wanted",
+        "quality/magic-resistance",
+        "quality/prototype-materials",
+        "quality/astral-chameleon",
     ] {
         assert_eq!(with_drake(id).len(), 1, "{id}");
     }
 
     // A latent drake is still mundane, or a technomancer with a warning.
-    assert!(unmet("", "", &format!("{latent}{}", other("prototype-materials"))).is_empty());
+    assert!(
+        unmet(
+            "",
+            "",
+            &format!("{latent}{}", other("quality/prototype-materials"))
+        )
+        .is_empty()
+    );
     assert!(unmet(techno, resonance, &latent).is_empty());
     let warns = |magic: &str, attributes: &str| {
         let report = drake(magic, attributes, &latent).creation_report(&rules);
@@ -1756,7 +1939,7 @@ fn drake_exclusions() {
 #[test]
 fn dracoform_values() {
     let rules = rules();
-    let powers = "element = \"acid\"\ndrake-powers = { heavy-scales = 1, improved-natural-armor = 2, resistance-to-toxins-and-pathogens = 1, flight = 1 }\n";
+    let powers = "element = \"element/acid\"\ndrake-powers = { \"drake-power/heavy-scales\" = 1, \"drake-power/improved-natural-armor\" = 2, \"drake-power/resistance-to-toxins-and-pathogens\" = 1, \"drake-power/flight\" = 1 }\n";
     let human = drake("", "magic = 2\n", &format!("{WESTERN}{powers}"));
     assert_eq!(human.check(&rules), Vec::<String>::new());
     let form = human.dracoform(&rules).unwrap();
@@ -1791,13 +1974,13 @@ fn dracoform_values() {
     assert_eq!(
         form.drake_attacks(&rules),
         [
-            attack("elemental-attack", 4, -2),
-            attack("horns", str + 2, -1)
+            attack("drake-power/elemental-attack", 4, -2),
+            attack("drake-power/horns", str + 2, -1)
         ]
     );
-    assert!(human.skill_id_available(&rules, "flight"));
+    assert!(human.skill_id_available(&rules, "skill/flight"));
     assert_eq!(form.shift_turns(&rules), Some(4));
-    let master = powers.replace("flight", "dracoform-mastery");
+    let master = powers.replace("drake-power/flight", "drake-power/dracoform-mastery");
     let master = drake("", "magic = 2\n", &format!("{WESTERN}{master}"));
     assert_eq!(master.shift_turns(&rules), None);
     assert_eq!(
@@ -1806,7 +1989,7 @@ fn dracoform_values() {
     );
 
     // The bonus comes on top of the +4 an adept's powers may add.
-    let adept = "type = \"adept\"\npower = [{ id = \"improved-physical-attribute\", attribute = \"body\", level = 6 }]";
+    let adept = "type = \"magic-type/adept\"\npower = [{ id = \"adept-power/improved-physical-attribute\", attribute = \"body\", level = 6 }]";
     let adept = drake(adept, "magic = 6\n", WESTERN);
     let body = |c: &Character| rating(c, Attribute::Body);
     assert_eq!(body(&adept), adept.natural(&rules, Attribute::Body) + 4);
@@ -1815,9 +1998,13 @@ fn dracoform_values() {
         adept.natural(&rules, Attribute::Body) + 6
     );
 
-    let sea = drake("", "magic = 1\n", &WESTERN.replace("western", "sea"));
+    let sea = drake(
+        "",
+        "magic = 1\n",
+        &WESTERN.replace("drake-type/western", "drake-type/sea"),
+    );
     let wet = sea.dracoform(&rules).unwrap();
-    let swim = |c: &Character| skill_dice(c, &rules, "swimming").modifier();
+    let swim = |c: &Character| skill_dice(c, &rules, "skill/swimming").modifier();
     assert_eq!(swim(&wet) - swim(&sea), 4);
 
     let owing = drake("", "magic = 1\n", &format!("{WESTERN}owed = 1\n"));
@@ -1836,44 +2023,48 @@ fn drake_element_and_powers() {
     let with = |fields: &str| drake("", "magic = 1\n", &format!("{WESTERN}{fields}\n"));
     // Another element costs 15 Karma, exempt from the cap like the quality.
     let karma = |fields: &str| with(fields).karma(&rules).drake;
-    assert_eq!(karma("element = \"cold\"") - karma(""), 15);
-    assert_eq!(karma("element = \"fire\""), karma(""));
-    let cold = with("element = \"cold\"").creation_report(&rules);
+    assert_eq!(karma("element = \"element/cold\"") - karma(""), 15);
+    assert_eq!(karma("element = \"element/fire\""), karma(""));
+    let cold = with("element = \"element/cold\"").creation_report(&rules);
     assert_eq!(cold.errors, Vec::<String>::new());
 
     for (fields, problem) in [
         ("element = \"nope\"", "unknown element `nope`"),
         ("drake-powers = { nope = 1 }", "unknown drake power `nope`"),
         (
-            "drake-powers = { venom = 2 }",
-            "drake power `venom` 2 times, from 1 to 1",
+            "drake-powers = { \"drake-power/venom\" = 2 }",
+            "drake power `drake-power/venom` 2 times, from 1 to 1",
         ),
         (
-            "drake-powers = { improved-natural-armor = 2 }",
-            "drake power `improved-natural-armor` 2 times, from 1 to 1",
+            "drake-powers = { \"drake-power/improved-natural-armor\" = 2 }",
+            "drake power `drake-power/improved-natural-armor` 2 times, from 1 to 1",
         ),
         (
-            "drake-powers = { horns = 1 }",
-            "the drake type has `horns` already",
+            "drake-powers = { \"drake-power/horns\" = 1 }",
+            "the drake type has `drake-power/horns` already",
         ),
         (
-            "drake-powers = { magical-flight = 1 }",
-            "`magical-flight` is not for this drake type",
+            "drake-powers = { \"drake-power/magical-flight\" = 1 }",
+            "`drake-power/magical-flight` is not for this drake type",
         ),
         (
-            "drake-powers = { underwater-adaptation = 1 }",
-            "`underwater-adaptation` is not for this drake type",
+            "drake-powers = { \"drake-power/underwater-adaptation\" = 1 }",
+            "`drake-power/underwater-adaptation` is not for this drake type",
         ),
     ] {
         assert_eq!(
             with(fields).check(&rules),
-            [format!("quality `drake`: {problem}")]
+            [format!("quality `quality/drake`: {problem}")]
         );
     }
-    let lucky = drake("", "", "[[quality]]\nid = \"lucky\"\nelement = \"cold\"\n");
+    let lucky = drake(
+        "",
+        "",
+        "[[quality]]\nid = \"quality/lucky\"\nelement = \"element/cold\"\n",
+    );
     assert_eq!(
         lucky.check(&rules),
-        ["quality `lucky`: takes no element or drake powers"]
+        ["quality `quality/lucky`: takes no element or drake powers"]
     );
-    assert!(!with("").skill_id_available(&rules, "flight"));
+    assert!(!with("").skill_id_available(&rules, "skill/flight"));
 }

@@ -152,7 +152,11 @@ pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
         test("Judge Intentions", Test::JudgeIntentions),
         test("Memory", Test::Memory),
     ];
-    if character.qualities.iter().any(|q| q.id == "unsteady-hands") {
+    if character
+        .qualities
+        .iter()
+        .any(|q| q.id == "quality/unsteady-hands")
+    {
         tests.push(test("Unsteady Hands (4)", Test::UnsteadyHands));
     }
     if let Some(t) = character.mentor_test(rules) {

@@ -231,7 +231,7 @@ SPECIFIC = {"exotic-melee-weapon", "exotic-ranged-weapon", "pilot-exotic-vehicle
 
 # id -> (comment, requires). Rulings A8-A12 (user, 2026-12-19).
 def mt(*types):
-    return ", ".join(f'{{ magic-type = "{t}" }}' for t in types)
+    return ", ".join(f'{{ magic-type = "magic-type/{t}" }}' for t in types)
 GROUP_NOTE = ("# Magicians and mystic adepts; aspected magicians only their aspect's group, adepts none\n"
               "# (Core p.69 + p.89 / GRW p.70 + p.75).")
 ASTRAL_NOTE = ("# Awakened only (Core p.142); GRW p.142 adds adepts, DE wins (ruling A8). Aspected\n"
@@ -241,18 +241,18 @@ for group, skills in [("sorcery", ["counterspelling", "ritual-spellcasting", "sp
                       ("conjuring", ["banishing", "binding", "summoning"]),
                       ("enchanting", ["alchemy", "artificing", "disenchanting"])]:
     for id in skills:
-        REQUIRES[id] = (GROUP_NOTE, f'{{ any = [{mt("magician", "mystic-adept")}, {{ aspect = "{group}" }}] }}')
+        REQUIRES[id] = (GROUP_NOTE, f'{{ any = [{mt("magician", "mystic-adept")}, {{ aspect = "skill-group/{group}" }}] }}')
 REQUIRES["spellcasting"] = (GROUP_NOTE + "\n# Adepts with Adept Spell too (HT p.190 / HZ p.183).",
-                            f'{{ any = [{mt("magician", "mystic-adept")}, {{ aspect = "sorcery" }}, {{ adept-power = "adept-spell" }}] }}')
+                            f'{{ any = [{mt("magician", "mystic-adept")}, {{ aspect = "skill-group/sorcery" }}, {{ adept-power = "adept-power/adept-spell" }}] }}')
 REQUIRES["astral-combat"] = (ASTRAL_NOTE, f'{{ any = [{mt("magician", "mystic-adept", "adept", "aspected-magician")}] }}')
 REQUIRES["assensing"] = (ASTRAL_NOTE + "\n# Adepts and mystic adepts only with Astral Perception (Core p.69 / GRW p.70, rulings A11\n"
                          "# and Q7a).",
-                         f'{{ any = [{mt("magician", "aspected-magician")}, {{ adept-power = "astral-perception" }}] }}')
+                         f'{{ any = [{mt("magician", "aspected-magician")}, {{ adept-power = "adept-power/astral-perception" }}] }}')
 for id in ["compiling", "decompiling", "registering"]:
-    REQUIRES[id] = ("# Technomancers only (Core p.143 / GRW p.143).", '{ magic-type = "technomancer" }')
+    REQUIRES[id] = ("# Technomancers only (Core p.143 / GRW p.143).", '{ magic-type = "magic-type/technomancer" }')
 
 REQUIRES["flight"] = ("# Drakes that can fly (HS p.164-165 / CK p.160-161).",
-                      '{ any = [{ drake-power = "flight" }, { drake-power = "magical-flight" }] }')
+                      '{ any = [{ drake-power = "drake-power/flight" }, { drake-power = "drake-power/magical-flight" }] }')
 
 def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s.lower().replace("&", "")).strip("-")
@@ -264,9 +264,9 @@ for id, cat, attr, group, default, en, de, specs in S:
     lines = []
     if id in NOTES:
         lines.append(NOTES[id])
-    lines += ["[[skill]]", f"id = {q(id)}", f"category = {q(cat)}", f"attribute = {q(attr)}"]
+    lines += ["[[skill]]", f"id = {q('skill/' + id)}", f"category = {q(cat)}", f"attribute = {q(attr)}"]
     if group:
-        lines.append(f"group = {q(group)}")
+        lines.append(f"group = {q('skill-group/' + group)}")
     lines.append(f"defaultable = {'true' if default else 'false'}")
     if id in SPECIFIC:
         lines.append("specific = true")
@@ -287,7 +287,7 @@ def texts(lang, book):
     out = []
     for id, cat, attr, group, default, en, de, specs in S:
         name, page, *other = en if lang == "en" else de
-        block = [f"[{id}]", f"name = {q(name)}", f"source = {{ book = {q(other[0] if other else book)}, page = {page} }}"]
+        block = [f'["skill/{id}"]', f"name = {q(name)}", f"source = {{ book = {q('book/' + (other[0] if other else book))}, page = {page} }}"]
         pairs = []
         for spec in specs:
             e, d = spec.split("|")
@@ -295,16 +295,16 @@ def texts(lang, book):
             if n:
                 pairs.append(f"{'lta' if e.startswith('LTA') else slug(e)} = {q(n)}")
         if pairs:
-            block += ["", f"[{id}.specializations]"] + pairs
+            block += ["", f'["skill/{id}".specializations]'] + pairs
         out.append("\n".join(block))
     return "\n\n".join(out) + "\n"
 
 def groups(lang, book, page):
     col = 1 if lang == "en" else 2
-    return "\n\n".join(f"[{g[0]}]\nname = {q(g[col])}\nsource = {{ book = {q(book)}, page = {page} }}" for g in GROUPS) + "\n"
+    return "\n\n".join(f"[{q('skill-group/' + g[0])}]\nname = {q(g[col])}\nsource = {{ book = {q('book/' + book)}, page = {page} }}" for g in GROUPS) + "\n"
 
 write("data/skills.toml", "\n\n".join(rules) + "\n")
-write("data/skill-groups.toml", "\n\n".join(f"[[skill-group]]\nid = {q(g[0])}" for g in GROUPS) + "\n")
+write("data/skill-groups.toml", "\n\n".join(f"[[skill-group]]\nid = {q('skill-group/' + g[0])}" for g in GROUPS) + "\n")
 write("data/lang/en/skills.toml", texts("en", "sr5"))
 write("data/lang/de/skills.toml", texts("de", "sr5-de"))
 write("data/lang/en/skill-groups.toml", groups("en", "sr5", 153))

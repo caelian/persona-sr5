@@ -1,715 +1,715 @@
-[abandoning-a-plan]
+["condition/abandoning-a-plan"]
 name = "Ein geplantes Vorgehen aufgeben und einem neuen Plan folgen"
-source = { book = "sr5-de", page = 320 }
+source = { book = "book/sr5-de", page = 320 }
 
-[acting-without-a-plan]
+["condition/acting-without-a-plan"]
 name = "Bei irgendetwas ganz ohne Plan vorgehen"
-source = { book = "sr5-de", page = 320 }
+source = { book = "book/sr5-de", page = 320 }
 
-[against-the-holy-text]
+["condition/against-the-holy-text"]
 name = "Eine Handlung, die den Lehren der Schrift zuwiderläuft"
-source = { book = "vk", page = 96 }
+source = { book = "book/vk", page = 96 }
 
-[allergen-attack]
+["condition/allergen-attack"]
 name = "Widerstandsproben gegen einen Angriff mit dem Allergen"
-source = { book = "sr5-de", page = 88 }
+source = { book = "book/sr5-de", page = 88 }
 
-[allergen-exposure]
+["condition/allergen-exposure"]
 name = "Solange dem Allergen ausgesetzt"
-source = { book = "sr5-de", page = 89 }
+source = { book = "book/sr5-de", page = 89 }
 
-[analysing-clues]
+["condition/analysing-clues"]
 name = "Proben mit Logik zu Mustern, Hinweisen oder Rätseln"
-source = { book = "sr5-de", page = 83 }
+source = { book = "book/sr5-de", page = 83 }
 
-[anchored-ritual]
+["condition/anchored-ritual"]
 name = "Verankerte Rituale"
-source = { book = "sr5-de", page = 320 }
+source = { book = "book/sr5-de", page = 320 }
 
-[attacking-after-a-block]
+["condition/attacking-after-a-block"]
 name = "Nächster Nahkampfangriff nach erfolgreichem Blocken, ohne andere Handlung dazwischen (Unterbrechungshandlung, Initiativeergebnis -5; außerdem + Nettoerfolge beim Blocken)"
-source = { book = "sg-de", page = 199 }
+source = { book = "book/sg-de", page = 199 }
 
-[attacking-after-a-parry]
+["condition/attacking-after-a-parry"]
 name = "Nächster Nahkampfangriff nach erfolgreichem Parieren, ohne andere Handlung dazwischen (Unterbrechungshandlung, Initiativeergebnis -5; außerdem + Nettoerfolge beim Parieren)"
-source = { book = "sg-de", page = 204 }
+source = { book = "book/sg-de", page = 204 }
 
-[attacking-the-surprised]
+["condition/attacking-the-surprised"]
 name = "Einen überraschten Gegner angreifen"
-source = { book = "hz", page = 131 }
+source = { book = "book/hz", page = 131 }
 
-[balancing-climbing-jumping]
+["condition/balancing-climbing-jumping"]
 name = "Balancieren, Klettern oder Springen"
-source = { book = "sota-adl", page = 121 }
+source = { book = "book/sota-adl", page = 121 }
 
-[broken-promise]
+["condition/broken-promise"]
 name = "Alle Handlungen, bis ein gebrochenes Versprechen wiedergutgemacht ist"
-source = { book = "sr5-de", page = 321 }
+source = { book = "book/sr5-de", page = 321 }
 
-[casting-clairvoyance]
+["condition/casting-clairvoyance"]
 name = "Wirken des Zaubers Hellsicht (zusätzlich zum Bonus für Wahrnehmungszauber)"
-source = { book = "vk", page = 93 }
+source = { book = "book/vk", page = 93 }
 
-[casting-combat-spells]
+["condition/casting-combat-spells"]
 name = "Wirken von Kampfzaubern"
-source = { book = "vk", page = 97 }
+source = { book = "book/vk", page = 97 }
 
-[casting-deaths-spells]
+["condition/casting-deaths-spells"]
 name = "Wirken von Ein [Metatyp] Weniger, Erschlagen, Niedermetzeln, Manaball, Manablitz oder Todeshand"
-source = { book = "vk", page = 98 }
+source = { book = "book/vk", page = 98 }
 
-[casting-detection-spells]
+["condition/casting-detection-spells"]
 name = "Wirken von Wahrnehmungszaubern"
-source = { book = "vk", page = 93 }
+source = { book = "book/vk", page = 93 }
 
-[casting-health-spells]
+["condition/casting-health-spells"]
 name = "Wirken von Heilzaubern"
-source = { book = "vk", page = 97 }
+source = { book = "book/vk", page = 97 }
 
-[casting-light-or-fire-spells]
+["condition/casting-light-or-fire-spells"]
 name = "Wirken von licht- oder feuerbasierten Zaubern"
-source = { book = "vk", page = 97 }
+source = { book = "book/vk", page = 97 }
 
-[casting-on-self]
+["condition/casting-on-self"]
 name = "Spruchzauberei- und Ritualzauberei-Proben, die einen selbst zum Ziel haben"
-source = { book = "vk", page = 74 }
+source = { book = "book/vk", page = 74 }
 
-[casting-the-focused-element]
+["condition/casting-the-focused-element"]
 name = "Zauber wirken, die auf dem konzentrierten Element basieren"
-source = { book = "hz", page = 184 }
+source = { book = "book/hz", page = 184 }
 
-[chasing-on-home-ground]
+["condition/chasing-on-home-ground"]
 name = "Proben zum Aufholen oder Abhängen auf dem Vertrauten Terrain"
-source = { book = "sr5-de", page = 87 }
+source = { book = "book/sr5-de", page = 87 }
 
-[chosen-mentor-advantage]
+["condition/chosen-mentor-advantage"]
 name = "Falls statt des anderen Vorteils des Schutzgeists gewählt"
-source = { book = "ck", page = 41 }
+source = { book = "book/ck", page = 41 }
 
-[climbing]
+["condition/climbing"]
 name = "Kletterproben (Fester Halt außerdem: 5 Minuten pro Stufe an einer Oberfläche haften, nicht mit Panzerung ab 13)"
-source = { book = "sg-de", page = 198 }
+source = { book = "book/sg-de", page = 198 }
 
-[climbing-with-gear]
+["condition/climbing-with-gear"]
 name = "Klettern mit Ausrüstung"
-source = { book = "sr5-de", page = 134 }
+source = { book = "book/sr5-de", page = 134 }
 
-[cooped-up]
+["condition/cooped-up"]
 name = "Proben mit Aktionsfertigkeiten nach einem Tag ohne vier Stunden Bewegung im Freien (kumulativ pro Tag)"
-source = { book = "ck", page = 45 }
+source = { book = "book/ck", page = 45 }
 
-[current-tide]
+["condition/current-tide"]
 name = "Wasser- oder Erdgeister, je nach Stand der Gezeiten (wechselt alle sechs Stunden)"
-source = { book = "sota-adl", page = 121 }
+source = { book = "book/sota-adl", page = 121 }
 
-[deceiving-others]
+["condition/deceiving-others"]
 name = "Andere absichtlich täuschen"
-source = { book = "vk", page = 97 }
+source = { book = "book/vk", page = 97 }
 
-[direct-confrontation]
+["condition/direct-confrontation"]
 name = "Sich einer direkten Konfrontation stellen, auch einem Streit; sonst keine solchen Handlungen"
-source = { book = "vk", page = 96 }
+source = { book = "book/vk", page = 96 }
 
-[dishonourable-act]
+["condition/dishonourable-act"]
 name = "Alle Handlungen, bis für ehrloses oder unhöfliches Verhalten gebüßt ist"
-source = { book = "sr5-de", page = 323 }
+source = { book = "book/sr5-de", page = 323 }
 
-[disturbed-life-cycle]
+["condition/disturbed-life-cycle"]
 name = "Alle Proben, solange Schlafentzug oder Krankheit den Lebenszyklus stört"
-source = { book = "sota-adl", page = 121 }
+source = { book = "book/sota-adl", page = 121 }
 
-[divisible-reward]
+["condition/divisible-reward"]
 name = "Eine aufteilbare Belohnung erhalten; sonst auf verschiedene Konten oder Räumlichkeiten verteilen"
-source = { book = "sota-adl", page = 120 }
+source = { book = "book/sota-adl", page = 120 }
 
-[dodging]
+["condition/dodging"]
 name = "Verteidigungsproben mit der Unterbrechungshandlung Ausweichen"
-source = { book = "sg-de", page = 234 }
+source = { book = "book/sg-de", page = 234 }
 
-[drawn-into-combat]
+["condition/drawn-into-combat"]
 name = "In einen Kampf geraten, ob absichtlich oder nicht; sonst sofort fliehen"
-source = { book = "sota-adl", page = 122 }
+source = { book = "book/sota-adl", page = 122 }
 
-[evading-on-home-ground]
+["condition/evading-on-home-ground"]
 name = "Einer Entdeckung und Verfolgung auf dem Vertrauten Terrain entgehen"
-source = { book = "sr5-de", page = 87 }
+source = { book = "book/sr5-de", page = 87 }
 
-[face-not-hidden]
+["condition/face-not-hidden"]
 name = "Solange das Gesicht nicht maskiert oder verborgen ist, außer bei Vertrauten"
-source = { book = "hz", page = 184 }
+source = { book = "book/hz", page = 184 }
 
-[face-sculpted]
+["condition/face-sculpted"]
 name = "Verkleidenproben mit dem verformten Gesicht (Komplexe Handlung, bis zu Magie Stunden)"
-source = { book = "sg-de", page = 200 }
+source = { book = "book/sg-de", page = 200 }
 
-[facing-indecision]
+["condition/facing-indecision"]
 name = "Lange Entscheidungsprozesse, Diskussionen oder Unentschlossenheit; sonst sofort die scheinbar beste Entscheidung umsetzen"
-source = { book = "sota-adl", page = 123 }
+source = { book = "book/sota-adl", page = 123 }
 
-[fighting-considerately]
+["condition/fighting-considerately"]
 name = "Im Kampf Rücksicht auf Gegenstände oder Unbeteiligte nehmen; sonst -2 auf alle Handlungen"
-source = { book = "sota-adl", page = 123 }
+source = { book = "book/sota-adl", page = 123 }
 
-[fighting-in-poor-visibility]
+["condition/fighting-in-poor-visibility"]
 name = "Kampf ohne oder bei schlechter Sicht: gleicht 1 Würfel des Sichtmalus aus"
-source = { book = "sg-de", page = 196 }
+source = { book = "book/sg-de", page = 196 }
 
-[finding-a-hideout]
+["condition/finding-a-hideout"]
 name = "Intuition + Straßenwissen, um schnell einen sicheren Ort zu finden"
-source = { book = "sr5-de", page = 87 }
+source = { book = "book/sr5-de", page = 87 }
 
-[first-meeting]
+["condition/first-meeting"]
 name = "Soziale Proben beim ersten Zusammentreffen in einer neuen sozialen Umgebung"
-source = { book = "sr5-de", page = 86 }
+source = { book = "book/sr5-de", page = 86 }
 
-[foci-without-tarot]
+["condition/foci-without-tarot"]
 name = "Foki oder Fetische benutzen, die keine Kartensätze oder Karten des Tarots sind"
-source = { book = "vk", page = 94 }
+source = { book = "book/vk", page = 94 }
 
-[following-a-leader]
+["condition/following-a-leader"]
 name = "Sich den Anweisungen eines Anführers oder einer Gruppenentscheidung beugen"
-source = { book = "sg-de", page = 232 }
+source = { book = "book/sg-de", page = 232 }
 
-[fooling-biometric-scanners]
+["condition/fooling-biometric-scanners"]
 name = "Einen biometrischen Scanner mit kopierten Finger-, Handabdrücken oder Retina-Mustern täuschen (1 Minute Kontakt pro Stufe der Kopie, hält Magie Minuten)"
-source = { book = "sg-de", page = 201 }
+source = { book = "book/sg-de", page = 201 }
 
-[forgoing-a-prank]
+["condition/forgoing-a-prank"]
 name = "Das Unglück anderer nicht ausnutzen oder sich einen Trick oder Scherz verkneifen"
-source = { book = "sr5-de", page = 322 }
+source = { book = "book/sr5-de", page = 322 }
 
-[gang-knowledge]
+["condition/gang-knowledge"]
 name = "Wissensproben zu Gangs und deren Geschäften"
-source = { book = "sr5-de", page = 87 }
+source = { book = "book/sr5-de", page = 87 }
 
-[giving-away]
+["condition/giving-away"]
 name = "Etwas Eigenes hergeben oder wohltätig sein"
-source = { book = "sr5-de", page = 322 }
+source = { book = "book/sr5-de", page = 322 }
 
-[gripped-by-arcology-fever]
+["condition/gripped-by-arcology-fever"]
 name = "Alle Handlungen in einer Arkologie oder ähnlichen Situation nach misslungener Selbstbeherrschungsprobe (3)"
-source = { book = "sota-adl", page = 147 }
+source = { book = "book/sota-adl", page = 147 }
 
-[handling-animals-not-prey]
+["condition/handling-animals-not-prey"]
 name = "Tierführung, außer mit Beutetieren, wenn der Schutzgeist ein Raubtier ist"
-source = { book = "sg-de", page = 209 }
+source = { book = "book/sg-de", page = 209 }
 
-[handling-mentors-animal]
+["condition/handling-mentors-animal"]
 name = "Tierführung mit Tieren von der Art des Schutzgeists"
-source = { book = "sg-de", page = 209 }
+source = { book = "book/sg-de", page = 209 }
 
-[harvesting-reagents]
+["condition/harvesting-reagents"]
 name = "Alchemieproben beim Sammeln von Reagenzien"
-source = { book = "sr5-de", page = 322 }
+source = { book = "book/sr5-de", page = 322 }
 
-[haunting-question]
+["condition/haunting-question"]
 name = "Eine quälende Frage; sonst Ausgedehnte Probe auf Intuition + Logik (5, 1 Stunde), um nach der Antwort zu suchen"
-source = { book = "sg-de", page = 234 }
+source = { book = "book/sg-de", page = 234 }
 
-[healing]
+["condition/healing"]
 name = "Genesungsproben und Proben bei Heilung für den Charakter"
-source = { book = "sr5-de", page = 85 }
+source = { book = "book/sr5-de", page = 85 }
 
-[helping-the-dying]
+["condition/helping-the-dying"]
 name = "Versuchen, einem Verletzten oder Sterbenden zu helfen, auch sich selbst"
-source = { book = "vk", page = 98 }
+source = { book = "book/vk", page = 98 }
 
-[ignoring-an-insult]
+["condition/ignoring-an-insult"]
 name = "Auf eine Beleidigung nicht scharf reagieren"
-source = { book = "sr5-de", page = 321 }
+source = { book = "book/sr5-de", page = 321 }
 
-[ignoring-hinted-secrets]
+["condition/ignoring-hinted-secrets"]
 name = "Hinweisen auf Geheimnisse oder seltenes Wissen nicht folgen"
-source = { book = "sr5-de", page = 323 }
+source = { book = "book/sr5-de", page = 323 }
 
-[imitating-voices]
+["condition/imitating-voices"]
 name = "Verkörperung, um eine Person oder ein Stimmerkennungssystem mit der Stimme zu täuschen (Stimmkontrolle außerdem: +1 Soziales Limit pro Stufe beim Einsatz)"
-source = { book = "sr5-de", page = 310 }
+source = { book = "book/sr5-de", page = 310 }
 
-[in-combat]
+["condition/in-combat"]
 name = "In einer Kampfsituation"
-source = { book = "sr5-de", page = 92 }
+source = { book = "book/sr5-de", page = 92 }
 
-[in-home-ground-host]
+["condition/in-home-ground-host"]
 name = "Matrixproben im Host des Vertrauten Terrains"
-source = { book = "sr5-de", page = 87 }
+source = { book = "book/sr5-de", page = 87 }
 
-[in-scent-range]
+["condition/in-scent-range"]
 name = "Schauspielerei- und Einfluss-Fertigkeiten bei Personen in Unterhaltungsentfernung, die den Charakter riechen können, nie für Magie"
-source = { book = "sr5-de", page = 465 }
+source = { book = "book/sr5-de", page = 465 }
 
-[in-the-bat-cave]
+["condition/in-the-bat-cave"]
 name = "Akademische Wissensfertigkeiten mit Werkzeugkiste in der Bat-Höhle"
-source = { book = "sl-de", page = 227 }
+source = { book = "book/sl-de", page = 227 }
 
-[in-the-cramped-home]
+["condition/in-the-cramped-home"]
 name = "Fertigkeitsproben mit Logik in der beengten Wohnung (Limit mindestens 1)"
-source = { book = "sr5-de", page = 374 }
+source = { book = "book/sr5-de", page = 374 }
 
-[in-the-cramped-workplace]
+["condition/in-the-cramped-workplace"]
 name = "Proben in der beengten Garage oder Werkstatt"
-source = { book = "sl-de", page = 229 }
+source = { book = "book/sl-de", page = 229 }
 
-[in-the-crowded-home]
+["condition/in-the-crowded-home"]
 name = "Fertigkeitsproben in der überfüllten Wohnung, für jede Person zu viel"
-source = { book = "hz", page = 137 }
+source = { book = "book/hz", page = 137 }
 
-[in-the-equipped-workplace]
+["condition/in-the-equipped-workplace"]
 name = "Fertigkeitsproben, die zum speziellen Arbeitsbereich in Garage oder Werkstatt passen"
-source = { book = "sl-de", page = 231 }
+source = { book = "book/sl-de", page = 231 }
 
-[in-the-hazardous-workplace]
+["condition/in-the-hazardous-workplace"]
 name = "Proben in der gefährlichen Garage oder Werkstatt"
-source = { book = "sl-de", page = 230 }
+source = { book = "book/sl-de", page = 230 }
 
-[in-the-open]
+["condition/in-the-open"]
 name = "Proben mit Magie unter freiem Himmel oder in sehr großen Räumen (verdoppelt bei einer großen Menschenmenge)"
-source = { book = "ck", page = 46 }
+source = { book = "book/ck", page = 46 }
 
-[in-the-special-work-area]
+["condition/in-the-special-work-area"]
 name = "Fertigkeitsproben, die zum speziellen Arbeitsbereich der Wohnung passen"
-source = { book = "sr5-de", page = 374 }
+source = { book = "book/sr5-de", page = 374 }
 
-[in-the-zen-den]
+["condition/in-the-zen-den"]
 name = "Hobbywissensfertigkeiten, die zum Hobby passen, im Hobbyraum"
-source = { book = "sl-de", page = 227 }
+source = { book = "book/sl-de", page = 227 }
 
-[in-tight-spaces]
+["condition/in-tight-spaces"]
 name = "In engen Räumen; sonst -1 auf alle Proben, solange man sich eingeengt fühlt"
-source = { book = "sota-adl", page = 121 }
+source = { book = "book/sota-adl", page = 121 }
 
-[in-withdrawal]
+["condition/in-withdrawal"]
 name = "Auf Entzug: Proben mit Geistigen (psychische) bzw. Körperlichen Attributen (körperliche Abhängigkeit)"
-source = { book = "sr5-de", page = 88 }
+source = { book = "book/sr5-de", page = 88 }
 
-[influencing-a-crowd]
+["condition/influencing-a-crowd"]
 name = "Eine Menge von zehn oder mehr Personen beeinflussen"
-source = { book = "sh", page = 166 }
+source = { book = "book/sh", page = 166 }
 
-[initiating-opposed-social-test]
+["condition/initiating-opposed-social-test"]
 name = "Vergleichende Proben auf Soziale Fertigkeiten, die man selbst initiiert"
-source = { book = "sg-de", page = 199 }
+source = { book = "book/sg-de", page = 199 }
 
-[insight-into-feelings]
+["condition/insight-into-feelings"]
 name = "Nach Einblicken in die Gefühlswelt eines anderen diskret bleiben"
-source = { book = "sota-adl", page = 122 }
+source = { book = "book/sota-adl", page = 122 }
 
-[jumped-in]
+["condition/jumped-in"]
 name = "In ein Fahrzeug oder eine Drohne hineingesprungen"
-source = { book = "sr5-de", page = 457 }
+source = { book = "book/sr5-de", page = 457 }
 
-[jumping]
+["condition/jumping"]
 name = "Akrobatikproben beim Springen (Leichter Körper außerdem: Geschicklichkeit + Stufe für die Sprungdistanz, Fallhöhe - Stufe in Metern)"
-source = { book = "sr5-de", page = 310 }
+source = { book = "book/sr5-de", page = 310 }
 
-[jumping-or-sprinting]
+["condition/jumping-or-sprinting"]
 name = "Springen oder Sprinten"
-source = { book = "sr5-de", page = 462 }
+source = { book = "book/sr5-de", page = 462 }
 
-[jumping-sprinting-or-lifting]
+["condition/jumping-sprinting-or-lifting"]
 name = "Springen, Sprinten oder Heben aus den Beinen"
-source = { book = "sr5-de", page = 462 }
+source = { book = "book/sr5-de", page = 462 }
 
-[juryrigging]
+["condition/juryrigging"]
 name = "Geräte manipulieren"
-source = { book = "sr5-de", page = 86 }
+source = { book = "book/sr5-de", page = 86 }
 
-[keeping-balance]
+["condition/keeping-balance"]
 name = "Proben, bei denen es um das Gleichgewicht geht, etwa Klettern, das Gehen über einen schmalen Steg oder das Landen nach einem Sprung"
-source = { book = "sr5-de", page = 459 }
+source = { book = "book/sr5-de", page = 459 }
 
-[killed-the-undeserving]
+["condition/killed-the-undeserving"]
 name = "Proben mit Geistigem Limit, 24 Stunden lang nach der Tötung einer Person, die es nicht verdient hat (außerdem 1 Karma verlieren)"
-source = { book = "hz", page = 184 }
+source = { book = "book/hz", page = 184 }
 
-[knowing-death]
+["condition/knowing-death"]
 name = "Wissensfertigkeit Anatomie, Infizierte, Seuchen oder Untote, eine davon (+4 Stufen)"
-source = { book = "vk", page = 98 }
+source = { book = "book/vk", page = 98 }
 
-[knowing-the-holy-text]
+["condition/knowing-the-holy-text"]
 name = "Wissensfertigkeit über die gewählte Heilige Schrift (+4 Stufen)"
-source = { book = "vk", page = 95 }
+source = { book = "book/vk", page = 95 }
 
-[leaving-a-pleasure]
+["condition/leaving-a-pleasure"]
 name = "Sich von einer genussvollen Tätigkeit wie Schlafen, Essen, Trinken oder Drogenkonsum losreißen"
-source = { book = "sota-adl", page = 122 }
+source = { book = "book/sota-adl", page = 122 }
 
-[leaving-comrades]
+["condition/leaving-comrades"]
 name = "Jemanden im Stich lassen, Freunde verraten oder zulassen, dass sich jemand opfert"
-source = { book = "sr5-de", page = 321 }
+source = { book = "book/sr5-de", page = 321 }
 
-[leaving-home-for-good]
+["condition/leaving-home-for-good"]
 name = "Zuhause, Safehouse oder Routine endgültig hinter sich lassen; sonst immer wieder zurückkommen"
-source = { book = "ck", page = 42 }
+source = { book = "book/ck", page = 42 }
 
-[living-focus-sustaining]
+["condition/living-focus-sustaining"]
 name = "Alle Handlungen, während man als Lebender Fokus einen Zauber aufrechterhält (Kraftstufe höchstens Magie)"
-source = { book = "sg-de", page = 202 }
+source = { book = "book/sg-de", page = 202 }
 
-[locating-a-sound]
+["condition/locating-a-sound"]
 name = "Die Quelle eines Geräuschs finden"
-source = { book = "sr5-de", page = 449 }
+source = { book = "book/sr5-de", page = 449 }
 
-[losing-a-battle]
+["condition/losing-a-battle"]
 name = "Eine Auseinandersetzung droht verloren zu gehen; sonst mit allen Mitteln siegen, auch auf Kosten des Teams"
-source = { book = "vk", page = 96 }
+source = { book = "book/vk", page = 96 }
 
-[lost-in-the-signals]
+["condition/lost-in-the-signals"]
 name = "Sich nicht in den Signalen verlieren; in Stresssituationen 3 Kampfrunden - 1 pro Erfolg abgelenkt, ohne Erfolg wird das System aufmerksam"
-source = { book = "sg-de", page = 232 }
+source = { book = "book/sg-de", page = 232 }
 
-[magic-while-watched]
+["condition/magic-while-watched"]
 name = "In der Öffentlichkeit oder unter genauer Beobachtung Magie wirken; sonst versagt sie für den Moment"
-source = { book = "sota-adl", page = 122 }
+source = { book = "book/sota-adl", page = 122 }
 
-[mentor-or-local-spell]
+["condition/mentor-or-local-spell"]
 name = "Zauber wirken, die mit dem Schutzgeist übereinstimmen oder zur Umgebung passen"
-source = { book = "vk", page = 72 }
+source = { book = "book/vk", page = 72 }
 
-[missed-the-reaction]
+["condition/missed-the-reaction"]
 name = "Proben mit Magie bis zum nächsten Sonnenauf- oder -untergang, wenn man die Wirkung eines Streichs oder einer Reizung nicht sieht"
-source = { book = "hz", page = 131 }
+source = { book = "book/hz", page = 131 }
 
-[noticing-by-hearing]
+["condition/noticing-by-hearing"]
 name = "Wahrnehmung zum Hören"
-source = { book = "sr5-de", page = 449 }
+source = { book = "book/sr5-de", page = 449 }
 
-[noticing-by-sight]
+["condition/noticing-by-sight"]
 name = "Visuelle Wahrnehmung"
-source = { book = "sr5-de", page = 448 }
+source = { book = "book/sr5-de", page = 448 }
 
-[noticing-by-smell]
+["condition/noticing-by-smell"]
 name = "Wahrnehmung über Geruch"
-source = { book = "sr5-de", page = 457 }
+source = { book = "book/sr5-de", page = 457 }
 
-[noticing-by-taste]
+["condition/noticing-by-taste"]
 name = "Wahrnehmung über Geschmack"
-source = { book = "sr5-de", page = 457 }
+source = { book = "book/sr5-de", page = 457 }
 
-[noticing-by-touch]
+["condition/noticing-by-touch"]
 name = "Wahrnehmung über den Tastsinn"
-source = { book = "sr5-de", page = 466 }
+source = { book = "book/sr5-de", page = 466 }
 
-[obeying-against-own-wishes]
+["condition/obeying-against-own-wishes"]
 name = "Einer direkten Anweisung folgen, die nicht den eigenen momentanen Wünschen entspricht"
-source = { book = "sg-de", page = 233 }
+source = { book = "book/sg-de", page = 233 }
 
-[opposed-social-test]
+["condition/opposed-social-test"]
 name = "Vergleichende Proben mit Sozialen Fertigkeiten, aktiv oder beim Widerstehen"
-source = { book = "sg-de", page = 201 }
+source = { book = "book/sg-de", page = 201 }
 
-[outside-in-daylight]
+["condition/outside-in-daylight"]
 name = "Bei Tag im Freien"
-source = { book = "vk", page = 97 }
+source = { book = "book/vk", page = 97 }
 
-[outside-urban-areas]
+["condition/outside-urban-areas"]
 name = "Außerhalb urbaner Bereiche"
-source = { book = "vk", page = 94 }
+source = { book = "book/vk", page = 94 }
 
-[parrying-slow-projectiles]
+["condition/parrying-slow-projectiles"]
 name = "Verteidigung gegen langsame Projektile wie Granaten, Pfeile, Wurfmesser oder Shuriken (Unterbrechungshandlung, Initiativeergebnis -5, eine freie Hand)"
-source = { book = "sr5-de", page = 309 }
+source = { book = "book/sr5-de", page = 309 }
 
-[physical-combat-spells]
+["condition/physical-combat-spells"]
 name = "Zauber, Rituale und Alchemische Erzeugnisse der Kategorie Kampf mit Art P"
-source = { book = "sg-de", page = 231 }
+source = { book = "book/sg-de", page = 231 }
 
-[physical-damage-in-combat]
+["condition/physical-damage-in-combat"]
 name = "Körperlicher Schaden im Kampf: Berserker für 3 Runden - 1 pro Erfolg (mit Verletzungsmodifikatoren)"
-source = { book = "sr5-de", page = 320 }
+source = { book = "book/sr5-de", page = 320 }
 
-[picking-mechanical-locks]
+["condition/picking-mechanical-locks"]
 name = "Ein mechanisches Schloss knacken"
-source = { book = "sr5-de", page = 451 }
+source = { book = "book/sr5-de", page = 451 }
 
-[plan-against-own-will]
+["condition/plan-against-own-will"]
 name = "Der Plan läuft nicht wie gewünscht; sonst keine Kooperation"
-source = { book = "hz", page = 131 }
+source = { book = "book/hz", page = 131 }
 
-[plan-gone-wrong]
+["condition/plan-gone-wrong"]
 name = "Ohne Plan oder wenn er nicht aufgeht; sonst -2 auf alle Proben, bis ein neuer Plan geschmiedet ist"
-source = { book = "vk", page = 99 }
+source = { book = "book/vk", page = 99 }
 
-[playing-by-finger]
+["condition/playing-by-finger"]
 name = "Vorführung mit einem Instrument, das mit den Fingern gespielt wird"
-source = { book = "sg-de", page = 200 }
+source = { book = "book/sg-de", page = 200 }
 
-[polluting-or-bullying]
+["condition/polluting-or-bullying"]
 name = "Alle Proben, je Tat, die die Umwelt verschmutzt oder Unschuldige bedroht hat, bis sie gesühnt ist"
-source = { book = "ck", page = 42 }
+source = { book = "book/ck", page = 42 }
 
-[quick-drawing]
+["condition/quick-drawing"]
 name = "Schnellziehen einer Waffe aus Holster oder Tragegurt (Kraft Schnellziehen: Freie Handlung)"
-source = { book = "sg-de", page = 204 }
+source = { book = "book/sg-de", page = 204 }
 
-[recognising-patterns]
+["condition/recognising-patterns"]
 name = "Proben zum Erkennen von Mustern, Analysieren von Beweisen, zur Observation und zum Lösen von Rätseln oder logischen Problemen (Technische Fertigkeiten nur zur Identifikation)"
-source = { book = "sg-de", page = 195 }
+source = { book = "book/sg-de", page = 195 }
 
-[recovering]
+["condition/recovering"]
 name = "Genesungsproben (Körperlich und Geistig)"
-source = { book = "sr5-de", page = 466 }
+source = { book = "book/sr5-de", page = 466 }
 
-[refusing-help]
+["condition/refusing-help"]
 name = "Eine eindringliche Bitte um Hilfe verweigern"
-source = { book = "sr5-de", page = 321 }
+source = { book = "book/sr5-de", page = 321 }
 
-[resisting-a-vice]
+["condition/resisting-a-vice"]
 name = "Einem Laster oder einer Neigung nicht bei erster Gelegenheit nachgeben"
-source = { book = "sr5-de", page = 323 }
+source = { book = "book/sr5-de", page = 323 }
 
-[resisting-cold]
+["condition/resisting-cold"]
 name = "Widerstand gegen Kälteschaden"
-source = { book = "sr5-de", page = 441 }
+source = { book = "book/sr5-de", page = 441 }
 
-[resisting-contact-and-inhalation-toxins]
+["condition/resisting-contact-and-inhalation-toxins"]
 name = "Widerstand gegen Kontakt- und Inhalations-Toxine"
-source = { book = "sr5-de", page = 410 }
+source = { book = "book/sr5-de", page = 410 }
 
-[resisting-detection-spells]
+["condition/resisting-detection-spells"]
 name = "Widerstand gegen Wahrnehmungszauber"
-source = { book = "sg-de", page = 203 }
+source = { book = "book/sg-de", page = 203 }
 
-[resisting-displacement]
+["condition/resisting-displacement"]
 name = "Verwurzelt (Einfache Handlung, keine Bewegung): Widerstand gegen Niederschlag, Levitation oder Bewegen gegen den eigenen Willen (außerdem +1 Körperliches Limit pro Stufe bei Niederschlag)"
-source = { book = "sz", page = 24 }
+source = { book = "book/sz", page = 24 }
 
-[resisting-electricity]
+["condition/resisting-electricity"]
 name = "Widerstand gegen Elektrizitätsschaden"
-source = { book = "sr5-de", page = 441 }
+source = { book = "book/sr5-de", page = 441 }
 
-[resisting-emotion-reading]
+["condition/resisting-emotion-reading"]
 name = "Widerstand gegen Soziale Proben und Proben, die Emotionen lesen, wie Menschenkenntnis oder Askennen"
-source = { book = "sr5-de", page = 310 }
+source = { book = "book/sr5-de", page = 310 }
 
-[resisting-extreme-temperatures]
+["condition/resisting-extreme-temperatures"]
 name = "Widerstand gegen Schaden durch extreme Temperaturen, auch durch Feuer und Kälte als Elementareffekt"
-source = { book = "sg-de", page = 205 }
+source = { book = "book/sg-de", page = 205 }
 
-[resisting-fear]
+["condition/resisting-fear"]
 name = "Widerstand gegen Angst und Einschüchterung"
-source = { book = "sr5-de", page = 85 }
+source = { book = "book/sr5-de", page = 85 }
 
-[resisting-fire]
+["condition/resisting-fire"]
 name = "Widerstand gegen Feuerschaden"
-source = { book = "sr5-de", page = 441 }
+source = { book = "book/sr5-de", page = 441 }
 
-[resisting-illusions]
+["condition/resisting-illusions"]
 name = "Widerstand gegen auf Illusion basierende Effekte"
-source = { book = "sz", page = 24 }
+source = { book = "book/sz", page = 24 }
 
-[resisting-impulsive-acts]
+["condition/resisting-impulsive-acts"]
 name = "Soziale Proben, um nicht impulsiv oder unangebracht zu reagieren"
-source = { book = "sr5-de", page = 95 }
+source = { book = "book/sr5-de", page = 95 }
 
-[resisting-ingested-toxins]
+["condition/resisting-ingested-toxins"]
 name = "Widerstand gegen Einnahme-Toxine"
-source = { book = "sz", page = 23 }
+source = { book = "book/sz", page = 23 }
 
-[resisting-inhalation-toxins]
+["condition/resisting-inhalation-toxins"]
 name = "Widerstand gegen Inhalations-Toxine"
-source = { book = "sr5-de", page = 453 }
+source = { book = "book/sr5-de", page = 453 }
 
-[resisting-mind-control]
+["condition/resisting-mind-control"]
 name = "Widerstand gegen mentale Manipulation oder Gedankenkontrolle durch Zauber, Adeptenkräfte oder Critterkräfte"
-source = { book = "sz", page = 23 }
+source = { book = "book/sz", page = 23 }
 
-[resisting-pain]
+["condition/resisting-pain"]
 name = "Proben, um Schmerz durch Folter, Magie, Krankheit und so weiter zu widerstehen"
-source = { book = "sr5-de", page = 310 }
+source = { book = "book/sr5-de", page = 310 }
 
-[resisting-pathogens]
+["condition/resisting-pathogens"]
 name = "Widerstand gegen Pathogene"
-source = { book = "sr5-de", page = 69 }
+source = { book = "book/sr5-de", page = 69 }
 
-[resisting-physical-damage]
+["condition/resisting-physical-damage"]
 name = "Widerstand gegen Körperlichen Schaden"
-source = { book = "vk", page = 94 }
+source = { book = "book/vk", page = 94 }
 
-[resisting-running-fatigue]
+["condition/resisting-running-fatigue"]
 name = "Widerstand gegen Erschöpfungsschaden durch Laufen (Eiserne Lunge außerdem: Luft anhalten 20 Sekunden pro Stufe länger, dazu 6 Sekunden pro Stufe und Erfolg bei Tauchen + Willenskraft)"
-source = { book = "sz", page = 23 }
+source = { book = "book/sz", page = 23 }
 
-[resisting-sonic-attacks]
+["condition/resisting-sonic-attacks"]
 name = "Widerstand gegen Schallangriffe, einschließlich Schockgranaten"
-source = { book = "sr5-de", page = 459 }
+source = { book = "book/sr5-de", page = 459 }
 
-[resisting-spells]
+["condition/resisting-spells"]
 name = "Zauberwiderstandsproben"
-source = { book = "sr5-de", page = 85 }
+source = { book = "book/sr5-de", page = 85 }
 
-[resisting-spells-and-preparations]
+["condition/resisting-spells-and-preparations"]
 name = "Widerstandsproben gegen Zauber, Alchemische Erzeugnisse, Zauberrituale oder die Critterkraft Natürlicher Zauberspruch"
-source = { book = "sr5-de", page = 310 }
+source = { book = "book/sr5-de", page = 310 }
 
-[resisting-spells-of-the-focus]
+["condition/resisting-spells-of-the-focus"]
 name = "Widerstandsproben gegen Zauber der Kategorie des Fokus"
-source = { book = "sr5-de", page = 319 }
+source = { book = "book/sr5-de", page = 319 }
 
-[resisting-subdual]
+["condition/resisting-subdual"]
 name = "Vergleichende Proben gegen das Festhalten im Waffenlosen Kampf"
-source = { book = "sg-de", page = 198 }
+source = { book = "book/sg-de", page = 198 }
 
-[resisting-the-flight-reflex]
+["condition/resisting-the-flight-reflex"]
 name = "Tatsächliche oder eingebildete Gefahr; sonst sofort fliehen"
-source = { book = "sg-de", page = 234 }
+source = { book = "book/sg-de", page = 234 }
 
-[retreating-from-a-fight]
+["condition/retreating-from-a-fight"]
 name = "Sich aus einem Kampf zurückziehen"
-source = { book = "sr5-de", page = 323 }
+source = { book = "book/sr5-de", page = 323 }
 
-[rituals-without-a-spell]
+["condition/rituals-without-a-spell"]
 name = "Rituale ohne Zauberanteil"
-source = { book = "sr5-de", page = 319 }
+source = { book = "book/sr5-de", page = 319 }
 
-[rooted]
+["condition/rooted"]
 name = "Ausweichen-, Blocken- und Parieren-Proben, während man verwurzelt ist"
-source = { book = "sz", page = 24 }
+source = { book = "book/sz", page = 24 }
 
-[run-without-hooding]
+["condition/run-without-hooding"]
 name = "Einen Run ohne Gelegenheit für Hooding annehmen; sonst ablehnen"
-source = { book = "sh", page = 145 }
+source = { book = "book/sh", page = 145 }
 
-[same-hangout-again]
+["condition/same-hangout-again"]
 name = "Mehr als einmal pro Woche eine Bar, einen Club oder ein Restaurant betreten; sonst 24 Stunden lang -1 auf Proben mit Magie"
-source = { book = "hz", page = 131 }
+source = { book = "book/hz", page = 131 }
 
-[same-mentor-spirit]
+["condition/same-mentor-spirit"]
 name = "Proben auf Soziale Fertigkeiten beim Umgang mit anderen Zauberern, die demselben Schutzgeist folgen"
-source = { book = "sg-de", page = 208 }
+source = { book = "book/sg-de", page = 208 }
 
-[sealing-contractual-rituals]
+["condition/sealing-contractual-rituals"]
 name = "Besiegeln von Kontraktritualen"
-source = { book = "vk", page = 94 }
+source = { book = "book/vk", page = 94 }
 
-[seeing-someone-in-need]
+["condition/seeing-someone-in-need"]
 name = "Nicht einschreiten, wenn jemand bedrängt oder die Umwelt verschmutzt wird"
-source = { book = "ck", page = 42 }
+source = { book = "book/ck", page = 42 }
 
-[seeing-the-klabautermann]
+["condition/seeing-the-klabautermann"]
 name = "Tatsächliche oder eingebildete Gefahr oder längere Zeit in oder auf einem Fortbewegungsmittel; sonst Panik und Flucht"
-source = { book = "sg-de", page = 233 }
+source = { book = "book/sg-de", page = 233 }
 
-[shooting-a-bow]
+["condition/shooting-a-bow"]
 name = "Fernkampfangriffe mit einem Bogen (Meisterbogenschütze außerdem: 2 Würfel Malus durch eigene Bewegung ignorieren)"
-source = { book = "hz", page = 183 }
+source = { book = "book/hz", page = 183 }
 
-[skating]
+["condition/skating"]
 name = "Akrobatische Manöver und defensive Unterbrechungshandlungen beim Gleiten"
-source = { book = "sg-de", page = 201 }
+source = { book = "book/sg-de", page = 201 }
 
-[sneaking-past-heat-detection]
+["condition/sneaking-past-heat-detection"]
 name = "Schleichen gegen Infrarotsicht oder Wärmesensoren"
-source = { book = "sr5-de", page = 441 }
+source = { book = "book/sr5-de", page = 441 }
 
-[sparing-a-beaten-opponent]
+["condition/sparing-a-beaten-opponent"]
 name = "Einen überwundenen Gegner verschonen"
-source = { book = "sota-adl", page = 121 }
+source = { book = "book/sota-adl", page = 121 }
 
-[sparing-the-weak]
+["condition/sparing-the-weak"]
 name = "Nicht durch Angreifen oder Opfern Schwacher überleben, außer Freunden und Familie"
-source = { book = "vk", page = 99 }
+source = { book = "book/vk", page = 99 }
 
-[standing-in-combat]
+["condition/standing-in-combat"]
 name = "Im Kampf nicht sofort fliehen"
-source = { book = "sr5-de", page = 322 }
+source = { book = "book/sr5-de", page = 322 }
 
-[start-of-combat]
+["condition/start-of-combat"]
 name = "Kampfbeginn; sonst kein Angriff, der das Ziel handlungsunfähig macht, bis Körperlicher Schaden erlitten wird"
-source = { book = "sr5-de", page = 322 }
+source = { book = "book/sr5-de", page = 322 }
 
-[start-of-combat-peaceful]
+["condition/start-of-combat-peaceful"]
 name = "Kampfbeginn; sonst keine Handlungen, die Körperlichen Schaden verursachen (neue Probe pro Kampfrunde, wenn das Team Schaden erlitten hat)"
-source = { book = "sg-de", page = 232 }
+source = { book = "book/sg-de", page = 232 }
 
-[strong-disagreement]
+["condition/strong-disagreement"]
 name = "Jemand vertritt eine stark abweichende Meinung; sonst Angriff in beliebiger Form mit der Absicht, zu verletzen"
-source = { book = "sg-de", page = 231 }
+source = { book = "book/sg-de", page = 231 }
 
-[summoning-with-extra-reagents]
+["condition/summoning-with-extra-reagents"]
 name = "Herbeirufen, wenn man Kraftstufe x 5 Dram Reagenzien zusätzlich zu denen für das Limit ausgibt"
-source = { book = "sg-de", page = 231 }
+source = { book = "book/sg-de", page = 231 }
 
-[team-changes-the-plan]
+["condition/team-changes-the-plan"]
 name = "Das Team wechselt zu Plan B; sonst weiter Plan A verfolgen"
-source = { book = "ck", page = 39 }
+source = { book = "book/ck", page = 39 }
 
-[teaming-with-a-traitor]
+["condition/teaming-with-a-traitor"]
 name = "Teamwork mit jemandem, der das Vertrauen missbraucht hat (nie mit jemandem, dem man nicht vertraut)"
-source = { book = "vk", page = 99 }
+source = { book = "book/vk", page = 99 }
 
-[temptation-to-steal]
+["condition/temptation-to-steal"]
 name = "Der nächsten verschlossenen Tür oder Matrixspur widerstehen, die Beute verspricht"
-source = { book = "ck", page = 47 }
+source = { book = "book/ck", page = 47 }
 
-[throwing-non-explosives]
+["condition/throwing-non-explosives"]
 name = "Angriffe mit nicht explosiven Wurfwaffen"
-source = { book = "sg-de", page = 200 }
+source = { book = "book/sg-de", page = 200 }
 
-[too-quiet-in-public]
+["condition/too-quiet-in-public"]
 name = "Eine öffentliche Situation ist zu ruhig und friedlich; sonst die Lage anheizen"
-source = { book = "sg-de", page = 231 }
+source = { book = "book/sg-de", page = 231 }
 
-[touching-the-artifact]
+["condition/touching-the-artifact"]
 name = "Entzaubern eines Gegenstands, den der Fokus berührt"
-source = { book = "sr5-de", page = 319 }
+source = { book = "book/sr5-de", page = 319 }
 
-[transformation-manipulation]
+["condition/transformation-manipulation"]
 name = "Zauber, Alchemische Erzeugnisse und Rituale der Kategorie Transformations-Manipulation"
-source = { book = "vk", page = 96 }
+source = { book = "book/vk", page = 96 }
 
-[treated-with-disrespect]
+["condition/treated-with-disrespect"]
 name = "Respektlos behandelt werden; sonst Satisfaktion fordern"
-source = { book = "vk", page = 96 }
+source = { book = "book/vk", page = 96 }
 
-[unsteady-hands-episode]
+["condition/unsteady-hands-episode"]
 name = "Während das Händezittern auftritt"
-source = { book = "sr5-de", page = 91 }
+source = { book = "book/sr5-de", page = 91 }
 
-[using-a-medkit]
+["condition/using-a-medkit"]
 name = "Mit dem Medkit"
-source = { book = "sr5-de", page = 454 }
+source = { book = "book/sr5-de", page = 454 }
 
-[using-ar-vr-simsense]
+["condition/using-ar-vr-simsense"]
 name = "Proben im Zusammenhang mit AR, VR oder SimSinn"
-source = { book = "sr5-de", page = 93 }
+source = { book = "book/sr5-de", page = 93 }
 
-[using-knowledge-or-language]
+["condition/using-knowledge-or-language"]
 name = "Proben mit Wissens- oder Sprachfertigkeiten"
-source = { book = "sr5-de", page = 466 }
+source = { book = "book/sr5-de", page = 466 }
 
-[using-lethal-force]
+["condition/using-lethal-force"]
 name = "Einsatz tödlicher Gewalt"
-source = { book = "vk", page = 97 }
+source = { book = "book/vk", page = 97 }
 
-[using-small-tools]
+["condition/using-small-tools"]
 name = "Proben, bei denen kleine Werkzeuge oder Gegenstände mit den Händen benutzt werden (nach Maßgabe des Spielleiters; Geschickte Finger außerdem: Feuermodus Ändern, Gegenstand Benutzen, Ladestreifen Herausnehmen und Einschieben sind Freie Handlungen)"
-source = { book = "sg-de", page = 200 }
+source = { book = "book/sg-de", page = 200 }
 
-[vegetation-destroyed]
+["condition/vegetation-destroyed"]
 name = "Vegetation wird schwer beschädigt; sonst der Zerstörung mit allen Mitteln Einhalt gebieten"
-source = { book = "vk", page = 95 }
+source = { book = "book/vk", page = 95 }
 
-[violating-life-giving-nature]
+["condition/violating-life-giving-nature"]
 name = "Alle Handlungen, bis ein Verstoß gegen das lebensspendende Wesen der Natur wiedergutgemacht ist"
-source = { book = "sg-de", page = 232 }
+source = { book = "book/sg-de", page = 232 }
 
-[ward-badly-injured]
+["condition/ward-badly-injured"]
 name = "Ein Schutzbefohlener wird schwer verletzt: Berserker für 3 Runden - 1 pro Erfolg (mit Verletzungsmodifikatoren)"
-source = { book = "sr5-de", page = 320 }
+source = { book = "book/sr5-de", page = 320 }
 
-[wearing-an-antidote-patch]
+["condition/wearing-an-antidote-patch"]
 name = "Widerstand gegen Toxine innerhalb von 20 Minuten nach Anlegen des Antidot-Patches"
-source = { book = "sr5-de", page = 455 }
+source = { book = "book/sr5-de", page = 455 }
 
-[weeks-in-one-place]
+["condition/weeks-in-one-place"]
 name = "Alle Handlungen, je Woche am selben Ort, bis man weiterzieht"
-source = { book = "hz", page = 131 }
+source = { book = "book/hz", page = 131 }
 
-[with-the-weapon-focus]
+["condition/with-the-weapon-focus"]
 name = "Astralkampf mit dem Waffenfokus"
-source = { book = "sr5-de", page = 319 }
+source = { book = "book/sr5-de", page = 319 }
 
-[without-a-new-home]
+["condition/without-a-new-home"]
 name = "Proben mit Aktionsfertigkeiten für 3 Wochen nach endgültigem Verlassen des Zuhauses, bis ein neues Heim und neue Routinen gefunden sind"
-source = { book = "ck", page = 42 }
+source = { book = "book/ck", page = 42 }

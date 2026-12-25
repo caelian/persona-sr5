@@ -22,18 +22,20 @@ def fits_item(id):
 def write(rel, text):
     (root / rel).write_bytes(text.encode("utf-8"))
 
-def texts(entries, col, book, choices={}, notes={}):
+def texts(entries, col, book, choices={}, notes={}, kind=None):
     """One `[id]` table per entry with `name` and `source`. `entry[col]` is (name, page)
     in `book`, or (name, page, book) for an entry from another book. `choices`: entry id ->
     its named choices, each with its name in the same `col`. `notes`: entry id -> the rules
-    no value shows, one per line."""
+    no value shows, one per line. `kind`: of the ids, where they don't have it."""
+    def full(id):
+        return key(f"{kind}/{id}" if kind else id)
     def named(id):
         lines = [f"\n{c[0]} = {q(c[col])}" for c in choices.get(id, [])]
-        return f"\n\n[{key(id)}.choices]" + "".join(lines) if lines else ""
+        return f"\n\n[{full(id)}.choices]" + "".join(lines) if lines else ""
     def noted(id):
         return "\nnotes = [\n" + "".join(f"    {q(n)},\n" for n in notes[id]) + "]" if id in notes else ""
     return "\n\n".join(
-        f"[{key(x[0])}]\nname = {q(x[col][0])}\nsource = {{ book = {q(x[col][2] if len(x[col]) > 2 else book)}, page = {x[col][1]} }}"
+        f"[{full(x[0])}]\nname = {q(x[col][0])}\nsource = {{ book = {q('book/' + (x[col][2] if len(x[col]) > 2 else book))}, page = {x[col][1]} }}"
         + noted(x[0]) + named(x[0])
         for x in entries
     ) + "\n"

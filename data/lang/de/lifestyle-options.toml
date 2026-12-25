@@ -1,150 +1,150 @@
-[special-work-area]
+["lifestyle-option/special-work-area"]
 name = "Spezieller Arbeitsbereich"
-source = { book = "sr5-de", page = 374 }
+source = { book = "book/sr5-de", page = 374 }
 
-[extra-secure]
+["lifestyle-option/extra-secure"]
 name = "Besonders sicher"
-source = { book = "sr5-de", page = 374 }
+source = { book = "book/sr5-de", page = 374 }
 notes = [
     "Sicherheitskräfte reagieren wie in einer um eine Stufe besseren Gegend",
 ]
 
-[obscure]
+["lifestyle-option/obscure"]
 name = "Schwer zu finden"
-source = { book = "sr5-de", page = 374 }
+source = { book = "book/sr5-de", page = 374 }
 notes = [
     "Andere haben -2 Würfel auf Schleichen-Proben in der Nähe der Wohnung",
 ]
 
-[cramped]
+["lifestyle-option/cramped"]
 name = "Beengt"
-source = { book = "sr5-de", page = 374 }
+source = { book = "book/sr5-de", page = 374 }
 
-[dangerous-area]
+["lifestyle-option/dangerous-area"]
 name = "Gefährliche Gegend"
-source = { book = "sr5-de", page = 374 }
+source = { book = "book/sr5-de", page = 374 }
 notes = [
     "Sicherheitskräfte reagieren wie in einer um eine Stufe schlechteren Gegend",
 ]
 
-[angry-drunk]
+["lifestyle-option/angry-drunk"]
 name = "Ruf: Aggressiver Säufer"
-source = { book = "sl-de", page = 231 }
+source = { book = "book/sl-de", page = 231 }
 notes = [
     "Viele Bars kennen dein Bild oder haben dich ausgesperrt; bei einem Umzug bleibt der Ruf zurück",
 ]
 
-[corporate-owned]
+["lifestyle-option/corporate-owned"]
 name = "Konzerngebiet"
-source = { book = "sl-de", page = 231 }
+source = { book = "book/sl-de", page = 231 }
 
-[hotel-california]
+["lifestyle-option/hotel-california"]
 name = "Hotel California"
-source = { book = "sl-de", page = 230 }
+source = { book = "book/sl-de", page = 230 }
 notes = [
     "Betreten und Verlassen ist nur in bestimmten Zeitfenstern möglich",
 ]
 
-[maid-is-out]
+["lifestyle-option/maid-is-out"]
 name = "Die Putzfrau hat Urlaub"
-source = { book = "sl-de", page = 229 }
+source = { book = "book/sl-de", page = 229 }
 notes = [
     "Erschöpfungsschaden +1 bei Umweltallergien",
 ]
 
-[not-a-home]
+["lifestyle-option/not-a-home"]
 name = "Kein schönes Heim"
-source = { book = "sl-de", page = 231 }
+source = { book = "book/sl-de", page = 231 }
 notes = [
     "Kein Wasseranschluss und vielleicht keine Privatsphäre",
 ]
 
-[safehouse]
+["lifestyle-option/safehouse"]
 name = "Safehouse"
-source = { book = "sl-de", page = 231 }
+source = { book = "book/sl-de", page = 231 }
 notes = [
     "Andere haben -4 Würfel auf Proben, um jemanden zu finden, der hier wohnt",
     "Der Besitzer bestimmt die Einrichtung und die Hausordnung",
 ]
 
-[thrifty]
+["lifestyle-option/thrifty"]
 name = "Billige Absteige"
-source = { book = "sl-de", page = 229 }
+source = { book = "book/sl-de", page = 229 }
 notes = [
     "Die Dusche ist lauwarm, und die Wände sind dünn",
 ]
 
-[w-zone]
+["lifestyle-option/w-zone"]
 name = "W-Zone"
-source = { book = "sl-de", page = 231 }
+source = { book = "book/sl-de", page = 231 }
 notes = [
     "In der Wildnis: das Gitter ist lückenhaft, kein öffentlicher Strom, die nächste Haltestelle ist zwei Stunden entfernt",
 ]
 
-[one-good-thing]
+["lifestyle-option/one-good-thing"]
 name = "Ein Gutes hat es ja"
-source = { book = "sl-de", page = 230 }
+source = { book = "book/sl-de", page = 230 }
 notes = [
     "Diese Einrichtung gibt es überall, wo du unterkommst",
 ]
 
-[cramped-workplace]
+["lifestyle-option/cramped-workplace"]
 name = "Beengt"
-source = { book = "sl-de", page = 229 }
+source = { book = "book/sl-de", page = 229 }
 
-[safety-third]
+["lifestyle-option/safety-third"]
 name = "Kein Arbeitsschutz"
-source = { book = "sl-de", page = 230 }
+source = { book = "book/sl-de", page = 230 }
 
-[work-area-workplace]
+["lifestyle-option/work-area-workplace"]
 name = "Spezieller Arbeitsbereich"
-source = { book = "sl-de", page = 231 }
+source = { book = "book/sl-de", page = 231 }
 
-[dug-a-hole]
+["lifestyle-option/dug-a-hole"]
 name = "Eingegraben"
-source = { book = "hz", page = 137 }
+source = { book = "book/hz", page = 137 }
 notes = [
     "Schwellenwert nochmals +2 bei Proben, um jemanden zu finden, der sich hier versteckt",
 ]
 
-[household-gremlins-1]
+["lifestyle-option/household-gremlins-1"]
 name = "Haushaltsgremlins 1"
-source = { book = "hz", page = 137 }
+source = { book = "book/hz", page = 137 }
 notes = [
     "Jeden Monat 1W6: bei einem Erfolg geht etwas kaputt, Komfort & Grundversorgung -1 für diesen Monat",
 ]
 
-[household-gremlins-2]
+["lifestyle-option/household-gremlins-2"]
 name = "Haushaltsgremlins 2"
-source = { book = "hz", page = 137 }
+source = { book = "book/hz", page = 137 }
 notes = [
     "Jeden Monat 1W6: bei einem Erfolg geht etwas kaputt, Komfort & Grundversorgung -2 für diesen Monat",
 ]
 
-[lax-security]
+["lifestyle-option/lax-security"]
 name = "Lasche Sicherheit"
-source = { book = "hz", page = 137 }
+source = { book = "book/hz", page = 137 }
 notes = [
     "Die Sicherheitsmaßnahmen sind veraltet",
 ]
 
-[limited-space]
+["lifestyle-option/limited-space"]
 name = "Wenig Wohnraum"
-source = { book = "hz", page = 137 }
+source = { book = "book/hz", page = 137 }
 notes = [
     "Platz für die Bewohner, aber nicht für Gäste",
 ]
 
-[no-masters]
+["lifestyle-option/no-masters"]
 name = "Keine Herren"
-source = { book = "hz", page = 137 }
+source = { book = "book/hz", page = 137 }
 notes = [
     "Du wohnst bei einer Gruppe, die jede Herrschaft ablehnt, und musst der Gemeinschaft helfen",
 ]
 
-[rough-neighborhood]
+["lifestyle-option/rough-neighborhood"]
 name = "Raue Wohngegend"
-source = { book = "hz", page = 137 }
+source = { book = "book/hz", page = 137 }
 notes = [
     "Gangs und Verbrechen; niemand geht ungeschützt auf die Straße",
 ]

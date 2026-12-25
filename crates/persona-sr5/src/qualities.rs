@@ -741,8 +741,8 @@ mod tests {
                 .collect()
         };
         assert!(names(&c, QualityKind::Positive).is_empty());
-        c.metatype = "elf".into();
-        set_magic_type(&rules, &mut c, Some("magician".into()));
+        c.metatype = "metatype/elf".into();
+        set_magic_type(&rules, &mut c, Some("magic-type/magician".into()));
         assert_eq!(
             names(&c, QualityKind::Positive),
             [
@@ -753,7 +753,7 @@ mod tests {
         assert!(names(&c, QualityKind::Negative).is_empty());
         c.qualities.push(QualityPick {
             id: MENTOR_SPIRIT.into(),
-            mentor: Some("eagle".into()),
+            mentor: Some("mentor/eagle".into()),
             ..Default::default()
         });
         assert_eq!(
@@ -774,7 +774,7 @@ mod tests {
         human.attributes = NATURAL.map(|a| (a, 3)).into();
         rate_skills(&mut human);
         let mut mage = human.clone();
-        set_magic_type(&rules, &mut mage, Some("magician".into()));
+        set_magic_type(&rules, &mut mage, Some("magic-type/magician".into()));
         for c in [human, mage] {
             let before = c.check(&rules);
             for kind in [QualityKind::Positive, QualityKind::Negative] {
@@ -795,7 +795,7 @@ mod tests {
     /// An exotic skill and a knowledge skill to choose, both rated 4.
     fn rate_skills(c: &mut Character) {
         c.skills.push(SkillPick {
-            id: "exotic-melee-weapon".into(),
+            id: "skill/exotic-melee-weapon".into(),
             detail: Some("Monofilament whip".into()),
             rating: 4,
             ..Default::default()
@@ -814,10 +814,10 @@ mod tests {
         c.attributes = NATURAL.map(|a| (a, 3)).into();
         let count = |c: &Character, id: &str| picks(&rules, c, id).len();
         // The eight attributes of a mundane; no skill is rated 4 yet.
-        assert_eq!(count(&c, "exceptional-attribute"), 8);
-        assert_eq!(count(&c, "loss-of-confidence"), 0);
+        assert_eq!(count(&c, "quality/exceptional-attribute"), 8);
+        assert_eq!(count(&c, "quality/loss-of-confidence"), 0);
         rate_skills(&mut c);
-        let names: Vec<_> = picks(&rules, &c, "loss-of-confidence")
+        let names: Vec<_> = picks(&rules, &c, "quality/loss-of-confidence")
             .iter()
             .filter_map(|p| chosen(&rules, p))
             .collect();
@@ -829,26 +829,26 @@ mod tests {
                 [&p.group, &p.matrix_action, &p.spirit].contains(&&Some(value.to_string()))
             })
         };
-        assert!(has(&c, "incompetent", "firearms"));
-        assert!(!has(&c, "incompetent", "sorcery"));
-        assert!(has(&c, "codeslinger", "hide"));
-        assert!(!has(&c, "codeslinger", "grid-hop"));
+        assert!(has(&c, "quality/incompetent", "skill-group/firearms"));
+        assert!(!has(&c, "quality/incompetent", "skill-group/sorcery"));
+        assert!(has(&c, "quality/codeslinger", "matrix-action/hide"));
+        assert!(!has(&c, "quality/codeslinger", "matrix-action/grid-hop"));
         // Spirit Bane leaves out the type of Spirit Affinity.
-        set_magic_type(&rules, &mut c, Some("magician".into()));
-        assert!(has(&c, "spirit-bane", "air"));
-        let affinity = offer(&rules, &c, "spirit-affinity").unwrap();
-        assert_eq!(affinity.spirit.as_deref(), Some("air"));
+        set_magic_type(&rules, &mut c, Some("magic-type/magician".into()));
+        assert!(has(&c, "quality/spirit-bane", "spirit/air"));
+        let affinity = offer(&rules, &c, "quality/spirit-affinity").unwrap();
+        assert_eq!(affinity.spirit.as_deref(), Some("spirit/air"));
         add(&mut c, affinity, false);
-        assert!(!has(&c, "spirit-bane", "air"));
+        assert!(!has(&c, "quality/spirit-bane", "spirit/air"));
         // Another choice replaces the exotic skill with its detail.
-        let exotic = offer(&rules, &c, "loss-of-confidence").unwrap();
+        let exotic = offer(&rules, &c, "quality/loss-of-confidence").unwrap();
         let quality = rules.qualities.iter().find(|q| q.id == exotic.id).unwrap();
         let options = typed_picks(&rules, &c, quality, &exotic).unwrap();
         let law = options.last().unwrap();
         assert_eq!((&law.skill, &law.detail), (&None, &None));
         assert_eq!(law.knowledge.as_deref(), Some("Law"));
         // Indomitable starts with one level.
-        let limits: Vec<_> = picks(&rules, &c, "indomitable");
+        let limits: Vec<_> = picks(&rules, &c, "quality/indomitable");
         assert_eq!(limits.len(), 3);
         assert_eq!(limits[1].limits, BTreeMap::from([(Limit::Mental, 1)]));
         let mut broken = limits[1].clone();
@@ -860,17 +860,22 @@ mod tests {
     fn offers_and_edits() {
         let (rules, mut c) = rules_and_human();
         // Granted only, picked elsewhere, not in Core, requirement not met.
-        for id in ["reach", MENTOR_SPIRIT, "faceless", "astral-chameleon"] {
+        for id in [
+            "quality/reach",
+            MENTOR_SPIRIT,
+            "quality/faceless",
+            "quality/astral-chameleon",
+        ] {
             assert_eq!(offer(&rules, &c, id), None, "{id}");
         }
         // A rated quality is offered once.
-        let guard = offer(&rules, &c, "magic-resistance").unwrap();
+        let guard = offer(&rules, &c, "quality/magic-resistance").unwrap();
         assert_eq!(guard.rating, Some(1));
         add(&mut c, guard, false);
-        assert_eq!(offer(&rules, &c, "magic-resistance"), None);
+        assert_eq!(offer(&rules, &c, "quality/magic-resistance"), None);
         let before = c.check(&rules);
         // Home Ground is offered until each category is taken, never one twice.
-        let ground = |c: &Character| offer(&rules, c, "home-ground");
+        let ground = |c: &Character| offer(&rules, c, "quality/home-ground");
         while let Some(pick) = ground(&c) {
             add(&mut c, pick, true);
         }
@@ -886,16 +891,19 @@ mod tests {
     #[test]
     fn a_draft_names_what_is_missing() {
         let (rules, mut c) = rules_and_human();
-        set_magic_type(&rules, &mut c, Some("magician".into()));
-        c.rules.books = vec!["ht".into()];
+        set_magic_type(&rules, &mut c, Some("magic-type/magician".into()));
+        c.rules.books = vec!["book/ht".into()];
         let finish = |c: &Character, id: &str, text: &str| {
             let quality = rules.qualities.iter().find(|q| q.id == id).unwrap();
             let base = new_pick(c, quality).unwrap();
             finished(&rules, c, quality, &base, text)
         };
         let missing = |result: Result<QualityPick, String>| result.unwrap_err();
-        assert_eq!(missing(finish(&c, "aptitude", "")), "Choose the skill");
-        let focus = "elemental-focus";
+        assert_eq!(
+            missing(finish(&c, "quality/aptitude", "")),
+            "Choose the skill"
+        );
+        let focus = "quality/elemental-focus";
         assert_eq!(missing(finish(&c, focus, " ")), "Enter the element");
         let fire = finish(&c, focus, " Fire ").unwrap();
         assert_eq!(fire.detail.as_deref(), Some("Fire"));
@@ -903,7 +911,7 @@ mod tests {
         assert_eq!(missing(finish(&c, focus, "Fire")), "Already listed");
         assert!(finish(&c, focus, "Water").is_ok());
         // Optional, and not kept for a quality that names nothing.
-        assert_eq!(finish(&c, "allergy", "").unwrap().detail, None);
-        assert_eq!(finish(&c, "catlike", "x").unwrap().detail, None);
+        assert_eq!(finish(&c, "quality/allergy", "").unwrap().detail, None);
+        assert_eq!(finish(&c, "quality/catlike", "x").unwrap().detail, None);
     }
 }

@@ -9,10 +9,10 @@ use crate::rules::{
 /// What everyone has (Core p.175, GRW p.177).
 const FREE_RECOIL: i32 = 1;
 
-const UNARMED_COMBAT: &str = "unarmed-combat";
+const UNARMED_COMBAT: &str = "skill/unarmed-combat";
 
 /// The condition a weapon meets or not by itself, whatever the situation.
-const NON_EXPLOSIVE: &str = "throwing-non-explosives";
+const NON_EXPLOSIVE: &str = "condition/throwing-non-explosives";
 
 /// Off the dice with the off hand (Core p.178, p.187, GRW p.179, p.188).
 const OFF_HAND: i32 = -2;

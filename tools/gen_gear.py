@@ -462,13 +462,13 @@ for id, en, de, avail, cost in [
 
 # Core p.436-437 / GRW p.439-440.
 def resists(when, test="damage-resistance"):
-    return f"effects = [{{ dice = {{ pool = {{ test = {q(test)} }}, by = {{ per-level = 1 }}, when = {q(when)} }} }}]"
+    return f"effects = [{{ dice = {{ pool = {{ test = {q(test)} }}, by = {{ per-level = 1 }}, when = {q('condition/' + when)} }} }}]"
 
 BY_RATING = "{ per-level = 1 }"
 
 def limit_and_wifi_dice(skill, when, by=BY_RATING):
     """Adds to the limit, and with WiFi the same to the dice."""
-    bonus = lambda kind: f"{{ {kind} = {{ pool = {{ skill = {q(skill)} }}, by = {by}, when = {q(when)} }} }}"
+    bonus = lambda kind: f"{{ {kind} = {{ pool = {{ skill = {q('skill/' + skill)} }}, by = {by}, when = {q('condition/' + when)} }} }}"
     return f"effects = [{bonus('limit')}]\nwifi-effects = [{bonus('dice')}]"
 
 ADDS = "adds-avail = true"
@@ -602,13 +602,13 @@ for id, en, de, avail, legality, cost, extra in [
     g(id, (en, 448), (de, 452), "industrial-chemicals", cost, avail, legality, extra=extra)
 
 # Core p.448-450 / GRW p.453-454. Climbing with gear: +2 dice (p.134 in both).
-CLIMBING = 'effects = [{ dice = { pool = { skill = "gymnastics" }, by = 2, when = "climbing-with-gear" } }]'
+CLIMBING = 'effects = [{ dice = { pool = { skill = "skill/gymnastics" }, by = 2, when = "condition/climbing-with-gear" } }]'
 FLASHLIGHT = [fits("weapon-accessory"), 'mounts = ["top", "under"]', "sold-alone = true"]
 for id, en, de, page, avail, cost, extra in [
     ("climbing-gear", "Climbing gear", "Kletterausrüstung", 448, 0, 200, [CLIMBING]),
     ("diving-gear", "Diving gear", "Taucherausrüstung", 448, 6, 2000,
      [feature("breathing-air", "two-hours-air"),
-      'effects = [{ dice = { pool = { test = "damage-resistance" }, by = 1, when = "resisting-cold" } }]']),
+      'effects = [{ dice = { pool = { test = "damage-resistance" }, by = 1, when = "condition/resisting-cold" } }]']),
     ("flashlight", "Flashlight", "Taschenlampe", 449, 0, 25, [feature("flashlight"), *FLASHLIGHT]),
     ("flashlight-low-light", "Flashlight, low-light", "Taschenlampe, Restlicht", 449, 0, 25,
      [feature("low-light-flashlight"), *FLASHLIGHT]),
@@ -776,7 +776,7 @@ def implant(id, en, de, page, category, essence, cost, avail=0, legality=None, e
 
 def dice(pool, by, when=None, kind="dice"):
     pool = f"pool = {{ {pool} }}, " if pool else ""
-    return f"{{ {kind} = {{ {pool}by = {by}" + (f", when = {q(when)}" if when else "") + " } }"
+    return f"{{ {kind} = {{ {pool}by = {by}" + (f", when = {q('condition/' + when)}" if when else "") + " } }"
 
 def effects(*entries):
     return f"effects = [{', '.join(entries)}]"
@@ -788,7 +788,7 @@ def modification(kind, slots):
     """Of an implant that is also sold as a part."""
     return [f"slots = {slots}", fits(kind), "sold-alone = true"]
 
-PERCEPTION, VEHICLE = 'skill = "perception"', 'category = "vehicle"'
+PERCEPTION, VEHICLE = 'skill = "skill/perception"', 'category = "vehicle"'
 SIM = 'includes = ["device/sim-module"]'
 for id, en, de, essence, avail, legality, cost, extra in [
     ("kink-bomb", "Cortex bomb, kink", "Cortexbombe, Spleenbombe", 0, 12, F, 10000, modification("cyberlimb", 1)),
@@ -818,7 +818,7 @@ for id, en, de, essence, avail, legality, cost, extra in [
     ("ultrasound-sensor", "Ultrasound sensor", "Ultraschallsensor", 25, 10, None, per(12000),
      [RATED, *modification("cyberlimb", 2)]),
     ("voice-modulator", "Voice modulator", "Stimmenmodulator", 20, per(3), F, per(5000),
-     [RATED, effects(dice('skill = "impersonation"', BY_RATING))]),
+     [RATED, effects(dice('skill = "skill/impersonation"', BY_RATING))]),
 ]:
     implant(id, en, de, (452, 457), "headware", essence, cost, avail, legality, extra)
 implant("data-lock", "Data lock", "Datenschloss", (452, 457), "headware", 10, per(1000), per(2),
@@ -833,7 +833,7 @@ EYES = (453, 458)
 organ("cybereyes", "Cybereyes", "Cyberaugen", EYES, "eyeware", [4000, 6000, 10000, 14000],
       'includes = ["cyber/image-link"]', feature("built-in-camera"),
       # GRW p.458: all natural vision enhancements are lost.
-      'replaces = ["low-light-vision", "thermographic-vision"]')
+      'replaces = ["quality/low-light-vision", "quality/thermographic-vision"]')
 implant("image-link", "Image link", "Bildverbindung", EYES, "eyeware", 10, 1000, 4)
 BY_SLOTS = "{ per-rating = 1 }"
 for id, en, de, slots, avail, legality, cost, extra in [
@@ -885,7 +885,7 @@ ON_DEMAND = "on-demand = true"
 NO_WOUNDS = modify('"no-wound-modifiers"', 1)
 DAMAGE = 'test = "damage-resistance"'
 ARMOR = modify('"armor"')
-SKIN = 'replaces = ["dermal-armor"]'  # GRW p.459, p.465: a troll's bone deposits.
+SKIN = 'replaces = ["quality/dermal-armor"]'  # GRW p.459, p.465: a troll's bone deposits.
 BODY = (455, 460)
 LACINGS = [("plastic", "plastic", "Kunststoff", 50, 8, 8000), ("aluminum", "aluminum", "Aluminium", 100, 12, 18000),
            ("titanium", "titanium", "Titan", 150, 16, 30000)]
@@ -954,8 +954,8 @@ for id, en, de, kind, slots, avail, legality, cost, extra in [
      5, 6, None, 8000, [needs_wifi("quick-access")]),
     ("hydraulic-jacks", "Hydraulic jacks", "Sprunghydraulik", "cyberleg", BY_SLOTS, 9, None, per(2500),
      [RATED, "both-legs = true", feature("longer-jumps"),
-      effects(dice('skill = "gymnastics"', BY_RATING, "jumping-or-sprinting", "limit"),
-              dice('skill = "running"', BY_RATING, "jumping-or-sprinting", "limit")),
+      effects(dice('skill = "skill/gymnastics"', BY_RATING, "jumping-or-sprinting", "limit"),
+              dice('skill = "skill/running"', BY_RATING, "jumping-or-sprinting", "limit")),
       "wifi-" + effects(dice(None, 1, "jumping-sprinting-or-lifting"))]),
 ]:
     g(id, (en, 457), (de, 463), "cyberlimbs", cost, avail, legality,
@@ -964,7 +964,7 @@ for id, en, de, kind, slots, avail, legality, cost, extra in [
 # Core p.459-461 / GRW p.464-466.
 def helps(when, *skills):
     """With skills, or with whatever test the situation is."""
-    return effects(*(dice(f"skill = {q(s)}", BY_RATING, when) for s in skills))
+    return effects(*(dice(f"skill = {q('skill/' + s)}", BY_RATING, when) for s in skills))
 
 for id, en, de, essence, avail, legality, cost, extra in [
     ("adrenaline-pump", "Adrenaline pump", "Adrenalinpumpe", per(75), per(6), F, per(55000),
@@ -974,9 +974,9 @@ for id, en, de, essence, avail, legality, cost, extra in [
     # Beside no cyberware for the eyes: natural eyes are gone (GRW p.464).
     ("cats-eyes", "Cat's eyes", "Katzenaugen", 10, 4, None, 4000,
      ["excludes = [" + ", ".join(q(x[0]) for x in G if 'category = "eyeware"' in x[3] and "essence =" in x[3]) + "]",
-      'effects = [{ grant = { quality = "low-light-vision" } }]']),
+      'effects = [{ grant = { quality = "quality/low-light-vision" } }]']),
     ("enhanced-articulation", "Enhanced articulation", "Hochleistungsgelenke", 30, 12, None, 24000,
-     [effects(dice('skill = "escape-artist"', 1), modify('{ limit = "physical" }', 1))]),
+     [effects(dice('skill = "skill/escape-artist"', 1), modify('{ limit = "physical" }', 1))]),
     ("muscle-augmentation", "Muscle augmentation", "Muskelverstärkung", per(20), per(5), R, per(31000),
      [rated(4), effects(*augments(BY_RATING, "strength"))]),
     ("muscle-toner", "Muscle toner", "Muskelstraffung", per(20), per(5), R, per(32000),
@@ -1037,13 +1037,13 @@ FOCI = {
 }
 SPELLS, SPIRIT = 'choice = "spell-category"', 'choice = "spirit"'
 def about_spells(skill):
-    return f"{{ dice = {{ pool = {{ chosen-spells = {q(skill)} }}, by = {BY_RATING} }} }}"
+    return f"{{ dice = {{ pool = {{ chosen-spells = {q('skill/' + skill)} }}, by = {BY_RATING} }} }}"
 def spirits(skill):
-    return [SPIRIT, effects(f'{{ dice = {{ pool = {{ spirit = {{ skill = {q(skill)}, type = "chosen" }} }}, by = {BY_RATING} }} }}')]
+    return [SPIRIT, effects(f'{{ dice = {{ pool = {{ spirit = {{ skill = {q('skill/' + skill)}, type = "chosen" }} }}, by = {BY_RATING} }} }}')]
 for id, en, de, kind, extra in [
-    ("alchemical", "Alchemical focus", "Alchemiefokus", "enchanting", [effects(dice('skill = "alchemy"', BY_RATING))]),
+    ("alchemical", "Alchemical focus", "Alchemiefokus", "enchanting", [effects(dice('skill = "skill/alchemy"', BY_RATING))]),
     ("disenchanting", "Disenchanting focus", "Entzauberungsfokus", "enchanting",
-     [effects(dice('skill = "disenchanting"', BY_RATING, "touching-the-artifact"))]),
+     [effects(dice('skill = "skill/disenchanting"', BY_RATING, "touching-the-artifact"))]),
     ("centering", "Centering focus", "Zentrierungsfokus", "metamagic", [feature("adds-to-centering")]),
     ("flexible-signature", "Flexible signature focus", "Signaturschleier", "metamagic", [feature("adds-to-flexible-signature")]),
     ("masking", "Masking focus", "Maskierungsfokus", "metamagic", [feature("adds-to-masking")]),
@@ -1056,7 +1056,7 @@ for id, en, de, kind, extra in [
     ("counterspelling", "Counterspelling focus", "Antimagiefokus", "spell",
      [SPELLS, effects(about_spells("counterspelling"), dice(None, BY_RATING, "resisting-spells-of-the-focus"))]),
     ("ritual-spellcasting", "Ritual spellcasting focus", "Ritualfokus", "spell",
-     [SPELLS, effects(about_spells("ritual-spellcasting"), dice('skill = "ritual-spellcasting"', BY_RATING, "rituals-without-a-spell"))]),
+     [SPELLS, effects(about_spells("ritual-spellcasting"), dice('skill = "skill/ritual-spellcasting"', BY_RATING, "rituals-without-a-spell"))]),
     ("spellcasting", "Spellcasting focus", "Zauberspruchfokus", "spell", [SPELLS, effects(about_spells("spellcasting"))]),
     ("sustaining", "Sustaining focus", "Zauberspeicher", "spell", [SPELLS, feature("no-sustaining-penalty")]),
     # EN raises the limit of banishing, DE adds dice; DE wins.
@@ -1066,7 +1066,7 @@ for id, en, de, kind, extra in [
     # On top of the price of the weapon (ruling, user 2026-12-24). The weapon's own dice are in the code.
     ("weapon", "Weapon focus", "Waffenfokus", "weapon",
      [fits("weapon-focus"), feature("focus-melee-dice"),
-      effects(dice('skill = "astral-combat"', BY_RATING, "with-the-weapon-focus"))]),
+      effects(dice('skill = "skill/astral-combat"', BY_RATING, "with-the-weapon-focus"))]),
 ]:
     _, avail, cost, karma = FOCI[kind]
     g(id, (en, 461), (de, 467), "foci", per(cost), per(avail), R, extra=[FORCE, f"bonding = {karma}", *extra])

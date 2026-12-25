@@ -366,7 +366,7 @@ head = """# Knowledge skills and languages to choose from; any other is allowed 
 # of other skills that the specializations of this skill are the usual answers to.
 """
 write("data/knowledge-skills.toml", head + "".join(
-    f"\n[[knowledge-skill]]\nid = {q(id)}\nkind = {q(k)}\n"
+    f"\n[[knowledge-skill]]\nid = {q('knowledge-skill/' + id)}\nkind = {q(k)}\n"
     + (f"specializations = [{', '.join(q(s) for s, _ in specs)}]\n" if specs else "")
     + (f"answers = {q(ANSWERS[id])}\n" if id in ANSWERS else "")
     for id, k, _, specs, _ in entries))
@@ -374,8 +374,8 @@ for i, (lang, book, other) in enumerate([("en", "sr5", "fa"), ("de", "sr5-de", "
     tables = []
     for id, _, names, specs, page in entries:
         where = (other, REQUIRED[id][i]) if id in REQUIRED else (book, page[i])
-        table = f"[{id}]\nname = {q(names[i])}\nsource = {{ book = {q(where[0])}, page = {where[1]} }}\n"
+        table = f"[{q('knowledge-skill/' + id)}]\nname = {q(names[i])}\nsource = {{ book = {q('book/' + where[0])}, page = {where[1]} }}\n"
         if specs:
-            table += f"\n[{id}.specializations]\n" + "".join(f"{s} = {q(name[i])}\n" for s, name in specs)
+            table += f"\n[{q('knowledge-skill/' + id)}.specializations]\n" + "".join(f"{s} = {q(name[i])}\n" for s, name in specs)
         tables.append(table)
     write(f"data/lang/{lang}/knowledge-skills.toml", "\n".join(tables))

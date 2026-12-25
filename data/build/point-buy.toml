@@ -34,17 +34,17 @@ contact-karma-per-charisma = 3
 magic-type-rating = 1
 
 [metatype-karma]
-human = 0
-elf = 40
-dwarf = 50
-ork = 50
-troll = 90
+"metatype/human" = 0
+"metatype/elf" = 40
+"metatype/dwarf" = 50
+"metatype/ork" = 50
+"metatype/troll" = 90
 
 # Qualities that make the character awakened or emerged with Magic or
 # Resonance 1 (RF p.64-65, SL-DE p.148-149).
 [magic-type-karma]
-magician = 30
-mystic-adept = 35
-adept = 20
-aspected-magician = 15
-technomancer = 15
+"magic-type/magician" = 30
+"magic-type/mystic-adept" = 35
+"magic-type/adept" = 20
+"magic-type/aspected-magician" = 15
+"magic-type/technomancer" = 15

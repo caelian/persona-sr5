@@ -1,231 +1,231 @@
-[curse]
+["ritual/curse"]
 name = "Fluch"
-source = { book = "sr5-de", page = 296 }
+source = { book = "book/sr5-de", page = 296 }
 
-[prodigal-spell]
+["ritual/prodigal-spell"]
 name = "Fernzauber"
-source = { book = "sr5-de", page = 296 }
+source = { book = "book/sr5-de", page = 296 }
 
-[remote-sensing]
+["ritual/remote-sensing"]
 name = "Fernwahrnehmung"
-source = { book = "sr5-de", page = 296 }
+source = { book = "book/sr5-de", page = 296 }
 
-[ward]
+["ritual/ward"]
 name = "Hüter"
-source = { book = "sr5-de", page = 297 }
+source = { book = "book/sr5-de", page = 297 }
 
-[circle-of-protection]
+["ritual/circle-of-protection"]
 name = "Schutzkreis"
-source = { book = "sr5-de", page = 297 }
+source = { book = "book/sr5-de", page = 297 }
 
-[circle-of-healing]
+["ritual/circle-of-healing"]
 name = "Kreis der Heilung"
-source = { book = "sr5-de", page = 297 }
+source = { book = "book/sr5-de", page = 297 }
 
-[renascence]
+["ritual/renascence"]
 name = "Herrschaft"
-source = { book = "sr5-de", page = 296 }
+source = { book = "book/sr5-de", page = 296 }
 
-[watcher]
+["ritual/watcher"]
 name = "Watcher"
-source = { book = "sr5-de", page = 297 }
+source = { book = "book/sr5-de", page = 297 }
 
-[homunculus]
+["ritual/homunculus"]
 name = "Homunkulus"
-source = { book = "sr5-de", page = 297 }
+source = { book = "book/sr5-de", page = 297 }
 
-[aspect-mana-line]
+["ritual/aspect-mana-line"]
 name = "Manalinie ausrichten"
-source = { book = "sg-de", page = 154 }
+source = { book = "book/sg-de", page = 154 }
 
-[alarm-ward]
+["ritual/alarm-ward"]
 name = "Alarmhüter"
-source = { book = "sg-de", page = 142 }
+source = { book = "book/sg-de", page = 142 }
 
-[ally-conjuration]
+["ritual/ally-conjuration"]
 name = "Verbündetenbeschwörung"
-source = { book = "sg-de", page = 159 }
+source = { book = "book/sg-de", page = 159 }
 
-[astral-doppelganger]
+["ritual/astral-doppelganger"]
 name = "Astraler Doppelgänger"
-source = { book = "sg-de", page = 143 }
+source = { book = "book/sg-de", page = 143 }
 
-[atonement]
+["ritual/atonement"]
 name = "Sühne"
-source = { book = "sg-de", page = 158 }
+source = { book = "book/sg-de", page = 158 }
 
-[attune-animal]
+["ritual/attune-animal"]
 name = "[Tier] einstimmen"
-source = { book = "sg-de", page = 158 }
+source = { book = "book/sg-de", page = 158 }
 
-[attune-item]
+["ritual/attune-item"]
 name = "[Gegenstand] einstimmen"
-source = { book = "sg-de", page = 146 }
+source = { book = "book/sg-de", page = 146 }
 
-[augury-and-sortilege]
+["ritual/augury-and-sortilege"]
 name = "Prophezeiung und Wahrzauber"
-source = { book = "sg-de", page = 156 }
+source = { book = "book/sg-de", page = 156 }
 
-[blood-bond]
+["ritual/blood-bond"]
 name = "Blutsbande"
-source = { book = "sg-de", page = 144 }
+source = { book = "book/sg-de", page = 144 }
 
-[blood-rite]
+["ritual/blood-rite"]
 name = "Blutritus"
-source = { book = "sg-de", page = 144 }
+source = { book = "book/sg-de", page = 144 }
 
-[blood-sight]
+["ritual/blood-sight"]
 name = "Blutsicht"
-source = { book = "sg-de", page = 144 }
+source = { book = "book/sg-de", page = 144 }
 
-[calling-spirit-type]
+["ritual/calling-spirit-type"]
 name = "[Geisterart] rufen"
-source = { book = "sg-de", page = 148 }
+source = { book = "book/sg-de", page = 148 }
 
-[charged-ward]
+["ritual/charged-ward"]
 name = "Angriffshüter"
-source = { book = "sg-de", page = 143 }
+source = { book = "book/sg-de", page = 143 }
 
-[circle-of-cleansing]
+["ritual/circle-of-cleansing"]
 name = "Kreis der Reinigung"
-source = { book = "sg-de", page = 154 }
+source = { book = "book/sg-de", page = 154 }
 
-[death-mark]
+["ritual/death-mark"]
 name = "Todesspur"
-source = { book = "sg-de", page = 158 }
+source = { book = "book/sg-de", page = 158 }
 
-[dispersion-circle]
+["ritual/dispersion-circle"]
 name = "Verdünnungskreis"
-source = { book = "sg-de", page = 159 }
+source = { book = "book/sg-de", page = 159 }
 
-[door-wards]
+["ritual/door-wards"]
 name = "Türhüter"
-source = { book = "sg-de", page = 159 }
+source = { book = "book/sg-de", page = 159 }
 
-[empower]
+["ritual/empower"]
 name = "Stärken"
-source = { book = "sg-de", page = 157 }
+source = { book = "book/sg-de", page = 157 }
 
-[grave-binding]
+["ritual/grave-binding"]
 name = "Ewige Ruhe"
-source = { book = "sg-de", page = 145 }
+source = { book = "book/sg-de", page = 145 }
 
-[group-bond]
+["ritual/group-bond"]
 name = "Gruppenbindung"
-source = { book = "sg-de", page = 149 }
+source = { book = "book/sg-de", page = 149 }
 
-[imbue-item]
+["ritual/imbue-item"]
 name = "Gegenstand erfüllen"
-source = { book = "sg-de", page = 147 }
+source = { book = "book/sg-de", page = 147 }
 
-[kything]
+["ritual/kything"]
 name = "Kything"
-source = { book = "sg-de", page = 154 }
+source = { book = "book/sg-de", page = 154 }
 
-[far-sensing]
+["ritual/far-sensing"]
 name = "Ferngespür"
-source = { book = "sg-de", page = 145 }
+source = { book = "book/sg-de", page = 145 }
 
-[leeching]
+["ritual/leeching"]
 name = "Aussaugen"
-source = { book = "sg-de", page = 144 }
+source = { book = "book/sg-de", page = 144 }
 
-[ley-sight]
+["ritual/ley-sight"]
 name = "Leysicht"
-source = { book = "sg-de", page = 154 }
+source = { book = "book/sg-de", page = 154 }
 
-[light-of-dharma]
+["ritual/light-of-dharma"]
 name = "Licht des Dharma"
-source = { book = "sg-de", page = 154 }
+source = { book = "book/sg-de", page = 154 }
 
-[living-vessel-preparation]
+["ritual/living-vessel-preparation"]
 name = "Vorbereitung eines lebenden Geistergefäßes"
-source = { book = "sg-de", page = 159 }
+source = { book = "book/sg-de", page = 159 }
 
-[manifest-sha]
+["ritual/manifest-sha"]
 name = "Sha manifestieren"
-source = { book = "sg-de", page = 157 }
+source = { book = "book/sg-de", page = 157 }
 
-[masking-ward]
+["ritual/masking-ward"]
 name = "Maskierungshüter"
-source = { book = "sg-de", page = 155 }
+source = { book = "book/sg-de", page = 155 }
 
-[obfuscating-ward]
+["ritual/obfuscating-ward"]
 name = "Täuschungshüter"
-source = { book = "sg-de", page = 158 }
+source = { book = "book/sg-de", page = 158 }
 
-[polarized-ward]
+["ritual/polarized-ward"]
 name = "Polarisierter Hüter"
-source = { book = "sg-de", page = 156 }
+source = { book = "book/sg-de", page = 156 }
 
-[recharge-reagents]
+["ritual/recharge-reagents"]
 name = "Reagenzien aufladen"
-source = { book = "sg-de", page = 156 }
+source = { book = "book/sg-de", page = 156 }
 
-[ritual-of-change]
+["ritual/ritual-of-change"]
 name = "Ritual der Veränderung"
-source = { book = "sg-de", page = 157 }
+source = { book = "book/sg-de", page = 157 }
 
-[smudging]
+["ritual/smudging"]
 name = "Verwischen"
-source = { book = "sg-de", page = 159 }
+source = { book = "book/sg-de", page = 159 }
 
-[spirit-pact]
+["ritual/spirit-pact"]
 name = "Geisterpakt"
-source = { book = "sg-de", page = 149 }
+source = { book = "book/sg-de", page = 149 }
 
-[summon-great-form-spirit]
+["ritual/summon-great-form-spirit"]
 name = "Geist in Großer Gestalt beschwören"
-source = { book = "sg-de", page = 148 }
+source = { book = "book/sg-de", page = 148 }
 
-[trap-ward]
+["ritual/trap-ward"]
 name = "Fallenhüter"
-source = { book = "sg-de", page = 145 }
+source = { book = "book/sg-de", page = 145 }
 
-[whisper-of-bones]
+["ritual/whisper-of-bones"]
 name = "Knochenorakel"
-source = { book = "sg-de", page = 153 }
+source = { book = "book/sg-de", page = 153 }
 
-[forest-transformation]
+["ritual/forest-transformation"]
 name = "Waldverwandlung"
-source = { book = "vk", page = 52 }
+source = { book = "book/vk", page = 52 }
 
-[necro-summoning]
+["ritual/necro-summoning"]
 name = "Dunkelbeschwörung"
-source = { book = "vk", page = 52 }
+source = { book = "book/vk", page = 52 }
 
-[blood-bath]
+["ritual/blood-bath"]
 name = "Blutbad"
-source = { book = "vk", page = 126 }
+source = { book = "book/vk", page = 126 }
 
-[blood-oath]
+["ritual/blood-oath"]
 name = "Bluteid"
-source = { book = "vk", page = 127 }
+source = { book = "book/vk", page = 127 }
 
-[death-curse]
+["ritual/death-curse"]
 name = "Todesfluch"
-source = { book = "vk", page = 127 }
+source = { book = "book/vk", page = 127 }
 
-[guardian-bond]
+["ritual/guardian-bond"]
 name = "Schutzbande"
-source = { book = "vk", page = 127 }
+source = { book = "book/vk", page = 127 }
 
-[decrystalize]
+["ritual/decrystalize"]
 name = "Dekristallisieren"
-source = { book = "sz", page = 22 }
+source = { book = "book/sz", page = 22 }
 
-[mana-flow]
+["ritual/mana-flow"]
 name = "Manafluss"
-source = { book = "sz", page = 22 }
+source = { book = "book/sz", page = 22 }
 
-[mana-ebb]
+["ritual/mana-ebb"]
 name = "Manablase"
-source = { book = "sz", page = 22 }
+source = { book = "book/sz", page = 22 }
 
-[corps-cadavre]
+["ritual/corps-cadavre"]
 name = "Wiedergänger"
-source = { book = "hz", page = 124 }
+source = { book = "book/hz", page = 124 }
 
-[zombie]
+["ritual/zombie"]
 name = "Zombie"
-source = { book = "hz", page = 126 }
+source = { book = "book/hz", page = 126 }

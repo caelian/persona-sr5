@@ -3,14 +3,14 @@
 # "Logic + Willpower"). `spirits`: the spirit type per spell category.
 
 [[tradition]]
-id = "hermetic"
+id = "tradition/hermetic"
 drain = ["willpower", "logic"]
-spirits = { combat = "fire", detection = "air", health = "man", illusion = "water", manipulation = "earth" }
+spirits = { combat = "spirit/fire", detection = "spirit/air", health = "spirit/man", illusion = "spirit/water", manipulation = "spirit/earth" }
 
 [[tradition]]
-id = "shamanic"
+id = "tradition/shamanic"
 drain = ["willpower", "charisma"]
-spirits = { combat = "beasts", detection = "water", health = "earth", illusion = "air", manipulation = "man" }
+spirits = { combat = "spirit/beasts", detection = "spirit/water", health = "spirit/earth", illusion = "spirit/air", manipulation = "spirit/man" }
 
 # Street Grimoire p.41-53 / Strassengrimoire p.41-55. Values agree between the
 # editions; the last four are printed only in the German edition. SG p.40:
@@ -19,113 +19,113 @@ spirits = { combat = "beasts", detection = "water", health = "earth", illusion =
 # Wicca prints two Drain pools (Goddess / Gardnerian), split into two entries.
 
 [[tradition]]
-id = "aztec"
+id = "tradition/aztec"
 drain = ["willpower", "charisma"]
-spirits = { combat = "guardian", detection = "fire", health = "plant", illusion = "water", manipulation = "beasts" }
+spirits = { combat = "spirit/guardian", detection = "spirit/fire", health = "spirit/plant", illusion = "spirit/water", manipulation = "spirit/beasts" }
 
 [[tradition]]
-id = "black-magic"
+id = "tradition/black-magic"
 drain = ["willpower", "charisma"]
-spirits = { combat = "fire", detection = "water", health = "earth", illusion = "air", manipulation = "man" }
+spirits = { combat = "spirit/fire", detection = "spirit/water", health = "spirit/earth", illusion = "spirit/air", manipulation = "spirit/man" }
 
 [[tradition]]
-id = "buddhist"
+id = "tradition/buddhist"
 drain = ["willpower", "intuition"]
-spirits = { combat = "air", detection = "guidance", health = "earth", illusion = "fire", manipulation = "water" }
+spirits = { combat = "spirit/air", detection = "spirit/guidance", health = "spirit/earth", illusion = "spirit/fire", manipulation = "spirit/water" }
 
 [[tradition]]
-id = "chaos"
+id = "tradition/chaos"
 drain = ["willpower", "intuition"]
-spirits = { combat = "fire", detection = "air", health = "earth", illusion = "man", manipulation = "water" }
+spirits = { combat = "spirit/fire", detection = "spirit/air", health = "spirit/earth", illusion = "spirit/man", manipulation = "spirit/water" }
 
 [[tradition]]
-id = "christian-theurgy"
+id = "tradition/christian-theurgy"
 drain = ["willpower", "charisma"]
-spirits = { combat = "fire", detection = "water", health = "air", illusion = "earth", manipulation = "guidance" }
+spirits = { combat = "spirit/fire", detection = "spirit/water", health = "spirit/air", illusion = "spirit/earth", manipulation = "spirit/guidance" }
 
 [[tradition]]
-id = "druidic"
+id = "tradition/druidic"
 drain = ["willpower", "intuition"]
-spirits = { combat = "beasts", detection = "water", health = "plant", illusion = "air", manipulation = "earth" }
+spirits = { combat = "spirit/beasts", detection = "spirit/water", health = "spirit/plant", illusion = "spirit/air", manipulation = "spirit/earth" }
 
 [[tradition]]
-id = "hindu"
+id = "tradition/hindu"
 drain = ["willpower", "logic"]
-spirits = { combat = "beasts", detection = "water", health = "plant", illusion = "air", manipulation = "earth" }
+spirits = { combat = "spirit/beasts", detection = "spirit/water", health = "spirit/plant", illusion = "spirit/air", manipulation = "spirit/earth" }
 
 [[tradition]]
 # "Don't take mentor spirits" (SG p.46, FA p.69 adds a Holy Text exception):
 # ruling 2026-12-21, flavour, not checked.
-id = "islamic"
+id = "tradition/islamic"
 drain = ["willpower", "logic"]
-spirits = { combat = "guardian", detection = "earth", health = "plant", illusion = "air", manipulation = "fire" }
+spirits = { combat = "spirit/guardian", detection = "spirit/earth", health = "spirit/plant", illusion = "spirit/air", manipulation = "spirit/fire" }
 
 [[tradition]]
-id = "path-of-the-wheel"
+id = "tradition/path-of-the-wheel"
 drain = ["willpower", "charisma"]
-spirits = { combat = "earth", detection = "guidance", health = "air", illusion = "water", manipulation = "fire" }
+spirits = { combat = "spirit/earth", detection = "spirit/guidance", health = "spirit/air", illusion = "spirit/water", manipulation = "spirit/fire" }
 
 [[tradition]]
-id = "qabbalistic"
+id = "tradition/qabbalistic"
 drain = ["willpower", "logic"]
-spirits = { combat = "air", detection = "earth", health = "fire", illusion = "water", manipulation = "task" }
+spirits = { combat = "spirit/air", detection = "spirit/earth", health = "spirit/fire", illusion = "spirit/water", manipulation = "spirit/task" }
 possession = true
 
 [[tradition]]
-id = "shinto"
+id = "tradition/shinto"
 drain = ["willpower", "charisma"]
-spirits = { combat = "air", detection = "water", health = "plant", illusion = "beasts", manipulation = "man" }
+spirits = { combat = "spirit/air", detection = "spirit/water", health = "spirit/plant", illusion = "spirit/beasts", manipulation = "spirit/man" }
 
 [[tradition]]
-id = "sioux"
+id = "tradition/sioux"
 drain = ["willpower", "intuition"]
-spirits = { combat = "beasts", detection = "plant", health = "fire", illusion = "air", manipulation = "guardian" }
+spirits = { combat = "spirit/beasts", detection = "spirit/plant", health = "spirit/fire", illusion = "spirit/air", manipulation = "spirit/guardian" }
 
 [[tradition]]
-id = "vodou"
+id = "tradition/vodou"
 drain = ["willpower", "charisma"]
-spirits = { combat = "guardian", detection = "water", health = "man", illusion = "guidance", manipulation = "task" }
+spirits = { combat = "spirit/guardian", detection = "spirit/water", health = "spirit/man", illusion = "spirit/guidance", manipulation = "spirit/task" }
 possession = true
 
 [[tradition]]
-id = "wicca-goddess"
+id = "tradition/wicca-goddess"
 drain = ["willpower", "intuition"]
-spirits = { combat = "fire", detection = "water", health = "plant", illusion = "air", manipulation = "earth" }
+spirits = { combat = "spirit/fire", detection = "spirit/water", health = "spirit/plant", illusion = "spirit/air", manipulation = "spirit/earth" }
 
 [[tradition]]
-id = "wicca-gardnerian"
+id = "tradition/wicca-gardnerian"
 drain = ["willpower", "logic"]
-spirits = { combat = "fire", detection = "water", health = "plant", illusion = "air", manipulation = "earth" }
+spirits = { combat = "spirit/fire", detection = "spirit/water", health = "spirit/plant", illusion = "spirit/air", manipulation = "spirit/earth" }
 
 [[tradition]]
-id = "wuxing"
+id = "tradition/wuxing"
 drain = ["willpower", "logic"]
-spirits = { combat = "fire", detection = "earth", health = "plant", illusion = "water", manipulation = "guidance" }
+spirits = { combat = "spirit/fire", detection = "spirit/earth", health = "spirit/plant", illusion = "spirit/water", manipulation = "spirit/guidance" }
 
 [[tradition]]
-id = "zoroastrian"
+id = "tradition/zoroastrian"
 drain = ["willpower", "logic"]
-spirits = { combat = "man", detection = "water", health = "fire", illusion = "air", manipulation = "plant" }
+spirits = { combat = "spirit/man", detection = "spirit/water", health = "spirit/fire", illusion = "spirit/air", manipulation = "spirit/plant" }
 
 [[tradition]]
-id = "brocken-witches"
+id = "tradition/brocken-witches"
 drain = ["willpower", "intuition"]
-spirits = { combat = "beasts", detection = "air", health = "plant", illusion = "water", manipulation = "fire" }
+spirits = { combat = "spirit/beasts", detection = "spirit/air", health = "spirit/plant", illusion = "spirit/water", manipulation = "spirit/fire" }
 
 [[tradition]]
-id = "faustian"
+id = "tradition/faustian"
 drain = ["willpower", "logic"]
-spirits = { combat = "fire", detection = "earth", health = "guidance", illusion = "water", manipulation = "man" }
+spirits = { combat = "spirit/fire", detection = "spirit/earth", health = "spirit/guidance", illusion = "spirit/water", manipulation = "spirit/man" }
 
 [[tradition]]
-id = "sorbian-theurgy"
+id = "tradition/sorbian-theurgy"
 drain = ["willpower", "charisma"]
-spirits = { combat = "water", detection = "beasts", health = "earth", illusion = "air", manipulation = "man" }
+spirits = { combat = "spirit/water", detection = "spirit/beasts", health = "spirit/earth", illusion = "spirit/air", manipulation = "spirit/man" }
 
 [[tradition]]
-id = "street-witches"
+id = "tradition/street-witches"
 drain = ["willpower", "charisma"]
-spirits = { combat = "fire", detection = "man", health = "guidance", illusion = "water", manipulation = "air" }
+spirits = { combat = "spirit/fire", detection = "spirit/man", health = "spirit/guidance", illusion = "spirit/water", manipulation = "spirit/air" }
 
 # Forbidden Arcana p.61-94 / Verbotene Kuenste p.61-93. Values agree between the
 # editions except Pariah's Drain (EN "-", DE Willpower + Willpower; DE wins).
@@ -141,169 +141,169 @@ spirits = { combat = "fire", detection = "man", health = "guidance", illusion = 
 # Berserker: DE wins, the free power is the Berserker adept power.
 
 [[tradition]]
-id = "druidic-fa"
+id = "tradition/druidic-fa"
 drain = ["willpower", "charisma"]
-spirits = { combat = "beasts", detection = "water", health = "plant", illusion = "air", manipulation = "earth" }
+spirits = { combat = "spirit/beasts", detection = "spirit/water", health = "spirit/plant", illusion = "spirit/air", manipulation = "spirit/earth" }
 unmodelled = true
 
 [[tradition]]
-id = "norse"
+id = "tradition/norse"
 drain = ["willpower", "charisma"]
-spirits = { combat = "guardian", detection = "earth", health = "plant", illusion = "air", manipulation = "fire" }
+spirits = { combat = "spirit/guardian", detection = "spirit/earth", health = "spirit/plant", illusion = "spirit/air", manipulation = "spirit/fire" }
 
 [[tradition]]
-id = "black-magic-traditional"
+id = "tradition/black-magic-traditional"
 drain = ["willpower", "charisma"]
-spirits = { combat = "fire", detection = "water", health = "earth", illusion = "air", manipulation = "man" }
+spirits = { combat = "spirit/fire", detection = "spirit/water", health = "spirit/earth", illusion = "spirit/air", manipulation = "spirit/man" }
 # FA p.61 / VK p.74.
 effects = [
-    { dice = { pool = { skill = "spellcasting" }, by = 2, when = "casting-on-self" } },
-    { dice = { pool = { skill = "ritual-spellcasting" }, by = 2, when = "casting-on-self" } },
+    { dice = { pool = { skill = "skill/spellcasting" }, by = 2, when = "condition/casting-on-self" } },
+    { dice = { pool = { skill = "skill/ritual-spellcasting" }, by = 2, when = "condition/casting-on-self" } },
 ]
 # VK p.74. The ally is a Zersetzer (CK p.133; EN a boggle).
-free-qualities = ["animal-familiar", "dark-ally"]
+free-qualities = ["quality/animal-familiar", "quality/dark-ally"]
 unmodelled = true
 
 [[tradition]]
-id = "buddhist-traditionalist"
+id = "tradition/buddhist-traditionalist"
 drain = ["willpower", "intuition"]
-spirits = { combat = "air", detection = "guidance", health = "earth", illusion = "fire", manipulation = "water" }
+spirits = { combat = "spirit/air", detection = "spirit/guidance", health = "spirit/earth", illusion = "spirit/fire", manipulation = "spirit/water" }
 # VK p.61: Barehanded Adept for adepts only (EN everyone), as the quality requires.
-free-qualities = ["barehanded-adept", "spiritual-pilgrim", "spiritual-lodge"]
+free-qualities = ["quality/barehanded-adept", "quality/spiritual-pilgrim", "quality/spiritual-lodge"]
 unmodelled = true
 
 [[tradition]]
-id = "christian-theurgy-traditional"
+id = "tradition/christian-theurgy-traditional"
 drain = ["willpower", "charisma"]
-spirits = { combat = "fire", detection = "water", health = "air", illusion = "earth", manipulation = "guidance" }
+spirits = { combat = "spirit/fire", detection = "spirit/water", health = "spirit/air", illusion = "spirit/earth", manipulation = "spirit/guidance" }
 unmodelled = true
 
 [[tradition]]
-id = "christian-theurgy-vigilia"
+id = "tradition/christian-theurgy-vigilia"
 drain = ["willpower", "charisma"]
-spirits = { combat = "fire", detection = "water", health = "air", illusion = "earth", manipulation = "guidance" }
+spirits = { combat = "spirit/fire", detection = "spirit/water", health = "spirit/air", illusion = "spirit/earth", manipulation = "spirit/guidance" }
 # Missing: the Pacifist quality without its Karma (VK p.63), not in the catalogue.
 unmodelled = true
 
 [[tradition]]
-id = "christian-theurgy-westphalian"
+id = "tradition/christian-theurgy-westphalian"
 drain = ["willpower", "charisma"]
-spirits = { combat = "fire", detection = "water", health = "air", illusion = "earth", manipulation = "guidance" }
+spirits = { combat = "spirit/fire", detection = "spirit/water", health = "spirit/air", illusion = "spirit/earth", manipulation = "spirit/guidance" }
 # FA p.64 / VK p.63.
 effects = [
-    { dice = { pool = { skill = "banishing" }, by = 2 } },
+    { dice = { pool = { skill = "skill/banishing" }, by = 2 } },
 ]
 # VK p.63.
-free-qualities = ["vexcraft"]
+free-qualities = ["quality/vexcraft"]
 unmodelled = true
 
 [[tradition]]
-id = "druidic-traditionalist"
+id = "tradition/druidic-traditionalist"
 drain = ["willpower", "charisma"]
-spirits = { combat = "beasts", detection = "water", health = "plant", illusion = "air", manipulation = "earth" }
+spirits = { combat = "spirit/beasts", detection = "spirit/water", health = "spirit/plant", illusion = "spirit/air", manipulation = "spirit/earth" }
 # FA p.66 / VK p.65.
-free-qualities = ["mentor-spirit"]
+free-qualities = ["quality/mentor-spirit"]
 unmodelled = true
 
 [[tradition]]
-id = "druidic-wild"
+id = "tradition/druidic-wild"
 drain = ["willpower", "charisma"]
-spirits = { combat = "beasts", detection = "water", health = "plant", illusion = "air", manipulation = "earth" }
+spirits = { combat = "spirit/beasts", detection = "spirit/water", health = "spirit/plant", illusion = "spirit/air", manipulation = "spirit/earth" }
 unmodelled = true
 
 [[tradition]]
-id = "druidic-english"
+id = "tradition/druidic-english"
 drain = ["willpower", "charisma"]
-spirits = { combat = "beasts", detection = "water", health = "plant", illusion = "air", manipulation = "earth" }
+spirits = { combat = "spirit/beasts", detection = "spirit/water", health = "spirit/plant", illusion = "spirit/air", manipulation = "spirit/earth" }
 unmodelled = true
 
 [[tradition]]
-id = "norse-godi"
+id = "tradition/norse-godi"
 drain = ["willpower", "charisma"]
-spirits = { combat = "guardian", detection = "earth", health = "plant", illusion = "air", manipulation = "fire" }
+spirits = { combat = "spirit/guardian", detection = "spirit/earth", health = "spirit/plant", illusion = "spirit/air", manipulation = "spirit/fire" }
 # VK p.71 (EN prints the rule instead of the quality).
-free-qualities = ["durable-preparations"]
+free-qualities = ["quality/durable-preparations"]
 unmodelled = true
 
 [[tradition]]
-id = "norse-cunning-woman"
+id = "tradition/norse-cunning-woman"
 drain = ["willpower", "charisma"]
-spirits = { combat = "guardian", detection = "earth", health = "plant", illusion = "air", manipulation = "fire" }
+spirits = { combat = "spirit/guardian", detection = "spirit/earth", health = "spirit/plant", illusion = "spirit/air", manipulation = "spirit/fire" }
 unmodelled = true
 
 [[tradition]]
-id = "norse-seidman"
+id = "tradition/norse-seidman"
 drain = ["willpower", "charisma"]
-spirits = { combat = "guardian", detection = "earth", health = "plant", illusion = "air", manipulation = "fire" }
+spirits = { combat = "spirit/guardian", detection = "spirit/earth", health = "spirit/plant", illusion = "spirit/air", manipulation = "spirit/fire" }
 # FA p.68 / VK p.71.
-free-qualities = ["dedicated-conjurer"]
+free-qualities = ["quality/dedicated-conjurer"]
 unmodelled = true
 
 [[tradition]]
-id = "norse-berserker"
+id = "tradition/norse-berserker"
 drain = ["willpower", "charisma"]
-spirits = { combat = "guardian", detection = "earth", health = "plant", illusion = "air", manipulation = "fire" }
-adept = [{ power = ["berserk"] }]
+spirits = { combat = "spirit/guardian", detection = "spirit/earth", health = "spirit/plant", illusion = "spirit/air", manipulation = "spirit/fire" }
+adept = [{ power = ["adept-power/berserk"] }]
 unmodelled = true
 
 [[tradition]]
-id = "islamic-alchemist"
+id = "tradition/islamic-alchemist"
 drain = ["willpower", "logic"]
-spirits = { combat = "guardian", detection = "earth", health = "plant", illusion = "air", manipulation = "fire" }
+spirits = { combat = "spirit/guardian", detection = "spirit/earth", health = "spirit/plant", illusion = "spirit/air", manipulation = "spirit/fire" }
 unmodelled = true
 
 [[tradition]]
-id = "islamic-quranic"
+id = "tradition/islamic-quranic"
 drain = ["willpower", "logic"]
-spirits = { combat = "guardian", detection = "earth", health = "plant", illusion = "air", manipulation = "fire" }
+spirits = { combat = "spirit/guardian", detection = "spirit/earth", health = "spirit/plant", illusion = "spirit/air", manipulation = "spirit/fire" }
 unmodelled = true
 
 [[tradition]]
-id = "islamic-djinn"
+id = "tradition/islamic-djinn"
 drain = ["willpower", "logic"]
-spirits = { combat = "beasts", detection = "earth", health = "air", illusion = "water", manipulation = "fire" }
+spirits = { combat = "spirit/beasts", detection = "spirit/earth", health = "spirit/air", illusion = "spirit/water", manipulation = "spirit/fire" }
 unmodelled = true
 
 [[tradition]]
-id = "shamanic-traditionalist"
+id = "tradition/shamanic-traditionalist"
 drain = ["willpower", "charisma"]
-spirits = { combat = "beasts", detection = "water", health = "earth", illusion = "air", manipulation = "man" }
+spirits = { combat = "spirit/beasts", detection = "spirit/water", health = "spirit/earth", illusion = "spirit/air", manipulation = "spirit/man" }
 # FA p.74 / VK p.72; stacks with the mentor's bonus.
 effects = [
-    { dice = { pool = { skill = "spellcasting" }, by = 1, when = "mentor-or-local-spell" } },
+    { dice = { pool = { skill = "skill/spellcasting" }, by = 1, when = "condition/mentor-or-local-spell" } },
 ]
 # FA p.74 / VK p.72: Harmony with Nature. Missing: Spirit Affinity at initiate grade 3.
-free-qualities = ["code-of-honor"]
+free-qualities = ["quality/code-of-honor"]
 unmodelled = true
 
 [[tradition]]
-id = "shamanic-ancestor"
+id = "tradition/shamanic-ancestor"
 drain = ["willpower", "charisma"]
-spirits = { combat = "beasts", detection = "water", health = "earth", illusion = "air", manipulation = "man" }
+spirits = { combat = "spirit/beasts", detection = "spirit/water", health = "spirit/earth", illusion = "spirit/air", manipulation = "spirit/man" }
 # FA p.74 / VK p.72: +2 for spirits of man, -2 for every other type (also types
 # a metamagic adds later).
 effects = [
-    { dice = { pool = { spirit = { skill = "summoning", type = "man" } }, by = 2 } },
-    { dice = { pool = { spirit = { skill = "summoning", except = ["man"] } }, by = -2 } },
+    { dice = { pool = { spirit = { skill = "skill/summoning", type = "spirit/man" } }, by = 2 } },
+    { dice = { pool = { spirit = { skill = "skill/summoning", except = ["spirit/man"] } }, by = -2 } },
 ]
 unmodelled = true
 
 [[tradition]]
-id = "cosmic"
+id = "tradition/cosmic"
 drain = ["willpower", "logic"]
-spirits = { combat = "earth", detection = "guidance", health = "water", illusion = "air", manipulation = "fire" }
+spirits = { combat = "spirit/earth", detection = "spirit/guidance", health = "spirit/water", illusion = "spirit/air", manipulation = "spirit/fire" }
 unmodelled = true
 
 [[tradition]]
-id = "draconic"
+id = "tradition/draconic"
 drain = ["willpower", "magic"]
 spirits = { combat = "any", detection = "any", health = "any", illusion = "any", manipulation = "any" }
 unmodelled = true
 
 [[tradition]]
-id = "elder-god"
+id = "tradition/elder-god"
 drain = ["willpower", "intuition"]
-spirits = { combat = "task", detection = "guardian", health = "earth", illusion = "fire", manipulation = "water" }
+spirits = { combat = "spirit/task", detection = "spirit/guardian", health = "spirit/earth", illusion = "spirit/fire", manipulation = "spirit/water" }
 # FA p.79 / VK p.75: "alle Entzugswiderstandsproben", adept Drain too.
 effects = [
     { dice = { pool = { test = "drain" }, by = -2 } },
@@ -313,19 +313,19 @@ effects = [
 unmodelled = true
 
 [[tradition]]
-id = "green"
+id = "tradition/green"
 drain = ["willpower", "charisma"]
-spirits = { combat = "plant", detection = ["earth", "plant"], health = ["water", "plant"], illusion = ["air", "plant"], manipulation = "fire" }
+spirits = { combat = "spirit/plant", detection = ["spirit/earth", "spirit/plant"], health = ["spirit/water", "spirit/plant"], illusion = ["spirit/air", "spirit/plant"], manipulation = "spirit/fire" }
 # FA p.80 / VK p.78.
 effects = [
-    { dice = { pool = { spirit = { skill = "summoning", type = "plant" } }, by = 2 } },
+    { dice = { pool = { spirit = { skill = "skill/summoning", type = "spirit/plant" } }, by = 2 } },
 ]
 unmodelled = true
 
 [[tradition]]
-id = "missionist"
+id = "tradition/missionist"
 drain = ["willpower", "charisma"]
-spirits = { combat = "man", detection = "air", health = "water", illusion = "fire", manipulation = "earth" }
+spirits = { combat = "spirit/man", detection = "spirit/air", health = "spirit/water", illusion = "spirit/fire", manipulation = "spirit/earth" }
 # FA p.81 / VK p.81.
 effects = [
     { dice = { pool = { spell-category = "health" }, by = 2 } },
@@ -334,56 +334,56 @@ effects = [
 unmodelled = true
 
 [[tradition]]
-id = "necro"
+id = "tradition/necro"
 drain = ["willpower", "logic"]
-spirits = { combat = "corpse", detection = "carcass", health = "rot", illusion = "detritus", manipulation = "palefire" }
+spirits = { combat = "spirit/corpse", detection = "spirit/carcass", health = "spirit/rot", illusion = "spirit/detritus", manipulation = "spirit/palefire" }
 possession = true
 unmodelled = true
 
 [[tradition]]
-id = "olympianism"
+id = "tradition/olympianism"
 drain = ["willpower", "logic"]
-spirits = { combat = "guardian", detection = "air", health = "earth", illusion = "water", manipulation = "fire" }
+spirits = { combat = "spirit/guardian", detection = "spirit/air", health = "spirit/earth", illusion = "spirit/water", manipulation = "spirit/fire" }
 
 [[tradition]]
-id = "pariah"
+id = "tradition/pariah"
 drain = ["willpower", "willpower"]
 # FA p.86 / VK p.85.
 effects = [
-    { dice = { pool = { skill = "counterspelling" }, by = 2 } },
-    { dice = { pool = { skill = "banishing" }, by = 2 } },
-    { dice = { pool = { skill = "disenchanting" }, by = 2 } },
+    { dice = { pool = { skill = "skill/counterspelling" }, by = 2 } },
+    { dice = { pool = { skill = "skill/banishing" }, by = 2 } },
+    { dice = { pool = { skill = "skill/disenchanting" }, by = 2 } },
 ]
 unmodelled = true
 
 [[tradition]]
-id = "planar"
+id = "tradition/planar"
 drain = ["willpower", "logic"]
-spirits = { combat = "guardian", detection = "guidance", health = "water", illusion = "air", manipulation = "task" }
+spirits = { combat = "spirit/guardian", detection = "spirit/guidance", health = "spirit/water", illusion = "spirit/air", manipulation = "spirit/task" }
 unmodelled = true
 
 [[tradition]]
-id = "red"
+id = "tradition/red"
 drain = ["willpower", "intuition"]
-spirits = { combat = "beasts", detection = ["air", "beasts"], health = ["water", "beasts"], illusion = ["earth", "beasts"], manipulation = "man" }
+spirits = { combat = "spirit/beasts", detection = ["spirit/air", "spirit/beasts"], health = ["spirit/water", "spirit/beasts"], illusion = ["spirit/earth", "spirit/beasts"], manipulation = "spirit/man" }
 # FA p.89 / VK p.90.
 effects = [
-    { dice = { pool = { spirit = { skill = "summoning", type = "beasts" } }, by = 2 } },
+    { dice = { pool = { spirit = { skill = "skill/summoning", type = "spirit/beasts" } }, by = 2 } },
 ]
 unmodelled = true
 
 [[tradition]]
-id = "romani"
+id = "tradition/romani"
 drain = ["willpower", "willpower"]
-spirits = { combat = "fire", detection = "air", health = "plant", illusion = "water", manipulation = "earth" }
+spirits = { combat = "spirit/fire", detection = "spirit/air", health = "spirit/plant", illusion = "spirit/water", manipulation = "spirit/earth" }
 # FA p.91 / VK p.89.
 free-mastery = 5
 unmodelled = true
 
 [[tradition]]
-id = "tarot"
+id = "tradition/tarot"
 drain = ["willpower", "logic"]
-spirits = { combat = "air", detection = "fire", health = "water", illusion = "man", manipulation = "earth" }
+spirits = { combat = "spirit/air", detection = "spirit/fire", health = "spirit/water", illusion = "spirit/man", manipulation = "spirit/earth" }
 unmodelled = true
 
 # Shadow Spells p.3-5 / Schattenzauber p.3-5. `norse-ssp`: the older Norse entry,
@@ -391,70 +391,70 @@ unmodelled = true
 # flavour, not checked (as Islamic, ruling 2026-12-21).
 
 [[tradition]]
-id = "aboriginal"
+id = "tradition/aboriginal"
 drain = ["willpower", "charisma"]
-spirits = { combat = "beasts", detection = "earth", health = "plant", illusion = "guidance", manipulation = "air" }
+spirits = { combat = "spirit/beasts", detection = "spirit/earth", health = "spirit/plant", illusion = "spirit/guidance", manipulation = "spirit/air" }
 
 [[tradition]]
-id = "egyptian"
+id = "tradition/egyptian"
 drain = ["willpower", "intuition"]
-spirits = { combat = "fire", detection = "earth", health = "air", illusion = "guidance", manipulation = "water" }
+spirits = { combat = "spirit/fire", detection = "spirit/earth", health = "spirit/air", illusion = "spirit/guidance", manipulation = "spirit/water" }
 possession = true
 
 [[tradition]]
-id = "norse-ssp"
+id = "tradition/norse-ssp"
 drain = ["willpower", "logic"]
-spirits = { combat = "guardian", detection = "earth", health = "plant", illusion = "air", manipulation = "fire" }
+spirits = { combat = "spirit/guardian", detection = "spirit/earth", health = "spirit/plant", illusion = "spirit/air", manipulation = "spirit/fire" }
 
 [[tradition]]
-id = "psionic"
+id = "tradition/psionic"
 drain = ["willpower", "intuition"]
-spirits = { combat = "fire", detection = "air", health = "man", illusion = "guidance", manipulation = "task" }
+spirits = { combat = "spirit/fire", detection = "spirit/air", health = "spirit/man", illusion = "spirit/guidance", manipulation = "spirit/task" }
 possession = true
 
 # Hard Targets p.130 / Harte Ziele p.125.
 
 [[tradition]]
-id = "obeah"
+id = "tradition/obeah"
 drain = ["willpower", "charisma"]
-spirits = { combat = "fire", detection = "water", health = "man", illusion = "guidance", manipulation = "task" }
+spirits = { combat = "spirit/fire", detection = "spirit/water", health = "spirit/man", illusion = "spirit/guidance", manipulation = "spirit/task" }
 
 [[tradition]]
-id = "santeria"
+id = "tradition/santeria"
 drain = ["willpower", "intuition"]
-spirits = { combat = "guidance", detection = "guardian", health = "earth", illusion = "man", manipulation = "water" }
+spirits = { combat = "spirit/guidance", detection = "spirit/guardian", health = "spirit/earth", illusion = "spirit/man", manipulation = "spirit/water" }
 possession = true
 
 # State of the Art ADL p.111-116, German only; the English names are ours. The
 # Armanen order takes only humans: membership, not a rule of the tradition.
 
 [[tradition]]
-id = "armanen"
+id = "tradition/armanen"
 drain = ["willpower", "logic"]
-spirits = { combat = "guardian", detection = "guidance", health = "earth", illusion = "water", manipulation = "task" }
+spirits = { combat = "spirit/guardian", detection = "spirit/guidance", health = "spirit/earth", illusion = "spirit/water", manipulation = "spirit/task" }
 
 [[tradition]]
-id = "dianism"
+id = "tradition/dianism"
 drain = ["willpower", "intuition"]
-spirits = { combat = "beasts", detection = "fire", health = "air", illusion = "water", manipulation = "man" }
+spirits = { combat = "spirit/beasts", detection = "spirit/fire", health = "spirit/air", illusion = "spirit/water", manipulation = "spirit/man" }
 
 [[tradition]]
-id = "frisian"
+id = "tradition/frisian"
 drain = ["willpower", "logic"]
-spirits = { combat = "water", detection = "earth", health = "guidance", illusion = "air", manipulation = "plant" }
+spirits = { combat = "spirit/water", detection = "spirit/earth", health = "spirit/guidance", illusion = "spirit/air", manipulation = "spirit/plant" }
 
 [[tradition]]
-id = "roma-street-nomads"
+id = "tradition/roma-street-nomads"
 drain = ["willpower", "charisma"]
-spirits = { combat = "guardian", detection = "beasts", health = "plant", illusion = "air", manipulation = "man" }
+spirits = { combat = "spirit/guardian", detection = "spirit/beasts", health = "spirit/plant", illusion = "spirit/air", manipulation = "spirit/man" }
 
 [[tradition]]
-id = "svetovid"
+id = "tradition/svetovid"
 drain = ["willpower", "charisma"]
-spirits = { combat = "earth", detection = "guidance", health = "plant", illusion = "man", manipulation = "water" }
+spirits = { combat = "spirit/earth", detection = "spirit/guidance", health = "spirit/plant", illusion = "spirit/man", manipulation = "spirit/water" }
 possession = true
 
 [[tradition]]
-id = "troll-shamanism"
+id = "tradition/troll-shamanism"
 drain = ["willpower", "intuition"]
-spirits = { combat = "fire", detection = "earth", health = "guardian", illusion = "water", manipulation = "plant" }
+spirits = { combat = "spirit/fire", detection = "spirit/earth", health = "spirit/guardian", illusion = "spirit/water", manipulation = "spirit/plant" }

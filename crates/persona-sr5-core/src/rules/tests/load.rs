@@ -5,28 +5,28 @@ fn data_loads() {
     let rules = Rules::load(Path::new(DATA)).unwrap_or_else(|e| panic!("{e:#?}"));
     assert!(rules.missing_text("de").is_empty());
 
-    let elf = find(&rules.metatypes, "elf");
+    let elf = find(&rules.metatypes, "metatype/elf");
     assert_eq!(
         (elf.attributes.charisma.min, elf.attributes.charisma.max),
         (3, 8)
     );
     assert!(
-        matches!(&elf.effects[0], Effect::Grant { quality, .. } if quality == "low-light-vision")
+        matches!(&elf.effects[0], Effect::Grant { quality, .. } if quality == "quality/low-light-vision")
     );
     assert!(!elf.unmodelled);
-    let troll = find(&rules.metatypes, "troll");
+    let troll = find(&rules.metatypes, "metatype/troll");
     assert_eq!(
         (troll.attributes.body.min, troll.attributes.body.max),
         (5, 10)
     );
     assert!(!troll.unmodelled);
-    assert!(find(&rules.qualities, "weak-immune-system").unmodelled);
+    assert!(find(&rules.qualities, "quality/weak-immune-system").unmodelled);
 
-    let skill = find(&rules.skills, "aeronautics-mechanic");
+    let skill = find(&rules.skills, "skill/aeronautics-mechanic");
     assert_eq!(skill.attribute, Attribute::Logic);
-    assert_eq!(skill.group.as_deref(), Some("engineering"));
+    assert_eq!(skill.group.as_deref(), Some("skill-group/engineering"));
 
-    let exceptional = find(&rules.qualities, "exceptional-attribute");
+    let exceptional = find(&rules.qualities, "quality/exceptional-attribute");
     let Effect::Choose { attribute, then } = &exceptional.effects[0] else {
         panic!("expected choose");
     };
@@ -38,7 +38,7 @@ fn data_loads() {
             by: Amount::Flat(1)
         }
     ));
-    let lucky = find(&rules.qualities, "lucky");
+    let lucky = find(&rules.qualities, "quality/lucky");
     assert!(matches!(
         lucky.effects[0],
         Effect::Modify {
@@ -48,24 +48,38 @@ fn data_loads() {
     ));
     assert!(matches!(&lucky.requires, Some(Requirement::Not(_))));
 
-    let aero = &rules.texts["en"]["skills"]["aeronautics-mechanic"];
+    let aero = &rules.texts["en"]["skills"]["skill/aeronautics-mechanic"];
     assert_eq!(aero.specializations["lta"], "LTA (blimp)");
 
     let point_buy = &rules.point_buy;
     assert_eq!(point_buy.starting_karma, 800);
     assert_eq!(point_buy.gear_karma_max, 225);
     assert_eq!(
-        ["human", "elf", "dwarf", "ork", "troll"].map(|id| point_buy.metatype_karma[id]),
+        [
+            "metatype/human",
+            "metatype/elf",
+            "metatype/dwarf",
+            "metatype/ork",
+            "metatype/troll"
+        ]
+        .map(|id| point_buy.metatype_karma[id]),
         [0, 40, 50, 50, 90]
     );
-    let technomancer = find(&rules.magic_types, "technomancer");
+    let technomancer = find(&rules.magic_types, "magic-type/technomancer");
     assert_eq!(technomancer.attribute, Attribute::Resonance);
-    assert_eq!(point_buy.magic_type_karma["mystic-adept"], 35);
+    assert_eq!(point_buy.magic_type_karma["magic-type/mystic-adept"], 35);
     assert_eq!(point_buy.magic_type_rating, 1);
-    let aspects = &find(&rules.magic_types, "aspected-magician").aspects;
-    assert_eq!(aspects, &["sorcery", "conjuring", "enchanting"]);
+    let aspects = &find(&rules.magic_types, "magic-type/aspected-magician").aspects;
+    assert_eq!(
+        aspects,
+        &[
+            "skill-group/sorcery",
+            "skill-group/conjuring",
+            "skill-group/enchanting"
+        ]
+    );
     assert_eq!(rules.creation.magic_max, 6);
-    let aspected = &rules.texts["de"]["magic-types"]["aspected-magician"];
+    let aspected = &rules.texts["de"]["magic-types"]["magic-type/aspected-magician"];
     assert_eq!(aspected.name, "Aspektzauberer");
     assert_eq!(rules.creation.active_skill_max, 6);
     assert_eq!(
@@ -74,54 +88,64 @@ fn data_loads() {
     );
     let c = &rules.priority[&Priority::C];
     assert_eq!((c.sum_to_ten_cost, c.skill_points), (2, 28));
-    assert_eq!(c.special_attribute_points["elf"], 3);
-    assert!(!c.special_attribute_points.contains_key("troll"));
+    assert_eq!(c.special_attribute_points["metatype/elf"], 3);
+    assert!(!c.special_attribute_points.contains_key("metatype/troll"));
     let technomancer = |letter| {
-        let t = &rules.priority[&letter].magic["technomancer"];
+        let t = &rules.priority[&letter].magic["magic-type/technomancer"];
         let skills = t.free_skills.as_ref().unwrap();
         (t.rating, skills.count, skills.rating, t.complex_forms)
     };
     assert_eq!(technomancer(Priority::A), (6, 3, 5, 7));
     assert_eq!(technomancer(Priority::B), (4, 3, 4, 4));
     assert_eq!(technomancer(Priority::C), (3, 3, 2, 3));
-    let adept = &rules.priority[&Priority::B].magic["adept"];
+    let adept = &rules.priority[&Priority::B].magic["magic-type/adept"];
     let free = adept.free_skills.as_ref().unwrap();
     assert_eq!((adept.rating, free.count, free.rating), (6, 1, 4));
     assert!(free.category.is_none() && free.groups.is_empty());
     let d = &rules.priority[&Priority::D].magic;
-    assert_eq!(d["adept"].rating, 2);
-    assert!(d["adept"].free_skills.is_none());
-    assert!(!d.contains_key("magician"));
+    assert_eq!(d["magic-type/adept"].rating, 2);
+    assert!(d["magic-type/adept"].free_skills.is_none());
+    assert!(!d.contains_key("magic-type/magician"));
     assert!(rules.priority[&Priority::E].magic.is_empty());
     assert_eq!(rules.creation.contact_karma_max, 7);
 
-    let action = find(&rules.matrix_actions, "matrix-perception");
+    let action = find(&rules.matrix_actions, "matrix-action/matrix-perception");
     let test = action.test.as_ref().unwrap();
     assert_eq!(
         (&*test.skill, test.attribute, test.limit),
         (
-            "computer",
+            "skill/computer",
             Attribute::Intuition,
             MatrixAttribute::DataProcessing
         )
     );
-    assert!(find(&rules.matrix_actions, "grid-hop").test.is_none());
-    let de = &rules.texts["de"]["matrix-actions"]["control-device"];
+    assert!(
+        find(&rules.matrix_actions, "matrix-action/grid-hop")
+            .test
+            .is_none()
+    );
+    let de = &rules.texts["de"]["matrix-actions"]["matrix-action/control-device"];
     assert_eq!(de.name, "Gerät steuern");
 
-    let increase = find(&rules.spells, "increase-attribute");
+    let increase = find(&rules.spells, "spell/increase-attribute");
     assert_eq!(
         (increase.category, increase.version),
         (SpellCategory::Health, Some(SpellVersion::Attribute))
     );
-    assert_eq!(find(&rules.spells, "fireball").version, None);
+    assert_eq!(find(&rules.spells, "spell/fireball").version, None);
     assert_eq!(
-        rules.texts["de"]["rituals"]["watcher"].source.page,
+        rules.texts["de"]["rituals"]["ritual/watcher"].source.page,
         Some(297)
     );
-    assert!(find(&rules.complex_forms, "infusion-of-matrix-attribute").per_matrix_attribute);
-    assert!(!find(&rules.complex_forms, "editor").per_matrix_attribute);
-    let de = &rules.texts["de"]["complex-forms"]["resonance-veil"];
+    assert!(
+        find(
+            &rules.complex_forms,
+            "complex-form/infusion-of-matrix-attribute"
+        )
+        .per_matrix_attribute
+    );
+    assert!(!find(&rules.complex_forms, "complex-form/editor").per_matrix_attribute);
+    let de = &rules.texts["de"]["complex-forms"]["complex-form/resonance-veil"];
     assert_eq!((&*de.name, de.source.page), ("Resonanzillusion", Some(251)));
     assert_eq!(
         (
@@ -131,37 +155,52 @@ fn data_loads() {
         (4, 2)
     );
 
-    let reflexes = find(&rules.adept_powers, "improved-reflexes");
+    let reflexes = find(&rules.adept_powers, "adept-power/improved-reflexes");
     assert_eq!(reflexes.levels, [1.5, 2.5, 3.5]);
-    let ability = find(&rules.adept_powers, "improved-ability");
+    let ability = find(&rules.adept_powers, "adept-power/improved-ability");
     assert_eq!(
         (ability.per_level, ability.choice),
         (Some(0.5), Some(PowerChoice::Skill))
     );
     assert_eq!(
-        find(&rules.adept_powers, "astral-perception").cost,
+        find(&rules.adept_powers, "adept-power/astral-perception").cost,
         Some(1.0)
     );
-    let de = &rules.texts["de"]["adept-powers"]["improved-ability"];
+    let de = &rules.texts["de"]["adept-powers"]["adept-power/improved-ability"];
     assert_eq!(de.source.page, Some(311));
 
-    let shamanic = find(&rules.traditions, "shamanic");
+    let shamanic = find(&rules.traditions, "tradition/shamanic");
     assert_eq!(shamanic.drain, [Attribute::Willpower, Attribute::Charisma]);
-    assert_eq!(shamanic.spirits.as_ref().unwrap().combat, ["beasts"]);
-    let green = find(&rules.traditions, "green").spirits.as_ref().unwrap();
-    assert_eq!(green.detection, ["earth", "plant"]);
-    assert!(find(&rules.traditions, "pariah").spirits.is_none());
-    assert!(find(&rules.spirits, "corpse").possession);
-    assert_eq!(rules.texts["de"]["spirits"]["water"].name, "Wassergeist");
+    assert_eq!(shamanic.spirits.as_ref().unwrap().combat, ["spirit/beasts"]);
+    let green = find(&rules.traditions, "tradition/green")
+        .spirits
+        .as_ref()
+        .unwrap();
+    assert_eq!(green.detection, ["spirit/earth", "spirit/plant"]);
+    assert!(
+        find(&rules.traditions, "tradition/pariah")
+            .spirits
+            .is_none()
+    );
+    assert!(find(&rules.spirits, "spirit/corpse").possession);
+    assert_eq!(
+        rules.texts["de"]["spirits"]["spirit/water"].name,
+        "Wassergeist"
+    );
 }
 
 #[test]
 fn tradition_with_unknown_spirit() {
     let mut files = data();
     let file = "traditions.toml";
-    let text = files[file].replace("combat = \"fire\"", "combat = \"nah\"");
+    let text = files[file].replace("combat = \"spirit/fire\"", "combat = \"nah\"");
     files.insert(file.to_owned(), text);
-    assert_error(files, file, Some("hermetic"), "`nah` not found in spirits");
+    assert_error(
+        files,
+        file,
+        Some("tradition/hermetic"),
+        "`nah` not found in spirits",
+    );
 }
 
 #[test]
@@ -176,10 +215,10 @@ fn tradition_with_unknown_free_picks() {
     ] {
         let mut files = data();
         let entry = format!(
-            "\n[[tradition]]\nid = \"nah\"\ndrain = [\"willpower\", \"logic\"]\n{fields}\n"
+            "\n[[tradition]]\nid = \"tradition/nah\"\ndrain = [\"willpower\", \"logic\"]\n{fields}\n"
         );
         append(&mut files, file, &entry);
-        assert_error(files, file, Some("nah"), message);
+        assert_error(files, file, Some("tradition/nah"), message);
     }
 }
 
@@ -187,7 +226,7 @@ fn tradition_with_unknown_free_picks() {
 fn tradition_missing_a_category() {
     let mut files = data();
     let file = "traditions.toml";
-    let text = files[file].replace("health = \"man\", ", "");
+    let text = files[file].replace("health = \"spirit/man\", ", "");
     files.insert(file.to_owned(), text);
     assert_error(files, file, None, "missing field `health`");
 }
@@ -205,7 +244,7 @@ fn mentor_problems() {
             "`skill-choice` goes with a `chosen` skill in `all`",
         ),
         (
-            "skill-choice = [{ skill = \"con\" }]\nmagician = [{ dice = { pool = { skill = \"chosen\" }, by = 2 } }]",
+            "skill-choice = [{ skill = \"skill/con\" }]\nmagician = [{ dice = { pool = { skill = \"chosen\" }, by = 2 } }]",
             "only `all` can use the `chosen` skill",
         ),
         (
@@ -213,31 +252,31 @@ fn mentor_problems() {
             "`skill-choice` takes skills, groups or categories",
         ),
         (
-            "disadvantage = [{ grant = { quality = \"allergy\", parts = { severity = \"mild\" } } }]",
-            "`grant` of `allergy` must name one option for each karma part",
+            "disadvantage = [{ grant = { quality = \"quality/allergy\", parts = { severity = \"mild\" } } }]",
+            "`grant` of `quality/allergy` must name one option for each karma part",
         ),
         (
             "adept = [{ power = [\"nah\"] }]",
             "unknown adept power `nah`",
         ),
         (
-            "adept = [{ power = [\"killing-hands\"], level = 2 }]",
-            "`killing-hands` takes no free level",
+            "adept = [{ power = [\"adept-power/killing-hands\"], level = 2 }]",
+            "`adept-power/killing-hands` takes no free level",
         ),
         (
-            "adept = [{ power = [\"combat-sense\"], skills = [{ skill = \"con\" }] }]",
-            "`combat-sense` takes no such choice",
+            "adept = [{ power = [\"adept-power/combat-sense\"], skills = [{ skill = \"skill/con\" }] }]",
+            "`adept-power/combat-sense` takes no such choice",
         ),
         (
-            "adept = [{ power = [\"improved-ability\"], skills = [{ group = \"nah\" }] }]",
+            "adept = [{ power = [\"adept-power/improved-ability\"], skills = [{ group = \"nah\" }] }]",
             "`nah` not found in skill-groups",
         ),
         (
-            "adept = [{ power = [\"mystic-armor\"], points = 0.75 }]",
-            "`mystic-armor` does not divide 0.75 Power Points",
+            "adept = [{ power = [\"adept-power/mystic-armor\"], points = 0.75 }]",
+            "`adept-power/mystic-armor` does not divide 0.75 Power Points",
         ),
         (
-            "adept = [{ power = [\"mystic-armor\"], points = 1.0, level = 2 }]",
+            "adept = [{ power = [\"adept-power/mystic-armor\"], points = 1.0, level = 2 }]",
             "a free power takes `level` or `points`",
         ),
         (
@@ -254,9 +293,9 @@ fn mentor_problems() {
         append(
             &mut files,
             file,
-            &format!("\n[[mentor]]\nid = \"nah\"\n{fields}\n"),
+            &format!("\n[[mentor]]\nid = \"mentor/nah\"\n{fields}\n"),
         );
-        assert_error(files, file, Some("nah"), message);
+        assert_error(files, file, Some("mentor/nah"), message);
     }
 }
 
@@ -266,11 +305,11 @@ fn way_problems() {
     let cases = [
         ("powers = [{ id = \"nah\" }]", "unknown adept power `nah`"),
         (
-            "powers = [{ id = \"skate\", limits = [\"mental\"] }]",
-            "`skate` takes no such choice",
+            "powers = [{ id = \"adept-power/skate\", limits = [\"mental\"] }]",
+            "`adept-power/skate` takes no such choice",
         ),
         (
-            "powers = [{ id = \"skate\" }], except = [\"skate\"]",
+            "powers = [{ id = \"adept-power/skate\" }], except = [\"adept-power/skate\"]",
             "`way` takes `powers` or `except`, not both",
         ),
         ("except = [\"nah\"]", "`nah` not found in adept-powers"),
@@ -278,10 +317,10 @@ fn way_problems() {
     for (way, message) in cases {
         let mut files = data();
         let entry = format!(
-            "\n[[quality]]\nid = \"nah\"\nkind = \"positive\"\nkarma = 1\nway = {{ {way} }}\n"
+            "\n[[quality]]\nid = \"quality/nah\"\nkind = \"positive\"\nkarma = 1\nway = {{ {way} }}\n"
         );
         append(&mut files, file, &entry);
-        assert_error(files, file, Some("nah"), message);
+        assert_error(files, file, Some("quality/nah"), message);
     }
 }
 
@@ -305,8 +344,8 @@ fn text_falls_back_to_english() {
     files.remove("lang/de/skill-groups.toml");
     let rules = Rules::from_files(files).unwrap();
     let name = |category, id| rules.text("de", category, id).map(|t| t.name.as_str());
-    assert_eq!(name("metatypes", "dwarf"), Some("Zwerg"));
-    assert_eq!(name("skill-groups", "acting"), Some("Acting"));
+    assert_eq!(name("metatypes", "metatype/dwarf"), Some("Zwerg"));
+    assert_eq!(name("skill-groups", "skill-group/acting"), Some("Acting"));
     assert_eq!(name("skill-groups", "no-such-group"), None);
 }
 
@@ -329,7 +368,7 @@ fn wrong_top_level_key() {
     let mut files = data();
     files.insert(
         "skill-groups.toml".into(),
-        "[[skill-groups]]\nid = \"engineering\"\n".into(),
+        "[[skill-groups]]\nid = \"skill-group/engineering\"\n".into(),
     );
     assert_error(
         files,
@@ -359,12 +398,12 @@ fn duplicate_id() {
     append(
         &mut files,
         "skill-groups.toml",
-        "\n[[skill-group]]\nid = \"engineering\"\n",
+        "\n[[skill-group]]\nid = \"skill-group/engineering\"\n",
     );
     assert_error(
         files,
         "skill-groups.toml",
-        Some("engineering"),
+        Some("skill-group/engineering"),
         "duplicate id",
     );
 }
@@ -372,9 +411,9 @@ fn duplicate_id() {
 #[test]
 fn book_language_without_lang_dir() {
     let mut files = data();
-    let book = "\n[[book]]\nid = \"x\"\ncode = \"X\"\nname = \"X\"\nlanguage = \"fr\"\n";
+    let book = "\n[[book]]\nid = \"book/x\"\ncode = \"X\"\nname = \"X\"\nlanguage = \"fr\"\n";
     append(&mut files, "books.toml", book);
-    assert_error(files, "books.toml", Some("x"), "no lang/fr directory");
+    assert_error(files, "books.toml", Some("book/x"), "no lang/fr directory");
 }
 
 #[test]
@@ -386,19 +425,19 @@ fn book_translation_problems() {
     };
     for (books, id, message) in [
         (
-            book("x", "de", "nope"),
-            "x",
+            book("book/x", "de", "nope"),
+            "book/x",
             "translation of unknown book `nope`",
         ),
         (
-            book("x", "en", "sr5"),
-            "x",
-            "translation of `sr5` in the same language",
+            book("book/x", "en", "book/sr5"),
+            "book/x",
+            "translation of `book/sr5` in the same language",
         ),
         (
-            book("x", "en", "sr5-de"),
-            "x",
-            "translation of `sr5-de`, itself a translation",
+            book("book/x", "en", "book/sr5-de"),
+            "book/x",
+            "translation of `book/sr5-de`, itself a translation",
         ),
     ] {
         let mut files = data();
@@ -432,7 +471,7 @@ fn text_for_unknown_id() {
     append(
         &mut files,
         "lang/de/skills.toml",
-        "\n[nope]\nname = \"X\"\nsource = { book = \"sr5-de\" }\n",
+        "\n[nope]\nname = \"X\"\nsource = { book = \"book/sr5-de\" }\n",
     );
     assert_error(
         files,
@@ -445,12 +484,12 @@ fn text_for_unknown_id() {
 #[test]
 fn text_with_unknown_book() {
     let mut files = data();
-    let text = files["lang/de/skill-groups.toml"].replace("\"sr5-de\"", "\"xyz\"");
+    let text = files["lang/de/skill-groups.toml"].replace("\"book/sr5-de\"", "\"xyz\"");
     files.insert("lang/de/skill-groups.toml".into(), text);
     assert_error(
         files,
         "lang/de/skill-groups.toml",
-        Some("engineering"),
+        Some("skill-group/engineering"),
         "unknown book `xyz`",
     );
 }
@@ -458,20 +497,20 @@ fn text_with_unknown_book() {
 #[test]
 fn text_with_book_in_other_language() {
     let mut files = data();
-    let text = files["lang/de/skill-groups.toml"].replace("\"sr5-de\"", "\"sr5\"");
+    let text = files["lang/de/skill-groups.toml"].replace("\"book/sr5-de\"", "\"book/sr5\"");
     files.insert("lang/de/skill-groups.toml".into(), text);
     assert_error(
         files,
         "lang/de/skill-groups.toml",
-        Some("engineering"),
-        "book `sr5` is in `en`",
+        Some("skill-group/engineering"),
+        "book `book/sr5` is in `en`",
     );
 }
 
 #[test]
 fn english_text_may_cite_the_only_edition() {
     let mut files = data();
-    let text = files["lang/en/skill-groups.toml"].replace("\"sr5\"", "\"sr5-de\"");
+    let text = files["lang/en/skill-groups.toml"].replace("\"book/sr5\"", "\"book/sr5-de\"");
     files.insert("lang/en/skill-groups.toml".into(), text);
     Rules::from_files(files.clone()).unwrap_or_else(|e| panic!("{e:#?}"));
 
@@ -479,8 +518,8 @@ fn english_text_may_cite_the_only_edition() {
     assert_error(
         files,
         "lang/en/skill-groups.toml",
-        Some("engineering"),
-        "book `sr5-de` is in `de`",
+        Some("skill-group/engineering"),
+        "book `book/sr5-de` is in `de`",
     );
 }
 
@@ -492,7 +531,7 @@ fn english_incomplete() {
     assert_error(
         files,
         "lang/en/skills.toml",
-        Some("aeronautics-mechanic"),
+        Some("skill/aeronautics-mechanic"),
         "missing specialization `lta`",
     );
 
@@ -501,8 +540,20 @@ fn english_incomplete() {
     assert_error(
         files,
         "lang/en/qualities.toml",
-        Some("lucky"),
+        Some("quality/lucky"),
         "missing text",
+    );
+}
+
+#[test]
+fn ids_start_with_their_kind() {
+    let mut files = data();
+    append(&mut files, "spirits.toml", "[[spirit]]\nid = \"ghost\"\n");
+    assert_error(
+        files,
+        "spirits.toml",
+        Some("ghost"),
+        "needs to start with `spirit/`",
     );
 }
 
@@ -511,14 +562,14 @@ fn mastery_problems() {
     let check = |fields: &str, message: &str| {
         let mut files = data();
         append(&mut files, "qualities.toml", &format!("{QUALITY}{fields}"));
-        assert_error(files, "qualities.toml", Some("x"), message);
+        assert_error(files, "qualities.toml", Some("quality/x"), message);
     };
     let skill =
-        |rest: &str| format!("requires = {{ skill-rating = {{ id = \"arcana\", {rest} }} }}");
-    check(&skill("min = []"), "skill `arcana` needs a `min`");
+        |rest: &str| format!("requires = {{ skill-rating = {{ id = \"skill/arcana\", {rest} }} }}");
+    check(&skill("min = []"), "skill `skill/arcana` needs a `min`");
     check(
         &skill("min = [4], specializations = [\"nope\"]"),
-        "skill `arcana` has no specialization `nope`",
+        "skill `skill/arcana` has no specialization `nope`",
     );
     check(
         "requires = { knowledge-rating = { id = \"nope\", min = [1] } }",
@@ -567,9 +618,9 @@ fn drake_problems() {
         append(
             &mut files,
             file,
-            &format!("\n[[{table}]]\nid = \"nah\"\n{fields}\n"),
+            &format!("\n[[{table}]]\nid = \"{table}/nah\"\n{fields}\n"),
         );
-        assert_error(files, file, Some("nah"), message);
+        assert_error(files, file, Some(&*format!("{table}/nah")), message);
     }
 }
 

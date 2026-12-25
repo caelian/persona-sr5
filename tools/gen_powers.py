@@ -131,13 +131,13 @@ powers = ["# Adept powers (Core p.308-311, GRW p.308-311; Street Grimoire p.169-
           "# any of elements.toml, with `toxic-elements` only the toxic ones."]
 # Skills a `skill` choice may name (Core p.309 / GRW p.309-311).
 SKILLS = {
-    "critical-strike": ('[{ skill = "unarmed-combat" }, { skill = "clubs" }, { skill = "blades" }, '
-                        '{ skill = "astral-combat" }, { skill = "exotic-melee-weapon" }]', None),
-    "enhanced-accuracy": ('[{ category = "combat" }]', '["unarmed-combat"]'),
+    "critical-strike": ('[{ skill = "skill/unarmed-combat" }, { skill = "skill/clubs" }, { skill = "skill/blades" }, '
+                        '{ skill = "skill/astral-combat" }, { skill = "skill/exotic-melee-weapon" }]', None),
+    "enhanced-accuracy": ('[{ category = "combat" }]', '["skill/unarmed-combat"]'),
     "improved-ability": ('[{ category = "combat" }, { category = "physical" }, { category = "social" }, '
                          '{ category = "technical" }, { category = "vehicle" }]', None),
-    "enthralling-performance": ('[{ skill = "artisan" }, { skill = "gymnastics" }, { skill = "performance" }, '
-                                '{ skill = "unarmed-combat" }, { skill = "impersonation" }]', None),
+    "enthralling-performance": ('[{ skill = "skill/artisan" }, { skill = "skill/gymnastics" }, { skill = "skill/performance" }, '
+                                '{ skill = "skill/unarmed-combat" }, { skill = "skill/impersonation" }]', None),
 }
 assert set(SKILLS) == {x[0] for x in P if x[4] == "skill"}
 
@@ -152,11 +152,11 @@ def per_level(n=1):
     return f"{{ per-level = {n} }}"
 
 def dice(by=1, pool=None, when=None, flat=False):
-    fields = ([f"pool = {pool}"] if pool else []) + [f"by = {by if flat else per_level(by)}"] + ([f"when = {q(when)}"] if when else [])
+    fields = ([f"pool = {pool}"] if pool else []) + [f"by = {by if flat else per_level(by)}"] + ([f"when = {q('condition/' + when)}"] if when else [])
     return "{ dice = { " + ", ".join(fields) + " } }"
 
 def damage(pool, when=None):
-    fields = [f"pool = {pool}", "by = 1"] + ([f"when = {q(when)}"] if when else [])
+    fields = [f"pool = {pool}", "by = 1"] + ([f"when = {q('condition/' + when)}"] if when else [])
     return "{ damage = { " + ", ".join(fields) + " } }"
 
 def modify(stat, by=1):
@@ -167,7 +167,7 @@ EFFECTS = {
     "combat-sense": [dice(pool='{ test = "defense" }')],
     "critical-strike": [damage('{ skill = "chosen" }')],
     "danger-sense": [dice(pool='{ test = "surprise" }')],
-    "enhanced-perception": [dice(pool='{ skill = "perception" }'), dice(pool='{ skill = "assensing" }')],
+    "enhanced-perception": [dice(pool='{ skill = "skill/perception" }'), dice(pool='{ skill = "skill/assensing" }')],
     "enhanced-accuracy": ['{ limit = { pool = { skill = "chosen" }, by = 1 } }'],
     "killing-hands": ['{ modify = { stat = "unarmed-either", by = 1 } }'],
     "improved-ability": [dice(pool='{ skill = "chosen" }')],
@@ -175,37 +175,37 @@ EFFECTS = {
     "improved-potential": [modify('{ limit = "chosen" }')],
     "improved-reflexes": [modify('{ augmented = "reaction" }'), modify('"initiative-dice"')],
     "kinesics": [dice(when="resisting-emotion-reading")],
-    "light-body": [dice(pool='{ skill = "gymnastics" }', when="jumping")],
+    "light-body": [dice(pool='{ skill = "skill/gymnastics" }', when="jumping")],
     "missile-parry": [dice(pool='{ test = "defense" }', when="parrying-slow-projectiles")],
     "mystic-armor": [modify('"armor"')],
     "natural-immunity": [dice(pool='{ test = "toxin-resistance" }'), dice(when="resisting-pathogens")],
     "pain-resistance": [modify('"wound-boxes-ignored"'), dice(2, when="resisting-pain")],
     "rapid-healing": [dice(when="healing")],
     "spell-resistance": [dice(when="resisting-spells-and-preparations")],
-    "voice-control": [dice(pool='{ skill = "impersonation" }', when="imitating-voices")],
+    "voice-control": [dice(pool='{ skill = "skill/impersonation" }', when="imitating-voices")],
     # Street Grimoire p.169-175 / Strassengrimoire p.195-205.
     "analytics": [dice(when="recognising-patterns")],
-    "animal-empathy": [dice(pool='{ skill = "animal-handling" }')],
+    "animal-empathy": [dice(pool='{ skill = "skill/animal-handling" }')],
     "authoritative-tone": [dice(pool='{ category = "social" }', when="initiating-opposed-social-test")],
     "blind-fighting": [dice(when="fighting-in-poor-visibility", flat=True)],
     "cloak": [dice(when="resisting-detection-spells")],
     "cool-resolve": [dice(when="opposed-social-test")],
     "counterstrike": [dice(when="attacking-after-a-block")],
-    "facial-sculpt": [dice(pool='{ skill = "disguise" }', when="face-sculpted")],
-    "flexibility": [f'{{ threshold = {{ pool = {{ skill = "escape-artist" }}, by = {per_level(-1)} }} }}',
+    "facial-sculpt": [dice(pool='{ skill = "skill/disguise" }', when="face-sculpted")],
+    "flexibility": [f'{{ threshold = {{ pool = {{ skill = "skill/escape-artist" }}, by = {per_level(-1)} }} }}',
                     dice(when="resisting-subdual")],
-    "hang-time": [dice(pool='{ skill = "gymnastics" }', when="climbing")],
+    "hang-time": [dice(pool='{ skill = "skill/gymnastics" }', when="climbing")],
     "living-focus": [dice(-2, when="living-focus-sustaining", flat=True)],
     "mimic": [dice(when="fooling-biometric-scanners")],
-    "missile-mastery": [dice(pool='{ skill = "throwing-weapons" }', when="throwing-non-explosives", flat=True),
-                        damage('{ skill = "throwing-weapons" }', when="throwing-non-explosives")],
-    "nimble-fingers": [dice(pool='{ skill = "palming" }', flat=True),
-                       dice(pool='{ skill = "performance" }', when="playing-by-finger", flat=True),
+    "missile-mastery": [dice(pool='{ skill = "skill/throwing-weapons" }', when="throwing-non-explosives", flat=True),
+                        damage('{ skill = "skill/throwing-weapons" }', when="throwing-non-explosives")],
+    "nimble-fingers": [dice(pool='{ skill = "skill/palming" }', flat=True),
+                       dice(pool='{ skill = "skill/performance" }', when="playing-by-finger", flat=True),
                        dice(when="using-small-tools", flat=True)],
     "penetrating-strike": [modify('"unarmed-ap"', -1)],
     "focused-archery": [modify('"bow-strength"', 1)],
     "precision-throwing": [modify('"throwing-range"', 2)],
-    "rapid-draw": ['{ threshold = { pool = { category = "combat" }, by = -1, when = "quick-drawing" } }'],
+    "rapid-draw": ['{ threshold = { pool = { category = "combat" }, by = -1, when = "condition/quick-drawing" } }'],
     "riposte": [dice(when="attacking-after-a-parry")],
     "skate": [dice(-3, when="skating", flat=True)],
     "temperature-tolerance": [dice(when="resisting-extreme-temperatures")],
@@ -219,7 +219,7 @@ EFFECTS = {
     "supernatural-toughness": [modify('"condition-monitors"')],
     # Hard Targets p.190-191 / Harte Ziele p.183.
     "adept-spell": ['{ modify = { stat = "free-spells", by = 1 } }'],
-    "master-archer": [dice(pool='{ skill = "archery" }', when="shooting-a-bow", flat=True)],
+    "master-archer": [dice(pool='{ skill = "skill/archery" }', when="shooting-a-bow", flat=True)],
 }
 assert set(EFFECTS) <= {x[0] for x in P}
 
@@ -402,7 +402,7 @@ NOTES_DE = {
 assert {id: len(n) for id, n in NOTES.items()} == {id: len(n) for id, n in NOTES_DE.items()}
 
 for x in P:
-    lines = ["[[adept-power]]", f"id = {q(x[0])}"]
+    lines = ["[[adept-power]]", f"id = {q('adept-power/' + x[0])}"]
     if x[0] in RULINGS:
         lines.append(RULINGS[x[0]])
     if x[0] in COMMENTS:
@@ -412,7 +412,7 @@ for x in P:
     if x[8]:
         lines.append(f"max-level = {x[8]}")
     if x[9]:
-        requires = x[9] if "=" in x[9] else f"adept-power = {q(x[9])}"
+        requires = x[9] if "=" in x[9] else f"adept-power = {q('adept-power/' + x[9])}"
         lines.append(f"requires = {{ {requires} }}")
     if x[4]:
         lines.append(f"choice = {q(x[4])}")
@@ -435,6 +435,6 @@ for x in P:
     powers.append("\n".join(lines))
 
 write("data/adept-powers.toml", "\n\n".join(powers) + "\n")
-write("data/lang/en/adept-powers.toml", texts(P, 1, "sr5", notes=NOTES))
-write("data/lang/de/adept-powers.toml", texts(P, 2, "sr5-de", notes=NOTES_DE))
+write("data/lang/en/adept-powers.toml", texts(P, 1, "sr5", notes=NOTES, kind="adept-power"))
+write("data/lang/de/adept-powers.toml", texts(P, 2, "sr5-de", notes=NOTES_DE, kind="adept-power"))
 print(len(P), "adept powers")

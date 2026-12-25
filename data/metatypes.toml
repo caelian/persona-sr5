@@ -1,5 +1,5 @@
 [[metatype]]
-id = "human"
+id = "metatype/human"
 sprint-per-hit = 2
 
 [metatype.attributes]
@@ -14,9 +14,9 @@ charisma = { min = 1, max = 6 }
 edge = { min = 2, max = 7 }
 
 [[metatype]]
-id = "elf"
+id = "metatype/elf"
 sprint-per-hit = 2
-effects = [{ grant = { quality = "low-light-vision" } }]
+effects = [{ grant = { quality = "quality/low-light-vision" } }]
 
 [metatype.attributes]
 body = { min = 1, max = 6 }
@@ -30,11 +30,11 @@ charisma = { min = 3, max = 8 }
 edge = { min = 1, max = 6 }
 
 [[metatype]]
-id = "dwarf"
+id = "metatype/dwarf"
 sprint-per-hit = 1
 effects = [
-    { grant = { quality = "thermographic-vision" } },
-    { grant = { quality = "pathogen-toxin-resistance" } },
+    { grant = { quality = "quality/thermographic-vision" } },
+    { grant = { quality = "quality/pathogen-toxin-resistance" } },
     { modify = { stat = "lifestyle-cost", by = 20 } },
 ]
 
@@ -50,9 +50,9 @@ charisma = { min = 1, max = 6 }
 edge = { min = 1, max = 6 }
 
 [[metatype]]
-id = "ork"
+id = "metatype/ork"
 sprint-per-hit = 2
-effects = [{ grant = { quality = "low-light-vision" } }]
+effects = [{ grant = { quality = "quality/low-light-vision" } }]
 
 [metatype.attributes]
 body = { min = 4, max = 9 }
@@ -66,12 +66,12 @@ charisma = { min = 1, max = 5 }
 edge = { min = 1, max = 6 }
 
 [[metatype]]
-id = "troll"
+id = "metatype/troll"
 sprint-per-hit = 1
 effects = [
-    { grant = { quality = "thermographic-vision" } },
-    { grant = { quality = "reach" } },
-    { grant = { quality = "dermal-armor" } },
+    { grant = { quality = "quality/thermographic-vision" } },
+    { grant = { quality = "quality/reach" } },
+    { grant = { quality = "quality/dermal-armor" } },
     { modify = { stat = "lifestyle-cost", by = 100 } },
 ]
 

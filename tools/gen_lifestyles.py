@@ -20,7 +20,7 @@ def hz(name, page):
     return (name, page, "hz")
 
 def when(kind, by, condition, pool=""):
-    return f"effects = [{{ {kind} = {{ {pool}by = {by}, when = {q(condition)} }} }}]"
+    return f"effects = [{{ {kind} = {{ {pool}by = {by}, when = {q('condition/' + condition)} }} }}]"
 
 # id, en, de, nuyen a month, starting nuyen (dice, times), the next higher one, tier,
 # (level, maximum) of comforts, security and neighborhood, points, extra lines.
@@ -37,7 +37,7 @@ L = [
     # Starting nuyen by Harte Ziele p.135 (DE wins; Hard Targets p.140 puts it with Street). Its
     # points and maximum count Not a Home already (sample Hard Targets p.142).
     ("bolt-hole", en("Bolt Hole", 216), de("Schlupfwinkel", 221), 1000, (2, 40), "low", 1, ((1, 2), (1, 4), (1, 4)), 4,
-     ["special = true", "unused-is-free = true", 'included = ["not-a-home"]', 'without = ["service", "outing"]']),
+     ["special = true", "unused-is-free = true", 'included = ["lifestyle-option/not-a-home"]', 'without = ["service", "outing"]']),
     ("traveler", en("Traveler", 218), de("Reisender", 222), 3000, (3, 60), "middle", 2, ((2, 4), (2, 4), (2, 4)), 2,
      ["special = true", "rolls-points = true", 'provides = ["asset", "service"]', 'without = ["outing"]']),
     ("commercial", en("Commercial", 218), de("Geschäftslokal", 223), 8000, (4, 100), "high", 3, ((3, 4), (3, 7), (4, 6)), 4,
@@ -65,7 +65,7 @@ O = [
      ["Security responds as if the area were one level better"],
      ["Sicherheitskräfte reagieren wie in einer um eine Stufe besseren Gegend"]),
     ("obscure", ("Obscure/Difficult to Find", 370), ("Schwer zu finden", 374),
-     ["percent = 10", "points = 1", 'excludes = ["discreet-deliveryman", "candyman"]'],
+     ["percent = 10", "points = 1", 'excludes = ["entertainment/discreet-deliveryman", "entertainment/candyman"]'],
      ["Others have -2 dice on Sneaking tests near the home"],
      ["Andere haben -2 Würfel auf Schleichen-Proben in der Nähe der Wohnung"]),
     # Ruling (user 2026-12-24): Cramped and Dangerous Area give the 1 point of RF p.224 /
@@ -77,19 +77,19 @@ O = [
      ["Security responds as if the area were one level worse"],
      ["Sicherheitskräfte reagieren wie in einer um eine Stufe schlechteren Gegend"]),
     ("angry-drunk", en("Angry Drunk Reputation", 224), de("Ruf: Aggressiver Säufer", 231),
-     ["points = 1", 'excludes = ["local-bar-patron", "patron-private-club"]', "excludes-everywhere = true"],
+     ["points = 1", 'excludes = ["entertainment/local-bar-patron", "entertainment/patron-private-club"]', "excludes-everywhere = true"],
      ["Many bars know your picture or ban you; the reputation stays behind when you move away"],
      ["Viele Bars kennen dein Bild oder haben dich ausgesperrt; bei einem Umzug bleibt der Ruf zurück"]),
     # Ruling (user 2026-12-24): level and maximum of both rise, as in RF p.224-225; SL p.231
     # leaves out the Security maximum.
     ("corporate-owned", en("Corporate Owned", 224), de("Konzerngebiet", 231),
      ["points = -3", "levels = { comforts = 1, security = 1 }", "maximums = { comforts = 1, security = 1 }",
-      'requires = { quality-option = { id = "sinner-layered", options = ["corporate", "corporate-limited"] } }'], [], []),
+      'requires = { quality-option = { id = "quality/sinner-layered", options = ["corporate", "corporate-limited"] } }'], [], []),
     ("hotel-california", en("Hotel California", 226), de("Hotel California", 230), ["points = 1"],
      ["You can come and go in a limited window only"],
      ["Betreten und Verlassen ist nur in bestimmten Zeitfenstern möglich"]),
     ("maid-is-out", en("Maid Is Out", 226), de("Die Putzfrau hat Urlaub", 229),
-     ["points = 1", "maximums = { comforts = -1 }", 'excludes = ["cleaning", "cleaning-mage", "cleaning-pollution"]'],
+     ["points = 1", "maximums = { comforts = -1 }", 'excludes = ["entertainment/cleaning", "entertainment/cleaning-mage", "entertainment/cleaning-pollution"]'],
      ["Fatigue damage +1 for environmental allergies"], ["Erschöpfungsschaden +1 bei Umweltallergien"]),
     ("not-a-home", en("Not a Home", 226), de("Kein schönes Heim", 231), ["points = 1", "maximums = { comforts = -1 }"],
      ["No plumbing and possibly no privacy"], ["Kein Wasseranschluss und vielleicht keine Privatsphäre"]),
@@ -97,13 +97,13 @@ O = [
      ["Others have -4 dice on tests to track someone who stays here", "The owner decides which assets there are, and the house rules"],
      ["Andere haben -4 Würfel auf Proben, um jemanden zu finden, der hier wohnt",
       "Der Besitzer bestimmt die Einrichtung und die Hausordnung"]),
-    ("thrifty", en("Thrifty", 226), de("Billige Absteige", 229), ["points = -2", "cost = -1000", 'only = "traveler"'],
+    ("thrifty", en("Thrifty", 226), de("Billige Absteige", 229), ["points = -2", "cost = -1000", 'only = "lifestyle/traveler"'],
      ["The shower is lukewarm and the walls are thin"], ["Die Dusche ist lauwarm, und die Wände sind dünn"]),
     ("w-zone", en("W Zone", 226), de("W-Zone", 231), ["points = 1", "levels = { neighborhood = -1 }", "remote = true"],
      ["In the wilderness: a spotty grid, no public power, the next public transportation is two hours away"],
      ["In der Wildnis: das Gitter ist lückenhaft, kein öffentlicher Strom, die nächste Haltestelle ist zwei Stunden entfernt"]),
     ("one-good-thing", en("One Good Thing About This Place", 226), de("Ein Gutes hat es ja", 230),
-     ['on = "small-asset"', 'only = "traveler"'],
+     ['on = "small-asset"', 'only = "lifestyle/traveler"'],
      ["Wherever you end up, the place has this asset"], ["Diese Einrichtung gibt es überall, wo du unterkommst"]),
     ("cramped-workplace", en("Cramped", 225), de("Beengt", 229),
      ['on = "workplace"', "percent = -10", "points = 1", when("limit", -2, "in-the-cramped-workplace")], [], []),
@@ -113,14 +113,14 @@ O = [
       when("glitch", -1, "in-the-hazardous-workplace")], [], []),
     ("work-area-workplace", en("Special Work Area", 226), de("Spezieller Arbeitsbereich", 231),
      ['on = "workplace"', "repeatable = true", "cost = 1000", when("limit", 2, "in-the-equipped-workplace")], [], []),
-    ("dug-a-hole", ht("Dug a Hole", 141), hz("Eingegraben", 137), ["cost = 2000", 'only = "bolt-hole"'],
+    ("dug-a-hole", ht("Dug a Hole", 141), hz("Eingegraben", 137), ["cost = 2000", 'only = "lifestyle/bolt-hole"'],
      ["Threshold another +2 on tests to track someone who hides here"],
      ["Schwellenwert nochmals +2 bei Proben, um jemanden zu finden, der sich hier versteckt"]),
     # Neither book prints a point with the gremlins and No Masters: the 1 point of SL p.229 for
     # negative options, like Cramped and Dangerous Area.
     *((f"household-gremlins-{n}", ht(f"Household Gremlins {n}", 141), hz(f"Haushaltsgremlins {n}", 137),
        [f"cost = {-300 * n}", "points = 1", f"needs-levels = {{ comforts = {n} }}",
-        f'excludes-options = ["household-gremlins-{3 - n}"]'],
+        f'excludes-options = ["lifestyle-option/household-gremlins-{3 - n}"]'],
        [f"1D6 every month: on a hit something breaks, Comforts & Necessities -{n} for that month"],
        [f"Jeden Monat 1W6: bei einem Erfolg geht etwas kaputt, Komfort & Grundversorgung -{n} für diesen Monat"])
       for n in (1, 2)),
@@ -131,8 +131,8 @@ O = [
      ["points = 1", when("dice", -1, "in-the-crowded-home")],
      ["Room for the people who live there, not for guests"], ["Platz für die Bewohner, aber nicht für Gäste"]),
     ("no-masters", ht("No Masters", 141), hz("Keine Herren", 137),
-     ["percent = -10", "points = 1", 'excludes-options = ["corporate-owned"]',
-      'requires = { not = { quality-option = { id = "sinner-layered", options = ["corporate", "corporate-limited"] } } }'],
+     ["percent = -10", "points = 1", 'excludes-options = ["lifestyle-option/corporate-owned"]',
+      'requires = { not = { quality-option = { id = "quality/sinner-layered", options = ["corporate", "corporate-limited"] } } }'],
      ["You live with a group that rejects all rule and have to help the community"],
      ["Du wohnst bei einer Gruppe, die jede Herrschaft ablehnt, und musst der Gemeinschaft helfen"]),
     ("rough-neighborhood", ht("Rough Neighborhood", 141), hz("Raue Wohngegend", 137),
@@ -188,7 +188,7 @@ E = [
     ("grid-subscription", en("Grid Subscription", 222), de("Gitter-Abo", 227), "asset", 1, 50, "middle", [],
      ["Current music, trideo and your own files from anywhere"], ["Aktuelle Musik, Trideos und eigene Daten von überall"]),
     ("local-grid", ht("Grid Subscription: Local Grid", 140), hz("Gitter-Abo: Lokales Gitter", 136), "asset", 1, 50, "middle",
-     ["automatic = true", 'replaces = "grid-subscription"'],
+     ["automatic = true", 'replaces = "entertainment/grid-subscription"'],
      ["Current music, trideo and your own files on the local grid"], ["Aktuelle Musik, Trideos und eigene Daten im Lokalen Gitter"]),
     ("global-grid", ht("Grid Subscription: Global Grid", 140), hz("Gitter-Abo: Globales Gitter", 136), "asset", 1, 250, "high",
      ["automatic = true"],
@@ -262,7 +262,7 @@ E = [
     # "Medium; must include Commercial": the character has to have a Commercial lifestyle, this
     # one or another (ruling, user 2026-12-25).
     ("workshop", en("Workshop/Facility", 224), de("Werkstattgebäude", 229), "asset", 2, 2500, "middle",
-     ["workplace = true", 'needs-lifestyle = "commercial"'],
+     ["workplace = true", 'needs-lifestyle = "lifestyle/commercial"'],
      [REPAIR[0].format("1 box of gear damage")], [REPAIR[1].format("1 Kästchen Schaden an Ausrüstung")]),
     ("yard", en("Yard", 224), de("Hof", 227), "asset", 2, 50, "low", ["repeatable = true"],
      ["50 to 200 square meters outdoors, enough for a car or a ritual circle; again for more"],
@@ -275,7 +275,7 @@ E = [
 ]
 
 def entry(table, id, *lines):
-    return "\n".join([f"[[{table}]]", f"id = {q(id)}", *(l for l in lines if l)])
+    return "\n".join([f"[[{table}]]", f"id = {q(table + '/' + id)}", *(l for l in lines if l)])
 
 lifestyles = ["# Core p.95, p.369 / GRW p.79, p.372; Run Faster p.216-218 / Schattenläufer p.221-223.\n"
               "# `cost` in nuyen a month, `next`: the next higher one, `tier`: their order (Hard Targets\n"
@@ -288,7 +288,7 @@ for id, _, _, cost, (dice, times), above, tier, levels, points, extra in L:
     levels = ", ".join(f"{n} = [{level}, {top}]" for n, (level, top) in zip(names, levels))
     lifestyles.append(entry("lifestyle", id, f"cost = {cost}",
                             f"starting-nuyen = {{ dice = {dice}, times = {times} }}",
-                            above and f"next = {q(above)}", f"tier = {tier}",
+                            above and f"next = {q('lifestyle/' + above)}", f"tier = {tier}",
                             f"levels = {{ {levels} }}", f"points = {points}", *extra))
 
 options = ["# Core p.370 / GRW p.374; Run Faster p.224-226 / Schattenläufer p.229-231. `percent` of the\n"
@@ -303,7 +303,7 @@ entertainments = ["# Run Faster p.219-224 / Schattenläufer p.224-229. `cost` in
                   "# without points (Hard Targets p.140), `replaces`: an entry of another book."]
 for id, _, _, kind, points, cost, free, extra, _, _ in E:
     entertainments.append(entry("entertainment", id, f"kind = {q(kind)}", f"points = {points}", f"cost = {cost}",
-                                free and f"free-from = {q(free)}", *extra))
+                                free and f"free-from = {q('lifestyle/' + free)}", *extra))
 
 write("data/lifestyles.toml", "\n\n".join(lifestyles) + "\n")
 write("data/lifestyle-options.toml", "\n\n".join(options) + "\n")
@@ -313,7 +313,7 @@ for lang, col, book in (("en", 1, "sr5"), ("de", 2, "sr5-de")):
         """The last two columns are the notes."""
         return {x[0]: x[col - 3] for x in entries if x[col - 3]}
     write(f"data/lang/{lang}/lifestyles.toml",
-          texts(L, col, book, notes={id: n[col - 1] for id, n in LIFESTYLE_NOTES.items()}))
-    write(f"data/lang/{lang}/lifestyle-options.toml", texts(O, col, book, notes=noted(O)))
-    write(f"data/lang/{lang}/entertainments.toml", texts(E, col, book, notes=noted(E)))
+          texts(L, col, book, notes={id: n[col - 1] for id, n in LIFESTYLE_NOTES.items()}, kind="lifestyle"))
+    write(f"data/lang/{lang}/lifestyle-options.toml", texts(O, col, book, notes=noted(O), kind="lifestyle-option"))
+    write(f"data/lang/{lang}/entertainments.toml", texts(E, col, book, notes=noted(E), kind="entertainment"))
 print(len(L), "lifestyles,", len(O), "options,", len(E), "entertainments")

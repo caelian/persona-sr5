@@ -1,202 +1,202 @@
-[adrenaline-boost]
+["adept-power/adrenaline-boost"]
 name = "Adrenalinschub"
-source = { book = "sr5-de", page = 308 }
+source = { book = "book/sr5-de", page = 308 }
 notes = [
     "Freie Handlung: +2 auf das Initiativeergebnis pro Stufe für diese Kampfrunde",
     "Entzug: die Stufe",
 ]
 
-[astral-perception]
+["adept-power/astral-perception"]
 name = "Astrale Wahrnehmung"
-source = { book = "sr5-de", page = 308 }
+source = { book = "book/sr5-de", page = 308 }
 notes = [
     "Einfache Handlung: Wahrnehmung der Astralebene",
     "Nötig, um Askennen einzusetzen",
 ]
 
-[attribute-boost]
+["adept-power/attribute-boost"]
 name = "Attributsschub (Attribut)"
-source = { book = "sr5-de", page = 308 }
+source = { book = "book/sr5-de", page = 308 }
 notes = [
     "Einfache Handlung: Probe auf Magie + Stufe, jeder Erfolg gibt +1 auf die Würfelpools des Attributs",
     "Hält 2 Kampfrunden pro Erfolg; ohne Wirkung auf Limits, Initiative und Zustandsmonitor; höchstens +4 aus allen Quellen",
     "Entzug: die Stufe",
 ]
 
-[combat-sense]
+["adept-power/combat-sense"]
 name = "Kampfsinn"
-source = { book = "sr5-de", page = 309 }
+source = { book = "book/sr5-de", page = 309 }
 notes = [
     "Eine Wahrnehmungsprobe vor einer möglichen Überraschung",
 ]
 
-[critical-strike]
+["adept-power/critical-strike"]
 name = "Kritischer Schlag (Fertigkeit)"
-source = { book = "sr5-de", page = 310 }
+source = { book = "book/sr5-de", page = 310 }
 
-[danger-sense]
+["adept-power/danger-sense"]
 name = "Gefahrensinn"
-source = { book = "sr5-de", page = 309 }
+source = { book = "book/sr5-de", page = 309 }
 
-[enhanced-perception]
+["adept-power/enhanced-perception"]
 name = "Verbesserte Wahrnehmung"
-source = { book = "sr5-de", page = 311 }
+source = { book = "book/sr5-de", page = 311 }
 
-[enhanced-accuracy]
+["adept-power/enhanced-accuracy"]
 name = "Erhöhte Präzision (Fertigkeit)"
-source = { book = "sr5-de", page = 308 }
+source = { book = "book/sr5-de", page = 308 }
 notes = [
     "Das Limit ist die Präzision der Waffe, die mit der Fertigkeit benutzt wird",
 ]
 
-[improved-ability]
+["adept-power/improved-ability"]
 name = "Verbesserte Fertigkeit (Fertigkeit)"
-source = { book = "sr5-de", page = 311 }
+source = { book = "book/sr5-de", page = 311 }
 
-[improved-physical-attribute]
+["adept-power/improved-physical-attribute"]
 name = "Gesteigertes Körperliches Attribut"
-source = { book = "sr5-de", page = 309 }
+source = { book = "book/sr5-de", page = 309 }
 
-[improved-potential]
+["adept-power/improved-potential"]
 name = "Erhöhtes Potenzial (Limit)"
-source = { book = "sr5-de", page = 309 }
+source = { book = "book/sr5-de", page = 309 }
 
-[improved-reflexes]
+["adept-power/improved-reflexes"]
 name = "Gesteigerte Reflexe"
-source = { book = "sr5-de", page = 309 }
+source = { book = "book/sr5-de", page = 309 }
 notes = [
     "Nicht zusammen mit Implantaten, die Initiative oder Reaktion erhöhen",
 ]
 
-[improved-sense]
+["adept-power/improved-sense"]
 name = "Geschärfter Sinn"
-source = { book = "sr5-de", page = 309 }
+source = { book = "book/sr5-de", page = 309 }
 notes = [
     "Jeder Sinn, den Cyberware oder Bioware geben kann, außer er bringt Würfel oder braucht WiFi",
     "Richtungssinn: +2 Würfel auf Navigation",
     "Verbesserter Tastsinn: +2 Würfel auf Wahrnehmung durch Tasten",
 ]
 
-[killing-hands]
+["adept-power/killing-hands"]
 name = "Todeskralle"
-source = { book = "sr5-de", page = 310 }
+source = { book = "book/sr5-de", page = 310 }
 notes = [
     "Waffenlose Angriffe sind magisch: sie umgehen Immunität gegen Normale Waffen und wirken mit Astraler Wahrnehmung im Astralkampf",
 ]
 
-[kinesics]
+["adept-power/kinesics"]
 name = "Körpersprache"
-source = { book = "sr5-de", page = 309 }
+source = { book = "book/sr5-de", page = 309 }
 
-[light-body]
+["adept-power/light-body"]
 name = "Leichter Körper"
-source = { book = "sr5-de", page = 310 }
+source = { book = "book/sr5-de", page = 310 }
 notes = [
     "Die Sprungweite richtet sich nach Geschicklichkeit + Stufe",
     "Stürze zählen pro Stufe als einen Meter weniger tief",
 ]
 
-[missile-parry]
+["adept-power/missile-parry"]
 name = "Geschossparade"
-source = { book = "sr5-de", page = 309 }
+source = { book = "book/sr5-de", page = 309 }
 
-[mystic-armor]
+["adept-power/mystic-armor"]
 name = "Mystischer Panzer"
-source = { book = "sr5-de", page = 310 }
+source = { book = "book/sr5-de", page = 310 }
 notes = [
     "Schützt auch auf der Astralebene und behindert nie",
 ]
 
-[natural-immunity]
+["adept-power/natural-immunity"]
 name = "Natürliche Immunität"
-source = { book = "sr5-de", page = 310 }
+source = { book = "book/sr5-de", page = 310 }
 
-[pain-resistance]
+["adept-power/pain-resistance"]
 name = "Schmerzresistenz"
-source = { book = "sr5-de", page = 310 }
+source = { book = "book/sr5-de", page = 310 }
 
-[rapid-healing]
+["adept-power/rapid-healing"]
 name = "Beschleunigte Heilung"
-source = { book = "sr5-de", page = 308 }
+source = { book = "book/sr5-de", page = 308 }
 
-[wall-running]
+["adept-power/wall-running"]
 name = "Wandlaufen"
-source = { book = "sr5-de", page = 311 }
+source = { book = "book/sr5-de", page = 311 }
 notes = [
     "Einfache Handlung: Probe auf Laufen + Stärke [Magie], läuft einen Meter pro Erfolg eine Wand hinauf oder entlang",
 ]
 
-[spell-resistance]
+["adept-power/spell-resistance"]
 name = "Magieresistenz"
-source = { book = "sr5-de", page = 310 }
+source = { book = "book/sr5-de", page = 310 }
 
-[traceless-walk]
+["adept-power/traceless-walk"]
 name = "Spurloser Schritt"
-source = { book = "sr5-de", page = 310 }
+source = { book = "book/sr5-de", page = 310 }
 notes = [
     "Hinterlässt keine sichtbaren Spuren und löst keine Drucksensoren im Boden aus",
     "Andere erhalten -4 Würfel, um den Adepten zu hören, und -2 Würfel, um ihn anders als mit den Augen zu verfolgen",
 ]
 
-[voice-control]
+["adept-power/voice-control"]
 name = "Stimmkontrolle"
-source = { book = "sr5-de", page = 310 }
+source = { book = "book/sr5-de", page = 310 }
 notes = [
     "+1 pro Stufe auf das Soziale Limit, solange eine Stimme nachgeahmt wird",
 ]
 
-[analytics]
+["adept-power/analytics"]
 name = "Analytik"
-source = { book = "sg-de", page = 195 }
+source = { book = "book/sg-de", page = 195 }
 
-[animal-empathy]
+["adept-power/animal-empathy"]
 name = "Tierempathie"
-source = { book = "sg-de", page = 205 }
+source = { book = "book/sg-de", page = 205 }
 
-[authoritative-tone]
+["adept-power/authoritative-tone"]
 name = "Gebieterischer Ton"
-source = { book = "sg-de", page = 199 }
+source = { book = "book/sg-de", page = 199 }
 
-[berserk]
+["adept-power/berserk"]
 name = "Berserker"
-source = { book = "sg-de", page = 195 }
+source = { book = "book/sg-de", page = 195 }
 notes = [
     "Einfache Handlung: +1 auf alle Körperlichen und -1 auf alle Geistigen Attribute (mindestens 1) für Magie x 2 Kampfrunden",
     "Probe auf Willenskraft + Charisma (Magie / 2), um es vorzeitig zu beenden",
     "Entzug: Magie / 2, aufgerundet",
 ]
 
-[berserkers-rage]
+["adept-power/berserkers-rage"]
 name = "Berserkerwut"
-source = { book = "sg-de", page = 195 }
+source = { book = "book/sg-de", page = 195 }
 notes = [
     "Komplexe Handlung: Berserker mit +2 und -2 für Magie x 4 Kampfrunden",
     "Probe auf Willenskraft + Charisma (9 - Magie, mindestens 3), um es vorzeitig zu beenden",
     "Entzug: Magie / 2, aufgerundet",
 ]
 
-[blind-fighting]
+["adept-power/blind-fighting"]
 name = "Blindkampf"
-source = { book = "sg-de", page = 196 }
+source = { book = "book/sg-de", page = 196 }
 
-[cloak]
+["adept-power/cloak"]
 name = "Mystischer Mantel"
-source = { book = "sg-de", page = 203 }
+source = { book = "book/sg-de", page = 203 }
 
-[cool-resolve]
+["adept-power/cool-resolve"]
 name = "Kalte Entschlossenheit"
-source = { book = "sg-de", page = 201 }
+source = { book = "book/sg-de", page = 201 }
 
-[counterstrike]
+["adept-power/counterstrike"]
 name = "Gegenangriff"
-source = { book = "sg-de", page = 199 }
+source = { book = "book/sg-de", page = 199 }
 notes = [
     "Unterbrechungshandlung, -5 Initiative: nach erfolgreichem Blocken zählen auch die Nettoerfolge zum nächsten Nahkampfangriff",
 ]
 
-[elemental-body]
+["adept-power/elemental-body"]
 name = "Elementarer Körper"
-source = { book = "sg-de", page = 197 }
+source = { book = "book/sg-de", page = 197 }
 notes = [
     "Komplexe Handlung: ein Elementarfeld um den Körper, Schaden (Magie x 2)K, DK -(Magie / 2)",
     "Verletzt auch jeden, der den Adepten im Nahkampf trifft",
@@ -204,390 +204,390 @@ notes = [
     "Entzug: Magie / 2 + die Durchgänge, die es aktiv war",
 ]
 
-[elemental-strike]
+["adept-power/elemental-strike"]
 name = "Elementarer Schlag"
-source = { book = "sg-de", page = 197 }
+source = { book = "book/sg-de", page = 197 }
 notes = [
     "Einfache Handlung: waffenlose Angriffe mit Todeskralle erhalten für Magie Kampfrunden die Wirkung des Elements",
     "Nicht zusammen mit Durchdringender Schlag",
 ]
 
-[elemental-weapon]
+["adept-power/elemental-weapon"]
 name = "Elementare Waffe"
-source = { book = "sg-de", page = 197 }
+source = { book = "book/sg-de", page = 197 }
 notes = [
     "Einfache Handlung: Angriffe damit erhalten für Magie Kampfrunden die Wirkung des Elements",
 ]
 
-[empathic-healing]
+["adept-power/empathic-healing"]
 name = "Empathische Heilung"
-source = { book = "sg-de", page = 198 }
+source = { book = "book/sg-de", page = 198 }
 notes = [
     "Probe auf Magie + Willenskraft, abzüglich der verlorenen Essenz des Patienten: jeder Erfolg überträgt ein Kästchen Körperlichen Schaden vom Patienten auf den Adepten",
     "Dauert 2 Kampfrunden pro Kästchen",
 ]
 
-[facial-sculpt]
+["adept-power/facial-sculpt"]
 name = "Gesichtsformung"
-source = { book = "sg-de", page = 200 }
+source = { book = "book/sg-de", page = 200 }
 notes = [
     "Komplexe Handlung: hält bis zu Magie Stunden",
 ]
 
-[flexibility]
+["adept-power/flexibility"]
 name = "Flexibilität"
-source = { book = "sg-de", page = 198 }
+source = { book = "book/sg-de", page = 198 }
 
-[freefall]
+["adept-power/freefall"]
 name = "Freier Fall"
-source = { book = "sg-de", page = 198 }
+source = { book = "book/sg-de", page = 198 }
 notes = [
     "Fällt pro Stufe 3 Meter tiefer ohne Schaden",
     "Sturzschaden -3 pro Stufe",
 ]
 
-[hang-time]
+["adept-power/hang-time"]
 name = "Fester Halt"
-source = { book = "sg-de", page = 198 }
+source = { book = "book/sg-de", page = 198 }
 notes = [
     "Hält sich 5 Minuten pro Stufe an einer Oberfläche fest",
 ]
 
-[inertia-strike]
+["adept-power/inertia-strike"]
 name = "Trägheitsschlag"
-source = { book = "sg-de", page = 206 }
+source = { book = "book/sg-de", page = 206 }
 notes = [
     "Freie Handlung: +Magie / 2 auf die Stärke, nur um zu ermitteln, ob ein Nahkampftreffer das Ziel niederschlägt",
     "Gilt als Angesagtes Ziel",
 ]
 
-[kinesics-mastery]
+["adept-power/kinesics-mastery"]
 name = "Perfekte Körpersprache"
-source = { book = "sg-de", page = 204 }
+source = { book = "book/sg-de", page = 204 }
 notes = [
     "Zwei Adepten mit der Kraft verständigen sich ohne ein Wort in allen Einzelheiten",
 ]
 
-[linguistics]
+["adept-power/linguistics"]
 name = "Sprachtalent"
-source = { book = "sg-de", page = 205 }
+source = { book = "book/sg-de", page = 205 }
 notes = [
     "Nach 12 - Magie Stunden (mindestens 1), in denen der Adept eine Sprache hört, lernt er sie mit einer Probe auf Logik + Intuition (1-3) auf Stufe 1",
 ]
 
-[magic-sense]
+["adept-power/magic-sense"]
 name = "Magiegespür"
-source = { book = "sg-de", page = 203 }
+source = { book = "book/sg-de", page = 203 }
 notes = [
     "Spürt Magie im Umkreis von Magie x 10 Metern, wie der Zauber Magie entdecken",
     "Probe auf Wahrnehmung + Magie [Geistig], auf der Astralebene mit Askennen",
 ]
 
-[melanin-control]
+["adept-power/melanin-control"]
 name = "Melaninkontrolle"
-source = { book = "sg-de", page = 203 }
+source = { book = "book/sg-de", page = 203 }
 notes = [
     "Komplexe Handlung: ändert die Farbe von Haut und Haaren für Magie Stunden",
 ]
 
-[metabolic-control]
+["adept-power/metabolic-control"]
 name = "Stoffwechselkontrolle"
-source = { book = "sg-de", page = 205 }
+source = { book = "book/sg-de", page = 205 }
 notes = [
     "Jede Stunde in Trance schiebt die Folgen von Schlafentzug um 3 Stunden auf",
     "Setzt bei überzähligem Schaden von selbst ein, dann kommt nur alle Konstitution Stunden ein weiteres Kästchen hinzu",
 ]
 
-[missile-mastery]
+["adept-power/missile-mastery"]
 name = "Geschossmeisterschaft"
-source = { book = "sg-de", page = 200 }
+source = { book = "book/sg-de", page = 200 }
 notes = [
     "Wirft Alltagsgegenstände als Waffen: Präzision 3, Schaden (STR), Körperlich oder Geistig",
 ]
 
-[motion-sense]
+["adept-power/motion-sense"]
 name = "Bewegungsgespür"
-source = { book = "sg-de", page = 196 }
+source = { book = "book/sg-de", page = 196 }
 notes = [
     "Probe auf Wahrnehmung + Magie [Geistig] (1-3 nach Größe), um Bewegungen im Umkreis von Magie Metern zu spüren",
 ]
 
-[nerve-strike]
+["adept-power/nerve-strike"]
 name = "Nervenschlag"
-source = { book = "sg-de", page = 203 }
+source = { book = "book/sg-de", page = 203 }
 notes = [
     "Ein waffenloser Angriff kann statt Schaden Geschicklichkeit oder Reaktion um 1 pro Nettoerfolg senken; bei Crittern um 1 pro 2 Nettoerfolge",
 ]
 
-[nimble-fingers]
+["adept-power/nimble-fingers"]
 name = "Geschickte Finger"
-source = { book = "sg-de", page = 200 }
+source = { book = "book/sg-de", page = 200 }
 notes = [
     "Freie Handlungen: Feuermodus Ändern, Gegenstand Benutzen, Ladestreifen Herausnehmen oder Einschieben",
 ]
 
-[pain-relief]
+["adept-power/pain-relief"]
 name = "Schmerzerleichterung"
-source = { book = "sg-de", page = 204 }
+source = { book = "book/sg-de", page = 204 }
 notes = [
     "Probe auf Magie + Geschicklichkeit: jeder Erfolg nimmt für Magie Stunden ein Kästchen Geistigen Schaden",
     "Dauert 5 Minuten pro Kästchen",
 ]
 
-[penetrating-strike]
+["adept-power/penetrating-strike"]
 name = "Durchdringender Schlag"
-source = { book = "sg-de", page = 197 }
+source = { book = "book/sg-de", page = 197 }
 notes = [
     "Nicht zusammen mit Elementarer Schlag",
 ]
 
-[plague-cloud]
+["adept-power/plague-cloud"]
 name = "Seuchenwolke"
-source = { book = "sg-de", page = 204 }
+source = { book = "book/sg-de", page = 204 }
 notes = [
     "Nur für Toxische Adepten",
     "Freie Handlung: für Fernkampfangriffe durch die Wolke, auf den Adepten oder von ihm, gilt mindestens Mittlerer Nebel/Rauch",
     "Wer den Adepten im Nahkampf trifft, muss Verschmutzung widerstehen",
 ]
 
-[rapid-draw]
+["adept-power/rapid-draw"]
 name = "Schnellziehen"
-source = { book = "sg-de", page = 204 }
+source = { book = "book/sg-de", page = 204 }
 notes = [
     "Freie Handlung, mit jeder Waffe im Holster oder am Riemen",
 ]
 
-[riposte]
+["adept-power/riposte"]
 name = "Riposte"
-source = { book = "sg-de", page = 204 }
+source = { book = "book/sg-de", page = 204 }
 notes = [
     "Unterbrechungshandlung, -5 Initiative: nach erfolgreichem Parieren zählen auch die Nettoerfolge zum nächsten Nahkampfangriff",
 ]
 
-[skate]
+["adept-power/skate"]
 name = "Gleiten"
-source = { book = "sg-de", page = 201 }
+source = { book = "book/sg-de", page = 201 }
 notes = [
     "Überquert bis zu Magie Meter Wasser oder dünnes Eis",
 ]
 
-[smashing-blow]
+["adept-power/smashing-blow"]
 name = "Trümmerschlag"
-source = { book = "sg-de", page = 206 }
+source = { book = "book/sg-de", page = 206 }
 notes = [
     "Grundschaden waffenloser Angriffe x 2 gegen Barrieren",
 ]
 
-[spirit-claw]
+["adept-power/spirit-claw"]
 name = "Geisterkralle"
-source = { book = "sg-de", page = 199 }
+source = { book = "book/sg-de", page = 199 }
 notes = [
     "Freie Handlung: +Magie / 2 auf den Schaden waffenloser Angriffe gegen Geister",
     "Für einen Schlag oder Magie / 2 Kampfrunden",
 ]
 
-[spirit-ram]
+["adept-power/spirit-ram"]
 name = "Geisterramme"
-source = { book = "sg-de", page = 199 }
+source = { book = "book/sg-de", page = 199 }
 notes = [
     "Einfache Handlung: Sturmangriff auf einen Geist mit Reichweite Magie / 2, Schaden (Magie)K, DK -(Magie / 2)",
     "Hält für einen Angriff, höchstens Magie / 2 Kampfrunden",
 ]
 
-[stillness]
+["adept-power/stillness"]
 name = "Bewegungslosigkeit"
-source = { book = "sg-de", page = 196 }
+source = { book = "book/sg-de", page = 196 }
 notes = [
     "Bleibt eine Stunde pro Stufe regungslos",
     "So lange erhalten andere -1 Würfel pro Stufe, um den Adepten durch Gehör oder Infrarotsicht zu bemerken",
 ]
 
-[sustenance]
+["adept-power/sustenance"]
 name = "Genügsamkeit"
-source = { book = "sg-de", page = 199 }
+source = { book = "book/sg-de", page = 199 }
 notes = [
     "Eine Mahlzeit am Tag genügt",
     "Intervall für Hunger 7 Tage, für Durst 3 Tage",
 ]
 
-[temperature-tolerance]
+["adept-power/temperature-tolerance"]
 name = "Temperaturresistenz"
-source = { book = "sg-de", page = 205 }
+source = { book = "book/sg-de", page = 205 }
 
-[three-dimensional-memory]
+["adept-power/three-dimensional-memory"]
 name = "Dreidimensionales Gedächtnis"
-source = { book = "sg-de", page = 196 }
+source = { book = "book/sg-de", page = 196 }
 notes = [
     "Komplexe Handlung: prägt sich ein Gebiet von bis zu Magie x Magie Kubikmetern ein, höchstens Magie Gebiete",
     "Probe auf Wahrnehmung + Magie [Geistig] (1-5 nach Alter), um sich an ein Detail zu erinnern",
 ]
 
-[toxic-strike]
+["adept-power/toxic-strike"]
 name = "Toxischer Schlag"
-source = { book = "sg-de", page = 206 }
+source = { book = "book/sg-de", page = 206 }
 notes = [
     "Nur für Toxische Adepten",
     "Einfache Handlung: waffenlose Angriffe mit Todeskralle erhalten für Magie Kampfrunden die Wirkung des Elements",
 ]
 
-[keratin-control]
+["adept-power/keratin-control"]
 name = "Keratinkontrolle"
-source = { book = "sg-de", page = 201 }
+source = { book = "book/sg-de", page = 201 }
 notes = [
     "Haare, Nägel und Hörner wachsen oder schrumpfen in Stunden",
     "Jede gesparte Stunde kostet ein Kästchen Geistigen Schaden ohne Widerstand",
 ]
 
-[living-focus]
+["adept-power/living-focus"]
 name = "Lebender Fokus"
-source = { book = "sg-de", page = 202 }
+source = { book = "book/sg-de", page = 202 }
 notes = [
     "Übernimmt einen Zauber vom Zauberer und hält ihn aufrecht, Kraftstufe höchstens Magie",
 ]
 
-[heightened-concentration]
+["adept-power/heightened-concentration"]
 name = "Erhöhte Konzentration"
-source = { book = "sg-de", page = 198 }
+source = { book = "book/sg-de", page = 198 }
 notes = [
     "Komplexe Handlung: ignoriert einen situationsbedingten Modifikator bis zur Höhe der Stufe",
 ]
 
-[mimic]
+["adept-power/mimic"]
 name = "Imitation"
-source = { book = "sg-de", page = 201 }
+source = { book = "book/sg-de", page = 201 }
 notes = [
     "Ahmt Finger- und Handabdrücke und Netzhautmuster nach",
 ]
 
-[light-touch]
+["adept-power/light-touch"]
 name = "Leichte Berührung"
-source = { book = "sg-de", page = 203 }
+source = { book = "book/sg-de", page = 203 }
 notes = [
     "Andere erhalten -1 Würfel pro Stufe auf Wahrnehmung, um einen Taschendiebstahl des Adepten zu bemerken",
 ]
 
-[demara]
+["adept-power/demara"]
 name = "Demara"
-source = { book = "sz", page = 23 }
+source = { book = "book/sz", page = 23 }
 notes = [
     "Beherrscht eine Fertigkeit, die er eine Stunde beobachtet, aber nie gelernt hat, für Magie Stunden auf Stufe 1",
 ]
 
-[eidetic-sense-memory]
+["adept-power/eidetic-sense-memory"]
 name = "Eidetisches Sinnesgedächtnis"
-source = { book = "sz", page = 23 }
+source = { book = "book/sz", page = 23 }
 notes = [
     "Erinnert sich an alles, was die Sinne aufgenommen haben, und an ganze Seiten nach einem Blick",
 ]
 
-[enthralling-performance]
+["adept-power/enthralling-performance"]
 name = "Fesselnde Vorstellung (Fertigkeit)"
-source = { book = "sz", page = 23 }
+source = { book = "book/sz", page = 23 }
 notes = [
     "Probe auf Fertigkeit + Magie: jeder Erfolg nimmt dem Publikum 1 Würfel bei Wahrnehmungsproben",
 ]
 
-[indomitable-will]
+["adept-power/indomitable-will"]
 name = "Unbeugsamer Wille"
-source = { book = "sz", page = 23 }
+source = { book = "book/sz", page = 23 }
 
-[iron-gut]
+["adept-power/iron-gut"]
 name = "Eiserne Verdauung"
-source = { book = "sz", page = 23 }
+source = { book = "book/sz", page = 23 }
 
-[iron-lungs]
+["adept-power/iron-lungs"]
 name = "Eiserne Lunge"
-source = { book = "sz", page = 23 }
+source = { book = "book/sz", page = 23 }
 notes = [
     "Hält den Atem 20 Sekunden pro Stufe länger an, und weitere 6 Sekunden pro Stufe für jeden Erfolg bei Tauchen + Willenskraft",
 ]
 
-[iron-will]
+["adept-power/iron-will"]
 name = "Eiserner Wille"
-source = { book = "sz", page = 23 }
+source = { book = "book/sz", page = 23 }
 
-[maintain-warmth]
+["adept-power/maintain-warmth"]
 name = "Wärme speichern"
-source = { book = "sz", page = 24 }
+source = { book = "book/sz", page = 24 }
 notes = [
     "Keine Wettermodifikatoren auf Survivalproben",
 ]
 
-[memory-displacement]
+["adept-power/memory-displacement"]
 name = "Verdrängung"
-source = { book = "sz", page = 24 }
+source = { book = "book/sz", page = 24 }
 notes = [
     "Komplexe Handlung: verdrängt gewählte Erinnerungen für eine festgelegte Zeit",
 ]
 
-[piercing-senses]
+["adept-power/piercing-senses"]
 name = "Wahre Sicht"
-source = { book = "sz", page = 24 }
+source = { book = "book/sz", page = 24 }
 
-[power-swimming]
+["adept-power/power-swimming"]
 name = "Meisterschwimmer"
-source = { book = "sz", page = 23 }
+source = { book = "book/sz", page = 23 }
 notes = [
     "Schwimmrate x 2 und 2 Meter mehr pro Erfolg bei Schwimmen-Proben; 4 bei Elfen und Trollen",
 ]
 
-[rooting]
+["adept-power/rooting"]
 name = "Verwurzeln"
-source = { book = "sz", page = 24 }
+source = { book = "book/sz", page = 24 }
 notes = [
     "Einfache Handlung: bleibt an Ort und Stelle, +1 pro Stufe auf das Körperliche Limit gegen Niederschlag",
 ]
 
-[supernatural-toughness]
+["adept-power/supernatural-toughness"]
 name = "Übernatürliche Zähigkeit"
-source = { book = "sz", page = 23 }
+source = { book = "book/sz", page = 23 }
 
-[adept-spell]
+["adept-power/adept-spell"]
 name = "Adeptenzauber"
-source = { book = "hz", page = 183 }
+source = { book = "book/hz", page = 183 }
 notes = [
     "Kraftstufe höchstens Magie, braucht Spruchzauberei",
     "Der Entzug ist immer Körperlich, Widerstand mit Konstitution + Willenskraft",
 ]
 
-[adept-accident]
+["adept-power/adept-accident"]
 name = "Adeptenunfall"
-source = { book = "hz", page = 183 }
+source = { book = "book/hz", page = 183 }
 notes = [
     "Einfache Handlung innerhalb von Magie Minuten nach Berühren des Ziels: Magie + Willenskraft gegen Reaktion + Intuition bewirkt einen Patzer, 4 Nettoerfolge einen Kritischen Patzer",
     "Entzug: die Erfolge",
 ]
 
-[focused-archery]
+["adept-power/focused-archery"]
 name = "Fokussiertes Bogenschießen"
-source = { book = "hz", page = 183 }
+source = { book = "book/hz", page = 183 }
 notes = [
     "Entzug: Stufe x 2 nach mehr als einem Schuss in einer Kampfrunde mit einem Bogen, der ohne diese Kraft zu stark wäre",
 ]
 
-[kiai]
+["adept-power/kiai"]
 name = "Kiai"
-source = { book = "hz", page = 183 }
+source = { book = "book/hz", page = 183 }
 notes = [
     "Magie + Stufe gegen Logik + Willenskraft aller im Umkreis von Magie Metern: -2 Würfel für so viele Kampfrunden wie Nettoerfolge",
     "Wer um mehr als seine Willenskraft verliert, flieht",
     "Entzug: die Stufe",
 ]
 
-[master-archer]
+["adept-power/master-archer"]
 name = "Meisterbogenschütze"
-source = { book = "hz", page = 183 }
+source = { book = "book/hz", page = 183 }
 notes = [
     "Ignoriert 2 Würfel des Abzugs für eigene Bewegung",
 ]
 
-[precision-throwing]
+["adept-power/precision-throwing"]
 name = "Weitwurf"
-source = { book = "hz", page = 183 }
+source = { book = "book/hz", page = 183 }
 
-[mystic-aptitude]
+["adept-power/mystic-aptitude"]
 name = "Mystische Fähigkeit"
-source = { book = "sh", page = 166 }
+source = { book = "book/sh", page = 166 }
 notes = [
     "Einfache Handlung: Magie + Stufe ersetzt für Magie Kampfrunden ein Körperliches Attribut, auch für Limits, Initiative und davon abhängigen Schaden",
     "Entzug: Stufe x 2",
@@ -595,9 +595,9 @@ notes = [
     "Nicht zusammen mit Attributsschub",
 ]
 
-[state-of-purity]
+["adept-power/state-of-purity"]
 name = "Innere Reinheit"
-source = { book = "sh", page = 165 }
+source = { book = "book/sh", page = 165 }
 notes = [
     "Komplexe Handlung: waffenlose Angriffe richten für Magie Kampfrunden Magie + Stärke Schaden an, Körperlich oder Geistig, DK -(Magie / 2, aufgerundet)",
     "Entzug: Magie / 2, aufgerundet, + die Runden, die es aktiv war",

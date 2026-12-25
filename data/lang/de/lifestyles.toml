@@ -1,48 +1,48 @@
-[street]
+["lifestyle/street"]
 name = "Straße"
-source = { book = "sr5-de", page = 372 }
+source = { book = "book/sr5-de", page = 372 }
 notes = [
     "Einrichtung und Dienstleistungen müssen öffentlich zugänglich sein",
 ]
 
-[squatter]
+["lifestyle/squatter"]
 name = "Squatter"
-source = { book = "sr5-de", page = 372 }
+source = { book = "book/sr5-de", page = 372 }
 
-[low]
+["lifestyle/low"]
 name = "Unterschicht"
-source = { book = "sr5-de", page = 372 }
+source = { book = "book/sr5-de", page = 372 }
 
-[middle]
+["lifestyle/middle"]
 name = "Mittelschicht"
-source = { book = "sr5-de", page = 372 }
+source = { book = "book/sr5-de", page = 372 }
 
-[high]
+["lifestyle/high"]
 name = "Oberschicht"
-source = { book = "sr5-de", page = 372 }
+source = { book = "book/sr5-de", page = 372 }
 
-[luxury]
+["lifestyle/luxury"]
 name = "Luxus"
-source = { book = "sr5-de", page = 372 }
+source = { book = "book/sr5-de", page = 372 }
 
-[bolt-hole]
+["lifestyle/bolt-hole"]
 name = "Schlupfwinkel"
-source = { book = "sl-de", page = 221 }
+source = { book = "book/sl-de", page = 221 }
 notes = [
     "Schwellenwert +4 bei Proben, um jemanden zu finden, der sich hier versteckt",
     "Kostet nichts in Monaten, in denen er nicht benutzt wird",
 ]
 
-[traveler]
+["lifestyle/traveler"]
 name = "Reisender"
-source = { book = "sl-de", page = 222 }
+source = { book = "book/sl-de", page = 222 }
 notes = [
     "Jeden Monat ein neuer Ort; was er bietet, bestimmt der Spielleiter",
 ]
 
-[commercial]
+["lifestyle/commercial"]
 name = "Geschäftslokal"
-source = { book = "sl-de", page = 223 }
+source = { book = "book/sl-de", page = 223 }
 notes = [
     "Gebräuche (Konzern) + Charisma [Sozial] zu Beginn eines Monats: 1.000 ¥ weniger pro Erfolg",
     "Ein Geschäft mit Lizenzen für bestimmte legale Waren, keine richtige Wohnung",

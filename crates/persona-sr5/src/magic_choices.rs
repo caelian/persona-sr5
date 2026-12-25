@@ -271,8 +271,8 @@ mod tests {
     fn a_mentor_tells_its_advantages_for_the_magic_type() {
         let (rules, adept) = awakened(ADEPT);
         let (_, mystic) = awakened(MYSTIC_ADEPT);
-        let (_, magician) = awakened("magician");
-        let cat = |c| mentor_entry(&rules, c, MENTOR_SPIRIT, "cat").unwrap();
+        let (_, magician) = awakened("magic-type/magician");
+        let cat = |c| mentor_entry(&rules, c, MENTOR_SPIRIT, "mentor/cat").unwrap();
         let magical = ["Illusion spells: +2 dice"];
         let physical = ["Light Body: free, level 2"];
         for (c, sides) in [
@@ -295,10 +295,10 @@ mod tests {
             "Charisma + Willpower (3) test: 6 dice"
         );
         // A Way gives an adept each alternative (SG-DE p.208 errata).
-        let raven = |quality| mentor_entry(&rules, &adept, quality, "raven").unwrap();
+        let raven = |quality| mentor_entry(&rules, &adept, quality, "mentor/raven").unwrap();
         let count = |quality| lines(&raven(quality), "Adept advantage").len();
-        assert_eq!([MENTOR_SPIRIT, "spiritual-way"].map(count), [1, 2]);
-        let eagle = mentor_entry(&rules, &adept, MENTOR_SPIRIT, "eagle").unwrap();
+        assert_eq!([MENTOR_SPIRIT, "quality/spiritual-way"].map(count), [1, 2]);
+        let eagle = mentor_entry(&rules, &adept, MENTOR_SPIRIT, "mentor/eagle").unwrap();
         assert_eq!(
             lines(&eagle, "Disadvantage"),
             ["Allergy (common, mild): granted"]
@@ -307,9 +307,9 @@ mod tests {
 
     #[test]
     fn a_tradition_tells_its_drain_dice_only_to_casters() {
-        let (rules, mut magician) = awakened("magician");
+        let (rules, mut magician) = awakened("magic-type/magician");
         magician.attributes.insert(Attribute::Logic, 5);
-        let hermetic = tradition_entry(&rules, &magician, "hermetic").unwrap();
+        let hermetic = tradition_entry(&rules, &magician, "tradition/hermetic").unwrap();
         let values = lines(&hermetic, "Drain and spirits");
         assert_eq!(
             values[..3],
@@ -321,13 +321,13 @@ mod tests {
         );
         let (_, mut adept) = awakened(ADEPT);
         // Taking its free power leaves it listed.
-        set_tradition(&rules, &mut adept, Some("norse-berserker".into()));
+        set_tradition(&rules, &mut adept, Some("tradition/norse-berserker".into()));
         adept.magic.as_mut().unwrap().powers.push(PowerPick {
-            id: "berserk".into(),
+            id: "adept-power/berserk".into(),
             mentor: true,
             ..Default::default()
         });
-        let berserker = tradition_entry(&rules, &adept, "norse-berserker").unwrap();
+        let berserker = tradition_entry(&rules, &adept, "tradition/norse-berserker").unwrap();
         let values = lines(&berserker, "Drain and spirits, for spellcasters");
         assert_eq!(values[0], "Drain: Willpower + Charisma");
         assert_eq!(lines(&berserker, "Effects"), ["Berserk: free"]);
@@ -337,13 +337,13 @@ mod tests {
     fn a_way_tells_its_powers() {
         let (rules, adept) = awakened(ADEPT);
         let way = |id| way_entry(&rules, &adept, id).unwrap();
-        let powers = lines(&way("warriors-way"), "Powers it can discount");
+        let powers = lines(&way("quality/warriors-way"), "Powers it can discount");
         assert_eq!(powers[0], "Most at once, one per 2 Magic: 3");
         assert!(powers.contains(&"Improved Ability (Combat skills): ".into()));
         assert!(powers.contains(&"Improved Potential (Physical limit): ".into()));
-        let powers = lines(&way("magicians-way"), "Powers it can discount");
+        let powers = lines(&way("quality/magicians-way"), "Powers it can discount");
         assert_eq!(powers[1], "Every power but Improved Reflexes: ");
-        let burnout = way("burnouts-way");
+        let burnout = way("quality/burnouts-way");
         assert!(lines(&burnout, "Powers it can discount").is_empty());
         assert_eq!(lines(&burnout, "Effects").len(), 1);
     }

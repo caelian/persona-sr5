@@ -1,231 +1,231 @@
-[curse]
+["ritual/curse"]
 name = "Curse"
-source = { book = "sr5", page = 297 }
+source = { book = "book/sr5", page = 297 }
 
-[prodigal-spell]
+["ritual/prodigal-spell"]
 name = "Prodigal Spell"
-source = { book = "sr5", page = 297 }
+source = { book = "book/sr5", page = 297 }
 
-[remote-sensing]
+["ritual/remote-sensing"]
 name = "Remote Sensing"
-source = { book = "sr5", page = 297 }
+source = { book = "book/sr5", page = 297 }
 
-[ward]
+["ritual/ward"]
 name = "Ward"
-source = { book = "sr5", page = 297 }
+source = { book = "book/sr5", page = 297 }
 
-[circle-of-protection]
+["ritual/circle-of-protection"]
 name = "Circle of Protection"
-source = { book = "sr5", page = 298 }
+source = { book = "book/sr5", page = 298 }
 
-[circle-of-healing]
+["ritual/circle-of-healing"]
 name = "Circle of Healing"
-source = { book = "sr5", page = 298 }
+source = { book = "book/sr5", page = 298 }
 
-[renascence]
+["ritual/renascence"]
 name = "Renascence"
-source = { book = "sr5", page = 298 }
+source = { book = "book/sr5", page = 298 }
 
-[watcher]
+["ritual/watcher"]
 name = "Watcher"
-source = { book = "sr5", page = 298 }
+source = { book = "book/sr5", page = 298 }
 
-[homunculus]
+["ritual/homunculus"]
 name = "Homunculus"
-source = { book = "sr5", page = 298 }
+source = { book = "book/sr5", page = 298 }
 
-[aspect-mana-line]
+["ritual/aspect-mana-line"]
 name = "Aspect Mana Line"
-source = { book = "sg", page = 122 }
+source = { book = "book/sg", page = 122 }
 
-[alarm-ward]
+["ritual/alarm-ward"]
 name = "Alarm Ward"
-source = { book = "sg", page = 122 }
+source = { book = "book/sg", page = 122 }
 
-[ally-conjuration]
+["ritual/ally-conjuration"]
 name = "Ally Conjuration"
-source = { book = "sg", page = 122 }
+source = { book = "book/sg", page = 122 }
 
-[astral-doppelganger]
+["ritual/astral-doppelganger"]
 name = "Astral Doppelganger"
-source = { book = "sg", page = 122 }
+source = { book = "book/sg", page = 122 }
 
-[atonement]
+["ritual/atonement"]
 name = "Atonement"
-source = { book = "sg", page = 123 }
+source = { book = "book/sg", page = 123 }
 
-[attune-animal]
+["ritual/attune-animal"]
 name = "Attune Animal"
-source = { book = "sg", page = 123 }
+source = { book = "book/sg", page = 123 }
 
-[attune-item]
+["ritual/attune-item"]
 name = "Attune Item"
-source = { book = "sg", page = 124 }
+source = { book = "book/sg", page = 124 }
 
-[augury-and-sortilege]
+["ritual/augury-and-sortilege"]
 name = "Augury and Sortilege"
-source = { book = "sg", page = 124 }
+source = { book = "book/sg", page = 124 }
 
-[blood-bond]
+["ritual/blood-bond"]
 name = "Blood Bond"
-source = { book = "sg", page = 125 }
+source = { book = "book/sg", page = 125 }
 
-[blood-rite]
+["ritual/blood-rite"]
 name = "Blood Rite"
-source = { book = "sg", page = 125 }
+source = { book = "book/sg", page = 125 }
 
-[blood-sight]
+["ritual/blood-sight"]
 name = "Blood Sight"
-source = { book = "sg", page = 125 }
+source = { book = "book/sg", page = 125 }
 
-[calling-spirit-type]
+["ritual/calling-spirit-type"]
 name = "Calling [Spirit Type]"
-source = { book = "sg", page = 126 }
+source = { book = "book/sg", page = 126 }
 
-[charged-ward]
+["ritual/charged-ward"]
 name = "Charged Ward"
-source = { book = "sg", page = 127 }
+source = { book = "book/sg", page = 127 }
 
-[circle-of-cleansing]
+["ritual/circle-of-cleansing"]
 name = "Circle of Cleansing"
-source = { book = "sg", page = 127 }
+source = { book = "book/sg", page = 127 }
 
-[death-mark]
+["ritual/death-mark"]
 name = "Death Mark"
-source = { book = "sg", page = 127 }
+source = { book = "book/sg", page = 127 }
 
-[dispersion-circle]
+["ritual/dispersion-circle"]
 name = "Dispersion Circle"
-source = { book = "sg", page = 127 }
+source = { book = "book/sg", page = 127 }
 
-[door-wards]
+["ritual/door-wards"]
 name = "Door Wards"
-source = { book = "sg", page = 127 }
+source = { book = "book/sg", page = 127 }
 
-[empower]
+["ritual/empower"]
 name = "Empower"
-source = { book = "sg", page = 128 }
+source = { book = "book/sg", page = 128 }
 
-[grave-binding]
+["ritual/grave-binding"]
 name = "Grave Binding"
-source = { book = "sg", page = 129 }
+source = { book = "book/sg", page = 129 }
 
-[group-bond]
+["ritual/group-bond"]
 name = "Group Bond"
-source = { book = "sg", page = 129 }
+source = { book = "book/sg", page = 129 }
 
-[imbue-item]
+["ritual/imbue-item"]
 name = "Imbue Item"
-source = { book = "sg", page = 133 }
+source = { book = "book/sg", page = 133 }
 
-[kything]
+["ritual/kything"]
 name = "Kything"
-source = { book = "sg", page = 133 }
+source = { book = "book/sg", page = 133 }
 
-[far-sensing]
+["ritual/far-sensing"]
 name = "Far Sensing"
-source = { book = "sg", page = 133 }
+source = { book = "book/sg", page = 133 }
 
-[leeching]
+["ritual/leeching"]
 name = "Leeching"
-source = { book = "sg", page = 133 }
+source = { book = "book/sg", page = 133 }
 
-[ley-sight]
+["ritual/ley-sight"]
 name = "Ley Sight"
-source = { book = "sg", page = 134 }
+source = { book = "book/sg", page = 134 }
 
-[light-of-dharma]
+["ritual/light-of-dharma"]
 name = "Light of Dharma"
-source = { book = "sg", page = 134 }
+source = { book = "book/sg", page = 134 }
 
-[living-vessel-preparation]
+["ritual/living-vessel-preparation"]
 name = "Living Vessel Preparation"
-source = { book = "sg", page = 135 }
+source = { book = "book/sg", page = 135 }
 
-[manifest-sha]
+["ritual/manifest-sha"]
 name = "Manifest Sha"
-source = { book = "sg", page = 135 }
+source = { book = "book/sg", page = 135 }
 
-[masking-ward]
+["ritual/masking-ward"]
 name = "Masking Ward"
-source = { book = "sg", page = 135 }
+source = { book = "book/sg", page = 135 }
 
-[obfuscating-ward]
+["ritual/obfuscating-ward"]
 name = "Obfuscating Ward"
-source = { book = "sg", page = 135 }
+source = { book = "book/sg", page = 135 }
 
-[polarized-ward]
+["ritual/polarized-ward"]
 name = "Polarized Ward"
-source = { book = "sg", page = 136 }
+source = { book = "book/sg", page = 136 }
 
-[recharge-reagents]
+["ritual/recharge-reagents"]
 name = "Recharge Reagents"
-source = { book = "sg", page = 136 }
+source = { book = "book/sg", page = 136 }
 
-[ritual-of-change]
+["ritual/ritual-of-change"]
 name = "Ritual of Change"
-source = { book = "sg", page = 136 }
+source = { book = "book/sg", page = 136 }
 
-[smudging]
+["ritual/smudging"]
 name = "Smudging"
-source = { book = "sg", page = 136 }
+source = { book = "book/sg", page = 136 }
 
-[spirit-pact]
+["ritual/spirit-pact"]
 name = "Spirit Pact"
-source = { book = "sg", page = 136 }
+source = { book = "book/sg", page = 136 }
 
-[summon-great-form-spirit]
+["ritual/summon-great-form-spirit"]
 name = "Summon Great Form Spirit"
-source = { book = "sg", page = 136 }
+source = { book = "book/sg", page = 136 }
 
-[trap-ward]
+["ritual/trap-ward"]
 name = "Trap Ward"
-source = { book = "sg", page = 137 }
+source = { book = "book/sg", page = 137 }
 
-[whisper-of-bones]
+["ritual/whisper-of-bones"]
 name = "Whisper of Bones"
-source = { book = "sg", page = 137 }
+source = { book = "book/sg", page = 137 }
 
-[forest-transformation]
+["ritual/forest-transformation"]
 name = "Forest Transformation"
-source = { book = "fa", page = 52 }
+source = { book = "book/fa", page = 52 }
 
-[necro-summoning]
+["ritual/necro-summoning"]
 name = "Necro Summoning"
-source = { book = "fa", page = 52 }
+source = { book = "book/fa", page = 52 }
 
-[blood-bath]
+["ritual/blood-bath"]
 name = "Blood Bath"
-source = { book = "fa", page = 130 }
+source = { book = "book/fa", page = 130 }
 
-[blood-oath]
+["ritual/blood-oath"]
 name = "Blood Oath"
-source = { book = "fa", page = 130 }
+source = { book = "book/fa", page = 130 }
 
-[death-curse]
+["ritual/death-curse"]
 name = "Death Curse"
-source = { book = "fa", page = 130 }
+source = { book = "book/fa", page = 130 }
 
-[guardian-bond]
+["ritual/guardian-bond"]
 name = "Guardian Bond"
-source = { book = "fa", page = 131 }
+source = { book = "book/fa", page = 131 }
 
-[decrystalize]
+["ritual/decrystalize"]
 name = "Decrystalize"
-source = { book = "ssp", page = 22 }
+source = { book = "book/ssp", page = 22 }
 
-[mana-flow]
+["ritual/mana-flow"]
 name = "Mana Flow"
-source = { book = "ssp", page = 22 }
+source = { book = "book/ssp", page = 22 }
 
-[mana-ebb]
+["ritual/mana-ebb"]
 name = "Mana Ebb"
-source = { book = "ssp", page = 22 }
+source = { book = "book/ssp", page = 22 }
 
-[corps-cadavre]
+["ritual/corps-cadavre"]
 name = "Corps Cadavre"
-source = { book = "ht", page = 129 }
+source = { book = "book/ht", page = 129 }
 
-[zombie]
+["ritual/zombie"]
 name = "Zombie"
-source = { book = "ht", page = 131 }
+source = { book = "book/ht", page = 131 }

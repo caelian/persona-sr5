@@ -21,11 +21,11 @@ pub struct Book {
 }
 
 /// The book every character may use; `[rules] books` adds others.
-pub const CORE_BOOK: &str = "sr5";
+pub const CORE_BOOK: &str = "book/sr5";
 /// The book with the Sum to Ten and point-buy creation methods.
-pub const RUN_FASTER: &str = "rf";
+pub const RUN_FASTER: &str = "book/rf";
 /// The book with lifestyle points for a team and entertainments without points.
-pub const HARD_TARGETS: &str = "ht";
+pub const HARD_TARGETS: &str = "book/ht";
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]

@@ -43,7 +43,7 @@ fn skill_dice<'a>(c: &'a Character, rules: &'a Rules, skill: &str) -> DicePool<'
 }
 
 const PRIORITY: &str = r#"name = "Kyra"
-metatype = "elf"
+metatype = "metatype/elf"
 
 [creation]
 method = "priority"
@@ -79,45 +79,45 @@ charisma = 1
 edge = 3
 
 [skill-groups]
-athletics = 2
-stealth = 3
+"skill-group/athletics" = 2
+"skill-group/stealth" = 3
 
 [[skill]]
-id = "pistols"
+id = "skill/pistols"
 rating = 6
 points = 6
 specializations = ["semi-automatics"]
 specialization-points = 1
 
 [[skill]]
-id = "exotic-ranged-weapon"
+id = "skill/exotic-ranged-weapon"
 detail = "Grapple gun"
 rating = 1
 points = 1
 
 [[skill]]
-id = "perception"
+id = "skill/perception"
 rating = 6
 points = 6
 specializations = ["visual"]
 
 [[skill]]
-id = "etiquette"
+id = "skill/etiquette"
 rating = 6
 points = 6
 
 [[skill]]
-id = "con"
+id = "skill/con"
 rating = 6
 points = 6
 
 [[skill]]
-id = "first-aid"
+id = "skill/first-aid"
 rating = 5
 points = 5
 
 [[skill]]
-id = "unarmed-combat"
+id = "skill/unarmed-combat"
 rating = 5
 points = 5
 
@@ -150,7 +150,7 @@ connection = 4
 loyalty = 2
 
 [[quality]]
-id = "allergy"
+id = "quality/allergy"
 detail = "Pollen"
 
 [quality.parts]
@@ -158,11 +158,11 @@ prevalence = "common"
 severity = "mild"
 
 [[quality]]
-id = "exceptional-attribute"
+id = "quality/exceptional-attribute"
 attribute = "agility"
 
 [[lifestyle]]
-id = "street"
+id = "lifestyle/street"
 
 [[gear]]
 id = "device/erika-elite"
@@ -174,16 +174,16 @@ detail = "Kira Moss"
 "#;
 
 const POINT_BUY: &str = r#"name = "Brick"
-metatype = "troll"
+metatype = "metatype/troll"
 
 [creation]
 method = "point-buy"
 
 [rules]
-books = ["rf"]
+books = ["book/rf"]
 
 [[quality]]
-id = "high-pain-tolerance"
+id = "quality/high-pain-tolerance"
 rating = 2
 "#;
 
@@ -273,15 +273,18 @@ fn a_character_extends_and_overrides_its_profile() {
         ..Profile::default()
     };
     let mut c = Character::from_toml(PRIORITY).unwrap();
-    c.rules.profile = Some(profile(&["sg", "rf"], Some("a")));
+    c.rules.profile = Some(profile(&["book/sg", "book/rf"], Some("a")));
     let played = |c: &Character| c.rule_choices(&rules).unwrap()["o"].clone();
     assert_eq!(played(&c), "a");
-    assert!(c.rules.allows("sg") && c.rules.allows_method(CreationMethod::PointBuy));
+    assert!(c.rules.allows("book/sg") && c.rules.allows_method(CreationMethod::PointBuy));
 
-    c.rules.allow_book("fa", true);
-    c.rules.allow_book("rf", false);
-    assert_eq!(c.rules.allowed_books().collect::<Vec<_>>(), ["fa", "sg"]);
-    assert_eq!(c.rules.without_books, ["rf"]);
+    c.rules.allow_book("book/fa", true);
+    c.rules.allow_book("book/rf", false);
+    assert_eq!(
+        c.rules.allowed_books().collect::<Vec<_>>(),
+        ["book/fa", "book/sg"]
+    );
+    assert_eq!(c.rules.without_books, ["book/rf"]);
     c.rules.rulesets = vec!["rb".into()];
     assert_eq!(played(&c), "b");
     c.rules.choices.insert("o".into(), RAW.into());
@@ -292,26 +295,29 @@ fn a_character_extends_and_overrides_its_profile() {
     // Back to what the profile says leaves nothing of the character's own.
     c.rules.rulesets.clear();
     c.rules.choices.clear();
-    c.rules.allow_book("fa", false);
-    c.rules.allow_book("rf", true);
+    c.rules.allow_book("book/fa", false);
+    c.rules.allow_book("book/rf", true);
     let followed = |profile| RuleChoices {
         profile: Some(profile),
         ..RuleChoices::default()
     };
-    assert_eq!(c.rules, followed(profile(&["sg", "rf"], Some("a"))));
+    assert_eq!(
+        c.rules,
+        followed(profile(&["book/sg", "book/rf"], Some("a")))
+    );
 
     // A changed profile: the differences become the character's own.
     let mut kept = c.clone();
-    kept.keep_rules_under(&rules, profile(&["sg", "fa"], None));
-    assert_eq!(kept.rules.books, ["rf"]);
-    assert_eq!(kept.rules.without_books, ["fa"]);
+    kept.keep_rules_under(&rules, profile(&["book/sg", "book/fa"], None));
+    assert_eq!(kept.rules.books, ["book/rf"]);
+    assert_eq!(kept.rules.without_books, ["book/fa"]);
     assert_eq!(played(&kept), "a");
     // An option new in the profile stays as written.
     let mut kept = Character::from_toml(PRIORITY).unwrap();
     kept.keep_rules_under(&rules, profile(&[], Some("b")));
     assert_eq!(played(&kept), RAW);
     // The same rules need nothing kept.
-    let same = profile(&["rf", "sg"], Some("a"));
+    let same = profile(&["book/rf", "book/sg"], Some("a"));
     c.keep_rules_under(&rules, same.clone());
     assert_eq!(c.rules, followed(same));
 }
@@ -321,19 +327,19 @@ fn a_profile_starts_characters_with_a_method_its_books_have() {
     let mut rules = RuleChoices::default();
     assert_eq!(rules.starting_method(), CreationMethod::Priority);
     rules.profile = Some(Profile {
-        books: vec!["rf".into()],
+        books: vec!["book/rf".into()],
         method: CreationMethod::SumToTen,
         ..Profile::default()
     });
     assert_eq!(rules.starting_method(), CreationMethod::SumToTen);
-    rules.allow_book("rf", false);
+    rules.allow_book("book/rf", false);
     assert_eq!(rules.starting_method(), CreationMethod::Priority);
 }
 
 #[test]
 fn rule_choices_round_trip() {
     let rules = rules();
-    let text = format!("{PRIORITY}\n[rules]\nrulesets = [\"nope\"]\nbooks = [\"sg\"]\n");
+    let text = format!("{PRIORITY}\n[rules]\nrulesets = [\"nope\"]\nbooks = [\"book/sg\"]\n");
     let character = Character::from_toml(&text).unwrap();
     assert!(
         character
@@ -351,11 +357,11 @@ fn skill_rating_counts_groups() {
     let rules = rules();
     let character = Character::from_toml(PRIORITY).unwrap();
     let rating = |id, detail| character.skill_rating(&rules, id, detail);
-    assert_eq!(rating("pistols", None), 6);
-    assert_eq!(rating("gymnastics", None), 2);
-    assert_eq!(rating("exotic-ranged-weapon", Some("Grapple gun")), 1);
-    assert_eq!(rating("exotic-ranged-weapon", Some("Bow")), 0);
-    assert_eq!(rating("hacking", None), 0);
+    assert_eq!(rating("skill/pistols", None), 6);
+    assert_eq!(rating("skill/gymnastics", None), 2);
+    assert_eq!(rating("skill/exotic-ranged-weapon", Some("Grapple gun")), 1);
+    assert_eq!(rating("skill/exotic-ranged-weapon", Some("Bow")), 0);
+    assert_eq!(rating("skill/hacking", None), 0);
 }
 
 #[test]
@@ -368,14 +374,16 @@ fn attribute_max_applies_qualities() {
     assert_eq!(max(&character, Attribute::Edge), Some(6));
     assert_eq!(max(&character, Attribute::Magic), Some(6));
 
-    let lucky = Character::from_toml(&POINT_BUY.replace("high-pain-tolerance", "lucky")).unwrap();
+    let lucky =
+        Character::from_toml(&POINT_BUY.replace("quality/high-pain-tolerance", "quality/lucky"))
+            .unwrap();
     assert_eq!(max(&lucky, Attribute::Edge), Some(7));
     assert_eq!(max(&lucky, Attribute::Body), Some(10));
 }
 
 /// The Firearms group of Core p.129 at creation: group 5, Automatics 6.
 const BRICK: &str = r#"name = "Brick"
-metatype = "troll"
+metatype = "metatype/troll"
 
 [creation]
 method = "point-buy"
@@ -392,24 +400,24 @@ charisma = 1
 edge = 2
 
 [[lifestyle]]
-id = "street"
+id = "lifestyle/street"
 
 [[skill]]
-id = "automatics"
+id = "skill/automatics"
 rating = 6
 specializations = ["assault-rifles"]
 
 [[skill]]
-id = "longarms"
+id = "skill/longarms"
 rating = 5
 
 [[skill]]
-id = "pistols"
+id = "skill/pistols"
 rating = 5
 specializations = ["semi-automatics"]
 
 [[skill]]
-id = "unarmed-combat"
+id = "skill/unarmed-combat"
 rating = 2
 
 [[knowledge]]
@@ -428,11 +436,11 @@ connection = 4
 loyalty = 2
 
 [[quality]]
-id = "high-pain-tolerance"
+id = "quality/high-pain-tolerance"
 rating = 2
 
 [[quality]]
-id = "allergy"
+id = "quality/allergy"
 parts = { prevalence = "common", severity = "mild" }
 "#;
 

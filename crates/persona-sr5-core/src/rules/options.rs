@@ -8,7 +8,7 @@ use super::*;
 /// The choice id that stands for the rules as written.
 pub const RAW: &str = "raw";
 
-/// One disputed rule, from `options/<id>.toml`; choosing none keeps the rules as
+/// One disputed rule, from its own file in `options/`; choosing none keeps the rules as
 /// written.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -37,7 +37,7 @@ pub struct Patch {
     pub set: BTreeMap<String, Value>,
 }
 
-/// A named selection of choices, from `rulesets/<id>.toml`.
+/// A named selection of choices, from its own file in `rulesets/`.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Ruleset {
@@ -47,8 +47,20 @@ pub struct Ruleset {
     pub choices: BTreeMap<String, String>,
 }
 
-fn option_file(id: &str) -> String {
-    format!("options/{id}.toml")
+/// The id of the entry that is the whole `file` in `dir`: `option/x` for `options/x.toml`,
+/// but `priority` for `build/priority.toml`, which is no list of one kind.
+pub(super) fn rule_id(dir: &str, file: &str) -> Option<String> {
+    let name = file.strip_prefix(dir)?.strip_prefix('/')?;
+    let name = name.strip_suffix(".toml")?;
+    Some(match dir.strip_suffix('s') {
+        Some(kind) => format!("{kind}/{name}"),
+        None => name.to_owned(),
+    })
+}
+
+/// The file an entry with this [`rule_id`] comes from.
+fn rule_file(id: &str) -> String {
+    format!("{}.toml", id.replacen('/', "s/", 1))
 }
 
 impl Rules {
@@ -98,7 +110,7 @@ impl Rules {
                         patched.insert(patch.file.clone(), text);
                     }
                     Err(message) => {
-                        let file = option_file(option_id);
+                        let file = rule_file(option_id);
                         errors.push(LoadError::new(&file, Some(&choice.id), message));
                     }
                 }
@@ -138,11 +150,11 @@ impl Rules {
                 .iter()
                 .filter_map(|(option, choice)| self.choice(option, choice).err())
                 .collect();
-            let file = format!("rulesets/{}.toml", ruleset.id);
+            let file = rule_file(&ruleset.id);
             report(errors, &file, &ruleset.id, problems);
         }
         for option in &self.options {
-            let file = option_file(&option.id);
+            let file = rule_file(&option.id);
             if option.choices.is_empty() {
                 errors.push(LoadError::new(&file, None, "no choices"));
             }
@@ -180,7 +192,7 @@ impl Rules {
                             id.unwrap_or("(file)"),
                             other.id
                         );
-                        errors.push(LoadError::new(&option_file(&option.id), None, message));
+                        errors.push(LoadError::new(&rule_file(&option.id), None, message));
                     }
                 }
             }

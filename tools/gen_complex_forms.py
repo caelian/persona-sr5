@@ -50,12 +50,12 @@ assert len(F) == 14 and len({x[0] for x in F}) == 14
 forms = ["# Complex forms (Core p.252-253, GRW p.250-252). `per-matrix-attribute`: one form per\n"
          "# Matrix attribute, each learned on its own (Core p.252 / GRW p.250)."]
 for x in F:
-    lines = ["[[complex-form]]", f"id = {q(x[0])}"]
+    lines = ["[[complex-form]]", f"id = {q('complex-form/' + x[0])}"]
     if x[6]:
         lines.append("per-matrix-attribute = true")
     forms.append("\n".join(lines))
 
 write("data/complex-forms.toml", "\n\n".join(forms) + "\n")
-write("data/lang/en/complex-forms.toml", texts(F, 1, "sr5"))
-write("data/lang/de/complex-forms.toml", texts(F, 2, "sr5-de"))
+write("data/lang/en/complex-forms.toml", texts(F, 1, "sr5", kind="complex-form"))
+write("data/lang/de/complex-forms.toml", texts(F, 2, "sr5-de", kind="complex-form"))
 print(len(F), "complex forms")

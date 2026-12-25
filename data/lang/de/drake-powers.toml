@@ -1,123 +1,123 @@
-[dual-natured]
+["drake-power/dual-natured"]
 name = "Dualwesen"
-source = { book = "ck", page = 160 }
+source = { book = "book/ck", page = 160 }
 
-[elemental-attack]
+["drake-power/elemental-attack"]
 name = "Elementarer Angriff"
-source = { book = "ck", page = 160 }
+source = { book = "book/ck", page = 160 }
 
-[hardened-armor]
+["drake-power/hardened-armor"]
 name = "Verstärkter Panzer"
-source = { book = "ck", page = 160 }
+source = { book = "book/ck", page = 160 }
 
-[hardened-mystic-armor]
+["drake-power/hardened-mystic-armor"]
 name = "Verstärkter Mystischer Panzer"
-source = { book = "ck", page = 160 }
+source = { book = "book/ck", page = 160 }
 
-[vestigial-wings]
+["drake-power/vestigial-wings"]
 name = "Stummelflügel"
-source = { book = "ck", page = 160 }
+source = { book = "book/ck", page = 160 }
 
-[underwater-adaptation]
+["drake-power/underwater-adaptation"]
 name = "Unterwasseranpassung"
-source = { book = "ck", page = 160 }
+source = { book = "book/ck", page = 160 }
 
-[claws]
+["drake-power/claws"]
 name = "Natürliche Waffe (Klauen)"
-source = { book = "ck", page = 161 }
+source = { book = "book/ck", page = 161 }
 
-[fangs]
+["drake-power/fangs"]
 name = "Natürliche Waffe (Biss)"
-source = { book = "ck", page = 161 }
+source = { book = "book/ck", page = 161 }
 
-[tail]
+["drake-power/tail"]
 name = "Natürliche Waffe (Schwanz)"
-source = { book = "ck", page = 161 }
+source = { book = "book/ck", page = 161 }
 
-[horns]
+["drake-power/horns"]
 name = "Natürliche Waffe (Hörner)"
-source = { book = "ck", page = 161 }
+source = { book = "book/ck", page = 161 }
 
-[adaptive-coloration]
+["drake-power/adaptive-coloration"]
 name = "Farbanpassung"
-source = { book = "ck", page = 160 }
+source = { book = "book/ck", page = 160 }
 
-[animal-control]
+["drake-power/animal-control"]
 name = "Tierbeherrschung"
-source = { book = "ck", page = 161 }
+source = { book = "book/ck", page = 161 }
 
-[compulsion]
+["drake-power/compulsion"]
 name = "Zwang"
-source = { book = "ck", page = 161 }
+source = { book = "book/ck", page = 161 }
 
-[corrosive-spit]
+["drake-power/corrosive-spit"]
 name = "Ätzender Speichel"
-source = { book = "ck", page = 160 }
+source = { book = "book/ck", page = 160 }
 
-[dracoform-mastery]
+["drake-power/dracoform-mastery"]
 name = "Dracoform-Meisterschaft"
-source = { book = "ck", page = 160 }
+source = { book = "book/ck", page = 160 }
 
-[dragonspeech]
+["drake-power/dragonspeech"]
 name = "Drachensprache"
-source = { book = "ck", page = 160 }
+source = { book = "book/ck", page = 160 }
 
-[wide-band-hearing]
+["drake-power/wide-band-hearing"]
 name = "Gesteigerter Sinn (Breitbandgehör)"
-source = { book = "ck", page = 160 }
+source = { book = "book/ck", page = 160 }
 
-[low-light-vision]
+["drake-power/low-light-vision"]
 name = "Gesteigerter Sinn (Restlichtverstärkung)"
-source = { book = "ck", page = 160 }
+source = { book = "book/ck", page = 160 }
 
-[smell]
+["drake-power/smell"]
 name = "Gesteigerter Sinn (Geruchssinn)"
-source = { book = "ck", page = 160 }
+source = { book = "book/ck", page = 160 }
 
-[thermographic-vision]
+["drake-power/thermographic-vision"]
 name = "Gesteigerter Sinn (Infrarotsicht)"
-source = { book = "ck", page = 160 }
+source = { book = "book/ck", page = 160 }
 
-[fear]
+["drake-power/fear"]
 name = "Grauen"
-source = { book = "ck", page = 161 }
+source = { book = "book/ck", page = 161 }
 
-[flight]
+["drake-power/flight"]
 name = "Fliegen"
-source = { book = "ck", page = 160 }
+source = { book = "book/ck", page = 160 }
 
-[heavy-scales]
+["drake-power/heavy-scales"]
 name = "Schwere Schuppen"
-source = { book = "ck", page = 161 }
+source = { book = "book/ck", page = 161 }
 
-[improved-natural-armor]
+["drake-power/improved-natural-armor"]
 name = "Verbesserter Natürlicher Panzer"
-source = { book = "ck", page = 161 }
+source = { book = "book/ck", page = 161 }
 
-[influence]
+["drake-power/influence"]
 name = "Einfluss"
-source = { book = "ck", page = 160 }
+source = { book = "book/ck", page = 160 }
 
-[magical-flight]
+["drake-power/magical-flight"]
 name = "Magisches Fliegen"
-source = { book = "ck", page = 161 }
+source = { book = "book/ck", page = 161 }
 
-[noxious-breath]
+["drake-power/noxious-breath"]
 name = "Gifthauch"
-source = { book = "ck", page = 160 }
+source = { book = "book/ck", page = 160 }
 
-[resistance-to-toxins-and-pathogens]
+["drake-power/resistance-to-toxins-and-pathogens"]
 name = "Pathogen- und Toxinresistenz"
-source = { book = "ck", page = 161 }
+source = { book = "book/ck", page = 161 }
 
-[tail-stinger]
+["drake-power/tail-stinger"]
 name = "Giftschweif"
-source = { book = "ck", page = 161 }
+source = { book = "book/ck", page = 161 }
 
-[transcend-form]
+["drake-power/transcend-form"]
 name = "Partielle Wandlung"
-source = { book = "ck", page = 161 }
+source = { book = "book/ck", page = 161 }
 
-[venom]
+["drake-power/venom"]
 name = "Gift"
-source = { book = "ck", page = 160 }
+source = { book = "book/ck", page = 160 }

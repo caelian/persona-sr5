@@ -131,7 +131,7 @@ mod tests {
         let (rules, mut c) = rules_and_human();
         c.attributes = NATURAL.map(|a| (a, 1)).into();
         c.qualities.push(QualityPick {
-            id: "uneducated".into(),
+            id: "quality/uneducated".into(),
             ..Default::default()
         });
         add_knowledge(&rules, &mut c);
@@ -198,7 +198,7 @@ mod tests {
             });
         }
         c.qualities.push(QualityPick {
-            id: "aptitude".into(),
+            id: "quality/aptitude".into(),
             knowledge: Some("Law".into()),
             ..Default::default()
         });

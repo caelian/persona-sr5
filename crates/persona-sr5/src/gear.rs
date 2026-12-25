@@ -1884,7 +1884,7 @@ mod tests {
 
         let mut kit = pick(&rules, "tool/kit");
         assert_eq!(buy(&kit, ""), Err(not_chosen("Skill")));
-        kit.skill = Some("first-aid".into());
+        kit.skill = Some("skill/first-aid".into());
         assert_eq!(buy(&kit, ""), Ok(kit.clone()));
 
         let clothing = pick(&rules, "clothing/clothing");
@@ -1906,15 +1906,15 @@ mod tests {
             lowest_power(powers.find(|p| p.id == id).unwrap())
         };
         assert_eq!(buy(&focus, ""), Err(not_chosen("Power")));
-        set_power(&rules, &mut focus, lowest("improved-ability"));
+        set_power(&rules, &mut focus, lowest("adept-power/improved-ability"));
         assert_eq!(buy(&focus, ""), Err(not_chosen("Skill")));
         assert_eq!(effects_text(&rules, &focus), "");
-        focus.power.as_mut().unwrap().skill = Some("blades".into());
+        focus.power.as_mut().unwrap().skill = Some("skill/blades".into());
         set_power_level(&rules, &mut focus, 2);
         assert_eq!(focus.rating, Some(4));
         assert_eq!(buy(&focus, "").as_ref(), Ok(&focus));
         assert_eq!(effects_text(&rules, &focus), "+2 dice Blades");
-        set_power(&rules, &mut focus, lowest("improved-sense"));
+        set_power(&rules, &mut focus, lowest("adept-power/improved-sense"));
         assert_eq!(buy(&focus, ""), Err(not_typed("Name")));
         let power = buy(&focus, "Thermographic").unwrap().power.unwrap();
         assert_eq!(power.detail, Some("Thermographic".into()));
@@ -1972,7 +1972,7 @@ mod tests {
         let buy = |pick: &GearPick, text| finished(&rules, gear, pick, text);
         let open = effects_text(&rules, &recorder);
         assert_eq!(open, "Doesn't work with Skillwires");
-        recorder.skill = Some("exotic-melee-weapon".into());
+        recorder.skill = Some("skill/exotic-melee-weapon".into());
         assert_eq!(buy(&recorder, ""), Err(not_typed("Name")));
         assert_eq!(buy(&recorder, "Whip").unwrap().detail, Some("Whip".into()));
 
@@ -1983,7 +1983,7 @@ mod tests {
         assert_eq!(eyes, "No place beside Cat's eyes");
         assert_eq!(reason(&c, "cyber/dermal-plating"), None);
         c.qualities.push(QualityPick {
-            id: "sensitive-system".into(),
+            id: "quality/sensitive-system".into(),
             ..Default::default()
         });
         let rejected = reason(&c, "bio/muscle-toner").unwrap();

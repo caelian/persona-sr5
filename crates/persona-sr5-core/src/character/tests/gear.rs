@@ -182,7 +182,7 @@ fn gear_within_the_creation_limits() {
 
     // Resources D at street level: 15,000.
     let tools = |quantity| {
-        format!("[[gear]]\nid = \"tool/shop\"\nskill = \"armorer\"\nquantity = {quantity}")
+        format!("[[gear]]\nid = \"tool/shop\"\nskill = \"skill/armorer\"\nquantity = {quantity}")
     };
     let nothing = "gear: 15000 nuyen unspent, only 5000 carry over";
     assert_eq!(lines("street", ""), [nothing]);
@@ -255,7 +255,7 @@ fn enhancements_worn_help_perception() {
     let bonuses = |gear: &str| {
         let c = kyra(gear);
         assert_eq!(c.check(&rules), Vec::<String>::new());
-        let pool = c.dice_pool(&rules, "perception", None).unwrap();
+        let pool = c.dice_pool(&rules, "skill/perception", None).unwrap();
         let given = |kind| -> Vec<_> {
             // Her specialization has no condition.
             let bonuses = of(&pool, kind).into_iter();
@@ -270,7 +270,12 @@ fn enhancements_worn_help_perception() {
         )
     };
     let one = |when: &str, n| vec![(when.to_owned(), n)];
-    let sight = |n| (one("noticing-by-sight", n), one("noticing-by-sight", n));
+    let sight = |n| {
+        (
+            one("condition/noticing-by-sight", n),
+            one("condition/noticing-by-sight", n),
+        )
+    };
     // Of two devices the better one counts, a camera is not worn.
     let both =
         sharp("vision/contacts", 1) + &sharp("vision/glasses", 2) + &sharp("vision/camera", 3);
@@ -280,7 +285,10 @@ fn enhancements_worn_help_perception() {
     assert_eq!(bonuses(&taken_off), (vec![], vec![]));
     let helmet =
         "[[gear]]\nid = \"armor/helmet\"\n[[gear.with]]\nid = \"audio/spatial-recognizer\"";
-    let found = (one("locating-a-sound", 2), one("locating-a-sound", 2));
+    let found = (
+        one("condition/locating-a-sound", 2),
+        one("condition/locating-a-sound", 2),
+    );
     assert_eq!(bonuses(helmet), found);
     // The dice need WiFi.
     let offline = helmet.to_owned() + "\noffline = true";
@@ -350,7 +358,7 @@ fn worn_armor_and_what_it_protects_from() {
     let against = |test, gear: &str| {
         let c = with(2, gear);
         let mut resisting = conditional(&c.test_pool(&rules, test));
-        resisting.retain(|(c, _)| c.starts_with("resisting"));
+        resisting.retain(|(c, _)| c.starts_with("condition/resisting"));
         resisting.sort();
         resisting
     };
@@ -358,22 +366,25 @@ fn worn_armor_and_what_it_protects_from() {
         2,
         &protected("armor/armor-jacket", "armor/thermal-damping", 3),
     );
-    let sneaking = damped.dice_pool(&rules, "sneaking", None).unwrap();
+    let sneaking = damped.dice_pool(&rules, "skill/sneaking", None).unwrap();
     for kind in [BonusKind::Limit, BonusKind::Dice] {
-        let hot = (Some("sneaking-past-heat-detection".to_owned()), 3);
+        let hot = (Some("condition/sneaking-past-heat-detection".to_owned()), 3);
         assert!(of(&sneaking, kind).contains(&hot));
     }
     // The mod of the lower layer is only ballast.
     let coats = protected("armor/armor-jacket", "armor/fire-resistance", 2)
         + &protected("armor/lined-coat", "armor/fire-resistance", 5);
-    let fire = |n| vec![("resisting-fire".to_owned(), n)];
+    let fire = |n| vec![("condition/resisting-fire".to_owned(), n)];
     assert_eq!(against(Test::DamageResistance, &coats), fire(2));
     // GRW p.453: a chemsuit over protected armor, the highest counts.
     let suits = protected("armor/armor-jacket", "armor/chemical-protection", 2)
         + "[[gear]]\nid = \"armor/chemsuit\"\nrating = 3\n[[gear]]\nid = \"armor/respirator\"\nrating = 6\n";
     let toxins = [
-        ("resisting-contact-and-inhalation-toxins".to_owned(), 3),
-        ("resisting-inhalation-toxins".to_owned(), 6),
+        (
+            "condition/resisting-contact-and-inhalation-toxins".to_owned(),
+            3,
+        ),
+        ("condition/resisting-inhalation-toxins".to_owned(), 6),
     ];
     assert_eq!(against(Test::ToxinResistance, &suits), toxins);
 }
@@ -392,7 +403,8 @@ fn tools_help_in_their_situations() {
     };
     // Core p.450: the limit always, the dice with WiFi only.
     let medkit = |more| gear("medical/medkit", more);
-    let first_aid = |gear: &str, kind| bonuses(gear, "first-aid", kind, "using-a-medkit");
+    let first_aid =
+        |gear: &str, kind| bonuses(gear, "skill/first-aid", kind, "condition/using-a-medkit");
     assert_eq!(first_aid(&medkit("rating = 3"), BonusKind::Limit), [3]);
     assert_eq!(first_aid(&medkit("rating = 3"), BonusKind::Dice), [3]);
     let offline = medkit("rating = 3\noffline = true");
@@ -402,9 +414,9 @@ fn tools_help_in_their_situations() {
     let climbing = gear("tool/climbing-gear", "") + &gear("tool/gecko-tape-gloves", "");
     let dice = bonuses(
         &climbing,
-        "gymnastics",
+        "skill/gymnastics",
         BonusKind::Dice,
-        "climbing-with-gear",
+        "condition/climbing-with-gear",
     );
     assert_eq!(dice, [2]);
 }

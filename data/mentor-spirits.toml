@@ -17,623 +17,623 @@
 # Spell-category bonuses cover spells, preparations and (spell) rituals of the category.
 
 [[mentor]]
-id = "bear"
+id = "mentor/bear"
 animal = true
 # Tests to resist damage, not Drain.
 all = [{ dice = { pool = { test = "damage-resistance" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "health" }, by = 2 } }]
-adept = [{ power = ["rapid-healing"] }]
-test = { when = ["physical-damage-in-combat", "ward-badly-injured"] }
+adept = [{ power = ["adept-power/rapid-healing"] }]
+test = { when = ["condition/physical-damage-in-combat", "condition/ward-badly-injured"] }
 
 [[mentor]]
-id = "cat"
+id = "mentor/cat"
 animal = true
 # DE p.322 "Akrobatik oder Schleichen"; SR5 p.321 prints "Infiltration", no SR5 skill.
-skill-choice = [{ skill = "gymnastics" }, { skill = "sneaking" }]
+skill-choice = [{ skill = "skill/gymnastics" }, { skill = "skill/sneaking" }]
 all = [{ dice = { pool = { skill = "chosen" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "illusion" }, by = 2 } }]
-adept = [{ power = ["light-body"], level = 2 }]
-test = { threshold = 3, when = ["start-of-combat"] }
+adept = [{ power = ["adept-power/light-body"], level = 2 }]
+test = { threshold = 3, when = ["condition/start-of-combat"] }
 
 [[mentor]]
-id = "dog"
+id = "mentor/dog"
 animal = true
-all = [{ dice = { pool = { skill = "tracking" }, by = 2 } }]
+all = [{ dice = { pool = { skill = "skill/tracking" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "detection" }, by = 2 } }]
 # Two different senses (ruling Q4): two picks with the same `detail` are listed twice.
-adept = [{ power = ["improved-sense"] }, { power = ["improved-sense"] }]
-test = { threshold = 3, when = ["leaving-comrades"] }
+adept = [{ power = ["adept-power/improved-sense"] }, { power = ["adept-power/improved-sense"] }]
+test = { threshold = 3, when = ["condition/leaving-comrades"] }
 
 [[mentor]]
-id = "dragonslayer"
+id = "mentor/dragonslayer"
 skill-choice = [{ category = "social" }]
 all = [{ dice = { pool = { skill = "chosen" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "combat" }, by = 2 } }]
-adept = [{ power = ["enhanced-accuracy"] }, { power = ["danger-sense"] }]
-disadvantage = [{ dice = { by = -1, when = "broken-promise" } }]
+adept = [{ power = ["adept-power/enhanced-accuracy"] }, { power = ["adept-power/danger-sense"] }]
+disadvantage = [{ dice = { by = -1, when = "condition/broken-promise" } }]
 
 [[mentor]]
-id = "eagle"
+id = "mentor/eagle"
 animal = true
-all = [{ dice = { pool = { skill = "perception" }, by = 2 } }]
-magician = [{ dice = { pool = { spirit = { skill = "summoning", type = "air" } }, by = 2 } }]
-adept = [{ power = ["combat-sense"] }]
+all = [{ dice = { pool = { skill = "skill/perception" }, by = 2 } }]
+magician = [{ dice = { pool = { spirit = { skill = "skill/summoning", type = "spirit/air" } }, by = 2 } }]
+adept = [{ power = ["adept-power/combat-sense"] }]
 # Allergy (pollutants, mild) without its Karma. Ruling (user): pollutants are common
 # (SR5 p.78 lists them so; GRW p.88 lists "Smog" under Häufig).
-disadvantage = [{ grant = { quality = "allergy", parts = { prevalence = "common", severity = "mild" } } }]
+disadvantage = [{ grant = { quality = "quality/allergy", parts = { prevalence = "common", severity = "mild" } } }]
 
 [[mentor]]
-id = "fire-bringer"
-skill-choice = [{ skill = "artisan" }, { skill = "alchemy" }]
+id = "mentor/fire-bringer"
+skill-choice = [{ skill = "skill/artisan" }, { skill = "skill/alchemy" }]
 all = [{ dice = { pool = { skill = "chosen" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "manipulation" }, by = 2 } }]
 # Not a combat skill: Improved Ability's other categories.
 adept = [
-    { power = ["improved-ability"], skills = [{ category = "physical" }, { category = "social" }, { category = "technical" }, { category = "vehicle" }] },
+    { power = ["adept-power/improved-ability"], skills = [{ category = "physical" }, { category = "social" }, { category = "technical" }, { category = "vehicle" }] },
 ]
-test = { threshold = 3, when = ["refusing-help"] }
+test = { threshold = 3, when = ["condition/refusing-help"] }
 
 [[mentor]]
-id = "mountain"
-all = [{ dice = { pool = { skill = "survival" }, by = 2 } }]
+id = "mentor/mountain"
+all = [{ dice = { pool = { skill = "skill/survival" }, by = 2 } }]
 magician = [
-    { dice = { pool = { skill = "counterspelling" }, by = 2 } },
-    { dice = { pool = { skill = "ritual-spellcasting" }, by = 2, when = "anchored-ritual" } },
+    { dice = { pool = { skill = "skill/counterspelling" }, by = 2 } },
+    { dice = { pool = { skill = "skill/ritual-spellcasting" }, by = 2, when = "condition/anchored-ritual" } },
 ]
-adept = [{ power = ["mystic-armor"] }]
-test = { threshold = 3, when = ["abandoning-a-plan", "acting-without-a-plan"] }
+adept = [{ power = ["adept-power/mystic-armor"] }]
+test = { threshold = 3, when = ["condition/abandoning-a-plan", "condition/acting-without-a-plan"] }
 
 [[mentor]]
-id = "rat"
+id = "mentor/rat"
 animal = true
-all = [{ dice = { pool = { skill = "sneaking" }, by = 2 } }]
+all = [{ dice = { pool = { skill = "skill/sneaking" }, by = 2 } }]
 # Reagents of any tradition at full strength (SR5 p.323, GRW p.322): stage 9.
-magician = [{ dice = { pool = { skill = "alchemy" }, by = 2, when = "harvesting-reagents" } }]
-adept = [{ power = ["natural-immunity"], level = 2 }]
-test = { threshold = 3, when = ["standing-in-combat"] }
+magician = [{ dice = { pool = { skill = "skill/alchemy" }, by = 2, when = "condition/harvesting-reagents" } }]
+adept = [{ power = ["adept-power/natural-immunity"], level = 2 }]
+test = { threshold = 3, when = ["condition/standing-in-combat"] }
 
 [[mentor]]
-id = "raven"
+id = "mentor/raven"
 animal = true
-all = [{ dice = { pool = { skill = "con" }, by = 2 } }]
+all = [{ dice = { pool = { skill = "skill/con" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "manipulation" }, by = 2 } }]
 # GRW p.322 "Spurloser Schritt oder 1 Stufe Stimmkontrolle"; SR5 p.323 prints "and".
-adept = [{ power = ["traceless-walk", "voice-control"] }]
-test = { threshold = 3, when = ["forgoing-a-prank"] }
+adept = [{ power = ["adept-power/traceless-walk", "adept-power/voice-control"] }]
+test = { threshold = 3, when = ["condition/forgoing-a-prank"] }
 
 [[mentor]]
-id = "sea"
-all = [{ dice = { pool = { skill = "swimming" }, by = 2 } }]
-magician = [{ dice = { pool = { spirit = { skill = "summoning", type = "water" } }, by = 2 } }]
-adept = [{ power = ["improved-ability"], skills = [{ group = "athletics" }] }]
-test = { threshold = 3, when = ["giving-away"] }
+id = "mentor/sea"
+all = [{ dice = { pool = { skill = "skill/swimming" }, by = 2 } }]
+magician = [{ dice = { pool = { spirit = { skill = "skill/summoning", type = "spirit/water" } }, by = 2 } }]
+adept = [{ power = ["adept-power/improved-ability"], skills = [{ group = "skill-group/athletics" }] }]
+test = { threshold = 3, when = ["condition/giving-away"] }
 
 [[mentor]]
-id = "seducer"
-all = [{ dice = { pool = { skill = "con" }, by = 2 } }]
+id = "mentor/seducer"
+all = [{ dice = { pool = { skill = "skill/con" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "illusion" }, by = 2 } }]
-adept = [{ power = ["improved-ability"], skills = [{ group = "acting" }, { group = "influence" }] }]
-test = { threshold = 3, when = ["resisting-a-vice"] }
+adept = [{ power = ["adept-power/improved-ability"], skills = [{ group = "skill-group/acting" }, { group = "skill-group/influence" }] }]
+test = { threshold = 3, when = ["condition/resisting-a-vice"] }
 
 [[mentor]]
-id = "shark"
+id = "mentor/shark"
 animal = true
-all = [{ dice = { pool = { skill = "unarmed-combat" }, by = 2 } }]
+all = [{ dice = { pool = { skill = "skill/unarmed-combat" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "combat" }, by = 2 } }]
-adept = [{ power = ["killing-hands"] }]
-test = { when = ["physical-damage-in-combat"] }
+adept = [{ power = ["adept-power/killing-hands"] }]
+test = { when = ["condition/physical-damage-in-combat"] }
 
 [[mentor]]
-id = "snake"
+id = "mentor/snake"
 animal = true
-all = [{ dice = { pool = { skill = "arcana" }, by = 2 } }]
+all = [{ dice = { pool = { skill = "skill/arcana" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "detection" }, by = 2 } }]
-adept = [{ power = ["kinesics"], level = 2 }]
-test = { threshold = 3, when = ["ignoring-hinted-secrets"] }
+adept = [{ power = ["adept-power/kinesics"], level = 2 }]
+test = { threshold = 3, when = ["condition/ignoring-hinted-secrets"] }
 
 [[mentor]]
-id = "thunderbird"
-all = [{ dice = { pool = { skill = "intimidation" }, by = 2 } }]
-magician = [{ dice = { pool = { spirit = { skill = "summoning", type = "air" } }, by = 2 } }]
-adept = [{ power = ["critical-strike"] }]
-test = { threshold = 3, when = ["ignoring-an-insult"] }
+id = "mentor/thunderbird"
+all = [{ dice = { pool = { skill = "skill/intimidation" }, by = 2 } }]
+magician = [{ dice = { pool = { spirit = { skill = "skill/summoning", type = "spirit/air" } }, by = 2 } }]
+adept = [{ power = ["adept-power/critical-strike"] }]
+test = { threshold = 3, when = ["condition/ignoring-an-insult"] }
 
 [[mentor]]
-id = "wise-warrior"
-skill-choice = [{ skill = "leadership" }, { skill = "instruction" }]
+id = "mentor/wise-warrior"
+skill-choice = [{ skill = "skill/leadership" }, { skill = "skill/instruction" }]
 all = [{ dice = { pool = { skill = "chosen" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "combat" }, by = 2 } }]
-adept = [{ power = ["improved-ability"], skills = [{ category = "combat" }] }]
-disadvantage = [{ dice = { by = -1, when = "dishonourable-act" } }]
+adept = [{ power = ["adept-power/improved-ability"], skills = [{ category = "combat" }] }]
+disadvantage = [{ dice = { by = -1, when = "condition/dishonourable-act" } }]
 
 [[mentor]]
-id = "wolf"
+id = "mentor/wolf"
 animal = true
-all = [{ dice = { pool = { skill = "tracking" }, by = 2 } }]
+all = [{ dice = { pool = { skill = "skill/tracking" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "combat" }, by = 2 } }]
-adept = [{ power = ["attribute-boost"], level = 2, attribute = "agility" }]
-test = { threshold = 3, when = ["retreating-from-a-fight"] }
+adept = [{ power = ["adept-power/attribute-boost"], level = 2, attribute = "agility" }]
+test = { threshold = 3, when = ["condition/retreating-from-a-fight"] }
 
 # Street Grimoire, the last seven only in the German edition (English names ours).
 
 [[mentor]]
-id = "berserker"
+id = "mentor/berserker"
 all = [{ dice = { pool = { test = "composure" }, by = 2 } }]
-magician = [{ dice = { pool = { spell-category = "combat" }, by = 2, when = "physical-combat-spells" } }]
+magician = [{ dice = { pool = { spell-category = "combat" }, by = 2, when = "condition/physical-combat-spells" } }]
 # Two levels of one or one of each.
-adept = [{ power = ["mystic-armor", "pain-resistance"], points = 1.0 }]
-test = { threshold = 3, when = ["strong-disagreement"] }
+adept = [{ power = ["adept-power/mystic-armor", "adept-power/pain-resistance"], points = 1.0 }]
+test = { threshold = 3, when = ["condition/strong-disagreement"] }
 
 [[mentor]]
-id = "chaos"
-all = [{ dice = { pool = { skill = "con" }, by = 2 } }]
+id = "mentor/chaos"
+all = [{ dice = { pool = { skill = "skill/con" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "illusion" }, by = 2 } }]
 # Two levels for one limit or one each for two.
-adept = [{ power = ["improved-potential"], points = 1.0 }]
-test = { attributes = ["intuition", "willpower"], threshold = 3, when = ["too-quiet-in-public"] }
+adept = [{ power = ["adept-power/improved-potential"], points = 1.0 }]
+test = { attributes = ["intuition", "willpower"], threshold = 3, when = ["condition/too-quiet-in-public"] }
 
 [[mentor]]
-id = "oracle"
-all = [{ dice = { pool = { skill = "arcana" }, by = 2 } }]
+id = "mentor/oracle"
+all = [{ dice = { pool = { skill = "skill/arcana" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "detection" }, by = 2 } }]
-adept = [{ power = ["astral-perception"] }]
-test = { attributes = ["intuition", "willpower"], threshold = 3, when = ["haunting-question"] }
+adept = [{ power = ["adept-power/astral-perception"] }]
+test = { attributes = ["intuition", "willpower"], threshold = 3, when = ["condition/haunting-question"] }
 # Divination as the first metamagic: stage 10.
 unmodelled = true
 
 [[mentor]]
-id = "peacemaker"
-all = [{ dice = { pool = { skill = "negotiation" }, by = 2 } }]
+id = "mentor/peacemaker"
+all = [{ dice = { pool = { skill = "skill/negotiation" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "detection" }, by = 2 } }]
-adept = [{ power = ["enhanced-perception"], level = 2 }]
-test = { attributes = ["charisma", "intuition"], threshold = 3, when = ["start-of-combat-peaceful"] }
+adept = [{ power = ["adept-power/enhanced-perception"], level = 2 }]
+test = { attributes = ["charisma", "intuition"], threshold = 3, when = ["condition/start-of-combat-peaceful"] }
 
 [[mentor]]
-id = "dachshund"
+id = "mentor/dachshund"
 animal = true
-all = [{ dice = { pool = { skill = "tracking" }, by = 2 } }]
+all = [{ dice = { pool = { skill = "skill/tracking" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "detection" }, by = 2 } }]
-adept = [{ power = ["combat-sense"], level = 2 }]
-test = { threshold = 3, when = ["following-a-leader"] }
+adept = [{ power = ["adept-power/combat-sense"], level = 2 }]
+test = { threshold = 3, when = ["condition/following-a-leader"] }
 
 [[mentor]]
-id = "electro-marten"
+id = "mentor/electro-marten"
 # An emerged critter, no animal (user, 2026-12-22).
-skill-choice = [{ skill = "electronic-warfare" }, { skill = "hardware" }]
+skill-choice = [{ skill = "skill/electronic-warfare" }, { skill = "skill/hardware" }]
 all = [{ dice = { pool = { skill = "chosen" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "illusion" }, by = 2 } }]
-adept = [{ power = ["elemental-strike"] }]
-test = { threshold = 3, when = ["lost-in-the-signals"] }
+adept = [{ power = ["adept-power/elemental-strike"] }]
+test = { threshold = 3, when = ["condition/lost-in-the-signals"] }
 
 [[mentor]]
-id = "great-mother-sg"
+id = "mentor/great-mother-sg"
 # Other advantages than Forbidden Arcana's Great Mother.
-all = [{ dice = { pool = { skill = "first-aid" }, by = 2 } }]
+all = [{ dice = { pool = { skill = "skill/first-aid" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "health" }, by = 2 } }]
-adept = [{ power = ["empathic-healing"] }]
-disadvantage = [{ dice = { by = -1, when = "violating-life-giving-nature" } }]
+adept = [{ power = ["adept-power/empathic-healing"] }]
+disadvantage = [{ dice = { by = -1, when = "condition/violating-life-giving-nature" } }]
 
 [[mentor]]
-id = "klabautermann"
-all = [{ dice = { pool = { skill = "nautical-mechanic" }, by = 2 } }]
+id = "mentor/klabautermann"
+all = [{ dice = { pool = { skill = "skill/nautical-mechanic" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "detection" }, by = 2 } }]
-adept = [{ power = ["danger-sense"], level = 2 }]
-test = { threshold = 3, when = ["seeing-the-klabautermann"] }
+adept = [{ power = ["adept-power/danger-sense"], level = 2 }]
+test = { threshold = 3, when = ["condition/seeing-the-klabautermann"] }
 
 [[mentor]]
-id = "moon-goddess"
-all = [{ dice = { pool = { skill = "negotiation" }, by = 2 } }]
+id = "mentor/moon-goddess"
+all = [{ dice = { pool = { skill = "skill/negotiation" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "illusion" }, by = 2 } }]
 # Enhanced Accuracy twice or one level of Spell Resistance.
-adept = [{ power = ["enhanced-accuracy", "spell-resistance"], points = 0.5 }]
-test = { threshold = 3, when = ["obeying-against-own-wishes"] }
+adept = [{ power = ["adept-power/enhanced-accuracy", "adept-power/spell-resistance"], points = 0.5 }]
+test = { threshold = 3, when = ["condition/obeying-against-own-wishes"] }
 
 [[mentor]]
-id = "tatzelwurm"
-all = [{ dice = { pool = { skill = "unarmed-combat" }, by = 2 } }]
-magician = [{ dice = { pool = { spirit = { skill = "summoning", type = "earth" } }, by = 2 } }]
-adept = [{ power = ["critical-strike"] }]
+id = "mentor/tatzelwurm"
+all = [{ dice = { pool = { skill = "skill/unarmed-combat" }, by = 2 } }]
+magician = [{ dice = { pool = { spirit = { skill = "skill/summoning", type = "spirit/earth" } }, by = 2 } }]
+adept = [{ power = ["adept-power/critical-strike"] }]
 # Grants Combat Junkie without its Karma (Kreuzfeuer p.127), not in the catalogue yet.
 unmodelled = true
 
 [[mentor]]
-id = "wolpertinger"
-all = [{ dice = { pool = { test = "defense" }, by = 2, when = "dodging" } }]
+id = "mentor/wolpertinger"
+all = [{ dice = { pool = { test = "defense" }, by = 2, when = "condition/dodging" } }]
 magician = [{ dice = { pool = { spell-category = "illusion" }, by = 2 } }]
-adept = [{ power = ["danger-sense"], level = 2 }]
-test = { threshold = 3, when = ["resisting-the-flight-reflex"] }
+adept = [{ power = ["adept-power/danger-sense"], level = 2 }]
+test = { threshold = 3, when = ["condition/resisting-the-flight-reflex"] }
 
 # Forbidden Arcana. Bonuses for casting only leave out preparations and rituals.
 
 [[mentor]]
-id = "arcana"
+id = "mentor/arcana"
 # Both ask for another first metamagic, so a Tarot mage needs Divination first (VK p.94; EN
 # silent): not at creation. Allow initiates with stage 10.
-requires = { not = { tradition = "tarot" } }
+requires = { not = { tradition = "tradition/tarot" } }
 magician = [
-    { dice = { pool = { skill = "spellcasting" }, by = 1, when = "casting-detection-spells" } },
-    { dice = { pool = { skill = "spellcasting" }, by = 2, when = "casting-clairvoyance" } },
+    { dice = { pool = { skill = "skill/spellcasting" }, by = 1, when = "condition/casting-detection-spells" } },
+    { dice = { pool = { skill = "skill/spellcasting" }, by = 2, when = "condition/casting-clairvoyance" } },
 ]
-adept = [{ power = ["danger-sense"], level = 2 }]
-disadvantage = [{ dice = { by = -2, when = "foci-without-tarot" } }]
+adept = [{ power = ["adept-power/danger-sense"], level = 2 }]
+disadvantage = [{ dice = { by = -2, when = "condition/foci-without-tarot" } }]
 # Once a day, failed dice of a Tarot-led test may be rerolled; (Adept) Centering as the first
 # metamagic: stage 10.
 unmodelled = true
 
 [[mentor]]
-id = "dark-king"
-all = [{ dice = { pool = { skill = "intimidation" }, by = 2 } }]
-magician = [{ dice = { pool = { skill = "ritual-spellcasting" }, by = 2, when = "sealing-contractual-rituals" } }]
-adept = [{ power = ["spirit-ram"] }]
-disadvantage = [{ dice = { pool = { test = "damage-resistance" }, by = -1, when = "resisting-physical-damage" } }]
+id = "mentor/dark-king"
+all = [{ dice = { pool = { skill = "skill/intimidation" }, by = 2 } }]
+magician = [{ dice = { pool = { skill = "skill/ritual-spellcasting" }, by = 2, when = "condition/sealing-contractual-rituals" } }]
+adept = [{ power = ["adept-power/spirit-ram"] }]
+disadvantage = [{ dice = { pool = { test = "damage-resistance" }, by = -1, when = "condition/resisting-physical-damage" } }]
 
 [[mentor]]
-id = "death"
-all = [{ dice = { by = 4, when = "knowing-death" } }]
-magician = [{ dice = { pool = { skill = "spellcasting" }, by = 2, when = "casting-deaths-spells" } }]
-adept = [{ power = ["killing-hands", "plague-cloud"] }]
-test = { threshold = 3, when = ["helping-the-dying"] }
+id = "mentor/death"
+all = [{ dice = { by = 4, when = "condition/knowing-death" } }]
+magician = [{ dice = { pool = { skill = "skill/spellcasting" }, by = 2, when = "condition/casting-deaths-spells" } }]
+adept = [{ power = ["adept-power/killing-hands", "adept-power/plague-cloud"] }]
+test = { threshold = 3, when = ["condition/helping-the-dying"] }
 # The 4 ranks are dice only, not part of the knowledge skill's rating.
 unmodelled = true
 
 [[mentor]]
-id = "dove"
+id = "mentor/dove"
 animal = true
-all = [{ dice = { pool = { skill = "negotiation" }, by = 2 } }]
+all = [{ dice = { pool = { skill = "skill/negotiation" }, by = 2 } }]
 magician = [
-    { dice = { pool = { skill = "spellcasting" }, by = 1, when = "casting-health-spells" } },
-    { dice = { pool = { spirit = { skill = "summoning", type = "air" } }, by = 1 } },
+    { dice = { pool = { skill = "skill/spellcasting" }, by = 1, when = "condition/casting-health-spells" } },
+    { dice = { pool = { spirit = { skill = "skill/summoning", type = "spirit/air" } }, by = 1 } },
 ]
-adept = [{ power = ["enhanced-perception"] }]
+adept = [{ power = ["adept-power/enhanced-perception"] }]
 disadvantage = [
-    { dice = { pool = { skill = "spellcasting" }, by = -2, when = "casting-combat-spells" } },
-    { dice = { by = -2, when = "using-lethal-force" } },
+    { dice = { pool = { skill = "skill/spellcasting" }, by = -2, when = "condition/casting-combat-spells" } },
+    { dice = { by = -2, when = "condition/using-lethal-force" } },
 ]
 
 [[mentor]]
-id = "great-mother"
+id = "mentor/great-mother"
 all = [
-    { dice = { pool = { skill = "navigation" }, by = 1, when = "outside-urban-areas" } },
-    { dice = { pool = { skill = "survival" }, by = 1, when = "outside-urban-areas" } },
-    { dice = { pool = { skill = "tracking" }, by = 1, when = "outside-urban-areas" } },
+    { dice = { pool = { skill = "skill/navigation" }, by = 1, when = "condition/outside-urban-areas" } },
+    { dice = { pool = { skill = "skill/survival" }, by = 1, when = "condition/outside-urban-areas" } },
+    { dice = { pool = { skill = "skill/tracking" }, by = 1, when = "condition/outside-urban-areas" } },
 ]
 magician = [{ dice = { pool = { spell-category = "health" }, by = 2 } }]
-adept = [{ power = ["empathic-healing"] }]
+adept = [{ power = ["adept-power/empathic-healing"] }]
 # Background count from pollution counts double.
 unmodelled = true
 
 [[mentor]]
-id = "green-man"
-all = [{ dice = { pool = { skill = "negotiation" }, by = 2 } }]
-magician = [{ dice = { pool = { spirit = { skill = "summoning", type = "plant" } }, by = 2 } }]
-test = { threshold = 3, when = ["vegetation-destroyed"] }
-adept = [{ power = ["rooting"], level = 2 }]
+id = "mentor/green-man"
+all = [{ dice = { pool = { skill = "skill/negotiation" }, by = 2 } }]
+magician = [{ dice = { pool = { spirit = { skill = "skill/summoning", type = "spirit/plant" } }, by = 2 } }]
+test = { threshold = 3, when = ["condition/vegetation-destroyed"] }
+adept = [{ power = ["adept-power/rooting"], level = 2 }]
 
 [[mentor]]
-id = "holy-text"
-all = [{ dice = { by = 4, when = "knowing-the-holy-text" } }]
-magician-choice.banishing = [{ dice = { pool = { skill = "banishing" }, by = 2 } }]
-magician-choice.health = [{ dice = { pool = { skill = "spellcasting" }, by = 2, when = "casting-health-spells" } }]
-adept = [{ power = ["empathic-healing", "mystic-armor"] }]
-test = { threshold = 4, when = ["against-the-holy-text"] }
+id = "mentor/holy-text"
+all = [{ dice = { by = 4, when = "condition/knowing-the-holy-text" } }]
+magician-choice.banishing = [{ dice = { pool = { skill = "skill/banishing" }, by = 2 } }]
+magician-choice.health = [{ dice = { pool = { skill = "skill/spellcasting" }, by = 2, when = "condition/casting-health-spells" } }]
+adept = [{ power = ["adept-power/empathic-healing", "adept-power/mystic-armor"] }]
+test = { threshold = 4, when = ["condition/against-the-holy-text"] }
 # The 4 ranks are dice only, not part of the knowledge skill's rating.
 unmodelled = true
 
 [[mentor]]
-id = "moon"
-all = [{ dice = { pool = { skill = "negotiation" }, by = 2 } }]
+id = "mentor/moon"
+all = [{ dice = { pool = { skill = "skill/negotiation" }, by = 2 } }]
 magician = [
     { dice = { pool = { spell-category = "illusion" }, by = 2 } },
-    { dice = { pool = { spell-category = "manipulation" }, by = 2, when = "transformation-manipulation" } },
+    { dice = { pool = { spell-category = "manipulation" }, by = 2, when = "condition/transformation-manipulation" } },
 ]
-adept = [{ power = ["stillness"], level = 3 }]
-test = { threshold = 4, when = ["direct-confrontation"] }
+adept = [{ power = ["adept-power/stillness"], level = 3 }]
+test = { threshold = 4, when = ["condition/direct-confrontation"] }
 
 [[mentor]]
-id = "oak"
+id = "mentor/oak"
 requires = { all = [{ attribute = { id = "body", min = 4 } }, { attribute = { id = "strength", min = 4 } }] }
 all = [{ dice = { pool = { test = "damage-resistance" }, by = 1 } }]
-magician-choice.air = [{ dice = { pool = { spirit = { skill = "summoning", type = "air" } }, by = 2 } }]
-magician-choice.plant = [{ dice = { pool = { spirit = { skill = "summoning", type = "plant" } }, by = 2 } }]
-adept = [{ power = ["stillness"], level = 2 }]
+magician-choice.air = [{ dice = { pool = { spirit = { skill = "skill/summoning", type = "spirit/air" } }, by = 2 } }]
+magician-choice.plant = [{ dice = { pool = { spirit = { skill = "skill/summoning", type = "spirit/plant" } }, by = 2 } }]
+adept = [{ power = ["adept-power/stillness"], level = 2 }]
 
 [[mentor]]
-id = "planar-entity"
-requires = { tradition = "planar" }
+id = "mentor/planar-entity"
+requires = { tradition = "tradition/planar" }
 disadvantage = [{ dice = { pool = { attribute = "willpower" }, by = -2 } }]
 # The gamemaster sets the advantages.
 unmodelled = true
 
 [[mentor]]
-id = "rat-alt"
+id = "mentor/rat-alt"
 animal = true
 all = [
-    { dice = { pool = { skill = "sneaking" }, by = 1 } },
-    { dice = { pool = { skill = "perception" }, by = 1 } },
+    { dice = { pool = { skill = "skill/sneaking" }, by = 1 } },
+    { dice = { pool = { skill = "skill/perception" }, by = 1 } },
 ]
 magician = [{ dice = { pool = { spell-category = "health" }, by = 1 } }]
-adept = [{ power = ["analytics"] }]
-test = { threshold = 4, when = ["teaming-with-a-traitor"] }
+adept = [{ power = ["adept-power/analytics"] }]
+test = { threshold = 4, when = ["condition/teaming-with-a-traitor"] }
 
 [[mentor]]
-id = "spider-alt"
+id = "mentor/spider-alt"
 animal = true
 all = [
-    { dice = { pool = { skill = "disguise" }, by = 2 } },
-    { dice = { pool = { skill = "palming" }, by = 2 } },
-    { dice = { pool = { skill = "sneaking" }, by = 2 } },
+    { dice = { pool = { skill = "skill/disguise" }, by = 2 } },
+    { dice = { pool = { skill = "skill/palming" }, by = 2 } },
+    { dice = { pool = { skill = "skill/sneaking" }, by = 2 } },
 ]
 magician = [{ dice = { pool = { spell-category = "manipulation" }, by = 2 } }]
 # EN prints 2 levels; the power has none, DE wins.
-adept = [{ power = ["spirit-claw"] }]
-test = { threshold = 4, when = ["plan-gone-wrong"] }
+adept = [{ power = ["adept-power/spirit-claw"] }]
+test = { threshold = 4, when = ["condition/plan-gone-wrong"] }
 
 [[mentor]]
-id = "stag"
+id = "mentor/stag"
 animal = true
-all = [{ dice = { pool = { skill = "blades" }, by = 2 } }]
-magician = [{ dice = { pool = { spirit = { skill = "summoning", type = "earth" } }, by = 2 } }]
-adept = [{ power = ["light-body"], level = 2 }]
-test = { threshold = 3, when = ["treated-with-disrespect"] }
+all = [{ dice = { pool = { skill = "skill/blades" }, by = 2 } }]
+magician = [{ dice = { pool = { spirit = { skill = "skill/summoning", type = "spirit/earth" } }, by = 2 } }]
+adept = [{ power = ["adept-power/light-body"], level = 2 }]
+test = { threshold = 3, when = ["condition/treated-with-disrespect"] }
 
 [[mentor]]
-id = "sun"
-all = [{ dice = { pool = { skill = "perception" }, by = 2, when = "outside-in-daylight" } }]
-magician = [{ dice = { pool = { skill = "spellcasting" }, by = 2, when = "casting-light-or-fire-spells" } }]
+id = "mentor/sun"
+all = [{ dice = { pool = { skill = "skill/perception" }, by = 2, when = "condition/outside-in-daylight" } }]
+magician = [{ dice = { pool = { skill = "skill/spellcasting" }, by = 2, when = "condition/casting-light-or-fire-spells" } }]
 # Against heat only.
-adept = [{ power = ["temperature-tolerance"], level = 3 }]
-test = { threshold = 4, when = ["deceiving-others"] }
+adept = [{ power = ["adept-power/temperature-tolerance"], level = 3 }]
+test = { threshold = 4, when = ["condition/deceiving-others"] }
 
 [[mentor]]
-id = "tohu-wa-bohu"
-skill-choice = [{ skill = "intimidation" }, { skill = "demolitions" }]
+id = "mentor/tohu-wa-bohu"
+skill-choice = [{ skill = "skill/intimidation" }, { skill = "skill/demolitions" }]
 all = [{ dice = { pool = { skill = "chosen" }, by = 2 } }]
-adept = [{ power = ["adept-accident"] }]
+adept = [{ power = ["adept-power/adept-accident"] }]
 # Not in the catalogue yet: Witness My Hate for magicians (Schattenläufer p.129), Driven without
 # its Karma (Schattenläufer p.133). Never gains teamwork or leadership dice.
 unmodelled = true
 
 [[mentor]]
-id = "war"
+id = "mentor/war"
 magician = [{ dice = { pool = { spell-category = "combat" }, by = 2 } }]
-adept = [{ power = ["critical-strike"] }]
-test = { threshold = 4, when = ["losing-a-battle"] }
+adept = [{ power = ["adept-power/critical-strike"] }]
+test = { threshold = 4, when = ["condition/losing-a-battle"] }
 # After creation combat skill ranks from 3 up cost 1 Karma less: career, stage 11.
 unmodelled = true
 
 [[mentor]]
-id = "wolf-alt"
+id = "mentor/wolf-alt"
 animal = true
 all = [
-    { dice = { pool = { skill = "sneaking" }, by = 1 } },
-    { dice = { pool = { skill = "tracking" }, by = 1 } },
-    { dice = { pool = { skill = "survival" }, by = 1 } },
-    { dice = { pool = { skill = "perception" }, by = 1 } },
+    { dice = { pool = { skill = "skill/sneaking" }, by = 1 } },
+    { dice = { pool = { skill = "skill/tracking" }, by = 1 } },
+    { dice = { pool = { skill = "skill/survival" }, by = 1 } },
+    { dice = { pool = { skill = "skill/perception" }, by = 1 } },
 ]
 magician = [{ dice = { pool = { spell-category = "combat" }, by = 1 } }]
-adept = [{ power = ["danger-sense"], level = 2 }]
-test = { threshold = 4, when = ["sparing-the-weak"] }
+adept = [{ power = ["adept-power/danger-sense"], level = 2 }]
+test = { threshold = 4, when = ["condition/sparing-the-weak"] }
 
 # State of the Art ADL, only in German (English names ours).
 
 [[mentor]]
-id = "jay"
+id = "mentor/jay"
 animal = true
 all = [
-    { dice = { pool = { skill = "palming" }, by = 1 } },
-    { dice = { pool = { skill = "perception" }, by = 1 } },
+    { dice = { pool = { skill = "skill/palming" }, by = 1 } },
+    { dice = { pool = { skill = "skill/perception" }, by = 1 } },
 ]
 magician-choice.illusion = [{ dice = { pool = { spell-category = "illusion" }, by = 2 } }]
 magician-choice.manipulation = [{ dice = { pool = { spell-category = "manipulation" }, by = 2 } }]
 # Two levels of Danger Sense or one of Voice Control.
-adept = [{ power = ["danger-sense", "voice-control"], points = 0.5 }]
-test = { threshold = 3, when = ["divisible-reward"] }
+adept = [{ power = ["adept-power/danger-sense", "adept-power/voice-control"], points = 0.5 }]
+test = { threshold = 3, when = ["condition/divisible-reward"] }
 
 [[mentor]]
-id = "squirrel"
+id = "mentor/squirrel"
 animal = true
-all = [{ dice = { pool = { skill = "gymnastics" }, by = 2, when = "balancing-climbing-jumping" } }]
+all = [{ dice = { pool = { skill = "skill/gymnastics" }, by = 2, when = "condition/balancing-climbing-jumping" } }]
 magician = [{ dice = { pool = { spell-category = "detection" }, by = 2 } }]
-adept = [{ power = ["light-body"], level = 2 }]
-test = { threshold = 3, when = ["in-tight-spaces"] }
+adept = [{ power = ["adept-power/light-body"], level = 2 }]
+test = { threshold = 3, when = ["condition/in-tight-spaces"] }
 
 [[mentor]]
-id = "fox"
+id = "mentor/fox"
 animal = true
-all = [{ dice = { pool = { skill = "perception" }, by = 2 } }]
+all = [{ dice = { pool = { skill = "skill/perception" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "illusion" }, by = 2 } }]
-adept = [{ power = ["combat-sense"], level = 2 }]
-test = { attributes = ["willpower", "intuition"], threshold = 3, when = ["sparing-a-beaten-opponent"] }
+adept = [{ power = ["adept-power/combat-sense"], level = 2 }]
+test = { attributes = ["willpower", "intuition"], threshold = 3, when = ["condition/sparing-a-beaten-opponent"] }
 
 [[mentor]]
-id = "tides"
-all = [{ dice = { pool = { skill = "ritual-spellcasting" }, by = 2 } }]
+id = "mentor/tides"
+all = [{ dice = { pool = { skill = "skill/ritual-spellcasting" }, by = 2 } }]
 magician = [
-    { dice = { pool = { spirit = { skill = "summoning", type = "water" } }, by = 2, when = "current-tide" } },
-    { dice = { pool = { spirit = { skill = "summoning", type = "earth" } }, by = 2, when = "current-tide" } },
+    { dice = { pool = { spirit = { skill = "skill/summoning", type = "spirit/water" } }, by = 2, when = "condition/current-tide" } },
+    { dice = { pool = { spirit = { skill = "skill/summoning", type = "spirit/earth" } }, by = 2, when = "condition/current-tide" } },
 ]
-adept = [{ power = ["heightened-concentration"], level = 2 }]
-disadvantage = [{ dice = { by = -1, when = "disturbed-life-cycle" } }]
+adept = [{ power = ["adept-power/heightened-concentration"], level = 2 }]
+disadvantage = [{ dice = { by = -1, when = "condition/disturbed-life-cycle" } }]
 
 [[mentor]]
-id = "heinzelmaennchen"
+id = "mentor/heinzelmaennchen"
 all = [
-    { dice = { pool = { skill = "artisan" }, by = 1 } },
-    { dice = { pool = { skill = "aeronautics-mechanic" }, by = 1 } },
-    { dice = { pool = { skill = "automotive-mechanic" }, by = 1 } },
-    { dice = { pool = { skill = "industrial-mechanic" }, by = 1 } },
-    { dice = { pool = { skill = "nautical-mechanic" }, by = 1 } },
+    { dice = { pool = { skill = "skill/artisan" }, by = 1 } },
+    { dice = { pool = { skill = "skill/aeronautics-mechanic" }, by = 1 } },
+    { dice = { pool = { skill = "skill/automotive-mechanic" }, by = 1 } },
+    { dice = { pool = { skill = "skill/industrial-mechanic" }, by = 1 } },
+    { dice = { pool = { skill = "skill/nautical-mechanic" }, by = 1 } },
 ]
 magician = [{ dice = { pool = { spell-category = "manipulation" }, by = 2 } }]
-adept = [{ power = ["improved-ability"], skills = [{ skill = "artisan" }, { group = "engineering" }] }]
-test = { threshold = 3, when = ["magic-while-watched"] }
+adept = [{ power = ["adept-power/improved-ability"], skills = [{ skill = "skill/artisan" }, { group = "skill-group/engineering" }] }]
+test = { threshold = 3, when = ["condition/magic-while-watched"] }
 
 [[mentor]]
-id = "marmot"
+id = "mentor/marmot"
 animal = true
 all = [
-    { dice = { pool = { skill = "etiquette" }, by = 1 } },
-    { dice = { pool = { skill = "perception" }, by = 1 } },
+    { dice = { pool = { skill = "skill/etiquette" }, by = 1 } },
+    { dice = { pool = { skill = "skill/perception" }, by = 1 } },
 ]
 magician = [{ dice = { pool = { spell-category = "detection" }, by = 2 } }]
 # Two levels of Attribute Boost (Reaction) or Motion Sense.
-adept = [{ power = ["attribute-boost", "motion-sense"], points = 0.5, attribute = "reaction" }]
-test = { threshold = 3, when = ["drawn-into-combat"] }
+adept = [{ power = ["adept-power/attribute-boost", "adept-power/motion-sense"], points = 0.5, attribute = "reaction" }]
+test = { threshold = 3, when = ["condition/drawn-into-combat"] }
 
 [[mentor]]
-id = "seal"
+id = "mentor/seal"
 animal = true
 all = [{ dice = { pool = { test = "judge-intentions" }, by = 2 } }]
 magician-choice.illusion = [{ dice = { pool = { spell-category = "illusion" }, by = 2 } }]
-magician-choice.water = [{ dice = { pool = { spirit = { skill = "summoning", type = "water" } }, by = 2 } }]
-adept = [{ power = ["astral-perception"] }]
-test = { threshold = 3, when = ["insight-into-feelings"] }
+magician-choice.water = [{ dice = { pool = { spirit = { skill = "skill/summoning", type = "spirit/water" } }, by = 2 } }]
+adept = [{ power = ["adept-power/astral-perception"] }]
+test = { threshold = 3, when = ["condition/insight-into-feelings"] }
 # Every glitch on a social test is a critical one.
 unmodelled = true
 
 [[mentor]]
-id = "pig"
+id = "mentor/pig"
 animal = true
-all = [{ dice = { pool = { skill = "con" }, by = 2 } }]
+all = [{ dice = { pool = { skill = "skill/con" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "manipulation" }, by = 2 } }]
-adept = [{ power = ["improved-ability"], skills = [{ group = "acting" }, { group = "influence" }] }]
-test = { threshold = 3, when = ["leaving-a-pleasure"] }
+adept = [{ power = ["adept-power/improved-ability"], skills = [{ group = "skill-group/acting" }, { group = "skill-group/influence" }] }]
+test = { threshold = 3, when = ["condition/leaving-a-pleasure"] }
 
 [[mentor]]
-id = "ibex"
+id = "mentor/ibex"
 animal = true
-all = [{ dice = { pool = { skill = "gymnastics" }, by = 2 } }]
-magician = [{ dice = { pool = { spirit = { skill = "summoning", type = "earth" } }, by = 2 } }]
-adept = [{ power = ["hang-time"], level = 2 }]
-test = { threshold = 3, when = ["facing-indecision"] }
+all = [{ dice = { pool = { skill = "skill/gymnastics" }, by = 2 } }]
+magician = [{ dice = { pool = { spirit = { skill = "skill/summoning", type = "spirit/earth" } }, by = 2 } }]
+adept = [{ power = ["adept-power/hang-time"], level = 2 }]
+test = { threshold = 3, when = ["condition/facing-indecision"] }
 
 [[mentor]]
-id = "wild-hunt"
-skill-choice = [{ skill = "pilot-ground-craft" }, { skill = "intimidation" }]
+id = "mentor/wild-hunt"
+skill-choice = [{ skill = "skill/pilot-ground-craft" }, { skill = "skill/intimidation" }]
 all = [{ dice = { pool = { skill = "chosen" }, by = 2 } }]
-magician-choice.guardian = [{ dice = { pool = { spirit = { skill = "summoning", type = "guardian" } }, by = 2 } }]
-magician-choice.man = [{ dice = { pool = { spirit = { skill = "summoning", type = "man" } }, by = 2 } }]
-adept = [{ power = ["berserk"] }]
-test = { threshold = 3, when = ["fighting-considerately"] }
+magician-choice.guardian = [{ dice = { pool = { spirit = { skill = "skill/summoning", type = "spirit/guardian" } }, by = 2 } }]
+magician-choice.man = [{ dice = { pool = { spirit = { skill = "skill/summoning", type = "spirit/man" } }, by = 2 } }]
+adept = [{ power = ["adept-power/berserk"] }]
+test = { threshold = 3, when = ["condition/fighting-considerately"] }
 
 # Howling Shadows.
 
 [[mentor]]
-id = "alligator"
+id = "mentor/alligator"
 # The same in Hard Targets (p.137, DE p.131).
 animal = true
-all = [{ dice = { pool = { skill = "intimidation" }, by = 2 } }]
-magician-choice.man = [{ dice = { pool = { spirit = { skill = "summoning", type = "man" } }, by = 2 } }]
-magician-choice.water = [{ dice = { pool = { spirit = { skill = "summoning", type = "water" } }, by = 2 } }]
-adept = [{ power = ["inertia-strike"] }]
-test = { threshold = 3, when = ["team-changes-the-plan"] }
+all = [{ dice = { pool = { skill = "skill/intimidation" }, by = 2 } }]
+magician-choice.man = [{ dice = { pool = { spirit = { skill = "skill/summoning", type = "spirit/man" } }, by = 2 } }]
+magician-choice.water = [{ dice = { pool = { spirit = { skill = "skill/summoning", type = "spirit/water" } }, by = 2 } }]
+adept = [{ power = ["adept-power/inertia-strike"] }]
+test = { threshold = 3, when = ["condition/team-changes-the-plan"] }
 
 [[mentor]]
-id = "boar"
+id = "mentor/boar"
 animal = true
 magician = [{ modify = { stat = { spirit-services = "any" }, by = 1 } }]
-adept = [{ power = ["rooting"], level = 2 }]
-test = { threshold = 3, when = ["leaving-home-for-good"] }
-disadvantage = [{ dice = { by = -1, when = "without-a-new-home" } }]
+adept = [{ power = ["adept-power/rooting"], level = 2 }]
+test = { threshold = 3, when = ["condition/leaving-home-for-good"] }
+disadvantage = [{ dice = { by = -1, when = "condition/without-a-new-home" } }]
 # Home Ground without its Karma, its category the player's choice.
 unmodelled = true
 
 [[mentor]]
-id = "giraffe"
+id = "mentor/giraffe"
 animal = true
 # One of the two, the player's choice.
 all = [
-    { dice = { pool = { skill = "assensing" }, by = 2, when = "chosen-mentor-advantage" } },
-    { dice = { pool = { test = "judge-intentions" }, by = 2, when = "chosen-mentor-advantage" } },
+    { dice = { pool = { skill = "skill/assensing" }, by = 2, when = "condition/chosen-mentor-advantage" } },
+    { dice = { pool = { test = "judge-intentions" }, by = 2, when = "condition/chosen-mentor-advantage" } },
 ]
-magician = [{ dice = { pool = { spirit = { skill = "summoning", type = "air" } }, by = 2 } }]
-disadvantage = [{ dice = { pool = { skill = "etiquette" }, by = -2 } }]
-adept = [{ power = ["piercing-senses"], level = 2 }]
+magician = [{ dice = { pool = { spirit = { skill = "skill/summoning", type = "spirit/air" } }, by = 2 } }]
+disadvantage = [{ dice = { pool = { skill = "skill/etiquette" }, by = -2 } }]
+adept = [{ power = ["adept-power/piercing-senses"], level = 2 }]
 
 [[mentor]]
-id = "dolphin"
+id = "mentor/dolphin"
 animal = true
-skill-choice = [{ skill = "artisan" }, { skill = "pilot-watercraft" }]
+skill-choice = [{ skill = "skill/artisan" }, { skill = "skill/pilot-watercraft" }]
 all = [{ dice = { pool = { skill = "chosen" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "health" }, by = 2 } }]
-adept = [{ power = ["flexibility"], level = 2 }]
-test = { threshold = 3, when = ["seeing-someone-in-need"] }
-disadvantage = [{ dice = { by = -2, when = "polluting-or-bullying" } }]
+adept = [{ power = ["adept-power/flexibility"], level = 2 }]
+test = { threshold = 3, when = ["condition/seeing-someone-in-need"] }
+disadvantage = [{ dice = { by = -2, when = "condition/polluting-or-bullying" } }]
 
 [[mentor]]
-id = "whale"
+id = "mentor/whale"
 animal = true
-skill-choice = [{ skill = "swimming" }, { skill = "pilot-watercraft" }]
+skill-choice = [{ skill = "skill/swimming" }, { skill = "skill/pilot-watercraft" }]
 all = [{ dice = { pool = { skill = "chosen" }, by = 2 } }]
-magician = [{ dice = { pool = { spirit = { skill = "summoning", type = "water" } }, by = 2 } }]
-adept = [{ power = ["iron-lungs"], level = 2 }]
+magician = [{ dice = { pool = { spirit = { skill = "skill/summoning", type = "spirit/water" } }, by = 2 } }]
+adept = [{ power = ["adept-power/iron-lungs"], level = 2 }]
 # A broken agreement costs a point of Magic.
 unmodelled = true
 
 [[mentor]]
-id = "horse"
+id = "mentor/horse"
 animal = true
-skill-choice = [{ skill = "running" }, { skill = "pilot-ground-craft" }]
+skill-choice = [{ skill = "skill/running" }, { skill = "skill/pilot-ground-craft" }]
 all = [{ dice = { pool = { skill = "chosen" }, by = 2 } }]
-disadvantage = [{ dice = { by = -1, when = "cooped-up" } }]
+disadvantage = [{ dice = { by = -1, when = "condition/cooped-up" } }]
 # Magicians: 1 less Drain from Reckless Summoning. Adepts: the critter power Movement as a
 # metamagic, stage 10.
 unmodelled = true
 
 [[mentor]]
-id = "raccoon"
+id = "mentor/raccoon"
 animal = true
-all = [{ dice = { pool = { skill = "palming" }, by = 2 } }]
+all = [{ dice = { pool = { skill = "skill/palming" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "manipulation" }, by = 2 } }]
-adept = [{ power = ["improved-sense"] }, { power = ["improved-sense"] }]
-test = { threshold = 3, when = ["temptation-to-steal"] }
+adept = [{ power = ["adept-power/improved-sense"] }, { power = ["adept-power/improved-sense"] }]
+test = { threshold = 3, when = ["condition/temptation-to-steal"] }
 
 [[mentor]]
-id = "spider"
+id = "mentor/spider"
 # Not Forbidden Arcana's alternative Spider.
 animal = true
-all = [{ dice = { pool = { skill = "computer" }, by = 2 } }]
+all = [{ dice = { pool = { skill = "skill/computer" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "illusion" }, by = 2 } }]
-adept = [{ power = ["hang-time"], level = 2 }]
-disadvantage = [{ dice = { pool = { attribute = "magic" }, by = -1, when = "in-the-open" } }]
+adept = [{ power = ["adept-power/hang-time"], level = 2 }]
+disadvantage = [{ dice = { pool = { attribute = "magic" }, by = -1, when = "condition/in-the-open" } }]
 
 # Hard Targets.
 
 [[mentor]]
-id = "monkey"
+id = "mentor/monkey"
 animal = true
-all = [{ dice = { pool = { skill = "gymnastics" }, by = 2, when = "climbing" } }]
+all = [{ dice = { pool = { skill = "skill/gymnastics" }, by = 2, when = "condition/climbing" } }]
 magician = [{ dice = { pool = { spell-category = "manipulation" }, by = 2 } }]
-adept = [{ power = ["hang-time"], level = 2 }]
-test = { threshold = 3, when = ["attacking-the-surprised"] }
-disadvantage = [{ dice = { pool = { attribute = "magic" }, by = -1, when = "missed-the-reaction" } }]
+adept = [{ power = ["adept-power/hang-time"], level = 2 }]
+test = { threshold = 3, when = ["condition/attacking-the-surprised"] }
+disadvantage = [{ dice = { pool = { attribute = "magic" }, by = -1, when = "condition/missed-the-reaction" } }]
 
 [[mentor]]
-id = "bat"
+id = "mentor/bat"
 animal = true
-all = [{ dice = { pool = { skill = "navigation" }, by = 2 } }]
-magician = [{ dice = { pool = { skill = "summoning" }, by = 1 } }]
-adept = [{ power = ["motion-sense"] }]
-test = { threshold = 3, when = ["same-hangout-again"] }
-disadvantage = [{ dice = { by = -1, when = "weeks-in-one-place" } }]
+all = [{ dice = { pool = { skill = "skill/navigation" }, by = 2 } }]
+magician = [{ dice = { pool = { skill = "skill/summoning" }, by = 1 } }]
+adept = [{ power = ["adept-power/motion-sense"] }]
+test = { threshold = 3, when = ["condition/same-hangout-again"] }
+disadvantage = [{ dice = { by = -1, when = "condition/weeks-in-one-place" } }]
 
 [[mentor]]
-id = "adversary"
-all = [{ dice = { pool = { skill = "demolitions" }, by = 2 } }]
+id = "mentor/adversary"
+all = [{ dice = { pool = { skill = "skill/demolitions" }, by = 2 } }]
 magician = [
-    { dice = { pool = { skill = "counterspelling" }, by = 2 } },
-    { dice = { pool = { skill = "disenchanting" }, by = 2 } },
+    { dice = { pool = { skill = "skill/counterspelling" }, by = 2 } },
+    { dice = { pool = { skill = "skill/disenchanting" }, by = 2 } },
 ]
-adept = [{ power = ["iron-will"] }]
-test = { threshold = 3, when = ["plan-against-own-will"] }
+adept = [{ power = ["adept-power/iron-will"] }]
+test = { threshold = 3, when = ["condition/plan-against-own-will"] }
 # A teammate's Leadership costs dice or initiative (gamemaster).
 unmodelled = true
 
 # Better Than Bad.
 
 [[mentor]]
-id = "guanyin"
-all = [{ dice = { pool = { skill = "first-aid" }, by = 2 } }]
+id = "mentor/guanyin"
+all = [{ dice = { pool = { skill = "skill/first-aid" }, by = 2 } }]
 magician = [{ dice = { pool = { spell-category = "health" }, by = 2 } }]
-adept = [{ power = ["empathic-healing"] }]
-test = { threshold = 3, when = ["run-without-hooding"] }
+adept = [{ power = ["adept-power/empathic-healing"] }]
+test = { threshold = 3, when = ["condition/run-without-hooding"] }

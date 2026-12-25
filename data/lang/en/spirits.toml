@@ -1,59 +1,59 @@
-[air]
+["spirit/air"]
 name = "Spirits of Air"
-source = { book = "sr5", page = 303 }
+source = { book = "book/sr5", page = 303 }
 
-[beasts]
+["spirit/beasts"]
 name = "Spirits of Beasts"
-source = { book = "sr5", page = 303 }
+source = { book = "book/sr5", page = 303 }
 
-[earth]
+["spirit/earth"]
 name = "Spirits of Earth"
-source = { book = "sr5", page = 303 }
+source = { book = "book/sr5", page = 303 }
 
-[fire]
+["spirit/fire"]
 name = "Spirits of Fire"
-source = { book = "sr5", page = 303 }
+source = { book = "book/sr5", page = 303 }
 
-[man]
+["spirit/man"]
 name = "Spirits of Man"
-source = { book = "sr5", page = 304 }
+source = { book = "book/sr5", page = 304 }
 
-[water]
+["spirit/water"]
 name = "Spirits of Water"
-source = { book = "sr5", page = 304 }
+source = { book = "book/sr5", page = 304 }
 
-[guardian]
+["spirit/guardian"]
 name = "Guardian Spirits"
-source = { book = "sg", page = 193 }
+source = { book = "book/sg", page = 193 }
 
-[guidance]
+["spirit/guidance"]
 name = "Guidance Spirits"
-source = { book = "sg", page = 193 }
+source = { book = "book/sg", page = 193 }
 
-[plant]
+["spirit/plant"]
 name = "Plant Spirits"
-source = { book = "sg", page = 193 }
+source = { book = "book/sg", page = 193 }
 
-[task]
+["spirit/task"]
 name = "Task Spirits"
-source = { book = "sg", page = 193 }
+source = { book = "book/sg", page = 193 }
 
-[corpse]
+["spirit/corpse"]
 name = "Corpse Spirits"
-source = { book = "fa", page = 53 }
+source = { book = "book/fa", page = 53 }
 
-[carcass]
+["spirit/carcass"]
 name = "Carcass Spirits"
-source = { book = "fa", page = 52 }
+source = { book = "book/fa", page = 52 }
 
-[rot]
+["spirit/rot"]
 name = "Rot Spirits"
-source = { book = "fa", page = 53 }
+source = { book = "book/fa", page = 53 }
 
-[detritus]
+["spirit/detritus"]
 name = "Detritus Spirits"
-source = { book = "fa", page = 53 }
+source = { book = "book/fa", page = 53 }
 
-[palefire]
+["spirit/palefire"]
 name = "Palefire Spirits"
-source = { book = "fa", page = 53 }
+source = { book = "book/fa", page = 53 }

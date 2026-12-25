@@ -265,7 +265,11 @@ impl Character {
                     (*skill == s.id).then_some(scope)
                 }
                 PoolTarget::SpellCategory(c) => {
-                    let casts = ["spellcasting", "alchemy", "ritual-spellcasting"];
+                    let casts = [
+                        "skill/spellcasting",
+                        "skill/alchemy",
+                        "skill/ritual-spellcasting",
+                    ];
                     casts.contains(&&*s.id).then_some(Scope::Spell(*c))
                 }
                 PoolTarget::ChosenSpells(id) => {

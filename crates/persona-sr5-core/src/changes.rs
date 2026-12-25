@@ -160,10 +160,10 @@ mod tests {
     fn character() -> Character {
         let text = r#"
             name = "A"
-            metatype = "elf"
+            metatype = "metatype/elf"
             creation = { method = "point-buy" }
             attributes = { body = 3, agility = 4 }
-            skill = [{ id = "pistols", rating = 3 }, { id = "sneaking", rating = 2 }]
+            skill = [{ id = "skill/pistols", rating = 3 }, { id = "skill/sneaking", rating = 2 }]
             contact = [
                 { name = "X", connection = 1, loyalty = 1 },
                 { name = "Y", connection = 2, loyalty = 1 },
@@ -171,10 +171,10 @@ mod tests {
             ]
             gear = [{ id = "a", with = [{ id = "b" }, { id = "c", rating = 2 }] }]
             [magic]
-            type = "magician"
-            spell = [{ id = "fireball" }]
+            type = "magic-type/magician"
+            spell = [{ id = "spell/fireball" }]
             [rules]
-            profile = { name = "P", books = ["sg"], method = "point-buy" }
+            profile = { name = "P", books = ["book/sg"], method = "point-buy" }
         "#;
         Character::from_toml(text).unwrap()
     }
@@ -226,7 +226,7 @@ mod tests {
         let mut after = before.clone();
         after.rules.profile = Some(Profile {
             name: "Q".into(),
-            books: vec!["fa".into(), "rf".into()],
+            books: vec!["book/fa".into(), "book/rf".into()],
             ..Profile::default()
         });
         after.name = "B".into();

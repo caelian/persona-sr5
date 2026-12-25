@@ -63,8 +63,8 @@ fn karma_priority_fixture() {
     );
 
     let addicted = PRIORITY.replace(
-        "id = \"allergy\"\ndetail = \"Pollen\"\n\n[quality.parts]\nprevalence = \"common\"\nseverity = \"mild\"",
-        "id = \"addiction\"\nparts = { severity = \"burnout\" }",
+        "id = \"quality/allergy\"\ndetail = \"Pollen\"\n\n[quality.parts]\nprevalence = \"common\"\nseverity = \"mild\"",
+        "id = \"quality/addiction\"\nparts = { severity = \"burnout\" }",
     );
     let addicted = Character::from_toml(&addicted).unwrap();
     assert_eq!(addicted.karma(&rules).negative_qualities, 25);
@@ -108,7 +108,7 @@ fn karma_splits_groups_for_point_buy_only() {
             .karma(&rules)
             .active_skills
     };
-    let no_longarms = BRICK.replace("[[skill]]\nid = \"longarms\"\nrating = 5\n\n", "");
+    let no_longarms = BRICK.replace("[[skill]]\nid = \"skill/longarms\"\nrating = 5\n\n", "");
     assert_eq!(active(&no_longarms), 42 + 30 + 6);
     let priority = BRICK.replace(
         "method = \"point-buy\"",

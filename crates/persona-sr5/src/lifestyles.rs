@@ -851,10 +851,10 @@ mod tests {
     fn hard_targets_changes_what_is_offered() {
         let (rules, mut c) = rules_and_human();
         c.gear_karma = 100;
-        c.rules.allow_book("rf", true);
-        let mut home = LifestylePick::new("middle".into());
+        c.rules.allow_book("book/rf", true);
+        let mut home = LifestylePick::new("lifestyle/middle".into());
         // All four points are spent.
-        let picks = ["gym", "zen-den"];
+        let picks = ["entertainment/gym", "entertainment/zen-den"];
         home.entertainments = picks.map(|id| EntertainmentPick::new(id.into())).into();
         c.lifestyles = vec![home];
         let offer = |c: &Character, name: &str| {
@@ -866,7 +866,7 @@ mod tests {
         assert_eq!(pool(&c), ("1 point".into(), Some(false)));
         assert!(offer(&c, "Grid Subscription").is_some());
 
-        c.rules.allow_book("ht", true);
+        c.rules.allow_book("book/ht", true);
         assert_eq!(pool(&c), ("no points · 100¥".into(), Some(true)));
         // Below High it still takes points.
         let armory = offer(&c, "Armory").unwrap();
@@ -875,7 +875,7 @@ mod tests {
         assert!(offer(&c, "Grid Subscription: Local Grid").is_some());
 
         // Its additions build on Run Faster.
-        c.rules.allow_book("rf", false);
+        c.rules.allow_book("book/rf", false);
         assert!(offer(&c, "Lax Security").is_none());
         assert!(offer(&c, "Cramped").is_some());
     }

@@ -1,102 +1,102 @@
-[hermetic]
+["tradition/hermetic"]
 name = "Hermetic"
-source = { book = "sr5", page = 279 }
+source = { book = "book/sr5", page = 279 }
 
-[shamanic]
+["tradition/shamanic"]
 name = "Shamanic"
-source = { book = "sr5", page = 280 }
+source = { book = "book/sr5", page = 280 }
 
-[aztec]
+["tradition/aztec"]
 name = "Aztec"
-source = { book = "sg", page = 41 }
+source = { book = "book/sg", page = 41 }
 
-[black-magic]
+["tradition/black-magic"]
 name = "Black Magic"
-source = { book = "sg", page = 43 }
+source = { book = "book/sg", page = 43 }
 
-[buddhist]
+["tradition/buddhist"]
 name = "Buddhist"
-source = { book = "sg", page = 43 }
+source = { book = "book/sg", page = 43 }
 
-[chaos]
+["tradition/chaos"]
 name = "Chaos"
-source = { book = "sg", page = 44 }
+source = { book = "book/sg", page = 44 }
 
-[christian-theurgy]
+["tradition/christian-theurgy"]
 name = "Christian Theurgy"
-source = { book = "sg", page = 45 }
+source = { book = "book/sg", page = 45 }
 
-[druidic]
+["tradition/druidic"]
 name = "Druidic"
-source = { book = "sg", page = 45 }
+source = { book = "book/sg", page = 45 }
 
-[hindu]
+["tradition/hindu"]
 name = "Hindu"
-source = { book = "sg", page = 46 }
+source = { book = "book/sg", page = 46 }
 
-[islamic]
+["tradition/islamic"]
 name = "Islamic"
-source = { book = "sg", page = 47 }
+source = { book = "book/sg", page = 47 }
 
-[path-of-the-wheel]
+["tradition/path-of-the-wheel"]
 name = "Path of the Wheel"
-source = { book = "sg", page = 47 }
+source = { book = "book/sg", page = 47 }
 
-[qabbalistic]
+["tradition/qabbalistic"]
 name = "Qabbalistic"
-source = { book = "sg", page = 48 }
+source = { book = "book/sg", page = 48 }
 
-[shinto]
+["tradition/shinto"]
 name = "Shinto"
-source = { book = "sg", page = 49 }
+source = { book = "book/sg", page = 49 }
 
-[sioux]
+["tradition/sioux"]
 name = "Sioux"
-source = { book = "sg", page = 49 }
+source = { book = "book/sg", page = 49 }
 
-[vodou]
+["tradition/vodou"]
 name = "Vodou"
-source = { book = "sg", page = 50 }
+source = { book = "book/sg", page = 50 }
 
-[wicca-goddess]
+["tradition/wicca-goddess"]
 name = "Wiccan (Goddess)"
-source = { book = "sg", page = 51 }
+source = { book = "book/sg", page = 51 }
 
-[wicca-gardnerian]
+["tradition/wicca-gardnerian"]
 name = "Wiccan (Gardnerian)"
-source = { book = "sg", page = 51 }
+source = { book = "book/sg", page = 51 }
 
-[wuxing]
+["tradition/wuxing"]
 name = "Wuxing"
-source = { book = "sg", page = 51 }
+source = { book = "book/sg", page = 51 }
 
-[zoroastrian]
+["tradition/zoroastrian"]
 name = "Zoroastrian"
-source = { book = "sg", page = 53 }
+source = { book = "book/sg", page = 53 }
 
 # Only in the German edition; English name is our translation.
-[brocken-witches]
+["tradition/brocken-witches"]
 name = "Brocken Witches"
-source = { book = "sg-de", page = 42 }
+source = { book = "book/sg-de", page = 42 }
 
 # Only in the German edition; English name is our translation.
-[faustian]
+["tradition/faustian"]
 name = "Faustian"
-source = { book = "sg-de", page = 46 }
+source = { book = "book/sg-de", page = 46 }
 
 # Only in the German edition; English name is our translation.
-[sorbian-theurgy]
+["tradition/sorbian-theurgy"]
 name = "Sorbian Theurgy"
-source = { book = "sg-de", page = 51 }
+source = { book = "book/sg-de", page = 51 }
 
 # Only in the German edition; English name is our translation.
-[street-witches]
+["tradition/street-witches"]
 name = "Street Witches"
-source = { book = "sg-de", page = 53 }
+source = { book = "book/sg-de", page = 53 }
 
-[druidic-fa]
+["tradition/druidic-fa"]
 name = "Druidic (Updated)"
-source = { book = "fa", page = 65 }
+source = { book = "book/fa", page = 65 }
 notes = [
     "No Alchemy",
     "May build a Sacred Circle: a lodge that can't be moved, for Force x 1,500 nuyen and twice the time, Force meters across",
@@ -104,31 +104,31 @@ notes = [
     "The circle regains 1 Force a day, or all of it in a day for 500 nuyen per point",
 ]
 
-[norse]
+["tradition/norse"]
 name = "Norse"
-source = { book = "fa", page = 68 }
+source = { book = "book/fa", page = 68 }
 
-[black-magic-traditional]
+["tradition/black-magic-traditional"]
 name = "Black Magic (Traditional)"
-source = { book = "fa", page = 61 }
+source = { book = "book/fa", page = 61 }
 notes = [
     "Health spells that help only on oneself, no health rituals and no health preparations",
     "Each summoned spirit gets one of: the power Fear, the skill Flight at its Force, or Natural Weaponry (Strength + 2)",
     "The Dark Ally is a boggle",
 ]
 
-[buddhist-traditionalist]
+["tradition/buddhist-traditionalist"]
 name = "Buddhist (Traditionalist)"
-source = { book = "fa", page = 62 }
+source = { book = "book/fa", page = 62 }
 notes = [
     "No Enchanting skills",
     "No reagents and no fetishes",
     "Each initiation takes an ordeal",
 ]
 
-[christian-theurgy-traditional]
+["tradition/christian-theurgy-traditional"]
 name = "Christian Theurgy (Traditional)"
-source = { book = "fa", page = 64 }
+source = { book = "book/fa", page = 64 }
 notes = [
     "No Enchanting skills and no Binding",
     "Summoning only with leave from above",
@@ -136,9 +136,9 @@ notes = [
     "The metamagic Exorcism is free",
 ]
 
-[christian-theurgy-vigilia]
+["tradition/christian-theurgy-vigilia"]
 name = "Christian Theurgy (Vigilia Evangelica)"
-source = { book = "fa", page = 64 }
+source = { book = "book/fa", page = 64 }
 notes = [
     "The rules of traditional theurgists, but Enchanting is allowed: no Binding, summoning only with leave from above, no magic on Sundays, Exorcism is free",
     "A vow of silence, writing is allowed",
@@ -146,18 +146,18 @@ notes = [
     "Has the negative quality Pacifist (10 Karma) without its Karma",
 ]
 
-[christian-theurgy-westphalian]
+["tradition/christian-theurgy-westphalian"]
 name = "Christian Theurgy (Westphalian Theurgists)"
-source = { book = "fa", page = 64 }
+source = { book = "book/fa", page = 64 }
 notes = [
     "The rules of traditional theurgists: no Binding, summoning only with leave from above, no magic on Sundays, Exorcism is free",
     "Of the Enchanting skills only Disenchanting",
     "Learns only Combat and Health spells",
 ]
 
-[druidic-traditionalist]
+["tradition/druidic-traditionalist"]
 name = "Druidic (Traditionalist)"
-source = { book = "fa", page = 66 }
+source = { book = "book/fa", page = 66 }
 notes = [
     "No Enchanting skills and no Binding",
     "Harvests reagents with Arcana instead of Alchemy",
@@ -166,56 +166,56 @@ notes = [
     "The opposing Force of the ritual is 2 lower when calling the Wild Hunt",
 ]
 
-[druidic-wild]
+["tradition/druidic-wild"]
 name = "Druidic (Wild Druids)"
-source = { book = "fa", page = 67 }
+source = { book = "book/fa", page = 67 }
 notes = [
     "Harvests reagents with Arcana instead of Alchemy",
     "The opposing Force of the ritual is 2 lower when calling the Green Man",
 ]
 
-[druidic-english]
+["tradition/druidic-english"]
 name = "Druidic (English Druids)"
-source = { book = "fa", page = 67 }
+source = { book = "book/fa", page = 67 }
 notes = [
     "The opposing Force of the ritual is 2 lower when calling the Heart of the City",
 ]
 
-[norse-godi]
+["tradition/norse-godi"]
 name = "Norse (Godi/Runemaster)"
-source = { book = "fa", page = 68 }
+source = { book = "book/fa", page = 68 }
 notes = [
     "No Conjuring skills",
     "Attunes items as an adept does",
     "The opposing Force of the ritual is 2 lower when imbuing or attuning items",
 ]
 
-[norse-cunning-woman]
+["tradition/norse-cunning-woman"]
 name = "Norse (Cunning Woman)"
-source = { book = "fa", page = 68 }
+source = { book = "book/fa", page = 68 }
 notes = [
     "Counts as an aspected magician for Sorcery, with a leaning towards Health spells",
 ]
 
-[norse-seidman]
+["tradition/norse-seidman"]
 name = "Norse (Seidman)"
-source = { book = "fa", page = 68 }
+source = { book = "book/fa", page = 68 }
 notes = [
     "No Sorcery skills",
 ]
 
-[norse-berserker]
+["tradition/norse-berserker"]
 name = "Norse (Berserker)"
-source = { book = "fa", page = 68 }
+source = { book = "book/fa", page = 68 }
 notes = [
     "Adepts only",
     "After taking Physical damage, or when someone in their care is badly hurt: Charisma + Willpower test, berserk for 3 Combat Turns, 1 less per hit; adds to the turns from a mentor spirit",
     "The power Berserk gives no bonus meanwhile",
 ]
 
-[islamic-alchemist]
+["tradition/islamic-alchemist"]
 name = "Islamic (Alchemist)"
-source = { book = "fa", page = 70 }
+source = { book = "book/fa", page = 70 }
 notes = [
     "No Spellcasting and no Ritual Spellcasting",
     "No Conjuring skills before initiate grade 5",
@@ -223,9 +223,9 @@ notes = [
     "Enchanting tests: one die without a hit per initiate grade may be rolled again",
 ]
 
-[islamic-quranic]
+["tradition/islamic-quranic"]
 name = "Islamic (Licit Qur'anic Mage)"
-source = { book = "fa", page = 70 }
+source = { book = "book/fa", page = 70 }
 notes = [
     "Casts only with fetishes that bear verses of the Qur'an",
     "Rituals only with religious leave",
@@ -233,9 +233,9 @@ notes = [
     "Centering at initiate grade 1, Structured Spellcasting at grade 2",
 ]
 
-[islamic-djinn]
+["tradition/islamic-djinn"]
 name = "Islamic (Djinn)"
-source = { book = "fa", page = 72 }
+source = { book = "book/fa", page = 72 }
 notes = [
     "The spirits are djinn, in the order of the list: jinn, jann, shaitan, marid and ifrit",
     "All are Restless and may have Innate Spell (Trid Phantasm)",
@@ -244,9 +244,9 @@ notes = [
     "Ifrit and shaitan may lie; Judge Intentions finds out",
 ]
 
-[shamanic-traditionalist]
+["tradition/shamanic-traditionalist"]
 name = "Shamanic (Traditionalist)"
-source = { book = "fa", page = 74 }
+source = { book = "book/fa", page = 74 }
 notes = [
     "Must have a mentor spirit",
     "Summons only spirits native to the place, and binds none",
@@ -254,25 +254,25 @@ notes = [
     "+2 dice to summon one spirit type of choice from initiate grade 5",
 ]
 
-[shamanic-ancestor]
+["tradition/shamanic-ancestor"]
 name = "Shamanic (Ancestor Shamans)"
-source = { book = "fa", page = 74 }
+source = { book = "book/fa", page = 74 }
 notes = [
     "Can't bind spirits of man",
     "From initiate grade 2, channels spirits of man as with the metamagic Channeling",
 ]
 
-[cosmic]
+["tradition/cosmic"]
 name = "Cosmic"
-source = { book = "fa", page = 76 }
+source = { book = "book/fa", page = 76 }
 notes = [
     "Only Sun, Moon or Star as a mentor spirit",
     "At initiate grades 1, 3 and 5: +1 die on Spellcasting for one more of the tradition's preferred spells",
 ]
 
-[draconic]
+["tradition/draconic"]
 name = "Draconic"
-source = { book = "fa", page = 78 }
+source = { book = "book/fa", page = 78 }
 notes = [
     "Drakes only",
     "No mentor spirit",
@@ -282,34 +282,34 @@ notes = [
     "Without a tutor the magic becomes hermetic until a new one is found",
 ]
 
-[elder-god]
+["tradition/elder-god"]
 name = "Elder God"
-source = { book = "fa", page = 79 }
+source = { book = "book/fa", page = 79 }
 notes = [
     "Must take Corruption at initiate grade 1",
     "Taint comes on top of the metamagic at grade 3",
 ]
 
-[green]
+["tradition/green"]
 name = "Green Magic"
-source = { book = "fa", page = 80 }
+source = { book = "book/fa", page = 80 }
 notes = [
     "No beast spirits and no spirits of man",
     "Must take Cleansing at initiate grade 1",
 ]
 
-[missionist]
+["tradition/missionist"]
 name = "Missionist"
-source = { book = "fa", page = 81 }
+source = { book = "book/fa", page = 81 }
 notes = [
     "Binds no spirits",
     "Only Peacemaker or Holy Text as a mentor spirit",
     "Must take Shielding at initiate grade 1 and Noble Sacrifice at grade 3",
 ]
 
-[necro]
+["tradition/necro"]
 name = "Necro Magic"
-source = { book = "fa", page = 83 }
+source = { book = "book/fa", page = 83 }
 notes = [
     "Summons only by the ritual Necro Summoning, so needs Ritual Spellcasting",
     "Starts with one such ritual, each for one spirit type; one more for free at initiate grades 1, 2, 3 and 5",
@@ -317,13 +317,13 @@ notes = [
     "May take their reckless version as a metamagic from grade 6",
 ]
 
-[olympianism]
+["tradition/olympianism"]
 name = "Olympianism"
-source = { book = "fa", page = 85 }
+source = { book = "book/fa", page = 85 }
 
-[pariah]
+["tradition/pariah"]
 name = "Path of Pariah"
-source = { book = "fa", page = 86 }
+source = { book = "book/fa", page = 86 }
 notes = [
     "Uses only Counterspelling, Banishing and Disenchanting of all magical skill groups",
     "No mentor spirit",
@@ -331,9 +331,9 @@ notes = [
     "+2 more dice on Disenchanting at grade 3, on Counterspelling at grade 4, on Banishing at grade 5",
 ]
 
-[planar]
+["tradition/planar"]
 name = "Planar Magic"
-source = { book = "fa", page = 88 }
+source = { book = "book/fa", page = 88 }
 notes = [
     "Has a planar entity as mentor spirit",
     "Must know the ritual Spirit Pact before initiating, and make such a pact to reach grade 3",
@@ -341,76 +341,76 @@ notes = [
     "From grade 4, each initiation may swap the spirit type of a spell category for one met on the metaplanes",
 ]
 
-[red]
+["tradition/red"]
 name = "Red Magic"
-source = { book = "fa", page = 89 }
+source = { book = "book/fa", page = 89 }
 notes = [
     "No plant spirits",
     "May learn the ritual Attune Animal as an adept does from initiate grade 2",
     "The metamagic Totem Form comes with grade 4",
 ]
 
-[romani]
+["tradition/romani"]
 name = "Romani"
-source = { book = "fa", page = 91 }
+source = { book = "book/fa", page = 91 }
 notes = [
     "Never stays in one place for more than a week, and owns no home that can't move",
     "No magic without a bath in the last 24 hours",
     "No health spells, rituals or preparations",
 ]
 
-[tarot]
+["tradition/tarot"]
 name = "Tarot"
-source = { book = "fa", page = 94 }
+source = { book = "book/fa", page = 94 }
 notes = [
     "The first metamagic must be Divination",
     "From initiate grade 2, may take the metamagic Tarot Summoning up to five times: a suit each, the Major Arcana last",
 ]
 
-[aboriginal]
+["tradition/aboriginal"]
 name = "Aboriginal"
-source = { book = "ssp", page = 3 }
+source = { book = "book/ssp", page = 3 }
 
-[egyptian]
+["tradition/egyptian"]
 name = "Egyptian"
-source = { book = "ssp", page = 4 }
+source = { book = "book/ssp", page = 4 }
 
-[norse-ssp]
+["tradition/norse-ssp"]
 name = "Norse (Shadow Spells)"
-source = { book = "ssp", page = 5 }
+source = { book = "book/ssp", page = 5 }
 
-[psionic]
+["tradition/psionic"]
 name = "Psionic"
-source = { book = "ssp", page = 5 }
+source = { book = "book/ssp", page = 5 }
 
-[obeah]
+["tradition/obeah"]
 name = "Obeah"
-source = { book = "ht", page = 130 }
+source = { book = "book/ht", page = 130 }
 
-[santeria]
+["tradition/santeria"]
 name = "Santería"
-source = { book = "ht", page = 130 }
+source = { book = "book/ht", page = 130 }
 
-[armanen]
+["tradition/armanen"]
 name = "Armanen"
-source = { book = "sota-adl", page = 112 }
+source = { book = "book/sota-adl", page = 112 }
 
-[dianism]
+["tradition/dianism"]
 name = "Dianism"
-source = { book = "sota-adl", page = 112 }
+source = { book = "book/sota-adl", page = 112 }
 
-[frisian]
+["tradition/frisian"]
 name = "Frisian"
-source = { book = "sota-adl", page = 114 }
+source = { book = "book/sota-adl", page = 114 }
 
-[roma-street-nomads]
+["tradition/roma-street-nomads"]
 name = "Roma and Street Nomads"
-source = { book = "sota-adl", page = 114 }
+source = { book = "book/sota-adl", page = 114 }
 
-[svetovid]
+["tradition/svetovid"]
 name = "Svetovid"
-source = { book = "sota-adl", page = 115 }
+source = { book = "book/sota-adl", page = 115 }
 
-[troll-shamanism]
+["tradition/troll-shamanism"]
 name = "Troll Shamanism"
-source = { book = "sota-adl", page = 116 }
+source = { book = "book/sota-adl", page = 116 }

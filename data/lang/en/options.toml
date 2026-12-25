@@ -1,19 +1,19 @@
-[uncouth-points]
+["option/uncouth-points"]
 name = "Uncouth: skill points"
-source = { book = "sr5", page = 85 }
+source = { book = "book/sr5", page = 85 }
 choices = { karma-only = "Only Karma costs double" }
 
-[uncouth-specializations]
+["option/uncouth-specializations"]
 name = "Uncouth: specializations"
-source = { book = "sr5", page = 85 }
+source = { book = "book/sr5", page = 85 }
 choices = { not-doubled = "Specializations cost the usual amount" }
 
-[uneducated-points]
+["option/uneducated-points"]
 name = "Uneducated: skill points"
-source = { book = "sr5", page = 87 }
+source = { book = "book/sr5", page = 87 }
 choices = { karma-only = "Only Karma costs double" }
 
-[uneducated-specializations]
+["option/uneducated-specializations"]
 name = "Uneducated: specializations"
-source = { book = "sr5", page = 87 }
+source = { book = "book/sr5", page = 87 }
 choices = { not-doubled = "Specializations cost the usual amount" }

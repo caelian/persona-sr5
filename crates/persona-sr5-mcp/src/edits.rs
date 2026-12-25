@@ -34,7 +34,7 @@ pub enum Edit {
     SetMainHand {
         side: Side,
     },
-    /// Sum to Ten and point-buy need the book `rf`.
+    /// Sum to Ten and point-buy need the book `book/rf`.
     SetMethod {
         method: CreationMethod,
     },
@@ -121,7 +121,7 @@ pub enum Edit {
     SetMentorSide {
         side: Option<MentorSide>,
     },
-    /// `drake` or the latent drake quality; absent for none.
+    /// `quality/drake` or the latent drake quality; absent for none.
     SetDrake {
         id: Option<String>,
     },

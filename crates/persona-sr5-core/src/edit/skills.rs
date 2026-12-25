@@ -94,26 +94,26 @@ mod tests {
         let rate = |c: &mut Character, id: &str, rating| {
             edit_skill(&rules, c, id, None, 0, |p| p.rating = rating)
         };
-        rate(&mut c, "pistols", 6);
-        rate(&mut c, "perception", 6);
-        rate(&mut c, "etiquette", 5);
+        rate(&mut c, "skill/pistols", 6);
+        rate(&mut c, "skill/perception", 6);
+        rate(&mut c, "skill/etiquette", 5);
         let special = |p: &mut SkillPick| p.specializations = vec!["visual".into()];
-        edit_skill(&rules, &mut c, "perception", None, 0, special);
+        edit_skill(&rules, &mut c, "skill/perception", None, 0, special);
         let points =
             |c: &Character, i: usize| (c.skills[i].points, c.skills[i].specialization_points);
         assert_eq!([0, 1, 2].map(|i| points(&c, i)), [(6, 0), (6, 1), (5, 0)]);
         // None left.
-        rate(&mut c, "etiquette", 6);
+        rate(&mut c, "skill/etiquette", 6);
         assert_eq!(points(&c, 2), (5, 0));
         // Unticked, it stays with Karma when another one is chosen.
         let untick = |p: &mut SkillPick| p.specialization_points = 0;
-        edit_skill(&rules, &mut c, "perception", None, 0, untick);
-        edit_skill(&rules, &mut c, "perception", None, 0, special);
+        edit_skill(&rules, &mut c, "skill/perception", None, 0, untick);
+        edit_skill(&rules, &mut c, "skill/perception", None, 0, special);
         assert_eq!(points(&c, 1), (6, 0));
 
         // A member of a rated group takes no points.
-        c.skill_groups.insert("athletics".into(), 2);
-        edit_skill(&rules, &mut c, "running", None, 2, |p| p.rating = 3);
+        c.skill_groups.insert("skill-group/athletics".into(), 2);
+        edit_skill(&rules, &mut c, "skill/running", None, 2, |p| p.rating = 3);
         assert_eq!(points(&c, 3), (0, 0));
     }
 }

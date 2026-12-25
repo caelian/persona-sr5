@@ -1,123 +1,123 @@
-[dual-natured]
+["drake-power/dual-natured"]
 name = "Dual Natured"
-source = { book = "hs", page = 164 }
+source = { book = "book/hs", page = 164 }
 
-[elemental-attack]
+["drake-power/elemental-attack"]
 name = "Elemental Attack"
-source = { book = "hs", page = 164 }
+source = { book = "book/hs", page = 164 }
 
-[hardened-armor]
+["drake-power/hardened-armor"]
 name = "Hardened Armor"
-source = { book = "hs", page = 164 }
+source = { book = "book/hs", page = 164 }
 
-[hardened-mystic-armor]
+["drake-power/hardened-mystic-armor"]
 name = "Hardened Mystic Armor"
-source = { book = "hs", page = 164 }
+source = { book = "book/hs", page = 164 }
 
-[vestigial-wings]
+["drake-power/vestigial-wings"]
 name = "Vestigial Wings"
-source = { book = "hs", page = 164 }
+source = { book = "book/hs", page = 164 }
 
-[underwater-adaptation]
+["drake-power/underwater-adaptation"]
 name = "Underwater Adaptation"
-source = { book = "hs", page = 164 }
+source = { book = "book/hs", page = 164 }
 
-[claws]
+["drake-power/claws"]
 name = "Natural Weapon (Claws)"
-source = { book = "hs", page = 164 }
+source = { book = "book/hs", page = 164 }
 
-[fangs]
+["drake-power/fangs"]
 name = "Natural Weapon (Fangs)"
-source = { book = "hs", page = 164 }
+source = { book = "book/hs", page = 164 }
 
-[tail]
+["drake-power/tail"]
 name = "Natural Weapon (Tail)"
-source = { book = "hs", page = 164 }
+source = { book = "book/hs", page = 164 }
 
-[horns]
+["drake-power/horns"]
 name = "Natural Weapon (Horns)"
-source = { book = "hs", page = 164 }
+source = { book = "book/hs", page = 164 }
 
-[adaptive-coloration]
+["drake-power/adaptive-coloration"]
 name = "Adaptive Coloration"
-source = { book = "hs", page = 164 }
+source = { book = "book/hs", page = 164 }
 
-[animal-control]
+["drake-power/animal-control"]
 name = "Animal Control"
-source = { book = "hs", page = 164 }
+source = { book = "book/hs", page = 164 }
 
-[compulsion]
+["drake-power/compulsion"]
 name = "Compulsion"
-source = { book = "hs", page = 164 }
+source = { book = "book/hs", page = 164 }
 
-[corrosive-spit]
+["drake-power/corrosive-spit"]
 name = "Corrosive Spit"
-source = { book = "hs", page = 164 }
+source = { book = "book/hs", page = 164 }
 
-[dracoform-mastery]
+["drake-power/dracoform-mastery"]
 name = "Dracoform Mastery"
-source = { book = "hs", page = 164 }
+source = { book = "book/hs", page = 164 }
 
-[dragonspeech]
+["drake-power/dragonspeech"]
 name = "Dragonspeech"
-source = { book = "hs", page = 164 }
+source = { book = "book/hs", page = 164 }
 
-[wide-band-hearing]
+["drake-power/wide-band-hearing"]
 name = "Enhanced Sense (Wide Band Hearing)"
-source = { book = "hs", page = 164 }
+source = { book = "book/hs", page = 164 }
 
-[low-light-vision]
+["drake-power/low-light-vision"]
 name = "Enhanced Sense (Low Light Vision)"
-source = { book = "hs", page = 164 }
+source = { book = "book/hs", page = 164 }
 
-[smell]
+["drake-power/smell"]
 name = "Enhanced Sense (Smell)"
-source = { book = "hs", page = 164 }
+source = { book = "book/hs", page = 164 }
 
-[thermographic-vision]
+["drake-power/thermographic-vision"]
 name = "Enhanced Sense (Thermographic Vision)"
-source = { book = "hs", page = 164 }
+source = { book = "book/hs", page = 164 }
 
-[fear]
+["drake-power/fear"]
 name = "Fear"
-source = { book = "hs", page = 164 }
+source = { book = "book/hs", page = 164 }
 
-[flight]
+["drake-power/flight"]
 name = "Flight"
-source = { book = "hs", page = 164 }
+source = { book = "book/hs", page = 164 }
 
-[heavy-scales]
+["drake-power/heavy-scales"]
 name = "Heavy Scales"
-source = { book = "hs", page = 165 }
+source = { book = "book/hs", page = 165 }
 
-[improved-natural-armor]
+["drake-power/improved-natural-armor"]
 name = "Improved Natural Armor"
-source = { book = "hs", page = 165 }
+source = { book = "book/hs", page = 165 }
 
-[influence]
+["drake-power/influence"]
 name = "Influence"
-source = { book = "hs", page = 165 }
+source = { book = "book/hs", page = 165 }
 
-[magical-flight]
+["drake-power/magical-flight"]
 name = "Magical Flight"
-source = { book = "hs", page = 165 }
+source = { book = "book/hs", page = 165 }
 
-[noxious-breath]
+["drake-power/noxious-breath"]
 name = "Noxious Breath"
-source = { book = "hs", page = 165 }
+source = { book = "book/hs", page = 165 }
 
-[resistance-to-toxins-and-pathogens]
+["drake-power/resistance-to-toxins-and-pathogens"]
 name = "Resistance to Toxins and Pathogens"
-source = { book = "hs", page = 165 }
+source = { book = "book/hs", page = 165 }
 
-[tail-stinger]
+["drake-power/tail-stinger"]
 name = "Tail Stinger"
-source = { book = "hs", page = 165 }
+source = { book = "book/hs", page = 165 }
 
-[transcend-form]
+["drake-power/transcend-form"]
 name = "Transcend Form"
-source = { book = "hs", page = 165 }
+source = { book = "book/hs", page = 165 }
 
-[venom]
+["drake-power/venom"]
 name = "Venom"
-source = { book = "hs", page = 165 }
+source = { book = "book/hs", page = 165 }

@@ -1,1111 +1,1111 @@
-[acid-stream]
+["spell/acid-stream"]
 name = "Säurestrahl"
-source = { book = "sr5-de", page = 287 }
+source = { book = "book/sr5-de", page = 287 }
 
-[toxic-wave]
+["spell/toxic-wave"]
 name = "Säurewelle"
-source = { book = "sr5-de", page = 287 }
+source = { book = "book/sr5-de", page = 287 }
 
-[punch]
+["spell/punch"]
 name = "Schlag"
-source = { book = "sr5-de", page = 287 }
+source = { book = "book/sr5-de", page = 287 }
 
-[clout]
+["spell/clout"]
 name = "Stoß"
-source = { book = "sr5-de", page = 287 }
+source = { book = "book/sr5-de", page = 287 }
 
-[blast]
+["spell/blast"]
 name = "Druckwelle"
-source = { book = "sr5-de", page = 287 }
+source = { book = "book/sr5-de", page = 287 }
 
-[death-touch]
+["spell/death-touch"]
 name = "Todeshand"
-source = { book = "sr5-de", page = 287 }
+source = { book = "book/sr5-de", page = 287 }
 
-[manabolt]
+["spell/manabolt"]
 name = "Manablitz"
-source = { book = "sr5-de", page = 287 }
+source = { book = "book/sr5-de", page = 287 }
 
-[manaball]
+["spell/manaball"]
 name = "Manaball"
-source = { book = "sr5-de", page = 287 }
+source = { book = "book/sr5-de", page = 287 }
 
-[flamethrower]
+["spell/flamethrower"]
 name = "Flammenwerfer"
-source = { book = "sr5-de", page = 287 }
+source = { book = "book/sr5-de", page = 287 }
 
-[fireball]
+["spell/fireball"]
 name = "Feuerball"
-source = { book = "sr5-de", page = 287 }
+source = { book = "book/sr5-de", page = 287 }
 
-[lightning-bolt]
+["spell/lightning-bolt"]
 name = "Blitzstrahl"
-source = { book = "sr5-de", page = 286 }
+source = { book = "book/sr5-de", page = 286 }
 
-[ball-lightning]
+["spell/ball-lightning"]
 name = "Kugelblitz"
-source = { book = "sr5-de", page = 286 }
+source = { book = "book/sr5-de", page = 286 }
 
-[shatter]
+["spell/shatter"]
 name = "Energieschlag"
-source = { book = "sr5-de", page = 287 }
+source = { book = "book/sr5-de", page = 287 }
 
-[powerbolt]
+["spell/powerbolt"]
 name = "Energieblitz"
-source = { book = "sr5-de", page = 287 }
+source = { book = "book/sr5-de", page = 287 }
 
-[powerball]
+["spell/powerball"]
 name = "Energieball"
-source = { book = "sr5-de", page = 287 }
+source = { book = "book/sr5-de", page = 287 }
 
-[knockout]
+["spell/knockout"]
 name = "Schockhand"
-source = { book = "sr5-de", page = 286 }
+source = { book = "book/sr5-de", page = 286 }
 
-[stunbolt]
+["spell/stunbolt"]
 name = "Betäubungsblitz"
-source = { book = "sr5-de", page = 286 }
+source = { book = "book/sr5-de", page = 286 }
 
-[stunball]
+["spell/stunball"]
 name = "Betäubungsball"
-source = { book = "sr5-de", page = 286 }
+source = { book = "book/sr5-de", page = 286 }
 
-[analyze-device]
+["spell/analyze-device"]
 name = "Gerät analysieren"
-source = { book = "sr5-de", page = 292 }
+source = { book = "book/sr5-de", page = 292 }
 
-[analyze-magic]
+["spell/analyze-magic"]
 name = "Magie analysieren"
-source = { book = "sr5-de", page = 293 }
+source = { book = "book/sr5-de", page = 293 }
 
-[analyze-truth]
+["spell/analyze-truth"]
 name = "Wahrheit prüfen"
-source = { book = "sr5-de", page = 294 }
+source = { book = "book/sr5-de", page = 294 }
 
-[clairaudience]
+["spell/clairaudience"]
 name = "Hellhören"
-source = { book = "sr5-de", page = 292 }
+source = { book = "book/sr5-de", page = 292 }
 
-[clairvoyance]
+["spell/clairvoyance"]
 name = "Hellsicht"
-source = { book = "sr5-de", page = 292 }
+source = { book = "book/sr5-de", page = 292 }
 
-[combat-sense]
+["spell/combat-sense"]
 name = "Kampfsinn"
-source = { book = "sr5-de", page = 293 }
+source = { book = "book/sr5-de", page = 293 }
 
-[detect-enemies]
+["spell/detect-enemies"]
 name = "Feinde entdecken"
-source = { book = "sr5-de", page = 291 }
+source = { book = "book/sr5-de", page = 291 }
 
-[detect-enemies-extended]
+["spell/detect-enemies-extended"]
 name = "Erweitertes Feinde entdecken"
-source = { book = "sr5-de", page = 291 }
+source = { book = "book/sr5-de", page = 291 }
 
-[detect-individual]
+["spell/detect-individual"]
 name = "Individuum entdecken"
-source = { book = "sr5-de", page = 292 }
+source = { book = "book/sr5-de", page = 292 }
 
-[detect-life]
+["spell/detect-life"]
 name = "Leben entdecken"
-source = { book = "sr5-de", page = 293 }
+source = { book = "book/sr5-de", page = 293 }
 
-[detect-life-extended]
+["spell/detect-life-extended"]
 name = "Erweitertes Leben entdecken"
-source = { book = "sr5-de", page = 293 }
+source = { book = "book/sr5-de", page = 293 }
 
-[detect-life-form]
+["spell/detect-life-form"]
 name = "[Lebensform] entdecken"
-source = { book = "sr5-de", page = 293 }
+source = { book = "book/sr5-de", page = 293 }
 
-[detect-life-form-extended]
+["spell/detect-life-form-extended"]
 name = "Erweitertes [Lebensform] entdecken"
-source = { book = "sr5-de", page = 293 }
+source = { book = "book/sr5-de", page = 293 }
 
-[detect-magic]
+["spell/detect-magic"]
 name = "Magie entdecken"
-source = { book = "sr5-de", page = 293 }
+source = { book = "book/sr5-de", page = 293 }
 
-[detect-magic-extended]
+["spell/detect-magic-extended"]
 name = "Erweitertes Magie entdecken"
-source = { book = "sr5-de", page = 293 }
+source = { book = "book/sr5-de", page = 293 }
 
-[detect-object]
+["spell/detect-object"]
 name = "[Objekt] entdecken"
-source = { book = "sr5-de", page = 293 }
+source = { book = "book/sr5-de", page = 293 }
 
-[mindlink]
+["spell/mindlink"]
 name = "Telepathie"
-source = { book = "sr5-de", page = 293 }
+source = { book = "book/sr5-de", page = 293 }
 
-[mind-probe]
+["spell/mind-probe"]
 name = "Geistessonde"
-source = { book = "sr5-de", page = 292 }
+source = { book = "book/sr5-de", page = 292 }
 
-[antidote]
+["spell/antidote"]
 name = "Gegenmittel"
-source = { book = "sr5-de", page = 282 }
+source = { book = "book/sr5-de", page = 282 }
 
-[cure-disease]
+["spell/cure-disease"]
 name = "Krankheit heilen"
-source = { book = "sr5-de", page = 282 }
+source = { book = "book/sr5-de", page = 282 }
 
-[decrease-attribute]
+["spell/decrease-attribute"]
 name = "[Attribut] senken"
-source = { book = "sr5-de", page = 281 }
+source = { book = "book/sr5-de", page = 281 }
 
-[detox]
+["spell/detox"]
 name = "Entgiftung"
-source = { book = "sr5-de", page = 281 }
+source = { book = "book/sr5-de", page = 281 }
 
-[heal]
+["spell/heal"]
 name = "Heilen"
-source = { book = "sr5-de", page = 282 }
+source = { book = "book/sr5-de", page = 282 }
 
-[increase-attribute]
+["spell/increase-attribute"]
 name = "[Attribut] steigern"
-source = { book = "sr5-de", page = 281 }
+source = { book = "book/sr5-de", page = 281 }
 
-[increase-reflexes]
+["spell/increase-reflexes"]
 name = "Reflexe steigern"
-source = { book = "sr5-de", page = 282 }
+source = { book = "book/sr5-de", page = 282 }
 
-[oxygenate]
+["spell/oxygenate"]
 name = "Sauerstoffmaske"
-source = { book = "sr5-de", page = 282 }
+source = { book = "book/sr5-de", page = 282 }
 
-[prophylaxis]
+["spell/prophylaxis"]
 name = "Prophylaxe"
-source = { book = "sr5-de", page = 282 }
+source = { book = "book/sr5-de", page = 282 }
 
-[resist-pain]
+["spell/resist-pain"]
 name = "Schmerzresistenz"
-source = { book = "sr5-de", page = 282 }
+source = { book = "book/sr5-de", page = 282 }
 
-[stabilize]
+["spell/stabilize"]
 name = "Stabilisieren"
-source = { book = "sr5-de", page = 282 }
+source = { book = "book/sr5-de", page = 282 }
 
-[agony]
+["spell/agony"]
 name = "Schmerz"
-source = { book = "sr5-de", page = 283 }
+source = { book = "book/sr5-de", page = 283 }
 
-[mass-agony]
+["spell/mass-agony"]
 name = "Massenschmerz"
-source = { book = "sr5-de", page = 283 }
+source = { book = "book/sr5-de", page = 283 }
 
-[bugs]
+["spell/bugs"]
 name = "Viecher"
-source = { book = "sr5-de", page = 285 }
+source = { book = "book/sr5-de", page = 285 }
 
-[swarm]
+["spell/swarm"]
 name = "Schwarm"
-source = { book = "sr5-de", page = 285 }
+source = { book = "book/sr5-de", page = 285 }
 
-[confusion]
+["spell/confusion"]
 name = "Verwirrung"
-source = { book = "sr5-de", page = 285 }
+source = { book = "book/sr5-de", page = 285 }
 
-[mass-confusion]
+["spell/mass-confusion"]
 name = "Massenverwirrung"
-source = { book = "sr5-de", page = 285 }
+source = { book = "book/sr5-de", page = 285 }
 
-[chaos]
+["spell/chaos"]
 name = "Chaos"
-source = { book = "sr5-de", page = 285 }
+source = { book = "book/sr5-de", page = 285 }
 
-[chaotic-world]
+["spell/chaotic-world"]
 name = "Chaotische Welt"
-source = { book = "sr5-de", page = 285 }
+source = { book = "book/sr5-de", page = 285 }
 
-[entertainment]
+["spell/entertainment"]
 name = "Unterhaltung"
-source = { book = "sr5-de", page = 285 }
+source = { book = "book/sr5-de", page = 285 }
 
-[trid-entertainment]
+["spell/trid-entertainment"]
 name = "Trideo-Unterhaltung"
-source = { book = "sr5-de", page = 285 }
+source = { book = "book/sr5-de", page = 285 }
 
-[invisibility]
+["spell/invisibility"]
 name = "Unsichtbarkeit"
-source = { book = "sr5-de", page = 284 }
+source = { book = "book/sr5-de", page = 284 }
 
-[improved-invisibility]
+["spell/improved-invisibility"]
 name = "Verbesserte Unsichtbarkeit"
-source = { book = "sr5-de", page = 285 }
+source = { book = "book/sr5-de", page = 285 }
 
-[mask]
+["spell/mask"]
 name = "Maske"
-source = { book = "sr5-de", page = 283 }
+source = { book = "book/sr5-de", page = 283 }
 
-[physical-mask]
+["spell/physical-mask"]
 name = "Physische Maske"
-source = { book = "sr5-de", page = 283 }
+source = { book = "book/sr5-de", page = 283 }
 
-[phantasm]
+["spell/phantasm"]
 name = "Trugbild"
-source = { book = "sr5-de", page = 284 }
+source = { book = "book/sr5-de", page = 284 }
 
-[trid-phantasm]
+["spell/trid-phantasm"]
 name = "Trideo-Trugbild"
-source = { book = "sr5-de", page = 284 }
+source = { book = "book/sr5-de", page = 284 }
 
-[hush]
+["spell/hush"]
 name = "Schweigen"
-source = { book = "sr5-de", page = 284 }
+source = { book = "book/sr5-de", page = 284 }
 
-[silence]
+["spell/silence"]
 name = "Stille"
-source = { book = "sr5-de", page = 284 }
+source = { book = "book/sr5-de", page = 284 }
 
-[stealth]
+["spell/stealth"]
 name = "Leiser Schritt"
-source = { book = "sr5-de", page = 283 }
+source = { book = "book/sr5-de", page = 283 }
 
-[animate]
+["spell/animate"]
 name = "Belebung"
-source = { book = "sr5-de", page = 288 }
+source = { book = "book/sr5-de", page = 288 }
 
-[mass-animate]
+["spell/mass-animate"]
 name = "Massenbelebung"
-source = { book = "sr5-de", page = 288 }
+source = { book = "book/sr5-de", page = 288 }
 
-[armor]
+["spell/armor"]
 name = "Panzerung"
-source = { book = "sr5-de", page = 290 }
+source = { book = "book/sr5-de", page = 290 }
 
-[control-actions]
+["spell/control-actions"]
 name = "Handlungen beherrschen"
-source = { book = "sr5-de", page = 289 }
+source = { book = "book/sr5-de", page = 289 }
 
-[mob-control]
+["spell/mob-control"]
 name = "Mob-Kontrolle"
-source = { book = "sr5-de", page = 289 }
+source = { book = "book/sr5-de", page = 289 }
 
-[control-thoughts]
+["spell/control-thoughts"]
 name = "Gedanken beherrschen"
-source = { book = "sr5-de", page = 289 }
+source = { book = "book/sr5-de", page = 289 }
 
-[mob-mind]
+["spell/mob-mind"]
 name = "Mob-Bewusstsein"
-source = { book = "sr5-de", page = 289 }
+source = { book = "book/sr5-de", page = 289 }
 
-[fling]
+["spell/fling"]
 name = "Schleuder"
-source = { book = "sr5-de", page = 290 }
+source = { book = "book/sr5-de", page = 290 }
 
-[ice-sheet]
+["spell/ice-sheet"]
 name = "Eisdecke"
-source = { book = "sr5-de", page = 288 }
+source = { book = "book/sr5-de", page = 288 }
 
-[ignite]
+["spell/ignite"]
 name = "Entzünden"
-source = { book = "sr5-de", page = 289 }
+source = { book = "book/sr5-de", page = 289 }
 
-[influence]
+["spell/influence"]
 name = "Beeinflussen"
-source = { book = "sr5-de", page = 288 }
+source = { book = "book/sr5-de", page = 288 }
 
-[levitate]
+["spell/levitate"]
 name = "Levitieren"
-source = { book = "sr5-de", page = 289 }
+source = { book = "book/sr5-de", page = 289 }
 
-[light]
+["spell/light"]
 name = "Licht"
-source = { book = "sr5-de", page = 289 }
+source = { book = "book/sr5-de", page = 289 }
 
-[magic-fingers]
+["spell/magic-fingers"]
 name = "Zauberfinger"
-source = { book = "sr5-de", page = 290 }
+source = { book = "book/sr5-de", page = 290 }
 
-[mana-barrier]
+["spell/mana-barrier"]
 name = "Manabarriere"
-source = { book = "sr5-de", page = 289 }
+source = { book = "book/sr5-de", page = 289 }
 
-[physical-barrier]
+["spell/physical-barrier"]
 name = "Physische Barriere"
-source = { book = "sr5-de", page = 290 }
+source = { book = "book/sr5-de", page = 290 }
 
-[poltergeist]
+["spell/poltergeist"]
 name = "Poltergeist"
-source = { book = "sr5-de", page = 290 }
+source = { book = "book/sr5-de", page = 290 }
 
-[shadow]
+["spell/shadow"]
 name = "Schatten"
-source = { book = "sr5-de", page = 290 }
+source = { book = "book/sr5-de", page = 290 }
 
-[corrode-object]
+["spell/corrode-object"]
 name = "[Objekt] verätzen"
-source = { book = "sg-de", page = 120 }
+source = { book = "book/sg-de", page = 120 }
 
-[melt-object]
+["spell/melt-object"]
 name = "[Objekt] zersetzen"
-source = { book = "sg-de", page = 120 }
+source = { book = "book/sg-de", page = 120 }
 
-[sludge-object]
+["spell/sludge-object"]
 name = "[Objekt] auflösen"
-source = { book = "sg-de", page = 120 }
+source = { book = "book/sg-de", page = 120 }
 
-[disrupt-focus]
+["spell/disrupt-focus"]
 name = "[Fokus] verdrängen"
-source = { book = "sg-de", page = 119 }
+source = { book = "book/sg-de", page = 119 }
 
-[destroy-free-spirit]
+["spell/destroy-free-spirit"]
 name = "[Freien Geist] vernichten"
-source = { book = "sg-de", page = 119 }
+source = { book = "book/sg-de", page = 119 }
 
-[destroy-vehicle]
+["spell/destroy-vehicle"]
 name = "[Fahrzeug] zerstören"
-source = { book = "sg-de", page = 119 }
+source = { book = "book/sg-de", page = 119 }
 
-[firewater]
+["spell/firewater"]
 name = "Griechisches Feuer"
-source = { book = "sg-de", page = 120 }
+source = { book = "book/sg-de", page = 120 }
 
-[napalm]
+["spell/napalm"]
 name = "Napalm"
-source = { book = "sg-de", page = 120 }
+source = { book = "book/sg-de", page = 120 }
 
-[insecticide-insect-spirit]
+["spell/insecticide-insect-spirit"]
 name = "[Insektengeist]-Insektizid"
-source = { book = "sg-de", page = 120 }
+source = { book = "book/sg-de", page = 120 }
 
-[ice-spear]
+["spell/ice-spear"]
 name = "Eisspeer"
-source = { book = "sg-de", page = 118 }
+source = { book = "book/sg-de", page = 118 }
 
-[ice-storm]
+["spell/ice-storm"]
 name = "Eissturm"
-source = { book = "sg-de", page = 118 }
+source = { book = "book/sg-de", page = 118 }
 
-[one-less-metatype-species]
+["spell/one-less-metatype-species"]
 name = "Ein [Metatyp/Spezies] weniger"
-source = { book = "sg-de", page = 118 }
+source = { book = "book/sg-de", page = 118 }
 
-[slay-metatype-species]
+["spell/slay-metatype-species"]
 name = "[Metatyp/Spezies] erschlagen"
-source = { book = "sg-de", page = 118 }
+source = { book = "book/sg-de", page = 118 }
 
-[slaughter-metatype-species]
+["spell/slaughter-metatype-species"]
 name = "[Metatyp/Spezies] niedermetzeln"
-source = { book = "sg-de", page = 118 }
+source = { book = "book/sg-de", page = 118 }
 
-[ram-object]
+["spell/ram-object"]
 name = "[Objekt] rammen"
-source = { book = "sg-de", page = 120 }
+source = { book = "book/sg-de", page = 120 }
 
-[wreck-object]
+["spell/wreck-object"]
 name = "[Objekt] zertrümmern"
-source = { book = "sg-de", page = 120 }
+source = { book = "book/sg-de", page = 120 }
 
-[demolish-object]
+["spell/demolish-object"]
 name = "[Objekt] vernichten"
-source = { book = "sg-de", page = 120 }
+source = { book = "book/sg-de", page = 120 }
 
-[radiation-beam]
+["spell/radiation-beam"]
 name = "Radioaktiver Strahl"
-source = { book = "sg-de", page = 120 }
+source = { book = "book/sg-de", page = 120 }
 
-[radiation-burst]
+["spell/radiation-burst"]
 name = "Strahlenexplosion"
-source = { book = "sg-de", page = 120 }
+source = { book = "book/sg-de", page = 120 }
 
-[pollutant-stream]
+["spell/pollutant-stream"]
 name = "Schadstoffstrom"
-source = { book = "sg-de", page = 122 }
+source = { book = "book/sg-de", page = 122 }
 
-[pollutant-wave]
+["spell/pollutant-wave"]
 name = "Schadstoffwelle"
-source = { book = "sg-de", page = 122 }
+source = { book = "book/sg-de", page = 122 }
 
-[shattershield]
+["spell/shattershield"]
 name = "Schildbrecher"
-source = { book = "sg-de", page = 122 }
+source = { book = "book/sg-de", page = 122 }
 
-[astral-message]
+["spell/astral-message"]
 name = "Astrale Botschaft"
-source = { book = "sg-de", page = 134 }
+source = { book = "book/sg-de", page = 134 }
 
-[astral-clairvoyance]
+["spell/astral-clairvoyance"]
 name = "Astrale Hellsicht"
-source = { book = "sg-de", page = 134 }
+source = { book = "book/sg-de", page = 134 }
 
-[borrow-sense]
+["spell/borrow-sense"]
 name = "Sinn borgen"
-source = { book = "sg-de", page = 137 }
+source = { book = "book/sg-de", page = 137 }
 
-[animal-sense]
+["spell/animal-sense"]
 name = "Tiersinn borgen"
-source = { book = "sg-de", page = 138 }
+source = { book = "book/sg-de", page = 138 }
 
-[eyes-of-the-pack]
+["spell/eyes-of-the-pack"]
 name = "Augen des Rudels"
-source = { book = "sg-de", page = 138 }
+source = { book = "book/sg-de", page = 138 }
 
-[catalog]
+["spell/catalog"]
 name = "Katalog"
-source = { book = "sg-de", page = 136 }
+source = { book = "book/sg-de", page = 136 }
 
-[diagnose]
+["spell/diagnose"]
 name = "Diagnose"
-source = { book = "sg-de", page = 134 }
+source = { book = "book/sg-de", page = 134 }
 
-[dragon-astral-signature]
+["spell/dragon-astral-signature"]
 name = "Astrale Drachensuche"
-source = { book = "sg-de", page = 134 }
+source = { book = "book/sg-de", page = 134 }
 
-[enhance-aim]
+["spell/enhance-aim"]
 name = "Zielfähigkeit steigern"
-source = { book = "sg-de", page = 139 }
+source = { book = "book/sg-de", page = 139 }
 
-[hawkeye]
+["spell/hawkeye"]
 name = "Adlerauge"
-source = { book = "sg-de", page = 134 }
+source = { book = "book/sg-de", page = 134 }
 
-[mana-window]
+["spell/mana-window"]
 name = "Manafenster"
-source = { book = "sg-de", page = 137 }
+source = { book = "book/sg-de", page = 137 }
 
-[astral-window]
+["spell/astral-window"]
 name = "Astrales Fenster"
-source = { book = "sg-de", page = 137 }
+source = { book = "book/sg-de", page = 137 }
 
-[mindnet]
+["spell/mindnet"]
 name = "Telepathisches Netz"
-source = { book = "sg-de", page = 138 }
+source = { book = "book/sg-de", page = 138 }
 
-[mindnet-extended]
+["spell/mindnet-extended"]
 name = "Erweitertes telepathisches Netz"
-source = { book = "sg-de", page = 138 }
+source = { book = "book/sg-de", page = 138 }
 
-[night-vision]
+["spell/night-vision"]
 name = "Nachtsicht"
-source = { book = "sg-de", page = 137 }
+source = { book = "book/sg-de", page = 137 }
 
-[sense-cryptesthesia]
+["spell/sense-cryptesthesia"]
 name = "Übernatürlicher [Sinn]"
-source = { book = "sg-de", page = 138 }
+source = { book = "book/sg-de", page = 138 }
 
-[spatial-sense]
+["spell/spatial-sense"]
 name = "Umgebungssinn"
-source = { book = "sg-de", page = 138 }
+source = { book = "book/sg-de", page = 138 }
 
-[spatial-sense-extended]
+["spell/spatial-sense-extended"]
 name = "Erweiterter Umgebungssinn"
-source = { book = "sg-de", page = 138 }
+source = { book = "book/sg-de", page = 138 }
 
-[thought-recognition]
+["spell/thought-recognition"]
 name = "Gedankenmuster"
-source = { book = "sg-de", page = 135 }
+source = { book = "book/sg-de", page = 135 }
 
-[area-thought-recognition]
+["spell/area-thought-recognition"]
 name = "Gedankenscan"
-source = { book = "sg-de", page = 135 }
+source = { book = "book/sg-de", page = 135 }
 
-[translate]
+["spell/translate"]
 name = "Dolmetschen"
-source = { book = "sg-de", page = 134 }
+source = { book = "book/sg-de", page = 134 }
 
-[ambidexterity]
+["spell/ambidexterity"]
 name = "Beidhändigkeit"
-source = { book = "sg-de", page = 110 }
+source = { book = "book/sg-de", page = 110 }
 
-[alleviate-addiction]
+["spell/alleviate-addiction"]
 name = "Abhängigkeit lindern"
-source = { book = "sg-de", page = 108 }
+source = { book = "book/sg-de", page = 108 }
 
-[alleviate-allergy]
+["spell/alleviate-allergy"]
 name = "Allergie lindern"
-source = { book = "sg-de", page = 108 }
+source = { book = "book/sg-de", page = 108 }
 
-[awaken]
+["spell/awaken"]
 name = "Aufwecken"
-source = { book = "sg-de", page = 109 }
+source = { book = "book/sg-de", page = 109 }
 
-[crank]
+["spell/crank"]
 name = "Aufputschen"
-source = { book = "sg-de", page = 109 }
+source = { book = "book/sg-de", page = 109 }
 
-[decrease-reflexes]
+["spell/decrease-reflexes"]
 name = "Reflexe senken"
-source = { book = "sg-de", page = 111 }
+source = { book = "book/sg-de", page = 111 }
 
-[enabler]
+["spell/enabler"]
 name = "Giftverstärkung"
-source = { book = "sg-de", page = 110 }
+source = { book = "book/sg-de", page = 110 }
 
-[fast]
+["spell/fast"]
 name = "Fasten"
-source = { book = "sg-de", page = 110 }
+source = { book = "book/sg-de", page = 110 }
 
-[forced-defense]
+["spell/forced-defense"]
 name = "Erzwungene Verteidigung"
-source = { book = "sg-de", page = 110 }
+source = { book = "book/sg-de", page = 110 }
 
-[increase-inherent-limits]
+["spell/increase-inherent-limits"]
 name = "Limit erhöhen"
-source = { book = "sg-de", page = 111 }
+source = { book = "book/sg-de", page = 111 }
 
-[decrease-inherent-limits]
+["spell/decrease-inherent-limits"]
 name = "Limit senken"
-source = { book = "sg-de", page = 111 }
+source = { book = "book/sg-de", page = 111 }
 
-[camouflage-check]
+["spell/camouflage-check"]
 name = "Tarnung"
-source = { book = "sg-de", page = 116 }
+source = { book = "book/sg-de", page = 116 }
 
-[physical-camouflage]
+["spell/physical-camouflage"]
 name = "Physische Tarnung"
-source = { book = "sg-de", page = 116 }
+source = { book = "book/sg-de", page = 116 }
 
-[decoy]
+["spell/decoy"]
 name = "Lockvogel"
-source = { book = "sg-de", page = 115 }
+source = { book = "book/sg-de", page = 115 }
 
-[chaff]
+["spell/chaff"]
 name = "Düppel"
-source = { book = "sg-de", page = 115 }
+source = { book = "book/sg-de", page = 115 }
 
-[double-image]
+["spell/double-image"]
 name = "Double"
-source = { book = "sg-de", page = 113 }
+source = { book = "book/sg-de", page = 113 }
 
-[dream]
+["spell/dream"]
 name = "Traum"
-source = { book = "sg-de", page = 116 }
+source = { book = "book/sg-de", page = 116 }
 
-[euphoria]
+["spell/euphoria"]
 name = "Euphorie"
-source = { book = "sg-de", page = 113 }
+source = { book = "book/sg-de", page = 113 }
 
-[opium-den]
+["spell/opium-den"]
 name = "Opiumhöhle"
-source = { book = "sg-de", page = 113 }
+source = { book = "book/sg-de", page = 113 }
 
-[foreboding]
+["spell/foreboding"]
 name = "Böse Ahnung"
-source = { book = "sg-de", page = 112 }
+source = { book = "book/sg-de", page = 112 }
 
-[hot-potato]
+["spell/hot-potato"]
 name = "Heißes Eisen"
-source = { book = "sg-de", page = 115 }
+source = { book = "book/sg-de", page = 115 }
 
-[sense-removal]
+["spell/sense-removal"]
 name = "Gestohlener [Sinn]"
-source = { book = "sg-de", page = 114 }
+source = { book = "book/sg-de", page = 114 }
 
-[mass-sense-removal]
+["spell/mass-sense-removal"]
 name = "Rundum gestohlener [Sinn]"
-source = { book = "sg-de", page = 114 }
+source = { book = "book/sg-de", page = 114 }
 
-[stink]
+["spell/stink"]
 name = "Gestank"
-source = { book = "sg-de", page = 114 }
+source = { book = "book/sg-de", page = 114 }
 
-[stench]
+["spell/stench"]
 name = "Stinkbombe"
-source = { book = "sg-de", page = 114 }
+source = { book = "book/sg-de", page = 114 }
 
-[sound-barrier]
+["spell/sound-barrier"]
 name = "Schallbarriere"
-source = { book = "sg-de", page = 115 }
+source = { book = "book/sg-de", page = 115 }
 
-[switch-vehicle-signature]
+["spell/switch-vehicle-signature"]
 name = "Fahrzeugsignatur austauschen"
-source = { book = "sg-de", page = 114 }
+source = { book = "book/sg-de", page = 114 }
 
-[vehicle-mask]
+["spell/vehicle-mask"]
 name = "Fahrzeugmaske"
-source = { book = "sg-de", page = 114 }
+source = { book = "book/sg-de", page = 114 }
 
-[bind]
+["spell/bind"]
 name = "Klammer"
-source = { book = "sg-de", page = 127 }
+source = { book = "book/sg-de", page = 127 }
 
-[net]
+["spell/net"]
 name = "Netz"
-source = { book = "sg-de", page = 127 }
+source = { book = "book/sg-de", page = 127 }
 
-[mana-bind]
+["spell/mana-bind"]
 name = "Manaklammer"
-source = { book = "sg-de", page = 127 }
+source = { book = "book/sg-de", page = 127 }
 
-[mana-net]
+["spell/mana-net"]
 name = "Mananetz"
-source = { book = "sg-de", page = 127 }
+source = { book = "book/sg-de", page = 127 }
 
-[bug-zapper]
+["spell/bug-zapper"]
 name = "Insektenvernichter"
-source = { book = "sg-de", page = 126 }
+source = { book = "book/sg-de", page = 126 }
 
-[calm-animal]
+["spell/calm-animal"]
 name = "Tier beruhigen"
-source = { book = "sg-de", page = 132 }
+source = { book = "book/sg-de", page = 132 }
 
-[calm-pack]
+["spell/calm-pack"]
 name = "Meute beruhigen"
-source = { book = "sg-de", page = 132 }
+source = { book = "book/sg-de", page = 132 }
 
-[catfall]
+["spell/catfall"]
 name = "Sanfter Fall"
-source = { book = "sg-de", page = 131 }
+source = { book = "book/sg-de", page = 131 }
 
-[clean-element]
+["spell/clean-element"]
 name = "[Element] reinigen"
-source = { book = "sg-de", page = 124 }
+source = { book = "book/sg-de", page = 124 }
 
-[compel-truth]
+["spell/compel-truth"]
 name = "Wahrheit erzwingen"
-source = { book = "sg-de", page = 133 }
+source = { book = "book/sg-de", page = 133 }
 
-[control-animal]
+["spell/control-animal"]
 name = "Tier beherrschen"
-source = { book = "sg-de", page = 132 }
+source = { book = "book/sg-de", page = 132 }
 
-[control-pack]
+["spell/control-pack"]
 name = "Meute beherrschen"
-source = { book = "sg-de", page = 132 }
+source = { book = "book/sg-de", page = 132 }
 
-[deflection]
+["spell/deflection"]
 name = "Projektilabwehr"
-source = { book = "sg-de", page = 130 }
+source = { book = "book/sg-de", page = 130 }
 
-[element-aura]
+["spell/element-aura"]
 name = "[Element]-Aura"
-source = { book = "sg-de", page = 124 }
+source = { book = "book/sg-de", page = 124 }
 
-[element-wall]
+["spell/element-wall"]
 name = "[Element]-Wand"
-source = { book = "sg-de", page = 124 }
+source = { book = "book/sg-de", page = 124 }
 
-[fashion]
+["spell/fashion"]
 name = "Mode"
-source = { book = "sg-de", page = 129 }
+source = { book = "book/sg-de", page = 129 }
 
-[fix]
+["spell/fix"]
 name = "Reparieren"
-source = { book = "sg-de", page = 131 }
+source = { book = "book/sg-de", page = 131 }
 
-[gecko-crawl]
+["spell/gecko-crawl"]
 name = "Geckogang"
-source = { book = "sg-de", page = 125 }
+source = { book = "book/sg-de", page = 125 }
 
-[glue]
+["spell/glue"]
 name = "Klebstoff"
-source = { book = "sg-de", page = 127 }
+source = { book = "book/sg-de", page = 127 }
 
-[glue-strip]
+["spell/glue-strip"]
 name = "Klebestreifen"
-source = { book = "sg-de", page = 127 }
+source = { book = "book/sg-de", page = 127 }
 
-[increase-noise]
+["spell/increase-noise"]
 name = "Rauschen erhöhen"
-source = { book = "sg-de", page = 130 }
+source = { book = "book/sg-de", page = 130 }
 
-[decrease-noise]
+["spell/decrease-noise"]
 name = "Rauschen senken"
-source = { book = "sg-de", page = 131 }
+source = { book = "book/sg-de", page = 131 }
 
-[increase-gear-limits]
+["spell/increase-gear-limits"]
 name = "Ausrüstungslimit erhöhen"
-source = { book = "sg-de", page = 123 }
+source = { book = "book/sg-de", page = 123 }
 
-[decrease-gear-limits]
+["spell/decrease-gear-limits"]
 name = "Ausrüstungslimit senken"
-source = { book = "sg-de", page = 123 }
+source = { book = "book/sg-de", page = 123 }
 
-[interference]
+["spell/interference"]
 name = "Interferenz"
-source = { book = "sg-de", page = 127 }
+source = { book = "book/sg-de", page = 127 }
 
-[lock]
+["spell/lock"]
 name = "Schloss"
-source = { book = "sg-de", page = 132 }
+source = { book = "book/sg-de", page = 132 }
 
-[mana-static]
+["spell/mana-static"]
 name = "Manastörung"
-source = { book = "sg-de", page = 128 }
+source = { book = "book/sg-de", page = 128 }
 
-[makeover]
+["spell/makeover"]
 name = "Typveränderung"
-source = { book = "sg-de", page = 132 }
+source = { book = "book/sg-de", page = 132 }
 
-[mist]
+["spell/mist"]
 name = "Nebel"
-source = { book = "sg-de", page = 129 }
+source = { book = "book/sg-de", page = 129 }
 
-[offensive-mana-barrier]
+["spell/offensive-mana-barrier"]
 name = "Offensive Manabarriere"
-source = { book = "sg-de", page = 129 }
+source = { book = "book/sg-de", page = 129 }
 
-[preserve]
+["spell/preserve"]
 name = "Konservieren"
-source = { book = "sg-de", page = 127 }
+source = { book = "book/sg-de", page = 127 }
 
-[protect-vehicle]
+["spell/protect-vehicle"]
 name = "Fahrzeug schützen"
-source = { book = "sg-de", page = 125 }
+source = { book = "book/sg-de", page = 125 }
 
-[pulse]
+["spell/pulse"]
 name = "Impuls"
-source = { book = "sg-de", page = 126 }
+source = { book = "book/sg-de", page = 126 }
 
-[reinforce]
+["spell/reinforce"]
 name = "Verstärken"
-source = { book = "sg-de", page = 133 }
+source = { book = "book/sg-de", page = 133 }
 
-[slow-vehicle]
+["spell/slow-vehicle"]
 name = "Fahrzeug verlangsamen"
-source = { book = "sg-de", page = 125 }
+source = { book = "book/sg-de", page = 125 }
 
-[shape-material]
+["spell/shape-material"]
 name = "[Material] formen"
-source = { book = "sg-de", page = 128 }
+source = { book = "book/sg-de", page = 128 }
 
-[shapechange]
+["spell/shapechange"]
 name = "Gestaltwandlung"
-source = { book = "sg-de", page = 126 }
+source = { book = "book/sg-de", page = 126 }
 
-[critter-form]
+["spell/critter-form"]
 name = "Verwandlung in [Critter]"
-source = { book = "sg-de", page = 126 }
+source = { book = "book/sg-de", page = 126 }
 
-[spirit-barrier]
+["spell/spirit-barrier"]
 name = "Geisterbarriere"
-source = { book = "sg-de", page = 126 }
+source = { book = "book/sg-de", page = 126 }
 
-[spirit-zapper]
+["spell/spirit-zapper"]
 name = "Geisterlöscher"
-source = { book = "sg-de", page = 126 }
+source = { book = "book/sg-de", page = 126 }
 
-[sterilize]
+["spell/sterilize"]
 name = "Sterilisieren"
-source = { book = "sg-de", page = 132 }
+source = { book = "book/sg-de", page = 132 }
 
-[turn-to-goo]
+["spell/turn-to-goo"]
 name = "Schleimverwandlung"
-source = { book = "sg-de", page = 131 }
+source = { book = "book/sg-de", page = 131 }
 
-[convince]
+["spell/convince"]
 name = "Überzeugen"
-source = { book = "sg-de", page = 132 }
+source = { book = "book/sg-de", page = 132 }
 
-[petrify]
+["spell/petrify"]
 name = "Versteinern"
-source = { book = "sg-de", page = 133 }
+source = { book = "book/sg-de", page = 133 }
 
-[branch]
+["spell/branch"]
 name = "Zweig"
-source = { book = "vk", page = 51 }
+source = { book = "book/vk", page = 51 }
 
-[vines]
+["spell/vines"]
 name = "Ranken"
-source = { book = "vk", page = 51 }
+source = { book = "book/vk", page = 51 }
 
-[thorn]
+["spell/thorn"]
 name = "Dornenzweig"
-source = { book = "vk", page = 51 }
+source = { book = "book/vk", page = 51 }
 
-[rosebush]
+["spell/rosebush"]
 name = "Dornenhecke"
-source = { book = "vk", page = 51 }
+source = { book = "book/vk", page = 51 }
 
-[growth]
+["spell/growth"]
 name = "Wachstum"
-source = { book = "vk", page = 50 }
+source = { book = "book/vk", page = 50 }
 
-[lash]
+["spell/lash"]
 name = "Auspeitschen"
-source = { book = "vk", page = 50 }
+source = { book = "book/vk", page = 50 }
 
-[slash]
+["spell/slash"]
 name = "Geißelung"
-source = { book = "vk", page = 50 }
+source = { book = "book/vk", page = 50 }
 
-[claw]
+["spell/claw"]
 name = "Kralle"
-source = { book = "vk", page = 50 }
+source = { book = "book/vk", page = 50 }
 
-[barrage]
+["spell/barrage"]
 name = "Zerfetzen"
-source = { book = "vk", page = 50 }
+source = { book = "book/vk", page = 50 }
 
-[comet]
+["spell/comet"]
 name = "Komet"
-source = { book = "vk", page = 50 }
+source = { book = "book/vk", page = 50 }
 
-[evil-eye]
+["spell/evil-eye"]
 name = "Böser Blick"
-source = { book = "vk", page = 50 }
+source = { book = "book/vk", page = 50 }
 
-[multiply-food]
+["spell/multiply-food"]
 name = "Nahrung vermehren"
-source = { book = "vk", page = 49 }
+source = { book = "book/vk", page = 49 }
 
-[gravity]
+["spell/gravity"]
 name = "Schwerkraft"
-source = { book = "vk", page = 51 }
+source = { book = "book/vk", page = 51 }
 
-[gravity-well]
+["spell/gravity-well"]
 name = "Schwerkrafttrichter"
-source = { book = "vk", page = 51 }
+source = { book = "book/vk", page = 51 }
 
-[alter-ballistics]
+["spell/alter-ballistics"]
 name = "Ballistik verändern"
-source = { book = "vk", page = 50 }
+source = { book = "book/vk", page = 50 }
 
-[boil-blood]
+["spell/boil-blood"]
 name = "Kochendes Blut"
-source = { book = "vk", page = 124 }
+source = { book = "book/vk", page = 124 }
 
-[corpse-explosion]
+["spell/corpse-explosion"]
 name = "Leichenexplosion"
-source = { book = "vk", page = 124 }
+source = { book = "book/vk", page = 124 }
 
-[embolism]
+["spell/embolism"]
 name = "Embolie"
-source = { book = "vk", page = 123 }
+source = { book = "book/vk", page = 123 }
 
-[giger-spit]
+["spell/giger-spit"]
 name = "Säureblutgeschoss"
-source = { book = "vk", page = 124 }
+source = { book = "book/vk", page = 124 }
 
-[ice-veins]
+["spell/ice-veins"]
 name = "Eisadern"
-source = { book = "vk", page = 123 }
+source = { book = "book/vk", page = 123 }
 
-[pyrohemetics]
+["spell/pyrohemetics"]
 name = "Feuerblutgeschoss"
-source = { book = "vk", page = 123 }
+source = { book = "book/vk", page = 123 }
 
-[rupture]
+["spell/rupture"]
 name = "Bluteruption"
-source = { book = "vk", page = 123 }
+source = { book = "book/vk", page = 123 }
 
-[clot]
+["spell/clot"]
 name = "Gerinnung"
-source = { book = "vk", page = 122 }
+source = { book = "book/vk", page = 122 }
 
-[share-damage]
+["spell/share-damage"]
 name = "Geteiltes Leid"
-source = { book = "vk", page = 122 }
+source = { book = "book/vk", page = 122 }
 
-[somatic-healing]
+["spell/somatic-healing"]
 name = "Somatische Heilung"
-source = { book = "vk", page = 123 }
+source = { book = "book/vk", page = 123 }
 
-[sympathetic-reprisal]
+["spell/sympathetic-reprisal"]
 name = "Mitfühlende Vergeltung"
-source = { book = "vk", page = 123 }
+source = { book = "book/vk", page = 123 }
 
-[blood-puppet]
+["spell/blood-puppet"]
 name = "Blutmarionette"
-source = { book = "vk", page = 125 }
+source = { book = "book/vk", page = 125 }
 
-[corpse-spikes]
+["spell/corpse-spikes"]
 name = "Leichenstacheln"
-source = { book = "vk", page = 125 }
+source = { book = "book/vk", page = 125 }
 
-[corpse-lash]
+["spell/corpse-lash"]
 name = "Leichententakel"
-source = { book = "vk", page = 126 }
+source = { book = "book/vk", page = 126 }
 
-[blood-whip]
+["spell/blood-whip"]
 name = "Blutpeitsche"
-source = { book = "vk", page = 125 }
+source = { book = "book/vk", page = 125 }
 
-[blood-blade]
+["spell/blood-blade"]
 name = "Blutklinge"
-source = { book = "vk", page = 124 }
+source = { book = "book/vk", page = 124 }
 
-[viscera-web]
+["spell/viscera-web"]
 name = "Eingeweidenetz"
-source = { book = "vk", page = 125 }
+source = { book = "book/vk", page = 125 }
 
-[chill]
+["spell/chill"]
 name = "Kühlen"
-source = { book = "sz", page = 19 }
+source = { book = "book/sz", page = 19 }
 
-[frigid]
+["spell/frigid"]
 name = "Vereisen"
-source = { book = "sz", page = 19 }
+source = { book = "book/sz", page = 19 }
 
-[flame-burst]
+["spell/flame-burst"]
 name = "Flammenstoß"
-source = { book = "sz", page = 19 }
+source = { book = "book/sz", page = 19 }
 
-[magebolt]
+["spell/magebolt"]
 name = "Magierblitz"
-source = { book = "sz", page = 19 }
+source = { book = "book/sz", page = 19 }
 
-[element-grenade]
+["spell/element-grenade"]
 name = "[Element]-Granate"
-source = { book = "sz", page = 18 }
+source = { book = "book/sz", page = 18 }
 
-[sunbeam]
+["spell/sunbeam"]
 name = "Sonnenstrahl"
-source = { book = "sz", page = 19 }
+source = { book = "book/sz", page = 19 }
 
-[passenger]
+["spell/passenger"]
 name = "Huckepack"
-source = { book = "sz", page = 22 }
+source = { book = "book/sz", page = 22 }
 
-[recorded-room]
+["spell/recorded-room"]
 name = "Raum-Hologramm"
-source = { book = "sz", page = 22 }
+source = { book = "book/sz", page = 22 }
 
-[secret-handshake]
+["spell/secret-handshake"]
 name = "Geheimer Handschlag"
-source = { book = "sz", page = 21 }
+source = { book = "book/sz", page = 21 }
 
-[broadcast]
+["spell/broadcast"]
 name = "Ausstrahlung"
-source = { book = "sz", page = 21 }
+source = { book = "book/sz", page = 21 }
 
-[sending]
+["spell/sending"]
 name = "Senden"
-source = { book = "sz", page = 21 }
+source = { book = "book/sz", page = 21 }
 
-[sense-link]
+["spell/sense-link"]
 name = "[Sinnes]-Verbindung"
-source = { book = "sz", page = 22 }
+source = { book = "book/sz", page = 22 }
 
-[convert-blood-to-ichor]
+["spell/convert-blood-to-ichor"]
 name = "Blut der Götter"
-source = { book = "sz", page = 16 }
+source = { book = "book/sz", page = 16 }
 
-[decontamination]
+["spell/decontamination"]
 name = "Dekontamination"
-source = { book = "sz", page = 17 }
+source = { book = "book/sz", page = 17 }
 
-[dehydrate]
+["spell/dehydrate"]
 name = "Dehydrieren"
-source = { book = "sz", page = 17 }
+source = { book = "book/sz", page = 17 }
 
-[ghoulish-strength]
+["spell/ghoulish-strength"]
 name = "Ghulische Stärke"
-source = { book = "sz", page = 17 }
+source = { book = "book/sz", page = 17 }
 
-[healthy-glow]
+["spell/healthy-glow"]
 name = "Frischzellenkur"
-source = { book = "sz", page = 17 }
+source = { book = "book/sz", page = 17 }
 
-[hydrate]
+["spell/hydrate"]
 name = "Wasserzufuhr"
-source = { book = "sz", page = 18 }
+source = { book = "book/sz", page = 18 }
 
-[inflict-disease]
+["spell/inflict-disease"]
 name = "Krankheit hervorrufen"
-source = { book = "sz", page = 17 }
+source = { book = "book/sz", page = 17 }
 
-[nauseate]
+["spell/nauseate"]
 name = "Übelkeit hervorrufen"
-source = { book = "sz", page = 17 }
+source = { book = "book/sz", page = 17 }
 
-[alleviate-nausea]
+["spell/alleviate-nausea"]
 name = "Übelkeit lindern"
-source = { book = "sz", page = 17 }
+source = { book = "book/sz", page = 17 }
 
-[personal-warmth]
+["spell/personal-warmth"]
 name = "Aufwärmen"
-source = { book = "sz", page = 16 }
+source = { book = "book/sz", page = 16 }
 
-[rot]
+["spell/rot"]
 name = "Verfaulen"
-source = { book = "sz", page = 18 }
+source = { book = "book/sz", page = 18 }
 
-[vampiric-speed]
+["spell/vampiric-speed"]
 name = "Vampirische Geschwindigkeit"
-source = { book = "sz", page = 18 }
+source = { book = "book/sz", page = 18 }
 
-[false-impression]
+["spell/false-impression"]
 name = "Falscher Eindruck"
-source = { book = "sz", page = 18 }
+source = { book = "book/sz", page = 18 }
 
-[manascape]
+["spell/manascape"]
 name = "Manalandschaft"
-source = { book = "sz", page = 18 }
+source = { book = "book/sz", page = 18 }
 
-[vampiric-stealth]
+["spell/vampiric-stealth"]
 name = "Vampirische Heimlichkeit"
-source = { book = "sz", page = 18 }
+source = { book = "book/sz", page = 18 }
 
-[air-filter]
+["spell/air-filter"]
 name = "Luftfilter"
-source = { book = "sz", page = 21 }
+source = { book = "book/sz", page = 21 }
 
-[alter-memory]
+["spell/alter-memory"]
 name = "Falsche Erinnerung"
-source = { book = "sz", page = 20 }
+source = { book = "book/sz", page = 20 }
 
-[alter-temperature]
+["spell/alter-temperature"]
 name = "Temperatur ändern"
-source = { book = "sz", page = 21 }
+source = { book = "book/sz", page = 21 }
 
-[astral-armor]
+["spell/astral-armor"]
 name = "Astralpanzerung"
-source = { book = "sz", page = 20 }
+source = { book = "book/sz", page = 20 }
 
-[control-emotions]
+["spell/control-emotions"]
 name = "Gefühle beherrschen"
-source = { book = "sz", page = 20 }
+source = { book = "book/sz", page = 20 }
 
-[mob-mood]
+["spell/mob-mood"]
 name = "Mob-Laune"
-source = { book = "sz", page = 20 }
+source = { book = "book/sz", page = 20 }
 
-[evaporate]
+["spell/evaporate"]
 name = "Verdampfen"
-source = { book = "sz", page = 21 }
+source = { book = "book/sz", page = 21 }
 
-[looking-glass]
+["spell/looking-glass"]
 name = "Einwegspiegel"
-source = { book = "sz", page = 20 }
+source = { book = "book/sz", page = 20 }
 
-[insulate]
+["spell/insulate"]
 name = "Isolierung"
-source = { book = "sz", page = 21 }
+source = { book = "book/sz", page = 21 }
 
-[napalm-wall]
+["spell/napalm-wall"]
 name = "Napalmwand"
-source = { book = "sz", page = 21 }
+source = { book = "book/sz", page = 21 }
 
-[radiation-shield]
+["spell/radiation-shield"]
 name = "Strahlenschild"
-source = { book = "sz", page = 21 }
+source = { book = "book/sz", page = 21 }
 
-[radiation-barrier]
+["spell/radiation-barrier"]
 name = "Strahlenbarriere"
-source = { book = "sz", page = 21 }
+source = { book = "book/sz", page = 21 }
 
-[catch]
+["spell/catch"]
 name = "Greifer"
-source = { book = "hz", page = 184 }
+source = { book = "book/hz", page = 184 }
 
-[conceal-scent]
+["spell/conceal-scent"]
 name = "Geruch verbergen"
-source = { book = "hz", page = 184 }
+source = { book = "book/hz", page = 184 }
 
-[snakeblood]
+["spell/snakeblood"]
 name = "Schlangenblut"
-source = { book = "hz", page = 184 }
+source = { book = "book/hz", page = 184 }
 
-[recharge-potency]
+["spell/recharge-potency"]
 name = "Wirksamkeit aufladen"
-source = { book = "hz", page = 185 }
+source = { book = "book/hz", page = 185 }
 
-[manablade]
+["spell/manablade"]
 name = "Manaklinge"
-source = { book = "hz", page = 185 }
+source = { book = "book/hz", page = 185 }
 
-[powerblade]
+["spell/powerblade"]
 name = "Energieklinge"
-source = { book = "hz", page = 185 }
+source = { book = "book/hz", page = 185 }
 
-[astral-disruption]
+["spell/astral-disruption"]
 name = "Astrale Störung"
-source = { book = "sh", page = 164 }
+source = { book = "book/sh", page = 164 }
 
-[mass-astral-disruption]
+["spell/mass-astral-disruption"]
 name = "Astrales Störfeld"
-source = { book = "sh", page = 164 }
+source = { book = "book/sh", page = 164 }

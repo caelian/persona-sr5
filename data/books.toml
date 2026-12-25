@@ -1,109 +1,109 @@
 [[book]]
-id = "sr5"
+id = "book/sr5"
 code = "SR5"
 name = "Shadowrun, Fifth Edition"
 language = "en"
 
 [[book]]
-id = "sr5-de"
+id = "book/sr5-de"
 code = "SR5"
 name = "Shadowrun Grundregelwerk, 5. Edition"
 language = "de"
-translation-of = "sr5"
+translation-of = "book/sr5"
 
 [[book]]
-id = "sg"
+id = "book/sg"
 code = "SG"
 name = "Street Grimoire"
 language = "en"
 
 [[book]]
-id = "sg-de"
+id = "book/sg-de"
 code = "SG"
 name = "Straßengrimoire"
 language = "de"
-translation-of = "sg"
+translation-of = "book/sg"
 
 [[book]]
-id = "fa"
+id = "book/fa"
 code = "FA"
 name = "Forbidden Arcana"
 language = "en"
 
 [[book]]
-id = "vk"
+id = "book/vk"
 code = "VK"
 name = "Verbotene Künste"
 language = "de"
-translation-of = "fa"
+translation-of = "book/fa"
 
 [[book]]
-id = "ssp"
+id = "book/ssp"
 code = "SSP"
 name = "Shadow Spells"
 language = "en"
 
 [[book]]
-id = "sz"
+id = "book/sz"
 code = "SZ"
 name = "Schattenzauber"
 language = "de"
-translation-of = "ssp"
+translation-of = "book/ssp"
 
 [[book]]
-id = "rf"
+id = "book/rf"
 code = "RF"
 name = "Run Faster"
 language = "en"
 
 [[book]]
-id = "sl-de"
+id = "book/sl-de"
 code = "SLä"
 name = "Schattenläufer"
 language = "de"
-translation-of = "rf"
+translation-of = "book/rf"
 
 [[book]]
-id = "hs"
+id = "book/hs"
 code = "HS"
 name = "Howling Shadows"
 language = "en"
 
 [[book]]
-id = "ck"
+id = "book/ck"
 code = "CK"
 name = "Critterkompendium"
 language = "de"
-translation-of = "hs"
+translation-of = "book/hs"
 
 [[book]]
-id = "ht"
+id = "book/ht"
 code = "HT"
 name = "Hard Targets"
 language = "en"
 
 [[book]]
-id = "hz"
+id = "book/hz"
 code = "HZ"
 name = "Harte Ziele"
 language = "de"
-translation-of = "ht"
+translation-of = "book/ht"
 
 [[book]]
-id = "btb"
+id = "book/btb"
 code = "BTB"
 name = "Better Than Bad"
 language = "en"
 
 [[book]]
-id = "sh"
+id = "book/sh"
 code = "SH"
 name = "Schattenhelden"
 language = "de"
-translation-of = "btb"
+translation-of = "book/btb"
 
 [[book]]
-id = "sota-adl"
+id = "book/sota-adl"
 code = "SotA-ADL"
 name = "State of the Art ADL"
 language = "de"

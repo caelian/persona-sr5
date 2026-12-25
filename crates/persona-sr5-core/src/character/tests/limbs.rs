@@ -168,7 +168,7 @@ fn jacks_work_as_a_pair() {
     };
     let limits = |c: &Character| {
         assert_eq!(c.check(&rules), Vec::<String>::new());
-        let running = skill_dice(c, &rules, "running");
+        let running = skill_dice(c, &rules, "skill/running");
         of(&running, BonusKind::Limit)
     };
     let wrong = ["gear `cyber/hydraulic-jacks`: needs the same rating in both legs"];
@@ -180,11 +180,11 @@ fn jacks_work_as_a_pair() {
     assert_eq!(errors(&pair, &rules), Vec::<String>::new());
     assert_eq!(
         limits(&pair),
-        [(Some("jumping-or-sprinting".to_owned()), 4)]
+        [(Some("condition/jumping-or-sprinting".to_owned()), 4)]
     );
     let dice = |c: &Character| {
         let dice = c.situational_dice(&rules).into_iter();
-        let dice = dice.filter(|b| b.when == Some("jumping-sprinting-or-lifting"));
+        let dice = dice.filter(|b| b.when == Some("condition/jumping-sprinting-or-lifting"));
         dice.map(|b| b.by).collect::<Vec<_>>()
     };
     assert_eq!(dice(&pair), [1]);

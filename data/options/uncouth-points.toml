@@ -3,5 +3,5 @@ id = "karma-only"
 
 [[choice.patch]]
 file = "qualities.toml"
-id = "uncouth"
+id = "quality/uncouth"
 set = { "effects.cost.skill-points" = false }

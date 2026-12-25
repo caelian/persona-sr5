@@ -5,110 +5,110 @@
 # `damage`) and Exotic Ranged Weapon for the `elemental` one (Core p.396).
 
 [[drake-power]]
-id = "dual-natured"
+id = "drake-power/dual-natured"
 
 [[drake-power]]
-id = "elemental-attack"
+id = "drake-power/elemental-attack"
 attack = "elemental"
 
 [[drake-power]]
-id = "hardened-armor"
+id = "drake-power/hardened-armor"
 effects = [{ modify = { stat = "hardened-armor", by = 2 } }]
 
 [[drake-power]]
-id = "hardened-mystic-armor"
+id = "drake-power/hardened-mystic-armor"
 effects = [{ modify = { stat = "hardened-mystic-armor", by = 2 } }]
 
 [[drake-power]]
-id = "vestigial-wings"
+id = "drake-power/vestigial-wings"
 # Also 4 meters off a fall (HS p.194).
-effects = [{ dice = { pool = { skill = "gymnastics" }, by = 2, when = "jumping" } }]
+effects = [{ dice = { pool = { skill = "skill/gymnastics" }, by = 2, when = "condition/jumping" } }]
 
 [[drake-power]]
-id = "underwater-adaptation"
-effects = [{ dice = { pool = { skill = "swimming" }, by = 4 } }]
+id = "drake-power/underwater-adaptation"
+effects = [{ dice = { pool = { skill = "skill/swimming" }, by = 4 } }]
 
 [[drake-power]]
-id = "claws"
+id = "drake-power/claws"
 karma = 5
 attack = { natural = { damage = 1, ap = -1 } }
 
 [[drake-power]]
-id = "fangs"
+id = "drake-power/fangs"
 karma = 5
 attack = { natural = { damage = 1, ap = -2 } }
 
 [[drake-power]]
-id = "tail"
+id = "drake-power/tail"
 karma = 5
 attack = { natural = { damage = 3, ap = -1, reach = 1 } }
 
 [[drake-power]]
-id = "horns"
+id = "drake-power/horns"
 karma = 5
 attack = { natural = { damage = 2, ap = -1 } }
 
 [[drake-power]]
-id = "adaptive-coloration"
+id = "drake-power/adaptive-coloration"
 karma = 9
-types = ["sea"]
+types = ["drake-type/sea"]
 
 [[drake-power]]
-id = "animal-control"
-karma = 9
-
-[[drake-power]]
-id = "compulsion"
+id = "drake-power/animal-control"
 karma = 9
 
 [[drake-power]]
-id = "corrosive-spit"
+id = "drake-power/compulsion"
 karma = 9
 
 [[drake-power]]
-id = "dracoform-mastery"
+id = "drake-power/corrosive-spit"
+karma = 9
+
+[[drake-power]]
+id = "drake-power/dracoform-mastery"
 karma = 50
 unlimited-shift = true
 
 [[drake-power]]
-id = "dragonspeech"
+id = "drake-power/dragonspeech"
 karma = 9
 
 [[drake-power]]
-id = "wide-band-hearing"
+id = "drake-power/wide-band-hearing"
 karma = 3
 
 [[drake-power]]
-id = "low-light-vision"
+id = "drake-power/low-light-vision"
 karma = 3
 
 [[drake-power]]
-id = "smell"
+id = "drake-power/smell"
 karma = 3
 
 [[drake-power]]
-id = "thermographic-vision"
+id = "drake-power/thermographic-vision"
 karma = 3
 
 [[drake-power]]
-id = "fear"
+id = "drake-power/fear"
 karma = 9
 
 [[drake-power]]
-id = "flight"
+id = "drake-power/flight"
 # Opens the Flight skill, like `magical-flight`.
 karma = 14
-types = ["eastern", "western", "feathered"]
+types = ["drake-type/eastern", "drake-type/western", "drake-type/feathered"]
 movement = { walk = 2, run = 4, sprint = 3 }
 
 [[drake-power]]
-id = "heavy-scales"
+id = "drake-power/heavy-scales"
 karma = 6
-types = ["western"]
+types = ["drake-type/western"]
 effects = [{ modify = { stat = "hardened-armor", by = 2 } }]
 
 [[drake-power]]
-id = "improved-natural-armor"
+id = "drake-power/improved-natural-armor"
 karma = 16
 per-magic = true
 effects = [
@@ -117,33 +117,33 @@ effects = [
 ]
 
 [[drake-power]]
-id = "influence"
+id = "drake-power/influence"
 karma = 9
 
 [[drake-power]]
-id = "magical-flight"
+id = "drake-power/magical-flight"
 karma = 14
-types = ["eastern"]
+types = ["drake-type/eastern"]
 movement = { walk = 3, run = 6, sprint = 5 }
 
 [[drake-power]]
-id = "noxious-breath"
+id = "drake-power/noxious-breath"
 karma = 9
 
 [[drake-power]]
-id = "resistance-to-toxins-and-pathogens"
+id = "drake-power/resistance-to-toxins-and-pathogens"
 karma = 8
-effects = [{ grant = { quality = "resistance-to-pathogens-toxins", parts = { resists = "both" } } }]
+effects = [{ grant = { quality = "quality/resistance-to-pathogens-toxins", parts = { resists = "both" } } }]
 
 [[drake-power]]
-id = "tail-stinger"
+id = "drake-power/tail-stinger"
 karma = 9
-types = ["feathered"]
+types = ["drake-type/feathered"]
 
 [[drake-power]]
-id = "transcend-form"
+id = "drake-power/transcend-form"
 karma = 25
 
 [[drake-power]]
-id = "venom"
+id = "drake-power/venom"
 karma = 9

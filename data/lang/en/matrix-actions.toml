@@ -1,119 +1,119 @@
-[brute-force]
+["matrix-action/brute-force"]
 name = "Brute Force"
-source = { book = "sr5", page = 238 }
+source = { book = "book/sr5", page = 238 }
 
-[change-icon]
+["matrix-action/change-icon"]
 name = "Change Icon"
-source = { book = "sr5", page = 238 }
+source = { book = "book/sr5", page = 238 }
 
-[check-overwatch-score]
+["matrix-action/check-overwatch-score"]
 name = "Check Overwatch Score"
-source = { book = "sr5", page = 238 }
+source = { book = "book/sr5", page = 238 }
 
-[control-device]
+["matrix-action/control-device"]
 name = "Control Device"
-source = { book = "sr5", page = 238 }
+source = { book = "book/sr5", page = 238 }
 
-[crack-file]
+["matrix-action/crack-file"]
 name = "Crack File"
-source = { book = "sr5", page = 238 }
+source = { book = "book/sr5", page = 238 }
 
-[crash-program]
+["matrix-action/crash-program"]
 name = "Crash Program"
-source = { book = "sr5", page = 238 }
+source = { book = "book/sr5", page = 238 }
 
-[data-spike]
+["matrix-action/data-spike"]
 name = "Data Spike"
-source = { book = "sr5", page = 239 }
+source = { book = "book/sr5", page = 239 }
 
-[disarm-data-bomb]
+["matrix-action/disarm-data-bomb"]
 name = "Disarm Data Bomb"
-source = { book = "sr5", page = 239 }
+source = { book = "book/sr5", page = 239 }
 
-[edit-file]
+["matrix-action/edit-file"]
 name = "Edit File"
-source = { book = "sr5", page = 239 }
+source = { book = "book/sr5", page = 239 }
 
-[enter-exit-host]
+["matrix-action/enter-exit-host"]
 name = "Enter/Exit Host"
-source = { book = "sr5", page = 239 }
+source = { book = "book/sr5", page = 239 }
 
-[erase-mark]
+["matrix-action/erase-mark"]
 name = "Erase Mark"
-source = { book = "sr5", page = 239 }
+source = { book = "book/sr5", page = 239 }
 
-[erase-matrix-signature]
+["matrix-action/erase-matrix-signature"]
 name = "Erase Matrix Signature"
-source = { book = "sr5", page = 239 }
+source = { book = "book/sr5", page = 239 }
 
-[format-device]
+["matrix-action/format-device"]
 name = "Format Device"
-source = { book = "sr5", page = 239 }
+source = { book = "book/sr5", page = 239 }
 
-[full-matrix-defense]
+["matrix-action/full-matrix-defense"]
 name = "Full Matrix Defense"
-source = { book = "sr5", page = 240 }
+source = { book = "book/sr5", page = 240 }
 
-[grid-hop]
+["matrix-action/grid-hop"]
 name = "Grid Hop"
-source = { book = "sr5", page = 240 }
+source = { book = "book/sr5", page = 240 }
 
-[hack-on-the-fly]
+["matrix-action/hack-on-the-fly"]
 name = "Hack on the Fly"
-source = { book = "sr5", page = 240 }
+source = { book = "book/sr5", page = 240 }
 
-[hide]
+["matrix-action/hide"]
 name = "Hide"
-source = { book = "sr5", page = 240 }
+source = { book = "book/sr5", page = 240 }
 
-[invite-mark]
+["matrix-action/invite-mark"]
 name = "Invite Mark"
-source = { book = "sr5", page = 240 }
+source = { book = "book/sr5", page = 240 }
 
-[jack-out]
+["matrix-action/jack-out"]
 name = "Jack Out"
-source = { book = "sr5", page = 240 }
+source = { book = "book/sr5", page = 240 }
 
-[jam-signals]
+["matrix-action/jam-signals"]
 name = "Jam Signals"
-source = { book = "sr5", page = 240 }
+source = { book = "book/sr5", page = 240 }
 
-[jump-into-rigged-device]
+["matrix-action/jump-into-rigged-device"]
 name = "Jump Into Rigged Device"
-source = { book = "sr5", page = 241 }
+source = { book = "book/sr5", page = 241 }
 
-[matrix-perception]
+["matrix-action/matrix-perception"]
 name = "Matrix Perception"
-source = { book = "sr5", page = 241 }
+source = { book = "book/sr5", page = 241 }
 
-[matrix-search]
+["matrix-action/matrix-search"]
 name = "Matrix Search"
-source = { book = "sr5", page = 241 }
+source = { book = "book/sr5", page = 241 }
 
-[reboot-device]
+["matrix-action/reboot-device"]
 name = "Reboot Device"
-source = { book = "sr5", page = 242 }
+source = { book = "book/sr5", page = 242 }
 
-[send-message]
+["matrix-action/send-message"]
 name = "Send Message"
-source = { book = "sr5", page = 242 }
+source = { book = "book/sr5", page = 242 }
 
-[set-data-bomb]
+["matrix-action/set-data-bomb"]
 name = "Set Data Bomb"
-source = { book = "sr5", page = 242 }
+source = { book = "book/sr5", page = 242 }
 
-[snoop]
+["matrix-action/snoop"]
 name = "Snoop"
-source = { book = "sr5", page = 242 }
+source = { book = "book/sr5", page = 242 }
 
-[spoof-command]
+["matrix-action/spoof-command"]
 name = "Spoof Command"
-source = { book = "sr5", page = 242 }
+source = { book = "book/sr5", page = 242 }
 
-[switch-interface-mode]
+["matrix-action/switch-interface-mode"]
 name = "Switch Interface Mode"
-source = { book = "sr5", page = 243 }
+source = { book = "book/sr5", page = 243 }
 
-[trace-icon]
+["matrix-action/trace-icon"]
 name = "Trace Icon"
-source = { book = "sr5", page = 243 }
+source = { book = "book/sr5", page = 243 }

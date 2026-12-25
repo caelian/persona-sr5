@@ -36,12 +36,11 @@ impl Rules {
                 })
                 .collect();
         }
-        let folder = format!("{category}/");
         let files = self.files.keys();
         files
             .filter_map(|file| {
-                let id = file.strip_prefix(&folder)?.strip_suffix(".toml")?;
-                Some((id.to_owned(), read(self.file(file)?)))
+                let id = rule_id(category, file)?;
+                Some((id, read(self.file(file)?)))
             })
             .collect()
     }

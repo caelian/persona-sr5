@@ -6,10 +6,10 @@
 # what comes with it for no nuyen and points.
 
 [[lifestyle]]
-id = "street"
+id = "lifestyle/street"
 cost = 0
 starting-nuyen = { dice = 1, times = 20 }
-next = "squatter"
+next = "lifestyle/squatter"
 tier = 0
 levels = { comforts = [0, 1], security = [0, 1], neighborhood = [0, 1] }
 points = 2
@@ -17,44 +17,44 @@ no-options = true
 level-cost = 50
 
 [[lifestyle]]
-id = "squatter"
+id = "lifestyle/squatter"
 cost = 500
 starting-nuyen = { dice = 2, times = 40 }
-next = "low"
+next = "lifestyle/low"
 tier = 1
 levels = { comforts = [1, 2], security = [1, 2], neighborhood = [1, 2] }
 points = 2
 
 [[lifestyle]]
-id = "low"
+id = "lifestyle/low"
 cost = 2000
 starting-nuyen = { dice = 3, times = 60 }
-next = "middle"
+next = "lifestyle/middle"
 tier = 2
 levels = { comforts = [2, 3], security = [2, 3], neighborhood = [2, 3] }
 points = 3
 
 [[lifestyle]]
-id = "middle"
+id = "lifestyle/middle"
 cost = 5000
 starting-nuyen = { dice = 4, times = 100 }
-next = "high"
+next = "lifestyle/high"
 tier = 3
 levels = { comforts = [3, 4], security = [3, 4], neighborhood = [4, 5] }
 points = 4
 
 [[lifestyle]]
-id = "high"
+id = "lifestyle/high"
 cost = 10000
 starting-nuyen = { dice = 5, times = 500 }
-next = "luxury"
+next = "lifestyle/luxury"
 tier = 4
 levels = { comforts = [4, 6], security = [4, 6], neighborhood = [5, 6] }
 points = 6
 covers-upkeep = true
 
 [[lifestyle]]
-id = "luxury"
+id = "lifestyle/luxury"
 cost = 100000
 starting-nuyen = { dice = 6, times = 1000 }
 tier = 5
@@ -63,23 +63,23 @@ points = 12
 covers-upkeep = true
 
 [[lifestyle]]
-id = "bolt-hole"
+id = "lifestyle/bolt-hole"
 cost = 1000
 starting-nuyen = { dice = 2, times = 40 }
-next = "low"
+next = "lifestyle/low"
 tier = 1
 levels = { comforts = [1, 2], security = [1, 4], neighborhood = [1, 4] }
 points = 4
 special = true
 unused-is-free = true
-included = ["not-a-home"]
+included = ["lifestyle-option/not-a-home"]
 without = ["service", "outing"]
 
 [[lifestyle]]
-id = "traveler"
+id = "lifestyle/traveler"
 cost = 3000
 starting-nuyen = { dice = 3, times = 60 }
-next = "middle"
+next = "lifestyle/middle"
 tier = 2
 levels = { comforts = [2, 4], security = [2, 4], neighborhood = [2, 4] }
 points = 2
@@ -89,10 +89,10 @@ provides = ["asset", "service"]
 without = ["outing"]
 
 [[lifestyle]]
-id = "commercial"
+id = "lifestyle/commercial"
 cost = 8000
 starting-nuyen = { dice = 4, times = 100 }
-next = "high"
+next = "lifestyle/high"
 tier = 3
 levels = { comforts = [3, 4], security = [3, 7], neighborhood = [4, 6] }
 points = 4

@@ -85,13 +85,13 @@ assert len(A) == 30 and len({x[0] for x in A}) == 30
 rules = ["# Matrix actions (Core p.237-243, GRW p.234-241). `test` is absent for actions without one;\n"
          "# `limit` names the Matrix attribute that limits it."]
 for id, en, de, kind, marks, test, defense in A:
-    lines = NOTES.get(id, []) + ["[[matrix-action]]", f"id = {q(id)}"]
+    lines = NOTES.get(id, []) + ["[[matrix-action]]", f"id = {q('matrix-action/' + id)}"]
     if test:
         skill, attr, limit = test
-        lines.append(f"test = {{ skill = {q(skill)}, attribute = {q(attr)}, limit = {q(limit)} }}")
+        lines.append(f"test = {{ skill = {q('skill/' + skill)}, attribute = {q(attr)}, limit = {q(limit)} }}")
     rules.append("\n".join(lines))
 
 write("data/matrix-actions.toml", "\n\n".join(rules) + "\n")
-write("data/lang/en/matrix-actions.toml", texts(A, 1, "sr5"))
-write("data/lang/de/matrix-actions.toml", texts(A, 2, "sr5-de"))
+write("data/lang/en/matrix-actions.toml", texts(A, 1, "sr5", kind="matrix-action"))
+write("data/lang/de/matrix-actions.toml", texts(A, 2, "sr5-de", kind="matrix-action"))
 print(len(A), "matrix actions,", sum(1 for x in A if x[5]), "with a test")

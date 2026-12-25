@@ -145,7 +145,7 @@ mod tests {
     fn magic_is_rated_with_its_essence_loss() {
         let (rules, mut c) = rules_and_human();
         c.magic = Some(Magic {
-            kind: "adept".into(),
+            kind: "magic-type/adept".into(),
             ..Magic::default()
         });
         let magic = Attribute::Magic;
@@ -190,8 +190,12 @@ mod tests {
         c.attributes = NATURAL.map(|a| (a, 3)).into();
         c.attributes.insert(Attribute::Logic, 6);
         c.attribute_points = [(Attribute::Logic, 5), (Attribute::Body, 2)].into();
-        set_metatype(&rules, &mut c, "troll".into());
-        let troll = rules.metatypes.iter().find(|m| m.id == "troll").unwrap();
+        set_metatype(&rules, &mut c, "metatype/troll".into());
+        let troll = rules
+            .metatypes
+            .iter()
+            .find(|m| m.id == "metatype/troll")
+            .unwrap();
         let range = |a| troll.attributes.get(a).unwrap();
         let logic = range(Attribute::Logic);
         assert!(logic.max < 6);
@@ -203,18 +207,18 @@ mod tests {
         assert_eq!(c.attribute_points[&Attribute::Body], 2);
         // Back to human, only the rank above the troll's maximum is gone.
         let mut human = c.clone();
-        set_metatype(&rules, &mut human, "human".into());
+        set_metatype(&rules, &mut human, "metatype/human".into());
         assert_eq!(human.attributes[&Attribute::Body], 3);
         assert_eq!(human.attributes[&Attribute::Logic], 5);
 
         // Exceptional Attribute raises the maximum by one.
         c.attributes.insert(Attribute::Logic, 6);
         c.qualities.push(QualityPick {
-            id: "exceptional-attribute".into(),
+            id: "quality/exceptional-attribute".into(),
             attribute: Some(Attribute::Logic),
             ..Default::default()
         });
-        set_metatype(&rules, &mut c, "troll".into());
+        set_metatype(&rules, &mut c, "metatype/troll".into());
         assert_eq!(c.attributes[&Attribute::Logic], logic.max + 1);
     }
 }

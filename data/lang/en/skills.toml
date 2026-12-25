@@ -1,116 +1,116 @@
-[archery]
+["skill/archery"]
 name = "Archery"
-source = { book = "sr5", page = 130 }
+source = { book = "book/sr5", page = 130 }
 
-[archery.specializations]
+["skill/archery".specializations]
 bow = "Bow"
 crossbow = "Crossbow"
 non-standard-ammunition = "Non-Standard Ammunition"
 slingshot = "Slingshot"
 
-[automatics]
+["skill/automatics"]
 name = "Automatics"
-source = { book = "sr5", page = 130 }
+source = { book = "book/sr5", page = 130 }
 
-[automatics.specializations]
+["skill/automatics".specializations]
 assault-rifles = "Assault Rifles"
 cyber-implant = "Cyber-Implant"
 machine-pistols = "Machine Pistols"
 submachine-guns = "Submachine Guns"
 
-[blades]
+["skill/blades"]
 name = "Blades"
-source = { book = "sr5", page = 130 }
+source = { book = "book/sr5", page = 130 }
 
-[blades.specializations]
+["skill/blades".specializations]
 axes = "Axes"
 knives = "Knives"
 swords = "Swords"
 parrying = "Parrying"
 
-[clubs]
+["skill/clubs"]
 name = "Clubs"
-source = { book = "sr5", page = 131 }
+source = { book = "book/sr5", page = 131 }
 
-[clubs.specializations]
+["skill/clubs".specializations]
 batons = "Batons"
 hammers = "Hammers"
 saps = "Saps"
 staves = "Staves"
 parrying = "Parrying"
 
-[exotic-melee-weapon]
+["skill/exotic-melee-weapon"]
 name = "Exotic Melee Weapon"
-source = { book = "sr5", page = 151 }
+source = { book = "book/sr5", page = 151 }
 
-[exotic-ranged-weapon]
+["skill/exotic-ranged-weapon"]
 name = "Exotic Ranged Weapon"
-source = { book = "sr5", page = 131 }
+source = { book = "book/sr5", page = 131 }
 
-[heavy-weapons]
+["skill/heavy-weapons"]
 name = "Heavy Weapons"
-source = { book = "sr5", page = 132 }
+source = { book = "book/sr5", page = 132 }
 
-[heavy-weapons.specializations]
+["skill/heavy-weapons".specializations]
 assault-cannons = "Assault Cannons"
 grenade-launchers = "Grenade Launchers"
 guided-missiles = "Guided Missiles"
 machine-guns = "Machine Guns"
 rocket-launchers = "Rocket Launchers"
 
-[longarms]
+["skill/longarms"]
 name = "Longarms"
-source = { book = "sr5", page = 132 }
+source = { book = "book/sr5", page = 132 }
 
-[longarms.specializations]
+["skill/longarms".specializations]
 extended-range-shots = "Extended-Range Shots"
 long-range-shots = "Long-Range Shots"
 shotguns = "Shotguns"
 sniper-rifles = "Sniper Rifles"
 
-[pistols]
+["skill/pistols"]
 name = "Pistols"
-source = { book = "sr5", page = 132 }
+source = { book = "book/sr5", page = 132 }
 
-[pistols.specializations]
+["skill/pistols".specializations]
 holdouts = "Holdouts"
 revolvers = "Revolvers"
 semi-automatics = "Semi-Automatics"
 tasers = "Tasers"
 
-[throwing-weapons]
+["skill/throwing-weapons"]
 name = "Throwing Weapons"
-source = { book = "sr5", page = 132 }
+source = { book = "book/sr5", page = 132 }
 
-[throwing-weapons.specializations]
+["skill/throwing-weapons".specializations]
 aerodynamic = "Aerodynamic"
 blades = "Blades"
 non-aerodynamic = "Non-Aerodynamic"
 
-[unarmed-combat]
+["skill/unarmed-combat"]
 name = "Unarmed Combat"
-source = { book = "sr5", page = 132 }
+source = { book = "book/sr5", page = 132 }
 
-[unarmed-combat.specializations]
+["skill/unarmed-combat".specializations]
 blocking = "Blocking"
 cyber-implants = "Cyber Implants"
 subduing-combat = "Subduing Combat"
 
-[disguise]
+["skill/disguise"]
 name = "Disguise"
-source = { book = "sr5", page = 133 }
+source = { book = "book/sr5", page = 133 }
 
-[disguise.specializations]
+["skill/disguise".specializations]
 camouflage = "Camouflage"
 cosmetic = "Cosmetic"
 theatrical = "Theatrical"
 trideo-video = "Trideo & Video"
 
-[diving]
+["skill/diving"]
 name = "Diving"
-source = { book = "sr5", page = 133 }
+source = { book = "book/sr5", page = 133 }
 
-[diving.specializations]
+["skill/diving".specializations]
 liquid-breathing-apparatus = "Liquid Breathing Apparatus"
 mixed-gas = "Mixed Gas"
 oxygen-extraction = "Oxygen Extraction"
@@ -121,25 +121,25 @@ commercial = "Commercial"
 military = "Military"
 controlled-hyperventilation = "Controlled Hyperventilation"
 
-[escape-artist]
+["skill/escape-artist"]
 name = "Escape Artist"
-source = { book = "sr5", page = 133 }
+source = { book = "book/sr5", page = 133 }
 
-[escape-artist.specializations]
+["skill/escape-artist".specializations]
 cuffs = "Cuffs"
 ropes = "Ropes"
 zip-ties = "Zip Ties"
 contortionism = "Contortionism"
 
-[flight]
+["skill/flight"]
 name = "Flight"
-source = { book = "hs", page = 164 }
+source = { book = "book/hs", page = 164 }
 
-[free-fall]
+["skill/free-fall"]
 name = "Free-Fall"
-source = { book = "sr5", page = 133 }
+source = { book = "book/sr5", page = 133 }
 
-[free-fall.specializations]
+["skill/free-fall".specializations]
 base-jumping = "BASE Jumping"
 break-fall = "Break-Fall"
 bungee = "Bungee"
@@ -151,11 +151,11 @@ static-line = "Static Line"
 wingsuit = "Wingsuit"
 zipline = "Zipline"
 
-[gymnastics]
+["skill/gymnastics"]
 name = "Gymnastics"
-source = { book = "sr5", page = 133 }
+source = { book = "book/sr5", page = 133 }
 
-[gymnastics.specializations]
+["skill/gymnastics".specializations]
 balance = "Balance"
 climbing = "Climbing"
 dance = "Dance"
@@ -163,20 +163,20 @@ leaping = "Leaping"
 parkour = "Parkour"
 rolling = "Rolling"
 
-[palming]
+["skill/palming"]
 name = "Palming"
-source = { book = "sr5", page = 133 }
+source = { book = "book/sr5", page = 133 }
 
-[palming.specializations]
+["skill/palming".specializations]
 legerdemain = "Legerdemain"
 pickpocket = "Pickpocket"
 pilfering = "Pilfering"
 
-[perception]
+["skill/perception"]
 name = "Perception"
-source = { book = "sr5", page = 133 }
+source = { book = "book/sr5", page = 133 }
 
-[perception.specializations]
+["skill/perception".specializations]
 hearing = "Hearing"
 scent = "Scent"
 searching = "Searching"
@@ -185,31 +185,31 @@ touch = "Touch"
 visual = "Visual"
 numinous-perception = "Numinous Perception"
 
-[running]
+["skill/running"]
 name = "Running"
-source = { book = "sr5", page = 133 }
+source = { book = "book/sr5", page = 133 }
 
-[running.specializations]
+["skill/running".specializations]
 distance = "Distance"
 sprinting = "Sprinting"
 desert = "Desert"
 urban = "Urban"
 wilderness = "Wilderness"
 
-[sneaking]
+["skill/sneaking"]
 name = "Sneaking"
-source = { book = "sr5", page = 133 }
+source = { book = "book/sr5", page = 133 }
 
-[sneaking.specializations]
+["skill/sneaking".specializations]
 jungle = "Jungle"
 urban = "Urban"
 desert = "Desert"
 
-[survival]
+["skill/survival"]
 name = "Survival"
-source = { book = "sr5", page = 133 }
+source = { book = "book/sr5", page = 133 }
 
-[survival.specializations]
+["skill/survival".specializations]
 desert = "Desert"
 forest = "Forest"
 jungle = "Jungle"
@@ -217,19 +217,19 @@ mountain = "Mountain"
 polar = "Polar"
 urban = "Urban"
 
-[swimming]
+["skill/swimming"]
 name = "Swimming"
-source = { book = "sr5", page = 134 }
+source = { book = "book/sr5", page = 134 }
 
-[swimming.specializations]
+["skill/swimming".specializations]
 dash = "Dash"
 long-distance = "Long Distance"
 
-[tracking]
+["skill/tracking"]
 name = "Tracking"
-source = { book = "sr5", page = 134 }
+source = { book = "book/sr5", page = 134 }
 
-[tracking.specializations]
+["skill/tracking".specializations]
 desert = "Desert"
 forest = "Forest"
 jungle = "Jungle"
@@ -237,19 +237,19 @@ mountain = "Mountain"
 polar = "Polar"
 urban = "Urban"
 
-[con]
+["skill/con"]
 name = "Con"
-source = { book = "sr5", page = 138 }
+source = { book = "book/sr5", page = 138 }
 
-[con.specializations]
+["skill/con".specializations]
 fast-talking = "Fast Talking"
 seduction = "Seduction"
 
-[etiquette]
+["skill/etiquette"]
 name = "Etiquette"
-source = { book = "sr5", page = 138 }
+source = { book = "book/sr5", page = 138 }
 
-[etiquette.specializations]
+["skill/etiquette".specializations]
 corporate = "Corporate"
 high-society = "High Society"
 media = "Media"
@@ -257,73 +257,73 @@ mercenary = "Mercenary"
 street = "Street"
 yakuza = "Yakuza"
 
-[impersonation]
+["skill/impersonation"]
 name = "Impersonation"
-source = { book = "sr5", page = 138 }
+source = { book = "book/sr5", page = 138 }
 
-[impersonation.specializations]
+["skill/impersonation".specializations]
 dwarf = "Dwarf"
 elf = "Elf"
 human = "Human"
 ork = "Ork"
 troll = "Troll"
 
-[instruction]
+["skill/instruction"]
 name = "Instruction"
-source = { book = "sr5", page = 138 }
+source = { book = "book/sr5", page = 138 }
 
-[instruction.specializations]
+["skill/instruction".specializations]
 combat = "Combat"
 language = "Language"
 magical = "Magical"
 academic-knowledge = "Academic Knowledge"
 street-knowledge = "Street Knowledge"
 
-[intimidation]
+["skill/intimidation"]
 name = "Intimidation"
-source = { book = "sr5", page = 139 }
+source = { book = "book/sr5", page = 139 }
 
-[intimidation.specializations]
+["skill/intimidation".specializations]
 interrogation = "Interrogation"
 mental = "Mental"
 physical = "Physical"
 torture = "Torture"
 
-[leadership]
+["skill/leadership"]
 name = "Leadership"
-source = { book = "sr5", page = 139 }
+source = { book = "book/sr5", page = 139 }
 
-[leadership.specializations]
+["skill/leadership".specializations]
 command = "Command"
 direct = "Direct"
 inspire = "Inspire"
 rally = "Rally"
 
-[negotiation]
+["skill/negotiation"]
 name = "Negotiation"
-source = { book = "sr5", page = 139 }
+source = { book = "book/sr5", page = 139 }
 
-[negotiation.specializations]
+["skill/negotiation".specializations]
 bargaining = "Bargaining"
 contracts = "Contracts"
 diplomacy = "Diplomacy"
 
-[performance]
+["skill/performance"]
 name = "Performance"
-source = { book = "sr5", page = 139 }
+source = { book = "book/sr5", page = 139 }
 
-[performance.specializations]
+["skill/performance".specializations]
 presentation = "Presentation"
 acting = "Acting"
 comedy = "Comedy"
 musical-instrument = "Musical Instrument"
 magic = "Magic"
 
-[alchemy]
+["skill/alchemy"]
 name = "Alchemy"
-source = { book = "sr5", page = 142 }
+source = { book = "book/sr5", page = 142 }
 
-[alchemy.specializations]
+["skill/alchemy".specializations]
 command = "Command"
 contact = "Contact"
 time = "Time"
@@ -333,28 +333,28 @@ health-spells = "Health Spells"
 illusion-spells = "Illusion Spells"
 manipulation-spells = "Manipulation Spells"
 
-[arcana]
+["skill/arcana"]
 name = "Arcana"
-source = { book = "sr5", page = 142 }
+source = { book = "book/sr5", page = 142 }
 
-[arcana.specializations]
+["skill/arcana".specializations]
 spell-design = "Spell Design"
 focus-design = "Focus Design"
 spirit-formula = "Spirit Formula"
 
-[artificing]
+["skill/artificing"]
 name = "Artificing"
-source = { book = "sr5", page = 142 }
+source = { book = "book/sr5", page = 142 }
 
-[artificing.specializations]
+["skill/artificing".specializations]
 focus-analysis = "Focus Analysis"
 crafting = "Crafting"
 
-[assensing]
+["skill/assensing"]
 name = "Assensing"
-source = { book = "sr5", page = 142 }
+source = { book = "book/sr5", page = 142 }
 
-[assensing.specializations]
+["skill/assensing".specializations]
 aura-reading = "Aura Reading"
 astral-signatures = "Astral Signatures"
 metahumans = "Metahumans"
@@ -362,20 +362,20 @@ spirits = "Spirits"
 foci = "Foci"
 wards = "Wards"
 
-[astral-combat]
+["skill/astral-combat"]
 name = "Astral Combat"
-source = { book = "sr5", page = 142 }
+source = { book = "book/sr5", page = 142 }
 
-[astral-combat.specializations]
+["skill/astral-combat".specializations]
 magicians = "Magicians"
 spirits = "Spirits"
 mana-barriers = "Mana Barriers"
 
-[banishing]
+["skill/banishing"]
 name = "Banishing"
-source = { book = "sr5", page = 142 }
+source = { book = "book/sr5", page = 142 }
 
-[banishing.specializations]
+["skill/banishing".specializations]
 spirits-of-air = "Spirits of Air"
 spirits-of-beasts = "Spirits of Beasts"
 spirits-of-earth = "Spirits of Earth"
@@ -383,11 +383,11 @@ spirits-of-fire = "Spirits of Fire"
 spirits-of-man = "Spirits of Man"
 spirits-of-water = "Spirits of Water"
 
-[binding]
+["skill/binding"]
 name = "Binding"
-source = { book = "sr5", page = 142 }
+source = { book = "book/sr5", page = 142 }
 
-[binding.specializations]
+["skill/binding".specializations]
 spirits-of-air = "Spirits of Air"
 spirits-of-beasts = "Spirits of Beasts"
 spirits-of-earth = "Spirits of Earth"
@@ -395,49 +395,49 @@ spirits-of-fire = "Spirits of Fire"
 spirits-of-man = "Spirits of Man"
 spirits-of-water = "Spirits of Water"
 
-[counterspelling]
+["skill/counterspelling"]
 name = "Counterspelling"
-source = { book = "sr5", page = 142 }
+source = { book = "book/sr5", page = 142 }
 
-[counterspelling.specializations]
+["skill/counterspelling".specializations]
 combat-spells = "Combat Spells"
 detection-spells = "Detection Spells"
 health-spells = "Health Spells"
 illusion-spells = "Illusion Spells"
 manipulation-spells = "Manipulation Spells"
 
-[disenchanting]
+["skill/disenchanting"]
 name = "Disenchanting"
-source = { book = "sr5", page = 142 }
+source = { book = "book/sr5", page = 142 }
 
-[disenchanting.specializations]
+["skill/disenchanting".specializations]
 alchemical-preparations = "Alchemical Preparations"
 power-foci = "Power Foci"
 
-[ritual-spellcasting]
+["skill/ritual-spellcasting"]
 name = "Ritual Spellcasting"
-source = { book = "sr5", page = 142 }
+source = { book = "book/sr5", page = 142 }
 
-[ritual-spellcasting.specializations]
+["skill/ritual-spellcasting".specializations]
 anchored = "Anchored"
 spell = "Spell"
 
-[spellcasting]
+["skill/spellcasting"]
 name = "Spellcasting"
-source = { book = "sr5", page = 143 }
+source = { book = "book/sr5", page = 143 }
 
-[spellcasting.specializations]
+["skill/spellcasting".specializations]
 combat-spells = "Combat Spells"
 detection-spells = "Detection Spells"
 health-spells = "Health Spells"
 illusion-spells = "Illusion Spells"
 manipulation-spells = "Manipulation Spells"
 
-[summoning]
+["skill/summoning"]
 name = "Summoning"
-source = { book = "sr5", page = 143 }
+source = { book = "book/sr5", page = 143 }
 
-[summoning.specializations]
+["skill/summoning".specializations]
 spirits-of-air = "Spirits of Air"
 spirits-of-beasts = "Spirits of Beasts"
 spirits-of-earth = "Spirits of Earth"
@@ -445,35 +445,35 @@ spirits-of-fire = "Spirits of Fire"
 spirits-of-man = "Spirits of Man"
 spirits-of-water = "Spirits of Water"
 
-[compiling]
+["skill/compiling"]
 name = "Compiling"
-source = { book = "sr5", page = 143 }
+source = { book = "book/sr5", page = 143 }
 
-[compiling.specializations]
+["skill/compiling".specializations]
 data-sprites = "Data Sprites"
 machine-sprites = "Machine Sprites"
 
-[decompiling]
+["skill/decompiling"]
 name = "Decompiling"
-source = { book = "sr5", page = 143 }
+source = { book = "book/sr5", page = 143 }
 
-[decompiling.specializations]
+["skill/decompiling".specializations]
 courier-sprites = "Courier Sprites"
 fault-sprites = "Fault Sprites"
 
-[registering]
+["skill/registering"]
 name = "Registering"
-source = { book = "sr5", page = 143 }
+source = { book = "book/sr5", page = 143 }
 
-[registering.specializations]
+["skill/registering".specializations]
 crack-sprites = "Crack Sprites"
 data-sprites = "Data Sprites"
 
-[aeronautics-mechanic]
+["skill/aeronautics-mechanic"]
 name = "Aeronautics Mechanic"
-source = { book = "sr5", page = 143 }
+source = { book = "book/sr5", page = 143 }
 
-[aeronautics-mechanic.specializations]
+["skill/aeronautics-mechanic".specializations]
 aerospace = "Aerospace"
 fixed-wing = "Fixed Wing"
 lta = "LTA (blimp)"
@@ -481,11 +481,11 @@ rotary-wing = "Rotary Wing"
 tilt-wing = "Tilt Wing"
 vector-thrust = "Vector Thrust"
 
-[animal-handling]
+["skill/animal-handling"]
 name = "Animal Handling"
-source = { book = "sr5", page = 143 }
+source = { book = "book/sr5", page = 143 }
 
-[animal-handling.specializations]
+["skill/animal-handling".specializations]
 cat = "Cat"
 bird = "Bird"
 hell-hound = "Hell Hound"
@@ -495,11 +495,11 @@ herding = "Herding"
 riding = "Riding"
 training = "Training"
 
-[armorer]
+["skill/armorer"]
 name = "Armorer"
-source = { book = "sr5", page = 143 }
+source = { book = "book/sr5", page = 143 }
 
-[armorer.specializations]
+["skill/armorer".specializations]
 armor = "Armor"
 artillery = "Artillery"
 explosives = "Explosives"
@@ -508,143 +508,143 @@ melee-weapons = "Melee Weapons"
 heavy-weapons = "Heavy Weapons"
 weapon-accessories = "Weapon Accessories"
 
-[artisan]
+["skill/artisan"]
 name = "Artisan"
-source = { book = "sr5", page = 143 }
+source = { book = "book/sr5", page = 143 }
 
-[artisan.specializations]
+["skill/artisan".specializations]
 cooking = "Cooking"
 sculpting = "Sculpting"
 drawing = "Drawing"
 carpentry = "Carpentry"
 
-[automotive-mechanic]
+["skill/automotive-mechanic"]
 name = "Automotive Mechanic"
-source = { book = "sr5", page = 143 }
+source = { book = "book/sr5", page = 143 }
 
-[automotive-mechanic.specializations]
+["skill/automotive-mechanic".specializations]
 walker = "Walker"
 hover = "Hover"
 tracked = "Tracked"
 wheeled = "Wheeled"
 
-[biotechnology]
+["skill/biotechnology"]
 name = "Biotechnology"
-source = { book = "sr5", page = 144 }
+source = { book = "book/sr5", page = 144 }
 
-[biotechnology.specializations]
+["skill/biotechnology".specializations]
 bioinformatics = "Bioinformatics"
 bioware = "Bioware"
 cloning = "Cloning"
 gene-therapy = "Gene Therapy"
 vat-maintenance = "Vat Maintenance"
 
-[chemistry]
+["skill/chemistry"]
 name = "Chemistry"
-source = { book = "sr5", page = 144 }
+source = { book = "book/sr5", page = 144 }
 
-[chemistry.specializations]
+["skill/chemistry".specializations]
 analytical = "Analytical"
 biochemistry = "Biochemistry"
 inorganic = "Inorganic"
 organic = "Organic"
 physical = "Physical"
 
-[computer]
+["skill/computer"]
 name = "Computer"
-source = { book = "sr5", page = 144 }
+source = { book = "book/sr5", page = 144 }
 
-[computer.specializations]
+["skill/computer".specializations]
 edit-file = "Edit File"
 matrix-perception = "Matrix Perception"
 matrix-search = "Matrix Search"
 
-[cybercombat]
+["skill/cybercombat"]
 name = "Cybercombat"
-source = { book = "sr5", page = 144 }
+source = { book = "book/sr5", page = 144 }
 
-[cybercombat.specializations]
+["skill/cybercombat".specializations]
 devices = "Devices"
 grids = "Grids"
 ic = "IC"
 personas = "Personas"
 sprites = "Sprites"
 
-[cybertechnology]
+["skill/cybertechnology"]
 name = "Cybertechnology"
-source = { book = "sr5", page = 144 }
+source = { book = "book/sr5", page = 144 }
 
-[cybertechnology.specializations]
+["skill/cybertechnology".specializations]
 bodyware = "Bodyware"
 cyberlimbs = "Cyberlimbs"
 headware = "Headware"
 repair = "Repair"
 
-[demolitions]
+["skill/demolitions"]
 name = "Demolitions"
-source = { book = "sr5", page = 144 }
+source = { book = "book/sr5", page = 144 }
 
-[demolitions.specializations]
+["skill/demolitions".specializations]
 commercial-explosives = "Commercial Explosives"
 defusing = "Defusing"
 improvised-explosives = "Improvised Explosives"
 plastic-explosives = "Plastic Explosives"
 
-[electronic-warfare]
+["skill/electronic-warfare"]
 name = "Electronic Warfare"
-source = { book = "sr5", page = 144 }
+source = { book = "book/sr5", page = 144 }
 
-[electronic-warfare.specializations]
+["skill/electronic-warfare".specializations]
 communications = "Communications"
 encryption = "Encryption"
 jamming = "Jamming"
 sensor-operations = "Sensor Operations"
 
-[first-aid]
+["skill/first-aid"]
 name = "First Aid"
-source = { book = "sr5", page = 144 }
+source = { book = "book/sr5", page = 144 }
 
-[first-aid.specializations]
+["skill/first-aid".specializations]
 gunshot-wounds = "Gunshot Wounds"
 resuscitation = "Resuscitation"
 broken-bones = "Broken Bones"
 burns = "Burns"
 
-[forgery]
+["skill/forgery"]
 name = "Forgery"
-source = { book = "sr5", page = 144 }
+source = { book = "book/sr5", page = 144 }
 
-[forgery.specializations]
+["skill/forgery".specializations]
 counterfeiting = "Counterfeiting"
 credstick-forgery = "Credstick Forgery"
 false-id = "False ID"
 image-doctoring = "Image Doctoring"
 paper-forgery = "Paper Forgery"
 
-[hacking]
+["skill/hacking"]
 name = "Hacking"
-source = { book = "sr5", page = 145 }
+source = { book = "book/sr5", page = 145 }
 
-[hacking.specializations]
+["skill/hacking".specializations]
 devices = "Devices"
 files = "Files"
 hosts = "Hosts"
 personas = "Personas"
 
-[hardware]
+["skill/hardware"]
 name = "Hardware"
-source = { book = "sr5", page = 145 }
+source = { book = "book/sr5", page = 145 }
 
-[hardware.specializations]
+["skill/hardware".specializations]
 commlinks = "Commlinks"
 cyberdecks = "Cyberdecks"
 smartguns = "Smartguns"
 
-[industrial-mechanic]
+["skill/industrial-mechanic"]
 name = "Industrial Mechanic"
-source = { book = "sr5", page = 145 }
+source = { book = "book/sr5", page = 145 }
 
-[industrial-mechanic.specializations]
+["skill/industrial-mechanic".specializations]
 electrical-power-systems = "Electrical Power Systems"
 hydraulics = "Hydraulics"
 hvac = "HVAC"
@@ -652,22 +652,22 @@ industrial-robotics = "Industrial Robotics"
 structural = "Structural"
 welding = "Welding"
 
-[locksmith]
+["skill/locksmith"]
 name = "Locksmith"
-source = { book = "sr5", page = 145 }
+source = { book = "book/sr5", page = 145 }
 
-[locksmith.specializations]
+["skill/locksmith".specializations]
 combination = "Combination"
 keypad = "Keypad"
 maglock = "Maglock"
 tumbler = "Tumbler"
 voice-recognition = "Voice Recognition"
 
-[medicine]
+["skill/medicine"]
 name = "Medicine"
-source = { book = "sr5", page = 145 }
+source = { book = "book/sr5", page = 145 }
 
-[medicine.specializations]
+["skill/medicine".specializations]
 cosmetic-surgery = "Cosmetic Surgery"
 extended-care = "Extended Care"
 implant-surgery = "Implant Surgery"
@@ -675,64 +675,64 @@ magical-health = "Magical Health"
 organ-culture = "Organ Culture"
 trauma-surgery = "Trauma Surgery"
 
-[nautical-mechanic]
+["skill/nautical-mechanic"]
 name = "Nautical Mechanic"
-source = { book = "sr5", page = 145 }
+source = { book = "book/sr5", page = 145 }
 
-[nautical-mechanic.specializations]
+["skill/nautical-mechanic".specializations]
 motorboat = "Motorboat"
 sailboat = "Sailboat"
 ship = "Ship"
 submarine = "Submarine"
 
-[navigation]
+["skill/navigation"]
 name = "Navigation"
-source = { book = "sr5", page = 145 }
+source = { book = "book/sr5", page = 145 }
 
-[navigation.specializations]
+["skill/navigation".specializations]
 augmented-reality-markers = "Augmented Reality Markers"
 celestial = "Celestial"
 compass = "Compass"
 maps = "Maps"
 gps = "GPS"
 
-[software]
+["skill/software"]
 name = "Software"
-source = { book = "sr5", page = 145 }
+source = { book = "book/sr5", page = 145 }
 
-[software.specializations]
+["skill/software".specializations]
 data-bombs = "Data Bombs"
 editor = "Editor"
 resonance-spike = "Resonance Spike"
 tattletale = "Tattletale"
 
-[gunnery]
+["skill/gunnery"]
 name = "Gunnery"
-source = { book = "sr5", page = 146 }
+source = { book = "book/sr5", page = 146 }
 
-[gunnery.specializations]
+["skill/gunnery".specializations]
 artillery = "Artillery"
 ballistic = "Ballistic"
 energy = "Energy"
 guided-missile = "Guided Missile"
 rocket = "Rocket"
 
-[pilot-aerospace]
+["skill/pilot-aerospace"]
 name = "Pilot Aerospace"
-source = { book = "sr5", page = 146 }
+source = { book = "book/sr5", page = 146 }
 
-[pilot-aerospace.specializations]
+["skill/pilot-aerospace".specializations]
 deep-space = "Deep Space"
 launch-craft = "Launch Craft"
 remote-operation = "Remote Operation"
 semiballistic = "Semiballistic"
 suborbital = "Suborbital"
 
-[pilot-aircraft]
+["skill/pilot-aircraft"]
 name = "Pilot Aircraft"
-source = { book = "sr5", page = 147 }
+source = { book = "book/sr5", page = 147 }
 
-[pilot-aircraft.specializations]
+["skill/pilot-aircraft".specializations]
 fixed-wing = "Fixed-Wing"
 lighter-than-air = "Lighter-Than-Air"
 remote-operation = "Remote Operation"
@@ -740,36 +740,36 @@ rotary-wing = "Rotary Wing"
 tilt-wing = "Tilt Wing"
 vectored-thrust = "Vectored Thrust"
 
-[pilot-exotic-vehicle]
+["skill/pilot-exotic-vehicle"]
 name = "Pilot Exotic Vehicle"
-source = { book = "sr5", page = 147 }
+source = { book = "book/sr5", page = 147 }
 
-[pilot-ground-craft]
+["skill/pilot-ground-craft"]
 name = "Pilot Ground Craft"
-source = { book = "sr5", page = 147 }
+source = { book = "book/sr5", page = 147 }
 
-[pilot-ground-craft.specializations]
+["skill/pilot-ground-craft".specializations]
 bike = "Bike"
 hovercraft = "Hovercraft"
 remote-operation = "Remote Operation"
 tracked = "Tracked"
 wheeled = "Wheeled"
 
-[pilot-walker]
+["skill/pilot-walker"]
 name = "Pilot Walker"
-source = { book = "sr5", page = 147 }
+source = { book = "book/sr5", page = 147 }
 
-[pilot-walker.specializations]
+["skill/pilot-walker".specializations]
 biped = "Biped"
 multiped = "Multiped"
 quadruped = "Quadruped"
 remote = "Remote"
 
-[pilot-watercraft]
+["skill/pilot-watercraft"]
 name = "Pilot Watercraft"
-source = { book = "sr5", page = 147 }
+source = { book = "book/sr5", page = 147 }
 
-[pilot-watercraft.specializations]
+["skill/pilot-watercraft".specializations]
 hydrofoil = "Hydrofoil"
 motorboat = "Motorboat"
 remote-operation = "Remote Operation"

@@ -213,7 +213,7 @@ mod tests {
         });
         assert!(lost(&c, &|c| remove_knowledge(c, 0)).is_empty());
         c.qualities.push(QualityPick {
-            id: "aptitude".into(),
+            id: "quality/aptitude".into(),
             knowledge: Some("Law".into()),
             ..Default::default()
         });
@@ -224,14 +224,14 @@ mod tests {
         // A new type keeps the spells, no type drops them.
         set_magic_type(&rules, &mut c, Some(ADEPT.into()));
         assert!(lost(&c, &|c| set_magic_type(&rules, c, None)).is_empty());
-        set_mentor(&rules, &mut c, MENTOR_SPIRIT, Some("shark".into()));
+        set_mentor(&rules, &mut c, MENTOR_SPIRIT, Some("mentor/shark".into()));
         let magic = c.magic.as_mut().unwrap();
         magic.spells.push(Formula {
-            id: "fireball".into(),
+            id: "spell/fireball".into(),
             ..Default::default()
         });
         magic.powers = vec![PowerPick {
-            id: "killing-hands".into(),
+            id: "adept-power/killing-hands".into(),
             mentor: true,
             ..Default::default()
         }];
@@ -242,25 +242,30 @@ mod tests {
         let mentor = |c: &mut Character| set_mentor(&rules, c, MENTOR_SPIRIT, None);
         assert_eq!(lost(&c, &mentor), ["Killing Hands"]);
         // A Way replaces another on purpose, but not the Mentor Spirit.
-        set_way(&rules, &mut c, Some("warriors-way"));
-        let way = |c: &mut Character| set_way(&rules, c, Some("beasts-way"));
+        set_way(&rules, &mut c, Some("quality/warriors-way"));
+        let way = |c: &mut Character| set_way(&rules, c, Some("quality/beasts-way"));
         assert_eq!(lost(&c, &way), ["Mentor Spirit", "Killing Hands"]);
-        set_way(&rules, &mut c, Some("beasts-way"));
-        set_mentor(&rules, &mut c, "beasts-way", Some("cat".into()));
+        set_way(&rules, &mut c, Some("quality/beasts-way"));
+        set_mentor(
+            &rules,
+            &mut c,
+            "quality/beasts-way",
+            Some("mentor/cat".into()),
+        );
         let way = |c: &mut Character| set_way(&rules, c, None);
         assert_eq!(lost(&c, &way), ["Mentor Cat"]);
 
         // A new metatype asks about ranks above its maximum, not about a lower start.
         c.attributes.insert(Attribute::Agility, 2);
         c.attribute_points.insert(Attribute::Agility, 1);
-        let elf = |c: &mut Character| set_metatype(&rules, c, "elf".into());
+        let elf = |c: &mut Character| set_metatype(&rules, c, "metatype/elf".into());
         assert!(lost(&c, &elf).is_empty());
         c.attributes.insert(Attribute::Logic, 6);
-        let troll = |c: &mut Character| set_metatype(&rules, c, "troll".into());
+        let troll = |c: &mut Character| set_metatype(&rules, c, "metatype/troll".into());
         assert_eq!(lost(&c, &troll), ["Logic: 1 rank above the new maximum 5"]);
         let mut from_troll = c.clone();
         troll(&mut from_troll);
-        let human = |c: &mut Character| set_metatype(&rules, c, "human".into());
+        let human = |c: &mut Character| set_metatype(&rules, c, "metatype/human".into());
         assert!(lost(&from_troll, &human).is_empty());
         c.attribute_points.clear();
 
@@ -282,14 +287,14 @@ mod tests {
             ["Priorities", "Play level Street", "Attribute points"]
         );
         // A new magic letter brings its own free skills.
-        c.magic.as_mut().unwrap().free_skills = vec!["pistols".into()];
+        c.magic.as_mut().unwrap().free_skills = vec!["skill/pistols".into()];
         let letter = |c: &mut Character| set_priority(&rules, c, |p| &mut p.magic, Priority::B);
         assert_eq!(lost(&c, &letter), ["Free skill Pistols"]);
 
         let power = &rules.drake_powers[0].id;
         c.qualities = vec![QualityPick {
-            id: "drake".into(),
-            drake_type: Some("western".into()),
+            id: "quality/drake".into(),
+            drake_type: Some("drake-type/western".into()),
             drake_powers: [(power.clone(), 1)].into(),
             ..Default::default()
         }];

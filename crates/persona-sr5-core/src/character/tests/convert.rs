@@ -1,8 +1,8 @@
 use super::*;
 
-const EXTRA_SKILLS: &str = "[[skill]]\nid = \"perception\"\nrating = 6\n\n\
-    [[skill]]\nid = \"sneaking\"\nrating = 6\n\n\
-    [[skill]]\nid = \"gymnastics\"\nrating = 6\n\n[[knowledge]]\nname = \"English\"";
+const EXTRA_SKILLS: &str = "[[skill]]\nid = \"skill/perception\"\nrating = 6\n\n\
+    [[skill]]\nid = \"skill/sneaking\"\nrating = 6\n\n\
+    [[skill]]\nid = \"skill/gymnastics\"\nrating = 6\n\n[[knowledge]]\nname = \"English\"";
 
 #[test]
 fn convert_brick() {
@@ -25,10 +25,10 @@ fn convert_brick() {
     assert_eq!(brick.attribute_points, BTreeMap::from(attributes));
     assert!(brick.skill_groups.is_empty());
     let skills = [
-        ("automatics", 6, 1),
-        ("longarms", 5, 0),
-        ("pistols", 5, 1),
-        ("unarmed-combat", 2, 0),
+        ("skill/automatics", 6, 1),
+        ("skill/longarms", 5, 0),
+        ("skill/pistols", 5, 1),
+        ("skill/unarmed-combat", 2, 0),
     ];
     assert_eq!(points(&brick), skills);
     let karma = brick.karma(&rules);
@@ -97,8 +97,8 @@ fn convert_buys_complete_groups() {
             "rating = 5",
         )
         .replace(
-            "id = \"unarmed-combat\"\nrating = 2",
-            "id = \"unarmed-combat\"\nrating = 4",
+            "id = \"skill/unarmed-combat\"\nrating = 2",
+            "id = \"skill/unarmed-combat\"\nrating = 4",
         )
         .replace("[[knowledge]]\nname = \"English\"", EXTRA_SKILLS);
     let c = converted(&rules, &text, false);
@@ -112,13 +112,13 @@ fn convert_buys_complete_groups() {
     );
     assert_eq!(
         c.skill_groups,
-        BTreeMap::from([("firearms".to_string(), 5)])
+        BTreeMap::from([("skill-group/firearms".to_string(), 5)])
     );
     let skills = [
-        ("unarmed-combat", 4, 0),
-        ("perception", 6, 0),
-        ("sneaking", 6, 0),
-        ("gymnastics", 6, 0),
+        ("skill/unarmed-combat", 4, 0),
+        ("skill/perception", 6, 0),
+        ("skill/sneaking", 6, 0),
+        ("skill/gymnastics", 6, 0),
     ];
     assert_eq!(points(&c), skills);
     assert_eq!(c.karma(&rules).active_skills, 0);
@@ -129,15 +129,15 @@ fn convert_picks_magic_letter() {
     use Priority::*;
     let rules = rules();
     let brick_skills = [
-        ("automatics", 6, 1),
-        ("longarms", 5, 0),
-        ("pistols", 5, 1),
-        ("unarmed-combat", 2, 0),
+        ("skill/automatics", 6, 1),
+        ("skill/longarms", 5, 0),
+        ("skill/pistols", 5, 1),
+        ("skill/unarmed-combat", 2, 0),
     ];
     // Adept Magic 3: only D (rating 2) fits; type 20 + rank 2 = 30. Metatype A's
     // 5 special points take Edge 2 and Magic 3. Skills C (122), attributes E (65),
     // so Resources B.
-    let adept = magical(BRICK, "type = \"adept\"", "magic = 3\n");
+    let adept = magical(BRICK, "type = \"magic-type/adept\"", "magic = 3\n");
     let c = converted(&rules, &adept, false);
     let p = Priorities {
         magic: D,
@@ -161,7 +161,7 @@ fn convert_picks_magic_letter() {
     assert_eq!((karma.magic_type, karma.attributes), (0, 0));
 
     // Magic 1 is below every adept option: magic stays E, as for Brick.
-    let low = magical(BRICK, "type = \"adept\"", "magic = 1\n");
+    let low = magical(BRICK, "type = \"magic-type/adept\"", "magic = 1\n");
     let c = converted(&rules, &low, false);
     assert_eq!(
         c.creation,
@@ -173,19 +173,19 @@ fn convert_picks_magic_letter() {
     assert!(
         c.creation_report(&rules)
             .errors
-            .contains(&"magic type `adept`: not available at priority E".to_owned())
+            .contains(&"magic type `magic-type/adept`: not available at priority E".to_owned())
     );
 
     // Aspected sorcery, Magic 5, members at 4. Magic B: 15 + ranks 2-5 (70)
     // + free group 3 x 20 = 145; Edge 10 (metatype A), attributes E 65,
     // skills D 122 = 342, Resources C. Magic D (skills B, Resources C) ties
     // at 342 but comes later; Magic C reaches 342 only with Resources D.
-    let sorcery = "[[skill]]\nid = \"spellcasting\"\nrating = 4\n\n\
-        [[skill]]\nid = \"counterspelling\"\nrating = 4\n\n\
-        [[skill]]\nid = \"ritual-spellcasting\"\nrating = 4\n\n[[knowledge]]";
+    let sorcery = "[[skill]]\nid = \"skill/spellcasting\"\nrating = 4\n\n\
+        [[skill]]\nid = \"skill/counterspelling\"\nrating = 4\n\n\
+        [[skill]]\nid = \"skill/ritual-spellcasting\"\nrating = 4\n\n[[knowledge]]";
     let aspected = magical(
         &BRICK.replacen("[[knowledge]]", sorcery, 1),
-        "type = \"aspected-magician\"\naspect = \"sorcery\"\ntradition = \"hermetic\"",
+        "type = \"magic-type/aspected-magician\"\naspect = \"skill-group/sorcery\"\ntradition = \"tradition/hermetic\"",
         "magic = 5\n",
     );
     let c = converted(&rules, &aspected, false);
@@ -202,7 +202,7 @@ fn convert_picks_magic_letter() {
     );
     assert!(c.skill_groups.is_empty());
     assert_eq!(points(&c), brick_skills);
-    assert_eq!(c.skill_rating(&rules, "spellcasting", None), 4);
+    assert_eq!(c.skill_rating(&rules, "skill/spellcasting", None), 4);
     let karma = c.karma(&rules);
     assert_eq!(
         karma.attributes + karma.active_skills + karma.specializations,

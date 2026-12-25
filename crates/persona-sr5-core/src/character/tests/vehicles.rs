@@ -10,7 +10,7 @@ fn driver(gear: &str) -> Character {
     c.qualities.clear();
     c.skill_groups.clear();
     c.attributes.insert(Attribute::Reaction, 4);
-    let skill = "id = \"pilot-ground-craft\"\nrating = 3\n\
+    let skill = "id = \"skill/pilot-ground-craft\"\nrating = 3\n\
         specializations = [\"bike\", \"remote-operation\", \"wheeled\"]";
     c.skills = vec![toml::from_str(skill).unwrap()];
     c

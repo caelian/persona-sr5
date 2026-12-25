@@ -1,45 +1,45 @@
 # Notoriety: Core p.368, GRW p.371; Bad Rep +3: Core p.79, GRW p.89.
 
 [[quality]]
-id = "low-light-vision"
+id = "quality/low-light-vision"
 kind = "positive"
 
 [[quality]]
-id = "thermographic-vision"
+id = "quality/thermographic-vision"
 kind = "positive"
 
 [[quality]]
-id = "pathogen-toxin-resistance"
+id = "quality/pathogen-toxin-resistance"
 kind = "positive"
 effects = [
     { dice = { pool = { test = "toxin-resistance" }, by = 2 } },
-    { dice = { when = "resisting-pathogens", by = 2 } },
+    { dice = { when = "condition/resisting-pathogens", by = 2 } },
 ]
 
 [[quality]]
-id = "reach"
+id = "quality/reach"
 kind = "positive"
 effects = [{ modify = { stat = "reach", by = 1 } }]
 
 [[quality]]
-id = "dermal-armor"
+id = "quality/dermal-armor"
 kind = "positive"
 effects = [{ modify = { stat = "armor", by = 1 } }]
 
 [[quality]]
-id = "ambidextrous"
+id = "quality/ambidextrous"
 kind = "positive"
 karma = 4
 effects = ["no-off-hand"]
 
 [[quality]]
-id = "analytical-mind"
+id = "quality/analytical-mind"
 kind = "positive"
 karma = 5
-effects = [{ dice = { pool = { attribute = "logic" }, by = 2, when = "analysing-clues" } }]
+effects = [{ dice = { pool = { attribute = "logic" }, by = 2, when = "condition/analysing-clues" } }]
 
 [[quality]]
-id = "aptitude"
+id = "quality/aptitude"
 kind = "positive"
 karma = 14
 # One skill may reach 7 at creation (Core p.72 / GRW p.86); 13 later is career play.
@@ -49,46 +49,46 @@ karma = 14
 effects = [{ modify = { stat = { skill-max = "chosen" }, by = 1 } }]
 
 [[quality]]
-id = "astral-chameleon"
+id = "quality/astral-chameleon"
 kind = "positive"
 karma = 10
 requires = "magic"
 
 [[quality]]
-id = "bilingual"
+id = "quality/bilingual"
 kind = "positive"
 karma = 5
 effects = [{ modify = { stat = "native-languages", by = 1 } }]
 
 [[quality]]
-id = "blandness"
+id = "quality/blandness"
 kind = "positive"
 karma = 8
 effects = [{ modify = { stat = "notoriety", by = -1 } }]
 
 [[quality]]
-id = "catlike"
+id = "quality/catlike"
 kind = "positive"
 karma = 7
-effects = [{ dice = { pool = { skill = "sneaking" }, by = 2 } }]
+effects = [{ dice = { pool = { skill = "skill/sneaking" }, by = 2 } }]
 
 [[quality]]
-id = "codeslinger"
+id = "quality/codeslinger"
 kind = "positive"
 karma = 10
 effects = [{ dice = { pool = { matrix-action = "chosen" }, by = 2 } }]
 
 [[quality]]
-id = "double-jointed"
+id = "quality/double-jointed"
 kind = "positive"
 karma = 6
-effects = [{ dice = { pool = { skill = "escape-artist" }, by = 2 } }]
+effects = [{ dice = { pool = { skill = "skill/escape-artist" }, by = 2 } }]
 
 [[quality]]
-id = "exceptional-attribute"
+id = "quality/exceptional-attribute"
 kind = "positive"
 karma = 14
-requires = { not = { quality = "lucky" } }
+requires = { not = { quality = "quality/lucky" } }
 effects = [
     { choose = { attribute = [
         "body", "agility", "reaction", "strength", "willpower",
@@ -97,45 +97,45 @@ effects = [
 ]
 
 [[quality]]
-id = "first-impression"
+id = "quality/first-impression"
 kind = "positive"
 karma = 11
 effects = [
-    { dice = { pool = { category = "social" }, by = 2, when = "first-meeting" } },
+    { dice = { pool = { category = "social" }, by = 2, when = "condition/first-meeting" } },
     { modify = { stat = "notoriety", by = -1 } },
 ]
 
 [[quality]]
-id = "focused-concentration"
+id = "quality/focused-concentration"
 kind = "positive"
 # Core p.74 / GRW p.84. Ruling (user): Spellcasting available (Adept Spell opens it) or technomancer.
 ratings = [4, 8, 12, 16, 20, 24]
-requires = { any = [{ skill = "spellcasting" }, { magic-type = "technomancer" }] }
+requires = { any = [{ skill = "skill/spellcasting" }, { magic-type = "magic-type/technomancer" }] }
 effects = [{ modify = { stat = "sustain-free", by = [1, 2, 3, 4, 5, 6] } }]
 
 [[quality]]
-id = "gearhead"
+id = "quality/gearhead"
 kind = "positive"
 karma = 11
 # Speed or Handling +1 for 1D6 minutes in vehicle combat or chases (GRW p.85 errata).
 unmodelled = true
 
 [[quality]]
-id = "guts"
+id = "quality/guts"
 kind = "positive"
 karma = 10
-effects = [{ dice = { when = "resisting-fear", by = 2 } }]
+effects = [{ dice = { when = "condition/resisting-fear", by = 2 } }]
 
 [[quality]]
-id = "high-pain-tolerance"
+id = "quality/high-pain-tolerance"
 kind = "positive"
 # Not with Pain Resistance (Core p.74, GRW p.84), pain editor or damage compensators. Ruling (user, 2026-12-24): ignores boxes on each monitor.
 ratings = [7, 14, 21]
-requires = { not = { any = [{ adept-power = "pain-resistance" }, { gear = "bio/pain-editor" }, { gear = "bio/damage-compensators" }] } }
+requires = { not = { any = [{ adept-power = "adept-power/pain-resistance" }, { gear = "bio/pain-editor" }, { gear = "bio/damage-compensators" }] } }
 effects = [{ modify = { stat = "wound-boxes-ignored", by = [1, 2, 3] } }]
 
 [[quality]]
-id = "home-ground"
+id = "quality/home-ground"
 kind = "positive"
 karma-parts.category = [
     { id = "astral-acclimation", karma = 10 },
@@ -150,57 +150,57 @@ detail = true
 repeatable = true
 # The Transporter: chase tests and Sneaking per GRW p.87; Core p.75 says Evasion tests (DE wins).
 effects = [
-    { dice = { when = "in-home-ground-host", by = { category = { digital-turf = 2 } } } },
-    { dice = { when = "chasing-on-home-ground", by = { category = { the-transporter = 2 } } } },
-    { dice = { pool = { skill = "sneaking" }, by = { category = { the-transporter = 2 } }, when = "evading-on-home-ground" } },
-    { dice = { when = "finding-a-hideout", by = { category = { on-the-lam = 2 } } } },
-    { dice = { pool = "knowledge", when = "gang-knowledge", by = { category = { street-politics = 2 } } } },
+    { dice = { when = "condition/in-home-ground-host", by = { category = { digital-turf = 2 } } } },
+    { dice = { when = "condition/chasing-on-home-ground", by = { category = { the-transporter = 2 } } } },
+    { dice = { pool = { skill = "skill/sneaking" }, by = { category = { the-transporter = 2 } }, when = "condition/evading-on-home-ground" } },
+    { dice = { when = "condition/finding-a-hideout", by = { category = { on-the-lam = 2 } } } },
+    { dice = { pool = "knowledge", when = "condition/gang-knowledge", by = { category = { street-politics = 2 } } } },
 ]
 # Astral Acclimation (background count) and You Know a Guy (Street Cred).
 unmodelled = true
 
 [[quality]]
-id = "human-looking"
+id = "quality/human-looking"
 kind = "positive"
 karma = 6
-requires = { any = [{ metatype = "elf" }, { metatype = "dwarf" }, { metatype = "ork" }] }
+requires = { any = [{ metatype = "metatype/elf" }, { metatype = "metatype/dwarf" }, { metatype = "metatype/ork" }] }
 
 [[quality]]
-id = "indomitable"
+id = "quality/indomitable"
 kind = "positive"
 # The pick's `limits` split the levels over the limits (Core p.75, GRW p.84).
 ratings = [8, 16, 24]
 effects = [{ modify = { stat = { limit = "chosen" }, by = 1 } }]
 
 [[quality]]
-id = "juryrigger"
+id = "quality/juryrigger"
 kind = "positive"
 # Technical skills per GRW p.86; Core p.75 says Mechanical tests (DE wins).
 karma = 10
 effects = [
-    { dice = { pool = { category = "technical" }, by = 2, when = "juryrigging" } },
-    { threshold = { pool = { category = "technical" }, by = -1, when = "juryrigging" } },
+    { dice = { pool = { category = "technical" }, by = 2, when = "condition/juryrigging" } },
+    { threshold = { pool = { category = "technical" }, by = -1, when = "condition/juryrigging" } },
 ]
 
 [[quality]]
-id = "lucky"
+id = "quality/lucky"
 kind = "positive"
 karma = 12
-requires = { not = { quality = "exceptional-attribute" } }
+requires = { not = { quality = "quality/exceptional-attribute" } }
 effects = [
     { modify = { stat = { attribute-max = "edge" }, by = 1 } },
     { modify = { stat = "notoriety", by = -1 } },
 ]
 
 [[quality]]
-id = "magic-resistance"
+id = "quality/magic-resistance"
 kind = "positive"
 ratings = [6, 12, 18, 24]
-requires = { not = { any = ["magic", { quality = "drake" }] } }
-effects = [{ dice = { when = "resisting-spells", by = [1, 2, 3, 4] } }]
+requires = { not = { any = ["magic", { quality = "quality/drake" }] } }
+effects = [{ dice = { when = "condition/resisting-spells", by = [1, 2, 3, 4] } }]
 
 [[quality]]
-id = "mentor-spirit"
+id = "quality/mentor-spirit"
 kind = "positive"
 # Awakened only per the mentor spirit rules (Core p.320 / GRW p.319), not the quality text.
 karma = 5
@@ -208,74 +208,74 @@ requires = "magic"
 mentor = "any"
 
 [[quality]]
-id = "natural-athlete"
+id = "quality/natural-athlete"
 kind = "positive"
 karma = 7
 effects = [
-    { dice = { pool = { skill = "running" }, by = 2 } },
-    { dice = { pool = { skill = "gymnastics" }, by = 2 } },
+    { dice = { pool = { skill = "skill/running" }, by = 2 } },
+    { dice = { pool = { skill = "skill/gymnastics" }, by = 2 } },
 ]
 
 [[quality]]
-id = "natural-hardening"
+id = "quality/natural-hardening"
 kind = "positive"
 karma = 10
 effects = [{ modify = { stat = "biofeedback-filtering", by = 1 } }]
 
 [[quality]]
-id = "natural-immunity"
+id = "quality/natural-immunity"
 kind = "positive"
 karma-parts.kind = [{ id = "natural", karma = 4 }, { id = "synthetic", karma = 10 }]
-requires = { not = { quality = "weak-immune-system" } }
+requires = { not = { quality = "quality/weak-immune-system" } }
 detail = true
 
 [[quality]]
-id = "photographic-memory"
+id = "quality/photographic-memory"
 kind = "positive"
 karma = 6
 effects = [{ dice = { pool = { test = "memory" }, by = 2 } }]
 
 [[quality]]
-id = "quick-healer"
+id = "quality/quick-healer"
 kind = "positive"
 karma = 3
-effects = [{ dice = { when = "healing", by = 2 } }]
+effects = [{ dice = { when = "condition/healing", by = 2 } }]
 
 [[quality]]
-id = "resistance-to-pathogens-toxins"
+id = "quality/resistance-to-pathogens-toxins"
 kind = "positive"
 karma-parts.resists = [{ id = "pathogens", karma = 4 }, { id = "toxins", karma = 4 }, { id = "both", karma = 8 }]
-requires = { not = { quality = "weak-immune-system" } }
+requires = { not = { quality = "quality/weak-immune-system" } }
 effects = [
     { dice = { pool = { test = "toxin-resistance" }, by = { resists = { toxins = 1, both = 1 } } } },
-    { dice = { when = "resisting-pathogens", by = { resists = { pathogens = 1, both = 1 } } } },
+    { dice = { when = "condition/resisting-pathogens", by = { resists = { pathogens = 1, both = 1 } } } },
 ]
 
 [[quality]]
-id = "spirit-affinity"
+id = "quality/spirit-affinity"
 kind = "positive"
 # Core p.77 / GRW p.84; `spirit` names the type. Watchers and minions are no spirit type here.
 karma = 7
 requires = "magic"
 effects = [
-    { dice = { pool = { spirit = { skill = "binding", type = "chosen" } }, by = 1 } },
+    { dice = { pool = { spirit = { skill = "skill/binding", type = "chosen" } }, by = 1 } },
     { modify = { stat = { spirit-services = "chosen" }, by = 1 } },
 ]
 
 [[quality]]
-id = "toughness"
+id = "quality/toughness"
 kind = "positive"
 karma = 9
 effects = [{ dice = { pool = { test = "damage-resistance" }, by = 1 } }]
 
 [[quality]]
-id = "will-to-live"
+id = "quality/will-to-live"
 kind = "positive"
 ratings = [3, 6, 9]
 effects = [{ modify = { stat = "overflow", by = [1, 2, 3] } }]
 
 [[quality]]
-id = "addiction"
+id = "quality/addiction"
 kind = "negative"
 karma-parts.severity = [{ id = "mild", karma = 4 }, { id = "moderate", karma = 9 }, { id = "severe", karma = 20 }, { id = "burnout", karma = 25 }]
 detail = true
@@ -286,49 +286,49 @@ effects = [
     { dice = { pool = { category = "social" }, by = { severity = { severe = -2, burnout = -3 } } } },
     { dice = { pool = { test = "composure" }, by = { severity = { severe = -2, burnout = -3 } } } },
     { dice = { pool = { test = "judge-intentions" }, by = { severity = { severe = -2, burnout = -3 } } } },
-    { dice = { by = { severity = { mild = -2, moderate = -4, severe = -4, burnout = -6 } }, when = "in-withdrawal" } },
+    { dice = { by = { severity = { mild = -2, moderate = -4, severe = -4, burnout = -6 } }, when = "condition/in-withdrawal" } },
     { modify = { stat = "notoriety", by = 1 } },
 ]
 
 [[quality]]
-id = "allergy"
+id = "quality/allergy"
 kind = "negative"
 # Ruling: Physical Tests = tests using a Physical attribute (GRW p.89); while exposed (GRW p.89, DE wins).
 karma-parts.prevalence = [{ id = "uncommon", karma = 2 }, { id = "common", karma = 7 }]
 karma-parts.severity = [{ id = "mild", karma = 3 }, { id = "moderate", karma = 8 }, { id = "severe", karma = 13 }, { id = "extreme", karma = 18 }]
 detail = true
 effects = [
-    { dice = { pool = { attributes = "physical" }, by = { severity = { mild = -2, moderate = -4 } }, when = "allergen-exposure" } },
-    { dice = { by = { severity = { severe = -4, extreme = -6 } }, when = "allergen-exposure" } },
-    { dice = { by = { severity = { mild = -1, moderate = -2, severe = -3, extreme = -4 } }, when = "allergen-attack" } },
+    { dice = { pool = { attributes = "physical" }, by = { severity = { mild = -2, moderate = -4 } }, when = "condition/allergen-exposure" } },
+    { dice = { by = { severity = { severe = -4, extreme = -6 } }, when = "condition/allergen-exposure" } },
+    { dice = { by = { severity = { mild = -1, moderate = -2, severe = -3, extreme = -4 } }, when = "condition/allergen-attack" } },
 ]
 
 [[quality]]
-id = "astral-beacon"
+id = "quality/astral-beacon"
 kind = "negative"
 karma = 10
 requires = "magic"
 
 [[quality]]
-id = "bad-luck"
+id = "quality/bad-luck"
 kind = "negative"
 karma = 12
 effects = [{ modify = { stat = "notoriety", by = 1 } }]
 
 [[quality]]
-id = "bad-rep"
+id = "quality/bad-rep"
 kind = "negative"
 karma = 7
 effects = [{ modify = { stat = "notoriety", by = 3 } }]
 
 [[quality]]
-id = "code-of-honor"
+id = "quality/code-of-honor"
 kind = "negative"
 karma = 15
 detail = true
 
 [[quality]]
-id = "codeblock"
+id = "quality/codeblock"
 kind = "negative"
 karma = 10
 # Not on actions the character is never likely to take (Core p.80 / GRW p.92):
@@ -336,45 +336,45 @@ karma = 10
 effects = [{ dice = { pool = { matrix-action = "chosen" }, by = -2 } }]
 
 [[quality]]
-id = "combat-paralysis"
+id = "quality/combat-paralysis"
 kind = "negative"
 karma = 12
 # Initiative halved on the first combat turn, rounded down per GRW p.92 (Core p.80
 # rounds up; DE wins). Applied by the play sheet; also in astral and Matrix combat (GRW).
 effects = [
     { dice = { pool = { test = "surprise" }, by = -3 } },
-    { threshold = { pool = { test = "composure" }, by = 1, when = "in-combat" } },
+    { threshold = { pool = { test = "composure" }, by = 1, when = "condition/in-combat" } },
     { modify = { stat = "notoriety", by = 1 } },
 ]
 
 [[quality]]
-id = "dependents"
+id = "quality/dependents"
 kind = "negative"
 karma-parts.commitment = [{ id = "occasional-nuisance", karma = 3 }, { id = "regular-inconvenience", karma = 6 }, { id = "close-family", karma = 9 }]
 detail = true
 effects = [{ modify = { stat = "lifestyle-cost", by = { commitment = { occasional-nuisance = 10, regular-inconvenience = 20, close-family = 30 } } } }]
 
 [[quality]]
-id = "distinctive-style"
+id = "quality/distinctive-style"
 kind = "negative"
 karma = 5
 detail = true
 
 [[quality]]
-id = "elf-poser"
+id = "quality/elf-poser"
 kind = "negative"
 karma = 6
-requires = { metatype = "human" }
+requires = { metatype = "metatype/human" }
 effects = [{ modify = { stat = "notoriety", by = 1 } }]
 
 [[quality]]
-id = "gremlins"
+id = "quality/gremlins"
 kind = "negative"
 ratings = [4, 8, 12, 16]
 effects = [{ modify = { stat = "notoriety", by = 1 } }]
 
 [[quality]]
-id = "incompetent"
+id = "quality/incompetent"
 kind = "negative"
 # Core p.81 / GRW p.92: one active skill group, never one the character can't use.
 karma = 5
@@ -385,13 +385,13 @@ effects = [
 ]
 
 [[quality]]
-id = "insomnia"
+id = "quality/insomnia"
 kind = "negative"
 # Levels: 10 / 15 Karma (Core p.81, GRW p.92).
 ratings = [10, 15]
 
 [[quality]]
-id = "loss-of-confidence"
+id = "quality/loss-of-confidence"
 kind = "negative"
 karma = 10
 # Core p.82 / GRW p.96. No specialization and no Edge on the skill's tests: the play
@@ -401,27 +401,27 @@ skill-min = 4
 effects = [{ dice = { pool = { skill = "chosen" }, by = -2 } }]
 
 [[quality]]
-id = "low-pain-tolerance"
+id = "quality/low-pain-tolerance"
 kind = "negative"
 karma = 9
 effects = [{ modify = { stat = "wound-interval", by = -1 } }]
 
 [[quality]]
-id = "ork-poser"
+id = "quality/ork-poser"
 kind = "negative"
 karma = 6
-requires = { any = [{ metatype = "human" }, { metatype = "elf" }] }
+requires = { any = [{ metatype = "metatype/human" }, { metatype = "metatype/elf" }] }
 effects = [{ modify = { stat = "notoriety", by = 1 } }]
 
 [[quality]]
-id = "prejudiced"
+id = "quality/prejudiced"
 kind = "negative"
 karma-parts.group = [{ id = "common", karma = 5 }, { id = "specific", karma = 3 }]
 karma-parts.degree = [{ id = "biased", karma = 0 }, { id = "outspoken", karma = 2 }, { id = "radical", karma = 5 }]
 detail = true
 
 [[quality]]
-id = "scorched"
+id = "quality/scorched"
 kind = "negative"
 karma = 10
 detail = true
@@ -430,7 +430,7 @@ effects = [{ modify = { stat = "notoriety", by = 1 } }]
 unmodelled = true
 
 [[quality]]
-id = "sensitive-system"
+id = "quality/sensitive-system"
 kind = "negative"
 karma = 12
 effects = [{ cyberware-essence = 2 }, "no-bioware"]
@@ -438,13 +438,13 @@ effects = [{ cyberware-essence = 2 }, "no-bioware"]
 unmodelled = true
 
 [[quality]]
-id = "simsense-vertigo"
+id = "quality/simsense-vertigo"
 kind = "negative"
 karma = 5
-effects = [{ dice = { by = -2, when = "using-ar-vr-simsense" } }]
+effects = [{ dice = { by = -2, when = "condition/using-ar-vr-simsense" } }]
 
 [[quality]]
-id = "sinner-layered"
+id = "quality/sinner-layered"
 kind = "negative"
 karma-parts.sin = [{ id = "national", karma = 5 }, { id = "criminal", karma = 10 }, { id = "corporate-limited", karma = 15 }, { id = "corporate", karma = 25 }]
 detail = true
@@ -453,30 +453,30 @@ effects = [{ modify = { stat = "notoriety", by = { sin = { criminal = 1 } } } }]
 unmodelled = true
 
 [[quality]]
-id = "social-stress"
+id = "quality/social-stress"
 kind = "negative"
 karma = 8
 detail = true
 effects = [
-    { glitch = { pool = { skill = "leadership" }, by = -1 } },
-    { glitch = { pool = { skill = "etiquette" }, by = -1 } },
+    { glitch = { pool = { skill = "skill/leadership" }, by = -1 } },
+    { glitch = { pool = { skill = "skill/etiquette" }, by = -1 } },
 ]
 
 [[quality]]
-id = "spirit-bane"
+id = "quality/spirit-bane"
 kind = "negative"
 # Magic users only per GRW p.90; Core p.85 is silent (DE wins). `spirit` names the type.
 karma = 7
 requires = "magic"
 effects = [
-    { dice = { pool = { spirit = { skill = "summoning", type = "chosen" } }, by = -2 } },
-    { dice = { pool = { spirit = { skill = "binding", type = "chosen" } }, by = -2 } },
-    { opposed = { pool = { spirit = { skill = "banishing", type = "chosen" } }, by = 2 } },
+    { dice = { pool = { spirit = { skill = "skill/summoning", type = "chosen" } }, by = -2 } },
+    { dice = { pool = { spirit = { skill = "skill/binding", type = "chosen" } }, by = -2 } },
+    { opposed = { pool = { spirit = { skill = "skill/banishing", type = "chosen" } }, by = 2 } },
     { modify = { stat = "notoriety", by = 1 } },
 ]
 
 [[quality]]
-id = "uncouth"
+id = "quality/uncouth"
 kind = "negative"
 karma = 14
 # Core p.85 / GRW p.95: every cost of Social skills doubles, points and Karma,
@@ -485,12 +485,12 @@ effects = [
     { cost = { skills = { category = "social" }, factor = 2, skill-points = true, specializations = true } },
     { forbid-groups = { category = "social" } },
     { unaware = { category = "social" } },
-    { dice = { by = -2, when = "resisting-impulsive-acts" } },
+    { dice = { by = -2, when = "condition/resisting-impulsive-acts" } },
     { modify = { stat = "notoriety", by = 1 } },
 ]
 
 [[quality]]
-id = "uneducated"
+id = "quality/uneducated"
 kind = "negative"
 karma = 8
 # Core p.87 / GRW p.94 (errata: "Karmakosten" -> "(Karma-)Kosten"): points and Karma
@@ -505,242 +505,242 @@ effects = [
 ]
 
 [[quality]]
-id = "unsteady-hands"
+id = "quality/unsteady-hands"
 kind = "negative"
 karma = 7
-effects = [{ dice = { pool = { attribute = "agility" }, by = -2, when = "unsteady-hands-episode" } }]
+effects = [{ dice = { pool = { attribute = "agility" }, by = -2, when = "condition/unsteady-hands-episode" } }]
 
 [[quality]]
-id = "weak-immune-system"
+id = "quality/weak-immune-system"
 kind = "negative"
 karma = 10
-requires = { not = { any = [{ quality = "natural-immunity" }, { quality = "resistance-to-pathogens-toxins" }] } }
+requires = { not = { any = [{ quality = "quality/natural-immunity" }, { quality = "quality/resistance-to-pathogens-toxins" }] } }
 effects = [{ modify = { stat = "notoriety", by = 1 } }]
 # Disease and toxin resistance penalties.
 unmodelled = true
 
 [[quality]]
-id = "artisans-way"
+id = "quality/artisans-way"
 kind = "positive"
 karma = 20
-requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
+requires = { any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }
 way.powers = [
-    { id = "analytics" },
-    { id = "enhanced-perception" },
-    { id = "heightened-concentration" },
-    { id = "improved-ability", skills = [{ category = "technical" }, { category = "vehicle" }] },
-    { id = "improved-potential", limits = ["mental"] },
-    { id = "metabolic-control" },
-    { id = "three-dimensional-memory" },
+    { id = "adept-power/analytics" },
+    { id = "adept-power/enhanced-perception" },
+    { id = "adept-power/heightened-concentration" },
+    { id = "adept-power/improved-ability", skills = [{ category = "technical" }, { category = "vehicle" }] },
+    { id = "adept-power/improved-potential", limits = ["mental"] },
+    { id = "adept-power/metabolic-control" },
+    { id = "adept-power/three-dimensional-memory" },
 ]
 way.qi-foci = [{ category = "technical" }, { category = "vehicle" }]
 # Adept Centering for Vehicle and Technical skills (stage 10).
 unmodelled = true
 
 [[quality]]
-id = "artists-way"
+id = "quality/artists-way"
 kind = "positive"
 karma = 20
-requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
+requires = { any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }
 # EN also lists Three-Dimensional Memory; DE wins.
 way.powers = [
-    { id = "astral-perception" },
-    { id = "cool-resolve" },
-    { id = "enhanced-perception" },
-    { id = "improved-ability", skills = [{ skill = "artisan" }] },
-    { id = "kinesics-mastery" },
-    { id = "metabolic-control" },
-    { id = "voice-control" },
+    { id = "adept-power/astral-perception" },
+    { id = "adept-power/cool-resolve" },
+    { id = "adept-power/enhanced-perception" },
+    { id = "adept-power/improved-ability", skills = [{ skill = "skill/artisan" }] },
+    { id = "adept-power/kinesics-mastery" },
+    { id = "adept-power/metabolic-control" },
+    { id = "adept-power/voice-control" },
 ]
-way.qi-foci = [{ skill = "artisan" }]
+way.qi-foci = [{ skill = "skill/artisan" }]
 # Adept Centering for artistic Performance and Artisan tests (stage 10).
 unmodelled = true
 
 [[quality]]
-id = "athletes-way"
+id = "quality/athletes-way"
 kind = "positive"
 karma = 20
-requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
+requires = { any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }
 # EN also lists Light Body (errata: was Great Leap); DE wins.
 way.powers = [
-    { id = "improved-ability" },
-    { id = "improved-physical-attribute" },
-    { id = "improved-potential" },
-    { id = "pain-resistance" },
-    { id = "rapid-healing" },
-    { id = "skate" },
-    { id = "spirit-ram" },
-    { id = "wall-running" },
+    { id = "adept-power/improved-ability" },
+    { id = "adept-power/improved-physical-attribute" },
+    { id = "adept-power/improved-potential" },
+    { id = "adept-power/pain-resistance" },
+    { id = "adept-power/rapid-healing" },
+    { id = "adept-power/skate" },
+    { id = "adept-power/spirit-ram" },
+    { id = "adept-power/wall-running" },
 ]
 # +1 initiate grade for Adept Centering with the Athletics group (stage 10).
 unmodelled = true
 
 [[quality]]
-id = "beasts-way"
+id = "quality/beasts-way"
 kind = "positive"
 karma = 20
-requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
+requires = { any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }
 mentor = "animal"
 effects = [
-    { dice = { pool = { skill = "animal-handling" }, by = 1, when = "handling-animals-not-prey" } },
-    { dice = { pool = { skill = "animal-handling" }, by = 4, when = "handling-mentors-animal" } },
+    { dice = { pool = { skill = "skill/animal-handling" }, by = 1, when = "condition/handling-animals-not-prey" } },
+    { dice = { pool = { skill = "skill/animal-handling" }, by = 4, when = "condition/handling-mentors-animal" } },
 ]
 # One power off the list: dropped by the EN errata, not in DE.
 way.powers = [
-    { id = "astral-perception" },
-    { id = "berserk" },
-    { id = "combat-sense" },
-    { id = "elemental-strike" },
-    { id = "enhanced-perception" },
-    { id = "killing-hands" },
-    { id = "magic-sense" },
-    { id = "motion-sense" },
-    { id = "mystic-armor" },
-    { id = "traceless-walk" },
+    { id = "adept-power/astral-perception" },
+    { id = "adept-power/berserk" },
+    { id = "adept-power/combat-sense" },
+    { id = "adept-power/elemental-strike" },
+    { id = "adept-power/enhanced-perception" },
+    { id = "adept-power/killing-hands" },
+    { id = "adept-power/magic-sense" },
+    { id = "adept-power/motion-sense" },
+    { id = "adept-power/mystic-armor" },
+    { id = "adept-power/traceless-walk" },
 ]
 
 [[quality]]
-id = "burnouts-way"
+id = "quality/burnouts-way"
 kind = "positive"
 karma = 15
-requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
+requires = { any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }
 way.standard-as-alphaware = true
 # Lost after +2 Magic (stage 10).
 unmodelled = true
 
 [[quality]]
-id = "invisible-way"
+id = "quality/invisible-way"
 kind = "positive"
 karma = 20
-requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
+requires = { any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }
 # EN also lists Light Body (errata: was Great Leap); DE wins.
 way.powers = [
-    { id = "blind-fighting" },
-    { id = "combat-sense" },
-    { id = "critical-strike" },
-    { id = "enhanced-perception" },
-    { id = "killing-hands" },
-    { id = "motion-sense" },
-    { id = "nerve-strike" },
-    { id = "skate" },
-    { id = "three-dimensional-memory" },
-    { id = "traceless-walk" },
-    { id = "wall-running" },
+    { id = "adept-power/blind-fighting" },
+    { id = "adept-power/combat-sense" },
+    { id = "adept-power/critical-strike" },
+    { id = "adept-power/enhanced-perception" },
+    { id = "adept-power/killing-hands" },
+    { id = "adept-power/motion-sense" },
+    { id = "adept-power/nerve-strike" },
+    { id = "adept-power/skate" },
+    { id = "adept-power/three-dimensional-memory" },
+    { id = "adept-power/traceless-walk" },
+    { id = "adept-power/wall-running" },
 ]
 way.qi-foci = [{ category = "physical" }]
 
 [[quality]]
-id = "magicians-way"
+id = "quality/magicians-way"
 kind = "positive"
 karma = 20
-requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
-way.except = ["improved-reflexes"]
+requires = { any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }
+way.except = ["adept-power/improved-reflexes"]
 # Every metamagic is open (SG-DE errata; stage 10).
 unmodelled = true
 
 [[quality]]
-id = "speakers-way"
+id = "quality/speakers-way"
 kind = "positive"
 karma = 20
-requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
+requires = { any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }
 way.powers = [
-    { id = "analytics" },
-    { id = "cool-resolve" },
-    { id = "enhanced-perception" },
-    { id = "improved-ability", skills = [{ category = "social" }] },
-    { id = "improved-potential", limits = ["mental", "social"] },
-    { id = "kinesics-mastery" },
-    { id = "three-dimensional-memory" },
-    { id = "voice-control" },
+    { id = "adept-power/analytics" },
+    { id = "adept-power/cool-resolve" },
+    { id = "adept-power/enhanced-perception" },
+    { id = "adept-power/improved-ability", skills = [{ category = "social" }] },
+    { id = "adept-power/improved-potential", limits = ["mental", "social"] },
+    { id = "adept-power/kinesics-mastery" },
+    { id = "adept-power/three-dimensional-memory" },
+    { id = "adept-power/voice-control" },
 ]
 way.qi-foci = [{ category = "social" }]
 # +1 die with Flexible Signature and Masking (stage 10).
 unmodelled = true
 
 [[quality]]
-id = "spiritual-way"
+id = "quality/spiritual-way"
 kind = "positive"
 karma = 20
-requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
+requires = { any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }
 mentor = "any"
 effects = [
-    { dice = { pool = { skill = "summoning" }, by = 1 } },
-    { dice = { pool = { skill = "binding" }, by = 1 } },
-    { dice = { pool = { skill = "banishing" }, by = 1 } },
-    { dice = { pool = { category = "social" }, by = 2, when = "same-mentor-spirit" } },
+    { dice = { pool = { skill = "skill/summoning" }, by = 1 } },
+    { dice = { pool = { skill = "skill/binding" }, by = 1 } },
+    { dice = { pool = { skill = "skill/banishing" }, by = 1 } },
+    { dice = { pool = { category = "social" }, by = 2, when = "condition/same-mentor-spirit" } },
 ]
 way.powers = [
-    { id = "astral-perception" },
-    { id = "elemental-strike" },
-    { id = "elemental-weapon" },
-    { id = "enhanced-perception" },
-    { id = "killing-hands" },
-    { id = "magic-sense" },
-    { id = "mystic-armor" },
+    { id = "adept-power/astral-perception" },
+    { id = "adept-power/elemental-strike" },
+    { id = "adept-power/elemental-weapon" },
+    { id = "adept-power/enhanced-perception" },
+    { id = "adept-power/killing-hands" },
+    { id = "adept-power/magic-sense" },
+    { id = "adept-power/mystic-armor" },
 ]
 way.other-way = true
 
 [[quality]]
-id = "warriors-way"
+id = "quality/warriors-way"
 kind = "positive"
 karma = 20
-requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
+requires = { any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }
 # Improved Ability: EN any skill, DE combat skills; DE wins.
 way.powers = [
-    { id = "blind-fighting" },
-    { id = "combat-sense" },
-    { id = "counterstrike" },
-    { id = "critical-strike" },
-    { id = "improved-ability", skills = [{ category = "combat" }] },
-    { id = "improved-potential", limits = ["physical"] },
-    { id = "killing-hands" },
-    { id = "missile-mastery" },
-    { id = "motion-sense" },
-    { id = "rapid-draw" },
+    { id = "adept-power/blind-fighting" },
+    { id = "adept-power/combat-sense" },
+    { id = "adept-power/counterstrike" },
+    { id = "adept-power/critical-strike" },
+    { id = "adept-power/improved-ability", skills = [{ category = "combat" }] },
+    { id = "adept-power/improved-potential", limits = ["physical"] },
+    { id = "adept-power/killing-hands" },
+    { id = "adept-power/missile-mastery" },
+    { id = "adept-power/motion-sense" },
+    { id = "adept-power/rapid-draw" },
 ]
 way.foci = ["focus/weapon"]
 
 [[quality]]
-id = "spirit-champion"
+id = "quality/spirit-champion"
 kind = "positive"
 karma = 14
 requires = "magic"
 effects = [
-    { dice = { pool = { skill = "summoning" }, by = 1, when = "summoning-with-extra-reagents" } },
-    { dice = { pool = { skill = "binding" }, by = 1 } },
+    { dice = { pool = { skill = "skill/summoning" }, by = 1, when = "condition/summoning-with-extra-reagents" } },
+    { dice = { pool = { skill = "skill/binding" }, by = 1 } },
 ]
 # Binding takes only Force x 20 drams of reagents.
 unmodelled = true
 
 [[quality]]
-id = "spirit-pariah"
+id = "quality/spirit-pariah"
 kind = "negative"
 karma = 14
 requires = "magic"
-effects = [{ dice = { pool = { skill = "binding" }, by = -1 } }]
+effects = [{ dice = { pool = { skill = "skill/binding" }, by = -1 } }]
 # Summoning takes Force x 5 drams of reagents, Binding Force x 30.
 unmodelled = true
 
 [[quality]]
-id = "adept-healer"
+id = "quality/adept-healer"
 kind = "positive"
 karma = 10
 requires = { all = [
     "magic",
-    { adept-power = "empathic-healing" },
+    { adept-power = "adept-power/empathic-healing" },
 ] }
 mastery = {}
 # Empathic Healing: each hit heals 3 boxes and costs the adept 2.
 unmodelled = true
 
 [[quality]]
-id = "alchemical-armorer"
+id = "quality/alchemical-armorer"
 kind = "positive"
 karma = 15
 requires = { all = [
     "magic",
-    { skill-rating = { id = "alchemy", min = [4] } },
-    { skill-rating = { id = "armorer", min = [4] } },
+    { skill-rating = { id = "skill/alchemy", min = [4] } },
+    { skill-rating = { id = "skill/armorer", min = [4] } },
     "unavailable",
 ] }
 mastery = {}
@@ -748,12 +748,12 @@ mastery = {}
 unmodelled = true
 
 [[quality]]
-id = "alchemical-bomb-maker"
+id = "quality/alchemical-bomb-maker"
 kind = "positive"
 karma = 10
 requires = { all = [
     "magic",
-    { skill-rating = { id = "alchemy", min = [4], specializations = ["combat-spells"] } },
+    { skill-rating = { id = "skill/alchemy", min = [4], specializations = ["combat-spells"] } },
     "unavailable",
 ] }
 mastery = {}
@@ -761,68 +761,68 @@ mastery = {}
 unmodelled = true
 
 [[quality]]
-id = "animal-familiar"
+id = "quality/animal-familiar"
 kind = "positive"
 karma = 5
 requires = { all = [
     "magic",
-    { skill-rating = { id = "animal-handling", min = [5] } },
+    { skill-rating = { id = "skill/animal-handling", min = [5] } },
 ] }
 mastery = {}
 # A mundane animal bonded as by Attune Animal. The Beast's Way costs 3 less.
 unmodelled = true
 
 [[quality]]
-id = "apt-pupil"
+id = "quality/apt-pupil"
 kind = "positive"
 karma = 5
 requires = { all = [
     "magic",
-    { skill-rating = { id = "arcana", min = [6] } },
-    { knowledge-rating = { id = "magical-theory", min = [4] } },
+    { skill-rating = { id = "skill/arcana", min = [6] } },
+    { knowledge-rating = { id = "knowledge-skill/magical-theory", min = [4] } },
 ] }
 mastery = {}
 # Magical training times -25% (career).
 unmodelled = true
 
 [[quality]]
-id = "arcane-bodyguard"
+id = "quality/arcane-bodyguard"
 kind = "positive"
 karma = 20
 requires = { all = [
     "magic",
-    { skill-rating = { id = "counterspelling", min = [4] } },
+    { skill-rating = { id = "skill/counterspelling", min = [4] } },
 ] }
 mastery = {}
 # Twice the spell defense dice and protected people; at most a third (rounded up, DE) for oneself.
 unmodelled = true
 
 [[quality]]
-id = "arcane-improviser"
+id = "quality/arcane-improviser"
 kind = "positive"
 karma = 5
 requires = { all = [
     "magic",
-    { skill-rating = { id = "spellcasting", min = [6] } },
-    { skill-rating = { id = "counterspelling", min = [6] } },
-    { skill-rating = { id = "arcana", min = [7], specializations = ["spell-design"] } },
+    { skill-rating = { id = "skill/spellcasting", min = [6] } },
+    { skill-rating = { id = "skill/counterspelling", min = [6] } },
+    { skill-rating = { id = "skill/arcana", min = [7], specializations = ["spell-design"] } },
     { spells-of = { category = "combat", count = 4 } },
     { spells-of = { category = "detection", count = 4 } },
     { spells-of = { category = "health", count = 4 } },
     { spells-of = { category = "illusion", count = 4 } },
     { spells-of = { category = "manipulation", count = 4 } },
 ] }
-mastery = { traditions = ["chaos"] }
+mastery = { traditions = ["tradition/chaos"] }
 # Once a week, 1 Edge: cast an unknown spell with Reckless Spellcasting's Drain.
 unmodelled = true
 
 [[quality]]
-id = "archivist"
+id = "quality/archivist"
 kind = "positive"
 karma = 10
 requires = { all = [
     "magic",
-    { skill-rating = { id = "arcana", min = [5] } },
+    { skill-rating = { id = "skill/arcana", min = [5] } },
     # Academic skills on magical studies; the subject is the gamemaster's call.
     { academic-skills = { count = 2, min = 4 } },
 ] }
@@ -831,25 +831,25 @@ mastery = {}
 unmodelled = true
 
 [[quality]]
-id = "astral-bouncer"
+id = "quality/astral-bouncer"
 kind = "positive"
 karma = 10
 requires = { all = [
     "magic",
     # DE also wants astral perception: so does the Assensing skill.
-    { skill-rating = { id = "assensing", min = [4], specializations = ["aura-reading"] } },
+    { skill-rating = { id = "skill/assensing", min = [4], specializations = ["aura-reading"] } },
 ] }
 mastery = {}
 # Every 2 hits (DE) when assensing also reveal one more fact.
 unmodelled = true
 
 [[quality]]
-id = "astral-infiltrator"
+id = "quality/astral-infiltrator"
 kind = "positive"
 karma = 15
 requires = { all = [
     "magic",
-    { skill-rating = { id = "astral-combat", min = [5], specializations = ["mana-barriers"] } },
+    { skill-rating = { id = "skill/astral-combat", min = [5], specializations = ["mana-barriers"] } },
     "unavailable",
 ] }
 mastery = {}
@@ -857,25 +857,25 @@ mastery = {}
 unmodelled = true
 
 [[quality]]
-id = "barehanded-adept"
+id = "quality/barehanded-adept"
 kind = "positive"
 karma = 10
 requires = { all = [
     "magic",
-    { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] },
-    { skill-rating = { id = "unarmed-combat", min = [6] } },
+    { any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] },
+    { skill-rating = { id = "skill/unarmed-combat", min = [6] } },
 ] }
-mastery = { traditions = ["buddhist", "buddhist-traditionalist"] }
+mastery = { traditions = ["tradition/buddhist", "tradition/buddhist-traditionalist"] }
 # Learns and casts Magic / 2 (rounded up, DE) touch spells with Unarmed Combat, doubled Drain.
 unmodelled = true
 
 [[quality]]
-id = "blood-necromancer"
+id = "quality/blood-necromancer"
 kind = "positive"
 karma = 15
 requires = { all = [
     "magic",
-    { skill-rating = { id = "spellcasting", min = [6], specializations = ["health-spells"] } },
+    { skill-rating = { id = "skill/spellcasting", min = [6], specializations = ["health-spells"] } },
     "unavailable",
 ] }
 mastery = {}
@@ -883,59 +883,59 @@ mastery = {}
 unmodelled = true
 
 [[quality]]
-id = "chain-breaker"
+id = "quality/chain-breaker"
 kind = "positive"
 karma = 10
 requires = { all = [
     "magic",
-    { skill = "summoning" },
+    { skill = "skill/summoning" },
 ] }
-mastery = { traditions = ["shamanic", "shamanic-traditionalist", "shamanic-ancestor"], aspected-karma = 5 }
-effects = [{ forbid-skills = { skill = "binding" } }]
+mastery = { traditions = ["tradition/shamanic", "tradition/shamanic-traditionalist", "tradition/shamanic-ancestor"], aspected-karma = 5 }
+effects = [{ forbid-skills = { skill = "skill/binding" } }]
 # Two more spirit types to summon; Spirit Index counts differently.
 unmodelled = true
 
 [[quality]]
-id = "chakra-interrupter"
+id = "quality/chakra-interrupter"
 kind = "positive"
 karma = 10
 requires = { all = [
     "magic",
     # Or Unarmed Combat 6 (martial art) with the Dim Mak technique, once martial arts exist.
-    { adept-power = "nerve-strike" },
-    { skill-rating = { id = "assensing", min = [4], specializations = ["aura-reading"] } },
+    { adept-power = "adept-power/nerve-strike" },
+    { skill-rating = { id = "skill/assensing", min = [4], specializations = ["aura-reading"] } },
 ] }
 mastery = {}
 # Melee hits on an assensed target lower its Magic by 1 per 2 net hits.
 unmodelled = true
 
 [[quality]]
-id = "charlatan"
+id = "quality/charlatan"
 kind = "positive"
 karma = 10
 requires = { all = [
     "magic",
     { any = [
-        { skill-rating = { id = "palming", min = [3], specializations = ["legerdemain"] } },
-        { skill-rating = { id = "performance", min = [3], specializations = ["magic"] } },
+        { skill-rating = { id = "skill/palming", min = [3], specializations = ["legerdemain"] } },
+        { skill-rating = { id = "skill/performance", min = [3], specializations = ["magic"] } },
     ] },
-    { skill-rating = { id = "assensing", min = [5] } },
+    { skill-rating = { id = "skill/assensing", min = [5] } },
 ] }
 mastery = {}
 # Stage magic hides spellcasting and penalizes assensing.
 unmodelled = true
 
 [[quality]]
-id = "chosen-follower"
+id = "quality/chosen-follower"
 kind = "positive"
 karma = 10
 requires = { all = [
     "magic",
     # The two Ways bring a mentor spirit of their own.
     { any = [
-        { quality = "mentor-spirit" },
-        { quality = "beasts-way" },
-        { quality = "spiritual-way" },
+        { quality = "quality/mentor-spirit" },
+        { quality = "quality/beasts-way" },
+        { quality = "quality/spiritual-way" },
     ] },
 ] }
 mastery = {}
@@ -943,12 +943,12 @@ mastery = {}
 unmodelled = true
 
 [[quality]]
-id = "close-combat-mage"
+id = "quality/close-combat-mage"
 kind = "positive"
 ratings = [5, 10, 15]
 requires = { all = [
     "magic",
-    { skill-rating = { id = "spellcasting", min = [4, 8, 12] } },
+    { skill-rating = { id = "skill/spellcasting", min = [4, 8, 12] } },
     "unavailable",
 ] }
 mastery = {}
@@ -956,13 +956,13 @@ mastery = {}
 unmodelled = true
 
 [[quality]]
-id = "dark-ally"
+id = "quality/dark-ally"
 kind = "positive"
 karma = 10
 requires = { all = [
     "magic",
-    { skill-rating = { id = "binding", min = [7] } },
-    { skill-rating = { id = "ritual-spellcasting", min = [9] } },
+    { skill-rating = { id = "skill/binding", min = [7] } },
+    { skill-rating = { id = "skill/ritual-spellcasting", min = [9] } },
 ] }
 detail = true
 mastery = {}
@@ -970,15 +970,15 @@ mastery = {}
 unmodelled = true
 
 [[quality]]
-id = "death-dealer"
+id = "quality/death-dealer"
 kind = "positive"
 ratings = [15, 30, 45]
 requires = { all = [
     "magic",
     # Adepts only one level.
     { any = [
-        { skill-rating = { id = "spellcasting", min = [4], specializations = ["combat-spells"] } },
-        { all = [{ adept-power = "critical-strike" }, { rating-max = 1 }] },
+        { skill-rating = { id = "skill/spellcasting", min = [4], specializations = ["combat-spells"] } },
+        { all = [{ adept-power = "adept-power/critical-strike" }, { rating-max = 1 }] },
     ] },
 ] }
 mastery = {}
@@ -986,38 +986,38 @@ mastery = {}
 unmodelled = true
 
 [[quality]]
-id = "dedicated-conjurer"
+id = "quality/dedicated-conjurer"
 kind = "positive"
 karma = 10
 requires = { all = [
     "magic",
-    { skill = "summoning" },
+    { skill = "skill/summoning" },
 ] }
 mastery = { aspected-karma = 5 }
-effects = [{ forbid-skills = { skill = "spellcasting" } }]
+effects = [{ forbid-skills = { skill = "skill/spellcasting" } }]
 # One more spirit type per 2 ranks of Summoning; Magic +1 to tell Stun from Physical Drain when conjuring.
 unmodelled = true
 
 [[quality]]
-id = "dedicated-spellslinger"
+id = "quality/dedicated-spellslinger"
 kind = "positive"
 karma = 10
 requires = { all = [
     "magic",
-    { skill = "spellcasting" },
+    { skill = "skill/spellcasting" },
 ] }
 mastery = { aspected-karma = 5, spell-discount = 1 }
-effects = [{ forbid-skills = { skill = "summoning" } }, { forbid-skills = { skill = "binding" } }]
+effects = [{ forbid-skills = { skill = "skill/summoning" } }, { forbid-skills = { skill = "skill/binding" } }]
 # A free spell with every later rank or specialization of Spellcasting (career).
 unmodelled = true
 
 [[quality]]
-id = "dual-natured-defender"
+id = "quality/dual-natured-defender"
 kind = "positive"
 karma = 5
 requires = { all = [
     "magic",
-    { skill-rating = { id = "astral-combat", min = [3] } },
+    { skill-rating = { id = "skill/astral-combat", min = [3] } },
     "unavailable",
 ] }
 mastery = {}
@@ -1025,146 +1025,146 @@ mastery = {}
 unmodelled = true
 
 [[quality]]
-id = "durable-preparations"
+id = "quality/durable-preparations"
 kind = "positive"
 karma = 5
 requires = { all = [
     "magic",
-    { skill-rating = { id = "alchemy", min = [6] } },
+    { skill-rating = { id = "skill/alchemy", min = [6] } },
 ] }
 mastery = {}
 # Preparations keep their potency for potency x 3 hours.
 unmodelled = true
 
 [[quality]]
-id = "elemental-master"
+id = "quality/elemental-master"
 kind = "positive"
 karma = 20
 requires = { all = [
     "magic",
     { any = [
-        { spells-among = { ids = ["element-aura", "element-wall", "clean-element", "shape-material", "blast", "lightning-bolt", "ball-lightning", "oxygenate", "element-grenade"], count = 5 } },
-        { spells-among = { ids = ["element-aura", "element-wall", "clean-element", "shape-material", "comet", "petrify"], count = 5 } },
-        { spells-among = { ids = ["element-aura", "element-wall", "clean-element", "shape-material", "flamethrower", "fireball", "ignite", "firewater", "napalm", "comet", "pyrohemetics", "element-grenade", "flame-burst", "napalm-wall"], count = 5 } },
-        { spells-among = { ids = ["element-aura", "element-wall", "clean-element", "shape-material", "ice-sheet", "ice-spear", "ice-storm", "ice-veins", "mist", "element-grenade", "napalm-wall"], count = 5 } },
-        { skill-rating = { id = "summoning", min = [4], specializations = ["spirits-of-air", "spirits-of-earth", "spirits-of-fire", "spirits-of-water"] } },
+        { spells-among = { ids = ["spell/element-aura", "spell/element-wall", "spell/clean-element", "spell/shape-material", "spell/blast", "spell/lightning-bolt", "spell/ball-lightning", "spell/oxygenate", "spell/element-grenade"], count = 5 } },
+        { spells-among = { ids = ["spell/element-aura", "spell/element-wall", "spell/clean-element", "spell/shape-material", "spell/comet", "spell/petrify"], count = 5 } },
+        { spells-among = { ids = ["spell/element-aura", "spell/element-wall", "spell/clean-element", "spell/shape-material", "spell/flamethrower", "spell/fireball", "spell/ignite", "spell/firewater", "spell/napalm", "spell/comet", "spell/pyrohemetics", "spell/element-grenade", "spell/flame-burst", "spell/napalm-wall"], count = 5 } },
+        { spells-among = { ids = ["spell/element-aura", "spell/element-wall", "spell/clean-element", "spell/shape-material", "spell/ice-sheet", "spell/ice-spear", "spell/ice-storm", "spell/ice-veins", "spell/mist", "spell/element-grenade", "spell/napalm-wall"], count = 5 } },
+        { skill-rating = { id = "skill/summoning", min = [4], specializations = ["spirits-of-air", "spirits-of-earth", "spirits-of-fire", "spirits-of-water"] } },
     ] },
 ] }
 detail = true
-mastery = { traditions = ["wuxing"] }
+mastery = { traditions = ["tradition/wuxing"] }
 # `detail` names the element. Half damage from it, no secondary effects.
 unmodelled = true
 
 [[quality]]
-id = "flesh-sculpter"
+id = "quality/flesh-sculpter"
 kind = "positive"
 ratings = [10, 20, 30]
 requires = { all = [
     "magic",
-    { skill-rating = { id = "spellcasting", min = [4], specializations = ["manipulation-spells"] } },
-    { knowledge-rating = { id = "zoology", min = [5] } },
-    { spells-among = { ids = ["shapechange", "critter-form"], count = 1 } },
+    { skill-rating = { id = "skill/spellcasting", min = [4], specializations = ["manipulation-spells"] } },
+    { knowledge-rating = { id = "knowledge-skill/zoology", min = [5] } },
+    { spells-among = { ids = ["spell/shapechange", "spell/critter-form"], count = 1 } },
 ] }
 mastery = {}
 # Animal forms with Body 2 more or less per level.
 unmodelled = true
 
 [[quality]]
-id = "healer"
+id = "quality/healer"
 kind = "positive"
 karma = 10
 requires = { all = [
     "magic",
-    { skill-rating = { id = "spellcasting", min = [4], specializations = ["health-spells"] } },
-    { skill-rating = { id = "first-aid", min = [3] } },
+    { skill-rating = { id = "skill/spellcasting", min = [4], specializations = ["health-spells"] } },
+    { skill-rating = { id = "skill/first-aid", min = [3] } },
 ] }
 mastery = {}
 # Health spells turn permanent faster; penalties for low Essence halved.
 unmodelled = true
 
 [[quality]]
-id = "illusionist"
+id = "quality/illusionist"
 kind = "positive"
 ratings = [10, 20, 30]
 requires = { all = [
     "magic",
-    { skill-rating = { id = "spellcasting", min = [4], specializations = ["illusion-spells"] } },
+    { skill-rating = { id = "skill/spellcasting", min = [4], specializations = ["illusion-spells"] } },
 ] }
 mastery = {}
 # Sustains one Illusion spell per level (Physical or Mana) without penalty.
 unmodelled = true
 
 [[quality]]
-id = "items-of-power"
+id = "quality/items-of-power"
 kind = "positive"
 karma = 25
 requires = { all = [
     "magic",
-    { skill-rating = { id = "artificing", min = [6] } },
+    { skill-rating = { id = "skill/artificing", min = [6] } },
 ] }
 mastery = {}
 # Magic +3 for focus addiction (stage 9).
 unmodelled = true
 
 [[quality]]
-id = "mage-hunter"
+id = "quality/mage-hunter"
 kind = "positive"
 ratings = [15, 30, 45]
 requires = { all = [
     "magic",
-    { skill-rating = { id = "spellcasting", min = [4, 7, 9], specializations = ["combat-spells"] } },
+    { skill-rating = { id = "skill/spellcasting", min = [4, 7, 9], specializations = ["combat-spells"] } },
 ] }
 mastery = {}
 # Combat spells: spell defense -2 per level for +1 Drain.
 unmodelled = true
 
 [[quality]]
-id = "missile-deflector"
+id = "quality/missile-deflector"
 kind = "positive"
 karma = 10
 requires = { all = [
     "magic",
-    { adept-power = "missile-parry" },
-    { adept-power = "counterstrike" },
+    { adept-power = "adept-power/missile-parry" },
+    { adept-power = "adept-power/counterstrike" },
 ] }
 mastery = {}
 # Counterstrike throws a caught missile back at once.
 unmodelled = true
 
 [[quality]]
-id = "mystic-foreman"
+id = "quality/mystic-foreman"
 kind = "positive"
 karma = 10
 requires = { all = [
     "magic",
-    { skill-rating = { id = "spellcasting", min = [4], specializations = ["manipulation-spells"] } },
-    { skill-rating = { id = "industrial-mechanic", min = [4] } },
-    { skill-rating = { id = "chemistry", min = [4] } },
+    { skill-rating = { id = "skill/spellcasting", min = [4], specializations = ["manipulation-spells"] } },
+    { skill-rating = { id = "skill/industrial-mechanic", min = [4] } },
+    { skill-rating = { id = "skill/chemistry", min = [4] } },
 ] }
 mastery = {}
 # Shape [Material]: Force as a penalty to Object Resistance, Force x 2 Structure per turn.
 unmodelled = true
 
 [[quality]]
-id = "mystic-pitcher"
+id = "quality/mystic-pitcher"
 kind = "positive"
 karma = 10
 requires = { all = [
     "magic",
-    { spells-among = { ids = ["fling"], count = 1 } },
-    { skill-rating = { id = "spellcasting", min = [4], specializations = ["manipulation-spells"] } },
+    { spells-among = { ids = ["spell/fling"], count = 1 } },
+    { skill-rating = { id = "skill/spellcasting", min = [4], specializations = ["manipulation-spells"] } },
 ] }
 mastery = {}
 # Fling: range one category better, called shots +1 die.
 unmodelled = true
 
 [[quality]]
-id = "pacifist-adept"
+id = "quality/pacifist-adept"
 kind = "positive"
 karma = 5
 requires = { all = [
     "magic",
-    { adept-power = "cool-resolve" },
+    { adept-power = "adept-power/cool-resolve" },
     "unavailable",
 ] }
 mastery = {}
@@ -1172,144 +1172,144 @@ mastery = {}
 unmodelled = true
 
 [[quality]]
-id = "potion-maker"
+id = "quality/potion-maker"
 kind = "positive"
 karma = 15
 requires = { all = [
     "magic",
-    { skill-rating = { id = "alchemy", min = [4] } },
-    { skill-rating = { id = "chemistry", min = [4] } },
+    { skill-rating = { id = "skill/alchemy", min = [4] } },
+    { skill-rating = { id = "skill/chemistry", min = [4] } },
 ] }
 mastery = {}
 # No extra Drain from basic triggers with a liquid lynchpin.
 unmodelled = true
 
 [[quality]]
-id = "practiced-alchemist"
+id = "quality/practiced-alchemist"
 kind = "positive"
 karma = 5
 requires = { all = [
     "magic",
-    { skill-rating = { id = "alchemy", min = [6] } },
+    { skill-rating = { id = "skill/alchemy", min = [6] } },
 ] }
-mastery = { traditions = ["islamic", "islamic-alchemist", "islamic-quranic", "islamic-djinn"] }
+mastery = { traditions = ["tradition/islamic", "tradition/islamic-alchemist", "tradition/islamic-quranic", "tradition/islamic-djinn"] }
 # Preparations last twice as long and trigger with +1 + initiate grade dice.
 unmodelled = true
 
 [[quality]]
-id = "puppet-master"
+id = "quality/puppet-master"
 kind = "positive"
 ratings = [10, 20, 30]
 requires = { all = [
     "magic",
-    { knowledge-rating = { id = "psychology", min = [5] } },
-    { skill-rating = { id = "spellcasting", min = [4], specializations = ["manipulation-spells"] } },
+    { knowledge-rating = { id = "knowledge-skill/psychology", min = [5] } },
+    { skill-rating = { id = "skill/spellcasting", min = [4], specializations = ["manipulation-spells"] } },
 ] }
-mastery = { traditions = ["black-magic", "black-magic-traditional"] }
+mastery = { traditions = ["tradition/black-magic", "tradition/black-magic-traditional"] }
 # Sustains one Mental Manipulation spell per level without penalty.
 unmodelled = true
 
 [[quality]]
-id = "reckless-spell-master"
+id = "quality/reckless-spell-master"
 kind = "positive"
 ratings = [10, 20, 30, 40, 50, 60]
 requires = { all = [
     "magic",
-    { skill-rating = { id = "spellcasting", min = [6] } },
+    { skill-rating = { id = "skill/spellcasting", min = [6] } },
 ] }
 mastery = {}
 # Reckless Spellcasting without extra Drain once a day per level.
 unmodelled = true
 
 [[quality]]
-id = "renaissance-ritualist"
+id = "quality/renaissance-ritualist"
 kind = "positive"
 karma = 8
 requires = { all = [
     "magic",
-    { skill-rating = { id = "arcana", min = [4] } },
-    { knowledge-rating = { id = "magical-traditions", min = [5] } },
-    { skill-rating = { id = "ritual-spellcasting", min = [4] } },
+    { skill-rating = { id = "skill/arcana", min = [4] } },
+    { knowledge-rating = { id = "knowledge-skill/magical-traditions", min = [5] } },
+    { skill-rating = { id = "skill/ritual-spellcasting", min = [4] } },
 ] }
-mastery = { traditions = ["chaos"] }
+mastery = { traditions = ["tradition/chaos"] }
 # Magic + initiate grade participants of other traditions without penalty.
 unmodelled = true
 
 [[quality]]
-id = "revenant-adept"
+id = "quality/revenant-adept"
 kind = "positive"
 karma = 5
 requires = { all = [
     "magic",
-    { adept-power = "rapid-healing" },
+    { adept-power = "adept-power/rapid-healing" },
 ] }
 mastery = {}
 # Regeneration until healed, up to four times a year.
 unmodelled = true
 
 [[quality]]
-id = "shock-mage"
+id = "quality/shock-mage"
 kind = "positive"
 karma = 15
 requires = { all = [
     "magic",
-    { skill-rating = { id = "spellcasting", min = [6] } },
+    { skill-rating = { id = "skill/spellcasting", min = [6] } },
     # DE a spell, EN a skill; [Element] Aura and Wall may be electricity.
-    { spells-among = { ids = ["lightning-bolt", "ball-lightning", "element-aura", "element-wall"], count = 1 } },
+    { spells-among = { ids = ["spell/lightning-bolt", "spell/ball-lightning", "spell/element-aura", "spell/element-wall"], count = 1 } },
 ] }
 mastery = {}
 # Combat spells that hurt also cost net hits / 2 Initiative Score.
 unmodelled = true
 
 [[quality]]
-id = "skinwalker"
+id = "quality/skinwalker"
 kind = "positive"
 ratings = [5, 10, 15]
 requires = { all = [
     "magic",
-    { skill-rating = { id = "spellcasting", min = [4], specializations = ["manipulation-spells"] } },
-    { knowledge-rating = { id = "zoology", min = [2] } },
-    { spells-among = { ids = ["critter-form"], count = 1 } },
+    { skill-rating = { id = "skill/spellcasting", min = [4], specializations = ["manipulation-spells"] } },
+    { knowledge-rating = { id = "knowledge-skill/zoology", min = [2] } },
+    { spells-among = { ids = ["spell/critter-form"], count = 1 } },
 ] }
-mastery = { traditions = ["sioux"] }
+mastery = { traditions = ["tradition/sioux"] }
 # Own animal forms with Body 6 more or less per level, given the pelt.
 unmodelled = true
 
 [[quality]]
-id = "spectral-warden"
+id = "quality/spectral-warden"
 kind = "positive"
 karma = 15
 requires = { all = [
     "magic",
-    { skill = "binding" },
+    { skill = "skill/binding" },
 ] }
-mastery = { traditions = ["hermetic"] }
-effects = [{ forbid-skills = { skill = "summoning" } }]
+mastery = { traditions = ["tradition/hermetic"] }
+effects = [{ forbid-skills = { skill = "skill/summoning" } }]
 # Summons only while binding, an optional power per 2 Force; Binding for Minion rituals.
 unmodelled = true
 
 [[quality]]
-id = "spell-jammer"
+id = "quality/spell-jammer"
 kind = "positive"
 karma = 20
 requires = { all = [
     "magic",
-    { skill-rating = { id = "counterspelling", min = [6] } },
+    { skill-rating = { id = "skill/counterspelling", min = [6] } },
 ] }
 mastery = {}
 # Complex Action: Counterspelling against Magic / 2 casters, net hits off their Spellcasting.
 unmodelled = true
 
 [[quality]]
-id = "spirit-hunter"
+id = "quality/spirit-hunter"
 kind = "positive"
 ratings = [20, 40, 60]
 requires = { all = [
     "magic",
     { any = [
-        { skill-rating = { id = "banishing", min = [4, 8, 12] } },
-        { skill-rating = { id = "astral-combat", min = [4, 8, 12], specializations = ["spirits"] } },
-        { all = [{ adept-power = "killing-hands" }, { skill-rating = { id = "astral-combat", min = [0, 6, 8] } }] },
+        { skill-rating = { id = "skill/banishing", min = [4, 8, 12] } },
+        { skill-rating = { id = "skill/astral-combat", min = [4, 8, 12], specializations = ["spirits"] } },
+        { all = [{ adept-power = "adept-power/killing-hands" }, { skill-rating = { id = "skill/astral-combat", min = [0, 6, 8] } }] },
     ] },
 ] }
 mastery = {}
@@ -1317,50 +1317,50 @@ mastery = {}
 unmodelled = true
 
 [[quality]]
-id = "spiritual-lodge"
+id = "quality/spiritual-lodge"
 kind = "positive"
 karma = 5
 requires = { all = [
     "magic",
-    { skill-rating = { id = "ritual-spellcasting", min = [6] } },
-    { skill-rating = { id = "artisan", min = [3] } },
+    { skill-rating = { id = "skill/ritual-spellcasting", min = [6] } },
+    { skill-rating = { id = "skill/artisan", min = [3] } },
 ] }
 mastery = {}
 # A lodge by meditation, 1 Force per hour.
 unmodelled = true
 
 [[quality]]
-id = "spiritual-pilgrim"
+id = "quality/spiritual-pilgrim"
 kind = "positive"
 karma = 5
 requires = { all = [
     "magic",
-    { skill-rating = { id = "assensing", min = [4] } },
-    { knowledge-rating = { id = "magical-theory", min = [3] } },
+    { skill-rating = { id = "skill/assensing", min = [4] } },
+    { knowledge-rating = { id = "knowledge-skill/magical-theory", min = [3] } },
 ] }
-mastery = { traditions = ["buddhist", "buddhist-traditionalist"] }
+mastery = { traditions = ["tradition/buddhist", "tradition/buddhist-traditionalist"] }
 # Gets used to 1 point of background count every 3 days.
 unmodelled = true
 
 [[quality]]
-id = "sprawl-tamer"
+id = "quality/sprawl-tamer"
 kind = "positive"
 karma = 10
 requires = { all = [
     "magic",
-    { skill-rating = { id = "animal-handling", min = [6] } },
+    { skill-rating = { id = "skill/animal-handling", min = [6] } },
 ] }
 mastery = {}
 # Critters learn more tricks, resist dominance less and train at threshold -1.
 unmodelled = true
 
 [[quality]]
-id = "stalwart-ally"
+id = "quality/stalwart-ally"
 kind = "positive"
 karma = 15
 requires = { all = [
     "magic",
-    { skill-rating = { id = "binding", min = [4] } },
+    { skill-rating = { id = "skill/binding", min = [4] } },
     "unavailable",
 ] }
 mastery = {}
@@ -1368,72 +1368,72 @@ mastery = {}
 unmodelled = true
 
 [[quality]]
-id = "taboo-transformer"
+id = "quality/taboo-transformer"
 kind = "positive"
 karma = 15
 requires = { all = [
     "magic",
-    { skill-rating = { id = "spellcasting", min = [4], specializations = ["manipulation-spells"] } },
-    { knowledge-rating = { id = "zoology", min = [5] } },
-    { spells-among = { ids = ["shapechange", "critter-form"], count = 1 } },
+    { skill-rating = { id = "skill/spellcasting", min = [4], specializations = ["manipulation-spells"] } },
+    { knowledge-rating = { id = "knowledge-skill/zoology", min = [5] } },
+    { spells-among = { ids = ["spell/shapechange", "spell/critter-form"], count = 1 } },
 ] }
-mastery = { traditions = ["wicca-goddess", "wicca-gardnerian"] }
+mastery = { traditions = ["tradition/wicca-goddess", "tradition/wicca-gardnerian"] }
 # Shapechange and [Critter] Form on unwilling targets.
 unmodelled = true
 
 [[quality]]
-id = "vexcraft"
+id = "quality/vexcraft"
 kind = "positive"
 karma = 7
 requires = { all = [
     "magic",
     # For Suppress Focus; Grounding Focus takes Disenchanting 10.
-    { skill-rating = { id = "disenchanting", min = [6] } },
+    { skill-rating = { id = "skill/disenchanting", min = [6] } },
 ] }
 mastery = {}
 # Disenchanting suppresses or overloads foci at range.
 unmodelled = true
 
 [[quality]]
-id = "worship-leader"
+id = "quality/worship-leader"
 kind = "positive"
 karma = 5
 requires = { all = [
     "magic",
-    { skill-rating = { id = "leadership", min = [4] } },
-    { skill-rating = { id = "ritual-spellcasting", min = [5] } },
+    { skill-rating = { id = "skill/leadership", min = [4] } },
+    { skill-rating = { id = "skill/ritual-spellcasting", min = [5] } },
 ] }
 mastery = {}
 # Mundane believers add dice and limit to rituals.
 unmodelled = true
 
 [[quality]]
-id = "barrens-rat"
+id = "quality/barrens-rat"
 kind = "positive"
 karma = 5
 # Concealability -1 for Agility / 2 (rounded up) hidden items (stage 9).
 unmodelled = true
 
 [[quality]]
-id = "elemental-focus"
+id = "quality/elemental-focus"
 kind = "positive"
 karma = 10
 requires = "magic"
 detail = true
 repeatable = true
-effects = [{ dice = { when = "casting-the-focused-element", by = 2 } }]
+effects = [{ dice = { when = "condition/casting-the-focused-element", by = 2 } }]
 # Drain from these spells is elemental damage with its secondary effects.
 unmodelled = true
 
 [[quality]]
-id = "poisoner"
+id = "quality/poisoner"
 kind = "positive"
 karma = 5
 # Toxins used get Power +1 (stage 9).
 unmodelled = true
 
 [[quality]]
-id = "practice-practice-practice"
+id = "quality/practice-practice-practice"
 kind = "positive"
 karma = 2
 detail = true
@@ -1442,103 +1442,103 @@ repeatable = true
 unmodelled = true
 
 [[quality]]
-id = "code-of-honor-avenging-angel"
+id = "quality/code-of-honor-avenging-angel"
 kind = "negative"
 karma = 8
-effects = [{ dice = { when = "killed-the-undeserving", by = -1 } }]
+effects = [{ dice = { when = "condition/killed-the-undeserving", by = -1 } }]
 
 [[quality]]
-id = "faceless"
+id = "quality/faceless"
 kind = "negative"
 karma = 6
-effects = [{ dice = { pool = { category = "social" }, by = -2, when = "face-not-hidden" } }]
+effects = [{ dice = { pool = { category = "social" }, by = -2, when = "condition/face-not-hidden" } }]
 
 [[quality]]
-id = "impassive"
+id = "quality/impassive"
 kind = "negative"
 karma = 7
 # Social limit -1 except with Intimidation.
 unmodelled = true
 
 [[quality]]
-id = "social-chameleon"
+id = "quality/social-chameleon"
 kind = "positive"
 karma = 7
-effects = [{ dice = { pool = { skill = "etiquette" }, by = 2 } }]
+effects = [{ dice = { pool = { skill = "skill/etiquette" }, by = 2 } }]
 
 [[quality]]
-id = "hair-trigger"
+id = "quality/hair-trigger"
 kind = "positive"
 karma = 2
-requires = { magic-type = "technomancer" }
+requires = { magic-type = "magic-type/technomancer" }
 # Enters hot-sim as a Free Action; with a control rig, jumps in as a Simple Action.
 unmodelled = true
 
 [[quality]]
-id = "hi-rez"
+id = "quality/hi-rez"
 kind = "positive"
 karma = 4
-requires = { magic-type = "technomancer" }
-effects = [{ dice = { pool = { matrix-action = "matrix-perception" }, by = 2 } }]
+requires = { magic-type = "magic-type/technomancer" }
+effects = [{ dice = { pool = { matrix-action = "matrix-action/matrix-perception" }, by = 2 } }]
 # Looks for hidden icons as a Free Action once per Combat Turn.
 unmodelled = true
 
 [[quality]]
-id = "instinctive-hack"
+id = "quality/instinctive-hack"
 kind = "positive"
 karma = 2
 # One of four Matrix actions before the first Initiative, unless surprised.
 unmodelled = true
 
 [[quality]]
-id = "prototype-materials"
+id = "quality/prototype-materials"
 kind = "positive"
 karma = 5
-requires = { not = { any = ["magic", { magic-type = "technomancer" }, { quality = "drake" }] } }
+requires = { not = { any = ["magic", { magic-type = "magic-type/technomancer" }, { quality = "quality/drake" }] } }
 # Also takes the gamemaster's approval. Opens level 3 of Special Modifications.
 
 [[quality]]
-id = "rabble-rouser"
+id = "quality/rabble-rouser"
 kind = "positive"
 karma = 6
-effects = [{ dice = { pool = { category = "social" }, by = 2, when = "influencing-a-crowd" } }]
+effects = [{ dice = { pool = { category = "social" }, by = 2, when = "condition/influencing-a-crowd" } }]
 
 [[quality]]
-id = "shoot-first"
+id = "quality/shoot-first"
 kind = "positive"
 karma = 2
-effects = [{ threshold = { pool = { category = "combat" }, by = -1, when = "quick-drawing" } }]
+effects = [{ threshold = { pool = { category = "combat" }, by = -1, when = "condition/quick-drawing" } }]
 # Hits (DE: net hits) on a won Surprise test raise the Initiative Score for a turn.
 unmodelled = true
 
 [[quality]]
-id = "special-modifications"
+id = "quality/special-modifications"
 kind = "positive"
 ratings = [5, 10, 15]
-requires = { all = [{ not = { any = ["magic", { magic-type = "technomancer" }, { quality = "drake" }] } }, { any = [{ rating-max = 2 }, { quality = "prototype-materials" }] }] }
+requires = { all = [{ not = { any = ["magic", { magic-type = "magic-type/technomancer" }, { quality = "quality/drake" }] } }, { any = [{ rating-max = 2 }, { quality = "quality/prototype-materials" }] }] }
 # Improves one weapon per level (stage 9).
 unmodelled = true
 
 [[quality]]
-id = "elemental-attunement"
+id = "quality/elemental-attunement"
 kind = "positive"
 karma = 5
-requires = { all = [{ adept-power = "killing-hands" }, { adept-power = "elemental-strike" }, { adept-power = "elemental-body" }] }
+requires = { all = [{ adept-power = "adept-power/killing-hands" }, { adept-power = "adept-power/elemental-strike" }, { adept-power = "adept-power/elemental-body" }] }
 mastery = {}
 # Elemental Body costs 1 unresisted box of Drain, Stun or Physical, instead of its usual Drain.
 unmodelled = true
 
 [[quality]]
-id = "resonant-discordance"
+id = "quality/resonant-discordance"
 kind = "positive"
 karma = 13
-requires = { all = [{ magic-type = "technomancer" }, "unavailable"] }
+requires = { all = [{ magic-type = "magic-type/technomancer" }, "unavailable"] }
 mastery = {}
 # Needs submersion grade 1 (stage 10). Cold-sim with the hot-sim bonus; hot-sim adds 2 dice to Compiling, Decompiling and threading.
 unmodelled = true
 
 [[quality]]
-id = "quadriplegic"
+id = "quality/quadriplegic"
 kind = "negative"
 karma = 25
 effects = [{ modify = { stat = "lifestyle-cost", by = 30 } }]
@@ -1546,54 +1546,54 @@ effects = [{ modify = { stat = "lifestyle-cost", by = 30 } }]
 unmodelled = true
 
 [[quality]]
-id = "dead-sin"
+id = "quality/dead-sin"
 kind = "negative"
 karma = 20
 # Grants a rating 3 fake SIN with four licenses (stage 9); bought off once it is found out.
 unmodelled = true
 
 [[quality]]
-id = "hard-luck"
+id = "quality/hard-luck"
 kind = "negative"
 karma = 5
 effects = [{ modify = { stat = "lifestyle-level", by = 1 } }]
 
 [[quality]]
-id = "arcology-fever"
+id = "quality/arcology-fever"
 kind = "negative"
 karma = 10
-effects = [{ dice = { when = "gripped-by-arcology-fever", by = -3 } }]
+effects = [{ dice = { when = "condition/gripped-by-arcology-fever", by = -3 } }]
 
 [[quality]]
-id = "volks-sin"
+id = "quality/volks-sin"
 kind = "negative"
 karma-parts.sin = [{ id = "normal", karma = 3 }, { id = "criminal", karma = 10 }]
-requires = { not = { quality = "sinner-layered" } }
+requires = { not = { quality = "quality/sinner-layered" } }
 effects = [{ modify = { stat = "notoriety", by = { sin = { criminal = 1 } } } }]
 # Grants a SIN, valid in Berlin only.
 unmodelled = true
 
 [[quality]]
-id = "drake"
+id = "quality/drake"
 kind = "positive"
 karma = 75
-requires = { not = { any = [{ quality = "latent-dracomorphosis" }, { magic-type = "technomancer" }] } }
-drake = { magic = 1, element = "fire", element-karma = 15 }
-effects = [{ grant = { quality = "wanted" } }]
+requires = { not = { any = [{ quality = "quality/latent-dracomorphosis" }, { magic-type = "magic-type/technomancer" }] } }
+drake = { magic = 1, element = "element/fire", element-karma = 15 }
+effects = [{ grant = { quality = "quality/wanted" } }]
 
 [[quality]]
-id = "latent-dracomorphosis"
+id = "quality/latent-dracomorphosis"
 kind = "positive"
 karma = 5
-requires = { not = { quality = "drake" } }
+requires = { not = { quality = "quality/drake" } }
 # Nor with Infected or Changeling qualities, once the data has them.
 # The gamemaster decides on the dracomorphosis, in play (stage 10).
 unmodelled = true
 
 [[quality]]
-id = "wanted"
+id = "quality/wanted"
 kind = "negative"
 # Run Faster p.159 / Schattenläufer p.133. A drake has it for no Karma (HS p.163).
 karma = 10
-requires = { not = { quality = "drake" } }
+requires = { not = { quality = "quality/drake" } }
 detail = true

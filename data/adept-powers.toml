@@ -9,57 +9,57 @@
 # any of elements.toml, with `toxic-elements` only the toxic ones.
 
 [[adept-power]]
-id = "adrenaline-boost"
+id = "adept-power/adrenaline-boost"
 per-level = 0.25
 unmodelled = true
 
 [[adept-power]]
-id = "astral-perception"
+id = "adept-power/astral-perception"
 cost = 1
 
 [[adept-power]]
-id = "attribute-boost"
+id = "adept-power/attribute-boost"
 per-level = 0.25
 choice = "attribute"
 unmodelled = true
 
 [[adept-power]]
-id = "combat-sense"
+id = "adept-power/combat-sense"
 # A Perception test before a possible surprise, alerted on success (Core p.309, GRW p.309):
 # narrative, not on the sheet.
 per-level = 0.5
 effects = [{ dice = { pool = { test = "defense" }, by = { per-level = 1 } } }]
 
 [[adept-power]]
-id = "critical-strike"
+id = "adept-power/critical-strike"
 cost = 0.5
 choice = "skill"
-skills = [{ skill = "unarmed-combat" }, { skill = "clubs" }, { skill = "blades" }, { skill = "astral-combat" }, { skill = "exotic-melee-weapon" }]
+skills = [{ skill = "skill/unarmed-combat" }, { skill = "skill/clubs" }, { skill = "skill/blades" }, { skill = "skill/astral-combat" }, { skill = "skill/exotic-melee-weapon" }]
 effects = [{ damage = { pool = { skill = "chosen" }, by = 1 } }]
 
 [[adept-power]]
-id = "danger-sense"
+id = "adept-power/danger-sense"
 per-level = 0.25
 effects = [{ dice = { pool = { test = "surprise" }, by = { per-level = 1 } } }]
 
 [[adept-power]]
-id = "enhanced-perception"
+id = "adept-power/enhanced-perception"
 per-level = 0.5
 effects = [
-    { dice = { pool = { skill = "perception" }, by = { per-level = 1 } } },
-    { dice = { pool = { skill = "assensing" }, by = { per-level = 1 } } },
+    { dice = { pool = { skill = "skill/perception" }, by = { per-level = 1 } } },
+    { dice = { pool = { skill = "skill/assensing" }, by = { per-level = 1 } } },
 ]
 
 [[adept-power]]
-id = "enhanced-accuracy"
+id = "adept-power/enhanced-accuracy"
 cost = 0.25
 choice = "skill"
 skills = [{ category = "combat" }]
-except = ["unarmed-combat"]
+except = ["skill/unarmed-combat"]
 effects = [{ limit = { pool = { skill = "chosen" }, by = 1 } }]
 
 [[adept-power]]
-id = "improved-ability"
+id = "adept-power/improved-ability"
 # Ruling (user, 2026-12-20; book silent): may be bought again for another skill.
 # Rating + level <= ceil(1.5 x rating) (GRW p.311); the rating is the natural one,
 # bought with points or Karma incl. group and free base, not gear or magic (ruling Q3).
@@ -69,21 +69,21 @@ skills = [{ category = "combat" }, { category = "physical" }, { category = "soci
 effects = [{ dice = { pool = { skill = "chosen" }, by = { per-level = 1 } } }]
 
 [[adept-power]]
-id = "improved-physical-attribute"
+id = "adept-power/improved-physical-attribute"
 # Ruling (user, 2026-12-20; book silent): once per attribute.
 per-level = 1
 choice = "attribute"
 effects = [{ modify = { stat = { augmented = "chosen" }, by = { per-level = 1 } } }]
 
 [[adept-power]]
-id = "improved-potential"
+id = "adept-power/improved-potential"
 # EN +1 to the limit, DE +1 per level (GRW p.309); DE wins.
 per-level = 0.5
 choice = "limit"
 effects = [{ modify = { stat = { limit = "chosen" }, by = { per-level = 1 } } }]
 
 [[adept-power]]
-id = "improved-reflexes"
+id = "adept-power/improved-reflexes"
 # No combining with technological Initiative increases (EN; DE: Initiative and Reaction).
 # EN caps at 5D6, DE is silent; level 3 gives 4D6.
 levels = [1.5, 2.5, 3.5]
@@ -94,7 +94,7 @@ effects = [
 ]
 
 [[adept-power]]
-id = "improved-sense"
+id = "adept-power/improved-sense"
 # Senses are free text until stage 9 types cyber- and bioware senses. Direction Sense
 # gives +2 Navigation, Improved Tactile +2 tactile Perception (Core p.310, GRW p.309).
 cost = 0.25
@@ -102,143 +102,143 @@ choice = "detail"
 unmodelled = true
 
 [[adept-power]]
-id = "killing-hands"
+id = "adept-power/killing-hands"
 cost = 0.5
 effects = [{ modify = { stat = "unarmed-either", by = 1 } }]
 
 [[adept-power]]
-id = "kinesics"
+id = "adept-power/kinesics"
 # EN +1, DE +1 per level (GRW p.310); DE wins. EN also lists truthfulness tests.
 per-level = 0.25
-effects = [{ dice = { by = { per-level = 1 }, when = "resisting-emotion-reading" } }]
+effects = [{ dice = { by = { per-level = 1 }, when = "condition/resisting-emotion-reading" } }]
 
 [[adept-power]]
-id = "light-body"
+id = "adept-power/light-body"
 per-level = 0.25
-effects = [{ dice = { pool = { skill = "gymnastics" }, by = { per-level = 1 }, when = "jumping" } }]
+effects = [{ dice = { pool = { skill = "skill/gymnastics" }, by = { per-level = 1 }, when = "condition/jumping" } }]
 
 [[adept-power]]
-id = "missile-parry"
+id = "adept-power/missile-parry"
 per-level = 0.25
-effects = [{ dice = { pool = { test = "defense" }, by = { per-level = 1 }, when = "parrying-slow-projectiles" } }]
+effects = [{ dice = { pool = { test = "defense" }, by = { per-level = 1 }, when = "condition/parrying-slow-projectiles" } }]
 
 [[adept-power]]
-id = "mystic-armor"
+id = "adept-power/mystic-armor"
 per-level = 0.5
 effects = [{ modify = { stat = "armor", by = { per-level = 1 } } }]
 
 [[adept-power]]
-id = "natural-immunity"
+id = "adept-power/natural-immunity"
 per-level = 0.25
 effects = [
     { dice = { pool = { test = "toxin-resistance" }, by = { per-level = 1 } } },
-    { dice = { by = { per-level = 1 }, when = "resisting-pathogens" } },
+    { dice = { by = { per-level = 1 }, when = "condition/resisting-pathogens" } },
 ]
 
 [[adept-power]]
-id = "pain-resistance"
+id = "adept-power/pain-resistance"
 per-level = 0.5
 effects = [
     { modify = { stat = "wound-boxes-ignored", by = { per-level = 1 } } },
-    { dice = { by = { per-level = 2 }, when = "resisting-pain" } },
+    { dice = { by = { per-level = 2 }, when = "condition/resisting-pain" } },
 ]
 
 [[adept-power]]
-id = "rapid-healing"
+id = "adept-power/rapid-healing"
 per-level = 0.5
-effects = [{ dice = { by = { per-level = 1 }, when = "healing" } }]
+effects = [{ dice = { by = { per-level = 1 }, when = "condition/healing" } }]
 
 [[adept-power]]
-id = "wall-running"
+id = "adept-power/wall-running"
 cost = 0.5
 unmodelled = true
 
 [[adept-power]]
-id = "spell-resistance"
+id = "adept-power/spell-resistance"
 # Broader than the Magic Resistance quality: rituals, preparations, Innate Spell too.
 per-level = 0.5
-effects = [{ dice = { by = { per-level = 1 }, when = "resisting-spells-and-preparations" } }]
+effects = [{ dice = { by = { per-level = 1 }, when = "condition/resisting-spells-and-preparations" } }]
 
 [[adept-power]]
-id = "traceless-walk"
+id = "adept-power/traceless-walk"
 cost = 1
 
 [[adept-power]]
-id = "voice-control"
+id = "adept-power/voice-control"
 # EN tests Impersonation + Charisma [Mental], DE [Social] (GRW p.310); DE wins. The
 # Social limit bonus while used is in the `imitating-voices` text.
 per-level = 0.5
-effects = [{ dice = { pool = { skill = "impersonation" }, by = { per-level = 1 }, when = "imitating-voices" } }]
+effects = [{ dice = { pool = { skill = "skill/impersonation" }, by = { per-level = 1 }, when = "condition/imitating-voices" } }]
 
 [[adept-power]]
-id = "analytics"
+id = "adept-power/analytics"
 per-level = 0.5
-effects = [{ dice = { by = { per-level = 1 }, when = "recognising-patterns" } }]
+effects = [{ dice = { by = { per-level = 1 }, when = "condition/recognising-patterns" } }]
 
 [[adept-power]]
-id = "animal-empathy"
+id = "adept-power/animal-empathy"
 per-level = 0.25
-effects = [{ dice = { pool = { skill = "animal-handling" }, by = { per-level = 1 } } }]
+effects = [{ dice = { pool = { skill = "skill/animal-handling" }, by = { per-level = 1 } } }]
 
 [[adept-power]]
-id = "authoritative-tone"
+id = "adept-power/authoritative-tone"
 # EN 0.5 per level (SG p.169), DE 0.25 (SG-DE p.199); DE wins.
 per-level = 0.25
 max-level = 3
-effects = [{ dice = { pool = { category = "social" }, by = { per-level = 1 }, when = "initiating-opposed-social-test" } }]
+effects = [{ dice = { pool = { category = "social" }, by = { per-level = 1 }, when = "condition/initiating-opposed-social-test" } }]
 
 [[adept-power]]
-id = "berserk"
+id = "adept-power/berserk"
 cost = 1
 unmodelled = true
 
 [[adept-power]]
-id = "berserkers-rage"
+id = "adept-power/berserkers-rage"
 # EN lasts Magic x 4 minutes and takes (Magic / 2) + 2 to end early, DE Magic x 4 Combat
 # Turns and 9 - Magic (min 3 in both, SG-DE p.196); DE wins.
 cost = 1
-requires = { adept-power = "berserk" }
+requires = { adept-power = "adept-power/berserk" }
 unmodelled = true
 
 [[adept-power]]
-id = "blind-fighting"
+id = "adept-power/blind-fighting"
 cost = 0.5
-effects = [{ dice = { by = 1, when = "fighting-in-poor-visibility" } }]
+effects = [{ dice = { by = 1, when = "condition/fighting-in-poor-visibility" } }]
 
 [[adept-power]]
-id = "cloak"
+id = "adept-power/cloak"
 per-level = 0.25
-effects = [{ dice = { by = { per-level = 1 }, when = "resisting-detection-spells" } }]
+effects = [{ dice = { by = { per-level = 1 }, when = "condition/resisting-detection-spells" } }]
 
 [[adept-power]]
-id = "cool-resolve"
+id = "adept-power/cool-resolve"
 per-level = 1
-effects = [{ dice = { by = { per-level = 1 }, when = "opposed-social-test" } }]
+effects = [{ dice = { by = { per-level = 1 }, when = "condition/opposed-social-test" } }]
 
 [[adept-power]]
-id = "counterstrike"
+id = "adept-power/counterstrike"
 per-level = 1
-effects = [{ dice = { by = { per-level = 1 }, when = "attacking-after-a-block" } }]
+effects = [{ dice = { by = { per-level = 1 }, when = "condition/attacking-after-a-block" } }]
 
 [[adept-power]]
-id = "elemental-body"
+id = "adept-power/elemental-body"
 # One element per purchase. EN lasts Combat Turns, DE Initiative Passes (SG-DE p.197);
 # DE wins.
 cost = 1
-requires = { adept-power = "elemental-strike" }
+requires = { adept-power = "adept-power/elemental-strike" }
 choice = "element"
 unmodelled = true
 
 [[adept-power]]
-id = "elemental-strike"
+id = "adept-power/elemental-strike"
 # One element per purchase (SG p.170, SG-DE p.198).
 cost = 0.5
-requires = { adept-power = "killing-hands" }
+requires = { adept-power = "adept-power/killing-hands" }
 choice = "element"
 unmodelled = true
 
 [[adept-power]]
-id = "elemental-weapon"
+id = "adept-power/elemental-weapon"
 # One element per purchase (SG p.170, SG-DE p.197).
 cost = 0.5
 requires = { gear = "focus/weapon" }
@@ -246,315 +246,315 @@ choice = "element"
 unmodelled = true
 
 [[adept-power]]
-id = "empathic-healing"
+id = "adept-power/empathic-healing"
 cost = 0.5
 unmodelled = true
 
 [[adept-power]]
-id = "facial-sculpt"
+id = "adept-power/facial-sculpt"
 per-level = 0.25
-effects = [{ dice = { pool = { skill = "disguise" }, by = { per-level = 1 }, when = "face-sculpted" } }]
+effects = [{ dice = { pool = { skill = "skill/disguise" }, by = { per-level = 1 }, when = "condition/face-sculpted" } }]
 
 [[adept-power]]
-id = "flexibility"
+id = "adept-power/flexibility"
 per-level = 0.25
 max-level = 3
 effects = [
-    { threshold = { pool = { skill = "escape-artist" }, by = { per-level = -1 } } },
-    { dice = { by = { per-level = 1 }, when = "resisting-subdual" } },
+    { threshold = { pool = { skill = "skill/escape-artist" }, by = { per-level = -1 } } },
+    { dice = { by = { per-level = 1 }, when = "condition/resisting-subdual" } },
 ]
 
 [[adept-power]]
-id = "freefall"
+id = "adept-power/freefall"
 per-level = 0.25
 unmodelled = true
 
 [[adept-power]]
-id = "hang-time"
+id = "adept-power/hang-time"
 per-level = 0.25
-effects = [{ dice = { pool = { skill = "gymnastics" }, by = { per-level = 1 }, when = "climbing" } }]
+effects = [{ dice = { pool = { skill = "skill/gymnastics" }, by = { per-level = 1 }, when = "condition/climbing" } }]
 
 [[adept-power]]
-id = "inertia-strike"
+id = "adept-power/inertia-strike"
 # EN adds to the Damage Value, DE to Strength (SG-DE p.206); DE wins.
 cost = 0.5
 unmodelled = true
 
 [[adept-power]]
-id = "kinesics-mastery"
+id = "adept-power/kinesics-mastery"
 cost = 0.5
-requires = { adept-power = "kinesics" }
+requires = { adept-power = "adept-power/kinesics" }
 
 [[adept-power]]
-id = "linguistics"
+id = "adept-power/linguistics"
 cost = 0.25
 unmodelled = true
 
 [[adept-power]]
-id = "magic-sense"
+id = "adept-power/magic-sense"
 cost = 0.5
 unmodelled = true
 
 [[adept-power]]
-id = "melanin-control"
+id = "adept-power/melanin-control"
 cost = 0.5
 
 [[adept-power]]
-id = "metabolic-control"
+id = "adept-power/metabolic-control"
 cost = 0.5
 unmodelled = true
 
 [[adept-power]]
-id = "missile-mastery"
+id = "adept-power/missile-mastery"
 # Missing: improvised thrown weapons (stage 9 weapons).
 cost = 1
 effects = [
-    { dice = { pool = { skill = "throwing-weapons" }, by = 1, when = "throwing-non-explosives" } },
-    { damage = { pool = { skill = "throwing-weapons" }, by = 1, when = "throwing-non-explosives" } },
+    { dice = { pool = { skill = "skill/throwing-weapons" }, by = 1, when = "condition/throwing-non-explosives" } },
+    { damage = { pool = { skill = "skill/throwing-weapons" }, by = 1, when = "condition/throwing-non-explosives" } },
 ]
 unmodelled = true
 
 [[adept-power]]
-id = "motion-sense"
+id = "adept-power/motion-sense"
 cost = 0.5
 unmodelled = true
 
 [[adept-power]]
-id = "nerve-strike"
+id = "adept-power/nerve-strike"
 # EN any melee attack, DE unarmed only (SG-DE p.203); DE wins.
 cost = 1
 unmodelled = true
 
 [[adept-power]]
-id = "nimble-fingers"
+id = "adept-power/nimble-fingers"
 cost = 0.25
 effects = [
-    { dice = { pool = { skill = "palming" }, by = 1 } },
-    { dice = { pool = { skill = "performance" }, by = 1, when = "playing-by-finger" } },
-    { dice = { by = 1, when = "using-small-tools" } },
+    { dice = { pool = { skill = "skill/palming" }, by = 1 } },
+    { dice = { pool = { skill = "skill/performance" }, by = 1, when = "condition/playing-by-finger" } },
+    { dice = { by = 1, when = "condition/using-small-tools" } },
 ]
 
 [[adept-power]]
-id = "pain-relief"
+id = "adept-power/pain-relief"
 cost = 1
 unmodelled = true
 
 [[adept-power]]
-id = "penetrating-strike"
+id = "adept-power/penetrating-strike"
 per-level = 0.25
 max-level = 4
 effects = [{ modify = { stat = "unarmed-ap", by = { per-level = -1 } } }]
 
 [[adept-power]]
-id = "plague-cloud"
+id = "adept-power/plague-cloud"
 # Toxic adepts only (SG-DE p.205, EN silent; DE wins): not checked, no toxic adepts yet.
 cost = 0.5
 unmodelled = true
 
 [[adept-power]]
-id = "rapid-draw"
+id = "adept-power/rapid-draw"
 cost = 0.5
-effects = [{ threshold = { pool = { category = "combat" }, by = -1, when = "quick-drawing" } }]
+effects = [{ threshold = { pool = { category = "combat" }, by = -1, when = "condition/quick-drawing" } }]
 
 [[adept-power]]
-id = "riposte"
+id = "adept-power/riposte"
 per-level = 0.5
-effects = [{ dice = { by = { per-level = 1 }, when = "attacking-after-a-parry" } }]
+effects = [{ dice = { by = { per-level = 1 }, when = "condition/attacking-after-a-parry" } }]
 
 [[adept-power]]
-id = "skate"
+id = "adept-power/skate"
 cost = 1
-effects = [{ dice = { by = -3, when = "skating" } }]
+effects = [{ dice = { by = -3, when = "condition/skating" } }]
 
 [[adept-power]]
-id = "smashing-blow"
+id = "adept-power/smashing-blow"
 cost = 1
 unmodelled = true
 
 [[adept-power]]
-id = "spirit-claw"
+id = "adept-power/spirit-claw"
 cost = 0.25
 unmodelled = true
 
 [[adept-power]]
-id = "spirit-ram"
+id = "adept-power/spirit-ram"
 cost = 0.5
 unmodelled = true
 
 [[adept-power]]
-id = "stillness"
+id = "adept-power/stillness"
 per-level = 0.25
 max-level = 3
 unmodelled = true
 
 [[adept-power]]
-id = "sustenance"
+id = "adept-power/sustenance"
 cost = 0.25
 unmodelled = true
 
 [[adept-power]]
-id = "temperature-tolerance"
+id = "adept-power/temperature-tolerance"
 per-level = 0.25
-effects = [{ dice = { by = { per-level = 1 }, when = "resisting-extreme-temperatures" } }]
+effects = [{ dice = { by = { per-level = 1 }, when = "condition/resisting-extreme-temperatures" } }]
 
 [[adept-power]]
-id = "three-dimensional-memory"
+id = "adept-power/three-dimensional-memory"
 cost = 0.5
 unmodelled = true
 
 [[adept-power]]
-id = "toxic-strike"
+id = "adept-power/toxic-strike"
 # One element per purchase. Toxic adepts only (SG p.176, SG-DE p.206): not checked, no
 # toxic adepts yet.
 cost = 0.5
-requires = { adept-power = "killing-hands" }
+requires = { adept-power = "adept-power/killing-hands" }
 choice = "element"
 toxic-elements = true
 unmodelled = true
 
 [[adept-power]]
-id = "keratin-control"
+id = "adept-power/keratin-control"
 cost = 0.5
 
 [[adept-power]]
-id = "living-focus"
+id = "adept-power/living-focus"
 cost = 1
-effects = [{ dice = { by = -2, when = "living-focus-sustaining" } }]
+effects = [{ dice = { by = -2, when = "condition/living-focus-sustaining" } }]
 
 [[adept-power]]
-id = "heightened-concentration"
+id = "adept-power/heightened-concentration"
 # EN costs 0.5 once and ignores a modifier up to Magic / 2 (SSP p.23), DE 0.5 per level,
 # up to the level (SG-DE p.198); DE wins.
 per-level = 0.5
 unmodelled = true
 
 [[adept-power]]
-id = "mimic"
+id = "adept-power/mimic"
 # No English text in Street Grimoire or its errata.
 per-level = 0.25
 max-level = 6
-effects = [{ dice = { by = { per-level = 1 }, when = "fooling-biometric-scanners" } }]
+effects = [{ dice = { by = { per-level = 1 }, when = "condition/fooling-biometric-scanners" } }]
 
 [[adept-power]]
-id = "light-touch"
+id = "adept-power/light-touch"
 # No English text in Street Grimoire or its errata.
 per-level = 0.25
 unmodelled = true
 
 [[adept-power]]
-id = "demara"
+id = "adept-power/demara"
 cost = 0.5
 unmodelled = true
 
 [[adept-power]]
-id = "eidetic-sense-memory"
+id = "adept-power/eidetic-sense-memory"
 cost = 0.5
 
 [[adept-power]]
-id = "enthralling-performance"
+id = "adept-power/enthralling-performance"
 # Once per skill, which the adept must have: not checked. Unarmed Combat and Impersonation
 # only if the gamemaster allows. EN raises the audience's Perception threshold, DE takes
 # dice (SZ p.23); DE wins.
 cost = 0.5
 choice = "skill"
-skills = [{ skill = "artisan" }, { skill = "gymnastics" }, { skill = "performance" }, { skill = "unarmed-combat" }, { skill = "impersonation" }]
+skills = [{ skill = "skill/artisan" }, { skill = "skill/gymnastics" }, { skill = "skill/performance" }, { skill = "skill/unarmed-combat" }, { skill = "skill/impersonation" }]
 unmodelled = true
 
 [[adept-power]]
-id = "indomitable-will"
+id = "adept-power/indomitable-will"
 per-level = 0.25
-effects = [{ dice = { by = { per-level = 1 }, when = "resisting-fear" } }]
+effects = [{ dice = { by = { per-level = 1 }, when = "condition/resisting-fear" } }]
 
 [[adept-power]]
-id = "iron-gut"
+id = "adept-power/iron-gut"
 per-level = 0.25
-effects = [{ dice = { pool = { test = "toxin-resistance" }, by = { per-level = 1 }, when = "resisting-ingested-toxins" } }]
+effects = [{ dice = { pool = { test = "toxin-resistance" }, by = { per-level = 1 }, when = "condition/resisting-ingested-toxins" } }]
 
 [[adept-power]]
-id = "iron-lungs"
+id = "adept-power/iron-lungs"
 # EN tests Swimming, DE Diving (SZ p.23); DE wins.
 per-level = 0.25
-effects = [{ dice = { by = { per-level = 1 }, when = "resisting-running-fatigue" } }]
+effects = [{ dice = { by = { per-level = 1 }, when = "condition/resisting-running-fatigue" } }]
 
 [[adept-power]]
-id = "iron-will"
+id = "adept-power/iron-will"
 per-level = 0.5
-effects = [{ dice = { by = { per-level = 1 }, when = "resisting-mind-control" } }]
+effects = [{ dice = { by = { per-level = 1 }, when = "condition/resisting-mind-control" } }]
 
 [[adept-power]]
-id = "maintain-warmth"
+id = "adept-power/maintain-warmth"
 cost = 0.25
 unmodelled = true
 
 [[adept-power]]
-id = "memory-displacement"
+id = "adept-power/memory-displacement"
 cost = 0.25
 
 [[adept-power]]
-id = "piercing-senses"
+id = "adept-power/piercing-senses"
 per-level = 0.25
-effects = [{ dice = { by = { per-level = 1 }, when = "resisting-illusions" } }]
+effects = [{ dice = { by = { per-level = 1 }, when = "condition/resisting-illusions" } }]
 
 [[adept-power]]
-id = "power-swimming"
+id = "adept-power/power-swimming"
 cost = 1
 unmodelled = true
 
 [[adept-power]]
-id = "rooting"
+id = "adept-power/rooting"
 per-level = 0.25
 effects = [
-    { dice = { by = { per-level = 1 }, when = "resisting-displacement" } },
-    { dice = { pool = { test = "defense" }, by = -3, when = "rooted" } },
+    { dice = { by = { per-level = 1 }, when = "condition/resisting-displacement" } },
+    { dice = { pool = { test = "defense" }, by = -3, when = "condition/rooted" } },
 ]
 
 [[adept-power]]
-id = "supernatural-toughness"
+id = "adept-power/supernatural-toughness"
 per-level = 1
 effects = [{ modify = { stat = "condition-monitors", by = { per-level = 1 } } }]
 
 [[adept-power]]
-id = "adept-spell"
+id = "adept-power/adept-spell"
 # Opens Spellcasting (its `requires`) for this one spell. Drain is always Physical.
 cost = 1
 effects = [{ modify = { stat = "free-spells", by = 1 } }]
 
 [[adept-power]]
-id = "adept-accident"
+id = "adept-power/adept-accident"
 cost = 0.5
 unmodelled = true
 
 [[adept-power]]
-id = "focused-archery"
+id = "adept-power/focused-archery"
 per-level = 0.25
 max-level = 3
 effects = [{ modify = { stat = "bow-strength", by = { per-level = 1 } } }]
 
 [[adept-power]]
-id = "kiai"
+id = "adept-power/kiai"
 per-level = 0.25
 max-level = 6
 unmodelled = true
 
 [[adept-power]]
-id = "master-archer"
+id = "adept-power/master-archer"
 cost = 1
-effects = [{ dice = { pool = { skill = "archery" }, by = 1, when = "shooting-a-bow" } }]
+effects = [{ dice = { pool = { skill = "skill/archery" }, by = 1, when = "condition/shooting-a-bow" } }]
 
 [[adept-power]]
-id = "precision-throwing"
+id = "adept-power/precision-throwing"
 per-level = 0.25
 max-level = 3
 effects = [{ modify = { stat = "throwing-range", by = { per-level = 2 } } }]
 
 [[adept-power]]
-id = "mystic-aptitude"
+id = "adept-power/mystic-aptitude"
 per-level = 0.75
 max-level = 3
 unmodelled = true
 
 [[adept-power]]
-id = "state-of-purity"
+id = "adept-power/state-of-purity"
 cost = 1.5
 requires = { essence = 6 }
 unmodelled = true

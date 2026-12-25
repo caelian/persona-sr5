@@ -1,19 +1,19 @@
-[magician]
+["magic-type/magician"]
 name = "Zauberer"
-source = { book = "sr5-de", page = 67 }
+source = { book = "book/sr5-de", page = 67 }
 
-[mystic-adept]
+["magic-type/mystic-adept"]
 name = "Magieradept"
-source = { book = "sr5-de", page = 67 }
+source = { book = "book/sr5-de", page = 67 }
 
-[adept]
+["magic-type/adept"]
 name = "Adept"
-source = { book = "sr5-de", page = 67 }
+source = { book = "book/sr5-de", page = 67 }
 
-[aspected-magician]
+["magic-type/aspected-magician"]
 name = "Aspektzauberer"
-source = { book = "sr5-de", page = 67 }
+source = { book = "book/sr5-de", page = 67 }
 
-[technomancer]
+["magic-type/technomancer"]
 name = "Technomancer"
-source = { book = "sr5-de", page = 67 }
+source = { book = "book/sr5-de", page = 67 }

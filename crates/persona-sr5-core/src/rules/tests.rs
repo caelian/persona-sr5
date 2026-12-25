@@ -40,14 +40,14 @@ fn assert_power_error(fields: &str, message: &str) {
     append(
         &mut files,
         "adept-powers.toml",
-        &format!("[[adept-power]]\nid = \"nah\"\n{fields}\n"),
+        &format!("[[adept-power]]\nid = \"adept-power/nah\"\n{fields}\n"),
     );
     append(
         &mut files,
         "lang/en/adept-powers.toml",
-        "[nah]\nname = \"Nah\"\nsource = { book = \"sr5\" }\n",
+        "[\"adept-power/nah\"]\nname = \"Nah\"\nsource = { book = \"book/sr5\" }\n",
     );
-    assert_error(files, "adept-powers.toml", Some("nah"), message);
+    assert_error(files, "adept-powers.toml", Some("adept-power/nah"), message);
 }
 
 #[track_caller]
@@ -58,4 +58,4 @@ fn find<'a, T: HasId>(entries: &'a [T], id: &str) -> &'a T {
         .unwrap_or_else(|| panic!("no `{id}`"))
 }
 
-const QUALITY: &str = "\n[[quality]]\nid = \"x\"\nkind = \"positive\"\n";
+const QUALITY: &str = "\n[[quality]]\nid = \"quality/x\"\nkind = \"positive\"\n";

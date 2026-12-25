@@ -59,7 +59,7 @@ fn implants_raise_attributes_and_values() {
     assert_eq!(d.armor, bare.armor + 3);
     let bonuses = c.limit(&rules, Limit::Physical).bonuses;
     assert_eq!(bonuses.iter().map(|b| b.by).sum::<i32>(), 1);
-    let running = skill_dice(&c, &rules, "running");
+    let running = skill_dice(&c, &rules, "skill/running");
     assert!(of(&running, BonusKind::Dice).contains(&(None, 2)));
 }
 
@@ -145,9 +145,9 @@ fn only_wired_reflexes_and_reaction_enhancers_go_beyond_four() {
 #[test]
 fn an_implant_in_use_outdoes_reaction_powers() {
     let rules = rules();
-    let powers = "type = \"adept\"\npower = [{ id = \"improved-reflexes\", level = 2 },\n\
-        { id = \"improved-physical-attribute\", attribute = \"reaction\", level = 1 },\n\
-        { id = \"improved-physical-attribute\", attribute = \"agility\", level = 1 }]";
+    let powers = "type = \"magic-type/adept\"\npower = [{ id = \"adept-power/improved-reflexes\", level = 2 },\n\
+        { id = \"adept-power/improved-physical-attribute\", attribute = \"reaction\", level = 1 },\n\
+        { id = \"adept-power/improved-physical-attribute\", attribute = \"agility\", level = 1 }]";
     let mut c = Character::from_toml(&magical(BRICK, powers, "magic = 6\n")).unwrap();
     c.gear.clear();
     let reaction = |c: &Character| more(c, &rules, Attribute::Reaction);
@@ -167,7 +167,10 @@ fn cats_eyes_give_low_light_vision() {
     let rules = rules();
     let c = with(&[("bio/cats-eyes", 0)]);
     let granted = c.granted_qualities(&rules);
-    let vision = granted.iter().find(|q| q.id == "low-light-vision").unwrap();
+    let vision = granted
+        .iter()
+        .find(|q| q.id == "quality/low-light-vision")
+        .unwrap();
     assert!(matches!(vision.by, Source::Gear { .. }));
 }
 
@@ -183,7 +186,7 @@ fn bioware_adds_to_a_device() {
     let bare = base.test_pool(&rules, Test::ToxinResistance);
     assert_eq!(pool.total(), bare.total() + 3);
     let inhaled = conditional(&pool).into_iter();
-    let inhaled = inhaled.filter(|(when, _)| when == "resisting-inhalation-toxins");
+    let inhaled = inhaled.filter(|(when, _)| when == "condition/resisting-inhalation-toxins");
     let inhaled = inhaled.map(|(_, by)| by);
     assert_eq!(inhaled.sum::<i32>(), 3);
 }
@@ -197,22 +200,25 @@ fn a_reflex_recorder_is_for_one_physical_skill() {
         ..implant("bio/reflex-recorder", 0)
     };
     let mut c = with(&[]);
-    c.gear = vec![recorder("running", None), recorder("swimming", None)];
+    c.gear = vec![
+        recorder("skill/running", None),
+        recorder("skill/swimming", None),
+    ];
     assert_eq!(c.check(&rules), Vec::<String>::new());
-    let running = skill_dice(&c, &rules, "running");
+    let running = skill_dice(&c, &rules, "skill/running");
     assert!(of(&running, BonusKind::Dice).contains(&(None, 1)));
-    c.gear.push(recorder("running", None));
-    c.gear.push(recorder("computer", None));
-    c.gear.push(recorder("exotic-melee-weapon", None));
+    c.gear.push(recorder("skill/running", None));
+    c.gear.push(recorder("skill/computer", None));
+    c.gear.push(recorder("skill/exotic-melee-weapon", None));
     assert_eq!(
         c.check(&rules),
         [
-            "gear `bio/reflex-recorder`: not for the skill `computer`",
+            "gear `bio/reflex-recorder`: not for the skill `skill/computer`",
             "gear `bio/reflex-recorder`: needs a detail",
             "gear `bio/reflex-recorder`: only one goes in"
         ]
     );
-    c.gear = vec![recorder("exotic-melee-weapon", Some("Whip"))];
+    c.gear = vec![recorder("skill/exotic-melee-weapon", Some("Whip"))];
     assert_eq!(c.check(&rules), Vec::<String>::new());
 }
 
@@ -247,19 +253,23 @@ fn bioware_and_qualities() {
     let rules = rules();
     let quality = |id: &str| QualityPick {
         id: id.into(),
-        rating: (id == "high-pain-tolerance").then_some(1),
+        rating: (id == "quality/high-pain-tolerance").then_some(1),
         ..Default::default()
     };
     // Its Essence factor is for cyberware only.
     let mut c = with(&[("bio/orthoskin", 2)]);
-    c.qualities.push(quality("sensitive-system"));
+    c.qualities.push(quality("quality/sensitive-system"));
     assert_eq!(c.essence(&rules).to_string(), "5.5");
     assert_eq!(
         about_gear(&c, &rules),
-        ["gear `bio/orthoskin`: rejected, `sensitive-system`"]
+        ["gear `bio/orthoskin`: rejected, `quality/sensitive-system`"]
     );
     let mut c = with(&[("bio/damage-compensators", 1)]);
-    c.qualities.push(quality("high-pain-tolerance"));
+    c.qualities.push(quality("quality/high-pain-tolerance"));
     let errors = c.creation_report(&rules).errors;
-    assert!(errors.iter().any(|e| e.contains("high-pain-tolerance")));
+    assert!(
+        errors
+            .iter()
+            .any(|e| e.contains("quality/high-pain-tolerance"))
+    );
 }

@@ -1,59 +1,59 @@
-[acting]
+["skill-group/acting"]
 name = "Schauspielerei"
-source = { book = "sr5-de", page = 152 }
+source = { book = "book/sr5-de", page = 152 }
 
-[athletics]
+["skill-group/athletics"]
 name = "Athletik"
-source = { book = "sr5-de", page = 152 }
+source = { book = "book/sr5-de", page = 152 }
 
-[biotech]
+["skill-group/biotech"]
 name = "Biotech"
-source = { book = "sr5-de", page = 152 }
+source = { book = "book/sr5-de", page = 152 }
 
-[close-combat]
+["skill-group/close-combat"]
 name = "Nahkampf"
-source = { book = "sr5-de", page = 152 }
+source = { book = "book/sr5-de", page = 152 }
 
-[conjuring]
+["skill-group/conjuring"]
 name = "Beschwören"
-source = { book = "sr5-de", page = 152 }
+source = { book = "book/sr5-de", page = 152 }
 
-[cracking]
+["skill-group/cracking"]
 name = "Cracken"
-source = { book = "sr5-de", page = 152 }
+source = { book = "book/sr5-de", page = 152 }
 
-[electronics]
+["skill-group/electronics"]
 name = "Elektronik"
-source = { book = "sr5-de", page = 152 }
+source = { book = "book/sr5-de", page = 152 }
 
-[enchanting]
+["skill-group/enchanting"]
 name = "Verzaubern"
-source = { book = "sr5-de", page = 152 }
+source = { book = "book/sr5-de", page = 152 }
 
-[engineering]
+["skill-group/engineering"]
 name = "Mechanik"
-source = { book = "sr5-de", page = 152 }
+source = { book = "book/sr5-de", page = 152 }
 
-[firearms]
+["skill-group/firearms"]
 name = "Feuerwaffen"
-source = { book = "sr5-de", page = 152 }
+source = { book = "book/sr5-de", page = 152 }
 
-[influence]
+["skill-group/influence"]
 name = "Einfluss"
-source = { book = "sr5-de", page = 152 }
+source = { book = "book/sr5-de", page = 152 }
 
-[outdoors]
+["skill-group/outdoors"]
 name = "Natur"
-source = { book = "sr5-de", page = 152 }
+source = { book = "book/sr5-de", page = 152 }
 
-[sorcery]
+["skill-group/sorcery"]
 name = "Hexerei"
-source = { book = "sr5-de", page = 152 }
+source = { book = "book/sr5-de", page = 152 }
 
-[stealth]
+["skill-group/stealth"]
 name = "Heimlichkeit"
-source = { book = "sr5-de", page = 152 }
+source = { book = "book/sr5-de", page = 152 }
 
-[tasking]
+["skill-group/tasking"]
 name = "Tasken"
-source = { book = "sr5-de", page = 152 }
+source = { book = "book/sr5-de", page = 152 }

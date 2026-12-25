@@ -152,7 +152,7 @@ mod tests {
     fn asks_for_the_change_by_name() {
         let (rules, c) = rules_and_human();
         let mut after = c.clone();
-        set_metatype(&rules, &mut after, "troll".into());
+        set_metatype(&rules, &mut after, "metatype/troll".into());
         let (title, _) = change_title(&rules, &c, &after);
         assert_eq!(title, "Change the metatype to Troll?");
         set_magic_type(&rules, &mut after, Some(ADEPT.into()));
@@ -168,20 +168,21 @@ mod tests {
         };
         let mut c = c.clone();
         set_magic_type(&rules, &mut c, Some(ADEPT.into()));
-        set_mentor(&rules, &mut c, MENTOR_SPIRIT, Some("shark".into()));
-        let way = |c: &mut Character| set_way(&rules, c, Some("beasts-way"));
-        let name = display_name(&rules, "qualities", "beasts-way");
+        set_mentor(&rules, &mut c, MENTOR_SPIRIT, Some("mentor/shark".into()));
+        let way = |c: &mut Character| set_way(&rules, c, Some("quality/beasts-way"));
+        let name = display_name(&rules, "qualities", "quality/beasts-way");
         assert_eq!(title(&c, &way), format!("Change the Way to {name}?"));
         let mentor = |c: &mut Character| set_mentor(&rules, c, MENTOR_SPIRIT, None);
         assert_eq!(title(&c, &mentor), "Change the mentor spirit to None?");
-        let drake = |c: &mut Character| set_dracomorphosis(&rules, c, Some("drake"));
-        let name = display_name(&rules, "qualities", "drake");
+        let drake = |c: &mut Character| set_dracomorphosis(&rules, c, Some("quality/drake"));
+        let name = display_name(&rules, "qualities", "quality/drake");
         assert_eq!(
             title(&c, &drake),
             format!("Change the drake quality to {name}?")
         );
-        let free =
-            |c: &mut Character| c.magic.as_mut().unwrap().free_skills = vec!["pistols".into()];
+        let free = |c: &mut Character| {
+            c.magic.as_mut().unwrap().free_skills = vec!["skill/pistols".into()]
+        };
         assert_eq!(title(&c, &free), "Make Pistols a free skill?");
 
         let priorities = Priorities {
@@ -214,7 +215,7 @@ mod tests {
         let remove_item = |c: &mut Character| drop(c.gear.remove(1));
         assert_eq!(title(&c, &remove_item), format!("Remove {item_name}?"));
         c.qualities.push(QualityPick {
-            id: "aptitude".into(),
+            id: "quality/aptitude".into(),
             ..Default::default()
         });
         let remove_quality = |c: &mut Character| drop(c.qualities.pop());

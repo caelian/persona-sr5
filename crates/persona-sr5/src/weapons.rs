@@ -332,7 +332,7 @@ mod tests {
             lines(unarmed_texts(&rules, &adept)),
             [["Accuracy Physical limit · DV 4S"]]
         );
-        adept.rules.books = vec!["sg".to_owned()];
+        adept.rules.books = vec!["book/sg".to_owned()];
         set_magic_type(&rules, &mut adept, Some(ADEPT.into()));
         adept.attributes.insert(Attribute::Magic, 6);
         let power = |id: &str, skill: Option<&str>, level| PowerPick {
@@ -342,13 +342,21 @@ mod tests {
             ..Default::default()
         };
         adept.magic.as_mut().unwrap().powers = vec![
-            power("enhanced-accuracy", Some("pistols"), None),
-            power("enhanced-accuracy", Some("throwing-weapons"), None),
-            power("critical-strike", Some("blades"), None),
-            power("critical-strike", Some("unarmed-combat"), None),
-            power("killing-hands", None, None),
-            power("penetrating-strike", None, Some(2)),
-            power("missile-mastery", None, None),
+            power("adept-power/enhanced-accuracy", Some("skill/pistols"), None),
+            power(
+                "adept-power/enhanced-accuracy",
+                Some("skill/throwing-weapons"),
+                None,
+            ),
+            power("adept-power/critical-strike", Some("skill/blades"), None),
+            power(
+                "adept-power/critical-strike",
+                Some("skill/unarmed-combat"),
+                None,
+            ),
+            power("adept-power/killing-hands", None, None),
+            power("adept-power/penetrating-strike", None, Some(2)),
+            power("adept-power/missile-mastery", None, None),
         ];
         assert_eq!(adept.check(&rules), Vec::<String>::new());
         let pick = |id: &str| new_pick(rules.gear.iter().find(|g| g.id == id).unwrap());

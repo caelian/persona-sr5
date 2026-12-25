@@ -2,21 +2,21 @@
 # dracoform and may pass the metatype maximum.
 
 [[drake-type]]
-id = "eastern"
+id = "drake-type/eastern"
 attributes = { body = 1, agility = 1, strength = 2, logic = 1 }
-powers = ["dual-natured", "elemental-attack", "hardened-armor", "hardened-mystic-armor", "vestigial-wings", "claws"]
+powers = ["drake-power/dual-natured", "drake-power/elemental-attack", "drake-power/hardened-armor", "drake-power/hardened-mystic-armor", "drake-power/vestigial-wings", "drake-power/claws"]
 
 [[drake-type]]
-id = "western"
+id = "drake-type/western"
 attributes = { body = 2, strength = 2, charisma = 1 }
-powers = ["dual-natured", "elemental-attack", "hardened-armor", "hardened-mystic-armor", "vestigial-wings", "horns"]
+powers = ["drake-power/dual-natured", "drake-power/elemental-attack", "drake-power/hardened-armor", "drake-power/hardened-mystic-armor", "drake-power/vestigial-wings", "drake-power/horns"]
 
 [[drake-type]]
-id = "feathered"
+id = "drake-type/feathered"
 attributes = { body = 1, agility = 1, reaction = 1, strength = 1, willpower = 1 }
-powers = ["dual-natured", "elemental-attack", "hardened-armor", "hardened-mystic-armor", "vestigial-wings", "tail"]
+powers = ["drake-power/dual-natured", "drake-power/elemental-attack", "drake-power/hardened-armor", "drake-power/hardened-mystic-armor", "drake-power/vestigial-wings", "drake-power/tail"]
 
 [[drake-type]]
-id = "sea"
+id = "drake-type/sea"
 attributes = { body = 1, reaction = 2, strength = 1, intuition = 1 }
-powers = ["dual-natured", "elemental-attack", "hardened-armor", "hardened-mystic-armor", "underwater-adaptation", "fangs"]
+powers = ["drake-power/dual-natured", "drake-power/elemental-attack", "drake-power/hardened-armor", "drake-power/hardened-mystic-armor", "drake-power/underwater-adaptation", "drake-power/fangs"]

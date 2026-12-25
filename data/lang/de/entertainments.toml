@@ -1,304 +1,304 @@
-[armory]
+["entertainment/armory"]
 name = "Waffenkammer"
-source = { book = "sl-de", page = 229 }
+source = { book = "book/sl-de", page = 229 }
 notes = [
     "Munition und ein Ersatzexemplar einer bei der Erschaffung gekauften Schusswaffe",
     "Repariert mit der passenden Werkzeugkiste 1 Punkt Präzision oder DK pro Woche kostenlos, 1 Punkt Reichweite in zwei Wochen",
 ]
 
-[cleaning]
+["entertainment/cleaning"]
 name = "Reinigungsdienst"
-source = { book = "sl-de", page = 228 }
+source = { book = "book/sl-de", page = 228 }
 notes = [
     "Wohnung und Kleidung; nochmals für Garten, Friseur oder Auto",
 ]
 
-[cleaning-mage]
+["entertainment/cleaning-mage"]
 name = "Magischer Reinigungsdienst"
-source = { book = "sl-de", page = 228 }
+source = { book = "book/sl-de", page = 228 }
 notes = [
     "Hinterlässt keine materielle Verbindung für Ritualmagie",
 ]
 
-[cleaning-pollution]
+["entertainment/cleaning-pollution"]
 name = "Reinigungsdienst, Allergenreinigung"
-source = { book = "sl-de", page = 228 }
+source = { book = "book/sl-de", page = 228 }
 notes = [
     "Erschöpfungsschaden -1 bei Umweltallergien",
 ]
 
-[discreet-cleaning]
+["entertainment/discreet-cleaning"]
 name = "Cleaner"
-source = { book = "sl-de", page = 225 }
+source = { book = "book/sl-de", page = 225 }
 notes = [
     "Einschusslöcher, Blut und Astralraum in weniger als 24 Stunden; eine Leiche pro Monat",
 ]
 
-[discreet-deliveryman]
+["entertainment/discreet-deliveryman"]
 name = "Diskreter Lieferant"
-source = { book = "sl-de", page = 225 }
+source = { book = "book/sl-de", page = 225 }
 notes = [
     "Bringt unbemerkt Essen und legale Gegenstände bis Verfügbarkeit 8 (Schleichen 14 Würfel, Edge 4)",
 ]
 
-[candyman]
+["entertainment/candyman"]
 name = "Geheimkurier"
-source = { book = "sl-de", page = 225 }
+source = { book = "book/sl-de", page = 225 }
 notes = [
     "Bringt unbemerkt Gegenstände bis Verfügbarkeit 16, auch eingeschränkte und verbotene (Schleichen 14 Würfel, Edge 4)",
 ]
 
-[garage-car]
+["entertainment/garage-car"]
 name = "Garage: Auto, Rumpf 14 oder weniger"
-source = { book = "sl-de", page = 226 }
+source = { book = "book/sl-de", page = 226 }
 notes = [
     "Repariert 1 Kästchen Fahrzeugschaden pro Woche kostenlos mit dem passenden Laden, 2 mit der passenden Werkstatt",
 ]
 
-[garage-large-car]
+["entertainment/garage-large-car"]
 name = "Garage: Auto, Rumpf 15 oder mehr"
-source = { book = "sl-de", page = 226 }
+source = { book = "book/sl-de", page = 226 }
 notes = [
     "Repariert 1 Kästchen Fahrzeugschaden pro Woche kostenlos mit dem passenden Laden, 2 mit der passenden Werkstatt",
 ]
 
-[garage-boat]
+["entertainment/garage-boat"]
 name = "Garage: Boot"
-source = { book = "sl-de", page = 226 }
+source = { book = "book/sl-de", page = 226 }
 notes = [
     "Mit Liegeplatz",
     "Repariert 1 Kästchen Fahrzeugschaden pro Woche kostenlos mit dem passenden Laden, 2 mit der passenden Werkstatt",
 ]
 
-[garage-helicopter]
+["entertainment/garage-helicopter"]
 name = "Garage: Hubschrauber"
-source = { book = "sl-de", page = 226 }
+source = { book = "book/sl-de", page = 226 }
 notes = [
     "Mit Zugang zu einem Hubschrauberlandeplatz",
     "Repariert 1 Kästchen Fahrzeugschaden pro Woche kostenlos mit dem passenden Laden, 2 mit der passenden Werkstatt",
 ]
 
-[garage-airplane]
+["entertainment/garage-airplane"]
 name = "Garage: Flugzeug"
-source = { book = "sl-de", page = 226 }
+source = { book = "book/sl-de", page = 226 }
 notes = [
     "Repariert 1 Kästchen Fahrzeugschaden pro Woche kostenlos mit dem passenden Laden, 2 mit der passenden Werkstatt",
 ]
 
-[greenhouse]
+["entertainment/greenhouse"]
 name = "Gewächshaus"
-source = { book = "sl-de", page = 227 }
+source = { book = "book/sl-de", page = 227 }
 notes = [
     "Erschöpfungsschaden -1 bei Lebensmittelallergien",
 ]
 
-[grid-subscription]
+["entertainment/grid-subscription"]
 name = "Gitter-Abo"
-source = { book = "sl-de", page = 227 }
+source = { book = "book/sl-de", page = 227 }
 notes = [
     "Aktuelle Musik, Trideos und eigene Daten von überall",
 ]
 
-[local-grid]
+["entertainment/local-grid"]
 name = "Gitter-Abo: Lokales Gitter"
-source = { book = "hz", page = 136 }
+source = { book = "book/hz", page = 136 }
 notes = [
     "Aktuelle Musik, Trideos und eigene Daten im Lokalen Gitter",
 ]
 
-[global-grid]
+["entertainment/global-grid"]
 name = "Gitter-Abo: Globales Gitter"
-source = { book = "hz", page = 136 }
+source = { book = "book/hz", page = 136 }
 notes = [
     "Aktuelle Musik, Trideos und eigene Daten in einem Globalen Gitter",
 ]
 
-[gym]
+["entertainment/gym"]
 name = "Fitnessraum"
-source = { book = "sl-de", page = 225 }
+source = { book = "book/sl-de", page = 225 }
 notes = [
     "Trainingszeit für körperliche Attribute -20 %",
 ]
 
-[hunting-gathering]
+["entertainment/hunting-gathering"]
 name = "Jagen und Sammeln"
-source = { book = "hz", page = 136 }
+source = { book = "book/hz", page = 136 }
 notes = [
     "Jeden Monat Survival + Willenskraft [Punkte], ohne Edge, Schwellenwert die Stufe von Komfort & Grundversorgung",
     "Jeder Nettoerfolg erhöht diese Stufe für den Monat um 1; ein Patzer senkt sie um 1, ein Kritischer Patzer um 2",
 ]
 
-[indoor-arboretum]
+["entertainment/indoor-arboretum"]
 name = "Orangerie"
-source = { book = "sl-de", page = 227 }
+source = { book = "book/sl-de", page = 227 }
 notes = [
     "Erschöpfungsschaden -1 bei Allergien gegen Schadstoffe",
     "Ein heller Ort im Astralraum",
 ]
 
-[local-bar-patron]
+["entertainment/local-bar-patron"]
 name = "Stammkneipe"
-source = { book = "sl-de", page = 228 }
+source = { book = "book/sl-de", page = 228 }
 notes = [
     "Essen und Trinken dort sind bezahlt",
 ]
 
-[merchandise-goods]
+["entertainment/merchandise-goods"]
 name = "Einzelhandel: Waren (bestimmte Warenart)"
-source = { book = "sl-de", page = 225 }
+source = { book = "book/sl-de", page = 225 }
 notes = [
     "Verkauft legale Waren bis Verfügbarkeit 3 in geringer Qualität, +2 und bessere Qualität für jeden weiteren Punkt",
     "10 % Rabatt für dich, und das Auftreiben dauert Stunden statt Tage",
 ]
 
-[merchandise-pawn-shop]
+["entertainment/merchandise-pawn-shop"]
 name = "Einzelhandel: Pfandleihe/Secondhand-Laden"
-source = { book = "sl-de", page = 225 }
+source = { book = "book/sl-de", page = 225 }
 notes = [
     "Verkauft alle gebrauchten legalen Waren innerhalb einer Woche zu 15 % des Preises",
 ]
 
-[merchandise-used-goods]
+["entertainment/merchandise-used-goods"]
 name = "Einzelhandel: Gebrauchtwaren (bestimmte Warenart)"
-source = { book = "sl-de", page = 225 }
+source = { book = "book/sl-de", page = 225 }
 notes = [
     "Halber Schwellenwert, um einen Käufer dafür zu finden, oder sofortiger Verkauf zu 25 % des Preises",
 ]
 
-[panic-room]
+["entertainment/panic-room"]
 name = "Panikraum"
-source = { book = "sl-de", page = 227 }
+source = { book = "book/sl-de", page = 227 }
 notes = [
     "Drei mal drei Meter aus tragendem Material mit einem Schloss der Stufe 5",
 ]
 
-[patron-concerts]
+["entertainment/patron-concerts"]
 name = "Förderer der Künste: Rockkonzerte/Sportveranstaltungen"
-source = { book = "sl-de", page = 226 }
+source = { book = "book/sl-de", page = 226 }
 notes = [
     "Beste Plätze, Essen und Trinken inklusive",
 ]
 
-[patron-private-club]
+["entertainment/patron-private-club"]
 name = "Förderer der Künste: Privatclub"
-source = { book = "sl-de", page = 226 }
+source = { book = "book/sl-de", page = 226 }
 notes = [
     "Kein Anstehen, Essen und Trinken inklusive",
 ]
 
-[patron-public]
+["entertainment/patron-public"]
 name = "Förderer der Künste: Öffentliche Einrichtungen"
-source = { book = "sl-de", page = 226 }
+source = { book = "book/sl-de", page = 226 }
 notes = [
     "Ein Zoo oder Museum, Essen und Trinken inklusive",
 ]
 
-[patron-theme-park]
+["entertainment/patron-theme-park"]
 name = "Förderer der Künste: Themenpark"
-source = { book = "sl-de", page = 226 }
+source = { book = "book/sl-de", page = 226 }
 notes = [
     "Essen und Trinken inklusive",
 ]
 
-[private-room]
+["entertainment/private-room"]
 name = "Rückzugsraum"
-source = { book = "sl-de", page = 228 }
+source = { book = "book/sl-de", page = 228 }
 notes = [
     "Volle Deckung und -4 Würfel auf Wahrnehmungsproben, um jemanden darin zu bemerken",
 ]
 
-[public-transportation]
+["entertainment/public-transportation"]
 name = "Öffentlicher Nahverkehr"
-source = { book = "sl-de", page = 227 }
+source = { book = "book/sl-de", page = 227 }
 notes = [
     "Eine Monatskarte für eine Stadt",
 ]
 
-[railway-pass]
+["entertainment/railway-pass"]
 name = "Regionalverkehr"
-source = { book = "sl-de", page = 228 }
+source = { book = "book/sl-de", page = 228 }
 notes = [
     "Züge zwischen zwei Städten, Grenzgebühren inklusive",
 ]
 
-[servants-drones]
+["entertainment/servants-drones"]
 name = "Dienstboten: Drohnen"
-source = { book = "hz", page = 136 }
+source = { book = "book/hz", page = 136 }
 notes = [
     "So viele wie die Stufe von Komfort & Grundversorgung; 6 Würfel bei Proben, helfen bei Ausgedehnten Proben zu Hause",
 ]
 
-[servants-metahumans]
+["entertainment/servants-metahumans"]
 name = "Dienstboten: Metamenschen"
-source = { book = "hz", page = 136 }
+source = { book = "book/hz", page = 136 }
 notes = [
     "So viele wie die Stufe von Komfort & Grundversorgung; 6 Würfel bei Proben, helfen bei Ausgedehnten Proben zu Hause",
 ]
 
-[servants-zombies]
+["entertainment/servants-zombies"]
 name = "Dienstboten: Zombies"
-source = { book = "hz", page = 136 }
+source = { book = "book/hz", page = 136 }
 notes = [
     "So viele wie die Stufe von Komfort & Grundversorgung; 6 Würfel bei Proben, helfen bei Ausgedehnten Proben zu Hause",
     "Außerhalb der Karibischen Liga illegal",
 ]
 
-[shooting-range]
+["entertainment/shooting-range"]
 name = "Schießstand"
-source = { book = "sl-de", page = 228 }
+source = { book = "book/sl-de", page = 228 }
 notes = [
     "Trainingszeit für Feuerwaffen-Fertigkeiten -10 %",
 ]
 
-[soy-processing-unit]
+["entertainment/soy-processing-unit"]
 name = "Sojabereiter"
-source = { book = "sl-de", page = 228 }
+source = { book = "book/sl-de", page = 228 }
 notes = [
     "Erschöpfungsschaden -1 bei Lebensmittelallergien",
 ]
 
-[sports-court]
+["entertainment/sports-court"]
 name = "Sportplatz, klein (Sportart)"
-source = { book = "sl-de", page = 228 }
+source = { book = "book/sl-de", page = 228 }
 notes = [
     "Trainingszeit für Athletik-Fertigkeiten -10 %",
 ]
 
-[swimming-pool]
+["entertainment/swimming-pool"]
 name = "Swimmingpool"
-source = { book = "sl-de", page = 229 }
+source = { book = "book/sl-de", page = 229 }
 notes = [
     "Sauber und tief genug zum Trainieren",
 ]
 
-[walk-in-freezer]
+["entertainment/walk-in-freezer"]
 name = "Kühlkammer"
-source = { book = "sl-de", page = 227 }
+source = { book = "book/sl-de", page = 227 }
 notes = [
     "Lagert alles, was kalt bleiben muss",
 ]
 
-[workshop]
+["entertainment/workshop"]
 name = "Werkstattgebäude"
-source = { book = "sl-de", page = 229 }
+source = { book = "book/sl-de", page = 229 }
 notes = [
     "Repariert 1 Kästchen Schaden an Ausrüstung pro Woche kostenlos mit dem passenden Laden, 2 mit der passenden Werkstatt",
 ]
 
-[yard]
+["entertainment/yard"]
 name = "Hof"
-source = { book = "sl-de", page = 227 }
+source = { book = "book/sl-de", page = 227 }
 notes = [
     "50 bis 200 Quadratmeter im Freien, genug für ein Auto oder einen Ritualkreis; nochmals für mehr",
 ]
 
-[zen-den]
+["entertainment/zen-den"]
 name = "Hobbyraum"
-source = { book = "sl-de", page = 227 }
+source = { book = "book/sl-de", page = 227 }
 
-[bat-cave]
+["entertainment/bat-cave"]
 name = "Bat-Höhle"
-source = { book = "sl-de", page = 227 }
+source = { book = "book/sl-de", page = 227 }
 notes = [
     "Fasst bis zu drei Werkzeugkisten",
 ]

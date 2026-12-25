@@ -1352,16 +1352,25 @@ fn list<T: DeserializeOwned + HasId>(
         let message = format!("unexpected `[[{other}]]`, expected `[[{key}]]`");
         errors.push(LoadError::new(file, None, message));
     }
+    // Gear and its features have several kinds, checked with the rest of them.
+    let kind = (!matches!(key, "gear" | "gear-feature")).then(|| format!("{key}/"));
     let mut seen = BTreeSet::new();
     for entry in &entries {
-        if !seen.insert(entry.id()) {
-            errors.push(LoadError::new(file, Some(entry.id()), "duplicate id"));
+        let id = entry.id();
+        if !seen.insert(id) {
+            errors.push(LoadError::new(file, Some(id), "duplicate id"));
+        }
+        if let Some(kind) = &kind
+            && !id.starts_with(kind)
+        {
+            let message = format!("its id needs to start with `{kind}`");
+            errors.push(LoadError::new(file, Some(id), message));
         }
     }
     entries
 }
 
-/// Takes every `<dir>/<id>.toml` out of `files`, parsed, with its id.
+/// Takes every `<dir>/<name>.toml` out of `files`, parsed, with its id.
 fn rule_files<T: DeserializeOwned>(
     files: &mut BTreeMap<String, String>,
     dir: &str,
@@ -1370,15 +1379,12 @@ fn rule_files<T: DeserializeOwned>(
     let prefix = format!("{dir}/");
     let mut entries = Vec::new();
     for (file, content) in files.extract_if(.., |f, _| f.starts_with(&prefix)) {
-        let Some(id) = file
-            .strip_prefix(&prefix)
-            .and_then(|f| f.strip_suffix(".toml"))
-        else {
+        let Some(id) = rule_id(dir, &file) else {
             errors.push(LoadError::new(&file, None, "unknown file"));
             continue;
         };
         match toml::from_str(&content) {
-            Ok(entry) => entries.push((id.to_owned(), entry)),
+            Ok(entry) => entries.push((id, entry)),
             Err(e) => errors.push(LoadError::new(&file, None, e.to_string())),
         }
     }

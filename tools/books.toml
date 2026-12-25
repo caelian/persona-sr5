@@ -4,17 +4,17 @@
 
 [en-core]
 pdf = "Shadowrun 5/Core Rulebook.pdf"
-book = "sr5"
+book = "book/sr5"
 offset = 2
 
 [de-grw]
 pdf = "Shadowrun 5 DE/Grundregelwerk.pdf"
-book = "sr5-de"
+book = "book/sr5-de"
 offset = 2
 
 [en-rf]
 pdf = "Shadowrun 5/Run Faster.pdf"
-book = "rf"
+book = "book/rf"
 offset = 2
 
 [en-rg]
@@ -22,7 +22,7 @@ pdf = "Shadowrun 5/Run & Gun.pdf"
 
 [de-sl]
 pdf = "Shadowrun 5 DE/Schattenläufer.pdf"
-book = "sl-de"
+book = "book/sl-de"
 offset = 1
 
 [de-kf]
@@ -30,65 +30,65 @@ pdf = "Shadowrun 5 DE/Kreuzfeuer.pdf"
 
 [en-sg]
 pdf = "Shadowrun 5/Street Grimoire.pdf"
-book = "sg"
+book = "book/sg"
 offset = 2
 
 [de-sg]
 pdf = "Shadowrun 5 DE/Strassengrimoire.pdf"
-book = "sg-de"
+book = "book/sg-de"
 offset = 2
 
 [en-fa]
 pdf = "Shadowrun 5/Forbidden Arcana.pdf"
-book = "fa"
+book = "book/fa"
 offset = 1
 
 [de-vk]
 pdf = "Shadowrun 5 DE/Verbotene Künste.pdf"
-book = "vk"
+book = "book/vk"
 offset = 1
 
 [en-ss]
 pdf = "Shadowrun 5/Shadow Spells.pdf"
-book = "ssp"
+book = "book/ssp"
 offset = 0
 
 [de-sz]
 pdf = "Shadowrun 5 DE/Schattenzauber.pdf"
-book = "sz"
+book = "book/sz"
 offset = 0
 
 [en-hs]
 pdf = "Shadowrun 5/Howling Shadows.pdf"
-book = "hs"
+book = "book/hs"
 offset = 1
 
 [de-ck]
 pdf = "Shadowrun 5 DE/Critterkompendium.pdf"
-book = "ck"
+book = "book/ck"
 offset = 1
 
 [en-ht]
 pdf = "Shadowrun 5/Hard Targets.pdf"
-book = "ht"
+book = "book/ht"
 offset = 1
 
 [de-hz]
 pdf = "Shadowrun 5 DE/Harte Ziele.pdf"
-book = "hz"
+book = "book/hz"
 offset = 1
 
 [en-btb]
 pdf = "Shadowrun 5/Better Than Bad.pdf"
-book = "btb"
+book = "book/btb"
 offset = 1
 
 [de-sh]
 pdf = "Shadowrun 5 DE/Schattenhelden.pdf"
-book = "sh"
+book = "book/sh"
 offset = 1
 
 [de-sota-adl]
 pdf = "Shadowrun 5 DE/State of the Art ADL.pdf"
-book = "sota-adl"
+book = "book/sota-adl"
 offset = 1

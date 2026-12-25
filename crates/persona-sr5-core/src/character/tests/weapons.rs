@@ -9,9 +9,14 @@ fn with(gear: &str) -> Character {
     c.qualities.clear();
     c.skill_groups.clear();
     let skill = |id: &str| toml::from_str(&format!("id = \"{id}\"\nrating = 3")).unwrap();
-    c.skills = ["pistols", "blades", "automatics", "unarmed-combat"]
-        .map(skill)
-        .into();
+    c.skills = [
+        "skill/pistols",
+        "skill/blades",
+        "skill/automatics",
+        "skill/unarmed-combat",
+    ]
+    .map(skill)
+    .into();
     c.attributes.insert(Attribute::Agility, 4);
     c.attributes.insert(Attribute::Strength, 5);
     c
@@ -51,7 +56,7 @@ fn the_off_hand_costs_two_dice() {
     assert_eq!(attacks(&c), [(7, 5), (7, 5), (5, 5), (7, 5)]);
     c.main_hand = Side::Left;
     assert_eq!(attacks(&c), [(7, 5), (5, 5), (7, 5), (7, 5)]);
-    c.qualities = vec![toml::from_str("id = \"ambidextrous\"").unwrap()];
+    c.qualities = vec![toml::from_str("id = \"quality/ambidextrous\"").unwrap()];
     assert_eq!(attacks(&c), [(7, 5); 4]);
 }
 
@@ -199,7 +204,7 @@ fn a_specialization_counts_with_what_it_covers() {
         let listed = pool.bonuses.iter().any(|b| !b.in_total());
         (pool.total(), listed)
     };
-    let pistols = |name, weapon| specialized("pistols", name, false, weapon);
+    let pistols = |name, weapon| specialized("skill/pistols", name, false, weapon);
     assert_eq!(
         pistols("semi-automatics", "weapon/ares-predator-v"),
         (9, false)
@@ -213,10 +218,15 @@ fn a_specialization_counts_with_what_it_covers() {
         (9, false)
     );
     assert_eq!(
-        specialized("blades", "parrying", false, "weapon/sword"),
+        specialized("skill/blades", "parrying", false, "weapon/sword"),
         (7, false)
     );
-    let own = specialized("pistols", "Ares pistols", true, "weapon/ares-predator-v");
+    let own = specialized(
+        "skill/pistols",
+        "Ares pistols",
+        true,
+        "weapon/ares-predator-v",
+    );
     assert_eq!(own, (7, true));
 }
 
@@ -224,7 +234,7 @@ fn a_specialization_counts_with_what_it_covers() {
 fn a_covering_specialization_competes_with_the_activesoft() {
     let gear = "[[gear]]\nid = \"cyber/skilljack\"\nrating = 6\n\
         [[gear]]\nid = \"cyber/skillwires\"\nrating = 6\n\
-        [[gear]]\nid = \"software/activesoft\"\nskill = \"pistols\"\nrating = RATED\n";
+        [[gear]]\nid = \"software/activesoft\"\nskill = \"skill/pistols\"\nrating = RATED\n";
     let dice = |rating: &str| {
         let gear = gear.replace("RATED", rating) + &held("weapon/ares-predator-v", "");
         let mut c = with(&gear);
@@ -411,7 +421,7 @@ fn a_bow_is_as_good_as_its_weakest_part() {
         }
         let mut c = with(&gear);
         c.skills
-            .push(toml::from_str("id = \"archery\"\nrating = 3").unwrap());
+            .push(toml::from_str("id = \"skill/archery\"\nrating = 3").unwrap());
         (attacks(&c)[0].0, shots(&c).remove(0))
     };
     let at = |n: u32| [n, 10 * n, 30 * n, 60 * n];
@@ -426,8 +436,9 @@ fn focused_archery_only_spares_the_penalty() {
     let rules = rules();
     let mut c = with("[[gear]]\nid = \"weapon/bow\"\nrating = 8\n");
     let mut shoot = |level: u8| {
-        let power = format!("power = [{{ id = \"focused-archery\", level = {level} }}]");
-        c.magic = Some(toml::from_str(&format!("type = \"adept\"\n{power}")).unwrap());
+        let power =
+            format!("power = [{{ id = \"adept-power/focused-archery\", level = {level} }}]");
+        c.magic = Some(toml::from_str(&format!("type = \"magic-type/adept\"\n{power}")).unwrap());
         let (pick, gear, host) = c.weapons(&rules).next().unwrap();
         let attack = c.attack(&rules, pick, host, &gear.weapons[0]);
         let base = attack.pool.unwrap().base;
@@ -456,7 +467,7 @@ fn throwing_range_goes_by_strength() {
     let mut c =
         with(&(bought("weapon/shuriken", "") + &bought("explosive/fragmentation-grenade", "")));
     assert_eq!(ends(&c), [[5, 10, 25, 35], [10, 20, 30, 50]]);
-    let power = "type = \"adept\"\npower = [{ id = \"precision-throwing\", level = 2 }]";
+    let power = "type = \"magic-type/adept\"\npower = [{ id = \"adept-power/precision-throwing\", level = 2 }]";
     c.magic = Some(toml::from_str(power).unwrap());
     assert_eq!(ends(&c)[0], [9, 18, 45, 63]);
 }
@@ -466,8 +477,8 @@ fn what_is_fired_or_thrown_has_ranges() {
     let rules = rules();
     let gear = rules.gear.iter();
     for (id, weapon) in gear.flat_map(|g| g.weapons.iter().map(move |w| (&g.id, w))) {
-        let thrown = weapon.skill == "throwing-weapons";
-        let fired = !weapon.modes.is_empty() || weapon.skill == "archery";
+        let thrown = weapon.skill == "skill/throwing-weapons";
+        let fired = !weapon.modes.is_empty() || weapon.skill == "skill/archery";
         // The books print none for the flare launcher.
         let ranged = thrown || fired && id != "weapon/micro-flare-launcher";
         assert_eq!(weapon.range.is_some(), ranged, "{id}");

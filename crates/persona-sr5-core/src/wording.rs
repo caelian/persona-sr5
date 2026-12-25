@@ -373,12 +373,12 @@ mod tests {
     fn knows_the_lines_that_only_repeat_a_loss() {
         let (rules, mut c) = rules_and_human();
         c.creation = new_character(&rules, None).unwrap().creation;
-        set_magic_type(&rules, &mut c, Some("magician".into()));
+        set_magic_type(&rules, &mut c, Some("magic-type/magician".into()));
         let magic = c.magic.as_mut().unwrap();
-        magic.tradition = Some("hermetic".into());
+        magic.tradition = Some("tradition/hermetic".into());
         for list in [&mut magic.spells, &mut magic.preparations] {
             list.push(Formula {
-                id: "fireball".into(),
+                id: "spell/fireball".into(),
                 ..Default::default()
             });
         }
@@ -428,7 +428,7 @@ mod tests {
         assert!(lines.contains(&"Magic or Resonance none → Adept".into()));
 
         let power = |skill: &str, level| PowerPick {
-            id: "improved-ability".into(),
+            id: "adept-power/improved-ability".into(),
             level: Some(level),
             skill: Some(skill.into()),
             ..Default::default()
@@ -436,7 +436,7 @@ mod tests {
         let powers = |c: &mut Character, picks: &[PowerPick]| {
             c.magic.as_mut().unwrap().powers = picks.to_vec();
         };
-        let [pistols, sneaking] = [power("pistols", 1), power("sneaking", 2)];
+        let [pistols, sneaking] = [power("skill/pistols", 1), power("skill/sneaking", 2)];
         assert_eq!(
             told(&mut c, &|c| powers(c, &[pistols.clone(), sneaking.clone()])),
             [
@@ -450,7 +450,7 @@ mod tests {
             ["Removed power Improved Ability (Pistols)"]
         );
         assert_eq!(
-            told(&mut c, &|c| powers(c, &[power("sneaking", 3)])),
+            told(&mut c, &|c| powers(c, &[power("skill/sneaking", 3)])),
             ["Improved Ability (Sneaking): Level 2 → 3"]
         );
 
@@ -493,8 +493,10 @@ mod tests {
             ["Hand, obvious (left): Agility 3 → 5"]
         );
 
-        let home: LifestylePick =
-            toml::from_str("id = \"low\"\nname = \"Attic\"\noptions = [\"cramped\"]").unwrap();
+        let home: LifestylePick = toml::from_str(
+            "id = \"lifestyle/low\"\nname = \"Attic\"\noptions = [\"lifestyle-option/cramped\"]",
+        )
+        .unwrap();
         assert_eq!(
             told(&mut c, &|c| c.lifestyles.push(home.clone())),
             ["Added lifestyle Low (Attic) (option Cramped)"]
@@ -513,7 +515,8 @@ mod tests {
             ["Low (Attic): Raised: Security 0 → 1"]
         );
         let bar: EntertainmentPick =
-            toml::from_str("id = \"local-bar-patron\"\ndetail = \"Dante's\"").unwrap();
+            toml::from_str("id = \"entertainment/local-bar-patron\"\ndetail = \"Dante's\"")
+                .unwrap();
         assert_eq!(
             told(&mut c, &|c| c.lifestyles[0]
                 .entertainments
@@ -526,7 +529,7 @@ mod tests {
             "Creation method Point-buy → Sum to Ten"
         );
         assert_eq!(
-            told(&mut c, &|c| c.rules.allow_book("rf", true)),
+            told(&mut c, &|c| c.rules.allow_book("book/rf", true)),
             ["Run Faster: allowed"]
         );
     }

@@ -1,55 +1,55 @@
-[cleaner]
+["complex-form/cleaner"]
 name = "Cleaner"
-source = { book = "sr5", page = 252 }
+source = { book = "book/sr5", page = 252 }
 
-[diffusion-of-matrix-attribute]
+["complex-form/diffusion-of-matrix-attribute"]
 name = "Diffusion of [Matrix Attribute]"
-source = { book = "sr5", page = 252 }
+source = { book = "book/sr5", page = 252 }
 
-[editor]
+["complex-form/editor"]
 name = "Editor"
-source = { book = "sr5", page = 252 }
+source = { book = "book/sr5", page = 252 }
 
-[infusion-of-matrix-attribute]
+["complex-form/infusion-of-matrix-attribute"]
 name = "Infusion of [Matrix Attribute]"
-source = { book = "sr5", page = 252 }
+source = { book = "book/sr5", page = 252 }
 
-[static-veil]
+["complex-form/static-veil"]
 name = "Static Veil"
-source = { book = "sr5", page = 252 }
+source = { book = "book/sr5", page = 252 }
 
-[pulse-storm]
+["complex-form/pulse-storm"]
 name = "Pulse Storm"
-source = { book = "sr5", page = 252 }
+source = { book = "book/sr5", page = 252 }
 
-[puppeteer]
+["complex-form/puppeteer"]
 name = "Puppeteer"
-source = { book = "sr5", page = 252 }
+source = { book = "book/sr5", page = 252 }
 
-[resonance-channel]
+["complex-form/resonance-channel"]
 name = "Resonance Channel"
-source = { book = "sr5", page = 252 }
+source = { book = "book/sr5", page = 252 }
 
-[resonance-spike]
+["complex-form/resonance-spike"]
 name = "Resonance Spike"
-source = { book = "sr5", page = 253 }
+source = { book = "book/sr5", page = 253 }
 
-[resonance-veil]
+["complex-form/resonance-veil"]
 name = "Resonance Veil"
-source = { book = "sr5", page = 253 }
+source = { book = "book/sr5", page = 253 }
 
-[static-bomb]
+["complex-form/static-bomb"]
 name = "Static Bomb"
-source = { book = "sr5", page = 253 }
+source = { book = "book/sr5", page = 253 }
 
-[stitches]
+["complex-form/stitches"]
 name = "Stitches"
-source = { book = "sr5", page = 253 }
+source = { book = "book/sr5", page = 253 }
 
-[transcendent-grid]
+["complex-form/transcendent-grid"]
 name = "Transcendent Grid"
-source = { book = "sr5", page = 253 }
+source = { book = "book/sr5", page = 253 }
 
-[tattletale]
+["complex-form/tattletale"]
 name = "Tattletale"
-source = { book = "sr5", page = 253 }
+source = { book = "book/sr5", page = 253 }

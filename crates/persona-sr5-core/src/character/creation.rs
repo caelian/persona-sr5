@@ -293,7 +293,7 @@ impl Character {
         let who = self
             .magic
             .as_ref()
-            .map_or("mundanes".to_owned(), |m| m.kind.clone());
+            .map_or("mundanes".to_owned(), |m| format!("`{}`", m.kind));
         let unavailable = |s: &Skill| !self.meets_requires(rules, s.requires.as_ref());
         for pick in self.skills.iter().filter(|p| p.rating > 0) {
             let Some(s) = rules.skills.iter().find(|s| s.id == pick.id) else {
@@ -341,7 +341,9 @@ impl Character {
             let pick = self.qualities.iter().find(|p| p.id == id);
             pick.and_then(|p| p.spirit.as_deref())
         };
-        if let Some(id) = spirit("spirit-affinity").filter(|&s| spirit("spirit-bane") == Some(s)) {
+        if let Some(id) =
+            spirit("quality/spirit-affinity").filter(|&s| spirit("quality/spirit-bane") == Some(s))
+        {
             errors.push(format!(
                 "spirit affinity and spirit bane: both on spirit type `{id}`"
             ));
@@ -362,9 +364,9 @@ impl Character {
         if let Some(magic) = &self.magic {
             // Ruling (user): each list needs the skill that uses it.
             let lists = [
-                ("spells", magic.spells.len(), "spellcasting"),
-                ("preparations", magic.preparations.len(), "alchemy"),
-                ("rituals", magic.rituals.len(), "ritual-spellcasting"),
+                ("spells", magic.spells.len(), "skill/spellcasting"),
+                ("preparations", magic.preparations.len(), "skill/alchemy"),
+                ("rituals", magic.rituals.len(), "skill/ritual-spellcasting"),
             ];
             for (list, count, skill) in lists {
                 if count > 0 && !self.skill_id_available(rules, skill) {
@@ -479,7 +481,7 @@ impl Character {
                     && level > max
                 {
                     errors.push(format!(
-                        "power `improved-ability`: level {level}, at most {max} for `{id}` rated {rating}"
+                        "power `adept-power/improved-ability`: level {level}, at most {max} for `{id}` rated {rating}"
                     ));
                 }
             }
@@ -781,7 +783,7 @@ fn magician_skills<'a>(effects: impl Iterator<Item = &'a Effect>) -> impl Iterat
             Effect::Dice {
                 pool: Some(PoolTarget::SpellCategory(_)),
                 ..
-            } => vec!["spellcasting", "ritual-spellcasting", "alchemy"],
+            } => vec!["skill/spellcasting", "skill/ritual-spellcasting", "skill/alchemy"],
             Effect::Dice {
                 pool: Some(PoolTarget::Skill(SkillRef::Id(id)) | PoolTarget::Spirit { skill: id, .. }),
                 ..
@@ -789,7 +791,7 @@ fn magician_skills<'a>(effects: impl Iterator<Item = &'a Effect>) -> impl Iterat
             Effect::Modify {
                 stat: Stat::SpiritServices(_),
                 ..
-            } => vec!["summoning"],
+            } => vec!["skill/summoning"],
             _ => vec![],
         };
         ids

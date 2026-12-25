@@ -1,19 +1,19 @@
-[human]
+["metatype/human"]
 name = "Mensch"
-source = { book = "sr5-de", page = 69 }
+source = { book = "book/sr5-de", page = 69 }
 
-[elf]
+["metatype/elf"]
 name = "Elf"
-source = { book = "sr5-de", page = 69 }
+source = { book = "book/sr5-de", page = 69 }
 
-[dwarf]
+["metatype/dwarf"]
 name = "Zwerg"
-source = { book = "sr5-de", page = 69 }
+source = { book = "book/sr5-de", page = 69 }
 
-[ork]
+["metatype/ork"]
 name = "Ork"
-source = { book = "sr5-de", page = 69 }
+source = { book = "book/sr5-de", page = 69 }
 
-[troll]
+["metatype/troll"]
 name = "Troll"
-source = { book = "sr5-de", page = 69 }
+source = { book = "book/sr5-de", page = 69 }

@@ -5,24 +5,24 @@
 # A house-ruled element is one more entry here plus its text in `lang/en/elements.toml`.
 
 [[element]]
-id = "acid"
+id = "element/acid"
 
 [[element]]
-id = "cold"
+id = "element/cold"
 
 [[element]]
-id = "electricity"
+id = "element/electricity"
 
 [[element]]
-id = "fire"
+id = "element/fire"
 
 [[element]]
-id = "water"
+id = "element/water"
 
 [[element]]
-id = "pollutant"
+id = "element/pollutant"
 toxic = true
 
 [[element]]
-id = "radiation"
+id = "element/radiation"
 toxic = true

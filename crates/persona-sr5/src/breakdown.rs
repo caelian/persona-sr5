@@ -316,7 +316,7 @@ mod tests {
     #[test]
     fn numbers_are_explained() {
         let (rules, human) = rules_and_human();
-        let picks = "[[quality]]\nid = \"catlike\"\n[[gear]]\nid = \"vision/glasses\"\nrating = 3\n\
+        let picks = "[[quality]]\nid = \"quality/catlike\"\n[[gear]]\nid = \"vision/glasses\"\nrating = 3\n\
             [[gear.with]]\nid = \"vision/enhancement\"\nrating = 2\n";
         let mut c = Character::from_toml(&(human.to_toml().unwrap() + picks)).unwrap();
         c.attributes = NATURAL.map(|a| (a, 3)).into();
@@ -330,7 +330,7 @@ mod tests {
             bonuses: vec![(source.to_owned(), by.to_owned())],
         };
         assert_eq!(
-            text("sneaking"),
+            text("skill/sneaking"),
             (
                 "Agility 3 - 1 untrained".to_owned(),
                 vec![group(None, "Catlike", "+2 dice")]
@@ -340,8 +340,11 @@ mod tests {
             let pool = c.dice_pool(&rules, skill, None).unwrap();
             Breakdown::pool(&rules, skill.into(), &pool).marked
         };
-        assert_eq!((marked("sneaking"), marked("perception")), (false, true));
-        let (_, seeing) = text("perception");
+        assert_eq!(
+            (marked("skill/sneaking"), marked("skill/perception")),
+            (false, true)
+        );
+        let (_, seeing) = text("skill/perception");
         let source = "Vision enhancement 2 (Glasses)";
         let expected = BonusGroup {
             condition: Some("Noticing by sight".to_owned()),
@@ -362,12 +365,12 @@ mod tests {
     #[test]
     fn bonuses_for_some_tests_are_named() {
         let (rules, human) = rules_and_human();
-        let picks = "[[quality]]\nid = \"codeslinger\"\nmatrix-action = \"brute-force\"\n\
-            [[quality]]\nid = \"toughness\"\n\
-            [[skill]]\nid = \"cybercombat\"\nrating = 1\n";
+        let picks = "[[quality]]\nid = \"quality/codeslinger\"\nmatrix-action = \"matrix-action/brute-force\"\n\
+            [[quality]]\nid = \"quality/toughness\"\n\
+            [[skill]]\nid = \"skill/cybercombat\"\nrating = 1\n";
         let mut c = Character::from_toml(&(human.to_toml().unwrap() + picks)).unwrap();
         c.attributes = NATURAL.map(|a| (a, 3)).into();
-        let pool = c.dice_pool(&rules, "cybercombat", None).unwrap();
+        let pool = c.dice_pool(&rules, "skill/cybercombat", None).unwrap();
         let of = Breakdown::pool(&rules, "Cybercombat".into(), &pool);
         assert_eq!((&*of.total, of.marked), ("4", true));
         let action = BonusGroup {
@@ -379,12 +382,12 @@ mod tests {
         // A soft beats the skill, but not what it is specialized in.
         let picks = "[[gear]]\nid = \"cyber/skilljack\"\nrating = 3\n\
             [[gear]]\nid = \"cyber/skillwires\"\nrating = 3\noffline = true\n\
-            [[gear]]\nid = \"software/activesoft\"\nrating = 3\nskill = \"pistols\"\n\
-            [[skill]]\nid = \"pistols\"\nrating = 2\nspecializations = [\"semi-automatics\"]\n";
+            [[gear]]\nid = \"software/activesoft\"\nrating = 3\nskill = \"skill/pistols\"\n\
+            [[skill]]\nid = \"skill/pistols\"\nrating = 2\nspecializations = [\"semi-automatics\"]\n";
         let mut chipped = Character::from_toml(&(human.to_toml().unwrap() + picks)).unwrap();
         chipped.attributes = NATURAL.map(|a| (a, 3)).into();
         let specialized = |c: &Character| {
-            let pool = c.dice_pool(&rules, "pistols", None).unwrap();
+            let pool = c.dice_pool(&rules, "skill/pistols", None).unwrap();
             let group = groups(&rules, &pool.bonuses).remove(0);
             (pool.total(), group.condition.unwrap(), group.bonuses)
         };

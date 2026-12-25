@@ -1,55 +1,55 @@
-[cleaner]
+["complex-form/cleaner"]
 name = "Reiniger"
-source = { book = "sr5-de", page = 251 }
+source = { book = "book/sr5-de", page = 251 }
 
-[diffusion-of-matrix-attribute]
+["complex-form/diffusion-of-matrix-attribute"]
 name = "[Matrixattribut]-Senkung"
-source = { book = "sr5-de", page = 250 }
+source = { book = "book/sr5-de", page = 250 }
 
-[editor]
+["complex-form/editor"]
 name = "Editor"
-source = { book = "sr5-de", page = 250 }
+source = { book = "book/sr5-de", page = 250 }
 
-[infusion-of-matrix-attribute]
+["complex-form/infusion-of-matrix-attribute"]
 name = "[Matrixattribut]-Steigerung"
-source = { book = "sr5-de", page = 250 }
+source = { book = "book/sr5-de", page = 250 }
 
-[static-veil]
+["complex-form/static-veil"]
 name = "Signalschleier"
-source = { book = "sr5-de", page = 252 }
+source = { book = "book/sr5-de", page = 252 }
 
-[pulse-storm]
+["complex-form/pulse-storm"]
 name = "Signalsturm"
-source = { book = "sr5-de", page = 252 }
+source = { book = "book/sr5-de", page = 252 }
 
-[puppeteer]
+["complex-form/puppeteer"]
 name = "Puppenspieler"
-source = { book = "sr5-de", page = 251 }
+source = { book = "book/sr5-de", page = 251 }
 
-[resonance-channel]
+["complex-form/resonance-channel"]
 name = "Resonanzkanal"
-source = { book = "sr5-de", page = 251 }
+source = { book = "book/sr5-de", page = 251 }
 
-[resonance-spike]
+["complex-form/resonance-spike"]
 name = "Resonanzspike"
-source = { book = "sr5-de", page = 251 }
+source = { book = "book/sr5-de", page = 251 }
 
-[resonance-veil]
+["complex-form/resonance-veil"]
 name = "Resonanzillusion"
-source = { book = "sr5-de", page = 251 }
+source = { book = "book/sr5-de", page = 251 }
 
-[static-bomb]
+["complex-form/static-bomb"]
 name = "Resonanznebel"
-source = { book = "sr5-de", page = 251 }
+source = { book = "book/sr5-de", page = 251 }
 
-[stitches]
+["complex-form/stitches"]
 name = "Zusammenflicken"
-source = { book = "sr5-de", page = 252 }
+source = { book = "book/sr5-de", page = 252 }
 
-[transcendent-grid]
+["complex-form/transcendent-grid"]
 name = "Metagitter"
-source = { book = "sr5-de", page = 250 }
+source = { book = "book/sr5-de", page = 250 }
 
-[tattletale]
+["complex-form/tattletale"]
 name = "Petze"
-source = { book = "sr5-de", page = 250 }
+source = { book = "book/sr5-de", page = 250 }

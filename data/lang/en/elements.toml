@@ -1,27 +1,27 @@
-[acid]
+["element/acid"]
 name = "Acid"
-source = { book = "sr5", page = 170 }
+source = { book = "book/sr5", page = 170 }
 
-[cold]
+["element/cold"]
 name = "Cold"
-source = { book = "sr5", page = 170 }
+source = { book = "book/sr5", page = 170 }
 
-[electricity]
+["element/electricity"]
 name = "Electricity"
-source = { book = "sr5", page = 170 }
+source = { book = "book/sr5", page = 170 }
 
-[fire]
+["element/fire"]
 name = "Fire"
-source = { book = "sr5", page = 171 }
+source = { book = "book/sr5", page = 171 }
 
-[water]
+["element/water"]
 name = "Water"
-source = { book = "sg", page = 105 }
+source = { book = "book/sg", page = 105 }
 
-[pollutant]
+["element/pollutant"]
 name = "Pollutant"
-source = { book = "sg", page = 105 }
+source = { book = "book/sg", page = 105 }
 
-[radiation]
+["element/radiation"]
 name = "Radiation"
-source = { book = "sg", page = 105 }
+source = { book = "book/sg", page = 105 }

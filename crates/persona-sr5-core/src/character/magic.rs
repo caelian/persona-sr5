@@ -428,7 +428,7 @@ impl Character {
     /// through a Way both (SG-DE p.208 errata).
     pub fn mentor_sides<'a>(&self, rules: &Rules, pick: &'a QualityPick) -> &'a [MentorSide] {
         match self.magic.as_ref().map(|m| m.kind.as_str()) {
-            Some("magician" | ASPECTED_MAGICIAN) => &[MentorSide::Magician],
+            Some("magic-type/magician" | ASPECTED_MAGICIAN) => &[MentorSide::Magician],
             Some(ADEPT) => &[MentorSide::Adept],
             Some(MYSTIC_ADEPT) if is_way(rules, pick) => &[MentorSide::Magician, MentorSide::Adept],
             Some(MYSTIC_ADEPT) => pick.side.as_slice(),
@@ -472,13 +472,13 @@ pub struct ActivePower<'a> {
     pub focus: Option<&'a GearPick>,
 }
 
-pub const ADEPT: &str = "adept";
+pub const ADEPT: &str = "magic-type/adept";
 
-pub(super) const ASPECTED_MAGICIAN: &str = "aspected-magician";
+pub(super) const ASPECTED_MAGICIAN: &str = "magic-type/aspected-magician";
 
-pub const MYSTIC_ADEPT: &str = "mystic-adept";
+pub const MYSTIC_ADEPT: &str = "magic-type/mystic-adept";
 
-pub(super) const IMPROVED_ABILITY: &str = "improved-ability";
+pub(super) const IMPROVED_ABILITY: &str = "adept-power/improved-ability";
 
 /// A drake power's attack; the damage is Physical.
 #[derive(Debug, PartialEq, Eq)]
@@ -490,9 +490,9 @@ pub struct Attack<'a> {
     pub reach: u8,
 }
 
-pub const MENTOR_SPIRIT: &str = "mentor-spirit";
+pub const MENTOR_SPIRIT: &str = "quality/mentor-spirit";
 
-pub const LATENT_DRACOMORPHOSIS: &str = "latent-dracomorphosis";
+pub const LATENT_DRACOMORPHOSIS: &str = "quality/latent-dracomorphosis";
 
 /// The spirit type a ritual pick names, for rituals learned per spirit type.
 pub fn ritual_spirit<'a>(rules: &Rules, pick: &'a RitualPick) -> Option<&'a String> {

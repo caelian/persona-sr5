@@ -1,332 +1,332 @@
-[bear]
+["mentor/bear"]
 name = "Bear"
-source = { book = "sr5", page = 321 }
+source = { book = "book/sr5", page = 321 }
 notes = [
     "While berserk: attacks whoever did it without regard for their own safety, until they are out of action",
 ]
 
-[cat]
+["mentor/cat"]
 name = "Cat"
-source = { book = "sr5", page = 321 }
+source = { book = "book/sr5", page = 321 }
 
-[dog]
+["mentor/dog"]
 name = "Dog"
-source = { book = "sr5", page = 321 }
+source = { book = "book/sr5", page = 321 }
 
-[dragonslayer]
+["mentor/dragonslayer"]
 name = "Dragonslayer"
-source = { book = "sr5", page = 322 }
+source = { book = "book/sr5", page = 322 }
 
-[eagle]
+["mentor/eagle"]
 name = "Eagle"
-source = { book = "sr5", page = 322 }
+source = { book = "book/sr5", page = 322 }
 
-[fire-bringer]
+["mentor/fire-bringer"]
 name = "Fire-Bringer"
-source = { book = "sr5", page = 322 }
+source = { book = "book/sr5", page = 322 }
 
-[mountain]
+["mentor/mountain"]
 name = "Mountain"
-source = { book = "sr5", page = 322 }
+source = { book = "book/sr5", page = 322 }
 
-[rat]
+["mentor/rat"]
 name = "Rat"
-source = { book = "sr5", page = 323 }
+source = { book = "book/sr5", page = 323 }
 notes = [
     "Magicians use reagents of any tradition at full strength",
 ]
 
-[raven]
+["mentor/raven"]
 name = "Raven"
-source = { book = "sr5", page = 323 }
+source = { book = "book/sr5", page = 323 }
 
-[sea]
+["mentor/sea"]
 name = "Sea"
-source = { book = "sr5", page = 323 }
+source = { book = "book/sr5", page = 323 }
 
-[seducer]
+["mentor/seducer"]
 name = "Seducer"
-source = { book = "sr5", page = 323 }
+source = { book = "book/sr5", page = 323 }
 
-[shark]
+["mentor/shark"]
 name = "Shark"
-source = { book = "sr5", page = 323 }
+source = { book = "book/sr5", page = 323 }
 notes = [
     "While berserk: attacks whoever did it without regard for their own safety, and the bodies when no target is left",
 ]
 
-[snake]
+["mentor/snake"]
 name = "Snake"
-source = { book = "sr5", page = 324 }
+source = { book = "book/sr5", page = 324 }
 
-[thunderbird]
+["mentor/thunderbird"]
 name = "Thunderbird"
-source = { book = "sr5", page = 324 }
+source = { book = "book/sr5", page = 324 }
 
-[wise-warrior]
+["mentor/wise-warrior"]
 name = "Wise Warrior"
-source = { book = "sr5", page = 324 }
+source = { book = "book/sr5", page = 324 }
 
-[wolf]
+["mentor/wolf"]
 name = "Wolf"
-source = { book = "sr5", page = 324 }
+source = { book = "book/sr5", page = 324 }
 
-[berserker]
+["mentor/berserker"]
 name = "Berserker"
-source = { book = "sg", page = 199 }
+source = { book = "book/sg", page = 199 }
 
-[chaos]
+["mentor/chaos"]
 name = "Chaos"
-source = { book = "sg", page = 200 }
+source = { book = "book/sg", page = 200 }
 notes = [
     "Can't keep damaging secrets to themselves",
 ]
 
-[oracle]
+["mentor/oracle"]
 name = "Oracle"
-source = { book = "sg", page = 200 }
+source = { book = "book/sg", page = 200 }
 notes = [
     "Must take Divination as the first metamagic at initiate grade 1",
 ]
 
-[peacemaker]
+["mentor/peacemaker"]
 name = "Peacemaker"
-source = { book = "sg", page = 200 }
+source = { book = "book/sg", page = 200 }
 
-[dachshund]
+["mentor/dachshund"]
 name = "Dachshund"
-source = { book = "sg-de", page = 231 }
+source = { book = "book/sg-de", page = 231 }
 
-[electro-marten]
+["mentor/electro-marten"]
 name = "Electro-Marten"
-source = { book = "sg-de", page = 232 }
+source = { book = "book/sg-de", page = 232 }
 
-[great-mother-sg]
+["mentor/great-mother-sg"]
 name = "Great Mother (Straßengrimoire)"
-source = { book = "sg-de", page = 232 }
+source = { book = "book/sg-de", page = 232 }
 
-[klabautermann]
+["mentor/klabautermann"]
 name = "Klabautermann"
-source = { book = "sg-de", page = 232 }
+source = { book = "book/sg-de", page = 232 }
 
-[moon-goddess]
+["mentor/moon-goddess"]
 name = "Moon Goddess"
-source = { book = "sg-de", page = 233 }
+source = { book = "book/sg-de", page = 233 }
 
-[tatzelwurm]
+["mentor/tatzelwurm"]
 name = "Tatzelwurm"
-source = { book = "sg-de", page = 234 }
+source = { book = "book/sg-de", page = 234 }
 notes = [
     "Has the negative quality Combat Junkie without its Karma",
     "In a tense situation: Composure (4) test, or tries to solve it by violence",
     "When a plan goes wrong: Logic + Intuition (4) test, or the first reaction is violent",
 ]
 
-[wolpertinger]
+["mentor/wolpertinger"]
 name = "Wolpertinger"
-source = { book = "sg-de", page = 234 }
+source = { book = "book/sg-de", page = 234 }
 
-[arcana]
+["mentor/arcana"]
 name = "The Arcana"
-source = { book = "fa", page = 95 }
+source = { book = "book/fa", page = 95 }
 notes = [
     "Once a day all dice without a hit may be rolled again, on a test or decision guided by a Tarot reading",
     "Must take Centering or Adept Centering as the first metamagic at initiate grade 1",
 ]
 
-[dark-king]
+["mentor/dark-king"]
 name = "Dark King"
-source = { book = "fa", page = 98 }
+source = { book = "book/fa", page = 98 }
 
-[death]
+["mentor/death"]
 name = "Death"
-source = { book = "fa", page = 96 }
+source = { book = "book/fa", page = 96 }
 notes = [
     "The app adds the 4 ranks to no knowledge skill, only as dice",
 ]
 
-[dove]
+["mentor/dove"]
 name = "Dove"
-source = { book = "fa", page = 94 }
+source = { book = "book/fa", page = 94 }
 
-[great-mother]
+["mentor/great-mother"]
 name = "Great Mother"
-source = { book = "fa", page = 99 }
+source = { book = "book/fa", page = 99 }
 notes = [
     "Background count from pollution or twisted elements counts double",
 ]
 
-[green-man]
+["mentor/green-man"]
 name = "Green Man"
-source = { book = "fa", page = 98 }
+source = { book = "book/fa", page = 98 }
 
-[holy-text]
+["mentor/holy-text"]
 name = "Holy Text"
-source = { book = "fa", page = 95 }
+source = { book = "book/fa", page = 95 }
 notes = [
     "The app adds the 4 ranks to no knowledge skill, only as dice",
 ]
 choices = { banishing = "Banishing", health = "Health spells" }
 
-[moon]
+["mentor/moon"]
 name = "Moon"
-source = { book = "fa", page = 98 }
+source = { book = "book/fa", page = 98 }
 
-[oak]
+["mentor/oak"]
 name = "Oak"
-source = { book = "fa", page = 99 }
+source = { book = "book/fa", page = 99 }
 choices = { air = "Air spirits", plant = "Plant spirits" }
 
-[planar-entity]
+["mentor/planar-entity"]
 name = "Planar Entity"
-source = { book = "fa", page = 95 }
+source = { book = "book/fa", page = 95 }
 notes = [
     "The gamemaster sets the advantages by the kind of entity",
 ]
 
-[rat-alt]
+["mentor/rat-alt"]
 name = "Rat (alt)"
-source = { book = "fa", page = 100 }
+source = { book = "book/fa", page = 100 }
 
-[spider-alt]
+["mentor/spider-alt"]
 name = "Spider (alt)"
-source = { book = "fa", page = 100 }
+source = { book = "book/fa", page = 100 }
 
-[stag]
+["mentor/stag"]
 name = "Stag"
-source = { book = "fa", page = 99 }
+source = { book = "book/fa", page = 99 }
 
-[sun]
+["mentor/sun"]
 name = "Sun"
-source = { book = "fa", page = 98 }
+source = { book = "book/fa", page = 98 }
 notes = [
     "The free Temperature Tolerance protects against heat only",
 ]
 
-[tohu-wa-bohu]
+["mentor/tohu-wa-bohu"]
 name = "Tohu Wa-Bohu"
-source = { book = "fa", page = 97 }
+source = { book = "book/fa", page = 97 }
 notes = [
     "Magicians have the quality Witness My Hate for free: direct Combat spells on a single target do +2 Damage Value, with +2 Drain",
     "Has the negative quality Driven without its Karma, about a chance to destroy something that matters: Willpower + Logic (4) test, or drops everything for it; +1 Willpower while at it",
     "Never benefits from teamwork or leadership",
 ]
 
-[war]
+["mentor/war"]
 name = "War"
-source = { book = "fa", page = 97 }
+source = { book = "book/fa", page = 97 }
 notes = [
     "After creation, raising a combat skill to rank 3 or higher costs 1 Karma less",
 ]
 
-[wolf-alt]
+["mentor/wolf-alt"]
 name = "Wolf (alt)"
-source = { book = "fa", page = 100 }
+source = { book = "book/fa", page = 100 }
 
-[jay]
+["mentor/jay"]
 name = "Jay"
-source = { book = "sota-adl", page = 120 }
+source = { book = "book/sota-adl", page = 120 }
 choices = { illusion = "Illusion spells", manipulation = "Manipulation spells" }
 
-[squirrel]
+["mentor/squirrel"]
 name = "Squirrel"
-source = { book = "sota-adl", page = 121 }
+source = { book = "book/sota-adl", page = 121 }
 
-[fox]
+["mentor/fox"]
 name = "Fox"
-source = { book = "sota-adl", page = 121 }
+source = { book = "book/sota-adl", page = 121 }
 
-[tides]
+["mentor/tides"]
 name = "Tides"
-source = { book = "sota-adl", page = 121 }
+source = { book = "book/sota-adl", page = 121 }
 
-[heinzelmaennchen]
+["mentor/heinzelmaennchen"]
 name = "Heinzelmännchen"
-source = { book = "sota-adl", page = 121 }
+source = { book = "book/sota-adl", page = 121 }
 
-[marmot]
+["mentor/marmot"]
 name = "Marmot"
-source = { book = "sota-adl", page = 122 }
+source = { book = "book/sota-adl", page = 122 }
 
-[seal]
+["mentor/seal"]
 name = "Seal"
-source = { book = "sota-adl", page = 122 }
+source = { book = "book/sota-adl", page = 122 }
 notes = [
     "Every glitch on a social test is a critical glitch",
 ]
 choices = { illusion = "Illusion spells", water = "Water spirits" }
 
-[pig]
+["mentor/pig"]
 name = "Pig"
-source = { book = "sota-adl", page = 122 }
+source = { book = "book/sota-adl", page = 122 }
 
-[ibex]
+["mentor/ibex"]
 name = "Ibex"
-source = { book = "sota-adl", page = 123 }
+source = { book = "book/sota-adl", page = 123 }
 
-[wild-hunt]
+["mentor/wild-hunt"]
 name = "Wild Hunt"
-source = { book = "sota-adl", page = 123 }
+source = { book = "book/sota-adl", page = 123 }
 choices = { guardian = "Guardian spirits", man = "Spirits of man" }
 
-[alligator]
+["mentor/alligator"]
 name = "Alligator"
-source = { book = "hs", page = 39 }
+source = { book = "book/hs", page = 39 }
 choices = { man = "Spirits of man", water = "Water spirits" }
 
-[boar]
+["mentor/boar"]
 name = "Boar"
-source = { book = "hs", page = 41 }
+source = { book = "book/hs", page = 41 }
 notes = [
     "Has the quality Home Ground for free, its kind is the player's choice",
 ]
 
-[giraffe]
+["mentor/giraffe"]
 name = "Giraffe"
-source = { book = "hs", page = 42 }
+source = { book = "book/hs", page = 42 }
 
-[dolphin]
+["mentor/dolphin"]
 name = "Dolphin"
-source = { book = "hs", page = 43 }
+source = { book = "book/hs", page = 43 }
 
-[whale]
+["mentor/whale"]
 name = "Whale"
-source = { book = "hs", page = 43 }
+source = { book = "book/hs", page = 43 }
 notes = [
     "Has to keep every agreement: a broken one costs a point of Magic, unless it was out of their hands",
 ]
 
-[horse]
+["mentor/horse"]
 name = "Horse"
-source = { book = "hs", page = 46 }
+source = { book = "book/hs", page = 46 }
 notes = [
     "Magicians: Drain of Reckless Summoning -1",
     "Adepts may learn the critter power Movement as a metamagic, on themselves only, three times a day",
 ]
 
-[raccoon]
+["mentor/raccoon"]
 name = "Raccoon"
-source = { book = "hs", page = 46 }
+source = { book = "book/hs", page = 46 }
 
-[spider]
+["mentor/spider"]
 name = "Spider"
-source = { book = "hs", page = 47 }
+source = { book = "book/hs", page = 47 }
 
-[monkey]
+["mentor/monkey"]
 name = "Monkey"
-source = { book = "ht", page = 137 }
+source = { book = "book/ht", page = 137 }
 
-[bat]
+["mentor/bat"]
 name = "Bat"
-source = { book = "ht", page = 137 }
+source = { book = "book/ht", page = 137 }
 
-[adversary]
+["mentor/adversary"]
 name = "Adversary"
-source = { book = "ht", page = 136 }
+source = { book = "book/ht", page = 136 }
 notes = [
     "A teammate's Leadership costs the follower dice or Initiative instead of helping",
 ]
 
-[guanyin]
+["mentor/guanyin"]
 name = "Guanyin"
-source = { book = "btb", page = 139 }
+source = { book = "book/btb", page = 139 }

@@ -1,56 +1,56 @@
 # Spirit types (SR5 p.303-304, GRW p.302-303). Stats land with the play sheet.
 
 [[spirit]]
-id = "air"
+id = "spirit/air"
 
 [[spirit]]
-id = "beasts"
+id = "spirit/beasts"
 
 [[spirit]]
-id = "earth"
+id = "spirit/earth"
 
 [[spirit]]
-id = "fire"
+id = "spirit/fire"
 
 [[spirit]]
-id = "man"
+id = "spirit/man"
 
 [[spirit]]
-id = "water"
+id = "spirit/water"
 
 # Street Grimoire p.193 / Strassengrimoire p.223-224.
 
 [[spirit]]
-id = "guardian"
+id = "spirit/guardian"
 
 [[spirit]]
-id = "guidance"
+id = "spirit/guidance"
 
 [[spirit]]
-id = "plant"
+id = "spirit/plant"
 
 [[spirit]]
-id = "task"
+id = "spirit/task"
 
 # Forbidden Arcana p.52-53 / Verbotene Kuenste p.53: necro spirits, summoned
 # into a vessel by the Necro Summoning ritual.
 
 [[spirit]]
-id = "corpse"
+id = "spirit/corpse"
 possession = true
 
 [[spirit]]
-id = "carcass"
+id = "spirit/carcass"
 possession = true
 
 [[spirit]]
-id = "rot"
+id = "spirit/rot"
 possession = true
 
 [[spirit]]
-id = "detritus"
+id = "spirit/detritus"
 possession = true
 
 [[spirit]]
-id = "palefire"
+id = "spirit/palefire"
 possession = true

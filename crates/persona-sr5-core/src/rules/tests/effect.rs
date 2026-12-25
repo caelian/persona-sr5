@@ -26,7 +26,7 @@ fn adept_power_effects() {
             "a power cannot use the `chosen` group, Matrix action or spirit",
         ),
         (
-            "effects = [{ grant = { quality = \"ambidextrous\" } }]".into(),
+            "effects = [{ grant = { quality = \"quality/ambidextrous\" } }]".into(),
             "a power cannot `grant` or `choose`",
         ),
         (
@@ -51,7 +51,7 @@ fn per_level_only_on_powers() {
     assert_error(
         files,
         "qualities.toml",
-        Some("x"),
+        Some("quality/x"),
         "a value per level is for adept powers",
     );
 }
@@ -68,7 +68,7 @@ fn grant_unknown_quality() {
     assert_error(
         files,
         "qualities.toml",
-        Some("x"),
+        Some("quality/x"),
         "`nope` not found in qualities",
     );
 }
@@ -85,7 +85,7 @@ fn requires_unknown_metatype() {
     assert_error(
         files,
         "qualities.toml",
-        Some("x"),
+        Some("quality/x"),
         "`nope` not found in metatypes",
     );
 }
@@ -102,7 +102,7 @@ fn requires_unknown_quality() {
     assert_error(
         files,
         "qualities.toml",
-        Some("x"),
+        Some("quality/x"),
         "`nope` not found in qualities",
     );
 }
@@ -116,7 +116,7 @@ fn chosen_outside_choose() {
     assert_error(
         files,
         "qualities.toml",
-        Some("x"),
+        Some("quality/x"),
         "`chosen` outside `choose`",
     );
 }
@@ -125,7 +125,7 @@ fn chosen_outside_choose() {
 fn per_rating_amounts() {
     let rules = Rules::from_files(data()).unwrap_or_else(|e| panic!("{e:#?}"));
     assert!(matches!(
-        &find(&rules.qualities, "will-to-live").effects[0],
+        &find(&rules.qualities, "quality/will-to-live").effects[0],
         Effect::Modify { stat: Stat::Overflow, by: Amount::PerRating(by) } if by == &[1, 2, 3]
     ));
     let none = BTreeMap::new();
@@ -139,24 +139,33 @@ fn per_rating_amounts() {
     assert_error(
         files,
         "qualities.toml",
-        Some("x"),
+        Some("quality/x"),
         "a value per rating needs `ratings`",
     );
     let mut files = data();
     append(&mut files, "qualities.toml", QUALITY);
     append(&mut files, "qualities.toml", "ratings = [1, 2, 3]\n");
     append(&mut files, "qualities.toml", by);
-    assert_error(files, "qualities.toml", Some("x"), "2 values for 3 ratings");
+    assert_error(
+        files,
+        "qualities.toml",
+        Some("quality/x"),
+        "2 values for 3 ratings",
+    );
 }
 
 #[test]
 fn chosen_skill_only_on_qualities() {
     let rules = Rules::from_files(data()).unwrap_or_else(|e| panic!("{e:#?}"));
-    assert!(chooses_skill(&find(&rules.qualities, "aptitude").effects));
     assert!(chooses_skill(
-        &find(&rules.qualities, "loss-of-confidence").effects
+        &find(&rules.qualities, "quality/aptitude").effects
     ));
-    assert!(!chooses_skill(&find(&rules.qualities, "catlike").effects));
+    assert!(chooses_skill(
+        &find(&rules.qualities, "quality/loss-of-confidence").effects
+    ));
+    assert!(!chooses_skill(
+        &find(&rules.qualities, "quality/catlike").effects
+    ));
 
     let mut files = data();
     let metatypes = files.get_mut("metatypes.toml").unwrap();
@@ -168,7 +177,7 @@ fn chosen_skill_only_on_qualities() {
     assert_error(
         files,
         "metatypes.toml",
-        Some("human"),
+        Some("metatype/human"),
         "a metatype cannot use the `chosen` skill",
     );
 
@@ -182,14 +191,16 @@ fn chosen_skill_only_on_qualities() {
     assert_error(
         files,
         "qualities.toml",
-        Some("x"),
+        Some("quality/x"),
         "`juggling` not found in skills",
     );
 
     assert!(chooses_group(
-        &find(&rules.qualities, "incompetent").effects
+        &find(&rules.qualities, "quality/incompetent").effects
     ));
-    assert!(!chooses_group(&find(&rules.qualities, "aptitude").effects));
+    assert!(!chooses_group(
+        &find(&rules.qualities, "quality/aptitude").effects
+    ));
     let mut files = data();
     let metatypes = files.get_mut("metatypes.toml").unwrap();
     *metatypes = metatypes.replacen(
@@ -200,7 +211,7 @@ fn chosen_skill_only_on_qualities() {
     assert_error(
         files,
         "metatypes.toml",
-        Some("human"),
+        Some("metatype/human"),
         "a metatype cannot use the `chosen` group",
     );
     let mut files = data();
@@ -213,15 +224,15 @@ fn chosen_skill_only_on_qualities() {
     assert_error(
         files,
         "qualities.toml",
-        Some("x"),
+        Some("quality/x"),
         "`juggling` not found in skill-groups",
     );
 
     assert!(chooses_matrix_action(
-        &find(&rules.qualities, "codeslinger").effects
+        &find(&rules.qualities, "quality/codeslinger").effects
     ));
     assert!(chooses_spirit(
-        &find(&rules.qualities, "spirit-bane").effects
+        &find(&rules.qualities, "quality/spirit-bane").effects
     ));
     let mut files = data();
     let metatypes = files.get_mut("metatypes.toml").unwrap();
@@ -233,7 +244,7 @@ fn chosen_skill_only_on_qualities() {
     assert_error(
         files,
         "metatypes.toml",
-        Some("human"),
+        Some("metatype/human"),
         "a metatype cannot use the `chosen` Matrix action",
     );
     let mut files = data();
@@ -246,7 +257,7 @@ fn chosen_skill_only_on_qualities() {
     assert_error(
         files,
         "qualities.toml",
-        Some("x"),
+        Some("quality/x"),
         "`juggling` not found in matrix-actions",
     );
     let mut files = data();
@@ -254,18 +265,18 @@ fn chosen_skill_only_on_qualities() {
     append(
         &mut files,
         "qualities.toml",
-        "effects = [{ opposed = { pool = { spirit = { skill = \"banishing\", type = \"watcher\" } }, by = 2 } }]\n",
+        "effects = [{ opposed = { pool = { spirit = { skill = \"skill/banishing\", type = \"watcher\" } }, by = 2 } }]\n",
     );
     assert_error(
         files,
         "qualities.toml",
-        Some("x"),
+        Some("quality/x"),
         "`watcher` not found in spirits",
     );
     for (spirit, message) in [
         ("except = [\"ghoul\"]", "`ghoul` not found in spirits"),
         (
-            "type = \"man\", except = [\"air\"]",
+            "type = \"spirit/man\", except = [\"spirit/air\"]",
             "a spirit pool needs exactly one of `type` or `except`",
         ),
         (
@@ -279,17 +290,17 @@ fn chosen_skill_only_on_qualities() {
             &mut files,
             "qualities.toml",
             &format!(
-                "effects = [{{ dice = {{ pool = {{ spirit = {{ skill = \"summoning\", {spirit} }} }}, by = 2 }} }}]\n"
+                "effects = [{{ dice = {{ pool = {{ spirit = {{ skill = \"skill/summoning\", {spirit} }} }}, by = 2 }} }}]\n"
             ),
         );
-        assert_error(files, "qualities.toml", Some("x"), message);
+        assert_error(files, "qualities.toml", Some("quality/x"), message);
     }
 }
 
 #[test]
 fn per_part_amounts() {
     let rules = Rules::from_files(data()).unwrap_or_else(|e| panic!("{e:#?}"));
-    let Effect::Dice { by, .. } = &find(&rules.qualities, "allergy").effects[0] else {
+    let Effect::Dice { by, .. } = &find(&rules.qualities, "quality/allergy").effects[0] else {
         panic!("not a dice effect");
     };
     let parts = |severity: &str| BTreeMap::from([("severity".to_owned(), severity.to_owned())]);
@@ -299,7 +310,7 @@ fn per_part_amounts() {
 
     let quality = concat!(
         "karma-parts.size = [{ id = \"small\", karma = 1 }, { id = \"big\", karma = 2 }]\n",
-        "karma-parts.colour = [{ id = \"red\", karma = 1 }]\n",
+        "karma-parts.colour = [{ id = \"tradition/red\", karma = 1 }]\n",
     );
     for (by, message) in [
         (
@@ -317,7 +328,7 @@ fn per_part_amounts() {
         append(&mut files, "qualities.toml", quality);
         let effect = format!("effects = [{{ modify = {{ stat = \"reach\", by = {by} }} }}]\n");
         append(&mut files, "qualities.toml", &effect);
-        assert_error(files, "qualities.toml", Some("x"), message);
+        assert_error(files, "qualities.toml", Some("quality/x"), message);
     }
 }
 
@@ -325,14 +336,14 @@ fn per_part_amounts() {
 fn threshold_and_glitch_effects() {
     let rules = Rules::from_files(data()).unwrap_or_else(|e| panic!("{e:#?}"));
     assert!(matches!(
-        &find(&rules.qualities, "juryrigger").effects[1],
+        &find(&rules.qualities, "quality/juryrigger").effects[1],
         Effect::Threshold { pool: PoolTarget::Category(SkillCategory::Technical), by: Amount::Flat(-1), when: Some(w) }
-            if w == "juryrigging"
+            if w == "condition/juryrigging"
     ));
     assert!(matches!(
-        &find(&rules.qualities, "social-stress").effects[0],
+        &find(&rules.qualities, "quality/social-stress").effects[0],
         Effect::Glitch { pool: Some(PoolTarget::Skill(SkillRef::Id(s))), by: Amount::Flat(-1), when: None }
-            if s == "leadership"
+            if s == "skill/leadership"
     ));
 
     let mut files = data();
@@ -343,13 +354,13 @@ fn threshold_and_glitch_effects() {
     assert_error(
         files.clone(),
         "qualities.toml",
-        Some("x"),
+        Some("quality/x"),
         "`nope` not found in skills",
     );
     assert_error(
         files,
         "qualities.toml",
-        Some("x"),
+        Some("quality/x"),
         "`nah` not found in conditions",
     );
 }
@@ -358,10 +369,10 @@ fn threshold_and_glitch_effects() {
 fn dice_effects() {
     let dice = concat!(
         "effects = [\n",
-        "    { dice = { pool = { skill = \"sneaking\" }, by = 2, when = \"in-rain\" } },\n",
+        "    { dice = { pool = { skill = \"skill/sneaking\" }, by = 2, when = \"condition/in-rain\" } },\n",
         "    { dice = { pool = { attribute = \"agility\" }, by = 1 } },\n",
         "    { dice = { pool = { test = \"judge-intentions\" }, by = 1 } },\n",
-        "    { dice = { when = \"in-rain\", by = 1 } },\n",
+        "    { dice = { when = \"condition/in-rain\", by = 1 } },\n",
         "]\n",
     );
     let mut files = data();
@@ -370,27 +381,28 @@ fn dice_effects() {
     assert_error(
         files.clone(),
         "qualities.toml",
-        Some("x"),
-        "`in-rain` not found in conditions",
+        Some("quality/x"),
+        "`condition/in-rain` not found in conditions",
     );
 
     append(
         &mut files,
         "conditions.toml",
-        "[[condition]]\nid = \"in-rain\"\n",
+        "[[condition]]\nid = \"condition/in-rain\"\n",
     );
-    let text = "[in-rain]\nname = \"In rain\"\nsource = { book = \"sr5\", page = 1 }\n";
+    let text =
+        "[\"condition/in-rain\"]\nname = \"In rain\"\nsource = { book = \"book/sr5\", page = 1 }\n";
     append(&mut files, "lang/en/conditions.toml", text);
-    let x = "[x]\nname = \"X\"\nsource = { book = \"sr5\", page = 1 }\n";
+    let x = "[\"quality/x\"]\nname = \"X\"\nsource = { book = \"book/sr5\", page = 1 }\n";
     append(&mut files, "lang/en/qualities.toml", x);
     let rules = Rules::from_files(files.clone()).unwrap_or_else(|e| panic!("{e:#?}"));
     assert!(matches!(
-        &find(&rules.qualities, "x").effects[0],
+        &find(&rules.qualities, "quality/x").effects[0],
         Effect::Dice { pool: Some(PoolTarget::Skill(SkillRef::Id(s))), by: Amount::Flat(2), when: Some(w) }
-            if s == "sneaking" && w == "in-rain"
+            if s == "skill/sneaking" && w == "condition/in-rain"
     ));
     assert!(matches!(
-        &find(&rules.qualities, "x").effects[1],
+        &find(&rules.qualities, "quality/x").effects[1],
         Effect::Dice {
             pool: Some(PoolTarget::Attribute(Attribute::Agility)),
             by: Amount::Flat(1),
@@ -398,7 +410,7 @@ fn dice_effects() {
         }
     ));
     assert!(matches!(
-        &find(&rules.qualities, "x").effects[2],
+        &find(&rules.qualities, "quality/x").effects[2],
         Effect::Dice {
             pool: Some(PoolTarget::Test(Test::JudgeIntentions)),
             ..
@@ -442,7 +454,7 @@ fn empty_choose() {
     assert_error(
         files,
         "qualities.toml",
-        Some("x"),
+        Some("quality/x"),
         "`choose` lists no attributes",
     );
 }

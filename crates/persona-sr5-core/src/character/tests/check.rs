@@ -27,14 +27,24 @@ fn check_passes_fixture() {
 #[test]
 fn check_unknown_ids() {
     let rules = rules();
-    assert_check(&rules, "\"elf\"", "\"gnome\"", "unknown metatype `gnome`");
     assert_check(
         &rules,
-        "athletics = 2",
+        "\"metatype/elf\"",
+        "\"gnome\"",
+        "unknown metatype `gnome`",
+    );
+    assert_check(
+        &rules,
+        "\"skill-group/athletics\" = 2",
         "sports = 2",
         "unknown skill group `sports`",
     );
-    assert_check(&rules, "\"pistols\"", "\"guns\"", "unknown skill `guns`");
+    assert_check(
+        &rules,
+        "\"skill/pistols\"",
+        "\"guns\"",
+        "unknown skill `guns`",
+    );
     assert_check(
         &rules,
         "\"semi-automatics\"",
@@ -43,7 +53,7 @@ fn check_unknown_ids() {
     );
     assert_check(
         &rules,
-        "\"allergy\"",
+        "\"quality/allergy\"",
         "\"lucky-socks\"",
         "unknown quality `lucky-socks`",
     );
@@ -82,7 +92,7 @@ fn check_magic() {
             .check(&rules)
     };
     assert_eq!(
-        errors("type = \"adept\"", "magic = 6\n"),
+        errors("type = \"magic-type/adept\"", "magic = 6\n"),
         Vec::<String>::new()
     );
     assert_eq!(
@@ -90,26 +100,32 @@ fn check_magic() {
         ["unknown magic type `shaman`"]
     );
     assert_eq!(
-        errors("type = \"magician\"\ntradition = \"druid\"", "magic = 6\n"),
+        errors(
+            "type = \"magic-type/magician\"\ntradition = \"druid\"",
+            "magic = 6\n"
+        ),
         ["unknown tradition `druid`"]
     );
     assert_eq!(
-        errors("type = \"aspected-magician\"", "magic = 2\n"),
-        ["magic type `aspected-magician`: needs an aspect"]
+        errors("type = \"magic-type/aspected-magician\"", "magic = 2\n"),
+        ["magic type `magic-type/aspected-magician`: needs an aspect"]
     );
     assert_eq!(
-        errors("type = \"adept\"\naspect = \"sorcery\"", "magic = 6\n"),
-        ["magic type `adept`: cannot take aspect `sorcery`"]
+        errors(
+            "type = \"magic-type/adept\"\naspect = \"skill-group/sorcery\"",
+            "magic = 6\n"
+        ),
+        ["magic type `magic-type/adept`: cannot take aspect `skill-group/sorcery`"]
     );
     assert_eq!(
-        errors("type = \"magician\"", "resonance = 3\n"),
+        errors("type = \"magic-type/magician\"", "resonance = 3\n"),
         [
             "Magic: missing",
-            "Resonance: not with magic type `magician`"
+            "Resonance: not with magic type `magic-type/magician`"
         ]
     );
     // Adept at B starts at Magic 6; elf C has 3 special attribute points.
-    let adept_b = magical(PRIORITY, "type = \"adept\"", "magic = 6\n")
+    let adept_b = magical(PRIORITY, "type = \"magic-type/adept\"", "magic = 6\n")
         .replacen("magic = \"E\"", "magic = \"B\"", 1)
         .replacen("edge = 3\n", "edge = 2\nmagic = 1\n", 1);
     assert_eq!(
@@ -122,7 +138,7 @@ fn check_magic() {
 fn check_free_skills() {
     let rules = rules();
     let errors = |free: &str, edits: &[(&str, &str)]| {
-        let magic = format!("type = \"adept\"\nfree-skills = {free}");
+        let magic = format!("type = \"magic-type/adept\"\nfree-skills = {free}");
         let mut text =
             magical(PRIORITY, &magic, "magic = 6\n").replacen("magic = \"E\"", "magic = \"B\"", 1);
         for (from, to) in edits {
@@ -134,34 +150,41 @@ fn check_free_skills() {
     // Adept at B: one free skill at 4; pistols is the first rating 6 entry.
     let pistols = "rating = 6\npoints = 6";
     let above_free = [(pistols, "rating = 6\npoints = 2")];
-    assert_eq!(errors("[\"pistols\"]", &above_free), Vec::<String>::new());
     assert_eq!(
-        errors("[\"pistols\"]", &[]),
-        ["skill `pistols`: more points than ranks"]
+        errors("[\"skill/pistols\"]", &above_free),
+        Vec::<String>::new()
     );
     assert_eq!(
-        errors("[\"pistols\"]", &[(pistols, "rating = 3\npoints = 0")]),
-        ["skill `pistols`: below its free rating 4"]
+        errors("[\"skill/pistols\"]", &[]),
+        ["skill `skill/pistols`: more points than ranks"]
+    );
+    assert_eq!(
+        errors(
+            "[\"skill/pistols\"]",
+            &[(pistols, "rating = 3\npoints = 0")]
+        ),
+        ["skill `skill/pistols`: below its free rating 4"]
     );
     assert_eq!(errors("[\"guns\"]", &[]), ["unknown free skill `guns`"]);
     assert_eq!(
-        errors("[\"archery\"]", &[]),
-        ["free skill `archery`: needs exactly one [[skill]] entry"]
+        errors("[\"skill/archery\"]", &[]),
+        ["free skill `skill/archery`: needs exactly one [[skill]] entry"]
     );
     assert_eq!(
-        errors("[\"pistols\", \"pistols\"]", &above_free),
-        ["free skill `pistols`: listed twice"]
+        errors("[\"skill/pistols\", \"skill/pistols\"]", &above_free),
+        ["free skill `skill/pistols`: listed twice"]
     );
 
     let techno = magical(
         BRICK,
-        "type = \"technomancer\"\nfree-skills = [\"hacking\"]",
+        "type = \"magic-type/technomancer\"\nfree-skills = [\"skill/hacking\"]",
         "resonance = 3\n",
     );
     let errors = Character::from_toml(&techno).unwrap().check(&rules);
     assert!(
         errors.contains(
-            &"magic type `technomancer`: free skills need priority or sum-to-ten".to_owned()
+            &"magic type `magic-type/technomancer`: free skills need priority or sum-to-ten"
+                .to_owned()
         ),
         "{errors:#?}"
     );
@@ -183,13 +206,13 @@ fn check_points_need_priority() {
     };
     assert!(point_buy("attribute-points"));
     assert!(point_buy("skill-groups"));
-    assert!(point_buy("skill `pistols`"));
+    assert!(point_buy("skill `skill/pistols`"));
 }
 
 #[test]
 fn check_skill_picks() {
     let rules = rules();
-    let extra = "[[skill]]\nid = \"exotic-ranged-weapon\"\ndetail = \"Grapple gun\"\nrating = 2\n\n[[knowledge]]";
+    let extra = "[[skill]]\nid = \"skill/exotic-ranged-weapon\"\ndetail = \"Grapple gun\"\nrating = 2\n\n[[knowledge]]";
     assert_check(
         &rules,
         "[[knowledge]]",
@@ -204,15 +227,15 @@ fn check_skill_picks() {
     );
     assert_check(
         &rules,
-        "id = \"pistols\"",
-        "id = \"pistols\"\ndetail = \"Ares Predator\"",
+        "id = \"skill/pistols\"",
+        "id = \"skill/pistols\"\ndetail = \"Ares Predator\"",
         "(Ares Predator): takes no detail",
     );
     assert_check(
         &rules,
         "rating = 6\npoints = 6",
         "rating = 6\npoints = 7",
-        "skill `pistols`: more points than ranks",
+        "skill `skill/pistols`: more points than ranks",
     );
     assert_check(
         &rules,
@@ -220,14 +243,14 @@ fn check_skill_picks() {
         "specialization-points = 3",
         "more specialization points than specializations",
     );
-    let member = "[[skill]]\nid = \"gymnastics\"\nrating = 1\n\n[[knowledge]]";
+    let member = "[[skill]]\nid = \"skill/gymnastics\"\nrating = 1\n\n[[knowledge]]";
     assert_check(
         &rules,
         "[[knowledge]]",
         member,
         "gymnastics`: below its group rating 2",
     );
-    let member = "[[skill]]\nid = \"gymnastics\"\nrating = 3\npoints = 2\n\n[[knowledge]]";
+    let member = "[[skill]]\nid = \"skill/gymnastics\"\nrating = 3\npoints = 2\n\n[[knowledge]]";
     assert_check(
         &rules,
         "[[knowledge]]",
@@ -291,9 +314,11 @@ fn check_contacts() {
 fn check_quality_picks() {
     let rules = rules();
     let quality = |extra: &str| {
-        format!("[[quality]]\nid = \"high-pain-tolerance\"\n{extra}\n[[quality]]\nid = \"allergy\"")
+        format!(
+            "[[quality]]\nid = \"quality/high-pain-tolerance\"\n{extra}\n[[quality]]\nid = \"quality/allergy\""
+        )
     };
-    let allergy = "[[quality]]\nid = \"allergy\"";
+    let allergy = "[[quality]]\nid = \"quality/allergy\"";
     assert_check(
         &rules,
         allergy,
@@ -343,20 +368,30 @@ fn check_quality_picks() {
     assert_check(
         &rules,
         allergy,
-        &twice("bilingual", "", ""),
-        "`bilingual`: listed twice",
+        &twice("quality/bilingual", "", ""),
+        "`quality/bilingual`: listed twice",
     );
-    let rated = twice("magic-resistance", "rating = 2", "rating = 1");
-    assert_check(&rules, allergy, &rated, "`magic-resistance`: listed twice");
+    let rated = twice("quality/magic-resistance", "rating = 2", "rating = 1");
+    assert_check(
+        &rules,
+        allergy,
+        &rated,
+        "`quality/magic-resistance`: listed twice",
+    );
     let category = |c| format!("parts = {{ category = \"{c}\" }}");
     let home = twice(
-        "home-ground",
+        "quality/home-ground",
         &category("digital-turf"),
         &format!("{}\ndetail = \"Another host\"", category("digital-turf")),
     );
-    assert_check(&rules, allergy, &home, "`home-ground`: listed twice");
+    assert_check(
+        &rules,
+        allergy,
+        &home,
+        "`quality/home-ground`: listed twice",
+    );
     let home = twice(
-        "home-ground",
+        "quality/home-ground",
         &category("street-politics"),
         &category("on-the-lam"),
     );
@@ -365,17 +400,17 @@ fn check_quality_picks() {
     // Without karma parts, `detail` tells the picks apart.
     let practice = |a: &str, b: &str| {
         let twice = twice(
-            "practice-practice-practice",
+            "quality/practice-practice-practice",
             &format!("detail = \"{a}\""),
             &format!("detail = \"{b}\""),
         );
-        let text = PRIORITY.replacen(allergy, &twice, 1) + "\n[rules]\nbooks = [\"ht\"]\n";
+        let text = PRIORITY.replacen(allergy, &twice, 1) + "\n[rules]\nbooks = [\"book/ht\"]\n";
         Character::from_toml(&text).unwrap().check(&rules)
     };
     assert_eq!(practice("Sneaking", "Hacking"), Vec::<String>::new());
     assert_eq!(
         practice("Sneaking", "Sneaking"),
-        ["quality `practice-practice-practice`: listed twice"]
+        ["quality `quality/practice-practice-practice`: listed twice"]
     );
 }
 
@@ -383,8 +418,8 @@ fn check_quality_picks() {
 fn check_spell_picks() {
     let rules = rules();
     let errors = |spells: &str| {
-        let magic = format!("type = \"magician\"\n{spells}");
-        let text = magical(PRIORITY, &magic, "magic = 2\n") + "\n[rules]\nbooks = [\"sg\"]\n";
+        let magic = format!("type = \"magic-type/magician\"\n{spells}");
+        let text = magical(PRIORITY, &magic, "magic = 2\n") + "\n[rules]\nbooks = [\"book/sg\"]\n";
         let mut e = Character::from_toml(&text).unwrap().check(&rules);
         e.retain(|e| {
             ["spell", "ritual", "preparation", "spirit type"]
@@ -394,51 +429,54 @@ fn check_spell_picks() {
         e
     };
     assert!(
-        errors("spell = [{ id = \"fireball\" }, { id = \"detect-object\", detail = \"guns\" }]")
+        errors("spell = [{ id = \"spell/fireball\" }, { id = \"spell/detect-object\", detail = \"guns\" }]")
             .is_empty()
     );
     assert_eq!(
         errors(
-            "spell = [{ id = \"nope\" }, { id = \"fireball\" }, { id = \"fireball\" }, { id = \"fireball\", detail = \"x\" }]"
+            "spell = [{ id = \"nope\" }, { id = \"spell/fireball\" }, { id = \"spell/fireball\" }, { id = \"spell/fireball\", detail = \"x\" }]"
         ),
         [
             "unknown spell `nope`",
-            "spell `fireball`: listed twice",
-            "spell `fireball`: takes no version",
+            "spell `spell/fireball`: listed twice",
+            "spell `spell/fireball`: takes no version",
         ]
     );
     assert_eq!(
         errors(
-            "preparation = [{ id = \"increase-attribute\" }, { id = \"increase-attribute\", attribute = \"edge\" }, { id = \"detect-object\", detail = \" \" }]"
+            "preparation = [{ id = \"spell/increase-attribute\" }, { id = \"spell/increase-attribute\", attribute = \"edge\" }, { id = \"spell/detect-object\", detail = \" \" }]"
         ),
         [
-            "preparation `increase-attribute`: needs a physical or mental `attribute`",
-            "preparation `increase-attribute`: needs a physical or mental `attribute`",
-            "preparation `detect-object`: needs a `detail`",
+            "preparation `spell/increase-attribute`: needs a physical or mental `attribute`",
+            "preparation `spell/increase-attribute`: needs a physical or mental `attribute`",
+            "preparation `spell/detect-object`: needs a `detail`",
         ]
     );
     // The same spell as a spell and as a preparation, and per version.
     assert!(
         errors(
-            "spell = [{ id = \"heal\" }, { id = \"increase-attribute\", attribute = \"body\" }, { id = \"increase-attribute\", attribute = \"logic\" }]\npreparation = [{ id = \"heal\" }]"
+            "spell = [{ id = \"spell/heal\" }, { id = \"spell/increase-attribute\", attribute = \"body\" }, { id = \"spell/increase-attribute\", attribute = \"logic\" }]\npreparation = [{ id = \"spell/heal\" }]"
         )
         .is_empty()
     );
     assert_eq!(
-        errors("ritual = [{ id = \"ward\" }, { id = \"ward\" }, { id = \"nope\" }]"),
-        ["ritual `ward`: listed twice", "unknown ritual `nope`"]
+        errors("ritual = [{ id = \"ritual/ward\" }, { id = \"ritual/ward\" }, { id = \"nope\" }]"),
+        [
+            "ritual `ritual/ward`: listed twice",
+            "unknown ritual `nope`"
+        ]
     );
     // Calling [Spirit Type]: one per spirit type (SG p.126).
     assert_eq!(
         errors(
-            "ritual = [{ id = \"calling-spirit-type\" }, { id = \"calling-spirit-type\", detail = \"fire\" }, { id = \"calling-spirit-type\", detail = \"guardian\" }, { id = \"calling-spirit-type\", detail = \"fier\" }, { id = \"calling-spirit-type\", detail = \"corpse\" }, { id = \"ward\", detail = \"x\" }]"
+            "ritual = [{ id = \"ritual/calling-spirit-type\" }, { id = \"ritual/calling-spirit-type\", detail = \"spirit/fire\" }, { id = \"ritual/calling-spirit-type\", detail = \"spirit/guardian\" }, { id = \"ritual/calling-spirit-type\", detail = \"fier\" }, { id = \"ritual/calling-spirit-type\", detail = \"spirit/corpse\" }, { id = \"ritual/ward\", detail = \"x\" }]"
         ),
         [
-            "ritual `calling-spirit-type`: needs a spirit type as `detail`",
-            "ritual `calling-spirit-type`: unknown spirit type `fier`",
-            "ritual `ward`: takes no version",
+            "ritual `ritual/calling-spirit-type`: needs a spirit type as `detail`",
+            "ritual `ritual/calling-spirit-type`: unknown spirit type `fier`",
+            "ritual `ritual/ward`: takes no version",
             // Forbidden Arcana spirit, only Street Grimoire allowed.
-            "spirit type `corpse`: not in the allowed books",
+            "spirit type `spirit/corpse`: not in the allowed books",
         ]
     );
 }
@@ -447,7 +485,7 @@ fn check_spell_picks() {
 fn check_complex_form_picks() {
     let rules = rules();
     let errors = |forms: &str| {
-        let magic = format!("type = \"technomancer\"\n{forms}");
+        let magic = format!("type = \"magic-type/technomancer\"\n{forms}");
         let text = magical(PRIORITY, &magic, "resonance = 2\n");
         let mut e = Character::from_toml(&text).unwrap().check(&rules);
         e.retain(|e| e.contains("complex form"));
@@ -455,19 +493,19 @@ fn check_complex_form_picks() {
     };
     assert!(
         errors(
-            "complex-form = [{ id = \"editor\" }, { id = \"infusion-of-matrix-attribute\", matrix-attribute = \"attack\" }, { id = \"infusion-of-matrix-attribute\", matrix-attribute = \"sleaze\" }]"
+            "complex-form = [{ id = \"complex-form/editor\" }, { id = \"complex-form/infusion-of-matrix-attribute\", matrix-attribute = \"attack\" }, { id = \"complex-form/infusion-of-matrix-attribute\", matrix-attribute = \"sleaze\" }]"
         )
         .is_empty()
     );
     assert_eq!(
         errors(
-            "complex-form = [{ id = \"nope\" }, { id = \"editor\" }, { id = \"editor\" }, { id = \"editor\", matrix-attribute = \"firewall\" }, { id = \"diffusion-of-matrix-attribute\" }]"
+            "complex-form = [{ id = \"nope\" }, { id = \"complex-form/editor\" }, { id = \"complex-form/editor\" }, { id = \"complex-form/editor\", matrix-attribute = \"firewall\" }, { id = \"complex-form/diffusion-of-matrix-attribute\" }]"
         ),
         [
             "unknown complex form `nope`",
-            "complex form `editor`: listed twice",
-            "complex form `editor`: takes no version",
-            "complex form `diffusion-of-matrix-attribute`: needs a `matrix-attribute`",
+            "complex form `complex-form/editor`: listed twice",
+            "complex form `complex-form/editor`: takes no version",
+            "complex form `complex-form/diffusion-of-matrix-attribute`: needs a `matrix-attribute`",
         ]
     );
 }
@@ -476,87 +514,93 @@ fn check_complex_form_picks() {
 fn check_power_picks() {
     let rules = rules();
     let errors = |powers: &str| {
-        let magic = format!("type = \"adept\"\npower = [{powers}]");
-        let text = magical(BRICK, &magic, "magic = 6\n") + "\n[rules]\nbooks = [\"sg\"]\n";
+        let magic = format!("type = \"magic-type/adept\"\npower = [{powers}]");
+        let text = magical(BRICK, &magic, "magic = 6\n") + "\n[rules]\nbooks = [\"book/sg\"]\n";
         let mut e = Character::from_toml(&text).unwrap().check(&rules);
         e.retain(|e| e.contains("power"));
         e
     };
     let fine = [
-        r#"{ id = "astral-perception" }"#,
-        r#"{ id = "improved-reflexes", level = 3 }"#,
-        r#"{ id = "critical-strike", skill = "blades" }"#,
-        r#"{ id = "critical-strike", skill = "exotic-melee-weapon", detail = "Whip" }"#,
-        r#"{ id = "enhanced-accuracy", skill = "throwing-weapons" }"#,
-        r#"{ id = "improved-ability", skill = "pistols", level = 1 }"#,
-        r#"{ id = "improved-physical-attribute", attribute = "body", level = 1 }"#,
-        r#"{ id = "improved-physical-attribute", attribute = "agility", level = 1 }"#,
-        r#"{ id = "improved-potential", limit = "physical", level = 1 }"#,
-        r#"{ id = "improved-sense", detail = "Direction Sense" }"#,
-        r#"{ id = "elemental-strike", element = "fire" }"#,
-        r#"{ id = "elemental-strike", element = "cold" }"#,
-        r#"{ id = "toxic-strike", element = "radiation" }"#,
+        r#"{ id = "adept-power/astral-perception" }"#,
+        r#"{ id = "adept-power/improved-reflexes", level = 3 }"#,
+        r#"{ id = "adept-power/critical-strike", skill = "skill/blades" }"#,
+        r#"{ id = "adept-power/critical-strike", skill = "skill/exotic-melee-weapon", detail = "Whip" }"#,
+        r#"{ id = "adept-power/enhanced-accuracy", skill = "skill/throwing-weapons" }"#,
+        r#"{ id = "adept-power/improved-ability", skill = "skill/pistols", level = 1 }"#,
+        r#"{ id = "adept-power/improved-physical-attribute", attribute = "body", level = 1 }"#,
+        r#"{ id = "adept-power/improved-physical-attribute", attribute = "agility", level = 1 }"#,
+        r#"{ id = "adept-power/improved-potential", limit = "physical", level = 1 }"#,
+        r#"{ id = "adept-power/improved-sense", detail = "Direction Sense" }"#,
+        r#"{ id = "adept-power/elemental-strike", element = "element/fire" }"#,
+        r#"{ id = "adept-power/elemental-strike", element = "element/cold" }"#,
+        r#"{ id = "adept-power/toxic-strike", element = "element/radiation" }"#,
     ];
     assert_eq!(errors(&fine.join(", ")), Vec::<String>::new());
     let cases = [
         (r#"{ id = "nope" }"#, "unknown power `nope`"),
-        (r#"{ id = "elemental-strike" }"#, "needs an `element`"),
         (
-            r#"{ id = "toxic-strike", element = "fire" }"#,
-            "element `fire` not allowed",
+            r#"{ id = "adept-power/elemental-strike" }"#,
+            "needs an `element`",
         ),
         (
-            r#"{ id = "elemental-strike", element = "sound" }"#,
+            r#"{ id = "adept-power/toxic-strike", element = "element/fire" }"#,
+            "element `element/fire` not allowed",
+        ),
+        (
+            r#"{ id = "adept-power/elemental-strike", element = "sound" }"#,
             "unknown element `sound`",
         ),
         (
-            r#"{ id = "astral-perception", level = 1 }"#,
+            r#"{ id = "adept-power/astral-perception", level = 1 }"#,
             "takes no level",
         ),
-        (r#"{ id = "combat-sense" }"#, "needs a level"),
-        (r#"{ id = "combat-sense", level = 0 }"#, "needs a level"),
+        (r#"{ id = "adept-power/combat-sense" }"#, "needs a level"),
         (
-            r#"{ id = "improved-reflexes", level = 4 }"#,
+            r#"{ id = "adept-power/combat-sense", level = 0 }"#,
+            "needs a level",
+        ),
+        (
+            r#"{ id = "adept-power/improved-reflexes", level = 4 }"#,
             "needs a level from 1 to 3",
         ),
         (
-            r#"{ id = "astral-perception", limit = "social" }"#,
+            r#"{ id = "adept-power/astral-perception", limit = "social" }"#,
             "takes no choice",
         ),
         (
-            r#"{ id = "critical-strike", skill = "pistols" }"#,
-            "skill `pistols` not allowed",
+            r#"{ id = "adept-power/critical-strike", skill = "skill/pistols" }"#,
+            "skill `skill/pistols` not allowed",
         ),
         (
-            r#"{ id = "enhanced-accuracy", skill = "unarmed-combat" }"#,
+            r#"{ id = "adept-power/enhanced-accuracy", skill = "skill/unarmed-combat" }"#,
             "not allowed",
         ),
         (
-            r#"{ id = "critical-strike", skill = "exotic-melee-weapon" }"#,
+            r#"{ id = "adept-power/critical-strike", skill = "skill/exotic-melee-weapon" }"#,
             "needs a detail",
         ),
         (
-            r#"{ id = "critical-strike", skill = "blades", detail = "x" }"#,
+            r#"{ id = "adept-power/critical-strike", skill = "skill/blades", detail = "x" }"#,
             "takes no detail",
         ),
         (
-            r#"{ id = "critical-strike", skill = "nah" }"#,
+            r#"{ id = "adept-power/critical-strike", skill = "nah" }"#,
             "unknown skill `nah`",
         ),
         (
-            r#"{ id = "critical-strike", limit = "social" }"#,
+            r#"{ id = "adept-power/critical-strike", limit = "social" }"#,
             "needs a `skill`",
         ),
         (
-            r#"{ id = "attribute-boost", attribute = "logic", level = 1 }"#,
+            r#"{ id = "adept-power/attribute-boost", attribute = "logic", level = 1 }"#,
             "Physical",
         ),
         (
-            r#"{ id = "improved-potential", level = 1 }"#,
+            r#"{ id = "adept-power/improved-potential", level = 1 }"#,
             "needs a `limit`",
         ),
         (
-            r#"{ id = "improved-sense", detail = " " }"#,
+            r#"{ id = "adept-power/improved-sense", detail = " " }"#,
             "needs a `detail`",
         ),
     ];
@@ -565,17 +609,20 @@ fn check_power_picks() {
         assert!(e.len() == 1 && e[0].contains(error), "{power}: {e:?}");
     }
     // Q5: once per attribute; levels don't make it a different pick.
-    let twice = r#"{ id = "improved-physical-attribute", attribute = "body", level = 1 }, { id = "improved-physical-attribute", attribute = "body", level = 2 }"#;
+    let twice = r#"{ id = "adept-power/improved-physical-attribute", attribute = "body", level = 1 }, { id = "adept-power/improved-physical-attribute", attribute = "body", level = 2 }"#;
     assert_eq!(
         errors(twice),
-        ["power `improved-physical-attribute`: listed twice"]
+        ["power `adept-power/improved-physical-attribute`: listed twice"]
     );
 }
 
 #[test]
 fn check_allowed_books() {
     let mut rules = rules();
-    for (id, language, translation_of) in [("sg", "en", None), ("sg-de", "de", Some("sg"))] {
+    for (id, language, translation_of) in [
+        ("book/sg", "en", None),
+        ("book/sg-de", "de", Some("book/sg")),
+    ] {
         rules.books.push(crate::rules::Book {
             id: id.into(),
             code: id.into(),
@@ -588,7 +635,7 @@ fn check_allowed_books() {
         let text = rules.texts.get_mut(lang).unwrap();
         text.get_mut("skills")
             .unwrap()
-            .get_mut("pistols")
+            .get_mut("skill/pistols")
             .unwrap()
             .source
             .book = book.into();
@@ -597,17 +644,17 @@ fn check_allowed_books() {
         let text = format!("{PRIORITY}\n[rules]\nbooks = [{books}]\n");
         Character::from_toml(&text).unwrap().check(rules)
     };
-    let disallowed = "skill `pistols`: not in the allowed books".to_owned();
+    let disallowed = "skill `skill/pistols`: not in the allowed books".to_owned();
     // Only the German text moved: the English one still cites Core.
-    cite(&mut rules, "de", "sg-de");
+    cite(&mut rules, "de", "book/sg-de");
     assert_eq!(errors(&rules, ""), Vec::<String>::new());
-    cite(&mut rules, "en", "sg");
+    cite(&mut rules, "en", "book/sg");
     assert_eq!(errors(&rules, ""), std::slice::from_ref(&disallowed));
-    assert_eq!(errors(&rules, "\"sg\""), Vec::<String>::new());
+    assert_eq!(errors(&rules, "\"book/sg\""), Vec::<String>::new());
     assert_eq!(
-        errors(&rules, "\"sg-de\", \"nope\""),
+        errors(&rules, "\"book/sg-de\", \"nope\""),
         [
-            "book `sg-de`: a translation, list `sg`".to_owned(),
+            "book `book/sg-de`: a translation, list `book/sg`".to_owned(),
             "unknown book `nope`".to_owned(),
             disallowed
         ]

@@ -58,7 +58,7 @@ def add(g, feature):
         drone = category in DRONES
         page, de_page, sensor_max = (DRONES if drone else VEHICLES)[category]
         handling, speed, acceleration, body, armor, pilot, sensor = stats
-        values = [f"skill = {q(skill)}"] + ([f"specializations = [{q(special)}]"] if special else [])
+        values = [f"skill = {q('skill/' + skill)}"] + ([f"specializations = [{q(special)}]"] if special else [])
         values += [f"handling = {both(handling)}", f"speed = {both(speed)}", f"acceleration = {acceleration}",
                    f"body = {body}", f"armor = {armor}", f"pilot = {pilot}", f"sensor = {sensor}"]
         values += [f"seats = {seats}"] if seats else []

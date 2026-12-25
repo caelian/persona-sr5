@@ -1,88 +1,88 @@
-[low-light-vision]
+["quality/low-light-vision"]
 name = "Low-Light Vision"
-source = { book = "sr5", page = 66 }
+source = { book = "book/sr5", page = 66 }
 
-[thermographic-vision]
+["quality/thermographic-vision"]
 name = "Thermographic Vision"
-source = { book = "sr5", page = 66 }
+source = { book = "book/sr5", page = 66 }
 
-[pathogen-toxin-resistance]
+["quality/pathogen-toxin-resistance"]
 name = "Pathogen and Toxin Resistance"
-source = { book = "sr5", page = 66 }
+source = { book = "book/sr5", page = 66 }
 
-[reach]
+["quality/reach"]
 name = "Reach"
-source = { book = "sr5", page = 66 }
+source = { book = "book/sr5", page = 66 }
 
-[dermal-armor]
+["quality/dermal-armor"]
 name = "Dermal Armor"
-source = { book = "sr5", page = 66 }
+source = { book = "book/sr5", page = 66 }
 
-[ambidextrous]
+["quality/ambidextrous"]
 name = "Ambidextrous"
-source = { book = "sr5", page = 71 }
+source = { book = "book/sr5", page = 71 }
 
-[analytical-mind]
+["quality/analytical-mind"]
 name = "Analytical Mind"
-source = { book = "sr5", page = 72 }
+source = { book = "book/sr5", page = 72 }
 
-[aptitude]
+["quality/aptitude"]
 name = "Aptitude"
-source = { book = "sr5", page = 72 }
+source = { book = "book/sr5", page = 72 }
 
-[astral-chameleon]
+["quality/astral-chameleon"]
 name = "Astral Chameleon"
-source = { book = "sr5", page = 72 }
+source = { book = "book/sr5", page = 72 }
 
-[bilingual]
+["quality/bilingual"]
 name = "Bilingual"
-source = { book = "sr5", page = 72 }
+source = { book = "book/sr5", page = 72 }
 
-[blandness]
+["quality/blandness"]
 name = "Blandness"
-source = { book = "sr5", page = 72 }
+source = { book = "book/sr5", page = 72 }
 
-[catlike]
+["quality/catlike"]
 name = "Catlike"
-source = { book = "sr5", page = 72 }
+source = { book = "book/sr5", page = 72 }
 
-[codeslinger]
+["quality/codeslinger"]
 name = "Codeslinger"
-source = { book = "sr5", page = 72 }
+source = { book = "book/sr5", page = 72 }
 
-[double-jointed]
+["quality/double-jointed"]
 name = "Double-Jointed"
-source = { book = "sr5", page = 72 }
+source = { book = "book/sr5", page = 72 }
 
-[exceptional-attribute]
+["quality/exceptional-attribute"]
 name = "Exceptional Attribute"
-source = { book = "sr5", page = 72 }
+source = { book = "book/sr5", page = 72 }
 
-[first-impression]
+["quality/first-impression"]
 name = "First Impression"
-source = { book = "sr5", page = 74 }
+source = { book = "book/sr5", page = 74 }
 
-[focused-concentration]
+["quality/focused-concentration"]
 name = "Focused Concentration"
-source = { book = "sr5", page = 74 }
+source = { book = "book/sr5", page = 74 }
 
-[gearhead]
+["quality/gearhead"]
 name = "Gearhead"
-source = { book = "sr5", page = 74 }
+source = { book = "book/sr5", page = 74 }
 
-[guts]
+["quality/guts"]
 name = "Guts"
-source = { book = "sr5", page = 74 }
+source = { book = "book/sr5", page = 74 }
 
-[high-pain-tolerance]
+["quality/high-pain-tolerance"]
 name = "High Pain Tolerance"
-source = { book = "sr5", page = 74 }
+source = { book = "book/sr5", page = 74 }
 
-[home-ground]
+["quality/home-ground"]
 name = "Home Ground"
-source = { book = "sr5", page = 74 }
+source = { book = "book/sr5", page = 74 }
 
-[home-ground.choices]
+["quality/home-ground".choices]
 category = "Category"
 astral-acclimation = "Astral Acclimation"
 you-know-a-guy = "You Know a Guy"
@@ -92,83 +92,83 @@ on-the-lam = "On the Lam"
 street-politics = "Street Politics"
 detail = "Place"
 
-[human-looking]
+["quality/human-looking"]
 name = "Human-Looking"
-source = { book = "sr5", page = 75 }
+source = { book = "book/sr5", page = 75 }
 
-[indomitable]
+["quality/indomitable"]
 name = "Indomitable"
-source = { book = "sr5", page = 75 }
+source = { book = "book/sr5", page = 75 }
 
-[juryrigger]
+["quality/juryrigger"]
 name = "Juryrigger"
-source = { book = "sr5", page = 75 }
+source = { book = "book/sr5", page = 75 }
 
-[lucky]
+["quality/lucky"]
 name = "Lucky"
-source = { book = "sr5", page = 76 }
+source = { book = "book/sr5", page = 76 }
 
-[magic-resistance]
+["quality/magic-resistance"]
 name = "Magic Resistance"
-source = { book = "sr5", page = 76 }
+source = { book = "book/sr5", page = 76 }
 
-[mentor-spirit]
+["quality/mentor-spirit"]
 name = "Mentor Spirit"
-source = { book = "sr5", page = 76 }
+source = { book = "book/sr5", page = 76 }
 
-[natural-athlete]
+["quality/natural-athlete"]
 name = "Natural Athlete"
-source = { book = "sr5", page = 76 }
+source = { book = "book/sr5", page = 76 }
 
-[natural-hardening]
+["quality/natural-hardening"]
 name = "Natural Hardening"
-source = { book = "sr5", page = 76 }
+source = { book = "book/sr5", page = 76 }
 
-[natural-immunity]
+["quality/natural-immunity"]
 name = "Natural Immunity"
-source = { book = "sr5", page = 76 }
+source = { book = "book/sr5", page = 76 }
 
-[natural-immunity.choices]
+["quality/natural-immunity".choices]
 kind = "Kind"
 natural = "Natural"
 synthetic = "Synthetic"
 detail = "Toxin or disease"
 
-[photographic-memory]
+["quality/photographic-memory"]
 name = "Photographic Memory"
-source = { book = "sr5", page = 76 }
+source = { book = "book/sr5", page = 76 }
 
-[quick-healer]
+["quality/quick-healer"]
 name = "Quick Healer"
-source = { book = "sr5", page = 77 }
+source = { book = "book/sr5", page = 77 }
 
-[resistance-to-pathogens-toxins]
+["quality/resistance-to-pathogens-toxins"]
 name = "Resistance to Pathogens/Toxins"
-source = { book = "sr5", page = 77 }
+source = { book = "book/sr5", page = 77 }
 
-[resistance-to-pathogens-toxins.choices]
+["quality/resistance-to-pathogens-toxins".choices]
 resists = "Resists"
 pathogens = "Pathogens"
 toxins = "Toxins"
 both = "Both"
 
-[spirit-affinity]
+["quality/spirit-affinity"]
 name = "Spirit Affinity"
-source = { book = "sr5", page = 77 }
+source = { book = "book/sr5", page = 77 }
 
-[toughness]
+["quality/toughness"]
 name = "Toughness"
-source = { book = "sr5", page = 77 }
+source = { book = "book/sr5", page = 77 }
 
-[will-to-live]
+["quality/will-to-live"]
 name = "Will to Live"
-source = { book = "sr5", page = 77 }
+source = { book = "book/sr5", page = 77 }
 
-[addiction]
+["quality/addiction"]
 name = "Addiction"
-source = { book = "sr5", page = 77 }
+source = { book = "book/sr5", page = 77 }
 
-[addiction.choices]
+["quality/addiction".choices]
 severity = "Severity"
 mild = "Mild"
 moderate = "Moderate"
@@ -176,11 +176,11 @@ severe = "Severe"
 burnout = "Burnout"
 detail = "Addicted to"
 
-[allergy]
+["quality/allergy"]
 name = "Allergy"
-source = { book = "sr5", page = 78 }
+source = { book = "book/sr5", page = 78 }
 
-[allergy.choices]
+["quality/allergy".choices]
 prevalence = "Prevalence"
 uncommon = "Uncommon"
 common = "Common"
@@ -191,84 +191,84 @@ severe = "Severe"
 extreme = "Extreme"
 detail = "Allergen"
 
-[astral-beacon]
+["quality/astral-beacon"]
 name = "Astral Beacon"
-source = { book = "sr5", page = 78 }
+source = { book = "book/sr5", page = 78 }
 
-[bad-luck]
+["quality/bad-luck"]
 name = "Bad Luck"
-source = { book = "sr5", page = 79 }
+source = { book = "book/sr5", page = 79 }
 
-[bad-rep]
+["quality/bad-rep"]
 name = "Bad Rep"
-source = { book = "sr5", page = 79 }
+source = { book = "book/sr5", page = 79 }
 
-[code-of-honor]
+["quality/code-of-honor"]
 name = "Code of Honor"
-source = { book = "sr5", page = 79 }
+source = { book = "book/sr5", page = 79 }
 
-[code-of-honor.choices]
+["quality/code-of-honor".choices]
 detail = "Code"
 
-[codeblock]
+["quality/codeblock"]
 name = "Codeblock"
-source = { book = "sr5", page = 80 }
+source = { book = "book/sr5", page = 80 }
 
-[combat-paralysis]
+["quality/combat-paralysis"]
 name = "Combat Paralysis"
-source = { book = "sr5", page = 80 }
+source = { book = "book/sr5", page = 80 }
 
-[dependents]
+["quality/dependents"]
 name = "Dependents"
-source = { book = "sr5", page = 80 }
+source = { book = "book/sr5", page = 80 }
 
-[dependents.choices]
+["quality/dependents".choices]
 commitment = "Commitment"
 occasional-nuisance = "Occasional nuisance"
 regular-inconvenience = "Regular inconvenience"
 close-family = "Close family"
 detail = "Person"
 
-[distinctive-style]
+["quality/distinctive-style"]
 name = "Distinctive Style"
-source = { book = "sr5", page = 80 }
+source = { book = "book/sr5", page = 80 }
 
-[distinctive-style.choices]
+["quality/distinctive-style".choices]
 detail = "Style"
 
-[elf-poser]
+["quality/elf-poser"]
 name = "Elf Poser"
-source = { book = "sr5", page = 81 }
+source = { book = "book/sr5", page = 81 }
 
-[gremlins]
+["quality/gremlins"]
 name = "Gremlins"
-source = { book = "sr5", page = 81 }
+source = { book = "book/sr5", page = 81 }
 
-[incompetent]
+["quality/incompetent"]
 name = "Incompetent"
-source = { book = "sr5", page = 81 }
+source = { book = "book/sr5", page = 81 }
 
-[insomnia]
+["quality/insomnia"]
 name = "Insomnia"
-source = { book = "sr5", page = 81 }
+source = { book = "book/sr5", page = 81 }
 
-[loss-of-confidence]
+["quality/loss-of-confidence"]
 name = "Loss of Confidence"
-source = { book = "sr5", page = 82 }
+source = { book = "book/sr5", page = 82 }
 
-[low-pain-tolerance]
+["quality/low-pain-tolerance"]
 name = "Low Pain Tolerance"
-source = { book = "sr5", page = 82 }
+source = { book = "book/sr5", page = 82 }
 
-[ork-poser]
+["quality/ork-poser"]
 name = "Ork Poser"
-source = { book = "sr5", page = 82 }
+source = { book = "book/sr5", page = 82 }
 
-[prejudiced]
+["quality/prejudiced"]
 name = "Prejudiced"
-source = { book = "sr5", page = 82 }
+source = { book = "book/sr5", page = 82 }
 
-[prejudiced.choices]
+["quality/prejudiced".choices]
 group = "Target group"
 common = "Common"
 specific = "Specific"
@@ -278,26 +278,26 @@ outspoken = "Outspoken"
 radical = "Radical"
 detail = "Against"
 
-[scorched]
+["quality/scorched"]
 name = "Scorched"
-source = { book = "sr5", page = 83 }
+source = { book = "book/sr5", page = 83 }
 
-[scorched.choices]
+["quality/scorched".choices]
 detail = "Effect"
 
-[sensitive-system]
+["quality/sensitive-system"]
 name = "Sensitive System"
-source = { book = "sr5", page = 83 }
+source = { book = "book/sr5", page = 83 }
 
-[simsense-vertigo]
+["quality/simsense-vertigo"]
 name = "Simsense Vertigo"
-source = { book = "sr5", page = 83 }
+source = { book = "book/sr5", page = 83 }
 
-[sinner-layered]
+["quality/sinner-layered"]
 name = "SINner (Layered)"
-source = { book = "sr5", page = 84 }
+source = { book = "book/sr5", page = 84 }
 
-[sinner-layered.choices]
+["quality/sinner-layered".choices]
 sin = "SIN"
 national = "National"
 criminal = "Criminal"
@@ -305,401 +305,401 @@ corporate-limited = "Corporate limited"
 corporate = "Corporate"
 detail = "Issuer"
 
-[social-stress]
+["quality/social-stress"]
 name = "Social Stress"
-source = { book = "sr5", page = 85 }
+source = { book = "book/sr5", page = 85 }
 
-[social-stress.choices]
+["quality/social-stress".choices]
 detail = "Trigger"
 
-[spirit-bane]
+["quality/spirit-bane"]
 name = "Spirit Bane"
-source = { book = "sr5", page = 85 }
+source = { book = "book/sr5", page = 85 }
 
-[uncouth]
+["quality/uncouth"]
 name = "Uncouth"
-source = { book = "sr5", page = 85 }
+source = { book = "book/sr5", page = 85 }
 
-[uneducated]
+["quality/uneducated"]
 name = "Uneducated"
-source = { book = "sr5", page = 87 }
+source = { book = "book/sr5", page = 87 }
 
-[unsteady-hands]
+["quality/unsteady-hands"]
 name = "Unsteady Hands"
-source = { book = "sr5", page = 87 }
+source = { book = "book/sr5", page = 87 }
 
-[weak-immune-system]
+["quality/weak-immune-system"]
 name = "Weak Immune System"
-source = { book = "sr5", page = 87 }
+source = { book = "book/sr5", page = 87 }
 
-[artisans-way]
+["quality/artisans-way"]
 name = "The Artisan's Way"
-source = { book = "sg", page = 176 }
+source = { book = "book/sg", page = 176 }
 
-[artists-way]
+["quality/artists-way"]
 name = "The Artist's Way"
-source = { book = "sg", page = 176 }
+source = { book = "book/sg", page = 176 }
 
-[athletes-way]
+["quality/athletes-way"]
 name = "The Athlete's Way"
-source = { book = "sg", page = 176 }
+source = { book = "book/sg", page = 176 }
 
-[beasts-way]
+["quality/beasts-way"]
 name = "The Beast's Way"
-source = { book = "sg", page = 176 }
+source = { book = "book/sg", page = 176 }
 
-[burnouts-way]
+["quality/burnouts-way"]
 name = "The Burnout's Way"
-source = { book = "sg", page = 177 }
+source = { book = "book/sg", page = 177 }
 
-[invisible-way]
+["quality/invisible-way"]
 name = "The Invisible Way"
-source = { book = "sg", page = 177 }
+source = { book = "book/sg", page = 177 }
 
-[magicians-way]
+["quality/magicians-way"]
 name = "The Magician's Way"
-source = { book = "sg", page = 178 }
+source = { book = "book/sg", page = 178 }
 
-[speakers-way]
+["quality/speakers-way"]
 name = "The Speaker's Way"
-source = { book = "sg", page = 178 }
+source = { book = "book/sg", page = 178 }
 
-[spiritual-way]
+["quality/spiritual-way"]
 name = "The Spiritual Way"
-source = { book = "sg", page = 178 }
+source = { book = "book/sg", page = 178 }
 
-[warriors-way]
+["quality/warriors-way"]
 name = "The Warrior's Way"
-source = { book = "sg", page = 178 }
+source = { book = "book/sg", page = 178 }
 
-[spirit-champion]
+["quality/spirit-champion"]
 name = "Spirit Champion"
-source = { book = "sg", page = 199 }
+source = { book = "book/sg", page = 199 }
 
-[spirit-pariah]
+["quality/spirit-pariah"]
 name = "Spirit Pariah"
-source = { book = "sg", page = 199 }
+source = { book = "book/sg", page = 199 }
 
-[adept-healer]
+["quality/adept-healer"]
 name = "Adept Healer"
-source = { book = "fa", page = 31 }
+source = { book = "book/fa", page = 31 }
 
-[alchemical-armorer]
+["quality/alchemical-armorer"]
 name = "Alchemical Armorer"
-source = { book = "fa", page = 31 }
+source = { book = "book/fa", page = 31 }
 
-[alchemical-bomb-maker]
+["quality/alchemical-bomb-maker"]
 name = "Alchemical Bomb Maker"
-source = { book = "fa", page = 31 }
+source = { book = "book/fa", page = 31 }
 
-[animal-familiar]
+["quality/animal-familiar"]
 name = "Animal Familiar"
-source = { book = "fa", page = 31 }
+source = { book = "book/fa", page = 31 }
 
-[apt-pupil]
+["quality/apt-pupil"]
 name = "Apt Pupil"
-source = { book = "fa", page = 32 }
+source = { book = "book/fa", page = 32 }
 
-[arcane-bodyguard]
+["quality/arcane-bodyguard"]
 name = "Arcane Bodyguard"
-source = { book = "fa", page = 32 }
+source = { book = "book/fa", page = 32 }
 
-[arcane-improviser]
+["quality/arcane-improviser"]
 name = "Arcane Improviser"
-source = { book = "fa", page = 32 }
+source = { book = "book/fa", page = 32 }
 
-[archivist]
+["quality/archivist"]
 name = "Archivist"
-source = { book = "fa", page = 32 }
+source = { book = "book/fa", page = 32 }
 
-[astral-bouncer]
+["quality/astral-bouncer"]
 name = "Astral Bouncer"
-source = { book = "fa", page = 32 }
+source = { book = "book/fa", page = 32 }
 
-[astral-infiltrator]
+["quality/astral-infiltrator"]
 name = "Astral Infiltrator"
-source = { book = "fa", page = 32 }
+source = { book = "book/fa", page = 32 }
 
-[barehanded-adept]
+["quality/barehanded-adept"]
 name = "Barehanded Adept"
-source = { book = "fa", page = 33 }
+source = { book = "book/fa", page = 33 }
 
-[blood-necromancer]
+["quality/blood-necromancer"]
 name = "Blood Necromancer"
-source = { book = "fa", page = 33 }
+source = { book = "book/fa", page = 33 }
 
-[chain-breaker]
+["quality/chain-breaker"]
 name = "Chain Breaker"
-source = { book = "fa", page = 33 }
+source = { book = "book/fa", page = 33 }
 
-[chakra-interrupter]
+["quality/chakra-interrupter"]
 name = "Chakra Interrupter"
-source = { book = "fa", page = 34 }
+source = { book = "book/fa", page = 34 }
 
-[charlatan]
+["quality/charlatan"]
 name = "Charlatan"
-source = { book = "fa", page = 34 }
+source = { book = "book/fa", page = 34 }
 
-[chosen-follower]
+["quality/chosen-follower"]
 name = "Chosen Follower"
-source = { book = "fa", page = 35 }
+source = { book = "book/fa", page = 35 }
 
-[close-combat-mage]
+["quality/close-combat-mage"]
 name = "Close Combat Mage"
-source = { book = "fa", page = 35 }
+source = { book = "book/fa", page = 35 }
 
-[dark-ally]
+["quality/dark-ally"]
 name = "Dark Ally"
-source = { book = "fa", page = 35 }
+source = { book = "book/fa", page = 35 }
 
-[dark-ally.choices]
+["quality/dark-ally".choices]
 detail = "Spirit"
 
-[death-dealer]
+["quality/death-dealer"]
 name = "Death Dealer"
-source = { book = "fa", page = 35 }
+source = { book = "book/fa", page = 35 }
 
-[dedicated-conjurer]
+["quality/dedicated-conjurer"]
 name = "Dedicated Conjurer"
-source = { book = "fa", page = 36 }
+source = { book = "book/fa", page = 36 }
 
-[dedicated-spellslinger]
+["quality/dedicated-spellslinger"]
 name = "Dedicated Spellslinger"
-source = { book = "fa", page = 36 }
+source = { book = "book/fa", page = 36 }
 
-[dual-natured-defender]
+["quality/dual-natured-defender"]
 name = "Dual-Natured Defender"
-source = { book = "fa", page = 36 }
+source = { book = "book/fa", page = 36 }
 
-[durable-preparations]
+["quality/durable-preparations"]
 name = "Durable Preparations"
-source = { book = "fa", page = 36 }
+source = { book = "book/fa", page = 36 }
 
-[elemental-master]
+["quality/elemental-master"]
 name = "Elemental Master"
-source = { book = "fa", page = 36 }
+source = { book = "book/fa", page = 36 }
 
-[elemental-master.choices]
+["quality/elemental-master".choices]
 detail = "Element"
 
-[flesh-sculpter]
+["quality/flesh-sculpter"]
 name = "Flesh Sculpter"
-source = { book = "fa", page = 37 }
+source = { book = "book/fa", page = 37 }
 
-[healer]
+["quality/healer"]
 name = "Healer"
-source = { book = "fa", page = 37 }
+source = { book = "book/fa", page = 37 }
 
-[illusionist]
+["quality/illusionist"]
 name = "Illusionist"
-source = { book = "fa", page = 37 }
+source = { book = "book/fa", page = 37 }
 
-[items-of-power]
+["quality/items-of-power"]
 name = "Items of Power"
-source = { book = "fa", page = 38 }
+source = { book = "book/fa", page = 38 }
 
-[mage-hunter]
+["quality/mage-hunter"]
 name = "Mage Hunter"
-source = { book = "fa", page = 38 }
+source = { book = "book/fa", page = 38 }
 
-[missile-deflector]
+["quality/missile-deflector"]
 name = "Missile Deflector"
-source = { book = "fa", page = 38 }
+source = { book = "book/fa", page = 38 }
 
-[mystic-foreman]
+["quality/mystic-foreman"]
 name = "Mystic Foreman"
-source = { book = "fa", page = 38 }
+source = { book = "book/fa", page = 38 }
 
-[mystic-pitcher]
+["quality/mystic-pitcher"]
 name = "Mystic Pitcher"
-source = { book = "fa", page = 38 }
+source = { book = "book/fa", page = 38 }
 
-[pacifist-adept]
+["quality/pacifist-adept"]
 name = "Pacifist Adept"
-source = { book = "fa", page = 39 }
+source = { book = "book/fa", page = 39 }
 
-[potion-maker]
+["quality/potion-maker"]
 name = "Potion Maker"
-source = { book = "fa", page = 39 }
+source = { book = "book/fa", page = 39 }
 
-[practiced-alchemist]
+["quality/practiced-alchemist"]
 name = "Practiced Alchemist"
-source = { book = "fa", page = 39 }
+source = { book = "book/fa", page = 39 }
 
-[puppet-master]
+["quality/puppet-master"]
 name = "Puppet Master"
-source = { book = "fa", page = 39 }
+source = { book = "book/fa", page = 39 }
 
-[reckless-spell-master]
+["quality/reckless-spell-master"]
 name = "Reckless Spell Master"
-source = { book = "fa", page = 39 }
+source = { book = "book/fa", page = 39 }
 
-[renaissance-ritualist]
+["quality/renaissance-ritualist"]
 name = "Renaissance Ritualist"
-source = { book = "fa", page = 40 }
+source = { book = "book/fa", page = 40 }
 
-[revenant-adept]
+["quality/revenant-adept"]
 name = "Revenant Adept"
-source = { book = "fa", page = 40 }
+source = { book = "book/fa", page = 40 }
 
-[shock-mage]
+["quality/shock-mage"]
 name = "Shock Mage"
-source = { book = "fa", page = 40 }
+source = { book = "book/fa", page = 40 }
 
-[skinwalker]
+["quality/skinwalker"]
 name = "Skinwalker"
-source = { book = "fa", page = 40 }
+source = { book = "book/fa", page = 40 }
 
-[spectral-warden]
+["quality/spectral-warden"]
 name = "Spectral Warden"
-source = { book = "fa", page = 40 }
+source = { book = "book/fa", page = 40 }
 
-[spell-jammer]
+["quality/spell-jammer"]
 name = "Spell Jammer"
-source = { book = "fa", page = 40 }
+source = { book = "book/fa", page = 40 }
 
-[spirit-hunter]
+["quality/spirit-hunter"]
 name = "Spirit Hunter"
-source = { book = "fa", page = 40 }
+source = { book = "book/fa", page = 40 }
 
-[spiritual-lodge]
+["quality/spiritual-lodge"]
 name = "Spiritual Lodge"
-source = { book = "fa", page = 41 }
+source = { book = "book/fa", page = 41 }
 
-[spiritual-pilgrim]
+["quality/spiritual-pilgrim"]
 name = "Spiritual Pilgrim"
-source = { book = "fa", page = 41 }
+source = { book = "book/fa", page = 41 }
 
-[sprawl-tamer]
+["quality/sprawl-tamer"]
 name = "Sprawl Tamer"
-source = { book = "fa", page = 41 }
+source = { book = "book/fa", page = 41 }
 
-[stalwart-ally]
+["quality/stalwart-ally"]
 name = "Stalwart Ally"
-source = { book = "fa", page = 42 }
+source = { book = "book/fa", page = 42 }
 
-[taboo-transformer]
+["quality/taboo-transformer"]
 name = "Taboo Transformer"
-source = { book = "fa", page = 42 }
+source = { book = "book/fa", page = 42 }
 
-[vexcraft]
+["quality/vexcraft"]
 name = "Vexcraft"
-source = { book = "fa", page = 42 }
+source = { book = "book/fa", page = 42 }
 
-[worship-leader]
+["quality/worship-leader"]
 name = "Worship Leader"
-source = { book = "fa", page = 42 }
+source = { book = "book/fa", page = 42 }
 
-[barrens-rat]
+["quality/barrens-rat"]
 name = "Barrens Rat"
-source = { book = "ht", page = 191 }
+source = { book = "book/ht", page = 191 }
 
-[elemental-focus]
+["quality/elemental-focus"]
 name = "Elemental Focus"
-source = { book = "ht", page = 191 }
+source = { book = "book/ht", page = 191 }
 
-[elemental-focus.choices]
+["quality/elemental-focus".choices]
 detail = "Element"
 
-[poisoner]
+["quality/poisoner"]
 name = "Poisoner"
-source = { book = "ht", page = 191 }
+source = { book = "book/ht", page = 191 }
 
-[practice-practice-practice]
+["quality/practice-practice-practice"]
 name = "Practice, Practice, Practice"
-source = { book = "ht", page = 191 }
+source = { book = "book/ht", page = 191 }
 
-[practice-practice-practice.choices]
+["quality/practice-practice-practice".choices]
 detail = "Skill"
 
-[code-of-honor-avenging-angel]
+["quality/code-of-honor-avenging-angel"]
 name = "Code of Honor: Avenging Angel"
-source = { book = "ht", page = 191 }
+source = { book = "book/ht", page = 191 }
 
-[faceless]
+["quality/faceless"]
 name = "Faceless"
-source = { book = "ht", page = 191 }
+source = { book = "book/ht", page = 191 }
 
-[impassive]
+["quality/impassive"]
 name = "Impassive"
-source = { book = "ht", page = 191 }
+source = { book = "book/ht", page = 191 }
 
-[social-chameleon]
+["quality/social-chameleon"]
 name = "Social Chameleon"
-source = { book = "btb", page = 139 }
+source = { book = "book/btb", page = 139 }
 
-[hair-trigger]
+["quality/hair-trigger"]
 name = "Hair Trigger"
-source = { book = "btb", page = 160 }
+source = { book = "book/btb", page = 160 }
 
-[hi-rez]
+["quality/hi-rez"]
 name = "Hi-Rez"
-source = { book = "btb", page = 160 }
+source = { book = "book/btb", page = 160 }
 
-[instinctive-hack]
+["quality/instinctive-hack"]
 name = "Instinctive Hack"
-source = { book = "btb", page = 160 }
+source = { book = "book/btb", page = 160 }
 
-[prototype-materials]
+["quality/prototype-materials"]
 name = "Prototype Materials"
-source = { book = "btb", page = 160 }
+source = { book = "book/btb", page = 160 }
 
-[rabble-rouser]
+["quality/rabble-rouser"]
 name = "Rabble Rouser"
-source = { book = "btb", page = 161 }
+source = { book = "book/btb", page = 161 }
 
-[shoot-first]
+["quality/shoot-first"]
 name = "Shoot First, Don't Ask Questions"
-source = { book = "btb", page = 161 }
+source = { book = "book/btb", page = 161 }
 
-[special-modifications]
+["quality/special-modifications"]
 name = "Special Modifications"
-source = { book = "btb", page = 161 }
+source = { book = "book/btb", page = 161 }
 
-[elemental-attunement]
+["quality/elemental-attunement"]
 name = "Elemental Attunement"
-source = { book = "btb", page = 161 }
+source = { book = "book/btb", page = 161 }
 
-[resonant-discordance]
+["quality/resonant-discordance"]
 name = "Resonant Discordance"
-source = { book = "btb", page = 161 }
+source = { book = "book/btb", page = 161 }
 
-[quadriplegic]
+["quality/quadriplegic"]
 name = "Quadriplegic"
-source = { book = "btb", page = 139 }
+source = { book = "book/btb", page = 139 }
 
-[dead-sin]
+["quality/dead-sin"]
 name = "Dead SIN"
-source = { book = "btb", page = 162 }
+source = { book = "book/btb", page = 162 }
 
-[hard-luck]
+["quality/hard-luck"]
 name = "Hard Luck"
-source = { book = "btb", page = 162 }
+source = { book = "book/btb", page = 162 }
 
-[arcology-fever]
+["quality/arcology-fever"]
 name = "Arcology Fever"
-source = { book = "sota-adl", page = 147 }
+source = { book = "book/sota-adl", page = 147 }
 
-[volks-sin]
+["quality/volks-sin"]
 name = "VolksSIN"
-source = { book = "sota-adl", page = 148 }
+source = { book = "book/sota-adl", page = 148 }
 
-[volks-sin.choices]
+["quality/volks-sin".choices]
 sin = "SIN"
 normal = "Normal"
 criminal = "Criminal"
 
-[drake]
+["quality/drake"]
 name = "Drake"
-source = { book = "hs", page = 163 }
+source = { book = "book/hs", page = 163 }
 
-[latent-dracomorphosis]
+["quality/latent-dracomorphosis"]
 name = "Latent Dracomorphosis"
-source = { book = "hs", page = 164 }
+source = { book = "book/hs", page = 164 }
 
-[wanted]
+["quality/wanted"]
 name = "Wanted"
-source = { book = "rf", page = 159 }
+source = { book = "book/rf", page = 159 }
 
-[wanted.choices]
+["quality/wanted".choices]
 detail = "Reason"

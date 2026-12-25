@@ -1,679 +1,679 @@
 ["feature/ar-browsing"]
 name = "AR browsing"
-source = { book = "sr5", page = 438 }
+source = { book = "book/sr5", page = 438 }
 
 ["feature/phone-and-radio"]
 name = "Phone and radio"
-source = { book = "sr5", page = 438 }
+source = { book = "book/sr5", page = 438 }
 
 ["feature/music-player"]
 name = "Music player"
-source = { book = "sr5", page = 438 }
+source = { book = "book/sr5", page = 438 }
 
 ["feature/micro-trid-projector"]
 name = "Micro trid projector"
-source = { book = "sr5", page = 438 }
+source = { book = "book/sr5", page = 438 }
 
 ["feature/touchscreen"]
 name = "Touchscreen"
-source = { book = "sr5", page = 438 }
+source = { book = "book/sr5", page = 438 }
 
 ["feature/digital-camera"]
 name = "Digital camera"
-source = { book = "sr5", page = 438 }
+source = { book = "book/sr5", page = 438 }
 
 ["feature/image-text-scanner"]
 name = "Image and text scanner"
-source = { book = "sr5", page = 438 }
+source = { book = "book/sr5", page = 438 }
 
 ["feature/rfid-scanner"]
 name = "RFID scanner"
-source = { book = "sr5", page = 438 }
+source = { book = "book/sr5", page = 438 }
 
 ["feature/gps"]
 name = "GPS"
-source = { book = "sr5", page = 438 }
+source = { book = "book/sr5", page = 438 }
 
 ["feature/chip-player"]
 name = "Chip player"
-source = { book = "sr5", page = 438 }
+source = { book = "book/sr5", page = 438 }
 
 ["feature/credstick-reader"]
 name = "Credstick reader"
-source = { book = "sr5", page = 438 }
+source = { book = "book/sr5", page = 438 }
 
 ["feature/retractable-earbuds"]
 name = "Retractable earbuds"
-source = { book = "sr5", page = 438 }
+source = { book = "book/sr5", page = 438 }
 
 ["feature/voice-dialing"]
 name = "Voice dialing"
-source = { book = "sr5", page = 438 }
+source = { book = "book/sr5", page = 438 }
 
 ["feature/speech-conversion"]
 name = "Text-to-speech and speech-to-text"
-source = { book = "sr5", page = 438 }
+source = { book = "book/sr5", page = 438 }
 
 ["feature/rugged-case"]
 name = "Shock and water resistant case"
-source = { book = "sr5", page = 438 }
+source = { book = "book/sr5", page = 438 }
 
 ["feature/universal-data-connector"]
 name = "Universal data connector"
-source = { book = "sr5", page = 227 }
+source = { book = "book/sr5", page = 227 }
 
 ["feature/retractable-data-cable"]
 name = "Retractable data cable (1 m)"
-source = { book = "sr5", page = 227 }
+source = { book = "book/sr5", page = 227 }
 
 ["feature/paper-supply"]
 name = "Paper supply"
-source = { book = "sr5", page = 439 }
+source = { book = "book/sr5", page = 439 }
 
 ["feature/satellite-dish"]
 name = "Portable satellite dish"
-source = { book = "sr5", page = 439 }
+source = { book = "book/sr5", page = 439 }
 
 ["feature/ear-bud"]
 name = "Ear bud"
-source = { book = "sr5", page = 441 }
+source = { book = "book/sr5", page = 441 }
 
 ["feature/hard-to-spot"]
 name = "Perception tests to spot the wearer at -2 dice"
-source = { book = "sr5", page = 437 }
+source = { book = "book/sr5", page = 437 }
 
 ["feature/ruthenium-coating"]
 name = "Ruthenium polymer coating"
-source = { book = "sr5", page = 437 }
+source = { book = "book/sr5", page = 437 }
 
 ["feature/biomonitor"]
 name = "Biomonitor"
-source = { book = "sr5", page = 437 }
+source = { book = "book/sr5", page = 437 }
 
 ["feature/toxin-seal"]
 name = "Immunity to contact and inhalation toxins"
-source = { book = "sr5", page = 409 }
+source = { book = "book/sr5", page = 409 }
 
 ["feature/cyberweapon-blocker"]
 name = "Keeps implant weapons in and allows no more than a shuffle"
-source = { book = "sr5", page = 447 }
+source = { book = "book/sr5", page = 447 }
 
 ["feature/cut-to-open"]
 name = "Only comes off by cutting it"
-source = { book = "sr5", page = 447 }
+source = { book = "book/sr5", page = 447 }
 
 ["feature/fools-print-readers"]
 name = "Copies a finger or palm print for some biometric locks"
-source = { book = "sr5", page = 447 }
+source = { book = "book/sr5", page = 447 }
 
 ["feature/double-strength-forcing"]
 name = "Strength counts double when forcing a door or container"
-source = { book = "sr5", page = 447 }
+source = { book = "book/sr5", page = 447 }
 
 ["feature/copies-keycards"]
 name = "Copies keycards; a new one takes 10 minutes and a Hardware + Logic [Mental] (2) test"
-source = { book = "sr5", page = 447 }
+source = { book = "book/sr5", page = 447 }
 
 ["feature/fools-card-readers"]
 name = "Opens maglocks with a card reader"
-source = { book = "sr5", page = 448 }
+source = { book = "book/sr5", page = 448 }
 
 ["feature/defeats-keypads"]
 name = "Opens maglocks with a keypad"
-source = { book = "sr5", page = 448 }
+source = { book = "book/sr5", page = 448 }
 
 ["feature/cuts-barriers"]
 name = "Damage Value 25 against barriers, runs for 30 minutes"
-source = { book = "sr5", page = 448 }
+source = { book = "book/sr5", page = 448 }
 
 ["feature/double-damage-barriers"]
 name = "Double Damage Value against barriers"
-source = { book = "sr5", page = 448 }
+source = { book = "book/sr5", page = 448 }
 
 ["feature/square-meter-solvent"]
 name = "Dissolves a square meter of glue"
-source = { book = "sr5", page = 448 }
+source = { book = "book/sr5", page = 448 }
 
 ["feature/square-meter-glue"]
 name = "Covers a square meter, hardens in 1 Combat Turn, Body and Strength 5 against forcing it"
-source = { book = "sr5", page = 448 }
+source = { book = "book/sr5", page = 448 }
 
 ["feature/burns-barriers"]
 name = "Fire damage 30P to melt through metal, no weapon"
-source = { book = "sr5", page = 448 }
+source = { book = "book/sr5", page = 448 }
 
 ["feature/low-light-flashlight"]
 name = "Flashlight for low-light vision"
-source = { book = "sr5", page = 449 }
+source = { book = "book/sr5", page = 449 }
 
 ["feature/infrared-flashlight"]
 name = "Flashlight for thermographic vision"
-source = { book = "sr5", page = 449 }
+source = { book = "book/sr5", page = 449 }
 
 ["feature/light-for-hours"]
 name = "Lights up a radius of 10 meters for 3 hours"
-source = { book = "sr5", page = 449 }
+source = { book = "book/sr5", page = 449 }
 
 ["feature/light-for-minutes"]
 name = "Bright light for 5 minutes"
-source = { book = "sr5", page = 449 }
+source = { book = "book/sr5", page = 449 }
 
 ["feature/flare-light"]
 name = "Lights up a city block for a few minutes, from up to 200 meters high"
-source = { book = "sr5", page = 449 }
+source = { book = "book/sr5", page = 449 }
 
 ["feature/rope-grip"]
 name = "+2 dice to hold on to a rope; needed for microwire"
-source = { book = "sr5", page = 449 }
+source = { book = "book/sr5", page = 449 }
 
 ["feature/one-hour-air"]
 name = "Clean air for one hour"
-source = { book = "sr5", page = 449 }
+source = { book = "book/sr5", page = 449 }
 
 ["feature/two-hours-air"]
 name = "Air for two hours"
-source = { book = "sr5", page = 448 }
+source = { book = "book/sr5", page = 448 }
 
 ["feature/survival-supplies"]
 name = "Knife, lighter, matches, compass, thermal blanket, rations for several days, water purifier"
-source = { book = "sr5", page = 449 }
+source = { book = "book/sr5", page = 449 }
 
 ["feature/rope-winch"]
 name = "Winch for the hook or small loads"
-source = { book = "sr5", page = 449 }
+source = { book = "book/sr5", page = 449 }
 
 ["feature/dissolves-stealth-rope"]
 name = "Turns stealth rope to dust, reusable"
-source = { book = "sr5", page = 449 }
+source = { book = "book/sr5", page = 449 }
 
 ["feature/carries-100-kg"]
 name = "Carries up to 100 kg"
-source = { book = "sr5", page = 449 }
+source = { book = "book/sr5", page = 449 }
 
 ["feature/carries-400-kg"]
 name = "Carries up to 400 kg"
-source = { book = "sr5", page = 449 }
+source = { book = "book/sr5", page = 449 }
 
 ["feature/cuts-hands"]
 name = "Damage 8P, AP -8 to bare hands; needs rappelling gloves"
-source = { book = "sr5", page = 449 }
+source = { book = "book/sr5", page = 449 }
 
 ["feature/moves-by-remote"]
 name = "Moves by remote control, 2 meters per Combat Turn, up to 30 meters long"
-source = { book = "sr5", page = 449 }
+source = { book = "book/sr5", page = 449 }
 
 ["feature/medkit-supplies"]
 name = "Restocks a medkit, due after as many uses as its Rating"
-source = { book = "sr5", page = 450 }
+source = { book = "book/sr5", page = 450 }
 
 ["feature/docwagon-team"]
 name = "Armed trauma team within 10 minutes; resuscitation and High Threat Response 5,000 each"
-source = { book = "sr5", page = 450 }
+source = { book = "book/sr5", page = 450 }
 
 ["feature/docwagon-gold"]
 name = "A year: 1 free resuscitation; High Threat Response at half price, extended care 10% off"
-source = { book = "sr5", page = 450 }
+source = { book = "book/sr5", page = 450 }
 
 ["feature/docwagon-platinum"]
 name = "A year: 4 free resuscitations; High Threat Response free, extended care at half price"
-source = { book = "sr5", page = 450 }
+source = { book = "book/sr5", page = 450 }
 
 ["feature/docwagon-super-platinum"]
 name = "A year: 5 free resuscitations; High Threat Response and death compensation free"
-source = { book = "sr5", page = 450 }
+source = { book = "book/sr5", page = 450 }
 
 ["feature/holds-a-dose"]
 name = "Holds one dose of a chemical or toxin"
-source = { book = "sr5", page = 451 }
+source = { book = "book/sr5", page = 451 }
 
 ["feature/stim-patch"]
 name = "Removes its Rating in Stun boxes for Rating x 10 minutes, then Rating + 1 unresisted Stun damage"
-source = { book = "sr5", page = 451 }
+source = { book = "book/sr5", page = 451 }
 
 ["feature/tranq-patch"]
 name = "Its Rating in Stun damage, resisted with Body only"
-source = { book = "sr5", page = 451 }
+source = { book = "book/sr5", page = 451 }
 
 ["feature/trauma-patch"]
 name = "A dying patient makes a stabilization test at once, with Body instead of First Aid or Medicine"
-source = { book = "sr5", page = 451 }
+source = { book = "book/sr5", page = 451 }
 
 ["feature/no-sustaining-penalty"]
 name = "Keeps up one spell of its category cast through it, up to its Force, without the penalty; no rituals"
-source = { book = "sr5", page = 320 }
+source = { book = "book/sr5", page = 320 }
 
 ["feature/adds-to-centering"]
 name = "Adds its Force to the initiate grade for Centering against Drain"
-source = { book = "sr5", page = 319 }
+source = { book = "book/sr5", page = 319 }
 
 ["feature/adds-to-flexible-signature"]
 name = "Adds its Force to the initiate grade for Flexible Signature"
-source = { book = "sr5", page = 319 }
+source = { book = "book/sr5", page = 319 }
 
 ["feature/adds-to-masking"]
 name = "Adds its Force to the dice for Masking against Assensing"
-source = { book = "sr5", page = 319 }
+source = { book = "book/sr5", page = 319 }
 
 ["feature/adds-to-spell-shaping"]
 name = "Magic counts as higher by its Force for how far spells can be shaped"
-source = { book = "sr5", page = 319 }
+source = { book = "book/sr5", page = 319 }
 
 ["feature/focus-melee-dice"]
 name = "Adds its Force to the dice of attacks with the weapon"
-source = { book = "sr5", page = 320 }
+source = { book = "book/sr5", page = 320 }
 
 ["feature/breathing-air"]
 name = "Immunity to inhalation toxins"
-source = { book = "sr5", page = 409 }
+source = { book = "book/sr5", page = 409 }
 
 ["feature/optical-rope"]
 name = "Fiber-optic cable with myomeric rope"
-source = { book = "sr5", page = 444 }
+source = { book = "book/sr5", page = 444 }
 
 ["feature/sound-recognition"]
 name = "Speech, word and sound pattern recognition"
-source = { book = "sr5", page = 445 }
+source = { book = "book/sr5", page = 445 }
 
 ["feature/sensor-perception"]
 name = "Perception with Electronic Warfare instead, limit = Rating"
-source = { book = "sr5", page = 445 }
+source = { book = "book/sr5", page = 445 }
 
 ["feature/data-storage"]
 name = "Data storage"
-source = { book = "sr5", page = 452 }
+source = { book = "book/sr5", page = 452 }
 
 ["feature/built-in-camera"]
 name = "Camera"
-source = { book = "sr5", page = 453 }
+source = { book = "book/sr5", page = 453 }
 
 ["feature/less-physical-damage"]
 name = "Physical damage of 2 boxes or more is 1 lower"
-source = { book = "sr5", page = 459 }
+source = { book = "book/sr5", page = 459 }
 
 ["feature/longer-jumps"]
 name = "Jump distance +20 %, height of a fall -2 m per Rating"
-source = { book = "sr5", page = 457 }
+source = { book = "book/sr5", page = 457 }
 
 ["feature/spare-parts"]
 name = "Standard spare parts"
-source = { book = "sr5", page = 443 }
+source = { book = "book/sr5", page = 443 }
 
 ["feature/grenade-launcher"]
 name = "Grenade launcher"
-source = { book = "sr5", page = 428 }
+source = { book = "book/sr5", page = 428 }
 
 ["feature/melee-contacts"]
 name = "Melee contacts"
-source = { book = "sr5", page = 424 }
+source = { book = "book/sr5", page = 424 }
 
 ["feature/heavy-pistol-ammo"]
 name = "With heavy pistol ammo"
-source = { book = "sr5", page = 426 }
+source = { book = "book/sr5", page = 426 }
 
 ["feature/short-barreled"]
 name = "Short-barreled version"
-source = { book = "sr5", page = 429 }
+source = { book = "book/sr5", page = 429 }
 
 ["feature/folding-stock"]
 name = "Folding stock"
-source = { book = "sr5", page = 427 }
+source = { book = "book/sr5", page = 427 }
 
 ["feature/detachable-stock"]
 name = "Detachable stock"
-source = { book = "sr5", page = 425 }
+source = { book = "book/sr5", page = 425 }
 
 ["feature/retractable-stock"]
 name = "Retractable stock"
-source = { book = "sr5", page = 427 }
+source = { book = "book/sr5", page = 427 }
 
 ["feature/fixed-stock"]
 name = "Rigid stock"
-source = { book = "sr5", page = 428 }
+source = { book = "book/sr5", page = 428 }
 
 ["feature/flashlight"]
 name = "Flashlight: darkness counts one step less"
-source = { book = "sr5", page = 427 }
+source = { book = "book/sr5", page = 427 }
 
 ["feature/survival-tools"]
 name = "GPS, mini-multitool, micro-lighter, hidden compartment, glowing blade"
-source = { book = "sr5", page = 422 }
+source = { book = "book/sr5", page = 422 }
 
 ["feature/flechettes-only"]
 name = "Fires flechettes only, counted in already"
-source = { book = "sr5", page = 425 }
+source = { book = "book/sr5", page = 425 }
 
 ["feature/hard-to-detect"]
 name = "MAD scanners find it at -2 dice"
-source = { book = "sr5", page = 425 }
+source = { book = "book/sr5", page = 425 }
 
 ["feature/both-barrels"]
 name = "Both barrels together as a short burst"
-source = { book = "sr5", page = 425 }
+source = { book = "book/sr5", page = 425 }
 
 ["feature/sensitive-rifle"]
 name = "Loses Accuracy in a fight on the move; fits a briefcase when taken apart"
-source = { book = "sr5", page = 428 }
+source = { book = "book/sr5", page = 428 }
 
 ["feature/troll-modification"]
 name = "Made for trolls"
-source = { book = "sr5", page = 430 }
+source = { book = "book/sr5", page = 430 }
 
 ["feature/ten-charges"]
 name = "Ten charges"
-source = { book = "sr5", page = 422 }
+source = { book = "book/sr5", page = 422 }
 
 ["feature/pain-beam"]
 name = "Works like a toxin of Power 8, resisted with Body + Willpower"
-source = { book = "sr5", page = 429 }
+source = { book = "book/sr5", page = 429 }
 
 ["feature/strobe"]
 name = "Attacks towards it at -4 dice, less with flare compensation"
-source = { book = "sr5", page = 434 }
+source = { book = "book/sr5", page = 434 }
 
 ["feature/smoke-screen"]
 name = "Hinders sight for about 4 Combat Turns"
-source = { book = "sr5", page = 435 }
+source = { book = "book/sr5", page = 435 }
 
 ["feature/thermal-smoke-screen"]
 name = "Hinders thermographic vision for about 4 Combat Turns"
-source = { book = "sr5", page = 435 }
+source = { book = "book/sr5", page = 435 }
 
 ["feature/gas-cloud"]
 name = "Spreads a chemical for about 4 Combat Turns"
-source = { book = "sr5", page = 434 }
+source = { book = "book/sr5", page = 434 }
 
 ["feature/armor-piercing-vehicles"]
 name = "AP -10 against vehicles and barriers"
-source = { book = "sr5", page = 435 }
+source = { book = "book/sr5", page = 435 }
 
 ["feature/explosive-damage"]
 name = "DV Rating x square root of the kilograms, AP -2, -2 per meter"
-source = { book = "sr5", page = 436 }
+source = { book = "book/sr5", page = 436 }
 
 ["feature/less-scatter"]
 name = "Scatter -2 m per hit instead of -1 m with the wireless link"
-source = { book = "sr5", page = 431 }
+source = { book = "book/sr5", page = 431 }
 
 ["feature/around-corners"]
 name = "Shooting around corners at -2 dice instead of -3"
-source = { book = "sr5", page = 432 }
+source = { book = "book/sr5", page = 432 }
 
 ["feature/quieter"]
 name = "Perception tests to notice the shots at -4 dice"
-source = { book = "sr5", page = 432 }
+source = { book = "book/sr5", page = 432 }
 
 ["feature/much-quieter"]
 name = "Perception tests to notice the shots at -5 dice"
-source = { book = "sr5", page = 425 }
+source = { book = "book/sr5", page = 425 }
 
 ["feature/fast-reload"]
 name = "Reloads the whole cylinder with a Complex Action"
-source = { book = "sr5", page = 433 }
+source = { book = "book/sr5", page = 433 }
 
 ["feature/easier-quick-draw"]
 name = "Quick draw threshold -1"
-source = { book = "sr5", page = 432 }
+source = { book = "book/sr5", page = 432 }
 
 ["feature/arm-slide"]
 name = "Quick draw threshold 2, Concealability -1"
-source = { book = "sr5", page = 432 }
+source = { book = "book/sr5", page = 432 }
 
 ["feature/better-concealed"]
 name = "Concealability -1"
-source = { book = "sr5", page = 431 }
+source = { book = "book/sr5", page = 431 }
 
 ["feature/robotic-tripod"]
 name = "Fires a smartgun by itself: Pilot 3, Targeting 3"
-source = { book = "sr5", page = 433 }
+source = { book = "book/sr5", page = 433 }
 
 ["feature/steadies-movement"]
 name = "Offsets movement modifiers too, 6 points in all"
-source = { book = "sr5", page = 432 }
+source = { book = "book/sr5", page = 432 }
 
 ["feature/rounds-dose"]
 name = "Each holds a dose, sold separately"
-source = { book = "sr5", page = 433 }
+source = { book = "book/sr5", page = 433 }
 
 ["feature/misfires"]
 name = "Destroys the weapon on a critical glitch"
-source = { book = "sr5", page = 433 }
+source = { book = "book/sr5", page = 433 }
 
 ["feature/knocks-down"]
 name = "Physical limit -2 against knockdown"
-source = { book = "sr5", page = 433 }
+source = { book = "book/sr5", page = 433 }
 
 ["feature/double-recoil"]
 name = "Recoil beyond the compensation counts double"
-source = { book = "sr5", page = 430 }
+source = { book = "book/sr5", page = 430 }
 
 ["feature/tracer-aim"]
 name = "Accuracy +1 with more than one bullet, not with a smartgun; full-auto weapons only"
-source = { book = "sr5", page = 434 }
+source = { book = "book/sr5", page = 434 }
 
 ["feature/amphibious"]
 name = "Takes off from land and water"
-source = { book = "sr5", page = 464 }
+source = { book = "book/sr5", page = 464 }
 
 ["feature/climbs-walls"]
 name = "Climbs walls and ceilings"
-source = { book = "sr5", page = 465 }
+source = { book = "book/sr5", page = 465 }
 
 ["feature/crosses-water"]
 name = "Hovers over water too"
-source = { book = "sr5", page = 465 }
+source = { book = "book/sr5", page = 465 }
 
 ["feature/drone-rack"]
 name = "Rack for a seaworthy drone, medium or smaller"
-source = { book = "sr5", page = 464 }
+source = { book = "book/sr5", page = 464 }
 
 ["feature/flash-pak-and-grenade"]
 name = "Setting off the flash-pak or the grenade destroys it"
-source = { book = "sr5", page = 465 }
+source = { book = "book/sr5", page = 465 }
 
 ["feature/signature-reduction"]
 name = "Perception tests and radar to spot it at -3 dice"
-source = { book = "sr5", page = 466 }
+source = { book = "book/sr5", page = 466 }
 
 ["feature/manual-mounts"]
 name = "Weapon mounts operated by hand"
-source = { book = "sr5", page = 464 }
+source = { book = "book/sr5", page = 464 }
 
 ["feature/more-mounts"]
 name = "Body counts as 3 higher for weapon mounts"
-source = { book = "sr5", page = 466 }
+source = { book = "book/sr5", page = 466 }
 
 ["feature/open-to-the-water"]
 name = "Riders need scuba gear and feel the pressure of the depth"
-source = { book = "sr5", page = 464 }
+source = { book = "book/sr5", page = 464 }
 
 ["feature/pistol-mount"]
 name = "Its weapon mount takes a pistol-sized weapon at most"
-source = { book = "sr5", page = 466 }
+source = { book = "book/sr5", page = 466 }
 
 ["feature/sword-arms"]
 name = "Two fixed swords: DV (Body + 3)P, AP -2, Reach +1; Targeting (Swords) 3"
-source = { book = "sr5", page = 466 }
+source = { book = "book/sr5", page = 466 }
 
 ["wifi/quick-settings"]
 name = "Changing the settings is a Free Action; shows images, text or video"
-source = { book = "sr5", page = 437 }
+source = { book = "book/sr5", page = 437 }
 
 ["wifi/quick-activation"]
 name = "Activating it is a Free Action"
-source = { book = "sr5", page = 437 }
+source = { book = "book/sr5", page = 437 }
 
 ["wifi/quick-switch"]
 name = "Activating or deactivating it is a Free Action"
-source = { book = "sr5", page = 438 }
+source = { book = "book/sr5", page = 438 }
 
 ["wifi/recharging"]
 name = "Recharges by induction, one charge per hour"
-source = { book = "sr5", page = 438 }
+source = { book = "book/sr5", page = 438 }
 
 ["wifi/live-data"]
 name = "Its data can be monitored in real time"
-source = { book = "sr5", page = 440 }
+source = { book = "book/sr5", page = 440 }
 
 ["wifi/scanning"]
 name = "Its Rating can replace Electronic Warfare when using it"
-source = { book = "sr5", page = 440 }
+source = { book = "book/sr5", page = 440 }
 
 ["wifi/self-destruct"]
 name = "Self-destructs as a Free Action"
-source = { book = "sr5", page = 440 }
+source = { book = "book/sr5", page = 440 }
 
 ["wifi/selective-jamming"]
 name = "Can spare chosen devices and personas"
-source = { book = "sr5", page = 441 }
+source = { book = "book/sr5", page = 441 }
 
 ["wifi/worldwide"]
 name = "Worldwide range"
-source = { book = "sr5", page = 441 }
+source = { book = "book/sr5", page = 441 }
 
 ["wifi/triple-radius"]
 name = "Triple radius"
-source = { book = "sr5", page = 441 }
+source = { book = "book/sr5", page = 441 }
 
 ["wifi/higher-rating"]
 name = "Its Rating counts as 1 higher"
-source = { book = "sr5", page = 448 }
+source = { book = "book/sr5", page = 448 }
 
 ["wifi/remote-activation"]
 name = "Can be activated remotely"
-source = { book = "sr5", page = 448 }
+source = { book = "book/sr5", page = 448 }
 
 ["wifi/glove-release"]
 name = "The adhesive can be switched off to put the gloves on or take them off"
-source = { book = "sr5", page = 449 }
+source = { book = "book/sr5", page = 449 }
 
 ["wifi/medkit"]
 name = "Can treat by itself with Rating x 2 dice and its Rating as the limit"
-source = { book = "sr5", page = 450 }
+source = { book = "book/sr5", page = 450 }
 
 ["wifi/trauma-patch"]
 name = "Stabilizes at once, without a test"
-source = { book = "sr5", page = 451 }
+source = { book = "book/sr5", page = 451 }
 
 ["wifi/air-analysis"]
 name = "Analyzes the air around"
-source = { book = "sr5", page = 449 }
+source = { book = "book/sr5", page = 449 }
 
 ["wifi/surroundings-analysis"]
 name = "Analyzes the surroundings"
-source = { book = "sr5", page = 449 }
+source = { book = "book/sr5", page = 449 }
 
 ["wifi/biomonitor"]
 name = "The biomonitor shares its data and can call an ambulance"
-source = { book = "sr5", page = 450 }
+source = { book = "book/sr5", page = 450 }
 
 ["wifi/shared-view"]
 name = "What it sees can be shared with the team"
-source = { book = "sr5", page = 432 }
+source = { book = "book/sr5", page = 432 }
 
 ["wifi/around-corners"]
 name = "Shooting around corners at -1 die instead of -2"
-source = { book = "sr5", page = 432 }
+source = { book = "book/sr5", page = 432 }
 
 ["wifi/smartlink"]
 name = "+1 die on attacks with a smartgun"
-source = { book = "sr5", page = 433 }
+source = { book = "book/sr5", page = 433 }
 
 ["wifi/implanted-smartlink"]
 name = "+2 dice on attacks with a smartgun"
-source = { book = "sr5", page = 433 }
+source = { book = "book/sr5", page = 433 }
 
 ["wifi/noise-reduction"]
 name = "Noise reduction 1"
-source = { book = "sr5", page = 452 }
+source = { book = "book/sr5", page = 452 }
 
 ["wifi/skilljack"]
 name = "Runs skillsofts up to Rating x 3 in all instead of Rating x 2"
-source = { book = "sr5", page = 452 }
+source = { book = "book/sr5", page = 452 }
 
 ["wifi/skillwires"]
 name = "+1 limit on tests with the activesofts"
-source = { book = "sr5", page = 455 }
+source = { book = "book/sr5", page = 455 }
 
 ["wifi/quick-access"]
 name = "Putting something in or taking it out is a Simple Action"
-source = { book = "sr5", page = 455 }
+source = { book = "book/sr5", page = 455 }
 
 ["wifi/air-tank"]
 name = "Switching it on or off is a Free Action; its level and purity are known"
-source = { book = "sr5", page = 455 }
+source = { book = "book/sr5", page = 455 }
 
 ["wifi/quick-draw"]
 name = "Readying the weapon is a Free Action"
-source = { book = "sr5", page = 457 }
+source = { book = "book/sr5", page = 457 }
 
 ["wifi/local-maps"]
 name = "Shows local maps and your position, makes calls"
-source = { book = "sr5", page = 422 }
+source = { book = "book/sr5", page = 422 }
 
 ["wifi/safe-whip"]
 name = "Accuracy +2; no entangling on a glitch"
-source = { book = "sr5", page = 423 }
+source = { book = "book/sr5", page = 423 }
 
 ["wifi/throwing"]
 name = "With a smartlink +1 die per throw before at the same target this turn"
-source = { book = "sr5", page = 424 }
+source = { book = "book/sr5", page = 424 }
 
 ["wifi/firearm"]
 name = "Shows the ammo; with a DNI, ejecting a clip and changing the mode are Free Actions"
-source = { book = "sr5", page = 424 }
+source = { book = "book/sr5", page = 424 }
 
 ["wifi/target-health"]
 name = "A hit tells the target's health"
-source = { book = "sr5", page = 424 }
+source = { book = "book/sr5", page = 424 }
 
 ["wifi/color"]
 name = "Changes its color with a Simple Action"
-source = { book = "sr5", page = 425 }
+source = { book = "book/sr5", page = 425 }
 
 ["wifi/dart-report"]
 name = "The dart reports whether it injected"
-source = { book = "sr5", page = 430 }
+source = { book = "book/sr5", page = 430 }
 
 ["wifi/detonation"]
 name = "The wireless link detonates it even without a DNI"
-source = { book = "sr5", page = 434 }
+source = { book = "book/sr5", page = 434 }
 
 ["wifi/required"]
 name = "Works only with it, on the launcher and what it fires"
-source = { book = "sr5", page = 431 }
+source = { book = "book/sr5", page = 431 }
 
 ["wifi/quick-folding"]
 name = "Folding it is a Free Action"
-source = { book = "sr5", page = 431 }
+source = { book = "book/sr5", page = 431 }
 
 ["wifi/tripod"]
 name = "Folding and removing it are Free Actions"
-source = { book = "sr5", page = 433 }
+source = { book = "book/sr5", page = 433 }
 
 ["wifi/quick-release"]
 name = "Leaving the harness is a Free Action"
-source = { book = "sr5", page = 432 }
+source = { book = "book/sr5", page = 432 }
 
 ["wifi/laser"]
 name = "+1 die on attacks, not with a smartlink; switching it is a Free Action"
-source = { book = "sr5", page = 432 }
+source = { book = "book/sr5", page = 432 }
 
 ["wifi/smartgun"]
 name = "With a smartlink +1 die on attacks, +2 with an implanted one"
-source = { book = "sr5", page = 433 }
+source = { book = "book/sr5", page = 433 }
 
 ["wifi/concealment"]
 name = "Another -1 to Concealability"
-source = { book = "sr5", page = 431 }
+source = { book = "book/sr5", page = 431 }
 
 ["wifi/remote-fire"]
 name = "Fires by remote control"
-source = { book = "sr5", page = 433 }
+source = { book = "book/sr5", page = 433 }
 
 ["wifi/spares-friends"]
 name = "Halves its penalty for chosen characters"
-source = { book = "sr5", page = 434 }
+source = { book = "book/sr5", page = 434 }
 
 ["wifi/detonator"]
 name = "Setting the timer is a Simple Action, detonating a Free Action"
-source = { book = "sr5", page = 436 }
+source = { book = "book/sr5", page = 436 }

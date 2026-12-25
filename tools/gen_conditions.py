@@ -368,8 +368,8 @@ C.sort()
 
 rules = ("# Situations a conditional effect applies in (`when` on `dice`, `threshold`, `glitch`).\n"
          "# Such effects are listed next to a pool, never added to it.\n\n")
-write("data/conditions.toml", rules + "\n".join(f'[[condition]]\nid = {q(c[0])}\n' for c in C))
+write("data/conditions.toml", rules + "\n".join(f'[[condition]]\nid = {q("condition/" + c[0])}\n' for c in C))
 
-write("data/lang/en/conditions.toml", texts(C, 1, "sr5"))
-write("data/lang/de/conditions.toml", texts(C, 2, "sr5-de"))
+write("data/lang/en/conditions.toml", texts(C, 1, "sr5", kind="condition"))
+write("data/lang/de/conditions.toml", texts(C, 2, "sr5-de", kind="condition"))
 print(len(C), "conditions")

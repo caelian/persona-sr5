@@ -2,538 +2,538 @@
 # Such effects are listed next to a pool, never added to it.
 
 [[condition]]
-id = "abandoning-a-plan"
+id = "condition/abandoning-a-plan"
 
 [[condition]]
-id = "acting-without-a-plan"
+id = "condition/acting-without-a-plan"
 
 [[condition]]
-id = "against-the-holy-text"
+id = "condition/against-the-holy-text"
 
 [[condition]]
-id = "allergen-attack"
+id = "condition/allergen-attack"
 
 [[condition]]
-id = "allergen-exposure"
+id = "condition/allergen-exposure"
 
 [[condition]]
-id = "analysing-clues"
+id = "condition/analysing-clues"
 
 [[condition]]
-id = "anchored-ritual"
+id = "condition/anchored-ritual"
 
 [[condition]]
-id = "attacking-after-a-block"
+id = "condition/attacking-after-a-block"
 
 [[condition]]
-id = "attacking-after-a-parry"
+id = "condition/attacking-after-a-parry"
 
 [[condition]]
-id = "attacking-the-surprised"
+id = "condition/attacking-the-surprised"
 
 [[condition]]
-id = "balancing-climbing-jumping"
+id = "condition/balancing-climbing-jumping"
 
 [[condition]]
-id = "broken-promise"
+id = "condition/broken-promise"
 
 [[condition]]
-id = "casting-clairvoyance"
+id = "condition/casting-clairvoyance"
 
 [[condition]]
-id = "casting-combat-spells"
+id = "condition/casting-combat-spells"
 
 [[condition]]
-id = "casting-deaths-spells"
+id = "condition/casting-deaths-spells"
 
 [[condition]]
-id = "casting-detection-spells"
+id = "condition/casting-detection-spells"
 
 [[condition]]
-id = "casting-health-spells"
+id = "condition/casting-health-spells"
 
 [[condition]]
-id = "casting-light-or-fire-spells"
+id = "condition/casting-light-or-fire-spells"
 
 [[condition]]
-id = "casting-on-self"
+id = "condition/casting-on-self"
 
 [[condition]]
-id = "casting-the-focused-element"
+id = "condition/casting-the-focused-element"
 
 [[condition]]
-id = "chasing-on-home-ground"
+id = "condition/chasing-on-home-ground"
 
 [[condition]]
-id = "chosen-mentor-advantage"
+id = "condition/chosen-mentor-advantage"
 
 [[condition]]
-id = "climbing"
+id = "condition/climbing"
 
 [[condition]]
-id = "climbing-with-gear"
+id = "condition/climbing-with-gear"
 
 [[condition]]
-id = "cooped-up"
+id = "condition/cooped-up"
 
 [[condition]]
-id = "current-tide"
+id = "condition/current-tide"
 
 [[condition]]
-id = "deceiving-others"
+id = "condition/deceiving-others"
 
 [[condition]]
-id = "direct-confrontation"
+id = "condition/direct-confrontation"
 
 [[condition]]
-id = "dishonourable-act"
+id = "condition/dishonourable-act"
 
 [[condition]]
-id = "disturbed-life-cycle"
+id = "condition/disturbed-life-cycle"
 
 [[condition]]
-id = "divisible-reward"
+id = "condition/divisible-reward"
 
 [[condition]]
-id = "dodging"
+id = "condition/dodging"
 
 [[condition]]
-id = "drawn-into-combat"
+id = "condition/drawn-into-combat"
 
 [[condition]]
-id = "evading-on-home-ground"
+id = "condition/evading-on-home-ground"
 
 [[condition]]
-id = "face-not-hidden"
+id = "condition/face-not-hidden"
 
 [[condition]]
-id = "face-sculpted"
+id = "condition/face-sculpted"
 
 [[condition]]
-id = "facing-indecision"
+id = "condition/facing-indecision"
 
 [[condition]]
-id = "fighting-considerately"
+id = "condition/fighting-considerately"
 
 [[condition]]
-id = "fighting-in-poor-visibility"
+id = "condition/fighting-in-poor-visibility"
 
 [[condition]]
-id = "finding-a-hideout"
+id = "condition/finding-a-hideout"
 
 [[condition]]
-id = "first-meeting"
+id = "condition/first-meeting"
 
 [[condition]]
-id = "foci-without-tarot"
+id = "condition/foci-without-tarot"
 
 [[condition]]
-id = "following-a-leader"
+id = "condition/following-a-leader"
 
 [[condition]]
-id = "fooling-biometric-scanners"
+id = "condition/fooling-biometric-scanners"
 
 [[condition]]
-id = "forgoing-a-prank"
+id = "condition/forgoing-a-prank"
 
 [[condition]]
-id = "gang-knowledge"
+id = "condition/gang-knowledge"
 
 [[condition]]
-id = "giving-away"
+id = "condition/giving-away"
 
 [[condition]]
-id = "gripped-by-arcology-fever"
+id = "condition/gripped-by-arcology-fever"
 
 [[condition]]
-id = "handling-animals-not-prey"
+id = "condition/handling-animals-not-prey"
 
 [[condition]]
-id = "handling-mentors-animal"
+id = "condition/handling-mentors-animal"
 
 [[condition]]
-id = "harvesting-reagents"
+id = "condition/harvesting-reagents"
 
 [[condition]]
-id = "haunting-question"
+id = "condition/haunting-question"
 
 [[condition]]
-id = "healing"
+id = "condition/healing"
 
 [[condition]]
-id = "helping-the-dying"
+id = "condition/helping-the-dying"
 
 [[condition]]
-id = "ignoring-an-insult"
+id = "condition/ignoring-an-insult"
 
 [[condition]]
-id = "ignoring-hinted-secrets"
+id = "condition/ignoring-hinted-secrets"
 
 [[condition]]
-id = "imitating-voices"
+id = "condition/imitating-voices"
 
 [[condition]]
-id = "in-combat"
+id = "condition/in-combat"
 
 [[condition]]
-id = "in-home-ground-host"
+id = "condition/in-home-ground-host"
 
 [[condition]]
-id = "in-scent-range"
+id = "condition/in-scent-range"
 
 [[condition]]
-id = "in-the-bat-cave"
+id = "condition/in-the-bat-cave"
 
 [[condition]]
-id = "in-the-cramped-home"
+id = "condition/in-the-cramped-home"
 
 [[condition]]
-id = "in-the-cramped-workplace"
+id = "condition/in-the-cramped-workplace"
 
 [[condition]]
-id = "in-the-crowded-home"
+id = "condition/in-the-crowded-home"
 
 [[condition]]
-id = "in-the-equipped-workplace"
+id = "condition/in-the-equipped-workplace"
 
 [[condition]]
-id = "in-the-hazardous-workplace"
+id = "condition/in-the-hazardous-workplace"
 
 [[condition]]
-id = "in-the-open"
+id = "condition/in-the-open"
 
 [[condition]]
-id = "in-the-special-work-area"
+id = "condition/in-the-special-work-area"
 
 [[condition]]
-id = "in-the-zen-den"
+id = "condition/in-the-zen-den"
 
 [[condition]]
-id = "in-tight-spaces"
+id = "condition/in-tight-spaces"
 
 [[condition]]
-id = "in-withdrawal"
+id = "condition/in-withdrawal"
 
 [[condition]]
-id = "influencing-a-crowd"
+id = "condition/influencing-a-crowd"
 
 [[condition]]
-id = "initiating-opposed-social-test"
+id = "condition/initiating-opposed-social-test"
 
 [[condition]]
-id = "insight-into-feelings"
+id = "condition/insight-into-feelings"
 
 [[condition]]
-id = "jumped-in"
+id = "condition/jumped-in"
 
 [[condition]]
-id = "jumping"
+id = "condition/jumping"
 
 [[condition]]
-id = "jumping-or-sprinting"
+id = "condition/jumping-or-sprinting"
 
 [[condition]]
-id = "jumping-sprinting-or-lifting"
+id = "condition/jumping-sprinting-or-lifting"
 
 [[condition]]
-id = "juryrigging"
+id = "condition/juryrigging"
 
 [[condition]]
-id = "keeping-balance"
+id = "condition/keeping-balance"
 
 [[condition]]
-id = "killed-the-undeserving"
+id = "condition/killed-the-undeserving"
 
 [[condition]]
-id = "knowing-death"
+id = "condition/knowing-death"
 
 [[condition]]
-id = "knowing-the-holy-text"
+id = "condition/knowing-the-holy-text"
 
 [[condition]]
-id = "leaving-a-pleasure"
+id = "condition/leaving-a-pleasure"
 
 [[condition]]
-id = "leaving-comrades"
+id = "condition/leaving-comrades"
 
 [[condition]]
-id = "leaving-home-for-good"
+id = "condition/leaving-home-for-good"
 
 [[condition]]
-id = "living-focus-sustaining"
+id = "condition/living-focus-sustaining"
 
 [[condition]]
-id = "locating-a-sound"
+id = "condition/locating-a-sound"
 
 [[condition]]
-id = "losing-a-battle"
+id = "condition/losing-a-battle"
 
 [[condition]]
-id = "lost-in-the-signals"
+id = "condition/lost-in-the-signals"
 
 [[condition]]
-id = "magic-while-watched"
+id = "condition/magic-while-watched"
 
 [[condition]]
-id = "mentor-or-local-spell"
+id = "condition/mentor-or-local-spell"
 
 [[condition]]
-id = "missed-the-reaction"
+id = "condition/missed-the-reaction"
 
 [[condition]]
-id = "noticing-by-hearing"
+id = "condition/noticing-by-hearing"
 
 [[condition]]
-id = "noticing-by-sight"
+id = "condition/noticing-by-sight"
 
 [[condition]]
-id = "noticing-by-smell"
+id = "condition/noticing-by-smell"
 
 [[condition]]
-id = "noticing-by-taste"
+id = "condition/noticing-by-taste"
 
 [[condition]]
-id = "noticing-by-touch"
+id = "condition/noticing-by-touch"
 
 [[condition]]
-id = "obeying-against-own-wishes"
+id = "condition/obeying-against-own-wishes"
 
 [[condition]]
-id = "opposed-social-test"
+id = "condition/opposed-social-test"
 
 [[condition]]
-id = "outside-in-daylight"
+id = "condition/outside-in-daylight"
 
 [[condition]]
-id = "outside-urban-areas"
+id = "condition/outside-urban-areas"
 
 [[condition]]
-id = "parrying-slow-projectiles"
+id = "condition/parrying-slow-projectiles"
 
 [[condition]]
-id = "physical-combat-spells"
+id = "condition/physical-combat-spells"
 
 [[condition]]
-id = "physical-damage-in-combat"
+id = "condition/physical-damage-in-combat"
 
 [[condition]]
-id = "picking-mechanical-locks"
+id = "condition/picking-mechanical-locks"
 
 [[condition]]
-id = "plan-against-own-will"
+id = "condition/plan-against-own-will"
 
 [[condition]]
-id = "plan-gone-wrong"
+id = "condition/plan-gone-wrong"
 
 [[condition]]
-id = "playing-by-finger"
+id = "condition/playing-by-finger"
 
 [[condition]]
-id = "polluting-or-bullying"
+id = "condition/polluting-or-bullying"
 
 [[condition]]
-id = "quick-drawing"
+id = "condition/quick-drawing"
 
 [[condition]]
-id = "recognising-patterns"
+id = "condition/recognising-patterns"
 
 [[condition]]
-id = "recovering"
+id = "condition/recovering"
 
 [[condition]]
-id = "refusing-help"
+id = "condition/refusing-help"
 
 [[condition]]
-id = "resisting-a-vice"
+id = "condition/resisting-a-vice"
 
 [[condition]]
-id = "resisting-cold"
+id = "condition/resisting-cold"
 
 [[condition]]
-id = "resisting-contact-and-inhalation-toxins"
+id = "condition/resisting-contact-and-inhalation-toxins"
 
 [[condition]]
-id = "resisting-detection-spells"
+id = "condition/resisting-detection-spells"
 
 [[condition]]
-id = "resisting-displacement"
+id = "condition/resisting-displacement"
 
 [[condition]]
-id = "resisting-electricity"
+id = "condition/resisting-electricity"
 
 [[condition]]
-id = "resisting-emotion-reading"
+id = "condition/resisting-emotion-reading"
 
 [[condition]]
-id = "resisting-extreme-temperatures"
+id = "condition/resisting-extreme-temperatures"
 
 [[condition]]
-id = "resisting-fear"
+id = "condition/resisting-fear"
 
 [[condition]]
-id = "resisting-fire"
+id = "condition/resisting-fire"
 
 [[condition]]
-id = "resisting-illusions"
+id = "condition/resisting-illusions"
 
 [[condition]]
-id = "resisting-impulsive-acts"
+id = "condition/resisting-impulsive-acts"
 
 [[condition]]
-id = "resisting-ingested-toxins"
+id = "condition/resisting-ingested-toxins"
 
 [[condition]]
-id = "resisting-inhalation-toxins"
+id = "condition/resisting-inhalation-toxins"
 
 [[condition]]
-id = "resisting-mind-control"
+id = "condition/resisting-mind-control"
 
 [[condition]]
-id = "resisting-pain"
+id = "condition/resisting-pain"
 
 [[condition]]
-id = "resisting-pathogens"
+id = "condition/resisting-pathogens"
 
 [[condition]]
-id = "resisting-physical-damage"
+id = "condition/resisting-physical-damage"
 
 [[condition]]
-id = "resisting-running-fatigue"
+id = "condition/resisting-running-fatigue"
 
 [[condition]]
-id = "resisting-sonic-attacks"
+id = "condition/resisting-sonic-attacks"
 
 [[condition]]
-id = "resisting-spells"
+id = "condition/resisting-spells"
 
 [[condition]]
-id = "resisting-spells-and-preparations"
+id = "condition/resisting-spells-and-preparations"
 
 [[condition]]
-id = "resisting-spells-of-the-focus"
+id = "condition/resisting-spells-of-the-focus"
 
 [[condition]]
-id = "resisting-subdual"
+id = "condition/resisting-subdual"
 
 [[condition]]
-id = "resisting-the-flight-reflex"
+id = "condition/resisting-the-flight-reflex"
 
 [[condition]]
-id = "retreating-from-a-fight"
+id = "condition/retreating-from-a-fight"
 
 [[condition]]
-id = "rituals-without-a-spell"
+id = "condition/rituals-without-a-spell"
 
 [[condition]]
-id = "rooted"
+id = "condition/rooted"
 
 [[condition]]
-id = "run-without-hooding"
+id = "condition/run-without-hooding"
 
 [[condition]]
-id = "same-hangout-again"
+id = "condition/same-hangout-again"
 
 [[condition]]
-id = "same-mentor-spirit"
+id = "condition/same-mentor-spirit"
 
 [[condition]]
-id = "sealing-contractual-rituals"
+id = "condition/sealing-contractual-rituals"
 
 [[condition]]
-id = "seeing-someone-in-need"
+id = "condition/seeing-someone-in-need"
 
 [[condition]]
-id = "seeing-the-klabautermann"
+id = "condition/seeing-the-klabautermann"
 
 [[condition]]
-id = "shooting-a-bow"
+id = "condition/shooting-a-bow"
 
 [[condition]]
-id = "skating"
+id = "condition/skating"
 
 [[condition]]
-id = "sneaking-past-heat-detection"
+id = "condition/sneaking-past-heat-detection"
 
 [[condition]]
-id = "sparing-a-beaten-opponent"
+id = "condition/sparing-a-beaten-opponent"
 
 [[condition]]
-id = "sparing-the-weak"
+id = "condition/sparing-the-weak"
 
 [[condition]]
-id = "standing-in-combat"
+id = "condition/standing-in-combat"
 
 [[condition]]
-id = "start-of-combat"
+id = "condition/start-of-combat"
 
 [[condition]]
-id = "start-of-combat-peaceful"
+id = "condition/start-of-combat-peaceful"
 
 [[condition]]
-id = "strong-disagreement"
+id = "condition/strong-disagreement"
 
 [[condition]]
-id = "summoning-with-extra-reagents"
+id = "condition/summoning-with-extra-reagents"
 
 [[condition]]
-id = "team-changes-the-plan"
+id = "condition/team-changes-the-plan"
 
 [[condition]]
-id = "teaming-with-a-traitor"
+id = "condition/teaming-with-a-traitor"
 
 [[condition]]
-id = "temptation-to-steal"
+id = "condition/temptation-to-steal"
 
 [[condition]]
-id = "throwing-non-explosives"
+id = "condition/throwing-non-explosives"
 
 [[condition]]
-id = "too-quiet-in-public"
+id = "condition/too-quiet-in-public"
 
 [[condition]]
-id = "touching-the-artifact"
+id = "condition/touching-the-artifact"
 
 [[condition]]
-id = "transformation-manipulation"
+id = "condition/transformation-manipulation"
 
 [[condition]]
-id = "treated-with-disrespect"
+id = "condition/treated-with-disrespect"
 
 [[condition]]
-id = "unsteady-hands-episode"
+id = "condition/unsteady-hands-episode"
 
 [[condition]]
-id = "using-a-medkit"
+id = "condition/using-a-medkit"
 
 [[condition]]
-id = "using-ar-vr-simsense"
+id = "condition/using-ar-vr-simsense"
 
 [[condition]]
-id = "using-knowledge-or-language"
+id = "condition/using-knowledge-or-language"
 
 [[condition]]
-id = "using-lethal-force"
+id = "condition/using-lethal-force"
 
 [[condition]]
-id = "using-small-tools"
+id = "condition/using-small-tools"
 
 [[condition]]
-id = "vegetation-destroyed"
+id = "condition/vegetation-destroyed"
 
 [[condition]]
-id = "violating-life-giving-nature"
+id = "condition/violating-life-giving-nature"
 
 [[condition]]
-id = "ward-badly-injured"
+id = "condition/ward-badly-injured"
 
 [[condition]]
-id = "wearing-an-antidote-patch"
+id = "condition/wearing-an-antidote-patch"
 
 [[condition]]
-id = "weeks-in-one-place"
+id = "condition/weeks-in-one-place"
 
 [[condition]]
-id = "with-the-weapon-focus"
+id = "condition/with-the-weapon-focus"
 
 [[condition]]
-id = "without-a-new-home"
+id = "condition/without-a-new-home"

@@ -2,23 +2,23 @@
 # "Magic" names the whole column here and in the code, technomancer included.
 
 [[magic-type]]
-id = "magician"
+id = "magic-type/magician"
 attribute = "magic"
 
 [[magic-type]]
-id = "mystic-adept"
+id = "magic-type/mystic-adept"
 attribute = "magic"
 
 [[magic-type]]
-id = "adept"
+id = "magic-type/adept"
 attribute = "magic"
 
 [[magic-type]]
-id = "aspected-magician"
+id = "magic-type/aspected-magician"
 attribute = "magic"
 # The one skill group it uses, chosen for good (SR5 p.68, GRW p.69).
-aspects = ["sorcery", "conjuring", "enchanting"]
+aspects = ["skill-group/sorcery", "skill-group/conjuring", "skill-group/enchanting"]
 
 [[magic-type]]
-id = "technomancer"
+id = "magic-type/technomancer"
 attribute = "resonance"

@@ -44,16 +44,20 @@ fn adept_power_elements() {
 #[test]
 fn added_element() {
     let mut files = data();
-    append(&mut files, "elements.toml", "[[element]]\nid = \"sound\"\n");
+    append(
+        &mut files,
+        "elements.toml",
+        "[[element]]\nid = \"element/sound\"\n",
+    );
     append(
         &mut files,
         "lang/en/elements.toml",
-        "[sound]\nname = \"Sound\"\nsource = { book = \"sr5\" }\n",
+        "[\"element/sound\"]\nname = \"Sound\"\nsource = { book = \"book/sr5\" }\n",
     );
     let rules = Rules::from_files(files).unwrap();
-    let element = find(&rules.elements, "sound");
-    assert!(find(&rules.adept_powers, "elemental-strike").allows_element(element));
-    assert!(!find(&rules.adept_powers, "toxic-strike").allows_element(element));
+    let element = find(&rules.elements, "element/sound");
+    assert!(find(&rules.adept_powers, "adept-power/elemental-strike").allows_element(element));
+    assert!(!find(&rules.adept_powers, "adept-power/toxic-strike").allows_element(element));
 }
 
 #[test]
@@ -91,18 +95,18 @@ fn matrix_action_with_unknown_skill() {
     append(
         &mut files,
         "matrix-actions.toml",
-        "[[matrix-action]]\nid = \"nah\"\n\
+        "[[matrix-action]]\nid = \"matrix-action/nah\"\n\
          test = { skill = \"nope\", attribute = \"logic\", limit = \"attack\" }\n",
     );
     append(
         &mut files,
         "lang/en/matrix-actions.toml",
-        "[nah]\nname = \"Nah\"\nsource = { book = \"sr5\" }\n",
+        "[\"matrix-action/nah\"]\nname = \"Nah\"\nsource = { book = \"book/sr5\" }\n",
     );
     assert_error(
         files,
         "matrix-actions.toml",
-        Some("nah"),
+        Some("matrix-action/nah"),
         "`nope` not found in skills",
     );
 }
@@ -110,12 +114,12 @@ fn matrix_action_with_unknown_skill() {
 #[test]
 fn unknown_skill_group() {
     let mut files = data();
-    let text = files["skills.toml"].replace("\"engineering\"", "\"nope\"");
+    let text = files["skills.toml"].replace("\"skill-group/engineering\"", "\"nope\"");
     files.insert("skills.toml".into(), text);
     assert_error(
         files,
         "skills.toml",
-        Some("aeronautics-mechanic"),
+        Some("skill/aeronautics-mechanic"),
         "`nope` not found in skill-groups",
     );
 }
@@ -124,21 +128,21 @@ fn unknown_skill_group() {
 fn skill_requires_unknown_ids() {
     for (from, to, id, category) in [
         (
-            "type = \"technomancer\"",
+            "type = \"magic-type/technomancer\"",
             "type = \"nope\"",
-            "compiling",
+            "skill/compiling",
             "magic-types",
         ),
         (
-            "aspect = \"sorcery\"",
+            "aspect = \"skill-group/sorcery\"",
             "aspect = \"nope\"",
-            "counterspelling",
+            "skill/counterspelling",
             "skill-groups",
         ),
         (
-            "adept-power = \"astral-perception\"",
+            "adept-power = \"adept-power/astral-perception\"",
             "adept-power = \"nope\"",
-            "assensing",
+            "skill/assensing",
             "adept-powers",
         ),
     ] {
@@ -162,7 +166,7 @@ fn karma_and_ratings() {
     assert_error(
         files,
         "qualities.toml",
-        Some("x"),
+        Some("quality/x"),
         "sets more than one of `karma`, `ratings`, `karma-parts`",
     );
 }
@@ -179,7 +183,7 @@ fn ratings_and_karma_parts() {
     assert_error(
         files,
         "qualities.toml",
-        Some("x"),
+        Some("quality/x"),
         "sets more than one of `karma`, `ratings`, `karma-parts`",
     );
 }
@@ -192,7 +196,7 @@ fn empty_karma_part() {
     assert_error(
         files,
         "qualities.toml",
-        Some("x"),
+        Some("quality/x"),
         "karma part `size` has no options",
     );
 }
@@ -209,7 +213,7 @@ fn duplicate_karma_part_option() {
     assert_error(
         files,
         "qualities.toml",
-        Some("x"),
+        Some("quality/x"),
         "karma part `size` lists `small` twice",
     );
 }
@@ -218,14 +222,14 @@ fn duplicate_karma_part_option() {
 fn unknown_specialization() {
     let mut files = data();
     let text = files["lang/de/skills.toml"].replace(
-        "[aeronautics-mechanic.specializations]\n",
-        "[aeronautics-mechanic.specializations]\nnope = \"X\"\n",
+        "[\"skill/aeronautics-mechanic\".specializations]\n",
+        "[\"skill/aeronautics-mechanic\".specializations]\nnope = \"X\"\n",
     );
     files.insert("lang/de/skills.toml".into(), text);
     assert_error(
         files,
         "lang/de/skills.toml",
-        Some("aeronautics-mechanic"),
+        Some("skill/aeronautics-mechanic"),
         "unknown specialization `nope`",
     );
 }
@@ -260,7 +264,7 @@ fn gear_problems() {
         let mut files = data();
         let item = format!("\n[[gear]]\nid = \"tool/x\"\ncategory = \"tools\"\n{fields}\n");
         append(&mut files, "gear.toml", &item);
-        let text = "\n[\"tool/x\"]\nname = \"X\"\nsource = { book = \"sr5\" }\n";
+        let text = "\n[\"tool/x\"]\nname = \"X\"\nsource = { book = \"book/sr5\" }\n";
         append(&mut files, "lang/en/gear.toml", text);
         assert_error(files, "gear.toml", Some("tool/x"), message);
     };
@@ -279,13 +283,13 @@ fn gear_problems() {
             pilot = 1, sensor = 1";
         format!("cost = 1\nvehicle = {{ {values}, {fields} }}")
     };
-    let mounts = "skill = \"pilot-walker\", body = 5, mounts = [\"heavy\"]";
+    let mounts = "skill = \"skill/pilot-walker\", body = 5, mounts = [\"heavy\"]";
     error(&vehicle(mounts), "than its Body allows");
-    let special = "skill = \"pilot-walker\", body = 5, specializations = [\"nope\"]";
+    let special = "skill = \"skill/pilot-walker\", body = 5, specializations = [\"nope\"]";
     error(&vehicle(special), "no specialization `nope`");
     error("cost = 1\nclasses = [\"tasers\"]", "go with a `load`");
     error("cost = 1\nweapons = [{ skill = \"nope\" }]", "nope");
-    let fires = "weapons = [{ skill = \"pistols\", fires = { items = [\"no-ammo\"] } }]";
+    let fires = "weapons = [{ skill = \"skill/pistols\", fires = { items = [\"no-ammo\"] } }]";
     error(&format!("cost = 1\n{fires}"), "no-ammo");
     error("cost = 1\npack = 0", "`pack` is at least 1");
     error("cost = 1\nadds-avail = true", "goes with `fits`");
@@ -318,7 +322,7 @@ fn gear_problems() {
         "`cyber/wired-reflexes` does not list it",
     );
     error(
-        "cost = 1\neffects = [{ dice = { pool = { skill = \"chosen\" }, by = 1, when = \"healing\" } }]",
+        "cost = 1\neffects = [{ dice = { pool = { skill = \"chosen\" }, by = 1, when = \"condition/healing\" } }]",
         "needs a skill choice",
     );
 }
@@ -335,7 +339,7 @@ fn knowledge_names_are_unique() {
         }
     }
     let named = |name: &str| rules.knowledge_named(name).map(|k| (&*k.id, k.kind));
-    let theory = Some(("magical-theory", KnowledgeKind::Academic));
+    let theory = Some(("knowledge-skill/magical-theory", KnowledgeKind::Academic));
     assert_eq!(named("Magical Theory"), theory);
     assert_eq!(named(" magietheorie "), theory);
     assert_eq!(named("Tribal Dances"), None);

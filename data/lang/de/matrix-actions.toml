@@ -1,119 +1,119 @@
-[brute-force]
+["matrix-action/brute-force"]
 name = "Brute Force"
-source = { book = "sr5-de", page = 234 }
+source = { book = "book/sr5-de", page = 234 }
 
-[change-icon]
+["matrix-action/change-icon"]
 name = "Icon verändern"
-source = { book = "sr5-de", page = 237 }
+source = { book = "book/sr5-de", page = 237 }
 
-[check-overwatch-score]
+["matrix-action/check-overwatch-score"]
 name = "Overwatch-Wert bestimmen"
-source = { book = "sr5-de", page = 239 }
+source = { book = "book/sr5-de", page = 239 }
 
-[control-device]
+["matrix-action/control-device"]
 name = "Gerät steuern"
-source = { book = "sr5-de", page = 237 }
+source = { book = "book/sr5-de", page = 237 }
 
-[crack-file]
+["matrix-action/crack-file"]
 name = "Datei cracken"
-source = { book = "sr5-de", page = 235 }
+source = { book = "book/sr5-de", page = 235 }
 
-[crash-program]
+["matrix-action/crash-program"]
 name = "Programm abstürzen lassen"
-source = { book = "sr5-de", page = 239 }
+source = { book = "book/sr5-de", page = 239 }
 
-[data-spike]
+["matrix-action/data-spike"]
 name = "Datenspike"
-source = { book = "sr5-de", page = 236 }
+source = { book = "book/sr5-de", page = 236 }
 
-[disarm-data-bomb]
+["matrix-action/disarm-data-bomb"]
 name = "Datenbombe entschärfen"
-source = { book = "sr5-de", page = 235 }
+source = { book = "book/sr5-de", page = 235 }
 
-[edit-file]
+["matrix-action/edit-file"]
 name = "Datei editieren"
-source = { book = "sr5-de", page = 235 }
+source = { book = "book/sr5-de", page = 235 }
 
-[enter-exit-host]
+["matrix-action/enter-exit-host"]
 name = "Host betreten/verlassen"
-source = { book = "sr5-de", page = 237 }
+source = { book = "book/sr5-de", page = 237 }
 
-[erase-mark]
+["matrix-action/erase-mark"]
 name = "Marke löschen"
-source = { book = "sr5-de", page = 238 }
+source = { book = "book/sr5-de", page = 238 }
 
-[erase-matrix-signature]
+["matrix-action/erase-matrix-signature"]
 name = "Matrixsignatur löschen"
-source = { book = "sr5-de", page = 238 }
+source = { book = "book/sr5-de", page = 238 }
 
-[format-device]
+["matrix-action/format-device"]
 name = "Gerät formatieren"
-source = { book = "sr5-de", page = 236 }
+source = { book = "book/sr5-de", page = 236 }
 
-[full-matrix-defense]
+["matrix-action/full-matrix-defense"]
 name = "Volle Matrixabwehr"
-source = { book = "sr5-de", page = 241 }
+source = { book = "book/sr5-de", page = 241 }
 
-[grid-hop]
+["matrix-action/grid-hop"]
 name = "Gitterwechsel"
-source = { book = "sr5-de", page = 237 }
+source = { book = "book/sr5-de", page = 237 }
 
-[hack-on-the-fly]
+["matrix-action/hack-on-the-fly"]
 name = "Eiliges Hacken"
-source = { book = "sr5-de", page = 236 }
+source = { book = "book/sr5-de", page = 236 }
 
-[hide]
+["matrix-action/hide"]
 name = "Verstecken"
-source = { book = "sr5-de", page = 241 }
+source = { book = "book/sr5-de", page = 241 }
 
-[invite-mark]
+["matrix-action/invite-mark"]
 name = "Marke einladen"
-source = { book = "sr5-de", page = 238 }
+source = { book = "book/sr5-de", page = 238 }
 
-[jack-out]
+["matrix-action/jack-out"]
 name = "Ausstöpseln"
-source = { book = "sr5-de", page = 234 }
+source = { book = "book/sr5-de", page = 234 }
 
-[jam-signals]
+["matrix-action/jam-signals"]
 name = "Signal stören"
-source = { book = "sr5-de", page = 239 }
+source = { book = "book/sr5-de", page = 239 }
 
-[jump-into-rigged-device]
+["matrix-action/jump-into-rigged-device"]
 name = "In ein Gerät springen"
-source = { book = "sr5-de", page = 238 }
+source = { book = "book/sr5-de", page = 238 }
 
-[matrix-perception]
+["matrix-action/matrix-perception"]
 name = "Matrixwahrnehmung"
-source = { book = "sr5-de", page = 239 }
+source = { book = "book/sr5-de", page = 239 }
 
-[matrix-search]
+["matrix-action/matrix-search"]
 name = "Matrixsuche"
-source = { book = "sr5-de", page = 238 }
+source = { book = "book/sr5-de", page = 238 }
 
-[reboot-device]
+["matrix-action/reboot-device"]
 name = "Gerät neu starten"
-source = { book = "sr5-de", page = 236 }
+source = { book = "book/sr5-de", page = 236 }
 
-[send-message]
+["matrix-action/send-message"]
 name = "Nachricht übermitteln"
-source = { book = "sr5-de", page = 239 }
+source = { book = "book/sr5-de", page = 239 }
 
-[set-data-bomb]
+["matrix-action/set-data-bomb"]
 name = "Datenbombe legen"
-source = { book = "sr5-de", page = 236 }
+source = { book = "book/sr5-de", page = 236 }
 
-[snoop]
+["matrix-action/snoop"]
 name = "Übertragung abfangen"
-source = { book = "sr5-de", page = 241 }
+source = { book = "book/sr5-de", page = 241 }
 
-[spoof-command]
+["matrix-action/spoof-command"]
 name = "Befehl vortäuschen"
-source = { book = "sr5-de", page = 234 }
+source = { book = "book/sr5-de", page = 234 }
 
-[switch-interface-mode]
+["matrix-action/switch-interface-mode"]
 name = "Interfacemodus wechseln"
-source = { book = "sr5-de", page = 237 }
+source = { book = "book/sr5-de", page = 237 }
 
-[trace-icon]
+["matrix-action/trace-icon"]
 name = "Icon aufspüren"
-source = { book = "sr5-de", page = 237 }
+source = { book = "book/sr5-de", page = 237 }

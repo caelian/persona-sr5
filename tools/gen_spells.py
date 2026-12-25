@@ -467,9 +467,9 @@ spells = ["# Spells (Core p.283-294, GRW p.281-294; Street Grimoire p.102-119, S
           "# A spell with a `version` is learned once per version (Core p.287-288 / GRW p.281,\n"
           "# p.293; SG per spell): `attribute` = one per Physical or Mental attribute, `detail` =\n"
           "# one per named target (life form, object, element, ...)."]
-REQUIRES = {"alter-ballistics": '{ quality = "alchemical-armorer" }'}
+REQUIRES = {"alter-ballistics": '{ quality = "quality/alchemical-armorer" }'}
 for x in S:
-    lines = ["[[spell]]", f"id = {q(x[0])}", f"category = {q(x[3])}"]
+    lines = ["[[spell]]", f"id = {q('spell/' + x[0])}", f"category = {q(x[3])}"]
     if x[10]:
         lines.append(f"version = {q(x[10])}")
     if x[0] in REQUIRES:
@@ -481,9 +481,9 @@ rituals = ["# Rituals (Core p.297-298, GRW p.296-297; Street Grimoire p.122-137,
            "# A ritual with a `version` is learned once per version: `spirit` = one per spirit type,\n"
            "# whose id the pick's `detail` holds."]
 # Adept keyword (SG-DE p.142): only adepts and mystic adepts learn it (ruling, user 2026-12-22).
-ADEPTS = '{ any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }'
+ADEPTS = '{ any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }'
 for x in R:
-    lines = ["[[ritual]]", f"id = {q(x[0])}"]
+    lines = ["[[ritual]]", f"id = {q('ritual/' + x[0])}"]
     if x[0] == "calling-spirit-type":
         lines.append('version = "spirit"')
     if "adept" in x[3]:
@@ -492,8 +492,8 @@ for x in R:
 
 write("data/spells.toml", "\n\n".join(spells) + "\n")
 write("data/rituals.toml", "\n\n".join(rituals) + "\n")
-write("data/lang/en/spells.toml", texts(S, 1, "sr5"))
-write("data/lang/de/spells.toml", texts(S, 2, "sr5-de"))
-write("data/lang/en/rituals.toml", texts(R, 1, "sr5"))
-write("data/lang/de/rituals.toml", texts(R, 2, "sr5-de"))
+write("data/lang/en/spells.toml", texts(S, 1, "sr5", kind="spell"))
+write("data/lang/de/spells.toml", texts(S, 2, "sr5-de", kind="spell"))
+write("data/lang/en/rituals.toml", texts(R, 1, "sr5", kind="ritual"))
+write("data/lang/de/rituals.toml", texts(R, 2, "sr5-de", kind="ritual"))
 print(len(S), "spells,", len(R), "rituals")

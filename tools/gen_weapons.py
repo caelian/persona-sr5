@@ -127,7 +127,7 @@ def attack(skill, accuracy=None, dv=None, ap=0, reach=0, modes=None, rc=(0, 0), 
     fields = []
     if usage:
         fields.append(f"usage = {q('feature/' + usage)}")
-    fields.append(f"skill = {q(skill)}")
+    fields.append(f"skill = {q('skill/' + skill)}")
     if special:
         fields.append(listing("specializations", special))
     if accuracy:

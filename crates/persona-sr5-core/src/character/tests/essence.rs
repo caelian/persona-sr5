@@ -79,29 +79,37 @@ fn grades_change_price_and_availability_of_the_parts_too() {
 fn essence_loss_comes_off_before_karma() {
     let rules = rules();
     // The three examples of the ruling.
-    let mage = "type = \"magician\"\ntradition = \"hermetic\"";
+    let mage = "type = \"magic-type/magician\"\ntradition = \"tradition/hermetic\"";
     let text = magical(PRIORITY, mage, "magic = 6\n").replacen("magic = \"E\"", "magic = \"B\"", 1);
     let bare = &text[..text.find("[[gear]]").unwrap()];
     let priority = Character::from_toml(&format!("{bare}{EYES}")).unwrap();
     assert_eq!(priority.magic_start(&rules), Some((Attribute::Magic, 4)));
     assert_eq!(magic(&priority, &rules), (5, 5, 45));
-    assert_eq!(magic(&brick("magician", 6, EYES), &rules), (5, 5, 75));
+    assert_eq!(
+        magic(&brick("magic-type/magician", 6, EYES), &rules),
+        (5, 5, 75)
+    );
     let much = format!("{EYES}{RIG}");
-    assert_eq!(magic(&brick("magician", 4, &much), &rules), (3, 3, 30));
+    assert_eq!(
+        magic(&brick("magic-type/magician", 4, &much), &rules),
+        (3, 3, 30)
+    );
 
     // Removing the implants gives everything back.
-    let mut c = brick("magician", 4, &much);
+    let mut c = brick("magic-type/magician", 4, &much);
     c.gear.clear();
     assert_eq!(magic(&c, &rules), (4, 6, 45));
     c.set_natural(&rules, Attribute::Magic, 2);
     assert_eq!(c.attributes[&Attribute::Magic], 2);
 
     // An adept's Power Points go with it, other attributes stay.
-    let adept = brick("adept", 4, EYES);
+    let adept = brick("magic-type/adept", 4, EYES);
     assert_eq!(adept.power_points(&rules).1, 3.0);
     let body = Attribute::Body;
     assert_eq!(adept.natural(&rules, body), adept.attributes[&body]);
-    let above = brick("magician", 7, EYES).creation_report(&rules).errors;
+    let above = brick("magic-type/magician", 7, EYES)
+        .creation_report(&rules)
+        .errors;
     assert!(above.contains(&"Magic: above maximum 5".to_owned()));
 }
 
@@ -109,7 +117,7 @@ fn essence_loss_comes_off_before_karma() {
 fn conversion_keeps_the_reduced_rating() {
     let rules = rules();
     for (bought, gear) in [(4, EYES.to_owned()), (4, format!("{EYES}{RIG}"))] {
-        let mut c = brick("magician", bought, &gear);
+        let mut c = brick("magic-type/magician", bought, &gear);
         let before = c.natural(&rules, Attribute::Magic);
         c.convert_from_point_buy(&rules, false);
         assert!(c.magic_option(&rules).is_some());
@@ -125,34 +133,39 @@ fn too_little_essence_burns_out_or_kills() {
     let rules = rules();
     let rig = "[[gear]]\nid = \"cyber/control-rig\"\nrating = 3\n";
     // 3 + 2 + 0.5: 0.5 left.
-    let burned = brick("magician", 1, &format!("{rig}{RIG}{EYES}"));
+    let burned = brick("magic-type/magician", 1, &format!("{rig}{RIG}{EYES}"));
     assert!(burned.burned_out(&rules));
     assert_eq!(burned.magic_attribute(&rules), None);
-    assert!(!burned.skill_id_available(&rules, "spellcasting"));
+    assert!(!burned.skill_id_available(&rules, "skill/spellcasting"));
     let lines = about_essence(&burned, &rules);
     assert_eq!(lines, ["Essence: burned out at 0.5, mundane for good"]);
     // Anything past 5 lost does it, in every method (ruling, user); exactly 5 doesn't.
     let datajack = "[[gear]]\nid = \"cyber/datajack\"\n";
     for (implants, out) in [("", false), (datajack, true)] {
-        let mut c = brick("magician", 6, &format!("{rig}{RIG}{implants}"));
+        let mut c = brick("magic-type/magician", 6, &format!("{rig}{RIG}{implants}"));
         assert_eq!(c.burned_out(&rules), out);
         c.convert_from_point_buy(&rules, false);
         assert_eq!(c.burned_out(&rules), out);
     }
     // Exceptional Attribute: maximum 7, so 1 is left (ruling, user).
-    let exceptional = "[[quality]]\nid = \"exceptional-attribute\"\nattribute = \"magic\"\n";
+    let exceptional =
+        "[[quality]]\nid = \"quality/exceptional-attribute\"\nattribute = \"magic\"\n";
     let gear = format!("{rig}{RIG}{datajack}{exceptional}");
-    let c = brick("magician", 6, &gear);
+    let c = brick("magic-type/magician", 6, &gear);
     assert_eq!(c.attribute_max(&rules, Attribute::Magic), Some(1));
     assert!(!c.burned_out(&rules));
     // Magic 0 below a maximum above 0 can be regained.
-    let empty = brick("magician", 1, EYES);
+    let empty = brick("magic-type/magician", 1, EYES);
     assert_eq!(empty.natural(&rules, Attribute::Magic), 0);
     assert!(!empty.burned_out(&rules));
-    assert!(empty.skill_id_available(&rules, "spellcasting"));
+    assert!(empty.skill_id_available(&rules, "skill/spellcasting"));
     // Resonance works the same (ruling, user).
     let techno = |gear: &str| {
-        let text = magical(BRICK, "type = \"technomancer\"", "resonance = 1\n");
+        let text = magical(
+            BRICK,
+            "type = \"magic-type/technomancer\"",
+            "resonance = 1\n",
+        );
         Character::from_toml(&(text + "\n" + gear)).unwrap()
     };
     let empty = techno(EYES);
@@ -174,16 +187,22 @@ fn qualities_change_the_essence_cost() {
         let c = kind.map_or_else(|| mundane(&gear), |k| brick(k, 4, &gear));
         c.essence(&rules).to_string()
     };
-    let sensitive = "[[quality]]\nid = \"sensitive-system\"\n";
+    let sensitive = "[[quality]]\nid = \"quality/sensitive-system\"\n";
     assert_eq!(essence(None, sensitive), "5");
-    let way = "[[quality]]\nid = \"burnouts-way\"\n";
-    assert_eq!(essence(Some("adept"), way), "5.6");
+    let way = "[[quality]]\nid = \"quality/burnouts-way\"\n";
+    assert_eq!(essence(Some("magic-type/adept"), way), "5.6");
     // Bioware too.
     let skin = "[[gear]]\nid = \"bio/orthoskin\"\nrating = 4\n";
-    assert_eq!(essence(Some("adept"), &format!("{skin}{way}")), "4.8");
+    assert_eq!(
+        essence(Some("magic-type/adept"), &format!("{skin}{way}")),
+        "4.8"
+    );
     // Other grades stay as they are.
     let used = "[[gear]]\nid = \"cyber/datajack\"\ngrade = \"used\"\n";
-    assert_eq!(essence(Some("adept"), &format!("{used}{way}")), "5.475");
+    assert_eq!(
+        essence(Some("magic-type/adept"), &format!("{used}{way}")),
+        "5.475"
+    );
 }
 
 #[test]
@@ -205,7 +224,8 @@ fn social_limit_uses_essence_rounded_up() {
 fn state_of_purity_needs_all_essence() {
     let rules = rules();
     let errors = |gear: &str| {
-        let kind = "type = \"adept\"\npower = [{ id = \"state-of-purity\" }]";
+        let kind =
+            "type = \"magic-type/adept\"\npower = [{ id = \"adept-power/state-of-purity\" }]";
         let text = magical(BRICK, kind, "magic = 3\n") + "\n" + gear;
         let c = Character::from_toml(&text).unwrap();
         let errors = c.creation_report(&rules).errors;
@@ -221,7 +241,9 @@ fn cybereyes_replace_natural_vision() {
     let sees = |gear: &str| {
         let c = mundane(gear);
         let granted = c.granted_qualities(&rules);
-        granted.iter().any(|q| q.id == "thermographic-vision")
+        granted
+            .iter()
+            .any(|q| q.id == "quality/thermographic-vision")
     };
     assert!(sees(""));
     assert!(sees("[[gear]]\nid = \"cyber/flare-compensation\"\n"));
@@ -239,18 +261,18 @@ fn implants_help_without_being_worn() {
     let (with, without) = (mundane(gear), mundane(""));
     assert_eq!(with.check(&rules), Vec::<String>::new());
     let dice = |c: &Character, skill| skill_dice(c, &rules, skill).total();
-    let more = dice(&with, "impersonation") - dice(&without, "impersonation");
+    let more = dice(&with, "skill/impersonation") - dice(&without, "skill/impersonation");
     assert_eq!(more, 2);
-    let driving = skill_dice(&with, &rules, "pilot-ground-craft");
-    let jumped = |by| vec![(Some("jumped-in".to_owned()), by)];
+    let driving = skill_dice(&with, &rules, "skill/pilot-ground-craft");
+    let jumped = |by| vec![(Some("condition/jumped-in".to_owned()), by)];
     assert!(of(&driving, BonusKind::Dice).contains(&jumped(1)[0]));
     assert_eq!(of(&driving, BonusKind::Limit), jumped(1));
     assert_eq!(of(&driving, BonusKind::Threshold), jumped(-1));
-    let sonic = ("resisting-sonic-attacks".to_owned(), 2);
+    let sonic = ("condition/resisting-sonic-attacks".to_owned(), 2);
     assert!(situational_of(&with, &rules).contains(&sonic));
     // The better of the implant and the glasses.
-    let seeing = skill_dice(&with, &rules, "perception");
-    let by_sight = (Some("noticing-by-sight".to_owned()), 2);
+    let seeing = skill_dice(&with, &rules, "skill/perception");
+    let by_sight = (Some("condition/noticing-by-sight".to_owned()), 2);
     assert_eq!(of(&seeing, BonusKind::Limit), [by_sight]);
 }
 
@@ -302,7 +324,7 @@ fn implant_problems() {
 #[test]
 fn a_broken_rating_does_not_overflow() {
     let rules = rules();
-    let mut c = brick("magician", u8::MAX, EYES);
+    let mut c = brick("magic-type/magician", u8::MAX, EYES);
     c.check(&rules);
     c.creation_report(&rules);
     c.convert_from_point_buy(&rules, false);

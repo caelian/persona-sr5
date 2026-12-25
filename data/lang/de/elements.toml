@@ -1,27 +1,27 @@
-[acid]
+["element/acid"]
 name = "Säure"
-source = { book = "sr5-de", page = 175 }
+source = { book = "book/sr5-de", page = 175 }
 
-[cold]
+["element/cold"]
 name = "Kälte"
-source = { book = "sr5-de", page = 175 }
+source = { book = "book/sr5-de", page = 175 }
 
-[electricity]
+["element/electricity"]
 name = "Elektrizität"
-source = { book = "sr5-de", page = 173 }
+source = { book = "book/sr5-de", page = 173 }
 
-[fire]
+["element/fire"]
 name = "Feuer"
-source = { book = "sr5-de", page = 174 }
+source = { book = "book/sr5-de", page = 174 }
 
-[water]
+["element/water"]
 name = "Wasser"
-source = { book = "sg-de", page = 121 }
+source = { book = "book/sg-de", page = 121 }
 
-[pollutant]
+["element/pollutant"]
 name = "Verschmutzung"
-source = { book = "sg-de", page = 121 }
+source = { book = "book/sg-de", page = 121 }
 
-[radiation]
+["element/radiation"]
 name = "Strahlung"
-source = { book = "sg-de", page = 121 }
+source = { book = "book/sg-de", page = 121 }

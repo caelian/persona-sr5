@@ -7,1143 +7,1143 @@
 # one per named target (life form, object, element, ...).
 
 [[spell]]
-id = "acid-stream"
+id = "spell/acid-stream"
 category = "combat"
 
 [[spell]]
-id = "toxic-wave"
+id = "spell/toxic-wave"
 category = "combat"
 
 [[spell]]
-id = "punch"
+id = "spell/punch"
 category = "combat"
 
 [[spell]]
-id = "clout"
+id = "spell/clout"
 category = "combat"
 
 [[spell]]
-id = "blast"
+id = "spell/blast"
 category = "combat"
 
 [[spell]]
-id = "death-touch"
+id = "spell/death-touch"
 category = "combat"
 
 [[spell]]
-id = "manabolt"
+id = "spell/manabolt"
 category = "combat"
 
 [[spell]]
-id = "manaball"
+id = "spell/manaball"
 category = "combat"
 
 [[spell]]
-id = "flamethrower"
+id = "spell/flamethrower"
 category = "combat"
 
 [[spell]]
-id = "fireball"
+id = "spell/fireball"
 category = "combat"
 
 [[spell]]
-id = "lightning-bolt"
+id = "spell/lightning-bolt"
 category = "combat"
 
 [[spell]]
-id = "ball-lightning"
+id = "spell/ball-lightning"
 category = "combat"
 
 [[spell]]
-id = "shatter"
+id = "spell/shatter"
 category = "combat"
 
 [[spell]]
-id = "powerbolt"
+id = "spell/powerbolt"
 category = "combat"
 
 [[spell]]
-id = "powerball"
+id = "spell/powerball"
 category = "combat"
 
 [[spell]]
-id = "knockout"
+id = "spell/knockout"
 category = "combat"
 
 [[spell]]
-id = "stunbolt"
+id = "spell/stunbolt"
 category = "combat"
 
 [[spell]]
-id = "stunball"
+id = "spell/stunball"
 category = "combat"
 
 [[spell]]
-id = "analyze-device"
+id = "spell/analyze-device"
 category = "detection"
 
 [[spell]]
-id = "analyze-magic"
+id = "spell/analyze-magic"
 category = "detection"
 
 [[spell]]
-id = "analyze-truth"
+id = "spell/analyze-truth"
 category = "detection"
 
 [[spell]]
-id = "clairaudience"
+id = "spell/clairaudience"
 category = "detection"
 
 [[spell]]
-id = "clairvoyance"
+id = "spell/clairvoyance"
 category = "detection"
 
 [[spell]]
-id = "combat-sense"
+id = "spell/combat-sense"
 category = "detection"
 
 [[spell]]
-id = "detect-enemies"
+id = "spell/detect-enemies"
 category = "detection"
 
 [[spell]]
-id = "detect-enemies-extended"
+id = "spell/detect-enemies-extended"
 category = "detection"
 
 [[spell]]
-id = "detect-individual"
+id = "spell/detect-individual"
 category = "detection"
 
 [[spell]]
-id = "detect-life"
+id = "spell/detect-life"
 category = "detection"
 
 [[spell]]
-id = "detect-life-extended"
+id = "spell/detect-life-extended"
 category = "detection"
 
 [[spell]]
-id = "detect-life-form"
-category = "detection"
-version = "detail"
-
-[[spell]]
-id = "detect-life-form-extended"
+id = "spell/detect-life-form"
 category = "detection"
 version = "detail"
 
 [[spell]]
-id = "detect-magic"
-category = "detection"
-
-[[spell]]
-id = "detect-magic-extended"
-category = "detection"
-
-[[spell]]
-id = "detect-object"
+id = "spell/detect-life-form-extended"
 category = "detection"
 version = "detail"
 
 [[spell]]
-id = "mindlink"
+id = "spell/detect-magic"
 category = "detection"
 
 [[spell]]
-id = "mind-probe"
+id = "spell/detect-magic-extended"
 category = "detection"
 
 [[spell]]
-id = "antidote"
+id = "spell/detect-object"
+category = "detection"
+version = "detail"
+
+[[spell]]
+id = "spell/mindlink"
+category = "detection"
+
+[[spell]]
+id = "spell/mind-probe"
+category = "detection"
+
+[[spell]]
+id = "spell/antidote"
 category = "health"
 
 [[spell]]
-id = "cure-disease"
+id = "spell/cure-disease"
 category = "health"
 
 [[spell]]
-id = "decrease-attribute"
+id = "spell/decrease-attribute"
 category = "health"
 version = "attribute"
 
 [[spell]]
-id = "detox"
+id = "spell/detox"
 category = "health"
 
 [[spell]]
-id = "heal"
+id = "spell/heal"
 category = "health"
 
 [[spell]]
-id = "increase-attribute"
+id = "spell/increase-attribute"
 category = "health"
 version = "attribute"
 
 [[spell]]
-id = "increase-reflexes"
+id = "spell/increase-reflexes"
 category = "health"
 
 [[spell]]
-id = "oxygenate"
+id = "spell/oxygenate"
 category = "health"
 
 [[spell]]
-id = "prophylaxis"
+id = "spell/prophylaxis"
 category = "health"
 
 [[spell]]
-id = "resist-pain"
+id = "spell/resist-pain"
 category = "health"
 
 [[spell]]
-id = "stabilize"
+id = "spell/stabilize"
 category = "health"
 
 [[spell]]
-id = "agony"
+id = "spell/agony"
 category = "illusion"
 
 [[spell]]
-id = "mass-agony"
+id = "spell/mass-agony"
 category = "illusion"
 
 [[spell]]
-id = "bugs"
+id = "spell/bugs"
 category = "illusion"
 
 [[spell]]
-id = "swarm"
+id = "spell/swarm"
 category = "illusion"
 
 [[spell]]
-id = "confusion"
+id = "spell/confusion"
 category = "illusion"
 
 [[spell]]
-id = "mass-confusion"
+id = "spell/mass-confusion"
 category = "illusion"
 
 [[spell]]
-id = "chaos"
+id = "spell/chaos"
 category = "illusion"
 
 [[spell]]
-id = "chaotic-world"
+id = "spell/chaotic-world"
 category = "illusion"
 
 [[spell]]
-id = "entertainment"
+id = "spell/entertainment"
 category = "illusion"
 
 [[spell]]
-id = "trid-entertainment"
+id = "spell/trid-entertainment"
 category = "illusion"
 
 [[spell]]
-id = "invisibility"
+id = "spell/invisibility"
 category = "illusion"
 
 [[spell]]
-id = "improved-invisibility"
+id = "spell/improved-invisibility"
 category = "illusion"
 
 [[spell]]
-id = "mask"
+id = "spell/mask"
 category = "illusion"
 
 [[spell]]
-id = "physical-mask"
+id = "spell/physical-mask"
 category = "illusion"
 
 [[spell]]
-id = "phantasm"
+id = "spell/phantasm"
 category = "illusion"
 
 [[spell]]
-id = "trid-phantasm"
+id = "spell/trid-phantasm"
 category = "illusion"
 
 [[spell]]
-id = "hush"
+id = "spell/hush"
 category = "illusion"
 
 [[spell]]
-id = "silence"
+id = "spell/silence"
 category = "illusion"
 
 [[spell]]
-id = "stealth"
+id = "spell/stealth"
 category = "illusion"
 
 [[spell]]
-id = "animate"
+id = "spell/animate"
 category = "manipulation"
 
 [[spell]]
-id = "mass-animate"
+id = "spell/mass-animate"
 category = "manipulation"
 
 [[spell]]
-id = "armor"
+id = "spell/armor"
 category = "manipulation"
 
 [[spell]]
-id = "control-actions"
+id = "spell/control-actions"
 category = "manipulation"
 
 [[spell]]
-id = "mob-control"
+id = "spell/mob-control"
 category = "manipulation"
 
 [[spell]]
-id = "control-thoughts"
+id = "spell/control-thoughts"
 category = "manipulation"
 
 [[spell]]
-id = "mob-mind"
+id = "spell/mob-mind"
 category = "manipulation"
 
 [[spell]]
-id = "fling"
+id = "spell/fling"
 category = "manipulation"
 
 [[spell]]
-id = "ice-sheet"
+id = "spell/ice-sheet"
 category = "manipulation"
 
 [[spell]]
-id = "ignite"
+id = "spell/ignite"
 category = "manipulation"
 
 [[spell]]
-id = "influence"
+id = "spell/influence"
 category = "manipulation"
 
 [[spell]]
-id = "levitate"
+id = "spell/levitate"
 category = "manipulation"
 
 [[spell]]
-id = "light"
+id = "spell/light"
 category = "manipulation"
 
 [[spell]]
-id = "magic-fingers"
+id = "spell/magic-fingers"
 category = "manipulation"
 
 [[spell]]
-id = "mana-barrier"
+id = "spell/mana-barrier"
 category = "manipulation"
 
 [[spell]]
-id = "physical-barrier"
+id = "spell/physical-barrier"
 category = "manipulation"
 
 [[spell]]
-id = "poltergeist"
+id = "spell/poltergeist"
 category = "manipulation"
 
 [[spell]]
-id = "shadow"
+id = "spell/shadow"
 category = "manipulation"
 
 [[spell]]
-id = "corrode-object"
+id = "spell/corrode-object"
 category = "combat"
 version = "detail"
 
 [[spell]]
-id = "melt-object"
+id = "spell/melt-object"
 category = "combat"
 version = "detail"
 
 [[spell]]
-id = "sludge-object"
+id = "spell/sludge-object"
 category = "combat"
 version = "detail"
 
 [[spell]]
-id = "disrupt-focus"
+id = "spell/disrupt-focus"
 category = "combat"
 version = "detail"
 
 [[spell]]
-id = "destroy-free-spirit"
+id = "spell/destroy-free-spirit"
 category = "combat"
 version = "detail"
 
 [[spell]]
-id = "destroy-vehicle"
+id = "spell/destroy-vehicle"
 category = "combat"
 version = "detail"
 
 [[spell]]
-id = "firewater"
+id = "spell/firewater"
 category = "combat"
 
 [[spell]]
-id = "napalm"
+id = "spell/napalm"
 category = "combat"
 
 [[spell]]
-id = "insecticide-insect-spirit"
-category = "combat"
-version = "detail"
-
-[[spell]]
-id = "ice-spear"
-category = "combat"
-
-[[spell]]
-id = "ice-storm"
-category = "combat"
-
-[[spell]]
-id = "one-less-metatype-species"
+id = "spell/insecticide-insect-spirit"
 category = "combat"
 version = "detail"
 
 [[spell]]
-id = "slay-metatype-species"
+id = "spell/ice-spear"
+category = "combat"
+
+[[spell]]
+id = "spell/ice-storm"
+category = "combat"
+
+[[spell]]
+id = "spell/one-less-metatype-species"
 category = "combat"
 version = "detail"
 
 [[spell]]
-id = "slaughter-metatype-species"
+id = "spell/slay-metatype-species"
 category = "combat"
 version = "detail"
 
 [[spell]]
-id = "ram-object"
+id = "spell/slaughter-metatype-species"
 category = "combat"
 version = "detail"
 
 [[spell]]
-id = "wreck-object"
+id = "spell/ram-object"
 category = "combat"
 version = "detail"
 
 [[spell]]
-id = "demolish-object"
+id = "spell/wreck-object"
 category = "combat"
 version = "detail"
 
 [[spell]]
-id = "radiation-beam"
+id = "spell/demolish-object"
+category = "combat"
+version = "detail"
+
+[[spell]]
+id = "spell/radiation-beam"
 category = "combat"
 
 [[spell]]
-id = "radiation-burst"
+id = "spell/radiation-burst"
 category = "combat"
 
 [[spell]]
-id = "pollutant-stream"
+id = "spell/pollutant-stream"
 category = "combat"
 
 [[spell]]
-id = "pollutant-wave"
+id = "spell/pollutant-wave"
 category = "combat"
 
 [[spell]]
-id = "shattershield"
+id = "spell/shattershield"
 category = "combat"
 
 [[spell]]
-id = "astral-message"
+id = "spell/astral-message"
 category = "detection"
 
 [[spell]]
-id = "astral-clairvoyance"
+id = "spell/astral-clairvoyance"
 category = "detection"
 
 [[spell]]
-id = "borrow-sense"
+id = "spell/borrow-sense"
 category = "detection"
 
 [[spell]]
-id = "animal-sense"
+id = "spell/animal-sense"
 category = "detection"
 
 [[spell]]
-id = "eyes-of-the-pack"
+id = "spell/eyes-of-the-pack"
 category = "detection"
 
 [[spell]]
-id = "catalog"
+id = "spell/catalog"
 category = "detection"
 
 [[spell]]
-id = "diagnose"
+id = "spell/diagnose"
 category = "detection"
 
 [[spell]]
-id = "dragon-astral-signature"
+id = "spell/dragon-astral-signature"
 category = "detection"
 
 [[spell]]
-id = "enhance-aim"
+id = "spell/enhance-aim"
 category = "detection"
 
 [[spell]]
-id = "hawkeye"
+id = "spell/hawkeye"
 category = "detection"
 
 [[spell]]
-id = "mana-window"
+id = "spell/mana-window"
 category = "detection"
 
 [[spell]]
-id = "astral-window"
+id = "spell/astral-window"
 category = "detection"
 
 [[spell]]
-id = "mindnet"
+id = "spell/mindnet"
 category = "detection"
 
 [[spell]]
-id = "mindnet-extended"
+id = "spell/mindnet-extended"
 category = "detection"
 
 [[spell]]
-id = "night-vision"
+id = "spell/night-vision"
 category = "detection"
 
 [[spell]]
-id = "sense-cryptesthesia"
+id = "spell/sense-cryptesthesia"
 category = "detection"
 version = "detail"
 
 [[spell]]
-id = "spatial-sense"
+id = "spell/spatial-sense"
 category = "detection"
 
 [[spell]]
-id = "spatial-sense-extended"
+id = "spell/spatial-sense-extended"
 category = "detection"
 
 [[spell]]
-id = "thought-recognition"
+id = "spell/thought-recognition"
 category = "detection"
 
 [[spell]]
-id = "area-thought-recognition"
+id = "spell/area-thought-recognition"
 category = "detection"
 
 [[spell]]
-id = "translate"
+id = "spell/translate"
 category = "detection"
 
 [[spell]]
-id = "ambidexterity"
+id = "spell/ambidexterity"
 category = "health"
 
 [[spell]]
-id = "alleviate-addiction"
+id = "spell/alleviate-addiction"
 category = "health"
 
 [[spell]]
-id = "alleviate-allergy"
+id = "spell/alleviate-allergy"
 category = "health"
 version = "detail"
 
 [[spell]]
-id = "awaken"
+id = "spell/awaken"
 category = "health"
 
 [[spell]]
-id = "crank"
+id = "spell/crank"
 category = "health"
 
 [[spell]]
-id = "decrease-reflexes"
+id = "spell/decrease-reflexes"
 category = "health"
 
 [[spell]]
-id = "enabler"
+id = "spell/enabler"
 category = "health"
 
 [[spell]]
-id = "fast"
+id = "spell/fast"
 category = "health"
 
 [[spell]]
-id = "forced-defense"
+id = "spell/forced-defense"
 category = "health"
 
 [[spell]]
-id = "increase-inherent-limits"
+id = "spell/increase-inherent-limits"
 category = "health"
 
 [[spell]]
-id = "decrease-inherent-limits"
+id = "spell/decrease-inherent-limits"
 category = "health"
 
 [[spell]]
-id = "camouflage-check"
+id = "spell/camouflage-check"
 category = "illusion"
 
 [[spell]]
-id = "physical-camouflage"
+id = "spell/physical-camouflage"
 category = "illusion"
 
 [[spell]]
-id = "decoy"
+id = "spell/decoy"
 category = "illusion"
 
 [[spell]]
-id = "chaff"
+id = "spell/chaff"
 category = "illusion"
 
 [[spell]]
-id = "double-image"
+id = "spell/double-image"
 category = "illusion"
 
 [[spell]]
-id = "dream"
+id = "spell/dream"
 category = "illusion"
 
 [[spell]]
-id = "euphoria"
+id = "spell/euphoria"
 category = "illusion"
 
 [[spell]]
-id = "opium-den"
+id = "spell/opium-den"
 category = "illusion"
 
 [[spell]]
-id = "foreboding"
+id = "spell/foreboding"
 category = "illusion"
 
 [[spell]]
-id = "hot-potato"
+id = "spell/hot-potato"
 category = "illusion"
 
 [[spell]]
-id = "sense-removal"
-category = "illusion"
-version = "detail"
-
-[[spell]]
-id = "mass-sense-removal"
+id = "spell/sense-removal"
 category = "illusion"
 version = "detail"
 
 [[spell]]
-id = "stink"
+id = "spell/mass-sense-removal"
+category = "illusion"
+version = "detail"
+
+[[spell]]
+id = "spell/stink"
 category = "illusion"
 
 [[spell]]
-id = "stench"
+id = "spell/stench"
 category = "illusion"
 
 [[spell]]
-id = "sound-barrier"
+id = "spell/sound-barrier"
 category = "illusion"
 
 [[spell]]
-id = "switch-vehicle-signature"
+id = "spell/switch-vehicle-signature"
 category = "illusion"
 
 [[spell]]
-id = "vehicle-mask"
+id = "spell/vehicle-mask"
 category = "illusion"
 
 [[spell]]
-id = "bind"
+id = "spell/bind"
 category = "manipulation"
 
 [[spell]]
-id = "net"
+id = "spell/net"
 category = "manipulation"
 
 [[spell]]
-id = "mana-bind"
+id = "spell/mana-bind"
 category = "manipulation"
 
 [[spell]]
-id = "mana-net"
+id = "spell/mana-net"
 category = "manipulation"
 
 [[spell]]
-id = "bug-zapper"
+id = "spell/bug-zapper"
 category = "manipulation"
 
 [[spell]]
-id = "calm-animal"
+id = "spell/calm-animal"
 category = "manipulation"
 
 [[spell]]
-id = "calm-pack"
+id = "spell/calm-pack"
 category = "manipulation"
 
 [[spell]]
-id = "catfall"
+id = "spell/catfall"
 category = "manipulation"
 
 [[spell]]
-id = "clean-element"
-category = "manipulation"
-version = "detail"
-
-[[spell]]
-id = "compel-truth"
-category = "manipulation"
-
-[[spell]]
-id = "control-animal"
-category = "manipulation"
-
-[[spell]]
-id = "control-pack"
-category = "manipulation"
-
-[[spell]]
-id = "deflection"
-category = "manipulation"
-
-[[spell]]
-id = "element-aura"
+id = "spell/clean-element"
 category = "manipulation"
 version = "detail"
 
 [[spell]]
-id = "element-wall"
+id = "spell/compel-truth"
+category = "manipulation"
+
+[[spell]]
+id = "spell/control-animal"
+category = "manipulation"
+
+[[spell]]
+id = "spell/control-pack"
+category = "manipulation"
+
+[[spell]]
+id = "spell/deflection"
+category = "manipulation"
+
+[[spell]]
+id = "spell/element-aura"
 category = "manipulation"
 version = "detail"
 
 [[spell]]
-id = "fashion"
-category = "manipulation"
-
-[[spell]]
-id = "fix"
-category = "manipulation"
-
-[[spell]]
-id = "gecko-crawl"
-category = "manipulation"
-
-[[spell]]
-id = "glue"
-category = "manipulation"
-
-[[spell]]
-id = "glue-strip"
-category = "manipulation"
-
-[[spell]]
-id = "increase-noise"
-category = "manipulation"
-
-[[spell]]
-id = "decrease-noise"
-category = "manipulation"
-
-[[spell]]
-id = "increase-gear-limits"
-category = "manipulation"
-
-[[spell]]
-id = "decrease-gear-limits"
-category = "manipulation"
-
-[[spell]]
-id = "interference"
-category = "manipulation"
-
-[[spell]]
-id = "lock"
-category = "manipulation"
-
-[[spell]]
-id = "mana-static"
-category = "manipulation"
-
-[[spell]]
-id = "makeover"
-category = "manipulation"
-
-[[spell]]
-id = "mist"
-category = "manipulation"
-
-[[spell]]
-id = "offensive-mana-barrier"
-category = "manipulation"
-
-[[spell]]
-id = "preserve"
-category = "manipulation"
-
-[[spell]]
-id = "protect-vehicle"
-category = "manipulation"
-
-[[spell]]
-id = "pulse"
-category = "manipulation"
-
-[[spell]]
-id = "reinforce"
-category = "manipulation"
-
-[[spell]]
-id = "slow-vehicle"
-category = "manipulation"
-
-[[spell]]
-id = "shape-material"
+id = "spell/element-wall"
 category = "manipulation"
 version = "detail"
 
 [[spell]]
-id = "shapechange"
+id = "spell/fashion"
 category = "manipulation"
 
 [[spell]]
-id = "critter-form"
+id = "spell/fix"
+category = "manipulation"
+
+[[spell]]
+id = "spell/gecko-crawl"
+category = "manipulation"
+
+[[spell]]
+id = "spell/glue"
+category = "manipulation"
+
+[[spell]]
+id = "spell/glue-strip"
+category = "manipulation"
+
+[[spell]]
+id = "spell/increase-noise"
+category = "manipulation"
+
+[[spell]]
+id = "spell/decrease-noise"
+category = "manipulation"
+
+[[spell]]
+id = "spell/increase-gear-limits"
+category = "manipulation"
+
+[[spell]]
+id = "spell/decrease-gear-limits"
+category = "manipulation"
+
+[[spell]]
+id = "spell/interference"
+category = "manipulation"
+
+[[spell]]
+id = "spell/lock"
+category = "manipulation"
+
+[[spell]]
+id = "spell/mana-static"
+category = "manipulation"
+
+[[spell]]
+id = "spell/makeover"
+category = "manipulation"
+
+[[spell]]
+id = "spell/mist"
+category = "manipulation"
+
+[[spell]]
+id = "spell/offensive-mana-barrier"
+category = "manipulation"
+
+[[spell]]
+id = "spell/preserve"
+category = "manipulation"
+
+[[spell]]
+id = "spell/protect-vehicle"
+category = "manipulation"
+
+[[spell]]
+id = "spell/pulse"
+category = "manipulation"
+
+[[spell]]
+id = "spell/reinforce"
+category = "manipulation"
+
+[[spell]]
+id = "spell/slow-vehicle"
+category = "manipulation"
+
+[[spell]]
+id = "spell/shape-material"
 category = "manipulation"
 version = "detail"
 
 [[spell]]
-id = "spirit-barrier"
+id = "spell/shapechange"
 category = "manipulation"
 
 [[spell]]
-id = "spirit-zapper"
+id = "spell/critter-form"
+category = "manipulation"
+version = "detail"
+
+[[spell]]
+id = "spell/spirit-barrier"
 category = "manipulation"
 
 [[spell]]
-id = "sterilize"
+id = "spell/spirit-zapper"
 category = "manipulation"
 
 [[spell]]
-id = "turn-to-goo"
+id = "spell/sterilize"
 category = "manipulation"
 
 [[spell]]
-id = "convince"
+id = "spell/turn-to-goo"
 category = "manipulation"
 
 [[spell]]
-id = "petrify"
+id = "spell/convince"
 category = "manipulation"
 
 [[spell]]
-id = "branch"
+id = "spell/petrify"
 category = "manipulation"
 
 [[spell]]
-id = "vines"
+id = "spell/branch"
 category = "manipulation"
 
 [[spell]]
-id = "thorn"
+id = "spell/vines"
 category = "manipulation"
 
 [[spell]]
-id = "rosebush"
+id = "spell/thorn"
 category = "manipulation"
 
 [[spell]]
-id = "growth"
+id = "spell/rosebush"
+category = "manipulation"
+
+[[spell]]
+id = "spell/growth"
 category = "health"
 
 [[spell]]
-id = "lash"
+id = "spell/lash"
 category = "combat"
 
 [[spell]]
-id = "slash"
+id = "spell/slash"
 category = "combat"
 
 [[spell]]
-id = "claw"
+id = "spell/claw"
 category = "combat"
 
 [[spell]]
-id = "barrage"
+id = "spell/barrage"
 category = "combat"
 
 [[spell]]
-id = "comet"
+id = "spell/comet"
 category = "combat"
 
 [[spell]]
-id = "evil-eye"
+id = "spell/evil-eye"
 category = "combat"
 
 [[spell]]
-id = "multiply-food"
+id = "spell/multiply-food"
 category = "health"
 
 [[spell]]
-id = "gravity"
+id = "spell/gravity"
 category = "manipulation"
 
 [[spell]]
-id = "gravity-well"
+id = "spell/gravity-well"
 category = "manipulation"
 
 [[spell]]
-id = "alter-ballistics"
+id = "spell/alter-ballistics"
 category = "manipulation"
-requires = { quality = "alchemical-armorer" }
+requires = { quality = "quality/alchemical-armorer" }
 
 [[spell]]
-id = "boil-blood"
+id = "spell/boil-blood"
 category = "combat"
 
 [[spell]]
-id = "corpse-explosion"
+id = "spell/corpse-explosion"
 category = "combat"
 
 [[spell]]
-id = "embolism"
+id = "spell/embolism"
 category = "combat"
 
 [[spell]]
-id = "giger-spit"
+id = "spell/giger-spit"
 category = "combat"
 
 [[spell]]
-id = "ice-veins"
+id = "spell/ice-veins"
 category = "combat"
 
 [[spell]]
-id = "pyrohemetics"
+id = "spell/pyrohemetics"
 category = "combat"
 
 [[spell]]
-id = "rupture"
+id = "spell/rupture"
 category = "combat"
 
 [[spell]]
-id = "clot"
+id = "spell/clot"
 category = "health"
 
 [[spell]]
-id = "share-damage"
+id = "spell/share-damage"
 category = "health"
 
 [[spell]]
-id = "somatic-healing"
+id = "spell/somatic-healing"
 category = "health"
 
 [[spell]]
-id = "sympathetic-reprisal"
+id = "spell/sympathetic-reprisal"
 category = "health"
 
 [[spell]]
-id = "blood-puppet"
+id = "spell/blood-puppet"
 category = "manipulation"
 
 [[spell]]
-id = "corpse-spikes"
+id = "spell/corpse-spikes"
 category = "manipulation"
 
 [[spell]]
-id = "corpse-lash"
+id = "spell/corpse-lash"
 category = "manipulation"
 
 [[spell]]
-id = "blood-whip"
+id = "spell/blood-whip"
 category = "manipulation"
 
 [[spell]]
-id = "blood-blade"
+id = "spell/blood-blade"
 category = "manipulation"
 
 [[spell]]
-id = "viscera-web"
+id = "spell/viscera-web"
 category = "manipulation"
 
 [[spell]]
-id = "chill"
+id = "spell/chill"
 category = "combat"
 
 [[spell]]
-id = "frigid"
+id = "spell/frigid"
 category = "combat"
 
 [[spell]]
-id = "flame-burst"
+id = "spell/flame-burst"
 category = "combat"
 
 [[spell]]
-id = "magebolt"
+id = "spell/magebolt"
 category = "combat"
 
 [[spell]]
-id = "element-grenade"
+id = "spell/element-grenade"
 category = "combat"
 version = "detail"
 
 [[spell]]
-id = "sunbeam"
+id = "spell/sunbeam"
 category = "combat"
 
 [[spell]]
-id = "passenger"
+id = "spell/passenger"
 category = "detection"
 
 [[spell]]
-id = "recorded-room"
+id = "spell/recorded-room"
 category = "detection"
 
 [[spell]]
-id = "secret-handshake"
+id = "spell/secret-handshake"
 category = "detection"
 
 [[spell]]
-id = "broadcast"
+id = "spell/broadcast"
 category = "detection"
 
 [[spell]]
-id = "sending"
+id = "spell/sending"
 category = "detection"
 
 [[spell]]
-id = "sense-link"
+id = "spell/sense-link"
 category = "detection"
 version = "detail"
 
 [[spell]]
-id = "convert-blood-to-ichor"
+id = "spell/convert-blood-to-ichor"
 category = "health"
 
 [[spell]]
-id = "decontamination"
+id = "spell/decontamination"
 category = "health"
 
 [[spell]]
-id = "dehydrate"
+id = "spell/dehydrate"
 category = "health"
 
 [[spell]]
-id = "ghoulish-strength"
+id = "spell/ghoulish-strength"
 category = "health"
 
 [[spell]]
-id = "healthy-glow"
+id = "spell/healthy-glow"
 category = "health"
 
 [[spell]]
-id = "hydrate"
+id = "spell/hydrate"
 category = "health"
 
 [[spell]]
-id = "inflict-disease"
+id = "spell/inflict-disease"
 category = "health"
 
 [[spell]]
-id = "nauseate"
+id = "spell/nauseate"
 category = "health"
 
 [[spell]]
-id = "alleviate-nausea"
+id = "spell/alleviate-nausea"
 category = "health"
 
 [[spell]]
-id = "personal-warmth"
+id = "spell/personal-warmth"
 category = "health"
 
 [[spell]]
-id = "rot"
+id = "spell/rot"
 category = "health"
 
 [[spell]]
-id = "vampiric-speed"
+id = "spell/vampiric-speed"
 category = "health"
 
 [[spell]]
-id = "false-impression"
+id = "spell/false-impression"
 category = "illusion"
 
 [[spell]]
-id = "manascape"
+id = "spell/manascape"
 category = "illusion"
 
 [[spell]]
-id = "vampiric-stealth"
+id = "spell/vampiric-stealth"
 category = "illusion"
 
 [[spell]]
-id = "air-filter"
+id = "spell/air-filter"
 category = "manipulation"
 
 [[spell]]
-id = "alter-memory"
+id = "spell/alter-memory"
 category = "manipulation"
 
 [[spell]]
-id = "alter-temperature"
+id = "spell/alter-temperature"
 category = "manipulation"
 
 [[spell]]
-id = "astral-armor"
+id = "spell/astral-armor"
 category = "manipulation"
 
 [[spell]]
-id = "control-emotions"
+id = "spell/control-emotions"
 category = "manipulation"
 
 [[spell]]
-id = "mob-mood"
+id = "spell/mob-mood"
 category = "manipulation"
 
 [[spell]]
-id = "evaporate"
+id = "spell/evaporate"
 category = "manipulation"
 
 [[spell]]
-id = "looking-glass"
+id = "spell/looking-glass"
 category = "manipulation"
 
 [[spell]]
-id = "insulate"
+id = "spell/insulate"
 category = "manipulation"
 
 [[spell]]
-id = "napalm-wall"
+id = "spell/napalm-wall"
 category = "manipulation"
 
 [[spell]]
-id = "radiation-shield"
+id = "spell/radiation-shield"
 category = "manipulation"
 
 [[spell]]
-id = "radiation-barrier"
+id = "spell/radiation-barrier"
 category = "manipulation"
 
 [[spell]]
-id = "catch"
+id = "spell/catch"
 category = "manipulation"
 
 [[spell]]
-id = "conceal-scent"
+id = "spell/conceal-scent"
 category = "manipulation"
 
 [[spell]]
-id = "snakeblood"
+id = "spell/snakeblood"
 category = "manipulation"
 
 [[spell]]
-id = "recharge-potency"
+id = "spell/recharge-potency"
 category = "manipulation"
 
 [[spell]]
-id = "manablade"
+id = "spell/manablade"
 category = "combat"
 
 [[spell]]
-id = "powerblade"
+id = "spell/powerblade"
 category = "combat"
 
 [[spell]]
-id = "astral-disruption"
+id = "spell/astral-disruption"
 category = "manipulation"
 
 [[spell]]
-id = "mass-astral-disruption"
+id = "spell/mass-astral-disruption"
 category = "manipulation"

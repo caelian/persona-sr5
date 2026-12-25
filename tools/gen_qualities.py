@@ -8,28 +8,28 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))  # -I leaves tools/ off s
 from gen_common import root, write, texts
 
 TRAITS_RULES = '''[[quality]]
-id = "low-light-vision"
+id = "quality/low-light-vision"
 kind = "positive"
 
 [[quality]]
-id = "thermographic-vision"
+id = "quality/thermographic-vision"
 kind = "positive"
 
 [[quality]]
-id = "pathogen-toxin-resistance"
+id = "quality/pathogen-toxin-resistance"
 kind = "positive"
 effects = [
     { dice = { pool = { test = "toxin-resistance" }, by = 2 } },
-    { dice = { when = "resisting-pathogens", by = 2 } },
+    { dice = { when = "condition/resisting-pathogens", by = 2 } },
 ]
 
 [[quality]]
-id = "reach"
+id = "quality/reach"
 kind = "positive"
 effects = [{ modify = { stat = "reach", by = 1 } }]
 
 [[quality]]
-id = "dermal-armor"
+id = "quality/dermal-armor"
 kind = "positive"
 effects = [{ modify = { stat = "armor", by = 1 } }]
 '''
@@ -51,8 +51,8 @@ EXCEPTIONAL_EFFECTS = '''effects = [
 
 MAGIC = '"magic"'
 # A drake without a magic type is no mundane either (ruling, user 2026-12-22).
-DRAKE = '{ quality = "drake" }'
-NOT_WEAK = '{ not = { quality = "weak-immune-system" } }'
+DRAKE = '{ quality = "quality/drake" }'
+NOT_WEAK = '{ not = { quality = "quality/weak-immune-system" } }'
 
 # id, kind, cost line, requires, extra (raw TOML lines), unmodelled note (None = modelled),
 # (en name, page), (de name, page)
@@ -64,7 +64,7 @@ P, N = "positive", "negative"
 q("ambidextrous", P, "karma = 4", ("Ambidextrous", 71), ("Beidhändigkeit", 83),
   extra='effects = ["no-off-hand"]')
 q("analytical-mind", P, "karma = 5", ("Analytical Mind", 72), ("Analytischer Geist", 83),
-  extra='effects = [{ dice = { pool = { attribute = "logic" }, by = 2, when = "analysing-clues" } }]')
+  extra='effects = [{ dice = { pool = { attribute = "logic" }, by = 2, when = "condition/analysing-clues" } }]')
 q("aptitude", P, "karma = 14", ("Aptitude", 72), ("Talentiert", 86),
   extra='''# One skill may reach 7 at creation (Core p.72 / GRW p.86); 13 later is career play.
 # Ruling (user, 2026-12-20): knowledge and language skills too, also 7 at creation
@@ -77,28 +77,28 @@ q("bilingual", P, "karma = 5", ("Bilingual", 72), ("Zweisprachig", 87),
   extra='effects = [{ modify = { stat = "native-languages", by = 1 } }]')
 q("blandness", P, "karma = 8", ("Blandness", 72), ("Unauffälligkeit", 86))
 q("catlike", P, "karma = 7", ("Catlike", 72), ("Katzenhaft", 84),
-  extra='effects = [{ dice = { pool = { skill = "sneaking" }, by = 2 } }]')
+  extra='effects = [{ dice = { pool = { skill = "skill/sneaking" }, by = 2 } }]')
 q("codeslinger", P, "karma = 10", ("Codeslinger", 72), ("Programmiergenie", 85),
   extra='effects = [{ dice = { pool = { matrix-action = "chosen" }, by = 2 } }]')
 q("double-jointed", P, "karma = 6", ("Double-Jointed", 72), ("Gummigelenke", 84),
-  extra='effects = [{ dice = { pool = { skill = "escape-artist" }, by = 2 } }]')
+  extra='effects = [{ dice = { pool = { skill = "skill/escape-artist" }, by = 2 } }]')
 q("exceptional-attribute", P, "karma = 14", ("Exceptional Attribute", 72),
   ("Außergewöhnliches Attribut", 83),
-  requires='{ not = { quality = "lucky" } }', extra=EXCEPTIONAL_EFFECTS)
+  requires='{ not = { quality = "quality/lucky" } }', extra=EXCEPTIONAL_EFFECTS)
 q("first-impression", P, "karma = 11", ("First Impression", 74), ("Soziales Chamäleon", 86),
-  extra='effects = [{ dice = { pool = { category = "social" }, by = 2, when = "first-meeting" } }]')
+  extra='effects = [{ dice = { pool = { category = "social" }, by = 2, when = "condition/first-meeting" } }]')
 # Core p.74 / GRW p.84. Ruling (user): Spellcasting available (Adept Spell opens it) or technomancer.
 q("focused-concentration", P, "ratings = [4, 8, 12, 16, 20, 24]", ("Focused Concentration", 74),
   ("Erhöhte Konzentrationsfähigkeit", 84),
-  requires='{ any = [{ skill = "spellcasting" }, { magic-type = "technomancer" }] }',
+  requires='{ any = [{ skill = "skill/spellcasting" }, { magic-type = "magic-type/technomancer" }] }',
   extra='effects = [{ modify = { stat = "sustain-free", by = [1, 2, 3, 4, 5, 6] } }]')
 q("gearhead", P, "karma = 11", ("Gearhead", 74), ("Rennpilot", 85),
   note="Speed or Handling +1 for 1D6 minutes in vehicle combat or chases (GRW p.85 errata).")
 q("guts", P, "karma = 10", ("Guts", 74), ("Mut", 85),
-  extra='effects = [{ dice = { when = "resisting-fear", by = 2 } }]')
+  extra='effects = [{ dice = { when = "condition/resisting-fear", by = 2 } }]')
 # Not with Pain Resistance (Core p.74, GRW p.84), pain editor or damage compensators. Ruling (user, 2026-12-24): ignores boxes on each monitor.
 q("high-pain-tolerance", P, "ratings = [7, 14, 21]", ("High Pain Tolerance", 74),
-  ("Hohe Schmerztoleranz", 84), requires='{ not = { any = [{ adept-power = "pain-resistance" }, { gear = "bio/pain-editor" }, { gear = "bio/damage-compensators" }] } }',
+  ("Hohe Schmerztoleranz", 84), requires='{ not = { any = [{ adept-power = "adept-power/pain-resistance" }, { gear = "bio/pain-editor" }, { gear = "bio/damage-compensators" }] } }',
   extra='effects = [{ modify = { stat = "wound-boxes-ignored", by = [1, 2, 3] } }]')
 HOME_GROUND = ["astral-acclimation", "you-know-a-guy", "digital-turf", "the-transporter",
                "on-the-lam", "street-politics"]
@@ -109,37 +109,37 @@ q("home-ground", P, "karma-parts.category = [\n    "
 repeatable = true
 # The Transporter: chase tests and Sneaking per GRW p.87; Core p.75 says Evasion tests (DE wins).
 effects = [
-    { dice = { when = "in-home-ground-host", by = { category = { digital-turf = 2 } } } },
-    { dice = { when = "chasing-on-home-ground", by = { category = { the-transporter = 2 } } } },
-    { dice = { pool = { skill = "sneaking" }, by = { category = { the-transporter = 2 } }, when = "evading-on-home-ground" } },
-    { dice = { when = "finding-a-hideout", by = { category = { on-the-lam = 2 } } } },
-    { dice = { pool = "knowledge", when = "gang-knowledge", by = { category = { street-politics = 2 } } } },
+    { dice = { when = "condition/in-home-ground-host", by = { category = { digital-turf = 2 } } } },
+    { dice = { when = "condition/chasing-on-home-ground", by = { category = { the-transporter = 2 } } } },
+    { dice = { pool = { skill = "skill/sneaking" }, by = { category = { the-transporter = 2 } }, when = "condition/evading-on-home-ground" } },
+    { dice = { when = "condition/finding-a-hideout", by = { category = { on-the-lam = 2 } } } },
+    { dice = { pool = "knowledge", when = "condition/gang-knowledge", by = { category = { street-politics = 2 } } } },
 ]''',
   note="Astral Acclimation (background count) and You Know a Guy (Street Cred).")
 q("human-looking", P, "karma = 6", ("Human-Looking", 75), ("Menschliches Aussehen", 85),
-  requires='{ any = [{ metatype = "elf" }, { metatype = "dwarf" }, { metatype = "ork" }] }')
+  requires='{ any = [{ metatype = "metatype/elf" }, { metatype = "metatype/dwarf" }, { metatype = "metatype/ork" }] }')
 # The pick's `limits` split the levels over the limits (Core p.75, GRW p.84).
 q("indomitable", P, "ratings = [8, 16, 24]", ("Indomitable", 75), ("Durchsetzungskraft", 84),
   extra='effects = [{ modify = { stat = { limit = "chosen" }, by = 1 } }]')
 # Technical skills per GRW p.86; Core p.75 says Mechanical tests (DE wins).
 q("juryrigger", P, "karma = 10", ("Juryrigger", 75), ("Technisches Improvisationstalent", 86),
   extra='''effects = [
-    { dice = { pool = { category = "technical" }, by = 2, when = "juryrigging" } },
-    { threshold = { pool = { category = "technical" }, by = -1, when = "juryrigging" } },
+    { dice = { pool = { category = "technical" }, by = 2, when = "condition/juryrigging" } },
+    { threshold = { pool = { category = "technical" }, by = -1, when = "condition/juryrigging" } },
 ]''')
 q("lucky", P, "karma = 12", ("Lucky", 76), ("Glück", 84),
-  requires='{ not = { quality = "exceptional-attribute" } }',
+  requires='{ not = { quality = "quality/exceptional-attribute" } }',
   extra='effects = [{ modify = { stat = { attribute-max = "edge" }, by = 1 } }]')
 q("magic-resistance", P, "ratings = [6, 12, 18, 24]", ("Magic Resistance", 76),
   ("Magieresistenz", 85), requires=f'{{ not = {{ any = ["magic", {DRAKE}] }} }}',
-  extra='effects = [{ dice = { when = "resisting-spells", by = [1, 2, 3, 4] } }]')
+  extra='effects = [{ dice = { when = "condition/resisting-spells", by = [1, 2, 3, 4] } }]')
 # Awakened only per the mentor spirit rules (Core p.320 / GRW p.319), not the quality text.
 q("mentor-spirit", P, "karma = 5", ("Mentor Spirit", 76), ("Schutzgeist", 86), requires=MAGIC,
   extra='mentor = "any"')
 q("natural-athlete", P, "karma = 7", ("Natural Athlete", 76), ("Bewegungstalent", 84),
   extra='''effects = [
-    { dice = { pool = { skill = "running" }, by = 2 } },
-    { dice = { pool = { skill = "gymnastics" }, by = 2 } },
+    { dice = { pool = { skill = "skill/running" }, by = 2 } },
+    { dice = { pool = { skill = "skill/gymnastics" }, by = 2 } },
 ]''')
 q("natural-hardening", P, "karma = 10", ("Natural Hardening", 76), ("Natürliche Härte", 85),
   extra='effects = [{ modify = { stat = "biofeedback-filtering", by = 1 } }]')
@@ -149,17 +149,17 @@ q("photographic-memory", P, "karma = 6", ("Photographic Memory", 76),
   ("Fotografisches Gedächtnis", 84),
   extra='effects = [{ dice = { pool = { test = "memory" }, by = 2 } }]')
 q("quick-healer", P, "karma = 3", ("Quick Healer", 77), ("Schnellheilung", 85),
-  extra='effects = [{ dice = { when = "healing", by = 2 } }]')
+  extra='effects = [{ dice = { when = "condition/healing", by = 2 } }]')
 q("resistance-to-pathogens-toxins", P, 'karma-parts.resists = [{ id = "pathogens", karma = 4 }, { id = "toxins", karma = 4 }, { id = "both", karma = 8 }]', ("Resistance to Pathogens/Toxins", 77),
   ("Pathogen- und Toxinresistenz", 85), requires=NOT_WEAK,
   extra='''effects = [
     { dice = { pool = { test = "toxin-resistance" }, by = { resists = { toxins = 1, both = 1 } } } },
-    { dice = { when = "resisting-pathogens", by = { resists = { pathogens = 1, both = 1 } } } },
+    { dice = { when = "condition/resisting-pathogens", by = { resists = { pathogens = 1, both = 1 } } } },
 ]''')
 # Core p.77 / GRW p.84; `spirit` names the type. Watchers and minions are no spirit type here.
 q("spirit-affinity", P, "karma = 7", ("Spirit Affinity", 77), ("Freundliche Geister", 84),
   requires=MAGIC, extra='''effects = [
-    { dice = { pool = { spirit = { skill = "binding", type = "chosen" } }, by = 1 } },
+    { dice = { pool = { spirit = { skill = "skill/binding", type = "chosen" } }, by = 1 } },
     { modify = { stat = { spirit-services = "chosen" }, by = 1 } },
 ]''')
 q("toughness", P, "karma = 9", ("Toughness", 77), ("Zähigkeit", 87),
@@ -175,15 +175,15 @@ effects = [
     { dice = { pool = { category = "social" }, by = { severity = { severe = -2, burnout = -3 } } } },
     { dice = { pool = { test = "composure" }, by = { severity = { severe = -2, burnout = -3 } } } },
     { dice = { pool = { test = "judge-intentions" }, by = { severity = { severe = -2, burnout = -3 } } } },
-    { dice = { by = { severity = { mild = -2, moderate = -4, severe = -4, burnout = -6 } }, when = "in-withdrawal" } },
+    { dice = { by = { severity = { mild = -2, moderate = -4, severe = -4, burnout = -6 } }, when = "condition/in-withdrawal" } },
 ]''')
 # Ruling: Physical Tests = tests using a Physical attribute (GRW p.89); while exposed (GRW p.89, DE wins).
 q("allergy", N, 'karma-parts.prevalence = [{ id = "uncommon", karma = 2 }, { id = "common", karma = 7 }]\n'
   'karma-parts.severity = [{ id = "mild", karma = 3 }, { id = "moderate", karma = 8 }, { id = "severe", karma = 13 }, { id = "extreme", karma = 18 }]', ("Allergy", 78), ("Allergie", 88),
   extra='''effects = [
-    { dice = { pool = { attributes = "physical" }, by = { severity = { mild = -2, moderate = -4 } }, when = "allergen-exposure" } },
-    { dice = { by = { severity = { severe = -4, extreme = -6 } }, when = "allergen-exposure" } },
-    { dice = { by = { severity = { mild = -1, moderate = -2, severe = -3, extreme = -4 } }, when = "allergen-attack" } },
+    { dice = { pool = { attributes = "physical" }, by = { severity = { mild = -2, moderate = -4 } }, when = "condition/allergen-exposure" } },
+    { dice = { by = { severity = { severe = -4, extreme = -6 } }, when = "condition/allergen-exposure" } },
+    { dice = { by = { severity = { mild = -1, moderate = -2, severe = -3, extreme = -4 } }, when = "condition/allergen-attack" } },
 ]''')
 q("astral-beacon", N, "karma = 10", ("Astral Beacon", 78), ("Astrales Leuchtfeuer", 89),
   requires=MAGIC)
@@ -199,13 +199,13 @@ q("combat-paralysis", N, "karma = 12", ("Combat Paralysis", 80), ("Kampflähmung
 # rounds up; DE wins). Applied by the play sheet; also in astral and Matrix combat (GRW).
 effects = [
     { dice = { pool = { test = "surprise" }, by = -3 } },
-    { threshold = { pool = { test = "composure" }, by = 1, when = "in-combat" } },
+    { threshold = { pool = { test = "composure" }, by = 1, when = "condition/in-combat" } },
 ]''')
 q("dependents", N, 'karma-parts.commitment = [{ id = "occasional-nuisance", karma = 3 }, { id = "regular-inconvenience", karma = 6 }, { id = "close-family", karma = 9 }]', ("Dependents", 80), ("Verpflichtungen", 95),
   extra='effects = [{ modify = { stat = "lifestyle-cost", by = { commitment = { occasional-nuisance = 10, regular-inconvenience = 20, close-family = 30 } } } }]')
 q("distinctive-style", N, "karma = 5", ("Distinctive Style", 80), ("Auffälliger Stil", 89))
 q("elf-poser", N, "karma = 6", ("Elf Poser", 81), ("Elfenposer", 90),
-  requires='{ metatype = "human" }')
+  requires='{ metatype = "metatype/human" }')
 q("gremlins", N, "ratings = [4, 8, 12, 16]", ("Gremlins", 81), ("Gremlins", 91))
 # Core p.81 / GRW p.92: one active skill group, never one the character can't use.
 q("incompetent", N, "karma = 5", ("Incompetent", 81), ("Inkompetenz", 92),
@@ -225,7 +225,7 @@ q("low-pain-tolerance", N, "karma = 9", ("Low Pain Tolerance", 82),
   ("Niedrige Schmerztoleranz", 92),
   extra='effects = [{ modify = { stat = "wound-interval", by = -1 } }]')
 q("ork-poser", N, "karma = 6", ("Ork Poser", 82), ("Orkposer", 92),
-  requires='{ any = [{ metatype = "human" }, { metatype = "elf" }] }')
+  requires='{ any = [{ metatype = "metatype/human" }, { metatype = "metatype/elf" }] }')
 q("prejudiced", N, 'karma-parts.group = [{ id = "common", karma = 5 }, { id = "specific", karma = 3 }]\n'
   'karma-parts.degree = [{ id = "biased", karma = 0 }, { id = "outspoken", karma = 2 }, { id = "radical", karma = 5 }]', ("Prejudiced", 82), ("Vorurteile", 96))
 q("scorched", N, "karma = 10", ("Scorched", 83), ("Gezeichnet", 90),
@@ -234,20 +234,20 @@ q("sensitive-system", N, "karma = 12", ("Sensitive System", 83), ("Immunabstoßu
   extra="effects = [{ cyberware-essence = 2 }, \"no-bioware\"]",
   note="Body + Willpower (4) test before Drain or Fading (GRW p.92 errata).")
 q("simsense-vertigo", N, "karma = 5", ("Simsense Vertigo", 83), ("Simsinn-Desorientierung", 93),
-  extra='effects = [{ dice = { by = -2, when = "using-ar-vr-simsense" } }]')
+  extra='effects = [{ dice = { by = -2, when = "condition/using-ar-vr-simsense" } }]')
 q("sinner-layered", N, 'karma-parts.sin = [{ id = "national", karma = 5 }, { id = "criminal", karma = 10 }, { id = "corporate-limited", karma = 15 }, { id = "corporate", karma = 25 }]', ("SINner (Layered)", 84), ("SIN-Mensch", 93),
   note="Grants a SIN.")
 q("social-stress", N, "karma = 8", ("Social Stress", 85), ("Sozialstress", 94),
   extra='''effects = [
-    { glitch = { pool = { skill = "leadership" }, by = -1 } },
-    { glitch = { pool = { skill = "etiquette" }, by = -1 } },
+    { glitch = { pool = { skill = "skill/leadership" }, by = -1 } },
+    { glitch = { pool = { skill = "skill/etiquette" }, by = -1 } },
 ]''')
 # Magic users only per GRW p.90; Core p.85 is silent (DE wins). `spirit` names the type.
 q("spirit-bane", N, "karma = 7", ("Spirit Bane", 85), ("Feindliche Geister", 90), requires=MAGIC,
   extra='''effects = [
-    { dice = { pool = { spirit = { skill = "summoning", type = "chosen" } }, by = -2 } },
-    { dice = { pool = { spirit = { skill = "binding", type = "chosen" } }, by = -2 } },
-    { opposed = { pool = { spirit = { skill = "banishing", type = "chosen" } }, by = 2 } },
+    { dice = { pool = { spirit = { skill = "skill/summoning", type = "chosen" } }, by = -2 } },
+    { dice = { pool = { spirit = { skill = "skill/binding", type = "chosen" } }, by = -2 } },
+    { opposed = { pool = { spirit = { skill = "skill/banishing", type = "chosen" } }, by = 2 } },
 ]''')
 q("uncouth", N, "karma = 14", ("Uncouth", 85), ("Ungehobelt", 95),
   extra='''# Core p.85 / GRW p.95: every cost of Social skills doubles, points and Karma,
@@ -256,7 +256,7 @@ effects = [
     { cost = { skills = { category = "social" }, factor = 2, skill-points = true, specializations = true } },
     { forbid-groups = { category = "social" } },
     { unaware = { category = "social" } },
-    { dice = { by = -2, when = "resisting-impulsive-acts" } },
+    { dice = { by = -2, when = "condition/resisting-impulsive-acts" } },
 ]''')
 q("uneducated", N, "karma = 8", ("Uneducated", 87), ("Ungebildet", 94),
   extra='''# Core p.87 / GRW p.94 (errata: "Karmakosten" -> "(Karma-)Kosten"): points and Karma
@@ -269,25 +269,25 @@ effects = [
     { unaware = { knowledge = ["academic", "professional"] } },
 ]''')
 q("unsteady-hands", N, "karma = 7", ("Unsteady Hands", 87), ("Händezittern", 91),
-  extra='effects = [{ dice = { pool = { attribute = "agility" }, by = -2, when = "unsteady-hands-episode" } }]')
+  extra='effects = [{ dice = { pool = { attribute = "agility" }, by = -2, when = "condition/unsteady-hands-episode" } }]')
 q("weak-immune-system", N, "karma = 10", ("Weak Immune System", 87),
   ("Schwaches Immunsystem", 93),
-  requires='{ not = { any = [{ quality = "natural-immunity" }, { quality = "resistance-to-pathogens-toxins" }] } }',
+  requires='{ not = { any = [{ quality = "quality/natural-immunity" }, { quality = "quality/resistance-to-pathogens-toxins" }] } }',
   note="Disease and toxin resistance penalties.")
 
 # Street Grimoire (SG p.176-178, p.199 / SG-DE p.206-209, p.230-231).
 def sg(id, kind, cost, en, de, **more):
     q(id, kind, cost, (*en, "sg"), (*de, "sg-de"), **more)
 
-ADEPTS = '{ any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }'
+ADEPTS = '{ any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }'
 # Improved Ability's skills per Way: active skills only.
-IMPROVED = 'id = "improved-ability", skills = '
+IMPROVED = 'id = "adept-power/improved-ability", skills = '
 
 def way(id, cost, en, de, powers=(), before="", after="", mentor=None, effects=None, note=None):
     """A Way: `powers` are ids or raw `{ ... }` bodies; `before` a comment for the list,
     `after` other raw `way` keys."""
     keys = ["powers = [\n" + "".join(
-        "    { " + (p if "=" in p else f'id = "{p}"') + " },\n" for p in powers) + "]"] if powers else []
+        "    { " + (p if "=" in p else f'id = "adept-power/{p}"') + " },\n" for p in powers) + "]"] if powers else []
     lines = ([f'mentor = "{mentor}"'] if mentor else []) + ([effects] if effects else [])
     lines += [before] if before else []
     lines += [f"way.{k}" for k in keys + ([after] if after else [])] or ["way = {}"]
@@ -296,13 +296,13 @@ def way(id, cost, en, de, powers=(), before="", after="", mentor=None, effects=N
 way("artisans-way", 20, ("The Artisan's Way", 176), ("Der Weg des Handwerkers", 208),
     ["analytics", "enhanced-perception", "heightened-concentration",
      IMPROVED + '[{ category = "technical" }, { category = "vehicle" }]',
-     'id = "improved-potential", limits = ["mental"]', "metabolic-control", "three-dimensional-memory"],
+     'id = "adept-power/improved-potential", limits = ["mental"]', "metabolic-control", "three-dimensional-memory"],
     after='qi-foci = [{ category = "technical" }, { category = "vehicle" }]',
     note="Adept Centering for Vehicle and Technical skills (stage 10).")
 way("artists-way", 20, ("The Artist's Way", 176), ("Der Weg des Künstlers", 209),
-    ["astral-perception", "cool-resolve", "enhanced-perception", IMPROVED + '[{ skill = "artisan" }]',
+    ["astral-perception", "cool-resolve", "enhanced-perception", IMPROVED + '[{ skill = "skill/artisan" }]',
      "kinesics-mastery", "metabolic-control", "voice-control"],
-    before="# EN also lists Three-Dimensional Memory; DE wins.", after='qi-foci = [{ skill = "artisan" }]',
+    before="# EN also lists Three-Dimensional Memory; DE wins.", after='qi-foci = [{ skill = "skill/artisan" }]',
     note="Adept Centering for artistic Performance and Artisan tests (stage 10).")
 way("athletes-way", 20, ("The Athlete's Way", 176), ("Der Weg des Athleten", 207),
     ["improved-ability", "improved-physical-attribute", "improved-potential", "pain-resistance",
@@ -314,8 +314,8 @@ way("beasts-way", 20, ("The Beast's Way", 176), ("Der Weg des Tiers", 209),
      "killing-hands", "magic-sense", "motion-sense", "mystic-armor", "traceless-walk"],
     before="# One power off the list: dropped by the EN errata, not in DE.", mentor="animal",
     effects='''effects = [
-    { dice = { pool = { skill = "animal-handling" }, by = 1, when = "handling-animals-not-prey" } },
-    { dice = { pool = { skill = "animal-handling" }, by = 4, when = "handling-mentors-animal" } },
+    { dice = { pool = { skill = "skill/animal-handling" }, by = 1, when = "condition/handling-animals-not-prey" } },
+    { dice = { pool = { skill = "skill/animal-handling" }, by = 4, when = "condition/handling-mentors-animal" } },
 ]''')
 way("burnouts-way", 15, ("The Burnout's Way", 177), ("Der Weg des Ausgebrannten", 207),
     after="standard-as-alphaware = true", note="Lost after +2 Magic (stage 10).")
@@ -325,10 +325,10 @@ way("invisible-way", 20, ("The Invisible Way", 177), ("Der Unsichtbare Weg", 209
     before="# EN also lists Light Body (errata: was Great Leap); DE wins.",
     after='qi-foci = [{ category = "physical" }]')
 way("magicians-way", 20, ("The Magician's Way", 178), ("Der Weg des Zauberers", 209),
-    after='except = ["improved-reflexes"]', note="Every metamagic is open (SG-DE errata; stage 10).")
+    after='except = ["adept-power/improved-reflexes"]', note="Every metamagic is open (SG-DE errata; stage 10).")
 way("speakers-way", 20, ("The Speaker's Way", 178), ("Der Weg des Sprechers", 209),
     ["analytics", "cool-resolve", "enhanced-perception", IMPROVED + '[{ category = "social" }]',
-     'id = "improved-potential", limits = ["mental", "social"]', "kinesics-mastery",
+     'id = "adept-power/improved-potential", limits = ["mental", "social"]', "kinesics-mastery",
      "three-dimensional-memory", "voice-control"],
     after='qi-foci = [{ category = "social" }]',
     note="+1 die with Flexible Signature and Masking (stage 10).")
@@ -336,23 +336,23 @@ way("spiritual-way", 20, ("The Spiritual Way", 178), ("Der Geisterweg", 208),
     ["astral-perception", "elemental-strike", "elemental-weapon", "enhanced-perception",
      "killing-hands", "magic-sense", "mystic-armor"], after="other-way = true", mentor="any",
     effects='''effects = [
-    { dice = { pool = { skill = "summoning" }, by = 1 } },
-    { dice = { pool = { skill = "binding" }, by = 1 } },
-    { dice = { pool = { skill = "banishing" }, by = 1 } },
-    { dice = { pool = { category = "social" }, by = 2, when = "same-mentor-spirit" } },
+    { dice = { pool = { skill = "skill/summoning" }, by = 1 } },
+    { dice = { pool = { skill = "skill/binding" }, by = 1 } },
+    { dice = { pool = { skill = "skill/banishing" }, by = 1 } },
+    { dice = { pool = { category = "social" }, by = 2, when = "condition/same-mentor-spirit" } },
 ]''')
 way("warriors-way", 20, ("The Warrior's Way", 178), ("Der Weg des Kriegers", 208),
     ["blind-fighting", "combat-sense", "counterstrike", "critical-strike",
-     IMPROVED + '[{ category = "combat" }]', 'id = "improved-potential", limits = ["physical"]',
+     IMPROVED + '[{ category = "combat" }]', 'id = "adept-power/improved-potential", limits = ["physical"]',
      "killing-hands", "missile-mastery", "motion-sense", "rapid-draw"],
     before="# Improved Ability: EN any skill, DE combat skills; DE wins.", after='foci = ["focus/weapon"]')
 sg("spirit-champion", P, "karma = 14", ("Spirit Champion", 199), ("Held der Geisterwelt", 231), requires=MAGIC,
   extra='''effects = [
-    { dice = { pool = { skill = "summoning" }, by = 1, when = "summoning-with-extra-reagents" } },
-    { dice = { pool = { skill = "binding" }, by = 1 } },
+    { dice = { pool = { skill = "skill/summoning" }, by = 1, when = "condition/summoning-with-extra-reagents" } },
+    { dice = { pool = { skill = "skill/binding" }, by = 1 } },
 ]''', note="Binding takes only Force x 20 drams of reagents.")
 sg("spirit-pariah", N, "karma = 14", ("Spirit Pariah", 199), ("Ausgestoßener der Geisterwelt", 230), requires=MAGIC,
-  extra='effects = [{ dice = { pool = { skill = "binding" }, by = -1 } }]',
+  extra='effects = [{ dice = { pool = { skill = "skill/binding" }, by = -1 } }]',
   note="Summoning takes Force x 5 drams of reagents, Binding Force x 30.")
 
 # Mastery qualities (Forbidden Arcana p.30-42 / Verbotene Künste p.32-44), in EN order; DE
@@ -360,22 +360,22 @@ sg("spirit-pariah", N, "karma = 14", ("Spirit Pariah", 199), ("Ausgestoßener de
 def rated(skill, *min, specs=()):
     """A skill at `min` (one per level) with one of `specs`."""
     specs = f", specializations = {toml_ids(specs)}" if specs else ""
-    return f'{{ skill-rating = {{ id = "{skill}", min = {list(min)}{specs} }} }}'
+    return f'{{ skill-rating = {{ id = "skill/{skill}", min = {list(min)}{specs} }} }}'
 
 def knows(skill, min):
-    return f'{{ knowledge-rating = {{ id = "{skill}", min = [{min}] }} }}'
+    return f'{{ knowledge-rating = {{ id = "knowledge-skill/{skill}", min = [{min}] }} }}'
 
 def toml_ids(ids):
     return "[" + ", ".join(f'"{i}"' for i in ids) + "]"
 
 def spells(count, *ids):
-    return f"{{ spells-among = {{ ids = {toml_ids(ids)}, count = {count} }} }}"
+    return f"{{ spells-among = {{ ids = {toml_ids(f'spell/{i}' for i in ids)}, count = {count} }} }}"
 
 def power(id):
-    return f'{{ adept-power = "{id}" }}'
+    return f'{{ adept-power = "adept-power/{id}" }}'
 
 def can(skill):
-    return f'{{ skill = "{skill}" }}'
+    return f'{{ skill = "skill/{skill}" }}'
 
 def either(*requires):
     return "{ any = [\n        " + ",\n        ".join(requires) + ",\n    ] }"
@@ -384,7 +384,7 @@ def every(*requires):
     return "{ all = [" + ", ".join(requires) + "] }"
 
 def forbid(*skills):
-    return "effects = [" + ", ".join(f'{{ forbid-skills = {{ skill = "{s}" }} }}' for s in skills) + "]"
+    return "effects = [" + ", ".join(f'{{ forbid-skills = {{ skill = "skill/{s}" }} }}' for s in skills) + "]"
 
 # A tradition in the quality's brackets covers its branches too (ruling, user 2026-12-22).
 BLACK_MAGIC = ["black-magic", "black-magic-traditional"]
@@ -400,7 +400,7 @@ WUXING = ["wuxing"]
 def mastery(id, karma, en, de, *requires, traditions=(), levels=1, aspected=None, discount=None, extra=None, note=None):
     """`karma` per level; `requires` must all hold; `discount` is Karma off each spell."""
     cost = f"karma = {karma}" if levels == 1 else f"ratings = {[karma * n for n in range(1, levels + 1)]}"
-    keys = [f"traditions = {toml_ids(traditions)}"] if traditions else []
+    keys = [f"traditions = {toml_ids(f'tradition/{t}' for t in traditions)}"] if traditions else []
     keys += [f"aspected-karma = {aspected}"] if aspected else []
     keys += [f"spell-discount = {discount}"] if discount else []
     lines = ["mastery = { " + ", ".join(keys) + " }" if keys else "mastery = {}"] + ([extra] if extra else [])
@@ -458,7 +458,7 @@ mastery("charlatan", 10, ("Charlatan", 34), ("Scharlatan", 41),
         note="Stage magic hides spellcasting and penalizes assensing.")
 mastery("chosen-follower", 10, ("Chosen Follower", 35), ("Auserwählter Jünger", 34),
         "# The two Ways bring a mentor spirit of their own.\n    "
-        + either(*(f'{{ quality = "{i}" }}' for i in ["mentor-spirit", "beasts-way", "spiritual-way"])),
+        + either(*(f'{{ quality = "quality/{i}" }}' for i in ["mentor-spirit", "beasts-way", "spiritual-way"])),
         note="The mentor teaches at solstices and equinoxes (career).")
 mastery("close-combat-mage", 5, ("Close Combat Mage", 35), ("Zauberarchitekt", 43), rated("spellcasting", 4, 8, 12), NOT_YET,
         levels=3, note="Needs the Spell Shaping metamagic (stage 10); one benefit to it per level.")
@@ -571,43 +571,43 @@ ht("barrens-rat", P, 5, "Barrens Rat", "Slumratte",
    note="Concealability -1 for Agility / 2 (rounded up) hidden items (stage 9).")
 ht("elemental-focus", P, 10, "Elemental Focus", "Konzentriertes Element", requires=MAGIC,
    extra="repeatable = true\n"
-   'effects = [{ dice = { when = "casting-the-focused-element", by = 2 } }]',
+   'effects = [{ dice = { when = "condition/casting-the-focused-element", by = 2 } }]',
    note="Drain from these spells is elemental damage with its secondary effects.")
 ht("poisoner", P, 5, "Poisoner", "Giftmischer", note="Toxins used get Power +1 (stage 9).")
 ht("practice-practice-practice", P, 2, "Practice, Practice, Practice", "Übung, Übung, Übung",
    extra="repeatable = true", note="Limit +1 with the one non-combat skill `detail` names.")
 ht("code-of-honor-avenging-angel", N, 8, "Code of Honor: Avenging Angel", "Ehrenkodex: Racheengel",
-   extra='effects = [{ dice = { when = "killed-the-undeserving", by = -1 } }]')
+   extra='effects = [{ dice = { when = "condition/killed-the-undeserving", by = -1 } }]')
 # EN Social tests, DE tests with Social skills; DE wins.
 ht("faceless", N, 6, "Faceless", "Gesichtslos",
-   extra='effects = [{ dice = { pool = { category = "social" }, by = -2, when = "face-not-hidden" } }]')
+   extra='effects = [{ dice = { pool = { category = "social" }, by = -2, when = "condition/face-not-hidden" } }]')
 ht("impassive", N, 7, "Impassive", "Mitleidlos", note="Social limit -1 except with Intimidation.")
 
 # Better Than Bad p.139, p.160-162 / Schattenhelden p.144-145, p.166-168.
 def btb(id, kind, cost, en, de, **more):
     q(id, kind, cost, (*en, "btb"), (*de, "sh"), **more)
 
-TECHNOMANCER = '{ magic-type = "technomancer" }'
+TECHNOMANCER = '{ magic-type = "magic-type/technomancer" }'
 # Neither Awakened, technomancer nor drake (rulings, user 2026-12-22).
 MUNDANE = f'{{ not = {{ any = ["magic", {TECHNOMANCER}, {DRAKE}] }} }}'
 btb("social-chameleon", P, "karma = 7", ("Social Chameleon", 139), ("Gern gesehen", 144),
-    extra='effects = [{ dice = { pool = { skill = "etiquette" }, by = 2 } }]')
+    extra='effects = [{ dice = { pool = { skill = "skill/etiquette" }, by = 2 } }]')
 btb("hair-trigger", P, "karma = 2", ("Hair Trigger", 160), ("Virtuellkinetischer Blitz", 167), requires=TECHNOMANCER,
     note="Enters hot-sim as a Free Action; with a control rig, jumps in as a Simple Action.")
 btb("hi-rez", P, "karma = 4", ("Hi-Rez", 160), ("Hochauflösend", 166), requires=TECHNOMANCER,
-    extra='effects = [{ dice = { pool = { matrix-action = "matrix-perception" }, by = 2 } }]',
+    extra='effects = [{ dice = { pool = { matrix-action = "matrix-action/matrix-perception" }, by = 2 } }]',
     note="Looks for hidden icons as a Free Action once per Combat Turn.")
 btb("instinctive-hack", P, "karma = 2", ("Instinctive Hack", 160), ("Instinktives Hacking", 167),
     note="One of four Matrix actions before the first Initiative, unless surprised.")
 btb("prototype-materials", P, "karma = 5", ("Prototype Materials", 160), ("Prototypenteile", 167), requires=MUNDANE,
     extra="# Also takes the gamemaster's approval. Opens level 3 of Special Modifications.")
 btb("rabble-rouser", P, "karma = 6", ("Rabble Rouser", 161), ("Aufrührer", 166),
-    extra='effects = [{ dice = { pool = { category = "social" }, by = 2, when = "influencing-a-crowd" } }]')
+    extra='effects = [{ dice = { pool = { category = "social" }, by = 2, when = "condition/influencing-a-crowd" } }]')
 btb("shoot-first", P, "karma = 2", ("Shoot First, Don't Ask Questions", 161), ("Erst schießen, dann nicht fragen", 166),
-    extra='effects = [{ threshold = { pool = { category = "combat" }, by = -1, when = "quick-drawing" } }]',
+    extra='effects = [{ threshold = { pool = { category = "combat" }, by = -1, when = "condition/quick-drawing" } }]',
     note="Hits (DE: net hits) on a won Surprise test raise the Initiative Score for a turn.")
 btb("special-modifications", P, "ratings = [5, 10, 15]", ("Special Modifications", 161), ("Spezialmodifikationen", 167),
-    requires=every(MUNDANE, '{ any = [{ rating-max = 2 }, { quality = "prototype-materials" }] }'),
+    requires=every(MUNDANE, '{ any = [{ rating-max = 2 }, { quality = "quality/prototype-materials" }] }'),
     note="Improves one weapon per level (stage 9).")
 btb("elemental-attunement", P, "karma = 5", ("Elemental Attunement", 161), ("Elementare Einstimmung", 167),
     requires=every(*map(power, ["killing-hands", "elemental-strike", "elemental-body"])), extra="mastery = {}",
@@ -629,21 +629,21 @@ def adl(id, cost, en, de, page, **more):
     q(id, N, cost, (en, page, "sota-adl"), (de, page, "sota-adl"), **more)
 
 adl("arcology-fever", "karma = 10", "Arcology Fever", "Arkologiekoller", 147,
-    extra='effects = [{ dice = { when = "gripped-by-arcology-fever", by = -3 } }]')
+    extra='effects = [{ dice = { when = "condition/gripped-by-arcology-fever", by = -3 } }]')
 adl("volks-sin", 'karma-parts.sin = [{ id = "normal", karma = 3 }, { id = "criminal", karma = 10 }]',
-    "VolksSIN", "VolksSIN", 148, requires='{ not = { quality = "sinner-layered" } }',
+    "VolksSIN", "VolksSIN", 148, requires='{ not = { quality = "quality/sinner-layered" } }',
     note="Grants a SIN, valid in Berlin only.")
 
 # Howling Shadows p.163-164 / Critterkompendium p.159-160.
-LATENT = '{ quality = "latent-dracomorphosis" }'
+LATENT = '{ quality = "quality/latent-dracomorphosis" }'
 def hs(id, karma, en, de, **more):
     q(id, P, f"karma = {karma}", (*en, "hs"), (*de, "ck"), **more)
 
 # Technomancers: Magic and Resonance exclude each other (ruling, user 2026-12-22).
 hs("drake", 75, ("Drake", 163), ("Drake", 159),
    requires=f'{{ not = {{ any = [{LATENT}, {TECHNOMANCER}] }} }}',
-   extra='drake = { magic = 1, element = "fire", element-karma = 15 }\n'
-         'effects = [{ grant = { quality = "wanted" } }]')
+   extra='drake = { magic = 1, element = "element/fire", element-karma = 15 }\n'
+         'effects = [{ grant = { quality = "quality/wanted" } }]')
 hs("latent-dracomorphosis", 5, ("Latent Dracomorphosis", 164), ("Latente Dracomorphose", 160),
    requires=f'{{ not = {DRAKE} }}',
    extra="# Nor with Infected or Changeling qualities, once the data has them.",
@@ -738,7 +738,7 @@ for i, line in enumerate(src):
 
 rules = ["# Notoriety: Core p.368, GRW p.371; Bad Rep +3: Core p.79, GRW p.89.\n\n" + TRAITS_RULES]
 for id, kind, cost, requires, extra, note, en, de in Q:
-    lines = ["[[quality]]", f'id = "{id}"', f'kind = "{kind}"']
+    lines = ["[[quality]]", f'id = "quality/{id}"', f'kind = "{kind}"']
     if id in pre:
         lines.append(pre[id])
     lines.append(cost)
@@ -755,8 +755,8 @@ for id, kind, cost, requires, extra, note, en, de in Q:
 write("data/qualities.toml", "\n".join(rules))
 
 named = [*TRAITS, *((e[0], e[6], e[7]) for e in Q)]
-write("data/lang/en/qualities.toml", texts(named, 1, "sr5", CHOICES))
-write("data/lang/de/qualities.toml", texts(named, 2, "sr5-de", CHOICES))
+write("data/lang/en/qualities.toml", texts(named, 1, "sr5", CHOICES, kind="quality"))
+write("data/lang/de/qualities.toml", texts(named, 2, "sr5-de", CHOICES, kind="quality"))
 
 # Rule options: readings of Uncouth/Uneducated that leave a cost undoubled (RAW doubles
 # every cost, GRW p.94 errata "(Karma-)Kosten").
@@ -780,11 +780,11 @@ OPTIONS = [
 for id, quality, flag, choice, _, _ in OPTIONS:
     write(f"data/options/{id}.toml",
         f'[[choice]]\nid = "{choice}"\n\n[[choice.patch]]\nfile = "qualities.toml"\n'
-        f'id = "{quality}"\nset = {{ "effects.cost.{flag}" = false }}\n')
+        f'id = "quality/{quality}"\nset = {{ "effects.cost.{flag}" = false }}\n')
 
 def option_text(lang, book):
     return "\n".join(
-        f'[{id}]\nname = "{texts[0]}"\nsource = {{ book = "{book}", page = {texts[2]} }}\n'
+        f'["option/{id}"]\nname = "{texts[0]}"\nsource = {{ book = "book/{book}", page = {texts[2]} }}\n'
         f'choices = {{ {choice} = "{texts[1]}" }}\n'
         for id, _, _, choice, *langs in OPTIONS for texts in [langs[lang]]
     )

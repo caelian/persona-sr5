@@ -5,180 +5,180 @@
 # whose id the pick's `detail` holds.
 
 [[ritual]]
-id = "curse"
+id = "ritual/curse"
 
 [[ritual]]
-id = "prodigal-spell"
+id = "ritual/prodigal-spell"
 
 [[ritual]]
-id = "remote-sensing"
+id = "ritual/remote-sensing"
 
 [[ritual]]
-id = "ward"
+id = "ritual/ward"
 
 [[ritual]]
-id = "circle-of-protection"
+id = "ritual/circle-of-protection"
 
 [[ritual]]
-id = "circle-of-healing"
+id = "ritual/circle-of-healing"
 
 [[ritual]]
-id = "renascence"
+id = "ritual/renascence"
 
 [[ritual]]
-id = "watcher"
+id = "ritual/watcher"
 
 [[ritual]]
-id = "homunculus"
+id = "ritual/homunculus"
 
 [[ritual]]
-id = "aspect-mana-line"
+id = "ritual/aspect-mana-line"
 
 [[ritual]]
-id = "alarm-ward"
+id = "ritual/alarm-ward"
 
 [[ritual]]
-id = "ally-conjuration"
+id = "ritual/ally-conjuration"
 
 [[ritual]]
-id = "astral-doppelganger"
+id = "ritual/astral-doppelganger"
 
 [[ritual]]
-id = "atonement"
+id = "ritual/atonement"
 
 [[ritual]]
-id = "attune-animal"
-requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
+id = "ritual/attune-animal"
+requires = { any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }
 
 [[ritual]]
-id = "attune-item"
-requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
+id = "ritual/attune-item"
+requires = { any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }
 
 [[ritual]]
-id = "augury-and-sortilege"
+id = "ritual/augury-and-sortilege"
 
 [[ritual]]
-id = "blood-bond"
+id = "ritual/blood-bond"
 
 [[ritual]]
-id = "blood-rite"
+id = "ritual/blood-rite"
 
 [[ritual]]
-id = "blood-sight"
+id = "ritual/blood-sight"
 
 [[ritual]]
-id = "calling-spirit-type"
+id = "ritual/calling-spirit-type"
 version = "spirit"
 
 [[ritual]]
-id = "charged-ward"
+id = "ritual/charged-ward"
 
 [[ritual]]
-id = "circle-of-cleansing"
+id = "ritual/circle-of-cleansing"
 
 [[ritual]]
-id = "death-mark"
+id = "ritual/death-mark"
 
 [[ritual]]
-id = "dispersion-circle"
+id = "ritual/dispersion-circle"
 
 [[ritual]]
-id = "door-wards"
+id = "ritual/door-wards"
 
 [[ritual]]
-id = "empower"
-requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
+id = "ritual/empower"
+requires = { any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }
 
 [[ritual]]
-id = "grave-binding"
+id = "ritual/grave-binding"
 
 [[ritual]]
-id = "group-bond"
+id = "ritual/group-bond"
 
 [[ritual]]
-id = "imbue-item"
+id = "ritual/imbue-item"
 
 [[ritual]]
-id = "kything"
+id = "ritual/kything"
 
 [[ritual]]
-id = "far-sensing"
+id = "ritual/far-sensing"
 
 [[ritual]]
-id = "leeching"
+id = "ritual/leeching"
 
 [[ritual]]
-id = "ley-sight"
+id = "ritual/ley-sight"
 
 [[ritual]]
-id = "light-of-dharma"
+id = "ritual/light-of-dharma"
 
 [[ritual]]
-id = "living-vessel-preparation"
+id = "ritual/living-vessel-preparation"
 
 [[ritual]]
-id = "manifest-sha"
+id = "ritual/manifest-sha"
 
 [[ritual]]
-id = "masking-ward"
+id = "ritual/masking-ward"
 
 [[ritual]]
-id = "obfuscating-ward"
+id = "ritual/obfuscating-ward"
 
 [[ritual]]
-id = "polarized-ward"
+id = "ritual/polarized-ward"
 
 [[ritual]]
-id = "recharge-reagents"
+id = "ritual/recharge-reagents"
 
 [[ritual]]
-id = "ritual-of-change"
+id = "ritual/ritual-of-change"
 
 [[ritual]]
-id = "smudging"
+id = "ritual/smudging"
 
 [[ritual]]
-id = "spirit-pact"
+id = "ritual/spirit-pact"
 
 [[ritual]]
-id = "summon-great-form-spirit"
+id = "ritual/summon-great-form-spirit"
 
 [[ritual]]
-id = "trap-ward"
+id = "ritual/trap-ward"
 
 [[ritual]]
-id = "whisper-of-bones"
+id = "ritual/whisper-of-bones"
 
 [[ritual]]
-id = "forest-transformation"
+id = "ritual/forest-transformation"
 
 [[ritual]]
-id = "necro-summoning"
+id = "ritual/necro-summoning"
 
 [[ritual]]
-id = "blood-bath"
-requires = { any = [{ magic-type = "adept" }, { magic-type = "mystic-adept" }] }
+id = "ritual/blood-bath"
+requires = { any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }
 
 [[ritual]]
-id = "blood-oath"
+id = "ritual/blood-oath"
 
 [[ritual]]
-id = "death-curse"
+id = "ritual/death-curse"
 
 [[ritual]]
-id = "guardian-bond"
+id = "ritual/guardian-bond"
 
 [[ritual]]
-id = "decrystalize"
+id = "ritual/decrystalize"
 
 [[ritual]]
-id = "mana-flow"
+id = "ritual/mana-flow"
 
 [[ritual]]
-id = "mana-ebb"
+id = "ritual/mana-ebb"
 
 [[ritual]]
-id = "corps-cadavre"
+id = "ritual/corps-cadavre"
 
 [[ritual]]
-id = "zombie"
+id = "ritual/zombie"

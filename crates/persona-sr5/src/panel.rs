@@ -380,40 +380,6 @@ fn to_fix(rules: &Rules, problems: Vec<Problem>, cx: &mut Context<Persona>) -> D
     section.children(rows.collect::<Vec<_>>())
 }
 
-/// What stands before a quoted id in core messages, and the category of its name; the
-/// longer of two endings comes first.
-const NAMED: [(&str, &str); 29] = [
-    ("metatype", "metatypes"),
-    ("magic type", "magic-types"),
-    ("tradition", "traditions"),
-    ("spell", "spells"),
-    ("preparation", "spells"),
-    ("ritual", "rituals"),
-    ("complex form", "complex-forms"),
-    ("drake power", "drake-powers"),
-    ("drake type has", "drake-powers"),
-    ("power", "adept-powers"),
-    ("drake type", "drake-types"),
-    ("element", "elements"),
-    ("group", "skill-groups"),
-    ("aspect", "skill-groups"),
-    ("skill", "skills"),
-    ("quality", "qualities"),
-    ("ruled out by", "qualities"),
-    ("mentor", "mentor-spirits"),
-    ("atrix action", "matrix-actions"),
-    ("spirit type", "spirits"),
-    ("lifestyle option", "lifestyle-options"),
-    ("entertainment", "entertainments"),
-    ("lifestyle", "lifestyles"),
-    ("option", "options"),
-    ("gear", "gear"),
-    ("into", "gear"),
-    ("needs", "gear"),
-    ("too high for", "gear"),
-    ("for", "skills"),
-];
-
 /// A core message with the names of the ids it quotes; what has none stays quoted.
 pub(super) fn with_names(rules: &Rules, message: &str) -> String {
     let mut shown = String::new();
@@ -421,20 +387,18 @@ pub(super) fn with_names(rules: &Rules, message: &str) -> String {
     while let Some((before, quoted)) = rest.split_once('`')
         && let Some((id, after)) = quoted.split_once('`')
     {
-        let kind = before.trim_end();
-        let category = NAMED.iter().find(|(end, _)| kind.ends_with(end));
-        // A part is named without its kind, after the item it is in.
-        let category = category.map(|(_, category)| *category);
-        let category = category.or(message.starts_with("gear").then_some("gear"));
-        let book = kind.ends_with("book");
-        let book = rules.books.iter().find(|b| book && b.id == id);
-        let text = category.and_then(|category| rules.text("en", category, id));
-        let name = book.map(|b| &b.name).or(text.map(|t| &t.name));
         shown += before;
-        shown += &name.map_or(format!("\"{id}\""), String::clone);
+        shown += &name_of(rules, id).map_or(format!("\"{id}\""), String::clone);
         rest = after;
     }
     shown + rest
+}
+
+/// The English name of any entry: its id says what kind it is, so no two share one.
+fn name_of<'a>(rules: &'a Rules, id: &str) -> Option<&'a String> {
+    let book = rules.books.iter().find(|b| b.id == id).map(|b| &b.name);
+    let mut texts = rules.texts["en"].values();
+    book.or_else(|| texts.find_map(|entries| Some(&entries.get(id)?.name)))
 }
 
 pub(super) fn capitalized(text: &str) -> String {
@@ -519,7 +483,7 @@ mod tests {
         };
         assert_tab(quality, "unknown quality", Tab::Qualities);
         let mentor = |c: &mut Character| {
-            type_of(c, "magician");
+            type_of(c, "magic-type/magician");
             c.qualities.push(QualityPick {
                 id: MENTOR_SPIRIT.into(),
                 ..Default::default()
@@ -528,7 +492,7 @@ mod tests {
         assert_tab(mentor, "needs a mentor", Tab::Magic);
         let ways = |c: &mut Character| {
             type_of(c, ADEPT);
-            c.rules.books.push("sg".into());
+            c.rules.books.push("book/sg".into());
             let (rules, _) = rules_and_human();
             let ways = rules.qualities.iter().filter(|q| q.way.is_some()).take(2);
             c.qualities.extend(ways.map(|q| QualityPick {
@@ -537,7 +501,11 @@ mod tests {
             }));
         };
         assert_tab(ways, "only one Way", Tab::Magic);
-        assert_tab(|c| type_of(c, "magician"), "needs a tradition", Tab::Magic);
+        assert_tab(
+            |c| type_of(c, "magic-type/magician"),
+            "needs a tradition",
+            Tab::Magic,
+        );
         assert_tab(|c| type_of(c, ADEPT), "Power Points:", Tab::Magic);
         let priority = |c: &mut Character| {
             natural(c);
@@ -557,7 +525,7 @@ mod tests {
         assert_tab(priority, "special attribute points", Tab::Attributes);
         let forms = |c: &mut Character| {
             priority(c);
-            type_of(c, "technomancer");
+            type_of(c, "magic-type/technomancer");
         };
         let gear = |c: &mut Character| {
             natural(c);
@@ -567,13 +535,13 @@ mod tests {
         assert_tab(natural, "lifestyle: none chosen", Tab::Lifestyle);
         let gym = |c: &mut Character| {
             natural(c);
-            let mut home = LifestylePick::new("street".into());
-            home.entertainments = vec![EntertainmentPick::new("gym".into())];
+            let mut home = LifestylePick::new("lifestyle/street".into());
+            home.entertainments = vec![EntertainmentPick::new("entertainment/gym".into())];
             c.lifestyles = vec![home];
         };
         assert_tab(
             gym,
-            "entertainment `gym`: not in the allowed",
+            "entertainment `entertainment/gym`: not in the allowed",
             Tab::Lifestyle,
         );
         let converted = |c: &mut Character| {
@@ -616,10 +584,12 @@ mod tests {
         };
         assert!(view("Power Points: 1 unspent"));
         assert!(view("Way discounts: 4, at most 3"));
-        assert!(view("mentor: free power `killing-hands` not picked"));
+        assert!(view(
+            "mentor: free power `adept-power/killing-hands` not picked"
+        ));
         assert!(!view("magician: needs a tradition"));
-        assert!(!view("spell `powerbolt`: listed twice"));
-        assert!(!view("unknown preparation `powerball`"));
+        assert!(!view("spell `spell/powerbolt`: listed twice"));
+        assert!(!view("unknown preparation `spell/powerball`"));
     }
 
     #[test]
@@ -629,18 +599,18 @@ mod tests {
             problem_tab(&rules, "drake: owed", &[Tab::Creation]),
             Tab::Creation
         );
-        let named = "quality `elemental-focus`: requirements not met";
+        let named = "quality `quality/elemental-focus`: requirements not met";
         assert_eq!(problem_tab(&rules, named, &ALL), Tab::Qualities);
-        let element = "quality `drake`: unknown element `x`";
+        let element = "quality `quality/drake`: unknown element `x`";
         assert_eq!(problem_tab(&rules, element, &ALL), Tab::Drake);
         // The mentor's skill is chosen beside it; without a Magic tab only Qualities has it.
-        let mentor = "quality `mentor-spirit`: needs a skill";
+        let mentor = "quality `quality/mentor-spirit`: needs a skill";
         assert_eq!(problem_tab(&rules, mentor, &ALL), Tab::Magic);
         assert_eq!(
             problem_tab(&rules, mentor, &[Tab::Qualities]),
             Tab::Qualities
         );
-        let drake = "quality `drake`: requirements not met";
+        let drake = "quality `quality/drake`: requirements not met";
         assert_eq!(problem_tab(&rules, drake, &ALL), Tab::Creation);
         let shown = [Tab::Creation, Tab::Resonance];
         assert_eq!(
@@ -654,22 +624,22 @@ mod tests {
         let (rules, _) = rules_and_human();
         for (message, shown) in [
             (
-                "magic type `mystic-adept`: not available at priority E",
+                "magic type `magic-type/mystic-adept`: not available at priority E",
                 "magic type Mystic Adept: not available at priority E",
             ),
             ("unknown metatype `dragon`", "unknown metatype \"dragon\""),
             ("knowledge `Law`: above 6", "knowledge \"Law\": above 6"),
-            ("book `sg`: x", "book Street Grimoire: x"),
+            ("book `book/sg`: x", "book Street Grimoire: x"),
             (
                 "gear `vision/contacts`: `vision/smartlink` is not at its rating",
                 "gear Contacts: Smartlink is not at its rating",
             ),
             (
-                "power `improved-ability`: level 3, at most 2 for `pistols` rated 4",
+                "power `adept-power/improved-ability`: level 3, at most 2 for `skill/pistols` rated 4",
                 "power Improved Ability (Skill): level 3, at most 2 for Pistols rated 4",
             ),
             (
-                "the drake type has `dual-natured` already",
+                "the drake type has `drake-power/dual-natured` already",
                 "the drake type has Dual Natured already",
             ),
             ("a lone ` stays", "a lone ` stays"),

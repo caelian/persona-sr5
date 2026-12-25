@@ -4,22 +4,22 @@ use super::*;
 fn round_trips_byte_identical() {
     let aspected = magical(
         PRIORITY,
-        "type = \"aspected-magician\"\naspect = \"sorcery\"",
+        "type = \"magic-type/aspected-magician\"\naspect = \"skill-group/sorcery\"",
         "magic = 2\n",
     );
     let adept = magical(
         PRIORITY,
-        "type = \"adept\"\nfree-skills = [\"pistols\"]",
+        "type = \"magic-type/adept\"\nfree-skills = [\"skill/pistols\"]",
         "magic = 6\n",
     );
     let magician = magical(
         PRIORITY,
-        "type = \"magician\"\n\n[[magic.spell]]\nid = \"fireball\"\n\n[[magic.spell]]\nid = \"increase-attribute\"\nattribute = \"body\"\n\n[[magic.ritual]]\nid = \"ward\"",
+        "type = \"magic-type/magician\"\n\n[[magic.spell]]\nid = \"spell/fireball\"\n\n[[magic.spell]]\nid = \"spell/increase-attribute\"\nattribute = \"body\"\n\n[[magic.ritual]]\nid = \"ritual/ward\"",
         "magic = 2\n",
     );
     let mystic = magical(
         PRIORITY,
-        "type = \"mystic-adept\"\npower-points = 2\n\n[[magic.power]]\nid = \"improved-reflexes\"\nlevel = 1\n\n[[magic.power]]\nid = \"critical-strike\"\nskill = \"blades\"",
+        "type = \"magic-type/mystic-adept\"\npower-points = 2\n\n[[magic.power]]\nid = \"adept-power/improved-reflexes\"\nlevel = 1\n\n[[magic.power]]\nid = \"adept-power/critical-strike\"\nskill = \"skill/blades\"",
         "magic = 2\n",
     );
     for text in [PRIORITY, POINT_BUY, &aspected, &adept, &magician, &mystic] {

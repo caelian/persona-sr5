@@ -4,341 +4,341 @@
 # without points (Hard Targets p.140), `replaces`: an entry of another book.
 
 [[entertainment]]
-id = "armory"
+id = "entertainment/armory"
 kind = "asset"
 points = 2
 cost = 1000
-free-from = "high"
+free-from = "lifestyle/high"
 
 [[entertainment]]
-id = "cleaning"
+id = "entertainment/cleaning"
 kind = "service"
 points = 1
 cost = 100
-free-from = "high"
+free-from = "lifestyle/high"
 repeatable = true
 
 [[entertainment]]
-id = "cleaning-mage"
+id = "entertainment/cleaning-mage"
 kind = "service"
 points = 1
 cost = 200
-free-from = "high"
+free-from = "lifestyle/high"
 repeatable = true
 
 [[entertainment]]
-id = "cleaning-pollution"
+id = "entertainment/cleaning-pollution"
 kind = "service"
 points = 1
 cost = 400
-free-from = "high"
+free-from = "lifestyle/high"
 repeatable = true
 
 [[entertainment]]
-id = "discreet-cleaning"
+id = "entertainment/discreet-cleaning"
 kind = "service"
 points = 4
 cost = 10000
 
 [[entertainment]]
-id = "discreet-deliveryman"
+id = "entertainment/discreet-deliveryman"
 kind = "service"
 points = 3
 cost = 100
 
 [[entertainment]]
-id = "candyman"
+id = "entertainment/candyman"
 kind = "service"
 points = 3
 cost = 1000
 
 [[entertainment]]
-id = "garage-car"
+id = "entertainment/garage-car"
 kind = "asset"
 points = 1
 cost = 50
-free-from = "middle"
+free-from = "lifestyle/middle"
 repeatable = true
 workplace = true
 
 [[entertainment]]
-id = "garage-large-car"
+id = "entertainment/garage-large-car"
 kind = "asset"
 points = 2
 cost = 100
-free-from = "middle"
+free-from = "lifestyle/middle"
 repeatable = true
 workplace = true
 
 [[entertainment]]
-id = "garage-boat"
+id = "entertainment/garage-boat"
 kind = "asset"
 points = 3
 cost = 5000
-free-from = "high"
+free-from = "lifestyle/high"
 repeatable = true
 workplace = true
 
 [[entertainment]]
-id = "garage-helicopter"
+id = "entertainment/garage-helicopter"
 kind = "asset"
 points = 4
 cost = 10000
-free-from = "luxury"
+free-from = "lifestyle/luxury"
 repeatable = true
 workplace = true
 
 [[entertainment]]
-id = "garage-airplane"
+id = "entertainment/garage-airplane"
 kind = "asset"
 points = 4
 cost = 20000
-free-from = "luxury"
+free-from = "lifestyle/luxury"
 repeatable = true
 workplace = true
 
 [[entertainment]]
-id = "greenhouse"
+id = "entertainment/greenhouse"
 kind = "asset"
 points = 2
 cost = 500
-free-from = "high"
+free-from = "lifestyle/high"
 
 [[entertainment]]
-id = "grid-subscription"
+id = "entertainment/grid-subscription"
 kind = "asset"
 points = 1
 cost = 50
-free-from = "middle"
+free-from = "lifestyle/middle"
 
 [[entertainment]]
-id = "local-grid"
+id = "entertainment/local-grid"
 kind = "asset"
 points = 1
 cost = 50
-free-from = "middle"
+free-from = "lifestyle/middle"
 automatic = true
-replaces = "grid-subscription"
+replaces = "entertainment/grid-subscription"
 
 [[entertainment]]
-id = "global-grid"
+id = "entertainment/global-grid"
 kind = "asset"
 points = 1
 cost = 250
-free-from = "high"
+free-from = "lifestyle/high"
 automatic = true
 
 [[entertainment]]
-id = "gym"
+id = "entertainment/gym"
 kind = "asset"
 points = 2
 cost = 300
-free-from = "middle"
+free-from = "lifestyle/middle"
 
 [[entertainment]]
-id = "hunting-gathering"
+id = "entertainment/hunting-gathering"
 kind = "outing"
 points = 1
 cost = 15
-free-from = "street"
+free-from = "lifestyle/street"
 max-points = 4
 further-cost = 15
 
 [[entertainment]]
-id = "indoor-arboretum"
+id = "entertainment/indoor-arboretum"
 kind = "asset"
 points = 2
 cost = 500
-free-from = "high"
+free-from = "lifestyle/high"
 
 [[entertainment]]
-id = "local-bar-patron"
+id = "entertainment/local-bar-patron"
 kind = "outing"
 points = 1
 cost = 25
-free-from = "low"
+free-from = "lifestyle/low"
 repeatable = true
 named = true
 
 [[entertainment]]
-id = "merchandise-goods"
+id = "entertainment/merchandise-goods"
 kind = "service"
 points = 1
 cost = 10000
-free-from = "commercial"
+free-from = "lifestyle/commercial"
 max-points = 4
 further-cost = 5000
 named = true
 
 [[entertainment]]
-id = "merchandise-pawn-shop"
+id = "entertainment/merchandise-pawn-shop"
 kind = "service"
 points = 2
 cost = 10000
-free-from = "commercial"
+free-from = "lifestyle/commercial"
 
 [[entertainment]]
-id = "merchandise-used-goods"
+id = "entertainment/merchandise-used-goods"
 kind = "service"
 points = 2
 cost = 10000
-free-from = "commercial"
+free-from = "lifestyle/commercial"
 named = true
 
 [[entertainment]]
-id = "panic-room"
+id = "entertainment/panic-room"
 kind = "asset"
 points = 2
 cost = 1000
-free-from = "high"
+free-from = "lifestyle/high"
 
 [[entertainment]]
-id = "patron-concerts"
+id = "entertainment/patron-concerts"
 kind = "outing"
 points = 1
 cost = 100
-free-from = "middle"
+free-from = "lifestyle/middle"
 repeatable = true
 named = true
 
 [[entertainment]]
-id = "patron-private-club"
+id = "entertainment/patron-private-club"
 kind = "outing"
 points = 1
 cost = 200
-free-from = "high"
+free-from = "lifestyle/high"
 repeatable = true
 named = true
 
 [[entertainment]]
-id = "patron-public"
+id = "entertainment/patron-public"
 kind = "outing"
 points = 1
 cost = 75
-free-from = "low"
+free-from = "lifestyle/low"
 repeatable = true
 named = true
 
 [[entertainment]]
-id = "patron-theme-park"
+id = "entertainment/patron-theme-park"
 kind = "outing"
 points = 1
 cost = 100
-free-from = "middle"
+free-from = "lifestyle/middle"
 repeatable = true
 named = true
 
 [[entertainment]]
-id = "private-room"
+id = "entertainment/private-room"
 kind = "asset"
 points = 1
 cost = 20
-free-from = "squatter"
+free-from = "lifestyle/squatter"
 
 [[entertainment]]
-id = "public-transportation"
+id = "entertainment/public-transportation"
 kind = "service"
 points = 1
 cost = 50
-free-from = "low"
+free-from = "lifestyle/low"
 repeatable = true
 named = true
 
 [[entertainment]]
-id = "railway-pass"
+id = "entertainment/railway-pass"
 kind = "service"
 points = 1
 cost = 75
-free-from = "middle"
+free-from = "lifestyle/middle"
 repeatable = true
 named = true
 
 [[entertainment]]
-id = "servants-drones"
+id = "entertainment/servants-drones"
 kind = "service"
 points = 1
 cost = 7000
-free-from = "high"
+free-from = "lifestyle/high"
 
 [[entertainment]]
-id = "servants-metahumans"
+id = "entertainment/servants-metahumans"
 kind = "service"
 points = 2
 cost = 15000
-free-from = "luxury"
+free-from = "lifestyle/luxury"
 
 [[entertainment]]
-id = "servants-zombies"
+id = "entertainment/servants-zombies"
 kind = "service"
 points = 2
 cost = 20000
-free-from = "high"
+free-from = "lifestyle/high"
 
 [[entertainment]]
-id = "shooting-range"
+id = "entertainment/shooting-range"
 kind = "asset"
 points = 2
 cost = 500
-free-from = "high"
+free-from = "lifestyle/high"
 
 [[entertainment]]
-id = "soy-processing-unit"
+id = "entertainment/soy-processing-unit"
 kind = "asset"
 points = 1
 cost = 20
-free-from = "middle"
+free-from = "lifestyle/middle"
 
 [[entertainment]]
-id = "sports-court"
+id = "entertainment/sports-court"
 kind = "asset"
 points = 2
 cost = 300
-free-from = "high"
+free-from = "lifestyle/high"
 named = true
 
 [[entertainment]]
-id = "swimming-pool"
+id = "entertainment/swimming-pool"
 kind = "asset"
 points = 1
 cost = 100
-free-from = "middle"
+free-from = "lifestyle/middle"
 
 [[entertainment]]
-id = "walk-in-freezer"
+id = "entertainment/walk-in-freezer"
 kind = "asset"
 points = 1
 cost = 1000
-free-from = "commercial"
+free-from = "lifestyle/commercial"
 
 [[entertainment]]
-id = "workshop"
+id = "entertainment/workshop"
 kind = "asset"
 points = 2
 cost = 2500
-free-from = "middle"
+free-from = "lifestyle/middle"
 workplace = true
-needs-lifestyle = "commercial"
+needs-lifestyle = "lifestyle/commercial"
 
 [[entertainment]]
-id = "yard"
+id = "entertainment/yard"
 kind = "asset"
 points = 2
 cost = 50
-free-from = "low"
+free-from = "lifestyle/low"
 repeatable = true
 
 [[entertainment]]
-id = "zen-den"
+id = "entertainment/zen-den"
 kind = "asset"
 points = 2
 cost = 100
-free-from = "middle"
-effects = [{ dice = { by = 1, when = "in-the-zen-den" } }]
+free-from = "lifestyle/middle"
+effects = [{ dice = { by = 1, when = "condition/in-the-zen-den" } }]
 
 [[entertainment]]
-id = "bat-cave"
+id = "entertainment/bat-cave"
 kind = "asset"
 points = 2
 cost = 100
-free-from = "middle"
-effects = [{ dice = { by = 1, when = "in-the-bat-cave" } }]
+free-from = "lifestyle/middle"
+effects = [{ dice = { by = 1, when = "condition/in-the-bat-cave" } }]

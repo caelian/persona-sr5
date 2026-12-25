@@ -1,150 +1,150 @@
-[special-work-area]
+["lifestyle-option/special-work-area"]
 name = "Special Work Area"
-source = { book = "sr5", page = 370 }
+source = { book = "book/sr5", page = 370 }
 
-[extra-secure]
+["lifestyle-option/extra-secure"]
 name = "Extra Secure"
-source = { book = "sr5", page = 370 }
+source = { book = "book/sr5", page = 370 }
 notes = [
     "Security responds as if the area were one level better",
 ]
 
-[obscure]
+["lifestyle-option/obscure"]
 name = "Obscure/Difficult to Find"
-source = { book = "sr5", page = 370 }
+source = { book = "book/sr5", page = 370 }
 notes = [
     "Others have -2 dice on Sneaking tests near the home",
 ]
 
-[cramped]
+["lifestyle-option/cramped"]
 name = "Cramped"
-source = { book = "sr5", page = 370 }
+source = { book = "book/sr5", page = 370 }
 
-[dangerous-area]
+["lifestyle-option/dangerous-area"]
 name = "Dangerous Area"
-source = { book = "sr5", page = 370 }
+source = { book = "book/sr5", page = 370 }
 notes = [
     "Security responds as if the area were one level worse",
 ]
 
-[angry-drunk]
+["lifestyle-option/angry-drunk"]
 name = "Angry Drunk Reputation"
-source = { book = "rf", page = 224 }
+source = { book = "book/rf", page = 224 }
 notes = [
     "Many bars know your picture or ban you; the reputation stays behind when you move away",
 ]
 
-[corporate-owned]
+["lifestyle-option/corporate-owned"]
 name = "Corporate Owned"
-source = { book = "rf", page = 224 }
+source = { book = "book/rf", page = 224 }
 
-[hotel-california]
+["lifestyle-option/hotel-california"]
 name = "Hotel California"
-source = { book = "rf", page = 226 }
+source = { book = "book/rf", page = 226 }
 notes = [
     "You can come and go in a limited window only",
 ]
 
-[maid-is-out]
+["lifestyle-option/maid-is-out"]
 name = "Maid Is Out"
-source = { book = "rf", page = 226 }
+source = { book = "book/rf", page = 226 }
 notes = [
     "Fatigue damage +1 for environmental allergies",
 ]
 
-[not-a-home]
+["lifestyle-option/not-a-home"]
 name = "Not a Home"
-source = { book = "rf", page = 226 }
+source = { book = "book/rf", page = 226 }
 notes = [
     "No plumbing and possibly no privacy",
 ]
 
-[safehouse]
+["lifestyle-option/safehouse"]
 name = "Safehouse"
-source = { book = "rf", page = 226 }
+source = { book = "book/rf", page = 226 }
 notes = [
     "Others have -4 dice on tests to track someone who stays here",
     "The owner decides which assets there are, and the house rules",
 ]
 
-[thrifty]
+["lifestyle-option/thrifty"]
 name = "Thrifty"
-source = { book = "rf", page = 226 }
+source = { book = "book/rf", page = 226 }
 notes = [
     "The shower is lukewarm and the walls are thin",
 ]
 
-[w-zone]
+["lifestyle-option/w-zone"]
 name = "W Zone"
-source = { book = "rf", page = 226 }
+source = { book = "book/rf", page = 226 }
 notes = [
     "In the wilderness: a spotty grid, no public power, the next public transportation is two hours away",
 ]
 
-[one-good-thing]
+["lifestyle-option/one-good-thing"]
 name = "One Good Thing About This Place"
-source = { book = "rf", page = 226 }
+source = { book = "book/rf", page = 226 }
 notes = [
     "Wherever you end up, the place has this asset",
 ]
 
-[cramped-workplace]
+["lifestyle-option/cramped-workplace"]
 name = "Cramped"
-source = { book = "rf", page = 225 }
+source = { book = "book/rf", page = 225 }
 
-[safety-third]
+["lifestyle-option/safety-third"]
 name = "Safety Third"
-source = { book = "rf", page = 226 }
+source = { book = "book/rf", page = 226 }
 
-[work-area-workplace]
+["lifestyle-option/work-area-workplace"]
 name = "Special Work Area"
-source = { book = "rf", page = 226 }
+source = { book = "book/rf", page = 226 }
 
-[dug-a-hole]
+["lifestyle-option/dug-a-hole"]
 name = "Dug a Hole"
-source = { book = "ht", page = 141 }
+source = { book = "book/ht", page = 141 }
 notes = [
     "Threshold another +2 on tests to track someone who hides here",
 ]
 
-[household-gremlins-1]
+["lifestyle-option/household-gremlins-1"]
 name = "Household Gremlins 1"
-source = { book = "ht", page = 141 }
+source = { book = "book/ht", page = 141 }
 notes = [
     "1D6 every month: on a hit something breaks, Comforts & Necessities -1 for that month",
 ]
 
-[household-gremlins-2]
+["lifestyle-option/household-gremlins-2"]
 name = "Household Gremlins 2"
-source = { book = "ht", page = 141 }
+source = { book = "book/ht", page = 141 }
 notes = [
     "1D6 every month: on a hit something breaks, Comforts & Necessities -2 for that month",
 ]
 
-[lax-security]
+["lifestyle-option/lax-security"]
 name = "Lax Security"
-source = { book = "ht", page = 141 }
+source = { book = "book/ht", page = 141 }
 notes = [
     "The security measures are out of date",
 ]
 
-[limited-space]
+["lifestyle-option/limited-space"]
 name = "Limited Building Space"
-source = { book = "ht", page = 141 }
+source = { book = "book/ht", page = 141 }
 notes = [
     "Room for the people who live there, not for guests",
 ]
 
-[no-masters]
+["lifestyle-option/no-masters"]
 name = "No Masters"
-source = { book = "ht", page = 141 }
+source = { book = "book/ht", page = 141 }
 notes = [
     "You live with a group that rejects all rule and have to help the community",
 ]
 
-[rough-neighborhood]
+["lifestyle-option/rough-neighborhood"]
 name = "Rough Neighborhood"
-source = { book = "ht", page = 141 }
+source = { book = "book/ht", page = 141 }
 notes = [
     "Gangs and crime; nobody goes out unprotected",
 ]

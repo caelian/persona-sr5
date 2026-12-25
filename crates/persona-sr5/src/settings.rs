@@ -152,9 +152,9 @@ mod tests {
                 new_characters: Some("Table".into()),
                 list: vec![Profile {
                     name: "Table".into(),
-                    books: vec!["sg".into()],
+                    books: vec!["book/sg".into()],
                     method: CreationMethod::PointBuy,
-                    choices: [("uncouth-points".into(), "karma-only".into())].into(),
+                    choices: [("option/uncouth-points".into(), "karma-only".into())].into(),
                 }],
             },
             agents: AgentAccess {

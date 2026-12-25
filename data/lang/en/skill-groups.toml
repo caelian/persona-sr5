@@ -1,59 +1,59 @@
-[acting]
+["skill-group/acting"]
 name = "Acting"
-source = { book = "sr5", page = 153 }
+source = { book = "book/sr5", page = 153 }
 
-[athletics]
+["skill-group/athletics"]
 name = "Athletics"
-source = { book = "sr5", page = 153 }
+source = { book = "book/sr5", page = 153 }
 
-[biotech]
+["skill-group/biotech"]
 name = "Biotech"
-source = { book = "sr5", page = 153 }
+source = { book = "book/sr5", page = 153 }
 
-[close-combat]
+["skill-group/close-combat"]
 name = "Close Combat"
-source = { book = "sr5", page = 153 }
+source = { book = "book/sr5", page = 153 }
 
-[conjuring]
+["skill-group/conjuring"]
 name = "Conjuring"
-source = { book = "sr5", page = 153 }
+source = { book = "book/sr5", page = 153 }
 
-[cracking]
+["skill-group/cracking"]
 name = "Cracking"
-source = { book = "sr5", page = 153 }
+source = { book = "book/sr5", page = 153 }
 
-[electronics]
+["skill-group/electronics"]
 name = "Electronics"
-source = { book = "sr5", page = 153 }
+source = { book = "book/sr5", page = 153 }
 
-[enchanting]
+["skill-group/enchanting"]
 name = "Enchanting"
-source = { book = "sr5", page = 153 }
+source = { book = "book/sr5", page = 153 }
 
-[engineering]
+["skill-group/engineering"]
 name = "Engineering"
-source = { book = "sr5", page = 153 }
+source = { book = "book/sr5", page = 153 }
 
-[firearms]
+["skill-group/firearms"]
 name = "Firearms"
-source = { book = "sr5", page = 153 }
+source = { book = "book/sr5", page = 153 }
 
-[influence]
+["skill-group/influence"]
 name = "Influence"
-source = { book = "sr5", page = 153 }
+source = { book = "book/sr5", page = 153 }
 
-[outdoors]
+["skill-group/outdoors"]
 name = "Outdoors"
-source = { book = "sr5", page = 153 }
+source = { book = "book/sr5", page = 153 }
 
-[sorcery]
+["skill-group/sorcery"]
 name = "Sorcery"
-source = { book = "sr5", page = 153 }
+source = { book = "book/sr5", page = 153 }
 
-[stealth]
+["skill-group/stealth"]
 name = "Stealth"
-source = { book = "sr5", page = 153 }
+source = { book = "book/sr5", page = 153 }
 
-[tasking]
+["skill-group/tasking"]
 name = "Tasking"
-source = { book = "sr5", page = 153 }
+source = { book = "book/sr5", page = 153 }
