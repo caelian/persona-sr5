@@ -152,8 +152,8 @@ impl Character {
         self.skill_pool(rules, s, detail, s.attribute, None)
     }
 
-    /// The skill's dice in an attack that these of its specializations always cover; `None`
-    /// like `dice_pool`.
+    /// The skill's dice in an attack, or with a vehicle, that these of its specializations
+    /// always cover; `None` like `dice_pool`.
     pub(super) fn attack_pool<'a>(
         &'a self,
         rules: &'a Rules,
@@ -733,12 +733,14 @@ pub struct Derived {
 /// On tests the specialization covers (Core p.129, GRW p.129).
 pub const SPECIALIZATION_DICE: i32 = 2;
 
-/// Those that cover some attacks with any weapon of the skill, the rest of what a weapon doesn't
-/// name never covers one with it.
-const AT_TIMES: [&str; 4] = [
+/// Those that cover some attacks with any weapon of the skill, or tests with any vehicle; the rest
+/// of what a weapon or vehicle doesn't name never covers one with it.
+const AT_TIMES: [&str; 6] = [
     "extended-range-shots",
     "long-range-shots",
     "non-standard-ammunition",
+    "remote",
+    "remote-operation",
     "subduing-combat",
 ];
 
@@ -1136,7 +1138,7 @@ enum Against<'a> {
     Action(&'a str),
     Spirit(&'a str),
     Spell(SpellCategory),
-    /// With a weapon that these specializations of the skill cover.
+    /// With a weapon or vehicle that these specializations of the skill cover.
     Attack(&'a [String]),
 }
 

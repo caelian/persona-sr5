@@ -76,6 +76,7 @@ mod search_menu;
 mod settings;
 mod skills;
 mod undo;
+mod vehicles;
 mod weapons;
 mod widgets;
 
@@ -104,6 +105,7 @@ use search_menu::*;
 use settings::*;
 use skills::*;
 use undo::*;
+use vehicles::*;
 use weapons::*;
 use widgets::*;
 

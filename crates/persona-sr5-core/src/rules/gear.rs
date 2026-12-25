@@ -1,6 +1,6 @@
 use super::{
     Attribute, AttributeKind, AttributeRef, Effect, LimitRef, PoolTarget, Skill, SkillCategory,
-    SpellCategory, Stat, chooses_skill, chooses_spirit,
+    SpellCategory, Stat, Vehicle, WeaponMount, chooses_skill, chooses_spirit,
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -46,6 +46,10 @@ pub struct Gear {
     /// Of a weapon, those it has; of an accessory, those it can go on, using up one.
     #[serde(default)]
     pub mounts: Vec<Mount>,
+    /// What it is as a vehicle or drone.
+    pub vehicle: Option<Vehicle>,
+    /// Of a modification: the mount it adds to a vehicle.
+    pub weapon_mount: Option<WeaponMount>,
     /// How it attacks, one entry for each way to use it.
     #[serde(default)]
     pub weapons: Vec<Weapon>,
@@ -222,6 +226,12 @@ impl Gear {
         };
         self.is_organ()
             || self.is_focus()
+            || matches!(
+                self.fits,
+                Some(Fits::Kind(
+                    PartKind::RiggerInterface | PartKind::ManualOperation
+                ))
+            )
             || self.enhances.is_some()
             || self.both_legs
             || self.skillsofts == Some(SoftImplant::Wires)
@@ -271,7 +281,8 @@ impl Gear {
         if self.rated_device {
             rating
         } else {
-            self.device_rating
+            let pilot = self.vehicle.as_ref().map(|v| v.pilot);
+            self.device_rating.or(pilot)
         }
     }
 
@@ -327,6 +338,13 @@ impl Gear {
     /// A feature that is sold as an item too has the same id.
     pub fn has_built_in(&self, id: &str) -> bool {
         self.includes.iter().chain(&self.features).any(|b| b == id)
+    }
+
+    /// Whether the part can't be anywhere in it: weapon mounts of drones are never operated by
+    /// hand (Core p.461, GRW p.467).
+    pub fn refuses(&self, part: &Gear) -> bool {
+        self.vehicle.as_ref().is_some_and(Vehicle::is_drone)
+            && part.fits == Some(Fits::Kind(PartKind::ManualOperation))
     }
 
     /// Whether a weapon takes several of it to reload.
@@ -457,6 +475,18 @@ impl Gear {
         }
         if self.wifi_accuracy > 0 && self.weapons.is_empty() {
             problems.push("`wifi-accuracy` is for weapons".to_owned());
+        }
+        if self.weapon_mount.is_some() != (self.fits == Some(Fits::Kind(PartKind::WeaponMount))) {
+            problems.push("`weapon-mount` goes with fitting as one".to_owned());
+        }
+        let mounts = self.vehicle.iter().flat_map(|v| &v.mounts);
+        let mounts: u8 = mounts.map(|m| m.slots()).sum();
+        if self
+            .vehicle
+            .as_ref()
+            .is_some_and(|v| mounts > v.mounts_max())
+        {
+            problems.push("more `mounts` than its Body allows".to_owned());
         }
         if self.pack == 0 {
             problems.push("`pack` is at least 1".to_owned());
@@ -709,6 +739,20 @@ pub enum GearCategory {
     IndustrialChemicals,
     SurvivalGear,
     Medical,
+    Motorcycles,
+    Cars,
+    TrucksAndVans,
+    Boats,
+    Submarines,
+    FixedWingAircraft,
+    Rotorcraft,
+    VectoredThrustAircraft,
+    Microdrones,
+    Minidrones,
+    SmallDrones,
+    MediumDrones,
+    LargeDrones,
+    VehicleModifications,
     Foci,
     MagicalGoods,
     Headware,
@@ -722,7 +766,7 @@ pub enum GearCategory {
 }
 
 impl GearCategory {
-    pub const ALL: [GearCategory; 56] = [
+    pub const ALL: [GearCategory; 70] = [
         GearCategory::Blades,
         GearCategory::Clubs,
         GearCategory::OtherMelee,
@@ -769,6 +813,20 @@ impl GearCategory {
         GearCategory::IndustrialChemicals,
         GearCategory::SurvivalGear,
         GearCategory::Medical,
+        GearCategory::Motorcycles,
+        GearCategory::Cars,
+        GearCategory::TrucksAndVans,
+        GearCategory::Boats,
+        GearCategory::Submarines,
+        GearCategory::FixedWingAircraft,
+        GearCategory::Rotorcraft,
+        GearCategory::VectoredThrustAircraft,
+        GearCategory::Microdrones,
+        GearCategory::Minidrones,
+        GearCategory::SmallDrones,
+        GearCategory::MediumDrones,
+        GearCategory::LargeDrones,
+        GearCategory::VehicleModifications,
         GearCategory::Foci,
         GearCategory::MagicalGoods,
         GearCategory::Headware,
@@ -829,6 +887,20 @@ impl GearCategory {
             GearCategory::IndustrialChemicals => "Industrial chemicals",
             GearCategory::SurvivalGear => "Survival gear",
             GearCategory::Medical => "Medical",
+            GearCategory::Motorcycles => "Motorcycles",
+            GearCategory::Cars => "Cars",
+            GearCategory::TrucksAndVans => "Trucks and vans",
+            GearCategory::Boats => "Boats",
+            GearCategory::Submarines => "Submarines",
+            GearCategory::FixedWingAircraft => "Fixed-wing aircraft",
+            GearCategory::Rotorcraft => "Rotorcraft",
+            GearCategory::VectoredThrustAircraft => "Vectored-thrust aircraft",
+            GearCategory::Microdrones => "Microdrones",
+            GearCategory::Minidrones => "Minidrones",
+            GearCategory::SmallDrones => "Small drones",
+            GearCategory::MediumDrones => "Medium drones",
+            GearCategory::LargeDrones => "Large drones",
+            GearCategory::VehicleModifications => "Vehicle modifications",
             GearCategory::Foci => "Foci",
             GearCategory::MagicalGoods => "Magical goods",
             GearCategory::Headware => "Headware",
@@ -927,6 +999,10 @@ pub enum PartKind {
     SpeedLoader,
     /// What makes a melee weapon a focus.
     WeaponFocus,
+    RiggerInterface,
+    /// A weapon mount on a vehicle.
+    WeaponMount,
+    ManualOperation,
 }
 
 /// Where an accessory goes on a weapon, Core p.417, GRW p.419.

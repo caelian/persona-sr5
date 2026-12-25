@@ -36,6 +36,7 @@ pub(super) fn overview(rules: &Rules, character: &Character, cx: &mut Context<Pe
         .gap_6()
         .children(magic_values(rules, character, cx))
         .child(weapons(rules, character, cx))
+        .children(vehicles(rules, character, cx))
         .children(quality_names(rules, character, cx))
         .children(lifestyle_costs(rules, character, cx));
     div()
@@ -328,6 +329,30 @@ fn weapons(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> D
         this.gear_area = GearArea::Weapons;
     });
     section.child(div().v_flex().children(rows))
+}
+
+fn vehicles(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Option<Div> {
+    let picks: Vec<_> = character.vehicles(rules).map(|(pick, _)| pick).collect();
+    if picks.is_empty() {
+        return None;
+    }
+    let rows = picks.iter().take(ROWS).enumerate().map(|(i, pick)| {
+        let name = match pick.quantity {
+            1 => gear_label(rules, pick),
+            n => format!("{} × {n}", gear_label(rules, pick)),
+        };
+        let values = vehicle_text(rules, character, pick);
+        let values =
+            values.map(|text| attack_row(rules, format!("overview-vehicle-{i}"), text, cx));
+        let row = div().v_flex().flex_1().min_w_0().child(name);
+        ruled_row(cx).py_1().child(row.children(values))
+    });
+    let rows: Vec<_> = rows.collect();
+    let section = section("Vehicles and drones", shown_of(picks.len()), cx, |this| {
+        this.tab = Tab::Gear;
+        this.gear_area = GearArea::Vehicles;
+    });
+    Some(section.child(div().v_flex().children(rows)))
 }
 
 fn lifestyle_costs(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Option<Div> {

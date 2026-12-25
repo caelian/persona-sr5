@@ -7,7 +7,7 @@
 # chameleon suit EN 10R, 1,700, +2 to the Sneaking limit and with WiFi +2 dice; chemical seal EN 6,000; chemical protection EN table on
 # p.409 against contact only, but its text and GRW p.410 against inhalation too.
 # skilljack EN Essence Rating x 0.1, Rating x 20,000.
-# Weapons: gen_weapons.py.
+# Weapons: gen_weapons.py. Vehicles and drones: gen_vehicles.py.
 # Not here yet: autosofts (drones).
 # muscle toner / augmentation: EN with nothing else that raises the attribute, DE not with muscle
 # replacement only. skillwires: DE erratum availability Rating x 3, both our books print x 4.
@@ -15,6 +15,7 @@
 import sys, pathlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))  # -I leaves tools/ off sys.path
+import gen_vehicles
 import gen_weapons
 from gen_common import fits, fits_item, per, q, write, texts
 
@@ -195,7 +196,7 @@ WIFI = [
      ("Bereitmachen der Waffe ist eine Freie Handlung", 462)),
 ]
 WIFI += gen_weapons.WIFI
-FEATURES = COMMLINK + DECK + OTHER + gen_weapons.FEATURES + WIFI
+FEATURES = COMMLINK + DECK + OTHER + gen_weapons.FEATURES + gen_vehicles.FEATURES + WIFI
 
 def features(entries, key="features"):
     return f"{key} = [{', '.join(q(x[0]) for x in entries)}]"
@@ -1047,6 +1048,7 @@ g("reagents", ("Reagents, per dram", 461), ("Reagenzien, pro Dram", 467), "magic
 
 gen_weapons.add(g, feature, needs_wifi)
 gen_weapons.add_implants(g, implant, modification, feature, needs_wifi)
+gen_vehicles.add(g, feature)
 
 # GRW p.459-466; each side lists the other. Wired reflexes and reaction enhancers do go
 # together with the wireless of both on (`wifi-with`).
@@ -1069,9 +1071,9 @@ for i, (id, en, de, toml) in enumerate(G):
     if others:
         G[i] = (id, en, de, toml.replace("\ncost = ", f"\nconflicts = [{', '.join(map(q, others))}]\ncost = ", 1))
 
-assert len({x[0] for x in G}) == len(G) == 482, len(G)
+assert len({x[0] for x in G}) == len(G) == 527, len(G)
 
-HEAD = """# Gear (Core p.243-246, p.267, p.318-320, p.421-461 / GRW p.241-243, p.317-319, p.424-467).
+HEAD = """# Gear (Core p.243-246, p.267, p.318-320, p.421-466 / GRW p.241-243, p.317-319, p.424-473).
 # `cost` (nuyen) and `avail`: a number, `{ base, per-rating }`, or one value per rating.
 # `rated-device`: the item's Rating is its Device Rating. `adds-avail`: the availability
 # adds to that of the item it goes into. `pack`: how many the price buys. `includes`: what
@@ -1099,7 +1101,10 @@ HEAD = """# Gear (Core p.243-246, p.267, p.318-320, p.421-461 / GRW p.241-243, p
 # Compensation an accessory gives. `host-priced`: costs as much as what it goes into. `load`: what
 # ammunition does to the damage; `classes`: it is for weapons of one of them, named when bought.
 # `bonding`: Karma to bond a focus, times its Force, which is its Rating; it works only then.
-# `fires`: the ammunition of a weapon; `range`: where its ranges end, in meters or times Strength."""
+# `fires`: the ammunition of a weapon; `range`: where its ranges end, in meters or times Strength.
+# `vehicle`: its values, `handling` and `speed` on and off the road; without `seats` it is a drone.
+# `mounts` in it: the weapon mounts it is sold with, `mount-body`: more Body when counting how many
+# fit. `weapon-mount`: the kind of mount a modification is."""
 write("data/gear.toml", "\n\n".join([HEAD] + [x[3] for x in G]) + "\n")
 write("data/lang/en/gear.toml", texts(G, 1, "sr5", {"fake-license": LICENSES}))
 write("data/lang/de/gear.toml", texts(G, 2, "sr5-de", {"fake-license": LICENSES}))

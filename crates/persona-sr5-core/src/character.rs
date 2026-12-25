@@ -31,6 +31,7 @@ mod model;
 mod pools;
 mod skills;
 mod skillsofts;
+mod vehicles;
 mod weapons;
 
 pub use creation::*;

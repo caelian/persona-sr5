@@ -335,6 +335,10 @@ impl GearPick {
             if around.any(|g| g.has_built_in(&part.id)) {
                 problems.push(format!("`{}` is built in already", part.id));
             }
+            let outer = host.zip(part.gear(rules));
+            if outer.is_some_and(|(host, part)| host.refuses(part)) {
+                problems.push(format!("`{}` is not for drones", part.id));
+            }
         }
         if self.stowed && !gear.has_switch() {
             problems.push("is not worn".to_owned());
@@ -350,6 +354,9 @@ impl GearPick {
         }
         if self.mounts(rules).is_none() {
             problems.push("more accessories than mounts".to_owned());
+        }
+        if let Some((used, max)) = self.weapon_mounts(rules).filter(|(used, max)| used > max) {
+            problems.push(format!("has {used} weapon mounts, {max} fit"));
         }
         // What a part needs beside it is a problem of the item both are in.
         for part in &self.with {

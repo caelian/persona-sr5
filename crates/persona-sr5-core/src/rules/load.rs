@@ -587,6 +587,11 @@ impl Rules {
                     &mut problems,
                 );
             }
+            if let Some(vehicle) = &item.vehicle {
+                let (skill, special) = (&vehicle.skill, &vehicle.specializations);
+                require(&index, "skills", skill, &mut problems);
+                specializations_exist(&index, skill, special, &mut problems);
+            }
             let usages = item.weapons.iter().filter_map(|w| w.usage.as_ref());
             for id in item
                 .features

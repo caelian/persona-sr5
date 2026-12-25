@@ -161,6 +161,17 @@ pub fn misfit(
     if !gear.mounts.is_empty() && !host.has_mount_for(rules, gear) {
         return Some("No mount free".into());
     }
+    if let (Some(mount), Some((used, max))) = (gear.weapon_mount, host.weapon_mounts(rules)) {
+        let (slots, left) = (mount.slots(), max.saturating_sub(used));
+        if u32::from(slots) > left {
+            let needed = counted(slots.into(), "weapon mount");
+            return Some(format!("Needs {needed}, {left} left"));
+        }
+    }
+    let outer = pick_at(&c.gear, &place[..place.len() - 1]).and_then(|p| p.gear(rules));
+    if outer.is_some_and(|g| g.refuses(gear)) {
+        return Some("Not for drones".into());
+    }
     let missing = |id: &&String| host.with.iter().all(|p| p.id != **id);
     if let Some(needs) = gear.needs.as_ref().filter(missing) {
         return Some(format!("Needs {}", display_name(rules, "gear", needs)));

@@ -450,6 +450,50 @@ source = { book = "sr5-de", page = 433 }
 name = "Präzision +1 ab zwei Kugeln, nicht mit Smartgun; nur für vollautomatische Waffen"
 source = { book = "sr5-de", page = 437 }
 
+[amphibious]
+name = "Startet von Land und Wasser"
+source = { book = "sr5-de", page = 471 }
+
+[climbs-walls]
+name = "Klettert an Wänden und Decken"
+source = { book = "sr5-de", page = 472 }
+
+[crosses-water]
+name = "Schwebt auch über Wasser"
+source = { book = "sr5-de", page = 472 }
+
+[drone-rack]
+name = "Halterung für eine seetaugliche Drohne, höchstens mittelgroß"
+source = { book = "sr5-de", page = 470 }
+
+[flash-pak-and-grenade]
+name = "Die Detonation von Flash-Pack oder Granate zerstört sie"
+source = { book = "sr5-de", page = 472 }
+
+[signature-reduction]
+name = "Wahrnehmungsproben und Radar mit -3 Würfeln, um sie zu entdecken"
+source = { book = "sr5-de", page = 472 }
+
+[manual-mounts]
+name = "Manuell bediente Waffenhalterungen"
+source = { book = "sr5-de", page = 470 }
+
+[more-mounts]
+name = "Rumpf zählt für Waffenhalterungen als 3 höher"
+source = { book = "sr5-de", page = 473 }
+
+[open-to-the-water]
+name = "Passagiere brauchen Tauchausrüstung und spüren den Druck der Tiefe"
+source = { book = "sr5-de", page = 470 }
+
+[pistol-mount]
+name = "Waffenhalterung für höchstens pistolengroße Waffen"
+source = { book = "sr5-de", page = 472 }
+
+[sword-arms]
+name = "Zwei feste Schwerter: Schaden (Rumpf + 3)K, DK -2, Reichweite +1; Zielerfassung (Schwerter) 3"
+source = { book = "sr5-de", page = 472 }
+
 [wifi-quick-settings]
 name = "Einstellungen Ändern ist eine Freie Handlung; zeigt Bilder, Texte oder Videos"
 source = { book = "sr5-de", page = 439 }

@@ -450,6 +450,50 @@ source = { book = "sr5", page = 430 }
 name = "Accuracy +1 with more than one bullet, not with a smartgun; full-auto weapons only"
 source = { book = "sr5", page = 434 }
 
+[amphibious]
+name = "Takes off from land and water"
+source = { book = "sr5", page = 464 }
+
+[climbs-walls]
+name = "Climbs walls and ceilings"
+source = { book = "sr5", page = 465 }
+
+[crosses-water]
+name = "Hovers over water too"
+source = { book = "sr5", page = 465 }
+
+[drone-rack]
+name = "Rack for a seaworthy drone, medium or smaller"
+source = { book = "sr5", page = 464 }
+
+[flash-pak-and-grenade]
+name = "Setting off the flash-pak or the grenade destroys it"
+source = { book = "sr5", page = 465 }
+
+[signature-reduction]
+name = "Perception tests and radar to spot it at -3 dice"
+source = { book = "sr5", page = 466 }
+
+[manual-mounts]
+name = "Weapon mounts operated by hand"
+source = { book = "sr5", page = 464 }
+
+[more-mounts]
+name = "Body counts as 3 higher for weapon mounts"
+source = { book = "sr5", page = 466 }
+
+[open-to-the-water]
+name = "Riders need scuba gear and feel the pressure of the depth"
+source = { book = "sr5", page = 464 }
+
+[pistol-mount]
+name = "Its weapon mount takes a pistol-sized weapon at most"
+source = { book = "sr5", page = 466 }
+
+[sword-arms]
+name = "Two fixed swords: DV (Body + 3)P, AP -2, Reach +1; Targeting (Swords) 3"
+source = { book = "sr5", page = 466 }
+
 [wifi-quick-settings]
 name = "Changing the settings is a Free Action; shows images, text or video"
 source = { book = "sr5", page = 437 }

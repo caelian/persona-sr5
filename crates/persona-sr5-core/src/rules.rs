@@ -13,6 +13,7 @@ mod effect;
 mod gear;
 mod load;
 mod options;
+mod vehicles;
 
 pub use catalogue::*;
 pub use creation::*;
@@ -21,6 +22,7 @@ pub use effect::*;
 pub use gear::*;
 pub use load::*;
 pub use options::*;
+pub use vehicles::*;
 
 /// All rules data from one data directory, checked for consistency.
 #[derive(Debug)]

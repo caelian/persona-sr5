@@ -511,6 +511,33 @@ fn values(rules: &Rules, c: &Character) -> Value {
         value["dice"] = json!(attack.pool.map(|pool| pool.total()));
         value
     });
+    let vehicles = c.vehicles(rules).map(|(pick, vehicle)| {
+        let pool = c.vehicle_pool(rules, vehicle);
+        let mounts = pick.weapon_mounts(rules);
+        let name = |id: &str| specialization_name(rules, &vehicle.skill, id);
+        json!({
+            "vehicle": gear_label(rules, pick),
+            "quantity": pick.quantity,
+            "drone": vehicle.is_drone(),
+            "skill": vehicle.skill,
+            "dice": pool.as_ref().map(|pool| pool.total()),
+            "dice-specialized": pool.map(|pool| dice_specialized(&pool, name)),
+            "handling": vehicle.handling[0],
+            "handling-off-road": vehicle.handling[1],
+            "speed": vehicle.speed[0],
+            "speed-off-road": vehicle.speed[1],
+            "acceleration": vehicle.acceleration,
+            "body": vehicle.body,
+            "armor": vehicle.armor,
+            "damage-resistance": vehicle.soak(),
+            "monitor": vehicle.monitor(),
+            "pilot": vehicle.pilot,
+            "sensor": pick.sensor(rules),
+            "seats": vehicle.seats,
+            "weapon-mounts-used": mounts.map(|(used, _)| used),
+            "weapon-mounts-max": mounts.map(|(_, max)| max),
+        })
+    });
     let load = c.skillsoft_load(rules);
     let softs = c.skillsoft_knowledge(rules).into_iter().map(|p| {
         json!({
@@ -541,6 +568,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
         "attributes": attributes.collect::<Vec<_>>(),
         "unarmed": unarmed.collect::<Vec<_>>(),
         "weapons": weapons.collect::<Vec<_>>(),
+        "vehicles": vehicles.collect::<Vec<_>>(),
         "cyberlimbs": limbs.collect::<Vec<_>>(),
         "lifestyles": lifestyles.collect::<Vec<_>>(),
         "other-upkeep-a-month": upkeep,

@@ -1944,3 +1944,183 @@ source = { book = "sr5", page = 458 }
 [shock-hand]
 name = "Shock hand"
 source = { book = "sr5", page = 458 }
+
+[dodge-scoot]
+name = "Dodge Scoot"
+source = { book = "sr5", page = 462 }
+
+[harley-davidson-scorpion]
+name = "Harley-Davidson Scorpion"
+source = { book = "sr5", page = 462 }
+
+[suzuki-mirage]
+name = "Suzuki Mirage"
+source = { book = "sr5", page = 462 }
+
+[yamaha-growler]
+name = "Yamaha Growler"
+source = { book = "sr5", page = 462 }
+
+[chrysler-nissan-jackrabbit]
+name = "Chrysler-Nissan Jackrabbit"
+source = { book = "sr5", page = 462 }
+
+[eurocar-westwind-3000]
+name = "Eurocar Westwind 3000"
+source = { book = "sr5", page = 462 }
+
+[ford-americar]
+name = "Ford Americar"
+source = { book = "sr5", page = 462 }
+
+[honda-spirit]
+name = "Honda Spirit"
+source = { book = "sr5", page = 462 }
+
+[hyundai-shin-hyung]
+name = "Hyundai Shin-Hyung"
+source = { book = "sr5", page = 462 }
+
+[mitsubishi-nightsky]
+name = "Mitsubishi Nightsky"
+source = { book = "sr5", page = 462 }
+
+[saeder-krupp-bentley-concordat]
+name = "Saeder-Krupp-Bentley Concordat"
+source = { book = "sr5", page = 462 }
+
+[ares-roadmaster]
+name = "Ares Roadmaster"
+source = { book = "sr5", page = 463 }
+
+[gmc-bulldog-step-van]
+name = "GMC Bulldog Step-Van"
+source = { book = "sr5", page = 463 }
+
+[rover-model-2072]
+name = "Rover Model 2072"
+source = { book = "sr5", page = 463 }
+
+[toyota-gopher]
+name = "Toyota Gopher"
+source = { book = "sr5", page = 463 }
+
+[morgan-cutlass]
+name = "Morgan Cutlass"
+source = { book = "sr5", page = 464 }
+
+[samuvani-criscraft-otter]
+name = "Samuvani-Criscraft Otter"
+source = { book = "sr5", page = 464 }
+
+[yongkang-gala-trinity]
+name = "Yongkang Gala Trinity"
+source = { book = "sr5", page = 464 }
+
+[proteus-lamprey]
+name = "Proteus Lamprey"
+source = { book = "sr5", page = 464 }
+
+[vulkan-electronaut]
+name = "Vulkan Electronaut"
+source = { book = "sr5", page = 464 }
+
+[artemis-industries-nightwing]
+name = "Artemis Industries Nightwing"
+source = { book = "sr5", page = 464 }
+
+[cessna-c750]
+name = "Cessna C750"
+source = { book = "sr5", page = 464 }
+
+[renault-fiat-fokker-tundra-9]
+name = "Renault-Fiat Fokker Tundra-9"
+source = { book = "sr5", page = 464 }
+
+[ares-dragon]
+name = "Ares Dragon"
+source = { book = "sr5", page = 464 }
+
+[nissan-hound]
+name = "Nissan Hound"
+source = { book = "sr5", page = 464 }
+
+[northrup-wasp]
+name = "Northrup Wasp"
+source = { book = "sr5", page = 464 }
+
+[ares-venture]
+name = "Ares Venture"
+source = { book = "sr5", page = 465 }
+
+[federated-boeing-commuter]
+name = "Federated-Boeing Commuter"
+source = { book = "sr5", page = 465 }
+
+[gmc-banshee]
+name = "GMC Banshee"
+source = { book = "sr5", page = 465 }
+
+[shiawase-kanmushi]
+name = "Shiawase Kanmushi"
+source = { book = "sr5", page = 465 }
+
+[sikorsky-bell-microskimmer]
+name = "Sikorsky-Bell Microskimmer"
+source = { book = "sr5", page = 465 }
+
+[horizon-flying-eye]
+name = "Horizon Flying Eye"
+source = { book = "sr5", page = 465 }
+
+[horizon-flying-eye-armed]
+name = "Horizon Flying Eye with flash-pak and smoke grenade"
+source = { book = "sr5", page = 465 }
+
+[mct-fly-spy]
+name = "MCT Fly-Spy"
+source = { book = "sr5", page = 465 }
+
+[aztechnology-crawler]
+name = "Aztechnology Crawler"
+source = { book = "sr5", page = 466 }
+
+[lockheed-optic-x2]
+name = "Lockheed Optic-X2"
+source = { book = "sr5", page = 466 }
+
+[ares-duelist]
+name = "Ares Duelist"
+source = { book = "sr5", page = 466 }
+
+[gm-nissan-doberman]
+name = "GM-Nissan Doberman"
+source = { book = "sr5", page = 466 }
+
+[mct-nissan-roto-drone]
+name = "MCT-Nissan Roto-Drone"
+source = { book = "sr5", page = 466 }
+
+[cyberspace-designs-dalmatian]
+name = "Cyberspace Designs Dalmatian"
+source = { book = "sr5", page = 466 }
+
+[steel-lynx]
+name = "Steel Lynx"
+source = { book = "sr5", page = 466 }
+
+[rigger-interface]
+name = "Rigger interface"
+source = { book = "sr5", page = 461 }
+
+[standard-weapon-mount]
+name = "Standard weapon mount"
+source = { book = "sr5", page = 461 }
+
+[heavy-weapon-mount]
+name = "Heavy weapon mount"
+source = { book = "sr5", page = 461 }
+
+[manual-operation]
+name = "Manual operation"
+source = { book = "sr5", page = 461 }

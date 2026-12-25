@@ -1944,3 +1944,183 @@ source = { book = "sr5-de", page = 464 }
 [shock-hand]
 name = "Schockhand"
 source = { book = "sr5-de", page = 464 }
+
+[dodge-scoot]
+name = "Dodge Scoot"
+source = { book = "sr5-de", page = 467 }
+
+[harley-davidson-scorpion]
+name = "Harley-Davidson Scorpion"
+source = { book = "sr5-de", page = 467 }
+
+[suzuki-mirage]
+name = "Suzuki Mirage"
+source = { book = "sr5-de", page = 467 }
+
+[yamaha-growler]
+name = "Yamaha Growler"
+source = { book = "sr5-de", page = 467 }
+
+[chrysler-nissan-jackrabbit]
+name = "Chrysler-Nissan Jackrabbit"
+source = { book = "sr5-de", page = 468 }
+
+[eurocar-westwind-3000]
+name = "Eurocar Westwind 3000"
+source = { book = "sr5-de", page = 468 }
+
+[ford-americar]
+name = "Ford Americar"
+source = { book = "sr5-de", page = 468 }
+
+[honda-spirit]
+name = "Honda Spirit"
+source = { book = "sr5-de", page = 468 }
+
+[hyundai-shin-hyung]
+name = "Hyundai Shin-Hyung"
+source = { book = "sr5-de", page = 468 }
+
+[mitsubishi-nightsky]
+name = "Mitsubishi Nightsky"
+source = { book = "sr5-de", page = 468 }
+
+[saeder-krupp-bentley-concordat]
+name = "Saeder-Krupp-Bentley Concordat"
+source = { book = "sr5-de", page = 468 }
+
+[ares-roadmaster]
+name = "Ares Roadmaster"
+source = { book = "sr5-de", page = 469 }
+
+[gmc-bulldog-step-van]
+name = "GMC Bulldog Step-Van"
+source = { book = "sr5-de", page = 469 }
+
+[rover-model-2072]
+name = "Rover Modell 2072"
+source = { book = "sr5-de", page = 469 }
+
+[toyota-gopher]
+name = "Toyota Gopher"
+source = { book = "sr5-de", page = 469 }
+
+[morgan-cutlass]
+name = "Morgan Cutlass"
+source = { book = "sr5-de", page = 470 }
+
+[samuvani-criscraft-otter]
+name = "Samuvani-Criscraft Otter"
+source = { book = "sr5-de", page = 470 }
+
+[yongkang-gala-trinity]
+name = "Yongkang Gala Trinity"
+source = { book = "sr5-de", page = 470 }
+
+[proteus-lamprey]
+name = "Proteus Lamprey"
+source = { book = "sr5-de", page = 470 }
+
+[vulkan-electronaut]
+name = "Vulkan Electronaut"
+source = { book = "sr5-de", page = 470 }
+
+[artemis-industries-nightwing]
+name = "Artemis Industries Nightwing"
+source = { book = "sr5-de", page = 470 }
+
+[cessna-c750]
+name = "Cessna C750"
+source = { book = "sr5-de", page = 470 }
+
+[renault-fiat-fokker-tundra-9]
+name = "Renault-Fiat Fokker Tundra-9"
+source = { book = "sr5-de", page = 470 }
+
+[ares-dragon]
+name = "Ares Dragon"
+source = { book = "sr5-de", page = 471 }
+
+[nissan-hound]
+name = "Nissan Hound"
+source = { book = "sr5-de", page = 471 }
+
+[northrup-wasp]
+name = "Northrup Wasp"
+source = { book = "sr5-de", page = 471 }
+
+[ares-venture]
+name = "Ares Venture"
+source = { book = "sr5-de", page = 471 }
+
+[federated-boeing-commuter]
+name = "Federated-Boeing Commuter"
+source = { book = "sr5-de", page = 471 }
+
+[gmc-banshee]
+name = "GMC Banshee"
+source = { book = "sr5-de", page = 471 }
+
+[shiawase-kanmushi]
+name = "Shiawase Kanmushi"
+source = { book = "sr5-de", page = 472 }
+
+[sikorsky-bell-microskimmer]
+name = "Sikorsky-Bell Mikroskimmer"
+source = { book = "sr5-de", page = 472 }
+
+[horizon-flying-eye]
+name = "Horizon Flying Eye"
+source = { book = "sr5-de", page = 472 }
+
+[horizon-flying-eye-armed]
+name = "Horizon Flying Eye mit Flash-Pack und Rauchgranate"
+source = { book = "sr5-de", page = 472 }
+
+[mct-fly-spy]
+name = "MCT Fly-Spy"
+source = { book = "sr5-de", page = 472 }
+
+[aztechnology-crawler]
+name = "Aztechnology Crawler"
+source = { book = "sr5-de", page = 472 }
+
+[lockheed-optic-x2]
+name = "Lockheed Optic-X2"
+source = { book = "sr5-de", page = 472 }
+
+[ares-duelist]
+name = "Ares Duelist"
+source = { book = "sr5-de", page = 472 }
+
+[gm-nissan-doberman]
+name = "GM-Nissan Dobermann"
+source = { book = "sr5-de", page = 472 }
+
+[mct-nissan-roto-drone]
+name = "MCT-Nissan Roto-Drohne"
+source = { book = "sr5-de", page = 472 }
+
+[cyberspace-designs-dalmatian]
+name = "Cyberspace Designs Dalmatian"
+source = { book = "sr5-de", page = 473 }
+
+[steel-lynx]
+name = "Steel Lynx"
+source = { book = "sr5-de", page = 473 }
+
+[rigger-interface]
+name = "Riggerinterface"
+source = { book = "sr5-de", page = 467 }
+
+[standard-weapon-mount]
+name = "Standardwaffenhalterung"
+source = { book = "sr5-de", page = 467 }
+
+[heavy-weapon-mount]
+name = "Schwere Waffenhalterung"
+source = { book = "sr5-de", page = 467 }
+
+[manual-operation]
+name = "Manuelle Bedienung"
+source = { book = "sr5-de", page = 467 }

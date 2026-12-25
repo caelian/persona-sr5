@@ -340,6 +340,39 @@ id = "double-recoil"
 id = "tracer-aim"
 
 [[gear-feature]]
+id = "amphibious"
+
+[[gear-feature]]
+id = "climbs-walls"
+
+[[gear-feature]]
+id = "crosses-water"
+
+[[gear-feature]]
+id = "drone-rack"
+
+[[gear-feature]]
+id = "flash-pak-and-grenade"
+
+[[gear-feature]]
+id = "signature-reduction"
+
+[[gear-feature]]
+id = "manual-mounts"
+
+[[gear-feature]]
+id = "more-mounts"
+
+[[gear-feature]]
+id = "open-to-the-water"
+
+[[gear-feature]]
+id = "pistol-mount"
+
+[[gear-feature]]
+id = "sword-arms"
+
+[[gear-feature]]
 id = "wifi-quick-settings"
 
 [[gear-feature]]

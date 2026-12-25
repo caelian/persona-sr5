@@ -249,6 +249,16 @@ fn gear_problems() {
     error("cost = 1\nsensor-max = 2", "`sensor-max` goes with");
     error("cost = 1\nhost-priced = true", "goes with `fits`");
     error("cost = 1\nmounts = [\"top\"]", "`mounts` are for");
+    error("cost = 1\nweapon-mount = \"heavy\"", "fitting as one");
+    let vehicle = |fields: &str| {
+        let values = "handling = [1, 1], speed = [1, 1], acceleration = 1, armor = 1, \
+            pilot = 1, sensor = 1";
+        format!("cost = 1\nvehicle = {{ {values}, {fields} }}")
+    };
+    let mounts = "skill = \"pilot-walker\", body = 5, mounts = [\"heavy\"]";
+    error(&vehicle(mounts), "than its Body allows");
+    let special = "skill = \"pilot-walker\", body = 5, specializations = [\"nope\"]";
+    error(&vehicle(special), "no specialization `nope`");
     error("cost = 1\nclasses = [\"tasers\"]", "go with a `load`");
     error("cost = 1\nweapons = [{ skill = \"nope\" }]", "nope");
     let fires = "weapons = [{ skill = \"pistols\", fires = { items = [\"no-ammo\"] } }]";

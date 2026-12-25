@@ -12,19 +12,21 @@ pub(super) enum GearArea {
     Software,
     Weapons,
     Armor,
-    Augmentations,
+    Implants,
     Magical,
+    Vehicles,
     General,
 }
 
 impl GearArea {
-    const ALL: [GearArea; 7] = [
+    const ALL: [GearArea; 8] = [
         GearArea::Electronics,
         GearArea::Software,
         GearArea::Weapons,
         GearArea::Armor,
-        GearArea::Augmentations,
+        GearArea::Implants,
         GearArea::Magical,
+        GearArea::Vehicles,
         GearArea::General,
     ];
 
@@ -76,8 +78,22 @@ impl GearArea {
             | GearCategory::Cyberlimbs
             | GearCategory::ImplantWeapons
             | GearCategory::Bioware
-            | GearCategory::CulturedBioware => GearArea::Augmentations,
+            | GearCategory::CulturedBioware => GearArea::Implants,
             GearCategory::Foci | GearCategory::MagicalGoods => GearArea::Magical,
+            GearCategory::Motorcycles
+            | GearCategory::Cars
+            | GearCategory::TrucksAndVans
+            | GearCategory::Boats
+            | GearCategory::Submarines
+            | GearCategory::FixedWingAircraft
+            | GearCategory::Rotorcraft
+            | GearCategory::VectoredThrustAircraft
+            | GearCategory::Microdrones
+            | GearCategory::Minidrones
+            | GearCategory::SmallDrones
+            | GearCategory::MediumDrones
+            | GearCategory::LargeDrones
+            | GearCategory::VehicleModifications => GearArea::Vehicles,
             GearCategory::Identification
             | GearCategory::Tools
             | GearCategory::SecurityDevices
@@ -106,7 +122,7 @@ impl GearArea {
 /// The area of the item a problem names, e.g. "gear `helmet`: …", or of the Essence or the foci.
 pub(super) fn gear_named_in(rules: &Rules, problem: &str) -> Option<GearArea> {
     if problem.starts_with("Essence") {
-        return Some(GearArea::Augmentations);
+        return Some(GearArea::Implants);
     }
     if problem.starts_with("foci:") {
         return Some(GearArea::Magical);
@@ -138,7 +154,7 @@ pub(super) fn gear(
         parts.any(Gear::is_focus)
     });
     let second = match area {
-        GearArea::Augmentations => Some(essence_gauge(rules, character, cx)),
+        GearArea::Implants => Some(essence_gauge(rules, character, cx)),
         GearArea::Software => skillsoft_gauge(rules, character, cx),
         GearArea::Magical => foci_gauge(rules, character, cx),
         GearArea::Weapons if weapon_foci => foci_gauge(rules, character, cx),
@@ -165,6 +181,8 @@ pub(super) fn gear(
     let switch = view_switch("gear-area", areas, current, cx, |this, i| {
         this.gear_area = GearArea::ALL[i]
     });
+    // The usual size is too wide for the narrowest window.
+    let switch = switch.small();
     let offers = offers(rules, character, area, left);
     // An id for each area, as the open list keeps its search and group.
     let (id, add) = match area {
@@ -172,8 +190,9 @@ pub(super) fn gear(
         GearArea::Software => ("gear-add-software", "Add software"),
         GearArea::Weapons => ("gear-add-weapons", "Add weapon"),
         GearArea::Armor => ("gear-add-armor", "Add armor"),
-        GearArea::Augmentations => ("gear-add-augmentations", "Add augmentation"),
+        GearArea::Implants => ("gear-add-implants", "Add implant"),
         GearArea::Magical => ("gear-add-magical", "Add magical gear"),
+        GearArea::Vehicles => ("gear-add-vehicles", "Add vehicle or drone"),
         GearArea::General => ("gear-add-general", "Add gear"),
     };
     let add = picker(id, add, offers, cx);
@@ -433,7 +452,7 @@ fn rows(
     rows.extend(limb.map(|r| r.pl(indent(depth))));
     // The list is wide enough for all values on one line.
     let host = pick_at(&character.gear, &place[..depth - 1]);
-    let values = weapon_texts(rules, character, pick, host).into_iter();
+    let values = value_texts(rules, character, pick, host);
     let values = values.enumerate().map(|(i, mut text)| {
         text.lines = vec![text.lines.join(" · ")];
         ruled_row(cx).py_2().child(attack_row(
@@ -612,6 +631,17 @@ fn row(
         with_tooltip(format!("{id}-capacity"), used_by, gauge)
     });
     let mounts = gear.and_then(|g| mount_boxes(rules, &id, g, pick, cx));
+    let weapon_mounts = pick.weapon_mounts(rules).filter(|(_, max)| *max > 0);
+    let weapon_mounts = weapon_mounts.map(|(used, max)| {
+        let gauge = capacity_gauge(used, max, cx);
+        let gauge = div()
+            .h_flex()
+            .gap_2()
+            .child(note("Mounts".into(), cx))
+            .child(gauge);
+        let about = "Weapon mounts. A heavy one counts as two.";
+        with_tooltip(format!("{id}-weapon-mounts"), about, gauge)
+    });
     let mut choices = div().h_flex().flex_wrap().ml_auto().gap_2();
     if let Some(detail) = &pick.detail {
         let place = at();
@@ -726,6 +756,7 @@ fn row(
         .child(div().min_w_0().child(label))
         .child(about.flex_initial().min_w_0())
         .children(mounts)
+        .children(weapon_mounts)
         .children(gauge);
     // In a narrow window the choices go below the name.
     let left = div()
@@ -969,15 +1000,27 @@ fn grades(rules: &Rules, character: &Character, pick: &GearPick) -> Vec<(String,
     grades.to_vec()
 }
 
-/// The values of a weapon for the narrow details pane.
-fn weapon_rows(
+/// What it does as a weapon and as a vehicle.
+fn value_texts<'a>(
+    rules: &'a Rules,
+    character: &'a Character,
+    pick: &'a GearPick,
+    host: Option<&GearPick>,
+) -> impl Iterator<Item = AttackText<'a>> {
+    let weapons = weapon_texts(rules, character, pick, host);
+    let vehicle = vehicle_text(rules, character, pick);
+    weapons.into_iter().chain(vehicle)
+}
+
+/// The values of a weapon or vehicle for the narrow details pane.
+fn value_rows(
     rules: &Rules,
     character: &Character,
     pick: &GearPick,
     host: Option<&GearPick>,
     cx: &App,
 ) -> Vec<Div> {
-    let texts = weapon_texts(rules, character, pick, host).into_iter();
+    let texts = value_texts(rules, character, pick, host);
     let rows = texts.enumerate().map(|(i, text)| {
         let row = attack_row(rules, format!("draft-attack-{i}"), text, cx);
         ruled_row(cx).py_2().child(row)
@@ -1084,8 +1127,12 @@ fn note_row(text: String, cx: &App) -> Div {
 /// What is built into the item, first what is sold by itself too; it can't be removed and costs nothing.
 fn included_rows(rules: &Rules, pick: &GearPick, cx: &App) -> impl Iterator<Item = Div> {
     let gear = pick.gear(rules);
+    let vehicle = gear.and_then(|g| g.vehicle.as_ref());
+    let mounts = vehicle.map_or(&[][..], |v| &v.mounts);
+    let mounts = mounts.iter().map(|m| m.id());
     let items = gear.map_or(&[][..], |g| &g.includes);
-    let rows = items.iter().map(move |id| {
+    let items = items.iter().map(String::as_str);
+    let rows = mounts.chain(items).map(move |id| {
         ruled_row(cx)
             .gap_2()
             .child(display_name(rules, "gear", id))
@@ -1343,6 +1390,22 @@ fn draft_details(
         let needed = format!("{slots} of {room} Capacity left");
         body = body.child(line("Takes up".into(), needed, slots > room, cx));
     }
+    if let Some((used, max)) = pick.weapon_mounts(rules) {
+        let free = format!("{} of {max} free", max.saturating_sub(used));
+        body = body.child(line("Weapon mounts".into(), free, false, cx));
+    }
+    let sensors = [host, pick_at(&bought.gear, place)].map(|p| p?.sensor(rules));
+    if let [Some(now), Some(then)] = sensors
+        && now != then
+    {
+        body = body.child(line("Sensor".into(), format!("{now} → {then}"), false, cx));
+    }
+    let on = host.and_then(|h| h.weapon_mounts(rules));
+    if let (Some(mount), Some((used, max))) = (gear.weapon_mount, on) {
+        let (slots, left) = (u32::from(mount.slots()), max.saturating_sub(used));
+        let needed = format!("{slots} of {left} weapon mounts left");
+        body = body.child(line("Takes up".into(), needed, slots > left, cx));
+    }
     if !gear.mounts.is_empty() {
         let (title, between) = match gear.weapons.is_empty() {
             true => ("Goes on mount", " or "),
@@ -1353,7 +1416,7 @@ fn draft_details(
         body = body.child(line(title.into(), mounts, full, cx));
     }
     body = body
-        .children(weapon_rows(rules, character, pick, host, cx))
+        .children(value_rows(rules, character, pick, host, cx))
         .children(effects_rows(rules, pick, cx))
         .children(included_rows(rules, pick, cx))
         .children(draft_choices(rules, character, place, gear, pick, text, cx))
@@ -1696,7 +1759,7 @@ fn suggestions(
 /// limit, e.g. for compartments.
 fn of_use_twice(part: &Gear, host: &Gear) -> bool {
     let in_limb = host.limb.is_some() && !part.goes_in_once();
-    part.choice.is_some() || part.is_sensor() || in_limb
+    part.choice.is_some() || part.is_sensor() || part.weapon_mount.is_some() || in_limb
 }
 
 /// Picker of the parts that go into the item at `place`; `None` when none do.
@@ -1723,6 +1786,7 @@ fn add_part(
         .gear
         .iter()
         .filter(|g| g.goes_into(host) && !built_in(&g.id))
+        .filter(|g| !outer.is_some_and(|o| o.gear(rules).is_some_and(|o| o.refuses(g))))
         .filter(|g| of_use_twice(g, host) || pick.with.iter().all(|p| p.id != g.id))
         .map(|gear| {
             let part = new_part(gear, pick).in_grade(pick.grade);
@@ -1770,9 +1834,9 @@ mod tests {
         let mut gun = pick(&rules, "cyber-hold-out");
         gun.with.push(pick(&rules, "external-clip-port"));
         c.gear = vec![gun];
-        assert_eq!(columns(&c, GearArea::Augmentations), (false, false, false));
+        assert_eq!(columns(&c, GearArea::Implants), (false, false, false));
         c.gear[0].with[0].with.push(pick(&rules, "spare-clip"));
-        assert_eq!(columns(&c, GearArea::Augmentations), (false, true, false));
+        assert_eq!(columns(&c, GearArea::Implants), (false, true, false));
     }
 
     #[test]
@@ -1782,7 +1846,7 @@ mod tests {
         let offers = GearArea::ALL.map(|area| offers(&rules, &c, area, 2000));
         assert_eq!(
             offers.each_ref().map(Vec::len),
-            [68, 34, 115, 17, 93, 29, 55]
+            [68, 34, 115, 17, 93, 29, 41, 55]
         );
         let offers = offers.concat();
         let offer = |label: &str| offers.iter().find(|o| o.label == label).unwrap();
@@ -1799,7 +1863,7 @@ mod tests {
         assert!(offers.iter().all(|o| o.group.is_some()));
         // With cybereyes nothing more goes into the natural ones.
         c.gear = vec![pick(&rules, "cybereyes")];
-        let offers = self::offers(&rules, &c, GearArea::Augmentations, 2000);
+        let offers = self::offers(&rules, &c, GearArea::Implants, 2000);
         let eyes = |o: &&Offer| o.group.as_deref() == Some("Eyeware");
         assert_eq!(offers.iter().filter(eyes).count(), 0);
     }
@@ -1965,6 +2029,6 @@ mod tests {
         assert_eq!(area("unknown gear `x`"), Some(GearArea::General));
         assert_eq!(area("gear: 5 nuyen spent, 0 available"), None);
         let essence = area("Essence: 0 left, must stay above 0");
-        assert_eq!(essence, Some(GearArea::Augmentations));
+        assert_eq!(essence, Some(GearArea::Implants));
     }
 }

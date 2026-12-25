@@ -425,6 +425,29 @@ fn weapons_are_loaded() {
 }
 
 #[test]
+fn vehicles_come_with_their_values() {
+    let server = started();
+    let mount = json!([
+        { "edit": "buy-gear", "pick": { "id": "mct-nissan-roto-drone" } },
+        { "edit": "buy-gear", "pick": { "id": "heavy-weapon-mount" }, "into": [0] },
+        { "edit": "buy-gear", "pick": { "id": "sensor-array", "rating": 4 }, "into": [0] },
+    ]);
+    edit(&server, mount, false).unwrap();
+    let read = server.desk().read(None).unwrap();
+    let drone = &read["values"]["vehicles"][0];
+    let values = ["drone", "dice", "monitor", "damage-resistance", "sensor"];
+    let values = values.map(|key| drone[key].clone());
+    assert_eq!(json!(values), json!([true, null, 8, 8, 4]));
+    let another =
+        json!([{ "edit": "buy-gear", "pick": { "id": "standard-weapon-mount" }, "into": [0] }]);
+    let refused = edit(&server, another, false).unwrap_err();
+    assert!(
+        refused.contains("Needs 1 weapon mount, 0 left"),
+        "{refused}"
+    );
+}
+
+#[test]
 fn skills_and_gear() {
     let server = started();
     let edits = json!([

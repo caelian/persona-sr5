@@ -14,6 +14,7 @@ mod limbs;
 mod model;
 mod pools;
 mod skillsofts;
+mod vehicles;
 mod weapons;
 
 /// The pool's bonuses of the kind, as condition and amount.

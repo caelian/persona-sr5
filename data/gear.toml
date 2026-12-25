@@ -1,4 +1,4 @@
-# Gear (Core p.243-246, p.267, p.318-320, p.421-461 / GRW p.241-243, p.317-319, p.424-467).
+# Gear (Core p.243-246, p.267, p.318-320, p.421-466 / GRW p.241-243, p.317-319, p.424-473).
 # `cost` (nuyen) and `avail`: a number, `{ base, per-rating }`, or one value per rating.
 # `rated-device`: the item's Rating is its Device Rating. `adds-avail`: the availability
 # adds to that of the item it goes into. `pack`: how many the price buys. `includes`: what
@@ -27,6 +27,9 @@
 # ammunition does to the damage; `classes`: it is for weapons of one of them, named when bought.
 # `bonding`: Karma to bond a focus, times its Force, which is its Rating; it works only then.
 # `fires`: the ammunition of a weapon; `range`: where its ranges end, in meters or times Strength.
+# `vehicle`: its values, `handling` and `speed` on and off the road; without `seats` it is a drone.
+# `mounts` in it: the weapon mounts it is sold with, `mount-body`: more Body when counting how many
+# fit. `weapon-mount`: the kind of mount a modification is.
 
 [[gear]]
 id = "meta-link"
@@ -4682,3 +4685,426 @@ sold-alone = true
 cost = 5000
 avail = 8
 legality = "restricted"
+
+[[gear]]
+id = "dodge-scoot"
+category = "motorcycles"
+vehicle = { skill = "pilot-ground-craft", specializations = ["bike"], handling = [4, 3], speed = [3, 3], acceleration = 1, body = 4, armor = 4, pilot = 1, sensor = 1, seats = 1 }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 6
+cost = 3000
+
+[[gear]]
+id = "harley-davidson-scorpion"
+category = "motorcycles"
+vehicle = { skill = "pilot-ground-craft", specializations = ["bike"], handling = [4, 3], speed = [4, 4], acceleration = 2, body = 8, armor = 9, pilot = 1, sensor = 2, seats = 1 }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 6
+cost = 12000
+
+[[gear]]
+id = "suzuki-mirage"
+category = "motorcycles"
+vehicle = { skill = "pilot-ground-craft", specializations = ["bike"], handling = [5, 3], speed = [6, 6], acceleration = 3, body = 5, armor = 6, pilot = 1, sensor = 2, seats = 1 }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 6
+cost = 8500
+
+[[gear]]
+id = "yamaha-growler"
+category = "motorcycles"
+vehicle = { skill = "pilot-ground-craft", specializations = ["bike"], handling = [4, 5], speed = [3, 4], acceleration = 1, body = 5, armor = 5, pilot = 1, sensor = 1, seats = 1 }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 6
+cost = 5000
+
+[[gear]]
+id = "chrysler-nissan-jackrabbit"
+category = "cars"
+vehicle = { skill = "pilot-ground-craft", specializations = ["wheeled"], handling = [4, 3], speed = [3, 3], acceleration = 2, body = 8, armor = 4, pilot = 1, sensor = 2, seats = 2 }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 7
+cost = 10000
+
+[[gear]]
+id = "eurocar-westwind-3000"
+category = "cars"
+vehicle = { skill = "pilot-ground-craft", specializations = ["wheeled"], handling = [6, 4], speed = [7, 7], acceleration = 3, body = 10, armor = 8, pilot = 3, sensor = 5, seats = 2 }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 7
+cost = 110000
+avail = 13
+
+[[gear]]
+id = "ford-americar"
+category = "cars"
+vehicle = { skill = "pilot-ground-craft", specializations = ["wheeled"], handling = [4, 3], speed = [3, 3], acceleration = 2, body = 11, armor = 6, pilot = 1, sensor = 2, seats = 4 }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 7
+cost = 16000
+
+[[gear]]
+id = "honda-spirit"
+category = "cars"
+vehicle = { skill = "pilot-ground-craft", specializations = ["wheeled"], handling = [3, 2], speed = [4, 4], acceleration = 2, body = 8, armor = 6, pilot = 1, sensor = 2, seats = 2 }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 7
+cost = 12000
+
+[[gear]]
+id = "hyundai-shin-hyung"
+category = "cars"
+vehicle = { skill = "pilot-ground-craft", specializations = ["wheeled"], handling = [5, 4], speed = [6, 6], acceleration = 3, body = 10, armor = 6, pilot = 1, sensor = 2, seats = 4 }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 7
+cost = 28500
+
+[[gear]]
+id = "mitsubishi-nightsky"
+category = "cars"
+vehicle = { skill = "pilot-ground-craft", specializations = ["wheeled"], handling = [4, 3], speed = [4, 4], acceleration = 2, body = 15, armor = 15, pilot = 3, sensor = 5, seats = 8 }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 7
+cost = 320000
+avail = 16
+
+[[gear]]
+id = "saeder-krupp-bentley-concordat"
+category = "cars"
+vehicle = { skill = "pilot-ground-craft", specializations = ["wheeled"], handling = [5, 4], speed = [5, 5], acceleration = 2, body = 12, armor = 12, pilot = 2, sensor = 4, seats = 4 }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 7
+cost = 65000
+avail = 10
+
+[[gear]]
+id = "ares-roadmaster"
+category = "trucks-and-vans"
+vehicle = { skill = "pilot-ground-craft", specializations = ["wheeled"], handling = [3, 3], speed = [3, 3], acceleration = 1, body = 18, armor = 18, pilot = 3, sensor = 3, seats = 8 }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 7
+cost = 52000
+avail = 8
+
+[[gear]]
+id = "gmc-bulldog-step-van"
+category = "trucks-and-vans"
+vehicle = { skill = "pilot-ground-craft", specializations = ["wheeled"], handling = [3, 3], speed = [3, 3], acceleration = 1, body = 16, armor = 12, pilot = 1, sensor = 2, seats = 6 }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 7
+cost = 35000
+
+[[gear]]
+id = "rover-model-2072"
+category = "trucks-and-vans"
+vehicle = { skill = "pilot-ground-craft", specializations = ["wheeled"], handling = [5, 5], speed = [4, 4], acceleration = 2, body = 15, armor = 12, pilot = 2, sensor = 4, seats = 6 }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 7
+cost = 68000
+avail = 10
+
+[[gear]]
+id = "toyota-gopher"
+category = "trucks-and-vans"
+vehicle = { skill = "pilot-ground-craft", specializations = ["wheeled"], handling = [5, 5], speed = [4, 4], acceleration = 2, body = 14, armor = 10, pilot = 1, sensor = 2, seats = 3 }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 7
+cost = 25000
+
+[[gear]]
+id = "morgan-cutlass"
+category = "boats"
+vehicle = { skill = "pilot-watercraft", specializations = ["motorboat"], handling = [5, 5], speed = [4, 4], acceleration = 2, body = 16, armor = 10, pilot = 3, sensor = 5, seats = 6, mounts = ["heavy", "heavy"] }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 7
+features = ["manual-mounts"]
+cost = 96000
+avail = 14
+legality = "restricted"
+
+[[gear]]
+id = "samuvani-criscraft-otter"
+category = "boats"
+vehicle = { skill = "pilot-watercraft", specializations = ["motorboat"], handling = [4, 4], speed = [3, 3], acceleration = 2, body = 12, armor = 6, pilot = 2, sensor = 2, seats = 8 }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 7
+cost = 21000
+
+[[gear]]
+id = "yongkang-gala-trinity"
+category = "boats"
+vehicle = { skill = "pilot-watercraft", specializations = ["motorboat"], handling = [5, 5], speed = [6, 6], acceleration = 3, body = 10, armor = 6, pilot = 1, sensor = 1, seats = 3 }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 7
+cost = 37000
+avail = 8
+
+[[gear]]
+id = "proteus-lamprey"
+category = "submarines"
+vehicle = { skill = "pilot-watercraft", specializations = ["submarine"], handling = [3, 3], speed = [2, 2], acceleration = 1, body = 6, armor = 6, pilot = 1, sensor = 3, seats = 4 }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 7
+features = ["drone-rack", "open-to-the-water"]
+cost = 14000
+
+[[gear]]
+id = "vulkan-electronaut"
+category = "submarines"
+vehicle = { skill = "pilot-watercraft", specializations = ["submarine"], handling = [3, 3], speed = [3, 3], acceleration = 1, body = 12, armor = 10, pilot = 4, sensor = 4, seats = 2 }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 7
+cost = 108000
+avail = 10
+
+[[gear]]
+id = "artemis-industries-nightwing"
+category = "fixed-wing-aircraft"
+vehicle = { skill = "pilot-aircraft", specializations = ["fixed-wing"], handling = [6, 6], speed = [3, 3], acceleration = 1, body = 4, armor = 0, pilot = 1, sensor = 1, seats = 1 }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 7
+cost = 20000
+avail = 8
+
+[[gear]]
+id = "cessna-c750"
+category = "fixed-wing-aircraft"
+vehicle = { skill = "pilot-aircraft", specializations = ["fixed-wing"], handling = [3, 3], speed = [5, 5], acceleration = 3, body = 18, armor = 4, pilot = 2, sensor = 2, seats = 4 }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 7
+cost = 146000
+avail = 8
+
+[[gear]]
+id = "renault-fiat-fokker-tundra-9"
+category = "fixed-wing-aircraft"
+vehicle = { skill = "pilot-aircraft", specializations = ["fixed-wing"], handling = [3, 3], speed = [4, 4], acceleration = 3, body = 20, armor = 10, pilot = 3, sensor = 3, seats = 24 }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 7
+features = ["amphibious"]
+cost = 300000
+avail = 12
+
+[[gear]]
+id = "ares-dragon"
+category = "rotorcraft"
+vehicle = { skill = "pilot-aircraft", specializations = ["rotary-wing"], handling = [4, 4], speed = [4, 4], acceleration = 3, body = 22, armor = 8, pilot = 3, sensor = 3, seats = 18 }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 7
+cost = 355000
+avail = 12
+
+[[gear]]
+id = "nissan-hound"
+category = "rotorcraft"
+vehicle = { skill = "pilot-aircraft", specializations = ["rotary-wing"], handling = [5, 5], speed = [4, 4], acceleration = 3, body = 16, armor = 16, pilot = 2, sensor = 4, seats = 12, mounts = ["standard", "standard"] }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 7
+cost = 425000
+avail = 13
+legality = "restricted"
+
+[[gear]]
+id = "northrup-wasp"
+category = "rotorcraft"
+vehicle = { skill = "pilot-aircraft", specializations = ["rotary-wing"], handling = [5, 5], speed = [5, 5], acceleration = 3, body = 10, armor = 8, pilot = 3, sensor = 3, seats = 1, mounts = ["heavy"] }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 7
+cost = 86000
+avail = 12
+legality = "restricted"
+
+[[gear]]
+id = "ares-venture"
+category = "vectored-thrust-aircraft"
+vehicle = { skill = "pilot-aircraft", specializations = ["vectored-thrust"], handling = [5, 5], speed = [7, 7], acceleration = 4, body = 16, armor = 14, pilot = 4, sensor = 4, seats = 6 }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 7
+cost = 400000
+avail = 12
+legality = "forbidden"
+
+[[gear]]
+id = "federated-boeing-commuter"
+category = "vectored-thrust-aircraft"
+vehicle = { skill = "pilot-aircraft", specializations = ["tilt-wing"], handling = [3, 3], speed = [3, 3], acceleration = 3, body = 16, armor = 8, pilot = 3, sensor = 3, seats = 30 }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 7
+cost = 350000
+avail = 10
+
+[[gear]]
+id = "gmc-banshee"
+category = "vectored-thrust-aircraft"
+vehicle = { skill = "pilot-aircraft", specializations = ["vectored-thrust"], handling = [6, 6], speed = [8, 8], acceleration = 4, body = 20, armor = 18, pilot = 4, sensor = 6, seats = 12 }
+takes = ["weapon-mount", "sensor", "rigger-interface"]
+sensor-max = 7
+cost = 2500000
+avail = 24
+legality = "forbidden"
+
+[[gear]]
+id = "shiawase-kanmushi"
+category = "microdrones"
+vehicle = { skill = "pilot-walker", specializations = ["quadruped"], handling = [4, 4], speed = [2, 2], acceleration = 1, body = 0, armor = 0, pilot = 3, sensor = 3 }
+takes = ["weapon-mount", "sensor"]
+sensor-max = 3
+includes = ["rigger-interface"]
+features = ["climbs-walls"]
+cost = 1000
+avail = 8
+
+[[gear]]
+id = "sikorsky-bell-microskimmer"
+category = "microdrones"
+vehicle = { skill = "pilot-ground-craft", specializations = ["hovercraft"], handling = [3, 3], speed = [3, 3], acceleration = 1, body = 0, armor = 0, pilot = 3, sensor = 3 }
+takes = ["weapon-mount", "sensor"]
+sensor-max = 3
+includes = ["rigger-interface"]
+features = ["crosses-water"]
+cost = 1000
+avail = 6
+
+[[gear]]
+id = "horizon-flying-eye"
+category = "minidrones"
+vehicle = { skill = "pilot-aircraft", handling = [4, 4], speed = [3, 3], acceleration = 2, body = 1, armor = 0, pilot = 3, sensor = 3 }
+takes = ["weapon-mount", "sensor"]
+sensor-max = 3
+includes = ["rigger-interface"]
+cost = 2000
+avail = 8
+
+[[gear]]
+id = "horizon-flying-eye-armed"
+category = "minidrones"
+vehicle = { skill = "pilot-aircraft", handling = [4, 4], speed = [3, 3], acceleration = 2, body = 1, armor = 0, pilot = 3, sensor = 3 }
+takes = ["weapon-mount", "sensor"]
+sensor-max = 3
+includes = ["rigger-interface", "flash-pak", "smoke-grenade"]
+features = ["flash-pak-and-grenade"]
+cost = 2500
+avail = 8
+
+[[gear]]
+id = "mct-fly-spy"
+category = "minidrones"
+vehicle = { skill = "pilot-aircraft", handling = [4, 4], speed = [3, 3], acceleration = 2, body = 1, armor = 0, pilot = 3, sensor = 3 }
+takes = ["weapon-mount", "sensor"]
+sensor-max = 3
+includes = ["rigger-interface"]
+cost = 2000
+avail = 8
+
+[[gear]]
+id = "aztechnology-crawler"
+category = "small-drones"
+vehicle = { skill = "pilot-walker", handling = [4, 4], speed = [3, 3], acceleration = 1, body = 3, armor = 3, pilot = 4, sensor = 3 }
+takes = ["weapon-mount", "sensor"]
+sensor-max = 3
+includes = ["rigger-interface"]
+features = ["pistol-mount"]
+cost = 4000
+avail = 4
+
+[[gear]]
+id = "lockheed-optic-x2"
+category = "small-drones"
+vehicle = { skill = "pilot-aircraft", handling = [4, 4], speed = [4, 4], acceleration = 3, body = 2, armor = 2, pilot = 3, sensor = 3 }
+takes = ["weapon-mount", "sensor"]
+sensor-max = 3
+includes = ["rigger-interface"]
+features = ["signature-reduction"]
+cost = 21000
+avail = 10
+
+[[gear]]
+id = "ares-duelist"
+category = "medium-drones"
+vehicle = { skill = "pilot-walker", specializations = ["biped"], handling = [3, 3], speed = [3, 3], acceleration = 1, body = 4, armor = 4, pilot = 3, sensor = 3 }
+takes = ["weapon-mount", "sensor"]
+sensor-max = 4
+includes = ["rigger-interface"]
+features = ["sword-arms"]
+cost = 4500
+avail = 5
+legality = "restricted"
+
+[[gear]]
+id = "gm-nissan-doberman"
+category = "medium-drones"
+vehicle = { skill = "pilot-ground-craft", specializations = ["tracked"], handling = [5, 5], speed = [3, 3], acceleration = 1, body = 4, armor = 4, pilot = 3, sensor = 3, mounts = ["standard"] }
+takes = ["weapon-mount", "sensor"]
+sensor-max = 4
+includes = ["rigger-interface"]
+cost = 5000
+avail = 4
+legality = "restricted"
+
+[[gear]]
+id = "mct-nissan-roto-drone"
+category = "medium-drones"
+vehicle = { skill = "pilot-aircraft", specializations = ["rotary-wing"], handling = [4, 4], speed = [4, 4], acceleration = 2, body = 4, armor = 4, pilot = 3, sensor = 3, mount-body = 3 }
+takes = ["weapon-mount", "sensor"]
+sensor-max = 4
+includes = ["rigger-interface"]
+features = ["more-mounts"]
+cost = 5000
+avail = 6
+
+[[gear]]
+id = "cyberspace-designs-dalmatian"
+category = "large-drones"
+vehicle = { skill = "pilot-aircraft", handling = [5, 5], speed = [5, 5], acceleration = 3, body = 5, armor = 5, pilot = 3, sensor = 3 }
+takes = ["weapon-mount", "sensor"]
+sensor-max = 5
+includes = ["rigger-interface"]
+cost = 10000
+avail = 6
+legality = "restricted"
+
+[[gear]]
+id = "steel-lynx"
+category = "large-drones"
+vehicle = { skill = "pilot-ground-craft", specializations = ["wheeled"], handling = [5, 5], speed = [4, 4], acceleration = 2, body = 6, armor = 12, pilot = 3, sensor = 3, mounts = ["heavy"] }
+takes = ["weapon-mount", "sensor"]
+sensor-max = 5
+includes = ["rigger-interface"]
+cost = 25000
+avail = 10
+legality = "restricted"
+
+[[gear]]
+id = "rigger-interface"
+category = "vehicle-modifications"
+fits = { kind = "rigger-interface" }
+cost = 1000
+avail = 4
+
+[[gear]]
+id = "standard-weapon-mount"
+category = "vehicle-modifications"
+fits = { kind = "weapon-mount" }
+takes = ["manual-operation"]
+weapon-mount = "standard"
+cost = 2500
+avail = 8
+legality = "forbidden"
+
+[[gear]]
+id = "heavy-weapon-mount"
+category = "vehicle-modifications"
+fits = { kind = "weapon-mount" }
+takes = ["manual-operation"]
+weapon-mount = "heavy"
+cost = 5000
+avail = 14
+legality = "forbidden"
+
+[[gear]]
+id = "manual-operation"
+category = "vehicle-modifications"
+fits = { kind = "manual-operation" }
+adds-avail = true
+cost = 500
+avail = 1
