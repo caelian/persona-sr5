@@ -275,7 +275,7 @@ name = "Speech, word and sound pattern recognition"
 source = { book = "book/sr5", page = 445 }
 
 ["feature/sensor-perception"]
-name = "Perception with Electronic Warfare instead, limit = Rating"
+name = "Perception with Electronic Warfare instead; limit = Rating to spot a person, critter or vehicle"
 source = { book = "book/sr5", page = 445 }
 
 ["feature/data-storage"]

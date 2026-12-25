@@ -275,7 +275,7 @@ name = "Sprach-, Wort- und Geräuschmustererkennung"
 source = { book = "book/sr5-de", page = 449 }
 
 ["feature/sensor-perception"]
-name = "Wahrnehmung stattdessen mit Elektronischer Kriegsführung, Limit = Stufe"
+name = "Wahrnehmung stattdessen mit Elektronischer Kriegsführung; Limit = Stufe, um Personen, Critter oder Fahrzeuge zu entdecken"
 source = { book = "book/sr5-de", page = 449 }
 
 ["feature/data-storage"]

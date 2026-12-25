@@ -133,9 +133,12 @@ OTHER = [
      ("Glasfaserkabel mit myomerischem Seil", 448)),
     ("sound-recognition", ("Speech, word and sound pattern recognition", 445),
      ("Sprach-, Wort- und Geräuschmustererkennung", 449)),
-    # GRW p.449 leaves out the limit, but its Sensor tests have it too (GRW p.186).
-    ("sensor-perception", ("Perception with Electronic Warfare instead, limit = Rating", 445),
-     ("Wahrnehmung stattdessen mit Elektronischer Kriegsführung, Limit = Stufe", 449)),
+    # EN always has the limit; an erratum deletes it from GRW p.449, but GRW p.186 keeps it for
+    # spotting targets (ruling, user 2026-12-25).
+    ("sensor-perception",
+     ("Perception with Electronic Warfare instead; limit = Rating to spot a person, critter or vehicle", 445),
+     ("Wahrnehmung stattdessen mit Elektronischer Kriegsführung; "
+      "Limit = Stufe, um Personen, Critter oder Fahrzeuge zu entdecken", 449)),
     ("data-storage", ("Data storage", 452), ("Datenspeicher", 456)),
     ("built-in-camera", ("Camera", 453), ("Kamera", 458)),
     # Any damage of 2 boxes or more to the Physical monitor.
