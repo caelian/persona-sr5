@@ -455,7 +455,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
             "nuyen-in-all": cost.total,
         });
         if advanced {
-            let points = pick.points(rules);
+            let points = c.lifestyle_points(rules, pick);
             let levels = LifestyleCategory::ALL.map(|category| {
                 let level = pick.level(rules, category);
                 (

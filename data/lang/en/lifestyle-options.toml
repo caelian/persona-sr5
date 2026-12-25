@@ -99,3 +99,52 @@ source = { book = "rf", page = 226 }
 [work-area-workplace]
 name = "Special Work Area"
 source = { book = "rf", page = 226 }
+
+[dug-a-hole]
+name = "Dug a Hole"
+source = { book = "ht", page = 141 }
+notes = [
+    "Threshold another +2 on tests to track someone who hides here",
+]
+
+[household-gremlins-1]
+name = "Household Gremlins 1"
+source = { book = "ht", page = 141 }
+notes = [
+    "1D6 every month: on a hit something breaks, Comforts & Necessities -1 for that month",
+]
+
+[household-gremlins-2]
+name = "Household Gremlins 2"
+source = { book = "ht", page = 141 }
+notes = [
+    "1D6 every month: on a hit something breaks, Comforts & Necessities -2 for that month",
+]
+
+[lax-security]
+name = "Lax Security"
+source = { book = "ht", page = 141 }
+notes = [
+    "The security measures are out of date",
+]
+
+[limited-space]
+name = "Limited Building Space"
+source = { book = "ht", page = 141 }
+notes = [
+    "Room for the people who live there, not for guests",
+]
+
+[no-masters]
+name = "No Masters"
+source = { book = "ht", page = 141 }
+notes = [
+    "You live with a group that rejects all rule and have to help the community",
+]
+
+[rough-neighborhood]
+name = "Rough Neighborhood"
+source = { book = "ht", page = 141 }
+notes = [
+    "Gangs and crime; nobody goes out unprotected",
+]

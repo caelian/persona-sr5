@@ -133,13 +133,31 @@ impl LifestylePick {
             .filter_map(|id| lifestyle_option(rules, id))
     }
 
-    /// Whether what is of the kind comes with the home, for neither nuyen nor points.
-    pub fn provides(&self, rules: &Rules, kind: EntertainmentKind) -> bool {
+    /// Whether it comes with the home, for neither nuyen nor points.
+    pub fn provides(&self, rules: &Rules, e: &Entertainment) -> bool {
         let lifestyle = self.lifestyle(rules);
-        lifestyle.is_some_and(|l| l.provides.contains(&kind))
+        lifestyle.is_some_and(|l| l.provides.contains(&e.kind))
             || self
                 .known_options(rules)
-                .any(|o| o.provides.contains(&kind))
+                .any(|o| o.provides.contains(&e.kind))
+            || e.automatic && self.pays_for(rules, e)
+    }
+
+    /// Whether the lifestyle is high enough to pay for it (Hard Targets p.139).
+    fn pays_for(&self, rules: &Rules, e: &Entertainment) -> bool {
+        let from = e.free_from.as_ref();
+        let from = from.and_then(|id| rules.lifestyles.iter().find(|l| l.id == *id));
+        let lifestyles = from.zip(self.lifestyle(rules));
+        lifestyles.is_some_and(|(from, lifestyle)| match from.special {
+            true => from.id == lifestyle.id,
+            false => lifestyle.tier >= from.tier,
+        })
+    }
+
+    /// Whether nuyen alone can buy it: the lifestyle has to be as high as it asks for (Harte
+    /// Ziele p.136; Hard Targets p.140 asks that of assets only).
+    fn sells(&self, rules: &Rules, e: &Entertainment) -> bool {
+        e.free_from.is_none() || self.pays_for(rules, e)
     }
 
     pub fn level(&self, rules: &Rules, category: LifestyleCategory) -> CategoryLevel {
@@ -169,44 +187,22 @@ impl LifestylePick {
     /// The lifestyle points an entertainment takes.
     pub fn points_for(&self, rules: &Rules, pick: &EntertainmentPick) -> u8 {
         let entertainment = pick.entertainment(rules);
-        let entertainment = entertainment.filter(|e| !self.provides(rules, e.kind));
+        let entertainment =
+            entertainment.filter(|e| !pick.without_points && !self.provides(rules, e));
         entertainment.map_or(0, |e| pick.points.unwrap_or(e.points))
-    }
-
-    /// Options at most double the starting points (Run Faster p.216, SL p.220); what takes
-    /// points does so afterwards.
-    pub fn points(&self, rules: &Rules) -> LifestylePoints {
-        let start = self.starting_points(rules);
-        let points = || {
-            let options = self
-                .all_options()
-                .filter_map(|id| lifestyle_option(rules, id));
-            options.map(|o| i32::from(o.points))
-        };
-        let gained: i32 = points().filter(|n| *n > 0).sum();
-        let lost: i32 = points().filter(|n| *n < 0).sum();
-        let entertainments = self.entertainments.iter();
-        let entertainments = entertainments.map(|e| u32::from(self.points_for(rules, e)));
-        let raised = self.raised.values().map(|n| u32::from(*n));
-        LifestylePoints {
-            spent: entertainments.chain(raised).sum(),
-            available: (start + gained.min(start) + lost).max(0) as u32,
-        }
     }
 
     /// Nuyen a month; nothing for what the lifestyle pays for itself.
     pub fn entertainment_cost(&self, rules: &Rules, pick: &EntertainmentPick) -> u32 {
-        let (Some(lifestyle), Some(e)) = (self.lifestyle(rules), pick.entertainment(rules)) else {
+        let Some(e) = pick.entertainment(rules) else {
             return 0;
         };
-        let from = e.free_from.as_ref();
-        let from = from.and_then(|id| rules.lifestyles.iter().find(|l| l.id == *id));
-        // Hard Targets p.139.
-        let paid = from.is_some_and(|from| match from.special {
-            true => from.id == lifestyle.id,
-            false => lifestyle.tier >= from.tier,
-        });
-        if paid || self.provides(rules, e.kind) {
+        if self.provides(rules, e) {
+            0
+        } else if pick.without_points {
+            let further = pick.points.unwrap_or(e.points).saturating_sub(e.points);
+            e.cost + e.further_cost * u32::from(further)
+        } else if self.pays_for(rules, e) {
             0
         } else {
             e.cost
@@ -248,6 +244,51 @@ fn share(amount: i64, of: i64) -> i64 {
 }
 
 impl Character {
+    /// Whether the character's books have the option or entertainment. What isn't from Core
+    /// builds on Run Faster.
+    pub fn has_home_entry(&self, rules: &Rules, category: &str, id: &str) -> bool {
+        let advanced = self.rules.allows(RUN_FASTER);
+        rules.entry_allowed(category, id, |book| advanced && self.rules.allows(book))
+    }
+
+    /// Options at most double the starting points (Run Faster p.216, SL p.220). With Hard
+    /// Targets everyone who shares the home adds one, and both together at most triple them
+    /// (p.140, HZ p.135). What takes points does so afterwards.
+    pub fn lifestyle_points(&self, rules: &Rules, pick: &LifestylePick) -> LifestylePoints {
+        let start = pick.starting_points(rules);
+        let points = || {
+            let options = pick
+                .all_options()
+                .filter_map(|id| lifestyle_option(rules, id));
+            options.map(|o| i32::from(o.points))
+        };
+        let gained: i32 = points().filter(|n| *n > 0).sum();
+        let lost: i32 = points().filter(|n| *n < 0).sum();
+        let gained = if self.rules.allows(HARD_TARGETS) {
+            (gained + i32::from(pick.people.max(1)) - 1).min(2 * start)
+        } else {
+            gained.min(start)
+        };
+        let entertainments = pick.entertainments.iter();
+        let entertainments = entertainments.map(|e| u32::from(pick.points_for(rules, e)));
+        let raised = pick.raised.values().map(|n| u32::from(*n));
+        LifestylePoints {
+            spent: entertainments.chain(raised).sum(),
+            available: (start + gained + lost).max(0) as u32,
+        }
+    }
+
+    /// Whether the character can buy it for the home without lifestyle points (Hard Targets
+    /// p.140, HZ p.136).
+    pub fn buys_without_points(
+        &self,
+        rules: &Rules,
+        pick: &LifestylePick,
+        e: &Entertainment,
+    ) -> bool {
+        self.rules.allows(HARD_TARGETS) && !pick.provides(rules, e) && pick.sells(rules, e)
+    }
+
     /// What each lifestyle costs, in their order. All percentages are of the lifestyle's own
     /// cost and add up (ruling, user 2026-12-24). A team's surcharge is on the options too,
     /// then the cost is split; what the character pays more is on the own share only
@@ -440,6 +481,17 @@ impl Character {
             problems.push(format!("raised levels: needs the book `{RUN_FASTER}`"));
         }
         option_problems(rules, &pick.options, false, &mut problems);
+        let options = pick
+            .all_options()
+            .map(|id| ("lifestyle-options", "lifestyle option", id));
+        let entertainments = pick.entertainments.iter();
+        let entertainments = entertainments.map(|e| ("entertainments", "entertainment", &e.id));
+        for (category, noun, id) in options.chain(entertainments) {
+            let allowed = rules.entry_allowed(category, id, |book| self.rules.allows(book));
+            if allowed && !self.has_home_entry(rules, category, id) {
+                problems.push(format!("{noun} `{id}`: needs the book `{RUN_FASTER}`"));
+            }
+        }
         for (i, e) in pick.entertainments.iter().enumerate() {
             let label = format!("entertainment `{}`", e.id);
             let Some(entertainment) = e.entertainment(rules) else {
@@ -454,6 +506,11 @@ impl Character {
             let most = entertainment.max_points.unwrap_or(least);
             if e.points.is_some_and(|n| !(least..=most).contains(&n)) {
                 problems.push(format!("{label}: takes {least} to {most} points"));
+            }
+            if e.without_points && !self.rules.allows(HARD_TARGETS) {
+                problems.push(format!(
+                    "{label} without points: needs the book `{HARD_TARGETS}`"
+                ));
             }
             option_problems(rules, &e.options, true, &mut problems);
         }
@@ -507,16 +564,23 @@ impl Character {
         if let Some(e) = had.find(|e| o.excludes.contains(&e.id)) {
             return Some(format!("not with entertainment `{}`", e.id));
         }
-        // Run Faster p.216: no level below 0, nor above its maximum.
-        let mut bare = pick.clone();
-        bare.raised.clear();
-        if o.on == OptionOn::Home && !bare.options.contains(&o.id) {
-            bare.options.push(o.id.clone());
+        let mut others = pick.options.iter();
+        if let Some(id) = others.find(|id| o.excludes_options.contains(id)) {
+            return Some(format!("not with lifestyle option `{id}`"));
+        }
+        // Run Faster p.216: no level below 0, nor above its maximum. Levels are raised before
+        // the options count (Hard Targets p.139 and its samples), so those raised help.
+        let mut with = pick.clone();
+        if o.on == OptionOn::Home && !with.options.contains(&o.id) {
+            with.options.push(o.id.clone());
         }
         let changed = o.levels.keys().chain(o.maximums.keys());
+        let changed = changed.chain(o.needs_levels.keys());
         let low = changed.copied().find(|c| {
-            let at = bare.level(rules, *c);
-            at.level < 0 || at.max < at.level
+            let at = with.level(rules, *c);
+            let raised = pick.raised.get(c).copied().unwrap_or(0);
+            let least = o.needs_levels.get(c).copied().unwrap_or(0);
+            at.level < i16::from(least) || at.max < at.level - i16::from(raised)
         });
         low.map(|c| format!("{} is too low for it", c.name()))
     }
@@ -571,6 +635,16 @@ impl Character {
             if entertainment.named && e.detail.is_empty() {
                 problems.push(format!("entertainment `{}` needs a name", e.id));
             }
+            if e.without_points
+                && !pick.provides(rules, entertainment)
+                && !pick.sells(rules, entertainment)
+                && let Some(from) = &entertainment.free_from
+            {
+                problems.push(format!(
+                    "entertainment `{}` takes points below lifestyle `{from}`",
+                    e.id
+                ));
+            }
         }
         for category in pick.raised.keys() {
             let CategoryLevel { level, max } = pick.level(rules, *category);
@@ -579,7 +653,7 @@ impl Character {
                 problems.push(format!("{name} {level}, at most {max}"));
             }
         }
-        let LifestylePoints { spent, available } = pick.points(rules);
+        let LifestylePoints { spent, available } = self.lifestyle_points(rules, pick);
         if spent > available {
             problems.push(format!(
                 "{spent} lifestyle points spent, {available} available"
@@ -626,6 +700,7 @@ fn needed(requires: &Requirement) -> String {
         Requirement::QualityOption { id, options } => {
             format!("needs quality `{id}` ({})", options.join(" or "))
         }
+        Requirement::Not(not) => needed(not).replacen("needs", "not with", 1),
         other => format!("needs {other:?}"),
     }
 }

@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::rules::{
     ANY_SPIRIT, AdeptPower, Amount, Attribute, AttributeKind, AttributeRef, Drake, DrakeAttack,
-    DrakePower, DrakeType, Effect, Grade, LevelRules, Limit, LimitRef, MagicOption,
+    DrakePower, DrakeType, Effect, Grade, HARD_TARGETS, LevelRules, Limit, LimitRef, MagicOption,
     MatrixAttribute, MentorKind, MentorPower, MentorSpirit, MentorTest, PoolTarget, PowerChoice,
     Quality, QualityKind, RAW, RUN_FASTER, Requirement, Rules, Skill, SkillRef, SkillSet, Spell,
     SpellCategory, SpellVersion, Stat, Test, Tradition, Way, chooses_group, chooses_limit,

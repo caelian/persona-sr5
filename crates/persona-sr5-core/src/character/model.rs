@@ -466,6 +466,10 @@ pub struct EntertainmentPick {
     /// The lifestyle points spent on it, for one that takes more than its fewest.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub points: Option<u8>,
+    /// Paid in nuyen instead of lifestyle points (Hard Targets p.140); `points` still says how
+    /// much of it there is.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub without_points: bool,
     /// Ids of lifestyle options for this asset alone; some can be there more than once.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub options: Vec<String>,
@@ -477,6 +481,7 @@ impl EntertainmentPick {
             id,
             detail: String::new(),
             points: None,
+            without_points: false,
             options: Vec::new(),
         }
     }

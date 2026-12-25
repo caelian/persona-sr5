@@ -250,6 +250,10 @@ source = { book = "sr5", page = 370 }
 name = "Tests in the cramped garage or workshop"
 source = { book = "rf", page = 225 }
 
+[in-the-crowded-home]
+name = "Skill tests in the crowded home, for each person too many"
+source = { book = "ht", page = 141 }
+
 [in-the-equipped-workplace]
 name = "Skill tests that fit the special work area in the garage or workshop"
 source = { book = "rf", page = 226 }

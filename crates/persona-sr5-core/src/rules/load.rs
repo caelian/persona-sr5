@@ -432,6 +432,9 @@ impl Rules {
             for id in &option.excludes {
                 require(&index, "entertainments", id, &mut problems);
             }
+            for id in &option.excludes_options {
+                require(&index, "lifestyle-options", id, &mut problems);
+            }
             if let Some(id) = &option.only {
                 require(&index, "lifestyles", id, &mut problems);
             }
@@ -446,6 +449,9 @@ impl Rules {
             let lifestyles = [&entertainment.free_from, &entertainment.needs_lifestyle];
             for id in lifestyles.into_iter().flatten() {
                 require(&index, "lifestyles", id, &mut problems);
+            }
+            if let Some(id) = &entertainment.replaces {
+                require(&index, "entertainments", id, &mut problems);
             }
             home_effect_problems(&entertainment.effects, &index, &mut problems);
             report(errors, "entertainments.toml", &entertainment.id, problems);

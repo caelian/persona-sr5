@@ -1,5 +1,7 @@
 # Run Faster p.219-224 / Schattenläufer p.224-229. `cost` in nuyen a month, nothing from the
-# lifestyle `free-from` upwards; without one it always costs.
+# lifestyle `free-from` upwards; without one it always costs. `automatic`: takes no points
+# from there on either, `further-cost`: of each point after the first when it is bought
+# without points (Hard Targets p.140), `replaces`: an entry of another book.
 
 [[entertainment]]
 id = "armory"
@@ -110,11 +112,37 @@ cost = 50
 free-from = "middle"
 
 [[entertainment]]
+id = "local-grid"
+kind = "asset"
+points = 1
+cost = 50
+free-from = "middle"
+automatic = true
+replaces = "grid-subscription"
+
+[[entertainment]]
+id = "global-grid"
+kind = "asset"
+points = 1
+cost = 250
+free-from = "high"
+automatic = true
+
+[[entertainment]]
 id = "gym"
 kind = "asset"
 points = 2
 cost = 300
 free-from = "middle"
+
+[[entertainment]]
+id = "hunting-gathering"
+kind = "outing"
+points = 1
+cost = 15
+free-from = "street"
+max-points = 4
+further-cost = 15
 
 [[entertainment]]
 id = "indoor-arboretum"
@@ -139,6 +167,7 @@ points = 1
 cost = 10000
 free-from = "commercial"
 max-points = 4
+further-cost = 5000
 named = true
 
 [[entertainment]]
@@ -223,6 +252,27 @@ cost = 75
 free-from = "middle"
 repeatable = true
 named = true
+
+[[entertainment]]
+id = "servants-drones"
+kind = "service"
+points = 1
+cost = 7000
+free-from = "high"
+
+[[entertainment]]
+id = "servants-metahumans"
+kind = "service"
+points = 2
+cost = 15000
+free-from = "luxury"
+
+[[entertainment]]
+id = "servants-zombies"
+kind = "service"
+points = 2
+cost = 20000
+free-from = "high"
 
 [[entertainment]]
 id = "shooting-range"

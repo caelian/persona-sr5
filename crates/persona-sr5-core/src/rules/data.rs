@@ -24,6 +24,8 @@ pub struct Book {
 pub const CORE_BOOK: &str = "sr5";
 /// The book with the Sum to Ten and point-buy creation methods.
 pub const RUN_FASTER: &str = "rf";
+/// The book with lifestyle points for a team and entertainments without points.
+pub const HARD_TARGETS: &str = "ht";
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -689,8 +691,16 @@ pub struct Entertainment {
     pub max_points: Option<u8>,
     /// Nuyen a month.
     pub cost: u32,
+    /// Nuyen a month for each point after the first, when bought without points.
+    #[serde(default)]
+    pub further_cost: u32,
     /// The lowest lifestyle that pays for it.
     pub free_from: Option<String>,
+    /// Comes with the lifestyles that pay for it, for no points either.
+    #[serde(default)]
+    pub automatic: bool,
+    /// The entry of another book that this one updates.
+    pub replaces: Option<String>,
     /// A lifestyle the character has to have, for this home or another.
     pub needs_lifestyle: Option<String>,
     /// More than one in a home.
@@ -737,6 +747,9 @@ pub struct LifestyleOption {
     /// Added to their maximums.
     #[serde(default)]
     pub maximums: BTreeMap<LifestyleCategory, i8>,
+    /// The least levels the home has to have.
+    #[serde(default)]
+    pub needs_levels: BTreeMap<LifestyleCategory, u8>,
     /// How many levels better security takes the neighborhood for.
     #[serde(default)]
     pub response: i8,
@@ -748,6 +761,9 @@ pub struct LifestyleOption {
     pub excludes: Vec<String>,
     #[serde(default)]
     pub excludes_everywhere: bool,
+    /// Options the home can't have beside it.
+    #[serde(default)]
+    pub excludes_options: Vec<String>,
     /// Like `Lifestyle::provides`.
     #[serde(default)]
     pub provides: Vec<EntertainmentKind>,

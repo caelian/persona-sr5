@@ -1,6 +1,7 @@
 # Core p.370 / GRW p.374; Run Faster p.224-226 / Schattenläufer p.229-231. `percent` of the
 # lifestyle's own cost, or of what it is `on`, `cost` in nuyen a month, `points`: lifestyle
-# points it gives or takes, `response`: levels better the area counts as for security.
+# points it gives or takes, `response`: levels better the area counts as for security,
+# `needs-levels`: the least levels the home has to have.
 
 [[lifestyle-option]]
 id = "special-work-area"
@@ -101,3 +102,44 @@ on = "workplace"
 repeatable = true
 cost = 1000
 effects = [{ limit = { by = 2, when = "in-the-equipped-workplace" } }]
+
+[[lifestyle-option]]
+id = "dug-a-hole"
+cost = 2000
+only = "bolt-hole"
+
+[[lifestyle-option]]
+id = "household-gremlins-1"
+cost = -300
+points = 1
+needs-levels = { comforts = 1 }
+excludes-options = ["household-gremlins-2"]
+
+[[lifestyle-option]]
+id = "household-gremlins-2"
+cost = -600
+points = 1
+needs-levels = { comforts = 2 }
+excludes-options = ["household-gremlins-1"]
+
+[[lifestyle-option]]
+id = "lax-security"
+points = 1
+levels = { security = -1 }
+
+[[lifestyle-option]]
+id = "limited-space"
+points = 1
+effects = [{ dice = { by = -1, when = "in-the-crowded-home" } }]
+
+[[lifestyle-option]]
+id = "no-masters"
+percent = -10
+points = 1
+excludes-options = ["corporate-owned"]
+requires = { not = { quality-option = { id = "sinner-layered", options = ["corporate", "corporate-limited"] } } }
+
+[[lifestyle-option]]
+id = "rough-neighborhood"
+points = 1
+levels = { neighborhood = -1 }

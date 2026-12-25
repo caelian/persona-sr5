@@ -12,6 +12,8 @@ C = [
      ("Fertigkeitsproben, die zum speziellen Arbeitsbereich der Wohnung passen", 374)),
     ("in-the-cramped-home", ("Skill tests with Logic in the cramped home (limit at least 1)", 370),
      ("Fertigkeitsproben mit Logik in der beengten Wohnung (Limit mindestens 1)", 374)),
+    ("in-the-crowded-home", ("Skill tests in the crowded home, for each person too many", 141, "ht"),
+     ("Fertigkeitsproben in der überfüllten Wohnung, für jede Person zu viel", 137, "hz")),
     ("in-the-equipped-workplace", ("Skill tests that fit the special work area in the garage or workshop", 226, "rf"),
      ("Fertigkeitsproben, die zum speziellen Arbeitsbereich in Garage oder Werkstatt passen", 231, "sl-de")),
     ("in-the-cramped-workplace", ("Tests in the cramped garage or workshop", 225, "rf"),

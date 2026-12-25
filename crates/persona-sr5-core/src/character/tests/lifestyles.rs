@@ -216,7 +216,7 @@ fn the_homes_the_books_print() {
         assert_eq!(month(&rules, "human", &pick), cost, "{pick}");
         assert_eq!(report(&rules, &pick), Vec::<String>::new());
         let c = character("human", &pick);
-        let LifestylePoints { spent, available } = c.lifestyles[0].points(&rules);
+        let LifestylePoints { spent, available } = c.lifestyle_points(&rules, &c.lifestyles[0]);
         assert_eq!((spent, available), points, "{pick}");
     }
 }
@@ -226,7 +226,7 @@ fn points_from_options() {
     let rules = rules();
     let points = |pick: &str| {
         let c = character("human", pick);
-        c.lifestyles[0].points(&rules).available
+        c.lifestyle_points(&rules, &c.lifestyles[0]).available
     };
     // 3, at most doubled.
     let many = "options = [\"cramped\", \"dangerous-area\", \"obscure\", \"w-zone\"]";
@@ -424,4 +424,165 @@ fn the_advanced_rules_need_their_book() {
     assert!(street.problems(&rules).errors.contains(&problem.to_owned()));
     let advanced = report(&rules, &home("street", "options = [\"cramped\"]", &[]));
     assert_eq!(advanced, [""; 0]);
+}
+
+/// A point-buy human whose books have Hard Targets too.
+fn with_hard_targets(picks: &str) -> Character {
+    let mut c = character("human", picks);
+    c.rules.allow_book("ht", true);
+    c
+}
+
+/// The errors and the creation report of the homes.
+fn all_problems(rules: &Rules, c: &Character) -> Vec<String> {
+    let mut problems = c.check(rules);
+    problems.extend(c.problems(rules).errors);
+    problems.retain(|p| p.starts_with("lifestyle"));
+    problems
+}
+
+#[test]
+fn the_homes_hard_targets_prints() {
+    let rules = rules();
+    // Hard Targets p.142.
+    let oubliette = home(
+        "bolt-hole",
+        "options = [\"dug-a-hole\"]\nraised = { comforts = 1, security = 1 }",
+        &["indoor-arboretum"],
+    );
+    // Harte Ziele p.138.
+    let chinatown = home(
+        "low",
+        "options = [\"rough-neighborhood\"]\nraised = { comforts = 1, security = 1, neighborhood = 1 }",
+        &["railway-pass"],
+    ) + "detail = \"A\"\n";
+    let bought =
+        |id: &str| format!("[[lifestyle.entertainment]]\nid = \"{id}\"\nwithout_points = true\n");
+    let zoe = home(
+        "high",
+        "options = [\"corporate-owned\"]",
+        &["armory", "patron-private-club"],
+    ) + "detail = \"A\"\n"
+        + &bought("private-room")
+        + &bought("soy-processing-unit")
+        + "[[quality]]\nid = \"sinner-layered\"\ndetail = \"A\"\nparts.sin = \"corporate\"\n";
+    // Hard Targets p.140: a point for the second one.
+    let team = home(
+        "middle",
+        "people = 2",
+        &["gym", "shooting-range", "cleaning"],
+    );
+    for (picks, cost, points) in [
+        (oubliette, 3_700, (4, 4)),
+        (chinatown, 2_675, (4, 4)),
+        (zoe, 10_040, (3, 3)),
+        (team, 3_125, (5, 5)),
+    ] {
+        let c = with_hard_targets(&picks);
+        assert_eq!(all_problems(&rules, &c), [""; 0], "{picks}");
+        assert_eq!(c.lifestyle_costs(&rules)[0].month, cost, "{picks}");
+        let LifestylePoints { spent, available } = c.lifestyle_points(&rules, &c.lifestyles[0]);
+        assert_eq!((spent, available), points, "{picks}");
+    }
+}
+
+#[test]
+fn hard_targets_points() {
+    let rules = rules();
+    let available = |c: &Character| c.lifestyle_points(&rules, &c.lifestyles[0]).available;
+    let options = "options = [\"cramped\", \"obscure\", \"dangerous-area\"]";
+    // 2 at the start, 3 of options and one person more, at most 6 in all.
+    let two = home("squatter", &format!("people = 2\n{options}"), &[]);
+    assert_eq!(available(&with_hard_targets(&two)), 6);
+    let five = two.replace("people = 2", "people = 5");
+    assert_eq!(available(&with_hard_targets(&five)), 6);
+    assert_eq!(available(&character("human", &five)), 4);
+}
+
+#[test]
+fn entertainments_without_points() {
+    let rules = rules();
+    let bought = |id: &str, e: &str, more: &str| {
+        let more = format!("without_points = true\ndetail = \"A\"\n{more}");
+        with_hard_targets(&(home(id, "", &[e]) + &more))
+    };
+    for (id, e, more, cost) in [
+        ("high", "armory", "", 11_000),
+        // It costs nuyen with any lifestyle.
+        ("low", "candyman", "", 3_000),
+        ("street", "hunting-gathering", "points = 4", 60),
+        ("commercial", "merchandise-goods", "points = 3", 28_000),
+        // It comes with the place anyway.
+        ("traveler", "armory", "", 3_000),
+    ] {
+        let c = bought(id, e, more);
+        assert_eq!(c.lifestyle_costs(&rules)[0].month, cost, "{e}");
+        assert_eq!(c.lifestyle_points(&rules, &c.lifestyles[0]).spent, 0);
+        assert_eq!(all_problems(&rules, &c), [""; 0]);
+    }
+    let gym = bought("low", "gym", "");
+    let problem = "lifestyle `low`: entertainment `gym` takes points below lifestyle `middle`";
+    assert_eq!(all_problems(&rules, &gym), [problem]);
+    let mut without = bought("high", "gym", "");
+    without.rules.allow_book("ht", false);
+    let problem = "lifestyle `high`: entertainment `gym` without points: needs the book `ht`";
+    assert_eq!(without.check(&rules), [problem]);
+}
+
+#[test]
+fn grids_come_with_the_lifestyle() {
+    let rules = rules();
+    for (id, cost, spent) in [("low", 2_300, 2), ("middle", 5_250, 1), ("high", 10_000, 0)] {
+        let c = with_hard_targets(&home(id, "", &["local-grid", "global-grid"]));
+        assert_eq!(c.lifestyle_costs(&rules)[0].month, cost, "{id}");
+        assert_eq!(c.lifestyle_points(&rules, &c.lifestyles[0]).spent, spent);
+    }
+}
+
+#[test]
+fn hard_targets_options() {
+    let rules = rules();
+    let problems = |picks: &str| all_problems(&rules, &with_hard_targets(picks));
+    // The raised level makes up for it, as in the sample on Hard Targets p.142.
+    let wild = home(
+        "street",
+        "options = [\"w-zone\"]\nraised.neighborhood = 1",
+        &[],
+    );
+    assert_eq!(problems(&wild), [""; 0]);
+    let masters = home("low", "options = [\"no-masters\"]", &[]);
+    assert_eq!(problems(&masters), [""; 0]);
+    assert_eq!(month_of(&rules, &masters), 1_800);
+    let gremlins = home("low", "options = [\"household-gremlins-2\"]", &[]);
+    assert_eq!(problems(&gremlins), [""; 0]);
+    assert_eq!(month_of(&rules, &gremlins), 1_400);
+    let sin = "[[quality]]\nid = \"sinner-layered\"\ndetail = \"A\"\nparts.sin = \"corporate\"\n";
+    for (picks, problem) in [
+        (
+            masters + sin,
+            "low`: lifestyle option `no-masters` not with quality `sinner-layered` (corporate or corporate-limited)",
+        ),
+        (
+            home("low", "options = [\"dug-a-hole\"]", &[]),
+            "low`: lifestyle option `dug-a-hole` only with lifestyle `bolt-hole`",
+        ),
+        (
+            gremlins.replace("low", "squatter"),
+            "squatter`: lifestyle option `household-gremlins-2` Comforts & Necessities is too low for it",
+        ),
+    ] {
+        assert_eq!(problems(&picks), [format!("lifestyle `{problem}")]);
+    }
+    let both = "options = [\"household-gremlins-1\", \"household-gremlins-2\"]";
+    assert_eq!(problems(&home("low", both, &[])).len(), 2);
+
+    // They build on Run Faster.
+    let mut alone = with_hard_targets(&home("low", "options = [\"lax-security\"]", &[]));
+    alone.rules.allow_book("rf", false);
+    let problem = "lifestyle `low`: lifestyle option `lax-security`: needs the book `rf`";
+    assert!(alone.check(&rules).contains(&problem.to_owned()));
+}
+
+fn month_of(rules: &Rules, picks: &str) -> u32 {
+    with_hard_targets(picks).lifestyle_costs(rules)[0].month
 }

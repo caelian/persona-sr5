@@ -4,8 +4,8 @@ use persona_sr5_core::character::{
     lifestyle_option,
 };
 use persona_sr5_core::rules::{
-    Entertainment, EntertainmentKind, LevelRange, Lifestyle, LifestyleCategory, LifestyleOption,
-    OptionOn, RUN_FASTER,
+    Entertainment, EntertainmentKind, HARD_TARGETS, LevelRange, Lifestyle, LifestyleCategory,
+    LifestyleOption, OptionOn, RUN_FASTER,
 };
 
 /// Where the character lives and what that costs; the first one is the primary.
@@ -241,7 +241,12 @@ fn lifestyle_row(
     );
     let people = with_tooltip(
         format!("lifestyle-{i}-people-about"),
-        "Everyone who lives there, this character included. They split the cost.",
+        if advanced(character) && character.rules.allows(HARD_TARGETS) {
+            "Everyone who lives there, this character included. They split the cost, and each \
+             after the first adds a lifestyle point."
+        } else {
+            "Everyone who lives there, this character included. They split the cost."
+        },
         labelled("People", people, cx),
     );
     let rolls = advanced(character) && pick.lifestyle(rules).is_some_and(|l| l.rolls_points);
@@ -339,7 +344,7 @@ fn levels(
     pick: &LifestylePick,
     cx: &mut Context<Persona>,
 ) -> Div {
-    let LifestylePoints { spent, available } = pick.points(rules);
+    let LifestylePoints { spent, available } = character.lifestyle_points(rules, pick);
     let [spent, available] = [spent, available].map(i64::from);
     let (number, about) = left_of(available - spent, available.to_string(), |n| n.to_string());
     let points = gauge("Lifestyle points", number, about, spent, available, cx);
@@ -386,7 +391,7 @@ fn level(
     // One above its maximum can still be lowered.
     let steps = stepper(id, level, unraised..=max.max(level), cx, move |_, c, to| {
         if let Some(pick) = c.lifestyles.get_mut(i) {
-            set_raised(pick, category, to.saturating_sub(unraised));
+            set_raised(pick, category, (raised + to).saturating_sub(level));
         }
     });
     let theme = cx.theme();
@@ -618,7 +623,7 @@ fn entertainment_row(
         let row = row.child(name_cell(label, String::new(), false, cx));
         return row.child(remove).into_any_element();
     };
-    let points = match pick.provides(rules, entertainment.kind) {
+    let points = match pick.provides(rules, entertainment) {
         true => "comes with the place".into(),
         false => points_text(pick.points_for(rules, chosen), false),
     };
@@ -634,9 +639,24 @@ fn entertainment_row(
             }
         })
     });
+    let sold = character.buys_without_points(rules, pick, entertainment);
+    let without_points = (sold || chosen.without_points).then(|| {
+        let id = format!("{key}-without-points");
+        let bought = checkbox(id.clone(), chosen.without_points, cx, move |_, c, on| {
+            let pick = c.lifestyles.get_mut(i);
+            if let Some(e) = pick.and_then(|p| p.entertainments.get_mut(n)) {
+                e.without_points = on;
+            }
+        });
+        with_tooltip(
+            format!("{id}-about"),
+            "Costs its full price in nuyen instead of lifestyle points",
+            bought.label("No points"),
+        )
+    });
     let offers = rules.lifestyle_options.iter().filter(|o| {
         let new = o.repeatable || !chosen.options.contains(&o.id);
-        new && o.on != OptionOn::Home && allowed(rules, character, "lifestyle-options", &o.id)
+        new && o.on != OptionOn::Home && character.has_home_entry(rules, "lifestyle-options", &o.id)
     });
     let offers = offers.filter_map(|o| {
         let problem = character.option_problem(rules, pick, Some(chosen), o);
@@ -662,6 +682,7 @@ fn entertainment_row(
         .gap_3()
         .child(name_cell(label, joined([kind, points]), false, cx))
         .children(steps)
+        .children(without_points)
         .children(options)
         .child(cell(COST).text_right().child(cost))
         .child(remove);
@@ -678,7 +699,7 @@ fn extra_offers(
 ) -> Vec<Offer> {
     let options = rules.lifestyle_options.iter().filter(|o| {
         let new = !pick.options.contains(&o.id);
-        new && o.on == OptionOn::Home && allowed(rules, character, "lifestyle-options", &o.id)
+        new && o.on == OptionOn::Home && character.has_home_entry(rules, "lifestyle-options", &o.id)
     });
     let options = options.map(|o| {
         let problem = character.option_problem(rules, pick, None, o);
@@ -692,9 +713,11 @@ fn extra_offers(
             ..offer
         }
     });
+    let has = |e: &Entertainment| character.has_home_entry(rules, "entertainments", &e.id);
     let entertainments = rules.entertainments.iter().filter(|e| {
         let new = e.repeatable || pick.entertainments.iter().all(|other| other.id != e.id);
-        new && allowed(rules, character, "entertainments", &e.id)
+        let mut newer = rules.entertainments.iter();
+        new && has(e) && !newer.any(|other| other.replaces.as_ref() == Some(&e.id) && has(other))
     });
     let entertainments = entertainments.map(|e| entertainment_offer(rules, character, i, pick, e));
     options.chain(entertainments).collect()
@@ -750,17 +773,22 @@ fn entertainment_offer(
     entertainment: &Entertainment,
 ) -> Offer {
     let id = entertainment.id.clone();
-    let new = EntertainmentPick::new(id.clone());
+    let LifestylePoints { spent, available } = character.lifestyle_points(rules, pick);
+    let fits =
+        |new: &EntertainmentPick| spent + u32::from(pick.points_for(rules, new)) <= available;
+    let mut new = EntertainmentPick::new(id.clone());
+    // Out of points, nuyen buy it.
+    new.without_points = !fits(&new) && character.buys_without_points(rules, pick, entertainment);
     let (cost, points) = (
         pick.entertainment_cost(rules, &new),
         pick.points_for(rules, &new),
     );
-    let LifestylePoints { spent, available } = pick.points(rules);
     let pays = i64::from(cost) <= nuyen_left(rules, character);
-    let affordable = pays && spent + u32::from(points) <= available;
+    let affordable = pays && fits(&new);
     let month = match (cost, &entertainment.free_from) {
         (0, _) => "included".to_owned(),
         (cost, None) => nuyen(cost),
+        (cost, _) if new.without_points => nuyen(cost),
         (cost, Some(from)) => {
             format!(
                 "{}, included with {}",
@@ -775,6 +803,7 @@ fn entertainment_offer(
     };
     let spends = match entertainment.max_points {
         Some(max) if points > 0 => format!("{points} to {max} points"),
+        _ if new.without_points => "no points".into(),
         _ => points_text(points, false),
     };
     let name = display_name(rules, "entertainments", &id);
@@ -782,7 +811,7 @@ fn entertainment_offer(
         if let Some(pick) = c.lifestyles.get_mut(i) {
             pick.entertainments.push(EntertainmentPick {
                 detail,
-                ..EntertainmentPick::new(id.clone())
+                ..new.clone()
             });
         }
     };
@@ -811,5 +840,43 @@ fn entertainment_offer(
         problem: problem.map(|p| capitalized(&with_names(rules, &p))),
         about: about.chain(source).collect(),
         ..Offer::new(name, add)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn hard_targets_changes_what_is_offered() {
+        let (rules, mut c) = rules_and_human();
+        c.gear_karma = 100;
+        c.rules.allow_book("rf", true);
+        let mut home = LifestylePick::new("middle".into());
+        // All four points are spent.
+        let picks = ["gym", "zen-den"];
+        home.entertainments = picks.map(|id| EntertainmentPick::new(id.into())).into();
+        c.lifestyles = vec![home];
+        let offer = |c: &Character, name: &str| {
+            let mut offers = extra_offers(&rules, c, 0, &c.lifestyles[0]).into_iter();
+            let offer = offers.find(|o| o.label == name);
+            offer.map(|o| (o.note, o.affordable))
+        };
+        let pool = |c: &Character| offer(c, "Swimming Pool").unwrap();
+        assert_eq!(pool(&c), ("1 point".into(), Some(false)));
+        assert!(offer(&c, "Grid Subscription").is_some());
+
+        c.rules.allow_book("ht", true);
+        assert_eq!(pool(&c), ("no points · 100¥".into(), Some(true)));
+        // Below High it still takes points.
+        let armory = offer(&c, "Armory").unwrap();
+        assert_eq!(armory, ("2 points · 1,000¥".into(), Some(false)));
+        assert!(offer(&c, "Grid Subscription").is_none());
+        assert!(offer(&c, "Grid Subscription: Local Grid").is_some());
+
+        // Its additions build on Run Faster.
+        c.rules.allow_book("rf", false);
+        assert!(offer(&c, "Lax Security").is_none());
+        assert!(offer(&c, "Cramped").is_some());
     }
 }

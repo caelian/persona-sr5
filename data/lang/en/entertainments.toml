@@ -99,11 +99,33 @@ notes = [
     "Current music, trideo and your own files from anywhere",
 ]
 
+[local-grid]
+name = "Grid Subscription: Local Grid"
+source = { book = "ht", page = 140 }
+notes = [
+    "Current music, trideo and your own files on the local grid",
+]
+
+[global-grid]
+name = "Grid Subscription: Global Grid"
+source = { book = "ht", page = 140 }
+notes = [
+    "Current music, trideo and your own files on one global grid",
+]
+
 [gym]
 name = "Gym"
 source = { book = "rf", page = 222 }
 notes = [
     "Physical attributes take 20% less training time",
+]
+
+[hunting-gathering]
+name = "Subsistence Hunting/Gathering"
+source = { book = "ht", page = 140 }
+notes = [
+    "Survival + Willpower [points] every month, no Edge, threshold the level of Comforts & Necessities",
+    "Each net hit raises that level by 1 for the month; a glitch lowers it by 1, a critical glitch by 2",
 ]
 
 [indoor-arboretum]
@@ -197,6 +219,28 @@ name = "Railway Pass"
 source = { book = "rf", page = 223 }
 notes = [
     "Trains between two cities, border fees included",
+]
+
+[servants-drones]
+name = "Servants: Drones"
+source = { book = "ht", page = 141 }
+notes = [
+    "As many as the level of Comforts & Necessities; 6 dice on their tests, and they help with extended tests at home",
+]
+
+[servants-metahumans]
+name = "Servants: Metahumans"
+source = { book = "ht", page = 141 }
+notes = [
+    "As many as the level of Comforts & Necessities; 6 dice on their tests, and they help with extended tests at home",
+]
+
+[servants-zombies]
+name = "Servants: Zombies"
+source = { book = "ht", page = 141 }
+notes = [
+    "As many as the level of Comforts & Necessities; 6 dice on their tests, and they help with extended tests at home",
+    "Illegal outside the Caribbean League",
 ]
 
 [shooting-range]

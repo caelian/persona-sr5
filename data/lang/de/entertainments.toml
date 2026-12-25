@@ -99,11 +99,33 @@ notes = [
     "Aktuelle Musik, Trideos und eigene Daten von überall",
 ]
 
+[local-grid]
+name = "Gitter-Abo: Lokales Gitter"
+source = { book = "hz", page = 136 }
+notes = [
+    "Aktuelle Musik, Trideos und eigene Daten im Lokalen Gitter",
+]
+
+[global-grid]
+name = "Gitter-Abo: Globales Gitter"
+source = { book = "hz", page = 136 }
+notes = [
+    "Aktuelle Musik, Trideos und eigene Daten in einem Globalen Gitter",
+]
+
 [gym]
 name = "Fitnessraum"
 source = { book = "sl-de", page = 225 }
 notes = [
     "Trainingszeit für körperliche Attribute -20 %",
+]
+
+[hunting-gathering]
+name = "Jagen und Sammeln"
+source = { book = "hz", page = 136 }
+notes = [
+    "Jeden Monat Survival + Willenskraft [Punkte], ohne Edge, Schwellenwert die Stufe von Komfort & Grundversorgung",
+    "Jeder Nettoerfolg erhöht diese Stufe für den Monat um 1; ein Patzer senkt sie um 1, ein Kritischer Patzer um 2",
 ]
 
 [indoor-arboretum]
@@ -197,6 +219,28 @@ name = "Regionalverkehr"
 source = { book = "sl-de", page = 228 }
 notes = [
     "Züge zwischen zwei Städten, Grenzgebühren inklusive",
+]
+
+[servants-drones]
+name = "Dienstboten: Drohnen"
+source = { book = "hz", page = 136 }
+notes = [
+    "So viele wie die Stufe von Komfort & Grundversorgung; 6 Würfel bei Proben, helfen bei Ausgedehnten Proben zu Hause",
+]
+
+[servants-metahumans]
+name = "Dienstboten: Metamenschen"
+source = { book = "hz", page = 136 }
+notes = [
+    "So viele wie die Stufe von Komfort & Grundversorgung; 6 Würfel bei Proben, helfen bei Ausgedehnten Proben zu Hause",
+]
+
+[servants-zombies]
+name = "Dienstboten: Zombies"
+source = { book = "hz", page = 136 }
+notes = [
+    "So viele wie die Stufe von Komfort & Grundversorgung; 6 Würfel bei Proben, helfen bei Ausgedehnten Proben zu Hause",
+    "Außerhalb der Karibischen Liga illegal",
 ]
 
 [shooting-range]

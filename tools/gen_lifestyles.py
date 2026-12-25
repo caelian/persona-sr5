@@ -1,7 +1,7 @@
 # Generates data/lifestyles.toml, data/lifestyle-options.toml, data/entertainments.toml and
 # their en/de text files. Usage: python -I tools/gen_lifestyles.py .
 # Pages: Core p.95, 369-371 / GRW p.79, 372-375; Run Faster p.216-226 / Schattenläufer
-# p.220-231; Hard Targets p.139-140. Hospitalized is left out: nobody can own it.
+# p.220-231; Hard Targets p.139-142 / Harte Ziele p.135-137. Hospitalized is left out: nobody can own it.
 import sys, pathlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))  # -I leaves tools/ off sys.path
@@ -12,6 +12,12 @@ def en(name, page):
 
 def de(name, page):
     return (name, page, "sl-de")
+
+def ht(name, page):
+    return (name, page, "ht")
+
+def hz(name, page):
+    return (name, page, "hz")
 
 def when(kind, by, condition, pool=""):
     return f"effects = [{{ {kind} = {{ {pool}by = {by}, when = {q(condition)} }} }}]"
@@ -107,11 +113,38 @@ O = [
       when("glitch", -1, "in-the-hazardous-workplace")], [], []),
     ("work-area-workplace", en("Special Work Area", 226), de("Spezieller Arbeitsbereich", 231),
      ['on = "workplace"', "repeatable = true", "cost = 1000", when("limit", 2, "in-the-equipped-workplace")], [], []),
+    ("dug-a-hole", ht("Dug a Hole", 141), hz("Eingegraben", 137), ["cost = 2000", 'only = "bolt-hole"'],
+     ["Threshold another +2 on tests to track someone who hides here"],
+     ["Schwellenwert nochmals +2 bei Proben, um jemanden zu finden, der sich hier versteckt"]),
+    # Neither book prints a point with the gremlins and No Masters: the 1 point of SL p.229 for
+    # negative options, like Cramped and Dangerous Area.
+    *((f"household-gremlins-{n}", ht(f"Household Gremlins {n}", 141), hz(f"Haushaltsgremlins {n}", 137),
+       [f"cost = {-300 * n}", "points = 1", f"needs-levels = {{ comforts = {n} }}",
+        f'excludes-options = ["household-gremlins-{3 - n}"]'],
+       [f"1D6 every month: on a hit something breaks, Comforts & Necessities -{n} for that month"],
+       [f"Jeden Monat 1W6: bei einem Erfolg geht etwas kaputt, Komfort & Grundversorgung -{n} für diesen Monat"])
+      for n in (1, 2)),
+    # The level by Harte Ziele; Hard Targets only takes 1 off the threshold and the dice.
+    ("lax-security", ht("Lax Security", 141), hz("Lasche Sicherheit", 137), ["points = 1", "levels = { security = -1 }"],
+     ["The security measures are out of date"], ["Die Sicherheitsmaßnahmen sind veraltet"]),
+    ("limited-space", ht("Limited Building Space", 141), hz("Wenig Wohnraum", 137),
+     ["points = 1", when("dice", -1, "in-the-crowded-home")],
+     ["Room for the people who live there, not for guests"], ["Platz für die Bewohner, aber nicht für Gäste"]),
+    ("no-masters", ht("No Masters", 141), hz("Keine Herren", 137),
+     ["percent = -10", "points = 1", 'excludes-options = ["corporate-owned"]',
+      'requires = { not = { quality-option = { id = "sinner-layered", options = ["corporate", "corporate-limited"] } } }'],
+     ["You live with a group that rejects all rule and have to help the community"],
+     ["Du wohnst bei einer Gruppe, die jede Herrschaft ablehnt, und musst der Gemeinschaft helfen"]),
+    ("rough-neighborhood", ht("Rough Neighborhood", 141), hz("Raue Wohngegend", 137),
+     ["points = 1", "levels = { neighborhood = -1 }"],
+     ["Gangs and crime; nobody goes out unprotected"], ["Gangs und Verbrechen; niemand geht ungeschützt auf die Straße"]),
 ]
 
 REPAIR = ("Repairs {} a week for free with the right Shop, 2 with the right Facility",
           "Repariert {} pro Woche kostenlos mit dem passenden Laden, 2 mit der passenden Werkstatt")
 VEHICLE = REPAIR[0].format("1 box of vehicle damage"), REPAIR[1].format("1 Kästchen Fahrzeugschaden")
+SERVANTS = ("As many as the level of Comforts & Necessities; 6 dice on their tests, and they help with extended tests at home",
+            "So viele wie die Stufe von Komfort & Grundversorgung; 6 Würfel bei Proben, helfen bei Ausgedehnten Proben zu Hause")
 FOOD = "Fatigue damage -1 for food allergies", "Erschöpfungsschaden -1 bei Lebensmittelallergien"
 
 # id, en, de, kind, points, nuyen a month, lowest lifestyle that pays for it, extra lines,
@@ -154,15 +187,28 @@ E = [
     ("greenhouse", en("Greenhouse", 221), de("Gewächshaus", 227), "asset", 2, 500, "high", [], [FOOD[0]], [FOOD[1]]),
     ("grid-subscription", en("Grid Subscription", 222), de("Gitter-Abo", 227), "asset", 1, 50, "middle", [],
      ["Current music, trideo and your own files from anywhere"], ["Aktuelle Musik, Trideos und eigene Daten von überall"]),
+    ("local-grid", ht("Grid Subscription: Local Grid", 140), hz("Gitter-Abo: Lokales Gitter", 136), "asset", 1, 50, "middle",
+     ["automatic = true", 'replaces = "grid-subscription"'],
+     ["Current music, trideo and your own files on the local grid"], ["Aktuelle Musik, Trideos und eigene Daten im Lokalen Gitter"]),
+    ("global-grid", ht("Grid Subscription: Global Grid", 140), hz("Gitter-Abo: Globales Gitter", 136), "asset", 1, 250, "high",
+     ["automatic = true"],
+     ["Current music, trideo and your own files on one global grid"], ["Aktuelle Musik, Trideos und eigene Daten in einem Globalen Gitter"]),
     ("gym", en("Gym", 222), de("Fitnessraum", 225), "asset", 2, 300, "middle", [],
      ["Physical attributes take 20% less training time"], ["Trainingszeit für körperliche Attribute -20 %"]),
+    # From the street by Harte Ziele; Hard Targets says Squatter.
+    ("hunting-gathering", ht("Subsistence Hunting/Gathering", 140), hz("Jagen und Sammeln", 136), "outing", 1, 15, "street",
+     ["max-points = 4", "further-cost = 15"],
+     ["Survival + Willpower [points] every month, no Edge, threshold the level of Comforts & Necessities",
+      "Each net hit raises that level by 1 for the month; a glitch lowers it by 1, a critical glitch by 2"],
+     ["Jeden Monat Survival + Willenskraft [Punkte], ohne Edge, Schwellenwert die Stufe von Komfort & Grundversorgung",
+      "Jeder Nettoerfolg erhöht diese Stufe für den Monat um 1; ein Patzer senkt sie um 1, ein Kritischer Patzer um 2"]),
     ("indoor-arboretum", en("Indoor Arboretum", 222), de("Orangerie", 227), "asset", 2, 500, "high", [],
      ["Fatigue damage -1 for pollution allergies", "A bright spot in the astral"],
      ["Erschöpfungsschaden -1 bei Allergien gegen Schadstoffe", "Ein heller Ort im Astralraum"]),
     ("local-bar-patron", en("Local Bar Patron", 222), de("Stammkneipe", 228), "outing", 1, 25, "low",
      ["repeatable = true", "named = true"], ["Food and drinks there are paid for"], ["Essen und Trinken dort sind bezahlt"]),
     ("merchandise-goods", en("Merchandise: Goods (Specific Item)", 222), de("Einzelhandel: Waren (bestimmte Warenart)", 225),
-     "service", 1, 10000, "commercial", ["max-points = 4", "named = true"],
+     "service", 1, 10000, "commercial", ["max-points = 4", "further-cost = 5000", "named = true"],
      ["Sells legal goods up to Availability 3 and low quality, +2 and better quality for each further point",
       "10% off for you, and finding them takes hours instead of days"],
      ["Verkauft legale Waren bis Verfügbarkeit 3 in geringer Qualität, +2 und bessere Qualität für jeden weiteren Punkt",
@@ -198,6 +244,12 @@ E = [
     ("railway-pass", en("Railway Pass", 223), de("Regionalverkehr", 228), "service", 1, 75, "middle",
      ["repeatable = true", "named = true"], ["Trains between two cities, border fees included"],
      ["Züge zwischen zwei Städten, Grenzgebühren inklusive"]),
+    ("servants-drones", ht("Servants: Drones", 141), hz("Dienstboten: Drohnen", 136), "service", 1, 7000, "high", [],
+     [SERVANTS[0]], [SERVANTS[1]]),
+    ("servants-metahumans", ht("Servants: Metahumans", 141), hz("Dienstboten: Metamenschen", 136), "service", 2, 15000, "luxury", [],
+     [SERVANTS[0]], [SERVANTS[1]]),
+    ("servants-zombies", ht("Servants: Zombies", 141), hz("Dienstboten: Zombies", 136), "service", 2, 20000, "high", [],
+     [SERVANTS[0], "Illegal outside the Caribbean League"], [SERVANTS[1], "Außerhalb der Karibischen Liga illegal"]),
     ("shooting-range", en("Shooting Range", 223), de("Schießstand", 228), "asset", 2, 500, "high", [],
      ["Firearms skills take 10% less training time"], ["Trainingszeit für Feuerwaffen-Fertigkeiten -10 %"]),
     ("soy-processing-unit", en("Soy Processing Unit", 223), de("Sojabereiter", 228), "asset", 1, 20, "middle", [], [FOOD[0]], [FOOD[1]]),
@@ -241,11 +293,14 @@ for id, _, _, cost, (dice, times), above, tier, levels, points, extra in L:
 
 options = ["# Core p.370 / GRW p.374; Run Faster p.224-226 / Schattenläufer p.229-231. `percent` of the\n"
            "# lifestyle's own cost, or of what it is `on`, `cost` in nuyen a month, `points`: lifestyle\n"
-           "# points it gives or takes, `response`: levels better the area counts as for security."]
+           "# points it gives or takes, `response`: levels better the area counts as for security,\n"
+           "# `needs-levels`: the least levels the home has to have."]
 options += [entry("lifestyle-option", id, *lines) for id, _, _, lines, _, _ in O]
 
 entertainments = ["# Run Faster p.219-224 / Schattenläufer p.224-229. `cost` in nuyen a month, nothing from the\n"
-                  "# lifestyle `free-from` upwards; without one it always costs."]
+                  "# lifestyle `free-from` upwards; without one it always costs. `automatic`: takes no points\n"
+                  "# from there on either, `further-cost`: of each point after the first when it is bought\n"
+                  "# without points (Hard Targets p.140), `replaces`: an entry of another book."]
 for id, _, _, kind, points, cost, free, extra, _, _ in E:
     entertainments.append(entry("entertainment", id, f"kind = {q(kind)}", f"points = {points}", f"cost = {cost}",
                                 free and f"free-from = {q(free)}", *extra))

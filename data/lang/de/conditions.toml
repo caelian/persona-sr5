@@ -250,6 +250,10 @@ source = { book = "sr5-de", page = 374 }
 name = "Proben in der beengten Garage oder Werkstatt"
 source = { book = "sl-de", page = 229 }
 
+[in-the-crowded-home]
+name = "Fertigkeitsproben in der überfüllten Wohnung, für jede Person zu viel"
+source = { book = "hz", page = 137 }
+
 [in-the-equipped-workplace]
 name = "Fertigkeitsproben, die zum speziellen Arbeitsbereich in Garage oder Werkstatt passen"
 source = { book = "sl-de", page = 231 }
