@@ -40,9 +40,10 @@ impl Agents {
         }
     }
 
-    /// The number agents know the window by.
+    /// The number agents know the window by. A window that had one loses it.
     pub(super) fn add_window(&mut self, window: AnyWindowHandle, view: WeakEntity<Persona>) -> u32 {
-        self.windows.retain(|(_, _, view)| view.upgrade().is_some());
+        self.windows
+            .retain(|(_, _, other)| *other != view && other.upgrade().is_some());
         self.last += 1;
         self.windows.push((self.last, window, view));
         self.last

@@ -118,6 +118,7 @@ actions!(
         Open,
         Save,
         SaveAs,
+        Close,
         Print,
         RuleProfiles,
         AiAgents,
@@ -131,7 +132,7 @@ actions!(
 type SharedRules = Result<Arc<Rules>, Vec<String>>;
 
 struct Persona {
-    /// What agents call the window by; it never shows a second character.
+    /// What agents call the window by, a new one after `close`: it never means a second character.
     number: u32,
     focus: FocusHandle,
     menu_bar: Entity<AppMenuBar>,
@@ -193,6 +194,42 @@ impl Tab {
 }
 
 impl Persona {
+    /// Without a character.
+    fn empty(
+        number: u32,
+        focus: FocusHandle,
+        menu_bar: Entity<AppMenuBar>,
+        icon: Arc<Image>,
+        base: SharedRules,
+        name: Entity<InputState>,
+    ) -> Self {
+        Persona {
+            number,
+            focus,
+            menu_bar,
+            icon,
+            rules: base.clone(),
+            base,
+            played: BTreeMap::new(),
+            character: None,
+            name,
+            contact_names: Vec::new(),
+            path: None,
+            saved: None,
+            trail: Trail::default(),
+            tab: Tab::first(None),
+            skills: SkillsView::default(),
+            show_powers: false,
+            gear_area: GearArea::default(),
+            gear_draft: None,
+            power_draft: None,
+            quality_draft: None,
+            knowledge_draft: None,
+            editing_profile: None,
+            printing: false,
+        }
+    }
+
     fn new_character(&mut self, _: &New, window: &mut Window, cx: &mut Context<Self>) {
         let Ok(rules) = self.rules.as_ref() else {
             return;
@@ -235,19 +272,67 @@ impl Persona {
 
     /// Closes at once when clean; otherwise asks Save/Discard/Cancel and closes later.
     fn should_close(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        self.may_leave(|_, window, _| window.remove_window(), window, cx)
+    }
+
+    /// Closes the character, and its window unless that is the only one.
+    fn close(&mut self, _: &Close, window: &mut Window, cx: &mut Context<Self>) {
+        if self.character.is_some() && self.may_leave(Self::leave, window, cx) {
+            self.leave(window, cx);
+        }
+    }
+
+    fn leave(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if cx.windows().len() > 1 {
+            window.remove_window();
+            return;
+        }
+        // They are about the character.
+        window.close_all_dialogs(cx);
+        let handle = window.window_handle();
+        let view = cx.weak_entity();
+        let number = cx.global_mut::<Agents>().add_window(handle, view);
+        *self = Persona {
+            printing: self.printing,
+            ..Persona::empty(
+                number,
+                self.focus.clone(),
+                self.menu_bar.clone(),
+                self.icon.clone(),
+                self.base.clone(),
+                self.name.clone(),
+            )
+        };
+        self.focus.focus(window, cx);
+        self.reload_menus(cx);
+        cx.notify();
+    }
+
+    fn reload_menus(&self, cx: &mut Context<Self>) {
+        set_menus(cx, self.character.is_some());
+        self.menu_bar.update(cx, |menu_bar, cx| menu_bar.reload(cx));
+    }
+
+    /// True when nothing is unsaved; otherwise asks and does `then` on Save or Discard.
+    fn may_leave(
+        &mut self,
+        then: fn(&mut Self, &mut Window, &mut Context<Self>),
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
         let Some(character) = self.character.as_ref().filter(|_| self.unsaved()) else {
             return true;
         };
         let title = format!("Save changes to \"{}\"?", character.name);
-        let save_first: MenuAction = Rc::new(|_, window, cx| {
+        let save_first: MenuAction = Rc::new(move |_, window, cx| {
             cx.spawn_in(window, async move |this, cx| {
-                if save(this, false, cx).await {
-                    cx.update(|window, _| window.remove_window()).ok();
+                if save(this.clone(), false, cx).await {
+                    this.update_in(cx, then).ok();
                 }
             })
             .detach();
         });
-        let discard: MenuAction = Rc::new(|_, window, _| window.remove_window());
+        let discard: MenuAction = Rc::new(then);
         // The title bar stays usable under a dialog; closing again must not stack them.
         window.close_all_dialogs(cx);
         ask(
@@ -342,8 +427,7 @@ impl Persona {
         self.tab = Tab::first(path.as_deref());
         self.path = path;
         self.editing_profile = None;
-        set_menus(cx, true);
-        self.menu_bar.update(cx, |menu_bar, cx| menu_bar.reload(cx));
+        self.reload_menus(cx);
         self.meet_profile(window, cx);
         cx.notify();
     }
@@ -377,13 +461,13 @@ impl Persona {
 /// Writes the character to its file, asking for a path when it has none or `ask` is set.
 /// True when written.
 async fn save(this: WeakEntity<Persona>, ask: bool, cx: &mut AsyncWindowContext) -> bool {
-    let Ok(Some((path, suggested))) = this.read_with(cx, |this, _| {
+    let Ok(Some((number, path, suggested))) = this.read_with(cx, |this, _| {
         let character = this.character.as_ref()?;
         let suggested = match &this.path {
             Some(path) => path.clone(),
             None => PathBuf::from(format!("{}.psr5", character.name)),
         };
-        Some((this.path.clone().filter(|_| !ask), suggested))
+        Some((this.number, this.path.clone().filter(|_| !ask), suggested))
     }) else {
         return false;
     };
@@ -396,8 +480,11 @@ async fn save(this: WeakEntity<Persona>, ask: bool, cx: &mut AsyncWindowContext)
             path
         }
     };
-    this.update_in(cx, |this, window, cx| this.write(path, window, cx))
-        .unwrap_or(false)
+    this.update_in(cx, |this, window, cx| {
+        // Another character may be here since the path was asked for.
+        this.number == number && this.write(path, window, cx)
+    })
+    .unwrap_or(false)
 }
 
 /// Where to write a file; `None` when cancelled.
@@ -564,6 +651,7 @@ impl Render for Persona {
             .on_action(cx.listener(Self::open))
             .on_action(cx.listener(Self::save))
             .on_action(cx.listener(Self::save_as))
+            .on_action(cx.listener(Self::close))
             .on_action(cx.listener(Self::print))
             .capture_action(cx.listener(before_name_input(Self::undo)))
             .capture_action(cx.listener(before_name_input(Self::redo)))
@@ -689,33 +777,23 @@ fn open_window(
                 })
                 .detach();
                 let path = path.flatten();
+                let icon = Image::from_bytes(
+                    ImageFormat::Png,
+                    include_bytes!("../assets/title.png").to_vec(),
+                );
                 let mut this = Persona {
-                    number,
-                    focus,
-                    menu_bar: AppMenuBar::new(cx),
-                    icon: Arc::new(Image::from_bytes(
-                        ImageFormat::Png,
-                        include_bytes!("../assets/title.png").to_vec(),
-                    )),
-                    base: rules.clone(),
-                    rules,
-                    played: BTreeMap::new(),
                     saved: character.clone(),
                     character,
-                    trail: Trail::default(),
-                    name,
-                    contact_names: Vec::new(),
                     tab: Tab::first(path.as_deref()),
                     path,
-                    skills: SkillsView::default(),
-                    show_powers: false,
-                    gear_area: GearArea::default(),
-                    gear_draft: None,
-                    power_draft: None,
-                    quality_draft: None,
-                    knowledge_draft: None,
-                    editing_profile: None,
-                    printing: false,
+                    ..Persona::empty(
+                        number,
+                        focus,
+                        AppMenuBar::new(cx),
+                        Arc::new(icon),
+                        rules,
+                        name,
+                    )
                 };
                 this.show_names(window, cx);
                 this
@@ -749,11 +827,12 @@ fn open_window(
 
 /// `secondary` is Cmd on macOS and Ctrl elsewhere, which only `KeyBinding::load` resolves.
 fn bind_shortcuts(cx: &mut App) {
-    let shortcuts: [(&str, Box<dyn Action>); 8] = [
+    let shortcuts: [(&str, Box<dyn Action>); 9] = [
         ("secondary-n", Box::new(New)),
         ("secondary-o", Box::new(Open)),
         ("secondary-s", Box::new(Save)),
         ("secondary-shift-s", Box::new(SaveAs)),
+        ("secondary-w", Box::new(Close)),
         ("secondary-p", Box::new(Print)),
         ("secondary-z", Box::new(Undo)),
         ("secondary-shift-z", Box::new(Redo)),

@@ -136,8 +136,8 @@ fn persona_theme() -> ThemeConfig {
     toml::from_str(include_str!("../assets/theme.toml")).expect("the shipped theme is valid")
 }
 
-/// The app menus, with a check mark at the current theme. Only the first window can be
-/// without a character, and only while it is the only one.
+/// The app menus, with a check mark at the current theme. Only a window that is the
+/// only one can be without a character.
 pub(super) fn set_menus(cx: &mut App, has_character: bool) {
     let current = cx.global::<Settings>().theme;
     cx.set_menus([
@@ -153,6 +153,8 @@ pub(super) fn set_menus(cx: &mut App, has_character: bool) {
             MenuItem::action("Rule profiles…", RuleProfiles),
             MenuItem::action("AI agents…", AiAgents),
             MenuItem::action("Settings…", OpenSettings),
+            MenuItem::separator(),
+            MenuItem::action("Close", Close).disabled(!has_character),
         ]),
         Menu::new("Edit").items([
             MenuItem::action("Undo", Undo).disabled(!has_character),
