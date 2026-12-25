@@ -307,4 +307,27 @@ mod tests {
         assert!(html.contains("<b>Dermal Armor</b> <span class=\"tag origin\">Meta</span>"));
         assert!(!html.contains("From Troll"));
     }
+
+    #[test]
+    fn a_granted_quality_shows_its_detail() {
+        let (rules, mut character) = rules_and_human();
+        character.qualities = vec![
+            QualityPick {
+                id: "quality/mentor-spirit".into(),
+                mentor: Some("mentor/eagle".into()),
+                ..Default::default()
+            },
+            QualityPick {
+                id: "quality/drake".into(),
+                ..Default::default()
+            },
+        ];
+        let html = standard(&rules, &character);
+        let about = |name: &str| {
+            let (_, after) = html.split_once(&format!("<b>{name}</b>")).unwrap();
+            after.split("<b>").next().unwrap().to_owned()
+        };
+        assert!(about("Allergy").contains("Pollutants"));
+        assert!(about("Wanted").contains("Being a drake"));
+    }
 }

@@ -190,6 +190,7 @@ moderate = "Mittel"
 severe = "Schwer"
 extreme = "Extrem"
 detail = "Allergen"
+pollutants = "Schadstoffe"
 
 ["quality/astral-beacon"]
 name = "Astrales Leuchtfeuer"
@@ -703,3 +704,4 @@ source = { book = "book/sl-de", page = 133 }
 
 ["quality/wanted".choices]
 detail = "Grund"
+drake = "Drake zu sein"

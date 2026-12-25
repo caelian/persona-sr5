@@ -301,7 +301,7 @@ mod tests {
         let eagle = mentor_entry(&rules, &adept, MENTOR_SPIRIT, "mentor/eagle").unwrap();
         assert_eq!(
             lines(&eagle, "Disadvantage"),
-            ["Allergy (common, mild): granted"]
+            ["Allergy (pollutants, common, mild): granted"]
         );
     }
 

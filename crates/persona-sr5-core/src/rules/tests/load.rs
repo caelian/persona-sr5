@@ -252,8 +252,16 @@ fn mentor_problems() {
             "`skill-choice` takes skills, groups or categories",
         ),
         (
-            "disadvantage = [{ grant = { quality = \"quality/allergy\", parts = { severity = \"mild\" } } }]",
+            "disadvantage = [{ grant = { quality = \"quality/allergy\", detail = \"pollutants\", parts = { severity = \"mild\" } } }]",
             "`grant` of `quality/allergy` must name one option for each karma part",
+        ),
+        (
+            "disadvantage = [{ grant = { quality = \"quality/allergy\", detail = \"nah\" } }]",
+            "`grant` of `quality/allergy` must name one of its `details`",
+        ),
+        (
+            "disadvantage = [{ grant = { quality = \"quality/wanted\" } }]",
+            "`grant` of `quality/wanted` must name one of its `details`",
         ),
         (
             "adept = [{ power = [\"nah\"] }]",

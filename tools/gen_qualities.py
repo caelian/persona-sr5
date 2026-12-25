@@ -179,7 +179,7 @@ effects = [
 ]''')
 # Ruling: Physical Tests = tests using a Physical attribute (GRW p.89); while exposed (GRW p.89, DE wins).
 q("allergy", N, 'karma-parts.prevalence = [{ id = "uncommon", karma = 2 }, { id = "common", karma = 7 }]\n'
-  'karma-parts.severity = [{ id = "mild", karma = 3 }, { id = "moderate", karma = 8 }, { id = "severe", karma = 13 }, { id = "extreme", karma = 18 }]', ("Allergy", 78), ("Allergie", 88),
+  'karma-parts.severity = [{ id = "mild", karma = 3 }, { id = "moderate", karma = 8 }, { id = "severe", karma = 13 }, { id = "extreme", karma = 18 }]\ndetails = ["pollutants"]', ("Allergy", 78), ("Allergie", 88),
   extra='''effects = [
     { dice = { pool = { attributes = "physical" }, by = { severity = { mild = -2, moderate = -4 } }, when = "condition/allergen-exposure" } },
     { dice = { by = { severity = { severe = -4, extreme = -6 } }, when = "condition/allergen-exposure" } },
@@ -644,14 +644,14 @@ def hs(id, karma, en, de, **more):
 hs("drake", 75, ("Drake", 163), ("Drake", 159),
    requires=f'{{ not = {{ any = [{LATENT}, {TECHNOMANCER}] }} }}',
    extra='drake = { magic = 1, element = "element/fire", element-karma = 15 }\n'
-         'effects = [{ grant = { quality = "quality/wanted" } }]')
+         'effects = [{ grant = { quality = "quality/wanted", detail = "drake" } }]')
 hs("latent-dracomorphosis", 5, ("Latent Dracomorphosis", 164), ("Latente Dracomorphose", 160),
    requires=f'{{ not = {DRAKE} }}',
    extra="# Nor with Infected or Changeling qualities, once the data has them.",
    note="The gamemaster decides on the dracomorphosis, in play (stage 10).")
 
 # Run Faster p.159 / Schattenläufer p.133. A drake has it for no Karma (HS p.163).
-q("wanted", N, "karma = 10", ("Wanted", 159, "rf"), ("Gesucht", 133, "sl-de"), requires=f'{{ not = {DRAKE} }}')
+q("wanted", N, 'karma = 10\ndetails = ["drake"]', ("Wanted", 159, "rf"), ("Gesucht", 133, "sl-de"), requires=f'{{ not = {DRAKE} }}')
 
 # Notoriety per quality (see the header comment it writes).
 NOTORIETY = {id: -1 for id in ["blandness", "first-impression", "lucky"]}
@@ -699,7 +699,7 @@ CHOICES = {
     "allergy": [
         ("prevalence", "Prevalence", "Häufigkeit"), ("uncommon", "Uncommon", "Selten"),
         ("common", "Common", "Häufig"), *SEVERITY, ("extreme", "Extreme", "Extrem"),
-        ("detail", "Allergen", "Allergen")],
+        ("detail", "Allergen", "Allergen"), ("pollutants", "Pollutants", "Schadstoffe")],
     "dependents": [
         ("commitment", "Commitment", "Verpflichtung"),
         ("occasional-nuisance", "Occasional nuisance", "Gelegentlich lästig"),
@@ -722,13 +722,13 @@ CHOICES = {
     "distinctive-style": [("detail", "Style", "Stil")],
     "scorched": [("detail", "Effect", "Auswirkung")],
     "social-stress": [("detail", "Trigger", "Auslöser")],
-    "wanted": [("detail", "Reason", "Grund")],
+    "wanted": [("detail", "Reason", "Grund"), ("drake", "Being a drake", "Drake zu sein")],
     "dark-ally": [("detail", "Spirit", "Geist")],
     "elemental-master": [("detail", "Element", "Element")],
     "elemental-focus": [("detail", "Element", "Element")],
     "practice-practice-practice": [("detail", "Skill", "Fertigkeit")],
 }
-TAKES_DETAIL = {id for id, names in CHOICES.items() if names[-1][0] == "detail"}
+TAKES_DETAIL = {id for id, names in CHOICES.items() if any(name[0] == "detail" for name in names)}
 
 # Lines that precede an entry (rulings, notes) are kept in source order.
 src = pathlib.Path(__file__).read_text(encoding="utf-8").splitlines()

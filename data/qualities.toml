@@ -296,6 +296,7 @@ kind = "negative"
 # Ruling: Physical Tests = tests using a Physical attribute (GRW p.89); while exposed (GRW p.89, DE wins).
 karma-parts.prevalence = [{ id = "uncommon", karma = 2 }, { id = "common", karma = 7 }]
 karma-parts.severity = [{ id = "mild", karma = 3 }, { id = "moderate", karma = 8 }, { id = "severe", karma = 13 }, { id = "extreme", karma = 18 }]
+details = ["pollutants"]
 detail = true
 effects = [
     { dice = { pool = { attributes = "physical" }, by = { severity = { mild = -2, moderate = -4 } }, when = "condition/allergen-exposure" } },
@@ -1580,7 +1581,7 @@ kind = "positive"
 karma = 75
 requires = { not = { any = [{ quality = "quality/latent-dracomorphosis" }, { magic-type = "magic-type/technomancer" }] } }
 drake = { magic = 1, element = "element/fire", element-karma = 15 }
-effects = [{ grant = { quality = "quality/wanted" } }]
+effects = [{ grant = { quality = "quality/wanted", detail = "drake" } }]
 
 [[quality]]
 id = "quality/latent-dracomorphosis"
@@ -1596,5 +1597,6 @@ id = "quality/wanted"
 kind = "negative"
 # Run Faster p.159 / Schattenläufer p.133. A drake has it for no Karma (HS p.163).
 karma = 10
+details = ["drake"]
 requires = { not = { quality = "quality/drake" } }
 detail = true

@@ -451,6 +451,9 @@ pub struct Quality {
     /// Replaces `karma` for compound costs.
     #[serde(default, rename = "karma-parts")]
     pub karma_parts: BTreeMap<String, Vec<PartOption>>,
+    /// What a `grant` can name as the `detail`.
+    #[serde(default)]
+    pub details: Vec<String>,
     #[serde(default)]
     pub effects: Vec<Effect>,
     pub requires: Option<Requirement>,

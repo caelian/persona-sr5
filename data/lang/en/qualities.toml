@@ -190,6 +190,7 @@ moderate = "Moderate"
 severe = "Severe"
 extreme = "Extreme"
 detail = "Allergen"
+pollutants = "Pollutants"
 
 ["quality/astral-beacon"]
 name = "Astral Beacon"
@@ -703,3 +704,4 @@ source = { book = "book/rf", page = 159 }
 
 ["quality/wanted".choices]
 detail = "Reason"
+drake = "Being a drake"

@@ -9,9 +9,11 @@ use crate::character::KnowledgeKind;
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Effect {
-    /// The quality without its Karma; `parts` picks its karma part options.
+    /// The quality without its Karma; `parts` picks its karma part options and `detail`
+    /// one of its `details`.
     Grant {
         quality: String,
+        detail: Option<String>,
         #[serde(default)]
         parts: BTreeMap<String, String>,
     },

@@ -103,8 +103,13 @@ pub(super) fn effect_lines(
     let mut lines: Vec<_> = effects
         .iter()
         .filter_map(|effect| {
-            if let Effect::Grant { quality, parts } = effect {
-                let parts = parts.values();
+            if let Effect::Grant {
+                quality,
+                detail,
+                parts,
+            } = effect
+            {
+                let parts = detail.iter().chain(parts.values());
                 let parts: Vec<_> = parts
                     .map(|p| choice_name(rules, "qualities", quality, p).to_lowercase())
                     .collect();

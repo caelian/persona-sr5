@@ -58,9 +58,9 @@ animal = true
 all = [{ dice = { pool = { skill = "skill/perception" }, by = 2 } }]
 magician = [{ dice = { pool = { spirit = { skill = "skill/summoning", type = "spirit/air" } }, by = 2 } }]
 adept = [{ power = ["adept-power/combat-sense"] }]
-# Allergy (pollutants, mild) without its Karma. Ruling (user): pollutants are common
+# Without its Karma. Ruling (user): pollutants are common
 # (SR5 p.78 lists them so; GRW p.88 lists "Smog" under Häufig).
-disadvantage = [{ grant = { quality = "quality/allergy", parts = { prevalence = "common", severity = "mild" } } }]
+disadvantage = [{ grant = { quality = "quality/allergy", detail = "pollutants", parts = { prevalence = "common", severity = "mild" } } }]
 
 [[mentor]]
 id = "mentor/fire-bringer"

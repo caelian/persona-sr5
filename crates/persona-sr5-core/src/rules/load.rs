@@ -290,7 +290,11 @@ impl Rules {
             let options = q.karma_parts.values().flatten().map(|o| &*o.id);
             let parts = q.karma_parts.keys().map(String::as_str).chain(options);
             let detail = q.detail.then_some("detail");
-            (("qualities", &*q.id), parts.chain(detail).collect())
+            let details = q.details.iter().map(String::as_str);
+            (
+                ("qualities", &*q.id),
+                parts.chain(detail).chain(details).collect(),
+            )
         });
         let conditions = self
             .conditions
@@ -1010,10 +1014,16 @@ impl Rules {
         }
     }
 
-    /// A `grant` names one option for each karma part of the quality, or none.
+    /// A `grant` names one option for each karma part of the quality, or none, and the
+    /// detail of a quality that takes one.
     fn grant_problems(&self, effects: &[Effect], problems: &mut Vec<String>) {
         for effect in effects {
-            let Effect::Grant { quality, parts } = effect else {
+            let Effect::Grant {
+                quality,
+                detail,
+                parts,
+            } = effect
+            else {
                 continue;
             };
             let Some(q) = self.qualities.iter().find(|q| q.id == *quality) else {
@@ -1022,6 +1032,11 @@ impl Rules {
             if !parts.is_empty() && !q.parts_valid(parts) {
                 problems.push(format!(
                     "`grant` of `{quality}` must name one option for each karma part"
+                ));
+            }
+            if !detail.as_ref().map_or(!q.detail, |d| q.details.contains(d)) {
+                problems.push(format!(
+                    "`grant` of `{quality}` must name one of its `details`"
                 ));
             }
         }

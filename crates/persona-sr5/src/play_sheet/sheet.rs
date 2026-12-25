@@ -692,7 +692,8 @@ fn qualities(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Qua
         );
         let by = (!metatype).then(|| format!("From {}", source_label(rules, g.by)));
         let name = display_name(rules, "qualities", g.id);
-        (g.id, name, metatype, by.into_iter().collect())
+        let detail = g.detail.map(|d| choice_name(rules, "qualities", g.id, d));
+        (g.id, name, metatype, detail.into_iter().chain(by).collect())
     });
     let is_kind = |id: &str| rules.qualities.iter().any(|q| q.id == id && q.kind == kind);
     let all = picked.chain(granted).filter(|(id, ..)| is_kind(id));

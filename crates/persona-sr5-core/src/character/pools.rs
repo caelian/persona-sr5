@@ -25,9 +25,15 @@ impl Character {
     pub fn granted_qualities<'a>(&'a self, rules: &'a Rules) -> Vec<GrantedQuality<'a>> {
         let mut granted = Vec::new();
         self.each_effect(rules, |effect, source| {
-            if let Effect::Grant { quality, parts } = effect {
+            if let Effect::Grant {
+                quality,
+                detail,
+                parts,
+            } = effect
+            {
                 granted.push(GrantedQuality {
                     id: quality,
+                    detail: detail.as_deref(),
                     parts,
                     by: source,
                 });
@@ -105,7 +111,9 @@ impl Character {
         while let Some((effects, pick)) = pending.pop() {
             for effect in effects {
                 match effect {
-                    Effect::Grant { quality: id, parts } => {
+                    Effect::Grant {
+                        quality: id, parts, ..
+                    } => {
                         if let Some(q) = quality(id).filter(|_| granted.insert(id)) {
                             visit(effect, pick);
                             let source = Source::Granted {
@@ -939,6 +947,8 @@ impl<'a> BonusTo<'a> {
 #[derive(Debug, PartialEq)]
 pub struct GrantedQuality<'a> {
     pub id: &'a str,
+    /// The detail the grant names, one of the quality's `details`.
+    pub detail: Option<&'a str>,
     /// The karma part options the grant names.
     pub parts: &'a BTreeMap<String, String>,
     pub by: Source<'a>,

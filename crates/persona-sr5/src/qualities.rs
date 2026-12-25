@@ -132,7 +132,8 @@ fn automatic(
         })
         .map(|g| {
             let mut origin = format!("From {}", source_label(rules, g.by));
-            for (part, option) in g.parts {
+            let parts = g.parts.iter().map(|(part, option)| (&**part, &**option));
+            for (part, option) in g.detail.map(|d| ("detail", d)).into_iter().chain(parts) {
                 let [part, option] =
                     [part, option].map(|id| choice_name(rules, "qualities", g.id, id));
                 origin += &format!(", {}: {}", part.to_lowercase(), option.to_lowercase());
@@ -758,7 +759,7 @@ mod tests {
         });
         assert_eq!(
             names(&c, QualityKind::Negative),
-            ["Allergy; From Eagle, prevalence: common, severity: mild"]
+            ["Allergy; From Eagle, allergen: pollutants, prevalence: common, severity: mild"]
         );
     }
 
