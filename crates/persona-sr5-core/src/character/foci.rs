@@ -24,9 +24,10 @@ pub struct Foci {
     pub force_max: u32,
     /// Of those switched on.
     pub active_force: u32,
-    /// The most that can be bonded, and the active Force without a risk of addiction (Core
-    /// p.319, GRW p.319).
+    /// The most that can be bonded.
     pub magic: u32,
+    /// The active Force without a risk of addiction (Core p.319, GRW p.319).
+    pub safe_force: u32,
 }
 
 impl GearPick {
@@ -67,6 +68,7 @@ impl Character {
         let mut foci = Foci {
             force_max: magic * u32::from(rules.creation.focus_force_per_magic),
             magic,
+            safe_force: magic.saturating_add_signed(self.stat_bonus(rules, Stat::FocusAddiction)),
             ..Foci::default()
         };
         for (pick, count) in self.bonded_foci() {

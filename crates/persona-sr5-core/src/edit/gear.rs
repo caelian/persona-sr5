@@ -1,7 +1,7 @@
 use std::ops::RangeInclusive;
 
 use super::*;
-use crate::character::{Grip, LIMB_ATTRIBUTE, Loaded, Side, focus_force};
+use crate::character::{Grip, LIMB_ATTRIBUTE, Loaded, Side, WeaponModification, focus_force};
 
 /// A pick's place in the list, then for a part its place in that pick, and so on.
 pub type Place = Vec<usize>;
@@ -26,6 +26,7 @@ pub fn new_pick(gear: &Gear) -> GearPick {
         side: None,
         hand: None,
         loaded: Vec::new(),
+        modifications: Vec::new(),
         grade: Grade::Standard,
         stowed: false,
         offline: false,
@@ -164,6 +165,34 @@ pub fn set_loaded(
             p.loaded.extend(ammo);
         }
     });
+}
+
+/// Why the weapon can't have exactly these Special Modifications.
+pub fn modifications_stopped_by(
+    rules: &Rules,
+    c: &Character,
+    place: &[usize],
+    wanted: &[WeaponModification],
+) -> Option<String> {
+    let pick = pick_at(&c.gear, place)?;
+    let gear = pick.gear(rules)?;
+    if !wanted.iter().all(|m| m.goes_on(gear)) {
+        return Some("Adds nothing it doesn't have".into());
+    }
+    if pick.quantity > 1 {
+        return Some("Only one item can have them".into());
+    }
+    if c.modified_weapons().any(|p| !std::ptr::eq(p, pick)) {
+        return Some("Another weapon has them".into());
+    }
+    let needed: u32 = wanted.iter().map(|m| u32::from(m.points())).sum();
+    let max = c.modification_points(rules);
+    (needed > max).then(|| format!("Needs {needed} of {max} points"))
+}
+
+pub fn set_modifications(c: &mut Character, place: &Place, mut all: Vec<WeaponModification>) {
+    all.sort_unstable();
+    edit_at(c, place, |p| p.modifications = all);
 }
 
 /// The Capacity left for parts of the item at `place`: its own, or that of what it is in.

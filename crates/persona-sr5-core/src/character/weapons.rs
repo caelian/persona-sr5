@@ -67,6 +67,7 @@ pub struct AttackValues<'a> {
     pub damage_bonus: i32,
     /// Of the limbs used; 0 for what a vehicle carries.
     pub strength: i32,
+    pub reach: u8,
     /// With a weapon that is not held.
     pub mounted: Option<Mounted>,
 }
@@ -147,20 +148,27 @@ impl<'a> AttackValues<'a> {
             loaded: None,
             damage_bonus: 0,
             strength,
+            reach: weapon.map_or(0, |w| w.reach),
             mounted: None,
         };
-        let Some(pool) = pool else {
+        let Some(mut pool) = pool else {
             return attack;
         };
         let non_explosive = weapon.is_some_and(|w| w.blast.is_none());
+        // Known from the weapon, so it is no matter of the situation any more.
+        for bonus in &mut pool.bonuses {
+            bonus.when = bonus
+                .when
+                .filter(|w| !(non_explosive && *w == NON_EXPLOSIVE));
+        }
         let fixed = weapon.is_some_and(|w| matches!(w.accuracy, Some(Accuracy::Fixed(_))));
         // Skillwires raise the inherent limits, not what a weapon has instead (Core p.455).
         let inherent =
             |b: &Bonus| b.kind == BonusKind::Limit && matches!(b.source, Source::Gear { .. });
         let sum = |kind| {
             let counted = pool.bonuses.iter().filter(|b| {
-                let met = b.when.is_none() || non_explosive && b.when == Some(NON_EXPLOSIVE);
-                b.kind == kind && b.scope == Scope::All && met && !(fixed && inherent(b))
+                let always = b.when.is_none() && b.scope == Scope::All;
+                b.kind == kind && always && !(fixed && inherent(b))
             });
             counted.map(|b| b.by).sum()
         };
@@ -269,18 +277,18 @@ impl Character {
         });
         let striking = Some(self.striking(rules, pick, host));
         let mut attack = self.attack_with(rules, &weapon.skill, detail, Some(weapon), striking);
-        self.load(rules, pick, weapon, &mut attack);
+        self.load(rules, Some(pick), weapon, &mut attack);
         attack.pool = attack.pool.filter(|_| weapon.accuracy.is_some());
         let wifi = pick.gear(rules).filter(|_| self.wifi_on(rules, pick));
         attack.accuracy += wifi.map_or(0, |g| i32::from(g.wifi_accuracy));
         self.focus_dice(pick, &mut attack);
-        if weapon.modes.is_empty() {
-            return attack;
+        if !weapon.modes.is_empty() {
+            // Strength / 3, rounded up (Core p.175, GRW p.177).
+            let own = FREE_RECOIL + (attack.strength + 2) / 3;
+            attack.recoil = Some(pick.recoil(rules, weapon).map(|n| own + n as i32));
+            self.aim(rules, pick, &mut attack);
         }
-        // Strength / 3, rounded up (Core p.175, GRW p.177).
-        let own = FREE_RECOIL + (attack.strength + 2) / 3;
-        attack.recoil = Some(pick.recoil(rules, weapon).map(|n| own + n as i32));
-        self.aim(rules, pick, &mut attack);
+        pick.modify(weapon, &mut attack);
         attack
     }
 
@@ -320,7 +328,7 @@ impl Character {
             jumped_in = limits.map(|b| b.by).sum();
         }
         let mut attack = AttackValues::new(pool, 0, Some(weapon));
-        self.load(rules, pick, weapon, &mut attack);
+        self.load(rules, Some(pick), weapon, &mut attack);
         let fired = !weapon.modes.is_empty();
         if fired {
             // What is deployed or put to a shoulder is of no use there.
@@ -340,6 +348,7 @@ impl Character {
             jumped_in,
             sensor,
         });
+        pick.modify(weapon, &mut attack);
         attack
     }
 
@@ -357,7 +366,7 @@ impl Character {
         let by = carrier.or(platform)?;
         let pool = self.targeting_pool(rules, by, &pick.id)?;
         let mut attack = AttackValues::new(Some(pool), 0, Some(weapon));
-        self.load(rules, pick, weapon, &mut attack);
+        self.load(rules, Some(pick), weapon, &mut attack);
         let fired = !weapon.modes.is_empty();
         let [own, _] = pick.recoil(rules, weapon).map(|n| n as i32);
         if carrier.is_none() {
@@ -436,27 +445,29 @@ impl Character {
         ammo.find(|a| pick.loaded.contains(&Loaded::with(a)))
     }
 
-    /// Adds damage and range, which depend on what is loaded.
+    /// Adds damage and range, which depend on what is loaded; without a `pick` for what is no
+    /// item of the character.
     fn load<'a>(
         &'a self,
         rules: &'a Rules,
-        pick: &GearPick,
+        pick: Option<&GearPick>,
         weapon: &Weapon,
         attack: &mut AttackValues<'a>,
     ) {
-        attack.loaded = self.loaded(rules, pick, weapon);
+        let rating = pick.and_then(|p| p.rating);
+        attack.loaded = pick.and_then(|p| self.loaded(rules, p, weapon));
         let ammo = attack.loaded.and_then(|a| a.gear(rules));
         let load = ammo.and_then(|g| g.load);
         // A grenade or rocket brings its own damage.
         let fired = ammo.and_then(|g| g.weapons.first());
         let from = fired.unwrap_or(weapon);
-        let stat = |wanted| self.modifier(rules, |stat, _| i32::from(*stat == wanted));
+        let stat = |wanted| self.stat_bonus(rules, wanted);
         let mut pull = attack.strength;
         if weapon
             .damage
             .is_some_and(|d| d.plus == Some(DamageBase::Rating))
         {
-            let bow = i32::from(pick.rating.unwrap_or(0));
+            let bow = i32::from(rating.unwrap_or(0));
             let missing = bow - pull - stat(Stat::BowStrength);
             if let Some(pool) = attack.pool.as_mut().filter(|_| missing > 0) {
                 pool.base.push((BasePart::HeavyBow, HEAVY_BOW * missing));
@@ -466,7 +477,7 @@ impl Character {
         } else {
             pull += stat(Stat::ThrowingRange);
         }
-        attack.ap = from.ap_at(pick.rating).into();
+        attack.ap = from.ap_at(rating).into();
         attack.blast = from.blast;
         attack.damage = from.damage.map(|own| {
             let plus = match own.plus {
@@ -573,11 +584,27 @@ impl Character {
         AttackValues::new(pool, strength, weapon)
     }
 
+    /// The attacks powers allow with whatever is at hand.
+    pub fn power_attacks<'a>(
+        &'a self,
+        rules: &'a Rules,
+    ) -> impl Iterator<Item = (&'a PowerPick, &'a Weapon, AttackValues<'a>)> {
+        let powers = self.active_powers(rules).into_iter();
+        powers.filter_map(|power| {
+            let weapon = power.pick.power(rules)?.weapon.as_ref()?;
+            let striking = Striking::Limb(LimbPlace::Arm, Some(self.main_hand));
+            let mut attack =
+                self.attack_with(rules, &weapon.skill, None, Some(weapon), Some(striking));
+            self.load(rules, None, weapon, &mut attack);
+            Some((power.pick, weapon, attack))
+        })
+    }
+
     /// With the natural body (STR)S, then with each cyberarm and cyberleg (STR)P (Core p.168,
     /// p.456, GRW p.171, p.462). All are limited by the body's Physical limit.
     // shortcut: a character without a natural arm left still gets the body's attack, for kicks.
     pub fn unarmed<'a>(&'a self, rules: &'a Rules) -> Vec<Unarmed<'a>> {
-        let stat = |wanted| self.modifier(rules, |stat, _| i32::from(*stat == wanted));
+        let stat = |wanted| self.stat_bonus(rules, wanted);
         let ap = stat(Stat::UnarmedAp);
         let either = stat(Stat::UnarmedEither) > 0;
         let attack = |striking: Option<Striking>, bones, physical| {

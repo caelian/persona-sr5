@@ -711,7 +711,9 @@ fn quality_details(
     let body = body.children(source.map(|(label, s)| line(label.into(), s, false, cx)));
     let repeatable = quality.repeatable;
     let action = finished.map(|pick| -> MenuAction {
-        Rc::new(move |this, _, cx| this.edit(cx, |c| add(c, pick.clone(), repeatable)))
+        Rc::new(move |this, _, cx| {
+            edit_with_rules(this, cx, |r, c| add(r, c, pick.clone(), repeatable))
+        })
     });
     Some(Details {
         body: body.into_any_element(),
@@ -789,8 +791,12 @@ mod tests {
                     for pick in picks {
                         let pick = finished(&rules, &c, quality, &pick, "x").unwrap();
                         let mut c = c.clone();
-                        add(&mut c, pick, quality.repeatable);
-                        assert_eq!(c.check(&rules), before);
+                        add(&rules, &mut c, pick, quality.repeatable);
+                        // What comes with it is named afterwards.
+                        let mut problems = c.check(&rules);
+                        problems
+                            .retain(|p| !(p.starts_with("gear") && p.ends_with("needs a detail")));
+                        assert_eq!(problems, before);
                     }
                 }
             }
@@ -843,7 +849,7 @@ mod tests {
         assert!(has(&c, "quality/spirit-bane", "spirit/air"));
         let affinity = offer(&rules, &c, "quality/spirit-affinity").unwrap();
         assert_eq!(affinity.spirit.as_deref(), Some("spirit/air"));
-        add(&mut c, affinity, false);
+        add(&rules, &mut c, affinity, false);
         assert!(!has(&c, "quality/spirit-bane", "spirit/air"));
         // Another choice replaces the exotic skill with its detail.
         let exotic = offer(&rules, &c, "quality/loss-of-confidence").unwrap();
@@ -876,13 +882,13 @@ mod tests {
         // A rated quality is offered once.
         let guard = offer(&rules, &c, "quality/magic-resistance").unwrap();
         assert_eq!(guard.rating, Some(1));
-        add(&mut c, guard, false);
+        add(&rules, &mut c, guard, false);
         assert_eq!(offer(&rules, &c, "quality/magic-resistance"), None);
         let before = c.check(&rules);
         // Home Ground is offered until each category is taken, never one twice.
         let ground = |c: &Character| offer(&rules, c, "quality/home-ground");
         while let Some(pick) = ground(&c) {
-            add(&mut c, pick, true);
+            add(&rules, &mut c, pick, true);
         }
         assert_eq!(c.qualities.len(), 1 + 6);
         let taken = c.qualities[1].parts.clone();
@@ -912,7 +918,7 @@ mod tests {
         assert_eq!(missing(finish(&c, focus, " ")), "Enter the element");
         let fire = finish(&c, focus, " Fire ").unwrap();
         assert_eq!(fire.detail.as_deref(), Some("Fire"));
-        add(&mut c, fire, true);
+        add(&rules, &mut c, fire, true);
         assert_eq!(missing(finish(&c, focus, "Fire")), "Already listed");
         assert!(finish(&c, focus, "Water").is_ok());
         // Optional, and not kept for a quality that names nothing.

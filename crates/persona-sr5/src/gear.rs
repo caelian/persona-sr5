@@ -1,7 +1,9 @@
 use super::*;
 
 use super::magic::{all_power_choices, lowest_power, names_menu, power_names};
+use persona_sr5_core::character::WeaponModification;
 use persona_sr5_core::edit::gear::*;
+use persona_sr5_core::names::counted as count_of;
 use persona_sr5_core::rules::Mount;
 
 /// A view of the Gear tab with a list and an Add button of its own.
@@ -200,7 +202,13 @@ pub(super) fn gear(
     let about = match area {
         GearArea::Armor => worn_note(rules, character),
         GearArea::Magical => foci_note(rules, character),
-        GearArea::Weapons if weapon_foci => foci_note(rules, character),
+        GearArea::Weapons => {
+            let foci = weapon_foci.then(|| foci_note(rules, character));
+            let mut notes: Vec<_> = foci.into_iter().collect();
+            notes.push(hiding_note(rules, character));
+            notes.retain(|n| !n.is_empty());
+            notes.join(" · ")
+        }
         _ => String::new(),
     };
     let head = list_head(format!("{area:?}"), about, add.into_iter().collect(), cx);
@@ -340,11 +348,24 @@ fn foci_gauge(rules: &Rules, character: &Character, cx: &App) -> Option<Div> {
 /// The risk of more active Force than Magic.
 fn foci_note(rules: &Rules, character: &Character) -> String {
     let foci = character.foci(rules);
-    let (force, magic) = (foci.active_force, foci.magic);
-    if magic == 0 || force <= magic {
+    let (force, safe) = (foci.active_force, foci.safe_force);
+    if foci.magic == 0 || force <= safe {
         return String::new();
     }
-    format!("Force {force} in use, above Magic {magic}: risk of focus addiction")
+    let magic = match safe - foci.magic {
+        0 => format!("Magic {safe}"),
+        more => format!("Magic {} + {more}", foci.magic),
+    };
+    format!("Force {force} in use, above {magic}: risk of focus addiction")
+}
+
+/// "Concealability -1 for up to 3 hidden items"
+fn hiding_note(rules: &Rules, character: &Character) -> String {
+    let hiding = character.hiding(rules);
+    hiding.map_or(String::new(), |(by, items)| {
+        let items = count_of(items.into(), "hidden item");
+        format!("Concealability {by:+} for up to {items}")
+    })
 }
 
 /// The columns an area shows: those something in it has a control for.
@@ -643,6 +664,14 @@ fn row(
         let about = "Weapon mounts. A heavy one counts as two.";
         titled("weapon-mounts", "Mounts", about, slots)
     });
+    let modified = (!pick.modifications.is_empty()).then(|| {
+        let slots = (
+            pick.modification_points(),
+            character.modification_points(rules),
+        );
+        let about = "Points for special modifications. Damage counts as two.";
+        titled("modified", "Modified", about, slots)
+    });
     let autosofts = pick.autosoft_slots(rules).map(|slots| {
         let (title, about) = match gear.is_some_and(Gear::is_console) {
             true => (
@@ -654,16 +683,17 @@ fn row(
         titled("autosofts", title, about, slots)
     });
     let mut choices = div().h_flex().flex_wrap().ml_auto().gap_2();
-    if let Some(detail) = &pick.detail {
+    if pick.detail.is_some() || pick.names_detail(rules) {
+        let detail = pick.detail.clone().unwrap_or("Choose…".into());
         let place = at();
         let set = move |c: &mut Character, text| edit_at(c, &place, |p| p.detail = Some(text));
         let button = format!("{id}-detail");
         choices = choices.child(match suggestions(rules, character, &pick.id, set.clone()) {
-            Some(items) => menu(button, detail.clone(), items, cx),
+            Some(items) => menu(button, detail, items, cx),
             None => {
                 let rename = ask_detail(rules, &pick.id, set);
                 Button::new(SharedString::from(button))
-                    .label(detail.clone())
+                    .label(detail)
                     .small()
                     .compact()
                     .on_click(cx.listener(move |this, _, window, cx| rename(this, window, cx)))
@@ -706,6 +736,7 @@ fn row(
             let button = format!("{id}-load-{way}");
             choices = choices.child(select(button, title, options.collect(), cx, set));
         }
+        choices = choices.children(modify_menu(rules, character, pick, at(), cx));
         if !gear.classes.is_empty() {
             let place = at();
             let set = move |_: &Rules, c: &mut Character, class| {
@@ -791,6 +822,7 @@ fn row(
         .child(about.flex_initial().min_w_0())
         .children(mounts)
         .children(weapon_mounts)
+        .children(modified)
         .children(autosofts)
         .children(gauge);
     // In a narrow window the choices go below the name.
@@ -841,7 +873,10 @@ fn row(
     }
     if columns.quantity {
         let mut steps = cell(STEPPER).flex_none();
-        if gear.is_none_or(|g| counted(g, host)) && shows_quantity(gear, pick) {
+        // What comes for free or has modifications stays a single one.
+        let single = pick.factory || !pick.modifications.is_empty();
+        let single = single && pick.quantity == 1;
+        if gear.is_none_or(|g| counted(g, host)) && shows_quantity(gear, pick) && !single {
             let place = at();
             let set = move |_: &Rules, c: &mut Character, n| edit_at(c, &place, |p| p.quantity = n);
             let range = near(pick.quantity, [1, u8::MAX]);
@@ -907,6 +942,51 @@ fn row(
     });
     row.child(paid)
         .child(cell(REMOVE).flex_none().children(remove))
+}
+
+/// Adds and removes the special modifications of the weapon at `place`; `None` where it can't
+/// have any.
+fn modify_menu(
+    rules: &Rules,
+    character: &Character,
+    pick: &GearPick,
+    place: Place,
+    cx: &mut Context<Persona>,
+) -> Option<AnyElement> {
+    let own = &pick.modifications;
+    let gear = pick.gear(rules)?;
+    let all = WeaponModification::ALL.into_iter();
+    let item = |title: String, wanted: Vec<WeaponModification>| {
+        let place = place.clone();
+        let set = move |_: &Rules, c: &mut Character| set_modifications(c, &place, wanted.clone());
+        Node::Item(title, rules_action(set))
+    };
+    let mut nodes = Vec::new();
+    let mut fits = false;
+    for what in all.clone().filter(|m| m.goes_on(gear)) {
+        let wanted: Vec<_> = own.iter().copied().chain([what]).collect();
+        let points = count_of(what.points(), "point");
+        let title = format!("{} · {points}", modification_text(what, 1));
+        let stopped = modifications_stopped_by(rules, character, &place, &wanted).is_some();
+        fits |= !stopped;
+        nodes.push(match stopped {
+            true => Node::Disabled(title),
+            false => item(title, wanted),
+        });
+    }
+    let removed = all.filter(|m| own.contains(m)).map(|what| {
+        let mut left = own.clone();
+        left.remove(left.iter().position(|m| *m == what).unwrap_or(0));
+        item(modification_text(what, 1), left)
+    });
+    let removed: Vec<_> = removed.collect();
+    if !removed.is_empty() {
+        nodes.push(Node::Group("Remove".into(), removed));
+    } else if !fits {
+        return None;
+    }
+    let id = format!("gear-{place:?}-modify");
+    Some(node_menu(id, "Modify".into(), nodes, cx))
 }
 
 fn switch_cell(switch: Option<impl IntoElement>) -> Div {
@@ -1240,6 +1320,8 @@ fn about(rules: &Rules, pick: &GearPick, essence: Option<Essence>) -> String {
         if let Some(bonus) = gear.armor_bonus {
             parts.push(format!("Armor +{bonus}"));
         }
+        parts.extend(concealability_text(rules, pick));
+        parts.extend(modifications_text(pick));
         if gear.pack > 1 {
             parts.push(format!("Packs of {}", gear.pack));
         }

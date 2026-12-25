@@ -146,6 +146,8 @@ struct Weapon {
     /// Another way to fire what a vehicle or a platform carries; all but dice, accuracy and
     /// recoil compensation is as in the way before.
     control: Option<&'static str>,
+    /// With values of its own nonetheless.
+    differs: bool,
     dice: Option<Dice>,
     accuracy: Option<String>,
     damage: Option<String>,
@@ -159,6 +161,8 @@ struct Weapon {
     loaded: Option<String>,
     /// What else changes the limit.
     limits: Vec<String>,
+    /// Concealability and modifications.
+    item: Vec<String>,
     /// The vehicle, with its first way only, like the parts.
     on: Option<String>,
     parts: Option<String>,
@@ -499,21 +503,16 @@ fn dracoform(rules: &Rules, character: &Character) -> Option<Dracoform> {
     })
 }
 
-fn weapons(rules: &Rules, character: &Character) -> Vec<Weapon> {
-    let filled = |text: String| (!text.is_empty()).then_some(text);
-    let picks = character.weapons(rules);
-    let ways = picks.flat_map(|(pick, gear, host)| {
-        let carrier = character.carrier(rules, pick, host);
-        let on = carrier.filter(|v| !std::ptr::eq(*v, pick));
-        let platforms = pick.with.iter();
-        let platforms = platforms.flat_map(|p| autopilot_texts(rules, character, p));
-        let mut platforms: Vec<_> = platforms.collect();
-        let ways = weapon_ways(rules, character, pick, gear, host).enumerate();
-        ways.map(move |(i, way)| Weapon {
-            name: item_name(rules, pick),
+impl Weapon {
+    /// Without what is about the item, not a way to use it.
+    fn of(rules: &Rules, name: String, way: WeaponWay) -> Weapon {
+        let filled = |text: String| (!text.is_empty()).then_some(text);
+        Weapon {
+            name,
             skill: Some(way.skill),
             usage: way.usage,
             control: way.control,
+            differs: way.differs,
             dice: way.pool.map(|pool| dice(rules, &pool)),
             accuracy: way.accuracy,
             damage: way.damage,
@@ -525,18 +524,45 @@ fn weapons(rules: &Rules, character: &Character) -> Vec<Weapon> {
             reach: way.reach,
             blast: way.blast,
             loaded: way.loaded,
-            // Those of a firing platform go with the first way.
-            limits: way.limits.into_iter().chain(platforms.drain(..)).collect(),
-            on: on.filter(|_| i == 0).map(|v| gear_label(rules, v)),
-            parts: parts_text(rules, pick).filter(|_| i == 0),
+            limits: way.limits,
+            item: Vec::new(),
+            on: None,
+            parts: None,
+        }
+    }
+}
+
+fn weapons(rules: &Rules, character: &Character) -> Vec<Weapon> {
+    let picks = character.weapons(rules);
+    let ways = picks.flat_map(|(pick, gear, host)| {
+        let carrier = character.carrier(rules, pick, host);
+        let on = carrier.filter(|v| !std::ptr::eq(*v, pick));
+        let platforms = pick.with.iter();
+        let platforms = platforms.flat_map(|p| autopilot_texts(rules, character, p));
+        let mut platforms: Vec<_> = platforms.collect();
+        let ways = weapon_ways(rules, character, pick, gear, host).enumerate();
+        ways.map(move |(i, way)| {
+            let mut weapon = Weapon::of(rules, item_name(rules, pick), way);
+            // The rest goes with the first way.
+            weapon.limits.append(&mut platforms);
+            if i == 0 {
+                weapon.item.extend(concealability_text(rules, pick));
+                weapon.item.extend(modifications_text(pick));
+                weapon.on = on.map(|v| gear_label(rules, v));
+                weapon.parts = parts_text(rules, pick);
+            }
+            weapon
         })
     });
+    let improvised = power_ways(rules, character);
+    let improvised = improvised.map(|(name, way)| Weapon::of(rules, name, way));
     let unarmed = character.unarmed(rules).into_iter();
     let unarmed = unarmed.map(|attack| Weapon {
         name: "Unarmed".into(),
         skill: None,
         usage: attack.limb.as_deref().map(capitalized),
         control: None,
+        differs: false,
         dice: attack.pool.as_ref().map(|pool| dice(rules, pool)),
         accuracy: Some("Physical limit".into()),
         damage: Some(unarmed_damage(&attack)),
@@ -549,10 +575,11 @@ fn weapons(rules: &Rules, character: &Character) -> Vec<Weapon> {
         blast: None,
         loaded: None,
         limits: Vec::new(),
+        item: Vec::new(),
         on: None,
         parts: None,
     });
-    ways.chain(unarmed).collect()
+    ways.chain(improvised).chain(unarmed).collect()
 }
 
 fn times_text(name: String, times: u32) -> String {

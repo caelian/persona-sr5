@@ -244,12 +244,48 @@ KINDS = {
 }
 KIND = {category: kind for kind, categories in KINDS.items() for category in categories}
 
+# Core p.420 / GRW p.422; a pair is (at its smallest, in use). Only what the tables name: patches (GRW, garbled in
+# Core), no cannons, and of the software the chips and softs.
+CONCEALABILITY = {
+    "rfid-tags": -6, "microdrones": -6, "vision/contacts": -6,
+    **{f"medical/{kind}-patch": -6 for kind in ("antidote", "chem", "stim", "tranq", "trauma")},
+    "hold-outs": -4, "weapon/monofilament-whip": -4, "accessory/spare-clip": -4, "software": -4, "skillsofts": -4,
+    **{f"tool/{kind}": -4 for kind in ("sequencer", "maglock-passkey", "autopicker", "lockpick-set")},
+    "vision/glasses": -4,
+    **{f"identity/{kind}-credstick": -4 for kind in ("standard", "silver", "gold", "platinum", "ebony")},
+    "light-pistols": -2, "weapon/combat-knife": -2, "weapon/knife": -2, "weapon/survival-knife": -2,
+    "weapon/throwing-knife": -2, "weapon/sap": -2, "minidrones": -2, "explosive/flash-pak": -2, "device/area-jammer": -2,
+    "device/directional-jammer": -2, "cyberdecks": -2, "rigger-consoles": -2,
+    "heavy-pistols": 0, "machine-pistols": 0, "weapon/ceska-black-scorpion": (0, 2), "grenades": 0, "vision/goggles": 0,
+    "weapon/club": 0, "weapon/extendable-baton": (0, 2),
+    "submachine-guns": 2, "medical/medkit": 2, "small-drones": 2, "weapon/stun-baton": 2,
+    "weapon/sword": 4,
+    # The short-barreled version has +4 (Core p.429 / GRW p.432).
+    "weapon/defiance-t-250": (4, 6),
+    "weapon/katana": 6, "shotguns": 6, "assault-rifles": 6, "weapon/remington-950": 6, "weapon/ruger-101": 6,
+    **{f"weapon/{kind}-crossbow": 6 for kind in ("light", "medium", "heavy")},
+    "sniper-rifles": 8, "weapon/bow": 8, "weapon/ares-antioch-2": 8, "weapon/armtech-mgl-12": 8, "medium-drones": 8,
+    "machine-guns": 10, "weapon/aztechnology-striker": 10, "weapon/onotari-interceptor": 10, "weapon/staff": 10,
+}
+UNUSED_CONCEALABILITY = set(CONCEALABILITY)
+
+def concealability(id, category):
+    key = next((k for k in (id, category) if k in CONCEALABILITY), None)
+    if key is None:
+        return []
+    UNUSED_CONCEALABILITY.discard(key)
+    value = CONCEALABILITY[key]
+    if isinstance(value, tuple):
+        smallest, used = value
+        return [f"concealability = {used}", f"concealability-compact = {smallest}"]
+    return [f"concealability = {value}"]
+
 def g(id, en, de, category, cost, avail=0, legality=None, device=None, extra=()):
     """`device`: the Device Rating, or "rated" where it is the item's Rating."""
     kind = KIND[category]
     id = id if "/" in id else f"{kind}/{id}"
     assert id.startswith(kind + "/"), f"{id} is {category}"
-    lines = ["[[gear]]", f"id = {q(id)}", f"category = {q(category)}", *extra]
+    lines = ["[[gear]]", f"id = {q(id)}", f"category = {q(category)}", *concealability(id, category), *extra]
     if device == "rated":
         lines.append("rated-device = true")
     elif device:
@@ -1171,6 +1207,7 @@ HEAD = """# Gear (Core p.243-246, p.267, p.318-320, p.421-466 / GRW p.241-243, p
 # fit; `mount-size`: the largest weapon they take, `manual-mounts`: those it is sold with work by hand
 # too. `autosoft`: what test of a vehicle it is for; `targeting`: the Rating of the Targeting
 # autosoft it is sold with. `weapon-mount`: the kind of mount a modification is; `size`: how large a weapon for one is."""
+assert not UNUSED_CONCEALABILITY, UNUSED_CONCEALABILITY
 write("data/gear.toml", "\n\n".join([HEAD] + [x[3] for x in G]) + "\n")
 write("data/lang/en/gear.toml", texts(G, 1, "sr5", {"identity/fake-license": LICENSES}))
 write("data/lang/de/gear.toml", texts(G, 2, "sr5-de", {"identity/fake-license": LICENSES}))

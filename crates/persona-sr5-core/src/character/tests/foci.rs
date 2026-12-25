@@ -215,6 +215,11 @@ fn creation_limits_bonded_foci() {
     c.gear[0].stowed = true;
     let foci = c.foci(&rules);
     assert_eq!((foci.force, foci.active_force, foci.force_max), (6, 3, 8));
+    assert_eq!((foci.magic, foci.safe_force), (4, 4));
+    let mastery = toml::from_str("id = \"quality/items-of-power\"").unwrap();
+    c.qualities.push(mastery);
+    let foci = c.foci(&rules);
+    assert_eq!((foci.magic, foci.safe_force, foci.force_max), (4, 7, 8));
     c.magic = None;
     c.attributes.remove(&Attribute::Magic);
     assert_eq!(errors(&c), ["foci: only the Awakened can bond them"]);

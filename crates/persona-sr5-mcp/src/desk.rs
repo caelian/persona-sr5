@@ -544,6 +544,11 @@ fn values(rules: &Rules, c: &Character) -> Value {
                 "accuracy-burst-bonus": attack.burst_accuracy,
                 "damage": attack.damage.map(|d| d.to_string()),
                 "ap": attack.ap,
+                "reach": attack.reach,
+                "rounds": weapon.ammo.iter().map(|m| pick.capacity_of(m.rounds)).collect::<Vec<_>>(),
+                "special-modifications": pick.modifications,
+                "concealability": pick.concealability(rules),
+                "concealability-compact": pick.concealability_compact(rules),
                 "minimum-range": range.map(|r| r.from),
                 "ranges": range.map(|r| r.to),
                 "loaded": attack.loaded.map(|a| gear_label(rules, a)),
@@ -554,6 +559,16 @@ fn values(rules: &Rules, c: &Character) -> Value {
         let mut value = json!(attack);
         value["dice"] = json!(attack.pool.map(|pool| pool.total()));
         value
+    });
+    let improvised = c.power_attacks(rules).map(|(power, weapon, attack)| {
+        json!({
+            "power": power.id,
+            "skill": weapon.skill,
+            "dice": attack.pool.as_ref().map(|pool| pool.total()),
+            "accuracy-bonus": attack.accuracy,
+            "damage": attack.damage.map(|d| d.to_string()),
+            "ap": attack.ap,
+        })
     });
     let vehicles = c.vehicles(rules).map(|(pick, vehicle)| {
         let pool = c.vehicle_pool(rules, vehicle);
@@ -625,6 +640,10 @@ fn values(rules: &Rules, c: &Character) -> Value {
         },
         "attributes": attributes.collect::<Vec<_>>(),
         "unarmed": unarmed.collect::<Vec<_>>(),
+        "power-attacks": improvised.collect::<Vec<_>>(),
+        "hidden-items": c.hiding(rules).map(|(by, items)| {
+            json!({ "concealability": by, "items": items })
+        }),
         "weapons": weapons.collect::<Vec<_>>(),
         "vehicles": vehicles.collect::<Vec<_>>(),
         "rigger-console": console,

@@ -29,6 +29,7 @@ mod lifestyles;
 mod limbs;
 mod magic;
 mod model;
+mod modifications;
 mod pools;
 mod skills;
 mod skillsofts;
@@ -48,6 +49,7 @@ pub use lifestyles::{
 };
 pub use limbs::LIMB_ATTRIBUTE;
 pub use model::*;
+pub use modifications::WeaponModification;
 pub use pools::*;
 pub use vehicles::FactoryPart;
 pub use weapons::{AttackValues, Control, Mounted, Striking, Unarmed, UnarmedKind};

@@ -558,6 +558,9 @@ pub struct GearPick {
     /// while the character has none of it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub loaded: Vec<Loaded>,
+    /// Of the one weapon the Special Modifications quality is for; one can be there repeatedly.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub modifications: Vec<WeaponModification>,
     /// Of an implant and all its parts.
     #[serde(default, skip_serializing_if = "is_standard")]
     pub grade: Grade,
@@ -571,8 +574,8 @@ pub struct GearPick {
     /// of its own.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub slaved: bool,
-    /// Of a weapon mount or an autosoft: what it is in is sold with it, so it costs nothing and
-    /// stays. They come with the item when it is bought.
+    /// It costs nothing and stays: a weapon mount or an autosoft sold with what it is in, or an
+    /// item that comes with a quality. They are added along with that.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub factory: bool,
     /// E.g. the licences on a fake SIN.

@@ -13,6 +13,7 @@ mod karma;
 mod lifestyles;
 mod limbs;
 mod model;
+mod modifications;
 mod pools;
 mod skillsofts;
 mod vehicles;

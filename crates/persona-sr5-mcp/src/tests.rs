@@ -332,6 +332,32 @@ fn edits_out_of_range_are_refused() {
 }
 
 #[test]
+fn agents_modify_weapons_and_name_what_comes_with_a_quality() {
+    let server = started();
+    let edits = json!([
+        { "edit": "buy-gear", "pick": { "id": "weapon/katana" } },
+        { "edit": "add-quality", "pick": { "id": "quality/special-modifications", "rating": 1 } },
+        { "edit": "add-quality", "pick": { "id": "quality/dead-sin" } },
+        { "edit": "modify-weapon", "place": [0], "modifications": ["reach", "accuracy"] },
+        { "edit": "name-gear", "place": [1, 0], "detail": "Firearms" },
+    ]);
+    edit(&server, edits, false).unwrap();
+    let c = only(&server.desk());
+    assert_eq!(c.gear[0].modifications.len(), 2);
+    assert_eq!(c.gear[1].with[0].detail.as_deref(), Some("Firearms"));
+    for bad in [
+        json!({ "edit": "modify-weapon", "place": [0], "modifications": ["damage", "reach"] }),
+        json!({ "edit": "modify-weapon", "place": [0], "modifications": ["ammunition"] }),
+        json!({ "edit": "name-gear", "place": [0], "detail": "Excalibur" }),
+        json!({ "edit": "remove-gear", "place": [1] }),
+    ] {
+        assert!(edit(&server, json!([bad]), false).is_err(), "{bad}");
+    }
+    let undo = json!([{ "edit": "modify-weapon", "place": [0], "modifications": [] }]);
+    edit(&server, undo, false).unwrap();
+}
+
+#[test]
 fn skillsofts_run_on_a_skilljack() {
     let server = started();
     let soft = |id: &str, rating: u8, key: &str, name: &str| json!({ "edit": "buy-gear", "pick": { "id": id, "rating": rating, key: name } });
@@ -469,7 +495,7 @@ fn vehicles_come_with_their_values() {
     );
     let sold = json!([{ "edit": "remove-gear", "place": [1, 0] }]);
     let refused = edit(&server, sold, false).unwrap_err();
-    assert!(refused.contains("sold with it"), "{refused}");
+    assert!(refused.contains("sold with"), "{refused}");
 }
 
 #[test]

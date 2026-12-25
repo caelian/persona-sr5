@@ -332,6 +332,12 @@ pub enum Stat {
     LifestyleLevel,
     /// Nuyen a month, unless a lifestyle covers it.
     Upkeep,
+    /// Added to Magic for the Force of foci in use without a risk of addiction.
+    FocusAddiction,
+    /// Points of `WeaponModification`s one weapon can have.
+    WeaponModifications,
+    /// Concealability of what the character hides, for up to Agility / 2 (rounded up) items.
+    HiddenItems,
 }
 
 /// A skill id, or the one the pick names in `skill` or `knowledge`; in a

@@ -310,13 +310,12 @@ unmodelled = true
 
 [[adept-power]]
 id = "adept-power/missile-mastery"
-# Missing: improvised thrown weapons (stage 9 weapons).
 cost = 1
 effects = [
     { dice = { pool = { skill = "skill/throwing-weapons" }, by = 1, when = "condition/throwing-non-explosives" } },
     { damage = { pool = { skill = "skill/throwing-weapons" }, by = 1, when = "condition/throwing-non-explosives" } },
 ]
-unmodelled = true
+weapon = { skill = "skill/throwing-weapons", accuracy = 3, damage = { value = 0, plus = "strength", either = true } }
 
 [[adept-power]]
 id = "adept-power/motion-sense"

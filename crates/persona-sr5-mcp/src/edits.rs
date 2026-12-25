@@ -2,7 +2,7 @@ use std::ops::RangeInclusive;
 
 use persona_sr5_core::character::{
     Character, Creation, CreationMethod, GearPick, Grip, KnowledgeKind, Loaded, MENTOR_SPIRIT,
-    MentorSide, PowerPick, Priority, QualityPick, Side, SkillKey, is_way,
+    MentorSide, PowerPick, Priority, QualityPick, Side, SkillKey, WeaponModification, is_way,
 };
 use persona_sr5_core::edit::{self, gear, qualities};
 use persona_sr5_core::names::asked_detail;
@@ -135,7 +135,7 @@ pub enum Edit {
     /// Buys an item, or a part for the item at the place `into`. The rating of a qi focus
     /// follows from its `power`.
     BuyGear {
-        pick: GearPick,
+        pick: Box<GearPick>,
         #[serde(default)]
         into: gear::Place,
     },
@@ -188,6 +188,17 @@ pub enum Edit {
         /// Its place in `gear`.
         vehicle: usize,
         on: bool,
+    },
+    /// Sets the `detail` of an item that has one, e.g. what a fake licence is for.
+    NameGear {
+        place: gear::Place,
+        detail: String,
+    },
+    /// Gives a weapon the Special Modifications the quality of that name allows, in place of
+    /// those it has: `damage` takes 2 points, each other one 1; repeated ones add up.
+    ModifyWeapon {
+        place: gear::Place,
+        modifications: Vec<WeaponModification>,
     },
     /// Bonds a focus, for Karma, or gives that up.
     BondFocus {
@@ -487,6 +498,26 @@ fn make(
             }
             c.gear[*vehicle].slaved = *on;
         }
+        Edit::NameGear { place, detail } => {
+            if !gear_at(c, place)?.names_detail(rules) {
+                return Err("the item takes no detail".into());
+            }
+            if detail.trim().is_empty() {
+                return Err("the detail is empty".into());
+            }
+            gear::edit_at(c, place, |p| p.detail = Some(detail.clone()));
+        }
+        Edit::ModifyWeapon {
+            place,
+            modifications,
+        } => {
+            gear_at(c, place)?;
+            let stopped = gear::modifications_stopped_by(rules, c, place, modifications);
+            if let Some(why) = stopped.filter(|_| !modifications.is_empty()) {
+                return Err(why);
+            }
+            gear::set_modifications(c, place, modifications.clone());
+        }
         Edit::BondFocus { place, on } => {
             let gear = gear_at(c, place)?.gear(rules);
             if !gear.is_some_and(Gear::is_focus) {
@@ -496,7 +527,7 @@ fn make(
         }
         Edit::RemoveGear { place } => {
             if gear_at(c, place)?.factory {
-                return Err("what it is in is sold with it".into());
+                return Err("it is sold with what it is in, or comes with a quality".into());
             }
             gear::remove(c, place);
         }
@@ -645,7 +676,7 @@ fn add_quality(rules: &Rules, c: &mut Character, pick: &QualityPick) -> Result<(
     if qualities::clashes(c, None, pick, quality.repeatable) {
         return Err(format!("quality `{id}` is listed already"));
     }
-    qualities::add(c, pick.clone(), quality.repeatable);
+    qualities::add(rules, c, pick.clone(), quality.repeatable);
     Ok(())
 }
 

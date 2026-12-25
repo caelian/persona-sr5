@@ -313,7 +313,7 @@ notes = [
 name = "Geschossmeisterschaft"
 source = { book = "book/sg-de", page = 200 }
 notes = [
-    "Wirft Alltagsgegenstände als Waffen: Präzision 3, Schaden (STR), Körperlich oder Geistig",
+    "Alltagsgegenstände wie Flaschen, Werkzeuge und Credsticks sind Wurfwaffen",
 ]
 
 ["adept-power/motion-sense"]

@@ -57,6 +57,11 @@ pub struct Gear {
     pub targeting: Option<u8>,
     /// Of a firearm: what decides which weapon mounts of vehicles take it.
     pub size: Option<WeaponSize>,
+    /// How well it can be hidden, added to the dice of those who look for it. Absent = not
+    /// printed.
+    pub concealability: Option<i8>,
+    /// The same folded up or in its short version, where that differs.
+    pub concealability_compact: Option<i8>,
     /// How it attacks, one entry for each way to use it.
     #[serde(default)]
     pub weapons: Vec<Weapon>,
@@ -1306,13 +1311,20 @@ pub struct Damage {
     pub plus: Option<DamageBase>,
     #[serde(default)]
     pub stun: bool,
+    /// Physical or Stun, as the attacker likes.
+    #[serde(default)]
+    pub either: bool,
     pub special: Option<SpecialDamage>,
 }
 
 /// "9S(e)", without `plus`.
 impl std::fmt::Display for Damage {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        let kind = if self.stun { "S" } else { "P" };
+        let kind = match (self.either, self.stun) {
+            (true, _) => "P or S",
+            (false, true) => "S",
+            (false, false) => "P",
+        };
         let mark = self.special.map_or("", SpecialDamage::mark);
         write!(f, "{}{kind}{mark}", self.value)
     }

@@ -129,6 +129,7 @@ legality = "forbidden"
 [[gear]]
 id = "device/erika-mcd-1"
 category = "cyberdecks"
+concealability = -2
 includes = ["device/hot-sim-module"]
 features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 fits = { kind = "cyberdeck" }
@@ -141,6 +142,7 @@ legality = "restricted"
 [[gear]]
 id = "device/microdeck-summit"
 category = "cyberdecks"
+concealability = -2
 includes = ["device/hot-sim-module"]
 features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 fits = { kind = "cyberdeck" }
@@ -153,6 +155,7 @@ legality = "restricted"
 [[gear]]
 id = "device/microtronica-azteca-200"
 category = "cyberdecks"
+concealability = -2
 includes = ["device/hot-sim-module"]
 features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 fits = { kind = "cyberdeck" }
@@ -165,6 +168,7 @@ legality = "restricted"
 [[gear]]
 id = "device/hermes-chariot"
 category = "cyberdecks"
+concealability = -2
 includes = ["device/hot-sim-module"]
 features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 fits = { kind = "cyberdeck" }
@@ -177,6 +181,7 @@ legality = "restricted"
 [[gear]]
 id = "device/novatech-navigator"
 category = "cyberdecks"
+concealability = -2
 includes = ["device/hot-sim-module"]
 features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 fits = { kind = "cyberdeck" }
@@ -189,6 +194,7 @@ legality = "restricted"
 [[gear]]
 id = "device/renraku-tsurugi"
 category = "cyberdecks"
+concealability = -2
 includes = ["device/hot-sim-module"]
 features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 fits = { kind = "cyberdeck" }
@@ -201,6 +207,7 @@ legality = "restricted"
 [[gear]]
 id = "device/sony-ciy-720"
 category = "cyberdecks"
+concealability = -2
 includes = ["device/hot-sim-module"]
 features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 fits = { kind = "cyberdeck" }
@@ -213,6 +220,7 @@ legality = "restricted"
 [[gear]]
 id = "device/shiawase-cyber-5"
 category = "cyberdecks"
+concealability = -2
 includes = ["device/hot-sim-module"]
 features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 fits = { kind = "cyberdeck" }
@@ -225,6 +233,7 @@ legality = "restricted"
 [[gear]]
 id = "device/fairlight-excalibur"
 category = "cyberdecks"
+concealability = -2
 includes = ["device/hot-sim-module"]
 features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 fits = { kind = "cyberdeck" }
@@ -237,6 +246,7 @@ legality = "restricted"
 [[gear]]
 id = "device/scratch-built-junk"
 category = "rigger-consoles"
+concealability = -2
 includes = ["device/hot-sim-module"]
 features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 takes = ["autosoft", "model-autosoft"]
@@ -248,6 +258,7 @@ legality = "restricted"
 [[gear]]
 id = "device/radio-shack-remote-controller"
 category = "rigger-consoles"
+concealability = -2
 includes = ["device/hot-sim-module"]
 features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 takes = ["autosoft", "model-autosoft"]
@@ -259,6 +270,7 @@ legality = "restricted"
 [[gear]]
 id = "device/essy-motors-dronemaster"
 category = "rigger-consoles"
+concealability = -2
 includes = ["device/hot-sim-module"]
 features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 takes = ["autosoft", "model-autosoft"]
@@ -270,6 +282,7 @@ legality = "restricted"
 [[gear]]
 id = "device/compuforce-taskmaster"
 category = "rigger-consoles"
+concealability = -2
 includes = ["device/hot-sim-module"]
 features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 takes = ["autosoft", "model-autosoft"]
@@ -281,6 +294,7 @@ legality = "restricted"
 [[gear]]
 id = "device/maersk-spider"
 category = "rigger-consoles"
+concealability = -2
 includes = ["device/hot-sim-module"]
 features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 takes = ["autosoft", "model-autosoft"]
@@ -292,6 +306,7 @@ legality = "restricted"
 [[gear]]
 id = "device/maser-industrial-electronics"
 category = "rigger-consoles"
+concealability = -2
 includes = ["device/hot-sim-module"]
 features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 takes = ["autosoft", "model-autosoft"]
@@ -303,6 +318,7 @@ legality = "restricted"
 [[gear]]
 id = "device/vulcan-liegelord"
 category = "rigger-consoles"
+concealability = -2
 includes = ["device/hot-sim-module"]
 features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 takes = ["autosoft", "model-autosoft"]
@@ -314,6 +330,7 @@ legality = "restricted"
 [[gear]]
 id = "device/proteus-poseidon"
 category = "rigger-consoles"
+concealability = -2
 includes = ["device/hot-sim-module"]
 features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 takes = ["autosoft", "model-autosoft"]
@@ -325,6 +342,7 @@ legality = "restricted"
 [[gear]]
 id = "device/lone-star-remote-commander"
 category = "rigger-consoles"
+concealability = -2
 includes = ["device/hot-sim-module"]
 features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 takes = ["autosoft", "model-autosoft"]
@@ -336,6 +354,7 @@ legality = "restricted"
 [[gear]]
 id = "device/mct-drone-web"
 category = "rigger-consoles"
+concealability = -2
 includes = ["device/hot-sim-module"]
 features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 takes = ["autosoft", "model-autosoft"]
@@ -347,6 +366,7 @@ legality = "restricted"
 [[gear]]
 id = "device/triox-ubermensch"
 category = "rigger-consoles"
+concealability = -2
 includes = ["device/hot-sim-module"]
 features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
 takes = ["autosoft", "model-autosoft"]
@@ -421,6 +441,7 @@ cost = 70
 [[gear]]
 id = "device/standard-tags"
 category = "rfid-tags"
+concealability = -6
 pack = 10
 device-rating = 1
 cost = 1
@@ -428,6 +449,7 @@ cost = 1
 [[gear]]
 id = "device/datachips"
 category = "rfid-tags"
+concealability = -6
 pack = 10
 device-rating = 1
 cost = 5
@@ -435,6 +457,7 @@ cost = 5
 [[gear]]
 id = "device/security-tags"
 category = "rfid-tags"
+concealability = -6
 pack = 10
 device-rating = 3
 cost = 5
@@ -443,6 +466,7 @@ avail = 3
 [[gear]]
 id = "device/sensor-tags"
 category = "rfid-tags"
+concealability = -6
 pack = 10
 wifi-features = ["wifi/live-data"]
 device-rating = 2
@@ -452,6 +476,7 @@ avail = 5
 [[gear]]
 id = "device/stealth-tags"
 category = "rfid-tags"
+concealability = -6
 pack = 10
 device-rating = 3
 cost = 10
@@ -480,6 +505,7 @@ legality = "restricted"
 [[gear]]
 id = "device/area-jammer"
 category = "communications"
+concealability = -2
 ratings = [1, 6]
 wifi-features = ["wifi/selective-jamming"]
 rated-device = true
@@ -490,6 +516,7 @@ legality = "forbidden"
 [[gear]]
 id = "device/directional-jammer"
 category = "communications"
+concealability = -2
 ratings = [1, 6]
 wifi-features = ["wifi/selective-jamming"]
 rated-device = true
@@ -709,6 +736,7 @@ legality = "restricted"
 [[gear]]
 id = "software/datasoft"
 category = "software"
+concealability = -4
 choice = "detail"
 cost = 120
 avail = 4
@@ -716,6 +744,7 @@ avail = 4
 [[gear]]
 id = "software/mapsoft"
 category = "software"
+concealability = -4
 choice = "detail"
 cost = 100
 avail = 4
@@ -723,6 +752,7 @@ avail = 4
 [[gear]]
 id = "software/shopsoft"
 category = "software"
+concealability = -4
 choice = "detail"
 cost = 150
 avail = 4
@@ -730,6 +760,7 @@ avail = 4
 [[gear]]
 id = "software/tutorsoft"
 category = "software"
+concealability = -4
 ratings = [1, 6]
 choice = "detail"
 cost = { per-rating = 400 }
@@ -738,6 +769,7 @@ avail = { per-rating = 1 }
 [[gear]]
 id = "software/activesoft"
 category = "skillsofts"
+concealability = -4
 ratings = [1, 6]
 choice = "mundane-skill"
 cost = { per-rating = 5000 }
@@ -746,6 +778,7 @@ avail = { per-rating = 2 }
 [[gear]]
 id = "software/knowsoft"
 category = "skillsofts"
+concealability = -4
 ratings = [1, 6]
 choice = "knowledge"
 cost = { per-rating = 2000 }
@@ -754,6 +787,7 @@ avail = { per-rating = 1 }
 [[gear]]
 id = "software/linguasoft"
 category = "skillsofts"
+concealability = -4
 ratings = [1, 6]
 choice = "language"
 cost = { per-rating = 1000 }
@@ -840,28 +874,33 @@ legality = "forbidden"
 [[gear]]
 id = "identity/standard-credstick"
 category = "identification"
+concealability = -4
 cost = 5
 
 [[gear]]
 id = "identity/silver-credstick"
 category = "identification"
+concealability = -4
 cost = 20
 
 [[gear]]
 id = "identity/gold-credstick"
 category = "identification"
+concealability = -4
 cost = 100
 avail = 5
 
 [[gear]]
 id = "identity/platinum-credstick"
 category = "identification"
+concealability = -4
 cost = 500
 avail = 10
 
 [[gear]]
 id = "identity/ebony-credstick"
 category = "identification"
+concealability = -4
 cost = 1000
 avail = 20
 
@@ -1224,6 +1263,7 @@ legality = "restricted"
 [[gear]]
 id = "tool/autopicker"
 category = "burglary-tools"
+concealability = -4
 ratings = [1, 6]
 effects = [{ limit = { pool = { skill = "skill/locksmith" }, by = { per-level = 1 }, when = "condition/picking-mechanical-locks" } }]
 wifi-effects = [{ dice = { pool = { skill = "skill/locksmith" }, by = { per-level = 1 }, when = "condition/picking-mechanical-locks" } }]
@@ -1258,6 +1298,7 @@ legality = "forbidden"
 [[gear]]
 id = "tool/lockpick-set"
 category = "burglary-tools"
+concealability = -4
 cost = 250
 avail = 4
 legality = "restricted"
@@ -1265,6 +1306,7 @@ legality = "restricted"
 [[gear]]
 id = "tool/maglock-passkey"
 category = "burglary-tools"
+concealability = -4
 ratings = [1, 4]
 features = ["feature/fools-card-readers"]
 wifi-features = ["wifi/higher-rating"]
@@ -1288,6 +1330,7 @@ avail = 2
 [[gear]]
 id = "tool/sequencer"
 category = "burglary-tools"
+concealability = -4
 ratings = [1, 6]
 features = ["feature/defeats-keypads"]
 wifi-features = ["wifi/higher-rating"]
@@ -1476,6 +1519,7 @@ avail = 3
 [[gear]]
 id = "medical/medkit"
 category = "medical"
+concealability = 2
 ratings = [1, 6]
 effects = [{ limit = { pool = { skill = "skill/first-aid" }, by = { per-level = 1 }, when = "condition/using-a-medkit" } }]
 wifi-effects = [{ dice = { pool = { skill = "skill/first-aid" }, by = { per-level = 1 }, when = "condition/using-a-medkit" } }]
@@ -1492,6 +1536,7 @@ cost = 100
 [[gear]]
 id = "medical/antidote-patch"
 category = "medical"
+concealability = -6
 ratings = [1, 6]
 effects = [{ dice = { pool = { test = "toxin-resistance" }, by = { per-level = 1 }, when = "condition/wearing-an-antidote-patch" } }]
 cost = { per-rating = 50 }
@@ -1500,6 +1545,7 @@ avail = { per-rating = 1 }
 [[gear]]
 id = "medical/chem-patch"
 category = "medical"
+concealability = -6
 features = ["feature/holds-a-dose"]
 cost = 200
 avail = 6
@@ -1507,6 +1553,7 @@ avail = 6
 [[gear]]
 id = "medical/stim-patch"
 category = "medical"
+concealability = -6
 ratings = [1, 6]
 features = ["feature/stim-patch"]
 cost = { per-rating = 25 }
@@ -1515,6 +1562,7 @@ avail = { per-rating = 2 }
 [[gear]]
 id = "medical/tranq-patch"
 category = "medical"
+concealability = -6
 ratings = [1, 10]
 features = ["feature/tranq-patch"]
 cost = { per-rating = 20 }
@@ -1523,6 +1571,7 @@ avail = { per-rating = 2 }
 [[gear]]
 id = "medical/trauma-patch"
 category = "medical"
+concealability = -6
 features = ["feature/trauma-patch"]
 wifi-features = ["wifi/trauma-patch"]
 cost = 500
@@ -1588,6 +1637,7 @@ cost = 100
 [[gear]]
 id = "vision/contacts"
 category = "optics"
+concealability = -6
 worn = true
 ratings = [1, 3]
 capacity = { per-rating = 1 }
@@ -1599,6 +1649,7 @@ avail = 6
 [[gear]]
 id = "vision/glasses"
 category = "optics"
+concealability = -4
 worn = true
 ratings = [1, 4]
 capacity = { per-rating = 1 }
@@ -1609,6 +1660,7 @@ cost = { per-rating = 100 }
 [[gear]]
 id = "vision/goggles"
 category = "optics"
+concealability = 0
 worn = true
 ratings = [1, 6]
 capacity = { per-rating = 1 }
@@ -3201,6 +3253,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/combat-knife"
 category = "blades"
+concealability = -2
 takes = ["weapon-focus"]
 weapons = [{ skill = "skill/blades", specializations = ["knives"], accuracy = 6, damage = { value = 2, plus = "strength" }, ap = -3 }]
 cost = 300
@@ -3219,6 +3272,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/katana"
 category = "blades"
+concealability = 6
 takes = ["weapon-focus"]
 weapons = [{ skill = "skill/blades", specializations = ["swords"], accuracy = 7, damage = { value = 3, plus = "strength" }, ap = -3, reach = 1 }]
 two-handed = "always"
@@ -3229,6 +3283,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/knife"
 category = "blades"
+concealability = -2
 takes = ["weapon-focus"]
 weapons = [{ skill = "skill/blades", specializations = ["knives"], accuracy = 5, damage = { value = 1, plus = "strength" }, ap = -1 }]
 cost = 10
@@ -3246,6 +3301,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/survival-knife"
 category = "blades"
+concealability = -2
 takes = ["weapon-focus"]
 weapons = [{ skill = "skill/blades", specializations = ["knives"], accuracy = 5, damage = { value = 2, plus = "strength" }, ap = -1 }]
 features = ["feature/survival-tools"]
@@ -3255,6 +3311,7 @@ cost = 100
 [[gear]]
 id = "weapon/sword"
 category = "blades"
+concealability = 4
 takes = ["weapon-focus"]
 weapons = [{ skill = "skill/blades", specializations = ["swords"], accuracy = 6, damage = { value = 3, plus = "strength" }, ap = -2, reach = 1 }]
 cost = 500
@@ -3264,6 +3321,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/club"
 category = "clubs"
+concealability = 0
 takes = ["weapon-focus"]
 weapons = [{ skill = "skill/clubs", accuracy = 4, damage = { value = 3, plus = "strength" }, reach = 1 }]
 cost = 30
@@ -3271,6 +3329,8 @@ cost = 30
 [[gear]]
 id = "weapon/extendable-baton"
 category = "clubs"
+concealability = 2
+concealability-compact = 0
 takes = ["weapon-focus"]
 weapons = [{ skill = "skill/clubs", specializations = ["batons"], accuracy = 5, damage = { value = 2, plus = "strength" }, reach = 1 }]
 wifi-features = ["wifi/quick-draw"]
@@ -3280,6 +3340,7 @@ avail = 4
 [[gear]]
 id = "weapon/sap"
 category = "clubs"
+concealability = -2
 takes = ["weapon-focus"]
 weapons = [{ skill = "skill/clubs", specializations = ["saps"], accuracy = 5, damage = { value = 2, plus = "strength" } }]
 cost = 30
@@ -3288,6 +3349,7 @@ avail = 2
 [[gear]]
 id = "weapon/staff"
 category = "clubs"
+concealability = 10
 takes = ["weapon-focus"]
 weapons = [{ skill = "skill/clubs", specializations = ["staves"], accuracy = 6, damage = { value = 3, plus = "strength" }, reach = 2 }]
 two-handed = "usually"
@@ -3297,6 +3359,7 @@ avail = 3
 [[gear]]
 id = "weapon/stun-baton"
 category = "clubs"
+concealability = 2
 takes = ["weapon-focus"]
 weapons = [{ skill = "skill/clubs", specializations = ["batons"], accuracy = 4, damage = { value = 9, stun = true, special = "electricity" }, ap = -5, reach = 1 }]
 features = ["feature/ten-charges"]
@@ -3327,6 +3390,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/monofilament-whip"
 category = "other-melee"
+concealability = -4
 takes = ["weapon-focus"]
 weapons = [{ skill = "skill/exotic-melee-weapon", accuracy = 5, damage = { value = 12 }, ap = -8, reach = 2 }]
 wifi-accuracy = 2
@@ -3349,6 +3413,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/bow"
 category = "bows"
+concealability = 8
 ratings = [1, 10]
 weapons = [{ skill = "skill/archery", specializations = ["bow"], accuracy = 6, damage = { value = 2, plus = "rating" }, range = { to = [1, 10, 30, 60], times-strength = true }, fires = { items = ["weapon/arrow", "weapon/injection-arrow"] }, ap-per-ratings = 4 }]
 two-handed = "usually"
@@ -3374,6 +3439,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/light-crossbow"
 category = "crossbows"
+concealability = 6
 weapons = [{ skill = "skill/archery", specializations = ["crossbow"], accuracy = 7, damage = { value = 5 }, ap = -1, ammo = [{ rounds = 4, feed = "internal" }], range = { to = [6, 24, 60, 120] }, fires = { items = ["weapon/bolt", "weapon/injection-bolt"] } }]
 two-handed = "usually"
 cost = 300
@@ -3382,6 +3448,7 @@ avail = 2
 [[gear]]
 id = "weapon/medium-crossbow"
 category = "crossbows"
+concealability = 6
 weapons = [{ skill = "skill/archery", specializations = ["crossbow"], accuracy = 6, damage = { value = 7 }, ap = -2, ammo = [{ rounds = 4, feed = "internal" }], range = { to = [9, 36, 90, 150] }, fires = { items = ["weapon/bolt", "weapon/injection-bolt"] } }]
 two-handed = "usually"
 cost = 500
@@ -3391,6 +3458,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/heavy-crossbow"
 category = "crossbows"
+concealability = 6
 weapons = [{ skill = "skill/archery", specializations = ["crossbow"], accuracy = 5, damage = { value = 10 }, ap = -3, ammo = [{ rounds = 4, feed = "internal" }], range = { to = [15, 45, 120, 180] }, fires = { items = ["weapon/bolt", "weapon/injection-bolt"] } }]
 two-handed = "usually"
 cost = 1000
@@ -3423,6 +3491,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/throwing-knife"
 category = "throwing-weapons"
+concealability = -2
 weapons = [{ skill = "skill/throwing-weapons", specializations = ["blades", "aerodynamic"], accuracy = "physical", damage = { value = 1, plus = "strength" }, ap = -1, range = { to = [1, 2, 3, 5], times-strength = true } }]
 wifi-features = ["wifi/throwing"]
 cost = 25
@@ -3452,6 +3521,7 @@ cost = 180
 [[gear]]
 id = "weapon/fichetti-tiffani-needler"
 category = "hold-outs"
+concealability = -4
 weapons = [{ skill = "skill/pistols", specializations = ["holdouts"], accuracy = 5, damage = { value = 8, special = "flechette" }, ap = 5, modes = ["semi-automatic"], ammo = [{ rounds = 4, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "hold-outs" } }]
 size = "pistol"
 takes = ["smartgun", "clip"]
@@ -3464,6 +3534,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/streetline-special"
 category = "hold-outs"
+concealability = -4
 weapons = [{ skill = "skill/pistols", specializations = ["holdouts"], accuracy = 4, damage = { value = 6 }, modes = ["semi-automatic"], ammo = [{ rounds = 6, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "hold-outs" } }]
 size = "pistol"
 takes = ["smartgun", "clip"]
@@ -3476,6 +3547,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/walther-palm-pistol"
 category = "hold-outs"
+concealability = -4
 weapons = [{ skill = "skill/pistols", specializations = ["holdouts"], accuracy = 4, damage = { value = 7 }, modes = ["single-shot", "burst-fire"], ammo = [{ rounds = 2, feed = "break-action" }], range = { to = [5, 15, 30, 50] }, fires = { class = "hold-outs" } }]
 size = "pistol"
 takes = ["smartgun"]
@@ -3488,6 +3560,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/ares-light-fire-70"
 category = "light-pistols"
+concealability = -2
 weapons = [{ skill = "skill/pistols", specializations = ["semi-automatics"], accuracy = 7, damage = { value = 6 }, modes = ["semi-automatic"], ammo = [{ rounds = 16, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "light-pistols" } }]
 size = "pistol"
 mounts = ["top", "barrel"]
@@ -3500,6 +3573,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/ares-light-fire-75"
 category = "light-pistols"
+concealability = -2
 weapons = [{ skill = "skill/pistols", specializations = ["semi-automatics"], accuracy = 6, damage = { value = 6 }, modes = ["semi-automatic"], ammo = [{ rounds = 16, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "light-pistols" } }]
 size = "pistol"
 mounts = ["top", "barrel"]
@@ -3515,6 +3589,7 @@ legality = "forbidden"
 [[gear]]
 id = "weapon/beretta-201t"
 category = "light-pistols"
+concealability = -2
 weapons = [{ skill = "skill/pistols", specializations = ["semi-automatics"], accuracy = 6, damage = { value = 6 }, modes = ["semi-automatic", "burst-fire"], recoil = [0, 1], ammo = [{ rounds = 21, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "light-pistols" } }]
 size = "pistol"
 mounts = ["top", "barrel"]
@@ -3528,6 +3603,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/colt-america-l36"
 category = "light-pistols"
+concealability = -2
 weapons = [{ skill = "skill/pistols", specializations = ["semi-automatics"], accuracy = 7, damage = { value = 7 }, modes = ["semi-automatic"], ammo = [{ rounds = 11, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "light-pistols" } }]
 size = "pistol"
 mounts = ["top", "barrel"]
@@ -3540,6 +3616,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/fichetti-security-600"
 category = "light-pistols"
+concealability = -2
 weapons = [{ skill = "skill/pistols", specializations = ["semi-automatics"], accuracy = 6, damage = { value = 7 }, modes = ["semi-automatic"], recoil = [0, 1], ammo = [{ rounds = 30, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "light-pistols" } }]
 size = "pistol"
 mounts = ["top", "barrel"]
@@ -3555,6 +3632,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/taurus-omni-6"
 category = "light-pistols"
+concealability = -2
 weapons = [{ skill = "skill/pistols", specializations = ["revolvers"], accuracy = 5, damage = { value = 6 }, modes = ["semi-automatic"], ammo = [{ rounds = 6, feed = "cylinder" }], range = { to = [5, 15, 30, 50] }, fires = { class = "light-pistols" } }, { usage = "feature/heavy-pistol-ammo", skill = "skill/pistols", specializations = ["revolvers"], accuracy = 5, damage = { value = 7 }, ap = -1, modes = ["single-shot"], ammo = [{ rounds = 6, feed = "cylinder" }], range = { to = [5, 15, 30, 50] }, fires = { class = "heavy-pistols" } }]
 size = "pistol"
 mounts = ["top", "barrel"]
@@ -3569,6 +3647,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/ares-predator-v"
 category = "heavy-pistols"
+concealability = 0
 weapons = [{ skill = "skill/pistols", specializations = ["semi-automatics"], accuracy = 5, damage = { value = 8 }, ap = -1, modes = ["semi-automatic"], ammo = [{ rounds = 15, feed = "clip" }], range = { to = [5, 20, 40, 60] }, fires = { class = "heavy-pistols" } }]
 size = "pistol"
 mounts = ["top", "barrel"]
@@ -3584,6 +3663,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/ares-viper-slivergun"
 category = "heavy-pistols"
+concealability = 0
 weapons = [{ skill = "skill/pistols", specializations = ["semi-automatics"], accuracy = 4, damage = { value = 9, special = "flechette" }, ap = 4, modes = ["semi-automatic", "burst-fire"], ammo = [{ rounds = 30, feed = "clip" }], range = { to = [5, 20, 40, 60] }, fires = { class = "heavy-pistols" } }]
 size = "pistol"
 mounts = ["top", "barrel"]
@@ -3598,6 +3678,7 @@ legality = "forbidden"
 [[gear]]
 id = "weapon/browning-ultra-power"
 category = "heavy-pistols"
+concealability = 0
 weapons = [{ skill = "skill/pistols", specializations = ["semi-automatics"], accuracy = 5, damage = { value = 8 }, ap = -1, modes = ["semi-automatic"], ammo = [{ rounds = 10, feed = "clip" }], range = { to = [5, 20, 40, 60] }, fires = { class = "heavy-pistols" } }]
 size = "pistol"
 mounts = ["top", "barrel"]
@@ -3612,6 +3693,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/colt-government-2066"
 category = "heavy-pistols"
+concealability = 0
 weapons = [{ skill = "skill/pistols", specializations = ["semi-automatics"], accuracy = 6, damage = { value = 7 }, ap = -1, modes = ["semi-automatic"], ammo = [{ rounds = 14, feed = "clip" }], range = { to = [5, 20, 40, 60] }, fires = { class = "heavy-pistols" } }]
 size = "pistol"
 mounts = ["top", "barrel"]
@@ -3624,6 +3706,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/remington-roomsweeper"
 category = "heavy-pistols"
+concealability = 0
 weapons = [{ skill = "skill/pistols", specializations = ["semi-automatics"], accuracy = 4, damage = { value = 7 }, ap = -1, modes = ["semi-automatic"], ammo = [{ rounds = 8, feed = "internal" }], range = { to = [5, 20, 40, 60] }, fires = { class = "heavy-pistols" } }]
 size = "pistol"
 mounts = ["top", "barrel"]
@@ -3636,6 +3719,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/ruger-super-warhawk"
 category = "heavy-pistols"
+concealability = 0
 weapons = [{ skill = "skill/pistols", specializations = ["revolvers"], accuracy = 5, damage = { value = 9 }, ap = -2, modes = ["single-shot"], ammo = [{ rounds = 6, feed = "cylinder" }], range = { to = [5, 20, 40, 60] }, fires = { class = "heavy-pistols" } }]
 size = "pistol"
 mounts = ["top", "barrel"]
@@ -3648,6 +3732,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/ares-crusader-ii"
 category = "machine-pistols"
+concealability = 0
 weapons = [{ skill = "skill/automatics", specializations = ["machine-pistols"], accuracy = 5, damage = { value = 7 }, modes = ["semi-automatic", "burst-fire"], recoil = [2, 2], ammo = [{ rounds = 40, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "machine-pistols" } }]
 size = "pistol"
 mounts = ["top", "barrel"]
@@ -3663,6 +3748,8 @@ legality = "restricted"
 [[gear]]
 id = "weapon/ceska-black-scorpion"
 category = "machine-pistols"
+concealability = 2
+concealability-compact = 0
 weapons = [{ skill = "skill/automatics", specializations = ["machine-pistols"], accuracy = 5, damage = { value = 6 }, modes = ["semi-automatic", "burst-fire"], recoil = [0, 1], ammo = [{ rounds = 35, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "machine-pistols" } }]
 size = "pistol"
 mounts = ["top", "barrel"]
@@ -3676,6 +3763,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/steyr-tmp"
 category = "machine-pistols"
+concealability = 0
 weapons = [{ skill = "skill/automatics", specializations = ["machine-pistols"], accuracy = 4, damage = { value = 7 }, modes = ["semi-automatic", "burst-fire", "full-auto"], ammo = [{ rounds = 30, feed = "clip" }], range = { to = [5, 15, 30, 50] }, fires = { class = "machine-pistols" } }]
 size = "pistol"
 mounts = ["top", "barrel"]
@@ -3690,6 +3778,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/colt-cobra-tz-120"
 category = "submachine-guns"
+concealability = 2
 weapons = [{ skill = "skill/automatics", specializations = ["submachine-guns"], accuracy = 4, damage = { value = 7 }, modes = ["semi-automatic", "burst-fire", "full-auto"], recoil = [2, 3], ammo = [{ rounds = 32, feed = "clip" }], range = { to = [10, 40, 80, 150] }, fires = { class = "submachine-guns" } }]
 size = "rifle"
 mounts = ["top", "barrel"]
@@ -3705,6 +3794,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/fn-p93-praetor"
 category = "submachine-guns"
+concealability = 2
 weapons = [{ skill = "skill/automatics", specializations = ["submachine-guns"], accuracy = 6, damage = { value = 8 }, modes = ["semi-automatic", "burst-fire", "full-auto"], recoil = [1, 2], ammo = [{ rounds = 50, feed = "clip" }], range = { to = [10, 40, 80, 150] }, fires = { class = "submachine-guns" } }]
 size = "rifle"
 mounts = ["top", "barrel"]
@@ -3718,6 +3808,7 @@ legality = "forbidden"
 [[gear]]
 id = "weapon/hk-227"
 category = "submachine-guns"
+concealability = 2
 weapons = [{ skill = "skill/automatics", specializations = ["submachine-guns"], accuracy = 5, damage = { value = 7 }, modes = ["semi-automatic", "burst-fire", "full-auto"], recoil = [0, 1], ammo = [{ rounds = 28, feed = "clip" }], range = { to = [10, 40, 80, 150] }, fires = { class = "submachine-guns" } }]
 size = "rifle"
 mounts = ["top", "barrel"]
@@ -3734,6 +3825,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/ingram-smartgun-x"
 category = "submachine-guns"
+concealability = 2
 weapons = [{ skill = "skill/automatics", specializations = ["submachine-guns"], accuracy = 4, damage = { value = 8 }, modes = ["burst-fire", "full-auto"], recoil = [2, 3], ammo = [{ rounds = 32, feed = "clip" }], range = { to = [10, 40, 80, 150] }, fires = { class = "submachine-guns" } }]
 size = "rifle"
 mounts = ["top", "barrel"]
@@ -3750,6 +3842,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/sck-model-100"
 category = "submachine-guns"
+concealability = 2
 weapons = [{ skill = "skill/automatics", specializations = ["submachine-guns"], accuracy = 5, damage = { value = 8 }, modes = ["semi-automatic", "burst-fire"], recoil = [0, 1], ammo = [{ rounds = 30, feed = "clip" }], range = { to = [10, 40, 80, 150] }, fires = { class = "submachine-guns" } }]
 size = "rifle"
 mounts = ["top", "barrel"]
@@ -3766,6 +3859,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/uzi-iv"
 category = "submachine-guns"
+concealability = 2
 weapons = [{ skill = "skill/automatics", specializations = ["submachine-guns"], accuracy = 4, damage = { value = 7 }, modes = ["burst-fire"], recoil = [0, 1], ammo = [{ rounds = 24, feed = "clip" }], range = { to = [10, 40, 80, 150] }, fires = { class = "submachine-guns" } }]
 size = "rifle"
 mounts = ["top", "barrel"]
@@ -3781,6 +3875,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/ak-97"
 category = "assault-rifles"
+concealability = 6
 weapons = [{ skill = "skill/automatics", specializations = ["assault-rifles"], accuracy = 5, damage = { value = 10 }, ap = -2, modes = ["semi-automatic", "burst-fire", "full-auto"], ammo = [{ rounds = 38, feed = "clip" }], range = { to = [25, 150, 350, 550] }, fires = { class = "assault-rifles" } }]
 size = "rifle"
 two-handed = "usually"
@@ -3794,6 +3889,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/ares-alpha"
 category = "assault-rifles"
+concealability = 6
 weapons = [{ skill = "skill/automatics", specializations = ["assault-rifles"], accuracy = 5, damage = { value = 11 }, ap = -2, modes = ["semi-automatic", "burst-fire", "full-auto"], recoil = [2, 2], ammo = [{ rounds = 42, feed = "clip" }], range = { to = [25, 150, 350, 550] }, fires = { class = "assault-rifles" } }, { usage = "feature/grenade-launcher", skill = "skill/heavy-weapons", specializations = ["grenade-launchers"], accuracy = 4, modes = ["single-shot"], ammo = [{ rounds = 6, feed = "clip" }], range = { from = 5, to = [50, 100, 150, 500] }, fires = { items = ["explosive/flash-bang", "explosive/fragmentation-grenade", "explosive/high-explosive-grenade", "explosive/gas-grenade", "explosive/smoke-grenade", "explosive/thermal-smoke-grenade"] } }]
 size = "rifle"
 two-handed = "usually"
@@ -3810,6 +3906,7 @@ legality = "forbidden"
 [[gear]]
 id = "weapon/colt-m23"
 category = "assault-rifles"
+concealability = 6
 weapons = [{ skill = "skill/automatics", specializations = ["assault-rifles"], accuracy = 4, damage = { value = 9 }, ap = -2, modes = ["semi-automatic", "burst-fire", "full-auto"], ammo = [{ rounds = 40, feed = "clip" }], range = { to = [25, 150, 350, 550] }, fires = { class = "assault-rifles" } }]
 size = "rifle"
 two-handed = "usually"
@@ -3823,6 +3920,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/fn-har"
 category = "assault-rifles"
+concealability = 6
 weapons = [{ skill = "skill/automatics", specializations = ["assault-rifles"], accuracy = 5, damage = { value = 10 }, ap = -2, modes = ["semi-automatic", "burst-fire", "full-auto"], recoil = [2, 2], ammo = [{ rounds = 35, feed = "clip" }], range = { to = [25, 150, 350, 550] }, fires = { class = "assault-rifles" } }]
 size = "rifle"
 two-handed = "usually"
@@ -3838,6 +3936,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/yamaha-raiden"
 category = "assault-rifles"
+concealability = 6
 weapons = [{ skill = "skill/automatics", specializations = ["assault-rifles"], accuracy = 6, damage = { value = 11 }, ap = -2, modes = ["burst-fire", "full-auto"], recoil = [1, 1], ammo = [{ rounds = 60, feed = "clip" }], range = { to = [25, 150, 350, 550] }, fires = { class = "assault-rifles" } }]
 size = "rifle"
 two-handed = "usually"
@@ -3854,6 +3953,7 @@ legality = "forbidden"
 [[gear]]
 id = "weapon/ares-desert-strike"
 category = "sniper-rifles"
+concealability = 8
 weapons = [{ skill = "skill/longarms", specializations = ["sniper-rifles"], accuracy = 7, damage = { value = 13 }, ap = -4, modes = ["semi-automatic"], recoil = [0, 1], ammo = [{ rounds = 14, feed = "clip" }], range = { to = [50, 350, 800, 1500] }, fires = { class = "sniper-rifles" } }]
 size = "heavy"
 two-handed = "usually"
@@ -3871,6 +3971,7 @@ legality = "forbidden"
 [[gear]]
 id = "weapon/cavalier-arms-crockett-ebr"
 category = "sniper-rifles"
+concealability = 8
 weapons = [{ skill = "skill/longarms", specializations = ["sniper-rifles"], accuracy = 6, damage = { value = 12 }, ap = -3, modes = ["semi-automatic", "burst-fire"], recoil = [0, 1], ammo = [{ rounds = 20, feed = "clip" }], range = { to = [50, 350, 800, 1500] }, fires = { class = "sniper-rifles" } }]
 size = "heavy"
 two-handed = "usually"
@@ -3888,6 +3989,7 @@ legality = "forbidden"
 [[gear]]
 id = "weapon/ranger-arms-sm-5"
 category = "sniper-rifles"
+concealability = 8
 weapons = [{ skill = "skill/longarms", specializations = ["sniper-rifles"], accuracy = 8, damage = { value = 14 }, ap = -5, modes = ["semi-automatic"], recoil = [0, 1], ammo = [{ rounds = 15, feed = "clip" }], range = { to = [50, 350, 800, 1500] }, fires = { class = "sniper-rifles" } }]
 size = "heavy"
 two-handed = "usually"
@@ -3905,6 +4007,7 @@ legality = "forbidden"
 [[gear]]
 id = "weapon/remington-950"
 category = "sniper-rifles"
+concealability = 6
 weapons = [{ skill = "skill/longarms", specializations = ["sniper-rifles"], accuracy = 7, damage = { value = 12 }, ap = -4, modes = ["single-shot"], ammo = [{ rounds = 5, feed = "internal" }], range = { to = [50, 350, 800, 1500] }, fires = { class = "sniper-rifles" } }]
 size = "rifle"
 two-handed = "usually"
@@ -3921,6 +4024,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/ruger-101"
 category = "sniper-rifles"
+concealability = 6
 weapons = [{ skill = "skill/longarms", specializations = ["sniper-rifles"], accuracy = 6, damage = { value = 11 }, ap = -3, modes = ["semi-automatic"], recoil = [0, 1], ammo = [{ rounds = 8, feed = "internal" }], range = { to = [50, 350, 800, 1500] }, fires = { class = "sniper-rifles" } }]
 size = "rifle"
 two-handed = "usually"
@@ -3938,6 +4042,8 @@ legality = "restricted"
 [[gear]]
 id = "weapon/defiance-t-250"
 category = "shotguns"
+concealability = 6
+concealability-compact = 4
 weapons = [{ skill = "skill/longarms", specializations = ["shotguns"], accuracy = 4, damage = { value = 10 }, ap = -1, modes = ["single-shot", "semi-automatic"], ammo = [{ rounds = 5, feed = "internal" }], range = { to = [10, 40, 80, 150] }, flechette-range = { to = [15, 30, 45, 60] }, fires = { class = "shotguns" } }, { usage = "feature/short-barreled", skill = "skill/longarms", specializations = ["shotguns"], accuracy = 4, damage = { value = 9 }, ap = -1, modes = ["single-shot", "semi-automatic"], ammo = [{ rounds = 5, feed = "internal" }], range = { to = [5, 20, 40, 60] }, fires = { class = "shotguns" } }]
 size = "rifle"
 two-handed = "usually"
@@ -3951,6 +4057,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/enfield-as-7"
 category = "shotguns"
+concealability = 6
 weapons = [{ skill = "skill/longarms", specializations = ["shotguns"], accuracy = 4, damage = { value = 13 }, ap = -1, modes = ["semi-automatic", "burst-fire"], ammo = [{ rounds = 10, feed = "clip" }, { rounds = 24, feed = "drum" }], range = { to = [10, 40, 80, 150] }, flechette-range = { to = [15, 30, 45, 60] }, fires = { class = "shotguns" } }]
 size = "rifle"
 two-handed = "usually"
@@ -3966,6 +4073,7 @@ legality = "forbidden"
 [[gear]]
 id = "weapon/pjss-model-55"
 category = "shotguns"
+concealability = 6
 weapons = [{ skill = "skill/longarms", specializations = ["shotguns"], accuracy = 6, damage = { value = 11 }, ap = -1, modes = ["single-shot"], recoil = [0, 1], ammo = [{ rounds = 2, feed = "break-action" }], range = { to = [10, 40, 80, 150] }, flechette-range = { to = [15, 30, 45, 60] }, fires = { class = "shotguns" } }]
 size = "rifle"
 two-handed = "usually"
@@ -4034,6 +4142,7 @@ legality = "restricted"
 [[gear]]
 id = "weapon/ingram-valiant"
 category = "machine-guns"
+concealability = 10
 weapons = [{ skill = "skill/heavy-weapons", specializations = ["machine-guns"], accuracy = 5, damage = { value = 9 }, ap = -2, modes = ["burst-fire", "full-auto"], recoil = [2, 3], ammo = [{ rounds = 50, feed = "clip" }, { rounds = 100, feed = "belt" }], range = { to = [25, 200, 400, 800] }, fires = { class = "machine-guns" } }]
 size = "heavy"
 two-handed = "usually"
@@ -4050,6 +4159,7 @@ legality = "forbidden"
 [[gear]]
 id = "weapon/stoner-ares-m202"
 category = "machine-guns"
+concealability = 10
 weapons = [{ skill = "skill/heavy-weapons", specializations = ["machine-guns"], accuracy = 5, damage = { value = 10 }, ap = -3, modes = ["full-auto"], ammo = [{ rounds = 50, feed = "clip" }, { rounds = 100, feed = "belt" }], range = { to = [40, 250, 750, 1200] }, fires = { class = "machine-guns" } }]
 size = "heavy"
 two-handed = "usually"
@@ -4064,6 +4174,7 @@ legality = "forbidden"
 [[gear]]
 id = "weapon/rpk-hmg"
 category = "machine-guns"
+concealability = 10
 weapons = [{ skill = "skill/heavy-weapons", specializations = ["machine-guns"], accuracy = 5, damage = { value = 12 }, ap = -4, modes = ["full-auto"], recoil = [0, 6], ammo = [{ rounds = 50, feed = "clip" }, { rounds = 100, feed = "belt" }], range = { to = [40, 250, 750, 1200] }, fires = { class = "machine-guns" } }]
 size = "heavy"
 two-handed = "usually"
@@ -4079,6 +4190,7 @@ legality = "forbidden"
 [[gear]]
 id = "weapon/ares-antioch-2"
 category = "cannons-and-launchers"
+concealability = 8
 weapons = [{ skill = "skill/heavy-weapons", specializations = ["grenade-launchers"], accuracy = 4, modes = ["single-shot"], ammo = [{ rounds = 8, feed = "internal" }], range = { from = 5, to = [50, 100, 150, 500] }, fires = { items = ["explosive/flash-bang", "explosive/fragmentation-grenade", "explosive/high-explosive-grenade", "explosive/gas-grenade", "explosive/smoke-grenade", "explosive/thermal-smoke-grenade"] } }]
 size = "heavy"
 two-handed = "usually"
@@ -4096,6 +4208,7 @@ legality = "forbidden"
 [[gear]]
 id = "weapon/armtech-mgl-12"
 category = "cannons-and-launchers"
+concealability = 8
 weapons = [{ skill = "skill/heavy-weapons", specializations = ["grenade-launchers"], accuracy = 4, modes = ["semi-automatic"], ammo = [{ rounds = 12, feed = "clip" }], range = { from = 5, to = [50, 100, 150, 500] }, fires = { items = ["explosive/flash-bang", "explosive/fragmentation-grenade", "explosive/high-explosive-grenade", "explosive/gas-grenade", "explosive/smoke-grenade", "explosive/thermal-smoke-grenade"] } }]
 size = "heavy"
 two-handed = "usually"
@@ -4110,6 +4223,7 @@ legality = "forbidden"
 [[gear]]
 id = "weapon/aztechnology-striker"
 category = "cannons-and-launchers"
+concealability = 10
 weapons = [{ skill = "skill/heavy-weapons", specializations = ["rocket-launchers"], accuracy = 5, modes = ["single-shot"], ammo = [{ rounds = 1, feed = "muzzle-loader" }], range = { from = 20, to = [70, 150, 450, 1500] }, fires = { items = ["explosive/anti-vehicle-rocket", "explosive/anti-vehicle-missile", "explosive/fragmentation-rocket", "explosive/fragmentation-missile", "explosive/high-explosive-rocket", "explosive/high-explosive-missile"] } }]
 size = "heavy"
 two-handed = "usually"
@@ -4138,6 +4252,7 @@ legality = "forbidden"
 [[gear]]
 id = "weapon/onotari-interceptor"
 category = "cannons-and-launchers"
+concealability = 10
 weapons = [{ skill = "skill/heavy-weapons", specializations = ["guided-missiles"], accuracy = 4, modes = ["single-shot"], ammo = [{ rounds = 2, feed = "muzzle-loader" }], range = { from = 20, to = [70, 150, 450, 1500] }, fires = { items = ["explosive/anti-vehicle-rocket", "explosive/anti-vehicle-missile", "explosive/fragmentation-rocket", "explosive/fragmentation-missile", "explosive/high-explosive-rocket", "explosive/high-explosive-missile"] } }]
 size = "heavy"
 two-handed = "usually"
@@ -4318,6 +4433,7 @@ legality = "restricted"
 [[gear]]
 id = "accessory/spare-clip"
 category = "weapon-accessories"
+concealability = -4
 fits = { kind = "clip" }
 cost = 5
 avail = 4
@@ -4469,6 +4585,7 @@ avail = 3
 [[gear]]
 id = "explosive/flash-bang"
 category = "grenades"
+concealability = 0
 weapons = [{ skill = "skill/throwing-weapons", specializations = ["non-aerodynamic"], accuracy = "physical", damage = { value = 10, stun = true }, ap = -4, range = { to = [2, 4, 6, 10], times-strength = true }, blast = { radius = 10 } }]
 wifi-features = ["wifi/detonation"]
 cost = 100
@@ -4478,6 +4595,7 @@ legality = "restricted"
 [[gear]]
 id = "explosive/fragmentation-grenade"
 category = "grenades"
+concealability = 0
 weapons = [{ skill = "skill/throwing-weapons", specializations = ["non-aerodynamic"], accuracy = "physical", damage = { value = 18, special = "flechette" }, ap = 5, range = { to = [2, 4, 6, 10], times-strength = true }, blast = { per-meter = 1 } }]
 wifi-features = ["wifi/detonation"]
 cost = 100
@@ -4487,6 +4605,7 @@ legality = "forbidden"
 [[gear]]
 id = "explosive/high-explosive-grenade"
 category = "grenades"
+concealability = 0
 weapons = [{ skill = "skill/throwing-weapons", specializations = ["non-aerodynamic"], accuracy = "physical", damage = { value = 16 }, ap = -2, range = { to = [2, 4, 6, 10], times-strength = true }, blast = { per-meter = 2 } }]
 wifi-features = ["wifi/detonation"]
 cost = 100
@@ -4496,6 +4615,7 @@ legality = "forbidden"
 [[gear]]
 id = "explosive/gas-grenade"
 category = "grenades"
+concealability = 0
 weapons = [{ skill = "skill/throwing-weapons", specializations = ["non-aerodynamic"], accuracy = "physical", range = { to = [2, 4, 6, 10], times-strength = true }, blast = { radius = 10 } }]
 features = ["feature/gas-cloud"]
 wifi-features = ["wifi/detonation"]
@@ -4505,6 +4625,7 @@ avail = 2
 [[gear]]
 id = "explosive/smoke-grenade"
 category = "grenades"
+concealability = 0
 weapons = [{ skill = "skill/throwing-weapons", specializations = ["non-aerodynamic"], accuracy = "physical", range = { to = [2, 4, 6, 10], times-strength = true }, blast = { radius = 10 } }]
 features = ["feature/smoke-screen"]
 wifi-features = ["wifi/detonation"]
@@ -4515,6 +4636,7 @@ legality = "restricted"
 [[gear]]
 id = "explosive/thermal-smoke-grenade"
 category = "grenades"
+concealability = 0
 weapons = [{ skill = "skill/throwing-weapons", specializations = ["non-aerodynamic"], accuracy = "physical", range = { to = [2, 4, 6, 10], times-strength = true }, blast = { radius = 10 } }]
 features = ["feature/thermal-smoke-screen"]
 wifi-features = ["wifi/detonation"]
@@ -4525,6 +4647,7 @@ legality = "restricted"
 [[gear]]
 id = "explosive/flash-pak"
 category = "grenades"
+concealability = -2
 features = ["feature/ten-charges", "feature/strobe"]
 wifi-features = ["wifi/recharging", "wifi/spares-friends"]
 cost = 125
@@ -5072,6 +5195,7 @@ legality = "forbidden"
 [[gear]]
 id = "drone/shiawase-kanmushi"
 category = "microdrones"
+concealability = -6
 vehicle = { skill = "skill/pilot-walker", specializations = ["quadruped"], handling = [4, 4], speed = [2, 2], acceleration = 1, body = 0, armor = 0, pilot = 3, sensor = 3 }
 takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft"]
 sensor-max = 3
@@ -5083,6 +5207,7 @@ avail = 8
 [[gear]]
 id = "drone/sikorsky-bell-microskimmer"
 category = "microdrones"
+concealability = -6
 vehicle = { skill = "skill/pilot-ground-craft", specializations = ["hovercraft"], handling = [3, 3], speed = [3, 3], acceleration = 1, body = 0, armor = 0, pilot = 3, sensor = 3 }
 takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft"]
 sensor-max = 3
@@ -5094,6 +5219,7 @@ avail = 6
 [[gear]]
 id = "drone/horizon-flying-eye"
 category = "minidrones"
+concealability = -2
 vehicle = { skill = "skill/pilot-aircraft", handling = [4, 4], speed = [3, 3], acceleration = 2, body = 1, armor = 0, pilot = 3, sensor = 3 }
 takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft"]
 sensor-max = 3
@@ -5104,6 +5230,7 @@ avail = 8
 [[gear]]
 id = "drone/horizon-flying-eye-armed"
 category = "minidrones"
+concealability = -2
 vehicle = { skill = "skill/pilot-aircraft", handling = [4, 4], speed = [3, 3], acceleration = 2, body = 1, armor = 0, pilot = 3, sensor = 3 }
 takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft"]
 sensor-max = 3
@@ -5115,6 +5242,7 @@ avail = 8
 [[gear]]
 id = "drone/mct-fly-spy"
 category = "minidrones"
+concealability = -2
 vehicle = { skill = "skill/pilot-aircraft", handling = [4, 4], speed = [3, 3], acceleration = 2, body = 1, armor = 0, pilot = 3, sensor = 3 }
 takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft"]
 sensor-max = 3
@@ -5125,6 +5253,7 @@ avail = 8
 [[gear]]
 id = "drone/aztechnology-crawler"
 category = "small-drones"
+concealability = 2
 vehicle = { skill = "skill/pilot-walker", handling = [4, 4], speed = [3, 3], acceleration = 1, body = 3, armor = 3, pilot = 4, sensor = 3, mount-size = "pistol" }
 takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft"]
 sensor-max = 3
@@ -5136,6 +5265,7 @@ avail = 4
 [[gear]]
 id = "drone/lockheed-optic-x2"
 category = "small-drones"
+concealability = 2
 vehicle = { skill = "skill/pilot-aircraft", handling = [4, 4], speed = [4, 4], acceleration = 3, body = 2, armor = 2, pilot = 3, sensor = 3 }
 takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft"]
 sensor-max = 3
@@ -5147,6 +5277,7 @@ avail = 10
 [[gear]]
 id = "drone/ares-duelist"
 category = "medium-drones"
+concealability = 8
 vehicle = { skill = "skill/pilot-walker", specializations = ["biped"], handling = [3, 3], speed = [3, 3], acceleration = 1, body = 4, armor = 4, pilot = 3, sensor = 3 }
 takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft"]
 sensor-max = 4
@@ -5161,6 +5292,7 @@ legality = "restricted"
 [[gear]]
 id = "drone/gm-nissan-doberman"
 category = "medium-drones"
+concealability = 8
 vehicle = { skill = "skill/pilot-ground-craft", specializations = ["tracked"], handling = [5, 5], speed = [3, 3], acceleration = 1, body = 4, armor = 4, pilot = 3, sensor = 3, mounts = ["standard"] }
 takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft"]
 sensor-max = 4
@@ -5172,6 +5304,7 @@ legality = "restricted"
 [[gear]]
 id = "drone/mct-nissan-roto-drone"
 category = "medium-drones"
+concealability = 8
 vehicle = { skill = "skill/pilot-aircraft", specializations = ["rotary-wing"], handling = [4, 4], speed = [4, 4], acceleration = 2, body = 4, armor = 4, pilot = 3, sensor = 3, mount-body = 3 }
 takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft"]
 sensor-max = 4

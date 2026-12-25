@@ -502,7 +502,7 @@ mastery("healer", 10, ("Healer", 37), ("Meisterheiler", 38), rated("spellcasting
 mastery("illusionist", 10, ("Illusionist", 37), ("Illusionist", 37), rated("spellcasting", 4, specs=["illusion-spells"]),
         levels=3, note="Sustains one Illusion spell per level (Physical or Mana) without penalty.")
 mastery("items-of-power", 25, ("Items of Power", 38), ("Mächtige Gegenstände", 38), rated("artificing", 6),
-        note="Magic +3 for focus addiction (stage 9).")
+        extra='effects = [{ modify = { stat = "focus-addiction", by = 3 } }]')
 mastery("mage-hunter", 15, ("Mage Hunter", 38), ("Magierjäger", 38), rated("spellcasting", 4, 7, 9, specs=COMBAT), levels=3,
         note="Combat spells: spell defense -2 per level for +1 Drain.")
 mastery("missile-deflector", 10, ("Missile Deflector", 38), ("Geschossumlenkung", 37), power("missile-parry"), power("counterstrike"),
@@ -568,12 +568,12 @@ def ht(id, kind, karma, en, de, **more):
     q(id, kind, f"karma = {karma}", (en, 191, "ht"), (de, 184, "hz"), **more)
 
 ht("barrens-rat", P, 5, "Barrens Rat", "Slumratte",
-   note="Concealability -1 for Agility / 2 (rounded up) hidden items (stage 9).")
+   extra='effects = [{ modify = { stat = "hidden-items", by = -1 } }]')
 ht("elemental-focus", P, 10, "Elemental Focus", "Konzentriertes Element", requires=MAGIC,
    extra="repeatable = true\n"
    'effects = [{ dice = { when = "condition/casting-the-focused-element", by = 2 } }]',
    note="Drain from these spells is elemental damage with its secondary effects.")
-ht("poisoner", P, 5, "Poisoner", "Giftmischer", note="Toxins used get Power +1 (stage 9).")
+ht("poisoner", P, 5, "Poisoner", "Giftmischer", note="Toxins used get Power +1 (stage 9-8).")
 ht("practice-practice-practice", P, 2, "Practice, Practice, Practice", "Übung, Übung, Übung",
    extra="repeatable = true", note="Limit +1 with the one non-combat skill `detail` names.")
 ht("code-of-honor-avenging-angel", N, 8, "Code of Honor: Avenging Angel", "Ehrenkodex: Racheengel",
@@ -590,6 +590,7 @@ def btb(id, kind, cost, en, de, **more):
 TECHNOMANCER = '{ magic-type = "magic-type/technomancer" }'
 # Neither Awakened, technomancer nor drake (rulings, user 2026-12-22).
 MUNDANE = f'{{ not = {{ any = ["magic", {TECHNOMANCER}, {DRAKE}] }} }}'
+FOUR_LICENSES = '    { id = "identity/fake-license", rating = 3, factory = true },\n' * 4
 btb("social-chameleon", P, "karma = 7", ("Social Chameleon", 139), ("Gern gesehen", 144),
     extra='effects = [{ dice = { pool = { skill = "skill/etiquette" }, by = 2 } }]')
 btb("hair-trigger", P, "karma = 2", ("Hair Trigger", 160), ("Virtuellkinetischer Blitz", 167), requires=TECHNOMANCER,
@@ -608,7 +609,9 @@ btb("shoot-first", P, "karma = 2", ("Shoot First, Don't Ask Questions", 161), ("
     note="Hits (DE: net hits) on a won Surprise test raise the Initiative Score for a turn.")
 btb("special-modifications", P, "ratings = [5, 10, 15]", ("Special Modifications", 161), ("Spezialmodifikationen", 167),
     requires=every(MUNDANE, '{ any = [{ rating-max = 2 }, { quality = "quality/prototype-materials" }] }'),
-    note="Improves one weapon per level (stage 9).")
+    extra="# EN: with Strength-based damage may also subtract 1 per rank, without a damage value takes something\n"
+          "# else, or +1 if the gamemaster allows it. DE has none of that; DE wins.\n"
+          'effects = [{ modify = { stat = "weapon-modifications", by = [2, 4, 6] } }]')
 btb("elemental-attunement", P, "karma = 5", ("Elemental Attunement", 161), ("Elementare Einstimmung", 167),
     requires=every(*map(power, ["killing-hands", "elemental-strike", "elemental-body"])), extra="mastery = {}",
     note="Elemental Body costs 1 unresisted box of Drain, Stun or Physical, instead of its usual Drain.")
@@ -620,7 +623,7 @@ btb("quadriplegic", N, "karma = 25", ("Quadriplegic", 139), ("Schwere Querschnit
     extra='effects = [{ modify = { stat = "lifestyle-cost", by = 30 } }]',
     note="Physical attributes but Body are 0 and can't be enhanced, no movement.")
 btb("dead-sin", N, "karma = 20", ("Dead SIN", 162), ("Tote SIN", 168),
-    note="Grants a rating 3 fake SIN with four licenses (stage 9); bought off once it is found out.")
+    extra=f"gear = [{{ id = \"identity/fake-sin\", rating = 3, factory = true, with = [\n{FOUR_LICENSES}] }}]")
 btb("hard-luck", N, "karma = 5", ("Hard Luck", 162), ("Pech im Leben", 168),
     extra='effects = [{ modify = { stat = "lifestyle-level", by = 1 } }]')
 
@@ -730,12 +733,16 @@ TAKES_DETAIL = {id for id, names in CHOICES.items() if any(name[0] == "detail" f
 
 # What no value shows, in our own words; line by line the same in German.
 NOTES = {
+    "dead-sin": ["Counts as dead; a scanner exposes this SIN on a tie too", "Once it is exposed, the quality has to be bought off at once, with Karma debt if need be"],
+    "special-modifications": ["They work only for the owner; another weapon of the same model can replace a lost one after a month of work and its lifestyle costs"],
     "sensitive-system": ["Magic users and technomancers: if a Body + Willpower (4) test before Drain or Fading fails, its value rises by 2"],
     "sinner-layered": ["Has a real SIN and has to broadcast it by law", "Taxes on the gross income: National and Criminal 15%, Corporate limited 20%, Corporate 10%"],
     "weak-immune-system": ["Diseases have +2 Power on every Resistance test"],
     "volks-sin": ["A real national SIN, valid only in Berlin and recognized by the ADL", "Taxes: 10% of the gross income", "Comes with a free VolksKOMM"],
 }
 NOTES_DE = {
+    "dead-sin": ["Gilt als tot; ein Scanner entlarvt diese SIN auch bei Gleichstand", "Sobald sie auffliegt, muss der Nachteil sofort abgekauft werden, notfalls mit Karmaschulden"],
+    "special-modifications": ["Wirken nur beim Besitzer; eine verlorene Waffe ersetzt eine baugleiche nach einem Monat Arbeit und den Lebensstilkosten"],
     "sensitive-system": ["Magieanwender und Technomancer: misslingt vor Entzug oder Schwund eine Probe auf Konstitution + Willenskraft (4), steigt dessen Wert um 2"],
     "sinner-layered": ["Hat eine echte SIN und muss sie von Gesetzes wegen senden", "Steuern auf das Bruttoeinkommen: Staatlich und Kriminell 15 %, Eingeschränkte Konzern-SIN 20 %, Konzernbürger 10 %"],
     "weak-immune-system": ["Krankheiten haben bei jeder Widerstandsprobe Kraft +2"],

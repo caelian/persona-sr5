@@ -1098,8 +1098,7 @@ requires = { all = [
     { skill-rating = { id = "skill/artificing", min = [6] } },
 ] }
 mastery = {}
-# Magic +3 for focus addiction (stage 9).
-unmodelled = true
+effects = [{ modify = { stat = "focus-addiction", by = 3 } }]
 
 [[quality]]
 id = "quality/mage-hunter"
@@ -1406,8 +1405,7 @@ unmodelled = true
 id = "quality/barrens-rat"
 kind = "positive"
 karma = 5
-# Concealability -1 for Agility / 2 (rounded up) hidden items (stage 9).
-unmodelled = true
+effects = [{ modify = { stat = "hidden-items", by = -1 } }]
 
 [[quality]]
 id = "quality/elemental-focus"
@@ -1424,7 +1422,7 @@ unmodelled = true
 id = "quality/poisoner"
 kind = "positive"
 karma = 5
-# Toxins used get Power +1 (stage 9).
+# Toxins used get Power +1 (stage 9-8).
 unmodelled = true
 
 [[quality]]
@@ -1511,8 +1509,9 @@ id = "quality/special-modifications"
 kind = "positive"
 ratings = [5, 10, 15]
 requires = { all = [{ not = { any = ["magic", { magic-type = "magic-type/technomancer" }, { quality = "quality/drake" }] } }, { any = [{ rating-max = 2 }, { quality = "quality/prototype-materials" }] }] }
-# Improves one weapon per level (stage 9).
-unmodelled = true
+# EN: with Strength-based damage may also subtract 1 per rank, without a damage value takes something
+# else, or +1 if the gamemaster allows it. DE has none of that; DE wins.
+effects = [{ modify = { stat = "weapon-modifications", by = [2, 4, 6] } }]
 
 [[quality]]
 id = "quality/elemental-attunement"
@@ -1544,8 +1543,12 @@ unmodelled = true
 id = "quality/dead-sin"
 kind = "negative"
 karma = 20
-# Grants a rating 3 fake SIN with four licenses (stage 9); bought off once it is found out.
-unmodelled = true
+gear = [{ id = "identity/fake-sin", rating = 3, factory = true, with = [
+    { id = "identity/fake-license", rating = 3, factory = true },
+    { id = "identity/fake-license", rating = 3, factory = true },
+    { id = "identity/fake-license", rating = 3, factory = true },
+    { id = "identity/fake-license", rating = 3, factory = true },
+] }]
 
 [[quality]]
 id = "quality/hard-luck"

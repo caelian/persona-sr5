@@ -34,14 +34,26 @@ pub fn remove(rules: &Rules, c: &mut Character, i: usize) {
     } else if is_dracomorphosis(rules, &pick.id) {
         set_dracomorphosis(rules, c, None);
     } else {
+        for given in gear_with(rules, pick) {
+            if let Some(i) = c.gear.iter().position(|p| p.is_given(given)) {
+                c.gear.remove(i);
+            }
+        }
         c.qualities.remove(i);
     }
 }
 
-pub fn add(c: &mut Character, pick: QualityPick, repeatable: bool) {
+/// Adds the pick, with the gear that comes with it.
+pub fn add(rules: &Rules, c: &mut Character, pick: QualityPick, repeatable: bool) {
     if !clashes(c, None, &pick, repeatable) {
+        c.gear.extend(gear_with(rules, &pick).iter().cloned());
         c.qualities.push(pick);
     }
+}
+
+fn gear_with<'a>(rules: &'a Rules, pick: &QualityPick) -> &'a [GearPick] {
+    let quality = rules.qualities.iter().find(|q| q.id == pick.id);
+    quality.map_or(&[], |q| &q.gear)
 }
 
 #[cfg(test)]

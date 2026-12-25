@@ -370,15 +370,15 @@ impl GearPick {
         if gear.weapon_mount.is_some() && self.armed_with(rules) > 1 {
             problems.push("holds more than one weapon".to_owned());
         }
-        if !self.has_factory_parts(gear) {
+        // What comes with a quality is compared with that.
+        let granted = self.factory && host.is_none();
+        if !granted && !self.has_factory_parts(gear) {
             problems.push("has other built-in parts than it is sold with".to_owned());
         }
         if self.slaved && gear.vehicle.is_none() {
             problems.push("is no vehicle to slave to a console".to_owned());
         }
-        if self.factory && host.is_none() {
-            problems.push("is not built into anything".to_owned());
-        }
+        problems.extend(self.modification_problems(gear));
         // What a part needs beside it is a problem of the item both are in.
         for part in &self.with {
             let part_gear = part.gear(rules);
@@ -542,6 +542,7 @@ impl Character {
                 report.errors.push(format!("gear `{}`: {excess}", pick.id));
             }
         }
+        self.modifications_report(rules, report);
         self.foci_report(rules, report);
         self.implant_report(rules, report);
         self.limb_report(rules, report);

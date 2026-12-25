@@ -3,8 +3,8 @@ use std::collections::BTreeMap;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use super::{Effect, Limit, Requirement, SkillSet};
-use crate::character::KnowledgeKind;
+use super::{Effect, Limit, Requirement, SkillSet, Weapon};
+use crate::character::{GearPick, KnowledgeKind};
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -473,6 +473,9 @@ pub struct Quality {
     pub way: Option<Way>,
     pub mastery: Option<Mastery>,
     pub drake: Option<Drake>,
+    /// What comes with it for free and goes with it again, each item and part marked `factory`.
+    #[serde(default)]
+    pub gear: Vec<GearPick>,
     /// Has rules effects that `effects` does not (fully) express yet.
     #[serde(default)]
     pub unmodelled: bool,
@@ -827,6 +830,8 @@ pub struct AdeptPower {
     /// `chosen` refers to the pick's `skill` or `limit`.
     #[serde(default)]
     pub effects: Vec<Effect>,
+    /// An attack the adept can make with whatever is at hand.
+    pub weapon: Option<Weapon>,
     /// Has rules effects the data does not express yet.
     #[serde(default)]
     pub unmodelled: bool,

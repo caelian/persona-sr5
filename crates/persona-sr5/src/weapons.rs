@@ -1,7 +1,7 @@
 //! What weapons, their accessories and ammunition do, in the words of the book tables.
 
 use super::*;
-use persona_sr5_core::character::{Control, Unarmed, UnarmedKind};
+use persona_sr5_core::character::{Control, Unarmed, UnarmedKind, WeaponModification};
 use persona_sr5_core::rules::{
     Accuracy, Autosoft, Blast, FiringRange, Load, SpecialDamage, Weapon,
 };
@@ -27,12 +27,7 @@ pub(super) fn weapon_texts<'a>(
         return Vec::new();
     };
     let ways = weapon_ways(rules, character, pick, gear, host);
-    let ways = ways.map(|mut way| AttackText {
-        lines: weapon_lines(&way),
-        title: way.skill,
-        pool: way.pool.take(),
-    });
-    let mut texts: Vec<_> = ways.collect();
+    let mut texts: Vec<_> = ways.map(way_text).collect();
     let mut helps = Vec::new();
     // Built-in ones are in the weapon's own lines.
     if let Some(aim) = gear.aim.filter(|_| gear.weapons.is_empty()) {
@@ -60,6 +55,14 @@ pub(super) fn weapon_texts<'a>(
     texts
 }
 
+pub(super) fn way_text(mut way: WeaponWay) -> AttackText {
+    AttackText {
+        lines: weapon_lines(&way),
+        title: way.skill,
+        pool: way.pool.take(),
+    }
+}
+
 /// A way to attack with a weapon, its values as the book tables write them.
 pub(super) struct WeaponWay<'a> {
     /// The skill's name.
@@ -68,6 +71,8 @@ pub(super) struct WeaponWay<'a> {
     pub(super) usage: Option<String>,
     /// Another way to fire what a vehicle or a platform carries; the values left out are the same.
     pub(super) control: Option<&'static str>,
+    /// With values of its own nonetheless.
+    pub(super) differs: bool,
     pub(super) accuracy: Option<String>,
     /// What else changes the limit.
     pub(super) limits: Vec<String>,
@@ -96,11 +101,29 @@ pub(super) fn weapon_ways<'a>(
         let by_itself = character.attack_by_itself(rules, pick, host, w);
         let attacks = std::iter::once(character.attack(rules, pick, host, w));
         let attacks = attacks.chain(by_hand).chain(by_itself);
-        attacks.map(|attack| weapon_way(rules, w, attack))
+        attacks.map(|attack| weapon_way(rules, Some(pick), w, attack))
     })
 }
 
-fn weapon_way<'a>(rules: &Rules, weapon: &Weapon, attack: AttackValues<'a>) -> WeaponWay<'a> {
+/// The attacks powers allow with whatever is at hand, each with the power's name.
+pub(super) fn power_ways<'a>(
+    rules: &'a Rules,
+    character: &'a Character,
+) -> impl Iterator<Item = (String, WeaponWay<'a>)> {
+    let attacks = character.power_attacks(rules);
+    attacks.map(|(power, weapon, attack)| {
+        let way = weapon_way(rules, None, weapon, attack);
+        (power_label(rules, power), way)
+    })
+}
+
+/// Without a `pick` for what is no item.
+fn weapon_way<'a>(
+    rules: &Rules,
+    pick: Option<&GearPick>,
+    weapon: &Weapon,
+    attack: AttackValues<'a>,
+) -> WeaponWay<'a> {
     let control = attack.mounted.map(|m| m.control);
     let skill = match control {
         None => display_name(rules, "skills", &weapon.skill),
@@ -120,7 +143,10 @@ fn weapon_way<'a>(rules: &Rules, weapon: &Weapon, attack: AttackValues<'a>) -> W
     }
     let modes: Vec<_> = weapon.modes.iter().map(|m| m.name()).collect();
     let ammo = weapon.ammo.iter();
-    let ammo = ammo.map(|m| format!("{} {}", m.rounds, m.feed.name()));
+    let ammo = ammo.map(|m| {
+        let rounds = pick.map_or(m.rounds.into(), |p| p.capacity_of(m.rounds));
+        format!("{rounds} {}", m.feed.name())
+    });
     let usage = weapon.usage.as_ref();
     WeaponWay {
         skill,
@@ -130,6 +156,9 @@ fn weapon_way<'a>(rules: &Rules, weapon: &Weapon, attack: AttackValues<'a>) -> W
             Some(Control::ByHand) => Some("By hand"),
             Some(Control::Itself) => Some("By itself"),
         },
+        // Modifications work in the owner's hands only.
+        differs: control == Some(Control::Itself)
+            && pick.is_some_and(|p| !p.modifications.is_empty()),
         accuracy: weapon.accuracy.map(|accuracy| match accuracy {
             Accuracy::Limit(_) => match attack.accuracy {
                 0 => "Physical limit".into(),
@@ -144,7 +173,7 @@ fn weapon_way<'a>(rules: &Rules, weapon: &Weapon, attack: AttackValues<'a>) -> W
             None => None,
         },
         ap: attack.ap,
-        reach: weapon.reach,
+        reach: attack.reach,
         blast: attack.blast.map(|blast| match blast {
             Blast::PerMeter(less) => format!("-{less}/m"),
             Blast::Radius(meters) => format!("{meters} m radius"),
@@ -168,7 +197,7 @@ fn weapon_lines(way: &WeaponWay) -> Vec<String> {
     parts.extend(way.control.map(str::to_owned));
     parts.extend(way.accuracy.iter().map(|a| format!("Accuracy {a}")));
     parts.extend(way.limits.iter().cloned());
-    if way.control.is_some() {
+    if way.control.is_some() && !way.differs {
         // The rest is above, as it is the same.
         parts.extend(way.recoil.iter().map(|r| format!("RC {r}")));
         return vec![parts.join(" · ")];
@@ -208,6 +237,40 @@ fn accuracy_text(own: u8, attack: &AttackValues) -> String {
 
 fn plus(value: u8, bonus: i32) -> u8 {
     (i32::from(value) + bonus).clamp(0, 255) as u8
+}
+
+/// "AP -2": what `times` the modification does.
+pub(super) fn modification_text(what: WeaponModification, times: usize) -> String {
+    match what {
+        WeaponModification::Damage => format!("DV +{times}"),
+        WeaponModification::ArmorPenetration => format!("AP -{times}"),
+        WeaponModification::Accuracy => format!("Accuracy +{times}"),
+        WeaponModification::RecoilCompensation => format!("RC +{times}"),
+        WeaponModification::Ammunition => format!("Ammunition +{}%", 50 * times),
+        WeaponModification::Concealability => format!("Concealability -{times}"),
+        WeaponModification::Reach => format!("Reach +{times}"),
+    }
+}
+
+/// "Modified: AP -2, RC +1"
+pub(super) fn modifications_text(pick: &GearPick) -> Option<String> {
+    let texts = WeaponModification::ALL.map(|what| {
+        let times = pick.modifications.iter().filter(|m| **m == what).count();
+        (times > 0).then(|| modification_text(what, times))
+    });
+    let texts: Vec<_> = texts.into_iter().flatten().collect();
+    (!texts.is_empty()).then(|| format!("Modified: {}", texts.join(", ")))
+}
+
+/// "Concealability +4", "Concealability +2 (compact +0)"
+pub(super) fn concealability_text(rules: &Rules, pick: &GearPick) -> Option<String> {
+    let usual = pick.concealability(rules)?;
+    let compact = pick.concealability_compact(rules);
+    let compact = compact.map(|n| format!(" (compact {n:+})"));
+    Some(format!(
+        "Concealability {usual:+}{}",
+        compact.unwrap_or_default()
+    ))
 }
 
 /// "Accuracy Physical limit · DV 5P or S · AP -2", "Left arm · DV 9P": the attacks without a

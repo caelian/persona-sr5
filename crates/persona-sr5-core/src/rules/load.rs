@@ -5,7 +5,7 @@ use std::{fmt, fs, io};
 use serde::de::DeserializeOwned;
 
 use super::*;
-use crate::character::{Level, Priority};
+use crate::character::{GearPick, Level, Priority};
 
 /// A defect in the data; `file` is relative to the data directory.
 #[derive(Debug)]
@@ -550,6 +550,9 @@ impl Rules {
             if power.effects.iter().any(gives) {
                 problems.push("a power cannot `grant` or `choose`".to_owned());
             }
+            if let Some(weapon) = &power.weapon {
+                weapon_problems(weapon, &index, &mut problems);
+            }
             let choice = power.choice;
             if chooses_skill(&power.effects) && choice != Some(PowerChoice::Skill) {
                 problems.push("the `chosen` skill needs a `skill` choice".to_owned());
@@ -603,18 +606,7 @@ impl Rules {
                 effect_problems(effects, false, ratings, None, true, &index, &mut problems);
             }
             for weapon in &item.weapons {
-                require(&index, "skills", &weapon.skill, &mut problems);
-                if let Some(Fires::Items(ids)) = &weapon.fires {
-                    for id in ids {
-                        require(&index, "gear", id, &mut problems);
-                    }
-                }
-                specializations_exist(
-                    &index,
-                    &weapon.skill,
-                    &weapon.specializations,
-                    &mut problems,
-                );
+                weapon_problems(weapon, &index, &mut problems);
             }
             if let Some(vehicle) = &item.vehicle {
                 let (skill, special) = (&vehicle.skill, &vehicle.specializations);
@@ -775,6 +767,12 @@ impl Rules {
         }
         for q in &self.qualities {
             let mut problems = Vec::new();
+            for given in q.gear.iter().flat_map(GearPick::all) {
+                require(&index, "gear", &given.id, &mut problems);
+                if !given.factory {
+                    problems.push(format!("`{}` has to be marked `factory`", given.id));
+                }
+            }
             let costs = [
                 q.karma.is_some(),
                 !q.ratings.is_empty(),
@@ -1056,6 +1054,17 @@ fn require(index: &Index, category: &str, id: &str, problems: &mut Vec<String>) 
     if !index.contains_key(&(category, id)) {
         problems.push(format!("`{id}` not found in {category}"));
     }
+}
+
+/// Unknown ids in a way to attack.
+fn weapon_problems(weapon: &Weapon, index: &Index, problems: &mut Vec<String>) {
+    require(index, "skills", &weapon.skill, problems);
+    if let Some(Fires::Items(ids)) = &weapon.fires {
+        for id in ids {
+            require(index, "gear", id, problems);
+        }
+    }
+    specializations_exist(index, &weapon.skill, &weapon.specializations, problems);
 }
 
 /// Nothing for an unknown skill, which is a problem of its own.

@@ -295,7 +295,7 @@ impl Character {
     /// (Hard Targets p.139-140). Everyone has the assets, services and outings are the
     /// character's own.
     pub fn lifestyle_costs<'a>(&'a self, rules: &'a Rules) -> Vec<LifestyleCost<'a>> {
-        let higher = self.modifier(rules, |stat, _| i32::from(*stat == Stat::LifestyleLevel));
+        let higher = self.stat_bonus(rules, Stat::LifestyleLevel);
         let surcharges = self.lifestyle_effects(rules, &Stat::LifestyleCost);
         let cost = |pick: &'a LifestylePick| {
             let Some(chosen) = pick.lifestyle(rules) else {

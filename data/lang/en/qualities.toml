@@ -666,6 +666,9 @@ source = { book = "book/btb", page = 161 }
 ["quality/special-modifications"]
 name = "Special Modifications"
 source = { book = "book/btb", page = 161 }
+notes = [
+    "They work only for the owner; another weapon of the same model can replace a lost one after a month of work and its lifestyle costs",
+]
 
 ["quality/elemental-attunement"]
 name = "Elemental Attunement"
@@ -682,6 +685,10 @@ source = { book = "book/btb", page = 139 }
 ["quality/dead-sin"]
 name = "Dead SIN"
 source = { book = "book/btb", page = 162 }
+notes = [
+    "Counts as dead; a scanner exposes this SIN on a tie too",
+    "Once it is exposed, the quality has to be bought off at once, with Karma debt if need be",
+]
 
 ["quality/hard-luck"]
 name = "Hard Luck"

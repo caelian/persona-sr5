@@ -313,7 +313,7 @@ notes = [
 name = "Missile Mastery"
 source = { book = "book/sg", page = 172 }
 notes = [
-    "Throws everyday items as weapons: Accuracy 3, Damage Value (STR), Physical or Stun",
+    "Everyday items like bottles, tools and credsticks are throwing weapons",
 ]
 
 ["adept-power/motion-sense"]

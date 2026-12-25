@@ -65,7 +65,7 @@ p("linguistics", ("Linguistics", 172, "sg"), ("Sprachtalent", 205, "sg-de"), ("c
 p("magic-sense", ("Magic Sense", 172, "sg"), ("Magiegespür", 203, "sg-de"), ("cost", 0.5), None, True, None, "Detect Magic within Magic x 10 m; Perception + Magic [Mental], Assensing instead while astrally perceiving (SG-DE errata)")
 p("melanin-control", ("Melanin Control", 172, "sg"), ("Melaninkontrolle", 203, "sg-de"), ("cost", 0.5), None, False, "complex", "narrative: skin and hair colour for Magic hours")
 p("metabolic-control", ("Metabolic Control", 172, "sg"), ("Stoffwechselkontrolle", 205, "sg-de"), ("cost", 0.5), None, True, None, "trance: sleep deprivation interval +3 h per hour; overflow damage every Body hours")
-p("missile-mastery", ("Missile Mastery", 172, "sg"), ("Geschossmeisterschaft", 200, "sg-de"), ("cost", 1), None, True, None, "thrown everyday items (STR)P or S, Accuracy 3; non-explosive throwing weapons +1 die, +1 DV")
+p("missile-mastery", ("Missile Mastery", 172, "sg"), ("Geschossmeisterschaft", 200, "sg-de"), ("cost", 1), None, False, None, "thrown everyday items (STR)P or S, Accuracy 3; non-explosive throwing weapons +1 die, +1 DV")
 p("motion-sense", ("Motion Sense", 172, "sg"), ("Bewegungsgespür", 196, "sg-de"), ("cost", 0.5), None, True, None, "Perception + Magic [Mental] (1-3 by size) senses movement within Magic meters")
 p("nerve-strike", ("Nerve Strike", 173, "sg"), ("Nervenschlag", 203, "sg-de"), ("cost", 1), None, True, None, "unarmed attack lowers Agility or Reaction by 1 per net hit (critters: per 2) instead of damage")
 p("nimble-fingers", ("Nimble Fingers", 173, "sg"), ("Geschickte Finger", 200, "sg-de"), ("cost", 0.25), None, False, None, "+1 die on Palming, finger-played instruments and small tools; Change Gun Mode, Insert / Remove Clip, Use Simple Device are Free Actions")
@@ -167,6 +167,11 @@ def modify(stat, by=1):
     return f"{{ modify = {{ stat = {stat}, by = {per_level(by)} }} }}"
 
 # Core p.309-311 / GRW p.308-311; each is +1 (die) per level unless noted.
+# Attacks without an item. The books print no range for everyday items.
+WEAPONS = {
+    "missile-mastery": '{ skill = "skill/throwing-weapons", accuracy = 3, damage = { value = 0, plus = "strength", either = true } }',
+}
+
 EFFECTS = {
     "combat-sense": [dice(pool='{ test = "defense" }')],
     "critical-strike": [damage('{ skill = "chosen" }')],
@@ -265,7 +270,6 @@ COMMENTS = {
     "elemental-strike": "# One element per purchase (SG p.170, SG-DE p.198).",
     "elemental-weapon": "# One element per purchase (SG p.170, SG-DE p.197).",
     "inertia-strike": "# EN adds to the Damage Value, DE to Strength (SG-DE p.206); DE wins.",
-    "missile-mastery": "# Missing: improvised thrown weapons (stage 9 weapons).",
     "nerve-strike": "# EN any melee attack, DE unarmed only (SG-DE p.203); DE wins.",
     "plague-cloud": "# Toxic adepts only (SG-DE p.205, EN silent; DE wins): not checked, no toxic adepts yet.",
     "toxic-strike": "# One element per purchase. Toxic adepts only (SG p.176, SG-DE p.206): not checked, no\n"
@@ -310,7 +314,7 @@ NOTES = {
     "magic-sense": ["Senses magic within Magic x 10 meters, like the spell Detect Magic", "Perception + Magic [Mental] test, on the astral plane with Assensing"],
     "melanin-control": ["Complex Action: changes the color of skin and hair for Magic hours"],
     "metabolic-control": ["In a trance each hour puts off the effects of missing sleep by 3 hours", "Starts by itself in Damage Overflow, which then takes only one more box every Body hours"],
-    "missile-mastery": ["Throws everyday items as weapons: Accuracy 3, Damage Value (STR), Physical or Stun"],
+    "missile-mastery": ["Everyday items like bottles, tools and credsticks are throwing weapons"],
     "motion-sense": ["Perception + Magic [Mental] (1-3 by size) test to sense what moves within Magic meters"],
     "mystic-armor": ["Also protects on the astral plane, and never encumbers"],
     "nerve-strike": ["An unarmed attack can lower Agility or Reaction by 1 per net hit instead of doing damage; 1 per 2 net hits on critters"],
@@ -380,7 +384,7 @@ NOTES_DE = {
     "magic-sense": ["Spürt Magie im Umkreis von Magie x 10 Metern, wie der Zauber Magie entdecken", "Probe auf Wahrnehmung + Magie [Geistig], auf der Astralebene mit Askennen"],
     "melanin-control": ["Komplexe Handlung: ändert die Farbe von Haut und Haaren für Magie Stunden"],
     "metabolic-control": ["Jede Stunde in Trance schiebt die Folgen von Schlafentzug um 3 Stunden auf", "Setzt bei überzähligem Schaden von selbst ein, dann kommt nur alle Konstitution Stunden ein weiteres Kästchen hinzu"],
-    "missile-mastery": ["Wirft Alltagsgegenstände als Waffen: Präzision 3, Schaden (STR), Körperlich oder Geistig"],
+    "missile-mastery": ["Alltagsgegenstände wie Flaschen, Werkzeuge und Credsticks sind Wurfwaffen"],
     "motion-sense": ["Probe auf Wahrnehmung + Magie [Geistig] (1-3 nach Größe), um Bewegungen im Umkreis von Magie Metern zu spüren"],
     "mystic-armor": ["Schützt auch auf der Astralebene und behindert nie"],
     "nerve-strike": ["Ein waffenloser Angriff kann statt Schaden Geschicklichkeit oder Reaktion um 1 pro Nettoerfolg senken; bei Crittern um 1 pro 2 Nettoerfolge"],
@@ -454,6 +458,8 @@ for x in P:
         lines.append(f"effects = [{effects[0]}]")
     elif effects:
         lines.append("effects = [\n" + "".join(f"    {e},\n" for e in effects) + "]")
+    if x[0] in WEAPONS:
+        lines.append(f"weapon = {WEAPONS[x[0]]}")
     if x[5]:
         lines.append("unmodelled = true")
     powers.append("\n".join(lines))

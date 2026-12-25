@@ -14,7 +14,7 @@ test = { skill = "skill/electronic-warfare", attribute = "logic", limit = "sleaz
 
 # Ruling (user): the test is the device action's own skill + attribute, or this one when
 # that action has no test (Core p.238 / GRW p.237); Codeslinger and Codeblock apply to
-# both. The device action's pool needs the device (stage 9).
+# both. The device action's own dice are with the device, e.g. a mounted weapon.
 [[matrix-action]]
 id = "matrix-action/control-device"
 test = { skill = "skill/electronic-warfare", attribute = "intuition", limit = "sleaze" }

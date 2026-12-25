@@ -446,6 +446,7 @@ impl Character {
             }
         }
         errors.extend(self.gear.iter().flat_map(|p| p.problems(rules, None)));
+        errors.extend(self.granted_gear_problems(rules));
         errors.extend(
             self.lifestyles
                 .iter()

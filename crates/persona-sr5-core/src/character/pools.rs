@@ -6,8 +6,7 @@ use crate::rules::{Autosoft, Fires, GearChoice, Weapon};
 impl Character {
     /// `base` plus the `modify` effects on `wanted`.
     pub(super) fn stat(&self, rules: &Rules, base: u8, wanted: Stat) -> u8 {
-        let bonus = self.modifier(rules, |stat, _| i32::from(*stat == wanted));
-        clamped(i32::from(base) + bonus)
+        clamped(i32::from(base) + self.stat_bonus(rules, wanted))
     }
 
     /// Sum of the `modify` effects, each times how often its stat `applies` for the pick.
@@ -19,6 +18,11 @@ impl Character {
             }
         });
         bonus
+    }
+
+    /// Sum of the `modify` effects on `wanted`.
+    pub(super) fn stat_bonus(&self, rules: &Rules, wanted: Stat) -> i32 {
+        self.modifier(rules, |stat, _| i32::from(*stat == wanted))
     }
 
     /// The qualities the character has without picking them, each once.
