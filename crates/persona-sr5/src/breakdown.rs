@@ -49,6 +49,8 @@ impl Breakdown {
         let line = |(part, by): &(CostPart, i64)| {
             let label = match part {
                 CostPart::Lifestyle(id) => display_name(rules, "lifestyles", id),
+                CostPart::Level(category) => format!("{} raised", category.name()),
+                CostPart::Entertainment(pick) => entertainment_label(rules, pick),
                 CostPart::Option(id) => display_name(rules, "lifestyle-options", id),
                 CostPart::People => "More people".into(),
                 CostPart::Others => "Paid by the others".into(),

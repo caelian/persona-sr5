@@ -331,7 +331,7 @@ fn threshold_and_glitch_effects() {
     ));
     assert!(matches!(
         &find(&rules.qualities, "social-stress").effects[0],
-        Effect::Glitch { pool: PoolTarget::Skill(SkillRef::Id(s)), by: Amount::Flat(-1), when: None }
+        Effect::Glitch { pool: Some(PoolTarget::Skill(SkillRef::Id(s))), by: Amount::Flat(-1), when: None }
             if s == "leadership"
     ));
 

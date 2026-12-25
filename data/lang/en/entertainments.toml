@@ -1,0 +1,260 @@
+[armory]
+name = "Armory"
+source = { book = "rf", page = 220 }
+notes = [
+    "Ammo and a duplicate of one firearm bought at creation",
+    "With the right tool kit, repairs 1 point of Accuracy or AP a week for free, 1 of Reach in two weeks",
+]
+
+[cleaning]
+name = "Cleaning Service"
+source = { book = "rf", page = 220 }
+notes = [
+    "Home and clothes; again for garden, barber or car",
+]
+
+[cleaning-mage]
+name = "Cleaning Service, Mage Sensitive"
+source = { book = "rf", page = 221 }
+notes = [
+    "Leaves no material link to you for ritual magic",
+]
+
+[cleaning-pollution]
+name = "Cleaning Service, Pollution Sensitive"
+source = { book = "rf", page = 221 }
+notes = [
+    "Fatigue damage -1 for environmental allergies",
+]
+
+[discreet-cleaning]
+name = "Discreet Cleaning Service"
+source = { book = "rf", page = 221 }
+notes = [
+    "Bullet holes, blood and the astral, gone within 24 hours; one body a month",
+]
+
+[discreet-deliveryman]
+name = "Discreet Deliveryman"
+source = { book = "rf", page = 221 }
+notes = [
+    "Brings food and legal items up to Availability 8 unnoticed (Sneaking 14 dice, Edge 4)",
+]
+
+[candyman]
+name = "Candyman"
+source = { book = "rf", page = 221 }
+notes = [
+    "Brings items up to Availability 16 unnoticed, restricted and forbidden ones too (Sneaking 14 dice, Edge 4)",
+]
+
+[garage-car]
+name = "Garage: Car, Body 14 or Less"
+source = { book = "rf", page = 221 }
+notes = [
+    "Repairs 1 box of vehicle damage a week for free with the right Shop, 2 with the right Facility",
+]
+
+[garage-large-car]
+name = "Garage: Car, Body 15 or More"
+source = { book = "rf", page = 221 }
+notes = [
+    "Repairs 1 box of vehicle damage a week for free with the right Shop, 2 with the right Facility",
+]
+
+[garage-boat]
+name = "Garage: Boat"
+source = { book = "rf", page = 221 }
+notes = [
+    "With space on a dock",
+    "Repairs 1 box of vehicle damage a week for free with the right Shop, 2 with the right Facility",
+]
+
+[garage-helicopter]
+name = "Garage: Helicopter"
+source = { book = "rf", page = 221 }
+notes = [
+    "With access to a helicopter pad",
+    "Repairs 1 box of vehicle damage a week for free with the right Shop, 2 with the right Facility",
+]
+
+[garage-airplane]
+name = "Garage: Airplane"
+source = { book = "rf", page = 221 }
+notes = [
+    "Repairs 1 box of vehicle damage a week for free with the right Shop, 2 with the right Facility",
+]
+
+[greenhouse]
+name = "Greenhouse"
+source = { book = "rf", page = 221 }
+notes = [
+    "Fatigue damage -1 for food allergies",
+]
+
+[grid-subscription]
+name = "Grid Subscription"
+source = { book = "rf", page = 222 }
+notes = [
+    "Current music, trideo and your own files from anywhere",
+]
+
+[gym]
+name = "Gym"
+source = { book = "rf", page = 222 }
+notes = [
+    "Physical attributes take 20% less training time",
+]
+
+[indoor-arboretum]
+name = "Indoor Arboretum"
+source = { book = "rf", page = 222 }
+notes = [
+    "Fatigue damage -1 for pollution allergies",
+    "A bright spot in the astral",
+]
+
+[local-bar-patron]
+name = "Local Bar Patron"
+source = { book = "rf", page = 222 }
+notes = [
+    "Food and drinks there are paid for",
+]
+
+[merchandise-goods]
+name = "Merchandise: Goods (Specific Item)"
+source = { book = "rf", page = 222 }
+notes = [
+    "Sells legal goods up to Availability 3 and low quality, +2 and better quality for each further point",
+    "10% off for you, and finding them takes hours instead of days",
+]
+
+[merchandise-pawn-shop]
+name = "Merchandise: Pawn Shop/Thrift Store"
+source = { book = "rf", page = 222 }
+notes = [
+    "Fences any used legal goods within a week at 15% of the price",
+]
+
+[merchandise-used-goods]
+name = "Merchandise: Used Goods (Specific Item)"
+source = { book = "rf", page = 222 }
+notes = [
+    "Half the threshold to find a buyer for them, or sells them at once at 25% of the price",
+]
+
+[panic-room]
+name = "Panic Room"
+source = { book = "rf", page = 222 }
+notes = [
+    "Three by three meters of structural material with a Rating 5 lock",
+]
+
+[patron-concerts]
+name = "Patron of the Arts: Concerts or Sport Events"
+source = { book = "rf", page = 223 }
+notes = [
+    "Front row, food and drinks included",
+]
+
+[patron-private-club]
+name = "Patron of the Arts: Private Club"
+source = { book = "rf", page = 223 }
+notes = [
+    "No waiting in line, food and drinks included",
+]
+
+[patron-public]
+name = "Patron of the Arts: Public Entertainment"
+source = { book = "rf", page = 223 }
+notes = [
+    "A zoo or a museum, food and drinks included",
+]
+
+[patron-theme-park]
+name = "Patron of the Arts: Theme Park"
+source = { book = "rf", page = 223 }
+notes = [
+    "Food and drinks included",
+]
+
+[private-room]
+name = "Private Room"
+source = { book = "rf", page = 223 }
+notes = [
+    "Full cover, and -4 dice on Perception tests to notice someone inside",
+]
+
+[public-transportation]
+name = "Public Transportation"
+source = { book = "rf", page = 223 }
+notes = [
+    "A monthly pass for one city",
+]
+
+[railway-pass]
+name = "Railway Pass"
+source = { book = "rf", page = 223 }
+notes = [
+    "Trains between two cities, border fees included",
+]
+
+[shooting-range]
+name = "Shooting Range"
+source = { book = "rf", page = 223 }
+notes = [
+    "Firearms skills take 10% less training time",
+]
+
+[soy-processing-unit]
+name = "Soy Processing Unit"
+source = { book = "rf", page = 223 }
+notes = [
+    "Fatigue damage -1 for food allergies",
+]
+
+[sports-court]
+name = "Sports Court, Small (Sport)"
+source = { book = "rf", page = 224 }
+notes = [
+    "Athletics skills take 10% less training time",
+]
+
+[swimming-pool]
+name = "Swimming Pool"
+source = { book = "rf", page = 224 }
+notes = [
+    "Clean and deep enough for exercise",
+]
+
+[walk-in-freezer]
+name = "Walk-in Freezer"
+source = { book = "rf", page = 224 }
+notes = [
+    "Stores whatever needs to stay cold",
+]
+
+[workshop]
+name = "Workshop/Facility"
+source = { book = "rf", page = 224 }
+notes = [
+    "Repairs 1 box of gear damage a week for free with the right Shop, 2 with the right Facility",
+]
+
+[yard]
+name = "Yard"
+source = { book = "rf", page = 224 }
+notes = [
+    "50 to 200 square meters outdoors, enough for a car or a ritual circle; again for more",
+]
+
+[zen-den]
+name = "Zen Den"
+source = { book = "rf", page = 224 }
+
+[bat-cave]
+name = "Bat Cave"
+source = { book = "rf", page = 224 }
+notes = [
+    "Holds up to three kits",
+]

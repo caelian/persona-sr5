@@ -446,7 +446,11 @@ impl Character {
             }
         }
         errors.extend(self.gear.iter().flat_map(|p| p.problems(rules, None)));
-        errors.extend(self.lifestyles.iter().flat_map(|p| p.problems(rules)));
+        errors.extend(
+            self.lifestyles
+                .iter()
+                .flat_map(|p| self.home_problems(rules, p)),
+        );
         errors.extend(self.implant_problems(rules));
         errors.extend(self.book_problems(rules));
         errors
@@ -503,7 +507,7 @@ impl Character {
             let items = self.gear.iter().flat_map(GearPick::all);
             own.chain(items.filter_map(|p| p.power.as_ref()))
         };
-        let picks: [(&str, &str, Vec<&String>); 19] = [
+        let picks: [(&str, &str, Vec<&String>); 20] = [
             ("metatypes", "metatype", vec![&self.metatype]),
             (
                 "magic-types",
@@ -627,7 +631,19 @@ impl Character {
             (
                 "lifestyle-options",
                 "lifestyle option",
-                self.lifestyles.iter().flat_map(|p| &p.options).collect(),
+                self.lifestyles
+                    .iter()
+                    .flat_map(LifestylePick::all_options)
+                    .collect(),
+            ),
+            (
+                "entertainments",
+                "entertainment",
+                self.lifestyles
+                    .iter()
+                    .flat_map(|p| &p.entertainments)
+                    .map(|e| &e.id)
+                    .collect(),
             ),
         ];
         for (category, name, ids) in picks {

@@ -46,7 +46,7 @@ pub(super) fn problems(rules: &Rules, character: &Character, shown: &[Tab]) -> V
 
 /// What core messages start with, and the tab they are about; the rest is on the Creation tab.
 // shortcut: reads the English message text, give core problems a typed area once messages are translated.
-const SUBJECTS: [(&str, Tab); 42] = [
+const SUBJECTS: [(&str, Tab); 43] = [
     ("attribute", Tab::Attributes),
     ("special attribute", Tab::Attributes),
     ("only one physical or mental attribute", Tab::Attributes),
@@ -76,6 +76,7 @@ const SUBJECTS: [(&str, Tab); 42] = [
     ("gear", Tab::Gear),
     ("nuyen", Tab::Gear),
     ("lifestyle", Tab::Lifestyle),
+    ("entertainment", Tab::Lifestyle),
     ("Essence", Tab::Gear),
     ("foci:", Tab::Gear),
     ("complex form", Tab::Resonance),
@@ -381,7 +382,7 @@ fn to_fix(rules: &Rules, problems: Vec<Problem>, cx: &mut Context<Persona>) -> D
 
 /// What stands before a quoted id in core messages, and the category of its name; the
 /// longer of two endings comes first.
-const NAMED: [(&str, &str); 28] = [
+const NAMED: [(&str, &str); 29] = [
     ("metatype", "metatypes"),
     ("magic type", "magic-types"),
     ("tradition", "traditions"),
@@ -403,6 +404,7 @@ const NAMED: [(&str, &str); 28] = [
     ("atrix action", "matrix-actions"),
     ("spirit type", "spirits"),
     ("lifestyle option", "lifestyle-options"),
+    ("entertainment", "entertainments"),
     ("lifestyle", "lifestyles"),
     ("option", "options"),
     ("gear", "gear"),
@@ -413,7 +415,7 @@ const NAMED: [(&str, &str); 28] = [
 ];
 
 /// A core message with the names of the ids it quotes; what has none stays quoted.
-fn with_names(rules: &Rules, message: &str) -> String {
+pub(super) fn with_names(rules: &Rules, message: &str) -> String {
     let mut shown = String::new();
     let mut rest = message;
     while let Some((before, quoted)) = rest.split_once('`')
@@ -445,6 +447,7 @@ pub(super) fn capitalized(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use persona_sr5_core::character::{EntertainmentPick, LifestylePick};
 
     const ALL: [Tab; 12] = [
         Tab::Overview,
@@ -562,6 +565,17 @@ mod tests {
         };
         assert_tab(gear, "nuyen unspent", Tab::Gear);
         assert_tab(natural, "lifestyle: none chosen", Tab::Lifestyle);
+        let gym = |c: &mut Character| {
+            natural(c);
+            let mut home = LifestylePick::new("street".into());
+            home.entertainments = vec![EntertainmentPick::new("gym".into())];
+            c.lifestyles = vec![home];
+        };
+        assert_tab(
+            gym,
+            "entertainment `gym`: not in the allowed",
+            Tab::Lifestyle,
+        );
         let converted = |c: &mut Character| {
             natural(c);
             c.gear_karma = u8::MAX;

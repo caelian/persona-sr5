@@ -8,6 +8,20 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))  # -I leaves tools/ off s
 from gen_common import root, q, write, texts
 
 C = [
+    ("in-the-special-work-area", ("Skill tests that fit the special work area at home", 370),
+     ("Fertigkeitsproben, die zum speziellen Arbeitsbereich der Wohnung passen", 374)),
+    ("in-the-cramped-home", ("Skill tests with Logic in the cramped home (limit at least 1)", 370),
+     ("Fertigkeitsproben mit Logik in der beengten Wohnung (Limit mindestens 1)", 374)),
+    ("in-the-equipped-workplace", ("Skill tests that fit the special work area in the garage or workshop", 226, "rf"),
+     ("Fertigkeitsproben, die zum speziellen Arbeitsbereich in Garage oder Werkstatt passen", 231, "sl-de")),
+    ("in-the-cramped-workplace", ("Tests in the cramped garage or workshop", 225, "rf"),
+     ("Proben in der beengten Garage oder Werkstatt", 229, "sl-de")),
+    ("in-the-hazardous-workplace", ("Tests in the hazardous garage or workshop", 226, "rf"),
+     ("Proben in der gefährlichen Garage oder Werkstatt", 230, "sl-de")),
+    ("in-the-zen-den", ("Interest knowledge skills that fit the hobby, in the zen den", 224, "rf"),
+     ("Hobbywissensfertigkeiten, die zum Hobby passen, im Hobbyraum", 227, "sl-de")),
+    ("in-the-bat-cave", ("Academic knowledge skills with a kit in the bat cave", 224, "rf"),
+     ("Akademische Wissensfertigkeiten mit Werkzeugkiste in der Bat-Höhle", 227, "sl-de")),
     ("handling-animals-not-prey", ("Animal Handling, except with animals a predatory mentor treats as prey", 177, "sg"),
      ("Tierführung, außer mit Beutetieren, wenn der Schutzgeist ein Raubtier ist", 209, "sg-de")),
     ("handling-mentors-animal", ("Animal Handling with animals of the mentor's own kind", 177, "sg"),

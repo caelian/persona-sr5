@@ -39,7 +39,10 @@ pub use foci::Foci;
 pub use foci::focus_force;
 pub use gear::{Availability, WornArmor};
 pub use karma::*;
-pub use lifestyles::{CostPart, LifestyleCost, PERMANENT_MONTHS};
+pub use lifestyles::{
+    CategoryLevel, CostPart, Fatigue, LifestyleCost, LifestylePoints, PERMANENT_MONTHS,
+    ResponseTime, lifestyle_option,
+};
 pub use limbs::LIMB_ATTRIBUTE;
 pub use model::*;
 pub use pools::*;
@@ -210,6 +213,10 @@ impl Character {
             Requirement::Any(any) => any.iter().any(|r| self.meets(rules, r, terms)),
             Requirement::Not(r) => !self.meets(rules, r, terms),
             Requirement::Quality(id) => self.qualities.iter().any(|q| q.id == *id),
+            Requirement::QualityOption { id, options } => {
+                let mut picks = self.qualities.iter().filter(|q| q.id == *id);
+                picks.any(|q| q.parts.values().any(|o| options.contains(o)))
+            }
             Requirement::Metatype(id) => self.metatype == *id,
             Requirement::Magic => self.magic_attribute(rules) == Some(Attribute::Magic),
             Requirement::MagicType(id) => {

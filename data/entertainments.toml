@@ -1,0 +1,294 @@
+# Run Faster p.219-224 / Schattenläufer p.224-229. `cost` in nuyen a month, nothing from the
+# lifestyle `free-from` upwards; without one it always costs.
+
+[[entertainment]]
+id = "armory"
+kind = "asset"
+points = 2
+cost = 1000
+free-from = "high"
+
+[[entertainment]]
+id = "cleaning"
+kind = "service"
+points = 1
+cost = 100
+free-from = "high"
+repeatable = true
+
+[[entertainment]]
+id = "cleaning-mage"
+kind = "service"
+points = 1
+cost = 200
+free-from = "high"
+repeatable = true
+
+[[entertainment]]
+id = "cleaning-pollution"
+kind = "service"
+points = 1
+cost = 400
+free-from = "high"
+repeatable = true
+
+[[entertainment]]
+id = "discreet-cleaning"
+kind = "service"
+points = 4
+cost = 10000
+
+[[entertainment]]
+id = "discreet-deliveryman"
+kind = "service"
+points = 3
+cost = 100
+
+[[entertainment]]
+id = "candyman"
+kind = "service"
+points = 3
+cost = 1000
+
+[[entertainment]]
+id = "garage-car"
+kind = "asset"
+points = 1
+cost = 50
+free-from = "middle"
+repeatable = true
+workplace = true
+
+[[entertainment]]
+id = "garage-large-car"
+kind = "asset"
+points = 2
+cost = 100
+free-from = "middle"
+repeatable = true
+workplace = true
+
+[[entertainment]]
+id = "garage-boat"
+kind = "asset"
+points = 3
+cost = 5000
+free-from = "high"
+repeatable = true
+workplace = true
+
+[[entertainment]]
+id = "garage-helicopter"
+kind = "asset"
+points = 4
+cost = 10000
+free-from = "luxury"
+repeatable = true
+workplace = true
+
+[[entertainment]]
+id = "garage-airplane"
+kind = "asset"
+points = 4
+cost = 20000
+free-from = "luxury"
+repeatable = true
+workplace = true
+
+[[entertainment]]
+id = "greenhouse"
+kind = "asset"
+points = 2
+cost = 500
+free-from = "high"
+
+[[entertainment]]
+id = "grid-subscription"
+kind = "asset"
+points = 1
+cost = 50
+free-from = "middle"
+
+[[entertainment]]
+id = "gym"
+kind = "asset"
+points = 2
+cost = 300
+free-from = "middle"
+
+[[entertainment]]
+id = "indoor-arboretum"
+kind = "asset"
+points = 2
+cost = 500
+free-from = "high"
+
+[[entertainment]]
+id = "local-bar-patron"
+kind = "outing"
+points = 1
+cost = 25
+free-from = "low"
+repeatable = true
+named = true
+
+[[entertainment]]
+id = "merchandise-goods"
+kind = "service"
+points = 1
+cost = 10000
+free-from = "commercial"
+max-points = 4
+named = true
+
+[[entertainment]]
+id = "merchandise-pawn-shop"
+kind = "service"
+points = 2
+cost = 10000
+free-from = "commercial"
+
+[[entertainment]]
+id = "merchandise-used-goods"
+kind = "service"
+points = 2
+cost = 10000
+free-from = "commercial"
+named = true
+
+[[entertainment]]
+id = "panic-room"
+kind = "asset"
+points = 2
+cost = 1000
+free-from = "high"
+
+[[entertainment]]
+id = "patron-concerts"
+kind = "outing"
+points = 1
+cost = 100
+free-from = "middle"
+repeatable = true
+named = true
+
+[[entertainment]]
+id = "patron-private-club"
+kind = "outing"
+points = 1
+cost = 200
+free-from = "high"
+repeatable = true
+named = true
+
+[[entertainment]]
+id = "patron-public"
+kind = "outing"
+points = 1
+cost = 75
+free-from = "low"
+repeatable = true
+named = true
+
+[[entertainment]]
+id = "patron-theme-park"
+kind = "outing"
+points = 1
+cost = 100
+free-from = "middle"
+repeatable = true
+named = true
+
+[[entertainment]]
+id = "private-room"
+kind = "asset"
+points = 1
+cost = 20
+free-from = "squatter"
+
+[[entertainment]]
+id = "public-transportation"
+kind = "service"
+points = 1
+cost = 50
+free-from = "low"
+repeatable = true
+named = true
+
+[[entertainment]]
+id = "railway-pass"
+kind = "service"
+points = 1
+cost = 75
+free-from = "middle"
+repeatable = true
+named = true
+
+[[entertainment]]
+id = "shooting-range"
+kind = "asset"
+points = 2
+cost = 500
+free-from = "high"
+
+[[entertainment]]
+id = "soy-processing-unit"
+kind = "asset"
+points = 1
+cost = 20
+free-from = "middle"
+
+[[entertainment]]
+id = "sports-court"
+kind = "asset"
+points = 2
+cost = 300
+free-from = "high"
+named = true
+
+[[entertainment]]
+id = "swimming-pool"
+kind = "asset"
+points = 1
+cost = 100
+free-from = "middle"
+
+[[entertainment]]
+id = "walk-in-freezer"
+kind = "asset"
+points = 1
+cost = 1000
+free-from = "commercial"
+
+[[entertainment]]
+id = "workshop"
+kind = "asset"
+points = 2
+cost = 2500
+free-from = "middle"
+workplace = true
+needs-lifestyle = "commercial"
+
+[[entertainment]]
+id = "yard"
+kind = "asset"
+points = 2
+cost = 50
+free-from = "low"
+repeatable = true
+
+[[entertainment]]
+id = "zen-den"
+kind = "asset"
+points = 2
+cost = 100
+free-from = "middle"
+effects = [{ dice = { by = 1, when = "in-the-zen-den" } }]
+
+[[entertainment]]
+id = "bat-cave"
+kind = "asset"
+points = 2
+cost = 100
+free-from = "middle"
+effects = [{ dice = { by = 1, when = "in-the-bat-cave" } }]

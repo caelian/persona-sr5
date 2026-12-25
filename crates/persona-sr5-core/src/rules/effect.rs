@@ -37,15 +37,16 @@ pub enum Effect {
         by: Amount,
         when: Option<String>,
     },
-    /// Added to the number of 1s that glitch the test; negative glitches sooner.
+    /// Added to the number of 1s that glitch the test; negative glitches sooner. Without
+    /// `pool` like `Dice`.
     Glitch {
-        pool: PoolTarget,
+        pool: Option<PoolTarget>,
         by: Amount,
         when: Option<String>,
     },
-    /// Added to the limit of the pool's tests alone.
+    /// Added to the limit of the pool's tests alone. Without `pool` like `Dice`.
     Limit {
-        pool: PoolTarget,
+        pool: Option<PoolTarget>,
         by: Amount,
         when: Option<String>,
     },
@@ -92,10 +93,10 @@ impl Effect {
     /// The tests it changes, where it names them.
     pub fn pool(&self) -> Option<&PoolTarget> {
         match self {
-            Effect::Dice { pool, .. } => pool.as_ref(),
-            Effect::Threshold { pool, .. }
+            Effect::Dice { pool, .. }
             | Effect::Glitch { pool, .. }
-            | Effect::Limit { pool, .. }
+            | Effect::Limit { pool, .. } => pool.as_ref(),
+            Effect::Threshold { pool, .. }
             | Effect::Damage { pool, .. }
             | Effect::Opposed { pool, .. } => Some(pool),
             _ => None,
@@ -367,21 +368,13 @@ pub fn chooses_spirit(effects: &[Effect]) -> bool {
             stat: Stat::SpiritServices(SkillRef::Chosen),
             ..
         } => true,
-        Effect::Dice {
-            pool: Some(pool), ..
-        }
-        | Effect::Threshold { pool, .. }
-        | Effect::Glitch { pool, .. }
-        | Effect::Limit { pool, .. }
-        | Effect::Damage { pool, .. }
-        | Effect::Opposed { pool, .. } => matches!(
-            pool,
-            PoolTarget::Spirit {
+        _ => matches!(
+            e.pool(),
+            Some(PoolTarget::Spirit {
                 spirit: Some(SkillRef::Chosen),
                 ..
-            }
+            })
         ),
-        _ => false,
     })
 }
 
@@ -391,19 +384,9 @@ pub fn chooses_skill(effects: &[Effect]) -> bool {
         Effect::Modify {
             stat: Stat::SkillMax(SkillRef::Chosen),
             ..
-        }
-        | Effect::Dice {
-            pool: Some(PoolTarget::Skill(SkillRef::Chosen)),
-            ..
         } => true,
-        Effect::Threshold { pool, .. }
-        | Effect::Glitch { pool, .. }
-        | Effect::Limit { pool, .. }
-        | Effect::Damage { pool, .. } => {
-            matches!(pool, PoolTarget::Skill(SkillRef::Chosen))
-        }
         Effect::Choose { then, .. } => chooses_skill(then),
-        _ => false,
+        _ => matches!(e.pool(), Some(PoolTarget::Skill(SkillRef::Chosen))),
     })
 }
 
@@ -467,6 +450,11 @@ pub enum Requirement {
     Any(Vec<Requirement>),
     Not(Box<Requirement>),
     Quality(String),
+    /// The quality with one of these karma part options.
+    QualityOption {
+        id: String,
+        options: Vec<String>,
+    },
     Metatype(String),
     /// A magic user, written `"magic"`: a magic type with the Magic attribute,
     /// whatever the current rating. Technomancers have a magic type but only

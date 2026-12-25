@@ -48,8 +48,28 @@ pub fn losses(rules: &Rules, before: &Character, after: &Character) -> Vec<Strin
     // What was removed is what the user asked for.
     if before.lifestyles.len() == after.lifestyles.len() {
         for (old, new) in before.lifestyles.iter().zip(&after.lifestyles) {
-            let options = gone(&old.options, &new.options).filter(|_| old.id != new.id);
+            if old.id == new.id {
+                continue;
+            }
+            let options = gone(&old.options, &new.options);
             lost.extend(options.map(|id| name("lifestyle-options", id)));
+            for pick in &old.entertainments {
+                let mut kept = new.entertainments.iter();
+                let same = kept.find(|e| e.id == pick.id && e.detail == pick.detail);
+                if same.is_none() {
+                    lost.push(entertainment_label(rules, pick));
+                }
+                let left = same.map_or(&[][..], |e| &e.options);
+                let options = gone(&pick.options, left);
+                lost.extend(options.map(|id| name("lifestyle-options", id)));
+            }
+            for (category, levels) in &old.raised {
+                let left = new.raised.get(category).copied().unwrap_or(0);
+                if let Some(fewer) = levels.checked_sub(left).filter(|n| *n > 0) {
+                    let s = if fewer == 1 { "" } else { "s" };
+                    lost.push(format!("{fewer} level{s} of {}", category.name()));
+                }
+            }
         }
     }
 

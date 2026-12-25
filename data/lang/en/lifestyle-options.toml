@@ -1,9 +1,6 @@
 [special-work-area]
 name = "Special Work Area"
 source = { book = "sr5", page = 370 }
-notes = [
-    "Limit +2 on skill tests that fit the work area, made there",
-]
 
 [extra-secure]
 name = "Extra Secure"
@@ -22,9 +19,6 @@ notes = [
 [cramped]
 name = "Cramped"
 source = { book = "sr5", page = 370 }
-notes = [
-    "Limit -2, at least 1, on Logic skill tests made there",
-]
 
 [dangerous-area]
 name = "Dangerous Area"
@@ -32,3 +26,76 @@ source = { book = "sr5", page = 370 }
 notes = [
     "Security responds as if the area were one level worse",
 ]
+
+[angry-drunk]
+name = "Angry Drunk Reputation"
+source = { book = "rf", page = 224 }
+notes = [
+    "Many bars know your picture or ban you; the reputation stays behind when you move away",
+]
+
+[corporate-owned]
+name = "Corporate Owned"
+source = { book = "rf", page = 224 }
+
+[hotel-california]
+name = "Hotel California"
+source = { book = "rf", page = 226 }
+notes = [
+    "You can come and go in a limited window only",
+]
+
+[maid-is-out]
+name = "Maid Is Out"
+source = { book = "rf", page = 226 }
+notes = [
+    "Fatigue damage +1 for environmental allergies",
+]
+
+[not-a-home]
+name = "Not a Home"
+source = { book = "rf", page = 226 }
+notes = [
+    "No plumbing and possibly no privacy",
+]
+
+[safehouse]
+name = "Safehouse"
+source = { book = "rf", page = 226 }
+notes = [
+    "Others have -4 dice on tests to track someone who stays here",
+    "The owner decides which assets there are, and the house rules",
+]
+
+[thrifty]
+name = "Thrifty"
+source = { book = "rf", page = 226 }
+notes = [
+    "The shower is lukewarm and the walls are thin",
+]
+
+[w-zone]
+name = "W Zone"
+source = { book = "rf", page = 226 }
+notes = [
+    "In the wilderness: a spotty grid, no public power, the next public transportation is two hours away",
+]
+
+[one-good-thing]
+name = "One Good Thing About This Place"
+source = { book = "rf", page = 226 }
+notes = [
+    "Wherever you end up, the place has this asset",
+]
+
+[cramped-workplace]
+name = "Cramped"
+source = { book = "rf", page = 225 }
+
+[safety-third]
+name = "Safety Third"
+source = { book = "rf", page = 226 }
+
+[work-area-workplace]
+name = "Special Work Area"
+source = { book = "rf", page = 226 }

@@ -1,6 +1,12 @@
 use super::*;
-use persona_sr5_core::character::{LifestylePick, PERMANENT_MONTHS};
-use persona_sr5_core::rules::{Lifestyle, LifestyleOption};
+use persona_sr5_core::character::{
+    CategoryLevel, EntertainmentPick, LifestylePick, LifestylePoints, PERMANENT_MONTHS,
+    lifestyle_option,
+};
+use persona_sr5_core::rules::{
+    Entertainment, EntertainmentKind, LevelRange, Lifestyle, LifestyleCategory, LifestyleOption,
+    OptionOn, RUN_FASTER,
+};
 
 /// Where the character lives and what that costs; the first one is the primary.
 pub(super) fn lifestyles(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
@@ -97,12 +103,55 @@ fn offers(rules: &Rules, character: &Character) -> Vec<Offer> {
                 ("Starting nuyen", starting_nuyen(lifestyle)),
             ]
             .into_iter()
+            .chain(
+                advanced(character)
+                    .then(|| advanced_lines(lifestyle))
+                    .into_iter()
+                    .flatten(),
+            )
+            .chain(rule_lines(
+                notes(rules, "lifestyles", &lifestyle.id).to_vec(),
+            ))
             .chain(source)
             .collect(),
             ..Offer::new(lifestyle_name(rules, &lifestyle.id), Pick::Add(add))
         }
     });
     offers.collect()
+}
+
+/// Whether the character's books have levels, points and entertainments (Run Faster p.216).
+fn advanced(character: &Character) -> bool {
+    character.rules.allows(RUN_FASTER)
+}
+
+/// The levels and points of a lifestyle.
+fn advanced_lines(lifestyle: &Lifestyle) -> Vec<(&'static str, String)> {
+    let levels = lifestyle.levels.iter();
+    let levels = levels.map(|(category, LevelRange(level, max))| {
+        (category.name(), format!("{level}, at most {max}"))
+    });
+    let rolled = if lifestyle.rolls_points { " + 1D6" } else { "" };
+    let points = format!("{}{rolled}", lifestyle.points);
+    levels.chain([("Lifestyle points", points)]).collect()
+}
+
+/// Notes as lines of a details pane, the first one labelled.
+fn rule_lines(notes: impl IntoIterator<Item = String>) -> Vec<(&'static str, String)> {
+    let labels = std::iter::once("Rules").chain(std::iter::repeat(""));
+    labels.zip(notes).collect()
+}
+
+/// Edits the home at `i`.
+fn edit_home(
+    i: usize,
+    f: impl Fn(&mut LifestylePick) + 'static,
+) -> impl Fn(&Rules, &mut Character) + 'static {
+    move |_, c| {
+        if let Some(pick) = c.lifestyles.get_mut(i) {
+            f(pick)
+        }
+    }
 }
 
 fn lifestyle_row(
@@ -158,11 +207,14 @@ fn lifestyle_row(
             }
         }
     };
+    let least = pick
+        .lifestyle(rules)
+        .map_or(1, |l| u8::from(!l.unused_is_free));
     let months = (!pick.permanent).then(|| {
         // For as much as this many it is permanent.
         let max = (PERMANENT_MONTHS - 1).max(pick.months);
         let id = format!("lifestyle-{i}-months");
-        let months = stepper(id, pick.months, 1..=max, cx, set(|p, n| p.months = n));
+        let months = stepper(id, pick.months, least..=max, cx, set(|p, n| p.months = n));
         labelled("Months", months, cx)
     });
     let permanent = checkbox(
@@ -192,6 +244,16 @@ fn lifestyle_row(
         "Everyone who lives there, this character included. They split the cost.",
         labelled("People", people, cx),
     );
+    let rolls = advanced(character) && pick.lifestyle(rules).is_some_and(|l| l.rolls_points);
+    let rolled = rolls.then(|| {
+        let id = format!("lifestyle-{i}-rolled");
+        let rolled = stepper(id, pick.rolled, 1..=6, cx, set(|p, n| p.rolled = n));
+        with_tooltip(
+            format!("lifestyle-{i}-rolled-about"),
+            "Lifestyle points rolled for this month",
+            labelled("1D6 roll", rolled, cx),
+        )
+    });
     let terms = div()
         .h_flex()
         .flex_wrap()
@@ -199,22 +261,20 @@ fn lifestyle_row(
         .gap_y_2()
         .child(kind)
         .child(people)
+        .children(rolled)
         .children(months)
         .child(permanent);
 
-    let takes = pick.lifestyle(rules).is_some_and(|l| !l.no_options);
-    let options = rules.lifestyle_options.iter().filter(|o| {
-        // One that no longer fits can still be taken off.
-        let fits = takes && allowed(rules, character, "lifestyle-options", &o.id);
-        fits || pick.options.contains(&o.id)
-    });
-    let options: Vec<_> = options
-        .map(|o| option_box(rules, i, pick, o, cx).into_any_element())
-        .collect();
-    let options = (!options.is_empty()).then(|| {
-        let row = div().h_flex().flex_wrap().gap_x_5().gap_y_2();
-        row.children(options)
-    });
+    // Without the book, raised levels can still be lowered.
+    let shown = advanced(character) || !pick.raised.is_empty();
+    let levels = shown.then(|| levels(rules, character, i, pick, cx));
+    let extras = extra_rows(rules, character, i, pick, cx);
+    let add = extra_offers(rules, character, i, pick);
+    let label = match advanced(character) {
+        true => "Add option or entertainment",
+        false => "Add option",
+    };
+    let add = picker(format!("lifestyle-{i}-add"), label, add, cx);
     div()
         .v_flex()
         .gap_3()
@@ -223,7 +283,9 @@ fn lifestyle_row(
         .border_color(cx.theme().border)
         .child(title)
         .child(terms)
-        .children(options)
+        .children(levels)
+        .child(div().v_flex().children(extras))
+        .children(add.map(|add| div().h_flex().child(add)))
 }
 
 /// What the player calls the home, and which one is the primary.
@@ -269,34 +331,485 @@ fn labelled(label: &'static str, control: impl IntoElement, cx: &App) -> Div {
         .child(control)
 }
 
-/// A checkbox such as "Cramped -10%", with its rules in the tooltip.
-fn option_box(
+/// The categories with their levels and what those mean, and the lifestyle points.
+fn levels(
+    rules: &Rules,
+    character: &Character,
+    i: usize,
+    pick: &LifestylePick,
+    cx: &mut Context<Persona>,
+) -> Div {
+    let LifestylePoints { spent, available } = pick.points(rules);
+    let [spent, available] = [spent, available].map(i64::from);
+    let (number, about) = left_of(available - spent, available.to_string(), |n| n.to_string());
+    let points = gauge("Lifestyle points", number, about, spent, available, cx);
+    let categories = LifestyleCategory::ALL.map(|category| {
+        let (text, about) = level_text(rules, character, pick, category);
+        with_tooltip(
+            format!("lifestyle-{i}-{category:?}-about"),
+            about,
+            level(rules, i, pick, category, text, cx),
+        )
+        .into_any_element()
+    });
+    let categories = div()
+        .h_flex()
+        .flex_1()
+        .min_w_0()
+        .flex_wrap()
+        .items_start()
+        .gap_4()
+        .children(categories);
+    div()
+        .h_flex()
+        .items_start()
+        .gap_8()
+        .child(points.flex_none().w(px(170.0)))
+        .child(categories)
+}
+
+/// One category: its name, a stepper, a box for each level up to the maximum and what the
+/// level means.
+fn level(
     rules: &Rules,
     i: usize,
     pick: &LifestylePick,
-    option: &LifestyleOption,
+    category: LifestyleCategory,
+    text: String,
     cx: &mut Context<Persona>,
-) -> impl IntoElement + use<> {
-    let id = option.id.clone();
-    let adds = match option.percent {
-        0 => format!("+{}", nuyen(option.cost)),
-        n => format!("{n:+}%"),
-    };
-    let name = display_name(rules, "lifestyle-options", &id);
-    let about = notes(rules, "lifestyle-options", &id).join("\n");
-    let key = format!("lifestyle-{i}-{id}");
-    let on = pick.options.contains(&id);
-    let toggled = checkbox(key.clone(), on, cx, move |_, c, on| {
+) -> Div {
+    let CategoryLevel { level, max } = pick.level(rules, category);
+    let raised = pick.raised.get(&category).copied().unwrap_or(0);
+    let [level, max] = [level, max].map(|n| u8::try_from(n).unwrap_or(0));
+    let unraised = level.saturating_sub(raised);
+    let id = format!("lifestyle-{i}-{category:?}");
+    // One above its maximum can still be lowered.
+    let steps = stepper(id, level, unraised..=max.max(level), cx, move |_, c, to| {
         if let Some(pick) = c.lifestyles.get_mut(i) {
-            pick.options.retain(|o| *o != id);
-            if on {
-                pick.options.push(id.clone());
-            }
+            set_raised(pick, category, to.saturating_sub(unraised));
         }
     });
-    with_tooltip(
-        format!("{key}-about"),
-        about,
-        toggled.label(format!("{name} {adds}")),
-    )
+    let theme = cx.theme();
+    let boxes = (1..=max.max(level)).map(|n| {
+        let square = div().size_2p5().border_1();
+        match n {
+            n if n > level => square.border_color(theme.muted_foreground),
+            n if n > max => square.border_color(theme.danger).bg(theme.danger),
+            _ => square.border_color(theme.primary).bg(theme.primary),
+        }
+    });
+    let boxes = div().h_flex().gap_1().children(boxes);
+    // Two fit beside the points in the narrowest window.
+    cell(200.0)
+        .v_flex()
+        .gap_1()
+        .child(heading(category.name(), cx))
+        .child(div().h_flex().gap_3().child(steps).child(boxes))
+        .child(muted(text, cx).text_xs())
+}
+
+/// What the level of a category means, in short and in full.
+fn level_text(
+    rules: &Rules,
+    character: &Character,
+    pick: &LifestylePick,
+    category: LifestyleCategory,
+) -> (String, String) {
+    match category {
+        LifestyleCategory::Comforts => {
+            let fatigue = character.fatigue(rules, pick);
+            let more = match fatigue.from_allergies() {
+                0 => String::new(),
+                n => format!(", up to +{n} for allergies"),
+            };
+            let mut about = "Damage to resist at the start of a session".to_owned();
+            for (source, more) in &fatigue.allergies {
+                let source = source_label(rules, *source);
+                about +=
+                    &format!("\n+{more} for {source} if food or surroundings have the allergen");
+            }
+            (format!("Fatigue {}S{more}", fatigue.damage), about)
+        }
+        LifestyleCategory::Security => {
+            let level = pick.level(rules, category).level.max(0);
+            let about = format!(
+                "Opposes the Sneaking + Agility of burglars while you are away\n\
+                 Items above Availability {} draw thieves",
+                2 * level
+            );
+            (format!("{} dice against burglars", 2 * level), about)
+        }
+        LifestyleCategory::Neighborhood => {
+            let response = pick.response_time(rules);
+            (
+                format!("{} zone, {}", response.zone, response.in_words()),
+                "How long security, fire and medical services take to come".into(),
+            )
+        }
+    }
+}
+
+/// "+1 point", "2 points"; nothing for none.
+fn points_text(points: impl Into<i32>, sign: bool) -> String {
+    match points.into() {
+        0 => String::new(),
+        n => {
+            let s = if n.abs() == 1 { "" } else { "s" };
+            if sign {
+                format!("{n:+} point{s}")
+            } else {
+                format!("{n} point{s}")
+            }
+        }
+    }
+}
+
+fn kind_title(kind: EntertainmentKind) -> &'static str {
+    match kind {
+        EntertainmentKind::Asset => "Asset",
+        EntertainmentKind::Service => "Service",
+        EntertainmentKind::Outing => "Outing",
+    }
+}
+
+/// What an option adds to the cost: "-10%", "+1,000¥".
+fn option_cost(option: &LifestyleOption) -> String {
+    match (option.percent, option.cost) {
+        (0, 0) => String::new(),
+        (0, cost) => signed_nuyen(cost.into()),
+        (percent, _) => format!("{percent:+}%"),
+    }
+}
+
+/// What an entry does and says, for a details pane or a tooltip.
+fn rules_of(rules: &Rules, category: &'static str, id: &str, effects: &[Effect]) -> Vec<String> {
+    let source = Source::entry(category, id);
+    let effects = effect_lines(rules, effects, source, &[]).into_iter();
+    let effects = effects.map(|(label, by)| format!("{label}: {by}"));
+    effects.chain(notes(rules, category, id).to_vec()).collect()
+}
+
+/// The options and entertainments the home has, each with what it costs and Remove.
+fn extra_rows(
+    rules: &Rules,
+    character: &Character,
+    i: usize,
+    pick: &LifestylePick,
+    cx: &mut Context<Persona>,
+) -> Vec<AnyElement> {
+    let points = |text: String| {
+        if advanced(character) {
+            text
+        } else {
+            String::new()
+        }
+    };
+    let mut rows = Vec::new();
+    for (n, id) in pick.options.iter().enumerate() {
+        let remove = edit_home(i, move |pick| {
+            pick.options.remove(n);
+        });
+        let key = format!("lifestyle-{i}-option-{n}");
+        rows.push(option_row(rules, key, id, &points, false, cx, remove));
+    }
+    for (n, chosen) in pick.entertainments.iter().enumerate() {
+        let key = format!("lifestyle-{i}-entertainment-{n}");
+        rows.push(entertainment_row(
+            rules,
+            character,
+            [i, n],
+            pick,
+            chosen,
+            cx,
+        ));
+        for (k, id) in chosen.options.iter().enumerate() {
+            let remove = edit_home(i, move |pick| {
+                if let Some(e) = pick.entertainments.get_mut(n) {
+                    e.options.remove(k);
+                }
+            });
+            rows.push(option_row(
+                rules,
+                format!("{key}-{k}"),
+                id,
+                &points,
+                true,
+                cx,
+                remove,
+            ));
+        }
+    }
+    rows
+}
+
+fn option_row(
+    rules: &Rules,
+    key: String,
+    id: &str,
+    points: &dyn Fn(String) -> String,
+    of_asset: bool,
+    cx: &mut Context<Persona>,
+    remove: impl Fn(&Rules, &mut Character) + 'static,
+) -> AnyElement {
+    let option = lifestyle_option(rules, id);
+    let name = display_name(rules, "lifestyle-options", id);
+    let given = option.map_or(String::new(), |o| points(points_text(o.points, true)));
+    let about = option.map_or(Vec::new(), |o| {
+        rules_of(rules, "lifestyle-options", id, &o.effects)
+    });
+    let cost = option.map_or(String::new(), option_cost);
+    let name = name_cell(name, joined(["Option".into(), given]), false, cx);
+    let row = ruled_row(cx)
+        .gap_3()
+        .when(of_asset, |row| row.pl_6())
+        .child(name)
+        .child(cell(COST).text_right().child(cost))
+        .child(removes(format!("{key}-remove"), cx, remove));
+    explained(key, about, row)
+}
+
+/// The width of the cost column.
+const COST: f32 = 90.0;
+
+fn removes(
+    id: String,
+    cx: &mut Context<Persona>,
+    remove: impl Fn(&Rules, &mut Character) + 'static,
+) -> Button {
+    remove_button(id, cx, move |this, _, cx| {
+        edit_with_rules(this, cx, &remove)
+    })
+}
+
+/// The row with its rules in a tooltip, if it has any.
+fn explained(key: String, about: Vec<String>, row: Div) -> AnyElement {
+    if about.is_empty() {
+        row.into_any_element()
+    } else {
+        with_tooltip(format!("{key}-about"), about.join("\n"), row).into_any_element()
+    }
+}
+
+/// What is not empty, with a dot between.
+fn joined(texts: impl IntoIterator<Item = String>) -> String {
+    let texts = texts.into_iter().filter(|t| !t.is_empty());
+    texts.collect::<Vec<_>>().join(" · ")
+}
+
+fn entertainment_row(
+    rules: &Rules,
+    character: &Character,
+    [i, n]: [usize; 2],
+    pick: &LifestylePick,
+    chosen: &EntertainmentPick,
+    cx: &mut Context<Persona>,
+) -> AnyElement {
+    let key = format!("lifestyle-{i}-entertainment-{n}");
+    let label = entertainment_label(rules, chosen);
+    let remove = removes(
+        format!("{key}-remove"),
+        cx,
+        edit_home(i, move |pick| {
+            pick.entertainments.remove(n);
+        }),
+    );
+    let Some(entertainment) = chosen.entertainment(rules) else {
+        let row = ruled_row(cx).gap_3();
+        let row = row.child(name_cell(label, String::new(), false, cx));
+        return row.child(remove).into_any_element();
+    };
+    let points = match pick.provides(rules, entertainment.kind) {
+        true => "comes with the place".into(),
+        false => points_text(pick.points_for(rules, chosen), false),
+    };
+    let kind = kind_title(entertainment.kind).to_owned();
+    let steps = entertainment.max_points.map(|max| {
+        let least = entertainment.points;
+        let id = format!("{key}-points");
+        let points = chosen.points.unwrap_or(least);
+        stepper(id, points, least..=max, cx, move |_, c, to| {
+            let pick = c.lifestyles.get_mut(i);
+            if let Some(e) = pick.and_then(|p| p.entertainments.get_mut(n)) {
+                e.points = (to > least).then_some(to);
+            }
+        })
+    });
+    let offers = rules.lifestyle_options.iter().filter(|o| {
+        let new = o.repeatable || !chosen.options.contains(&o.id);
+        new && o.on != OptionOn::Home && allowed(rules, character, "lifestyle-options", &o.id)
+    });
+    let offers = offers.filter_map(|o| {
+        let problem = character.option_problem(rules, pick, Some(chosen), o);
+        // Those for another kind of asset or lifestyle are not worth a line.
+        let other = o.on == OptionOn::Workplace && !entertainment.workplace
+            || o.on == OptionOn::SmallAsset && problem.is_some();
+        (!other).then(|| {
+            option_offer(rules, character, o, problem, move |c, id| {
+                let pick = c.lifestyles.get_mut(i);
+                if let Some(e) = pick.and_then(|p| p.entertainments.get_mut(n)) {
+                    e.options.push(id);
+                }
+            })
+        })
+    });
+    let options = picker(format!("{key}-options"), "Options", offers.collect(), cx);
+    let cost = pick.entertainment_cost(rules, chosen);
+    let cost = match cost {
+        0 => "included".to_owned(),
+        cost => nuyen(cost),
+    };
+    let row = ruled_row(cx)
+        .gap_3()
+        .child(name_cell(label, joined([kind, points]), false, cx))
+        .children(steps)
+        .children(options)
+        .child(cell(COST).text_right().child(cost))
+        .child(remove);
+    let about = rules_of(rules, "entertainments", &chosen.id, &entertainment.effects);
+    explained(key, about, row)
+}
+
+/// What the home can still get, in groups.
+fn extra_offers(
+    rules: &Rules,
+    character: &Character,
+    i: usize,
+    pick: &LifestylePick,
+) -> Vec<Offer> {
+    let options = rules.lifestyle_options.iter().filter(|o| {
+        let new = !pick.options.contains(&o.id);
+        new && o.on == OptionOn::Home && allowed(rules, character, "lifestyle-options", &o.id)
+    });
+    let options = options.map(|o| {
+        let problem = character.option_problem(rules, pick, None, o);
+        let offer = option_offer(rules, character, o, problem, move |c, id| {
+            if let Some(pick) = c.lifestyles.get_mut(i) {
+                pick.options.push(id);
+            }
+        });
+        Offer {
+            group: Some("Option".into()),
+            ..offer
+        }
+    });
+    let entertainments = rules.entertainments.iter().filter(|e| {
+        let new = e.repeatable || pick.entertainments.iter().all(|other| other.id != e.id);
+        new && allowed(rules, character, "entertainments", &e.id)
+    });
+    let entertainments = entertainments.map(|e| entertainment_offer(rules, character, i, pick, e));
+    options.chain(entertainments).collect()
+}
+
+fn option_offer(
+    rules: &Rules,
+    character: &Character,
+    option: &LifestyleOption,
+    problem: Option<String>,
+    add: impl Fn(&mut Character, String) + 'static,
+) -> Offer {
+    let id = option.id.clone();
+    let name = display_name(rules, "lifestyle-options", &id);
+    let cost = option_cost(option);
+    let points = match advanced(character) {
+        true => points_text(option.points, true),
+        false => String::new(),
+    };
+    let lines = [
+        ("A month", cost.clone()),
+        ("Lifestyle points", points.clone()),
+    ];
+    let levels = option.levels.iter();
+    let levels = levels.map(|(c, by)| (c.name(), format!("level {by:+}")));
+    let maximums = option.maximums.iter();
+    let maximums = maximums.map(|(c, by)| (c.name(), format!("maximum {by:+}")));
+    let about = lines.into_iter().filter(|(_, value)| !value.is_empty());
+    let about = about.chain(levels).chain(maximums);
+    let about = about.chain(rule_lines(rules_of(
+        rules,
+        "lifestyle-options",
+        &id,
+        &option.effects,
+    )));
+    let source = source_text(rules, "lifestyle-options", &id);
+    Offer {
+        note: joined([points, cost]),
+        problem: problem.map(|p| capitalized(&with_names(rules, &p))),
+        about: about.chain(source).collect(),
+        ..Offer::new(
+            name,
+            Pick::Add(rules_action(move |_, c| add(c, id.clone()))),
+        )
+    }
+}
+
+fn entertainment_offer(
+    rules: &Rules,
+    character: &Character,
+    i: usize,
+    pick: &LifestylePick,
+    entertainment: &Entertainment,
+) -> Offer {
+    let id = entertainment.id.clone();
+    let new = EntertainmentPick::new(id.clone());
+    let (cost, points) = (
+        pick.entertainment_cost(rules, &new),
+        pick.points_for(rules, &new),
+    );
+    let LifestylePoints { spent, available } = pick.points(rules);
+    let pays = i64::from(cost) <= nuyen_left(rules, character);
+    let affordable = pays && spent + u32::from(points) <= available;
+    let month = match (cost, &entertainment.free_from) {
+        (0, _) => "included".to_owned(),
+        (cost, None) => nuyen(cost),
+        (cost, Some(from)) => {
+            format!(
+                "{}, included with {}",
+                nuyen(cost),
+                lifestyle_name(rules, from)
+            )
+        }
+    };
+    let cost = match cost {
+        0 => String::new(),
+        cost => nuyen(cost),
+    };
+    let spends = match entertainment.max_points {
+        Some(max) if points > 0 => format!("{points} to {max} points"),
+        _ => points_text(points, false),
+    };
+    let name = display_name(rules, "entertainments", &id);
+    let push = move |c: &mut Character, detail: String| {
+        if let Some(pick) = c.lifestyles.get_mut(i) {
+            pick.entertainments.push(EntertainmentPick {
+                detail,
+                ..EntertainmentPick::new(id.clone())
+            });
+        }
+    };
+    let add = if entertainment.named {
+        Pick::Name(
+            "Name".into(),
+            Rc::new(move |this, cx, detail| this.edit(cx, |c| push(c, detail))),
+        )
+    } else {
+        Pick::Add(rules_action(move |_, c| push(c, String::new())))
+    };
+    let about = [("A month", month), ("Lifestyle points", spends.clone())];
+    let about = about.into_iter().filter(|(_, value)| !value.is_empty());
+    let about = about.chain(rule_lines(rules_of(
+        rules,
+        "entertainments",
+        &entertainment.id,
+        &entertainment.effects,
+    )));
+    let source = source_text(rules, "entertainments", &entertainment.id);
+    let problem = character.entertainment_problem(rules, pick, entertainment);
+    Offer {
+        note: joined([spends, cost]),
+        group: Some(kind_title(entertainment.kind).into()),
+        affordable: Some(affordable),
+        problem: problem.map(|p| capitalized(&with_names(rules, &p))),
+        about: about.chain(source).collect(),
+        ..Offer::new(name, add)
+    }
 }

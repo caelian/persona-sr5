@@ -38,7 +38,7 @@ pub(super) const POINT_BUY: &str = "build/point-buy.toml";
 pub(super) const CREATION: &str = "build/creation.toml";
 pub(super) const PRIORITY: &str = "build/priority.toml";
 
-const CATEGORIES: [&str; 24] = [
+const CATEGORIES: [&str; 25] = [
     "metatypes",
     "magic-types",
     "skill-groups",
@@ -61,6 +61,7 @@ const CATEGORIES: [&str; 24] = [
     "gear",
     "lifestyles",
     "lifestyle-options",
+    "entertainments",
     "options",
     "rulesets",
 ];
@@ -144,6 +145,12 @@ impl Rules {
                 &mut files,
                 "lifestyle-options.toml",
                 "lifestyle-option",
+                &mut errors,
+            ),
+            entertainments: list(
+                &mut files,
+                "entertainments.toml",
+                "entertainment",
                 &mut errors,
             ),
             point_buy: table(&mut files, POINT_BUY, &mut errors),
@@ -331,6 +338,10 @@ impl Rules {
             .lifestyle_options
             .iter()
             .map(|o| (("lifestyle-options", &*o.id), none()));
+        let entertainments = self
+            .entertainments
+            .iter()
+            .map(|e| (("entertainments", &*e.id), none()));
         let options = self.options.iter().map(|o| {
             let choices = o.choices.iter().map(|c| &*c.id).collect();
             (("options", &*o.id), choices)
@@ -358,6 +369,7 @@ impl Rules {
             .chain(gear)
             .chain(lifestyles)
             .chain(lifestyle_options)
+            .chain(entertainments)
             .chain(options)
             .chain(rulesets)
             .collect()
@@ -410,7 +422,33 @@ impl Rules {
             if let Some(next) = &lifestyle.next {
                 require(&index, "lifestyles", next, &mut problems);
             }
+            for id in &lifestyle.included {
+                require(&index, "lifestyle-options", id, &mut problems);
+            }
             report(errors, "lifestyles.toml", &lifestyle.id, problems);
+        }
+        for option in &self.lifestyle_options {
+            let mut problems = Vec::new();
+            for id in &option.excludes {
+                require(&index, "entertainments", id, &mut problems);
+            }
+            if let Some(id) = &option.only {
+                require(&index, "lifestyles", id, &mut problems);
+            }
+            if let Some(requires) = &option.requires {
+                requirement_problems(requires, &index, &mut problems);
+            }
+            home_effect_problems(&option.effects, &index, &mut problems);
+            report(errors, "lifestyle-options.toml", &option.id, problems);
+        }
+        for entertainment in &self.entertainments {
+            let mut problems = Vec::new();
+            let lifestyles = [&entertainment.free_from, &entertainment.needs_lifestyle];
+            for id in lifestyles.into_iter().flatten() {
+                require(&index, "lifestyles", id, &mut problems);
+            }
+            home_effect_problems(&entertainment.effects, &index, &mut problems);
+            report(errors, "entertainments.toml", &entertainment.id, problems);
         }
         for spell in &self.spells {
             let mut problems = Vec::new();
@@ -992,11 +1030,12 @@ fn effect_problems(
     for effect in effects {
         let (by, pool, when) = match effect {
             Effect::Modify { by, .. } => (Some(by), None, None),
-            Effect::Dice { pool, by, when } => (Some(by), pool.as_ref(), when.as_ref()),
-            Effect::Threshold { pool, by, when }
+            Effect::Dice { pool, by, when }
             | Effect::Glitch { pool, by, when }
-            | Effect::Limit { pool, by, when }
-            | Effect::Damage { pool, by, when } => (Some(by), Some(pool), when.as_ref()),
+            | Effect::Limit { pool, by, when } => (Some(by), pool.as_ref(), when.as_ref()),
+            Effect::Threshold { pool, by, when } | Effect::Damage { pool, by, when } => {
+                (Some(by), Some(pool), when.as_ref())
+            }
             Effect::Opposed { pool, by } => (Some(by), Some(pool), None),
             Effect::Grant { .. }
             | Effect::Choose { .. }
@@ -1074,6 +1113,16 @@ fn effect_problems(
                 when: None,
                 ..
             } => problems.push("`dice` needs a `pool` or a `when`".to_owned()),
+            Effect::Glitch {
+                pool: None,
+                when: None,
+                ..
+            } => problems.push("`glitch` needs a `pool` or a `when`".to_owned()),
+            Effect::Limit {
+                pool: None,
+                when: None,
+                ..
+            } => problems.push("`limit` needs a `pool` or a `when`".to_owned()),
             Effect::Modify { .. }
             | Effect::Dice { .. }
             | Effect::Threshold { .. }
@@ -1090,6 +1139,22 @@ fn effect_problems(
             | Effect::Cost { .. } => {}
         }
         skill_set_problems(effect.skill_set(), index, problems);
+    }
+}
+
+/// A home helps in situations only, and names no choices.
+fn home_effect_problems(effects: &[Effect], index: &Index, problems: &mut Vec<String>) {
+    effect_problems(effects, false, 0, None, false, index, problems);
+    let situational = |e: &Effect| {
+        matches!(
+            e,
+            Effect::Dice { when: Some(_), .. }
+                | Effect::Glitch { when: Some(_), .. }
+                | Effect::Limit { when: Some(_), .. }
+        )
+    };
+    if !effects.iter().all(situational) {
+        problems.push("a home takes only `dice`, `glitch` and `limit` with a `when`".to_owned());
     }
 }
 
@@ -1152,7 +1217,9 @@ fn requirement_problems(requirement: &Requirement, index: &Index, problems: &mut
             }
         }
         Requirement::Not(r) => requirement_problems(r, index, problems),
-        Requirement::Quality(id) => require(index, "qualities", id, problems),
+        Requirement::Quality(id) | Requirement::QualityOption { id, .. } => {
+            require(index, "qualities", id, problems)
+        }
         Requirement::Metatype(id) => require(index, "metatypes", id, problems),
         Requirement::MagicType(id) => require(index, "magic-types", id, problems),
         Requirement::Tradition(id) => require(index, "traditions", id, problems),
@@ -1231,6 +1298,7 @@ has_id!(
     Gear,
     Lifestyle,
     LifestyleOption,
+    Entertainment,
     Ruleset
 );
 

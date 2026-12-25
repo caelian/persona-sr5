@@ -17,7 +17,7 @@ pub(super) fn dracomorphosis_chooser(
             let karma = format!("{} Karma", q.karma.unwrap_or(0));
             Offer {
                 note: problem.map_or(karma, str::to_owned),
-                problem,
+                problem: problem.map(str::to_owned),
                 ..offer(rules, "qualities", &q.id, set, dracomorphosis_entry)
             }
         })

@@ -48,6 +48,7 @@ pub struct Rules {
     pub gear: Vec<Gear>,
     pub lifestyles: Vec<Lifestyle>,
     pub lifestyle_options: Vec<LifestyleOption>,
+    pub entertainments: Vec<Entertainment>,
     pub point_buy: PointBuy,
     pub creation: CreationRules,
     pub priority: BTreeMap<Priority, PriorityRow>,

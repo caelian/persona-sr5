@@ -10,7 +10,7 @@ use persona_sr5_core::names::{
     gear_label, lifestyle_label, rule_changes, skill_label, specialization_name,
 };
 use persona_sr5_core::profiles::Profiles;
-use persona_sr5_core::rules::{Attribute, Rules};
+use persona_sr5_core::rules::{Attribute, LifestyleCategory, RUN_FASTER, Rules};
 use persona_sr5_core::wording::changes_in_words;
 use serde_json::{Map, Value, json};
 
@@ -446,13 +446,34 @@ fn values(rules: &Rules, c: &Character) -> Value {
                 })
             })
     });
+    let advanced = c.rules.allows(RUN_FASTER);
     let lifestyles = c.lifestyles.iter().zip(c.lifestyle_costs(rules));
     let lifestyles = lifestyles.map(|(pick, cost)| {
-        json!({
+        let mut home = json!({
             "lifestyle": lifestyle_label(rules, pick),
             "nuyen-a-month": cost.month,
             "nuyen-in-all": cost.total,
-        })
+        });
+        if advanced {
+            let points = pick.points(rules);
+            let levels = LifestyleCategory::ALL.map(|category| {
+                let level = pick.level(rules, category);
+                (
+                    category,
+                    json!({ "level": level.level, "maximum": level.max }),
+                )
+            });
+            let fatigue = c.fatigue(rules, pick);
+            let response = pick.response_time(rules);
+            home["levels"] = json!(BTreeMap::from(levels));
+            home["points-spent"] = json!(points.spent);
+            home["points-available"] = json!(points.available);
+            home["fatigue-stun-damage"] = json!(fatigue.damage);
+            home["fatigue-more-from-allergies"] = json!(fatigue.from_allergies());
+            home["zone"] = json!(response.zone);
+            home["response-time"] = json!(response.in_words());
+        }
+        home
     });
     let upkeep = c.upkeep(rules);
     let upkeep: u32 = upkeep.iter().map(|(_, cost)| cost).sum();

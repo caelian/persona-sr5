@@ -1,9 +1,6 @@
 [special-work-area]
 name = "Spezieller Arbeitsbereich"
 source = { book = "sr5-de", page = 374 }
-notes = [
-    "Limit +2 bei dort abgelegten Fertigkeitsproben, die zum Arbeitsbereich passen",
-]
 
 [extra-secure]
 name = "Besonders sicher"
@@ -22,9 +19,6 @@ notes = [
 [cramped]
 name = "Beengt"
 source = { book = "sr5-de", page = 374 }
-notes = [
-    "Limit -2, mindestens 1, bei dort abgelegten Fertigkeitsproben mit Logik",
-]
 
 [dangerous-area]
 name = "Gefährliche Gegend"
@@ -32,3 +26,76 @@ source = { book = "sr5-de", page = 374 }
 notes = [
     "Sicherheitskräfte reagieren wie in einer um eine Stufe schlechteren Gegend",
 ]
+
+[angry-drunk]
+name = "Ruf: Aggressiver Säufer"
+source = { book = "sl-de", page = 231 }
+notes = [
+    "Viele Bars kennen dein Bild oder haben dich ausgesperrt; bei einem Umzug bleibt der Ruf zurück",
+]
+
+[corporate-owned]
+name = "Konzerngebiet"
+source = { book = "sl-de", page = 231 }
+
+[hotel-california]
+name = "Hotel California"
+source = { book = "sl-de", page = 230 }
+notes = [
+    "Betreten und Verlassen ist nur in bestimmten Zeitfenstern möglich",
+]
+
+[maid-is-out]
+name = "Die Putzfrau hat Urlaub"
+source = { book = "sl-de", page = 229 }
+notes = [
+    "Erschöpfungsschaden +1 bei Umweltallergien",
+]
+
+[not-a-home]
+name = "Kein schönes Heim"
+source = { book = "sl-de", page = 231 }
+notes = [
+    "Kein Wasseranschluss und vielleicht keine Privatsphäre",
+]
+
+[safehouse]
+name = "Safehouse"
+source = { book = "sl-de", page = 231 }
+notes = [
+    "Andere haben -4 Würfel auf Proben, um jemanden zu finden, der hier wohnt",
+    "Der Besitzer bestimmt die Einrichtung und die Hausordnung",
+]
+
+[thrifty]
+name = "Billige Absteige"
+source = { book = "sl-de", page = 229 }
+notes = [
+    "Die Dusche ist lauwarm, und die Wände sind dünn",
+]
+
+[w-zone]
+name = "W-Zone"
+source = { book = "sl-de", page = 231 }
+notes = [
+    "In der Wildnis: das Gitter ist lückenhaft, kein öffentlicher Strom, die nächste Haltestelle ist zwei Stunden entfernt",
+]
+
+[one-good-thing]
+name = "Ein Gutes hat es ja"
+source = { book = "sl-de", page = 230 }
+notes = [
+    "Diese Einrichtung gibt es überall, wo du unterkommst",
+]
+
+[cramped-workplace]
+name = "Beengt"
+source = { book = "sl-de", page = 229 }
+
+[safety-third]
+name = "Kein Arbeitsschutz"
+source = { book = "sl-de", page = 230 }
+
+[work-area-workplace]
+name = "Spezieller Arbeitsbereich"
+source = { book = "sl-de", page = 231 }

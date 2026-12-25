@@ -23,7 +23,7 @@ pub(super) struct Offer {
     /// An item's availability and the character's limit for it.
     pub(super) avail: Option<(u32, u32)>,
     /// Why it is listed but can't be taken.
-    pub(super) problem: Option<&'static str>,
+    pub(super) problem: Option<String>,
     /// Labelled lines shown once it is selected.
     pub(super) about: Vec<(&'static str, String)>,
     pub(super) pick: Pick,
@@ -207,7 +207,7 @@ fn pane(
     let state = list.read(cx).delegate();
     let (offer, text) = (state.shown_offer().cloned(), state.text.clone());
     let version = state.version.clone();
-    let problem = offer.as_ref().and_then(|o| o.problem);
+    let problem = offer.as_ref().and_then(|o| o.problem.clone());
     let already = chosen.is_some() && state.selected.as_deref() == chosen;
     let details = offer.and_then(|offer| {
         persona.update(cx, |this, cx| match &offer.pick {
@@ -223,7 +223,7 @@ fn pane(
         details.button = "Choose";
     }
     if let Some(problem) = problem {
-        details.action = Err(problem.into());
+        details.action = Err(problem);
     }
     if already {
         details.action = Err("The current choice".into());

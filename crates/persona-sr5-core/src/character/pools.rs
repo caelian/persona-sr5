@@ -37,8 +37,8 @@ impl Character {
     }
 
     /// Visits the effects other than `choose` of the metatype, the tradition, the picked
-    /// and granted qualities, the adept powers, the worn gear and, in dracoform, the drake
-    /// powers, with their source. A quality granted twice counts once, its `grant` too. Where
+    /// and granted qualities, the adept powers, the worn gear, the homes and, in dracoform, the
+    /// drake powers, with their source. A quality granted twice counts once, its `grant` too. Where
     /// a power and an implant can't both raise Reaction or Initiative, the implant does.
     pub(super) fn each_effect<'a>(
         &'a self,
@@ -90,6 +90,9 @@ impl Character {
                     pending.push((&gear.wifi_effects, source));
                 }
             }
+        }
+        for (effects, source, times) in self.home_effects(rules) {
+            pending.extend(std::iter::repeat_n((effects, source), times));
         }
         if self.shifted {
             for (power, times) in self.drake_powers(rules) {
@@ -434,11 +437,19 @@ impl Character {
                     by,
                     when,
                 } => (BonusKind::Dice, target, by, when.as_deref()),
+                Effect::Glitch {
+                    pool: Some(target),
+                    by,
+                    when,
+                } => (BonusKind::Glitch, target, by, when.as_deref()),
+                Effect::Limit {
+                    pool: Some(target),
+                    by,
+                    when,
+                } => (BonusKind::Limit, target, by, when.as_deref()),
                 Effect::Threshold { pool, by, when } => {
                     (BonusKind::Threshold, pool, by, when.as_deref())
                 }
-                Effect::Glitch { pool, by, when } => (BonusKind::Glitch, pool, by, when.as_deref()),
-                Effect::Limit { pool, by, when } => (BonusKind::Limit, pool, by, when.as_deref()),
                 Effect::Damage { pool, by, when } => (BonusKind::Damage, pool, by, when.as_deref()),
                 Effect::Opposed { pool, by } => (BonusKind::Opposed, pool, by, None),
                 _ => return,
@@ -459,18 +470,19 @@ impl Character {
         DicePool { base, bonuses }
     }
 
-    /// Dice for the tests a condition describes rather than a pool.
+    /// Dice, limits and glitches for the tests a condition describes rather than a pool.
     pub fn situational_dice<'a>(&'a self, rules: &'a Rules) -> Vec<Bonus<'a>> {
         let mut dice = Vec::new();
         self.each_effect(rules, |effect, source| {
-            if let Effect::Dice {
-                pool: None,
-                by,
-                when,
-            } = effect
-            {
+            let (kind, pool, by, when) = match effect {
+                Effect::Dice { pool, by, when } => (BonusKind::Dice, pool, by, when),
+                Effect::Glitch { pool, by, when } => (BonusKind::Glitch, pool, by, when),
+                Effect::Limit { pool, by, when } => (BonusKind::Limit, pool, by, when),
+                _ => return,
+            };
+            if pool.is_none() {
                 let bonus = Bonus {
-                    kind: BonusKind::Dice,
+                    kind,
                     // Foci for other spells help against others.
                     scope: source.spells().map_or(Scope::All, Scope::Spell),
                     when: when.as_deref(),
@@ -776,14 +788,17 @@ impl<'a> SourceBonus<'a> {
                 };
                 (BonusTo::stat(stat, source), by, None, kind)
             }
-            Effect::Dice { pool, by, when } => {
+            Effect::Dice { pool, by, when }
+            | Effect::Glitch { pool, by, when }
+            | Effect::Limit { pool, by, when } => {
                 let pool = pool.as_ref();
                 let to = pool.map_or(BonusTo::Situation, |p| BonusTo::pool(p, source));
-                (to, by, when.as_deref(), BonusKind::Dice)
-            }
-            Effect::Limit { pool, by, when } => {
-                let to = BonusTo::pool(pool, source);
-                (to, by, when.as_deref(), BonusKind::Limit)
+                let kind = match effect {
+                    Effect::Dice { .. } => BonusKind::Dice,
+                    Effect::Glitch { .. } => BonusKind::Glitch,
+                    _ => BonusKind::Limit,
+                };
+                (to, by, when.as_deref(), kind)
             }
             Effect::Damage { pool, by, when } => {
                 let to = BonusTo::pool(pool, source);

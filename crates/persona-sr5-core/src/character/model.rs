@@ -1,5 +1,5 @@
 use super::*;
-use crate::rules::{GearCategory, Weapon};
+use crate::rules::{GearCategory, LifestyleCategory, Weapon};
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
@@ -438,9 +438,48 @@ pub struct LifestylePick {
     /// Everyone who lives there, the character included; they split the cost.
     #[serde(default = "one", skip_serializing_if = "is_one")]
     pub people: u8,
-    /// Lifestyle option ids.
+    /// Ids of lifestyle options for the whole home.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub options: Vec<String>,
+    /// The 1D6 lifestyle points rolled this month, for a lifestyle that rolls them.
+    #[serde(default = "one", skip_serializing_if = "is_one")]
+    pub rolled: u8,
+    /// Levels bought with a lifestyle point each (Run Faster p.216).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub raised: BTreeMap<LifestyleCategory, u8>,
+    #[serde(
+        default,
+        rename = "entertainment",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub entertainments: Vec<EntertainmentPick>,
+}
+
+/// An asset, service or outing of a home (Run Faster p.219).
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct EntertainmentPick {
+    pub id: String,
+    /// Which bar, club, city, item or sport.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub detail: String,
+    /// The lifestyle points spent on it, for one that takes more than its fewest.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub points: Option<u8>,
+    /// Ids of lifestyle options for this asset alone; some can be there more than once.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub options: Vec<String>,
+}
+
+impl EntertainmentPick {
+    pub fn new(id: String) -> Self {
+        EntertainmentPick {
+            id,
+            detail: String::new(),
+            points: None,
+            options: Vec::new(),
+        }
+    }
 }
 
 impl LifestylePick {
@@ -453,6 +492,9 @@ impl LifestylePick {
             permanent: false,
             people: 1,
             options: Vec::new(),
+            rolled: 1,
+            raised: BTreeMap::new(),
+            entertainments: Vec::new(),
         }
     }
 }

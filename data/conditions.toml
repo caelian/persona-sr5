@@ -182,7 +182,28 @@ id = "in-home-ground-host"
 id = "in-scent-range"
 
 [[condition]]
+id = "in-the-bat-cave"
+
+[[condition]]
+id = "in-the-cramped-home"
+
+[[condition]]
+id = "in-the-cramped-workplace"
+
+[[condition]]
+id = "in-the-equipped-workplace"
+
+[[condition]]
+id = "in-the-hazardous-workplace"
+
+[[condition]]
 id = "in-the-open"
+
+[[condition]]
+id = "in-the-special-work-area"
+
+[[condition]]
+id = "in-the-zen-den"
 
 [[condition]]
 id = "in-tight-spaces"

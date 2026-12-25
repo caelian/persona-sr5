@@ -1,8 +1,8 @@
 //! English display names of the rules data and of what a character picked from it.
 
 use crate::character::{
-    Character, ComplexFormPick, CreationMethod, Formula, GearPick, LifestylePick, PowerPick,
-    RitualPick, ritual_spirit,
+    Character, ComplexFormPick, CreationMethod, EntertainmentPick, Formula, GearPick,
+    LifestylePick, PowerPick, RitualPick, ritual_spirit,
 };
 use crate::rules::{MatrixAttribute, RAW, Rules};
 
@@ -81,6 +81,14 @@ pub fn gear_label(rules: &Rules, pick: &GearPick) -> String {
 /// The lifestyle with the name of the home.
 pub fn lifestyle_label(rules: &Rules, pick: &LifestylePick) -> String {
     with_choice(display_name(rules, "lifestyles", &pick.id), &pick.name)
+}
+
+/// The entertainment with which one it is.
+pub fn entertainment_label(rules: &Rules, pick: &EntertainmentPick) -> String {
+    with_choice(
+        display_name(rules, "entertainments", &pick.id),
+        &pick.detail,
+    )
 }
 
 /// The power's name with its choice.

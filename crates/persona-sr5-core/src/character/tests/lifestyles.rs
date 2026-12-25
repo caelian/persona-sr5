@@ -112,10 +112,6 @@ fn lifestyle_problems() {
             "lifestyle `low`: needs someone to live there",
         ),
         (
-            "id = \"street\"\noptions = [\"cramped\"]",
-            "lifestyle `street`: takes no options",
-        ),
-        (
             "id = \"low\"\noptions = [\"x\"]",
             "lifestyle `low`: unknown lifestyle option `x`",
         ),
@@ -123,10 +119,309 @@ fn lifestyle_problems() {
             "id = \"low\"\noptions = [\"cramped\", \"cramped\"]",
             "lifestyle `low`: lifestyle option `cramped` listed twice",
         ),
+        (
+            "id = \"traveler\"\nrolled = 7",
+            "lifestyle `traveler`: needs a roll of 1 to 6",
+        ),
+        (
+            "id = \"low\"\noptions = [\"safety-third\"]",
+            "lifestyle `low`: lifestyle option `safety-third` is for an asset",
+        ),
+        (
+            "id = \"low\"\n[[lifestyle.entertainment]]\nid = \"x\"",
+            "lifestyle `low`: unknown entertainment `x`",
+        ),
+        (
+            "id = \"low\"\n[[lifestyle.entertainment]]\nid = \"gym\"\npoints = 3",
+            "lifestyle `low`: entertainment `gym`: takes 2 to 2 points",
+        ),
+        (
+            "id = \"low\"\n[[lifestyle.entertainment]]\nid = \"gym\"\noptions = [\"cramped\"]",
+            "lifestyle `low`: lifestyle option `cramped` is for a whole home",
+        ),
     ] {
         let c = character("human", &format!("[[lifestyle]]\n{pick}"));
         assert_eq!(c.check(&rules), [problem]);
         // A broken one still has a cost.
-        assert!(c.nuyen_spent(&rules) <= 2_000);
+        assert!(c.nuyen_spent(&rules) <= 3_000);
     }
+}
+
+/// A lifestyle with these entertainments, by id.
+fn home(id: &str, more: &str, entertainments: &[&str]) -> String {
+    let list = entertainments.iter();
+    let list = list.map(|e| format!("[[lifestyle.entertainment]]\nid = \"{e}\"\n"));
+    format!(
+        "[[lifestyle]]\nid = \"{id}\"\n{more}\n{}",
+        list.collect::<String>()
+    )
+}
+
+/// What the creation report says about the homes.
+fn report(rules: &Rules, picks: &str) -> Vec<String> {
+    let problems = character("human", picks).problems(rules).errors;
+    problems
+        .into_iter()
+        .filter(|p| p.starts_with("lifestyle"))
+        .collect()
+}
+
+#[test]
+fn the_homes_the_books_print() {
+    let rules = rules();
+    // Run Faster p.227: the armory comes with the safehouse.
+    let options = "options = [\"obscure\", \"safehouse\"]\n";
+    let raised = "raised = { comforts = 1, neighborhood = 1 }";
+    let safehouse = home("low", &format!("{options}{raised}"), &["armory"]);
+    // Robyn's, with one point left.
+    let books = home("commercial", "raised.security = 2", &["merchandise-goods"]);
+    let books = format!("{books}detail = \"hard-copy books\"\n");
+    let shack = home(
+        "commercial",
+        "",
+        &[
+            "merchandise-goods",
+            "soy-processing-unit",
+            "walk-in-freezer",
+        ],
+    );
+    let shack = shack.replacen("goods\"\n", "goods\"\ndetail = \"food\"\n", 1);
+    let suburb = home(
+        "middle",
+        "",
+        &["patron-public", "public-transportation", "zen-den"],
+    );
+    let suburb = suburb.replacen("public\"\n", "public\"\ndetail = \"Museum\"\n", 1);
+    let suburb = suburb.replacen("tation\"\n", "tation\"\ndetail = \"Seattle\"\n", 1);
+    // Hard Targets p.140: the second one of two pays 400 for the cleaning alone.
+    let team = home(
+        "middle",
+        "people = 2",
+        &["shooting-range", "cleaning-pollution"],
+    );
+    // Hard Targets p.142, without its Dug a Hole for 2,000.
+    let oubliette = home(
+        "bolt-hole",
+        "raised = { comforts = 1, security = 1 }",
+        &["indoor-arboretum"],
+    );
+    for (pick, cost, points) in [
+        (safehouse, 3_100, (2, 4)),
+        (books, 9_600, (3, 4)),
+        (shack, 8_000, (3, 4)),
+        (suburb, 5_000, (4, 4)),
+        (team, 3_425, (3, 4)),
+        (oubliette, 1_700, (4, 4)),
+    ] {
+        assert_eq!(month(&rules, "human", &pick), cost, "{pick}");
+        assert_eq!(report(&rules, &pick), Vec::<String>::new());
+        let c = character("human", &pick);
+        let LifestylePoints { spent, available } = c.lifestyles[0].points(&rules);
+        assert_eq!((spent, available), points, "{pick}");
+    }
+}
+
+#[test]
+fn points_from_options() {
+    let rules = rules();
+    let points = |pick: &str| {
+        let c = character("human", pick);
+        c.lifestyles[0].points(&rules).available
+    };
+    // 3, at most doubled.
+    let many = "options = [\"cramped\", \"dangerous-area\", \"obscure\", \"w-zone\"]";
+    assert_eq!(points(&home("low", many, &[])), 6);
+    assert_eq!(
+        points(&home("low", "options = [\"corporate-owned\"]", &[])),
+        0
+    );
+    // 1D6 + 2.
+    assert_eq!(points(&home("traveler", "", &[])), 3);
+    let thrifty = home("traveler", "rolled = 4\noptions = [\"thrifty\"]", &[]);
+    assert_eq!(points(&thrifty), 4);
+    assert_eq!(month(&rules, "human", &thrifty), 2_000);
+}
+
+#[test]
+fn what_a_lifestyle_pays_for() {
+    let rules = rules();
+    let cost = |id: &str, e: &str| month(&rules, "human", &home(id, "", &[e]));
+    assert_eq!(cost("low", "yard"), 2_000);
+    assert_eq!(cost("squatter", "yard"), 550);
+    // It ranks with Middle, but Commercial goods are free for Commercial alone.
+    assert_eq!(cost("commercial", "gym"), 8_000);
+    assert_eq!(cost("high", "walk-in-freezer"), 11_000);
+    assert_eq!(cost("luxury", "candyman"), 101_000);
+    // What a traveler finds comes with the place.
+    assert_eq!(cost("traveler", "armory"), 3_000);
+    // A raised level on the street is 50.
+    let street = home("street", "raised = { comforts = 1, security = 1 }", &[]);
+    assert_eq!(month(&rules, "human", &street), 100);
+    let bolt_hole = home("bolt-hole", "months = 0", &[]);
+    assert_eq!(character("human", &bolt_hole).nuyen_spent(&rules), 0);
+
+    // Ten percent of the workshop's own cost, and 1,000 on top.
+    let workshop = home("low", "", &["workshop"]);
+    let options = "options = [\"cramped-workplace\", \"work-area-workplace\"]\n";
+    let workshop = format!("{workshop}{options}");
+    assert_eq!(month(&rules, "human", &workshop), 5_250);
+}
+
+#[test]
+fn levels_fatigue_and_response() {
+    let rules = rules();
+    let with = |more: &str| character("human", &home("low", more, &[]));
+    let fatigue = |c: &Character| {
+        let fatigue = c.fatigue(&rules, &c.lifestyles[0]);
+        let more: u8 = fatigue.allergies.iter().map(|(_, n)| n).sum();
+        (fatigue.damage, more)
+    };
+    let response = |more: &str| {
+        let at = with(more).lifestyles[0].response_time(&rules);
+        (at.zone, at.time, at.remote)
+    };
+    assert_eq!(fatigue(&with("")), (2, 0));
+    assert_eq!(fatigue(&with("raised.comforts = 1")), (0, 0));
+    assert_eq!(response(""), ("D", "1D6 × 12 minutes", false));
+    let secure = response("options = [\"extra-secure\"]");
+    assert_eq!(secure, ("D", "1D6 × 10 minutes", false));
+    let wild = response("options = [\"w-zone\", \"dangerous-area\"]");
+    assert_eq!(wild, ("E", "2D6 hours", true));
+
+    // Run Faster p.219: Sad Sam resists 9S.
+    let allergy = |prevalence: &str, severity: &str| {
+        let parts =
+            format!("parts = {{ prevalence = \"{prevalence}\", severity = \"{severity}\" }}");
+        format!("[[quality]]\nid = \"allergy\"\ndetail = \"A\"\n{parts}\n")
+    };
+    let sam = [
+        home("street", "", &[]),
+        allergy("common", "severe"),
+        allergy("common", "moderate"),
+    ];
+    assert_eq!(fatigue(&character("human", &sam.concat())), (6, 3));
+    let rare = [home("low", "", &[]), allergy("uncommon", "extreme")];
+    assert_eq!(fatigue(&character("human", &rare.concat())), (2, 2));
+    let high = [home("high", "", &[]), allergy("common", "extreme")];
+    assert_eq!(fatigue(&character("human", &high.concat())), (0, 0));
+}
+
+#[test]
+fn homes_help_at_home_only() {
+    let rules = rules();
+    let asset = |options: &str| {
+        format!(
+            "{}options = [{options}]\n",
+            home("low", "", &["garage-car"])
+        )
+    };
+    let two = "\"work-area-workplace\", \"work-area-workplace\", \"safety-third\"";
+    // The second home adds nothing.
+    let homes = format!("{}{}", asset(two), asset("\"work-area-workplace\""));
+    let c = character(
+        "human",
+        &format!("{homes}{}", home("low", "", &["zen-den"])),
+    );
+    let mut found: Vec<_> = c
+        .situational_dice(&rules)
+        .iter()
+        .map(|b| (b.when.unwrap(), b.by))
+        .collect();
+    found.sort();
+    let expected = [
+        ("in-the-equipped-workplace", 4),
+        ("in-the-hazardous-workplace", -1),
+        ("in-the-zen-den", 1),
+    ];
+    assert_eq!(found, expected);
+    // Logic tests name the cramped home, the limit itself stays.
+    let cramped = character("human", &home("low", "options = [\"cramped\"]", &[]));
+    let pool = cramped.dice_pool(&rules, "computer", None).unwrap();
+    let limits = pool.bonuses.iter().filter(|b| b.kind == BonusKind::Limit);
+    let limits: Vec<_> = limits.map(|b| (b.when, b.by)).collect();
+    assert_eq!(limits, [(Some("in-the-cramped-home"), -2)]);
+}
+
+#[test]
+fn what_does_not_fit_is_reported() {
+    let rules = rules();
+    let sin =
+        "[[quality]]\nid = \"sinner-layered\"\ndetail = \"Ares\"\nparts.sin = \"corporate\"\n";
+    let corporate = home("low", "options = [\"corporate-owned\"]", &[]);
+    assert_eq!(report(&rules, &format!("{corporate}{sin}")), [""; 0]);
+    let workshop = home("low", "options = [\"obscure\"]", &["workshop"]);
+    let shop = home("commercial", "", &[]);
+    assert_eq!(report(&rules, &format!("{workshop}{shop}")), [""; 0]);
+    for (picks, problem) in [
+        (
+            corporate,
+            "low`: lifestyle option `corporate-owned` needs quality `sinner-layered` (corporate or corporate-limited)",
+        ),
+        (
+            workshop,
+            "low`: entertainment `workshop` needs a lifestyle `commercial`, this one or another",
+        ),
+        (
+            home("low", "raised.security = 2", &[]),
+            "low`: Security 4, at most 3",
+        ),
+        (
+            home("low", "", &["gym", "zen-den"]),
+            "low`: 4 lifestyle points spent, 3 available",
+        ),
+        (
+            home("low", "", &["sports-court"]),
+            "low`: entertainment `sports-court` needs a name",
+        ),
+        (
+            home("bolt-hole", "", &["cleaning"]),
+            "bolt-hole`: entertainment `cleaning` not with lifestyle `bolt-hole`",
+        ),
+        (
+            home("low", "options = [\"thrifty\"]", &[]),
+            "low`: lifestyle option `thrifty` only with lifestyle `traveler`",
+        ),
+        (
+            home("street", "options = [\"w-zone\"]", &[]),
+            "street`: lifestyle option `w-zone` Neighborhood is too low for it",
+        ),
+        (
+            home("squatter", "options = [\"corporate-owned\"]", &[]),
+            "squatter`: lifestyle option `corporate-owned` needs 3 lifestyle points at the start",
+        ),
+        (
+            home("low", "", &["garage-car"]) + "options = [\"safety-third\"]\n",
+            "low`: lifestyle option `safety-third` needs `tool-shop` or needs `tool-facility`",
+        ),
+    ] {
+        assert_eq!(report(&rules, &picks), [format!("lifestyle `{problem}")]);
+    }
+    // The reputation counts for every home, but not the homes' own options.
+    let drunk = home("low", "options = [\"angry-drunk\"]", &[]);
+    let bar = home("low", "", &["local-bar-patron"]) + "detail = \"A\"\n";
+    let both = report(&rules, &(drunk + &bar));
+    assert_eq!(both.len(), 2, "{both:?}");
+}
+
+#[test]
+fn the_advanced_rules_need_their_book() {
+    let rules = rules();
+    let core = |picks: &str| {
+        let mut c = character("human", picks);
+        c.rules.books.clear();
+        c
+    };
+    let raised = core(&home("low", "raised.security = 1", &["gym"])).check(&rules);
+    let has = |text: &str| raised.iter().any(|p| p.contains(text));
+    assert!(has("raised levels: needs the book `rf`"), "{raised:?}");
+    assert!(
+        has("entertainment `gym`: not in the allowed books"),
+        "{raised:?}"
+    );
+    // Core p.370.
+    let street = core(&home("street", "options = [\"cramped\"]", &[]));
+    let problem = "lifestyle `street`: lifestyle option `cramped` not with lifestyle `street`";
+    assert!(street.problems(&rules).errors.contains(&problem.to_owned()));
+    let advanced = report(&rules, &home("street", "options = [\"cramped\"]", &[]));
+    assert_eq!(advanced, [""; 0]);
 }

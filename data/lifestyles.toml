@@ -1,40 +1,99 @@
-# Core p.95, p.369 / GRW p.79, p.372. `cost` in nuyen a month, `next`: the next higher one,
-# `covers-upkeep`: pays for what symbiotes need (Core p.460 / GRW p.466).
+# Core p.95, p.369 / GRW p.79, p.372; Run Faster p.216-218 / Schattenläufer p.221-223.
+# `cost` in nuyen a month, `next`: the next higher one, `tier`: their order (Hard Targets
+# p.139), `levels`: level and maximum, `level-cost`: of a raised level instead of 10%,
+# `covers-upkeep`: pays for what symbiotes need (Core p.460 / GRW p.466), `special`: what
+# it pays for is free with no other lifestyle, `without`: what it can't have, `provides`:
+# what comes with it for no nuyen and points.
 
 [[lifestyle]]
 id = "street"
 cost = 0
 starting-nuyen = { dice = 1, times = 20 }
 next = "squatter"
+tier = 0
+levels = { comforts = [0, 1], security = [0, 1], neighborhood = [0, 1] }
+points = 2
 no-options = true
+level-cost = 50
 
 [[lifestyle]]
 id = "squatter"
 cost = 500
 starting-nuyen = { dice = 2, times = 40 }
 next = "low"
+tier = 1
+levels = { comforts = [1, 2], security = [1, 2], neighborhood = [1, 2] }
+points = 2
 
 [[lifestyle]]
 id = "low"
 cost = 2000
 starting-nuyen = { dice = 3, times = 60 }
 next = "middle"
+tier = 2
+levels = { comforts = [2, 3], security = [2, 3], neighborhood = [2, 3] }
+points = 3
 
 [[lifestyle]]
 id = "middle"
 cost = 5000
 starting-nuyen = { dice = 4, times = 100 }
 next = "high"
+tier = 3
+levels = { comforts = [3, 4], security = [3, 4], neighborhood = [4, 5] }
+points = 4
 
 [[lifestyle]]
 id = "high"
 cost = 10000
 starting-nuyen = { dice = 5, times = 500 }
 next = "luxury"
+tier = 4
+levels = { comforts = [4, 6], security = [4, 6], neighborhood = [5, 6] }
+points = 6
 covers-upkeep = true
 
 [[lifestyle]]
 id = "luxury"
 cost = 100000
 starting-nuyen = { dice = 6, times = 1000 }
+tier = 5
+levels = { comforts = [5, 7], security = [5, 8], neighborhood = [5, 7] }
+points = 12
 covers-upkeep = true
+
+[[lifestyle]]
+id = "bolt-hole"
+cost = 1000
+starting-nuyen = { dice = 2, times = 40 }
+next = "low"
+tier = 1
+levels = { comforts = [1, 2], security = [1, 4], neighborhood = [1, 4] }
+points = 4
+special = true
+unused-is-free = true
+included = ["not-a-home"]
+without = ["service", "outing"]
+
+[[lifestyle]]
+id = "traveler"
+cost = 3000
+starting-nuyen = { dice = 3, times = 60 }
+next = "middle"
+tier = 2
+levels = { comforts = [2, 4], security = [2, 4], neighborhood = [2, 4] }
+points = 2
+special = true
+rolls-points = true
+provides = ["asset", "service"]
+without = ["outing"]
+
+[[lifestyle]]
+id = "commercial"
+cost = 8000
+starting-nuyen = { dice = 4, times = 100 }
+next = "high"
+tier = 3
+levels = { comforts = [3, 4], security = [3, 7], neighborhood = [4, 6] }
+points = 4
+special = true

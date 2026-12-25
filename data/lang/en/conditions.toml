@@ -238,9 +238,37 @@ source = { book = "sr5", page = 75 }
 name = "Acting and Influence group skills on someone at conversation distance who can smell you, never for magic"
 source = { book = "sr5", page = 460 }
 
+[in-the-bat-cave]
+name = "Academic knowledge skills with a kit in the bat cave"
+source = { book = "rf", page = 224 }
+
+[in-the-cramped-home]
+name = "Skill tests with Logic in the cramped home (limit at least 1)"
+source = { book = "sr5", page = 370 }
+
+[in-the-cramped-workplace]
+name = "Tests in the cramped garage or workshop"
+source = { book = "rf", page = 225 }
+
+[in-the-equipped-workplace]
+name = "Skill tests that fit the special work area in the garage or workshop"
+source = { book = "rf", page = 226 }
+
+[in-the-hazardous-workplace]
+name = "Tests in the hazardous garage or workshop"
+source = { book = "rf", page = 226 }
+
 [in-the-open]
 name = "Magic tests under the open sky or in very large rooms (doubled in a large crowd)"
 source = { book = "hs", page = 47 }
+
+[in-the-special-work-area]
+name = "Skill tests that fit the special work area at home"
+source = { book = "sr5", page = 370 }
+
+[in-the-zen-den]
+name = "Interest knowledge skills that fit the hobby, in the zen den"
+source = { book = "rf", page = 224 }
 
 [in-tight-spaces]
 name = "In tight spaces; on a failure -1 on all tests while feeling confined"

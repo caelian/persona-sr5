@@ -1,21 +1,103 @@
-# Core p.370 / GRW p.374. `percent` of the lifestyle's own cost, `cost` in nuyen a month.
+# Core p.370 / GRW p.374; Run Faster p.224-226 / Schattenläufer p.229-231. `percent` of the
+# lifestyle's own cost, or of what it is `on`, `cost` in nuyen a month, `points`: lifestyle
+# points it gives or takes, `response`: levels better the area counts as for security.
 
 [[lifestyle-option]]
 id = "special-work-area"
 cost = 1000
+effects = [{ limit = { by = 2, when = "in-the-special-work-area" } }]
 
 [[lifestyle-option]]
 id = "extra-secure"
 percent = 20
+response = 1
 
 [[lifestyle-option]]
 id = "obscure"
 percent = 10
+points = 1
+excludes = ["discreet-deliveryman", "candyman"]
 
 [[lifestyle-option]]
 id = "cramped"
 percent = -10
+points = 1
+effects = [{ limit = { pool = { attribute = "logic" }, by = -2, when = "in-the-cramped-home" } }]
 
 [[lifestyle-option]]
 id = "dangerous-area"
 percent = -20
+points = 1
+response = -1
+
+[[lifestyle-option]]
+id = "angry-drunk"
+points = 1
+excludes = ["local-bar-patron", "patron-private-club"]
+excludes-everywhere = true
+
+[[lifestyle-option]]
+id = "corporate-owned"
+points = -3
+levels = { comforts = 1, security = 1 }
+maximums = { comforts = 1, security = 1 }
+requires = { quality-option = { id = "sinner-layered", options = ["corporate", "corporate-limited"] } }
+
+[[lifestyle-option]]
+id = "hotel-california"
+points = 1
+
+[[lifestyle-option]]
+id = "maid-is-out"
+points = 1
+maximums = { comforts = -1 }
+excludes = ["cleaning", "cleaning-mage", "cleaning-pollution"]
+
+[[lifestyle-option]]
+id = "not-a-home"
+points = 1
+maximums = { comforts = -1 }
+
+[[lifestyle-option]]
+id = "safehouse"
+cost = 500
+provides = ["asset"]
+
+[[lifestyle-option]]
+id = "thrifty"
+points = -2
+cost = -1000
+only = "traveler"
+
+[[lifestyle-option]]
+id = "w-zone"
+points = 1
+levels = { neighborhood = -1 }
+remote = true
+
+[[lifestyle-option]]
+id = "one-good-thing"
+on = "small-asset"
+only = "traveler"
+
+[[lifestyle-option]]
+id = "cramped-workplace"
+on = "workplace"
+percent = -10
+points = 1
+effects = [{ limit = { by = -2, when = "in-the-cramped-workplace" } }]
+
+[[lifestyle-option]]
+id = "safety-third"
+on = "workplace"
+repeatable = true
+points = 1
+requires = { any = [{ gear = "tool-shop" }, { gear = "tool-facility" }] }
+effects = [{ glitch = { by = -1, when = "in-the-hazardous-workplace" } }]
+
+[[lifestyle-option]]
+id = "work-area-workplace"
+on = "workplace"
+repeatable = true
+cost = 1000
+effects = [{ limit = { by = 2, when = "in-the-equipped-workplace" } }]

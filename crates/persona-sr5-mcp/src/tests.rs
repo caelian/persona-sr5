@@ -148,6 +148,20 @@ fn lifestyles_come_with_their_cost() {
     let costs = json!([{ "lifestyle": "Low", "nuyen-a-month": 2000, "nuyen-in-all": 6000 }]);
     let read = desk.read(None).unwrap();
     assert_eq!(read["values"]["lifestyles"], costs);
+
+    // With Run Faster its levels and points come along.
+    let mut c = only(&desk);
+    c.rules.allow_book("rf", true);
+    let revision = read["revision"].as_str().unwrap();
+    desk.replace(None, revision, false, c).unwrap();
+    let read = desk.read(None).unwrap();
+    let home = &read["values"]["lifestyles"][0];
+    assert_eq!(
+        home["levels"]["security"],
+        json!({ "level": 2, "maximum": 3 })
+    );
+    assert_eq!(home["points-available"], 3);
+    assert_eq!(home["response-time"], "1D6 × 12 minutes");
 }
 
 #[test]

@@ -597,7 +597,7 @@ pub struct ComplexForm {
     pub per_matrix_attribute: bool,
 }
 
-/// Core p.369, GRW p.372.
+/// Core p.369, GRW p.372; its levels and points Run Faster p.216-218, SL p.220-223.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub struct Lifestyle {
@@ -607,11 +607,103 @@ pub struct Lifestyle {
     pub starting_nuyen: StartingNuyen,
     /// The next higher lifestyle.
     pub next: Option<String>,
+    /// How high it is among the lifestyles (Hard Targets p.139).
+    pub tier: u8,
+    pub levels: BTreeMap<LifestyleCategory, LevelRange>,
+    /// Lifestyle points.
+    pub points: u8,
+    /// Has 1D6 more points, rolled every month.
+    #[serde(default)]
+    pub rolls_points: bool,
+    /// Nuyen a month for each raised level, instead of a share of `cost`.
+    pub level_cost: Option<u32>,
+    /// The Core options are not for it.
     #[serde(default)]
     pub no_options: bool,
     /// Whether it pays for `Stat::Upkeep` too.
     #[serde(default)]
     pub covers_upkeep: bool,
+    /// Beside the others: what is `free_from` it is free with no other lifestyle.
+    #[serde(default)]
+    pub special: bool,
+    /// Costs nothing in a month it isn't used.
+    #[serde(default)]
+    pub unused_is_free: bool,
+    /// Options that are part of it, their effects counted already.
+    #[serde(default)]
+    pub included: Vec<String>,
+    /// The entertainments it can't have.
+    #[serde(default)]
+    pub without: Vec<EntertainmentKind>,
+    /// The entertainments that come with it, for neither nuyen nor points.
+    #[serde(default)]
+    pub provides: Vec<EntertainmentKind>,
+}
+
+/// Run Faster p.218-219, SL p.223-224.
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize, JsonSchema,
+)]
+#[serde(rename_all = "kebab-case")]
+pub enum LifestyleCategory {
+    /// Comforts & Necessities.
+    Comforts,
+    Security,
+    Neighborhood,
+}
+
+impl LifestyleCategory {
+    pub const ALL: [Self; 3] = [Self::Comforts, Self::Security, Self::Neighborhood];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Comforts => "Comforts & Necessities",
+            Self::Security => "Security",
+            Self::Neighborhood => "Neighborhood",
+        }
+    }
+}
+
+/// The level a lifestyle has and the one it can be raised to.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+pub struct LevelRange(pub u8, pub u8);
+
+/// Run Faster p.220-222, SL p.225.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum EntertainmentKind {
+    /// Part of the home or near it, for everyone who lives there.
+    Asset,
+    Service,
+    Outing,
+}
+
+/// Run Faster p.219-224, SL p.224-229.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub struct Entertainment {
+    pub id: String,
+    pub kind: EntertainmentKind,
+    /// Lifestyle points, the fewest with `max_points`.
+    pub points: u8,
+    pub max_points: Option<u8>,
+    /// Nuyen a month.
+    pub cost: u32,
+    /// The lowest lifestyle that pays for it.
+    pub free_from: Option<String>,
+    /// A lifestyle the character has to have, for this home or another.
+    pub needs_lifestyle: Option<String>,
+    /// More than one in a home.
+    #[serde(default)]
+    pub repeatable: bool,
+    /// Is a certain bar, city, item and the like.
+    #[serde(default)]
+    pub named: bool,
+    /// A garage or workshop, which some options are for.
+    #[serde(default)]
+    pub workplace: bool,
+    #[serde(default)]
+    pub effects: Vec<Effect>,
 }
 
 /// What a character starts with on this primary lifestyle: the sum of the `dice` `times` this
@@ -623,17 +715,62 @@ pub struct StartingNuyen {
     pub times: u32,
 }
 
-/// Core p.370, GRW p.374.
+/// Core p.370, GRW p.374; Run Faster p.224-226, SL p.229-231.
 #[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub struct LifestyleOption {
     pub id: String,
-    /// Of the lifestyle's own cost.
+    #[serde(default)]
+    pub on: OptionOn,
+    /// Of the cost of the lifestyle, or of the asset it is `on`.
     #[serde(default)]
     pub percent: i32,
     /// Nuyen a month.
     #[serde(default)]
-    pub cost: u32,
+    pub cost: i32,
+    /// Lifestyle points it gives or takes.
+    #[serde(default)]
+    pub points: i8,
+    /// Added to the levels of the home.
+    #[serde(default)]
+    pub levels: BTreeMap<LifestyleCategory, i8>,
+    /// Added to their maximums.
+    #[serde(default)]
+    pub maximums: BTreeMap<LifestyleCategory, i8>,
+    /// How many levels better security takes the neighborhood for.
+    #[serde(default)]
+    pub response: i8,
+    /// Security takes 1D6 hours longer.
+    #[serde(default)]
+    pub remote: bool,
+    /// Entertainments the home can't have, or with `excludes_everywhere` no home.
+    #[serde(default)]
+    pub excludes: Vec<String>,
+    #[serde(default)]
+    pub excludes_everywhere: bool,
+    /// Like `Lifestyle::provides`.
+    #[serde(default)]
+    pub provides: Vec<EntertainmentKind>,
+    /// The one lifestyle it is for.
+    pub only: Option<String>,
+    pub requires: Option<Requirement>,
+    /// More than one on the same asset.
+    #[serde(default)]
+    pub repeatable: bool,
+    #[serde(default)]
+    pub effects: Vec<Effect>,
+}
+
+/// What a lifestyle option is for.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum OptionOn {
+    #[default]
+    Home,
+    /// A garage or workshop.
+    Workplace,
+    /// An asset of one or two points.
+    SmallAsset,
 }
 
 /// Core p.308, GRW p.308. Costs are in Power Points; exactly one is set.

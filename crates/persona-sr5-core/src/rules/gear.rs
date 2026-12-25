@@ -473,10 +473,10 @@ impl Gear {
     /// What is worn helps in some situations only, an implant or a focus may do so always.
     fn supports(&self, effect: &Effect) -> bool {
         let (pool, when) = match effect {
-            Effect::Dice { pool, when, .. } => (pool.as_ref(), when),
-            Effect::Limit { pool, when, .. } | Effect::Threshold { pool, when, .. } => {
-                (Some(pool), when)
+            Effect::Dice { pool, when, .. } | Effect::Limit { pool, when, .. } => {
+                (pool.as_ref(), when)
             }
+            Effect::Threshold { pool, when, .. } => (Some(pool), when),
             Effect::Grant { .. } => return self.is_implant(),
             Effect::Modify { stat, .. } => {
                 let supported = matches!(

@@ -238,9 +238,37 @@ source = { book = "sr5-de", page = 87 }
 name = "Schauspielerei- und Einfluss-Fertigkeiten bei Personen in Unterhaltungsentfernung, die den Charakter riechen können, nie für Magie"
 source = { book = "sr5-de", page = 465 }
 
+[in-the-bat-cave]
+name = "Akademische Wissensfertigkeiten mit Werkzeugkiste in der Bat-Höhle"
+source = { book = "sl-de", page = 227 }
+
+[in-the-cramped-home]
+name = "Fertigkeitsproben mit Logik in der beengten Wohnung (Limit mindestens 1)"
+source = { book = "sr5-de", page = 374 }
+
+[in-the-cramped-workplace]
+name = "Proben in der beengten Garage oder Werkstatt"
+source = { book = "sl-de", page = 229 }
+
+[in-the-equipped-workplace]
+name = "Fertigkeitsproben, die zum speziellen Arbeitsbereich in Garage oder Werkstatt passen"
+source = { book = "sl-de", page = 231 }
+
+[in-the-hazardous-workplace]
+name = "Proben in der gefährlichen Garage oder Werkstatt"
+source = { book = "sl-de", page = 230 }
+
 [in-the-open]
 name = "Proben mit Magie unter freiem Himmel oder in sehr großen Räumen (verdoppelt bei einer großen Menschenmenge)"
 source = { book = "ck", page = 46 }
+
+[in-the-special-work-area]
+name = "Fertigkeitsproben, die zum speziellen Arbeitsbereich der Wohnung passen"
+source = { book = "sr5-de", page = 374 }
+
+[in-the-zen-den]
+name = "Hobbywissensfertigkeiten, die zum Hobby passen, im Hobbyraum"
+source = { book = "sl-de", page = 227 }
 
 [in-tight-spaces]
 name = "In engen Räumen; sonst -1 auf alle Proben, solange man sich eingeengt fühlt"
