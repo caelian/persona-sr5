@@ -116,3 +116,19 @@ fn karma_splits_groups_for_point_buy_only() {
     );
     assert_eq!(active(&priority), 42 + 30 + 30 + 6);
 }
+
+#[test]
+fn a_metavariant_costs_its_own_karma() {
+    let rules = rules();
+    let mut c = Character::from_toml(BRICK).unwrap();
+    c.metatype = "metatype/fomorian".into();
+    assert_eq!(c.karma(&rules).metatype, 100);
+    let mut c = Character::from_toml(PRIORITY).unwrap();
+    let (before, _) = c.karma_budget(&rules);
+    let attributes = c.karma(&rules).attributes;
+    c.metatype = "metatype/wakyambi".into();
+    assert_eq!(c.karma(&rules).metatype, 12);
+    let (after, _) = c.karma_budget(&rules);
+    let more = i64::from(c.karma(&rules).attributes) - i64::from(attributes);
+    assert_eq!(after - before, 12 + more);
+}

@@ -7,7 +7,7 @@ pub fn attribute_start(rules: &Rules, c: &Character, attribute: Attribute) -> Op
         let (own, start) = c.magic_start(rules)?;
         return (own == attribute).then_some(start);
     }
-    let metatype = rules.metatypes.iter().find(|m| m.id == c.metatype)?;
+    let metatype = rules.metatype(&c.metatype)?;
     Some(metatype.attributes.get(attribute)?.min)
 }
 
@@ -69,7 +69,7 @@ fn set_attribute(character: &mut Character, attribute: Attribute, min: u8, ratin
 
 /// The ranks of a natural attribute above the metatype's start.
 pub(super) fn attribute_ranks(rules: &Rules, character: &Character, attribute: Attribute) -> u8 {
-    let metatype = rules.metatypes.iter().find(|m| m.id == character.metatype);
+    let metatype = rules.metatype(&character.metatype);
     let range = metatype.and_then(|m| m.attributes.get(attribute));
     let rating = character.attributes.get(&attribute).copied().unwrap_or(0);
     range.map_or(0, |range| rating.saturating_sub(range.min))
@@ -78,7 +78,7 @@ pub(super) fn attribute_ranks(rules: &Rules, character: &Character, attribute: A
 /// The natural ratings start from the new metatype's minimums and keep their ranks, up
 /// to its maximums.
 pub fn set_metatype(rules: &Rules, character: &mut Character, id: String) {
-    let Some(metatype) = rules.metatypes.iter().find(|m| m.id == id) else {
+    let Some(metatype) = rules.metatype(&id) else {
         return;
     };
     let ranks = NATURAL.map(|a| (a, attribute_ranks(rules, character, a)));
@@ -191,11 +191,7 @@ mod tests {
         c.attributes.insert(Attribute::Logic, 6);
         c.attribute_points = [(Attribute::Logic, 5), (Attribute::Body, 2)].into();
         set_metatype(&rules, &mut c, "metatype/troll".into());
-        let troll = rules
-            .metatypes
-            .iter()
-            .find(|m| m.id == "metatype/troll")
-            .unwrap();
+        let troll = rules.metatype("metatype/troll").unwrap();
         let range = |a| troll.attributes.get(a).unwrap();
         let logic = range(Attribute::Logic);
         assert!(logic.max < 6);

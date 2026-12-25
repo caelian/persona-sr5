@@ -296,7 +296,7 @@ kind = "negative"
 # Ruling: Physical Tests = tests using a Physical attribute (GRW p.89); while exposed (GRW p.89, DE wins).
 karma-parts.prevalence = [{ id = "uncommon", karma = 2 }, { id = "common", karma = 7 }]
 karma-parts.severity = [{ id = "mild", karma = 3 }, { id = "moderate", karma = 8 }, { id = "severe", karma = 13 }, { id = "extreme", karma = 18 }]
-details = ["pollutants"]
+details = ["pollutants", "sunlight"]
 detail = true
 effects = [
     { dice = { pool = { attributes = "physical" }, by = { severity = { mild = -2, moderate = -4 } }, when = "condition/allergen-exposure" } },
@@ -1594,3 +1594,147 @@ karma = 10
 details = ["drake"]
 requires = { not = { quality = "quality/drake" } }
 detail = true
+
+[[quality]]
+id = "quality/arcane-arrester-1"
+kind = "positive"
+# 2 dice to resist any spell, or against one without resistance.
+unmodelled = true
+
+[[quality]]
+id = "quality/arcane-arrester-2"
+kind = "positive"
+# 4 dice to resist any spell, or against one without resistance.
+unmodelled = true
+
+[[quality]]
+id = "quality/bark-skin"
+kind = "positive"
+# Armor +2.
+unmodelled = true
+
+[[quality]]
+id = "quality/celerity"
+kind = "positive"
+# Walk and run rate, Sprint increase.
+unmodelled = true
+
+[[quality]]
+id = "quality/elongated-limbs"
+kind = "positive"
+# Reach +1, dearer clothing and armor.
+unmodelled = true
+
+[[quality]]
+id = "quality/fangs"
+kind = "positive"
+# Natural weapon.
+unmodelled = true
+
+[[quality]]
+id = "quality/glamour"
+kind = "positive"
+# Social limit, Social skills, Distinctive Style.
+unmodelled = true
+
+[[quality]]
+id = "quality/goring-horns"
+kind = "positive"
+# Natural weapon.
+unmodelled = true
+
+[[quality]]
+id = "quality/keen-eared"
+kind = "positive"
+# Perception by hearing.
+unmodelled = true
+
+[[quality]]
+id = "quality/monkey-paws"
+kind = "positive"
+# Climbing, Gymnastics, zero gravity.
+unmodelled = true
+
+[[quality]]
+id = "quality/ogre-stomach"
+kind = "positive"
+# Lifestyle cost, ingested toxins.
+unmodelled = true
+
+[[quality]]
+id = "quality/photometabolism"
+kind = "positive"
+# Lifestyle cost, Social tests in the dark.
+unmodelled = true
+
+[[quality]]
+id = "quality/prehensile-tail"
+kind = "positive"
+# Balance, sitting, social stigma.
+unmodelled = true
+
+[[quality]]
+id = "quality/satyr-legs"
+kind = "positive"
+# Run rate, Sprint increase, kicks, social stigma.
+unmodelled = true
+
+[[quality]]
+id = "quality/shiva-arms"
+kind = "positive"
+# Two more arms, social stigma.
+unmodelled = true
+
+[[quality]]
+id = "quality/underwater-vision"
+kind = "positive"
+# Visibility under water.
+unmodelled = true
+
+[[quality]]
+id = "quality/webbed-digits"
+kind = "positive"
+# Swimming, fine manipulation.
+unmodelled = true
+
+[[quality]]
+id = "quality/cyclopean-eye"
+kind = "negative"
+# Combat and precision tests, no cybereyes, social stigma.
+unmodelled = true
+
+[[quality]]
+id = "quality/neoteny"
+kind = "negative"
+# Physical monitor, lifestyle cost, social stigma.
+unmodelled = true
+
+[[quality]]
+id = "quality/nocturnal"
+kind = "negative"
+# Mental attributes by day.
+unmodelled = true
+
+[[quality]]
+id = "quality/poor-self-control-vindictive"
+kind = "negative"
+# Composure test against revenge.
+unmodelled = true
+
+[[quality]]
+id = "quality/striking-skin-pigmentation"
+kind = "negative"
+# Being identified.
+unmodelled = true
+
+[[quality]]
+id = "quality/symbiosis"
+kind = "negative"
+# Attunement to the home.
+unmodelled = true
+
+[[quality]]
+id = "quality/unusual-hair"
+kind = "negative"
+# Being identified.
+unmodelled = true

@@ -4,6 +4,7 @@
 # `free-skills` without `category`/`groups` = any active skill; `groups` lists
 # the groups whose member skills qualify (for `free-skill-groups`: the groups
 # themselves). `spells` counts spells, rituals and alchemical preparations.
+# Metavariants: RF p.106-107 / SL-DE p.82-83.
 # Where the editions differ, the German one is followed (errata folded in):
 # - technomancer: three skills from Electronics/Cracking/Tasking and 7/4/3
 #   complex forms at A/B/C (EN: two Resonance skills, 5/2/1 complex forms);
@@ -17,7 +18,30 @@ attribute-points = 24
 skill-points = 46
 skill-group-points = 10
 resources = { street = 75000, standard = 450000, prime = 500000 }
-special-attribute-points = { "metatype/human" = 9, "metatype/elf" = 8, "metatype/dwarf" = 7, "metatype/ork" = 7, "metatype/troll" = 5 }
+
+[A.special-attribute-points]
+"metatype/human" = 9
+"metatype/elf" = 8
+"metatype/dwarf" = 7
+"metatype/ork" = 7
+"metatype/troll" = 5
+"metatype/nartaki" = 8
+"metatype/dryad" = 8
+"metatype/nocturna" = 8
+"metatype/wakyambi" = 8
+"metatype/xapiri-thepe" = 8
+"metatype/gnome" = 7
+"metatype/hanuman" = 7
+"metatype/koborokuru" = 7
+"metatype/menehune" = 7
+"metatype/hobgoblin" = 7
+"metatype/ogre" = 7
+"metatype/oni" = 7
+"metatype/satyr" = 7
+"metatype/cyclops" = 5
+"metatype/fomorian" = 5
+"metatype/giant" = 5
+"metatype/minotaur" = 5
 
 [A.magic."magic-type/magician"]
 rating = 6
@@ -40,7 +64,30 @@ attribute-points = 20
 skill-points = 36
 skill-group-points = 5
 resources = { street = 50000, standard = 275000, prime = 325000 }
-special-attribute-points = { "metatype/human" = 7, "metatype/elf" = 6, "metatype/dwarf" = 4, "metatype/ork" = 4, "metatype/troll" = 0 }
+
+[B.special-attribute-points]
+"metatype/human" = 7
+"metatype/elf" = 6
+"metatype/dwarf" = 4
+"metatype/ork" = 4
+"metatype/troll" = 0
+"metatype/nartaki" = 6
+"metatype/dryad" = 6
+"metatype/nocturna" = 6
+"metatype/wakyambi" = 6
+"metatype/xapiri-thepe" = 6
+"metatype/gnome" = 4
+"metatype/hanuman" = 4
+"metatype/koborokuru" = 4
+"metatype/menehune" = 4
+"metatype/hobgoblin" = 4
+"metatype/ogre" = 4
+"metatype/oni" = 4
+"metatype/satyr" = 4
+"metatype/cyclops" = 0
+"metatype/fomorian" = 0
+"metatype/giant" = 0
+"metatype/minotaur" = 0
 
 [B.magic."magic-type/magician"]
 rating = 4
@@ -71,7 +118,25 @@ attribute-points = 16
 skill-points = 28
 skill-group-points = 2
 resources = { street = 25000, standard = 140000, prime = 210000 }
-special-attribute-points = { "metatype/human" = 5, "metatype/elf" = 3, "metatype/dwarf" = 1, "metatype/ork" = 0 }
+
+[C.special-attribute-points]
+"metatype/human" = 5
+"metatype/elf" = 3
+"metatype/dwarf" = 1
+"metatype/ork" = 0
+"metatype/nartaki" = 4
+"metatype/dryad" = 3
+"metatype/nocturna" = 3
+"metatype/wakyambi" = 3
+"metatype/xapiri-thepe" = 3
+"metatype/gnome" = 1
+"metatype/hanuman" = 1
+"metatype/koborokuru" = 1
+"metatype/menehune" = 1
+"metatype/hobgoblin" = 0
+"metatype/ogre" = 0
+"metatype/oni" = 0
+"metatype/satyr" = 0
 
 [C.magic."magic-type/magician"]
 rating = 3
@@ -100,7 +165,15 @@ attribute-points = 14
 skill-points = 22
 skill-group-points = 0
 resources = { street = 15000, standard = 50000, prime = 150000 }
-special-attribute-points = { "metatype/human" = 3, "metatype/elf" = 0 }
+
+[D.special-attribute-points]
+"metatype/human" = 3
+"metatype/elf" = 0
+"metatype/nartaki" = 2
+"metatype/dryad" = 0
+"metatype/nocturna" = 0
+"metatype/wakyambi" = 0
+"metatype/xapiri-thepe" = 0
 
 [D.magic."magic-type/adept"]
 rating = 2
@@ -114,4 +187,7 @@ attribute-points = 12
 skill-points = 18
 skill-group-points = 0
 resources = { street = 6000, standard = 6000, prime = 100000 }
-special-attribute-points = { "metatype/human" = 1 }
+
+[E.special-attribute-points]
+"metatype/human" = 1
+"metatype/nartaki" = 1

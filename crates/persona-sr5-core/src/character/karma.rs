@@ -64,7 +64,7 @@ impl Character {
         rules: &Rules,
         attributes: &[Attribute],
     ) -> Vec<Vec<(usize, u32)>> {
-        let metatype = rules.metatypes.iter().find(|m| m.id == self.metatype);
+        let metatype = rules.metatype(&self.metatype);
         attributes
             .iter()
             .map(|&a| {
@@ -203,6 +203,9 @@ impl Character {
                 .as_ref()
                 .and_then(|m| rates.magic_type_karma.get(&m.kind))
                 .map_or(0, |&k| u32::from(k));
+        } else {
+            let metatype = rules.metatype(&self.metatype);
+            karma.metatype = metatype.map_or(0, |m| u32::from(m.priority_karma));
         }
         karma.gear = u32::from(self.gear_karma);
         let bonded = self.bonded_foci();
@@ -369,9 +372,7 @@ impl Character {
         let start = match self.magic_start(rules) {
             Some((a, start)) if a == attribute => Some(start),
             _ => rules
-                .metatypes
-                .iter()
-                .find(|m| m.id == self.metatype)
+                .metatype(&self.metatype)
                 .and_then(|m| m.attributes.get(attribute))
                 .map(|range| range.min),
         };

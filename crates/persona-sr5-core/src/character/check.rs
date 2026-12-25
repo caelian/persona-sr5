@@ -7,7 +7,7 @@ impl Character {
         let points_allowed = !matches!(self.creation, Creation::PointBuy { .. });
         let points_error = |what: &str| format!("{what}: points need priority or sum-to-ten");
 
-        let metatype = rules.metatypes.iter().find(|m| m.id == self.metatype);
+        let metatype = rules.metatype(&self.metatype);
         if metatype.is_none() {
             errors.push(format!("unknown metatype `{}`", self.metatype));
         }

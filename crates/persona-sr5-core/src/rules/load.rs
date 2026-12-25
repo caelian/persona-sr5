@@ -71,6 +71,10 @@ const CATEGORIES: [&str; 26] = [
 type Index<'a> = BTreeMap<(&'a str, &'a str), Vec<&'a str>>;
 
 impl Rules {
+    pub fn metatype(&self, id: &str) -> Option<&Metatype> {
+        self.metatypes.iter().find(|m| m.id == id)
+    }
+
     pub fn members<'a>(&'a self, group: &'a str) -> impl Iterator<Item = &'a Skill> {
         self.skills
             .iter()
@@ -815,6 +819,13 @@ impl Rules {
             report(errors, POINT_BUY, id, problems);
         }
         for m in &self.metatypes {
+            if let Some(base) = &m.variant_of {
+                let base = self.metatype(base);
+                if base.is_none_or(|b| b.variant_of.is_some()) {
+                    let problem = "`variant-of` is not a metatype of its own";
+                    errors.push(LoadError::new("metatypes.toml", Some(&m.id), problem));
+                }
+            }
             if !self.point_buy.metatype_karma.contains_key(&m.id) {
                 errors.push(LoadError::new(
                     POINT_BUY,

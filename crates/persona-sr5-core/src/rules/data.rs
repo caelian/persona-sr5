@@ -31,6 +31,12 @@ pub const HARD_TARGETS: &str = "book/ht";
 #[serde(deny_unknown_fields)]
 pub struct Metatype {
     pub id: String,
+    /// The metatype a metavariant belongs to and counts as.
+    #[serde(rename = "variant-of")]
+    pub variant_of: Option<String>,
+    /// Karma it costs on top of its priority letter.
+    #[serde(default, rename = "priority-karma")]
+    pub priority_karma: u16,
     /// Meters added to the Run rate per hit on a Sprint test.
     #[serde(rename = "sprint-per-hit")]
     pub sprint_per_hit: u8,

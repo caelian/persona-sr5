@@ -103,7 +103,7 @@ impl Character {
             }
         }
 
-        if let Some(metatype) = rules.metatypes.iter().find(|m| m.id == self.metatype) {
+        if let Some(metatype) = rules.metatype(&self.metatype) {
             let mut at_max = Vec::new();
             for &attribute in self.attributes.keys() {
                 let rating = self.natural(rules, attribute);

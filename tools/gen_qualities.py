@@ -181,7 +181,7 @@ effects = [
 ]''')
 # Ruling: Physical Tests = tests using a Physical attribute (GRW p.89); while exposed (GRW p.89, DE wins).
 q("allergy", N, 'karma-parts.prevalence = [{ id = "uncommon", karma = 2 }, { id = "common", karma = 7 }]\n'
-  'karma-parts.severity = [{ id = "mild", karma = 3 }, { id = "moderate", karma = 8 }, { id = "severe", karma = 13 }, { id = "extreme", karma = 18 }]\ndetails = ["pollutants"]', ("Allergy", 78), ("Allergie", 88),
+  'karma-parts.severity = [{ id = "mild", karma = 3 }, { id = "moderate", karma = 8 }, { id = "severe", karma = 13 }, { id = "extreme", karma = 18 }]\ndetails = ["pollutants", "sunlight"]', ("Allergy", 78), ("Allergie", 88),
   extra='''effects = [
     { dice = { pool = { attributes = "physical" }, by = { severity = { mild = -2, moderate = -4 } }, when = "condition/allergen-exposure" } },
     { dice = { by = { severity = { severe = -4, extreme = -6 } }, when = "condition/allergen-exposure" } },
@@ -656,6 +656,36 @@ hs("latent-dracomorphosis", 5, ("Latent Dracomorphosis", 164), ("Latente Dracomo
 # Run Faster p.159 / Schattenläufer p.133. A drake has it for no Karma (HS p.163).
 q("wanted", N, 'karma = 10\ndetails = ["drake"]', ("Wanted", 159, "rf"), ("Gesucht", 133, "sl-de"), requires=f'{{ not = {DRAKE} }}')
 
+# Racial traits of the metavariants (RF p.111-122, p.158 / SL-DE p.89-100, p.136). Without a
+# price they only come with the metatype; as metagenic qualities changelings can buy them.
+def racial(id, kind, en, de, note):
+    q(id, kind, None, (*en, "rf"), (*de, "sl-de"), note=note)
+
+racial("arcane-arrester-1", P, ("Arcane Arrester (1)", 111), ("Arkaner Blitzableiter (1)", 89), "2 dice to resist any spell, or against one without resistance.")
+racial("arcane-arrester-2", P, ("Arcane Arrester (2)", 111), ("Arkaner Blitzableiter (2)", 89), "4 dice to resist any spell, or against one without resistance.")
+racial("bark-skin", P, ("Dermal Alteration (Bark Skin)", 113), ("Hautveränderung (Rindenhaut)", 92), "Armor +2.")
+racial("celerity", P, ("Celerity", 113), ("Schnelligkeit", 95), "Walk and run rate, Sprint increase.")
+racial("elongated-limbs", P, ("Elongated Limbs", 114), ("Verlängerte Gliedmaßen", 96), "Reach +1, dearer clothing and armor.")
+racial("fangs", P, ("Fangs", 115), ("Fangzähne", 91), "Natural weapon.")
+racial("glamour", P, ("Glamour", 115), ("Feenglanz", 91), "Social limit, Social skills, Distinctive Style.")
+racial("goring-horns", P, ("Goring Horns", 115), ("Spitze Hörner", 95), "Natural weapon.")
+racial("keen-eared", P, ("Keen-Eared", 116), ("Hellhörig", 92), "Perception by hearing.")
+racial("monkey-paws", P, ("Monkey Paws", 116), ("Affenfüße", 89), "Climbing, Gymnastics, zero gravity.")
+racial("ogre-stomach", P, ("Ogre Stomach", 117), ("Ogermagen", 94), "Lifestyle cost, ingested toxins.")
+racial("photometabolism", P, ("Photometabolism", 117), ("Photometabolismus", 94), "Lifestyle cost, Social tests in the dark.")
+racial("prehensile-tail", P, ("Functional Tail (Prehensile)", 115), ("Funktionaler Schwanz (Greifschwanz)", 91), "Balance, sitting, social stigma.")
+racial("satyr-legs", P, ("Satyr Legs", 118), ("Satyrbeine", 94), "Run rate, Sprint increase, kicks, social stigma.")
+racial("shiva-arms", P, ("Shiva Arms", 118), ("Shiva-Arme", 95), "Two more arms, social stigma.")
+racial("underwater-vision", P, ("Underwater Vision", 118), ("Unterwassersicht", 96), "Visibility under water.")
+racial("webbed-digits", P, ("Webbed Digits", 119), ("Schwimmhäute", 95), "Swimming, fine manipulation.")
+racial("cyclopean-eye", N, ("Cyclopean Eye", 120), ("Zyklopenauge", 100), "Combat and precision tests, no cybereyes, social stigma.")
+racial("neoteny", N, ("Neoteny", 121), ("Neotenie", 98), "Physical monitor, lifestyle cost, social stigma.")
+racial("nocturnal", N, ("Nocturnal", 121), ("Nachtaktiv", 98), "Mental attributes by day.")
+racial("poor-self-control-vindictive", N, ("Poor Self Control (Vindictive)", 158), ("Schlechte Selbstbeherrschung (Rachsucht)", 136), "Composure test against revenge.")
+racial("striking-skin-pigmentation", N, ("Striking Skin Pigmentation", 122), ("Auffällige Hautpigmentierung", 97), "Being identified.")
+racial("symbiosis", N, ("Symbiosis", 122), ("Symbiose", 99), "Attunement to the home.")
+racial("unusual-hair", N, ("Unusual Hair", 122), ("Ungewöhnliches Haar", 100), "Being identified.")
+
 # Notoriety per quality (see the header comment it writes).
 NOTORIETY = {id: -1 for id in ["blandness", "first-impression", "lucky"]}
 NOTORIETY |= {id: 1 for id in [
@@ -702,7 +732,8 @@ CHOICES = {
     "allergy": [
         ("prevalence", "Prevalence", "Häufigkeit"), ("uncommon", "Uncommon", "Selten"),
         ("common", "Common", "Häufig"), *SEVERITY, ("extreme", "Extreme", "Extrem"),
-        ("detail", "Allergen", "Allergen"), ("pollutants", "Pollutants", "Schadstoffe")],
+        ("detail", "Allergen", "Allergen"), ("pollutants", "Pollutants", "Schadstoffe"),
+        ("sunlight", "Sunlight", "Sonnenlicht")],
     "dependents": [
         ("commitment", "Commitment", "Verpflichtung"),
         ("occasional-nuisance", "Occasional nuisance", "Gelegentlich lästig"),
@@ -772,7 +803,8 @@ for id, kind, cost, requires, extra, note, en, de in Q:
     lines = ["[[quality]]", f'id = "quality/{id}"', f'kind = "{kind}"']
     if id in pre:
         lines.append(pre[id])
-    lines.append(cost)
+    if cost:
+        lines.append(cost)
     if requires:
         lines.append(f"requires = {requires}")
     if id in TAKES_DETAIL:

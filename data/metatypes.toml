@@ -85,3 +85,387 @@ logic = { min = 1, max = 5 }
 intuition = { min = 1, max = 5 }
 charisma = { min = 1, max = 4 }
 edge = { min = 1, max = 6 }
+
+# Metavariants: RF p.104 with its errata, SL-DE p.80 with its errata. `priority-karma`: RF p.106-107 /
+# SL-DE p.82-83, the same at every letter.
+[[metatype]]
+id = "metatype/nartaki"
+variant-of = "metatype/human"
+sprint-per-hit = 2
+effects = [
+    { grant = { quality = "quality/shiva-arms" } },
+    { grant = { quality = "quality/striking-skin-pigmentation" } },
+]
+
+[metatype.attributes]
+body = { min = 1, max = 6 }
+agility = { min = 1, max = 6 }
+reaction = { min = 1, max = 6 }
+strength = { min = 1, max = 6 }
+willpower = { min = 1, max = 6 }
+logic = { min = 1, max = 6 }
+intuition = { min = 1, max = 6 }
+charisma = { min = 1, max = 6 }
+edge = { min = 2, max = 7 }
+
+[[metatype]]
+id = "metatype/dryad"
+variant-of = "metatype/elf"
+sprint-per-hit = 2
+effects = [
+    { grant = { quality = "quality/glamour" } },
+    { grant = { quality = "quality/low-light-vision" } },
+    { grant = { quality = "quality/symbiosis" } },
+]
+
+[metatype.attributes]
+body = { min = 1, max = 6 }
+agility = { min = 2, max = 7 }
+reaction = { min = 1, max = 6 }
+strength = { min = 1, max = 5 }
+willpower = { min = 1, max = 6 }
+logic = { min = 1, max = 6 }
+intuition = { min = 1, max = 6 }
+charisma = { min = 3, max = 8 }
+edge = { min = 1, max = 6 }
+
+[[metatype]]
+id = "metatype/nocturna"
+variant-of = "metatype/elf"
+sprint-per-hit = 2
+effects = [
+    { grant = { quality = "quality/allergy", detail = "sunlight", parts = { prevalence = "common", severity = "mild" } } },
+    { grant = { quality = "quality/low-light-vision" } },
+    { grant = { quality = "quality/keen-eared" } },
+    { grant = { quality = "quality/nocturnal" } },
+    { grant = { quality = "quality/unusual-hair" } },
+]
+
+[metatype.attributes]
+body = { min = 1, max = 5 }
+agility = { min = 3, max = 8 }
+reaction = { min = 1, max = 6 }
+strength = { min = 1, max = 6 }
+willpower = { min = 1, max = 6 }
+logic = { min = 1, max = 6 }
+intuition = { min = 1, max = 6 }
+charisma = { min = 2, max = 7 }
+edge = { min = 1, max = 6 }
+
+[[metatype]]
+id = "metatype/wakyambi"
+variant-of = "metatype/elf"
+priority-karma = 12
+sprint-per-hit = 2
+effects = [
+    { grant = { quality = "quality/celerity" } },
+    { grant = { quality = "quality/elongated-limbs" } },
+    { grant = { quality = "quality/low-light-vision" } },
+]
+
+[metatype.attributes]
+body = { min = 1, max = 6 }
+agility = { min = 2, max = 7 }
+reaction = { min = 1, max = 6 }
+strength = { min = 1, max = 6 }
+willpower = { min = 1, max = 6 }
+logic = { min = 1, max = 5 }
+intuition = { min = 2, max = 7 }
+charisma = { min = 1, max = 6 }
+edge = { min = 1, max = 6 }
+
+[[metatype]]
+id = "metatype/xapiri-thepe"
+variant-of = "metatype/elf"
+sprint-per-hit = 2
+effects = [
+    { grant = { quality = "quality/allergy", detail = "pollutants", parts = { prevalence = "common", severity = "mild" } } },
+    { grant = { quality = "quality/low-light-vision" } },
+    { grant = { quality = "quality/photometabolism" } },
+]
+
+[metatype.attributes]
+body = { min = 1, max = 6 }
+agility = { min = 2, max = 7 }
+reaction = { min = 1, max = 6 }
+strength = { min = 1, max = 6 }
+willpower = { min = 1, max = 6 }
+logic = { min = 1, max = 5 }
+intuition = { min = 1, max = 6 }
+charisma = { min = 2, max = 7 }
+edge = { min = 1, max = 6 }
+
+[[metatype]]
+id = "metatype/gnome"
+variant-of = "metatype/dwarf"
+priority-karma = 7
+sprint-per-hit = 1
+effects = [
+    { grant = { quality = "quality/arcane-arrester-2" } },
+    { grant = { quality = "quality/neoteny" } },
+    { grant = { quality = "quality/thermographic-vision" } },
+    { modify = { stat = "lifestyle-cost", by = 20 } },
+]
+
+[metatype.attributes]
+body = { min = 1, max = 4 }
+agility = { min = 2, max = 7 }
+reaction = { min = 1, max = 6 }
+strength = { min = 1, max = 4 }
+willpower = { min = 2, max = 7 }
+logic = { min = 2, max = 7 }
+intuition = { min = 1, max = 6 }
+charisma = { min = 1, max = 6 }
+edge = { min = 1, max = 6 }
+
+[[metatype]]
+id = "metatype/hanuman"
+variant-of = "metatype/dwarf"
+priority-karma = 5
+sprint-per-hit = 1
+effects = [
+    { grant = { quality = "quality/monkey-paws" } },
+    { grant = { quality = "quality/prehensile-tail" } },
+    { grant = { quality = "quality/thermographic-vision" } },
+    { grant = { quality = "quality/unusual-hair" } },
+    { modify = { stat = "lifestyle-cost", by = 20 } },
+]
+
+[metatype.attributes]
+body = { min = 1, max = 6 }
+agility = { min = 2, max = 7 }
+reaction = { min = 1, max = 6 }
+strength = { min = 2, max = 7 }
+willpower = { min = 1, max = 6 }
+logic = { min = 1, max = 5 }
+intuition = { min = 2, max = 7 }
+charisma = { min = 1, max = 5 }
+edge = { min = 1, max = 6 }
+
+[[metatype]]
+id = "metatype/koborokuru"
+variant-of = "metatype/dwarf"
+sprint-per-hit = 1
+effects = [
+    { grant = { quality = "quality/celerity" } },
+    { grant = { quality = "quality/pathogen-toxin-resistance" } },
+    { grant = { quality = "quality/thermographic-vision" } },
+    { grant = { quality = "quality/unusual-hair" } },
+    { modify = { stat = "lifestyle-cost", by = 20 } },
+]
+
+[metatype.attributes]
+body = { min = 2, max = 7 }
+agility = { min = 1, max = 6 }
+reaction = { min = 1, max = 6 }
+strength = { min = 2, max = 7 }
+willpower = { min = 2, max = 7 }
+logic = { min = 1, max = 6 }
+intuition = { min = 1, max = 6 }
+charisma = { min = 1, max = 6 }
+edge = { min = 1, max = 6 }
+
+[[metatype]]
+id = "metatype/menehune"
+variant-of = "metatype/dwarf"
+# Resists toxins too as in SL-DE p.80 with its errata; RF errata: pathogens only (DE wins).
+priority-karma = 2
+sprint-per-hit = 1
+effects = [
+    { grant = { quality = "quality/pathogen-toxin-resistance" } },
+    { grant = { quality = "quality/thermographic-vision" } },
+    { grant = { quality = "quality/underwater-vision" } },
+    { grant = { quality = "quality/webbed-digits" } },
+    { modify = { stat = "lifestyle-cost", by = 20 } },
+]
+
+[metatype.attributes]
+body = { min = 2, max = 7 }
+agility = { min = 2, max = 7 }
+reaction = { min = 1, max = 5 }
+strength = { min = 2, max = 7 }
+willpower = { min = 1, max = 6 }
+logic = { min = 1, max = 6 }
+intuition = { min = 1, max = 6 }
+charisma = { min = 1, max = 6 }
+edge = { min = 1, max = 6 }
+
+[[metatype]]
+id = "metatype/hobgoblin"
+variant-of = "metatype/ork"
+# Body, Charisma and Keen-Eared from the RF errata; SL-DE p.80 has Body 1/6, Charisma 2/7
+# and no Keen-Eared (ruling, user 2026-12-25: EN wins here).
+priority-karma = 5
+sprint-per-hit = 2
+effects = [
+    { grant = { quality = "quality/fangs" } },
+    { grant = { quality = "quality/keen-eared" } },
+    { grant = { quality = "quality/low-light-vision" } },
+    { grant = { quality = "quality/poor-self-control-vindictive" } },
+]
+
+[metatype.attributes]
+body = { min = 3, max = 8 }
+agility = { min = 1, max = 6 }
+reaction = { min = 1, max = 6 }
+strength = { min = 2, max = 7 }
+willpower = { min = 1, max = 6 }
+logic = { min = 1, max = 5 }
+intuition = { min = 1, max = 6 }
+charisma = { min = 1, max = 5 }
+edge = { min = 1, max = 6 }
+
+[[metatype]]
+id = "metatype/ogre"
+variant-of = "metatype/ork"
+priority-karma = 8
+sprint-per-hit = 2
+effects = [
+    { grant = { quality = "quality/low-light-vision" } },
+    { grant = { quality = "quality/ogre-stomach" } },
+]
+
+[metatype.attributes]
+body = { min = 4, max = 9 }
+agility = { min = 1, max = 6 }
+reaction = { min = 1, max = 5 }
+strength = { min = 3, max = 8 }
+willpower = { min = 2, max = 7 }
+logic = { min = 1, max = 5 }
+intuition = { min = 1, max = 6 }
+charisma = { min = 1, max = 4 }
+edge = { min = 1, max = 6 }
+
+[[metatype]]
+id = "metatype/oni"
+variant-of = "metatype/ork"
+priority-karma = 4
+sprint-per-hit = 2
+effects = [
+    { grant = { quality = "quality/low-light-vision" } },
+    { grant = { quality = "quality/striking-skin-pigmentation" } },
+]
+
+[metatype.attributes]
+body = { min = 3, max = 8 }
+agility = { min = 2, max = 7 }
+reaction = { min = 1, max = 6 }
+strength = { min = 2, max = 7 }
+willpower = { min = 1, max = 6 }
+logic = { min = 1, max = 5 }
+intuition = { min = 1, max = 6 }
+charisma = { min = 2, max = 7 }
+edge = { min = 1, max = 6 }
+
+[[metatype]]
+id = "metatype/satyr"
+variant-of = "metatype/ork"
+priority-karma = 10
+sprint-per-hit = 2
+effects = [
+    { grant = { quality = "quality/low-light-vision" } },
+    { grant = { quality = "quality/satyr-legs" } },
+]
+
+[metatype.attributes]
+body = { min = 2, max = 7 }
+agility = { min = 1, max = 6 }
+reaction = { min = 2, max = 7 }
+strength = { min = 2, max = 7 }
+willpower = { min = 1, max = 6 }
+logic = { min = 1, max = 6 }
+intuition = { min = 1, max = 6 }
+charisma = { min = 1, max = 5 }
+edge = { min = 1, max = 6 }
+
+[[metatype]]
+id = "metatype/cyclops"
+variant-of = "metatype/troll"
+priority-karma = 2
+sprint-per-hit = 1
+effects = [
+    { grant = { quality = "quality/cyclopean-eye" } },
+    { grant = { quality = "quality/reach" } },
+    { grant = { quality = "quality/thermographic-vision" } },
+    { modify = { stat = "lifestyle-cost", by = 100 } },
+]
+
+[metatype.attributes]
+body = { min = 5, max = 10 }
+agility = { min = 1, max = 5 }
+reaction = { min = 1, max = 6 }
+strength = { min = 6, max = 11 }
+willpower = { min = 1, max = 6 }
+logic = { min = 1, max = 4 }
+intuition = { min = 1, max = 5 }
+charisma = { min = 1, max = 4 }
+edge = { min = 1, max = 6 }
+
+[[metatype]]
+id = "metatype/fomorian"
+variant-of = "metatype/troll"
+priority-karma = 12
+sprint-per-hit = 1
+effects = [
+    { grant = { quality = "quality/arcane-arrester-1" } },
+    { grant = { quality = "quality/reach" } },
+    { grant = { quality = "quality/thermographic-vision" } },
+    { modify = { stat = "lifestyle-cost", by = 100 } },
+]
+
+[metatype.attributes]
+body = { min = 4, max = 9 }
+agility = { min = 1, max = 5 }
+reaction = { min = 1, max = 6 }
+strength = { min = 5, max = 10 }
+willpower = { min = 1, max = 5 }
+logic = { min = 1, max = 4 }
+intuition = { min = 1, max = 4 }
+charisma = { min = 1, max = 5 }
+edge = { min = 1, max = 6 }
+
+[[metatype]]
+id = "metatype/giant"
+variant-of = "metatype/troll"
+priority-karma = 2
+sprint-per-hit = 1
+effects = [
+    { grant = { quality = "quality/bark-skin" } },
+    { grant = { quality = "quality/reach" } },
+    { grant = { quality = "quality/thermographic-vision" } },
+    { modify = { stat = "lifestyle-cost", by = 100 } },
+]
+
+[metatype.attributes]
+body = { min = 5, max = 10 }
+agility = { min = 1, max = 5 }
+reaction = { min = 1, max = 5 }
+strength = { min = 5, max = 10 }
+willpower = { min = 1, max = 6 }
+logic = { min = 1, max = 5 }
+intuition = { min = 1, max = 5 }
+charisma = { min = 1, max = 5 }
+edge = { min = 1, max = 6 }
+
+[[metatype]]
+id = "metatype/minotaur"
+variant-of = "metatype/troll"
+priority-karma = 2
+sprint-per-hit = 1
+effects = [
+    { grant = { quality = "quality/goring-horns" } },
+    { grant = { quality = "quality/reach" } },
+    { grant = { quality = "quality/thermographic-vision" } },
+    { modify = { stat = "lifestyle-cost", by = 100 } },
+]
+
+[metatype.attributes]
+body = { min = 6, max = 11 }
+agility = { min = 1, max = 5 }
+reaction = { min = 1, max = 6 }
+strength = { min = 5, max = 10 }
+willpower = { min = 1, max = 6 }
+logic = { min = 1, max = 5 }
+intuition = { min = 1, max = 6 }
+charisma = { min = 1, max = 4 }
+edge = { min = 1, max = 6 }

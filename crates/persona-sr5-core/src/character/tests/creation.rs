@@ -2068,3 +2068,14 @@ fn drake_element_and_powers() {
     );
     assert!(!with("").skill_id_available(&rules, "skill/flight"));
 }
+
+#[test]
+fn a_metavariant_counts_as_its_metatype() {
+    let rules = rules();
+    let poser = "name = \"A\"\nmetatype = \"metatype/nartaki\"\ncreation.method = \"point-buy\"\nrules.books = [\"book/rf\"]\n[[quality]]\nid = \"quality/elf-poser\"";
+    let mut c = Character::from_toml(poser).unwrap();
+    let unmet = "quality `quality/elf-poser`: requirements not met".to_owned();
+    assert!(!c.creation_report(&rules).errors.contains(&unmet));
+    c.metatype = "metatype/dryad".into();
+    assert!(c.creation_report(&rules).errors.contains(&unmet));
+}

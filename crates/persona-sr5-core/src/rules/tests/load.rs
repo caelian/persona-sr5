@@ -663,3 +663,27 @@ fn notes_match_in_every_language() {
         }
     }
 }
+
+#[test]
+fn metavariants_belong_to_a_metatype() {
+    let rules = Rules::from_files(data()).unwrap();
+    let variants = |own: &str| {
+        let of = |m: &&Metatype| m.variant_of.as_deref() == Some(own);
+        rules.metatypes.iter().filter(of).count()
+    };
+    let own = ["human", "elf", "dwarf", "ork", "troll"];
+    assert_eq!(
+        own.map(|id| variants(&format!("metatype/{id}"))),
+        [1, 4, 4, 4, 4]
+    );
+    for own in ["metatype/oni", "metatype/x"] {
+        let mut files = data();
+        let metatypes = files.get_mut("metatypes.toml").unwrap();
+        *metatypes = metatypes.replace(
+            "variant-of = \"metatype/human\"",
+            &format!("variant-of = \"{own}\""),
+        );
+        let message = "`variant-of` is not a metatype of its own";
+        assert_error(files, "metatypes.toml", Some("metatype/nartaki"), message);
+    }
+}

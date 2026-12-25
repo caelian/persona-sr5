@@ -197,6 +197,7 @@ severe = "Severe"
 extreme = "Extreme"
 detail = "Allergen"
 pollutants = "Pollutants"
+sunlight = "Sunlight"
 
 ["quality/astral-beacon"]
 name = "Astral Beacon"
@@ -733,3 +734,99 @@ source = { book = "book/rf", page = 159 }
 ["quality/wanted".choices]
 detail = "Reason"
 drake = "Being a drake"
+
+["quality/arcane-arrester-1"]
+name = "Arcane Arrester (1)"
+source = { book = "book/rf", page = 111 }
+
+["quality/arcane-arrester-2"]
+name = "Arcane Arrester (2)"
+source = { book = "book/rf", page = 111 }
+
+["quality/bark-skin"]
+name = "Dermal Alteration (Bark Skin)"
+source = { book = "book/rf", page = 113 }
+
+["quality/celerity"]
+name = "Celerity"
+source = { book = "book/rf", page = 113 }
+
+["quality/elongated-limbs"]
+name = "Elongated Limbs"
+source = { book = "book/rf", page = 114 }
+
+["quality/fangs"]
+name = "Fangs"
+source = { book = "book/rf", page = 115 }
+
+["quality/glamour"]
+name = "Glamour"
+source = { book = "book/rf", page = 115 }
+
+["quality/goring-horns"]
+name = "Goring Horns"
+source = { book = "book/rf", page = 115 }
+
+["quality/keen-eared"]
+name = "Keen-Eared"
+source = { book = "book/rf", page = 116 }
+
+["quality/monkey-paws"]
+name = "Monkey Paws"
+source = { book = "book/rf", page = 116 }
+
+["quality/ogre-stomach"]
+name = "Ogre Stomach"
+source = { book = "book/rf", page = 117 }
+
+["quality/photometabolism"]
+name = "Photometabolism"
+source = { book = "book/rf", page = 117 }
+
+["quality/prehensile-tail"]
+name = "Functional Tail (Prehensile)"
+source = { book = "book/rf", page = 115 }
+
+["quality/satyr-legs"]
+name = "Satyr Legs"
+source = { book = "book/rf", page = 118 }
+
+["quality/shiva-arms"]
+name = "Shiva Arms"
+source = { book = "book/rf", page = 118 }
+
+["quality/underwater-vision"]
+name = "Underwater Vision"
+source = { book = "book/rf", page = 118 }
+
+["quality/webbed-digits"]
+name = "Webbed Digits"
+source = { book = "book/rf", page = 119 }
+
+["quality/cyclopean-eye"]
+name = "Cyclopean Eye"
+source = { book = "book/rf", page = 120 }
+
+["quality/neoteny"]
+name = "Neoteny"
+source = { book = "book/rf", page = 121 }
+
+["quality/nocturnal"]
+name = "Nocturnal"
+source = { book = "book/rf", page = 121 }
+
+["quality/poor-self-control-vindictive"]
+name = "Poor Self Control (Vindictive)"
+source = { book = "book/rf", page = 158 }
+
+["quality/striking-skin-pigmentation"]
+name = "Striking Skin Pigmentation"
+source = { book = "book/rf", page = 122 }
+
+["quality/symbiosis"]
+name = "Symbiosis"
+source = { book = "book/rf", page = 122 }
+
+["quality/unusual-hair"]
+name = "Unusual Hair"
+source = { book = "book/rf", page = 122 }

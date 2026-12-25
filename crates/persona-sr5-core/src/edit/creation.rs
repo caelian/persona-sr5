@@ -15,7 +15,7 @@ pub fn creation_parts(creation: &mut Creation) -> (&mut Option<Level>, Option<&m
 /// A mundane human at the metatype minimums, by the profile's creation method; `None`
 /// when the rules have no human.
 pub fn new_character(rules: &Rules, profile: Option<Profile>) -> Option<Character> {
-    let human = rules.metatypes.iter().find(|m| m.id == "metatype/human")?;
+    let human = rules.metatype("metatype/human")?;
     let attributes = NATURAL
         .into_iter()
         .filter_map(|a| Some((a, human.attributes.get(a)?.min)))

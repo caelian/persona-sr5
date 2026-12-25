@@ -197,6 +197,7 @@ severe = "Schwer"
 extreme = "Extrem"
 detail = "Allergen"
 pollutants = "Schadstoffe"
+sunlight = "Sonnenlicht"
 
 ["quality/astral-beacon"]
 name = "Astrales Leuchtfeuer"
@@ -733,3 +734,99 @@ source = { book = "book/sl-de", page = 133 }
 ["quality/wanted".choices]
 detail = "Grund"
 drake = "Drake zu sein"
+
+["quality/arcane-arrester-1"]
+name = "Arkaner Blitzableiter (1)"
+source = { book = "book/sl-de", page = 89 }
+
+["quality/arcane-arrester-2"]
+name = "Arkaner Blitzableiter (2)"
+source = { book = "book/sl-de", page = 89 }
+
+["quality/bark-skin"]
+name = "Hautveränderung (Rindenhaut)"
+source = { book = "book/sl-de", page = 92 }
+
+["quality/celerity"]
+name = "Schnelligkeit"
+source = { book = "book/sl-de", page = 95 }
+
+["quality/elongated-limbs"]
+name = "Verlängerte Gliedmaßen"
+source = { book = "book/sl-de", page = 96 }
+
+["quality/fangs"]
+name = "Fangzähne"
+source = { book = "book/sl-de", page = 91 }
+
+["quality/glamour"]
+name = "Feenglanz"
+source = { book = "book/sl-de", page = 91 }
+
+["quality/goring-horns"]
+name = "Spitze Hörner"
+source = { book = "book/sl-de", page = 95 }
+
+["quality/keen-eared"]
+name = "Hellhörig"
+source = { book = "book/sl-de", page = 92 }
+
+["quality/monkey-paws"]
+name = "Affenfüße"
+source = { book = "book/sl-de", page = 89 }
+
+["quality/ogre-stomach"]
+name = "Ogermagen"
+source = { book = "book/sl-de", page = 94 }
+
+["quality/photometabolism"]
+name = "Photometabolismus"
+source = { book = "book/sl-de", page = 94 }
+
+["quality/prehensile-tail"]
+name = "Funktionaler Schwanz (Greifschwanz)"
+source = { book = "book/sl-de", page = 91 }
+
+["quality/satyr-legs"]
+name = "Satyrbeine"
+source = { book = "book/sl-de", page = 94 }
+
+["quality/shiva-arms"]
+name = "Shiva-Arme"
+source = { book = "book/sl-de", page = 95 }
+
+["quality/underwater-vision"]
+name = "Unterwassersicht"
+source = { book = "book/sl-de", page = 96 }
+
+["quality/webbed-digits"]
+name = "Schwimmhäute"
+source = { book = "book/sl-de", page = 95 }
+
+["quality/cyclopean-eye"]
+name = "Zyklopenauge"
+source = { book = "book/sl-de", page = 100 }
+
+["quality/neoteny"]
+name = "Neotenie"
+source = { book = "book/sl-de", page = 98 }
+
+["quality/nocturnal"]
+name = "Nachtaktiv"
+source = { book = "book/sl-de", page = 98 }
+
+["quality/poor-self-control-vindictive"]
+name = "Schlechte Selbstbeherrschung (Rachsucht)"
+source = { book = "book/sl-de", page = 136 }
+
+["quality/striking-skin-pigmentation"]
+name = "Auffällige Hautpigmentierung"
+source = { book = "book/sl-de", page = 97 }
+
+["quality/symbiosis"]
+name = "Symbiose"
+source = { book = "book/sl-de", page = 99 }
+
+["quality/unusual-hair"]
+name = "Ungewöhnliches Haar"
+source = { book = "book/sl-de", page = 100 }

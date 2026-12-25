@@ -100,8 +100,8 @@ fn priority_missing_resources() {
 fn priority_for_unknown_metatype() {
     let mut files = data();
     let text = files[PRIORITY].replace(
-        "{ \"metatype/human\" = 1 }",
-        "{ \"metatype/human\" = 1, nope = 0 }",
+        "\"metatype/human\" = 1\n",
+        "\"metatype/human\" = 1\nnope = 0\n",
     );
     files.insert(PRIORITY.into(), text);
     assert_error(
@@ -115,8 +115,8 @@ fn priority_for_unknown_metatype() {
 #[test]
 fn metatype_at_no_priority() {
     let mut files = data();
-    let text = files[PRIORITY].replace(", \"metatype/troll\" = 5 }", " }");
-    let text = text.replace(", \"metatype/troll\" = 0 }", " }");
+    let text = files[PRIORITY].replace("\"metatype/troll\" = 5\n", "");
+    let text = text.replace("\"metatype/troll\" = 0\n", "");
     files.insert(PRIORITY.into(), text);
     assert_error(files, PRIORITY, Some("metatype/troll"), "at no priority");
 }

@@ -17,3 +17,71 @@ source = { book = "book/sr5-de", page = 69 }
 ["metatype/troll"]
 name = "Troll"
 source = { book = "book/sr5-de", page = 69 }
+
+["metatype/nartaki"]
+name = "Nartaki"
+source = { book = "book/sl-de", page = 80 }
+
+["metatype/dryad"]
+name = "Dryade"
+source = { book = "book/sl-de", page = 80 }
+
+["metatype/nocturna"]
+name = "Nocturne"
+source = { book = "book/sl-de", page = 80 }
+
+["metatype/wakyambi"]
+name = "Wakyambi"
+source = { book = "book/sl-de", page = 80 }
+
+["metatype/xapiri-thepe"]
+name = "Xapiri Thëpë"
+source = { book = "book/sl-de", page = 80 }
+
+["metatype/gnome"]
+name = "Gnom"
+source = { book = "book/sl-de", page = 80 }
+
+["metatype/hanuman"]
+name = "Hanuman"
+source = { book = "book/sl-de", page = 80 }
+
+["metatype/koborokuru"]
+name = "Koborokuru"
+source = { book = "book/sl-de", page = 80 }
+
+["metatype/menehune"]
+name = "Menehune"
+source = { book = "book/sl-de", page = 80 }
+
+["metatype/hobgoblin"]
+name = "Hobgoblin"
+source = { book = "book/sl-de", page = 80 }
+
+["metatype/ogre"]
+name = "Oger"
+source = { book = "book/sl-de", page = 80 }
+
+["metatype/oni"]
+name = "Oni"
+source = { book = "book/sl-de", page = 80 }
+
+["metatype/satyr"]
+name = "Satyr"
+source = { book = "book/sl-de", page = 80 }
+
+["metatype/cyclops"]
+name = "Zyklop"
+source = { book = "book/sl-de", page = 80 }
+
+["metatype/fomorian"]
+name = "Fomori"
+source = { book = "book/sl-de", page = 80 }
+
+["metatype/giant"]
+name = "Riese"
+source = { book = "book/sl-de", page = 80 }
+
+["metatype/minotaur"]
+name = "Minotaurus"
+source = { book = "book/sl-de", page = 80 }

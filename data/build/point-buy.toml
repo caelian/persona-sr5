@@ -39,6 +39,23 @@ magic-type-rating = 1
 "metatype/dwarf" = 50
 "metatype/ork" = 50
 "metatype/troll" = 90
+"metatype/nartaki" = 40
+"metatype/dryad" = 90
+"metatype/nocturna" = 60
+"metatype/wakyambi" = 70
+"metatype/xapiri-thepe" = 80
+"metatype/gnome" = 50
+"metatype/hanuman" = 100
+"metatype/koborokuru" = 70
+"metatype/menehune" = 50
+"metatype/hobgoblin" = 40
+"metatype/ogre" = 40
+"metatype/oni" = 50
+"metatype/satyr" = 50
+"metatype/cyclops" = 100
+"metatype/fomorian" = 100
+"metatype/giant" = 90
+"metatype/minotaur" = 100
 
 # Qualities that make the character awakened or emerged with Magic or
 # Resonance 1 (RF p.64-65, SL-DE p.148-149).

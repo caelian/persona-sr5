@@ -229,7 +229,10 @@ impl Character {
                 let mut picks = self.qualities.iter().filter(|q| q.id == *id);
                 picks.any(|q| q.parts.values().any(|o| options.contains(o)))
             }
-            Requirement::Metatype(id) => self.metatype == *id,
+            Requirement::Metatype(id) => {
+                let own = rules.metatype(&self.metatype);
+                self.metatype == *id || own.is_some_and(|m| m.variant_of.as_ref() == Some(id))
+            }
             Requirement::Magic => self.magic_attribute(rules) == Some(Attribute::Magic),
             Requirement::MagicType(id) => {
                 self.magic.as_ref().is_some_and(|m| m.kind == *id) && !self.burned_out(rules)
@@ -312,7 +315,7 @@ impl Character {
     /// Natural maximum after metatype and quality effects, for Magic and Resonance
     /// the creation maximum less the Essence loss; `None` for an unknown metatype.
     pub fn attribute_max(&self, rules: &Rules, attribute: Attribute) -> Option<u8> {
-        let metatype = rules.metatypes.iter().find(|m| m.id == self.metatype)?;
+        let metatype = rules.metatype(&self.metatype)?;
         let base = match attribute {
             Attribute::Magic | Attribute::Resonance => rules.creation.magic_max,
             _ => metatype.attributes.get(attribute)?.max,
