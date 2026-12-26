@@ -1,46 +1,89 @@
 # Complex forms (Core p.252-253, GRW p.250-252). `per-matrix-attribute`: one form per
-# Matrix attribute, each learned on its own (Core p.252 / GRW p.250).
+# Matrix attribute, each learned on its own (Core p.252 / GRW p.250). `fading` is
+# added to the Level, 2 at least (Core p.251 / GRW p.249).
 
 [[complex-form]]
 id = "complex-form/cleaner"
+target = "persona"
+duration = "permanent"
+fading = -2
 
 [[complex-form]]
 id = "complex-form/diffusion-of-matrix-attribute"
+target = "device"
+duration = "sustained"
+fading = -2
 per-matrix-attribute = true
 
 [[complex-form]]
 id = "complex-form/editor"
+target = "file"
+duration = "permanent"
+fading = -1
 
 [[complex-form]]
 id = "complex-form/infusion-of-matrix-attribute"
+target = "device"
+duration = "sustained"
+fading = -2
 per-matrix-attribute = true
 
 [[complex-form]]
 id = "complex-form/static-veil"
+target = "persona"
+duration = "sustained"
+fading = -3
 
 [[complex-form]]
 id = "complex-form/pulse-storm"
+target = "persona"
+duration = "sustained"
+fading = -3
 
 [[complex-form]]
 id = "complex-form/puppeteer"
+target = "device"
+duration = "instant"
+fading = 1
 
 [[complex-form]]
 id = "complex-form/resonance-channel"
+target = "device"
+duration = "sustained"
+fading = -3
 
 [[complex-form]]
 id = "complex-form/resonance-spike"
+target = "device"
+duration = "instant"
+fading = -3
 
 [[complex-form]]
 id = "complex-form/resonance-veil"
+target = "device"
+duration = "sustained"
+fading = -3
 
 [[complex-form]]
 id = "complex-form/static-bomb"
+target = "self"
+duration = "instant"
+fading = -1
 
 [[complex-form]]
 id = "complex-form/stitches"
+target = "sprite"
+duration = "permanent"
+fading = -3
 
 [[complex-form]]
 id = "complex-form/transcendent-grid"
+target = "self"
+duration = "special"
+fading = -3
 
 [[complex-form]]
 id = "complex-form/tattletale"
+target = "persona"
+duration = "permanent"
+fading = -3

@@ -5,1145 +5,2583 @@
 # A spell with a `version` is learned once per version (Core p.287-288 / GRW p.281,
 # p.293; SG per spell): `attribute` = one per Physical or Mental attribute, `detail` =
 # one per named target (life form, object, element, ...).
+# `drain` is added to the Force, 2 at least (Core p.282 / GRW p.280).
 
 [[spell]]
 id = "spell/acid-stream"
 category = "combat"
+type = "physical"
+range = "line-of-sight"
+damage = "physical"
+duration = "instant"
+drain = -3
+keywords = ["indirect", "elemental"]
 
 [[spell]]
 id = "spell/toxic-wave"
 category = "combat"
+type = "physical"
+range = "line-of-sight-area"
+damage = "physical"
+duration = "instant"
+drain = -1
+keywords = ["indirect", "elemental"]
 
 [[spell]]
 id = "spell/punch"
 category = "combat"
+type = "physical"
+range = "touch"
+damage = "stun"
+duration = "instant"
+drain = -6
+keywords = ["indirect"]
 
 [[spell]]
 id = "spell/clout"
 category = "combat"
+type = "physical"
+range = "line-of-sight"
+damage = "stun"
+duration = "instant"
+drain = -3
+keywords = ["indirect"]
 
 [[spell]]
 id = "spell/blast"
 category = "combat"
+type = "physical"
+range = "line-of-sight-area"
+damage = "stun"
+duration = "instant"
+drain = 0
+keywords = ["indirect"]
 
 [[spell]]
 id = "spell/death-touch"
 category = "combat"
+type = "mana"
+range = "touch"
+damage = "physical"
+duration = "instant"
+drain = -6
+keywords = ["direct"]
 
 [[spell]]
 id = "spell/manabolt"
 category = "combat"
+type = "mana"
+range = "line-of-sight"
+damage = "physical"
+duration = "instant"
+drain = -3
+keywords = ["direct"]
 
 [[spell]]
 id = "spell/manaball"
 category = "combat"
+type = "mana"
+range = "line-of-sight-area"
+damage = "physical"
+duration = "instant"
+drain = 0
+keywords = ["direct"]
 
 [[spell]]
 id = "spell/flamethrower"
 category = "combat"
+type = "physical"
+range = "line-of-sight"
+damage = "physical"
+duration = "instant"
+drain = -3
+keywords = ["indirect", "elemental"]
 
 [[spell]]
 id = "spell/fireball"
 category = "combat"
+type = "physical"
+range = "line-of-sight-area"
+damage = "physical"
+duration = "instant"
+drain = -1
+keywords = ["indirect", "elemental"]
 
 [[spell]]
 id = "spell/lightning-bolt"
 category = "combat"
+type = "physical"
+range = "line-of-sight"
+damage = "physical"
+duration = "instant"
+drain = -3
+keywords = ["indirect", "elemental"]
 
 [[spell]]
 id = "spell/ball-lightning"
 category = "combat"
+type = "physical"
+range = "line-of-sight-area"
+damage = "physical"
+duration = "instant"
+drain = -1
+keywords = ["indirect", "elemental"]
 
 [[spell]]
 id = "spell/shatter"
 category = "combat"
+type = "physical"
+range = "touch"
+damage = "physical"
+duration = "instant"
+drain = -6
+keywords = ["direct"]
 
 [[spell]]
 id = "spell/powerbolt"
 category = "combat"
+type = "physical"
+range = "line-of-sight"
+damage = "physical"
+duration = "instant"
+drain = -3
+keywords = ["direct"]
 
 [[spell]]
 id = "spell/powerball"
 category = "combat"
+type = "physical"
+range = "line-of-sight-area"
+damage = "physical"
+duration = "instant"
+drain = 0
+keywords = ["direct"]
 
 [[spell]]
 id = "spell/knockout"
 category = "combat"
+type = "mana"
+range = "touch"
+damage = "stun"
+duration = "instant"
+drain = -6
+keywords = ["direct"]
 
 [[spell]]
 id = "spell/stunbolt"
 category = "combat"
+type = "mana"
+range = "line-of-sight"
+damage = "stun"
+duration = "instant"
+drain = -3
+keywords = ["direct"]
 
 [[spell]]
 id = "spell/stunball"
 category = "combat"
+type = "mana"
+range = "line-of-sight-area"
+damage = "stun"
+duration = "instant"
+drain = 0
+keywords = ["direct"]
 
 [[spell]]
 id = "spell/analyze-device"
 category = "detection"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -3
+keywords = ["active", "directional"]
 
 [[spell]]
 id = "spell/analyze-magic"
 category = "detection"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -3
+keywords = ["active", "directional"]
 
 [[spell]]
 id = "spell/analyze-truth"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -2
+keywords = ["active", "directional"]
 
 [[spell]]
 id = "spell/clairaudience"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -3
+keywords = ["passive", "directional"]
 
 [[spell]]
 id = "spell/clairvoyance"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -3
+keywords = ["passive", "directional"]
 
 [[spell]]
 id = "spell/combat-sense"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = 0
+keywords = ["passive", "psychic"]
 
 [[spell]]
 id = "spell/detect-enemies"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -2
+keywords = ["active", "area"]
 
 [[spell]]
 id = "spell/detect-enemies-extended"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = 0
+keywords = ["active", "extended area"]
 
 [[spell]]
 id = "spell/detect-individual"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -3
+keywords = ["active", "area"]
 
 [[spell]]
 id = "spell/detect-life"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -3
+keywords = ["active", "area"]
 
 [[spell]]
 id = "spell/detect-life-extended"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -1
+keywords = ["active", "extended area"]
 
 [[spell]]
 id = "spell/detect-life-form"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -2
+keywords = ["active", "area"]
 version = "detail"
 
 [[spell]]
 id = "spell/detect-life-form-extended"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = 0
+keywords = ["active", "extended area"]
 version = "detail"
 
 [[spell]]
 id = "spell/detect-magic"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -2
+keywords = ["active", "area"]
 
 [[spell]]
 id = "spell/detect-magic-extended"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = 0
+keywords = ["active", "extended area"]
 
 [[spell]]
 id = "spell/detect-object"
 category = "detection"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -2
+keywords = ["active", "area"]
 version = "detail"
 
 [[spell]]
 id = "spell/mindlink"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -1
+keywords = ["active", "psychic"]
 
 [[spell]]
 id = "spell/mind-probe"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = 0
+keywords = ["active", "directional"]
 
 [[spell]]
 id = "spell/antidote"
 category = "health"
+type = "mana"
+range = "touch"
+duration = "permanent"
+drain = -3
 
 [[spell]]
 id = "spell/cure-disease"
 category = "health"
+type = "mana"
+range = "touch"
+duration = "permanent"
+drain = -4
+keywords = ["essence"]
 
 [[spell]]
 id = "spell/decrease-attribute"
 category = "health"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -2
+keywords = ["essence"]
 version = "attribute"
 
 [[spell]]
 id = "spell/detox"
 category = "health"
+type = "mana"
+range = "touch"
+duration = "permanent"
+drain = -6
 
 [[spell]]
 id = "spell/heal"
 category = "health"
+type = "mana"
+range = "touch"
+duration = "permanent"
+drain = -4
+keywords = ["essence"]
 
 [[spell]]
 id = "spell/increase-attribute"
 category = "health"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -3
+keywords = ["essence"]
 version = "attribute"
 
 [[spell]]
 id = "spell/increase-reflexes"
 category = "health"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = 0
+keywords = ["essence"]
 
 [[spell]]
 id = "spell/oxygenate"
 category = "health"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -5
 
 [[spell]]
 id = "spell/prophylaxis"
 category = "health"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -4
 
 [[spell]]
 id = "spell/resist-pain"
 category = "health"
+type = "mana"
+range = "touch"
+duration = "permanent"
+drain = -4
 
 [[spell]]
 id = "spell/stabilize"
 category = "health"
+type = "mana"
+range = "touch"
+duration = "permanent"
+drain = -4
 
 [[spell]]
 id = "spell/agony"
 category = "illusion"
+type = "mana"
+range = "line-of-sight"
+duration = "sustained"
+drain = -4
+keywords = ["realistic", "single-sense"]
 
 [[spell]]
 id = "spell/mass-agony"
 category = "illusion"
+type = "mana"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -2
+keywords = ["realistic", "single-sense", "area"]
 
 [[spell]]
 id = "spell/bugs"
 category = "illusion"
+type = "mana"
+range = "line-of-sight"
+duration = "sustained"
+drain = -3
+keywords = ["realistic", "multi-sense"]
 
 [[spell]]
 id = "spell/swarm"
 category = "illusion"
+type = "mana"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -1
+keywords = ["realistic", "multi-sense", "area"]
 
 [[spell]]
 id = "spell/confusion"
 category = "illusion"
+type = "mana"
+range = "line-of-sight"
+duration = "sustained"
+drain = -3
+keywords = ["realistic", "multi-sense"]
 
 [[spell]]
 id = "spell/mass-confusion"
 category = "illusion"
+type = "mana"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -1
+keywords = ["realistic", "multi-sense", "area"]
 
 [[spell]]
 id = "spell/chaos"
 category = "illusion"
+type = "physical"
+range = "line-of-sight"
+duration = "sustained"
+drain = -2
+keywords = ["realistic", "multi-sense"]
 
 [[spell]]
 id = "spell/chaotic-world"
 category = "illusion"
+type = "physical"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = 0
+keywords = ["realistic", "multi-sense", "area"]
 
 [[spell]]
 id = "spell/entertainment"
 category = "illusion"
+type = "mana"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -3
+keywords = ["obvious", "multi-sense", "area"]
 
 [[spell]]
 id = "spell/trid-entertainment"
 category = "illusion"
+type = "physical"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -2
+keywords = ["obvious", "multi-sense", "area"]
 
 [[spell]]
 id = "spell/invisibility"
 category = "illusion"
+type = "mana"
+range = "line-of-sight"
+duration = "sustained"
+drain = -2
+keywords = ["realistic", "single-sense"]
 
 [[spell]]
 id = "spell/improved-invisibility"
 category = "illusion"
+type = "physical"
+range = "line-of-sight"
+duration = "sustained"
+drain = -1
+keywords = ["realistic", "single-sense"]
 
 [[spell]]
 id = "spell/mask"
 category = "illusion"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -2
+keywords = ["realistic", "multi-sense"]
 
 [[spell]]
 id = "spell/physical-mask"
 category = "illusion"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -1
+keywords = ["realistic", "multi-sense"]
 
 [[spell]]
 id = "spell/phantasm"
 category = "illusion"
+type = "mana"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -1
+keywords = ["realistic", "multi-sense", "area"]
 
 [[spell]]
 id = "spell/trid-phantasm"
 category = "illusion"
+type = "physical"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = 0
+keywords = ["realistic", "multi-sense", "area"]
 
 [[spell]]
 id = "spell/hush"
 category = "illusion"
+type = "mana"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -2
+keywords = ["realistic", "single-sense", "area"]
 
 [[spell]]
 id = "spell/silence"
 category = "illusion"
+type = "physical"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -1
+keywords = ["realistic", "single-sense", "area"]
 
 [[spell]]
 id = "spell/stealth"
 category = "illusion"
+type = "physical"
+range = "line-of-sight"
+duration = "sustained"
+drain = -2
+keywords = ["realistic", "single-sense"]
 
 [[spell]]
 id = "spell/animate"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight"
+duration = "sustained"
+drain = -1
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/mass-animate"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = 1
+keywords = ["physical", "area"]
 
 [[spell]]
 id = "spell/armor"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight"
+duration = "sustained"
+drain = -2
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/control-actions"
 category = "manipulation"
+type = "mana"
+range = "line-of-sight"
+duration = "sustained"
+drain = -1
+keywords = ["mental"]
 
 [[spell]]
 id = "spell/mob-control"
 category = "manipulation"
+type = "mana"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = 1
+keywords = ["mental", "area"]
 
 [[spell]]
 id = "spell/control-thoughts"
 category = "manipulation"
+type = "mana"
+range = "line-of-sight"
+duration = "sustained"
+drain = -1
+keywords = ["mental"]
 
 [[spell]]
 id = "spell/mob-mind"
 category = "manipulation"
+type = "mana"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = 1
+keywords = ["mental", "area"]
 
 [[spell]]
 id = "spell/fling"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight"
+duration = "instant"
+drain = -2
+keywords = ["physical", "damaging"]
 
 [[spell]]
 id = "spell/ice-sheet"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight-area"
+duration = "instant"
+drain = 0
+keywords = ["environmental", "area"]
 
 [[spell]]
 id = "spell/ignite"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight"
+duration = "permanent"
+drain = -1
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/influence"
 category = "manipulation"
+type = "mana"
+range = "line-of-sight"
+duration = "permanent"
+drain = -1
+keywords = ["mental"]
 
 [[spell]]
 id = "spell/levitate"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight"
+duration = "sustained"
+drain = -2
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/light"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -4
+keywords = ["environmental", "area"]
 
 [[spell]]
 id = "spell/magic-fingers"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight"
+duration = "sustained"
+drain = -2
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/mana-barrier"
 category = "manipulation"
+type = "mana"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -2
+keywords = ["environmental", "area"]
 
 [[spell]]
 id = "spell/physical-barrier"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -1
+keywords = ["environmental", "area"]
 
 [[spell]]
 id = "spell/poltergeist"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -2
+keywords = ["environmental", "area"]
 
 [[spell]]
 id = "spell/shadow"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -3
+keywords = ["environmental", "area"]
 
 [[spell]]
 id = "spell/corrode-object"
 category = "combat"
+type = "physical"
+range = "touch"
+damage = "physical"
+duration = "instant"
+drain = -5
+keywords = ["indirect", "touch", "elemental"]
 version = "detail"
 
 [[spell]]
 id = "spell/melt-object"
 category = "combat"
+type = "physical"
+range = "line-of-sight"
+damage = "physical"
+duration = "instant"
+drain = -3
+keywords = ["indirect", "elemental"]
 version = "detail"
 
 [[spell]]
 id = "spell/sludge-object"
 category = "combat"
+type = "physical"
+range = "line-of-sight-area"
+damage = "physical"
+duration = "instant"
+drain = -1
+keywords = ["indirect", "area", "elemental"]
 version = "detail"
 
 [[spell]]
 id = "spell/disrupt-focus"
 category = "combat"
+type = "mana"
+range = "line-of-sight"
+damage = "special"
+duration = "instant"
+drain = -2
+keywords = ["direct"]
 version = "detail"
 
 [[spell]]
 id = "spell/destroy-free-spirit"
 category = "combat"
+type = "mana"
+range = "line-of-sight"
+damage = "physical"
+duration = "instant"
+drain = -3
+keywords = ["direct"]
 version = "detail"
 
 [[spell]]
 id = "spell/destroy-vehicle"
 category = "combat"
+type = "physical"
+range = "line-of-sight"
+damage = "physical"
+duration = "instant"
+drain = -3
+keywords = ["direct"]
 version = "detail"
 
 [[spell]]
 id = "spell/firewater"
 category = "combat"
+type = "physical"
+range = "line-of-sight"
+damage = "physical"
+duration = "instant"
+drain = -2
+keywords = ["indirect", "elemental"]
 
 [[spell]]
 id = "spell/napalm"
 category = "combat"
+type = "physical"
+range = "line-of-sight-area"
+damage = "physical"
+duration = "instant"
+drain = 0
+keywords = ["indirect", "area", "elemental"]
 
 [[spell]]
 id = "spell/insecticide-insect-spirit"
 category = "combat"
+type = "mana"
+range = "line-of-sight-area"
+damage = "physical"
+duration = "instant"
+drain = 1
+keywords = ["direct", "area"]
 version = "detail"
 
 [[spell]]
 id = "spell/ice-spear"
 category = "combat"
+type = "physical"
+range = "line-of-sight"
+damage = "physical"
+duration = "instant"
+drain = -3
+keywords = ["indirect", "elemental"]
 
 [[spell]]
 id = "spell/ice-storm"
 category = "combat"
+type = "physical"
+range = "line-of-sight-area"
+damage = "physical"
+duration = "instant"
+drain = 1
+keywords = ["indirect", "elemental", "area"]
 
 [[spell]]
 id = "spell/one-less-metatype-species"
 category = "combat"
+type = "mana"
+range = "touch"
+damage = "physical"
+duration = "instant"
+drain = -6
+keywords = ["direct", "touch"]
 version = "detail"
 
 [[spell]]
 id = "spell/slay-metatype-species"
 category = "combat"
+type = "mana"
+range = "line-of-sight"
+damage = "physical"
+duration = "instant"
+drain = -4
+keywords = ["direct"]
 version = "detail"
 
 [[spell]]
 id = "spell/slaughter-metatype-species"
 category = "combat"
+type = "mana"
+range = "line-of-sight-area"
+damage = "physical"
+duration = "instant"
+drain = -2
+keywords = ["direct", "area"]
 version = "detail"
 
 [[spell]]
 id = "spell/ram-object"
 category = "combat"
+type = "physical"
+range = "touch"
+damage = "physical"
+duration = "instant"
+drain = -5
+keywords = ["direct", "touch"]
 version = "detail"
 
 [[spell]]
 id = "spell/wreck-object"
 category = "combat"
+type = "physical"
+range = "line-of-sight"
+damage = "physical"
+duration = "instant"
+drain = -3
+keywords = ["direct"]
 version = "detail"
 
 [[spell]]
 id = "spell/demolish-object"
 category = "combat"
+type = "physical"
+range = "line-of-sight-area"
+damage = "physical"
+duration = "instant"
+drain = -1
+keywords = ["direct", "area"]
 version = "detail"
 
 [[spell]]
 id = "spell/radiation-beam"
 category = "combat"
+type = "physical"
+range = "line-of-sight"
+damage = "physical"
+duration = "instant"
+drain = -3
+keywords = ["indirect", "elemental"]
 
 [[spell]]
 id = "spell/radiation-burst"
 category = "combat"
+type = "physical"
+range = "line-of-sight-area"
+damage = "physical"
+duration = "instant"
+drain = -1
+keywords = ["indirect", "area", "elemental"]
 
 [[spell]]
 id = "spell/pollutant-stream"
 category = "combat"
+type = "physical"
+range = "line-of-sight"
+damage = "physical"
+duration = "instant"
+drain = -3
+keywords = ["indirect", "elemental"]
 
 [[spell]]
 id = "spell/pollutant-wave"
 category = "combat"
+type = "physical"
+range = "line-of-sight-area"
+damage = "physical"
+duration = "instant"
+drain = -1
+keywords = ["indirect", "area", "elemental"]
 
 [[spell]]
 id = "spell/shattershield"
 category = "combat"
+type = "mana"
+range = "touch"
+damage = "physical"
+duration = "instant"
+drain = -3
+keywords = ["direct", "touch"]
 
 [[spell]]
 id = "spell/astral-message"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "special"
+drain = -3
+keywords = ["passive", "directional"]
 
 [[spell]]
 id = "spell/astral-clairvoyance"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -3
+keywords = ["passive", "directional"]
 
 [[spell]]
 id = "spell/borrow-sense"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -3
+keywords = ["active", "directional"]
 
 [[spell]]
 id = "spell/animal-sense"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -5
+keywords = ["active", "directional"]
 
 [[spell]]
 id = "spell/eyes-of-the-pack"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -1
+keywords = ["active", "directional"]
 
 [[spell]]
 id = "spell/catalog"
 category = "detection"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -3
+keywords = ["active", "area"]
 
 [[spell]]
 id = "spell/diagnose"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "instant"
+drain = -3
+keywords = ["active", "directional"]
 
 [[spell]]
 id = "spell/dragon-astral-signature"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = 5
+keywords = ["active", "psychic"]
 
 [[spell]]
 id = "spell/enhance-aim"
 category = "detection"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -1
+keywords = ["passive", "directional"]
 
 [[spell]]
 id = "spell/hawkeye"
 category = "detection"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -1
+keywords = ["passive", "directional"]
 
 [[spell]]
 id = "spell/mana-window"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -3
+keywords = ["active", "directional"]
 
 [[spell]]
 id = "spell/astral-window"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -3
+keywords = ["active", "directional"]
 
 [[spell]]
 id = "spell/mindnet"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = 0
+keywords = ["active", "psychic"]
 
 [[spell]]
 id = "spell/mindnet-extended"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = 1
+keywords = ["active", "psychic", "extended area"]
 
 [[spell]]
 id = "spell/night-vision"
 category = "detection"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -3
+keywords = ["passive", "directional"]
 
 [[spell]]
 id = "spell/sense-cryptesthesia"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -3
+keywords = ["passive", "directional"]
 version = "detail"
 
 [[spell]]
 id = "spell/spatial-sense"
 category = "detection"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -3
+keywords = ["passive", "area"]
 
 [[spell]]
 id = "spell/spatial-sense-extended"
 category = "detection"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -1
+keywords = ["passive", "extended area"]
 
 [[spell]]
 id = "spell/thought-recognition"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = 0
+keywords = ["active", "psychic", "directional"]
 
 [[spell]]
 id = "spell/area-thought-recognition"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = 2
+keywords = ["active", "psychic", "area"]
 
 [[spell]]
 id = "spell/translate"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -4
+keywords = ["active", "psychic"]
 
 [[spell]]
 id = "spell/ambidexterity"
 category = "health"
+type = "physical"
+range = "touch"
+duration = "instant"
+drain = -3
+keywords = ["essence"]
 
 [[spell]]
 id = "spell/alleviate-addiction"
 category = "health"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -6
+keywords = ["essence"]
 
 [[spell]]
 id = "spell/alleviate-allergy"
 category = "health"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -6
+keywords = ["essence"]
 version = "detail"
 
 [[spell]]
 id = "spell/awaken"
 category = "health"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -3
+keywords = ["essence"]
 
 [[spell]]
 id = "spell/crank"
 category = "health"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -3
+keywords = ["essence"]
 
 [[spell]]
 id = "spell/decrease-reflexes"
 category = "health"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -2
+keywords = ["essence"]
 
 [[spell]]
 id = "spell/enabler"
 category = "health"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -3
+keywords = ["essence"]
 
 [[spell]]
 id = "spell/fast"
 category = "health"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -3
+keywords = ["essence"]
 
 [[spell]]
 id = "spell/forced-defense"
 category = "health"
+type = "mana"
+range = "touch"
+duration = "instant"
+drain = -1
+keywords = ["essence"]
 
 [[spell]]
 id = "spell/increase-inherent-limits"
 category = "health"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -1
+keywords = ["essence"]
 
 [[spell]]
 id = "spell/decrease-inherent-limits"
 category = "health"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -1
+keywords = ["essence"]
 
 [[spell]]
 id = "spell/camouflage-check"
 category = "illusion"
+type = "mana"
+range = "line-of-sight"
+duration = "sustained"
+drain = -2
+keywords = ["realistic", "single-sense"]
 
 [[spell]]
 id = "spell/physical-camouflage"
 category = "illusion"
+type = "physical"
+range = "line-of-sight"
+duration = "sustained"
+drain = 0
+keywords = ["realistic", "single-sense"]
 
 [[spell]]
 id = "spell/decoy"
 category = "illusion"
+type = "physical"
+range = "line-of-sight"
+duration = "sustained"
+drain = -3
+keywords = ["realistic", "multi-sense"]
 
 [[spell]]
 id = "spell/chaff"
 category = "illusion"
+type = "physical"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -1
+keywords = ["realistic", "multi-sense", "area"]
 
 [[spell]]
 id = "spell/double-image"
 category = "illusion"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -1
+keywords = ["realistic", "multi-sense"]
 
 [[spell]]
 id = "spell/dream"
 category = "illusion"
+type = "mana"
+range = "line-of-sight"
+duration = "sustained"
+drain = -3
+keywords = ["realistic", "multi-sense"]
 
 [[spell]]
 id = "spell/euphoria"
 category = "illusion"
+type = "mana"
+range = "line-of-sight"
+duration = "sustained"
+drain = -3
+keywords = ["realistic", "single-sense"]
 
 [[spell]]
 id = "spell/opium-den"
 category = "illusion"
+type = "mana"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -1
+keywords = ["realistic", "single-sense", "area"]
 
 [[spell]]
 id = "spell/foreboding"
 category = "illusion"
+type = "mana"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -3
+keywords = ["realistic", "multi-sense", "area"]
 
 [[spell]]
 id = "spell/hot-potato"
 category = "illusion"
+type = "mana"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -3
+keywords = ["realistic", "single-sense", "area"]
 
 [[spell]]
 id = "spell/sense-removal"
 category = "illusion"
+type = "physical"
+range = "line-of-sight"
+duration = "sustained"
+drain = -3
+keywords = ["realistic", "single-sense"]
 version = "detail"
 
 [[spell]]
 id = "spell/mass-sense-removal"
 category = "illusion"
+type = "physical"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -1
+keywords = ["realistic", "single-sense", "area"]
 version = "detail"
 
 [[spell]]
 id = "spell/stink"
 category = "illusion"
+type = "mana"
+range = "line-of-sight"
+duration = "sustained"
+drain = -3
+keywords = ["realistic", "single-sense"]
 
 [[spell]]
 id = "spell/stench"
 category = "illusion"
+type = "mana"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -1
+keywords = ["realistic", "single-sense", "area"]
 
 [[spell]]
 id = "spell/sound-barrier"
 category = "illusion"
+type = "physical"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -3
+keywords = ["realistic", "single-sense", "area"]
 
 [[spell]]
 id = "spell/switch-vehicle-signature"
 category = "illusion"
+type = "physical"
+range = "touch"
+duration = "special"
+drain = 1
+keywords = ["realistic", "multi-sense"]
 
 [[spell]]
 id = "spell/vehicle-mask"
 category = "illusion"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -3
+keywords = ["realistic", "multi-sense"]
 
 [[spell]]
 id = "spell/bind"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight"
+duration = "sustained"
+drain = -2
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/net"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -1
+keywords = ["physical", "area"]
 
 [[spell]]
 id = "spell/mana-bind"
 category = "manipulation"
+type = "mana"
+range = "line-of-sight"
+duration = "sustained"
+drain = -2
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/mana-net"
 category = "manipulation"
+type = "mana"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -1
+keywords = ["physical", "area"]
 
 [[spell]]
 id = "spell/bug-zapper"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = 1
+keywords = ["environmental", "area"]
 
 [[spell]]
 id = "spell/calm-animal"
 category = "manipulation"
+type = "mana"
+range = "line-of-sight"
+duration = "sustained"
+drain = -3
+keywords = ["mental"]
 
 [[spell]]
 id = "spell/calm-pack"
 category = "manipulation"
+type = "mana"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -1
+keywords = ["mental", "area"]
 
 [[spell]]
 id = "spell/catfall"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight"
+duration = "sustained"
+drain = -3
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/clean-element"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight-area"
+duration = "permanent"
+drain = -3
+keywords = ["environmental", "area"]
 version = "detail"
 
 [[spell]]
 id = "spell/compel-truth"
 category = "manipulation"
+type = "mana"
+range = "line-of-sight"
+duration = "special"
+drain = -1
+keywords = ["mental"]
 
 [[spell]]
 id = "spell/control-animal"
 category = "manipulation"
+type = "mana"
+range = "line-of-sight"
+duration = "sustained"
+drain = -3
+keywords = ["mental"]
 
 [[spell]]
 id = "spell/control-pack"
 category = "manipulation"
+type = "mana"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -1
+keywords = ["mental", "area"]
 
 [[spell]]
 id = "spell/deflection"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight"
+duration = "sustained"
+drain = -1
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/element-aura"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight"
+duration = "sustained"
+drain = 1
+keywords = ["environmental"]
 version = "detail"
 
 [[spell]]
 id = "spell/element-wall"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = 2
+keywords = ["environmental", "area"]
 version = "detail"
 
 [[spell]]
 id = "spell/fashion"
 category = "manipulation"
+type = "physical"
+range = "touch"
+duration = "permanent"
+drain = -1
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/fix"
 category = "manipulation"
+type = "physical"
+range = "touch"
+duration = "permanent"
+drain = 0
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/gecko-crawl"
 category = "manipulation"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -3
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/glue"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight"
+duration = "permanent"
+drain = -3
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/glue-strip"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight-area"
+duration = "permanent"
+drain = -1
+keywords = ["physical", "area"]
 
 [[spell]]
 id = "spell/increase-noise"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -3
+keywords = ["environmental", "area"]
 
 [[spell]]
 id = "spell/decrease-noise"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -1
+keywords = ["environmental", "area"]
 
 [[spell]]
 id = "spell/increase-gear-limits"
 category = "manipulation"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -1
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/decrease-gear-limits"
 category = "manipulation"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -1
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/interference"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -1
+keywords = ["environmental", "area"]
 
 [[spell]]
 id = "spell/lock"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight"
+duration = "sustained"
+drain = -1
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/mana-static"
 category = "manipulation"
+type = "mana"
+range = "line-of-sight-area"
+duration = "permanent"
+drain = -1
+keywords = ["environmental", "area"]
 
 [[spell]]
 id = "spell/makeover"
 category = "manipulation"
+type = "physical"
+range = "touch"
+duration = "permanent"
+drain = -3
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/mist"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight-area"
+duration = "instant"
+drain = -3
+keywords = ["environmental", "area"]
 
 [[spell]]
 id = "spell/offensive-mana-barrier"
 category = "manipulation"
+type = "mana"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = 3
+keywords = ["environmental", "area"]
 
 [[spell]]
 id = "spell/preserve"
 category = "manipulation"
+type = "physical"
+range = "touch"
+duration = "instant"
+drain = -3
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/protect-vehicle"
 category = "manipulation"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -1
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/pulse"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight-area"
+duration = "instant"
+drain = 3
+keywords = ["environmental", "area"]
 
 [[spell]]
 id = "spell/reinforce"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight"
+duration = "sustained"
+drain = -1
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/slow-vehicle"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight"
+duration = "sustained"
+drain = 1
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/shape-material"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -2
+keywords = ["physical", "area"]
 version = "detail"
 
 [[spell]]
 id = "spell/shapechange"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight"
+duration = "sustained"
+drain = -3
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/critter-form"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight"
+duration = "sustained"
+drain = -4
+keywords = ["physical"]
 version = "detail"
 
 [[spell]]
 id = "spell/spirit-barrier"
 category = "manipulation"
+type = "mana"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -1
+keywords = ["environmental", "area"]
 
 [[spell]]
 id = "spell/spirit-zapper"
 category = "manipulation"
+type = "mana"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = 1
+keywords = ["environmental", "area"]
 
 [[spell]]
 id = "spell/sterilize"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight-area"
+duration = "instant"
+drain = -3
+keywords = ["environmental", "area"]
 
 [[spell]]
 id = "spell/turn-to-goo"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight"
+duration = "sustained"
+drain = 3
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/convince"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight"
+duration = "sustained"
+drain = -2
+keywords = ["mental"]
 
 [[spell]]
 id = "spell/petrify"
 category = "manipulation"
+type = "mana"
+range = "line-of-sight"
+duration = "sustained"
+drain = -2
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/branch"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight"
+duration = "sustained"
+drain = -2
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/vines"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -1
+keywords = ["physical", "area"]
 
 [[spell]]
 id = "spell/thorn"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight"
+duration = "sustained"
+drain = 0
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/rosebush"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = 2
+keywords = ["physical", "area"]
 
 [[spell]]
 id = "spell/growth"
 category = "health"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = 3
 
 [[spell]]
 id = "spell/lash"
 category = "combat"
+type = "physical"
+range = "line-of-sight"
+damage = "physical"
+duration = "instant"
+drain = 0
+keywords = ["indirect"]
 
 [[spell]]
 id = "spell/slash"
 category = "combat"
+type = "physical"
+range = "line-of-sight-area"
+damage = "physical"
+duration = "instant"
+drain = 3
+keywords = ["indirect", "area"]
 
 [[spell]]
 id = "spell/claw"
 category = "combat"
+type = "physical"
+range = "line-of-sight"
+damage = "physical"
+duration = "instant"
+drain = 0
+keywords = ["indirect"]
 
 [[spell]]
 id = "spell/barrage"
 category = "combat"
+type = "physical"
+range = "line-of-sight-area"
+damage = "physical"
+duration = "instant"
+drain = 3
+keywords = ["indirect", "area"]
 
 [[spell]]
 id = "spell/comet"
 category = "combat"
+type = "physical"
+range = "line-of-sight-area"
+damage = "physical"
+duration = "instant"
+drain = 0
+keywords = ["indirect", "area", "elemental"]
 
 [[spell]]
 id = "spell/evil-eye"
 category = "combat"
+type = "mana"
+range = "line-of-sight"
+duration = "instant"
+drain = -3
+keywords = ["direct"]
 
 [[spell]]
 id = "spell/multiply-food"
 category = "health"
+type = "physical"
+range = "touch"
+duration = "permanent"
+drain = -2
 
 [[spell]]
 id = "spell/gravity"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight"
+duration = "sustained"
+drain = 1
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/gravity-well"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = 3
+keywords = ["physical", "area"]
 
 [[spell]]
 id = "spell/alter-ballistics"
 category = "manipulation"
+type = "physical"
+range = "touch"
+duration = "instant"
+drain = -2
+keywords = ["physical"]
 requires = { quality = "quality/alchemical-armorer" }
 
 [[spell]]
 id = "spell/boil-blood"
 category = "combat"
+type = "physical"
+range = "line-of-sight"
+damage = "physical"
+duration = "instant"
+drain = -2
+keywords = ["blood", "direct", "elemental"]
 
 [[spell]]
 id = "spell/corpse-explosion"
 category = "combat"
+type = "physical"
+range = "line-of-sight-area"
+damage = "physical"
+duration = "instant"
+drain = 0
+keywords = ["blood", "indirect", "elemental", "area"]
 
 [[spell]]
 id = "spell/embolism"
 category = "combat"
+type = "physical"
+range = "line-of-sight"
+damage = "physical"
+duration = "instant"
+drain = -2
+keywords = ["blood", "direct"]
 
 [[spell]]
 id = "spell/giger-spit"
 category = "combat"
+type = "physical"
+range = "special"
+damage = "physical"
+duration = "instant"
+drain = -4
+keywords = ["blood", "indirect", "elemental"]
 
 [[spell]]
 id = "spell/ice-veins"
 category = "combat"
+type = "physical"
+range = "line-of-sight"
+damage = "special"
+duration = "instant"
+drain = -3
+keywords = ["blood", "direct"]
 
 [[spell]]
 id = "spell/pyrohemetics"
 category = "combat"
+type = "physical"
+range = "special"
+damage = "physical"
+duration = "instant"
+drain = -4
+keywords = ["blood", "indirect", "elemental"]
 
 [[spell]]
 id = "spell/rupture"
 category = "combat"
+type = "physical"
+range = "touch"
+damage = "physical"
+duration = "instant"
+drain = -6
+keywords = ["blood", "direct"]
 
 [[spell]]
 id = "spell/clot"
 category = "health"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -2
+keywords = ["blood", "essence"]
 
 [[spell]]
 id = "spell/share-damage"
 category = "health"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -4
+keywords = ["blood"]
 
 [[spell]]
 id = "spell/somatic-healing"
 category = "health"
+type = "mana"
+range = "touch"
+duration = "permanent"
+drain = -4
+keywords = ["blood", "essence"]
 
 [[spell]]
 id = "spell/sympathetic-reprisal"
 category = "health"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -2
+keywords = ["blood"]
 
 [[spell]]
 id = "spell/blood-puppet"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight"
+duration = "sustained"
+drain = -1
+keywords = ["blood", "mental"]
 
 [[spell]]
 id = "spell/corpse-spikes"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight-area"
+duration = "instant"
+drain = 0
+keywords = ["blood", "environmental", "area"]
 
 [[spell]]
 id = "spell/corpse-lash"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight-area"
+duration = "instant"
+drain = -1
+keywords = ["blood", "environmental", "area"]
 
 [[spell]]
 id = "spell/blood-whip"
 category = "manipulation"
+type = "physical"
+range = "touch"
+duration = "instant"
+drain = -2
+keywords = ["blood", "physical"]
 
 [[spell]]
 id = "spell/blood-blade"
 category = "manipulation"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -1
+keywords = ["blood", "physical"]
 
 [[spell]]
 id = "spell/viscera-web"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight"
+duration = "sustained"
+drain = 4
+keywords = ["blood", "physical"]
 
 [[spell]]
 id = "spell/chill"
 category = "combat"
+type = "physical"
+range = "line-of-sight"
+damage = "stun"
+duration = "instant"
+drain = -1
+keywords = ["direct"]
 
 [[spell]]
 id = "spell/frigid"
 category = "combat"
+type = "physical"
+range = "line-of-sight-area"
+damage = "stun"
+duration = "instant"
+drain = 1
+keywords = ["direct", "area"]
 
 [[spell]]
 id = "spell/flame-burst"
 category = "combat"
+type = "physical"
+range = "self-area"
+damage = "physical"
+duration = "sustained"
+drain = 1
+keywords = ["direct", "elemental", "area"]
 
 [[spell]]
 id = "spell/magebolt"
 category = "combat"
+type = "mana"
+range = "line-of-sight"
+damage = "physical"
+duration = "instant"
+drain = -4
+keywords = ["direct"]
 
 [[spell]]
 id = "spell/element-grenade"
 category = "combat"
+type = "physical"
+range = "line-of-sight-area"
+damage = "physical"
+duration = "special"
+drain = -1
+keywords = ["indirect", "elemental", "area"]
 version = "detail"
 
 [[spell]]
 id = "spell/sunbeam"
 category = "combat"
+type = "physical"
+range = "line-of-sight"
+damage = "physical"
+duration = "instant"
+drain = -1
+keywords = ["indirect"]
 
 [[spell]]
 id = "spell/passenger"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "instant"
+drain = -1
+keywords = ["active", "directional"]
 
 [[spell]]
 id = "spell/recorded-room"
 category = "detection"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = 0
+keywords = ["active", "area"]
 
 [[spell]]
 id = "spell/secret-handshake"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -4
+keywords = ["active", "area"]
 
 [[spell]]
 id = "spell/broadcast"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = 1
+keywords = ["active", "psychic"]
 
 [[spell]]
 id = "spell/sending"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = 2
+keywords = ["active", "psychic", "extended area"]
 
 [[spell]]
 id = "spell/sense-link"
 category = "detection"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -2
+keywords = ["passive", "psychic"]
 version = "detail"
 
 [[spell]]
 id = "spell/convert-blood-to-ichor"
 category = "health"
+type = "physical"
+range = "touch"
+duration = "special"
+drain = 0
+keywords = ["essence", "negative"]
 
 [[spell]]
 id = "spell/decontamination"
 category = "health"
+type = "mana"
+range = "touch"
+duration = "permanent"
+drain = -4
 
 [[spell]]
 id = "spell/dehydrate"
 category = "health"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -4
+keywords = ["negative"]
 
 [[spell]]
 id = "spell/ghoulish-strength"
 category = "health"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -4
+keywords = ["essence"]
 
 [[spell]]
 id = "spell/healthy-glow"
 category = "health"
+type = "physical"
+range = "touch"
+duration = "permanent"
+drain = -2
 
 [[spell]]
 id = "spell/hydrate"
 category = "health"
+type = "physical"
+range = "touch"
+duration = "permanent"
+drain = -4
 
 [[spell]]
 id = "spell/inflict-disease"
 category = "health"
+type = "mana"
+range = "touch"
+duration = "permanent"
+drain = -3
+keywords = ["negative", "essence"]
 
 [[spell]]
 id = "spell/nauseate"
 category = "health"
+type = "mana"
+range = "touch"
+duration = "instant"
+drain = -2
+keywords = ["negative"]
 
 [[spell]]
 id = "spell/alleviate-nausea"
 category = "health"
+type = "mana"
+range = "touch"
+duration = "sustained"
+drain = -4
 
 [[spell]]
 id = "spell/personal-warmth"
 category = "health"
+type = "mana"
+range = "line-of-sight"
+duration = "sustained"
+drain = -4
 
 [[spell]]
 id = "spell/rot"
 category = "health"
+type = "physical"
+range = "touch"
+duration = "instant"
+drain = 0
+keywords = ["essence", "negative"]
 
 [[spell]]
 id = "spell/vampiric-speed"
 category = "health"
+type = "physical"
+range = "self-area"
+duration = "sustained"
+drain = -2
+keywords = ["essence"]
 
 [[spell]]
 id = "spell/false-impression"
 category = "illusion"
+type = "mana"
+range = "line-of-sight"
+duration = "sustained"
+drain = -4
+keywords = ["realistic", "single-sense"]
 
 [[spell]]
 id = "spell/manascape"
 category = "illusion"
+type = "mana"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -2
+keywords = ["realistic", "single-sense", "area"]
 
 [[spell]]
 id = "spell/vampiric-stealth"
 category = "illusion"
+type = "mana"
+range = "self"
+duration = "sustained"
+drain = -3
+keywords = ["realistic", "single-sense"]
 
 [[spell]]
 id = "spell/air-filter"
 category = "manipulation"
+type = "mana"
+range = "line-of-sight"
+duration = "sustained"
+drain = -6
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/alter-memory"
 category = "manipulation"
+type = "mana"
+range = "line-of-sight"
+duration = "permanent"
+drain = 1
+keywords = ["mental"]
 
 [[spell]]
 id = "spell/alter-temperature"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -3
+keywords = ["environmental", "area"]
 
 [[spell]]
 id = "spell/astral-armor"
 category = "manipulation"
+type = "mana"
+range = "line-of-sight"
+duration = "sustained"
+drain = -2
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/control-emotions"
 category = "manipulation"
+type = "mana"
+range = "line-of-sight"
+duration = "sustained"
+drain = -1
+keywords = ["mental"]
 
 [[spell]]
 id = "spell/mob-mood"
 category = "manipulation"
+type = "mana"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = 1
+keywords = ["mental", "area"]
 
 [[spell]]
 id = "spell/evaporate"
 category = "manipulation"
+type = "mana"
+range = "line-of-sight"
+duration = "sustained"
+drain = -4
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/looking-glass"
 category = "manipulation"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -3
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/insulate"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -2
+keywords = ["environmental", "area"]
 
 [[spell]]
 id = "spell/napalm-wall"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = 0
+keywords = ["environmental", "area"]
 
 [[spell]]
 id = "spell/radiation-shield"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight"
+duration = "sustained"
+drain = -4
+keywords = ["environmental"]
 
 [[spell]]
 id = "spell/radiation-barrier"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = -2
+keywords = ["environmental", "area"]
 
 [[spell]]
 id = "spell/catch"
 category = "manipulation"
+type = "physical"
+range = "line-of-sight"
+duration = "instant"
+drain = -2
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/conceal-scent"
 category = "manipulation"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -3
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/snakeblood"
 category = "manipulation"
+type = "physical"
+range = "touch"
+duration = "sustained"
+drain = -2
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/recharge-potency"
 category = "manipulation"
+type = "mana"
+range = "touch"
+duration = "permanent"
+drain = 1
+keywords = ["physical"]
 
 [[spell]]
 id = "spell/manablade"
 category = "combat"
+type = "mana"
+range = "special"
+damage = "physical"
+duration = "sustained"
+drain = -2
+keywords = ["indirect"]
 
 [[spell]]
 id = "spell/powerblade"
 category = "combat"
+type = "physical"
+range = "special"
+damage = "physical"
+duration = "sustained"
+drain = -2
+keywords = ["indirect"]
 
 [[spell]]
 id = "spell/astral-disruption"
 category = "manipulation"
+type = "mana"
+range = "line-of-sight"
+duration = "sustained"
+drain = -2
+keywords = ["mana"]
 
 [[spell]]
 id = "spell/mass-astral-disruption"
 category = "manipulation"
+type = "mana"
+range = "line-of-sight-area"
+duration = "sustained"
+drain = 0
+keywords = ["mana", "area"]

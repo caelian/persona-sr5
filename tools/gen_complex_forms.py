@@ -1,7 +1,6 @@
 # Generates data/complex-forms.toml and its en/de text files.
 # Usage: python -I tools/gen_complex_forms.py .
-# Only the version reaches the data; target, duration (I/S/P) and fading (L + n) wait here
-# for the play sheet. Pages: Core p.252-253 / GRW p.250-252.
+# Fading is what is added to the Level (L + n). Pages: Core p.252-253 / GRW p.250-252.
 # [Matrix attribute] forms: one per Matrix attribute, each learned on its own (Core p.252;
 # GRW p.250 "Jede davon muss separat gelernt werden").
 # EN/DE differences (DE wins, used in the fields below): every fading value but Transcendent
@@ -10,7 +9,7 @@
 import sys, pathlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))  # -I leaves tools/ off sys.path
-from gen_common import root, q, write, texts
+from gen_common import DURATIONS, q, write, texts
 
 F = []
 def f(id, en, de, target, duration, fading, per_matrix_attribute=False):
@@ -41,16 +40,18 @@ f("static-bomb", ("Static Bomb", 253), ("Resonanznebel", 251), "self", "I", -1)
 # EN fading L - 2
 f("stitches", ("Stitches", 253), ("Zusammenflicken", 252), "sprite", "P", -3)
 # EN duration I
-f("transcendent-grid", ("Transcendent Grid", 253), ("Metagitter", 250), "self", "special", -3)
+f("transcendent-grid", ("Transcendent Grid", 253), ("Metagitter", 250), "self", "Special", -3)
 # EN fading L - 2
 f("tattletale", ("Tattletale", 253), ("Petze", 250), "persona", "P", -3)
 
 assert len(F) == 14 and len({x[0] for x in F}) == 14
 
 forms = ["# Complex forms (Core p.252-253, GRW p.250-252). `per-matrix-attribute`: one form per\n"
-         "# Matrix attribute, each learned on its own (Core p.252 / GRW p.250)."]
+         "# Matrix attribute, each learned on its own (Core p.252 / GRW p.250). `fading` is\n"
+         "# added to the Level, 2 at least (Core p.251 / GRW p.249)."]
 for x in F:
-    lines = ["[[complex-form]]", f"id = {q('complex-form/' + x[0])}"]
+    lines = ["[[complex-form]]", f"id = {q('complex-form/' + x[0])}", f"target = {q(x[3])}",
+             f"duration = {q(DURATIONS[x[4]])}", f"fading = {x[5]}"]
     if x[6]:
         lines.append("per-matrix-attribute = true")
     forms.append("\n".join(lines))

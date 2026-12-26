@@ -1125,6 +1125,7 @@ fn formulae(
                 note: category.clone(),
                 about: [("Category", category.clone())]
                     .into_iter()
+                    .chain(spell_values(s))
                     .chain(source)
                     .collect(),
                 group: Some(category),
@@ -1135,6 +1136,55 @@ fn formulae(
     let add = picker(add_id, add_label, spells, cx).into_iter().collect();
     let head = list_head(title, learned.len().to_string(), add, cx);
     magic_list(head, rows, none, cx)
+}
+
+/// What a spell is and does, by title.
+fn spell_values(spell: &Spell) -> impl Iterator<Item = (&'static str, String)> {
+    let damage = spell.damage.map(|d| ("Damage", format!("{d:?}")));
+    [
+        ("Type", format!("{:?}", spell.kind)),
+        ("Range", range_text(spell.range).into()),
+    ]
+    .into_iter()
+    .chain(damage)
+    .chain([
+        ("Duration", format!("{:?}", spell.duration)),
+        ("Drain", level_text("Force", spell.drain)),
+    ])
+    .chain(keyword_text(&spell.keywords).map(|k| ("Keywords", k)))
+}
+
+pub(super) fn range_text(range: SpellRange) -> &'static str {
+    match range {
+        SpellRange::Touch => "Touch",
+        SpellRange::LineOfSight => "LOS",
+        SpellRange::LineOfSightArea => "LOS (A)",
+        SpellRange::Caster => "Self",
+        SpellRange::CasterArea => "Self (A)",
+        SpellRange::Special => "Special",
+    }
+}
+
+/// Drain or Fading, such as "Force - 3".
+pub(super) fn level_text(of: &str, added: i8) -> String {
+    match added {
+        0 => of.into(),
+        1.. => format!("{of} + {added}"),
+        _ => format!("{of} - {}", added.unsigned_abs()),
+    }
+}
+
+pub(super) fn target_text(target: FormTarget) -> String {
+    match target {
+        FormTarget::Technomancer => "Self".into(),
+        other => format!("{other:?}"),
+    }
+}
+
+/// `None` without keywords.
+pub(super) fn keyword_text(keywords: &[String]) -> Option<String> {
+    let names: Vec<_> = keywords.iter().map(|k| capitalized(k)).collect();
+    (!names.is_empty()).then(|| names.join(", "))
 }
 
 /// Learns a spell or ritual in the given version (attribute, detail).
@@ -1230,9 +1280,10 @@ fn ritual_list(
                 learn(c, |m| &mut m.rituals, RitualPick { id, detail })
             });
             let offer = version_offer(rules, character, name(&r.id), r.version, known, add)?;
+            let keywords = keyword_text(&r.keywords).map(|k| ("Keywords", k));
             let source = source_text(rules, "rituals", &r.id);
             Some(Offer {
-                about: source.into_iter().collect(),
+                about: keywords.into_iter().chain(source).collect(),
                 ..offer
             })
         })

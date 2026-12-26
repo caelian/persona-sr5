@@ -6,6 +6,12 @@ root = pathlib.Path(sys.argv[1])
 def q(s):
     return '"' + s.replace('"', '\\"') + '"'
 
+def strings(items):
+    return f"[{', '.join(map(q, items))}]"
+
+# Of spells and complex forms (Core p.282 / GRW p.280, p.250).
+DURATIONS = {"I": "instant", "S": "sustained", "P": "permanent", "Special": "special"}
+
 def per(n):
     return f"{{ per-rating = {n} }}"
 

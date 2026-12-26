@@ -1,7 +1,6 @@
 # Generates data/spells.toml, data/rituals.toml and their en/de text files.
 # Usage: python -I tools/gen_spells.py .
-# Only category and version reach the data; type, range, damage, duration, drain (F + n)
-# and keywords wait here for the play sheet.
+# Drain is what is added to the Force (F + n).
 # Pages: spells Core p.283-294 / GRW p.281-294, SG p.102-119 / SG-DE p.108-139,
 # FA p.49-51, p.125-129 / VK p.49-51, p.122-126, rituals Core p.297-298 / GRW p.296-297,
 # SG p.122-137 / SG-DE p.142-160, FA p.52, p.130-131 / VK p.52, p.126-127.
@@ -18,7 +17,7 @@
 import sys, pathlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))  # -I leaves tools/ off sys.path
-from gen_common import root, q, write, texts
+from gen_common import DURATIONS, q, strings, write, texts
 
 S = []
 def s(id, en, de, category, type, range, damage, duration, drain, keywords, version):
@@ -466,10 +465,21 @@ spells = ["# Spells (Core p.283-294, GRW p.281-294; Street Grimoire p.102-119, S
           "# SH p.164).\n"
           "# A spell with a `version` is learned once per version (Core p.287-288 / GRW p.281,\n"
           "# p.293; SG per spell): `attribute` = one per Physical or Mental attribute, `detail` =\n"
-          "# one per named target (life form, object, element, ...)."]
+          "# one per named target (life form, object, element, ...).\n"
+          "# `drain` is added to the Force, 2 at least (Core p.282 / GRW p.280)."]
+TYPES = {"P": "physical", "M": "mana"}
+RANGES = {"T": "touch", "LOS": "line-of-sight", "LOS (A)": "line-of-sight-area", "S": "self",
+          "S (A)": "self-area", "Special": "special"}
+DAMAGE = {"P": "physical", "S": "stun", "Special": "special"}
 REQUIRES = {"alter-ballistics": '{ quality = "quality/alchemical-armorer" }'}
 for x in S:
-    lines = ["[[spell]]", f"id = {q('spell/' + x[0])}", f"category = {q(x[3])}"]
+    lines = ["[[spell]]", f"id = {q('spell/' + x[0])}", f"category = {q(x[3])}",
+             f"type = {q(TYPES[x[4]])}", f"range = {q(RANGES[x[5]])}"]
+    if x[6]:
+        lines.append(f"damage = {q(DAMAGE[x[6]])}")
+    lines += [f"duration = {q(DURATIONS[x[7]])}", f"drain = {x[8]}"]
+    if x[9]:
+        lines.append(f"keywords = {strings(x[9])}")
     if x[10]:
         lines.append(f"version = {q(x[10])}")
     if x[0] in REQUIRES:
@@ -483,7 +493,7 @@ rituals = ["# Rituals (Core p.297-298, GRW p.296-297; Street Grimoire p.122-137,
 # Adept keyword (SG-DE p.142): only adepts and mystic adepts learn it (ruling, user 2026-12-22).
 ADEPTS = '{ any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }'
 for x in R:
-    lines = ["[[ritual]]", f"id = {q('ritual/' + x[0])}"]
+    lines = ["[[ritual]]", f"id = {q('ritual/' + x[0])}", f"keywords = {strings(x[3])}"]
     if x[0] == "calling-spirit-type":
         lines.append('version = "spirit"')
     if "adept" in x[3]:

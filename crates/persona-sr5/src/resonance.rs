@@ -67,7 +67,14 @@ fn complex_forms(
             };
             let source = source_text(rules, "complex-forms", &form.id);
             Some(Offer {
-                about: source.into_iter().collect(),
+                about: [
+                    ("Target", target_text(form.target)),
+                    ("Duration", format!("{:?}", form.duration)),
+                    ("Fading", level_text("Level", form.fading)),
+                ]
+                .into_iter()
+                .chain(source)
+                .collect(),
                 ..Offer::new(name(&form.id), action?)
             })
         })

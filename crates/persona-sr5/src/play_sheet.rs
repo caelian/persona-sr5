@@ -299,6 +299,36 @@ mod tests {
     }
 
     #[test]
+    fn spells_and_forms_show_what_they_do() {
+        let (rules, mut character) = rules_and_human();
+        let magic = r#"
+            type = "magic-type/magician"
+            spell = [{ id = "spell/manaball" }, { id = "spell/heal" }]
+            ritual = [{ id = "ritual/curse" }]
+            complex-form = [{ id = "complex-form/puppeteer" }]
+        "#;
+        character.magic = Some(toml::from_str(magic).unwrap());
+        let html = standard(&rules, &character);
+        let cells = |name: &str| {
+            let (_, after) = html.split_once(&format!("<b>{name}</b>")).unwrap();
+            let row = after.split("</tr>").next().unwrap();
+            let cells = row.split("<td>").skip(1);
+            let cells = cells.map(|c| c.split("</td>").next().unwrap().to_owned());
+            (row.to_owned(), cells.collect::<Vec<_>>())
+        };
+        let (row, ball) = cells("Manaball");
+        assert!(row.contains("Direct"));
+        let values = ["Mana", "LOS (A)", "Physical", "Instant", "Force"];
+        assert_eq!(ball[1..6], values);
+        // Damage is for spells that do some.
+        let values = ["Mana", "Touch", "–", "Permanent", "Force - 4"];
+        assert_eq!(cells("Heal").1[1..6], values);
+        assert!(cells("Curse").0.contains("Material link, Spell"));
+        let values = ["Device", "Instant", "Level + 1"];
+        assert_eq!(cells("Puppeteer").1[..3], values);
+    }
+
+    #[test]
     fn qualities_of_the_metatype_have_a_tag() {
         let (rules, mut character) = rules_and_human();
         assert!(!standard(&rules, &character).contains(">Meta<"));

@@ -6,179 +6,237 @@
 
 [[ritual]]
 id = "ritual/curse"
+keywords = ["material link", "spell"]
 
 [[ritual]]
 id = "ritual/prodigal-spell"
+keywords = ["spell", "spotter"]
 
 [[ritual]]
 id = "ritual/remote-sensing"
+keywords = ["spell", "spotter"]
 
 [[ritual]]
 id = "ritual/ward"
+keywords = ["anchored"]
 
 [[ritual]]
 id = "ritual/circle-of-protection"
+keywords = ["anchored"]
 
 [[ritual]]
 id = "ritual/circle-of-healing"
+keywords = ["anchored", "spell"]
 
 [[ritual]]
 id = "ritual/renascence"
+keywords = ["anchored", "spell"]
 
 [[ritual]]
 id = "ritual/watcher"
+keywords = ["minion"]
 
 [[ritual]]
 id = "ritual/homunculus"
+keywords = ["minion"]
 
 [[ritual]]
 id = "ritual/aspect-mana-line"
+keywords = ["mana"]
 
 [[ritual]]
 id = "ritual/alarm-ward"
+keywords = ["anchored"]
 
 [[ritual]]
 id = "ritual/ally-conjuration"
+keywords = ["minion"]
 
 [[ritual]]
 id = "ritual/astral-doppelganger"
+keywords = ["material link", "spotter"]
 
 [[ritual]]
 id = "ritual/atonement"
+keywords = ["contractual"]
 
 [[ritual]]
 id = "ritual/attune-animal"
+keywords = ["adept"]
 requires = { any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }
 
 [[ritual]]
 id = "ritual/attune-item"
+keywords = ["adept"]
 requires = { any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }
 
 [[ritual]]
 id = "ritual/augury-and-sortilege"
+keywords = ["material link"]
 
 [[ritual]]
 id = "ritual/blood-bond"
+keywords = ["blood", "material link"]
 
 [[ritual]]
 id = "ritual/blood-rite"
+keywords = ["organic link", "blood"]
 
 [[ritual]]
 id = "ritual/blood-sight"
+keywords = ["organic link"]
 
 [[ritual]]
 id = "ritual/calling-spirit-type"
+keywords = ["contractual"]
 version = "spirit"
 
 [[ritual]]
 id = "ritual/charged-ward"
+keywords = ["anchored"]
 
 [[ritual]]
 id = "ritual/circle-of-cleansing"
+keywords = ["mana", "anchored"]
 
 [[ritual]]
 id = "ritual/death-mark"
+keywords = ["organic link", "spotter"]
 
 [[ritual]]
 id = "ritual/dispersion-circle"
+keywords = ["anchored"]
 
 [[ritual]]
 id = "ritual/door-wards"
+keywords = ["anchored"]
 
 [[ritual]]
 id = "ritual/empower"
+keywords = ["adept"]
 requires = { any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }
 
 [[ritual]]
 id = "ritual/grave-binding"
+keywords = ["organic link", "anchored"]
 
 [[ritual]]
 id = "ritual/group-bond"
+keywords = ["contractual"]
 
 [[ritual]]
 id = "ritual/imbue-item"
+keywords = []
 
 [[ritual]]
 id = "ritual/kything"
+keywords = ["anchored"]
 
 [[ritual]]
 id = "ritual/far-sensing"
+keywords = ["spotter"]
 
 [[ritual]]
 id = "ritual/leeching"
+keywords = ["mana"]
 
 [[ritual]]
 id = "ritual/ley-sight"
+keywords = ["mana"]
 
 [[ritual]]
 id = "ritual/light-of-dharma"
+keywords = ["anchored"]
 
 [[ritual]]
 id = "ritual/living-vessel-preparation"
+keywords = ["organic link"]
 
 [[ritual]]
 id = "ritual/manifest-sha"
+keywords = ["mana", "anchored"]
 
 [[ritual]]
 id = "ritual/masking-ward"
+keywords = ["anchored"]
 
 [[ritual]]
 id = "ritual/obfuscating-ward"
+keywords = ["anchored"]
 
 [[ritual]]
 id = "ritual/polarized-ward"
+keywords = ["anchored"]
 
 [[ritual]]
 id = "ritual/recharge-reagents"
+keywords = ["mana"]
 
 [[ritual]]
 id = "ritual/ritual-of-change"
+keywords = ["minion"]
 
 [[ritual]]
 id = "ritual/smudging"
+keywords = ["mana", "material link"]
 
 [[ritual]]
 id = "ritual/spirit-pact"
+keywords = ["contractual"]
 
 [[ritual]]
 id = "ritual/summon-great-form-spirit"
+keywords = ["minion"]
 
 [[ritual]]
 id = "ritual/trap-ward"
+keywords = ["anchored"]
 
 [[ritual]]
 id = "ritual/whisper-of-bones"
+keywords = ["organic link"]
 
 [[ritual]]
 id = "ritual/forest-transformation"
+keywords = ["anchored"]
 
 [[ritual]]
 id = "ritual/necro-summoning"
+keywords = ["minion"]
 
 [[ritual]]
 id = "ritual/blood-bath"
+keywords = ["adept"]
 requires = { any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }
 
 [[ritual]]
 id = "ritual/blood-oath"
+keywords = ["material link"]
 
 [[ritual]]
 id = "ritual/death-curse"
+keywords = ["material link"]
 
 [[ritual]]
 id = "ritual/guardian-bond"
+keywords = ["material link"]
 
 [[ritual]]
 id = "ritual/decrystalize"
+keywords = ["material link", "spotter"]
 
 [[ritual]]
 id = "ritual/mana-flow"
+keywords = ["anchored"]
 
 [[ritual]]
 id = "ritual/mana-ebb"
+keywords = ["anchored"]
 
 [[ritual]]
 id = "ritual/corps-cadavre"
+keywords = ["minion"]
 
 [[ritual]]
 id = "ritual/zombie"
+keywords = ["minion"]

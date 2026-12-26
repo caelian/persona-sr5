@@ -132,7 +132,21 @@ fn data_loads() {
         (increase.category, increase.version),
         (SpellCategory::Health, Some(SpellVersion::Attribute))
     );
-    assert_eq!(find(&rules.spells, "spell/fireball").version, None);
+    let fireball = find(&rules.spells, "spell/fireball");
+    assert_eq!(fireball.version, None);
+    assert_eq!(
+        (fireball.kind, fireball.range, fireball.damage),
+        (
+            SpellType::Physical,
+            SpellRange::LineOfSightArea,
+            Some(SpellDamage::Physical)
+        )
+    );
+    assert_eq!(
+        (fireball.duration, fireball.drain),
+        (SpellDuration::Instant, -1)
+    );
+    assert_eq!(fireball.keywords, ["indirect", "elemental"]);
     assert_eq!(
         rules.texts["de"]["rituals"]["ritual/watcher"].source.page,
         Some(297)
@@ -144,7 +158,12 @@ fn data_loads() {
         )
         .per_matrix_attribute
     );
-    assert!(!find(&rules.complex_forms, "complex-form/editor").per_matrix_attribute);
+    let editor = find(&rules.complex_forms, "complex-form/editor");
+    assert!(!editor.per_matrix_attribute);
+    assert_eq!(
+        (editor.target, editor.duration, editor.fading),
+        (FormTarget::File, SpellDuration::Permanent, -1)
+    );
     let de = &rules.texts["de"]["complex-forms"]["complex-form/resonance-veil"];
     assert_eq!((&*de.name, de.source.page), ("Resonanzillusion", Some(251)));
     assert_eq!(

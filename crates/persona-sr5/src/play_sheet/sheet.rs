@@ -23,11 +23,11 @@ pub(super) struct Sheet {
     knowledge: Vec<Group<Knowledge>>,
     tradition: Option<Tradition>,
     mentors: Vec<Listed>,
-    spells: Vec<Group<Formula>>,
-    preparations: Vec<Group<Formula>>,
+    spells: Vec<Group<SpellFormula>>,
+    preparations: Vec<Group<SpellFormula>>,
     rituals: Vec<Formula>,
     powers: Vec<Power>,
-    complex_forms: Vec<Listed>,
+    complex_forms: Vec<ComplexForm>,
     positive_qualities: Vec<Quality>,
     negative_qualities: Vec<Quality>,
     armor: Vec<Armor>,
@@ -199,12 +199,37 @@ struct Tradition {
     lines: Vec<Line>,
 }
 
-/// A spell, preparation or ritual.
+/// A ritual, or what is the same of a spell.
 #[derive(Debug, Serialize)]
 struct Formula {
     name: String,
+    keywords: Option<String>,
     dice: Option<Dice>,
     source: Option<String>,
+}
+
+/// A spell or preparation.
+#[derive(Debug, Serialize)]
+struct SpellFormula {
+    #[serde(flatten)]
+    formula: Formula,
+    /// Physical or Mana.
+    r#type: String,
+    range: &'static str,
+    damage: Option<String>,
+    duration: String,
+    /// "Force - 3"
+    drain: String,
+}
+
+#[derive(Debug, Serialize)]
+struct ComplexForm {
+    #[serde(flatten)]
+    listed: Listed,
+    target: String,
+    duration: String,
+    /// "Level - 3"
+    fading: String,
 }
 
 #[derive(Debug, Serialize)]
@@ -334,15 +359,23 @@ impl Sheet {
         let formulae = |skill: &str, picks: Option<&Vec<CharacterFormula>>| {
             let picks = picks.map_or(&[][..], Vec::as_slice);
             let groups = SpellCategory::ALL.into_iter().filter_map(|category| {
-                let of = |id: &str| {
-                    let mut spells = rules.spells.iter();
-                    spells.any(|s| s.id == id && s.category == category)
-                };
                 let pool = character.spell_pool(rules, skill, category);
-                let entries = picks.iter().filter(|f| of(&f.id)).map(|f| Formula {
-                    name: formula_label(rules, f),
-                    dice: pool.as_ref().map(|pool| dice(rules, pool)),
-                    source: source(rules, "spells", &f.id),
+                let entries = picks.iter().filter_map(|f| {
+                    let mut spells = rules.spells.iter();
+                    let spell = spells.find(|s| s.id == f.id && s.category == category)?;
+                    Some(SpellFormula {
+                        formula: Formula {
+                            name: formula_label(rules, f),
+                            keywords: keyword_text(&spell.keywords),
+                            dice: pool.as_ref().map(|pool| dice(rules, pool)),
+                            source: source(rules, "spells", &f.id),
+                        },
+                        r#type: format!("{:?}", spell.kind),
+                        range: range_text(spell.range),
+                        damage: spell.damage.map(|d| format!("{d:?}")),
+                        duration: format!("{:?}", spell.duration),
+                        drain: level_text("Force", spell.drain),
+                    })
                 });
                 group(format!("{category:?}"), entries.collect())
             });
@@ -350,16 +383,26 @@ impl Sheet {
         };
         let rituals = magic.iter().flat_map(|m| &m.rituals).map(|pick| {
             let pool = character.dice_pool(rules, "skill/ritual-spellcasting", None);
+            let ritual = rules.rituals.iter().find(|r| r.id == pick.id);
             Formula {
                 name: ritual_label(rules, pick),
+                keywords: ritual.and_then(|r| keyword_text(&r.keywords)),
                 dice: pool.as_ref().map(|pool| dice(rules, pool)),
                 source: source(rules, "rituals", &pick.id),
             }
         });
         let forms = magic.iter().flat_map(|m| &m.complex_forms);
-        let forms = forms.map(|pick| Listed {
-            name: form_label(rules, pick),
-            ..listed(rules, "complex-forms", &pick.id)
+        let forms = forms.filter_map(|pick| {
+            let form = rules.complex_forms.iter().find(|f| f.id == pick.id)?;
+            Some(ComplexForm {
+                listed: Listed {
+                    name: form_label(rules, pick),
+                    ..listed(rules, "complex-forms", &pick.id)
+                },
+                target: target_text(form.target),
+                duration: format!("{:?}", form.duration),
+                fading: level_text("Level", form.fading),
+            })
         });
         let mentors = character.qualities.iter();
         let mentors = mentors.filter_map(|pick| character.mentor(rules, pick));

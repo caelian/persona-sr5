@@ -567,6 +567,17 @@ pub struct MatrixAction {
 pub struct Spell {
     pub id: String,
     pub category: SpellCategory,
+    #[serde(rename = "type")]
+    pub kind: SpellType,
+    pub range: SpellRange,
+    /// Only spells that do damage have it.
+    pub damage: Option<SpellDamage>,
+    pub duration: SpellDuration,
+    /// Added to the Force; the Drain is 2 at least.
+    pub drain: i8,
+    /// As printed, in lower case.
+    #[serde(default)]
+    pub keywords: Vec<String>,
     /// Set when each version is learned as its own spell.
     pub version: Option<SpellVersion>,
     /// Who may learn the spell; absent = everyone.
@@ -595,6 +606,47 @@ impl SpellCategory {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "kebab-case")]
+pub enum SpellType {
+    Physical,
+    Mana,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SpellRange {
+    Touch,
+    LineOfSight,
+    LineOfSightArea,
+    #[serde(rename = "self")]
+    Caster,
+    #[serde(rename = "self-area")]
+    CasterArea,
+    /// In the spell's description.
+    Special,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SpellDamage {
+    Physical,
+    Stun,
+    /// In the spell's description.
+    Special,
+}
+
+/// Of a spell or complex form.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SpellDuration {
+    Instant,
+    Sustained,
+    Permanent,
+    /// In the description.
+    Special,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
 pub enum SpellVersion {
     /// One per Physical or Mental attribute.
     Attribute,
@@ -609,6 +661,9 @@ pub enum SpellVersion {
 #[serde(deny_unknown_fields)]
 pub struct Ritual {
     pub id: String,
+    /// As printed, in lower case.
+    #[serde(default)]
+    pub keywords: Vec<String>,
     /// Set when each version is learned as its own ritual; `attribute` doesn't fit.
     pub version: Option<SpellVersion>,
     /// Who may learn the ritual; absent = everyone.
@@ -620,9 +675,24 @@ pub struct Ritual {
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub struct ComplexForm {
     pub id: String,
+    pub target: FormTarget,
+    pub duration: SpellDuration,
+    /// Added to the Level; the Fading is 2 at least.
+    pub fading: i8,
     /// One form per Matrix attribute, each learned on its own.
     #[serde(default)]
     pub per_matrix_attribute: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum FormTarget {
+    Persona,
+    Device,
+    File,
+    Sprite,
+    #[serde(rename = "self")]
+    Technomancer,
 }
 
 /// Core p.369, GRW p.372; its levels and points Run Faster p.216-218, SL p.220-223.
