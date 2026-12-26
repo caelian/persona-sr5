@@ -33,7 +33,7 @@ impl GearPick {
     }
 
     /// Core p.226-227, p.234, p.267, GRW p.224-225, p.231, p.265.
-    fn matrix_value(&self, gear: &Gear, attribute: MatrixAttribute) -> Option<u8> {
+    pub(super) fn matrix_value(&self, gear: &Gear, attribute: MatrixAttribute) -> Option<u8> {
         if let Some(array) = gear.attribute_array {
             let mut order = self.matrix_order().into_iter();
             return order.position(|a| a == attribute).map(|n| array[n]);

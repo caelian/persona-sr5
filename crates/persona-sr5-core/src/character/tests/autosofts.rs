@@ -152,6 +152,32 @@ fn slaves_use_the_programs_of_the_console() {
 }
 
 #[test]
+fn slaves_defend_with_the_better_firewall() {
+    let rules = rules();
+    let mut c = gunner(LYNX, &[]);
+    let firewalls = |c: &Character| {
+        let auto = c.autopilot(&rules, &c.gear[0]).unwrap();
+        let matrix = auto.matrix.unwrap();
+        let own = matrix.attributes[MatrixAttribute::Firewall as usize];
+        (own, matrix.defense_firewall, matrix.damage_resistance)
+    };
+    // Firewall 5.
+    let console = gear(&rules, "device/maersk-spider");
+    buy(&rules, &mut c, &vec![], new_pick(console));
+    assert_eq!(firewalls(&c), (3, 5, 6));
+    // A program of its own doesn't change whose slave it is.
+    load(&rules, &mut c, &[0], "toolbox");
+    load(&rules, &mut c, &[1], "encryption");
+    assert_eq!(firewalls(&c), (3, 6, 6));
+    c.gear[0].slaved = false;
+    assert_eq!(firewalls(&c), (3, 3, 6));
+    // Its own is better than the 2 of this one.
+    c.gear[0].slaved = true;
+    c.gear[1] = new_pick(gear(&rules, "device/scratch-built-junk"));
+    assert_eq!(firewalls(&c), (3, 3, 6));
+}
+
+#[test]
 fn a_console_shares_with_slaves_that_run_none_of_their_own() {
     let rules = rules();
     let mut c = gunner(LYNX, &[]);

@@ -441,6 +441,7 @@ fn autopilot(rules: &Rules, c: &Character, pick: &GearPick) -> Option<Value> {
             let attributes = MatrixAttribute::ALL.into_iter().zip(matrix.attributes);
             json!({
                 "attributes": attributes.collect::<BTreeMap<_, _>>(),
+                "firewall-to-defend": matrix.defense_firewall,
                 "matrix-damage-resistance": matrix.damage_resistance,
                 "trace-icon-defense": matrix.trace_defense,
             })

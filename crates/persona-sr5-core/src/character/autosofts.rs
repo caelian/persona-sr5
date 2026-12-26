@@ -25,7 +25,9 @@ pub struct Autopilot {
 pub struct VehicleMatrix {
     /// In the order of `MatrixAttribute::ALL`.
     pub attributes: [i32; 4],
-    /// The dice to resist Matrix damage.
+    /// What it defends with: as a slave the better of its own and that of the console.
+    pub defense_firewall: i32,
+    /// The dice to resist Matrix damage, which is no defense test: always with its own Firewall.
     pub damage_resistance: i32,
     /// The dice against Trace Icon.
     pub trace_defense: i32,
@@ -154,10 +156,15 @@ impl Character {
         }
     }
 
+    /// The console it is a slave of.
+    fn master(&self, rules: &Rules, pick: &GearPick) -> Option<&GearPick> {
+        self.console(rules).filter(|_| pick.slaved)
+    }
+
     /// The console whose autosofts and programs the vehicle uses: only without any of its own.
     fn shares(&self, rules: &Rules, pick: &GearPick) -> Option<&GearPick> {
         let own = pick.softs(rules).next().is_some();
-        self.console(rules).filter(|_| pick.slaved && !own)
+        self.master(rules, pick).filter(|_| !own)
     }
 
     /// The Rating of the best autosoft that `pick` can use for tests with `model`.
@@ -233,15 +240,20 @@ impl Character {
         let attributes =
             MatrixAttribute::ALL.map(|a| device + added(BonusTo::Stat(&Stat::Matrix(a))));
         let [_, sleaze, _, firewall] = attributes;
-        // The owner's, or its own as a slave (Core p.233, p.237, GRW p.230, p.234).
+        // The owner's; a slave defends with the better of its own ratings and its master's
+        // (Core p.233, p.237, p.267, GRW p.230, p.234, p.265).
         let owner = i32::from(self.attribute(rules, Attribute::Willpower));
-        let willpower = if pick.slaved {
-            owner.max(device)
-        } else {
-            owner
-        };
+        let master = self.master(rules, pick);
+        let willpower = master.map_or(owner, |_| owner.max(device));
+        let shield = master.and_then(|console| {
+            let kind = MatrixAttribute::Firewall;
+            let printed = console.matrix_value(console.gear(rules)?, kind)?;
+            let programs = console.program_bonuses(rules, BonusTo::Stat(&Stat::Matrix(kind)));
+            Some(i32::from(printed) + programs.iter().map(|b| b.by).sum::<i32>())
+        });
         VehicleMatrix {
             attributes,
+            defense_firewall: shield.map_or(firewall, |n| n.max(firewall)),
             damage_resistance: device + firewall + dice(Test::MatrixDamage),
             trace_defense: willpower + sleaze + dice(Test::TraceDefense),
             programs: from.programs(rules).next().is_some(),

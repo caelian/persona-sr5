@@ -95,9 +95,13 @@ pub(super) fn autopilot_texts(
 /// Without Attack and Sleaze, which are the Pilot rating and which no program for it changes.
 fn matrix_texts(matrix: &VehicleMatrix) -> [String; 4] {
     let [_, _, processing, firewall] = matrix.attributes;
+    let defense = match matrix.defense_firewall {
+        own if own == firewall => String::new(),
+        better => format!(" ({better} to defend, from the console)"),
+    };
     [
         format!("Data Processing {processing}"),
-        format!("Firewall {firewall}"),
+        format!("Firewall {firewall}{defense}"),
         format!("Resist Matrix damage {}", matrix.damage_resistance),
         format!("Defend against Trace Icon {}", matrix.trace_defense),
     ]
@@ -171,6 +175,14 @@ mod tests {
         c.gear = vec![pick(&format!("{console}\n{soft}"))];
         let text = shown(&c, &c.gear[0]);
         assert_eq!(text, "Noise reduction up to 1 · Slaves 0 of 6");
+        c.gear = vec![pick("id = \"device/maersk-spider\"")];
+        let slave = pick("id = \"drone/steel-lynx\"\nslaved = true");
+        let texts = autopilot_texts(&rules, &c, &slave);
+        let matrix = texts.last().unwrap();
+        assert!(
+            matrix.contains("Firewall 3 (5 to defend, from the console)"),
+            "{matrix}"
+        );
     }
 
     #[test]
