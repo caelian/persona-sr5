@@ -55,7 +55,7 @@ has the priority table (`priority`), the creation limits (`creation`) and point-
 (`point-buy`).
 3. Use edit_character: it has an edit for everything the player can change in the app, adjusts \
 what depends on the value and spends free points first. replace_character is only for a whole \
-document at once; it adjusts nothing.
+document at once; it adjusts nothing but which skills of a point-buy character are a group.
 4. Every change answers with the `changes` in words, the problems left, the budgets and the \
 `losses`: what the character no longer has. dry_run shows the answer without the change. A \
 finished character has no errors, and the player knows about the warnings.

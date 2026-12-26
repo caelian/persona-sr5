@@ -119,6 +119,50 @@ impl Character {
         bought.max(self.free_group_rating(rules, group))
     }
 
+    /// Lists the members of rated groups on their own, at the ratings they have.
+    pub(crate) fn split_groups(&mut self, rules: &Rules) {
+        for skill in &rules.skills {
+            let listed = |p: &SkillPick| p.id == skill.id && p.detail.is_none();
+            let rating = skill
+                .group
+                .as_ref()
+                .map_or(0, |g| self.group_rating(rules, g));
+            if rating > 0 && !self.skills.iter().any(listed) {
+                self.skills.push(SkillPick {
+                    id: skill.id.clone(),
+                    rating,
+                    ..SkillPick::default()
+                });
+            }
+        }
+        self.skill_groups.clear();
+    }
+
+    /// In point-buy the ratings alone tell what was bought as a group: whatever is cheapest,
+    /// however the player got there (ruling, user 2026-12-26). Every edit ends with this; with
+    /// the other methods the player says where group points go.
+    pub fn settle_groups(&mut self, rules: &Rules) {
+        if !matches!(self.creation, Creation::PointBuy { .. }) {
+            return;
+        }
+        self.split_groups(rules);
+        for group in &rules.skill_groups {
+            let (rating, _) = self.cheapest_group(rules, &group.id);
+            if rating == 0 {
+                continue;
+            }
+            self.skill_groups.insert(group.id.clone(), rating);
+            let member = |id: &str| rules.members(&group.id).any(|s| s.id == id);
+            self.skills.retain(|p| {
+                p.rating != rating
+                    || p.detail.is_some()
+                    || !p.specializations.is_empty()
+                    || !p.custom_specializations.is_empty()
+                    || !member(&p.id)
+            });
+        }
+    }
+
     /// Group ratings count for members that are not listed.
     pub fn skill_rating(&self, rules: &Rules, id: &str, detail: Option<&str>) -> u8 {
         if let Some(pick) = self

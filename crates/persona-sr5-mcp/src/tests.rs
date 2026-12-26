@@ -2,7 +2,9 @@ use std::io::{Read as _, Write as _};
 use std::net::TcpStream;
 use std::sync::MutexGuard;
 
-use persona_sr5_core::character::{CreationMethod, KnowledgeKind, Level, LifestylePick, Profile};
+use persona_sr5_core::character::{
+    CreationMethod, KnowledgeKind, Level, LifestylePick, Profile, SkillPick,
+};
 use persona_sr5_core::profiles::Profiles;
 use rmcp::model::{CallToolRequestParams, CallToolResult};
 use rmcp::service::RunningService;
@@ -914,6 +916,42 @@ fn edits_of_the_basics() {
     edit(&server, edits, false).unwrap();
     let edits = json!([{ "edit": "set-level", "level": "prime" }]);
     refused(&server, edits);
+}
+
+#[test]
+fn equal_skills_of_a_point_buy_character_are_a_group() {
+    let server = started();
+    let rate = |id: &str, rating| json!({ "edit": "set-skill", "id": id, "rating": rating });
+    let edits = json!([
+        { "edit": "set-method", "method": "point-buy" },
+        rate("skill/running", 3),
+        rate("skill/gymnastics", 3),
+        rate("skill/swimming", 3),
+        rate("skill/swimming", 2),
+        { "edit": "set-skill-group", "id": "skill-group/athletics", "rating": 3 },
+    ]);
+    let answer = edit(&server, edits, false).unwrap();
+    let changes = answer["changes"].as_array().unwrap();
+    assert!(changes.contains(&json!("Skill groups: Athletics 0 → 3")));
+    let c = only(&server.desk());
+    assert_eq!(json!(c.skill_groups), json!({ "skill-group/athletics": 3 }));
+    assert!(c.skills.is_empty());
+
+    // So are those of a document that lists them one by one.
+    let mut single = c.clone();
+    single.skill_groups.clear();
+    for id in ["skill/running", "skill/gymnastics", "skill/swimming"] {
+        single.skills.push(SkillPick {
+            id: id.into(),
+            rating: 3,
+            ..Default::default()
+        });
+    }
+    let mut desk = server.desk();
+    let seen = revision(&desk, None);
+    let answer = desk.replace(None, &seen, false, single).unwrap();
+    assert_eq!(answer["changes"], json!([]));
+    assert_eq!(answer["revision"], json!(seen));
 }
 
 #[test]

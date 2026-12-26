@@ -145,51 +145,23 @@ fn group_stepper(
     id: &str,
     cx: &mut Context<Persona>,
 ) -> Option<(u8, AnyElement)> {
-    let with_points = has_points(character);
-    let max = rules.creation.active_skill_max;
-    let members: Vec<&Skill> = rules.members(id).collect();
-    let ratings = members
-        .iter()
-        .map(|m| character.skill_rating(rules, &m.id, None));
-    let (low, high) = (
-        ratings.clone().min().unwrap_or(0),
-        ratings.max().unwrap_or(0),
-    );
-    let rating = if with_points {
-        character.group_rating(rules, id)
-    } else {
-        low
-    };
+    let (rating, range) = group_range(rules, character, id);
     // A rated group stays visible so it can be lowered; creation_report flags it.
     if rating == 0
         && !(character.group_available(rules, id)
             && allowed(rules, character, "skill-groups", id)
-            && members.iter().all(|m| {
+            && rules.members(id).all(|m| {
                 character.skill_available(rules, m) && allowed(rules, character, "skills", &m.id)
             }))
     {
         return None;
     }
     let key = format!("group-{id}");
-    let editor = if with_points {
-        let free = character.free_group_rating(rules, id);
-        let id = id.to_string();
-        stepper(key, rating, free..=max, cx, move |r, c, rating| {
-            rate_group(r, c, &id, rating)
-        })
-        .into_any_element()
-    } else {
-        // Point-buy has no group ratings: shift every member skill by one.
-        let members: Vec<String> = members.iter().map(|s| s.id.clone()).collect();
-        let range = 0..=max.saturating_sub(high - low);
-        stepper(key, low, range, cx, move |r, c, to| {
-            for member in &members {
-                edit_skill(r, c, member, None, 0, |p| p.rating = p.rating + to - low);
-            }
-        })
-        .into_any_element()
-    };
-    Some((rating, editor))
+    let id = id.to_string();
+    let editor = stepper(key, rating, range, cx, move |r, c, rating| {
+        rate_group(r, c, &id, rating)
+    });
+    Some((rating, editor.into_any_element()))
 }
 
 /// The active skills by category, each in name order.
@@ -429,7 +401,8 @@ fn skill_row(
         .skills
         .iter()
         .find(|p| &p.id == id && p.detail == detail);
-    let rating = pick.map_or(floor, |p| p.rating);
+    let rating = character.skill_rating(rules, id, detail.as_deref());
+    let rating = rating.max(floor);
     let specs = pick.map_or(0, |p| {
         p.specializations.len() + p.custom_specializations.len()
     }) as u8;

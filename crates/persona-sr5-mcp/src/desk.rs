@@ -163,12 +163,14 @@ impl Desk {
     fn put(
         &mut self,
         handle: Option<u32>,
-        character: Character,
+        mut character: Character,
         file: Option<File>,
         unsaved: bool,
     ) -> Result<Value, String> {
+        let played = self.played_by(&character)?;
+        character.settle_groups(&played);
         let opened = Opened {
-            played: self.played_by(&character)?,
+            played,
             character,
             file,
             unsaved,
@@ -315,6 +317,7 @@ impl Desk {
         let mut after = open.character.clone();
         change(&open.played, &mut after)?;
         let played = self.played_by(&after)?;
+        after.settle_groups(&played);
         let mut answer = state(&played, &after);
         let changes = changes_in_words(&played, &open.character, &after);
         answer.insert("changes".into(), json!(changes));

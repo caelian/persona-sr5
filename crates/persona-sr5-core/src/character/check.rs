@@ -193,9 +193,6 @@ impl Character {
                 errors.push(format!("skill group `{id}`: below its free rating {free}"));
             }
         }
-        if !points_allowed && !self.skill_groups.is_empty() {
-            errors.push(points_error("skill-groups"));
-        }
         for (i, pick) in self.skills.iter().enumerate() {
             let name = pick.label();
             let Some(skill) = rules.skills.iter().find(|s| s.id == pick.id) else {

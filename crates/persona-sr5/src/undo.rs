@@ -77,6 +77,9 @@ impl Persona {
         if let Some(character) = &mut self.character {
             let before = character.clone();
             change(character);
+            if let Ok(rules) = &self.rules {
+                character.settle_groups(rules);
+            }
             self.trail.record(&before, character, input);
             cx.notify();
         }

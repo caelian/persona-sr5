@@ -436,7 +436,7 @@ impl Persona {
     fn show(
         &mut self,
         path: Option<PathBuf>,
-        character: Character,
+        mut character: Character,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -444,6 +444,9 @@ impl Persona {
             let file = Some((path, character));
             open_window(cx, self.base.clone(), file, Vec::new());
             return;
+        }
+        if let Ok(rules) = self.base.as_ref() {
+            character.settle_groups(rules);
         }
         self.saved = Some(character.clone());
         self.character = Some(character);
@@ -768,7 +771,10 @@ fn open_window(
             ..TitleBar::window_options()
         },
         |window, cx| {
-            let (path, character) = file.unzip();
+            let (path, mut character) = file.unzip();
+            if let (Ok(rules), Some(character)) = (rules.as_ref(), &mut character) {
+                character.settle_groups(rules);
+            }
             if character.is_some() {
                 set_menus(cx, true);
             }

@@ -11,6 +11,7 @@ impl Character {
         let Creation::PointBuy { level } = self.creation else {
             return;
         };
+        self.split_groups(rules);
         let row = |l: Priority| &rules.priority[&l];
         let rate = rules.point_buy.attribute;
         let edge = self.attribute_items(rules, &[Attribute::Edge]);

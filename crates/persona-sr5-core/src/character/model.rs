@@ -19,7 +19,8 @@ pub struct Character {
     /// Ranks above the metatype minimum bought with attribute (or special attribute) points.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub attribute_points: BTreeMap<Attribute, u8>,
-    /// Group ratings bought with skill group points.
+    /// Group ratings bought with skill group points, or with Karma in point-buy, where
+    /// [`Character::settle_groups`] tells what is a group.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub skill_groups: BTreeMap<String, u8>,
     #[serde(default, rename = "skill", skip_serializing_if = "Vec::is_empty")]

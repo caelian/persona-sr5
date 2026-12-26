@@ -67,8 +67,8 @@ pub fn set_main_hand(rules: &Rules, c: &mut Character, hand: Side) {
 
 /// Priority and Sum to Ten keep level and letters between each other; leaving
 /// point-buy picks the letters that cover the most Karma. Point-buy has no points,
-/// so entering it turns group ratings into member skill picks and drops attribute,
-/// skill and specialization points; ratings stay and are paid in Karma.
+/// so entering it drops attribute, skill and specialization points; ratings stay and
+/// are paid in Karma, as groups where that is cheapest.
 pub fn set_method(rules: &Rules, c: &mut Character, method: CreationMethod) {
     let (Creation::Priority { level, priorities } | Creation::SumToTen { level, priorities }) =
         c.creation
@@ -83,22 +83,7 @@ pub fn set_method(rules: &Rules, c: &mut Character, method: CreationMethod) {
             CreationMethod::Priority => Creation::Priority { level, priorities },
             CreationMethod::SumToTen => Creation::SumToTen { level, priorities },
             CreationMethod::PointBuy => {
-                for skill in &rules.skills {
-                    let rating = skill.group.as_ref().map_or(0, |g| c.group_rating(rules, g));
-                    if rating > 0
-                        && !c
-                            .skills
-                            .iter()
-                            .any(|p| p.id == skill.id && p.detail.is_none())
-                    {
-                        c.skills.push(SkillPick {
-                            id: skill.id.clone(),
-                            rating,
-                            ..SkillPick::default()
-                        });
-                    }
-                }
-                c.skill_groups.clear();
+                c.split_groups(rules);
                 c.attribute_points.clear();
                 for pick in &mut c.skills {
                     pick.points = 0;
@@ -112,6 +97,7 @@ pub fn set_method(rules: &Rules, c: &mut Character, method: CreationMethod) {
         }
     });
     if method == CreationMethod::PointBuy {
+        c.settle_groups(rules);
         c.pay_gear_with_karma(rules);
     }
 }

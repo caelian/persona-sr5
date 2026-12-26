@@ -235,46 +235,23 @@ impl Character {
                 .map_or(0, |g| self.group_rating(rules, g))
                 .max(self.free_skill_rating(rules, &pick.id));
             let cost = self.skill_cost(rules, &skill.id);
-            karma.active_skills += cost.karma
-                * steps(
-                    base.saturating_add(pick.points),
-                    pick.rating,
-                    rates.active_skill,
-                );
+            // Point-buy pays for the members of a group together, below.
+            if !(point_buy && skill.group.is_some() && pick.detail.is_none()) {
+                karma.active_skills += cost.karma
+                    * steps(
+                        base.saturating_add(pick.points),
+                        pick.rating,
+                        rates.active_skill,
+                    );
+            }
             let specializations = pick.specializations.len() + pick.custom_specializations.len();
             karma.specializations +=
                 cost.specializations_karma(rules, specializations, pick.specialization_points);
         }
-        // Point-buy creation only: RF p.64 says it works like Character Advancement,
-        // so a group is bought up to its lowest member, then members are raised
-        // alone, whichever split is cheapest. Career mode (stage 10) does not re-split.
         if point_buy {
-            for group in &rules.skill_groups {
-                if !self.group_available(rules, &group.id) {
-                    continue;
-                }
-                let ratings: Option<Vec<(u8, u32)>> = rules
-                    .members(&group.id)
-                    .map(|s| {
-                        let pick = self.skills.iter().find(|p| p.id == s.id)?;
-                        Some((pick.rating, self.skill_cost(rules, &s.id).karma))
-                    })
-                    .collect();
-                let Some(ratings) = ratings else { continue };
-                let alone = |from| -> u32 {
-                    ratings
-                        .iter()
-                        .map(|&(r, factor)| factor * steps(from, r, rates.active_skill))
-                        .sum()
-                };
-                let factor = self.group_cost(rules, &group.id).karma;
-                let lowest = ratings.iter().map(|&(r, _)| r).min().unwrap_or(0);
-                let best = (0..=lowest)
-                    .map(|k| factor * steps(0, k, rates.skill_group) + alone(k))
-                    .min()
-                    .unwrap_or(0);
-                karma.active_skills -= alone(0) - best;
-            }
+            let groups = rules.skill_groups.iter();
+            let groups = groups.map(|g| self.cheapest_group(rules, &g.id).1);
+            karma.active_skills += groups.sum::<u32>();
         }
 
         for k in self.knowledge.iter().filter(|k| !k.native) {
@@ -313,6 +290,33 @@ impl Character {
         }
         karma.swapped_spells = self.swap_karma(rules).min(mastery);
         karma
+    }
+
+    /// The rating to buy the group at for its members' ratings to cost the least Karma, and what
+    /// they all cost then. Point-buy creation only: RF p.64 says it works like Character
+    /// Advancement, so a group is bought up to its lowest member at most, then members are
+    /// raised alone. Career mode (stage 10) does not re-split.
+    pub(super) fn cheapest_group(&self, rules: &Rules, group: &str) -> (u8, u32) {
+        let rates = &rules.point_buy;
+        let members = rules.members(group).map(|s| {
+            let rating = self.skill_rating(rules, &s.id, None);
+            (rating, self.skill_cost(rules, &s.id).karma)
+        });
+        let members: Vec<(u8, u32)> = members.collect();
+        let lowest = members.iter().map(|&(rating, _)| rating).min().unwrap_or(0);
+        let most = if self.group_available(rules, group) {
+            lowest
+        } else {
+            0
+        };
+        let factor = self.group_cost(rules, group).karma;
+        let cost = |at: u8| -> u32 {
+            let alone = members.iter();
+            let alone = alone.map(|&(to, factor)| factor * steps(at, to, rates.active_skill));
+            factor * steps(0, at, rates.skill_group) + alone.sum::<u32>()
+        };
+        let all = (0..=most).rev().map(|at| (at, cost(at)));
+        all.min_by_key(|&(_, karma)| karma).unwrap_or_default()
     }
 
     /// The quality's listed Karma less what a drake still owes, plus another

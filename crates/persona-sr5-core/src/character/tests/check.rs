@@ -205,7 +205,6 @@ fn check_points_need_priority() {
             .any(|e| e.starts_with(field) && e.contains("points need priority"))
     };
     assert!(point_buy("attribute-points"));
-    assert!(point_buy("skill-groups"));
     assert!(point_buy("skill `skill/pistols`"));
 }
 

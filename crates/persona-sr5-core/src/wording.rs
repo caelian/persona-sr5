@@ -16,8 +16,10 @@ pub fn changes_in_words(rules: &Rules, before: &Character, after: &Character) ->
         rules,
         lines: Vec::new(),
     };
-    let [b, a] = [before, after].map(|c| {
-        let mut document = document(&with_natural_ratings(rules, c));
+    let mut seen = [before, after].map(|c| with_natural_ratings(rules, c));
+    list_members(rules, &mut seen);
+    let [b, a] = seen.map(|c| {
+        let mut document = document(&c);
         // Told by what is played, wherever it is chosen.
         document.as_table_mut().and_then(|t| t.remove("rules"));
         document
@@ -81,6 +83,40 @@ fn with_natural_ratings(rules: &Rules, c: &Character) -> Character {
         }
     }
     seen
+}
+
+/// Lists members of skill groups with their ratings where the group's line doesn't tell what
+/// became of them, so that none seems removed because its group has caught up with it.
+fn list_members(rules: &Rules, characters: &mut [Character; 2]) {
+    for group in &rules.skill_groups {
+        let of_group = characters
+            .each_ref()
+            .map(|c| c.group_rating(rules, &group.id));
+        let rated = |id: &str| {
+            characters
+                .each_ref()
+                .map(|c| c.skill_rating(rules, id, None))
+        };
+        let ratings: Vec<_> = rules
+            .members(&group.id)
+            .map(|s| (s, rated(&s.id)))
+            .collect();
+        let changed = of_group[0] != of_group[1];
+        let apart = changed && ratings.iter().any(|(_, ratings)| *ratings != of_group);
+        for (skill, ratings) in ratings {
+            let listed = |p: &SkillPick| p.id == skill.id && p.detail.is_none();
+            let either = characters.iter().any(|c| c.skills.iter().any(listed));
+            for (c, rating) in characters.iter_mut().zip(ratings) {
+                if (either || apart) && rating > 0 && !c.skills.iter().any(listed) {
+                    c.skills.push(SkillPick {
+                        id: skill.id.clone(),
+                        rating,
+                        ..SkillPick::default()
+                    });
+                }
+            }
+        }
+    }
 }
 
 /// Where in the document something is.
@@ -411,6 +447,47 @@ mod tests {
         // Another one that ends alike, or is still there.
         assert!(!tells_loss("Removed gear Old image link", "Image link"));
         assert!(!tells_loss("Drake: Drake powers: Fear 2 → 1", "Fear"));
+    }
+
+    #[test]
+    fn a_skill_that_joins_its_group_is_not_removed() {
+        let (rules, mut c) = rules_and_human();
+        let group = "skill-group/athletics";
+        let mut told = |edit: &dyn Fn(&mut Character)| {
+            let before = c.clone();
+            edit(&mut c);
+            assert!(losses(&rules, &before, &c).is_empty());
+            let mut lines = changes_in_words(&rules, &before, &c);
+            lines.sort();
+            lines
+        };
+        let skill = |id: &'static str, rating| {
+            let rules = &rules;
+            move |c: &mut Character| edit_skill(rules, c, id, None, 0, |p| p.rating = rating)
+        };
+        let raise = |rating| {
+            let rules = &rules;
+            move |c: &mut Character| rate_group(rules, c, group, rating)
+        };
+        assert_eq!(told(&raise(3)), ["Skill groups: Athletics 0 → 3"]);
+        let lines = told(&skill("skill/swimming", 2));
+        assert_eq!(
+            lines,
+            ["Skill groups: Athletics 3 → 2", "Swimming: Rating 3 → 2"]
+        );
+        let lines = told(&skill("skill/swimming", 3));
+        assert_eq!(
+            lines,
+            ["Skill groups: Athletics 2 → 3", "Swimming: Rating 2 → 3"]
+        );
+        assert_eq!(told(&skill("skill/running", 4)), ["Running: Rating 3 → 4"]);
+        let lines = told(&raise(4));
+        let expected = [
+            "Gymnastics: Rating 3 → 4",
+            "Skill groups: Athletics 3 → 4",
+            "Swimming: Rating 3 → 4",
+        ];
+        assert_eq!(lines, expected);
     }
 
     #[test]

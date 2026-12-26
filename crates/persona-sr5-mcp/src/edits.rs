@@ -131,7 +131,9 @@ pub enum Edit {
         /// How many of the ranks points pay for.
         points: Option<u8>,
     },
-    /// Not with point-buy, where the skills are set one by one.
+    /// Members below the rating rise to it, those above stay. In point-buy Persona sees by itself
+    /// what is cheapest as a group: equal ratings set one by one become one, and a member set
+    /// below its group lowers that.
     SetSkillGroup {
         id: String,
         rating: u8,
@@ -495,6 +497,8 @@ pub fn apply(
 ) -> Result<(), String> {
     for (i, edit) in edits.iter().enumerate() {
         make(rules, profiles, c, edit).map_err(|e| format!("edit {}: {e}", i + 1))?;
+        // The next one goes by what this one has left.
+        c.settle_groups(rules);
     }
     Ok(())
 }
@@ -641,11 +645,7 @@ fn make(
         }
         Edit::SetSkillGroup { id, rating } => {
             known(rules, "skill-groups", id)?;
-            if matches!(c.creation, Creation::PointBuy { .. }) {
-                return Err("with point-buy set the skills instead".into());
-            }
-            let range = c.free_group_rating(rules, id)..=rules.creation.active_skill_max;
-            within("the rating", *rating, range)?;
+            within("the rating", *rating, edit::group_range(rules, c, id).1)?;
             edit::rate_group(rules, c, id, *rating);
         }
         Edit::SetSkill { .. } => set_skill(rules, c, edit)?,
