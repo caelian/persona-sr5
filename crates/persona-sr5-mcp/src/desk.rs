@@ -4,13 +4,14 @@ use std::path::{Path, PathBuf, absolute};
 use std::sync::Arc;
 
 use persona_sr5_core::character::{
-    AttackValues, Character, DeviceDefense, DicePool, GUNNERY, GearPick, Habit, Initiative,
-    NATURAL, Scope, SkillKey, ToxinValues,
+    AttackValues, Bonus, BonusKind, Character, DeviceDefense, DicePool, GUNNERY, GearPick, Habit,
+    Initiative, NATURAL, Scope, SkillKey, ToxinValues,
 };
 use persona_sr5_core::edit::{attribute_range, attribute_start, losses, new_character};
 use persona_sr5_core::files::replace_file;
 use persona_sr5_core::names::{
-    feature_names, gear_label, lifestyle_label, rule_changes, skill_label, specialization_name,
+    bonus_condition, bonus_source, feature_names, gear_label, lifestyle_label, rule_changes,
+    skill_label, test_name,
 };
 use persona_sr5_core::profiles::Profiles;
 use persona_sr5_core::rules::{
@@ -412,13 +413,36 @@ fn state(rules: &Rules, c: &Character) -> Map<String, Value> {
     ])
 }
 
-/// The dice where a specialization, shown by `name`, covers the test.
-fn dice_specialized(pool: &DicePool, name: impl Fn(&str) -> String) -> Map<String, Value> {
-    let special = pool.bonuses.iter().filter_map(|b| match b.scope {
-        Scope::Specialization { name: id, .. } => Some((name(id), json!(pool.total() + b.by))),
-        _ => None,
+/// A test's dice and what its total leaves out.
+fn pool_value(rules: &Rules, pool: &DicePool) -> Value {
+    pool_beside(rules, pool, &[])
+}
+
+/// The same beside values that have what always applies to the `counted` kinds already.
+fn pool_beside(rules: &Rules, pool: &DicePool, counted: &[BonusKind]) -> Value {
+    let mut value = json!({ "total": pool.total() });
+    let elsewhere =
+        |b: &Bonus| b.when.is_none() && b.scope == Scope::All && counted.contains(&b.kind);
+    let left_out = pool.bonuses.iter();
+    let left_out = left_out.filter(|b| !b.in_total() && !elsewhere(b));
+    let left_out: Vec<_> = left_out.map(|b| bonus_value(rules, b)).collect();
+    if !left_out.is_empty() {
+        value["not-in-total"] = json!(left_out);
+    }
+    value
+}
+
+fn bonus_value(rules: &Rules, bonus: &Bonus) -> Value {
+    let mut value = json!({
+        "by": bonus.by,
+        "to": bonus.kind,
+        "from": bonus_source(rules, bonus),
     });
-    special.collect()
+    // Without one it always applies.
+    if let Some(when) = bonus_condition(rules, bonus) {
+        value["when"] = json!(when);
+    }
+    value
 }
 
 fn device_defense(defense: &DeviceDefense) -> Value {
@@ -514,7 +538,8 @@ fn drug(rules: &Rules, c: &Character, pick: &GearPick) -> Option<Value> {
 fn habit(rules: &Rules, c: &Character, habit: &Habit) -> Value {
     let dice = |pools: Vec<(Dependency, DicePool)>| {
         let pools = pools.into_iter();
-        let pools = pools.map(|(kind, pool)| json!({ "kind": kind, "dice": pool.total() }));
+        let pools =
+            pools.map(|(kind, pool)| json!({ "kind": kind, "dice": pool_value(rules, &pool) }));
         pools.collect::<Vec<_>>()
     };
     json!({
@@ -549,16 +574,13 @@ fn values(rules: &Rules, c: &Character) -> Value {
                 let key = SkillKey::Active(&skill.id, detail.as_deref());
                 let rating = c.rating_of(rules, key);
                 let pool = c.dice_pool(rules, &skill.id, detail.as_deref())?;
-                let special =
-                    dice_specialized(&pool, |name| specialization_name(rules, &skill.id, name));
                 (rating > 0 || pool.skillsoft().is_some()).then(|| {
                     let name = skill_label(rules, &skill.id, &detail);
                     json!({
                         "skill": name,
                         "rating": rating,
                         "software/activesoft": pool.skillsoft(),
-                        "dice": pool.total(),
-                        "dice-specialized": special,
+                        "dice": pool_value(rules, &pool),
                     })
                 })
             })
@@ -601,6 +623,8 @@ fn values(rules: &Rules, c: &Character) -> Value {
             "agility": pick.limb_attribute(rules, Attribute::Agility),
         })
     });
+    let attack_dice =
+        |pool: &DicePool| pool_beside(rules, pool, &[BonusKind::Limit, BonusKind::Damage]);
     let weapons = c.weapons(rules).flat_map(|(pick, gear, host)| {
         gear.weapons.iter().map(move |weapon| {
             let attack = c.attack(rules, pick, host, weapon);
@@ -610,7 +634,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
             let by_itself = c.attack_by_itself(rules, pick, host, weapon);
             let by_itself = by_itself.map(|a| {
                 json!({
-                    "dice": a.pool.as_ref().map(|pool| pool.total()),
+                    "dice": a.pool.as_ref().map(attack_dice),
                     "accuracy-bonus": a.accuracy + i32::from(a.aim),
                     "limit-with-sensor-targeting": a.mounted.and_then(|m| m.sensor),
                     "recoil-compensation": a.recoil.map(|[plain, _]| plain),
@@ -624,12 +648,12 @@ fn values(rules: &Rules, c: &Character) -> Value {
                 "vehicle": carrier.map(|v| gear_label(rules, v)),
                 "skill": mounted.map_or(&*weapon.skill, |_| GUNNERY),
                 "skill-detail": attack.detail,
-                "dice-by-hand": by_hand.and_then(|a| a.pool).map(|pool| pool.total()),
+                "dice-by-hand": by_hand.and_then(|a| a.pool).map(|pool| pool_value(rules, &pool)),
                 "by-itself": by_itself,
                 "firing-platform": platform,
                 "limit-with-sensor-targeting": mounted.and_then(|m| m.sensor),
                 "limit-bonus-jumped-in": mounted.map(|m| m.jumped_in),
-                "dice": attack.pool.as_ref().map(|pool| pool.total()),
+                "dice": attack.pool.as_ref().map(attack_dice),
                 "strength": mounted.is_none().then_some(attack.strength),
                 "accuracy-bonus": attack.accuracy,
                 "accuracy-aimed-bonus": attack.accuracy + i32::from(attack.aim),
@@ -657,7 +681,11 @@ fn values(rules: &Rules, c: &Character) -> Value {
     let toxins = toxins.map(|t| toxin(rules, &t));
     let unarmed = c.unarmed(rules).into_iter().map(|attack| {
         let mut value = json!(attack);
-        value["dice"] = json!(attack.pool.map(|pool| pool.total()));
+        value["dice"] = json!(attack.pool.map(|pool| pool_beside(
+            rules,
+            &pool,
+            &[BonusKind::Damage]
+        )));
         value
     });
     let itemless = |of: &str, id: &str, weapon: &Weapon, attack: AttackValues| {
@@ -665,7 +693,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
             of: id,
             "skill": weapon.skill,
             "skill-detail": attack.detail,
-            "dice": attack.pool.as_ref().map(|pool| pool.total()),
+            "dice": attack.pool.as_ref().map(attack_dice),
             "accuracy-bonus": attack.accuracy,
             "damage": attack.damage.map(|d| d.to_string()),
             "ap": attack.ap,
@@ -679,14 +707,12 @@ fn values(rules: &Rules, c: &Character) -> Value {
     let vehicles = c.vehicles(rules).map(|(pick, vehicle)| {
         let pool = c.vehicle_pool(rules, vehicle);
         let mounts = pick.weapon_mounts(rules);
-        let name = |id: &str| specialization_name(rules, &vehicle.skill, id);
         json!({
             "vehicle": gear_label(rules, pick),
             "quantity": pick.quantity,
             "drone": vehicle.is_drone(),
             "skill": vehicle.skill,
-            "dice": pool.as_ref().map(|pool| pool.total()),
-            "dice-specialized": pool.map(|pool| dice_specialized(&pool, name)),
+            "dice": pool.as_ref().map(|pool| pool_value(rules, pool)),
             "handling": vehicle.handling[0],
             "handling-off-road": vehicle.handling[1],
             "handling-limit": vehicle.handling.map(|n| c.gear_limit(rules, n)),
@@ -727,13 +753,13 @@ fn values(rules: &Rules, c: &Character) -> Value {
         let actions = actions.map(|action| {
             json!({
                 "action": action.id,
-                "dice": c.matrix_pool(rules, &action.id).map(|pool| pool.total()),
+                "dice": c.matrix_pool(rules, &action.id).map(|pool| pool_beside(rules, &pool, &[BonusKind::Limit])),
                 "limit": c.matrix_limit(rules, &action.id).map(|limit| limit.total()),
             })
         });
         let device = persona.device.as_ref();
         let programs = device.and_then(|(_, pick)| pick.program_slots(rules));
-        let dice = |test| c.test_pool(rules, test).total();
+        let dice = |test| pool_value(rules, &c.test_pool(rules, test));
         let agent = persona.agent(rules).map(|agent| {
             let Initiative { base, dice } = agent.initiative;
             json!({ "dice": agent.dice, "initiative": format!("{base} + {dice}D6") })
@@ -758,7 +784,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
             let test = action.test.as_ref()?;
             Some(json!({
                 "action": action.id,
-                "dice": c.resonance_pool(rules, &action.id).map(|pool| pool.total()),
+                "dice": c.resonance_pool(rules, &action.id).map(|pool| pool_value(rules, &pool)),
                 "limit": test.limit.map(|limit| c.limit(rules, limit).total()),
             }))
         });
@@ -766,7 +792,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
             json!({
                 "form": form.id,
                 "matrix-attribute": form.matrix_attribute,
-                "dice-to-thread": c.threading_pool(rules, &form.id).map(|pool| pool.total()),
+                "dice-to-thread": c.threading_pool(rules, &form.id).map(|pool| pool_value(rules, &pool)),
             })
         });
         let level = c.sprite_level(rules);
@@ -791,7 +817,6 @@ fn values(rules: &Rules, c: &Character) -> Value {
             "actions": actions.collect::<Vec<_>>(),
             "complex-forms": forms.collect::<Vec<_>>(),
             "sprites": sprites.collect::<Vec<_>>(),
-            "fading-resistance": c.test_pool(rules, Test::Fading).total(),
         })
     });
     let devices = c.gear.iter().enumerate().filter_map(|(i, pick)| {
@@ -817,7 +842,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
             "soft": gear_label(rules, p),
             "detail": p.detail,
             "rating": p.rating,
-            "dice": c.knowledge_soft_pool(rules, p).map(|pool| pool.total()),
+            "dice": c.knowledge_soft_pool(rules, p).map(|pool| pool_value(rules, &pool)),
         })
     });
     // A native language needs no test, so it has no dice.
@@ -828,10 +853,21 @@ fn values(rules: &Rules, c: &Character) -> Value {
             "kind": k.kind,
             "native": k.native,
             "rating": k.rating,
-            "dice": pool.as_ref().map(|pool| pool.total()),
-            "dice-specialized": pool.map(|pool| dice_specialized(&pool, str::to_owned)),
+            "dice": pool.as_ref().map(|pool| pool_value(rules, pool)),
         })
     });
+    let mut tests = Character::COMBAT_TESTS.to_vec();
+    tests.extend(c.drain_tests(rules));
+    tests.extend(c.attribute_tests(rules));
+    let tests = tests.into_iter().map(|test| {
+        json!({
+            "test": test_name(test),
+            "threshold": c.test_threshold(rules, test),
+            "dice": pool_value(rules, &c.test_pool(rules, test)),
+        })
+    });
+    let situational = c.situational_dice(rules);
+    let situational = situational.iter().map(|b| bonus_value(rules, b));
     json!({
         "skillsofts": {
             "ratings-running": load.map(|(used, _)| used),
@@ -857,6 +893,8 @@ fn values(rules: &Rules, c: &Character) -> Value {
         "cyberlimbs": limbs.collect::<Vec<_>>(),
         "lifestyles": lifestyles.collect::<Vec<_>>(),
         "other-upkeep-a-month": upkeep,
+        "tests": tests.collect::<Vec<_>>(),
+        "situational": situational.collect::<Vec<_>>(),
         "skills": skills.collect::<Vec<_>>(),
         "knowledge": knowledge.collect::<Vec<_>>(),
         "derived": c.derived(rules),

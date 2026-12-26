@@ -399,7 +399,7 @@ fn skillsofts_run_on_a_skilljack() {
     edit(&server, edits, false).unwrap();
     let read = server.desk().read(None).unwrap();
     let softs = json!({ "ratings-running": 4, "ratings-max": 4,
-        "knowledge": [{ "soft": "Knowsoft", "detail": "Law", "rating": 2, "dice": 3 }] });
+        "knowledge": [{ "soft": "Knowsoft", "detail": "Law", "rating": 2, "dice": { "total": 3 } }] });
     assert_eq!(read["values"]["skillsofts"], softs);
     let pistols = &read["values"]["skills"][0];
     assert_eq!(
@@ -412,11 +412,9 @@ fn skillsofts_run_on_a_skilljack() {
     edit(&server, learn, false).unwrap();
     let read = server.desk().read(None).unwrap();
     let pistols = &read["values"]["skills"][0];
-    let dice = pistols["dice"].as_i64().unwrap();
-    assert_eq!(
-        pistols["dice-specialized"],
-        json!({ "Semi-Automatics": dice + 1 })
-    );
+    let special = json!({ "when": "Semi-Automatics, learned instead (Edge)", "by": 1,
+        "to": "dice", "from": "Pistols" });
+    assert_eq!(pistols["dice"]["not-in-total"][0], special);
     // No room without WiFi.
     let start = json!([{ "edit": "switch-gear", "place": [4], "on": true }]);
     assert!(edit(&server, start, false).is_err());
@@ -432,7 +430,7 @@ fn weapons_are_held_in_a_hand() {
     edit(&server, edits, false).unwrap();
     let dice = || {
         let read = server.desk().read(None).unwrap();
-        ["weapons", "unarmed"].map(|key| read["values"][key][0]["dice"].as_i64().unwrap())
+        ["weapons", "unarmed"].map(|key| read["values"][key][0]["dice"]["total"].as_i64().unwrap())
     };
     // Agility 1 untrained, never below 0.
     assert_eq!(dice(), [0, 0]);
@@ -538,7 +536,7 @@ fn addictions_come_with_their_tests() {
     let cram = &values["addictions"][0];
     let shown = ["to", "kind", "rating", "test-after-weeks-in-a-row"].map(|key| cram[key].clone());
     assert_eq!(json!(shown), json!(["drug/cram", "psychological", 4, 7]));
-    let dice = |tests: &str| cram[tests][0]["dice"].as_i64().unwrap();
+    let dice = |tests: &str| cram[tests][0]["dice"]["total"].as_i64().unwrap();
     let withdrawn = (dice("addiction-tests") - 2).max(0);
     assert_eq!(dice("withdrawal-tests"), withdrawn);
 }
@@ -609,7 +607,7 @@ fn drones_run_autosofts() {
     // Its own Targeting keeps the console's out.
     let values = read();
     assert_eq!(evade(&values), json!(["Evasion", 3, false]));
-    assert_eq!(values["weapons"][0]["by-itself"]["dice"], 6);
+    assert_eq!(values["weapons"][0]["by-itself"]["dice"]["total"], 6);
     assert_eq!(values["rigger-console"]["slaves"], 1);
     assert_eq!(values["rigger-console"]["noise-reduction-left"], 1);
     let off = json!([{ "edit": "switch-gear", "place": [1, 0], "on": false }]);
@@ -696,16 +694,17 @@ fn skills_and_gear() {
     assert_eq!(read["values"]["cyberlimbs"], arm);
     let pistols = &read["values"]["skills"][0];
     assert_eq!(
-        (&pistols["rating"], &pistols["dice"]),
+        (&pistols["rating"], &pistols["dice"]["total"]),
         (&json!(4), &json!(5))
     );
     let knowledge = json!([
         { "skill": "English", "kind": "language", "native": true, "rating": null,
-          "dice": null, "dice-specialized": null },
+          "dice": null },
         { "skill": "Clubs", "kind": "street", "native": false, "rating": 2,
-          "dice": 3, "dice-specialized": {} },
+          "dice": { "total": 3 } },
         { "skill": "biologie", "kind": "academic", "native": false, "rating": 1,
-          "dice": 2, "dice-specialized": { "Parazoology": 4 } },
+          "dice": { "total": 2, "not-in-total": [
+            { "when": "Parazoology", "by": 2, "to": "dice", "from": "biologie" }] } },
     ]);
     assert_eq!(read["values"]["knowledge"], knowledge);
 }
@@ -748,6 +747,48 @@ fn the_persona_runs_on_a_device() {
 }
 
 #[test]
+fn tests_come_with_what_their_totals_leave_out() {
+    let server = started();
+    let quality = |id: &str| json!({ "edit": "add-quality", "pick": { "id": id } });
+    let edits = json!([quality("quality/analytical-mind"), quality("quality/guts")]);
+    edit(&server, edits, false).unwrap();
+    let values = server.desk().read(None).unwrap()["values"].take();
+    let test = |name: &str| {
+        let tests = values["tests"].as_array().unwrap();
+        tests.iter().find(|t| t["test"] == name).cloned()
+    };
+    let clues = &test("Memory").unwrap()["dice"]["not-in-total"][0];
+    let shown = ["by", "to", "from"].map(|key| clues[key].clone());
+    assert_eq!(json!(shown), json!([2, "dice", "Analytical Mind"]));
+    assert!(clues["when"].is_string());
+    let fear = &values["situational"][0];
+    assert_eq!((&fear["by"], &fear["from"]), (&json!(2), &json!("Guts")));
+    assert_eq!(test("Composure").unwrap()["dice"].get("not-in-total"), None);
+    assert_eq!(test("Surprise").unwrap()["threshold"], 3);
+    assert_eq!(test("Drain"), None);
+}
+
+/// Else an agent would add it twice.
+#[test]
+fn a_pool_leaves_out_what_the_damage_has() {
+    let server = started();
+    let edits = json!([
+        { "edit": "set-priority", "column": "magic", "letter": "B" },
+        { "edit": "set-magic-type", "id": "magic-type/adept" },
+        { "edit": "set-skill", "id": "skill/unarmed-combat", "rating": 1 },
+        { "edit": "add-power", "pick": { "id": "adept-power/critical-strike", "skill": "skill/unarmed-combat" } },
+    ]);
+    edit(&server, edits, false).unwrap();
+    let values = server.desk().read(None).unwrap()["values"].take();
+    let unarmed = &values["unarmed"][0];
+    assert_eq!(unarmed["damage"], 2);
+    assert_eq!(unarmed["dice"].get("not-in-total"), None);
+    let skills = values["skills"].as_array().unwrap();
+    let skill = skills.iter().find(|s| s["skill"] == "Unarmed Combat");
+    assert_eq!(skill.unwrap()["dice"]["not-in-total"][0]["to"], "damage");
+}
+
+#[test]
 fn technomancers_have_resonance_values() {
     let server = started();
     let resonance = || server.desk().read(None).unwrap()["values"]["resonance"].take();
@@ -760,13 +801,16 @@ fn technomancers_have_resonance_values() {
     ]);
     edit(&server, techno, false).unwrap();
     let values = resonance();
+    let read = server.desk().read(None).unwrap();
+    let tests = read["values"]["tests"].as_array().unwrap();
+    let fading = tests.iter().find(|t| t["test"] == "Fading").unwrap();
     let willpower = only(&server.desk()).attributes[&persona_sr5_core::rules::Attribute::Willpower];
-    assert_eq!(values["fading-resistance"], 4 + willpower);
+    assert_eq!(fading["dice"]["total"], 4 + willpower);
     let actions = values["actions"].as_array().unwrap();
     let action = |id: &str| actions.iter().find(|a| a["action"] == id).unwrap();
     let thread = action("resonance-action/thread-complex-form");
     assert_eq!(
-        [&thread["dice"], &thread["limit"]],
+        [&thread["dice"]["total"], &thread["limit"]],
         [&json!(7), &Value::Null]
     );
     assert!(action("resonance-action/kill-complex-form")["limit"].is_u64());
