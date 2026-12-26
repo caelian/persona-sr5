@@ -581,7 +581,7 @@ pub struct ResonanceAction {
 
 /// Core p.283, GRW p.281.
 #[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub struct Spell {
     pub id: String,
     pub category: SpellCategory,
@@ -590,6 +590,13 @@ pub struct Spell {
     pub range: SpellRange,
     /// Only spells that do damage have it.
     pub damage: Option<SpellDamage>,
+    /// Added to the Damage Value and AP the Force gives an indirect spell.
+    #[serde(default)]
+    pub dv_modifier: i8,
+    #[serde(default)]
+    pub ap_modifier: i8,
+    #[serde(default)]
+    pub ignores_armor: bool,
     pub duration: SpellDuration,
     /// Added to the Force; the Drain is 2 at least.
     pub drain: i8,
@@ -600,6 +607,14 @@ pub struct Spell {
     pub version: Option<SpellVersion>,
     /// Who may learn the spell; absent = everyone.
     pub requires: Option<Requirement>,
+}
+
+impl Spell {
+    /// Does Force + net hits with AP -Force; a direct one its net hits, which nothing resists
+    /// (Core p.283, GRW p.286).
+    pub fn is_indirect(&self) -> bool {
+        self.keywords.iter().any(|k| k == "indirect")
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]

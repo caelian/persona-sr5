@@ -515,6 +515,14 @@ impl Rules {
         }
         for spell in &self.spells {
             let mut problems = Vec::new();
+            let direct = spell.keywords.iter().any(|k| k == "direct");
+            if spell.damage.is_some() && direct == spell.is_indirect() {
+                problems.push("does damage, so it is either `direct` or `indirect`".to_owned());
+            }
+            let changed = spell.dv_modifier != 0 || spell.ap_modifier != 0 || spell.ignores_armor;
+            if changed && !spell.is_indirect() {
+                problems.push("only an `indirect` spell has a DV and AP to change".to_owned());
+            }
             if let Some(requires) = &spell.requires {
                 requirement_problems(requires, &index, &mut problems);
             }

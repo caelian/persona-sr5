@@ -466,17 +466,25 @@ spells = ["# Spells (Core p.283-294, GRW p.281-294; Street Grimoire p.102-119, S
           "# A spell with a `version` is learned once per version (Core p.287-288 / GRW p.281,\n"
           "# p.293; SG per spell): `attribute` = one per Physical or Mental attribute, `detail` =\n"
           "# one per named target (life form, object, element, ...).\n"
-          "# `drain` is added to the Force, 2 at least (Core p.282 / GRW p.280)."]
+          "# `drain` is added to the Force, 2 at least (Core p.282 / GRW p.280).\n"
+          "# An `indirect` spell does Force + net hits with AP -Force, a `direct` one its net hits\n"
+          "# (Core p.283 / GRW p.286); `dv-modifier`, `ap-modifier` are added to that."]
 TYPES = {"P": "physical", "M": "mana"}
 RANGES = {"T": "touch", "LOS": "line-of-sight", "LOS (A)": "line-of-sight-area", "S": "self",
           "S (A)": "self-area", "Special": "special"}
 DAMAGE = {"P": "physical", "S": "stun", "Special": "special"}
+# What differs from the rule for indirect spells. The blades HT p.192 / HZ p.185, where only DE
+# gives the Powerblade its AP; Claw and Barrage FA p.50 / VK p.50.
+INDIRECT = {"claw": ["dv-modifier = -2", "ap-modifier = -4"],
+            "barrage": ["dv-modifier = -2", "ap-modifier = -4"],
+            "manablade": ["ignores-armor = true"]}
 REQUIRES = {"alter-ballistics": '{ quality = "quality/alchemical-armorer" }'}
 for x in S:
     lines = ["[[spell]]", f"id = {q('spell/' + x[0])}", f"category = {q(x[3])}",
              f"type = {q(TYPES[x[4]])}", f"range = {q(RANGES[x[5]])}"]
     if x[6]:
         lines.append(f"damage = {q(DAMAGE[x[6]])}")
+    lines += INDIRECT.get(x[0], [])
     lines += [f"duration = {q(DURATIONS[x[7]])}", f"drain = {x[8]}"]
     if x[9]:
         lines.append(f"keywords = {strings(x[9])}")
@@ -500,10 +508,27 @@ for x in R:
         lines.append(f"requires = {ADEPTS}")
     rituals.append("\n".join(lines))
 
+LASH = ("1 box of Stun for every 2 boxes of Physical damage not resisted",
+        "1 Kästchen Geistiger Schaden pro 2 Kästchen Körperlichem Schaden nach der Widerstandsprobe")
+NOTES = {
+    "lash": [LASH],
+    "slash": [LASH],
+    "sunbeam": [
+        ("Half of it, rounded up, as Stun without an Allergy to sunlight, twice of it with one",
+         "Ohne Sonnenlichtallergie die Hälfte, aufgerundet, als Geistiger Schaden, mit einer das Doppelte"),
+        ("-1 die on the target's next attack without flare compensation",
+         "-1 Würfel auf den nächsten Angriff des Ziels ohne Blitzkompensation")],
+    "ice-veins": [
+        ("Net hits as Stun, for a Blood Magic Point as Physical damage",
+         "Nettoerfolge als Geistiger Schaden, für einen Blutmagiepunkt als Körperlicher")],
+}
+def notes(col):
+    return {id: [n[col] for n in lines] for id, lines in NOTES.items()}
+
 write("data/spells.toml", "\n\n".join(spells) + "\n")
 write("data/rituals.toml", "\n\n".join(rituals) + "\n")
-write("data/lang/en/spells.toml", texts(S, 1, "sr5", kind="spell"))
-write("data/lang/de/spells.toml", texts(S, 2, "sr5-de", kind="spell"))
+write("data/lang/en/spells.toml", texts(S, 1, "sr5", notes=notes(0), kind="spell"))
+write("data/lang/de/spells.toml", texts(S, 2, "sr5-de", notes=notes(1), kind="spell"))
 write("data/lang/en/rituals.toml", texts(R, 1, "sr5", kind="ritual"))
 write("data/lang/de/rituals.toml", texts(R, 2, "sr5-de", kind="ritual"))
 print(len(S), "spells,", len(R), "rituals")

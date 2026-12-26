@@ -309,7 +309,8 @@ mod tests {
         let (rules, mut character) = rules_and_human();
         let magic = r#"
             type = "magic-type/magician"
-            spell = [{ id = "spell/manaball" }, { id = "spell/heal" }]
+            spell = [{ id = "spell/manaball" }, { id = "spell/heal" }, { id = "spell/claw" },
+                { id = "spell/manablade" }, { id = "spell/sunbeam" }]
             ritual = [{ id = "ritual/curse" }]
             complex-form = [{ id = "complex-form/puppeteer" }]
         "#;
@@ -324,11 +325,18 @@ mod tests {
         };
         let (row, ball) = cells("Manaball");
         assert!(row.contains("Direct"));
-        let values = ["Mana", "LOS (A)", "Physical", "Instant", "Force"];
-        assert_eq!(ball[1..6], values);
+        let values = ["Mana", "LOS (A)", "Net hits P", "–", "Instant", "Force"];
+        assert_eq!(ball[1..7], values);
+        let damage = |name| {
+            let cells = cells(name).1;
+            [plain(&cells[3]), plain(&cells[4])]
+        };
+        assert_eq!(damage("Claw"), ["Force - 2 + net hits P", "-Force - 4"]);
+        assert_eq!(damage("Manablade"), ["Force + net hits P", "No armor"]);
+        assert!(html.contains("Allergy to sunlight"));
         // Damage is for spells that do some.
-        let values = ["Mana", "Touch", "–", "Permanent", "Force - 4"];
-        assert_eq!(cells("Heal").1[1..6], values);
+        let values = ["Mana", "Touch", "–", "–", "Permanent", "Force - 4"];
+        assert_eq!(cells("Heal").1[1..7], values);
         assert!(cells("Curse").0.contains("Material link, Spell"));
         let values = ["Device", "Instant", "Level + 1"];
         assert_eq!(cells("Puppeteer").1[1..4], values);

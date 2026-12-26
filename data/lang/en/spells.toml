@@ -817,10 +817,16 @@ source = { book = "book/fa", page = 49 }
 ["spell/lash"]
 name = "Lash"
 source = { book = "book/fa", page = 49 }
+notes = [
+    "1 box of Stun for every 2 boxes of Physical damage not resisted",
+]
 
 ["spell/slash"]
 name = "Slash"
 source = { book = "book/fa", page = 49 }
+notes = [
+    "1 box of Stun for every 2 boxes of Physical damage not resisted",
+]
 
 ["spell/claw"]
 name = "Claw"
@@ -873,6 +879,9 @@ source = { book = "book/fa", page = 126 }
 ["spell/ice-veins"]
 name = "Ice Veins"
 source = { book = "book/fa", page = 127 }
+notes = [
+    "Net hits as Stun, for a Blood Magic Point as Physical damage",
+]
 
 ["spell/pyrohemetics"]
 name = "Pyrohemetics"
@@ -945,6 +954,10 @@ source = { book = "book/ssp", page = 17 }
 ["spell/sunbeam"]
 name = "Sunbeam"
 source = { book = "book/ssp", page = 17 }
+notes = [
+    "Half of it, rounded up, as Stun without an Allergy to sunlight, twice of it with one",
+    "-1 die on the target's next attack without flare compensation",
+]
 
 ["spell/passenger"]
 name = "Passenger"

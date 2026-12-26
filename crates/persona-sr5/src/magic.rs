@@ -1126,6 +1126,11 @@ fn formulae(
                 about: [("Category", category.clone())]
                     .into_iter()
                     .chain(spell_values(s))
+                    .chain(
+                        notes(rules, "spells", &s.id)
+                            .iter()
+                            .map(|n| ("Also", n.clone())),
+                    )
                     .chain(source)
                     .collect(),
                 group: Some(category),
@@ -1140,18 +1145,46 @@ fn formulae(
 
 /// What a spell is and does, by title.
 fn spell_values(spell: &Spell) -> impl Iterator<Item = (&'static str, String)> {
-    let damage = spell.damage.map(|d| ("Damage", format!("{d:?}")));
+    let damage = spell_damage(spell).map(|d| ("Damage", d));
+    let ap = spell_ap(spell).map(|ap| ("AP", ap));
     [
         ("Type", format!("{:?}", spell.kind)),
         ("Range", range_text(spell.range).into()),
     ]
     .into_iter()
     .chain(damage)
+    .chain(ap)
     .chain([
         ("Duration", format!("{:?}", spell.duration)),
         ("Drain", level_text("Force", spell.drain)),
     ])
     .chain(keyword_text(&spell.keywords).map(|k| ("Keywords", k)))
+}
+
+/// "Force + net hits P" of an indirect spell, "Net hits S" of a direct one.
+pub(super) fn spell_damage(spell: &Spell) -> Option<String> {
+    let kind = match spell.damage? {
+        SpellDamage::Physical => "P",
+        SpellDamage::Stun => "S",
+        SpellDamage::Special => return Some("Special".into()),
+    };
+    Some(if spell.is_indirect() {
+        let force = level_text("Force", spell.dv_modifier);
+        format!("{force} + net hits {kind}")
+    } else {
+        format!("Net hits {kind}")
+    })
+}
+
+/// "-Force"; no armor helps against a direct spell.
+pub(super) fn spell_ap(spell: &Spell) -> Option<String> {
+    (spell.damage.is_some() && spell.is_indirect()).then(|| {
+        if spell.ignores_armor {
+            "No armor".into()
+        } else {
+            level_text("-Force", spell.ap_modifier)
+        }
+    })
 }
 
 pub(super) fn range_text(range: SpellRange) -> &'static str {

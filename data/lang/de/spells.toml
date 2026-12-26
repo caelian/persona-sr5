@@ -817,10 +817,16 @@ source = { book = "book/vk", page = 50 }
 ["spell/lash"]
 name = "Auspeitschen"
 source = { book = "book/vk", page = 50 }
+notes = [
+    "1 Kästchen Geistiger Schaden pro 2 Kästchen Körperlichem Schaden nach der Widerstandsprobe",
+]
 
 ["spell/slash"]
 name = "Geißelung"
 source = { book = "book/vk", page = 50 }
+notes = [
+    "1 Kästchen Geistiger Schaden pro 2 Kästchen Körperlichem Schaden nach der Widerstandsprobe",
+]
 
 ["spell/claw"]
 name = "Kralle"
@@ -873,6 +879,9 @@ source = { book = "book/vk", page = 124 }
 ["spell/ice-veins"]
 name = "Eisadern"
 source = { book = "book/vk", page = 123 }
+notes = [
+    "Nettoerfolge als Geistiger Schaden, für einen Blutmagiepunkt als Körperlicher",
+]
 
 ["spell/pyrohemetics"]
 name = "Feuerblutgeschoss"
@@ -945,6 +954,10 @@ source = { book = "book/sz", page = 18 }
 ["spell/sunbeam"]
 name = "Sonnenstrahl"
 source = { book = "book/sz", page = 19 }
+notes = [
+    "Ohne Sonnenlichtallergie die Hälfte, aufgerundet, als Geistiger Schaden, mit einer das Doppelte",
+    "-1 Würfel auf den nächsten Angriff des Ziels ohne Blitzkompensation",
+]
 
 ["spell/passenger"]
 name = "Huckepack"

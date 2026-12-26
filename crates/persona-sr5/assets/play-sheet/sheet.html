@@ -90,7 +90,7 @@
 
 {%- macro skill_row(s, group) %}{{ row([name(s.name), s.attribute, s.rating, dice(s.dice)], ["Skillsoft, no Edge" if s.skillsoft else ""] + s.dice.remarks, group) }}{% endmacro %}
 {%- macro knowledge_row(k, group) %}{{ row([name(k.name), "Native" if k.rating is none else k.rating, dice(k.dice)], k.dice.remarks if k.dice else [], group) }}{% endmacro %}
-{%- macro spell_row(f, group) %}{{ row([name(f.name, f.keywords), dice(f.dice), f.type, f.range, dash(f.damage), f.duration, f.drain, source(f.source)], f.dice.remarks if f.dice else [], group) }}{% endmacro %}
+{%- macro spell_row(f, group) %}{{ row([name(f.name, f.keywords), dice(f.dice), f.type, f.range, dash(f.damage), dash(f.ap), f.duration, f.drain, source(f.source)], (f.dice.remarks if f.dice else []) + f.remarks, group) }}{% endmacro %}
 {%- macro ritual_row(f) %}{{ row([name(f.name, f.keywords), dice(f.dice), source(f.source)], f.dice.remarks if f.dice else []) }}{% endmacro %}
 {%- macro listed_row(it, group=none) %}{{ row([name(it.name, mark="Meta" if it.metatype else ""), source(it.source)], it.remarks, group) }}{% endmacro %}
 {%- macro gear_row(it, group) %}{{ row([item(it, it.taken or ("Off" if it.stowed else ("Bonded" if it.bonded else ""))), source(it.source)], [parts(it)] + it.notes, group) }}{% endmacro %}
@@ -139,7 +139,7 @@
 {% endif %}
 
 {% if sheet.tradition or sheet.mentors or sheet.spells or sheet.preparations or sheet.rituals or sheet.powers %}{% set number.n = number.n + 1 %}
-{% set spell_columns = [["Name", 35], ["Dice", 7], ["Type", 9], ["Range", 8], ["Damage", 9], ["Duration", 10], ["Drain, min 2", 11], ["Source", 11]] %}
+{% set spell_columns = [["Name", 26], ["Dice", 6], ["Type", 8], ["Range", 7], ["Damage", 16], ["AP", 8], ["Duration", 9], ["Drain, min 2", 10], ["Source", 10]] %}
 {{ bar(number.n, "Magic") }}
 {% if sheet.tradition or sheet.mentors %}
 {% call table("Tradition and mentor", [["Name", 84], ["Source", 16]]) %}

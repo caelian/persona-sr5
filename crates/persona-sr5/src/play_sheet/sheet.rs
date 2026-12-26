@@ -219,7 +219,11 @@ struct SpellFormula {
     /// Physical or Mana.
     r#type: String,
     range: &'static str,
+    /// "Force + net hits P"
     damage: Option<String>,
+    /// "-Force"
+    ap: Option<String>,
+    remarks: Vec<String>,
     duration: String,
     /// "Force - 3"
     drain: String,
@@ -407,7 +411,9 @@ impl Sheet {
                         },
                         r#type: format!("{:?}", spell.kind),
                         range: range_text(spell.range),
-                        damage: spell.damage.map(|d| format!("{d:?}")),
+                        damage: spell_damage(spell),
+                        ap: spell_ap(spell),
+                        remarks: notes(rules, "spells", &f.id).to_vec(),
                         duration: format!("{:?}", spell.duration),
                         drain: level_text("Force", spell.drain),
                     })

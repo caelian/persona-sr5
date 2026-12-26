@@ -6,6 +6,8 @@
 # p.293; SG per spell): `attribute` = one per Physical or Mental attribute, `detail` =
 # one per named target (life form, object, element, ...).
 # `drain` is added to the Force, 2 at least (Core p.282 / GRW p.280).
+# An `indirect` spell does Force + net hits with AP -Force, a `direct` one its net hits
+# (Core p.283 / GRW p.286); `dv-modifier`, `ap-modifier` are added to that.
 
 [[spell]]
 id = "spell/acid-stream"
@@ -1929,6 +1931,8 @@ category = "combat"
 type = "physical"
 range = "line-of-sight"
 damage = "physical"
+dv-modifier = -2
+ap-modifier = -4
 duration = "instant"
 drain = 0
 keywords = ["indirect"]
@@ -1939,6 +1943,8 @@ category = "combat"
 type = "physical"
 range = "line-of-sight-area"
 damage = "physical"
+dv-modifier = -2
+ap-modifier = -4
 duration = "instant"
 drain = 3
 keywords = ["indirect", "area"]
@@ -2554,6 +2560,7 @@ category = "combat"
 type = "mana"
 range = "special"
 damage = "physical"
+ignores-armor = true
 duration = "sustained"
 drain = -2
 keywords = ["indirect"]
