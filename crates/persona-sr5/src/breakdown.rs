@@ -208,18 +208,8 @@ fn base_part(part: BasePart, n: i32) -> String {
 fn groups(rules: &Rules, bonuses: &[Bonus]) -> Vec<BonusGroup> {
     let mut groups: BTreeMap<Option<String>, Vec<(String, String)>> = BTreeMap::new();
     for bonus in bonuses {
-        let condition = condition(rules, bonus);
-        let label = match (bonus.scope, bonus.source) {
-            (
-                Scope::Specialization {
-                    name,
-                    covers: Specialized::Always,
-                },
-                Source::Granted { id, .. },
-            ) => specialization_name(rules, id, name),
-            _ => source_label(rules, bonus.source),
-        };
-        let text = (label, by_text(bonus.kind, bonus.by));
+        let condition = bonus_condition(rules, bonus);
+        let text = (bonus_source(rules, bonus), by_text(bonus.kind, bonus.by));
         groups.entry(condition).or_default().push(text);
     }
     let groups = groups.into_iter().map(|(condition, mut bonuses)| {
@@ -243,80 +233,6 @@ pub(super) fn left_out(rules: &Rules, bonuses: &[Bonus]) -> Vec<String> {
         }
     });
     texts.collect()
-}
-
-/// When the bonus counts; `None` = always. A condition names its tests itself.
-fn condition(rules: &Rules, bonus: &Bonus) -> Option<String> {
-    let spirits = |id: &str| display_name(rules, "spirits", id);
-    let scope = match bonus.scope {
-        Scope::All => None,
-        Scope::Action(id) => Some(display_name(rules, "matrix-actions", id)),
-        Scope::Spirit(id) => Some(spirits(id)),
-        Scope::OtherSpirits(not) => {
-            let not: Vec<_> = not.iter().map(|id| spirits(id)).collect();
-            Some(format!("All but {}", not.join(", ")))
-        }
-        Scope::Spell(category) => Some(format!("{category:?} spells")),
-        Scope::Specialization {
-            covers: Specialized::Always,
-            ..
-        } => None,
-        Scope::Specialization { name, covers } => {
-            let skill = match bonus.source {
-                Source::Granted { id, .. } => id,
-                _ => "",
-            };
-            let name = specialization_name(rules, skill, name);
-            Some(match covers {
-                Specialized::LearnedInstead => format!("{name}, learned instead (Edge)"),
-                _ => name,
-            })
-        }
-    };
-    let when = bonus.when.map(|c| display_name(rules, "conditions", c));
-    when.or(scope)
-}
-
-/// "Vision enhancement 2 (Glasses)".
-pub(super) fn source_label(rules: &Rules, source: Source) -> String {
-    let rated = |name: String, rating: Option<u8>| match rating {
-        Some(n) => format!("{name} {n}"),
-        None => name,
-    };
-    match source {
-        Source::Granted { category, id, .. } => display_name(rules, category, id),
-        Source::Quality(pick) => {
-            let label = rated(display_name(rules, "qualities", &pick.id), pick.rating);
-            let label = with_choice(label, pick.hand.map_or("", Side::name));
-            // One can have several addictions.
-            match pick
-                .detail
-                .as_deref()
-                .filter(|_| pick.depends(rules).is_some())
-            {
-                Some(of) => with_choice(label, &habit_name(rules, of)),
-                None => label,
-            }
-        }
-        Source::Mentor(pick) => {
-            let mentor = pick.mentor.as_deref().unwrap_or_default();
-            display_name(rules, "mentor-spirits", mentor)
-        }
-        Source::Power(power) => {
-            let label = rated(power_label(rules, power.pick), power.level);
-            match power.focus {
-                Some(focus) => format!("{label} ({})", display_name(rules, "gear", &focus.id)),
-                None => label,
-            }
-        }
-        Source::Gear { pick, host, .. } => {
-            let label = rated(gear_label(rules, pick), pick.rating);
-            match host {
-                Some(host) => format!("{label} ({})", gear_label(rules, host)),
-                None => label,
-            }
-        }
-    }
 }
 
 /// "+2 dice".

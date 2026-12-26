@@ -1055,7 +1055,7 @@ mod tests {
         let pick = finish(&jazz, "Gambling").unwrap();
         assert_eq!(pick.detail.as_deref(), Some("drug/jazz"));
         assert_eq!(
-            super::breakdown::source_label(&rules, Source::Quality(&pick)),
+            source_label(&rules, Source::Quality(&pick)),
             "Addiction (Jazz)"
         );
     }

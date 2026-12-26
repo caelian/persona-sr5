@@ -268,10 +268,11 @@ fn magic_values(rules: &Rules, character: &Character, cx: &mut Context<Persona>)
     let tradition = character.tradition(rules);
     let tradition = tradition.map(|t| display_name(rules, "traditions", &t.id));
     let tradition = tradition.map(|name| line("Tradition".into(), name, false, cx));
-    let drain = drain_tests(rules, character).map(|(label, test)| {
-        let of = Breakdown::pool(rules, label.into(), &character.test_pool(rules, test));
+    let drain = test_pools(rules, character, character.drain_tests(rules));
+    let drain = drain.map(|(label, pool)| {
+        let of = Breakdown::pool(rules, label.clone(), &pool);
         let dice = of.button(format!("overview-{label}"), cx);
-        line(label.into(), dice, false, cx)
+        line(label, dice, false, cx)
     });
     let rows: Vec<_> = tradition.into_iter().chain(drain).collect();
     let (title, open): (_, fn(&mut Persona)) = match character.magic_attribute(rules) {

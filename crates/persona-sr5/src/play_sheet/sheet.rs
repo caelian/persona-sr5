@@ -6,7 +6,6 @@ use super::*;
 use persona_sr5_core::character::Formula as CharacterFormula;
 use persona_sr5_core::rules::{
     ComplexForm as MatrixForm, SpellDuration, SpellType, Sprite as CharacterSprite,
-    Test as CharacterTest,
 };
 use std::collections::BTreeSet;
 
@@ -693,14 +692,7 @@ impl Form {
             label: label.to_owned(),
             dice: dice(rules, pool),
         };
-        let test = |label: &str, test| pool(label, &character.test_pool(rules, test));
-        let combat = [
-            ("Defense", CharacterTest::Defense),
-            ("Damage Resistance", CharacterTest::DamageResistance),
-            ("Toxin Resistance", CharacterTest::ToxinResistance),
-            ("Surprise (3)", CharacterTest::Surprise),
-        ];
-        let combat = combat.into_iter().chain(drain_tests(rules, character));
+        let combat = combat_tests(rules, character);
         let others = attribute_tests(rules, character).into_iter();
         let extras = COMBAT_EXTRAS.into_iter().filter_map(|(label, stat)| {
             let value = character.stat_value(rules, stat).total();
@@ -732,7 +724,7 @@ impl Form {
             initiative: initiative_text(&d.initiative),
             astral_initiative: astral.then(|| initiative_text(&d.astral_initiative)),
             armor: armor_text(&d),
-            combat_tests: combat.map(|(label, t)| test(label, t)).collect(),
+            combat_tests: combat.map(|(label, dice)| pool(&label, &dice)).collect(),
             attribute_tests: others.map(|(label, dice)| pool(&label, &dice)).collect(),
             combat_values: extras.collect(),
             limits: limits.into_iter().chain(other).collect(),

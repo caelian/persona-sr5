@@ -513,18 +513,7 @@ pub(super) fn bonus_text(rules: &Rules, bonus: &SourceBonus) -> (String, String)
 fn pool_name(rules: &Rules, pool: &PoolTarget) -> String {
     let spirits = |id: &str| display_name(rules, "spirits", id);
     match pool {
-        PoolTarget::Test(test) => match test {
-            Test::ToxinResistance => "Toxin Resistance".into(),
-            Test::DamageResistance => "Damage Resistance".into(),
-            Test::JudgeIntentions => "Judge Intentions".into(),
-            Test::AdeptDrain => "Adept Drain".into(),
-            Test::PsychologicalAddiction => "Addiction (psychological)".into(),
-            Test::PhysiologicalAddiction => "Addiction (physiological)".into(),
-            Test::MatrixDamage => "Resisting Matrix damage".into(),
-            Test::BiofeedbackDamage => "Resisting biofeedback damage".into(),
-            Test::TraceDefense => "Defense against Trace Icon".into(),
-            test => format!("{test:?}"),
-        },
+        PoolTarget::Test(test) => test_name(*test).into(),
         PoolTarget::All => "All tests".into(),
         PoolTarget::Actions => "All actions".into(),
         PoolTarget::Attributes(kind) => format!("Tests with a {kind:?} attribute"),

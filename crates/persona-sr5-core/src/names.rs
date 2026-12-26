@@ -1,10 +1,10 @@
 //! English display names of the rules data and of what a character picked from it.
 
 use crate::character::{
-    Character, ComplexFormPick, CreationMethod, EntertainmentPick, Formula, GearPick,
-    LifestylePick, PowerPick, RitualPick, ritual_spirit,
+    Bonus, Character, ComplexFormPick, CreationMethod, EntertainmentPick, Formula, GearPick,
+    LifestylePick, PowerPick, RitualPick, Scope, Side, Source, Specialized, ritual_spirit,
 };
-use crate::rules::{AdeptPower, MatrixAttribute, RAW, Rules};
+use crate::rules::{AdeptPower, MatrixAttribute, RAW, Rules, Test};
 
 /// The English name from the language files, or the id when there is none.
 pub fn display_name(rules: &Rules, category: &str, id: &str) -> String {
@@ -233,6 +233,118 @@ pub fn rule_changes(rules: &Rules, old: &Character, new: &Character) -> Vec<Stri
         })
     });
     books.chain(options).collect()
+}
+
+/// When the bonus counts; `None` = always. A condition names its tests itself.
+pub fn bonus_condition(rules: &Rules, bonus: &Bonus) -> Option<String> {
+    let spirits = |id: &str| display_name(rules, "spirits", id);
+    let scope = match bonus.scope {
+        Scope::All => None,
+        Scope::Action(id) => Some(display_name(rules, "matrix-actions", id)),
+        Scope::Spirit(id) => Some(spirits(id)),
+        Scope::OtherSpirits(not) => {
+            let not: Vec<_> = not.iter().map(|id| spirits(id)).collect();
+            Some(format!("All but {}", not.join(", ")))
+        }
+        Scope::Spell(category) => Some(format!("{category:?} spells")),
+        Scope::Specialization {
+            covers: Specialized::Always,
+            ..
+        } => None,
+        Scope::Specialization { name, covers } => {
+            let skill = match bonus.source {
+                Source::Granted { id, .. } => id,
+                _ => "",
+            };
+            let name = specialization_name(rules, skill, name);
+            Some(match covers {
+                Specialized::LearnedInstead => format!("{name}, learned instead (Edge)"),
+                _ => name,
+            })
+        }
+    };
+    let when = bonus.when.map(|c| display_name(rules, "conditions", c));
+    when.or(scope)
+}
+
+/// What the bonus comes from; the specialization itself where it always counts.
+pub fn bonus_source(rules: &Rules, bonus: &Bonus) -> String {
+    match (bonus.scope, bonus.source) {
+        (
+            Scope::Specialization {
+                name,
+                covers: Specialized::Always,
+            },
+            Source::Granted { id, .. },
+        ) => specialization_name(rules, id, name),
+        _ => source_label(rules, bonus.source),
+    }
+}
+
+/// "Vision enhancement 2 (Glasses)".
+pub fn source_label(rules: &Rules, source: Source) -> String {
+    let rated = |name: String, rating: Option<u8>| match rating {
+        Some(n) => format!("{name} {n}"),
+        None => name,
+    };
+    match source {
+        Source::Granted { category, id, .. } => display_name(rules, category, id),
+        Source::Quality(pick) => {
+            let label = rated(display_name(rules, "qualities", &pick.id), pick.rating);
+            let label = with_choice(label, pick.hand.map_or("", Side::name));
+            // One can have several addictions.
+            match pick
+                .detail
+                .as_deref()
+                .filter(|_| pick.depends(rules).is_some())
+            {
+                Some(of) => with_choice(label, &habit_name(rules, of)),
+                None => label,
+            }
+        }
+        Source::Mentor(pick) => {
+            let mentor = pick.mentor.as_deref().unwrap_or_default();
+            display_name(rules, "mentor-spirits", mentor)
+        }
+        Source::Power(power) => {
+            let label = rated(power_label(rules, power.pick), power.level);
+            match power.focus {
+                Some(focus) => format!("{label} ({})", display_name(rules, "gear", &focus.id)),
+                None => label,
+            }
+        }
+        Source::Gear { pick, host, .. } => {
+            let label = rated(gear_label(rules, pick), pick.rating);
+            match host {
+                Some(host) => format!("{label} ({})", gear_label(rules, host)),
+                None => label,
+            }
+        }
+    }
+}
+
+pub fn test_name(test: Test) -> &'static str {
+    match test {
+        Test::Composure => "Composure",
+        Test::JudgeIntentions => "Judge Intentions",
+        Test::Memory => "Memory",
+        Test::DamageResistance => "Damage Resistance",
+        Test::ToxinResistance => "Toxin Resistance",
+        Test::Surprise => "Surprise",
+        Test::Defense => "Defense",
+        Test::UnsteadyHands => "Unsteady Hands",
+        Test::SensitiveSystem => "Sensitive System",
+        Test::Attunement => "Attunement",
+        Test::Drain => "Drain",
+        Test::AdeptDrain => "Adept Drain",
+        Test::Fading => "Fading",
+        Test::Mentor => "Mentor",
+        Test::PsychologicalAddiction => "Addiction (psychological)",
+        Test::PhysiologicalAddiction => "Addiction (physiological)",
+        Test::MatrixDamage => "Resisting Matrix damage",
+        Test::BiofeedbackDamage => "Resisting biofeedback damage",
+        Test::TraceDefense => "Defense against Trace Icon",
+    }
 }
 
 pub fn capitalized(text: &str) -> String {

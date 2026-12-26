@@ -551,6 +551,57 @@ impl Character {
         pool
     }
 
+    /// The tests of attributes alone in combat; `drain_tests` has those for Drain and Fading.
+    pub const COMBAT_TESTS: [Test; 4] = [
+        Test::Defense,
+        Test::DamageResistance,
+        Test::ToxinResistance,
+        Test::Surprise,
+    ];
+
+    /// The tests against Drain and Fading the character makes.
+    pub fn drain_tests(&self, rules: &Rules) -> Vec<Test> {
+        // An adept's tradition gives no spellcasting Drain.
+        let casts = self.follows_tradition(rules) && self.tradition(rules).is_some();
+        let magic = self.magic.as_ref();
+        let adept = magic.is_some_and(|m| matches!(m.kind.as_str(), ADEPT | MYSTIC_ADEPT));
+        let fades = self.living_persona(rules).is_some();
+        let tests = [
+            (casts, Test::Drain),
+            (adept, Test::AdeptDrain),
+            (fades, Test::Fading),
+        ];
+        made(tests)
+    }
+
+    /// The other tests of attributes alone the character makes outside of combat. Those for
+    /// addictions depend on the habit: `addiction_pools`, `withdrawal_pools`.
+    pub fn attribute_tests(&self, rules: &Rules) -> Vec<Test> {
+        let ids = self.quality_ids(rules);
+        let has = |id: &str| ids.contains(id);
+        let sensitive = has("quality/sensitive-system") && self.magic_attribute(rules).is_some();
+        let tests = [
+            (true, Test::Composure),
+            (true, Test::JudgeIntentions),
+            (true, Test::Memory),
+            (has("quality/unsteady-hands"), Test::UnsteadyHands),
+            (sensitive, Test::SensitiveSystem),
+            (has("quality/symbiosis"), Test::Attunement),
+            (self.mentor_test(rules).is_some(), Test::Mentor),
+        ];
+        made(tests)
+    }
+
+    /// The hits the test needs, where that is always the same.
+    pub fn test_threshold(&self, rules: &Rules, test: Test) -> Option<u8> {
+        match test {
+            Test::Surprise | Test::Attunement => Some(3),
+            Test::UnsteadyHands | Test::SensitiveSystem => Some(4),
+            Test::Mentor => self.mentor_test(rules)?.threshold,
+            _ => None,
+        }
+    }
+
     fn pool<'a>(
         &'a self,
         rules: &'a Rules,
@@ -1129,6 +1180,12 @@ impl DicePool<'_> {
         let counted = self.bonuses.iter().filter(|b| b.in_total());
         counted.map(|b| b.by).sum()
     }
+}
+
+/// The tests that are made.
+fn made<const N: usize>(tests: [(bool, Test); N]) -> Vec<Test> {
+    let made = tests.into_iter().filter(|(made, _)| *made);
+    made.map(|(_, test)| test).collect()
 }
 
 /// A value other than dice and where it comes from.

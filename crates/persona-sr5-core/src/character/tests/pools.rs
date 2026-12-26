@@ -225,6 +225,23 @@ fn test_pool_uses_the_formula() {
 }
 
 #[test]
+fn only_the_tests_the_character_makes_are_listed() {
+    let rules = rules();
+    let mut c = Character::from_toml(PRIORITY).unwrap();
+    c.magic = None;
+    c.qualities.clear();
+    let always = [Test::Composure, Test::JudgeIntentions, Test::Memory];
+    assert_eq!(c.attribute_tests(&rules), always);
+    assert_eq!(c.drain_tests(&rules), []);
+    let pick = "id = \"quality/unsteady-hands\"";
+    c.qualities.push(toml::from_str(pick).unwrap());
+    assert_eq!(c.attribute_tests(&rules)[3..], [Test::UnsteadyHands]);
+    let threshold = |test| c.test_threshold(&rules, test);
+    assert_eq!(threshold(Test::UnsteadyHands), Some(4));
+    assert_eq!(threshold(Test::Memory), None);
+}
+
+#[test]
 fn quality_dice() {
     let mut rules = rules();
     effects(&mut rules, "quality/allergy").clear();

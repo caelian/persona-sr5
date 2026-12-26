@@ -119,7 +119,6 @@ pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
         let of = Breakdown::pool(rules, label.into(), pool);
         (label.to_owned(), button(of, label))
     };
-    let test = |label: &str, t| pool(label, &character.test_pool(rules, t));
     let text = |label: &str, value: String| (label.to_owned(), value.into_any_element());
     let mut combat = vec![
         explained(
@@ -138,12 +137,8 @@ pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
         ),
         value("Overflow", character.overflow(rules)),
         text("Wound modifier", wound_text(&d)),
-        test("Damage Resistance", Test::DamageResistance),
-        test("Toxin Resistance", Test::ToxinResistance),
-        test("Surprise (3)", Test::Surprise),
     ];
-    let drain = drain_tests(rules, character);
-    combat.extend(drain.map(|(label, t)| test(label, t)));
+    combat.extend(combat_tests(rules, character).map(|(label, dice)| pool(&label, &dice)));
     let mut limits = vec![
         value("Physical limit", character.limit(rules, Limit::Physical)),
         value("Mental limit", character.limit(rules, Limit::Mental)),
@@ -209,34 +204,36 @@ pub(super) const COMBAT_EXTRAS: [(&str, Stat); 3] = [
     ("Biofeedback filtering", Stat::BiofeedbackFiltering),
 ];
 
-/// The tests of attributes alone the character makes outside of combat, with their thresholds.
+/// The dice of the tests under their names, with their thresholds: "Surprise (3)".
+pub(super) fn test_pools<'a>(
+    rules: &'a Rules,
+    character: &'a Character,
+    tests: Vec<Test>,
+) -> impl Iterator<Item = (String, DicePool<'a>)> {
+    tests.into_iter().map(|test| {
+        let threshold = character.test_threshold(rules, test);
+        let threshold = threshold.map(|n| format!(" ({n})")).unwrap_or_default();
+        let label = format!("{}{threshold}", test_name(test));
+        (label, character.test_pool(rules, test))
+    })
+}
+
+/// The tests of attributes alone the character makes in combat.
+pub(super) fn combat_tests<'a>(
+    rules: &'a Rules,
+    character: &'a Character,
+) -> impl Iterator<Item = (String, DicePool<'a>)> {
+    let mut tests = Character::COMBAT_TESTS.to_vec();
+    tests.extend(character.drain_tests(rules));
+    test_pools(rules, character, tests)
+}
+
+/// The tests of attributes alone the character makes outside of combat.
 pub(super) fn attribute_tests<'a>(
     rules: &'a Rules,
     character: &'a Character,
 ) -> Vec<(String, DicePool<'a>)> {
-    let mut tests = vec![
-        ("Composure".to_owned(), Test::Composure),
-        ("Judge Intentions".to_owned(), Test::JudgeIntentions),
-        ("Memory".to_owned(), Test::Memory),
-    ];
-    let ids = character.quality_ids(rules);
-    let has = |id: &str| ids.contains(id);
-    if has("quality/unsteady-hands") {
-        tests.push(("Unsteady Hands (4)".to_owned(), Test::UnsteadyHands));
-    }
-    if has("quality/sensitive-system") && character.magic_attribute(rules).is_some() {
-        tests.push(("Sensitive System (4)".to_owned(), Test::SensitiveSystem));
-    }
-    if has("quality/symbiosis") {
-        tests.push(("Attunement (3)".to_owned(), Test::Attunement));
-    }
-    if let Some(t) = character.mentor_test(rules) {
-        let threshold = t.threshold.map(|n| format!(" ({n})"));
-        let label = format!("Mentor{}", threshold.unwrap_or_default());
-        tests.push((label, Test::Mentor));
-    }
-    let tests = tests.into_iter();
-    let tests = tests.map(|(label, test)| (label, character.test_pool(rules, test)));
+    let tests = test_pools(rules, character, character.attribute_tests(rules));
     tests.chain(addiction_tests(rules, character)).collect()
 }
 
@@ -300,21 +297,4 @@ pub(super) fn wound_text(d: &Derived) -> String {
         text += &format!(", {shared} {word} on either monitor or split");
     }
     text
-}
-
-/// The tests to resist Drain or Fading the character makes.
-pub(super) fn drain_tests(
-    rules: &Rules,
-    character: &Character,
-) -> impl Iterator<Item = (&'static str, Test)> + use<> {
-    // An adept's tradition gives no spellcasting Drain.
-    let casts = character.follows_tradition(rules) && character.tradition(rules).is_some();
-    let magic = character.magic.as_ref();
-    let adept = magic.is_some_and(|m| matches!(m.kind.as_str(), ADEPT | MYSTIC_ADEPT));
-    let fades = character.living_persona(rules).is_some();
-    let drain = casts.then_some(("Drain", Test::Drain));
-    drain
-        .into_iter()
-        .chain(adept.then_some(("Adept Drain", Test::AdeptDrain)))
-        .chain(fades.then_some(("Fading", Test::Fading)))
 }
