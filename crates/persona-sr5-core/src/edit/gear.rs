@@ -81,13 +81,13 @@ pub fn stopped_by(rules: &Rules, c: &Character, place: &[usize]) -> Option<Strin
     c.skillsoft_stopped_by(rules, pick)
 }
 
-/// Why no more of the vehicle can be slaves of the console.
+/// Why no more of the item can be slaves of what it would be a slave of.
 pub fn slaving_stopped_by(rules: &Rules, c: &Character, i: usize) -> Option<String> {
     let pick = c.gear.get(i).filter(|p| !p.slaved)?;
-    let (used, max) = c.slaves(rules)?;
+    let (used, max) = c.slaves(rules, c.possible_master(rules, pick)?)?;
     let left = max.saturating_sub(used);
     let taken = u32::from(pick.quantity) > left;
-    taken.then(|| format!("{left} of {max} slaves of the console left"))
+    taken.then(|| format!("{left} of {max} slaves left"))
 }
 
 /// Puts the console at `i` to use instead of any other.

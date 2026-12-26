@@ -191,11 +191,12 @@ pub enum Edit {
         place: gear::Place,
         on: bool,
     },
-    /// Makes the vehicle a slave of the rigger console, whose autosofts and programs it uses
-    /// while it runs none of its own, or stops that.
-    SlaveVehicle {
+    /// Makes the device a slave of the commlink or cyberdeck, whose Firewall it then defends
+    /// with, or stops that; see `values.network`. A vehicle is one of the rigger console if there
+    /// is one, whose autosofts and programs it uses while it runs none of its own.
+    SlaveGear {
         /// Its place in `gear`.
-        vehicle: usize,
+        item: usize,
         on: bool,
     },
     /// Puts one of several rigger consoles to use; until then it is the one with the highest
@@ -530,17 +531,18 @@ fn make(
             }
             gear::switch_wifi(rules, c, place, *on);
         }
-        Edit::SlaveVehicle { vehicle, on } => {
-            if gear_at(c, &vec![*vehicle])?.vehicle(rules).is_none() {
-                return Err("the item is no vehicle".into());
+        Edit::SlaveGear { item, on } => {
+            let pick = gear_at(c, &vec![*item])?;
+            if !pick.is_device(rules) {
+                return Err("the item is no device".into());
             }
-            if *on && c.console(rules).is_none() {
-                return Err("the character has no rigger console".into());
+            if *on && c.possible_master(rules, pick).is_none() {
+                return Err("the character has no other device it can be a slave of".into());
             }
-            if let Some(why) = gear::slaving_stopped_by(rules, c, *vehicle).filter(|_| *on) {
+            if let Some(why) = gear::slaving_stopped_by(rules, c, *item).filter(|_| *on) {
                 return Err(why);
             }
-            c.gear[*vehicle].slaved = *on;
+            c.gear[*item].slaved = *on;
         }
         Edit::UseConsole { console } => {
             let gear = gear_at(c, &vec![*console])?.gear(rules);

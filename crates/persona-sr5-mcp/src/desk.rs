@@ -4,8 +4,8 @@ use std::path::{Path, PathBuf, absolute};
 use std::sync::Arc;
 
 use persona_sr5_core::character::{
-    AttackValues, Character, DicePool, GUNNERY, GearPick, Habit, Initiative, NATURAL, Scope,
-    SkillKey, ToxinValues,
+    AttackValues, Character, DeviceDefense, DicePool, GUNNERY, GearPick, Habit, Initiative,
+    NATURAL, Scope, SkillKey, ToxinValues,
 };
 use persona_sr5_core::edit::{attribute_range, attribute_start, losses, new_character};
 use persona_sr5_core::files::replace_file;
@@ -418,6 +418,17 @@ fn dice_specialized(pool: &DicePool, name: impl Fn(&str) -> String) -> Map<Strin
     special.collect()
 }
 
+fn device_defense(defense: &DeviceDefense) -> Value {
+    json!({
+        "device-rating": defense.device_rating,
+        "firewall": defense.firewall,
+        "firewall-to-defend": defense.defense_firewall,
+        // By the attribute the test names.
+        "dice-to-defend": BTreeMap::from(defense.defense),
+        "matrix-damage-resistance": defense.damage_resistance,
+    })
+}
+
 /// What the Pilot of the vehicle or firing platform rolls when nobody controls it.
 fn autopilot(rules: &Rules, c: &Character, pick: &GearPick) -> Option<Value> {
     let auto = c.autopilot(rules, pick)?;
@@ -441,8 +452,7 @@ fn autopilot(rules: &Rules, c: &Character, pick: &GearPick) -> Option<Value> {
             let attributes = MatrixAttribute::ALL.into_iter().zip(matrix.attributes);
             json!({
                 "attributes": attributes.collect::<BTreeMap<_, _>>(),
-                "firewall-to-defend": matrix.defense_firewall,
-                "matrix-damage-resistance": matrix.damage_resistance,
+                "defense": device_defense(&matrix.defense),
                 "trace-icon-defense": matrix.trace_defense,
             })
         }),
@@ -697,7 +707,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
     let habits = c.habits(rules);
     let console = c.console(rules).map(|console| {
         let sharing = console.sharing(rules);
-        let slaves = c.slaves(rules);
+        let slaves = c.slaves(rules, console);
         json!({
             "console": gear_label(rules, console),
             "autosofts-shared": sharing.map(|(used, _)| used),
@@ -738,6 +748,23 @@ fn values(rules: &Rules, c: &Character) -> Value {
             "attributes": BTreeMap::from(attributes),
             "actions": actions.collect::<Vec<_>>(),
         })
+    });
+    let devices = c.gear.iter().enumerate().filter_map(|(i, pick)| {
+        let defense = c.device_defense(rules, pick)?;
+        Some(json!({
+            "item": i,
+            "device": gear_label(rules, pick),
+            "slave-of": c.master(rules, pick).map(|master| gear_label(rules, master)),
+            "defense": device_defense(&defense),
+        }))
+    });
+    let link = c.link(rules);
+    let slaves = link.and_then(|link| c.slaves(rules, link));
+    let network = json!({
+        "master": link.map(|link| gear_label(rules, link)),
+        "slaves": slaves.map(|(used, _)| used),
+        "slaves-max": slaves.map(|(_, max)| max),
+        "devices": devices.collect::<Vec<_>>(),
     });
     let load = c.skillsoft_load(rules);
     let softs = c.skillsoft_knowledge(rules).into_iter().map(|p| {
@@ -780,6 +807,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
         "vehicles": vehicles.collect::<Vec<_>>(),
         "rigger-console": console,
         "matrix": matrix,
+        "network": network,
         "cyberlimbs": limbs.collect::<Vec<_>>(),
         "lifestyles": lifestyles.collect::<Vec<_>>(),
         "other-upkeep-a-month": upkeep,

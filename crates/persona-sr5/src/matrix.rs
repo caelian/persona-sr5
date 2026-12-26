@@ -1,7 +1,7 @@
 use super::gear::{capacity_gauge, effects_text};
 use super::*;
 use persona_sr5_core::character::MatrixPersona;
-use persona_sr5_core::edit::gear::{arrange, run_persona, stopped_by, switch};
+use persona_sr5_core::edit::gear::{arrange, run_persona, slaving_stopped_by, stopped_by, switch};
 
 /// The width of the left column.
 const DEVICE: f32 = 320.0;
@@ -16,7 +16,8 @@ pub(super) fn matrix(rules: &Rules, character: &Character, cx: &mut Context<Pers
     let left = device(rules, character, &persona, cx)
         .gap_6()
         .child(defenses(rules, character, cx))
-        .children(programs(rules, character, &persona, cx));
+        .children(programs(rules, character, &persona, cx))
+        .children(network(rules, character, cx));
     columns(DEVICE, left, actions(rules, character, cx)).text_sm()
 }
 
@@ -157,6 +158,77 @@ fn programs(
         .children(rows)
         .children(none)
         .children(agent);
+    Some(list)
+}
+
+/// The devices that can be slaves of the commlink or deck, each with what it defends with;
+/// `None` without any. Those of a rigger console are on the Gear tab.
+fn network(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Option<Div> {
+    let link = character.link(rules);
+    let picks = character.gear.iter().enumerate();
+    let rows = picks.filter_map(|(i, pick)| {
+        let master = character.possible_master(rules, pick);
+        let of_link = match (master, link) {
+            (Some(master), Some(link)) => std::ptr::eq(master, link),
+            (None, None) => true,
+            _ => false,
+        };
+        let defense = character.device_defense(rules, pick).filter(|_| of_link)?;
+        let id = format!("slaved-{i}");
+        let stopped = slaving_stopped_by(rules, character, i);
+        let on = checkbox(id.clone(), pick.slaved, cx, move |_, c, on| {
+            c.gear[i].slaved = on;
+        });
+        // Without a master it can only be cleared.
+        let disabled = stopped.is_some() || link.is_none() && !pick.slaved;
+        let on = on.label(gear_label(rules, pick)).disabled(disabled);
+        let master = character.master(rules, pick).and_then(|m| m.gear(rules));
+        let title = match (stopped, master) {
+            (Some(why), _) => capitalized(&why),
+            (None, Some(master)) => format!("Slave of the {}", master_title(master)),
+            (None, None) if pick.offline => {
+                "WiFi is off: only a direct connection reaches it, where no master helps".into()
+            }
+            (None, None) => "No slave".into(),
+        };
+        let dice = defense
+            .defense
+            .map(|(a, n)| format!("{n} ({})", abbreviation(a)));
+        let texts = defense_texts(&defense, master).join(" · ");
+        let wifi = if pick.offline { " · WiFi off" } else { "" };
+        let about = [
+            format!("Device {} · {texts}{wifi}", defense.device_rating),
+            format!("Defend {}", dice.join(", ")),
+        ];
+        let row = ruled_row(cx)
+            .v_flex()
+            .items_start()
+            .gap_1()
+            .py_2()
+            .child(with_tooltip(format!("{id}-about"), title, on))
+            .children(about.map(|text| muted(text, cx).text_xs()));
+        Some(row)
+    });
+    let rows: Vec<_> = rows.collect();
+    if rows.is_empty() {
+        return None;
+    }
+    let slaves = link.and_then(|link| character.slaves(rules, link));
+    let gauge = slaves.map(|(used, max)| capacity_gauge(used, max, cx).into_any_element());
+    let hint = match link {
+        Some(_) => "Slaves defend with the better of their own ratings and those of the master.",
+        None => "Slaves need a commlink or cyberdeck as their master.",
+    };
+    let list = div()
+        .v_flex()
+        .child(list_head(
+            "Slaved devices",
+            String::new(),
+            gauge.into_iter().collect(),
+            cx,
+        ))
+        .children(rows)
+        .child(muted(hint, cx).pt_2().text_xs());
     Some(list)
 }
 

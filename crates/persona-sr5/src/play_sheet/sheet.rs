@@ -229,8 +229,8 @@ struct Item {
     name: String,
     source: Option<String>,
     parts: Option<String>,
-    /// What the toxin or drug it is or holds is and does.
-    substance: Vec<String>,
+    /// What the toxin or drug it is or holds is and does, and what it defends with as a slave.
+    notes: Vec<String>,
     /// Of a drug that was taken, or what holds it.
     taken: Option<&'static str>,
     /// Not worn, or switched off.
@@ -562,6 +562,7 @@ fn weapons(rules: &Rules, character: &Character) -> Vec<Weapon> {
             if i == 0 {
                 weapon.item.extend(concealability_text(rules, pick));
                 weapon.item.extend(modifications_text(pick));
+                weapon.item.extend(slave_note(rules, character, pick));
                 weapon.on = on.map(|v| gear_label(rules, v));
                 weapon.parts = parts_text(rules, pick);
             }
@@ -776,15 +777,25 @@ fn item(rules: &Rules, character: &Character, pick: &GearPick) -> Item {
         name: item_name(rules, pick),
         source: source(rules, "gear", &pick.id),
         parts: parts_text(rules, pick),
-        substance: toxin_notes(rules, character, pick)
+        notes: toxin_notes(rules, character, pick)
             .into_iter()
             .chain(drug_notes(rules, character, pick))
+            .chain(slave_note(rules, character, pick))
             .collect(),
         taken: taken_title(rules, pick),
         stowed: pick.stowed,
         bonded: pick.bonded,
         wifi_off: pick.offline,
     }
+}
+
+/// Vehicles have it with what else they do by themselves.
+fn slave_note(rules: &Rules, character: &Character, pick: &GearPick) -> Option<String> {
+    let master = character.master(rules, pick)?.gear(rules)?;
+    let defense = character.device_defense(rules, pick)?;
+    let texts = defense_texts(&defense, Some(master)).join(" · ");
+    let shown = pick.vehicle(rules).is_none();
+    shown.then(|| format!("Slave of the {}: {texts}", master_title(master)))
 }
 
 fn known_gear<'a>(

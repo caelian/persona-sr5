@@ -38,11 +38,11 @@ impl GearPick {
             let mut order = self.matrix_order().into_iter();
             return order.position(|a| a == attribute).map(|n| array[n]);
         }
-        let device = gear.device_rating_at(self.rating);
+        let device = self.device_rating(gear);
         match attribute {
             MatrixAttribute::Attack | MatrixAttribute::Sleaze => None,
-            MatrixAttribute::DataProcessing => gear.data_processing.or(device),
-            MatrixAttribute::Firewall => gear.firewall.or(device),
+            MatrixAttribute::DataProcessing => Some(gear.data_processing.unwrap_or(device)),
+            MatrixAttribute::Firewall => Some(gear.firewall.unwrap_or(device)),
         }
     }
 
@@ -62,6 +62,21 @@ impl GearPick {
         }
         problems
     }
+}
+
+/// The chosen one, else a deck before a console before a commlink.
+pub(super) fn best_device<'a>(
+    rules: &Rules,
+    devices: Vec<(Vec<usize>, &'a GearPick)>,
+) -> Option<(Vec<usize>, &'a GearPick)> {
+    // The first one of several alike.
+    devices.into_iter().rev().max_by_key(|(_, p)| {
+        let gear = p.gear(rules);
+        let deck = gear.is_some_and(|g| g.attribute_array.is_some());
+        let console = gear.is_some_and(Gear::is_console);
+        let device = gear.and_then(|g| g.device_rating);
+        (p.persona, deck, console, p.chosen, device)
+    })
 }
 
 impl Character {
@@ -90,17 +105,12 @@ impl Character {
     /// technomancer's living persona, else on a deck before a console before a commlink.
     pub fn persona(&self, rules: &Rules) -> Option<MatrixPersona<'_>> {
         let living = self.living_persona(rules);
-        let devices = self.persona_devices(rules).into_iter();
-        let devices = devices.filter(|(_, p)| p.persona || living.is_none());
-        let devices = devices.filter_map(|(place, p)| Some((place, p, p.gear(rules)?)));
-        // The first one of several alike.
-        let best = devices.rev().max_by_key(|(_, p, g)| {
-            let deck = g.attribute_array.is_some();
-            (p.persona, deck, g.is_console(), p.chosen, g.device_rating)
-        });
-        let Some((place, pick, gear)) = best else {
+        let mut devices = self.persona_devices(rules);
+        devices.retain(|(_, p)| p.persona || living.is_none());
+        let Some((place, pick)) = best_device(rules, devices) else {
             return living;
         };
+        let gear = pick.gear(rules)?;
         Some(MatrixPersona {
             device: Some((place, pick)),
             device_rating: gear.device_rating_at(pick.rating)?,

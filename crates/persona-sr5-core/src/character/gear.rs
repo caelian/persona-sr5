@@ -397,8 +397,9 @@ impl GearPick {
         if !granted && !self.has_factory_parts(gear) {
             problems.push("has other built-in parts than it is sold with".to_owned());
         }
-        if self.slaved && gear.vehicle.is_none() {
-            problems.push("is no vehicle to slave to a console".to_owned());
+        // What is no device any more, without its electronic parts, is just nobody's slave.
+        if self.slaved && host.is_some() {
+            problems.push("is a part, which is no slave by itself".to_owned());
         }
         if self.chosen && !(gear.is_console() && host.is_none()) {
             problems.push("is no rigger console to choose".to_owned());
@@ -596,6 +597,7 @@ impl Character {
         self.skillsoft_report(rules, report);
         self.autosoft_report(rules, report);
         self.program_report(rules, report);
+        self.network_report(rules, report);
         let (spent, budget) = (self.nuyen_spent(rules), self.nuyen(rules));
         let carry = rules.creation.nuyen_carry_over_max;
         if spent > budget {

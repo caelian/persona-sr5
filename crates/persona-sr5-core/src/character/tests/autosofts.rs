@@ -19,6 +19,10 @@ fn run(rules: &Rules, c: &mut Character, place: &[usize], kind: &str, rating: u8
     at
 }
 
+fn slaves(rules: &Rules, c: &Character) -> Option<(u32, u32)> {
+    c.slaves(rules, c.console(rules)?)
+}
+
 fn set_model(c: &mut Character, place: &[usize], model: &str) {
     edit_at(c, &place.to_vec(), |p| p.model = Some(model.into()));
 }
@@ -98,7 +102,7 @@ fn drones_run_programs_beside_autosofts() {
     let plain = matrix(&c);
     assert_eq!(plain.attributes, [3; 4]);
     assert_eq!(
-        (plain.damage_resistance, plain.trace_defense),
+        (plain.defense.damage_resistance, plain.trace_defense),
         (6, will + 3)
     );
     assert!(!gear(&rules, "software/hammer").goes_into(gear(&rules, LYNX)));
@@ -115,7 +119,7 @@ fn drones_run_programs_beside_autosofts() {
     assert_eq!(c.gear[0].program_slots(&rules), Some((4, 4)));
     let now = matrix(&c);
     assert_eq!(now.attributes[MatrixAttribute::Firewall as usize], 4);
-    assert_eq!(now.damage_resistance, 3 + 4);
+    assert_eq!(now.defense.damage_resistance, 3 + 4);
     assert_eq!(c.check(&rules), Vec::<String>::new());
     assert!(
         !c.creation_report(&rules)
@@ -137,7 +141,7 @@ fn slaves_use_the_programs_of_the_console() {
     let values = |c: &Character| {
         let auto = c.autopilot(&rules, &c.gear[0]).unwrap();
         let matrix = auto.matrix.unwrap();
-        let dice = (matrix.damage_resistance, matrix.trace_defense);
+        let dice = (matrix.defense.damage_resistance, matrix.trace_defense);
         (auto.shared, matrix.programs, dice)
     };
     let will = i32::from(c.attribute(&rules, Attribute::Willpower));
@@ -159,7 +163,11 @@ fn slaves_defend_with_the_better_firewall() {
         let auto = c.autopilot(&rules, &c.gear[0]).unwrap();
         let matrix = auto.matrix.unwrap();
         let own = matrix.attributes[MatrixAttribute::Firewall as usize];
-        (own, matrix.defense_firewall, matrix.damage_resistance)
+        (
+            own,
+            matrix.defense.defense_firewall,
+            matrix.defense.damage_resistance,
+        )
     };
     // Firewall 5.
     let console = gear(&rules, "device/maersk-spider");
@@ -185,7 +193,7 @@ fn a_console_shares_with_slaves_that_run_none_of_their_own() {
     buy(&rules, &mut c, &vec![], new_pick(console));
     assert!(c.gear[0].slaved);
     let device = u32::from(console.device_rating.unwrap());
-    assert_eq!(c.slaves(&rules), Some((1, 3 * device)));
+    assert_eq!(slaves(&rules, &c), Some((1, 3 * device)));
     let evasion = run(&rules, &mut c, &[1], "evasion", 5);
     let without = "gear `software/evasion-autosoft`: needs a model";
     assert!(c.check(&rules).iter().any(|p| p == without));
@@ -223,16 +231,16 @@ fn slaves_go_by_the_console_in_use() {
     let evasion = run(&rules, &mut c, &[1], "evasion", 5);
     set_model(&mut c, &evasion, LYNX);
     // The better one, which shares nothing.
-    assert_eq!(c.slaves(&rules), Some((1, 15)));
+    assert_eq!(slaves(&rules, &c), Some((1, 15)));
     assert_eq!(tests(&rules, &c, 0)[2], (Autosoft::Evasion, 3, false));
     use_console(&mut c, 1);
-    assert_eq!(c.slaves(&rules), Some((1, 6)));
+    assert_eq!(slaves(&rules, &c), Some((1, 6)));
     assert_eq!(tests(&rules, &c, 0)[2], (Autosoft::Evasion, 8, true));
     use_console(&mut c, 2);
-    assert_eq!(c.slaves(&rules), Some((1, 15)));
+    assert_eq!(slaves(&rules, &c), Some((1, 15)));
     use_console(&mut c, 1);
     remove(&mut c, &vec![1]);
-    assert_eq!(c.slaves(&rules), Some((1, 15)));
+    assert_eq!(slaves(&rules, &c), Some((1, 15)));
     assert_eq!(c.check(&rules), Vec::<String>::new());
     c.gear[0].chosen = true;
     assert_eq!(c.check(&rules).len(), 1);

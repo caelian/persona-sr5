@@ -1,7 +1,7 @@
 //! What vehicles and drones are like, in the words of the book tables.
 
 use super::*;
-use persona_sr5_core::character::{AutopilotTest, VehicleMatrix};
+use persona_sr5_core::character::{AutopilotTest, DeviceDefense, VehicleMatrix};
 use persona_sr5_core::rules::Autosoft;
 
 /// The lines "Pilot Aircraft · Handling 4 · Speed 3 · Acceleration 2" and "Body 1 · Armor 0 · …"
@@ -78,7 +78,9 @@ pub(super) fn autopilot_texts(
     let own = initiative.into_iter().chain(tests(true).filter_map(test));
     let own: Vec<_> = own.chain(shared).collect();
     let untrained: Vec<_> = tests(false).filter_map(test).collect();
-    let matrix = auto.matrix.as_ref().map(matrix_texts);
+    let matrix = auto.matrix.as_ref();
+    let matrix =
+        matrix.map(|m| matrix_texts(m, character.master(rules, pick).and_then(|m| m.gear(rules))));
     let programs = (auto.shared && programs).then(|| "Programs of the console".to_owned());
     let matrix = matrix.into_iter().flatten().chain(programs).collect();
     let lines = [
@@ -93,18 +95,42 @@ pub(super) fn autopilot_texts(
 }
 
 /// Without Attack and Sleaze, which are the Pilot rating and which no program for it changes.
-fn matrix_texts(matrix: &VehicleMatrix) -> [String; 4] {
-    let [_, _, processing, firewall] = matrix.attributes;
-    let defense = match matrix.defense_firewall {
-        own if own == firewall => String::new(),
-        better => format!(" ({better} to defend, from the console)"),
-    };
+fn matrix_texts(matrix: &VehicleMatrix, master: Option<&Gear>) -> [String; 4] {
+    let [_, _, processing, _] = matrix.attributes;
+    let [firewall, resistance] = defense_texts(&matrix.defense, master);
     [
         format!("Data Processing {processing}"),
-        format!("Firewall {firewall}{defense}"),
-        format!("Resist Matrix damage {}", matrix.damage_resistance),
+        firewall,
+        resistance,
         format!("Defend against Trace Icon {}", matrix.trace_defense),
     ]
+}
+
+/// "Firewall 2 (5 to defend, from the cyberdeck)" and "Resist Matrix damage 4".
+pub(super) fn defense_texts(defense: &DeviceDefense, master: Option<&Gear>) -> [String; 2] {
+    let DeviceDefense {
+        firewall,
+        defense_firewall,
+        damage_resistance,
+        ..
+    } = defense;
+    let better = master.filter(|_| defense_firewall != firewall);
+    let better = better.map(|m| {
+        let from = master_title(m);
+        format!(" ({defense_firewall} to defend, from the {from})")
+    });
+    [
+        format!("Firewall {firewall}{}", better.unwrap_or_default()),
+        format!("Resist Matrix damage {damage_resistance}"),
+    ]
+}
+
+pub(super) fn master_title(master: &Gear) -> &'static str {
+    match master.category {
+        GearCategory::RiggerConsoles => "rigger console",
+        GearCategory::Cyberdecks => "cyberdeck",
+        _ => "commlink",
+    }
 }
 
 /// "Noise reduction up to 3 · Slaves 2 of 12": what the autosofts it shares leave of it.
@@ -119,7 +145,7 @@ pub(super) fn console_text(
     let mut text = format!("Noise reduction up to {}", device.saturating_sub(used));
     match character.console(rules) {
         Some(console) if std::ptr::eq(console, pick) => {
-            let (slaves, max) = character.slaves(rules)?;
+            let (slaves, max) = character.slaves(rules, console)?;
             text += &format!(" · Slaves {slaves} of {max}");
         }
         Some(_) => text += " · Another console is in use",
@@ -180,7 +206,7 @@ mod tests {
         let texts = autopilot_texts(&rules, &c, &slave);
         let matrix = texts.last().unwrap();
         assert!(
-            matrix.contains("Firewall 3 (5 to defend, from the console)"),
+            matrix.contains("Firewall 3 (5 to defend, from the rigger console)"),
             "{matrix}"
         );
     }

@@ -89,7 +89,7 @@
 {%- macro knowledge_row(k, group) %}{{ row([name(k.name), "Native" if k.rating is none else k.rating, dice(k.dice)], k.dice.remarks if k.dice else [], group) }}{% endmacro %}
 {%- macro formula_row(f, group=none) %}{{ row([name(f.name), dice(f.dice), source(f.source)], f.dice.remarks if f.dice else [], group) }}{% endmacro %}
 {%- macro listed_row(it, group=none) %}{{ row([name(it.name, mark="Meta" if it.metatype else ""), source(it.source)], it.remarks, group) }}{% endmacro %}
-{%- macro gear_row(it, group) %}{{ row([item(it, it.taken or ("Off" if it.stowed else ("Bonded" if it.bonded else ""))), source(it.source)], [parts(it)] + it.substance, group) }}{% endmacro %}
+{%- macro gear_row(it, group) %}{{ row([item(it, it.taken or ("Off" if it.stowed else ("Bonded" if it.bonded else ""))), source(it.source)], [parts(it)] + it.notes, group) }}{% endmacro %}
 
 {%- set number = namespace(n=1) -%}
 <!DOCTYPE html>
@@ -179,14 +179,14 @@
 {{ bar(number.n, "Gear") }}
 {% if sheet.armor %}
 {% call table("Armor and clothing", [["Item", 70], ["Armor", 14], ["Source", 16]]) %}
-{%- for it in sheet.armor %}{{ row([item(it, "" if it.stowed else "Worn"), dash(it.armor), source(it.source)], [parts(it)]) }}{% endfor %}
+{%- for it in sheet.armor %}{{ row([item(it, "" if it.stowed else "Worn"), dash(it.armor), source(it.source)], [parts(it)] + it.notes) }}{% endfor %}
 {%- endcall %}
 {% endif %}
 {% if sheet.implants %}
 {% call table("Implants", [["Item", 56], ["Grade", 16], ["Essence", 12], ["Source", 16]]) %}
 {%- for it in sheet.implants %}
 {%- set limb = namespace(all=[]) %}{% for a in it.attributes %}{% set limb.all = limb.all + [a.label ~ " " ~ a.value] %}{% endfor %}
-{{- row([item(it, "Off" if it.stowed else ""), it.grade, it.essence, source(it.source)], [parts(it), limb.all|join(" · ")]) }}{% endfor %}
+{{- row([item(it, "Off" if it.stowed else ""), it.grade, it.essence, source(it.source)], [parts(it), limb.all|join(" · ")] + it.notes) }}{% endfor %}
 {%- endcall %}
 {% endif %}
 {% if sheet.vehicles %}

@@ -818,15 +818,18 @@ fn row(
             choices = choices.child(select(format!("{id}-model"), title, models, cx, set));
         }
         // Also without a console, so that it can be cleared.
-        if gear.vehicle.is_some() && (pick.slaved || character.console(rules).is_some()) {
+        // The Matrix tab has the rest of the devices.
+        let master = character.possible_master(rules, pick);
+        if gear.vehicle.is_some() && host.is_none() && (pick.slaved || master.is_some()) {
             let i = place[0];
             let stopped = slaving_stopped_by(rules, character, i);
             let on = checkbox(format!("{id}-slaved"), pick.slaved, cx, move |_, c, on| {
                 c.gear[i].slaved = on;
             });
             let on = on.label("Slaved").disabled(stopped.is_some());
-            let about = "Slave of the rigger console";
-            let about = stopped.map_or(about.to_owned(), |why| capitalized(&why));
+            let master = master.and_then(|m| m.gear(rules)).map(master_title);
+            let about = format!("Slave of the {}", master.unwrap_or("rigger console"));
+            let about = stopped.map_or(about, |why| capitalized(&why));
             choices = choices.child(with_tooltip(format!("{id}-slaved-about"), about, on));
         }
         // Shown while bonded too, so that a problem can be cleared.

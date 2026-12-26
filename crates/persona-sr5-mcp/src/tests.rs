@@ -613,7 +613,7 @@ fn drones_run_autosofts() {
     let off = json!([{ "edit": "switch-gear", "place": [1, 0], "on": false }]);
     edit(&server, off, false).unwrap();
     assert_eq!(evade(&read()), json!(["Evasion", 5, true]));
-    let freed = json!([{ "edit": "slave-vehicle", "vehicle": 1, "on": false }]);
+    let freed = json!([{ "edit": "slave-gear", "item": 1, "on": false }]);
     edit(&server, freed, false).unwrap();
     assert_eq!(evade(&read()), json!(["Evasion", 3, false]));
 
@@ -625,8 +625,8 @@ fn drones_run_autosofts() {
     assert!(refused(on).contains("no program slot left"));
     let rate = json!([{ "edit": "set-gear-rating", "place": [1, 0], "rating": 6 }]);
     assert!(refused(rate).contains("sold with"));
-    let console = json!([{ "edit": "slave-vehicle", "vehicle": 0, "on": true }]);
-    assert!(refused(console).contains("no vehicle"));
+    let console = json!([{ "edit": "slave-gear", "item": 0, "on": true }]);
+    assert!(refused(console).contains("no other device"));
 
     let used = || read()["rigger-console"]["console"].take();
     let first = used();
@@ -743,6 +743,35 @@ fn the_persona_runs_on_a_device() {
     assert!(edit(&server, run(trodes), false).is_err());
     edit(&server, json!([{ "edit": "run-persona" }]), false).unwrap();
     assert_eq!(matrix()["place"], json!([deck]));
+}
+
+#[test]
+fn gear_is_slaved_to_the_commlink() {
+    let server = started();
+    let gear = json!([
+        { "edit": "buy-gear", "pick": { "id": "weapon/ares-predator-v" } },
+        { "edit": "buy-gear", "pick": { "id": "weapon/club" } },
+    ]);
+    edit(&server, gear, false).unwrap();
+    let count = only(&server.desk()).gear.len();
+    let [gun, club] = [count - 2, count - 1];
+    let slave = |item: usize| json!([{ "edit": "slave-gear", "item": item, "on": true }]);
+    let refused = |item| edit(&server, slave(item), false).unwrap_err();
+    assert!(refused(gun).contains("no other device"));
+    assert!(refused(club).contains("no device"));
+    let link = json!([{ "edit": "buy-gear", "pick": { "id": "device/hermes-ikon" } }]);
+    edit(&server, link, false).unwrap();
+    edit(&server, slave(gun), false).unwrap();
+    let network = server.desk().read(None).unwrap()["values"]["network"].take();
+    assert_eq!(
+        [&network["slaves"], &network["slaves-max"]],
+        [&json!(1), &json!(15)]
+    );
+    let devices = network["devices"].as_array().unwrap();
+    let device = devices.iter().find(|d| d["item"] == gun).unwrap();
+    assert_eq!(device["slave-of"], network["master"]);
+    assert_eq!(device["defense"]["firewall"], 2);
+    assert_eq!(device["defense"]["firewall-to-defend"], 5);
 }
 
 /// A document is only checked for its form, so its numbers can be anything.
