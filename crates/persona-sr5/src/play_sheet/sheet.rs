@@ -4,7 +4,10 @@
 use super::drugs::{drug_notes, habit_text, taken_title};
 use super::*;
 use persona_sr5_core::character::Formula as CharacterFormula;
-use persona_sr5_core::rules::{Sprite as CharacterSprite, Test as CharacterTest};
+use persona_sr5_core::rules::{
+    SpellDuration, SpellType, Sprite as CharacterSprite, Test as CharacterTest,
+};
+use std::collections::BTreeSet;
 
 #[derive(Debug, Serialize)]
 pub(super) struct Sheet {
@@ -26,7 +29,13 @@ pub(super) struct Sheet {
     mentors: Vec<Listed>,
     spells: Vec<Group<SpellFormula>>,
     preparations: Vec<Group<SpellFormula>>,
+    /// What the codes of the spells and preparations mean, by column.
+    spell_codes: Vec<Line>,
+    /// What to consider for the spells and preparations: by category, for all of them first.
+    spell_rules: Vec<Group<Listed>>,
     rituals: Vec<Formula>,
+    /// What their keywords mean.
+    ritual_rules: Vec<Listed>,
     powers: Vec<Power>,
     complex_forms: Vec<ComplexForm>,
     sprites: Vec<Sprite>,
@@ -216,16 +225,14 @@ struct Formula {
 struct SpellFormula {
     #[serde(flatten)]
     formula: Formula,
-    /// Physical or Mana.
-    r#type: String,
-    range: &'static str,
-    /// "Force + net hits P"
+    /// The codes the books print, as are the range and the duration.
+    r#type: &'static str,
+    range: String,
+    /// "F + net hits P, AP -F"
     damage: Option<String>,
-    /// "-Force"
-    ap: Option<String>,
     remarks: Vec<String>,
-    duration: String,
-    /// "Force - 3"
+    duration: &'static str,
+    /// "F - 3"
     drain: String,
 }
 
@@ -376,6 +383,106 @@ fn source(rules: &Rules, category: &str, id: &str) -> Option<String> {
     Some(format!("{}{page}", book.code))
 }
 
+/// A code as the books print it (Core p.282) and what it stands for.
+type Code = (&'static str, &'static str);
+
+fn type_code(spell: &Spell) -> Code {
+    match spell.kind {
+        SpellType::Physical => ("P", "Physical"),
+        SpellType::Mana => ("M", "Mana"),
+    }
+}
+
+fn range_codes(spell: &Spell) -> Vec<Code> {
+    const AREA: Code = ("(A)", "Area");
+    const SIGHT: Code = ("LOS", "Line of sight");
+    const CASTER: Code = ("S", "Self");
+    match spell.range {
+        SpellRange::Touch => vec![("T", "Touch")],
+        SpellRange::LineOfSight => vec![SIGHT],
+        SpellRange::LineOfSightArea => vec![SIGHT, AREA],
+        SpellRange::Caster => vec![CASTER],
+        SpellRange::CasterArea => vec![CASTER, AREA],
+        SpellRange::Special => vec![SPECIAL],
+    }
+}
+
+fn duration_code(spell: &Spell) -> Code {
+    match spell.duration {
+        SpellDuration::Instant => ("I", "Instant"),
+        SpellDuration::Sustained => ("S", "Sustained"),
+        SpellDuration::Permanent => ("P", "Permanent"),
+        SpellDuration::Special => SPECIAL,
+    }
+}
+
+/// Stands for itself.
+const SPECIAL: Code = ("Special", "Special");
+
+fn codes(codes: Vec<Code>) -> String {
+    let codes: Vec<_> = codes.into_iter().map(|(code, _)| code).collect();
+    codes.join(" ")
+}
+
+/// "F + net hits P, AP -F"
+fn damage_code(spell: &Spell) -> Option<String> {
+    let damage = spell_damage(spell, "F")?;
+    Some(match spell_ap(spell, "F") {
+        Some(_) if spell.ignores_armor => format!("{damage}, no armor"),
+        Some(ap) => format!("{damage}, AP {ap}"),
+        None => damage,
+    })
+}
+
+/// Only the codes the spells use.
+fn spell_codes(spells: &[&Spell]) -> Vec<Line> {
+    let line = |label: &str, codes: Vec<Code>| {
+        let used: BTreeSet<_> = codes.into_iter().filter(|c| *c != SPECIAL).collect();
+        let used = used.iter().map(|(code, name)| format!("{code} = {name}"));
+        let value = used.collect::<Vec<_>>().join(", ");
+        (!value.is_empty()).then(|| Line {
+            label: label.into(),
+            value,
+        })
+    };
+    let spells = || spells.iter().copied();
+    let damage = spells().filter_map(|s| match s.damage? {
+        SpellDamage::Physical => Some(("P", "Physical")),
+        SpellDamage::Stun => Some(("S", "Stun")),
+        SpellDamage::Special => None,
+    });
+    let force = spells().map(|_| ("F", "Force"));
+    [
+        line("Type", spells().map(type_code).collect()),
+        line("Range", spells().flat_map(range_codes).collect()),
+        line("Damage", damage.collect()),
+        line("Duration", spells().map(duration_code).collect()),
+        line("Drain", force.collect()),
+    ]
+    .into_iter()
+    .flatten()
+    .collect()
+}
+
+fn spell_rules(rules: &Rules, spells: &[&Spell]) -> Vec<Group<Listed>> {
+    let categories = std::iter::once(None).chain(SpellCategory::ALL.map(Some));
+    let groups = categories.filter_map(|category| {
+        let title = category.map_or("All spells".into(), |c| format!("{c:?}"));
+        let entries = rules_that(rules, |rule| {
+            rule.category == category && spells.iter().any(|spell| rule.applies_to(spell))
+        });
+        group(title, entries)
+    });
+    groups.collect()
+}
+
+fn rules_that(rules: &Rules, applies: impl Fn(&SpellRule) -> bool) -> Vec<Listed> {
+    let applying = rules.spell_rules.iter().filter(|rule| applies(rule));
+    applying
+        .map(|rule| listed(rules, "spell-rules", &rule.id))
+        .collect()
+}
+
 fn listed(rules: &Rules, category: &str, id: &str) -> Listed {
     Listed {
         name: display_name(rules, category, id),
@@ -409,19 +516,26 @@ impl Sheet {
                             dice: pool.as_ref().map(|pool| dice(rules, pool)),
                             source: source(rules, "spells", &f.id),
                         },
-                        r#type: format!("{:?}", spell.kind),
-                        range: range_text(spell.range),
-                        damage: spell_damage(spell),
-                        ap: spell_ap(spell),
+                        r#type: type_code(spell).0,
+                        range: codes(range_codes(spell)),
+                        damage: damage_code(spell),
                         remarks: notes(rules, "spells", &f.id).to_vec(),
-                        duration: format!("{:?}", spell.duration),
-                        drain: level_text("Force", spell.drain),
+                        duration: duration_code(spell).0,
+                        drain: level_text("F", spell.drain),
                     })
                 });
                 group(format!("{category:?}"), entries.collect())
             });
             groups.collect()
         };
+        let cast = magic
+            .iter()
+            .flat_map(|m| m.spells.iter().chain(&m.preparations));
+        let cast = cast.filter_map(|f| rules.spells.iter().find(|s| s.id == f.id));
+        let cast: Vec<_> = cast.collect();
+        let performed = magic.iter().flat_map(|m| &m.rituals);
+        let performed = performed.filter_map(|p| rules.rituals.iter().find(|r| r.id == p.id));
+        let performed: Vec<_> = performed.collect();
         let rituals = magic.iter().flat_map(|m| &m.rituals).map(|pick| {
             let pool = character.dice_pool(rules, "skill/ritual-spellcasting", None);
             let ritual = rules.rituals.iter().find(|r| r.id == pick.id);
@@ -516,7 +630,14 @@ impl Sheet {
                 .collect(),
             spells: formulae("skill/spellcasting", magic.map(|m| &m.spells)),
             preparations: formulae("skill/alchemy", magic.map(|m| &m.preparations)),
+            spell_codes: spell_codes(&cast),
+            spell_rules: spell_rules(rules, &cast),
             rituals: rituals.collect(),
+            ritual_rules: rules_that(rules, |rule| {
+                performed
+                    .iter()
+                    .any(|ritual| rule.applies_to_ritual(ritual))
+            }),
             powers: powers(rules, character),
             complex_forms: forms.collect(),
             sprites: sprites.collect(),

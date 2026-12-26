@@ -1,0 +1,265 @@
+["spell-rule/mana"]
+name = "Mana (M)"
+source = { book = "book/sr5-de", page = 280 }
+notes = [
+    "Wirkt nur auf Lebendes und astral Aktives, auf der Ebene, auf der der Zauberer ist",
+]
+
+["spell-rule/touch"]
+name = "Berührung (B)"
+source = { book = "book/sr5-de", page = 280 }
+notes = [
+    "Ein unwilliges Ziel zu berühren braucht einen waffenlosen Angriff",
+]
+
+["spell-rule/area"]
+name = "Fläche (F)"
+source = { book = "book/sr5-de", page = 280 }
+notes = [
+    "Ein Radius von Kraftstufe Metern, für Freund und Feind",
+]
+
+["spell-rule/direct"]
+name = "Direkt"
+source = { book = "book/sr5-de", page = 286 }
+notes = [
+    "Gegen Konstitution bei Physisch, Willenskraft bei Mana (+ Antimagie); dem Schaden kann das Ziel nicht widerstehen",
+]
+
+["spell-rule/indirect"]
+name = "Indirekt"
+source = { book = "book/sr5-de", page = 286 }
+notes = [
+    "Gegen Reaktion + Intuition (+ Antimagie); dem Schaden wird mit Konstitution + Panzerung widerstanden",
+]
+
+["spell-rule/indirect-area"]
+name = "Indirekt (F)"
+source = { book = "book/sr5-de", page = 286 }
+notes = [
+    "Schwellenwert 3, Abweichung 2W6 m: Erfolge darüber sind die Nettoerfolge; darunter senkt jeder Erfolg die Abweichung um 1 m",
+]
+
+["spell-rule/elemental"]
+name = "Elementar"
+source = { book = "book/sr5-de", page = 286 }
+notes = [
+    "Der Schaden hat auch die Wirkungen seines Elements",
+]
+
+["spell-rule/detection"]
+name = "Sinn"
+source = { book = "book/sr5-de", page = 291 }
+notes = [
+    "Reicht Kraftstufe x Magie Meter um das Ziel; mehr Nettoerfolge verraten mehr",
+]
+
+["spell-rule/active"]
+name = "Aktiv"
+source = { book = "book/sr5-de", page = 291 }
+notes = [
+    "Gegen Willenskraft + Logik (+ Antimagie), Kraftstufe x 2 magischer Objekte, Objektwiderstand anderer",
+]
+
+["spell-rule/passive"]
+name = "Passiv"
+source = { book = "book/sr5-de", page = 291 }
+notes = [
+    "Die Erfolge ersetzen das Geistige Limit bei Wahrnehmungsproben mit diesem Sinn; Antimagie hilft nicht dagegen",
+]
+
+["spell-rule/directional"]
+name = "Gerichtet"
+source = { book = "book/sr5-de", page = 291 }
+notes = [
+    "Wirkt in eine Richtung, wie Sehen",
+]
+
+["spell-rule/detection-area"]
+name = "Ungerichtet"
+source = { book = "book/sr5-de", page = 291 }
+notes = [
+    "Wirkt in alle Richtungen zugleich, wie Hören",
+]
+
+["spell-rule/extended-area"]
+name = "Erweitert"
+source = { book = "book/sr5-de", page = 291 }
+notes = [
+    "Wirkt in alle Richtungen zugleich und reicht zehnmal so weit",
+]
+
+["spell-rule/psychic"]
+name = "Übersinnlich"
+source = { book = "book/sr5-de", page = 291 }
+notes = [
+    "Ein Sinn eigener Art, etwa Telepathie",
+]
+
+["spell-rule/health"]
+name = "Heilung"
+source = { book = "book/sr5-de", page = 281 }
+notes = [
+    "Kann weder Geistigen Schaden noch psychische Störungen heilen",
+]
+
+["spell-rule/essence"]
+name = "Essenz"
+source = { book = "book/sr5-de", page = 281 }
+notes = [
+    "-1 Würfel pro Punkt, den die Essenz des Ziels unter ihrem Maximum liegt, aufgerundet: -2 Würfel bei Essenz 4,3",
+]
+
+["spell-rule/negative"]
+name = "Negativ"
+source = { book = "book/sz", page = 16 }
+notes = [
+    "Gegen Konstitution (+ Antimagie); verursacht seine Nettoerfolge als Schaden, wenn der Zauber nichts anderes sagt",
+]
+
+["spell-rule/illusion-mana"]
+name = "Mana (M)"
+source = { book = "book/sr5-de", page = 283 }
+notes = [
+    "Gegen Willenskraft + Logik; täuscht weder Kameras und andere Geräte noch Askennen",
+]
+
+["spell-rule/illusion-physical"]
+name = "Physisch (P)"
+source = { book = "book/sr5-de", page = 283 }
+notes = [
+    "Gegen Logik + Intuition, Objektwiderstand von Geräten",
+]
+
+["spell-rule/obvious"]
+name = "Offensichtlich"
+source = { book = "book/sr5-de", page = 283 }
+notes = [
+    "Unterhält, aber niemand hält sie für real",
+]
+
+["spell-rule/realistic"]
+name = "Realistisch"
+source = { book = "book/sr5-de", page = 283 }
+notes = [
+    "Erscheint vollkommen real",
+]
+
+["spell-rule/single-sense"]
+name = "Monosensorisch"
+source = { book = "book/sr5-de", page = 283 }
+notes = [
+    "Täuscht nur einen Sinn",
+]
+
+["spell-rule/multi-sense"]
+name = "Vollsensorisch"
+source = { book = "book/sr5-de", page = 283 }
+notes = [
+    "Täuscht alle Sinne",
+]
+
+["spell-rule/damaging"]
+name = "Schaden"
+source = { book = "book/sr5-de", page = 288 }
+notes = [
+    "Schadenscode Kraftstufe, Erfolge erhöhen ihn nicht, DK 0; Widerstand mit Konstitution + Panzerung",
+]
+
+["spell-rule/environmental"]
+name = "Umgebung"
+source = { book = "book/sr5-de", page = 288 }
+notes = [
+    "Hat kein Ziel, nur einen Bereich",
+]
+
+["spell-rule/mental"]
+name = "Beherrschung"
+source = { book = "book/sr5-de", page = 288 }
+notes = [
+    "Gegen Willenskraft + Logik; mit einer Komplexen Handlung würfelt das Ziel erneut mit -Kraftstufe Würfeln, jeder Erfolg nimmt 1 Nettoerfolg, bei 0 endet der Zauber",
+]
+
+["spell-rule/physical"]
+name = "Transformation"
+source = { book = "book/sr5-de", page = 288 }
+notes = [
+    "Gegen Konstitution + Stärke, Objektwiderstand von Objekten",
+]
+
+["spell-rule/blood"]
+name = "Blut"
+source = { book = "book/vk", page = 122 }
+notes = [
+    "Braucht mindestens 1 Blutmagiepunkt aus Opferung, ausgegeben für die Kraftstufe, die Magie, mit der Entzug Geistig bleibt, oder weniger Entzug",
+]
+
+["spell-rule/ritual-adept"]
+name = "Adept"
+source = { book = "book/sg-de", page = 142 }
+notes = [
+    "Nur für Adepten und Magieradepten, ohne Hilfe einer Gruppe, wenn nicht anders angegeben",
+]
+
+["spell-rule/ritual-anchored"]
+name = "Verankert"
+source = { book = "book/sr5-de", page = 296 }
+notes = [
+    "Braucht ein Objekt oder Symbol als Anker; wird der bewegt, endet das Ritual",
+]
+
+["spell-rule/ritual-blood"]
+name = "Blut"
+source = { book = "book/sg-de", page = 142 }
+notes = [
+    "Erfordert den Tod eines Wesens mit Bewusstsein",
+]
+
+["spell-rule/ritual-contractual"]
+name = "Kontrakt"
+source = { book = "book/sg-de", page = 142 }
+notes = [
+    "Braucht zwei oder mehr freiwillige Partner und schafft ein Band zwischen ihnen",
+]
+
+["spell-rule/ritual-mana"]
+name = "Domäne"
+source = { book = "book/sg-de", page = 142 }
+notes = [
+    "Nur auf einer Manalinie oder in einer Domäne",
+]
+
+["spell-rule/ritual-material-link"]
+name = "Materielle Verbindung"
+source = { book = "book/sr5-de", page = 295 }
+notes = [
+    "Braucht etwas, das Teil des Ziels war: Haar oder Blut hält Stunden, größere Proben Tage",
+]
+
+["spell-rule/ritual-minion"]
+name = "Diener"
+source = { book = "book/sr5-de", page = 295 }
+notes = [
+    "Erschafft einen Diener des Ritualleiters, der höchstens Charisma davon haben kann",
+]
+
+["spell-rule/ritual-organic-link"]
+name = "Biologische Verbindung"
+source = { book = "book/sg-de", page = 142 }
+notes = [
+    "Braucht Überreste von etwas, das lebte; keine Sympathetische oder Symbolische Verbindung stattdessen",
+]
+
+["spell-rule/ritual-spell"]
+name = "Zauber"
+source = { book = "book/sr5-de", page = 296 }
+notes = [
+    "Wirkt mit einem Zauber, den der Ritualleiter kennt, samt Modifikatoren durch dessen Schutzgeist; kann gebannt werden",
+]
+
+["spell-rule/ritual-spotter"]
+name = "Späher"
+source = { book = "book/sr5-de", page = 296 }
+notes = [
+    "Sieht der Ritualleiter das Ziel nicht, muss ein Teilnehmer oder ein an einen gebundener Geist es askennen",
+]

@@ -1,0 +1,265 @@
+["spell-rule/mana"]
+name = "Mana (M)"
+source = { book = "book/sr5", page = 282 }
+notes = [
+    "Only affects living things and what is astrally active, on the plane the caster is on",
+]
+
+["spell-rule/touch"]
+name = "Touch (T)"
+source = { book = "book/sr5", page = 282 }
+notes = [
+    "Touching an unwilling target takes an unarmed attack",
+]
+
+["spell-rule/area"]
+name = "Area (A)"
+source = { book = "book/sr5", page = 282 }
+notes = [
+    "A radius of Force meters, for friend and foe alike",
+]
+
+["spell-rule/direct"]
+name = "Direct"
+source = { book = "book/sr5", page = 283 }
+notes = [
+    "Against Body if Physical, Willpower if Mana (+ Counterspelling); the target can't resist the damage",
+]
+
+["spell-rule/indirect"]
+name = "Indirect"
+source = { book = "book/sr5", page = 283 }
+notes = [
+    "Against Reaction + Intuition (+ Counterspelling); the damage is resisted with Body + Armor",
+]
+
+["spell-rule/indirect-area"]
+name = "Indirect (A)"
+source = { book = "book/sr5", page = 283 }
+notes = [
+    "Threshold 3, scatter 2D6 m: hits above it are the net hits; below it, each hit takes 1 m off the scatter",
+]
+
+["spell-rule/elemental"]
+name = "Elemental"
+source = { book = "book/sr5", page = 283 }
+notes = [
+    "The damage also has the effects of its element",
+]
+
+["spell-rule/detection"]
+name = "Sense"
+source = { book = "book/sr5", page = 285 }
+notes = [
+    "Reaches Force x Magic meters around the subject; more net hits tell more",
+]
+
+["spell-rule/active"]
+name = "Active"
+source = { book = "book/sr5", page = 285 }
+notes = [
+    "Against Willpower + Logic (+ Counterspelling), Force x 2 of magical objects, Object Resistance of others",
+]
+
+["spell-rule/passive"]
+name = "Passive"
+source = { book = "book/sr5", page = 285 }
+notes = [
+    "The hits replace the Mental limit of Perception Tests with this sense; Counterspelling doesn't help against it",
+]
+
+["spell-rule/directional"]
+name = "Directional"
+source = { book = "book/sr5", page = 285 }
+notes = [
+    "Works in one direction, like sight",
+]
+
+["spell-rule/detection-area"]
+name = "Area"
+source = { book = "book/sr5", page = 285 }
+notes = [
+    "Works in all directions at once, like hearing",
+]
+
+["spell-rule/extended-area"]
+name = "Extended area"
+source = { book = "book/sr5", page = 285 }
+notes = [
+    "Works in all directions at once and reaches ten times as far",
+]
+
+["spell-rule/psychic"]
+name = "Psychic"
+source = { book = "book/sr5", page = 285 }
+notes = [
+    "A sense of its own kind, such as telepathy",
+]
+
+["spell-rule/health"]
+name = "Healing"
+source = { book = "book/sr5", page = 287 }
+notes = [
+    "Can't heal Stun damage or psychological conditions",
+]
+
+["spell-rule/essence"]
+name = "Essence"
+source = { book = "book/sr5", page = 288 }
+notes = [
+    "-1 die per point the target's Essence is below its maximum, rounded up: -2 dice for Essence 4.3",
+]
+
+["spell-rule/negative"]
+name = "Negative"
+source = { book = "book/ssp", page = 18 }
+notes = [
+    "Against Body (+ Counterspelling); does its net hits as damage unless the spell says otherwise",
+]
+
+["spell-rule/illusion-mana"]
+name = "Mana (M)"
+source = { book = "book/sr5", page = 290 }
+notes = [
+    "Against Logic + Willpower; doesn't fool cameras and other devices, nor Assensing",
+]
+
+["spell-rule/illusion-physical"]
+name = "Physical (P)"
+source = { book = "book/sr5", page = 290 }
+notes = [
+    "Against Intuition + Logic, Object Resistance of devices",
+]
+
+["spell-rule/obvious"]
+name = "Obvious"
+source = { book = "book/sr5", page = 290 }
+notes = [
+    "Entertains, but nobody takes it for real",
+]
+
+["spell-rule/realistic"]
+name = "Realistic"
+source = { book = "book/sr5", page = 290 }
+notes = [
+    "Seems completely real",
+]
+
+["spell-rule/single-sense"]
+name = "Single-sense"
+source = { book = "book/sr5", page = 290 }
+notes = [
+    "Fools one sense only",
+]
+
+["spell-rule/multi-sense"]
+name = "Multi-sense"
+source = { book = "book/sr5", page = 290 }
+notes = [
+    "Fools all senses",
+]
+
+["spell-rule/damaging"]
+name = "Damaging"
+source = { book = "book/sr5", page = 292 }
+notes = [
+    "Damage Value Force, hits don't add to it, AP 0; resisted with Body + Armor",
+]
+
+["spell-rule/environmental"]
+name = "Environmental"
+source = { book = "book/sr5", page = 292 }
+notes = [
+    "Has no target, only an area",
+]
+
+["spell-rule/mental"]
+name = "Mental"
+source = { book = "book/sr5", page = 292 }
+notes = [
+    "Against Logic + Willpower; for a Complex Action the target rolls it again with -Force dice, each hit takes 1 net hit away, at 0 the spell ends",
+]
+
+["spell-rule/physical"]
+name = "Physical"
+source = { book = "book/sr5", page = 292 }
+notes = [
+    "Against Body + Strength, Object Resistance of objects",
+]
+
+["spell-rule/blood"]
+name = "Blood"
+source = { book = "book/fa", page = 125 }
+notes = [
+    "Takes at least 1 Blood Magic Point from Sacrifice, spent on the Force, the Magic that keeps Drain Stun, or less Drain",
+]
+
+["spell-rule/ritual-adept"]
+name = "Adept"
+source = { book = "book/sg", page = 122 }
+notes = [
+    "Only for adepts and mystic adepts, without help from a group unless it says so",
+]
+
+["spell-rule/ritual-anchored"]
+name = "Anchored"
+source = { book = "book/sr5", page = 296 }
+notes = [
+    "Needs an object or symbol as its anchor; if that is moved, the ritual ends",
+]
+
+["spell-rule/ritual-blood"]
+name = "Blood"
+source = { book = "book/sg", page = 122 }
+notes = [
+    "Takes the death of a sapient being",
+]
+
+["spell-rule/ritual-contractual"]
+name = "Contractual"
+source = { book = "book/sg", page = 122 }
+notes = [
+    "Needs two or more willing participants and forms a bond between them",
+]
+
+["spell-rule/ritual-mana"]
+name = "Mana"
+source = { book = "book/sg", page = 122 }
+notes = [
+    "Only on a mana line or in a domain",
+]
+
+["spell-rule/ritual-material-link"]
+name = "Material link"
+source = { book = "book/sr5", page = 296 }
+notes = [
+    "Needs something that was part of the target: hair or blood lasts hours, larger samples days",
+]
+
+["spell-rule/ritual-minion"]
+name = "Minion"
+source = { book = "book/sr5", page = 297 }
+notes = [
+    "Creates a servant bound to the leader, who can have Charisma of them at most",
+]
+
+["spell-rule/ritual-organic-link"]
+name = "Organic link"
+source = { book = "book/sg", page = 122 }
+notes = [
+    "Needs remains of something that lived; no sympathetic or symbolic link instead",
+]
+
+["spell-rule/ritual-spell"]
+name = "Spell"
+source = { book = "book/sr5", page = 297 }
+notes = [
+    "Works with a spell the leader knows, with the modifiers their mentor spirit gives it; can be dispelled",
+]
+
+["spell-rule/ritual-spotter"]
+name = "Spotter"
+source = { book = "book/sr5", page = 297 }
+notes = [
+    "If the leader can't see the target, a participant or a spirit bound to one has to assense it",
+]

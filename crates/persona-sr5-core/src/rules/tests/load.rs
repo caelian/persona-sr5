@@ -679,6 +679,37 @@ fn what_magic_leaves_out_is_noted() {
     }
 }
 
+#[test]
+fn every_keyword_is_explained() {
+    let rules = Rules::from_files(data()).unwrap();
+    let explains = |rule: &SpellRule, keyword: &str| {
+        // A type or range says the same as the keyword.
+        let id = format!("spell-rule/{keyword}");
+        rule.keyword.as_deref() == Some(keyword) || rule.id == id
+    };
+    for spell in &rules.spells {
+        let applying = rules.spell_rules.iter().filter(|r| r.applies_to(spell));
+        let applying: Vec<_> = applying.collect();
+        for keyword in &spell.keywords {
+            let explained = applying.iter().any(|r| explains(r, keyword));
+            assert!(explained, "{}: {keyword}", spell.id);
+        }
+    }
+    for ritual in &rules.rituals {
+        for keyword in &ritual.keywords {
+            let mut applying = rules.spell_rules.iter();
+            let explained = applying.any(|r| r.applies_to_ritual(ritual) && explains(r, keyword));
+            assert!(explained, "{}: {keyword}", ritual.id);
+        }
+    }
+    for rule in &rules.spell_rules {
+        let used = rules.spells.iter().any(|s| rule.applies_to(s))
+            || rules.rituals.iter().any(|r| rule.applies_to_ritual(r));
+        assert!(used, "{}", rule.id);
+        assert!(!crate::names::notes(&rules, "spell-rules", &rule.id).is_empty());
+    }
+}
+
 /// Line by line, so that no rule is told in one language only.
 #[test]
 fn notes_match_in_every_language() {

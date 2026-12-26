@@ -15,11 +15,12 @@
 {{ caller() }}</table>
 {%- endmacro %}
 
-{#- One row and what is below it, which stay on one page together: lines, then `tracks` of boxes. -#}
-{%- macro row(cells, more=[], group=none, tracks="") %}
+{#- One row and what is below it, which stay on one page together: lines, then `tracks` of boxes.
+    The first `left` cells are on the left. -#}
+{%- macro row(cells, more=[], group=none, tracks="", left=1) %}
 {%- set more = more|select|list %}
 <tbody>{% if group is not none %}<tr class="group"><td colspan="{{ cells|length }}">{{ group }}</td></tr>{% endif %}
-<tr{% if more or tracks %} class="main"{% endif %}>{% for cell in cells %}<td{% if loop.first %} class="first"{% endif %}>{{ cell }}</td>{% endfor %}</tr>
+<tr{% if more or tracks %} class="main"{% endif %}>{% for cell in cells %}<td{% if loop.index <= left %} class="first"{% endif %}>{{ cell }}</td>{% endfor %}</tr>
 {%- if more or tracks %}<tr><td class="more" colspan="{{ cells|length }}">{% for line in more %}<div class="note">{{ line|whole_words }}</div>{% endfor %}{{ tracks }}</td></tr>{% endif %}</tbody>
 {%- endmacro %}
 
@@ -90,8 +91,10 @@
 
 {%- macro skill_row(s, group) %}{{ row([name(s.name), s.attribute, s.rating, dice(s.dice)], ["Skillsoft, no Edge" if s.skillsoft else ""] + s.dice.remarks, group) }}{% endmacro %}
 {%- macro knowledge_row(k, group) %}{{ row([name(k.name), "Native" if k.rating is none else k.rating, dice(k.dice)], k.dice.remarks if k.dice else [], group) }}{% endmacro %}
-{%- macro spell_row(f, group) %}{{ row([name(f.name, f.keywords), dice(f.dice), f.type, f.range, dash(f.damage), dash(f.ap), f.duration, f.drain, source(f.source)], (f.dice.remarks if f.dice else []) + f.remarks, group) }}{% endmacro %}
-{%- macro ritual_row(f) %}{{ row([name(f.name, f.keywords), dice(f.dice), source(f.source)], f.dice.remarks if f.dice else []) }}{% endmacro %}
+{%- macro spell_row(f, group) %}{{ row([name(f.name), dash(f.keywords), dice(f.dice), f.type, f.range, dash(f.damage), f.duration, f.drain, source(f.source)], (f.dice.remarks if f.dice else []) + f.remarks, group, left=2) }}{% endmacro %}
+{%- macro ritual_row(f) %}{{ row([name(f.name), dash(f.keywords), dice(f.dice), source(f.source)], f.dice.remarks if f.dice else [], left=2) }}{% endmacro %}
+{%- macro rules_row(title, rules) %}<tbody><tr><td class="first"><b>{{ title }}</b></td><td class="first">
+{%- for r in rules %}<div class="rule"><b>{{ r.name|whole_words }}:</b> {{ r.remarks|join(" ")|whole_words }} {{ source(r.source) }}</div>{% endfor %}</td></tr></tbody>{% endmacro %}
 {%- macro listed_row(it, group=none) %}{{ row([name(it.name, mark="Meta" if it.metatype else ""), source(it.source)], it.remarks, group) }}{% endmacro %}
 {%- macro gear_row(it, group) %}{{ row([item(it, it.taken or ("Off" if it.stowed else ("Bonded" if it.bonded else ""))), source(it.source)], [parts(it)] + it.notes, group) }}{% endmacro %}
 
@@ -139,7 +142,8 @@
 {% endif %}
 
 {% if sheet.tradition or sheet.mentors or sheet.spells or sheet.preparations or sheet.rituals or sheet.powers %}{% set number.n = number.n + 1 %}
-{% set spell_columns = [["Name", 26], ["Dice", 6], ["Type", 8], ["Range", 7], ["Damage", 16], ["AP", 8], ["Duration", 9], ["Drain, min 2", 10], ["Source", 10]] %}
+{% set spell_columns = [["Name", 22], ["Keywords", 20, "left"], ["Dice", 6], ["Type", 5], ["Range", 8], ["Damage", 17], ["Dur", 5], ["Drain, min 2", 9], ["Source", 8]] %}
+{% set rule_columns = [["For", 12], ["What to consider", 88, "left"]] %}
 {{ bar(number.n, "Magic") }}
 {% if sheet.tradition or sheet.mentors %}
 {% call table("Tradition and mentor", [["Name", 84], ["Source", 16]]) %}
@@ -151,7 +155,14 @@
 {% endif %}
 {% if sheet.spells %}{{ grouped_table("Spells", spell_columns, sheet.spells, spell_row) }}{% endif %}
 {% if sheet.preparations %}{{ grouped_table("Preparations", spell_columns, sheet.preparations, spell_row) }}{% endif %}
-{% if sheet.rituals %}{% call table("Rituals", [["Name", 74], ["Dice", 10], ["Source", 16]]) %}{% for r in sheet.rituals %}{{ ritual_row(r) }}{% endfor %}{% endcall %}{% endif %}
+{% if sheet.spell_rules %}
+<div class="text small">{% for c in sheet.spell_codes %}<b>{{ c.label }}:</b> {{ c.value }}{{ "" if loop.last else " · " }}{% endfor %}</div>
+{% call table("Spell rules", rule_columns) %}{% for g in sheet.spell_rules %}{{ rules_row(g.title, g.entries) }}{% endfor %}{% endcall %}
+{% endif %}
+{% if sheet.rituals %}
+{% call table("Rituals", [["Name", 40], ["Keywords", 40, "left"], ["Dice", 8], ["Source", 12]]) %}{% for r in sheet.rituals %}{{ ritual_row(r) }}{% endfor %}{% endcall %}
+{% call table("Ritual rules", rule_columns) %}{{ rules_row("Rituals", sheet.ritual_rules) }}{% endcall %}
+{% endif %}
 {% if sheet.powers %}
 {% call table("Adept powers", [["Power", 70], ["Power Points", 14], ["Source", 16]]) %}
 {%- for p in sheet.powers %}{{ row([name(p.name), dash(p.cost), source(p.source)], [p.bonuses|join(" · ")] + p.remarks) }}{% endfor %}

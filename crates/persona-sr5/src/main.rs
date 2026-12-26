@@ -49,8 +49,9 @@ use persona_sr5_core::rules::{
     Legality, LimbPlace, Limit, MagicOption, MagicType, MatrixAttribute, MatrixTest, MentorKind,
     MentorSpirit, PoolTarget, PowerChoice, PriorityRow, Quality, QualityKind, RAW, Repeatable,
     ResonanceTest, Rules, Skill, SkillCategory, SkillRef, SkillSet, Spell, SpellCategory,
-    SpellDamage, SpellRange, SpellVersion, Sprite, Stat, Test, Tradition, chooses_dependency,
-    chooses_group, chooses_limit, chooses_matrix_action, chooses_skill, chooses_spirit, data_dir,
+    SpellDamage, SpellRange, SpellRule, SpellVersion, Sprite, Stat, Test, Tradition,
+    chooses_dependency, chooses_group, chooses_limit, chooses_matrix_action, chooses_skill,
+    chooses_spirit, data_dir,
 };
 
 mod agents;

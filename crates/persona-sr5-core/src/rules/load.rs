@@ -38,7 +38,7 @@ pub(super) const POINT_BUY: &str = "build/point-buy.toml";
 pub(super) const CREATION: &str = "build/creation.toml";
 pub(super) const PRIORITY: &str = "build/priority.toml";
 
-const CATEGORIES: [&str; 29] = [
+const CATEGORIES: [&str; 30] = [
     "metatypes",
     "magic-types",
     "skill-groups",
@@ -50,6 +50,7 @@ const CATEGORIES: [&str; 29] = [
     "resonance-actions",
     "spells",
     "rituals",
+    "spell-rules",
     "complex-forms",
     "sprites",
     "sprite-powers",
@@ -134,6 +135,7 @@ impl Rules {
             ),
             spells: list(&mut files, "spells.toml", "spell", &mut errors),
             rituals: list(&mut files, "rituals.toml", "ritual", &mut errors),
+            spell_rules: list(&mut files, "spell-rules.toml", "spell-rule", &mut errors),
             complex_forms: list(
                 &mut files,
                 "complex-forms.toml",
@@ -340,6 +342,10 @@ impl Rules {
             .map(|a| (("resonance-actions", &*a.id), none()));
         let spells = self.spells.iter().map(|s| (("spells", &*s.id), none()));
         let rituals = self.rituals.iter().map(|r| (("rituals", &*r.id), none()));
+        let spell_rules = self
+            .spell_rules
+            .iter()
+            .map(|r| (("spell-rules", &*r.id), none()));
         let complex_forms = self
             .complex_forms
             .iter()
@@ -411,6 +417,7 @@ impl Rules {
             .chain(resonance_actions)
             .chain(spells)
             .chain(rituals)
+            .chain(spell_rules)
             .chain(complex_forms)
             .chain(sprites)
             .chain(sprite_powers)
@@ -1438,6 +1445,7 @@ has_id!(
     ResonanceAction,
     Spell,
     Ritual,
+    SpellRule,
     ComplexForm,
     Sprite,
     SpritePower,

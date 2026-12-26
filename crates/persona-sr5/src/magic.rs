@@ -1126,6 +1126,7 @@ fn formulae(
                 about: [("Category", category.clone())]
                     .into_iter()
                     .chain(spell_values(s))
+                    .chain(rule_lines(rules, |rule| rule.applies_to(s)))
                     .chain(
                         notes(rules, "spells", &s.id)
                             .iter()
@@ -1145,8 +1146,8 @@ fn formulae(
 
 /// What a spell is and does, by title.
 fn spell_values(spell: &Spell) -> impl Iterator<Item = (&'static str, String)> {
-    let damage = spell_damage(spell).map(|d| ("Damage", d));
-    let ap = spell_ap(spell).map(|ap| ("AP", ap));
+    let damage = spell_damage(spell, "Force").map(|d| ("Damage", d));
+    let ap = spell_ap(spell, "Force").map(|ap| ("AP", ap));
     [
         ("Type", format!("{:?}", spell.kind)),
         ("Range", range_text(spell.range).into()),
@@ -1161,15 +1162,29 @@ fn spell_values(spell: &Spell) -> impl Iterator<Item = (&'static str, String)> {
     .chain(keyword_text(&spell.keywords).map(|k| ("Keywords", k)))
 }
 
-/// "Force + net hits P" of an indirect spell, "Net hits S" of a direct one.
-pub(super) fn spell_damage(spell: &Spell) -> Option<String> {
+/// What the applying rules say, each after its keyword.
+fn rule_lines(
+    rules: &Rules,
+    applies: impl Fn(&SpellRule) -> bool,
+) -> impl Iterator<Item = (&'static str, String)> {
+    let applying = rules.spell_rules.iter().filter(move |rule| applies(rule));
+    applying.map(|rule| {
+        let name = display_name(rules, "spell-rules", &rule.id);
+        let text = notes(rules, "spell-rules", &rule.id).join(" ");
+        ("Rule", format!("{name}: {text}"))
+    })
+}
+
+/// "Force + net hits P" of an indirect spell, "Net hits S" of a direct one. `force` is how the
+/// Force is written.
+pub(super) fn spell_damage(spell: &Spell, force: &str) -> Option<String> {
     let kind = match spell.damage? {
         SpellDamage::Physical => "P",
         SpellDamage::Stun => "S",
         SpellDamage::Special => return Some("Special".into()),
     };
     Some(if spell.is_indirect() {
-        let force = level_text("Force", spell.dv_modifier);
+        let force = level_text(force, spell.dv_modifier);
         format!("{force} + net hits {kind}")
     } else {
         format!("Net hits {kind}")
@@ -1177,12 +1192,12 @@ pub(super) fn spell_damage(spell: &Spell) -> Option<String> {
 }
 
 /// "-Force"; no armor helps against a direct spell.
-pub(super) fn spell_ap(spell: &Spell) -> Option<String> {
+pub(super) fn spell_ap(spell: &Spell, force: &str) -> Option<String> {
     (spell.damage.is_some() && spell.is_indirect()).then(|| {
         if spell.ignores_armor {
             "No armor".into()
         } else {
-            level_text("-Force", spell.ap_modifier)
+            level_text(&format!("-{force}"), spell.ap_modifier)
         }
     })
 }
@@ -1316,7 +1331,11 @@ fn ritual_list(
             let keywords = keyword_text(&r.keywords).map(|k| ("Keywords", k));
             let source = source_text(rules, "rituals", &r.id);
             Some(Offer {
-                about: keywords.into_iter().chain(source).collect(),
+                about: keywords
+                    .into_iter()
+                    .chain(rule_lines(rules, |rule| rule.applies_to_ritual(r)))
+                    .chain(source)
+                    .collect(),
                 ..offer
             })
         })

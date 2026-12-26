@@ -703,6 +703,41 @@ pub struct Ritual {
     pub requires: Option<Requirement>,
 }
 
+/// What a keyword, category, type or range means for the spells that have all it names, or for
+/// the rituals with the keyword.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SpellRule {
+    pub id: String,
+    #[serde(default)]
+    pub ritual: bool,
+    pub category: Option<SpellCategory>,
+    #[serde(rename = "type")]
+    pub kind: Option<SpellType>,
+    /// Any of them; empty = all.
+    #[serde(default)]
+    pub ranges: Vec<SpellRange>,
+    pub keyword: Option<String>,
+}
+
+impl SpellRule {
+    pub fn applies_to(&self, spell: &Spell) -> bool {
+        !self.ritual
+            && self.category.is_none_or(|c| c == spell.category)
+            && self.kind.is_none_or(|k| k == spell.kind)
+            && (self.ranges.is_empty() || self.ranges.contains(&spell.range))
+            && self.fits_keywords(&spell.keywords)
+    }
+
+    pub fn applies_to_ritual(&self, ritual: &Ritual) -> bool {
+        self.ritual && self.fits_keywords(&ritual.keywords)
+    }
+
+    fn fits_keywords(&self, keywords: &[String]) -> bool {
+        self.keyword.as_ref().is_none_or(|k| keywords.contains(k))
+    }
+}
+
 /// Core p.252, GRW p.250.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]

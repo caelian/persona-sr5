@@ -319,24 +319,34 @@ mod tests {
         let cells = |name: &str| {
             let (_, after) = html.split_once(&format!("<b>{name}</b>")).unwrap();
             let row = after.split("</tr>").next().unwrap();
-            let cells = row.split("<td>").skip(1);
-            let cells = cells.map(|c| c.split("</td>").next().unwrap().to_owned());
+            let cells = row.split("<td").skip(1);
+            let cells = cells.map(|c| {
+                let (_, cell) = c.split_once('>').unwrap();
+                cell.split("</td>").next().unwrap().to_owned()
+            });
             (row.to_owned(), cells.collect::<Vec<_>>())
         };
         let (row, ball) = cells("Manaball");
         assert!(row.contains("Direct"));
-        let values = ["Mana", "LOS (A)", "Net hits P", "–", "Instant", "Force"];
-        assert_eq!(ball[1..7], values);
-        let damage = |name| {
-            let cells = cells(name).1;
-            [plain(&cells[3]), plain(&cells[4])]
-        };
-        assert_eq!(damage("Claw"), ["Force - 2 + net hits P", "-Force - 4"]);
-        assert_eq!(damage("Manablade"), ["Force + net hits P", "No armor"]);
+        let values = ["M", "LOS (A)", "Net hits P", "I", "F"];
+        assert_eq!(ball[2..7], values);
+        let damage = |name| plain(&cells(name).1[4]);
+        assert_eq!(damage("Claw"), "F - 2 + net hits P, AP -F - 4");
+        assert_eq!(damage("Manablade"), "F + net hits P, no armor");
         assert!(html.contains("Allergy to sunlight"));
         // Damage is for spells that do some.
-        let values = ["Mana", "Touch", "–", "–", "Permanent", "Force - 4"];
-        assert_eq!(cells("Heal").1[1..7], values);
+        let values = ["Essence", "T", "–", "P", "F - 4"];
+        let heal = cells("Heal").1;
+        assert_eq!([&heal[0], &heal[3], &heal[4], &heal[5], &heal[6]], values);
+        // What the keywords and codes in use mean, and no others.
+        let rule = |keyword: &str| {
+            let (_, after) = html.split_once(&format!("<b>{keyword}:</b>"))?;
+            after.split("</div>").next()
+        };
+        assert!(rule("Essence").unwrap().contains("Essence 4.3"));
+        assert!(rule("Material link").unwrap().contains("hair or blood"));
+        assert_eq!(rule("Realistic"), None);
+        assert!(html.contains("<b>Duration:</b> I = Instant, P = Permanent, S = Sustained ·"));
         assert!(cells("Curse").0.contains("Material link, Spell"));
         let values = ["Device", "Instant", "Level + 1"];
         assert_eq!(cells("Puppeteer").1[1..4], values);

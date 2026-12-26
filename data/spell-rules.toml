@@ -1,0 +1,188 @@
+# What a keyword, category, type or range of spells and rituals means (Core p.281-297, GRW
+# p.279-296, the keywords of rituals SG p.122, SG-DE p.142). A rule applies to the spells that
+# fit all it names; `ritual` rules to rituals instead.
+
+[[spell-rule]]
+id = "spell-rule/mana"
+type = "mana"
+
+[[spell-rule]]
+id = "spell-rule/touch"
+ranges = ["touch"]
+
+[[spell-rule]]
+id = "spell-rule/area"
+ranges = ["line-of-sight-area", "self-area"]
+
+[[spell-rule]]
+id = "spell-rule/direct"
+category = "combat"
+keyword = "direct"
+
+[[spell-rule]]
+id = "spell-rule/indirect"
+category = "combat"
+keyword = "indirect"
+
+[[spell-rule]]
+id = "spell-rule/indirect-area"
+category = "combat"
+keyword = "indirect"
+ranges = ["line-of-sight-area", "self-area"]
+
+[[spell-rule]]
+id = "spell-rule/elemental"
+category = "combat"
+keyword = "elemental"
+
+[[spell-rule]]
+id = "spell-rule/detection"
+category = "detection"
+
+[[spell-rule]]
+id = "spell-rule/active"
+category = "detection"
+keyword = "active"
+
+[[spell-rule]]
+id = "spell-rule/passive"
+category = "detection"
+keyword = "passive"
+
+[[spell-rule]]
+id = "spell-rule/directional"
+category = "detection"
+keyword = "directional"
+
+[[spell-rule]]
+id = "spell-rule/detection-area"
+category = "detection"
+keyword = "area"
+
+[[spell-rule]]
+id = "spell-rule/extended-area"
+category = "detection"
+keyword = "extended area"
+
+[[spell-rule]]
+id = "spell-rule/psychic"
+category = "detection"
+keyword = "psychic"
+
+[[spell-rule]]
+id = "spell-rule/health"
+category = "health"
+
+[[spell-rule]]
+id = "spell-rule/essence"
+category = "health"
+keyword = "essence"
+
+[[spell-rule]]
+id = "spell-rule/negative"
+category = "health"
+keyword = "negative"
+
+[[spell-rule]]
+id = "spell-rule/illusion-mana"
+category = "illusion"
+type = "mana"
+
+[[spell-rule]]
+id = "spell-rule/illusion-physical"
+category = "illusion"
+type = "physical"
+
+[[spell-rule]]
+id = "spell-rule/obvious"
+category = "illusion"
+keyword = "obvious"
+
+[[spell-rule]]
+id = "spell-rule/realistic"
+category = "illusion"
+keyword = "realistic"
+
+[[spell-rule]]
+id = "spell-rule/single-sense"
+category = "illusion"
+keyword = "single-sense"
+
+[[spell-rule]]
+id = "spell-rule/multi-sense"
+category = "illusion"
+keyword = "multi-sense"
+
+[[spell-rule]]
+id = "spell-rule/damaging"
+category = "manipulation"
+keyword = "damaging"
+
+[[spell-rule]]
+id = "spell-rule/environmental"
+category = "manipulation"
+keyword = "environmental"
+
+[[spell-rule]]
+id = "spell-rule/mental"
+category = "manipulation"
+keyword = "mental"
+
+[[spell-rule]]
+id = "spell-rule/physical"
+category = "manipulation"
+keyword = "physical"
+
+[[spell-rule]]
+id = "spell-rule/blood"
+keyword = "blood"
+
+[[spell-rule]]
+id = "spell-rule/ritual-adept"
+ritual = true
+keyword = "adept"
+
+[[spell-rule]]
+id = "spell-rule/ritual-anchored"
+ritual = true
+keyword = "anchored"
+
+[[spell-rule]]
+id = "spell-rule/ritual-blood"
+ritual = true
+keyword = "blood"
+
+[[spell-rule]]
+id = "spell-rule/ritual-contractual"
+ritual = true
+keyword = "contractual"
+
+[[spell-rule]]
+id = "spell-rule/ritual-mana"
+ritual = true
+keyword = "mana"
+
+[[spell-rule]]
+id = "spell-rule/ritual-material-link"
+ritual = true
+keyword = "material link"
+
+[[spell-rule]]
+id = "spell-rule/ritual-minion"
+ritual = true
+keyword = "minion"
+
+[[spell-rule]]
+id = "spell-rule/ritual-organic-link"
+ritual = true
+keyword = "organic link"
+
+[[spell-rule]]
+id = "spell-rule/ritual-spell"
+ritual = true
+keyword = "spell"
+
+[[spell-rule]]
+id = "spell-rule/ritual-spotter"
+ritual = true
+keyword = "spotter"

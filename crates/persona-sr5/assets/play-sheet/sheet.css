@@ -64,3 +64,4 @@ tr.group td { background: #f1f1ec; font-family: "DINish SemiBold"; font-size: 7.
 .tag.on { background: #26262b; }
 .tag.off { border: 1px solid #7a7a74; color: #5c5c57; }
 .text { margin-top: 5px; padding: 0 4px; }
+.rule { padding-left: 8px; text-indent: -8px; line-height: 1.25; }
