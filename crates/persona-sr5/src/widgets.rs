@@ -684,19 +684,7 @@ pub(super) fn parse_nuyen(text: &str) -> Option<u32> {
 
 /// `450,000¥`, with points in German.
 pub(super) fn nuyen(amount: u32) -> String {
-    let digits = amount.to_string();
-    let separator = match Language::in_use() {
-        Language::English => ',',
-        Language::German => '.',
-    };
-    let mut text = String::new();
-    for (i, digit) in digits.chars().enumerate() {
-        if i > 0 && (digits.len() - i).is_multiple_of(3) {
-            text.push(separator);
-        }
-        text.push(digit);
-    }
-    text + "¥"
+    grouped(amount) + "¥"
 }
 
 #[cfg(test)]

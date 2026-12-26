@@ -6,8 +6,12 @@
 use super::*;
 use gpui_component::spinner::Spinner;
 use ironpress::{HtmlConverter, PageSize};
-use minijinja::{Environment, HtmlEscape, Value, context, value::Serde};
+use minijinja::value::{Kwargs, Serde};
+use minijinja::{Environment, HtmlEscape, Value, context};
+use persona_sr5_core::language::{filled, translated};
 use serde::{Deserialize, Serialize};
+use std::cell::Cell;
+use std::fmt::Display;
 
 mod sheet;
 use sheet::Sheet;
@@ -24,6 +28,10 @@ pub(super) enum Paper {
 impl Paper {
     pub(super) const ALL: [Paper; 3] = [Paper::A4, Paper::Letter, Paper::Legal];
 
+    pub(super) fn choices() -> Vec<(Paper, SharedString)> {
+        Self::ALL.map(|p| (p, format!("{p:?}").into())).into()
+    }
+
     fn size(self) -> PageSize {
         match self {
             Paper::A4 => PageSize::A4,
@@ -31,6 +39,13 @@ impl Paper {
             Paper::Legal => PageSize::LEGAL,
         }
     }
+}
+
+/// What is asked for each print.
+#[derive(Debug, Clone, Copy)]
+struct PrintChoice {
+    language: Language,
+    paper: Paper,
 }
 
 /// The files of a layout.
@@ -45,16 +60,32 @@ const STANDARD: Layout = Layout {
     css: include_str!("../assets/play-sheet/sheet.css"),
 };
 
-/// The sheet in the layout; what isn't markup in the template is escaped.
+/// The sheet in the layout, both in the language in use; what isn't markup in the template is escaped.
 fn html(sheet: &Sheet, layout: Layout) -> Result<String, minijinja::Error> {
     let mut environment = Environment::new();
     environment.add_filter("halves", halves);
     environment.add_filter("css_string", css_string);
     environment.add_filter("whole_words", whole_words);
+    environment.add_function("tr", translate);
     environment.add_template("sheet.css", layout.css)?;
     environment.add_template("sheet.html", layout.html)?;
     let template = environment.get_template("sheet.html")?;
-    template.render(context! { sheet => Value::from(Serde(sheet)) })
+    template.render(context! {
+        sheet => Value::from(Serde(sheet)),
+        language => Language::in_use().id(),
+    })
+}
+
+/// `tr!` for a template: `tr("With: {parts}", parts=it.parts)`.
+fn translate(english: &str, values: Kwargs) -> Result<String, minijinja::Error> {
+    let names: Vec<_> = values.args().collect();
+    let shown: Vec<Value> = names
+        .iter()
+        .map(|name| values.get(name))
+        .collect::<Result<_, _>>()?;
+    let shown = shown.iter().map(|value| value as &dyn Display);
+    let named: Vec<_> = names.into_iter().zip(shown).collect();
+    Ok(filled(translated(english).unwrap_or(english), &named))
 }
 
 /// The text as a CSS string.
@@ -142,15 +173,84 @@ fn pdf(html: &str, paper: Paper) -> Result<Vec<u8>, String> {
 }
 
 impl Persona {
+    /// Asks for the language and paper of this one print, starting with the app's.
+    pub(super) fn print(&mut self, _: &Print, window: &mut Window, cx: &mut Context<Self>) {
+        // The menus stay usable under a dialog.
+        if self.character.is_none() || self.printing || window.has_active_dialog(cx) {
+            return;
+        }
+        let chosen = Rc::new(Cell::new(PrintChoice {
+            language: Language::in_use(),
+            paper: cx.global::<Settings>().paper,
+        }));
+        let entity = cx.entity();
+        window.open_dialog(cx, move |dialog, _, cx| {
+            let choice = chosen.get();
+            let set = chosen.clone();
+            let languages = Language::ALL.map(|l| (l, l.name().into())).into();
+            let languages = radio_row(
+                "print-language",
+                languages,
+                choice.language,
+                move |language, _, _| {
+                    set.set(PrintChoice {
+                        language: *language,
+                        ..set.get()
+                    })
+                },
+            );
+            let set = chosen.clone();
+            let papers = radio_row(
+                "print-paper",
+                Paper::choices(),
+                choice.paper,
+                move |paper, _, _| {
+                    set.set(PrintChoice {
+                        paper: *paper,
+                        ..set.get()
+                    })
+                },
+            );
+            let choices = div()
+                .v_flex()
+                .gap_3()
+                .child(field(tr!("Language"), languages, cx))
+                .child(field(tr!("Paper"), papers, cx));
+            let entity = entity.clone();
+            let print = Rc::new(move |window: &mut Window, cx: &mut App| {
+                entity.update(cx, |this, cx| this.write_print(choice, window, cx));
+            });
+            let enter = print.clone();
+            let cancel = Button::new("cancel")
+                .label(tr!("Cancel"))
+                .on_click(|_, window, cx| window.close_dialog(cx));
+            let save = Button::new("save")
+                .label(tr!("Save as…"))
+                .primary()
+                .on_click(move |_, window, cx| {
+                    window.close_dialog(cx);
+                    print(window, cx);
+                });
+            dialog
+                .w(px(480.0))
+                .title(tr!("Print to PDF"))
+                .child(choices)
+                .footer(DialogFooter::new().child(cancel).child(save))
+                .on_ok(move |_, window, cx| {
+                    enter(window, cx);
+                    true
+                })
+        });
+    }
+
     /// Asks where to, writes the PDF there and opens it in the system's viewer, which prints.
     /// The sheet shows the character as it is now, whatever is changed meanwhile.
-    pub(super) fn print(&mut self, _: &Print, window: &mut Window, cx: &mut Context<Self>) {
+    fn write_print(&mut self, choice: PrintChoice, window: &mut Window, cx: &mut Context<Self>) {
         let (Ok(rules), Some(character), false) = (&self.rules, &self.character, self.printing)
         else {
             return;
         };
-        let sheet = Sheet::of(rules, character);
-        let paper = cx.global::<Settings>().paper;
+        let sheet = choice.language.during(|| Sheet::of(rules, character));
         let suggested = match &self.path {
             Some(path) => path.with_extension("pdf"),
             None => PathBuf::from(format!("{}.pdf", character.name)),
@@ -158,7 +258,7 @@ impl Persona {
         self.printing = true;
         cx.spawn_in(window, async move |this, cx| {
             if let Some(path) = ask_path(&suggested, cx).await {
-                write_sheet(sheet, paper, path, cx).await;
+                write_sheet(sheet, choice, path, cx).await;
             }
             this.update(cx, |this, _| this.printing = false).ok();
         })
@@ -167,7 +267,12 @@ impl Persona {
 }
 
 /// Tells that it is at work, as that takes a second or more.
-async fn write_sheet(sheet: Sheet, paper: Paper, path: PathBuf, cx: &mut AsyncWindowContext) {
+async fn write_sheet(
+    sheet: Sheet,
+    choice: PrintChoice,
+    path: PathBuf,
+    cx: &mut AsyncWindowContext,
+) {
     struct Generating;
     let told = Notification::new()
         .id::<Generating>()
@@ -182,8 +287,9 @@ async fn write_sheet(sheet: Sheet, paper: Paper, path: PathBuf, cx: &mut AsyncWi
         .ok();
     let file = path.clone();
     let made = cx.background_spawn(async move {
-        let html = html(&sheet, STANDARD).map_err(|e| e.to_string())?;
-        let pdf = pdf(&html, paper)?;
+        let html = choice.language.during(|| html(&sheet, STANDARD));
+        let html = html.map_err(|e| e.to_string())?;
+        let pdf = pdf(&html, choice.paper)?;
         replace_file(&file, pdf, false).map_err(|e| e.to_string())
     });
     let made = made.await;
@@ -383,6 +489,31 @@ mod tests {
         }
         assert!(plain(row).contains("Cookie: Hacking + Level [Sleaze 8], 10 dice"));
         assert_eq!(row.matches("class=\"box").count(), 11);
+    }
+
+    #[test]
+    fn a_sheet_can_be_in_german() {
+        let (rules, mut character) = rules_and_human();
+        let magic = r#"
+            type = "magic-type/magician"
+            spell = [{ id = "spell/manaball" }, { id = "spell/claw" }]
+        "#;
+        character.magic = Some(toml::from_str(magic).unwrap());
+        let html = Language::German.during(|| standard(&rules, &character));
+        let shown = plain(&html);
+        for text in [
+            "<html lang=\"de\">",
+            ">Übersicht<",
+            "KS - 2 + Nettoerfolge K, DK\u{a0}-KS - 4",
+            "S = Sofort",
+            "BF = Blickfeld",
+            ">Reichw.<",
+            "Körperliches Limit",
+        ] {
+            assert!(shown.contains(text), "{text}");
+        }
+        assert!(!shown.contains("Overview") && !shown.contains("LOS"));
+        assert_eq!(Language::in_use(), Language::English);
     }
 
     #[test]

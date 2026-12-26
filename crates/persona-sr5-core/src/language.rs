@@ -129,6 +129,23 @@ pub fn decimal(number: f64) -> String {
     }
 }
 
+/// A whole number such as 450,000, which German writes 450.000.
+pub fn grouped(number: u32) -> String {
+    let digits = number.to_string();
+    let separator = match Language::in_use() {
+        Language::English => ',',
+        Language::German => '.',
+    };
+    let mut text = String::new();
+    for (i, digit) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i).is_multiple_of(3) {
+            text.push(separator);
+        }
+        text.push(digit);
+    }
+    text
+}
+
 /// How many values the text takes.
 #[doc(hidden)]
 pub const fn placeholders(text: &str) -> usize {
@@ -191,13 +208,17 @@ mod tests {
         assert_eq!(Language::in_use(), Language::English);
     }
 
-    /// The texts in `tr!` in all crates.
+    /// The texts in `tr!` in all crates, and in `tr` in the play sheet's template.
     fn texts_in_code() -> BTreeSet<String> {
         fn read(folder: &Path, texts: &mut BTreeSet<String>) {
             for entry in folder.read_dir().unwrap() {
                 let path = entry.unwrap().path();
                 if path.is_dir() {
                     read(&path, texts);
+                } else if path.extension().is_some_and(|e| e == "html") {
+                    let code = std::fs::read_to_string(&path).unwrap();
+                    let calls = code.split("tr(\"").skip(1);
+                    texts.extend(calls.map(|call| call.split('"').next().unwrap().to_owned()));
                 } else if path.extension().is_some_and(|e| e == "rs")
                     && !path.ends_with("src/language.rs")
                 {

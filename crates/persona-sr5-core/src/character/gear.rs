@@ -1,7 +1,8 @@
 use super::check::power_problems;
 use super::limbs::CUSTOMIZING_COST;
 use super::*;
-use crate::rules::{Aim, Fits, Gear, GearCategory, GearChoice, Legality, Mount, Weapon};
+use crate::language::grouped;
+use crate::rules::{Aim, Fits, Gear, GearCategory, GearChoice, Legality, Mount, PartKind, Weapon};
 
 /// An item's availability; the number is 0 for goods sold freely.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -328,7 +329,11 @@ impl GearPick {
             (Some(max), Some(price)) => {
                 let min = gear.cost_at(self.rating);
                 if !(min..=max).contains(&price) {
-                    problems.push(tr!("needs a price from {min} to {max}", min, max));
+                    problems.push(tr!(
+                        "needs a price from {min} to {max}",
+                        min = grouped(min),
+                        max = grouped(max)
+                    ));
                 }
             }
         }
@@ -343,7 +348,12 @@ impl GearPick {
             if parts.map(|p| u32::from(p.quantity)).sum::<u32>() != 1 {
                 problems.push(tr!(
                     "needs one {part}",
-                    part = in_sentence(&format!("{kind:?}"))
+                    part = match kind {
+                        PartKind::Commlink => tr!("commlink").to_owned(),
+                        PartKind::Cyberdeck => tr!("cyberdeck").to_owned(),
+                        // Nothing is built around another kind yet.
+                        kind => format!("{kind:?}"),
+                    }
                 ));
             }
         }
@@ -628,16 +638,16 @@ impl Character {
         if spent > budget {
             let problem = tr!(
                 "gear: {spent} nuyen spent, {budget} available",
-                spent,
-                budget
+                spent = grouped(spent),
+                budget = grouped(budget)
             );
             report.errors.add(Area::Gear, problem);
         } else if budget - spent > carry {
             let left = budget - spent;
             let problem = tr!(
                 "gear: {left} nuyen unspent, only {carry} carry over",
-                left,
-                carry
+                left = grouped(left),
+                carry = grouped(carry)
             );
             report.warnings.add(Area::Gear, problem);
         }

@@ -1235,7 +1235,7 @@ pub(super) fn sides(character: &Character, rules: &Rules, place: LimbPlace) -> V
     sides.map(|side| (side_title(*side), *side)).collect()
 }
 
-fn grade_title(grade: Grade) -> String {
+pub(super) fn grade_title(grade: Grade) -> String {
     capitalized(match grade {
         Grade::Standard => tr!("Standard"),
         Grade::Alphaware => tr!("Alphaware"),

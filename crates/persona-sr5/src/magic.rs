@@ -1206,7 +1206,7 @@ fn formulae(
     magic_list(head, rows, none, cx)
 }
 
-fn category_title(category: SpellCategory) -> &'static str {
+pub(super) fn category_title(category: SpellCategory) -> &'static str {
     match category {
         SpellCategory::Combat => tr!("Combat"),
         SpellCategory::Detection => tr!("Detection"),

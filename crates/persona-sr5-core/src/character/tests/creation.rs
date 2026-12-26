@@ -1411,7 +1411,7 @@ fn creation_sum_to_ten() {
     assert_eq!(
         both(repeated),
         [
-            vec!["gear: 10000 nuyen spent, 6000 available".to_owned()],
+            vec!["gear: 10,000 nuyen spent, 6,000 available".to_owned()],
             vec!["Sum to Ten: 1 points unspent".to_owned()],
         ]
     );
@@ -1514,7 +1514,7 @@ fn creation_priority_karma() {
         report(&[(street, "")]).warnings.texts(),
         [
             "Karma: 14 unspent, only 7 carry over",
-            "gear: 40000 nuyen unspent, only 5000 carry over"
+            "gear: 40,000 nuyen unspent, only 5,000 carry over"
         ]
     );
     // First Aid 5 -> 6 for 12 Karma.
@@ -1538,7 +1538,7 @@ fn creation_priority_karma() {
             .texts(),
         [
             "Karma: 24 unspent, only 7 carry over",
-            "gear: 140000 nuyen unspent, only 5000 carry over"
+            "gear: 140,000 nuyen unspent, only 5,000 carry over"
         ]
     );
 

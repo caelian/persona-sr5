@@ -94,7 +94,7 @@ fn gear_pick_problems() {
         ),
         (
             "id = \"clothing/clothing\"\nprice = 10",
-            "gear `clothing/clothing`: needs a price from 20 to 100000",
+            "gear `clothing/clothing`: needs a price from 20 to 100,000",
         ),
         (
             "id = \"device/trodes\"\nprice = 70",
@@ -188,10 +188,10 @@ fn gear_within_the_creation_limits() {
     let tools = |quantity| {
         format!("[[gear]]\nid = \"tool/shop\"\nskill = \"skill/armorer\"\nquantity = {quantity}")
     };
-    let nothing = "gear: 15000 nuyen unspent, only 5000 carry over";
+    let nothing = "gear: 15,000 nuyen unspent, only 5,000 carry over";
     assert_eq!(lines("street", ""), [nothing]);
     assert!(lines("street", &tools(2)).is_empty());
-    let broke = "gear: 20000 nuyen spent, 15000 available";
+    let broke = "gear: 20,000 nuyen spent, 15,000 available";
     assert_eq!(lines("street", &tools(4)), [broke]);
 }
 

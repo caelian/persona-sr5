@@ -435,7 +435,7 @@ fn what_does_not_fit_is_reported() {
     for (picks, problem) in [
         (
             corporate,
-            "lifestyle/low`: lifestyle option `lifestyle-option/corporate-owned` needs quality `quality/sinner-layered` (corporate or corporate-limited)",
+            "lifestyle/low`: lifestyle option `lifestyle-option/corporate-owned` needs quality `quality/sinner-layered` (Corporate or Corporate limited)",
         ),
         (
             workshop,
@@ -715,7 +715,7 @@ fn hard_targets_options() {
     for (picks, problem) in [
         (
             masters + sin,
-            "lifestyle/low`: lifestyle option `lifestyle-option/no-masters` not with quality `quality/sinner-layered` (corporate or corporate-limited)",
+            "lifestyle/low`: lifestyle option `lifestyle-option/no-masters` not with quality `quality/sinner-layered` (Corporate or Corporate limited)",
         ),
         (
             home(

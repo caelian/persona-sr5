@@ -1,5 +1,6 @@
 use super::gear::total;
 use super::*;
+use crate::names::choice_name;
 use crate::rules::{
     Entertainment, EntertainmentKind, LevelRange, Lifestyle, LifestyleCategory, LifestyleOption,
     OptionOn,
@@ -578,7 +579,7 @@ impl Character {
         if let Some(requires) = o.requires.as_ref()
             && !self.meets_requires(rules, Some(requires))
         {
-            return Some(needed(requires));
+            return Some(needed(rules, requires));
         }
         let homes = self.lifestyles.iter().filter(|_| o.excludes_everywhere);
         let mut had = homes.chain([pick]).flat_map(|p| &p.entertainments);
@@ -722,22 +723,24 @@ fn option_problems(rules: &Rules, ids: &[String], on_asset: bool, problems: &mut
 }
 
 /// What a lifestyle option requires.
-fn needed(requires: &Requirement) -> String {
+fn needed(rules: &Rules, requires: &Requirement) -> String {
     match requires {
-        Requirement::Not(not) => tr!("not with {what}", what = requirement(not)),
-        _ => tr!("needs {what}", what = requirement(requires)),
+        Requirement::Not(not) => tr!("not with {what}", what = requirement(rules, not)),
+        _ => tr!("needs {what}", what = requirement(rules, requires)),
     }
 }
 
-fn requirement(requires: &Requirement) -> String {
+fn requirement(rules: &Rules, requires: &Requirement) -> String {
     match requires {
         Requirement::Any(any) => {
-            let any: Vec<_> = any.iter().map(requirement).collect();
+            let any: Vec<_> = any.iter().map(|r| requirement(rules, r)).collect();
             any.join(tr!(" or "))
         }
         Requirement::Gear(id) => format!("`{id}`"),
         Requirement::QualityOption { id, options } => {
-            let options = options.join(tr!(" or "));
+            let options = options.iter();
+            let options = options.map(|o| choice_name(rules, "qualities", id, o));
+            let options = options.collect::<Vec<_>>().join(tr!(" or "));
             tr!("quality `{id}` ({options})", id, options)
         }
         other => format!("{other:?}"),

@@ -383,69 +383,77 @@ fn source(rules: &Rules, category: &str, id: &str) -> Option<String> {
     page_reference(rules, category, id, |book| &book.code)
 }
 
-/// A code as the books print it (Core p.282) and what it stands for.
-type Code = (&'static str, &'static str);
+/// A code as the books print it (Core p.282) and what it stands for: "S = Self". One without
+/// a meaning stands for itself.
+type Code = &'static str;
+
+fn code(code: Code) -> &'static str {
+    code.split_once(" = ").map_or(code, |(short, _)| short)
+}
 
 fn type_code(spell: &Spell) -> Code {
     match spell.kind {
-        SpellType::Physical => ("P", "Physical"),
-        SpellType::Mana => ("M", "Mana"),
+        SpellType::Physical => tr!("P = Physical spell"),
+        SpellType::Mana => tr!("M = Mana spell"),
     }
 }
 
 fn range_codes(spell: &Spell) -> Vec<Code> {
-    const AREA: Code = ("(A)", "Area");
-    const SIGHT: Code = ("LOS", "Line of sight");
-    const CASTER: Code = ("S", "Self");
+    let area = tr!("(A) = Area");
+    let sight = tr!("LOS = Line of sight");
+    let caster = tr!("S = Self");
     match spell.range {
-        SpellRange::Touch => vec![("T", "Touch")],
-        SpellRange::LineOfSight => vec![SIGHT],
-        SpellRange::LineOfSightArea => vec![SIGHT, AREA],
-        SpellRange::Caster => vec![CASTER],
-        SpellRange::CasterArea => vec![CASTER, AREA],
-        SpellRange::Special => vec![SPECIAL],
+        SpellRange::Touch => vec![tr!("T = Touch")],
+        SpellRange::LineOfSight => vec![sight],
+        SpellRange::LineOfSightArea => vec![sight, area],
+        SpellRange::Caster => vec![caster],
+        SpellRange::CasterArea => vec![caster, area],
+        SpellRange::Special => vec![tr!("Special")],
     }
 }
 
 fn duration_code(duration: SpellDuration) -> Code {
     match duration {
-        SpellDuration::Instant => ("I", "Instant"),
-        SpellDuration::Sustained => ("S", "Sustained"),
-        SpellDuration::Permanent => ("P", "Permanent"),
-        SpellDuration::Special => SPECIAL,
+        SpellDuration::Instant => tr!("I = Instant"),
+        SpellDuration::Sustained => tr!("S = Sustained"),
+        SpellDuration::Permanent => tr!("P = Permanent"),
+        SpellDuration::Special => tr!("Special"),
     }
 }
 
-/// Stands for itself.
-const SPECIAL: Code = ("Special", "Special");
+fn force_code() -> Code {
+    tr!("F = Force")
+}
 
-fn codes(codes: Vec<Code>) -> String {
-    let codes: Vec<_> = codes.into_iter().map(|(code, _)| code).collect();
-    codes.join(" ")
+fn level_code() -> Code {
+    tr!("L = Level")
 }
 
 /// "F + net hits P, AP -F"
 fn damage_code(spell: &Spell) -> Option<String> {
-    let damage = spell_damage(spell, "F")?;
-    Some(match spell_ap(spell, "F") {
-        Some(_) if spell.ignores_armor => format!("{damage}, no armor"),
-        Some(ap) => format!("{damage}, AP {ap}"),
+    let force = code(force_code());
+    let damage = spell_damage(spell, force)?;
+    Some(match spell_ap(spell, force) {
+        Some(_) if spell.ignores_armor => tr!("{damage}, no armor", damage),
+        Some(ap) => tr!("{damage}, AP {ap}", damage, ap),
         None => damage,
     })
 }
 
 /// What the codes of a column mean, each once.
 fn legend(label: &str, codes: impl Iterator<Item = Code>) -> Option<Line> {
-    let used: BTreeSet<_> = codes.filter(|c| *c != SPECIAL).collect();
-    let used = used.iter().map(|(code, name)| format!("{code} = {name}"));
-    let value = used.collect::<Vec<_>>().join(", ");
+    let used: BTreeSet<_> = codes.filter(|c| c.contains(" = ")).collect();
+    let value = used.into_iter().collect::<Vec<_>>().join(", ");
     (!value.is_empty()).then(|| line(label, value))
 }
 
 fn form_codes(forms: &[&MatrixForm]) -> Vec<Line> {
     let durations = forms.iter().map(|f| duration_code(f.duration));
-    let level = forms.iter().map(|_| ("L", "Level"));
-    let lines = [legend("Duration", durations), legend("Fading", level)];
+    let level = forms.iter().map(|_| level_code());
+    let lines = [
+        legend(tr!("Duration"), durations),
+        legend(tr!("Fading"), level),
+    ];
     lines.into_iter().flatten().collect()
 }
 
@@ -453,17 +461,17 @@ fn form_codes(forms: &[&MatrixForm]) -> Vec<Line> {
 fn spell_codes(spells: &[&Spell]) -> Vec<Line> {
     let spells = || spells.iter().copied();
     let damage = spells().filter_map(|s| match s.damage? {
-        SpellDamage::Physical => Some(("P", "Physical")),
-        SpellDamage::Stun => Some(("S", "Stun")),
+        SpellDamage::Physical => Some(tr!("P = Physical")),
+        SpellDamage::Stun => Some(tr!("S = Stun")),
         SpellDamage::Special => None,
     });
-    let force = spells().map(|_| ("F", "Force"));
+    let force = spells().map(|_| force_code());
     [
-        legend("Type", spells().map(type_code)),
-        legend("Range", spells().flat_map(range_codes)),
-        legend("Damage", damage),
-        legend("Duration", spells().map(|s| duration_code(s.duration))),
-        legend("Drain", force),
+        legend(tr!("Type"), spells().map(type_code)),
+        legend(tr!("Range"), spells().flat_map(range_codes)),
+        legend(tr!("Damage"), damage),
+        legend(tr!("Duration"), spells().map(|s| duration_code(s.duration))),
+        legend(tr!("Drain"), force),
     ]
     .into_iter()
     .flatten()
@@ -473,7 +481,7 @@ fn spell_codes(spells: &[&Spell]) -> Vec<Line> {
 fn spell_rules(rules: &Rules, spells: &[&Spell]) -> Vec<Group<Listed>> {
     let categories = std::iter::once(None).chain(SpellCategory::ALL.map(Some));
     let groups = categories.filter_map(|category| {
-        let title = category.map_or("All spells".into(), |c| format!("{c:?}"));
+        let title = category.map_or(tr!("All spells"), category_title);
         let entries = rules_that(rules, |rule| {
             rule.category == category && spells.iter().any(|spell| rule.applies_to(spell))
         });
@@ -524,15 +532,19 @@ impl Sheet {
                             dice: pool.as_ref().map(|pool| dice(rules, pool)),
                             source: source(rules, "spells", &f.id),
                         },
-                        r#type: type_code(spell).0,
-                        range: codes(range_codes(spell)),
+                        r#type: code(type_code(spell)),
+                        range: range_codes(spell)
+                            .into_iter()
+                            .map(code)
+                            .collect::<Vec<_>>()
+                            .join(" "),
                         damage: damage_code(spell),
                         remarks: notes(rules, "spells", &f.id).to_vec(),
-                        duration: duration_code(spell.duration).0,
-                        drain: level_text("F", spell.drain),
+                        duration: code(duration_code(spell.duration)),
+                        drain: level_text(code(force_code()), spell.drain),
                     })
                 });
-                group(format!("{category:?}"), entries.collect())
+                group(category_title(category), entries.collect())
             });
             groups.collect()
         };
@@ -572,8 +584,8 @@ impl Sheet {
                 .threading_pool(rules, &pick.id)
                 .map(|pool| dice(rules, &pool)),
             target: target_text(form.target).into(),
-            duration: duration_code(form.duration).0,
-            fading: level_text("L", form.fading),
+            duration: code(duration_code(form.duration)),
+            fading: level_text(code(level_code()), form.fading),
         });
         // Their Level is the Resonance, which others don't have.
         let level = character.sprite_level(rules);
@@ -590,7 +602,7 @@ impl Sheet {
                 attributes: MatrixAttribute::ALL
                     .map(|a| sprite.attribute(a, level))
                     .into(),
-                initiative: format!("{base} + {dice}D6"),
+                initiative: tr!("{base} + {dice}D6", base, dice),
                 dice: CharacterSprite::dice(level),
                 monitor: CharacterSprite::monitor(level),
                 skills: skills.map(|id| display_name(rules, "skills", id)).collect(),
@@ -621,7 +633,7 @@ impl Sheet {
         });
         Sheet {
             name: match character.name.trim() {
-                "" => "Unnamed".into(),
+                "" => tr!("Unnamed").into(),
                 name => name.into(),
             },
             metatype: display_name(rules, "metatypes", &character.metatype),
@@ -705,7 +717,7 @@ impl Form {
             line(limit_name(limit), value)
         });
         let other = d.unlisted_limits;
-        let other = (other != 0).then(|| line("Unlisted", format!("{other:+}")));
+        let other = (other != 0).then(|| line(tr!("Unlisted"), format!("{other:+}")));
         let monitor = |count: u8| {
             let boxes = wound_boxes(count, &d).into_iter();
             let boxes = boxes.map(|b| MonitorBox {
@@ -825,13 +837,13 @@ fn weapons(rules: &Rules, character: &Character) -> Vec<Weapon> {
     let itemless = itemless.map(|(name, way)| Weapon::of(rules, name, way));
     let unarmed = character.unarmed(rules).into_iter();
     let unarmed = unarmed.map(|attack| Weapon {
-        name: "Unarmed".into(),
+        name: tr!("Unarmed").into(),
         skill: None,
         usage: attack.limb.as_deref().map(capitalized),
         control: None,
         differs: false,
         dice: attack.pool.as_ref().map(|pool| dice(rules, pool)),
-        accuracy: Some("Physical limit".into()),
+        accuracy: Some(tr!("Physical limit").into()),
         damage: Some(unarmed_damage(&attack)),
         ap: attack.ap,
         modes: None,
@@ -918,7 +930,7 @@ fn skills(rules: &Rules, character: &Character, trained: bool) -> Vec<Group<Skil
             })
             .collect();
         entries.sort_by_cached_key(|s| sort_key(&s.name));
-        group(format!("{category:?}"), entries)
+        group(skill_category_name(category), entries)
     });
     groups.collect()
 }
@@ -934,7 +946,7 @@ fn knowledge(rules: &Rules, character: &Character) -> Vec<Group<Knowledge>> {
             rating: k.rating,
             dice: dice(character.knowledge_pool(rules, k)),
         });
-        group(format!("{kind:?}"), shown.collect())
+        group(knowledge_kind_name(kind), shown.collect())
     });
     let softs = character.skillsoft_knowledge(rules).into_iter();
     let softs = softs.map(|soft| {
@@ -946,7 +958,9 @@ fn knowledge(rules: &Rules, character: &Character) -> Vec<Group<Knowledge>> {
             dice: dice(character.knowledge_soft_pool(rules, soft)),
         }
     });
-    kinds.chain(group("Skillsofts", softs.collect())).collect()
+    kinds
+        .chain(group(tr!("Skillsofts"), softs.collect()))
+        .collect()
 }
 
 fn powers(rules: &Rules, character: &Character) -> Vec<Power> {
@@ -965,9 +979,9 @@ fn powers(rules: &Rules, character: &Character) -> Vec<Power> {
                 ..listed(rules, "adept-powers", &pick.id)
             },
             cost: match (active.focus, pick.mentor) {
-                (Some(_), _) => Some("Focus".into()),
-                (None, true) => Some("Free".into()),
-                _ => power_cost(rules, pick).map(|c| c.to_string()),
+                (Some(_), _) => Some(tr!("Focus").into()),
+                (None, true) => Some(tr!("Free").into()),
+                _ => power_cost(rules, pick).map(decimal),
             },
             bonuses: bonuses.collect(),
         }
@@ -987,7 +1001,11 @@ fn qualities(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Qua
         let skill = pick.skill.iter().map(|s| display_name(rules, "skills", s));
         let choices = (!parts.is_empty()).then_some(parts).into_iter();
         let choices = choices.chain(detail.cloned()).chain(skill);
-        let choices = choices.chain(pick.knowledge.clone());
+        let choices = choices.chain(
+            pick.knowledge
+                .iter()
+                .map(|name| display_name(rules, "knowledge-skills", name)),
+        );
         let choices = choices
             .chain(habit.as_ref().and_then(habit_text))
             .collect::<Vec<_>>();
@@ -1002,7 +1020,7 @@ fn qualities(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Qua
                 ..
             }
         );
-        let by = (!metatype).then(|| format!("From {}", source_label(rules, g.by)));
+        let by = (!metatype).then(|| tr!("From {source}", source = source_label(rules, g.by)));
         let name = display_name(rules, "qualities", g.id);
         let detail = g.detail.map(|d| choice_name(rules, "qualities", g.id, d));
         (g.id, name, metatype, detail.into_iter().chain(by).collect())
@@ -1047,7 +1065,7 @@ fn slave_note(rules: &Rules, character: &Character, pick: &GearPick) -> Option<S
     let defense = character.device_defense(rules, pick)?;
     let texts = defense_texts(&defense, Some(master)).join(" · ");
     let shown = pick.vehicle(rules).is_none();
-    shown.then(|| format!("Slave of the {}: {texts}", master_title(master)))
+    shown.then(|| format!("{}: {texts}", slave_text(master_title(master))))
 }
 
 fn known_gear<'a>(
@@ -1083,7 +1101,7 @@ fn implants(rules: &Rules, character: &Character) -> Vec<Implant> {
         });
         Implant {
             item: item(rules, character, pick),
-            grade: format!("{:?}", pick.grade),
+            grade: grade_title(pick.grade),
             essence: character.essence_cost(rules, pick).to_string(),
             attributes: limb.collect(),
         }

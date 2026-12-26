@@ -150,32 +150,43 @@ impl Persona {
 }
 
 fn language_setting(cx: &mut Context<Persona>) -> Div {
-    let choices = [None].into_iter().chain(Language::ALL.map(Some));
-    let choices: Vec<Option<Language>> = choices.collect();
+    let choices = [(None, tr!("System").into())];
+    let languages = Language::ALL.map(|l| (Some(l), l.name().into()));
     let current = cx.global::<Settings>().language;
-    let names = choices
-        .iter()
-        .map(|l| l.map_or(tr!("System"), Language::name));
-    let languages = RadioGroup::horizontal("language")
-        .children(names)
-        .selected_index(choices.iter().position(|l| *l == current))
-        .on_click(cx.listener(move |this, chosen: &usize, window, cx| {
-            this.change_settings(window, cx, |s| s.language = choices[*chosen]);
-            window.refresh();
-        }));
-    field(tr!("Language"), languages, cx)
+    let choose = cx.listener(|this, chosen: &Option<Language>, window, cx| {
+        this.change_settings(window, cx, |s| s.language = *chosen);
+    });
+    let choices = choices.into_iter().chain(languages).collect();
+    field(
+        tr!("Language"),
+        radio_row("language", choices, current, choose),
+        cx,
+    )
 }
 
 fn paper_setting(cx: &mut Context<Persona>) -> Div {
     let current = cx.global::<Settings>().paper;
-    let sizes = RadioGroup::horizontal("paper")
-        .children(Paper::ALL.map(|paper| format!("{paper:?}")))
-        .selected_index(Paper::ALL.iter().position(|paper| *paper == current))
-        .on_click(cx.listener(|this, chosen: &usize, window, cx| {
-            this.change_settings(window, cx, |s| s.paper = Paper::ALL[*chosen]);
-            window.refresh();
-        }));
+    let choose = cx.listener(|this, chosen: &Paper, window, cx| {
+        this.change_settings(window, cx, |s| s.paper = *chosen);
+    });
+    let sizes = radio_row("paper", Paper::choices(), current, choose);
     field(tr!("Play sheet paper"), sizes, cx)
+}
+
+/// The choices by name with the current one marked.
+pub(super) fn radio_row<T: Copy + PartialEq + 'static>(
+    id: &'static str,
+    choices: Vec<(T, SharedString)>,
+    current: T,
+    choose: impl Fn(&T, &mut Window, &mut App) + 'static,
+) -> RadioGroup {
+    RadioGroup::horizontal(id)
+        .children(choices.iter().map(|(_, name)| name.clone()))
+        .selected_index(choices.iter().position(|(choice, _)| *choice == current))
+        .on_click(move |chosen, window, cx| {
+            choose(&choices[*chosen].0, window, cx);
+            window.refresh();
+        })
 }
 
 fn persona_theme() -> ThemeConfig {
