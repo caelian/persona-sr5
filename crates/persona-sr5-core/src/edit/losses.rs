@@ -165,7 +165,7 @@ pub(crate) fn found_losses(rules: &Rules, before: &Character, after: &Character)
         let priorities = Loss::from(tr!("Priorities").to_owned());
         lost.push(priorities.with(Gone::Table("priorities".into())));
         lost.extend(level.map(|l| {
-            let level = term(&format!("{l:?}"));
+            let level = level_name(l);
             Loss::field("creation", "level", tr!("Play level {level}", level))
         }));
     }

@@ -12,19 +12,19 @@ fn price(
     let mut creation = character.creation.clone();
     let Some(priorities) = creation_parts(&mut creation).1 else {
         let karma = karma.copied().unwrap_or(0);
-        let cost = vec![("Karma".into(), karma.to_string())];
-        return (format!("{karma} Karma"), section("Cost", cost));
+        let cost = vec![(tr!("Karma").into(), karma.to_string())];
+        return (tr!("{karma} Karma", karma), section(tr!("Cost"), cost));
     };
     let current = *column(priorities);
     let note = gives(&rules.priority[&current]);
     let lines = LETTERS.into_iter().filter_map(|letter| {
         let text = format!("{letter:?}: {}", gives(&rules.priority[&letter])?);
-        let yours = if letter == current { "yours" } else { "" };
+        let yours = if letter == current { tr!("yours") } else { "" };
         Some((text, yours.into()))
     });
     (
-        note.unwrap_or_else(|| format!("Not at priority {current:?}")),
-        section("By priority", lines.collect()),
+        note.unwrap_or_else(|| tr!("Not at priority {letter}", letter = format!("{current:?}"))),
+        section(tr!("By priority"), lines.collect()),
     )
 }
 
@@ -52,7 +52,7 @@ pub(super) fn metatype_points(rules: &Rules, row: &PriorityRow, id: &str) -> Opt
     let metatype = rules.metatype(id)?;
     Some(match metatype.priority_karma {
         0 => points,
-        karma => format!("{points}, {karma} Karma"),
+        karma => tr!("{points}, {karma} Karma", points, karma),
     })
 }
 
@@ -69,7 +69,7 @@ pub(super) fn metatype_chooser(
         note: metatype_price(rules, character, &m.id).0,
         under: m.variant_of.as_ref().map(|base| Under {
             parent: display_name(rules, "metatypes", base),
-            stage: "Metavariant",
+            stage: tr!("Metavariant"),
         }),
         ..offer(rules, "metatypes", &m.id, set, metatype_entry)
     });
@@ -83,20 +83,20 @@ fn metatype_entry<'a>(rules: &'a Rules, character: &Character, id: &str) -> Opti
         let range = metatype.attributes.get(a)?;
         Some((
             attribute_name(a).to_owned(),
-            format!("{} to {}", range.min, range.max),
+            tr!("{min} to {max}", min = range.min, max = range.max),
         ))
     });
     let source = Source::entry("metatypes", &metatype.id);
     let mut traits = effect_lines(rules, &metatype.effects, source, &[]);
     let sprint = format!("+{} m", metatype.sprint_per_hit);
-    traits.push(("Sprint, per hit".into(), sprint));
+    traits.push((tr!("Sprint, per hit").into(), sprint));
     Some(Entry {
         category: "metatypes",
         id: &metatype.id,
         sections: vec![
             metatype_price(rules, character, id).1,
-            section("Attributes", attributes.collect()),
-            section("Traits", traits),
+            section(tr!("Attributes"), attributes.collect()),
+            section(tr!("Traits"), traits),
         ],
         unmodelled: metatype.unmodelled,
     })
@@ -138,7 +138,7 @@ fn magic_type_entry<'a>(rules: &'a Rules, character: &Character, id: &str) -> Op
     for skill in &rules.skills {
         if after.skill_available(rules, skill) && !mundane.skill_available(rules, skill) {
             let name = match &skill.group {
-                Some(id) => format!("{} group", display_name(rules, "skill-groups", id)),
+                Some(id) => group_name(rules, id),
                 None => display_name(rules, "skills", &skill.id),
             };
             skills.push((name, String::new()));
@@ -147,38 +147,38 @@ fn magic_type_entry<'a>(rules: &'a Rules, character: &Character, id: &str) -> Op
     skills.sort_by_cached_key(|(name, _)| sort_key(name));
     skills.dedup();
     let aspects = kind.aspects.iter();
-    let aspects = aspects.map(|id| {
-        let group = display_name(rules, "skill-groups", id);
-        (format!("{group} group"), String::new())
-    });
+    let aspects = aspects.map(|id| (group_name(rules, id), String::new()));
 
     let mut uses = Vec::new();
     if casts {
         let by_group = if kind.aspects.is_empty() {
             ""
         } else {
-            "by its group"
+            tr!("by its group")
         };
-        uses.push(("Spells, rituals, preparations".into(), by_group.into()));
-        uses.push(("Follows a tradition".into(), String::new()));
+        uses.push((tr!("Spells, rituals, preparations").into(), by_group.into()));
+        uses.push((tr!("Follows a tradition").into(), String::new()));
     }
     if kind.attribute == Attribute::Resonance {
-        uses.push(("Complex forms".into(), String::new()));
+        uses.push((tr!("Complex forms").into(), String::new()));
     }
     let points = match id {
-        ADEPT => Some("1 PP per Magic".into()),
-        MYSTIC_ADEPT => Some(format!("{} Karma per PP", rules.point_buy.power_point)),
+        ADEPT => Some(tr!("1 PP per Magic").into()),
+        MYSTIC_ADEPT => Some(tr!(
+            "{karma} Karma per PP",
+            karma = rules.point_buy.power_point
+        )),
         _ => None,
     };
-    uses.extend(points.map(|points| ("Adept powers".into(), points)));
+    uses.extend(points.map(|points| (tr!("Adept powers").into(), points)));
     Some(Entry {
         category: "magic-types",
         id: &kind.id,
         sections: vec![
             magic_type_price(rules, character, kind).1,
-            section("Uses", uses),
-            section("One group, chosen for good", aspects.collect()),
-            section("Opens the skills", skills),
+            section(tr!("Uses"), uses),
+            section(tr!("One group, chosen for good"), aspects.collect()),
+            section(tr!("Opens the skills"), skills),
         ],
         unmodelled: false,
     })

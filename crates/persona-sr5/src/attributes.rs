@@ -8,26 +8,26 @@ const KARMA: f32 = 36.0;
 /// The attributes by kind, beside the values they lead to.
 pub(super) fn attributes(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
     if rules.metatype(&character.metatype).is_none() {
-        return div().child("Unknown metatype");
+        return div().child(tr!("Unknown metatype"));
     }
     let mut header = head_row(cx)
         .gap_2p5()
         .pl_2()
-        .child(div().flex_1().child("Attribute"))
-        .child(cell(STEPPER).child("Rating"))
-        .child(cell(AUGMENTED).child("Augmented"));
+        .child(div().flex_1().child(tr!("Attribute")))
+        .child(cell(STEPPER).child(tr!("Rating")))
+        .child(cell(AUGMENTED).child(tr!("Augmented")));
     if has_points(character) {
-        header = header.child(cell(STEPPER).child("From points"));
+        header = header.child(cell(STEPPER).child(tr!("From points")));
     }
     let mut table = div()
         .v_flex()
-        .child(header.child(cell(KARMA).child("Karma")));
+        .child(header.child(cell(KARMA).child(tr!("Karma"))));
     for (title, attributes) in [
-        ("Physical", &NATURAL[..4]),
-        ("Mental", &NATURAL[4..8]),
+        (tr!("Physical"), &NATURAL[..4]),
+        (tr!("Mental"), &NATURAL[4..8]),
         // No row for Magic or Resonance while the type is unavailable.
         (
-            "Special",
+            tr!("Special"),
             &[Attribute::Edge, Attribute::Magic, Attribute::Resonance],
         ),
     ] {
@@ -58,10 +58,10 @@ fn attribute_row(
     let mut range = if lowest == max {
         max.to_string()
     } else {
-        format!("{lowest} to {max}")
+        tr!("{lowest} to {max}", lowest, max)
     };
     if let Some(loss) = loss {
-        range += &format!(", Essence -{loss}");
+        range += &tr!(", Essence -{loss}", loss);
     }
     let augmented = Some(character.attribute(rules, attribute))
         .filter(|&a| character.attributes.contains_key(&attribute) && a != rating)
@@ -127,55 +127,71 @@ pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
     let text = |label: &str, value: String| (label.to_owned(), value.into_any_element());
     let mut combat = vec![
         explained(
-            "Initiative",
+            tr!("Initiative"),
             initiative_text(&d.initiative),
             character.initiative(rules),
         ),
-        text("Astral initiative", initiative_text(&d.astral_initiative)),
+        text(
+            tr!("Astral initiative"),
+            initiative_text(&d.astral_initiative),
+        ),
         value(
-            "Physical monitor",
+            tr!("Physical monitor"),
             character.monitor(rules, Attribute::Body),
         ),
         value(
-            "Stun monitor",
+            tr!("Stun monitor"),
             character.monitor(rules, Attribute::Willpower),
         ),
-        value("Overflow", character.overflow(rules)),
-        text("Wound modifier", wound_text(&d)),
+        value(tr!("Overflow"), character.overflow(rules)),
+        text(tr!("Wound modifier"), wound_text(&d)),
     ];
     combat.extend(combat_tests(rules, character).map(|(label, dice)| pool(&label, &dice)));
     let mut limits = vec![
-        value("Physical limit", character.limit(rules, Limit::Physical)),
-        value("Mental limit", character.limit(rules, Limit::Mental)),
-        value("Social limit", character.limit(rules, Limit::Social)),
+        value(
+            tr!("Physical limit"),
+            character.limit(rules, Limit::Physical),
+        ),
+        value(tr!("Mental limit"), character.limit(rules, Limit::Mental)),
+        value(tr!("Social limit"), character.limit(rules, Limit::Social)),
     ];
     if d.unlisted_limits != 0 {
         let by = format!("{:+}", d.unlisted_limits);
         limits.push(explained(
-            "Unlisted limits",
+            tr!("Unlisted limits"),
             by,
             character.other_limits(rules),
         ));
     }
     let tests = attribute_tests(rules, character).into_iter();
     let mut tests: Vec<_> = tests.map(|(label, dice)| pool(&label, &dice)).collect();
-    tests.push(text("Lift / carry", format!("{} / {} kg", d.lift, d.carry)));
-    tests.push(text("Walk / run", format!("{} / {} m", d.walk, d.run)));
-    tests.push(text("Sprint, per hit", format!("+{} m", d.sprint_per_hit)));
-    tests.push(text("Essence", character.essence(rules).to_string()));
+    tests.push(text(
+        tr!("Lift / carry"),
+        format!("{} / {} kg", d.lift, d.carry),
+    ));
+    tests.push(text(tr!("Walk / run"), format!("{} / {} m", d.walk, d.run)));
+    tests.push(text(
+        tr!("Sprint, per hit"),
+        format!("+{} m", d.sprint_per_hit),
+    ));
+    tests.push(text(tr!("Essence"), character.essence(rules).to_string()));
     // What most characters have none of is listed only when there is some.
     if d.armor > 0 {
-        combat.push(explained("Armor", armor_text(&d), character.armor(rules)));
+        combat.push(explained(
+            tr!("Armor"),
+            armor_text(&d),
+            character.armor(rules),
+        ));
     }
     let some = |(label, stat)| {
         let of = character.stat_value(rules, stat);
         (of.total() > 0).then(|| value(label, of))
     };
-    combat.extend(COMBAT_EXTRAS.into_iter().filter_map(some));
-    tests.extend(some(("Notoriety", Stat::Notoriety)));
+    combat.extend(combat_extras().into_iter().filter_map(some));
+    tests.extend(some((tr!("Notoriety"), Stat::Notoriety)));
     let situational = character.situational_dice(rules);
     if !situational.is_empty() {
-        let label = "Situational dice";
+        let label = tr!("Situational dice");
         let of = Breakdown::situations(rules, label.into(), &situational);
         tests.push((label.into(), button(of, label)));
     }
@@ -187,11 +203,11 @@ pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
         text(&gear_label(rules, pick), values.join(" · "))
     });
     let limbs: Vec<_> = limbs.collect();
-    let limbs = (!limbs.is_empty()).then_some(("Cyberlimbs", limbs));
+    let limbs = (!limbs.is_empty()).then_some((tr!("Cyberlimbs"), limbs));
     let sections = [
-        ("Combat", combat),
-        ("Limits", limits),
-        ("Tests and movement", tests),
+        (tr!("Combat"), combat),
+        (tr!("Limits"), limits),
+        (tr!("Tests and movement"), tests),
     ];
     // First, to stand beside the body's attributes.
     let sections = limbs.into_iter().chain(sections);
@@ -203,11 +219,13 @@ pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
 }
 
 /// Combat values most characters have none of.
-pub(super) const COMBAT_EXTRAS: [(&str, Stat); 3] = [
-    ("Hardened mystic armor", Stat::HardenedMysticArmor),
-    ("Reach", Stat::Reach),
-    ("Biofeedback filtering", Stat::BiofeedbackFiltering),
-];
+pub(super) fn combat_extras() -> [(&'static str, Stat); 3] {
+    [
+        (tr!("Hardened mystic armor"), Stat::HardenedMysticArmor),
+        (tr!("Reach"), Stat::Reach),
+        (tr!("Biofeedback filtering"), Stat::BiofeedbackFiltering),
+    ]
+}
 
 /// The dice of the tests under their names, with their thresholds: "Surprise (3)".
 pub(super) fn test_pools<'a>(
@@ -254,9 +272,9 @@ fn addiction_tests<'a>(rules: &'a Rules, character: &'a Character) -> Vec<(Strin
                 .base
                 .iter()
                 .any(|(part, _)| *part == BasePart::Attribute(Attribute::Resonance));
-            let of = own.then(|| format!(" to {}", habit_name(rules, habit.of)));
+            let of = own.then(|| tr!(" to {habit}", habit = habit_name(rules, habit.of)));
             let of = of.unwrap_or_default();
-            let label = format!("Addiction{of}, {}", dependency_name(kind));
+            let label = tr!("Addiction{of}, {kind}", of, kind = dependency_name(kind));
             if tests.iter().all(|(other, _)| *other != label) {
                 tests.push((label, pool));
             }
@@ -269,7 +287,15 @@ fn addiction_tests<'a>(rules: &'a Rules, character: &'a Character) -> Vec<(Strin
         let pools = character.withdrawal_pools(rules, habit).into_iter();
         tests.extend(pools.map(|(kind, pool)| {
             let kind = dependency_name(kind);
-            (format!("Withdrawal: {name}, {kind}{threshold}"), pool)
+            (
+                tr!(
+                    "Withdrawal: {name}, {kind}{threshold}",
+                    name,
+                    kind,
+                    threshold
+                ),
+                pool,
+            )
         }));
     }
     tests
@@ -277,29 +303,36 @@ fn addiction_tests<'a>(rules: &'a Rules, character: &'a Character) -> Vec<(Strin
 
 /// "10 + 1D6"
 pub(super) fn initiative_text(initiative: &Initiative) -> String {
-    format!("{} + {}D6", initiative.base, initiative.dice)
+    tr!(
+        "{base} + {dice}D6",
+        base = initiative.base,
+        dice = initiative.dice
+    )
 }
 
 pub(super) fn armor_text(d: &Derived) -> String {
     match d.hardened_armor {
         0 => d.armor.to_string(),
-        hardened => format!("{} ({hardened} hardened)", d.armor),
+        hardened => tr!("{armor} ({hardened} hardened)", armor = d.armor, hardened),
     }
 }
 
 /// "-1 per 3 boxes, 2 ignored, 4 more on either monitor or split"
 pub(super) fn wound_text(d: &Derived) -> String {
     if d.no_wound_modifiers {
-        return "none".into();
+        return tr!("none").into();
     }
-    let mut text = format!("-1 per {} boxes", d.wound_interval);
+    let mut text = tr!("-1 per {interval} boxes", interval = d.wound_interval);
     let (ignored, shared) = (d.wound_boxes_ignored, d.wound_boxes_shared);
     if ignored > 0 {
-        text += &format!(", {ignored} ignored");
+        text += &tr!(", {ignored} ignored", ignored);
     }
     if shared > 0 {
-        let word = if ignored > 0 { "more" } else { "ignored" };
-        text += &format!(", {shared} {word} on either monitor or split");
+        text += &if ignored > 0 {
+            tr!(", {shared} more on either monitor or split", shared)
+        } else {
+            tr!(", {shared} ignored on either monitor or split", shared)
+        };
     }
     text
 }

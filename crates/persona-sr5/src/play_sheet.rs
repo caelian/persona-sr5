@@ -175,7 +175,7 @@ async fn write_sheet(sheet: Sheet, paper: Paper, path: PathBuf, cx: &mut AsyncWi
         .content(|_, _, _| {
             let row = div().h_flex().gap_3().text_sm();
             row.child(Spinner::new())
-                .child("Generating play sheet")
+                .child(tr!("Generating play sheet"))
                 .into_any_element()
         });
     cx.update(|window, cx| window.push_notification(told, cx))
@@ -192,7 +192,7 @@ async fn write_sheet(sheet: Sheet, paper: Paper, path: PathBuf, cx: &mut AsyncWi
         match made {
             Ok(()) => cx.open_with_system(&path),
             Err(e) => {
-                let message = format!("Couldn't write {}: {e}", file_name(&path));
+                let message = tr!("Couldn't write {file}: {e}", file = file_name(&path), e);
                 window.push_notification(Notification::error(message), cx);
             }
         }

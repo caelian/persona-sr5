@@ -110,9 +110,6 @@ pub(super) fn picker(
     Some(popover.anchor(Anchor::TopRight).into_any_element())
 }
 
-/// The label of a `chooser`'s entry for no choice.
-const NONE: &str = "None";
-
 /// A picker that sets one choice, labelled with the `chosen` one, and closes once it is
 /// made. "None" comes first and does `clear`, if there may be no choice.
 pub(super) fn chooser(
@@ -124,11 +121,11 @@ pub(super) fn chooser(
 ) -> AnyElement {
     offers.sort_by_cached_key(|o| sort_key(&o.label));
     if let Some(clear) = clear {
-        offers.insert(0, Offer::new(NONE.into(), Pick::Add(clear)));
+        offers.insert(0, Offer::new(tr!("None").into(), Pick::Add(clear)));
     }
-    let chosen = chosen.unwrap_or(NONE.into());
+    let chosen = chosen.unwrap_or(tr!("None").into());
     for offer in offers.iter_mut().filter(|o| o.label == chosen) {
-        offer.tag = Some(("Chosen", "The current choice"));
+        offer.tag = Some((tr!("Chosen"), tr!("The current choice")));
     }
     // As wide as the dropdowns beside it.
     let label = path(&offers, &chosen).join(" › ");
@@ -197,7 +194,7 @@ fn popover(
                         .small()
                         .flex_1()
                         .min_h_0()
-                        .search_placeholder("Search"),
+                        .search_placeholder(tr!("Search")),
                 )
                 .children(above_text(list.read(cx).delegate()).map(|text| note(text, cx).px_2()));
             div()
@@ -241,17 +238,17 @@ fn pane(
         })
     });
     let Some(mut details) = details else {
-        let hint = muted("Select an entry to see its details", cx);
+        let hint = muted(tr!("Select an entry to see its details"), cx);
         return pane.items_center().justify_center().child(hint);
     };
     if chosen.is_some() {
-        details.button = "Choose";
+        details.button = tr!("Choose");
     }
     if let Some(problem) = problem {
         details.action = Err(problem);
     }
     if already {
-        details.action = Err("The current choice".into());
+        details.action = Err(tr!("The current choice").into());
     }
     let missing = details.action.as_ref().err().cloned().unwrap_or_default();
     let (list, persona) = (list.clone(), persona.clone());
@@ -317,7 +314,7 @@ fn plain_details(
                 });
                 (label.clone(), set)
             });
-            let label = version.clone().unwrap_or("Choose…".into());
+            let label = version.clone().unwrap_or(tr!("Choose…").into());
             let choice = menu("picker-version", label, items.collect(), cx);
             body = body.child(line(title.to_string(), choice, false, cx));
             let chosen = versions.iter().find(|(l, _)| Some(l) == version.as_ref());
@@ -342,19 +339,19 @@ fn plain_details(
     };
     Details {
         body: body.into_any_element(),
-        button: "Add",
+        button: tr!("Add"),
         action,
     }
 }
 
 /// Why an offer can't be added before the text its title asks for is typed.
 pub(super) fn not_typed(title: &str) -> String {
-    format!("Enter the {}", title.to_lowercase())
+    tr!("Enter the {title}", title = in_sentence(title))
 }
 
 /// The same for a choice, by its title.
 pub(super) fn not_chosen(title: &str) -> String {
-    format!("Choose the {}", title.to_lowercase())
+    tr!("Choose the {title}", title = in_sentence(title))
 }
 
 /// The pane's text input under its label.
@@ -391,7 +388,7 @@ fn filters(list: &Entity<ListState<PickerList>>, cx: &App) -> Option<Div> {
         let list = list.clone();
         row = row.child(
             Checkbox::new("picker-affordable")
-                .label("Only affordable")
+                .label(tr!("Only affordable"))
                 .checked(state.only_affordable)
                 .on_click(move |&on, window, cx| {
                     narrow(&list, window, cx, |state| state.only_affordable = on)
@@ -414,7 +411,7 @@ fn group_column(
     let groups = std::iter::once(None).chain(groups.into_iter().map(Some));
     let buttons = groups.enumerate().map(|(i, group)| {
         let list = list.clone();
-        let label = group.clone().unwrap_or("All".into());
+        let label = group.clone().unwrap_or(tr!("All").into());
         Button::new(("picker-group", i))
             .accessibility_label(label.clone())
             // A label of the button's own would be centered.
@@ -521,7 +518,13 @@ fn stage_columns(list: &Entity<ListState<PickerList>>, cx: &App) -> Div {
 fn above_text(state: &PickerList) -> Option<String> {
     let limit = state.offers.iter().find_map(|o| Some(o.avail?.1))?;
     let max = state.max_avail.unwrap_or(limit);
-    (state.above > 0).then(|| format!("{} more above availability {max}", state.above))
+    (state.above > 0).then(|| {
+        tr!(
+            "{above} more above availability {max}",
+            above = state.above,
+            max
+        )
+    })
 }
 
 /// Steps the highest availability listed, from the character's `limit`.
@@ -547,7 +550,7 @@ fn avail_filter(
     div()
         .h_flex()
         .gap_1()
-        .child(note("Availability up to".into(), cx))
+        .child(note(tr!("Availability up to").into(), cx))
         .child(step("-", max.saturating_sub(1), max > 0))
         .child(div().w(px(24.0)).text_center().child(max.to_string()))
         .child(step("+", max + 1, highest.is_some_and(|h| max < h)))
@@ -745,7 +748,7 @@ impl ListDelegate for PickerList {
         _: &mut Window,
         cx: &mut Context<ListState<Self>>,
     ) -> impl IntoElement {
-        muted("Nothing found", cx).p_2()
+        muted(tr!("Nothing found"), cx).p_2()
     }
 
     fn set_selected_index(

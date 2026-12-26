@@ -56,7 +56,7 @@ fn named_choices() -> [Named; 10] {
         }),
         (tr!("mentor advantage"), |_, c| {
             let side = c.qualities.iter().find_map(|q| q.side)?;
-            Some(format!("{side:?}"))
+            Some(mentor_side_name(side).to_owned())
         }),
         (tr!("drake quality"), |r, c| {
             let mut qualities = c.qualities.iter();

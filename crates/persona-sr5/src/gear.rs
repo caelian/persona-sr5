@@ -1123,13 +1123,7 @@ fn grip_title(grip: Grip) -> &'static str {
 }
 
 pub(super) fn side_title(side: Side) -> String {
-    match side {
-        Side::Left => "Left",
-        Side::Right => "Right",
-        Side::SecondLeft => "Second left",
-        Side::SecondRight => "Second right",
-    }
-    .to_owned()
+    capitalized(side.name())
 }
 
 fn classes(gear: &Gear) -> Vec<(String, GearCategory)> {
@@ -1526,7 +1520,7 @@ fn finished(
     let mut pick = pick.clone();
     if let Some(max) = gear.max_cost.filter(|_| !text.is_empty()) {
         let min = gear.cost_at(pick.rating);
-        let price = parse_nuyen(text).ok_or(WHOLE_NUYEN)?;
+        let price = parse_nuyen(text).ok_or(whole_nuyen())?;
         if !(min..=max).contains(&price) {
             return Err(format!("Costs {}", [min, max].map(nuyen).join(" to ")));
         }
@@ -2193,7 +2187,7 @@ mod tests {
         let price = |text| buy(&clothing, text).map(|p| p.price);
         assert_eq!(price(""), Ok(None));
         assert_eq!(price("1500"), Ok(Some(1500)));
-        assert_eq!(price("1.5"), Err(WHOLE_NUYEN.into()));
+        assert_eq!(price("1.5"), Err(whole_nuyen().into()));
         assert!(price("999999").unwrap_err().starts_with("Costs"));
     }
 

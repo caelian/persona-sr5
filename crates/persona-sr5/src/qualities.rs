@@ -1,4 +1,4 @@
-use super::drugs::habit_text;
+use super::drugs::{dependency_name, habit_text};
 use super::*;
 
 use persona_sr5_core::edit::qualities::*;
@@ -18,8 +18,8 @@ pub(super) fn qualities(
     let kinds = [QualityKind::Positive, QualityKind::Negative];
     let gauges = kinds.into_iter().filter_map(|kind| {
         let title = match kind {
-            QualityKind::Positive => "Positive Karma",
-            QualityKind::Negative => "Negative Karma",
+            QualityKind::Positive => tr!("Positive Karma"),
+            QualityKind::Negative => tr!("Negative Karma"),
         };
         let (spent, max) = kind_karma(rules, character, kind)?;
         let (number, about) = left_of(max - spent, max.to_string(), |n| n.to_string());
@@ -65,16 +65,16 @@ fn section(
 ) -> Div {
     let (title, none, id, add) = match kind {
         QualityKind::Positive => (
-            "Positive qualities",
-            "No positive qualities chosen",
+            tr!("Positive qualities"),
+            tr!("No positive qualities chosen"),
             "quality-add-positive",
-            "Add positive quality",
+            tr!("Add positive quality"),
         ),
         QualityKind::Negative => (
-            "Negative qualities",
-            "No negative qualities chosen",
+            tr!("Negative qualities"),
+            tr!("No negative qualities chosen"),
             "quality-add-negative",
-            "Add negative quality",
+            tr!("Add negative quality"),
         ),
     };
     let mut rows = Vec::new();
@@ -93,9 +93,9 @@ fn section(
         let head = head_row(cx)
             .gap_2p5()
             .pl_2()
-            .child(div().flex_1().min_w(px(160.0)).child("Quality"))
-            .child(cell(CHOICES).min_w_0().child("Choices"))
-            .child(cell(KARMA).flex_none().child("Karma"))
+            .child(div().flex_1().min_w(px(160.0)).child(tr!("Quality")))
+            .child(cell(CHOICES).min_w_0().child(tr!("Choices")))
+            .child(cell(KARMA).flex_none().child(tr!("Karma")))
             .child(cell(REMOVE).flex_none());
         rows.insert(0, head);
     }
@@ -116,11 +116,13 @@ fn automatic(
         && let Some(magic) = &character.magic
     {
         let karma = match character.karma(rules).magic_type {
-            0 => "free".into(),
+            0 => tr!("free").into(),
             karma => karma.to_string(),
         };
         let name = display_name(rules, "magic-types", &magic.kind);
-        rows.push((name, karma, "Magic type, set on the Creation tab".into()));
+        let tab = Tab::Creation.name();
+        let origin = tr!("Magic type, set on the {tab} tab", tab);
+        rows.push((name, karma, origin));
     }
     let mut granted: Vec<_> = character
         .granted_qualities(rules)
@@ -132,16 +134,16 @@ fn automatic(
                 .any(|q| q.id == g.id && q.kind == kind)
         })
         .map(|g| {
-            let mut origin = format!("From {}", source_label(rules, g.by));
+            let mut origin = tr!("From {source}", source = source_label(rules, g.by));
             let parts = g.parts.iter().map(|(part, option)| (&**part, &**option));
             for (part, option) in g.detail.map(|d| ("detail", d)).into_iter().chain(parts) {
                 let [part, option] =
                     [part, option].map(|id| choice_name(rules, "qualities", g.id, id));
-                origin += &format!(", {}: {}", part.to_lowercase(), option.to_lowercase());
+                origin += &format!(", {}: {}", in_sentence(&part), in_sentence(&option));
             }
             (
                 display_name(rules, "qualities", g.id),
-                "free".into(),
+                tr!("free").into(),
                 origin,
             )
         })
@@ -198,7 +200,7 @@ fn row(
     let cells = match quality.map(|q| (q, picked_on(rules, q))) {
         None => Vec::new(),
         Some((_, Some(tab))) => {
-            vec![note(format!("Set on the {tab:?} tab"), cx).into_any_element()]
+            vec![note(tr!("Set on the {tab} tab", tab = tab.name()), cx).into_any_element()]
         }
         Some((quality, None)) => {
             let choices = choices(rules, character, quality, pick, Some(i), cx);
@@ -233,7 +235,7 @@ fn karma_text(
     pick: &QualityPick,
 ) -> String {
     if character.quality_is_free(rules, pick) {
-        "free".into()
+        tr!("free").into()
     } else {
         character.quality_karma(quality, pick).to_string()
     }
@@ -307,18 +309,25 @@ fn choices(
             };
             put(this, cx, i, repeatable, pick);
         });
-        choices.push(("Rating".into(), rating.into_any_element()));
+        choices.push((tr!("Rating").into(), rating.into_any_element()));
     }
     let name = |part: &str| choice_name(rules, "qualities", &quality.id, part);
     for (part, options) in &quality.karma_parts {
         let options = options.iter().filter_map(|o| {
             let mut other = pick.clone();
             other.parts.insert(part.clone(), o.id.clone());
-            let label = format!("{} ({} Karma)", name(&o.id), o.karma);
+            let label = tr!(
+                "{name} ({karma} Karma)",
+                name = name(&o.id),
+                karma = o.karma
+            );
             let open = !clashes(character, i, &other, repeatable);
             open.then(|| (label, put_action(i, repeatable, other)))
         });
-        let chosen = pick.parts.get(part).map_or("Choose…".into(), |o| name(o));
+        let chosen = pick
+            .parts
+            .get(part)
+            .map_or(tr!("Choose…").into(), |o| name(o));
         let control = menu(format!("{id}-{part}"), chosen, options.collect(), cx);
         choices.push((name(part), control));
     }
@@ -331,12 +340,17 @@ fn choices(
                     dependency: Some(kind),
                     ..pick.clone()
                 };
-                (format!("{kind:?}"), put_action(i, repeatable, pick))
+                (
+                    capitalized(dependency_name(kind)),
+                    put_action(i, repeatable, pick),
+                )
             });
-            let current = pick.dependency.map(|kind| format!("{kind:?}"));
-            let current = current.unwrap_or("Choose…".into());
+            let current = pick
+                .dependency
+                .map(|kind| capitalized(dependency_name(kind)));
+            let current = current.unwrap_or(tr!("Choose…").into());
             let control = menu(format!("{id}-dependency"), current, kinds.into(), cx);
-            choices.push(("Dependency".into(), control));
+            choices.push((tr!("Dependency").into(), control));
         }
     }
     if !chooses_limit(&quality.effects)
@@ -347,7 +361,7 @@ fn choices(
             let label = chosen(rules, &p).unwrap_or_default();
             (label, put_action(i, repeatable, p))
         });
-        let current = chosen(rules, pick).unwrap_or("Choose…".into());
+        let current = chosen(rules, pick).unwrap_or(tr!("Choose…").into());
         let control = menu(format!("{id}-choice"), current, options.collect(), cx);
         choices.push((title.into(), control));
     }
@@ -408,7 +422,7 @@ fn habit_menu(
         Some(i) => {
             let title = detail_title(rules, quality);
             Node::Item(
-                "Something else…".into(),
+                tr!("Something else…").into(),
                 ask_action(title, move |_, c, text| {
                     edit_at(c, i, repeatable, |p| p.detail = Some(text))
                 }),
@@ -419,16 +433,19 @@ fn habit_menu(
                 detail: None,
                 ..pick.clone()
             };
-            Node::Item("Something else".into(), put_action(i, repeatable, pick))
+            Node::Item(
+                tr!("Something else").into(),
+                put_action(i, repeatable, pick),
+            )
         }
     };
-    let nodes = group("Drugs", drugs)
+    let nodes = group(tr!("Drugs"), drugs)
         .into_iter()
-        .chain(group("BTLs", btls))
+        .chain(group(tr!("BTLs"), btls))
         .chain(nodes(others.chain(more).collect()))
         .chain([typed]);
     let current = pick.detail.as_deref();
-    let current = current.map_or("Choose…".into(), |of| habit_name(rules, of));
+    let current = current.map_or(tr!("Choose…").into(), |of| habit_name(rules, of));
     node_menu(format!("{id}-habit"), current, nodes.collect(), cx)
 }
 
@@ -436,19 +453,19 @@ fn habit_menu(
 fn choice_title(rules: &Rules, character: &Character, quality: &Quality) -> Option<&'static str> {
     let effects = &quality.effects;
     if effects.iter().any(|e| matches!(e, Effect::Choose { .. })) {
-        Some("Attribute")
+        Some(tr!("Attribute"))
     } else if chooses_limit(effects) {
-        Some("Limit")
+        Some(tr!("Limit"))
     } else if chooses_skill(effects) {
-        Some("Skill")
+        Some(tr!("Skill"))
     } else if chooses_group(effects) {
-        Some("Skill group")
+        Some(tr!("Skill group"))
     } else if chooses_matrix_action(effects) {
-        Some("Matrix action")
+        Some(tr!("Matrix action"))
     } else if chooses_spirit(effects) {
-        Some("Spirit")
+        Some(tr!("Spirit"))
     } else if chooses_hand(rules, character, quality) {
-        Some("Main hand")
+        Some(tr!("Main hand"))
     } else {
         None
     }
@@ -464,7 +481,7 @@ fn detail_title(rules: &Rules, quality: &Quality) -> String {
     if quality.detail {
         choice_name(rules, "qualities", &quality.id, "detail")
     } else {
-        "Detail".into()
+        tr!("Detail").into()
     }
 }
 
@@ -488,7 +505,7 @@ fn detail_control(
     let title = detail_title(rules, quality);
     let name = display_name(rules, "qualities", &quality.id);
     let ask = ask_action(
-        format!("{name}: {}", title.to_lowercase()),
+        format!("{name}: {}", in_sentence(&title)),
         move |_, c, text| edit_at(c, i, repeatable, |p| p.detail = Some(text)),
     );
     let id = SharedString::from(format!("quality-{i}-detail"));
@@ -497,10 +514,10 @@ fn detail_control(
         let button = button.on_click(cx.listener(move |this, _, window, cx| ask(this, window, cx)));
         return Some(button.into_any_element());
     };
-    let mut items = vec![("Change…".into(), ask)];
+    let mut items = vec![(tr!("Change…").into(), ask)];
     if !asks_detail(quality) {
         let clear = rules_action(move |_, c| edit_at(c, i, repeatable, |p| p.detail = None));
-        items.push(("Clear".into(), clear));
+        items.push((tr!("Clear").into(), clear));
     }
     let control = menu(id, detail.clone(), items, cx);
     let pair = div().h_flex().flex_none().gap_1p5().child(note(title, cx));
@@ -733,14 +750,14 @@ fn offers(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Offer>
         let free = character.quality_is_free(rules, &base);
         let karma = character.quality_karma(quality, &base);
         let group = match quality.mastery {
-            Some(_) => "Mastery",
-            None => "General",
+            Some(_) => tr!("Mastery"),
+            None => tr!("General"),
         };
         Offer {
             note: match quality.karma {
-                _ if free => "free".into(),
-                Some(_) => format!("{karma} Karma"),
-                None => format!("from {karma} Karma"),
+                _ if free => tr!("free").into(),
+                Some(_) => tr!("{karma} Karma", karma),
+                None => tr!("from {karma} Karma", karma),
             },
             group: masteries.then(|| group.into()),
             affordable: affordable.map(|left| free || i64::from(karma) <= left),
@@ -774,16 +791,16 @@ fn finished(
         pick.detail = Some(text.trim().into());
     }
     if chooses_dependency(&quality.effects) && pick.detail.is_none() {
-        return Err("Choose what the addiction is to".into());
+        return Err(tr!("Choose what the addiction is to").into());
     }
     if asks_detail(quality) && pick.detail.is_none() {
         return Err(not_typed(&detail_title(rules, quality)));
     }
     if chooses_dependency(&quality.effects) && pick.depends(rules).is_none() {
-        return Err(not_chosen("Dependency"));
+        return Err(not_chosen(tr!("Dependency")));
     }
     if clashes(character, None, &pick, quality.repeatable) {
-        return Err("Already listed".into());
+        return Err(tr!("Already listed").into());
     }
     Ok(pick)
 }
@@ -807,9 +824,9 @@ fn quality_details(
     if quality.detail && draft.detail.is_none() {
         let mut title = detail_title(rules, quality);
         if chooses_dependency(&quality.effects) {
-            title = "Or something else".into();
+            title = tr!("Or something else").into();
         } else if !asks_detail(quality) {
-            title += " (optional)";
+            title += tr!(" (optional)");
         }
         body = body.child(text_line(title, text, cx));
     }
@@ -829,15 +846,14 @@ fn quality_details(
         .push(finished.as_ref().unwrap_or(draft).clone());
     let added = after.qualities.last()?;
     let karma = karma_text(rules, &after, quality, added);
-    let (label, kind) = match quality.kind {
-        QualityKind::Positive => ("Karma", "Positive"),
-        QualityKind::Negative => ("Karma gained", "Negative"),
+    let (label, left_after) = match quality.kind {
+        QualityKind::Positive => (tr!("Karma"), tr!("Positive Karma left after")),
+        QualityKind::Negative => (tr!("Karma gained"), tr!("Negative Karma left after")),
     };
     body = body.child(line(label.into(), karma, false, cx));
     if let Some((spent, max)) = kind_karma(rules, &after, quality.kind) {
         let left = max - spent;
-        let label = format!("{kind} Karma left after");
-        body = body.child(line(label, left.to_string(), left < 0, cx));
+        body = body.child(line(left_after.into(), left.to_string(), left < 0, cx));
     }
     let source = source_text(rules, "qualities", &quality.id);
     let body = body.children(source.map(|(label, s)| line(label.into(), s, false, cx)));
@@ -849,7 +865,7 @@ fn quality_details(
     });
     Some(Details {
         body: body.into_any_element(),
-        button: "Add",
+        button: tr!("Add"),
         action,
     })
 }

@@ -35,7 +35,7 @@ pub(super) fn search_menu(
                 list
             });
             list.update(cx, |list, _| list.delegate_mut().items = items.clone());
-            let list = List::new(&list).small().search_placeholder("Search");
+            let list = List::new(&list).small().search_placeholder(tr!("Search"));
             div().w(px(260.0)).h(px(320.0)).text_sm().child(list)
         })
         .into_any_element()
@@ -99,7 +99,7 @@ impl ListDelegate for SearchList {
         _: &mut Window,
         cx: &mut Context<ListState<Self>>,
     ) -> impl IntoElement {
-        muted("Nothing found", cx).p_2()
+        muted(tr!("Nothing found"), cx).p_2()
     }
 
     fn set_selected_index(

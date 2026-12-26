@@ -12,7 +12,7 @@ const BOX: f32 = 22.0;
 pub(super) fn overview(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
     let d = character.derived(rules);
     let name = match character.name.trim() {
-        "" => "Unnamed",
+        "" => tr!("Unnamed"),
         name => name,
     };
     let magic = character.magic.iter();
@@ -79,7 +79,7 @@ fn section(
 /// "8 of 14" when not all are shown.
 fn shown_of(all: usize) -> String {
     if all > ROWS {
-        format!("{ROWS} of {all}")
+        tr!("{shown} of {all}", shown = ROWS, all)
     } else {
         String::new()
     }
@@ -129,14 +129,14 @@ fn condition(rules: &Rules, character: &Character, d: &Derived, cx: &mut Context
     };
     // One pool for both monitors, used up as damage comes in.
     let shared = character.stat_value(rules, Stat::WoundBoxesShared);
-    let shared = (shared.total() > 0).then(|| plain("Compensators", shared));
+    let shared = (shared.total() > 0).then(|| plain(tr!("Compensators"), shared));
     let rows = [
-        monitor("Physical", Attribute::Body),
-        plain("Overflow", character.overflow(rules)),
-        monitor("Stun", Attribute::Willpower),
+        monitor(tr!("Physical"), Attribute::Body),
+        plain(tr!("Overflow"), character.overflow(rules)),
+        monitor(tr!("Stun"), Attribute::Willpower),
     ];
-    let wounds = muted(format!("Wound modifier: {}", wound_text(d)), cx).text_xs();
-    section("Condition", String::new(), cx, |this| {
+    let wounds = muted(format!("{}: {}", tr!("Wound modifier"), wound_text(d)), cx).text_xs();
+    section(tr!("Condition"), String::new(), cx, |this| {
         this.tab = Tab::Attributes
     })
     .gap_2()
@@ -186,15 +186,15 @@ fn figures(rules: &Rules, character: &Character, d: &Derived, cx: &App) -> Div {
     let essence = character.essence(rules).to_string();
     let figures = [
         of(
-            "Initiative",
+            tr!("Initiative"),
             initiative_text(&d.initiative),
             character.initiative(rules),
         ),
-        of("Armor", armor_text(d), character.armor(rules)),
-        ("Essence", figure(essence, cx).into_any_element()),
-        limit("Physical limit", Limit::Physical),
-        limit("Mental limit", Limit::Mental),
-        limit("Social limit", Limit::Social),
+        of(tr!("Armor"), armor_text(d), character.armor(rules)),
+        (tr!("Essence"), figure(essence, cx).into_any_element()),
+        limit(tr!("Physical limit"), Limit::Physical),
+        limit(tr!("Mental limit"), Limit::Mental),
+        limit(tr!("Social limit"), Limit::Social),
     ];
     let cells = figures.map(|(label, number)| {
         // The number's button is as wide as the number.
@@ -230,7 +230,7 @@ fn attribute_values(rules: &Rules, character: &Character, cx: &mut Context<Perso
             )
     });
     let cells: Vec<_> = cells.collect();
-    section("Attributes", String::new(), cx, |this| {
+    section(tr!("Attributes"), String::new(), cx, |this| {
         this.tab = Tab::Attributes
     })
     .child(div().h_flex().flex_wrap().gap_y_1().children(cells))
@@ -249,7 +249,7 @@ fn best_skills(rules: &Rules, character: &Character, cx: &mut Context<Persona>) 
         line(name, dice, false, cx)
     });
     let rows: Vec<_> = rows.collect();
-    let section = section("Best skills", about, cx, |this| {
+    let section = section(tr!("Best skills"), about, cx, |this| {
         this.tab = Tab::Skills;
         this.skills.knowledge = false;
     });
@@ -268,7 +268,7 @@ fn trained_pools<'a>(rules: &'a Rules, character: &'a Character) -> Vec<(String,
 fn magic_values(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Option<Div> {
     let tradition = character.tradition(rules);
     let tradition = tradition.map(|t| display_name(rules, "traditions", &t.id));
-    let tradition = tradition.map(|name| line("Tradition".into(), name, false, cx));
+    let tradition = tradition.map(|name| line(tr!("Tradition").into(), name, false, cx));
     let drain = test_pools(rules, character, character.drain_tests(rules));
     let drain = drain.map(|(label, pool)| {
         let of = Breakdown::pool(rules, label.clone(), &pool);
@@ -277,8 +277,8 @@ fn magic_values(rules: &Rules, character: &Character, cx: &mut Context<Persona>)
     });
     let rows: Vec<_> = tradition.into_iter().chain(drain).collect();
     let (title, open): (_, fn(&mut Persona)) = match character.magic_attribute(rules) {
-        Some(Attribute::Resonance) => ("Resonance", |this| this.tab = Tab::Resonance),
-        _ => ("Magic", |this| this.tab = Tab::Magic),
+        Some(Attribute::Resonance) => (tr!("Resonance"), |this| this.tab = Tab::Resonance),
+        _ => (tr!("Magic"), |this| this.tab = Tab::Magic),
     };
     (!rows.is_empty())
         .then(|| section(title, String::new(), cx, open).child(div().v_flex().children(rows)))
@@ -300,7 +300,7 @@ fn weapons(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> D
             .v_flex()
             .flex_1()
             .min_w_0()
-            .child("Unarmed")
+            .child(tr!("Unarmed"))
             .children(ways("unarmed".into(), unarmed_texts(rules, character), cx)),
     );
     let rows = picks
@@ -311,7 +311,9 @@ fn weapons(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> D
             let texts = weapon_texts(rules, character, pick, *host);
             let carrier = character.carrier(rules, pick, *host);
             let on = carrier.filter(|v| !std::ptr::eq(*v, *pick));
-            let on = on.map_or(String::new(), |v| format!(" on {}", gear_label(rules, v)));
+            let on = on.map_or(String::new(), |v| {
+                tr!(" on {vehicle}", vehicle = gear_label(rules, v))
+            });
             ruled_row(cx).py_1().child(
                 div()
                     .v_flex()
@@ -335,7 +337,7 @@ fn weapons(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> D
             )
         });
     let rows: Vec<_> = rows.chain(itemless).chain([unarmed]).collect();
-    let section = section("Weapons", shown_of(picks.len()), cx, |this| {
+    let section = section(tr!("Weapons"), shown_of(picks.len()), cx, |this| {
         this.tab = Tab::Gear;
         this.gear_area = GearArea::Weapons;
     });
@@ -359,10 +361,15 @@ fn vehicles(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> 
         ruled_row(cx).py_1().child(row.children(values))
     });
     let rows: Vec<_> = rows.collect();
-    let section = section("Vehicles and drones", shown_of(picks.len()), cx, |this| {
-        this.tab = Tab::Gear;
-        this.gear_area = GearArea::Vehicles;
-    });
+    let section = section(
+        tr!("Vehicles and drones"),
+        shown_of(picks.len()),
+        cx,
+        |this| {
+            this.tab = Tab::Gear;
+            this.gear_area = GearArea::Vehicles;
+        },
+    );
     Some(section.child(div().v_flex().children(rows)))
 }
 
@@ -381,7 +388,7 @@ fn lifestyle_costs(rules: &Rules, character: &Character, cx: &mut Context<Person
     let upkeep = upkeep.map(|(label, cost)| line(label, nuyen(cost), false, cx));
     let rows: Vec<_> = rows.chain(upkeep).collect();
     (!rows.is_empty()).then(|| {
-        section("Lifestyle", String::new(), cx, |this| {
+        section(tr!("Lifestyle"), String::new(), cx, |this| {
             this.tab = Tab::Lifestyle
         })
         .child(div().v_flex().children(rows))
@@ -395,8 +402,8 @@ fn quality_names(rules: &Rules, character: &Character, cx: &mut Context<Persona>
     let granted = granted.map(|g| (g.id, display_name(rules, "qualities", g.id)));
     let named: Vec<_> = picked.chain(granted).collect();
     let kinds = [
-        ("Positive", QualityKind::Positive),
-        ("Negative", QualityKind::Negative),
+        (tr!("Positive"), QualityKind::Positive),
+        (tr!("Negative"), QualityKind::Negative),
     ];
     let rows = kinds.into_iter().filter_map(|(label, kind)| {
         let is_kind = |id: &str| rules.qualities.iter().any(|q| q.id == id && q.kind == kind);
@@ -413,7 +420,7 @@ fn quality_names(rules: &Rules, character: &Character, cx: &mut Context<Persona>
     });
     let rows: Vec<_> = rows.collect();
     (!rows.is_empty()).then(|| {
-        section("Qualities", String::new(), cx, |this| {
+        section(tr!("Qualities"), String::new(), cx, |this| {
             this.tab = Tab::Qualities
         })
         .children(rows)

@@ -49,10 +49,10 @@ impl Persona {
             })
         });
         ask(
-            "The profile differs from the saved character. Using it changes:",
+            tr!("The profile differs from the saved character. Using it changes:"),
             changes,
-            vec![("Use the profile", follow)],
-            "Keep the character's rules",
+            vec![(tr!("Use the profile"), follow)],
+            tr!("Keep the character's rules"),
             window,
             cx,
         );
@@ -81,23 +81,23 @@ pub(super) fn profiles_page(rules: &Rules, shown: &str, cx: &mut Context<Persona
         .profiles
         .get(shown)
         .or(settings.profiles.list.first());
-    let done = add_button("profiles-done", "Done", cx, |this, _, cx| {
+    let done = add_button("profiles-done", tr!("Done"), cx, |this, _, cx| {
         this.editing_profile = None;
         cx.notify();
     });
-    let new = add_button("new-profile", "New profile…", cx, |_, window, cx| {
+    let new = add_button("new-profile", tr!("New profile…"), cx, |_, window, cx| {
         let names = cx.global::<Settings>().profiles.list.iter();
         let names: Vec<_> = names.map(|p| p.name.clone()).collect();
         let read = move |name: &str| {
             Some(match names.iter().any(|n| n == name) {
-                true => Err("Another profile has this name".to_string()),
+                true => Err(tr!("Another profile has this name").to_string()),
                 false => Ok(String::new()),
             })
         };
         ask_in(
-            "Name of the new profile",
+            tr!("Name of the new profile"),
             "",
-            "Create",
+            tr!("Create"),
             read,
             window,
             cx,
@@ -115,13 +115,13 @@ pub(super) fn profiles_page(rules: &Rules, shown: &str, cx: &mut Context<Persona
         );
     });
     let page = div().v_flex().gap_4().child(list_head(
-        "Rule profiles",
-        "Characters follow a profile and can extend or override it on their Rules tab.".into(),
+        tr!("Rule profiles"),
+        tr!("Characters follow a profile and can extend or override it on their Rules tab.").into(),
         vec![new.into_any_element(), done.into_any_element()],
         cx,
     ));
     let Some(profile) = profile else {
-        return page.child(muted("No profiles yet.", cx));
+        return page.child(muted(tr!("No profiles yet."), cx));
     };
 
     let name = profile.name.clone();
@@ -135,24 +135,29 @@ pub(super) fn profiles_page(rules: &Rules, shown: &str, cx: &mut Context<Persona
     });
     let pick = menu("shown-profile", name.clone(), names.collect(), cx);
     let deleted = name.clone();
-    let delete = add_button("delete-profile", "Delete…", cx, move |_, window, cx| {
-        let name = deleted.clone();
-        let title = format!("Delete \"{name}\"?");
-        let delete: MenuAction = Rc::new(move |this, window, cx| {
-            this.change_settings(window, cx, |s| {
-                s.profiles.list.retain(|p| p.name != name);
-                s.profiles.new_characters.take_if(|n| *n == name);
-            })
-        });
-        ask(
-            title,
-            vec!["Its characters keep their saved copy of it.".into()],
-            vec![("Delete", delete)],
-            "Cancel",
-            window,
-            cx,
-        );
-    });
+    let delete = add_button(
+        "delete-profile",
+        tr!("Delete…"),
+        cx,
+        move |_, window, cx| {
+            let name = deleted.clone();
+            let title = tr!("Delete {name}?", name = quoted(&name));
+            let delete: MenuAction = Rc::new(move |this, window, cx| {
+                this.change_settings(window, cx, |s| {
+                    s.profiles.list.retain(|p| p.name != name);
+                    s.profiles.new_characters.take_if(|n| *n == name);
+                })
+            });
+            ask(
+                title,
+                vec![tr!("Its characters keep their saved copy of it.").into()],
+                vec![(tr!("Delete"), delete)],
+                tr!("Cancel"),
+                window,
+                cx,
+            );
+        },
+    );
     let starts = settings.profiles.new_characters.as_ref() == Some(&name);
     let start = name.clone();
     let start = toggle(
@@ -164,7 +169,7 @@ pub(super) fn profiles_page(rules: &Rules, shown: &str, cx: &mut Context<Persona
             this.change_settings(window, cx, |s| s.profiles.new_characters = name);
         },
     )
-    .label("New characters start with this profile");
+    .label(tr!("New characters start with this profile"));
 
     let followed = RuleChoices {
         profile: Some(profile.clone()),
@@ -209,11 +214,15 @@ pub(super) fn profiles_page(rules: &Rules, shown: &str, cx: &mut Context<Persona
         },
     );
     page.child(field(
-        "Profile",
+        tr!("Profile"),
         div().h_flex().gap_2().child(pick).child(delete),
         cx,
     ))
     .child(start)
-    .child(field("New characters use", cell(220.0).child(method), cx))
+    .child(field(
+        tr!("New characters use"),
+        cell(220.0).child(method),
+        cx,
+    ))
     .child(columns(480.0, books, options))
 }

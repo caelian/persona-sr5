@@ -116,7 +116,7 @@ fn karma(rules: &Rules, character: &Character, cx: &App) -> Div {
     ]
     .map(|(label, karma)| (label, -i64::from(karma)));
     let (number, about) = left_of(left, budget.to_string(), |n| n.to_string());
-    gauge("Karma", number, about, spent, budget, cx).children(
+    gauge(tr!("Karma"), number, about, spent, budget, cx).children(
         parts
             .into_iter()
             .chain(gains)
@@ -127,8 +127,12 @@ fn karma(rules: &Rules, character: &Character, cx: &App) -> Div {
 
 /// A budget's number and what it says: ("5", "left of 25") or ("3", "over 25").
 pub(super) fn left_of(left: i64, budget: String, show: fn(u64) -> String) -> (String, String) {
-    let about = if left < 0 { "over" } else { "left of" };
-    (show(left.unsigned_abs()), format!("{about} {budget}"))
+    let about = if left < 0 {
+        tr!("over {budget}", budget)
+    } else {
+        tr!("left of {budget}", budget)
+    };
+    (show(left.unsigned_abs()), about)
 }
 
 /// What is left of a budget, over ticks that fill as it is spent.
@@ -187,7 +191,7 @@ fn gauge_ticks(spent: i64, budget: i64) -> i64 {
 
 /// The creation pools, then what the character gets free of Karma.
 fn points(rules: &Rules, character: &Character, cx: &App) -> Div {
-    let mut section = div().v_flex().child(heading("Points left", cx));
+    let mut section = div().v_flex().child(heading(tr!("Points left"), cx));
     for pool in character.pools(rules) {
         let left = i64::from(pool.available) - i64::from(pool.used);
         let bad = left < 0 || (pool.exact && left > 0);
@@ -203,8 +207,12 @@ fn points(rules: &Rules, character: &Character, cx: &App) -> Div {
         section = section.child(line(
             label,
             match left {
-                0.. => format!("{left} of {}", pool.available),
-                _ => format!("{} over {}", -left, pool.available),
+                0.. => tr!("{left} of {available}", left, available = pool.available),
+                _ => tr!(
+                    "{over} over {available}",
+                    over = -left,
+                    available = pool.available
+                ),
             },
             bad,
             cx,
@@ -213,14 +221,19 @@ fn points(rules: &Rules, character: &Character, cx: &App) -> Div {
     let free = character.free_of_karma(rules);
     for (label, free, used) in free.into_iter().filter(|(_, free, _)| *free > 0) {
         let left = free.saturating_sub(used);
-        section = section.child(line(label.into(), format!("{left} of {free}"), false, cx));
+        section = section.child(line(
+            label.into(),
+            tr!("{left} of {available}", left, available = free),
+            false,
+            cx,
+        ));
     }
     let (spent, available) = character.power_points(rules);
     if spent > 0.0 || available > 0.0 {
         let left = available - spent;
         section = section.child(line(
-            "Power Points".into(),
-            format!("{left} of {available}"),
+            tr!("Power Points").into(),
+            tr!("{left} of {available}", left, available),
             left < 0.0,
             cx,
         ));
@@ -230,9 +243,9 @@ fn points(rules: &Rules, character: &Character, cx: &App) -> Div {
 
 /// The problems, errors first; a click opens the tab each is on.
 fn to_fix(rules: &Rules, problems: Vec<Problem>, cx: &mut Context<Persona>) -> Div {
-    let section = div().v_flex().gap_1().child(heading("To fix", cx));
+    let section = div().v_flex().gap_1().child(heading(tr!("To fix"), cx));
     if problems.is_empty() {
-        return section.child(muted("Nothing left to fix.", cx));
+        return section.child(muted(tr!("Nothing left to fix."), cx));
     }
     let rows = problems.into_iter().enumerate().map(|(i, problem)| {
         let area = gear_area_of(rules, &problem.area);
@@ -260,7 +273,7 @@ fn to_fix(rules: &Rules, problems: Vec<Problem>, cx: &mut Context<Persona>) -> D
                     .flex_1()
                     .min_w_0()
                     .child(text.clone())
-                    .child(muted(format!("{tab:?}"), cx).text_xs()),
+                    .child(muted(tab.name(), cx).text_xs()),
             );
         Button::new(("problem", i))
             .ghost()
@@ -292,11 +305,11 @@ fn to_fix(rules: &Rules, problems: Vec<Problem>, cx: &mut Context<Persona>) -> D
 pub(super) fn with_names(rules: &Rules, message: &str) -> String {
     let mut shown = String::new();
     let mut rest = message;
-    while let Some((before, quoted)) = rest.split_once('`')
-        && let Some((id, after)) = quoted.split_once('`')
+    while let Some((before, after)) = rest.split_once('`')
+        && let Some((id, after)) = after.split_once('`')
     {
         shown += before;
-        shown += &name_of(rules, id).map_or(format!("\"{id}\""), String::clone);
+        shown += &name_of(rules, id).map_or(quoted(id), String::clone);
         rest = after;
     }
     shown + rest

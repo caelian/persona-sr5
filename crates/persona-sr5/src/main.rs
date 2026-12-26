@@ -41,7 +41,7 @@ use persona_sr5_core::character::{
 };
 use persona_sr5_core::edit::*;
 use persona_sr5_core::files::replace_file;
-use persona_sr5_core::language::{Language, text, translated};
+use persona_sr5_core::language::{Language, in_sentence, text, translated};
 use persona_sr5_core::names::*;
 use persona_sr5_core::profiles::*;
 use persona_sr5_core::rules::{
@@ -198,6 +198,24 @@ enum Tab {
 }
 
 impl Tab {
+    fn name(self) -> &'static str {
+        match self {
+            Tab::Overview => tr!("Overview"),
+            Tab::Rules => tr!("Rules"),
+            Tab::Creation => tr!("Creation"),
+            Tab::Attributes => tr!("Attributes"),
+            Tab::Magic => tr!("Magic"),
+            Tab::Resonance => tr!("Resonance"),
+            Tab::Drake => tr!("Drake"),
+            Tab::Qualities => tr!("Qualities"),
+            Tab::Skills => tr!("Skills"),
+            Tab::Gear => tr!("Gear"),
+            Tab::Matrix => tr!("Matrix"),
+            Tab::Lifestyle => tr!("Lifestyle"),
+            Tab::Contacts => tr!("Contacts"),
+        }
+    }
+
     /// Where a character opens: a new one, without a file yet, has nothing to sum up.
     fn first(path: Option<&Path>) -> Self {
         path.map_or(Tab::Creation, |_| Tab::Overview)
@@ -287,7 +305,7 @@ impl Persona {
             .map_err(|e| e.to_string())
             .and_then(|text| replace_file(&path, &text, false).map_err(|e| e.to_string()));
         if let Err(e) = written {
-            let message = format!("Couldn't save {}: {e}", file_name(&path));
+            let message = tr!("Couldn't save {file}: {e}", file = file_name(&path), e);
             window.push_notification(Notification::error(message), cx);
             return false;
         }
@@ -350,7 +368,7 @@ impl Persona {
         let Some(character) = self.character.as_ref().filter(|_| self.unsaved()) else {
             return true;
         };
-        let title = format!("Save changes to \"{}\"?", character.name);
+        let title = tr!("Save changes to {name}?", name = quoted(&character.name));
         let save_first: MenuAction = Rc::new(move |_, window, cx| {
             cx.spawn_in(window, async move |this, cx| {
                 if save(this.clone(), false, cx).await {
@@ -365,8 +383,8 @@ impl Persona {
         ask(
             title,
             Vec::new(),
-            vec![("Save", save_first), ("Discard changes", discard)],
-            "Cancel",
+            vec![(tr!("Save"), save_first), (tr!("Discard changes"), discard)],
+            tr!("Cancel"),
             window,
             cx,
         );
@@ -405,14 +423,11 @@ impl Persona {
                     .child(img(logo.clone()).size(px(320.0)))
                     .child(div().font_semibold().child("Persona"))
                     .child(concat!("Version ", env!("CARGO_PKG_VERSION")))
-                    .child("Shadowrun 5 character builder")
-                    .child("Licensed under BSD-3-Clause")
-                    .child(
-                        div()
-                            .text_sm()
-                            .text_center()
-                            .child("Unofficial fan tool. Shadowrun is a trademark of its owners."),
-                    ),
+                    .child(tr!("Shadowrun 5 character builder"))
+                    .child(tr!("Licensed under BSD-3-Clause"))
+                    .child(div().text_sm().text_center().child(tr!(
+                        "Unofficial fan tool. Shadowrun is a trademark of its owners."
+                    ))),
             )
         });
     }
@@ -424,7 +439,7 @@ impl Persona {
         change: impl FnOnce(&mut Settings),
     ) {
         if let Err(e) = change_settings(cx, self.character.is_some(), change) {
-            let message = format!("The settings were not saved: {e}");
+            let message = tr!("The settings were not saved: {e}", e);
             window.push_notification(Notification::error(message), cx);
         }
     }
@@ -569,7 +584,7 @@ fn tab_bar(
 ) -> TabBar {
     let danger = cx.theme().danger;
     let tabs = shown.iter().map(|&tab| {
-        let item = TabItem::new().label(format!("{tab:?}"));
+        let item = TabItem::new().label(tab.name());
         if problems.iter().any(|p| p.error && p.tab == tab) {
             item.suffix(div().ml_2().size(px(7.0)).rounded_full().bg(danger))
         } else {
@@ -605,7 +620,8 @@ impl Render for Persona {
         let mut side = None;
         let body = match (self.rules.as_ref(), &self.character) {
             (Err(errors), _) => {
-                messages("Rules data failed to load", errors, cx.theme().danger).into_any_element()
+                messages(tr!("Rules data failed to load"), errors, cx.theme().danger)
+                    .into_any_element()
             }
             (Ok(rules), _) if self.editing_profile.is_some() => {
                 let shown = self.editing_profile.as_deref().unwrap_or_default();
@@ -617,15 +633,19 @@ impl Render for Persona {
                 .items_center()
                 .justify_center()
                 .gap_4()
-                .child(muted("No character open", cx))
+                .child(muted(tr!("No character open"), cx))
                 .child(
                     div()
                         .h_flex()
                         .gap_2()
-                        .child(Button::new("start-new").label("New character").on_click(
-                            cx.listener(|this, _, window, cx| this.new_character(&New, window, cx)),
-                        ))
-                        .child(Button::new("start-open").label("Open…").on_click(
+                        .child(
+                            Button::new("start-new")
+                                .label(tr!("New character"))
+                                .on_click(cx.listener(|this, _, window, cx| {
+                                    this.new_character(&New, window, cx)
+                                })),
+                        )
+                        .child(Button::new("start-open").label(tr!("Open…")).on_click(
                             cx.listener(|this, _, window, cx| this.open(&Open, window, cx)),
                         )),
                 )
@@ -754,7 +774,7 @@ fn read_character(path: &Path) -> Result<Character, String> {
     std::fs::read_to_string(path)
         .map_err(|e| e.to_string())
         .and_then(|text| Character::parse(&text))
-        .map_err(|e| format!("Couldn't open {}: {e}", file_name(path)))
+        .map_err(|e| tr!("Couldn't open {file}: {e}", file = file_name(path), e))
 }
 
 fn file_name(path: &Path) -> String {

@@ -2,11 +2,12 @@
 
 use crate::character::{
     Bonus, Character, ComplexFormPick, CreationMethod, EntertainmentPick, Formula, GearPick,
-    LifestylePick, PowerPick, RitualPick, Scope, Side, Source, Specialized, ritual_spirit,
+    KnowledgeKind, Level, LifestylePick, MentorSide, PowerPick, RitualPick, Scope, Side, Source,
+    Specialized, ritual_spirit,
 };
 use crate::rules::{
-    AdeptPower, Attribute, Book, GearChoice, Limit, MatrixAttribute, RAW, Rules, SpellCategory,
-    Test,
+    AdeptPower, Attribute, Book, GearChoice, Limit, MatrixAttribute, RAW, Rules, SkillCategory,
+    SpellCategory, Test,
 };
 use crate::tr;
 
@@ -272,6 +273,57 @@ pub fn spells_name(category: SpellCategory) -> &'static str {
         SpellCategory::Health => tr!("Health spells"),
         SpellCategory::Illusion => tr!("Illusion spells"),
         SpellCategory::Manipulation => tr!("Manipulation spells"),
+    }
+}
+
+pub fn skill_category_name(category: SkillCategory) -> &'static str {
+    match category {
+        SkillCategory::Combat => tr!("Combat"),
+        SkillCategory::Physical => tr!("Physical"),
+        SkillCategory::Social => tr!("Social"),
+        SkillCategory::Magical => tr!("Magical"),
+        SkillCategory::Resonance => tr!("Resonance"),
+        SkillCategory::Technical => tr!("Technical"),
+        SkillCategory::Vehicle => tr!("Vehicle"),
+    }
+}
+
+/// The skills in the category.
+pub fn skills_name(category: SkillCategory) -> &'static str {
+    match category {
+        SkillCategory::Combat => tr!("Combat skills"),
+        SkillCategory::Physical => tr!("Physical skills"),
+        SkillCategory::Social => tr!("Social skills"),
+        SkillCategory::Magical => tr!("Magical skills"),
+        SkillCategory::Resonance => tr!("Resonance skills"),
+        SkillCategory::Technical => tr!("Technical skills"),
+        SkillCategory::Vehicle => tr!("Vehicle skills"),
+    }
+}
+
+pub fn knowledge_kind_name(kind: KnowledgeKind) -> &'static str {
+    match kind {
+        KnowledgeKind::Street => tr!("Street"),
+        KnowledgeKind::Academic => tr!("Academic"),
+        KnowledgeKind::Professional => tr!("Professional"),
+        KnowledgeKind::Interest => tr!("Interest"),
+        KnowledgeKind::Language => tr!("Language"),
+    }
+}
+
+pub fn level_name(level: Level) -> &'static str {
+    match level {
+        Level::Street => tr!("Street"),
+        Level::Standard => tr!("Standard"),
+        Level::Prime => tr!("Prime"),
+    }
+}
+
+/// Whose advantage a mentor gives.
+pub fn mentor_side_name(side: MentorSide) -> &'static str {
+    match side {
+        MentorSide::Magician => tr!("Magician"),
+        MentorSide::Adept => tr!("Adept"),
     }
 }
 

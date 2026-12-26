@@ -31,13 +31,13 @@ pub(super) fn ask_nuyen(
         Some(match parse_nuyen(text) {
             _ if text.is_empty() => Ok(String::new()),
             Some(amount) => Ok(nuyen(amount)),
-            None => Err(WHOLE_NUYEN.to_string()),
+            None => Err(whole_nuyen().to_string()),
         })
     };
     ask_in(
         title,
         "",
-        "Apply",
+        tr!("Apply"),
         read,
         window,
         cx,
@@ -85,7 +85,7 @@ pub(super) fn ask_in(
         });
         let enter = submit.clone();
         let cancel = Button::new("cancel")
-            .label("Cancel")
+            .label(tr!("Cancel"))
             .on_click(|_, window, cx| window.close_dialog(cx));
         let take = Button::new("take")
             .label(button)
@@ -244,7 +244,7 @@ pub(super) fn list_head(
 /// The width of a `stepper`'s column.
 pub(super) const STEPPER: f32 = 84.0;
 /// The same for a `remove_button`.
-pub(super) const REMOVE: f32 = 66.0;
+pub(super) const REMOVE: f32 = 80.0;
 
 /// The muted line of column titles.
 pub(super) fn head_row(cx: &App) -> Div {
@@ -345,7 +345,7 @@ pub(super) fn source_text(
     id: &str,
 ) -> Option<(&'static str, String)> {
     let text = page_reference(rules, category, id, |book| &book.name)?;
-    Some(("Source", text))
+    Some((tr!("Source"), text))
 }
 
 pub(super) fn add_button(
@@ -368,7 +368,7 @@ pub(super) fn remove_button(
     remove: impl Fn(&mut Persona, &mut Window, &mut Context<Persona>) + 'static,
 ) -> Button {
     Button::new(SharedString::from(id))
-        .label("Remove")
+        .label(tr!("Remove"))
         .small()
         .compact()
         .on_click(cx.listener(move |this, _, window, cx| remove(this, window, cx)))
@@ -459,9 +459,9 @@ pub(super) fn steps(
             return button.into_any_element();
         }
         let end = if lowers {
-            format!("At least {min}")
+            tr!("At least {min}", min)
         } else {
-            format!("At most {max}")
+            tr!("At most {max}", max)
         };
         with_tooltip(format!("{id}{label}-end"), end, button).into_any_element()
     };
@@ -529,9 +529,13 @@ pub(super) fn ask_action(
     let set = Rc::new(set);
     Rc::new(move |_, window, cx| {
         let set = set.clone();
-        ask_text(title.clone(), "Apply", window, cx, move |r, c, text| {
-            set(r, c, text)
-        })
+        ask_text(
+            title.clone(),
+            tr!("Apply"),
+            window,
+            cx,
+            move |r, c, text| set(r, c, text),
+        )
     })
 }
 
@@ -632,10 +636,10 @@ pub(super) fn none_select<'a>(
     cx: &mut Context<Persona>,
     set: impl Fn(&Rules, &mut Character, Option<String>) + 'static,
 ) -> AnyElement {
-    let options = std::iter::once(("None".to_string(), None))
+    let options = std::iter::once((tr!("None").to_string(), None))
         .chain(ids.into_iter().map(|id| (name(id), Some(id.to_owned()))))
         .collect();
-    let label = current.map_or("None".to_string(), &name);
+    let label = current.map_or(tr!("None").to_string(), &name);
     select(id, label, options, cx, set)
 }
 
@@ -663,7 +667,14 @@ pub(super) fn edit_with_rules(
 }
 
 /// Why `parse_nuyen` takes no other text.
-pub(super) const WHOLE_NUYEN: &str = "Whole numbers only, just the digits";
+pub(super) fn whole_nuyen() -> &'static str {
+    tr!("Whole numbers only, just the digits")
+}
+
+/// Text of the player's own within one of the app's.
+pub(super) fn quoted(text: &str) -> String {
+    format!("\"{text}\"")
+}
 
 /// The whole amount typed, digits only: a point or comma could be thousands or decimals.
 pub(super) fn parse_nuyen(text: &str) -> Option<u32> {

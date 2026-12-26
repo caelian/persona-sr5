@@ -10,15 +10,15 @@ pub(super) fn phases(drug: &Drug) -> Vec<(String, Option<DrugPhase>)> {
     let afterwards = drug.has_aftermath().then_some(Some(DrugPhase::Afterwards));
     let phases = [None, Some(DrugPhase::InEffect)].into_iter();
     let phases = phases.chain(afterwards);
-    phases.map(|p| (phase_title(p).to_owned(), p)).collect()
+    phases.map(|p| (phase_title(p), p)).collect()
 }
 
-pub(super) fn phase_title(phase: Option<DrugPhase>) -> &'static str {
-    match phase {
-        None => "Not taken",
-        Some(DrugPhase::InEffect) => "In effect",
-        Some(DrugPhase::Afterwards) => "Afterwards",
-    }
+pub(super) fn phase_title(phase: Option<DrugPhase>) -> String {
+    capitalized(match phase {
+        None => tr!("Not taken"),
+        Some(DrugPhase::InEffect) => tr!("In effect"),
+        Some(DrugPhase::Afterwards) => tr!("Afterwards"),
+    })
 }
 
 /// "Inhalation · Immediate · Lasts 10 x 1D6 minutes · Addiction 8, threshold 3, …", what it does
@@ -45,10 +45,14 @@ pub(super) fn drug_lines(rules: &Rules, character: &Character, pick: &GearPick) 
         let title = phase_title(Some(phase));
         (!texts.is_empty()).then(|| format!("{title}: {}", texts.join(" · ")))
     };
-    let crash = (drug.crash > 0).then(|| format!("{} Stun damage, unresisted", drug.crash));
+    let crash =
+        (drug.crash > 0).then(|| tr!("{damage} Stun damage, unresisted", damage = drug.crash));
     let outdone = character.drug_outdone_by(rules, pick).map(|implant| {
         let implant = gear_label(rules, implant);
-        format!("Doesn't raise Reaction or Initiative beside {implant}, which is in use")
+        tr!(
+            "Doesn't raise Reaction or Initiative beside {implant}, which is in use",
+            implant
+        )
     });
     // What has worn off already did its harm.
     let overdose = character.overdose(rules, pick);
@@ -56,11 +60,18 @@ pub(super) fn drug_lines(rules: &Rules, character: &Character, pick: &GearPick) 
     let overdose = overdose.map(|(others, damage)| {
         let others: Vec<_> = others.iter().map(|p| gear_label(rules, p)).collect();
         let others = others.join(", ");
-        format!("Overdose if taken while on {others}: DV {damage}S, resisted with Body + Willpower")
+        tr!(
+            "Overdose if taken while on {others}: DV {damage}S, resisted with Body + Willpower",
+            others,
+            damage
+        )
     });
     let second = character.second_dose(rules, pick);
     let second = second.map(|damage| {
-        format!("Overdose with another dose: DV {damage}S, resisted with Body + Willpower")
+        tr!(
+            "Overdose with another dose: DV {damage}S, resisted with Body + Willpower",
+            damage
+        )
     });
     std::iter::once(about.join(" · "))
         .chain(phase(DrugPhase::InEffect, None))
@@ -72,7 +83,7 @@ pub(super) fn drug_lines(rules: &Rules, character: &Character, pick: &GearPick) 
 }
 
 /// "In effect", also of a drug in the item.
-pub(super) fn taken_title(rules: &Rules, pick: &GearPick) -> Option<&'static str> {
+pub(super) fn taken_title(rules: &Rules, pick: &GearPick) -> Option<String> {
     let dose = || pick.dose(rules).and_then(|dose| dose.taken);
     let phase = pick.taken.or_else(dose)?;
     Some(phase_title(Some(phase)))
@@ -102,10 +113,16 @@ fn duration_text(duration: Duration, body: u8) -> String {
     match duration {
         Duration::Hours(most) => {
             let hours = Duration::hours_left(most, body);
-            format!("Lasts {}", counted(hours.into(), tr!("hour"), tr!("hours")))
+            tr!(
+                "Lasts {time}",
+                time = counted(hours.into(), tr!("hour"), tr!("hours"))
+            )
         }
-        Duration::TensOfMinutes => "Lasts 10 x 1D6 minutes".to_owned(),
-        Duration::Days(days) => format!("Lasts {}", counted(days.into(), tr!("day"), tr!("days"))),
+        Duration::TensOfMinutes => tr!("Lasts 10 x 1D6 minutes").to_owned(),
+        Duration::Days(days) => tr!(
+            "Lasts {time}",
+            time = counted(days.into(), tr!("day"), tr!("days"))
+        ),
     }
 }
 
@@ -115,13 +132,13 @@ pub(super) fn habit_text(habit: &Habit) -> Option<String> {
     let weeks = habit.weeks().and_then(|n| u16::try_from(n).ok());
     let threshold = habit.threshold?;
     let texts = [
-        habit.rating.map(|n| format!("Addiction {n}")),
-        Some(format!("threshold {threshold}")),
+        habit.rating.map(|n| tr!("Addiction {n}", n)),
+        Some(tr!("threshold {threshold}", threshold)),
         habit.kind.map(|kind| dependency_name(kind).to_owned()),
         weeks.map(|n| {
-            format!(
-                "test after {} of use in a row",
-                counted(n, tr!("week"), tr!("weeks"))
+            tr!(
+                "test after {time} of use in a row",
+                time = counted(n, tr!("week"), tr!("weeks"))
             )
         }),
     ];
@@ -130,9 +147,9 @@ pub(super) fn habit_text(habit: &Habit) -> Option<String> {
 
 pub(super) fn dependency_name(kind: Dependency) -> &'static str {
     match kind {
-        Dependency::Psychological => "psychological",
-        Dependency::Physiological => "physiological",
-        Dependency::Both => "psychological and physiological",
+        Dependency::Psychological => tr!("psychological"),
+        Dependency::Physiological => tr!("physiological"),
+        Dependency::Both => tr!("psychological and physiological"),
     }
 }
 
@@ -170,7 +187,7 @@ mod tests {
             with: vec![drug("drug/bliss", Some(DrugPhase::InEffect))],
             ..drug("medical/disposable-syringe", None)
         };
-        assert_eq!(taken_title(&rules, &syringe), Some("In effect"));
+        assert_eq!(taken_title(&rules, &syringe), Some("In effect".into()));
         assert!(drug_notes(&rules, &human, &syringe)[0].starts_with("Bliss: Inhalation"));
         let chip = drug("btl/moodchip", None);
         let addiction = "Addiction 6, threshold 2, psychological, \

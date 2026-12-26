@@ -460,9 +460,10 @@ pub(super) fn bonus_text(rules: &Rules, bonus: &SourceBonus) -> (String, String)
             Stat::NoWoundModifiers
             | Stat::UnarmedPhysical
             | Stat::UnarmedEither
+            | Stat::SecondArms
             | Stat::ReducedToOne(_),
         ) => String::new(),
-        BonusTo::Stat(Stat::LifestyleCost) => format!("{:+}%", bonus.by),
+        BonusTo::Stat(Stat::LifestyleCost | Stat::ClothingCost) => format!("{:+}%", bonus.by),
         BonusTo::Stat(Stat::Upkeep) => format!("+{}", nuyen(bonus.by.unsigned_abs())),
         _ => by_text(bonus.kind, bonus.by),
     };
@@ -472,31 +473,50 @@ pub(super) fn bonus_text(rules: &Rules, bonus: &SourceBonus) -> (String, String)
         (None, BonusTo::Attribute(a)) => attribute_name(*a).into(),
         (None, BonusTo::Limit(l)) => tr!("{limit} limit", limit = limit_name(*l)),
         (None, BonusTo::Stat(stat)) => match stat {
-            Stat::InitiativeDice => "Initiative dice".into(),
-            Stat::ConditionMonitors => "Both condition monitors".into(),
-            Stat::ReducedToOne(a) => format!("{} is reduced to 1", attribute_name(*a)),
-            Stat::AllLimits => "All limits".into(),
-            Stat::HighPainTolerance => "Ignored for wound modifiers (High Pain Tolerance)".into(),
-            Stat::WoundBoxesIgnored => "Ignored for wound modifiers".into(),
-            Stat::WoundBoxesShared => "Ignored for wound modifiers, on either monitor".into(),
-            Stat::FreeSpells => "Free spells".into(),
-            Stat::NoWoundModifiers => "No wound modifiers".into(),
-            Stat::BowStrength => "Strength for the Rating of a bow".into(),
-            Stat::ThrowingRange => "Strength for throwing range".into(),
-            Stat::UnarmedAp => "Unarmed AP".into(),
-            Stat::UnarmedDamage => "Unarmed damage".into(),
-            Stat::UnarmedPhysical => "Unarmed attacks do Physical damage".into(),
-            Stat::UnarmedEither => "Unarmed attacks do Physical or Stun damage".into(),
-            Stat::SpiritServices(_) => "Services of each spirit".into(),
-            Stat::FocusAddiction => "Magic against focus addiction".into(),
-            Stat::WeaponModifications => "Points to modify one weapon".into(),
-            Stat::ToxinPower => "Power of toxins".into(),
-            Stat::HiddenItems => "Concealability of hidden items".into(),
-            Stat::LifestyleCost => "Lifestyle cost".into(),
-            Stat::Stigma => "Social stigma, every third is -1 Social limit".into(),
-            Stat::Upkeep => "a month unless a lifestyle is High or better".into(),
+            Stat::InitiativeDice => tr!("Initiative dice").into(),
+            Stat::ConditionMonitors => tr!("Both condition monitors").into(),
+            Stat::ReducedToOne(a) => tr!(
+                "{attribute} is reduced to 1",
+                attribute = attribute_name(*a)
+            ),
+            Stat::AllLimits => tr!("All limits").into(),
+            Stat::HighPainTolerance => {
+                tr!("Ignored for wound modifiers (High Pain Tolerance)").into()
+            }
+            Stat::WoundBoxesIgnored => tr!("Ignored for wound modifiers").into(),
+            Stat::WoundBoxesShared => tr!("Ignored for wound modifiers, on either monitor").into(),
+            Stat::FreeSpells => tr!("Free spells").into(),
+            Stat::NoWoundModifiers => tr!("No wound modifiers").into(),
+            Stat::BowStrength => tr!("Strength for the Rating of a bow").into(),
+            Stat::ThrowingRange => tr!("Strength for throwing range").into(),
+            Stat::UnarmedAp => tr!("Unarmed AP").into(),
+            Stat::UnarmedDamage => tr!("Unarmed damage").into(),
+            Stat::UnarmedPhysical => tr!("Unarmed attacks do Physical damage").into(),
+            Stat::UnarmedEither => tr!("Unarmed attacks do Physical or Stun damage").into(),
+            Stat::SpiritServices(_) => tr!("Services of each spirit").into(),
+            Stat::FocusAddiction => tr!("Magic against focus addiction").into(),
+            Stat::WeaponModifications => tr!("Points to modify one weapon").into(),
+            Stat::ToxinPower => tr!("Power of toxins").into(),
+            Stat::HiddenItems => tr!("Concealability of hidden items").into(),
+            Stat::LifestyleCost => tr!("Lifestyle cost").into(),
+            Stat::Stigma => tr!("Social stigma, every third is -1 Social limit").into(),
+            Stat::Upkeep => tr!("a month unless a lifestyle is High or better").into(),
             Stat::Matrix(a) => matrix_attribute_name(*a).into(),
-            Stat::ProgramSlots => "Programs at the same time".into(),
+            Stat::ProgramSlots => tr!("Programs at the same time").into(),
+            Stat::Armor => tr!("Armor").into(),
+            Stat::HardenedArmor => tr!("Hardened armor").into(),
+            Stat::HardenedMysticArmor => tr!("Hardened mystic armor").into(),
+            Stat::BiofeedbackFiltering => tr!("Biofeedback filtering").into(),
+            Stat::Reach => tr!("Reach").into(),
+            Stat::Notoriety => tr!("Notoriety").into(),
+            Stat::Overflow => tr!("Overflow").into(),
+            Stat::PhysicalMonitor => tr!("Physical monitor").into(),
+            Stat::WalkRate => tr!("Walk rate").into(),
+            Stat::RunRate => tr!("Run rate").into(),
+            Stat::SprintPerHit => tr!("Sprint, per hit").into(),
+            Stat::ClothingCost => tr!("Cost of clothing and armor").into(),
+            Stat::SecondArms => tr!("A second pair of arms").into(),
+            Stat::KickDamage => tr!("Kick damage").into(),
             stat => format!("{stat:?}"),
         },
         (None, BonusTo::Skill(SkillKey::Active(id, detail))) => {
@@ -504,7 +524,7 @@ pub(super) fn bonus_text(rules: &Rules, bonus: &SourceBonus) -> (String, String)
         }
         (None, BonusTo::Skill(SkillKey::Knowledge(name))) => (*name).to_owned(),
         (None, BonusTo::Pool(pool)) => pool_name(rules, pool),
-        (None, BonusTo::Situation) => "Situational".into(),
+        (None, BonusTo::Situation) => tr!("Situational").into(),
     };
     (label, by)
 }
@@ -514,15 +534,21 @@ fn pool_name(rules: &Rules, pool: &PoolTarget) -> String {
     let spirits = |id: &str| display_name(rules, "spirits", id);
     match pool {
         PoolTarget::Test(test) => test_name(*test).into(),
-        PoolTarget::All => "All tests".into(),
-        PoolTarget::Actions => "All actions".into(),
-        PoolTarget::Attributes(kind) => format!("Tests with a {kind:?} attribute"),
-        PoolTarget::Dependency => "Tests withdrawal affects".into(),
-        PoolTarget::Attribute(a) => format!("Tests with {}", attribute_name(*a)),
-        PoolTarget::Category(category) => format!("{category:?} skills"),
-        PoolTarget::SpellCategory(category) => format!("{category:?} spells"),
+        PoolTarget::All => tr!("All tests").into(),
+        PoolTarget::Actions => tr!("All actions").into(),
+        PoolTarget::Attributes(kind) => match kind {
+            AttributeKind::Physical => tr!("Tests with a Physical attribute").into(),
+            AttributeKind::Mental => tr!("Tests with a Mental attribute").into(),
+        },
+        PoolTarget::Dependency => tr!("Tests withdrawal affects").into(),
+        PoolTarget::Attribute(a) => tr!("Tests with {attribute}", attribute = attribute_name(*a)),
+        PoolTarget::Category(category) => skills_name(*category).into(),
+        PoolTarget::SpellCategory(category) => spells_name(*category).into(),
         PoolTarget::ChosenSpells(skill) => {
-            format!("{} (chosen spells)", display_name(rules, "skills", skill))
+            tr!(
+                "{skill} (chosen spells)",
+                skill = display_name(rules, "skills", skill)
+            )
         }
         PoolTarget::Spirit {
             skill,
@@ -532,10 +558,14 @@ fn pool_name(rules: &Rules, pool: &PoolTarget) -> String {
             let skill = display_name(rules, "skills", skill);
             match spirit {
                 Some(SkillRef::Id(id)) => format!("{skill} ({})", spirits(id)),
-                Some(SkillRef::Chosen) => format!("{skill} (chosen spirit)"),
+                Some(SkillRef::Chosen) => tr!("{skill} (chosen spirit)", skill),
                 None => {
                     let except: Vec<_> = except.iter().map(|id| spirits(id)).collect();
-                    format!("{skill} (all but {})", except.join(", "))
+                    tr!(
+                        "{skill} (all but {spirits})",
+                        skill,
+                        spirits = except.join(", ")
+                    )
                 }
             }
         }

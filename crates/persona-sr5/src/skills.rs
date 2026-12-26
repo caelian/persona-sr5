@@ -11,7 +11,7 @@ const CATEGORIES: [SkillCategory; 7] = [
 ];
 
 /// Column widths of the active skills; the name takes the rest.
-pub(super) const DICE: f32 = 36.0;
+pub(super) const DICE: f32 = 44.0;
 const SPECIALIZATION: f32 = 150.0;
 pub(super) const PAID: f32 = 36.0;
 
@@ -44,7 +44,7 @@ pub(super) fn skills(
 ) -> impl IntoElement + use<> {
     let switch = view_switch(
         "skills-view",
-        ["Active skills", "Knowledge and languages"].map(|l| TabItem::new().label(l)),
+        [tr!("Active skills"), tr!("Knowledge and languages")].map(|l| TabItem::new().label(l)),
         usize::from(view.knowledge),
         cx,
         |this, i| this.skills.knowledge = i == 1,
@@ -60,7 +60,7 @@ pub(super) fn skills(
     }
     bar = bar.child(
         Checkbox::new("trained-only")
-            .label("Only trained skills")
+            .label(tr!("Only trained skills"))
             .checked(view.trained_only)
             .on_click(cx.listener(|this, &on, _, cx| {
                 this.skills.trained_only = on;
@@ -109,7 +109,7 @@ fn group_list(
             label = label.text_color(cx.theme().muted_foreground);
         }
         if free > 0 {
-            label = label.child(note(format!("free {free}"), cx));
+            label = label.child(note(tr!("free {free}", free), cx));
         }
         let group = id.to_string();
         let pick = Button::new(SharedString::from(format!("pick-{id}")))
@@ -134,7 +134,7 @@ fn group_list(
     div()
         .id("skill-groups")
         .v_flex()
-        .child(head_row(cx).pl_2().child("Skill groups"))
+        .child(head_row(cx).pl_2().child(tr!("Skill groups")))
         .child(list)
 }
 
@@ -175,15 +175,15 @@ fn skill_list(
     let mut header = head_row(cx)
         .gap_2()
         .px_2()
-        .child(div().flex_1().child("Skill"))
-        .child(cell(DICE).child("Dice"))
-        .child(cell(STEPPER).child("Rating"));
+        .child(div().flex_1().child(tr!("Skill")))
+        .child(cell(DICE).child(tr!("Dice")))
+        .child(cell(STEPPER).child(tr!("Rating")));
     if with_points {
-        header = header.child(cell(STEPPER).child("From points"));
+        header = header.child(cell(STEPPER).child(tr!("From points")));
     }
-    header = header.child(cell(SPECIALIZATION).child("Specialization"));
+    header = header.child(cell(SPECIALIZATION).child(tr!("Specialization")));
     if with_points {
-        header = header.child(cell(PAID).child("Point"));
+        header = header.child(cell(PAID).child(tr!("Point")));
     }
     let mut rows = vec![header.into_any_element()];
     let mut first_picked = None;
@@ -225,7 +225,7 @@ fn skill_list(
             }
         }
         if rows.len() > title {
-            let title_row = list_title(format!("{category:?}"), cx);
+            let title_row = list_title(skill_category_name(category), cx);
             rows.insert(title, title_row.into_any_element());
             if let Some(i) = first_picked.as_mut().filter(|i| **i >= title) {
                 *i += 1;
@@ -360,7 +360,7 @@ fn add_specific_row(
     cx: &mut Context<Persona>,
 ) -> AnyElement {
     let name = display_name(rules, "skills", &skill.id);
-    let title = SharedString::from(format!("Add {name}"));
+    let title = SharedString::from(tr!("Add {name}", name));
     let id = skill.id.clone();
     table_row(format!("{id}-add"), skill.group.as_deref(), view, cx)
         .gap_2()
@@ -368,15 +368,21 @@ fn add_specific_row(
         .child(name_cell(name, abbreviation(skill.attribute), true, cx))
         .child(
             Button::new(SharedString::from(format!("{id}-add")))
-                .label("Add…")
+                .label(tr!("Add…"))
                 .small()
                 .compact()
                 .on_click(cx.listener(move |_, _, window, cx| {
                     let id = id.clone();
-                    ask_text(title.clone(), "Add", window, cx, move |r, c, detail| {
-                        // An existing detail is reused, never listed twice.
-                        edit_skill(r, c, &id, Some(&detail), 0, |p| p.rating = p.rating.max(1))
-                    });
+                    ask_text(
+                        title.clone(),
+                        tr!("Add"),
+                        window,
+                        cx,
+                        move |r, c, detail| {
+                            // An existing detail is reused, never listed twice.
+                            edit_skill(r, c, &id, Some(&detail), 0, |p| p.rating = p.rating.max(1))
+                        },
+                    );
                 })),
         )
         .into_any_element()
@@ -422,15 +428,15 @@ fn skill_row(
     let key = format!("{id}-{}", detail.as_deref().unwrap_or_default());
     let mut about = abbreviation(skill.attribute);
     if free > 0 {
-        about += &format!(" · free {free}");
+        about += &tr!(" · free {free}", free);
     }
     if group > 0 && rating == group {
-        about += " · from group";
+        about += tr!(" · from group");
     }
     let pool = character.dice_pool(rules, id, detail.as_deref());
     let soft = pool.as_ref().and_then(DicePool::skillsoft);
     if let Some(soft) = soft {
-        about += &format!(" · activesoft {soft}");
+        about += &tr!(" · activesoft {soft}", soft);
     }
     let picked = skill.group.is_some() && skill.group == view.group;
     let name = name_cell(
@@ -446,7 +452,8 @@ fn skill_row(
     let mut row = table_row(key.clone(), skill.group.as_deref(), view, cx)
         .gap_2()
         .px_2()
-        .child(name)
+        // Room for the dice's dot beside a name that wraps.
+        .child(name.pr_2())
         .child(dice_cell(dice))
         .child(cell(STEPPER).child(stepper(
             format!("{key}-rating"),
@@ -475,7 +482,7 @@ fn skill_row(
                     .map(spec_name)
                     .or_else(|| p.custom_specializations.first().cloned())
             })
-            .unwrap_or("None".to_string());
+            .unwrap_or(tr!("None").to_string());
         let set = {
             let (id, detail) = (id.clone(), detail.clone());
             move |r: &Rules, c: &mut Character, listed: Option<String>, custom: Option<String>| {
@@ -533,7 +540,7 @@ pub(super) fn specialization_menu(
         let set = set.clone();
         let title = match detail {
             Some(detail) => format!("{of}: {detail}"),
-            None => format!("Specialization in {of}"),
+            None => tr!("Specialization in {of}", of),
         };
         ask_action(title, move |r, c, text| set(r, c, None, Some(text)))
     };
@@ -549,7 +556,7 @@ pub(super) fn specialization_nodes(
     choose: impl Fn(Option<String>) -> MenuAction,
     ask: impl Fn(Option<&str>) -> MenuAction,
 ) -> Vec<Node> {
-    let mut nodes = vec![Node::Item("None".into(), choose(None))];
+    let mut nodes = vec![Node::Item(tr!("None").into(), choose(None))];
     nodes.extend(listed.into_iter().map(|(name, s)| {
         let Some(detail) = asked_detail(&name) else {
             return Node::Item(name, choose(Some(s)));
@@ -561,10 +568,10 @@ pub(super) fn specialization_nodes(
         }
         let usual = usual.into_iter();
         let usual = usual.map(|name| Node::Item(name.clone(), choose(Some(name))));
-        let other = Node::Item("Other…".into(), other);
+        let other = Node::Item(tr!("Other…").into(), other);
         Node::Group(detail.into(), usual.chain([other]).collect())
     }));
-    nodes.push(Node::Item("Custom…".into(), ask(None)));
+    nodes.push(Node::Item(tr!("Custom…").into(), ask(None)));
     nodes
 }
 
@@ -578,7 +585,7 @@ pub(super) fn paid_with_point(
     let toggle = checkbox(format!("{key}-spec-points"), on, cx, set);
     with_tooltip(
         format!("{key}-spec-paid"),
-        "Paid with a point instead of Karma",
+        tr!("Paid with a point instead of Karma"),
         toggle,
     )
 }

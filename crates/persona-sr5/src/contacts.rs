@@ -12,9 +12,9 @@ pub(super) fn contacts(
     if !character.contacts.is_empty() {
         let head = head_row(cx)
             .gap_2p5()
-            .child(div().flex_1().child("Name"))
-            .child(cell(STEPPER).child("Connection"))
-            .child(cell(STEPPER).child("Loyalty"))
+            .child(div().flex_1().child(tr!("Name")))
+            .child(cell(STEPPER).child(tr!("Connection")))
+            .child(cell(STEPPER).child(tr!("Loyalty")))
             .child(cell(REMOVE));
         rows.push(head);
     }
@@ -56,7 +56,7 @@ pub(super) fn contacts(
                 ))),
         );
     }
-    let add = add_button("contact-add", "Add contact", cx, |this, window, cx| {
+    let add = add_button("contact-add", tr!("Add contact"), cx, |this, window, cx| {
         this.contact_names
             .push(new_row_input(CONTACT_NAME, window, cx));
         this.edit(cx, |c| {
@@ -67,9 +67,9 @@ pub(super) fn contacts(
             })
         });
     });
-    let about = format!("Connection and Loyalty together at most {max}");
-    let head = list_head("Contacts", about, vec![add.into_any_element()], cx);
-    magic_list(head, rows, "No contacts added", cx)
+    let about = tr!("Connection and Loyalty together at most {max}", max);
+    let head = list_head(tr!("Contacts"), about, vec![add.into_any_element()], cx);
+    magic_list(head, rows, tr!("No contacts added"), cx)
         .w_full()
         .max_w(px(PAGE))
         .text_sm()

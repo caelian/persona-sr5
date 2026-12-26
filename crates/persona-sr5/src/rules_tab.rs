@@ -13,8 +13,8 @@ pub(super) fn rules_tab(
             let on = own.allows(book);
             let inherited = own.profile_books().iter().any(|b| b == book);
             let about = match (inherited, on) {
-                (true, true) => " (from the profile)",
-                (true, false) => " (in the profile, off here)",
+                (true, true) => tr!(" (from the profile)"),
+                (true, false) => tr!(" (in the profile, off here)"),
                 (false, _) => "",
             };
             (on, about)
@@ -34,7 +34,7 @@ pub(super) fn rules_tab(
     div()
         .v_flex()
         .gap_6()
-        .child(field("Profile", profile_menu(character, cx), cx))
+        .child(field(tr!("Profile"), profile_menu(character, cx), cx))
         .child(columns(480.0, books, options))
 }
 
@@ -47,16 +47,19 @@ fn profile_menu(character: &Character, cx: &mut Context<Persona>) -> Div {
         if names.iter().any(|n| n == name) {
             name.to_string()
         } else {
-            format!("{name} (saved copy, not among your profiles)")
+            tr!("{name} (saved copy, not among your profiles)", name)
         }
     };
     let ids = names.iter().map(String::as_str);
     let pick = none_select("profile", label, ids, current, cx, move |_, c, name| {
         c.rules.profile = name.and_then(|n| profiles.iter().find(|p| p.name == n).cloned());
     });
-    let edit = add_button("edit-profiles", "Edit profiles…", cx, |this, _, cx| {
-        this.edit_profiles(cx)
-    });
+    let edit = add_button(
+        "edit-profiles",
+        tr!("Edit profiles…"),
+        cx,
+        |this, _, cx| this.edit_profiles(cx),
+    );
     div().h_flex().gap_2().child(pick).child(edit)
 }
 
@@ -70,12 +73,18 @@ pub(super) fn option_list(
     + Clone
     + 'static,
 ) -> Div {
-    let mut list = div().v_flex().gap_2().child(heading("Rule options", cx));
+    let mut list = div()
+        .v_flex()
+        .gap_2()
+        .child(heading(tr!("Rule options"), cx));
     for option in &rules.options {
         let id = &option.id;
         let name = |choice: Option<&str>| chosen_name(rules, id, choice);
         let unset = match profile {
-            Some(p) => format!("Profile: {}", name(p.choices.get(id).map(String::as_str))),
+            Some(p) => tr!(
+                "Profile: {choice}",
+                choice = name(p.choices.get(id).map(String::as_str))
+            ),
             None => name(None),
         };
         let as_written = profile.map(|_| RAW);
@@ -109,11 +118,14 @@ pub(super) fn book_list(
     cx: &mut Context<Persona>,
     set: impl Fn(&mut Persona, &mut Window, &mut Context<Persona>, &str, bool) + Clone + 'static,
 ) -> Div {
-    let mut section = div().v_flex().gap_2().child(heading("Allowed books", cx));
+    let mut section = div()
+        .v_flex()
+        .gap_2()
+        .child(heading(tr!("Allowed books"), cx));
     for book in rules.books.iter().filter(|b| b.translation_of.is_none()) {
         let core = book.id == CORE_BOOK;
         let (on, about) = if core {
-            (true, " (always on)")
+            (true, tr!(" (always on)"))
         } else {
             state(&book.id)
         };

@@ -27,20 +27,20 @@ pub(super) fn creation(
     let mut basics = div()
         .v_flex()
         .gap_2()
-        .child(heading("Character", cx))
-        .child(field("Name", Input::new(name), cx))
+        .child(heading(tr!("Character"), cx))
+        .child(field(tr!("Name"), Input::new(name), cx))
         .child(field(
-            "Metatype",
+            tr!("Metatype"),
             narrow(metatype_chooser(rules, character, cx)),
             cx,
         ))
         .child(field(
-            "Magic type",
+            tr!("Magic type"),
             narrow(magic_type_chooser(rules, character, cx)),
             cx,
         ));
     if let Some(menu) = dracomorphosis_chooser(rules, character, cx) {
-        basics = basics.child(field("Drake", narrow(menu), cx));
+        basics = basics.child(field(tr!("Drake"), narrow(menu), cx));
     }
     let hand = select(
         "main-hand",
@@ -49,22 +49,22 @@ pub(super) fn creation(
         cx,
         set_main_hand,
     );
-    basics = basics.child(field("Main hand", narrow(hand), cx));
-    basics = basics.child(field("Creation method", narrow(method), cx));
+    basics = basics.child(field(tr!("Main hand"), narrow(hand), cx));
+    basics = basics.child(field(tr!("Creation method"), narrow(method), cx));
     // Point-buy has neither play levels nor priorities.
     if let Some(priorities) = priorities {
         let levels = [Level::Street, Level::Standard, Level::Prime]
-            .map(|l| (format!("{l:?}"), l))
+            .map(|l| (level_name(l).to_owned(), l))
             .to_vec();
         let level = select(
             "level",
-            format!("{:?}", level.unwrap_or(Level::Standard)),
+            level_name(level.unwrap_or(Level::Standard)).to_owned(),
             levels,
             cx,
             |_, c, l| *creation_parts(&mut c.creation).0 = (l != Level::Standard).then_some(l),
         );
         basics = basics
-            .child(field("Play level", narrow(level), cx))
+            .child(field(tr!("Play level"), narrow(level), cx))
             .child(priorities_head(rules, character, priorities, cx))
             .children(
                 PRIORITY_COLUMNS
@@ -77,7 +77,7 @@ pub(super) fn creation(
 /// What a priority letter gives the character, or why it is not available.
 pub(super) type Gives = Result<String, String>;
 
-/// A priority column's title, its letter, and what a letter gives the character.
+/// A priority column's title in English, its letter, and what a letter gives the character.
 pub(super) type PriorityColumn = (
     &'static str,
     PriorityField,
@@ -114,7 +114,7 @@ fn priorities_head(rules: &Rules, character: &Character, priorities: Priorities,
         .h_flex()
         .mt_4()
         .gap_2p5()
-        .child(heading("Priorities", cx));
+        .child(heading(tr!("Priorities"), cx));
     if !matches!(character.creation, Creation::SumToTen { .. }) {
         return head;
     }
@@ -122,7 +122,7 @@ fn priorities_head(rules: &Rules, character: &Character, priorities: Priorities,
         priorities.sum_to_ten(rules),
         rules.creation.sum_to_ten_total,
     );
-    let mut sum = note(format!("{spent} of {total} points spent"), cx);
+    let mut sum = note(tr!("{spent} of {total} points spent", spent, total), cx);
     if spent > total {
         sum = sum.text_color(cx.theme().danger);
     }
@@ -146,7 +146,7 @@ fn priority_row(
     let swaps = matches!(character.creation, Creation::Priority { .. });
     let letters = LETTERS
         .map(|letter| {
-            let mut text = match at(gives, letter) {
+            let mut entry = match at(gives, letter) {
                 Ok(text) => format!("{letter:?}: {text}"),
                 Err(problem) => return Node::Disabled(format!("{letter:?}: {problem}")),
             };
@@ -155,11 +155,11 @@ fn priority_row(
                 && let Some(other) = column_with(priorities, letter)
             {
                 let (other, _, other_gives) = PRIORITY_COLUMNS[other];
-                text += &format!(" (swaps with {other}");
+                entry += &tr!(" (swaps with {other}", other = text(other));
                 if let Err(problem) = at(other_gives, current) {
-                    text += &format!(", {current:?}: {problem}");
+                    entry += &format!(", {current:?}: {problem}");
                 }
-                text += ")";
+                entry += ")";
             }
             if !swaps {
                 let mut changed = priorities;
@@ -167,10 +167,10 @@ fn priority_row(
                 let cost = rules.priority[&letter].sum_to_ten_cost;
                 let sum = changed.sum_to_ten(rules);
                 let total = rules.creation.sum_to_ten_total;
-                text += &format!(" (costs {cost}, total {sum} of {total})");
+                entry += &tr!(" (costs {cost}, total {sum} of {total})", cost, sum, total);
             }
             let action = rules_action(move |r, c| set_priority(r, c, letter_of, letter));
-            Node::Item(text, action)
+            Node::Item(entry, action)
         })
         .to_vec();
     let given = match at(gives, current) {
@@ -181,9 +181,11 @@ fn priority_row(
                 .filter(|&letter| at(gives, letter).is_ok())
                 .map(|letter| format!("{letter:?}"))
                 .collect();
-            div()
-                .text_color(cx.theme().danger)
-                .child(format!("{problem}, pick {}", one_of(&fitting)))
+            div().text_color(cx.theme().danger).child(tr!(
+                "{problem}, pick {letters}",
+                problem,
+                letters = one_of(&fitting)
+            ))
         }
     };
     let id = format!("priority-{label}");
@@ -192,13 +194,15 @@ fn priority_row(
         .gap_3()
         .child(cell(52.0).child(node_menu(id, format!("{current:?}"), letters, cx)))
         .child(given.flex_1().min_w_0());
-    field(label, choice, cx)
+    field(text(label), choice, cx)
 }
 
 /// "A, B or C"
 fn one_of(names: &[String]) -> String {
     match names {
-        [first @ .., last] if !first.is_empty() => format!("{} or {last}", first.join(", ")),
+        [first @ .., last] if !first.is_empty() => {
+            format!("{}{}{last}", first.join(", "), tr!(" or "))
+        }
         _ => names.concat(),
     }
 }
@@ -208,18 +212,18 @@ fn metatype_gives(rules: &Rules, character: &Character, row: &PriorityRow) -> Gi
     let metatype = display_name(rules, "metatypes", id);
     match metatype_points(rules, row, id) {
         Some(points) => Ok(format!("{metatype}, {points}")),
-        None => Err(format!("Not available for {metatype}")),
+        None => Err(tr!("Not available for {name}", name = metatype)),
     }
 }
 
 fn magic_gives(rules: &Rules, character: &Character, row: &PriorityRow) -> Gives {
     let Some(magic) = &character.magic else {
-        return Ok("Nothing without a magic type".into());
+        return Ok(tr!("Nothing without a magic type").into());
     };
     let kind = rules.magic_types.iter().find(|t| t.id == magic.kind);
     let (Some(kind), Some(option)) = (kind, row.magic.get(&magic.kind)) else {
         let name = display_name(rules, "magic-types", &magic.kind);
-        return Err(format!("Not available for {name}"));
+        return Err(tr!("Not available for {name}", name));
     };
     Ok(magic_option_text(kind, option))
 }
@@ -241,7 +245,7 @@ pub(super) fn magic_option_text(kind: &MagicType, option: &MagicOption) -> Strin
     ] {
         if let Some(choice) = choice {
             let count = counted(choice.count.into(), one, many);
-            gives.push(format!("{count} at {}", choice.rating));
+            gives.push(tr!("{count} at {rating}", count, rating = choice.rating));
         }
     }
     for (count, one, many) in [

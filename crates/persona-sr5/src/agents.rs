@@ -84,11 +84,11 @@ pub(super) fn apply_agents(cx: &mut App) {
         }
         Err(e) => {
             agents.problem = Some(match e.kind() {
-                std::io::ErrorKind::AddrInUse => format!(
-                    "Agents can't reach this Persona: port {PORT} is taken, probably by \
-                     another one that is running."
+                std::io::ErrorKind::AddrInUse => tr!(
+                    "Agents can't reach this Persona: port {port} is taken, probably by another one that is running.",
+                    port = PORT
                 ),
-                _ => format!("Agents can't reach Persona: {e}"),
+                _ => tr!("Agents can't reach Persona: {e}", e),
             })
         }
     }
@@ -179,7 +179,7 @@ impl Persona {
         let entity = cx.entity();
         window.open_dialog(cx, move |dialog, _, cx| {
             let body = entity.update(cx, |_, cx| access_settings(cx));
-            dialog.w(px(520.0)).title("AI agents").child(body)
+            dialog.w(px(520.0)).title(tr!("AI agents")).child(body)
         });
     }
 
@@ -193,7 +193,7 @@ impl Persona {
                 }
             }),
             Err(e) => {
-                let message = format!("No token can be made: {e}");
+                let message = tr!("No token can be made: {e}", e);
                 window.push_notification(Notification::error(message), cx)
             }
         }
@@ -212,9 +212,10 @@ fn access_settings(cx: &mut Context<Persona>) -> Div {
         }
         window.refresh();
     })
-    .label("Let AI agents work in Persona");
-    let about = "Agents on this computer can read and edit the characters you have open. \
-                 You see each edit, can undo it, and only you save.";
+    .label(tr!("Let AI agents work in Persona"));
+    let about = tr!(
+        "Agents on this computer can read and edit the characters you have open. You see each edit, can undo it, and only you save."
+    );
     let body = div()
         .v_flex()
         .gap_3()
@@ -224,18 +225,24 @@ fn access_settings(cx: &mut Context<Persona>) -> Div {
     if !listening {
         return body;
     }
-    let copy = add_button("copy-command", "Copy the command", cx, |_, window, cx| {
-        let command = register_command(&cx.global::<Settings>().agents.token);
-        cx.write_to_clipboard(ClipboardItem::new_string(command));
-        window.push_notification(Notification::success("Copied"), cx);
-    });
-    let renew = add_button("new-token", "New token", cx, |this, window, cx| {
+    let copy = add_button(
+        "copy-command",
+        tr!("Copy the command"),
+        cx,
+        |_, window, cx| {
+            let command = register_command(&cx.global::<Settings>().agents.token);
+            cx.write_to_clipboard(ClipboardItem::new_string(command));
+            window.push_notification(Notification::success(tr!("Copied")), cx);
+        },
+    );
+    let renew = add_button("new-token", tr!("New token"), cx, |this, window, cx| {
         this.let_agents_in(false, window, cx);
         window.refresh();
     });
-    let once = "Run this command once to tell Claude Code how to get in. It contains a secret \
-                token. For other agents, take the address and the header from it.";
-    let locks_out = "Locks out everyone who has the old one.";
+    let once = tr!(
+        "Run this command once to tell Claude Code how to get in. It contains a secret token. For other agents, take the address and the header from it."
+    );
+    let locks_out = tr!("Locks out everyone who has the old one.");
     let row = |button: Div, about: &'static str, cx: &App| {
         div()
             .h_flex()

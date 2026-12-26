@@ -39,7 +39,7 @@ pub(super) fn offer(
                 let entry = entry(rules, character, &shown)?;
                 Some(Details {
                     body: entry_body(rules, entry, cx).into_any_element(),
-                    button: "Choose",
+                    button: tr!("Choose"),
                     action: Ok(action.clone()),
                 })
             }),
@@ -78,9 +78,9 @@ pub(super) fn notes_or_flag(
 ) -> Option<Div> {
     let notes = notes(rules, category, id);
     if notes.is_empty() {
-        return unmodelled.then(|| muted("Does more, not calculated by the app", cx).pt_2());
+        return unmodelled.then(|| muted(tr!("Does more, not calculated by the app"), cx).pt_2());
     }
-    Some(notes_block("Also", notes, cx).pt_2())
+    Some(notes_block(tr!("Also"), notes, cx).pt_2())
 }
 
 pub(super) fn notes_block(title: impl Into<SharedString>, notes: &[String], cx: &App) -> Div {
@@ -111,10 +111,10 @@ pub(super) fn effect_lines(
             {
                 let parts = detail.iter().chain(parts.values());
                 let parts: Vec<_> = parts
-                    .map(|p| choice_name(rules, "qualities", quality, p).to_lowercase())
+                    .map(|p| in_sentence(&choice_name(rules, "qualities", quality, p)))
                     .collect();
                 let name = display_name(rules, "qualities", quality);
-                return Some((with_choice(name, &parts.join(", ")), "granted".into()));
+                return Some((with_choice(name, &parts.join(", ")), tr!("granted").into()));
             }
             let bonus = SourceBonus::of(effect, source)?;
             let (label, by) = bonus_text(rules, &bonus);
@@ -131,20 +131,26 @@ pub(super) fn effect_lines(
     lines
 }
 
+/// "Engineering group".
+pub(super) fn group_name(rules: &Rules, id: &str) -> String {
+    tr!(
+        "{group} group",
+        group = display_name(rules, "skill-groups", id)
+    )
+}
+
 /// "Artisan or Engineering group".
 pub(super) fn skills_text(rules: &Rules, sets: &[SkillSet]) -> String {
     let names: Vec<_> = sets
         .iter()
         .map(|set| match set {
             SkillSet::Skill(id) => display_name(rules, "skills", id),
-            SkillSet::Group(SkillRef::Id(id)) => {
-                format!("{} group", display_name(rules, "skill-groups", id))
-            }
-            SkillSet::Category(category) => format!("{category:?} skills"),
+            SkillSet::Group(SkillRef::Id(id)) => group_name(rules, id),
+            SkillSet::Category(category) => skills_name(*category).to_owned(),
             set => format!("{set:?}"),
         })
         .collect();
-    names.join(" or ")
+    names.join(tr!(" or "))
 }
 
 /// The section's lines as "label: value".

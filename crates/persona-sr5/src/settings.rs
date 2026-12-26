@@ -45,17 +45,22 @@ impl Settings {
                 let kept = settings_path().and_then(|path| {
                     let aside = path.with_extension("broken.toml");
                     std::fs::rename(&path, &aside).ok()?;
-                    Some(format!("\nThe file was kept as {}.", aside.display()))
+                    let kept = tr!("The file was kept as {path}.", path = aside.display());
+                    Some(format!("\n{kept}"))
                 });
                 let kept = kept.unwrap_or_default();
-                let message = format!("The settings can't be read, defaults are used: {e}{kept}");
+                let message = tr!(
+                    "The settings can't be read, defaults are used: {e}{kept}",
+                    e,
+                    kept
+                );
                 (Self::default(), Some(message))
             }
         }
     }
 
     fn save(&self) -> Result<(), String> {
-        let path = settings_path().ok_or("there is no folder for settings")?;
+        let path = settings_path().ok_or(tr!("there is no folder for settings"))?;
         let text = toml::to_string(self).map_err(|e| e.to_string())?;
         path.parent()
             .map_or(Ok(()), std::fs::create_dir_all)
@@ -139,7 +144,7 @@ impl Persona {
                     .child(language_setting(cx))
                     .child(paper_setting(cx))
             });
-            dialog.w(px(480.0)).title("Settings").child(settings)
+            dialog.w(px(480.0)).title(tr!("Settings")).child(settings)
         });
     }
 }
@@ -148,7 +153,9 @@ fn language_setting(cx: &mut Context<Persona>) -> Div {
     let choices = [None].into_iter().chain(Language::ALL.map(Some));
     let choices: Vec<Option<Language>> = choices.collect();
     let current = cx.global::<Settings>().language;
-    let names = choices.iter().map(|l| l.map_or("System", Language::name));
+    let names = choices
+        .iter()
+        .map(|l| l.map_or(tr!("System"), Language::name));
     let languages = RadioGroup::horizontal("language")
         .children(names)
         .selected_index(choices.iter().position(|l| *l == current))
@@ -156,7 +163,7 @@ fn language_setting(cx: &mut Context<Persona>) -> Div {
             this.change_settings(window, cx, |s| s.language = choices[*chosen]);
             window.refresh();
         }));
-    field("Language", languages, cx)
+    field(tr!("Language"), languages, cx)
 }
 
 fn paper_setting(cx: &mut Context<Persona>) -> Div {
@@ -168,7 +175,7 @@ fn paper_setting(cx: &mut Context<Persona>) -> Div {
             this.change_settings(window, cx, |s| s.paper = Paper::ALL[*chosen]);
             window.refresh();
         }));
-    field("Play sheet paper", sizes, cx)
+    field(tr!("Play sheet paper"), sizes, cx)
 }
 
 fn persona_theme() -> ThemeConfig {
@@ -180,35 +187,35 @@ fn persona_theme() -> ThemeConfig {
 pub(super) fn set_menus(cx: &mut App, has_character: bool) {
     let current = cx.global::<Settings>().theme;
     cx.set_menus([
-        Menu::new("File").items([
-            MenuItem::action("New", New),
-            MenuItem::action("Open…", Open),
+        Menu::new(tr!("File")).items([
+            MenuItem::action(tr!("New"), New),
+            MenuItem::action(tr!("Open…"), Open),
             MenuItem::separator(),
-            MenuItem::action("Save", Save).disabled(!has_character),
-            MenuItem::action("Save as…", SaveAs).disabled(!has_character),
+            MenuItem::action(tr!("Save"), Save).disabled(!has_character),
+            MenuItem::action(tr!("Save as…"), SaveAs).disabled(!has_character),
             MenuItem::separator(),
-            MenuItem::action("Print to PDF…", Print).disabled(!has_character),
+            MenuItem::action(tr!("Print to PDF…"), Print).disabled(!has_character),
             MenuItem::separator(),
-            MenuItem::action("Rule profiles…", RuleProfiles),
-            MenuItem::action("AI agents…", AiAgents),
-            MenuItem::action("Settings…", OpenSettings),
+            MenuItem::action(tr!("Rule profiles…"), RuleProfiles),
+            MenuItem::action(tr!("AI agents…"), AiAgents),
+            MenuItem::action(tr!("Settings…"), OpenSettings),
             MenuItem::separator(),
-            MenuItem::action("Close", Close).disabled(!has_character),
+            MenuItem::action(tr!("Close"), Close).disabled(!has_character),
         ]),
-        Menu::new("Edit").items([
-            MenuItem::action("Undo", Undo).disabled(!has_character),
-            MenuItem::action("Redo", Redo).disabled(!has_character),
+        Menu::new(tr!("Edit")).items([
+            MenuItem::action(tr!("Undo"), Undo).disabled(!has_character),
+            MenuItem::action(tr!("Redo"), Redo).disabled(!has_character),
         ]),
-        Menu::new("View").items([
-            MenuItem::action("Next tab", NextTab).disabled(!has_character),
-            MenuItem::action("Previous tab", PreviousTab).disabled(!has_character),
+        Menu::new(tr!("View")).items([
+            MenuItem::action(tr!("Next tab"), NextTab).disabled(!has_character),
+            MenuItem::action(tr!("Previous tab"), PreviousTab).disabled(!has_character),
             MenuItem::separator(),
-            MenuItem::action("Persona theme", PersonaTheme)
+            MenuItem::action(tr!("Persona theme"), PersonaTheme)
                 .checked(current == ThemeChoice::Persona),
-            MenuItem::action("Match system theme", SystemTheme)
+            MenuItem::action(tr!("Match system theme"), SystemTheme)
                 .checked(current == ThemeChoice::System),
         ]),
-        Menu::new("Help").items([MenuItem::action("About", About)]),
+        Menu::new(tr!("Help")).items([MenuItem::action(tr!("About"), About)]),
     ]);
     let menus = cx.get_menus().unwrap_or_default();
     GlobalState::global_mut(cx).set_app_menus(menus);

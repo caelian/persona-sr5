@@ -306,7 +306,7 @@ struct Item {
     /// What the toxin or drug it is or holds is and does, and what it defends with as a slave.
     notes: Vec<String>,
     /// Of a drug that was taken, or what holds it.
-    taken: Option<&'static str>,
+    taken: Option<String>,
     /// Not worn, or switched off.
     stowed: bool,
     bonded: bool,
@@ -691,7 +691,7 @@ impl Form {
         };
         let combat = combat_tests(rules, character);
         let others = attribute_tests(rules, character).into_iter();
-        let extras = COMBAT_EXTRAS.into_iter().filter_map(|(label, stat)| {
+        let extras = combat_extras().into_iter().filter_map(|(label, stat)| {
             let value = character.stat_value(rules, stat).total();
             (value > 0).then(|| line(label, value))
         });

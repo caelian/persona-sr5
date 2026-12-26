@@ -32,7 +32,7 @@ pub(super) fn knowledge(rules: &Rules, character: &Character, cx: &mut Context<P
         let mut shown: Vec<_> = picks().filter(|(_, k)| k.kind == kind).collect();
         shown.sort_by_cached_key(|(_, k)| sort_key(&skill_name(rules, k)));
         if !shown.is_empty() {
-            rows.push(list_title(format!("{kind:?}"), cx));
+            rows.push(list_title(knowledge_kind_name(kind), cx));
         }
         for (i, k) in shown {
             rows.push(knowledge_row(rules, character, i, k, native_left, cx));
@@ -40,7 +40,7 @@ pub(super) fn knowledge(rules: &Rules, character: &Character, cx: &mut Context<P
     }
     let softs = character.skillsoft_knowledge(rules);
     if !softs.is_empty() {
-        rows.push(list_title("Skillsofts", cx));
+        rows.push(list_title(tr!("Skillsofts"), cx));
     }
     for soft in softs {
         let skill = soft.skill.as_ref();
@@ -63,18 +63,18 @@ pub(super) fn knowledge(rules: &Rules, character: &Character, cx: &mut Context<P
         rows.push(row);
     }
     if rows.is_empty() {
-        return muted("No knowledge skills added", cx);
+        return muted(tr!("No knowledge skills added"), cx);
     }
     let title = |width, title| cell(width).flex_none().child(title);
     let head = head_row(cx)
         .gap_2()
         .px_2()
-        .child(div().flex_1().min_w(px(NAME)).child("Skill"))
-        .child(title(DICE, "Dice"))
-        .child(title(STEPPER, "Rating"))
-        .child(title(STEPPER, "From points"))
-        .child(specialization_cell().child("Specialization"))
-        .child(title(PAID, "Point"))
+        .child(div().flex_1().min_w(px(NAME)).child(tr!("Skill")))
+        .child(title(DICE, tr!("Dice")))
+        .child(title(STEPPER, tr!("Rating")))
+        .child(title(STEPPER, tr!("From points")))
+        .child(specialization_cell().child(tr!("Specialization")))
+        .child(title(PAID, tr!("Point")))
         .child(cell(REMOVE).flex_none());
     div().v_flex().pr_3().child(head).children(rows)
 }
@@ -87,25 +87,28 @@ pub(super) fn add_knowledge_buttons(
 ) -> Div {
     let listed = picker(
         "knowledge-add",
-        "Add knowledge skill",
+        tr!("Add knowledge skill"),
         offers(rules, character),
         cx,
     );
     let custom = KINDS.map(|kind| {
         let title = match kind {
-            KnowledgeKind::Language => "Add language".to_string(),
-            _ => format!("Add {} knowledge", format!("{kind:?}").to_lowercase()),
+            KnowledgeKind::Street => tr!("Add street knowledge"),
+            KnowledgeKind::Academic => tr!("Add academic knowledge"),
+            KnowledgeKind::Professional => tr!("Add professional knowledge"),
+            KnowledgeKind::Interest => tr!("Add interest knowledge"),
+            KnowledgeKind::Language => tr!("Add language"),
         };
         let ask: MenuAction = Rc::new(move |_, window, cx| {
-            ask_text(title.clone(), "Add", window, cx, move |r, c, name| {
+            ask_text(title, tr!("Add"), window, cx, move |r, c, name| {
                 add_named_knowledge(r, c, name, kind)
             })
         });
-        Node::Item(format!("{kind:?}…"), ask)
+        Node::Item(format!("{}…", knowledge_kind_name(kind)), ask)
     });
     let custom = node_menu(
         "knowledge-add-custom",
-        "Add custom".into(),
+        tr!("Add custom").into(),
         custom.into(),
         cx,
     );
@@ -148,7 +151,7 @@ fn knowledge_row(
         let native = checkbox(format!("{key}-native"), k.native, cx, move |r, c, on| {
             edit_knowledge(r, c, i, |k| k.native = on)
         });
-        name = name.child(native.label("Native"));
+        name = name.child(native.label(tr!("Native")));
     }
     // A native language needs no test.
     let dice = match character.knowledge_pool(rules, k) {
@@ -200,22 +203,22 @@ fn knowledge_row(
 fn edit_menu(key: &str, i: usize, k: &KnowledgePick, cx: &mut Context<Persona>) -> AnyElement {
     let name = k.name.clone();
     let rename: MenuAction = Rc::new(move |_, window, cx| {
-        let title = format!("Rename \"{name}\"");
+        let title = tr!("Rename {name}", name = quoted(&name));
         let set = move |this: &mut Persona, _: &mut Window, cx: &mut Context<Persona>, name| {
             this.edit(cx, |c| rename_knowledge(c, i, name))
         };
-        ask_in(title, &name, "Rename", |_| None, window, cx, set)
+        ask_in(title, &name, tr!("Rename"), |_| None, window, cx, set)
     });
     let others = KINDS.into_iter().filter(|kind| *kind != k.kind);
     let kinds = others.map(|kind| {
         let set = rules_action(move |r, c| edit_knowledge(r, c, i, |k| k.kind = kind));
-        Node::Item(format!("{kind:?}"), set)
+        Node::Item(knowledge_kind_name(kind).into(), set)
     });
     let nodes = vec![
-        Node::Item("Rename…".into(), rename),
-        Node::Group("Change kind".into(), kinds.collect()),
+        Node::Item(tr!("Rename…").into(), rename),
+        Node::Group(tr!("Change kind").into(), kinds.collect()),
     ];
-    node_menu(format!("{key}-edit"), "Edit".into(), nodes, cx)
+    node_menu(format!("{key}-edit"), tr!("Edit").into(), nodes, cx)
 }
 
 fn knowledge_specialization(
@@ -227,7 +230,7 @@ fn knowledge_specialization(
 ) -> AnyElement {
     let special = k.specializations.first();
     let label = special.map(|s| specialization_name(rules, &k.name, s));
-    let label = label.unwrap_or("None".into());
+    let label = label.unwrap_or(tr!("None").into());
     let listed = rules.knowledge_named(&k.name);
     let names = listed.map(|listed| specialization_values(rules, listed));
     let answers = |id: &str| usual_answers(rules, id);
@@ -290,7 +293,7 @@ fn offers(rules: &Rules, character: &Character) -> Vec<Offer> {
     listed
         .map(|k| {
             let name = display_name(rules, "knowledge-skills", &k.id);
-            let kind = format!("{:?}", k.kind);
+            let kind = knowledge_kind_name(k.kind).to_owned();
             let base = KnowledgePick {
                 name: name.clone(),
                 kind: k.kind,
@@ -317,6 +320,14 @@ fn offers(rules: &Rules, character: &Character) -> Vec<Offer> {
 /// Stands for a specialization that isn't listed.
 const OTHER: &str = "[Custom specialization]";
 
+/// What a specialization that isn't one itself asks for.
+fn asked(specialization: &str) -> Option<&str> {
+    match specialization {
+        OTHER => Some(tr!("Custom specialization")),
+        _ => asked_detail(specialization),
+    }
+}
+
 /// The draft with the `text` typed for an open specialization, or what is still missing.
 fn finished_knowledge(draft: &KnowledgePick, text: &str) -> Result<KnowledgePick, String> {
     let mut pick = draft.clone();
@@ -325,7 +336,7 @@ fn finished_knowledge(draft: &KnowledgePick, text: &str) -> Result<KnowledgePick
         pick.specializations.clear();
     }
     for name in &mut pick.specializations {
-        if let Some(detail) = asked_detail(name) {
+        if let Some(detail) = asked(name) {
             if text.trim().is_empty() {
                 return Err(not_typed(detail));
             }
@@ -359,11 +370,11 @@ fn knowledge_details(
     let added = after.knowledge.last()?;
 
     let title = div().font_semibold().child(draft.name.clone());
-    let kind = format!("{:?}", draft.kind);
+    let kind = knowledge_kind_name(draft.kind).to_owned();
     let mut body = div()
         .v_flex()
         .child(title)
-        .child(line("Kind".into(), kind, false, cx));
+        .child(line(tr!("Kind").into(), kind, false, cx));
     if draft.kind == KnowledgeKind::Language && native_left(rules, character) {
         let native = toggle(
             "knowledge-draft-native".into(),
@@ -371,7 +382,7 @@ fn knowledge_details(
             cx,
             |this, _, cx, on| set_draft(this, cx, |k| k.native = on),
         );
-        body = body.child(line("Native".into(), native, false, cx));
+        body = body.child(line(tr!("Native").into(), native, false, cx));
     }
     if !draft.native {
         let max = character.skill_max(rules, SkillKey::Knowledge(&draft.name));
@@ -383,7 +394,7 @@ fn knowledge_details(
             |this, cx, rating| set_draft(this, cx, |k| k.rating = Some(rating)),
         );
         body = body
-            .child(line("Rating".into(), rating, false, cx))
+            .child(line(tr!("Rating").into(), rating, false, cx))
             .children(specialization_choice(rules, listed, draft, text, cx));
     }
     for (label, value, bad) in outcome(rules, character, &after, added) {
@@ -398,7 +409,7 @@ fn knowledge_details(
     });
     Some(Details {
         body: body.into_any_element(),
-        button: "Add",
+        button: tr!("Add"),
         action,
     })
 }
@@ -412,12 +423,12 @@ fn specialization_choice(
     cx: &mut Context<Persona>,
 ) -> Vec<Div> {
     let chosen = draft.specializations.first();
-    let open = chosen.and_then(|name| asked_detail(name));
+    let open = chosen.and_then(|name| asked(name));
     let label = match (chosen, open) {
-        (Some(name), _) if name == OTHER => "Custom…".into(),
+        (Some(name), _) if name == OTHER => tr!("Custom…").into(),
         (_, Some(detail)) => format!("{detail}…"),
         (Some(name), None) => name.clone(),
-        (None, _) => "None".into(),
+        (None, _) => tr!("None").into(),
     };
     let choose = |name: Option<String>| -> MenuAction {
         Rc::new(move |this, _, cx| {
@@ -440,7 +451,7 @@ fn specialization_choice(
     let values = specialization_values(rules, listed);
     let nodes = specialization_nodes(values, |id| usual_answers(rules, id), choose, ask);
     let menu = node_menu("knowledge-draft-spec", label, nodes, cx);
-    let mut lines = vec![line("Specialization".into(), menu, false, cx)];
+    let mut lines = vec![line(tr!("Specialization").into(), menu, false, cx)];
     lines.extend(open.map(|detail| text_line(detail.into(), text, cx)));
     lines
 }
@@ -455,10 +466,16 @@ fn outcome(
 ) -> Vec<(String, String, bool)> {
     let mut lines = Vec::new();
     if let Some(pool) = after.knowledge_pool(rules, added) {
-        let linked = format!("Dice with {}", attribute_name(added.kind.attribute()));
+        let linked = tr!(
+            "Dice with {attribute}",
+            attribute = attribute_name(added.kind.attribute())
+        );
         let mut dice = pool.total().to_string();
         if !added.specializations.is_empty() {
-            dice += &format!(", {} specialized", pool.total() + SPECIALIZATION_DICE);
+            dice += &tr!(
+                ", {dice} specialized",
+                dice = pool.total() + SPECIALIZATION_DICE
+            );
         }
         lines.push((linked, dice, false));
     }
@@ -481,20 +498,24 @@ fn outcome(
         ));
     }
     if karma > 0 {
-        cost.push(format!("{karma} Karma"));
+        cost.push(tr!("{karma} Karma", karma));
     }
     let cost = match cost.is_empty() {
-        true => "free".into(),
+        true => tr!("free").into(),
         false => cost.join(" + "),
     };
-    lines.push(("Cost".into(), cost, false));
+    lines.push((tr!("Cost").into(), cost, false));
     if points > 0 {
         let left = available - used_after;
-        lines.push(("Free points left after".into(), left.to_string(), left < 0));
+        lines.push((
+            tr!("Free points left after").into(),
+            left.to_string(),
+            left < 0,
+        ));
     }
     if karma > 0 {
         let left = budget - karma_after;
-        lines.push(("Karma left after".into(), left.to_string(), left < 0));
+        lines.push((tr!("Karma left after").into(), left.to_string(), left < 0));
     }
     lines
 }
