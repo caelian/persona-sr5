@@ -196,8 +196,7 @@ impl Character {
         let attribute = test.test.as_ref()?.limit;
         let value = self.persona(rules)?.attribute(rules, attribute)?.total();
         let mut bonuses = self.matrix_pool(rules, action)?.bonuses;
-        let limits = |b: &Bonus| (b.kind, b.scope, b.when) == (BonusKind::Limit, Scope::All, None);
-        bonuses.retain(limits);
+        bonuses.retain(|b| b.kind == BonusKind::Limit && b.is_general());
         Some(Value {
             base: Base::Sum(vec![(BasePart::Matrix(attribute), value.into())]),
             bonuses,

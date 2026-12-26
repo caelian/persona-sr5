@@ -129,6 +129,11 @@ pub struct Unarmed<'a> {
     pub pool: Option<DicePool<'a>>,
 }
 
+impl Unarmed<'_> {
+    /// Like `AttackValues::COUNTED`: the Physical limit is the character's own.
+    pub const COUNTED: &'static [BonusKind] = &[BonusKind::Damage];
+}
+
 impl Gear {
     /// What a weapon in `host` can be held in, or an implanted one be put in, by a character
     /// with a second pair of arms; none where there is no choice.
@@ -148,6 +153,9 @@ impl Gear {
 }
 
 impl<'a> AttackValues<'a> {
+    /// The kinds of bonuses its values have already, for `Bonus::is_counted`.
+    pub const COUNTED: &'static [BonusKind] = &[BonusKind::Limit, BonusKind::Damage];
+
     /// With what the pool's bonuses add, before what depends on the item.
     fn new(pool: Option<DicePool<'a>>, strength: i32, weapon: Option<&Weapon>) -> Self {
         let mut attack = AttackValues {
@@ -184,10 +192,9 @@ impl<'a> AttackValues<'a> {
         let inherent =
             |b: &Bonus| b.kind == BonusKind::Limit && matches!(b.source, Source::Gear { .. });
         let sum = |kind| {
-            let counted = pool.bonuses.iter().filter(|b| {
-                let always = b.when.is_none() && b.scope == Scope::All;
-                b.kind == kind && always && !(fixed && inherent(b))
-            });
+            let counted = pool.bonuses.iter();
+            let counted =
+                counted.filter(|b| b.kind == kind && b.is_general() && !(fixed && inherent(b)));
             counted.map(|b| b.by).sum()
         };
         attack.accuracy = sum(BonusKind::Limit);

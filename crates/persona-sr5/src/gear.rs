@@ -1302,7 +1302,7 @@ fn value_rows(
 /// The lines, which wrap between two values and never inside one, beside the dice.
 pub(super) fn attack_row(rules: &Rules, id: String, text: AttackText, cx: &App) -> Div {
     let dice = text.pool.map(|pool| {
-        let of = Breakdown::pool(rules, text.title, &pool);
+        let of = Breakdown::pool_beside(rules, text.title, &pool, text.counted);
         let dice = div().h_flex().flex_none().gap_3();
         dice.child(note(tr!("Dice").into(), cx))
             .child(of.button(id, cx))

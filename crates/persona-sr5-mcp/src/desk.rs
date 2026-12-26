@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use persona_sr5_core::character::{
     AttackValues, Bonus, BonusKind, Character, DeviceDefense, DicePool, GUNNERY, GearPick, Habit,
-    Initiative, NATURAL, Scope, SkillKey, ToxinValues,
+    Initiative, NATURAL, SkillKey, ToxinValues, Unarmed,
 };
 use persona_sr5_core::edit::{attribute_range, attribute_start, losses, new_character};
 use persona_sr5_core::files::replace_file;
@@ -418,7 +418,7 @@ fn pool_value(rules: &Rules, pool: &DicePool) -> Value {
     pool_beside(rules, pool, &[])
 }
 
-/// The same beside values that have what always applies to the `counted` kinds already.
+/// The same without what the values beside it have already, see `Bonus::is_counted`.
 fn pool_beside(rules: &Rules, pool: &DicePool, counted: &[BonusKind]) -> Value {
     let mut value = json!({ "total": pool.total(), "base": sum_text(&pool.base) });
     let in_total = pool.bonuses.iter().filter(|b| b.in_total());
@@ -427,10 +427,7 @@ fn pool_beside(rules: &Rules, pool: &DicePool, counted: &[BonusKind]) -> Value {
     if !in_total.is_empty() {
         value["in-total"] = json!(in_total);
     }
-    let elsewhere =
-        |b: &Bonus| b.when.is_none() && b.scope == Scope::All && counted.contains(&b.kind);
-    let left_out = pool.bonuses.iter();
-    let left_out = left_out.filter(|b| !b.in_total() && !elsewhere(b));
+    let left_out = pool.bonuses.iter().filter(|b| !b.is_counted(counted));
     let left_out: Vec<_> = left_out.map(|b| bonus_value(rules, b)).collect();
     if !left_out.is_empty() {
         value["not-in-total"] = json!(left_out);
@@ -629,8 +626,10 @@ fn values(rules: &Rules, c: &Character) -> Value {
             "agility": pick.limb_attribute(rules, Attribute::Agility),
         })
     });
-    let attack_dice =
-        |pool: &DicePool| pool_beside(rules, pool, &[BonusKind::Limit, BonusKind::Damage]);
+    let attack_dice = |attack: &AttackValues| {
+        let pool = attack.pool.as_ref();
+        pool.map(|pool| pool_beside(rules, pool, AttackValues::COUNTED))
+    };
     let weapons = c.weapons(rules).flat_map(|(pick, gear, host)| {
         gear.weapons.iter().map(move |weapon| {
             let attack = c.attack(rules, pick, host, weapon);
@@ -640,7 +639,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
             let by_itself = c.attack_by_itself(rules, pick, host, weapon);
             let by_itself = by_itself.map(|a| {
                 json!({
-                    "dice": a.pool.as_ref().map(attack_dice),
+                    "dice": attack_dice(&a),
                     "accuracy-bonus": a.accuracy + i32::from(a.aim),
                     "limit-with-sensor-targeting": a.mounted.and_then(|m| m.sensor),
                     "recoil-compensation": a.recoil.map(|[plain, _]| plain),
@@ -659,7 +658,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
                 "firing-platform": platform,
                 "limit-with-sensor-targeting": mounted.and_then(|m| m.sensor),
                 "limit-bonus-jumped-in": mounted.map(|m| m.jumped_in),
-                "dice": attack.pool.as_ref().map(attack_dice),
+                "dice": attack_dice(&attack),
                 "strength": mounted.is_none().then_some(attack.strength),
                 "accuracy-bonus": attack.accuracy,
                 "accuracy-aimed-bonus": attack.accuracy + i32::from(attack.aim),
@@ -687,11 +686,8 @@ fn values(rules: &Rules, c: &Character) -> Value {
     let toxins = toxins.map(|t| toxin(rules, &t));
     let unarmed = c.unarmed(rules).into_iter().map(|attack| {
         let mut value = json!(attack);
-        value["dice"] = json!(attack.pool.map(|pool| pool_beside(
-            rules,
-            &pool,
-            &[BonusKind::Damage]
-        )));
+        let dice = |pool: DicePool| pool_beside(rules, &pool, Unarmed::COUNTED);
+        value["dice"] = json!(attack.pool.map(dice));
         value
     });
     let itemless = |of: &str, id: &str, weapon: &Weapon, attack: AttackValues| {
@@ -699,7 +695,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
             of: id,
             "skill": weapon.skill,
             "skill-detail": attack.detail,
-            "dice": attack.pool.as_ref().map(attack_dice),
+            "dice": attack_dice(&attack),
             "accuracy-bonus": attack.accuracy,
             "damage": attack.damage.map(|d| d.to_string()),
             "ap": attack.ap,

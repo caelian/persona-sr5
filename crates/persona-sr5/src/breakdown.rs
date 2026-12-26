@@ -23,12 +23,22 @@ struct BonusGroup {
 
 impl Breakdown {
     pub(super) fn pool(rules: &Rules, title: String, pool: &DicePool) -> Self {
+        Self::pool_beside(rules, title, pool, &[])
+    }
+
+    /// The same without a mark for what the values beside it have, see `Bonus::is_counted`.
+    pub(super) fn pool_beside(
+        rules: &Rules,
+        title: String,
+        pool: &DicePool,
+        counted: &[BonusKind],
+    ) -> Self {
         Breakdown {
             title,
             total: pool.total().to_string(),
             base: Some((sum_text(&pool.base), pool.base())),
             groups: groups(rules, &pool.bonuses),
-            marked: pool.bonuses.iter().any(|b| !b.in_total()),
+            marked: pool.bonuses.iter().any(|b| !b.is_counted(counted)),
         }
     }
 
@@ -185,9 +195,11 @@ fn groups(rules: &Rules, bonuses: &[Bonus]) -> Vec<BonusGroup> {
     groups.collect()
 }
 
-/// "Semi-Automatics +2 dice", "+1 limit (Skillwires 3)": what a pool's total leaves out.
-pub(super) fn left_out(rules: &Rules, bonuses: &[Bonus]) -> Vec<String> {
-    let bonuses: Vec<_> = bonuses.iter().filter(|b| !b.in_total()).cloned().collect();
+/// "Semi-Automatics +2 dice", "+1 limit (Skillwires 3)": what a pool's total and the
+/// values beside it leave out, see `Bonus::is_counted`.
+pub(super) fn left_out(rules: &Rules, bonuses: &[Bonus], counted: &[BonusKind]) -> Vec<String> {
+    let bonuses = bonuses.iter().filter(|b| !b.is_counted(counted));
+    let bonuses: Vec<_> = bonuses.cloned().collect();
     let texts = groups(rules, &bonuses).into_iter().flat_map(|group| {
         let by = group.bonuses.iter();
         match group.condition {
@@ -223,7 +235,7 @@ pub(super) fn by_text(kind: BonusKind, by: i32) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use persona_sr5_core::character::Striking;
+    use persona_sr5_core::character::{Scope, Striking};
 
     #[test]
     fn numbers_are_explained() {
@@ -290,6 +302,31 @@ mod tests {
             bonuses: vec![("Codeslinger".into(), "+2 dice".into())],
         };
         assert_eq!(of.groups, [action]);
+
+        // What a value beside the dice has needs no mark.
+        let general = Bonus {
+            kind: BonusKind::Limit,
+            scope: Scope::All,
+            when: None,
+            by: 1,
+            source: Source::Quality(&c.qualities[1]),
+        };
+        let limited = |when| DicePool {
+            base: Vec::new(),
+            bonuses: vec![Bonus {
+                when,
+                ..general.clone()
+            }],
+        };
+        let marked = |when, counted: &[BonusKind]| {
+            Breakdown::pool_beside(&rules, String::new(), &limited(when), counted).marked
+        };
+        assert!(marked(None, &[BonusKind::Damage]));
+        assert!(!marked(None, &[BonusKind::Limit]));
+        assert!(marked(
+            Some("condition/coaxing-a-vehicle"),
+            &[BonusKind::Limit]
+        ));
 
         // A soft beats the skill, but not what it is specialized in.
         let picks = "[[gear]]\nid = \"cyber/skilljack\"\nrating = 3\n\

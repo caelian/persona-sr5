@@ -12,6 +12,8 @@ pub(super) struct AttackText<'a> {
     pub(super) title: String,
     pub(super) lines: Vec<String>,
     pub(super) pool: Option<DicePool<'a>>,
+    /// The kinds of bonuses the lines have already.
+    pub(super) counted: &'static [BonusKind],
 }
 
 /// In the hands of `character`, as part of `host`: the lines "Pistols · Accuracy 5 (7)" and "DV 8P · AP -1 · SA ·
@@ -57,6 +59,7 @@ pub(super) fn weapon_texts<'a>(
         title: String::new(),
         lines: vec![line],
         pool: None,
+        counted: &[],
     }));
     texts
 }
@@ -66,6 +69,7 @@ pub(super) fn way_text(mut way: WeaponWay) -> AttackText {
         lines: weapon_lines(&way),
         title: way.skill,
         pool: way.pool.take(),
+        counted: way.counted,
     }
 }
 
@@ -94,6 +98,8 @@ pub(super) struct WeaponWay<'a> {
     /// A line for its values, then one for each thing it does.
     pub(super) toxin: Vec<String>,
     pub(super) pool: Option<DicePool<'a>>,
+    /// The kinds of bonuses the values have already.
+    pub(super) counted: &'static [BonusKind],
 }
 
 /// Each way to attack with the weapon `pick`, which is part of `host`.
@@ -210,6 +216,7 @@ fn weapon_way<'a>(
         toxin: attack
             .toxin
             .map_or(Vec::new(), |t| toxin_lines(rules, &t, true)),
+        counted: AttackValues::COUNTED,
         pool: attack.pool,
     }
 }
@@ -381,6 +388,7 @@ pub(super) fn unarmed_texts<'a>(rules: &'a Rules, character: &'a Character) -> V
             title: tr!("Unarmed").to_owned(),
             lines: vec![format!("{with} · {damage}{ap}")],
             pool: attack.pool,
+            counted: Unarmed::COUNTED,
         }
     });
     texts.collect()

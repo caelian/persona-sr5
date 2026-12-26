@@ -305,9 +305,12 @@ fn actions(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> D
             matrix_attribute_name(test.limit)
         );
         let pool = character.matrix_pool(rules, &action.id);
+        // The limit beside it has them.
+        let counted = &[BonusKind::Limit];
+        let pool = pool.map(|p| Breakdown::pool_beside(rules, name.clone(), &p, counted));
         let limit = character.matrix_limit(rules, &action.id);
         let limit = limit.map(|limit| action_limit(rules, &action.id, &name, &limit, cx));
-        Some(action_row(rules, &action.id, name, about, pool, limit, cx))
+        Some(action_row(&action.id, name, about, pool, limit, cx))
     });
     let rows = rows.collect();
     action_list(tr!("Matrix actions"), rows, cx)
@@ -326,18 +329,14 @@ pub(super) fn action_list(title: &'static str, rows: Vec<Div>, cx: &App) -> Div 
 }
 
 pub(super) fn action_row(
-    rules: &Rules,
     id: &str,
     name: String,
     about: String,
-    pool: Option<DicePool>,
+    pool: Option<Breakdown>,
     limit: Option<AnyElement>,
     cx: &App,
 ) -> Div {
-    let pool = pool.map(|pool| {
-        let of = Breakdown::pool(rules, name.clone(), &pool);
-        of.button(format!("{id}-dice"), cx)
-    });
+    let pool = pool.map(|of| of.button(format!("{id}-dice"), cx));
     let numbers = [pool, limit].map(|n| {
         let n = n.unwrap_or("–".into_any_element());
         cell(NUMBER).flex_none().font_semibold().child(n)

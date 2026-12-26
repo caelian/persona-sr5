@@ -3,7 +3,7 @@
 
 use super::drugs::{drug_notes, habit_text, taken_title};
 use super::*;
-use persona_sr5_core::character::Formula as CharacterFormula;
+use persona_sr5_core::character::{Formula as CharacterFormula, Unarmed};
 use persona_sr5_core::rules::{
     ComplexForm as MatrixForm, SpellDuration, SpellType, Sprite as CharacterSprite,
 };
@@ -506,9 +506,14 @@ fn listed(rules: &Rules, category: &str, id: &str) -> Listed {
 }
 
 fn dice(rules: &Rules, pool: &DicePool) -> Dice {
+    dice_beside(rules, pool, &[])
+}
+
+/// The same without what the values beside it have already, see `Bonus::is_counted`.
+fn dice_beside(rules: &Rules, pool: &DicePool, counted: &[BonusKind]) -> Dice {
     Dice {
         total: pool.total(),
-        remarks: left_out(rules, &pool.bonuses),
+        remarks: left_out(rules, &pool.bonuses, counted),
     }
 }
 
@@ -752,7 +757,7 @@ impl Form {
             compensators: d.wound_boxes_shared,
             wound_modifier: wound_text(&d),
             edge: character.attribute(rules, Attribute::Edge),
-            situational: left_out(rules, &character.situational_dice(rules)),
+            situational: left_out(rules, &character.situational_dice(rules), &[]),
         }
     }
 }
@@ -790,7 +795,7 @@ impl Weapon {
             usage: way.usage,
             control: way.control,
             differs: way.differs,
-            dice: way.pool.map(|pool| dice(rules, &pool)),
+            dice: way.pool.map(|pool| dice_beside(rules, &pool, way.counted)),
             accuracy: way.accuracy,
             damage: way.damage,
             ap: way.ap,
@@ -842,7 +847,10 @@ fn weapons(rules: &Rules, character: &Character) -> Vec<Weapon> {
         usage: attack.limb.as_deref().map(capitalized),
         control: None,
         differs: false,
-        dice: attack.pool.as_ref().map(|pool| dice(rules, pool)),
+        dice: attack
+            .pool
+            .as_ref()
+            .map(|pool| dice_beside(rules, pool, Unarmed::COUNTED)),
         accuracy: Some(tr!("Physical limit").into()),
         damage: Some(unarmed_damage(&attack)),
         ap: attack.ap,

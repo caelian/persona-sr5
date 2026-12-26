@@ -388,6 +388,36 @@ mod tests {
         assert_eq!(line(&character).matches("class=\"note\"").count(), 2);
     }
 
+    /// Else a player would add it twice.
+    #[test]
+    fn attacks_do_not_note_what_their_values_have() {
+        let (rules, mut character) = rules_and_human();
+        character.attributes.insert(Attribute::Magic, 6);
+        let magic = r#"
+            type = "magic-type/adept"
+            [[power]]
+            id = "adept-power/critical-strike"
+            skill = "skill/unarmed-combat"
+            [[power]]
+            id = "adept-power/enhanced-accuracy"
+            skill = "skill/pistols"
+        "#;
+        character.magic = Some(toml::from_str(magic).unwrap());
+        character.gear = vec![toml::from_str("id = \"weapon/ares-predator-v\"").unwrap()];
+        for skill in ["skill/unarmed-combat", "skill/pistols"] {
+            character.skills.push(SkillPick {
+                id: skill.into(),
+                rating: 1,
+                ..Default::default()
+            });
+        }
+        let html = plain(&standard(&rules, &character));
+        // Below the skill only, which shows neither value.
+        for note in ["+1 DV (Critical Strike", "+1 limit (Enhanced Accuracy"] {
+            assert_eq!(html.matches(note).count(), 1, "{note}");
+        }
+    }
+
     #[test]
     fn untrained_skills_show_their_attribute() {
         let (rules, mut character) = rules_and_human();

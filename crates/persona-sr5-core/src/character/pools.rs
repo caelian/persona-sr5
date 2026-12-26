@@ -1295,6 +1295,17 @@ impl<'a> Bonus<'a> {
         self.kind == BonusKind::Dice && always && self.when.is_none()
     }
 
+    /// Whether it applies to every use of the pool.
+    pub(super) fn is_general(&self) -> bool {
+        self.when.is_none() && self.scope == Scope::All
+    }
+
+    /// Whether the total has it, or a value beside it: those have what always applies to the
+    /// kinds in `beside`.
+    pub fn is_counted(&self, beside: &[BonusKind]) -> bool {
+        self.in_total() || self.is_general() && beside.contains(&self.kind)
+    }
+
     /// Joins what the same source already adds. Of the same protection only the highest
     /// counts (Core p.448, GRW p.453), and so for enhancements in several devices worn.
     fn add_to(self, bonuses: &mut Vec<Bonus<'a>>) {

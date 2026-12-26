@@ -25,12 +25,13 @@ pub(super) fn resonance(rules: &Rules, character: &Character, cx: &mut Context<P
 fn actions(rules: &Rules, character: &Character, cx: &App) -> Div {
     let rows = resonance_tests(rules).into_iter().map(|(name, id, test)| {
         let pool = character.resonance_pool(rules, id);
+        let pool = pool.map(|pool| Breakdown::pool(rules, name.clone(), &pool));
         let limit = match test.limit {
             Some(limit) => action_limit(rules, id, &name, &character.limit(rules, limit), cx),
             None => tr!("Level").into_any_element(),
         };
         let about = resonance_test_text(rules, test);
-        action_row(rules, id, name, about, pool, Some(limit), cx)
+        action_row(id, name, about, pool, Some(limit), cx)
     });
     let rows = rows.collect();
     let hint = tr!(

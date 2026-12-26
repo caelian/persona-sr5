@@ -50,6 +50,7 @@ pub(super) fn vehicle_text<'a>(
         title,
         lines: vec![driving.join(" · "), rest.join(" · ")],
         pool: character.vehicle_pool(rules, vehicle),
+        counted: &[],
     })
 }
 
