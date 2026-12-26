@@ -69,8 +69,9 @@ pub fn habit_name(rules: &Rules, of: &str) -> String {
     category.map_or(of.to_owned(), |category| display_name(rules, category, of))
 }
 
-pub fn counted(count: u16, noun: &str) -> String {
-    format!("{count} {noun}{}", if count == 1 { "" } else { "s" })
+/// "1 point", "2 points".
+pub fn counted(count: u16, one: &str, many: &str) -> String {
+    format!("{count} {}", if count == 1 { one } else { many })
 }
 
 /// A skill's name, with the exotic skill's detail.
@@ -339,7 +340,7 @@ pub fn bonus_condition(rules: &Rules, bonus: &Bonus) -> Option<String> {
         Scope::Spirit(id) => Some(spirits(id)),
         Scope::OtherSpirits(not) => {
             let not: Vec<_> = not.iter().map(|id| spirits(id)).collect();
-            Some(format!("All but {}", not.join(", ")))
+            Some(tr!("All but {spirits}", spirits = not.join(", ")))
         }
         Scope::Spell(category) => Some(spells_name(category).to_owned()),
         Scope::Specialization {
@@ -353,7 +354,7 @@ pub fn bonus_condition(rules: &Rules, bonus: &Bonus) -> Option<String> {
             };
             let name = specialization_name(rules, skill, name);
             Some(match covers {
-                Specialized::LearnedInstead => format!("{name}, learned instead (Edge)"),
+                Specialized::LearnedInstead => tr!("{name}, learned instead (Edge)", name),
                 _ => name,
             })
         }
@@ -420,25 +421,25 @@ pub fn source_label(rules: &Rules, source: Source) -> String {
 
 pub fn test_name(test: Test) -> &'static str {
     match test {
-        Test::Composure => "Composure",
-        Test::JudgeIntentions => "Judge Intentions",
-        Test::Memory => "Memory",
-        Test::DamageResistance => "Damage Resistance",
-        Test::ToxinResistance => "Toxin Resistance",
-        Test::Surprise => "Surprise",
-        Test::Defense => "Defense",
-        Test::UnsteadyHands => "Unsteady Hands",
-        Test::SensitiveSystem => "Sensitive System",
-        Test::Attunement => "Attunement",
-        Test::Drain => "Drain",
-        Test::AdeptDrain => "Adept Drain",
-        Test::Fading => "Fading",
-        Test::Mentor => "Mentor",
-        Test::PsychologicalAddiction => "Addiction (psychological)",
-        Test::PhysiologicalAddiction => "Addiction (physiological)",
-        Test::MatrixDamage => "Resisting Matrix damage",
-        Test::BiofeedbackDamage => "Resisting biofeedback damage",
-        Test::TraceDefense => "Defense against Trace Icon",
+        Test::Composure => tr!("Composure"),
+        Test::JudgeIntentions => tr!("Judge Intentions"),
+        Test::Memory => tr!("Memory"),
+        Test::DamageResistance => tr!("Damage Resistance"),
+        Test::ToxinResistance => tr!("Toxin Resistance"),
+        Test::Surprise => tr!("Surprise"),
+        Test::Defense => tr!("Defense"),
+        Test::UnsteadyHands => tr!("Unsteady Hands"),
+        Test::SensitiveSystem => tr!("Sensitive System"),
+        Test::Attunement => tr!("Attunement"),
+        Test::Drain => tr!("Drain"),
+        Test::AdeptDrain => tr!("Adept Drain"),
+        Test::Fading => tr!("Fading"),
+        Test::Mentor => tr!("Mentor"),
+        Test::PsychologicalAddiction => tr!("Addiction (psychological)"),
+        Test::PhysiologicalAddiction => tr!("Addiction (physiological)"),
+        Test::MatrixDamage => tr!("Resisting Matrix damage"),
+        Test::BiofeedbackDamage => tr!("Resisting biofeedback damage"),
+        Test::TraceDefense => tr!("Defense against Trace Icon"),
     }
 }
 

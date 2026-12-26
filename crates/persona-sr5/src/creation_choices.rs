@@ -44,7 +44,11 @@ fn magic_type_price(rules: &Rules, character: &Character, kind: &MagicType) -> (
 
 /// "7 special points, 4 Karma": what a priority row gives and asks for the metatype.
 pub(super) fn metatype_points(rules: &Rules, row: &PriorityRow, id: &str) -> Option<String> {
-    let points = counted(*row.special_attribute_points.get(id)?, "special point");
+    let points = counted(
+        *row.special_attribute_points.get(id)?,
+        tr!("special point"),
+        tr!("special points"),
+    );
     let metatype = rules.metatype(id)?;
     Some(match metatype.priority_karma {
         0 => points,
@@ -77,7 +81,10 @@ fn metatype_entry<'a>(rules: &'a Rules, character: &Character, id: &str) -> Opti
     let metatype = rules.metatype(id)?;
     let attributes = NATURAL.into_iter().filter_map(|a| {
         let range = metatype.attributes.get(a)?;
-        Some((format!("{a:?}"), format!("{} to {}", range.min, range.max)))
+        Some((
+            attribute_name(a).to_owned(),
+            format!("{} to {}", range.min, range.max),
+        ))
     });
     let source = Source::entry("metatypes", &metatype.id);
     let mut traits = effect_lines(rules, &metatype.effects, source, &[]);

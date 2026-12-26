@@ -774,7 +774,7 @@ impl Character {
         };
         let body = natural(0);
         let kick = (kick > 0).then(|| Unarmed {
-            limb: Some("kick".to_owned()),
+            limb: Some(tr!("kick").to_owned()),
             ..natural(kick)
         });
         let limbs = self.working_limbs(rules).filter_map(|(pick, limb)| {

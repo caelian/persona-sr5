@@ -69,7 +69,12 @@ fn attribute_row(
     let mut row = ruled_row(cx)
         .gap_2p5()
         .pl_2()
-        .child(name_cell(format!("{attribute:?}"), range, false, cx))
+        .child(name_cell(
+            attribute_name(attribute).to_owned(),
+            range,
+            false,
+            cx,
+        ))
         .child(cell(STEPPER).child(stepper(
             format!("{attribute:?}-rating"),
             rating,
@@ -177,7 +182,7 @@ pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
     let limbs = character.working_limbs(rules).map(|(pick, _)| {
         let values = LIMB_ATTRIBUTES.map(|attribute| {
             let value = pick.limb_attribute(rules, attribute).unwrap_or(0);
-            format!("{attribute:?} {value}")
+            format!("{} {value}", attribute_name(attribute))
         });
         text(&gear_label(rules, pick), values.join(" · "))
     });

@@ -100,7 +100,7 @@ fn drake_type_entry<'a>(rules: &'a Rules, _: &Character, id: &str) -> Option<Ent
     let kind = rules.drake_types.iter().find(|d| d.id == id)?;
     let name = |power: &DrakePower| display_name(rules, "drake-powers", &power.id);
     let attributes = kind.attributes.iter();
-    let attributes = attributes.map(|(a, by)| (format!("{a:?}"), format!("+{by}")));
+    let attributes = attributes.map(|(a, by)| (attribute_name(*a).to_owned(), format!("+{by}")));
     let powers = kind.powers.iter();
     let powers = powers.filter_map(|id| rules.drake_powers.iter().find(|p| p.id == *id));
     // Those open to every type don't tell them apart.
@@ -308,7 +308,7 @@ fn dracoform(rules: &Rules, character: &Character, element: &str, cx: &App) -> D
         } else {
             format!("{shifted} (from {own})")
         };
-        text((format!("{attribute:?}"), value))
+        text((attribute_name(attribute).to_owned(), value))
     }));
     let moves = drake_moves(rules, &form, element).into_iter();
     let moves: Vec<_> = moves.map(text).collect();

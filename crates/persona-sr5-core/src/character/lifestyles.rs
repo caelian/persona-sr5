@@ -22,17 +22,20 @@ const FATIGUE_PER_LEVEL: i16 = 2;
 /// Up to this level of comforts, allergies make it worse (Run Faster p.218-219, SL p.223).
 const ALLERGIES_UP_TO: i16 = 3;
 
-/// What help takes to arrive, by the level of the neighborhood (Run Faster p.220, SL p.224).
-const ZONES: [(&str, &str); 8] = [
-    ("Z", "2D6 hours"),
-    ("E", "1D6 hours"),
-    ("D", "1D6 × 12 minutes"),
-    ("C", "1D6 × 10 minutes"),
-    ("B", "1D6 × 5 minutes"),
-    ("A", "2D6 + 3 minutes"),
-    ("AA", "1D6 + 4 minutes"),
-    ("AAA", "1D6 minutes"),
-];
+/// The zone and what help takes to arrive, by the level of the neighborhood (Run Faster p.220,
+/// SL p.224).
+fn zone(level: i16) -> (&'static str, &'static str) {
+    match level {
+        ..=0 => ("Z", tr!("2D6 hours")),
+        1 => ("E", tr!("1D6 hours")),
+        2 => ("D", tr!("1D6 × 12 minutes")),
+        3 => ("C", tr!("1D6 × 10 minutes")),
+        4 => ("B", tr!("1D6 × 5 minutes")),
+        5 => ("A", tr!("2D6 + 3 minutes")),
+        6 => ("AA", tr!("1D6 + 4 minutes")),
+        7.. => ("AAA", tr!("1D6 minutes")),
+    }
+}
 
 /// What a month's cost is made of.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -96,7 +99,7 @@ pub struct Fatigue<'a> {
 impl ResponseTime {
     /// "1D6 × 5 minutes + 1D6 hours".
     pub fn in_words(&self) -> String {
-        let later = if self.remote { " + 1D6 hours" } else { "" };
+        let later = if self.remote { tr!(" + 1D6 hours") } else { "" };
         format!("{}{later}", self.time)
     }
 }
@@ -212,7 +215,6 @@ impl LifestylePick {
     pub fn response_time(&self, rules: &Rules) -> ResponseTime {
         let level = self.level(rules, LifestyleCategory::Neighborhood).level;
         let shift = self.known_options(rules).map(|o| i16::from(o.response));
-        let zone = |level: i16| ZONES[level.clamp(0, ZONES.len() as i16 - 1) as usize];
         ResponseTime {
             zone: zone(level).0,
             time: zone(level + shift.sum::<i16>()).1,

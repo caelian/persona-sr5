@@ -674,7 +674,7 @@ impl Form {
     fn of(rules: &Rules, character: &Character) -> Form {
         let d = character.derived(rules);
         let value = |attribute| AttributeValue {
-            name: format!("{attribute:?}"),
+            name: attribute_name(attribute).to_owned(),
             short: abbreviation(attribute),
             natural: character.natural(rules, attribute),
             value: character.attribute(rules, attribute),
@@ -698,7 +698,7 @@ impl Form {
         let limits = [Limit::Physical, Limit::Mental, Limit::Social];
         let limits = limits.map(|limit| {
             let value = character.limit(rules, limit).total();
-            line(format!("{limit:?}"), value)
+            line(limit_name(limit), value)
         });
         let other = d.unlisted_limits;
         let other = (other != 0).then(|| line("Unlisted", format!("{other:+}")));
@@ -1075,7 +1075,7 @@ fn implants(rules: &Rules, character: &Character) -> Vec<Implant> {
     let implants = implants.map(|(pick, _)| {
         let limb = LIMB_ATTRIBUTES.into_iter().filter_map(|attribute| {
             let value = pick.limb_attribute(rules, attribute)?;
-            Some(line(format!("{attribute:?}"), value))
+            Some(line(attribute_name(attribute), value))
         });
         Implant {
             item: item(rules, character, pick),

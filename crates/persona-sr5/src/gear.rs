@@ -320,7 +320,7 @@ fn essence_gauge(rules: &Rules, character: &Character, cx: &App) -> Div {
     let mut about = format!("left of {ESSENCE_MAX}");
     let loss = character.essence_loss(rules);
     if let Some(attribute) = character.type_attribute(rules).filter(|_| loss > 0) {
-        about += &format!(" · {attribute:?} -{loss}");
+        about += &format!(" · {} -{loss}", attribute_name(attribute));
     }
     let hundredths = |e: Essence| (e.as_f64() * 100.0).round() as i64;
     let budget = hundredths(ESSENCE_MAX);
@@ -371,7 +371,7 @@ fn foci_note(rules: &Rules, character: &Character) -> String {
 fn hiding_note(rules: &Rules, character: &Character) -> String {
     let hiding = character.hiding(rules);
     hiding.map_or(String::new(), |(by, items)| {
-        let items = count_of(items.into(), "hidden item");
+        let items = count_of(items.into(), tr!("hidden item"), tr!("hidden items"));
         format!("Concealability {by:+} for up to {items}")
     })
 }
@@ -540,7 +540,7 @@ fn limb_row(
         let total = pick.limb_attribute(rules, attribute);
         let total = total.filter(|n| *n != base);
         let total = total.map(|n| note(format!("{n} with enhancement"), cx));
-        let name = note(format!("{attribute:?}"), cx);
+        let name = note(attribute_name(attribute).to_owned(), cx);
         let pair = div().h_flex().gap_2().child(name).child(steps);
         row = row.child(pair.children(total));
     }
@@ -1030,7 +1030,7 @@ fn modify_menu(
     let mut fits = false;
     for what in all.clone().filter(|m| m.goes_on(gear)) {
         let wanted: Vec<_> = own.iter().copied().chain([what]).collect();
-        let points = count_of(what.points(), "point");
+        let points = count_of(what.points(), tr!("point"), tr!("points"));
         let title = format!("{} · {points}", modification_text(what, 1));
         let stopped = modifications_stopped_by(rules, character, &place, &wanted).is_some();
         fits |= !stopped;
@@ -1756,7 +1756,7 @@ fn draft_choices(
                 cx,
                 move |this, cx, n| edit_draft(this, cx, |p| customize_limb(p, attribute, n)),
             );
-            lines.push(line(format!("{attribute:?}"), steps, false, cx));
+            lines.push(line(attribute_name(attribute).to_owned(), steps, false, cx));
         }
     }
     if !gear.classes.is_empty() {

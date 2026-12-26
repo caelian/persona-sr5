@@ -1,3 +1,4 @@
+use crate::tr;
 use serde::Deserialize;
 
 /// The values of a vehicle or drone, Core p.199, p.462-466, GRW p.198, p.467-473.
@@ -104,19 +105,19 @@ pub enum Autosoft {
 impl Autosoft {
     pub fn name(self) -> &'static str {
         match self {
-            Autosoft::Clearsight => "Clearsight",
-            Autosoft::ElectronicWarfare => "Electronic Warfare",
-            Autosoft::Evasion => "Evasion",
-            Autosoft::Maneuvering => "Maneuvering",
-            Autosoft::Stealth => "Stealth",
-            Autosoft::Targeting => "Targeting",
+            Autosoft::Clearsight => tr!("Clearsight"),
+            Autosoft::ElectronicWarfare => tr!("Electronic Warfare"),
+            Autosoft::Evasion => tr!("Evasion"),
+            Autosoft::Maneuvering => tr!("Maneuvering"),
+            Autosoft::Stealth => tr!("Stealth"),
+            Autosoft::Targeting => tr!("Targeting"),
         }
     }
 
     /// What it is rolled for.
     pub fn test(self) -> &'static str {
         match self {
-            Autosoft::Clearsight => "Perception",
+            Autosoft::Clearsight => tr!("Perception"),
             other => other.name(),
         }
     }

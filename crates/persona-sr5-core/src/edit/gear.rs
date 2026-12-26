@@ -87,7 +87,7 @@ pub fn slaving_stopped_by(rules: &Rules, c: &Character, i: usize) -> Option<Stri
     let (used, max) = c.slaves(rules, c.possible_master(rules, pick)?)?;
     let left = max.saturating_sub(used);
     let taken = u32::from(pick.quantity) > left;
-    taken.then(|| format!("{left} of {max} slaves left"))
+    taken.then(|| tr!("{left} of {max} slaves left", left, max))
 }
 
 /// Puts the console at `i` to use instead of any other.
@@ -226,17 +226,17 @@ pub fn modifications_stopped_by(
     let pick = pick_at(&c.gear, place)?;
     let gear = pick.gear(rules)?;
     if !wanted.iter().all(|m| m.goes_on(gear)) {
-        return Some("Adds nothing it doesn't have".into());
+        return Some(tr!("Adds nothing it doesn't have").into());
     }
     if pick.quantity > 1 {
-        return Some("Only one item can have them".into());
+        return Some(tr!("Only one item can have them").into());
     }
     if c.modified_weapons().any(|p| !std::ptr::eq(p, pick)) {
-        return Some("Another weapon has them".into());
+        return Some(tr!("Another weapon has them").into());
     }
     let needed: u32 = wanted.iter().map(|m| u32::from(m.points())).sum();
     let max = c.modification_points(rules);
-    (needed > max).then(|| format!("Needs {needed} of {max} points"))
+    (needed > max).then(|| tr!("Needs {needed} of {max} points", needed, max))
 }
 
 pub fn set_modifications(c: &mut Character, place: &Place, mut all: Vec<WeaponModification>) {
@@ -265,26 +265,26 @@ pub fn misfit(
     let host = pick_at(&c.gear, place)?;
     let slots = gear.slots_at(rating);
     if let Some(room) = room(rules, &c.gear, place).filter(|room| slots > *room) {
-        return Some(format!("Needs {slots} Capacity, {room} left"));
+        return Some(tr!("Needs {slots} Capacity, {room} left", slots, room));
     }
     if gear.goes_in_once() && host.with.iter().any(|p| p.id == gear.id) {
-        return Some("Only one goes in".into());
+        return Some(tr!("Only one goes in").into());
     }
     if !host.has_mount_for(rules, gear) {
-        return Some("No mount free".into());
+        return Some(tr!("No mount free").into());
     }
     if let (Some(mount), Some((used, max))) = (gear.weapon_mount, host.weapon_mounts(rules)) {
         let (slots, left) = (mount.slots(), max.saturating_sub(used));
         if u32::from(slots) > left {
-            let needed = counted(slots.into(), "weapon mount");
-            return Some(format!("Needs {needed}, {left} left"));
+            let needed = counted(slots.into(), tr!("weapon mount"), tr!("weapon mounts"));
+            return Some(tr!("Needs {needed}, {left} left", needed, left));
         }
     }
     if gear.is_substance() && host.dose(rules).is_some() {
-        return Some("Holds a dose already".into());
+        return Some(tr!("Holds a dose already").into());
     }
     if gear.size.is_some() && host.armed_with(rules) > 0 {
-        return Some("Holds a weapon already".into());
+        return Some(tr!("Holds a weapon already").into());
     }
     let outer = pick_at(&c.gear, &place[..place.len() - 1]).and_then(|p| p.gear(rules));
     if let Some(why) = outer.and_then(|outer| host.refuses(outer, gear)) {
@@ -292,30 +292,33 @@ pub fn misfit(
     }
     let missing = |id: &&String| host.with.iter().all(|p| p.id != **id);
     if let Some(needs) = gear.needs.as_ref().filter(missing) {
-        return Some(format!("Needs {}", display_name(rules, "gear", needs)));
+        return Some(tr!(
+            "Needs {item}",
+            item = display_name(rules, "gear", needs)
+        ));
     }
     let taken = host.gear(rules)?.takes_rating(gear, rating);
-    (!taken).then(|| "Rating too high for it".into())
+    (!taken).then(|| tr!("Rating too high for it").into())
 }
 
 /// Why the implant can't go into the body.
 pub fn barred(rules: &Rules, character: &Character, pick: &GearPick) -> Option<String> {
     if let Some(other) = character.kept_out_by(rules, pick) {
         return Some(match other.id == pick.id {
-            true => "Only one goes in".into(),
-            false => format!("No place beside {}", gear_label(rules, other)),
+            true => tr!("Only one goes in").into(),
+            false => tr!("No place beside {item}", item = gear_label(rules, other)),
         });
     }
     if let Some(place) = character.place_missing(rules, pick) {
-        return Some(format!("There is no {place}"));
+        return Some(tr!("There is no {place}", place));
     }
     if let Some(place) = character.place_taken(rules, pick) {
-        return Some(format!("The {place} is replaced already"));
+        return Some(tr!("The {place} is replaced already", place));
     }
     let bioware = pick.gear(rules).is_some_and(Gear::is_bioware);
     let quality = character.rejects_bioware(rules).filter(|_| bioware)?;
     let quality = display_name(rules, "qualities", &quality.id);
-    Some(format!("{quality} rejects bioware"))
+    Some(tr!("{quality} rejects bioware", quality))
 }
 
 /// Puts the item into the one at `place`, or into the list when that is empty.

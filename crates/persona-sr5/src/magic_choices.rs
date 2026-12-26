@@ -11,7 +11,7 @@ pub(super) fn tradition_chooser<'a>(
     let set = |r: &Rules, c: &mut Character, id: &str| set_tradition(r, c, Some(id.into()));
     let offers = traditions.map(|t| {
         // All resist Drain with Willpower and the second one.
-        let drain = casts.then(|| format!("{:?}", t.drain[1]));
+        let drain = casts.then(|| attribute_name(t.drain[1]).to_owned());
         Offer {
             note: drain.clone().unwrap_or_default(),
             group: drain,
@@ -72,7 +72,7 @@ fn free_power_lines(rules: &Rules, character: &Character) -> Vec<(String, String
             .iter()
             .map(|id| display_name(rules, "adept-powers", id))
             .collect();
-        let attribute = entry.attribute.map(|a| format!("{a:?}"));
+        let attribute = entry.attribute.map(|a| attribute_name(a).to_owned());
         let choice = attribute.unwrap_or_else(|| skills_text(rules, &entry.skills));
         let amount = match (entry.points, entry.level) {
             (Some(points), _) => format!("free for {points} PP"),
@@ -186,7 +186,11 @@ fn mentor_entry<'a>(
         let threshold = test.threshold.map_or(String::new(), |n| format!(" ({n})"));
         let dice = after.test_pool(rules, Test::Mentor).total();
         against.push((
-            format!("{a:?} + {b:?}{threshold} test"),
+            format!(
+                "{} + {}{threshold} test",
+                attribute_name(a),
+                attribute_name(b)
+            ),
             format!("{dice} dice"),
         ));
         let when = test.when.iter();
@@ -209,7 +213,11 @@ fn way_entry<'a>(rules: &'a Rules, character: &Character, id: &str) -> Option<En
         .powers
         .iter()
         .map(|p| {
-            let limits: Vec<_> = p.limits.iter().map(|l| format!("{l:?} limit")).collect();
+            let limits: Vec<_> = p
+                .limits
+                .iter()
+                .map(|l| tr!("{limit} limit", limit = limit_name(*l)))
+                .collect();
             let only = [skills_text(rules, &p.skills), limits.join(" or ")].concat();
             (with_choice(power(&p.id), &only), String::new())
         })

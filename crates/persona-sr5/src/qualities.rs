@@ -293,7 +293,7 @@ fn choices(
                 pick.rating = Some(limit_levels(&pick));
                 put(this, cx, i, repeatable, pick);
             });
-            choices.push((format!("{limit:?}"), levels.into_any_element()));
+            choices.push((limit_name(limit).to_owned(), levels.into_any_element()));
         }
     } else if max > 0 {
         let rating = pick.rating.unwrap_or(0);
@@ -522,8 +522,8 @@ fn chosen(rules: &Rules, pick: &QualityPick) -> Option<String> {
     };
     let skill = pick.skill.as_ref();
     pick.attribute
-        .map(|a| format!("{a:?}"))
-        .or_else(|| pick.limits.keys().next().map(|l| format!("{l:?}")))
+        .map(|a| attribute_name(a).to_owned())
+        .or_else(|| pick.limits.keys().next().map(|l| limit_name(*l).to_owned()))
         .or_else(|| skill.map(|id| skill_label(rules, id, &pick.detail)))
         .or_else(|| name("knowledge-skills", &pick.knowledge))
         .or_else(|| name("skill-groups", &pick.group))

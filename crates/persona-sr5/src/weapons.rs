@@ -274,8 +274,14 @@ pub(super) fn vectors_text(gear: &Gear) -> String {
 pub(super) fn speed_text(speed: Speed) -> String {
     match speed {
         Speed::Turns(0) => "Immediate".to_owned(),
-        Speed::Turns(turns) => format!("After {}", counted(turns.into(), "Combat Turn")),
-        Speed::Minutes { minutes } => format!("After {}", counted(minutes.into(), "minute")),
+        Speed::Turns(turns) => format!(
+            "After {}",
+            counted(turns.into(), tr!("Combat Turn"), tr!("Combat Turns"))
+        ),
+        Speed::Minutes { minutes } => format!(
+            "After {}",
+            counted(minutes.into(), tr!("minute"), tr!("minutes"))
+        ),
     }
 }
 
@@ -364,12 +370,12 @@ pub(super) fn unarmed_texts<'a>(rules: &'a Rules, character: &'a Character) -> V
 
 /// "5S", "7P or S".
 pub(super) fn unarmed_damage(attack: &Unarmed) -> String {
-    let kind = match attack.kind {
-        UnarmedKind::Stun => "S",
-        UnarmedKind::Physical => "P",
-        UnarmedKind::Either => "P or S",
-    };
-    format!("{}{kind}", attack.damage)
+    let value = attack.damage;
+    match attack.kind {
+        UnarmedKind::Stun => tr!("{value}S", value),
+        UnarmedKind::Physical => tr!("{value}P", value),
+        UnarmedKind::Either => tr!("{value}P or S", value),
+    }
 }
 
 /// "5 (7)": the value with everything in use in brackets, as the books print it.
@@ -393,10 +399,15 @@ fn range_text(range: FiringRange) -> String {
 /// "DV -2S(e)", "AP -5 in place of the weapon's".
 fn load_texts(load: &Load) -> Vec<String> {
     let mut texts = Vec::new();
-    let kind = if load.stun { "S" } else { "" };
+    let value = format!("{:+}", load.damage);
+    let value = if load.stun {
+        tr!("{value}S", value)
+    } else {
+        value
+    };
     let mark = load.special.map_or("", SpecialDamage::mark);
     if load.damage != 0 || load.stun {
-        texts.push(format!("DV {:+}{kind}{mark}", load.damage));
+        texts.push(format!("DV {value}{mark}"));
     }
     if load.flat_ap {
         texts.push(format!("AP {} in place of the weapon's", load.ap));

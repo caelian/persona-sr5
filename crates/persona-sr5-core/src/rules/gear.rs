@@ -1461,13 +1461,14 @@ pub struct Damage {
 /// "9S(e)", without `plus`.
 impl std::fmt::Display for Damage {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        let kind = match (self.either, self.stun) {
-            (true, _) => "P or S",
-            (false, true) => "S",
-            (false, false) => "P",
+        let value = self.value;
+        let damage = match (self.either, self.stun) {
+            (true, _) => tr!("{value}P or S", value),
+            (false, true) => tr!("{value}S", value),
+            (false, false) => tr!("{value}P", value),
         };
         let mark = self.special.map_or("", SpecialDamage::mark);
-        write!(f, "{}{kind}{mark}", self.value)
+        write!(f, "{damage}{mark}")
     }
 }
 
@@ -1493,7 +1494,7 @@ impl SpecialDamage {
         match self {
             SpecialDamage::Flechette => "(f)",
             SpecialDamage::Electricity => "(e)",
-            SpecialDamage::Fire => " (fire)",
+            SpecialDamage::Fire => tr!(" (fire)"),
         }
     }
 }
@@ -1510,10 +1511,10 @@ pub enum FireMode {
 impl FireMode {
     pub fn name(self) -> &'static str {
         match self {
-            FireMode::SingleShot => "SS",
-            FireMode::SemiAutomatic => "SA",
-            FireMode::BurstFire => "BF",
-            FireMode::FullAuto => "FA",
+            FireMode::SingleShot => tr!("SS"),
+            FireMode::SemiAutomatic => tr!("SA"),
+            FireMode::BurstFire => tr!("BF"),
+            FireMode::FullAuto => tr!("FA"),
         }
     }
 }
@@ -1540,13 +1541,13 @@ pub enum Feed {
 impl Feed {
     pub fn name(self) -> &'static str {
         match self {
-            Feed::BreakAction => "(b)",
-            Feed::Clip => "(c)",
-            Feed::Drum => "(d)",
-            Feed::MuzzleLoader => "(ml)",
-            Feed::Internal => "(m)",
-            Feed::Cylinder => "(cy)",
-            Feed::Belt => "(belt)",
+            Feed::BreakAction => tr!("(b)"),
+            Feed::Clip => tr!("(c)"),
+            Feed::Drum => tr!("(d)"),
+            Feed::MuzzleLoader => tr!("(ml)"),
+            Feed::Internal => tr!("(m)"),
+            Feed::Cylinder => tr!("(cy)"),
+            Feed::Belt => tr!("(belt)"),
         }
     }
 }

@@ -75,7 +75,7 @@ impl Breakdown {
         let groups = groups(rules, bonuses);
         Breakdown {
             title,
-            total: counted(groups.len() as u16, "situation"),
+            total: counted(groups.len() as u16, tr!("situation"), tr!("situations")),
             base: None,
             groups,
             marked: false,
@@ -173,12 +173,12 @@ fn sum_text(parts: &[(BasePart, i32)]) -> String {
 fn base_text(base: &Base) -> String {
     match base {
         Base::Sum(parts) => sum_text(parts),
-        Base::Limit(parts) => format!("(2 × {}) / 3, rounded up", sum_text(parts)),
+        Base::Limit(parts) => tr!("(2 × {sum}) / 3, rounded up", sum = sum_text(parts)),
         Base::Monitor(part, limbs) => {
-            let own = format!("8 + {} / 2, rounded up", sum_text(&[*part]));
+            let own = tr!("8 + {part} / 2, rounded up", part = sum_text(&[*part]));
             match limbs {
                 0 => own,
-                n => format!("{own}, + Cyberlimbs {n}"),
+                n => tr!("{own}, + Cyberlimbs {n}", own, n),
             }
         }
     }
@@ -186,21 +186,24 @@ fn base_text(base: &Base) -> String {
 
 fn base_part(part: BasePart, n: i32) -> String {
     match part {
-        BasePart::Defaulting => format!("{n} untrained"),
-        BasePart::Attribute(a) => format!("{a:?} {n}"),
-        BasePart::LimbAttribute(a, with) => format!("{a:?} {n} ({})", with.name()),
-        BasePart::OffHand => format!("{n} off hand"),
-        BasePart::HeavyBow => format!("{n} Strength below the bow's Rating"),
-        BasePart::Skillsoft => format!("Skillsoft {n} (no Edge)"),
+        BasePart::Defaulting => tr!("{n} untrained", n),
+        BasePart::Attribute(a) => format!("{} {n}", attribute_name(a)),
+        BasePart::LimbAttribute(a, with) => format!("{} {n} ({})", attribute_name(a), with.name()),
+        BasePart::OffHand => tr!("{n} off hand", n),
+        BasePart::HeavyBow => tr!("{n} Strength below the bow's Rating", n),
+        BasePart::Skillsoft => tr!("Skillsoft {n} (no Edge)", n),
         BasePart::Essence(exact) if exact != Essence::points(n as u8) => {
-            format!("Essence {n} (from {exact})")
+            tr!("Essence {n} (from {exact})", n, exact)
         }
-        BasePart::Essence(_) => format!("Essence {n}"),
+        BasePart::Essence(_) => tr!("Essence {n}", n),
         BasePart::Autosoft(soft) => format!("{} {n}", soft.name()),
         BasePart::Matrix(a) => format!("{} {n}", matrix_attribute_name(a)),
-        BasePart::DeviceRating => format!("Device Rating {n}"),
-        BasePart::WornArmor => format!("Worn armor {n}"),
-        part => format!("{part:?} {n}"),
+        BasePart::DeviceRating => tr!("Device Rating {n}", n),
+        BasePart::WornArmor => tr!("Worn armor {n}", n),
+        BasePart::Rating => tr!("Rating {n}", n),
+        BasePart::Armor => tr!("Armor {n}", n),
+        BasePart::Accessories => tr!("Accessories {n}", n),
+        BasePart::Pilot => tr!("Pilot {n}", n),
     }
 }
 
@@ -238,18 +241,18 @@ pub(super) fn left_out(rules: &Rules, bonuses: &[Bonus]) -> Vec<String> {
 /// "+2 dice".
 pub(super) fn by_text(kind: BonusKind, by: i32) -> String {
     let unit = match (kind, by) {
-        (BonusKind::InitiativeDice, _) => return format!("{by:+}D6"),
+        (BonusKind::InitiativeDice, _) => return tr!("{by}D6", by = format!("{by:+}")),
         (BonusKind::Value, _) => return format!("{by:+}"),
-        (BonusKind::Boxes, 1 | -1) => "box",
-        (BonusKind::Boxes, _) => "boxes",
-        (BonusKind::Dice, 1 | -1) => "die",
-        (BonusKind::Dice, _) => "dice",
-        (BonusKind::Threshold, _) => "threshold",
-        (BonusKind::Glitch, _) => "to the 1s for a glitch",
-        (BonusKind::Limit, _) => "limit",
-        (BonusKind::Damage, _) => "DV",
-        (BonusKind::Opposed, 1 | -1) => "die for the opponent",
-        (BonusKind::Opposed, _) => "dice for the opponent",
+        (BonusKind::Boxes, 1 | -1) => tr!("box"),
+        (BonusKind::Boxes, _) => tr!("boxes"),
+        (BonusKind::Dice, 1 | -1) => tr!("die"),
+        (BonusKind::Dice, _) => tr!("dice"),
+        (BonusKind::Threshold, _) => tr!("threshold"),
+        (BonusKind::Glitch, _) => tr!("to the 1s for a glitch"),
+        (BonusKind::Limit, _) => tr!("limit"),
+        (BonusKind::Damage, _) => tr!("DV"),
+        (BonusKind::Opposed, 1 | -1) => tr!("die for the opponent"),
+        (BonusKind::Opposed, _) => tr!("dice for the opponent"),
     };
     format!("{by:+} {unit}")
 }
@@ -357,6 +360,18 @@ mod tests {
 
         let monitor = c.monitor(&rules, Attribute::Body);
         assert_eq!(base_text(&monitor.base), "8 + Body 3 / 2, rounded up");
+        let in_german = Language::German.during(|| {
+            let by = by_text(BonusKind::InitiativeDice, 1);
+            [sum_text(&off_hand), base_text(&monitor.base), by]
+        });
+        assert_eq!(
+            in_german,
+            [
+                "Stufe 3 + Geschicklichkeit 5 (Arm links) - 2 Nebenhand",
+                "8 + Konstitution 3 / 2, aufgerundet",
+                "+1W6",
+            ]
+        );
         assert_eq!(monitor.total(), 10);
     }
 }

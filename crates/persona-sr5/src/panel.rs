@@ -94,25 +94,25 @@ fn karma(rules: &Rules, character: &Character, cx: &App) -> Div {
         .contacts
         .saturating_sub(character.free_contact_karma(rules));
     let parts = [
-        ("Metatype", karma.metatype),
-        ("Magic type", karma.magic_type),
-        ("Attributes", karma.attributes),
-        ("Active skills", karma.active_skills),
-        ("Specializations", karma.specializations),
-        ("Knowledge skills", karma.knowledge),
-        ("Spells", karma.spells),
-        ("Power Points", karma.power_points),
-        ("Complex forms", karma.complex_forms),
-        ("Sprites", karma.sprites),
-        ("Contacts", contacts),
-        ("Positive qualities", karma.positive_qualities),
-        ("Foci", karma.foci),
-        ("Nuyen", karma.gear),
+        (tr!("Metatype"), karma.metatype),
+        (tr!("Magic type"), karma.magic_type),
+        (tr!("Attributes"), karma.attributes),
+        (tr!("Active skills"), karma.active_skills),
+        (tr!("Specializations"), karma.specializations),
+        (tr!("Knowledge skills"), karma.knowledge),
+        (tr!("Spells"), karma.spells),
+        (tr!("Power Points"), karma.power_points),
+        (tr!("Complex forms"), karma.complex_forms),
+        (tr!("Sprites"), karma.sprites),
+        (tr!("Contacts"), contacts),
+        (tr!("Positive qualities"), karma.positive_qualities),
+        (tr!("Foci"), karma.foci),
+        (tr!("Nuyen"), karma.gear),
     ]
     .map(|(label, karma)| (label, i64::from(karma)));
     let gains = [
-        ("Negative qualities", karma.negative_qualities),
-        ("Swapped spells", karma.swapped_spells),
+        (tr!("Negative qualities"), karma.negative_qualities),
+        (tr!("Swapped spells"), karma.swapped_spells),
     ]
     .map(|(label, karma)| (label, -i64::from(karma)));
     let (number, about) = left_of(left, budget.to_string(), |n| n.to_string());

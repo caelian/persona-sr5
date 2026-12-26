@@ -64,7 +64,7 @@ pub(super) fn paid_text(pick: &LifestylePick, cost: &LifestyleCost) -> String {
         false => format!(
             "{} a month, {}",
             nuyen(cost.month),
-            counted(pick.months.into(), "month")
+            counted(pick.months.into(), tr!("month"), tr!("months"))
         ),
     }
 }

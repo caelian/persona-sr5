@@ -342,7 +342,14 @@ fn table_row(
 
 /// The linked attribute's usual abbreviation, e.g. AGI.
 pub(super) fn abbreviation(attribute: Attribute) -> String {
-    format!("{attribute:?}")[..3].to_uppercase()
+    match attribute {
+        // Not the start of "Stärke".
+        Attribute::Strength => "STR".to_owned(),
+        other => {
+            let name = attribute_name(other).chars();
+            name.take(3).collect::<String>().to_uppercase()
+        }
+    }
 }
 
 /// Adds a pick of an exotic "(specific)" skill.

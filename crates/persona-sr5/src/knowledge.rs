@@ -455,7 +455,7 @@ fn outcome(
 ) -> Vec<(String, String, bool)> {
     let mut lines = Vec::new();
     if let Some(pool) = after.knowledge_pool(rules, added) {
-        let linked = format!("Dice with {:?}", added.kind.attribute());
+        let linked = format!("Dice with {}", attribute_name(added.kind.attribute()));
         let mut dice = pool.total().to_string();
         if !added.specializations.is_empty() {
             dice += &format!(", {} specialized", pool.total() + SPECIALIZATION_DICE);
@@ -474,7 +474,11 @@ fn outcome(
     let (points, karma) = (used_after - used, karma_after - karma);
     let mut cost = Vec::new();
     if points > 0 {
-        cost.push(counted(points as u16, "free point"));
+        cost.push(counted(
+            points as u16,
+            tr!("free point"),
+            tr!("free points"),
+        ));
     }
     if karma > 0 {
         cost.push(format!("{karma} Karma"));

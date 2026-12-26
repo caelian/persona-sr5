@@ -102,10 +102,10 @@ fn duration_text(duration: Duration, body: u8) -> String {
     match duration {
         Duration::Hours(most) => {
             let hours = Duration::hours_left(most, body);
-            format!("Lasts {}", counted(hours.into(), "hour"))
+            format!("Lasts {}", counted(hours.into(), tr!("hour"), tr!("hours")))
         }
         Duration::TensOfMinutes => "Lasts 10 x 1D6 minutes".to_owned(),
-        Duration::Days(days) => format!("Lasts {}", counted(days.into(), "day")),
+        Duration::Days(days) => format!("Lasts {}", counted(days.into(), tr!("day"), tr!("days"))),
     }
 }
 
@@ -118,7 +118,12 @@ pub(super) fn habit_text(habit: &Habit) -> Option<String> {
         habit.rating.map(|n| format!("Addiction {n}")),
         Some(format!("threshold {threshold}")),
         habit.kind.map(|kind| dependency_name(kind).to_owned()),
-        weeks.map(|n| format!("test after {} of use in a row", counted(n, "week"))),
+        weeks.map(|n| {
+            format!(
+                "test after {} of use in a row",
+                counted(n, tr!("week"), tr!("weeks"))
+            )
+        }),
     ];
     Some(texts.into_iter().flatten().collect::<Vec<_>>().join(", "))
 }

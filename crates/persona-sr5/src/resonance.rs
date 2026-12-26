@@ -55,7 +55,7 @@ pub(super) fn resonance_tests(rules: &Rules) -> Vec<(String, &str, &ResonanceTes
 
 /// "Software + RES [Level]"
 pub(super) fn resonance_test_text(rules: &Rules, test: &ResonanceTest) -> String {
-    let limit = test.limit.map_or(LEVEL.into(), |l| format!("{l:?}"));
+    let limit = test.limit.map_or(LEVEL, limit_name);
     let skill = display_name(rules, "skills", &test.skill);
     format!("{skill} + {} [{limit}]", abbreviation(Attribute::Resonance))
 }

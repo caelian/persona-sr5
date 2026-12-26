@@ -133,7 +133,7 @@ fn tradition_values(rules: &Rules, character: &Character, cx: &App) -> Option<Di
 /// The Drain attributes and the spirits of a tradition.
 pub(super) fn tradition_lines(rules: &Rules, tradition: &Tradition) -> Vec<(&'static str, String)> {
     let [a, b] = tradition.drain;
-    let mut lines = vec![("Drain", format!("{a:?} + {b:?}"))];
+    let mut lines = vec![("Drain", [a, b].map(attribute_name).join(" + "))];
     if let Some(spirits) = &tradition.spirits {
         let names = |ids: &[String]| {
             let names: Vec<_> = ids
@@ -469,12 +469,12 @@ pub(super) fn bonus_text(rules: &Rules, bonus: &SourceBonus) -> (String, String)
     // Conditions name their tests themselves.
     let label = match (bonus.when, &bonus.to) {
         (Some(condition), _) => display_name(rules, "conditions", condition),
-        (None, BonusTo::Attribute(a)) => format!("{a:?}"),
-        (None, BonusTo::Limit(l)) => format!("{l:?} limit"),
+        (None, BonusTo::Attribute(a)) => attribute_name(*a).into(),
+        (None, BonusTo::Limit(l)) => tr!("{limit} limit", limit = limit_name(*l)),
         (None, BonusTo::Stat(stat)) => match stat {
             Stat::InitiativeDice => "Initiative dice".into(),
             Stat::ConditionMonitors => "Both condition monitors".into(),
-            Stat::ReducedToOne(a) => format!("{a:?} is reduced to 1"),
+            Stat::ReducedToOne(a) => format!("{} is reduced to 1", attribute_name(*a)),
             Stat::AllLimits => "All limits".into(),
             Stat::HighPainTolerance => "Ignored for wound modifiers (High Pain Tolerance)".into(),
             Stat::WoundBoxesIgnored => "Ignored for wound modifiers".into(),
@@ -518,7 +518,7 @@ fn pool_name(rules: &Rules, pool: &PoolTarget) -> String {
         PoolTarget::Actions => "All actions".into(),
         PoolTarget::Attributes(kind) => format!("Tests with a {kind:?} attribute"),
         PoolTarget::Dependency => "Tests withdrawal affects".into(),
-        PoolTarget::Attribute(a) => format!("Tests with {a:?}"),
+        PoolTarget::Attribute(a) => format!("Tests with {}", attribute_name(*a)),
         PoolTarget::Category(category) => format!("{category:?} skills"),
         PoolTarget::SpellCategory(category) => format!("{category:?} spells"),
         PoolTarget::ChosenSpells(skill) => {
@@ -1249,7 +1249,7 @@ fn version_offer(
         Some(SpellVersion::Attribute) => {
             let open = |a: &Attribute| *a != Attribute::Edge && !known(Some(*a), None);
             let versions = NATURAL.into_iter().filter(open);
-            let versions = versions.map(|a| (format!("{a:?}"), item(Some(a), None)));
+            let versions = versions.map(|a| (attribute_name(a).to_owned(), item(Some(a), None)));
             Pick::Choose("Attribute", versions.collect())
         }
         Some(SpellVersion::Spirit) => {
