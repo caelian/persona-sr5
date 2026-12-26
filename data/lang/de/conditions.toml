@@ -242,6 +242,10 @@ source = { book = "book/sl-de", page = 100 }
 name = "Versuchen, einem Verletzten oder Sterbenden zu helfen, auch sich selbst"
 source = { book = "book/vk", page = 98 }
 
+["condition/hit-by-a-data-bomb"]
+name = "Widerstand gegen Schaden durch eine Datenbombe"
+source = { book = "book/sr5-de", page = 243 }
+
 ["condition/ignoring-an-insult"]
 name = "Auf eine Beleidigung nicht scharf reagieren"
 source = { book = "book/sr5-de", page = 321 }

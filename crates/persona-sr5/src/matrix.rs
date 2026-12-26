@@ -1,6 +1,7 @@
+use super::gear::{capacity_gauge, effects_text};
 use super::*;
 use persona_sr5_core::character::MatrixPersona;
-use persona_sr5_core::edit::gear::{arrange, run_persona};
+use persona_sr5_core::edit::gear::{arrange, run_persona, stopped_by, switch};
 
 /// The width of the left column.
 const DEVICE: f32 = 320.0;
@@ -12,7 +13,10 @@ pub(super) fn matrix(rules: &Rules, character: &Character, cx: &mut Context<Pers
     let Some(persona) = character.persona(rules) else {
         return div();
     };
-    let left = device(rules, character, &persona, cx);
+    let left = device(rules, character, &persona, cx)
+        .gap_6()
+        .child(defenses(rules, character, cx))
+        .children(programs(rules, character, &persona, cx));
     columns(DEVICE, left, actions(rules, character, cx)).text_sm()
 }
 
@@ -60,38 +64,143 @@ fn device(
         }
         Some(_) => "Attack and Sleaze need a cyberdeck.",
     };
-    div()
+    let persona = div()
         .v_flex()
         .child(list_head("Persona", String::new(), Vec::new(), cx))
         .children(lines)
-        .child(muted(about, cx).pt_2().text_xs())
+        .child(muted(about, cx).pt_2().text_xs());
+    div().v_flex().child(persona)
 }
 
-/// The number; on a deck with a menu of the values it can have instead.
+/// The tests against what others do to the persona.
+fn defenses(rules: &Rules, character: &Character, cx: &App) -> Div {
+    let tests = [
+        ("Resist Matrix damage", Test::MatrixDamage),
+        ("Resist biofeedback damage", Test::BiofeedbackDamage),
+        ("Defend against Trace Icon", Test::TraceDefense),
+    ];
+    let lines = tests.map(|(title, test)| {
+        let pool = character.test_pool(rules, test);
+        let of = Breakdown::pool(rules, title.into(), &pool);
+        line(
+            title.into(),
+            of.button(format!("matrix-{test:?}"), cx),
+            false,
+            cx,
+        )
+    });
+    div()
+        .v_flex()
+        .child(list_head("Defense", String::new(), Vec::new(), cx))
+        .children(lines)
+}
+
+/// The programs in the device, each to start or stop; `None` for what runs none.
+fn programs(
+    rules: &Rules,
+    character: &Character,
+    persona: &MatrixPersona,
+    cx: &mut Context<Persona>,
+) -> Option<Div> {
+    let (place, device) = persona.device.as_ref()?;
+    let (used, max) = device.program_slots(rules)?;
+    let parts = device.with.iter().enumerate();
+    let softs = parts.filter(|(_, p)| p.gear(rules).is_some_and(Gear::runs_in_host));
+    let rows = softs.map(|(i, pick)| {
+        let place = [&place[..], &[i]].concat();
+        let stopped = stopped_by(rules, character, &place);
+        let id = format!("program-{place:?}");
+        let on = checkbox(id.clone(), !pick.stowed, cx, move |r, c, on| {
+            switch(r, c, &place, on)
+        });
+        let source = Source::Gear {
+            pick,
+            host: None,
+            device: true,
+        };
+        let on = on
+            .label(source_label(rules, source))
+            .disabled(stopped.is_some());
+        let state = match pick.stowed {
+            true => "Not running",
+            false => "Running",
+        };
+        let title = stopped.map_or(state.to_owned(), |why| capitalized(&why));
+        let features = feature_names(rules, pick.gear(rules).map_or(&[][..], |g| &g.features));
+        let about = std::iter::once(effects_text(rules, pick)).chain(features);
+        let about = about.filter(|t| !t.is_empty()).collect::<Vec<_>>();
+        let about = (!about.is_empty()).then(|| muted(about.join(" · "), cx).text_xs());
+        ruled_row(cx)
+            .v_flex()
+            .items_start()
+            .gap_1()
+            .py_2()
+            .child(with_tooltip(format!("{id}-about"), title, on))
+            .children(about)
+    });
+    let rows: Vec<_> = rows.collect();
+    let none = rows
+        .is_empty()
+        .then(|| muted("None yet. They go into the device on the Gear tab.", cx).pt_2());
+    let agent = persona.agent(rules).map(|agent| {
+        let Initiative { base, dice } = agent.initiative;
+        let text = format!(
+            "Agent: {} dice for Computer, Hacking and Cybercombat, Initiative {base} + {dice}D6",
+            agent.dice
+        );
+        muted(text, cx).pt_2().text_xs()
+    });
+    let gauge = capacity_gauge(used, max, cx).into_any_element();
+    let list = div()
+        .v_flex()
+        .child(list_head("Programs", String::new(), vec![gauge], cx))
+        .children(rows)
+        .children(none)
+        .children(agent);
+    Some(list)
+}
+
+/// The number; on a deck with a menu of the values it can have instead, and what programs make
+/// of it.
 fn attribute_value(
     rules: &Rules,
     persona: &MatrixPersona,
     attribute: MatrixAttribute,
     cx: &mut Context<Persona>,
 ) -> AnyElement {
-    let value = persona.attribute(attribute);
-    let label = value.map_or("–".into(), |n| n.to_string());
+    let Some(value) = persona.attribute(rules, attribute) else {
+        return "–".into_any_element();
+    };
+    let base = value.base.value();
+    let label = base.to_string();
+    let total = (!value.bonuses.is_empty()).then(|| {
+        let name = matrix_attribute_name(attribute).to_owned();
+        let of = Breakdown::value(rules, name, value.total().to_string(), &value);
+        of.button(format!("matrix-{attribute:?}-total"), cx)
+    });
     let deck = persona.device.as_ref().and_then(|(place, pick)| {
         let array = pick.gear(rules)?.attribute_array?;
         Some((place.clone(), array))
     });
     let Some((place, array)) = deck else {
-        return label.into_any_element();
+        return total.unwrap_or(label.into_any_element());
     };
     let mut steps: Vec<_> = array.into_iter().enumerate().collect();
     // Highest first, so equal ones are next to each other.
     steps.dedup_by_key(|(_, n)| *n);
-    steps.retain(|(_, n)| Some(*n) != value);
+    steps.retain(|(_, n)| i32::from(*n) != base);
     let options = steps.into_iter().map(|(step, n)| (n.to_string(), step));
     let id = format!("matrix-{attribute:?}");
-    select(id, label, options.collect(), cx, move |_, c, step| {
+    let array = select(id, label, options.collect(), cx, move |_, c, step| {
         arrange(c, &place, attribute, step)
-    })
+    });
+    div()
+        .h_flex()
+        .justify_end()
+        .gap_3()
+        .child(array)
+        .children(total)
+        .into_any_element()
 }
 
 /// The actions with a test: its dice and its limit.

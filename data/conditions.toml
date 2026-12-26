@@ -185,6 +185,9 @@ id = "condition/healing-in-the-peaceful-attuned-area"
 id = "condition/helping-the-dying"
 
 [[condition]]
+id = "condition/hit-by-a-data-bomb"
+
+[[condition]]
 id = "condition/ignoring-an-insult"
 
 [[condition]]

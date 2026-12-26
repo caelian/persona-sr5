@@ -1,7 +1,7 @@
 use super::{
-    Addiction, Attribute, AttributeKind, AttributeRef, Autosoft, Drug, Effect, LimitRef,
-    PoolTarget, Rules, Skill, SkillCategory, SpellCategory, Stat, Toxin, Vector, Vehicle,
-    WeaponMount, WeaponSize, chooses_skill, chooses_spirit,
+    Addiction, Amount, Attribute, AttributeKind, AttributeRef, Autosoft, Drug, Effect, LimitRef,
+    PoolTarget, Rules, Skill, SkillCategory, SkillRef, SpellCategory, Stat, Test, Toxin, Vector,
+    Vehicle, WeaponMount, WeaponSize, chooses_skill, chooses_spirit,
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -264,6 +264,7 @@ impl Gear {
         };
         self.is_organ()
             || self.is_focus()
+            || self.is_program()
             || matches!(
                 self.fits,
                 Some(Fits::Kind(
@@ -289,6 +290,34 @@ impl Gear {
 
     pub fn is_skillsoft(&self) -> bool {
         self.category == GearCategory::Skillsofts
+    }
+
+    /// Whether it is a cyberprogram (Core p.243, GRW p.241).
+    pub fn is_program(&self) -> bool {
+        self.category == GearCategory::Programs
+    }
+
+    /// Whether it does something only while it runs on what it is in.
+    pub fn runs_in_host(&self) -> bool {
+        self.is_program() || self.autosoft.is_some()
+    }
+
+    /// How many programs run on it at once, without what those add; `None` for what runs none.
+    pub fn programs_max(&self) -> Option<u8> {
+        self.device_rating
+            .filter(|_| self.takes.contains(&PartKind::RiggerProgram))
+    }
+
+    /// How many more programs run beside it.
+    pub fn extra_program_slots(&self) -> u32 {
+        let extra = self.effects.iter().map(|e| match e {
+            Effect::Modify {
+                stat: Stat::ProgramSlots,
+                by: Amount::Flat(by),
+            } => by.unsigned_abs(),
+            _ => 0,
+        });
+        extra.sum()
     }
 
     /// Whether a purchase names the model of vehicle or weapon it is made for.
@@ -389,7 +418,7 @@ impl Gear {
     /// Whether it is put on and taken off by itself, not with its host, or an implant
     /// that can be switched off, a soft that can be stopped or a focus.
     pub fn has_switch(&self) -> bool {
-        if self.is_skillsoft() || self.is_focus() || self.autosoft.is_some() {
+        if self.is_skillsoft() || self.is_focus() || self.runs_in_host() {
             return true;
         }
         if self.is_implant() {
@@ -551,7 +580,8 @@ impl Gear {
         if !effects().all(|e| self.supports(e)) {
             let problem = "`effects` of gear are `dice`, `limit` or `threshold` for a `test`, \
                 `skill` or `category` with `when`; an implant's also work without, `grant` a \
-                quality or `modify` some stats; a focus' also work without";
+                quality or `modify` some stats; a focus' also work without; a program's are for the \
+                Matrix";
             problems.push(problem.to_owned());
         }
         let chosen = chooses_skill(&self.effects) || chooses_skill(&self.wifi_effects);
@@ -645,6 +675,26 @@ impl Gear {
 
     /// What is worn helps in some situations only, an implant or a focus may do so always.
     fn supports(&self, effect: &Effect) -> bool {
+        if self.is_program() {
+            return matches!(
+                effect,
+                Effect::Modify {
+                    stat: Stat::Matrix(_),
+                    ..
+                } | Effect::Modify {
+                    stat: Stat::ProgramSlots,
+                    by: Amount::Flat(1..),
+                } | Effect::Dice {
+                    pool: Some(PoolTarget::Test(
+                        Test::MatrixDamage | Test::BiofeedbackDamage | Test::TraceDefense
+                    )),
+                    ..
+                } | Effect::Limit {
+                    pool: Some(PoolTarget::MatrixAction(SkillRef::Id(_))),
+                    ..
+                }
+            );
+        }
         let (pool, when) = match effect {
             Effect::Dice { pool, when, .. } | Effect::Limit { pool, when, .. } => {
                 (pool.as_ref(), when)
@@ -1245,6 +1295,10 @@ pub enum PartKind {
     Autosoft,
     /// What only the vehicle it is made for runs, or a console for it.
     ModelAutosoft,
+    /// What only a cyberdeck runs.
+    Program,
+    /// The cyberprograms that rigger consoles run too.
+    RiggerProgram,
 }
 
 /// Where an accessory goes on a weapon, Core p.417, GRW p.419.

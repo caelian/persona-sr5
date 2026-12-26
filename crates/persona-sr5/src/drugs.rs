@@ -93,8 +93,8 @@ pub(super) fn drug_notes(rules: &Rules, character: &Character, pick: &GearPick) 
     {
         *first = format!("{}: {first}", gear_label(rules, drug));
     }
-    let features = drug.gear(rules).map_or(&[][..], |g| &g.features).iter();
-    lines.extend(features.map(|id| display_name(rules, "gear-features", id)));
+    let features = drug.gear(rules).map_or(&[][..], |g| &g.features);
+    lines.extend(feature_names(rules, features));
     lines
 }
 

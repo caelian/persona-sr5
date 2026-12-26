@@ -1,13 +1,12 @@
 # Generates data/gear.toml, data/gear-features.toml and their en/de text files.
 # Usage: python -I tools/gen_gear.py .
 # Pages: Core p.243-246, p.267, p.436-461 / GRW p.241-243, p.439-466. The errata to the GRW
-# change none of these values. The programs a deck runs, credstick maximums and sensor ranges wait here for the play sheet.
+# change none of these values. Credstick maximums and sensor ranges wait here for the play sheet.
 # EN/DE differences (DE wins): hacking programs EN 4R in the table on p.246, 6R on p.442;
 # chameleon suit EN 10R, 1,700, +2 to the Sneaking limit and with WiFi +2 dice; chemical seal EN 6,000; chemical protection EN table on
 # p.409 against contact only, but its text and GRW p.410 against inhalation too.
 # skilljack EN Essence Rating x 0.1, Rating x 20,000.
 # Weapons: gen_weapons.py. Vehicles and drones: gen_vehicles.py. Toxins, drugs and BTLs: gen_toxins.py.
-# Not here yet: autosofts (drones).
 # muscle toner / augmentation: EN with nothing else that raises the attribute, DE not with muscle
 # replacement only. skillwires: DE erratum availability Rating x 3, both our books print x 4.
 # skillsofts: EN availability 8 / 4 / 2, as DE before its erratum.
@@ -86,6 +85,33 @@ OTHER = [
      ("Beleuchtet einen Häuserblock für ein paar Minuten, aus bis zu 200 Metern Höhe", 453)),
     ("rope-grip", ("+2 dice to hold on to a rope; needed for microwire", 449),
      ("+2 Würfel, um sich am Seil festzuhalten; nötig für Microwire", 453)),
+    # Programs: what no value shows.
+    ("faster-search", ("Halves the time of a Matrix Search", 245), ("Halbiert die Dauer einer Matrixsuche", 242)),
+    ("stored-configuration", ("Stores a second configuration to switch to all at once", 245),
+     ("Speichert eine zweite Konfiguration, zu der man auf einmal wechseln kann", 242)),
+    ("noise-reduction-2", ("Noise reduction 2", 245), ("Rauschunterdrückung 2", 242)),
+    ("one-more-matrix-damage", ("Any Matrix damage taken does one more box, without resistance", 245),
+     ("Jeder erlittene Matrixschaden verursacht 1 Kästchen mehr, ohne Widerstand", 242)),
+    ("known-overwatch-score", ("Always knows the current Overwatch Score", 245), ("Kennt immer den aktuellen Overwatch-Wert", 242)),
+    ("biofeedback-attacks", ("Matrix damage to a living target does as much biofeedback damage: Stun in cold-sim, Physical in hot-sim", 245),
+     ("Matrixschaden bei lebenden Zielen verursacht ebenso viel Biofeedbackschaden: Geistig bei kaltem Sim, Körperlich bei heißem Sim", 242)),
+    ("stun-biofeedback-attacks", ("Matrix damage to a living target does as much Stun biofeedback damage", 245),
+     ("Matrixschaden bei lebenden Zielen verursacht ebenso viel Geistigen Biofeedbackschaden", 242)),
+    ("stronger-data-bombs", ("Data Bombs set have a Rating higher by 1", 245), ("Gelegte Datenbomben haben eine um 1 höhere Stufe", 243)),
+    ("two-targets", ("One Matrix action against two targets with a single test", 245),
+     ("Eine Matrixhandlung gegen zwei Ziele mit einer einzigen Probe", 242)),
+    ("weaker-marks-against", ("Marks on you add 1 less damage each", 246), ("Marken des Angreifers bringen je 1 Schaden weniger", 242)),
+    ("two-more-matrix-damage", ("+2 Matrix damage with actions", 246), ("+2 Matrixschaden mit Handlungen", 242)),
+    ("link-locks", ("Link-locks a persona it damages until the program stops or that persona jacks out", 246),
+     ("Belegt eine beschädigte Persona mit einer Linksperre, bis das Programm endet oder sie sich ausstöpselt", 242)),
+    ("stronger-marks", ("Your marks add 1 more damage each", 246), ("Eigene Marken bringen je 1 Schaden mehr", 243)),
+    ("hides-location", ("A converging demiGOD does not learn the physical location", 246),
+     ("Ein fokussierender Halbgott erfährt den physischen Standort nicht", 242)),
+    ("cancels-sneak", ("Against a target running Sneak it only cancels that program", 246),
+     ("Gegen ein Ziel mit Irreführung hebt es nur dieses Programm auf", 242)),
+    ("free-icons", ("Change Icon can make icons look like anything", 246), ("Icon Verändern kann Icons beliebig aussehen lassen", 243)),
+    ("acts-by-itself", ("Acts by itself: its Rating is its attributes, Computer, Hacking and Cybercombat", 246),
+     ("Handelt selbst: Seine Stufe gilt für Attribute, Computer, Hacking und Matrixkampf", 243)),
     ("one-hour-air", ("Clean air for one hour", 449), ("Saubere Luft für eine Stunde", 453)),
     ("two-hours-air", ("Air for two hours", 448), ("Luft für zwei Stunden", 453)),
     ("survival-supplies", ("Knife, lighter, matches, compass, thermal blanket, rations for several days, water purifier", 449),
@@ -335,7 +361,8 @@ for id, name, device, array, avail, cost in [
     ("fairlight-excalibur", "Fairlight Excalibur", 6, (9, 8, 7, 6), 18, 823250),
 ]:
     g(id, (name, 439), (name, 442), "cyberdecks", cost, avail, R, device,
-      HOT_SIM + [f"attribute-array = {list(array)}", feature(*(x[0] for x in DECK)), 'fits = { kind = "cyberdeck" }', "sold-alone = true"])
+      HOT_SIM + [f"attribute-array = {list(array)}", feature(*(x[0] for x in DECK)), 'fits = { kind = "cyberdeck" }', "sold-alone = true",
+                 'takes = ["program", "rigger-program"]'])
 
 # "All the features of a commlink" (Core p.266 / GRW p.264).
 # Hot-sim included: ruling, user 2026-12-23, as jumping in needs VR (Core p.265).
@@ -355,7 +382,7 @@ for id, en, de, device, avail, cost, processing, firewall in [
 ]:
     g(id, (en, 267), (de or en, 443), "rigger-consoles", cost, avail, R, device,
       HOT_SIM + [f"data-processing = {processing}", f"firewall = {firewall}",
-                 feature(*(x[0] for x in COMMLINK)), 'takes = ["autosoft", "model-autosoft"]'])
+                 feature(*(x[0] for x in COMMLINK)), 'takes = ["autosoft", "model-autosoft", "rigger-program"]'])
 
 # Core p.440 / GRW p.443.
 for id, en, de, device, avail, cost in [
@@ -405,41 +432,59 @@ g("micro-transceiver", ("Micro-transceiver", 441), ("Mikro-Transceiver", 445), "
 g("tag-eraser", ("Tag eraser", 441), ("RFID-Löscher", 445), "communications", 450, 6, R,
   extra=[needs_wifi("recharging")])
 
-# Core p.245-246 / GRW p.242-243. Agents: Rating x 1,000 up to 3, x 2,000 from 4.
-g("agent", ("Agent", 246), ("Agent", 243), "programs",
-  [1000, 2000, 3000, 8000, 10000, 12000], per(3), extra=[RATED])
-for en, de in [
-    ("Browse", "Schmöker"),
-    ("Configurator", "Konfigurator"),
-    ("Edit", "Editieren"),
-    ("Encryption", "Verschlüsselung"),
-    ("Signal Scrub", "Signalreiniger"),
-    ("Toolbox", "Toolbox"),
-    ("Virtual Machine", "Virtuelle Maschine"),
-]:
-    g(en.lower().replace(" ", "-"), (en, 245), (de, 242), "programs", 80)
-for en, page, de, de_page in [
-    ("Armor", 245, "Panzerung", 242),
-    ("Baby Monitor", 245, "Babymonitor", 242),
-    ("Biofeedback", 245, "Biofeedback", 242),
-    ("Biofeedback Filter", 245, "Biofeedback-Filter", 242),
-    ("Blackout", 245, "Blackout", 242),
-    ("Decryption", 245, "Entschlüsselung", 242),
-    ("Defuse", 245, "Splitterschutz", 243),
-    ("Demolition", 245, "Superbombe", 243),
-    ("Exploit", 245, "Ausnutzen", 242),
-    ("Fork", 245, "Gabel", 242),
-    ("Guard", 246, "Schild", 242),
-    ("Hammer", 246, "Hammer", 242),
-    ("Lockdown", 246, "Fessel", 242),
-    ("Mugger", 246, "Überfall", 243),
-    ("Shell", 246, "Schutzschirm", 242),
-    ("Sneak", 246, "Irreführung", 242),
-    ("Stealth", 246, "Tarnkappe", 243),
-    ("Track", 246, "Aufspüren", 242),
-    ("Wrapper", 246, "Verwandlung", 243),
-]:
-    g(en.lower().replace(" ", "-"), (en, page), (de, de_page), "programs", 250, 6, R)
+# Core p.245-246 / GRW p.242-243. Agents: Rating x 1,000 up to 3, x 2,000 from 4. Rigger consoles
+# run only those listed on Core p.269 / GRW p.267.
+def program(en, page, de, de_page, *extra, console=False, price=(80,)):
+    kind = "rigger-program" if console else "program"
+    g(en.lower().replace(" ", "-"), (en, page), (de, de_page), "programs", *price,
+      extra=[*extra, fits(kind), "sold-alone = true"])
+
+def matrix(attribute):
+    return f'{{ modify = {{ stat = {{ matrix = "{attribute}" }}, by = 1 }} }}'
+
+def matrix_limit(action):
+    return f'{{ limit = {{ pool = {{ matrix-action = "matrix-action/{action}" }}, by = 2 }} }}'
+
+def matrix_dice(test, by, when=None):
+    when = f", when = {q('condition/' + when)}" if when else ""
+    return f'{{ dice = {{ pool = {{ test = "{test}" }}, by = {by}{when} }} }}'
+
+def doing(*entries):
+    return f"effects = [{', '.join(entries)}]"
+
+HACKING = (250, 6, R)
+program("Agent", 246, "Agent", 243, RATED, feature("acts-by-itself"), price=([1000, 2000, 3000, 8000, 10000, 12000], per(3)))
+program("Browse", 245, "Schmöker", 242, feature("faster-search"))
+program("Configurator", 245, "Konfigurator", 242, feature("stored-configuration"))
+program("Edit", 245, "Editieren", 242, doing(matrix_limit("edit-file")))
+program("Encryption", 245, "Verschlüsselung", 242, doing(matrix("firewall")), console=True)
+program("Signal Scrub", 245, "Signalreiniger", 242, feature("noise-reduction-2"), console=True)
+program("Toolbox", 245, "Toolbox", 242, doing(matrix("data-processing")), console=True)
+program("Virtual Machine", 245, "Virtuelle Maschine", 242, doing('{ modify = { stat = "program-slots", by = 2 } }'),
+        feature("one-more-matrix-damage"), console=True)
+program("Armor", 245, "Panzerung", 242, doing(matrix_dice("matrix-damage", 2)), console=True, price=HACKING)
+program("Baby Monitor", 245, "Babymonitor", 242, feature("known-overwatch-score"), price=HACKING)
+program("Biofeedback", 245, "Biofeedback", 242, feature("biofeedback-attacks"), price=HACKING)
+program("Biofeedback Filter", 245, "Biofeedback-Filter", 242, doing(matrix_dice("biofeedback-damage", 2)),
+        console=True, price=HACKING)
+program("Blackout", 245, "Blackout", 242, feature("stun-biofeedback-attacks"), price=HACKING)
+program("Decryption", 245, "Entschlüsselung", 242, doing(matrix("attack")), price=HACKING)
+program("Defuse", 245, "Splitterschutz", 243, doing(matrix_dice("matrix-damage", 4, "hit-by-a-data-bomb")), price=HACKING)
+program("Demolition", 245, "Superbombe", 243, feature("stronger-data-bombs"), price=HACKING)
+# A bonus to the attribute for one action, which only its limit goes by; so for Track.
+program("Exploit", 245, "Ausnutzen", 242, doing(matrix_limit("hack-on-the-fly")), price=HACKING)
+program("Fork", 245, "Gabel", 242, feature("two-targets"), price=HACKING)
+program("Guard", 246, "Schild", 242, feature("weaker-marks-against"), console=True, price=HACKING)
+program("Hammer", 246, "Hammer", 242, feature("two-more-matrix-damage"), price=HACKING)
+program("Lockdown", 246, "Fessel", 242, feature("link-locks"), price=HACKING)
+program("Mugger", 246, "Überfall", 243, feature("stronger-marks"), price=HACKING)
+program("Shell", 246, "Schutzschirm", 242, doing(matrix_dice("matrix-damage", 1), matrix_dice("biofeedback-damage", 1)),
+        console=True, price=HACKING)
+program("Sneak", 246, "Irreführung", 242, doing(matrix_dice("trace-defense", 2)), feature("hides-location"),
+        console=True, price=HACKING)
+program("Stealth", 246, "Tarnkappe", 243, doing(matrix("sleaze")), price=HACKING)
+program("Track", 246, "Aufspüren", 242, doing(matrix_limit("trace-icon")), feature("cancels-sneak"), price=HACKING)
+program("Wrapper", 246, "Verwandlung", 243, feature("free-icons"), console=True, price=HACKING)
 
 # Core p.441-442 / GRW p.445-446; `detail` = the subject, region, goods or skill.
 DETAIL = 'choice = "detail"'

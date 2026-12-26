@@ -384,6 +384,7 @@ C = [
      ("Ausweichen-, Blocken- und Parieren-Proben, während man verwurzelt ist", 24, "sz")),
     ("shooting-a-bow", ("Ranged attacks with a bow (Master Archer also: ignore 2 dice of penalty from your own movement)", 191, "ht"),
      ("Fernkampfangriffe mit einem Bogen (Meisterbogenschütze außerdem: 2 Würfel Malus durch eigene Bewegung ignorieren)", 183, "hz")),
+    ("hit-by-a-data-bomb", ("Resisting damage from a Data Bomb", 245), ("Widerstand gegen Schaden durch eine Datenbombe", 243)),
     # Qualities (Hard Targets / Harte Ziele; Better Than Bad / Schattenhelden; State of the Art ADL).
     ("casting-the-focused-element", ("Casting spells of the focused element", 191, "ht"),
      ("Zauber wirken, die auf dem konzentrierten Element basieren", 184, "hz")),

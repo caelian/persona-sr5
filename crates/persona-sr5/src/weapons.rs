@@ -280,8 +280,7 @@ pub(super) fn speed_text(speed: Speed) -> String {
 }
 
 fn toxin_lines(rules: &Rules, values: &ToxinValues, named: bool) -> Vec<String> {
-    let features = values.gear.features.iter();
-    let features = features.map(|id| display_name(rules, "gear-features", id));
+    let features = feature_names(rules, &values.gear.features);
     std::iter::once(toxin_text(rules, values, named))
         .chain(features)
         .collect()

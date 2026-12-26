@@ -174,7 +174,7 @@ pub enum Edit {
         ammo: Option<usize>,
     },
     /// Puts it on or takes it off, or switches an implant and what doesn't work beside it;
-    /// starts or stops a skillsoft or an autosoft.
+    /// starts or stops a skillsoft, an autosoft or a program in a cyberdeck or rigger console.
     SwitchGear {
         place: gear::Place,
         on: bool,

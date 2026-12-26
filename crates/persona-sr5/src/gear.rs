@@ -553,7 +553,7 @@ fn inside(place: &Place, part: usize) -> Place {
 }
 
 /// The ticks of the item's Capacity, one each, those its parts use filled.
-fn capacity_gauge(used: u32, capacity: u32, cx: &App) -> Div {
+pub(super) fn capacity_gauge(used: u32, capacity: u32, cx: &App) -> Div {
     let theme = cx.theme();
     let (on, off) = (theme.primary, theme.border);
     let ticks = (0..capacity).map(|i| {
@@ -699,6 +699,13 @@ fn row(
             false => ("Autosofts", "Autosofts that run at the same time"),
         };
         titled("autosofts", title, about, slots)
+    });
+    let programs = pick.program_slots(rules).map(|slots| {
+        let about = match gear.is_some_and(Gear::is_console) {
+            true => "Programs that run at the same time, autosofts too",
+            false => "Programs that run at the same time",
+        };
+        titled("programs", "Programs", about, slots)
     });
     let mut choices = div().h_flex().flex_wrap().ml_auto().gap_2();
     if pick.names_detail(rules) {
@@ -865,6 +872,7 @@ fn row(
         .children(weapon_mounts)
         .children(modified)
         .children(autosofts)
+        .children(programs)
         .children(gauge);
     // In a narrow window the choices go below the name.
     let left = div()
@@ -932,7 +940,10 @@ fn row(
         row = row.child(steps);
     }
     if columns.worn {
-        let worn = gear.filter(|_| switched(rules, pick)).map(|gear| {
+        let worn = gear.filter(|_| switched(rules, pick));
+        // By itself it runs on nothing.
+        let worn = worn.filter(|g| host.is_some() || !g.runs_in_host());
+        let worn = worn.map(|gear| {
             let place = at();
             let stopped = stopped_by(rules, character, &place);
             let on = checkbox(format!("{id}-worn"), !pick.stowed, cx, move |r, c, on| {
@@ -1285,8 +1296,7 @@ fn wifi_text(rules: &Rules, pick: &GearPick) -> String {
         let other = display_name(rules, "gear", id);
         format!("Works with {other}, together beyond +4")
     });
-    let features = gear.wifi_features.iter();
-    let features = features.map(|id| display_name(rules, "gear-features", id));
+    let features = feature_names(rules, &gear.wifi_features);
     let bonuses = bonus_texts(rules, &pick.wifi_bonuses(rules));
     let pair = gear.both_legs.then(|| "WiFi on in both legs".to_owned());
     let texts = bonuses
@@ -1310,7 +1320,7 @@ pub(super) fn bonus_texts(rules: &Rules, bonuses: &[SourceBonus]) -> Vec<String>
     texts.collect()
 }
 
-fn effects_text(rules: &Rules, pick: &GearPick) -> String {
+pub(super) fn effects_text(rules: &Rules, pick: &GearPick) -> String {
     let Some(gear) = pick.gear(rules) else {
         return String::new();
     };
@@ -1360,10 +1370,9 @@ fn included_rows(rules: &Rules, pick: &GearPick, cx: &App) -> impl Iterator<Item
             .child(note("Included".into(), cx))
     });
     let features = gear.map_or(&[][..], |g| &g.features);
-    let features = features
-        .iter()
-        .map(|id| display_name(rules, "gear-features", id));
-    let features = features.collect::<Vec<_>>().join(" · ");
+    let features = feature_names(rules, features)
+        .collect::<Vec<_>>()
+        .join(" · ");
     // Those of weapons are mostly rules, not things in them, and those of foci always.
     let rules_only = gear.is_some_and(|g| {
         GearArea::of(g.category) == GearArea::Weapons
@@ -1371,6 +1380,7 @@ fn included_rows(rules: &Rules, pick: &GearPick, cx: &App) -> impl Iterator<Item
             || g.is_substance()
             || g.addiction.is_some()
             || g.is_focus()
+            || g.is_program()
     });
     let title = if rules_only { "" } else { "Built in: " };
     let line = (!features.is_empty()).then(|| note_row(format!("{title}{features}"), cx));
@@ -1605,7 +1615,7 @@ fn draft_details(
     };
     if bought_into.last().is_some_and(|p| p.stowed) {
         let why = match host {
-            Some(host) => character.autosoft_stopped_by(rules, host),
+            Some(host) => host.soft_stopped_by(rules, gear),
             None => character.skillsoft_stopped_by(rules, shown),
         };
         let why = why.map_or("Goes in switched off".into(), |why| {

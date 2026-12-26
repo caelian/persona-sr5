@@ -166,6 +166,74 @@ source = { book = "book/sr5-de", page = 453 }
 name = "+2 Würfel, um sich am Seil festzuhalten; nötig für Microwire"
 source = { book = "book/sr5-de", page = 453 }
 
+["feature/faster-search"]
+name = "Halbiert die Dauer einer Matrixsuche"
+source = { book = "book/sr5-de", page = 242 }
+
+["feature/stored-configuration"]
+name = "Speichert eine zweite Konfiguration, zu der man auf einmal wechseln kann"
+source = { book = "book/sr5-de", page = 242 }
+
+["feature/noise-reduction-2"]
+name = "Rauschunterdrückung 2"
+source = { book = "book/sr5-de", page = 242 }
+
+["feature/one-more-matrix-damage"]
+name = "Jeder erlittene Matrixschaden verursacht 1 Kästchen mehr, ohne Widerstand"
+source = { book = "book/sr5-de", page = 242 }
+
+["feature/known-overwatch-score"]
+name = "Kennt immer den aktuellen Overwatch-Wert"
+source = { book = "book/sr5-de", page = 242 }
+
+["feature/biofeedback-attacks"]
+name = "Matrixschaden bei lebenden Zielen verursacht ebenso viel Biofeedbackschaden: Geistig bei kaltem Sim, Körperlich bei heißem Sim"
+source = { book = "book/sr5-de", page = 242 }
+
+["feature/stun-biofeedback-attacks"]
+name = "Matrixschaden bei lebenden Zielen verursacht ebenso viel Geistigen Biofeedbackschaden"
+source = { book = "book/sr5-de", page = 242 }
+
+["feature/stronger-data-bombs"]
+name = "Gelegte Datenbomben haben eine um 1 höhere Stufe"
+source = { book = "book/sr5-de", page = 243 }
+
+["feature/two-targets"]
+name = "Eine Matrixhandlung gegen zwei Ziele mit einer einzigen Probe"
+source = { book = "book/sr5-de", page = 242 }
+
+["feature/weaker-marks-against"]
+name = "Marken des Angreifers bringen je 1 Schaden weniger"
+source = { book = "book/sr5-de", page = 242 }
+
+["feature/two-more-matrix-damage"]
+name = "+2 Matrixschaden mit Handlungen"
+source = { book = "book/sr5-de", page = 242 }
+
+["feature/link-locks"]
+name = "Belegt eine beschädigte Persona mit einer Linksperre, bis das Programm endet oder sie sich ausstöpselt"
+source = { book = "book/sr5-de", page = 242 }
+
+["feature/stronger-marks"]
+name = "Eigene Marken bringen je 1 Schaden mehr"
+source = { book = "book/sr5-de", page = 243 }
+
+["feature/hides-location"]
+name = "Ein fokussierender Halbgott erfährt den physischen Standort nicht"
+source = { book = "book/sr5-de", page = 242 }
+
+["feature/cancels-sneak"]
+name = "Gegen ein Ziel mit Irreführung hebt es nur dieses Programm auf"
+source = { book = "book/sr5-de", page = 242 }
+
+["feature/free-icons"]
+name = "Icon Verändern kann Icons beliebig aussehen lassen"
+source = { book = "book/sr5-de", page = 243 }
+
+["feature/acts-by-itself"]
+name = "Handelt selbst: Seine Stufe gilt für Attribute, Computer, Hacking und Matrixkampf"
+source = { book = "book/sr5-de", page = 243 }
+
 ["feature/one-hour-air"]
 name = "Saubere Luft für eine Stunde"
 source = { book = "book/sr5-de", page = 453 }

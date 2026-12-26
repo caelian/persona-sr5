@@ -140,6 +140,7 @@ attribute-array = [4, 3, 2, 1]
 features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 fits = { kind = "cyberdeck" }
 sold-alone = true
+takes = ["program", "rigger-program"]
 device-rating = 1
 cost = 49500
 avail = 3
@@ -154,6 +155,7 @@ attribute-array = [4, 3, 3, 1]
 features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 fits = { kind = "cyberdeck" }
 sold-alone = true
+takes = ["program", "rigger-program"]
 device-rating = 1
 cost = 58000
 avail = 3
@@ -168,6 +170,7 @@ attribute-array = [5, 4, 3, 2]
 features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 fits = { kind = "cyberdeck" }
 sold-alone = true
+takes = ["program", "rigger-program"]
 device-rating = 2
 cost = 110250
 avail = 6
@@ -182,6 +185,7 @@ attribute-array = [5, 4, 4, 2]
 features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 fits = { kind = "cyberdeck" }
 sold-alone = true
+takes = ["program", "rigger-program"]
 device-rating = 2
 cost = 123000
 avail = 6
@@ -196,6 +200,7 @@ attribute-array = [6, 5, 4, 3]
 features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 fits = { kind = "cyberdeck" }
 sold-alone = true
+takes = ["program", "rigger-program"]
 device-rating = 3
 cost = 205750
 avail = 9
@@ -210,6 +215,7 @@ attribute-array = [6, 5, 5, 3]
 features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 fits = { kind = "cyberdeck" }
 sold-alone = true
+takes = ["program", "rigger-program"]
 device-rating = 3
 cost = 214125
 avail = 9
@@ -224,6 +230,7 @@ attribute-array = [7, 6, 5, 4]
 features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 fits = { kind = "cyberdeck" }
 sold-alone = true
+takes = ["program", "rigger-program"]
 device-rating = 4
 cost = 345000
 avail = 12
@@ -238,6 +245,7 @@ attribute-array = [8, 7, 6, 5]
 features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 fits = { kind = "cyberdeck" }
 sold-alone = true
+takes = ["program", "rigger-program"]
 device-rating = 5
 cost = 549375
 avail = 15
@@ -252,6 +260,7 @@ attribute-array = [9, 8, 7, 6]
 features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 fits = { kind = "cyberdeck" }
 sold-alone = true
+takes = ["program", "rigger-program"]
 device-rating = 6
 cost = 823250
 avail = 18
@@ -265,7 +274,7 @@ includes = ["device/hot-sim-module"]
 data-processing = 3
 firewall = 2
 features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
-takes = ["autosoft", "model-autosoft"]
+takes = ["autosoft", "model-autosoft", "rigger-program"]
 device-rating = 1
 cost = 1400
 avail = 2
@@ -279,7 +288,7 @@ includes = ["device/hot-sim-module"]
 data-processing = 3
 firewall = 3
 features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
-takes = ["autosoft", "model-autosoft"]
+takes = ["autosoft", "model-autosoft", "rigger-program"]
 device-rating = 2
 cost = 8000
 avail = 6
@@ -293,7 +302,7 @@ includes = ["device/hot-sim-module"]
 data-processing = 4
 firewall = 4
 features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
-takes = ["autosoft", "model-autosoft"]
+takes = ["autosoft", "model-autosoft", "rigger-program"]
 device-rating = 3
 cost = 16000
 avail = 6
@@ -307,7 +316,7 @@ includes = ["device/hot-sim-module"]
 data-processing = 5
 firewall = 4
 features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
-takes = ["autosoft", "model-autosoft"]
+takes = ["autosoft", "model-autosoft", "rigger-program"]
 device-rating = 4
 cost = 32000
 avail = 8
@@ -321,7 +330,7 @@ includes = ["device/hot-sim-module"]
 data-processing = 4
 firewall = 5
 features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
-takes = ["autosoft", "model-autosoft"]
+takes = ["autosoft", "model-autosoft", "rigger-program"]
 device-rating = 4
 cost = 34000
 avail = 8
@@ -335,7 +344,7 @@ includes = ["device/hot-sim-module"]
 data-processing = 5
 firewall = 5
 features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
-takes = ["autosoft", "model-autosoft"]
+takes = ["autosoft", "model-autosoft", "rigger-program"]
 device-rating = 5
 cost = 64000
 avail = 8
@@ -349,7 +358,7 @@ includes = ["device/hot-sim-module"]
 data-processing = 5
 firewall = 6
 features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
-takes = ["autosoft", "model-autosoft"]
+takes = ["autosoft", "model-autosoft", "rigger-program"]
 device-rating = 5
 cost = 66000
 avail = 10
@@ -363,7 +372,7 @@ includes = ["device/hot-sim-module"]
 data-processing = 6
 firewall = 5
 features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
-takes = ["autosoft", "model-autosoft"]
+takes = ["autosoft", "model-autosoft", "rigger-program"]
 device-rating = 5
 cost = 68000
 avail = 12
@@ -377,7 +386,7 @@ includes = ["device/hot-sim-module"]
 data-processing = 6
 firewall = 5
 features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
-takes = ["autosoft", "model-autosoft"]
+takes = ["autosoft", "model-autosoft", "rigger-program"]
 device-rating = 6
 cost = 75000
 avail = 14
@@ -391,7 +400,7 @@ includes = ["device/hot-sim-module"]
 data-processing = 7
 firewall = 6
 features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
-takes = ["autosoft", "model-autosoft"]
+takes = ["autosoft", "model-autosoft", "rigger-program"]
 device-rating = 6
 cost = 95000
 avail = 16
@@ -405,7 +414,7 @@ includes = ["device/hot-sim-module"]
 data-processing = 8
 firewall = 7
 features = ["feature/ar-browsing", "feature/phone-and-radio", "feature/music-player", "feature/micro-trid-projector", "feature/touchscreen", "feature/digital-camera", "feature/image-text-scanner", "feature/rfid-scanner", "feature/gps", "feature/chip-player", "feature/credstick-reader", "feature/retractable-earbuds", "feature/voice-dialing", "feature/speech-conversion", "feature/rugged-case"]
-takes = ["autosoft", "model-autosoft"]
+takes = ["autosoft", "model-autosoft", "rigger-program"]
 device-rating = 6
 cost = 140000
 avail = 18
@@ -598,47 +607,75 @@ legality = "restricted"
 id = "software/agent"
 category = "programs"
 ratings = [1, 6]
+features = ["feature/acts-by-itself"]
+fits = { kind = "program" }
+sold-alone = true
 cost = [1000, 2000, 3000, 8000, 10000, 12000]
 avail = { per-rating = 3 }
 
 [[gear]]
 id = "software/browse"
 category = "programs"
+features = ["feature/faster-search"]
+fits = { kind = "program" }
+sold-alone = true
 cost = 80
 
 [[gear]]
 id = "software/configurator"
 category = "programs"
+features = ["feature/stored-configuration"]
+fits = { kind = "program" }
+sold-alone = true
 cost = 80
 
 [[gear]]
 id = "software/edit"
 category = "programs"
+effects = [{ limit = { pool = { matrix-action = "matrix-action/edit-file" }, by = 2 } }]
+fits = { kind = "program" }
+sold-alone = true
 cost = 80
 
 [[gear]]
 id = "software/encryption"
 category = "programs"
+effects = [{ modify = { stat = { matrix = "firewall" }, by = 1 } }]
+fits = { kind = "rigger-program" }
+sold-alone = true
 cost = 80
 
 [[gear]]
 id = "software/signal-scrub"
 category = "programs"
+features = ["feature/noise-reduction-2"]
+fits = { kind = "rigger-program" }
+sold-alone = true
 cost = 80
 
 [[gear]]
 id = "software/toolbox"
 category = "programs"
+effects = [{ modify = { stat = { matrix = "data-processing" }, by = 1 } }]
+fits = { kind = "rigger-program" }
+sold-alone = true
 cost = 80
 
 [[gear]]
 id = "software/virtual-machine"
 category = "programs"
+effects = [{ modify = { stat = "program-slots", by = 2 } }]
+features = ["feature/one-more-matrix-damage"]
+fits = { kind = "rigger-program" }
+sold-alone = true
 cost = 80
 
 [[gear]]
 id = "software/armor"
 category = "programs"
+effects = [{ dice = { pool = { test = "matrix-damage" }, by = 2 } }]
+fits = { kind = "rigger-program" }
+sold-alone = true
 cost = 250
 avail = 6
 legality = "restricted"
@@ -646,6 +683,9 @@ legality = "restricted"
 [[gear]]
 id = "software/baby-monitor"
 category = "programs"
+features = ["feature/known-overwatch-score"]
+fits = { kind = "program" }
+sold-alone = true
 cost = 250
 avail = 6
 legality = "restricted"
@@ -653,6 +693,9 @@ legality = "restricted"
 [[gear]]
 id = "software/biofeedback"
 category = "programs"
+features = ["feature/biofeedback-attacks"]
+fits = { kind = "program" }
+sold-alone = true
 cost = 250
 avail = 6
 legality = "restricted"
@@ -660,6 +703,9 @@ legality = "restricted"
 [[gear]]
 id = "software/biofeedback-filter"
 category = "programs"
+effects = [{ dice = { pool = { test = "biofeedback-damage" }, by = 2 } }]
+fits = { kind = "rigger-program" }
+sold-alone = true
 cost = 250
 avail = 6
 legality = "restricted"
@@ -667,6 +713,9 @@ legality = "restricted"
 [[gear]]
 id = "software/blackout"
 category = "programs"
+features = ["feature/stun-biofeedback-attacks"]
+fits = { kind = "program" }
+sold-alone = true
 cost = 250
 avail = 6
 legality = "restricted"
@@ -674,6 +723,9 @@ legality = "restricted"
 [[gear]]
 id = "software/decryption"
 category = "programs"
+effects = [{ modify = { stat = { matrix = "attack" }, by = 1 } }]
+fits = { kind = "program" }
+sold-alone = true
 cost = 250
 avail = 6
 legality = "restricted"
@@ -681,6 +733,9 @@ legality = "restricted"
 [[gear]]
 id = "software/defuse"
 category = "programs"
+effects = [{ dice = { pool = { test = "matrix-damage" }, by = 4, when = "condition/hit-by-a-data-bomb" } }]
+fits = { kind = "program" }
+sold-alone = true
 cost = 250
 avail = 6
 legality = "restricted"
@@ -688,6 +743,9 @@ legality = "restricted"
 [[gear]]
 id = "software/demolition"
 category = "programs"
+features = ["feature/stronger-data-bombs"]
+fits = { kind = "program" }
+sold-alone = true
 cost = 250
 avail = 6
 legality = "restricted"
@@ -695,6 +753,9 @@ legality = "restricted"
 [[gear]]
 id = "software/exploit"
 category = "programs"
+effects = [{ limit = { pool = { matrix-action = "matrix-action/hack-on-the-fly" }, by = 2 } }]
+fits = { kind = "program" }
+sold-alone = true
 cost = 250
 avail = 6
 legality = "restricted"
@@ -702,6 +763,9 @@ legality = "restricted"
 [[gear]]
 id = "software/fork"
 category = "programs"
+features = ["feature/two-targets"]
+fits = { kind = "program" }
+sold-alone = true
 cost = 250
 avail = 6
 legality = "restricted"
@@ -709,6 +773,9 @@ legality = "restricted"
 [[gear]]
 id = "software/guard"
 category = "programs"
+features = ["feature/weaker-marks-against"]
+fits = { kind = "rigger-program" }
+sold-alone = true
 cost = 250
 avail = 6
 legality = "restricted"
@@ -716,6 +783,9 @@ legality = "restricted"
 [[gear]]
 id = "software/hammer"
 category = "programs"
+features = ["feature/two-more-matrix-damage"]
+fits = { kind = "program" }
+sold-alone = true
 cost = 250
 avail = 6
 legality = "restricted"
@@ -723,6 +793,9 @@ legality = "restricted"
 [[gear]]
 id = "software/lockdown"
 category = "programs"
+features = ["feature/link-locks"]
+fits = { kind = "program" }
+sold-alone = true
 cost = 250
 avail = 6
 legality = "restricted"
@@ -730,6 +803,9 @@ legality = "restricted"
 [[gear]]
 id = "software/mugger"
 category = "programs"
+features = ["feature/stronger-marks"]
+fits = { kind = "program" }
+sold-alone = true
 cost = 250
 avail = 6
 legality = "restricted"
@@ -737,6 +813,9 @@ legality = "restricted"
 [[gear]]
 id = "software/shell"
 category = "programs"
+effects = [{ dice = { pool = { test = "matrix-damage" }, by = 1 } }, { dice = { pool = { test = "biofeedback-damage" }, by = 1 } }]
+fits = { kind = "rigger-program" }
+sold-alone = true
 cost = 250
 avail = 6
 legality = "restricted"
@@ -744,6 +823,10 @@ legality = "restricted"
 [[gear]]
 id = "software/sneak"
 category = "programs"
+effects = [{ dice = { pool = { test = "trace-defense" }, by = 2 } }]
+features = ["feature/hides-location"]
+fits = { kind = "rigger-program" }
+sold-alone = true
 cost = 250
 avail = 6
 legality = "restricted"
@@ -751,6 +834,9 @@ legality = "restricted"
 [[gear]]
 id = "software/stealth"
 category = "programs"
+effects = [{ modify = { stat = { matrix = "sleaze" }, by = 1 } }]
+fits = { kind = "program" }
+sold-alone = true
 cost = 250
 avail = 6
 legality = "restricted"
@@ -758,6 +844,10 @@ legality = "restricted"
 [[gear]]
 id = "software/track"
 category = "programs"
+effects = [{ limit = { pool = { matrix-action = "matrix-action/trace-icon" }, by = 2 } }]
+features = ["feature/cancels-sneak"]
+fits = { kind = "program" }
+sold-alone = true
 cost = 250
 avail = 6
 legality = "restricted"
@@ -765,6 +855,9 @@ legality = "restricted"
 [[gear]]
 id = "software/wrapper"
 category = "programs"
+features = ["feature/free-icons"]
+fits = { kind = "rigger-program" }
+sold-alone = true
 cost = 250
 avail = 6
 legality = "restricted"

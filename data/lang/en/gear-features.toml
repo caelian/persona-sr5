@@ -166,6 +166,74 @@ source = { book = "book/sr5", page = 449 }
 name = "+2 dice to hold on to a rope; needed for microwire"
 source = { book = "book/sr5", page = 449 }
 
+["feature/faster-search"]
+name = "Halves the time of a Matrix Search"
+source = { book = "book/sr5", page = 245 }
+
+["feature/stored-configuration"]
+name = "Stores a second configuration to switch to all at once"
+source = { book = "book/sr5", page = 245 }
+
+["feature/noise-reduction-2"]
+name = "Noise reduction 2"
+source = { book = "book/sr5", page = 245 }
+
+["feature/one-more-matrix-damage"]
+name = "Any Matrix damage taken does one more box, without resistance"
+source = { book = "book/sr5", page = 245 }
+
+["feature/known-overwatch-score"]
+name = "Always knows the current Overwatch Score"
+source = { book = "book/sr5", page = 245 }
+
+["feature/biofeedback-attacks"]
+name = "Matrix damage to a living target does as much biofeedback damage: Stun in cold-sim, Physical in hot-sim"
+source = { book = "book/sr5", page = 245 }
+
+["feature/stun-biofeedback-attacks"]
+name = "Matrix damage to a living target does as much Stun biofeedback damage"
+source = { book = "book/sr5", page = 245 }
+
+["feature/stronger-data-bombs"]
+name = "Data Bombs set have a Rating higher by 1"
+source = { book = "book/sr5", page = 245 }
+
+["feature/two-targets"]
+name = "One Matrix action against two targets with a single test"
+source = { book = "book/sr5", page = 245 }
+
+["feature/weaker-marks-against"]
+name = "Marks on you add 1 less damage each"
+source = { book = "book/sr5", page = 246 }
+
+["feature/two-more-matrix-damage"]
+name = "+2 Matrix damage with actions"
+source = { book = "book/sr5", page = 246 }
+
+["feature/link-locks"]
+name = "Link-locks a persona it damages until the program stops or that persona jacks out"
+source = { book = "book/sr5", page = 246 }
+
+["feature/stronger-marks"]
+name = "Your marks add 1 more damage each"
+source = { book = "book/sr5", page = 246 }
+
+["feature/hides-location"]
+name = "A converging demiGOD does not learn the physical location"
+source = { book = "book/sr5", page = 246 }
+
+["feature/cancels-sneak"]
+name = "Against a target running Sneak it only cancels that program"
+source = { book = "book/sr5", page = 246 }
+
+["feature/free-icons"]
+name = "Change Icon can make icons look like anything"
+source = { book = "book/sr5", page = 246 }
+
+["feature/acts-by-itself"]
+name = "Acts by itself: its Rating is its attributes, Computer, Hacking and Cybercombat"
+source = { book = "book/sr5", page = 246 }
+
 ["feature/one-hour-air"]
 name = "Clean air for one hour"
 source = { book = "book/sr5", page = 449 }

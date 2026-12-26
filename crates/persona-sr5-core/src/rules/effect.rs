@@ -3,7 +3,9 @@ use std::collections::BTreeMap;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use super::{Attribute, GearCategory, MentorTest, SkillCategory, SpellCategory, Tradition};
+use super::{
+    Attribute, GearCategory, MatrixAttribute, MentorTest, SkillCategory, SpellCategory, Tradition,
+};
 use crate::character::KnowledgeKind;
 
 #[derive(Debug, Deserialize)]
@@ -266,6 +268,12 @@ pub enum Test {
     PsychologicalAddiction,
     /// The same with Body.
     PhysiologicalAddiction,
+    /// Device Rating + Firewall (Core p.228, GRW p.226).
+    MatrixDamage,
+    /// Willpower + Firewall (Core p.229, GRW p.226).
+    BiofeedbackDamage,
+    /// Willpower + Sleaze, against Trace Icon (Core p.243, GRW p.237).
+    TraceDefense,
 }
 
 impl Test {
@@ -279,18 +287,21 @@ impl Test {
             | Test::SensitiveSystem
             | Test::Mentor
             | Test::PsychologicalAddiction
-            | Test::PhysiologicalAddiction => true,
+            | Test::PhysiologicalAddiction
+            | Test::MatrixDamage
+            | Test::BiofeedbackDamage => true,
             Test::Composure
             | Test::JudgeIntentions
             | Test::Memory
             | Test::Surprise
             | Test::Defense
             | Test::UnsteadyHands
-            | Test::Attunement => false,
+            | Test::Attunement
+            | Test::TraceDefense => false,
         }
     }
 
-    /// The formula's attributes; `Character::test_pool` adds armor.
+    /// The formula's attributes; `Character::test_pool` adds armor and what the persona has.
     /// Drain without a tradition has none, nor `Mentor` without a mentor test.
     pub fn attributes<'a>(
         self,
@@ -313,6 +324,8 @@ impl Test {
             | Test::Attunement
             | Test::PhysiologicalAddiction => &[Attribute::Body, Attribute::Willpower],
             Test::Mentor => mentor.map_or(&[], |t| &t.attributes),
+            Test::MatrixDamage => &[],
+            Test::BiofeedbackDamage | Test::TraceDefense => &[Attribute::Willpower],
         }
     }
 }
@@ -407,6 +420,10 @@ pub enum Stat {
     WeaponModifications,
     /// Concealability of what the character hides, for up to Agility / 2 (rounded up) items.
     HiddenItems,
+    /// Of the device a program runs on; only programs have it.
+    Matrix(MatrixAttribute),
+    /// How many more programs run on the device; only programs have it.
+    ProgramSlots,
 }
 
 /// A skill id, or the one the pick names in `skill` or `knowledge`; in a

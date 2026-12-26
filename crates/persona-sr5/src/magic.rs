@@ -495,6 +495,8 @@ pub(super) fn bonus_text(rules: &Rules, bonus: &SourceBonus) -> (String, String)
             Stat::LifestyleCost => "Lifestyle cost".into(),
             Stat::Stigma => "Social stigma, every third is -1 Social limit".into(),
             Stat::Upkeep => "a month unless a lifestyle is High or better".into(),
+            Stat::Matrix(a) => matrix_attribute_name(*a).into(),
+            Stat::ProgramSlots => "Programs at the same time".into(),
             stat => format!("{stat:?}"),
         },
         (None, BonusTo::Skill(SkillKey::Active(id, detail))) => {
@@ -518,6 +520,9 @@ fn pool_name(rules: &Rules, pool: &PoolTarget) -> String {
             Test::AdeptDrain => "Adept Drain".into(),
             Test::PsychologicalAddiction => "Addiction (psychological)".into(),
             Test::PhysiologicalAddiction => "Addiction (physiological)".into(),
+            Test::MatrixDamage => "Resisting Matrix damage".into(),
+            Test::BiofeedbackDamage => "Resisting biofeedback damage".into(),
+            Test::TraceDefense => "Defense against Trace Icon".into(),
             test => format!("{test:?}"),
         },
         PoolTarget::All => "All tests".into(),
@@ -545,6 +550,7 @@ fn pool_name(rules: &Rules, pool: &PoolTarget) -> String {
                 }
             }
         }
+        PoolTarget::MatrixAction(SkillRef::Id(id)) => display_name(rules, "matrix-actions", id),
         pool => format!("{pool:?}"),
     }
 }

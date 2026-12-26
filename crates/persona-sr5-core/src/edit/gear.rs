@@ -73,9 +73,10 @@ pub fn asks_model(gear: &Gear, host: Option<&Gear>) -> bool {
 /// Why the soft at `place` can't be switched on beside what runs already.
 pub fn stopped_by(rules: &Rules, c: &Character, place: &[usize]) -> Option<String> {
     let pick = pick_at(&c.gear, place).filter(|p| p.stowed)?;
-    if pick.gear(rules)?.autosoft.is_some() {
+    let gear = pick.gear(rules)?;
+    if gear.runs_in_host() {
         let host = pick_at(&c.gear, &place[..place.len() - 1])?;
-        return c.autosoft_stopped_by(rules, host);
+        return host.soft_stopped_by(rules, gear);
     }
     c.skillsoft_stopped_by(rules, pick)
 }
@@ -316,11 +317,10 @@ pub fn buy(rules: &Rules, c: &mut Character, place: &Place, mut pick: GearPick) 
     if place.is_empty() {
         return c.add_gear(rules, pick);
     }
-    let gear = pick.gear(rules);
-    if gear.is_some_and(|g| g.autosoft.is_some())
+    if let Some(soft) = pick.gear(rules).filter(|g| g.runs_in_host())
         && let Some(host) = pick_at(&c.gear, place)
     {
-        pick.stowed = c.autosoft_stopped_by(rules, host).is_some();
+        pick.stowed = host.soft_stopped_by(rules, soft).is_some();
     }
     let includes = pick.gear(rules).map_or(&[][..], |g| &g.includes);
     // Only the implant itself has the grade.

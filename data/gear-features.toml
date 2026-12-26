@@ -129,6 +129,57 @@ id = "feature/flare-light"
 id = "feature/rope-grip"
 
 [[gear-feature]]
+id = "feature/faster-search"
+
+[[gear-feature]]
+id = "feature/stored-configuration"
+
+[[gear-feature]]
+id = "feature/noise-reduction-2"
+
+[[gear-feature]]
+id = "feature/one-more-matrix-damage"
+
+[[gear-feature]]
+id = "feature/known-overwatch-score"
+
+[[gear-feature]]
+id = "feature/biofeedback-attacks"
+
+[[gear-feature]]
+id = "feature/stun-biofeedback-attacks"
+
+[[gear-feature]]
+id = "feature/stronger-data-bombs"
+
+[[gear-feature]]
+id = "feature/two-targets"
+
+[[gear-feature]]
+id = "feature/weaker-marks-against"
+
+[[gear-feature]]
+id = "feature/two-more-matrix-damage"
+
+[[gear-feature]]
+id = "feature/link-locks"
+
+[[gear-feature]]
+id = "feature/stronger-marks"
+
+[[gear-feature]]
+id = "feature/hides-location"
+
+[[gear-feature]]
+id = "feature/cancels-sneak"
+
+[[gear-feature]]
+id = "feature/free-icons"
+
+[[gear-feature]]
+id = "feature/acts-by-itself"
+
+[[gear-feature]]
 id = "feature/one-hour-air"
 
 [[gear-feature]]

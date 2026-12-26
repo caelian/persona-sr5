@@ -242,6 +242,10 @@ source = { book = "book/rf", page = 122 }
 name = "Trying to help someone injured or dying, yourself included"
 source = { book = "book/fa", page = 97 }
 
+["condition/hit-by-a-data-bomb"]
+name = "Resisting damage from a Data Bomb"
+source = { book = "book/sr5", page = 245 }
+
 ["condition/ignoring-an-insult"]
 name = "Not responding to an insult in kind"
 source = { book = "book/sr5", page = 324 }

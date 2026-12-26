@@ -1,0 +1,101 @@
+use super::*;
+use crate::rules::Gear;
+
+const AGENT: &str = "software/agent";
+
+/// The Initiative Dice of an agent (GRW p.243).
+const AGENT_DICE: u8 = 4;
+
+/// What an agent rolls when it acts by itself (Core p.246, GRW p.243).
+#[derive(Debug, PartialEq, Eq)]
+pub struct Agent {
+    /// For actions with Computer, Hacking and Cybercombat; it has no other skills.
+    pub dice: u8,
+    pub initiative: Initiative,
+}
+
+/// Core p.243-246, p.269, GRW p.241-243, p.267.
+impl GearPick {
+    /// The cyberprograms running on it.
+    fn programs<'a>(&'a self, rules: &'a Rules) -> impl Iterator<Item = (&'a Self, &'a Gear)> {
+        let on = self.with.iter().filter(|p| !p.stowed);
+        on.filter_map(|p| Some((p, p.gear(rules).filter(|g| g.is_program())?)))
+    }
+
+    /// How many programs run on it, autosofts too, and how many can; `None` for what is no
+    /// cyberdeck or rigger console.
+    pub fn program_slots(&self, rules: &Rules) -> Option<(u32, u32)> {
+        let max = self.gear(rules)?.programs_max()?;
+        let extra = self.programs(rules).map(|(_, g)| g.extra_program_slots());
+        let max = u32::from(max) + extra.sum::<u32>();
+        let autosofts = self.autosoft_slots(rules).map_or(0, |(used, _)| used);
+        let programs = self.programs(rules).map(|(p, _)| u32::from(p.quantity));
+        Some((programs.sum::<u32>() + autosofts, max))
+    }
+
+    /// Why the program or autosoft can't run on it beside the others.
+    pub fn soft_stopped_by(&self, rules: &Rules, soft: &Gear) -> Option<String> {
+        let full = |kind: &str, slots: Option<(u32, u32)>| {
+            let (_, max) = slots.filter(|(used, max)| used >= max)?;
+            Some(format!("no {kind} slot left, {max} in all"))
+        };
+        let autosofts = self.autosoft_slots(rules);
+        full("autosoft", autosofts.filter(|_| soft.autosoft.is_some())).or_else(|| {
+            let (used, max) = self.program_slots(rules)?;
+            full("program", Some((used, max + soft.extra_program_slots())))
+        })
+    }
+}
+
+impl<'a> MatrixPersona<'a> {
+    /// What the programs running beside it add to `to`.
+    pub(super) fn program_bonuses(&self, rules: &'a Rules, to: BonusTo) -> Vec<Bonus<'a>> {
+        let Some((_, device)) = &self.device else {
+            return Vec::new();
+        };
+        let programs = device.programs(rules).flat_map(|(pick, _)| {
+            let bonuses = pick.bonuses(rules).into_iter();
+            bonuses.map(move |b| (pick, b))
+        });
+        let bonuses = programs.filter(|(_, b)| b.to == to);
+        let bonuses = bonuses.map(|(pick, b)| Bonus {
+            kind: b.kind,
+            scope: Scope::All,
+            when: b.when,
+            by: b.by,
+            source: Source::Gear {
+                pick,
+                host: Some(device),
+                device: true,
+            },
+        });
+        bonuses.collect()
+    }
+
+    /// The agent running beside it.
+    pub fn agent(&self, rules: &'a Rules) -> Option<Agent> {
+        let (_, device) = self.device.as_ref()?;
+        let (pick, _) = device.programs(rules).find(|(p, _)| p.id == AGENT)?;
+        let rating = pick.rating?;
+        let processing = self.attribute(rules, MatrixAttribute::DataProcessing)?;
+        Some(Agent {
+            // Its Rating is its attributes and its skills.
+            dice: rating.saturating_mul(2),
+            initiative: Initiative {
+                base: processing.total().saturating_add(rating),
+                dice: AGENT_DICE,
+            },
+        })
+    }
+}
+
+impl Character {
+    pub(super) fn program_report(&self, rules: &Rules, report: &mut CreationReport) {
+        for pick in self.gear.iter().flat_map(GearPick::all) {
+            if let Some((used, max)) = pick.program_slots(rules).filter(|(n, max)| n > max) {
+                let problem = format!("gear `{}`: runs {used} programs, at most {max}", pick.id);
+                report.errors.push(problem);
+            }
+        }
+    }
+}

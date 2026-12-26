@@ -4,18 +4,18 @@ use std::path::{Path, PathBuf, absolute};
 use std::sync::Arc;
 
 use persona_sr5_core::character::{
-    AttackValues, Character, DicePool, GUNNERY, GearPick, Habit, NATURAL, Scope, SkillKey,
-    ToxinValues,
+    AttackValues, Character, DicePool, GUNNERY, GearPick, Habit, Initiative, NATURAL, Scope,
+    SkillKey, ToxinValues,
 };
 use persona_sr5_core::edit::{attribute_range, attribute_start, losses, new_character};
 use persona_sr5_core::files::replace_file;
 use persona_sr5_core::names::{
-    display_name, gear_label, lifestyle_label, rule_changes, skill_label, specialization_name,
+    feature_names, gear_label, lifestyle_label, rule_changes, skill_label, specialization_name,
 };
 use persona_sr5_core::profiles::Profiles;
 use persona_sr5_core::rules::{
     Attribute, Dependency, Duration, LifestyleCategory, MatrixAttribute, RUN_FASTER, Rules, Speed,
-    Weapon,
+    Test, Weapon,
 };
 use persona_sr5_core::wording::changes_in_words;
 use serde_json::{Map, Value, json};
@@ -442,8 +442,7 @@ fn autopilot(rules: &Rules, c: &Character, pick: &GearPick) -> Option<Value> {
 
 /// What the picks lead to.
 fn toxin(rules: &Rules, values: &ToxinValues) -> Value {
-    let features = values.gear.features.iter();
-    let effects = features.map(|id| display_name(rules, "gear-features", id));
+    let effects = feature_names(rules, &values.gear.features);
     json!({
         "toxin": values.gear.id,
         "power": values.power,
@@ -464,8 +463,7 @@ fn speed(speed: Speed) -> Value {
 fn drug(rules: &Rules, c: &Character, pick: &GearPick) -> Option<Value> {
     let gear = pick.gear(rules)?;
     let drug = gear.drug.as_ref()?;
-    let features = gear.features.iter();
-    let effects = features.map(|id| display_name(rules, "gear-features", id));
+    let effects = feature_names(rules, &gear.features);
     Some(json!({
         "drug": pick.id,
         "taken": pick.taken,
@@ -700,7 +698,8 @@ fn values(rules: &Rules, c: &Character) -> Value {
         })
     });
     let matrix = c.persona(rules).map(|persona| {
-        let attributes = MatrixAttribute::ALL.map(|a| (a, persona.attribute(a)));
+        let total = |a| persona.attribute(rules, a).map(|value| value.total());
+        let attributes = MatrixAttribute::ALL.map(|a| (a, total(a)));
         let actions = rules.matrix_actions.iter().filter(|a| a.test.is_some());
         let actions = actions.map(|action| {
             json!({
@@ -709,7 +708,20 @@ fn values(rules: &Rules, c: &Character) -> Value {
                 "limit": c.matrix_limit(rules, &action.id).map(|limit| limit.total()),
             })
         });
+        let device = persona.device.as_ref();
+        let programs = device.and_then(|(_, pick)| pick.program_slots(rules));
+        let dice = |test| c.test_pool(rules, test).total();
+        let agent = persona.agent(rules).map(|agent| {
+            let Initiative { base, dice } = agent.initiative;
+            json!({ "dice": agent.dice, "initiative": format!("{base} + {dice}D6") })
+        });
         json!({
+            "programs-running": programs.map(|(used, _)| used),
+            "programs-max": programs.map(|(_, max)| max),
+            "agent": agent,
+            "matrix-damage-resistance": dice(Test::MatrixDamage),
+            "biofeedback-resistance": dice(Test::BiofeedbackDamage),
+            "trace-icon-defense": dice(Test::TraceDefense),
             "device": persona.device.as_ref().map(|(_, pick)| gear_label(rules, pick)),
             "place": persona.device.as_ref().map(|(place, _)| place),
             "device-rating": persona.device_rating,

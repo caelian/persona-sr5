@@ -501,8 +501,10 @@ impl Character {
         on().filter(|p| p.armor(rules).is_none() || best.is_some_and(|b| std::ptr::eq(b, *p)))
             .flat_map(|p| p.worn(rules, None))
             .filter(|(p, _)| {
-                p.gear(rules)
-                    .is_some_and(|g| !g.both_legs || self.jacks_count(rules, p))
+                // A program works for the persona, see `MatrixPersona`.
+                p.gear(rules).is_some_and(|g| {
+                    !g.is_program() && (!g.both_legs || self.jacks_count(rules, p))
+                })
             })
             .collect()
     }
@@ -593,6 +595,7 @@ impl Character {
         self.limb_report(rules, report);
         self.skillsoft_report(rules, report);
         self.autosoft_report(rules, report);
+        self.program_report(rules, report);
         let (spent, budget) = (self.nuyen_spent(rules), self.nuyen(rules));
         let carry = rules.creation.nuyen_carry_over_max;
         if spent > budget {

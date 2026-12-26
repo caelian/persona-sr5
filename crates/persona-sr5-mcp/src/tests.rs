@@ -728,6 +728,15 @@ fn the_persona_runs_on_a_device() {
     assert!(edit(&server, arrange(link, 0), false).is_err());
     assert!(edit(&server, arrange(deck, 4), false).is_err());
 
+    let program =
+        |id| json!([{ "edit": "buy-gear", "pick": { "id": id, "rating": null }, "into": [deck] }]);
+    edit(&server, program("software/encryption"), false).unwrap();
+    assert_eq!(matrix()["attributes"]["firewall"], 6);
+    assert_eq!(matrix()["programs-running"], 1);
+    assert_eq!(matrix()["programs-max"], 2);
+    let again = edit(&server, program("software/encryption"), false).unwrap_err();
+    assert!(again.contains("Only one goes in"), "{again}");
+
     let run = |place: usize| json!([{ "edit": "run-persona", "place": [place] }]);
     edit(&server, run(link), false).unwrap();
     assert_eq!(matrix()["attributes"]["attack"], Value::Null);

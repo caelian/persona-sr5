@@ -271,7 +271,7 @@ impl Character {
         let s = rules.skills.iter().find(|s| s.id == test.skill)?;
         let against = Some(Against::Action(action));
         let mut pool = self.skill_pool(rules, s, None, test.attribute, against)?;
-        pool.bonuses.extend(self.living_persona_dice(rules, action));
+        pool.bonuses.extend(self.persona_bonuses(rules, action));
         Some(self.with_other_limit(rules, pool))
     }
 
@@ -496,6 +496,8 @@ impl Character {
         if test == Test::DamageResistance {
             base.push((BasePart::Armor, self.armor(rules).total().into()));
         }
+        let (parts, bonuses) = self.persona_part(rules, test);
+        base.extend(parts);
         let applies = |target: &PoolTarget, source: Source| match target {
             PoolTarget::All => true,
             PoolTarget::Actions => !test.resists(),
@@ -514,7 +516,9 @@ impl Character {
             PoolTarget::Dependency => source.withdrawal_affects(rules, attributes),
             PoolTarget::Test(t) => *t == test,
         };
-        self.pool(rules, base, |t, s| applies(t, s).then_some(Scope::All))
+        let mut pool = self.pool(rules, base, |t, s| applies(t, s).then_some(Scope::All));
+        pool.bonuses.extend(bonuses);
+        pool
     }
 
     fn pool<'a>(
@@ -656,7 +660,7 @@ impl Character {
         self.value(rules, Vec::new(), BonusKind::Value, &[wanted])
     }
 
-    fn value<'a>(
+    pub(super) fn value<'a>(
         &'a self,
         rules: &'a Rules,
         base: Vec<(BasePart, i32)>,
@@ -1165,6 +1169,7 @@ pub enum BasePart {
     Autosoft(Autosoft),
     /// Of the device or living persona.
     Matrix(MatrixAttribute),
+    DeviceRating,
 }
 
 /// What one source adds to a test or limit.

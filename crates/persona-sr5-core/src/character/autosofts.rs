@@ -206,12 +206,6 @@ impl Character {
         })
     }
 
-    /// Why no more autosofts run on `host`.
-    pub fn autosoft_stopped_by(&self, rules: &Rules, host: &GearPick) -> Option<String> {
-        let (used, max) = host.autosoft_slots(rules)?;
-        (used >= max).then(|| format!("no autosoft slot left, {max} in all"))
-    }
-
     pub(super) fn autosoft_report(&self, rules: &Rules, report: &mut CreationReport) {
         for pick in self.gear.iter().flat_map(GearPick::all) {
             if let Some((used, max)) = pick.autosoft_slots(rules).filter(|(n, max)| n > max) {

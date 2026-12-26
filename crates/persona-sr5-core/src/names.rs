@@ -60,6 +60,12 @@ pub fn asked_detail(specialization: &str) -> Option<&str> {
     specialization.strip_prefix('[')?.strip_suffix(']')
 }
 
+/// The names of these gear features.
+pub fn feature_names<'a>(rules: &'a Rules, ids: &'a [String]) -> impl Iterator<Item = String> + 'a {
+    ids.iter()
+        .map(|id| display_name(rules, "gear-features", id))
+}
+
 /// The item's name with what it is for, or the side it is on.
 pub fn gear_label(rules: &Rules, pick: &GearPick) -> String {
     let mut label = display_name(rules, "gear", &pick.id);

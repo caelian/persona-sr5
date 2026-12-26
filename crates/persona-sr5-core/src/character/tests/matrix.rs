@@ -1,5 +1,8 @@
+use super::vehicles::gear;
 use super::*;
-use crate::edit::gear::{arrange, run_persona};
+use crate::edit::gear::{
+    arrange, buy, misfit, new_pick, run_persona, set_rating, stopped_by, switch,
+};
 
 const BRUTE_FORCE: &str = "matrix-action/brute-force";
 const PERCEPTION: &str = "matrix-action/matrix-perception";
@@ -19,7 +22,7 @@ fn device(id: &str) -> String {
 /// The Device Rating and Attack, Sleaze, Data Processing and Firewall.
 fn values(rules: &Rules, c: &Character) -> (u8, [Option<u8>; 4]) {
     let persona = c.persona(rules).unwrap();
-    let values = MatrixAttribute::ALL.map(|a| persona.attribute(a));
+    let values = MatrixAttribute::ALL.map(|a| persona.attribute(rules, a).map(|v| v.total()));
     (persona.device_rating, values)
 }
 
@@ -115,4 +118,152 @@ fn what_changes_every_limit_changes_matrix_limits() {
     let c = with(&format!("{}{taken}", device("device/hermes-chariot")));
     let limit = c.matrix_limit(&rules, BRUTE_FORCE).unwrap();
     assert_eq!((limit.base.value(), limit.total()), (5, 4));
+}
+
+/// Buys the programs into the first item.
+fn run(rules: &Rules, c: &mut Character, programs: &[&str]) {
+    for name in programs {
+        let gear = gear(rules, &format!("software/{name}"));
+        assert_eq!(misfit(rules, c, &[0], gear, None), None, "{name}");
+        buy(rules, c, &vec![0], new_pick(gear));
+    }
+}
+
+#[test]
+fn as_many_programs_run_as_the_device_rating() {
+    let rules = rules();
+    let mut c = with(&device("device/hermes-chariot"));
+    run(
+        &rules,
+        &mut c,
+        &["edit", "hammer", "toolbox", "virtual-machine"],
+    );
+    // Bought switched off as both slots are taken; Virtual Machine brings its own.
+    let stowed: Vec<_> = c.gear[0].with.iter().map(|p| p.stowed).collect();
+    assert_eq!(stowed, [false, false, true, false]);
+    assert_eq!(c.gear[0].program_slots(&rules), Some((3, 4)));
+    let over = |c: &Character| {
+        let errors = c.creation_report(&rules).errors;
+        errors.iter().any(|e| e.contains("programs, at most"))
+    };
+    assert_eq!(stopped_by(&rules, &c, &[0, 2]), None);
+    switch(&rules, &mut c, &vec![0, 2], true);
+    assert!(!over(&c));
+    switch(&rules, &mut c, &vec![0, 3], false);
+    assert_eq!(c.gear[0].program_slots(&rules), Some((3, 2)));
+    assert!(over(&c));
+    assert_eq!(c.check(&rules), Vec::<String>::new());
+
+    // One of each kind.
+    let edit = gear(&rules, "software/edit");
+    assert!(misfit(&rules, &c, &[0], edit, None).is_some());
+    c.gear[0].with.push(new_pick(edit));
+    assert!(c.check(&rules)[0].ends_with("only one `software/edit` goes in"));
+}
+
+#[test]
+fn a_console_runs_few_programs_beside_its_autosofts() {
+    let rules = rules();
+    let mut c = with(&device("device/radio-shack-remote-controller"));
+    let fits = |id: &str| gear(&rules, id).goes_into(c.gear[0].gear(&rules).unwrap());
+    let programs = rules.gear.iter().filter(|g| g.is_program());
+    assert_eq!(programs.filter(|g| fits(&g.id)).count(), 10);
+    assert!(!fits("software/hammer"));
+    run(
+        &rules,
+        &mut c,
+        &["clearsight-autosoft", "encryption", "shell"],
+    );
+    let device = &c.gear[0];
+    assert_eq!(device.autosoft_slots(&rules), Some((1, 2)));
+    assert_eq!(device.program_slots(&rules), Some((2, 2)));
+    assert!(device.with[2].stowed);
+    assert_eq!(values(&rules, &c).1[3], Some(4));
+}
+
+#[test]
+fn running_programs_work_for_the_persona() {
+    let rules = rules();
+    let mut c = with(&device("device/fairlight-excalibur"));
+    let plain = values(&rules, &c).1.map(Option::unwrap);
+    let dice = |c: &Character, test| c.test_pool(&rules, test).total();
+    let limit = |c: &Character, action: &str| {
+        let id = format!("matrix-action/{action}");
+        i32::from(c.matrix_limit(&rules, &id).unwrap().total())
+    };
+    let will = i32::from(c.attribute(&rules, Attribute::Willpower));
+    let firewall = i32::from(plain[3]);
+    assert_eq!(dice(&c, Test::MatrixDamage), 6 + firewall);
+    assert_eq!(dice(&c, Test::BiofeedbackDamage), will + firewall);
+    assert_eq!(dice(&c, Test::TraceDefense), will + i32::from(plain[1]));
+    let edit = limit(&c, "edit-file");
+
+    run(
+        &rules,
+        &mut c,
+        &[
+            "encryption",
+            "shell",
+            "armor",
+            "biofeedback-filter",
+            "edit",
+            "defuse",
+        ],
+    );
+    assert_eq!(values(&rules, &c).1[3], Some(plain[3] + 1));
+    // Defuse needs a Data Bomb.
+    assert_eq!(dice(&c, Test::MatrixDamage), 6 + firewall + 1 + 3);
+    let pool = c.test_pool(&rules, Test::MatrixDamage);
+    assert!(pool.bonuses.iter().any(|b| b.when.is_some() && b.by == 4));
+    assert_eq!(dice(&c, Test::BiofeedbackDamage), will + firewall + 1 + 3);
+    assert_eq!(limit(&c, "edit-file"), edit + 2);
+    assert_eq!(limit(&c, "matrix-search"), edit);
+    switch(&rules, &mut c, &vec![0, 0], false);
+    assert_eq!(values(&rules, &c).1[3], Some(plain[3]));
+
+    // On another device they do nothing.
+    c.gear.extend(with(&device("device/hermes-ikon")).gear);
+    run_persona(&mut c, Some(&vec![1]));
+    assert_eq!(dice(&c, Test::MatrixDamage), 5 + 5);
+}
+
+#[test]
+fn programs_in_an_implanted_deck_count_once() {
+    let rules = rules();
+    let deck = "[[gear]]\nid = \"cyber/cyberdeck\"\n\
+        [[gear.with]]\nid = \"device/hermes-chariot\"\n";
+    let armor = "[[gear.with.with]]\nid = \"software/armor\"\n";
+    let dice = |gear: &str| {
+        let c = with(gear);
+        assert_eq!(c.check(&rules), Vec::<String>::new());
+        c.test_pool(&rules, Test::MatrixDamage).total()
+    };
+    assert_eq!(dice(&format!("{deck}{armor}")), dice(deck) + 2);
+}
+
+#[test]
+fn natural_hardening_filters_biofeedback() {
+    let rules = rules();
+    let mut c = with(&device("device/hermes-ikon"));
+    let dice = |c: &Character| c.test_pool(&rules, Test::BiofeedbackDamage).total();
+    let before = dice(&c);
+    let hard = format!("{BRICK}\n[[quality]]\nid = \"quality/natural-hardening\"\n");
+    c.qualities = Character::from_toml(&hard).unwrap().qualities;
+    assert_eq!(dice(&c), before + 1);
+}
+
+#[test]
+fn an_agent_goes_by_its_rating_and_the_device() {
+    let rules = rules();
+    let mut c = with(&device("device/hermes-chariot"));
+    run(&rules, &mut c, &["agent", "toolbox"]);
+    set_rating(&rules, &mut c.gear[0].with[0], 3);
+    let agent = c.persona(&rules).unwrap().agent(&rules).unwrap();
+    // Data Processing 4 + 1.
+    assert_eq!(
+        (agent.dice, agent.initiative.base, agent.initiative.dice),
+        (6, 8, 4)
+    );
+    switch(&rules, &mut c, &vec![0, 0], false);
+    assert_eq!(c.persona(&rules).unwrap().agent(&rules), None);
 }

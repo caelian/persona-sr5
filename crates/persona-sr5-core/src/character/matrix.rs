@@ -15,9 +15,14 @@ pub struct MatrixPersona<'a> {
     values: [Option<u8>; 4],
 }
 
-impl MatrixPersona<'_> {
-    pub fn attribute(&self, attribute: MatrixAttribute) -> Option<u8> {
-        self.values[attribute as usize]
+impl<'a> MatrixPersona<'a> {
+    /// With what the programs add.
+    pub fn attribute(&self, rules: &'a Rules, attribute: MatrixAttribute) -> Option<Value<'a>> {
+        let value = self.values[attribute as usize]?;
+        Some(Value {
+            base: Base::Sum(vec![(BasePart::Matrix(attribute), value.into())]),
+            bonuses: self.program_bonuses(rules, BonusTo::Stat(&Stat::Matrix(attribute))),
+        })
     }
 }
 
@@ -120,17 +125,58 @@ impl Character {
         })
     }
 
-    /// Core p.251, GRW p.249.
-    pub(super) fn living_persona_dice(&self, rules: &Rules, action: &str) -> Option<Bonus<'_>> {
-        let living = || self.persona(rules).is_some_and(|p| p.device.is_none());
-        (action == MATRIX_PERCEPTION && living()).then_some(())?;
-        Some(Bonus {
-            kind: BonusKind::Dice,
-            scope: Scope::All,
-            when: None,
-            by: 2,
-            source: Source::entry("magic-types", &self.magic.as_ref()?.kind),
-        })
+    /// What the persona adds to tests of the Matrix action: programs, or for a living one
+    /// 2 dice (Core p.251, GRW p.249).
+    pub(super) fn persona_bonuses<'a>(&'a self, rules: &'a Rules, action: &str) -> Vec<Bonus<'a>> {
+        let Some(persona) = self.persona(rules) else {
+            return Vec::new();
+        };
+        let target = PoolTarget::MatrixAction(SkillRef::Id(action.to_owned()));
+        let mut bonuses = persona.program_bonuses(rules, BonusTo::Pool(&target));
+        let kind = self.magic.as_ref().map(|m| &m.kind);
+        if let Some(kind) = kind
+            && persona.device.is_none()
+            && action == MATRIX_PERCEPTION
+        {
+            bonuses.push(Bonus {
+                kind: BonusKind::Dice,
+                scope: Scope::All,
+                when: None,
+                by: 2,
+                source: Source::entry("magic-types", kind),
+            });
+        }
+        bonuses
+    }
+
+    /// What the persona brings to the test, as part of the formula and on top of that.
+    pub(super) fn persona_part<'a>(
+        &'a self,
+        rules: &'a Rules,
+        test: Test,
+    ) -> (Vec<(BasePart, i32)>, Vec<Bonus<'a>>) {
+        let attribute = match test {
+            Test::MatrixDamage | Test::BiofeedbackDamage => MatrixAttribute::Firewall,
+            Test::TraceDefense => MatrixAttribute::Sleaze,
+            _ => return Default::default(),
+        };
+        let Some(persona) = self.persona(rules) else {
+            return Default::default();
+        };
+        let device = (test == Test::MatrixDamage)
+            .then(|| (BasePart::DeviceRating, persona.device_rating.into()));
+        let value = persona.attribute(rules, attribute);
+        let value = value.map(|v| (BasePart::Matrix(attribute), v.total().into()));
+        let mut bonuses = persona.program_bonuses(rules, BonusTo::Pool(&PoolTarget::Test(test)));
+        if test == Test::BiofeedbackDamage {
+            // It adds to the program (Core p.76, GRW p.85).
+            let natural = [Stat::BiofeedbackFiltering];
+            bonuses.extend(
+                self.value(rules, Vec::new(), BonusKind::Dice, &natural)
+                    .bonuses,
+            );
+        }
+        (device.into_iter().chain(value).collect(), bonuses)
     }
 
     /// The limit of the Matrix action's test; `None` like `matrix_pool`, and for a persona
@@ -138,7 +184,7 @@ impl Character {
     pub fn matrix_limit<'a>(&'a self, rules: &'a Rules, action: &str) -> Option<Value<'a>> {
         let test = rules.matrix_actions.iter().find(|a| a.id == action)?;
         let attribute = test.test.as_ref()?.limit;
-        let value = self.persona(rules)?.attribute(attribute)?;
+        let value = self.persona(rules)?.attribute(rules, attribute)?.total();
         let mut bonuses = self.matrix_pool(rules, action)?.bonuses;
         let limits = |b: &Bonus| (b.kind, b.scope, b.when) == (BonusKind::Limit, Scope::All, None);
         bonuses.retain(limits);
