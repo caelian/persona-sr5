@@ -580,6 +580,10 @@ pub struct GearPick {
     /// of its own.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub slaved: bool,
+    /// Of several rigger consoles: the one in use; absent = the best one. Of several chosen ones
+    /// the best counts.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub chosen: bool,
     /// It costs nothing and stays: a weapon mount or an autosoft sold with what it is in, or an
     /// item that comes with a quality. They are added along with that.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]

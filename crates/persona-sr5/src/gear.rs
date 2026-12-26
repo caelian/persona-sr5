@@ -398,7 +398,10 @@ impl Columns {
                 let reload = |p: &&GearPick| p.gear(rules).is_some_and(Gear::is_reload);
                 shows_quantity(p.gear(rules), p) || p.all().iter().any(reload)
             }),
-            worn: any(&|p| p.all().iter().any(|p| switched(rules, p))),
+            worn: any(&|p| {
+                let mut all = p.all().into_iter();
+                offers_console(rules, character, p) || all.any(|p| switched(rules, p))
+            }),
             wifi: any(&|p| {
                 let mut all = p.all().into_iter();
                 all.any(|p| p.gear(rules).is_some_and(Gear::has_wifi_switch))
@@ -410,6 +413,12 @@ impl Columns {
 /// Whether the item has a switch now: a focus only once it is bonded.
 fn switched(rules: &Rules, pick: &GearPick) -> bool {
     pick.gear(rules).is_some_and(Gear::has_switch) && !pick.is_dormant(rules)
+}
+
+/// Whether it is one of several consoles, of which one is in use.
+fn offers_console(rules: &Rules, character: &Character, pick: &GearPick) -> bool {
+    let console = |p: &&GearPick| p.gear(rules).is_some_and(Gear::is_console);
+    console(&pick) && character.gear.iter().filter(console).count() > 1
 }
 
 /// The lowest and highest Rating to choose from; `None` for a part rated by its host and for a
@@ -934,7 +943,24 @@ fn row(
             let title = stopped.map_or(title.to_owned(), |why| capitalized(&why));
             with_tooltip(format!("{id}-worn-about"), title, on)
         });
-        row = row.child(switch_cell(worn));
+        let console = offers_console(rules, character, pick).then(|| {
+            let i = place[0];
+            let used = character.console(rules);
+            let used = used.is_some_and(|used| std::ptr::eq(used, &character.gear[i]));
+            let on = checkbox(format!("{id}-console"), used, cx, move |_, c, _| {
+                use_console(c, i);
+            });
+            let about = match used {
+                true => "In use. Choose another console to use that instead.",
+                false => "Slaves and shared autosofts go by the console in use",
+            };
+            with_tooltip(
+                format!("{id}-console-about"),
+                about.to_owned(),
+                on.disabled(used),
+            )
+        });
+        row = row.child(switch_cell(worn.or(console)));
     }
     if columns.wifi {
         let wifi = gear.filter(|g| g.has_wifi_switch()).map(|_| {

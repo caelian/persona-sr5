@@ -34,6 +34,7 @@ pub fn new_pick(gear: &Gear) -> GearPick {
         taken: None,
         offline: false,
         slaved: false,
+        chosen: false,
         factory: false,
         with: Vec::new(),
     }
@@ -84,6 +85,13 @@ pub fn slaving_stopped_by(rules: &Rules, c: &Character, i: usize) -> Option<Stri
     let left = max.saturating_sub(used);
     let taken = u32::from(pick.quantity) > left;
     taken.then(|| format!("{left} of {max} slaves of the console left"))
+}
+
+/// Puts the console at `i` to use instead of any other.
+pub fn use_console(c: &mut Character, i: usize) {
+    for (n, pick) in c.gear.iter_mut().enumerate() {
+        pick.chosen = n == i;
+    }
 }
 
 /// Sets the Rating, also of the parts that share it and had the same one.

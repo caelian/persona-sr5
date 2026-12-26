@@ -102,14 +102,15 @@ impl Gear {
 
 /// Core p.183-184, p.267-270, GRW p.186, p.265-268.
 impl Character {
-    /// The rigger console in use.
-    // shortcut: always the best one, add a switch once someone uses several side by side.
+    /// The rigger console in use: the chosen one, else the best.
     pub fn console(&self, rules: &Rules) -> Option<&GearPick> {
         let consoles = self.gear.iter().filter_map(|p| Some((p, p.gear(rules)?)));
         let consoles = consoles.filter(|(_, g)| g.is_console());
         // The first one of several alike.
-        let best = consoles.rev().max_by_key(|(_, g)| g.device_rating);
-        best.map(|(p, _)| p)
+        let used = consoles
+            .rev()
+            .max_by_key(|(p, g)| (p.chosen, g.device_rating));
+        used.map(|(p, _)| p)
     }
 
     /// How many vehicles are its slaves, and how many can be.

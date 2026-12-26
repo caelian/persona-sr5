@@ -627,6 +627,16 @@ fn drones_run_autosofts() {
     assert!(refused(rate).contains("sold with"));
     let console = json!([{ "edit": "slave-vehicle", "vehicle": 0, "on": true }]);
     assert!(refused(console).contains("no vehicle"));
+
+    let used = || read()["rigger-console"]["console"].take();
+    let first = used();
+    let better = json!([{ "edit": "buy-gear", "pick": { "id": "device/proteus-poseidon" } }]);
+    edit(&server, better, false).unwrap();
+    assert_ne!(used(), first);
+    let choose = |console| json!([{ "edit": "use-console", "console": console }]);
+    edit(&server, choose(0), false).unwrap();
+    assert_eq!(used(), first);
+    assert!(refused(choose(1)).contains("no rigger console"));
 }
 
 #[test]

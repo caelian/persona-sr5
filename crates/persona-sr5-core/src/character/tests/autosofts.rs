@@ -2,7 +2,7 @@ use super::vehicles::{gear, gunner};
 use super::*;
 use crate::edit::gear::{
     asks_model, buy, edit_at, new_part, new_pick, pick_at, remove, set_rating, slaving_stopped_by,
-    stopped_by, switch,
+    stopped_by, switch, use_console,
 };
 use crate::rules::Autosoft;
 
@@ -110,6 +110,32 @@ fn a_console_shares_with_slaves_that_run_none_of_their_own() {
     let slaves = format!("has {} slaves, at most {}", 3 * device + 1, 3 * device);
     let errors = c.creation_report(&rules).errors;
     assert!(errors.iter().any(|e| e.ends_with(&slaves)), "{errors:?}");
+}
+
+#[test]
+fn slaves_go_by_the_console_in_use() {
+    let rules = rules();
+    let mut c = gunner(LYNX, &[]);
+    for id in ["radio-shack-remote-controller", "proteus-poseidon"] {
+        let console = gear(&rules, &format!("device/{id}"));
+        buy(&rules, &mut c, &vec![], new_pick(console));
+    }
+    let evasion = run(&rules, &mut c, &[1], "evasion", 5);
+    set_model(&mut c, &evasion, LYNX);
+    // The better one, which shares nothing.
+    assert_eq!(c.slaves(&rules), Some((1, 15)));
+    assert_eq!(tests(&rules, &c, 0)[2], (Autosoft::Evasion, 3, false));
+    use_console(&mut c, 1);
+    assert_eq!(c.slaves(&rules), Some((1, 6)));
+    assert_eq!(tests(&rules, &c, 0)[2], (Autosoft::Evasion, 8, true));
+    use_console(&mut c, 2);
+    assert_eq!(c.slaves(&rules), Some((1, 15)));
+    use_console(&mut c, 1);
+    remove(&mut c, &vec![1]);
+    assert_eq!(c.slaves(&rules), Some((1, 15)));
+    assert_eq!(c.check(&rules), Vec::<String>::new());
+    c.gear[0].chosen = true;
+    assert_eq!(c.check(&rules).len(), 1);
 }
 
 #[test]

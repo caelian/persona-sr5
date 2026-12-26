@@ -196,6 +196,12 @@ pub enum Edit {
         vehicle: usize,
         on: bool,
     },
+    /// Puts one of several rigger consoles to use; until then it is the one with the highest
+    /// Device Rating. Slaves and shared autosofts go by it.
+    UseConsole {
+        /// Its place in `gear`.
+        console: usize,
+    },
     /// Sets the `detail` of an item that has one, e.g. what a fake licence is for, or that of
     /// the character's exotic skill an exotic weapon is used with.
     NameGear {
@@ -520,6 +526,13 @@ fn make(
                 return Err(why);
             }
             c.gear[*vehicle].slaved = *on;
+        }
+        Edit::UseConsole { console } => {
+            let gear = gear_at(c, &vec![*console])?.gear(rules);
+            if !gear.is_some_and(Gear::is_console) {
+                return Err("the item is no rigger console".into());
+            }
+            gear::use_console(c, *console);
         }
         Edit::NameGear { place, detail } => {
             let pick = gear_at(c, place)?;
