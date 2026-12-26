@@ -670,10 +670,10 @@ impl Side {
 
     pub fn name(self) -> &'static str {
         match self {
-            Side::Left => "left",
-            Side::Right => "right",
-            Side::SecondLeft => "second left",
-            Side::SecondRight => "second right",
+            Side::Left => tr!("left"),
+            Side::Right => tr!("right"),
+            Side::SecondLeft => tr!("second left"),
+            Side::SecondRight => tr!("second right"),
         }
     }
 
@@ -893,8 +893,8 @@ impl QualityPick {
 impl SkillPick {
     pub(super) fn label(&self) -> String {
         match &self.detail {
-            Some(detail) => format!("skill `{}` ({detail})", self.id),
-            None => format!("skill `{}`", self.id),
+            Some(detail) => tr!("skill `{id}` ({detail})", id = self.id, detail),
+            None => tr!("skill `{id}`", id = self.id),
         }
     }
 }

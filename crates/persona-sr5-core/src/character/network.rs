@@ -160,8 +160,10 @@ impl Character {
     pub(super) fn network_report(&self, rules: &Rules, report: &mut CreationReport) {
         for master in self.console(rules).into_iter().chain(self.link(rules)) {
             if let Some((used, max)) = self.slaves(rules, master).filter(|(n, max)| n > max) {
-                let problem =
-                    Problem::of_item(&master.id, format!("has {used} slaves, at most {max}"));
+                let problem = Problem::of_item(
+                    &master.id,
+                    tr!("has {used} slaves, at most {max}", used, max),
+                );
                 report.errors.push(problem);
             }
         }

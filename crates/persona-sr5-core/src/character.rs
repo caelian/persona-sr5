@@ -7,6 +7,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use crate::language::{in_sentence, text};
+use crate::names::attribute_name;
 use crate::rules::{
     ANY_SPIRIT, AdeptPower, Amount, Attribute, AttributeKind, AttributeRef, Dependency, Drake,
     DrakeAttack, DrakePower, DrakeType, Effect, Grade, HARD_TARGETS, LevelRules, Limit, LimitRef,
@@ -16,6 +18,7 @@ use crate::rules::{
     chooses_dependency, chooses_group, chooses_limit, chooses_matrix_action, chooses_skill,
     chooses_spirit,
 };
+use crate::tr;
 
 mod addiction;
 mod autosofts;
@@ -88,7 +91,11 @@ impl Character {
             let start = e.span().map_or(0, |span| span.start);
             let before = text.get(..start).unwrap_or_default();
             let line = before.matches('\n').count() + 1;
-            format!("not a valid character file, line {line}: {}", e.message())
+            tr!(
+                "not a valid character file, line {line}: {error}",
+                line,
+                error = e.message()
+            )
         })
     }
 
@@ -110,7 +117,7 @@ impl Character {
         let mut picked: BTreeMap<&str, (&str, &str)> = BTreeMap::new();
         for id in &self.rules.rulesets {
             let Some(ruleset) = rules.rulesets.iter().find(|r| r.id == *id) else {
-                errors.push(format!("unknown ruleset `{id}`"));
+                errors.push(tr!("unknown ruleset `{id}`", id));
                 continue;
             };
             for (option, choice) in &ruleset.choices {
@@ -121,8 +128,11 @@ impl Character {
                     None => {
                         picked.insert(option, (choice, id));
                     }
-                    Some((other, by)) if *other != choice => errors.push(format!(
-                        "rulesets `{by}` and `{id}` disagree on option `{option}`"
+                    Some((other, by)) if *other != choice => errors.push(tr!(
+                        "rulesets `{by}` and `{id}` disagree on option `{option}`",
+                        by,
+                        id,
+                        option
                     )),
                     Some(_) => {}
                 }

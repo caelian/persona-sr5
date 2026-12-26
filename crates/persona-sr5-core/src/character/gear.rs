@@ -228,22 +228,22 @@ impl GearPick {
     /// Why the item can't hold its power like this.
     fn power_in_problems(&self, rules: &Rules, gear: &Gear) -> Vec<String> {
         let pick = match (gear.choice, &self.power) {
-            (Some(GearChoice::Power), None) => return vec!["needs a power".to_owned()],
+            (Some(GearChoice::Power), None) => return vec![tr!("needs a power").to_owned()],
             (Some(GearChoice::Power), Some(pick)) => pick,
             (_, None) => return Vec::new(),
-            (_, Some(_)) => return vec!["takes no power".to_owned()],
+            (_, Some(_)) => return vec![tr!("takes no power").to_owned()],
         };
-        let name = format!("power `{}`", pick.id);
+        let name = tr!("power `{id}`", id = pick.id);
         let Some(power) = pick.power(rules) else {
-            return vec![format!("unknown {name}")];
+            return vec![tr!("unknown {name}", name)];
         };
         let mut problems = power_problems(rules, power, pick);
         if pick.mentor || pick.way {
-            problems.push("costs no Power Points in a focus".to_owned());
+            problems.push(tr!("costs no Power Points in a focus").to_owned());
         }
         let mut problems: Vec<_> = problems.iter().map(|p| format!("{name}: {p}")).collect();
         if let Some(force) = focus_force(rules, pick).filter(|n| Some(*n) != self.rating) {
-            problems.push(format!("needs Force {force} for its power"));
+            problems.push(tr!("needs Force {force} for its power", force));
         }
         problems
     }
@@ -253,36 +253,39 @@ impl GearPick {
         let Some(gear) = self.gear(rules) else {
             return vec![Problem {
                 area: Area::Item(self.id.clone()),
-                text: format!("unknown gear `{}`", self.id),
+                text: tr!("unknown gear `{id}`", id = self.id),
             }];
         };
         let mut problems = Vec::new();
         match (gear.ratings, self.rating) {
             (None, None) => {}
-            (None, Some(_)) => problems.push("takes no rating".to_owned()),
+            (None, Some(_)) => problems.push(tr!("takes no rating").to_owned()),
             (Some([min, max]), rating) => {
                 if rating.is_none_or(|r| r < min || r > max) {
-                    problems.push(format!("needs a rating from {min} to {max}"));
+                    problems.push(tr!("needs a rating from {min} to {max}", min, max));
                 }
             }
         }
         if self.quantity == 0 {
-            problems.push("needs a quantity".to_owned());
+            problems.push(tr!("needs a quantity").to_owned());
         }
         match (&self.skill, self.named_skill(rules)) {
-            (Some(_), _) if !gear.names_skill() => problems.push("takes no skill".to_owned()),
-            (Some(id), None) => problems.push(format!("unknown skill `{id}`")),
+            (Some(_), _) if !gear.names_skill() => problems.push(tr!("takes no skill").to_owned()),
+            (Some(id), None) => problems.push(tr!("unknown skill `{id}`", id)),
             (Some(id), Some(skill)) if !gear.allows_skill(skill) => {
-                problems.push(format!("not for the skill `{id}`"));
+                problems.push(tr!("not for the skill `{id}`", id));
             }
-            (None, _) if gear.names_skill() => problems.push("needs a skill".to_owned()),
+            (None, _) if gear.names_skill() => problems.push(tr!("needs a skill").to_owned()),
             _ => {}
         }
         match self.class {
-            Some(_) if gear.classes.is_empty() => problems.push("takes no class".to_owned()),
-            None if !gear.classes.is_empty() => problems.push("needs a class".to_owned()),
+            Some(_) if gear.classes.is_empty() => problems.push(tr!("takes no class").to_owned()),
+            None if !gear.classes.is_empty() => problems.push(tr!("needs a class").to_owned()),
             Some(class) if !gear.classes.contains(&class) => {
-                problems.push(format!("not made for {}", class.title().to_lowercase()));
+                problems.push(tr!(
+                    "not made for {class}",
+                    class = in_sentence(class.title())
+                ));
             }
             _ => {}
         }
@@ -290,45 +293,47 @@ impl GearPick {
         let named = self.detail.as_ref().map(|d| !d.trim().is_empty());
         match named {
             Some(_) if !detail && gear.exotic_skill(rules).is_none() => {
-                problems.push("takes no detail".to_owned())
+                problems.push(tr!("takes no detail").to_owned())
             }
-            None | Some(false) if detail => problems.push("needs a detail".to_owned()),
+            None | Some(false) if detail => problems.push(tr!("needs a detail").to_owned()),
             _ => {}
         }
         match (gear.choice, self.spells) {
             (Some(GearChoice::SpellCategory), None) => {
-                problems.push("needs a spell category".to_owned());
+                problems.push(tr!("needs a spell category").to_owned());
             }
             (Some(GearChoice::SpellCategory), Some(_)) | (_, None) => {}
-            (_, Some(_)) => problems.push("takes no spell category".to_owned()),
+            (_, Some(_)) => problems.push(tr!("takes no spell category").to_owned()),
         }
         match (gear.choice, &self.spirit) {
-            (Some(GearChoice::Spirit), None) => problems.push("needs a spirit type".to_owned()),
+            (Some(GearChoice::Spirit), None) => {
+                problems.push(tr!("needs a spirit type").to_owned())
+            }
             (Some(GearChoice::Spirit), Some(id)) => {
                 if !rules.spirits.iter().any(|s| s.id == *id) {
-                    problems.push(format!("unknown spirit type `{id}`"));
+                    problems.push(tr!("unknown spirit type `{id}`", id));
                 }
             }
             (_, None) => {}
-            (_, Some(_)) => problems.push("takes no spirit type".to_owned()),
+            (_, Some(_)) => problems.push(tr!("takes no spirit type").to_owned()),
         }
         problems.extend(self.model_problems(rules, gear, host));
         problems.extend(self.power_in_problems(rules, gear));
         if self.bonded && !gear.is_focus() {
-            problems.push("is no focus to bond".to_owned());
+            problems.push(tr!("is no focus to bond").to_owned());
         }
         match (gear.max_cost, self.price) {
             (_, None) => {}
-            (None, Some(_)) => problems.push("takes no price".to_owned()),
+            (None, Some(_)) => problems.push(tr!("takes no price").to_owned()),
             (Some(max), Some(price)) => {
                 let min = gear.cost_at(self.rating);
                 if !(min..=max).contains(&price) {
-                    problems.push(format!("needs a price from {min} to {max}"));
+                    problems.push(tr!("needs a price from {min} to {max}", min, max));
                 }
             }
         }
         if self.grade != Grade::Standard && !(gear.is_implant() && host.is_none()) {
-            problems.push("takes no grade".to_owned());
+            problems.push(tr!("takes no grade").to_owned());
         }
         if let Some(kind) = gear.around {
             let parts = self.with.iter().filter(|p| {
@@ -336,76 +341,83 @@ impl GearPick {
                 part.is_some_and(|g| g.fits == Some(Fits::Kind(kind)))
             });
             if parts.map(|p| u32::from(p.quantity)).sum::<u32>() != 1 {
-                problems.push(format!("needs one {kind:?}").to_lowercase());
+                problems.push(tr!(
+                    "needs one {part}",
+                    part = in_sentence(&format!("{kind:?}"))
+                ));
             }
         }
         problems.extend(self.limb_problems(gear));
         if self.hand.is_some_and(|h| !gear.grips(host).contains(&h)) {
-            problems.push("is not held like that".to_owned());
+            problems.push(tr!("is not held like that").to_owned());
         }
         for loaded in &self.loaded {
             if !gear.weapons.iter().any(|w| loaded.fits(rules, w)) {
-                problems.push(format!("does not fire `{}`", loaded.id));
+                problems.push(tr!("does not fire `{id}`", id = loaded.id));
             }
         }
         for (i, part) in self.with.iter().enumerate() {
             let twice = part.quantity > 1 || self.with[..i].iter().any(|p| p.id == part.id);
             if twice && part.gear(rules).is_some_and(Gear::goes_in_once) {
-                problems.push(format!("only one `{}` goes in", part.id));
+                problems.push(tr!("only one `{id}` goes in", id = part.id));
             }
             // An implant brings the sim module of the commlink in it.
             let others = self.with.iter().enumerate().filter(|(j, _)| *j != i);
             let others = others.filter_map(|(_, p)| p.gear(rules));
             let mut around = others.chain([gear]).chain(host);
             if around.any(|g| g.has_built_in(rules, &part.id)) {
-                problems.push(format!("`{}` is built in already", part.id));
+                problems.push(tr!("`{id}` is built in already", id = part.id));
             }
             let outer = host.zip(part.gear(rules));
             if let Some(why) = outer.and_then(|(host, part)| self.refuses(host, part)) {
-                problems.push(format!("`{}` is {why}", part.id));
+                problems.push(tr!("`{id}` is {why}", id = part.id, why));
             }
         }
         if self.stowed && !gear.has_switch() {
-            problems.push("is not worn".to_owned());
+            problems.push(tr!("is not worn").to_owned());
         }
         if let Some(phase) = self.taken {
             match &gear.drug {
-                None => problems.push("is no drug to take".to_owned()),
+                None => problems.push(tr!("is no drug to take").to_owned()),
                 Some(drug) if phase == DrugPhase::Afterwards && !drug.has_aftermath() => {
-                    problems.push("does nothing afterwards".to_owned());
+                    problems.push(tr!("does nothing afterwards").to_owned());
                 }
                 Some(_) => {}
             }
         }
         if self.offline && !gear.has_wifi_switch() {
-            problems.push("has no WiFi to switch off".to_owned());
+            problems.push(tr!("has no WiFi to switch off").to_owned());
         }
         if let Some(capacity) = gear.capacity_at(self.rating) {
             let used = self.capacity_used(rules);
             if used > capacity {
-                problems.push(format!("parts need {used} Capacity, {capacity} available"));
+                problems.push(tr!(
+                    "parts need {used} Capacity, {capacity} available",
+                    used,
+                    capacity
+                ));
             }
         }
         if self.mounts(rules).is_none() {
-            problems.push("more accessories than mounts".to_owned());
+            problems.push(tr!("more accessories than mounts").to_owned());
         }
         if let Some((used, max)) = self.weapon_mounts(rules).filter(|(used, max)| used > max) {
-            problems.push(format!("has {used} weapon mounts, {max} fit"));
+            problems.push(tr!("has {used} weapon mounts, {max} fit", used, max));
         }
         if gear.weapon_mount.is_some() && self.armed_with(rules) > 1 {
-            problems.push("holds more than one weapon".to_owned());
+            problems.push(tr!("holds more than one weapon").to_owned());
         }
         // What comes with a quality is compared with that.
         let granted = self.factory && host.is_none();
         if !granted && !self.has_factory_parts(gear) {
-            problems.push("has other built-in parts than it is sold with".to_owned());
+            problems.push(tr!("has other built-in parts than it is sold with").to_owned());
         }
         // What is no device any more, without its electronic parts, is just nobody's slave.
         if self.slaved && host.is_some() {
-            problems.push("is a part, which is no slave by itself".to_owned());
+            problems.push(tr!("is a part, which is no slave by itself").to_owned());
         }
         if self.chosen && !(gear.is_console() && host.is_none()) {
-            problems.push("is no rigger console to choose".to_owned());
+            problems.push(tr!("is no rigger console to choose").to_owned());
         }
         problems.extend(self.matrix_problems(gear));
         problems.extend(self.modification_problems(gear));
@@ -414,20 +426,20 @@ impl GearPick {
         for part in &self.with {
             let part_gear = part.gear(rules);
             if part_gear.is_some_and(|g| g.host_rated) && part.rating != self.rating {
-                problems.push(format!("`{}` is not at its rating", part.id));
+                problems.push(tr!("`{id}` is not at its rating", id = part.id));
             }
             let needs = part_gear.and_then(|g| g.needs.as_ref());
             if let Some(id) = needs.filter(|id| self.with.iter().all(|p| p.id != **id)) {
-                problems.push(format!("`{}` needs `{id}`", part.id));
+                problems.push(tr!("`{id}` needs `{other}`", id = part.id, other = id));
             }
         }
         match host {
-            None if !gear.sold_alone() => problems.push("is only sold as a part".to_owned()),
+            None if !gear.sold_alone() => problems.push(tr!("is only sold as a part").to_owned()),
             Some(host) if !gear.goes_into(host) => {
-                problems.push(format!("does not go into `{}`", host.id));
+                problems.push(tr!("does not go into `{id}`", id = host.id));
             }
             Some(host) if !host.takes_rating(gear, self.rating) => {
-                problems.push(format!("rating too high for `{}`", host.id));
+                problems.push(tr!("rating too high for `{id}`", id = host.id));
             }
             _ => {}
         }
@@ -561,11 +573,23 @@ impl Character {
             .unwrap_or(0);
         let rating_max = rules.creation.gear_rating_max;
         if let Some(rating) = pick.rating.filter(|n| *n > rating_max) {
-            Some(format!("Rating {rating}, at most {rating_max}"))
+            Some(tr!(
+                "Rating {rating}, at most {max}",
+                rating,
+                max = rating_max
+            ))
         } else if avail > avail_max {
-            Some(format!("availability {avail}, at most {avail_max}"))
+            Some(tr!(
+                "availability {avail}, at most {max}",
+                avail,
+                max = avail_max
+            ))
         } else if device > device_max {
-            Some(format!("Device Rating {device}, at most {device_max}"))
+            Some(tr!(
+                "Device Rating {device}, at most {max}",
+                device,
+                max = device_max
+            ))
         } else {
             None
         }
@@ -602,11 +626,19 @@ impl Character {
         let (spent, budget) = (self.nuyen_spent(rules), self.nuyen(rules));
         let carry = rules.creation.nuyen_carry_over_max;
         if spent > budget {
-            let problem = format!("gear: {spent} nuyen spent, {budget} available");
+            let problem = tr!(
+                "gear: {spent} nuyen spent, {budget} available",
+                spent,
+                budget
+            );
             report.errors.add(Area::Gear, problem);
         } else if budget - spent > carry {
             let left = budget - spent;
-            let problem = format!("gear: {left} nuyen unspent, only {carry} carry over");
+            let problem = tr!(
+                "gear: {left} nuyen unspent, only {carry} carry over",
+                left,
+                carry
+            );
             report.warnings.add(Area::Gear, problem);
         }
     }

@@ -26,10 +26,13 @@ impl Character {
         let limits = &rules.creation;
         // Play levels modify the Priority system only (Core p.64, GRW p.100).
         if matches!(self.creation, Creation::PointBuy { level: Some(_) }) {
-            errors.add(Area::Creation, "point-buy has no play levels");
+            errors.add(Area::Creation, tr!("point-buy has no play levels"));
         }
         if !self.rules.allows_method(self.creation.method()) {
-            errors.add(Area::Creation, "creation method: not in the allowed books");
+            errors.add(
+                Area::Creation,
+                tr!("creation method: not in the allowed books"),
+            );
         }
 
         if let Creation::Priority { priorities: p, .. } | Creation::SumToTen { priorities: p, .. } =
@@ -43,7 +46,10 @@ impl Character {
                 for letter in twice {
                     errors.add(
                         Area::Creation,
-                        format!("priority {letter:?}: chosen more than once"),
+                        tr!(
+                            "priority {letter}: chosen more than once",
+                            letter = format!("{letter:?}")
+                        ),
                     );
                 }
             } else {
@@ -52,12 +58,16 @@ impl Character {
                 if cost > total {
                     errors.add(
                         Area::Creation,
-                        format!("Sum to Ten: {cost} points spent, {total} available"),
+                        tr!(
+                            "Sum to Ten: {cost} points spent, {total} available",
+                            cost,
+                            total
+                        ),
                     );
                 } else if cost < total {
                     warnings.add(
                         Area::Creation,
-                        format!("Sum to Ten: {} points unspent", total - cost),
+                        tr!("Sum to Ten: {left} points unspent", left = total - cost),
                     );
                 }
             }
@@ -67,9 +77,10 @@ impl Character {
             {
                 errors.add(
                     Area::Creation,
-                    format!(
-                        "metatype `{}`: not available at priority {:?}",
-                        self.metatype, p.metatype
+                    tr!(
+                        "metatype `{metatype}`: not available at priority {letter}",
+                        metatype = self.metatype,
+                        letter = format!("{:?}", p.metatype)
                     ),
                 );
             }
@@ -81,34 +92,48 @@ impl Character {
                 {
                     errors.add(
                         Area::Creation,
-                        format!(
-                            "magic type `{}`: not available at priority {:?}",
-                            m.kind, p.magic
+                        tr!(
+                            "magic type `{kind}`: not available at priority {letter}",
+                            kind = m.kind,
+                            letter = format!("{:?}", p.magic)
                         ),
                     );
                 }
                 None if !options.is_empty() => {
                     warnings.add(
                         Area::Creation,
-                        format!("magic priority {:?}: no magic type chosen", p.magic),
+                        tr!(
+                            "magic priority {letter}: no magic type chosen",
+                            letter = format!("{:?}", p.magic)
+                        ),
                     );
                 }
                 _ => {}
             }
             if let (Some(magic), Some(option)) = (&self.magic, self.magic_option(rules)) {
-                let name = format!("magic type `{}`", magic.kind);
+                let name = tr!("magic type `{id}`", id = magic.kind);
                 let choice = option.free_skills.as_ref();
                 let count = usize::from(choice.map_or(0, |c| c.count));
                 let chosen = magic.free_skills.len();
                 if chosen > count {
                     errors.add(
                         Area::FreeSkills,
-                        format!("{name}: {chosen} free skills, at most {count}"),
+                        tr!(
+                            "{name}: {chosen} free skills, at most {count}",
+                            name,
+                            chosen,
+                            count
+                        ),
                     );
                 } else if chosen < count {
                     warnings.add(
                         Area::FreeSkills,
-                        format!("{name}: {chosen} of {count} free skills chosen"),
+                        tr!(
+                            "{name}: {chosen} of {count} free skills chosen",
+                            name,
+                            chosen,
+                            count
+                        ),
                     );
                 }
                 for id in &magic.free_skills {
@@ -118,7 +143,7 @@ impl Character {
                     {
                         errors.add(
                             Area::FreeSkills,
-                            format!("free skill `{id}`: not allowed for {name}"),
+                            tr!("free skill `{id}`: not allowed for {name}", id, name),
                         );
                     }
                 }
@@ -134,7 +159,11 @@ impl Character {
                 {
                     errors.add(
                         Area::Attributes,
-                        format!("{attribute:?}: above maximum {max}"),
+                        tr!(
+                            "{attribute}: above maximum {max}",
+                            attribute = attribute_name(attribute),
+                            max
+                        ),
                     );
                 }
                 // Measured against the metatype maximum: GRW p.101 counts one
@@ -144,15 +173,15 @@ impl Character {
                     && attribute != Attribute::Edge
                     && rating >= natural.max
                 {
-                    at_max.push(format!("{attribute:?}"));
+                    at_max.push(attribute_name(attribute));
                 }
             }
             if at_max.len() > 1 {
                 errors.add(
                     Area::Attributes,
-                    format!(
-                        "only one physical or mental attribute may be at its natural maximum: {}",
-                        at_max.join(", ")
+                    tr!(
+                        "only one physical or mental attribute may be at its natural maximum: {list}",
+                        list = at_max.join(", ")
                     ),
                 );
             }
@@ -164,7 +193,11 @@ impl Character {
         {
             errors.add(
                 Area::Attributes,
-                format!("{attribute:?}: below starting rating {start}"),
+                tr!(
+                    "{attribute}: below starting rating {start}",
+                    attribute = attribute_name(attribute),
+                    start
+                ),
             );
         }
 
@@ -173,14 +206,17 @@ impl Character {
             if rating > group_max {
                 errors.add(
                     Area::Skills,
-                    format!("skill group `{id}`: above {group_max}"),
+                    tr!("skill group `{id}`: above {max}", id, max = group_max),
                 );
             }
         }
         for pick in &self.skills {
             let max = self.skill_max(rules, SkillKey::Active(&pick.id, pick.detail.as_deref()));
             if pick.rating > max {
-                errors.add(Area::Skills, format!("{}: above {max}", pick.label()));
+                errors.add(
+                    Area::Skills,
+                    tr!("{label}: above {max}", label = pick.label(), max),
+                );
             }
             // Core p.89 + p.129 / GRW p.72 + p.129, also for Karma in step seven. RF and
             // SL-DE are silent, so point-buy follows the general rule (user, 2026-12-19).
@@ -188,7 +224,10 @@ impl Character {
             if specializations > 1 {
                 errors.add(
                     Area::Skills,
-                    format!("{}: only one specialization at creation", pick.label()),
+                    tr!(
+                        "{label}: only one specialization at creation",
+                        label = pick.label()
+                    ),
                 );
             }
             if specializations == 0
@@ -199,7 +238,7 @@ impl Character {
             {
                 errors.add(
                     Area::Skills,
-                    format!("{}: needs a specialization", pick.label()),
+                    tr!("{label}: needs a specialization", label = pick.label()),
                 );
             }
         }
@@ -209,15 +248,15 @@ impl Character {
             if pick.rating.is_some_and(|r| r > max) {
                 errors.add(
                     Area::Knowledge,
-                    format!("knowledge `{}`: above {max}", pick.name),
+                    tr!("knowledge `{name}`: above {max}", name = pick.name, max),
                 );
             }
             if pick.specializations.len() > 1 {
                 errors.add(
                     Area::Knowledge,
-                    format!(
-                        "knowledge `{}`: only one specialization at creation",
-                        pick.name
+                    tr!(
+                        "knowledge `{name}`: only one specialization at creation",
+                        name = pick.name
                     ),
                 );
             }
@@ -229,10 +268,14 @@ impl Character {
         if natives > natives_max {
             errors.add(
                 Area::Knowledge,
-                format!("native languages: {natives}, at most {natives_max}"),
+                tr!(
+                    "native languages: {natives}, at most {max}",
+                    natives,
+                    max = natives_max
+                ),
             );
         } else if natives == 0 {
-            warnings.add(Area::Knowledge, "no native language");
+            warnings.add(Area::Knowledge, tr!("no native language"));
         }
 
         for (i, pick) in self.qualities.iter().enumerate() {
@@ -243,13 +286,13 @@ impl Character {
             if let Some(problem) = self.hand_problem(rules, i).filter(|_| per_hand) {
                 errors.add(
                     Area::Quality(pick.id.clone()),
-                    format!("quality `{}`: {problem}", pick.id),
+                    tr!("quality `{id}`: {problem}", id = pick.id, problem),
                 );
             }
             if !self.meets_quality(rules, quality, pick) {
                 errors.add(
                     Area::Quality(pick.id.clone()),
-                    format!("quality `{}`: requirements not met", pick.id),
+                    tr!("quality `{id}`: requirements not met", id = pick.id),
                 );
             }
             if let (Some(min), Some(key)) = (quality.skill_min, pick.skill_key())
@@ -257,7 +300,7 @@ impl Character {
             {
                 errors.add(
                     Area::Quality(pick.id.clone()),
-                    format!("quality `{}`: skill rated below {min}", pick.id),
+                    tr!("quality `{id}`: skill rated below {min}", id = pick.id, min),
                 );
             }
         }
@@ -269,7 +312,7 @@ impl Character {
             if trait_of_metatype && !self.meets_requires(rules, requires) {
                 errors.add(
                     Area::Quality(granted.id.to_owned()),
-                    format!("quality `{}`: requirements not met", granted.id),
+                    tr!("quality `{id}`: requirements not met", id = granted.id),
                 );
             }
         }
@@ -278,9 +321,9 @@ impl Character {
         {
             warnings.add(
                 Area::Drake,
-                format!(
-                    "drake: {} Karma owed, no dracoform before it is paid",
-                    pick.owed
+                tr!(
+                    "drake: {owed} Karma owed, no dracoform before it is paid",
+                    owed = pick.owed
                 ),
             );
         }
@@ -289,15 +332,19 @@ impl Character {
             .drake(rules)
             .is_some_and(|(p, _)| !p.drake_powers.is_empty())
         {
-            errors.add(Area::Drake, "drake powers: only bought in play");
+            errors.add(Area::Drake, tr!("drake powers: only bought in play"));
         }
         // HS p.164 / CK p.160; allowed as printed (ruling, user 2026-12-22).
         if self.magic_attribute(rules) == Some(Attribute::Resonance)
             && self.qualities.iter().any(|q| q.id == LATENT_DRACOMORPHOSIS)
         {
-            warnings.add(Area::Quality(LATENT_DRACOMORPHOSIS.to_owned()), format!(
-                "quality `{LATENT_DRACOMORPHOSIS}`: Resonance is lost at the first dracomorphosis"
-            ));
+            warnings.add(
+                Area::Quality(LATENT_DRACOMORPHOSIS.to_owned()),
+                tr!(
+                    "quality `{id}`: Resonance is lost at the first dracomorphosis",
+                    id = LATENT_DRACOMORPHOSIS
+                ),
+            );
         }
         if let Some(tradition) = self.tradition(rules) {
             for id in &tradition.free_qualities {
@@ -316,7 +363,7 @@ impl Character {
                 if !picked && self.meets_quality(rules, quality, &pick) {
                     warnings.add(
                         Area::Magic,
-                        format!("tradition: free quality `{id}` not picked"),
+                        tr!("tradition: free quality `{id}` not picked", id),
                     );
                 }
             }
@@ -325,7 +372,10 @@ impl Character {
             {
                 warnings.add(
                     Area::Magic,
-                    format!("tradition: free mastery quality of up to {max} Karma not picked"),
+                    tr!(
+                        "tradition: free mastery quality of up to {max} Karma not picked",
+                        max
+                    ),
                 );
             }
         }
@@ -339,7 +389,7 @@ impl Character {
             {
                 errors.add(
                     Area::Powers,
-                    format!("power `{}`: requirements not met", pick.id),
+                    tr!("power `{id}`: requirements not met", id = pick.id),
                 );
             }
         }
@@ -348,22 +398,25 @@ impl Character {
             .flat_map(|m| &m.rituals)
             .filter_map(|pick| {
                 let ritual = rules.rituals.iter().find(|r| r.id == pick.id)?;
-                Some(("ritual", &ritual.id, &ritual.requires))
+                Some((tr!("ritual"), &ritual.id, &ritual.requires))
             });
         let spells = magic
             .into_iter()
             .flat_map(|m| m.spells.iter().chain(&m.preparations))
             .filter_map(|pick| {
                 let spell = rules.spells.iter().find(|s| s.id == pick.id)?;
-                Some(("spell", &spell.id, &spell.requires))
+                Some((tr!("spell"), &spell.id, &spell.requires))
             });
         let mentors = self.qualities.iter().filter_map(|pick| {
             let mentor = self.mentor(rules, pick)?;
-            Some(("mentor", &mentor.id, &mentor.requires))
+            Some((tr!("mentor"), &mentor.id, &mentor.requires))
         });
         for (kind, id, requires) in rituals.chain(spells).chain(mentors) {
             if !self.meets_requires(rules, requires.as_ref()) {
-                errors.add(Area::Magic, format!("{kind} `{id}`: requirements not met"));
+                errors.add(
+                    Area::Magic,
+                    tr!("{kind} `{id}`: requirements not met", kind, id),
+                );
             }
         }
 
@@ -372,7 +425,7 @@ impl Character {
         let who = self
             .magic
             .as_ref()
-            .map_or("mundanes".to_owned(), |m| format!("`{}`", m.kind));
+            .map_or(tr!("mundanes").to_owned(), |m| format!("`{}`", m.kind));
         let unavailable = |s: &Skill| !self.meets_requires(rules, s.requires.as_ref());
         for pick in self.skills.iter().filter(|p| p.rating > 0) {
             let Some(s) = rules.skills.iter().find(|s| s.id == pick.id) else {
@@ -381,12 +434,16 @@ impl Character {
             if unavailable(s) {
                 errors.add(
                     Area::Skills,
-                    format!("{}: not available to {who}", pick.label()),
+                    tr!("{label}: not available to {who}", label = pick.label(), who),
                 );
             } else if let Some(q) = self.forbidden_by(rules, s) {
                 errors.add(
                     Area::Skills,
-                    format!("{}: ruled out by `{q}`", pick.label()),
+                    tr!(
+                        "{label}: ruled out by `{quality}`",
+                        label = pick.label(),
+                        quality = q
+                    ),
                 );
             }
         }
@@ -394,7 +451,7 @@ impl Character {
             if rules.members(id).any(unavailable) {
                 errors.add(
                     Area::Skills,
-                    format!("skill group `{id}`: not available to {who}"),
+                    tr!("skill group `{id}`: not available to {who}", id, who),
                 );
             }
         }
@@ -404,19 +461,23 @@ impl Character {
             {
                 errors.add(
                     Area::Skills,
-                    format!("skill group `{}`: ruled out by `{q}`", g.id),
+                    tr!(
+                        "skill group `{id}`: ruled out by `{quality}`",
+                        id = g.id,
+                        quality = q
+                    ),
                 );
             }
         }
         // SG p.176 / SG-DE p.206.
         if let Some(way) = self.qualities.iter().filter(|p| is_way(rules, p)).nth(1) {
-            errors.add(Area::Quality(way.id.clone()), "only one Way at a time");
+            errors.add(Area::Quality(way.id.clone()), tr!("only one Way at a time"));
         }
         // Core p.76 / GRW p.86.
         if let Some(pick) = self.qualities.iter().filter(|p| p.mentor.is_some()).nth(1) {
             errors.add(
                 Area::Quality(pick.id.clone()),
-                "only one mentor spirit at a time",
+                tr!("only one mentor spirit at a time"),
             );
         }
         // Core p.81 / GRW p.92: never a group the character could not use anyway.
@@ -426,9 +487,11 @@ impl Character {
             {
                 errors.add(
                     Area::Quality(pick.id.clone()),
-                    format!(
-                        "quality `{}`: skill group `{g}` not available to {who}",
-                        pick.id
+                    tr!(
+                        "quality `{id}`: skill group `{group}` not available to {who}",
+                        id = pick.id,
+                        group = g,
+                        who
                     ),
                 );
             }
@@ -443,7 +506,10 @@ impl Character {
         {
             errors.add(
                 Area::Qualities,
-                format!("spirit affinity and spirit bane: both on spirit type `{id}`"),
+                tr!(
+                    "spirit affinity and spirit bane: both on spirit type `{id}`",
+                    id
+                ),
             );
         }
         // Ruling (user): Codeslinger and Codeblock only on actions the character can take.
@@ -458,22 +524,35 @@ impl Character {
             {
                 errors.add(
                     Area::Qualities,
-                    format!("matrix action `{id}`: not available to {who}"),
+                    tr!("matrix action `{id}`: not available to {who}", id, who),
                 );
             }
         }
         if let Some(magic) = &self.magic {
             // Ruling (user): each list needs the skill that uses it.
             let lists = [
-                ("spells", magic.spells.len(), "skill/spellcasting"),
-                ("preparations", magic.preparations.len(), "skill/alchemy"),
-                ("rituals", magic.rituals.len(), "skill/ritual-spellcasting"),
+                (tr!("spells"), magic.spells.len(), "skill/spellcasting"),
+                (
+                    tr!("preparations"),
+                    magic.preparations.len(),
+                    "skill/alchemy",
+                ),
+                (
+                    tr!("rituals"),
+                    magic.rituals.len(),
+                    "skill/ritual-spellcasting",
+                ),
             ];
             for (list, count, skill) in lists {
                 if count > 0 && !self.skill_id_available(rules, skill) {
                     errors.add(
                         Area::Magic,
-                        format!("{list}: skill `{skill}` not available to {who}"),
+                        tr!(
+                            "{list}: skill `{skill}` not available to {who}",
+                            list,
+                            skill,
+                            who
+                        ),
                     );
                 }
             }
@@ -482,13 +561,17 @@ impl Character {
             if learned > max {
                 errors.add(
                     Area::Magic,
-                    format!("spells, rituals and preparations: {learned}, at most {max}"),
+                    tr!(
+                        "spells, rituals and preparations: {learned}, at most {max}",
+                        learned,
+                        max
+                    ),
                 );
             }
             if learned < free {
                 warnings.add(
                     Area::Magic,
-                    format!("{learned} of {free} free spells chosen"),
+                    tr!("{learned} of {free} free spells chosen", learned, free),
                 );
             }
 
@@ -496,15 +579,16 @@ impl Character {
             if u16::from(magic.swapped_spells) > swapped {
                 errors.add(
                     Area::Magic,
-                    format!(
-                        "swapped spells: {}, at most {swapped}",
-                        magic.swapped_spells
+                    tr!(
+                        "swapped spells: {count}, at most {max}",
+                        count = magic.swapped_spells,
+                        max = swapped
                     ),
                 );
             }
             let lost = self.swap_karma(rules) - self.karma(rules).swapped_spells;
             if lost > 0 {
-                warnings.add(Area::Magic, format!("swapped spells: {lost} Karma lost"));
+                warnings.add(Area::Magic, tr!("swapped spells: {lost} Karma lost", lost));
             }
 
             // Ruling Q3: aspected magicians get the magician advantage, flagged when
@@ -529,9 +613,10 @@ impl Character {
                     if !usable {
                         warnings.add(
                             Area::Magic,
-                            format!(
-                                "mentor `{}`: magician advantage unusable with aspect `{aspect}`",
-                                mentor.id
+                            tr!(
+                                "mentor `{id}`: magician advantage unusable with aspect `{aspect}`",
+                                id = mentor.id,
+                                aspect
                             ),
                         );
                     }
@@ -539,11 +624,12 @@ impl Character {
             }
 
             match (self.follows_tradition(rules), &magic.tradition) {
-                (true, None) => errors.add(Area::Magic, format!("{who}: needs a tradition")),
+                (true, None) => errors.add(Area::Magic, tr!("{who}: needs a tradition", who)),
                 // Ruling Q2: kept in the file, only flagged.
-                (false, Some(t)) if !self.may_follow_tradition(rules) => {
-                    warnings.add(Area::Magic, format!("tradition `{t}`: not used by {who}"))
-                }
+                (false, Some(t)) if !self.may_follow_tradition(rules) => warnings.add(
+                    Area::Magic,
+                    tr!("tradition `{id}`: not used by {who}", id = t, who),
+                ),
                 _ => {}
             }
 
@@ -551,32 +637,32 @@ impl Character {
             if forms > 0 && self.magic_attribute(rules) != Some(Attribute::Resonance) {
                 errors.add(
                     Area::Resonance,
-                    format!("complex forms: not available to {who}"),
+                    tr!("complex forms: not available to {who}", who),
                 );
             }
             let (free, max) = self.complex_form_limits(rules);
             if forms > max {
                 errors.add(
                     Area::Resonance,
-                    format!("complex forms: {forms}, at most {max}"),
+                    tr!("complex forms: {forms}, at most {max}", forms, max),
                 );
             }
             if forms < free {
                 warnings.add(
                     Area::Resonance,
-                    format!("{forms} of {free} free complex forms chosen"),
+                    tr!("{forms} of {free} free complex forms chosen", forms, free),
                 );
             }
 
             let sprites = magic.sprites.len();
             if sprites > 0 && self.magic_attribute(rules) != Some(Attribute::Resonance) {
-                errors.add(Area::Resonance, format!("sprites: not available to {who}"));
+                errors.add(Area::Resonance, tr!("sprites: not available to {who}", who));
             }
             let max = self.sprites_max(rules);
             if sprites > max {
                 errors.add(
                     Area::Resonance,
-                    format!("sprites: {sprites}, at most Logic {max}"),
+                    tr!("sprites: {sprites}, at most Logic {max}", sprites, max),
                 );
             }
 
@@ -584,17 +670,21 @@ impl Character {
             if !magic.powers.is_empty() && !self.is_adept() {
                 errors.add(
                     Area::Powers,
-                    format!("adept powers: not available to {who}"),
+                    tr!("adept powers: not available to {who}", who),
                 );
             }
             match magic.power_points {
                 Some(_) if magic.kind != MYSTIC_ADEPT => errors.add(
                     Area::Powers,
-                    "power-points: only mystic adepts buy Power Points",
+                    tr!("power-points: only mystic adepts buy Power Points"),
                 ),
                 Some(points) if points > magic_rating => errors.add(
                     Area::Powers,
-                    format!("power points: {points}, at most Magic {magic_rating}"),
+                    tr!(
+                        "power points: {points}, at most Magic {max}",
+                        points,
+                        max = magic_rating
+                    ),
                 ),
                 _ => {}
             }
@@ -607,9 +697,11 @@ impl Character {
                 if level > magic_rating {
                     errors.add(
                         Area::Powers,
-                        format!(
-                            "power `{}`: level {level}, at most Magic {magic_rating}",
-                            pick.id
+                        tr!(
+                            "power `{id}`: level {level}, at most Magic {max}",
+                            id = pick.id,
+                            level,
+                            max = magic_rating
                         ),
                     );
                 }
@@ -620,15 +712,25 @@ impl Character {
                 {
                     errors.add(
                         Area::Powers,
-                        format!("power `{}`: level {level}, at most {max}", pick.id),
+                        tr!(
+                            "power `{id}`: level {level}, at most {max}",
+                            id = pick.id,
+                            level,
+                            max
+                        ),
                     );
                 }
                 if let Some((id, rating, max)) = self.improved_ability_max(rules, pick)
                     && level > max
                 {
-                    errors.add(Area::Powers, format!(
-                        "power `adept-power/improved-ability`: level {level}, at most {max} for `{id}` rated {rating}"
-                    ));
+                    let problem = tr!(
+                        "power `adept-power/improved-ability`: level {level}, at most {max} for `{id}` rated {rating}",
+                        level,
+                        max,
+                        id,
+                        rating
+                    );
+                    errors.add(Area::Powers, problem);
                 }
             }
             let discounts = magic.powers.iter().filter(|p| p.way).count();
@@ -636,25 +738,33 @@ impl Character {
             if discounts > max {
                 errors.add(
                     Area::Powers,
-                    format!("Way discounts: {discounts}, at most {max}"),
+                    tr!("Way discounts: {discounts}, at most {max}", discounts, max),
                 );
             }
             for free in self.mentor_powers(rules).1 {
+                let powers: Vec<_> = free.powers.iter().map(|p| format!("`{p}`")).collect();
                 warnings.add(
                     Area::Powers,
-                    format!("free power `{}` not picked", free.powers.join("` or `")),
+                    tr!(
+                        "free power {powers} not picked",
+                        powers = powers.join(tr!(" or "))
+                    ),
                 );
             }
             let (spent, available) = self.power_points(rules);
             if spent > available {
                 errors.add(
                     Area::Powers,
-                    format!("Power Points: {spent} spent, {available} available"),
+                    tr!(
+                        "Power Points: {spent} spent, {available} available",
+                        spent,
+                        available
+                    ),
                 );
             } else if spent < available {
                 warnings.add(
                     Area::Powers,
-                    format!("Power Points: {} unspent", available - spent),
+                    tr!("Power Points: {left} unspent", left = available - spent),
                 );
             }
         }
@@ -663,9 +773,10 @@ impl Character {
             if u16::from(c.connection) + u16::from(c.loyalty) > limits.contact_karma_max {
                 errors.add(
                     Area::Contacts,
-                    format!(
-                        "contact `{}`: more than {} Karma",
-                        c.name, limits.contact_karma_max
+                    tr!(
+                        "contact `{name}`: more than {max} Karma",
+                        name = c.name,
+                        max = limits.contact_karma_max
                     ),
                 );
             }
@@ -674,12 +785,12 @@ impl Character {
         let karma = self.karma(rules);
         for (kind, spent, max) in [
             (
-                "positive",
+                tr!("positive"),
                 karma.positive_qualities - karma.drake,
                 limits.positive_quality_karma_max,
             ),
             (
-                "negative",
+                tr!("negative"),
                 karma.negative_qualities,
                 limits.negative_quality_karma_max,
             ),
@@ -687,7 +798,12 @@ impl Character {
             if spent > u32::from(max) {
                 errors.add(
                     Area::Qualities,
-                    format!("{kind} qualities: {spent} Karma, at most {max}"),
+                    tr!(
+                        "{kind} qualities: {spent} Karma, at most {max}",
+                        kind,
+                        spent,
+                        max
+                    ),
                 );
             }
         }
@@ -703,12 +819,21 @@ impl Character {
             if used > available || (exact && used < available) {
                 errors.add(
                     area.clone(),
-                    format!("{name}: {used} spent, {available} available"),
+                    tr!(
+                        "{name}: {used} spent, {available} available",
+                        name = text(name),
+                        used,
+                        available
+                    ),
                 );
             } else if used < available {
                 warnings.add(
                     area.clone(),
-                    format!("{name}: {} unspent", available - used),
+                    tr!(
+                        "{name}: {left} unspent",
+                        name = text(name),
+                        left = available - used
+                    ),
                 );
             }
         }
@@ -732,9 +857,10 @@ impl Character {
                 {
                     errors.add(
                         Area::Skills,
-                        format!(
-                            "{}: points can't raise the bought group `{group}`",
-                            pick.label()
+                        tr!(
+                            "{label}: points can't raise the bought group `{group}`",
+                            label = pick.label(),
+                            group
                         ),
                     );
                 }
@@ -745,7 +871,11 @@ impl Character {
         if self.gear_karma > most {
             errors.add(
                 Area::Gear,
-                format!("nuyen: {} Karma converted, at most {most}", self.gear_karma),
+                tr!(
+                    "nuyen: {karma} Karma converted, at most {max}",
+                    karma = self.gear_karma,
+                    max = most
+                ),
             );
         }
         let level = self.level_rules(rules);
@@ -754,7 +884,7 @@ impl Character {
         if unspent < 0 {
             errors.add(
                 Area::Creation,
-                format!("Karma: {spent} spent, {budget} available"),
+                tr!("Karma: {spent} spent, {budget} available", spent, budget),
             );
         }
         match level {
@@ -762,7 +892,7 @@ impl Character {
             None if unspent > 0 => {
                 warnings.add(
                     Area::Creation,
-                    format!("Karma: {unspent} unspent, lost after creation"),
+                    tr!("Karma: {unspent} unspent, lost after creation", unspent),
                 );
             }
             Some(level) => {
@@ -770,16 +900,22 @@ impl Character {
                 if unspent > carry {
                     warnings.add(
                         Area::Creation,
-                        format!("Karma: {unspent} unspent, only {carry} carry over"),
+                        tr!(
+                            "Karma: {unspent} unspent, only {carry} carry over",
+                            unspent,
+                            carry
+                        ),
                     );
                 }
                 let pool = budget + i64::from(karma.negative_qualities)
                     - i64::from(karma.positive_qualities);
                 if pool > i64::from(level.karma_pool_max) {
-                    errors.add(Area::Creation, format!(
-                        "Karma pool: {pool}, at most {} (starting + negative - positive qualities)",
-                        level.karma_pool_max
-                    ));
+                    let problem = tr!(
+                        "Karma pool: {pool}, at most {max} (starting + negative - positive qualities)",
+                        pool,
+                        max = level.karma_pool_max
+                    );
+                    errors.add(Area::Creation, problem);
                 }
             }
             None => {}
@@ -902,13 +1038,17 @@ impl Character {
         let magic = self.magic.as_ref();
         [
             (
-                "Free contacts",
+                tr!("Free contacts"),
                 self.free_contact_karma(rules) as usize,
                 self.karma(rules).contacts as usize,
             ),
-            ("Free spells", self.formula_limits(rules).0, self.formulae()),
             (
-                "Free complex forms",
+                tr!("Free spells"),
+                self.formula_limits(rules).0,
+                self.formulae(),
+            ),
+            (
+                tr!("Free complex forms"),
                 self.complex_form_limits(rules).0,
                 magic.map_or(0, |m| m.complex_forms.len()),
             ),

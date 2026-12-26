@@ -488,7 +488,7 @@ fn what_does_not_fit_is_reported() {
         (
             home("lifestyle/low", "", &["entertainment/garage-car"])
                 + "options = [\"lifestyle-option/safety-third\"]\n",
-            "lifestyle/low`: lifestyle option `lifestyle-option/safety-third` needs `tool/shop` or needs `tool/facility`",
+            "lifestyle/low`: lifestyle option `lifestyle-option/safety-third` needs `tool/shop` or `tool/facility`",
         ),
     ] {
         assert_eq!(report(&rules, &picks), [format!("lifestyle `{problem}")]);

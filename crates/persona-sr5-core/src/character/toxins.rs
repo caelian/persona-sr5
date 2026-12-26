@@ -41,7 +41,7 @@ impl GearPick {
         let parts = self.with.iter();
         let doses = parts.filter(|p| p.gear(rules).is_some_and(Gear::is_substance));
         let doses: u32 = doses.map(|p| u32::from(p.quantity)).sum();
-        let problem = (doses > 1).then(|| "holds only one dose each".to_owned());
+        let problem = (doses > 1).then(|| tr!("holds only one dose each").to_owned());
         problem.into_iter().collect()
     }
 }

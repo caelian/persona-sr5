@@ -86,11 +86,11 @@ impl Persona {
     }
 
     pub(super) fn undo(&mut self, _: &Undo, window: &mut Window, cx: &mut Context<Self>) {
-        self.step("Undo", Trail::back, window, cx);
+        self.step(tr!("Undo"), Trail::back, window, cx);
     }
 
     pub(super) fn redo(&mut self, _: &Redo, window: &mut Window, cx: &mut Context<Self>) {
-        self.step("Redo", Trail::forward, window, cx);
+        self.step(tr!("Redo"), Trail::forward, window, cx);
     }
 
     fn step(
@@ -193,7 +193,7 @@ fn message(changes: Vec<String>, lost: &[String]) -> String {
     if lost.is_empty() {
         return changes.join("\n");
     }
-    let lost = format!("Lost: {}", lost.join(", "));
+    let lost = tr!("Lost: {lost}", lost = lost.join(", "));
     std::iter::once(lost)
         .chain(changes)
         .collect::<Vec<_>>()
@@ -204,7 +204,7 @@ fn message(changes: Vec<String>, lost: &[String]) -> String {
 fn shortened(mut lines: Vec<String>) -> Vec<String> {
     if lines.len() > TOLD {
         let rest = lines.split_off(TOLD - 1).len();
-        lines.push(format!("and {rest} more"));
+        lines.push(tr!("and {rest} more", rest));
     }
     lines
 }

@@ -191,10 +191,15 @@ fn points(rules: &Rules, character: &Character, cx: &App) -> Div {
     for pool in character.pools(rules) {
         let left = i64::from(pool.available) - i64::from(pool.used);
         let bad = left < 0 || (pool.exact && left > 0);
-        // "attribute points" -> "Attributes"
-        let name = pool.name.trim_end_matches(" points");
-        let plural = if name.ends_with("knowledge") { "" } else { "s" };
-        let label = capitalized(name) + plural;
+        let label = match translated(pool.name) {
+            Some(name) => capitalized(name),
+            // "attribute points" -> "Attributes"
+            None => {
+                let name = pool.name.trim_end_matches(" points");
+                let plural = if name.ends_with("knowledge") { "" } else { "s" };
+                capitalized(name) + plural
+            }
+        };
         section = section.child(line(
             label,
             match left {

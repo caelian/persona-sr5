@@ -28,6 +28,18 @@ impl WeaponModification {
         WeaponModification::Reach,
     ];
 
+    fn name(self) -> &'static str {
+        match self {
+            WeaponModification::Damage => tr!("Damage"),
+            WeaponModification::ArmorPenetration => tr!("Armor penetration"),
+            WeaponModification::Accuracy => tr!("Accuracy"),
+            WeaponModification::RecoilCompensation => tr!("Recoil compensation"),
+            WeaponModification::Ammunition => tr!("Ammunition"),
+            WeaponModification::Concealability => tr!("Concealability"),
+            WeaponModification::Reach => tr!("Reach"),
+        }
+    }
+
     /// Each level of the quality is worth one for the damage or two of the others.
     pub fn points(self) -> u16 {
         match self {
@@ -113,11 +125,14 @@ impl GearPick {
         let mut problems = Vec::new();
         for what in WeaponModification::ALL {
             if self.modifications.contains(&what) && !what.goes_on(gear) {
-                problems.push(format!("has nothing for the modification {what:?}"));
+                problems.push(tr!(
+                    "has nothing for the modification {what}",
+                    what = what.name()
+                ));
             }
         }
         if !self.modifications.is_empty() && self.quantity > 1 {
-            problems.push("only one of them can be modified".to_owned());
+            problems.push(tr!("only one of them can be modified").to_owned());
         }
         problems
     }
@@ -141,8 +156,12 @@ impl Character {
             let used = pick.modification_points();
             let problem = match i {
                 0 if used <= max => continue,
-                0 => format!("special modifications for {used} points, {max} available"),
-                _ => "only one weapon can have special modifications".to_owned(),
+                0 => tr!(
+                    "special modifications for {used} points, {max} available",
+                    used,
+                    max
+                ),
+                _ => tr!("only one weapon can have special modifications").to_owned(),
             };
             report.errors.push(Problem::of_item(&pick.id, problem));
         }
@@ -167,16 +186,17 @@ impl Character {
                     Some(i) => drop(free.remove(i)),
                     None => problems.add(
                         Area::Quality(pick.id.clone()),
-                        format!(
-                            "quality `{}`: `{}` that comes with it is missing",
-                            pick.id, given.id
+                        tr!(
+                            "quality `{id}`: `{item}` that comes with it is missing",
+                            id = pick.id,
+                            item = given.id
                         ),
                     ),
                 }
             }
         }
         let paid = free.iter();
-        problems.extend(paid.map(|p| Problem::of_item(&p.id, "does not come with anything")));
+        problems.extend(paid.map(|p| Problem::of_item(&p.id, tr!("does not come with anything"))));
         problems
     }
 }

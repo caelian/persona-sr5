@@ -41,7 +41,7 @@ use persona_sr5_core::character::{
 };
 use persona_sr5_core::edit::*;
 use persona_sr5_core::files::replace_file;
-use persona_sr5_core::language::Language;
+use persona_sr5_core::language::{Language, text, translated};
 use persona_sr5_core::names::*;
 use persona_sr5_core::profiles::*;
 use persona_sr5_core::rules::{
@@ -54,6 +54,7 @@ use persona_sr5_core::rules::{
     chooses_dependency, chooses_group, chooses_limit, chooses_matrix_action, chooses_skill,
     chooses_spirit, data_dir,
 };
+use persona_sr5_core::tr;
 
 mod agents;
 mod attributes;

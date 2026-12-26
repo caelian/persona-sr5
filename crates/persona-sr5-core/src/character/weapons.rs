@@ -33,8 +33,8 @@ impl Striking {
     pub fn name(self) -> String {
         match self {
             Striking::Limb(place, side) => spot_name((place, side)),
-            Striking::BothArms(Side::SECOND) => "both second arms".to_owned(),
-            Striking::BothArms(_) => "both arms".to_owned(),
+            Striking::BothArms(Side::SECOND) => tr!("both second arms").to_owned(),
+            Striking::BothArms(_) => tr!("both arms").to_owned(),
         }
     }
 }
@@ -253,11 +253,11 @@ impl Character {
         let pick = &self.qualities[i];
         if !self.has_second_arms(rules) {
             let again = self.qualities[..i].iter().any(|p| p.id == pick.id);
-            return again.then_some("only once without a second pair of arms");
+            return again.then_some(tr!("only once without a second pair of arms"));
         }
         match pick.hand {
-            None => Some("needs a hand"),
-            Some(hand) => (hand == self.main_hand).then_some("names the main hand"),
+            None => Some(tr!("needs a hand")),
+            Some(hand) => (hand == self.main_hand).then_some(tr!("names the main hand")),
         }
     }
 

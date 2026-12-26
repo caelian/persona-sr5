@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use super::{Effect, Limit, Requirement, SkillSet, Weapon};
 use crate::character::{GearPick, KnowledgeKind};
+use crate::tr;
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -165,9 +166,9 @@ impl DrakePower {
     pub fn purchase_problem(&self, kind: &DrakeType) -> Option<String> {
         let id = &self.id;
         if kind.powers.contains(id) {
-            Some(format!("the drake type has `{id}` already"))
+            Some(tr!("the drake type has `{id}` already", id))
         } else if self.karma.is_none() || !self.types.is_empty() && !self.types.contains(&kind.id) {
-            Some(format!("`{id}` is not for this drake type"))
+            Some(tr!("`{id}` is not for this drake type", id))
         } else {
             None
         }
@@ -854,9 +855,9 @@ impl LifestyleCategory {
 
     pub fn name(self) -> &'static str {
         match self {
-            Self::Comforts => "Comforts & Necessities",
-            Self::Security => "Security",
-            Self::Neighborhood => "Neighborhood",
+            Self::Comforts => tr!("Comforts & Necessities"),
+            Self::Security => tr!("Security"),
+            Self::Neighborhood => tr!("Neighborhood"),
         }
     }
 }

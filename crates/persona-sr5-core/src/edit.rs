@@ -8,6 +8,8 @@ use std::ops::RangeInclusive;
 use crate::character::*;
 use crate::names::*;
 use crate::rules::*;
+use crate::tr;
+use crate::wording::term;
 
 mod attributes;
 mod creation;

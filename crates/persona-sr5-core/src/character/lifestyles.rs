@@ -463,53 +463,69 @@ impl Character {
 
     /// What is wrong with the pick itself.
     pub(super) fn home_problems(&self, rules: &Rules, pick: &LifestylePick) -> Vec<String> {
-        let name = format!("lifestyle `{}`", pick.id);
+        let name = tr!("lifestyle `{id}`", id = pick.id);
         let Some(lifestyle) = pick.lifestyle(rules) else {
-            return vec![format!("unknown {name}")];
+            return vec![tr!("unknown {name}", name)];
         };
         let mut problems = Vec::new();
         if pick.months == 0 && !lifestyle.unused_is_free {
-            problems.push("needs a month at least".to_owned());
+            problems.push(tr!("needs a month at least").to_owned());
         }
         if pick.people == 0 {
-            problems.push("needs someone to live there".to_owned());
+            problems.push(tr!("needs someone to live there").to_owned());
         }
         if !(1..=6).contains(&pick.rolled) {
-            problems.push("needs a roll of 1 to 6".to_owned());
+            problems.push(tr!("needs a roll of 1 to 6").to_owned());
         }
         if !pick.raised.is_empty() && !self.rules.allows(RUN_FASTER) {
-            problems.push(format!("raised levels: needs the book `{RUN_FASTER}`"));
+            problems.push(tr!(
+                "raised levels: needs the book `{book}`",
+                book = RUN_FASTER
+            ));
         }
         option_problems(rules, &pick.options, false, &mut problems);
         let options = pick
             .all_options()
-            .map(|id| ("lifestyle-options", "lifestyle option", id));
+            .map(|id| ("lifestyle-options", tr!("lifestyle option"), id));
         let entertainments = pick.entertainments.iter();
-        let entertainments = entertainments.map(|e| ("entertainments", "entertainment", &e.id));
+        let entertainments =
+            entertainments.map(|e| ("entertainments", tr!("entertainment"), &e.id));
         for (category, noun, id) in options.chain(entertainments) {
             let allowed = rules.entry_allowed(category, id, |book| self.rules.allows(book));
             if allowed && !self.has_home_entry(rules, category, id) {
-                problems.push(format!("{noun} `{id}`: needs the book `{RUN_FASTER}`"));
+                problems.push(tr!(
+                    "{noun} `{id}`: needs the book `{book}`",
+                    noun,
+                    id,
+                    book = RUN_FASTER
+                ));
             }
         }
         for (i, e) in pick.entertainments.iter().enumerate() {
-            let label = format!("entertainment `{}`", e.id);
+            let label = tr!("entertainment `{id}`", id = e.id);
             let Some(entertainment) = e.entertainment(rules) else {
-                problems.push(format!("unknown {label}"));
+                problems.push(tr!("unknown {label}", label));
                 continue;
             };
             let earlier = &pick.entertainments[..i];
             if !entertainment.repeatable && earlier.iter().any(|other| other.id == e.id) {
-                problems.push(format!("{label} listed twice"));
+                problems.push(tr!("{label} listed twice", label));
             }
             let least = entertainment.points;
             let most = entertainment.max_points.unwrap_or(least);
             if e.points.is_some_and(|n| !(least..=most).contains(&n)) {
-                problems.push(format!("{label}: takes {least} to {most} points"));
+                problems.push(tr!(
+                    "{label}: takes {least} to {most} points",
+                    label,
+                    least,
+                    most
+                ));
             }
             if e.without_points && !self.rules.allows(HARD_TARGETS) {
-                problems.push(format!(
-                    "{label} without points: needs the book `{HARD_TARGETS}`"
+                problems.push(tr!(
+                    "{label} without points: needs the book `{book}`",
+                    label,
+                    book = HARD_TARGETS
                 ));
             }
             option_problems(rules, &e.options, true, &mut problems);
@@ -538,21 +554,24 @@ impl Character {
                 }),
         };
         if !fits {
-            return Some("is not for this".to_owned());
+            return Some(tr!("is not for this").to_owned());
         }
         if lifestyle.included.contains(&o.id) {
-            return Some("is part of the lifestyle already".to_owned());
+            return Some(tr!("is part of the lifestyle already").to_owned());
         }
         // Core p.370; the advanced ones have them on the street too (Hard Targets p.142).
         if lifestyle.no_options && !advanced {
-            return Some(format!("not with lifestyle `{}`", lifestyle.id));
+            return Some(tr!("not with lifestyle `{id}`", id = lifestyle.id));
         }
         if let Some(only) = o.only.as_ref().filter(|id| **id != pick.id) {
-            return Some(format!("only with lifestyle `{only}`"));
+            return Some(tr!("only with lifestyle `{only}`", only));
         }
         // Run Faster p.224.
         if i32::from(o.points) + pick.starting_points(rules) < 0 {
-            return Some(format!("needs {} lifestyle points at the start", -o.points));
+            return Some(tr!(
+                "needs {points} lifestyle points at the start",
+                points = -o.points
+            ));
         }
         if let Some(requires) = o.requires.as_ref()
             && !self.meets_requires(rules, Some(requires))
@@ -562,11 +581,11 @@ impl Character {
         let homes = self.lifestyles.iter().filter(|_| o.excludes_everywhere);
         let mut had = homes.chain([pick]).flat_map(|p| &p.entertainments);
         if let Some(e) = had.find(|e| o.excludes.contains(&e.id)) {
-            return Some(format!("not with entertainment `{}`", e.id));
+            return Some(tr!("not with entertainment `{id}`", id = e.id));
         }
         let mut others = pick.options.iter();
         if let Some(id) = others.find(|id| o.excludes_options.contains(id)) {
-            return Some(format!("not with lifestyle option `{id}`"));
+            return Some(tr!("not with lifestyle option `{id}`", id));
         }
         // Run Faster p.216: no level below 0, nor above its maximum. Levels are raised before
         // the options count (Hard Targets p.139 and its samples), so those raised help.
@@ -582,7 +601,7 @@ impl Character {
             let least = o.needs_levels.get(c).copied().unwrap_or(0);
             at.level < i16::from(least) || at.max < at.level - i16::from(raised)
         });
-        low.map(|c| format!("{} is too low for it", c.name()))
+        low.map(|c| tr!("{name} is too low for it", name = c.name()))
     }
 
     /// Why the home can't have the entertainment.
@@ -593,17 +612,17 @@ impl Character {
         e: &Entertainment,
     ) -> Option<String> {
         if pick.lifestyle(rules)?.without.contains(&e.kind) {
-            return Some(format!("not with lifestyle `{}`", pick.id));
+            return Some(tr!("not with lifestyle `{id}`", id = pick.id));
         }
         let needed = e.needs_lifestyle.as_ref();
         if let Some(id) = needed.filter(|id| self.lifestyles.iter().all(|p| p.id != **id)) {
-            return Some(format!("needs a lifestyle `{id}`, this one or another"));
+            return Some(tr!("needs a lifestyle `{id}`, this one or another", id));
         }
         let elsewhere = self.lifestyles.iter().flat_map(|p| p.known_options(rules));
         let elsewhere = elsewhere.filter(|o| o.excludes_everywhere);
         let mut options = pick.known_options(rules).chain(elsewhere);
         let option = options.find(|o| o.excludes.contains(&e.id))?;
-        Some(format!("not with lifestyle option `{}`", option.id))
+        Some(tr!("not with lifestyle option `{id}`", id = option.id))
     }
 
     /// What doesn't fit the home as it is now.
@@ -616,7 +635,7 @@ impl Character {
                 .filter_map(|id| lifestyle_option(rules, id))
             {
                 if let Some(problem) = self.option_problem(rules, pick, on, o) {
-                    problems.push(format!("lifestyle option `{}` {problem}", o.id));
+                    problems.push(tr!("lifestyle option `{id}` {problem}", id = o.id, problem));
                 }
             }
         };
@@ -630,19 +649,20 @@ impl Character {
             .filter_map(|e| Some((e, e.entertainment(rules)?)))
         {
             if let Some(problem) = self.entertainment_problem(rules, pick, entertainment) {
-                problems.push(format!("entertainment `{}` {problem}", e.id));
+                problems.push(tr!("entertainment `{id}` {problem}", id = e.id, problem));
             }
             if entertainment.named && e.detail.is_empty() {
-                problems.push(format!("entertainment `{}` needs a name", e.id));
+                problems.push(tr!("entertainment `{id}` needs a name", id = e.id));
             }
             if e.without_points
                 && !pick.provides(rules, entertainment)
                 && !pick.sells(rules, entertainment)
                 && let Some(from) = &entertainment.free_from
             {
-                problems.push(format!(
-                    "entertainment `{}` takes points below lifestyle `{from}`",
-                    e.id
+                problems.push(tr!(
+                    "entertainment `{id}` takes points below lifestyle `{from}`",
+                    id = e.id,
+                    from
                 ));
             }
         }
@@ -650,16 +670,18 @@ impl Character {
             let CategoryLevel { level, max } = pick.level(rules, *category);
             if level > max {
                 let name = category.name();
-                problems.push(format!("{name} {level}, at most {max}"));
+                problems.push(tr!("{name} {level}, at most {max}", name, level, max));
             }
         }
         let LifestylePoints { spent, available } = self.lifestyle_points(rules, pick);
         if spent > available {
-            problems.push(format!(
-                "{spent} lifestyle points spent, {available} available"
+            problems.push(tr!(
+                "{spent} lifestyle points spent, {available} available",
+                spent,
+                available
             ));
         }
-        let name = format!("lifestyle `{}`", pick.id);
+        let name = tr!("lifestyle `{id}`", id = pick.id);
         problems.iter().map(|p| format!("{name}: {p}")).collect()
     }
 
@@ -668,7 +690,7 @@ impl Character {
         if self.lifestyles.is_empty() {
             report
                 .warnings
-                .add(Area::Lifestyle, "lifestyle: none chosen");
+                .add(Area::Lifestyle, tr!("lifestyle: none chosen"));
         }
         let homes = self.lifestyles.iter();
         let problems = homes.flat_map(|p| self.home_report(rules, p));
@@ -680,13 +702,17 @@ impl Character {
 fn option_problems(rules: &Rules, ids: &[String], on_asset: bool, problems: &mut Vec<String>) {
     for (i, id) in ids.iter().enumerate() {
         match lifestyle_option(rules, id) {
-            None => problems.push(format!("unknown lifestyle option `{id}`")),
+            None => problems.push(tr!("unknown lifestyle option `{id}`", id)),
             Some(o) if (o.on != OptionOn::Home) != on_asset => {
-                let place = if on_asset { "a whole home" } else { "an asset" };
-                problems.push(format!("lifestyle option `{id}` is for {place}"));
+                let place = if on_asset {
+                    tr!("a whole home")
+                } else {
+                    tr!("an asset")
+                };
+                problems.push(tr!("lifestyle option `{id}` is for {place}", id, place));
             }
             Some(o) if !o.repeatable && ids[..i].contains(id) => {
-                problems.push(format!("lifestyle option `{id}` listed twice"));
+                problems.push(tr!("lifestyle option `{id}` listed twice", id));
             }
             Some(_) => {}
         }
@@ -696,12 +722,22 @@ fn option_problems(rules: &Rules, ids: &[String], on_asset: bool, problems: &mut
 /// What a lifestyle option requires.
 fn needed(requires: &Requirement) -> String {
     match requires {
-        Requirement::Any(any) => any.iter().map(needed).collect::<Vec<_>>().join(" or "),
-        Requirement::Gear(id) => format!("needs `{id}`"),
-        Requirement::QualityOption { id, options } => {
-            format!("needs quality `{id}` ({})", options.join(" or "))
+        Requirement::Not(not) => tr!("not with {what}", what = requirement(not)),
+        _ => tr!("needs {what}", what = requirement(requires)),
+    }
+}
+
+fn requirement(requires: &Requirement) -> String {
+    match requires {
+        Requirement::Any(any) => {
+            let any: Vec<_> = any.iter().map(requirement).collect();
+            any.join(tr!(" or "))
         }
-        Requirement::Not(not) => needed(not).replacen("needs", "not with", 1),
-        other => format!("needs {other:?}"),
+        Requirement::Gear(id) => format!("`{id}`"),
+        Requirement::QualityOption { id, options } => {
+            let options = options.join(tr!(" or "));
+            tr!("quality `{id}` ({options})", id, options)
+        }
+        other => format!("{other:?}"),
     }
 }

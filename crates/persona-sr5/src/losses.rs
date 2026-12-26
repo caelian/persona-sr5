@@ -20,12 +20,12 @@ pub(super) fn confirm_losses(
     }
     let (title, button) = change_title(rules, before, &after);
     let apply: MenuAction = Rc::new(move |this, _, cx| apply(this, cx));
-    let detail = std::iter::once("This also removes:".to_string()).chain(lost);
+    let detail = std::iter::once(tr!("This also removes:").to_string()).chain(lost);
     ask(
         title,
         detail.collect(),
         vec![(button, apply)],
-        "Cancel",
+        tr!("Cancel"),
         window,
         cx,
     );
@@ -35,63 +35,65 @@ pub(super) fn confirm_losses(
 /// The first that differs is the one the user changed; the later ones may follow from it.
 type Named = (&'static str, fn(&Rules, &Character) -> Option<String>);
 
-const NAMED_CHOICES: [Named; 10] = [
-    ("metatype", |r, c| {
-        Some(display_name(r, "metatypes", &c.metatype))
-    }),
-    ("creation method", |_, c| {
-        Some(method_name(c.creation.method()).into())
-    }),
-    ("magic type", |r, c| {
-        Some(display_name(r, "magic-types", &c.magic.as_ref()?.kind))
-    }),
-    ("Way", |r, c| {
-        let way = c.qualities.iter().find(|q| is_way(r, q))?;
-        Some(display_name(r, "qualities", &way.id))
-    }),
-    ("mentor spirit", |r, c| {
-        let mentor = c.qualities.iter().find_map(|q| q.mentor.as_ref())?;
-        Some(display_name(r, "mentor-spirits", mentor))
-    }),
-    ("mentor advantage", |_, c| {
-        let side = c.qualities.iter().find_map(|q| q.side)?;
-        Some(format!("{side:?}"))
-    }),
-    ("drake quality", |r, c| {
-        let mut qualities = c.qualities.iter();
-        let drake = qualities.find(|q| is_dracomorphosis(r, &q.id))?;
-        Some(display_name(r, "qualities", &drake.id))
-    }),
-    ("drake type", |r, c| {
-        let kind = c.qualities.iter().find_map(|q| q.drake_type.as_ref())?;
-        Some(display_name(r, "drake-types", kind))
-    }),
-    ("tradition", |r, c| {
-        let tradition = c.magic.as_ref()?.tradition.as_ref()?;
-        Some(display_name(r, "traditions", tradition))
-    }),
-    ("aspect", |r, c| {
-        let aspect = c.magic.as_ref()?.aspect.as_ref()?;
-        Some(display_name(r, "skill-groups", aspect))
-    }),
-];
+fn named_choices() -> [Named; 10] {
+    [
+        (tr!("metatype"), |r, c| {
+            Some(display_name(r, "metatypes", &c.metatype))
+        }),
+        (tr!("creation method"), |_, c| {
+            Some(method_name(c.creation.method()).into())
+        }),
+        (tr!("magic type"), |r, c| {
+            Some(display_name(r, "magic-types", &c.magic.as_ref()?.kind))
+        }),
+        (tr!("Way"), |r, c| {
+            let way = c.qualities.iter().find(|q| is_way(r, q))?;
+            Some(display_name(r, "qualities", &way.id))
+        }),
+        (tr!("mentor spirit"), |r, c| {
+            let mentor = c.qualities.iter().find_map(|q| q.mentor.as_ref())?;
+            Some(display_name(r, "mentor-spirits", mentor))
+        }),
+        (tr!("mentor advantage"), |_, c| {
+            let side = c.qualities.iter().find_map(|q| q.side)?;
+            Some(format!("{side:?}"))
+        }),
+        (tr!("drake quality"), |r, c| {
+            let mut qualities = c.qualities.iter();
+            let drake = qualities.find(|q| is_dracomorphosis(r, &q.id))?;
+            Some(display_name(r, "qualities", &drake.id))
+        }),
+        (tr!("drake type"), |r, c| {
+            let kind = c.qualities.iter().find_map(|q| q.drake_type.as_ref())?;
+            Some(display_name(r, "drake-types", kind))
+        }),
+        (tr!("tradition"), |r, c| {
+            let tradition = c.magic.as_ref()?.tradition.as_ref()?;
+            Some(display_name(r, "traditions", tradition))
+        }),
+        (tr!("aspect"), |r, c| {
+            let aspect = c.magic.as_ref()?.aspect.as_ref()?;
+            Some(display_name(r, "skill-groups", aspect))
+        }),
+    ]
+}
 
 /// Asks for the edit by what it changes, and the button that makes it.
 fn change_title(rules: &Rules, before: &Character, after: &Character) -> (String, &'static str) {
-    for (noun, name) in NAMED_CHOICES {
+    for (noun, name) in named_choices() {
         let new = name(rules, after);
         if new != name(rules, before) {
-            let new = new.unwrap_or("None".into());
-            return (format!("Change the {noun} to {new}?"), "Change");
+            let new = new.unwrap_or(tr!("None").into());
+            return (tr!("Change the {noun} to {new}?", noun, new), tr!("Change"));
         }
     }
     if let Some(title) = priority_title(before, after) {
-        return (title, "Change");
+        return (title, tr!("Change"));
     }
     let free = |c: &Character| c.magic.clone().map_or(Vec::new(), |m| m.free_skills);
     if let Some(skill) = gone(&free(after), &free(before)).next() {
         let skill = display_name(rules, "skills", skill);
-        return (format!("Make {skill} a free skill?"), "Change");
+        return (tr!("Make {skill} a free skill?", skill), tr!("Change"));
     }
     let knowledge = removed(&before.knowledge, &after.knowledge).map(|k| skill_name(rules, k));
     let name = knowledge
@@ -101,8 +103,8 @@ fn change_title(rules: &Rules, before: &Character, after: &Character) -> (String
             Some(display_name(rules, "qualities", &quality.id))
         });
     match name {
-        Some(name) => (format!("Remove {name}?"), "Remove"),
-        None => ("Make this change?".into(), "Change"),
+        Some(name) => (tr!("Remove {name}?", name), tr!("Remove")),
+        None => (tr!("Make this change?").into(), tr!("Change")),
     }
 }
 
@@ -119,10 +121,17 @@ fn priority_title(before: &Character, after: &Character) -> Option<String> {
             (old != new).then_some((label, new))
         })
         .collect();
+    let named = |(label, letter)| format!("{} {letter:?}", text(label));
     match changed[..] {
-        [(label, letter)] => Some(format!("Change the {label} priority to {letter:?}?")),
-        [(a, to_a), (b, to_b)] => Some(format!(
-            "Swap the priorities to {a} {to_a:?} and {b} {to_b:?}?"
+        [(label, letter)] => Some(tr!(
+            "Change the {column} priority to {letter}?",
+            column = text(label),
+            letter = format!("{letter:?}")
+        )),
+        [one, other] => Some(tr!(
+            "Swap the priorities to {one} and {other}?",
+            one = named(one),
+            other = named(other)
         )),
         _ => None,
     }

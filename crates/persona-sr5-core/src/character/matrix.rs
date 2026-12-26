@@ -49,15 +49,15 @@ impl GearPick {
     pub(super) fn matrix_problems(&self, gear: &Gear) -> Vec<String> {
         let mut problems = Vec::new();
         if self.persona && !gear.runs_persona() {
-            problems.push("runs no persona".to_owned());
+            problems.push(tr!("runs no persona").to_owned());
         }
         if let Some(order) = &self.arrangement {
             if gear.attribute_array.is_none() {
-                problems.push("has no Matrix attributes to arrange".to_owned());
+                problems.push(tr!("has no Matrix attributes to arrange").to_owned());
             }
             let different: BTreeSet<_> = order.iter().collect();
             if different.len() < order.len() {
-                problems.push("needs each Matrix attribute once".to_owned());
+                problems.push(tr!("needs each Matrix attribute once").to_owned());
             }
         }
         problems

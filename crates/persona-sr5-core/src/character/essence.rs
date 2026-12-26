@@ -134,10 +134,13 @@ impl Character {
     pub(super) fn essence_report(&self, rules: &Rules, report: &mut CreationReport) {
         let essence = self.essence(rules);
         if essence <= Essence::default() {
-            let problem = format!("Essence: {essence} left, must stay above 0");
+            let problem = tr!("Essence: {essence} left, must stay above 0", essence);
             report.errors.add(Area::Essence, problem);
         } else if self.burned_out(rules) {
-            let problem = format!("Essence: burned out at {essence}, mundane for good");
+            let problem = tr!(
+                "Essence: burned out at {essence}, mundane for good",
+                essence
+            );
             report.warnings.add(Area::Essence, problem);
         }
     }

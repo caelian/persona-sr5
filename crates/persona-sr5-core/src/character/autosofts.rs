@@ -76,14 +76,14 @@ impl GearPick {
         // On a firing platform it is for the weapon there.
         let named = gear.names_model() && host.is_none_or(Gear::names_models);
         let problem = match &self.model {
-            Some(_) if !named => "takes no model".to_owned(),
-            None if named => "needs a model".to_owned(),
+            Some(_) if !named => tr!("takes no model").to_owned(),
+            None if named => tr!("needs a model").to_owned(),
             None => return Vec::new(),
             Some(id) => match rules.gear.iter().find(|g| g.id == *id) {
-                None => format!("unknown model `{id}`"),
-                Some(model) if !gear.allows_model(model) => format!("not made for `{id}`"),
+                None => tr!("unknown model `{id}`", id),
+                Some(model) if !gear.allows_model(model) => tr!("not made for `{id}`", id),
                 Some(_) if !gear.runs_for(id, host) => {
-                    format!("made for `{id}`, not what it is in")
+                    tr!("made for `{id}`, not what it is in", id)
                 }
                 Some(_) => return Vec::new(),
             },
@@ -234,8 +234,10 @@ impl Character {
     pub(super) fn autosoft_report(&self, rules: &Rules, report: &mut CreationReport) {
         for pick in self.gear.iter().flat_map(GearPick::all) {
             if let Some((used, max)) = pick.sharing(rules).filter(|(n, max)| n > max) {
-                let problem =
-                    Problem::of_item(&pick.id, format!("runs {used} autosofts, at most {max}"));
+                let problem = Problem::of_item(
+                    &pick.id,
+                    tr!("runs {used} autosofts, at most {max}", used, max),
+                );
                 report.errors.push(problem);
             }
         }

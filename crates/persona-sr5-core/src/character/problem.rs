@@ -5,6 +5,8 @@ use std::ops::Deref;
 
 use serde::{Serialize, Serializer};
 
+use crate::tr;
+
 /// The part of a character that a problem is about.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Area {
@@ -53,7 +55,7 @@ impl Problem {
     pub(super) fn of_item(id: &str, text: impl Display) -> Self {
         Self {
             area: Area::Item(id.to_owned()),
-            text: format!("gear `{id}`: {text}"),
+            text: tr!("gear `{id}`: {text}", id, text),
         }
     }
 }

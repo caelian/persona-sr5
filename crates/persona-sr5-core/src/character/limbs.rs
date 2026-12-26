@@ -19,8 +19,8 @@ impl GearPick {
 
     fn customized(&self) -> [(&'static str, Attribute, Option<u8>); 2] {
         [
-            ("strength", Attribute::Strength, self.strength),
-            ("agility", Attribute::Agility, self.agility),
+            (tr!("strength"), Attribute::Strength, self.strength),
+            (tr!("agility"), Attribute::Agility, self.agility),
         ]
     }
 
@@ -55,15 +55,19 @@ impl GearPick {
         let mut problems = Vec::new();
         let sided = gear.limb.is_some_and(|l| l.place.is_sided());
         match self.side {
-            None if sided => problems.push("needs a side".to_owned()),
-            Some(_) if !sided => problems.push("takes no side".to_owned()),
+            None if sided => problems.push(tr!("needs a side").to_owned()),
+            Some(_) if !sided => problems.push(tr!("takes no side").to_owned()),
             _ => {}
         }
         for (name, _, value) in self.customized() {
             match value {
-                Some(_) if gear.limb.is_none() => problems.push(format!("takes no {name}")),
+                Some(_) if gear.limb.is_none() => problems.push(tr!("takes no {name}", name)),
                 Some(n) if n <= LIMB_ATTRIBUTE => {
-                    problems.push(format!("needs no {name} up to {LIMB_ATTRIBUTE}"));
+                    problems.push(tr!(
+                        "needs no {name} up to {usual}",
+                        name,
+                        usual = LIMB_ATTRIBUTE
+                    ));
                 }
                 _ => {}
             }
@@ -74,7 +78,7 @@ impl GearPick {
 
 pub(super) fn spot_name((place, side): Spot) -> String {
     match side {
-        Some(side) => format!("{} {}", side.name(), place.name()),
+        Some(side) => tr!("{side} {place}", side = side.name(), place = place.name()),
         None => place.name().to_owned(),
     }
 }
@@ -142,14 +146,14 @@ impl Character {
                 continue;
             };
             if taken.contains(&spot) {
-                let problem = format!("the {} is replaced already", spot_name(spot));
+                let problem = tr!("the {place} is replaced already", place = spot_name(spot));
                 problems.push(Problem::of_item(&pick.id, problem));
             }
             taken.push(spot);
         }
         // Each has its own parts.
         for (pick, _) in self.limbs(rules).filter(|(p, _)| p.quantity > 1) {
-            problems.push(Problem::of_item(&pick.id, "one entry for each limb"));
+            problems.push(Problem::of_item(&pick.id, tr!("one entry for each limb")));
         }
         problems
     }
@@ -187,14 +191,16 @@ impl Character {
     pub(super) fn limb_report(&self, rules: &Rules, report: &mut CreationReport) {
         for (pick, _) in self.limbs(rules) {
             if let Some(place) = self.place_missing(rules, pick) {
-                let problem = Problem::of_item(&pick.id, format!("there is no {place}"));
+                let problem = Problem::of_item(&pick.id, tr!("there is no {place}", place));
                 report.errors.push(problem);
             }
             for (name, attribute, value) in pick.customized() {
                 let max = self.attribute_max(rules, attribute).unwrap_or(0);
                 if let Some(value) = value.filter(|n| *n > max) {
-                    let problem =
-                        Problem::of_item(&pick.id, format!("{name} {value}, at most {max}"));
+                    let problem = Problem::of_item(
+                        &pick.id,
+                        tr!("{name} {value}, at most {max}", name, value, max),
+                    );
                     report.errors.push(problem);
                 }
             }
@@ -202,7 +208,7 @@ impl Character {
         if let (jacks, false) = self.jacks(rules)
             && let Some(jack) = jacks.first()
         {
-            let problem = Problem::of_item(&jack.id, "needs the same rating in both legs");
+            let problem = Problem::of_item(&jack.id, tr!("needs the same rating in both legs"));
             report.errors.push(problem);
         }
     }

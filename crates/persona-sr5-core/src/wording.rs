@@ -1,14 +1,16 @@
-//! What changed in a character, in English. Goes over the character's document, so that no
+//! What changed in a character. Goes over the character's document, so that no
 //! field is left out.
 
 use serde::de::DeserializeOwned;
 use toml::{Table, Value};
 
 use crate::changes::document;
-use crate::character::{Character, CreationMethod, NATURAL, SkillPick};
+use crate::character::{Character, CreationMethod, NATURAL, Side, SkillPick};
 use crate::edit::{Gone, attribute_start, found_losses};
+use crate::language::{in_sentence, translated};
 use crate::names::*;
 use crate::rules::{Attribute, Rules};
+use crate::tr;
 
 /// One line per change from one character to the other, such as "Body 3 → 4".
 pub fn changes_in_words(rules: &Rules, before: &Character, after: &Character) -> Vec<String> {
@@ -33,9 +35,13 @@ fn changes(rules: &Rules, before: &Character, after: &Character) -> Vec<Line> {
         document
     });
     wording.compare(&At::default(), "", Some(&b), Some(&a));
-    let [b, a] = [before, after].map(|c| c.rules.profile.as_ref().map_or("none", |p| &p.name));
+    let [b, a] = [before, after].map(|c| c.rules.profile.as_ref().map_or(tr!("none"), |p| &p.name));
     if b != a {
-        wording.tell(format!("Rule profile {b} → {a}"));
+        wording.tell(tr!(
+            "Rule profile {before} → {after}",
+            before = b,
+            after = a
+        ));
     }
     let rule_changes = rule_changes(rules, before, after).into_iter();
     wording.lines.extend(rule_changes.map(|line| (line, None)));
@@ -143,7 +149,7 @@ impl Wording<'_> {
             let [b, a] = [before, after].map(|v| v.and_then(Value::as_table).unwrap_or(&none));
             let title = match key {
                 "" | "attributes" | "creation" | "magic" => String::new(),
-                _ => format!("{}: ", words(key)),
+                _ => format!("{}: ", capitalized(&term(key))),
             };
             let inner = At {
                 prefix: format!("{}{title}", at.prefix),
@@ -156,7 +162,7 @@ impl Wording<'_> {
             let [b, a] = [b, a].map(|list| list.map_or(&[][..], Vec::as_slice));
             self.lists(at, key, b, a);
         } else if let Some(some) = some {
-            let title = self.title(at, key);
+            let title = capitalized(&self.title(at, key));
             let absent = absent(at, key, some);
             let [b, a] = [before, after].map(|v| match v {
                 Some(v) => self.value(at, key, v),
@@ -188,7 +194,8 @@ impl Wording<'_> {
         });
         let noun = noun(key);
         if removed.is_empty() && added.is_empty() {
-            self.tell(format!("{}{}: new order", at.prefix, words(&noun)));
+            let what = capitalized(&noun);
+            self.tell(at.prefix.clone() + &tr!("{what}: new order", what));
         }
         // What was renamed is still the same entry.
         let only = removed.len() == 1 && added.len() == 1;
@@ -210,7 +217,7 @@ impl Wording<'_> {
                     self.fields(&inner, old, new);
                 }
                 _ => {
-                    let line = format!("{}Removed {noun} {label}", at.prefix);
+                    let line = at.prefix.clone() + &tr!("Removed {noun} {label}", noun, label);
                     let gone = Gone::Entry(key.into(), label);
                     self.lines.push((line, Some(gone)));
                 }
@@ -218,7 +225,7 @@ impl Wording<'_> {
         }
         for new in added {
             let entry = self.entry(at, key, new);
-            self.tell(format!("{}Added {noun} {entry}", at.prefix));
+            self.tell(at.prefix.clone() + &tr!("Added {noun} {entry}", noun, entry));
         }
     }
 
@@ -244,10 +251,12 @@ impl Wording<'_> {
         if details.is_empty() {
             return label;
         }
-        let details = details.iter().map(|(title, value)| match &**value {
-            "yes" => title.clone(),
-            _ => format!("{title} {value}"),
-        });
+        let details = details
+            .iter()
+            .map(|(title, value)| match value == tr!("yes") {
+                true => title.clone(),
+                false => format!("{title} {value}"),
+            });
         format!("{label} ({})", details.collect::<Vec<_>>().join(", "))
     }
 
@@ -268,7 +277,7 @@ impl Wording<'_> {
                 found.extend(entries);
             }
             _ => found.push((
-                self.title(at, key).to_lowercase(),
+                in_sentence(&self.title(at, key)),
                 self.value(at, key, value),
             )),
         }
@@ -280,17 +289,17 @@ impl Wording<'_> {
             ("skill-groups", ..) => display_name(self.rules, "skill-groups", key),
             ("drake-powers", ..) => display_name(self.rules, "drake-powers", key),
             ("parts", _, Some((_, entry))) => choice_name(self.rules, "qualities", id(entry), key),
-            ("creation", "method", _) => "Creation method".into(),
-            ("creation", "level", _) => "Play level".into(),
-            ("magic", "type", _) => "Magic or Resonance".into(),
-            _ => words(key),
+            ("creation", "method", _) => tr!("Creation method").into(),
+            ("creation", "level", _) => tr!("Play level").into(),
+            ("magic", "type", _) => tr!("Magic or Resonance").into(),
+            _ => term(key),
         }
     }
 
     fn value(&self, at: &At, key: &str, value: &Value) -> String {
         let text = match value {
             Value::String(text) => text,
-            Value::Boolean(on) => return if *on { "yes" } else { "no" }.into(),
+            Value::Boolean(on) => return if *on { tr!("yes") } else { tr!("no") }.into(),
             other => return other.to_string(),
         };
         let category = match (at.table, key, at.entry) {
@@ -317,11 +326,15 @@ impl Wording<'_> {
             }
             (_, "method", _) => {
                 let method = typed::<CreationMethod>(value);
-                return method.map_or(words(text), |m| method_name(m).into());
+                return method.map_or(term(text), |m| method_name(m).into());
             }
-            // Of the priorities it is a letter; a side is spelled like in its label.
+            // Spelled like in its label.
+            ("gear", "side", _) => {
+                return typed::<Side>(value).map_or(term(text), |s| s.name().into());
+            }
+            // It is a letter.
             ("lifestyle" | "entertainment", "options", _) => "lifestyle-options",
-            ("priorities", ..) | ("gear", "side", _) => return text.clone(),
+            ("priorities", ..) => return text.clone(),
             (_, "metatype", _) => "metatypes",
             (_, "type", _) => "magic-types",
             (_, "aspect" | "group", _) => "skill-groups",
@@ -332,7 +345,7 @@ impl Wording<'_> {
             (_, "spirit", _) => "spirits",
             (_, "mentor", _) => "mentor-spirits",
             (_, "drake-type", _) => "drake-types",
-            _ => return words(text),
+            _ => return term(text),
         };
         display_name(self.rules, category, text)
     }
@@ -372,34 +385,31 @@ fn id(entry: &Table) -> &str {
 /// What a field that isn't in the document stands for.
 fn absent(at: &At, key: &str, other: &Value) -> &'static str {
     match (at.table, key, other) {
-        (_, _, Value::Boolean(_)) => "no",
+        (_, _, Value::Boolean(_)) => tr!("no"),
         (_, "quantity", _) | ("lifestyle", "months" | "people" | "rolled", _) => "1",
         // Of a cyberlimb, `LIMB_ATTRIBUTE`.
         ("gear", "strength" | "agility", _) => "3",
-        (_, "grade", _) | ("creation", "level", _) => "Standard",
-        ("attributes", ..) | (_, "rating" | "level" | "price", _) => "none",
+        (_, "grade", _) | ("creation", "level", _) => tr!("Standard"),
+        ("attributes", ..) | (_, "rating" | "level" | "price", _) => tr!("none"),
         (_, _, Value::Integer(_)) => "0",
-        _ => "none",
+        _ => tr!("none"),
     }
 }
 
 /// What one entry of a list is.
-fn noun(list: &str) -> String {
-    match list {
+pub(crate) fn noun(list: &str) -> String {
+    let noun = match list {
         "with" => "part".into(),
         "knowledge" => "knowledge skill".into(),
         _ => list.trim_end_matches('s').replace('-', " "),
-    }
+    };
+    translated(&noun).map_or(noun, str::to_owned)
 }
 
-/// An id as words: "data-processing" is "Data processing".
-fn words(id: &str) -> String {
-    let text = id.replace('-', " ");
-    let mut letters = text.chars();
-    match letters.next() {
-        Some(first) => first.to_uppercase().chain(letters).collect(),
-        None => text,
-    }
+/// What an id that is no entry's is called: "data-processing" is "Data processing".
+pub(crate) fn term(id: &str) -> String {
+    let english = capitalized(&id.replace(['-', '_'], " "));
+    translated(&english).map_or(english, str::to_owned)
 }
 
 #[cfg(test)]
@@ -676,6 +686,40 @@ mod tests {
         assert_eq!(
             told(&mut c, &|c| c.rules.allow_book("book/rf", true)),
             ["Run Faster: allowed"]
+        );
+    }
+
+    #[test]
+    fn tells_changes_in_german() {
+        let (rules, mut c) = rules_and_human();
+        let mut told = |edit: &dyn Fn(&mut Character)| {
+            let before = c.clone();
+            edit(&mut c);
+            Language::German.during(|| changes_in_words(&rules, &before, &c))
+        };
+        let body = |c: &mut Character| c.attributes.extend([(Attribute::Body, 3)]);
+        assert_eq!(told(&body), ["Konstitution 1 → 3"]);
+        let contact = |c: &mut Character| {
+            c.contacts.push(Contact {
+                name: "Bo".into(),
+                connection: 1,
+                loyalty: 2,
+            })
+        };
+        assert_eq!(
+            told(&contact),
+            ["Hinzugefügt: Connection \"Bo\" (Einfluss 1, Loyalität 2)"]
+        );
+        let arm = "id = \"cyber/obvious-hand\"\nside = \"left\"\nstowed = true";
+        let arm: GearPick = toml::from_str(arm).unwrap();
+        let hand = Language::German.during(|| display_name(&rules, "gear", &arm.id));
+        assert_eq!(
+            told(&|c| c.gear.push(arm.clone())),
+            [format!("Hinzugefügt: Ausrüstung {hand} (links) (abgelegt)")]
+        );
+        assert_eq!(
+            told(&|c| c.gear[0].stowed = false),
+            [format!("{hand} (links): Abgelegt ja → nein")]
         );
     }
 }

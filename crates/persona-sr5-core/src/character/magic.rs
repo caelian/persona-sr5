@@ -388,11 +388,11 @@ impl Character {
     /// Why the Way can't discount this power pick, the others left as they are.
     pub fn way_discount_problem(&self, rules: &Rules, pick: &PowerPick) -> Option<&'static str> {
         let Some(way) = self.way(rules) else {
-            return Some("no Way to discount it");
+            return Some(tr!("no Way to discount it"));
         };
         let saving = pick.power(rules);
         if pick.mentor || saving.is_some_and(|p| p.way_saving() == 0.0) {
-            return Some("cost cannot be halved");
+            return Some(tr!("cost cannot be halved"));
         }
         let listed = |p: &PowerPick| {
             way_lists(rules, way, p) || !way.except.is_empty() && !way.except.contains(&p.id)
@@ -407,14 +407,14 @@ impl Character {
                 .filter_map(|q| q.way.as_ref())
                 .any(|other| way_lists(rules, other, pick));
         if !elsewhere {
-            return Some("not on the Way's list");
+            return Some(tr!("not on the Way's list"));
         }
         let taken = self
             .magic
             .iter()
             .flat_map(|m| &m.powers)
             .any(|p| p.way && !p.same_choice(pick) && !listed(p));
-        taken.then_some("only one power from another Way's list")
+        taken.then_some(tr!("only one power from another Way's list"))
     }
 
     /// The mentor of the Mentor Spirit pick, or of the Way that brings one.
@@ -614,17 +614,17 @@ pub(super) fn power_skill_problem(
     detail: Option<&str>,
 ) -> Option<String> {
     let Some(skill) = rules.skills.iter().find(|s| s.id == id) else {
-        return Some(format!("unknown skill `{id}`"));
+        return Some(tr!("unknown skill `{id}`", id));
     };
     if skill.specific != detail.is_some() {
         let problem = if skill.specific {
-            "needs a detail"
+            tr!("needs a detail")
         } else {
-            "takes no detail"
+            tr!("takes no detail")
         };
-        return Some(format!("skill `{id}` {problem}"));
+        return Some(tr!("skill `{id}` {problem}", id, problem));
     }
-    (!power_allows_skill(power, skill)).then(|| format!("skill `{id}` not allowed"))
+    (!power_allows_skill(power, skill)).then(|| tr!("skill `{id}` not allowed", id))
 }
 
 /// Whether a power may name this skill.

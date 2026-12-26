@@ -46,12 +46,15 @@ impl GearPick {
     pub fn soft_stopped_by(&self, rules: &Rules, soft: &Gear) -> Option<String> {
         let full = |kind: &str, slots: Option<(u32, u32)>| {
             let (_, max) = slots.filter(|(used, max)| used >= max)?;
-            Some(format!("no {kind} slot left, {max} in all"))
+            Some(tr!("no {kind} slot left, {max} in all", kind, max))
         };
         let sharing = self.sharing(rules);
-        full("autosoft", sharing.filter(|_| soft.autosoft.is_some())).or_else(|| {
+        full(tr!("autosoft"), sharing.filter(|_| soft.autosoft.is_some())).or_else(|| {
             let (used, max) = self.program_slots(rules)?;
-            full("program", Some((used, max + soft.extra_program_slots())))
+            full(
+                tr!("program"),
+                Some((used, max + soft.extra_program_slots())),
+            )
         })
     }
 
@@ -105,8 +108,10 @@ impl Character {
     pub(super) fn program_report(&self, rules: &Rules, report: &mut CreationReport) {
         for pick in self.gear.iter().flat_map(GearPick::all) {
             if let Some((used, max)) = pick.program_slots(rules).filter(|(n, max)| n > max) {
-                let problem =
-                    Problem::of_item(&pick.id, format!("runs {used} programs, at most {max}"));
+                let problem = Problem::of_item(
+                    &pick.id,
+                    tr!("runs {used} programs, at most {max}", used, max),
+                );
                 report.errors.push(problem);
             }
         }

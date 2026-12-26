@@ -160,7 +160,7 @@ impl Persona {
         self.edit(cx, |c| *c = after);
         self.show_names(window, cx);
         self.replay(window, cx);
-        if let Some(told) = self.changes_since("Agent", &before, true) {
+        if let Some(told) = self.changes_since(tr!("Agent"), &before, true) {
             window.push_notification(told, cx);
         }
     }

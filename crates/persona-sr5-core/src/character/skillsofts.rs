@@ -30,16 +30,20 @@ impl Character {
     /// Why the skillsoft doesn't work, whatever else runs.
     fn skillsoft_misfit(&self, rules: &Rules, soft: &GearPick) -> Option<String> {
         let Some(jack) = self.soft_implant(rules, SoftImplant::Jack) else {
-            return Some("needs a skilljack in use".into());
+            return Some(tr!("needs a skilljack in use").into());
         };
         let (own, max) = (rating(soft), rating(jack));
         if own > max {
-            return Some(format!("Rating {own}, the skilljack runs at most {max}"));
+            return Some(tr!(
+                "Rating {own}, the skilljack runs at most {max}",
+                own,
+                max
+            ));
         }
         // Incompetent: no gear helps with such a skill (Core p.81, GRW p.92).
         let skill = soft.named_skill(rules)?;
         let quality = display_name(rules, "qualities", self.forbidden_by(rules, skill)?);
-        Some(format!("no benefit with {quality}"))
+        Some(tr!("no benefit with {quality}", quality))
     }
 
     /// Why the pick can't be switched on beside what runs already, if it is a skillsoft.
@@ -48,7 +52,14 @@ impl Character {
         self.skillsoft_misfit(rules, pick).or_else(|| {
             let (used, max) = self.skillsoft_load(rules)?;
             let (own, left) = (rating(pick), max.saturating_sub(used));
-            (own > left).then(|| format!("Rating {own}, {left} of {max} left on the skilljack"))
+            (own > left).then(|| {
+                tr!(
+                    "Rating {own}, {left} of {max} left on the skilljack",
+                    own,
+                    left,
+                    max
+                )
+            })
         })
     }
 
@@ -110,7 +121,11 @@ impl Character {
         {
             let problem = Problem::of_item(
                 &soft.id,
-                format!("skillsofts run at {used} in all, the skilljack at most {max}"),
+                tr!(
+                    "skillsofts run at {used} in all, the skilljack at most {max}",
+                    used,
+                    max
+                ),
             );
             report.errors.push(problem);
         }

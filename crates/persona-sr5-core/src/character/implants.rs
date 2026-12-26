@@ -29,9 +29,9 @@ impl Character {
             if pick.quantity > 1 && gear.goes_in_once()
                 || before.iter().any(|&other| same_twice(other, pick))
             {
-                problems.push(Problem::of_item(id, "only one goes in"));
+                problems.push(Problem::of_item(id, tr!("only one goes in")));
             } else if let Some((other, _)) = before.iter().find(|(_, g)| excludes(g, gear)) {
-                let problem = format!("no place beside `{}`", other.id);
+                let problem = tr!("no place beside `{id}`", id = other.id);
                 problems.push(Problem::of_item(id, problem));
             }
             // What modifies the eyes or ears is a part of their replacement.
@@ -39,7 +39,7 @@ impl Character {
             if !gear.is_organ()
                 && let Some((organ, _)) = implants.iter().find(organ)
             {
-                let problem = format!("belongs into `{}`", organ.id);
+                let problem = tr!("belongs into `{id}`", id = organ.id);
                 problems.push(Problem::of_item(id, problem));
             }
         }
@@ -158,14 +158,14 @@ impl Character {
         let rejects = self.rejects_bioware(rules);
         for (i, (pick, gear)) in self.implants(rules).enumerate() {
             if let Some(quality) = rejects.filter(|_| gear.is_bioware()) {
-                let problem = Problem::of_item(&pick.id, format!("rejected, `{}`", quality.id));
+                let problem = Problem::of_item(&pick.id, tr!("rejected, `{id}`", id = quality.id));
                 report.errors.push(problem);
             }
             let mut before = self.implants(rules).take(i).filter(|(p, _)| !p.stowed);
             let other = before.find(|(p, _)| !pick.stowed && conflict((pick, gear), p));
             if let Some((other, _)) = other {
                 let problem =
-                    Problem::of_item(&pick.id, format!("does not work with `{}`", other.id));
+                    Problem::of_item(&pick.id, tr!("does not work with `{id}`", id = other.id));
                 report.errors.push(problem);
             }
         }

@@ -87,13 +87,13 @@ impl GearPick {
         let vehicle = outer.vehicle.as_ref()?;
         if part.fits == Some(Fits::Kind(PartKind::ManualOperation)) {
             // Core p.461, GRW p.467.
-            let drone = vehicle.is_drone().then_some("not for drones");
+            let drone = vehicle.is_drone().then_some(tr!("not for drones"));
             let built_in = self.factory && vehicle.manual_mounts;
-            return drone.or(built_in.then_some("built in already"));
+            return drone.or(built_in.then_some(tr!("built in already")));
         }
         let too_large = |max: WeaponSize| part.size.is_some_and(|size| size > max);
         let refused = vehicle.mount_size.is_some_and(too_large);
-        refused.then_some("too large for it")
+        refused.then_some(tr!("too large for it"))
     }
 
     /// Whether someone can jump into it; drones always have the interface.

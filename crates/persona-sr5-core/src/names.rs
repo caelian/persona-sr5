@@ -4,7 +4,11 @@ use crate::character::{
     Bonus, Character, ComplexFormPick, CreationMethod, EntertainmentPick, Formula, GearPick,
     LifestylePick, PowerPick, RitualPick, Scope, Side, Source, Specialized, ritual_spirit,
 };
-use crate::rules::{AdeptPower, Book, GearChoice, MatrixAttribute, RAW, Rules, Test};
+use crate::rules::{
+    AdeptPower, Attribute, Book, GearChoice, Limit, MatrixAttribute, RAW, Rules, SpellCategory,
+    Test,
+};
+use crate::tr;
 
 /// The name of the entry with this id, or else with this name in any language; anything else
 /// names itself.
@@ -127,7 +131,7 @@ pub fn gear_label(rules: &Rules, pick: &GearPick) -> String {
         label += &format!(" ({})", class.title());
     }
     if let Some(spells) = pick.spells {
-        label += &format!(" ({spells:?} spells)");
+        label += &format!(" ({})", spells_name(spells));
     }
     if let Some(spirit) = &pick.spirit {
         label += &format!(" ({})", display_name(rules, "spirits", spirit));
@@ -172,12 +176,12 @@ pub fn power_label(rules: &Rules, pick: &PowerPick) -> String {
     let name = |category: &str, id: &str| display_name(rules, category, id);
     let choice = pick
         .attribute
-        .map(|a| format!("{a:?}"))
+        .map(|a| attribute_name(a).to_owned())
         .or(pick
             .skill
             .as_deref()
             .map(|s| skill_label(rules, s, &pick.detail)))
-        .or(pick.limit.map(|l| format!("{l:?}")))
+        .or(pick.limit.map(|l| limit_name(l).to_owned()))
         .or(pick.element.as_deref().map(|e| name("elements", e)))
         .or(pick
             .detail
@@ -223,7 +227,10 @@ fn versioned(name: String, version: Option<String>) -> String {
 }
 
 pub fn formula_label(rules: &Rules, f: &Formula) -> String {
-    let version = f.attribute.map(|a| format!("{a:?}")).or(f.detail.clone());
+    let version = f
+        .attribute
+        .map(|a| attribute_name(a).to_owned())
+        .or(f.detail.clone());
     versioned(display_name(rules, "spells", &f.id), version)
 }
 
@@ -241,27 +248,61 @@ pub fn form_label(rules: &Rules, pick: &ComplexFormPick) -> String {
     versioned(name, version.map(str::to_owned))
 }
 
+pub fn attribute_name(a: Attribute) -> &'static str {
+    match a {
+        Attribute::Body => tr!("Body"),
+        Attribute::Agility => tr!("Agility"),
+        Attribute::Reaction => tr!("Reaction"),
+        Attribute::Strength => tr!("Strength"),
+        Attribute::Willpower => tr!("Willpower"),
+        Attribute::Logic => tr!("Logic"),
+        Attribute::Intuition => tr!("Intuition"),
+        Attribute::Charisma => tr!("Charisma"),
+        Attribute::Edge => tr!("Edge"),
+        Attribute::Magic => tr!("Magic"),
+        Attribute::Resonance => tr!("Resonance"),
+    }
+}
+
+pub fn spells_name(category: SpellCategory) -> &'static str {
+    match category {
+        SpellCategory::Combat => tr!("Combat spells"),
+        SpellCategory::Detection => tr!("Detection spells"),
+        SpellCategory::Health => tr!("Health spells"),
+        SpellCategory::Illusion => tr!("Illusion spells"),
+        SpellCategory::Manipulation => tr!("Manipulation spells"),
+    }
+}
+
+pub fn limit_name(limit: Limit) -> &'static str {
+    match limit {
+        Limit::Physical => tr!("Physical"),
+        Limit::Mental => tr!("Mental"),
+        Limit::Social => tr!("Social"),
+    }
+}
+
 pub fn matrix_attribute_name(a: MatrixAttribute) -> &'static str {
     match a {
-        MatrixAttribute::Attack => "Attack",
-        MatrixAttribute::Sleaze => "Sleaze",
-        MatrixAttribute::DataProcessing => "Data Processing",
-        MatrixAttribute::Firewall => "Firewall",
+        MatrixAttribute::Attack => tr!("Attack"),
+        MatrixAttribute::Sleaze => tr!("Sleaze"),
+        MatrixAttribute::DataProcessing => tr!("Data Processing"),
+        MatrixAttribute::Firewall => tr!("Firewall"),
     }
 }
 
 pub fn method_name(method: CreationMethod) -> &'static str {
     match method {
-        CreationMethod::Priority => "Priority",
-        CreationMethod::SumToTen => "Sum to Ten",
-        CreationMethod::PointBuy => "Point-buy",
+        CreationMethod::Priority => tr!("Priority"),
+        CreationMethod::SumToTen => tr!("Sum to Ten"),
+        CreationMethod::PointBuy => tr!("Point-buy"),
     }
 }
 
 /// The name of an option's choice; none is the rules as written.
 pub fn chosen_name(rules: &Rules, option: &str, choice: Option<&str>) -> String {
     match choice {
-        None | Some(RAW) => "As written".to_string(),
+        None | Some(RAW) => tr!("As written").to_string(),
         Some(choice) => choice_name(rules, "options", option, choice),
     }
 }
@@ -270,7 +311,11 @@ pub fn chosen_name(rules: &Rules, option: &str, choice: Option<&str>) -> String 
 pub fn rule_changes(rules: &Rules, old: &Character, new: &Character) -> Vec<String> {
     let books = rules.books.iter().filter_map(|book| {
         let on = new.rules.allows(&book.id);
-        let state = if on { "allowed" } else { "not allowed" };
+        let state = if on {
+            tr!("allowed")
+        } else {
+            tr!("not allowed")
+        };
         (on != old.rules.allows(&book.id)).then(|| format!("{}: {state}", book.name))
     });
     let [old, new] = [old, new].map(|c| c.rule_choices(rules).unwrap_or_default());
@@ -296,7 +341,7 @@ pub fn bonus_condition(rules: &Rules, bonus: &Bonus) -> Option<String> {
             let not: Vec<_> = not.iter().map(|id| spirits(id)).collect();
             Some(format!("All but {}", not.join(", ")))
         }
-        Scope::Spell(category) => Some(format!("{category:?} spells")),
+        Scope::Spell(category) => Some(spells_name(category).to_owned()),
         Scope::Specialization {
             covers: Specialized::Always,
             ..
