@@ -299,7 +299,8 @@ impl Character {
                 let min = terms.min(min);
                 min == 0
                     || self.knowledge.iter().any(|k| {
-                        k.rating.is_some_and(|r| r >= min) && rules.names_knowledge(id, &k.name)
+                        k.rating.is_some_and(|r| r >= min)
+                            && rules.is_named("knowledge-skills", id, &k.name)
                     })
             }
             Requirement::AcademicSkills { count, min } => {

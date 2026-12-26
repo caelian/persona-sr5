@@ -9,6 +9,9 @@ use serde::{Deserialize, Serialize};
 #[serde(default, rename_all = "kebab-case")]
 pub(super) struct Settings {
     pub(super) theme: ThemeChoice,
+    /// None follows the system.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) language: Option<Language>,
     /// What play sheets are printed on.
     pub(super) paper: Paper,
     #[serde(skip_serializing_if = "is_default")]
@@ -73,10 +76,26 @@ pub(super) fn change_settings(
     let mut settings = saved.unwrap_or_else(|| cx.global::<Settings>().clone());
     change(&mut settings);
     cx.set_global(settings.clone());
+    apply_language(cx);
     set_menus(cx, has_character);
     apply_theme(cx);
     apply_agents(cx);
     settings.save()
+}
+
+/// Texts are looked up as they are shown, on the thread that shows the windows.
+pub(super) fn apply_language(cx: &mut App) {
+    let chosen = cx.global::<Settings>().language;
+    let language = chosen.unwrap_or_else(system_language);
+    if language != Language::in_use() {
+        language.use_here();
+        cx.refresh_windows();
+    }
+}
+
+fn system_language() -> Language {
+    let locale = sys_locale::get_locale();
+    Language::of_locale(&locale.unwrap_or_default())
 }
 
 /// Shows the chosen theme; also called when the system switches between light and dark.
@@ -114,10 +133,30 @@ impl Persona {
         }
         let entity = cx.entity();
         window.open_dialog(cx, move |dialog, _, cx| {
-            let paper = entity.update(cx, |_, cx| paper_setting(cx));
-            dialog.w(px(420.0)).title("Settings").child(paper)
+            let settings = entity.update(cx, |_, cx| {
+                let settings = div().v_flex().gap_3();
+                settings
+                    .child(language_setting(cx))
+                    .child(paper_setting(cx))
+            });
+            dialog.w(px(480.0)).title("Settings").child(settings)
         });
     }
+}
+
+fn language_setting(cx: &mut Context<Persona>) -> Div {
+    let choices = [None].into_iter().chain(Language::ALL.map(Some));
+    let choices: Vec<Option<Language>> = choices.collect();
+    let current = cx.global::<Settings>().language;
+    let names = choices.iter().map(|l| l.map_or("System", Language::name));
+    let languages = RadioGroup::horizontal("language")
+        .children(names)
+        .selected_index(choices.iter().position(|l| *l == current))
+        .on_click(cx.listener(move |this, chosen: &usize, window, cx| {
+            this.change_settings(window, cx, |s| s.language = choices[*chosen]);
+            window.refresh();
+        }));
+    field("Language", languages, cx)
 }
 
 fn paper_setting(cx: &mut Context<Persona>) -> Div {
@@ -190,6 +229,7 @@ mod tests {
         assert_eq!(text, "theme = \"system\"\npaper = \"letter\"\n");
         assert_eq!(toml::from_str::<Settings>(&text).unwrap(), settings);
         let settings = Settings {
+            language: Some(Language::German),
             profiles: Profiles {
                 new_characters: Some("Table".into()),
                 list: vec![Profile {

@@ -1,6 +1,7 @@
 //! The character at a glance; a part's title opens the tab it is set on.
 
 use super::*;
+use std::cmp::Reverse;
 
 /// The most rows a list has here.
 const ROWS: usize = 8;
@@ -259,7 +260,7 @@ fn best_skills(rules: &Rules, character: &Character, cx: &mut Context<Persona>) 
 fn trained_pools<'a>(rules: &'a Rules, character: &'a Character) -> Vec<(String, DicePool<'a>)> {
     let pools = skill_pools(rules, character).filter(|s| s.trained);
     let mut pools: Vec<_> = pools.map(|s| (s.name, s.pool)).collect();
-    pools.sort_by(|(a, x), (b, y)| y.total().cmp(&x.total()).then_with(|| a.cmp(b)));
+    pools.sort_by_cached_key(|(name, pool)| (Reverse(pool.total()), sort_key(name)));
     pools
 }
 

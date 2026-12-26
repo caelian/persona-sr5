@@ -105,7 +105,7 @@ pub(super) fn picker(
     if offers.is_empty() {
         return None;
     }
-    offers.sort_by_cached_key(|o| o.label.to_lowercase());
+    offers.sort_by_cached_key(|o| sort_key(&o.label));
     let popover = popover(id.into(), label.into(), offers, None, cx);
     Some(popover.anchor(Anchor::TopRight).into_any_element())
 }
@@ -122,7 +122,7 @@ pub(super) fn chooser(
     clear: Option<MenuAction>,
     cx: &mut Context<Persona>,
 ) -> AnyElement {
-    offers.sort_by_cached_key(|o| o.label.to_lowercase());
+    offers.sort_by_cached_key(|o| sort_key(&o.label));
     if let Some(clear) = clear {
         offers.insert(0, Offer::new(NONE.into(), Pick::Add(clear)));
     }

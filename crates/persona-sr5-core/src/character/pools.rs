@@ -476,10 +476,13 @@ impl Character {
         soft: &'a GearPick,
     ) -> Option<DicePool<'a>> {
         let name = soft.detail.as_deref()?;
+        let mut known = self.knowledge.iter();
+        let own = known.find(|k| rules.same_knowledge(&k.name, name));
+        // What goes by the skill's name knows the character's own.
+        let name = own.map_or(name, |k| &k.name);
         let kind = match soft.gear(rules)?.choice? {
             GearChoice::Language => KnowledgeKind::Language,
             GearChoice::Knowledge => {
-                let own = self.knowledge.iter().find(|k| k.name == name);
                 let listed = || rules.knowledge_named(name).map(|k| k.kind);
                 own.map(|k| k.kind).or_else(listed)?
             }

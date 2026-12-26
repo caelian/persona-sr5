@@ -392,7 +392,7 @@ fn habit_menu(
         gear.filter_map(|g| item("gear", &g.id))
     };
     let nodes = |mut items: Vec<(String, MenuAction)>| -> Vec<Node> {
-        items.sort_by(|(a, _), (b, _)| a.cmp(b));
+        items.sort_by_cached_key(|(name, _)| sort_key(name));
         items.into_iter().map(|(l, a)| Node::Item(l, a)).collect()
     };
     let group = |title: &str, items: Vec<_>| {
@@ -525,7 +525,7 @@ fn chosen(rules: &Rules, pick: &QualityPick) -> Option<String> {
         .map(|a| format!("{a:?}"))
         .or_else(|| pick.limits.keys().next().map(|l| format!("{l:?}")))
         .or_else(|| skill.map(|id| skill_label(rules, id, &pick.detail)))
-        .or_else(|| pick.knowledge.clone())
+        .or_else(|| name("knowledge-skills", &pick.knowledge))
         .or_else(|| name("skill-groups", &pick.group))
         .or_else(|| name("matrix-actions", &pick.matrix_action))
         .or_else(|| name("spirits", &pick.spirit))

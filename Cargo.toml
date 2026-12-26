@@ -21,6 +21,7 @@ minijinja = { version = "3.1.0", features = ["serde"] }
 schemars = "1.2.3"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1"
+sys-locale = "0.3.2"
 toml = "1.2.3"
 rmcp = { version = "3.17.0", default-features = false, features = ["macros", "server"] }
 tokio = "1"

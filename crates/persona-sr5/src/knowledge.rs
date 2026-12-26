@@ -30,7 +30,7 @@ pub(super) fn knowledge(rules: &Rules, character: &Character, cx: &mut Context<P
     let mut rows = Vec::new();
     for kind in KINDS {
         let mut shown: Vec<_> = picks().filter(|(_, k)| k.kind == kind).collect();
-        shown.sort_by_cached_key(|(_, k)| k.name.to_lowercase());
+        shown.sort_by_cached_key(|(_, k)| sort_key(&skill_name(rules, k)));
         if !shown.is_empty() {
             rows.push(list_title(format!("{kind:?}"), cx));
         }
@@ -45,7 +45,7 @@ pub(super) fn knowledge(rules: &Rules, character: &Character, cx: &mut Context<P
     for soft in softs {
         let skill = soft.skill.as_ref();
         let name = skill.map(|id| skill_label(rules, id, &soft.detail));
-        let name = name.or(soft.detail.clone()).unwrap_or_default();
+        let name = name.or(gear_detail(rules, soft)).unwrap_or_default();
         let gear = display_name(rules, "gear", &soft.id);
         // Centered like the ratings between the buttons above.
         let rating = cell(STEPPER).flex_none().pr_1().text_center();
@@ -140,7 +140,7 @@ fn knowledge_row(
         true => String::new(),
         false => abbreviation(k.kind.attribute()),
     };
-    let mut name = knowledge_name(k.name.clone(), attribute, cx);
+    let mut name = knowledge_name(skill_name(rules, k), attribute, cx);
     if rules.knowledge_named(&k.name).is_none() {
         name = name.child(edit_menu(&key, i, k, cx));
     }
@@ -153,7 +153,7 @@ fn knowledge_row(
     // A native language needs no test.
     let dice = match character.knowledge_pool(rules, k) {
         Some(pool) => {
-            let pool = Breakdown::pool(rules, k.name.clone(), &pool);
+            let pool = Breakdown::pool(rules, skill_name(rules, k), &pool);
             dice_cell(Some(pool.button(format!("{key}-dice"), cx)))
         }
         None => cell(DICE).flex_none(),
@@ -225,7 +225,9 @@ fn knowledge_specialization(
     k: &KnowledgePick,
     cx: &mut Context<Persona>,
 ) -> AnyElement {
-    let label = k.specializations.first().cloned().unwrap_or("None".into());
+    let special = k.specializations.first();
+    let label = special.map(|s| specialization_name(rules, &k.name, s));
+    let label = label.unwrap_or("None".into());
     let listed = rules.knowledge_named(&k.name);
     let names = listed.map(|listed| specialization_values(rules, listed));
     let answers = |id: &str| usual_answers(rules, id);
@@ -245,9 +247,14 @@ fn knowledge_specialization(
     )
 }
 
+/// The skill's name, in the language in use if it is a listed one.
+pub(super) fn skill_name(rules: &Rules, k: &KnowledgePick) -> String {
+    display_name(rules, "knowledge-skills", &k.name)
+}
+
 /// The ids and names of a listed skill's specializations.
 fn specialization_names(rules: &Rules, listed: &KnowledgeSkill) -> Vec<(String, String)> {
-    let text = rules.text("en", "knowledge-skills", &listed.id);
+    let text = rules.text("knowledge-skills", &listed.id);
     let ids = listed.specializations.iter();
     let names = ids.filter_map(|id| Some((id.clone(), text?.specializations.get(id)?.clone())));
     names.collect()
@@ -277,7 +284,7 @@ fn usual_answers(rules: &Rules, id: &str) -> Vec<String> {
 fn offers(rules: &Rules, character: &Character) -> Vec<Offer> {
     let known = |k: &KnowledgeSkill| {
         let mut picks = character.knowledge.iter();
-        picks.any(|pick| rules.names_knowledge(&k.id, &pick.name))
+        picks.any(|pick| rules.is_named("knowledge-skills", &k.id, &pick.name))
     };
     let listed = rules.knowledge_skills.iter().filter(|k| !known(k));
     listed

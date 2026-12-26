@@ -1,4 +1,5 @@
 use super::*;
+use crate::language::Language;
 
 /// Agility 4 and Strength 5, without qualities, with only this gear and a few skills at 3.
 fn with(gear: &str) -> Character {
@@ -519,4 +520,12 @@ fn an_exotic_weapon_goes_by_the_skill_it_names() {
     // The chosen one is gone.
     c.gear[0].detail = Some("Lasso".into());
     assert_eq!(used(&c), (None, None));
+    // In whatever language the skill was learned or the app is.
+    c.gear[0].detail = None;
+    c.skills.pop();
+    assert_eq!(used(&c), (None, None));
+    learn(&mut c, "Monofilamentpeitsche", 3);
+    let german = (Some("Monofilamentpeitsche".into()), Some(7));
+    assert_eq!(used(&c), german);
+    assert_eq!(Language::German.during(|| used(&c)), german);
 }

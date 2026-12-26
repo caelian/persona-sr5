@@ -344,10 +344,8 @@ pub(super) fn source_text(
     category: &str,
     id: &str,
 ) -> Option<(&'static str, String)> {
-    let source = &rules.text("en", category, id)?.source;
-    let book = rules.books.iter().find(|b| b.id == source.book)?;
-    let page = source.page.map_or(String::new(), |n| format!(" p. {n}"));
-    Some(("Source", format!("{}{page}", book.name)))
+    let text = page_reference(rules, category, id, |book| &book.name)?;
+    Some(("Source", text))
 }
 
 pub(super) fn add_button(

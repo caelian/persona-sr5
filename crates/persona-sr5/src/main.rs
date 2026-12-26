@@ -40,6 +40,7 @@ use persona_sr5_core::character::{
 };
 use persona_sr5_core::edit::*;
 use persona_sr5_core::files::replace_file;
+use persona_sr5_core::language::Language;
 use persona_sr5_core::names::*;
 use persona_sr5_core::profiles::*;
 use persona_sr5_core::rules::{
@@ -897,6 +898,7 @@ fn main() {
             add_heading_font(cx);
             let (settings, problem) = Settings::load();
             cx.set_global(settings);
+            apply_language(cx);
             // Before the menus, which show them.
             bind_shortcuts(cx);
             set_menus(cx, false);

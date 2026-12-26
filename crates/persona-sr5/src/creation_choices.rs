@@ -137,7 +137,7 @@ fn magic_type_entry<'a>(rules: &'a Rules, character: &Character, id: &str) -> Op
             skills.push((name, String::new()));
         }
     }
-    skills.sort();
+    skills.sort_by_cached_key(|(name, _)| sort_key(name));
     skills.dedup();
     let aspects = kind.aspects.iter();
     let aspects = aspects.map(|id| {

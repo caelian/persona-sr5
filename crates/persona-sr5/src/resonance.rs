@@ -49,7 +49,7 @@ pub(super) fn resonance_tests(rules: &Rules) -> Vec<(String, &str, &ResonanceTes
         Some((name, a.id.as_str(), a.test.as_ref()?))
     });
     let mut tests: Vec<_> = tests.collect();
-    tests.sort_by(|(a, ..), (b, ..)| a.cmp(b));
+    tests.sort_by_cached_key(|(name, ..)| sort_key(name));
     tests
 }
 

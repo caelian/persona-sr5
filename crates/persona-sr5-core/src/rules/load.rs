@@ -6,6 +6,7 @@ use serde::de::DeserializeOwned;
 
 use super::*;
 use crate::character::{GearPick, Level, Priority};
+use crate::language::Language;
 
 /// A defect in the data; `file` is relative to the data directory.
 #[derive(Debug)]
@@ -23,6 +24,12 @@ impl LoadError {
             message: message.into(),
         }
     }
+}
+
+/// Whether a name is `name`, however that was typed.
+fn same_name(name: &str) -> impl Fn(&str) -> bool {
+    let name = name.trim().to_lowercase();
+    move |other| other.to_lowercase() == name
 }
 
 impl fmt::Display for LoadError {
@@ -237,11 +244,44 @@ impl Rules {
         missing
     }
 
-    /// Text for an entry in `lang`, else in English.
-    pub fn text(&self, lang: &str, category: &str, id: &str) -> Option<&Text> {
-        [lang, "en"]
+    /// The entry's text in the language in use, else in English.
+    pub fn text(&self, category: &str, id: &str) -> Option<&Text> {
+        [Language::in_use().id(), "en"]
             .into_iter()
             .find_map(|lang| self.texts.get(lang)?.get(category)?.get(id))
+    }
+
+    /// The category's texts in every language, those in the one in use first.
+    fn in_languages(&self, category: &str) -> impl Iterator<Item = &BTreeMap<String, Text>> {
+        let used = Language::in_use().id();
+        let others = self.texts.iter().filter(move |(lang, _)| *lang != used);
+        let all = self.texts.get(used).into_iter();
+        let all = all.chain(others.map(|(_, texts)| texts));
+        all.filter_map(move |texts| texts.get(category))
+    }
+
+    /// The text of the entry with this name in some language, for what a character has stored
+    /// by name.
+    pub fn text_named(&self, category: &str, name: &str) -> Option<&Text> {
+        let named = same_name(name);
+        let mut languages = self.in_languages(category);
+        let id = languages.find_map(|texts| texts.iter().find(|(_, text)| named(&text.name)));
+        self.text(category, id?.0)
+    }
+
+    /// The name of the specialization or choice that has this one in some language;
+    /// one of the entry `of`, or of any.
+    pub fn part_named(&self, category: &str, of: Option<&str>, name: &str) -> Option<&str> {
+        let named = same_name(name);
+        let (id, part) = self.in_languages(category).find_map(|texts| {
+            let mut entries = texts.iter().filter(|(id, _)| of.is_none_or(|of| of == *id));
+            entries.find_map(|(id, text)| {
+                let mut parts = text.parts(category).0.iter();
+                Some((id, parts.find(|(_, name)| named(name))?.0))
+            })
+        })?;
+        let names = self.text(category, id)?.parts(category).0;
+        names.get(part).map(String::as_str)
     }
 
     /// The item that is the same thing as the feature (its `same-as`), if one is sold.
@@ -250,13 +290,13 @@ impl Rules {
         feature.same_as.as_deref()
     }
 
-    /// Whether `name` is the knowledge skill's in any language.
-    pub fn names_knowledge(&self, id: &str, name: &str) -> bool {
-        let name = name.trim().to_lowercase();
+    /// Whether `name` is the entry's in any language.
+    pub fn is_named(&self, category: &str, id: &str, name: &str) -> bool {
+        let named = same_name(name);
         self.texts
             .values()
-            .filter_map(|texts| texts.get("knowledge-skills")?.get(id))
-            .any(|text| text.name.to_lowercase() == name)
+            .filter_map(|texts| texts.get(category)?.get(id))
+            .any(|text| named(&text.name))
     }
 
     /// Whether the quality's name ends in `words` in any language.
@@ -270,7 +310,13 @@ impl Rules {
     /// The listed knowledge skill or language of that name in any language.
     pub fn knowledge_named(&self, name: &str) -> Option<&KnowledgeSkill> {
         let mut listed = self.knowledge_skills.iter();
-        listed.find(|k| self.names_knowledge(&k.id, name))
+        listed.find(|k| self.is_named("knowledge-skills", &k.id, name))
+    }
+
+    /// Whether both name the same knowledge skill or language, be it in different languages.
+    pub fn same_knowledge(&self, a: &str, b: &str) -> bool {
+        let id = |name| self.knowledge_named(name).map(|k| &k.id);
+        a == b || id(a).is_some_and(|a| id(b) == Some(a))
     }
 
     /// Whether any language's text for the entry cites Core or a book `allows`

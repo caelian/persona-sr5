@@ -6,6 +6,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use persona_sr5_core::character::Character;
+use persona_sr5_core::language::Language;
 use persona_sr5_core::rules::Rules;
 use rmcp::handler::server::router::tool::ToolRouter;
 use rmcp::handler::server::wrapper::Parameters;
@@ -90,10 +91,12 @@ impl Call {
             return Vec::new();
         }
         // A bug in a tool must not take the player's unsaved characters with it.
-        let done = catch_unwind(AssertUnwindSafe(|| {
+        let work = || {
             let mut desk = Desk::docked(base.clone(), profiles, open)?;
             Ok(((self.job)(&mut desk), desk.into_characters().collect()))
-        }));
+        };
+        // An agent goes by the English texts, whatever the player reads.
+        let done = catch_unwind(AssertUnwindSafe(|| Language::English.during(work)));
         let failed = |e| (Err(e), Vec::new());
         let (result, characters) = match done {
             Ok(done) => done.unwrap_or_else(failed),

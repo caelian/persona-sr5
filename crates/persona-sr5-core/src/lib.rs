@@ -4,6 +4,7 @@ pub mod changes;
 pub mod character;
 pub mod edit;
 pub mod files;
+pub mod language;
 pub mod names;
 pub mod profiles;
 pub mod rules;

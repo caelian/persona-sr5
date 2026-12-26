@@ -94,7 +94,7 @@ fn group_list(
         .iter()
         .map(|g| (display_name(rules, "skill-groups", &g.id), g.id.as_str()))
         .collect();
-    groups.sort();
+    groups.sort_by_cached_key(|(name, _)| sort_key(name));
     let mut list = div().h_flex().flex_wrap().gap_x_1p5();
     for (name, id) in groups {
         let Some((rating, editor)) = group_stepper(rules, character, id, cx) else {
@@ -194,7 +194,7 @@ fn skill_list(
             .filter(|s| s.category == category)
             .map(|s| (display_name(rules, "skills", &s.id), s))
             .collect();
-        shown.sort_by(|a, b| a.0.cmp(&b.0));
+        shown.sort_by_cached_key(|(name, _)| sort_key(name));
         let title = rows.len();
         for (_, skill) in shown {
             let id = &skill.id;
@@ -602,6 +602,6 @@ pub(super) fn skill_options(
             details.into_iter().map(|detail| (s.id.clone(), detail))
         })
         .collect();
-    options.sort_by_cached_key(|(id, detail)| skill_label(rules, id, detail).to_lowercase());
+    options.sort_by_cached_key(|(id, detail)| sort_key(&skill_label(rules, id, detail)));
     options
 }

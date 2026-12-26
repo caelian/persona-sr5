@@ -704,7 +704,7 @@ fn skills_and_gear() {
           "dice": { "total": 3 } },
         { "skill": "biologie", "kind": "academic", "native": false, "rating": 1,
           "dice": { "total": 2, "not-in-total": [
-            { "when": "Parazoology", "by": 2, "to": "dice", "from": "biologie" }] } },
+            { "when": "Parazoology", "by": 2, "to": "dice", "from": "Biology" }] } },
     ]);
     assert_eq!(read["values"]["knowledge"], knowledge);
 }
@@ -1408,8 +1408,9 @@ fn the_app_is_reached_only_with_the_token_and_not_from_web_pages() {
     let (listener, mut calls) = listen(port, &token).unwrap();
     assert!(listen(port, &token).is_err());
 
-    // Stands in for the app: one free window, and one with a dialog.
+    // Stands in for the app, which is in German: one free window, and one with a dialog.
     let app = std::thread::spawn(move || {
+        Language::German.use_here();
         let base = Arc::new(rules_as_written());
         let human = Desk::new(base.clone(), || Ok(Profiles::default()))
             .start("A".into(), vec![])
@@ -1460,6 +1461,12 @@ fn the_app_is_reached_only_with_the_token_and_not_from_web_pages() {
     };
     let read = call("read_character", json!({ "handle": 4 }));
     let read: Value = serde_json::from_str(read["content"][0]["text"].as_str().unwrap()).unwrap();
+    let search = json!({ "handle": 4, "category": "metatypes", "text": "zwerg" });
+    let found = call("search_rules", search)["content"][0]["text"].to_string();
+    assert!(
+        found.contains("Dwarf") && !found.contains("Zwerg"),
+        "{found}"
+    );
     // Both windows have the same character.
     let elf = |handle: u32| {
         let edits = json!([{ "edit": "set-metatype", "id": "metatype/elf" }]);

@@ -704,7 +704,7 @@ fn row(
     });
     let mut choices = div().h_flex().flex_wrap().ml_auto().gap_2();
     if pick.names_detail(rules) {
-        let detail = pick.detail.clone().unwrap_or("Choose…".into());
+        let detail = gear_detail(rules, pick).unwrap_or("Choose…".into());
         let place = at();
         let set = move |c: &mut Character, text| edit_at(c, &place, |p| p.detail = Some(text));
         let button = format!("{id}-detail");
@@ -1174,7 +1174,7 @@ fn models(rules: &Rules, character: &Character, gear: &Gear) -> Vec<(String, Str
     let mut models: Vec<_> = models
         .map(|g| (display_name(rules, "gear", &g.id), g.id.clone()))
         .collect();
-    models.sort_by_cached_key(|(name, id)| (!owned(id), name.to_lowercase()));
+    models.sort_by_cached_key(|(name, id)| (!owned(id), sort_key(name)));
     models
 }
 
@@ -1822,7 +1822,7 @@ fn draft_choices(
                 (display_name(rules, "skills", &s.id), set)
             })
             .collect();
-        skills.sort_by_cached_key(|(name, _)| name.to_lowercase());
+        skills.sort_by_cached_key(|(name, _)| sort_key(name));
         let skill = pick.skill.as_ref();
         let skill = skill.map_or("Choose…".into(), |id| display_name(rules, "skills", id));
         let skills = menu("draft-skill", skill, skills, cx);
@@ -1877,7 +1877,7 @@ fn draft_power(
     let mut powers: Vec<_> = powers
         .map(|p| (display_name(rules, "adept-powers", &p.id), lowest_power(p)))
         .collect();
-    powers.sort_by_cached_key(|(name, _)| name.to_lowercase());
+    powers.sort_by_cached_key(|(name, _)| sort_key(name));
     let held = pick.power.as_ref();
     let title = held.map_or("Choose…".into(), |p| {
         display_name(rules, "adept-powers", &p.id)
@@ -1954,13 +1954,18 @@ fn exotic_skills(rules: &Rules, character: &Character, gear: &Gear) -> Vec<(Stri
     let skill = gear.exotic_skill(rules);
     let known = skill.map_or(Vec::new(), |s| character.skill_details(rules, s));
     let known = known.into_iter().flatten();
-    known.map(|detail| (detail.clone(), detail)).collect()
+    // Mostly the weapon's own name.
+    known
+        .map(|detail| (display_name(rules, "gear", &detail), detail))
+        .collect()
 }
 
 /// The one of them the weapon is used with.
 fn exotic_title(rules: &Rules, character: &Character, pick: &GearPick) -> String {
     let used = character.exotic_detail(rules, pick);
-    used.unwrap_or("Untrained".into())
+    used.map_or("Untrained".into(), |detail| {
+        display_name(rules, "gear", &detail)
+    })
 }
 
 fn with_detail(pick: &GearPick, text: String) -> GearPick {
@@ -1998,13 +2003,13 @@ fn usual_names(rules: &Rules, character: &Character, gear: &Gear) -> Vec<String>
                 .collect()
         }
         _ => {
-            let text = rules.text("en", "gear", &gear.id);
+            let text = rules.text("gear", &gear.id);
             let names = gear.suggestions.iter();
             let names = names.filter_map(|s| text?.choices.get(s).cloned());
             return names.collect();
         }
     };
-    names.sort_by_cached_key(|name| name.to_lowercase());
+    names.sort_by_cached_key(|name| sort_key(name));
     names
 }
 

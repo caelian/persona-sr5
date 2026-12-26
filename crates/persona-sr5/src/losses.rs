@@ -93,7 +93,7 @@ fn change_title(rules: &Rules, before: &Character, after: &Character) -> (String
         let skill = display_name(rules, "skills", skill);
         return (format!("Make {skill} a free skill?"), "Change");
     }
-    let knowledge = removed(&before.knowledge, &after.knowledge).map(|k| k.name.clone());
+    let knowledge = removed(&before.knowledge, &after.knowledge).map(|k| skill_name(rules, k));
     let name = knowledge
         .or_else(|| removed_gear(&before.gear, &after.gear).map(|p| gear_label(rules, p)))
         .or_else(|| {

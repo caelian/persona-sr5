@@ -1,4 +1,5 @@
 use super::*;
+use crate::language::Language;
 
 #[test]
 fn data_loads() {
@@ -380,7 +381,8 @@ fn text_falls_back_to_english() {
     let mut files = data();
     files.remove("lang/de/skill-groups.toml");
     let rules = Rules::from_files(files).unwrap();
-    let name = |category, id| rules.text("de", category, id).map(|t| t.name.as_str());
+    let text = |category, id| Language::German.during(|| rules.text(category, id));
+    let name = |category, id| text(category, id).map(|t| t.name.as_str());
     assert_eq!(name("metatypes", "metatype/dwarf"), Some("Zwerg"));
     assert_eq!(name("skill-groups", "skill-group/acting"), Some("Acting"));
     assert_eq!(name("skill-groups", "no-such-group"), None);

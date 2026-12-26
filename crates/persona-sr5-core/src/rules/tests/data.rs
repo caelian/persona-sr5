@@ -358,12 +358,8 @@ fn open_specializations_match() {
     let mut answered = BTreeSet::new();
     for skill in &rules.knowledge_skills {
         for id in &skill.specializations {
-            let names = ["en", "de"].map(|lang| {
-                &rules
-                    .text(lang, "knowledge-skills", &skill.id)
-                    .unwrap()
-                    .specializations[id]
-            });
+            let names = ["en", "de"]
+                .map(|lang| &rules.texts[lang]["knowledge-skills"][&skill.id].specializations[id]);
             let asks = names.map(|name| asked_detail(name).is_some());
             assert_eq!(
                 asks,

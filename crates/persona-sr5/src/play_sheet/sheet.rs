@@ -380,10 +380,7 @@ fn group<T>(title: impl Into<String>, entries: Vec<T>) -> Option<Group<T>> {
 
 /// "SR5 p. 283"
 fn source(rules: &Rules, category: &str, id: &str) -> Option<String> {
-    let source = &rules.text("en", category, id)?.source;
-    let book = rules.books.iter().find(|b| b.id == source.book)?;
-    let page = source.page.map_or(String::new(), |n| format!(" p. {n}"));
-    Some(format!("{}{page}", book.code))
+    page_reference(rules, category, id, |book| &book.code)
 }
 
 /// A code as the books print it (Core p.282) and what it stands for.
@@ -865,7 +862,7 @@ fn item_name(rules: &Rules, pick: &GearPick) -> String {
     };
     let mut name = source_label(rules, source);
     // That of an exotic weapon is with the skill.
-    if let Some(detail) = pick.detail.as_ref().filter(|_| pick.names_detail(rules)) {
+    if let Some(detail) = gear_detail(rules, pick).filter(|_| pick.names_detail(rules)) {
         name += &format!(": {detail}");
     }
     let pack = pick.gear(rules).map_or(1, |g| g.pack);
@@ -916,7 +913,7 @@ fn skills(rules: &Rules, character: &Character, trained: bool) -> Vec<Group<Skil
                 }
             })
             .collect();
-        entries.sort_by(|a, b| a.name.cmp(&b.name));
+        entries.sort_by_cached_key(|s| sort_key(&s.name));
         group(format!("{category:?}"), entries)
     });
     groups.collect()
@@ -927,9 +924,9 @@ fn knowledge(rules: &Rules, character: &Character) -> Vec<Group<Knowledge>> {
     let kinds = KINDS.into_iter().filter_map(|kind| {
         let shown = character.knowledge.iter().filter(|k| k.kind == kind);
         let mut shown: Vec<_> = shown.collect();
-        shown.sort_by_cached_key(|k| k.name.to_lowercase());
+        shown.sort_by_cached_key(|k| sort_key(&skill_name(rules, k)));
         let shown = shown.into_iter().map(|k| Knowledge {
-            name: k.name.clone(),
+            name: skill_name(rules, k),
             rating: k.rating,
             dice: dice(character.knowledge_pool(rules, k)),
         });
@@ -940,7 +937,7 @@ fn knowledge(rules: &Rules, character: &Character) -> Vec<Group<Knowledge>> {
         let skill = soft.skill.as_ref();
         let name = skill.map(|id| skill_label(rules, id, &soft.detail));
         Knowledge {
-            name: name.or(soft.detail.clone()).unwrap_or_default(),
+            name: name.or(gear_detail(rules, soft)).unwrap_or_default(),
             rating: soft.rating,
             dice: dice(character.knowledge_soft_pool(rules, soft)),
         }

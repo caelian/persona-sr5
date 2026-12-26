@@ -275,6 +275,21 @@ fn knowledge_pools_use_the_attribute_of_the_kind() {
     c.knowledge.push(special.clone());
     assert_eq!(softs(&c), [Some(4), Some(8), Some(3)]);
 
+    // The character's own under its German name, with what a quality gives it.
+    let mut german = c.clone();
+    german.knowledge.push(KnowledgePick {
+        name: "Jura".into(),
+        kind: KnowledgeKind::Academic,
+        rating: Some(1),
+        ..Default::default()
+    });
+    german.qualities.push(QualityPick {
+        id: "quality/loss-of-confidence".into(),
+        knowledge: Some("Jura".into()),
+        ..Default::default()
+    });
+    assert_eq!(softs(&german), [Some(4), Some(6), Some(3)]);
+
     let before = situational_of(&c, &rules);
     c.add_gear(&rules, pick("bio/mnemonic-enhancer", 2, ""));
     assert_eq!(kinds.map(|kind| total(&c, kind)), [10, 10, 7, 7, 7]);

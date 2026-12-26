@@ -517,7 +517,7 @@ pub fn apply(
 }
 
 fn known(rules: &Rules, category: &str, id: &str) -> Result<(), String> {
-    let text = rules.text("en", category, id);
+    let text = rules.text(category, id);
     text.map(|_| ())
         .ok_or_else(|| format!("no `{id}` in {category}"))
 }

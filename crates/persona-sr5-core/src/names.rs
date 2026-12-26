@@ -1,37 +1,67 @@
-//! English display names of the rules data and of what a character picked from it.
+//! Display names, in the language in use, of the rules data and of what a character picked from it.
 
 use crate::character::{
     Bonus, Character, ComplexFormPick, CreationMethod, EntertainmentPick, Formula, GearPick,
     LifestylePick, PowerPick, RitualPick, Scope, Side, Source, Specialized, ritual_spirit,
 };
-use crate::rules::{AdeptPower, MatrixAttribute, RAW, Rules, Test};
+use crate::rules::{AdeptPower, Book, GearChoice, MatrixAttribute, RAW, Rules, Test};
 
-/// The English name from the language files, or the id when there is none.
+/// The name of the entry with this id, or else with this name in any language; anything else
+/// names itself.
 pub fn display_name(rules: &Rules, category: &str, id: &str) -> String {
     rules
-        .text("en", category, id)
+        .text(category, id)
+        .or_else(|| rules.text_named(category, id))
         .map_or(id.to_string(), |t| t.name.clone())
 }
 
-/// The English name of one of an entry's choices, or its id when there is none.
+/// Orders names as a dictionary does, with umlauts beside their vowels.
+pub fn sort_key(name: &str) -> String {
+    let plain = |c| match c {
+        'ä' => 'a',
+        'ö' => 'o',
+        'ü' => 'u',
+        _ => c,
+    };
+    name.to_lowercase()
+        .replace('ß', "ss")
+        .chars()
+        .map(plain)
+        .collect()
+}
+
+/// "SR5 p. 283", with what `book` tells of the book.
+pub fn page_reference(
+    rules: &Rules,
+    category: &str,
+    id: &str,
+    book: impl Fn(&Book) -> &str,
+) -> Option<String> {
+    let source = &rules.text(category, id)?.source;
+    let cited = rules.books.iter().find(|b| b.id == source.book)?;
+    // As the book itself would, which may be one there is only in another language.
+    let page = if cited.language == "de" { "S." } else { "p." };
+    let page = source
+        .page
+        .map_or(String::new(), |n| format!(" {page} {n}"));
+    Some(format!("{}{page}", book(cited)))
+}
+
+/// The name of one of an entry's choices, or its id when there is none.
 pub fn choice_name(rules: &Rules, category: &str, id: &str, choice: &str) -> String {
-    let name = rules
-        .text("en", category, id)
-        .and_then(|t| t.choices.get(choice));
+    let name = rules.text(category, id).and_then(|t| t.choices.get(choice));
     name.map_or(choice, |n| n).to_owned()
 }
 
-/// The entry's rules that no value shows, in English.
+/// The entry's rules that no value shows.
 pub fn notes<'a>(rules: &'a Rules, category: &str, id: &str) -> &'a [String] {
-    rules
-        .text("en", category, id)
-        .map_or(&[], |t| t.notes.as_slice())
+    rules.text(category, id).map_or(&[], |t| t.notes.as_slice())
 }
 
 /// What a habit is of: the name of the item or addiction, or the text itself.
 pub fn habit_name(rules: &Rules, of: &str) -> String {
     let mut categories = ["gear", "addictions"].into_iter();
-    let category = categories.find(|category| rules.text("en", category, of).is_some());
+    let category = categories.find(|category| rules.text(category, of).is_some());
     category.map_or(of.to_owned(), |category| display_name(rules, category, of))
 }
 
@@ -43,16 +73,36 @@ pub fn counted(count: u16, noun: &str) -> String {
 pub fn skill_label(rules: &Rules, id: &str, detail: &Option<String>) -> String {
     let name = display_name(rules, "skills", id);
     match detail {
-        Some(d) => format!("{name} ({d})"),
+        // An exotic skill is mostly for a weapon.
+        Some(d) => format!("{name} ({})", display_name(rules, "gear", d)),
         None => name,
     }
 }
 
-/// The name of one of the skill's usual specializations; any other names itself.
+/// What the item is for or called, where the player says so.
+pub fn gear_detail(rules: &Rules, pick: &GearPick) -> Option<String> {
+    let detail = pick.detail.as_deref()?;
+    Some(match pick.gear(rules).and_then(|g| g.choice) {
+        Some(GearChoice::Knowledge | GearChoice::Language) => {
+            display_name(rules, "knowledge-skills", detail)
+        }
+        Some(GearChoice::Spell(_)) => display_name(rules, "spells", detail),
+        _ => {
+            let usual = rules.part_named("gear", Some(&pick.id), detail);
+            usual.unwrap_or(detail).to_owned()
+        }
+    })
+}
+
+/// The name of one of the skill's usual specializations; any other names itself. Those of a
+/// knowledge skill are stored by name, like the skill.
 pub fn specialization_name(rules: &Rules, skill: &str, specialization: &str) -> String {
-    let text = rules.text("en", "skills", skill);
-    let name = text.and_then(|t| t.specializations.get(specialization));
-    name.map_or(specialization, |n| n).to_owned()
+    let text = rules.text("skills", skill);
+    let name = match text {
+        Some(text) => text.specializations.get(specialization).map(String::as_str),
+        None => rules.part_named("knowledge-skills", None, specialization),
+    };
+    name.unwrap_or(specialization).to_owned()
 }
 
 /// What a listed specialization such as "[Team]" asks for; any other is one itself.
@@ -357,6 +407,66 @@ pub fn capitalized(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::language::Language;
+
+    #[test]
+    fn what_is_stored_by_name_follows_the_language() {
+        let rules = Rules::load(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data").as_ref());
+        let rules = rules.unwrap();
+        let named = |id: &str, detail: &str| -> GearPick {
+            toml::from_str(&format!("id = \"{id}\"\ndetail = \"{detail}\"")).unwrap()
+        };
+        let in_both = |shown: &dyn Fn() -> String| Language::ALL.map(|l| l.during(shown));
+        for stored in ["Law", "law", "Jura"] {
+            let shown = in_both(&|| display_name(&rules, "knowledge-skills", stored));
+            assert_eq!(shown, ["Law", "Jura"]);
+            for special in ["Criminal", "Strafrecht"] {
+                let shown = in_both(&|| specialization_name(&rules, stored, special));
+                assert_eq!(shown, ["Criminal", "Strafrecht"]);
+            }
+            let soft = named("software/knowsoft", stored);
+            let shown = in_both(&|| gear_detail(&rules, &soft).unwrap());
+            assert_eq!(shown, ["Law", "Jura"]);
+        }
+        let license = |detail| named("identity/fake-license", detail);
+        let shown = in_both(&|| gear_detail(&rules, &license("Concealed carry")).unwrap());
+        assert_eq!(shown, ["Concealed carry", "Verborgenes Tragen"]);
+        // The player's own stays.
+        let own = in_both(&|| gear_detail(&rules, &license("Falconry")).unwrap());
+        assert_eq!(own, ["Falconry"; 2]);
+        let whip = Some("Monofilament whip".into());
+        let shown = in_both(&|| skill_label(&rules, "skill/exotic-melee-weapon", &whip));
+        assert!(shown[0].ends_with("(Monofilament whip)"), "{shown:?}");
+        assert!(shown[1].ends_with("(Monofilamentpeitsche)"), "{shown:?}");
+        let page = in_both(&|| {
+            page_reference(&rules, "gear", "weapon/monofilament-whip", |b| &b.code).unwrap()
+        });
+        assert_eq!(page, ["SR5 p. 423", "SR5 S. 425"]);
+    }
+
+    #[test]
+    fn umlauts_are_ordered_like_their_vowels() {
+        let mut names = [
+            "Zauber",
+            "Überleben",
+            "Tauchen",
+            "Ähre",
+            "Bogen",
+            "Straße",
+            "Strast",
+        ];
+        names.sort_by_cached_key(|name| sort_key(name));
+        let ordered = [
+            "Ähre",
+            "Bogen",
+            "Straße",
+            "Strast",
+            "Tauchen",
+            "Überleben",
+            "Zauber",
+        ];
+        assert_eq!(names, ordered);
+    }
 
     #[test]
     fn a_version_goes_where_the_name_asks_for_it() {

@@ -1,6 +1,5 @@
 use super::limbs::spot_name;
 use super::*;
-use crate::names::display_name;
 use crate::rules::{
     Accuracy, Blast, Damage, DamageBase, FiringRange, Gear, LimbExtent, LimbPlace, SpecialDamage,
     TwoHanded, Weapon,
@@ -352,9 +351,10 @@ impl Character {
     /// names, or else the one called like the weapon.
     pub fn exotic_detail(&self, rules: &Rules, pick: &GearPick) -> Option<String> {
         let known = self.skill_details(rules, pick.gear(rules)?.exotic_skill(rules)?);
-        let named = pick.detail.clone();
-        let named = named.unwrap_or_else(|| display_name(rules, "gear", &pick.id));
-        let same = |d: &String| d.trim().to_lowercase() == named.trim().to_lowercase();
+        let same = |d: &String| match &pick.detail {
+            Some(named) => d.trim().to_lowercase() == named.trim().to_lowercase(),
+            None => rules.is_named("gear", &pick.id, d),
+        };
         known.into_iter().flatten().find(same)
     }
 

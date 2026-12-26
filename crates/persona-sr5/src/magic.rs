@@ -1041,7 +1041,7 @@ pub(super) fn free_skills(
             (name("skills", &s.id), (s.id.clone(), rating))
         })
         .collect();
-    candidates.sort_by_cached_key(|(name, _)| name.to_lowercase());
+    candidates.sort_by_cached_key(|(name, _)| sort_key(name));
     let mut add = Vec::new();
     if !candidates.is_empty() {
         add.push(select(

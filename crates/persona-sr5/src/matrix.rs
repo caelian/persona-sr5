@@ -278,7 +278,7 @@ fn attribute_value(
 /// The actions with a test: its dice and its limit.
 fn actions(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
     let mut tests: Vec<_> = rules.matrix_actions.iter().collect();
-    tests.sort_by_cached_key(|a| display_name(rules, "matrix-actions", &a.id));
+    tests.sort_by_cached_key(|a| sort_key(&display_name(rules, "matrix-actions", &a.id)));
     let rows = tests.into_iter().filter_map(|action| {
         let test = action.test.as_ref()?;
         let name = display_name(rules, "matrix-actions", &action.id);

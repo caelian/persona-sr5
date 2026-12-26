@@ -396,11 +396,11 @@ pub(super) fn with_names(rules: &Rules, message: &str) -> String {
     shown + rest
 }
 
-/// The English name of any entry: its id says what kind it is, so no two share one.
+/// The name of any entry: its id says what kind it is, so no two share one.
 fn name_of<'a>(rules: &'a Rules, id: &str) -> Option<&'a String> {
     let book = rules.books.iter().find(|b| b.id == id).map(|b| &b.name);
-    let mut texts = rules.texts["en"].values();
-    book.or_else(|| texts.find_map(|entries| Some(&entries.get(id)?.name)))
+    let mut categories = rules.texts["en"].keys();
+    book.or_else(|| categories.find_map(|category| Some(&rules.text(category, id)?.name)))
 }
 
 #[cfg(test)]

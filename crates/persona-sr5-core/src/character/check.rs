@@ -675,8 +675,8 @@ impl Character {
         ];
         for (category, name, ids) in picks {
             for id in ids {
-                // Unknown ids (no English text) are reported above.
-                let known = rules.text("en", category, id).is_some();
+                // Unknown ids (no text) are reported above.
+                let known = rules.text(category, id).is_some();
                 if known && !rules.entry_allowed(category, id, |b| self.rules.allows(b)) {
                     errors.push(format!("{name} `{id}`: not in the allowed books"));
                 }
