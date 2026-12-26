@@ -155,11 +155,20 @@ pub fn with_choice(name: String, choice: &str) -> String {
     format!("{} ({choice})", base.map_or(name.as_str(), |(b, _)| b))
 }
 
-/// "Name (version)" for a learned spell, ritual or complex form.
+/// A name such as "Detect [Life Form], Extended", split around what its brackets ask for.
+pub fn split_brackets(name: &str) -> Option<[&str; 3]> {
+    let (before, rest) = name.split_once('[')?;
+    let (asked, after) = rest.split_once(']')?;
+    Some([before, asked, after])
+}
+
+/// A learned spell, ritual or complex form: the version goes where the name asks for it,
+/// else after it, as in "Name (version)".
 fn versioned(name: String, version: Option<String>) -> String {
-    match version {
-        Some(v) => format!("{name} ({v})"),
-        None => name,
+    match (version, split_brackets(&name)) {
+        (Some(v), Some([before, _, after])) => format!("{before}{v}{after}"),
+        (Some(v), None) => format!("{name} ({v})"),
+        (None, _) => name,
     }
 }
 
@@ -231,4 +240,19 @@ pub fn capitalized(text: &str) -> String {
     chars.next().map_or(String::new(), |first| {
         first.to_uppercase().chain(chars).collect()
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_version_goes_where_the_name_asks_for_it() {
+        let shown = |name: &str, v: Option<&str>| versioned(name.into(), v.map(str::to_owned));
+        let extended = "Detect [Life Form], Extended";
+        assert_eq!(shown(extended, Some("Orks")), "Detect Orks, Extended");
+        assert_eq!(shown("[Sense] Link", Some("Taste")), "Taste Link");
+        assert_eq!(shown("Watcher", Some("Guard")), "Watcher (Guard)");
+        assert_eq!(shown(extended, None), extended);
+    }
 }

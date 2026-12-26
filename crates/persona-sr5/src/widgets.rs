@@ -422,8 +422,8 @@ pub(super) fn name_input_cell(input: &Entity<InputState>) -> Div {
         .child(Input::new(input).small())
 }
 
-/// `-` value `+`, each button disabled at its end of `range`. A range of more than
-/// 25 steps also gets buttons for ten at once.
+/// `-` value `+`, each button disabled at its end of `range`, with a tooltip on why.
+/// A range of more than 25 steps also gets buttons for ten at once.
 pub(super) fn stepper(
     id: String,
     value: u8,
@@ -449,12 +449,23 @@ pub(super) fn steps(
     let set = Rc::new(set);
     let button = |label: &'static str, to: u8, enabled: bool, cx: &mut Context<Persona>| {
         let set = set.clone();
-        Button::new(SharedString::from(format!("{id}{label}")))
+        let button = Button::new(SharedString::from(format!("{id}{label}")))
             .label(label)
             .small()
             .compact()
             .disabled(!enabled)
-            .on_click(cx.listener(move |this, _, _, cx| set(this, cx, to)))
+            .on_click(cx.listener(move |this, _, _, cx| set(this, cx, to)));
+        let lowers = label.starts_with('-');
+        // Nobody wonders why it stops at zero.
+        if enabled || (lowers && min == 0) {
+            return button.into_any_element();
+        }
+        let end = if lowers {
+            format!("At least {min}")
+        } else {
+            format!("At most {max}")
+        };
+        with_tooltip(format!("{id}{label}-end"), end, button).into_any_element()
     };
     div()
         .h_flex()

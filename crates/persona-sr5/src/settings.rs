@@ -161,6 +161,9 @@ pub(super) fn set_menus(cx: &mut App, has_character: bool) {
             MenuItem::action("Redo", Redo).disabled(!has_character),
         ]),
         Menu::new("View").items([
+            MenuItem::action("Next tab", NextTab).disabled(!has_character),
+            MenuItem::action("Previous tab", PreviousTab).disabled(!has_character),
+            MenuItem::separator(),
             MenuItem::action("Persona theme", PersonaTheme)
                 .checked(current == ThemeChoice::Persona),
             MenuItem::action("Match system theme", SystemTheme)

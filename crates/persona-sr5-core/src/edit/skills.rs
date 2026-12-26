@@ -1,10 +1,24 @@
 use super::*;
 
-/// Sets a group rating; the free one of an aspected magician is not stored.
+/// Sets a group rating; the free one of an aspected magician is not stored. Members below
+/// it rise with it, and none keeps points: a member of a rated group takes none (Core p.88).
 pub fn rate_group(rules: &Rules, c: &mut Character, id: &str, rating: u8) {
     let free = c.free_group_rating(rules, id);
     let bought = if rating > free { rating } else { 0 };
     set_or_remove(&mut c.skill_groups, id.to_owned(), bought);
+    if c.group_rating(rules, id) == 0 {
+        return;
+    }
+    for skill in rules.members(id) {
+        let floor = skill_floor(rules, c, skill);
+        if c.skills.iter().any(|p| p.id == skill.id) {
+            edit_skill(rules, c, &skill.id, None, floor, |p| {
+                p.rating = p.rating.max(floor);
+                p.points = 0;
+                p.specialization_points = 0;
+            });
+        }
+    }
 }
 
 /// The rating the skill has without a pick of its own: its group's or the free one.
@@ -115,5 +129,36 @@ mod tests {
         c.skill_groups.insert("skill-group/athletics".into(), 2);
         edit_skill(&rules, &mut c, "skill/running", None, 2, |p| p.rating = 3);
         assert_eq!(points(&c, 3), (0, 0));
+    }
+
+    #[test]
+    fn a_raised_group_takes_its_members_along() {
+        let (rules, mut c) = rules_and_human();
+        let member = |id: &str, rating, specialization_points: u8| SkillPick {
+            id: id.into(),
+            rating,
+            points: rating,
+            custom_specializations: vec!["own".into(); specialization_points.into()],
+            specialization_points,
+            ..SkillPick::default()
+        };
+        c.skills = vec![
+            member("skill/running", 1, 0),
+            member("skill/gymnastics", 2, 1),
+            member("skill/swimming", 5, 0),
+            member("skill/pistols", 2, 0),
+        ];
+        rate_group(&rules, &mut c, "skill-group/athletics", 3);
+        let left = c.skills.iter();
+        let left: Vec<_> = left
+            .map(|p| (&*p.id, p.rating, p.points, p.specialization_points))
+            .collect();
+        let expected = [
+            ("skill/gymnastics", 3, 0, 0),
+            ("skill/swimming", 5, 0, 0),
+            ("skill/pistols", 2, 2, 0),
+        ];
+        assert_eq!(left, expected);
+        assert_eq!(c.skills[0].custom_specializations, ["own"]);
     }
 }

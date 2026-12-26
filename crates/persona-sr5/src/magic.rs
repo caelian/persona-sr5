@@ -1190,10 +1190,9 @@ fn version_offer(
 
 /// What the brackets of a name such as "Detect [Life Form]" ask for.
 fn asked_version(name: &str) -> String {
-    let inside = name
-        .split_once('[')
-        .and_then(|(_, rest)| rest.split_once(']'));
-    inside.map_or("Version", |(asked, _)| asked).to_string()
+    split_brackets(name)
+        .map_or("Version", |[_, asked, _]| asked)
+        .to_string()
 }
 
 fn ritual_list(

@@ -127,6 +127,8 @@ actions!(
         RuleProfiles,
         AiAgents,
         OpenSettings,
+        NextTab,
+        PreviousTab,
         PersonaTheme,
         SystemTheme,
         About
@@ -198,7 +200,23 @@ impl Tab {
     }
 }
 
+/// The tab `by` places after `current`, going round at the ends.
+fn tab_beside(shown: &[Tab], current: Tab, by: isize) -> Tab {
+    let at = shown.iter().position(|&t| t == current).unwrap_or(0);
+    shown[(at as isize + by).rem_euclid(shown.len() as isize) as usize]
+}
+
 impl Persona {
+    fn turn_tab(&mut self, by: isize, cx: &mut Context<Self>) {
+        // The page of profiles hides the tabs.
+        if self.editing_profile.is_none()
+            && let (Ok(rules), Some(character)) = (&self.rules, &self.character)
+        {
+            self.tab = tab_beside(&shown_tabs(rules, character), self.tab, by);
+            cx.notify();
+        }
+    }
+
     /// Without a character.
     fn empty(
         number: u32,
@@ -423,7 +441,8 @@ impl Persona {
         cx: &mut Context<Self>,
     ) {
         if self.character.is_some() {
-            open_window(cx, self.base.clone(), Some(Ok((path, character))));
+            let file = Some((path, character));
+            open_window(cx, self.base.clone(), file, Vec::new());
             return;
         }
         self.saved = Some(character.clone());
@@ -661,6 +680,8 @@ impl Render for Persona {
             .capture_action(cx.listener(before_name_input(Self::redo)))
             .on_action(cx.listener(Self::undo))
             .on_action(cx.listener(Self::redo))
+            .on_action(cx.listener(|this, _: &NextTab, _, cx| this.turn_tab(1, cx)))
+            .on_action(cx.listener(|this, _: &PreviousTab, _, cx| this.turn_tab(-1, cx)))
             .on_action(cx.listener(Self::about))
             .on_action(cx.listener(|this, _: &PersonaTheme, window, cx| {
                 this.change_settings(window, cx, |s| s.theme = ThemeChoice::Persona)
@@ -732,11 +753,12 @@ fn file_name(path: &Path) -> String {
     name.to_string_lossy().into_owned()
 }
 
-/// `file` is shown in the window; an error becomes a notification there.
+/// `file` is shown in the window; each of `errors` becomes a notification there.
 fn open_window(
     cx: &mut App,
     rules: SharedRules,
-    file: Option<Result<(Option<PathBuf>, Character), String>>,
+    file: Option<(Option<PathBuf>, Character)>,
+    errors: Vec<String>,
 ) {
     let bounds = Bounds::centered(None, size(px(1280.0), px(800.0)), cx);
     cx.open_window(
@@ -746,10 +768,6 @@ fn open_window(
             ..TitleBar::window_options()
         },
         |window, cx| {
-            let (file, error) = match file {
-                Some(Err(e)) => (None, Some(e)),
-                file => (file.and_then(Result::ok), None),
-            };
             let (path, character) = file.unzip();
             if character.is_some() {
                 set_menus(cx, true);
@@ -817,12 +835,12 @@ fn open_window(
                     .update(cx, |this, cx| this.meet_profile(window, cx))
                     .ok();
             });
-            if let Some(error) = error {
-                // Deferred: notifications need the Root in place.
-                window.defer(cx, |window, cx| {
-                    window.push_notification(Notification::error(error), cx)
-                });
-            }
+            // Deferred: notifications need the Root in place.
+            window.defer(cx, |window, cx| {
+                for error in errors {
+                    window.push_notification(Notification::error(error), cx);
+                }
+            });
             cx.new(|cx| Root::new(view, window, cx))
         },
     )
@@ -831,7 +849,7 @@ fn open_window(
 
 /// `secondary` is Cmd on macOS and Ctrl elsewhere, which only `KeyBinding::load` resolves.
 fn bind_shortcuts(cx: &mut App) {
-    let shortcuts: [(&str, Box<dyn Action>); 9] = [
+    let shortcuts: [(&str, Box<dyn Action>); 12] = [
         ("secondary-n", Box::new(New)),
         ("secondary-o", Box::new(Open)),
         ("secondary-s", Box::new(Save)),
@@ -841,6 +859,10 @@ fn bind_shortcuts(cx: &mut App) {
         ("secondary-z", Box::new(Undo)),
         ("secondary-shift-z", Box::new(Redo)),
         ("secondary-y", Box::new(Redo)),
+        ("secondary-,", Box::new(OpenSettings)),
+        // Ctrl on macOS too, where Cmd+Tab changes the app.
+        ("ctrl-tab", Box::new(NextTab)),
+        ("ctrl-shift-tab", Box::new(PreviousTab)),
     ];
     let bindings = shortcuts.map(|(keys, action)| {
         KeyBinding::load(keys, action, None, false, None, cx).expect("the shortcut is valid")
@@ -875,12 +897,14 @@ fn main() {
                 .map_err(|errors| errors.iter().map(ToString::to_string).collect());
             cx.set_global(Agents::new(rules.clone()));
             apply_agents(cx);
-            let problem = problem.or(cx.global::<Agents>().problem().cloned());
-            let file = std::env::args_os()
-                .nth(1)
-                .map(|path| read_character(Path::new(&path)).map(|c| (Some(path.into()), c)));
-            // shortcut: unseen when a file opens too; show both once a window takes more errors.
-            open_window(cx, rules, file.or(problem.map(Err)));
+            let agents = cx.global::<Agents>().problem().cloned();
+            let mut errors: Vec<_> = problem.into_iter().chain(agents).collect();
+            let file = std::env::args_os().nth(1).and_then(|path| {
+                let read = read_character(Path::new(&path));
+                let character = read.map_err(|e| errors.push(e)).ok()?;
+                Some((Some(path.into()), character))
+            });
+            open_window(cx, rules, file, errors);
             cx.activate(true);
         });
 }
@@ -895,4 +919,17 @@ fn rules_and_human() -> (Rules, Character) {
     )
     .unwrap();
     (rules, c)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tabs_go_round() {
+        let shown = [Tab::Overview, Tab::Creation, Tab::Contacts];
+        assert_eq!(tab_beside(&shown, Tab::Overview, 1), Tab::Creation);
+        assert_eq!(tab_beside(&shown, Tab::Contacts, 1), Tab::Overview);
+        assert_eq!(tab_beside(&shown, Tab::Overview, -1), Tab::Contacts);
+    }
 }
