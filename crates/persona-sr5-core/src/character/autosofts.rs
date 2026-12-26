@@ -1,5 +1,5 @@
 use super::*;
-use crate::rules::{Autosoft, Gear, PartKind};
+use crate::rules::{Autosoft, Gear};
 
 /// The Initiative Dice of a drone (Core p.270, GRW p.268).
 const DRONE_DICE: u8 = 4;
@@ -12,10 +12,25 @@ const SLAVES: u32 = 3;
 pub struct Autopilot {
     /// Attribute and dice; only for what is said to act by itself.
     pub initiative: Option<(u8, u8)>,
-    /// The autosofts are those of the console.
+    /// The autosofts and programs are those of the console.
     pub shared: bool,
+    /// Not for a firing platform.
+    pub matrix: Option<VehicleMatrix>,
     /// Without attacks, which go with the weapon.
     pub tests: Vec<AutopilotTest>,
+}
+
+/// What the icon of a vehicle is like, with what the programs add (Core p.269, GRW p.267).
+#[derive(Debug, PartialEq, Eq)]
+pub struct VehicleMatrix {
+    /// In the order of `MatrixAttribute::ALL`.
+    pub attributes: [i32; 4],
+    /// The dice to resist Matrix damage.
+    pub damage_resistance: i32,
+    /// The dice against Trace Icon.
+    pub trace_defense: i32,
+    /// Whether any cyberprograms run.
+    pub programs: bool,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -36,22 +51,23 @@ impl Autopilot {
 impl GearPick {
     /// The autosofts running on it.
     fn autosofts<'a>(&'a self, rules: &'a Rules) -> impl Iterator<Item = (&'a Self, Autosoft)> {
-        let on = self.with.iter().filter(|p| !p.stowed);
-        on.filter_map(|p| Some((p, p.gear(rules)?.autosoft?)))
+        self.softs(rules)
+            .filter_map(|(p, g)| Some((p, g.autosoft?)))
     }
 
-    /// How many of them there are, and how many it can run; `None` for what runs none.
-    pub fn autosoft_slots(&self, rules: &Rules) -> Option<(u32, u32)> {
-        let max = self.gear(rules)?.autosofts_max()?;
+    /// How many autosofts the console shares, and how many it can: up to its Device Rating
+    /// (Core p.267, GRW p.265). `None` for anything else.
+    pub fn sharing(&self, rules: &Rules) -> Option<(u32, u32)> {
+        let gear = self.gear(rules).filter(|g| g.is_console())?;
+        let max = gear.device_rating?;
         let used = self.autosofts(rules).map(|(p, _)| u32::from(p.quantity));
         Some((used.sum(), max.into()))
     }
 
     /// The smart firing platform on the weapon.
     pub(super) fn platform(&self, rules: &Rules) -> Option<&GearPick> {
-        let runs = |g: &Gear| g.takes.contains(&PartKind::Autosoft);
         let mut parts = self.with.iter();
-        parts.find(|p| p.gear(rules).is_some_and(runs))
+        parts.find(|p| p.gear(rules).is_some_and(Gear::has_pilot))
     }
 
     /// What is wrong with the model it is made for.
@@ -138,9 +154,9 @@ impl Character {
         }
     }
 
-    /// Whether the vehicle uses the autosofts of the console: only without any of its own.
+    /// The console whose autosofts and programs the vehicle uses: only without any of its own.
     fn shares(&self, rules: &Rules, pick: &GearPick) -> Option<&GearPick> {
-        let own = pick.autosofts(rules).next().is_some();
+        let own = pick.softs(rules).next().is_some();
         self.console(rules).filter(|_| pick.slaved && !own)
     }
 
@@ -176,8 +192,7 @@ impl Character {
     /// `None` for what has no Pilot.
     pub fn autopilot(&self, rules: &Rules, pick: &GearPick) -> Option<Autopilot> {
         let gear = pick.gear(rules)?;
-        gear.autosofts_max().filter(|_| !gear.is_console())?;
-        let device = pilot(rules, pick)?;
+        let device = pilot(rules, pick).filter(|_| gear.has_pilot())?;
         let vehicle = gear.vehicle.as_ref();
         let kinds = [
             Some((Autosoft::Clearsight, Some("skill/perception"))),
@@ -202,13 +217,40 @@ impl Character {
         Some(Autopilot {
             initiative: by_itself.then_some((device.saturating_mul(2), DRONE_DICE)),
             shared: self.shares(rules, pick).is_some(),
+            matrix: vehicle.map(|_| self.vehicle_matrix(rules, pick, device.into())),
             tests: tests.collect(),
         })
     }
 
+    /// All its Matrix attributes are the Device Rating.
+    fn vehicle_matrix(&self, rules: &Rules, pick: &GearPick, device: i32) -> VehicleMatrix {
+        let from = self.shares(rules, pick).unwrap_or(pick);
+        let added = |to: BonusTo| {
+            let bonuses = from.program_bonuses(rules, to).into_iter();
+            bonuses.map(|b| b.by).sum::<i32>()
+        };
+        let dice = |test| added(BonusTo::Pool(&PoolTarget::Test(test)));
+        let attributes =
+            MatrixAttribute::ALL.map(|a| device + added(BonusTo::Stat(&Stat::Matrix(a))));
+        let [_, sleaze, _, firewall] = attributes;
+        // The owner's, or its own as a slave (Core p.233, p.237, GRW p.230, p.234).
+        let owner = i32::from(self.attribute(rules, Attribute::Willpower));
+        let willpower = if pick.slaved {
+            owner.max(device)
+        } else {
+            owner
+        };
+        VehicleMatrix {
+            attributes,
+            damage_resistance: device + firewall + dice(Test::MatrixDamage),
+            trace_defense: willpower + sleaze + dice(Test::TraceDefense),
+            programs: from.programs(rules).next().is_some(),
+        }
+    }
+
     pub(super) fn autosoft_report(&self, rules: &Rules, report: &mut CreationReport) {
         for pick in self.gear.iter().flat_map(GearPick::all) {
-            if let Some((used, max)) = pick.autosoft_slots(rules).filter(|(n, max)| n > max) {
+            if let Some((used, max)) = pick.sharing(rules).filter(|(n, max)| n > max) {
                 let problem = format!("gear `{}`: runs {used} autosofts, at most {max}", pick.id);
                 report.errors.push(problem);
             }

@@ -175,7 +175,7 @@ fn a_console_runs_few_programs_beside_its_autosofts() {
         &["clearsight-autosoft", "encryption", "shell"],
     );
     let device = &c.gear[0];
-    assert_eq!(device.autosoft_slots(&rules), Some((1, 2)));
+    assert_eq!(device.sharing(&rules), Some((1, 2)));
     assert_eq!(device.program_slots(&rules), Some((2, 2)));
     assert!(device.with[2].stowed);
     assert_eq!(values(&rules, &c).1[3], Some(4));

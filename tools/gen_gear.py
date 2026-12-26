@@ -433,7 +433,7 @@ g("tag-eraser", ("Tag eraser", 441), ("RFID-Löscher", 445), "communications", 4
   extra=[needs_wifi("recharging")])
 
 # Core p.245-246 / GRW p.242-243. Agents: Rating x 1,000 up to 3, x 2,000 from 4. Rigger consoles
-# run only those listed on Core p.269 / GRW p.267.
+# and vehicles run only those listed on Core p.269 / GRW p.267.
 def program(en, page, de, de_page, *extra, console=False, price=(80,)):
     kind = "rigger-program" if console else "program"
     g(en.lower().replace(" ", "-"), (en, page), (de, de_page), "programs", *price,

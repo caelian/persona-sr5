@@ -1,7 +1,7 @@
 //! What vehicles and drones are like, in the words of the book tables.
 
 use super::*;
-use persona_sr5_core::character::AutopilotTest;
+use persona_sr5_core::character::{AutopilotTest, VehicleMatrix};
 use persona_sr5_core::rules::Autosoft;
 
 /// The lines "Pilot Aircraft · Handling 4 · Speed 3 · Acceleration 2" and "Body 1 · Armor 0 · …"
@@ -56,7 +56,8 @@ pub(super) fn autopilot_texts(
     let Some(auto) = character.autopilot(rules, pick) else {
         return Vec::new();
     };
-    if auto.initiative.is_none() && !auto.runs_autosofts() {
+    let programs = auto.matrix.as_ref().is_some_and(|m| m.programs);
+    if auto.initiative.is_none() && !auto.runs_autosofts() && !programs {
         return Vec::new();
     }
     let vehicle = pick.vehicle(rules);
@@ -77,14 +78,29 @@ pub(super) fn autopilot_texts(
     let own = initiative.into_iter().chain(tests(true).filter_map(test));
     let own: Vec<_> = own.chain(shared).collect();
     let untrained: Vec<_> = tests(false).filter_map(test).collect();
+    let matrix = auto.matrix.as_ref().map(matrix_texts);
+    let programs = (auto.shared && programs).then(|| "Programs of the console".to_owned());
+    let matrix = matrix.into_iter().flatten().chain(programs).collect();
     let lines = [
         ("By itself", own),
         ("Without autosoft, no printed rule", untrained),
+        ("In the Matrix", matrix),
     ];
     let lines = lines.into_iter().filter(|(_, parts)| !parts.is_empty());
     lines
         .map(|(title, parts)| format!("{title}: {}", parts.join(" · ")))
         .collect()
+}
+
+/// Without Attack and Sleaze, which are the Pilot rating and which no program for it changes.
+fn matrix_texts(matrix: &VehicleMatrix) -> [String; 4] {
+    let [_, _, processing, firewall] = matrix.attributes;
+    [
+        format!("Data Processing {processing}"),
+        format!("Firewall {firewall}"),
+        format!("Resist Matrix damage {}", matrix.damage_resistance),
+        format!("Defend against Trace Icon {}", matrix.trace_defense),
+    ]
 }
 
 /// "Noise reduction up to 3 · Slaves 2 of 12": what the autosofts it shares leave of it.
@@ -94,7 +110,7 @@ pub(super) fn console_text(
     pick: &GearPick,
 ) -> Option<String> {
     let gear = pick.gear(rules).filter(|g| g.is_console())?;
-    let (used, _) = pick.autosoft_slots(rules)?;
+    let (used, _) = pick.sharing(rules)?;
     let device = u32::from(gear.device_rating?);
     let mut text = format!("Noise reduction up to {}", device.saturating_sub(used));
     match character.console(rules) {
@@ -133,12 +149,20 @@ mod tests {
             [
                 "By itself: Initiative 6 + 4D6 · Perception 7 (Sensor 3)",
                 "Without autosoft, no printed rule: Maneuvering 2 (Handling 5) · \
-                    Evasion 3 (Handling 5) · Stealth 2 (Handling 5)"
+                    Evasion 3 (Handling 5) · Stealth 2 (Handling 5)",
+                "In the Matrix: Data Processing 3 · Firewall 3 · Resist Matrix damage 6 · \
+                    Defend against Trace Icon 3"
             ]
         );
         assert!(text(&c, "id = \"vehicle/ford-americar\"").is_empty());
         let car = text(&c, &format!("id = \"vehicle/ford-americar\"\n{soft}"));
         assert!(car[0].starts_with("By itself: Perception 5"), "{car:?}");
+        let toolbox = "[[with]]\nid = \"software/toolbox\"";
+        let car = text(&c, &format!("id = \"vehicle/ford-americar\"\n{toolbox}"));
+        assert!(
+            car[1].starts_with("In the Matrix: Data Processing 2"),
+            "{car:?}"
+        );
 
         let console = "id = \"device/radio-shack-remote-controller\"";
         let shown = |c: &Character, p: &GearPick| console_text(&rules, c, p).unwrap();

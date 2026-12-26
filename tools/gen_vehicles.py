@@ -68,7 +68,7 @@ def add(g, feature):
         values += more
         # Drones have the interface (Core p.265 / GRW p.263).
         includes = (["vehicle-mod/rigger-interface"] if drone else []) + [*includes]
-        takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft"] + ([] if drone else ["rigger-interface"])
+        takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program"] + ([] if drone else ["rigger-interface"])
         g(id, (en, page), (de, de_page), category, cost, avail, legality,
           extra=[f"vehicle = {{ {', '.join(values)} }}", f"takes = [{', '.join(map(q, takes))}]", f"sensor-max = {sensor_max}"]
           + ([f"includes = [{', '.join(map(q, includes))}]"] if includes else [])

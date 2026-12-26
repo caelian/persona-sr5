@@ -302,10 +302,17 @@ impl Gear {
         self.is_program() || self.autosoft.is_some()
     }
 
-    /// How many programs run on it at once, without what those add; `None` for what runs none.
+    /// How many programs run on it at once, autosofts too, without what those add; `None` for
+    /// what runs none. With a Pilot it is half the Device Rating, rounded up (Core p.243, p.269,
+    /// GRW p.241, p.267).
     pub fn programs_max(&self) -> Option<u8> {
-        self.device_rating
-            .filter(|_| self.takes.contains(&PartKind::RiggerProgram))
+        let runs = self.has_pilot() || self.takes.contains(&PartKind::RiggerProgram);
+        let device = self.device_rating_at(None).filter(|_| runs)?;
+        Some(if self.has_pilot() {
+            device.div_ceil(2)
+        } else {
+            device
+        })
     }
 
     /// How many more programs run beside it.
@@ -355,16 +362,9 @@ impl Gear {
         self.category == GearCategory::RiggerConsoles
     }
 
-    /// How many autosofts run on it at once: up to the Sharing of a console, else half the
-    /// Device Rating, rounded up (Core p.267, p.269, GRW p.265, p.267).
-    pub fn autosofts_max(&self) -> Option<u8> {
-        let runs = self.takes.contains(&PartKind::Autosoft);
-        let device = self.device_rating_at(None).filter(|_| runs)?;
-        Some(if self.is_console() {
-            device
-        } else {
-            device.div_ceil(2)
-        })
+    /// Whether it can act by itself: a vehicle or a firing platform.
+    pub fn has_pilot(&self) -> bool {
+        self.takes.contains(&PartKind::Autosoft) && !self.is_console()
     }
 
     /// Whether a purchase names a skill.
@@ -1297,7 +1297,7 @@ pub enum PartKind {
     ModelAutosoft,
     /// What only a cyberdeck runs.
     Program,
-    /// The cyberprograms that rigger consoles run too.
+    /// The cyberprograms that rigger consoles and vehicles run too.
     RiggerProgram,
 }
 

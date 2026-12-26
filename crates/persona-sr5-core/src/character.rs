@@ -43,7 +43,7 @@ mod vehicles;
 mod weapons;
 
 pub use addiction::Habit;
-pub use autosofts::{Autopilot, AutopilotTest};
+pub use autosofts::{Autopilot, AutopilotTest, VehicleMatrix};
 pub use creation::*;
 pub use essence::{ESSENCE_MAX, Essence};
 pub use foci::Foci;

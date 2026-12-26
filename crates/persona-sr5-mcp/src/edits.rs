@@ -174,7 +174,7 @@ pub enum Edit {
         ammo: Option<usize>,
     },
     /// Puts it on or takes it off, or switches an implant and what doesn't work beside it;
-    /// starts or stops a skillsoft, an autosoft or a program in a cyberdeck or rigger console.
+    /// starts or stops a skillsoft, an autosoft or a program in what runs it.
     SwitchGear {
         place: gear::Place,
         on: bool,
@@ -191,15 +191,15 @@ pub enum Edit {
         place: gear::Place,
         on: bool,
     },
-    /// Makes the vehicle a slave of the rigger console, whose autosofts it uses while it runs none
-    /// of its own, or stops that.
+    /// Makes the vehicle a slave of the rigger console, whose autosofts and programs it uses
+    /// while it runs none of its own, or stops that.
     SlaveVehicle {
         /// Its place in `gear`.
         vehicle: usize,
         on: bool,
     },
     /// Puts one of several rigger consoles to use; until then it is the one with the highest
-    /// Device Rating. Slaves and shared autosofts go by it.
+    /// Device Rating. Slaves and what they share go by it.
     UseConsole {
         /// Its place in `gear`.
         console: usize,

@@ -576,8 +576,8 @@ pub struct GearPick {
     /// Its WiFi is switched off, and with it what needs WiFi.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub offline: bool,
-    /// Of a vehicle: a slave of the rigger console, whose autosofts it uses while it runs none
-    /// of its own.
+    /// Of a vehicle: a slave of the rigger console, whose autosofts and programs it uses while
+    /// it runs none of its own.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub slaved: bool,
     /// Of several rigger consoles: the one in use; absent = the best one. Of several chosen ones

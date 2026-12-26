@@ -690,18 +690,13 @@ fn row(
         let about = "Points for special modifications. Damage counts as two.";
         titled("modified", "Modified", about, slots)
     });
-    let autosofts = pick.autosoft_slots(rules).map(|slots| {
-        let (title, about) = match gear.is_some_and(Gear::is_console) {
-            true => (
-                "Sharing",
-                "Autosofts the slaves of the console use, unless they run any of their own",
-            ),
-            false => ("Autosofts", "Autosofts that run at the same time"),
-        };
-        titled("autosofts", title, about, slots)
+    let sharing = pick.sharing(rules).map(|slots| {
+        let about =
+            "Autosofts the slaves of the console use, unless they run anything of their own";
+        titled("sharing", "Sharing", about, slots)
     });
     let programs = pick.program_slots(rules).map(|slots| {
-        let about = match gear.is_some_and(Gear::is_console) {
+        let about = match gear.is_some_and(|g| g.is_console() || g.has_pilot()) {
             true => "Programs that run at the same time, autosofts too",
             false => "Programs that run at the same time",
         };
@@ -871,7 +866,7 @@ fn row(
         .children(mounts)
         .children(weapon_mounts)
         .children(modified)
-        .children(autosofts)
+        .children(sharing)
         .children(programs)
         .children(gauge);
     // In a narrow window the choices go below the name.
@@ -963,7 +958,7 @@ fn row(
             });
             let about = match used {
                 true => "In use. Choose another console to use that instead.",
-                false => "Slaves and shared autosofts go by the console in use",
+                false => "Slaves and what they share go by the console in use",
             };
             with_tooltip(
                 format!("{id}-console-about"),

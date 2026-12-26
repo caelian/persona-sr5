@@ -5077,7 +5077,7 @@ legality = "restricted"
 id = "vehicle/dodge-scoot"
 category = "motorcycles"
 vehicle = { skill = "skill/pilot-ground-craft", specializations = ["bike"], handling = [4, 3], speed = [3, 3], acceleration = 1, body = 4, armor = 4, pilot = 1, sensor = 1, seats = 1 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 6
 cost = 3000
 
@@ -5085,7 +5085,7 @@ cost = 3000
 id = "vehicle/harley-davidson-scorpion"
 category = "motorcycles"
 vehicle = { skill = "skill/pilot-ground-craft", specializations = ["bike"], handling = [4, 3], speed = [4, 4], acceleration = 2, body = 8, armor = 9, pilot = 1, sensor = 2, seats = 1 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 6
 cost = 12000
 
@@ -5093,7 +5093,7 @@ cost = 12000
 id = "vehicle/suzuki-mirage"
 category = "motorcycles"
 vehicle = { skill = "skill/pilot-ground-craft", specializations = ["bike"], handling = [5, 3], speed = [6, 6], acceleration = 3, body = 5, armor = 6, pilot = 1, sensor = 2, seats = 1 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 6
 cost = 8500
 
@@ -5101,7 +5101,7 @@ cost = 8500
 id = "vehicle/yamaha-growler"
 category = "motorcycles"
 vehicle = { skill = "skill/pilot-ground-craft", specializations = ["bike"], handling = [4, 5], speed = [3, 4], acceleration = 1, body = 5, armor = 5, pilot = 1, sensor = 1, seats = 1 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 6
 cost = 5000
 
@@ -5109,7 +5109,7 @@ cost = 5000
 id = "vehicle/chrysler-nissan-jackrabbit"
 category = "cars"
 vehicle = { skill = "skill/pilot-ground-craft", specializations = ["wheeled"], handling = [4, 3], speed = [3, 3], acceleration = 2, body = 8, armor = 4, pilot = 1, sensor = 2, seats = 2 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 7
 cost = 10000
 
@@ -5117,7 +5117,7 @@ cost = 10000
 id = "vehicle/eurocar-westwind-3000"
 category = "cars"
 vehicle = { skill = "skill/pilot-ground-craft", specializations = ["wheeled"], handling = [6, 4], speed = [7, 7], acceleration = 3, body = 10, armor = 8, pilot = 3, sensor = 5, seats = 2 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 7
 cost = 110000
 avail = 13
@@ -5126,7 +5126,7 @@ avail = 13
 id = "vehicle/ford-americar"
 category = "cars"
 vehicle = { skill = "skill/pilot-ground-craft", specializations = ["wheeled"], handling = [4, 3], speed = [3, 3], acceleration = 2, body = 11, armor = 6, pilot = 1, sensor = 2, seats = 4 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 7
 cost = 16000
 
@@ -5134,7 +5134,7 @@ cost = 16000
 id = "vehicle/honda-spirit"
 category = "cars"
 vehicle = { skill = "skill/pilot-ground-craft", specializations = ["wheeled"], handling = [3, 2], speed = [4, 4], acceleration = 2, body = 8, armor = 6, pilot = 1, sensor = 2, seats = 2 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 7
 cost = 12000
 
@@ -5142,7 +5142,7 @@ cost = 12000
 id = "vehicle/hyundai-shin-hyung"
 category = "cars"
 vehicle = { skill = "skill/pilot-ground-craft", specializations = ["wheeled"], handling = [5, 4], speed = [6, 6], acceleration = 3, body = 10, armor = 6, pilot = 1, sensor = 2, seats = 4 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 7
 cost = 28500
 
@@ -5150,7 +5150,7 @@ cost = 28500
 id = "vehicle/mitsubishi-nightsky"
 category = "cars"
 vehicle = { skill = "skill/pilot-ground-craft", specializations = ["wheeled"], handling = [4, 3], speed = [4, 4], acceleration = 2, body = 15, armor = 15, pilot = 3, sensor = 5, seats = 8 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 7
 cost = 320000
 avail = 16
@@ -5159,7 +5159,7 @@ avail = 16
 id = "vehicle/saeder-krupp-bentley-concordat"
 category = "cars"
 vehicle = { skill = "skill/pilot-ground-craft", specializations = ["wheeled"], handling = [5, 4], speed = [5, 5], acceleration = 2, body = 12, armor = 12, pilot = 2, sensor = 4, seats = 4 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 7
 cost = 65000
 avail = 10
@@ -5168,7 +5168,7 @@ avail = 10
 id = "vehicle/ares-roadmaster"
 category = "trucks-and-vans"
 vehicle = { skill = "skill/pilot-ground-craft", specializations = ["wheeled"], handling = [3, 3], speed = [3, 3], acceleration = 1, body = 18, armor = 18, pilot = 3, sensor = 3, seats = 8 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 7
 cost = 52000
 avail = 8
@@ -5177,7 +5177,7 @@ avail = 8
 id = "vehicle/gmc-bulldog-step-van"
 category = "trucks-and-vans"
 vehicle = { skill = "skill/pilot-ground-craft", specializations = ["wheeled"], handling = [3, 3], speed = [3, 3], acceleration = 1, body = 16, armor = 12, pilot = 1, sensor = 2, seats = 6 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 7
 cost = 35000
 
@@ -5185,7 +5185,7 @@ cost = 35000
 id = "vehicle/rover-model-2072"
 category = "trucks-and-vans"
 vehicle = { skill = "skill/pilot-ground-craft", specializations = ["wheeled"], handling = [5, 5], speed = [4, 4], acceleration = 2, body = 15, armor = 12, pilot = 2, sensor = 4, seats = 6 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 7
 cost = 68000
 avail = 10
@@ -5194,7 +5194,7 @@ avail = 10
 id = "vehicle/toyota-gopher"
 category = "trucks-and-vans"
 vehicle = { skill = "skill/pilot-ground-craft", specializations = ["wheeled"], handling = [5, 5], speed = [4, 4], acceleration = 2, body = 14, armor = 10, pilot = 1, sensor = 2, seats = 3 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 7
 cost = 25000
 
@@ -5202,7 +5202,7 @@ cost = 25000
 id = "vehicle/morgan-cutlass"
 category = "boats"
 vehicle = { skill = "skill/pilot-watercraft", specializations = ["motorboat"], handling = [5, 5], speed = [4, 4], acceleration = 2, body = 16, armor = 10, pilot = 3, sensor = 5, seats = 6, mounts = ["heavy", "heavy"], manual-mounts = true }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 7
 features = ["feature/manual-mounts"]
 cost = 96000
@@ -5213,7 +5213,7 @@ legality = "restricted"
 id = "vehicle/samuvani-criscraft-otter"
 category = "boats"
 vehicle = { skill = "skill/pilot-watercraft", specializations = ["motorboat"], handling = [4, 4], speed = [3, 3], acceleration = 2, body = 12, armor = 6, pilot = 2, sensor = 2, seats = 8 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 7
 cost = 21000
 
@@ -5221,7 +5221,7 @@ cost = 21000
 id = "vehicle/yongkang-gala-trinity"
 category = "boats"
 vehicle = { skill = "skill/pilot-watercraft", specializations = ["motorboat"], handling = [5, 5], speed = [6, 6], acceleration = 3, body = 10, armor = 6, pilot = 1, sensor = 1, seats = 3 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 7
 cost = 37000
 avail = 8
@@ -5230,7 +5230,7 @@ avail = 8
 id = "vehicle/proteus-lamprey"
 category = "submarines"
 vehicle = { skill = "skill/pilot-watercraft", specializations = ["submarine"], handling = [3, 3], speed = [2, 2], acceleration = 1, body = 6, armor = 6, pilot = 1, sensor = 3, seats = 4 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 7
 features = ["feature/drone-rack", "feature/open-to-the-water"]
 cost = 14000
@@ -5239,7 +5239,7 @@ cost = 14000
 id = "vehicle/vulkan-electronaut"
 category = "submarines"
 vehicle = { skill = "skill/pilot-watercraft", specializations = ["submarine"], handling = [3, 3], speed = [3, 3], acceleration = 1, body = 12, armor = 10, pilot = 4, sensor = 4, seats = 2 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 7
 cost = 108000
 avail = 10
@@ -5248,7 +5248,7 @@ avail = 10
 id = "vehicle/artemis-industries-nightwing"
 category = "fixed-wing-aircraft"
 vehicle = { skill = "skill/pilot-aircraft", specializations = ["fixed-wing"], handling = [6, 6], speed = [3, 3], acceleration = 1, body = 4, armor = 0, pilot = 1, sensor = 1, seats = 1 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 7
 cost = 20000
 avail = 8
@@ -5257,7 +5257,7 @@ avail = 8
 id = "vehicle/cessna-c750"
 category = "fixed-wing-aircraft"
 vehicle = { skill = "skill/pilot-aircraft", specializations = ["fixed-wing"], handling = [3, 3], speed = [5, 5], acceleration = 3, body = 18, armor = 4, pilot = 2, sensor = 2, seats = 4 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 7
 cost = 146000
 avail = 8
@@ -5266,7 +5266,7 @@ avail = 8
 id = "vehicle/renault-fiat-fokker-tundra-9"
 category = "fixed-wing-aircraft"
 vehicle = { skill = "skill/pilot-aircraft", specializations = ["fixed-wing"], handling = [3, 3], speed = [4, 4], acceleration = 3, body = 20, armor = 10, pilot = 3, sensor = 3, seats = 24 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 7
 features = ["feature/amphibious"]
 cost = 300000
@@ -5276,7 +5276,7 @@ avail = 12
 id = "vehicle/ares-dragon"
 category = "rotorcraft"
 vehicle = { skill = "skill/pilot-aircraft", specializations = ["rotary-wing"], handling = [4, 4], speed = [4, 4], acceleration = 3, body = 22, armor = 8, pilot = 3, sensor = 3, seats = 18 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 7
 cost = 355000
 avail = 12
@@ -5285,7 +5285,7 @@ avail = 12
 id = "vehicle/nissan-hound"
 category = "rotorcraft"
 vehicle = { skill = "skill/pilot-aircraft", specializations = ["rotary-wing"], handling = [5, 5], speed = [4, 4], acceleration = 3, body = 16, armor = 16, pilot = 2, sensor = 4, seats = 12, mounts = ["standard", "standard"] }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 7
 cost = 425000
 avail = 13
@@ -5295,7 +5295,7 @@ legality = "restricted"
 id = "vehicle/northrup-wasp"
 category = "rotorcraft"
 vehicle = { skill = "skill/pilot-aircraft", specializations = ["rotary-wing"], handling = [5, 5], speed = [5, 5], acceleration = 3, body = 10, armor = 8, pilot = 3, sensor = 3, seats = 1, mounts = ["heavy"] }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 7
 cost = 86000
 avail = 12
@@ -5305,7 +5305,7 @@ legality = "restricted"
 id = "vehicle/ares-venture"
 category = "vectored-thrust-aircraft"
 vehicle = { skill = "skill/pilot-aircraft", specializations = ["vectored-thrust"], handling = [5, 5], speed = [7, 7], acceleration = 4, body = 16, armor = 14, pilot = 4, sensor = 4, seats = 6 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 7
 cost = 400000
 avail = 12
@@ -5315,7 +5315,7 @@ legality = "forbidden"
 id = "vehicle/federated-boeing-commuter"
 category = "vectored-thrust-aircraft"
 vehicle = { skill = "skill/pilot-aircraft", specializations = ["tilt-wing"], handling = [3, 3], speed = [3, 3], acceleration = 3, body = 16, armor = 8, pilot = 3, sensor = 3, seats = 30 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 7
 cost = 350000
 avail = 10
@@ -5324,7 +5324,7 @@ avail = 10
 id = "vehicle/gmc-banshee"
 category = "vectored-thrust-aircraft"
 vehicle = { skill = "skill/pilot-aircraft", specializations = ["vectored-thrust"], handling = [6, 6], speed = [8, 8], acceleration = 4, body = 20, armor = 18, pilot = 4, sensor = 6, seats = 12 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-interface"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program", "rigger-interface"]
 sensor-max = 7
 cost = 2500000
 avail = 24
@@ -5335,7 +5335,7 @@ id = "drone/shiawase-kanmushi"
 category = "microdrones"
 concealability = -6
 vehicle = { skill = "skill/pilot-walker", specializations = ["quadruped"], handling = [4, 4], speed = [2, 2], acceleration = 1, body = 0, armor = 0, pilot = 3, sensor = 3 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program"]
 sensor-max = 3
 includes = ["vehicle-mod/rigger-interface"]
 features = ["feature/climbs-walls"]
@@ -5347,7 +5347,7 @@ id = "drone/sikorsky-bell-microskimmer"
 category = "microdrones"
 concealability = -6
 vehicle = { skill = "skill/pilot-ground-craft", specializations = ["hovercraft"], handling = [3, 3], speed = [3, 3], acceleration = 1, body = 0, armor = 0, pilot = 3, sensor = 3 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program"]
 sensor-max = 3
 includes = ["vehicle-mod/rigger-interface"]
 features = ["feature/crosses-water"]
@@ -5359,7 +5359,7 @@ id = "drone/horizon-flying-eye"
 category = "minidrones"
 concealability = -2
 vehicle = { skill = "skill/pilot-aircraft", handling = [4, 4], speed = [3, 3], acceleration = 2, body = 1, armor = 0, pilot = 3, sensor = 3 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program"]
 sensor-max = 3
 includes = ["vehicle-mod/rigger-interface"]
 cost = 2000
@@ -5370,7 +5370,7 @@ id = "drone/horizon-flying-eye-armed"
 category = "minidrones"
 concealability = -2
 vehicle = { skill = "skill/pilot-aircraft", handling = [4, 4], speed = [3, 3], acceleration = 2, body = 1, armor = 0, pilot = 3, sensor = 3 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program"]
 sensor-max = 3
 includes = ["vehicle-mod/rigger-interface", "explosive/flash-pak", "explosive/smoke-grenade"]
 features = ["feature/flash-pak-and-grenade"]
@@ -5382,7 +5382,7 @@ id = "drone/mct-fly-spy"
 category = "minidrones"
 concealability = -2
 vehicle = { skill = "skill/pilot-aircraft", handling = [4, 4], speed = [3, 3], acceleration = 2, body = 1, armor = 0, pilot = 3, sensor = 3 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program"]
 sensor-max = 3
 includes = ["vehicle-mod/rigger-interface"]
 cost = 2000
@@ -5393,7 +5393,7 @@ id = "drone/aztechnology-crawler"
 category = "small-drones"
 concealability = 2
 vehicle = { skill = "skill/pilot-walker", handling = [4, 4], speed = [3, 3], acceleration = 1, body = 3, armor = 3, pilot = 4, sensor = 3, mount-size = "pistol" }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program"]
 sensor-max = 3
 includes = ["vehicle-mod/rigger-interface"]
 features = ["feature/pistol-mount"]
@@ -5405,7 +5405,7 @@ id = "drone/lockheed-optic-x2"
 category = "small-drones"
 concealability = 2
 vehicle = { skill = "skill/pilot-aircraft", handling = [4, 4], speed = [4, 4], acceleration = 3, body = 2, armor = 2, pilot = 3, sensor = 3 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program"]
 sensor-max = 3
 includes = ["vehicle-mod/rigger-interface"]
 features = ["feature/signature-reduction"]
@@ -5417,7 +5417,7 @@ id = "drone/ares-duelist"
 category = "medium-drones"
 concealability = 8
 vehicle = { skill = "skill/pilot-walker", specializations = ["biped"], handling = [3, 3], speed = [3, 3], acceleration = 1, body = 4, armor = 4, pilot = 3, sensor = 3 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program"]
 sensor-max = 4
 includes = ["vehicle-mod/rigger-interface"]
 features = ["feature/sword-arms"]
@@ -5432,7 +5432,7 @@ id = "drone/gm-nissan-doberman"
 category = "medium-drones"
 concealability = 8
 vehicle = { skill = "skill/pilot-ground-craft", specializations = ["tracked"], handling = [5, 5], speed = [3, 3], acceleration = 1, body = 4, armor = 4, pilot = 3, sensor = 3, mounts = ["standard"] }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program"]
 sensor-max = 4
 includes = ["vehicle-mod/rigger-interface"]
 cost = 5000
@@ -5444,7 +5444,7 @@ id = "drone/mct-nissan-roto-drone"
 category = "medium-drones"
 concealability = 8
 vehicle = { skill = "skill/pilot-aircraft", specializations = ["rotary-wing"], handling = [4, 4], speed = [4, 4], acceleration = 2, body = 4, armor = 4, pilot = 3, sensor = 3, mount-body = 3 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program"]
 sensor-max = 4
 includes = ["vehicle-mod/rigger-interface"]
 features = ["feature/more-mounts"]
@@ -5455,7 +5455,7 @@ avail = 6
 id = "drone/cyberspace-designs-dalmatian"
 category = "large-drones"
 vehicle = { skill = "skill/pilot-aircraft", handling = [5, 5], speed = [5, 5], acceleration = 3, body = 5, armor = 5, pilot = 3, sensor = 3 }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program"]
 sensor-max = 5
 includes = ["vehicle-mod/rigger-interface"]
 cost = 10000
@@ -5466,7 +5466,7 @@ legality = "restricted"
 id = "drone/steel-lynx"
 category = "large-drones"
 vehicle = { skill = "skill/pilot-ground-craft", specializations = ["wheeled"], handling = [5, 5], speed = [4, 4], acceleration = 2, body = 6, armor = 12, pilot = 3, sensor = 3, mounts = ["heavy"] }
-takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft"]
+takes = ["weapon-mount", "sensor", "autosoft", "model-autosoft", "rigger-program"]
 sensor-max = 5
 includes = ["vehicle-mod/rigger-interface"]
 cost = 25000

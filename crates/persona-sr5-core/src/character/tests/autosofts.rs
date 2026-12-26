@@ -4,7 +4,7 @@ use crate::edit::gear::{
     asks_model, buy, edit_at, new_part, new_pick, pick_at, remove, set_rating, slaving_stopped_by,
     stopped_by, switch, use_console,
 };
-use crate::rules::Autosoft;
+use crate::rules::{Autosoft, MatrixAttribute};
 
 const LYNX: &str = "drone/steel-lynx";
 
@@ -66,15 +66,89 @@ fn half_the_device_rating_of_autosofts_run_at_once() {
     let evasion = run(&rules, &mut c, &[0], "evasion", 1);
     let third = run(&rules, &mut c, &[0], "stealth", 1);
     // Bought switched off, as both slots are taken.
-    assert_eq!(c.gear[0].autosoft_slots(&rules), Some((2, 2)));
+    assert_eq!(c.gear[0].program_slots(&rules), Some((2, 2)));
     assert!(stopped_by(&rules, &c, &third).is_some());
     switch(&rules, &mut c, &evasion, false);
     assert_eq!(stopped_by(&rules, &c, &third), None);
     switch(&rules, &mut c, &third, true);
     assert_eq!(c.check(&rules), Vec::<String>::new());
     switch(&rules, &mut c, &evasion, true);
-    let problem = format!("gear `{LYNX}`: runs 3 autosofts, at most 2");
+    let problem = format!("gear `{LYNX}`: runs 3 programs, at most 2");
     assert!(c.creation_report(&rules).errors.contains(&problem));
+}
+
+/// Buys the program into the item at `place`.
+fn load(rules: &Rules, c: &mut Character, place: &[usize], program: &str) {
+    let program = gear(rules, &format!("software/{program}"));
+    let host = pick_at(&c.gear, place).unwrap().gear(rules).unwrap();
+    assert!(program.goes_into(host));
+    buy(rules, c, &place.to_vec(), new_pick(program));
+}
+
+#[test]
+fn drones_run_programs_beside_autosofts() {
+    let rules = rules();
+    let mut c = gunner(LYNX, &[]);
+    let matrix = |c: &Character| {
+        let auto = c.autopilot(&rules, &c.gear[0]).unwrap();
+        auto.matrix.unwrap()
+    };
+    let will = i32::from(c.attribute(&rules, Attribute::Willpower));
+    // Everything is the Pilot rating of 3.
+    let plain = matrix(&c);
+    assert_eq!(plain.attributes, [3; 4]);
+    assert_eq!(
+        (plain.damage_resistance, plain.trace_defense),
+        (6, will + 3)
+    );
+    assert!(!gear(&rules, "software/hammer").goes_into(gear(&rules, LYNX)));
+
+    run(&rules, &mut c, &[0], "clearsight", 1);
+    load(&rules, &mut c, &[0], "encryption");
+    load(&rules, &mut c, &[0], "armor");
+    assert_eq!(c.gear[0].program_slots(&rules), Some((2, 2)));
+    assert!(c.gear[0].with.last().unwrap().stowed);
+    // Its slots are for autosofts too.
+    load(&rules, &mut c, &[0], "virtual-machine");
+    let evasion = run(&rules, &mut c, &[0], "evasion", 1);
+    assert!(!pick_at(&c.gear, &evasion).unwrap().stowed);
+    assert_eq!(c.gear[0].program_slots(&rules), Some((4, 4)));
+    let now = matrix(&c);
+    assert_eq!(now.attributes[MatrixAttribute::Firewall as usize], 4);
+    assert_eq!(now.damage_resistance, 3 + 4);
+    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert!(
+        !c.creation_report(&rules)
+            .errors
+            .iter()
+            .any(|e| e.contains("programs"))
+    );
+}
+
+#[test]
+fn slaves_use_the_programs_of_the_console() {
+    let rules = rules();
+    let mut c = gunner(LYNX, &[]);
+    let console = gear(&rules, "device/maersk-spider");
+    buy(&rules, &mut c, &vec![], new_pick(console));
+    run(&rules, &mut c, &[1], "clearsight", 4);
+    load(&rules, &mut c, &[1], "armor");
+    load(&rules, &mut c, &[1], "sneak");
+    let values = |c: &Character| {
+        let auto = c.autopilot(&rules, &c.gear[0]).unwrap();
+        let matrix = auto.matrix.unwrap();
+        let dice = (matrix.damage_resistance, matrix.trace_defense);
+        (auto.shared, matrix.programs, dice)
+    };
+    let will = i32::from(c.attribute(&rules, Attribute::Willpower));
+    // As a slave it defends with the better of the owner's Willpower and its own rating.
+    assert_eq!(values(&c), (true, true, (6 + 2, will.max(3) + 3 + 2)));
+    // One program of its own keeps out the autosofts of the console as well.
+    load(&rules, &mut c, &[0], "toolbox");
+    assert_eq!(values(&c), (false, true, (6, will.max(3) + 3)));
+    assert_eq!(tests(&rules, &c, 0)[0], (Autosoft::Clearsight, 2, false));
+    c.gear[0].slaved = false;
+    assert_eq!(values(&c).2.1, will + 3);
 }
 
 #[test]
@@ -188,7 +262,7 @@ fn nothing_fires_itself_without_targeting_for_its_weapon() {
 fn the_duelist_and_the_platform_bring_targeting() {
     let rules = rules();
     let mut c = gunner("drone/ares-duelist", &[]);
-    assert_eq!(c.gear[0].autosoft_slots(&rules), Some((1, 2)));
+    assert_eq!(c.gear[0].program_slots(&rules), Some((1, 2)));
     assert_eq!(c.gear[0].cost(&rules), 4_500);
     assert_eq!(shot(&rules, &c), Some((6, 0, None, None)));
     switch(&rules, &mut c, &vec![0, 0], false);

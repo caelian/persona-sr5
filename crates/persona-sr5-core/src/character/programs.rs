@@ -16,21 +16,30 @@ pub struct Agent {
 
 /// Core p.243-246, p.269, GRW p.241-243, p.267.
 impl GearPick {
-    /// The cyberprograms running on it.
-    fn programs<'a>(&'a self, rules: &'a Rules) -> impl Iterator<Item = (&'a Self, &'a Gear)> {
+    /// The cyberprograms and autosofts running on it.
+    pub(super) fn softs<'a>(
+        &'a self,
+        rules: &'a Rules,
+    ) -> impl Iterator<Item = (&'a Self, &'a Gear)> {
         let on = self.with.iter().filter(|p| !p.stowed);
-        on.filter_map(|p| Some((p, p.gear(rules).filter(|g| g.is_program())?)))
+        on.filter_map(|p| Some((p, p.gear(rules).filter(|g| g.runs_in_host())?)))
     }
 
-    /// How many programs run on it, autosofts too, and how many can; `None` for what is no
-    /// cyberdeck or rigger console.
+    /// The cyberprograms running on it.
+    pub(super) fn programs<'a>(
+        &'a self,
+        rules: &'a Rules,
+    ) -> impl Iterator<Item = (&'a Self, &'a Gear)> {
+        self.softs(rules).filter(|(_, g)| g.is_program())
+    }
+
+    /// How many programs run on it, autosofts too, and how many can; `None` for what runs none.
     pub fn program_slots(&self, rules: &Rules) -> Option<(u32, u32)> {
         let max = self.gear(rules)?.programs_max()?;
         let extra = self.programs(rules).map(|(_, g)| g.extra_program_slots());
         let max = u32::from(max) + extra.sum::<u32>();
-        let autosofts = self.autosoft_slots(rules).map_or(0, |(used, _)| used);
-        let programs = self.programs(rules).map(|(p, _)| u32::from(p.quantity));
-        Some((programs.sum::<u32>() + autosofts, max))
+        let used = self.softs(rules).map(|(p, _)| u32::from(p.quantity));
+        Some((used.sum(), max))
     }
 
     /// Why the program or autosoft can't run on it beside the others.
@@ -39,21 +48,16 @@ impl GearPick {
             let (_, max) = slots.filter(|(used, max)| used >= max)?;
             Some(format!("no {kind} slot left, {max} in all"))
         };
-        let autosofts = self.autosoft_slots(rules);
-        full("autosoft", autosofts.filter(|_| soft.autosoft.is_some())).or_else(|| {
+        let sharing = self.sharing(rules);
+        full("autosoft", sharing.filter(|_| soft.autosoft.is_some())).or_else(|| {
             let (used, max) = self.program_slots(rules)?;
             full("program", Some((used, max + soft.extra_program_slots())))
         })
     }
-}
 
-impl<'a> MatrixPersona<'a> {
-    /// What the programs running beside it add to `to`.
-    pub(super) fn program_bonuses(&self, rules: &'a Rules, to: BonusTo) -> Vec<Bonus<'a>> {
-        let Some((_, device)) = &self.device else {
-            return Vec::new();
-        };
-        let programs = device.programs(rules).flat_map(|(pick, _)| {
+    /// What the programs running on it add to `to`.
+    pub(super) fn program_bonuses<'a>(&'a self, rules: &'a Rules, to: BonusTo) -> Vec<Bonus<'a>> {
+        let programs = self.programs(rules).flat_map(|(pick, _)| {
             let bonuses = pick.bonuses(rules).into_iter();
             bonuses.map(move |b| (pick, b))
         });
@@ -65,11 +69,19 @@ impl<'a> MatrixPersona<'a> {
             by: b.by,
             source: Source::Gear {
                 pick,
-                host: Some(device),
+                host: Some(self),
                 device: true,
             },
         });
         bonuses.collect()
+    }
+}
+
+impl<'a> MatrixPersona<'a> {
+    /// What the programs running beside it add to `to`.
+    pub(super) fn program_bonuses(&self, rules: &'a Rules, to: BonusTo) -> Vec<Bonus<'a>> {
+        let device = self.device.as_ref();
+        device.map_or(Vec::new(), |(_, device)| device.program_bonuses(rules, to))
     }
 
     /// The agent running beside it.

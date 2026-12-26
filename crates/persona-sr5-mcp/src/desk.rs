@@ -421,7 +421,7 @@ fn dice_specialized(pool: &DicePool, name: impl Fn(&str) -> String) -> Map<Strin
 /// What the Pilot of the vehicle or firing platform rolls when nobody controls it.
 fn autopilot(rules: &Rules, c: &Character, pick: &GearPick) -> Option<Value> {
     let auto = c.autopilot(rules, pick)?;
-    let slots = pick.autosoft_slots(rules);
+    let slots = pick.program_slots(rules);
     let tests = auto.tests.iter();
     let tests = tests.map(|t| {
         json!({
@@ -433,9 +433,18 @@ fn autopilot(rules: &Rules, c: &Character, pick: &GearPick) -> Option<Value> {
     });
     Some(json!({
         "initiative": auto.initiative.map(|(value, dice)| format!("{value} + {dice}D6")),
-        "autosofts-running": slots.map(|(used, _)| used),
-        "autosofts-max": slots.map(|(_, max)| max),
-        "autosofts-of-console": auto.shared,
+        // Autosofts too.
+        "programs-running": slots.map(|(used, _)| used),
+        "programs-max": slots.map(|(_, max)| max),
+        "programs-of-console": auto.shared,
+        "matrix": auto.matrix.map(|matrix| {
+            let attributes = MatrixAttribute::ALL.into_iter().zip(matrix.attributes);
+            json!({
+                "attributes": attributes.collect::<BTreeMap<_, _>>(),
+                "matrix-damage-resistance": matrix.damage_resistance,
+                "trace-icon-defense": matrix.trace_defense,
+            })
+        }),
         "tests": tests.collect::<Vec<_>>(),
     }))
 }
@@ -686,7 +695,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
     });
     let habits = c.habits(rules);
     let console = c.console(rules).map(|console| {
-        let sharing = console.autosoft_slots(rules);
+        let sharing = console.sharing(rules);
         let slaves = c.slaves(rules);
         json!({
             "console": gear_label(rules, console),

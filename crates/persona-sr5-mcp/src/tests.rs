@@ -622,7 +622,7 @@ fn drones_run_autosofts() {
     edit(&server, json!([own(clearsight), own(evasion)]), false).unwrap();
     assert_eq!(evade(&read()), json!(["Evasion", 4, true]));
     let on = json!([{ "edit": "switch-gear", "place": [1, 0], "on": true }]);
-    assert!(refused(on).contains("no autosoft slot left"));
+    assert!(refused(on).contains("no program slot left"));
     let rate = json!([{ "edit": "set-gear-rating", "place": [1, 0], "rating": 6 }]);
     assert!(refused(rate).contains("sold with"));
     let console = json!([{ "edit": "slave-vehicle", "vehicle": 0, "on": true }]);
