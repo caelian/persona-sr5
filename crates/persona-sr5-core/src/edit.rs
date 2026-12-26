@@ -43,6 +43,14 @@ pub fn set_or_remove<K: Ord>(map: &mut BTreeMap<K, u8>, key: K, value: u8) {
     }
 }
 
+/// Picks a rule option's choice, or none of its own.
+pub fn set_choice(choices: &mut BTreeMap<String, String>, option: &str, choice: Option<String>) {
+    match choice {
+        Some(choice) => choices.insert(option.to_owned(), choice),
+        None => choices.remove(option),
+    };
+}
+
 /// The shipped rules and a point-buy human, for the edits' tests.
 #[cfg(test)]
 pub(crate) fn rules_and_human() -> (Rules, Character) {

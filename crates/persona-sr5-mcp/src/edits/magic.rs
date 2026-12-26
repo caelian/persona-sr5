@@ -1,0 +1,117 @@
+use persona_sr5_core::character::{MYSTIC_ADEPT, Magic};
+use persona_sr5_core::rules::Drake;
+
+use super::*;
+
+pub fn of(c: &mut Character) -> Result<&mut Magic, String> {
+    c.magic
+        .as_mut()
+        .ok_or("the character has no magic type".into())
+}
+
+pub fn add_free_skill(rules: &Rules, c: &mut Character, id: &str) -> Result<(), String> {
+    known(rules, "skills", id)?;
+    if !c.free_skill_allowed(rules, id) {
+        return Err(format!("`{id}` can't be a free skill, or not one more"));
+    }
+    let choice = c.magic_option(rules).and_then(|o| o.free_skills.as_ref());
+    let free = choice.map_or(0, |choice| choice.rating);
+    let rating = free.max(c.skill_rating(rules, id, None));
+    edit::add_free_skill(c, id.to_owned(), rating, free);
+    Ok(())
+}
+
+pub fn learn<T: Clone + PartialEq>(
+    rules: &Rules,
+    c: &mut Character,
+    list: fn(&mut Magic) -> &mut Vec<T>,
+    pick: &T,
+) -> Result<(), String> {
+    if list(of(c)?).contains(pick) {
+        return Err("the character has learned that already".into());
+    }
+    checked(rules, c, |c| edit::learn(c, list, pick.clone()))
+}
+
+pub fn forget<T: PartialEq>(
+    c: &mut Character,
+    list: fn(&mut Magic) -> &mut Vec<T>,
+    pick: &T,
+) -> Result<(), String> {
+    let learned = list(of(c)?);
+    let place = learned.iter().position(|p| p == pick);
+    learned.remove(place.ok_or("the character has none like that")?);
+    Ok(())
+}
+
+pub fn set_swapped_spells(rules: &Rules, c: &mut Character, spells: u8) -> Result<(), String> {
+    let free = c.magic_option(rules).map_or(0, |o| o.spells);
+    let free = u8::try_from(free).unwrap_or(u8::MAX);
+    within("the swapped spells", spells, 0..=free)?;
+    of(c)?.swapped_spells = spells;
+    Ok(())
+}
+
+pub fn set_power_points(rules: &Rules, c: &mut Character, points: u8) -> Result<(), String> {
+    if points > 0 && of(c)?.kind != MYSTIC_ADEPT {
+        return Err("only a mystic adept buys Power Points".into());
+    }
+    within("the points", points, 0..=c.natural(rules, Attribute::Magic))?;
+    of(c)?.power_points = Some(points).filter(|n| *n > 0);
+    Ok(())
+}
+
+pub fn set_power(
+    rules: &Rules,
+    c: &mut Character,
+    place: usize,
+    level: Option<u8>,
+    way: Option<bool>,
+) -> Result<(), String> {
+    let powers = &of(c)?.powers;
+    let mut pick = at(powers, place, "power")?.clone();
+    let others = powers.iter().enumerate().filter(|(i, _)| *i != place);
+    let discounted = others.filter(|(_, p)| p.way).count();
+    if let Some(level) = level {
+        if pick.mentor {
+            return Err("its level comes from the mentor or tradition".into());
+        }
+        if pick.level.is_none() {
+            return Err("the power has no levels".into());
+        }
+        within("the level", level, 1..=c.power_level_max(rules, &pick))?;
+        pick.level = Some(level);
+    }
+    if let Some(way) = way {
+        if way && discounted >= c.way_discount_max(rules) {
+            return Err("the Way halves the cost of no more powers".into());
+        }
+        pick.way = way;
+    }
+    checked(rules, c, |c| {
+        if let Some(m) = &mut c.magic {
+            m.powers[place] = pick;
+        }
+    })
+}
+
+pub fn edit_mentor(
+    rules: &Rules,
+    c: &mut Character,
+    change: impl FnOnce(&mut QualityPick),
+) -> Result<(), String> {
+    let quality = mentor_quality(rules, c).ok_or("the character has no mentor")?;
+    checked(rules, c, |c| edit::edit_pick(c, &quality, change))
+}
+
+pub fn edit_drake(
+    rules: &Rules,
+    c: &mut Character,
+    change: impl FnOnce(&mut QualityPick, &Drake),
+) -> Result<(), String> {
+    let (pick, drake) = c.drake(rules).ok_or("the character is no drake")?;
+    let quality = pick.id.clone();
+    checked(rules, c, |c| {
+        edit::edit_pick(c, &quality, |pick| change(pick, drake))
+    })
+}

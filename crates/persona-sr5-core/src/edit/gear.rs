@@ -141,6 +141,13 @@ pub fn set_power(rules: &Rules, pick: &mut GearPick, power: PowerPick) {
     pick.power = Some(power);
 }
 
+/// Whether an entry can hold several of the item: of parts only spare clips and the like do, and
+/// what comes for free or has modifications stays a single one.
+pub fn takes_quantity(rules: &Rules, pick: &GearPick, host: Option<&GearPick>) -> bool {
+    let single = pick.factory || !pick.modifications.is_empty();
+    !single && (host.is_none() || pick.gear(rules).is_none_or(Gear::is_reload))
+}
+
 /// Sets the price for one, within what the item can cost.
 pub fn set_price(rules: &Rules, c: &mut Character, place: &Place, price: u32) {
     edit_at(c, place, |p| {

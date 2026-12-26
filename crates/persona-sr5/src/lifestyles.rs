@@ -788,9 +788,7 @@ fn entertainment_offer(
     let LifestylePoints { spent, available } = character.lifestyle_points(rules, pick);
     let fits =
         |new: &EntertainmentPick| spent + u32::from(pick.points_for(rules, new)) <= available;
-    let mut new = EntertainmentPick::new(id.clone());
-    // Out of points, nuyen buy it.
-    new.without_points = !fits(&new) && character.buys_without_points(rules, pick, entertainment);
+    let new = new_entertainment(rules, character, pick, entertainment);
     let (cost, points) = (
         pick.entertainment_cost(rules, &new),
         pick.points_for(rules, &new),

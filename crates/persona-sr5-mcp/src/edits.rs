@@ -1,21 +1,27 @@
 use std::ops::RangeInclusive;
 
+mod gear_details;
+mod lifestyles;
+mod magic;
+
 use persona_sr5_core::character::{
-    Character, Creation, CreationMethod, DrugPhase, GearPick, Grip, KnowledgeKind, Loaded,
-    MENTOR_SPIRIT, MentorSide, PowerPick, Priority, QualityPick, Side, SkillKey,
-    WeaponModification, is_way,
+    Character, ComplexFormPick, Contact, Creation, CreationMethod, DrugPhase, Formula, GearPick,
+    Grip, KnowledgeKind, Level, Loaded, MENTOR_SPIRIT, MentorSide, PowerPick, Priority,
+    QualityPick, RitualPick, Side, SkillKey, WeaponModification, is_way,
 };
 use persona_sr5_core::edit::{self, gear, qualities};
 use persona_sr5_core::names::asked_detail;
 use persona_sr5_core::profiles::Profiles;
 use persona_sr5_core::rules::{
-    Attribute, Gear, GearChoice, LimbPlace, MatrixAttribute, Rules, Weapon,
+    Attribute, CORE_BOOK, Gear, GearCategory, GearChoice, Grade, LifestyleCategory, LimbPlace,
+    MatrixAttribute, Quality, Rules, SpellCategory, Weapon,
 };
 use schemars::JsonSchema;
 use serde::Deserialize;
 
 /// An edit that changes more than the value it sets. Ratings are final ratings; ranks take
-/// free points while there are any and cost Karma after that.
+/// free points while there are any and cost Karma after that. A place in a list counts from 0, as
+/// the edits before have left it; what is added goes to its end.
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(
     tag = "edit",
@@ -24,10 +30,25 @@ use serde::Deserialize;
     deny_unknown_fields
 )]
 pub enum Edit {
+    SetName {
+        name: String,
+    },
     /// The rule profile to follow, by name; its books and rule options apply where the
     /// character has none of its own. Absent for none.
     SetProfile {
         name: Option<String>,
+    },
+    /// Allows a book besides Core, or not; also against the profile. What the character has from
+    /// it stays and becomes a problem.
+    AllowBook {
+        id: String,
+        on: bool,
+    },
+    /// Picks a rule option's choice, `raw` for the rules as written against the profile; absent
+    /// to follow the profile. The other edits of a call still go by the old rules.
+    SetRuleOption {
+        id: String,
+        choice: Option<String>,
     },
     /// Keeps the ranks above the metatype's minimums, up to its maximums.
     SetMetatype {
@@ -40,6 +61,10 @@ pub enum Edit {
     /// Sum to Ten and point-buy need the book `book/rf`.
     SetMethod {
         method: CreationMethod,
+    },
+    /// The play level; point-buy has none.
+    SetLevel {
+        level: Level,
     },
     /// With the Priority method the column that had the letter takes this one's old letter.
     SetPriority {
@@ -61,13 +86,52 @@ pub enum Edit {
     AddFreeSkill {
         id: String,
     },
+    /// The skill keeps its rating.
+    RemoveFreeSkill {
+        id: String,
+    },
+    /// The spell's `version` says whether it needs an `attribute` or a `detail`. Free ones come
+    /// first, more cost Karma.
+    LearnSpell {
+        pick: Formula,
+    },
+    ForgetSpell {
+        pick: Formula,
+    },
+    /// A spell's alchemical version, learned apart from it.
+    LearnPreparation {
+        pick: Formula,
+    },
+    ForgetPreparation {
+        pick: Formula,
+    },
+    LearnRitual {
+        pick: RitualPick,
+    },
+    ForgetRitual {
+        pick: RitualPick,
+    },
+    LearnComplexForm {
+        pick: ComplexFormPick,
+    },
+    ForgetComplexForm {
+        pick: ComplexFormPick,
+    },
+    /// The free spells given up for Karma that only mastery qualities can use.
+    SetSwappedSpells {
+        spells: u8,
+    },
+    /// The Power Points a mystic adept buys with Karma.
+    SetPowerPoints {
+        points: u8,
+    },
     SetAttribute {
         attribute: Attribute,
         rating: Option<u8>,
         /// How many of the ranks points pay for.
         points: Option<u8>,
     },
-    /// Not with point-buy, which has no group ratings.
+    /// Not with point-buy, where the skills are set one by one.
     SetSkillGroup {
         id: String,
         rating: u8,
@@ -84,6 +148,8 @@ pub enum Edit {
         specializations: Option<Vec<String>>,
         /// Not listed in the rules; replaces the ones it has.
         custom_specializations: Option<Vec<String>>,
+        /// How many of the specializations points pay for.
+        specialization_points: Option<u8>,
     },
     /// Adds the knowledge or language skill if there is none of the name.
     SetKnowledge {
@@ -99,17 +165,44 @@ pub enum Edit {
         /// Free text; one at creation, none for a native language. A listed one in brackets
         /// stands for a name to fill in: "Texas Rattlers" for "[Team]".
         specializations: Option<Vec<String>>,
+        /// How many of the specializations points pay for.
+        specialization_points: Option<u8>,
     },
     /// Also removes the qualities that name it.
     RemoveKnowledge {
         name: String,
     },
+    AddContact {
+        name: String,
+        connection: u8,
+        loyalty: u8,
+    },
+    SetContact {
+        /// Its place in `contact`.
+        contact: usize,
+        name: Option<String>,
+        connection: Option<u8>,
+        loyalty: Option<u8>,
+    },
+    RemoveContact {
+        /// Its place in `contact`.
+        contact: usize,
+    },
     /// Ways, the mentor spirit and the drake qualities have edits of their own.
     AddQuality {
         pick: Box<QualityPick>,
     },
+    /// Changes the rating, parts, choice or detail of a quality: `pick` is all of the new one, with
+    /// the same `id`.
+    SetQuality {
+        /// Its place in `quality`.
+        quality: usize,
+        pick: Box<QualityPick>,
+    },
     RemoveQuality {
         id: String,
+        /// Its place in `quality`, for one that is there more than once.
+        quality: Option<usize>,
     },
     /// An adept's Way (a quality); absent for none.
     SetWay {
@@ -124,6 +217,15 @@ pub enum Edit {
     SetMentorSide {
         side: Option<MentorSide>,
     },
+    /// The `magician-choice` of the mentor; absent to clear one it doesn't offer.
+    SetMentorAdvantage {
+        advantage: Option<String>,
+    },
+    /// The skill the mentor's advantage is for, from its `skill-choice`; absent to clear one it
+    /// doesn't offer.
+    SetMentorSkill {
+        skill: Option<String>,
+    },
     /// `quality/drake` or the latent drake quality; absent for none.
     SetDrake {
         id: Option<String>,
@@ -131,9 +233,38 @@ pub enum Edit {
     SetDrakeType {
         id: String,
     },
+    /// The Karma of the Drake quality that is still owed; until it is paid there is no dracoform.
+    SetDrakeOwed {
+        karma: u8,
+    },
+    /// The element of the Elemental Attack; absent for the free one of the drake.
+    SetDrakeElement {
+        id: Option<String>,
+    },
+    /// Buys a power of the dracoform this many times; 0 removes it.
+    SetDrakePower {
+        id: String,
+        times: u8,
+    },
     /// Discounted by the Way when only that makes it affordable.
     AddPower {
         pick: PowerPick,
+    },
+    SetPower {
+        /// Its place in `power`.
+        power: usize,
+        /// Not of one that a mentor or tradition gives.
+        level: Option<u8>,
+        /// The Way halves the cost of one level.
+        way: Option<bool>,
+    },
+    RemovePower {
+        /// Its place in `power`.
+        power: usize,
+    },
+    /// The Karma turned into nuyen.
+    SetGearKarma {
+        karma: u8,
     },
     /// Buys an item, or a part for the item at the place `into`. The rating of a qi focus
     /// follows from its `power`.
@@ -151,6 +282,33 @@ pub enum Edit {
     SetGearRating {
         place: gear::Place,
         rating: u8,
+    },
+    /// How many are bought; of parts only spare clips and speed loaders can be several.
+    SetGearQuantity {
+        place: gear::Place,
+        quantity: u8,
+    },
+    /// The price for one of an item with a `max-cost`.
+    SetGearPrice {
+        place: gear::Place,
+        price: u32,
+    },
+    /// Of an implant, which its parts share.
+    SetGrade {
+        place: gear::Place,
+        grade: Grade,
+    },
+    /// What the item is made for; an item takes only one of these.
+    SetGearPurpose {
+        place: gear::Place,
+        /// The class of weapon, of ammunition.
+        class: Option<GearCategory>,
+        /// The spells, of a focus.
+        spells: Option<SpellCategory>,
+        /// The type of spirit, of a focus.
+        spirit: Option<String>,
+        /// The vehicle or weapon, of an autosoft.
+        model: Option<String>,
     },
     /// A cyberlimb's Strength and Agility before enhancements, from 3 up to the natural
     /// maximum. One that is on the new `side` trades places with it.
@@ -172,6 +330,8 @@ pub enum Edit {
         place: gear::Place,
         /// Its place in `gear`.
         ammo: Option<usize>,
+        /// Only for this one of the item's `weapons`, e.g. to unload just the grenade launcher.
+        way: Option<usize>,
     },
     /// Puts it on or takes it off, or switches an implant and what doesn't work beside it;
     /// starts or stops a skillsoft, an autosoft or a program in what runs it.
@@ -238,6 +398,82 @@ pub enum Edit {
     RemoveGear {
         place: gear::Place,
     },
+    /// For a month and one person until set-lifestyle; the first lifestyle is the primary one.
+    AddLifestyle {
+        id: String,
+    },
+    SetLifestyle {
+        /// Its place in `lifestyle`.
+        lifestyle: usize,
+        /// Drops what the new one can't have.
+        id: Option<String>,
+        /// What the player calls the home; empty for nothing.
+        name: Option<String>,
+        /// Paid in advance.
+        months: Option<u8>,
+        /// Bought for good, for 100 months.
+        permanent: Option<bool>,
+        /// Everyone who lives there, the character included.
+        people: Option<u8>,
+        /// The 1D6 lifestyle points of a lifestyle with `rolls-points`.
+        rolled: Option<u8>,
+    },
+    SetPrimaryLifestyle {
+        /// Its place in `lifestyle`.
+        lifestyle: usize,
+    },
+    RemoveLifestyle {
+        /// Its place in `lifestyle`.
+        lifestyle: usize,
+    },
+    /// Raises a category by levels bought with a lifestyle point each; needs the book `book/rf`.
+    RaiseLifestyle {
+        /// Its place in `lifestyle`.
+        lifestyle: usize,
+        category: LifestyleCategory,
+        /// In all, not on top of those raised before.
+        levels: u8,
+    },
+    /// Adds a lifestyle option for the home, or for one asset in it.
+    AddLifestyleOption {
+        /// Its place in `lifestyle`.
+        lifestyle: usize,
+        /// The asset's place in the `entertainment` of the home.
+        entertainment: Option<usize>,
+        id: String,
+    },
+    RemoveLifestyleOption {
+        /// Its place in `lifestyle`.
+        lifestyle: usize,
+        /// The asset's place in the `entertainment` of the home.
+        entertainment: Option<usize>,
+        id: String,
+    },
+    /// Adds an asset, service or outing. Bought without points when those have run out and the
+    /// rules allow that.
+    AddEntertainment {
+        /// Its place in `lifestyle`.
+        lifestyle: usize,
+        id: String,
+        /// Which bar, club, city, item or sport; for those that are `named`.
+        detail: Option<String>,
+    },
+    SetEntertainment {
+        /// Its place in `lifestyle`.
+        lifestyle: usize,
+        /// Its place in the `entertainment` of the home.
+        entertainment: usize,
+        /// The lifestyle points of one with `max-points`.
+        points: Option<u8>,
+        /// Pays nuyen instead of lifestyle points; needs the book `book/ht`.
+        without_points: Option<bool>,
+    },
+    RemoveEntertainment {
+        /// Its place in `lifestyle`.
+        lifestyle: usize,
+        /// Its place in the `entertainment` of the home.
+        entertainment: usize,
+    },
 }
 
 #[derive(Debug, Clone, Copy, Deserialize, JsonSchema)]
@@ -277,6 +513,24 @@ fn within(what: &str, value: u8, range: RangeInclusive<u8>) -> Result<(), String
     Err(format!("{what} must be from {min} to {max}"))
 }
 
+/// The entry at a place in one of the character's lists.
+fn at<'a, T>(list: &'a [T], place: usize, what: &str) -> Result<&'a T, String> {
+    list.get(place)
+        .ok_or_else(|| format!("no {what} at {place}, there are {}", list.len()))
+}
+
+/// Makes the change, unless that brings an unknown id or a malformed pick.
+fn checked(
+    rules: &Rules,
+    c: &mut Character,
+    change: impl FnOnce(&mut Character),
+) -> Result<(), String> {
+    let before = c.check(rules);
+    change(c);
+    let problem = c.check(rules).into_iter().find(|p| !before.contains(p));
+    problem.map_or(Ok(()), Err)
+}
+
 /// The edit functions trust their caller, so ids and ranges are checked here; what is only
 /// against the creation rules is left to the report.
 fn make(
@@ -286,6 +540,25 @@ fn make(
     edit: &Edit,
 ) -> Result<(), String> {
     match edit {
+        Edit::SetName { name } => c.name.clone_from(name),
+        Edit::AllowBook { id, on } => {
+            let book = rules.books.iter().find(|b| b.id == *id);
+            let book = book.ok_or_else(|| format!("no `{id}` in books"))?;
+            if book.translation_of.is_some() {
+                return Err(format!("`{id}` is a translation, use the original"));
+            }
+            if id == CORE_BOOK {
+                return Err("Core is always allowed".into());
+            }
+            c.rules.allow_book(id, *on);
+        }
+        Edit::SetRuleOption { id, choice } => {
+            known(rules, "options", id)?;
+            if let Some(choice) = choice {
+                rules.choice(id, choice)?;
+            }
+            edit::set_choice(&mut c.rules.choices, id, choice.clone());
+        }
         Edit::SetProfile { name } => {
             c.rules.profile = match name {
                 Some(name) => {
@@ -304,6 +577,10 @@ fn make(
             edit::set_metatype(rules, c, id.clone());
         }
         Edit::SetMethod { method } => edit::set_method(rules, c, *method),
+        Edit::SetLevel { level } => match edit::creation_parts(&mut c.creation) {
+            (_, None) => return Err("point-buy has no play levels".into()),
+            (own, _) => *own = Some(*level).filter(|l| *l != Level::Standard),
+        },
         Edit::SetPriority { column, letter } => {
             if matches!(c.creation, Creation::PointBuy { .. }) {
                 return Err("point-buy has no priorities".into());
@@ -329,10 +606,21 @@ fn make(
             if let Some(id) = id {
                 known(rules, "traditions", id)?;
             }
-            has_magic(c)?;
+            magic::of(c)?;
             edit::set_tradition(rules, c, id.clone());
         }
-        Edit::AddFreeSkill { id } => add_free_skill(rules, c, id)?,
+        Edit::AddFreeSkill { id } => magic::add_free_skill(rules, c, id)?,
+        Edit::RemoveFreeSkill { id } => magic::forget(c, |m| &mut m.free_skills, id)?,
+        Edit::LearnSpell { pick } => magic::learn(rules, c, |m| &mut m.spells, pick)?,
+        Edit::ForgetSpell { pick } => magic::forget(c, |m| &mut m.spells, pick)?,
+        Edit::LearnPreparation { pick } => magic::learn(rules, c, |m| &mut m.preparations, pick)?,
+        Edit::ForgetPreparation { pick } => magic::forget(c, |m| &mut m.preparations, pick)?,
+        Edit::LearnRitual { pick } => magic::learn(rules, c, |m| &mut m.rituals, pick)?,
+        Edit::ForgetRitual { pick } => magic::forget(c, |m| &mut m.rituals, pick)?,
+        Edit::LearnComplexForm { pick } => magic::learn(rules, c, |m| &mut m.complex_forms, pick)?,
+        Edit::ForgetComplexForm { pick } => magic::forget(c, |m| &mut m.complex_forms, pick)?,
+        Edit::SetSwappedSpells { spells } => magic::set_swapped_spells(rules, c, *spells)?,
+        Edit::SetPowerPoints { points } => magic::set_power_points(rules, c, *points)?,
         Edit::SetAttribute {
             attribute,
             rating,
@@ -354,7 +642,7 @@ fn make(
         Edit::SetSkillGroup { id, rating } => {
             known(rules, "skill-groups", id)?;
             if matches!(c.creation, Creation::PointBuy { .. }) {
-                return Err("point-buy has no group ratings: set the skills".into());
+                return Err("with point-buy set the skills instead".into());
             }
             let range = c.free_group_rating(rules, id)..=rules.creation.active_skill_max;
             within("the rating", *rating, range)?;
@@ -367,17 +655,73 @@ fn make(
             let i = i.ok_or_else(|| format!("no knowledge skill `{name}`"))?;
             edit::remove_knowledge(c, i);
         }
-        Edit::AddQuality { pick } => add_quality(rules, c, pick)?,
-        Edit::RemoveQuality { id } => {
-            let mut places = c.qualities.iter().enumerate().filter(|(_, q)| q.id == *id);
-            let place = places.next().map(|(i, _)| i);
-            let place = place.ok_or_else(|| format!("the character has no quality `{id}`"))?;
-            if places.next().is_some() {
-                return Err(format!(
-                    "quality `{id}` is there more than once: use replace_character"
-                ));
+        Edit::AddContact {
+            name,
+            connection,
+            loyalty,
+        } => {
+            let new = Contact {
+                name: name.clone(),
+                connection: *connection,
+                loyalty: *loyalty,
+            };
+            check_contact(rules, &new)?;
+            c.contacts.push(new);
+        }
+        Edit::SetContact {
+            contact: place,
+            name,
+            connection,
+            loyalty,
+        } => {
+            let old = at(&c.contacts, *place, "contact")?;
+            let new = Contact {
+                name: name.as_ref().unwrap_or(&old.name).clone(),
+                connection: connection.unwrap_or(old.connection),
+                loyalty: loyalty.unwrap_or(old.loyalty),
+            };
+            check_contact(rules, &new)?;
+            c.contacts[*place] = new;
+        }
+        Edit::RemoveContact { contact } => {
+            at(&c.contacts, *contact, "contact")?;
+            c.contacts.remove(*contact);
+        }
+        Edit::AddQuality { pick } => {
+            let quality = plain_quality(rules, pick)?;
+            if qualities::clashes(c, None, pick, quality.repeatable) {
+                return Err(format!("quality `{}` is listed already", pick.id));
             }
-            qualities::remove(rules, c, place);
+            qualities::add(rules, c, (**pick).clone(), quality.repeatable);
+        }
+        Edit::SetQuality {
+            quality: place,
+            pick,
+        } => {
+            let old = at(&c.qualities, *place, "quality")?;
+            if old.id != pick.id {
+                return Err(format!("the quality there is `{}`", old.id));
+            }
+            let quality = plain_quality(rules, pick)?;
+            if qualities::clashes(c, Some(*place), pick, quality.repeatable) {
+                return Err(format!("quality `{}` is listed like that already", pick.id));
+            }
+            let new = (**pick).clone();
+            checked(rules, c, |c| c.qualities[*place] = new)?;
+        }
+        Edit::RemoveQuality { id, quality } => {
+            let places = c.qualities.iter().enumerate().filter(|(_, q)| q.id == *id);
+            let places = places.map(|(i, _)| i);
+            let places: Vec<_> = places.filter(|i| quality.is_none_or(|q| q == *i)).collect();
+            match places[..] {
+                [] => return Err(format!("the character has no quality `{id}` there")),
+                [place] => qualities::remove(rules, c, place),
+                _ => {
+                    return Err(format!(
+                        "quality `{id}` is there more than once: give its place as `quality`"
+                    ));
+                }
+            }
         }
         Edit::SetWay { id } => {
             let way = |id: &String| {
@@ -402,6 +746,19 @@ fn make(
             let quality = mentor_quality(rules, c).ok_or("the character has no mentor")?;
             edit::set_mentor_side(rules, c, &quality, *side);
         }
+        Edit::SetMentorAdvantage { advantage } => {
+            magic::edit_mentor(rules, c, |q| q.advantage.clone_from(advantage))?;
+        }
+        Edit::SetMentorSkill { skill } => {
+            magic::edit_mentor(rules, c, |q| q.skill.clone_from(skill))?;
+        }
+        Edit::SetDrakeOwed { karma } => magic::edit_drake(rules, c, |q, _| q.owed = *karma)?,
+        Edit::SetDrakeElement { id } => magic::edit_drake(rules, c, |q, drake| {
+            q.element = id.clone().filter(|id| *id != drake.element);
+        })?,
+        Edit::SetDrakePower { id, times } => magic::edit_drake(rules, c, |q, _| {
+            edit::set_or_remove(&mut q.drake_powers, id.clone(), *times);
+        })?,
         Edit::SetDrake { id } => {
             if let Some(id) = id.as_ref().filter(|id| !edit::is_dracomorphosis(rules, id)) {
                 return Err(format!("quality `{id}` makes no drake"));
@@ -415,7 +772,7 @@ fn make(
             edit::set_drake_type(rules, c, &quality, id);
         }
         Edit::AddPower { pick } => {
-            has_magic(c)?;
+            magic::of(c)?;
             let power = pick.power(rules);
             let power = power.ok_or_else(|| format!("no `{}` in adept-powers", pick.id))?;
             let per_level = power.per_level.is_some();
@@ -424,6 +781,16 @@ fn make(
             if c.magic.iter().flat_map(|m| &m.powers).count() == listed {
                 return Err(format!("power `{}` is listed already", pick.id));
             }
+        }
+        Edit::SetPower { power, level, way } => magic::set_power(rules, c, *power, *level, *way)?,
+        Edit::RemovePower { power } => {
+            let powers = &mut magic::of(c)?.powers;
+            at(powers, *power, "power")?;
+            powers.remove(*power);
+        }
+        Edit::SetGearKarma { karma } => {
+            within("the Karma", *karma, 0..=c.gear_karma_max(rules))?;
+            c.gear_karma = *karma;
         }
         Edit::BuyGear { pick, into } => buy_gear(rules, c, pick, into)?,
         Edit::SetFocusPower { place, power } => {
@@ -449,6 +816,15 @@ fn make(
             within("the rating", *rating, min..=max)?;
             gear::edit_at(c, place, |p| gear::set_rating(rules, p, *rating));
         }
+        Edit::SetGearQuantity { place, quantity } => {
+            gear_details::set_quantity(rules, c, place, *quantity)?;
+        }
+        Edit::SetGearPrice { place, price } => gear_details::set_price(rules, c, place, *price)?,
+        Edit::SetGrade { place, grade } => {
+            gear_at(c, place)?;
+            checked(rules, c, |c| gear::edit_at(c, place, |p| p.grade = *grade))?;
+        }
+        Edit::SetGearPurpose { .. } => gear_details::set_purpose(rules, c, edit)?,
         Edit::CustomizeLimb {
             place,
             strength,
@@ -487,14 +863,13 @@ fn make(
         }
         Edit::SetWeaponHand { place, hand } => {
             let gear = gear_at(c, place)?.gear(rules);
-            let host = gear::pick_at(&c.gear, &place[..place.len() - 1]);
-            let host = host.and_then(|p| p.gear(rules));
+            let host = host_of(c, place).and_then(|p| p.gear(rules));
             if !gear.is_some_and(|g| c.grips(rules, g, host).contains(hand)) {
                 return Err("the item can't be held like that".into());
             }
             gear::set_hand(rules, c, place, *hand);
         }
-        Edit::LoadWeapon { place, ammo } => {
+        Edit::LoadWeapon { place, ammo, way } => {
             let gear = gear_at(c, place)?.gear(rules);
             let ways = gear.map_or(&[][..], |g| &g.weapons);
             let ammo = ammo.map(|i| gear_at(c, &vec![i])).transpose()?;
@@ -503,7 +878,8 @@ fn make(
                 Some(ammo) => ammo.fits(rules, w),
                 None => w.fires.is_some(),
             };
-            let ways: Vec<_> = (0..ways.len()).filter(|i| fits(&ways[*i])).collect();
+            let wanted = (0..ways.len()).filter(|i| way.is_none_or(|way| way == *i));
+            let ways: Vec<_> = wanted.filter(|i| fits(&ways[*i])).collect();
             if ways.is_empty() {
                 return Err("the item does not fire that".into());
             }
@@ -615,26 +991,32 @@ fn make(
             }
             gear::remove(c, place);
         }
+        Edit::AddLifestyle { .. }
+        | Edit::SetLifestyle { .. }
+        | Edit::SetPrimaryLifestyle { .. }
+        | Edit::RemoveLifestyle { .. }
+        | Edit::RaiseLifestyle { .. }
+        | Edit::AddLifestyleOption { .. }
+        | Edit::RemoveLifestyleOption { .. }
+        | Edit::AddEntertainment { .. }
+        | Edit::SetEntertainment { .. }
+        | Edit::RemoveEntertainment { .. } => lifestyles::make(rules, c, edit)?,
     }
     Ok(())
 }
 
-fn has_magic(c: &Character) -> Result<(), String> {
-    c.magic
-        .as_ref()
-        .map(|_| ())
-        .ok_or("the character has no magic type".into())
-}
-
-fn add_free_skill(rules: &Rules, c: &mut Character, id: &str) -> Result<(), String> {
-    known(rules, "skills", id)?;
-    if !c.free_skill_allowed(rules, id) {
-        return Err(format!("`{id}` can't be a free skill, or not one more"));
+fn check_contact(rules: &Rules, contact: &Contact) -> Result<(), String> {
+    let Contact {
+        connection,
+        loyalty,
+        ..
+    } = *contact;
+    let max = rules.creation.contact_karma_max;
+    if connection == 0 || loyalty == 0 || u16::from(connection) + u16::from(loyalty) > max {
+        return Err(format!(
+            "connection and loyalty are at least 1 each and at most {max} together"
+        ));
     }
-    let choice = c.magic_option(rules).and_then(|o| o.free_skills.as_ref());
-    let free = choice.map_or(0, |choice| choice.rating);
-    let rating = free.max(c.skill_rating(rules, id, None));
-    edit::add_free_skill(c, id.to_owned(), rating, free);
     Ok(())
 }
 
@@ -646,6 +1028,7 @@ fn set_skill(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), String
         points,
         specializations,
         custom_specializations,
+        specialization_points,
     } = edit
     else {
         unreachable!("only called for its own edit")
@@ -678,6 +1061,17 @@ fn set_skill(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), String
         within("points", points, 0..=ranks)?;
         edit::edit_skill(rules, c, id, detail, floor, |p| p.points = points);
     }
+    if let Some(points) = *specialization_points {
+        let mut picks = c.skills.iter();
+        let pick = picks.find(|p| p.id == *id && p.detail.as_deref() == detail);
+        let count = pick.map_or(0, |p| {
+            p.specializations.len() + p.custom_specializations.len()
+        });
+        within("specialization points", points, 0..=count as u8)?;
+        edit::edit_skill(rules, c, id, detail, floor, |p| {
+            p.specialization_points = points
+        });
+    }
     Ok(())
 }
 
@@ -690,6 +1084,7 @@ fn set_knowledge(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), St
         points,
         native,
         specializations,
+        specialization_points,
     } = edit
     else {
         unreachable!("only called for its own edit")
@@ -728,6 +1123,11 @@ fn set_knowledge(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), St
         within("points", points, 0..=c.knowledge[i].rating.unwrap_or(0))?;
         edit::edit_knowledge(rules, c, i, |k| k.points = points);
     }
+    if let Some(points) = *specialization_points {
+        let count = c.knowledge[i].specializations.len();
+        within("specialization points", points, 0..=count as u8)?;
+        edit::edit_knowledge(rules, c, i, |k| k.specialization_points = points);
+    }
     if let Some(new_name) = new_name {
         edit::rename_knowledge(c, i, new_name.clone());
     }
@@ -741,7 +1141,8 @@ fn mentor_quality(rules: &Rules, c: &Character) -> Option<String> {
     pick.map(|q| q.id.clone())
 }
 
-fn add_quality(rules: &Rules, c: &mut Character, pick: &QualityPick) -> Result<(), String> {
+/// The pick's quality, unless it has edits of its own.
+fn plain_quality<'a>(rules: &'a Rules, pick: &QualityPick) -> Result<&'a Quality, String> {
     let id = &pick.id;
     let quality = rules.qualities.iter().find(|q| q.id == *id);
     let quality = quality.ok_or_else(|| format!("no `{id}` in qualities"))?;
@@ -757,15 +1158,17 @@ fn add_quality(rules: &Rules, c: &mut Character, pick: &QualityPick) -> Result<(
     if let Some(edit) = own_edit {
         return Err(format!("use {edit} for quality `{id}`"));
     }
-    if qualities::clashes(c, None, pick, quality.repeatable) {
-        return Err(format!("quality `{id}` is listed already"));
-    }
-    qualities::add(rules, c, pick.clone(), quality.repeatable);
-    Ok(())
+    Ok(quality)
 }
 
 fn gear_at<'a>(c: &'a Character, place: &gear::Place) -> Result<&'a GearPick, String> {
     gear::pick_at(&c.gear, place).ok_or_else(|| format!("no gear at {place:?}"))
+}
+
+/// The item that the one at `place` is a part of.
+fn host_of<'a>(c: &'a Character, place: &gear::Place) -> Option<&'a GearPick> {
+    let (_, host) = place.split_last()?;
+    gear::pick_at(&c.gear, host)
 }
 
 fn buy_gear(

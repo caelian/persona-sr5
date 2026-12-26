@@ -2,7 +2,7 @@ use std::io::{Read as _, Write as _};
 use std::net::TcpStream;
 use std::sync::MutexGuard;
 
-use persona_sr5_core::character::{CreationMethod, KnowledgeKind, LifestylePick, Profile};
+use persona_sr5_core::character::{CreationMethod, KnowledgeKind, Level, LifestylePick, Profile};
 use persona_sr5_core::profiles::Profiles;
 use rmcp::model::{CallToolRequestParams, CallToolResult};
 use rmcp::service::RunningService;
@@ -862,6 +862,305 @@ fn absurd_documents_are_answered() {
         ]);
         edit(&server, edits, false).unwrap();
     }
+}
+
+/// Each edit is refused, and says why.
+fn refused(server: &Server, edits: Value) {
+    for one in edits.as_array().unwrap() {
+        let answer = edit(server, json!([one]), true);
+        assert!(answer.is_err(), "{one} was made");
+    }
+}
+
+#[test]
+fn edits_of_the_basics() {
+    let server = started();
+    let edits = json!([
+        { "edit": "set-name", "name": "Ann" },
+        { "edit": "set-level", "level": "street" },
+        { "edit": "allow-book", "id": "book/rf", "on": true },
+        { "edit": "set-rule-option", "id": "option/uncouth-points", "choice": "karma-only" },
+        { "edit": "set-gear-karma", "karma": 2 },
+        { "edit": "add-contact", "name": "Fixer", "connection": 3, "loyalty": 2 },
+        { "edit": "add-contact", "name": "Bartender", "connection": 1, "loyalty": 1 },
+        { "edit": "set-contact", "contact": 1, "loyalty": 4 },
+        { "edit": "remove-contact", "contact": 0 },
+        { "edit": "set-skill", "id": "skill/pistols", "rating": 2,
+          "specializations": ["revolvers"], "specialization-points": 0 },
+    ]);
+    edit(&server, edits, false).unwrap();
+    let c = only(&server.desk());
+    assert_eq!((c.name.as_str(), c.gear_karma), ("Ann", 2));
+    assert_eq!(c.creation.level(), Some(Level::Street));
+    assert!(c.rules.allows("book/rf"));
+    assert_eq!(c.rules.choices["option/uncouth-points"], "karma-only");
+    let contacts = json!([{ "name": "Bartender", "connection": 1, "loyalty": 4 }]);
+    assert_eq!(json!(c.contacts), contacts);
+    assert_eq!(c.skills[0].specialization_points, 0);
+    refused(
+        &server,
+        json!([
+            { "edit": "allow-book", "id": "book/sr5", "on": false },
+            { "edit": "allow-book", "id": "book/nope", "on": true },
+            { "edit": "set-rule-option", "id": "option/uncouth-points", "choice": "nope" },
+            { "edit": "set-gear-karma", "karma": 200 },
+            { "edit": "set-contact", "contact": 0, "connection": 4 },
+            { "edit": "remove-contact", "contact": 1 },
+            { "edit": "set-skill", "id": "skill/pistols", "specialization-points": 2 },
+        ]),
+    );
+
+    let edits = json!([{ "edit": "set-method", "method": "point-buy" }]);
+    edit(&server, edits, false).unwrap();
+    let edits = json!([{ "edit": "set-level", "level": "prime" }]);
+    refused(&server, edits);
+}
+
+#[test]
+fn edits_of_spells_forms_and_powers() {
+    let server = started();
+    let stream = json!({ "id": "spell/acid-stream" });
+    let life = json!({ "id": "spell/detect-life-form", "detail": "elves" });
+    let curse = json!({ "id": "ritual/curse" });
+    let edits = json!([
+        { "edit": "set-magic-type", "id": "magic-type/magician" },
+        { "edit": "learn-spell", "pick": stream },
+        { "edit": "learn-spell", "pick": life },
+        { "edit": "learn-preparation", "pick": stream },
+        { "edit": "learn-ritual", "pick": curse },
+    ]);
+    edit(&server, edits, false).unwrap();
+    refused(
+        &server,
+        json!([
+            { "edit": "learn-spell", "pick": stream },
+            { "edit": "learn-spell", "pick": { "id": "spell/nope" } },
+            { "edit": "learn-spell", "pick": { "id": "spell/detect-life-form" } },
+            { "edit": "forget-preparation", "pick": life },
+            { "edit": "set-power-points", "points": 1 },
+            { "edit": "set-swapped-spells", "spells": 100 },
+        ]),
+    );
+    let edits = json!([
+        { "edit": "forget-spell", "pick": stream },
+        { "edit": "forget-preparation", "pick": stream },
+        { "edit": "forget-ritual", "pick": curse },
+    ]);
+    edit(&server, edits, false).unwrap();
+    let magic = only(&server.desk()).magic.unwrap();
+    assert_eq!(json!(magic.spells), json!([life]));
+    assert!(magic.preparations.is_empty() && magic.rituals.is_empty());
+
+    // A mentor's own choices.
+    let edits = json!([
+        { "edit": "set-mentor", "id": "mentor/oak" },
+        { "edit": "set-mentor-advantage", "advantage": "air" },
+    ]);
+    edit(&server, edits, false).unwrap();
+    let edits = json!([{ "edit": "set-mentor-advantage", "advantage": "health" }]);
+    refused(&server, edits);
+    let edits = json!([
+        { "edit": "set-mentor", "id": "mentor/cat" },
+        { "edit": "set-mentor-skill", "skill": "skill/sneaking" },
+    ]);
+    edit(&server, edits, false).unwrap();
+    let c = only(&server.desk());
+    assert_eq!(c.qualities[0].skill.as_deref(), Some("skill/sneaking"));
+
+    let form = json!({
+        "id": "complex-form/diffusion-of-matrix-attribute",
+        "matrix-attribute": "firewall",
+    });
+    let edits = json!([
+        { "edit": "set-mentor" },
+        { "edit": "set-magic-type", "id": "magic-type/technomancer" },
+        { "edit": "learn-complex-form", "pick": form },
+    ]);
+    edit(&server, edits, false).unwrap();
+    let forms = only(&server.desk()).magic.unwrap().complex_forms;
+    assert_eq!(json!(forms), json!([form]));
+    let edits = json!([{ "edit": "forget-complex-form", "pick": form }]);
+    edit(&server, edits, false).unwrap();
+
+    let sense = json!({ "id": "adept-power/combat-sense", "level": 1 });
+    let edits = json!([
+        { "edit": "set-priority", "column": "magic", "letter": "A" },
+        { "edit": "set-magic-type", "id": "magic-type/mystic-adept" },
+        { "edit": "set-power-points", "points": 3 },
+        { "edit": "add-power", "pick": sense },
+        { "edit": "add-power", "pick": { "id": "adept-power/astral-perception" } },
+        { "edit": "set-power", "power": 0, "level": 2 },
+        { "edit": "remove-power", "power": 1 },
+    ]);
+    edit(&server, edits, false).unwrap();
+    let magic = only(&server.desk()).magic.unwrap();
+    assert_eq!((magic.power_points, magic.powers.len()), (Some(3), 1));
+    assert_eq!(magic.powers[0].level, Some(2));
+    refused(
+        &server,
+        json!([
+            { "edit": "set-power", "power": 0, "level": 100 },
+            // No Way to discount it.
+            { "edit": "set-power", "power": 0, "way": true },
+            { "edit": "remove-power", "power": 1 },
+        ]),
+    );
+}
+
+#[test]
+fn edits_of_qualities_and_drakes() {
+    let server = started();
+    let addiction = |detail: &str| {
+        json!({ "id": "quality/addiction", "detail": detail, "dependency": "physiological",
+            "parts": { "severity": "mild" } })
+    };
+    let pain = |rating: u8| json!({ "id": "quality/high-pain-tolerance", "rating": rating });
+    let edits = json!([
+        { "edit": "add-quality", "pick": pain(1) },
+        { "edit": "add-quality", "pick": addiction("a") },
+        { "edit": "add-quality", "pick": addiction("b") },
+        { "edit": "set-quality", "quality": 0, "pick": pain(3) },
+    ]);
+    edit(&server, edits, false).unwrap();
+    refused(
+        &server,
+        json!([
+            { "edit": "set-quality", "quality": 0, "pick": pain(9) },
+            { "edit": "set-quality", "quality": 1, "pick": pain(1) },
+            { "edit": "set-quality", "quality": 1, "pick": addiction("b") },
+            { "edit": "remove-quality", "id": "quality/addiction" },
+            { "edit": "remove-quality", "id": "quality/addiction", "quality": 0 },
+            { "edit": "set-drake-owed", "karma": 1 },
+        ]),
+    );
+    let edits = json!([
+        { "edit": "remove-quality", "id": "quality/addiction", "quality": 1 },
+        { "edit": "allow-book", "id": "book/hs", "on": true },
+        { "edit": "set-drake", "id": "quality/drake" },
+        { "edit": "set-drake-type", "id": "drake-type/eastern" },
+        { "edit": "set-drake-owed", "karma": 5 },
+        { "edit": "set-drake-power", "id": "drake-power/fangs", "times": 1 },
+        { "edit": "set-drake-power", "id": "drake-power/tail", "times": 1 },
+        { "edit": "set-drake-power", "id": "drake-power/tail", "times": 0 },
+    ]);
+    edit(&server, edits, false).unwrap();
+    let c = only(&server.desk());
+    assert_eq!(c.qualities[0].rating, Some(3));
+    assert_eq!(c.qualities[1].detail.as_deref(), Some("b"));
+    let drake = c.qualities.last().unwrap();
+    assert_eq!(drake.owed, 5);
+    assert_eq!(json!(drake.drake_powers), json!({ "drake-power/fangs": 1 }));
+    refused(
+        &server,
+        json!([
+            { "edit": "set-drake-power", "id": "drake-power/claws", "times": 1 },
+            { "edit": "set-drake-power", "id": "drake-power/fangs", "times": 2 },
+            { "edit": "set-drake-element", "id": "element/nope" },
+            { "edit": "set-drake-owed", "karma": 255 },
+        ]),
+    );
+}
+
+#[test]
+fn edits_of_what_an_item_is_like() {
+    let server = started();
+    let apds = json!({ "id": "ammo/apds", "class": "heavy-pistols" });
+    let edits = json!([
+        { "edit": "buy-gear", "pick": apds },
+        { "edit": "set-gear-quantity", "place": [0], "quantity": 4 },
+        { "edit": "set-gear-purpose", "place": [0], "class": "assault-rifles" },
+        { "edit": "buy-gear", "pick": { "id": "clothing/clothing" } },
+        { "edit": "set-gear-price", "place": [1], "price": 500 },
+        { "edit": "buy-gear", "pick": { "id": "cyber/cybereyes", "rating": 1 } },
+        { "edit": "set-grade", "place": [2], "grade": "alphaware" },
+        { "edit": "buy-gear", "pick": { "id": "weapon/ares-alpha" } },
+        { "edit": "buy-gear", "pick": { "id": "explosive/flash-bang" } },
+        { "edit": "load-weapon", "place": [3], "ammo": 0 },
+        { "edit": "load-weapon", "place": [3], "ammo": 4 },
+        // Only the grenade launcher.
+        { "edit": "load-weapon", "place": [3], "way": 1 },
+    ]);
+    edit(&server, edits, false).unwrap();
+    let gear = only(&server.desk()).gear;
+    assert_eq!(gear[0].quantity, 4);
+    assert_eq!(json!(gear[0].class), "assault-rifles");
+    assert_eq!(gear[1].price, Some(500));
+    assert_eq!(json!(gear[2].grade), "alphaware");
+    assert_eq!(gear[3].loaded.len(), 1);
+    assert_eq!(gear[3].loaded[0].id, "ammo/apds");
+    refused(
+        &server,
+        json!([
+            { "edit": "set-gear-quantity", "place": [0], "quantity": 0 },
+            { "edit": "set-gear-purpose", "place": [0], "spells": "combat" },
+            { "edit": "set-gear-purpose", "place": [0], "model": "weapon/ares-alpha" },
+            { "edit": "set-gear-price", "place": [0], "price": 5 },
+            { "edit": "set-gear-price", "place": [1], "price": 5_000_000 },
+            { "edit": "set-grade", "place": [1], "grade": "alphaware" },
+            { "edit": "load-weapon", "place": [3], "ammo": 0, "way": 1 },
+        ]),
+    );
+}
+
+#[test]
+fn edits_of_lifestyles() {
+    let server = started();
+    let edits = json!([
+        { "edit": "allow-book", "id": "book/rf", "on": true },
+        { "edit": "allow-book", "id": "book/ht", "on": true },
+        { "edit": "add-lifestyle", "id": "lifestyle/low" },
+        { "edit": "add-lifestyle", "id": "lifestyle/low" },
+        { "edit": "set-lifestyle", "lifestyle": 1, "id": "lifestyle/middle", "name": "Loft",
+          "months": 3, "people": 2 },
+        { "edit": "set-primary-lifestyle", "lifestyle": 1 },
+        { "edit": "remove-lifestyle", "lifestyle": 1 },
+        { "edit": "raise-lifestyle", "lifestyle": 0, "category": "security", "levels": 1 },
+        { "edit": "add-lifestyle-option", "lifestyle": 0, "id": "lifestyle-option/cramped" },
+        { "edit": "add-entertainment", "lifestyle": 0, "id": "entertainment/garage-car" },
+        { "edit": "add-lifestyle-option", "lifestyle": 0, "entertainment": 0,
+          "id": "lifestyle-option/work-area-workplace" },
+        { "edit": "add-entertainment", "lifestyle": 0, "id": "entertainment/greenhouse" },
+        { "edit": "remove-entertainment", "lifestyle": 0, "entertainment": 1 },
+    ]);
+    edit(&server, edits, false).unwrap();
+    let home = json!([{
+        "id": "lifestyle/middle",
+        "name": "Loft",
+        "months": 3,
+        "people": 2,
+        "options": ["lifestyle-option/cramped"],
+        "raised": { "security": 1 },
+        "entertainment": [{
+            "id": "entertainment/garage-car",
+            "options": ["lifestyle-option/work-area-workplace"],
+        }],
+    }]);
+    assert_eq!(json!(only(&server.desk()).lifestyles), home);
+    refused(
+        &server,
+        json!([
+            { "edit": "add-lifestyle", "id": "lifestyle/nope" },
+            { "edit": "set-lifestyle", "lifestyle": 0, "months": 0 },
+            { "edit": "set-lifestyle", "lifestyle": 0, "months": 100 },
+            { "edit": "set-lifestyle", "lifestyle": 0, "rolled": 3 },
+            { "edit": "set-primary-lifestyle", "lifestyle": 1 },
+            { "edit": "raise-lifestyle", "lifestyle": 0, "category": "security", "levels": 9 },
+            { "edit": "add-lifestyle-option", "lifestyle": 0, "id": "lifestyle-option/cramped" },
+            { "edit": "remove-lifestyle-option", "lifestyle": 0, "id": "lifestyle-option/thrifty" },
+            { "edit": "add-entertainment", "lifestyle": 0, "id": "entertainment/gym",
+              "detail": "named" },
+            { "edit": "set-entertainment", "lifestyle": 0, "entertainment": 0, "points": 9 },
+        ]),
+    );
+    let edits = json!([
+        { "edit": "remove-lifestyle-option", "lifestyle": 0, "id": "lifestyle-option/cramped" },
+        { "edit": "set-entertainment", "lifestyle": 0, "entertainment": 0,
+          "without-points": true },
+    ]);
+    edit(&server, edits, false).unwrap();
+    let c = only(&server.desk());
+    let home = &c.lifestyles[0];
+    assert!(home.options.is_empty() && home.entertainments[0].without_points);
 }
 
 #[test]

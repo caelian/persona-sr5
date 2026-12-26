@@ -920,10 +920,9 @@ fn row(
     }
     if columns.quantity {
         let mut steps = cell(STEPPER).flex_none();
-        // What comes for free or has modifications stays a single one.
-        let single = pick.factory || !pick.modifications.is_empty();
-        let single = single && pick.quantity == 1;
-        if gear.is_none_or(|g| counted(g, host)) && shows_quantity(gear, pick) && !single {
+        // More than one can always be lowered.
+        let several = pick.quantity != 1 || takes_quantity(rules, pick, host);
+        if several && shows_quantity(gear, pick) {
             let place = at();
             let set = move |_: &Rules, c: &mut Character, n| edit_at(c, &place, |p| p.quantity = n);
             let range = near(pick.quantity, [1, u8::MAX]);
@@ -1105,11 +1104,6 @@ fn rating_max(
         taker.is_none_or(|h| h.takes_rating(gear, Some(n))) && room.is_none_or(|room| more <= room)
     };
     (min..=max).rev().find(fitting).unwrap_or(max)
-}
-
-/// Whether several are bought in one row: of parts only spare clips and the like are.
-fn counted(gear: &Gear, host: Option<&GearPick>) -> bool {
-    host.is_none() || gear.is_reload()
 }
 
 /// The part of `min` to `max` around the `value`, to keep its stepper to two buttons.
@@ -1857,7 +1851,7 @@ fn draft_choices(
         };
         lines.push(line(title.into(), usual, false, cx));
     }
-    if counted(gear, host) && !bought_singly(gear) {
+    if takes_quantity(rules, pick, host) && !bought_singly(gear) {
         let range = near(pick.quantity, [1, u8::MAX]);
         let steps = steps(
             "draft-quantity".into(),

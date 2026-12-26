@@ -60,17 +60,6 @@ fn profile_menu(character: &Character, cx: &mut Context<Persona>) -> Div {
     div().h_flex().gap_2().child(pick).child(edit)
 }
 
-pub(super) fn set_choice(
-    choices: &mut BTreeMap<String, String>,
-    option: &str,
-    choice: Option<String>,
-) {
-    match choice {
-        Some(choice) => choices.insert(option.to_owned(), choice),
-        None => choices.remove(option),
-    };
-}
-
 /// One select per rule option. Under a `profile` an option without a choice follows it.
 pub(super) fn option_list(
     rules: &Rules,

@@ -53,10 +53,9 @@ const STEPS: &str = "\
 requirements and book pages. Every id in a character comes from there. The category `build` \
 has the priority table (`priority`), the creation limits (`creation`) and point-buy costs \
 (`point-buy`).
-3. Use edit_character for what it offers: it also adjusts what depends on the value and \
-spends free points first. Set everything else (contacts, lifestyles, spells, play level, allowed books, \
-rule options, details of picks) by sending the changed read_character document to \
-replace_character.
+3. Use edit_character: it has an edit for everything the player can change in the app, adjusts \
+what depends on the value and spends free points first. replace_character is only for a whole \
+document at once; it adjusts nothing.
 4. Every change answers with the `changes` in words, the problems left, the budgets and the \
 `losses`: what the character no longer has. dry_run shows the answer without the change. A \
 finished character has no errors, and the player knows about the warnings.

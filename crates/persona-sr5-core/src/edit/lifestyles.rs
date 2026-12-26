@@ -35,6 +35,20 @@ pub fn set_lifestyle(rules: &Rules, c: &mut Character, at: usize, id: String) {
     }
 }
 
+/// The entertainment as it is added to the home: out of points, nuyen buy it.
+pub fn new_entertainment(
+    rules: &Rules,
+    c: &Character,
+    pick: &LifestylePick,
+    entertainment: &Entertainment,
+) -> EntertainmentPick {
+    let mut new = EntertainmentPick::new(entertainment.id.clone());
+    let LifestylePoints { spent, available } = c.lifestyle_points(rules, pick);
+    let fits = spent + u32::from(pick.points_for(rules, &new)) <= available;
+    new.without_points = !fits && c.buys_without_points(rules, pick, entertainment);
+    new
+}
+
 /// Raises the category by this many levels.
 pub fn set_raised(pick: &mut LifestylePick, category: LifestyleCategory, levels: u8) {
     if levels == 0 {
