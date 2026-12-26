@@ -24,6 +24,8 @@ pub struct PointBuy {
     /// Per spell, preparation or ritual.
     pub spell: u16,
     pub complex_form: u16,
+    /// Per task a sprite registered at creation owes.
+    pub sprite_task: u16,
     /// Per Power Point a mystic adept buys.
     pub power_point: u16,
     pub contact_karma_per_charisma: u16,

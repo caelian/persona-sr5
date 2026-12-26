@@ -1,0 +1,19 @@
+["sprite/courier"]
+name = "Kurier-Sprite"
+source = { book = "book/sr5-de", page = 256 }
+
+["sprite/crack"]
+name = "Infiltrator-Sprite"
+source = { book = "book/sr5-de", page = 255 }
+
+["sprite/data"]
+name = "Daten-Sprite"
+source = { book = "book/sr5-de", page = 255 }
+
+["sprite/fault"]
+name = "Stör-Sprite"
+source = { book = "book/sr5-de", page = 256 }
+
+["sprite/machine"]
+name = "Maschinen-Sprite"
+source = { book = "book/sr5-de", page = 256 }

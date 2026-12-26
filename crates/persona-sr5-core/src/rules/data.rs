@@ -713,6 +713,37 @@ pub enum FormTarget {
     Technomancer,
 }
 
+/// Core p.258-259, GRW p.255-256.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Sprite {
+    pub id: String,
+    /// Added to the Level.
+    pub attributes: BTreeMap<MatrixAttribute, i8>,
+    /// Added to Level x 2.
+    pub initiative: u8,
+    /// Have the Level as their rating.
+    pub skills: Vec<String>,
+    pub powers: Vec<String>,
+}
+
+/// The skill with the Level.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SpriteTest {
+    pub skill: String,
+    pub limit: MatrixAttribute,
+}
+
+/// Core p.256-257, GRW p.254.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SpritePower {
+    pub id: String,
+    /// Absent for powers without a test.
+    pub test: Option<SpriteTest>,
+}
+
 /// Core p.369, GRW p.372; its levels and points Run Faster p.216-218, SL p.220-223.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]

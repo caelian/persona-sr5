@@ -7,7 +7,7 @@ mod magic;
 use persona_sr5_core::character::{
     Character, ComplexFormPick, Contact, Creation, CreationMethod, DrugPhase, Formula, GearPick,
     Grip, KnowledgeKind, Level, Loaded, MENTOR_SPIRIT, MentorSide, PowerPick, Priority,
-    QualityPick, RitualPick, Side, SkillKey, WeaponModification, is_way,
+    QualityPick, RitualPick, Side, SkillKey, SpritePick, WeaponModification, is_way,
 };
 use persona_sr5_core::edit::{self, gear, qualities};
 use persona_sr5_core::names::asked_detail;
@@ -116,6 +116,19 @@ pub enum Edit {
     },
     ForgetComplexForm {
         pick: ComplexFormPick,
+    },
+    /// The sprite's Level is the Resonance.
+    RegisterSprite {
+        pick: SpritePick,
+    },
+    SetSpriteTasks {
+        /// Its place in `sprite`.
+        sprite: usize,
+        tasks: u8,
+    },
+    RemoveSprite {
+        /// Its place in `sprite`.
+        sprite: usize,
     },
     /// The free spells given up for Karma that only mastery qualities can use.
     SetSwappedSpells {
@@ -623,6 +636,18 @@ fn make(
         Edit::ForgetRitual { pick } => magic::forget(c, |m| &mut m.rituals, pick)?,
         Edit::LearnComplexForm { pick } => magic::learn(rules, c, |m| &mut m.complex_forms, pick)?,
         Edit::ForgetComplexForm { pick } => magic::forget(c, |m| &mut m.complex_forms, pick)?,
+        Edit::RegisterSprite { pick } => {
+            magic::edit_sprites(rules, c, |sprites| sprites.push(pick.clone()))?;
+        }
+        Edit::SetSpriteTasks { sprite, tasks } => {
+            at(&magic::of(c)?.sprites, *sprite, "sprite")?;
+            magic::edit_sprites(rules, c, |sprites| sprites[*sprite].tasks = *tasks)?;
+        }
+        Edit::RemoveSprite { sprite } => {
+            let sprites = &mut magic::of(c)?.sprites;
+            at(sprites, *sprite, "sprite")?;
+            sprites.remove(*sprite);
+        }
         Edit::SetSwappedSpells { spells } => magic::set_swapped_spells(rules, c, *spells)?,
         Edit::SetPowerPoints { points } => magic::set_power_points(rules, c, *points)?,
         Edit::SetAttribute {

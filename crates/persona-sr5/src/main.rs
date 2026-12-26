@@ -36,7 +36,8 @@ use persona_sr5_core::character::{
     KnowledgePick, LETTERS, Level, LifestyleCost, Loaded, MENTOR_SPIRIT, MYSTIC_ADEPT, Magic,
     MentorSide, NATURAL, PowerPick, Priorities, Priority, Profile, QualityPick, RitualPick,
     RuleChoices, SPECIALIZATION_DICE, Scope, Side, SkillKey, SkillPick, Source, SourceBonus,
-    Specialized, Value, is_mastery, is_way, mentor_offers_skill, power_allows_skill, power_cost,
+    Specialized, SpritePick, Value, is_mastery, is_way, mentor_offers_skill, power_allows_skill,
+    power_cost,
 };
 use persona_sr5_core::edit::*;
 use persona_sr5_core::files::replace_file;
@@ -48,7 +49,7 @@ use persona_sr5_core::rules::{
     Legality, LimbPlace, Limit, MagicOption, MagicType, MatrixAttribute, MatrixTest, MentorKind,
     MentorSpirit, PoolTarget, PowerChoice, PriorityRow, Quality, QualityKind, RAW, Repeatable,
     ResonanceTest, Rules, Skill, SkillCategory, SkillRef, SkillSet, Spell, SpellCategory,
-    SpellRange, SpellVersion, Stat, Test, Tradition, chooses_dependency, chooses_group,
+    SpellRange, SpellVersion, Sprite, Stat, Test, Tradition, chooses_dependency, chooses_group,
     chooses_limit, chooses_matrix_action, chooses_skill, chooses_spirit, data_dir,
 };
 
@@ -540,7 +541,9 @@ fn shown_tabs(rules: &Rules, character: &Character) -> Vec<Tab> {
     {
         shown.push(Tab::Magic);
     }
-    if attribute == Some(Attribute::Resonance) || leftover(|m| !m.complex_forms.is_empty()) {
+    if attribute == Some(Attribute::Resonance)
+        || leftover(|m| !m.complex_forms.is_empty() || !m.sprites.is_empty())
+    {
         shown.push(Tab::Resonance);
     }
     if character.drake(rules).is_some() {

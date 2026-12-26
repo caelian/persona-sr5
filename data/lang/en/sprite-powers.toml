@@ -1,0 +1,65 @@
+["sprite-power/camouflage"]
+name = "Camouflage"
+source = { book = "book/sr5", page = 256 }
+notes = [
+    "Hides a file in another: only a Matrix Perception Test for that very file finds it, the sprite needs one too",
+]
+
+["sprite-power/cookie"]
+name = "Cookie"
+source = { book = "book/sr5", page = 256 }
+notes = [
+    "Against Intuition + Firewall",
+    "The persona carries a file running silent, protected with the Level, that logs what it does; net hits are the detail",
+]
+
+["sprite-power/diagnostics"]
+name = "Diagnostics"
+source = { book = "book/sr5", page = 257 }
+notes = [
+    "With any hits, +1 limit to use or repair the device and +1 die per hit, while the sprite does nothing else",
+]
+
+["sprite-power/electron-storm"]
+name = "Electron Storm"
+source = { book = "book/sr5", page = 257 }
+notes = [
+    "Against Intuition + Firewall",
+    "DV Level Matrix damage at once and with each further action, and 2 noise, until the sprite takes Matrix damage",
+]
+
+["sprite-power/gremlins"]
+name = "Gremlins"
+source = { book = "book/sr5", page = 257 }
+notes = [
+    "Against Device Rating + Firewall",
+    "The device glitches, critically with 4 net hits",
+]
+
+["sprite-power/hash"]
+name = "Hash"
+source = { book = "book/sr5", page = 257 }
+notes = [
+    "Only the sprite can open the file it carries, for Level x 10 Combat Turns per use; the file is lost if the sprite is destroyed",
+]
+
+["sprite-power/stability"]
+name = "Stability"
+source = { book = "book/sr5", page = 257 }
+notes = [
+    "On a persona or device it has a mark on: no glitches, critical ones are normal ones",
+]
+
+["sprite-power/suppression"]
+name = "Suppression"
+source = { book = "book/sr5", page = 257 }
+notes = [
+    "IC of the host it is in starts Level / 2 Combat Turns later, rounded up",
+]
+
+["sprite-power/watermark"]
+name = "Watermark"
+source = { book = "book/sr5", page = 257 }
+notes = [
+    "A message on an icon that only Resonance beings see, until it is erased",
+]

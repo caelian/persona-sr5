@@ -122,6 +122,15 @@ impl Character {
                     _ => {}
                 }
             }
+            for pick in &magic.sprites {
+                let name = format!("sprite `{}`", pick.id);
+                if pick.sprite(rules).is_none() {
+                    errors.push(format!("unknown {name}"));
+                }
+                if pick.tasks == 0 {
+                    errors.push(format!("{name}: needs at least one task"));
+                }
+            }
             for (i, pick) in magic.powers.iter().enumerate() {
                 let name = format!("power `{}`", pick.id);
                 let Some(power) = pick.power(rules) else {
@@ -520,7 +529,7 @@ impl Character {
             let items = self.gear.iter().flat_map(GearPick::all);
             own.chain(items.filter_map(|p| p.power.as_ref()))
         };
-        let picks: [(&str, &str, Vec<&String>); 20] = [
+        let picks: [(&str, &str, Vec<&String>); 21] = [
             ("metatypes", "metatype", vec![&self.metatype]),
             (
                 "magic-types",
@@ -626,6 +635,11 @@ impl Character {
                 "complex-forms",
                 "complex form",
                 magic.map_or(vec![], |m| m.complex_forms.iter().map(|p| &p.id).collect()),
+            ),
+            (
+                "sprites",
+                "sprite",
+                magic.map_or(vec![], |m| m.sprites.iter().map(|p| &p.id).collect()),
             ),
             (
                 "gear",

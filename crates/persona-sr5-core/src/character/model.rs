@@ -221,6 +221,8 @@ pub struct Magic {
         skip_serializing_if = "Vec::is_empty"
     )]
     pub complex_forms: Vec<ComplexFormPick>,
+    #[serde(default, rename = "sprite", skip_serializing_if = "Vec::is_empty")]
+    pub sprites: Vec<SpritePick>,
 }
 
 /// A learned spell; `attribute` or `detail` names the version for spells
@@ -252,6 +254,21 @@ pub struct ComplexFormPick {
     pub id: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub matrix_attribute: Option<MatrixAttribute>,
+}
+
+/// A registered sprite; its Level is the Resonance.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct SpritePick {
+    pub id: String,
+    /// The tasks it owes, at least one.
+    pub tasks: u8,
+}
+
+impl SpritePick {
+    pub fn sprite<'a>(&self, rules: &'a Rules) -> Option<&'a Sprite> {
+        rules.sprites.iter().find(|s| s.id == self.id)
+    }
 }
 
 /// An adept power; the choice field matches the power's `choice`, `detail`

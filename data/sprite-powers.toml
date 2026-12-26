@@ -1,0 +1,33 @@
+# Sprite powers (Core p.256-257, GRW p.254). `test` is absent for powers without one, the
+# others add the Level to the skill; `limit` is the sprite's Matrix attribute.
+
+[[sprite-power]]
+id = "sprite-power/camouflage"
+
+[[sprite-power]]
+id = "sprite-power/cookie"
+test = { skill = "skill/hacking", limit = "sleaze" }
+
+[[sprite-power]]
+id = "sprite-power/diagnostics"
+test = { skill = "skill/hardware", limit = "data-processing" }
+
+[[sprite-power]]
+id = "sprite-power/electron-storm"
+test = { skill = "skill/cybercombat", limit = "attack" }
+
+[[sprite-power]]
+id = "sprite-power/gremlins"
+test = { skill = "skill/hardware", limit = "attack" }
+
+[[sprite-power]]
+id = "sprite-power/hash"
+
+[[sprite-power]]
+id = "sprite-power/stability"
+
+[[sprite-power]]
+id = "sprite-power/suppression"
+
+[[sprite-power]]
+id = "sprite-power/watermark"

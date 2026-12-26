@@ -15,7 +15,7 @@ use persona_sr5_core::names::{
 use persona_sr5_core::profiles::Profiles;
 use persona_sr5_core::rules::{
     Attribute, Dependency, Duration, LifestyleCategory, MatrixAttribute, RUN_FASTER, Rules, Speed,
-    Test, Weapon,
+    Sprite, Test, Weapon,
 };
 use persona_sr5_core::wording::changes_in_words;
 use serde_json::{Map, Value, json};
@@ -769,9 +769,28 @@ fn values(rules: &Rules, c: &Character) -> Value {
                 "dice-to-thread": c.threading_pool(rules, &form.id).map(|pool| pool.total()),
             })
         });
+        let level = c.sprite_level(rules);
+        let sprites = c.magic.iter().flat_map(|m| &m.sprites).filter_map(|pick| {
+            let sprite = pick.sprite(rules)?;
+            let attributes = MatrixAttribute::ALL.map(|a| (a, sprite.attribute(a, level)));
+            let Initiative { base, dice } = sprite.initiative(level);
+            Some(json!({
+                "sprite": pick.id,
+                "level": level,
+                "tasks": pick.tasks,
+                "attributes": BTreeMap::from(attributes),
+                "initiative": format!("{base} + {dice}D6"),
+                "monitor": Sprite::monitor(level),
+                // For all its skills and powers.
+                "dice": Sprite::dice(level),
+                "skills": sprite.skills,
+                "powers": sprite.powers,
+            }))
+        });
         json!({
             "actions": actions.collect::<Vec<_>>(),
             "complex-forms": forms.collect::<Vec<_>>(),
+            "sprites": sprites.collect::<Vec<_>>(),
             "fading-resistance": c.test_pool(rules, Test::Fading).total(),
         })
     });

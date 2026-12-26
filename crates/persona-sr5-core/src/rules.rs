@@ -42,6 +42,8 @@ pub struct Rules {
     pub spells: Vec<Spell>,
     pub rituals: Vec<Ritual>,
     pub complex_forms: Vec<ComplexForm>,
+    pub sprites: Vec<Sprite>,
+    pub sprite_powers: Vec<SpritePower>,
     pub adept_powers: Vec<AdeptPower>,
     pub spirits: Vec<Spirit>,
     pub elements: Vec<Element>,

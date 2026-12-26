@@ -42,6 +42,7 @@ pub fn tells_loss(line: &str, loss: &str) -> bool {
             "spell",
             "ritual",
             "complex form",
+            "sprite",
             "power",
             "quality",
             "part",
@@ -354,6 +355,7 @@ impl Wording<'_> {
             "entertainment" => typed(entry).map(|p| entertainment_label(rules, &p)),
             "complex-form" => typed(entry).map(|p| form_label(rules, &p)),
             "quality" => Some(display_name(rules, "qualities", id(table))),
+            "sprite" => Some(display_name(rules, "sprites", id(table))),
             _ => None,
         };
         let name = || table.get("name").and_then(Value::as_str).unwrap_or("");
@@ -554,6 +556,24 @@ mod tests {
             told(&mut c, &|c| c.contacts.reverse()),
             ["Contact: new order"]
         );
+
+        let techno = Some("magic-type/technomancer".into());
+        set_magic_type(&rules, &mut c, techno);
+        let sprites = |c: &mut Character, tasks| {
+            c.magic.as_mut().unwrap().sprites = vec![SpritePick {
+                id: "sprite/data".into(),
+                tasks,
+            }]
+        };
+        assert_eq!(
+            told(&mut c, &|c| sprites(c, 1)),
+            ["Added sprite Data Sprite (tasks 1)"]
+        );
+        assert_eq!(
+            told(&mut c, &|c| sprites(c, 3)),
+            ["Data Sprite: Tasks 1 → 3"]
+        );
+        set_magic_type(&rules, &mut c, Some("magic-type/magician".into()));
 
         // The Essence it costs shows too.
         let eyes = "id = \"cyber/cybereyes\"\nrating = 2\nstowed = true";

@@ -1102,6 +1102,53 @@ fn creation_complex_forms() {
 }
 
 #[test]
+fn creation_sprites() {
+    let rules = rules();
+    // Resonance 4, Logic 2.
+    let techno = |kind: &str, tasks: &[u8]| {
+        let sprites = tasks.iter();
+        let sprites = sprites.map(|tasks| format!("{{ id = \"sprite/data\", tasks = {tasks} }}"));
+        let sprites = sprites.collect::<Vec<_>>().join(", ");
+        let magic = format!("type = \"magic-type/{kind}\"\nsprite = [{sprites}]");
+        let text = magical(BRICK, &magic, "resonance = 4\n");
+        let mut c = Character::from_toml(&text).unwrap();
+        c.set_natural(&rules, Attribute::Logic, 2);
+        c
+    };
+    let report = |c: &Character| {
+        let mut errors = c.creation_report(&rules).errors;
+        errors.retain(|e| e.contains("sprite"));
+        errors
+    };
+    // Two of a kind are fine.
+    let two = techno("technomancer", &[3, 1]);
+    assert_eq!(report(&two), Vec::<String>::new());
+    assert_eq!(two.karma(&rules).sprites, 4);
+    let paid = two.karma_budget(&rules).0;
+    assert_eq!(paid - techno("technomancer", &[]).karma_budget(&rules).0, 4);
+    assert_eq!(
+        report(&techno("technomancer", &[1, 1, 1])),
+        ["sprites: 3, at most Logic 2"]
+    );
+    assert_eq!(
+        report(&techno("magician", &[1])),
+        ["sprites: not available to `magic-type/magician`"]
+    );
+    let idle = techno("technomancer", &[0]).check(&rules);
+    assert_eq!(idle, ["sprite `sprite/data`: needs at least one task"]);
+
+    let sprite = rules.sprites.iter().find(|s| s.id == "sprite/data");
+    let sprite = sprite.unwrap();
+    let level = two.sprite_level(&rules);
+    assert_eq!(level, 4);
+    let values = MatrixAttribute::ALL.map(|a| sprite.attribute(a, level));
+    assert_eq!(values, [3, 4, 8, 5]);
+    let Initiative { base, dice } = sprite.initiative(level);
+    assert_eq!((base, dice), (12, 4));
+    assert_eq!((Sprite::monitor(4), Sprite::monitor(5)), (10, 11));
+}
+
+#[test]
 fn creation_free_skills() {
     let rules = rules();
     let character = |magic: &str, attributes: &str, edits: &[(&str, &str)]| {

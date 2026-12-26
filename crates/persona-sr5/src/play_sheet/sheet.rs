@@ -3,7 +3,8 @@
 
 use super::drugs::{drug_notes, habit_text, taken_title};
 use super::*;
-use persona_sr5_core::{character::Formula as CharacterFormula, rules::Test as CharacterTest};
+use persona_sr5_core::character::Formula as CharacterFormula;
+use persona_sr5_core::rules::{Sprite as CharacterSprite, Test as CharacterTest};
 
 #[derive(Debug, Serialize)]
 pub(super) struct Sheet {
@@ -28,6 +29,7 @@ pub(super) struct Sheet {
     rituals: Vec<Formula>,
     powers: Vec<Power>,
     complex_forms: Vec<ComplexForm>,
+    sprites: Vec<Sprite>,
     resonance_actions: Vec<Action>,
     positive_qualities: Vec<Quality>,
     negative_qualities: Vec<Quality>,
@@ -235,6 +237,25 @@ struct ComplexForm {
     fading: String,
 }
 
+/// A registered sprite.
+#[derive(Debug, Serialize)]
+struct Sprite {
+    name: String,
+    source: Option<String>,
+    level: u8,
+    tasks: u8,
+    /// Attack, Sleaze, Data Processing and Firewall.
+    attributes: Vec<u8>,
+    initiative: String,
+    /// For all its skills and powers.
+    dice: u8,
+    /// Boxes.
+    monitor: u8,
+    skills: Vec<String>,
+    /// Each with its test and what it does.
+    powers: Vec<String>,
+}
+
 #[derive(Debug, Serialize)]
 struct Action {
     #[serde(flatten)]
@@ -421,6 +442,28 @@ impl Sheet {
                 fading: level_text("Level", form.fading),
             })
         });
+        // Their Level is the Resonance, which others don't have.
+        let level = character.sprite_level(rules);
+        let sprites = magic.iter().flat_map(|m| &m.sprites).filter(|_| level > 0);
+        let sprites = sprites.filter_map(|pick| {
+            let sprite = pick.sprite(rules)?;
+            let Initiative { base, dice } = sprite.initiative(level);
+            let skills = sprite.skills.iter();
+            Some(Sprite {
+                name: display_name(rules, "sprites", &pick.id),
+                source: source(rules, "sprites", &pick.id),
+                level,
+                tasks: pick.tasks,
+                attributes: MatrixAttribute::ALL
+                    .map(|a| sprite.attribute(a, level))
+                    .into(),
+                initiative: format!("{base} + {dice}D6"),
+                dice: CharacterSprite::dice(level),
+                monitor: CharacterSprite::monitor(level),
+                skills: skills.map(|id| display_name(rules, "skills", id)).collect(),
+                powers: sprite_power_lines(rules, sprite, level),
+            })
+        });
         let actions = character
             .living_persona(rules)
             .map(|_| resonance_tests(rules));
@@ -470,6 +513,7 @@ impl Sheet {
             rituals: rituals.collect(),
             powers: powers(rules, character),
             complex_forms: forms.collect(),
+            sprites: sprites.collect(),
             resonance_actions: actions.collect(),
             positive_qualities: qualities(rules, character, QualityKind::Positive),
             negative_qualities: qualities(rules, character, QualityKind::Negative),

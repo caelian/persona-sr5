@@ -1017,8 +1017,25 @@ fn edits_of_spells_forms_and_powers() {
     edit(&server, edits, false).unwrap();
     let forms = only(&server.desk()).magic.unwrap().complex_forms;
     assert_eq!(json!(forms), json!([form]));
-    let edits = json!([{ "edit": "forget-complex-form", "pick": form }]);
+    let edits = json!([
+        { "edit": "forget-complex-form", "pick": form },
+        { "edit": "register-sprite", "pick": { "id": "sprite/crack", "tasks": 1 } },
+        { "edit": "register-sprite", "pick": { "id": "sprite/fault", "tasks": 2 } },
+        { "edit": "set-sprite-tasks", "sprite": 0, "tasks": 3 },
+        { "edit": "remove-sprite", "sprite": 1 },
+    ]);
     edit(&server, edits, false).unwrap();
+    let sprites = only(&server.desk()).magic.unwrap().sprites;
+    let left = json!([{ "id": "sprite/crack", "tasks": 3 }]);
+    assert_eq!(json!(sprites), left);
+    refused(
+        &server,
+        json!([
+            { "edit": "register-sprite", "pick": { "id": "sprite/nope", "tasks": 1 } },
+            { "edit": "set-sprite-tasks", "sprite": 0, "tasks": 0 },
+            { "edit": "remove-sprite", "sprite": 1 },
+        ]),
+    );
 
     let sense = json!({ "id": "adept-power/combat-sense", "level": 1 });
     let edits = json!([

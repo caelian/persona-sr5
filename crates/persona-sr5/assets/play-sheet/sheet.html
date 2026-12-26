@@ -159,7 +159,7 @@
 {% endif %}
 {% endif %}
 
-{% if sheet.complex_forms or sheet.resonance_actions %}{% set number.n = number.n + 1 %}
+{% if sheet.complex_forms or sheet.sprites or sheet.resonance_actions %}{% set number.n = number.n + 1 %}
 {{ bar(number.n, "Resonance") }}
 {% if sheet.resonance_actions %}
 {% call table("Resonance actions", [["Action", 34], ["Test", 34], ["Dice", 8], ["Limit", 10], ["Source", 14]]) %}
@@ -169,6 +169,13 @@
 {% if sheet.complex_forms %}
 {% call table("Complex forms", [["Name", 37], ["Dice", 8], ["Target", 13], ["Duration", 13], ["Fading, min 2", 15], ["Source", 14]]) %}
 {%- for f in sheet.complex_forms %}{{ row([name(f.name), dice(f.dice), f.target, f.duration, f.fading, source(f.source)], (f.dice.remarks if f.dice else []) + f.remarks) }}{% endfor %}
+{%- endcall %}
+{% endif %}
+{% if sheet.sprites %}
+{% call table("Registered sprites", [["Sprite", 22], ["Tasks", 7], ["Level", 7], ["Dice", 7], ["Attack", 8], ["Sleaze", 8], ["Data Proc", 10], ["Firewall", 9], ["Initiative", 10], ["Source", 12]]) %}
+{%- for s in sheet.sprites %}
+{%- set monitor %}<div class="track">{{ boxes(s.monitor) }}</div>{% endset %}
+{{- row([name(s.name), s.tasks, s.level, dice({"total": s.dice})] + s.attributes + [s.initiative, source(s.source)], ["Skills: " ~ s.skills|join(", ")] + s.powers, tracks=monitor) }}{% endfor %}
 {%- endcall %}
 {% endif %}
 {% endif %}

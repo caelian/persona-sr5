@@ -1,0 +1,65 @@
+["sprite-power/camouflage"]
+name = "Tarnung"
+source = { book = "book/sr5-de", page = 254 }
+notes = [
+    "Verbirgt eine Datei in einer anderen: Nur eine Matrixwahrnehmungsprobe nach genau dieser Datei findet sie, auch das Sprite braucht eine",
+]
+
+["sprite-power/cookie"]
+name = "Cookie"
+source = { book = "book/sr5-de", page = 254 }
+notes = [
+    "Gegen Intuition + Firewall",
+    "Die Persona trägt eine Datei auf Schleichfahrt, geschützt mit der Stufe, die aufzeichnet, was sie tut; Nettoerfolge sind die Genauigkeit",
+]
+
+["sprite-power/diagnostics"]
+name = "Diagnose"
+source = { book = "book/sr5-de", page = 254 }
+notes = [
+    "Bei Erfolgen Limit +1 für Benutzen oder Reparieren des Geräts und +1 Würfel pro Erfolg, solange das Sprite nichts anderes tut",
+]
+
+["sprite-power/electron-storm"]
+name = "Elektronensturm"
+source = { book = "book/sr5-de", page = 254 }
+notes = [
+    "Gegen Intuition + Firewall",
+    "Matrixschaden in Höhe der Stufe sofort und mit jeder weiteren Handlung, dazu Rauschen 2, bis das Sprite Matrixschaden nimmt",
+]
+
+["sprite-power/gremlins"]
+name = "Gremlins"
+source = { book = "book/sr5-de", page = 254 }
+notes = [
+    "Gegen Gerätestufe + Firewall",
+    "Das Gerät hat einen Patzer, mit 4 Nettoerfolgen einen kritischen",
+]
+
+["sprite-power/hash"]
+name = "Hash"
+source = { book = "book/sr5-de", page = 254 }
+notes = [
+    "Nur das Sprite kann die Datei öffnen, die es trägt, für Stufe x 10 Kampfrunden pro Einsatz; wird es zerstört, ist die Datei verloren",
+]
+
+["sprite-power/stability"]
+name = "Stabilität"
+source = { book = "book/sr5-de", page = 254 }
+notes = [
+    "Auf eine Persona oder ein Gerät mit einer Marke des Sprites: keine Patzer, kritische sind normale",
+]
+
+["sprite-power/suppression"]
+name = "Unterdrücken"
+source = { book = "book/sr5-de", page = 254 }
+notes = [
+    "IC des Hosts, in dem es ist, startet Stufe / 2 Kampfrunden später, aufgerundet",
+]
+
+["sprite-power/watermark"]
+name = "Wasserzeichen"
+source = { book = "book/sr5-de", page = 254 }
+notes = [
+    "Eine Botschaft auf einem Icon, die nur Resonanzwesen sehen, bis sie gelöscht wird",
+]

@@ -169,6 +169,9 @@ fn magic_losses(rules: &Rules, old: &Magic, new: Option<&Magic>) -> Vec<String> 
     );
     lost.extend(gone(&old.rituals, &kept.rituals).map(|r| ritual_label(rules, r)));
     lost.extend(gone(&old.complex_forms, &kept.complex_forms).map(|f| form_label(rules, f)));
+    // One with another number of tasks is still the same.
+    let sprites = |m: &Magic| m.sprites.iter().map(|s| s.id.clone()).collect::<Vec<_>>();
+    lost.extend(gone(&sprites(old), &sprites(kept)).map(|id| name("sprites", id)));
     for pick in &old.powers {
         let mut powers = kept.powers.iter();
         match powers.find(|p| p.same_choice(pick) && p.mentor == pick.mentor) {
@@ -220,6 +223,22 @@ mod tests {
         assert_eq!(lost(&c, &|c| remove_knowledge(c, 0)), ["Aptitude"]);
         // Removing the quality itself is what the user asked for.
         assert!(lost(&c, &|c| drop(c.qualities.remove(0))).is_empty());
+
+        // A new number of tasks loses no sprite.
+        let sprite = |tasks| SpritePick {
+            id: "sprite/data".into(),
+            tasks,
+        };
+        c.magic = Some(Magic {
+            kind: "magic-type/technomancer".into(),
+            sprites: vec![sprite(2)],
+            ..Default::default()
+        });
+        let tasks = |c: &mut Character| c.magic.as_mut().unwrap().sprites = vec![sprite(1)];
+        assert!(lost(&c, &tasks).is_empty());
+        let mundane = |c: &mut Character| set_magic_type(&rules, c, None);
+        assert_eq!(lost(&c, &mundane), ["Data Sprite"]);
+        c.magic = None;
 
         // A new type keeps the spells, no type drops them.
         set_magic_type(&rules, &mut c, Some(ADEPT.into()));

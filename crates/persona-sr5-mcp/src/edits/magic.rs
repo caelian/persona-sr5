@@ -44,6 +44,19 @@ pub fn forget<T: PartialEq>(
     Ok(())
 }
 
+pub fn edit_sprites(
+    rules: &Rules,
+    c: &mut Character,
+    change: impl FnOnce(&mut Vec<SpritePick>),
+) -> Result<(), String> {
+    of(c)?;
+    checked(rules, c, |c| {
+        if let Some(m) = &mut c.magic {
+            change(&mut m.sprites);
+        }
+    })
+}
+
 pub fn set_swapped_spells(rules: &Rules, c: &mut Character, spells: u8) -> Result<(), String> {
     let free = c.magic_option(rules).map_or(0, |o| o.spells);
     let free = u8::try_from(free).unwrap_or(u8::MAX);

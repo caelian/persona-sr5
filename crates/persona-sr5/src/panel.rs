@@ -46,7 +46,7 @@ pub(super) fn problems(rules: &Rules, character: &Character, shown: &[Tab]) -> V
 
 /// What core messages start with, and the tab they are about; the rest is on the Creation tab.
 // shortcut: reads the English message text, give core problems a typed area once messages are translated.
-const SUBJECTS: [(&str, Tab); 43] = [
+const SUBJECTS: [(&str, Tab); 44] = [
     ("attribute", Tab::Attributes),
     ("special attribute", Tab::Attributes),
     ("only one physical or mental attribute", Tab::Attributes),
@@ -80,6 +80,7 @@ const SUBJECTS: [(&str, Tab); 43] = [
     ("Essence", Tab::Gear),
     ("foci:", Tab::Gear),
     ("complex form", Tab::Resonance),
+    ("sprite", Tab::Resonance),
     ("drake", Tab::Drake),
     ("spell", Tab::Magic),
     ("preparation", Tab::Magic),
@@ -202,6 +203,7 @@ fn karma(rules: &Rules, character: &Character, cx: &App) -> Div {
         ("Spells", karma.spells),
         ("Power Points", karma.power_points),
         ("Complex forms", karma.complex_forms),
+        ("Sprites", karma.sprites),
         ("Contacts", contacts),
         ("Positive qualities", karma.positive_qualities),
         ("Foci", karma.foci),
@@ -544,6 +546,15 @@ mod tests {
         };
         assert_tab(converted, "Karma converted", Tab::Gear);
         assert_tab(forms, "free complex forms chosen", Tab::Resonance);
+        let sprites = |c: &mut Character| {
+            type_of(c, "magic-type/technomancer");
+            let sprite = SpritePick {
+                id: "sprite/data".into(),
+                tasks: 1,
+            };
+            c.magic.as_mut().unwrap().sprites = vec![sprite; 2];
+        };
+        assert_tab(sprites, "sprites: 2", Tab::Resonance);
     }
 
     #[test]

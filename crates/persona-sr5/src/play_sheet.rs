@@ -298,6 +298,12 @@ mod tests {
         assert!(!html.contains("Spellcasting"));
     }
 
+    /// Without what keeps words whole.
+    fn plain(html: &str) -> String {
+        html.replace("<span class=\"whole\">", "")
+            .replace("</span>", "")
+    }
+
     #[test]
     fn spells_and_forms_show_what_they_do() {
         let (rules, mut character) = rules_and_human();
@@ -341,6 +347,21 @@ mod tests {
         let row = after.split("</tr>").next().unwrap();
         assert!(row.contains("Software + RES [Level]") && row.contains(">8<"));
         assert!(html.contains("Fading"));
+
+        let magic = character.magic.as_mut().unwrap();
+        magic.sprites = vec![SpritePick {
+            id: "sprite/courier".into(),
+            tasks: 3,
+        }];
+        let html = standard(&rules, &character);
+        let (_, after) = html.split_once("<b>Courier Sprite</b>").unwrap();
+        let row = after.split("</tbody>").next().unwrap();
+        // Tasks, Level, dice and Sleaze.
+        for value in ["<td>3</td><td>5</td>", ">10<", "<td>8</td>", "11 + 4D6"] {
+            assert!(row.contains(value), "{value}");
+        }
+        assert!(plain(row).contains("Cookie: Hacking + Level [Sleaze 8], 10 dice"));
+        assert_eq!(row.matches("class=\"box").count(), 11);
     }
 
     #[test]

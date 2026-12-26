@@ -38,7 +38,7 @@ pub(super) const POINT_BUY: &str = "build/point-buy.toml";
 pub(super) const CREATION: &str = "build/creation.toml";
 pub(super) const PRIORITY: &str = "build/priority.toml";
 
-const CATEGORIES: [&str; 27] = [
+const CATEGORIES: [&str; 29] = [
     "metatypes",
     "magic-types",
     "skill-groups",
@@ -51,6 +51,8 @@ const CATEGORIES: [&str; 27] = [
     "spells",
     "rituals",
     "complex-forms",
+    "sprites",
+    "sprite-powers",
     "adept-powers",
     "spirits",
     "elements",
@@ -136,6 +138,13 @@ impl Rules {
                 &mut files,
                 "complex-forms.toml",
                 "complex-form",
+                &mut errors,
+            ),
+            sprites: list(&mut files, "sprites.toml", "sprite", &mut errors),
+            sprite_powers: list(
+                &mut files,
+                "sprite-powers.toml",
+                "sprite-power",
                 &mut errors,
             ),
             adept_powers: list(&mut files, "adept-powers.toml", "adept-power", &mut errors),
@@ -335,6 +344,11 @@ impl Rules {
             .complex_forms
             .iter()
             .map(|f| (("complex-forms", &*f.id), none()));
+        let sprites = self.sprites.iter().map(|s| (("sprites", &*s.id), none()));
+        let sprite_powers = self
+            .sprite_powers
+            .iter()
+            .map(|p| (("sprite-powers", &*p.id), none()));
         let adept_powers = self.adept_powers.iter().map(|p| {
             let details = p.details.iter().map(String::as_str).collect();
             (("adept-powers", &*p.id), details)
@@ -398,6 +412,8 @@ impl Rules {
             .chain(spells)
             .chain(rituals)
             .chain(complex_forms)
+            .chain(sprites)
+            .chain(sprite_powers)
             .chain(adept_powers)
             .chain(spirits)
             .chain(elements)
@@ -527,6 +543,23 @@ impl Rules {
                 require(&index, "skills", &test.skill, &mut problems);
             }
             report(errors, "resonance-actions.toml", &action.id, problems);
+        }
+        for sprite in &self.sprites {
+            let mut problems = Vec::new();
+            for id in &sprite.skills {
+                require(&index, "skills", id, &mut problems);
+            }
+            for id in &sprite.powers {
+                require(&index, "sprite-powers", id, &mut problems);
+            }
+            report(errors, "sprites.toml", &sprite.id, problems);
+        }
+        for power in &self.sprite_powers {
+            let mut problems = Vec::new();
+            if let Some(test) = &power.test {
+                require(&index, "skills", &test.skill, &mut problems);
+            }
+            report(errors, "sprite-powers.toml", &power.id, problems);
         }
         for power in &self.adept_powers {
             let costs = [
@@ -1398,6 +1431,8 @@ has_id!(
     Spell,
     Ritual,
     ComplexForm,
+    Sprite,
+    SpritePower,
     AdeptPower,
     Element,
     DrakeType,

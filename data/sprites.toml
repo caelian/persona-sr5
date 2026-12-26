@@ -1,0 +1,37 @@
+# Sprites (Core p.258-259, GRW p.255-256). `attributes` are added to the Level, `initiative`
+# to Level x 2. The skills have the Level as their rating (example Core p.254).
+
+[[sprite]]
+id = "sprite/courier"
+attributes = { attack = 0, sleaze = 3, data-processing = 1, firewall = 2 }
+initiative = 1
+skills = ["skill/computer", "skill/hacking"]
+powers = ["sprite-power/cookie", "sprite-power/hash"]
+
+[[sprite]]
+id = "sprite/crack"
+attributes = { attack = 0, sleaze = 3, data-processing = 2, firewall = 1 }
+initiative = 2
+skills = ["skill/computer", "skill/electronic-warfare", "skill/hacking"]
+powers = ["sprite-power/suppression"]
+
+[[sprite]]
+id = "sprite/data"
+attributes = { attack = -1, sleaze = 0, data-processing = 4, firewall = 1 }
+initiative = 4
+skills = ["skill/computer", "skill/electronic-warfare"]
+powers = ["sprite-power/camouflage", "sprite-power/watermark"]
+
+[[sprite]]
+id = "sprite/fault"
+attributes = { attack = 3, sleaze = 0, data-processing = 1, firewall = 2 }
+initiative = 1
+skills = ["skill/computer", "skill/cybercombat", "skill/hacking"]
+powers = ["sprite-power/electron-storm"]
+
+[[sprite]]
+id = "sprite/machine"
+attributes = { attack = 1, sleaze = 0, data-processing = 3, firewall = 2 }
+initiative = 3
+skills = ["skill/computer", "skill/electronic-warfare", "skill/hardware"]
+powers = ["sprite-power/diagnostics", "sprite-power/gremlins", "sprite-power/stability"]

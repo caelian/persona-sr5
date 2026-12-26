@@ -458,6 +458,15 @@ impl Character {
                 warnings.push(format!("{forms} of {free} free complex forms chosen"));
             }
 
+            let sprites = magic.sprites.len();
+            if sprites > 0 && self.magic_attribute(rules) != Some(Attribute::Resonance) {
+                errors.push(format!("sprites: not available to {who}"));
+            }
+            let max = self.sprites_max(rules);
+            if sprites > max {
+                errors.push(format!("sprites: {sprites}, at most Logic {max}"));
+            }
+
             let magic_rating = self.natural(rules, Attribute::Magic);
             if !magic.powers.is_empty() && !self.is_adept() {
                 errors.push(format!("adept powers: not available to {who}"));

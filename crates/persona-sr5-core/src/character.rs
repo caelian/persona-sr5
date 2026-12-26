@@ -12,7 +12,7 @@ use crate::rules::{
     DrakeAttack, DrakePower, DrakeType, Effect, Grade, HARD_TARGETS, LevelRules, Limit, LimitRef,
     MagicOption, MatrixAttribute, MentorKind, MentorPower, MentorSpirit, MentorTest, PoolTarget,
     PowerChoice, Quality, QualityKind, RAW, RUN_FASTER, Repeatable, Requirement, Rules, Skill,
-    SkillRef, SkillSet, Spell, SpellCategory, SpellVersion, Stat, Test, Tradition, Way,
+    SkillRef, SkillSet, Spell, SpellCategory, SpellVersion, Sprite, Stat, Test, Tradition, Way,
     chooses_dependency, chooses_group, chooses_limit, chooses_matrix_action, chooses_skill,
     chooses_spirit,
 };
@@ -39,6 +39,7 @@ mod pools;
 mod programs;
 mod skills;
 mod skillsofts;
+mod sprites;
 mod toxins;
 mod vehicles;
 mod weapons;

@@ -1,0 +1,19 @@
+["sprite/courier"]
+name = "Courier Sprite"
+source = { book = "book/sr5", page = 259 }
+
+["sprite/crack"]
+name = "Crack Sprite"
+source = { book = "book/sr5", page = 259 }
+
+["sprite/data"]
+name = "Data Sprite"
+source = { book = "book/sr5", page = 259 }
+
+["sprite/fault"]
+name = "Fault Sprite"
+source = { book = "book/sr5", page = 259 }
+
+["sprite/machine"]
+name = "Machine Sprite"
+source = { book = "book/sr5", page = 259 }

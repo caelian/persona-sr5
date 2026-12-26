@@ -1,6 +1,7 @@
 use super::*;
 
-/// The resonance priority's free skills, the learned complex forms and the Resonance actions.
+/// The resonance priority's free skills, the learned complex forms, the registered sprites and
+/// the Resonance actions.
 pub(super) fn resonance(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
     let Some(magic) = character.magic.as_ref() else {
         return div();
@@ -16,6 +17,7 @@ pub(super) fn resonance(rules: &Rules, character: &Character, cx: &mut Context<P
         .text_sm()
         .children(free_skills(rules, character, Attribute::Resonance, cx))
         .child(forms)
+        .child(sprites(rules, character, available, &magic.sprites, cx))
         .children(available.then(|| actions(rules, character, cx)))
 }
 
@@ -125,4 +127,159 @@ fn complex_forms(
     let add = add.into_iter().collect();
     let head = list_head("Complex forms", about, add, cx);
     magic_list(head, rows, "No complex forms learned", cx)
+}
+
+/// Registered sprites, with what they have and the tasks they owe.
+fn sprites(
+    rules: &Rules,
+    character: &Character,
+    available: bool,
+    registered: &[SpritePick],
+    cx: &mut Context<Persona>,
+) -> Div {
+    let level = character.sprite_level(rules);
+    let name = |id: &str| display_name(rules, "sprites", id);
+    let mut rows = Vec::new();
+    if !registered.is_empty() {
+        let head = head_row(cx)
+            .gap_2p5()
+            .pl_2()
+            .child(div().flex_1().child("Sprite"))
+            .child(cell(STEPPER).child("Tasks"))
+            .child(cell(REMOVE));
+        rows.push(head);
+    }
+    for (i, pick) in registered.iter().enumerate() {
+        let lines = pick.sprite(rules).filter(|_| available).map(|sprite| {
+            let values = sprite_values(rules, sprite, level);
+            let [(_, matrix), values @ ..] = values;
+            let values = values.map(|(label, value)| format!("{label} {value}"));
+            [matrix, values.join(" · ")]
+                .into_iter()
+                .chain(sprite_power_lines(rules, sprite, level))
+                .map(|text| muted(text, cx).text_xs())
+                .collect::<Vec<_>>()
+        });
+        let about = div()
+            .v_flex()
+            .flex_1()
+            .min_w_0()
+            .child(name(&pick.id))
+            .children(lines.into_iter().flatten());
+        let tasks = stepper(
+            format!("sprite-{i}-tasks"),
+            pick.tasks,
+            // There is no maximum; this one keeps the stepper narrow.
+            1..=pick.tasks.saturating_add(1),
+            cx,
+            move |_, c, tasks| {
+                if let Some(pick) = c.magic.as_mut().and_then(|m| m.sprites.get_mut(i)) {
+                    pick.tasks = tasks;
+                }
+            },
+        );
+        let remove = remove_magic(format!("sprite-{i}"), cx, move |m| {
+            m.sprites.remove(i);
+        })
+        .into_any_element();
+        rows.push(
+            ruled_row(cx)
+                .gap_2p5()
+                .py_1()
+                .pl_2()
+                .child(about)
+                .child(cell(STEPPER).flex_none().child(tasks))
+                .child(cell(REMOVE).flex_none().child(remove)),
+        );
+    }
+    let offered = rules
+        .sprites
+        .iter()
+        .filter(|s| available && allowed(rules, character, "sprites", &s.id));
+    let offers = offered.map(|sprite| {
+        let pick = SpritePick {
+            id: sprite.id.clone(),
+            tasks: 1,
+        };
+        let add: MenuAction = Rc::new(move |this, _, cx| {
+            let pick = pick.clone();
+            this.edit(cx, |c| {
+                if let Some(m) = &mut c.magic {
+                    m.sprites.push(pick);
+                }
+            })
+        });
+        let powers = sprite_powers(rules, sprite, level).map(|(name, ..)| name);
+        let powers = ("Powers", powers.collect::<Vec<_>>().join(", "));
+        Offer {
+            about: sprite_values(rules, sprite, level)
+                .into_iter()
+                .chain([powers])
+                .chain(source_text(rules, "sprites", &sprite.id))
+                .collect(),
+            ..Offer::new(name(&sprite.id), Pick::Add(add))
+        }
+    });
+    let offers = offers.collect();
+    let max = character.sprites_max(rules);
+    let count = registered.len();
+    let about = format!("{count} registered, at most {max} (Logic), at Level {level} (Resonance)");
+    let add = picker("sprite-add", "Register sprite", offers, cx);
+    let head = list_head("Sprites", about, add.into_iter().collect(), cx);
+    magic_list(head, rows, "No sprites registered", cx)
+}
+
+/// What a sprite of the Level has: "Attack 6 · Sleaze 9 · …", Initiative, monitor and skills.
+pub(super) fn sprite_values(
+    rules: &Rules,
+    sprite: &Sprite,
+    level: u8,
+) -> [(&'static str, String); 4] {
+    let attributes = MatrixAttribute::ALL.map(|a| {
+        let value = sprite.attribute(a, level);
+        format!("{} {value}", matrix_attribute_name(a))
+    });
+    let Initiative { base, dice } = sprite.initiative(level);
+    let skills = sprite.skills.iter();
+    let skills: Vec<_> = skills.map(|id| display_name(rules, "skills", id)).collect();
+    [
+        ("Matrix", attributes.join(" · ")),
+        ("Initiative", format!("{base} + {dice}D6")),
+        ("Monitor", Sprite::monitor(level).to_string()),
+        (
+            "Skills",
+            format!("{} ({} dice)", skills.join(", "), Sprite::dice(level)),
+        ),
+    ]
+}
+
+/// Its powers, each with its test ("Hacking + Level [Sleaze 9], 12 dice") if it has one.
+pub(super) fn sprite_powers<'a>(
+    rules: &'a Rules,
+    sprite: &'a Sprite,
+    level: u8,
+) -> impl Iterator<Item = (String, Option<String>, &'a [String])> {
+    let powers = sprite.powers.iter();
+    let powers = powers.filter_map(|id| rules.sprite_powers.iter().find(|p| p.id == *id));
+    powers.map(move |power| {
+        let test = power.test.as_ref().map(|test| {
+            let skill = display_name(rules, "skills", &test.skill);
+            let limit = matrix_attribute_name(test.limit);
+            let value = sprite.attribute(test.limit, level);
+            let dice = Sprite::dice(level);
+            format!("{skill} + Level [{limit} {value}], {dice} dice")
+        });
+        let name = display_name(rules, "sprite-powers", &power.id);
+        (name, test, notes(rules, "sprite-powers", &power.id))
+    })
+}
+
+/// "Cookie: Hacking + Level [Sleaze 9], 12 dice · Against Intuition + Firewall · …"
+pub(super) fn sprite_power_lines(rules: &Rules, sprite: &Sprite, level: u8) -> Vec<String> {
+    let powers = sprite_powers(rules, sprite, level);
+    let lines = powers.map(|(name, test, notes)| {
+        let texts: Vec<_> = test.into_iter().chain(notes.iter().cloned()).collect();
+        format!("{name}: {}", texts.join(" · "))
+    });
+    lines.collect()
 }

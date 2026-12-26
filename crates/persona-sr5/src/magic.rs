@@ -1319,7 +1319,7 @@ pub(super) fn magic_row(
         .child(remove_magic(id, cx, remove))
 }
 
-fn remove_magic(
+pub(super) fn remove_magic(
     id: String,
     cx: &mut Context<Persona>,
     remove: impl Fn(&mut Magic) + 'static,
