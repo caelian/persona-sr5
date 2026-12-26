@@ -310,7 +310,8 @@ mod tests {
         let magic = r#"
             type = "magic-type/magician"
             spell = [{ id = "spell/manaball" }, { id = "spell/heal" }, { id = "spell/claw" },
-                { id = "spell/manablade" }, { id = "spell/sunbeam" }]
+                { id = "spell/manablade" }, { id = "spell/sunbeam" },
+                { id = "spell/radiation-beam" }]
             ritual = [{ id = "ritual/curse" }]
             complex-form = [{ id = "complex-form/puppeteer" }]
         "#;
@@ -333,6 +334,7 @@ mod tests {
         let damage = |name| plain(&cells(name).1[4]);
         assert_eq!(damage("Claw"), "F - 2 + net hits P, AP -F - 4");
         assert_eq!(damage("Manablade"), "F + net hits P, no armor");
+        assert_eq!(damage("Radiation Beam"), "F + net hits P, no armor");
         assert!(html.contains("Allergy to sunlight"));
         // Damage is for spells that do some.
         let values = ["Essence", "T", "–", "P", "F - 4"];

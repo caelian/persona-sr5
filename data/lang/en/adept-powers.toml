@@ -307,6 +307,7 @@ source = { book = "book/sg", page = 172 }
 notes = [
     "In a trance each hour puts off the effects of missing sleep by 3 hours",
     "Starts by itself in Damage Overflow, which then takes only one more box every Body hours",
+    "Ending it while severely injured brings on all wounds and toxins not treated or healed",
 ]
 
 ["adept-power/missile-mastery"]

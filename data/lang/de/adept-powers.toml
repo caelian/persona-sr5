@@ -307,6 +307,7 @@ source = { book = "book/sg-de", page = 205 }
 notes = [
     "Jede Stunde in Trance schiebt die Folgen von Schlafentzug um 3 Stunden auf",
     "Setzt bei überzähligem Schaden von selbst ein, dann kommt nur alle Konstitution Stunden ein weiteres Kästchen hinzu",
+    "Wer sie schwer verletzt beendet, erleidet sofort alle Verletzungen und Toxine, die nicht behandelt oder geheilt sind",
 ]
 
 ["adept-power/missile-mastery"]

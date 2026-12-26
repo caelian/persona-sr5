@@ -111,15 +111,15 @@ name = "Die Stärke zählt doppelt beim Aufbrechen von Türen und Behältern"
 source = { book = "book/sr5-de", page = 452 }
 
 ["feature/copies-keycards"]
-name = "Kopiert Magnetkarten; eine neue braucht 10 Minuten und eine Probe auf Hardware + Logik [Geistig] (2)"
+name = "Kopiert Magnetkarten; eine neue braucht 10 Minuten und eine Probe auf Hardware + Logik [Geistig] (2), dann würfelt sie mit der Stufe gegen die des Magschlosses"
 source = { book = "book/sr5-de", page = 452 }
 
 ["feature/fools-card-readers"]
-name = "Öffnet Magschlösser mit Kartenleser"
+name = "Öffnet Magschlösser mit Kartenleser: würfelt mit seiner Stufe gegen die des Magschlosses"
 source = { book = "book/sr5-de", page = 452 }
 
 ["feature/defeats-keypads"]
-name = "Öffnet Magschlösser mit Tastatur"
+name = "Öffnet Magschlösser mit Tastatur: würfelt mit seiner Stufe gegen die des Magschlosses"
 source = { book = "book/sr5-de", page = 452 }
 
 ["feature/cuts-barriers"]
@@ -439,7 +439,7 @@ name = "Angriffe in seine Richtung mit -4 Würfeln, weniger mit Blitzkompensatio
 source = { book = "book/sr5-de", page = 437 }
 
 ["feature/smoke-screen"]
-name = "Behindert die Sicht für etwa 4 Kampfrunden"
+name = "Mittlerer Rauch für etwa 4 Kampfrunden"
 source = { book = "book/sr5-de", page = 438 }
 
 ["feature/thermal-smoke-screen"]

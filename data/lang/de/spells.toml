@@ -405,18 +405,32 @@ source = { book = "book/sg-de", page = 120 }
 ["spell/radiation-beam"]
 name = "Radioaktiver Strahl"
 source = { book = "book/sg-de", page = 120 }
+notes = [
+    "Auch ein Toxin, das Übelkeit verursacht; Kraft: die Nettoerfolge vor der Schadenswiderstandsprobe",
+]
 
 ["spell/radiation-burst"]
 name = "Strahlenexplosion"
 source = { book = "book/sg-de", page = 120 }
+notes = [
+    "Auch ein Toxin, das Übelkeit verursacht; Kraft: die Nettoerfolge vor der Schadenswiderstandsprobe",
+]
 
 ["spell/pollutant-stream"]
 name = "Schadstoffstrom"
 source = { book = "book/sg-de", page = 122 }
+notes = [
+    "Ein Inhalationstoxin, Geschwindigkeit Sofort, Durchdringung 0; Kraft: der Schaden",
+    "Wenn nicht vollständig widerstanden: jede Kampfrunde 1 Kästchen Körperlicher Schaden bis zur Stabilisierung",
+]
 
 ["spell/pollutant-wave"]
 name = "Schadstoffwelle"
 source = { book = "book/sg-de", page = 122 }
+notes = [
+    "Ein Inhalationstoxin, Geschwindigkeit Sofort, Durchdringung 0; Kraft: der Schaden",
+    "Wenn nicht vollständig widerstanden: jede Kampfrunde 1 Kästchen Körperlicher Schaden bis zur Stabilisierung",
+]
 
 ["spell/shattershield"]
 name = "Schildbrecher"

@@ -111,15 +111,15 @@ name = "Strength counts double when forcing a door or container"
 source = { book = "book/sr5", page = 447 }
 
 ["feature/copies-keycards"]
-name = "Copies keycards; a new one takes 10 minutes and a Hardware + Logic [Mental] (2) test"
+name = "Copies keycards; a new one takes 10 minutes and a Hardware + Logic [Mental] (2) test, then rolls the Rating against the maglock's"
 source = { book = "book/sr5", page = 447 }
 
 ["feature/fools-card-readers"]
-name = "Opens maglocks with a card reader"
+name = "Opens maglocks with a card reader: rolls its Rating against the maglock's"
 source = { book = "book/sr5", page = 448 }
 
 ["feature/defeats-keypads"]
-name = "Opens maglocks with a keypad"
+name = "Opens maglocks with a keypad: rolls its Rating against the maglock's"
 source = { book = "book/sr5", page = 448 }
 
 ["feature/cuts-barriers"]
@@ -439,7 +439,7 @@ name = "Attacks towards it at -4 dice, less with flare compensation"
 source = { book = "book/sr5", page = 434 }
 
 ["feature/smoke-screen"]
-name = "Hinders sight for about 4 Combat Turns"
+name = "Moderate Smoke for about 4 Combat Turns"
 source = { book = "book/sr5", page = 435 }
 
 ["feature/thermal-smoke-screen"]

@@ -65,10 +65,15 @@ OTHER = [
      ("Kopiert einen Finger- oder Handabdruck für einige biometrische Schlösser", 452)),
     ("double-strength-forcing", ("Strength counts double when forcing a door or container", 447),
      ("Die Stärke zählt doppelt beim Aufbrechen von Türen und Behältern", 452)),
-    ("copies-keycards", ("Copies keycards; a new one takes 10 minutes and a Hardware + Logic [Mental] (2) test", 447),
-     ("Kopiert Magnetkarten; eine neue braucht 10 Minuten und eine Probe auf Hardware + Logik [Geistig] (2)", 452)),
-    ("fools-card-readers", ("Opens maglocks with a card reader", 448), ("Öffnet Magschlösser mit Kartenleser", 452)),
-    ("defeats-keypads", ("Opens maglocks with a keypad", 448), ("Öffnet Magschlösser mit Tastatur", 452)),
+    # EN p.447 doubles both Ratings, but not p.359-360; GRW p.452 (errata) doesn't.
+    ("copies-keycards", ("Copies keycards; a new one takes 10 minutes and a Hardware + Logic [Mental] (2) test, "
+                         "then rolls the Rating against the maglock's", 447),
+     ("Kopiert Magnetkarten; eine neue braucht 10 Minuten und eine Probe auf Hardware + Logik [Geistig] (2), "
+      "dann würfelt sie mit der Stufe gegen die des Magschlosses", 452)),
+    ("fools-card-readers", ("Opens maglocks with a card reader: rolls its Rating against the maglock's", 448),
+     ("Öffnet Magschlösser mit Kartenleser: würfelt mit seiner Stufe gegen die des Magschlosses", 452)),
+    ("defeats-keypads", ("Opens maglocks with a keypad: rolls its Rating against the maglock's", 448),
+     ("Öffnet Magschlösser mit Tastatur: würfelt mit seiner Stufe gegen die des Magschlosses", 452)),
     ("cuts-barriers", ("Damage Value 25 against barriers, runs for 30 minutes", 448),
      ("Schadenscode 25 gegen Barrieren, läuft 30 Minuten", 452)),
     ("double-damage-barriers", ("Double Damage Value against barriers", 448), ("Doppelter Schadenscode gegen Barrieren", 452)),

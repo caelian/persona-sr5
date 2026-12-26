@@ -38,7 +38,7 @@ FEATURES = [
      ("Wirkt wie ein Toxin mit Kraft 8, Widerstand mit Konstitution + Willenskraft", 432)),
     ("strobe", ("Attacks towards it at -4 dice, less with flare compensation", 434),
      ("Angriffe in seine Richtung mit -4 Würfeln, weniger mit Blitzkompensation", 437)),
-    ("smoke-screen", ("Hinders sight for about 4 Combat Turns", 435), ("Behindert die Sicht für etwa 4 Kampfrunden", 438)),
+    ("smoke-screen", ("Moderate Smoke for about 4 Combat Turns", 435), ("Mittlerer Rauch für etwa 4 Kampfrunden", 438)),
     ("thermal-smoke-screen", ("Hinders thermographic vision for about 4 Combat Turns", 435),
      ("Behindert Infrarotsicht für etwa 4 Kampfrunden", 437)),
     ("gas-cloud", ("Spreads a chemical for about 4 Combat Turns", 434), ("Verteilt eine Chemikalie für etwa 4 Kampfrunden", 437)),

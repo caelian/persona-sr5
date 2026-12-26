@@ -474,10 +474,15 @@ RANGES = {"T": "touch", "LOS": "line-of-sight", "LOS (A)": "line-of-sight-area",
           "S (A)": "self-area", "Special": "special"}
 DAMAGE = {"P": "physical", "S": "stun", "Special": "special"}
 # What differs from the rule for indirect spells. The blades HT p.192 / HZ p.185, where only DE
-# gives the Powerblade its AP; Claw and Barrage FA p.50 / VK p.50.
+# gives the Powerblade its AP; Claw and Barrage FA p.50 / VK p.50; radiation and pollutants
+# SG p.105 / SG-DE p.121.
 INDIRECT = {"claw": ["dv-modifier = -2", "ap-modifier = -4"],
             "barrage": ["dv-modifier = -2", "ap-modifier = -4"],
-            "manablade": ["ignores-armor = true"]}
+            "manablade": ["ignores-armor = true"],
+            "radiation-beam": ["ignores-armor = true"],
+            "radiation-burst": ["ignores-armor = true"],
+            "pollutant-stream": ["ignores-armor = true"],
+            "pollutant-wave": ["ignores-armor = true"]}
 REQUIRES = {"alter-ballistics": '{ quality = "quality/alchemical-armorer" }'}
 for x in S:
     lines = ["[[spell]]", f"id = {q('spell/' + x[0])}", f"category = {q(x[3])}",
@@ -510,7 +515,18 @@ for x in R:
 
 LASH = ("1 box of Stun for every 2 boxes of Physical damage not resisted",
         "1 Kästchen Geistiger Schaden pro 2 Kästchen Körperlichem Schaden nach der Widerstandsprobe")
+# The Power is from the errata to SG-DE p.121.
+RADIATION = ("Also a toxin causing nausea; Power: the net hits, before the damage is resisted",
+             "Auch ein Toxin, das Übelkeit verursacht; Kraft: die Nettoerfolge vor der Schadenswiderstandsprobe")
+POLLUTANT = ("An inhalation toxin, Speed Immediate, Penetration 0; Power: the damage",
+             "Ein Inhalationstoxin, Geschwindigkeit Sofort, Durchdringung 0; Kraft: der Schaden")
+SHOCK = ("Unless resisted completely: 1 box of Physical damage each Combat Turn until stabilized",
+         "Wenn nicht vollständig widerstanden: jede Kampfrunde 1 Kästchen Körperlicher Schaden bis zur Stabilisierung")
 NOTES = {
+    "radiation-beam": [RADIATION],
+    "radiation-burst": [RADIATION],
+    "pollutant-stream": [POLLUTANT, SHOCK],
+    "pollutant-wave": [POLLUTANT, SHOCK],
     "lash": [LASH],
     "slash": [LASH],
     "sunbeam": [

@@ -405,18 +405,32 @@ source = { book = "book/sg", page = 105 }
 ["spell/radiation-beam"]
 name = "Radiation Beam"
 source = { book = "book/sg", page = 105 }
+notes = [
+    "Also a toxin causing nausea; Power: the net hits, before the damage is resisted",
+]
 
 ["spell/radiation-burst"]
 name = "Radiation Burst"
 source = { book = "book/sg", page = 105 }
+notes = [
+    "Also a toxin causing nausea; Power: the net hits, before the damage is resisted",
+]
 
 ["spell/pollutant-stream"]
 name = "Pollutant Stream"
 source = { book = "book/sg", page = 106 }
+notes = [
+    "An inhalation toxin, Speed Immediate, Penetration 0; Power: the damage",
+    "Unless resisted completely: 1 box of Physical damage each Combat Turn until stabilized",
+]
 
 ["spell/pollutant-wave"]
 name = "Pollutant Wave"
 source = { book = "book/sg", page = 106 }
+notes = [
+    "An inhalation toxin, Speed Immediate, Penetration 0; Power: the damage",
+    "Unless resisted completely: 1 box of Physical damage each Combat Turn until stabilized",
+]
 
 ["spell/shattershield"]
 name = "Shattershield"
