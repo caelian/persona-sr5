@@ -911,13 +911,24 @@ pub struct MatrixTest {
     pub limit: MatrixAttribute,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize, JsonSchema,
+)]
 #[serde(rename_all = "kebab-case")]
 pub enum MatrixAttribute {
     Attack,
     Sleaze,
     DataProcessing,
     Firewall,
+}
+
+impl MatrixAttribute {
+    pub const ALL: [MatrixAttribute; 4] = [
+        Self::Attack,
+        Self::Sleaze,
+        Self::DataProcessing,
+        Self::Firewall,
+    ];
 }
 
 /// Language-specific text for one entry.

@@ -1,8 +1,7 @@
 # Generates data/gear.toml, data/gear-features.toml and their en/de text files.
 # Usage: python -I tools/gen_gear.py .
 # Pages: Core p.243-246, p.267, p.436-461 / GRW p.241-243, p.439-466. The errata to the GRW
-# change none of these values. Deck attribute arrays and programs, console Data Processing /
-# Firewall, credstick maximums and sensor ranges wait here for the play sheet.
+# change none of these values. The programs a deck runs, credstick maximums and sensor ranges wait here for the play sheet.
 # EN/DE differences (DE wins): hacking programs EN 4R in the table on p.246, 6R on p.442;
 # chameleon suit EN 10R, 1,700, +2 to the Sneaking limit and with WiFi +2 dice; chemical seal EN 6,000; chemical protection EN table on
 # p.409 against contact only, but its text and GRW p.410 against inhalation too.
@@ -336,7 +335,7 @@ for id, name, device, array, avail, cost in [
     ("fairlight-excalibur", "Fairlight Excalibur", 6, (9, 8, 7, 6), 18, 823250),
 ]:
     g(id, (name, 439), (name, 442), "cyberdecks", cost, avail, R, device,
-      HOT_SIM + [feature(*(x[0] for x in DECK)), 'fits = { kind = "cyberdeck" }', "sold-alone = true"])
+      HOT_SIM + [f"attribute-array = {list(array)}", feature(*(x[0] for x in DECK)), 'fits = { kind = "cyberdeck" }', "sold-alone = true"])
 
 # "All the features of a commlink" (Core p.266 / GRW p.264).
 # Hot-sim included: ruling, user 2026-12-23, as jumping in needs VR (Core p.265).
@@ -355,7 +354,8 @@ for id, en, de, device, avail, cost, processing, firewall in [
     ("triox-ubermensch", "Triox UberMensch", None, 6, 18, 140000, 8, 7),
 ]:
     g(id, (en, 267), (de or en, 443), "rigger-consoles", cost, avail, R, device,
-      HOT_SIM + [feature(*(x[0] for x in COMMLINK)), 'takes = ["autosoft", "model-autosoft"]'])
+      HOT_SIM + [f"data-processing = {processing}", f"firewall = {firewall}",
+                 feature(*(x[0] for x in COMMLINK)), 'takes = ["autosoft", "model-autosoft"]'])
 
 # Core p.440 / GRW p.443.
 for id, en, de, device, avail, cost in [

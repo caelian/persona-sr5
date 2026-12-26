@@ -273,6 +273,11 @@ fn gear_problems() {
     error("cost = 1\nratings = [3, 2]", "`ratings` go up");
     error("cost = [1, 2]\nratings = [1, 3]", "one value per rating");
     error("cost = 1\nrated-device = true", "`rated-device` needs");
+    error(
+        "cost = 1\nattribute-array = [4, 3, 2, 1]",
+        "`attribute-array`",
+    );
+    error("cost = 1\nfirewall = 2", "are for devices without");
     error("cost = 1\nhost-rated = true", "`host-rated` needs");
     error("cost = 1\nsensor-max = 2", "`sensor-max` goes with");
     error("cost = 1\nhost-priced = true", "goes with `fits`");

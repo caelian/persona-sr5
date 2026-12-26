@@ -1,12 +1,5 @@
 use super::*;
 
-const MATRIX_ATTRIBUTES: [MatrixAttribute; 4] = [
-    MatrixAttribute::Attack,
-    MatrixAttribute::Sleaze,
-    MatrixAttribute::DataProcessing,
-    MatrixAttribute::Firewall,
-];
-
 /// The resonance priority's free skills and the learned complex forms.
 pub(super) fn resonance(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
     let Some(magic) = character.magic.as_ref() else {
@@ -61,7 +54,7 @@ fn complex_forms(
             };
             let new = |p: &ComplexFormPick| !learned.contains(p);
             let action = if form.per_matrix_attribute {
-                let versions: Vec<_> = MATRIX_ATTRIBUTES
+                let versions: Vec<_> = MatrixAttribute::ALL
                     .into_iter()
                     .map(|a| (a, pick(Some(a))))
                     .filter(|(_, p)| new(p))

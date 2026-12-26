@@ -406,7 +406,7 @@ mod tests {
     use super::*;
     use persona_sr5_core::character::{EntertainmentPick, LifestylePick};
 
-    const ALL: [Tab; 12] = [
+    const ALL: [Tab; 13] = [
         Tab::Overview,
         Tab::Creation,
         Tab::Attributes,
@@ -414,6 +414,7 @@ mod tests {
         Tab::Qualities,
         Tab::Contacts,
         Tab::Gear,
+        Tab::Matrix,
         Tab::Lifestyle,
         Tab::Magic,
         Tab::Resonance,

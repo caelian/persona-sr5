@@ -270,7 +270,8 @@ impl Character {
         self.attributes.get(&test.attribute)?;
         let s = rules.skills.iter().find(|s| s.id == test.skill)?;
         let against = Some(Against::Action(action));
-        let pool = self.skill_pool(rules, s, None, test.attribute, against)?;
+        let mut pool = self.skill_pool(rules, s, None, test.attribute, against)?;
+        pool.bonuses.extend(self.living_persona_dice(rules, action));
         Some(self.with_other_limit(rules, pool))
     }
 
@@ -1162,6 +1163,8 @@ pub enum BasePart {
     Pilot,
     /// What it has in place of the skill.
     Autosoft(Autosoft),
+    /// Of the device or living persona.
+    Matrix(MatrixAttribute),
 }
 
 /// What one source adds to a test or limit.

@@ -8,7 +8,9 @@ use persona_sr5_core::character::{
 use persona_sr5_core::edit::{self, gear, qualities};
 use persona_sr5_core::names::asked_detail;
 use persona_sr5_core::profiles::Profiles;
-use persona_sr5_core::rules::{Attribute, Gear, GearChoice, LimbPlace, Rules, Weapon};
+use persona_sr5_core::rules::{
+    Attribute, Gear, GearChoice, LimbPlace, MatrixAttribute, Rules, Weapon,
+};
 use schemars::JsonSchema;
 use serde::Deserialize;
 
@@ -201,6 +203,19 @@ pub enum Edit {
     UseConsole {
         /// Its place in `gear`.
         console: usize,
+    },
+    /// Runs the character's persona on a commlink, cyberdeck or rigger console; without a place
+    /// it is on the best one, a deck before a console before a commlink, and a technomancer's is
+    /// the living persona. See `values.matrix`.
+    RunPersona {
+        place: Option<gear::Place>,
+    },
+    /// Gives one of a cyberdeck's Matrix attributes the value at `step` of its attribute array,
+    /// 0 being the highest; the attribute that had it gets the other value.
+    ArrangeDeck {
+        place: gear::Place,
+        attribute: MatrixAttribute,
+        step: usize,
     },
     /// Sets the `detail` of an item that has one, e.g. what a fake licence is for, or that of
     /// the character's exotic skill an exotic weapon is used with.
@@ -533,6 +548,28 @@ fn make(
                 return Err("the item is no rigger console".into());
             }
             gear::use_console(c, *console);
+        }
+        Edit::RunPersona { place } => {
+            if let Some(place) = place {
+                let gear = gear_at(c, place)?.gear(rules);
+                if !gear.is_some_and(Gear::runs_persona) {
+                    return Err("no persona runs on the item".into());
+                }
+            }
+            gear::run_persona(c, place.as_ref());
+        }
+        Edit::ArrangeDeck {
+            place,
+            attribute,
+            step,
+        } => {
+            let gear = gear_at(c, place)?.gear(rules);
+            let array = gear.and_then(|g| g.attribute_array);
+            let array = array.ok_or("the item is no cyberdeck")?;
+            if *step >= array.len() {
+                return Err(format!("`step` goes from 0 to {}", array.len() - 1));
+            }
+            gear::arrange(c, place, *attribute, *step);
         }
         Edit::NameGear { place, detail } => {
             let pick = gear_at(c, place)?;

@@ -1399,6 +1399,12 @@ fn about(rules: &Rules, pick: &GearPick, essence: Option<Essence>) -> String {
         if let Some(rating) = gear.device_rating {
             parts.push(format!("Device {rating}"));
         }
+        if let Some(array) = gear.attribute_array {
+            parts.push(format!("Matrix {}", array.map(|n| n.to_string()).join("/")));
+        }
+        if let (Some(processing), Some(firewall)) = (gear.data_processing, gear.firewall) {
+            parts.push(format!("Data Processing {processing}, Firewall {firewall}"));
+        }
         if let Some(force) = pick.rating.filter(|_| pick.power.is_some()) {
             parts.push(format!("Force {force}"));
         }

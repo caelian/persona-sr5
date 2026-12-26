@@ -67,6 +67,7 @@ mod lifestyles;
 mod losses;
 mod magic;
 mod magic_choices;
+mod matrix;
 mod overview;
 mod panel;
 mod picker;
@@ -97,6 +98,7 @@ use lifestyles::*;
 use losses::*;
 use magic::*;
 use magic_choices::*;
+use matrix::*;
 use overview::*;
 use panel::*;
 use picker::*;
@@ -184,6 +186,7 @@ enum Tab {
     Qualities,
     Skills,
     Gear,
+    Matrix,
     Lifestyle,
     Contacts,
 }
@@ -521,13 +524,11 @@ fn shown_tabs(rules: &Rules, character: &Character) -> Vec<Tab> {
     if character.drake(rules).is_some() {
         shown.push(Tab::Drake);
     }
-    shown.extend([
-        Tab::Qualities,
-        Tab::Skills,
-        Tab::Gear,
-        Tab::Lifestyle,
-        Tab::Contacts,
-    ]);
+    shown.extend([Tab::Qualities, Tab::Skills, Tab::Gear]);
+    if character.persona(rules).is_some() {
+        shown.push(Tab::Matrix);
+    }
+    shown.extend([Tab::Lifestyle, Tab::Contacts]);
     shown
 }
 
@@ -621,6 +622,7 @@ impl Render for Persona {
                         contacts(rules, character, &self.contact_names, cx).into_any_element()
                     }
                     Tab::Gear => gear(rules, character, self.gear_area, cx).into_any_element(),
+                    Tab::Matrix => matrix(rules, character, cx).into_any_element(),
                     Tab::Lifestyle => lifestyles(rules, character, cx).into_any_element(),
                     Tab::Magic => magic(rules, character, self.show_powers, cx).into_any_element(),
                     Tab::Resonance => resonance(rules, character, cx).into_any_element(),

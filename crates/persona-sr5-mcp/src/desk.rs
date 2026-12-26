@@ -14,7 +14,8 @@ use persona_sr5_core::names::{
 };
 use persona_sr5_core::profiles::Profiles;
 use persona_sr5_core::rules::{
-    Attribute, Dependency, Duration, LifestyleCategory, RUN_FASTER, Rules, Speed, Weapon,
+    Attribute, Dependency, Duration, LifestyleCategory, MatrixAttribute, RUN_FASTER, Rules, Speed,
+    Weapon,
 };
 use persona_sr5_core::wording::changes_in_words;
 use serde_json::{Map, Value, json};
@@ -698,6 +699,24 @@ fn values(rules: &Rules, c: &Character) -> Value {
             "slaves-max": slaves.map(|(_, max)| max),
         })
     });
+    let matrix = c.persona(rules).map(|persona| {
+        let attributes = MatrixAttribute::ALL.map(|a| (a, persona.attribute(a)));
+        let actions = rules.matrix_actions.iter().filter(|a| a.test.is_some());
+        let actions = actions.map(|action| {
+            json!({
+                "action": action.id,
+                "dice": c.matrix_pool(rules, &action.id).map(|pool| pool.total()),
+                "limit": c.matrix_limit(rules, &action.id).map(|limit| limit.total()),
+            })
+        });
+        json!({
+            "device": persona.device.as_ref().map(|(_, pick)| gear_label(rules, pick)),
+            "place": persona.device.as_ref().map(|(place, _)| place),
+            "device-rating": persona.device_rating,
+            "attributes": BTreeMap::from(attributes),
+            "actions": actions.collect::<Vec<_>>(),
+        })
+    });
     let load = c.skillsoft_load(rules);
     let softs = c.skillsoft_knowledge(rules).into_iter().map(|p| {
         json!({
@@ -738,6 +757,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
         "addictions": habits.iter().map(|h| habit(rules, c, h)).collect::<Vec<_>>(),
         "vehicles": vehicles.collect::<Vec<_>>(),
         "rigger-console": console,
+        "matrix": matrix,
         "cyberlimbs": limbs.collect::<Vec<_>>(),
         "lifestyles": lifestyles.collect::<Vec<_>>(),
         "other-upkeep-a-month": upkeep,

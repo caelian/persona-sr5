@@ -35,6 +35,8 @@ pub fn new_pick(gear: &Gear) -> GearPick {
         offline: false,
         slaved: false,
         chosen: false,
+        persona: false,
+        arrangement: None,
         factory: false,
         with: Vec::new(),
     }
@@ -92,6 +94,34 @@ pub fn use_console(c: &mut Character, i: usize) {
     for (n, pick) in c.gear.iter_mut().enumerate() {
         pick.chosen = n == i;
     }
+}
+
+/// Runs the persona on the device; without one it is the best device or the living persona.
+pub fn run_persona(c: &mut Character, place: Option<&Place>) {
+    fn clear(gear: &mut [GearPick]) {
+        for pick in gear {
+            pick.persona = false;
+            clear(&mut pick.with);
+        }
+    }
+    clear(&mut c.gear);
+    if let Some(place) = place {
+        edit_at(c, place, |p| p.persona = true);
+    }
+}
+
+/// Gives the attribute the `n`th value of a cyberdeck's array; what had that gets its value
+/// (Core p.228, GRW p.225).
+pub fn arrange(c: &mut Character, place: &Place, attribute: MatrixAttribute, n: usize) {
+    edit_at(c, place, |p| {
+        let mut order = p.matrix_order();
+        if let Some(old) = order.iter().position(|a| *a == attribute)
+            && n < order.len()
+        {
+            order.swap(old, n);
+            p.arrangement = (order != MatrixAttribute::ALL).then_some(order);
+        }
+    });
 }
 
 /// Sets the Rating, also of the parts that share it and had the same one.

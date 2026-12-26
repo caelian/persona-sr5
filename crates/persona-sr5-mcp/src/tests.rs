@@ -708,6 +708,34 @@ fn skills_and_gear() {
     assert_eq!(read["values"]["knowledge"], knowledge);
 }
 
+#[test]
+fn the_persona_runs_on_a_device() {
+    let server = started();
+    let gear = json!([
+        { "edit": "buy-gear", "pick": { "id": "device/hermes-ikon" } },
+        { "edit": "buy-gear", "pick": { "id": "device/hermes-chariot" } },
+        { "edit": "buy-gear", "pick": { "id": "device/trodes" } },
+    ]);
+    edit(&server, gear, false).unwrap();
+    let matrix = || server.desk().read(None).unwrap()["values"]["matrix"].take();
+    let count = only(&server.desk()).gear.len();
+    let [link, deck, trodes] = [count - 3, count - 2, count - 1];
+    let arrange = |place: usize, step: usize| json!([{ "edit": "arrange-deck", "place": [place], "attribute": "firewall", "step": step }]);
+    edit(&server, arrange(deck, 0), false).unwrap();
+    let attributes = json!({ "attack": 2, "sleaze": 4, "data-processing": 4, "firewall": 5 });
+    assert_eq!(matrix()["attributes"], attributes);
+    assert_eq!(matrix()["place"], json!([deck]));
+    assert!(edit(&server, arrange(link, 0), false).is_err());
+    assert!(edit(&server, arrange(deck, 4), false).is_err());
+
+    let run = |place: usize| json!([{ "edit": "run-persona", "place": [place] }]);
+    edit(&server, run(link), false).unwrap();
+    assert_eq!(matrix()["attributes"]["attack"], Value::Null);
+    assert!(edit(&server, run(trodes), false).is_err());
+    edit(&server, json!([{ "edit": "run-persona" }]), false).unwrap();
+    assert_eq!(matrix()["place"], json!([deck]));
+}
+
 /// A document is only checked for its form, so its numbers can be anything.
 #[test]
 fn absurd_documents_are_answered() {

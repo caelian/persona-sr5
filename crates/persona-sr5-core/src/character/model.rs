@@ -584,6 +584,13 @@ pub struct GearPick {
     /// the best counts.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub chosen: bool,
+    /// The device the persona runs on; absent = the best one, or a technomancer's living persona.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub persona: bool,
+    /// Of a cyberdeck: what the values of its attribute array are for, highest first; absent =
+    /// Attack, Sleaze, Data Processing, Firewall.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub arrangement: Option<[MatrixAttribute; 4]>,
     /// It costs nothing and stays: a weapon mount or an autosoft sold with what it is in, or an
     /// item that comes with a quality. They are added along with that.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]

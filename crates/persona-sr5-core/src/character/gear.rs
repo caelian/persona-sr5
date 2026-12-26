@@ -403,6 +403,7 @@ impl GearPick {
         if self.chosen && !(gear.is_console() && host.is_none()) {
             problems.push("is no rigger console to choose".to_owned());
         }
+        problems.extend(self.matrix_problems(gear));
         problems.extend(self.modification_problems(gear));
         problems.extend(self.dose_problems(rules));
         // What a part needs beside it is a problem of the item both are in.

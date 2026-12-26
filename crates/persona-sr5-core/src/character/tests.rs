@@ -14,6 +14,7 @@ mod implants;
 mod karma;
 mod lifestyles;
 mod limbs;
+mod matrix;
 mod model;
 mod modifications;
 mod pools;

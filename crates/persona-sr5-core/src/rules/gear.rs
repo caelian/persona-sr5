@@ -33,6 +33,13 @@ pub struct Gear {
     /// The Rating is the Device Rating.
     #[serde(default)]
     pub rated_device: bool,
+    /// Of a cyberdeck: the values of its Matrix attributes, highest first; which is which is up
+    /// to the user.
+    pub attribute_array: Option<[u8; 4]>,
+    /// Absent = the Device Rating (Core p.234, GRW p.231).
+    pub data_processing: Option<u8>,
+    /// Absent = the Device Rating.
+    pub firewall: Option<u8>,
     /// Its Rating is always that of what it goes into.
     #[serde(default)]
     pub host_rated: bool,
@@ -309,6 +316,12 @@ impl Gear {
         }
     }
 
+    /// Whether a user connects to the Matrix with it: a commlink, cyberdeck or rigger console.
+    pub fn runs_persona(&self) -> bool {
+        let link = self.category == GearCategory::Commlinks && self.device_rating.is_some();
+        link || self.attribute_array.is_some() || self.is_console()
+    }
+
     pub fn is_console(&self) -> bool {
         self.category == GearCategory::RiggerConsoles
     }
@@ -479,6 +492,18 @@ impl Gear {
         }
         if self.rated_device && (self.ratings.is_none() || self.device_rating.is_some()) {
             problems.push("`rated-device` needs `ratings` and no `device-rating`".to_owned());
+        }
+        if self.attribute_array.is_some() != (self.category == GearCategory::Cyberdecks)
+            || self
+                .attribute_array
+                .is_some_and(|a| !a.is_sorted_by(|a, b| a >= b))
+        {
+            problems.push("cyberdecks have an `attribute-array`, highest first".to_owned());
+        }
+        let fixed = self.data_processing.or(self.firewall).is_some();
+        if fixed && (self.device_rating.is_none() || self.attribute_array.is_some()) {
+            let problem = "`data-processing` and `firewall` are for devices without an array";
+            problems.push(problem.to_owned());
         }
         if self.host_rated && (self.ratings.is_none() || self.fits.is_none()) {
             problems.push("`host-rated` needs `ratings` and `fits`".to_owned());

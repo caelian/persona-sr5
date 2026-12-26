@@ -31,6 +31,7 @@ mod karma;
 mod lifestyles;
 mod limbs;
 mod magic;
+mod matrix;
 mod model;
 mod modifications;
 mod pools;
@@ -53,6 +54,7 @@ pub use lifestyles::{
     ResponseTime, lifestyle_option,
 };
 pub use limbs::LIMB_ATTRIBUTE;
+pub use matrix::MatrixPersona;
 pub use model::*;
 pub use modifications::WeaponModification;
 pub use pools::*;
