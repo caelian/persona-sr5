@@ -15,28 +15,36 @@ pub(super) fn vehicle_text<'a>(
     let sensor = pick.sensor(rules)?;
     let title = display_name(rules, "skills", &vehicle.skill);
     let mut rest = vec![
-        format!("Body {}", vehicle.body),
-        format!("Armor {}", vehicle.armor),
-        format!("Soak {}", vehicle.soak()),
-        format!("Monitor {}", vehicle.monitor()),
-        format!("Pilot {}", vehicle.pilot),
-        format!("Sensor {sensor}"),
+        tr!("Body {body}", body = vehicle.body),
+        tr!("Armor {armor}", armor = vehicle.armor),
+        tr!("Soak {soak}", soak = vehicle.soak()),
+        tr!("Monitor {monitor}", monitor = vehicle.monitor()),
+        tr!("Pilot {pilot}", pilot = vehicle.pilot),
+        tr!("Sensor {sensor}", sensor),
     ];
-    rest.extend(vehicle.seats.map(|n| format!("Seats {n}")));
+    rest.extend(vehicle.seats.map(|n| tr!("Seats {n}", n)));
     // The printed values stay, as a drone by itself goes by them.
     let limit = |name: &str, printed: [u8; 2]| {
         let own = printed.map(|n| character.gear_limit(rules, n));
         let printed_text = road_text(printed);
         match own == printed {
             true => format!("{name} {printed_text}"),
-            false => format!("{name} {printed_text} (limit {})", road_text(own)),
+            false => tr!(
+                "{name} {printed} (limit {own})",
+                name,
+                printed = printed_text,
+                own = road_text(own)
+            ),
         }
     };
     let driving = [
         title.clone(),
-        limit("Handling", vehicle.handling),
-        limit("Speed", vehicle.speed),
-        format!("Acceleration {}", vehicle.acceleration),
+        limit(tr!("Handling"), vehicle.handling),
+        limit(tr!("Speed"), vehicle.speed),
+        tr!(
+            "Acceleration {acceleration}",
+            acceleration = vehicle.acceleration
+        ),
     ];
     Some(AttackText {
         title,
@@ -63,30 +71,35 @@ pub(super) fn autopilot_texts(
     let vehicle = pick.vehicle(rules);
     let test = |test: &AutopilotTest| {
         let limit = match test.kind {
-            Autosoft::Clearsight => pick.sensor(rules).map(|n| format!(" (Sensor {n})")),
+            Autosoft::Clearsight => pick.sensor(rules).map(|n| tr!(" (Sensor {n})", n)),
             Autosoft::ElectronicWarfare | Autosoft::Targeting => None,
-            _ => vehicle.map(|v| format!(" (Handling {})", road_text(v.handling))),
+            _ => vehicle.map(|v| tr!(" (Handling {road})", road = road_text(v.handling))),
         };
         let limit = limit.unwrap_or_default();
         Some(format!("{} {}{limit}", test.kind.test(), test.dice?))
     };
     let tests = |trained| auto.tests.iter().filter(move |t| t.trained == trained);
     let initiative = auto.initiative;
-    let initiative = initiative.map(|(value, dice)| format!("Initiative {value} + {dice}D6"));
+    let initiative = initiative.map(|(value, dice)| {
+        tr!(
+            "Initiative {initiative}",
+            initiative = initiative_text(&Initiative { base: value, dice })
+        )
+    });
     let shared = auto.shared && auto.runs_autosofts();
-    let shared = shared.then(|| "Autosofts of the console".to_owned());
+    let shared = shared.then(|| tr!("Autosofts of the console").to_owned());
     let own = initiative.into_iter().chain(tests(true).filter_map(test));
     let own: Vec<_> = own.chain(shared).collect();
     let untrained: Vec<_> = tests(false).filter_map(test).collect();
     let matrix = auto.matrix.as_ref();
     let matrix =
         matrix.map(|m| matrix_texts(m, character.master(rules, pick).and_then(|m| m.gear(rules))));
-    let programs = (auto.shared && programs).then(|| "Programs of the console".to_owned());
+    let programs = (auto.shared && programs).then(|| tr!("Programs of the console").to_owned());
     let matrix = matrix.into_iter().flatten().chain(programs).collect();
     let lines = [
-        ("By itself", own),
-        ("Without autosoft, no printed rule", untrained),
-        ("In the Matrix", matrix),
+        (tr!("By itself"), own),
+        (tr!("Without autosoft, no printed rule"), untrained),
+        (tr!("In the Matrix"), matrix),
     ];
     let lines = lines.into_iter().filter(|(_, parts)| !parts.is_empty());
     lines
@@ -99,10 +112,13 @@ fn matrix_texts(matrix: &VehicleMatrix, master: Option<&Gear>) -> [String; 4] {
     let [_, _, processing, _] = matrix.attributes;
     let [firewall, resistance] = defense_texts(&matrix.defense, master);
     [
-        format!("Data Processing {processing}"),
+        tr!("Data Processing {processing}", processing),
         firewall,
         resistance,
-        format!("Defend against Trace Icon {}", matrix.trace_defense),
+        tr!(
+            "Defend against Trace Icon {dice}",
+            dice = matrix.trace_defense
+        ),
     ]
 }
 
@@ -117,20 +133,36 @@ pub(super) fn defense_texts(defense: &DeviceDefense, master: Option<&Gear>) -> [
     let better = master.filter(|_| defense_firewall != firewall);
     let better = better.map(|m| {
         let from = master_title(m);
-        format!(" ({defense_firewall} to defend, from the {from})")
+        tr!(
+            " ({defense_firewall} to defend, from the {from})",
+            defense_firewall,
+            from
+        )
     });
     [
-        format!("Firewall {firewall}{}", better.unwrap_or_default()),
-        format!("Resist Matrix damage {}", damage_resistance.total()),
+        tr!(
+            "Firewall {firewall}{better}",
+            firewall,
+            better = better.unwrap_or_default()
+        ),
+        tr!(
+            "Resist Matrix damage {total}",
+            total = damage_resistance.total()
+        ),
     ]
 }
 
 pub(super) fn master_title(master: &Gear) -> &'static str {
     match master.category {
-        GearCategory::RiggerConsoles => "rigger console",
-        GearCategory::Cyberdecks => "cyberdeck",
-        _ => "commlink",
+        GearCategory::RiggerConsoles => tr!("rigger console"),
+        GearCategory::Cyberdecks => tr!("cyberdeck"),
+        _ => tr!("commlink"),
     }
+}
+
+/// `master` by its `master_title`.
+pub(super) fn slave_text(master: &str) -> String {
+    tr!("Slave of the {master}", master)
 }
 
 /// "Noise reduction up to 3 · Slaves 2 of 12": what the autosofts it shares leave of it.
@@ -142,15 +174,18 @@ pub(super) fn console_text(
     let gear = pick.gear(rules).filter(|g| g.is_console())?;
     let (used, _) = pick.sharing(rules)?;
     let device = u32::from(gear.device_rating?);
-    let mut text = format!("Noise reduction up to {}", device.saturating_sub(used));
+    let mut text = tr!(
+        "Noise reduction up to {most}",
+        most = device.saturating_sub(used)
+    );
     match character.console(rules) {
         Some(console) if std::ptr::eq(console, pick) => {
             let (slaves, max) = character.slaves(rules, console)?;
-            text += &format!(" · Slaves {slaves} of {max}");
+            text += &tr!(" · Slaves {slaves} of {max}", slaves, max);
         }
-        Some(_) => text += " · Another console is in use",
+        Some(_) => text += tr!(" · Another console is in use"),
         // Not bought yet.
-        None => text += &format!(" · Up to {} slaves", gear.slaves_max()?),
+        None => text += &tr!(" · Up to {max} slaves", max = gear.slaves_max()?),
     }
     Some(text)
 }

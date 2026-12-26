@@ -14,7 +14,7 @@ pub(super) fn dracomorphosis_chooser(
         .filter(|q| allowed(rules, character, "qualities", &q.id))
         .map(|q| {
             let problem = dracomorphosis_problem(rules, character, q);
-            let karma = format!("{} Karma", q.karma.unwrap_or(0));
+            let karma = tr!("{karma} Karma", karma = q.karma.unwrap_or(0));
             Offer {
                 note: problem.map_or(karma, str::to_owned),
                 problem: problem.map(str::to_owned),
@@ -46,7 +46,7 @@ fn dracomorphosis_problem(
         .retain(|q| !is_dracomorphosis(rules, &q.id));
     let open = without.meets_requires(rules, quality.requires.as_ref());
     // The only requirement left.
-    (!open).then_some("Not for technomancers")
+    (!open).then_some(tr!("Not for technomancers"))
 }
 
 fn dracomorphosis_entry<'a>(rules: &'a Rules, _: &Character, id: &str) -> Option<Entry<'a>> {
@@ -55,25 +55,28 @@ fn dracomorphosis_entry<'a>(rules: &'a Rules, _: &Character, id: &str) -> Option
         id: id.into(),
         ..Default::default()
     };
-    let mut cost = vec![("Karma".into(), quality.karma.unwrap_or(0).to_string())];
+    let mut cost = vec![(tr!("Karma").into(), quality.karma.unwrap_or(0).to_string())];
     let mut effects = effect_lines(rules, &quality.effects, Source::Quality(&pick), &[]);
     if let Some(drake) = &quality.drake {
         let element = display_name(rules, "elements", &drake.element);
         cost.push((
-            format!("Another element than {element}"),
-            format!("{} Karma", drake.element_karma),
+            tr!("Another element than {element}", element),
+            tr!("{karma} Karma", karma = drake.element_karma),
         ));
         cost.push((
-            "Part of it may be owed, no shifting until paid".into(),
+            tr!("Part of it may be owed, no shifting until paid").into(),
             String::new(),
         ));
-        effects.push(("Magic without a magic type".into(), drake.magic.to_string()));
-        effects.push(("Shifts into a dracoform".into(), String::new()));
+        effects.push((
+            tr!("Magic without a magic type").into(),
+            drake.magic.to_string(),
+        ));
+        effects.push((tr!("Shifts into a dracoform").into(), String::new()));
     }
     Some(Entry {
         category: "qualities",
         id: &quality.id,
-        sections: vec![section("Cost", cost), section("Effects", effects)],
+        sections: vec![section(tr!("Cost"), cost), section(tr!("Effects"), effects)],
         unmodelled: quality.unmodelled,
     })
 }
@@ -106,17 +109,17 @@ fn drake_type_entry<'a>(rules: &'a Rules, _: &Character, id: &str) -> Option<Ent
     // Those open to every type don't tell them apart.
     let buys = rules.drake_powers.iter();
     let buys = buys.filter(|p| !p.types.is_empty() && p.purchase_problem(kind).is_none());
-    let buys = buys.map(|p| (name(p), format!("{} Karma", p.karma.unwrap_or(0))));
+    let buys = buys.map(|p| (name(p), tr!("{karma} Karma", karma = p.karma.unwrap_or(0))));
     Some(Entry {
         category: "drake-types",
         id: &kind.id,
         sections: vec![
-            section("Attributes in dracoform", attributes.collect()),
+            section(tr!("Attributes in dracoform"), attributes.collect()),
             section(
-                "Powers",
+                tr!("Powers"),
                 powers.map(|p| power_line(rules, p, name(p))).collect(),
             ),
-            section("Can buy in play, unlike some types", buys.collect()),
+            section(tr!("Can buy in play, unlike some types"), buys.collect()),
         ],
         unmodelled: false,
     })
@@ -125,7 +128,7 @@ fn drake_type_entry<'a>(rules: &'a Rules, _: &Character, id: &str) -> Option<Ent
 /// "Natural Weapon (Claws): STR + 1P, AP -1", or "Vestigial Wings (Jumping)" and "+2 dice".
 fn power_line(rules: &Rules, power: &DrakePower, name: String) -> (String, String) {
     if let Some(DrakeAttack::Natural { damage, ap, reach }) = power.attack {
-        let attack = attack_text(&format!("STR + {damage}"), ap.into(), reach);
+        let attack = attack_text(&tr!("STR + {damage}", damage), ap.into(), reach);
         return (format!("{name}: {attack}"), String::new());
     }
     let source = Source::entry("drake-powers", &power.id);
@@ -146,8 +149,13 @@ fn power_line(rules: &Rules, power: &DrakePower, name: String) -> (String, Strin
 
 /// "5P, AP -1, Reach +1".
 fn attack_text(damage: &str, ap: i16, reach: u8) -> String {
-    let reach = (reach > 0).then(|| format!(", Reach +{reach}"));
-    format!("{damage}P, AP {ap}{}", reach.unwrap_or_default())
+    let reach = (reach > 0).then(|| tr!(", Reach +{reach}", reach));
+    tr!(
+        "{damage}P, AP {ap}{reach}",
+        damage,
+        ap,
+        reach = reach.unwrap_or_default()
+    )
 }
 
 /// The Drake quality's choices, its powers and the values in dracoform.
@@ -180,7 +188,7 @@ pub(super) fn drake(
             let own = e.id == drake.element;
             let mut label = display_name(rules, "elements", &e.id);
             if !own {
-                label += &format!(" ({} Karma)", drake.element_karma);
+                label += &tr!(" ({karma} Karma)", karma = drake.element_karma);
             }
             (label, (!own).then(|| e.id.clone()))
         })
@@ -198,10 +206,10 @@ pub(super) fn drake(
     let choices = div()
         .v_flex()
         .gap_2()
-        .child(heading("Drake", cx).text_base())
-        .child(field("Drake type", kinds, cx))
-        .child(field(format!("Karma owed (of {price})"), owed, cx))
-        .child(field("Elemental Attack", elements, cx));
+        .child(heading(tr!("Drake"), cx).text_base())
+        .child(field(tr!("Drake type"), kinds, cx))
+        .child(field(tr!("Karma owed (of {price})", price), owed, cx))
+        .child(field(tr!("Elemental Attack"), elements, cx));
     let left = div()
         .v_flex()
         .gap_6()
@@ -269,7 +277,7 @@ fn power_list(
                 })
             });
             Offer {
-                note: format!("{} Karma", p.karma.unwrap_or(0)),
+                note: tr!("{karma} Karma", karma = p.karma.unwrap_or(0)),
                 about: source_text(rules, "drake-powers", &p.id)
                     .into_iter()
                     .collect(),
@@ -277,24 +285,37 @@ fn power_list(
             }
         })
         .collect();
-    let add = picker("drake-power-add", "Add power", offers, cx);
-    let head = list_head("Drake powers", String::new(), add.into_iter().collect(), cx);
-    magic_list(head, rows, "No powers without a drake type", cx)
-        .child(muted("More powers are only bought in play, not at creation.", cx).pt_2())
+    let add = picker("drake-power-add", tr!("Add power"), offers, cx);
+    let head = list_head(
+        tr!("Drake powers"),
+        String::new(),
+        add.into_iter().collect(),
+        cx,
+    );
+    magic_list(head, rows, tr!("No powers without a drake type"), cx).child(
+        muted(
+            tr!("More powers are only bought in play, not at creation."),
+            cx,
+        )
+        .pt_2(),
+    )
 }
 
 /// Attributes, attacks, movement and derived values while shifted.
 fn dracoform(rules: &Rules, character: &Character, element: &str, cx: &App) -> Div {
     let hidden = |why| {
-        let title = heading("Dracoform", cx).text_base();
+        let title = heading(tr!("Dracoform"), cx).text_base();
         div().v_flex().gap_1().child(title).child(muted(why, cx))
     };
     // The values assume valid references.
     if !character.check(rules).is_empty() {
-        return hidden("Shown once the errors under \"To fix\" are fixed.");
+        return hidden(tr!(
+            "Shown once the errors under {list} are fixed.",
+            list = quoted(tr!("To fix"))
+        ));
     }
     let Some(form) = character.dracoform(rules) else {
-        return hidden("No shifting while Karma is owed or without Magic.");
+        return hidden(tr!("No shifting while Karma is owed or without Magic.").to_owned());
     };
     let text = |(label, value): (String, String)| (label, value.into_any_element());
     let mut lines = vec![text(shift_text(rules, &form))];
@@ -306,17 +327,17 @@ fn dracoform(rules: &Rules, character: &Character, element: &str, cx: &App) -> D
         let value = if own == shifted {
             own.to_string()
         } else {
-            format!("{shifted} (from {own})")
+            tr!("{shifted} (from {own})", shifted, own)
         };
         text((attribute_name(attribute).to_owned(), value))
     }));
     let moves = drake_moves(rules, &form, element).into_iter();
     let moves: Vec<_> = moves.map(text).collect();
-    let moves = (!moves.is_empty()).then(|| titled_lines("Attacks and movement", moves, cx));
+    let moves = (!moves.is_empty()).then(|| titled_lines(tr!("Attacks and movement"), moves, cx));
     div()
         .v_flex()
         .gap_5()
-        .child(titled_lines("Dracoform", lines, cx))
+        .child(titled_lines(tr!("Dracoform"), lines, cx))
         .children(moves)
         .child(stats(rules, &form, cx))
 }
@@ -329,10 +350,12 @@ pub(super) fn drake_element(rules: &Rules, pick: &QualityPick, drake: &Drake) ->
 
 /// What shifting takes and how long it lasts.
 pub(super) fn shift_text(rules: &Rules, form: &Character) -> (String, String) {
-    let lasts = form.shift_turns(rules).map_or("no limit".into(), |turns| {
-        format!("{turns} Combat Turns, then 2S unresisted per turn")
-    });
-    ("Shift (Complex Action)".into(), lasts)
+    let lasts = form
+        .shift_turns(rules)
+        .map_or(tr!("no limit").into(), |turns| {
+            tr!("{turns} Combat Turns, then 2S unresisted per turn", turns)
+        });
+    (tr!("Shift (Complex Action)").into(), lasts)
 }
 
 /// The attacks and the movement of the dracoform `form`.
@@ -352,7 +375,12 @@ pub(super) fn drake_moves(rules: &Rules, form: &Character, element: &str) -> Vec
     for (power, _) in form.drake_powers(rules) {
         if let Some(m) = &power.movement {
             let [walk, run] = [m.walk, m.run].map(|by| agility * u16::from(by));
-            let value = format!("{walk} / {run} m, +{} m per Sprint hit", m.sprint);
+            let value = tr!(
+                "{walk} / {run} m, +{sprint} m per Sprint hit",
+                walk,
+                run,
+                sprint = m.sprint
+            );
             moves.push((name(&power.id), value));
         }
     }

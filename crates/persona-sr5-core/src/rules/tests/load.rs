@@ -684,23 +684,18 @@ fn what_magic_leaves_out_is_noted() {
 #[test]
 fn every_keyword_is_explained() {
     let rules = Rules::from_files(data()).unwrap();
-    let explains = |rule: &SpellRule, keyword: &str| {
-        // A type or range says the same as the keyword.
-        let id = format!("spell-rule/{keyword}");
-        rule.keyword.as_deref() == Some(keyword) || rule.id == id
-    };
     for spell in &rules.spells {
         let applying = rules.spell_rules.iter().filter(|r| r.applies_to(spell));
         let applying: Vec<_> = applying.collect();
         for keyword in &spell.keywords {
-            let explained = applying.iter().any(|r| explains(r, keyword));
+            let explained = applying.iter().any(|r| r.explains(keyword));
             assert!(explained, "{}: {keyword}", spell.id);
         }
     }
     for ritual in &rules.rituals {
         for keyword in &ritual.keywords {
             let mut applying = rules.spell_rules.iter();
-            let explained = applying.any(|r| r.applies_to_ritual(ritual) && explains(r, keyword));
+            let explained = applying.any(|r| r.applies_to_ritual(ritual) && r.explains(keyword));
             assert!(explained, "{}: {keyword}", ritual.id);
         }
     }

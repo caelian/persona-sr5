@@ -734,6 +734,12 @@ impl SpellRule {
         self.ritual && self.fits_keywords(&ritual.keywords)
     }
 
+    /// Whether the rule is about the keyword, so that its name is the keyword's. A type or range
+    /// may say the same as the keyword.
+    pub fn explains(&self, keyword: &str) -> bool {
+        self.keyword.as_deref() == Some(keyword) || self.id == format!("spell-rule/{keyword}")
+    }
+
     fn fits_keywords(&self, keywords: &[String]) -> bool {
         self.keyword.as_ref().is_none_or(|k| keywords.contains(k))
     }

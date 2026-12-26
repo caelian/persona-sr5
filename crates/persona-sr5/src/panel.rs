@@ -233,7 +233,11 @@ fn points(rules: &Rules, character: &Character, cx: &App) -> Div {
         let left = available - spent;
         section = section.child(line(
             tr!("Power Points").into(),
-            tr!("{left} of {available}", left, available),
+            tr!(
+                "{left} of {available}",
+                left = decimal(left),
+                available = decimal(available)
+            ),
             left < 0.0,
             cx,
         ));

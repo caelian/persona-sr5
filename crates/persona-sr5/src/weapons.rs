@@ -3,7 +3,7 @@
 use super::*;
 use persona_sr5_core::character::{Control, ToxinValues, Unarmed, UnarmedKind, WeaponModification};
 use persona_sr5_core::rules::{
-    Accuracy, Autosoft, Blast, FiringRange, Load, SpecialDamage, Speed, ToxinDamage, Weapon,
+    Accuracy, Autosoft, Blast, FiringRange, Load, SpecialDamage, Speed, ToxinDamage, Vector, Weapon,
 };
 
 /// A way to attack, or what an accessory or ammunition does for one.
@@ -32,15 +32,19 @@ pub(super) fn weapon_texts<'a>(
     // Built-in ones are in the weapon's own lines.
     if let Some(aim) = gear.aim.filter(|_| gear.weapons.is_empty()) {
         let link = if aim.smartgun {
-            " with a smartlink"
+            tr!(" with a smartlink")
         } else {
             ""
         };
-        helps.push(format!("Accuracy +{}{link}", aim.accuracy));
+        helps.push(tr!(
+            "Accuracy +{accuracy}{link}",
+            accuracy = aim.accuracy,
+            link
+        ));
     }
     let recoil = gear.recoil_at(pick.rating);
     if recoil > 0 {
-        helps.push(format!("RC +{recoil}"));
+        helps.push(tr!("RC +{recoil}", recoil));
     }
     if let Some(load) = &gear.load {
         helps.extend(load_texts(load));
@@ -137,7 +141,7 @@ fn weapon_way<'a>(
     let control = attack.mounted.map(|m| m.control);
     let skill = match control {
         None if weapon.exotic_skill(rules).is_some() => {
-            let detail = attack.detail.clone().unwrap_or("untrained".into());
+            let detail = attack.detail.clone().unwrap_or(tr!("untrained").into());
             skill_label(rules, &weapon.skill, &Some(detail))
         }
         None => display_name(rules, "skills", &weapon.skill),
@@ -147,13 +151,13 @@ fn weapon_way<'a>(
     let mut limits = Vec::new();
     if attack.burst_accuracy > 0 {
         let more = attack.burst_accuracy;
-        limits.push(format!("+{more} for more than one bullet"));
+        limits.push(tr!("+{more} for more than one bullet", more));
     }
     if let Some(sensor) = attack.mounted.and_then(|m| m.sensor) {
-        limits.push(format!("Sensor {sensor} with passive targeting"));
+        limits.push(tr!("Sensor {sensor} with passive targeting", sensor));
     }
     if let Some(more) = attack.mounted.map(|m| m.jumped_in).filter(|n| *n > 0) {
-        limits.push(format!("Limit +{more} jumped in"));
+        limits.push(tr!("Limit +{more} jumped in", more));
     }
     let modes: Vec<_> = weapon.modes.iter().map(|m| m.name()).collect();
     let ammo = weapon.ammo.iter();
@@ -167,30 +171,32 @@ fn weapon_way<'a>(
         usage: usage.map(|id| display_name(rules, "gear-features", id)),
         control: match control {
             None | Some(Control::Remote) => None,
-            Some(Control::ByHand) => Some("By hand"),
-            Some(Control::Itself) => Some("By itself"),
+            Some(Control::ByHand) => Some(tr!("By hand")),
+            Some(Control::Itself) => Some(tr!("By itself")),
         },
         // Modifications work in the owner's hands only.
         differs: control == Some(Control::Itself)
             && pick.is_some_and(|p| !p.modifications.is_empty()),
         accuracy: weapon.accuracy.map(|accuracy| match accuracy {
             Accuracy::Limit(_) => match attack.accuracy {
-                0 => "Physical limit".into(),
-                n => format!("Physical limit {n:+}"),
+                0 => tr!("Physical limit").into(),
+                n => tr!("Physical limit {by}", by = format!("{n:+}")),
             },
             Accuracy::Fixed(own) => accuracy_text(own, &attack),
         }),
         limits,
         damage: match attack.dealt() {
             Some(damage) => Some(damage.to_string()),
-            None if weapon.fires.is_some() && attack.loaded.is_none() => Some("as loaded".into()),
+            None if weapon.fires.is_some() && attack.loaded.is_none() => {
+                Some(tr!("as loaded").into())
+            }
             None => None,
         },
         ap: attack.ap,
         reach: attack.reach,
         blast: attack.blast.map(|blast| match blast {
             Blast::PerMeter(less) => format!("-{less}/m"),
-            Blast::Radius(meters) => format!("{meters} m radius"),
+            Blast::Radius(meters) => tr!("{meters} m radius", meters),
         }),
         modes: modes.join("/"),
         // By hand it is the same as by remote control.
@@ -198,7 +204,7 @@ fn weapon_way<'a>(
             .recoil
             .filter(|_| control != Some(Control::ByHand))
             .map(|[plain, full]| bracketed(plain, full)),
-        ammo: ammo.collect::<Vec<_>>().join(" or "),
+        ammo: ammo.collect::<Vec<_>>().join(tr!(" or ")),
         range: attack.range.map(range_text),
         loaded: attack.loaded.map(|a| ammo_label(rules, a)),
         toxin: attack
@@ -212,27 +218,27 @@ fn weapon_way<'a>(
 fn weapon_lines(way: &WeaponWay) -> Vec<String> {
     let mut parts = vec![way.skill.clone()];
     parts.extend(way.control.map(str::to_owned));
-    parts.extend(way.accuracy.iter().map(|a| format!("Accuracy {a}")));
+    parts.extend(way.accuracy.iter().map(|a| tr!("Accuracy {a}", a)));
     parts.extend(way.limits.iter().cloned());
     if way.control.is_some() && !way.differs {
         // The rest is above, as it is the same.
-        parts.extend(way.recoil.iter().map(|r| format!("RC {r}")));
+        parts.extend(way.recoil.iter().map(|r| tr!("RC {r}", r)));
         return vec![parts.join(" · ")];
     }
     let mut rest = Vec::new();
-    rest.extend(way.damage.iter().map(|d| format!("DV {d}")));
+    rest.extend(way.damage.iter().map(|d| tr!("DV {d}", d)));
     if way.ap != 0 {
-        rest.push(format!("AP {:+}", way.ap));
+        rest.push(ap_text(way.ap));
     }
     if way.reach != 0 {
-        rest.push(format!("Reach {}", way.reach));
+        rest.push(tr!("Reach {reach}", reach = way.reach));
     }
-    rest.extend(way.blast.iter().map(|b| format!("Blast {b}")));
+    rest.extend(way.blast.iter().map(|b| tr!("Blast {b}", b)));
     rest.push(way.modes.clone());
-    rest.extend(way.recoil.iter().map(|r| format!("RC {r}")));
+    rest.extend(way.recoil.iter().map(|r| tr!("RC {r}", r)));
     rest.push(way.ammo.clone());
-    rest.extend(way.range.iter().map(|r| format!("Range {r}")));
-    rest.extend(way.loaded.iter().map(|name| format!("Loaded: {name}")));
+    rest.extend(way.range.iter().map(|r| tr!("Range {r}", r)));
+    rest.extend(way.loaded.iter().map(|name| tr!("Loaded: {name}", name)));
     rest.retain(|text| !text.is_empty());
     let values = [parts, rest].into_iter().filter(|p| !p.is_empty());
     let usage = way.usage.iter().cloned();
@@ -247,13 +253,16 @@ fn weapon_lines(way: &WeaponWay) -> Vec<String> {
 /// "Seven-7: Power 12 · Penetration -2 · Physical damage · Contact, inhalation · After 1 Combat Turn"
 fn toxin_text(rules: &Rules, values: &ToxinValues, named: bool) -> String {
     let toxin = values.toxin;
-    let mut parts = vec![format!("Power {}", values.power)];
+    let mut parts = vec![tr!("Power {power}", power = values.power)];
     if toxin.penetration != 0 {
-        parts.push(format!("Penetration {}", toxin.penetration));
+        parts.push(tr!(
+            "Penetration {penetration}",
+            penetration = toxin.penetration
+        ));
     }
     parts.extend(toxin.damage.map(|damage| match damage {
-        ToxinDamage::Physical => "Physical damage".to_owned(),
-        ToxinDamage::Stun => "Stun damage".to_owned(),
+        ToxinDamage::Physical => tr!("Physical damage").to_owned(),
+        ToxinDamage::Stun => tr!("Stun damage").to_owned(),
     }));
     parts.push(vectors_text(values.gear));
     parts.push(speed_text(toxin.speed));
@@ -267,21 +276,26 @@ fn toxin_text(rules: &Rules, values: &ToxinValues, named: bool) -> String {
 /// "Contact, inhalation"
 pub(super) fn vectors_text(gear: &Gear) -> String {
     let vectors = gear.vectors.iter();
-    let vectors: Vec<_> = vectors.map(|v| format!("{v:?}").to_lowercase()).collect();
+    let vectors = vectors.map(|vector| match vector {
+        Vector::Contact => tr!("Contact"),
+        Vector::Ingestion => tr!("Ingestion"),
+        Vector::Inhalation => tr!("Inhalation"),
+        Vector::Injection => tr!("Injection"),
+    });
+    let vectors: Vec<_> = vectors.map(in_sentence).collect();
     capitalized(&vectors.join(", "))
 }
 
 pub(super) fn speed_text(speed: Speed) -> String {
+    let after = |time| tr!("After {time}", time);
     match speed {
-        Speed::Turns(0) => "Immediate".to_owned(),
-        Speed::Turns(turns) => format!(
-            "After {}",
-            counted(turns.into(), tr!("Combat Turn"), tr!("Combat Turns"))
-        ),
-        Speed::Minutes { minutes } => format!(
-            "After {}",
-            counted(minutes.into(), tr!("minute"), tr!("minutes"))
-        ),
+        Speed::Turns(0) => tr!("Immediate").to_owned(),
+        Speed::Turns(turns) => after(counted(
+            turns.into(),
+            tr!("Combat Turn"),
+            tr!("Combat Turns"),
+        )),
+        Speed::Minutes { minutes } => after(counted(minutes.into(), tr!("minute"), tr!("minutes"))),
     }
 }
 
@@ -302,7 +316,12 @@ pub(super) fn toxin_notes(rules: &Rules, character: &Character, pick: &GearPick)
 fn accuracy_text(own: u8, attack: &AttackValues) -> String {
     let plain = plus(own, attack.accuracy);
     let linked = attack.aim_smartlinked;
-    let linked = linked.map(|n| format!("{} with a smartlink", plain.saturating_add(n)));
+    let linked = linked.map(|n| {
+        tr!(
+            "{accuracy} with a smartlink",
+            accuracy = plain.saturating_add(n)
+        )
+    });
     let aimed = (attack.aim > 0).then(|| plain.saturating_add(attack.aim).to_string());
     let more: Vec<_> = aimed.into_iter().chain(linked).collect();
     match more.is_empty() {
@@ -318,13 +337,13 @@ fn plus(value: u8, bonus: i32) -> u8 {
 /// "AP -2": what `times` the modification does.
 pub(super) fn modification_text(what: WeaponModification, times: usize) -> String {
     match what {
-        WeaponModification::Damage => format!("DV +{times}"),
-        WeaponModification::ArmorPenetration => format!("AP -{times}"),
-        WeaponModification::Accuracy => format!("Accuracy +{times}"),
-        WeaponModification::RecoilCompensation => format!("RC +{times}"),
-        WeaponModification::Ammunition => format!("Ammunition +{}%", 50 * times),
-        WeaponModification::Concealability => format!("Concealability -{times}"),
-        WeaponModification::Reach => format!("Reach +{times}"),
+        WeaponModification::Damage => tr!("DV +{times}", times),
+        WeaponModification::ArmorPenetration => tr!("AP -{times}", times),
+        WeaponModification::Accuracy => tr!("Accuracy +{times}", times),
+        WeaponModification::RecoilCompensation => tr!("RC +{times}", times),
+        WeaponModification::Ammunition => tr!("Ammunition +{times}%", times = 50 * times),
+        WeaponModification::Concealability => tr!("Concealability -{times}", times),
+        WeaponModification::Reach => tr!("Reach +{times}", times),
     }
 }
 
@@ -335,18 +354,16 @@ pub(super) fn modifications_text(pick: &GearPick) -> Option<String> {
         (times > 0).then(|| modification_text(what, times))
     });
     let texts: Vec<_> = texts.into_iter().flatten().collect();
-    (!texts.is_empty()).then(|| format!("Modified: {}", texts.join(", ")))
+    (!texts.is_empty()).then(|| tr!("Modified: {list}", list = texts.join(", ")))
 }
 
 /// "Concealability +4", "Concealability +2 (compact +0)"
 pub(super) fn concealability_text(rules: &Rules, pick: &GearPick) -> Option<String> {
     let usual = pick.concealability(rules)?;
     let compact = pick.concealability_compact(rules);
-    let compact = compact.map(|n| format!(" (compact {n:+})"));
-    Some(format!(
-        "Concealability {usual:+}{}",
-        compact.unwrap_or_default()
-    ))
+    let compact = compact.map(|n| tr!(" (compact {by})", by = format!("{n:+}")));
+    let (by, compact) = (format!("{usual:+}"), compact.unwrap_or_default());
+    Some(tr!("Concealability {by}{compact}", by, compact))
 }
 
 /// "Accuracy Physical limit · DV 5P or S · AP -2", "Left arm · DV 9P": the attacks without a
@@ -354,18 +371,24 @@ pub(super) fn concealability_text(rules: &Rules, pick: &GearPick) -> Option<Stri
 pub(super) fn unarmed_texts<'a>(rules: &'a Rules, character: &'a Character) -> Vec<AttackText<'a>> {
     let texts = character.unarmed(rules).into_iter().map(|attack| {
         let with = attack.limb.as_ref().map(|limb| capitalized(limb));
-        let with = with.unwrap_or_else(|| "Accuracy Physical limit".to_owned());
+        let with = with.unwrap_or_else(|| tr!("Accuracy Physical limit").to_owned());
         let ap = match attack.ap {
             0 => String::new(),
-            ap => format!(" · AP {ap:+}"),
+            ap => format!(" · {}", ap_text(ap)),
         };
+        let damage = tr!("DV {d}", d = unarmed_damage(&attack));
         AttackText {
-            title: "Unarmed".to_owned(),
-            lines: vec![format!("{with} · DV {}{ap}", unarmed_damage(&attack))],
+            title: tr!("Unarmed").to_owned(),
+            lines: vec![format!("{with} · {damage}{ap}")],
             pool: attack.pool,
         }
     });
     texts.collect()
+}
+
+/// "AP -2"
+fn ap_text(ap: i32) -> String {
+    tr!("AP {ap}", ap = format!("{ap:+}"))
 }
 
 /// "5S", "7P or S".
@@ -407,12 +430,12 @@ fn load_texts(load: &Load) -> Vec<String> {
     };
     let mark = load.special.map_or("", SpecialDamage::mark);
     if load.damage != 0 || load.stun {
-        texts.push(format!("DV {value}{mark}"));
+        texts.push(tr!("DV {value}{mark}", value, mark));
     }
     if load.flat_ap {
-        texts.push(format!("AP {} in place of the weapon's", load.ap));
+        texts.push(tr!("AP {ap} in place of the weapon's", ap = load.ap));
     } else if load.ap != 0 {
-        texts.push(format!("AP {:+}", load.ap));
+        texts.push(ap_text(load.ap.into()));
     }
     texts
 }

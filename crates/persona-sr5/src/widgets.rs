@@ -682,13 +682,17 @@ pub(super) fn parse_nuyen(text: &str) -> Option<u32> {
     digits.then(|| text.parse().ok()).flatten()
 }
 
-/// `450,000¥`
+/// `450,000¥`, with points in German.
 pub(super) fn nuyen(amount: u32) -> String {
     let digits = amount.to_string();
+    let separator = match Language::in_use() {
+        Language::English => ',',
+        Language::German => '.',
+    };
     let mut text = String::new();
     for (i, digit) in digits.chars().enumerate() {
         if i > 0 && (digits.len() - i).is_multiple_of(3) {
-            text.push(',');
+            text.push(separator);
         }
         text.push(digit);
     }
@@ -698,6 +702,11 @@ pub(super) fn nuyen(amount: u32) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn amounts_follow_the_language() {
+        assert_eq!(Language::German.during(|| nuyen(1450000)), "1.450.000¥");
+    }
 
     #[test]
     fn amounts_are_whole_and_never_guessed() {

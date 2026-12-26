@@ -27,19 +27,17 @@ fn actions(rules: &Rules, character: &Character, cx: &App) -> Div {
         let pool = character.resonance_pool(rules, id);
         let limit = match test.limit {
             Some(limit) => action_limit(rules, id, &name, &character.limit(rules, limit), cx),
-            None => LEVEL.into_any_element(),
+            None => tr!("Level").into_any_element(),
         };
         let about = resonance_test_text(rules, test);
         action_row(rules, id, name, about, pool, Some(limit), cx)
     });
     let rows = rows.collect();
-    let hint =
-        "The Level is that of the complex form or sprite. The persona has to be the living one.";
-    action_list("Resonance actions", rows, cx).child(muted(hint, cx).pt_2().text_xs())
+    let hint = tr!(
+        "The Level is that of the complex form or sprite. The persona has to be the living one."
+    );
+    action_list(tr!("Resonance actions"), rows, cx).child(muted(hint, cx).pt_2().text_xs())
 }
-
-/// The limit of tests that go by the Level of a complex form or sprite.
-pub(super) const LEVEL: &str = "Level";
 
 /// The Resonance actions with a test, by name, each with its id.
 pub(super) fn resonance_tests(rules: &Rules) -> Vec<(String, &str, &ResonanceTest)> {
@@ -55,7 +53,7 @@ pub(super) fn resonance_tests(rules: &Rules) -> Vec<(String, &str, &ResonanceTes
 
 /// "Software + RES [Level]"
 pub(super) fn resonance_test_text(rules: &Rules, test: &ResonanceTest) -> String {
-    let limit = test.limit.map_or(LEVEL, limit_name);
+    let limit = test.limit.map_or(tr!("Level"), limit_name);
     let skill = display_name(rules, "skills", &test.skill);
     format!("{skill} + {} [{limit}]", abbreviation(Attribute::Resonance))
 }
@@ -102,7 +100,7 @@ fn complex_forms(
                     .filter(|(_, p)| new(p))
                     .map(|(a, p)| (matrix_attribute_name(a).to_string(), add(p)))
                     .collect();
-                (!versions.is_empty()).then_some(Pick::Choose("Matrix attribute", versions))
+                (!versions.is_empty()).then_some(Pick::Choose(tr!("Matrix attribute"), versions))
             } else {
                 let p = pick(None);
                 new(&p).then(|| Pick::Add(add(p)))
@@ -110,9 +108,9 @@ fn complex_forms(
             let source = source_text(rules, "complex-forms", &form.id);
             Some(Offer {
                 about: [
-                    ("Target", target_text(form.target)),
-                    ("Duration", format!("{:?}", form.duration)),
-                    ("Fading", level_text("Level", form.fading)),
+                    (tr!("Target"), target_text(form.target).into()),
+                    (tr!("Duration"), duration_text(form.duration)),
+                    (tr!("Fading"), level_text(tr!("Level"), form.fading)),
                 ]
                 .into_iter()
                 .chain(source)
@@ -122,11 +120,16 @@ fn complex_forms(
         })
         .collect();
     let (free, max) = character.complex_form_limits(rules);
-    let about = format!("{} learned: {free} free, at most {max}", learned.len());
-    let add = picker("form-add", "Add complex form", forms, cx);
+    let about = tr!(
+        "{learned} learned: {free} free, at most {max}",
+        learned = learned.len(),
+        free,
+        max
+    );
+    let add = picker("form-add", tr!("Add complex form"), forms, cx);
     let add = add.into_iter().collect();
-    let head = list_head("Complex forms", about, add, cx);
-    magic_list(head, rows, "No complex forms learned", cx)
+    let head = list_head(tr!("Complex forms"), about, add, cx);
+    magic_list(head, rows, tr!("No complex forms learned"), cx)
 }
 
 /// Registered sprites, with what they have and the tasks they owe.
@@ -144,8 +147,8 @@ fn sprites(
         let head = head_row(cx)
             .gap_2p5()
             .pl_2()
-            .child(div().flex_1().child("Sprite"))
-            .child(cell(STEPPER).child("Tasks"))
+            .child(div().flex_1().child(tr!("Sprite")))
+            .child(cell(STEPPER).child(tr!("Tasks")))
             .child(cell(REMOVE));
         rows.push(head);
     }
@@ -210,7 +213,7 @@ fn sprites(
             })
         });
         let powers = sprite_powers(rules, sprite, level).map(|(name, ..)| name);
-        let powers = ("Powers", powers.collect::<Vec<_>>().join(", "));
+        let powers = (tr!("Powers"), powers.collect::<Vec<_>>().join(", "));
         Offer {
             about: sprite_values(rules, sprite, level)
                 .into_iter()
@@ -223,10 +226,15 @@ fn sprites(
     let offers = offers.collect();
     let max = character.sprites_max(rules);
     let count = registered.len();
-    let about = format!("{count} registered, at most {max} (Logic), at Level {level} (Resonance)");
-    let add = picker("sprite-add", "Register sprite", offers, cx);
-    let head = list_head("Sprites", about, add.into_iter().collect(), cx);
-    magic_list(head, rows, "No sprites registered", cx)
+    let about = tr!(
+        "{count} registered, at most {max} (Logic), at Level {level} (Resonance)",
+        count,
+        max,
+        level
+    );
+    let add = picker("sprite-add", tr!("Register sprite"), offers, cx);
+    let head = list_head(tr!("Sprites"), about, add.into_iter().collect(), cx);
+    magic_list(head, rows, tr!("No sprites registered"), cx)
 }
 
 /// What a sprite of the Level has: "Attack 6 · Sleaze 9 · …", Initiative, monitor and skills.
@@ -239,16 +247,22 @@ pub(super) fn sprite_values(
         let value = sprite.attribute(a, level);
         format!("{} {value}", matrix_attribute_name(a))
     });
-    let Initiative { base, dice } = sprite.initiative(level);
     let skills = sprite.skills.iter();
     let skills: Vec<_> = skills.map(|id| display_name(rules, "skills", id)).collect();
     [
-        ("Matrix", attributes.join(" · ")),
-        ("Initiative", format!("{base} + {dice}D6")),
-        ("Monitor", Sprite::monitor(level).to_string()),
+        (tr!("Matrix"), attributes.join(" · ")),
         (
-            "Skills",
-            format!("{} ({} dice)", skills.join(", "), Sprite::dice(level)),
+            tr!("Initiative"),
+            initiative_text(&sprite.initiative(level)),
+        ),
+        (tr!("Monitor"), Sprite::monitor(level).to_string()),
+        (
+            tr!("Skills"),
+            tr!(
+                "{skills} ({dice} dice)",
+                skills = skills.join(", "),
+                dice = Sprite::dice(level)
+            ),
         ),
     ]
 }
@@ -267,7 +281,13 @@ pub(super) fn sprite_powers<'a>(
             let limit = matrix_attribute_name(test.limit);
             let value = sprite.attribute(test.limit, level);
             let dice = Sprite::dice(level);
-            format!("{skill} + Level [{limit} {value}], {dice} dice")
+            tr!(
+                "{skill} + Level [{limit} {value}], {dice} dice",
+                skill,
+                limit,
+                value,
+                dice
+            )
         });
         let name = display_name(rules, "sprite-powers", &power.id);
         (name, test, notes(rules, "sprite-powers", &power.id))

@@ -1,4 +1,5 @@
 use super::*;
+use crate::language::decimal;
 use crate::rules::Gear;
 
 /// Essence or a part of it, exact and never rounded (ruling, user 2026-12-23): a
@@ -26,7 +27,7 @@ impl Essence {
 
 impl std::fmt::Display for Essence {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}", self.as_f64())
+        f.write_str(&decimal(self.as_f64()))
     }
 }
 

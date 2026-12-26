@@ -54,7 +54,9 @@ pub(super) fn way_chooser(
 ) -> AnyElement {
     let set = |r: &Rules, c: &mut Character, id: &str| set_way(r, c, Some(id));
     let offers = ways.into_iter().map(|q| Offer {
-        note: q.karma.map_or(String::new(), |k| format!("{k} Karma")),
+        note: q
+            .karma
+            .map_or(String::new(), |k| tr!("{karma} Karma", karma = k)),
         ..offer(rules, "qualities", &q.id, set, way_entry)
     });
     let chosen = current.map(|id| display_name(rules, "qualities", id));
@@ -75,11 +77,11 @@ fn free_power_lines(rules: &Rules, character: &Character) -> Vec<(String, String
         let attribute = entry.attribute.map(|a| attribute_name(a).to_owned());
         let choice = attribute.unwrap_or_else(|| skills_text(rules, &entry.skills));
         let amount = match (entry.points, entry.level) {
-            (Some(points), _) => format!("free for {points} PP"),
-            (None, Some(level)) => format!("free, level {level}"),
-            (None, None) => "free".into(),
+            (Some(points), _) => tr!("free for {points} PP", points = decimal(points)),
+            (None, Some(level)) => tr!("free, level {level}", level),
+            (None, None) => tr!("free").into(),
         };
-        (with_choice(names.join(" or "), &choice), amount)
+        (with_choice(names.join(tr!(" or ")), &choice), amount)
     });
     lines.collect()
 }
@@ -99,13 +101,13 @@ fn tradition_entry<'a>(rules: &'a Rules, character: &Character, id: &str) -> Opt
         let mut with = character.clone();
         set_tradition(rules, &mut with, Some(id.into()));
         let dice = with.test_pool(rules, Test::Drain).total();
-        values.push(("Dice to resist Drain".into(), dice.to_string()));
+        values.push((tr!("Dice to resist Drain").into(), dice.to_string()));
     }
     let lines = tradition_lines(rules, tradition).into_iter();
     values.extend(lines.map(|(label, value)| (label.to_owned(), value)));
     if tradition.possession {
         values.push((
-            "Spirits possess instead of materializing".into(),
+            tr!("Spirits possess instead of materializing").into(),
             String::new(),
         ));
     }
@@ -118,7 +120,7 @@ fn tradition_entry<'a>(rules: &'a Rules, character: &Character, id: &str) -> Opt
         .map(|id| (display_name(rules, "qualities", id), String::new()))
         .collect();
     if let Some(max) = tradition.free_mastery {
-        free.push((format!("One mastery of up to {max} Karma"), String::new()));
+        free.push((tr!("One mastery of up to {max} Karma", max), String::new()));
     }
     Some(Entry {
         category: "traditions",
@@ -126,13 +128,13 @@ fn tradition_entry<'a>(rules: &'a Rules, character: &Character, id: &str) -> Opt
         sections: vec![
             section(
                 match casts {
-                    true => "Drain and spirits",
-                    false => "Drain and spirits, for spellcasters",
+                    true => tr!("Drain and spirits"),
+                    false => tr!("Drain and spirits, for spellcasters"),
                 },
                 values,
             ),
-            section("Effects", effects),
-            section("Qualities open to you for no Karma", free),
+            section(tr!("Effects"), effects),
+            section(tr!("Qualities open to you for no Karma"), free),
         ],
         unmodelled: tradition.unmodelled,
     })
@@ -171,32 +173,33 @@ fn mentor_entry<'a>(
     set_mentor_side(rules, &mut after, quality, Some(MentorSide::Adept));
 
     let lines = |effects| effect_lines(rules, effects, Source::Mentor(&pick), &mentor.skill_choice);
-    let mut sections = vec![section("Every follower", lines(&mentor.all))];
+    let mut sections = vec![section(tr!("Every follower"), lines(&mentor.all))];
     if magician {
-        sections.push(section("Magician advantage", lines(&mentor.magician)));
+        sections.push(section(tr!("Magician advantage"), lines(&mentor.magician)));
         let choices = mentor.magician_choice.values();
         let choices = choices.flat_map(|effects| lines(effects)).collect();
-        sections.push(section("Magician advantage, one of", choices));
+        sections.push(section(tr!("Magician advantage, one of"), choices));
     }
     let powers = free_power_lines(rules, &after);
-    sections.push(section("Adept advantage", powers));
+    sections.push(section(tr!("Adept advantage"), powers));
     let mut against = lines(&mentor.disadvantage);
     if let Some(test) = &mentor.test {
         let [a, b] = test.attributes;
         let threshold = test.threshold.map_or(String::new(), |n| format!(" ({n})"));
         let dice = after.test_pool(rules, Test::Mentor).total();
         against.push((
-            format!(
-                "{} + {}{threshold} test",
-                attribute_name(a),
-                attribute_name(b)
+            tr!(
+                "{a} + {b}{threshold} test",
+                a = attribute_name(a),
+                b = attribute_name(b),
+                threshold
             ),
-            format!("{dice} dice"),
+            tr!("{dice} dice", dice),
         ));
         let when = test.when.iter();
         against.extend(when.map(|id| (display_name(rules, "conditions", id), String::new())));
     }
-    sections.push(section("Disadvantage", against));
+    sections.push(section(tr!("Disadvantage"), against));
     Some(Entry {
         category: "mentor-spirits",
         id: &mentor.id,
@@ -218,23 +221,26 @@ fn way_entry<'a>(rules: &'a Rules, character: &Character, id: &str) -> Option<En
                 .iter()
                 .map(|l| tr!("{limit} limit", limit = limit_name(*l)))
                 .collect();
-            let only = [skills_text(rules, &p.skills), limits.join(" or ")].concat();
+            let only = [skills_text(rules, &p.skills), limits.join(tr!(" or "))].concat();
             (with_choice(power(&p.id), &only), String::new())
         })
         .collect();
     if !way.except.is_empty() {
         let except: Vec<_> = way.except.iter().map(|id| power(id)).collect();
         discounts.push((
-            format!("Every power but {}", except.join(", ")),
+            tr!("Every power but {list}", list = except.join(", ")),
             String::new(),
         ));
     }
     if way.other_way {
-        discounts.push(("One power from another Way's list".into(), String::new()));
+        discounts.push((
+            tr!("One power from another Way's list").into(),
+            String::new(),
+        ));
     }
     if !discounts.is_empty() {
         let max = character.way_discount_max(rules).to_string();
-        discounts.insert(0, ("Most at once, one per 2 Magic".into(), max));
+        discounts.insert(0, (tr!("Most at once, one per 2 Magic").into(), max));
     }
     let pick = QualityPick {
         id: id.into(),
@@ -242,12 +248,12 @@ fn way_entry<'a>(rules: &'a Rules, character: &Character, id: &str) -> Option<En
     };
     let mut effects = effect_lines(rules, &quality.effects, Source::Quality(&pick), &[]);
     let mentor = quality.mentor.map(|kind| match kind {
-        MentorKind::Any => "Brings a mentor spirit",
-        MentorKind::Animal => "Brings an animal mentor spirit",
+        MentorKind::Any => tr!("Brings a mentor spirit"),
+        MentorKind::Animal => tr!("Brings an animal mentor spirit"),
     });
     let alphaware = way
         .standard_as_alphaware
-        .then_some("Standard implants cost the Essence of alphaware");
+        .then_some(tr!("Standard implants cost the Essence of alphaware"));
     let texts = mentor.into_iter().chain(alphaware);
     effects.extend(texts.map(|text| (text.to_owned(), String::new())));
     let karma = character.quality_karma(quality, &pick).to_string();
@@ -255,9 +261,9 @@ fn way_entry<'a>(rules: &'a Rules, character: &Character, id: &str) -> Option<En
         category: "qualities",
         id: &quality.id,
         sections: vec![
-            section("Cost", vec![("Karma".into(), karma)]),
-            section("Effects", effects),
-            section("Powers it can discount", discounts),
+            section(tr!("Cost"), vec![(tr!("Karma").into(), karma)]),
+            section(tr!("Effects"), effects),
+            section(tr!("Powers it can discount"), discounts),
         ],
         unmodelled: quality.unmodelled,
     })

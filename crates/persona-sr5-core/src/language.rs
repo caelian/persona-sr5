@@ -120,6 +120,15 @@ pub fn in_sentence(name: &str) -> String {
     }
 }
 
+/// A number such as an Essence of 5.7, which German writes 5,7.
+pub fn decimal(number: f64) -> String {
+    let text = number.to_string();
+    match Language::in_use() {
+        Language::English => text,
+        Language::German => text.replace('.', ","),
+    }
+}
+
 /// How many values the text takes.
 #[doc(hidden)]
 pub const fn placeholders(text: &str) -> usize {
@@ -261,6 +270,12 @@ mod tests {
         for (english, german) in &*GERMAN {
             assert_eq!(values(english), values(german), "{english}");
         }
+    }
+
+    #[test]
+    fn decimals_follow_the_language() {
+        let both = [Language::English, Language::German].map(|l| l.during(|| decimal(5.7)));
+        assert_eq!(both, ["5.7", "5,7"]);
     }
 
     #[test]

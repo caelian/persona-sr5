@@ -1,4 +1,5 @@
 use super::*;
+use crate::language::decimal;
 
 /// The pool for knowledge and language skills, there with every creation method.
 pub const KNOWLEDGE_POINTS: &str = "free knowledge points";
@@ -757,14 +758,17 @@ impl Character {
                     Area::Powers,
                     tr!(
                         "Power Points: {spent} spent, {available} available",
-                        spent,
-                        available
+                        spent = decimal(spent),
+                        available = decimal(available)
                     ),
                 );
             } else if spent < available {
                 warnings.add(
                     Area::Powers,
-                    tr!("Power Points: {left} unspent", left = available - spent),
+                    tr!(
+                        "Power Points: {left} unspent",
+                        left = decimal(available - spent)
+                    ),
                 );
             }
         }

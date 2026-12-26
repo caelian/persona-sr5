@@ -111,11 +111,24 @@ impl GearArea {
         }
     }
 
+    fn name(self) -> &'static str {
+        match self {
+            GearArea::Electronics => tr!("Electronics"),
+            GearArea::Software => tr!("Software"),
+            GearArea::Weapons => tr!("Weapons"),
+            GearArea::Armor => tr!("Armor"),
+            GearArea::Implants => tr!("Implants"),
+            GearArea::Magical => tr!("Magical"),
+            GearArea::Vehicles => tr!("Vehicles"),
+            GearArea::General => tr!("General"),
+        }
+    }
+
     /// What the switch of its items says.
     fn switch_title(self) -> &'static str {
         match self {
-            GearArea::Armor => "Worn",
-            _ => "In use",
+            GearArea::Armor => tr!("Worn"),
+            _ => tr!("In use"),
         }
     }
 
@@ -144,7 +157,7 @@ pub(super) const LIMB_ATTRIBUTES: [Attribute; 2] = [Attribute::Strength, Attribu
 
 /// Beside a Rating the books call Capacity or Force.
 const RATING_NOTE: f32 = 52.0;
-const WORN: f32 = 44.0;
+const WORN: f32 = 54.0;
 const PRICE: f32 = 80.0;
 
 /// The nuyen left and what was bought in `area`, by category.
@@ -173,18 +186,21 @@ pub(super) fn gear(
             cost.saturating_add(character.cost_of(rules, p, None))
         })
     };
-    let costs = GearArea::ALL.map(|area| (format!("{area:?}"), cost_in(area)));
-    let lifestyle = ("Lifestyle".to_owned(), character.lifestyle_nuyen(rules));
+    let costs = GearArea::ALL.map(|area| (area.name().to_owned(), cost_in(area)));
+    let lifestyle = (
+        tr!("Lifestyle").to_owned(),
+        character.lifestyle_nuyen(rules),
+    );
     let costs = costs.into_iter().chain([lifestyle]);
     let costs = costs.chain(upkeep(rules, character));
     let costs = costs.filter(|(_, cost)| *cost > 0);
     let costs = costs.map(|(area, cost)| line(area, nuyen(cost), false, cx));
     let costs: Vec<_> = costs.collect();
     let costs = (!costs.is_empty()).then(|| {
-        let title = heading("Spent", cx);
+        let title = heading(tr!("Spent"), cx);
         div().v_flex().flex_1().child(title).children(costs)
     });
-    let areas = GearArea::ALL.map(|area| TabItem::new().label(format!("{area:?}")));
+    let areas = GearArea::ALL.map(|area| TabItem::new().label(area.name()));
     let current = GearArea::ALL.iter().position(|a| *a == area).unwrap_or(0);
     let switch = view_switch("gear-area", areas, current, cx, |this, i| {
         this.gear_area = GearArea::ALL[i]
@@ -194,14 +210,14 @@ pub(super) fn gear(
     let offers = offers(rules, character, area, left);
     // An id for each area, as the open list keeps its search and group.
     let (id, add) = match area {
-        GearArea::Electronics => ("gear-add-electronics", "Add electronics"),
-        GearArea::Software => ("gear-add-software", "Add software"),
-        GearArea::Weapons => ("gear-add-weapons", "Add weapon"),
-        GearArea::Armor => ("gear-add-armor", "Add armor"),
-        GearArea::Implants => ("gear-add-implants", "Add implant"),
-        GearArea::Magical => ("gear-add-magical", "Add magical gear"),
-        GearArea::Vehicles => ("gear-add-vehicles", "Add vehicle or drone"),
-        GearArea::General => ("gear-add-general", "Add gear"),
+        GearArea::Electronics => ("gear-add-electronics", tr!("Add electronics")),
+        GearArea::Software => ("gear-add-software", tr!("Add software")),
+        GearArea::Weapons => ("gear-add-weapons", tr!("Add weapon")),
+        GearArea::Armor => ("gear-add-armor", tr!("Add armor")),
+        GearArea::Implants => ("gear-add-implants", tr!("Add implant")),
+        GearArea::Magical => ("gear-add-magical", tr!("Add magical gear")),
+        GearArea::Vehicles => ("gear-add-vehicles", tr!("Add vehicle or drone")),
+        GearArea::General => ("gear-add-general", tr!("Add gear")),
     };
     let add = picker(id, add, offers, cx);
     let about = match area {
@@ -216,12 +232,12 @@ pub(super) fn gear(
         }
         _ => String::new(),
     };
-    let head = list_head(format!("{area:?}"), about, add.into_iter().collect(), cx);
+    let head = list_head(area.name(), about, add.into_iter().collect(), cx);
     let mut list = div().v_flex().child(head);
     let titles = GearCategory::ALL.map(|c| (Some(c), c.title()));
     let columns = Columns::of(rules, character, area);
     let mut empty = true;
-    for (category, title) in [(None, "Unknown")].into_iter().chain(titles) {
+    for (category, title) in [(None, tr!("Unknown"))].into_iter().chain(titles) {
         let of = |pick: &GearPick| pick.gear(rules).map(|g| g.category) == category;
         let here = |pick: &GearPick| of(pick) && GearArea::lists(rules, pick) == area;
         let picks: Vec<_> = (0..character.gear.len())
@@ -238,16 +254,16 @@ pub(super) fn gear(
             if columns.rating {
                 head = head
                     .child(blank(RATING_NOTE))
-                    .child(blank(STEPPER).child("Rating"));
+                    .child(blank(STEPPER).child(tr!("Rating")));
             }
             if columns.quantity {
-                head = head.child(blank(STEPPER).child("Quantity"));
+                head = head.child(blank(STEPPER).child(tr!("Quantity")));
             }
             if columns.worn {
                 head = head.child(blank(WORN).text_center().child(area.switch_title()));
             }
             if columns.wifi {
-                head = head.child(blank(WORN).text_center().child("WiFi"));
+                head = head.child(blank(WORN).text_center().child(tr!("WiFi")));
             }
             head = head.children([PRICE, REMOVE].map(blank));
         }
@@ -258,7 +274,7 @@ pub(super) fn gear(
         }
     }
     if empty {
-        list = list.child(muted("Nothing bought", cx).py_2());
+        list = list.child(muted(tr!("Nothing bought"), cx).py_2());
     }
     div()
         .v_flex()
@@ -292,7 +308,7 @@ pub(super) fn nuyen_gauge(rules: &Rules, character: &Character, cx: &App) -> Div
     let (spent, budget) = (character.nuyen_spent(rules), character.nuyen(rules));
     let left = nuyen_left(rules, character);
     let (number, about) = left_of(left, nuyen(budget), |n| nuyen(n as u32));
-    gauge("Nuyen", number, about, spent.into(), budget.into(), cx)
+    gauge(tr!("Nuyen"), number, about, spent.into(), budget.into(), cx)
 }
 
 /// The Karma turned into nuyen.
@@ -302,7 +318,7 @@ pub(super) fn gear_karma(rules: &Rules, character: &Character, cx: &mut Context<
         c.gear_karma = karma.min(c.gear_karma_max(rules));
     };
     let steps = stepper("gear-karma".into(), character.gear_karma, 0..=max, cx, set);
-    field("Karma to nuyen", steps, cx)
+    field(tr!("Karma to nuyen"), steps, cx)
 }
 
 pub(super) fn nuyen_left(rules: &Rules, character: &Character) -> i64 {
@@ -317,7 +333,7 @@ pub(super) fn signed_nuyen(amount: i64) -> String {
 /// The Essence left and what its loss takes from Magic or Resonance.
 fn essence_gauge(rules: &Rules, character: &Character, cx: &App) -> Div {
     let essence = character.essence(rules);
-    let mut about = format!("left of {ESSENCE_MAX}");
+    let mut about = tr!("left of {budget}", budget = ESSENCE_MAX);
     let loss = character.essence_loss(rules);
     if let Some(attribute) = character.type_attribute(rules).filter(|_| loss > 0) {
         about += &format!(" · {} -{loss}", attribute_name(attribute));
@@ -327,7 +343,14 @@ fn essence_gauge(rules: &Rules, character: &Character, cx: &App) -> Div {
     // At 0 the character is dead, so that is over the budget already.
     let dead = i64::from(essence <= Essence::default());
     let spent = budget - hundredths(essence) + dead;
-    gauge("Essence", essence.to_string(), about, spent, budget, cx)
+    gauge(
+        tr!("Essence"),
+        essence.to_string(),
+        about,
+        spent,
+        budget,
+        cx,
+    )
 }
 
 /// The Ratings the skilljack in use can still run.
@@ -335,7 +358,7 @@ fn skillsoft_gauge(rules: &Rules, character: &Character, cx: &App) -> Option<Div
     let (used, max) = character.skillsoft_load(rules)?;
     let [used, max] = [used, max].map(i64::from);
     let (number, about) = left_of(max - used, max.to_string(), |n| n.to_string());
-    Some(gauge("Skilljack", number, about, used, max, cx))
+    Some(gauge(tr!("Skilljack"), number, about, used, max, cx))
 }
 
 /// The Force of foci that can still be bonded; `None` for characters who can't.
@@ -345,9 +368,14 @@ fn foci_gauge(rules: &Rules, character: &Character, cx: &App) -> Option<Div> {
         return None;
     }
     let [force, max] = [foci.force, foci.force_max].map(i64::from);
-    let (number, about) = left_of(max - force, format!("{max} Force"), |n| n.to_string());
-    let about = format!("{about} · {} of {} foci bonded", foci.count, foci.magic);
-    Some(gauge("Foci", number, about, force, max, cx))
+    let (number, about) = left_of(max - force, tr!("{max} Force", max), |n| n.to_string());
+    let about = tr!(
+        "{about} · {count} of {magic} foci bonded",
+        about,
+        count = foci.count,
+        magic = foci.magic
+    );
+    Some(gauge(tr!("Foci"), number, about, force, max, cx))
 }
 
 /// The risk of more active Force than Magic.
@@ -358,13 +386,18 @@ fn foci_note(rules: &Rules, character: &Character) -> String {
         return String::new();
     }
     let magic = match safe - foci.magic {
-        0 => format!("Magic {safe}"),
-        more => format!("Magic {} + {more}", foci.magic),
+        0 => tr!("Magic {safe}", safe),
+        more => tr!("Magic {magic} + {more}", magic = foci.magic, more),
     };
     let habit = rules.addictions.iter().find(|a| a.foci);
     let habit = habit.and_then(|a| habit_text(&character.habit(rules, &a.id)));
     let habit = habit.map_or(String::new(), |text| format!(" ({text})"));
-    format!("Force {force} in use, above {magic}: risk of focus addiction{habit}")
+    tr!(
+        "Force {force} in use, above {magic}: risk of focus addiction{habit}",
+        force,
+        magic,
+        habit
+    )
 }
 
 /// "Concealability -1 for up to 3 hidden items"
@@ -372,7 +405,11 @@ fn hiding_note(rules: &Rules, character: &Character) -> String {
     let hiding = character.hiding(rules);
     hiding.map_or(String::new(), |(by, items)| {
         let items = count_of(items.into(), tr!("hidden item"), tr!("hidden items"));
-        format!("Concealability {by:+} for up to {items}")
+        tr!(
+            "Concealability {by} for up to {items}",
+            by = format!("{by:+}"),
+            items
+        )
     })
 }
 
@@ -459,16 +496,20 @@ fn worn_note(rules: &Rules, character: &Character) -> String {
         return String::new();
     }
     let total = u32::from(worn.rating) + u32::from(worn.bonus);
-    let mut text = format!("Armor {total} worn");
+    let mut text = tr!("Armor {total} worn", total);
     if worn.accessories > 0 {
         text += &format!(": {} + {}", worn.rating, worn.bonus);
     }
     if worn.accessories > worn.bonus {
         let strength = character.attribute(rules, Attribute::Strength);
-        text += &format!(" of {}, Strength {strength}", worn.accessories);
+        text += &tr!(
+            " of {accessories}, Strength {strength}",
+            accessories = worn.accessories,
+            strength
+        );
     }
     if worn.penalty > 0 {
-        text += &format!(" · Agility and Reaction -{}", worn.penalty);
+        text += &tr!(" · Agility and Reaction -{penalty}", penalty = worn.penalty);
     }
     text
 }
@@ -539,7 +580,7 @@ fn limb_row(
         );
         let total = pick.limb_attribute(rules, attribute);
         let total = total.filter(|n| *n != base);
-        let total = total.map(|n| note(format!("{n} with enhancement"), cx));
+        let total = total.map(|n| note(tr!("{n} with enhancement", n), cx));
         let name = note(attribute_name(attribute).to_owned(), cx);
         let pair = div().h_flex().gap_2().child(name).child(steps);
         row = row.child(pair.children(total));
@@ -579,9 +620,9 @@ fn has_weapon_camera(gear: &Gear) -> bool {
 
 fn mount_title(mount: Mount) -> &'static str {
     match mount {
-        Mount::Top => "Top",
-        Mount::Barrel => "Barrel",
-        Mount::Under => "Under",
+        Mount::Top => tr!("Top"),
+        Mount::Barrel => tr!("Barrel"),
+        Mount::Under => tr!("Under"),
     }
 }
 
@@ -600,10 +641,13 @@ fn mount_boxes(rules: &Rules, id: &str, gear: &Gear, pick: &GearPick, cx: &App) 
     let boxes = gear.mounts.iter().enumerate().map(|(i, mount)| {
         let title = mount_title(*mount);
         let (color, about) = match &on {
-            None => (Some(theme.danger), "more accessories than mounts".into()),
+            None => (
+                Some(theme.danger),
+                tr!("more accessories than mounts").into(),
+            ),
             Some(on) => match on[i].1 {
                 Some(part) => (Some(theme.primary), gear_label(rules, part)),
-                None => (None, "free".into()),
+                None => (None, tr!("free").into()),
             },
         };
         let square = div().size_2p5().border_1();
@@ -615,7 +659,7 @@ fn mount_boxes(rules: &Rules, id: &str, gear: &Gear, pick: &GearPick, cx: &App) 
         let mount = mount.child(note(title.into(), cx));
         with_tooltip(
             format!("{id}-mount-{i}"),
-            format!("{title} mount: {about}"),
+            tr!("{title} mount: {about}", title, about),
             mount,
         )
     });
@@ -658,14 +702,14 @@ fn row(
     let capacity = capacity.map(|c| capacity_gauge(pick.capacity_used(rules), c, cx));
     let camera = gear.is_some_and(has_weapon_camera);
     let used_by = if gear.is_some_and(Gear::is_sensor) {
-        "Functions"
+        tr!("Functions")
     } else if camera {
-        "Capacity of its camera. Accessories of a weapon use mounts instead."
+        tr!("Capacity of its camera. Accessories of a weapon use mounts instead.")
     } else {
-        "Capacity used by parts"
+        tr!("Capacity used by parts")
     };
     let gauge = capacity.map(|gauge| {
-        let title = camera.then(|| note("Camera".into(), cx));
+        let title = camera.then(|| note(tr!("Camera").into(), cx));
         let gauge = div().h_flex().gap_2().children(title).child(gauge);
         with_tooltip(format!("{id}-capacity"), used_by, gauge)
     });
@@ -678,32 +722,32 @@ fn row(
         with_tooltip(format!("{id}-{key}"), about, gauge)
     };
     let weapon_mounts = weapon_mounts.map(|slots| {
-        let about = "Weapon mounts. A heavy one counts as two.";
-        titled("weapon-mounts", "Mounts", about, slots)
+        let about = tr!("Weapon mounts. A heavy one counts as two.");
+        titled("weapon-mounts", tr!("Mounts"), about, slots)
     });
     let modified = (!pick.modifications.is_empty()).then(|| {
         let slots = (
             pick.modification_points(),
             character.modification_points(rules),
         );
-        let about = "Points for special modifications. Damage counts as two.";
-        titled("modified", "Modified", about, slots)
+        let about = tr!("Points for special modifications. Damage counts as two.");
+        titled("modified", tr!("Modified"), about, slots)
     });
     let sharing = pick.sharing(rules).map(|slots| {
         let about =
-            "Autosofts the slaves of the console use, unless they run anything of their own";
-        titled("sharing", "Sharing", about, slots)
+            tr!("Autosofts the slaves of the console use, unless they run anything of their own");
+        titled("sharing", tr!("Sharing"), about, slots)
     });
     let programs = pick.program_slots(rules).map(|slots| {
         let about = match gear.is_some_and(|g| g.is_console() || g.has_pilot()) {
-            true => "Programs that run at the same time, autosofts too",
-            false => "Programs that run at the same time",
+            true => tr!("Programs that run at the same time, autosofts too"),
+            false => tr!("Programs that run at the same time"),
         };
-        titled("programs", "Programs", about, slots)
+        titled("programs", tr!("Programs"), about, slots)
     });
     let mut choices = div().h_flex().flex_wrap().ml_auto().gap_2();
     if pick.names_detail(rules) {
-        let detail = gear_detail(rules, pick).unwrap_or("Choose…".into());
+        let detail = gear_detail(rules, pick).unwrap_or(tr!("Choose…").into());
         let place = at();
         let set = move |c: &mut Character, text| edit_at(c, &place, |p| p.detail = Some(text));
         let button = format!("{id}-detail");
@@ -725,7 +769,7 @@ fn row(
             let i = place[0];
             let set = move |r: &Rules, c: &mut Character, side| set_side(r, c, i, side);
             let button = format!("{id}-side");
-            let title = pick.side.map_or("Choose…".into(), side_title);
+            let title = pick.side.map_or(tr!("Choose…").into(), side_title);
             choices = choices.child(select(
                 button,
                 title,
@@ -766,9 +810,9 @@ fn row(
             let set = move |r: &Rules, c: &mut Character, ammo| set_loaded(r, c, &place, way, ammo);
             let name = |a: &GearPick| ammo_label(rules, a);
             let loaded = character.loaded(rules, pick, weapon);
-            let title = loaded.map_or("Load…".to_owned(), name);
+            let title = loaded.map_or(tr!("Load…").to_owned(), name);
             let kinds = ammo.iter().map(|a| (name(a), Some(Loaded::with(rules, a))));
-            let options = std::iter::once(("Nothing loaded".to_owned(), None)).chain(kinds);
+            let options = std::iter::once((tr!("Nothing loaded").to_owned(), None)).chain(kinds);
             let button = format!("{id}-load-{way}");
             choices = choices.child(select(button, title, options.collect(), cx, set));
         }
@@ -784,7 +828,7 @@ fn row(
             let set = move |_: &Rules, c: &mut Character, class| {
                 edit_at(c, &place, |p| p.class = Some(class))
             };
-            let title = pick.class.map_or("Choose…", GearCategory::title);
+            let title = pick.class.map_or(tr!("Choose…"), GearCategory::title);
             let button = format!("{id}-class");
             choices = choices.child(select(button, title.into(), classes(gear), cx, set));
         }
@@ -793,7 +837,7 @@ fn row(
             let set = move |_: &Rules, c: &mut Character, spells| {
                 edit_at(c, &place, |p| p.spells = Some(spells))
             };
-            let title = pick.spells.map_or("Choose…".into(), spells_title);
+            let title = pick.spells.map_or(tr!("Choose…").into(), spells_title);
             let button = format!("{id}-spells");
             choices = choices.child(select(button, title, spell_categories(), cx, set));
         }
@@ -825,16 +869,21 @@ fn row(
             let on = checkbox(format!("{id}-slaved"), pick.slaved, cx, move |_, c, on| {
                 c.gear[i].slaved = on;
             });
-            let on = on.label("Slaved").disabled(stopped.is_some());
+            let on = on
+                .label(capitalized(tr!("Slaved")))
+                .disabled(stopped.is_some());
             let master = master.and_then(|m| m.gear(rules)).map(master_title);
-            let about = format!("Slave of the {}", master.unwrap_or("rigger console"));
+            let about = slave_text(master.unwrap_or(tr!("rigger console")));
             let about = stopped.map_or(about, |why| capitalized(&why));
             choices = choices.child(with_tooltip(format!("{id}-slaved-about"), about, on));
         }
         // Shown while bonded too, so that a problem can be cleared.
         if gear.is_focus() && (pick.bonded || character.foci(rules).magic > 0) {
             let place = at();
-            let title = format!("Bonded · {} Karma", character.bonding_karma(rules, pick));
+            let title = tr!(
+                "Bonded · {karma} Karma",
+                karma = character.bonding_karma(rules, pick)
+            );
             let on = checkbox(format!("{id}-bonded"), pick.bonded, cx, move |_, c, on| {
                 edit_at(c, &place, |p| p.bonded = on)
             });
@@ -898,7 +947,7 @@ fn row(
             let rating = pick.rating.unwrap_or(0);
             // The column title says "Rating".
             let own = rating_title(gear);
-            if own != "Rating" {
+            if own != tr!("Rating") {
                 title = title.child(note(own.into(), cx));
             }
             let range = near(rating, [min, max]);
@@ -908,7 +957,7 @@ fn row(
             let set = move |rules: &Rules, c: &mut Character, n| {
                 edit_at(c, &place, |p| set_power_level(rules, p, n));
             };
-            title = title.child(note("Level".into(), cx));
+            title = title.child(note(tr!("Level").into(), cx));
             let range = near(level, range);
             steps = steps.child(stepper(format!("{id}-level"), level, range, cx, set));
         }
@@ -958,8 +1007,8 @@ fn row(
                 use_console(c, i);
             });
             let about = match used {
-                true => "In use. Choose another console to use that instead.",
-                false => "Slaves and what they share go by the console in use",
+                true => tr!("In use. Choose another console to use that instead."),
+                false => tr!("Slaves and what they share go by the console in use"),
             };
             with_tooltip(
                 format!("{id}-console-about"),
@@ -975,7 +1024,7 @@ fn row(
             let on = checkbox(format!("{id}-wifi"), !pick.offline, cx, move |r, c, on| {
                 switch_wifi(r, c, &place, on)
             });
-            with_tooltip(format!("{id}-wifi-about"), "WiFi", on)
+            with_tooltip(format!("{id}-wifi-about"), tr!("WiFi"), on)
         });
         row = row.child(switch_cell(wifi));
     }
@@ -983,8 +1032,14 @@ fn row(
     let mut paid = cell(PRICE).flex_none().h_flex().justify_end();
     paid = if let Some((gear, max)) = gear.and_then(|g| Some((g, g.max_cost?))) {
         let place = at();
-        let range = [gear.cost_at(pick.rating), max].map(nuyen).join(" to ");
-        let title = format!("{}: price for one, {range}", gear_label(rules, pick));
+        let range = [gear.cost_at(pick.rating), max]
+            .map(nuyen)
+            .join(tr!(" to "));
+        let title = tr!(
+            "{item}: price for one, {range}",
+            item = gear_label(rules, pick),
+            range
+        );
         let button = Button::new(SharedString::from(format!("{id}-price")));
         let button = button.label(price).small().compact();
         paid.child(button.on_click(cx.listener(move |_, _, window, cx| {
@@ -994,7 +1049,7 @@ fn row(
             })
         })))
     } else if pick.factory {
-        paid.child(note("Included".into(), cx))
+        paid.child(note(tr!("Included").into(), cx))
     } else {
         paid.child(price)
     };
@@ -1046,12 +1101,12 @@ fn modify_menu(
     });
     let removed: Vec<_> = removed.collect();
     if !removed.is_empty() {
-        nodes.push(Node::Group("Remove".into(), removed));
+        nodes.push(Node::Group(tr!("Remove").into(), removed));
     } else if !fits {
         return None;
     }
     let id = format!("gear-{place:?}-modify");
-    Some(node_menu(id, "Modify".into(), nodes, cx))
+    Some(node_menu(id, tr!("Modify").into(), nodes, cx))
 }
 
 fn switch_cell(switch: Option<impl IntoElement>) -> Div {
@@ -1073,11 +1128,11 @@ fn by_capacity(gear: &Gear) -> bool {
 /// What the item's Rating is called.
 fn rating_title(gear: &Gear) -> &'static str {
     if by_capacity(gear) {
-        "Capacity"
+        tr!("Capacity")
     } else if GearArea::of(gear.category) == GearArea::Magical {
-        "Force"
+        tr!("Force")
     } else {
-        "Rating"
+        tr!("Rating")
     }
 }
 
@@ -1113,12 +1168,12 @@ pub(super) fn near(value: u8, [min, max]: [u8; 2]) -> std::ops::RangeInclusive<u
 
 fn grip_title(grip: Grip) -> &'static str {
     match grip {
-        Grip::Left => "Left hand",
-        Grip::Right => "Right hand",
-        Grip::Both => "Both hands",
-        Grip::SecondLeft => "Second left hand",
-        Grip::SecondRight => "Second right hand",
-        Grip::SecondBoth => "Both second hands",
+        Grip::Left => tr!("Left hand"),
+        Grip::Right => tr!("Right hand"),
+        Grip::Both => tr!("Both hands"),
+        Grip::SecondLeft => tr!("Second left hand"),
+        Grip::SecondRight => tr!("Second right hand"),
+        Grip::SecondBoth => tr!("Both second hands"),
     }
 }
 
@@ -1132,7 +1187,7 @@ fn classes(gear: &Gear) -> Vec<(String, GearCategory)> {
 }
 
 fn spells_title(category: SpellCategory) -> String {
-    format!("{category:?} spells")
+    spells_name(category).to_owned()
 }
 
 fn spell_categories() -> Vec<(String, SpellCategory)> {
@@ -1141,7 +1196,9 @@ fn spell_categories() -> Vec<(String, SpellCategory)> {
 
 fn spirit_title(rules: &Rules, pick: &GearPick) -> String {
     let spirit = pick.spirit.as_ref();
-    spirit.map_or("Choose…".into(), |id| display_name(rules, "spirits", id))
+    spirit.map_or(tr!("Choose…").into(), |id| {
+        display_name(rules, "spirits", id)
+    })
 }
 
 /// The types of the allowed books.
@@ -1155,7 +1212,9 @@ fn spirits(rules: &Rules, character: &Character) -> Vec<(String, String)> {
 
 fn model_title(rules: &Rules, pick: &GearPick) -> String {
     let model = pick.model.as_ref();
-    model.map_or("Choose…".into(), |id| display_name(rules, "gear", id))
+    model.map_or(tr!("Choose…").into(), |id| {
+        display_name(rules, "gear", id)
+    })
 }
 
 /// What the autosoft can be made for, first what the character has.
@@ -1176,6 +1235,14 @@ pub(super) fn sides(character: &Character, rules: &Rules, place: LimbPlace) -> V
     sides.map(|side| (side_title(*side), *side)).collect()
 }
 
+fn grade_title(grade: Grade) -> String {
+    capitalized(match grade {
+        Grade::Standard => tr!("Standard"),
+        Grade::Alphaware => tr!("Alphaware"),
+        Grade::Used => tr!("Used"),
+    })
+}
+
 /// The implant's grade.
 fn grade_menu(
     rules: &Rules,
@@ -1186,7 +1253,7 @@ fn grade_menu(
 ) -> AnyElement {
     let options = grades(rules, character, pick);
     let id = format!("gear-{place:?}-grade");
-    let label = format!("{:?}", pick.grade);
+    let label = grade_title(pick.grade);
     select(id, label, options, cx, move |_, c, grade| {
         edit_at(c, &place, |p| p.grade = grade)
     })
@@ -1199,7 +1266,7 @@ fn grades(rules: &Rules, character: &Character, pick: &GearPick) -> Vec<(String,
         let essence = character.essence_cost(rules, &graded);
         let about = about(rules, &graded, Some(essence));
         let price = nuyen(graded.cost(rules));
-        (format!("{grade:?}: {about} · {price}"), grade)
+        (format!("{}: {about} · {price}", grade_title(grade)), grade)
     });
     grades.to_vec()
 }
@@ -1237,7 +1304,8 @@ pub(super) fn attack_row(rules: &Rules, id: String, text: AttackText, cx: &App) 
     let dice = text.pool.map(|pool| {
         let of = Breakdown::pool(rules, text.title, &pool);
         let dice = div().h_flex().flex_none().gap_3();
-        dice.child(note("Dice".into(), cx)).child(of.button(id, cx))
+        dice.child(note(tr!("Dice").into(), cx))
+            .child(of.button(id, cx))
     });
     let lines = text.lines.into_iter().map(|line| {
         let values = line.split_inclusive(" ·");
@@ -1279,11 +1347,13 @@ fn wifi_text(rules: &Rules, pick: &GearPick) -> String {
     let together = gear.wifi_with.iter();
     let together = together.map(|id| {
         let other = display_name(rules, "gear", id);
-        format!("Works with {other}, together beyond +4")
+        tr!("Works with {other}, together beyond +4", other)
     });
     let features = feature_names(rules, &gear.wifi_features);
     let bonuses = bonus_texts(rules, &pick.wifi_bonuses(rules));
-    let pair = gear.both_legs.then(|| "WiFi on in both legs".to_owned());
+    let pair = gear
+        .both_legs
+        .then(|| tr!("WiFi on in both legs").to_owned());
     let texts = bonuses
         .into_iter()
         .chain(pair)
@@ -1292,8 +1362,8 @@ fn wifi_text(rules: &Rules, pick: &GearPick) -> String {
     let text = texts.collect::<Vec<_>>().join(" · ");
     match (text.is_empty(), pick.offline) {
         (true, _) => text,
-        (_, false) => format!("Needs WiFi: {text}"),
-        (_, true) => format!("Off without WiFi: {text}"),
+        (_, false) => tr!("Needs WiFi: {text}", text),
+        (_, true) => tr!("Off without WiFi: {text}", text),
     }
 }
 
@@ -1315,11 +1385,12 @@ pub(super) fn effects_text(rules: &Rules, pick: &GearPick) -> String {
     });
     let bonuses = bonus_texts(rules, &pick.bonuses(rules));
     let alone = gear.conflicts.contains(&gear.id);
-    let alone = alone.then(|| "Only one works at a time".to_owned());
+    let alone = alone.then(|| tr!("Only one works at a time").to_owned());
     let conflicts = gear.conflicts.iter().filter(|id| **id != gear.id);
     let conflicts = conflicts.map(|id| display_name(rules, "gear", id));
     let conflicts = conflicts.collect::<Vec<_>>().join(", ");
-    let conflicts = (!conflicts.is_empty()).then(|| format!("Doesn't work with {conflicts}"));
+    let conflicts =
+        (!conflicts.is_empty()).then(|| tr!("Doesn't work with {conflicts}", conflicts));
     let mut texts: Vec<_> = granted
         .chain(bonuses)
         .chain(alone)
@@ -1352,7 +1423,7 @@ fn included_rows(rules: &Rules, pick: &GearPick, cx: &App) -> impl Iterator<Item
         ruled_row(cx)
             .gap_2()
             .child(name)
-            .child(note("Included".into(), cx))
+            .child(note(tr!("Included").into(), cx))
     });
     let features = gear.map_or(&[][..], |g| &g.features);
     let features = feature_names(rules, features)
@@ -1367,7 +1438,7 @@ fn included_rows(rules: &Rules, pick: &GearPick, cx: &App) -> impl Iterator<Item
             || g.is_focus()
             || g.is_program()
     });
-    let title = if rules_only { "" } else { "Built in: " };
+    let title = if rules_only { "" } else { tr!("Built in: ") };
     let line = (!features.is_empty()).then(|| note_row(format!("{title}{features}"), cx));
     rows.chain(line)
 }
@@ -1378,43 +1449,51 @@ fn about(rules: &Rules, pick: &GearPick, essence: Option<Essence>) -> String {
     let mut parts = Vec::new();
     if let Some(gear) = pick.gear(rules) {
         if let Some(essence) = essence.filter(|_| gear.essence.is_some()) {
-            parts.push(format!("Essence {essence}"));
+            parts.push(tr!("Essence {essence}", essence));
         }
         if let Some(armor) = gear.armor.filter(|n| *n > 0) {
-            parts.push(format!("Armor {armor}"));
+            parts.push(tr!("Armor {armor}", armor));
         }
         if let Some(bonus) = gear.armor_bonus {
-            parts.push(format!("Armor +{bonus}"));
+            parts.push(tr!("Armor +{bonus}", bonus));
         }
         parts.extend(concealability_text(rules, pick));
         parts.extend(modifications_text(pick));
         if gear.pack > 1 {
-            parts.push(format!("Packs of {}", gear.pack));
+            parts.push(tr!("Packs of {pack}", pack = gear.pack));
         }
         if let Some(rating) = gear.device_rating {
-            parts.push(format!("Device {rating}"));
+            parts.push(tr!("Device {rating}", rating));
         }
         if let Some(array) = gear.attribute_array {
-            parts.push(format!("Matrix {}", array.map(|n| n.to_string()).join("/")));
+            parts.push(tr!(
+                "Matrix {list}",
+                list = array.map(|n| n.to_string()).join("/")
+            ));
         }
         if let (Some(processing), Some(firewall)) = (gear.data_processing, gear.firewall) {
-            parts.push(format!("Data Processing {processing}, Firewall {firewall}"));
+            parts.push(tr!(
+                "Data Processing {processing}, Firewall {firewall}",
+                processing,
+                firewall
+            ));
         }
         if let Some(force) = pick.rating.filter(|_| pick.power.is_some()) {
-            parts.push(format!("Force {force}"));
+            parts.push(tr!("Force {force}", force));
         }
     }
     let avail = pick.availability(rules);
     if avail.number > 0 {
-        let letter = match avail.legality {
-            None => "",
-            Some(Legality::Restricted) => "R",
-            Some(Legality::Forbidden) => "F",
-        };
         // Added to its host's.
         let plus = pick.gear(rules).is_some_and(|g| g.adds_avail);
         let plus = if plus { "+" } else { "" };
-        parts.push(format!("Avail {plus}{}{letter}", avail.number));
+        let number = format!("{plus}{}", avail.number);
+        let avail = match avail.legality {
+            None => number,
+            Some(Legality::Restricted) => tr!("{number}R", number),
+            Some(Legality::Forbidden) => tr!("{number}F", number),
+        };
+        parts.push(tr!("Avail {avail}", avail));
     }
     parts.join(" · ")
 }
@@ -1422,7 +1501,7 @@ fn about(rules: &Rules, pick: &GearPick, essence: Option<Essence>) -> String {
 /// "from 2,500¥" where the price goes by rating or is up to the buyer.
 fn lowest_price(gear: &Gear, cost: u32) -> String {
     let open = gear.ratings.is_some() || gear.max_cost.is_some();
-    let from = if open { "from " } else { "" };
+    let from = if open { tr!("from ") } else { "" };
     format!("{from}{}", nuyen(cost))
 }
 
@@ -1494,26 +1573,26 @@ fn finished(
 ) -> Result<GearPick, String> {
     let text = text.trim();
     if pick.model.is_none() && asks_model(gear, host.and_then(|h| h.gear(rules))) {
-        return Err(not_chosen("Model"));
+        return Err(not_chosen(tr!("Model")));
     }
     if gear.names_skill() && pick.skill.is_none() {
-        return Err(not_chosen("Skill"));
+        return Err(not_chosen(tr!("Skill")));
     }
     if !gear.classes.is_empty() && pick.class.is_none() {
-        return Err(not_chosen("Weapon class"));
+        return Err(not_chosen(tr!("Weapon class")));
     }
     if gear.choice == Some(GearChoice::SpellCategory) && pick.spells.is_none() {
-        return Err(not_chosen("Spells"));
+        return Err(not_chosen(tr!("Spells")));
     }
     if gear.choice == Some(GearChoice::Spirit) && pick.spirit.is_none() {
-        return Err(not_chosen("Spirit"));
+        return Err(not_chosen(tr!("Spirit")));
     }
     if gear.choice == Some(GearChoice::Power) {
         return with_typed_power(rules, pick, text);
     }
     if pick.names_detail(rules) {
         return match text {
-            "" => Err(not_typed("Name")),
+            "" => Err(not_typed(tr!("Name"))),
             _ => Ok(with_detail(pick, text.into())),
         };
     }
@@ -1522,7 +1601,10 @@ fn finished(
         let min = gear.cost_at(pick.rating);
         let price = parse_nuyen(text).ok_or(whole_nuyen())?;
         if !(min..=max).contains(&price) {
-            return Err(format!("Costs {}", [min, max].map(nuyen).join(" to ")));
+            return Err(tr!(
+                "Costs {range}",
+                range = [min, max].map(nuyen).join(tr!(" to "))
+            ));
         }
         pick.price = Some(price).filter(|n| *n != min);
     }
@@ -1534,12 +1616,12 @@ fn with_typed_power(rules: &Rules, pick: &GearPick, text: &str) -> Result<GearPi
     let power = pick.power.as_ref();
     let held = power.and_then(|p| p.power(rules));
     let (Some(power), Some(held)) = (power, held) else {
-        return Err(not_chosen("Power"));
+        return Err(not_chosen(tr!("Power")));
     };
     let mut pick = pick.clone();
     match held.choice {
         None => {}
-        Some(PowerChoice::Detail) if text.is_empty() => return Err(not_typed("Name")),
+        Some(PowerChoice::Detail) if text.is_empty() => return Err(not_typed(tr!("Name"))),
         Some(PowerChoice::Detail) => {
             let detail = Some(power_detail(rules, held, text));
             pick.power = Some(PowerPick {
@@ -1548,7 +1630,7 @@ fn with_typed_power(rules: &Rules, pick: &GearPick, text: &str) -> Result<GearPi
             });
         }
         Some(choice) if power.same_choice(&lowest_power(held)) => {
-            return Err(not_chosen(&format!("{choice:?}")));
+            return Err(not_chosen(choice_title(choice)));
         }
         Some(_) => {}
     }
@@ -1591,7 +1673,7 @@ fn draft_details(
         .child(note(gear.category.title().to_string(), cx))
         .children((!about.is_empty()).then(|| muted(about, cx).py_1()));
     if let Some(excess) = excess {
-        let excess = format!("Beyond the creation limit: {excess}");
+        let excess = tr!("Beyond the creation limit: {excess}", excess);
         body = body.child(div().text_color(cx.theme().danger).child(excess));
     }
     let bought_into = match host {
@@ -1603,55 +1685,60 @@ fn draft_details(
             Some(host) => host.soft_stopped_by(rules, gear),
             None => character.skillsoft_stopped_by(rules, shown),
         };
-        let why = why.map_or("Goes in switched off".into(), |why| {
-            format!("Not running yet: {why}")
+        let why = why.map_or(tr!("Goes in switched off").into(), |why| {
+            tr!("Not running yet: {why}", why)
         });
         body = body.child(note_row(why, cx));
     }
     let capacity = gear.capacity_at(pick.rating).filter(|n| *n > 0);
     // Where the Rating is the Capacity, its stepper says so.
-    if let Some(capacity) = capacity.filter(|_| rating_title(gear) != "Capacity") {
+    if let Some(capacity) = capacity.filter(|_| !by_capacity(gear)) {
         let title = if has_weapon_camera(gear) {
-            "Room in its camera"
+            tr!("Room in its camera")
         } else {
-            "Room for parts"
+            tr!("Room for parts")
         };
         body = body.child(line(
             title.into(),
-            format!("{capacity} Capacity"),
+            tr!("{capacity} Capacity", capacity),
             false,
             cx,
         ));
     }
     let slots = gear.slots_at(pick.rating);
     if let Some(room) = room.filter(|_| slots > 0) {
-        let needed = format!("{slots} of {room} Capacity left");
-        body = body.child(line("Takes up".into(), needed, slots > room, cx));
+        let needed = tr!("{slots} of {room} Capacity left", slots, room);
+        body = body.child(line(tr!("Takes up").into(), needed, slots > room, cx));
     }
     if let Some(doses) = host.map(|h| shown.doses_in(rules, h)).filter(|n| *n > 1) {
-        let doses = format!("{doses}, one in each");
-        body = body.child(line("Doses".into(), doses, false, cx));
+        let doses = tr!("{doses}, one in each", doses);
+        body = body.child(line(tr!("Doses").into(), doses, false, cx));
     }
     if let Some((used, max)) = pick.weapon_mounts(rules) {
-        let free = format!("{} of {max} free", max.saturating_sub(used));
-        body = body.child(line("Weapon mounts".into(), free, false, cx));
+        let free = tr!("{free} of {max} free", free = max.saturating_sub(used), max);
+        body = body.child(line(tr!("Weapon mounts").into(), free, false, cx));
     }
     let sensors = [host, pick_at(&bought.gear, place)].map(|p| p?.sensor(rules));
     if let [Some(now), Some(then)] = sensors
         && now != then
     {
-        body = body.child(line("Sensor".into(), format!("{now} → {then}"), false, cx));
+        body = body.child(line(
+            tr!("Sensor").into(),
+            format!("{now} → {then}"),
+            false,
+            cx,
+        ));
     }
     let on = host.and_then(|h| h.weapon_mounts(rules));
     if let (Some(mount), Some((used, max))) = (gear.weapon_mount, on) {
         let (slots, left) = (u32::from(mount.slots()), max.saturating_sub(used));
-        let needed = format!("{slots} of {left} weapon mounts left");
-        body = body.child(line("Takes up".into(), needed, slots > left, cx));
+        let needed = tr!("{slots} of {left} weapon mounts left", slots, left);
+        body = body.child(line(tr!("Takes up").into(), needed, slots > left, cx));
     }
     if !gear.mounts.is_empty() {
         let (title, between) = match gear.weapons.is_empty() {
-            true => ("Goes on mount", " or "),
-            false => ("Mounts", ", "),
+            true => (tr!("Goes on mount"), tr!(" or ")),
+            false => (tr!("Mounts"), ", "),
         };
         let full = host.is_some_and(|h| !h.has_mount_for(rules, gear));
         let mounts = mount_titles(&gear.mounts, between);
@@ -1662,9 +1749,9 @@ fn draft_details(
         .children(effects_rows(rules, character, pick, cx))
         .children(included_rows(rules, pick, cx))
         .children(draft_choices(rules, character, place, gear, pick, text, cx))
-        .child(line("Price".into(), nuyen(cost), false, cx))
+        .child(line(tr!("Price").into(), nuyen(cost), false, cx))
         .child(line(
-            "Nuyen left after".into(),
+            tr!("Nuyen left after").into(),
             signed_nuyen(after),
             after < 0,
             cx,
@@ -1683,7 +1770,7 @@ fn draft_details(
     });
     Some(Details {
         body: body.into_any_element(),
-        button: "Buy",
+        button: tr!("Buy"),
         action,
     })
 }
@@ -1726,20 +1813,20 @@ fn draft_choices(
             models.collect(),
             cx,
         );
-        lines.push(line("Model".into(), models, false, cx));
+        lines.push(line(tr!("Model").into(), models, false, cx));
     }
     if gear.is_implant() && host.is_none() {
         let grades = grades(rules, character, pick).into_iter();
         let grades = grades.map(|(label, grade)| (label, draft_action(move |p| p.grade = grade)));
-        let grade = format!("{:?}", pick.grade);
+        let grade = grade_title(pick.grade);
         let grades = menu("draft-grade", grade, grades.collect(), cx);
-        lines.push(line("Grade".into(), grades, false, cx));
+        lines.push(line(tr!("Grade").into(), grades, false, cx));
     }
     if let (Some(side), Some(limb)) = (pick.side, gear.limb) {
         let sides = sides(character, rules, limb.place).into_iter();
         let sides = sides.map(|(label, side)| (label, draft_action(move |p| p.side = Some(side))));
         let sides = menu("draft-side", side_title(side), sides.collect(), cx);
-        lines.push(line("Side".into(), sides, false, cx));
+        lines.push(line(tr!("Side").into(), sides, false, cx));
     }
     if gear.limb.is_some() {
         for attribute in LIMB_ATTRIBUTES {
@@ -1758,9 +1845,9 @@ fn draft_choices(
             let set = draft_action(move |p| p.class = Some(class));
             (label, set)
         });
-        let class = pick.class.map_or("Choose…", GearCategory::title);
+        let class = pick.class.map_or(tr!("Choose…"), GearCategory::title);
         let classes = menu("draft-class", class.into(), classes.collect(), cx);
-        lines.push(line("Weapon class".into(), classes, false, cx));
+        lines.push(line(tr!("Weapon class").into(), classes, false, cx));
     }
     let exotic = exotic_skills(rules, character, gear);
     if !exotic.is_empty() && host.is_none() {
@@ -1770,16 +1857,16 @@ fn draft_choices(
         });
         let title = exotic_title(rules, character, pick);
         let exotic = menu("draft-exotic", title, exotic.collect(), cx);
-        lines.push(line("Skill".into(), exotic, false, cx));
+        lines.push(line(tr!("Skill").into(), exotic, false, cx));
     }
     if gear.choice == Some(GearChoice::SpellCategory) {
         let categories = spell_categories().into_iter().map(|(label, category)| {
             let set = draft_action(move |p| p.spells = Some(category));
             (label, set)
         });
-        let title = pick.spells.map_or("Choose…".into(), spells_title);
+        let title = pick.spells.map_or(tr!("Choose…").into(), spells_title);
         let categories = menu("draft-spells", title, categories.collect(), cx);
-        lines.push(line("Spells".into(), categories, false, cx));
+        lines.push(line(tr!("Spells").into(), categories, false, cx));
     }
     if gear.choice == Some(GearChoice::Spirit) {
         let spirits = spirits(rules, character).into_iter().map(|(label, id)| {
@@ -1788,7 +1875,7 @@ fn draft_choices(
         });
         let title = spirit_title(rules, pick);
         let spirits = menu("draft-spirit", title, spirits.collect(), cx);
-        lines.push(line("Spirit".into(), spirits, false, cx));
+        lines.push(line(tr!("Spirit").into(), spirits, false, cx));
     }
     if gear.choice == Some(GearChoice::Power) {
         lines.extend(draft_power(rules, character, pick, cx));
@@ -1796,8 +1883,8 @@ fn draft_choices(
     if gear.is_focus() {
         let karma = character.bonding_karma(rules, pick);
         lines.push(line(
-            "To bond it".into(),
-            format!("{karma} Karma"),
+            tr!("To bond it").into(),
+            tr!("{karma} Karma", karma),
             false,
             cx,
         ));
@@ -1817,19 +1904,25 @@ fn draft_choices(
             .collect();
         skills.sort_by_cached_key(|(name, _)| sort_key(name));
         let skill = pick.skill.as_ref();
-        let skill = skill.map_or("Choose…".into(), |id| display_name(rules, "skills", id));
+        let skill = skill.map_or(tr!("Choose…").into(), |id| {
+            display_name(rules, "skills", id)
+        });
         let skills = menu("draft-skill", skill, skills, cx);
-        lines.push(line("Skill".into(), skills, false, cx));
+        lines.push(line(tr!("Skill").into(), skills, false, cx));
     }
     let held = pick.power.as_ref();
     let held = held.and_then(|p| p.power(rules));
     let names_power = held.is_some_and(|p| p.choice == Some(PowerChoice::Detail));
     let typed = if names_power || pick.names_detail(rules) {
-        Some("Name".to_string())
+        Some(tr!("Name").to_string())
     } else {
-        let range = |max| [gear.cost_at(pick.rating), max].map(nuyen).join(" to ");
+        let range = |max| {
+            [gear.cost_at(pick.rating), max]
+                .map(nuyen)
+                .join(tr!(" to "))
+        };
         gear.max_cost
-            .map(|max| format!("Price for one, {}", range(max)))
+            .map(|max| tr!("Price for one, {range}", range = range(max)))
     };
     if let Some(label) = typed {
         lines.push(text_line(label, text, cx));
@@ -1839,8 +1932,8 @@ fn draft_choices(
     if !usual.is_empty() {
         let usual = names_menu(usual, text, cx);
         let title = match gear.choice {
-            Some(GearChoice::Spell(_)) => "Spells",
-            _ => "Usual names",
+            Some(GearChoice::Spell(_)) => tr!("Spells"),
+            _ => tr!("Usual names"),
         };
         lines.push(line(title.into(), usual, false, cx));
     }
@@ -1853,7 +1946,7 @@ fn draft_choices(
             cx,
             |this, cx, n| edit_draft(this, cx, |p| p.quantity = n),
         );
-        lines.push(line("Quantity".into(), steps, false, cx));
+        lines.push(line(tr!("Quantity").into(), steps, false, cx));
     }
     lines
 }
@@ -1872,12 +1965,12 @@ fn draft_power(
         .collect();
     powers.sort_by_cached_key(|(name, _)| sort_key(name));
     let held = pick.power.as_ref();
-    let title = held.map_or("Choose…".into(), |p| {
+    let title = held.map_or(tr!("Choose…").into(), |p| {
         display_name(rules, "adept-powers", &p.id)
     });
     let powers = powers.into_iter().map(draft_power_item).collect();
     let powers = menu("draft-power", title, powers, cx);
-    let mut lines = vec![line("Power".into(), powers, false, cx)];
+    let mut lines = vec![line(tr!("Power").into(), powers, false, cx)];
     let Some(held) = held else {
         return lines;
     };
@@ -1887,20 +1980,20 @@ fn draft_power(
     if let Some(choice) = power.choice.filter(|c| *c != PowerChoice::Detail) {
         let choices = all_power_choices(rules, character, power, held);
         let chosen = choices.iter().find(|(_, p)| p.same_choice(held));
-        let title = chosen.map_or("Choose…".into(), |(label, _)| label.clone());
+        let title = chosen.map_or(tr!("Choose…").into(), |(label, _)| label.clone());
         let items = choices.into_iter().map(draft_power_item).collect();
         let choices = menu("draft-choice", title, items, cx);
-        lines.push(line(format!("{choice:?}"), choices, false, cx));
+        lines.push(line(choice_title(choice).into(), choices, false, cx));
     }
     if let Some((level, range)) = power_levels(rules, pick) {
         let range = near(level, range);
         let steps = steps("draft-level".into(), level, range, cx, |this, cx, n| {
             edit_draft_power(this, cx, |r, p| set_power_level(r, p, n))
         });
-        lines.push(line("Level".into(), steps, false, cx));
+        lines.push(line(tr!("Level").into(), steps, false, cx));
     }
     if !character.meets_requires(rules, power.requires.as_ref()) {
-        let text = "Requirements not met: does nothing until they are";
+        let text = tr!("Requirements not met: does nothing until they are");
         lines.push(note_row(text.into(), cx));
     }
     lines.extend(notes_or_flag(
@@ -1956,7 +2049,7 @@ fn exotic_skills(rules: &Rules, character: &Character, gear: &Gear) -> Vec<(Stri
 /// The one of them the weapon is used with.
 fn exotic_title(rules: &Rules, character: &Character, pick: &GearPick) -> String {
     let used = character.exotic_detail(rules, pick);
-    used.map_or("Untrained".into(), |detail| {
+    used.map_or(tr!("Untrained").into(), |detail| {
         display_name(rules, "gear", &detail)
     })
 }
@@ -1974,7 +2067,7 @@ fn ask_detail(
     id: &str,
     set: impl Fn(&mut Character, String) + 'static,
 ) -> MenuAction {
-    let title = format!("{}: name", display_name(rules, "gear", id));
+    let title = tr!("{item}: name", item = display_name(rules, "gear", id));
     ask_action(title, move |_, c, text| set(c, text))
 }
 
@@ -2031,7 +2124,7 @@ fn suggestions(
     } else {
         0
     };
-    items.insert(end, ("Custom…".into(), ask_detail(rules, id, set)));
+    items.insert(end, (tr!("Custom…").into(), ask_detail(rules, id, set)));
     Some(items)
 }
 
@@ -2094,7 +2187,7 @@ fn add_part(
             }
         })
         .collect();
-    picker(id, "Add part", parts, cx)
+    picker(id, tr!("Add part"), parts, cx)
 }
 
 #[cfg(test)]

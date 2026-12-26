@@ -30,7 +30,7 @@ fn device(
 ) -> Div {
     let label = |pick: Option<&GearPick>| match pick {
         Some(pick) => gear_label(rules, pick),
-        None => "Living persona".into(),
+        None => tr!("Living persona").into(),
     };
     let living = character.living_persona(rules).map(|_| (label(None), None));
     let devices = character.persona_devices(rules).into_iter();
@@ -44,9 +44,9 @@ fn device(
         }),
     };
     let mut lines = vec![
-        line("Runs on".into(), runs_on, false, cx),
+        line(tr!("Runs on").into(), runs_on, false, cx),
         line(
-            "Device Rating".into(),
+            tr!("Device Rating").into(),
             persona.device_rating.to_string(),
             false,
             cx,
@@ -59,15 +59,15 @@ fn device(
     }
     let array = |pick: &GearPick| pick.gear(rules)?.attribute_array;
     let about = match &persona.device {
-        None => "They follow from Charisma, Intuition, Logic and Willpower.",
+        None => tr!("They follow from Charisma, Intuition, Logic and Willpower."),
         Some((_, pick)) if array(pick).is_some() => {
-            "Choosing a value trades it with the attribute that has it."
+            tr!("Choosing a value trades it with the attribute that has it.")
         }
-        Some(_) => "Attack and Sleaze need a cyberdeck.",
+        Some(_) => tr!("Attack and Sleaze need a cyberdeck."),
     };
     let persona = div()
         .v_flex()
-        .child(list_head("Persona", String::new(), Vec::new(), cx))
+        .child(list_head(tr!("Persona"), String::new(), Vec::new(), cx))
         .children(lines)
         .child(muted(about, cx).pt_2().text_xs());
     div().v_flex().child(persona)
@@ -76,9 +76,9 @@ fn device(
 /// The tests against what others do to the persona.
 fn defenses(rules: &Rules, character: &Character, cx: &App) -> Div {
     let tests = [
-        ("Resist Matrix damage", Test::MatrixDamage),
-        ("Resist biofeedback damage", Test::BiofeedbackDamage),
-        ("Defend against Trace Icon", Test::TraceDefense),
+        (tr!("Resist Matrix damage"), Test::MatrixDamage),
+        (tr!("Resist biofeedback damage"), Test::BiofeedbackDamage),
+        (tr!("Defend against Trace Icon"), Test::TraceDefense),
     ];
     let lines = tests.map(|(title, test)| {
         let pool = character.test_pool(rules, test);
@@ -92,7 +92,7 @@ fn defenses(rules: &Rules, character: &Character, cx: &App) -> Div {
     });
     div()
         .v_flex()
-        .child(list_head("Defense", String::new(), Vec::new(), cx))
+        .child(list_head(tr!("Defense"), String::new(), Vec::new(), cx))
         .children(lines)
 }
 
@@ -123,8 +123,8 @@ fn programs(
             .label(source_label(rules, source))
             .disabled(stopped.is_some());
         let state = match pick.stowed {
-            true => "Not running",
-            false => "Running",
+            true => tr!("Not running"),
+            false => tr!("Running"),
         };
         let title = stopped.map_or(state.to_owned(), |why| capitalized(&why));
         let features = feature_names(rules, pick.gear(rules).map_or(&[][..], |g| &g.features));
@@ -140,21 +140,25 @@ fn programs(
             .children(about)
     });
     let rows: Vec<_> = rows.collect();
-    let none = rows
-        .is_empty()
-        .then(|| muted("None yet. They go into the device on the Gear tab.", cx).pt_2());
+    let none = rows.is_empty().then(|| {
+        muted(
+            tr!("None yet. They go into the device on the Gear tab."),
+            cx,
+        )
+        .pt_2()
+    });
     let agent = persona.agent(rules).map(|agent| {
-        let Initiative { base, dice } = agent.initiative;
-        let text = format!(
-            "Agent: {} dice for Computer, Hacking and Cybercombat, Initiative {base} + {dice}D6",
-            agent.dice
+        let text = tr!(
+            "Agent: {dice} dice for Computer, Hacking and Cybercombat, Initiative {initiative}",
+            dice = agent.dice,
+            initiative = initiative_text(&agent.initiative)
         );
         muted(text, cx).pt_2().text_xs()
     });
     let gauge = capacity_gauge(used, max, cx).into_any_element();
     let list = div()
         .v_flex()
-        .child(list_head("Programs", String::new(), vec![gauge], cx))
+        .child(list_head(tr!("Programs"), String::new(), vec![gauge], cx))
         .children(rows)
         .children(none)
         .children(agent);
@@ -185,20 +189,30 @@ fn network(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> O
         let master = character.master(rules, pick).and_then(|m| m.gear(rules));
         let title = match (stopped, master) {
             (Some(why), _) => capitalized(&why),
-            (None, Some(master)) => format!("Slave of the {}", master_title(master)),
+            (None, Some(master)) => slave_text(master_title(master)),
             (None, None) if pick.offline => {
-                "WiFi is off: only a direct connection reaches it, where no master helps".into()
+                tr!("WiFi is off: only a direct connection reaches it, where no master helps")
+                    .into()
             }
-            (None, None) => "No slave".into(),
+            (None, None) => tr!("No slave").into(),
         };
         let dice = defense
             .defense
             .map(|(a, n)| format!("{n} ({})", abbreviation(a)));
         let texts = defense_texts(&defense, master).join(" · ");
-        let wifi = if pick.offline { " · WiFi off" } else { "" };
+        let wifi = if pick.offline {
+            tr!(" · WiFi off")
+        } else {
+            ""
+        };
         let about = [
-            format!("Device {} · {texts}{wifi}", defense.device_rating),
-            format!("Defend {}", dice.join(", ")),
+            tr!(
+                "Device {rating} · {texts}{wifi}",
+                rating = defense.device_rating,
+                texts,
+                wifi
+            ),
+            tr!("Defend {list}", list = dice.join(", ")),
         ];
         let row = ruled_row(cx)
             .v_flex()
@@ -216,13 +230,15 @@ fn network(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> O
     let slaves = link.and_then(|link| character.slaves(rules, link));
     let gauge = slaves.map(|(used, max)| capacity_gauge(used, max, cx).into_any_element());
     let hint = match link {
-        Some(_) => "Slaves defend with the better of their own ratings and those of the master.",
-        None => "Slaves need a commlink or cyberdeck as their master.",
+        Some(_) => {
+            tr!("Slaves defend with the better of their own ratings and those of the master.")
+        }
+        None => tr!("Slaves need a commlink or cyberdeck as their master."),
     };
     let list = div()
         .v_flex()
         .child(list_head(
-            "Slaved devices",
+            tr!("Slaved devices"),
             String::new(),
             gauge.into_iter().collect(),
             cx,
@@ -294,14 +310,14 @@ fn actions(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> D
         Some(action_row(rules, &action.id, name, about, pool, limit, cx))
     });
     let rows = rows.collect();
-    action_list("Matrix actions", rows, cx)
+    action_list(tr!("Matrix actions"), rows, cx)
 }
 
 pub(super) fn action_list(title: &'static str, rows: Vec<Div>, cx: &App) -> Div {
     let title_cell = |text: &'static str| cell(NUMBER).flex_none().child(text);
     let head = head_row(cx)
-        .child(div().flex_1().child("Action"))
-        .children([title_cell("Dice"), title_cell("Limit")]);
+        .child(div().flex_1().child(tr!("Action")))
+        .children([title_cell(tr!("Dice")), title_cell(tr!("Limit"))]);
     div()
         .v_flex()
         .child(list_head(title, String::new(), Vec::new(), cx))
@@ -338,7 +354,7 @@ pub(super) fn action_limit(
     limit: &Value,
     cx: &App,
 ) -> AnyElement {
-    let title = format!("{name}: limit");
+    let title = tr!("{name}: limit", name);
     let of = Breakdown::value(rules, title, limit.total().to_string(), limit);
     of.button(format!("{id}-limit"), cx)
 }

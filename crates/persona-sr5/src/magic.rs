@@ -1,4 +1,5 @@
 use super::*;
+use persona_sr5_core::rules::{SpellDuration, SpellType};
 
 /// The left column's width on the Magic tab.
 pub(super) const FORM: f32 = 390.0;
@@ -23,16 +24,16 @@ pub(super) fn magic(
 
     let way = way(rules, character, cx).filter(|_| powers || !split);
     let title = match (casting, way.is_some()) {
-        (true, true) => "Tradition, Way and mentor",
-        (true, false) => "Tradition and mentor",
-        (false, true) => "Way and Power Points",
-        (false, false) => "Power Points",
+        (true, true) => tr!("Tradition, Way and mentor"),
+        (true, false) => tr!("Tradition and mentor"),
+        (false, true) => tr!("Way and Power Points"),
+        (false, false) => tr!("Power Points"),
     };
     let mut form = div().v_flex().gap_2().child(heading(title, cx).text_base());
     if casting {
         form = tradition(rules, character, magic, form, cx);
     }
-    form = form.children(way.map(|way| field("Way", way, cx)));
+    form = form.children(way.map(|way| field(tr!("Way"), way, cx)));
     if casting {
         form = mentor(rules, character, form, cx);
         form = priority_gifts(rules, character, magic, form, cx);
@@ -40,7 +41,7 @@ pub(super) fn magic(
     // An adept keeps those bought as a mystic adept until they are cleared here.
     if powers && (split || magic.power_points.is_some()) {
         form = form.child(field(
-            "Power Points bought",
+            tr!("Power Points bought"),
             bought_points(rules, character, cx),
             cx,
         ));
@@ -65,7 +66,7 @@ pub(super) fn magic(
     }
     let switch = view_switch(
         "magic-view",
-        ["Spells and tradition", "Adept powers"].map(|l| TabItem::new().label(l)),
+        [tr!("Spells and tradition"), tr!("Adept powers")].map(|l| TabItem::new().label(l)),
         usize::from(show_powers),
         cx,
         |this, i| this.show_powers = i == 1,
@@ -100,8 +101,8 @@ fn tradition(
         let label = magic
             .aspect
             .as_ref()
-            .map_or("None".to_string(), |a| name("skill-groups", a));
-        form = form.child(field("Aspect", menu("aspect", label, aspects, cx), cx));
+            .map_or(tr!("None").to_string(), |a| name("skill-groups", a));
+        form = form.child(field(tr!("Aspect"), menu("aspect", label, aspects, cx), cx));
     }
     // Listed while set on another type too, so the report's warning can be cleared.
     if !character.may_follow_tradition(rules) && magic.tradition.is_none() {
@@ -113,7 +114,7 @@ fn tradition(
         .filter(|t| allowed(rules, character, "traditions", &t.id));
     let current = magic.tradition.as_deref();
     let select_tradition = tradition_chooser(rules, character, traditions, current, cx);
-    form.child(field("Tradition", select_tradition, cx))
+    form.child(field(tr!("Tradition"), select_tradition, cx))
 }
 
 /// What a caster's tradition sets: the Drain attributes and a spirit type per category.
@@ -122,35 +123,35 @@ fn tradition_values(rules: &Rules, character: &Character, cx: &App) -> Option<Di
         .tradition(rules)
         .filter(|_| character.follows_tradition(rules))?;
     let name = display_name(rules, "traditions", &tradition.id);
-    let title = heading(format!("{name} tradition"), cx).text_base();
+    let title = heading(tr!("{name} tradition", name), cx).text_base();
     let lines = tradition_lines(rules, tradition).into_iter();
     let lines = lines.map(|(label, value)| line(label.into(), value, false, cx));
     let more = notes(rules, "traditions", &tradition.id);
-    let more = (!more.is_empty()).then(|| notes_block("Also", more, cx).pt_2());
+    let more = (!more.is_empty()).then(|| notes_block(tr!("Also"), more, cx).pt_2());
     Some(div().v_flex().child(title).children(lines).children(more))
 }
 
 /// The Drain attributes and the spirits of a tradition.
 pub(super) fn tradition_lines(rules: &Rules, tradition: &Tradition) -> Vec<(&'static str, String)> {
     let [a, b] = tradition.drain;
-    let mut lines = vec![("Drain", [a, b].map(attribute_name).join(" + "))];
+    let mut lines = vec![(tr!("Drain"), [a, b].map(attribute_name).join(" + "))];
     if let Some(spirits) = &tradition.spirits {
         let names = |ids: &[String]| {
             let names: Vec<_> = ids
                 .iter()
                 .map(|id| match id == ANY_SPIRIT {
-                    true => "Any".into(),
+                    true => tr!("Any").into(),
                     false => display_name(rules, "spirits", id),
                 })
                 .collect();
             names.join(", ")
         };
         lines.extend([
-            ("Combat", names(&spirits.combat)),
-            ("Detection", names(&spirits.detection)),
-            ("Health", names(&spirits.health)),
-            ("Illusion", names(&spirits.illusion)),
-            ("Manipulation", names(&spirits.manipulation)),
+            (tr!("Combat"), names(&spirits.combat)),
+            (tr!("Detection"), names(&spirits.detection)),
+            (tr!("Health"), names(&spirits.health)),
+            (tr!("Illusion"), names(&spirits.illusion)),
+            (tr!("Manipulation"), names(&spirits.manipulation)),
         ]);
     }
     lines
@@ -200,7 +201,7 @@ fn priority_gifts(
             },
         );
         form = form.child(field(
-            "Free spells swapped for mastery Karma",
+            tr!("Free spells swapped for mastery Karma"),
             swapped.into_any_element(),
             cx,
         ));
@@ -209,7 +210,11 @@ fn priority_gifts(
         let free = character.free_group_rating(rules, aspect);
         if free > 0 {
             let group = display_name(rules, "skill-groups", aspect);
-            form = form.child(field("Free skill group", format!("{group} {free}"), cx));
+            form = form.child(field(
+                tr!("Free skill group"),
+                format!("{group} {free}"),
+                cx,
+            ));
         }
     }
     form
@@ -228,7 +233,12 @@ fn formula_lists(
     let mut lists = Vec::new();
     let spells = available("skill/spellcasting");
     if spells || !magic.spells.is_empty() {
-        let labels = ["Spells", "spell-add", "Add spell", "No spells learned"];
+        let labels = [
+            tr!("Spells"),
+            "spell-add",
+            tr!("Add spell"),
+            tr!("No spells learned"),
+        ];
         let learned = &magic.spells;
         lists.push(formulae(
             rules, character, labels, spells, learned, SPELLS, cx,
@@ -241,10 +251,10 @@ fn formula_lists(
     let preparations = available("skill/alchemy");
     if preparations || !magic.preparations.is_empty() {
         let labels = [
-            "Preparations",
+            tr!("Preparations"),
             "preparation-add",
-            "Add preparation",
-            "No preparations learned",
+            tr!("Add preparation"),
+            tr!("No preparations learned"),
         ];
         let learned = &magic.preparations;
         lists.push(formulae(
@@ -260,7 +270,12 @@ fn formula_lists(
     if !lists.is_empty() {
         let (free, max) = character.formula_limits(rules);
         let learned = character.formulae();
-        let about = format!("{learned} formulae learned: {free} free, at most {max}");
+        let about = tr!(
+            "{learned} formulae learned: {free} free, at most {max}",
+            learned,
+            free,
+            max
+        );
         lists.insert(0, muted(about, cx));
     }
     lists
@@ -305,7 +320,7 @@ fn mentor(rules: &Rules, character: &Character, mut form: Div, cx: &mut Context<
     let current = pick.and_then(|p| p.mentor.as_deref());
     let quality = pick.map_or(MENTOR_SPIRIT, |p| &p.id).to_owned();
     let select_mentor = mentor_chooser(rules, &quality, mentors, current, cx);
-    form = form.child(field("Mentor spirit", select_mentor, cx));
+    form = form.child(field(tr!("Mentor spirit"), select_mentor, cx));
     let Some(pick) = pick else {
         return form;
     };
@@ -315,9 +330,9 @@ fn mentor(rules: &Rules, character: &Character, mut form: Div, cx: &mut Context<
         .is_some_and(|m| m.kind == MYSTIC_ADEPT);
     if mystic && !is_way(rules, pick) || pick.side.is_some() {
         let side_name = |s: Option<MentorSide>| match s {
-            None => "None",
-            Some(MentorSide::Magician) => "Magician",
-            Some(MentorSide::Adept) => "Adept",
+            None => tr!("None"),
+            Some(MentorSide::Magician) => tr!("Magician"),
+            Some(MentorSide::Adept) => tr!("Adept"),
         };
         let options = [None, Some(MentorSide::Magician), Some(MentorSide::Adept)]
             .map(|s| (side_name(s).to_string(), s))
@@ -330,7 +345,7 @@ fn mentor(rules: &Rules, character: &Character, mut form: Div, cx: &mut Context<
             cx,
             move |r, c, s| set_mentor_side(r, c, &id, s),
         );
-        form = form.child(field("Mentor advantage", side, cx));
+        form = form.child(field(tr!("Mentor advantage"), side, cx));
     }
     let mentor = character.mentor(rules, pick);
     let magician = character
@@ -357,7 +372,7 @@ fn mentor(rules: &Rules, character: &Character, mut form: Div, cx: &mut Context<
                 }
             },
         );
-        form = form.child(field("Magician advantage", advantage, cx));
+        form = form.child(field(tr!("Magician advantage"), advantage, cx));
     }
     if mentor.is_some_and(|m| !m.skill_choice.is_empty()) || pick.skill.is_some() {
         // shortcut: no exotic skill is offered yet, so none needs a detail.
@@ -380,7 +395,7 @@ fn mentor(rules: &Rules, character: &Character, mut form: Div, cx: &mut Context<
                 }
             },
         );
-        form = form.child(field("Mentor skill", skill, cx));
+        form = form.child(field(tr!("Mentor skill"), skill, cx));
     }
     form
 }
@@ -419,7 +434,7 @@ fn power_bonuses(rules: &Rules, character: &Character, cx: &App) -> Option<Div> 
     }
     let block = div()
         .v_flex()
-        .child(heading("Power bonuses", cx).text_base())
+        .child(heading(tr!("Power bonuses"), cx).text_base())
         .children(
             always
                 .into_iter()
@@ -440,7 +455,11 @@ fn power_bonuses(rules: &Rules, character: &Character, cx: &App) -> Option<Div> 
 fn outdone_text(rules: &Rules, character: &Character, pick: &PowerPick) -> Option<String> {
     let implant = character.outdone_by(rules, pick)?;
     let (power, implant) = (power_label(rules, pick), gear_label(rules, implant));
-    Some(format!("{power} gives way to {implant}, which is in use"))
+    Some(tr!(
+        "{power} gives way to {implant}, which is in use",
+        power,
+        implant
+    ))
 }
 
 /// A `line` whose label may wrap.
@@ -575,7 +594,7 @@ fn pool_name(rules: &Rules, pool: &PoolTarget) -> String {
 }
 
 /// Column widths of the powers; the name takes the rest.
-const COST: f32 = 36.0;
+const COST: f32 = 46.0;
 const DISCOUNT: f32 = 52.0;
 
 /// The table of adept powers and an "Add power" picker that hides choices already taken.
@@ -586,7 +605,11 @@ fn power_list(
     cx: &mut Context<Persona>,
 ) -> Div {
     let (spent, available) = character.power_points(rules);
-    let about = format!("{spent} of {available} Power Points");
+    let about = tr!(
+        "{spent} of {available} Power Points",
+        spent = decimal(spent),
+        available = decimal(available)
+    );
     let discounts = picks.iter().filter(|p| p.way).count();
     let max_discounts = character.way_discount_max(rules);
     // Listed while set without a Way too, so the check's error can be cleared.
@@ -594,11 +617,15 @@ fn power_list(
     let mut header = head_row(cx)
         .gap_2p5()
         .pl_2()
-        .child(div().flex_1().child("Power"))
-        .child(cell(STEPPER).child("Level"))
-        .child(cell(COST).child("Cost"));
+        .child(div().flex_1().child(tr!("Power")))
+        .child(cell(STEPPER).child(tr!("Level")))
+        .child(cell(COST).child(tr!("Cost")));
     if discounted {
-        let title = format!("Discount {discounts}/{max_discounts}");
+        let title = tr!(
+            "Discount {discounts}/{max_discounts}",
+            discounts,
+            max_discounts
+        );
         // Runs on above the Remove buttons, which have no title.
         header = header.child(cell(DISCOUNT).whitespace_nowrap().child(title));
     }
@@ -628,9 +655,9 @@ fn power_list(
             None => cell(STEPPER),
         };
         let cost = if pick.mentor {
-            "free".into()
+            tr!("free").into()
         } else {
-            power_cost(rules, pick).map_or(String::new(), |cost| cost.to_string())
+            power_cost(rules, pick).map_or(String::new(), decimal)
         };
         let mut row = ruled_row(cx)
             .gap_2p5()
@@ -654,7 +681,7 @@ fn power_list(
                 .disabled(!pick.way && discounts >= max_discounts);
                 discount = discount.child(with_tooltip(
                     format!("power-{i}-way-about"),
-                    "The Way halves the cost of one level",
+                    tr!("The Way halves the cost of one level"),
                     toggle,
                 ));
             }
@@ -678,7 +705,7 @@ fn power_list(
                 cx,
             ))
             .child(muted(level, cx).w(px(STEPPER)))
-            .child(muted("focus", cx).w(px(COST)));
+            .child(muted(tr!("focus"), cx).w(px(COST)));
         if discounted {
             row = row.child(cell(DISCOUNT));
         }
@@ -717,11 +744,11 @@ fn power_list(
             power_offer(rules, character, power, base)
         })
         .collect();
-    let add_free = picker("mentor-power-add", "Add free power", free_powers, cx);
-    let add = picker("power-add", "Add power", powers, cx);
+    let add_free = picker("mentor-power-add", tr!("Add free power"), free_powers, cx);
+    let add = picker("power-add", tr!("Add power"), powers, cx);
     let add = add_free.into_iter().chain(add).collect();
-    let head = list_head("Adept powers", about, add, cx);
-    magic_list(head, rows, "No powers chosen", cx)
+    let head = list_head(tr!("Adept powers"), about, add, cx);
+    magic_list(head, rows, tr!("No powers chosen"), cx)
 }
 
 /// The power at its first level, without its choice.
@@ -762,10 +789,12 @@ fn power_offer(
         return None;
     }
     let price = match (power.cost_at(Some(1)), base.mentor) {
-        (_, true) => "free".into(),
-        (Some(cost), _) if power.per_level.is_some() => format!("{cost} per level"),
-        (Some(cost), _) if !power.levels.is_empty() => format!("{cost} and up"),
-        (Some(cost), _) => cost.to_string(),
+        (_, true) => tr!("free").into(),
+        (Some(cost), _) if power.per_level.is_some() => {
+            tr!("{cost} per level", cost = decimal(cost))
+        }
+        (Some(cost), _) if !power.levels.is_empty() => tr!("{cost} and up", cost = decimal(cost)),
+        (Some(cost), _) => decimal(cost),
         (None, _) => String::new(),
     };
     let mut label = display_name(rules, "adept-powers", &power.id);
@@ -780,7 +809,7 @@ fn power_offer(
         tag: picks
             .iter()
             .any(way)
-            .then_some(("Way", "The Way can halve the cost of one level")),
+            .then_some((tr!("Way"), tr!("The Way can halve the cost of one level"))),
         affordable: (!base.mentor).then(|| picks.iter().any(pays)),
         ..Offer::new(
             label,
@@ -815,12 +844,14 @@ pub(super) fn all_power_choices(
     match power.choice {
         None | Some(PowerChoice::Detail) => vec![(String::new(), base.clone())],
         Some(PowerChoice::Attribute) => {
-            enum_choices(AttributeKind::Physical.attributes(), |a| PowerPick {
-                attribute: Some(a),
-                ..base.clone()
+            enum_choices(AttributeKind::Physical.attributes(), attribute_name, |a| {
+                PowerPick {
+                    attribute: Some(a),
+                    ..base.clone()
+                }
             })
         }
-        Some(PowerChoice::Limit) => enum_choices(&LIMITS, |l| PowerPick {
+        Some(PowerChoice::Limit) => enum_choices(&LIMITS, limit_name, |l| PowerPick {
             limit: Some(l),
             ..base.clone()
         }),
@@ -889,26 +920,26 @@ fn power_details(
     match power.choice {
         None => {}
         Some(PowerChoice::Detail) => {
-            body = body.child(text_line("Name".into(), text, cx));
+            body = body.child(text_line(tr!("Name").into(), text, cx));
             body = body.children(power_names(rules, power, text, cx));
             let typed = text.read(cx).value().trim().to_string();
             if typed.is_empty() {
-                missing = Some(not_typed("Name"));
+                missing = Some(not_typed(tr!("Name")));
             } else {
                 pick.detail = Some(power_detail(rules, power, &typed));
                 if !power_open(rules, character, power, &pick) {
-                    missing = Some("Already listed".into());
+                    missing = Some(tr!("Already listed").into());
                 }
             }
         }
         Some(choice) => {
-            let title = format!("{choice:?}");
+            let title = choice_title(choice);
             let choices = power_choices(rules, character, power, &pick);
             let chosen = choices.iter().find(|(_, p)| p.same_choice(&pick));
             if chosen.is_none() {
-                missing = Some(not_chosen(&title));
+                missing = Some(not_chosen(title));
             }
-            let label = chosen.map_or("Choose…".into(), |(label, _)| label.clone());
+            let label = chosen.map_or(tr!("Choose…").into(), |(label, _)| label.clone());
             let items = choices.into_iter().map(|(label, pick)| {
                 let set: MenuAction = Rc::new(move |this, _, cx| {
                     this.power_draft = Some(pick.clone());
@@ -917,7 +948,7 @@ fn power_details(
                 (label, set)
             });
             let choice = menu("draft-choice", label, items.collect(), cx);
-            body = body.child(line(title, choice, false, cx));
+            body = body.child(line(title.into(), choice, false, cx));
         }
     }
     let (after, pick) = with_power(rules, character, power, pick);
@@ -929,7 +960,7 @@ fn power_details(
                 cx.notify();
             }
         });
-        body = body.child(line("Level".into(), steps, false, cx));
+        body = body.child(line(tr!("Level").into(), steps, false, cx));
     }
     if missing.is_none() {
         // Of this power alone.
@@ -951,19 +982,19 @@ fn power_details(
         cx,
     ));
     if pick.mentor {
-        body = body.child(line("Cost".into(), "free", false, cx));
+        body = body.child(line(tr!("Cost").into(), tr!("free"), false, cx));
     } else {
-        let cost = power_cost(rules, &pick).map_or(String::new(), |cost| cost.to_string());
+        let cost = power_cost(rules, &pick).map_or(String::new(), decimal);
         let label = if pick.way {
-            "Cost, discounted by the Way"
+            tr!("Cost, discounted by the Way")
         } else {
-            "Cost"
+            tr!("Cost")
         };
         let (spent, available) = after.power_points(rules);
         let left = available - spent;
         body = body.child(line(label.into(), cost, false, cx)).child(line(
-            "Power Points left after".into(),
-            left.to_string(),
+            tr!("Power Points left after").into(),
+            decimal(left),
             left < 0.0,
             cx,
         ));
@@ -976,7 +1007,7 @@ fn power_details(
     });
     Some(Details {
         body: body.into_any_element(),
-        button: "Add",
+        button: tr!("Add"),
         action: missing.map_or(Ok(add), Err),
     })
 }
@@ -994,7 +1025,7 @@ pub(super) fn power_names(
         .collect();
     (!names.is_empty()).then(|| {
         let names = names_menu(names, text, cx);
-        line("Usual names".into(), names, false, cx)
+        line(tr!("Usual names").into(), names, false, cx)
     })
 }
 
@@ -1011,17 +1042,29 @@ pub(super) fn names_menu(
         });
         (name, set)
     });
-    menu("draft-usual", "Choose…".into(), items.collect(), cx)
+    menu("draft-usual", tr!("Choose…").into(), items.collect(), cx)
+}
+
+/// What the choice of a power is called.
+pub(super) fn choice_title(choice: PowerChoice) -> &'static str {
+    match choice {
+        PowerChoice::Attribute => tr!("Attribute"),
+        PowerChoice::Skill => tr!("Skill"),
+        PowerChoice::Limit => tr!("Limit"),
+        PowerChoice::Element => tr!("Element"),
+        PowerChoice::Detail => tr!("Name"),
+    }
 }
 
 /// A label and pick for each value.
-fn enum_choices<T: Copy + std::fmt::Debug>(
+fn enum_choices<T: Copy>(
     values: &[T],
+    name: fn(T) -> &'static str,
     pick: impl Fn(T) -> PowerPick,
 ) -> Vec<(String, PowerPick)> {
     values
         .iter()
-        .map(|&v| (format!("{v:?}"), pick(v)))
+        .map(|&v| (name(v).to_owned(), pick(v)))
         .collect()
 }
 
@@ -1039,11 +1082,11 @@ pub(super) fn free_skills(
     let magic = character.magic.as_ref()?;
     let choice = character.magic_option(rules)?.free_skills.as_ref()?;
     let name = |category: &str, id: &str| display_name(rules, category, id);
-    let about = format!(
-        "{} of {} at rating {}",
-        magic.free_skills.len(),
-        choice.count,
-        choice.rating
+    let about = tr!(
+        "{chosen} of {count} at rating {rating}",
+        chosen = magic.free_skills.len(),
+        count = choice.count,
+        rating = choice.rating
     );
     let rows: Vec<_> = magic
         .free_skills
@@ -1076,14 +1119,14 @@ pub(super) fn free_skills(
     if !candidates.is_empty() {
         add.push(select(
             "free-skill-add",
-            "Add free skill".to_string(),
+            tr!("Add free skill").to_string(),
             candidates,
             cx,
             move |_, c, (id, rating)| add_free_skill(c, id, rating, free),
         ));
     }
-    let head = list_head("Free skills", about, add, cx);
-    Some(magic_list(head, rows, "No free skills chosen", cx))
+    let head = list_head(tr!("Free skills"), about, add, cx);
+    Some(magic_list(head, rows, tr!("No free skills chosen"), cx))
 }
 
 type FormulaList = fn(&mut Magic) -> &mut Vec<Formula>;
@@ -1106,7 +1149,7 @@ fn formulae(
         .enumerate()
         .map(|(i, f)| {
             let spell = rules.spells.iter().find(|s| s.id == f.id);
-            let category = spell.map_or(String::new(), |s| format!("{:?}", s.category));
+            let category = spell.map_or(String::new(), |s| category_title(s.category).to_owned());
             let label = formula_label(rules, f);
             magic_row(label, category, format!("{title}-{i}"), cx, move |m| {
                 list(m).remove(i);
@@ -1137,19 +1180,19 @@ fn formulae(
                     },
                 )
             });
-            let category = format!("{:?}", s.category);
+            let category = category_title(s.category).to_owned();
             let offer = version_offer(rules, character, name(&s.id), s.version, known, add)?;
             let source = source_text(rules, "spells", &s.id);
             Some(Offer {
                 note: category.clone(),
-                about: [("Category", category.clone())]
+                about: [(tr!("Category"), category.clone())]
                     .into_iter()
-                    .chain(spell_values(s))
+                    .chain(spell_values(rules, s))
                     .chain(rule_lines(rules, |rule| rule.applies_to(s)))
                     .chain(
                         notes(rules, "spells", &s.id)
                             .iter()
-                            .map(|n| ("Also", n.clone())),
+                            .map(|n| (tr!("Also"), n.clone())),
                     )
                     .chain(source)
                     .collect(),
@@ -1163,22 +1206,46 @@ fn formulae(
     magic_list(head, rows, none, cx)
 }
 
+fn category_title(category: SpellCategory) -> &'static str {
+    match category {
+        SpellCategory::Combat => tr!("Combat"),
+        SpellCategory::Detection => tr!("Detection"),
+        SpellCategory::Health => tr!("Health"),
+        SpellCategory::Illusion => tr!("Illusion"),
+        SpellCategory::Manipulation => tr!("Manipulation"),
+    }
+}
+
+pub(super) fn duration_text(duration: SpellDuration) -> String {
+    capitalized(match duration {
+        SpellDuration::Instant => tr!("Instant"),
+        SpellDuration::Sustained => tr!("Sustained"),
+        SpellDuration::Permanent => tr!("Permanent"),
+        SpellDuration::Special => tr!("Special"),
+    })
+}
+
 /// What a spell is and does, by title.
-fn spell_values(spell: &Spell) -> impl Iterator<Item = (&'static str, String)> {
-    let damage = spell_damage(spell, "Force").map(|d| ("Damage", d));
-    let ap = spell_ap(spell, "Force").map(|ap| ("AP", ap));
+fn spell_values(rules: &Rules, spell: &Spell) -> impl Iterator<Item = (&'static str, String)> {
+    let damage = spell_damage(spell, tr!("Force")).map(|d| (tr!("Damage"), d));
+    let ap = spell_ap(spell, tr!("Force")).map(|ap| (tr!("AP"), ap));
+    let kind = match spell.kind {
+        SpellType::Physical => tr!("Physical spell"),
+        SpellType::Mana => tr!("Mana spell"),
+    };
+    let keywords = keyword_text(rules, &spell.keywords, |rule| rule.applies_to(spell));
     [
-        ("Type", format!("{:?}", spell.kind)),
-        ("Range", range_text(spell.range).into()),
+        (tr!("Type"), kind.into()),
+        (tr!("Range"), range_text(spell.range).into()),
     ]
     .into_iter()
     .chain(damage)
     .chain(ap)
     .chain([
-        ("Duration", format!("{:?}", spell.duration)),
-        ("Drain", level_text("Force", spell.drain)),
+        (tr!("Duration"), duration_text(spell.duration)),
+        (tr!("Drain"), level_text(tr!("Force"), spell.drain)),
     ])
-    .chain(keyword_text(&spell.keywords).map(|k| ("Keywords", k)))
+    .chain(keywords.map(|k| (tr!("Keywords"), k)))
 }
 
 /// What the applying rules say, each after its keyword.
@@ -1190,23 +1257,23 @@ fn rule_lines(
     applying.map(|rule| {
         let name = display_name(rules, "spell-rules", &rule.id);
         let text = notes(rules, "spell-rules", &rule.id).join(" ");
-        ("Rule", format!("{name}: {text}"))
+        (tr!("Rule"), format!("{name}: {text}"))
     })
 }
 
 /// "Force + net hits P" of an indirect spell, "Net hits S" of a direct one. `force` is how the
 /// Force is written.
 pub(super) fn spell_damage(spell: &Spell, force: &str) -> Option<String> {
-    let kind = match spell.damage? {
-        SpellDamage::Physical => "P",
-        SpellDamage::Stun => "S",
-        SpellDamage::Special => return Some("Special".into()),
-    };
-    Some(if spell.is_indirect() {
+    let value = if spell.is_indirect() {
         let force = level_text(force, spell.dv_modifier);
-        format!("{force} + net hits {kind}")
+        tr!("{force} + net hits", force)
     } else {
-        format!("Net hits {kind}")
+        tr!("Net hits").into()
+    };
+    Some(match spell.damage? {
+        SpellDamage::Physical => tr!("{value} P", value),
+        SpellDamage::Stun => tr!("{value} S", value),
+        SpellDamage::Special => tr!("Special").into(),
     })
 }
 
@@ -1214,7 +1281,7 @@ pub(super) fn spell_damage(spell: &Spell, force: &str) -> Option<String> {
 pub(super) fn spell_ap(spell: &Spell, force: &str) -> Option<String> {
     (spell.damage.is_some() && spell.is_indirect()).then(|| {
         if spell.ignores_armor {
-            "No armor".into()
+            tr!("No armor").into()
         } else {
             level_text(&format!("-{force}"), spell.ap_modifier)
         }
@@ -1223,12 +1290,12 @@ pub(super) fn spell_ap(spell: &Spell, force: &str) -> Option<String> {
 
 pub(super) fn range_text(range: SpellRange) -> &'static str {
     match range {
-        SpellRange::Touch => "Touch",
-        SpellRange::LineOfSight => "LOS",
-        SpellRange::LineOfSightArea => "LOS (A)",
-        SpellRange::Caster => "Self",
-        SpellRange::CasterArea => "Self (A)",
-        SpellRange::Special => "Special",
+        SpellRange::Touch => tr!("Touch"),
+        SpellRange::LineOfSight => tr!("LOS"),
+        SpellRange::LineOfSightArea => tr!("LOS (A)"),
+        SpellRange::Caster => tr!("Self"),
+        SpellRange::CasterArea => tr!("Self (A)"),
+        SpellRange::Special => tr!("Special"),
     }
 }
 
@@ -1241,16 +1308,32 @@ pub(super) fn level_text(of: &str, added: i8) -> String {
     }
 }
 
-pub(super) fn target_text(target: FormTarget) -> String {
+pub(super) fn target_text(target: FormTarget) -> &'static str {
     match target {
-        FormTarget::Technomancer => "Self".into(),
-        other => format!("{other:?}"),
+        FormTarget::Persona => tr!("Persona"),
+        FormTarget::Device => tr!("Device"),
+        FormTarget::File => tr!("File"),
+        FormTarget::Sprite => tr!("Sprite"),
+        FormTarget::Technomancer => tr!("Self"),
     }
 }
 
-/// `None` without keywords.
-pub(super) fn keyword_text(keywords: &[String]) -> Option<String> {
-    let names: Vec<_> = keywords.iter().map(|k| capitalized(k)).collect();
+/// The keywords by the names of the rules that explain them and apply, as one may be called
+/// something else in another category; `None` without keywords.
+pub(super) fn keyword_text(
+    rules: &Rules,
+    keywords: &[String],
+    applies: impl Fn(&SpellRule) -> bool,
+) -> Option<String> {
+    let names = keywords.iter().map(|keyword| {
+        let mut applying = rules.spell_rules.iter().filter(|rule| applies(rule));
+        let rule = applying.find(|rule| rule.explains(keyword));
+        let name = rule.map(|rule| display_name(rules, "spell-rules", &rule.id));
+        // Without the code in "Touch (T)".
+        let name = name.and_then(|n| Some(n.split(" (").next()?.to_owned()));
+        name.unwrap_or_else(|| capitalized(keyword))
+    });
+    let names: Vec<_> = names.collect();
     (!names.is_empty()).then(|| names.join(", "))
 }
 
@@ -1280,7 +1363,7 @@ fn version_offer(
             let open = |a: &Attribute| *a != Attribute::Edge && !known(Some(*a), None);
             let versions = NATURAL.into_iter().filter(open);
             let versions = versions.map(|a| (attribute_name(a).to_owned(), item(Some(a), None)));
-            Pick::Choose("Attribute", versions.collect())
+            Pick::Choose(tr!("Attribute"), versions.collect())
         }
         Some(SpellVersion::Spirit) => {
             let spirits = rules.spirits.iter();
@@ -1291,7 +1374,7 @@ fn version_offer(
                     let name = display_name(rules, "spirits", &s.id);
                     (name, item(None, Some(s.id.clone())))
                 });
-            Pick::Choose("Spirit", versions.collect())
+            Pick::Choose(tr!("Spirit"), versions.collect())
         }
         Some(SpellVersion::Detail) => Pick::Name(
             asked_version(&label),
@@ -1308,7 +1391,7 @@ fn version_offer(
 /// What the brackets of a name such as "Detect [Life Form]" ask for.
 fn asked_version(name: &str) -> String {
     split_brackets(name)
-        .map_or("Version", |[_, asked, _]| asked)
+        .map_or(tr!("Version"), |[_, asked, _]| asked)
         .to_string()
 }
 
@@ -1347,7 +1430,8 @@ fn ritual_list(
                 learn(c, |m| &mut m.rituals, RitualPick { id, detail })
             });
             let offer = version_offer(rules, character, name(&r.id), r.version, known, add)?;
-            let keywords = keyword_text(&r.keywords).map(|k| ("Keywords", k));
+            let keywords = keyword_text(rules, &r.keywords, |rule| rule.applies_to_ritual(r))
+                .map(|k| (tr!("Keywords"), k));
             let source = source_text(rules, "rituals", &r.id);
             Some(Offer {
                 about: keywords
@@ -1359,10 +1443,10 @@ fn ritual_list(
             })
         })
         .collect();
-    let add = picker("ritual-add", "Add ritual", rituals, cx);
+    let add = picker("ritual-add", tr!("Add ritual"), rituals, cx);
     let add = add.into_iter().collect();
-    let head = list_head("Rituals", learned.len().to_string(), add, cx);
-    magic_list(head, rows, "No rituals learned", cx)
+    let head = list_head(tr!("Rituals"), learned.len().to_string(), add, cx);
+    magic_list(head, rows, tr!("No rituals learned"), cx)
 }
 
 /// A list under its title line; `none` stands in for the rows of an empty one.
@@ -1466,6 +1550,27 @@ mod tests {
                 assert!(conditional || !label.contains('('), "{}: {label}", power.id);
             }
         }
+    }
+
+    #[test]
+    fn a_keyword_is_named_by_its_category() {
+        let (rules, _) = rules_and_human();
+        let keywords = |id: &str| {
+            let spell = rules.spells.iter().find(|s| s.id == id).unwrap();
+            keyword_text(&rules, &spell.keywords, |rule| rule.applies_to(spell)).unwrap()
+        };
+        let mut area = rules.spells.iter();
+        let area = |category| {
+            let of = |s: &&Spell| s.category == category && s.keywords.iter().any(|k| k == "area");
+            area.find(of).unwrap().id.as_str()
+        };
+        let [combat, detection] = [SpellCategory::Combat, SpellCategory::Detection].map(area);
+        assert!(keywords(combat).contains("Area"));
+        assert!(!keywords(combat).contains("(A)"));
+        Language::German.during(|| {
+            assert!(keywords(combat).contains("Fläche"));
+            assert!(keywords(detection).contains("Ungerichtet"));
+        });
     }
 
     #[test]

@@ -518,7 +518,9 @@ impl Sheet {
                     Some(SpellFormula {
                         formula: Formula {
                             name: formula_label(rules, f),
-                            keywords: keyword_text(&spell.keywords),
+                            keywords: keyword_text(rules, &spell.keywords, |rule| {
+                                rule.applies_to(spell)
+                            }),
                             dice: pool.as_ref().map(|pool| dice(rules, pool)),
                             source: source(rules, "spells", &f.id),
                         },
@@ -547,7 +549,9 @@ impl Sheet {
             let ritual = rules.rituals.iter().find(|r| r.id == pick.id);
             Formula {
                 name: ritual_label(rules, pick),
-                keywords: ritual.and_then(|r| keyword_text(&r.keywords)),
+                keywords: ritual.and_then(|r| {
+                    keyword_text(rules, &r.keywords, |rule| rule.applies_to_ritual(r))
+                }),
                 dice: pool.as_ref().map(|pool| dice(rules, pool)),
                 source: source(rules, "rituals", &pick.id),
             }
@@ -567,7 +571,7 @@ impl Sheet {
             dice: character
                 .threading_pool(rules, &pick.id)
                 .map(|pool| dice(rules, &pool)),
-            target: target_text(form.target),
+            target: target_text(form.target).into(),
             duration: duration_code(form.duration).0,
             fading: level_text("L", form.fading),
         });
@@ -602,7 +606,7 @@ impl Sheet {
             dice: character
                 .resonance_pool(rules, id)
                 .map(|pool| dice(rules, &pool)),
-            limit: test.limit.map_or(LEVEL.into(), |limit| {
+            limit: test.limit.map_or(tr!("Level").into(), |limit| {
                 character.limit(rules, limit).total().to_string()
             }),
         });

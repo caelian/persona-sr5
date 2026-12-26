@@ -23,15 +23,20 @@ pub(super) fn lifestyles(rules: &Rules, character: &Character, cx: &mut Context<
     let summary = div()
         .v_flex()
         .flex_1()
-        .children((!spent.is_empty()).then(|| heading("Spent", cx)))
+        .children((!spent.is_empty()).then(|| heading(tr!("Spent"), cx)))
         .children(spent);
     let rows: Vec<_> = picks
         .enumerate()
         .map(|(i, (pick, cost))| lifestyle_row(rules, character, i, pick, cost, cx))
         .collect();
     let offers = offers(rules, character);
-    let add = picker("lifestyle-add", "Add lifestyle", offers, cx);
-    let head = list_head("Lifestyles", String::new(), add.into_iter().collect(), cx);
+    let add = picker("lifestyle-add", tr!("Add lifestyle"), offers, cx);
+    let head = list_head(
+        tr!("Lifestyles"),
+        String::new(),
+        add.into_iter().collect(),
+        cx,
+    );
     div()
         .v_flex()
         .gap_6()
@@ -54,17 +59,17 @@ pub(super) fn lifestyles(rules: &Rules, character: &Character, cx: &mut Context<
                 )
                 .child(summary),
         )
-        .child(magic_list(head, rows, "No lifestyle chosen", cx))
+        .child(magic_list(head, rows, tr!("No lifestyle chosen"), cx))
 }
 
 /// "2,000¥ a month, 3 months".
 pub(super) fn paid_text(pick: &LifestylePick, cost: &LifestyleCost) -> String {
     match pick.permanent {
-        true => "permanent".into(),
-        false => format!(
-            "{} a month, {}",
-            nuyen(cost.month),
-            counted(pick.months.into(), tr!("month"), tr!("months"))
+        true => tr!("permanent").into(),
+        false => tr!(
+            "{nuyen} a month, {months}",
+            nuyen = nuyen(cost.month),
+            months = counted(pick.months.into(), tr!("month"), tr!("months"))
         ),
     }
 }
@@ -73,7 +78,7 @@ pub(super) fn paid_text(pick: &LifestylePick, cost: &LifestyleCost) -> String {
 pub(super) fn upkeep(rules: &Rules, character: &Character) -> Vec<(String, u32)> {
     let costs = character.upkeep(rules).into_iter();
     let costs = costs.map(|(source, cost)| {
-        let label = format!("{}, a month", source_label(rules, source));
+        let label = tr!("{source}, a month", source = source_label(rules, source));
         (label, cost)
     });
     costs.collect()
@@ -82,7 +87,11 @@ pub(super) fn upkeep(rules: &Rules, character: &Character) -> Vec<(String, u32)>
 /// "3D6 × 60¥".
 fn starting_nuyen(lifestyle: &Lifestyle) -> String {
     let start = &lifestyle.starting_nuyen;
-    format!("{}D6 × {}", start.dice, nuyen(start.times))
+    tr!(
+        "{dice}D6 × {nuyen}",
+        dice = start.dice,
+        nuyen = nuyen(start.times)
+    )
 }
 
 fn lifestyle_name(rules: &Rules, id: &str) -> String {
@@ -111,8 +120,8 @@ fn offers(rules: &Rules, character: &Character) -> Vec<Offer> {
             note: nuyen(month),
             affordable: Some(i64::from(month) <= left),
             about: [
-                ("A month", nuyen(month)),
-                ("Starting nuyen", starting_nuyen(lifestyle)),
+                (tr!("A month"), nuyen(month)),
+                (tr!("Starting nuyen"), starting_nuyen(lifestyle)),
             ]
             .into_iter()
             .chain(
@@ -141,16 +150,20 @@ fn advanced(character: &Character) -> bool {
 fn advanced_lines(lifestyle: &Lifestyle) -> Vec<(&'static str, String)> {
     let levels = lifestyle.levels.iter();
     let levels = levels.map(|(category, LevelRange(level, max))| {
-        (category.name(), format!("{level}, at most {max}"))
+        (category.name(), tr!("{level}, at most {max}", level, max))
     });
-    let rolled = if lifestyle.rolls_points { " + 1D6" } else { "" };
+    let rolled = if lifestyle.rolls_points {
+        tr!(" + 1D6")
+    } else {
+        ""
+    };
     let points = format!("{}{rolled}", lifestyle.points);
-    levels.chain([("Lifestyle points", points)]).collect()
+    levels.chain([(tr!("Lifestyle points"), points)]).collect()
 }
 
 /// Notes as lines of a details pane, the first one labelled.
 fn rule_lines(notes: impl IntoIterator<Item = String>) -> Vec<(&'static str, String)> {
-    let labels = std::iter::once("Rules").chain(std::iter::repeat(""));
+    let labels = std::iter::once(tr!("Rules")).chain(std::iter::repeat(""));
     labels.zip(notes).collect()
 }
 
@@ -178,16 +191,19 @@ fn lifestyle_row(
     let primary = pick.lifestyle(rules).filter(|_| i == 0);
     let primary = primary.map(|l| {
         let mark = if character.lifestyles.len() > 1 {
-            "Primary · "
+            tr!("Primary · ")
         } else {
             ""
         };
-        format!("{mark}Starting nuyen {}", starting_nuyen(l))
+        format!(
+            "{mark}{}",
+            tr!("Starting nuyen {roll}", roll = starting_nuyen(l))
+        )
     });
-    let month = Breakdown::lifestyle(rules, format!("{label} a month"), cost);
+    let month = Breakdown::lifestyle(rules, tr!("{label} a month", label), cost);
     let month = month.button(format!("lifestyle-{i}-cost"), cx);
     let month = div().h_flex().flex_none().gap_1().child(month);
-    let month = month.child(muted("a month", cx));
+    let month = month.child(muted(tr!("a month"), cx));
     let title = div()
         .h_flex()
         .gap_2()
@@ -227,7 +243,7 @@ fn lifestyle_row(
         let max = (PERMANENT_MONTHS - 1).max(pick.months);
         let id = format!("lifestyle-{i}-months");
         let months = stepper(id, pick.months, least..=max, cx, set(|p, n| p.months = n));
-        labelled("Months", months, cx)
+        labelled(tr!("Months"), months, cx)
     });
     let permanent = checkbox(
         format!("lifestyle-{i}-permanent"),
@@ -241,8 +257,8 @@ fn lifestyle_row(
     );
     let permanent = with_tooltip(
         format!("lifestyle-{i}-permanent-about"),
-        format!("Costs {PERMANENT_MONTHS} months at once"),
-        permanent.label("Permanent"),
+        tr!("Costs {months} months at once", months = PERMANENT_MONTHS),
+        permanent.label(capitalized(tr!("permanent"))),
     );
     let people = stepper(
         format!("lifestyle-{i}-people"),
@@ -254,12 +270,13 @@ fn lifestyle_row(
     let people = with_tooltip(
         format!("lifestyle-{i}-people-about"),
         if advanced(character) && character.rules.allows(HARD_TARGETS) {
-            "Everyone who lives there, this character included. They split the cost, and each \
-             after the first adds a lifestyle point."
+            tr!(
+                "Everyone who lives there, this character included. They split the cost, and each after the first adds a lifestyle point."
+            )
         } else {
-            "Everyone who lives there, this character included. They split the cost."
+            tr!("Everyone who lives there, this character included. They split the cost.")
         },
-        labelled("People", people, cx),
+        labelled(tr!("People"), people, cx),
     );
     let rolls = advanced(character) && pick.lifestyle(rules).is_some_and(|l| l.rolls_points);
     let rolled = rolls.then(|| {
@@ -267,8 +284,8 @@ fn lifestyle_row(
         let rolled = stepper(id, pick.rolled, 1..=6, cx, set(|p, n| p.rolled = n));
         with_tooltip(
             format!("lifestyle-{i}-rolled-about"),
-            "Lifestyle points rolled for this month",
-            labelled("1D6 roll", rolled, cx),
+            tr!("Lifestyle points rolled for this month"),
+            labelled(tr!("1D6 roll"), rolled, cx),
         )
     });
     let terms = div()
@@ -288,8 +305,8 @@ fn lifestyle_row(
     let extras = extra_rows(rules, character, i, pick, cx);
     let add = extra_offers(rules, character, i, pick);
     let label = match advanced(character) {
-        true => "Add option or entertainment",
-        false => "Add option",
+        true => tr!("Add option or entertainment"),
+        false => tr!("Add option"),
     };
     let add = picker(format!("lifestyle-{i}-add"), label, add, cx);
     div()
@@ -319,24 +336,32 @@ fn edit_menu(
             }
         })
     };
-    let title = format!("Name of {}", lifestyle_label(rules, pick));
+    let title = tr!("Name of {home}", home = lifestyle_label(rules, pick));
     let present = pick.name.clone();
     let rename: MenuAction = Rc::new(move |_, window, cx| {
         let set = move |this: &mut Persona, _: &mut Window, cx: &mut Context<Persona>, name| {
             set_name(this, cx, name)
         };
-        ask_in(title.clone(), &present, "Rename", |_| None, window, cx, set)
+        ask_in(
+            title.clone(),
+            &present,
+            tr!("Rename"),
+            |_| None,
+            window,
+            cx,
+            set,
+        )
     });
-    let mut items = vec![("Rename…".to_owned(), rename)];
+    let mut items = vec![(tr!("Rename…").to_owned(), rename)];
     if !pick.name.is_empty() {
         let unname: MenuAction = Rc::new(move |this, _, cx| set_name(this, cx, String::new()));
-        items.push(("Remove name".into(), unname));
+        items.push((tr!("Remove name").into(), unname));
     }
     if i > 0 {
         let primary = rules_action(move |_, c| set_primary_lifestyle(c, i));
-        items.push(("Make primary".into(), primary));
+        items.push((tr!("Make primary").into(), primary));
     }
-    menu(format!("lifestyle-{i}-edit"), "Edit".into(), items, cx)
+    menu(format!("lifestyle-{i}-edit"), tr!("Edit").into(), items, cx)
 }
 
 /// A control with its label before it.
@@ -359,7 +384,7 @@ fn levels(
     let LifestylePoints { spent, available } = character.lifestyle_points(rules, pick);
     let [spent, available] = [spent, available].map(i64::from);
     let (number, about) = left_of(available - spent, available.to_string(), |n| n.to_string());
-    let points = gauge("Lifestyle points", number, about, spent, available, cx);
+    let points = gauge(tr!("Lifestyle points"), number, about, spent, available, cx);
     let categories = LifestyleCategory::ALL.map(|category| {
         let (text, about) = level_text(rules, character, pick, category);
         with_tooltip(
@@ -437,30 +462,44 @@ fn level_text(
             let fatigue = character.fatigue(rules, pick);
             let more = match fatigue.from_allergies() {
                 0 => String::new(),
-                n => format!(", up to +{n} for allergies"),
+                n => tr!(", up to +{n} for allergies", n),
             };
-            let mut about = "Damage to resist at the start of a session".to_owned();
+            let mut about = tr!("Damage to resist at the start of a session").to_owned();
             for (source, more) in &fatigue.allergies {
                 let source = source_label(rules, *source);
-                about +=
-                    &format!("\n+{more} for {source} if food or surroundings have the allergen");
+                about.push('\n');
+                about += &tr!(
+                    "+{more} for {source} if food or surroundings have the allergen",
+                    more,
+                    source
+                );
             }
-            (format!("Fatigue {}S{more}", fatigue.damage), about)
+            (
+                tr!("Fatigue {damage}S{more}", damage = fatigue.damage, more),
+                about,
+            )
         }
         LifestyleCategory::Security => {
             let level = pick.level(rules, category).level.max(0);
-            let about = format!(
-                "Opposes the Sneaking + Agility of burglars while you are away\n\
-                 Items above Availability {} draw thieves",
-                2 * level
-            );
-            (format!("{} dice against burglars", 2 * level), about)
+            let level = 2 * level;
+            let about = [
+                tr!("Opposes the Sneaking + Agility of burglars while you are away").to_owned(),
+                tr!("Items above Availability {level} draw thieves", level),
+            ];
+            (
+                tr!("{level} dice against burglars", level),
+                about.join("\n"),
+            )
         }
         LifestyleCategory::Neighborhood => {
             let response = pick.response_time(rules);
             (
-                format!("{} zone, {}", response.zone, response.in_words()),
-                "How long security, fire and medical services take to come".into(),
+                tr!(
+                    "{zone} zone, {time}",
+                    zone = response.zone,
+                    time = response.in_words()
+                ),
+                tr!("How long security, fire and medical services take to come").into(),
             )
         }
     }
@@ -471,11 +510,15 @@ fn points_text(points: impl Into<i32>, sign: bool) -> String {
     match points.into() {
         0 => String::new(),
         n => {
-            let s = if n.abs() == 1 { "" } else { "s" };
-            if sign {
-                format!("{n:+} point{s}")
+            let points = if n.abs() == 1 {
+                tr!("point")
             } else {
-                format!("{n} point{s}")
+                tr!("points")
+            };
+            if sign {
+                format!("{n:+} {points}")
+            } else {
+                format!("{n} {points}")
             }
         }
     }
@@ -483,9 +526,9 @@ fn points_text(points: impl Into<i32>, sign: bool) -> String {
 
 fn kind_title(kind: EntertainmentKind) -> &'static str {
     match kind {
-        EntertainmentKind::Asset => "Asset",
-        EntertainmentKind::Service => "Service",
-        EntertainmentKind::Outing => "Outing",
+        EntertainmentKind::Asset => tr!("Asset"),
+        EntertainmentKind::Service => tr!("Service"),
+        EntertainmentKind::Outing => tr!("Outing"),
     }
 }
 
@@ -575,7 +618,7 @@ fn option_row(
         rules_of(rules, "lifestyle-options", id, &o.effects)
     });
     let cost = option.map_or(String::new(), option_cost);
-    let name = name_cell(name, joined(["Option".into(), given]), false, cx);
+    let name = name_cell(name, joined([tr!("Option").into(), given]), false, cx);
     let row = ruled_row(cx)
         .gap_3()
         .when(of_asset, |row| row.pl_6())
@@ -636,7 +679,7 @@ fn entertainment_row(
         return row.child(remove).into_any_element();
     };
     let points = match pick.provides(rules, entertainment) {
-        true => "comes with the place".into(),
+        true => tr!("comes with the place").into(),
         false => points_text(pick.points_for(rules, chosen), false),
     };
     let kind = kind_title(entertainment.kind).to_owned();
@@ -662,8 +705,8 @@ fn entertainment_row(
         });
         with_tooltip(
             format!("{id}-about"),
-            "Costs its full price in nuyen instead of lifestyle points",
-            bought.label("No points"),
+            tr!("Costs its full price in nuyen instead of lifestyle points"),
+            bought.label(tr!("No points")),
         )
     });
     let offers = rules.lifestyle_options.iter().filter(|o| {
@@ -684,10 +727,15 @@ fn entertainment_row(
             })
         })
     });
-    let options = picker(format!("{key}-options"), "Options", offers.collect(), cx);
+    let options = picker(
+        format!("{key}-options"),
+        tr!("Options"),
+        offers.collect(),
+        cx,
+    );
     let cost = pick.entertainment_cost(rules, chosen);
     let cost = match cost {
-        0 => "included".to_owned(),
+        0 => tr!("included").to_owned(),
         cost => nuyen(cost),
     };
     let row = ruled_row(cx)
@@ -721,7 +769,7 @@ fn extra_offers(
             }
         });
         Offer {
-            group: Some("Option".into()),
+            group: Some(tr!("Option").into()),
             ..offer
         }
     });
@@ -750,13 +798,13 @@ fn option_offer(
         false => String::new(),
     };
     let lines = [
-        ("A month", cost.clone()),
-        ("Lifestyle points", points.clone()),
+        (tr!("A month"), cost.clone()),
+        (tr!("Lifestyle points"), points.clone()),
     ];
     let levels = option.levels.iter();
-    let levels = levels.map(|(c, by)| (c.name(), format!("level {by:+}")));
+    let levels = levels.map(|(c, by)| (c.name(), tr!("level {by}", by = format!("{by:+}"))));
     let maximums = option.maximums.iter();
-    let maximums = maximums.map(|(c, by)| (c.name(), format!("maximum {by:+}")));
+    let maximums = maximums.map(|(c, by)| (c.name(), tr!("maximum {by}", by = format!("{by:+}"))));
     let about = lines.into_iter().filter(|(_, value)| !value.is_empty());
     let about = about.chain(levels).chain(maximums);
     let about = about.chain(rule_lines(rules_of(
@@ -796,14 +844,14 @@ fn entertainment_offer(
     let pays = i64::from(cost) <= nuyen_left(rules, character);
     let affordable = pays && fits(&new);
     let month = match (cost, &entertainment.free_from) {
-        (0, _) => "included".to_owned(),
+        (0, _) => tr!("included").to_owned(),
         (cost, None) => nuyen(cost),
         (cost, _) if new.without_points => nuyen(cost),
         (cost, Some(from)) => {
-            format!(
-                "{}, included with {}",
-                nuyen(cost),
-                lifestyle_name(rules, from)
+            tr!(
+                "{cost}, included with {lifestyle}",
+                cost = nuyen(cost),
+                lifestyle = lifestyle_name(rules, from)
             )
         }
     };
@@ -812,8 +860,8 @@ fn entertainment_offer(
         cost => nuyen(cost),
     };
     let spends = match entertainment.max_points {
-        Some(max) if points > 0 => format!("{points} to {max} points"),
-        _ if new.without_points => "no points".into(),
+        Some(max) if points > 0 => tr!("{points} to {max} points", points, max),
+        _ if new.without_points => tr!("no points").into(),
         _ => points_text(points, false),
     };
     let name = display_name(rules, "entertainments", &id);
@@ -827,13 +875,16 @@ fn entertainment_offer(
     };
     let add = if entertainment.named {
         Pick::Name(
-            "Name".into(),
+            tr!("Name").into(),
             Rc::new(move |this, cx, detail| this.edit(cx, |c| push(c, detail))),
         )
     } else {
         Pick::Add(rules_action(move |_, c| push(c, String::new())))
     };
-    let about = [("A month", month), ("Lifestyle points", spends.clone())];
+    let about = [
+        (tr!("A month"), month),
+        (tr!("Lifestyle points"), spends.clone()),
+    ];
     let about = about.into_iter().filter(|(_, value)| !value.is_empty());
     let about = about.chain(rule_lines(rules_of(
         rules,
