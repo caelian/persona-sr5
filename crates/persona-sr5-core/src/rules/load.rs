@@ -38,7 +38,7 @@ pub(super) const POINT_BUY: &str = "build/point-buy.toml";
 pub(super) const CREATION: &str = "build/creation.toml";
 pub(super) const PRIORITY: &str = "build/priority.toml";
 
-const CATEGORIES: [&str; 26] = [
+const CATEGORIES: [&str; 27] = [
     "metatypes",
     "magic-types",
     "skill-groups",
@@ -47,6 +47,7 @@ const CATEGORIES: [&str; 26] = [
     "qualities",
     "conditions",
     "matrix-actions",
+    "resonance-actions",
     "spells",
     "rituals",
     "complex-forms",
@@ -121,6 +122,12 @@ impl Rules {
                 &mut files,
                 "matrix-actions.toml",
                 "matrix-action",
+                &mut errors,
+            ),
+            resonance_actions: list(
+                &mut files,
+                "resonance-actions.toml",
+                "resonance-action",
                 &mut errors,
             ),
             spells: list(&mut files, "spells.toml", "spell", &mut errors),
@@ -318,6 +325,10 @@ impl Rules {
             .matrix_actions
             .iter()
             .map(|a| (("matrix-actions", &*a.id), none()));
+        let resonance_actions = self
+            .resonance_actions
+            .iter()
+            .map(|a| (("resonance-actions", &*a.id), none()));
         let spells = self.spells.iter().map(|s| (("spells", &*s.id), none()));
         let rituals = self.rituals.iter().map(|r| (("rituals", &*r.id), none()));
         let complex_forms = self
@@ -383,6 +394,7 @@ impl Rules {
             .chain(qualities)
             .chain(conditions)
             .chain(matrix_actions)
+            .chain(resonance_actions)
             .chain(spells)
             .chain(rituals)
             .chain(complex_forms)
@@ -508,6 +520,13 @@ impl Rules {
                 require(&index, "skills", &test.skill, &mut problems);
             }
             report(errors, "matrix-actions.toml", &action.id, problems);
+        }
+        for action in &self.resonance_actions {
+            let mut problems = Vec::new();
+            if let Some(test) = &action.test {
+                require(&index, "skills", &test.skill, &mut problems);
+            }
+            report(errors, "resonance-actions.toml", &action.id, problems);
         }
         for power in &self.adept_powers {
             let costs = [
@@ -1375,6 +1394,7 @@ has_id!(
     Quality,
     Condition,
     MatrixAction,
+    ResonanceAction,
     Spell,
     Ritual,
     ComplexForm,

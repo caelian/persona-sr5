@@ -263,7 +263,7 @@ fn trained_pools<'a>(rules: &'a Rules, character: &'a Character) -> Vec<(String,
     pools
 }
 
-/// The tradition and the dice against Drain.
+/// The tradition and the dice against Drain or Fading.
 fn magic_values(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Option<Div> {
     let tradition = character.tradition(rules);
     let tradition = tradition.map(|t| display_name(rules, "traditions", &t.id));
@@ -274,10 +274,12 @@ fn magic_values(rules: &Rules, character: &Character, cx: &mut Context<Persona>)
         line(label.into(), dice, false, cx)
     });
     let rows: Vec<_> = tradition.into_iter().chain(drain).collect();
-    (!rows.is_empty()).then(|| {
-        section("Magic", String::new(), cx, |this| this.tab = Tab::Magic)
-            .child(div().v_flex().children(rows))
-    })
+    let (title, open): (_, fn(&mut Persona)) = match character.magic_attribute(rules) {
+        Some(Attribute::Resonance) => ("Resonance", |this| this.tab = Tab::Resonance),
+        _ => ("Magic", |this| this.tab = Tab::Magic),
+    };
+    (!rows.is_empty())
+        .then(|| section(title, String::new(), cx, open).child(div().v_flex().children(rows)))
 }
 
 fn weapons(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {

@@ -1,6 +1,6 @@
 use super::*;
 
-/// The resonance priority's free skills and the learned complex forms.
+/// The resonance priority's free skills, the learned complex forms and the Resonance actions.
 pub(super) fn resonance(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
     let Some(magic) = character.magic.as_ref() else {
         return div();
@@ -16,6 +16,46 @@ pub(super) fn resonance(rules: &Rules, character: &Character, cx: &mut Context<P
         .text_sm()
         .children(free_skills(rules, character, Attribute::Resonance, cx))
         .child(forms)
+        .children(available.then(|| actions(rules, character, cx)))
+}
+
+/// The Resonance actions with a test.
+fn actions(rules: &Rules, character: &Character, cx: &App) -> Div {
+    let rows = resonance_tests(rules).into_iter().map(|(name, id, test)| {
+        let pool = character.resonance_pool(rules, id);
+        let limit = match test.limit {
+            Some(limit) => action_limit(rules, id, &name, &character.limit(rules, limit), cx),
+            None => LEVEL.into_any_element(),
+        };
+        let about = resonance_test_text(rules, test);
+        action_row(rules, id, name, about, pool, Some(limit), cx)
+    });
+    let rows = rows.collect();
+    let hint =
+        "The Level is that of the complex form or sprite. The persona has to be the living one.";
+    action_list("Resonance actions", rows, cx).child(muted(hint, cx).pt_2().text_xs())
+}
+
+/// The limit of tests that go by the Level of a complex form or sprite.
+pub(super) const LEVEL: &str = "Level";
+
+/// The Resonance actions with a test, by name, each with its id.
+pub(super) fn resonance_tests(rules: &Rules) -> Vec<(String, &str, &ResonanceTest)> {
+    let actions = rules.resonance_actions.iter();
+    let tests = actions.filter_map(|a| {
+        let name = display_name(rules, "resonance-actions", &a.id);
+        Some((name, a.id.as_str(), a.test.as_ref()?))
+    });
+    let mut tests: Vec<_> = tests.collect();
+    tests.sort_by(|(a, ..), (b, ..)| a.cmp(b));
+    tests
+}
+
+/// "Software + RES [Level]"
+pub(super) fn resonance_test_text(rules: &Rules, test: &ResonanceTest) -> String {
+    let limit = test.limit.map_or(LEVEL.into(), |l| format!("{l:?}"));
+    let skill = display_name(rules, "skills", &test.skill);
+    format!("{skill} + {} [{limit}]", abbreviation(Attribute::Resonance))
 }
 
 /// Learned complex forms; each Matrix attribute version is learned on its own.

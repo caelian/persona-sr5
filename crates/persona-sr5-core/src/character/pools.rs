@@ -275,6 +275,36 @@ impl Character {
         Some(self.with_other_limit(rules, pool))
     }
 
+    /// The Resonance action's test (Core p.250-251, GRW p.248-250); `None` for an unknown
+    /// action, one without a test, without a living persona and like `dice_pool`.
+    pub fn resonance_pool<'a>(&'a self, rules: &'a Rules, action: &str) -> Option<DicePool<'a>> {
+        self.with_resonance(rules, action, Against::Action(action))
+    }
+
+    /// The test to thread the complex form; `None` like `resonance_pool`.
+    pub fn threading_pool<'a>(&'a self, rules: &'a Rules, form: &str) -> Option<DicePool<'a>> {
+        // A specialization has the name of its form.
+        let name = form.strip_prefix("complex-form/").unwrap_or(form);
+        self.with_resonance(rules, THREADING, Against::Attack(&[name.to_owned()]))
+    }
+
+    fn with_resonance<'a>(
+        &'a self,
+        rules: &'a Rules,
+        action: &str,
+        against: Against,
+    ) -> Option<DicePool<'a>> {
+        self.living_persona(rules)?;
+        let a = rules.resonance_actions.iter().find(|a| a.id == action)?;
+        let test = a.test.as_ref()?;
+        let s = rules.skills.iter().find(|s| s.id == test.skill)?;
+        let pool = self.skill_pool(rules, s, None, Attribute::Resonance, Some(against))?;
+        Some(match test.limit {
+            Some(_) => pool,
+            None => self.with_other_limit(rules, pool),
+        })
+    }
+
     /// What changes every limit that is not an inherent one: Force, level, Accuracy and those of
     /// devices and vehicles. The inherent ones have it in them already.
     pub fn other_limits<'a>(&'a self, rules: &'a Rules) -> Value<'a> {
@@ -906,6 +936,8 @@ fn specialized<'a>(pick: &'a SkillPick, against: Option<Against>) -> Vec<(&'a st
     at_times.chain(custom).map(some).collect()
 }
 
+const THREADING: &str = "resonance-action/thread-complex-form";
+
 /// Core p.159, GRW p.161.
 const INITIATIVE_DICE_MAX: u8 = 5;
 
@@ -1296,7 +1328,7 @@ enum Against<'a> {
     Action(&'a str),
     Spirit(&'a str),
     Spell(SpellCategory),
-    /// With a weapon or vehicle that these specializations of the skill cover.
+    /// With a weapon, vehicle or complex form that these specializations of the skill cover.
     Attack(&'a [String]),
 }
 

@@ -561,6 +561,24 @@ pub struct MatrixAction {
     pub test: Option<MatrixTest>,
 }
 
+/// The skill with Resonance.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ResonanceTest {
+    pub skill: String,
+    /// Absent where it is the Level of the complex form or sprite.
+    pub limit: Option<Limit>,
+}
+
+/// Core p.250-251, GRW p.248-250.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ResonanceAction {
+    pub id: String,
+    /// Absent for actions without a test.
+    pub test: Option<ResonanceTest>,
+}
+
 /// Core p.283, GRW p.281.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]

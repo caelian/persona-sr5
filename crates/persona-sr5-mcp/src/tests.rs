@@ -746,6 +746,31 @@ fn the_persona_runs_on_a_device() {
 }
 
 #[test]
+fn technomancers_have_resonance_values() {
+    let server = started();
+    let resonance = || server.desk().read(None).unwrap()["values"]["resonance"].take();
+    assert_eq!(resonance(), Value::Null);
+    let techno = json!([
+        { "edit": "set-priority", "column": "magic", "letter": "B" },
+        { "edit": "set-magic-type", "id": "magic-type/technomancer" },
+        { "edit": "set-attribute", "attribute": "resonance", "rating": 4 },
+        { "edit": "set-skill", "id": "skill/software", "rating": 3 },
+    ]);
+    edit(&server, techno, false).unwrap();
+    let values = resonance();
+    let willpower = only(&server.desk()).attributes[&persona_sr5_core::rules::Attribute::Willpower];
+    assert_eq!(values["fading-resistance"], 4 + willpower);
+    let actions = values["actions"].as_array().unwrap();
+    let action = |id: &str| actions.iter().find(|a| a["action"] == id).unwrap();
+    let thread = action("resonance-action/thread-complex-form");
+    assert_eq!(
+        [&thread["dice"], &thread["limit"]],
+        [&json!(7), &Value::Null]
+    );
+    assert!(action("resonance-action/kill-complex-form")["limit"].is_u64());
+}
+
+#[test]
 fn gear_is_slaved_to_the_commlink() {
     let server = started();
     let gear = json!([

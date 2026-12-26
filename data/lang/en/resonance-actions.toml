@@ -1,0 +1,27 @@
+["resonance-action/call-dismiss-sprite"]
+name = "Call/Dismiss Sprite"
+source = { book = "book/sr5", page = 250 }
+
+["resonance-action/command-sprite"]
+name = "Command Sprite"
+source = { book = "book/sr5", page = 250 }
+
+["resonance-action/compile-sprite"]
+name = "Compile Sprite"
+source = { book = "book/sr5", page = 250 }
+
+["resonance-action/decompile-sprite"]
+name = "Decompile Sprite"
+source = { book = "book/sr5", page = 250 }
+
+["resonance-action/kill-complex-form"]
+name = "Kill Complex Form"
+source = { book = "book/sr5", page = 251 }
+
+["resonance-action/register-sprite"]
+name = "Register Sprite"
+source = { book = "book/sr5", page = 250 }
+
+["resonance-action/thread-complex-form"]
+name = "Thread Complex Form"
+source = { book = "book/sr5", page = 250 }

@@ -38,6 +38,7 @@ pub struct Rules {
     pub qualities: Vec<Quality>,
     pub conditions: Vec<Condition>,
     pub matrix_actions: Vec<MatrixAction>,
+    pub resonance_actions: Vec<ResonanceAction>,
     pub spells: Vec<Spell>,
     pub rituals: Vec<Ritual>,
     pub complex_forms: Vec<ComplexForm>,

@@ -1,0 +1,29 @@
+# Resonance actions (Core p.250-251, GRW p.248-250). `test` is absent for actions without one,
+# the others add Resonance to the skill. `limit` is absent where it is the Level of the
+# complex form or sprite.
+
+[[resonance-action]]
+id = "resonance-action/call-dismiss-sprite"
+
+[[resonance-action]]
+id = "resonance-action/command-sprite"
+
+[[resonance-action]]
+id = "resonance-action/compile-sprite"
+test = { skill = "skill/compiling" }
+
+[[resonance-action]]
+id = "resonance-action/decompile-sprite"
+test = { skill = "skill/decompiling", limit = "social" }
+
+[[resonance-action]]
+id = "resonance-action/kill-complex-form"
+test = { skill = "skill/software", limit = "mental" }
+
+[[resonance-action]]
+id = "resonance-action/register-sprite"
+test = { skill = "skill/registering" }
+
+[[resonance-action]]
+id = "resonance-action/thread-complex-form"
+test = { skill = "skill/software" }

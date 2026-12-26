@@ -325,7 +325,22 @@ mod tests {
         assert_eq!(cells("Heal").1[1..6], values);
         assert!(cells("Curse").0.contains("Material link, Spell"));
         let values = ["Device", "Instant", "Level + 1"];
-        assert_eq!(cells("Puppeteer").1[..3], values);
+        assert_eq!(cells("Puppeteer").1[1..4], values);
+        assert!(!html.contains("Resonance actions"));
+
+        let magic = character.magic.as_mut().unwrap();
+        magic.kind = "magic-type/technomancer".into();
+        character.attributes.insert(Attribute::Resonance, 5);
+        character.skills = vec![SkillPick {
+            id: "skill/software".into(),
+            rating: 3,
+            ..Default::default()
+        }];
+        let html = standard(&rules, &character);
+        let (_, after) = html.split_once("<b>Thread Complex Form</b>").unwrap();
+        let row = after.split("</tr>").next().unwrap();
+        assert!(row.contains("Software + RES [Level]") && row.contains(">8<"));
+        assert!(html.contains("Fading"));
     }
 
     #[test]

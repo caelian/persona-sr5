@@ -28,6 +28,7 @@ pub(super) struct Sheet {
     rituals: Vec<Formula>,
     powers: Vec<Power>,
     complex_forms: Vec<ComplexForm>,
+    resonance_actions: Vec<Action>,
     positive_qualities: Vec<Quality>,
     negative_qualities: Vec<Quality>,
     armor: Vec<Armor>,
@@ -226,10 +227,23 @@ struct SpellFormula {
 struct ComplexForm {
     #[serde(flatten)]
     listed: Listed,
+    /// To thread it.
+    dice: Option<Dice>,
     target: String,
     duration: String,
     /// "Level - 3"
     fading: String,
+}
+
+#[derive(Debug, Serialize)]
+struct Action {
+    #[serde(flatten)]
+    listed: Listed,
+    /// "Software + RES [Level]"
+    test: String,
+    dice: Option<Dice>,
+    /// A number or "Level".
+    limit: String,
 }
 
 #[derive(Debug, Serialize)]
@@ -399,10 +413,26 @@ impl Sheet {
                     name: form_label(rules, pick),
                     ..listed(rules, "complex-forms", &pick.id)
                 },
+                dice: character
+                    .threading_pool(rules, &pick.id)
+                    .map(|pool| dice(rules, &pool)),
                 target: target_text(form.target),
                 duration: format!("{:?}", form.duration),
                 fading: level_text("Level", form.fading),
             })
+        });
+        let actions = character
+            .living_persona(rules)
+            .map(|_| resonance_tests(rules));
+        let actions = actions.into_iter().flatten().map(|(_, id, test)| Action {
+            listed: listed(rules, "resonance-actions", id),
+            test: resonance_test_text(rules, test),
+            dice: character
+                .resonance_pool(rules, id)
+                .map(|pool| dice(rules, &pool)),
+            limit: test.limit.map_or(LEVEL.into(), |limit| {
+                character.limit(rules, limit).total().to_string()
+            }),
         });
         let mentors = character.qualities.iter();
         let mentors = mentors.filter_map(|pick| character.mentor(rules, pick));
@@ -440,6 +470,7 @@ impl Sheet {
             rituals: rituals.collect(),
             powers: powers(rules, character),
             complex_forms: forms.collect(),
+            resonance_actions: actions.collect(),
             positive_qualities: qualities(rules, character, QualityKind::Positive),
             negative_qualities: qualities(rules, character, QualityKind::Negative),
             armor: armor(rules, character),

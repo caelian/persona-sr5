@@ -749,6 +749,29 @@ fn values(rules: &Rules, c: &Character) -> Value {
             "actions": actions.collect::<Vec<_>>(),
         })
     });
+    // Without a `limit` it is the Level of the complex form or sprite.
+    let resonance = c.living_persona(rules).map(|_| {
+        let actions = rules.resonance_actions.iter().filter_map(|action| {
+            let test = action.test.as_ref()?;
+            Some(json!({
+                "action": action.id,
+                "dice": c.resonance_pool(rules, &action.id).map(|pool| pool.total()),
+                "limit": test.limit.map(|limit| c.limit(rules, limit).total()),
+            }))
+        });
+        let forms = c.magic.iter().flat_map(|m| &m.complex_forms).map(|form| {
+            json!({
+                "form": form.id,
+                "matrix-attribute": form.matrix_attribute,
+                "dice-to-thread": c.threading_pool(rules, &form.id).map(|pool| pool.total()),
+            })
+        });
+        json!({
+            "actions": actions.collect::<Vec<_>>(),
+            "complex-forms": forms.collect::<Vec<_>>(),
+            "fading-resistance": c.test_pool(rules, Test::Fading).total(),
+        })
+    });
     let devices = c.gear.iter().enumerate().filter_map(|(i, pick)| {
         let defense = c.device_defense(rules, pick)?;
         Some(json!({
@@ -807,6 +830,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
         "vehicles": vehicles.collect::<Vec<_>>(),
         "rigger-console": console,
         "matrix": matrix,
+        "resonance": resonance,
         "network": network,
         "cyberlimbs": limbs.collect::<Vec<_>>(),
         "lifestyles": lifestyles.collect::<Vec<_>>(),

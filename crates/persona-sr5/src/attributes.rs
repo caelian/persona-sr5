@@ -302,7 +302,7 @@ pub(super) fn wound_text(d: &Derived) -> String {
     text
 }
 
-/// The tests to resist Drain the character makes.
+/// The tests to resist Drain or Fading the character makes.
 pub(super) fn drain_tests(
     rules: &Rules,
     character: &Character,
@@ -311,8 +311,10 @@ pub(super) fn drain_tests(
     let casts = character.follows_tradition(rules) && character.tradition(rules).is_some();
     let magic = character.magic.as_ref();
     let adept = magic.is_some_and(|m| matches!(m.kind.as_str(), ADEPT | MYSTIC_ADEPT));
+    let fades = character.living_persona(rules).is_some();
     let drain = casts.then_some(("Drain", Test::Drain));
     drain
         .into_iter()
         .chain(adept.then_some(("Adept Drain", Test::AdeptDrain)))
+        .chain(fades.then_some(("Fading", Test::Fading)))
 }

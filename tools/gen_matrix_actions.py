@@ -1,4 +1,4 @@
-# Generates data/matrix-actions.toml and its en/de text files.
+# Generates data/matrix-actions.toml, data/resonance-actions.toml and their en/de text files.
 # Usage: python -I tools/gen_matrix_actions.py .
 # Only the test reaches the data; type, marks and defense wait here for the play sheet.
 # Fields: id, (en name, page), (de name, page), type, marks, test (skill, attribute, limit) or None, defense.
@@ -95,3 +95,36 @@ write("data/matrix-actions.toml", "\n\n".join(rules) + "\n")
 write("data/lang/en/matrix-actions.toml", texts(A, 1, "sr5", kind="matrix-action"))
 write("data/lang/de/matrix-actions.toml", texts(A, 2, "sr5-de", kind="matrix-action"))
 print(len(A), "matrix actions,", sum(1 for x in A if x[5]), "with a test")
+
+# Fields: id, (en name, page), (de name, page), type, test (skill, limit) or None, defense.
+# Pages: Core p.250-251, GRW p.248-250. Threading takes the defense of the form; Kill Complex Form
+# is an action of its own in DE only, EN has the test in the text.
+R = [
+    ("call-dismiss-sprite", ("Call/Dismiss Sprite", 250), ("Sprite aktivieren/deaktivieren", 248), "simple", None, None),
+    ("command-sprite", ("Command Sprite", 250), ("Sprite befehligen", 248), "simple", None, None),
+    ("compile-sprite", ("Compile Sprite", 250), ("Sprite kompilieren", 249), "complex",
+     ("compiling", "level"), "Level"),
+    ("decompile-sprite", ("Decompile Sprite", 250), ("Sprite dekompilieren", 248), "complex",
+     ("decompiling", "social"), "Level (+ compiler's Resonance if registered)"),
+    ("kill-complex-form", ("Kill Complex Form", 251), ("Komplexe Form abschießen", 248), "complex",
+     ("software", "mental"), "Level + threader's Resonance"),
+    ("register-sprite", ("Register Sprite", 250), ("Sprite registrieren", 249), "complex",
+     ("registering", "level"), "Level x 2"),
+    ("thread-complex-form", ("Thread Complex Form", 250), ("Komplexe Form weben", 248), "complex",
+     ("software", "level"), "special"),
+]
+
+rules = ["# Resonance actions (Core p.250-251, GRW p.248-250). `test` is absent for actions without one,\n"
+         "# the others add Resonance to the skill. `limit` is absent where it is the Level of the\n"
+         "# complex form or sprite."]
+for id, en, de, kind, test, defense in R:
+    lines = ["[[resonance-action]]", f"id = {q('resonance-action/' + id)}"]
+    if test:
+        skill, limit = test
+        limit = "" if limit == "level" else f", limit = {q(limit)}"
+        lines.append(f"test = {{ skill = {q('skill/' + skill)}{limit} }}")
+    rules.append("\n".join(lines))
+
+write("data/resonance-actions.toml", "\n\n".join(rules) + "\n")
+write("data/lang/en/resonance-actions.toml", texts(R, 1, "sr5", kind="resonance-action"))
+write("data/lang/de/resonance-actions.toml", texts(R, 2, "sr5-de", kind="resonance-action"))

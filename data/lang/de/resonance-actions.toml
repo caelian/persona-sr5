@@ -1,0 +1,27 @@
+["resonance-action/call-dismiss-sprite"]
+name = "Sprite aktivieren/deaktivieren"
+source = { book = "book/sr5-de", page = 248 }
+
+["resonance-action/command-sprite"]
+name = "Sprite befehligen"
+source = { book = "book/sr5-de", page = 248 }
+
+["resonance-action/compile-sprite"]
+name = "Sprite kompilieren"
+source = { book = "book/sr5-de", page = 249 }
+
+["resonance-action/decompile-sprite"]
+name = "Sprite dekompilieren"
+source = { book = "book/sr5-de", page = 248 }
+
+["resonance-action/kill-complex-form"]
+name = "Komplexe Form abschießen"
+source = { book = "book/sr5-de", page = 248 }
+
+["resonance-action/register-sprite"]
+name = "Sprite registrieren"
+source = { book = "book/sr5-de", page = 249 }
+
+["resonance-action/thread-complex-form"]
+name = "Komplexe Form weben"
+source = { book = "book/sr5-de", page = 248 }

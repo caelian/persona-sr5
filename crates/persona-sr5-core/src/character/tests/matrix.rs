@@ -112,6 +112,37 @@ fn technomancers_are_their_own_device() {
 }
 
 #[test]
+fn technomancers_thread_and_resist_fading() {
+    let rules = rules();
+    let skills = "[[skill]]\nid = \"skill/software\"\nrating = 4\nspecializations = [\"editor\"]\n\
+        [[skill]]\nid = \"skill/compiling\"\nrating = 2\n";
+    let techno = magical(
+        BRICK,
+        "type = \"magic-type/technomancer\"",
+        "resonance = 3\n",
+    );
+    let c = Character::from_toml(&format!("{techno}\n{skills}")).unwrap();
+    // Resonance instead of the Logic Software goes by.
+    let thread = |form| c.threading_pool(&rules, form).unwrap().total();
+    assert_eq!(thread("complex-form/puppeteer"), 7);
+    assert_eq!(thread("complex-form/editor"), 9);
+    let action = |c: &Character, name| {
+        let pool = c.resonance_pool(&rules, &format!("resonance-action/{name}"));
+        pool.map(|pool| pool.total())
+    };
+    assert_eq!(action(&c, "thread-complex-form"), Some(7));
+    assert_eq!(action(&c, "compile-sprite"), Some(5));
+    // Neither can it be defaulted, nor is there a test.
+    assert_eq!(action(&c, "register-sprite"), None);
+    assert_eq!(action(&c, "command-sprite"), None);
+    let will = i32::from(c.attribute(&rules, Attribute::Willpower));
+    assert_eq!(c.test_pool(&rules, Test::Fading).total(), 3 + will);
+
+    let mundane = Character::from_toml(&format!("{BRICK}\n{skills}")).unwrap();
+    assert_eq!(action(&mundane, "thread-complex-form"), None);
+}
+
+#[test]
 fn what_changes_every_limit_changes_matrix_limits() {
     let rules = rules();
     let taken = "[[gear]]\nid = \"drug/bliss\"\ntaken = \"in-effect\"\n";

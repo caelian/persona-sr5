@@ -261,6 +261,8 @@ pub enum Test {
     /// Drain from adept powers, Stun unless the power says otherwise
     /// (Core p.308, GRW p.308).
     AdeptDrain,
+    /// Resonance + Willpower (Core p.251, GRW p.250).
+    Fading,
     /// The mentor's attributes, mostly Charisma + Willpower, against its
     /// disadvantage (Core p.321-324, GRW p.320-323).
     Mentor,
@@ -284,6 +286,7 @@ impl Test {
             | Test::ToxinResistance
             | Test::Drain
             | Test::AdeptDrain
+            | Test::Fading
             | Test::SensitiveSystem
             | Test::Mentor
             | Test::PsychologicalAddiction
@@ -323,6 +326,7 @@ impl Test {
             | Test::SensitiveSystem
             | Test::Attunement
             | Test::PhysiologicalAddiction => &[Attribute::Body, Attribute::Willpower],
+            Test::Fading => &[Attribute::Resonance, Attribute::Willpower],
             Test::Mentor => mentor.map_or(&[], |t| &t.attributes),
             Test::MatrixDamage => &[],
             Test::BiofeedbackDamage | Test::TraceDefense => &[Attribute::Willpower],

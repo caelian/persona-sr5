@@ -127,6 +127,16 @@ fn data_loads() {
     let de = &rules.texts["de"]["matrix-actions"]["matrix-action/control-device"];
     assert_eq!(de.name, "Gerät steuern");
 
+    let kill = find(
+        &rules.resonance_actions,
+        "resonance-action/kill-complex-form",
+    );
+    let test = kill.test.as_ref().unwrap();
+    assert_eq!(
+        (&*test.skill, test.limit),
+        ("skill/software", Some(Limit::Mental))
+    );
+
     let increase = find(&rules.spells, "spell/increase-attribute");
     assert_eq!(
         (increase.category, increase.version),

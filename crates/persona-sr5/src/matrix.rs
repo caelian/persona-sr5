@@ -277,41 +277,68 @@ fn attribute_value(
 
 /// The actions with a test: its dice and its limit.
 fn actions(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
-    let title = |text: &'static str| cell(NUMBER).flex_none().child(text);
-    let head = head_row(cx)
-        .child(div().flex_1().child("Action"))
-        .children([title("Dice"), title("Limit")]);
     let mut tests: Vec<_> = rules.matrix_actions.iter().collect();
     tests.sort_by_cached_key(|a| display_name(rules, "matrix-actions", &a.id));
     let rows = tests.into_iter().filter_map(|action| {
         let test = action.test.as_ref()?;
         let name = display_name(rules, "matrix-actions", &action.id);
-        let pool = character.matrix_pool(rules, &action.id).map(|pool| {
-            let of = Breakdown::pool(rules, name.clone(), &pool);
-            of.button(format!("{}-dice", action.id), cx)
-        });
-        let limit = character.matrix_limit(rules, &action.id).map(|limit| {
-            let title = format!("{name}: limit");
-            let of = Breakdown::value(rules, title, limit.total().to_string(), &limit);
-            of.button(format!("{}-limit", action.id), cx)
-        });
-        let numbers = [pool, limit].map(|n| {
-            let n = n.unwrap_or("–".into_any_element());
-            cell(NUMBER).flex_none().font_semibold().child(n)
-        });
         let about = format!(
             "{} + {} [{}]",
             display_name(rules, "skills", &test.skill),
             abbreviation(test.attribute),
             matrix_attribute_name(test.limit)
         );
-        let name = name_cell(name, about, false, cx);
-        Some(ruled_row(cx).child(name).children(numbers))
+        let pool = character.matrix_pool(rules, &action.id);
+        let limit = character.matrix_limit(rules, &action.id);
+        let limit = limit.map(|limit| action_limit(rules, &action.id, &name, &limit, cx));
+        Some(action_row(rules, &action.id, name, about, pool, limit, cx))
     });
-    let rows: Vec<_> = rows.collect();
+    let rows = rows.collect();
+    action_list("Matrix actions", rows, cx)
+}
+
+pub(super) fn action_list(title: &'static str, rows: Vec<Div>, cx: &App) -> Div {
+    let title_cell = |text: &'static str| cell(NUMBER).flex_none().child(text);
+    let head = head_row(cx)
+        .child(div().flex_1().child("Action"))
+        .children([title_cell("Dice"), title_cell("Limit")]);
     div()
         .v_flex()
-        .child(list_head("Matrix actions", String::new(), Vec::new(), cx))
+        .child(list_head(title, String::new(), Vec::new(), cx))
         .child(head)
         .children(rows)
+}
+
+pub(super) fn action_row(
+    rules: &Rules,
+    id: &str,
+    name: String,
+    about: String,
+    pool: Option<DicePool>,
+    limit: Option<AnyElement>,
+    cx: &App,
+) -> Div {
+    let pool = pool.map(|pool| {
+        let of = Breakdown::pool(rules, name.clone(), &pool);
+        of.button(format!("{id}-dice"), cx)
+    });
+    let numbers = [pool, limit].map(|n| {
+        let n = n.unwrap_or("–".into_any_element());
+        cell(NUMBER).flex_none().font_semibold().child(n)
+    });
+    ruled_row(cx)
+        .child(name_cell(name, about, false, cx))
+        .children(numbers)
+}
+
+pub(super) fn action_limit(
+    rules: &Rules,
+    id: &str,
+    name: &str,
+    limit: &Value,
+    cx: &App,
+) -> AnyElement {
+    let title = format!("{name}: limit");
+    let of = Breakdown::value(rules, title, limit.total().to_string(), limit);
+    of.button(format!("{id}-limit"), cx)
 }
