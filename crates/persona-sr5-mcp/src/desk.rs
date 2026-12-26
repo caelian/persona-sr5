@@ -4,7 +4,8 @@ use std::path::{Path, PathBuf, absolute};
 use std::sync::Arc;
 
 use persona_sr5_core::character::{
-    Character, DicePool, GUNNERY, GearPick, Habit, NATURAL, Scope, SkillKey, ToxinValues,
+    AttackValues, Character, DicePool, GUNNERY, GearPick, Habit, NATURAL, Scope, SkillKey,
+    ToxinValues,
 };
 use persona_sr5_core::edit::{attribute_range, attribute_start, losses, new_character};
 use persona_sr5_core::files::replace_file;
@@ -13,7 +14,7 @@ use persona_sr5_core::names::{
 };
 use persona_sr5_core::profiles::Profiles;
 use persona_sr5_core::rules::{
-    Attribute, Dependency, Duration, LifestyleCategory, RUN_FASTER, Rules, Speed,
+    Attribute, Dependency, Duration, LifestyleCategory, RUN_FASTER, Rules, Speed, Weapon,
 };
 use persona_sr5_core::wording::changes_in_words;
 use serde_json::{Map, Value, json};
@@ -637,16 +638,22 @@ fn values(rules: &Rules, c: &Character) -> Value {
         value["dice"] = json!(attack.pool.map(|pool| pool.total()));
         value
     });
-    let improvised = c.power_attacks(rules).map(|(power, weapon, attack)| {
+    let itemless = |of: &str, id: &str, weapon: &Weapon, attack: AttackValues| {
         json!({
-            "power": power.id,
+            of: id,
             "skill": weapon.skill,
+            "skill-detail": attack.detail,
             "dice": attack.pool.as_ref().map(|pool| pool.total()),
             "accuracy-bonus": attack.accuracy,
             "damage": attack.damage.map(|d| d.to_string()),
             "ap": attack.ap,
+            "reach": attack.reach,
         })
-    });
+    };
+    let improvised = c.power_attacks(rules);
+    let improvised = improvised.map(|(p, w, attack)| itemless("power", &p.id, w, attack));
+    let natural = c.natural_attacks(rules);
+    let natural = natural.map(|(q, w, attack)| itemless("quality", &q.id, w, attack));
     let vehicles = c.vehicles(rules).map(|(pick, vehicle)| {
         let pool = c.vehicle_pool(rules, vehicle);
         let mounts = pick.weapon_mounts(rules);
@@ -720,6 +727,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
         },
         "attributes": attributes.collect::<Vec<_>>(),
         "unarmed": unarmed.collect::<Vec<_>>(),
+        "natural-weapons": natural.collect::<Vec<_>>(),
         "power-attacks": improvised.collect::<Vec<_>>(),
         "hidden-items": c.hiding(rules).map(|(by, items)| {
             json!({ "concealability": by, "items": items })

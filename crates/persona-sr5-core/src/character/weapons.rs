@@ -71,7 +71,7 @@ pub struct AttackValues<'a> {
     pub damage_bonus: i32,
     /// Of the limbs used; 0 for what a vehicle carries.
     pub strength: i32,
-    pub reach: u8,
+    pub reach: i8,
     /// With a weapon that is not held.
     pub mounted: Option<Mounted>,
 }
@@ -109,7 +109,8 @@ pub enum UnarmedKind {
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Unarmed<'a> {
-    /// The cyberlimb it is made with, e.g. "left arm"; `None` for the natural body.
+    /// The cyberlimb it is made with, e.g. "left arm", or a "kick" where that is any different;
+    /// `None` for the natural body.
     pub limb: Option<String>,
     pub damage: i32,
     pub ap: i32,
@@ -646,6 +647,31 @@ impl Character {
         })
     }
 
+    /// The attacks with the natural weapons of picked and granted qualities, each with the
+    /// quality.
+    pub fn natural_attacks<'a>(
+        &'a self,
+        rules: &'a Rules,
+    ) -> impl Iterator<Item = (&'a Quality, &'a Weapon, AttackValues<'a>)> {
+        let granted = self.granted_qualities(rules);
+        let has = move |q: &&Quality| {
+            self.qualities.iter().any(|p| p.id == q.id) || granted.iter().any(|g| g.id == q.id)
+        };
+        rules.qualities.iter().filter(has).filter_map(|quality| {
+            let weapon = quality.weapon.as_ref()?;
+            let exotic = weapon.exotic_skill(rules);
+            let known = exotic.map_or(Vec::new(), |s| self.skill_details(rules, s));
+            let mut known = known.into_iter().flatten();
+            // The books name the skill for Goring Horns "Horns".
+            let detail = known.find(|d| rules.quality_name_ends_in(&quality.id, d));
+            let skill = &weapon.skill;
+            let mut attack = self.attack_with(rules, skill, detail.as_deref(), Some(weapon), None);
+            attack.detail = detail;
+            self.load(rules, None, weapon, &mut attack);
+            Some((quality, weapon, attack))
+        })
+    }
+
     /// With the natural body (STR)S, then with each cyberarm and cyberleg (STR)P (Core p.168,
     /// p.456, GRW p.171, p.462). All are limited by the body's Physical limit.
     // shortcut: a character without a natural arm left still gets the body's attack, for kicks.
@@ -653,11 +679,12 @@ impl Character {
         let stat = |wanted| self.stat_bonus(rules, wanted);
         let ap = stat(Stat::UnarmedAp);
         let either = stat(Stat::UnarmedEither) > 0;
-        let attack = |striking: Option<Striking>, bones, physical| {
+        let kick = stat(Stat::KickDamage);
+        let attack = |striking: Option<Striking>, more, physical| {
             let with = self.attack_with(rules, UNARMED_COMBAT, None, None, striking);
             Unarmed {
                 limb: striking.map(Striking::name),
-                damage: with.strength + with.damage_bonus + bones,
+                damage: with.strength + with.damage_bonus + more,
                 ap,
                 kind: match physical {
                     _ if either => UnarmedKind::Either,
@@ -667,15 +694,22 @@ impl Character {
                 pool: with.pool,
             }
         };
-        let body = attack(
-            None,
-            stat(Stat::UnarmedDamage),
-            stat(Stat::UnarmedPhysical) > 0,
-        );
+        let natural = |more| {
+            attack(
+                None,
+                stat(Stat::UnarmedDamage) + more,
+                stat(Stat::UnarmedPhysical) > 0,
+            )
+        };
+        let body = natural(0);
+        let kick = (kick > 0).then(|| Unarmed {
+            limb: Some("kick".to_owned()),
+            ..natural(kick)
+        });
         let limbs = self.working_limbs(rules).filter_map(|(pick, limb)| {
             let (place, side) = pick.spot(rules).filter(|_| limb.place.is_sided())?;
             Some(attack(Some(Striking::Limb(place, side)), 0, true))
         });
-        std::iter::once(body).chain(limbs).collect()
+        std::iter::once(body).chain(kick).chain(limbs).collect()
     }
 }

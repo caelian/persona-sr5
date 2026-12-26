@@ -492,6 +492,8 @@ pub struct Quality {
     /// What comes with it for free and goes with it again, each item and part marked `factory`.
     #[serde(default)]
     pub gear: Vec<GearPick>,
+    /// The attack with a natural weapon.
+    pub weapon: Option<Weapon>,
     /// Has rules effects that `effects` does not (fully) express yet.
     #[serde(default)]
     pub unmodelled: bool,

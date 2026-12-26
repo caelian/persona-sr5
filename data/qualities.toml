@@ -195,7 +195,7 @@ effects = [
 id = "quality/magic-resistance"
 kind = "positive"
 ratings = [6, 12, 18, 24]
-requires = { not = { any = ["magic", { quality = "quality/drake" }] } }
+requires = { not = { any = ["magic", { quality = "quality/drake" }, { quality = "quality/arcane-arrester-1" }, { quality = "quality/arcane-arrester-2" }] } }
 effects = [{ dice = { when = "condition/resisting-spells", by = [1, 2, 3, 4] } }]
 
 [[quality]]
@@ -1598,38 +1598,40 @@ detail = true
 [[quality]]
 id = "quality/arcane-arrester-1"
 kind = "positive"
-# 2 dice to resist any spell, or against one without resistance.
-unmodelled = true
+effects = [
+    { dice = { when = "condition/resisting-spells", by = 2 } },
+    { dice = { when = "condition/unresisted-spells", by = 2 } },
+]
 
 [[quality]]
 id = "quality/arcane-arrester-2"
 kind = "positive"
-# 4 dice to resist any spell, or against one without resistance.
-unmodelled = true
+effects = [
+    { dice = { when = "condition/resisting-spells", by = 4 } },
+    { dice = { when = "condition/unresisted-spells", by = 4 } },
+]
 
 [[quality]]
 id = "quality/bark-skin"
 kind = "positive"
-# Armor +2.
-unmodelled = true
+requires = { not = { any = [{ gear = "cyber/dermal-plating" }, { gear = "bio/orthoskin" }, { gear = "bio/skin-pocket" }] } }
+effects = [{ modify = { stat = "armor", by = 2 } }]
 
 [[quality]]
 id = "quality/celerity"
 kind = "positive"
-# Walk and run rate, Sprint increase.
-unmodelled = true
+requires = { not = { any = [{ quality = "quality/satyr-legs" }, { gear-of = "cyberlimbs" }, { gear = "cyber/muscle-replacement" }, { gear = "bio/muscle-augmentation" }, { gear = "bio/muscle-toner" }] } }
+effects = [{ modify = { stat = "walk-rate", by = 1 } }, { modify = { stat = "run-rate", by = 2 } }, { modify = { stat = "sprint-per-hit", by = 1 } }]
 
 [[quality]]
 id = "quality/elongated-limbs"
 kind = "positive"
-# Reach +1, dearer clothing and armor.
-unmodelled = true
+effects = [{ modify = { stat = "reach", by = 1 } }, { modify = { stat = "clothing-cost", by = 10 } }]
 
 [[quality]]
 id = "quality/fangs"
 kind = "positive"
-# Natural weapon.
-unmodelled = true
+weapon = { skill = "skill/unarmed-combat", accuracy = "physical", damage = { value = 1, plus = "strength" }, reach = -1 }
 
 [[quality]]
 id = "quality/glamour"
@@ -1640,8 +1642,7 @@ unmodelled = true
 [[quality]]
 id = "quality/goring-horns"
 kind = "positive"
-# Natural weapon.
-unmodelled = true
+weapon = { skill = "skill/exotic-melee-weapon", accuracy = "physical", damage = { value = 2, plus = "strength" }, ap = -1 }
 
 [[quality]]
 id = "quality/keen-eared"
@@ -1676,7 +1677,9 @@ unmodelled = true
 [[quality]]
 id = "quality/satyr-legs"
 kind = "positive"
-# Run rate, Sprint increase, kicks, social stigma.
+requires = { not = { any = [{ quality = "quality/celerity" }] } }
+effects = [{ modify = { stat = "run-rate", by = 2 } }, { modify = { stat = "sprint-per-hit", by = 1 } }, { modify = { stat = "kick-damage", by = 2 } }]
+# Social stigma.
 unmodelled = true
 
 [[quality]]
@@ -1700,14 +1703,19 @@ unmodelled = true
 [[quality]]
 id = "quality/cyclopean-eye"
 kind = "negative"
-# Combat and precision tests, no cybereyes, social stigma.
+effects = [
+    { dice = { pool = { category = "combat" }, by = -1 } },
+    { dice = { pool = { skill = "skill/gunnery" }, by = -1 } },
+    { dice = { pool = { category = "physical" }, by = -1, when = "condition/requiring-precision" } },
+    { dice = { pool = { category = "technical" }, by = -1, when = "condition/requiring-precision" } },
+]
+# Social stigma.
 unmodelled = true
 
 [[quality]]
 id = "quality/neoteny"
 kind = "negative"
-# Physical monitor, lifestyle cost, social stigma.
-unmodelled = true
+effects = [{ modify = { stat = "physical-monitor", by = -2 } }, { modify = { stat = "lifestyle-cost", by = 10 } }]
 
 [[quality]]
 id = "quality/nocturnal"

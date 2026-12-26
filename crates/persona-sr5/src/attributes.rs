@@ -161,6 +161,7 @@ pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
     let mut tests: Vec<_> = tests.map(|(label, dice)| pool(&label, &dice)).collect();
     tests.push(text("Lift / carry", format!("{} / {} kg", d.lift, d.carry)));
     tests.push(text("Walk / run", format!("{} / {} m", d.walk, d.run)));
+    tests.push(text("Sprint, per hit", format!("+{} m", d.sprint_per_hit)));
     tests.push(text("Essence", character.essence(rules).to_string()));
     // What most characters have none of is listed only when there is some.
     if d.armor > 0 {

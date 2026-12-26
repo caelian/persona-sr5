@@ -80,7 +80,7 @@ pub(super) struct WeaponWay<'a> {
     pub(super) limits: Vec<String>,
     pub(super) damage: Option<String>,
     pub(super) ap: i32,
-    pub(super) reach: u8,
+    pub(super) reach: i8,
     pub(super) blast: Option<String>,
     pub(super) modes: String,
     pub(super) recoil: Option<String>,
@@ -109,16 +109,22 @@ pub(super) fn weapon_ways<'a>(
     })
 }
 
-/// The attacks powers allow with whatever is at hand, each with the power's name.
-pub(super) fn power_ways<'a>(
+/// The attacks with what is no item, each with the name of the quality or power it comes from:
+/// natural weapons, then what powers allow with whatever is at hand.
+pub(super) fn itemless_ways<'a>(
     rules: &'a Rules,
     character: &'a Character,
 ) -> impl Iterator<Item = (String, WeaponWay<'a>)> {
-    let attacks = character.power_attacks(rules);
-    attacks.map(|(power, weapon, attack)| {
+    let natural = character.natural_attacks(rules);
+    let natural = natural.map(|(quality, weapon, attack)| {
+        let name = display_name(rules, "qualities", &quality.id);
+        (name, weapon_way(rules, None, weapon, attack))
+    });
+    let powers = character.power_attacks(rules);
+    natural.chain(powers.map(|(power, weapon, attack)| {
         let way = weapon_way(rules, None, weapon, attack);
         (power_label(rules, power), way)
-    })
+    }))
 }
 
 /// Without a `pick` for what is no item.
@@ -218,7 +224,7 @@ fn weapon_lines(way: &WeaponWay) -> Vec<String> {
     if way.ap != 0 {
         rest.push(format!("AP {:+}", way.ap));
     }
-    if way.reach > 0 {
+    if way.reach != 0 {
         rest.push(format!("Reach {}", way.reach));
     }
     rest.extend(way.blast.iter().map(|b| format!("Blast {b}")));

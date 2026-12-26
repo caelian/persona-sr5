@@ -462,6 +462,10 @@ source = { book = "book/sr5", page = 459 }
 name = "Refusing someone who sincerely asks for help"
 source = { book = "book/sr5", page = 322 }
 
+["condition/requiring-precision"]
+name = "Physical and Technical skill tests that need precision, such as catching a ball"
+source = { book = "book/rf", page = 120 }
+
 ["condition/resisting-a-vice"]
 name = "Not pursuing a vice or indulgence when it is available"
 source = { book = "book/sr5", page = 323 }
@@ -673,6 +677,10 @@ source = { book = "book/fa", page = 99 }
 ["condition/treated-with-disrespect"]
 name = "Being disrespected; on a failure demand satisfaction"
 source = { book = "book/fa", page = 99 }
+
+["condition/unresisted-spells"]
+name = "Against a spell that is usually not resisted, wanted or not; each hit takes one off the caster's"
+source = { book = "book/rf", page = 112 }
 
 ["condition/unsteady-hands-episode"]
 name = "During an Unsteady Hands episode"

@@ -52,6 +52,7 @@ EXCEPTIONAL_EFFECTS = '''effects = [
 MAGIC = '"magic"'
 # A drake without a magic type is no mundane either (ruling, user 2026-12-22).
 DRAKE = '{ quality = "quality/drake" }'
+ARRESTERS = '{ quality = "quality/arcane-arrester-1" }, { quality = "quality/arcane-arrester-2" }'
 NOT_WEAK = '{ not = { quality = "quality/weak-immune-system" } }'
 
 # id, kind, cost line, requires, extra (raw TOML lines), unmodelled note (None = modelled),
@@ -132,7 +133,7 @@ q("lucky", P, "karma = 12", ("Lucky", 76), ("Glück", 84),
   requires='{ not = { quality = "quality/exceptional-attribute" } }',
   extra='effects = [{ modify = { stat = { attribute-max = "edge" }, by = 1 } }]')
 q("magic-resistance", P, "ratings = [6, 12, 18, 24]", ("Magic Resistance", 76),
-  ("Magieresistenz", 85), requires=f'{{ not = {{ any = ["magic", {DRAKE}] }} }}',
+  ("Magieresistenz", 85), requires=f'{{ not = {{ any = ["magic", {DRAKE}, {ARRESTERS}] }} }}',
   extra='effects = [{ dice = { when = "condition/resisting-spells", by = [1, 2, 3, 4] } }]')
 # Awakened only per the mentor spirit rules (Core p.320 / GRW p.319), not the quality text.
 q("mentor-spirit", P, "karma = 5", ("Mentor Spirit", 76), ("Schutzgeist", 86), requires=MAGIC,
@@ -658,28 +659,50 @@ q("wanted", N, 'karma = 10\ndetails = ["drake"]', ("Wanted", 159, "rf"), ("Gesuc
 
 # Racial traits of the metavariants (RF p.111-122, p.158 / SL-DE p.89-100, p.136). Without a
 # price they only come with the metatype; as metagenic qualities changelings can buy them.
-def racial(id, kind, en, de, note):
-    q(id, kind, None, (*en, "rf"), (*de, "sl-de"), note=note)
+def racial(id, kind, en, de, note=None, **more):
+    q(id, kind, None, (*en, "rf"), (*de, "sl-de"), note=note, **more)
+def modify(**stats):
+    return "effects = [" + ", ".join(
+        f'{{ modify = {{ stat = "{stat.replace("_", "-")}", by = {by} }} }}' for stat, by in stats.items()) + "]"
+def without(*requirements):
+    return f"{{ not = {{ any = [{', '.join(requirements)}] }} }}"
+def arrester(dice):
+    return ('effects = [\n' + "".join(
+        f'    {{ dice = {{ when = "condition/{when}", by = {dice} }} }},\n'
+        for when in ("resisting-spells", "unresisted-spells")) + "]")
 
-racial("arcane-arrester-1", P, ("Arcane Arrester (1)", 111), ("Arkaner Blitzableiter (1)", 89), "2 dice to resist any spell, or against one without resistance.")
-racial("arcane-arrester-2", P, ("Arcane Arrester (2)", 111), ("Arkaner Blitzableiter (2)", 89), "4 dice to resist any spell, or against one without resistance.")
-racial("bark-skin", P, ("Dermal Alteration (Bark Skin)", 113), ("Hautveränderung (Rindenhaut)", 92), "Armor +2.")
-racial("celerity", P, ("Celerity", 113), ("Schnelligkeit", 95), "Walk and run rate, Sprint increase.")
-racial("elongated-limbs", P, ("Elongated Limbs", 114), ("Verlängerte Gliedmaßen", 96), "Reach +1, dearer clothing and armor.")
-racial("fangs", P, ("Fangs", 115), ("Fangzähne", 91), "Natural weapon.")
+racial("arcane-arrester-1", P, ("Arcane Arrester (1)", 111), ("Arkaner Blitzableiter (1)", 89), extra=arrester(2))
+racial("arcane-arrester-2", P, ("Arcane Arrester (2)", 111), ("Arkaner Blitzableiter (2)", 89), extra=arrester(4))
+racial("bark-skin", P, ("Dermal Alteration (Bark Skin)", 113), ("Hautveränderung (Rindenhaut)", 92), extra=modify(armor=2),
+  requires=without(*(f'{{ gear = "{id}" }}' for id in ["cyber/dermal-plating", "bio/orthoskin", "bio/skin-pocket"])))
+racial("celerity", P, ("Celerity", 113), ("Schnelligkeit", 95), extra=modify(walk_rate=1, run_rate=2, sprint_per_hit=1),
+  requires=without('{ quality = "quality/satyr-legs" }', '{ gear-of = "cyberlimbs" }',
+                   *(f'{{ gear = "{id}" }}' for id in ["cyber/muscle-replacement", "bio/muscle-augmentation", "bio/muscle-toner"])))
+racial("elongated-limbs", P, ("Elongated Limbs", 114), ("Verlängerte Gliedmaßen", 96), extra=modify(reach=1, clothing_cost=10))
+racial("fangs", P, ("Fangs", 115), ("Fangzähne", 91),
+  extra='weapon = { skill = "skill/unarmed-combat", accuracy = "physical", damage = { value = 1, plus = "strength" }, reach = -1 }')
 racial("glamour", P, ("Glamour", 115), ("Feenglanz", 91), "Social limit, Social skills, Distinctive Style.")
-racial("goring-horns", P, ("Goring Horns", 115), ("Spitze Hörner", 95), "Natural weapon.")
+racial("goring-horns", P, ("Goring Horns", 115), ("Spitze Hörner", 95),
+  extra='weapon = { skill = "skill/exotic-melee-weapon", accuracy = "physical", damage = { value = 2, plus = "strength" }, ap = -1 }')
 racial("keen-eared", P, ("Keen-Eared", 116), ("Hellhörig", 92), "Perception by hearing.")
 racial("monkey-paws", P, ("Monkey Paws", 116), ("Affenfüße", 89), "Climbing, Gymnastics, zero gravity.")
 racial("ogre-stomach", P, ("Ogre Stomach", 117), ("Ogermagen", 94), "Lifestyle cost, ingested toxins.")
 racial("photometabolism", P, ("Photometabolism", 117), ("Photometabolismus", 94), "Lifestyle cost, Social tests in the dark.")
 racial("prehensile-tail", P, ("Functional Tail (Prehensile)", 115), ("Funktionaler Schwanz (Greifschwanz)", 91), "Balance, sitting, social stigma.")
-racial("satyr-legs", P, ("Satyr Legs", 118), ("Satyrbeine", 94), "Run rate, Sprint increase, kicks, social stigma.")
+racial("satyr-legs", P, ("Satyr Legs", 118), ("Satyrbeine", 94), "Social stigma.", extra=modify(run_rate=2, sprint_per_hit=1, kick_damage=2),
+  requires=without('{ quality = "quality/celerity" }'))
 racial("shiva-arms", P, ("Shiva Arms", 118), ("Shiva-Arme", 95), "Two more arms, social stigma.")
 racial("underwater-vision", P, ("Underwater Vision", 118), ("Unterwassersicht", 96), "Visibility under water.")
 racial("webbed-digits", P, ("Webbed Digits", 119), ("Schwimmhäute", 95), "Swimming, fine manipulation.")
-racial("cyclopean-eye", N, ("Cyclopean Eye", 120), ("Zyklopenauge", 100), "Combat and precision tests, no cybereyes, social stigma.")
-racial("neoteny", N, ("Neoteny", 121), ("Neotenie", 98), "Physical monitor, lifestyle cost, social stigma.")
+racial("cyclopean-eye", N, ("Cyclopean Eye", 120), ("Zyklopenauge", 100), "Social stigma.",
+  extra='''effects = [
+    { dice = { pool = { category = "combat" }, by = -1 } },
+    { dice = { pool = { skill = "skill/gunnery" }, by = -1 } },
+    { dice = { pool = { category = "physical" }, by = -1, when = "condition/requiring-precision" } },
+    { dice = { pool = { category = "technical" }, by = -1, when = "condition/requiring-precision" } },
+]''')
+# Social stigma in English only, so there is none (DE wins).
+racial("neoteny", N, ("Neoteny", 121), ("Neotenie", 98), extra=modify(physical_monitor=-2, lifestyle_cost=10))
 racial("nocturnal", N, ("Nocturnal", 121), ("Nachtaktiv", 98), "Mental attributes by day.")
 racial("poor-self-control-vindictive", N, ("Poor Self Control (Vindictive)", 158), ("Schlechte Selbstbeherrschung (Rachsucht)", 136), "Composure test against revenge.")
 racial("striking-skin-pigmentation", N, ("Striking Skin Pigmentation", 122), ("Auffällige Hautpigmentierung", 97), "Being identified.")

@@ -462,6 +462,10 @@ source = { book = "book/sr5-de", page = 466 }
 name = "Eine eindringliche Bitte um Hilfe verweigern"
 source = { book = "book/sr5-de", page = 321 }
 
+["condition/requiring-precision"]
+name = "Proben mit Körperlichen und Technischen Fertigkeiten, die Präzision verlangen, etwa einen Ball fangen"
+source = { book = "book/sl-de", page = 100 }
+
 ["condition/resisting-a-vice"]
 name = "Einem Laster oder einer Neigung nicht bei erster Gelegenheit nachgeben"
 source = { book = "book/sr5-de", page = 323 }
@@ -673,6 +677,10 @@ source = { book = "book/vk", page = 96 }
 ["condition/treated-with-disrespect"]
 name = "Respektlos behandelt werden; sonst Satisfaktion fordern"
 source = { book = "book/vk", page = 96 }
+
+["condition/unresisted-spells"]
+name = "Gegen einen Zauber ohne Widerstandsprobe, erwünscht oder nicht; jeder Erfolg senkt die des Zaubernden um einen"
+source = { book = "book/sl-de", page = 89 }
 
 ["condition/unsteady-hands-episode"]
 name = "Während das Händezittern auftritt"

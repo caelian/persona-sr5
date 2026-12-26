@@ -204,6 +204,15 @@ impl Character {
                 errors.push(format!("quality `{}`: skill rated below {min}", pick.id));
             }
         }
+        for granted in self.granted_qualities(rules) {
+            let quality = rules.qualities.iter().find(|q| q.id == granted.id);
+            let requires = quality.and_then(|q| q.requires.as_ref());
+            // Other sources give them whatever the character is.
+            let trait_of_metatype = granted.by == Source::entry("metatypes", &self.metatype);
+            if trait_of_metatype && !self.meets_requires(rules, requires) {
+                errors.push(format!("quality `{}`: requirements not met", granted.id));
+            }
+        }
         if let Some((pick, _)) = self.drake(rules)
             && pick.owed > 0
         {

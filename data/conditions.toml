@@ -350,6 +350,9 @@ id = "condition/recovering"
 id = "condition/refusing-help"
 
 [[condition]]
+id = "condition/requiring-precision"
+
+[[condition]]
 id = "condition/resisting-a-vice"
 
 [[condition]]
@@ -507,6 +510,9 @@ id = "condition/transformation-manipulation"
 
 [[condition]]
 id = "condition/treated-with-disrespect"
+
+[[condition]]
+id = "condition/unresisted-spells"
 
 [[condition]]
 id = "condition/unsteady-hands-episode"

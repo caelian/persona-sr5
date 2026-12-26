@@ -55,6 +55,7 @@
 {%- for test in form.attribute_tests %}{{ line(test.label, dice(test.dice), test.dice.remarks) }}{% endfor %}
 {%- for it in form.combat_values %}{{ line(it.label, it.value) }}{% endfor %}
 {{- line("Walk / run", form.walk ~ " / " ~ form.run ~ " m") }}
+{{- line("Sprint, per hit", "+" ~ form.sprint ~ " m") }}
 {{- line("Lift / carry", form.lift ~ " / " ~ form.carry ~ " kg") }}
 </tbody></table></div><div class="column">
 <div class="caption">Physical <span class="small">{{ form.physical_monitor|length }} + {{ form.overflow }} overflow</span></div>

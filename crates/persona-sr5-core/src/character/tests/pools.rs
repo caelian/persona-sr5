@@ -744,6 +744,7 @@ edge = 3
             carry: 30,
             walk: 4,
             run: 8,
+            sprint_per_hit: 2,
             armor: 0,
             hardened_armor: 0,
             hardened_mystic_armor: 0,

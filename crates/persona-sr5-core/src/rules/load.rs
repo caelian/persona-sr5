@@ -241,6 +241,14 @@ impl Rules {
             .any(|text| text.name.to_lowercase() == name)
     }
 
+    /// Whether the quality's name ends in `words` in any language.
+    pub(crate) fn quality_name_ends_in(&self, id: &str, words: &str) -> bool {
+        let words = words.trim().to_lowercase();
+        let texts = self.texts.values();
+        let mut names = texts.filter_map(|texts| texts.get("qualities")?.get(id));
+        !words.is_empty() && names.any(|text| text.name.to_lowercase().ends_with(&words))
+    }
+
     /// The listed knowledge skill or language of that name in any language.
     pub fn knowledge_named(&self, name: &str) -> Option<&KnowledgeSkill> {
         let mut listed = self.knowledge_skills.iter();
@@ -802,6 +810,9 @@ impl Rules {
                     problems.push(format!("karma part `{part}` lists `{}` twice", option.id));
                 }
             }
+            if let Some(weapon) = &q.weapon {
+                weapon_problems(weapon, &index, &mut problems);
+            }
             if let Some(way) = &q.way {
                 self.way_problems(way, &index, &mut problems);
             }
@@ -1333,6 +1344,7 @@ fn requirement_problems(requirement: &Requirement, index: &Index, problems: &mut
         | Requirement::Attribute { .. }
         | Requirement::AcademicSkills { .. }
         | Requirement::SpellsOf { .. }
+        | Requirement::GearOf(_)
         | Requirement::RatingMax(_)
         | Requirement::Essence(_)
         | Requirement::Unavailable => {}

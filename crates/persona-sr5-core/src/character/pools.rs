@@ -666,14 +666,16 @@ impl Character {
 
     /// The Physical monitor from Body and the cyberlimbs, the Stun monitor from Willpower.
     pub fn monitor<'a>(&'a self, rules: &'a Rules, attribute: Attribute) -> Value<'a> {
-        let stats = [Stat::ConditionMonitors];
-        let limbs = match attribute {
-            Attribute::Body => self.limb_boxes(rules),
-            _ => 0,
+        let (limbs, stats): (_, &[Stat]) = match attribute {
+            Attribute::Body => (
+                self.limb_boxes(rules),
+                &[Stat::ConditionMonitors, Stat::PhysicalMonitor],
+            ),
+            _ => (0, &[Stat::ConditionMonitors]),
         };
         Value {
             base: Base::Monitor(self.part(rules, attribute), limbs),
-            ..self.value(rules, Vec::new(), BonusKind::Boxes, &stats)
+            ..self.value(rules, Vec::new(), BonusKind::Boxes, stats)
         }
     }
 
@@ -784,8 +786,14 @@ impl Character {
             overflow: self.overflow(rules).total(),
             lift: u16::from(str) * 15,
             carry: u16::from(str) * 10,
-            walk: a(Attribute::Agility) * 2,
-            run: a(Attribute::Agility) * 4,
+            walk: a(Attribute::Agility).saturating_mul(stat(2, Stat::WalkRate)),
+            run: a(Attribute::Agility).saturating_mul(stat(4, Stat::RunRate)),
+            sprint_per_hit: stat(
+                rules
+                    .metatype(&self.metatype)
+                    .map_or(0, |m| m.sprint_per_hit),
+                Stat::SprintPerHit,
+            ),
             armor: self.armor(rules).total(),
             hardened_armor: stat(0, Stat::HardenedArmor),
             hardened_mystic_armor: stat(0, Stat::HardenedMysticArmor),
@@ -820,9 +828,11 @@ pub struct Derived {
     pub lift: u16,
     /// Kilograms carried without a test (Core p.152 / GRW p.422 errata).
     pub carry: u16,
-    /// Meters per Combat Turn; the Sprint bonus is `Metatype::sprint_per_hit`.
+    /// Meters per Combat Turn.
     pub walk: u8,
     pub run: u8,
+    /// Meters added to `run` per hit on a Sprint test.
+    pub sprint_per_hit: u8,
     pub armor: u8,
     /// The part of `armor` that is hardened.
     pub hardened_armor: u8,
@@ -901,6 +911,7 @@ impl<'a> SourceBonus<'a> {
                 let kind = match stat {
                     Stat::InitiativeDice => BonusKind::InitiativeDice,
                     Stat::ConditionMonitors
+                    | Stat::PhysicalMonitor
                     | Stat::WoundBoxesIgnored
                     | Stat::WoundBoxesShared
                     | Stat::HighPainTolerance => BonusKind::Boxes,

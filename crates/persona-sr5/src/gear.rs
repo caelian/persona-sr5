@@ -170,7 +170,9 @@ pub(super) fn gear(
     let cost_in = |area| {
         let listed = character.gear.iter();
         let listed = listed.filter(|p| GearArea::lists(rules, p) == area);
-        listed.fold(0, |cost: u32, p| cost.saturating_add(p.cost(rules)))
+        listed.fold(0, |cost: u32, p| {
+            cost.saturating_add(character.cost_of(rules, p, None))
+        })
     };
     let costs = GearArea::ALL.map(|area| (format!("{area:?}"), cost_in(area)));
     let lifestyle = ("Lifestyle".to_owned(), character.lifestyle_nuyen(rules));
@@ -938,7 +940,7 @@ fn row(
         });
         row = row.child(switch_cell(wifi));
     }
-    let price = nuyen(alone.cost_in(rules, host));
+    let price = nuyen(character.cost_of(rules, &alone, host));
     let mut paid = cell(PRICE).flex_none().h_flex().justify_end();
     paid = if let Some((gear, max)) = gear.and_then(|g| Some((g, g.max_cost?))) {
         let place = at();
@@ -1375,13 +1377,10 @@ fn about(rules: &Rules, pick: &GearPick, essence: Option<Essence>) -> String {
 }
 
 /// "from 2,500¥" where the price goes by rating or is up to the buyer.
-fn lowest_price(rules: &Rules, gear: &Gear, grade: Grade, host: Option<&GearPick>) -> String {
+fn lowest_price(gear: &Gear, cost: u32) -> String {
     let open = gear.ratings.is_some() || gear.max_cost.is_some();
     let from = if open { "from " } else { "" };
-    format!(
-        "{from}{}",
-        nuyen(new_pick(gear).in_grade(grade).cost_in(rules, host))
-    )
+    format!("{from}{}", nuyen(cost))
 }
 
 /// What the area's picker lists: everything sold on its own by the allowed books.
@@ -1400,7 +1399,7 @@ fn offers(rules: &Rules, character: &Character, area: GearArea, left: i64) -> Ve
         .iter()
         .filter(sold)
         .map(|gear| {
-            let price = lowest_price(rules, gear, Grade::Standard, None);
+            let price = lowest_price(gear, character.cost_of(rules, &new_pick(gear), None));
             let pick = GearPick {
                 side: character.side_for(rules, gear),
                 ..new_pick(gear)
@@ -1427,7 +1426,7 @@ fn gear_offer(
     let about = about(rules, &pick, essence);
     let note = [about, price].into_iter().filter(|s| !s.is_empty());
     let (limit, _) = character.gear_limits(rules);
-    let cost = pick.cost_in(rules, pick_at(&character.gear, &place));
+    let cost = character.cost_of(rules, &pick, pick_at(&character.gear, &place));
     Offer {
         note: note.collect::<Vec<_>>().join(" · "),
         affordable: Some(i64::from(cost) <= left),
@@ -1527,7 +1526,7 @@ fn draft_details(
     let host = pick_at(&character.gear, place);
     let finished = finished(rules, gear, host, pick, &text.read(cx).value());
     let shown = finished.as_ref().unwrap_or(pick);
-    let cost = shown.cost_in(rules, host);
+    let cost = character.cost_of(rules, shown, host);
     let mut bought = character.clone();
     buy(rules, &mut bought, place, shown.clone());
     let after = nuyen_left(rules, &bought);
@@ -2031,7 +2030,12 @@ fn add_part(
             let price = if shares_rating(gear) {
                 nuyen(part.cost(rules))
             } else {
-                lowest_price(rules, gear, pick.grade, Some(pick))
+                lowest_price(
+                    gear,
+                    new_pick(gear)
+                        .in_grade(pick.grade)
+                        .cost_in(rules, Some(pick)),
+                )
             };
             let price = misfit(rules, character, &place, gear, part.rating).unwrap_or(price);
             // The weapons for a mount are too many for one list.

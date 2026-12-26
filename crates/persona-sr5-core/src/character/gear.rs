@@ -1,7 +1,7 @@
 use super::check::power_problems;
 use super::limbs::CUSTOMIZING_COST;
 use super::*;
-use crate::rules::{Aim, Fits, Gear, GearChoice, Legality, Mount, Weapon};
+use crate::rules::{Aim, Fits, Gear, GearCategory, GearChoice, Legality, Mount, Weapon};
 
 /// An item's availability; the number is 0 for goods sold freely.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -71,8 +71,18 @@ impl GearPick {
 
     /// The same as a part of `host`.
     pub fn cost_in(&self, rules: &Rules, host: Option<&GearPick>) -> u32 {
-        let listed = |p: &GearPick| p.gear(rules).map_or(0, |g| g.cost_at(p.rating));
         let doses = host.map_or(1, |h| self.doses_in(rules, h));
+        let own = self.own_cost(rules, host);
+        let parts = self.with.iter().map(|p| p.in_grade(self.grade));
+        total(parts.map(|p| p.cost_in(rules, Some(self))))
+            .saturating_add(own)
+            .saturating_mul(self.quantity.into())
+            .saturating_mul(doses)
+    }
+
+    /// Nuyen for one of them without its parts.
+    fn own_cost(&self, rules: &Rules, host: Option<&GearPick>) -> u32 {
+        let listed = |p: &GearPick| p.gear(rules).map_or(0, |g| g.cost_at(p.rating));
         let host = host.filter(|_| self.gear(rules).is_some_and(|g| g.host_priced));
         let listed_here = || listed(self).saturating_add(host.map_or(0, listed));
         let own = match self.factory {
@@ -80,12 +90,7 @@ impl GearPick {
             false => self.price.unwrap_or_else(listed_here),
         };
         let own = own.saturating_add(self.customizing(rules) * CUSTOMIZING_COST);
-        let own = self.own_grade(rules).price(own);
-        let parts = self.with.iter().map(|p| p.in_grade(self.grade));
-        total(parts.map(|p| p.cost_in(rules, Some(self))))
-            .saturating_add(own)
-            .saturating_mul(self.quantity.into())
-            .saturating_mul(doses)
+        self.own_grade(rules).price(own)
     }
 
     /// The item's own availability and what its parts add to it.
@@ -498,8 +503,26 @@ impl Character {
             .collect()
     }
 
+    /// Nuyen the character pays for it, as a part of `host` if given: what is made to fit an
+    /// unusual body costs more.
+    pub fn cost_of(&self, rules: &Rules, pick: &GearPick, host: Option<&GearPick>) -> u32 {
+        let cost = pick.cost_in(rules, host);
+        let fitted = pick
+            .gear(rules)
+            .is_some_and(|g| matches!(g.category, GearCategory::Clothing | GearCategory::Armor));
+        if host.is_some() || !fitted {
+            return cost;
+        }
+        let percent = self.stat_bonus(rules, Stat::ClothingCost).max(0) as u32;
+        let more = pick
+            .own_cost(rules, None)
+            .saturating_mul(percent)
+            .div_ceil(100);
+        cost.saturating_add(more.saturating_mul(pick.quantity.into()))
+    }
+
     pub fn nuyen_spent(&self, rules: &Rules) -> u32 {
-        let gear = total(self.gear.iter().map(|p| p.cost(rules)));
+        let gear = total(self.gear.iter().map(|p| self.cost_of(rules, p, None)));
         let upkeep = total(self.upkeep(rules).iter().map(|(_, cost)| *cost));
         gear.saturating_add(self.lifestyle_nuyen(rules))
             .saturating_add(upkeep)

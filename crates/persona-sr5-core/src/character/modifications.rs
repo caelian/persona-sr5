@@ -84,7 +84,7 @@ impl GearPick {
         attack.accuracy += i32::from(by(WeaponModification::Accuracy));
         let recoil = i32::from(by(WeaponModification::RecoilCompensation));
         attack.recoil = attack.recoil.map(|both| both.map(|n| n + recoil));
-        attack.reach += by(WeaponModification::Reach);
+        attack.reach += by(WeaponModification::Reach) as i8;
     }
 
     /// What a magazine for `rounds` holds; halves are rounded up like everywhere (Core p.48,

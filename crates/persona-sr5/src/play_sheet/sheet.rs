@@ -97,6 +97,8 @@ struct Form {
     limits: Vec<Line>,
     /// In meters.
     walk: String,
+    /// Meters per hit.
+    sprint: u8,
     run: String,
     /// In kg.
     lift: String,
@@ -157,7 +159,7 @@ struct Weapon {
     recoil: Option<String>,
     ammo: Option<String>,
     range: Option<String>,
-    reach: u8,
+    reach: i8,
     blast: Option<String>,
     loaded: Option<String>,
     /// What the toxin in it is and does.
@@ -476,6 +478,7 @@ impl Form {
             combat_values: extras.collect(),
             limits: limits.into_iter().chain(other).collect(),
             walk: d.walk.to_string(),
+            sprint: d.sprint_per_hit,
             run: d.run.to_string(),
             lift: d.lift.to_string(),
             carry: d.carry.to_string(),
@@ -565,8 +568,8 @@ fn weapons(rules: &Rules, character: &Character) -> Vec<Weapon> {
             weapon
         })
     });
-    let improvised = power_ways(rules, character);
-    let improvised = improvised.map(|(name, way)| Weapon::of(rules, name, way));
+    let itemless = itemless_ways(rules, character);
+    let itemless = itemless.map(|(name, way)| Weapon::of(rules, name, way));
     let unarmed = character.unarmed(rules).into_iter();
     let unarmed = unarmed.map(|attack| Weapon {
         name: "Unarmed".into(),
@@ -591,7 +594,7 @@ fn weapons(rules: &Rules, character: &Character) -> Vec<Weapon> {
         on: None,
         parts: None,
     });
-    ways.chain(improvised).chain(unarmed).collect()
+    ways.chain(itemless).chain(unarmed).collect()
 }
 
 fn times_text(name: String, times: u32) -> String {

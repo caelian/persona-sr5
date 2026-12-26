@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use super::{Attribute, MentorTest, SkillCategory, SpellCategory, Tradition};
+use super::{Attribute, GearCategory, MentorTest, SkillCategory, SpellCategory, Tradition};
 use crate::character::KnowledgeKind;
 
 #[derive(Debug, Deserialize)]
@@ -341,6 +341,14 @@ pub enum Stat {
     UnarmedPhysical,
     /// Above 0: any attack without a weapon does Physical or Stun damage as the attacker likes.
     UnarmedEither,
+    /// Above 0: kicks are attacks of their own, with this much more damage.
+    KickDamage,
+    /// Added to the 2 that Agility is multiplied by for the Walk rate.
+    WalkRate,
+    /// Added to the 4 that Agility is multiplied by for the Run rate.
+    RunRate,
+    /// Meters more for each hit on a Sprint test.
+    SprintPerHit,
     Armor,
     /// Armor whose rating also stops weaker attacks outright (Core p.397, GRW p.401).
     HardenedArmor,
@@ -371,11 +379,14 @@ pub enum Stat {
     SustainFree,
     /// Boxes on both condition monitors.
     ConditionMonitors,
+    PhysicalMonitor,
     /// Spells learned for free besides the magic option's, the only ones an
     /// adept may have.
     FreeSpells,
     /// Percent on top of what a lifestyle costs the character.
     LifestyleCost,
+    /// Percent on top of what clothing and armor cost, without the parts in them.
+    ClothingCost,
     /// How many levels above the one chosen a lifestyle is paid for.
     LifestyleLevel,
     /// Nuyen a month, unless a lifestyle covers it.
@@ -540,6 +551,8 @@ pub enum Requirement {
     AdeptPower(String),
     /// An item, by itself or in another, in use or not.
     Gear(String),
+    /// The same for any item of the category.
+    GearOf(GearCategory),
     /// A bought power of the dracoform.
     DrakePower(String),
     /// The skill is available to the character.

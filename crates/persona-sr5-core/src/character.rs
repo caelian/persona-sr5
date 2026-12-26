@@ -218,13 +218,20 @@ impl Character {
         requires.is_none_or(|r| self.meets(rules, r, terms))
     }
 
-    /// Only picked qualities count; no requirement names a granted one yet.
+    /// Of the granted qualities only the metatype's own count; no requirement names another yet.
     fn meets(&self, rules: &Rules, requirement: &Requirement, terms: Terms) -> bool {
         match requirement {
             Requirement::All(all) => all.iter().all(|r| self.meets(rules, r, terms)),
             Requirement::Any(any) => any.iter().any(|r| self.meets(rules, r, terms)),
             Requirement::Not(r) => !self.meets(rules, r, terms),
-            Requirement::Quality(id) => self.qualities.iter().any(|q| q.id == *id),
+            Requirement::Quality(id) => {
+                let own = rules.metatype(&self.metatype).map(|m| &m.effects);
+                self.qualities.iter().any(|q| q.id == *id)
+                    || own
+                        .into_iter()
+                        .flatten()
+                        .any(|e| matches!(e, Effect::Grant { quality, .. } if quality == id))
+            }
             Requirement::QualityOption { id, options } => {
                 let mut picks = self.qualities.iter().filter(|q| q.id == *id);
                 picks.any(|q| q.parts.values().any(|o| options.contains(o)))
@@ -255,6 +262,10 @@ impl Character {
             Requirement::Gear(id) => {
                 let mut picks = self.gear.iter().flat_map(GearPick::all);
                 picks.any(|p| p.id == *id)
+            }
+            Requirement::GearOf(category) => {
+                let mut picks = self.gear.iter().flat_map(GearPick::all);
+                picks.any(|p| p.gear(rules).is_some_and(|g| g.category == *category))
             }
             Requirement::DrakePower(id) => self
                 .drake(rules)

@@ -1250,7 +1250,7 @@ pub struct Weapon {
     /// Another -1 AP for each of so many points of Rating, rounded up.
     pub ap_per_ratings: Option<u8>,
     #[serde(default)]
-    pub reach: u8,
+    pub reach: i8,
     #[serde(default)]
     pub modes: Vec<FireMode>,
     /// Recoil Compensation without and with its stock, tripod or the like.

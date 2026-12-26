@@ -317,7 +317,7 @@ fn weapons(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> D
                     .children(ways(format!("weapon-{i}"), texts, cx)),
             )
         });
-    let improvised = power_ways(rules, character)
+    let itemless = itemless_ways(rules, character)
         .enumerate()
         .map(|(i, (name, way))| {
             let texts = ways(format!("power-{i}"), vec![way_text(way)], cx);
@@ -330,7 +330,7 @@ fn weapons(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> D
                     .children(texts),
             )
         });
-    let rows: Vec<_> = rows.chain(improvised).chain([unarmed]).collect();
+    let rows: Vec<_> = rows.chain(itemless).chain([unarmed]).collect();
     let section = section("Weapons", shown_of(picks.len()), cx, |this| {
         this.tab = Tab::Gear;
         this.gear_area = GearArea::Weapons;
