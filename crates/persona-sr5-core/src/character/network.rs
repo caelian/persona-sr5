@@ -6,8 +6,8 @@ use crate::rules::{Gear, GearCategory};
 const SLAVES: u32 = 3;
 
 /// How a device withstands what others do to it in the Matrix.
-#[derive(Debug, PartialEq, Eq)]
-pub struct DeviceDefense {
+#[derive(Debug, PartialEq)]
+pub struct DeviceDefense<'a> {
     pub device_rating: i32,
     /// With what programs add.
     pub firewall: i32,
@@ -16,7 +16,7 @@ pub struct DeviceDefense {
     /// The dice in defense tests, by the attribute of the owner that the test names.
     pub defense: [(Attribute, i32); 3],
     /// The dice to resist Matrix damage, which is no defense test: always with its own Firewall.
-    pub damage_resistance: i32,
+    pub damage_resistance: DicePool<'a>,
 }
 
 impl Gear {
@@ -124,7 +124,11 @@ impl Character {
     }
 
     /// `None` for what is no device.
-    pub fn device_defense(&self, rules: &Rules, pick: &GearPick) -> Option<DeviceDefense> {
+    pub fn device_defense<'a>(
+        &'a self,
+        rules: &'a Rules,
+        pick: &'a GearPick,
+    ) -> Option<DeviceDefense<'a>> {
         if !pick.is_device(rules) {
             return None;
         }
@@ -137,13 +141,19 @@ impl Character {
         let defense_firewall = shield.map_or(firewall, |n| n.max(firewall));
         let attributes = [Attribute::Willpower, Attribute::Intuition, Attribute::Logic];
         let resist = BonusTo::Pool(&PoolTarget::Test(Test::MatrixDamage));
-        let resist = programs.program_bonuses(rules, resist);
+        let damage_resistance = DicePool {
+            base: vec![
+                (BasePart::DeviceRating, device_rating),
+                (BasePart::Matrix(MatrixAttribute::Firewall), firewall),
+            ],
+            bonuses: programs.program_bonuses(rules, resist),
+        };
         Some(DeviceDefense {
             device_rating,
             firewall,
             defense_firewall,
             defense: attributes.map(|a| (a, self.mental(rules, pick, a) + defense_firewall)),
-            damage_resistance: device_rating + firewall + resist.iter().map(|b| b.by).sum::<i32>(),
+            damage_resistance,
         })
     }
 

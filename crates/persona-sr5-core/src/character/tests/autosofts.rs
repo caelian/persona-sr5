@@ -89,20 +89,21 @@ fn load(rules: &Rules, c: &mut Character, place: &[usize], program: &str) {
     buy(rules, c, &place.to_vec(), new_pick(program));
 }
 
+/// That of the first item.
+fn matrix<'a>(rules: &'a Rules, c: &'a Character) -> VehicleMatrix<'a> {
+    c.autopilot(rules, &c.gear[0]).unwrap().matrix.unwrap()
+}
+
 #[test]
 fn drones_run_programs_beside_autosofts() {
     let rules = rules();
     let mut c = gunner(LYNX, &[]);
-    let matrix = |c: &Character| {
-        let auto = c.autopilot(&rules, &c.gear[0]).unwrap();
-        auto.matrix.unwrap()
-    };
     let will = i32::from(c.attribute(&rules, Attribute::Willpower));
     // Everything is the Pilot rating of 3.
-    let plain = matrix(&c);
+    let plain = matrix(&rules, &c);
     assert_eq!(plain.attributes, [3; 4]);
     assert_eq!(
-        (plain.defense.damage_resistance, plain.trace_defense),
+        (plain.defense.damage_resistance.total(), plain.trace_defense),
         (6, will + 3)
     );
     assert!(!gear(&rules, "software/hammer").goes_into(gear(&rules, LYNX)));
@@ -117,9 +118,9 @@ fn drones_run_programs_beside_autosofts() {
     let evasion = run(&rules, &mut c, &[0], "evasion", 1);
     assert!(!pick_at(&c.gear, &evasion).unwrap().stowed);
     assert_eq!(c.gear[0].program_slots(&rules), Some((4, 4)));
-    let now = matrix(&c);
+    let now = matrix(&rules, &c);
     assert_eq!(now.attributes[MatrixAttribute::Firewall as usize], 4);
-    assert_eq!(now.defense.damage_resistance, 3 + 4);
+    assert_eq!(now.defense.damage_resistance.total(), 3 + 4);
     assert_eq!(c.check(&rules), Vec::<String>::new());
     assert!(
         !c.creation_report(&rules)
@@ -141,7 +142,10 @@ fn slaves_use_the_programs_of_the_console() {
     let values = |c: &Character| {
         let auto = c.autopilot(&rules, &c.gear[0]).unwrap();
         let matrix = auto.matrix.unwrap();
-        let dice = (matrix.defense.damage_resistance, matrix.trace_defense);
+        let dice = (
+            matrix.defense.damage_resistance.total(),
+            matrix.trace_defense,
+        );
         (auto.shared, matrix.programs, dice)
     };
     let will = i32::from(c.attribute(&rules, Attribute::Willpower));
@@ -166,7 +170,7 @@ fn slaves_defend_with_the_better_firewall() {
         (
             own,
             matrix.defense.defense_firewall,
-            matrix.defense.damage_resistance,
+            matrix.defense.damage_resistance.total(),
         )
     };
     // Firewall 5.

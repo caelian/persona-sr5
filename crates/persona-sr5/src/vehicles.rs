@@ -121,7 +121,7 @@ pub(super) fn defense_texts(defense: &DeviceDefense, master: Option<&Gear>) -> [
     });
     [
         format!("Firewall {firewall}{}", better.unwrap_or_default()),
-        format!("Resist Matrix damage {damage_resistance}"),
+        format!("Resist Matrix damage {}", damage_resistance.total()),
     ]
 }
 

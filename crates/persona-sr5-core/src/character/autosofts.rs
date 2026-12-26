@@ -6,23 +6,23 @@ const DRONE_DICE: u8 = 4;
 
 /// What a vehicle or a firing platform does without anyone controlling it.
 #[derive(Debug)]
-pub struct Autopilot {
+pub struct Autopilot<'a> {
     /// Attribute and dice; only for what is said to act by itself.
     pub initiative: Option<(u8, u8)>,
     /// The autosofts and programs are those of the console.
     pub shared: bool,
     /// Not for a firing platform.
-    pub matrix: Option<VehicleMatrix>,
+    pub matrix: Option<VehicleMatrix<'a>>,
     /// Without attacks, which go with the weapon.
     pub tests: Vec<AutopilotTest>,
 }
 
 /// What the icon of a vehicle is like, with what the programs add (Core p.269, GRW p.267).
-#[derive(Debug, PartialEq, Eq)]
-pub struct VehicleMatrix {
+#[derive(Debug, PartialEq)]
+pub struct VehicleMatrix<'a> {
     /// In the order of `MatrixAttribute::ALL`.
     pub attributes: [i32; 4],
-    pub defense: DeviceDefense,
+    pub defense: DeviceDefense<'a>,
     /// The dice against Trace Icon.
     pub trace_defense: i32,
     /// Whether any cyberprograms run.
@@ -38,7 +38,7 @@ pub struct AutopilotTest {
     pub trained: bool,
 }
 
-impl Autopilot {
+impl Autopilot<'_> {
     pub fn runs_autosofts(&self) -> bool {
         self.tests.iter().any(|t| t.trained)
     }
@@ -174,7 +174,7 @@ impl Character {
     }
 
     /// `None` for what has no Pilot.
-    pub fn autopilot(&self, rules: &Rules, pick: &GearPick) -> Option<Autopilot> {
+    pub fn autopilot<'a>(&'a self, rules: &'a Rules, pick: &'a GearPick) -> Option<Autopilot<'a>> {
         let gear = pick.gear(rules)?;
         let device = pilot(rules, pick).filter(|_| gear.has_pilot())?;
         let vehicle = gear.vehicle.as_ref();
@@ -207,7 +207,12 @@ impl Character {
     }
 
     /// All its Matrix attributes are the Device Rating.
-    fn vehicle_matrix(&self, rules: &Rules, pick: &GearPick, device: i32) -> Option<VehicleMatrix> {
+    fn vehicle_matrix<'a>(
+        &'a self,
+        rules: &'a Rules,
+        pick: &'a GearPick,
+        device: i32,
+    ) -> Option<VehicleMatrix<'a>> {
         let from = self.shares(rules, pick).unwrap_or(pick);
         let added = |to: BonusTo| {
             let bonuses = from.program_bonuses(rules, to).into_iter();

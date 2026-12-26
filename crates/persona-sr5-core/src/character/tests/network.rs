@@ -23,7 +23,7 @@ fn defense(rules: &Rules, c: &Character, i: usize) -> [i32; 4] {
         d.firewall,
         d.defense_firewall,
         d.defense[0].1,
-        d.damage_resistance,
+        d.damage_resistance.total(),
     ]
 }
 
@@ -124,4 +124,19 @@ fn without_its_electronics_an_item_is_no_slave() {
     c.gear[0].with.clear();
     assert!(c.master(&rules, &c.gear[0]).is_none());
     assert_eq!(c.check(&rules), Vec::<String>::new());
+}
+
+#[test]
+fn a_condition_keeps_dice_out_of_the_resistance() {
+    let rules = rules();
+    let mut c = with(&rules, &[DECK]);
+    let plain = defense(&rules, &c, 0);
+    let program = gear(&rules, "software/defuse");
+    let part = new_part(&rules, program, &c.gear[0]);
+    buy(&rules, &mut c, &vec![0], part);
+    assert_eq!(defense(&rules, &c, 0), plain);
+    let pool = c.device_defense(&rules, &c.gear[0]).unwrap();
+    let bonuses = pool.damage_resistance.bonuses;
+    let listed: Vec<_> = bonuses.iter().map(|b| (b.when, b.by)).collect();
+    assert_eq!(listed, [(Some("condition/hit-by-a-data-bomb"), 4)]);
 }

@@ -445,14 +445,14 @@ fn bonus_value(rules: &Rules, bonus: &Bonus) -> Value {
     value
 }
 
-fn device_defense(defense: &DeviceDefense) -> Value {
+fn device_defense(rules: &Rules, defense: &DeviceDefense) -> Value {
     json!({
         "device-rating": defense.device_rating,
         "firewall": defense.firewall,
         "firewall-to-defend": defense.defense_firewall,
         // By the attribute the test names.
         "dice-to-defend": BTreeMap::from(defense.defense),
-        "matrix-damage-resistance": defense.damage_resistance,
+        "matrix-damage-resistance": pool_value(rules, &defense.damage_resistance),
     })
 }
 
@@ -479,7 +479,7 @@ fn autopilot(rules: &Rules, c: &Character, pick: &GearPick) -> Option<Value> {
             let attributes = MatrixAttribute::ALL.into_iter().zip(matrix.attributes);
             json!({
                 "attributes": attributes.collect::<BTreeMap<_, _>>(),
-                "defense": device_defense(&matrix.defense),
+                "defense": device_defense(rules, &matrix.defense),
                 "trace-icon-defense": matrix.trace_defense,
             })
         }),
@@ -825,7 +825,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
             "item": i,
             "device": gear_label(rules, pick),
             "slave-of": c.master(rules, pick).map(|master| gear_label(rules, master)),
-            "defense": device_defense(&defense),
+            "defense": device_defense(rules, &defense),
         }))
     });
     let link = c.link(rules);
