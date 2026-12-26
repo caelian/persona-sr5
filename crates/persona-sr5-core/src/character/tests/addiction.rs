@@ -38,7 +38,7 @@ fn withdrawal_hits_the_tests_of_its_kind() {
     // On Etiquette, Sneaking, Memory and Toxin Resistance, which has an attribute of each kind.
     let hit = |of: &str| {
         let c = addict("moderate", &to(of), "");
-        assert_eq!(c.check(&rules), Vec::<String>::new());
+        assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
         assert_eq!(situational_of(&c, &rules), vec![]);
         [
             skill_dice(&c, &rules, "skill/etiquette"),
@@ -58,7 +58,7 @@ fn withdrawal_hits_the_tests_of_its_kind() {
 fn the_kind_is_chosen_where_the_books_print_none() {
     let rules = rules();
     let kind = "dependency = \"physiological\"";
-    let problems = |to: &str| addict("mild", to, "").check(&rules);
+    let problems = |to: &str| addict("mild", to, "").check(&rules).texts();
     assert_eq!(problems(&to("addiction/alcohol")).len(), 1);
     assert_eq!(problems("").len(), 1);
     for of in ["addiction/alcohol", "cyber/skillwires", "Gambling"] {
@@ -74,7 +74,7 @@ fn the_kind_is_chosen_where_the_books_print_none() {
         let mut c = addict("mild", &to("drug/cram"), "");
         let severe = addict("severe", &to(of), "").qualities.remove(0);
         c.qualities.push(severe);
-        c.check(&rules).len()
+        c.check(&rules).texts().len()
     };
     assert_eq!([twice("drug/jazz"), twice("drug/cram")], [0, 1]);
 }

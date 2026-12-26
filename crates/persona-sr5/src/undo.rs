@@ -1,6 +1,6 @@
 use super::*;
 use persona_sr5_core::changes::Changes;
-use persona_sr5_core::wording::{changes_in_words, tells_loss};
+use persona_sr5_core::wording::{changes_in_words, losses_and_changes};
 
 /// How many steps can be undone.
 const STEPS: usize = 1000;
@@ -130,11 +130,10 @@ impl Persona {
         let (Ok(rules), Some(after)) = (&self.rules, &self.character) else {
             return None;
         };
-        let changes = changes_in_words(rules, before, after);
-        let lost = if warn {
-            losses(rules, before, after)
+        let [lost, changes] = if warn {
+            losses_and_changes(rules, before, after)
         } else {
-            Vec::new()
+            [Vec::new(), changes_in_words(rules, before, after)]
         };
         let text = message(changes, &lost);
         let note = if lost.is_empty() {
@@ -188,9 +187,8 @@ impl Persona {
     }
 }
 
-/// Every loss first, then the changes that don't just repeat one.
-fn message(mut changes: Vec<String>, lost: &[String]) -> String {
-    changes.retain(|line| !lost.iter().any(|loss| tells_loss(line, loss)));
+/// Every loss first, then the changes.
+fn message(changes: Vec<String>, lost: &[String]) -> String {
     let changes = shortened(changes);
     if lost.is_empty() {
         return changes.join("\n");
@@ -302,9 +300,9 @@ mod tests {
         let short = shortened(lines(TOLD + 1));
         assert_eq!((short.len(), &*short[TOLD - 1]), (TOLD, "and 2 more"));
 
-        // Losses are never left out, nor told twice.
+        // Losses are never left out.
         let lost = lines(TOLD + 5);
-        let changes = vec!["Removed spell 3".into(), "Body 3 → 4".into()];
+        let changes = vec!["Body 3 → 4".into()];
         let text = format!("Lost: {}\nBody 3 → 4", lost.join(", "));
         assert_eq!(message(changes, &lost), text);
     }

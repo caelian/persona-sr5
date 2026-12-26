@@ -105,7 +105,8 @@ impl Character {
     pub(super) fn program_report(&self, rules: &Rules, report: &mut CreationReport) {
         for pick in self.gear.iter().flat_map(GearPick::all) {
             if let Some((used, max)) = pick.program_slots(rules).filter(|(n, max)| n > max) {
-                let problem = format!("gear `{}`: runs {used} programs, at most {max}", pick.id);
+                let problem =
+                    Problem::of_item(&pick.id, format!("runs {used} programs, at most {max}"));
                 report.errors.push(problem);
             }
         }

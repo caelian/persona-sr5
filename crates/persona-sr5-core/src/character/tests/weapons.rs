@@ -26,7 +26,7 @@ fn with(gear: &str) -> Character {
 /// The dice with each weapon and the Strength used.
 fn attacks(c: &Character) -> Vec<(i32, i32)> {
     let rules = rules();
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     let attacks = c.weapons(&rules).flat_map(|(pick, gear, host)| {
         let ways = gear.weapons.iter();
         ways.map(move |w| (pick, host, w)).collect::<Vec<_>>()
@@ -99,7 +99,7 @@ fn a_built_in_weapon_goes_by_its_limb() {
         &held("weapon/katana", "left"),
         &held("vision/glasses", "left"),
     ] {
-        let problems = with(gear).check(&rules);
+        let problems = with(gear).check(&rules).texts();
         let refused = |p: &String| p.contains("is not held like that");
         assert!(problems.iter().any(refused), "{gear}");
     }
@@ -117,7 +117,7 @@ fn unarmed_dice_go_by_the_limb() {
 /// The dice, the Accuracy bonus without and with aim, and the Recoil Compensation.
 fn aimed(c: &Character) -> Vec<(i32, [i32; 2], [i32; 2])> {
     let rules = rules();
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     let attacks = c.weapons(&rules).map(|(pick, gear, host)| {
         let attack = c.attack(&rules, pick, host, &gear.weapons[0]);
         let accuracy = [attack.accuracy, attack.accuracy + i32::from(attack.aim)];
@@ -287,7 +287,7 @@ fn what_a_launcher_fires_has_no_dice_of_its_own() {
 /// Every way to attack with what is no ammunition itself: damage, AP and where the ranges end.
 fn shots(c: &Character) -> Vec<(String, i32, [u32; 4])> {
     let rules = rules();
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     let mut shots = Vec::new();
     for (pick, gear, host) in c.weapons(&rules) {
         for weapon in gear.weapons.iter().filter(|w| w.fires.is_some()) {
@@ -389,7 +389,7 @@ fn a_weapon_fires_only_what_suits_it() {
         ("weapon/krime-cannon", "explosive/fragmentation-grenade", ""),
         ("weapon/katana", "ammo/apds", "heavy-pistols"),
     ] {
-        let problems = with(&loaded(weapon, ammo, class)).check(&rules);
+        let problems = with(&loaded(weapon, ammo, class)).check(&rules).texts();
         let expected = format!("gear `{weapon}`: does not fire `{ammo}`");
         assert_eq!(problems, [expected]);
     }
@@ -494,7 +494,7 @@ fn an_exotic_weapon_goes_by_the_skill_it_names() {
     let rules = rules();
     let mut c = with(&held("weapon/monofilament-whip", ""));
     let used = |c: &Character| {
-        assert_eq!(c.check(&rules), Vec::<String>::new());
+        assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
         let (pick, gear, host) = c.weapons(&rules).next().unwrap();
         let attack = c.attack(&rules, pick, host, &gear.weapons[0]);
         (attack.detail, attack.pool.map(|pool| pool.total()))

@@ -25,7 +25,7 @@ fn limb(id: &str, parts: &[(&str, u8)]) -> String {
 
 /// What is wrong with the gear at creation, besides price and availability.
 fn errors(c: &Character, rules: &Rules) -> Vec<String> {
-    let errors = c.creation_report(rules).errors.into_iter();
+    let errors = c.creation_report(rules).errors.texts().into_iter();
     let errors = errors.filter(|e| e.starts_with("gear"));
     errors
         .filter(|e| !e.contains("availability") && !e.contains("nuyen"))
@@ -38,7 +38,7 @@ fn limbs_add_boxes_to_the_physical_monitor() {
     let more = |ids: &[&str]| {
         let gear: String = ids.iter().map(|id| limb(id, &[])).collect();
         let (c, bare) = (with(&gear), with(""));
-        assert_eq!(c.check(&rules), Vec::<String>::new());
+        assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
         let (d, bare) = (c.derived(&rules), bare.derived(&rules));
         assert_eq!(d.stun_monitor, bare.stun_monitor);
         d.physical_monitor - bare.physical_monitor
@@ -65,7 +65,7 @@ fn a_limb_has_strength_and_agility_of_its_own() {
     let gear = "[[gear]]\nid = \"cyber/obvious-full-arm\"\nstrength = 9\ngrade = \"alphaware\"\n\
         [[gear.with]]\nid = \"cyber/limb-strength\"\nrating = 3\n";
     let c = with(gear);
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     assert_eq!(errors(&c, &rules), Vec::<String>::new());
     let arm = &c.gear[0];
     // Beyond the usual +4, and nothing to the body's.
@@ -96,11 +96,13 @@ fn customizing_stays_within_the_natural_maximum() {
         ["gear `cyber/obvious-hand`: agility 6, at most 5"]
     );
     assert_eq!(
-        arm("strength = 3").check(&rules),
+        arm("strength = 3").check(&rules).texts(),
         ["gear `cyber/obvious-hand`: needs no strength up to 3"]
     );
     assert_eq!(
-        with("[[gear]]\nid = \"cyber/datajack\"\nagility = 4").check(&rules),
+        with("[[gear]]\nid = \"cyber/datajack\"\nagility = 4")
+            .check(&rules)
+            .texts(),
         ["gear `cyber/datajack`: takes no agility"]
     );
 }
@@ -109,7 +111,7 @@ fn customizing_stays_within_the_natural_maximum() {
 fn a_limb_replaces_one_place() {
     let rules = rules();
     let mut c = with(&(limb("cyber/obvious-full-arm", &[]) + &limb("cyber/obvious-hand", &[])));
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     let hand = c.gear[1].clone();
     assert_eq!(c.place_taken(&rules, &hand), Some("right arm".to_owned()));
     let foot = with(&limb("cyber/obvious-foot", &[])).gear.remove(0);
@@ -120,7 +122,7 @@ fn a_limb_replaces_one_place() {
         ..foot
     });
     assert_eq!(
-        c.check(&rules),
+        c.check(&rules).texts(),
         [
             "gear `cyber/obvious-hand`: the right arm is replaced already",
             "gear `cyber/obvious-foot`: one entry for each limb"
@@ -129,7 +131,7 @@ fn a_limb_replaces_one_place() {
     let mut c = with(&(limb("cyber/obvious-hand", &[]) + &limb("cyber/obvious-skull", &[])));
     c.gear[1].side = c.gear[0].side.take();
     assert_eq!(
-        c.check(&rules),
+        c.check(&rules).texts(),
         [
             "gear `cyber/obvious-hand`: needs a side",
             "gear `cyber/obvious-skull`: takes no side"
@@ -145,7 +147,7 @@ fn limb_armor_adds_up_and_weighs_nothing() {
         &(limb("cyber/obvious-full-arm", &[("cyber/limb-armor", 3)])
             + &limb("cyber/obvious-full-leg", &[("cyber/limb-armor", 3)])),
     );
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     assert_eq!(c.derived(&rules).armor, bare.armor + 6);
     assert_eq!(c.worn_armor(&rules).accessories, 0);
     let twice = with(&limb(
@@ -153,7 +155,7 @@ fn limb_armor_adds_up_and_weighs_nothing() {
         &[("cyber/limb-armor", 1), ("cyber/limb-armor", 2)],
     ));
     assert_eq!(
-        twice.check(&rules),
+        twice.check(&rules).texts(),
         ["gear `cyber/obvious-full-arm`: only one `cyber/limb-armor` goes in"]
     );
 }
@@ -167,7 +169,7 @@ fn jacks_work_as_a_pair() {
         with(&legs.collect::<String>())
     };
     let limits = |c: &Character| {
-        assert_eq!(c.check(&rules), Vec::<String>::new());
+        assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
         let running = skill_dice(c, &rules, "skill/running");
         of(&running, BonusKind::Limit)
     };
@@ -230,13 +232,13 @@ fn only_what_has_a_capacity_cost_goes_into_a_limb() {
     );
     // A limb is no organ: what is sold beside it doesn't belong into it.
     let c = with(&(limb("cyber/obvious-full-arm", &[]) + &limb("cyber/obvious-lower-leg", &[])));
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     // The commlink inside keeps its price, the implant is a part without Essence.
     let c = with(
         "[[gear]]\nid = \"cyber/obvious-hand\"\n[[gear.with]]\nid = \"cyber/commlink\"\n\
          [[gear.with.with]]\nid = \"device/meta-link\"\n",
     );
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     assert_eq!(c.essence(&rules).to_string(), "5.75");
     assert_eq!(c.nuyen_spent(&rules), 5000 + 2000 + 100);
 }
@@ -246,7 +248,7 @@ fn unarmed_damage_goes_by_what_hits() {
     let rules = rules();
     let attacks = |gear: &str| {
         let c = with(gear);
-        assert_eq!(c.check(&rules), Vec::<String>::new());
+        assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
         let attacks = c.unarmed(&rules).into_iter();
         let attacks = attacks.map(|a| (a.limb.unwrap_or_default(), a.damage, a.kind));
         attacks.collect::<Vec<_>>()

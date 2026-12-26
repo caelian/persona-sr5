@@ -13,7 +13,7 @@ fn karma_budget_totals() {
 fn karma_buys_nuyen() {
     let rules = rules();
     let has = |c: &Character, error: &str| {
-        let errors = c.creation_report(&rules).errors;
+        let errors = c.creation_report(&rules).errors.texts();
         errors.iter().any(|e| e == error)
     };
     // Street level, Resources D.
@@ -75,7 +75,7 @@ fn karma_priority_fixture() {
 fn karma_point_buy() {
     let rules = rules();
     let character = Character::from_toml(BRICK).unwrap();
-    assert_eq!(character.check(&rules), Vec::<String>::new());
+    assert_eq!(character.check(&rules).texts(), Vec::<String>::new());
     assert_eq!(
         character.karma(&rules),
         Karma {

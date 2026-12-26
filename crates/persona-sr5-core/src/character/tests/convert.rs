@@ -173,6 +173,7 @@ fn convert_picks_magic_letter() {
     assert!(
         c.creation_report(&rules)
             .errors
+            .texts()
             .contains(&"magic type `magic-type/adept`: not available at priority E".to_owned())
     );
 
@@ -210,7 +211,7 @@ fn convert_picks_magic_letter() {
     );
     // Only Brick's unspent pools; nothing about magic or the free group.
     assert_eq!(
-        c.creation_report(&rules).errors,
+        c.creation_report(&rules).errors.texts(),
         [
             "attribute points: 2 spent, 12 available",
             "skill points: 20 spent, 22 available"

@@ -6,12 +6,20 @@ use toml::{Table, Value};
 
 use crate::changes::document;
 use crate::character::{Character, CreationMethod, NATURAL, SkillPick};
-use crate::edit::attribute_start;
+use crate::edit::{Gone, attribute_start, found_losses};
 use crate::names::*;
 use crate::rules::{Attribute, Rules};
 
 /// One line per change from one character to the other, such as "Body 3 → 4".
 pub fn changes_in_words(rules: &Rules, before: &Character, after: &Character) -> Vec<String> {
+    let lines = changes(rules, before, after).into_iter();
+    lines.map(|(text, _)| text).collect()
+}
+
+/// A line, and what it says is gone.
+type Line = (String, Option<Gone>);
+
+fn changes(rules: &Rules, before: &Character, after: &Character) -> Vec<Line> {
     let mut wording = Wording {
         rules,
         lines: Vec::new(),
@@ -27,43 +35,27 @@ pub fn changes_in_words(rules: &Rules, before: &Character, after: &Character) ->
     wording.compare(&At::default(), "", Some(&b), Some(&a));
     let [b, a] = [before, after].map(|c| c.rules.profile.as_ref().map_or("none", |p| &p.name));
     if b != a {
-        wording.lines.push(format!("Rule profile {b} → {a}"));
+        wording.tell(format!("Rule profile {b} → {a}"));
     }
-    wording.lines.extend(rule_changes(rules, before, after));
+    let rule_changes = rule_changes(rules, before, after).into_iter();
+    wording.lines.extend(rule_changes.map(|line| (line, None)));
     wording.lines
 }
 
-/// Whether the line of `changes_in_words` says no more than this one of `losses`.
-pub fn tells_loss(line: &str, loss: &str) -> bool {
-    let [line, loss] = [line, loss].map(str::to_lowercase);
-    let field = line.rsplit(": ").next().unwrap_or(&line);
-    if let Some(entry) = field.strip_prefix("removed ") {
-        let nouns = [
-            "spell",
-            "ritual",
-            "complex form",
-            "sprite",
-            "power",
-            "quality",
-            "part",
-        ];
-        let named = |noun| entry.strip_prefix(noun).and_then(|e| e.strip_prefix(' '));
-        return entry == loss || nouns.into_iter().any(|noun| named(noun) == Some(&loss));
-    }
-    let was = |text: &str| Some(text.strip_prefix(&loss)?.strip_prefix(' ')?.to_owned());
-    // "Magic 6 → none" and, without its count, "Fear 1 → 0".
-    let gone = |rest: String| {
-        let count = rest.strip_suffix(" → 0");
-        rest.starts_with('→') || count.is_some_and(|n| n.parse::<u8>().is_ok())
-    };
-    was(field).is_some_and(gone)
-        || line.starts_with(&format!("{loss}: "))
-            && (line.ends_with("→ none") || line.ends_with(" → 0"))
-        // Those of a knowledge skill, whose name is quoted, are others.
-        || loss == "skill points"
-            && !line.starts_with('"')
-            && field.starts_with("points ")
-            && field.ends_with(" → 0")
+/// What an edit dropped, and the lines of `changes_in_words` that don't just repeat that.
+pub fn losses_and_changes(
+    rules: &Rules,
+    before: &Character,
+    after: &Character,
+) -> [Vec<String>; 2] {
+    let lost = found_losses(rules, before, after);
+    let mut lines = changes(rules, before, after);
+    lines.retain(|(_, gone)| {
+        let told = |g: &Gone| lost.iter().flat_map(|l| &l.gone).any(|loss| loss.covers(g));
+        !gone.as_ref().is_some_and(told)
+    });
+    let lost = lost.into_iter().map(|loss| loss.text).collect();
+    [lost, lines.into_iter().map(|(text, _)| text).collect()]
 }
 
 /// With the attribute ratings the player sees instead of what is stored for them.
@@ -133,10 +125,14 @@ struct At<'a> {
 
 struct Wording<'a> {
     rules: &'a Rules,
-    lines: Vec<String>,
+    lines: Vec<Line>,
 }
 
 impl Wording<'_> {
+    fn tell(&mut self, line: String) {
+        self.lines.push((line, None));
+    }
+
     fn compare(&mut self, at: &At, key: &str, before: Option<&Value>, after: Option<&Value>) {
         if before == after {
             return;
@@ -166,7 +162,10 @@ impl Wording<'_> {
                 Some(v) => self.value(at, key, v),
                 None => absent.into(),
             });
-            self.lines.push(format!("{}{title} {b} → {a}", at.prefix));
+            let gone = after.is_none_or(|v| v.as_integer() == Some(0));
+            let gone = gone.then(|| Gone::Field(at.table.into(), key.into()));
+            let line = format!("{}{title} {b} → {a}", at.prefix);
+            self.lines.push((line, gone));
         }
     }
 
@@ -189,8 +188,7 @@ impl Wording<'_> {
         });
         let noun = noun(key);
         if removed.is_empty() && added.is_empty() {
-            let line = format!("{}{}: new order", at.prefix, words(&noun));
-            self.lines.push(line);
+            self.tell(format!("{}{}: new order", at.prefix, words(&noun)));
         }
         // What was renamed is still the same entry.
         let only = removed.len() == 1 && added.len() == 1;
@@ -213,14 +211,14 @@ impl Wording<'_> {
                 }
                 _ => {
                     let line = format!("{}Removed {noun} {label}", at.prefix);
-                    self.lines.push(line);
+                    let gone = Gone::Entry(key.into(), label);
+                    self.lines.push((line, Some(gone)));
                 }
             }
         }
         for new in added {
             let entry = self.entry(at, key, new);
-            self.lines
-                .push(format!("{}Added {noun} {entry}", at.prefix));
+            self.tell(format!("{}Added {noun} {entry}", at.prefix));
         }
     }
 
@@ -409,6 +407,7 @@ mod tests {
     use super::*;
     use crate::character::*;
     use crate::edit::*;
+    use crate::language::Language;
 
     #[test]
     fn knows_the_lines_that_only_repeat_a_loss() {
@@ -427,10 +426,8 @@ mod tests {
         let mut after = c.clone();
         set_magic_type(&rules, &mut after, None);
         set_method(&rules, &mut after, CreationMethod::PointBuy);
-        let lost = losses(&rules, &c, &after);
+        let [lost, lines] = losses_and_changes(&rules, &c, &after);
         assert_eq!(lost.len(), 5, "{lost:?}");
-        let mut lines = changes_in_words(&rules, &c, &after);
-        lines.retain(|line| !lost.iter().any(|loss| tells_loss(line, loss)));
         assert_eq!(
             lines,
             [
@@ -439,16 +436,64 @@ mod tests {
             ]
         );
 
-        assert!(tells_loss("Drake: Drake powers: Fear 1 → 0", "Fear"));
-        assert!(tells_loss("Glasses: Removed part Image link", "Image link"));
-        let points = ["Attribute points", "Skill points", "Specialization points"];
-        let told = |line| points.iter().any(|loss| tells_loss(line, loss));
-        assert!(told("Attribute points: Body 2 → 0"));
-        assert!(told("Con: Points 4 → 0") && told("Con: Specialization points 1 → 0"));
-        assert!(!told("Con: Points 4 → 2") && !told("\"Law\": Points 4 → 0"));
-        // Another one that ends alike, or is still there.
-        assert!(!tells_loss("Removed gear Old image link", "Image link"));
-        assert!(!tells_loss("Drake: Drake powers: Fear 2 → 1", "Fear"));
+        // In any language.
+        let german = Language::German.during(|| losses_and_changes(&rules, &c, &after));
+        assert_eq!(german[1].len(), lines.len(), "{german:?}");
+    }
+
+    #[test]
+    fn a_loss_covers_only_what_is_gone_itself() {
+        let (rules, mut c) = rules_and_human();
+        let told = |before: &Character, set: &dyn Fn(&mut Character)| {
+            let mut after = before.clone();
+            set(&mut after);
+            losses_and_changes(&rules, before, &after)
+        };
+        let glasses = "id = \"vision/glasses\"\nwith = [{ id = \"vision/image-link\" }]";
+        let contacts = glasses.replace("glasses", "contacts");
+        c.gear = [glasses, &contacts]
+            .map(|g| toml::from_str(g).unwrap())
+            .into();
+        let part = |c: &mut Character| drop(c.gear[0].with.pop());
+        let [lost, lines] = told(&c, &part);
+        assert_eq!((lost.len(), lines.len()), (0, 1), "{lines:?}");
+        // The item goes with its part.
+        let [lost, lines] = told(&c, &|c| drop(c.gear.remove(0)));
+        assert_eq!(
+            (lost, lines),
+            (
+                vec!["Image link".into()],
+                vec!["Removed gear Glasses".into()]
+            )
+        );
+
+        c.skills = vec![SkillPick {
+            id: "skill/con".into(),
+            rating: 4,
+            points: 4,
+            ..Default::default()
+        }];
+        c.knowledge = vec![KnowledgePick {
+            name: "Law".into(),
+            points: 4,
+            ..Default::default()
+        }];
+        let points = |left| {
+            move |c: &mut Character| {
+                c.skills[0].points = left;
+                c.knowledge[0].points = 0;
+            }
+        };
+        let law = "\"Law\": Points 4 → 0".to_owned();
+        assert_eq!(
+            told(&c, &points(0)),
+            [vec!["Skill points".to_owned()], vec![law.clone()]]
+        );
+        let fewer = vec![law, "Con: Points 4 → 2".to_owned()];
+        assert_eq!(
+            told(&c, &points(2)),
+            [vec!["Skill points".to_owned()], fewer]
+        );
     }
 
     #[test]

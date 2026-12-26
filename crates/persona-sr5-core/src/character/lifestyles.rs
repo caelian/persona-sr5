@@ -666,12 +666,13 @@ impl Character {
     /// Everyone needs one (Core p.369, GRW p.372), even if it is only the street.
     pub(super) fn lifestyle_report(&self, rules: &Rules, report: &mut CreationReport) {
         if self.lifestyles.is_empty() {
-            report.warnings.push("lifestyle: none chosen".to_owned());
+            report
+                .warnings
+                .add(Area::Lifestyle, "lifestyle: none chosen");
         }
         let homes = self.lifestyles.iter();
-        report
-            .errors
-            .extend(homes.flat_map(|p| self.home_report(rules, p)));
+        let problems = homes.flat_map(|p| self.home_report(rules, p));
+        report.errors.add_all(Area::Lifestyle, problems);
     }
 }
 

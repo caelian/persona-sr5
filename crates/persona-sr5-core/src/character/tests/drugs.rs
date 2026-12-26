@@ -19,7 +19,7 @@ fn a_drug_works_while_it_is_taken() {
     let rules = rules();
     let bare = on("");
     let kamikaze = on(&taken("kamikaze", "in-effect"));
-    assert_eq!(kamikaze.check(&rules), Vec::<String>::new());
+    assert_eq!(kamikaze.check(&rules).texts(), Vec::<String>::new());
     let more =
         |c: &Character, a| i32::from(c.attribute(&rules, a)) - i32::from(bare.attribute(&rules, a));
     let attributes = [Attribute::Body, Attribute::Strength, Attribute::Reaction];
@@ -129,9 +129,12 @@ fn only_drugs_are_taken() {
     let rules = rules();
     let pistol = "[[gear]]\nid = \"weapon/ares-predator-v\"\ntaken = \"in-effect\"\n";
     let expected = ["gear `weapon/ares-predator-v`: is no drug to take"];
-    assert_eq!(on(pistol).check(&rules), expected);
+    assert_eq!(on(pistol).check(&rules).texts(), expected);
     let expected = ["gear `drug/bliss`: does nothing afterwards"];
-    assert_eq!(on(&taken("bliss", "afterwards")).check(&rules), expected);
+    assert_eq!(
+        on(&taken("bliss", "afterwards")).check(&rules).texts(),
+        expected
+    );
     // One state for all doses of a drug.
     let mut c = on(&(taken("cram", "in-effect") + &taken("cram", "in-effect")));
     crate::edit::gear::set_taken(&mut c, &vec![1], Some(DrugPhase::Afterwards));

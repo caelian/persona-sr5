@@ -1,8 +1,60 @@
 use super::*;
 
+/// Something dropped, where a line of `changes_in_words` may say the same.
+pub(crate) struct Loss {
+    pub(crate) text: String,
+    pub(crate) gone: Option<Gone>,
+}
+
+/// What is no longer there, by its keys in the character's document.
+#[derive(Debug, PartialEq)]
+pub(crate) enum Gone {
+    /// An entry of the list, by its label.
+    Entry(String, String),
+    /// A field of the table.
+    Field(String, String),
+    /// Whatever the table had.
+    Table(String),
+}
+
+impl Gone {
+    pub(crate) fn covers(&self, other: &Gone) -> bool {
+        self == other || matches!((self, other), (Gone::Table(t), Gone::Field(of, _)) if t == of)
+    }
+}
+
+impl From<String> for Loss {
+    fn from(text: String) -> Self {
+        Self { text, gone: None }
+    }
+}
+
+impl Loss {
+    fn entry(list: &str, label: String) -> Self {
+        let gone = Gone::Entry(list.into(), label.clone());
+        Self::from(label).with(gone)
+    }
+
+    fn field(table: &str, key: &str, text: String) -> Self {
+        Self::from(text).with(Gone::Field(table.into(), key.into()))
+    }
+
+    fn with(self, gone: Gone) -> Self {
+        Self {
+            gone: Some(gone),
+            ..self
+        }
+    }
+}
+
 /// What an edit dropped besides the entry it was made on, by name. A quality set
 /// by a menu of its own (Way, mentor, drake) counts as that entry.
 pub fn losses(rules: &Rules, before: &Character, after: &Character) -> Vec<String> {
+    let lost = found_losses(rules, before, after).into_iter();
+    lost.map(|loss| loss.text).collect()
+}
+
+pub(crate) fn found_losses(rules: &Rules, before: &Character, after: &Character) -> Vec<Loss> {
     let name = |category: &str, id: &str| display_name(rules, category, id);
     let mut lost = Vec::new();
 
@@ -16,34 +68,41 @@ pub fn losses(rules: &Rules, before: &Character, after: &Character) -> Vec<Strin
                     listed.is_some_and(|l| l.mentor.is_some())
                 });
             if displaced || old.knowledge.as_ref().is_some_and(|k| !knows(k)) {
-                lost.push(quality);
+                lost.push(Loss::entry("quality", quality));
             }
             if is_way(rules, old) {
                 let mentors = old.mentor.iter();
-                lost.extend(mentors.map(|m| format!("Mentor {}", name("mentor-spirits", m))));
+                lost.extend(
+                    mentors.map(|m| format!("Mentor {}", name("mentor-spirits", m)).into()),
+                );
             }
-            lost.extend(old.element.iter().map(|e| name("elements", e)));
-            lost.extend(old.drake_powers.keys().map(|p| name("drake-powers", p)));
+            lost.extend(old.element.iter().map(|e| name("elements", e).into()));
+            lost.extend(
+                old.drake_powers
+                    .keys()
+                    .map(|p| name("drake-powers", p).into()),
+            );
             continue;
         };
         let powers = old.drake_powers.keys();
         let powers = powers.filter(|p| !new.drake_powers.contains_key(*p));
-        lost.extend(powers.map(|p| name("drake-powers", p)));
+        lost.extend(powers.map(|p| Loss::field("drake-powers", p, name("drake-powers", p))));
         if (&old.mentor, old.side) != (&new.mentor, new.side) {
             if let Some(skill) = old.skill.as_ref().filter(|_| new.skill.is_none()) {
-                lost.push(format!("{quality}: {}", name("skills", skill)));
+                lost.push(format!("{quality}: {}", name("skills", skill)).into());
             }
             if old.advantage.is_some() && new.advantage.is_none() {
-                lost.push(format!("{quality}: magician advantage"));
+                lost.push(format!("{quality}: magician advantage").into());
             }
             if let Some(detail) = old.detail.as_ref().filter(|_| new.detail.is_none()) {
-                lost.push(format!("{quality}: {detail}"));
+                lost.push(format!("{quality}: {detail}").into());
             }
         }
     }
 
     let parts = lost_parts(&before.gear, &after.gear);
-    lost.extend(parts.into_iter().map(|p| gear_label(rules, p)));
+    let parts = parts.into_iter().map(|p| gear_label(rules, p));
+    lost.extend(parts.map(|label| Loss::entry("with", label)));
 
     // What was removed is what the user asked for.
     if before.lifestyles.len() == after.lifestyles.len() {
@@ -52,22 +111,22 @@ pub fn losses(rules: &Rules, before: &Character, after: &Character) -> Vec<Strin
                 continue;
             }
             let options = gone(&old.options, &new.options);
-            lost.extend(options.map(|id| name("lifestyle-options", id)));
+            lost.extend(options.map(|id| name("lifestyle-options", id).into()));
             for pick in &old.entertainments {
                 let mut kept = new.entertainments.iter();
                 let same = kept.find(|e| e.id == pick.id && e.detail == pick.detail);
                 if same.is_none() {
-                    lost.push(entertainment_label(rules, pick));
+                    lost.push(entertainment_label(rules, pick).into());
                 }
                 let left = same.map_or(&[][..], |e| &e.options);
                 let options = gone(&pick.options, left);
-                lost.extend(options.map(|id| name("lifestyle-options", id)));
+                lost.extend(options.map(|id| name("lifestyle-options", id).into()));
             }
             for (category, levels) in &old.raised {
                 let left = new.raised.get(category).copied().unwrap_or(0);
                 if let Some(fewer) = levels.checked_sub(left).filter(|n| *n > 0) {
                     let s = if fewer == 1 { "" } else { "s" };
-                    lost.push(format!("{fewer} level{s} of {}", category.name()));
+                    lost.push(format!("{fewer} level{s} of {}", category.name()).into());
                 }
             }
         }
@@ -82,7 +141,12 @@ pub fn losses(rules: &Rules, before: &Character, after: &Character) -> Vec<Strin
             && !after.attributes.contains_key(&a)
             && magic_start(rules, before) != Some((a, *rating))
         {
-            lost.push(format!("{a:?} {rating}"));
+            let key = if a == Attribute::Magic {
+                "magic"
+            } else {
+                "resonance"
+            };
+            lost.push(Loss::field("attributes", key, format!("{a:?} {rating}")));
         }
     }
 
@@ -90,8 +154,9 @@ pub fn losses(rules: &Rules, before: &Character, after: &Character) -> Vec<Strin
     if let Creation::Priority { level, .. } | Creation::SumToTen { level, .. } = before.creation
         && matches!(after.creation, Creation::PointBuy { .. })
     {
-        lost.push("Priorities".into());
-        lost.extend(level.map(|l| format!("Play level {l:?}")));
+        let priorities = Loss::from("Priorities".to_owned());
+        lost.push(priorities.with(Gone::Table("priorities".into())));
+        lost.extend(level.map(|l| Loss::field("creation", "level", format!("Play level {l:?}"))));
     }
 
     let fewer = |new: Option<&u8>, old: u8| new.copied().unwrap_or(0) < old;
@@ -103,21 +168,28 @@ pub fn losses(rules: &Rules, before: &Character, after: &Character) -> Vec<Strin
             if new < old {
                 let max = after.attributes.get(&a).copied().unwrap_or(0);
                 let ranks = counted((old - new).into(), "rank");
-                lost.push(format!("{a:?}: {ranks} above the new maximum {max}"));
+                lost.push(format!("{a:?}: {ranks} above the new maximum {max}").into());
             }
         }
     } else if points.any(|(a, &n)| fewer(after.attribute_points.get(a), n)) {
-        lost.push("Attribute points".into());
+        let points = Loss::from("Attribute points".to_owned());
+        lost.push(points.with(Gone::Table("attribute-points".into())));
     }
     let sum = |c: &Character, points: fn(&SkillPick) -> u8| -> u32 {
         c.skills.iter().map(|p| u32::from(points(p))).sum()
     };
-    for (label, points) in [
-        ("Skill points", (|p| p.points) as fn(&SkillPick) -> u8),
-        ("Specialization points", |p| p.specialization_points),
+    for (label, key, points) in [
+        (
+            "Skill points",
+            "points",
+            (|p| p.points) as fn(&SkillPick) -> u8,
+        ),
+        ("Specialization points", "specialization-points", |p| {
+            p.specialization_points
+        }),
     ] {
         if sum(after, points) < sum(before, points) {
-            lost.push(label.into());
+            lost.push(Loss::field("skill", key, label.into()));
         }
     }
     lost
@@ -146,47 +218,56 @@ fn lost_parts<'a>(before: &'a [GearPick], after: &[GearPick]) -> Vec<&'a GearPic
 }
 
 /// The same for the magic type's picks; without `new` all of them go.
-fn magic_losses(rules: &Rules, old: &Magic, new: Option<&Magic>) -> Vec<String> {
+fn magic_losses(rules: &Rules, old: &Magic, new: Option<&Magic>) -> Vec<Loss> {
     let name = |category: &str, id: &str| display_name(rules, category, id);
     let none = Magic::default();
     let kept = new.unwrap_or(&none);
     let mut lost = Vec::new();
     if let Some(aspect) = old.aspect.as_ref().filter(|_| kept.aspect.is_none()) {
-        lost.push(format!("Aspect {}", name("skill-groups", aspect)));
+        let text = format!("Aspect {}", name("skill-groups", aspect));
+        lost.push(Loss::field("magic", "aspect", text));
     }
     if new.is_none() {
         let traditions = old.tradition.iter();
-        lost.extend(traditions.map(|t| format!("Tradition {}", name("traditions", t))));
+        let texts = traditions.map(|t| format!("Tradition {}", name("traditions", t)));
+        lost.extend(texts.map(|text| Loss::field("magic", "tradition", text)));
     }
-    lost.extend(
-        gone(&old.free_skills, &kept.free_skills)
-            .map(|s| format!("Free skill {}", name("skills", s))),
-    );
-    lost.extend(gone(&old.spells, &kept.spells).map(|f| formula_label(rules, f)));
-    lost.extend(
-        gone(&old.preparations, &kept.preparations)
-            .map(|f| format!("Preparation {}", formula_label(rules, f))),
-    );
-    lost.extend(gone(&old.rituals, &kept.rituals).map(|r| ritual_label(rules, r)));
-    lost.extend(gone(&old.complex_forms, &kept.complex_forms).map(|f| form_label(rules, f)));
+    let free_skills = gone(&old.free_skills, &kept.free_skills).map(|s| name("skills", s));
+    lost.extend(free_skills.map(|skill| {
+        let text = format!("Free skill {skill}");
+        Loss::from(text).with(Gone::Entry("free-skills".into(), skill))
+    }));
+    let spells = gone(&old.spells, &kept.spells).map(|f| formula_label(rules, f));
+    lost.extend(spells.map(|label| Loss::entry("spell", label)));
+    let preparations = gone(&old.preparations, &kept.preparations);
+    lost.extend(preparations.map(|f| formula_label(rules, f)).map(|label| {
+        let text = format!("Preparation {label}");
+        Loss::from(text).with(Gone::Entry("preparation".into(), label))
+    }));
+    let rituals = gone(&old.rituals, &kept.rituals).map(|r| ritual_label(rules, r));
+    lost.extend(rituals.map(|label| Loss::entry("ritual", label)));
+    let forms = gone(&old.complex_forms, &kept.complex_forms).map(|f| form_label(rules, f));
+    lost.extend(forms.map(|label| Loss::entry("complex-form", label)));
     // One with another number of tasks is still the same.
     let sprites = |m: &Magic| m.sprites.iter().map(|s| s.id.clone()).collect::<Vec<_>>();
-    lost.extend(gone(&sprites(old), &sprites(kept)).map(|id| name("sprites", id)));
+    let [old_sprites, kept_sprites] = [old, kept].map(sprites);
+    let sprites = gone(&old_sprites, &kept_sprites).map(|id| name("sprites", id));
+    lost.extend(sprites.map(|label| Loss::entry("sprite", label)));
     for pick in &old.powers {
         let mut powers = kept.powers.iter();
         match powers.find(|p| p.same_choice(pick) && p.mentor == pick.mentor) {
-            None => lost.push(power_label(rules, pick)),
+            None => lost.push(Loss::entry("power", power_label(rules, pick))),
             Some(p) if pick.way && !p.way => {
-                lost.push(format!("Way discount on {}", power_label(rules, pick)))
+                lost.push(format!("Way discount on {}", power_label(rules, pick)).into())
             }
             Some(_) => {}
         }
     }
     if old.power_points.is_some() && kept.power_points.is_none() {
-        lost.push("Power Points bought".into());
+        lost.push("Power Points bought".to_owned().into());
     }
     if old.swapped_spells > kept.swapped_spells {
-        lost.push("Swapped spells".into());
+        lost.push("Swapped spells".to_owned().into());
     }
     lost
 }

@@ -70,7 +70,10 @@ fn weapon_mounts_are_limited_by_body() {
         let mut c = driver("");
         let bought = driver(&vehicle(id, parts)).gear.remove(0);
         buy(&rules, &mut c, &vec![], bought);
-        (c.gear[0].weapon_mounts(&rules).unwrap(), c.check(&rules))
+        (
+            c.gear[0].weapon_mounts(&rules).unwrap(),
+            c.check(&rules).texts(),
+        )
     };
     let fine = Vec::<String>::new();
     // Its Body of 4 counts as 7.
@@ -99,7 +102,7 @@ fn only_vehicles_have_mounts_operated_by_hand() {
     let manual = "[[gear.with.with]]\nid = \"vehicle-mod/manual-operation\"\n";
     let mount = part("vehicle-mod/standard-weapon-mount") + manual;
     let car = driver(&vehicle("vehicle/ford-americar", &mount));
-    assert_eq!(car.check(&rules), Vec::<String>::new());
+    assert_eq!(car.check(&rules).texts(), Vec::<String>::new());
     assert_eq!(car.gear[0].cost(&rules), 16_000 + 2_500 + 500);
     let mount = pick_at(&car.gear, &[0, 0]).unwrap();
     assert_eq!(mount.availability(&rules).number, 9);
@@ -109,7 +112,7 @@ fn only_vehicles_have_mounts_operated_by_hand() {
         &(part("vehicle-mod/standard-weapon-mount") + manual),
     ));
     let problem = "gear `vehicle-mod/standard-weapon-mount`: `vehicle-mod/manual-operation` is not for drones";
-    assert_eq!(drone.check(&rules), [problem]);
+    assert_eq!(drone.check(&rules).texts(), [problem]);
     let mut drone = drone;
     drone.gear[0].with[0].with.clear();
     let manual = rules
@@ -126,7 +129,10 @@ fn a_sensor_array_replaces_the_sensor_value() {
     let array = |rating| format!("{}rating = {rating}\n", part("sensor/array"));
     let of = |id: &str, parts: &str| {
         let c = driver(&vehicle(id, parts));
-        (c.gear[0].sensor(&rules).unwrap(), c.check(&rules).len())
+        (
+            c.gear[0].sensor(&rules).unwrap(),
+            c.check(&rules).texts().len(),
+        )
     };
     assert_eq!(of("drone/cyberspace-designs-dalmatian", ""), (3, 0));
     assert_eq!(of("drone/cyberspace-designs-dalmatian", &array(5)), (5, 0));
@@ -139,7 +145,7 @@ fn a_sensor_array_replaces_the_sensor_value() {
 fn drones_have_the_rigger_interface() {
     let rules = rules();
     let interface = part("vehicle-mod/rigger-interface");
-    let of = |id: &str, parts: &str| driver(&vehicle(id, parts)).check(&rules).len();
+    let of = |id: &str, parts: &str| driver(&vehicle(id, parts)).check(&rules).texts().len();
     assert_eq!(of("vehicle/ford-americar", &interface), 0);
     assert_eq!(of("vehicle/ford-americar", &interface.repeat(2)), 1);
     assert!(of("drone/steel-lynx", &interface) > 0);
@@ -185,7 +191,7 @@ pub(super) fn gunner(vehicle: &str, parts: &[(&[usize], &str)]) -> Character {
         assert_eq!(misfit(&rules, &c, place, part, None), None);
         buy(&rules, &mut c, &place.to_vec(), new_pick(part));
     }
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     c
 }
 
@@ -205,12 +211,12 @@ fn vehicles_come_with_their_mounts() {
 
     c.gear[0].with.remove(0);
     let problem = "gear `vehicle/morgan-cutlass`: has other built-in parts than it is sold with";
-    assert_eq!(c.check(&rules), [problem]);
+    assert_eq!(c.check(&rules).texts(), [problem]);
     // None of the others is.
     let mut other = driver(&vehicle("vehicle/ford-americar", &part("sensor/array")));
     other.gear[0].with[0].rating = Some(2);
     other.gear[0].with[0].factory = true;
-    assert_eq!(other.check(&rules).len(), 1);
+    assert_eq!(other.check(&rules).texts().len(), 1);
 }
 
 #[test]
@@ -242,7 +248,7 @@ fn mounts_take_one_weapon_of_their_size() {
     assert_eq!(why.unwrap(), "Holds a weapon already");
     c.gear[0].with[0].with.push(new_pick(another));
     let problem = "gear `vehicle-mod/standard-weapon-mount`: holds more than one weapon";
-    assert_eq!(c.check(&rules), [problem]);
+    assert_eq!(c.check(&rules).texts(), [problem]);
 
     let mount = "vehicle-mod/standard-weapon-mount";
     let mut crawler = gunner("drone/aztechnology-crawler", &[(&[0], mount)]);
@@ -251,7 +257,7 @@ fn mounts_take_one_weapon_of_their_size() {
     assert_eq!(why("weapon/ak-97").unwrap(), "Too large for it");
     let rifle = new_pick(gear(&rules, "weapon/ak-97"));
     crawler.gear[0].with[0].with.push(rifle);
-    assert_eq!(crawler.check(&rules).len(), 1);
+    assert_eq!(crawler.check(&rules).texts().len(), 1);
 }
 
 #[test]

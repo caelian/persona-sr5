@@ -234,7 +234,8 @@ impl Character {
     pub(super) fn autosoft_report(&self, rules: &Rules, report: &mut CreationReport) {
         for pick in self.gear.iter().flat_map(GearPick::all) {
             if let Some((used, max)) = pick.sharing(rules).filter(|(n, max)| n > max) {
-                let problem = format!("gear `{}`: runs {used} autosofts, at most {max}", pick.id);
+                let problem =
+                    Problem::of_item(&pick.id, format!("runs {used} autosofts, at most {max}"));
                 report.errors.push(problem);
             }
         }

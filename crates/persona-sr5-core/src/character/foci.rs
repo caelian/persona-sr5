@@ -96,16 +96,19 @@ impl Character {
         }
         let errors = &mut report.errors;
         if self.magic_attribute(rules) != Some(Attribute::Magic) {
-            errors.push("foci: only the Awakened can bond them".to_owned());
+            errors.add(Area::Foci, "foci: only the Awakened can bond them");
             return;
         }
         let Foci { count, magic, .. } = foci;
         if count > magic {
-            errors.push(format!("foci: {count} bonded, at most {magic}"));
+            errors.add(Area::Foci, format!("foci: {count} bonded, at most {magic}"));
         }
         if foci.force > foci.force_max {
             let (force, max) = (foci.force, foci.force_max);
-            errors.push(format!("foci: Force {force} bonded in all, at most {max}"));
+            errors.add(
+                Area::Foci,
+                format!("foci: Force {force} bonded in all, at most {max}"),
+            );
         }
         self.qi_foci_report(rules, report);
     }
@@ -117,9 +120,10 @@ impl Character {
             let Some(pick) = &focus.power else {
                 continue;
             };
-            let name = format!("gear `{}`: power `{}`", focus.id, pick.id);
+            let problem =
+                |text: &str| Problem::of_item(&focus.id, format!("power `{}`: {text}", pick.id));
             if !self.is_adept() {
-                report.errors.push(format!("{name}: only for adepts"));
+                report.errors.push(problem("only for adepts"));
                 continue;
             }
             if !self.in_use(focus) {
@@ -128,16 +132,16 @@ impl Character {
             let power = pick.power(rules);
             let requires = power.and_then(|p| p.requires.as_ref());
             if !self.meets_requires(rules, requires) {
-                let problem = "requirements not met, does nothing until they are";
-                report.warnings.push(format!("{name}: {problem}"));
+                let text = "requirements not met, does nothing until they are";
+                report.warnings.push(problem(text));
                 continue;
             }
             let mut given = active.iter();
             let given = given.find(|p| p.focus.is_some_and(|f| std::ptr::eq(f, focus)));
             let level = pick.level.map(|n| n.saturating_mul(focus.quantity));
             if given.is_none_or(|p| p.level < level) {
-                let problem = "more than the power's maximum, the rest does nothing";
-                report.warnings.push(format!("{name}: {problem}"));
+                let text = "more than the power's maximum, the rest does nothing";
+                report.warnings.push(problem(text));
             }
         }
     }

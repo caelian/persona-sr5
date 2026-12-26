@@ -144,7 +144,7 @@ impl Character {
                 0 => format!("special modifications for {used} points, {max} available"),
                 _ => "only one weapon can have special modifications".to_owned(),
             };
-            report.errors.push(format!("gear `{}`: {problem}", pick.id));
+            report.errors.push(Problem::of_item(&pick.id, problem));
         }
     }
 
@@ -157,7 +157,7 @@ impl Character {
 
     /// The gear that comes with qualities has to be there as it was given, and nothing else is
     /// for free.
-    pub(super) fn granted_gear_problems(&self, rules: &Rules) -> Vec<String> {
+    pub(super) fn granted_gear_problems(&self, rules: &Rules) -> Vec<Problem> {
         let mut problems = Vec::new();
         let mut free: Vec<_> = self.gear.iter().filter(|p| p.factory).collect();
         for pick in &self.qualities {
@@ -165,15 +165,18 @@ impl Character {
             for given in quality.iter().flat_map(|q| &q.gear) {
                 match free.iter().position(|p| p.is_given(given)) {
                     Some(i) => drop(free.remove(i)),
-                    None => problems.push(format!(
-                        "quality `{}`: `{}` that comes with it is missing",
-                        pick.id, given.id
-                    )),
+                    None => problems.add(
+                        Area::Quality(pick.id.clone()),
+                        format!(
+                            "quality `{}`: `{}` that comes with it is missing",
+                            pick.id, given.id
+                        ),
+                    ),
                 }
             }
         }
         let paid = free.iter();
-        problems.extend(paid.map(|p| format!("gear `{}`: does not come with anything", p.id)));
+        problems.extend(paid.map(|p| Problem::of_item(&p.id, "does not come with anything")));
         problems
     }
 }

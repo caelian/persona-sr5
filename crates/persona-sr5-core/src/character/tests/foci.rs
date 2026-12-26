@@ -72,7 +72,7 @@ fn a_focus_works_only_bonded_and_switched_on() {
     let casting = |more: &str| {
         let gear = format!("[[gear]]\nid = \"focus/power\"\nrating = 2\n{more}");
         let c = awakened("magic-type/magician", &gear);
-        assert_eq!(c.check(&rules), Vec::<String>::new());
+        assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
         total(c.dice_pool(&rules, "skill/spellcasting", None))
     };
     assert_eq!(casting(""), 7);
@@ -87,7 +87,7 @@ fn foci_are_made_for_spells_or_spirits() {
         + &focus("focus/counterspelling", 1, COMBAT)
         + &focus("focus/counterspelling", 2, "spells = \"health\"");
     let c = awakened("magic-type/magician", &gear);
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     assert_eq!(
         total(c.spirit_pool(&rules, "skill/summoning", "spirit/fire")),
         9
@@ -124,7 +124,9 @@ fn foci_are_made_for_spells_or_spirits() {
             "is no focus to bond",
         ),
     ] {
-        let problems = awakened("magic-type/magician", &format!("[[gear]]\n{gear}")).check(&rules);
+        let problems = awakened("magic-type/magician", &format!("[[gear]]\n{gear}"))
+            .check(&rules)
+            .texts();
         assert!(problems[0].ends_with(problem), "{problems:?}");
     }
     // Plant spirits are from Street Grimoire.
@@ -132,9 +134,9 @@ fn foci_are_made_for_spells_or_spirits() {
         "magic-type/magician",
         &focus("focus/binding", 1, "spirit = \"spirit/plant\""),
     );
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     c.rules.books = vec!["book/rf".into()];
-    assert_eq!(c.check(&rules).len(), 1);
+    assert_eq!(c.check(&rules).texts().len(), 1);
 }
 
 #[test]
@@ -144,7 +146,7 @@ fn weapon_foci_help_with_their_weapon() {
         "magic-type/adept",
         &(weapon_focus(2, 1) + "[[gear]]\nid = \"weapon/knife\"\n"),
     );
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     let dice = |c: &Character| -> Vec<i32> {
         let weapons = c.weapons(&rules);
         let attacks = weapons.map(|(p, g, host)| c.attack(&rules, p, host, &g.weapons[0]));
@@ -201,7 +203,7 @@ fn bonding_costs_karma_by_kind_and_force() {
 fn creation_limits_bonded_foci() {
     let rules = rules();
     let errors = |c: &Character| {
-        let errors = c.creation_report(&rules).errors.into_iter();
+        let errors = c.creation_report(&rules).errors.texts().into_iter();
         errors.filter(|e| e.starts_with("foci")).collect::<Vec<_>>()
     };
     let spells = |n: usize, force| focus("focus/spellcasting", force, COMBAT).repeat(n);
@@ -259,7 +261,7 @@ fn a_qi_focus_has_the_force_for_its_power() {
     let problems = |pick: GearPick| {
         let mut c = awakened("magic-type/adept", "");
         c.gear = vec![pick];
-        c.check(&rules)
+        c.check(&rules).texts()
     };
     assert!(problems(qi(&rules, &format!("{BLADES}1"))).is_empty());
     let changed = |change: fn(&mut GearPick)| {
@@ -281,7 +283,7 @@ fn a_qi_focus_raises_the_power_up_to_its_maximum() {
     let mut c = awakened("magic-type/adept", &own);
     let blades = |c: &Character| total(c.dice_pool(&rules, "skill/blades", None));
     let warnings = |c: &Character| {
-        let warnings = c.creation_report(&rules).warnings.into_iter();
+        let warnings = c.creation_report(&rules).warnings.texts().into_iter();
         warnings.filter(|w| w.contains("focus/qi")).count()
     };
     assert_eq!(blades(&c), 7);
@@ -317,7 +319,7 @@ fn a_qi_focus_raises_the_power_up_to_its_maximum() {
 fn qi_foci_are_for_adepts_who_meet_the_requirements() {
     let rules = rules();
     let errors = |c: &Character| {
-        let errors = c.creation_report(&rules).errors.into_iter();
+        let errors = c.creation_report(&rules).errors.texts().into_iter();
         let errors = errors.filter(|e| e.contains("focus/qi"));
         errors.collect::<Vec<_>>()
     };
@@ -333,7 +335,7 @@ fn qi_foci_are_for_adepts_who_meet_the_requirements() {
         let works = powers
             .iter()
             .any(|p| p.pick.id == "adept-power/elemental-strike");
-        let warnings = c.creation_report(&rules).warnings;
+        let warnings = c.creation_report(&rules).warnings.texts();
         let warned = warnings.iter().any(|w| w.contains("requirements not met"));
         assert!(works != warned && errors(c).is_empty());
         works
@@ -351,7 +353,7 @@ fn qi_foci_are_for_adepts_who_meet_the_requirements() {
     let own = format!("[[magic.power]]\n{strike}\n");
     let mut c = awakened("magic-type/adept", &own);
     let unmet = |c: &Character| {
-        let errors = c.creation_report(&rules).errors;
+        let errors = c.creation_report(&rules).errors.texts();
         errors.contains(&"power `adept-power/elemental-strike`: requirements not met".to_owned())
     };
     c.gear = vec![qi(&rules, "id = \"adept-power/killing-hands\"")];

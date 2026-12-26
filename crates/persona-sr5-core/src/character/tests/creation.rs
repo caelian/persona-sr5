@@ -8,6 +8,7 @@ fn creation_errors(rules: &Rules, from: &str, to: &str) -> Vec<String> {
         .unwrap()
         .creation_report(rules)
         .errors
+        .texts()
 }
 
 #[track_caller]
@@ -17,6 +18,11 @@ fn assert_creation(rules: &Rules, from: &str, to: &str, message: &str) {
         errors.iter().any(|e| e.contains(message)),
         "no `{message}` in {errors:#?}"
     );
+}
+
+/// Its errors, then its warnings.
+fn both(report: CreationReport) -> [Vec<String>; 2] {
+    [report.errors, report.warnings].map(|problems| problems.texts())
 }
 
 #[track_caller]
@@ -109,7 +115,11 @@ fn creation_native_languages() {
     let rules = rules();
     let natives = |edits: &[(&str, &str)]| {
         let report = priority_report(&rules, edits);
-        let lines = report.errors.into_iter().chain(report.warnings);
+        let lines = report
+            .errors
+            .texts()
+            .into_iter()
+            .chain(report.warnings.texts());
         lines.filter(|l| l.contains("native")).collect::<Vec<_>>()
     };
     let japanese = (
@@ -174,6 +184,7 @@ fn creation_magic_requirement() {
             .unwrap()
             .creation_report(&rules)
             .errors
+            .texts()
     };
     let unmet = |q: &str| format!("quality `{q}`: requirements not met");
     let mage = "type = \"magic-type/magician\"";
@@ -232,7 +243,8 @@ fn creation_skill_restrictions() {
         let errors = Character::from_toml(&text)
             .unwrap()
             .creation_report(&rules)
-            .errors;
+            .errors
+            .texts();
         errors
             .into_iter()
             .find(|e| e.starts_with(&format!("skill `{skill}`: not available")))
@@ -277,6 +289,7 @@ fn creation_skill_restrictions() {
     assert!(
         report
             .errors
+            .texts()
             .contains(&"skill group `skill-group/sorcery`: not available to mundanes".to_owned())
     );
 }
@@ -290,8 +303,8 @@ fn incompetent_skill_group() {
         Character::from_toml(&text).unwrap()
     };
     let errors = |c: &Character| -> Vec<String> {
-        let mut errors = c.check(&rules);
-        errors.extend(c.creation_report(&rules).errors);
+        let mut errors = c.check(&rules).texts();
+        errors.extend(c.creation_report(&rules).errors.texts());
         errors.retain(|e| e.contains("group") || e.contains("ruled out"));
         errors
     };
@@ -392,7 +405,8 @@ fn uncouth_and_uneducated() {
     let acting = PRIORITY.replace("\"skill-group/stealth\" = 3", "\"skill-group/acting\" = 3");
     let errors = with(&acting, "", "quality/uncouth")
         .creation_report(&rules)
-        .errors;
+        .errors
+        .texts();
     assert!(
         errors.contains(
             &"skill group `skill-group/acting`: ruled out by `quality/uncouth`".to_owned()
@@ -525,6 +539,7 @@ fn creation_methods_need_run_faster() {
             .unwrap()
             .creation_report(&rules)
             .errors
+            .texts()
     };
     let core_only = "creation method: not in the allowed books".to_owned();
     let without = |text: &str| text.replace("books = [\"book/rf\"]", "books = []");
@@ -544,7 +559,8 @@ fn creation_point_buy_has_no_level() {
     let errors = Character::from_toml(&text)
         .unwrap()
         .creation_report(&rules())
-        .errors;
+        .errors
+        .texts();
     assert_eq!(errors, ["point-buy has no play levels"]);
 }
 
@@ -581,21 +597,21 @@ fn creation_point_buy_budgets() {
     // karma_point_buy's lines, contacts less CHA 1 x 3:
     // 90 + 75 + 93 + 14 + 6 + 3 + 14 - 10 = 285.
     assert_eq!(
-        report(BRICK),
-        CreationReport {
-            errors: vec![],
-            warnings: vec![
+        both(report(BRICK)),
+        [
+            vec![],
+            vec![
                 "free knowledge points: 4 unspent".to_owned(),
                 "Karma: 515 unspent, lost after creation".to_owned(),
             ],
-        }
+        ]
     );
 
     // Seattle gangs from 3 free points: knowledge 6 -> 0 Karma.
     let gangs = "kind = \"street\"\nrating = 3";
     let free = BRICK.replace(gangs, &format!("{gangs}\npoints = 3"));
     assert_eq!(
-        report(&free).warnings,
+        report(&free).warnings.texts(),
         [
             "free knowledge points: 1 unspent",
             "Karma: 521 unspent, lost after creation"
@@ -603,7 +619,7 @@ fn creation_point_buy_budgets() {
     );
     let over = BRICK.replace(gangs, "kind = \"street\"\nrating = 5\npoints = 5");
     assert_eq!(
-        report(&over).errors,
+        report(&over).errors.texts(),
         ["free knowledge points: 5 spent, 4 available"]
     );
 
@@ -621,15 +637,12 @@ fn creation_point_buy_budgets() {
             "[[contact]]\nname = \"Bartender\"\nconnection = 3\nloyalty = 2\n\n[[quality]]\nid = \"quality/high",
         );
     assert_eq!(
-        report(&full),
-        CreationReport {
-            errors: vec![],
-            warnings: vec!["free knowledge points: 4 unspent".to_owned()],
-        }
+        both(report(&full)),
+        [vec![], vec!["free knowledge points: 4 unspent".to_owned()],]
     );
     let one_over = full.replace("loyalty = 2\n\n[[quality]]", "loyalty = 3\n\n[[quality]]");
     assert_eq!(
-        report(&one_over).errors,
+        report(&one_over).errors.texts(),
         ["Karma: 801 spent, 800 available"]
     );
 }
@@ -672,7 +685,13 @@ fn creation_magic_priority() {
     let rules = rules();
     let magic_errors = |report: CreationReport| -> Vec<String> {
         let magic = |e: &&String| e.contains("Magic") || e.contains("magic");
-        report.errors.iter().filter(magic).cloned().collect()
+        report
+            .errors
+            .texts()
+            .iter()
+            .filter(magic)
+            .cloned()
+            .collect()
     };
     assert_eq!(
         magic_errors(adept_report(&rules, "6", &[])),
@@ -694,7 +713,13 @@ fn creation_magic_priority() {
     // Magic at its maximum does not count toward the one-at-maximum rule.
     let agility_max = [("agility = 6", "agility = 7")];
     let report = adept_report(&rules, "6", &agility_max);
-    assert!(!report.errors.iter().any(|e| e.contains("natural maximum")));
+    assert!(
+        !report
+            .errors
+            .texts()
+            .iter()
+            .any(|e| e.contains("natural maximum"))
+    );
     assert_eq!(
         magic_errors(adept_report(
             &rules,
@@ -716,6 +741,7 @@ fn creation_magic_priority() {
     assert!(
         mundane
             .warnings
+            .texts()
             .contains(&"magic priority D: no magic type chosen".to_owned()),
         "{mundane:#?}"
     );
@@ -730,9 +756,9 @@ fn creation_powers() {
         Character::from_toml(&text).unwrap()
     };
     let report = |c: &Character| {
-        assert_eq!(c.check(&rules), Vec::<String>::new());
+        assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
         let r = c.creation_report(&rules);
-        let lines = r.errors.into_iter().chain(r.warnings);
+        let lines = r.errors.texts().into_iter().chain(r.warnings.texts());
         lines.filter(|l| l.contains("ower")).collect::<Vec<_>>()
     };
     let adept = |powers: &str, rating| {
@@ -823,7 +849,12 @@ fn adept_spell() {
         let magic = format!("type = \"{kind}\"\npower = [{power}]\n{lists}");
         let c = Character::from_toml(&magical(BRICK, &magic, "magic = 3\n")).unwrap();
         let r = c.creation_report(&rules);
-        let mut lines: Vec<_> = r.errors.into_iter().chain(r.warnings).collect();
+        let mut lines: Vec<_> = r
+            .errors
+            .texts()
+            .into_iter()
+            .chain(r.warnings.texts())
+            .collect();
         lines.retain(|l| l.contains("spell"));
         (c.karma(&rules).spells, lines)
     };
@@ -885,7 +916,12 @@ fn power_cap_and_requires() {
     };
     let errors = |c: &Character| {
         let r = c.creation_report(&rules);
-        let mut e: Vec<_> = c.check(&rules).into_iter().chain(r.errors).collect();
+        let mut e: Vec<_> = c
+            .check(&rules)
+            .texts()
+            .into_iter()
+            .chain(r.errors.texts())
+            .collect();
         e.retain(|e| e.contains("power `"));
         e
     };
@@ -903,7 +939,7 @@ fn power_cap_and_requires() {
     let stacked = adept(
         r#"{ id = "adept-power/flexibility", level = 1 }, { id = "adept-power/flexibility", level = 3 }"#,
     );
-    let creation = stacked.creation_report(&rules).errors;
+    let creation = stacked.creation_report(&rules).errors.texts();
     assert!(
         creation.contains(&"power `adept-power/flexibility`: level 4, at most 3".to_owned()),
         "{creation:?}"
@@ -945,7 +981,7 @@ fn creation_spells() {
     };
     let report = |c: &Character| {
         let r = c.creation_report(&rules);
-        let lines = r.errors.into_iter().chain(r.warnings);
+        let lines = r.errors.texts().into_iter().chain(r.warnings.texts());
         lines
             .filter(|l| {
                 ["spell", "ritual", "preparation"]
@@ -1029,7 +1065,7 @@ fn creation_complex_forms() {
     let rules = rules();
     let report = |c: &Character| {
         let r = c.creation_report(&rules);
-        let lines = r.errors.into_iter().chain(r.warnings);
+        let lines = r.errors.texts().into_iter().chain(r.warnings.texts());
         lines
             .filter(|l| l.contains("complex form"))
             .collect::<Vec<_>>()
@@ -1116,7 +1152,7 @@ fn creation_sprites() {
         c
     };
     let report = |c: &Character| {
-        let mut errors = c.creation_report(&rules).errors;
+        let mut errors = c.creation_report(&rules).errors.texts();
         errors.retain(|e| e.contains("sprite"));
         errors
     };
@@ -1134,7 +1170,7 @@ fn creation_sprites() {
         report(&techno("magician", &[1])),
         ["sprites: not available to `magic-type/magician`"]
     );
-    let idle = techno("technomancer", &[0]).check(&rules);
+    let idle = techno("technomancer", &[0]).check(&rules).texts();
     assert_eq!(idle, ["sprite `sprite/data`: needs at least one task"]);
 
     let sprite = rules.sprites.iter().find(|s| s.id == "sprite/data");
@@ -1162,7 +1198,11 @@ fn creation_free_skills() {
     };
     let free = |c: Character| {
         let report = c.creation_report(&rules);
-        let lines = report.errors.into_iter().chain(report.warnings);
+        let lines = report
+            .errors
+            .texts()
+            .into_iter()
+            .chain(report.warnings.texts());
         lines
             .filter(|l| l.contains("free skill"))
             .collect::<Vec<_>>()
@@ -1244,7 +1284,9 @@ fn creation_free_skills() {
         "\"skill-group/stealth\" = 3\n\"skill-group/sorcery\" = 2",
     );
     assert_eq!(
-        character(aspected, "magic = 5\n", &[below]).check(&rules),
+        character(aspected, "magic = 5\n", &[below])
+            .check(&rules)
+            .texts(),
         ["skill group `skill-group/sorcery`: below its free rating 4"]
     );
     let raised = (
@@ -1253,7 +1295,7 @@ fn creation_free_skills() {
     );
     let report = character(aspected, "magic = 5\n", &[raised]).creation_report(&rules);
     assert!(
-        report.errors.contains(
+        report.errors.texts().contains(
             &"skill `skill/spellcasting`: points can't raise the bought group `skill-group/sorcery`".to_owned()
         ),
         "{report:#?}"
@@ -1318,26 +1360,26 @@ fn creation_technomancer_point_buy() {
         c
     };
     let character = techno("3");
-    assert_eq!(character.check(&rules), Vec::<String>::new());
+    assert_eq!(character.check(&rules).texts(), Vec::<String>::new());
     let karma = character.karma(&rules);
     // Resonance 1 -> 3: 5 x (2 + 3).
     assert_eq!((karma.magic_type, karma.attributes), (15, 75 + 25));
     assert_eq!(
-        character.creation_report(&rules),
-        CreationReport {
-            errors: vec![],
-            warnings: vec![
+        both(character.creation_report(&rules)),
+        [
+            vec![],
+            vec![
                 "free knowledge points: 4 unspent".to_owned(),
                 "Karma: 475 unspent, lost after creation".to_owned(),
             ],
-        }
+        ]
     );
     assert_eq!(
-        techno("7").creation_report(&rules).errors,
+        techno("7").creation_report(&rules).errors.texts(),
         ["Resonance: above maximum 6"]
     );
     assert_eq!(
-        techno("0").creation_report(&rules).errors,
+        techno("0").creation_report(&rules).errors.texts(),
         ["Resonance: below starting rating 1"]
     );
 }
@@ -1359,17 +1401,19 @@ fn creation_sum_to_ten() {
     // C A E B D = 2 + 4 + 0 + 3 + 1.
     assert_eq!(report("", ""), CreationReport::default());
     assert_eq!(
-        report("resources = \"D\"", "resources = \"C\"").errors,
+        report("resources = \"D\"", "resources = \"C\"")
+            .errors
+            .texts(),
         ["Sum to Ten: 11 points spent, 10 available"]
     );
     // Letters repeat freely: C A E B E = 9.
     let repeated = report("resources = \"D\"", "resources = \"E\"");
     assert_eq!(
-        repeated,
-        CreationReport {
-            errors: vec!["gear: 10000 nuyen spent, 6000 available".to_owned()],
-            warnings: vec!["Sum to Ten: 1 points unspent".to_owned()],
-        }
+        both(repeated),
+        [
+            vec!["gear: 10000 nuyen spent, 6000 available".to_owned()],
+            vec!["Sum to Ten: 1 points unspent".to_owned()],
+        ]
     );
 }
 
@@ -1377,21 +1421,21 @@ fn creation_sum_to_ten() {
 fn creation_priority_pools() {
     let rules = rules();
     let report = |edits: &[(&str, &str)]| priority_report(&rules, edits);
-    let errors = |edits: &[(&str, &str)]| report(edits).errors;
+    let errors = |edits: &[(&str, &str)]| report(edits).errors.texts();
     let unarmed = "id = \"skill/unarmed-combat\"\nrating = 5\npoints = 5";
     let unarmed_4 = "id = \"skill/unarmed-combat\"\nrating = 4\npoints = 4";
     let gangs = "rating = 4\npoints = 4";
 
     // Elf at metatype C: 3 special attribute points.
     assert_eq!(
-        report(&[
+        both(report(&[
             ("charisma = 4\nedge = 4", "charisma = 4\nedge = 2"),
             ("edge = 3\n", "edge = 1\n"),
-        ]),
-        CreationReport {
-            errors: vec![],
-            warnings: vec!["special attribute points: 2 unspent".to_owned()],
-        }
+        ])),
+        [
+            vec![],
+            vec!["special attribute points: 2 unspent".to_owned()],
+        ]
     );
     assert_eq!(
         errors(&[
@@ -1430,7 +1474,8 @@ fn creation_priority_pools() {
             "rating = 6\npoints = 6\n\n[[contact]]",
             "rating = 5\npoints = 5\n\n[[contact]]"
         )])
-        .warnings,
+        .warnings
+        .texts(),
         ["free knowledge points: 1 unspent"]
     );
 
@@ -1466,7 +1511,7 @@ fn creation_priority_karma() {
     assert_eq!(report(&[]), CreationReport::default());
     // Standard 25: 14 left.
     assert_eq!(
-        report(&[(street, "")]).warnings,
+        report(&[(street, "")]).warnings.texts(),
         [
             "Karma: 14 unspent, only 7 carry over",
             "gear: 40000 nuyen unspent, only 5000 carry over"
@@ -1478,7 +1523,8 @@ fn creation_priority_karma() {
             "id = \"skill/first-aid\"\nrating = 5",
             "id = \"skill/first-aid\"\nrating = 6"
         )])
-        .errors,
+        .errors
+        .texts(),
         ["Karma: 23 spent, 13 available"]
     );
     // Contacts 13: 1 Karma beyond CHA 4 x 3 at street, none beyond x 6 at prime.
@@ -1487,7 +1533,9 @@ fn creation_priority_karma() {
         CreationReport::default()
     );
     assert_eq!(
-        report(&[(contact, second_contact), (street, "level = \"prime\"\n")]).warnings,
+        report(&[(contact, second_contact), (street, "level = \"prime\"\n")])
+            .warnings
+            .texts(),
         [
             "Karma: 24 unspent, only 7 carry over",
             "gear: 140000 nuyen unspent, only 5000 carry over"
@@ -1497,7 +1545,9 @@ fn creation_priority_karma() {
     // Street pool: 13 + 25 negative - positive <= 26.
     let allergy = ("severity = \"mild\"", "severity = \"extreme\"");
     assert_eq!(
-        report(&[allergy, (exceptional, "id = \"quality/first-impression\"")]).errors,
+        report(&[allergy, (exceptional, "id = \"quality/first-impression\"")])
+            .errors
+            .texts(),
         ["Karma pool: 27, at most 26 (starting + negative - positive qualities)"]
     );
     assert_eq!(
@@ -1508,7 +1558,8 @@ fn creation_priority_karma() {
                 "id = \"quality/human-looking\"\n\n[[quality]]\nid = \"quality/double-jointed\""
             ),
         ])
-        .errors,
+        .errors
+        .texts(),
         Vec::<String>::new()
     );
 }
@@ -1544,7 +1595,11 @@ fn tradition_by_magic_type() {
     let report = |magic: &str| {
         let text = magical(PRIORITY, magic, "magic = 1\n");
         let report = Character::from_toml(&text).unwrap().creation_report(&rules);
-        let lines = report.errors.into_iter().chain(report.warnings);
+        let lines = report
+            .errors
+            .texts()
+            .into_iter()
+            .chain(report.warnings.texts());
         lines
             .filter(|l| l.contains("tradition"))
             .collect::<Vec<_>>()
@@ -1667,7 +1722,11 @@ fn spells_swapped_for_mastery_karma() {
     };
     let swap = |c: &Character| {
         let report = c.creation_report(&rules);
-        let mut lines = report.errors.into_iter().chain(report.warnings);
+        let mut lines = report
+            .errors
+            .texts()
+            .into_iter()
+            .chain(report.warnings.texts());
         (
             c.karma(&rules).swapped_spells,
             lines.find(|l| l.contains("swapped")),
@@ -1702,7 +1761,7 @@ fn mastery_qualities() {
         Character::from_toml(&text).unwrap()
     };
     let unmet = |rest: &str| -> Vec<String> {
-        let errors = character(rest).creation_report(&rules).errors;
+        let errors = character(rest).creation_report(&rules).errors.texts();
         let unmet = |e: &String| e.contains("requirements not met");
         errors.into_iter().filter(unmet).collect()
     };
@@ -1856,8 +1915,11 @@ fn drake_karma_and_magic() {
     let rules = rules();
     // 75 Karma do not count against the cap of 25: Brick has 14 besides.
     let mundane = drake("", "magic = 1\n", WESTERN);
-    assert_eq!(mundane.check(&rules), Vec::<String>::new());
-    assert_eq!(mundane.creation_report(&rules).errors, Vec::<String>::new());
+    assert_eq!(mundane.check(&rules).texts(), Vec::<String>::new());
+    assert_eq!(
+        mundane.creation_report(&rules).errors.texts(),
+        Vec::<String>::new()
+    );
     let brick = Character::from_toml(BRICK).unwrap();
     let spent = |c: &Character| c.karma_budget(&rules).0;
     assert_eq!(spent(&mundane) - spent(&brick), 75);
@@ -1865,14 +1927,15 @@ fn drake_karma_and_magic() {
     assert_eq!(
         drake("", "magic = 1\n", &format!("{WESTERN}{lucky}"))
             .creation_report(&rules)
-            .errors,
+            .errors
+            .texts(),
         ["positive qualities: 26 Karma, at most 25"]
     );
 
     let owing = drake("", "magic = 1\n", &format!("{WESTERN}owed = 50\n"));
-    assert_eq!(owing.check(&rules), Vec::<String>::new());
+    assert_eq!(owing.check(&rules).texts(), Vec::<String>::new());
     assert_eq!(spent(&owing) - spent(&brick), 25);
-    let warnings = owing.creation_report(&rules).warnings;
+    let warnings = owing.creation_report(&rules).warnings.texts();
     assert!(
         warnings.contains(&"drake: 50 Karma owed, no dracoform before it is paid".to_owned()),
         "{warnings:?}"
@@ -1888,20 +1951,24 @@ fn drake_karma_and_magic() {
         "magic = 4\n",
         WESTERN,
     );
-    assert_eq!(mage.check(&rules), Vec::<String>::new());
-    assert_eq!(mage.creation_report(&rules).errors, Vec::<String>::new());
+    assert_eq!(mage.check(&rules).texts(), Vec::<String>::new());
+    assert_eq!(
+        mage.creation_report(&rules).errors.texts(),
+        Vec::<String>::new()
+    );
 
     // Converting pays the ranks with special attribute points.
     let mut converted = drake("", "magic = 3\n", WESTERN);
     converted.convert_from_point_buy(&rules, true);
-    assert_eq!(converted.check(&rules), Vec::<String>::new());
+    assert_eq!(converted.check(&rules).texts(), Vec::<String>::new());
     assert_eq!(converted.attribute_points.get(&Attribute::Magic), Some(&2));
 }
 
 #[test]
 fn drake_picks() {
     let rules = rules();
-    let check = |attributes: &str, qualities: &str| drake("", attributes, qualities).check(&rules);
+    let check =
+        |attributes: &str, qualities: &str| drake("", attributes, qualities).check(&rules).texts();
     let bare = "[[quality]]\nid = \"quality/drake\"\n";
     let magic = "magic = 1\n";
     assert_eq!(check("", WESTERN), ["Magic: missing"]);
@@ -1932,7 +1999,7 @@ fn drake_exclusions() {
     let rules = rules();
     let unmet = |magic: &str, attributes: &str, qualities: &str| -> Vec<String> {
         let report = drake(magic, attributes, qualities).creation_report(&rules);
-        let errors = report.errors.into_iter();
+        let errors = report.errors.texts().into_iter();
         errors
             .filter(|e| e.contains("requirements not met"))
             .collect()
@@ -1977,7 +2044,11 @@ fn drake_exclusions() {
     assert!(unmet(techno, resonance, &latent).is_empty());
     let warns = |magic: &str, attributes: &str| {
         let report = drake(magic, attributes, &latent).creation_report(&rules);
-        report.warnings.iter().any(|w| w.contains("Resonance"))
+        report
+            .warnings
+            .texts()
+            .iter()
+            .any(|w| w.contains("Resonance"))
     };
     assert!(warns(techno, resonance));
     assert!(!warns("", ""));
@@ -1988,7 +2059,7 @@ fn dracoform_values() {
     let rules = rules();
     let powers = "element = \"element/acid\"\ndrake-powers = { \"drake-power/heavy-scales\" = 1, \"drake-power/improved-natural-armor\" = 2, \"drake-power/resistance-to-toxins-and-pathogens\" = 1, \"drake-power/flight\" = 1 }\n";
     let human = drake("", "magic = 2\n", &format!("{WESTERN}{powers}"));
-    assert_eq!(human.check(&rules), Vec::<String>::new());
+    assert_eq!(human.check(&rules).texts(), Vec::<String>::new());
     let form = human.dracoform(&rules).unwrap();
     let rating = |c: &Character, a| c.attribute(&rules, a);
     for (a, by) in [
@@ -2031,7 +2102,7 @@ fn dracoform_values() {
     let master = drake("", "magic = 2\n", &format!("{WESTERN}{master}"));
     assert_eq!(master.shift_turns(&rules), None);
     assert_eq!(
-        human.creation_report(&rules).errors,
+        human.creation_report(&rules).errors.texts(),
         ["drake powers: only bought in play"]
     );
 
@@ -2073,7 +2144,7 @@ fn drake_element_and_powers() {
     assert_eq!(karma("element = \"element/cold\"") - karma(""), 15);
     assert_eq!(karma("element = \"element/fire\""), karma(""));
     let cold = with("element = \"element/cold\"").creation_report(&rules);
-    assert_eq!(cold.errors, Vec::<String>::new());
+    assert_eq!(cold.errors.texts(), Vec::<String>::new());
 
     for (fields, problem) in [
         ("element = \"nope\"", "unknown element `nope`"),
@@ -2100,7 +2171,7 @@ fn drake_element_and_powers() {
         ),
     ] {
         assert_eq!(
-            with(fields).check(&rules),
+            with(fields).check(&rules).texts(),
             [format!("quality `quality/drake`: {problem}")]
         );
     }
@@ -2110,7 +2181,7 @@ fn drake_element_and_powers() {
         "[[quality]]\nid = \"quality/lucky\"\nelement = \"element/cold\"\n",
     );
     assert_eq!(
-        lucky.check(&rules),
+        lucky.check(&rules).texts(),
         ["quality `quality/lucky`: takes no element or drake powers"]
     );
     assert!(!with("").skill_id_available(&rules, "skill/flight"));
@@ -2122,7 +2193,7 @@ fn a_metavariant_counts_as_its_metatype() {
     let poser = "name = \"A\"\nmetatype = \"metatype/nartaki\"\ncreation.method = \"point-buy\"\nrules.books = [\"book/rf\"]\n[[quality]]\nid = \"quality/elf-poser\"";
     let mut c = Character::from_toml(poser).unwrap();
     let unmet = "quality `quality/elf-poser`: requirements not met".to_owned();
-    assert!(!c.creation_report(&rules).errors.contains(&unmet));
+    assert!(!c.creation_report(&rules).errors.texts().contains(&unmet));
     c.metatype = "metatype/dryad".into();
-    assert!(c.creation_report(&rules).errors.contains(&unmet));
+    assert!(c.creation_report(&rules).errors.texts().contains(&unmet));
 }

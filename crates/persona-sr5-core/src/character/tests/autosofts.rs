@@ -55,7 +55,7 @@ fn drones_act_with_pilot_and_autosofts() {
     let now = tests(&rules, &c, 0);
     assert_eq!(now[0], (Autosoft::Clearsight, 7, true));
     assert_eq!(now[4], (Autosoft::ElectronicWarfare, 5, true));
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     // Nobody at the wheel of a car either, but it has no Initiative of its own.
     let car = gunner("vehicle/ford-americar", &[]);
     let auto = car.autopilot(&rules, &car.gear[0]).unwrap();
@@ -75,10 +75,10 @@ fn half_the_device_rating_of_autosofts_run_at_once() {
     switch(&rules, &mut c, &evasion, false);
     assert_eq!(stopped_by(&rules, &c, &third), None);
     switch(&rules, &mut c, &third, true);
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     switch(&rules, &mut c, &evasion, true);
     let problem = format!("gear `{LYNX}`: runs 3 programs, at most 2");
-    assert!(c.creation_report(&rules).errors.contains(&problem));
+    assert!(c.creation_report(&rules).errors.texts().contains(&problem));
 }
 
 /// Buys the program into the item at `place`.
@@ -121,10 +121,11 @@ fn drones_run_programs_beside_autosofts() {
     let now = matrix(&rules, &c);
     assert_eq!(now.attributes[MatrixAttribute::Firewall as usize], 4);
     assert_eq!(now.defense.damage_resistance.total(), 3 + 4);
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     assert!(
         !c.creation_report(&rules)
             .errors
+            .texts()
             .iter()
             .any(|e| e.contains("programs"))
     );
@@ -200,11 +201,11 @@ fn a_console_shares_with_slaves_that_run_none_of_their_own() {
     assert_eq!(slaves(&rules, &c), Some((1, 3 * device)));
     let evasion = run(&rules, &mut c, &[1], "evasion", 5);
     let without = "gear `software/evasion-autosoft`: needs a model";
-    assert!(c.check(&rules).iter().any(|p| p == without));
+    assert!(c.check(&rules).texts().iter().any(|p| p == without));
     set_model(&mut c, &evasion, "drone/gm-nissan-doberman");
     assert!(!c.autopilot(&rules, &c.gear[0]).unwrap().runs_autosofts());
     set_model(&mut c, &evasion, LYNX);
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     assert_eq!(tests(&rules, &c, 0)[2], (Autosoft::Evasion, 8, true));
     // One of its own keeps out all of the console's.
     let own = run(&rules, &mut c, &[0], "clearsight", 1);
@@ -220,7 +221,7 @@ fn a_console_shares_with_slaves_that_run_none_of_their_own() {
     assert!(slaving_stopped_by(&rules, &c, 0).is_some());
     c.gear[0].slaved = true;
     let slaves = format!("has {} slaves, at most {}", 3 * device + 1, 3 * device);
-    let errors = c.creation_report(&rules).errors;
+    let errors = c.creation_report(&rules).errors.texts();
     assert!(errors.iter().any(|e| e.ends_with(&slaves)), "{errors:?}");
 }
 
@@ -245,9 +246,9 @@ fn slaves_go_by_the_console_in_use() {
     use_console(&mut c, 1);
     remove(&mut c, &vec![1]);
     assert_eq!(slaves(&rules, &c), Some((1, 15)));
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     c.gear[0].chosen = true;
-    assert_eq!(c.check(&rules).len(), 1);
+    assert_eq!(c.check(&rules).texts().len(), 1);
 }
 
 #[test]
@@ -267,9 +268,9 @@ fn autosofts_are_for_what_they_name() {
 
     let mut c = gunner(LYNX, &[]);
     let own = run(&rules, &mut c, &[0], "evasion", 1);
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     set_model(&mut c, &own, "drone/gm-nissan-doberman");
-    assert_eq!(c.check(&rules).len(), 1);
+    assert_eq!(c.check(&rules).texts().len(), 1);
 }
 
 /// Dice, limit bonus, recoil compensation and Sensor of the first weapon firing itself.
@@ -305,9 +306,9 @@ fn the_duelist_and_the_platform_bring_targeting() {
     assert_eq!(shot(&rules, &c), Some((6, 0, None, None)));
     switch(&rules, &mut c, &vec![0, 0], false);
     assert_eq!(shot(&rules, &c), None);
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     edit_at(&mut c, &vec![0, 0], |p| p.rating = Some(6));
-    assert_eq!(c.check(&rules).len(), 1);
+    assert_eq!(c.check(&rules).texts().len(), 1);
 
     let mut c = gunner("vehicle/ford-americar", &[]);
     let platform = gear(&rules, "accessory/smart-firing-platform");

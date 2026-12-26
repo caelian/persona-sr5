@@ -6,34 +6,18 @@ pub(super) struct Problem {
     pub(super) tab: Tab,
     /// Otherwise a warning.
     pub(super) error: bool,
+    area: Area,
     text: String,
-}
-
-impl Problem {
-    /// Fixed in the Skills tab's knowledge view, not among the active skills.
-    fn about_knowledge(&self) -> bool {
-        let text = self.text.strip_prefix("unknown ").unwrap_or(&self.text);
-        self.tab == Tab::Skills && !text.starts_with("skill")
-    }
-
-    /// Fixed among a mystic adept's powers, not beside the tradition.
-    fn about_powers(&self) -> bool {
-        let text = self.text.strip_prefix("unknown ").unwrap_or(&self.text);
-        // Ids such as `powerbolt` have the word in them too.
-        let formula = ["spell", "preparation", "ritual"];
-        self.tab == Tab::Magic
-            && !formula.iter().any(|start| text.starts_with(start))
-            && POWER_PARTS.iter().any(|part| text.contains(part))
-    }
 }
 
 /// What [`Character::problems`] finds, each with its tab.
 pub(super) fn problems(rules: &Rules, character: &Character, shown: &[Tab]) -> Vec<Problem> {
     let CreationReport { errors, warnings } = character.problems(rules);
     let problem = |error| {
-        move |text: String| Problem {
-            tab: problem_tab(rules, &text, shown),
+        move |persona_sr5_core::character::Problem { area, text }| Problem {
+            tab: tab_of(rules, &area, shown),
             error,
+            area,
             text,
         }
     };
@@ -44,114 +28,30 @@ pub(super) fn problems(rules: &Rules, character: &Character, shown: &[Tab]) -> V
         .collect()
 }
 
-/// What core messages start with, and the tab they are about; the rest is on the Creation tab.
-// shortcut: reads the English message text, give core problems a typed area once messages are translated.
-const SUBJECTS: [(&str, Tab); 44] = [
-    ("attribute", Tab::Attributes),
-    ("special attribute", Tab::Attributes),
-    ("only one physical or mental attribute", Tab::Attributes),
-    ("Body:", Tab::Attributes),
-    ("Agility:", Tab::Attributes),
-    ("Reaction:", Tab::Attributes),
-    ("Strength:", Tab::Attributes),
-    ("Willpower:", Tab::Attributes),
-    ("Logic:", Tab::Attributes),
-    ("Intuition:", Tab::Attributes),
-    ("Charisma:", Tab::Attributes),
-    ("Edge:", Tab::Attributes),
-    ("Magic:", Tab::Attributes),
-    ("Resonance:", Tab::Attributes),
-    ("skill", Tab::Skills),
-    ("knowledge", Tab::Skills),
-    ("free knowledge", Tab::Skills),
-    ("native language", Tab::Skills),
-    ("no native language", Tab::Skills),
-    ("quality", Tab::Qualities),
-    ("positive qualities", Tab::Qualities),
-    ("negative qualities", Tab::Qualities),
-    ("spirit affinity", Tab::Qualities),
-    ("only one", Tab::Qualities),
-    ("matrix action", Tab::Qualities),
-    ("contact", Tab::Contacts),
-    ("gear", Tab::Gear),
-    ("nuyen", Tab::Gear),
-    ("lifestyle", Tab::Lifestyle),
-    ("entertainment", Tab::Lifestyle),
-    ("Essence", Tab::Gear),
-    ("foci:", Tab::Gear),
-    ("complex form", Tab::Resonance),
-    ("sprite", Tab::Resonance),
-    ("drake", Tab::Drake),
-    ("spell", Tab::Magic),
-    ("preparation", Tab::Magic),
-    ("ritual", Tab::Magic),
-    ("tradition", Tab::Magic),
-    ("mentor", Tab::Magic),
-    ("book", Tab::Rules),
-    ("ruleset", Tab::Rules),
-    ("option", Tab::Rules),
-    ("choice", Tab::Rules),
-];
-
-/// Parts of messages about adept powers, which name their subject later on.
-const POWER_PARTS: [&str; 3] = ["power", "Power Points", "Way discounts"];
-/// The same for the rest of the Magic tab.
-const MAGIC_PARTS: [&str; 4] = [
-    "needs a tradition",
-    "free spells",
-    "swapped spells",
-    "free skill",
-];
-
-/// Parts of quality messages about what another tab sets.
-const SET_ELSEWHERE: [(&str, Tab); 6] = [
-    ("only one Way", Tab::Magic),
-    ("only one mentor", Tab::Magic),
-    ("drake type", Tab::Drake),
-    ("drake power", Tab::Drake),
-    (" element", Tab::Drake),
-    ("owes", Tab::Drake),
-];
-
-/// The tab that sets the quality a message starts with, when that is not Qualities.
-fn quality_set_on(rules: &Rules, text: &str) -> Option<Tab> {
-    let (id, _) = text.strip_prefix("quality `")?.split_once('`')?;
-    picked_on(rules, rules.qualities.iter().find(|q| q.id == id)?)
-}
-
-fn problem_tab(rules: &Rules, text: &str, shown: &[Tab]) -> Tab {
-    let text = text.strip_prefix("unknown ").unwrap_or(text);
-    let subject = SUBJECTS.iter().find(|(start, _)| text.starts_with(start));
-    let elsewhere = SET_ELSEWHERE
-        .iter()
-        .find(|(part, tab)| text.contains(part) && shown.contains(tab))
-        .map(|(_, tab)| *tab)
-        .or_else(|| quality_set_on(rules, text).filter(|tab| shown.contains(tab)));
-    let tab = if let (Some((_, Tab::Qualities)), Some(tab)) = (subject, elsewhere) {
-        tab
-    } else if let Some((_, tab)) = subject {
-        *tab
-    } else if text.contains("free complex forms") {
-        Tab::Resonance
-    } else if POWER_PARTS
-        .iter()
-        .chain(&MAGIC_PARTS)
-        .any(|part| text.contains(part))
-    {
-        // Free skills are chosen on the tab of the character's own attribute.
-        if shown.contains(&Tab::Magic) {
-            Tab::Magic
-        } else {
-            Tab::Resonance
+/// The first shown tab that sets what the area is about; the rest is on the Creation tab.
+fn tab_of(rules: &Rules, area: &Area, shown: &[Tab]) -> Tab {
+    let tabs = match area {
+        Area::Creation => [Tab::Creation; 2],
+        Area::Attributes => [Tab::Attributes; 2],
+        Area::Skills | Area::Knowledge => [Tab::Skills; 2],
+        Area::Qualities => [Tab::Qualities; 2],
+        Area::Quality(id) => {
+            let quality = rules.qualities.iter().find(|q| q.id == *id);
+            let tab = quality.and_then(|q| picked_on(rules, q));
+            [tab.unwrap_or(Tab::Qualities), Tab::Qualities]
         }
-    } else {
-        Tab::Creation
+        Area::Drake => [Tab::Drake, Tab::Qualities],
+        Area::Contacts => [Tab::Contacts; 2],
+        Area::Gear | Area::Item(_) | Area::Essence | Area::Foci => [Tab::Gear; 2],
+        Area::Lifestyle => [Tab::Lifestyle; 2],
+        Area::Magic | Area::Powers => [Tab::Magic; 2],
+        // On the tab of the character's own attribute.
+        Area::FreeSkills => [Tab::Magic, Tab::Resonance],
+        Area::Resonance => [Tab::Resonance; 2],
+        Area::Rules => [Tab::Rules; 2],
     };
-    if shown.contains(&tab) {
-        tab
-    } else {
-        Tab::Creation
-    }
+    let tab = tabs.into_iter().find(|tab| shown.contains(tab));
+    tab.unwrap_or(Tab::Creation)
 }
 
 /// Karma, points left and problems, beside every tab.
@@ -330,7 +230,7 @@ fn to_fix(rules: &Rules, problems: Vec<Problem>, cx: &mut Context<Persona>) -> D
         return section.child(muted("Nothing left to fix.", cx));
     }
     let rows = problems.into_iter().enumerate().map(|(i, problem)| {
-        let area = gear_named_in(rules, &problem.text);
+        let area = gear_area_of(rules, &problem.area);
         let theme = cx.theme();
         let (icon, color) = if problem.error {
             (IconName::CircleAlert, theme.danger)
@@ -338,8 +238,9 @@ fn to_fix(rules: &Rules, problems: Vec<Problem>, cx: &mut Context<Persona>) -> D
             (IconName::TriangleAlert, theme.warning)
         };
         let tab = problem.tab;
-        let knowledge = problem.about_knowledge();
-        let powers = problem.about_powers();
+        // The view of the tab it is fixed in.
+        let knowledge = problem.area == Area::Knowledge;
+        let powers = problem.area == Area::Powers;
         let text = capitalized(&with_names(rules, &problem.text));
         let content = div()
             .h_flex()
@@ -426,12 +327,13 @@ mod tests {
 
     /// The tabs of the problems the character has after `edit`.
     #[track_caller]
-    fn assert_tab(edit: impl FnOnce(&mut Character), message: &str, tab: Tab) {
+    fn assert_tab(edit: impl FnOnce(&mut Character), message: &str, tab: Tab) -> Area {
         let (rules, mut c) = rules_and_human();
         edit(&mut c);
         let problems = problems(&rules, &c, &ALL);
         let found = problems.iter().find(|p| p.text.contains(message));
         assert_eq!(found.map(|p| p.tab), Some(tab), "{message}: {problems:#?}");
+        found.unwrap().area.clone()
     }
 
     fn type_of(c: &mut Character, kind: &str) {
@@ -449,7 +351,8 @@ mod tests {
     #[test]
     fn problems_open_the_tab_they_are_on() {
         assert_tab(|_| (), "Body: missing", Tab::Attributes);
-        assert_tab(natural, "no native language", Tab::Skills);
+        let language = assert_tab(natural, "no native language", Tab::Skills);
+        assert_eq!(language, Area::Knowledge);
         assert_tab(natural, "Karma:", Tab::Creation);
         let book = |c: &mut Character| c.rules.books.push("x".into());
         assert_tab(book, "unknown book", Tab::Rules);
@@ -502,7 +405,8 @@ mod tests {
             "needs a tradition",
             Tab::Magic,
         );
-        assert_tab(|c| type_of(c, ADEPT), "Power Points:", Tab::Magic);
+        let points = assert_tab(|c| type_of(c, ADEPT), "Power Points:", Tab::Magic);
+        assert_eq!(points, Area::Powers);
         let priority = |c: &mut Character| {
             natural(c);
             c.creation = Creation::Priority {
@@ -558,70 +462,22 @@ mod tests {
     }
 
     #[test]
-    fn skill_problems_open_their_view() {
+    fn hidden_tabs_leave_problems_to_others() {
         let (rules, _) = rules_and_human();
-        let view = |text: &str| {
-            Problem {
-                tab: problem_tab(&rules, text, &ALL),
-                error: true,
-                text: text.into(),
-            }
-            .about_knowledge()
-        };
-        assert!(view("no native language"));
-        assert!(view("knowledge `Law`: above 6"));
-        assert!(view("free knowledge points: 0 spent"));
-        assert!(!view("unknown skill `guns`"));
-        assert!(!view("skill group points: 0 spent"));
-        assert!(!view("Logic: above 6"));
-    }
-
-    #[test]
-    fn magic_problems_open_their_view() {
-        let (rules, _) = rules_and_human();
-        let view = |text: &str| {
-            Problem {
-                tab: problem_tab(&rules, text, &ALL),
-                error: true,
-                text: text.into(),
-            }
-            .about_powers()
-        };
-        assert!(view("Power Points: 1 unspent"));
-        assert!(view("Way discounts: 4, at most 3"));
-        assert!(view(
-            "mentor: free power `adept-power/killing-hands` not picked"
-        ));
-        assert!(!view("magician: needs a tradition"));
-        assert!(!view("spell `spell/powerbolt`: listed twice"));
-        assert!(!view("unknown preparation `spell/powerball`"));
-    }
-
-    #[test]
-    fn quality_ids_and_hidden_tabs_do_not_mislead() {
-        let (rules, _) = rules_and_human();
-        assert_eq!(
-            problem_tab(&rules, "drake: owed", &[Tab::Creation]),
-            Tab::Creation
-        );
-        let named = "quality `quality/elemental-focus`: requirements not met";
-        assert_eq!(problem_tab(&rules, named, &ALL), Tab::Qualities);
-        let element = "quality `quality/drake`: unknown element `x`";
-        assert_eq!(problem_tab(&rules, element, &ALL), Tab::Drake);
-        // The mentor's skill is chosen beside it; without a Magic tab only Qualities has it.
-        let mentor = "quality `quality/mentor-spirit`: needs a skill";
-        assert_eq!(problem_tab(&rules, mentor, &ALL), Tab::Magic);
-        assert_eq!(
-            problem_tab(&rules, mentor, &[Tab::Qualities]),
-            Tab::Qualities
-        );
-        let drake = "quality `quality/drake`: requirements not met";
-        assert_eq!(problem_tab(&rules, drake, &ALL), Tab::Creation);
-        let shown = [Tab::Creation, Tab::Resonance];
-        assert_eq!(
-            problem_tab(&rules, "free skill `x`", &shown),
-            Tab::Resonance
-        );
+        let quality = |id: &str| Area::Quality(id.into());
+        let mentor = quality(MENTOR_SPIRIT);
+        for (area, shown, tab) in [
+            (Area::Drake, &[Tab::Creation][..], Tab::Creation),
+            (Area::Drake, &[Tab::Qualities], Tab::Qualities),
+            (quality("quality/elemental-focus"), &ALL, Tab::Qualities),
+            (quality("quality/drake"), &ALL, Tab::Creation),
+            // Without a Magic tab only Qualities has the mentor.
+            (mentor.clone(), &ALL, Tab::Magic),
+            (mentor, &[Tab::Qualities], Tab::Qualities),
+            (Area::FreeSkills, &[Tab::Resonance], Tab::Resonance),
+        ] {
+            assert_eq!(tab_of(&rules, &area, shown), tab, "{area:?}");
+        }
     }
 
     #[test]

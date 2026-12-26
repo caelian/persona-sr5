@@ -46,7 +46,7 @@ fn slaves_defend_with_the_better_of_each_rating() {
     // Against a direct connection no master helps.
     c.gear[0].offline = true;
     assert_eq!(defense(&rules, &c, 0), [2, 2, 7, 4]);
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
 }
 
 #[test]
@@ -59,7 +59,7 @@ fn commlinks_and_decks_have_three_slaves_a_point() {
     assert!(slaving_stopped_by(&rules, &c, 0).is_some());
     c.gear[0].slaved = true;
     assert_eq!(slaves(&c), Some((16, 15)));
-    let errors = c.creation_report(&rules).errors;
+    let errors = c.creation_report(&rules).errors.texts();
     let problem = format!("gear `{LINK}`: has 16 slaves, at most 15");
     assert!(errors.contains(&problem), "{errors:?}");
     c.gear[0].offline = true;
@@ -123,7 +123,7 @@ fn without_its_electronics_an_item_is_no_slave() {
     assert!(c.master(&rules, &c.gear[0]).is_some());
     c.gear[0].with.clear();
     assert!(c.master(&rules, &c.gear[0]).is_none());
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
 }
 
 #[test]

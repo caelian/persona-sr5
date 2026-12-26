@@ -126,18 +126,17 @@ impl GearArea {
     }
 }
 
-/// The area of the item a problem names ("gear `armor/helmet`: …"), or of the Essence or the foci.
-pub(super) fn gear_named_in(rules: &Rules, problem: &str) -> Option<GearArea> {
-    if problem.starts_with("Essence") {
-        return Some(GearArea::Implants);
+/// The area to open for a problem, if it is about one.
+pub(super) fn gear_area_of(rules: &Rules, problem: &Area) -> Option<GearArea> {
+    match problem {
+        Area::Essence => Some(GearArea::Implants),
+        Area::Foci => Some(GearArea::Magical),
+        Area::Item(id) => {
+            let gear = rules.gear.iter().find(|g| g.id == *id);
+            Some(gear.map_or(GearArea::General, |g| GearArea::of(g.category)))
+        }
+        _ => None,
     }
-    if problem.starts_with("foci:") {
-        return Some(GearArea::Magical);
-    }
-    let (_, named) = problem.split_once("gear `")?;
-    let (id, _) = named.split_once('`')?;
-    let gear = rules.gear.iter().find(|g| g.id == id);
-    Some(gear.map_or(GearArea::General, |g| GearArea::of(g.category)))
 }
 
 /// What a cyberlimb has values of its own for.
@@ -2349,14 +2348,11 @@ mod tests {
     #[test]
     fn problems_open_the_area_of_their_item() {
         let (rules, _) = rules_and_human();
-        let area = |text| gear_named_in(&rules, text);
-        assert_eq!(
-            area("gear `armor/helmet`: is not worn"),
-            Some(GearArea::Armor)
-        );
-        assert_eq!(area("unknown gear `x`"), Some(GearArea::General));
-        assert_eq!(area("gear: 5 nuyen spent, 0 available"), None);
-        let essence = area("Essence: 0 left, must stay above 0");
-        assert_eq!(essence, Some(GearArea::Implants));
+        let area = |problem| gear_area_of(&rules, &problem);
+        let item = |id: &str| area(Area::Item(id.into()));
+        assert_eq!(item("armor/helmet"), Some(GearArea::Armor));
+        assert_eq!(item("x"), Some(GearArea::General));
+        assert_eq!(area(Area::Gear), None);
+        assert_eq!(area(Area::Essence), Some(GearArea::Implants));
     }
 }

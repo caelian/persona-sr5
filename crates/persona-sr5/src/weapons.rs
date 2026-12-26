@@ -616,7 +616,7 @@ mod tests {
             power("adept-power/penetrating-strike", None, Some(2)),
             power("adept-power/missile-mastery", None, None),
         ];
-        assert_eq!(adept.check(&rules), Vec::<String>::new());
+        assert_eq!(adept.check(&rules), Vec::new());
         let pick = |id: &str| new_pick(rules.gear.iter().find(|g| g.id == id).unwrap());
         let texts = |id: &str| {
             let pick = pick(id);

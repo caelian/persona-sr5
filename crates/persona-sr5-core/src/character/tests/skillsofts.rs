@@ -23,7 +23,7 @@ fn with(rules: &Rules, gear: Vec<GearPick>) -> Character {
     for pick in gear {
         c.add_gear(rules, pick);
     }
-    assert_eq!(c.check(rules), Vec::<String>::new());
+    assert_eq!(c.check(rules).texts(), Vec::<String>::new());
     c
 }
 
@@ -41,7 +41,7 @@ fn soft_used(c: &Character, rules: &Rules, skill: &str) -> Option<i32> {
 }
 
 fn problems(c: &Character, rules: &Rules) -> Vec<String> {
-    let errors = c.creation_report(rules).errors.into_iter();
+    let errors = c.creation_report(rules).errors.texts().into_iter();
     let soft = |e: &String| e.contains("soft`") || e.contains("cyber/skilljack`");
     errors
         .filter(|e| soft(e) && !e.contains("availability"))
@@ -175,7 +175,7 @@ fn activesofts_replace_skills_with_skillwires() {
     let magical = activesoft("skill/spellcasting", 1);
     c.gear.push(magical);
     assert_eq!(
-        c.check(&rules),
+        c.check(&rules).texts(),
         ["gear `software/activesoft`: not for the skill `skill/spellcasting`"]
     );
 }

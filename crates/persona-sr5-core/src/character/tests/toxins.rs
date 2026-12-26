@@ -14,7 +14,7 @@ fn with(gear: &str) -> Character {
 }
 
 fn problems(gear: &str) -> Vec<String> {
-    with(gear).check(&rules())
+    with(gear).check(&rules()).texts()
 }
 
 #[test]
@@ -78,7 +78,7 @@ fn toxins_do_their_power_as_damage() {
     let both = holding("ammo/injection-darts", 1, "gamma-scopolamine")
         + &holding("ammo/injection-darts", 1, "narcoject");
     let mut c = with(&(pistol("narcoject") + &both));
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     assert_eq!(shot(&c), shown(Some("15S"), Some(("narcoject", 15))));
     c.qualities
         .push(toml::from_str("id = \"quality/poisoner\"").unwrap());

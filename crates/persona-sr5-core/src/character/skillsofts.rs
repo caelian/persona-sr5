@@ -99,7 +99,7 @@ impl Character {
         for soft in self.skillsofts_on(rules) {
             last = Some(soft);
             if let Some(misfit) = self.skillsoft_misfit(rules, soft) {
-                let problem = format!("gear `{}`: {misfit}", soft.id);
+                let problem = Problem::of_item(&soft.id, misfit);
                 if !report.errors.contains(&problem) {
                     report.errors.push(problem);
                 }
@@ -108,9 +108,9 @@ impl Character {
         if let (Some(soft), Some((used, max))) = (last, self.skillsoft_load(rules))
             && used > max
         {
-            let problem = format!(
-                "gear `{}`: skillsofts run at {used} in all, the skilljack at most {max}",
-                soft.id
+            let problem = Problem::of_item(
+                &soft.id,
+                format!("skillsofts run at {used} in all, the skilljack at most {max}"),
             );
             report.errors.push(problem);
         }

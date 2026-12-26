@@ -5,7 +5,7 @@ use super::*;
 fn assert_check(rules: &Rules, from: &str, to: &str, message: &str) {
     assert!(PRIORITY.contains(from), "no `{from}` in the fixture");
     let character = Character::from_toml(&PRIORITY.replacen(from, to, 1)).unwrap();
-    let errors = character.check(rules);
+    let errors = character.check(rules).texts();
     assert!(
         errors.iter().any(|e| e.contains(message)),
         "no `{message}` in {errors:#?}"
@@ -21,7 +21,7 @@ fn assert_check(rules: &Rules, from: &str, to: &str, message: &str) {
 #[test]
 fn check_passes_fixture() {
     let character = Character::from_toml(PRIORITY).unwrap();
-    assert_eq!(character.check(&rules()), Vec::<String>::new());
+    assert_eq!(character.check(&rules()).texts(), Vec::<String>::new());
 }
 
 #[test]
@@ -90,6 +90,7 @@ fn check_magic() {
         Character::from_toml(&magical(PRIORITY, magic, attributes))
             .unwrap()
             .check(&rules)
+            .texts()
     };
     assert_eq!(
         errors("type = \"magic-type/adept\"", "magic = 6\n"),
@@ -129,7 +130,10 @@ fn check_magic() {
         .replacen("magic = \"E\"", "magic = \"B\"", 1)
         .replacen("edge = 3\n", "edge = 2\nmagic = 1\n", 1);
     assert_eq!(
-        Character::from_toml(&adept_b).unwrap().check(&rules),
+        Character::from_toml(&adept_b)
+            .unwrap()
+            .check(&rules)
+            .texts(),
         ["Magic: more points than ranks above the starting rating"]
     );
 }
@@ -145,7 +149,7 @@ fn check_free_skills() {
             assert!(text.contains(from), "no `{from}` in the fixture");
             text = text.replacen(from, to, 1);
         }
-        Character::from_toml(&text).unwrap().check(&rules)
+        Character::from_toml(&text).unwrap().check(&rules).texts()
     };
     // Adept at B: one free skill at 4; pistols is the first rating 6 entry.
     let pistols = "rating = 6\npoints = 6";
@@ -180,7 +184,7 @@ fn check_free_skills() {
         "type = \"magic-type/technomancer\"\nfree-skills = [\"skill/hacking\"]",
         "resonance = 3\n",
     );
-    let errors = Character::from_toml(&techno).unwrap().check(&rules);
+    let errors = Character::from_toml(&techno).unwrap().check(&rules).texts();
     assert!(
         errors.contains(
             &"magic type `magic-type/technomancer`: free skills need priority or sum-to-ten"
@@ -201,6 +205,7 @@ fn check_points_need_priority() {
         Character::from_toml(&text)
             .unwrap()
             .check(&rules)
+            .texts()
             .into_iter()
             .any(|e| e.starts_with(field) && e.contains("points need priority"))
     };
@@ -395,7 +400,7 @@ fn check_quality_picks() {
         &category("on-the-lam"),
     );
     let character = Character::from_toml(&PRIORITY.replacen(allergy, &home, 1)).unwrap();
-    assert_eq!(character.check(&rules), Vec::<String>::new());
+    assert_eq!(character.check(&rules).texts(), Vec::<String>::new());
     // Without karma parts, `detail` tells the picks apart.
     let practice = |a: &str, b: &str| {
         let twice = twice(
@@ -404,7 +409,7 @@ fn check_quality_picks() {
             &format!("detail = \"{b}\""),
         );
         let text = PRIORITY.replacen(allergy, &twice, 1) + "\n[rules]\nbooks = [\"book/ht\"]\n";
-        Character::from_toml(&text).unwrap().check(&rules)
+        Character::from_toml(&text).unwrap().check(&rules).texts()
     };
     assert_eq!(practice("Sneaking", "Hacking"), Vec::<String>::new());
     assert_eq!(
@@ -419,7 +424,7 @@ fn check_spell_picks() {
     let errors = |spells: &str| {
         let magic = format!("type = \"magic-type/magician\"\n{spells}");
         let text = magical(PRIORITY, &magic, "magic = 2\n") + "\n[rules]\nbooks = [\"book/sg\"]\n";
-        let mut e = Character::from_toml(&text).unwrap().check(&rules);
+        let mut e = Character::from_toml(&text).unwrap().check(&rules).texts();
         e.retain(|e| {
             ["spell", "ritual", "preparation", "spirit type"]
                 .iter()
@@ -486,7 +491,7 @@ fn check_complex_form_picks() {
     let errors = |forms: &str| {
         let magic = format!("type = \"magic-type/technomancer\"\n{forms}");
         let text = magical(PRIORITY, &magic, "resonance = 2\n");
-        let mut e = Character::from_toml(&text).unwrap().check(&rules);
+        let mut e = Character::from_toml(&text).unwrap().check(&rules).texts();
         e.retain(|e| e.contains("complex form"));
         e
     };
@@ -515,7 +520,7 @@ fn check_power_picks() {
     let errors = |powers: &str| {
         let magic = format!("type = \"magic-type/adept\"\npower = [{powers}]");
         let text = magical(BRICK, &magic, "magic = 6\n") + "\n[rules]\nbooks = [\"book/sg\"]\n";
-        let mut e = Character::from_toml(&text).unwrap().check(&rules);
+        let mut e = Character::from_toml(&text).unwrap().check(&rules).texts();
         e.retain(|e| e.contains("power"));
         e
     };
@@ -641,7 +646,7 @@ fn check_allowed_books() {
     };
     let errors = |rules: &Rules, books: &str| {
         let text = format!("{PRIORITY}\n[rules]\nbooks = [{books}]\n");
-        Character::from_toml(&text).unwrap().check(rules)
+        Character::from_toml(&text).unwrap().check(rules).texts()
     };
     let disallowed = "skill `skill/pistols`: not in the allowed books".to_owned();
     // Only the German text moved: the English one still cites Core.

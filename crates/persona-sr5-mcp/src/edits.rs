@@ -545,7 +545,7 @@ fn checked(
     let before = c.check(rules);
     change(c);
     let problem = c.check(rules).into_iter().find(|p| !before.contains(p));
-    problem.map_or(Ok(()), Err)
+    problem.map_or(Ok(()), |p| Err(p.text))
 }
 
 /// The edit functions trust their caller, so ids and ranges are checked here; what is only

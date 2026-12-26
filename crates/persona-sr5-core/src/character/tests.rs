@@ -25,6 +25,16 @@ mod traits;
 mod vehicles;
 mod weapons;
 
+trait Texts {
+    fn texts(&self) -> Vec<String>;
+}
+
+impl Texts for Vec<Problem> {
+    fn texts(&self) -> Vec<String> {
+        self.iter().map(|p| p.text.clone()).collect()
+    }
+}
+
 /// The pool's bonuses of the kind, as condition and amount.
 fn of(pool: &DicePool, kind: BonusKind) -> Vec<(Option<String>, i32)> {
     let bonuses = pool.bonuses.iter().filter(|b| b.kind == kind);
@@ -352,6 +362,7 @@ fn rule_choices_round_trip() {
     assert!(
         character
             .check(&rules)
+            .texts()
             .contains(&"unknown ruleset `nope`".to_owned())
     );
     let saved = Character::from_toml(&character.to_toml().unwrap()).unwrap();
@@ -455,7 +466,7 @@ parts = { prevalence = "common", severity = "mild" }
 fn converted(rules: &Rules, text: &str, sum_to_ten: bool) -> Character {
     let mut character = Character::from_toml(text).unwrap();
     character.convert_from_point_buy(rules, sum_to_ten);
-    assert_eq!(character.check(rules), Vec::<String>::new());
+    assert_eq!(character.check(rules).texts(), Vec::<String>::new());
     character
 }
 

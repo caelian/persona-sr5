@@ -26,8 +26,8 @@ fn weapon(id: &str, modifications: &str) -> String {
 
 fn problems(c: &Character) -> Vec<String> {
     let report = c.creation_report(&rules());
-    let mut problems = report.errors;
-    problems.extend(c.check(&rules()));
+    let mut problems = report.errors.texts();
+    problems.extend(c.check(&rules()).texts());
     problems.retain(|p| p.contains("modif"));
     problems
 }
@@ -137,34 +137,34 @@ fn a_dead_sin_comes_with_the_quality() {
     assert_eq!(c.nuyen_spent(&rules), paid);
     assert_eq!(sin.availability(&rules).number, 0);
     // Only the names are missing.
-    let problems = c.check(&rules);
+    let problems = c.check(&rules).texts();
     assert_eq!(problems.len(), 5);
     assert!(problems.iter().all(|p| p.ends_with("needs a detail")));
     c.gear[0].detail = Some("Jane Doe".into());
     for part in &mut c.gear[0].with {
         part.detail = Some("Firearms".into());
     }
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
 
     // Bought licences don't change what it is, less than it came with does.
     let mut bought = c.gear[0].with[0].clone();
     bought.factory = false;
     c.gear[0].with.push(bought);
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     assert!(c.nuyen_spent(&rules) > paid);
     let mut less = c.clone();
     less.gear[0].with.remove(0);
-    assert_eq!(less.check(&rules).len(), 2);
+    assert_eq!(less.check(&rules).texts().len(), 2);
 
     let i = c.qualities.iter().position(|q| q.id == pick.id).unwrap();
     let mut orphan = c.clone();
     orphan.qualities.remove(i);
     let expected = "gear `identity/fake-sin`: does not come with anything";
-    assert_eq!(orphan.check(&rules), [expected]);
+    assert_eq!(orphan.check(&rules).texts(), [expected]);
     let before = c.clone();
     qualities::remove(&rules, &mut c, i);
     assert_eq!(c.gear, []);
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     // The licence that was paid for goes along.
     let lost = crate::edit::losses(&rules, &before, &c);
     assert_eq!(lost, ["Fake license"]);

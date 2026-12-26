@@ -3,7 +3,7 @@ use super::*;
 /// A point-buy character with this in the file, and the first lifestyle's cost a month.
 fn month(rules: &Rules, metatype: &str, picks: &str) -> u32 {
     let c = character(metatype, picks);
-    assert_eq!(c.check(rules), Vec::<String>::new(), "{picks}");
+    assert_eq!(c.check(rules).texts(), Vec::<String>::new(), "{picks}");
     c.lifestyle_costs(rules)[0].month
 }
 
@@ -151,7 +151,7 @@ fn lifestyle_problems() {
         ),
     ] {
         let c = character("metatype/human", &format!("[[lifestyle]]\n{pick}"));
-        assert_eq!(c.check(&rules), [problem]);
+        assert_eq!(c.check(&rules).texts(), [problem]);
         // A broken one still has a cost.
         assert!(c.nuyen_spent(&rules) <= 3_000);
     }
@@ -169,7 +169,10 @@ fn home(id: &str, more: &str, entertainments: &[&str]) -> String {
 
 /// What the creation report says about the homes.
 fn report(rules: &Rules, picks: &str) -> Vec<String> {
-    let problems = character("metatype/human", picks).problems(rules).errors;
+    let problems = character("metatype/human", picks)
+        .problems(rules)
+        .errors
+        .texts();
     problems
         .into_iter()
         .filter(|p| p.starts_with("lifestyle"))
@@ -514,7 +517,8 @@ fn the_advanced_rules_need_their_book() {
         "raised.security = 1",
         &["entertainment/gym"],
     ))
-    .check(&rules);
+    .check(&rules)
+    .texts();
     let has = |text: &str| raised.iter().any(|p| p.contains(text));
     assert!(has("raised levels: needs the book `book/rf`"), "{raised:?}");
     assert!(
@@ -528,7 +532,13 @@ fn the_advanced_rules_need_their_book() {
         &[],
     ));
     let problem = "lifestyle `lifestyle/street`: lifestyle option `lifestyle-option/cramped` not with lifestyle `lifestyle/street`";
-    assert!(street.problems(&rules).errors.contains(&problem.to_owned()));
+    assert!(
+        street
+            .problems(&rules)
+            .errors
+            .texts()
+            .contains(&problem.to_owned())
+    );
     let advanced = report(
         &rules,
         &home(
@@ -549,8 +559,8 @@ fn with_hard_targets(picks: &str) -> Character {
 
 /// The errors and the creation report of the homes.
 fn all_problems(rules: &Rules, c: &Character) -> Vec<String> {
-    let mut problems = c.check(rules);
-    problems.extend(c.problems(rules).errors);
+    let mut problems = c.check(rules).texts();
+    problems.extend(c.problems(rules).errors.texts());
     problems.retain(|p| p.starts_with("lifestyle"));
     problems
 }
@@ -654,7 +664,7 @@ fn entertainments_without_points() {
     let mut without = bought("lifestyle/high", "entertainment/gym", "");
     without.rules.allow_book("book/ht", false);
     let problem = "lifestyle `lifestyle/high`: entertainment `entertainment/gym` without points: needs the book `book/ht`";
-    assert_eq!(without.check(&rules), [problem]);
+    assert_eq!(without.check(&rules).texts(), [problem]);
 }
 
 #[test]
@@ -733,7 +743,7 @@ fn hard_targets_options() {
     ));
     alone.rules.allow_book("book/rf", false);
     let problem = "lifestyle `lifestyle/low`: lifestyle option `lifestyle-option/lax-security`: needs the book `book/rf`";
-    assert!(alone.check(&rules).contains(&problem.to_owned()));
+    assert!(alone.check(&rules).texts().contains(&problem.to_owned()));
 }
 
 fn month_of(rules: &Rules, picks: &str) -> u32 {

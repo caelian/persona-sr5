@@ -266,7 +266,7 @@ mod tests {
             [[gear.with]]\nid = \"vision/enhancement\"\nrating = 2\n";
         let mut c = Character::from_toml(&(human.to_toml().unwrap() + picks)).unwrap();
         c.attributes = NATURAL.map(|a| (a, 3)).into();
-        assert_eq!(c.check(&rules), Vec::<String>::new());
+        assert_eq!(c.check(&rules), Vec::new());
         let text = |skill: &str| {
             let pool = c.dice_pool(&rules, skill, None).unwrap();
             (sum_text(&pool.base), groups(&rules, &pool.bonuses))

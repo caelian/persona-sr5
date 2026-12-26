@@ -249,9 +249,12 @@ impl GearPick {
     }
 
     /// Malformed picks in it; `host` is what it is part of.
-    pub(super) fn problems(&self, rules: &Rules, host: Option<&Gear>) -> Vec<String> {
+    pub(super) fn problems(&self, rules: &Rules, host: Option<&Gear>) -> Vec<Problem> {
         let Some(gear) = self.gear(rules) else {
-            return vec![format!("unknown gear `{}`", self.id)];
+            return vec![Problem {
+                area: Area::Item(self.id.clone()),
+                text: format!("unknown gear `{}`", self.id),
+            }];
         };
         let mut problems = Vec::new();
         match (gear.ratings, self.rating) {
@@ -428,9 +431,7 @@ impl GearPick {
             }
             _ => {}
         }
-        let own = problems
-            .into_iter()
-            .map(|p| format!("gear `{}`: {p}", self.id));
+        let own = problems.into_iter().map(|p| Problem::of_item(&self.id, p));
         let parts = self.with.iter().flat_map(|p| p.problems(rules, Some(gear)));
         own.chain(parts).collect()
     }
@@ -587,7 +588,7 @@ impl Character {
         };
         for pick in self.gear.iter().flat_map(graded) {
             if let Some(excess) = self.gear_excess(rules, &pick) {
-                report.errors.push(format!("gear `{}`: {excess}", pick.id));
+                report.errors.push(Problem::of_item(&pick.id, excess));
             }
         }
         self.modifications_report(rules, report);
@@ -602,11 +603,11 @@ impl Character {
         let carry = rules.creation.nuyen_carry_over_max;
         if spent > budget {
             let problem = format!("gear: {spent} nuyen spent, {budget} available");
-            report.errors.push(problem);
+            report.errors.add(Area::Gear, problem);
         } else if budget - spent > carry {
             let left = budget - spent;
             let problem = format!("gear: {left} nuyen unspent, only {carry} carry over");
-            report.warnings.push(problem);
+            report.warnings.add(Area::Gear, problem);
         }
     }
 }

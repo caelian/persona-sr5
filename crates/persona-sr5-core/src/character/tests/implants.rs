@@ -22,7 +22,7 @@ fn more(c: &Character, rules: &Rules, attribute: Attribute) -> i32 {
 }
 
 fn about_gear(c: &Character, rules: &Rules) -> Vec<String> {
-    let errors = c.creation_report(rules).errors.into_iter();
+    let errors = c.creation_report(rules).errors.texts().into_iter();
     let apart = |e: &String| !e.contains("availability") && !e.contains("nuyen");
     errors
         .filter(|e| e.starts_with("gear") && apart(e))
@@ -42,7 +42,7 @@ fn implants_raise_attributes_and_values() {
         ("cyber/bone-lacing-titanium", 0),
         ("bio/synthacardium", 2),
     ]);
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     for (attribute, by) in [
         (Attribute::Strength, 2),
         (Attribute::Agility, 2),
@@ -89,7 +89,7 @@ fn one_of_incompatible_implants_is_in_use() {
     assert_eq!(more(&c, &rules, Attribute::Reaction), 1);
     assert_eq!(about_gear(&c, &rules), Vec::<String>::new());
     c.gear[0].stowed = false;
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     assert_eq!(
         about_gear(&c, &rules),
         ["gear `bio/synaptic-booster`: does not work with `cyber/wired-reflexes`"]
@@ -204,14 +204,14 @@ fn a_reflex_recorder_is_for_one_physical_skill() {
         recorder("skill/running", None),
         recorder("skill/swimming", None),
     ];
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     let running = skill_dice(&c, &rules, "skill/running");
     assert!(of(&running, BonusKind::Dice).contains(&(None, 1)));
     c.gear.push(recorder("skill/running", None));
     c.gear.push(recorder("skill/computer", None));
     c.gear.push(recorder("skill/exotic-melee-weapon", None));
     assert_eq!(
-        c.check(&rules),
+        c.check(&rules).texts(),
         [
             "gear `bio/reflex-recorder`: not for the skill `skill/computer`",
             "gear `bio/reflex-recorder`: needs a detail",
@@ -219,13 +219,13 @@ fn a_reflex_recorder_is_for_one_physical_skill() {
         ]
     );
     c.gear = vec![recorder("skill/exotic-melee-weapon", Some("Whip"))];
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
 }
 
 #[test]
 fn some_implants_leave_no_place_for_others() {
     let rules = rules();
-    let problems = |implants: &[(&str, u8)]| with(implants).check(&rules);
+    let problems = |implants: &[(&str, u8)]| with(implants).check(&rules).texts();
     assert_eq!(
         problems(&[("cyber/smartlink", 0), ("bio/cats-eyes", 0)]),
         ["gear `bio/cats-eyes`: no place beside `cyber/smartlink`"]
@@ -266,7 +266,7 @@ fn bioware_and_qualities() {
     );
     let mut c = with(&[("bio/damage-compensators", 1)]);
     c.qualities.push(quality("quality/high-pain-tolerance"));
-    let errors = c.creation_report(&rules).errors;
+    let errors = c.creation_report(&rules).errors.texts();
     assert!(
         errors
             .iter()

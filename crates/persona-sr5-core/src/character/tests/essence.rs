@@ -23,7 +23,11 @@ fn magic(c: &Character, rules: &Rules) -> (u8, u8, u32) {
 
 fn about_essence(c: &Character, rules: &Rules) -> Vec<String> {
     let report = c.creation_report(rules);
-    let lines = report.errors.into_iter().chain(report.warnings);
+    let lines = report
+        .errors
+        .texts()
+        .into_iter()
+        .chain(report.warnings.texts());
     lines.filter(|l| l.starts_with("Essence")).collect()
 }
 
@@ -60,13 +64,13 @@ fn grades_change_price_and_availability_of_the_parts_too() {
     let link = "[[gear]]\nid = \"cyber/commlink\"\ngrade = \"alphaware\"\n\
         [[gear.with]]\nid = \"device/renraku-sensei\"\n";
     let link = mundane(link);
-    assert_eq!(link.check(&rules), Vec::<String>::new());
+    assert_eq!(link.check(&rules).texts(), Vec::<String>::new());
     assert_eq!(link.nuyen_spent(&rules), 2400 + 1000);
     // A part's availability is reported at the implant's grade.
     let duplicate = "[[gear.with]]\nid = \"cyber/retinal-duplication\"\nrating = 1\n";
     let errors = |grade: &str| {
         let c = mundane(&format!("{EYES}grade = \"{grade}\"\n{duplicate}"));
-        let errors = c.creation_report(&rules).errors;
+        let errors = c.creation_report(&rules).errors.texts();
         let about = errors.into_iter().filter(|e| e.contains("availability"));
         about.collect::<Vec<_>>()
     };
@@ -109,7 +113,8 @@ fn essence_loss_comes_off_before_karma() {
     assert_eq!(adept.natural(&rules, body), adept.attributes[&body]);
     let above = brick("magic-type/magician", 7, EYES)
         .creation_report(&rules)
-        .errors;
+        .errors
+        .texts();
     assert!(above.contains(&"Magic: above maximum 5".to_owned()));
 }
 
@@ -123,8 +128,8 @@ fn conversion_keeps_the_reduced_rating() {
         assert!(c.magic_option(&rules).is_some());
         assert_eq!(c.natural(&rules, Attribute::Magic), before);
         let wrong = |e: &String| e.contains("Magic:");
-        assert!(!c.check(&rules).iter().any(wrong));
-        assert!(!c.creation_report(&rules).errors.iter().any(wrong));
+        assert!(!c.check(&rules).texts().iter().any(wrong));
+        assert!(!c.creation_report(&rules).errors.texts().iter().any(wrong));
     }
 }
 
@@ -228,7 +233,7 @@ fn state_of_purity_needs_all_essence() {
             "type = \"magic-type/adept\"\npower = [{ id = \"adept-power/state-of-purity\" }]";
         let text = magical(BRICK, kind, "magic = 3\n") + "\n" + gear;
         let c = Character::from_toml(&text).unwrap();
-        let errors = c.creation_report(&rules).errors;
+        let errors = c.creation_report(&rules).errors.texts();
         errors.iter().filter(|e| e.contains("requirements")).count()
     };
     assert_eq!((errors(""), errors(EYES)), (0, 1));
@@ -259,7 +264,7 @@ fn implants_help_without_being_worn() {
         [[gear]]\nid = \"vision/glasses\"\nrating = 2\n\
         [[gear.with]]\nid = \"vision/enhancement\"\nrating = 2\n";
     let (with, without) = (mundane(gear), mundane(""));
-    assert_eq!(with.check(&rules), Vec::<String>::new());
+    assert_eq!(with.check(&rules).texts(), Vec::<String>::new());
     let dice = |c: &Character, skill| skill_dice(c, &rules, skill).total();
     let more = dice(&with, "skill/impersonation") - dice(&without, "skill/impersonation");
     assert_eq!(more, 2);
@@ -317,7 +322,7 @@ fn implant_problems() {
             "gear `cyber/smartlink`: takes no grade",
         ),
     ] {
-        assert_eq!(mundane(gear).check(&rules), [problem], "{gear}");
+        assert_eq!(mundane(gear).check(&rules).texts(), [problem], "{gear}");
     }
 }
 
@@ -325,7 +330,7 @@ fn implant_problems() {
 fn a_broken_rating_does_not_overflow() {
     let rules = rules();
     let mut c = brick("magic-type/magician", u8::MAX, EYES);
-    c.check(&rules);
+    c.check(&rules).texts();
     c.creation_report(&rules);
     c.convert_from_point_buy(&rules, false);
 }
@@ -339,7 +344,7 @@ fn what_goes_into_a_cybergun_costs_essence_or_the_capacity_of_the_limb() {
         part("cyber/silencer") + &part("cyber/external-clip-port")
     };
     let mut c = mundane(&format!("[[gear]]\n{gun}{}", parts("gear.with")));
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     assert_eq!(c.essence(&rules).to_string(), "5.65");
     assert_eq!(c.nuyen_spent(&rules), 5_900);
     c.gear[0].grade = Grade::Alphaware;
@@ -352,9 +357,12 @@ fn what_goes_into_a_cybergun_costs_essence_or_the_capacity_of_the_limb() {
         mundane(&format!("{arm}[[gear.with]]\n{gun}{parts}"))
     };
     let c = in_arm("cyber/synthetic-full-arm");
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     assert_eq!(c.gear[0].capacity_used(&rules), 7);
     assert_eq!(c.essence(&rules).to_string(), "5");
     let problem = "gear `cyber/synthetic-lower-arm`: parts need 7 Capacity, 5 available";
-    assert_eq!(in_arm("cyber/synthetic-lower-arm").check(&rules), [problem]);
+    assert_eq!(
+        in_arm("cyber/synthetic-lower-arm").check(&rules).texts(),
+        [problem]
+    );
 }

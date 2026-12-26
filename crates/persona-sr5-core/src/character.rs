@@ -36,6 +36,7 @@ mod model;
 mod modifications;
 mod network;
 mod pools;
+mod problem;
 mod programs;
 mod skills;
 mod skillsofts;
@@ -62,6 +63,7 @@ pub use model::*;
 pub use modifications::WeaponModification;
 pub use network::DeviceDefense;
 pub use pools::*;
+pub use problem::{Area, Problem};
 pub use programs::Agent;
 pub use toxins::ToxinValues;
 pub use vehicles::FactoryPart;
@@ -72,6 +74,7 @@ pub use magic::{
     ADEPT, ActivePower, Attack, FreePower, LATENT_DRACOMORPHOSIS, MENTOR_SPIRIT, MYSTIC_ADEPT,
     is_mastery, is_way, mentor_offers_skill, power_allows_skill, power_cost, ritual_spirit,
 };
+use problem::Problems;
 use skills::*;
 
 impl Character {

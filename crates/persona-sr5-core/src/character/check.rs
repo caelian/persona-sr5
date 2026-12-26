@@ -2,60 +2,74 @@ use super::*;
 
 impl Character {
     /// Unknown ids and malformed picks. Budgets and rating limits are not checked here.
-    pub fn check(&self, rules: &Rules) -> Vec<String> {
-        let mut errors = self.rule_choices(rules).err().unwrap_or_default();
+    pub fn check(&self, rules: &Rules) -> Vec<Problem> {
+        let mut errors = Vec::new();
+        let choices = self.rule_choices(rules).err();
+        errors.add_all(Area::Rules, choices.unwrap_or_default());
         let points_allowed = !matches!(self.creation, Creation::PointBuy { .. });
         let points_error = |what: &str| format!("{what}: points need priority or sum-to-ten");
 
         let metatype = rules.metatype(&self.metatype);
         if metatype.is_none() {
-            errors.push(format!("unknown metatype `{}`", self.metatype));
+            errors.add(
+                Area::Creation,
+                format!("unknown metatype `{}`", self.metatype),
+            );
         }
         match &self.magic {
             None => {
                 let start = self.magic_start(rules).map(|(a, _)| a);
                 if let Some(a) = start.filter(|a| !self.attributes.contains_key(a)) {
-                    errors.push(format!("{a:?}: missing"));
+                    errors.add(Area::Attributes, format!("{a:?}: missing"));
                 }
                 for attribute in self.attributes.keys().chain(self.attribute_points.keys()) {
                     if matches!(attribute, Attribute::Magic | Attribute::Resonance)
                         && start != Some(*attribute)
                     {
-                        errors.push(format!("{attribute:?}: needs a magic type"));
+                        errors.add(
+                            Area::Attributes,
+                            format!("{attribute:?}: needs a magic type"),
+                        );
                     }
                 }
             }
             Some(magic) => match rules.magic_types.iter().find(|t| t.id == magic.kind) {
-                None => errors.push(format!("unknown magic type `{}`", magic.kind)),
+                None => errors.add(
+                    Area::Creation,
+                    format!("unknown magic type `{}`", magic.kind),
+                ),
                 Some(kind) => {
                     let name = format!("magic type `{}`", kind.id);
                     match &magic.aspect {
                         None if !kind.aspects.is_empty() => {
-                            errors.push(format!("{name}: needs an aspect"));
+                            errors.add(Area::Creation, format!("{name}: needs an aspect"));
                         }
                         Some(a) if !kind.aspects.contains(a) => {
-                            errors.push(format!("{name}: cannot take aspect `{a}`"));
+                            errors.add(Area::Creation, format!("{name}: cannot take aspect `{a}`"));
                         }
                         _ => {}
                     }
                     if !self.attributes.contains_key(&kind.attribute) {
-                        errors.push(format!("{:?}: missing", kind.attribute));
+                        errors.add(Area::Attributes, format!("{:?}: missing", kind.attribute));
                     }
                     for other in [Attribute::Magic, Attribute::Resonance] {
                         if other != kind.attribute
                             && (self.attributes.contains_key(&other)
                                 || self.attribute_points.contains_key(&other))
                         {
-                            errors.push(format!("{other:?}: not with {name}"));
+                            errors.add(Area::Attributes, format!("{other:?}: not with {name}"));
                         }
                     }
                     if let Some(t) = &magic.tradition
                         && !rules.traditions.iter().any(|r| r.id == *t)
                     {
-                        errors.push(format!("unknown tradition `{t}`"));
+                        errors.add(Area::Magic, format!("unknown tradition `{t}`"));
                     }
                     if !points_allowed && !magic.free_skills.is_empty() {
-                        errors.push(format!("{name}: free skills need priority or sum-to-ten"));
+                        errors.add(
+                            Area::FreeSkills,
+                            format!("{name}: free skills need priority or sum-to-ten"),
+                        );
                     }
                 }
             },
@@ -65,11 +79,14 @@ impl Character {
         for (i, id) in free_skills.iter().enumerate() {
             let name = format!("free skill `{id}`");
             if !rules.skills.iter().any(|s| s.id == *id) {
-                errors.push(format!("unknown {name}"));
+                errors.add(Area::FreeSkills, format!("unknown {name}"));
             } else if free_skills[..i].contains(id) {
-                errors.push(format!("{name}: listed twice"));
+                errors.add(Area::FreeSkills, format!("{name}: listed twice"));
             } else if self.skills.iter().filter(|p| p.id == *id).count() != 1 {
-                errors.push(format!("{name}: needs exactly one [[skill]] entry"));
+                errors.add(
+                    Area::FreeSkills,
+                    format!("{name}: needs exactly one [[skill]] entry"),
+                );
             }
         }
         if let Some(magic) = &self.magic {
@@ -80,150 +97,172 @@ impl Character {
                 for (i, pick) in picks.iter().enumerate() {
                     let name = format!("{list} `{}`", pick.id);
                     let Some(spell) = rules.spells.iter().find(|s| s.id == pick.id) else {
-                        errors.push(format!("unknown {name}"));
+                        errors.add(Area::Magic, format!("unknown {name}"));
                         continue;
                     };
                     if picks[..i].contains(pick) {
-                        errors.push(format!("{name}: listed twice"));
+                        errors.add(Area::Magic, format!("{name}: listed twice"));
                     }
                     // Core p.287-288 / GRW p.281, p.293.
                     if let Some(problem) =
                         version_problem(rules, spell.version, pick.attribute, &pick.detail)
                     {
-                        errors.push(format!("{name}: {problem}"));
+                        errors.add(Area::Magic, format!("{name}: {problem}"));
                     }
                 }
             }
             for (i, pick) in magic.rituals.iter().enumerate() {
                 let name = format!("ritual `{}`", pick.id);
                 let Some(ritual) = rules.rituals.iter().find(|r| r.id == pick.id) else {
-                    errors.push(format!("unknown {name}"));
+                    errors.add(Area::Magic, format!("unknown {name}"));
                     continue;
                 };
                 if magic.rituals[..i].contains(pick) {
-                    errors.push(format!("{name}: listed twice"));
+                    errors.add(Area::Magic, format!("{name}: listed twice"));
                 }
                 if let Some(problem) = version_problem(rules, ritual.version, None, &pick.detail) {
-                    errors.push(format!("{name}: {problem}"));
+                    errors.add(Area::Magic, format!("{name}: {problem}"));
                 }
             }
             for (i, pick) in magic.complex_forms.iter().enumerate() {
                 let name = format!("complex form `{}`", pick.id);
                 let Some(form) = rules.complex_forms.iter().find(|f| f.id == pick.id) else {
-                    errors.push(format!("unknown {name}"));
+                    errors.add(Area::Resonance, format!("unknown {name}"));
                     continue;
                 };
                 if magic.complex_forms[..i].contains(pick) {
-                    errors.push(format!("{name}: listed twice"));
+                    errors.add(Area::Resonance, format!("{name}: listed twice"));
                 }
                 match (form.per_matrix_attribute, pick.matrix_attribute) {
-                    (true, None) => errors.push(format!("{name}: needs a `matrix-attribute`")),
-                    (false, Some(_)) => errors.push(format!("{name}: takes no version")),
+                    (true, None) => errors.add(
+                        Area::Resonance,
+                        format!("{name}: needs a `matrix-attribute`"),
+                    ),
+                    (false, Some(_)) => {
+                        errors.add(Area::Resonance, format!("{name}: takes no version"))
+                    }
                     _ => {}
                 }
             }
             for pick in &magic.sprites {
                 let name = format!("sprite `{}`", pick.id);
                 if pick.sprite(rules).is_none() {
-                    errors.push(format!("unknown {name}"));
+                    errors.add(Area::Resonance, format!("unknown {name}"));
                 }
                 if pick.tasks == 0 {
-                    errors.push(format!("{name}: needs at least one task"));
+                    errors.add(Area::Resonance, format!("{name}: needs at least one task"));
                 }
             }
             for (i, pick) in magic.powers.iter().enumerate() {
                 let name = format!("power `{}`", pick.id);
                 let Some(power) = pick.power(rules) else {
-                    errors.push(format!("unknown {name}"));
+                    errors.add(Area::Powers, format!("unknown {name}"));
                     continue;
                 };
                 if magic.powers[..i]
                     .iter()
                     .any(|p| p.clashes(pick, power.per_level.is_some()))
                 {
-                    errors.push(format!("{name}: listed twice"));
+                    errors.add(Area::Powers, format!("{name}: listed twice"));
                 }
                 let problems = power_problems(rules, power, pick).into_iter();
-                errors.extend(problems.map(|p| format!("{name}: {p}")));
+                errors.add_all(Area::Powers, problems.map(|p| format!("{name}: {p}")));
             }
         }
         for pick in self.mentor_powers(rules).0 {
-            errors.push(format!(
-                "power `{}`: not a free power of the mentor or tradition",
-                pick.id
-            ));
+            errors.add(
+                Area::Powers,
+                format!(
+                    "power `{}`: not a free power of the mentor or tradition",
+                    pick.id
+                ),
+            );
         }
         let powers = self.magic.iter().flat_map(|m| &m.powers);
         for pick in powers.filter(|p| p.way) {
             if let Some(problem) = self.way_discount_problem(rules, pick) {
-                errors.push(format!("power `{}`: Way discount: {problem}", pick.id));
+                errors.add(
+                    Area::Powers,
+                    format!("power `{}`: Way discount: {problem}", pick.id),
+                );
             }
         }
         if let Some((attribute, start)) = self.magic_start(rules) {
             let rating = self.attributes.get(&attribute).copied().unwrap_or(0);
             let points = self.attribute_points.get(&attribute).copied().unwrap_or(0);
             if points > rating.saturating_sub(start) {
-                errors.push(format!(
-                    "{attribute:?}: more points than ranks above the starting rating"
-                ));
+                errors.add(
+                    Area::Attributes,
+                    format!("{attribute:?}: more points than ranks above the starting rating"),
+                );
             }
         }
         if let Some(metatype) = metatype {
             for attribute in NATURAL {
                 let range = metatype.attributes.get(attribute).unwrap();
                 let Some(&rating) = self.attributes.get(&attribute) else {
-                    errors.push(format!("{attribute:?}: missing"));
+                    errors.add(Area::Attributes, format!("{attribute:?}: missing"));
                     continue;
                 };
                 if rating < range.min {
-                    errors.push(format!(
-                        "{attribute:?}: below metatype minimum {}",
-                        range.min
-                    ));
+                    errors.add(
+                        Area::Attributes,
+                        format!("{attribute:?}: below metatype minimum {}", range.min),
+                    );
                 }
                 let points = self.attribute_points.get(&attribute).copied().unwrap_or(0);
                 if points > rating.saturating_sub(range.min) {
-                    errors.push(format!(
-                        "{attribute:?}: more points than ranks above minimum"
-                    ));
+                    errors.add(
+                        Area::Attributes,
+                        format!("{attribute:?}: more points than ranks above minimum"),
+                    );
                 }
             }
         }
         if !points_allowed && !self.attribute_points.is_empty() {
-            errors.push(points_error("attribute-points"));
+            errors.add(Area::Attributes, points_error("attribute-points"));
         }
 
         for (id, &rating) in &self.skill_groups {
             if !rules.skill_groups.iter().any(|g| g.id == *id) {
-                errors.push(format!("unknown skill group `{id}`"));
+                errors.add(Area::Skills, format!("unknown skill group `{id}`"));
             }
             let free = self.free_group_rating(rules, id);
             if rating < free {
-                errors.push(format!("skill group `{id}`: below its free rating {free}"));
+                errors.add(
+                    Area::Skills,
+                    format!("skill group `{id}`: below its free rating {free}"),
+                );
             }
         }
         for (i, pick) in self.skills.iter().enumerate() {
             let name = pick.label();
             let Some(skill) = rules.skills.iter().find(|s| s.id == pick.id) else {
-                errors.push(format!("unknown {name}"));
+                errors.add(Area::Skills, format!("unknown {name}"));
                 continue;
             };
             if self.skills[..i]
                 .iter()
                 .any(|p| p.id == pick.id && p.detail == pick.detail)
             {
-                errors.push(format!("{name}: listed twice"));
+                errors.add(Area::Skills, format!("{name}: listed twice"));
             }
             if skill.specific != pick.detail.is_some() {
-                errors.push(if skill.specific {
-                    format!("{name}: needs a detail")
-                } else {
-                    format!("{name}: takes no detail")
-                });
+                errors.add(
+                    Area::Skills,
+                    if skill.specific {
+                        format!("{name}: needs a detail")
+                    } else {
+                        format!("{name}: takes no detail")
+                    },
+                );
             }
             for s in &pick.specializations {
                 if !skill.specializations.contains(s) {
-                    errors.push(format!("{name}: unknown specialization `{s}`"));
+                    errors.add(
+                        Area::Skills,
+                        format!("{name}: unknown specialization `{s}`"),
+                    );
                 }
             }
             let group = skill
@@ -231,23 +270,30 @@ impl Character {
                 .as_ref()
                 .map_or(0, |g| self.group_rating(rules, g));
             if pick.rating < group {
-                errors.push(format!("{name}: below its group rating {group}"));
+                errors.add(
+                    Area::Skills,
+                    format!("{name}: below its group rating {group}"),
+                );
             }
             let free = self.free_skill_rating(rules, &pick.id);
             if pick.rating < free {
-                errors.push(format!("{name}: below its free rating {free}"));
+                errors.add(
+                    Area::Skills,
+                    format!("{name}: below its free rating {free}"),
+                );
             }
             if pick.points > pick.rating.saturating_sub(group.max(free)) {
-                errors.push(format!("{name}: more points than ranks"));
+                errors.add(Area::Skills, format!("{name}: more points than ranks"));
             }
             let specializations = pick.specializations.len() + pick.custom_specializations.len();
             if usize::from(pick.specialization_points) > specializations {
-                errors.push(format!(
-                    "{name}: more specialization points than specializations"
-                ));
+                errors.add(
+                    Area::Skills,
+                    format!("{name}: more specialization points than specializations"),
+                );
             }
             if !points_allowed && (pick.points > 0 || pick.specialization_points > 0) {
-                errors.push(points_error(&name));
+                errors.add(Area::Skills, points_error(&name));
             }
         }
 
@@ -255,105 +301,124 @@ impl Character {
             let name = format!("knowledge `{}`", k.name);
             match (k.native, k.rating) {
                 (true, _) if k.kind != KnowledgeKind::Language => {
-                    errors.push(format!("{name}: only a language can be native"));
+                    errors.add(
+                        Area::Knowledge,
+                        format!("{name}: only a language can be native"),
+                    );
                 }
-                (true, Some(_)) => errors.push(format!("{name}: a native language has no rating")),
+                (true, Some(_)) => errors.add(
+                    Area::Knowledge,
+                    format!("{name}: a native language has no rating"),
+                ),
                 (true, None) if k.points > 0 => {
-                    errors.push(format!("{name}: more points than ranks"))
+                    errors.add(Area::Knowledge, format!("{name}: more points than ranks"))
                 }
-                (false, None | Some(0)) => errors.push(format!("{name}: needs a rating")),
+                (false, None | Some(0)) => {
+                    errors.add(Area::Knowledge, format!("{name}: needs a rating"))
+                }
                 (false, Some(rating)) if k.points > rating => {
-                    errors.push(format!("{name}: more points than ranks"));
+                    errors.add(Area::Knowledge, format!("{name}: more points than ranks"));
                 }
                 _ => {}
             }
             if k.native && !k.specializations.is_empty() {
-                errors.push(format!("{name}: a native language has no specialization"));
+                errors.add(
+                    Area::Knowledge,
+                    format!("{name}: a native language has no specialization"),
+                );
             }
             if usize::from(k.specialization_points) > k.specializations.len() {
-                errors.push(format!(
-                    "{name}: more specialization points than specializations"
-                ));
+                errors.add(
+                    Area::Knowledge,
+                    format!("{name}: more specialization points than specializations"),
+                );
             }
         }
 
         for c in &self.contacts {
             if c.connection == 0 || c.loyalty == 0 {
-                errors.push(format!(
-                    "contact `{}`: connection and loyalty start at 1",
-                    c.name
-                ));
+                errors.add(
+                    Area::Contacts,
+                    format!("contact `{}`: connection and loyalty start at 1", c.name),
+                );
             }
         }
 
         for (i, pick) in self.qualities.iter().enumerate() {
             let name = format!("quality `{}`", pick.id);
+            let area = || Area::Quality(pick.id.clone());
             let Some(quality) = rules.qualities.iter().find(|q| q.id == pick.id) else {
-                errors.push(format!("unknown {name}"));
+                errors.add(area(), format!("unknown {name}"));
                 continue;
             };
             let twice = |other: &QualityPick| other.clashes(pick, quality.repeatable);
             if self.qualities[..i].iter().any(twice) {
-                errors.push(format!("{name}: listed twice"));
+                errors.add(area(), format!("{name}: listed twice"));
             }
             match pick.rating {
                 None if !quality.ratings.is_empty() => {
-                    errors.push(format!("{name}: needs a rating"))
+                    errors.add(area(), format!("{name}: needs a rating"))
                 }
                 Some(r) if r == 0 || usize::from(r) > quality.ratings.len() => {
-                    errors.push(format!(
-                        "{name}: rating {r} not in 1-{}",
-                        quality.ratings.len()
-                    ));
+                    errors.add(
+                        area(),
+                        format!("{name}: rating {r} not in 1-{}", quality.ratings.len()),
+                    );
                 }
                 _ => {}
             }
             if !quality.parts_valid(&pick.parts) {
-                errors.push(format!(
-                    "{name}: `parts` must name one option for each karma part"
-                ));
+                errors.add(
+                    area(),
+                    format!("{name}: `parts` must name one option for each karma part"),
+                );
             }
             let choices = quality.effects.iter().find_map(|e| match e {
                 Effect::Choose { attribute, .. } => Some(attribute),
                 _ => None,
             });
             match (choices, pick.attribute) {
-                (Some(_), None) => errors.push(format!("{name}: needs an attribute")),
+                (Some(_), None) => errors.add(area(), format!("{name}: needs an attribute")),
                 (Some(choices), Some(a)) if !choices.contains(&a) => {
-                    errors.push(format!("{name}: cannot choose {a:?}"));
+                    errors.add(area(), format!("{name}: cannot choose {a:?}"));
                 }
-                (None, Some(_)) => errors.push(format!("{name}: takes no attribute")),
+                (None, Some(_)) => errors.add(area(), format!("{name}: takes no attribute")),
                 _ => {}
             }
             let splits = chooses_limit(&quality.effects);
             let levels: u32 = pick.limits.values().map(|n| u32::from(*n)).sum();
             if splits && levels != u32::from(pick.rating.unwrap_or(0)) {
-                errors.push(format!("{name}: `limits` must add up to the rating"));
+                errors.add(
+                    area(),
+                    format!("{name}: `limits` must add up to the rating"),
+                );
             } else if !splits && !pick.limits.is_empty() {
-                errors.push(format!("{name}: takes no limits"));
+                errors.add(area(), format!("{name}: takes no limits"));
             }
             let mentor = self.mentor(rules, pick);
             match (quality.mentor, &pick.mentor) {
-                (Some(_), None) => errors.push(format!("{name}: needs a mentor")),
+                (Some(_), None) => errors.add(area(), format!("{name}: needs a mentor")),
                 (Some(kind), Some(id)) => match mentor {
-                    None => errors.push(format!("{name}: unknown mentor `{id}`")),
+                    None => errors.add(area(), format!("{name}: unknown mentor `{id}`")),
                     Some(m) if kind == MentorKind::Animal && !m.animal => {
-                        errors.push(format!("{name}: mentor `{id}` is no animal"))
+                        errors.add(area(), format!("{name}: mentor `{id}` is no animal"))
                     }
                     Some(_) => {}
                 },
-                (None, Some(_)) => errors.push(format!("{name}: takes no mentor")),
+                (None, Some(_)) => errors.add(area(), format!("{name}: takes no mentor")),
                 _ => {}
             }
             let mystic = self.magic.as_ref().is_some_and(|m| m.kind == MYSTIC_ADEPT);
             let picks_side = quality.mentor.is_some() && quality.way.is_none() && mystic;
             match (picks_side, pick.side) {
-                (true, None) => errors.push(format!("{name}: needs a mentor advantage side")),
-                (false, Some(_)) => errors.push(format!("{name}: takes no side")),
+                (true, None) => {
+                    errors.add(area(), format!("{name}: needs a mentor advantage side"))
+                }
+                (false, Some(_)) => errors.add(area(), format!("{name}: takes no side")),
                 _ => {}
             }
             if pick.hand.is_some() && quality.repeatable != Repeatable::PerHand {
-                errors.push(format!("{name}: takes no hand"));
+                errors.add(area(), format!("{name}: takes no hand"));
             }
             let alternatives = mentor
                 .filter(|_| {
@@ -363,11 +428,15 @@ impl Character {
                 .map(|m| &m.magician_choice)
                 .filter(|c| !c.is_empty());
             match (alternatives, &pick.advantage) {
-                (Some(_), None) => errors.push(format!("{name}: needs a magician advantage")),
-                (Some(c), Some(id)) if !c.contains_key(id) => {
-                    errors.push(format!("{name}: unknown magician advantage `{id}`"))
+                (Some(_), None) => {
+                    errors.add(area(), format!("{name}: needs a magician advantage"))
                 }
-                (None, Some(_)) => errors.push(format!("{name}: takes no magician advantage")),
+                (Some(c), Some(id)) if !c.contains_key(id) => {
+                    errors.add(area(), format!("{name}: unknown magician advantage `{id}`"))
+                }
+                (None, Some(_)) => {
+                    errors.add(area(), format!("{name}: takes no magician advantage"))
+                }
                 _ => {}
             }
             let skill_choice = mentor.filter(|m| chooses_skill(&m.all));
@@ -376,103 +445,109 @@ impl Character {
                 &pick.skill,
                 &pick.knowledge,
             ) {
-                (true, None, None) => errors.push(format!("{name}: needs a skill")),
-                (true, Some(_), Some(_)) => {
-                    errors.push(format!("{name}: names both a skill and a knowledge skill"))
-                }
+                (true, None, None) => errors.add(area(), format!("{name}: needs a skill")),
+                (true, Some(_), Some(_)) => errors.add(
+                    area(),
+                    format!("{name}: names both a skill and a knowledge skill"),
+                ),
                 (false, None, None) => {}
-                (false, ..) => errors.push(format!("{name}: takes no skill")),
+                (false, ..) => errors.add(area(), format!("{name}: takes no skill")),
                 (true, Some(id), None) => match rules.skills.iter().find(|s| s.id == *id) {
-                    None => errors.push(format!("{name}: unknown skill `{id}`")),
+                    None => errors.add(area(), format!("{name}: unknown skill `{id}`")),
                     Some(s) if s.specific && pick.detail.is_none() => {
-                        errors.push(format!("{name}: skill `{id}` needs a detail"))
+                        errors.add(area(), format!("{name}: skill `{id}` needs a detail"))
                     }
                     Some(s) if !s.specific && pick.detail.is_some() => {
-                        errors.push(format!("{name}: skill `{id}` takes no detail"))
+                        errors.add(area(), format!("{name}: skill `{id}` takes no detail"))
                     }
-                    Some(s) if skill_choice.is_some_and(|m| !mentor_offers_skill(m, s)) => {
-                        errors.push(format!("{name}: the mentor does not offer skill `{id}`"))
-                    }
+                    Some(s) if skill_choice.is_some_and(|m| !mentor_offers_skill(m, s)) => errors
+                        .add(
+                            area(),
+                            format!("{name}: the mentor does not offer skill `{id}`"),
+                        ),
                     Some(_) => {}
                 },
-                (true, None, Some(_)) if skill_choice.is_some() => {
-                    errors.push(format!("{name}: the mentor offers no knowledge skill"))
-                }
+                (true, None, Some(_)) if skill_choice.is_some() => errors.add(
+                    area(),
+                    format!("{name}: the mentor offers no knowledge skill"),
+                ),
                 (true, None, Some(known)) => {
                     if !self.knowledge.iter().any(|k| k.name == *known) {
-                        errors.push(format!("{name}: no knowledge skill `{known}`"));
+                        errors.add(area(), format!("{name}: no knowledge skill `{known}`"));
                     }
                 }
             }
             match (chooses_group(&quality.effects), &pick.group) {
-                (true, None) => errors.push(format!("{name}: needs a skill group")),
-                (false, Some(_)) => errors.push(format!("{name}: takes no skill group")),
+                (true, None) => errors.add(area(), format!("{name}: needs a skill group")),
+                (false, Some(_)) => errors.add(area(), format!("{name}: takes no skill group")),
                 (true, Some(id)) if !rules.skill_groups.iter().any(|g| g.id == *id) => {
-                    errors.push(format!("{name}: unknown skill group `{id}`"))
+                    errors.add(area(), format!("{name}: unknown skill group `{id}`"))
                 }
                 _ => {}
             }
             match (chooses_matrix_action(&quality.effects), &pick.matrix_action) {
-                (true, None) => errors.push(format!("{name}: needs a Matrix action")),
-                (false, Some(_)) => errors.push(format!("{name}: takes no Matrix action")),
+                (true, None) => errors.add(area(), format!("{name}: needs a Matrix action")),
+                (false, Some(_)) => errors.add(area(), format!("{name}: takes no Matrix action")),
                 // Core p.72 + p.80 / GRW p.85 + p.92: only actions with a test.
                 (true, Some(id)) => match rules.matrix_actions.iter().find(|a| a.id == *id) {
-                    None => errors.push(format!("{name}: unknown Matrix action `{id}`")),
+                    None => errors.add(area(), format!("{name}: unknown Matrix action `{id}`")),
                     Some(a) if a.test.is_none() => {
-                        errors.push(format!("{name}: Matrix action `{id}` has no test"))
+                        errors.add(area(), format!("{name}: Matrix action `{id}` has no test"))
                     }
                     Some(_) => {}
                 },
                 (false, None) => {}
             }
             match (chooses_spirit(&quality.effects), &pick.spirit) {
-                (true, None) => errors.push(format!("{name}: needs a spirit type")),
-                (false, Some(_)) => errors.push(format!("{name}: takes no spirit type")),
+                (true, None) => errors.add(area(), format!("{name}: needs a spirit type")),
+                (false, Some(_)) => errors.add(area(), format!("{name}: takes no spirit type")),
                 (true, Some(id)) if !rules.spirits.iter().any(|s| s.id == *id) => {
-                    errors.push(format!("{name}: unknown spirit type `{id}`"))
+                    errors.add(area(), format!("{name}: unknown spirit type `{id}`"))
                 }
                 _ => {}
             }
             if chooses_dependency(&quality.effects) {
                 if pick.depends(rules).is_none() {
-                    errors.push(format!(
+                    errors.add(area(), format!(
                         "{name}: needs a `dependency`, as `detail` names nothing with a known one"
                     ));
                 }
                 if pick.dependency.is_some() && pick.dependency != pick.depends(rules) {
-                    errors.push(format!("{name}: `detail` has another `dependency`"));
+                    errors.add(area(), format!("{name}: `detail` has another `dependency`"));
                 }
             } else if pick.dependency.is_some() {
-                errors.push(format!("{name}: takes no dependency"));
+                errors.add(area(), format!("{name}: takes no dependency"));
             }
             match (&quality.drake, &pick.drake_type) {
-                (Some(_), None) => errors.push(format!("{name}: needs a drake type")),
-                (None, Some(_)) => errors.push(format!("{name}: takes no drake type")),
+                (Some(_), None) => errors.add(Area::Drake, format!("{name}: needs a drake type")),
+                (None, Some(_)) => errors.add(Area::Drake, format!("{name}: takes no drake type")),
                 (Some(_), Some(id)) if !rules.drake_types.iter().any(|d| d.id == *id) => {
-                    errors.push(format!("{name}: unknown drake type `{id}`"))
+                    errors.add(Area::Drake, format!("{name}: unknown drake type `{id}`"))
                 }
                 _ => {}
             }
             if quality.drake.is_some() {
                 self.drake_pick_problems(rules, pick, &name, &mut errors);
             } else if pick.element.is_some() || !pick.drake_powers.is_empty() {
-                errors.push(format!("{name}: takes no element or drake powers"));
+                errors.add(
+                    Area::Drake,
+                    format!("{name}: takes no element or drake powers"),
+                );
             }
             let owed_max = quality.drake.as_ref().and(quality.karma).unwrap_or(0);
             if u16::from(pick.owed) > owed_max {
-                errors.push(format!(
-                    "{name}: owes {} Karma, at most {owed_max}",
-                    pick.owed
-                ));
+                errors.add(
+                    Area::Drake,
+                    format!("{name}: owes {} Karma, at most {owed_max}", pick.owed),
+                );
             }
         }
-        errors.extend(self.gear.iter().flat_map(|p| p.problems(rules, None)));
+        let gear = self.gear.iter().flat_map(|p| p.problems(rules, None));
+        errors.extend(gear);
         errors.extend(self.granted_gear_problems(rules));
-        errors.extend(
-            self.lifestyles
-                .iter()
-                .flat_map(|p| self.home_problems(rules, p)),
-        );
+        let homes = self.lifestyles.iter();
+        let homes = homes.flat_map(|p| self.home_problems(rules, p));
+        errors.add_all(Area::Lifestyle, homes);
         errors.extend(self.implant_problems(rules));
         errors.extend(self.book_problems(rules));
         errors
@@ -483,41 +558,45 @@ impl Character {
         rules: &Rules,
         pick: &QualityPick,
         name: &str,
-        errors: &mut Vec<String>,
+        errors: &mut Vec<Problem>,
     ) {
         if let Some(id) = &pick.element
             && !rules.elements.iter().any(|e| e.id == *id)
         {
-            errors.push(format!("{name}: unknown element `{id}`"));
+            errors.add(Area::Drake, format!("{name}: unknown element `{id}`"));
         }
         let kind = self.drake_type(rules);
         for (id, &times) in &pick.drake_powers {
             let Some(power) = rules.drake_powers.iter().find(|p| p.id == *id) else {
-                errors.push(format!("{name}: unknown drake power `{id}`"));
+                errors.add(Area::Drake, format!("{name}: unknown drake power `{id}`"));
                 continue;
             };
             let max = self.drake_power_max(rules, power);
             if times == 0 || times > max {
-                errors.push(format!(
-                    "{name}: drake power `{id}` {times} times, from 1 to {max}"
-                ));
+                errors.add(
+                    Area::Drake,
+                    format!("{name}: drake power `{id}` {times} times, from 1 to {max}"),
+                );
             }
             // An unknown type is reported on its own.
             if let Some(problem) = kind.and_then(|k| power.purchase_problem(k)) {
-                errors.push(format!("{name}: {problem}"));
+                errors.add(Area::Drake, format!("{name}: {problem}"));
             }
         }
     }
 
     /// Unknown or translated ids among the allowed books, and picks of entries no allowed book has.
-    fn book_problems(&self, rules: &Rules) -> Vec<String> {
+    fn book_problems(&self, rules: &Rules) -> Vec<Problem> {
         let mut errors = Vec::new();
         for id in self.rules.allowed_books() {
             match rules.books.iter().find(|b| b.id == *id) {
-                None => errors.push(format!("unknown book `{id}`")),
+                None => errors.add(Area::Rules, format!("unknown book `{id}`")),
                 Some(b) if b.translation_of.is_some() => {
                     let original = rules.original_book(id);
-                    errors.push(format!("book `{id}`: a translation, list `{original}`"));
+                    errors.add(
+                        Area::Rules,
+                        format!("book `{id}`: a translation, list `{original}`"),
+                    );
                 }
                 Some(_) => {}
             }
@@ -529,14 +608,21 @@ impl Character {
             let items = self.gear.iter().flat_map(GearPick::all);
             own.chain(items.filter_map(|p| p.power.as_ref()))
         };
-        let picks: [(&str, &str, Vec<&String>); 21] = [
-            ("metatypes", "metatype", vec![&self.metatype]),
+        let picks: [(Area, &str, &str, Vec<&String>); 21] = [
             (
+                Area::Creation,
+                "metatypes",
+                "metatype",
+                vec![&self.metatype],
+            ),
+            (
+                Area::Creation,
                 "magic-types",
                 "magic type",
                 magic.map(|m| &m.kind).into_iter().collect(),
             ),
             (
+                Area::Magic,
                 "traditions",
                 "tradition",
                 magic
@@ -545,21 +631,25 @@ impl Character {
                     .collect(),
             ),
             (
+                Area::Skills,
                 "skill-groups",
                 "skill group",
                 self.skill_groups.keys().collect(),
             ),
             (
+                Area::Skills,
                 "skills",
                 "skill",
                 self.skills.iter().map(|p| &p.id).collect(),
             ),
             (
+                Area::Qualities,
                 "qualities",
                 "quality",
                 self.qualities.iter().map(|p| &p.id).collect(),
             ),
             (
+                Area::Magic,
                 "mentor-spirits",
                 "mentor",
                 self.qualities
@@ -568,6 +658,7 @@ impl Character {
                     .collect(),
             ),
             (
+                Area::Magic,
                 "spirits",
                 "spirit type",
                 self.qualities
@@ -583,6 +674,7 @@ impl Character {
                     .collect(),
             ),
             (
+                Area::Drake,
                 "drake-types",
                 "drake type",
                 self.qualities
@@ -591,6 +683,7 @@ impl Character {
                     .collect(),
             ),
             (
+                Area::Drake,
                 "drake-powers",
                 "drake power",
                 self.qualities
@@ -599,6 +692,7 @@ impl Character {
                     .collect(),
             ),
             (
+                Area::Qualities,
                 "matrix-actions",
                 "matrix action",
                 self.qualities
@@ -607,6 +701,7 @@ impl Character {
                     .collect(),
             ),
             (
+                Area::Magic,
                 "spells",
                 "spell",
                 magic.map_or(vec![], |m| {
@@ -618,12 +713,19 @@ impl Character {
                 }),
             ),
             (
+                Area::Magic,
                 "rituals",
                 "ritual",
                 magic.map_or(vec![], |m| m.rituals.iter().map(|p| &p.id).collect()),
             ),
-            ("adept-powers", "power", powers().map(|p| &p.id).collect()),
             (
+                Area::Powers,
+                "adept-powers",
+                "power",
+                powers().map(|p| &p.id).collect(),
+            ),
+            (
+                Area::Powers,
                 "elements",
                 "element",
                 powers()
@@ -632,16 +734,19 @@ impl Character {
                     .collect(),
             ),
             (
+                Area::Resonance,
                 "complex-forms",
                 "complex form",
                 magic.map_or(vec![], |m| m.complex_forms.iter().map(|p| &p.id).collect()),
             ),
             (
+                Area::Resonance,
                 "sprites",
                 "sprite",
                 magic.map_or(vec![], |m| m.sprites.iter().map(|p| &p.id).collect()),
             ),
             (
+                Area::Gear,
                 "gear",
                 "gear",
                 self.gear
@@ -651,11 +756,13 @@ impl Character {
                     .collect(),
             ),
             (
+                Area::Lifestyle,
                 "lifestyles",
                 "lifestyle",
                 self.lifestyles.iter().map(|p| &p.id).collect(),
             ),
             (
+                Area::Lifestyle,
                 "lifestyle-options",
                 "lifestyle option",
                 self.lifestyles
@@ -664,6 +771,7 @@ impl Character {
                     .collect(),
             ),
             (
+                Area::Lifestyle,
                 "entertainments",
                 "entertainment",
                 self.lifestyles
@@ -673,12 +781,17 @@ impl Character {
                     .collect(),
             ),
         ];
-        for (category, name, ids) in picks {
+        for (area, category, name, ids) in picks {
             for id in ids {
                 // Unknown ids (no text) are reported above.
                 let known = rules.text(category, id).is_some();
                 if known && !rules.entry_allowed(category, id, |b| self.rules.allows(b)) {
-                    errors.push(format!("{name} `{id}`: not in the allowed books"));
+                    let area = match area {
+                        Area::Qualities if category == "qualities" => Area::Quality(id.clone()),
+                        Area::Gear => Area::Item(id.clone()),
+                        _ => area.clone(),
+                    };
+                    errors.add(area, format!("{name} `{id}`: not in the allowed books"));
                 }
             }
         }

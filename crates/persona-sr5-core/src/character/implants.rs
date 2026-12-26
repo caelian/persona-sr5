@@ -21,7 +21,7 @@ impl Character {
     }
 
     /// Implants of which one goes in twice, or beside what leaves no place for it.
-    pub(super) fn implant_problems(&self, rules: &Rules) -> Vec<String> {
+    pub(super) fn implant_problems(&self, rules: &Rules) -> Vec<Problem> {
         let implants: Vec<_> = self.implants(rules).collect();
         let mut problems = self.limb_place_problems(rules);
         for (i, &(pick, gear)) in implants.iter().enumerate() {
@@ -29,16 +29,18 @@ impl Character {
             if pick.quantity > 1 && gear.goes_in_once()
                 || before.iter().any(|&other| same_twice(other, pick))
             {
-                problems.push(format!("gear `{id}`: only one goes in"));
+                problems.push(Problem::of_item(id, "only one goes in"));
             } else if let Some((other, _)) = before.iter().find(|(_, g)| excludes(g, gear)) {
-                problems.push(format!("gear `{id}`: no place beside `{}`", other.id));
+                let problem = format!("no place beside `{}`", other.id);
+                problems.push(Problem::of_item(id, problem));
             }
             // What modifies the eyes or ears is a part of their replacement.
             let organ = |(_, g): &&(_, &Gear)| g.is_organ() && g.category == gear.category;
             if !gear.is_organ()
                 && let Some((organ, _)) = implants.iter().find(organ)
             {
-                problems.push(format!("gear `{id}`: belongs into `{}`", organ.id));
+                let problem = format!("belongs into `{}`", organ.id);
+                problems.push(Problem::of_item(id, problem));
             }
         }
         problems
@@ -156,13 +158,14 @@ impl Character {
         let rejects = self.rejects_bioware(rules);
         for (i, (pick, gear)) in self.implants(rules).enumerate() {
             if let Some(quality) = rejects.filter(|_| gear.is_bioware()) {
-                let problem = format!("gear `{}`: rejected, `{}`", pick.id, quality.id);
+                let problem = Problem::of_item(&pick.id, format!("rejected, `{}`", quality.id));
                 report.errors.push(problem);
             }
             let mut before = self.implants(rules).take(i).filter(|(p, _)| !p.stowed);
             let other = before.find(|(p, _)| !pick.stowed && conflict((pick, gear), p));
             if let Some((other, _)) = other {
-                let problem = format!("gear `{}`: does not work with `{}`", pick.id, other.id);
+                let problem =
+                    Problem::of_item(&pick.id, format!("does not work with `{}`", other.id));
                 report.errors.push(problem);
             }
         }

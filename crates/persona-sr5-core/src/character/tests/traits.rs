@@ -119,7 +119,7 @@ fn traits_rule_out_what_they_do_not_go_with() {
     let unmet = |metatype, picks: &str, id: &str| {
         let report = born(metatype, picks).creation_report(&rules);
         let unmet = format!("quality `quality/{id}`: requirements not met");
-        report.errors.contains(&unmet)
+        report.errors.texts().contains(&unmet)
     };
     let gear = |id| format!("[[gear]]\nid = \"{id}\"\nrating = 1\n");
     assert!(!unmet("wakyambi", "", "celerity"));
@@ -232,7 +232,7 @@ const AMBIDEXTROUS: &str = "[[quality]]\nid = \"quality/ambidextrous\"\n";
 /// What goes off the dice with each weapon for the off hand, and the Strength used.
 fn off_hand(c: &Character) -> Vec<(i32, i32)> {
     let rules = rules();
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     let attacks = c.weapons(&rules).map(|(pick, gear, host)| {
         let attack = c.attack(&rules, pick, host, &gear.weapons[0]);
         let base = attack.pool.unwrap().base;
@@ -287,7 +287,8 @@ fn ambidextrous_names_its_hand_only_with_four_arms() {
         });
         let errors = born(metatype, &picks.collect::<String>())
             .creation_report(&rules)
-            .errors;
+            .errors
+            .texts();
         let own = errors
             .iter()
             .filter_map(|e| e.strip_prefix("quality `quality/ambidextrous`: "));
@@ -307,7 +308,7 @@ fn ambidextrous_names_its_hand_only_with_four_arms() {
     assert_eq!(problems("nartaki", &["right"]), ["names the main hand"]);
     let twice = AMBIDEXTROUS.repeat(2);
     assert_eq!(
-        born("nartaki", &twice).check(&rules),
+        born("nartaki", &twice).check(&rules).texts(),
         ["quality `quality/ambidextrous`: listed twice"]
     );
     let mut c = born("nartaki", &(AMBIDEXTROUS.to_owned() + "hand = \"left\""));
@@ -326,7 +327,7 @@ fn cyberarms_replace_the_second_pair_too() {
     // (4 + 7) / 2, rounded up.
     assert_eq!(off_hand(&c), [(0, 4), (-2, 6)]);
     let missing = |c: &Character| {
-        let errors = c.creation_report(&rules).errors;
+        let errors = c.creation_report(&rules).errors.texts();
         errors
             .iter()
             .any(|e| e.contains("there is no second left arm"))

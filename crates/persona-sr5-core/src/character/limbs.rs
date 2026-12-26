@@ -134,7 +134,7 @@ impl Character {
         taken.then(|| spot_name(spot))
     }
 
-    pub(super) fn limb_place_problems(&self, rules: &Rules) -> Vec<String> {
+    pub(super) fn limb_place_problems(&self, rules: &Rules) -> Vec<Problem> {
         let mut problems = Vec::new();
         let mut taken = Vec::new();
         for (pick, _) in self.limbs(rules) {
@@ -142,17 +142,14 @@ impl Character {
                 continue;
             };
             if taken.contains(&spot) {
-                let name = spot_name(spot);
-                problems.push(format!(
-                    "gear `{}`: the {name} is replaced already",
-                    pick.id
-                ));
+                let problem = format!("the {} is replaced already", spot_name(spot));
+                problems.push(Problem::of_item(&pick.id, problem));
             }
             taken.push(spot);
         }
         // Each has its own parts.
         for (pick, _) in self.limbs(rules).filter(|(p, _)| p.quantity > 1) {
-            problems.push(format!("gear `{}`: one entry for each limb", pick.id));
+            problems.push(Problem::of_item(&pick.id, "one entry for each limb"));
         }
         problems
     }
@@ -190,13 +187,14 @@ impl Character {
     pub(super) fn limb_report(&self, rules: &Rules, report: &mut CreationReport) {
         for (pick, _) in self.limbs(rules) {
             if let Some(place) = self.place_missing(rules, pick) {
-                let problem = format!("gear `{}`: there is no {place}", pick.id);
+                let problem = Problem::of_item(&pick.id, format!("there is no {place}"));
                 report.errors.push(problem);
             }
             for (name, attribute, value) in pick.customized() {
                 let max = self.attribute_max(rules, attribute).unwrap_or(0);
                 if let Some(value) = value.filter(|n| *n > max) {
-                    let problem = format!("gear `{}`: {name} {value}, at most {max}", pick.id);
+                    let problem =
+                        Problem::of_item(&pick.id, format!("{name} {value}, at most {max}"));
                     report.errors.push(problem);
                 }
             }
@@ -204,7 +202,7 @@ impl Character {
         if let (jacks, false) = self.jacks(rules)
             && let Some(jack) = jacks.first()
         {
-            let problem = format!("gear `{}`: needs the same rating in both legs", jack.id);
+            let problem = Problem::of_item(&jack.id, "needs the same rating in both legs");
             report.errors.push(problem);
         }
     }

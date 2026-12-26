@@ -135,10 +135,10 @@ impl Character {
         let essence = self.essence(rules);
         if essence <= Essence::default() {
             let problem = format!("Essence: {essence} left, must stay above 0");
-            report.errors.push(problem);
+            report.errors.add(Area::Essence, problem);
         } else if self.burned_out(rules) {
             let problem = format!("Essence: burned out at {essence}, mundane for good");
-            report.warnings.push(problem);
+            report.warnings.add(Area::Essence, problem);
         }
     }
 }

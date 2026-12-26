@@ -10,7 +10,7 @@ fn kyra(gear: &str) -> Character {
 /// What valid gear costs, with the availability of its first item.
 fn cost_and_availability(rules: &Rules, gear: &str) -> (u32, u32, Option<Legality>) {
     let c = kyra(gear);
-    assert_eq!(c.check(rules), Vec::<String>::new());
+    assert_eq!(c.check(rules).texts(), Vec::<String>::new());
     let avail = c.gear[0].availability(rules);
     (c.nuyen_spent(rules), avail.number, avail.legality)
 }
@@ -139,7 +139,7 @@ fn gear_pick_problems() {
             "gear `sensor/single`: `sensor/camera` is not at its rating",
         ),
     ] {
-        let problems = kyra(&format!("[[gear]]\n{gear}")).check(&rules);
+        let problems = kyra(&format!("[[gear]]\n{gear}")).check(&rules).texts();
         assert_eq!(problems, [problem], "{gear}");
     }
 }
@@ -157,7 +157,11 @@ fn gear_within_the_creation_limits() {
             };
         }
         let report = c.creation_report(&rules);
-        let lines = report.errors.into_iter().chain(report.warnings);
+        let lines = report
+            .errors
+            .texts()
+            .into_iter()
+            .chain(report.warnings.texts());
         lines.filter(|l| l.starts_with("gear")).collect::<Vec<_>>()
     };
     let over = |level, gear| -> Vec<String> {
@@ -218,7 +222,7 @@ fn full_body_armor_with_its_options() {
          [[gear.with]]\nid = \"armor/fire-resistance\"\nrating = 6\n\
          [[gear.with]]\nid = \"armor/insulation\"\nrating = 6",
     );
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     let armor = &c.gear[0];
     // The seal is a factory option without Capacity (ruling): 14 + 6R.
     assert_eq!(armor.capacity_used(&rules), 12);
@@ -254,7 +258,7 @@ fn enhancements_worn_help_perception() {
     let rules = rules();
     let bonuses = |gear: &str| {
         let c = kyra(gear);
-        assert_eq!(c.check(&rules), Vec::<String>::new());
+        assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
         let pool = c.dice_pool(&rules, "skill/perception", None).unwrap();
         let given = |kind| -> Vec<_> {
             // Her specialization has no condition.
@@ -293,7 +297,9 @@ fn enhancements_worn_help_perception() {
     // The dice need WiFi.
     let offline = helmet.to_owned() + "\noffline = true";
     assert_eq!(bonuses(&offline), (found.0, vec![]));
-    let wrong = kyra("[[gear]]\nid = \"cyber/datajack\"\noffline = true").check(&rules);
+    let wrong = kyra("[[gear]]\nid = \"cyber/datajack\"\noffline = true")
+        .check(&rules)
+        .texts();
     assert_eq!(wrong, ["gear `cyber/datajack`: has no WiFi to switch off"]);
     // A sensor in the goggles sees for itself.
     let sensor = "[[gear]]\nid = \"vision/goggles\"\nrating = 1\n\
@@ -320,7 +326,7 @@ fn worn_armor_and_what_it_protects_from() {
         let mut c = kyra(gear);
         c.attributes.insert(Attribute::Strength, strength);
         c.attribute_points.clear();
-        assert_eq!(c.check(&rules), Vec::<String>::new(), "{gear}");
+        assert_eq!(c.check(&rules).texts(), Vec::<String>::new(), "{gear}");
         c
     };
     let bare = with(2, "").derived(&rules).armor;
@@ -428,7 +434,7 @@ fn what_is_built_in_does_not_go_in_again() {
         let parts = parts.iter();
         let parts = parts.map(|id| format!("[[gear.with]]\nid = \"{id}\"\n"));
         let gear = format!("[[gear]]\nid = \"{host}\"\n{}", parts.collect::<String>());
-        let problems = kyra(&gear).check(&rules);
+        let problems = kyra(&gear).check(&rules).texts();
         assert!(problems.len() < 2, "{problems:?}");
         problems.iter().any(|p| p.ends_with("is built in already"))
     };
@@ -507,7 +513,7 @@ fn accessories_need_a_mount_each() {
         let parts = parts.iter();
         let parts = parts.map(|id| format!("[[gear.with]]\nid = \"{id}\"\n"));
         let gear = format!("[[gear]]\nid = \"{weapon}\"\n{}", parts.collect::<String>());
-        kyra(&gear).check(&rules)
+        kyra(&gear).check(&rules).texts()
     };
     let none = Vec::<String>::new();
     // The laser sight makes room on top by going below, in any order.
@@ -570,7 +576,7 @@ fn accessories_need_a_mount_each() {
 #[test]
 fn ammunition_is_for_a_class_of_weapons() {
     let rules = rules();
-    let problem = |gear: &str| kyra(&format!("[[gear]]\n{gear}")).check(&rules);
+    let problem = |gear: &str| kyra(&format!("[[gear]]\n{gear}")).check(&rules).texts();
     assert!(problem("id = \"ammo/apds\"\nclass = \"assault-rifles\"").is_empty());
     assert_eq!(
         problem("id = \"ammo/apds\""),

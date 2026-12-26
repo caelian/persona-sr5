@@ -52,13 +52,14 @@ fn a_deck_is_arranged_by_trading_values() {
     arrange(&mut c, &vec![0], MatrixAttribute::Firewall, 0);
     let all = |c: &Character| values(&rules, c).1.map(Option::unwrap);
     assert_eq!(all(&c), [2, 4, 4, 5]);
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     let saved = Character::from_toml(&c.to_toml().unwrap()).unwrap();
     assert_eq!(all(&saved), [2, 4, 4, 5]);
     arrange(&mut c, &vec![0], MatrixAttribute::Attack, 0);
     assert_eq!(c.gear[0].arrangement, None);
 
-    let ends = |c: &Character, problem: &str| c.check(&rules).iter().any(|e| e.ends_with(problem));
+    let ends =
+        |c: &Character, problem: &str| c.check(&rules).texts().iter().any(|e| e.ends_with(problem));
     c.gear[0].arrangement = Some([MatrixAttribute::Attack; 4]);
     assert!(ends(&c, "needs each Matrix attribute once"));
     c = with(&device("device/hermes-ikon"));
@@ -74,7 +75,7 @@ fn the_persona_runs_on_the_chosen_device() {
     assert_eq!(values(&rules, &c).0, 2);
     run_persona(&mut c, Some(&vec![0]));
     assert_eq!(values(&rules, &c).0, 5);
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     // Nothing to attack with.
     assert_eq!(c.matrix_limit(&rules, BRUTE_FORCE), None);
     run_persona(&mut c, None);
@@ -82,7 +83,7 @@ fn the_persona_runs_on_the_chosen_device() {
 
     c = with(&device("device/trodes"));
     c.gear[0].persona = true;
-    assert!(c.check(&rules)[0].ends_with("runs no persona"));
+    assert!(c.check(&rules).texts()[0].ends_with("runs no persona"));
 }
 
 #[test]
@@ -174,7 +175,7 @@ fn as_many_programs_run_as_the_device_rating() {
     assert_eq!(stowed, [false, false, true, false]);
     assert_eq!(c.gear[0].program_slots(&rules), Some((3, 4)));
     let over = |c: &Character| {
-        let errors = c.creation_report(&rules).errors;
+        let errors = c.creation_report(&rules).errors.texts();
         errors.iter().any(|e| e.contains("programs, at most"))
     };
     assert_eq!(stopped_by(&rules, &c, &[0, 2]), None);
@@ -183,13 +184,13 @@ fn as_many_programs_run_as_the_device_rating() {
     switch(&rules, &mut c, &vec![0, 3], false);
     assert_eq!(c.gear[0].program_slots(&rules), Some((3, 2)));
     assert!(over(&c));
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
 
     // One of each kind.
     let edit = gear(&rules, "software/edit");
     assert!(misfit(&rules, &c, &[0], edit, None).is_some());
     c.gear[0].with.push(new_pick(edit));
-    assert!(c.check(&rules)[0].ends_with("only one `software/edit` goes in"));
+    assert!(c.check(&rules).texts()[0].ends_with("only one `software/edit` goes in"));
 }
 
 #[test]
@@ -266,7 +267,7 @@ fn programs_in_an_implanted_deck_count_once() {
     let armor = "[[gear.with.with]]\nid = \"software/armor\"\n";
     let dice = |gear: &str| {
         let c = with(gear);
-        assert_eq!(c.check(&rules), Vec::<String>::new());
+        assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
         c.test_pool(&rules, Test::MatrixDamage).total()
     };
     assert_eq!(dice(&format!("{deck}{armor}")), dice(deck) + 2);

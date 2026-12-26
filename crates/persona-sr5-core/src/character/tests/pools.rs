@@ -17,7 +17,7 @@ fn power_effects() {
     let magic = format!("type = \"magic-type/adept\"\npower = [{powers}]");
     let brick = Character::from_toml(&magical(BRICK, &magic, "magic = 6\n")).unwrap();
     let plain = Character::from_toml(BRICK).unwrap();
-    assert_eq!(brick.check(&rules), Vec::<String>::new());
+    assert_eq!(brick.check(&rules).texts(), Vec::<String>::new());
     let pistols = |c: &Character| {
         c.dice_pool(&rules, "skill/pistols", None)
             .unwrap()
@@ -42,7 +42,8 @@ fn power_effects() {
     let errors = Character::from_toml(&tolerant)
         .unwrap()
         .creation_report(&rules)
-        .errors;
+        .errors
+        .texts();
     assert!(
         errors.contains(&"quality `quality/high-pain-tolerance`: requirements not met".to_owned())
     );
@@ -473,7 +474,7 @@ fn notoriety_and_chosen_limits() {
         "\n[[quality]]\nid = \"quality/indomitable\"\nrating = 3\nlimits = { physical = 2, social = 1 }\n",
     );
     let character = with(picks);
-    assert_eq!(character.check(&rules), Vec::<String>::new());
+    assert_eq!(character.check(&rules).texts(), Vec::<String>::new());
     let d = character.derived(&rules);
     assert_eq!(d.notoriety, 3);
     assert_eq!(
@@ -490,14 +491,17 @@ fn notoriety_and_chosen_limits() {
     let bland = with("\n[[quality]]\nid = \"quality/blandness\"\n").derived(&rules);
     assert_eq!(bland.notoriety, 0);
 
-    let errors = with(&picks.replace("social = 1", "social = 0")).check(&rules);
+    let errors = with(&picks.replace("social = 1", "social = 0"))
+        .check(&rules)
+        .texts();
     assert!(
         errors
             .iter()
             .any(|e| e.contains("`limits` must add up to the rating"))
     );
-    let errors =
-        with("\n[[quality]]\nid = \"quality/lucky\"\nlimits = { mental = 1 }\n").check(&rules);
+    let errors = with("\n[[quality]]\nid = \"quality/lucky\"\nlimits = { mental = 1 }\n")
+        .check(&rules)
+        .texts();
     assert!(errors.iter().any(|e| e.contains("takes no limits")));
 }
 
@@ -517,6 +521,7 @@ fn chosen_skill_qualities() {
         let report = c.creation_report(&rules);
         report
             .errors
+            .texts()
             .into_iter()
             .filter(|e| e.contains("above"))
             .collect()
@@ -532,7 +537,7 @@ fn chosen_skill_qualities() {
         &pistols_7,
         &quality("quality/aptitude", "skill = \"skill/pistols\""),
     );
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     assert_eq!(above(&c), Vec::<String>::new());
     let c = with(
         &japanese_7,
@@ -549,7 +554,7 @@ fn chosen_skill_qualities() {
         "skill = \"skill/exotic-ranged-weapon\"\ndetail = \"Grapple gun\"",
     );
     let c = with(&[], &grapple);
-    assert_eq!(c.check(&rules), Vec::<String>::new());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     let exotic = |detail| SkillKey::Active("skill/exotic-ranged-weapon", Some(detail));
     assert_eq!(c.skill_max(&rules, exotic("Grapple gun")), 7);
     assert_eq!(c.skill_max(&rules, exotic("Net gun")), 6);
@@ -573,6 +578,7 @@ fn chosen_skill_qualities() {
         let report = c.creation_report(&rules);
         report
             .errors
+            .texts()
             .into_iter()
             .any(|e| e.contains("skill rated below 4"))
     };
@@ -592,7 +598,7 @@ fn chosen_skill_qualities() {
     let grapple = grapple.replace("quality/aptitude", "quality/loss-of-confidence");
     assert!(low(&with(&[], &grapple)));
 
-    let errors = |pick: &str| with(&[], pick).check(&rules);
+    let errors = |pick: &str| with(&[], pick).check(&rules).texts();
     let cases = [
         (quality("quality/aptitude", ""), "needs a skill"),
         (
@@ -661,7 +667,7 @@ fn matrix_action_qualities() {
     // Codeslinger and Codeblock: +2 / -2 on the named action only.
     for (id, by) in [("quality/codeslinger", 2), ("quality/codeblock", -2)] {
         let c = brick(&slinger(id));
-        assert_eq!(c.check(&rules), Vec::<String>::new());
+        assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
         assert_eq!(pool(&c, "matrix-action/brute-force").1, by);
         assert_eq!(pool(&c, "matrix-action/crash-program").1, 0);
         assert_eq!(
@@ -670,7 +676,7 @@ fn matrix_action_qualities() {
         );
     }
 
-    let errors = |pick: &str| brick(pick).check(&rules);
+    let errors = |pick: &str| brick(pick).check(&rules).texts();
     let cases = [
         (quality("quality/codeslinger", ""), "needs a Matrix action"),
         (slinger("quality/lucky"), "takes no Matrix action"),
@@ -702,7 +708,7 @@ fn matrix_action_qualities() {
         None
     );
     assert!(
-        c.creation_report(&rules).errors.contains(
+        c.creation_report(&rules).errors.texts().contains(
             &"matrix action `matrix-action/erase-matrix-signature`: not available to mundanes"
                 .to_owned()
         )
@@ -717,6 +723,7 @@ fn matrix_action_qualities() {
     assert!(
         !c.creation_report(&rules)
             .errors
+            .texts()
             .iter()
             .any(|e| e.starts_with("matrix action"))
     );
@@ -836,7 +843,7 @@ fn spirit_qualities() {
 
     // Affinity: +1 Binding and +1 service against the type only.
     let affinity = mage(&fire("quality/spirit-affinity"));
-    assert_eq!(affinity.check(&rules), Vec::<String>::new());
+    assert_eq!(affinity.check(&rules).texts(), Vec::<String>::new());
     assert_eq!(
         against(&affinity, &rules, "skill/binding", "spirit/fire").modifier(),
         1
@@ -863,7 +870,7 @@ fn spirit_qualities() {
 
     // Bane: -2 to summon and bind, the spirit +2 to resist banishing.
     let bane = mage(&fire("quality/spirit-bane"));
-    assert_eq!(bane.check(&rules), Vec::<String>::new());
+    assert_eq!(bane.check(&rules).texts(), Vec::<String>::new());
     assert_eq!(
         against(&bane, &rules, "skill/summoning", "spirit/fire").modifier(),
         -2
@@ -886,7 +893,7 @@ fn spirit_qualities() {
     );
     assert_eq!(bane.spirit_services(&rules, "spirit/fire"), 0);
 
-    let errors = |pick: &str| mage(pick).check(&rules);
+    let errors = |pick: &str| mage(pick).check(&rules).texts();
     let cases = [
         (
             quality("quality/spirit-affinity", ""),
@@ -914,7 +921,11 @@ fn spirit_qualities() {
             fire("quality/spirit-affinity"),
             quality("quality/spirit-bane", bane)
         );
-        mage(&picks).creation_report(&rules).errors.contains(&same)
+        mage(&picks)
+            .creation_report(&rules)
+            .errors
+            .texts()
+            .contains(&same)
     };
     assert!(both("spirit = \"spirit/fire\""));
     assert!(!both("spirit = \"spirit/water\""));
@@ -931,14 +942,20 @@ fn mentor_adept_powers() {
         Character::from_toml(&format!("{text}{pick}")).unwrap()
     };
     let free = r#"{ id = "adept-power/rapid-healing", level = 1, mentor = true }"#;
-    let fine = |c: &Character| assert_eq!(c.check(&rules), Vec::<String>::new());
+    let fine = |c: &Character| assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
 
     // Free levels cost no Power Points and stack with bought ones (ruling Q8).
     let bear = adept("magic-type/adept", "mentor/bear", free);
     fine(&bear);
     assert_eq!(bear.power_points(&rules), (0.0, 3.0));
     let report = bear.creation_report(&rules);
-    assert!(!report.warnings.iter().any(|w| w.starts_with("free power")));
+    assert!(
+        !report
+            .warnings
+            .texts()
+            .iter()
+            .any(|w| w.starts_with("free power"))
+    );
     let stacked = adept(
         "magic-type/adept",
         "mentor/bear",
@@ -954,7 +971,7 @@ fn mentor_adept_powers() {
         "mentor/bear",
         &format!(r#"{free}, {{ id = "adept-power/rapid-healing", level = 3 }}"#),
     );
-    let errors = over.creation_report(&rules).errors;
+    let errors = over.creation_report(&rules).errors.texts();
     let capped = "power `adept-power/rapid-healing`: level 4, at most Magic 3".to_owned();
     assert_eq!(
         errors.iter().filter(|e| **e == capped).count(),
@@ -974,14 +991,15 @@ fn mentor_adept_powers() {
     assert!(
         report
             .warnings
+            .texts()
             .contains(&"free power `adept-power/rapid-healing` not picked".to_owned()),
         "{:?}",
-        report.warnings
+        report.warnings.texts()
     );
     let report = adept("magic-type/adept", "mentor/raven", "").creation_report(&rules);
     let either =
         "free power `adept-power/traceless-walk` or `adept-power/voice-control` not picked";
-    assert!(report.warnings.contains(&either.to_owned()));
+    assert!(report.warnings.texts().contains(&either.to_owned()));
 
     for (mentor, powers) in [
         (
@@ -1018,10 +1036,15 @@ fn mentor_adept_powers() {
         ),
     ] {
         let c = adept("magic-type/adept", mentor, powers);
-        assert_eq!(c.check(&rules), Vec::<String>::new(), "{mentor}: {powers}");
+        assert_eq!(
+            c.check(&rules).texts(),
+            Vec::<String>::new(),
+            "{mentor}: {powers}"
+        );
         assert!(
             !c.creation_report(&rules)
                 .warnings
+                .texts()
                 .iter()
                 .any(|w| w.starts_with("free power"))
         );
@@ -1086,7 +1109,7 @@ fn mentor_adept_powers() {
             "listed twice",
         ),
     ] {
-        let errors = adept(kind, mentor, powers).check(&rules);
+        let errors = adept(kind, mentor, powers).check(&rules).texts();
         assert!(
             errors.iter().any(|e| e.ends_with(error)),
             "{mentor} {powers}: {errors:?}"
@@ -1154,7 +1177,7 @@ fn tradition_free_qualities() {
         (karma.positive_qualities - 14, karma.negative_qualities - 10)
     };
     let warnings = |c: &Character| -> Vec<String> {
-        let warnings = c.creation_report(&rules).warnings.into_iter();
+        let warnings = c.creation_report(&rules).warnings.texts().into_iter();
         warnings.filter(|w| w.starts_with("tradition:")).collect()
     };
     let unpicked = |id: &str| [format!("tradition: free quality `{id}` not picked")];
@@ -1177,7 +1200,13 @@ fn tradition_free_qualities() {
     );
     let unmet = "quality `quality/vexcraft`: requirements not met".to_owned();
     let untrained = character("magic-type/magician", westphalian, &vexcraft);
-    assert!(untrained.creation_report(&rules).errors.contains(&unmet));
+    assert!(
+        untrained
+            .creation_report(&rules)
+            .errors
+            .texts()
+            .contains(&unmet)
+    );
     assert!(warnings(&character("magic-type/magician", westphalian, "")).is_empty());
     let trained = character(
         "magic-type/magician",
@@ -1259,7 +1288,7 @@ fn on_way(kind: &str, qualities: &str, powers: &str) -> Character {
 fn way_discounts() {
     let rules = rules();
     let way = |id: &str| format!("[[quality]]\nid = \"{id}\"\n");
-    let errors = |c: &Character| c.check(&rules).join("; ");
+    let errors = |c: &Character| c.check(&rules).texts().join("; ");
     let warrior = |powers: &str| on_way("magic-type/adept", &way("quality/warriors-way"), powers);
 
     // Half of one level: 3 x 0.5 - 0.25, and 1 - 0.5.
@@ -1269,7 +1298,7 @@ fn way_discounts() {
     assert_eq!(fine.power_points(&rules), (1.75, 5.0));
     // Magic 5 allows two discounts.
     let too_many = |c: &Character| {
-        let errors = c.creation_report(&rules).errors;
+        let errors = c.creation_report(&rules).errors.texts();
         errors.contains(&"Way discounts: 3, at most 2".to_owned())
     };
     assert!(!too_many(&fine));
@@ -1331,7 +1360,12 @@ fn way_discounts() {
 
     let two = way("quality/warriors-way") + &way("quality/athletes-way");
     let report = on_way("magic-type/adept", &two, "").creation_report(&rules);
-    assert!(report.errors.contains(&"only one Way at a time".to_owned()));
+    assert!(
+        report
+            .errors
+            .texts()
+            .contains(&"only one Way at a time".to_owned())
+    );
 }
 
 #[test]
@@ -1346,11 +1380,11 @@ fn ways_bring_a_mentor() {
         &way("quality/beasts-way", "mentor/raven"),
         free,
     );
-    assert_eq!(adept.check(&rules), Vec::<String>::new());
+    assert_eq!(adept.check(&rules).texts(), Vec::<String>::new());
     let mystic = "magic-type/mystic-adept\"\ntradition = \"tradition/hermetic";
     let bear = r#"{ id = "adept-power/rapid-healing", level = 1, mentor = true }"#;
     let both = on_way(mystic, &way("quality/beasts-way", "mentor/bear"), bear);
-    assert_eq!(both.check(&rules), Vec::<String>::new());
+    assert_eq!(both.check(&rules).texts(), Vec::<String>::new());
     let healing = |c: &Character| {
         let pool = c.spell_pool(&rules, "skill/spellcasting", SpellCategory::Health);
         pool.map(|p| p.modifier())
@@ -1365,12 +1399,12 @@ fn ways_bring_a_mentor() {
         "",
     );
     let problem = "quality `quality/beasts-way`: mentor `mentor/mountain` is no animal".to_owned();
-    assert!(mountain.check(&rules).contains(&problem));
+    assert!(mountain.check(&rules).texts().contains(&problem));
     let twice =
         way("quality/spiritual-way", "mentor/bear") + &way("quality/mentor-spirit", "mentor/cat");
     let report = on_way("magic-type/adept", &twice, "").creation_report(&rules);
     let problem = "only one mentor spirit at a time".to_owned();
-    assert!(report.errors.contains(&problem));
+    assert!(report.errors.texts().contains(&problem));
 }
 
 #[test]
@@ -1448,7 +1482,12 @@ fn mentor_points_split() {
             (extra, left),
             "{mentor}: {powers:?}"
         );
-        assert_eq!(c.check(&rules).len(), extra, "{:?}", c.check(&rules));
+        assert_eq!(
+            c.check(&rules).texts().len(),
+            extra,
+            "{:?}",
+            c.check(&rules).texts()
+        );
     }
 
     // The levels still on offer.
@@ -1531,8 +1570,8 @@ fn mentor_powers_from_other_books() {
             "{text}\n[[quality]]\nid = \"quality/mentor-spirit\"\nmentor = \"{mentor}\"\n\n[rules]\nbooks = [\"book/fa\", \"book/hs\", \"book/ht\", \"book/ssp\"]\n"
         ))
         .unwrap();
-        assert_eq!(c.check(&rules), Vec::<String>::new(), "{mentor}");
-        let warnings = c.creation_report(&rules).warnings;
+        assert_eq!(c.check(&rules).texts(), Vec::<String>::new(), "{mentor}");
+        let warnings = c.creation_report(&rules).warnings.texts();
         assert!(!warnings.iter().any(|w| w.starts_with("free power")));
     }
 }
@@ -1559,7 +1598,7 @@ fn mentor_choices_and_requirements() {
         "tradition/hermetic",
         "mentor = \"mentor/oak\"\nadvantage = \"air\"",
     );
-    assert_eq!(oak.check(&rules), Vec::<String>::new());
+    assert_eq!(oak.check(&rules).texts(), Vec::<String>::new());
     let summon = |t| {
         oak.spirit_pool(&rules, "skill/summoning", t)
             .unwrap()
@@ -1591,12 +1630,12 @@ fn mentor_choices_and_requirements() {
             "takes no magician advantage",
         ),
     ] {
-        let errors = c.check(&rules);
+        let errors = c.check(&rules).texts();
         assert!(errors.iter().any(|e| e.ends_with(error)), "{errors:?}");
     }
 
     let unmet = |c: &Character| {
-        let errors = c.creation_report(&rules).errors;
+        let errors = c.creation_report(&rules).errors.texts();
         errors
             .iter()
             .any(|e| e.starts_with("mentor `") && e.ends_with("requirements not met"))
@@ -1635,8 +1674,8 @@ fn mentor_choices_and_requirements() {
         );
         let needs = "power `adept-power/elemental-strike`: requirements not met".to_owned();
         (
-            c.check(&rules),
-            c.creation_report(&rules).errors.contains(&needs),
+            c.check(&rules).texts(),
+            c.creation_report(&rules).errors.texts().contains(&needs),
         )
     };
     assert_eq!(strike(", mentor = true"), (vec![], false));
@@ -1661,7 +1700,13 @@ fn mentor_choices_and_requirements() {
     // No warning for a mentor without a modelled magician advantage.
     let aspected = "type = \"magic-type/aspected-magician\"\naspect = \"skill-group/sorcery\"\ntradition = \"tradition/planar\"";
     let report = follower(aspected, "mentor = \"mentor/planar-entity\"").creation_report(&rules);
-    assert!(!report.warnings.iter().any(|w| w.starts_with("mentor `")));
+    assert!(
+        !report
+            .warnings
+            .texts()
+            .iter()
+            .any(|w| w.starts_with("mentor `"))
+    );
 }
 
 #[test]
@@ -1695,7 +1740,7 @@ fn mentor_spirits() {
 
     // All + magician advantage; the category bonus only for its spells.
     let bear = magician("mentor = \"mentor/bear\"");
-    assert_eq!(bear.check(&rules), Vec::<String>::new());
+    assert_eq!(bear.check(&rules).texts(), Vec::<String>::new());
     assert_eq!(bear.test_pool(&rules, Test::DamageResistance).modifier(), 2);
     assert_eq!(spell(&bear, SpellCategory::Health), 2);
     assert_eq!(spell(&bear, SpellCategory::Combat), 0);
@@ -1723,7 +1768,7 @@ fn mentor_spirits() {
     assert_eq!(exposure(&eagle), expected);
     // A chosen All skill from the mentor's list.
     let cat = magician("mentor = \"mentor/cat\"\nskill = \"skill/gymnastics\"");
-    assert_eq!(cat.check(&rules), Vec::<String>::new());
+    assert_eq!(cat.check(&rules).texts(), Vec::<String>::new());
     let pool = |c: &Character, s| c.dice_pool(&rules, s, None).unwrap().modifier();
     assert_eq!(
         (pool(&cat, "skill/gymnastics"), pool(&cat, "skill/sneaking")),
@@ -1732,7 +1777,7 @@ fn mentor_spirits() {
 
     // Adepts get no magician advantage; mystic adepts the side picked.
     let adept = follower("type = \"magic-type/adept\"", "mentor = \"mentor/bear\"");
-    assert_eq!(adept.check(&rules), Vec::<String>::new());
+    assert_eq!(adept.check(&rules).texts(), Vec::<String>::new());
     assert_eq!(spell(&adept, SpellCategory::Health), 0);
     assert_eq!(
         adept.test_pool(&rules, Test::DamageResistance).modifier(),
@@ -1748,7 +1793,7 @@ fn mentor_spirits() {
     );
     assert_eq!(spell(&mystic("side = \"adept\""), SpellCategory::Health), 0);
 
-    let errors = |c: Character| c.check(&rules);
+    let errors = |c: Character| c.check(&rules).texts();
     let cases = [
         (magician(""), "needs a mentor"),
         (magician("mentor = \"owl\""), "unknown mentor `owl`"),
@@ -1795,6 +1840,7 @@ fn mentor_spirits() {
     let warned = |c: Character| {
         c.creation_report(&rules)
             .warnings
+            .texts()
             .iter()
             .any(|w| w.contains("magician advantage unusable"))
     };
