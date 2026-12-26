@@ -95,6 +95,7 @@
 {%- macro ritual_row(f) %}{{ row([name(f.name), dash(f.keywords), dice(f.dice), source(f.source)], f.dice.remarks if f.dice else [], left=2) }}{% endmacro %}
 {%- macro rules_row(title, rules) %}<tbody><tr><td class="first"><b>{{ title }}</b></td><td class="first">
 {%- for r in rules %}<div class="rule"><b>{{ r.name|whole_words }}:</b> {{ r.remarks|join(" ")|whole_words }} {{ source(r.source) }}</div>{% endfor %}</td></tr></tbody>{% endmacro %}
+{%- macro legend(columns) %}<div class="text small">{% for c in columns %}<b>{{ c.label }}:</b> {{ c.value }}{{ "" if loop.last else " · " }}{% endfor %}</div>{% endmacro %}
 {%- macro listed_row(it, group=none) %}{{ row([name(it.name, mark="Meta" if it.metatype else ""), source(it.source)], it.remarks, group) }}{% endmacro %}
 {%- macro gear_row(it, group) %}{{ row([item(it, it.taken or ("Off" if it.stowed else ("Bonded" if it.bonded else ""))), source(it.source)], [parts(it)] + it.notes, group) }}{% endmacro %}
 
@@ -156,7 +157,7 @@
 {% if sheet.spells %}{{ grouped_table("Spells", spell_columns, sheet.spells, spell_row) }}{% endif %}
 {% if sheet.preparations %}{{ grouped_table("Preparations", spell_columns, sheet.preparations, spell_row) }}{% endif %}
 {% if sheet.spell_rules %}
-<div class="text small">{% for c in sheet.spell_codes %}<b>{{ c.label }}:</b> {{ c.value }}{{ "" if loop.last else " · " }}{% endfor %}</div>
+{{ legend(sheet.spell_codes) }}
 {% call table("Spell rules", rule_columns) %}{% for g in sheet.spell_rules %}{{ rules_row(g.title, g.entries) }}{% endfor %}{% endcall %}
 {% endif %}
 {% if sheet.rituals %}
@@ -178,9 +179,10 @@
 {%- endcall %}
 {% endif %}
 {% if sheet.complex_forms %}
-{% call table("Complex forms", [["Name", 37], ["Dice", 8], ["Target", 13], ["Duration", 13], ["Fading, min 2", 15], ["Source", 14]]) %}
+{% call table("Complex forms", [["Name", 43], ["Dice", 8], ["Target", 13], ["Dur", 7], ["Fading, min 2", 15], ["Source", 14]]) %}
 {%- for f in sheet.complex_forms %}{{ row([name(f.name), dice(f.dice), f.target, f.duration, f.fading, source(f.source)], (f.dice.remarks if f.dice else []) + f.remarks) }}{% endfor %}
 {%- endcall %}
+{{ legend(sheet.form_codes) }}
 {% endif %}
 {% if sheet.sprites %}
 {% call table("Registered sprites", [["Sprite", 22], ["Tasks", 7], ["Level", 7], ["Dice", 7], ["Attack", 8], ["Sleaze", 8], ["Data Proc", 10], ["Firewall", 9], ["Initiative", 10], ["Source", 12]]) %}

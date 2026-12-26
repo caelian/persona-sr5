@@ -348,8 +348,9 @@ mod tests {
         assert_eq!(rule("Realistic"), None);
         assert!(html.contains("<b>Duration:</b> I = Instant, P = Permanent, S = Sustained ·"));
         assert!(cells("Curse").0.contains("Material link, Spell"));
-        let values = ["Device", "Instant", "Level + 1"];
+        let values = ["Device", "I", "L + 1"];
         assert_eq!(cells("Puppeteer").1[1..4], values);
+        assert!(html.contains("<b>Duration:</b> I = Instant · <b>Fading:</b> L = Level<"));
         assert!(!html.contains("Resonance actions"));
 
         let magic = character.magic.as_mut().unwrap();

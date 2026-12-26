@@ -5,7 +5,8 @@ use super::drugs::{drug_notes, habit_text, taken_title};
 use super::*;
 use persona_sr5_core::character::Formula as CharacterFormula;
 use persona_sr5_core::rules::{
-    SpellDuration, SpellType, Sprite as CharacterSprite, Test as CharacterTest,
+    ComplexForm as MatrixForm, SpellDuration, SpellType, Sprite as CharacterSprite,
+    Test as CharacterTest,
 };
 use std::collections::BTreeSet;
 
@@ -38,6 +39,8 @@ pub(super) struct Sheet {
     ritual_rules: Vec<Listed>,
     powers: Vec<Power>,
     complex_forms: Vec<ComplexForm>,
+    /// What their codes mean, by column.
+    form_codes: Vec<Line>,
     sprites: Vec<Sprite>,
     resonance_actions: Vec<Action>,
     positive_qualities: Vec<Quality>,
@@ -243,8 +246,9 @@ struct ComplexForm {
     /// To thread it.
     dice: Option<Dice>,
     target: String,
-    duration: String,
-    /// "Level - 3"
+    /// The code the books print, as is the Fading.
+    duration: &'static str,
+    /// "L - 3"
     fading: String,
 }
 
@@ -407,8 +411,8 @@ fn range_codes(spell: &Spell) -> Vec<Code> {
     }
 }
 
-fn duration_code(spell: &Spell) -> Code {
-    match spell.duration {
+fn duration_code(duration: SpellDuration) -> Code {
+    match duration {
         SpellDuration::Instant => ("I", "Instant"),
         SpellDuration::Sustained => ("S", "Sustained"),
         SpellDuration::Permanent => ("P", "Permanent"),
@@ -434,17 +438,23 @@ fn damage_code(spell: &Spell) -> Option<String> {
     })
 }
 
+/// What the codes of a column mean, each once.
+fn legend(label: &str, codes: impl Iterator<Item = Code>) -> Option<Line> {
+    let used: BTreeSet<_> = codes.filter(|c| *c != SPECIAL).collect();
+    let used = used.iter().map(|(code, name)| format!("{code} = {name}"));
+    let value = used.collect::<Vec<_>>().join(", ");
+    (!value.is_empty()).then(|| line(label, value))
+}
+
+fn form_codes(forms: &[&MatrixForm]) -> Vec<Line> {
+    let durations = forms.iter().map(|f| duration_code(f.duration));
+    let level = forms.iter().map(|_| ("L", "Level"));
+    let lines = [legend("Duration", durations), legend("Fading", level)];
+    lines.into_iter().flatten().collect()
+}
+
 /// Only the codes the spells use.
 fn spell_codes(spells: &[&Spell]) -> Vec<Line> {
-    let line = |label: &str, codes: Vec<Code>| {
-        let used: BTreeSet<_> = codes.into_iter().filter(|c| *c != SPECIAL).collect();
-        let used = used.iter().map(|(code, name)| format!("{code} = {name}"));
-        let value = used.collect::<Vec<_>>().join(", ");
-        (!value.is_empty()).then(|| Line {
-            label: label.into(),
-            value,
-        })
-    };
     let spells = || spells.iter().copied();
     let damage = spells().filter_map(|s| match s.damage? {
         SpellDamage::Physical => Some(("P", "Physical")),
@@ -453,11 +463,11 @@ fn spell_codes(spells: &[&Spell]) -> Vec<Line> {
     });
     let force = spells().map(|_| ("F", "Force"));
     [
-        line("Type", spells().map(type_code).collect()),
-        line("Range", spells().flat_map(range_codes).collect()),
-        line("Damage", damage.collect()),
-        line("Duration", spells().map(duration_code).collect()),
-        line("Drain", force.collect()),
+        legend("Type", spells().map(type_code)),
+        legend("Range", spells().flat_map(range_codes)),
+        legend("Damage", damage),
+        legend("Duration", spells().map(|s| duration_code(s.duration))),
+        legend("Drain", force),
     ]
     .into_iter()
     .flatten()
@@ -520,7 +530,7 @@ impl Sheet {
                         range: codes(range_codes(spell)),
                         damage: damage_code(spell),
                         remarks: notes(rules, "spells", &f.id).to_vec(),
-                        duration: duration_code(spell).0,
+                        duration: duration_code(spell.duration).0,
                         drain: level_text("F", spell.drain),
                     })
                 });
@@ -548,19 +558,22 @@ impl Sheet {
         });
         let forms = magic.iter().flat_map(|m| &m.complex_forms);
         let forms = forms.filter_map(|pick| {
-            let form = rules.complex_forms.iter().find(|f| f.id == pick.id)?;
-            Some(ComplexForm {
-                listed: Listed {
-                    name: form_label(rules, pick),
-                    ..listed(rules, "complex-forms", &pick.id)
-                },
-                dice: character
-                    .threading_pool(rules, &pick.id)
-                    .map(|pool| dice(rules, &pool)),
-                target: target_text(form.target),
-                duration: format!("{:?}", form.duration),
-                fading: level_text("Level", form.fading),
-            })
+            let mut forms = rules.complex_forms.iter();
+            Some((pick, forms.find(|f| f.id == pick.id)?))
+        });
+        let forms: Vec<_> = forms.collect();
+        let threaded: Vec<_> = forms.iter().map(|(_, form)| *form).collect();
+        let forms = forms.iter().map(|(pick, form)| ComplexForm {
+            listed: Listed {
+                name: form_label(rules, pick),
+                ..listed(rules, "complex-forms", &pick.id)
+            },
+            dice: character
+                .threading_pool(rules, &pick.id)
+                .map(|pool| dice(rules, &pool)),
+            target: target_text(form.target),
+            duration: duration_code(form.duration).0,
+            fading: level_text("L", form.fading),
         });
         // Their Level is the Resonance, which others don't have.
         let level = character.sprite_level(rules);
@@ -640,6 +653,7 @@ impl Sheet {
             }),
             powers: powers(rules, character),
             complex_forms: forms.collect(),
+            form_codes: form_codes(&threaded),
             sprites: sprites.collect(),
             resonance_actions: actions.collect(),
             positive_qualities: qualities(rules, character, QualityKind::Positive),
