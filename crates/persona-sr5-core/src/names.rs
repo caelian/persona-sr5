@@ -1,9 +1,9 @@
 //! Display names, in the language in use, of the rules data and of what a character picked from it.
 
 use crate::character::{
-    Bonus, Character, ComplexFormPick, CreationMethod, EntertainmentPick, Formula, GearPick,
-    KnowledgeKind, Level, LifestylePick, MentorSide, PowerPick, RitualPick, Scope, Side, Source,
-    Specialized, ritual_spirit,
+    BasePart, Bonus, Character, ComplexFormPick, CreationMethod, EntertainmentPick, Essence,
+    Formula, GearPick, KnowledgeKind, Level, LifestylePick, MentorSide, PowerPick, RitualPick,
+    Scope, Side, Source, Specialized, ritual_spirit,
 };
 use crate::rules::{
     AdeptPower, Attribute, Book, GearChoice, Limit, MatrixAttribute, RAW, Rules, SkillCategory,
@@ -426,6 +426,43 @@ pub fn bonus_source(rules: &Rules, bonus: &Bonus) -> String {
             Source::Granted { id, .. },
         ) => specialization_name(rules, id, name),
         _ => source_label(rules, bonus.source),
+    }
+}
+
+/// "Rating 5 + Intuition 6".
+pub fn sum_text(parts: &[(BasePart, i32)]) -> String {
+    let mut text = String::new();
+    for (part, n) in parts {
+        text += match n {
+            _ if text.is_empty() => "",
+            ..0 => " - ",
+            _ => " + ",
+        };
+        text += &base_part(*part, n.abs());
+    }
+    text
+}
+
+fn base_part(part: BasePart, n: i32) -> String {
+    match part {
+        BasePart::Defaulting => tr!("{n} untrained", n),
+        BasePart::Attribute(a) => format!("{} {n}", attribute_name(a)),
+        BasePart::LimbAttribute(a, with) => format!("{} {n} ({})", attribute_name(a), with.name()),
+        BasePart::OffHand => tr!("{n} off hand", n),
+        BasePart::HeavyBow => tr!("{n} Strength below the bow's Rating", n),
+        BasePart::Skillsoft => tr!("Skillsoft {n} (no Edge)", n),
+        BasePart::Essence(exact) if exact != Essence::points(n as u8) => {
+            tr!("Essence {n} (from {exact})", n, exact)
+        }
+        BasePart::Essence(_) => tr!("Essence {n}", n),
+        BasePart::Autosoft(soft) => format!("{} {n}", soft.name()),
+        BasePart::Matrix(a) => format!("{} {n}", matrix_attribute_name(a)),
+        BasePart::DeviceRating => tr!("Device Rating {n}", n),
+        BasePart::WornArmor => tr!("Worn armor {n}", n),
+        BasePart::Rating => tr!("Rating {n}", n),
+        BasePart::Armor => tr!("Armor {n}", n),
+        BasePart::Accessories => tr!("Accessories {n}", n),
+        BasePart::Pilot => tr!("Pilot {n}", n),
     }
 }
 

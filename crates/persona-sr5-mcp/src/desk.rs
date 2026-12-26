@@ -11,7 +11,7 @@ use persona_sr5_core::edit::{attribute_range, attribute_start, losses, new_chara
 use persona_sr5_core::files::replace_file;
 use persona_sr5_core::names::{
     bonus_condition, bonus_source, feature_names, gear_label, lifestyle_label, rule_changes,
-    skill_label, test_name,
+    skill_label, sum_text, test_name,
 };
 use persona_sr5_core::profiles::Profiles;
 use persona_sr5_core::rules::{
@@ -413,14 +413,20 @@ fn state(rules: &Rules, c: &Character) -> Map<String, Value> {
     ])
 }
 
-/// A test's dice and what its total leaves out.
+/// A test's dice, what they are made of and what their total leaves out.
 fn pool_value(rules: &Rules, pool: &DicePool) -> Value {
     pool_beside(rules, pool, &[])
 }
 
 /// The same beside values that have what always applies to the `counted` kinds already.
 fn pool_beside(rules: &Rules, pool: &DicePool, counted: &[BonusKind]) -> Value {
-    let mut value = json!({ "total": pool.total() });
+    let mut value = json!({ "total": pool.total(), "base": sum_text(&pool.base) });
+    let in_total = pool.bonuses.iter().filter(|b| b.in_total());
+    let in_total = in_total.map(|b| json!({ "by": b.by, "from": bonus_source(rules, b) }));
+    let in_total: Vec<_> = in_total.collect();
+    if !in_total.is_empty() {
+        value["in-total"] = json!(in_total);
+    }
     let elsewhere =
         |b: &Bonus| b.when.is_none() && b.scope == Scope::All && counted.contains(&b.kind);
     let left_out = pool.bonuses.iter();

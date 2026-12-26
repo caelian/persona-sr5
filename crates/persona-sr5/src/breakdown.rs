@@ -155,20 +155,6 @@ impl Breakdown {
     }
 }
 
-/// "Rating 5 + Intuition 6".
-fn sum_text(parts: &[(BasePart, i32)]) -> String {
-    let mut text = String::new();
-    for (part, n) in parts {
-        text += match n {
-            _ if text.is_empty() => "",
-            ..0 => " - ",
-            _ => " + ",
-        };
-        text += &base_part(*part, n.abs());
-    }
-    text
-}
-
 /// "(2 × Strength 4 + Body 5 + Reaction 3) / 3, rounded up".
 fn base_text(base: &Base) -> String {
     match base {
@@ -181,29 +167,6 @@ fn base_text(base: &Base) -> String {
                 n => tr!("{own}, + Cyberlimbs {n}", own, n),
             }
         }
-    }
-}
-
-fn base_part(part: BasePart, n: i32) -> String {
-    match part {
-        BasePart::Defaulting => tr!("{n} untrained", n),
-        BasePart::Attribute(a) => format!("{} {n}", attribute_name(a)),
-        BasePart::LimbAttribute(a, with) => format!("{} {n} ({})", attribute_name(a), with.name()),
-        BasePart::OffHand => tr!("{n} off hand", n),
-        BasePart::HeavyBow => tr!("{n} Strength below the bow's Rating", n),
-        BasePart::Skillsoft => tr!("Skillsoft {n} (no Edge)", n),
-        BasePart::Essence(exact) if exact != Essence::points(n as u8) => {
-            tr!("Essence {n} (from {exact})", n, exact)
-        }
-        BasePart::Essence(_) => tr!("Essence {n}", n),
-        BasePart::Autosoft(soft) => format!("{} {n}", soft.name()),
-        BasePart::Matrix(a) => format!("{} {n}", matrix_attribute_name(a)),
-        BasePart::DeviceRating => tr!("Device Rating {n}", n),
-        BasePart::WornArmor => tr!("Worn armor {n}", n),
-        BasePart::Rating => tr!("Rating {n}", n),
-        BasePart::Armor => tr!("Armor {n}", n),
-        BasePart::Accessories => tr!("Accessories {n}", n),
-        BasePart::Pilot => tr!("Pilot {n}", n),
     }
 }
 
@@ -307,8 +270,8 @@ mod tests {
             "(2 × Charisma 3 + Willpower 3 + Essence 6) / 3, rounded up"
         );
         let part = BasePart::Essence(c.essence(&rules));
-        assert_eq!(base_part(part, 6), "Essence 6");
-        assert_eq!(base_part(part, 7), "Essence 7 (from 6)");
+        assert_eq!(sum_text(&[(part, 6)]), "Essence 6");
+        assert_eq!(sum_text(&[(part, 7)]), "Essence 7 (from 6)");
     }
 
     #[test]

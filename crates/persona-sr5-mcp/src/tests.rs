@@ -399,7 +399,8 @@ fn skillsofts_run_on_a_skilljack() {
     edit(&server, edits, false).unwrap();
     let read = server.desk().read(None).unwrap();
     let softs = json!({ "ratings-running": 4, "ratings-max": 4,
-        "knowledge": [{ "soft": "Knowsoft", "detail": "Law", "rating": 2, "dice": { "total": 3 } }] });
+        "knowledge": [{ "soft": "Knowsoft", "detail": "Law", "rating": 2,
+            "dice": { "total": 3, "base": "Skillsoft 2 (no Edge) + Logic 1" } }] });
     assert_eq!(read["values"]["skillsofts"], softs);
     let pistols = &read["values"]["skills"][0];
     assert_eq!(
@@ -701,9 +702,9 @@ fn skills_and_gear() {
         { "skill": "English", "kind": "language", "native": true, "rating": null,
           "dice": null },
         { "skill": "Clubs", "kind": "street", "native": false, "rating": 2,
-          "dice": { "total": 3 } },
+          "dice": { "total": 3, "base": "Rating 2 + Intuition 1" } },
         { "skill": "biologie", "kind": "academic", "native": false, "rating": 1,
-          "dice": { "total": 2, "not-in-total": [
+          "dice": { "total": 2, "base": "Rating 1 + Logic 1", "not-in-total": [
             { "when": "Parazoology", "by": 2, "to": "dice", "from": "Biology" }] } },
     ]);
     assert_eq!(read["values"]["knowledge"], knowledge);
@@ -747,16 +748,25 @@ fn the_persona_runs_on_a_device() {
 }
 
 #[test]
-fn tests_come_with_what_their_totals_leave_out() {
+fn tests_come_with_what_is_in_their_totals_and_what_is_not() {
     let server = started();
     let quality = |id: &str| json!({ "edit": "add-quality", "pick": { "id": id } });
-    let edits = json!([quality("quality/analytical-mind"), quality("quality/guts")]);
+    let edits = [
+        "quality/analytical-mind",
+        "quality/guts",
+        "quality/toughness",
+    ]
+    .map(quality);
+    let edits = json!(edits);
     edit(&server, edits, false).unwrap();
     let values = server.desk().read(None).unwrap()["values"].take();
     let test = |name: &str| {
         let tests = values["tests"].as_array().unwrap();
         tests.iter().find(|t| t["test"] == name).cloned()
     };
+    let resisted = json!({ "total": 2, "base": "Body 1 + Armor 0",
+        "in-total": [{ "by": 1, "from": "Toughness" }] });
+    assert_eq!(test("Damage Resistance").unwrap()["dice"], resisted);
     let clues = &test("Memory").unwrap()["dice"]["not-in-total"][0];
     let shown = ["by", "to", "from"].map(|key| clues[key].clone());
     assert_eq!(json!(shown), json!([2, "dice", "Analytical Mind"]));
