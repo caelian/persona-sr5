@@ -240,9 +240,14 @@ detail = "Person"
 ["quality/distinctive-style"]
 name = "Auffälliger Stil"
 source = { book = "book/sr5-de", page = 89 }
+notes = [
+    "Andere erhalten +2 Würfel, um den Charakter zu identifizieren, zu verfolgen, zu finden oder etwas über ihn zu erfahren",
+    "Erinnerungsproben zum Charakter haben einen um 1 niedrigeren Schwellenwert, mindestens 1",
+]
 
 ["quality/distinctive-style".choices]
 detail = "Stil"
+glamour = "Feenglanz"
 
 ["quality/elf-poser"]
 name = "Elfenposer"
@@ -786,6 +791,10 @@ source = { book = "book/sl-de", page = 94 }
 ["quality/prehensile-tail"]
 name = "Funktionaler Schwanz (Greifschwanz)"
 source = { book = "book/sl-de", page = 91 }
+notes = [
+    "Der Schwanz hebt und hält Gegenstände mit der halben natürlichen Stärke (abgerundet) und trägt das ganze Gewicht des Charakters; er gewährt keinen zusätzlichen Angriff",
+    "Die Kleidung muss ihm Platz lassen",
+]
 
 ["quality/satyr-legs"]
 name = "Satyrbeine"
@@ -798,6 +807,9 @@ source = { book = "book/sl-de", page = 95 }
 ["quality/underwater-vision"]
 name = "Unterwassersicht"
 source = { book = "book/sl-de", page = 96 }
+notes = [
+    "Sieht unter Wasser so gut wie mit Taucherbrille oder Tauchermaske",
+]
 
 ["quality/webbed-digits"]
 name = "Schwimmhäute"
@@ -814,19 +826,35 @@ source = { book = "book/sl-de", page = 98 }
 ["quality/nocturnal"]
 name = "Nachtaktiv"
 source = { book = "book/sl-de", page = 98 }
+notes = [
+    "Während der Tagesstunden sind die Geistigen Attribute um 1 niedriger: das senkt auch die Initiative um 1 und das Geistige und Soziale Limit, die von ihnen abhängen",
+]
 
 ["quality/poor-self-control-vindictive"]
 name = "Schlechte Selbstbeherrschung (Rachsucht)"
 source = { book = "book/sl-de", page = 136 }
+notes = [
+    "Vergilt jede Kränkung sofort, wenn keine Selbstbeherrschungsprobe (2) gelingt; selbst dann kommt der Übeltäter auf die Abschussliste",
+]
 
 ["quality/striking-skin-pigmentation"]
 name = "Auffällige Hautpigmentierung"
 source = { book = "book/sl-de", page = 97 }
+notes = [
+    "Andere erhalten +2 Würfel, um den Charakter zu suchen, zu identifizieren oder zu finden, auch in der Matrix",
+]
 
 ["quality/symbiosis"]
 name = "Symbiose"
 source = { book = "book/sl-de", page = 99 }
+notes = [
+    "Jeden Monat eine Einstimmungsprobe am hauptsächlichen Wohnort; gelingt sie, ist der Charakter auf alles im Umkreis von Essenz x 100 Metern eingestimmt",
+    "Die Bindung endet erst, wenn die Probe an einem neuen Wohnort gelingt, nach einem ganzen Monat dort",
+]
 
 ["quality/unusual-hair"]
 name = "Ungewöhnliches Haar"
 source = { book = "book/sl-de", page = 100 }
+notes = [
+    "Andere erhalten +1 Würfel, um den Charakter zu suchen, zu identifizieren oder zu finden, auch in der Matrix",
+]

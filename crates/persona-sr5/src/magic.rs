@@ -493,6 +493,7 @@ pub(super) fn bonus_text(rules: &Rules, bonus: &SourceBonus) -> (String, String)
             Stat::ToxinPower => "Power of toxins".into(),
             Stat::HiddenItems => "Concealability of hidden items".into(),
             Stat::LifestyleCost => "Lifestyle cost".into(),
+            Stat::Stigma => "Social stigma, every third is -1 Social limit".into(),
             Stat::Upkeep => "a month unless a lifestyle is High or better".into(),
             stat => format!("{stat:?}"),
         },

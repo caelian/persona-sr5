@@ -76,7 +76,8 @@ q("astral-chameleon", P, "karma = 10", ("Astral Chameleon", 72), ("Astrales Cham
   requires=MAGIC)
 q("bilingual", P, "karma = 5", ("Bilingual", 72), ("Zweisprachig", 87),
   extra='effects = [{ modify = { stat = "native-languages", by = 1 } }]')
-q("blandness", P, "karma = 8", ("Blandness", 72), ("Unauffälligkeit", 86))
+q("blandness", P, "karma = 8", ("Blandness", 72), ("Unauffälligkeit", 86),
+  requires='{ not = { quality = "quality/distinctive-style" } }')
 q("catlike", P, "karma = 7", ("Catlike", 72), ("Katzenhaft", 84),
   extra='effects = [{ dice = { pool = { skill = "skill/sneaking" }, by = 2 } }]')
 q("codeslinger", P, "karma = 10", ("Codeslinger", 72), ("Programmiergenie", 85),
@@ -207,7 +208,8 @@ effects = [
 ]''')
 q("dependents", N, 'karma-parts.commitment = [{ id = "occasional-nuisance", karma = 3 }, { id = "regular-inconvenience", karma = 6 }, { id = "close-family", karma = 9 }]', ("Dependents", 80), ("Verpflichtungen", 95),
   extra='effects = [{ modify = { stat = "lifestyle-cost", by = { commitment = { occasional-nuisance = 10, regular-inconvenience = 20, close-family = 30 } } } }]')
-q("distinctive-style", N, "karma = 5", ("Distinctive Style", 80), ("Auffälliger Stil", 89))
+q("distinctive-style", N, 'karma = 5\ndetails = ["glamour"]', ("Distinctive Style", 80), ("Auffälliger Stil", 89),
+  requires='{ not = { quality = "quality/blandness" } }')
 q("elf-poser", N, "karma = 6", ("Elf Poser", 81), ("Elfenposer", 90),
   requires='{ metatype = "metatype/human" }')
 q("gremlins", N, "ratings = [4, 8, 12, 16]", ("Gremlins", 81), ("Gremlins", 91))
@@ -659,55 +661,101 @@ q("wanted", N, 'karma = 10\ndetails = ["drake"]', ("Wanted", 159, "rf"), ("Gesuc
 
 # Racial traits of the metavariants (RF p.111-122, p.158 / SL-DE p.89-100, p.136). Without a
 # price they only come with the metatype; as metagenic qualities changelings can buy them.
-def racial(id, kind, en, de, note=None, **more):
-    q(id, kind, None, (*en, "rf"), (*de, "sl-de"), note=note, **more)
-def modify(**stats):
-    return "effects = [" + ", ".join(
-        f'{{ modify = {{ stat = "{stat.replace("_", "-")}", by = {by} }} }}' for stat, by in stats.items()) + "]"
+def racial(id, kind, en, de, **more):
+    q(id, kind, None, (*en, "rf"), (*de, "sl-de"), **more)
+def effects(*each):
+    if len(each) == 1:
+        return f"effects = [{each[0]}]"
+    return "effects = [\n" + "".join(f"    {effect},\n" for effect in each) + "]"
+def dice(by, pool=None, when=None):
+    pool = f"pool = {pool}, " if pool else ""
+    when = f', when = "condition/{when}"' if when else ""
+    return f"{{ dice = {{ {pool}by = {by}{when} }} }}"
+def modify(stat, by):
+    return f"{{ modify = {{ stat = {stat}, by = {by} }} }}"
+def skill(id):
+    return f'{{ skill = "skill/{id}" }}'
 def without(*requirements):
     return f"{{ not = {{ any = [{', '.join(requirements)}] }} }}"
-def arrester(dice):
-    return ('effects = [\n' + "".join(
-        f'    {{ dice = {{ when = "condition/{when}", by = {dice} }} }},\n'
-        for when in ("resisting-spells", "unresisted-spells")) + "]")
+def qualities(*ids):
+    return [f'{{ quality = "quality/{id}" }}' for id in ids]
+def gear(*ids):
+    return [f'{{ gear = "{id}" }}' for id in ids]
+def arrester(by):
+    return effects(dice(by, when="resisting-spells"), dice(by, when="unresisted-spells"))
+
+SOCIAL = '{ category = "social" }'
+# The "Freaks" box, RF p.123 / SL-DE p.100: one die less each, for every three the Social limit too.
+STIGMA = [dice(-1, SOCIAL), modify('"stigma"', 1)]
+SKIN_GEAR = gear("cyber/dermal-plating", "bio/orthoskin", "bio/skin-pocket")
 
 racial("arcane-arrester-1", P, ("Arcane Arrester (1)", 111), ("Arkaner Blitzableiter (1)", 89), extra=arrester(2))
 racial("arcane-arrester-2", P, ("Arcane Arrester (2)", 111), ("Arkaner Blitzableiter (2)", 89), extra=arrester(4))
-racial("bark-skin", P, ("Dermal Alteration (Bark Skin)", 113), ("Hautveränderung (Rindenhaut)", 92), extra=modify(armor=2),
-  requires=without(*(f'{{ gear = "{id}" }}' for id in ["cyber/dermal-plating", "bio/orthoskin", "bio/skin-pocket"])))
-racial("celerity", P, ("Celerity", 113), ("Schnelligkeit", 95), extra=modify(walk_rate=1, run_rate=2, sprint_per_hit=1),
-  requires=without('{ quality = "quality/satyr-legs" }', '{ gear-of = "cyberlimbs" }',
-                   *(f'{{ gear = "{id}" }}' for id in ["cyber/muscle-replacement", "bio/muscle-augmentation", "bio/muscle-toner"])))
-racial("elongated-limbs", P, ("Elongated Limbs", 114), ("Verlängerte Gliedmaßen", 96), extra=modify(reach=1, clothing_cost=10))
+racial("bark-skin", P, ("Dermal Alteration (Bark Skin)", 113), ("Hautveränderung (Rindenhaut)", 92),
+  extra=effects(modify('"armor"', 2)),
+  requires=without(*SKIN_GEAR, *qualities("photometabolism", "striking-skin-pigmentation")))
+racial("celerity", P, ("Celerity", 113), ("Schnelligkeit", 95),
+  extra=effects(modify('"walk-rate"', 1), modify('"run-rate"', 2), modify('"sprint-per-hit"', 1)),
+  requires=without(*qualities("satyr-legs"), '{ gear-of = "cyberlimbs" }',
+                   *gear("cyber/muscle-replacement", "bio/muscle-augmentation", "bio/muscle-toner")))
+racial("elongated-limbs", P, ("Elongated Limbs", 114), ("Verlängerte Gliedmaßen", 96),
+  extra=effects(modify('"reach"', 1), modify('"clothing-cost"', 10)))
 racial("fangs", P, ("Fangs", 115), ("Fangzähne", 91),
   extra='weapon = { skill = "skill/unarmed-combat", accuracy = "physical", damage = { value = 1, plus = "strength" }, reach = -1 }')
-racial("glamour", P, ("Glamour", 115), ("Feenglanz", 91), "Social limit, Social skills, Distinctive Style.")
+# Every Social skill but Intimidation.
+racial("glamour", P, ("Glamour", 115), ("Feenglanz", 91),
+  extra=effects('{ grant = { quality = "quality/distinctive-style", detail = "glamour" } }',
+                modify('{ limit = "social" }', 2),
+                *(dice(1, skill(id)) for id in ["con", "etiquette", "impersonation", "instruction", "leadership",
+                                                "negotiation", "performance"])))
 racial("goring-horns", P, ("Goring Horns", 115), ("Spitze Hörner", 95),
   extra='weapon = { skill = "skill/exotic-melee-weapon", accuracy = "physical", damage = { value = 2, plus = "strength" }, ap = -1 }')
-racial("keen-eared", P, ("Keen-Eared", 116), ("Hellhörig", 92), "Perception by hearing.")
-racial("monkey-paws", P, ("Monkey Paws", 116), ("Affenfüße", 89), "Climbing, Gymnastics, zero gravity.")
-racial("ogre-stomach", P, ("Ogre Stomach", 117), ("Ogermagen", 94), "Lifestyle cost, ingested toxins.")
-racial("photometabolism", P, ("Photometabolism", 117), ("Photometabolismus", 94), "Lifestyle cost, Social tests in the dark.")
-racial("prehensile-tail", P, ("Functional Tail (Prehensile)", 115), ("Funktionaler Schwanz (Greifschwanz)", 91), "Balance, sitting, social stigma.")
-racial("satyr-legs", P, ("Satyr Legs", 118), ("Satyrbeine", 94), "Social stigma.", extra=modify(run_rate=2, sprint_per_hit=1, kick_damage=2),
-  requires=without('{ quality = "quality/celerity" }'))
-racial("shiva-arms", P, ("Shiva Arms", 118), ("Shiva-Arme", 95), "Social stigma.", extra=modify(second_arms=1))
-racial("underwater-vision", P, ("Underwater Vision", 118), ("Unterwassersicht", 96), "Visibility under water.")
-racial("webbed-digits", P, ("Webbed Digits", 119), ("Schwimmhäute", 95), "Swimming, fine manipulation.")
-racial("cyclopean-eye", N, ("Cyclopean Eye", 120), ("Zyklopenauge", 100), "Social stigma.",
-  extra='''effects = [
-    { dice = { pool = { category = "combat" }, by = -1 } },
-    { dice = { pool = { skill = "skill/gunnery" }, by = -1 } },
-    { dice = { pool = { category = "physical" }, by = -1, when = "condition/requiring-precision" } },
-    { dice = { pool = { category = "technical" }, by = -1, when = "condition/requiring-precision" } },
-]''')
+racial("keen-eared", P, ("Keen-Eared", 116), ("Hellhörig", 92),
+  extra=effects(dice(1, skill("perception"), "noticing-by-hearing")))
+# EN gives +1 without fitting shoes, barefoot too; DE only in shoes that don't fit (DE wins).
+racial("monkey-paws", P, ("Monkey Paws", 116), ("Affenfüße", 89),
+  extra=effects(dice(2, skill("gymnastics"), "gripping-with-the-feet"),
+                dice(1, skill("gymnastics"), "gripping-with-the-feet-in-shoes")))
+racial("ogre-stomach", P, ("Ogre Stomach", 117), ("Ogermagen", 94),
+  extra=effects(modify('"lifestyle-cost"', -20), dice(2, '{ test = "toxin-resistance" }', "resisting-ingested-toxins")))
+racial("photometabolism", P, ("Photometabolism", 117), ("Photometabolismus", 94),
+  extra=effects(modify('"lifestyle-cost"', -10), dice(-1, SOCIAL, "at-night-or-in-the-shade")),
+  requires=without(*SKIN_GEAR, *qualities("nocturnal", "bark-skin", "striking-skin-pigmentation", "unusual-hair")))
+# Balancing, climbing and jumping are all Gymnastics.
+racial("prehensile-tail", P, ("Functional Tail (Prehensile)", 115), ("Funktionaler Schwanz (Greifschwanz)", 91),
+  extra=effects(dice(1, skill("gymnastics")), dice(-1, '"actions"', "sitting-on-the-tail"),
+                dice(-4, when="manipulating-with-the-tail"), *STIGMA))
+racial("satyr-legs", P, ("Satyr Legs", 118), ("Satyrbeine", 94),
+  extra=effects(modify('"run-rate"', 2), modify('"sprint-per-hit"', 1), modify('"kick-damage"', 2), *STIGMA),
+  requires=without(*qualities("celerity")))
+racial("shiva-arms", P, ("Shiva Arms", 118), ("Shiva-Arme", 95), extra=effects(modify('"second-arms"', 1), *STIGMA))
+racial("underwater-vision", P, ("Underwater Vision", 118), ("Unterwassersicht", 96))
+racial("webbed-digits", P, ("Webbed Digits", 119), ("Schwimmhäute", 95),
+  extra=effects(dice(2, skill("swimming")), dice(-1, when="manipulating-with-webbed-digits")))
+racial("cyclopean-eye", N, ("Cyclopean Eye", 120), ("Zyklopenauge", 100),
+  extra=effects(dice(-1, '{ category = "combat" }'), dice(-1, skill("gunnery")),
+                dice(-1, '{ category = "physical" }', "requiring-precision"),
+                dice(-1, '{ category = "technical" }', "requiring-precision"), *STIGMA))
 # Social stigma in English only, so there is none (DE wins).
-racial("neoteny", N, ("Neoteny", 121), ("Neotenie", 98), extra=modify(physical_monitor=-2, lifestyle_cost=10))
-racial("nocturnal", N, ("Nocturnal", 121), ("Nachtaktiv", 98), "Mental attributes by day.")
-racial("poor-self-control-vindictive", N, ("Poor Self Control (Vindictive)", 158), ("Schlechte Selbstbeherrschung (Rachsucht)", 136), "Composure test against revenge.")
-racial("striking-skin-pigmentation", N, ("Striking Skin Pigmentation", 122), ("Auffällige Hautpigmentierung", 97), "Being identified.")
-racial("symbiosis", N, ("Symbiosis", 122), ("Symbiose", 99), "Attunement to the home.")
-racial("unusual-hair", N, ("Unusual Hair", 122), ("Ungewöhnliches Haar", 100), "Being identified.")
+racial("neoteny", N, ("Neoteny", 121), ("Neotenie", 98),
+  extra=effects(modify('"physical-monitor"', -2), modify('"lifestyle-cost"', 10)))
+# One effect per attribute: a test with two of them loses two dice.
+racial("nocturnal", N, ("Nocturnal", 121), ("Nachtaktiv", 98),
+  extra=effects(*(dice(-1, f'{{ attribute = "{a}" }}', "in-daylight-hours")
+                  for a in ["willpower", "logic", "intuition", "charisma"])),
+  requires=without(*qualities("photometabolism")))
+racial("poor-self-control-vindictive", N, ("Poor Self Control (Vindictive)", 158), ("Schlechte Selbstbeherrschung (Rachsucht)", 136))
+# EN rules out bioware on the skin only, DE every change of the skin (DE wins).
+racial("striking-skin-pigmentation", N, ("Striking Skin Pigmentation", 122), ("Auffällige Hautpigmentierung", 97),
+  requires=without(*SKIN_GEAR, *qualities("bark-skin", "photometabolism")))
+# EN has no amount for the residents, DE +1 (DE wins). In trouble like a mild Allergy.
+racial("symbiosis", N, ("Symbiosis", 122), ("Symbiose", 99),
+  extra=effects(*(dice(1, skill(id), "in-the-attuned-area") for id in ["navigation", "survival", "tracking"]),
+                dice(1, SOCIAL, "residents-of-the-attuned-area"),
+                dice(1, when="healing-in-the-peaceful-attuned-area"),
+                dice(-2, '{ attributes = "physical" }', "attuned-area-in-trouble"),
+                dice(-1, '{ test = "attunement" }', "resisting-attunement")))
+racial("unusual-hair", N, ("Unusual Hair", 122), ("Ungewöhnliches Haar", 100), requires=without(*qualities("photometabolism")))
 
 # Notoriety per quality (see the header comment it writes).
 NOTORIETY = {id: -1 for id in ["blandness", "first-impression", "lucky"]}
@@ -776,7 +824,7 @@ CHOICES = {
     "volks-sin": [("sin", "SIN", "SIN"), ("normal", "Normal", "Normal"),
                   ("criminal", "Criminal", "Kriminell")],
     "code-of-honor": [("detail", "Code", "Kodex")],
-    "distinctive-style": [("detail", "Style", "Stil")],
+    "distinctive-style": [("detail", "Style", "Stil"), ("glamour", "Glamour", "Feenglanz")],
     "scorched": [("detail", "Effect", "Auswirkung")],
     "social-stress": [("detail", "Trigger", "Auslöser")],
     "wanted": [("detail", "Reason", "Grund"), ("drake", "Being a drake", "Drake zu sein")],
@@ -797,6 +845,14 @@ NOTES = {
     "special-modifications": ["They work only for the owner; another weapon of the same model can replace a lost one after a month of work and its lifestyle costs"],
     "sensitive-system": ["Magic users and technomancers: if a Body + Willpower (4) test before Drain or Fading fails, its value rises by 2"],
     "sinner-layered": ["Has a real SIN and has to broadcast it by law", "Taxes on the gross income: National and Criminal 15%, Corporate limited 20%, Corporate 10%"],
+    "distinctive-style": ["Others get +2 dice to identify, trace or find the character or to learn about them by legwork", "Memory tests about the character have a threshold 1 lower, at least 1"],
+    "nocturnal": ["In daylight hours the Mental attributes are 1 lower: this also lowers Initiative by 1 and the Mental and Social limits that go by them"],
+    "poor-self-control-vindictive": ["Pays back every slight at once unless a Composure (2) test succeeds; even then the offender goes on the hit list"],
+    "prehensile-tail": ["The tail picks up and holds things with half the natural Strength (rounded down) and can carry the character's whole weight; it gives no extra attack", "Clothing has to leave room for it"],
+    "striking-skin-pigmentation": ["Others get +2 dice to search for, identify or find the character, in the Matrix too"],
+    "symbiosis": ["Attunement test every month in the main home; once it succeeds the character is attuned to everything within Essence x 100 meters", "The bond ends only when the test succeeds in a new home, after a full month there"],
+    "underwater-vision": ["Sees under water as well as with diving goggles or a mask"],
+    "unusual-hair": ["Others get +1 die to search for, identify or find the character, in the Matrix too"],
     "weak-immune-system": ["Diseases have +2 Power on every Resistance test"],
     "volks-sin": ["A real national SIN, valid only in Berlin and recognized by the ADL", "Taxes: 10% of the gross income", "Comes with a free VolksKOMM"],
 }
@@ -809,6 +865,14 @@ NOTES_DE = {
     "special-modifications": ["Wirken nur beim Besitzer; eine verlorene Waffe ersetzt eine baugleiche nach einem Monat Arbeit und den Lebensstilkosten"],
     "sensitive-system": ["Magieanwender und Technomancer: misslingt vor Entzug oder Schwund eine Probe auf Konstitution + Willenskraft (4), steigt dessen Wert um 2"],
     "sinner-layered": ["Hat eine echte SIN und muss sie von Gesetzes wegen senden", "Steuern auf das Bruttoeinkommen: Staatlich und Kriminell 15 %, Eingeschränkte Konzern-SIN 20 %, Konzernbürger 10 %"],
+    "distinctive-style": ["Andere erhalten +2 Würfel, um den Charakter zu identifizieren, zu verfolgen, zu finden oder etwas über ihn zu erfahren", "Erinnerungsproben zum Charakter haben einen um 1 niedrigeren Schwellenwert, mindestens 1"],
+    "nocturnal": ["Während der Tagesstunden sind die Geistigen Attribute um 1 niedriger: das senkt auch die Initiative um 1 und das Geistige und Soziale Limit, die von ihnen abhängen"],
+    "poor-self-control-vindictive": ["Vergilt jede Kränkung sofort, wenn keine Selbstbeherrschungsprobe (2) gelingt; selbst dann kommt der Übeltäter auf die Abschussliste"],
+    "prehensile-tail": ["Der Schwanz hebt und hält Gegenstände mit der halben natürlichen Stärke (abgerundet) und trägt das ganze Gewicht des Charakters; er gewährt keinen zusätzlichen Angriff", "Die Kleidung muss ihm Platz lassen"],
+    "striking-skin-pigmentation": ["Andere erhalten +2 Würfel, um den Charakter zu suchen, zu identifizieren oder zu finden, auch in der Matrix"],
+    "symbiosis": ["Jeden Monat eine Einstimmungsprobe am hauptsächlichen Wohnort; gelingt sie, ist der Charakter auf alles im Umkreis von Essenz x 100 Metern eingestimmt", "Die Bindung endet erst, wenn die Probe an einem neuen Wohnort gelingt, nach einem ganzen Monat dort"],
+    "underwater-vision": ["Sieht unter Wasser so gut wie mit Taucherbrille oder Tauchermaske"],
+    "unusual-hair": ["Andere erhalten +1 Würfel, um den Charakter zu suchen, zu identifizieren oder zu finden, auch in der Matrix"],
     "weak-immune-system": ["Krankheiten haben bei jeder Widerstandsprobe Kraft +2"],
     "volks-sin": ["Eine echte staatliche SIN, gültig nur in Berlin und von der ADL anerkannt", "Steuern: 10 % des Bruttoeinkommens", "Dazu gibt es ein kostenloses VolksKOMM"],
 }

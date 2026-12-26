@@ -23,6 +23,9 @@ id = "condition/analysing-clues"
 id = "condition/anchored-ritual"
 
 [[condition]]
+id = "condition/at-night-or-in-the-shade"
+
+[[condition]]
 id = "condition/attacking-after-a-block"
 
 [[condition]]
@@ -30,6 +33,9 @@ id = "condition/attacking-after-a-parry"
 
 [[condition]]
 id = "condition/attacking-the-surprised"
+
+[[condition]]
+id = "condition/attuned-area-in-trouble"
 
 [[condition]]
 id = "condition/balancing-climbing-jumping"
@@ -152,6 +158,12 @@ id = "condition/giving-away"
 id = "condition/gripped-by-arcology-fever"
 
 [[condition]]
+id = "condition/gripping-with-the-feet"
+
+[[condition]]
+id = "condition/gripping-with-the-feet-in-shoes"
+
+[[condition]]
 id = "condition/handling-animals-not-prey"
 
 [[condition]]
@@ -165,6 +177,9 @@ id = "condition/haunting-question"
 
 [[condition]]
 id = "condition/healing"
+
+[[condition]]
+id = "condition/healing-in-the-peaceful-attuned-area"
 
 [[condition]]
 id = "condition/helping-the-dying"
@@ -182,10 +197,16 @@ id = "condition/imitating-voices"
 id = "condition/in-combat"
 
 [[condition]]
+id = "condition/in-daylight-hours"
+
+[[condition]]
 id = "condition/in-home-ground-host"
 
 [[condition]]
 id = "condition/in-scent-range"
+
+[[condition]]
+id = "condition/in-the-attuned-area"
 
 [[condition]]
 id = "condition/in-the-bat-cave"
@@ -281,6 +302,12 @@ id = "condition/lost-in-the-signals"
 id = "condition/magic-while-watched"
 
 [[condition]]
+id = "condition/manipulating-with-the-tail"
+
+[[condition]]
+id = "condition/manipulating-with-webbed-digits"
+
+[[condition]]
 id = "condition/mentor-or-local-spell"
 
 [[condition]]
@@ -353,7 +380,13 @@ id = "condition/refusing-help"
 id = "condition/requiring-precision"
 
 [[condition]]
+id = "condition/residents-of-the-attuned-area"
+
+[[condition]]
 id = "condition/resisting-a-vice"
+
+[[condition]]
+id = "condition/resisting-attunement"
 
 [[condition]]
 id = "condition/resisting-cold"
@@ -456,6 +489,9 @@ id = "condition/seeing-the-klabautermann"
 
 [[condition]]
 id = "condition/shooting-a-bow"
+
+[[condition]]
+id = "condition/sitting-on-the-tail"
 
 [[condition]]
 id = "condition/skating"

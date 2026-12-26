@@ -66,6 +66,7 @@ effects = [{ modify = { stat = "native-languages", by = 1 } }]
 id = "quality/blandness"
 kind = "positive"
 karma = 8
+requires = { not = { quality = "quality/distinctive-style" } }
 effects = [{ modify = { stat = "notoriety", by = -1 } }]
 
 [[quality]]
@@ -362,6 +363,8 @@ effects = [{ modify = { stat = "lifestyle-cost", by = { commitment = { occasiona
 id = "quality/distinctive-style"
 kind = "negative"
 karma = 5
+details = ["glamour"]
+requires = { not = { quality = "quality/blandness" } }
 detail = true
 
 [[quality]]
@@ -1601,34 +1604,41 @@ detail = true
 id = "quality/arcane-arrester-1"
 kind = "positive"
 effects = [
-    { dice = { when = "condition/resisting-spells", by = 2 } },
-    { dice = { when = "condition/unresisted-spells", by = 2 } },
+    { dice = { by = 2, when = "condition/resisting-spells" } },
+    { dice = { by = 2, when = "condition/unresisted-spells" } },
 ]
 
 [[quality]]
 id = "quality/arcane-arrester-2"
 kind = "positive"
 effects = [
-    { dice = { when = "condition/resisting-spells", by = 4 } },
-    { dice = { when = "condition/unresisted-spells", by = 4 } },
+    { dice = { by = 4, when = "condition/resisting-spells" } },
+    { dice = { by = 4, when = "condition/unresisted-spells" } },
 ]
 
 [[quality]]
 id = "quality/bark-skin"
 kind = "positive"
-requires = { not = { any = [{ gear = "cyber/dermal-plating" }, { gear = "bio/orthoskin" }, { gear = "bio/skin-pocket" }] } }
+requires = { not = { any = [{ gear = "cyber/dermal-plating" }, { gear = "bio/orthoskin" }, { gear = "bio/skin-pocket" }, { quality = "quality/photometabolism" }, { quality = "quality/striking-skin-pigmentation" }] } }
 effects = [{ modify = { stat = "armor", by = 2 } }]
 
 [[quality]]
 id = "quality/celerity"
 kind = "positive"
 requires = { not = { any = [{ quality = "quality/satyr-legs" }, { gear-of = "cyberlimbs" }, { gear = "cyber/muscle-replacement" }, { gear = "bio/muscle-augmentation" }, { gear = "bio/muscle-toner" }] } }
-effects = [{ modify = { stat = "walk-rate", by = 1 } }, { modify = { stat = "run-rate", by = 2 } }, { modify = { stat = "sprint-per-hit", by = 1 } }]
+effects = [
+    { modify = { stat = "walk-rate", by = 1 } },
+    { modify = { stat = "run-rate", by = 2 } },
+    { modify = { stat = "sprint-per-hit", by = 1 } },
+]
 
 [[quality]]
 id = "quality/elongated-limbs"
 kind = "positive"
-effects = [{ modify = { stat = "reach", by = 1 } }, { modify = { stat = "clothing-cost", by = 10 } }]
+effects = [
+    { modify = { stat = "reach", by = 1 } },
+    { modify = { stat = "clothing-cost", by = 10 } },
+]
 
 [[quality]]
 id = "quality/fangs"
@@ -1638,8 +1648,17 @@ weapon = { skill = "skill/unarmed-combat", accuracy = "physical", damage = { val
 [[quality]]
 id = "quality/glamour"
 kind = "positive"
-# Social limit, Social skills, Distinctive Style.
-unmodelled = true
+effects = [
+    { grant = { quality = "quality/distinctive-style", detail = "glamour" } },
+    { modify = { stat = { limit = "social" }, by = 2 } },
+    { dice = { pool = { skill = "skill/con" }, by = 1 } },
+    { dice = { pool = { skill = "skill/etiquette" }, by = 1 } },
+    { dice = { pool = { skill = "skill/impersonation" }, by = 1 } },
+    { dice = { pool = { skill = "skill/instruction" }, by = 1 } },
+    { dice = { pool = { skill = "skill/leadership" }, by = 1 } },
+    { dice = { pool = { skill = "skill/negotiation" }, by = 1 } },
+    { dice = { pool = { skill = "skill/performance" }, by = 1 } },
+]
 
 [[quality]]
 id = "quality/goring-horns"
@@ -1649,59 +1668,76 @@ weapon = { skill = "skill/exotic-melee-weapon", accuracy = "physical", damage = 
 [[quality]]
 id = "quality/keen-eared"
 kind = "positive"
-# Perception by hearing.
-unmodelled = true
+effects = [{ dice = { pool = { skill = "skill/perception" }, by = 1, when = "condition/noticing-by-hearing" } }]
 
 [[quality]]
 id = "quality/monkey-paws"
 kind = "positive"
-# Climbing, Gymnastics, zero gravity.
-unmodelled = true
+effects = [
+    { dice = { pool = { skill = "skill/gymnastics" }, by = 2, when = "condition/gripping-with-the-feet" } },
+    { dice = { pool = { skill = "skill/gymnastics" }, by = 1, when = "condition/gripping-with-the-feet-in-shoes" } },
+]
 
 [[quality]]
 id = "quality/ogre-stomach"
 kind = "positive"
-# Lifestyle cost, ingested toxins.
-unmodelled = true
+effects = [
+    { modify = { stat = "lifestyle-cost", by = -20 } },
+    { dice = { pool = { test = "toxin-resistance" }, by = 2, when = "condition/resisting-ingested-toxins" } },
+]
 
 [[quality]]
 id = "quality/photometabolism"
 kind = "positive"
-# Lifestyle cost, Social tests in the dark.
-unmodelled = true
+requires = { not = { any = [{ gear = "cyber/dermal-plating" }, { gear = "bio/orthoskin" }, { gear = "bio/skin-pocket" }, { quality = "quality/nocturnal" }, { quality = "quality/bark-skin" }, { quality = "quality/striking-skin-pigmentation" }, { quality = "quality/unusual-hair" }] } }
+effects = [
+    { modify = { stat = "lifestyle-cost", by = -10 } },
+    { dice = { pool = { category = "social" }, by = -1, when = "condition/at-night-or-in-the-shade" } },
+]
 
 [[quality]]
 id = "quality/prehensile-tail"
 kind = "positive"
-# Balance, sitting, social stigma.
-unmodelled = true
+effects = [
+    { dice = { pool = { skill = "skill/gymnastics" }, by = 1 } },
+    { dice = { pool = "actions", by = -1, when = "condition/sitting-on-the-tail" } },
+    { dice = { by = -4, when = "condition/manipulating-with-the-tail" } },
+    { dice = { pool = { category = "social" }, by = -1 } },
+    { modify = { stat = "stigma", by = 1 } },
+]
 
 [[quality]]
 id = "quality/satyr-legs"
 kind = "positive"
 requires = { not = { any = [{ quality = "quality/celerity" }] } }
-effects = [{ modify = { stat = "run-rate", by = 2 } }, { modify = { stat = "sprint-per-hit", by = 1 } }, { modify = { stat = "kick-damage", by = 2 } }]
-# Social stigma.
-unmodelled = true
+effects = [
+    { modify = { stat = "run-rate", by = 2 } },
+    { modify = { stat = "sprint-per-hit", by = 1 } },
+    { modify = { stat = "kick-damage", by = 2 } },
+    { dice = { pool = { category = "social" }, by = -1 } },
+    { modify = { stat = "stigma", by = 1 } },
+]
 
 [[quality]]
 id = "quality/shiva-arms"
 kind = "positive"
-effects = [{ modify = { stat = "second-arms", by = 1 } }]
-# Social stigma.
-unmodelled = true
+effects = [
+    { modify = { stat = "second-arms", by = 1 } },
+    { dice = { pool = { category = "social" }, by = -1 } },
+    { modify = { stat = "stigma", by = 1 } },
+]
 
 [[quality]]
 id = "quality/underwater-vision"
 kind = "positive"
-# Visibility under water.
-unmodelled = true
 
 [[quality]]
 id = "quality/webbed-digits"
 kind = "positive"
-# Swimming, fine manipulation.
-unmodelled = true
+effects = [
+    { dice = { pool = { skill = "skill/swimming" }, by = 2 } },
+    { dice = { by = -1, when = "condition/manipulating-with-webbed-digits" } },
+]
 
 [[quality]]
 id = "quality/cyclopean-eye"
@@ -1711,41 +1747,52 @@ effects = [
     { dice = { pool = { skill = "skill/gunnery" }, by = -1 } },
     { dice = { pool = { category = "physical" }, by = -1, when = "condition/requiring-precision" } },
     { dice = { pool = { category = "technical" }, by = -1, when = "condition/requiring-precision" } },
+    { dice = { pool = { category = "social" }, by = -1 } },
+    { modify = { stat = "stigma", by = 1 } },
 ]
-# Social stigma.
-unmodelled = true
 
 [[quality]]
 id = "quality/neoteny"
 kind = "negative"
-effects = [{ modify = { stat = "physical-monitor", by = -2 } }, { modify = { stat = "lifestyle-cost", by = 10 } }]
+effects = [
+    { modify = { stat = "physical-monitor", by = -2 } },
+    { modify = { stat = "lifestyle-cost", by = 10 } },
+]
 
 [[quality]]
 id = "quality/nocturnal"
 kind = "negative"
-# Mental attributes by day.
-unmodelled = true
+requires = { not = { any = [{ quality = "quality/photometabolism" }] } }
+effects = [
+    { dice = { pool = { attribute = "willpower" }, by = -1, when = "condition/in-daylight-hours" } },
+    { dice = { pool = { attribute = "logic" }, by = -1, when = "condition/in-daylight-hours" } },
+    { dice = { pool = { attribute = "intuition" }, by = -1, when = "condition/in-daylight-hours" } },
+    { dice = { pool = { attribute = "charisma" }, by = -1, when = "condition/in-daylight-hours" } },
+]
 
 [[quality]]
 id = "quality/poor-self-control-vindictive"
 kind = "negative"
-# Composure test against revenge.
-unmodelled = true
 
 [[quality]]
 id = "quality/striking-skin-pigmentation"
 kind = "negative"
-# Being identified.
-unmodelled = true
+requires = { not = { any = [{ gear = "cyber/dermal-plating" }, { gear = "bio/orthoskin" }, { gear = "bio/skin-pocket" }, { quality = "quality/bark-skin" }, { quality = "quality/photometabolism" }] } }
 
 [[quality]]
 id = "quality/symbiosis"
 kind = "negative"
-# Attunement to the home.
-unmodelled = true
+effects = [
+    { dice = { pool = { skill = "skill/navigation" }, by = 1, when = "condition/in-the-attuned-area" } },
+    { dice = { pool = { skill = "skill/survival" }, by = 1, when = "condition/in-the-attuned-area" } },
+    { dice = { pool = { skill = "skill/tracking" }, by = 1, when = "condition/in-the-attuned-area" } },
+    { dice = { pool = { category = "social" }, by = 1, when = "condition/residents-of-the-attuned-area" } },
+    { dice = { by = 1, when = "condition/healing-in-the-peaceful-attuned-area" } },
+    { dice = { pool = { attributes = "physical" }, by = -2, when = "condition/attuned-area-in-trouble" } },
+    { dice = { pool = { test = "attunement" }, by = -1, when = "condition/resisting-attunement" } },
+]
 
 [[quality]]
 id = "quality/unusual-hair"
 kind = "negative"
-# Being identified.
-unmodelled = true
+requires = { not = { any = [{ quality = "quality/photometabolism" }] } }

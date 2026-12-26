@@ -218,19 +218,17 @@ impl Character {
         requires.is_none_or(|r| self.meets(rules, r, terms))
     }
 
-    /// Of the granted qualities only the metatype's own count; no requirement names another yet.
+    /// Of the granted qualities only those the metatype brings count; no requirement names
+    /// another yet.
     fn meets(&self, rules: &Rules, requirement: &Requirement, terms: Terms) -> bool {
         match requirement {
             Requirement::All(all) => all.iter().all(|r| self.meets(rules, r, terms)),
             Requirement::Any(any) => any.iter().any(|r| self.meets(rules, r, terms)),
             Requirement::Not(r) => !self.meets(rules, r, terms),
             Requirement::Quality(id) => {
-                let own = rules.metatype(&self.metatype).map(|m| &m.effects);
+                let own = rules.metatype(&self.metatype);
                 self.qualities.iter().any(|q| q.id == *id)
-                    || own
-                        .into_iter()
-                        .flatten()
-                        .any(|e| matches!(e, Effect::Grant { quality, .. } if quality == id))
+                    || own.is_some_and(|m| grants(rules, &m.effects, id))
             }
             Requirement::QualityOption { id, options } => {
                 let mut picks = self.qualities.iter().filter(|q| q.id == *id);
@@ -370,6 +368,17 @@ impl Terms<'_> {
         let min = per_level.get(level).or(per_level.last());
         min.map_or(0, |m| m.saturating_sub(self.relief))
     }
+}
+
+/// Whether the effects bring the quality, by themselves or by one they grant.
+fn grants(rules: &Rules, effects: &[Effect], id: &str) -> bool {
+    effects.iter().any(|e| {
+        let Effect::Grant { quality, .. } = e else {
+            return false;
+        };
+        let granted = rules.qualities.iter().find(|q| q.id == *quality);
+        quality == id || granted.is_some_and(|q| grants(rules, &q.effects, id))
+    })
 }
 
 /// Whether the attribute ref, read for the pick it comes from, is `attribute`.

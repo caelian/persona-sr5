@@ -60,6 +60,13 @@ impl Character {
         granted
     }
 
+    /// The ids of the picked and granted qualities.
+    pub fn quality_ids<'a>(&'a self, rules: &'a Rules) -> BTreeSet<&'a str> {
+        let granted = self.granted_qualities(rules).into_iter().map(|g| g.id);
+        let picked = self.qualities.iter().map(|q| &*q.id);
+        picked.chain(granted).collect()
+    }
+
     /// Visits the effects other than `choose` of the metatype, the tradition, the picked
     /// and granted qualities, the adept powers, the worn gear, the drugs taken, the homes and, in
     /// dracoform, the drake powers, with their source. A quality granted twice counts once, its
@@ -593,12 +600,21 @@ impl Character {
                 self.essence_part(rules),
             ],
         };
-        let bonuses = self.stat_bonuses(rules, BonusKind::Limit, |stat, source| match stat {
+        let mut bonuses = self.stat_bonuses(rules, BonusKind::Limit, |stat, source| match stat {
             Stat::Limit(LimitRef::Fixed(l)) => i32::from(*l == limit),
             Stat::Limit(LimitRef::Chosen) => source.limit_share(limit).into(),
             Stat::AllLimits => 1,
             _ => 0,
         });
+        if limit == Limit::Social {
+            let stigmas = self.stat_value(rules, Stat::Stigma).bonuses.into_iter();
+            let thirds = stigmas.skip(2).step_by(3);
+            bonuses.extend(thirds.map(|b| Bonus {
+                kind: BonusKind::Limit,
+                by: -1,
+                ..b
+            }));
+        }
         Value {
             base: Base::Limit(parts),
             bonuses,

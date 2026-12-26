@@ -252,6 +252,8 @@ pub enum Test {
     /// Body + Willpower (4) before Drain or Fading, for Sensitive System; a failure adds 2
     /// to its value (GRW p.92 errata; Core p.83: Willpower (2)).
     SensitiveSystem,
+    /// Body + Willpower (3) every month at home, for Symbiosis (RF p.122, SL-DE p.99).
+    Attunement,
     /// The tradition's two attributes (Core p.279-280, GRW p.277-278).
     Drain,
     /// Drain from adept powers, Stun unless the power says otherwise
@@ -283,7 +285,8 @@ impl Test {
             | Test::Memory
             | Test::Surprise
             | Test::Defense
-            | Test::UnsteadyHands => false,
+            | Test::UnsteadyHands
+            | Test::Attunement => false,
         }
     }
 
@@ -307,6 +310,7 @@ impl Test {
             Test::ToxinResistance
             | Test::AdeptDrain
             | Test::SensitiveSystem
+            | Test::Attunement
             | Test::PhysiologicalAddiction => &[Attribute::Body, Attribute::Willpower],
             Test::Mentor => mentor.map_or(&[], |t| &t.attributes),
         }
@@ -370,6 +374,8 @@ pub enum Stat {
     /// Core p.368, GRW p.371; never below 0.
     Notoriety,
     Limit(LimitRef),
+    /// A look others shun; every three lower the Social limit by 1 (RF p.123, SL-DE p.100).
+    Stigma,
     /// Every limit, that of a weapon or device too (ruling, user 2026-12-25).
     AllLimits,
     /// The highest rating at creation.

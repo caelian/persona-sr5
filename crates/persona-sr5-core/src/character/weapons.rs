@@ -726,10 +726,8 @@ impl Character {
         &'a self,
         rules: &'a Rules,
     ) -> impl Iterator<Item = (&'a Quality, &'a Weapon, AttackValues<'a>)> {
-        let granted = self.granted_qualities(rules);
-        let has = move |q: &&Quality| {
-            self.qualities.iter().any(|p| p.id == q.id) || granted.iter().any(|g| g.id == q.id)
-        };
+        let ids = self.quality_ids(rules);
+        let has = move |q: &&Quality| ids.contains(&*q.id);
         rules.qualities.iter().filter(has).filter_map(|quality| {
             let weapon = quality.weapon.as_ref()?;
             let exotic = weapon.exotic_skill(rules);

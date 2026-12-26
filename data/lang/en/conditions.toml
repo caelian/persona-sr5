@@ -26,6 +26,10 @@ source = { book = "book/sr5", page = 72 }
 name = "Anchored rituals"
 source = { book = "book/sr5", page = 322 }
 
+["condition/at-night-or-in-the-shade"]
+name = "At night or in the shade"
+source = { book = "book/rf", page = 117 }
+
 ["condition/attacking-after-a-block"]
 name = "Next melee attack after a successful Block, nothing else in between (Interrupt Action, -5 Initiative Score; also + net hits of the Block)"
 source = { book = "book/sg", page = 170 }
@@ -37,6 +41,10 @@ source = { book = "book/sg", page = 174 }
 ["condition/attacking-the-surprised"]
 name = "Attacking a surprised opponent"
 source = { book = "book/ht", page = 137 }
+
+["condition/attuned-area-in-trouble"]
+name = "While the attuned area suffers from drug abuse, violence or pollution"
+source = { book = "book/rf", page = 122 }
 
 ["condition/balancing-climbing-jumping"]
 name = "Balancing, climbing or jumping"
@@ -198,6 +206,14 @@ source = { book = "book/sr5", page = 323 }
 name = "All actions in an arcology or a similar situation after a failed Composure (3) test"
 source = { book = "book/sota-adl", page = 147 }
 
+["condition/gripping-with-the-feet"]
+name = "Gymnastics but no tumbling, such as climbing or moving in zero gravity, barefoot or in shoes made for gripping feet"
+source = { book = "book/rf", page = 116 }
+
+["condition/gripping-with-the-feet-in-shoes"]
+name = "Gymnastics but no tumbling, in shoes not made for gripping feet"
+source = { book = "book/rf", page = 116 }
+
 ["condition/handling-animals-not-prey"]
 name = "Animal Handling, except with animals a predatory mentor treats as prey"
 source = { book = "book/sg", page = 177 }
@@ -217,6 +233,10 @@ source = { book = "book/sg", page = 200 }
 ["condition/healing"]
 name = "The character's recovery tests and healing tests made for the character"
 source = { book = "book/sr5", page = 77 }
+
+["condition/healing-in-the-peaceful-attuned-area"]
+name = "Healing and recovery tests by or for the character in the attuned area, while all live there in peace"
+source = { book = "book/rf", page = 122 }
 
 ["condition/helping-the-dying"]
 name = "Trying to help someone injured or dying, yourself included"
@@ -238,6 +258,10 @@ source = { book = "book/sr5", page = 311 }
 name = "Under fire or in a similar combat situation"
 source = { book = "book/sr5", page = 80 }
 
+["condition/in-daylight-hours"]
+name = "In daylight hours"
+source = { book = "book/rf", page = 121 }
+
 ["condition/in-home-ground-host"]
 name = "Matrix tests in your Home Ground host"
 source = { book = "book/sr5", page = 75 }
@@ -245,6 +269,10 @@ source = { book = "book/sr5", page = 75 }
 ["condition/in-scent-range"]
 name = "Acting and Influence group skills on someone at conversation distance who can smell you, never for magic"
 source = { book = "book/sr5", page = 460 }
+
+["condition/in-the-attuned-area"]
+name = "In the area the character is attuned to"
+source = { book = "book/rf", page = 122 }
 
 ["condition/in-the-bat-cave"]
 name = "Academic knowledge skills with a kit in the bat cave"
@@ -370,6 +398,14 @@ source = { book = "book/sg-de", page = 232 }
 name = "Working magic in public or under close observation; on a failure it fails for the moment"
 source = { book = "book/sota-adl", page = 122 }
 
+["condition/manipulating-with-the-tail"]
+name = "Fine manipulation with the tail, such as pressing a button or pulling a trigger"
+source = { book = "book/rf", page = 116 }
+
+["condition/manipulating-with-webbed-digits"]
+name = "Fine manipulation with the webbed fingers"
+source = { book = "book/rf", page = 119 }
+
 ["condition/mentor-or-local-spell"]
 name = "Casting spells related to your mentor spirit or the local environment"
 source = { book = "book/fa", page = 74 }
@@ -466,9 +502,17 @@ source = { book = "book/sr5", page = 322 }
 name = "Physical and Technical skill tests that need precision, such as catching a ball"
 source = { book = "book/rf", page = 120 }
 
+["condition/residents-of-the-attuned-area"]
+name = "With people who live in the area the character is attuned to"
+source = { book = "book/rf", page = 122 }
+
 ["condition/resisting-a-vice"]
 name = "Not pursuing a vice or indulgence when it is available"
 source = { book = "book/sr5", page = 323 }
+
+["condition/resisting-attunement"]
+name = "Not wanting to be attuned to the area"
+source = { book = "book/rf", page = 122 }
 
 ["condition/resisting-cold"]
 name = "Resisting Cold damage"
@@ -605,6 +649,10 @@ source = { book = "book/sg-de", page = 233 }
 ["condition/shooting-a-bow"]
 name = "Ranged attacks with a bow (Master Archer also: ignore 2 dice of penalty from your own movement)"
 source = { book = "book/ht", page = 191 }
+
+["condition/sitting-on-the-tail"]
+name = "While sitting on the tail for long"
+source = { book = "book/rf", page = 115 }
 
 ["condition/skating"]
 name = "Acrobatic moves and defensive Interrupt Actions while using Skate"

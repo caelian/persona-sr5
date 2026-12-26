@@ -26,6 +26,10 @@ source = { book = "book/sr5-de", page = 83 }
 name = "Verankerte Rituale"
 source = { book = "book/sr5-de", page = 320 }
 
+["condition/at-night-or-in-the-shade"]
+name = "Nachts oder im Schatten"
+source = { book = "book/sl-de", page = 94 }
+
 ["condition/attacking-after-a-block"]
 name = "Nächster Nahkampfangriff nach erfolgreichem Blocken, ohne andere Handlung dazwischen (Unterbrechungshandlung, Initiativeergebnis -5; außerdem + Nettoerfolge beim Blocken)"
 source = { book = "book/sg-de", page = 199 }
@@ -37,6 +41,10 @@ source = { book = "book/sg-de", page = 204 }
 ["condition/attacking-the-surprised"]
 name = "Einen überraschten Gegner angreifen"
 source = { book = "book/hz", page = 131 }
+
+["condition/attuned-area-in-trouble"]
+name = "Solange die eingestimmte Umgebung unter Drogenmissbrauch, Gewalt oder Verschmutzung leidet"
+source = { book = "book/sl-de", page = 100 }
 
 ["condition/balancing-climbing-jumping"]
 name = "Balancieren, Klettern oder Springen"
@@ -198,6 +206,14 @@ source = { book = "book/sr5-de", page = 322 }
 name = "Alle Handlungen in einer Arkologie oder ähnlichen Situation nach misslungener Selbstbeherrschungsprobe (3)"
 source = { book = "book/sota-adl", page = 147 }
 
+["condition/gripping-with-the-feet"]
+name = "Akrobatik außer Turnen, etwa Klettern oder Bewegung in Schwerelosigkeit, barfuß oder in Schuhen für Greiffüße"
+source = { book = "book/sl-de", page = 89 }
+
+["condition/gripping-with-the-feet-in-shoes"]
+name = "Akrobatik außer Turnen, in Schuhen, die nicht zu Greiffüßen passen"
+source = { book = "book/sl-de", page = 89 }
+
 ["condition/handling-animals-not-prey"]
 name = "Tierführung, außer mit Beutetieren, wenn der Schutzgeist ein Raubtier ist"
 source = { book = "book/sg-de", page = 209 }
@@ -217,6 +233,10 @@ source = { book = "book/sg-de", page = 234 }
 ["condition/healing"]
 name = "Genesungsproben und Proben bei Heilung für den Charakter"
 source = { book = "book/sr5-de", page = 85 }
+
+["condition/healing-in-the-peaceful-attuned-area"]
+name = "Heilungs- und Genesungsproben des Charakters oder für ihn in der eingestimmten Umgebung, solange dort alle friedlich leben"
+source = { book = "book/sl-de", page = 100 }
 
 ["condition/helping-the-dying"]
 name = "Versuchen, einem Verletzten oder Sterbenden zu helfen, auch sich selbst"
@@ -238,6 +258,10 @@ source = { book = "book/sr5-de", page = 310 }
 name = "In einer Kampfsituation"
 source = { book = "book/sr5-de", page = 92 }
 
+["condition/in-daylight-hours"]
+name = "Während der Tagesstunden"
+source = { book = "book/sl-de", page = 98 }
+
 ["condition/in-home-ground-host"]
 name = "Matrixproben im Host des Vertrauten Terrains"
 source = { book = "book/sr5-de", page = 87 }
@@ -245,6 +269,10 @@ source = { book = "book/sr5-de", page = 87 }
 ["condition/in-scent-range"]
 name = "Schauspielerei- und Einfluss-Fertigkeiten bei Personen in Unterhaltungsentfernung, die den Charakter riechen können, nie für Magie"
 source = { book = "book/sr5-de", page = 465 }
+
+["condition/in-the-attuned-area"]
+name = "In der Umgebung, auf die der Charakter eingestimmt ist"
+source = { book = "book/sl-de", page = 100 }
 
 ["condition/in-the-bat-cave"]
 name = "Akademische Wissensfertigkeiten mit Werkzeugkiste in der Bat-Höhle"
@@ -370,6 +398,14 @@ source = { book = "book/sg-de", page = 232 }
 name = "In der Öffentlichkeit oder unter genauer Beobachtung Magie wirken; sonst versagt sie für den Moment"
 source = { book = "book/sota-adl", page = 122 }
 
+["condition/manipulating-with-the-tail"]
+name = "Feine Manipulation mit dem Schwanz, etwa einen Knopf drücken oder einen Abzug ziehen"
+source = { book = "book/sl-de", page = 91 }
+
+["condition/manipulating-with-webbed-digits"]
+name = "Feine Manipulation mit den Schwimmhautfingern"
+source = { book = "book/sl-de", page = 95 }
+
 ["condition/mentor-or-local-spell"]
 name = "Zauber wirken, die mit dem Schutzgeist übereinstimmen oder zur Umgebung passen"
 source = { book = "book/vk", page = 72 }
@@ -466,9 +502,17 @@ source = { book = "book/sr5-de", page = 321 }
 name = "Proben mit Körperlichen und Technischen Fertigkeiten, die Präzision verlangen, etwa einen Ball fangen"
 source = { book = "book/sl-de", page = 100 }
 
+["condition/residents-of-the-attuned-area"]
+name = "Beim Umgang mit Bewohnern der Umgebung, auf die der Charakter eingestimmt ist"
+source = { book = "book/sl-de", page = 100 }
+
 ["condition/resisting-a-vice"]
 name = "Einem Laster oder einer Neigung nicht bei erster Gelegenheit nachgeben"
 source = { book = "book/sr5-de", page = 323 }
+
+["condition/resisting-attunement"]
+name = "Wenn der Charakter nicht auf die Umgebung eingestimmt sein will"
+source = { book = "book/sl-de", page = 99 }
 
 ["condition/resisting-cold"]
 name = "Widerstand gegen Kälteschaden"
@@ -605,6 +649,10 @@ source = { book = "book/sg-de", page = 233 }
 ["condition/shooting-a-bow"]
 name = "Fernkampfangriffe mit einem Bogen (Meisterbogenschütze außerdem: 2 Würfel Malus durch eigene Bewegung ignorieren)"
 source = { book = "book/hz", page = 183 }
+
+["condition/sitting-on-the-tail"]
+name = "Solange man auf dem Schwanz sitzt"
+source = { book = "book/sl-de", page = 91 }
 
 ["condition/skating"]
 name = "Akrobatische Manöver und defensive Unterbrechungshandlungen beim Gleiten"

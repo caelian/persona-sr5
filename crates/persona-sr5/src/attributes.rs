@@ -219,12 +219,16 @@ pub(super) fn attribute_tests<'a>(
         ("Judge Intentions".to_owned(), Test::JudgeIntentions),
         ("Memory".to_owned(), Test::Memory),
     ];
-    let has = |id: &str| character.qualities.iter().any(|q| q.id == id);
+    let ids = character.quality_ids(rules);
+    let has = |id: &str| ids.contains(id);
     if has("quality/unsteady-hands") {
         tests.push(("Unsteady Hands (4)".to_owned(), Test::UnsteadyHands));
     }
     if has("quality/sensitive-system") && character.magic_attribute(rules).is_some() {
         tests.push(("Sensitive System (4)".to_owned(), Test::SensitiveSystem));
+    }
+    if has("quality/symbiosis") {
+        tests.push(("Attunement (3)".to_owned(), Test::Attunement));
     }
     if let Some(t) = character.mentor_test(rules) {
         let threshold = t.threshold.map(|n| format!(" ({n})"));

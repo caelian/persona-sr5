@@ -1,4 +1,5 @@
 use super::*;
+use crate::rules::SkillCategory;
 
 /// A point-buy character with 4 in every attribute, and this in the file.
 fn born(metatype: &str, picks: &str) -> Character {
@@ -129,6 +130,101 @@ fn traits_rule_out_what_they_do_not_go_with() {
     let resistance = "[[quality]]\nid = \"quality/magic-resistance\"\nrating = 1\n";
     assert!(!unmet("dwarf", resistance, "magic-resistance"));
     assert!(unmet("gnome", resistance, "magic-resistance"));
+    assert!(unmet(
+        "oni",
+        &gear("bio/skin-pocket"),
+        "striking-skin-pigmentation"
+    ));
+    assert!(unmet(
+        "xapiri-thepe",
+        &gear("bio/orthoskin"),
+        "photometabolism"
+    ));
+    // Distinctive Style comes with Glamour.
+    let bland = "[[quality]]\nid = \"quality/blandness\"\n";
+    assert!(!unmet("elf", bland, "blandness"));
+    assert!(unmet("dryad", bland, "blandness"));
+}
+
+fn picks(ids: &[&str]) -> String {
+    let picks = ids.iter();
+    let picks = picks.map(|id| format!("[[quality]]\nid = \"quality/{id}\"\n"));
+    picks.collect()
+}
+
+#[test]
+fn a_stigma_costs_dice_and_every_third_a_limit() {
+    let rules = rules();
+    let looks = ["cyclopean-eye", "shiva-arms", "satyr-legs"];
+    let social = |c: &Character| {
+        let etiquette = skill_dice(c, &rules, "skill/etiquette").total();
+        (etiquette, c.limit(&rules, Limit::Social).total())
+    };
+    let (dice, limit) = social(&born("human", ""));
+    for (n, less) in [(1, 0), (2, 0), (3, 1)] {
+        let c = born("human", &picks(&looks[..n]));
+        assert_eq!(social(&c), (dice - n as i32, limit - less));
+    }
+    assert_eq!(social(&born("nartaki", "")), (dice - 1, limit));
+    let mental = |c: Character| c.limit(&rules, Limit::Mental).total();
+    assert_eq!(
+        mental(born("human", &picks(&looks))),
+        mental(born("human", ""))
+    );
+}
+
+#[test]
+fn glamour_charms_but_does_not_scare() {
+    let rules = rules();
+    let (dryad, elf) = (born("dryad", ""), born("elf", ""));
+    let social = rules.skills.iter();
+    let social = social.filter(|s| s.category == SkillCategory::Social);
+    for skill in social {
+        let dice = |c| skill_dice(c, &rules, &skill.id).total();
+        let more = i32::from(skill.id != "skill/intimidation");
+        assert_eq!(dice(&dryad), dice(&elf) + more, "{}", skill.id);
+    }
+    let limit = |c: &Character| c.limit(&rules, Limit::Social).total();
+    assert_eq!(limit(&dryad), limit(&elf) + 2);
+    assert!(
+        dryad
+            .quality_ids(&rules)
+            .contains("quality/distinctive-style")
+    );
+    assert!(
+        !elf.quality_ids(&rules)
+            .contains("quality/distinctive-style")
+    );
+}
+
+#[test]
+fn daylight_tires_each_mental_attribute() {
+    let rules = rules();
+    let nocturna = born("nocturna", "");
+    let by_day = |pool: DicePool| {
+        let bonuses = pool.bonuses.iter();
+        let bonuses = bonuses.filter(|b| b.when == Some("condition/in-daylight-hours"));
+        bonuses.map(|b| b.by).sum::<i32>()
+    };
+    assert_eq!(by_day(nocturna.test_pool(&rules, Test::Composure)), -2);
+    assert_eq!(by_day(nocturna.test_pool(&rules, Test::Defense)), -1);
+    assert_eq!(
+        by_day(nocturna.test_pool(&rules, Test::DamageResistance)),
+        0
+    );
+    let skill = |id| by_day(skill_dice(&nocturna, &rules, id));
+    assert_eq!(skill("skill/perception"), -1);
+    assert_eq!(skill("skill/pistols"), 0);
+}
+
+#[test]
+fn frugal_stomachs_make_living_cheaper() {
+    let rules = rules();
+    let home = "[[lifestyle]]\nid = \"lifestyle/low\"\n";
+    let month = |metatype| born(metatype, home).lifestyle_costs(&rules)[0].month;
+    assert_eq!(month("human"), 2000);
+    assert_eq!(month("ogre"), 1600);
+    assert_eq!(month("xapiri-thepe"), 1800);
 }
 
 const AMBIDEXTROUS: &str = "[[quality]]\nid = \"quality/ambidextrous\"\n";
