@@ -285,6 +285,7 @@ pub(super) fn source_label(rules: &Rules, source: Source) -> String {
         Source::Granted { category, id, .. } => display_name(rules, category, id),
         Source::Quality(pick) => {
             let label = rated(display_name(rules, "qualities", &pick.id), pick.rating);
+            let label = with_choice(label, pick.hand.map_or("", Side::name));
             // One can have several addictions.
             match pick
                 .detail
@@ -339,7 +340,6 @@ pub(super) fn by_text(kind: BonusKind, by: i32) -> String {
 mod tests {
     use super::*;
     use persona_sr5_core::character::Striking;
-    use persona_sr5_core::rules::LimbPlace;
 
     #[test]
     fn numbers_are_explained() {

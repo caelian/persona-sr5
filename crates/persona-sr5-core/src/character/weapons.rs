@@ -26,14 +26,25 @@ const HEAVY_BOW: i32 = -3;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Striking {
     Limb(LimbPlace, Option<Side>),
-    BothArms,
+    /// Of one pair.
+    BothArms([Side; 2]),
 }
 
 impl Striking {
     pub fn name(self) -> String {
         match self {
             Striking::Limb(place, side) => spot_name((place, side)),
-            Striking::BothArms => "both arms".to_owned(),
+            Striking::BothArms(Side::SECOND) => "both second arms".to_owned(),
+            Striking::BothArms(_) => "both arms".to_owned(),
+        }
+    }
+}
+
+impl From<Grip> for Striking {
+    fn from(grip: Grip) -> Self {
+        match *grip.hands() {
+            [left, right] => Striking::BothArms([left, right]),
+            ref one => Striking::Limb(LimbPlace::Arm, one.first().copied()),
         }
     }
 }
@@ -120,17 +131,18 @@ pub struct Unarmed<'a> {
 }
 
 impl Gear {
-    /// What a weapon in `host` can be held in, or an implanted one be put in; none where
-    /// there is no choice.
+    /// What a weapon in `host` can be held in, or an implanted one be put in, by a character
+    /// with a second pair of arms; none where there is no choice.
     pub fn grips(&self, host: Option<&Gear>) -> &'static [Grip] {
         let held = self.weapons.iter().any(|w| w.accuracy.is_some());
         let mounted = self.vehicle.is_some() || host.is_some_and(|h| h.weapon_mount.is_some());
-        if !held || mounted || self.two_handed == Some(TwoHanded::Always) {
+        if !held || mounted {
             return &[];
         }
         match host.and_then(|h| h.limb) {
             Some(_) if self.is_implant() => &[],
-            _ if self.is_implant() => &[Grip::Left, Grip::Right],
+            _ if self.is_implant() => &Grip::ONE,
+            _ if self.two_handed == Some(TwoHanded::Always) => &Grip::TWO,
             _ => &Grip::ALL,
         }
     }
@@ -203,12 +215,78 @@ impl Character {
         picks.filter(|(p, g, _)| !g.weapons.is_empty() && (!g.is_implant() || self.in_use(p)))
     }
 
-    /// What such a weapon is held in without a choice.
-    pub fn usual_grip(&self, gear: &Gear) -> Grip {
-        match gear.two_handed {
-            Some(_) => Grip::Both,
-            None => self.main_hand.into(),
+    /// The main hand of the first choice; one of a second pair of arms stands for that of the
+    /// first pair while there is no second.
+    pub fn first_main_hand(&self, rules: &Rules) -> Side {
+        match self.main_hand {
+            hand if self.has_second_arms(rules) => hand,
+            hand => hand.first(),
         }
+    }
+
+    /// The hands without a penalty (Core p.71, GRW p.83): with two arms Ambidextrous leaves no
+    /// other, with more it is one more for each time (RF p.118, SL-DE p.95), which the player
+    /// chooses (ruling, user 2026-12-26).
+    fn main_hands(&self, rules: &Rules) -> Vec<Side> {
+        let main = self.first_main_hand(rules);
+        let named = self.has_second_arms(rules);
+        let mut hands = vec![main];
+        self.each_effect(rules, |effect, source| {
+            if matches!(effect, Effect::NoOffHand) {
+                hands.extend(match source {
+                    Source::Quality(pick) if named => pick.hand,
+                    _ => Some(main.other()),
+                });
+            }
+        });
+        hands
+    }
+
+    /// The hands Ambidextrous can still make main hands of, with a second pair of arms.
+    pub fn off_hands(&self, rules: &Rules) -> Vec<Side> {
+        let main = self.main_hands(rules);
+        let hands = self.sides(rules, LimbPlace::Arm).iter().copied();
+        hands.filter(|hand| !main.contains(hand)).collect()
+    }
+
+    /// What is wrong with the hand of the Ambidextrous at `i`.
+    pub(super) fn hand_problem(&self, rules: &Rules, i: usize) -> Option<&'static str> {
+        let pick = &self.qualities[i];
+        if !self.has_second_arms(rules) {
+            let again = self.qualities[..i].iter().any(|p| p.id == pick.id);
+            return again.then_some("only once without a second pair of arms");
+        }
+        match pick.hand {
+            None => Some("needs a hand"),
+            Some(hand) => (hand == self.main_hand).then_some("names the main hand"),
+        }
+    }
+
+    /// [`Gear::grips`] with the arms the character has.
+    pub fn grips(&self, rules: &Rules, gear: &Gear, host: Option<&Gear>) -> Vec<Grip> {
+        let grips = gear.grips(host).iter().copied();
+        let grips: Vec<_> = grips.filter(|g| self.has_hands(rules, *g)).collect();
+        if grips.len() > 1 { grips } else { Vec::new() }
+    }
+
+    fn has_hands(&self, rules: &Rules, grip: Grip) -> bool {
+        let sides = self.sides(rules, LimbPlace::Arm);
+        grip.hands().iter().all(|hand| sides.contains(hand))
+    }
+
+    /// What such a weapon is held in without a choice.
+    pub fn usual_grip(&self, rules: &Rules, gear: &Gear) -> Grip {
+        let main = self.first_main_hand(rules);
+        match gear.two_handed {
+            Some(_) => Grip::both(main),
+            None => main.into(),
+        }
+    }
+
+    /// What the weapon is held in.
+    pub fn grip(&self, rules: &Rules, pick: &GearPick, gear: &Gear) -> Grip {
+        let chosen = pick.hand.filter(|grip| self.has_hands(rules, *grip));
+        chosen.unwrap_or_else(|| self.usual_grip(rules, gear))
     }
 
     fn striking(&self, rules: &Rules, pick: &GearPick, host: Option<&GearPick>) -> Striking {
@@ -219,12 +297,8 @@ impl Character {
         {
             return Striking::Limb(place, side);
         }
-        let usual = gear.map_or(self.main_hand.into(), |g| self.usual_grip(g));
-        match pick.hand.unwrap_or(usual) {
-            Grip::Left => Striking::Limb(LimbPlace::Arm, Some(Side::Left)),
-            Grip::Right => Striking::Limb(LimbPlace::Arm, Some(Side::Right)),
-            Grip::Both => Striking::BothArms,
-        }
+        let main = || self.first_main_hand(rules).into();
+        gear.map_or_else(main, |g| self.grip(rules, pick, g)).into()
     }
 
     /// The Strength or Agility used: that of the limb, or the average of both arms, rounded
@@ -246,8 +320,8 @@ impl Character {
         };
         let value = match striking {
             Striking::Limb(place, side) => own((place, side)),
-            Striking::BothArms => {
-                let arms = Side::ALL.map(|side| own((LimbPlace::Arm, Some(side))));
+            Striking::BothArms(pair) => {
+                let arms = pair.map(|side| own((LimbPlace::Arm, Some(side))));
                 let cyber = arms.iter().any(Option::is_some);
                 let sum: i32 = arms.iter().map(|arm| arm.unwrap_or(body.1)).sum();
                 cyber.then_some((sum + 1) / 2)
@@ -265,15 +339,13 @@ impl Character {
     }
 
     fn is_off_hand(&self, rules: &Rules, striking: Striking) -> bool {
-        let other = Striking::Limb(LimbPlace::Arm, Some(self.main_hand.other()));
-        if striking != other {
-            return false;
-        }
-        let mut ambidextrous = false;
-        self.each_effect(rules, |effect, _| {
-            ambidextrous |= matches!(effect, Effect::NoOffHand);
-        });
-        !ambidextrous
+        let hands = match &striking {
+            Striking::Limb(LimbPlace::Arm, side) => side.as_slice(),
+            Striking::Limb(..) => return false,
+            Striking::BothArms(pair) => pair,
+        };
+        // Also with two off hands: the penalty is for attacks without the main hand (GRW p.187).
+        !self.main_hands(rules).iter().any(|h| hands.contains(h))
     }
 
     /// The detail of the exotic skill that the weapon `pick` is used with: the one the pick
@@ -353,7 +425,8 @@ impl Character {
                 pool.bonuses.retain(|b| b.when != Some(JUMPED_IN));
             }
             if by_hand {
-                self.use_limbs(rules, pool, Striking::BothArms);
+                let grip = Grip::both(self.first_main_hand(rules));
+                self.use_limbs(rules, pool, grip.into());
             }
             let limits = pool.bonuses.iter();
             let limits = limits.filter(|b| b.kind == BonusKind::Limit && b.when == Some(JUMPED_IN));
@@ -639,7 +712,7 @@ impl Character {
         let powers = self.active_powers(rules).into_iter();
         powers.filter_map(|power| {
             let weapon = power.pick.power(rules)?.weapon.as_ref()?;
-            let striking = Striking::Limb(LimbPlace::Arm, Some(self.main_hand));
+            let striking = Grip::from(self.first_main_hand(rules)).into();
             let mut attack =
                 self.attack_with(rules, &weapon.skill, None, Some(weapon), Some(striking));
             self.load(rules, None, weapon, &mut attack);

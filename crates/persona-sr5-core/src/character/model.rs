@@ -549,10 +549,11 @@ pub struct GearPick {
     /// A cyberlimb's Agility before enhancements, customized above the usual 3.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub agility: Option<u8>,
-    /// Which arm or leg a cyberlimb replaces.
+    /// Which arm or leg a cyberlimb replaces; the `second-` ones are arms only.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub side: Option<Side>,
-    /// What a weapon is held in, or the arm an implanted one is in; absent = as usual.
+    /// What a weapon is held in, or the arm an implanted one is in; absent = as usual, like
+    /// what takes arms the character lacks.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hand: Option<Grip>,
     /// What a weapon fires, at most one for each kind of ammunition it takes; does nothing
@@ -628,22 +629,40 @@ pub enum DrugPhase {
 pub enum Side {
     Left,
     Right,
+    /// Of the second pair of arms.
+    SecondLeft,
+    SecondRight,
 }
 
 impl Side {
-    pub const ALL: [Side; 2] = [Self::Left, Self::Right];
+    pub const ALL: [Side; 4] = [Self::Left, Self::Right, Self::SecondLeft, Self::SecondRight];
+    pub const FIRST: [Side; 2] = [Self::Left, Self::Right];
+    pub const SECOND: [Side; 2] = [Self::SecondLeft, Self::SecondRight];
 
     pub fn name(self) -> &'static str {
         match self {
             Side::Left => "left",
             Side::Right => "right",
+            Side::SecondLeft => "second left",
+            Side::SecondRight => "second right",
         }
     }
 
+    /// The other one of the pair.
     pub fn other(self) -> Side {
         match self {
             Side::Left => Side::Right,
             Side::Right => Side::Left,
+            Side::SecondLeft => Side::SecondRight,
+            Side::SecondRight => Side::SecondLeft,
+        }
+    }
+
+    /// The same side of the first pair.
+    pub fn first(self) -> Side {
+        match self {
+            Side::Left | Side::SecondLeft => Side::Left,
+            Side::Right | Side::SecondRight => Side::Right,
         }
     }
 }
@@ -663,10 +682,45 @@ pub enum Grip {
     Left,
     Right,
     Both,
+    /// In a hand of the second pair of arms.
+    SecondLeft,
+    SecondRight,
+    SecondBoth,
 }
 
 impl Grip {
-    pub const ALL: [Grip; 3] = [Self::Left, Self::Right, Self::Both];
+    pub const ALL: [Grip; 6] = [
+        Self::Left,
+        Self::Right,
+        Self::Both,
+        Self::SecondLeft,
+        Self::SecondRight,
+        Self::SecondBoth,
+    ];
+    /// In one hand.
+    pub const ONE: [Grip; 4] = [Self::Left, Self::Right, Self::SecondLeft, Self::SecondRight];
+    /// In two hands.
+    pub const TWO: [Grip; 2] = [Self::Both, Self::SecondBoth];
+
+    /// Both hands of the pair with `side`.
+    pub fn both(side: Side) -> Grip {
+        if side == side.first() {
+            Self::Both
+        } else {
+            Self::SecondBoth
+        }
+    }
+
+    pub fn hands(self) -> &'static [Side] {
+        match self {
+            Grip::Left => &[Side::Left],
+            Grip::Right => &[Side::Right],
+            Grip::Both => &Side::FIRST,
+            Grip::SecondLeft => &[Side::SecondLeft],
+            Grip::SecondRight => &[Side::SecondRight],
+            Grip::SecondBoth => &Side::SECOND,
+        }
+    }
 }
 
 impl From<Side> for Grip {
@@ -674,6 +728,8 @@ impl From<Side> for Grip {
         match side {
             Side::Left => Self::Left,
             Side::Right => Self::Right,
+            Side::SecondLeft => Self::SecondLeft,
+            Side::SecondRight => Self::SecondRight,
         }
     }
 }
@@ -759,6 +815,9 @@ pub struct QualityPick {
     /// free text for anything else.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
+    /// Of Ambidextrous with a second pair of arms: which hand becomes another main hand.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hand: Option<Side>,
     /// The kind of an addiction, where what `detail` names has none of its own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dependency: Option<Dependency>,
@@ -772,6 +831,7 @@ impl QualityPick {
                 Repeatable::Never => true,
                 Repeatable::PerPart => self.parts == other.parts,
                 Repeatable::PerDetail => self.detail == other.detail,
+                Repeatable::PerHand => self.hand == other.hand,
             }
     }
 }

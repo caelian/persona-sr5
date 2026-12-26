@@ -67,8 +67,8 @@ pub enum Effect {
     CyberwareEssence(u8),
     /// The body rejects bioware, written `"no-bioware"` (Core p.83, GRW p.92).
     NoBioware,
-    /// Attacks with either hand are without penalty, written `"no-off-hand"` (Core p.71,
-    /// GRW p.83).
+    /// The other hand is a main hand too, written `"no-off-hand"` (Core p.71, GRW p.83); with
+    /// a second pair of arms the one the pick names (RF p.118, SL-DE p.95).
     NoOffHand,
     /// Skills in the set without a rating can't be defaulted ("unaware", Core p.131,
     /// GRW p.131).
@@ -343,6 +343,8 @@ pub enum Stat {
     UnarmedEither,
     /// Above 0: kicks are attacks of their own, with this much more damage.
     KickDamage,
+    /// Above 0: there is a second pair of arms.
+    SecondArms,
     /// Added to the 2 that Agility is multiplied by for the Walk rate.
     WalkRate,
     /// Added to the 4 that Agility is multiplied by for the Run rate.

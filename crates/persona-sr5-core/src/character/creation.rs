@@ -191,10 +191,14 @@ impl Character {
             warnings.push("no native language".to_owned());
         }
 
-        for pick in &self.qualities {
+        for (i, pick) in self.qualities.iter().enumerate() {
             let Some(quality) = rules.qualities.iter().find(|q| q.id == pick.id) else {
                 continue;
             };
+            let per_hand = quality.repeatable == Repeatable::PerHand;
+            if let Some(problem) = self.hand_problem(rules, i).filter(|_| per_hand) {
+                errors.push(format!("quality `{}`: {problem}", pick.id));
+            }
             if !self.meets_quality(rules, quality, pick) {
                 errors.push(format!("quality `{}`: requirements not met", pick.id));
             }

@@ -8,7 +8,7 @@ use persona_sr5_core::character::{
 use persona_sr5_core::edit::{self, gear, qualities};
 use persona_sr5_core::names::asked_detail;
 use persona_sr5_core::profiles::Profiles;
-use persona_sr5_core::rules::{Attribute, Gear, GearChoice, Rules, Weapon};
+use persona_sr5_core::rules::{Attribute, Gear, GearChoice, LimbPlace, Rules, Weapon};
 use schemars::JsonSchema;
 use serde::Deserialize;
 
@@ -31,7 +31,7 @@ pub enum Edit {
     SetMetatype {
         id: String,
     },
-    /// The hand without a penalty on attacks.
+    /// The hand without a penalty on attacks; the `second-` ones with a second pair of arms.
     SetMainHand {
         side: Side,
     },
@@ -440,6 +440,10 @@ fn make(
                 if !limb.place.is_sided() {
                     return Err("only arms and legs have a side".into());
                 }
+                if !c.sides(rules, limb.place).contains(&side) {
+                    let place = limb.place.name();
+                    return Err(format!("the character has no {} {place}", side.name()));
+                }
                 gear::set_side(rules, c, place[0], side);
             }
             for (attribute, value) in [
@@ -453,12 +457,17 @@ fn make(
                 }
             }
         }
-        Edit::SetMainHand { side } => c.main_hand = *side,
+        Edit::SetMainHand { side } => {
+            if !c.sides(rules, LimbPlace::Arm).contains(side) {
+                return Err(format!("the character has no {} arm", side.name()));
+            }
+            edit::set_main_hand(rules, c, *side);
+        }
         Edit::SetWeaponHand { place, hand } => {
             let gear = gear_at(c, place)?.gear(rules);
             let host = gear::pick_at(&c.gear, &place[..place.len() - 1]);
             let host = host.and_then(|p| p.gear(rules));
-            if !gear.is_some_and(|g| g.grips(host).contains(hand)) {
+            if !gear.is_some_and(|g| c.grips(rules, g, host).contains(hand)) {
                 return Err("the item can't be held like that".into());
             }
             gear::set_hand(rules, c, place, *hand);

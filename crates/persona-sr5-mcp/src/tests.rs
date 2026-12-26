@@ -309,6 +309,16 @@ fn edits_out_of_range_are_refused() {
             { "edit": "buy-gear", "pick": { "id": "weapon/katana" } },
             { "edit": "set-weapon-hand", "place": [0], "hand": "left" },
         ]),
+        json!({ "edit": "set-main-hand", "side": "second-left" }),
+        json!([
+            { "edit": "buy-gear", "pick": { "id": "weapon/ares-predator-v" } },
+            { "edit": "set-weapon-hand", "place": [0], "hand": "second-left" },
+        ]),
+        json!({ "edit": "buy-gear", "pick": { "id": "cyber/obvious-hand", "side": "second-left" } }),
+        json!([
+            { "edit": "buy-gear", "pick": { "id": "cyber/obvious-hand", "side": "left" } },
+            { "edit": "customize-limb", "place": [0], "side": "second-left" },
+        ]),
         json!([
             { "edit": "buy-gear", "pick": { "id": "weapon/ares-predator-v" } },
             { "edit": "buy-gear", "pick": { "id": "ammo/apds", "class": "light-pistols" } },

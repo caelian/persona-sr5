@@ -56,6 +56,15 @@ pub fn new_character(rules: &Rules, profile: Option<Profile>) -> Option<Characte
     Some(character)
 }
 
+/// An Ambidextrous for that hand is for the old one from then on.
+pub fn set_main_hand(rules: &Rules, c: &mut Character, hand: Side) {
+    let old = c.first_main_hand(rules);
+    for pick in c.qualities.iter_mut().filter(|p| p.hand == Some(hand)) {
+        pick.hand = Some(old);
+    }
+    c.main_hand = hand;
+}
+
 /// Priority and Sum to Ten keep level and letters between each other; leaving
 /// point-buy picks the letters that cover the most Karma. Point-buy has no points,
 /// so entering it turns group ratings into member skill picks and drops attribute,

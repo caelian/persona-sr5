@@ -340,7 +340,7 @@ fn choices(
         }
     }
     if !chooses_limit(&quality.effects)
-        && let Some(title) = choice_title(quality)
+        && let Some(title) = choice_title(rules, character, quality)
         && let Some(picks) = typed_picks(rules, character, quality, pick)
     {
         let options = picks.into_iter().map(|p| {
@@ -433,7 +433,7 @@ fn habit_menu(
 }
 
 /// What the quality's typed choice is of.
-fn choice_title(quality: &Quality) -> Option<&'static str> {
+fn choice_title(rules: &Rules, character: &Character, quality: &Quality) -> Option<&'static str> {
     let effects = &quality.effects;
     if effects.iter().any(|e| matches!(e, Effect::Choose { .. })) {
         Some("Attribute")
@@ -447,9 +447,16 @@ fn choice_title(quality: &Quality) -> Option<&'static str> {
         Some("Matrix action")
     } else if chooses_spirit(effects) {
         Some("Spirit")
+    } else if chooses_hand(rules, character, quality) {
+        Some("Main hand")
     } else {
         None
     }
+}
+
+/// With two arms there is only one hand it can be.
+fn chooses_hand(rules: &Rules, character: &Character, quality: &Quality) -> bool {
+    quality.repeatable == Repeatable::PerHand && character.has_second_arms(rules)
 }
 
 /// What the quality's `detail` names, such as "Allergen".
@@ -522,6 +529,7 @@ fn chosen(rules: &Rules, pick: &QualityPick) -> Option<String> {
         .or_else(|| name("skill-groups", &pick.group))
         .or_else(|| name("matrix-actions", &pick.matrix_action))
         .or_else(|| name("spirits", &pick.spirit))
+        .or_else(|| pick.hand.map(side_title))
 }
 
 /// `base` once per value the quality's typed choice may have for the character;
@@ -618,6 +626,14 @@ fn typed_picks(
             .filter(|s| allowed("spirits", &s.id) && !taken(&s.id))
             .map(|s| QualityPick {
                 spirit: Some(s.id.clone()),
+                ..base()
+            })
+            .collect()
+    } else if chooses_hand(rules, character, quality) {
+        let hands = character.off_hands(rules).into_iter();
+        hands
+            .map(|hand| QualityPick {
+                hand: Some(hand),
                 ..base()
             })
             .collect()
@@ -748,7 +764,9 @@ fn finished(
     pick: &QualityPick,
     text: &str,
 ) -> Result<QualityPick, String> {
-    if let Some(title) = choice_title(quality).filter(|_| chosen(rules, pick).is_none()) {
+    if let Some(title) =
+        choice_title(rules, character, quality).filter(|_| chosen(rules, pick).is_none())
+    {
         return Err(not_chosen(title));
     }
     let mut pick = pick.clone();

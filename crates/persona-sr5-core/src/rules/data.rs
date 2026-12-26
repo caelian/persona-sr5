@@ -453,6 +453,8 @@ pub enum Repeatable {
     PerPart,
     /// With another `detail` each time.
     PerDetail,
+    /// With another `hand` each time, so only with more than two arms.
+    PerHand,
 }
 
 #[derive(Debug, Deserialize)]

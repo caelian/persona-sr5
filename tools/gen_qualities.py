@@ -63,7 +63,7 @@ def q(id, kind, cost, en, de, requires=None, extra=None, note=None):
 
 P, N = "positive", "negative"
 q("ambidextrous", P, "karma = 4", ("Ambidextrous", 71), ("Beidhändigkeit", 83),
-  extra='effects = ["no-off-hand"]')
+  extra='# More than once only with Shiva Arms (RF p.118, SL-DE p.95).\nrepeatable = "per-hand"\neffects = ["no-off-hand"]')
 q("analytical-mind", P, "karma = 5", ("Analytical Mind", 72), ("Analytischer Geist", 83),
   extra='effects = [{ dice = { pool = { attribute = "logic" }, by = 2, when = "condition/analysing-clues" } }]')
 q("aptitude", P, "karma = 14", ("Aptitude", 72), ("Talentiert", 86),
@@ -691,7 +691,7 @@ racial("photometabolism", P, ("Photometabolism", 117), ("Photometabolismus", 94)
 racial("prehensile-tail", P, ("Functional Tail (Prehensile)", 115), ("Funktionaler Schwanz (Greifschwanz)", 91), "Balance, sitting, social stigma.")
 racial("satyr-legs", P, ("Satyr Legs", 118), ("Satyrbeine", 94), "Social stigma.", extra=modify(run_rate=2, sprint_per_hit=1, kick_damage=2),
   requires=without('{ quality = "quality/celerity" }'))
-racial("shiva-arms", P, ("Shiva Arms", 118), ("Shiva-Arme", 95), "Two more arms, social stigma.")
+racial("shiva-arms", P, ("Shiva Arms", 118), ("Shiva-Arme", 95), "Social stigma.", extra=modify(second_arms=1))
 racial("underwater-vision", P, ("Underwater Vision", 118), ("Unterwassersicht", 96), "Visibility under water.")
 racial("webbed-digits", P, ("Webbed Digits", 119), ("Schwimmhäute", 95), "Swimming, fine manipulation.")
 racial("cyclopean-eye", N, ("Cyclopean Eye", 120), ("Zyklopenauge", 100), "Social stigma.",

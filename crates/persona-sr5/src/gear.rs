@@ -711,12 +711,18 @@ fn row(
         });
     }
     if let Some(gear) = gear {
-        if gear.limb.is_some_and(|l| l.place.is_sided()) {
+        if let Some(limb) = gear.limb.filter(|l| l.place.is_sided()) {
             let i = place[0];
             let set = move |r: &Rules, c: &mut Character, side| set_side(r, c, i, side);
             let button = format!("{id}-side");
             let title = pick.side.map_or("Choose…".into(), side_title);
-            choices = choices.child(select(button, title, sides(), cx, set));
+            choices = choices.child(select(
+                button,
+                title,
+                sides(character, rules, limb.place),
+                cx,
+                set,
+            ));
         }
         // What a vehicle carries is fired with Gunnery.
         let by_vehicle = character.carrier(rules, pick, host).is_some();
@@ -729,11 +735,11 @@ fn row(
             let title = exotic_title(rules, character, pick);
             choices = choices.child(select(format!("{id}-exotic"), title, exotic, cx, set));
         }
-        let grips = gear.grips(host.and_then(|h| h.gear(rules)));
+        let grips = character.grips(rules, gear, host.and_then(|h| h.gear(rules)));
         if !grips.is_empty() {
             let place = at();
             let set = move |r: &Rules, c: &mut Character, hand| set_hand(r, c, &place, hand);
-            let hand = pick.hand.unwrap_or(character.usual_grip(gear));
+            let hand = character.grip(rules, pick, gear);
             let options = grips.iter().map(|g| (grip_title(*g).to_owned(), *g));
             let button = format!("{id}-hand");
             let title = grip_title(hand).to_owned();
@@ -1082,11 +1088,20 @@ fn grip_title(grip: Grip) -> &'static str {
         Grip::Left => "Left hand",
         Grip::Right => "Right hand",
         Grip::Both => "Both hands",
+        Grip::SecondLeft => "Second left hand",
+        Grip::SecondRight => "Second right hand",
+        Grip::SecondBoth => "Both second hands",
     }
 }
 
 pub(super) fn side_title(side: Side) -> String {
-    format!("{side:?}")
+    match side {
+        Side::Left => "Left",
+        Side::Right => "Right",
+        Side::SecondLeft => "Second left",
+        Side::SecondRight => "Second right",
+    }
+    .to_owned()
 }
 
 fn classes(gear: &Gear) -> Vec<(String, GearCategory)> {
@@ -1134,8 +1149,9 @@ fn models(rules: &Rules, character: &Character, gear: &Gear) -> Vec<(String, Str
     models
 }
 
-pub(super) fn sides() -> Vec<(String, Side)> {
-    Side::ALL.map(|side| (side_title(side), side)).to_vec()
+pub(super) fn sides(character: &Character, rules: &Rules, place: LimbPlace) -> Vec<(String, Side)> {
+    let sides = character.sides(rules, place).iter();
+    sides.map(|side| (side_title(*side), *side)).collect()
 }
 
 /// The implant's grade.
@@ -1692,8 +1708,8 @@ fn draft_choices(
         let grades = menu("draft-grade", grade, grades.collect(), cx);
         lines.push(line("Grade".into(), grades, false, cx));
     }
-    if let Some(side) = pick.side {
-        let sides = sides().into_iter();
+    if let (Some(side), Some(limb)) = (pick.side, gear.limb) {
+        let sides = sides(character, rules, limb.place).into_iter();
         let sides = sides.map(|(label, side)| (label, draft_action(move |p| p.side = Some(side))));
         let sides = menu("draft-side", side_title(side), sides.collect(), cx);
         lines.push(line("Side".into(), sides, false, cx));

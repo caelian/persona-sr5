@@ -134,12 +134,12 @@ pub fn customize_limb(pick: &mut GearPick, attribute: Attribute, value: u8) {
 /// Moves a cyberlimb to the other side; one that is there trades places with it.
 pub fn set_side(rules: &Rules, c: &mut Character, i: usize, side: Side) {
     let place = |p: &GearPick| p.gear(rules).and_then(|g| g.limb).map(|l| l.place);
-    let Some(kind) = c.gear.get(i).map(place) else {
+    let Some((kind, old)) = c.gear.get(i).map(|p| (place(p), p.side)) else {
         return;
     };
     for other in &mut c.gear {
         if place(other) == kind && other.side == Some(side) {
-            other.side = Some(side.other());
+            other.side = Some(old.unwrap_or(side.other()));
         }
     }
     c.gear[i].side = Some(side);
@@ -148,7 +148,7 @@ pub fn set_side(rules: &Rules, c: &mut Character, i: usize, side: Side) {
 /// Sets what the weapon is held in. The usual one is left out, so that it follows the main hand.
 pub fn set_hand(rules: &Rules, c: &mut Character, place: &Place, hand: Grip) {
     let gear = pick_at(&c.gear, place).and_then(|p| p.gear(rules));
-    let usual = gear.map(|g| c.usual_grip(g));
+    let usual = gear.map(|g| c.usual_grip(rules, g));
     edit_at(c, place, |p| {
         p.hand = Some(hand).filter(|h| Some(*h) != usual)
     });
@@ -259,6 +259,9 @@ pub fn barred(rules: &Rules, character: &Character, pick: &GearPick) -> Option<S
             true => "Only one goes in".into(),
             false => format!("No place beside {}", gear_label(rules, other)),
         });
+    }
+    if let Some(place) = character.place_missing(rules, pick) {
+        return Some(format!("There is no {place}"));
     }
     if let Some(place) = character.place_taken(rules, pick) {
         return Some(format!("The {place} is replaced already"));

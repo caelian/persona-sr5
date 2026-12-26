@@ -93,6 +93,27 @@ impl Character {
         self.limbs(rules).filter(|(p, _)| self.in_use(p))
     }
 
+    pub fn has_second_arms(&self, rules: &Rules) -> bool {
+        self.stat_bonus(rules, Stat::SecondArms) > 0
+    }
+
+    /// The sides the character has something of the kind on. Each arm of a second pair can be
+    /// replaced like the usual ones (ruling, user 2026-12-26).
+    pub fn sides(&self, rules: &Rules, place: LimbPlace) -> &'static [Side] {
+        match place {
+            LimbPlace::Arm if self.has_second_arms(rules) => &Side::ALL,
+            LimbPlace::Arm | LimbPlace::Leg => &Side::FIRST,
+            LimbPlace::Torso | LimbPlace::Skull => &[],
+        }
+    }
+
+    /// The place of the limb, e.g. "second left arm", where the character has none.
+    pub fn place_missing(&self, rules: &Rules, pick: &GearPick) -> Option<String> {
+        let spot = pick.spot(rules)?;
+        let missing = |side| !self.sides(rules, spot.0).contains(&side);
+        spot.1.is_some_and(missing).then(|| spot_name(spot))
+    }
+
     /// The side a new limb of the kind goes to: the first one still free, left when none is.
     pub fn side_for(&self, rules: &Rules, gear: &Gear) -> Option<Side> {
         let place = gear.limb?.place;
@@ -100,7 +121,8 @@ impl Character {
             self.limbs(rules)
                 .any(|(p, _)| p.spot(rules) == Some((place, side)))
         };
-        let free = Side::ALL.into_iter().find(|side| !taken(Some(*side)));
+        let mut sides = self.sides(rules, place).iter().copied();
+        let free = sides.find(|side| !taken(Some(*side)));
         place.is_sided().then(|| free.unwrap_or(Side::Left))
     }
 
@@ -167,6 +189,10 @@ impl Character {
 
     pub(super) fn limb_report(&self, rules: &Rules, report: &mut CreationReport) {
         for (pick, _) in self.limbs(rules) {
+            if let Some(place) = self.place_missing(rules, pick) {
+                let problem = format!("gear `{}`: there is no {place}", pick.id);
+                report.errors.push(problem);
+            }
             for (name, attribute, value) in pick.customized() {
                 let max = self.attribute_max(rules, attribute).unwrap_or(0);
                 if let Some(value) = value.filter(|n| *n > max) {

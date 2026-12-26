@@ -130,3 +130,123 @@ fn traits_rule_out_what_they_do_not_go_with() {
     assert!(!unmet("dwarf", resistance, "magic-resistance"));
     assert!(unmet("gnome", resistance, "magic-resistance"));
 }
+
+const AMBIDEXTROUS: &str = "[[quality]]\nid = \"quality/ambidextrous\"\n";
+
+/// What goes off the dice with each weapon for the off hand, and the Strength used.
+fn off_hand(c: &Character) -> Vec<(i32, i32)> {
+    let rules = rules();
+    assert_eq!(c.check(&rules), Vec::<String>::new());
+    let attacks = c.weapons(&rules).map(|(pick, gear, host)| {
+        let attack = c.attack(&rules, pick, host, &gear.weapons[0]);
+        let base = attack.pool.unwrap().base;
+        let less = base.iter().find(|(part, _)| *part == BasePart::OffHand);
+        (less.map_or(0, |(_, n)| *n), attack.strength)
+    });
+    attacks.collect()
+}
+
+fn held(id: &str, hand: &str) -> String {
+    format!("[[gear]]\nid = \"{id}\"\nhand = \"{hand}\"\n")
+}
+
+#[test]
+fn each_ambidextrous_adds_a_main_hand_to_four_arms() {
+    let rules = rules();
+    let hands = [
+        "right",
+        "left",
+        "both",
+        "second-left",
+        "second-right",
+        "second-both",
+    ];
+    let weapons = hands
+        .map(|hand| held("weapon/ares-predator-v", hand))
+        .concat();
+    let penalties = |c: &Character| -> Vec<_> { off_hand(c).iter().map(|(n, _)| *n).collect() };
+    let mut c = born("nartaki", &weapons);
+    assert_eq!(penalties(&c), [0, -2, 0, -2, -2, -2]);
+    let named = |hand: &str| format!("{AMBIDEXTROUS}hand = \"{hand}\"\n");
+    let twice = named("second-left") + &named("left");
+    c.qualities = born("nartaki", &twice).qualities;
+    assert_eq!(penalties(&c), [0, 0, 0, 0, -2, 0]);
+    assert_eq!(c.off_hands(&rules), [Side::SecondRight]);
+    // Without the arms their weapons are held as usual.
+    c.qualities.truncate(1);
+    c.metatype = "metatype/human".to_owned();
+    assert_eq!(penalties(&c), [0; 6]);
+    c.main_hand = Side::SecondLeft;
+    c.qualities.clear();
+    assert_eq!(penalties(&c), [-2, 0, 0, 0, 0, 0]);
+}
+
+#[test]
+fn ambidextrous_names_its_hand_only_with_four_arms() {
+    let rules = rules();
+    let problems = |metatype, hands: &[&str]| -> Vec<_> {
+        let picks = hands.iter().map(|hand| match *hand {
+            "" => AMBIDEXTROUS.to_owned(),
+            hand => format!("{AMBIDEXTROUS}hand = \"{hand}\"\n"),
+        });
+        let errors = born(metatype, &picks.collect::<String>())
+            .creation_report(&rules)
+            .errors;
+        let own = errors
+            .iter()
+            .filter_map(|e| e.strip_prefix("quality `quality/ambidextrous`: "));
+        own.map(str::to_owned).collect()
+    };
+    let none = Vec::<String>::new();
+    assert_eq!(problems("human", &[""]), none);
+    assert_eq!(
+        problems("human", &["", "left"]),
+        ["only once without a second pair of arms"]
+    );
+    assert_eq!(
+        problems("nartaki", &["left", "second-left", "second-right"]),
+        none
+    );
+    assert_eq!(problems("nartaki", &[""]), ["needs a hand"]);
+    assert_eq!(problems("nartaki", &["right"]), ["names the main hand"]);
+    let twice = AMBIDEXTROUS.repeat(2);
+    assert_eq!(
+        born("nartaki", &twice).check(&rules),
+        ["quality `quality/ambidextrous`: listed twice"]
+    );
+    let mut c = born("nartaki", &(AMBIDEXTROUS.to_owned() + "hand = \"left\""));
+    crate::edit::set_main_hand(&rules, &mut c, Side::Left);
+    assert_eq!(c.qualities[0].hand, Some(Side::Right));
+}
+
+#[test]
+fn cyberarms_replace_the_second_pair_too() {
+    let rules = rules();
+    let arm = "[[gear]]\nid = \"cyber/obvious-full-arm\"\nstrength = 7\nside = \"second-left\"\n";
+    let blades = ["both", "second-both"]
+        .map(|hand| held("weapon/katana", hand))
+        .concat();
+    let c = born("nartaki", &(arm.to_owned() + &blades));
+    // (4 + 7) / 2, rounded up.
+    assert_eq!(off_hand(&c), [(0, 4), (-2, 6)]);
+    let missing = |c: &Character| {
+        let errors = c.creation_report(&rules).errors;
+        errors
+            .iter()
+            .any(|e| e.contains("there is no second left arm"))
+    };
+    assert!(!missing(&c) && missing(&born("human", arm)));
+    let mut c = born("nartaki", "");
+    let limb = |id: &str| rules.gear.iter().find(|g| g.id == id).unwrap();
+    for id in ["cyber/obvious-full-arm", "cyber/obvious-full-leg"].repeat(4) {
+        let side = c.side_for(&rules, limb(id));
+        c.gear.push(GearPick {
+            side,
+            ..crate::edit::gear::new_pick(limb(id))
+        });
+    }
+    let arms: Vec<_> = c.gear.iter().step_by(2).filter_map(|p| p.side).collect();
+    assert_eq!(arms, Side::ALL);
+    // A third leg has no place.
+    assert_eq!(c.gear[5].side, Some(Side::Left));
+}

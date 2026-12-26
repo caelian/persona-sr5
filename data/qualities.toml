@@ -30,6 +30,8 @@ effects = [{ modify = { stat = "armor", by = 1 } }]
 id = "quality/ambidextrous"
 kind = "positive"
 karma = 4
+# More than once only with Shiva Arms (RF p.118, SL-DE p.95).
+repeatable = "per-hand"
 effects = ["no-off-hand"]
 
 [[quality]]
@@ -1685,7 +1687,8 @@ unmodelled = true
 [[quality]]
 id = "quality/shiva-arms"
 kind = "positive"
-# Two more arms, social stigma.
+effects = [{ modify = { stat = "second-arms", by = 1 } }]
+# Social stigma.
 unmodelled = true
 
 [[quality]]

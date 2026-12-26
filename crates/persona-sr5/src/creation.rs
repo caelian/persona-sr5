@@ -44,10 +44,10 @@ pub(super) fn creation(
     }
     let hand = select(
         "main-hand",
-        side_title(character.main_hand),
-        sides(),
+        side_title(character.first_main_hand(rules)),
+        sides(character, rules, LimbPlace::Arm),
         cx,
-        |_, c, side| c.main_hand = side,
+        set_main_hand,
     );
     basics = basics.child(field("Main hand", narrow(hand), cx));
     basics = basics.child(field("Creation method", narrow(method), cx));

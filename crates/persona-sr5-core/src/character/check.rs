@@ -346,6 +346,9 @@ impl Character {
                 (false, Some(_)) => errors.push(format!("{name}: takes no side")),
                 _ => {}
             }
+            if pick.hand.is_some() && quality.repeatable != Repeatable::PerHand {
+                errors.push(format!("{name}: takes no hand"));
+            }
             let alternatives = mentor
                 .filter(|_| {
                     self.mentor_sides(rules, pick)
