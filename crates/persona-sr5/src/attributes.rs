@@ -301,15 +301,6 @@ fn addiction_tests<'a>(rules: &'a Rules, character: &'a Character) -> Vec<(Strin
     tests
 }
 
-/// "10 + 1D6"
-pub(super) fn initiative_text(initiative: &Initiative) -> String {
-    tr!(
-        "{base} + {dice}D6",
-        base = initiative.base,
-        dice = initiative.dice
-    )
-}
-
 pub(super) fn armor_text(d: &Derived) -> String {
     match d.hardened_armor {
         0 => d.armor.to_string(),

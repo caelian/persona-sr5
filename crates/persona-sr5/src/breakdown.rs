@@ -165,21 +165,6 @@ impl Breakdown {
     }
 }
 
-/// "(2 × Strength 4 + Body 5 + Reaction 3) / 3, rounded up".
-fn base_text(base: &Base) -> String {
-    match base {
-        Base::Sum(parts) => sum_text(parts),
-        Base::Limit(parts) => tr!("(2 × {sum}) / 3, rounded up", sum = sum_text(parts)),
-        Base::Monitor(part, limbs) => {
-            let own = tr!("8 + {part} / 2, rounded up", part = sum_text(&[*part]));
-            match limbs {
-                0 => own,
-                n => tr!("{own}, + Cyberlimbs {n}", own, n),
-            }
-        }
-    }
-}
-
 /// By condition, what always applies first.
 fn groups(rules: &Rules, bonuses: &[Bonus]) -> Vec<BonusGroup> {
     let mut groups: BTreeMap<Option<String>, Vec<(String, String)>> = BTreeMap::new();

@@ -597,7 +597,6 @@ impl Sheet {
         let sprites = magic.iter().flat_map(|m| &m.sprites).filter(|_| level > 0);
         let sprites = sprites.filter_map(|pick| {
             let sprite = pick.sprite(rules)?;
-            let Initiative { base, dice } = sprite.initiative(level);
             let skills = sprite.skills.iter();
             Some(Sprite {
                 name: display_name(rules, "sprites", &pick.id),
@@ -607,7 +606,7 @@ impl Sheet {
                 attributes: MatrixAttribute::ALL
                     .map(|a| sprite.attribute(a, level))
                     .into(),
-                initiative: tr!("{base} + {dice}D6", base, dice),
+                initiative: initiative_text(&sprite.initiative(level)),
                 dice: CharacterSprite::dice(level),
                 monitor: CharacterSprite::monitor(level),
                 skills: skills.map(|id| display_name(rules, "skills", id)).collect(),

@@ -1,9 +1,9 @@
 //! Display names, in the language in use, of the rules data and of what a character picked from it.
 
 use crate::character::{
-    BasePart, Bonus, Character, ComplexFormPick, CreationMethod, EntertainmentPick, Essence,
-    Formula, GearPick, KnowledgeKind, Level, LifestylePick, MentorSide, PowerPick, RitualPick,
-    Scope, Side, Source, Specialized, ritual_spirit,
+    Base, BasePart, Bonus, Character, ComplexFormPick, CreationMethod, EntertainmentPick, Essence,
+    Formula, GearPick, Initiative, KnowledgeKind, Level, LifestylePick, MentorSide, PowerPick,
+    RitualPick, Scope, Side, Source, Specialized, ritual_spirit,
 };
 use crate::rules::{
     AdeptPower, Attribute, Book, GearChoice, Limit, MatrixAttribute, RAW, Rules, SkillCategory,
@@ -441,6 +441,30 @@ pub fn sum_text(parts: &[(BasePart, i32)]) -> String {
         text += &base_part(*part, n.abs());
     }
     text
+}
+
+/// "(2 × Strength 4 + Body 5 + Reaction 3) / 3, rounded up".
+pub fn base_text(base: &Base) -> String {
+    match base {
+        Base::Sum(parts) => sum_text(parts),
+        Base::Limit(parts) => tr!("(2 × {sum}) / 3, rounded up", sum = sum_text(parts)),
+        Base::Monitor(part, limbs) => {
+            let own = tr!("8 + {part} / 2, rounded up", part = sum_text(&[*part]));
+            match limbs {
+                0 => own,
+                n => tr!("{own}, + Cyberlimbs {n}", own, n),
+            }
+        }
+    }
+}
+
+/// "10 + 1D6"
+pub fn initiative_text(initiative: &Initiative) -> String {
+    tr!(
+        "{base} + {dice}D6",
+        base = initiative.base,
+        dice = initiative.dice
+    )
 }
 
 fn base_part(part: BasePart, n: i32) -> String {

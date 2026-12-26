@@ -4,19 +4,19 @@ use std::path::{Path, PathBuf, absolute};
 use std::sync::Arc;
 
 use persona_sr5_core::character::{
-    AttackValues, Bonus, BonusKind, Character, DeviceDefense, DicePool, GUNNERY, GearPick, Habit,
-    Initiative, NATURAL, SkillKey, ToxinValues, Unarmed,
+    self, AttackValues, Bonus, BonusKind, Character, DeviceDefense, DicePool, GUNNERY, GearPick,
+    Habit, Initiative, NATURAL, SkillKey, ToxinValues, Unarmed,
 };
 use persona_sr5_core::edit::{attribute_range, attribute_start, losses, new_character};
 use persona_sr5_core::files::replace_file;
 use persona_sr5_core::names::{
-    bonus_condition, bonus_source, feature_names, gear_label, lifestyle_label, rule_changes,
-    skill_label, sum_text, test_name,
+    base_text, bonus_condition, bonus_source, feature_names, gear_label, initiative_text,
+    lifestyle_label, rule_changes, skill_label, sum_text, test_name,
 };
 use persona_sr5_core::profiles::Profiles;
 use persona_sr5_core::rules::{
-    Attribute, Dependency, Duration, LifestyleCategory, MatrixAttribute, RUN_FASTER, Rules, Speed,
-    Sprite, Test, Weapon,
+    Attribute, Dependency, Duration, LifestyleCategory, Limit, MatrixAttribute, RUN_FASTER, Rules,
+    Speed, Sprite, Stat, Test, Weapon,
 };
 use persona_sr5_core::wording::changes_in_words;
 use serde_json::{Map, Value, json};
@@ -420,19 +420,81 @@ fn pool_value(rules: &Rules, pool: &DicePool) -> Value {
 
 /// The same without what the values beside it have already, see `Bonus::is_counted`.
 fn pool_beside(rules: &Rules, pool: &DicePool, counted: &[BonusKind]) -> Value {
-    let mut value = json!({ "total": pool.total(), "base": sum_text(&pool.base) });
     let in_total = pool.bonuses.iter().filter(|b| b.in_total());
-    let in_total = in_total.map(|b| json!({ "by": b.by, "from": bonus_source(rules, b) }));
-    let in_total: Vec<_> = in_total.collect();
-    if !in_total.is_empty() {
-        value["in-total"] = json!(in_total);
-    }
+    let mut value = made_of(rules, json!(pool.total()), sum_text(&pool.base), in_total);
     let left_out = pool.bonuses.iter().filter(|b| !b.is_counted(counted));
     let left_out: Vec<_> = left_out.map(|b| bonus_value(rules, b)).collect();
     if !left_out.is_empty() {
         value["not-in-total"] = json!(left_out);
     }
     value
+}
+
+/// A value other than dice, what it is made of beside it.
+fn explained(rules: &Rules, value: &character::Value) -> Value {
+    explained_as(rules, json!(value.total()), value)
+}
+
+/// The same with the total written differently.
+fn explained_as(rules: &Rules, total: Value, value: &character::Value) -> Value {
+    made_of(rules, total, base_text(&value.base), &value.bonuses)
+}
+
+/// A total with its base, if it has one, and the bonuses it includes.
+fn made_of<'a>(
+    rules: &Rules,
+    total: Value,
+    base: String,
+    bonuses: impl IntoIterator<Item = &'a Bonus<'a>>,
+) -> Value {
+    let mut value = json!({ "total": total });
+    if !base.is_empty() {
+        value["base"] = json!(base);
+    }
+    let bonuses = bonuses.into_iter();
+    let bonuses = bonuses.map(|b| json!({ "by": b.by, "from": bonus_source(rules, b) }));
+    let bonuses: Vec<_> = bonuses.collect();
+    if !bonuses.is_empty() {
+        value["in-total"] = json!(bonuses);
+    }
+    value
+}
+
+/// The derived values, those the app explains with what they are made of.
+fn derived(rules: &Rules, c: &Character) -> Value {
+    let d = c.derived(rules);
+    let mut values = json!(d);
+    values["initiative"] = json!(initiative_text(&d.initiative));
+    values["astral-initiative"] = json!(initiative_text(&d.astral_initiative));
+    let made_of = [
+        ("initiative", c.initiative(rules)),
+        ("physical-limit", c.limit(rules, Limit::Physical)),
+        ("mental-limit", c.limit(rules, Limit::Mental)),
+        ("social-limit", c.limit(rules, Limit::Social)),
+        ("unlisted-limits", c.other_limits(rules)),
+        ("physical-monitor", c.monitor(rules, Attribute::Body)),
+        ("stun-monitor", c.monitor(rules, Attribute::Willpower)),
+        ("overflow", c.overflow(rules)),
+        ("armor", c.armor(rules)),
+        (
+            "hardened-mystic-armor",
+            c.stat_value(rules, Stat::HardenedMysticArmor),
+        ),
+        ("reach", c.stat_value(rules, Stat::Reach)),
+        (
+            "biofeedback-filtering",
+            c.stat_value(rules, Stat::BiofeedbackFiltering),
+        ),
+        (
+            "wound-boxes-shared",
+            c.stat_value(rules, Stat::WoundBoxesShared),
+        ),
+        ("notoriety", c.stat_value(rules, Stat::Notoriety)),
+    ];
+    for (key, value) in made_of {
+        values[key] = explained_as(rules, values[key].take(), &value);
+    }
+    values
 }
 
 fn bonus_value(rules: &Rules, bonus: &Bonus) -> Value {
@@ -473,7 +535,7 @@ fn autopilot(rules: &Rules, c: &Character, pick: &GearPick) -> Option<Value> {
         })
     });
     Some(json!({
-        "initiative": auto.initiative.map(|(value, dice)| format!("{value} + {dice}D6")),
+        "initiative": auto.initiative.map(|(base, dice)| initiative_text(&Initiative { base, dice })),
         // Autosofts too.
         "programs-running": slots.map(|(used, _)| used),
         "programs-max": slots.map(|(_, max)| max),
@@ -749,22 +811,21 @@ fn values(rules: &Rules, c: &Character) -> Value {
         })
     });
     let matrix = c.persona(rules).map(|persona| {
-        let total = |a| persona.attribute(rules, a).map(|value| value.total());
+        let total = |a| persona.attribute(rules, a).map(|value| explained(rules, &value));
         let attributes = MatrixAttribute::ALL.map(|a| (a, total(a)));
         let actions = rules.matrix_actions.iter().filter(|a| a.test.is_some());
         let actions = actions.map(|action| {
             json!({
                 "action": action.id,
                 "dice": c.matrix_pool(rules, &action.id).map(|pool| pool_beside(rules, &pool, &[BonusKind::Limit])),
-                "limit": c.matrix_limit(rules, &action.id).map(|limit| limit.total()),
+                "limit": c.matrix_limit(rules, &action.id).map(|limit| explained(rules, &limit)),
             })
         });
         let device = persona.device.as_ref();
         let programs = device.and_then(|(_, pick)| pick.program_slots(rules));
         let dice = |test| pool_value(rules, &c.test_pool(rules, test));
         let agent = persona.agent(rules).map(|agent| {
-            let Initiative { base, dice } = agent.initiative;
-            json!({ "dice": agent.dice, "initiative": format!("{base} + {dice}D6") })
+            json!({ "dice": agent.dice, "initiative": initiative_text(&agent.initiative) })
         });
         json!({
             "programs-running": programs.map(|(used, _)| used),
@@ -787,7 +848,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
             Some(json!({
                 "action": action.id,
                 "dice": c.resonance_pool(rules, &action.id).map(|pool| pool_value(rules, &pool)),
-                "limit": test.limit.map(|limit| c.limit(rules, limit).total()),
+                "limit": test.limit.map(|limit| explained(rules, &c.limit(rules, limit))),
             }))
         });
         let forms = c.magic.iter().flat_map(|m| &m.complex_forms).map(|form| {
@@ -801,13 +862,12 @@ fn values(rules: &Rules, c: &Character) -> Value {
         let sprites = c.magic.iter().flat_map(|m| &m.sprites).filter_map(|pick| {
             let sprite = pick.sprite(rules)?;
             let attributes = MatrixAttribute::ALL.map(|a| (a, sprite.attribute(a, level)));
-            let Initiative { base, dice } = sprite.initiative(level);
             Some(json!({
                 "sprite": pick.id,
                 "level": level,
                 "tasks": pick.tasks,
                 "attributes": BTreeMap::from(attributes),
-                "initiative": format!("{base} + {dice}D6"),
+                "initiative": initiative_text(&sprite.initiative(level)),
                 "monitor": Sprite::monitor(level),
                 // For all its skills and powers.
                 "dice": Sprite::dice(level),
@@ -899,6 +959,6 @@ fn values(rules: &Rules, c: &Character) -> Value {
         "situational": situational.collect::<Vec<_>>(),
         "skills": skills.collect::<Vec<_>>(),
         "knowledge": knowledge.collect::<Vec<_>>(),
-        "derived": c.derived(rules),
+        "derived": derived(rules, c),
     })
 }

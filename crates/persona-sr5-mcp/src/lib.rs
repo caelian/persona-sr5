@@ -287,8 +287,9 @@ impl Server {
 
     /// The character as a document, its problems and budgets, and the values it
     /// leads to: attributes with their range, dice pools, limits, condition monitors.
-    /// A pool has its `total`, worked out from its `base` and the bonuses `in-total`, and,
-    /// if there is more, `not-in-total`: what depends on a situation or specialization
+    /// Pools, limits and other values have their `total`, worked out from their `base` and the
+    /// bonuses `in-total` (D6 for Initiative, beside the one everybody has; 5D6 at most).
+    /// A pool with more has it `not-in-total`: what depends on a situation or specialization
     /// (`when`; always without it), or changes something else than the dice (`to`,
     /// `opposed` = dice the opponent gets). `situational` belongs to no pool given here.
     #[tool(annotations(read_only_hint = true, open_world_hint = false))]

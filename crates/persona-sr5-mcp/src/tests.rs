@@ -511,7 +511,9 @@ fn drugs_are_taken_and_overlap() {
     ]);
     edit(&server, edits, false).unwrap();
     let values = server.desk().read(None).unwrap()["values"].take();
-    assert_eq!(values["derived"]["initiative"]["dice"], 2);
+    let initiative = json!({ "total": "3 + 2D6", "base": "Reaction 2 + Intuition 1",
+        "in-total": [{ "by": 1, "from": "Cram" }] });
+    assert_eq!(values["derived"]["initiative"], initiative);
     let [cram, novacoke] = [0, 1].map(|i| &values["drugs"][i]);
     assert_eq!(cram["taken"], "in-effect");
     assert_eq!(
@@ -724,7 +726,12 @@ fn the_persona_runs_on_a_device() {
     let [link, deck, trodes] = [count - 3, count - 2, count - 1];
     let arrange = |place: usize, step: usize| json!([{ "edit": "arrange-deck", "place": [place], "attribute": "firewall", "step": step }]);
     edit(&server, arrange(deck, 0), false).unwrap();
-    let attributes = json!({ "attack": 2, "sleaze": 4, "data-processing": 4, "firewall": 5 });
+    let attributes = json!({
+        "attack": { "total": 2, "base": "Attack 2" },
+        "sleaze": { "total": 4, "base": "Sleaze 4" },
+        "data-processing": { "total": 4, "base": "Data Processing 4" },
+        "firewall": { "total": 5, "base": "Firewall 5" },
+    });
     assert_eq!(matrix()["attributes"], attributes);
     assert_eq!(matrix()["place"], json!([deck]));
     assert!(edit(&server, arrange(link, 0), false).is_err());
@@ -733,7 +740,9 @@ fn the_persona_runs_on_a_device() {
     let program =
         |id| json!([{ "edit": "buy-gear", "pick": { "id": id, "rating": null }, "into": [deck] }]);
     edit(&server, program("software/encryption"), false).unwrap();
-    assert_eq!(matrix()["attributes"]["firewall"], 6);
+    let encrypted = json!({ "total": 6, "base": "Firewall 5",
+        "in-total": [{ "by": 1, "from": "Encryption (Hermes Chariot)" }] });
+    assert_eq!(matrix()["attributes"]["firewall"], encrypted);
     assert_eq!(matrix()["programs-running"], 1);
     assert_eq!(matrix()["programs-max"], 2);
     let again = edit(&server, program("software/encryption"), false).unwrap_err();
@@ -776,6 +785,29 @@ fn tests_come_with_what_is_in_their_totals_and_what_is_not() {
     assert_eq!(test("Composure").unwrap()["dice"].get("not-in-total"), None);
     assert_eq!(test("Surprise").unwrap()["threshold"], 3);
     assert_eq!(test("Drain"), None);
+}
+
+#[test]
+fn limits_and_monitors_come_with_what_they_are_made_of() {
+    let server = started();
+    let edits = json!([{ "edit": "buy-gear", "pick": { "id": "armor/armor-jacket" } }]);
+    edit(&server, edits, false).unwrap();
+    let derived = server.desk().read(None).unwrap()["values"]["derived"].take();
+    let limit =
+        json!({ "total": 2, "base": "(2 × Strength 1 + Body 1 + Reaction 1) / 3, rounded up" });
+    assert_eq!(derived["physical-limit"], limit);
+    let monitor = json!({ "total": 9, "base": "8 + Body 1 / 2, rounded up" });
+    assert_eq!(derived["physical-monitor"], monitor);
+    assert_eq!(
+        derived["armor"],
+        json!({ "total": 12, "base": "Worn armor 12" })
+    );
+    assert_eq!(derived["reach"], json!({ "total": 0 }));
+    assert_eq!(derived["astral-initiative"], "2 + 2D6");
+    assert_eq!(derived["walk"], 2);
+    let mut values = derived.as_object().unwrap().iter();
+    let unknown = values.find(|(_, v)| v.get("total").is_some_and(Value::is_null));
+    assert_eq!(unknown, None);
 }
 
 /// Else an agent would add it twice.
@@ -823,7 +855,7 @@ fn technomancers_have_resonance_values() {
         [&thread["dice"]["total"], &thread["limit"]],
         [&json!(7), &Value::Null]
     );
-    assert!(action("resonance-action/kill-complex-form")["limit"].is_u64());
+    assert!(action("resonance-action/kill-complex-form")["limit"]["total"].is_u64());
 }
 
 #[test]
