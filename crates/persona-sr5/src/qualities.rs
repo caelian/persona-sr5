@@ -7,7 +7,7 @@ pub(super) const LIMITS: [Limit; 3] = [Limit::Physical, Limit::Mental, Limit::So
 
 /// Column widths of the qualities; the name takes the rest.
 const CHOICES: f32 = 470.0;
-const KARMA: f32 = 44.0;
+const KARMA: f32 = 60.0;
 
 /// Karma against the creation maximums, and the positive and negative qualities.
 pub(super) fn qualities(
@@ -80,7 +80,10 @@ fn section(
         ),
     };
     let mut rows = Vec::new();
+    let playing = character.career.is_some();
     for (name, karma, origin) in automatic(rules, character, kind) {
+        // What creation charged says nothing in play.
+        let karma = if playing { String::new() } else { karma };
         let cells = [note(origin, cx).into_any_element()];
         rows.push(columns_row(name, cells, karma, cx).child(cell(REMOVE).flex_none()));
     }
@@ -97,7 +100,11 @@ fn section(
             .pl_2()
             .child(div().flex_1().min_w(px(160.0)).child(tr!("Quality")))
             .child(cell(CHOICES).min_w_0().child(tr!("Choices")))
-            .child(cell(KARMA).flex_none().child(tr!("Karma")))
+            .child(cell(KARMA).flex_none().child(match kind {
+                _ if !playing => tr!("Karma"),
+                QualityKind::Positive => "",
+                QualityKind::Negative => tr!("Buy off"),
+            }))
             .child(cell(REMOVE).flex_none());
         rows.insert(0, head);
     }
@@ -198,7 +205,16 @@ fn row(
     cx: &mut Context<Persona>,
 ) -> Div {
     let pick = &character.qualities[i];
-    let karma = quality.map_or(String::new(), |q| karma_text(rules, character, q, pick));
+    let karma = match quality {
+        None => String::new(),
+        Some(_) if character.career.is_some() => {
+            let price = character.quality_price(character, rules, Some(pick), None);
+            Some(price)
+                .filter(|n| *n > 0)
+                .map_or(String::new(), |n| n.to_string())
+        }
+        Some(quality) => karma_text(rules, character, quality, pick),
+    };
     let cells = match quality.map(|q| (q, picked_on(rules, q))) {
         None => Vec::new(),
         Some((_, Some(tab))) => {
@@ -224,7 +240,7 @@ fn row(
     let remove = remove_button(
         format!("quality-{i}-remove"),
         cx,
-        move |this, window, cx| rules_action(move |r, c| remove(r, c, i))(this, window, cx),
+        move |this, window, cx| played_action(true, move |r, c| remove(r, c, i))(this, window, cx),
     );
     row.child(cell(REMOVE).flex_none().child(remove))
 }
@@ -244,27 +260,13 @@ fn karma_text(
 }
 
 /// Puts `pick` in the place of the listed one at `i`, or of the draft in the picker.
-fn put(
-    this: &mut Persona,
-    cx: &mut Context<Persona>,
-    i: Option<usize>,
-    repeatable: Repeatable,
-    pick: QualityPick,
-) {
-    match i {
-        Some(i) => this.edit(cx, |c| edit_at(c, i, repeatable, |p| *p = pick)),
-        None => {
-            this.quality_draft = Some(pick);
-            cx.notify();
-        }
-    }
-}
-
-/// `put` from a menu, which asks first when a listed pick's change drops anything else.
 fn put_action(i: Option<usize>, repeatable: Repeatable, pick: QualityPick) -> MenuAction {
     match i {
         Some(i) => rules_action(move |_, c| edit_at(c, i, repeatable, |p| *p = pick.clone())),
-        None => Rc::new(move |this, _, cx| put(this, cx, None, repeatable, pick.clone())),
+        None => Rc::new(move |this, _, cx| {
+            this.quality_draft = Some(pick.clone());
+            cx.notify();
+        }),
     }
 }
 
@@ -280,6 +282,15 @@ fn choices(
 ) -> Vec<(String, AnyElement)> {
     let id = i.map_or("quality-draft".to_string(), |i| format!("quality-{i}"));
     let repeatable = quality.repeatable;
+    // What changing the listed one costs in play.
+    let price = |to: &QualityPick| {
+        i.filter(|_| character.career.is_some())
+            .map(|_| character.quality_price(character, rules, Some(pick), Some(to)))
+    };
+    let priced = |to: &QualityPick| {
+        let price = price(to).filter(|karma| *karma > 0);
+        price.map(|karma| tr!("{karma} Karma", karma))
+    };
     let mut choices = Vec::new();
     let max = u8::try_from(quality.ratings.len()).unwrap_or(u8::MAX);
     if chooses_limit(&quality.effects) {
@@ -290,27 +301,32 @@ fn choices(
             let others = total - level;
             let range = u8::from(others == 0)..=max.saturating_sub(others);
             let pick = pick.clone();
-            let id = format!("{id}-{limit:?}");
-            let levels = steps(id, level, range, cx, move |this, cx, level| {
+            let at_level = move |level| {
                 let mut pick = pick.clone();
                 set_or_remove(&mut pick.limits, limit, level);
                 pick.rating = Some(limit_levels(&pick));
-                put(this, cx, i, repeatable, pick);
+                pick
+            };
+            let id = format!("{id}-{limit:?}");
+            let up = priced(&at_level(level.saturating_add(1)));
+            let levels = steps_with(id, level, range, up, cx, move |this, window, cx, level| {
+                put_action(i, repeatable, at_level(level))(this, window, cx)
             });
             choices.push((limit_name(limit).to_owned(), levels.into_any_element()));
         }
     } else if max > 0 {
         let rating = pick.rating.unwrap_or(0);
         let pick = pick.clone();
+        let at_rating = move |rating| QualityPick {
+            rating: Some(rating),
+            ..pick.clone()
+        };
         let id = format!("{id}-rating");
-        let rating = steps(id, rating, 1..=max, cx, move |this, cx, rating| {
-            let rating = Some(rating);
-            let pick = QualityPick {
-                rating,
-                ..pick.clone()
-            };
-            put(this, cx, i, repeatable, pick);
-        });
+        let up = priced(&at_rating(rating.saturating_add(1)));
+        let set = move |this: &mut Persona, window: &mut Window, cx: &mut Context<Persona>, to| {
+            put_action(i, repeatable, at_rating(to))(this, window, cx)
+        };
+        let rating = steps_with(id, rating, 1..=max, up, cx, set);
         choices.push((tr!("Rating").into(), rating.into_any_element()));
     }
     let name = |part: &str| choice_name(rules, "qualities", &quality.id, part);
@@ -318,11 +334,11 @@ fn choices(
         let options = options.iter().filter_map(|o| {
             let mut other = pick.clone();
             other.parts.insert(part.clone(), o.id.clone());
-            let label = tr!(
-                "{name} ({karma} Karma)",
-                name = name(&o.id),
-                karma = o.karma
-            );
+            let karma = price(&other).unwrap_or(o.karma.into());
+            let label = match karma {
+                0 => name(&o.id),
+                _ => tr!("{name} ({karma} Karma)", name = name(&o.id), karma),
+            };
             let open = !clashes(character, i, &other, repeatable);
             open.then(|| (label, put_action(i, repeatable, other)))
         });
@@ -716,6 +732,7 @@ fn offered<'a>(
         .qualities
         .iter()
         .filter(move |q| q.kind == kind && picked_on(rules, q).is_none())
+        .filter(|q| !q.creation_only || character.career.is_none())
         // Without a price it can only be granted.
         .filter(|q| q.karma.is_some() || !q.ratings.is_empty() || !q.karma_parts.is_empty())
         .filter(|q| allowed(rules, character, "qualities", &q.id))
@@ -733,13 +750,13 @@ fn offered<'a>(
 /// The entries of the kind's picker.
 fn offers(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Offer> {
     // Within the Karma left and, of that, the maximum for positive qualities.
+    let playing = character.career.is_some();
     let affordable = (kind == QualityKind::Positive)
-        .then(|| kind_karma(rules, character, kind))
-        .flatten()
-        .map(|(spent, max)| {
-            let (all, budget) = character.karma_budget(rules);
-            (max - spent).min(budget - all)
-        });
+        .then(|| match kind_karma(rules, character, kind) {
+            Some((spent, max)) => Some((max - spent).min(karma_left(rules, character))),
+            None => playing.then(|| karma_left(rules, character)),
+        })
+        .flatten();
     let offered: Vec<_> = offered(rules, character, kind).collect();
     let masteries = offered.iter().any(|o| o.quality.mastery.is_some());
     let offers = offered.into_iter().map(|offered| {
@@ -749,14 +766,21 @@ fn offers(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Offer>
             base,
             ..
         } = offered;
-        let free = character.quality_is_free(rules, &base);
-        let karma = character.quality_karma(quality, &base);
+        // In play a negative one brings no Karma.
+        let gained = playing && kind == QualityKind::Negative;
+        let free = gained || character.quality_is_free(rules, &base);
+        let karma = if playing {
+            character.quality_price(character, rules, None, Some(&base))
+        } else {
+            character.quality_karma(quality, &base).into()
+        };
         let group = match quality.mastery {
             Some(_) => tr!("Mastery"),
             None => tr!("General"),
         };
         Offer {
             note: match quality.karma {
+                _ if gained => String::new(),
                 _ if free => tr!("free").into(),
                 Some(_) => tr!("{karma} Karma", karma),
                 None => tr!("from {karma} Karma", karma),
@@ -766,7 +790,10 @@ fn offers(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Offer>
             ..Offer::new(
                 name,
                 Pick::Show {
-                    select: Rc::new(move |this, _, _| this.quality_draft = Some(base.clone())),
+                    select: Rc::new(move |this, _, _| {
+                        this.quality_draft = Some(base.clone());
+                        this.quality_given = false;
+                    }),
                     details: Rc::new(quality_details),
                 },
             )
@@ -847,12 +874,45 @@ fn quality_details(
         .qualities
         .push(finished.as_ref().unwrap_or(draft).clone());
     let added = after.qualities.last()?;
-    let karma = karma_text(rules, &after, quality, added);
-    let (label, left_after) = match quality.kind {
-        QualityKind::Positive => (tr!("Karma"), tr!("Positive Karma left after")),
-        QualityKind::Negative => (tr!("Karma gained"), tr!("Negative Karma left after")),
+    let playing = character.career.is_some();
+    let positive = quality.kind == QualityKind::Positive;
+    let given = playing && positive && this.quality_given;
+    let left_after = if playing {
+        let price = match positive {
+            true if given => 0,
+            true => after.quality_price(character, rules, None, Some(added)),
+            false => after.quality_price(&after, rules, Some(added), None),
+        };
+        if positive {
+            let id = "quality-given".to_string();
+            let by = toggle(id, given, cx, |this, _, cx, on| {
+                this.quality_given = on;
+                cx.notify();
+            });
+            body = body.child(div().py_1().child(by.label(tr!("Given by the gamemaster"))));
+        }
+        let label = if positive {
+            tr!("Karma")
+        } else {
+            tr!("Karma to buy it off")
+        };
+        body = body.child(line(label.into(), price.to_string(), false, cx));
+        if positive {
+            let left = karma_left(rules, character) - i64::from(price);
+            let label = tr!("Karma left after").into();
+            body = body.child(line(label, left.to_string(), left < 0, cx));
+        }
+        ""
+    } else {
+        let (label, left_after) = if positive {
+            (tr!("Karma"), tr!("Positive Karma left after"))
+        } else {
+            (tr!("Karma gained"), tr!("Negative Karma left after"))
+        };
+        let karma = karma_text(rules, &after, quality, added);
+        body = body.child(line(label.into(), karma, false, cx));
+        left_after
     };
-    body = body.child(line(label.into(), karma, false, cx));
     if let Some((spent, max)) = kind_karma(rules, &after, quality.kind) {
         let left = max - spent;
         body = body.child(line(left_after.into(), left.to_string(), left < 0, cx));
@@ -861,9 +921,12 @@ fn quality_details(
     let body = body.children(source.map(|(label, s)| line(label.into(), s, false, cx)));
     let repeatable = quality.repeatable;
     let action = finished.map(|pick| -> MenuAction {
-        Rc::new(move |this, _, cx| {
-            edit_with_rules(this, cx, |r, c| add(r, c, pick.clone(), repeatable))
-        })
+        let add = move |r: &Rules, c: &mut Character| add(r, c, pick.clone(), repeatable);
+        if given {
+            settled_action(move |r, c| c.change_in_play(r, InPlay::Given, |c| add(r, c)))
+        } else {
+            rules_action(add)
+        }
     });
     Some(Details {
         body: body.into_any_element(),

@@ -53,8 +53,13 @@ impl Character {
 
     /// The bonded foci with how many there are of each.
     pub(super) fn bonded_foci(&self) -> impl Iterator<Item = (&GearPick, u32)> {
+        self.counted_gear().filter(|(p, _)| p.bonded)
+    }
+
+    /// All gear, parts included, with how many there are of each.
+    pub(super) fn counted_gear(&self) -> impl Iterator<Item = (&GearPick, u32)> {
         let picks = self.gear.iter().flat_map(|p| p.hosted(None));
-        picks.filter(|(p, _)| p.bonded).map(|(pick, host)| {
+        picks.map(|(pick, host)| {
             let hosts = host.map_or(1, |h| u32::from(h.quantity));
             (pick, hosts * u32::from(pick.quantity))
         })

@@ -490,6 +490,9 @@ pub struct Quality {
     /// The pick names a mentor spirit.
     pub mentor: Option<MentorKind>,
     pub way: Option<Way>,
+    /// Can't be gained in play.
+    #[serde(default, rename = "creation-only")]
+    pub creation_only: bool,
     pub mastery: Option<Mastery>,
     pub drake: Option<Drake>,
     /// What comes with it for free and goes with it again, each item and part marked `factory`.

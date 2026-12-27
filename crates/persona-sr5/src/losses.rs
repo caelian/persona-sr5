@@ -7,7 +7,7 @@ pub(super) fn confirm_losses(
     window: &mut Window,
     cx: &mut Context<Persona>,
     set: impl Fn(&Rules, &mut Character),
-    apply: impl Fn(&mut Persona, &mut Context<Persona>) + 'static,
+    apply: impl Fn(&mut Persona, &mut Window, &mut Context<Persona>) + 'static,
 ) {
     let (Ok(rules), Some(before)) = (this.rules.as_ref(), &this.character) else {
         return;
@@ -16,10 +16,10 @@ pub(super) fn confirm_losses(
     set(rules, &mut after);
     let lost = losses(rules, before, &after);
     if lost.is_empty() {
-        return apply(this, cx);
+        return apply(this, window, cx);
     }
     let (title, button) = change_title(rules, before, &after);
-    let apply: MenuAction = Rc::new(move |this, _, cx| apply(this, cx));
+    let apply: MenuAction = Rc::new(move |this, window, cx| apply(this, window, cx));
     let detail = std::iter::once(tr!("This also removes:").to_string()).chain(lost);
     ask(
         title,

@@ -1,13 +1,14 @@
 //! Display names, in the language in use, of the rules data and of what a character picked from it.
 
 use crate::character::{
-    Advance, Base, BasePart, Bonus, Character, ComplexFormPick, CreationMethod, EntertainmentPick,
-    Entry, Essence, Formula, GearPick, Initiative, KnowledgeKind, Level, LifestylePick, MentorSide,
-    PowerPick, RitualPick, Scope, Side, Source, Specialized, ritual_spirit,
+    Advance, Base, BasePart, Bonus, Character, ComplexFormPick, Contact, CreationMethod,
+    EntertainmentPick, Entry, Essence, Formula, GearPick, Initiative, KnowledgeKind, Level,
+    LifestylePick, MentorSide, PowerPick, QualityPick, RitualPick, Scope, Side, Source,
+    Specialized, ritual_spirit,
 };
 use crate::rules::{
-    AdeptPower, Attribute, Book, GearChoice, Limit, MatrixAttribute, RAW, Rules, SkillCategory,
-    SpellCategory, Test,
+    AdeptPower, Attribute, Book, GearChoice, Limit, MatrixAttribute, QualityKind, RAW, Rules,
+    SkillCategory, SpellCategory, Test,
 };
 use crate::tr;
 
@@ -284,10 +285,84 @@ pub fn entry_label(rules: &Rules, entry: &Entry) -> String {
         }
         Advance::Ritual { pick } => ritual_label(rules, pick),
         Advance::ComplexForm { pick } => form_label(rules, pick),
+        Advance::Quality { before, after } => {
+            quality_change(rules, before.as_deref(), after.as_deref())
+        }
+        Advance::Contact { before, after } => contact_change(before.as_ref(), after.as_ref()),
+        Advance::Focus {
+            id,
+            force,
+            power,
+            bonded,
+        } => {
+            let name = format!("{} {force}", display_name(rules, "gear", id));
+            let power = power.as_ref().map(|p| power_label(rules, p));
+            let focus = with_choice(name, &power.unwrap_or_default());
+            if *bonded {
+                tr!("{focus} bonded", focus)
+            } else {
+                tr!("{focus} no longer bonded", focus)
+            }
+        }
     });
     let note = Some(entry.note.clone()).filter(|n| !n.is_empty());
     let what: Vec<_> = what.into_iter().chain(note).collect();
     what.join(", ")
+}
+
+/// "Toughness", "Gremlins 1 → 2" or "Rid of Gremlins 1"; a new mentor by name.
+fn quality_change(
+    rules: &Rules,
+    before: Option<&QualityPick>,
+    after: Option<&QualityPick>,
+) -> String {
+    let label = |pick: &QualityPick| {
+        let label = source_label(rules, Source::Quality(pick));
+        // Levels that are parts tell a change apart from none.
+        let parts = pick.parts.values();
+        let mut parts: Vec<_> = parts
+            .map(|option| choice_name(rules, "qualities", &pick.id, option))
+            .collect();
+        let mentor = pick.mentor.as_ref();
+        parts.extend(mentor.map(|id| display_name(rules, "mentor-spirits", id)));
+        match &parts[..] {
+            [] => label,
+            parts => format!("{label}: {}", parts.join(", ")),
+        }
+    };
+    match (before.map(label), after.map(label)) {
+        (None, Some(gained)) => gained,
+        (Some(gone), None) => {
+            let listed = rules
+                .qualities
+                .iter()
+                .find(|q| before.is_some_and(|p| p.id == q.id));
+            match listed.map(|q| q.kind) {
+                Some(QualityKind::Negative) => tr!("Rid of {quality}", quality = gone),
+                _ => tr!("{quality} lost", quality = gone),
+            }
+        }
+        (Some(old), Some(new)) if old != new => format!("{old} → {new}"),
+        (_, new) => new.unwrap_or_default(),
+    }
+}
+
+/// "Contact Fixer: Connection 4, Loyalty 2 → 3" or "Contact Fixer lost".
+fn contact_change(before: Option<&Contact>, after: Option<&Contact>) -> String {
+    let Some(contact) = after else {
+        let name = before.map_or("", |c| c.name.as_str());
+        return tr!("Contact {name} lost", name);
+    };
+    let rating = |of: fn(&Contact) -> u8| match before.map(of) {
+        Some(old) if old != of(contact) => format!("{old} → {}", of(contact)),
+        _ => of(contact).to_string(),
+    };
+    tr!(
+        "Contact {name}: Connection {connection}, Loyalty {loyalty}",
+        name = contact.name,
+        connection = rating(|c| c.connection),
+        loyalty = rating(|c| c.loyalty)
+    )
 }
 
 /// What was bought in play or came in, with its price: "Body 4 (-20 Karma)".

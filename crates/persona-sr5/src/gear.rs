@@ -891,8 +891,13 @@ fn row(
                 "Bonded · {karma} Karma",
                 karma = character.bonding_karma(rules, pick)
             );
-            let on = checkbox(format!("{id}-bonded"), pick.bonded, cx, move |_, c, on| {
-                edit_at(c, &place, |p| p.bonded = on)
+            let id = format!("{id}-bonded");
+            let on = toggle(id, pick.bonded, cx, move |this, window, cx, on| {
+                let place = place.clone();
+                let bond = move |_: &Rules, c: &mut Character| {
+                    edit_at(c, &place, |p| p.bonded = on);
+                };
+                played_action(!on, bond)(this, window, cx)
             });
             choices = choices.child(on.label(title));
         }
@@ -1803,7 +1808,7 @@ fn draft_choices(
             rating,
             near(rating, [min, max]),
             cx,
-            |this, cx, n| edit_draft(this, cx, |p| p.rating = Some(n)),
+            |this, _, cx, n| edit_draft(this, cx, |p| p.rating = Some(n)),
         );
         lines.push(line(rating_title(gear).into(), steps, false, cx));
     }
@@ -1842,7 +1847,7 @@ fn draft_choices(
                 pick.limb_base(attribute).unwrap_or(0),
                 limb_range(rules, character, attribute),
                 cx,
-                move |this, cx, n| edit_draft(this, cx, |p| customize_limb(p, attribute, n)),
+                move |this, _, cx, n| edit_draft(this, cx, |p| customize_limb(p, attribute, n)),
             );
             lines.push(line(attribute_name(attribute).to_owned(), steps, false, cx));
         }
@@ -1951,7 +1956,7 @@ fn draft_choices(
             pick.quantity,
             range,
             cx,
-            |this, cx, n| edit_draft(this, cx, |p| p.quantity = n),
+            |this, _, cx, n| edit_draft(this, cx, |p| p.quantity = n),
         );
         lines.push(line(tr!("Quantity").into(), steps, false, cx));
     }
@@ -1994,7 +1999,7 @@ fn draft_power(
     }
     if let Some((level, range)) = power_levels(rules, pick) {
         let range = near(level, range);
-        let steps = steps("draft-level".into(), level, range, cx, |this, cx, n| {
+        let steps = steps("draft-level".into(), level, range, cx, |this, _, cx, n| {
             edit_draft_power(this, cx, |r, p| set_power_level(r, p, n))
         });
         lines.push(line(tr!("Level").into(), steps, false, cx));

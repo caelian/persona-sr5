@@ -416,7 +416,7 @@ fn knowledge_details(
             draft.rating.unwrap_or(1),
             1..=max,
             cx,
-            |this, cx, rating| set_draft(this, cx, |k| k.rating = Some(rating)),
+            |this, _, cx, rating| set_draft(this, cx, |k| k.rating = Some(rating)),
         );
         body = body
             .child(line(tr!("Rating").into(), rating, false, cx))

@@ -10,6 +10,9 @@ knowledge-skill-max = 6
 skill-max-in-play = 12
 # Connection + Loyalty; Core p.98 / GRW p.98.
 contact-karma-max = 7
+# Core p.386 / GRW p.387.
+connection-max = 12
+loyalty-max = 6
 # Core p.98 / GRW p.101.
 karma-carry-over-max = 7
 # Rating of gear; Core p.418 / GRW p.420.

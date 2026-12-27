@@ -32,12 +32,12 @@ use gpui_component::{
 use persona_sr5_core::character::{
     ADEPT, Area, AttackValues, BasePart, Bonus, BonusKind, BonusTo, Career, Character,
     ComplexFormPick, Contact, CostPart, Creation, CreationMethod, CreationReport, Derived,
-    DicePool, ESSENCE_MAX, Essence, Formula, GUNNERY, GearPick, Grip, Initiative, KNOWLEDGE_POINTS,
-    KnowledgeKind, KnowledgePick, LETTERS, Level, LifestyleCost, Loaded, MENTOR_SPIRIT,
-    MYSTIC_ADEPT, Magic, MentorSide, NATURAL, PowerPick, Priorities, Priority, Profile,
-    QualityPick, RitualPick, RuleChoices, SPECIALIZATION_DICE, Side, SkillKey, SkillPick, Source,
-    SourceBonus, SpritePick, Value, is_mastery, is_way, mentor_offers_skill, power_allows_skill,
-    power_cost,
+    DicePool, ESSENCE_MAX, Essence, Formula, GUNNERY, GearPick, Grip, InPlay, Initiative,
+    KNOWLEDGE_POINTS, KnowledgeKind, KnowledgePick, LETTERS, Level, LifestyleCost, Loaded,
+    MENTOR_SPIRIT, MYSTIC_ADEPT, Magic, MentorSide, NATURAL, PowerPick, Priorities, Priority,
+    Profile, QualityPick, RitualPick, RuleChoices, SPECIALIZATION_DICE, Side, SkillKey, SkillPick,
+    Source, SourceBonus, SpritePick, Value, is_mastery, is_way, mentor_offers_skill,
+    power_allows_skill, power_cost,
 };
 use persona_sr5_core::edit::*;
 use persona_sr5_core::files::replace_file;
@@ -173,6 +173,8 @@ struct Persona {
     gear_draft: Option<GearPick>,
     power_draft: Option<PowerPick>,
     quality_draft: Option<QualityPick>,
+    /// The draft comes from the gamemaster, without Karma.
+    quality_given: bool,
     /// The same for the knowledge picker; an open specialization is still in brackets.
     knowledge_draft: Option<KnowledgePick>,
     /// The profile on the page of rule profiles while that is open; empty = the first.
@@ -274,6 +276,7 @@ impl Persona {
             gear_draft: None,
             power_draft: None,
             quality_draft: None,
+            quality_given: false,
             knowledge_draft: None,
             editing_profile: None,
             printing: false,

@@ -51,7 +51,7 @@ mod weapons;
 
 pub use addiction::Habit;
 pub use autosofts::{Autopilot, AutopilotTest, VehicleMatrix};
-pub use career::{Advance, Career, Entry};
+pub use career::{Advance, Career, Entry, InPlay};
 pub use creation::*;
 pub use essence::{ESSENCE_MAX, Essence};
 pub use foci::Foci;

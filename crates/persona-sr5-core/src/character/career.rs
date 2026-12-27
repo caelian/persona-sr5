@@ -4,6 +4,10 @@ use super::*;
 use crate::edit::attribute_start;
 use crate::names::skill_label;
 
+mod changes;
+
+pub use changes::InPlay;
+
 /// The time in play. The document stays the character as they are now.
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -35,7 +39,7 @@ fn is_zero_i32(n: &i32) -> bool {
     *n == 0
 }
 
-/// Something learned in play; a rating is one step, up to it.
+/// What changed in play; a rating is one step, up to it.
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize, JsonSchema)]
 #[serde(tag = "kind", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Advance {
@@ -80,6 +84,29 @@ pub enum Advance {
     },
     ComplexForm {
         pick: ComplexFormPick,
+    },
+    /// Gained without `before`, gone without `after`.
+    Quality {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        before: Option<Box<QualityPick>>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        after: Option<Box<QualityPick>>,
+    },
+    /// Met without `before`, lost without `after`.
+    Contact {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        before: Option<Contact>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        after: Option<Contact>,
+    },
+    /// A focus, bonded or not any more.
+    Focus {
+        id: String,
+        force: u8,
+        /// Of a qi focus.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        power: Option<Box<PowerPick>>,
+        bonded: bool,
     },
 }
 
@@ -151,12 +178,11 @@ impl Career {
         });
     }
 
-    /// Drops the newest entry for it, and with it what was paid.
-    fn take_back(&mut self, advance: &Advance) {
+    /// Drops the newest entry for it, and with it what was paid; whether there was one.
+    fn take_back(&mut self, advance: &Advance) -> bool {
         let mut entries = self.log.iter();
-        if let Some(i) = entries.rposition(|e| e.advance.as_ref() == Some(advance)) {
-            self.log.remove(i);
-        }
+        let newest = entries.rposition(|e| e.advance.as_ref() == Some(advance));
+        newest.map(|i| self.log.remove(i)).is_some()
     }
 
     /// Pays for every step up beyond the ratings that are `free` at new rating x `rate`, or
@@ -237,6 +263,22 @@ impl Character {
     /// creation [`settle_groups`](Self::settle_groups), in play an entry in the log for all
     /// that was bought. An edit of the log itself says all there is to it.
     pub fn settle(&mut self, before: &Character, rules: &Rules) {
+        self.settle_as(before, rules, InPlay::Edited);
+    }
+
+    /// Makes a change and settles it as what it was in play; nothing is left to settle then.
+    pub fn change_in_play(
+        &mut self,
+        rules: &Rules,
+        how: InPlay,
+        change: impl FnOnce(&mut Character),
+    ) {
+        let before = self.clone();
+        change(self);
+        self.settle_as(&before, rules, how);
+    }
+
+    fn settle_as(&mut self, before: &Character, rules: &Rules, how: InPlay) {
         self.settle_groups(rules);
         if before.career != self.career {
             return;
@@ -248,6 +290,9 @@ impl Character {
         self.log_skills(before, rules, &mut career);
         self.log_knowledge(before, rules, &mut career);
         self.log_magic(before, rules, &mut career);
+        self.log_qualities(before, rules, &mut career, how);
+        self.log_contacts(before, &mut career, how);
+        self.log_foci(before, rules, &mut career, how);
         self.career = Some(career);
     }
 
@@ -447,6 +492,7 @@ impl Character {
                 errors.add(Area::Skills, below(what, was));
             }
         }
+        self.report_things(rules, created, errors);
         let (spent, budget) = self.karma_budget(rules);
         if spent > budget {
             errors.add(

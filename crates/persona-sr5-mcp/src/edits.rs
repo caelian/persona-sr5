@@ -6,8 +6,8 @@ mod magic;
 
 use persona_sr5_core::character::{
     Career, Character, ComplexFormPick, Contact, Creation, CreationMethod, DrugPhase, Formula,
-    GearPick, Grip, KnowledgeKind, Level, Loaded, MENTOR_SPIRIT, MentorSide, PowerPick, Priority,
-    QualityPick, RitualPick, Side, SpritePick, WeaponModification, is_way,
+    GearPick, Grip, InPlay, KnowledgeKind, Level, Loaded, MENTOR_SPIRIT, MentorSide, PowerPick,
+    Priority, QualityPick, RitualPick, Side, SpritePick, WeaponModification, is_way,
 };
 use persona_sr5_core::edit::{self, gear, qualities};
 use persona_sr5_core::names::asked_detail;
@@ -36,8 +36,8 @@ pub enum Edit {
     /// Ends creation, once the player says so and the `problems` have no errors. Tell the player
     /// about the warnings before: what is unspent can be lost. Its limits no longer apply, points and priorities
     /// are fixed, and each edit that raises or learns something pays the career price in Karma
-    /// and logs that in `career`. Undoing such an edit gives the Karma back. Not logged yet:
-    /// qualities, contacts, foci, sprites, Power Points and what gear cost.
+    /// and logs that in `career`. Undoing such an edit gives the Karma back. Sprites change
+    /// without Karma or log; what gear cost is not logged yet.
     StartCareer {},
     /// Back to the character as created: drops the log and all that came since. Only when the
     /// player asks for it.
@@ -215,7 +215,11 @@ pub enum Edit {
         name: String,
         connection: u8,
         loyalty: u8,
+        /// In play only. Ask the player: `given` for one met there, else it costs Connection
+        /// + Loyalty in Karma.
+        in_play: Option<InPlay>,
     },
+    /// In play free of Karma, but logged.
     SetContact {
         /// Its place in `contact`.
         contact: usize,
@@ -226,22 +230,34 @@ pub enum Edit {
     RemoveContact {
         /// Its place in `contact`.
         contact: usize,
+        /// In play only: `given` for one that was lost, else adding it is taken back.
+        in_play: Option<InPlay>,
     },
-    /// Ways, the mentor spirit and the drake qualities have edits of their own.
+    /// In play a positive one costs twice its Karma, a negative one nothing. Ways, the mentor
+    /// spirit and the drake qualities have edits of their own.
     AddQuality {
         pick: Box<QualityPick>,
+        /// In play only: `given` for one from the gamemaster.
+        in_play: Option<InPlay>,
     },
     /// Changes the rating, parts, choice or detail of a quality: `pick` is all of the new one, with
-    /// the same `id`.
+    /// the same `id`. In play a better level costs twice the difference in Karma.
     SetQuality {
         /// Its place in `quality`.
         quality: usize,
         pick: Box<QualityPick>,
+        /// In play only: `given` when the gamemaster changed it, `bought` to pay for a level
+        /// lost again that was gained in play.
+        in_play: Option<InPlay>,
     },
+    /// In play a negative one costs twice its Karma to be rid of.
     RemoveQuality {
         id: String,
         /// Its place in `quality`, for one that is there more than once.
         quality: Option<usize>,
+        /// In play only: `given` when it was lost or the gamemaster took it, `bought` to buy off
+        /// one that was gained in play.
+        in_play: Option<InPlay>,
     },
     /// An adept's Way (a quality); absent for none.
     SetWay {
@@ -429,10 +445,13 @@ pub enum Edit {
         place: gear::Place,
         modifications: Vec<WeaponModification>,
     },
-    /// Bonds a focus, for Karma, or gives that up.
+    /// Bonds a focus, for Karma, or ends the bond.
     BondFocus {
         place: gear::Place,
         on: bool,
+        /// In play only. Ask the player: `given` for a bond broken in play, which returns no
+        /// Karma, else bonding it is taken back; `bought` to bond one again after that.
+        in_play: Option<InPlay>,
     },
     RemoveGear {
         place: gear::Place,
@@ -591,6 +610,8 @@ fn only_at_creation(edit: &Edit) -> bool {
         | Edit::AddFreeSkill { .. }
         | Edit::RemoveFreeSkill { .. }
         | Edit::SetSwappedSpells { .. }
+        // In play they come with Magic or an initiation (Core p.279 / GRW p.276).
+        | Edit::SetPowerPoints { .. }
         | Edit::SetGearKarma { .. } => true,
         Edit::SetAttribute { points, .. } => points.is_some(),
         Edit::SetSkill {
@@ -775,14 +796,15 @@ fn make(
             name,
             connection,
             loyalty,
+            in_play,
         } => {
             let new = Contact {
                 name: name.clone(),
                 connection: *connection,
                 loyalty: *loyalty,
             };
-            check_contact(rules, &new)?;
-            c.contacts.push(new);
+            check_contact(rules, c, &new)?;
+            as_in_play(rules, c, *in_play, |c| c.contacts.push(new))?;
         }
         Edit::SetContact {
             contact: place,
@@ -796,23 +818,35 @@ fn make(
                 connection: connection.unwrap_or(old.connection),
                 loyalty: loyalty.unwrap_or(old.loyalty),
             };
-            check_contact(rules, &new)?;
+            check_contact(rules, c, &new)?;
             c.contacts[*place] = new;
         }
-        Edit::RemoveContact { contact } => {
+        Edit::RemoveContact { contact, in_play } => {
             at(&c.contacts, *contact, "contact")?;
-            c.contacts.remove(*contact);
+            as_in_play(rules, c, *in_play, |c| {
+                c.contacts.remove(*contact);
+            })?;
         }
-        Edit::AddQuality { pick } => {
+        Edit::AddQuality { pick, in_play } => {
             let quality = plain_quality(rules, pick)?;
+            if quality.creation_only && c.career.is_some() {
+                return Err(format!(
+                    "quality `{}` is only to be had at creation",
+                    pick.id
+                ));
+            }
             if qualities::clashes(c, None, pick, quality.repeatable) {
                 return Err(format!("quality `{}` is listed already", pick.id));
             }
-            qualities::add(rules, c, (**pick).clone(), quality.repeatable);
+            let pick = (**pick).clone();
+            as_in_play(rules, c, *in_play, |c| {
+                qualities::add(rules, c, pick, quality.repeatable)
+            })?;
         }
         Edit::SetQuality {
             quality: place,
             pick,
+            in_play,
         } => {
             let old = at(&c.qualities, *place, "quality")?;
             if old.id != pick.id {
@@ -823,15 +857,21 @@ fn make(
                 return Err(format!("quality `{}` is listed like that already", pick.id));
             }
             let new = (**pick).clone();
-            checked(rules, c, |c| c.qualities[*place] = new)?;
+            let mut changed = c.clone();
+            checked(rules, &mut changed, |c| c.qualities[*place] = new.clone())?;
+            as_in_play(rules, c, *in_play, |c| c.qualities[*place] = new)?;
         }
-        Edit::RemoveQuality { id, quality } => {
+        Edit::RemoveQuality {
+            id,
+            quality,
+            in_play,
+        } => {
             let places = c.qualities.iter().enumerate().filter(|(_, q)| q.id == *id);
             let places = places.map(|(i, _)| i);
             let places: Vec<_> = places.filter(|i| quality.is_none_or(|q| q == *i)).collect();
             match places[..] {
                 [] => return Err(format!("the character has no quality `{id}` there")),
-                [place] => qualities::remove(rules, c, place),
+                [place] => as_in_play(rules, c, *in_play, |c| qualities::remove(rules, c, place))?,
                 _ => {
                     return Err(format!(
                         "quality `{id}` is there more than once: give its place as `quality`"
@@ -1094,12 +1134,14 @@ fn make(
             }
             gear::set_modifications(c, place, modifications.clone());
         }
-        Edit::BondFocus { place, on } => {
+        Edit::BondFocus { place, on, in_play } => {
             let gear = gear_at(c, place)?.gear(rules);
             if !gear.is_some_and(Gear::is_focus) {
                 return Err("the item is no focus".into());
             }
-            gear::edit_at(c, place, |p| p.bonded = *on);
+            as_in_play(rules, c, *in_play, |c| {
+                gear::edit_at(c, place, |p| p.bonded = *on);
+            })?;
         }
         Edit::RemoveGear { place } => {
             if gear_at(c, place)?.factory {
@@ -1121,12 +1163,33 @@ fn make(
     Ok(())
 }
 
-fn check_contact(rules: &Rules, contact: &Contact) -> Result<(), String> {
+/// Makes the change as what it was in play, if that is said.
+fn as_in_play(
+    rules: &Rules,
+    c: &mut Character,
+    how: Option<InPlay>,
+    change: impl FnOnce(&mut Character),
+) -> Result<(), String> {
+    match how {
+        None => change(c),
+        Some(how) => {
+            career_of(c)?;
+            c.change_in_play(rules, how, change);
+        }
+    }
+    Ok(())
+}
+
+fn check_contact(rules: &Rules, c: &Character, contact: &Contact) -> Result<(), String> {
     let Contact {
         connection,
         loyalty,
         ..
     } = *contact;
+    if c.career.is_some() {
+        within("connection", connection, 1..=rules.creation.connection_max)?;
+        return within("loyalty", loyalty, 1..=rules.creation.loyalty_max);
+    }
     let max = rules.creation.contact_karma_max;
     if connection == 0 || loyalty == 0 || u16::from(connection) + u16::from(loyalty) > max {
         return Err(format!(

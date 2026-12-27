@@ -49,6 +49,9 @@ pub struct CreationRules {
     pub skill_max_in_play: u8,
     /// Connection + Loyalty.
     pub contact_karma_max: u16,
+    /// Of any contact, in play too.
+    pub connection_max: u8,
+    pub loyalty_max: u8,
     pub karma_carry_over_max: u16,
     /// Of an item of gear.
     pub gear_rating_max: u8,

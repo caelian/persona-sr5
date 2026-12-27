@@ -60,6 +60,8 @@ requires = "magic"
 id = "quality/bilingual"
 kind = "positive"
 karma = 5
+# Core p.72 / GRW p.87.
+creation-only = true
 effects = [{ modify = { stat = "native-languages", by = 1 } }]
 
 [[quality]]

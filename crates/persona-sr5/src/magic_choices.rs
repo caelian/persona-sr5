@@ -42,25 +42,24 @@ pub(super) fn mentor_chooser<'a>(
     });
     let chosen = current.map(|id| display_name(rules, "mentor-spirits", id));
     let quality = quality.to_owned();
-    let clear = rules_action(move |r, c| set_mentor(r, c, &quality, None));
+    let clear = played_action(true, move |r, c| set_mentor(r, c, &quality, None));
     chooser("mentor", chosen, offers.collect(), Some(clear), cx)
 }
 
 pub(super) fn way_chooser(
     rules: &Rules,
+    character: &Character,
     ways: Vec<&Quality>,
     current: Option<&str>,
     cx: &mut Context<Persona>,
 ) -> AnyElement {
     let set = |r: &Rules, c: &mut Character, id: &str| set_way(r, c, Some(id));
     let offers = ways.into_iter().map(|q| Offer {
-        note: q
-            .karma
-            .map_or(String::new(), |k| tr!("{karma} Karma", karma = k)),
+        note: tr!("{karma} Karma", karma = way_karma(rules, character, q)),
         ..offer(rules, "qualities", &q.id, set, way_entry)
     });
     let chosen = current.map(|id| display_name(rules, "qualities", id));
-    let clear = rules_action(|r, c| set_way(r, c, None));
+    let clear = played_action(true, |r, c| set_way(r, c, None));
     chooser("way", chosen, offers.collect(), Some(clear), cx)
 }
 
@@ -208,6 +207,18 @@ fn mentor_entry<'a>(
     })
 }
 
+/// What the Way costs now.
+fn way_karma(rules: &Rules, character: &Character, way: &Quality) -> u32 {
+    let pick = QualityPick {
+        id: way.id.clone(),
+        ..Default::default()
+    };
+    match character.career {
+        Some(_) => character.quality_price(character, rules, None, Some(&pick)),
+        None => character.quality_karma(way, &pick).into(),
+    }
+}
+
 fn way_entry<'a>(rules: &'a Rules, character: &Character, id: &str) -> Option<Entry<'a>> {
     let quality = rules.qualities.iter().find(|q| q.id == id)?;
     let way = quality.way.as_ref()?;
@@ -256,7 +267,7 @@ fn way_entry<'a>(rules: &'a Rules, character: &Character, id: &str) -> Option<En
         .then_some(tr!("Standard implants cost the Essence of alphaware"));
     let texts = mentor.into_iter().chain(alphaware);
     effects.extend(texts.map(|text| (text.to_owned(), String::new())));
-    let karma = character.quality_karma(quality, &pick).to_string();
+    let karma = way_karma(rules, character, quality).to_string();
     Some(Entry {
         category: "qualities",
         id: &quality.id,

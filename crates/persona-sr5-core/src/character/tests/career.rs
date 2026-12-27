@@ -163,7 +163,8 @@ fn a_paid_price_stays_when_its_reason_is_gone() {
     let kind = KnowledgeKind::Academic;
     let add = |c: &mut Character| add_named_knowledge(&rules, c, "Law".into(), kind);
     assert_eq!(edited(&rules, &mut c, add), -2);
-    assert_eq!(edited(&rules, &mut c, |c| c.qualities.clear()), 0);
+    // Twice its 8 Karma to be rid of it.
+    assert_eq!(edited(&rules, &mut c, |c| c.qualities.clear()), -16);
     assert_eq!(edited(&rules, &mut c, |c| remove_knowledge(c, 0)), 2);
 }
 
@@ -219,4 +220,203 @@ fn only_so_much_carries_over() {
     add_reward(&mut c, "Run".into(), 5, 300);
     assert_eq!(c.karma_budget(&rules), (0, 12));
     assert_eq!(c.nuyen(&rules), 5300);
+}
+
+fn quality(id: &str, rating: Option<u8>) -> QualityPick {
+    QualityPick {
+        id: id.into(),
+        rating,
+        ..QualityPick::default()
+    }
+}
+
+fn log(rules: &Rules, c: &Character) -> Vec<String> {
+    let entries = c.career.iter().flat_map(|career| &career.log);
+    let bought = entries.filter(|e| e.advance.is_some());
+    bought.map(|e| crate::names::entry_text(rules, e)).collect()
+}
+
+#[test]
+fn qualities_cost_twice_their_karma() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    let push = |pick: QualityPick| move |c: &mut Character| c.qualities.push(pick);
+    let rate = |rating| move |c: &mut Character| c.qualities[0].rating = Some(rating);
+    let focused = || quality("quality/focused-concentration", Some(1));
+    // Listed at 4, 8 and 12.
+    assert_eq!(edited(&rules, &mut c, push(focused())), -8);
+    assert_eq!(edited(&rules, &mut c, rate(3)), -16);
+    let texts = [
+        "Focused Concentration 1 (-8 Karma)",
+        "Focused Concentration 1 → Focused Concentration 3 (-16 Karma)",
+    ];
+    assert_eq!(log(&rules, &c), texts);
+    // Taken back in one, however it came about.
+    assert_eq!(edited(&rules, &mut c, |c| c.qualities.clear()), 24);
+    assert!(log(&rules, &c).is_empty());
+
+    // A given one costs nothing, and stays in the log once it is lost.
+    c.change_in_play(&rules, InPlay::Given, push(focused()));
+    c.change_in_play(&rules, InPlay::Given, |c| c.qualities.clear());
+    let texts = ["Focused Concentration 1", "Focused Concentration 1 lost"];
+    assert_eq!(log(&rules, &c), texts);
+
+    // What the gamemaster makes worse can be taken back or paid for.
+    let gremlins = || quality("quality/gremlins", Some(1));
+    assert_eq!(edited(&rules, &mut c, push(gremlins())), 0);
+    assert_eq!(edited(&rules, &mut c, rate(2)), 0);
+    let mut paid = c.clone();
+    let bought = |c: &mut Character| c.change_in_play(&rules, InPlay::Bought, rate(1));
+    assert_eq!(edited(&rules, &mut paid, bought), -8);
+    assert_eq!(edited(&rules, &mut c, rate(1)), 0);
+    assert_eq!(log(&rules, &c).len(), 3);
+
+    let read = Character::from_toml(&paid.to_toml().unwrap()).unwrap();
+    assert_eq!(read, paid);
+}
+
+#[test]
+fn a_quality_of_creation_is_bought_off_and_a_choice_is_free() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    let gremlins = quality("quality/gremlins", Some(2));
+    c.qualities.push(gremlins.clone());
+    c.career.as_mut().unwrap().created.qualities = c.qualities.clone();
+    assert_eq!(edited(&rules, &mut c, |c| c.qualities.clear()), -16);
+    assert_eq!(log(&rules, &c), ["Rid of Gremlins 2 (-16 Karma)"]);
+    assert_eq!(edited(&rules, &mut c, |c| c.qualities.push(gremlins)), 16);
+
+    let codeslinger = |action: &str| QualityPick {
+        matrix_action: Some(action.into()),
+        ..quality("quality/codeslinger", None)
+    };
+    let hide = codeslinger("matrix-action/hide");
+    assert_eq!(edited(&rules, &mut c, |c| c.qualities.push(hide)), -20);
+    let other = codeslinger("matrix-action/edit-file");
+    assert_eq!(edited(&rules, &mut c, |c| c.qualities[1] = other), 0);
+    assert_eq!(edited(&rules, &mut c, |c| drop(c.qualities.pop())), 20);
+
+    c.qualities.push(quality("quality/bilingual", None));
+    let errors = c.problems(&rules).errors.texts();
+    let problem = "quality `quality/bilingual`: only at creation";
+    assert!(errors.iter().any(|e| e == problem), "{errors:?}");
+}
+
+#[test]
+fn a_new_mentor_is_paid_twice() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    let follow = |mentor: &str| {
+        let (rules, mentor) = (&rules, Some(mentor.to_owned()));
+        move |c: &mut Character| set_mentor(rules, c, MENTOR_SPIRIT, mentor)
+    };
+    assert_eq!(edited(&rules, &mut c, follow("mentor/shark")), -10);
+    assert_eq!(edited(&rules, &mut c, follow("mentor/bear")), -20);
+    // The one before that again takes the change back.
+    assert_eq!(edited(&rules, &mut c, follow("mentor/shark")), 20);
+}
+
+#[test]
+fn a_drake_pays_the_difference_and_its_debt() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    c.rules.books = vec!["book/hs".into(), "book/rf".into()];
+    c.qualities.push(quality(LATENT_DRACOMORPHOSIS, None));
+    let drake = |c: &mut Character| set_dracomorphosis(&rules, c, Some("quality/drake"));
+    assert_eq!(edited(&rules, &mut c, drake), -140);
+    c.qualities[0].owed = 20;
+    let pay = |c: &mut Character| c.qualities[0].owed = 5;
+    assert_eq!(edited(&rules, &mut c, pay), -15);
+    let power = |c: &mut Character| {
+        c.qualities[0]
+            .drake_powers
+            .insert("drake-power/horns".into(), 1);
+    };
+    assert_eq!(edited(&rules, &mut c, power), -5);
+}
+
+#[test]
+fn contacts_are_paid_when_new_and_free_after() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    let contact = |name: &str| Contact {
+        name: name.into(),
+        connection: 3,
+        loyalty: 2,
+    };
+    let add = |name: &str| {
+        let contact = contact(name);
+        move |c: &mut Character| c.contacts.push(contact)
+    };
+    assert_eq!(edited(&rules, &mut c, add("Fixr")), -5);
+    assert_eq!(edited(&rules, &mut c, |c| c.contacts[0].loyalty = 3), 0);
+    // Every entry of it takes the new name.
+    let rename = |c: &mut Character| c.contacts[0].name = "Fixer".into();
+    assert_eq!(edited(&rules, &mut c, rename), 0);
+    let texts = [
+        "Contact Fixer: Connection 3, Loyalty 2 (-5 Karma)",
+        "Contact Fixer: Connection 3, Loyalty 2 → 3",
+    ];
+    assert_eq!(log(&rules, &c), texts);
+
+    c.change_in_play(&rules, InPlay::Given, add("Doc"));
+    let mut lost = c.clone();
+    lost.change_in_play(&rules, InPlay::Given, |c| drop(c.contacts.remove(0)));
+    assert_eq!(log(&rules, &lost).last().unwrap(), "Contact Fixer lost");
+    assert_eq!(lost.karma_budget(&rules), c.karma_budget(&rules));
+    assert_eq!(edited(&rules, &mut c, |c| drop(c.contacts.remove(0))), 5);
+    assert_eq!(log(&rules, &c), ["Contact Doc: Connection 3, Loyalty 2"]);
+
+    // Beyond what creation allows, but not beyond the scale.
+    let too_much = |c: &Character| {
+        let errors = c.problems(&rules).errors.texts();
+        errors.iter().any(|e| e.starts_with("contact"))
+    };
+    c.contacts[0].connection = 12;
+    assert!(!too_much(&c));
+    c.contacts[0].loyalty = 7;
+    assert!(too_much(&c));
+}
+
+#[test]
+fn a_focus_is_bonded_for_karma() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    let focus = GearPick {
+        rating: Some(2),
+        ..crate::edit::gear::new_pick(rules.gear.iter().find(|g| g.id == "focus/power").unwrap())
+    };
+    c.gear.push(focus);
+    let bond = |on: bool| move |c: &mut Character| c.gear[0].bonded = on;
+    let price = i64::from(c.bonding_karma(&rules, &c.gear[0]));
+    assert_eq!(price, 12);
+    assert_eq!(edited(&rules, &mut c, bond(true)), -price);
+    assert_eq!(edited(&rules, &mut c, bond(false)), price);
+    assert_eq!(edited(&rules, &mut c, bond(true)), -price);
+    let bonded = c.clone();
+    // A broken bond returns nothing, and a new one costs again.
+    c.change_in_play(&rules, InPlay::Given, bond(false));
+    let texts = [
+        "Power focus 2 bonded (-12 Karma)",
+        "Power focus 2 no longer bonded",
+    ];
+    assert_eq!(log(&rules, &c), texts);
+    c.change_in_play(&rules, InPlay::Bought, bond(true));
+    assert_eq!(log(&rules, &c)[2], texts[0]);
+    // With the focus the Karma is gone.
+    let mut c = bonded.clone();
+    assert_eq!(edited(&rules, &mut c, |c| c.gear.clear()), 0);
+    assert_eq!(log(&rules, &c).len(), 1);
+
+    // One bonded at creation: giving that up is logged, to be taken back.
+    let mut c = bonded;
+    c.career
+        .as_mut()
+        .unwrap()
+        .log
+        .retain(|e| e.advance.is_none());
+    assert_eq!(edited(&rules, &mut c, bond(false)), 0);
+    assert_eq!(log(&rules, &c), ["Power focus 2 no longer bonded"]);
+    assert_eq!(edited(&rules, &mut c, bond(true)), 0);
+    assert!(log(&rules, &c).is_empty());
 }

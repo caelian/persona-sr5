@@ -62,24 +62,25 @@ pub(super) fn ask_in(
     ask_fields(
         title,
         [("", present)],
-        button,
+        [button],
         move |[text]| read(text),
         window,
         cx,
-        move |this, window, cx, [text]| set(this, window, cx, text),
+        move |this, window, cx, _, [text]| set(this, window, cx, text),
     );
 }
 
 /// Dialog with a text input for each of `fields`, a label and the present text, that shows below
-/// how the texts are `read`, or why they aren't accepted; `button` hands the trimmed texts to `set`.
-pub(super) fn ask_fields<const N: usize>(
+/// how the texts are `read`, or why they aren't accepted; each of `buttons` hands its place and the
+/// trimmed texts to `set`, Enter those of the first.
+pub(super) fn ask_fields<const N: usize, const M: usize>(
     title: impl Into<SharedString>,
     fields: [(&'static str, &str); N],
-    button: &'static str,
+    buttons: [&'static str; M],
     read: impl Fn(&[String; N]) -> Option<Result<String, String>> + 'static,
     window: &mut Window,
     cx: &mut Context<Persona>,
-    set: impl Fn(&mut Persona, &mut Window, &mut Context<Persona>, [String; N]) + 'static,
+    set: impl Fn(&mut Persona, &mut Window, &mut Context<Persona>, usize, [String; N]) + 'static,
 ) {
     let inputs = fields.map(|(label, present)| {
         let present = present.to_string();
@@ -114,30 +115,34 @@ pub(super) fn ask_fields<const N: usize>(
             }
         });
         let (entity, set) = (entity.clone(), set.clone());
-        let submit = Rc::new(move |window: &mut Window, cx: &mut App| {
-            entity.update(cx, |this, cx| set(this, window, cx, texts.clone()));
+        let submit = Rc::new(move |i: usize, window: &mut Window, cx: &mut App| {
+            entity.update(cx, |this, cx| set(this, window, cx, i, texts.clone()));
         });
         let enter = submit.clone();
         let cancel = Button::new("cancel")
             .label(tr!("Cancel"))
             .on_click(|_, window, cx| window.close_dialog(cx));
-        let take = Button::new("take")
-            .label(button)
-            .primary()
-            .disabled(!accepted)
-            .on_click(move |_, window, cx| {
-                submit(window, cx);
-                window.close_dialog(cx);
-            });
+        // The first at the end, like the main button of `ask`.
+        let takes = buttons.into_iter().enumerate().rev().map(|(i, label)| {
+            let submit = submit.clone();
+            let take = Button::new(label)
+                .label(label)
+                .disabled(!accepted)
+                .on_click(move |_, window, cx| {
+                    submit(i, window, cx);
+                    window.close_dialog(cx);
+                });
+            if i == 0 { take.primary() } else { take }
+        });
         dialog
             .title(title.clone())
             .child(div().v_flex().gap_2().children(rows))
             .children(read)
-            .footer(DialogFooter::new().child(cancel).child(take))
+            .footer(DialogFooter::new().child(cancel).children(takes))
             // Enter in the text box goes to the dialog, not to the button.
             .on_ok(move |_, window, cx| {
                 if accepted {
-                    enter(window, cx);
+                    enter(0, window, cx);
                 }
                 accepted
             })
@@ -490,7 +495,7 @@ pub(super) fn priced_stepper(
     set: impl Fn(&Rules, &mut Character, u8) + 'static,
 ) -> Div {
     let price = price.map(|karma| tr!("{karma} Karma", karma));
-    steps_with(id, value, range, price, cx, move |this, cx, to| {
+    steps_with(id, value, range, price, cx, move |this, _, cx, to| {
         edit_with_rules(this, cx, |r, c| set(r, c, to))
     })
 }
@@ -501,19 +506,19 @@ pub(super) fn steps(
     value: u8,
     range: std::ops::RangeInclusive<u8>,
     cx: &mut Context<Persona>,
-    set: impl Fn(&mut Persona, &mut Context<Persona>, u8) + 'static,
+    set: impl Fn(&mut Persona, &mut Window, &mut Context<Persona>, u8) + 'static,
 ) -> Div {
     steps_with(id, value, range, None, cx, set)
 }
 
 /// `steps` with a tooltip on the `+`.
-fn steps_with(
+pub(super) fn steps_with(
     id: String,
     value: u8,
     range: std::ops::RangeInclusive<u8>,
     up: Option<String>,
     cx: &mut Context<Persona>,
-    set: impl Fn(&mut Persona, &mut Context<Persona>, u8) + 'static,
+    set: impl Fn(&mut Persona, &mut Window, &mut Context<Persona>, u8) + 'static,
 ) -> Div {
     let (min, max) = range.into_inner();
     let wide = max.saturating_sub(min) > 25;
@@ -525,7 +530,7 @@ fn steps_with(
             .small()
             .compact()
             .disabled(!enabled)
-            .on_click(cx.listener(move |this, _, _, cx| set(this, cx, to)));
+            .on_click(cx.listener(move |this, _, window, cx| set(this, window, cx, to)));
         if let Some(up) = up.clone().filter(|_| enabled && label == "+") {
             return with_tooltip(format!("{id}{label}-price"), up, button).into_any_element();
         }
@@ -723,13 +728,21 @@ pub(super) fn none_select<'a>(
     select(id, label, options, cx, set)
 }
 
-/// A menu action that edits the character, asking first if that drops anything else.
+/// A menu action that edits the character, asking first how that came about in play, where
+/// this makes a difference, and if it drops anything else.
 pub(super) fn rules_action(set: impl Fn(&Rules, &mut Character) + 'static) -> MenuAction {
+    played_action(false, set)
+}
+
+/// `rules_action` for something that is settled in play already.
+pub(super) fn settled_action(set: impl Fn(&Rules, &mut Character) + 'static) -> MenuAction {
     let set = Rc::new(set);
     Rc::new(move |this, window, cx| {
         let apply = set.clone();
-        confirm_losses(this, window, cx, &*set, move |this, cx| {
-            edit_with_rules(this, cx, &*apply)
+        confirm_losses(this, window, cx, &*set, move |this, window, cx| {
+            edit_with_rules(this, cx, &*apply);
+            // A contact may have come or gone.
+            this.show_names(window, cx);
         })
     })
 }

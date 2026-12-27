@@ -117,11 +117,11 @@ fn ask_reward(window: &mut Window, cx: &mut Context<Persona>) {
             (tr!("Nuyen"), ""),
             (tr!("What for"), ""),
         ],
-        tr!("Add"),
+        [tr!("Add")],
         |texts| Some(read_reward(texts).map(|(_, text)| text)),
         window,
         cx,
-        |this, _, cx, texts| {
+        |this, _, cx, _, texts| {
             if let Ok(((karma, nuyen), _)) = read_reward(&texts) {
                 let [.., note] = texts;
                 this.edit(cx, |c| add_reward(c, note, karma, nuyen));
@@ -161,6 +161,88 @@ fn parse_change(text: &str) -> Option<i32> {
     };
     let amount = i32::try_from(parse_nuyen(digits)?).ok()?;
     Some(sign * amount)
+}
+
+/// A `rules_action` that first asks how it came about in play, where that makes a difference:
+/// taken back, paid for or, for what `goes`, without Karma.
+pub(super) fn played_action(
+    goes: bool,
+    set: impl Fn(&Rules, &mut Character) + 'static,
+) -> MenuAction {
+    let set = Rc::new(set);
+    Rc::new(move |this, window, cx| {
+        let (Ok(rules), Some(character)) = (&this.rules, &this.character) else {
+            return;
+        };
+        let action = |how| {
+            let set = set.clone();
+            settled_action(move |r, c| c.change_in_play(r, how, |c| set(r, c)))
+        };
+        let ways = ways_in_play(rules, character, goes, &*set);
+        if ways.len() < 2 {
+            return action(InPlay::Edited)(this, window, cx);
+        }
+        let mut detail = Vec::new();
+        let mut actions = Vec::new();
+        for (how, karma) in ways {
+            let (label, about) = match how {
+                InPlay::Given => (
+                    tr!("Lost in play"),
+                    tr!("Lost in play: costs nothing and returns nothing.").to_owned(),
+                ),
+                _ if karma < 0 && goes => (tr!("Buy off"), tr!("Buy off: {n} Karma.", n = -karma)),
+                _ if karma < 0 => (tr!("Pay Karma"), tr!("Pay Karma: {n} Karma.", n = -karma)),
+                _ if karma > 0 => (
+                    tr!("Take back"),
+                    tr!("Take back: off the log, {karma} Karma return.", karma),
+                ),
+                _ => (
+                    tr!("Take back"),
+                    tr!("Take back: off the log, as if it never was.").to_owned(),
+                ),
+            };
+            detail.push(about);
+            actions.push((label, action(how)));
+        }
+        let title = tr!("What happened in play?");
+        ask(title, detail, actions, tr!("Cancel"), window, cx);
+    })
+}
+
+/// How the change can have come about in play, each with the Karma it brings; only those that
+/// differ in what they leave.
+fn ways_in_play(
+    rules: &Rules,
+    character: &Character,
+    goes: bool,
+    set: &dyn Fn(&Rules, &mut Character),
+) -> Vec<(InPlay, i64)> {
+    if character.career.is_none() {
+        return Vec::new();
+    }
+    let left = |c: &Character| karma_left(rules, c);
+    let mut ways: Vec<(InPlay, i64, Character)> = Vec::new();
+    for how in [InPlay::Edited, InPlay::Bought, InPlay::Given] {
+        let mut after = character.clone();
+        after.change_in_play(rules, how, |c| set(rules, c));
+        let karma = left(&after) - left(character);
+        let fits = match how {
+            InPlay::Edited => true,
+            InPlay::Bought => karma < 0,
+            InPlay::Given => goes,
+        };
+        if fits && ways.iter().all(|(_, _, other)| *other != after) {
+            ways.push((how, karma, after));
+        }
+    }
+    ways.into_iter()
+        .map(|(how, karma, _)| (how, karma))
+        .collect()
+}
+
+pub(super) fn karma_left(rules: &Rules, character: &Character) -> i64 {
+    let (spent, budget) = character.karma_budget(rules);
+    budget - spent
 }
 
 /// Starts the career, or goes back to creation once it has.
@@ -273,6 +355,44 @@ mod tests {
         ] {
             assert!(read(karma, nuyen, note).is_err(), "{karma} {nuyen}");
         }
+    }
+
+    #[test]
+    fn what_went_in_play_is_asked_where_it_matters() {
+        let (rules, mut c) = rules_and_human();
+        let ways = |c: &Character, goes, set: &dyn Fn(&Rules, &mut Character)| {
+            ways_in_play(&rules, c, goes, set)
+        };
+        let none = |_: &Rules, c: &mut Character| c.qualities.clear();
+        let gremlins = |rating| {
+            vec![QualityPick {
+                id: "quality/gremlins".into(),
+                rating: Some(rating),
+                ..Default::default()
+            }]
+        };
+        c.qualities = gremlins(1);
+        assert_eq!(ways(&c, true, &none), []);
+        c.career = Some(Career {
+            created: Box::new(c.clone()),
+            log: Vec::new(),
+        });
+        let both = [(InPlay::Edited, -8), (InPlay::Given, 0)];
+        assert_eq!(ways(&c, true, &none), both);
+        let worse = |_: &Rules, c: &mut Character| c.qualities = gremlins(2);
+        assert_eq!(ways(&c, false, &worse), [(InPlay::Edited, 0)]);
+        c.change_in_play(&rules, InPlay::Edited, |c| worse(&rules, c));
+        let better = |_: &Rules, c: &mut Character| c.qualities = gremlins(1);
+        let both = [(InPlay::Edited, 0), (InPlay::Bought, -8)];
+        assert_eq!(ways(&c, false, &better), both);
+        // Nothing to ask about what creation gave.
+        c.contacts = vec![Contact {
+            name: "Fixer".into(),
+            connection: 1,
+            loyalty: 1,
+        }];
+        let lost = |_: &Rules, c: &mut Character| c.contacts.clear();
+        assert_eq!(ways(&c, true, &lost), [(InPlay::Edited, 0)]);
     }
 
     #[test]

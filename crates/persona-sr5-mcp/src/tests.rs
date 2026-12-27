@@ -1590,6 +1590,34 @@ fn a_career_logs_what_edits_buy() {
     ] {
         assert!(edit(&server, json!([refused]), false).is_err(), "{refused}");
     }
+    let met = json!([
+        { "edit": "add-contact", "name": "Fixer", "connection": 9, "loyalty": 3, "in-play": "given" },
+        { "edit": "add-quality", "pick": { "id": "quality/gremlins", "rating": 1 } },
+    ]);
+    let answer = edit(&server, met, false).unwrap();
+    assert_eq!(answer["budgets"]["karma"]["spent"], 61);
+    let changes = answer["changes"].as_array().unwrap();
+    let logged = json!("Logged: Contact Fixer: Connection 9, Loyalty 3");
+    assert!(changes.contains(&logged), "{changes:?}");
+    // Paid for, though taking it back would cost nothing.
+    let rid = json!({ "edit": "remove-quality", "id": "quality/gremlins", "in-play": "bought" });
+    let answer = edit(&server, json!([rid]), false).unwrap();
+    assert_eq!(answer["budgets"]["karma"]["spent"], 69);
+    for refused in [
+        json!({ "edit": "add-contact", "name": "Saint", "connection": 1, "loyalty": 7 }),
+        json!({ "edit": "set-power-points", "points": 1 }),
+        json!({ "edit": "add-quality", "pick": { "id": "quality/bilingual" } }),
+    ] {
+        assert!(edit(&server, json!([refused]), false).is_err(), "{refused}");
+    }
+    let undone = json!([
+        { "edit": "add-quality", "pick": { "id": "quality/gremlins", "rating": 1 } },
+        { "edit": "remove-quality", "id": "quality/gremlins" },
+        { "edit": "remove-contact", "contact": 0 },
+    ]);
+    let answer = edit(&server, undone, false).unwrap();
+    assert_eq!(answer["budgets"]["karma"]["spent"], 61);
+
     let back = json!([
         { "edit": "set-attribute", "attribute": "body", "rating": 4 },
         { "edit": "remove-reward", "entry": 0 },

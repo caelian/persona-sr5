@@ -167,6 +167,12 @@ pub(super) fn tradition_lines(rules: &Rules, tradition: &Tradition) -> Vec<(&'st
 /// A mystic adept's stepper for the Power Points bought with Karma.
 fn bought_points(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> AnyElement {
     let points = character.magic.as_ref().and_then(|m| m.power_points);
+    if character.career.is_some() {
+        // More only come with an initiation (Core p.279 / GRW p.276).
+        return div()
+            .child(points.unwrap_or(0).to_string())
+            .into_any_element();
+    }
     let max = character.natural(rules, Attribute::Magic);
     stepper(
         "power-points".into(),
@@ -305,7 +311,7 @@ fn way(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Optio
         return None;
     }
     let current = current.map(|q| &*q.id);
-    Some(way_chooser(rules, ways, current, cx))
+    Some(way_chooser(rules, character, ways, current, cx))
 }
 
 /// Mentor select (the Mentor Spirit quality's or the Way's), a mystic adept's
@@ -329,6 +335,24 @@ fn mentor(rules: &Rules, character: &Character, mut form: Div, cx: &mut Context<
     let current = pick.and_then(|p| p.mentor.as_deref());
     let quality = pick.map_or(MENTOR_SPIRIT, |p| &p.id).to_owned();
     let select_mentor = mentor_chooser(rules, &quality, mentors, current, cx);
+    // In play each new one costs the same.
+    let other = QualityPick {
+        id: quality.clone(),
+        mentor: Some(String::new()),
+        ..Default::default()
+    };
+    let price = match character.career {
+        Some(_) => character.quality_price(character, rules, pick, Some(&other)),
+        None => 0,
+    };
+    let price = (price > 0).then(|| {
+        let about = match pick {
+            Some(_) => tr!("{price} Karma for another", price),
+            None => tr!("{karma} Karma", karma = price),
+        };
+        note(about, cx)
+    });
+    let select_mentor = div().h_flex().gap_2().child(select_mentor).children(price);
     form = form.child(field(tr!("Mentor spirit"), select_mentor, cx));
     let Some(pick) = pick else {
         return form;
@@ -963,12 +987,18 @@ fn power_details(
     let (after, pick) = with_power(rules, character, power, pick);
     if let Some(level) = pick.level.filter(|_| !pick.mentor) {
         let max = after.power_level_max(rules, &pick);
-        let steps = steps("draft-level".into(), level, 1..=max, cx, |this, cx, n| {
-            if let Some(draft) = &mut this.power_draft {
-                draft.level = Some(n);
-                cx.notify();
-            }
-        });
+        let steps = steps(
+            "draft-level".into(),
+            level,
+            1..=max,
+            cx,
+            |this, _, cx, n| {
+                if let Some(draft) = &mut this.power_draft {
+                    draft.level = Some(n);
+                    cx.notify();
+                }
+            },
+        );
         body = body.child(line(tr!("Level").into(), steps, false, cx));
     }
     if missing.is_none() {
