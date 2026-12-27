@@ -37,6 +37,8 @@ pub(super) struct Sheet {
     /// What their keywords mean.
     ritual_rules: Vec<Listed>,
     enchantments: Vec<Listed>,
+    /// What each initiate grade gave.
+    initiations: Vec<Listed>,
     powers: Vec<Power>,
     enhancements: Vec<Listed>,
     groups: Vec<Listed>,
@@ -600,6 +602,15 @@ impl Sheet {
             let ids = ids.into_iter().flatten();
             ids.map(|id| listed(rules, category, id)).collect()
         };
+        let initiations = (1..)
+            .zip(character.initiations())
+            .map(|(grade, i): (u8, _)| {
+                let metamagic = listed(rules, "metamagics", &i.metamagic);
+                Listed {
+                    name: format!("{grade}: {}", metamagic.name),
+                    ..metamagic
+                }
+            });
         let forms = magic.iter().flat_map(|m| &m.complex_forms);
         let forms = forms.filter_map(|pick| {
             let mut forms = rules.complex_forms.iter();
@@ -699,6 +710,7 @@ impl Sheet {
                     .any(|ritual| rule.applies_to_ritual(ritual))
             }),
             enchantments: techniques("enchantments", magic.map(|m| &m.enchantments)),
+            initiations: initiations.collect(),
             powers: powers(rules, character),
             enhancements: techniques("enhancements", magic.map(|m| &m.enhancements)),
             groups: groups.collect(),

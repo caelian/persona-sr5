@@ -549,6 +549,7 @@ mod tests {
         character.magic = Some(toml::from_str(magic).unwrap());
         let text = plain(&standard(&rules, &character));
         assert!(text.contains("Further spirits"));
+        assert!(text.contains("1: Structured Spellcasting"));
         assert!(!text.contains("Magical groups"));
         // The spell's, and the preparation's as printed.
         assert_eq!(text.matches("F - 5").count(), 1);
