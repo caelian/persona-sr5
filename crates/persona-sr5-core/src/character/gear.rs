@@ -551,7 +551,11 @@ impl Character {
         cost.saturating_add(more.saturating_mul(pick.quantity.into()))
     }
 
+    /// What gear and lifestyles cost; in play what was paid or lost since creation.
     pub fn nuyen_spent(&self, rules: &Rules) -> u32 {
+        if let Some(career) = &self.career {
+            return career.nuyen_spent(rules);
+        }
         let gear = total(self.gear.iter().map(|p| self.cost_of(rules, p, None)));
         let upkeep = total(self.upkeep(rules).iter().map(|(_, cost)| *cost));
         gear.saturating_add(self.lifestyle_nuyen(rules))

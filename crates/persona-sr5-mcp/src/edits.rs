@@ -35,9 +35,9 @@ pub enum Edit {
     },
     /// Ends creation, once the player says so and the `problems` have no errors. Tell the player
     /// about the warnings before: what is unspent can be lost. Its limits no longer apply, points and priorities
-    /// are fixed, and each edit that raises or learns something pays the career price in Karma
-    /// and logs that in `career`. Undoing such an edit gives the Karma back. Sprites change
-    /// without Karma or log; what gear cost is not logged yet.
+    /// are fixed, and each edit that raises, learns or buys something pays the career price in
+    /// Karma or nuyen and logs that in `career`. Undoing such an edit gives it back. Sprites
+    /// change without Karma or log.
     StartCareer {},
     /// Back to the character as created: drops the log and all that came since. Only when the
     /// player asks for it.
@@ -329,21 +329,30 @@ pub enum Edit {
         pick: Box<GearPick>,
         #[serde(default)]
         into: gear::Place,
+        /// In play only. Ask the player what was paid: `{ "paid": nuyen }`, or `given` for
+        /// nothing; else it is the list price.
+        in_play: Option<InPlay>,
     },
     /// Changes the power in a qi focus, and with it the Force.
     SetFocusPower {
         place: gear::Place,
         power: PowerPick,
+        /// In play only, as for `buy-gear` and, for a lower one, `remove-gear`.
+        in_play: Option<InPlay>,
     },
     /// Parts that share the rating follow; not for a qi focus.
     SetGearRating {
         place: gear::Place,
         rating: u8,
+        /// In play only, as for `buy-gear` and, for a lower one, `remove-gear`.
+        in_play: Option<InPlay>,
     },
     /// How many are bought; of parts only spare clips and speed loaders can be several.
     SetGearQuantity {
         place: gear::Place,
         quantity: u8,
+        /// In play only, as for `buy-gear` and, for a lower one, `remove-gear`.
+        in_play: Option<InPlay>,
     },
     /// The price for one of an item with a `max-cost`.
     SetGearPrice {
@@ -354,6 +363,8 @@ pub enum Edit {
     SetGrade {
         place: gear::Place,
         grade: Grade,
+        /// In play only, as for `buy-gear` and, for a lower one, `remove-gear`.
+        in_play: Option<InPlay>,
     },
     /// What the item is made for; an item takes only one of these.
     SetGearPurpose {
@@ -374,6 +385,8 @@ pub enum Edit {
         strength: Option<u8>,
         agility: Option<u8>,
         side: Option<Side>,
+        /// In play only, as for `buy-gear` and, for a lower one, `remove-gear`.
+        in_play: Option<InPlay>,
     },
     /// What a weapon is held in, or the arm an implanted one is in; usually the main hand, or
     /// both for `two-handed` ones.
@@ -457,6 +470,10 @@ pub enum Edit {
     },
     RemoveGear {
         place: gear::Place,
+        /// In play only. Ask the player: `{ "sold": nuyen }`, usually 25 % of the list price;
+        /// `given` for lost or used up; else buying it is taken back, as a whole and with what
+        /// was paid.
+        in_play: Option<InPlay>,
     },
     /// For a month and one person until set-lifestyle; the first lifestyle is the primary one.
     AddLifestyle {
@@ -477,6 +494,9 @@ pub enum Edit {
         people: Option<u8>,
         /// The 1D6 lifestyle points of a lifestyle with `rolls-points`.
         rolled: Option<u8>,
+        /// In play only: `given` when what is less was used up or lost, else a purchase is
+        /// taken back; `{ "sold": nuyen }` for a permanent one.
+        in_play: Option<InPlay>,
     },
     SetPrimaryLifestyle {
         /// Its place in `lifestyle`.
@@ -485,6 +505,9 @@ pub enum Edit {
     RemoveLifestyle {
         /// Its place in `lifestyle`.
         lifestyle: usize,
+        /// In play only: `given` when what is less was used up or lost, else a purchase is
+        /// taken back; `{ "sold": nuyen }` for a permanent one.
+        in_play: Option<InPlay>,
     },
     /// Raises a category by levels bought with a lifestyle point each; needs the book `book/rf`.
     RaiseLifestyle {
@@ -508,6 +531,9 @@ pub enum Edit {
         /// The asset's place in the `entertainment` of the home.
         entertainment: Option<usize>,
         id: String,
+        /// In play only: `given` when what is less was used up or lost, else a purchase is
+        /// taken back; `{ "sold": nuyen }` for a permanent one.
+        in_play: Option<InPlay>,
     },
     /// Adds an asset, service or outing. Bought without points when those have run out and the
     /// rules allow that.
@@ -533,6 +559,9 @@ pub enum Edit {
         lifestyle: usize,
         /// Its place in the `entertainment` of the home.
         entertainment: usize,
+        /// In play only: `given` when what is less was used up or lost, else a purchase is
+        /// taken back; `{ "sold": nuyen }` for a permanent one.
+        in_play: Option<InPlay>,
     },
 }
 
@@ -555,12 +584,52 @@ pub fn apply(
 ) -> Result<(), String> {
     for (i, edit) in edits.iter().enumerate() {
         let before = c.clone();
-        make(rules, profiles, c, edit).map_err(|e| format!("edit {}: {e}", i + 1))?;
+        let how = in_play(c, edit).and_then(|how| {
+            make(rules, profiles, c, edit)?;
+            Ok(how)
+        });
+        let how = how.map_err(|e| format!("edit {}: {e}", i + 1))?;
         // The next one goes by what this one has left.
-        c.settle(&before, rules);
+        c.settle_as(&before, rules, how);
     }
     Ok(())
 }
+
+/// How the edit is said to have come about in play.
+fn in_play(c: &Character, edit: &Edit) -> Result<InPlay, String> {
+    let (how, goods) = match edit {
+        Edit::AddContact { in_play, .. }
+        | Edit::RemoveContact { in_play, .. }
+        | Edit::AddQuality { in_play, .. }
+        | Edit::SetQuality { in_play, .. }
+        | Edit::RemoveQuality { in_play, .. }
+        | Edit::BondFocus { in_play, .. } => (*in_play, false),
+        Edit::BuyGear { in_play, .. }
+        | Edit::SetFocusPower { in_play, .. }
+        | Edit::SetGearRating { in_play, .. }
+        | Edit::SetGearQuantity { in_play, .. }
+        | Edit::SetGrade { in_play, .. }
+        | Edit::CustomizeLimb { in_play, .. }
+        | Edit::RemoveGear { in_play, .. }
+        | Edit::SetLifestyle { in_play, .. }
+        | Edit::RemoveLifestyle { in_play, .. }
+        | Edit::RemoveLifestyleOption { in_play, .. }
+        | Edit::RemoveEntertainment { in_play, .. } => (*in_play, true),
+        _ => (None, false),
+    };
+    let Some(how) = how else {
+        return Ok(InPlay::Edited);
+    };
+    if c.career.is_none() {
+        return Err(NOT_STARTED.into());
+    }
+    if !goods && matches!(how, InPlay::Paid(_) | InPlay::Sold(_)) {
+        return Err("only goods are paid or sold for nuyen".into());
+    }
+    Ok(how)
+}
+
+const NOT_STARTED: &str = "the character's career has not started";
 
 fn known(rules: &Rules, category: &str, id: &str) -> Result<(), String> {
     let text = rules.text(category, id);
@@ -595,9 +664,7 @@ fn checked(
 }
 
 fn career_of(c: &mut Character) -> Result<&mut Career, String> {
-    c.career
-        .as_mut()
-        .ok_or("the character's career has not started".into())
+    c.career.as_mut().ok_or(NOT_STARTED.into())
 }
 
 /// Whether the edit is about what creation gives or takes: that stays as it was in play.
@@ -796,7 +863,7 @@ fn make(
             name,
             connection,
             loyalty,
-            in_play,
+            ..
         } => {
             let new = Contact {
                 name: name.clone(),
@@ -804,7 +871,7 @@ fn make(
                 loyalty: *loyalty,
             };
             check_contact(rules, c, &new)?;
-            as_in_play(rules, c, *in_play, |c| c.contacts.push(new))?;
+            c.contacts.push(new);
         }
         Edit::SetContact {
             contact: place,
@@ -821,13 +888,11 @@ fn make(
             check_contact(rules, c, &new)?;
             c.contacts[*place] = new;
         }
-        Edit::RemoveContact { contact, in_play } => {
+        Edit::RemoveContact { contact, .. } => {
             at(&c.contacts, *contact, "contact")?;
-            as_in_play(rules, c, *in_play, |c| {
-                c.contacts.remove(*contact);
-            })?;
+            c.contacts.remove(*contact);
         }
-        Edit::AddQuality { pick, in_play } => {
+        Edit::AddQuality { pick, .. } => {
             let quality = plain_quality(rules, pick)?;
             if quality.creation_only && c.career.is_some() {
                 return Err(format!(
@@ -839,14 +904,12 @@ fn make(
                 return Err(format!("quality `{}` is listed already", pick.id));
             }
             let pick = (**pick).clone();
-            as_in_play(rules, c, *in_play, |c| {
-                qualities::add(rules, c, pick, quality.repeatable)
-            })?;
+            qualities::add(rules, c, pick, quality.repeatable);
         }
         Edit::SetQuality {
             quality: place,
             pick,
-            in_play,
+            ..
         } => {
             let old = at(&c.qualities, *place, "quality")?;
             if old.id != pick.id {
@@ -857,21 +920,15 @@ fn make(
                 return Err(format!("quality `{}` is listed like that already", pick.id));
             }
             let new = (**pick).clone();
-            let mut changed = c.clone();
-            checked(rules, &mut changed, |c| c.qualities[*place] = new.clone())?;
-            as_in_play(rules, c, *in_play, |c| c.qualities[*place] = new)?;
+            checked(rules, c, |c| c.qualities[*place] = new)?;
         }
-        Edit::RemoveQuality {
-            id,
-            quality,
-            in_play,
-        } => {
+        Edit::RemoveQuality { id, quality, .. } => {
             let places = c.qualities.iter().enumerate().filter(|(_, q)| q.id == *id);
             let places = places.map(|(i, _)| i);
             let places: Vec<_> = places.filter(|i| quality.is_none_or(|q| q == *i)).collect();
             match places[..] {
                 [] => return Err(format!("the character has no quality `{id}` there")),
-                [place] => as_in_play(rules, c, *in_play, |c| qualities::remove(rules, c, place))?,
+                [place] => qualities::remove(rules, c, place),
                 _ => {
                     return Err(format!(
                         "quality `{id}` is there more than once: give its place as `quality`"
@@ -948,8 +1005,8 @@ fn make(
             within("the Karma", *karma, 0..=c.gear_karma_max(rules))?;
             c.gear_karma = *karma;
         }
-        Edit::BuyGear { pick, into } => buy_gear(rules, c, pick, into)?,
-        Edit::SetFocusPower { place, power } => {
+        Edit::BuyGear { pick, into, .. } => buy_gear(rules, c, pick, into)?,
+        Edit::SetFocusPower { place, power, .. } => {
             let gear = gear_at(c, place)?.gear(rules);
             if !gear.is_some_and(holds_power) {
                 return Err("the item holds no power".into());
@@ -957,7 +1014,7 @@ fn make(
             known(rules, "adept-powers", &power.id)?;
             gear::edit_at(c, place, |p| gear::set_power(rules, p, power.clone()));
         }
-        Edit::SetGearRating { place, rating } => {
+        Edit::SetGearRating { place, rating, .. } => {
             let pick = gear_at(c, place)?;
             if pick.factory {
                 return Err("its rating is the one it is sold with".into());
@@ -972,11 +1029,13 @@ fn make(
             within("the rating", *rating, min..=max)?;
             gear::edit_at(c, place, |p| gear::set_rating(rules, p, *rating));
         }
-        Edit::SetGearQuantity { place, quantity } => {
+        Edit::SetGearQuantity {
+            place, quantity, ..
+        } => {
             gear_details::set_quantity(rules, c, place, *quantity)?;
         }
         Edit::SetGearPrice { place, price } => gear_details::set_price(rules, c, place, *price)?,
-        Edit::SetGrade { place, grade } => {
+        Edit::SetGrade { place, grade, .. } => {
             gear_at(c, place)?;
             checked(rules, c, |c| gear::edit_at(c, place, |p| p.grade = *grade))?;
         }
@@ -986,6 +1045,7 @@ fn make(
             strength,
             agility,
             side,
+            ..
         } => {
             let gear = gear_at(c, place)?.gear(rules);
             let limb = gear.and_then(|g| g.limb);
@@ -1134,16 +1194,14 @@ fn make(
             }
             gear::set_modifications(c, place, modifications.clone());
         }
-        Edit::BondFocus { place, on, in_play } => {
+        Edit::BondFocus { place, on, .. } => {
             let gear = gear_at(c, place)?.gear(rules);
             if !gear.is_some_and(Gear::is_focus) {
                 return Err("the item is no focus".into());
             }
-            as_in_play(rules, c, *in_play, |c| {
-                gear::edit_at(c, place, |p| p.bonded = *on);
-            })?;
+            gear::edit_at(c, place, |p| p.bonded = *on);
         }
-        Edit::RemoveGear { place } => {
+        Edit::RemoveGear { place, .. } => {
             if gear_at(c, place)?.factory {
                 return Err("it is sold with what it is in, or comes with a quality".into());
             }
@@ -1159,23 +1217,6 @@ fn make(
         | Edit::AddEntertainment { .. }
         | Edit::SetEntertainment { .. }
         | Edit::RemoveEntertainment { .. } => lifestyles::make(rules, c, edit)?,
-    }
-    Ok(())
-}
-
-/// Makes the change as what it was in play, if that is said.
-fn as_in_play(
-    rules: &Rules,
-    c: &mut Character,
-    how: Option<InPlay>,
-    change: impl FnOnce(&mut Character),
-) -> Result<(), String> {
-    match how {
-        None => change(c),
-        Some(how) => {
-            career_of(c)?;
-            c.change_in_play(rules, how, change);
-        }
     }
     Ok(())
 }

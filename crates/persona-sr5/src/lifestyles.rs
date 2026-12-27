@@ -23,7 +23,7 @@ pub(super) fn lifestyles(rules: &Rules, character: &Character, cx: &mut Context<
     let summary = div()
         .v_flex()
         .flex_1()
-        .children((!spent.is_empty()).then(|| heading(tr!("Spent"), cx)))
+        .children((!spent.is_empty()).then(|| heading(costs_title(character), cx)))
         .children(spent);
     let rows: Vec<_> = picks
         .enumerate()
@@ -213,10 +213,9 @@ fn lifestyle_row(
         .child(remove_button(
             format!("lifestyle-{i}-remove"),
             cx,
-            move |this, _, cx| {
-                this.edit(cx, |c| {
-                    c.lifestyles.remove(i);
-                })
+            move |this, window, cx| {
+                let remove = rules_action(move |_, c| drop(c.lifestyles.remove(i)));
+                remove(this, window, cx)
             },
         ));
 
@@ -242,7 +241,7 @@ fn lifestyle_row(
         // For as much as this many it is permanent.
         let max = (PERMANENT_MONTHS - 1).max(pick.months);
         let id = format!("lifestyle-{i}-months");
-        let months = stepper(id, pick.months, least..=max, cx, set(|p, n| p.months = n));
+        let months = asking_stepper(id, pick.months, least..=max, cx, set(|p, n| p.months = n));
         labelled(tr!("Months"), months, cx)
     });
     let permanent = checkbox(
@@ -636,9 +635,8 @@ fn removes(
     cx: &mut Context<Persona>,
     remove: impl Fn(&Rules, &mut Character) + 'static,
 ) -> Button {
-    remove_button(id, cx, move |this, _, cx| {
-        edit_with_rules(this, cx, &remove)
-    })
+    let remove = rules_action(remove);
+    remove_button(id, cx, move |this, window, cx| remove(this, window, cx))
 }
 
 /// The row with its rules in a tooltip, if it has any.

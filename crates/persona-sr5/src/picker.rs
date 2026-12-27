@@ -261,16 +261,14 @@ fn pane(
             let Ok(action) = &details.action else {
                 return;
             };
-            // First, as it gives the focus back that a dialog of the action takes.
+            // First, as both move the focus that a dialog of the action takes.
             if let Some(popover) = &closes {
                 popover.update(cx, |popover, cx| popover.dismiss(window, cx));
+            } else {
+                // The next row may move up.
+                narrow(&list, window, cx, |_| {});
             }
             persona.update(cx, |this, cx| action(this, window, cx));
-            if closes.is_some() {
-                return;
-            }
-            // The next row may have moved up.
-            narrow(&list, window, cx, |_| {});
         });
     let body = div()
         .id("picker-details")

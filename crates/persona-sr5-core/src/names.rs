@@ -4,7 +4,7 @@ use crate::character::{
     Advance, Base, BasePart, Bonus, Character, ComplexFormPick, Contact, CreationMethod,
     EntertainmentPick, Entry, Essence, Formula, GearPick, Initiative, KnowledgeKind, Level,
     LifestylePick, MentorSide, PowerPick, QualityPick, RitualPick, Scope, Side, Source,
-    Specialized, ritual_spirit,
+    Specialized, changed_part, ritual_spirit,
 };
 use crate::rules::{
     AdeptPower, Attribute, Book, GearChoice, Limit, MatrixAttribute, QualityKind, RAW, Rules,
@@ -290,6 +290,12 @@ pub fn entry_label(rules: &Rules, entry: &Entry) -> String {
             quality_change(rules, before.as_deref(), after.as_deref())
         }
         Advance::Contact { before, after } => contact_change(before.as_ref(), after.as_ref()),
+        Advance::Gear { before, after } => {
+            gear_change(rules, before.as_deref(), after.as_deref(), entry.nuyen)
+        }
+        Advance::Lifestyle { before, after } => {
+            lifestyle_change(rules, before.as_deref(), after.as_deref(), entry.nuyen)
+        }
         Advance::Focus {
             id,
             force,
@@ -364,6 +370,94 @@ fn contact_change(before: Option<&Contact>, after: Option<&Contact>) -> String {
         connection = rating(|c| c.connection),
         loyalty = rating(|c| c.loyalty)
     )
+}
+
+/// "Ares Predator V", "Silencer (Ares Predator V)", "Medkit Rating 3 → 4" or "Regular rounds
+/// × 5 → 4, lost or used up".
+fn gear_change(
+    rules: &Rules,
+    before: Option<&GearPick>,
+    after: Option<&GearPick>,
+    nuyen: i32,
+) -> String {
+    let (before, after, host) = match (before, after) {
+        (Some(before), Some(after)) => changed_part(before, after),
+        _ => (before, after, None),
+    };
+    let Some(pick) = after.or(before) else {
+        return String::new();
+    };
+    let mut label = gear_label(rules, pick);
+    let mut less = after.is_none();
+    if let (Some(old), Some(new)) = (before, after) {
+        let rated = |p: &GearPick| p.rating.unwrap_or(0);
+        if old.quantity != new.quantity {
+            label += &format!(" × {} → {}", old.quantity, new.quantity);
+            less = new.quantity < old.quantity;
+        } else if rated(old) != rated(new) {
+            let (old, new) = (rated(old), rated(new));
+            label += &format!(" {} {old} → {new}", tr!("Rating"));
+            less = new < old;
+        } else {
+            label = tr!("{item} changed", item = label);
+        }
+    } else {
+        if let Some(rating) = pick.rating {
+            label += &format!(" {rating}");
+        }
+        if pick.quantity > 1 {
+            label += &format!(" × {}", pick.quantity);
+        }
+    }
+    if let Some(host) = host {
+        label += &format!(" ({})", display_name(rules, "gear", &host.id));
+    }
+    with_end(label, less, nuyen)
+}
+
+/// "Low", "Low 1 → 2 months" or "Low → Middle".
+fn lifestyle_change(
+    rules: &Rules,
+    before: Option<&LifestylePick>,
+    after: Option<&LifestylePick>,
+    nuyen: i32,
+) -> String {
+    let months = |pick: &LifestylePick| match pick.permanent {
+        true => tr!("permanent").to_owned(),
+        false if pick.months == 1 => format!("1 {}", tr!("month")),
+        false => format!("{} {}", pick.months, tr!("months")),
+    };
+    let Some(pick) = after.or(before) else {
+        return String::new();
+    };
+    let home = tr!(
+        "Lifestyle {home}",
+        home = lifestyle_label(rules, before.unwrap_or(pick))
+    );
+    let less = match (before, after) {
+        (Some(old), Some(new)) => new.months_paid() < old.months_paid(),
+        _ => after.is_none(),
+    };
+    let label = match (before, after) {
+        (Some(old), Some(new)) if old.id != new.id => {
+            format!("{home} → {}", lifestyle_label(rules, new))
+        }
+        (Some(old), Some(new)) if old.months_paid() != new.months_paid() => {
+            format!("{home}: {} → {}", months(old), months(new))
+        }
+        (Some(_), Some(_)) => tr!("{item} changed", item = home),
+        _ => format!("{home}: {}", months(pick)),
+    };
+    with_end(label, less, nuyen)
+}
+
+/// Adds how goods went, if they did.
+fn with_end(label: String, less: bool, nuyen: i32) -> String {
+    match nuyen {
+        1.. => tr!("{item}, sold", item = label),
+        0 if less => tr!("{item}, lost or used up", item = label),
+        _ => label,
+    }
 }
 
 /// What was bought in play or came in, with its price: "Body 4 (-20 Karma)".

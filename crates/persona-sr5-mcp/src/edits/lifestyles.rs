@@ -17,7 +17,7 @@ pub fn make(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), String>
             home(c, *lifestyle)?;
             edit::set_primary_lifestyle(c, *lifestyle);
         }
-        Edit::RemoveLifestyle { lifestyle } => {
+        Edit::RemoveLifestyle { lifestyle, .. } => {
             home(c, *lifestyle)?;
             c.lifestyles.remove(*lifestyle);
         }
@@ -55,6 +55,7 @@ pub fn make(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), String>
             lifestyle,
             entertainment: asset,
             id,
+            ..
         } => {
             let pick = home(c, *lifestyle)?;
             asset.map(|n| entertainment(pick, n)).transpose()?;
@@ -111,6 +112,7 @@ pub fn make(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), String>
         Edit::RemoveEntertainment {
             lifestyle,
             entertainment: place,
+            ..
         } => {
             entertainment(home(c, *lifestyle)?, *place)?;
             c.lifestyles[*lifestyle].entertainments.remove(*place);

@@ -1,12 +1,15 @@
 //! What became of a character since creation: a log of what was earned and what it bought.
 
+use super::gear::total;
 use super::*;
 use crate::edit::attribute_start;
 use crate::names::skill_label;
 
 mod changes;
+mod goods;
 
 pub use changes::InPlay;
+pub use goods::{Trade, changed_part};
 
 /// The time in play. The document stays the character as they are now.
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize, JsonSchema)]
@@ -103,6 +106,20 @@ pub enum Advance {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         after: Option<Contact>,
     },
+    /// An item with all its parts, without what costs nothing, such as whether it is worn.
+    /// Bought without `before`, gone without `after`.
+    Gear {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        before: Option<Box<GearPick>>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        after: Option<Box<GearPick>>,
+    },
+    Lifestyle {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        before: Option<Box<LifestylePick>>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        after: Option<Box<LifestylePick>>,
+    },
     /// A focus, bonded or not any more.
     Focus {
         id: String,
@@ -143,13 +160,18 @@ impl Career {
         (-sum(true), self.karma_carried(rules) + sum(false))
     }
 
-    // shortcut: what gear costs now is compared with what it cost at creation, until purchases
-    // and sales in play have entries of their own.
+    /// What carried over and what came in, by rewards and sales.
     pub(super) fn nuyen(&self, rules: &Rules) -> u32 {
-        let spent = i64::from(self.created.nuyen_spent(rules));
-        let came_in: i64 = self.log.iter().map(|e| i64::from(e.nuyen)).sum();
-        let nuyen = (spent + self.nuyen_carried(rules) + came_in).max(0);
-        u32::try_from(nuyen).unwrap_or(u32::MAX)
+        let carried = u32::try_from(self.nuyen_carried(rules)).unwrap_or(0);
+        let came_in = self.log.iter().filter(|e| e.nuyen > 0);
+        total(came_in.map(|e| e.nuyen.unsigned_abs())).saturating_add(carried)
+    }
+
+    /// What was paid or lost, and what creation spent too much by rules changed since.
+    pub(super) fn nuyen_spent(&self, rules: &Rules) -> u32 {
+        let owed = u32::try_from(-self.nuyen_carried(rules)).unwrap_or(0);
+        let went = self.log.iter().filter(|e| e.nuyen < 0);
+        total(went.map(|e| e.nuyen.unsigned_abs())).saturating_add(owed)
     }
 
     /// The rating left when the steps up to `rating` that `bought` stands for are given back.
@@ -294,7 +316,8 @@ impl Character {
         self.settle_as(&before, rules, how);
     }
 
-    fn settle_as(&mut self, before: &Character, rules: &Rules, how: InPlay) {
+    /// [`settle`](Self::settle) for a change that came about like this in play.
+    pub fn settle_as(&mut self, before: &Character, rules: &Rules, how: InPlay) {
         self.settle_groups(rules);
         if before.career != self.career {
             return;
@@ -309,6 +332,7 @@ impl Character {
         self.log_qualities(before, rules, &mut career, how);
         self.log_contacts(before, &mut career, how);
         self.log_foci(before, rules, &mut career, how);
+        self.log_goods(before, rules, &mut career, how);
         self.career = Some(career);
     }
 

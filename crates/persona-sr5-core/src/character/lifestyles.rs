@@ -298,6 +298,15 @@ impl Character {
     /// (Hard Targets p.139-140). Everyone has the assets, services and outings are the
     /// character's own.
     pub fn lifestyle_costs<'a>(&'a self, rules: &'a Rules) -> Vec<LifestyleCost<'a>> {
+        self.costs_of_homes(rules, &self.lifestyles)
+    }
+
+    /// What these lifestyles cost the character.
+    pub(super) fn costs_of_homes<'a>(
+        &'a self,
+        rules: &'a Rules,
+        homes: &'a [LifestylePick],
+    ) -> Vec<LifestyleCost<'a>> {
         let higher = self.stat_bonus(rules, Stat::LifestyleLevel);
         let surcharges = self.lifestyle_effects(rules, &Stat::LifestyleCost);
         let cost = |pick: &'a LifestylePick| {
@@ -367,7 +376,7 @@ impl Character {
                 total: month.saturating_mul(pick.months_paid().into()),
             }
         };
-        self.lifestyles.iter().map(cost).collect()
+        homes.iter().map(cost).collect()
     }
 
     /// The nuyen of all lifestyles, for all months paid.

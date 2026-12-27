@@ -197,7 +197,7 @@ pub(super) fn gear(
     let costs = costs.map(|(area, cost)| line(area, nuyen(cost), false, cx));
     let costs: Vec<_> = costs.collect();
     let costs = (!costs.is_empty()).then(|| {
-        let title = heading(tr!("Spent"), cx);
+        let title = heading(costs_title(character), cx);
         div().v_flex().flex_1().child(title).children(costs)
     });
     let areas = GearArea::ALL.map(|area| TabItem::new().label(area.name()));
@@ -301,6 +301,14 @@ pub(super) fn gear(
         )
         .child(div().h_flex().child(switch))
         .child(list)
+}
+
+/// In play what goods cost by the list is not what was spent.
+pub(super) fn costs_title(character: &Character) -> &'static str {
+    match character.career {
+        Some(_) => tr!("List price"),
+        None => tr!("Spent"),
+    }
 }
 
 /// What is left of the nuyen, for gear and lifestyles alike.
@@ -578,7 +586,7 @@ fn limb_row(
     for attribute in LIMB_ATTRIBUTES {
         let base = pick.limb_base(attribute)?;
         let at = place.clone();
-        let steps = stepper(
+        let steps = asking_stepper(
             format!("gear-{place:?}-{attribute:?}"),
             base,
             limb_range(rules, character, attribute),
@@ -963,7 +971,13 @@ fn row(
                 title = title.child(note(own.into(), cx));
             }
             let range = near(rating, [min, max]);
-            steps = steps.child(stepper(format!("{id}-rating"), rating, range, cx, set));
+            steps = steps.child(asking_stepper(
+                format!("{id}-rating"),
+                rating,
+                range,
+                cx,
+                set,
+            ));
         } else if let Some((level, range)) = power_levels(rules, pick) {
             let place = at();
             let set = move |rules: &Rules, c: &mut Character, n| {
@@ -971,7 +985,7 @@ fn row(
             };
             title = title.child(note(tr!("Level").into(), cx));
             let range = near(level, range);
-            steps = steps.child(stepper(format!("{id}-level"), level, range, cx, set));
+            steps = steps.child(asking_stepper(format!("{id}-level"), level, range, cx, set));
         }
         if let Some(rating) = pick.rating.filter(|_| pick.factory) {
             steps = steps.h_flex().justify_center().child(rating.to_string());
@@ -986,7 +1000,7 @@ fn row(
             let place = at();
             let set = move |_: &Rules, c: &mut Character, n| edit_at(c, &place, |p| p.quantity = n);
             let range = near(pick.quantity, [1, u8::MAX]);
-            steps = steps.child(stepper(
+            steps = steps.child(asking_stepper(
                 format!("{id}-quantity"),
                 pick.quantity,
                 range,
@@ -1528,22 +1542,31 @@ fn offers(rules: &Rules, character: &Character, area: GearArea, left: i64) -> Ve
         let here = g.sold_alone() && GearArea::of(g.category) == area && !replaced(g);
         here && allowed(rules, character, "gear", &g.id)
     };
-    rules
-        .gear
-        .iter()
-        .filter(sold)
-        .map(|gear| {
-            let price = lowest_price(gear, character.cost_of(rules, &new_pick(gear), None));
-            let pick = GearPick {
-                side: character.side_for(rules, gear),
-                ..new_pick(gear)
-            };
-            Offer {
-                group: Some(gear.category.title().to_string()),
-                ..gear_offer(rules, character, pick, price, left, Vec::new())
-            }
-        })
-        .collect()
+    let offers = rules.gear.iter().filter(sold).map(|gear| {
+        let price = lowest_price(gear, character.cost_of(rules, &new_pick(gear), None));
+        let pick = GearPick {
+            side: character.side_for(rules, gear),
+            ..new_pick(gear)
+        };
+        Offer {
+            group: Some(gear.category.title().to_string()),
+            ..gear_offer(rules, character, pick, price, left, Vec::new())
+        }
+    });
+    without_limit(character, offers.collect())
+}
+
+/// In play the filter starts with everything, as no availability is too high.
+fn without_limit(character: &Character, mut offers: Vec<Offer>) -> Vec<Offer> {
+    if character.career.is_some() {
+        let avails = offers.iter_mut().filter_map(|o| o.avail.as_mut());
+        let mut avails: Vec<_> = avails.collect();
+        let highest = avails.iter().map(|(avail, _)| *avail).max().unwrap_or(0);
+        for (_, limit) in &mut avails {
+            *limit = highest;
+        }
+    }
+    offers
 }
 
 /// The picker entry of the item for `place`, see `buy`.
@@ -1665,7 +1688,8 @@ fn draft_details(
     let shown = finished.as_ref().unwrap_or(pick);
     let cost = character.cost_of(rules, shown, host);
     let mut bought = character.clone();
-    buy(rules, &mut bought, place, shown.clone());
+    let into = |c: &mut Character| buy(rules, c, place, shown.clone());
+    bought.change_in_play(rules, InPlay::Bought, into);
     let after = nuyen_left(rules, &bought);
     // A part may push the item it goes into beyond the limit.
     let excess = character.gear_excess(rules, shown).or_else(|| {
@@ -1775,11 +1799,9 @@ fn draft_details(
         None => barred(rules, character, shown),
     };
     let place = place.clone();
-    let action = misfit.map_or(finished, Err).map(|pick| -> MenuAction {
-        Rc::new(move |this, _, cx| {
-            edit_with_rules(this, cx, |r, c| buy(r, c, &place, pick.clone()))
-        })
-    });
+    let action = misfit
+        .map_or(finished, Err)
+        .map(|pick| -> MenuAction { rules_action(move |r, c| buy(r, c, &place, pick.clone())) });
     Some(Details {
         body: body.into_any_element(),
         button: tr!("Buy"),
@@ -2199,6 +2221,7 @@ fn add_part(
             }
         })
         .collect();
+    let parts = without_limit(character, parts);
     picker(id, tr!("Add part"), parts, cx)
 }
 

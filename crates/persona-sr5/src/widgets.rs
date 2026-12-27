@@ -500,6 +500,21 @@ pub(super) fn priced_stepper(
     })
 }
 
+/// A `stepper` that goes by [`rules_action`], for what may cost nuyen in play.
+pub(super) fn asking_stepper(
+    id: String,
+    value: u8,
+    range: std::ops::RangeInclusive<u8>,
+    cx: &mut Context<Persona>,
+    set: impl Fn(&Rules, &mut Character, u8) + 'static,
+) -> Div {
+    let set = Rc::new(set);
+    steps(id, value, range, cx, move |this, window, cx, to| {
+        let set = set.clone();
+        rules_action(move |r, c| set(r, c, to))(this, window, cx)
+    })
+}
+
 /// A `stepper` whose clicks hand the new value to `set`.
 pub(super) fn steps(
     id: String,

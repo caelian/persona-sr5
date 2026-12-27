@@ -103,7 +103,7 @@ fn signed(n: i64) -> String {
 }
 
 /// "+3,000¥"
-fn nuyen_change(amount: i64) -> String {
+pub(super) fn nuyen_change(amount: i64) -> String {
     let sign = if amount > 0 { "+" } else { "" };
     format!("{sign}{}", signed_nuyen(amount))
 }
@@ -164,20 +164,20 @@ fn parse_change(text: &str) -> Option<i32> {
 }
 
 /// A `rules_action` that first asks how it came about in play, where that makes a difference:
-/// taken back, paid for or, for what `goes`, without Karma.
+/// taken back, paid for or, for what `goes`, without Karma; of goods, for how many nuyen.
 pub(super) fn played_action(
     goes: bool,
     set: impl Fn(&Rules, &mut Character) + 'static,
 ) -> MenuAction {
-    let set = Rc::new(set);
+    let set: Change = Rc::new(set);
     Rc::new(move |this, window, cx| {
         let (Ok(rules), Some(character)) = (&this.rules, &this.character) else {
             return;
         };
-        let action = |how| {
-            let set = set.clone();
-            settled_action(move |r, c| c.change_in_play(r, how, |c| set(r, c)))
-        };
+        if let Some(deal) = Deal::of(rules, character, &*set) {
+            return ask_deal(deal, set.clone(), window, cx);
+        }
+        let action = |how| in_play_action(how, set.clone());
         let ways = ways_in_play(rules, character, goes, &*set);
         if ways.len() < 2 {
             return action(InPlay::Edited)(this, window, cx);
@@ -209,6 +209,14 @@ pub(super) fn played_action(
     })
 }
 
+/// An edit whose way in play is still to be settled.
+pub(super) type Change = Rc<dyn Fn(&Rules, &mut Character)>;
+
+/// The change as what it was in play.
+pub(super) fn in_play_action(how: InPlay, set: Change) -> MenuAction {
+    settled_action(move |r, c| c.change_in_play(r, how, |c| set(r, c)))
+}
+
 /// How the change can have come about in play, each with the Karma it brings; only those that
 /// differ in what they leave.
 fn ways_in_play(
@@ -229,7 +237,7 @@ fn ways_in_play(
         let fits = match how {
             InPlay::Edited => true,
             InPlay::Bought => karma < 0,
-            InPlay::Given => goes,
+            _ => goes,
         };
         if fits && ways.iter().all(|(_, _, other)| *other != after) {
             ways.push((how, karma, after));

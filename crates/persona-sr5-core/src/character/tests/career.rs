@@ -1,5 +1,5 @@
 use super::*;
-use crate::edit::*;
+use crate::edit::{gear, *};
 
 /// Point-buy human with a group, a skill beside it and a spell to learn.
 fn started(rules: &Rules) -> Character {
@@ -414,7 +414,7 @@ fn a_focus_is_bonded_for_karma() {
     let mut c = started(&rules);
     let focus = GearPick {
         rating: Some(2),
-        ..crate::edit::gear::new_pick(rules.gear.iter().find(|g| g.id == "focus/power").unwrap())
+        ..item(&rules, "focus/power")
     };
     c.gear.push(focus);
     let bond = |on: bool| move |c: &mut Character| c.gear[0].bonded = on;
@@ -436,7 +436,8 @@ fn a_focus_is_bonded_for_karma() {
     // With the focus the Karma is gone.
     let mut c = bonded.clone();
     assert_eq!(edited(&rules, &mut c, |c| c.gear.clear()), 0);
-    assert_eq!(log(&rules, &c).len(), 1);
+    let texts = [texts[0], "Power focus 2, lost or used up"];
+    assert_eq!(log(&rules, &c), texts);
 
     // One bonded at creation: giving that up is logged, to be taken back.
     let mut c = bonded;
@@ -449,4 +450,122 @@ fn a_focus_is_bonded_for_karma() {
     assert_eq!(log(&rules, &c), ["Power focus 2 no longer bonded"]);
     assert_eq!(edited(&rules, &mut c, bond(true)), 0);
     assert!(log(&rules, &c).is_empty());
+}
+
+fn item(rules: &Rules, id: &str) -> GearPick {
+    gear::new_pick(rules.gear.iter().find(|g| g.id == id).unwrap())
+}
+
+/// Nuyen left.
+fn purse(rules: &Rules, c: &Character) -> i64 {
+    i64::from(c.nuyen(rules)) - i64::from(c.nuyen_spent(rules))
+}
+
+#[test]
+fn gear_is_logged_with_what_was_paid_and_how_it_went() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    let predator = item(&rules, "weapon/ares-predator-v");
+    let list = i64::from(predator.cost(&rules));
+    let had = purse(&rules, &c);
+    let trade = |c: &mut Character, how, change: &dyn Fn(&mut Character)| {
+        let before = purse(&rules, c);
+        c.change_in_play(&rules, how, change);
+        purse(&rules, c) - before
+    };
+    let buy = |c: &mut Character| gear::buy(&rules, c, &vec![], predator.clone());
+    let remove = |c: &mut Character| gear::remove(c, &vec![0]);
+
+    // At the list price, taken back whole however it is worn.
+    assert_eq!(trade(&mut c, InPlay::Edited, &buy), -list);
+    assert_eq!(
+        trade(&mut c, InPlay::Edited, &|c| c.gear[0].stowed = true),
+        0
+    );
+    assert_eq!(log(&rules, &c).len(), 1);
+    assert_eq!(trade(&mut c, InPlay::Edited, &remove), list);
+    assert!(log(&rules, &c).is_empty());
+
+    // At another price, with a part that cost its own; both come back together.
+    assert_eq!(trade(&mut c, InPlay::Paid(900), &buy), -900);
+    let silencer = item(&rules, "accessory/silencer");
+    let part = i64::from(silencer.cost(&rules));
+    let fit = |c: &mut Character| gear::buy(&rules, c, &vec![0], silencer.clone());
+    assert_eq!(trade(&mut c, InPlay::Edited, &fit), -part);
+    let mut mistake = c.clone();
+    assert_eq!(trade(&mut mistake, InPlay::Edited, &remove), 900 + part);
+    assert_eq!(purse(&rules, &mistake), had);
+
+    // Sold, what was paid stays paid.
+    let mut before = c.clone();
+    remove(&mut before);
+    let gone = before.trade_since(&c, &rules);
+    assert_eq!(i64::from(gone.gone), list + part);
+    assert!(gone.fenceable && gone.bought == 0);
+    assert_eq!(trade(&mut c, InPlay::Sold(200), &remove), 200);
+    let [bought, fitted, sold] = &log(&rules, &c)[..] else {
+        panic!("{:?}", log(&rules, &c));
+    };
+    assert!(bought.ends_with("(-900 nuyen)"), "{bought}");
+    assert!(fitted.contains("(Ares Predator V)"), "{fitted}");
+    assert!(sold.ends_with(", sold (+200 nuyen)"), "{sold}");
+}
+
+#[test]
+fn spent_gear_returns_nothing_and_counts_against_the_budget() {
+    let (rules, _) = rules_and_human();
+    let (_, mut c) = rules_and_human();
+    c.attributes = NATURAL.map(|a| (a, 3)).into();
+    c.gear_karma = 5;
+    c.gear.push(GearPick {
+        quantity: 2,
+        ..item(&rules, "medical/trauma-patch")
+    });
+    begin(&mut c);
+    let had = purse(&rules, &c);
+    let use_one = |c: &mut Character| c.gear[0].quantity -= 1;
+    c.change_in_play(&rules, InPlay::Given, use_one);
+    assert_eq!(purse(&rules, &c), had);
+    assert_eq!(log(&rules, &c), ["Trauma patch × 2 → 1, lost or used up"]);
+    // Another one is not the old one back.
+    let one_more = |c: &mut Character| c.gear[0].quantity += 1;
+    c.change_in_play(&rules, InPlay::Edited, one_more);
+    assert_eq!(purse(&rules, &c), had - 500);
+    c.change_in_play(&rules, InPlay::Given, one_more);
+    assert_eq!((purse(&rules, &c), log(&rules, &c).len()), (had - 500, 3));
+
+    // A loss of more than there is shows, too.
+    add_reward(&mut c, "Robbed".into(), 0, -90_000);
+    assert_eq!(purse(&rules, &c), had - 90_500);
+    let errors = c.problems(&rules).errors.texts();
+    assert!(errors.iter().any(|e| e.starts_with("gear: ")), "{errors:?}");
+}
+
+#[test]
+fn a_lifestyle_is_paid_by_the_month() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    let had = purse(&rules, &c);
+    let home = LifestylePick::new("lifestyle/low".into());
+    c.change_in_play(&rules, InPlay::Edited, |c| c.lifestyles.push(home));
+    c.change_in_play(&rules, InPlay::Edited, |c| c.lifestyles[0].months = 2);
+    assert_eq!(purse(&rules, &c), had - 4000);
+    // A month lived is gone, one paid by mistake comes back.
+    let mut lived = c.clone();
+    lived.change_in_play(&rules, InPlay::Given, |c| c.lifestyles[0].months = 1);
+    assert_eq!(purse(&rules, &lived), had - 4000);
+    let texts = [
+        "Lifestyle Low: 1 month (-2000 nuyen)",
+        "Lifestyle Low: 1 month → 2 months (-2000 nuyen)",
+        "Lifestyle Low: 2 months → 1 month, lost or used up",
+    ];
+    assert_eq!(log(&rules, &lived), texts);
+    lived.change_in_play(&rules, InPlay::Edited, |c| c.lifestyles[0].months = 2);
+    assert_eq!(purse(&rules, &lived), had - 6000);
+    // A name changes nothing about it.
+    c.change_in_play(&rules, InPlay::Edited, |c| {
+        c.lifestyles[0].name = "Attic".into()
+    });
+    c.change_in_play(&rules, InPlay::Edited, |c| c.lifestyles[0].months = 1);
+    assert_eq!(purse(&rules, &c), had - 2000);
 }

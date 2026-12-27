@@ -34,7 +34,7 @@ impl Character {
     }
 
     /// Nuyen to spend: the Resources priority's and what Karma was turned into; in play what
-    /// creation used of it and left, and what came in since.
+    /// carried over and what came in since.
     pub fn nuyen(&self, rules: &Rules) -> u32 {
         if let Some(career) = &self.career {
             return career.nuyen(rules);

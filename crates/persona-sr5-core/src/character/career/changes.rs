@@ -6,20 +6,28 @@ use super::*;
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "kebab-case")]
 pub enum InPlay {
-    /// Takes back what the log has for it, Karma included; without that it is paid for.
+    /// Takes back what the log has for it, Karma included; without that it is paid for, and
+    /// new goods always are.
     #[default]
     Edited,
     /// Paid for, whatever the log has for it, such as a negative quality bought off.
     Bought,
-    /// Without Karma: the gamemaster gave or took it, a contact was met or lost, a bond broken.
+    /// Without Karma or nuyen: the gamemaster gave or took it, a contact was met or lost, a
+    /// bond broken, an item found, lost or used up.
     Given,
+    /// Goods bought for this many nuyen instead of the list price.
+    Paid(u32),
+    /// Goods sold for this many nuyen.
+    Sold(u32),
 }
 
 /// Something that changes as a whole, as it was at one time.
 #[derive(Debug, Clone, Copy, PartialEq)]
-enum Thing<'a> {
+pub(super) enum Thing<'a> {
     Quality(&'a QualityPick),
     Contact(&'a Contact),
+    Gear(&'a GearPick),
+    Lifestyle(&'a LifestylePick),
 }
 
 impl Advance {
@@ -29,13 +37,19 @@ impl Advance {
     }
 
     /// What it was before and after, `None` where there was none; only for a `Thing`.
-    fn ends(&self) -> Option<[Option<Thing<'_>>; 2]> {
+    pub(super) fn ends(&self) -> Option<[Option<Thing<'_>>; 2]> {
         match self {
             Advance::Quality { before, after } => {
                 Some([before, after].map(|pick| pick.as_deref().map(Thing::Quality)))
             }
             Advance::Contact { before, after } => {
                 Some([before, after].map(|contact| contact.as_ref().map(Thing::Contact)))
+            }
+            Advance::Gear { before, after } => {
+                Some([before, after].map(|pick| pick.as_deref().map(Thing::Gear)))
+            }
+            Advance::Lifestyle { before, after } => {
+                Some([before, after].map(|pick| pick.as_deref().map(Thing::Lifestyle)))
             }
             _ => None,
         }
@@ -45,17 +59,25 @@ impl Advance {
 impl Career {
     /// Logs a change of a `Thing` for `karma`, unless it takes back what is in the log.
     fn change(&mut self, advance: Advance, karma: u32, how: InPlay) {
-        if how == InPlay::Edited
-            && let Some([before, after]) = advance.ends()
-            && let Some(way) = self.way_back(self.log.len(), after, before)
-        {
-            for i in way.into_iter().rev() {
-                self.log.remove(i);
-            }
+        if how == InPlay::Edited && self.undo(&advance) {
             return;
         }
         let karma = if how == InPlay::Given { 0 } else { karma };
         self.pay(karma, advance);
+    }
+
+    /// Drops the entries that the change takes back; whether there were such.
+    pub(super) fn undo(&mut self, advance: &Advance) -> bool {
+        let Some([before, after]) = advance.ends() else {
+            return false;
+        };
+        let Some(way) = self.way_back(self.log.len(), after, before) else {
+            return false;
+        };
+        for i in way.into_iter().rev() {
+            self.log.remove(i);
+        }
+        true
     }
 
     /// The entries before `end` that made `now` of `then`, the oldest first.
@@ -79,7 +101,7 @@ impl Career {
 
 /// What differs between two lists, as before and after. What is the `same` thing is paired,
 /// all else came or went.
-fn changed<'a, T: PartialEq>(
+pub(super) fn changed<'a, T: PartialEq>(
     before: &'a [T],
     after: &'a [T],
     same: impl Fn(&T, &T) -> bool,
@@ -229,7 +251,8 @@ impl Character {
         career: &mut Career,
         how: InPlay,
     ) {
-        let edited = how == InPlay::Edited;
+        // A price is about the item, not the bond.
+        let edited = !matches!(how, InPlay::Bought | InPlay::Given);
         let bonded = |c: &Character| -> Vec<(Advance, u32)> {
             let foci = c.bonded_foci().flat_map(|(pick, count)| {
                 let focus = Advance::Focus {

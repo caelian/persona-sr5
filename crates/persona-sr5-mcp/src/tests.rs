@@ -1625,6 +1625,31 @@ fn a_career_logs_what_edits_buy() {
     let karma = &edit(&server, back, false).unwrap()["budgets"]["karma"];
     assert_eq!(*karma, json!({ "spent": 6, "available": 0, "left": -6 }));
 
+    let nuyen = |edits: serde_json::Value| {
+        let answer = edit(&server, edits, false).unwrap();
+        answer["budgets"]["nuyen"]["spent"].as_u64().unwrap()
+    };
+    let paid = nuyen(json!([
+        { "edit": "buy-gear", "pick": { "id": "medical/trauma-patch" }, "in-play": { "paid": 750 } },
+    ]));
+    assert_eq!(paid, 750);
+    let place = only(&server.desk()).gear.len() - 1;
+    let more = json!([
+        { "edit": "set-gear-quantity", "place": [place], "quantity": 2, "in-play": { "paid": 50 } },
+        { "edit": "set-gear-quantity", "place": [place], "quantity": 1, "in-play": "given" },
+    ]);
+    assert_eq!(nuyen(more), 800);
+    let sold = json!([{ "edit": "remove-gear", "place": [place], "in-play": { "sold": 125 } }]);
+    let answer = edit(&server, sold, false).unwrap();
+    let logged = json!("Logged: Trauma patch, sold (+125 nuyen)");
+    let changes = answer["changes"].as_array().unwrap();
+    assert!(changes.contains(&logged), "{changes:?}");
+    // Karma pays no nuyen.
+    let mixed = json!([
+        { "edit": "add-contact", "name": "Fixer", "connection": 1, "loyalty": 1, "in-play": { "paid": 5 } },
+    ]);
+    assert!(edit(&server, mixed, false).is_err());
+
     let answer = edit(&server, json!([{ "edit": "end-career" }]), false).unwrap();
     let changes = json!(["Removed skill Archery", "Back to creation"]);
     assert_eq!(answer["changes"], changes);
