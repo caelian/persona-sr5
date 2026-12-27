@@ -33,3 +33,231 @@ source = { book = "book/sr5-de", page = 324 }
 ["metamagic/spell-shaping"]
 name = "Zauberformung"
 source = { book = "book/sr5-de", page = 325 }
+
+["metamagic/sympathetic-linking"]
+name = "Sympathetische Verbindung"
+source = { book = "book/sg-de", page = 169 }
+
+["metamagic/psychometry"]
+name = "Psychometrie"
+source = { book = "book/sg-de", page = 170 }
+
+["metamagic/danger-sense"]
+name = "Gefahrensinn"
+source = { book = "book/sg-de", page = 171 }
+
+["metamagic/channeling"]
+name = "Kanalisierung"
+source = { book = "book/sg-de", page = 172 }
+
+["metamagic/exorcism"]
+name = "Exorzismus"
+source = { book = "book/sg-de", page = 173 }
+
+["metamagic/extended-masking"]
+name = "Erweiterte Maskierung"
+source = { book = "book/sg-de", page = 174 }
+
+["metamagic/astral-bluff"]
+name = "Astraler Bluff"
+source = { book = "book/sg-de", page = 174 }
+
+["metamagic/flux"]
+name = "Strömung"
+source = { book = "book/sg-de", page = 175 }
+
+["metamagic/absorption"]
+name = "Absorption"
+source = { book = "book/sg-de", page = 176 }
+
+["metamagic/reflection"]
+name = "Spiegelung"
+source = { book = "book/sg-de", page = 176 }
+
+["metamagic/advanced-alchemy"]
+name = "Fortgeschrittene Alchemie"
+source = { book = "book/sg-de", page = 177 }
+
+["metamagic/efficient-ritual"]
+name = "Effizientes Ritual"
+source = { book = "book/sg-de", page = 177 }
+
+["metamagic/greater-ritual"]
+name = "Großes Ritual"
+source = { book = "book/sg-de", page = 177 }
+
+["metamagic/penetrating-spell"]
+name = "Durchdringender Zauber"
+source = { book = "book/sg-de", page = 178 }
+
+["metamagic/anchoring"]
+name = "Verankerung"
+source = { book = "book/sg-de", page = 179 }
+
+["metamagic/cleansing"]
+name = "Reinigung"
+source = { book = "book/sg-de", page = 180 }
+
+["metamagic/sensing"]
+name = "Sensibilisierung"
+source = { book = "book/sg-de", page = 180 }
+
+["metamagic/infusion"]
+name = "Infusion"
+source = { book = "book/sg-de", page = 181 }
+
+["metamagic/qi-sculpt"]
+name = "Qi-Formung"
+source = { book = "book/sg-de", page = 181 }
+
+["metamagic/supernatural-prowess"]
+name = "Übernatürliches Können"
+source = { book = "book/sg-de", page = 182 }
+
+["metamagic/domain-of-the-spiritual"]
+name = "Spirituelle Domäne"
+source = { book = "book/sg-de", page = 182 }
+
+["metamagic/domain-of-the-warrior"]
+name = "Domäne des Kriegers"
+source = { book = "book/sg-de", page = 182 }
+
+["metamagic/fae-touched"]
+name = "Feenberührt"
+source = { book = "book/sg-de", page = 184 }
+
+["metamagic/presence-con"]
+name = "Präsenz (Überreden)"
+source = { book = "book/sg-de", page = 184 }
+
+["metamagic/presence-etiquette"]
+name = "Präsenz (Gebräuche)"
+source = { book = "book/sg-de", page = 184 }
+
+["metamagic/presence-impersonation"]
+name = "Präsenz (Verkörperung)"
+source = { book = "book/sg-de", page = 184 }
+
+["metamagic/presence-instruction"]
+name = "Präsenz (Unterricht)"
+source = { book = "book/sg-de", page = 184 }
+
+["metamagic/presence-intimidation"]
+name = "Präsenz (Einschüchtern)"
+source = { book = "book/sg-de", page = 184 }
+
+["metamagic/presence-leadership"]
+name = "Präsenz (Führung)"
+source = { book = "book/sg-de", page = 184 }
+
+["metamagic/presence-negotiation"]
+name = "Präsenz (Verhandlung)"
+source = { book = "book/sg-de", page = 184 }
+
+["metamagic/presence-performance"]
+name = "Präsenz (Vorführung)"
+source = { book = "book/sg-de", page = 184 }
+
+["metamagic/apex-predator"]
+name = "Perfektes Raubtier"
+source = { book = "book/sg-de", page = 184 }
+
+["metamagic/totem-form"]
+name = "Totemform (Tier)"
+source = { book = "book/sg-de", page = 184 }
+
+["metamagic/stillness-of-the-void"]
+name = "Stille der Leere"
+source = { book = "book/sg-de", page = 185 }
+
+["metamagic/improved-astral-form"]
+name = "Verbesserte Astrale Gestalt"
+source = { book = "book/vk", page = 46 }
+
+["metamagic/astralnaut"]
+name = "Astralnaut"
+source = { book = "book/vk", page = 44 }
+
+["metamagic/structured-spellcasting"]
+name = "Strukturierte Spruchzauberei"
+source = { book = "book/vk", page = 45 }
+
+["metamagic/noble-sacrifice"]
+name = "Edles Opfer"
+source = { book = "book/vk", page = 44 }
+
+["metamagic/reckless-necro-conjuring"]
+name = "Schnelle Dunkelbeschwörung"
+source = { book = "book/vk", page = 45 }
+
+["metamagic/harmonious-defense"]
+name = "Harmonische Abwehr"
+source = { book = "book/vk", page = 44 }
+
+["metamagic/harmonious-reflection"]
+name = "Harmonische Spiegelung"
+source = { book = "book/vk", page = 44 }
+
+["metamagic/tarot-summoning-blades"]
+name = "Tarot-Rufen (Schwerter)"
+source = { book = "book/vk", page = 46 }
+
+["metamagic/tarot-summoning-coins"]
+name = "Tarot-Rufen (Münzen)"
+source = { book = "book/vk", page = 46 }
+
+["metamagic/tarot-summoning-batons"]
+name = "Tarot-Rufen (Stäbe)"
+source = { book = "book/vk", page = 46 }
+
+["metamagic/tarot-summoning-cups"]
+name = "Tarot-Rufen (Kelche)"
+source = { book = "book/vk", page = 46 }
+
+["metamagic/tarot-summoning-major-arcana"]
+name = "Tarot-Rufen (Große Arkana)"
+source = { book = "book/vk", page = 46 }
+
+["metamagic/spirit-expansion-shedim"]
+name = "Zusätzliche Geister: Shedim"
+source = { book = "book/vk", page = 46 }
+
+["metamagic/spirit-expansion-umt-air"]
+name = "Zusätzliche Geister: VMT (Luft)"
+source = { book = "book/vk", page = 46 }
+
+["metamagic/spirit-expansion-umt-earth"]
+name = "Zusätzliche Geister: VMT (Erde)"
+source = { book = "book/vk", page = 46 }
+
+["metamagic/spirit-expansion-umt-fire"]
+name = "Zusätzliche Geister: VMT (Feuer)"
+source = { book = "book/vk", page = 46 }
+
+["metamagic/spirit-expansion-umt-water"]
+name = "Zusätzliche Geister: VMT (Wasser)"
+source = { book = "book/vk", page = 46 }
+
+["metamagic/spirit-expansion-umt-beasts"]
+name = "Zusätzliche Geister: VMT (Tier)"
+source = { book = "book/vk", page = 46 }
+
+["metamagic/spirit-expansion-umt-man"]
+name = "Zusätzliche Geister: VMT (Mensch)"
+source = { book = "book/vk", page = 46 }
+
+["metamagic/spirit-expansion-umt-guardian"]
+name = "Zusätzliche Geister: VMT (Beschützer)"
+source = { book = "book/vk", page = 46 }
+
+["metamagic/spirit-expansion-umt-guidance"]
+name = "Zusätzliche Geister: VMT (Ratgeber)"
+source = { book = "book/vk", page = 46 }
+
+["metamagic/spirit-expansion-umt-plant"]
+name = "Zusätzliche Geister: VMT (Pflanze)"
+source = { book = "book/vk", page = 46 }
+
+["metamagic/spirit-expansion-umt-task"]
+name = "Zusätzliche Geister: VMT (Helfer)"
+source = { book = "book/vk", page = 46 }

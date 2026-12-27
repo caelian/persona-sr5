@@ -33,3 +33,231 @@ source = { book = "book/sr5", page = 326 }
 ["metamagic/spell-shaping"]
 name = "Spell Shaping"
 source = { book = "book/sr5", page = 326 }
+
+["metamagic/sympathetic-linking"]
+name = "Sympathetic Linking"
+source = { book = "book/sg", page = 145 }
+
+["metamagic/psychometry"]
+name = "Psychometry"
+source = { book = "book/sg", page = 145 }
+
+["metamagic/danger-sense"]
+name = "Danger Sense"
+source = { book = "book/sg", page = 147 }
+
+["metamagic/channeling"]
+name = "Channeling"
+source = { book = "book/sg", page = 148 }
+
+["metamagic/exorcism"]
+name = "Exorcism"
+source = { book = "book/sg", page = 148 }
+
+["metamagic/extended-masking"]
+name = "Extended Masking"
+source = { book = "book/sg", page = 149 }
+
+["metamagic/astral-bluff"]
+name = "Astral Bluff"
+source = { book = "book/sg", page = 150 }
+
+["metamagic/flux"]
+name = "Flux"
+source = { book = "book/sg", page = 150 }
+
+["metamagic/absorption"]
+name = "Absorption"
+source = { book = "book/sg", page = 151 }
+
+["metamagic/reflection"]
+name = "Reflection"
+source = { book = "book/sg", page = 151 }
+
+["metamagic/advanced-alchemy"]
+name = "Advanced Alchemy"
+source = { book = "book/sg", page = 153 }
+
+["metamagic/efficient-ritual"]
+name = "Efficient Ritual"
+source = { book = "book/sg", page = 153 }
+
+["metamagic/greater-ritual"]
+name = "Greater Ritual"
+source = { book = "book/sg", page = 153 }
+
+["metamagic/penetrating-spell"]
+name = "Penetrating Spell"
+source = { book = "book/sg", page = 153 }
+
+["metamagic/anchoring"]
+name = "Anchoring"
+source = { book = "book/sg", page = 152 }
+
+["metamagic/cleansing"]
+name = "Cleansing"
+source = { book = "book/sg", page = 155 }
+
+["metamagic/sensing"]
+name = "Sensing"
+source = { book = "book/sg", page = 155 }
+
+["metamagic/infusion"]
+name = "Infusion"
+source = { book = "book/sg", page = 156 }
+
+["metamagic/qi-sculpt"]
+name = "Qi Sculpt"
+source = { book = "book/sg", page = 156 }
+
+["metamagic/supernatural-prowess"]
+name = "Supernatural Prowess"
+source = { book = "book/sg", page = 156 }
+
+["metamagic/domain-of-the-spiritual"]
+name = "Domain of the Spiritual"
+source = { book = "book/sg", page = 158 }
+
+["metamagic/domain-of-the-warrior"]
+name = "Domain of the Warrior"
+source = { book = "book/sg", page = 159 }
+
+["metamagic/fae-touched"]
+name = "Fae-Touched"
+source = { book = "book/sg", page = 158 }
+
+["metamagic/presence-con"]
+name = "Presence (Con)"
+source = { book = "book/sg", page = 159 }
+
+["metamagic/presence-etiquette"]
+name = "Presence (Etiquette)"
+source = { book = "book/sg", page = 159 }
+
+["metamagic/presence-impersonation"]
+name = "Presence (Impersonation)"
+source = { book = "book/sg", page = 159 }
+
+["metamagic/presence-instruction"]
+name = "Presence (Instruction)"
+source = { book = "book/sg", page = 159 }
+
+["metamagic/presence-intimidation"]
+name = "Presence (Intimidation)"
+source = { book = "book/sg", page = 159 }
+
+["metamagic/presence-leadership"]
+name = "Presence (Leadership)"
+source = { book = "book/sg", page = 159 }
+
+["metamagic/presence-negotiation"]
+name = "Presence (Negotiation)"
+source = { book = "book/sg", page = 159 }
+
+["metamagic/presence-performance"]
+name = "Presence (Performance)"
+source = { book = "book/sg", page = 159 }
+
+["metamagic/apex-predator"]
+name = "Apex Predator"
+source = { book = "book/sg", page = 157 }
+
+["metamagic/totem-form"]
+name = "Totem Form (Animal)"
+source = { book = "book/sg", page = 157 }
+
+["metamagic/stillness-of-the-void"]
+name = "Stillness of the Void"
+source = { book = "book/sg", page = 158 }
+
+["metamagic/improved-astral-form"]
+name = "Improved Astral Form"
+source = { book = "book/fa", page = 44 }
+
+["metamagic/astralnaut"]
+name = "Astralnaut"
+source = { book = "book/fa", page = 44 }
+
+["metamagic/structured-spellcasting"]
+name = "Structured Spellcasting"
+source = { book = "book/fa", page = 44 }
+
+["metamagic/noble-sacrifice"]
+name = "Noble Sacrifice"
+source = { book = "book/fa", page = 46 }
+
+["metamagic/reckless-necro-conjuring"]
+name = "Reckless Necro Conjuring"
+source = { book = "book/fa", page = 45 }
+
+["metamagic/harmonious-defense"]
+name = "Harmonious Defense"
+source = { book = "book/fa", page = 46 }
+
+["metamagic/harmonious-reflection"]
+name = "Harmonious Reflection"
+source = { book = "book/fa", page = 46 }
+
+["metamagic/tarot-summoning-blades"]
+name = "Tarot Summoning (Blades)"
+source = { book = "book/fa", page = 45 }
+
+["metamagic/tarot-summoning-coins"]
+name = "Tarot Summoning (Coins)"
+source = { book = "book/fa", page = 45 }
+
+["metamagic/tarot-summoning-batons"]
+name = "Tarot Summoning (Batons)"
+source = { book = "book/fa", page = 45 }
+
+["metamagic/tarot-summoning-cups"]
+name = "Tarot Summoning (Cups)"
+source = { book = "book/fa", page = 45 }
+
+["metamagic/tarot-summoning-major-arcana"]
+name = "Tarot Summoning (Major Arcana)"
+source = { book = "book/fa", page = 45 }
+
+["metamagic/spirit-expansion-shedim"]
+name = "Spirit Expansion: Shedim"
+source = { book = "book/fa", page = 44 }
+
+["metamagic/spirit-expansion-umt-air"]
+name = "Spirit Expansion: UMT (Air)"
+source = { book = "book/fa", page = 44 }
+
+["metamagic/spirit-expansion-umt-earth"]
+name = "Spirit Expansion: UMT (Earth)"
+source = { book = "book/fa", page = 44 }
+
+["metamagic/spirit-expansion-umt-fire"]
+name = "Spirit Expansion: UMT (Fire)"
+source = { book = "book/fa", page = 44 }
+
+["metamagic/spirit-expansion-umt-water"]
+name = "Spirit Expansion: UMT (Water)"
+source = { book = "book/fa", page = 44 }
+
+["metamagic/spirit-expansion-umt-beasts"]
+name = "Spirit Expansion: UMT (Beasts)"
+source = { book = "book/fa", page = 44 }
+
+["metamagic/spirit-expansion-umt-man"]
+name = "Spirit Expansion: UMT (Man)"
+source = { book = "book/fa", page = 44 }
+
+["metamagic/spirit-expansion-umt-guardian"]
+name = "Spirit Expansion: UMT (Guardian)"
+source = { book = "book/fa", page = 44 }
+
+["metamagic/spirit-expansion-umt-guidance"]
+name = "Spirit Expansion: UMT (Guidance)"
+source = { book = "book/fa", page = 44 }
+
+["metamagic/spirit-expansion-umt-plant"]
+name = "Spirit Expansion: UMT (Plant)"
+source = { book = "book/fa", page = 44 }
+
+["metamagic/spirit-expansion-umt-task"]
+name = "Spirit Expansion: UMT (Task)"
+source = { book = "book/fa", page = 44 }

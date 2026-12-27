@@ -1576,6 +1576,14 @@ fn an_agent_initiates_the_character() {
             { "edit": "set-initiation", "grade": 2, "group": true },
         ]),
     );
+    // Only from the allowed books, and with what it needs.
+    let cleansing = json!([{ "edit": "initiate", "metamagic": "metamagic/cleansing" }]);
+    refused(&server, cleansing.clone());
+    let grimoire = json!([{ "edit": "allow-book", "id": "book/sg", "on": true }]);
+    edit(&server, grimoire, false).unwrap();
+    edit(&server, cleansing, true).unwrap();
+    let absorption = json!([{ "edit": "initiate", "metamagic": "metamagic/absorption" }]);
+    refused(&server, absorption);
     let more = json!([
         { "edit": "set-initiation", "grade": 1, "schooling": false },
         { "edit": "initiate", "metamagic": "metamagic/masking" },

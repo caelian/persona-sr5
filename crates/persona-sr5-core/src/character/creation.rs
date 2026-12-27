@@ -417,11 +417,7 @@ impl Character {
             let mentor = self.mentor(rules, pick)?;
             Some((tr!("mentor"), &mentor.id, &mentor.requires))
         });
-        let metamagics = self.initiations().iter().filter_map(|initiation| {
-            let metamagic = initiation.metamagic(rules)?;
-            Some((tr!("metamagic"), &metamagic.id, &metamagic.requires))
-        });
-        let required = rituals.chain(spells).chain(mentors).chain(metamagics);
+        let required = rituals.chain(spells).chain(mentors);
         for (kind, id, requires) in required {
             if !self.meets_requires(rules, requires.as_ref()) {
                 errors.add(

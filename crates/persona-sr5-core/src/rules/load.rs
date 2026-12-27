@@ -774,14 +774,7 @@ impl Rules {
         for tradition in &self.traditions {
             let mut problems = Vec::new();
             if let Some(s) = &tradition.spirits {
-                let categories = [
-                    &s.combat,
-                    &s.detection,
-                    &s.health,
-                    &s.illusion,
-                    &s.manipulation,
-                ];
-                for id in categories.into_iter().flatten() {
+                for id in s.types() {
                     if id != ANY_SPIRIT {
                         require(&index, "spirits", id, &mut problems);
                     }
@@ -1452,6 +1445,9 @@ fn requirement_problems(requirement: &Requirement, index: &Index, problems: &mut
         Requirement::Tradition(id) => require(index, "traditions", id, problems),
         Requirement::Aspect(id) => require(index, "skill-groups", id, problems),
         Requirement::AdeptPower(id) => require(index, "adept-powers", id, problems),
+        Requirement::Metamagic(id) => require(index, "metamagics", id, problems),
+        Requirement::Ritual(id) => require(index, "rituals", id, problems),
+        Requirement::Spirit(id) => require(index, "spirits", id, problems),
         Requirement::Gear(id) => require(index, "gear", id, problems),
         Requirement::DrakePower(id) => require(index, "drake-powers", id, problems),
         Requirement::Skill(id) => require(index, "skills", id, problems),
