@@ -641,11 +641,13 @@ fn make(
             edit::add_reward(c, note.clone(), *karma, *nuyen);
         }
         Edit::RemoveReward { entry } => {
-            let log = &mut career_of(c)?.log;
-            if at(log, *entry, "log entry")?.advance.is_some() {
+            if at(&career_of(c)?.log, *entry, "log entry")?
+                .advance
+                .is_some()
+            {
                 return Err("that was bought: take back what it bought instead".into());
             }
-            log.remove(*entry);
+            edit::remove_reward(c, *entry);
         }
         Edit::AllowBook { id, on } => {
             let book = rules.books.iter().find(|b| b.id == *id);

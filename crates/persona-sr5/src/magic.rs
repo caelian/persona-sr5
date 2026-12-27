@@ -36,7 +36,9 @@ pub(super) fn magic(
     form = form.children(way.map(|way| field(tr!("Way"), way, cx)));
     if casting {
         form = mentor(rules, character, form, cx);
-        form = priority_gifts(rules, character, magic, form, cx);
+        if character.career.is_none() {
+            form = priority_gifts(rules, character, magic, form, cx);
+        }
     }
     // An adept keeps those bought as a mystic adept until they are cleared here.
     if powers && (split || magic.power_points.is_some()) {
@@ -102,7 +104,12 @@ fn tradition(
             .aspect
             .as_ref()
             .map_or(tr!("None").to_string(), |a| name("skill-groups", a));
-        form = form.child(field(tr!("Aspect"), menu("aspect", label, aspects, cx), cx));
+        let aspect = match character.career {
+            // Chosen for good.
+            Some(_) => label.into_any_element(),
+            None => menu("aspect", label, aspects, cx),
+        };
+        form = form.child(field(tr!("Aspect"), aspect, cx));
     }
     // Listed while set on another type too, so the report's warning can be cleared.
     if !character.may_follow_tradition(rules) && magic.tradition.is_none() {
@@ -231,6 +238,7 @@ fn formula_lists(
     // listed after a type change so they can be removed.
     let available = |skill: &str| character.skill_id_available(rules, skill);
     let mut lists = Vec::new();
+    let full = rules.point_buy.spell;
     let spells = available("skill/spellcasting");
     if spells || !magic.spells.is_empty() {
         let labels = [
@@ -240,6 +248,7 @@ fn formula_lists(
             tr!("No spells learned"),
         ];
         let learned = &magic.spells;
+        let labels = (labels, character.spell_price(rules));
         lists.push(formulae(
             rules, character, labels, spells, learned, SPELLS, cx,
         ));
@@ -260,14 +269,14 @@ fn formula_lists(
         lists.push(formulae(
             rules,
             character,
-            labels,
+            (labels, full),
             preparations,
             learned,
             PREPARATIONS,
             cx,
         ));
     }
-    if !lists.is_empty() {
+    if !lists.is_empty() && character.career.is_none() {
         let (free, max) = character.formula_limits(rules);
         let learned = character.formulae();
         let about = tr!(
@@ -1069,14 +1078,14 @@ fn enum_choices<T: Copy>(
 }
 
 /// The magic option's free skills, with Add and Remove, in the tab of the
-/// type's special `attribute`.
+/// type's special `attribute`; in play they are skills like the others.
 pub(super) fn free_skills(
     rules: &Rules,
     character: &Character,
     attribute: Attribute,
     cx: &mut Context<Persona>,
 ) -> Option<Div> {
-    if character.magic_attribute(rules)? != attribute {
+    if character.magic_attribute(rules)? != attribute || character.career.is_some() {
         return None;
     }
     let magic = character.magic.as_ref()?;
@@ -1133,11 +1142,19 @@ type FormulaList = fn(&mut Magic) -> &mut Vec<Formula>;
 const SPELLS: FormulaList = |m| &mut m.spells;
 const PREPARATIONS: FormulaList = |m| &mut m.preparations;
 
+/// How many a list has and, in play, what another one costs.
+fn learned_text(character: &Character, learned: usize, price: u16) -> String {
+    match character.career {
+        Some(_) => tr!("{learned} learned · {price} Karma each", learned, price),
+        None => learned.to_string(),
+    }
+}
+
 /// Learned spells or preparations; each version of a spell is learned on its own.
 fn formulae(
     rules: &Rules,
     character: &Character,
-    [title, add_id, add_label, none]: [&'static str; 4],
+    ([title, add_id, add_label, none], price): ([&'static str; 4], u16),
     available: bool,
     learned: &[Formula],
     list: FormulaList,
@@ -1202,7 +1219,8 @@ fn formulae(
         })
         .collect();
     let add = picker(add_id, add_label, spells, cx).into_iter().collect();
-    let head = list_head(title, learned.len().to_string(), add, cx);
+    let about = learned_text(character, learned.len(), price);
+    let head = list_head(title, about, add, cx);
     magic_list(head, rows, none, cx)
 }
 
@@ -1445,7 +1463,8 @@ fn ritual_list(
         .collect();
     let add = picker("ritual-add", tr!("Add ritual"), rituals, cx);
     let add = add.into_iter().collect();
-    let head = list_head(tr!("Rituals"), learned.len().to_string(), add, cx);
+    let about = learned_text(character, learned.len(), rules.point_buy.spell);
+    let head = list_head(tr!("Rituals"), about, add, cx);
     magic_list(head, rows, tr!("No rituals learned"), cx)
 }
 

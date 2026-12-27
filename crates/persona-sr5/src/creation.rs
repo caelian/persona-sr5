@@ -3,11 +3,13 @@ use super::*;
 /// The width of the form, for the longest text beside a priority letter.
 const CREATION: f32 = 560.0;
 
-/// What the character is made from: metatype, magic type, creation method and priorities.
+/// What the character is made from: metatype, magic type, creation method and priorities, all
+/// fixed in play. The career starts here, unless there are `errors`.
 pub(super) fn creation(
     rules: &Rules,
     character: &Character,
     name: &Entity<InputState>,
+    errors: bool,
     cx: &mut Context<Persona>,
 ) -> impl IntoElement {
     let (level, priorities) = match &character.creation {
@@ -16,29 +18,36 @@ pub(super) fn creation(
             (*level, Some(*priorities))
         }
     };
-    let method = method_menu(
-        "method",
-        &character.rules,
-        character.creation.method(),
-        cx,
-        |m| rules_action(move |r, c| set_method(r, c, m)),
-    );
+    let playing = character.career.is_some();
+    let fixed = |text: String| text.into_any_element();
+    let method = match character.creation.method() {
+        method if playing => fixed(method_name(method).into()),
+        method => method_menu("method", &character.rules, method, cx, |m| {
+            rules_action(move |r, c| set_method(r, c, m))
+        }),
+    };
+    let magic = character.magic.as_ref();
+    let magic = magic.map(|m| display_name(rules, "magic-types", &m.kind));
+    let [metatype, magic] = if playing {
+        [
+            display_name(rules, "metatypes", &character.metatype),
+            magic.unwrap_or(tr!("None").into()),
+        ]
+        .map(fixed)
+    } else {
+        [
+            metatype_chooser(rules, character, cx),
+            magic_type_chooser(rules, character, cx),
+        ]
+    };
     let narrow = |menu: AnyElement| cell(220.0).child(menu);
     let mut basics = div()
         .v_flex()
         .gap_2()
         .child(heading(tr!("Character"), cx))
         .child(field(tr!("Name"), Input::new(name), cx))
-        .child(field(
-            tr!("Metatype"),
-            narrow(metatype_chooser(rules, character, cx)),
-            cx,
-        ))
-        .child(field(
-            tr!("Magic type"),
-            narrow(magic_type_chooser(rules, character, cx)),
-            cx,
-        ));
+        .child(field(tr!("Metatype"), narrow(metatype), cx))
+        .child(field(tr!("Magic type"), narrow(magic), cx));
     if let Some(menu) = dracomorphosis_chooser(rules, character, cx) {
         basics = basics.child(field(tr!("Drake"), narrow(menu), cx));
     }
@@ -53,16 +62,17 @@ pub(super) fn creation(
     basics = basics.child(field(tr!("Creation method"), narrow(method), cx));
     // Point-buy has neither play levels nor priorities.
     if let Some(priorities) = priorities {
-        let levels = [Level::Street, Level::Standard, Level::Prime]
-            .map(|l| (level_name(l).to_owned(), l))
-            .to_vec();
-        let level = select(
-            "level",
-            level_name(level.unwrap_or(Level::Standard)).to_owned(),
-            levels,
-            cx,
-            |_, c, l| *creation_parts(&mut c.creation).0 = (l != Level::Standard).then_some(l),
-        );
+        let current = level_name(level.unwrap_or(Level::Standard)).to_owned();
+        let level = if playing {
+            fixed(current)
+        } else {
+            let levels = [Level::Street, Level::Standard, Level::Prime]
+                .map(|l| (level_name(l).to_owned(), l))
+                .to_vec();
+            select("level", current, levels, cx, |_, c, l| {
+                *creation_parts(&mut c.creation).0 = (l != Level::Standard).then_some(l)
+            })
+        };
         basics = basics
             .child(field(tr!("Play level"), narrow(level), cx))
             .child(priorities_head(rules, character, priorities, cx))
@@ -71,7 +81,8 @@ pub(super) fn creation(
                     .map(|column| priority_row(rules, character, priorities, column, cx)),
             );
     }
-    basics.w_full().max_w(px(CREATION))
+    let career = career_section(character, errors, cx);
+    basics.child(career).w_full().max_w(px(CREATION))
 }
 
 /// What a priority letter gives the character, or why it is not available.
@@ -188,11 +199,15 @@ fn priority_row(
             ))
         }
     };
-    let id = format!("priority-{label}");
+    let letter = format!("{current:?}");
+    let letter = match character.career {
+        Some(_) => letter.into_any_element(),
+        None => node_menu(format!("priority-{label}"), letter, letters, cx),
+    };
     let choice = div()
         .h_flex()
         .gap_3()
-        .child(cell(52.0).child(node_menu(id, format!("{current:?}"), letters, cx)))
+        .child(cell(52.0).child(letter))
         .child(given.flex_1().min_w_0());
     field(text(label), choice, cx)
 }

@@ -294,7 +294,7 @@ pub(super) fn gear(
                         .w(px(300.0))
                         .gap_4()
                         .child(nuyen_gauge(rules, character, cx))
-                        .child(gear_karma(rules, character, cx))
+                        .children(gear_karma(rules, character, cx))
                         .children(second),
                 )
                 .children(costs),
@@ -311,14 +311,21 @@ pub(super) fn nuyen_gauge(rules: &Rules, character: &Character, cx: &App) -> Div
     gauge(tr!("Nuyen"), number, about, spent.into(), budget.into(), cx)
 }
 
-/// The Karma turned into nuyen.
-pub(super) fn gear_karma(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
+/// The Karma turned into nuyen, which only creation does.
+pub(super) fn gear_karma(
+    rules: &Rules,
+    character: &Character,
+    cx: &mut Context<Persona>,
+) -> Option<Div> {
+    if character.career.is_some() {
+        return None;
+    }
     let max = character.gear_karma_max(rules);
     let set = |rules: &Rules, c: &mut Character, karma: u8| {
         c.gear_karma = karma.min(c.gear_karma_max(rules));
     };
     let steps = stepper("gear-karma".into(), character.gear_karma, 0..=max, cx, set);
-    field(tr!("Karma to nuyen"), steps, cx)
+    Some(field(tr!("Karma to nuyen"), steps, cx))
 }
 
 pub(super) fn nuyen_left(rules: &Rules, character: &Character) -> i64 {

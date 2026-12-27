@@ -86,7 +86,7 @@ impl Character {
 
     /// Karma for one spell, less what mastery qualities take off; rituals and preparations
     /// cost the full rate.
-    pub(super) fn spell_price(&self, rules: &Rules) -> u16 {
+    pub fn spell_price(&self, rules: &Rules) -> u16 {
         let picks = self.qualities.iter();
         let masteries = picks.filter_map(|p| quality(rules, p)?.mastery.as_ref());
         let discount: u16 = masteries.map(|m| m.spell_discount).sum();

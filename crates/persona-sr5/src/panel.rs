@@ -31,7 +31,8 @@ pub(super) fn problems(rules: &Rules, character: &Character, shown: &[Tab]) -> V
 /// The first shown tab that sets what the area is about; the rest is on the Creation tab.
 fn tab_of(rules: &Rules, area: &Area, shown: &[Tab]) -> Tab {
     let tabs = match area {
-        Area::Creation => [Tab::Creation; 2],
+        // In play the Karma is all there is left to it.
+        Area::Creation => [Tab::Career, Tab::Creation],
         Area::Attributes => [Tab::Attributes; 2],
         Area::Skills | Area::Knowledge => [Tab::Skills; 2],
         Area::Qualities => [Tab::Qualities; 2],
@@ -80,7 +81,7 @@ pub(super) fn panel(
                 .gap_5()
                 .text_sm()
                 .child(karma(rules, character, cx))
-                .child(points(rules, character, cx))
+                .children(points(rules, character, cx))
                 .child(to_fix(rules, problems, cx))
                 .overflow_y_scrollbar(),
         )
@@ -88,7 +89,12 @@ pub(super) fn panel(
 
 fn karma(rules: &Rules, character: &Character, cx: &App) -> Div {
     let (spent, budget) = character.karma_budget(rules);
-    let left = budget - spent;
+    let (number, about) = left_of(budget - spent, budget.to_string(), |n| n.to_string());
+    let gauge = gauge(tr!("Karma"), number, about, spent, budget, cx);
+    if character.career.is_some() {
+        // What it went to is in the log.
+        return gauge;
+    }
     let karma = character.karma(rules);
     let contacts = karma
         .contacts
@@ -115,8 +121,7 @@ fn karma(rules: &Rules, character: &Character, cx: &App) -> Div {
         (tr!("Swapped spells"), karma.swapped_spells),
     ]
     .map(|(label, karma)| (label, -i64::from(karma)));
-    let (number, about) = left_of(left, budget.to_string(), |n| n.to_string());
-    gauge(tr!("Karma"), number, about, spent, budget, cx).children(
+    gauge.children(
         parts
             .into_iter()
             .chain(gains)
@@ -189,10 +194,12 @@ fn gauge_ticks(spent: i64, budget: i64) -> i64 {
     (spent * TICKS / budget.max(1)).clamp(1, TICKS)
 }
 
-/// The creation pools, then what the character gets free of Karma.
-fn points(rules: &Rules, character: &Character, cx: &App) -> Div {
-    let mut section = div().v_flex().child(heading(tr!("Points left"), cx));
-    for pool in character.pools(rules) {
+/// The creation pools and what the character gets free of Karma then, and the Power Points.
+fn points(rules: &Rules, character: &Character, cx: &App) -> Option<Div> {
+    let mut lines = Vec::new();
+    let creating = character.career.is_none();
+    let pools = creating.then(|| character.pools(rules));
+    for pool in pools.into_iter().flatten() {
         let left = i64::from(pool.available) - i64::from(pool.used);
         let bad = left < 0 || (pool.exact && left > 0);
         let label = match translated(pool.name) {
@@ -204,7 +211,7 @@ fn points(rules: &Rules, character: &Character, cx: &App) -> Div {
                 capitalized(name) + plural
             }
         };
-        section = section.child(line(
+        lines.push(line(
             label,
             match left {
                 0.. => tr!("{left} of {available}", left, available = pool.available),
@@ -218,10 +225,11 @@ fn points(rules: &Rules, character: &Character, cx: &App) -> Div {
             cx,
         ));
     }
-    let free = character.free_of_karma(rules);
-    for (label, free, used) in free.into_iter().filter(|(_, free, _)| *free > 0) {
+    let free = creating.then(|| character.free_of_karma(rules));
+    let free = free.into_iter().flatten();
+    for (label, free, used) in free.filter(|(_, free, _)| *free > 0) {
         let left = free.saturating_sub(used);
-        section = section.child(line(
+        lines.push(line(
             label.into(),
             tr!("{left} of {available}", left, available = free),
             false,
@@ -231,7 +239,7 @@ fn points(rules: &Rules, character: &Character, cx: &App) -> Div {
     let (spent, available) = character.power_points(rules);
     if spent > 0.0 || available > 0.0 {
         let left = available - spent;
-        section = section.child(line(
+        lines.push(line(
             tr!("Power Points").into(),
             tr!(
                 "{left} of {available}",
@@ -242,7 +250,8 @@ fn points(rules: &Rules, character: &Character, cx: &App) -> Div {
             cx,
         ));
     }
-    section
+    let title = heading(tr!("Points left"), cx);
+    (!lines.is_empty()).then(|| div().v_flex().child(title).children(lines))
 }
 
 /// The problems, errors first; a click opens the tab each is on.
@@ -497,6 +506,7 @@ mod tests {
             (mentor.clone(), &ALL, Tab::Magic),
             (mentor, &[Tab::Qualities], Tab::Qualities),
             (Area::FreeSkills, &[Tab::Resonance], Tab::Resonance),
+            (Area::Creation, &[Tab::Career, Tab::Creation], Tab::Career),
         ] {
             assert_eq!(tab_of(&rules, &area, shown), tab, "{area:?}");
         }

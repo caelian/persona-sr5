@@ -84,32 +84,40 @@ pub enum Advance {
 }
 
 impl Career {
-    /// Karma paid, and what there was to pay with: the rest from creation, up to what
-    /// carries over, and what came in.
-    pub(super) fn karma_budget(&self, rules: &Rules) -> (i64, i64) {
+    /// The Karma left from creation, up to what carries over.
+    pub fn karma_carried(&self, rules: &Rules) -> i64 {
         let created = &self.created;
         let (spent, budget) = created.karma_budget(rules);
         // RF p.65 / SL-DE p.149: none carries over from point-buy.
         let carry = created
             .level_rules(rules)
             .map_or(0, |_| rules.creation.karma_carry_over_max);
-        let start = (budget - spent).min(carry.into());
+        (budget - spent).min(carry.into())
+    }
+
+    /// The nuyen left from creation, up to what carries over.
+    pub fn nuyen_carried(&self, rules: &Rules) -> i64 {
+        let spent = i64::from(self.created.nuyen_spent(rules));
+        let left = i64::from(self.created.nuyen(rules)) - spent;
+        left.min(rules.creation.nuyen_carry_over_max.into())
+    }
+
+    /// Karma paid, and what there was to pay with: what carried over and what came in.
+    pub(super) fn karma_budget(&self, rules: &Rules) -> (i64, i64) {
         let sum = |bought: bool| -> i64 {
             let entries = self.log.iter();
             let entries = entries.filter(|e| e.advance.is_some() == bought);
             entries.map(|e| i64::from(e.karma)).sum()
         };
-        (-sum(true), start + sum(false))
+        (-sum(true), self.karma_carried(rules) + sum(false))
     }
 
     // shortcut: what gear costs now is compared with what it cost at creation, until purchases
     // and sales in play have entries of their own.
     pub(super) fn nuyen(&self, rules: &Rules) -> u32 {
         let spent = i64::from(self.created.nuyen_spent(rules));
-        let left = i64::from(self.created.nuyen(rules)) - spent;
-        let start = left.min(rules.creation.nuyen_carry_over_max.into());
         let came_in: i64 = self.log.iter().map(|e| i64::from(e.nuyen)).sum();
-        let nuyen = (spent + start + came_in).max(0);
+        let nuyen = (spent + self.nuyen_carried(rules) + came_in).max(0);
         u32::try_from(nuyen).unwrap_or(u32::MAX)
     }
 
@@ -198,6 +206,33 @@ impl Career {
 }
 
 impl Character {
+    /// What a rank of the skill costs in play: this times the new rating.
+    pub fn skill_rate(&self, rules: &Rules, id: &str) -> u32 {
+        self.skill_cost(rules, id).karma * u32::from(rules.point_buy.active_skill)
+    }
+
+    /// The same for a skill group.
+    pub fn group_rate(&self, rules: &Rules, id: &str) -> u32 {
+        self.group_cost(rules, id).karma * u32::from(rules.point_buy.skill_group)
+    }
+
+    /// The same for a knowledge skill or language.
+    pub fn knowledge_rate(&self, rules: &Rules, kind: KnowledgeKind) -> u32 {
+        self.knowledge_cost(rules, kind).karma * u32::from(rules.point_buy.knowledge_skill)
+    }
+
+    /// What another specialization of the skill costs in play.
+    pub fn specialization_price(&self, rules: &Rules, id: &str) -> u32 {
+        self.skill_cost(rules, id)
+            .specializations_karma(rules, 1, 0)
+    }
+
+    /// The same for a knowledge skill or language.
+    pub fn knowledge_specialization_price(&self, rules: &Rules, kind: KnowledgeKind) -> u32 {
+        self.knowledge_cost(rules, kind)
+            .specializations_karma(rules, 1, 0)
+    }
+
     /// What every edit ends with, `before` being the character it was made on: during
     /// creation [`settle_groups`](Self::settle_groups), in play an entry in the log for all
     /// that was bought. An edit of the log itself says all there is to it.
@@ -239,7 +274,6 @@ impl Character {
     }
 
     fn log_skills(&self, before: &Character, rules: &Rules, career: &mut Career) {
-        let rates = &rules.point_buy;
         for group in &rules.skill_groups {
             let id = &group.id;
             let to = self.group_rating(rules, id);
@@ -251,7 +285,7 @@ impl Character {
                 // Members raised one by one to the same rating are a group again.
                 from = before.even_group(rules, id).unwrap_or(from).max(from);
             }
-            let rate = self.group_cost(rules, id).karma * u32::from(rates.skill_group);
+            let rate = self.group_rate(rules, id);
             let free = career.created.group_rating(rules, id);
             career.rate(free, from, to, rate, |rating| Advance::SkillGroup {
                 id: id.clone(),
@@ -278,11 +312,10 @@ impl Character {
                 if from == to && had == has {
                     continue;
                 }
-                let cost = self.skill_cost(rules, &skill.id);
                 // That far the group has paid.
                 let group = skill.group.as_ref().filter(|_| detail.is_none());
                 let group = group.map_or(0, |g| self.group_rating(rules, g));
-                let rate = cost.karma * u32::from(rates.active_skill);
+                let rate = self.skill_rate(rules, &skill.id);
                 career.rate(created.max(group), from, to, rate, |rating| {
                     Advance::Skill {
                         id: skill.id.clone(),
@@ -290,7 +323,7 @@ impl Character {
                         rating,
                     }
                 });
-                let price = cost.specializations_karma(rules, 1, 0);
+                let price = self.specialization_price(rules, &skill.id);
                 career.list(&given, &had, &has, price, |name| Advance::Specialization {
                     skill: skill.id.clone(),
                     detail: detail.cloned(),
@@ -321,8 +354,7 @@ impl Character {
             if old == new {
                 continue;
             }
-            let cost = self.knowledge_cost(rules, k.kind);
-            let rate = cost.karma * u32::from(rules.point_buy.knowledge_skill);
+            let rate = self.knowledge_rate(rules, k.kind);
             let [from, to] = [old, new].map(|k| k.rating.unwrap_or(0));
             let mut created = career.created.knowledge.iter();
             let created = created.find(|c| c.name == k.name).cloned();
@@ -332,7 +364,7 @@ impl Character {
                 name: k.name.clone(),
                 rating,
             });
-            let price = cost.specializations_karma(rules, 1, 0);
+            let price = self.knowledge_specialization_price(rules, k.kind);
             career.list(
                 &created.specializations,
                 &old.specializations,

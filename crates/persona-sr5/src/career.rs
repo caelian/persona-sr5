@@ -1,0 +1,288 @@
+//! The time in play: what came in and what it bought.
+
+use super::*;
+
+/// The width of the log's Karma and nuyen columns.
+const AMOUNT: f32 = 110.0;
+
+/// The nuyen left, where the Karma came from, and the log.
+pub(super) fn career_tab(
+    rules: &Rules,
+    character: &Character,
+    career: &Career,
+    cx: &mut Context<Persona>,
+) -> Div {
+    let (spent, budget) = character.karma_budget(rules);
+    let carried = career.karma_carried(rules);
+    let karma = [
+        (tr!("Left from creation"), carried),
+        (tr!("Rewards"), budget - carried),
+        (tr!("Spent"), -spent),
+    ];
+    let karma = karma.map(|(label, n)| (label.to_owned(), signed(n).into_any_element()));
+    let karma = titled_lines(tr!("Karma"), karma.into(), cx);
+    let budgets = div()
+        .h_flex()
+        .items_start()
+        .gap_8()
+        .child(nuyen_gauge(rules, character, cx).flex_none().w(px(300.0)))
+        .child(karma.flex_1());
+    div()
+        .v_flex()
+        .gap_6()
+        .w_full()
+        .max_w(px(PAGE))
+        .text_sm()
+        .child(budgets)
+        .child(log(rules, career, cx))
+}
+
+/// The entries, the newest first, down to what creation left.
+fn log(rules: &Rules, career: &Career, cx: &mut Context<Persona>) -> Div {
+    let add = add_button("reward-add", tr!("Add reward…"), cx, |_, window, cx| {
+        ask_reward(window, cx)
+    });
+    let head = list_head(tr!("Log"), String::new(), vec![add.into_any_element()], cx);
+    let amount = |text: String| cell(AMOUNT).flex_none().text_right().child(text);
+    let titles = head_row(cx)
+        .gap_2p5()
+        .pl_2()
+        .child(div().flex_1().child(tr!("Entry")))
+        .child(amount(tr!("Karma").into()))
+        .child(amount(tr!("Nuyen").into()))
+        .child(cell(REMOVE).flex_none());
+    let row = |name: String, about: &str, karma: i64, nuyen: i64, cx: &App| {
+        // One of the two is often none.
+        let shown = |n: i64, text: fn(i64) -> String| (n != 0).then(|| text(n));
+        ruled_row(cx)
+            .gap_2p5()
+            .pl_2()
+            .child(name_cell(name, about.into(), false, cx))
+            .child(amount(shown(karma, signed).unwrap_or_default()))
+            .child(amount(shown(nuyen, nuyen_change).unwrap_or_default()))
+    };
+    let mut rows = vec![titles];
+    for (i, entry) in career.log.iter().enumerate().rev() {
+        let kind = match entry.advance {
+            Some(_) => "",
+            None if entry.karma < 0 || entry.nuyen < 0 => tr!("Loss"),
+            None => tr!("Reward"),
+        };
+        let (name, about) = match entry_label(rules, entry) {
+            name if name.is_empty() => (kind.to_owned(), ""),
+            name => (name, kind),
+        };
+        let mut last = cell(REMOVE).flex_none();
+        // What was bought is given back where it was bought.
+        if entry.advance.is_none() {
+            let remove = format!("log-{i}-remove");
+            last = last.child(remove_button(remove, cx, move |this, _, cx| {
+                this.edit(cx, |c| remove_reward(c, i))
+            }));
+        }
+        let row = row(name, about, entry.karma.into(), entry.nuyen.into(), cx);
+        rows.push(row.child(last));
+    }
+    let start = row(
+        tr!("Left from creation").into(),
+        "",
+        career.karma_carried(rules),
+        career.nuyen_carried(rules),
+        cx,
+    );
+    rows.push(start.child(cell(REMOVE).flex_none()));
+    div().v_flex().child(head).children(rows)
+}
+
+/// "+5", "-20" or "0".
+fn signed(n: i64) -> String {
+    match n {
+        0 => n.to_string(),
+        _ => format!("{n:+}"),
+    }
+}
+
+/// "+3,000¥"
+fn nuyen_change(amount: i64) -> String {
+    let sign = if amount > 0 { "+" } else { "" };
+    format!("{sign}{}", signed_nuyen(amount))
+}
+
+/// Asks for the Karma and nuyen of a reward or loss and logs it.
+fn ask_reward(window: &mut Window, cx: &mut Context<Persona>) {
+    ask_fields(
+        tr!("Add reward"),
+        [
+            (tr!("Karma"), ""),
+            (tr!("Nuyen"), ""),
+            (tr!("What for"), ""),
+        ],
+        tr!("Add"),
+        |texts| Some(read_reward(texts).map(|(_, text)| text)),
+        window,
+        cx,
+        |this, _, cx, texts| {
+            if let Ok(((karma, nuyen), _)) = read_reward(&texts) {
+                let [.., note] = texts;
+                this.edit(cx, |c| add_reward(c, note, karma, nuyen));
+            }
+        },
+    );
+}
+
+/// The Karma and nuyen typed, and how they are understood; or what is wrong with them.
+fn read_reward([karma, nuyen, note]: &[String; 3]) -> Result<((i32, i32), String), String> {
+    let amounts = parse_change(karma).zip(parse_change(nuyen));
+    match amounts {
+        None => Err(tr!("Whole numbers only, with a minus for a loss").into()),
+        Some((0, 0)) if [karma, nuyen, note].iter().any(|text| !text.is_empty()) => {
+            Err(tr!("Enter Karma, nuyen or both").into())
+        }
+        Some((karma, nuyen)) => {
+            let karma = (karma != 0).then(|| {
+                let karma = signed(karma.into());
+                tr!("{karma} Karma", karma)
+            });
+            let nuyen = (nuyen != 0).then(|| nuyen_change(nuyen.into()));
+            let text: Vec<_> = karma.into_iter().chain(nuyen).collect();
+            Ok((amounts.unwrap_or_default(), text.join(", ")))
+        }
+    }
+}
+
+/// The whole amount typed, below zero with a minus; none is 0.
+fn parse_change(text: &str) -> Option<i32> {
+    if text.is_empty() {
+        return Some(0);
+    }
+    let (sign, digits) = match text.strip_prefix('-') {
+        Some(digits) => (-1, digits),
+        None => (1, text),
+    };
+    let amount = i32::try_from(parse_nuyen(digits)?).ok()?;
+    Some(sign * amount)
+}
+
+/// Starts the career, or goes back to creation once it has.
+pub(super) fn career_section(
+    character: &Character,
+    errors: bool,
+    cx: &mut Context<Persona>,
+) -> Div {
+    let (about, button) = if let Some(career) = &character.career {
+        let entries = career.log.len();
+        let back = add_button(
+            "career-end",
+            tr!("Back to creation…"),
+            cx,
+            move |_, w, cx| ask_end(entries, w, cx),
+        );
+        let about = tr!("In play. What creation decided stays as it was.");
+        (about, back)
+    } else {
+        let start = Button::new("career-start")
+            .label(tr!("Start career…"))
+            .small()
+            .disabled(errors)
+            .on_click(cx.listener(|this, _, window, cx| ask_start(this, window, cx)));
+        let about = if errors {
+            tr!("Fix the errors before the career starts.")
+        } else {
+            tr!("Ends creation: from then on the character learns with the Karma earned in play.")
+        };
+        (about, div().h_flex().child(start))
+    };
+    div()
+        .v_flex()
+        .mt_4()
+        .gap_2()
+        .child(heading(tr!("Career"), cx))
+        .child(muted(about, cx).text_sm())
+        .child(button)
+}
+
+/// Shows what is left of creation before its limits and points are gone.
+fn ask_start(this: &mut Persona, window: &mut Window, cx: &mut Context<Persona>) {
+    let (Ok(rules), Some(character)) = (&this.rules, &this.character) else {
+        return;
+    };
+    let warnings = character.problems(rules).warnings.into_iter();
+    let warnings = warnings.map(|p| capitalized(&with_names(rules, &p.text)));
+    let mut detail: Vec<_> = warnings.collect();
+    if !detail.is_empty() {
+        detail.insert(0, tr!("Still open, and too late to change in play:").into());
+    }
+    let start: MenuAction = Rc::new(|this, _, cx| {
+        edit_with_rules(this, cx, |r, c| {
+            // Without errors, or the button would be off.
+            let _ = start_career(r, c);
+        });
+        this.tab = Tab::Career;
+    });
+    ask(
+        tr!("Start the career?"),
+        detail,
+        vec![(tr!("Start career"), start)],
+        tr!("Cancel"),
+        window,
+        cx,
+    );
+}
+
+fn ask_end(entries: usize, window: &mut Window, cx: &mut Context<Persona>) {
+    let end: MenuAction = Rc::new(|this, window, cx| {
+        this.edit(cx, end_career);
+        // Contacts may have come and gone in play.
+        this.show_names(window, cx);
+    });
+    let mut detail = vec![tr!("Everything that changed in play is undone.").to_owned()];
+    if entries > 0 {
+        detail.push(tr!("Log entries lost: {entries}", entries));
+    }
+    ask(
+        tr!("Go back to creation?"),
+        detail,
+        vec![(tr!("Back to creation"), end)],
+        tr!("Cancel"),
+        window,
+        cx,
+    );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_reward_is_read_as_whole_amounts() {
+        let read = |karma: &str, nuyen: &str, note: &str| {
+            read_reward(&[karma, nuyen, note].map(str::to_owned))
+        };
+        let both = Ok(((5, 3000), "+5 Karma, +3,000¥".into()));
+        assert_eq!(read("5", "3000", "Run"), both);
+        assert_eq!(read("-2", "", ""), Ok(((-2, 0), "-2 Karma".into())));
+        // Nothing typed yet is nothing wrong.
+        assert_eq!(read("", "", ""), Ok(((0, 0), String::new())));
+        for (karma, nuyen, note) in [
+            ("", "", "Run"),
+            ("0", "", ""),
+            ("-", "", ""),
+            ("5.5", "", ""),
+            ("5", "3,000", ""),
+            ("", "4000000000", ""),
+        ] {
+            assert!(read(karma, nuyen, note).is_err(), "{karma} {nuyen}");
+        }
+    }
+
+    #[test]
+    fn the_career_has_its_tab_in_play() {
+        let (rules, mut c) = rules_and_human();
+        assert!(!shown_tabs(&rules, &c).contains(&Tab::Career));
+        c.career = Some(Career {
+            created: Box::new(c.clone()),
+            log: Vec::new(),
+        });
+        assert_eq!(shown_tabs(&rules, &c)[1], Tab::Career);
+    }
+}

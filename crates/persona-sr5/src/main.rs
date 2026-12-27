@@ -30,13 +30,14 @@ use gpui_component::{
     tooltip::Tooltip,
 };
 use persona_sr5_core::character::{
-    ADEPT, Area, AttackValues, BasePart, Bonus, BonusKind, BonusTo, Character, ComplexFormPick,
-    Contact, CostPart, Creation, CreationMethod, CreationReport, Derived, DicePool, ESSENCE_MAX,
-    Essence, Formula, GUNNERY, GearPick, Grip, Initiative, KNOWLEDGE_POINTS, KnowledgeKind,
-    KnowledgePick, LETTERS, Level, LifestyleCost, Loaded, MENTOR_SPIRIT, MYSTIC_ADEPT, Magic,
-    MentorSide, NATURAL, PowerPick, Priorities, Priority, Profile, QualityPick, RitualPick,
-    RuleChoices, SPECIALIZATION_DICE, Side, SkillKey, SkillPick, Source, SourceBonus, SpritePick,
-    Value, is_mastery, is_way, mentor_offers_skill, power_allows_skill, power_cost,
+    ADEPT, Area, AttackValues, BasePart, Bonus, BonusKind, BonusTo, Career, Character,
+    ComplexFormPick, Contact, CostPart, Creation, CreationMethod, CreationReport, Derived,
+    DicePool, ESSENCE_MAX, Essence, Formula, GUNNERY, GearPick, Grip, Initiative, KNOWLEDGE_POINTS,
+    KnowledgeKind, KnowledgePick, LETTERS, Level, LifestyleCost, Loaded, MENTOR_SPIRIT,
+    MYSTIC_ADEPT, Magic, MentorSide, NATURAL, PowerPick, Priorities, Priority, Profile,
+    QualityPick, RitualPick, RuleChoices, SPECIALIZATION_DICE, Side, SkillKey, SkillPick, Source,
+    SourceBonus, SpritePick, Value, is_mastery, is_way, mentor_offers_skill, power_allows_skill,
+    power_cost,
 };
 use persona_sr5_core::edit::*;
 use persona_sr5_core::files::replace_file;
@@ -58,6 +59,7 @@ use persona_sr5_core::tr;
 mod agents;
 mod attributes;
 mod breakdown;
+mod career;
 mod choices;
 mod contacts;
 mod creation;
@@ -90,6 +92,7 @@ mod widgets;
 use agents::*;
 use attributes::*;
 use breakdown::*;
+use career::*;
 use choices::*;
 use contacts::*;
 use creation::*;
@@ -182,6 +185,8 @@ struct Persona {
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Tab {
     Overview,
+    /// Only in play.
+    Career,
     Rules,
     Creation,
     Attributes,
@@ -200,6 +205,7 @@ impl Tab {
     fn name(self) -> &'static str {
         match self {
             Tab::Overview => tr!("Overview"),
+            Tab::Career => tr!("Career"),
             Tab::Rules => tr!("Rules"),
             Tab::Creation => tr!("Creation"),
             Tab::Attributes => tr!("Attributes"),
@@ -546,7 +552,11 @@ fn shown_tabs(rules: &Rules, character: &Character) -> Vec<Tab> {
     let attribute = character.magic_attribute(rules);
     let picks = character.magic.as_ref();
     let leftover = |f: fn(&Magic) -> bool| picks.is_some_and(f);
-    let mut shown = vec![Tab::Overview, Tab::Rules, Tab::Creation, Tab::Attributes];
+    let mut shown = vec![Tab::Overview];
+    if character.career.is_some() {
+        shown.push(Tab::Career);
+    }
+    shown.extend([Tab::Rules, Tab::Creation, Tab::Attributes]);
     if attribute == Some(Attribute::Magic)
         || leftover(|m| {
             !m.spells.is_empty()
@@ -655,11 +665,19 @@ impl Render for Persona {
                     self.tab = Tab::Overview;
                 }
                 let problems = problems(rules, character, &shown);
+                let errors = problems.iter().any(|p| p.error);
                 tabs = Some(tab_bar(shown, self.tab, &problems, cx));
                 side = Some(panel(rules, character, problems, cx));
                 match self.tab {
                     Tab::Overview => overview(rules, character, cx).into_any_element(),
-                    Tab::Creation => creation(rules, character, &self.name, cx).into_any_element(),
+                    Tab::Career => match &character.career {
+                        Some(career) => career_tab(rules, character, career, cx),
+                        None => div(),
+                    }
+                    .into_any_element(),
+                    Tab::Creation => {
+                        creation(rules, character, &self.name, errors, cx).into_any_element()
+                    }
                     Tab::Attributes => attributes(rules, character, cx).into_any_element(),
                     Tab::Skills => {
                         skills(rules, character, &mut self.skills, window, cx).into_any_element()

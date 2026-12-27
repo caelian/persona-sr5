@@ -573,8 +573,12 @@ impl Character {
         )
     }
 
-    /// How the item, without its parts' own problems, is beyond the creation limits.
+    /// How the item, without its parts' own problems, is beyond the creation limits; in play
+    /// there are none.
     pub fn gear_excess(&self, rules: &Rules, pick: &GearPick) -> Option<String> {
+        if self.career.is_some() {
+            return None;
+        }
         let (avail_max, device_max) = self.gear_limits(rules);
         let avail = pick.availability(rules).number;
         let device = pick
@@ -621,7 +625,7 @@ impl Character {
             picks.map(|p| p.in_grade(item.grade)).collect()
         };
         let creating = self.career.is_none();
-        for pick in self.gear.iter().filter(|_| creating).flat_map(graded) {
+        for pick in self.gear.iter().flat_map(graded) {
             if let Some(excess) = self.gear_excess(rules, &pick) {
                 report.errors.push(Problem::of_item(&pick.id, excess));
             }

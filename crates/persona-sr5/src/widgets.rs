@@ -49,8 +49,7 @@ pub(super) fn ask_nuyen(
     );
 }
 
-/// Dialog with one text input, `present` in it, that shows below how the text is `read`, or why it isn't
-/// accepted; `button` hands the trimmed text to `set`.
+/// [`ask_fields`] with one text input, `present` in it.
 pub(super) fn ask_in(
     title: impl Into<SharedString>,
     present: &str,
@@ -60,18 +59,53 @@ pub(super) fn ask_in(
     cx: &mut Context<Persona>,
     set: impl Fn(&mut Persona, &mut Window, &mut Context<Persona>, String) + 'static,
 ) {
-    let input = cx.new(|cx| InputState::new(window, cx).default_value(present.to_string()));
+    ask_fields(
+        title,
+        [("", present)],
+        button,
+        move |[text]| read(text),
+        window,
+        cx,
+        move |this, window, cx, [text]| set(this, window, cx, text),
+    );
+}
+
+/// Dialog with a text input for each of `fields`, a label and the present text, that shows below
+/// how the texts are `read`, or why they aren't accepted; `button` hands the trimmed texts to `set`.
+pub(super) fn ask_fields<const N: usize>(
+    title: impl Into<SharedString>,
+    fields: [(&'static str, &str); N],
+    button: &'static str,
+    read: impl Fn(&[String; N]) -> Option<Result<String, String>> + 'static,
+    window: &mut Window,
+    cx: &mut Context<Persona>,
+    set: impl Fn(&mut Persona, &mut Window, &mut Context<Persona>, [String; N]) + 'static,
+) {
+    let inputs = fields.map(|(label, present)| {
+        let present = present.to_string();
+        let input = cx.new(|cx| InputState::new(window, cx).default_value(present));
+        (label, input)
+    });
     let entity = cx.entity();
     let (title, set) = (title.into(), Rc::new(set));
-    input.update(cx, |input, cx| {
+    inputs[0].1.update(cx, |input, cx| {
         input.focus(window, cx);
         input.select_all(window, cx);
     });
     window.open_dialog(cx, move |dialog, _, cx| {
-        let field = Input::new(&input);
-        let text = input.read(cx).value().trim().to_string();
-        let read = read(&text);
-        let accepted = !text.is_empty() && !matches!(read, Some(Err(_)));
+        let rows = inputs.iter().map(|(label, input)| {
+            let input = Input::new(input);
+            match *label {
+                "" => input.into_any_element(),
+                label => field(label, input, cx).into_any_element(),
+            }
+        });
+        let rows: Vec<_> = rows.collect();
+        let texts = inputs.each_ref();
+        let texts = texts.map(|(_, input)| input.read(cx).value().trim().to_string());
+        let read = read(&texts);
+        let typed = texts.iter().any(|text| !text.is_empty());
+        let accepted = typed && !matches!(read, Some(Err(_)));
         let read = read.map(|read| {
             let line = div().h(px(20.0)).text_sm();
             match read {
@@ -81,7 +115,7 @@ pub(super) fn ask_in(
         });
         let (entity, set) = (entity.clone(), set.clone());
         let submit = Rc::new(move |window: &mut Window, cx: &mut App| {
-            entity.update(cx, |this, cx| set(this, window, cx, text.clone()));
+            entity.update(cx, |this, cx| set(this, window, cx, texts.clone()));
         });
         let enter = submit.clone();
         let cancel = Button::new("cancel")
@@ -97,7 +131,7 @@ pub(super) fn ask_in(
             });
         dialog
             .title(title.clone())
-            .child(field)
+            .child(div().v_flex().gap_2().children(rows))
             .children(read)
             .footer(DialogFooter::new().child(cancel).child(take))
             // Enter in the text box goes to the dialog, not to the button.
@@ -283,9 +317,23 @@ pub(super) fn ruled_row(cx: &App) -> Div {
         .border_color(cx.theme().border)
 }
 
-/// Point-buy pays for attributes and skills with Karma alone.
+/// Point-buy pays for attributes and skills with Karma alone, and so does everyone in play.
 pub(super) fn has_points(character: &Character) -> bool {
-    !matches!(character.creation, Creation::PointBuy { .. })
+    character.career.is_none() && !matches!(character.creation, Creation::PointBuy { .. })
+}
+
+/// The width of a `next_rank`'s column.
+pub(super) const NEXT: f32 = 76.0;
+
+/// What the rank above `rating` costs in play, at `rate` times the new rating; nothing at `max`.
+pub(super) fn next_rank(rate: u32, rating: u8, max: u8, cx: &App) -> Div {
+    let price = next_price(rate, rating, max);
+    let price = price.map(|karma| muted(tr!("{karma} Karma", karma), cx));
+    cell(NEXT).flex_none().children(price)
+}
+
+pub(super) fn next_price(rate: u32, rating: u8, max: u8) -> Option<u32> {
+    (rating < max).then(|| rate * (u32::from(rating) + 1))
 }
 
 /// A label and its value at the ends of a ruled line.
@@ -429,7 +477,20 @@ pub(super) fn stepper(
     cx: &mut Context<Persona>,
     set: impl Fn(&Rules, &mut Character, u8) + 'static,
 ) -> Div {
-    steps(id, value, range, cx, move |this, cx, to| {
+    priced_stepper(id, value, range, None, cx, set)
+}
+
+/// A `stepper` whose `+` has a tooltip with the Karma `price` of the next step.
+pub(super) fn priced_stepper(
+    id: String,
+    value: u8,
+    range: std::ops::RangeInclusive<u8>,
+    price: Option<u32>,
+    cx: &mut Context<Persona>,
+    set: impl Fn(&Rules, &mut Character, u8) + 'static,
+) -> Div {
+    let price = price.map(|karma| tr!("{karma} Karma", karma));
+    steps_with(id, value, range, price, cx, move |this, cx, to| {
         edit_with_rules(this, cx, |r, c| set(r, c, to))
     })
 }
@@ -439,6 +500,18 @@ pub(super) fn steps(
     id: String,
     value: u8,
     range: std::ops::RangeInclusive<u8>,
+    cx: &mut Context<Persona>,
+    set: impl Fn(&mut Persona, &mut Context<Persona>, u8) + 'static,
+) -> Div {
+    steps_with(id, value, range, None, cx, set)
+}
+
+/// `steps` with a tooltip on the `+`.
+fn steps_with(
+    id: String,
+    value: u8,
+    range: std::ops::RangeInclusive<u8>,
+    up: Option<String>,
     cx: &mut Context<Persona>,
     set: impl Fn(&mut Persona, &mut Context<Persona>, u8) + 'static,
 ) -> Div {
@@ -453,6 +526,9 @@ pub(super) fn steps(
             .compact()
             .disabled(!enabled)
             .on_click(cx.listener(move |this, _, _, cx| set(this, cx, to)));
+        if let Some(up) = up.clone().filter(|_| enabled && label == "+") {
+            return with_tooltip(format!("{id}{label}-price"), up, button).into_any_element();
+        }
         let lowers = label.starts_with('-');
         // Nobody wonders why it stops at zero.
         if enabled || (lowers && min == 0) {
@@ -556,6 +632,8 @@ pub(super) fn menu(
 #[derive(Clone)]
 pub(super) enum Node {
     Item(String, MenuAction),
+    /// With a check mark.
+    Checked(String, MenuAction),
     /// Shown greyed out.
     Disabled(String),
     /// Opens a menu of its own.
@@ -589,12 +667,14 @@ fn with_nodes(
     // gpui-component caps a menu at half the window only once it is scrollable.
     let menu = menu.scrollable(true);
     nodes.iter().fold(menu, |menu, node| match node {
-        Node::Item(label, action) => {
+        Node::Item(label, action) | Node::Checked(label, action) => {
             let (entity, action) = (entity.clone(), action.clone());
             menu.item(
-                PopupMenuItem::new(label.clone()).on_click(move |_, window, cx| {
-                    entity.update(cx, |this, cx| action(this, window, cx))
-                }),
+                PopupMenuItem::new(label.clone())
+                    .checked(matches!(node, Node::Checked(..)))
+                    .on_click(move |_, window, cx| {
+                        entity.update(cx, |this, cx| action(this, window, cx))
+                    }),
             )
         }
         Node::Disabled(label) => menu.item(PopupMenuItem::new(label.clone()).disabled(true)),

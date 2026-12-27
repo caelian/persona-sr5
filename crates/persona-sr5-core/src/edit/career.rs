@@ -28,6 +28,15 @@ pub fn end_career(c: &mut Character) {
     }
 }
 
+/// Takes a reward or loss off the log; what was bought goes with what it bought.
+pub fn remove_reward(c: &mut Character, entry: usize) {
+    if let Some(career) = &mut c.career
+        && career.log.get(entry).is_some_and(|e| e.advance.is_none())
+    {
+        career.log.remove(entry);
+    }
+}
+
 /// Logs Karma and nuyen that came in, or below zero, were lost.
 pub fn add_reward(c: &mut Character, note: String, karma: i32, nuyen: i32) {
     if let Some(career) = &mut c.career {

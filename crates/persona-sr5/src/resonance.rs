@@ -121,12 +121,21 @@ fn complex_forms(
         })
         .collect();
     let (free, max) = character.complex_form_limits(rules);
-    let about = tr!(
-        "{learned} learned: {free} free, at most {max}",
-        learned = learned.len(),
-        free,
-        max
-    );
+    let count = learned.len();
+    let about = match character.career {
+        Some(_) => tr!(
+            "{count} learned, at most {max} · {price} Karma each",
+            count,
+            max,
+            price = rules.point_buy.complex_form
+        ),
+        None => tr!(
+            "{learned} learned: {free} free, at most {max}",
+            learned = count,
+            free,
+            max
+        ),
+    };
     let add = picker("form-add", tr!("Add complex form"), forms, cx);
     let add = add.into_iter().collect();
     let head = list_head(tr!("Complex forms"), about, add, cx);

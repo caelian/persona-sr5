@@ -25,7 +25,8 @@ pub(super) fn qualities(
         let (number, about) = left_of(max - spent, max.to_string(), |n| n.to_string());
         Some(gauge(title, number, about, spent, max, cx).w(px(300.0)))
     });
-    let gauges = div().h_flex().gap_8().children(gauges);
+    let gauges: Vec<_> = gauges.collect();
+    let gauges = (!gauges.is_empty()).then(|| div().h_flex().gap_8().children(gauges));
     let lists = kinds.map(|kind| section(rules, character, kind, cx));
     div()
         .v_flex()
@@ -33,14 +34,15 @@ pub(super) fn qualities(
         .w_full()
         .max_w(px(PAGE))
         .text_sm()
-        .child(gauges)
+        .children(gauges)
         .children(lists)
 }
 
 /// The Karma of the kind's qualities that counts against its creation maximum, and that
-/// maximum. `None` while the character has errors, as Karma assumes valid references.
+/// maximum. `None` in play, where there is none, and while the character has errors, as Karma
+/// assumes valid references.
 fn kind_karma(rules: &Rules, character: &Character, kind: QualityKind) -> Option<(i64, i64)> {
-    if !character.check(rules).is_empty() {
+    if character.career.is_some() || !character.check(rules).is_empty() {
         return None;
     }
     let karma = character.karma(rules);

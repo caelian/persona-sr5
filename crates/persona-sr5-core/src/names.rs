@@ -250,8 +250,8 @@ pub fn form_label(rules: &Rules, pick: &ComplexFormPick) -> String {
     versioned(name, version.map(str::to_owned))
 }
 
-/// What was bought in play or came in, with its price: "Body 4 (-20 Karma)".
-pub fn entry_text(rules: &Rules, entry: &Entry) -> String {
+/// What was bought in play, "Body 4", or the note on what came in, which may be empty.
+pub fn entry_label(rules: &Rules, entry: &Entry) -> String {
     let special = |skill: String, name: String| format!("{skill}: {name}");
     let what = entry.advance.as_ref().map(|advance| match advance {
         Advance::Attribute { attribute, rating } => {
@@ -285,15 +285,21 @@ pub fn entry_text(rules: &Rules, entry: &Entry) -> String {
         Advance::Ritual { pick } => ritual_label(rules, pick),
         Advance::ComplexForm { pick } => form_label(rules, pick),
     });
+    let note = Some(entry.note.clone()).filter(|n| !n.is_empty());
+    let what: Vec<_> = what.into_iter().chain(note).collect();
+    what.join(", ")
+}
+
+/// What was bought in play or came in, with its price: "Body 4 (-20 Karma)".
+pub fn entry_text(rules: &Rules, entry: &Entry) -> String {
     let sums = [(entry.karma, tr!("Karma")), (entry.nuyen, "nuyen")];
     let sums = sums.into_iter().filter(|(n, _)| *n != 0);
     let sums: Vec<_> = sums.map(|(n, of)| format!("{n:+} {of}")).collect();
-    let note = Some(entry.note.clone()).filter(|n| !n.is_empty());
-    let what: Vec<_> = what.into_iter().chain(note).collect();
+    let what = entry_label(rules, entry);
     match (what.is_empty(), sums.is_empty()) {
         (true, _) => sums.join(", "),
-        (_, true) => what.join(", "),
-        _ => format!("{} ({})", what.join(", "), sums.join(", ")),
+        (_, true) => what,
+        _ => format!("{what} ({})", sums.join(", ")),
     }
 }
 

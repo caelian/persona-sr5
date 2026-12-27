@@ -55,7 +55,7 @@ pub(super) fn lifestyles(rules: &Rules, character: &Character, cx: &mut Context<
                         .w(px(300.0))
                         .gap_4()
                         .child(nuyen_gauge(rules, character, cx))
-                        .child(gear_karma(rules, character, cx)),
+                        .children(gear_karma(rules, character, cx)),
                 )
                 .child(summary),
         )

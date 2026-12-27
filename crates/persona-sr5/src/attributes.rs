@@ -19,9 +19,11 @@ pub(super) fn attributes(rules: &Rules, character: &Character, cx: &mut Context<
     if has_points(character) {
         header = header.child(cell(STEPPER).child(tr!("From points")));
     }
-    let mut table = div()
-        .v_flex()
-        .child(header.child(cell(KARMA).child(tr!("Karma"))));
+    let price = match character.career {
+        Some(_) => cell(NEXT).child(tr!("Next rank")),
+        None => cell(KARMA).child(tr!("Karma")),
+    };
+    let mut table = div().v_flex().child(header.child(price));
     for (title, attributes) in [
         (tr!("Physical"), &NATURAL[..4]),
         (tr!("Mental"), &NATURAL[4..8]),
@@ -105,6 +107,10 @@ fn attribute_row(
             ));
         }
         row = row.child(paid);
+    }
+    if character.career.is_some() {
+        let rate = rules.point_buy.attribute.into();
+        return row.child(next_rank(rate, rating, max, cx));
     }
     let karma = character.attribute_karma(rules, attribute).to_string();
     row.child(muted(karma, cx).w(px(KARMA)))
