@@ -9,14 +9,27 @@ source = { book = "book/sr5-de", page = 325 }
 ["metamagic/fixation"]
 name = "Fixierung"
 source = { book = "book/sr5-de", page = 324 }
+notes = [
+    "Beim Herstellen 1 Karma bis zur Kraftstufe des Erzeugnisses ausgeben",
+    "Seine Wirksamkeit sinkt dann um 1 pro Tag statt pro Stunde, und es widersteht dem Trennen mit so vielen Würfeln mehr, wie Karma ausgegeben wurde",
+]
 
 ["metamagic/flexible-signature"]
 name = "Flexible Signatur"
 source = { book = "book/sr5-de", page = 324 }
+notes = [
+    "Die astrale Signatur lässt sich verändern oder die von jemandem nachahmen, den man askennt hat; das zu durchschauen, erfordert so viele Erfolge mehr wie der Initiatengrad",
+    "Oder sie verschwindet um den Initiatengrad in Stunden früher",
+]
 
 ["metamagic/masking"]
 name = "Maskierung"
 source = { book = "book/sr5-de", page = 325 }
+notes = [
+    "Die Aura wirkt mundan oder die Magie um bis zu den Initiatengrad höher oder niedriger; mit astraler Wahrnehmung auch wie ein Geist oder Fokus",
+    "Ein Beobachter braucht Nettoerfolge beim Askennen gegen Magie + Initiatengrad, um sie und das Dahinterliegende zu sehen",
+    "Maskiert auch so viele gebundene Foki wie der Initiatengrad",
+]
 
 ["metamagic/power-point"]
 name = "Kraftpunkt"
@@ -25,6 +38,10 @@ source = { book = "book/sr5-de", page = 325 }
 ["metamagic/quickening"]
 name = "Intensivierung"
 source = { book = "book/sr5-de", page = 325 }
+notes = [
+    "Komplexe Handlung: 1 Karma bis zur Kraftstufe eines aufrechterhaltenen Zaubers ausgeben, und er erhält sich selbst aufrecht",
+    "Er widersteht dem Bannen mit so vielen Würfeln mehr, wie Karma ausgegeben wurde",
+]
 
 ["metamagic/shielding"]
 name = "Abschirmung"
@@ -33,98 +50,201 @@ source = { book = "book/sr5-de", page = 324 }
 ["metamagic/spell-shaping"]
 name = "Zauberformung"
 source = { book = "book/sr5-de", page = 325 }
+notes = [
+    "Beim Wirken eines Flächenzaubers: je -1 Würfel ist der Radius 1 Meter größer oder kleiner, oder eine Blase von 1 Meter Radius darin bleibt verschont",
+    "Höchstens so viele Würfel wie die Magie",
+]
 
 ["metamagic/sympathetic-linking"]
 name = "Sympathetische Verbindung"
 source = { book = "book/sg-de", page = 169 }
+notes = [
+    "Rituale, die eine materielle Verbindung brauchen, sind auch mit einer sympathetischen oder symbolischen möglich",
+    "Ihre Kraftstufe zählt bei der Vergleichenden Probe zum Besiegeln um 2 höher, mit einer symbolischen um 4",
+]
 
 ["metamagic/psychometry"]
 name = "Psychometrie"
 source = { book = "book/sg-de", page = 170 }
+notes = [
+    "Liest die Emotionen, die an einem Gegenstand haften: Alter, weitere Versuche und gemischte Emotionen kosten Würfel, ein starker Bezug oder Gewalt gibt welche",
+    "Währenddessen -2 Würfel auf alles andere; die Dauer lässt sich nicht bestimmen und das Lesen nicht abbrechen",
+]
 
 ["metamagic/danger-sense"]
 name = "Gefahrensinn"
 source = { book = "book/sg-de", page = 171 }
+notes = [
+    "Nicht mit der Adeptenkraft kombinierbar: die höhere der beiden zählt",
+]
 
 ["metamagic/channeling"]
 name = "Kanalisierung"
 source = { book = "book/sg-de", page = 172 }
+notes = [
+    "Beim Herbeirufen den Geist Besitz von sich ergreifen lassen; Kontrolle und eigene Fertigkeiten bleiben",
+    "Jeder Einsatz einer seiner Kräfte kostet einen Dienst, ihm die Kontrolle zu geben ebenso",
+    "Manazaubern wird mit dem niedrigeren Geistigen Attribut der beiden widerstanden, ihr Schaden trifft beide",
+    "Er geht, wenn die Dienste verbraucht sind, seine Zeit vorbei ist oder man ihn entlässt",
+]
 
 ["metamagic/exorcism"]
 name = "Exorzismus"
 source = { book = "book/sg-de", page = 173 }
+notes = [
+    "Das Gefäß berühren und Willenskraft + Charisma gegen die doppelte Kraftstufe des Geistes würfeln; Nettoerfolge werden addiert, so viele wie seine Kraftstufe treiben ihn aus",
+    "Mit Verbannen: stattdessen Willenskraft zur Verbannen-Probe addieren",
+    "Entzug jedes Mal: das Doppelte der Erfolge des Geistes; Adepten widerstehen mit Konstitution + Willenskraft",
+    "Nur gegen kanalisierte Geister und solche mit Besessenheit oder in Wahrer Gestalt mit Bewohnung",
+]
 
 ["metamagic/extended-masking"]
 name = "Erweiterte Maskierung"
 source = { book = "book/sg-de", page = 174 }
+notes = [
+    "Maskierung verbirgt zusätzlich zu den Foki auch so viele verankerte, aufrechterhaltene und intensivierte Zauber, erfüllte oder eingestimmte Gegenstände und Alchemische Erzeugnisse wie der Initiatengrad",
+    "Jeder muss eine kleinere Kraftstufe als die Magie haben",
+]
 
 ["metamagic/astral-bluff"]
 name = "Astraler Bluff"
 source = { book = "book/sg-de", page = 174 }
+notes = [
+    "Einfache Handlung, während man askennt wird: Überreden + Magie [Sozial] (3) gibt der Aura einen kleinen falschen Eindruck, etwa von Stimmung oder Gesundheit",
+    "Wirkt nicht mehr, wenn die Aura länger als 5 Minuten in Sicht ist; auch als Teamworkprobe für Überreden oder Verkleiden möglich",
+]
 
 ["metamagic/flux"]
 name = "Strömung"
 source = { book = "book/sg-de", page = 175 }
+notes = [
+    "In Strömung zählt die Kraftstufe von Ritualen gegen einen beim Besiegeln um 4 + Initiatengrad höher, astrales Spurenlesen braucht 4 + Initiatengrad mehr Erfolge, und hinterlassene Signaturen sind nicht lesbar",
+    "Berührte Alchemische Erzeugnisse mit Kontaktauslöser lösen nicht aus, wenn Magie + Initiatengrad ihre Kraftstufe schlägt",
+    "Man kann versuchen, sich durch Hüter zu drücken, aber weder Geister oder Watcher kommandieren noch Foki oder Erzeugnisse aktivieren",
+    "[Magie] Stunden in 24 sind gefahrlos; länger löst Einstimmungen und entlässt Geister, ab dem Doppelten sind Verbindungen, Foki und mehr gefährdet",
+]
 
 ["metamagic/absorption"]
 name = "Absorption"
 source = { book = "book/sg-de", page = 176 }
+notes = [
+    "Unterbrechungshandlung (-5 Initiativeergebnis) gegen einen Zauber auf einen selbst: Antimagie + Magie [Kraftstufe des Zaubers]",
+    "Jeder Erfolg senkt dessen Kraftstufe um 1 und speichert eine Manaladung, höchstens so viele wie die Magie, für 1 + Initiatengrad Kampfrunden",
+    "Die Ladungen senken den Entzug des nächsten Zaubers um je 1, auf mindestens 2; ungenutzte verursachen beim Ablaufen Entzug",
+    "Mehr als die Magie: 1 Kästchen Körperlicher Schaden pro Ladung, dem man nicht widerstehen kann, und alle sind verloren",
+    "Die Erfolge senken auch eine aktive Zauberabwehr",
+]
 
 ["metamagic/reflection"]
 name = "Spiegelung"
 source = { book = "book/sg-de", page = 176 }
+notes = [
+    "Bei astraler Wahrnehmung statt Würfeln der Zauberabwehr: eine Unterbrechungshandlung mit Antimagie + Magie [Astral] gegen die Spruchzaubereiprobe des Gegners; jede kostet einen Würfel der Zauberabwehr",
+    "Zauber Spiegeln (-7 Initiativeergebnis): wirft den Zauber mit halber Kraftstufe zurück; Entzug wie bei Schnellzaubern",
+    "Zauber Umlenken (-5 Initiativeergebnis, 1 Edge): jeder Nettoerfolg gibt einem indirekten Flächenzauber einen Abweichungswürfel mehr",
+    "Verbessertes Spiegeln (-10 Initiativeergebnis, 1 Edge): wirft ihn mit voller Kraftstufe oder mit Flächenwirkung zurück; Entzug wie selbst gewirkt, auch beim Misslingen",
+]
 
 ["metamagic/advanced-alchemy"]
 name = "Fortgeschrittene Alchemie"
 source = { book = "book/sg-de", page = 177 }
+notes = [
+    "Stellt magische Präparate her, die Kräfte verleihen oder verfluchen, und erlaubt weitere Auslöser für Alchemische Erzeugnisse",
+]
 
 ["metamagic/efficient-ritual"]
 name = "Effizientes Ritual"
 source = { book = "book/sg-de", page = 177 }
+notes = [
+    "Rituale unter eigener Leitung dauern halb so lange (abgerundet); +2 Entzug beim Besiegeln",
+]
 
 ["metamagic/greater-ritual"]
 name = "Großes Ritual"
 source = { book = "book/sg-de", page = 177 }
+notes = [
+    "An einem Ritual teilnehmen, ohne Würfel beizutragen: die eigene Magie wird für Limit, Größe und Wirkung zu seiner Kraftstufe addiert, nicht aber beim Besiegeln",
+    "Entzug wie bei aktiver Teilnahme; +2 beim Besiegeln, wenn man auch Ritualleiter ist",
+]
 
 ["metamagic/penetrating-spell"]
 name = "Durchdringender Zauber"
 source = { book = "book/sg-de", page = 178 }
+notes = [
+    "Indirekte Kampfzauber: bis zu ihrer Kraftstufe bessere DK, für ebenso viel mehr Entzug",
+]
 
 ["metamagic/anchoring"]
 name = "Verankerung"
 source = { book = "book/sg-de", page = 179 }
+notes = [
+    "Bindet einen Zauber beliebiger Dauer an einen Auslöser; er wird mit den jetzt erzielten Erfolgen gewirkt, sobald der Auslöser eintritt",
+    "Kostet Karma in Höhe der Kraftstufe, und der Entzug steigt durch den Auslöser, bei mehreren durch alle zusammen",
+    "Höchstens so viele verankerte Zauber wie der Initiatengrad; Freie Handlung: einen ohne Wirkung beenden",
+]
 
 ["metamagic/cleansing"]
 name = "Reinigung"
 source = { book = "book/sg-de", page = 180 }
+notes = [
+    "Komplexe Handlung gegen positive Hintergrundstrahlung: jeder Nettoerfolg senkt sie für einen selbst um 1, für [Magie] Kampfrunden, oder verlängert das um 1",
+    "Entzug: die natürliche Hintergrundstrahlung, Körperlich, wenn sie über der Magie liegt; über dem Doppelten der Magie nicht möglich",
+]
 
 ["metamagic/sensing"]
 name = "Sensibilisierung"
 source = { book = "book/sg-de", page = 180 }
+notes = [
+    "Genau Beobachten: Hintergrundstrahlung, ihre Ausrichtung und Veränderungen ohne astrale Wahrnehmung spüren, aber keine Auren, Zauber, Barrieren, Geister oder Foki",
+    "Auch Manablasen und -hohlräume sind spürbar, aber solche negative Hintergrundstrahlung zählt gegen einen um 2 höher",
+]
 
 ["metamagic/infusion"]
 name = "Infusion"
 source = { book = "book/sg-de", page = 181 }
+notes = [
+    "Komplexe Handlung: 0,5 Kraftpunkte pro Initiatengrad mehr in einer vorhandenen Kraft, bis zu einer Stufe in Höhe der Magie, für [Magie] Kampfrunden",
+    "Danach Geistiger Schaden in Höhe der vierfachen Gesamtkosten der Kraft, dem man nicht widerstehen kann, und Verlust der gewonnenen Kraftpunkte für [Magie] Minuten",
+]
 
 ["metamagic/qi-sculpt"]
 name = "Qi-Formung"
 source = { book = "book/sg-de", page = 181 }
+notes = [
+    "Komplexe Handlung: 0,25 Kraftpunkte pro Initiatengrad von einer Kraft in eine andere vorhandene verschieben, bis zu einer Stufe in Höhe der Magie, für [Magie] Minuten",
+    "Danach Geistiger Schaden in Höhe des Vierfachen der Erhöhung, dem man nicht widerstehen kann",
+]
 
 ["metamagic/supernatural-prowess"]
 name = "Übernatürliches Können"
 source = { book = "book/sg-de", page = 182 }
+notes = [
+    "[1 + Initiatengrad]-mal am Tag: Magie + Initiatengrad statt eines Körperlichen Attributs für eine körperliche Handlung, im Kampf für alle mit diesem Attribut eine Kampfrunde lang",
+    "Ändert Würfelpools und Körperliche Limits; nicht zusammen mit Attributsschub",
+]
 
 ["metamagic/domain-of-the-spiritual"]
 name = "Spirituelle Domäne"
 source = { book = "book/sg-de", page = 182 }
+notes = [
+    "Der Malus durch Hintergrundstrahlung, die auf Religiöses oder Spirituelles ausgerichtet ist, sinkt um 1 + Initiatengrad",
+]
 
 ["metamagic/domain-of-the-warrior"]
 name = "Domäne des Kriegers"
 source = { book = "book/sg-de", page = 182 }
+notes = [
+    "Der Malus durch Hintergrundstrahlung, die auf Gewalt oder Krieg ausgerichtet ist, sinkt um 1 + Initiatengrad",
+]
 
 ["metamagic/fae-touched"]
 name = "Feenberührt"
 source = { book = "book/sg-de", page = 184 }
+notes = [
+    "[1 + Initiatengrad]-mal am Tag: Magie + Intuition + Initiatengrad gegen Willenskraft + Intuition; wer unterliegt, sieht einen 24 Stunden lang idealisiert",
+    "Magie + Initiatengrad statt Charisma bei allen Charisma-Proben gegen diese Person",
+    "Entzug: die Erfolge des Ziels, mindestens 2",
+]
 
 ["metamagic/presence-con"]
 name = "Präsenz (Überreden)"
@@ -161,14 +281,27 @@ source = { book = "book/sg-de", page = 184 }
 ["metamagic/apex-predator"]
 name = "Perfektes Raubtier"
 source = { book = "book/sg-de", page = 184 }
+notes = [
+    "Tiere müssen Willenskraft + Intuition gegen Magie + Intuition + Initiatengrad gewinnen, um einen anzugreifen; Erwachte Critter erhalten +2 Würfel",
+    "Endet für ein Tier, das man angreift; schützt Begleiter nicht",
+]
 
 ["metamagic/totem-form"]
 name = "Totemform (Tier)"
 source = { book = "book/sg-de", page = 184 }
+notes = [
+    "Nach 20 Minuten Vorbereitung Arkana + Magie [Geistig] (2): man wird zum eingestimmten Tier, mit dessen Fähigkeiten, Körperlichen Attributen und Limits; Geistige Attribute und Fertigkeiten bleiben",
+    "Arkana + Magie [Geistig] (3) zum Zurückverwandeln, +1 pro 24 Stunden in Tiergestalt; nach einem Misserfolg 2 Stunden warten",
+    "Liegt dieser Schwellenwert über dem Geistigen Limit, bleibt man ein Tier",
+]
 
 ["metamagic/stillness-of-the-void"]
 name = "Stille der Leere"
 source = { book = "book/sg-de", page = 185 }
+notes = [
+    "Nach 5 Minuten bewegungsloser Meditation, für bis zu 8 Stunden; Gegenstände im eigenen Besitz widerstehen ebenso",
+    "Astrales Spurenlesen gegen einen braucht 1 + Initiatengrad mehr Erfolge",
+]
 
 ["metamagic/geomancy"]
 name = "Geomantie"
@@ -193,91 +326,170 @@ source = { book = "book/sg-de", page = 172 }
 ["metamagic/improved-astral-form"]
 name = "Verbesserte Astrale Gestalt"
 source = { book = "book/vk", page = 46 }
+notes = [
+    "Astrale Projektion dauert bis zu den Initiatengrad in Stunden länger; der Körper braucht danach eine volle Minute zum Erwachen",
+]
 
 ["metamagic/astralnaut"]
 name = "Astralnaut"
 source = { book = "book/vk", page = 44 }
+notes = [
+    "Astrale Projektion zählt in Tagen statt Stunden; der Körper braucht danach 24 Stunden zum Erwachen",
+]
 
 ["metamagic/structured-spellcasting"]
 name = "Strukturierte Spruchzauberei"
 source = { book = "book/vk", page = 45 }
+notes = [
+    "Der Entzug von mit Spruchzauberei gewirkten Zaubern sinkt um 1, auf mindestens 1",
+    "Kein Schnellzaubern, und das Limit bei Spruchzauberei-Proben darf nie ignoriert werden, auch nicht mit Edge oder Reagenzien",
+]
 
 ["metamagic/noble-sacrifice"]
 name = "Edles Opfer"
 source = { book = "book/vk", page = 44 }
+notes = [
+    "Freie Handlung: Metamenschen innerhalb von [Magie] Metern auswählen; man erleidet ihren Schaden und widersteht ihm mit den eigenen Werten",
+    "Je volle 3 erlittene Kästchen geben einen Schutzmagiepunkt, der bis zum Ende der nächsten Kampfrunde verbraucht werden muss",
+    "Jeder steigert die Kraftstufe eines nicht offensiven Zaubers oder Rituals um 1, auch über das Doppelte der Magie, oder die eines herbeigerufenen Geistes um 1, oder senkt den Entzug eines Heilzaubers um 1, auf mindestens 0",
+]
 
 ["metamagic/reckless-necro-conjuring"]
 name = "Schnelle Dunkelbeschwörung"
 source = { book = "book/vk", page = 45 }
+notes = [
+    "Einen Dunkelgeist ohne das Ritual wie jeden anderen Geist herbeirufen; das Gefäß bleibt nötig, und nur einer gleichzeitig",
+    "Entzug: das Vierfache der Erfolge des Geistes, mindestens 4",
+]
 
 ["metamagic/harmonious-defense"]
 name = "Harmonische Abwehr"
 source = { book = "book/vk", page = 44 }
+notes = [
+    "Freie Handlung: Willenskraft + Magie + Initiatengrad Würfel, die wie Zauberabwehr verwendet werden; man nimmt dann astral wahr, auch ohne die Kraft",
+]
 
 ["metamagic/harmonious-reflection"]
 name = "Harmonische Spiegelung"
 source = { book = "book/vk", page = 44 }
+notes = [
+    "Beim Einsatz der Harmonischen Abwehr, Unterbrechungshandlung (-5 Initiativeergebnis): Willenskraft + Magie gegen die Spruchzaubereiprobe wirft den Zauber mit halber Kraftstufe zurück; kostet einen Würfel der Abwehr",
+    "Mit -10 Initiativeergebnis und 1 Edge mit voller Kraftstufe; Entzug wie bei Schnellzaubern",
+]
 
 ["metamagic/tarot-summoning-blades"]
 name = "Tarot-Rufen (Schwerter)"
 source = { book = "book/vk", page = 46 }
+notes = [
+    "Tarot-Rufen ruft auch Geister der Farbe Schwerter",
+    "Eine Karte einer Farbe, die man nicht rufen kann, ruft keinen Geist; solche Farben darf man aus dem Kartensatz entfernen, aber nur ganz",
+]
 
 ["metamagic/tarot-summoning-coins"]
 name = "Tarot-Rufen (Münzen)"
 source = { book = "book/vk", page = 46 }
+notes = [
+    "Tarot-Rufen ruft auch Geister der Farbe Münzen",
+    "Eine Karte einer Farbe, die man nicht rufen kann, ruft keinen Geist; solche Farben darf man aus dem Kartensatz entfernen, aber nur ganz",
+]
 
 ["metamagic/tarot-summoning-batons"]
 name = "Tarot-Rufen (Stäbe)"
 source = { book = "book/vk", page = 46 }
+notes = [
+    "Tarot-Rufen ruft auch Geister der Farbe Stäbe",
+    "Eine Karte einer Farbe, die man nicht rufen kann, ruft keinen Geist; solche Farben darf man aus dem Kartensatz entfernen, aber nur ganz",
+]
 
 ["metamagic/tarot-summoning-cups"]
 name = "Tarot-Rufen (Kelche)"
 source = { book = "book/vk", page = 46 }
+notes = [
+    "Tarot-Rufen ruft auch Geister der Farbe Kelche",
+    "Eine Karte einer Farbe, die man nicht rufen kann, ruft keinen Geist; solche Farben darf man aus dem Kartensatz entfernen, aber nur ganz",
+]
 
 ["metamagic/tarot-summoning-major-arcana"]
 name = "Tarot-Rufen (Große Arkana)"
 source = { book = "book/vk", page = 46 }
+notes = [
+    "Tarot-Rufen ruft auch die Großen Arkana",
+]
 
 ["metamagic/spirit-expansion-shedim"]
 name = "Zusätzliche Geister: Shedim"
 source = { book = "book/vk", page = 46 }
+notes = [
+    "Man kann auch Shedim herbeirufen, mit Geist in Großer Gestalt Beschwören auch einen Meistershedim",
+    "Ein Meistershedim, der sie kennt, muss sie lehren",
+]
 
 ["metamagic/spirit-expansion-umt-air"]
 name = "Zusätzliche Geister: VMT (Luft)"
 source = { book = "book/vk", page = 46 }
+notes = [
+    "Man kann auch diese Geisterart herbeirufen; sie hilft nicht bei der Spruchzauberei",
+]
 
 ["metamagic/spirit-expansion-umt-earth"]
 name = "Zusätzliche Geister: VMT (Erde)"
 source = { book = "book/vk", page = 46 }
+notes = [
+    "Man kann auch diese Geisterart herbeirufen; sie hilft nicht bei der Spruchzauberei",
+]
 
 ["metamagic/spirit-expansion-umt-fire"]
 name = "Zusätzliche Geister: VMT (Feuer)"
 source = { book = "book/vk", page = 46 }
+notes = [
+    "Man kann auch diese Geisterart herbeirufen; sie hilft nicht bei der Spruchzauberei",
+]
 
 ["metamagic/spirit-expansion-umt-water"]
 name = "Zusätzliche Geister: VMT (Wasser)"
 source = { book = "book/vk", page = 46 }
+notes = [
+    "Man kann auch diese Geisterart herbeirufen; sie hilft nicht bei der Spruchzauberei",
+]
 
 ["metamagic/spirit-expansion-umt-beasts"]
 name = "Zusätzliche Geister: VMT (Tier)"
 source = { book = "book/vk", page = 46 }
+notes = [
+    "Man kann auch diese Geisterart herbeirufen; sie hilft nicht bei der Spruchzauberei",
+]
 
 ["metamagic/spirit-expansion-umt-man"]
 name = "Zusätzliche Geister: VMT (Mensch)"
 source = { book = "book/vk", page = 46 }
+notes = [
+    "Man kann auch diese Geisterart herbeirufen; sie hilft nicht bei der Spruchzauberei",
+]
 
 ["metamagic/spirit-expansion-umt-guardian"]
 name = "Zusätzliche Geister: VMT (Beschützer)"
 source = { book = "book/vk", page = 46 }
+notes = [
+    "Man kann auch diese Geisterart herbeirufen; sie hilft nicht bei der Spruchzauberei",
+]
 
 ["metamagic/spirit-expansion-umt-guidance"]
 name = "Zusätzliche Geister: VMT (Ratgeber)"
 source = { book = "book/vk", page = 46 }
+notes = [
+    "Man kann auch diese Geisterart herbeirufen; sie hilft nicht bei der Spruchzauberei",
+]
 
 ["metamagic/spirit-expansion-umt-plant"]
 name = "Zusätzliche Geister: VMT (Pflanze)"
 source = { book = "book/vk", page = 46 }
+notes = [
+    "Man kann auch diese Geisterart herbeirufen; sie hilft nicht bei der Spruchzauberei",
+]
 
 ["metamagic/spirit-expansion-umt-task"]
 name = "Zusätzliche Geister: VMT (Helfer)"
 source = { book = "book/vk", page = 46 }
+notes = [
+    "Man kann auch diese Geisterart herbeirufen; sie hilft nicht bei der Spruchzauberei",
+]

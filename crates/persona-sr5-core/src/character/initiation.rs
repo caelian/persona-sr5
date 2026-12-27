@@ -2,7 +2,12 @@
 //! SG-DE p.164).
 
 use super::*;
-use crate::rules::Metamagic;
+use crate::rules::{Effect, Metamagic, Technique};
+
+pub(super) const DANGER_SENSE: &str = "adept-power/danger-sense";
+
+/// The metamagic of Divination like the power.
+pub(super) const DIVINED_DANGER_SENSE: &str = "metamagic/danger-sense";
 
 impl Initiation {
     /// The discounts are added up and the total is rounded up (ruling, user 2026-12-27).
@@ -41,6 +46,45 @@ impl Character {
         let taken = self.initiations().iter();
         let points = taken.filter(|i| i.metamagic(rules).is_some_and(|m| m.power_point));
         u8::try_from(points.count()).unwrap_or(u8::MAX)
+    }
+
+    /// Whether the metamagic Danger Sense counts rather than the power: only the higher of the
+    /// two does (SG p.147, SG-DE p.172).
+    pub(super) fn divines_danger(&self, powers: &[ActivePower]) -> bool {
+        let mut learned = self.initiations().iter();
+        let sensed = powers.iter().filter(|p| p.pick.id == DANGER_SENSE);
+        let sensed: u8 = sensed.filter_map(|p| p.level).sum();
+        learned.any(|i| i.metamagic == DIVINED_DANGER_SENSE) && self.initiate_grade() > sensed
+    }
+
+    /// The effects of the metamagics and of the enchantments and enhancements learned.
+    pub(super) fn initiate_effects<'a>(
+        &'a self,
+        rules: &'a Rules,
+    ) -> Vec<(&'a [Effect], Source<'a>)> {
+        let Some(magic) = &self.magic else {
+            return Vec::new();
+        };
+        let grade = self.initiate_grade();
+        let metamagics = magic.initiations.iter().filter_map(|i| i.metamagic(rules));
+        let metamagics = metamagics.map(|m| (&*m.effects, "metamagics", &*m.id));
+        let known = |category, all: &'a [Technique], ids: &'a [String]| {
+            let known = all.iter().filter(move |t| ids.contains(&t.id));
+            known.map(move |t| (&*t.effects, category, &*t.id))
+        };
+        metamagics
+            .chain(known(
+                "enchantments",
+                &rules.enchantments,
+                &magic.enchantments,
+            ))
+            .chain(known(
+                "enhancements",
+                &rules.enhancements,
+                &magic.enhancements,
+            ))
+            .map(|(effects, category, id)| (effects, Source::learned(category, id, grade)))
+            .collect()
     }
 
     /// The rituals that grades gave, which cost nothing more.

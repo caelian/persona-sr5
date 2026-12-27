@@ -237,9 +237,6 @@ id = "feature/trauma-patch"
 id = "feature/no-sustaining-penalty"
 
 [[gear-feature]]
-id = "feature/adds-to-centering"
-
-[[gear-feature]]
 id = "feature/adds-to-flexible-signature"
 
 [[gear-feature]]

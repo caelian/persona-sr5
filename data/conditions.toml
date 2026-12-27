@@ -8,6 +8,9 @@ id = "condition/abandoning-a-plan"
 id = "condition/acting-without-a-plan"
 
 [[condition]]
+id = "condition/adept-centering"
+
+[[condition]]
 id = "condition/against-the-holy-text"
 
 [[condition]]
@@ -68,10 +71,16 @@ id = "condition/casting-on-self"
 id = "condition/casting-the-focused-element"
 
 [[condition]]
+id = "condition/centering"
+
+[[condition]]
 id = "condition/chasing-on-home-ground"
 
 [[condition]]
 id = "condition/chosen-mentor-advantage"
+
+[[condition]]
+id = "condition/cleansing"
 
 [[condition]]
 id = "condition/climbing"
@@ -371,6 +380,9 @@ id = "condition/polluting-or-bullying"
 id = "condition/quick-drawing"
 
 [[condition]]
+id = "condition/reading-an-object"
+
+[[condition]]
 id = "condition/recognising-patterns"
 
 [[condition]]
@@ -399,6 +411,9 @@ id = "condition/resisting-contact-and-inhalation-toxins"
 
 [[condition]]
 id = "condition/resisting-detection-spells"
+
+[[condition]]
+id = "condition/resisting-detection-spells-in-stillness"
 
 [[condition]]
 id = "condition/resisting-displacement"
@@ -509,6 +524,9 @@ id = "condition/sparing-a-beaten-opponent"
 id = "condition/sparing-the-weak"
 
 [[condition]]
+id = "condition/spell-defense"
+
+[[condition]]
 id = "condition/standing-in-combat"
 
 [[condition]]
@@ -560,13 +578,22 @@ id = "condition/unsteady-hands-episode"
 id = "condition/using-a-medkit"
 
 [[condition]]
+id = "condition/using-a-social-skill-on-others"
+
+[[condition]]
 id = "condition/using-ar-vr-simsense"
+
+[[condition]]
+id = "condition/using-authoritative-tone"
 
 [[condition]]
 id = "condition/using-knowledge-or-language"
 
 [[condition]]
 id = "condition/using-lethal-force"
+
+[[condition]]
+id = "condition/using-protection-magic"
 
 [[condition]]
 id = "condition/using-small-tools"

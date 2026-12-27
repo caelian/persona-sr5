@@ -3120,7 +3120,7 @@ id = "focus/centering"
 category = "foci"
 ratings = [1, 255]
 bonding = 3
-features = ["feature/adds-to-centering"]
+effects = [{ dice = { pool = { test = "drain" }, by = { per-level = 1 }, when = "condition/centering" } }, { dice = { pool = { test = "adept-drain" }, by = { per-level = 1 }, when = "condition/centering" } }]
 cost = { per-rating = 9000 }
 avail = { per-rating = 3 }
 legality = "restricted"

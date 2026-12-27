@@ -741,6 +741,9 @@ pub struct Metamagic {
     pub power_point: bool,
     /// The ritual it is instead, the first of an art (SG p.139, SG-DE p.163).
     pub ritual: Option<String>,
+    /// A value per level is per initiate grade.
+    #[serde(default)]
+    pub effects: Vec<Effect>,
     /// Set while the data misses what it does.
     #[serde(default)]
     pub unmodelled: bool,
@@ -753,6 +756,9 @@ pub struct Metamagic {
 pub struct Technique {
     pub id: String,
     pub requires: Requirement,
+    /// A value per level is per initiate grade.
+    #[serde(default)]
+    pub effects: Vec<Effect>,
     /// Set while the data misses what it does.
     #[serde(default)]
     pub unmodelled: bool,

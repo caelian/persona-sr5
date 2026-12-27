@@ -1111,6 +1111,66 @@ fn metamagics_of_spirits_and_traditions() {
 }
 
 #[test]
+fn metamagics_add_the_grade() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    let magic = c.magic.as_mut().unwrap();
+    magic.kind = "magic-type/mystic-adept".into();
+    magic.tradition = Some("tradition/hermetic".into());
+    for id in ["centering", "adept-centering", "shielding"] {
+        initiate(&mut c, initiation(id));
+    }
+    let when = |id: &str, by| (format!("condition/{id}"), by);
+    for test in [Test::Drain, Test::AdeptDrain] {
+        let drain = c.test_pool(&rules, test);
+        assert_eq!(conditional(&drain), [when("centering", 3)]);
+    }
+    let firing = skill_dice(&c, &rules, "skill/pistols");
+    assert_eq!(conditional(&firing), [when("adept-centering", 3)]);
+    assert_eq!(situational_of(&c, &rules), [when("spell-defense", 3)]);
+
+    // 1 + grade.
+    initiate(&mut c, initiation("stillness-of-the-void"));
+    let resisting = when("resisting-detection-spells-in-stillness", 5);
+    assert!(situational_of(&c, &rules).contains(&resisting));
+
+    let magic = c.magic.as_mut().unwrap();
+    magic.enhancements = vec![
+        "enhancement/claws".into(),
+        "enhancement/digital-celerity".into(),
+    ];
+    assert_eq!(c.stat_value(&rules, Stat::UnarmedDamage).total(), 1);
+    rate(&rules, &mut c, "skill/palming", 1);
+    let palming = c.dice_pool(&rules, "skill/palming", None);
+    let palming = palming.map_or(Vec::new(), |p| p.bonuses);
+    let opposed = palming.iter().find(|b| b.kind == BonusKind::Opposed);
+    assert_eq!(opposed.map(|b| b.by), Some(-4));
+}
+
+#[test]
+fn only_the_higher_danger_sense_counts() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    c.magic.as_mut().unwrap().kind = "magic-type/mystic-adept".into();
+    let surprise = |c: &Character| c.test_pool(&rules, Test::Surprise).modifier();
+    let sensing = |c: &mut Character, level| {
+        c.magic.as_mut().unwrap().powers = vec![PowerPick {
+            id: "adept-power/danger-sense".into(),
+            level: Some(level),
+            ..PowerPick::default()
+        }];
+    };
+    for id in ["divination", "danger-sense"] {
+        initiate(&mut c, initiation(id));
+    }
+    assert_eq!(surprise(&c), 2);
+    sensing(&mut c, 1);
+    assert_eq!(surprise(&c), 2);
+    sensing(&mut c, 3);
+    assert_eq!(surprise(&c), 3);
+}
+
+#[test]
 fn arts_give_their_first_ritual() {
     let (rules, _) = rules_and_human();
     let ritual = |id: &str| RitualPick {

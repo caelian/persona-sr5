@@ -6,6 +6,10 @@ source = { book = "book/sr5-de", page = 320 }
 name = "Bei irgendetwas ganz ohne Plan vorgehen"
 source = { book = "book/sr5-de", page = 320 }
 
+["condition/adept-centering"]
+name = "Kampf- und Körperliche Fertigkeiten während der Zentrierung (Freie Handlung, auffällig), nur zum Ausgleich negativer Würfelpoolmodifikatoren"
+source = { book = "book/sr5-de", page = 324 }
+
 ["condition/against-the-holy-text"]
 name = "Eine Handlung, die den Lehren der Schrift zuwiderläuft"
 source = { book = "book/vk", page = 96 }
@@ -86,6 +90,10 @@ source = { book = "book/vk", page = 74 }
 name = "Zauber wirken, die auf dem konzentrierten Element basieren"
 source = { book = "book/hz", page = 184 }
 
+["condition/centering"]
+name = "Entzugswiderstand während der Zentrierung (Freie Handlung, auffällig)"
+source = { book = "book/sr5-de", page = 325 }
+
 ["condition/chasing-on-home-ground"]
 name = "Proben zum Aufholen oder Abhängen auf dem Vertrauten Terrain"
 source = { book = "book/sr5-de", page = 87 }
@@ -93,6 +101,10 @@ source = { book = "book/sr5-de", page = 87 }
 ["condition/chosen-mentor-advantage"]
 name = "Falls statt des anderen Vorteils des Schutzgeists gewählt"
 source = { book = "book/ck", page = 41 }
+
+["condition/cleansing"]
+name = "Reinigung einer Hintergrundstrahlung"
+source = { book = "book/sg-de", page = 180 }
 
 ["condition/climbing"]
 name = "Kletterproben (Fester Halt außerdem: 5 Minuten pro Stufe an einer Oberfläche haften, nicht mit Panzerung ab 13)"
@@ -490,6 +502,10 @@ source = { book = "book/ck", page = 42 }
 name = "Schnellziehen einer Waffe aus Holster oder Tragegurt (Kraft Schnellziehen: Freie Handlung)"
 source = { book = "book/sg-de", page = 204 }
 
+["condition/reading-an-object"]
+name = "Die Emotionen lesen, die an einem Gegenstand haften"
+source = { book = "book/sg-de", page = 171 }
+
 ["condition/recognising-patterns"]
 name = "Proben zum Erkennen von Mustern, Analysieren von Beweisen, zur Observation und zum Lösen von Rätseln oder logischen Problemen (Technische Fertigkeiten nur zur Identifikation)"
 source = { book = "book/sg-de", page = 195 }
@@ -529,6 +545,10 @@ source = { book = "book/sr5-de", page = 410 }
 ["condition/resisting-detection-spells"]
 name = "Widerstand gegen Wahrnehmungszauber"
 source = { book = "book/sg-de", page = 203 }
+
+["condition/resisting-detection-spells-in-stillness"]
+name = "Widerstand gegen Wahrnehmungszauber nach der Meditation für Stille der Leere"
+source = { book = "book/sg-de", page = 185 }
 
 ["condition/resisting-displacement"]
 name = "Verwurzelt (Einfache Handlung, keine Bewegung): Widerstand gegen Niederschlag, Levitation oder Bewegen gegen den eigenen Willen (außerdem +1 Körperliches Limit pro Stufe bei Niederschlag)"
@@ -674,6 +694,10 @@ source = { book = "book/sota-adl", page = 121 }
 name = "Nicht durch Angreifen oder Opfern Schwacher überleben, außer Freunden und Familie"
 source = { book = "book/vk", page = 99 }
 
+["condition/spell-defense"]
+name = "Würfel der Zauberabwehr, nicht beim Bannen und Ähnlichem"
+source = { book = "book/sr5-de", page = 324 }
+
 ["condition/standing-in-combat"]
 name = "Im Kampf nicht sofort fliehen"
 source = { book = "book/sr5-de", page = 322 }
@@ -742,9 +766,17 @@ source = { book = "book/sr5-de", page = 91 }
 name = "Mit dem Medkit"
 source = { book = "book/sr5-de", page = 454 }
 
+["condition/using-a-social-skill-on-others"]
+name = "Einsatz der Fertigkeit gegen andere, nicht beim Widerstand gegen ihre"
+source = { book = "book/sg-de", page = 184 }
+
 ["condition/using-ar-vr-simsense"]
 name = "Proben im Zusammenhang mit AR, VR oder SimSinn"
 source = { book = "book/sr5-de", page = 93 }
+
+["condition/using-authoritative-tone"]
+name = "Einsatz von Gebieterischer Ton"
+source = { book = "book/sg-de", page = 184 }
 
 ["condition/using-knowledge-or-language"]
 name = "Proben mit Wissens- oder Sprachfertigkeiten"
@@ -753,6 +785,10 @@ source = { book = "book/sr5-de", page = 466 }
 ["condition/using-lethal-force"]
 name = "Einsatz tödlicher Gewalt"
 source = { book = "book/vk", page = 97 }
+
+["condition/using-protection-magic"]
+name = "Spruchzauberei, Antimagie und Ritualzauberei mit Schutzmagiepunkten, ohne in dieser Kampfrunde einen Feind angegriffen zu haben"
+source = { book = "book/vk", page = 44 }
 
 ["condition/using-small-tools"]
 name = "Proben, bei denen kleine Werkzeuge oder Gegenstände mit den Händen benutzt werden (nach Maßgabe des Spielleiters; Geschickte Finger außerdem: Feuermodus Ändern, Gegenstand Benutzen, Ladestreifen Herausnehmen und Einschieben sind Freie Handlungen)"

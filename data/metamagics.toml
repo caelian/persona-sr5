@@ -1,30 +1,28 @@
 # Metamagics (Core p.325-326, GRW p.324-325; Street Grimoire p.145-159, SG-DE p.169-185;
 # Forbidden Arcana p.44-46, VK p.44-46), one per grade of initiation.
 # `requires` = who may learn it; `repeatable` = at more than one grade; `power-point` = it is a
-# Power Point instead of a metamagic; `ritual` = it is the first ritual of an art instead.
+# Power Point instead of a metamagic; `ritual` = it is the first ritual of an art instead;
+# `effects` `per-level` = per initiate grade.
 
 [[metamagic]]
 id = "metamagic/adept-centering"
 requires = { any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }
-unmodelled = true
+effects = [{ dice = { pool = { category = "combat" }, by = { per-level = 1 }, when = "condition/adept-centering" } }, { dice = { pool = { category = "physical" }, by = { per-level = 1 }, when = "condition/adept-centering" } }]
 
 [[metamagic]]
 id = "metamagic/centering"
 requires = { any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }
-unmodelled = true
+effects = [{ dice = { pool = { test = "drain" }, by = { per-level = 1 }, when = "condition/centering" } }, { dice = { pool = { test = "adept-drain" }, by = { per-level = 1 }, when = "condition/centering" } }]
 
 [[metamagic]]
 id = "metamagic/fixation"
 requires = { any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/flexible-signature"
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/masking"
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/power-point"
@@ -35,116 +33,97 @@ power-point = true
 [[metamagic]]
 id = "metamagic/quickening"
 requires = { any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/shielding"
 requires = { any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }
-unmodelled = true
+effects = [{ dice = { by = { per-level = 1 }, when = "condition/spell-defense" } }]
 
 [[metamagic]]
 id = "metamagic/spell-shaping"
 requires = { any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/sympathetic-linking"
 requires = { any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/psychometry"
 requires = { any = [{ any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }, { quality = "quality/spiritual-way" }] }
-unmodelled = true
+effects = [{ dice = { pool = { skill = "skill/assensing" }, by = { per-level = 1 }, when = "condition/reading-an-object" } }]
 
 [[metamagic]]
 id = "metamagic/danger-sense"
 requires = { all = [{ any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }, { metamagic = "metamagic/divination" }] }
-unmodelled = true
+effects = [{ dice = { pool = { test = "surprise" }, by = { per-level = 1 } } }]
 
 [[metamagic]]
 id = "metamagic/channeling"
 requires = { any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/exorcism"
 requires = { any = [{ any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }, { quality = "quality/spiritual-way" }] }
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/extended-masking"
 requires = { metamagic = "metamagic/masking" }
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/astral-bluff"
 requires = { all = [{ any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }, { metamagic = "metamagic/flexible-signature" }] }
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/flux"
 requires = { metamagic = "metamagic/flexible-signature" }
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/absorption"
 requires = { all = [{ any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }, { metamagic = "metamagic/shielding" }] }
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/reflection"
 requires = { all = [{ any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }, { metamagic = "metamagic/shielding" }] }
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/advanced-alchemy"
 requires = { all = [{ any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }, { metamagic = "metamagic/fixation" }] }
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/efficient-ritual"
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/greater-ritual"
 requires = { any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/penetrating-spell"
 requires = { any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/anchoring"
 requires = { all = [{ any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }, { metamagic = "metamagic/quickening" }] }
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/cleansing"
 requires = { any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }
-unmodelled = true
+effects = [{ dice = { pool = { skill = "skill/counterspelling" }, by = { per-level = 1 }, when = "condition/cleansing" } }]
 
 [[metamagic]]
 id = "metamagic/sensing"
 requires = { any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/infusion"
 requires = { all = [{ any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }, { metamagic = "metamagic/adept-centering" }] }
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/qi-sculpt"
 requires = { all = [{ any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }, { metamagic = "metamagic/adept-centering" }] }
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/supernatural-prowess"
 requires = { any = [{ quality = "quality/athletes-way" }, { quality = "quality/magicians-way" }] }
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/domain-of-the-spiritual"
@@ -159,62 +138,59 @@ unmodelled = true
 [[metamagic]]
 id = "metamagic/fae-touched"
 requires = { any = [{ quality = "quality/speakers-way" }, { quality = "quality/magicians-way" }] }
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/presence-con"
 requires = { all = [{ any = [{ quality = "quality/speakers-way" }, { quality = "quality/magicians-way" }] }, { not = { any = [{ metamagic = "metamagic/presence-con" }, { metamagic = "metamagic/presence-etiquette" }, { metamagic = "metamagic/presence-impersonation" }, { metamagic = "metamagic/presence-instruction" }, { metamagic = "metamagic/presence-intimidation" }, { metamagic = "metamagic/presence-leadership" }, { metamagic = "metamagic/presence-negotiation" }, { metamagic = "metamagic/presence-performance" }] } }] }
-unmodelled = true
+effects = [{ dice = { pool = { skill = "skill/con" }, by = { per-level = 1 }, when = "condition/using-a-social-skill-on-others" } }]
 
 [[metamagic]]
 id = "metamagic/presence-etiquette"
 requires = { all = [{ any = [{ quality = "quality/speakers-way" }, { quality = "quality/magicians-way" }] }, { not = { any = [{ metamagic = "metamagic/presence-con" }, { metamagic = "metamagic/presence-etiquette" }, { metamagic = "metamagic/presence-impersonation" }, { metamagic = "metamagic/presence-instruction" }, { metamagic = "metamagic/presence-intimidation" }, { metamagic = "metamagic/presence-leadership" }, { metamagic = "metamagic/presence-negotiation" }, { metamagic = "metamagic/presence-performance" }] } }] }
-unmodelled = true
+effects = [{ dice = { pool = { skill = "skill/etiquette" }, by = { per-level = 1 }, when = "condition/using-a-social-skill-on-others" } }]
 
 [[metamagic]]
 id = "metamagic/presence-impersonation"
 requires = { all = [{ any = [{ quality = "quality/speakers-way" }, { quality = "quality/magicians-way" }] }, { not = { any = [{ metamagic = "metamagic/presence-con" }, { metamagic = "metamagic/presence-etiquette" }, { metamagic = "metamagic/presence-impersonation" }, { metamagic = "metamagic/presence-instruction" }, { metamagic = "metamagic/presence-intimidation" }, { metamagic = "metamagic/presence-leadership" }, { metamagic = "metamagic/presence-negotiation" }, { metamagic = "metamagic/presence-performance" }] } }] }
-unmodelled = true
+effects = [{ dice = { pool = { skill = "skill/impersonation" }, by = { per-level = 1 }, when = "condition/using-a-social-skill-on-others" } }]
 
 [[metamagic]]
 id = "metamagic/presence-instruction"
 requires = { all = [{ any = [{ quality = "quality/speakers-way" }, { quality = "quality/magicians-way" }] }, { not = { any = [{ metamagic = "metamagic/presence-con" }, { metamagic = "metamagic/presence-etiquette" }, { metamagic = "metamagic/presence-impersonation" }, { metamagic = "metamagic/presence-instruction" }, { metamagic = "metamagic/presence-intimidation" }, { metamagic = "metamagic/presence-leadership" }, { metamagic = "metamagic/presence-negotiation" }, { metamagic = "metamagic/presence-performance" }] } }] }
-unmodelled = true
+effects = [{ dice = { pool = { skill = "skill/instruction" }, by = { per-level = 1 }, when = "condition/using-a-social-skill-on-others" } }]
 
 [[metamagic]]
 id = "metamagic/presence-intimidation"
 requires = { all = [{ any = [{ quality = "quality/speakers-way" }, { quality = "quality/magicians-way" }] }, { not = { any = [{ metamagic = "metamagic/presence-con" }, { metamagic = "metamagic/presence-etiquette" }, { metamagic = "metamagic/presence-impersonation" }, { metamagic = "metamagic/presence-instruction" }, { metamagic = "metamagic/presence-intimidation" }, { metamagic = "metamagic/presence-leadership" }, { metamagic = "metamagic/presence-negotiation" }, { metamagic = "metamagic/presence-performance" }] } }] }
-unmodelled = true
+effects = [{ dice = { pool = { skill = "skill/intimidation" }, by = { per-level = 1 }, when = "condition/using-a-social-skill-on-others" } }]
 
 [[metamagic]]
 id = "metamagic/presence-leadership"
 requires = { all = [{ any = [{ quality = "quality/speakers-way" }, { quality = "quality/magicians-way" }] }, { not = { any = [{ metamagic = "metamagic/presence-con" }, { metamagic = "metamagic/presence-etiquette" }, { metamagic = "metamagic/presence-impersonation" }, { metamagic = "metamagic/presence-instruction" }, { metamagic = "metamagic/presence-intimidation" }, { metamagic = "metamagic/presence-leadership" }, { metamagic = "metamagic/presence-negotiation" }, { metamagic = "metamagic/presence-performance" }] } }] }
-unmodelled = true
+effects = [{ dice = { pool = { skill = "skill/leadership" }, by = { per-level = 1 }, when = "condition/using-a-social-skill-on-others" } }]
 
 [[metamagic]]
 id = "metamagic/presence-negotiation"
 requires = { all = [{ any = [{ quality = "quality/speakers-way" }, { quality = "quality/magicians-way" }] }, { not = { any = [{ metamagic = "metamagic/presence-con" }, { metamagic = "metamagic/presence-etiquette" }, { metamagic = "metamagic/presence-impersonation" }, { metamagic = "metamagic/presence-instruction" }, { metamagic = "metamagic/presence-intimidation" }, { metamagic = "metamagic/presence-leadership" }, { metamagic = "metamagic/presence-negotiation" }, { metamagic = "metamagic/presence-performance" }] } }] }
-unmodelled = true
+effects = [{ dice = { pool = { skill = "skill/negotiation" }, by = { per-level = 1 }, when = "condition/using-a-social-skill-on-others" } }]
 
 [[metamagic]]
 id = "metamagic/presence-performance"
 requires = { all = [{ any = [{ quality = "quality/speakers-way" }, { quality = "quality/magicians-way" }] }, { not = { any = [{ metamagic = "metamagic/presence-con" }, { metamagic = "metamagic/presence-etiquette" }, { metamagic = "metamagic/presence-impersonation" }, { metamagic = "metamagic/presence-instruction" }, { metamagic = "metamagic/presence-intimidation" }, { metamagic = "metamagic/presence-leadership" }, { metamagic = "metamagic/presence-negotiation" }, { metamagic = "metamagic/presence-performance" }] } }] }
-unmodelled = true
+effects = [{ dice = { pool = { skill = "skill/performance" }, by = { per-level = 1 }, when = "condition/using-a-social-skill-on-others" } }]
 
 [[metamagic]]
 id = "metamagic/apex-predator"
 requires = { any = [{ quality = "quality/beasts-way" }, { quality = "quality/magicians-way" }] }
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/totem-form"
 requires = { all = [{ any = [{ quality = "quality/beasts-way" }, { quality = "quality/magicians-way" }] }, { ritual = "ritual/attune-animal" }] }
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/stillness-of-the-void"
 requires = { any = [{ quality = "quality/invisible-way" }, { quality = "quality/magicians-way" }] }
-unmodelled = true
+effects = [{ dice = { by = 1, when = "condition/resisting-detection-spells-in-stillness" } }, { dice = { by = { per-level = 1 }, when = "condition/resisting-detection-spells-in-stillness" } }]
 
 [[metamagic]]
 id = "metamagic/geomancy"
@@ -244,12 +220,10 @@ ritual = "ritual/ally-conjuration"
 [[metamagic]]
 id = "metamagic/improved-astral-form"
 requires = { any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/astralnaut"
 requires = { all = [{ any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }, { metamagic = "metamagic/improved-astral-form" }] }
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/structured-spellcasting"
@@ -259,22 +233,19 @@ unmodelled = true
 [[metamagic]]
 id = "metamagic/noble-sacrifice"
 requires = { any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }
-unmodelled = true
+effects = [{ dice = { pool = { skill = "skill/spellcasting" }, by = 4, when = "condition/using-protection-magic" } }, { dice = { pool = { skill = "skill/counterspelling" }, by = 4, when = "condition/using-protection-magic" } }, { dice = { pool = { skill = "skill/ritual-spellcasting" }, by = 4, when = "condition/using-protection-magic" } }]
 
 [[metamagic]]
 id = "metamagic/reckless-necro-conjuring"
 requires = { all = [{ any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }, { tradition = "tradition/necro" }] }
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/harmonious-defense"
 requires = { all = [{ any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }, "unavailable"] }
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/harmonious-reflection"
 requires = { metamagic = "metamagic/harmonious-defense" }
-unmodelled = true
 
 [[metamagic]]
 id = "metamagic/tarot-summoning-blades"

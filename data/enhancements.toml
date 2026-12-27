@@ -3,54 +3,46 @@
 [[enhancement]]
 id = "enhancement/air-walking"
 requires = { all = ["initiate", { quality = "quality/athletes-way" }, { adept-power = "adept-power/light-body" }] }
-unmodelled = true
 
 [[enhancement]]
 id = "enhancement/hot-qi"
 requires = { all = ["initiate", { quality = "quality/burnouts-way" }, { adept-power = "adept-power/living-focus" }] }
-unmodelled = true
 
 [[enhancement]]
 id = "enhancement/barrage"
 requires = { all = ["initiate", { quality = "quality/warriors-way" }, { adept-power = "adept-power/missile-mastery" }] }
-unmodelled = true
 
 [[enhancement]]
 id = "enhancement/master-of-taijiquan"
 requires = { all = ["initiate", { quality = "quality/warriors-way" }, { adept-power = "adept-power/counterstrike" }] }
-unmodelled = true
 
 [[enhancement]]
 id = "enhancement/pied-piper"
 requires = { all = ["initiate", { quality = "quality/artists-way" }] }
-unmodelled = true
 
 [[enhancement]]
 id = "enhancement/skin-artist"
 requires = { all = ["initiate", { quality = "quality/artists-way" }, { adept-power = "adept-power/melanin-control" }] }
-unmodelled = true
 
 [[enhancement]]
 id = "enhancement/silver-tongued-devil"
 requires = { all = ["initiate", { quality = "quality/speakers-way" }, { adept-power = "adept-power/authoritative-tone" }] }
-unmodelled = true
+effects = [{ limit = { pool = { category = "social" }, by = { per-level = 1 }, when = "condition/using-authoritative-tone" } }]
 
 [[enhancement]]
 id = "enhancement/claws"
 requires = { all = ["initiate", { quality = "quality/beasts-way" }, { adept-power = "adept-power/keratin-control" }] }
-unmodelled = true
+effects = [{ modify = { stat = "unarmed-damage", by = 1 } }]
 
 [[enhancement]]
 id = "enhancement/shadow-touch"
 requires = { all = ["initiate", { quality = "quality/invisible-way" }, { adept-power = "adept-power/traceless-walk" }] }
-unmodelled = true
 
 [[enhancement]]
 id = "enhancement/digital-celerity"
 requires = { all = ["initiate", { quality = "quality/magicians-way" }, { adept-power = "adept-power/nimble-fingers" }] }
-unmodelled = true
+effects = [{ opposed = { pool = { skill = "skill/palming" }, by = { per-level = -1 } } }]
 
 [[enhancement]]
 id = "enhancement/master-of-the-nine-chakras"
 requires = { all = ["initiate", { quality = "quality/magicians-way" }, { adept-power = "adept-power/nerve-strike" }] }
-unmodelled = true

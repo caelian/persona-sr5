@@ -1,26 +1,45 @@
 ["enhancement/air-walking"]
 name = "Air Walking"
 source = { book = "book/sg", page = 156 }
+notes = [
+    "Your grade adds to Agility for the maximum jumping distance",
+]
 
 ["enhancement/hot-qi"]
 name = "Hot Qi"
 source = { book = "book/sg", page = 157 }
+notes = [
+    "Use a qi focus above your Magic: Stun damage of the difference that can't be resisted, Physical above twice your Magic; Force 12 at most",
+]
 
 ["enhancement/barrage"]
 name = "Barrage"
 source = { book = "book/sg", page = 159 }
+notes = [
+    "Throw two or more readied throwing weapons, or a handful of improvised ones, by the rules for a narrow or medium shotgun spread",
+]
 
 ["enhancement/master-of-taijiquan"]
 name = "Master of Taijiquan"
 source = { book = "book/sg", page = 159 }
+notes = [
+    "After a successful Counterstrike, turn the melee attack on another opponent, who defends against the hits of the Counterstrike; the attack's own Damage Value",
+]
 
 ["enhancement/pied-piper"]
 name = "Pied Piper"
 source = { book = "book/sg", page = 156 }
+notes = [
+    "Performance + Charisma [Magic] against Willpower + Charisma of targets in sight, +1 die per further target (at most +5)",
+    "They follow you while you perform, for Charisma x 10 minutes; a strong distraction breaks it",
+]
 
 ["enhancement/skin-artist"]
 name = "Skin Artist"
 source = { book = "book/sg", page = 157 }
+notes = [
+    "Shows tattoos anywhere on your skin or colors all of it, in black, red and blue too",
+]
 
 ["enhancement/silver-tongued-devil"]
 name = "Silver-Tongued Devil"
@@ -33,6 +52,10 @@ source = { book = "book/sg", page = 157 }
 ["enhancement/shadow-touch"]
 name = "Shadow Touch"
 source = { book = "book/sg", page = 158 }
+notes = [
+    "You leave no fingerprints",
+    "Preparations with a contact trigger you touch don't go off if your Magic beats their Potency in an opposed test",
+]
 
 ["enhancement/digital-celerity"]
 name = "Digital Celerity"
@@ -41,3 +64,6 @@ source = { book = "book/sg", page = 158 }
 ["enhancement/master-of-the-nine-chakras"]
 name = "Master of the Nine Chakras"
 source = { book = "book/sg", page = 158 }
+notes = [
+    "Nerve Strike can lower Magic instead: the target loses as many dice on tests with Magic; at 0 no magical skills or powers until it recovers",
+]

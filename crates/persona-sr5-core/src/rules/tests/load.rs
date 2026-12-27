@@ -675,7 +675,12 @@ fn what_magic_leaves_out_is_noted() {
     let mentors = mentors.map(|m| ("mentor-spirits", &m.id, m.unmodelled));
     let powers = rules.adept_powers.iter();
     let powers = powers.map(|p| ("adept-powers", &p.id, p.unmodelled));
-    for (category, id, unmodelled) in traditions.chain(mentors).chain(powers) {
+    let metamagics = rules.metamagics.iter();
+    let metamagics = metamagics.map(|m| ("metamagics", &m.id, m.unmodelled));
+    let enhancements = rules.enhancements.iter();
+    let enhancements = enhancements.map(|e| ("enhancements", &e.id, e.unmodelled));
+    let learned = metamagics.chain(enhancements);
+    for (category, id, unmodelled) in traditions.chain(mentors).chain(powers).chain(learned) {
         let noted = !crate::names::notes(&rules, category, id).is_empty();
         assert!(noted || !unmodelled, "{category} {id}");
     }

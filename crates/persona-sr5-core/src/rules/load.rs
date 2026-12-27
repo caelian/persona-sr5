@@ -616,6 +616,7 @@ impl Rules {
             if let Some(ritual) = &metamagic.ritual {
                 require(&index, "rituals", ritual, &mut problems);
             }
+            grade_effect_problems(&metamagic.effects, &index, &mut problems);
             report(errors, "metamagics.toml", &metamagic.id, problems);
         }
         for (file, techniques) in [
@@ -625,6 +626,7 @@ impl Rules {
             for technique in techniques {
                 let mut problems = Vec::new();
                 requirement_problems(&technique.requires, &index, &mut problems);
+                grade_effect_problems(&technique.effects, &index, &mut problems);
                 report(errors, file, &technique.id, problems);
             }
         }
@@ -1398,6 +1400,17 @@ fn home_effect_problems(effects: &[Effect], index: &Index, problems: &mut Vec<St
             "a home takes only `training`, and `dice`, `glitch` and `limit` with a `when`"
                 .to_owned(),
         );
+    }
+}
+
+/// What an initiate learns names no choices and grants nothing.
+fn grade_effect_problems(effects: &[Effect], index: &Index, problems: &mut Vec<String>) {
+    effect_problems(effects, false, 0, None, true, index, problems);
+    pick_only_choice_problems(effects, "metamagic", problems);
+    let gives = |e: &Effect| matches!(e, Effect::Grant { .. } | Effect::Choose { .. });
+    let chooses = chooses_skill(effects) || chooses_attribute(effects) || chooses_limit(effects);
+    if chooses || effects.iter().any(gives) {
+        problems.push("a metamagic cannot `grant`, `choose` or use what is `chosen`".to_owned());
     }
 }
 
