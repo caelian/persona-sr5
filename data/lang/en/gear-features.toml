@@ -310,10 +310,6 @@ source = { book = "book/sr5", page = 451 }
 name = "Keeps up one spell of its category cast through it, up to its Force, without the penalty; no rituals"
 source = { book = "book/sr5", page = 320 }
 
-["feature/adds-to-centering"]
-name = "Adds its Force to the initiate grade for Centering against Drain"
-source = { book = "book/sr5", page = 319 }
-
 ["feature/adds-to-flexible-signature"]
 name = "Adds its Force to the initiate grade for Flexible Signature"
 source = { book = "book/sr5", page = 319 }

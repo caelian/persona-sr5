@@ -1,26 +1,45 @@
 ["enhancement/air-walking"]
 name = "Luftwandeln"
 source = { book = "book/sg-de", page = 182 }
+notes = [
+    "Der Initiatengrad wird für die maximale Sprungweite zur Geschicklichkeit addiert",
+]
 
 ["enhancement/hot-qi"]
 name = "Heißes Qi"
 source = { book = "book/sg-de", page = 182 }
+notes = [
+    "Einen Qi-Fokus über der eigenen Magie benutzen: Geistiger Schaden in Höhe der Differenz, dem man nicht widerstehen kann, über dem Doppelten der Magie Körperlich; höchstens Kraftstufe 12",
+]
 
 ["enhancement/barrage"]
 name = "Geschosshagel"
 source = { book = "book/sg-de", page = 182 }
+notes = [
+    "Zwei oder mehr bereitgemachte Wurfwaffen oder eine Handvoll improvisierter nach den Regeln für enge oder mittlere Streuung von Schrotflinten werfen",
+]
 
 ["enhancement/master-of-taijiquan"]
 name = "Meister des Taijiquan"
 source = { book = "book/sg-de", page = 183 }
+notes = [
+    "Nach einem erfolgreichen Gegenangriff den Nahkampfangriff auf einen anderen Gegner umlenken, der sich gegen die Erfolge des Gegenangriffs wehrt; Schadenscode des ursprünglichen Angriffs",
+]
 
 ["enhancement/pied-piper"]
 name = "Rattenfänger"
 source = { book = "book/sg-de", page = 183 }
+notes = [
+    "Vorführung + Charisma [Magie] gegen Willenskraft + Charisma der Ziele in Sicht, +1 Würfel pro zusätzlichem Ziel (höchstens +5)",
+    "Sie folgen einem während der Vorführung, [Charisma x 10] Minuten lang; eine starke Ablenkung bricht das",
+]
 
 ["enhancement/skin-artist"]
 name = "Hautkünstler"
 source = { book = "book/sg-de", page = 183 }
+notes = [
+    "Lässt überall auf der Haut Tätowierungen erscheinen oder färbt sie ganz, auch in Schwarz, Rot und Blau",
+]
 
 ["enhancement/silver-tongued-devil"]
 name = "Silberzüngiger Teufel"
@@ -33,6 +52,10 @@ source = { book = "book/sg-de", page = 184 }
 ["enhancement/shadow-touch"]
 name = "Schattenberührung"
 source = { book = "book/sg-de", page = 185 }
+notes = [
+    "Man hinterlässt keine Fingerabdrücke",
+    "Berührte Alchemische Erzeugnisse mit Kontaktauslöser lösen nicht aus, wenn die Magie in einer Vergleichenden Probe ihre Wirksamkeit schlägt",
+]
 
 ["enhancement/digital-celerity"]
 name = "Gesteigerte Fingerfertigkeit"
@@ -41,3 +64,6 @@ source = { book = "book/sg-de", page = 185 }
 ["enhancement/master-of-the-nine-chakras"]
 name = "Meister der Neun Chakren"
 source = { book = "book/sg-de", page = 185 }
+notes = [
+    "Nervenschlag kann stattdessen die Magie senken: das Ziel verliert so viele Würfel bei Proben mit Magie; bei 0 keine magischen Fertigkeiten oder Kräfte, bis sie sich erholt",
+]

@@ -310,10 +310,6 @@ source = { book = "book/sr5-de", page = 455 }
 name = "Erhält einen durch ihn gewirkten Zauber seiner Kategorie bis zu seiner Kraftstufe ohne Malus aufrecht; keine Ritualzauber"
 source = { book = "book/sr5-de", page = 319 }
 
-["feature/adds-to-centering"]
-name = "Addiert seine Kraftstufe zum Initiatengrad für Zentrierung gegen Entzug"
-source = { book = "book/sr5-de", page = 318 }
-
 ["feature/adds-to-flexible-signature"]
 name = "Addiert seine Kraftstufe zum Initiatengrad für Flexible Signatur"
 source = { book = "book/sr5-de", page = 318 }

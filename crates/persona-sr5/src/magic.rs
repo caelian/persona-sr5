@@ -277,7 +277,13 @@ fn initiation_list(rules: &Rules, character: &Character, cx: &mut Context<Person
             let ritual = ritual.map(|id| (tr!("Ritual"), display_name(rules, "rituals", id)));
             Offer {
                 about: ritual
-                    .chain(more_than_calculated(m.unmodelled))
+                    .chain(what_it_does(
+                        rules,
+                        ("metamagics", &m.id),
+                        &m.effects,
+                        grade.saturating_add(1),
+                        m.unmodelled,
+                    ))
                     .chain(source_text(rules, "metamagics", &m.id))
                     .collect(),
                 ..Offer::new(name(&m.id), Pick::Add(add))
@@ -295,11 +301,22 @@ fn initiation_list(rules: &Rules, character: &Character, cx: &mut Context<Person
     magic_list(head, rows, tr!("No initiate yet"), cx)
 }
 
-fn more_than_calculated(unmodelled: bool) -> Option<(&'static str, String)> {
-    unmodelled.then(|| {
-        let text = tr!("Does more, not calculated by the app");
-        (tr!("Also"), text.to_owned())
-    })
+/// What something an initiate learns adds at the grade, and its rules that no value shows.
+fn what_it_does(
+    rules: &Rules,
+    (category, id): (&'static str, &str),
+    effects: &[Effect],
+    grade: u8,
+    unmodelled: bool,
+) -> Vec<(&'static str, String)> {
+    let source = Source::learned(category, id, grade);
+    let bonuses = effect_lines(rules, effects, source, &[]).into_iter();
+    let bonuses = bonuses.map(|(to, by)| (tr!("Bonus"), format!("{by} {to}")));
+    let notes = notes(rules, category, id);
+    let unnoted = unmodelled && notes.is_empty();
+    let unnoted = unnoted.then(|| tr!("Does more, not calculated by the app").to_owned());
+    let also = notes.iter().cloned().chain(unnoted);
+    bonuses.chain(also.map(|n| (tr!("Also"), n))).collect()
 }
 
 /// What an initiation has of one thing that makes it cheaper.
@@ -1643,7 +1660,7 @@ fn technique_list(
     rules: &Rules,
     character: &Character,
     ([title, add_id, add_label], price): ([&'static str; 3], u16),
-    (category, all): (&str, &[Technique]),
+    (category, all): (&'static str, &[Technique]),
     list: fn(&mut Magic) -> &mut Vec<String>,
     cx: &mut Context<Persona>,
 ) -> Option<Div> {
@@ -1664,10 +1681,16 @@ fn technique_list(
             let id = t.id.clone();
             let add = rules_action(move |_, c| learn(c, list, id.clone()));
             Offer {
-                about: more_than_calculated(t.unmodelled)
-                    .into_iter()
-                    .chain(source_text(rules, category, &t.id))
-                    .collect(),
+                about: what_it_does(
+                    rules,
+                    (category, &t.id),
+                    &t.effects,
+                    character.initiate_grade(),
+                    t.unmodelled,
+                )
+                .into_iter()
+                .chain(source_text(rules, category, &t.id))
+                .collect(),
                 ..Offer::new(name(&t.id), Pick::Add(add))
             }
         });

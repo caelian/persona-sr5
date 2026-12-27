@@ -9,14 +9,27 @@ source = { book = "book/sr5", page = 325 }
 ["metamagic/fixation"]
 name = "Fixation"
 source = { book = "book/sr5", page = 325 }
+notes = [
+    "Spend 1 Karma up to the preparation's Force when making it",
+    "Its Potency then falls by 1 a day instead of an hour, and it resists disenchanting with as many more dice as the Karma spent",
+]
 
 ["metamagic/flexible-signature"]
 name = "Flexible Signature"
 source = { book = "book/sr5", page = 325 }
+notes = [
+    "Your astral signature can be changed or be that of someone you have assensed; seeing through it takes as many more hits as your grade",
+    "Or it fades sooner, by your grade in hours",
+]
 
 ["metamagic/masking"]
 name = "Masking"
 source = { book = "book/sr5", page = 326 }
+notes = [
+    "Your aura looks mundane, or your Magic up to your grade higher or lower; with astral perception also like a spirit or focus",
+    "An observer needs net hits on Assensing against your Magic + grade to see it and what is behind it",
+    "Also masks as many bonded foci as your grade",
+]
 
 ["metamagic/power-point"]
 name = "Power Point"
@@ -25,6 +38,10 @@ source = { book = "book/sr5", page = 326 }
 ["metamagic/quickening"]
 name = "Quickening"
 source = { book = "book/sr5", page = 326 }
+notes = [
+    "Complex Action: spend 1 Karma up to the Force of a spell you sustain, and it sustains itself",
+    "It resists dispelling with as many more dice as the Karma spent",
+]
 
 ["metamagic/shielding"]
 name = "Shielding"
@@ -33,98 +50,201 @@ source = { book = "book/sr5", page = 326 }
 ["metamagic/spell-shaping"]
 name = "Spell Shaping"
 source = { book = "book/sr5", page = 326 }
+notes = [
+    "When casting an area spell: for each -1 die, its radius is 1 meter larger or smaller, or a bubble of 1 meter radius in it is left out",
+    "At most as many dice as your Magic",
+]
 
 ["metamagic/sympathetic-linking"]
 name = "Sympathetic Linking"
 source = { book = "book/sg", page = 145 }
+notes = [
+    "Rituals that need a material link can use a sympathetic or symbolic one",
+    "Their Force counts as 2 higher in the opposed test to seal them, 4 with a symbolic link",
+]
 
 ["metamagic/psychometry"]
 name = "Psychometry"
 source = { book = "book/sg", page = 145 }
+notes = [
+    "Read the emotions left on an object: age, further tries and mixed emotions cost dice, a strong bond or violence gives some",
+    "-2 dice on everything else meanwhile; how long it takes isn't up to you, and you can't break it off",
+]
 
 ["metamagic/danger-sense"]
 name = "Danger Sense"
 source = { book = "book/sg", page = 147 }
+notes = [
+    "Doesn't add to the adept power: the higher of the two counts",
+]
 
 ["metamagic/channeling"]
 name = "Channeling"
 source = { book = "book/sg", page = 148 }
+notes = [
+    "When summoning, let the spirit possess you; you keep control and your own skills",
+    "Each use of one of its powers costs a service, and so does giving it control",
+    "Mana spells are resisted with the lower Mental attribute of the two, and their damage hits both",
+    "It leaves once its services are used up, its time is over or you let it go",
+]
 
 ["metamagic/exorcism"]
 name = "Exorcism"
 source = { book = "book/sg", page = 148 }
+notes = [
+    "Touch the vessel and roll Willpower + Charisma against twice the spirit's Force; net hits add up, and as many as its Force drive it out",
+    "With Banishing: add Willpower to the Banishing test instead",
+    "Drain each time: twice the spirit's hits; adepts resist with Body + Willpower",
+    "Only against channeled spirits and those with Possession, or in true form with Inhabitation",
+]
 
 ["metamagic/extended-masking"]
 name = "Extended Masking"
 source = { book = "book/sg", page = 149 }
+notes = [
+    "Masking also hides as many of your anchored, sustained and quickened spells, imbued or attuned items and preparations as your grade, on top of the foci",
+    "Each must have less Force than your Magic",
+]
 
 ["metamagic/astral-bluff"]
 name = "Astral Bluff"
 source = { book = "book/sg", page = 150 }
+notes = [
+    "Simple Action while being assensed: Con + Magic [Social] (3) gives your aura a small false impression, such as mood or health",
+    "Fails once the aura has been in sight for more than 5 minutes; can also be teamwork for Con or Disguise",
+]
 
 ["metamagic/flux"]
 name = "Flux"
 source = { book = "book/sg", page = 150 }
+notes = [
+    "In flux, rituals against you count as 4 + grade higher in Force when sealed, astral tracking needs 4 + grade more hits, and signatures you leave can't be read",
+    "Preparations with a contact trigger you touch don't go off if Magic + grade beats their Force",
+    "You can try to press through wards, but can't command spirits or watchers, nor activate foci or preparations",
+    "Safe for Magic hours in 24; longer breaks attunements and dismisses spirits, from twice as long on links, foci and more are at risk",
+]
 
 ["metamagic/absorption"]
 name = "Absorption"
 source = { book = "book/sg", page = 151 }
+notes = [
+    "Interrupt Action (-5 Initiative Score) against a spell on you: Counterspelling + Magic [the spell's Force]",
+    "Each hit lowers its Force by 1 and stores a mana charge, up to your Magic, for 1 + grade Combat Turns",
+    "The charges lower the Drain of your next spell by 1 each, to 2 at least; unused ones cause Drain when they expire",
+    "More than your Magic: 1 box of Physical damage per charge that can't be resisted, and all are lost",
+    "The hits also lower an active Spell Defense",
+]
 
 ["metamagic/reflection"]
 name = "Reflection"
 source = { book = "book/sg", page = 151 }
+notes = [
+    "While perceiving astrally, instead of Spell Defense dice: an Interrupt Action with Counterspelling + Magic [Astral] against the caster's Spellcasting test; each costs one Spell Defense die",
+    "Reflect Spell (-7 Initiative Score): sends the spell back at half its Force; Drain as if cast recklessly",
+    "Shift Spell (-5 Initiative Score, 1 Edge): each net hit gives an indirect area spell one more scatter die",
+    "Greater Reflection (-10 Initiative Score, 1 Edge): sends it back at full Force or with its area; Drain as if cast yourself, even on a failure",
+]
 
 ["metamagic/advanced-alchemy"]
 name = "Advanced Alchemy"
 source = { book = "book/sg", page = 153 }
+notes = [
+    "Makes magical compounds that give powers or curse, and opens the advanced triggers for preparations",
+]
 
 ["metamagic/efficient-ritual"]
 name = "Efficient Ritual"
 source = { book = "book/sg", page = 153 }
+notes = [
+    "Rituals you lead take half the time (rounded down); +2 Drain when sealing them",
+]
 
 ["metamagic/greater-ritual"]
 name = "Greater Ritual"
 source = { book = "book/sg", page = 153 }
+notes = [
+    "Take part in a ritual without giving dice: your Magic adds to its Force for limit, size and effect, but not for sealing it",
+    "Drain as if you had taken part; +2 when sealing if you lead it too",
+]
 
 ["metamagic/penetrating-spell"]
 name = "Penetrating Spell"
 source = { book = "book/sg", page = 153 }
+notes = [
+    "Indirect combat spells: up to their Force better AP, for as much more Drain",
+]
 
 ["metamagic/anchoring"]
 name = "Anchoring"
 source = { book = "book/sg", page = 152 }
+notes = [
+    "Ties a spell of any duration to a trigger; it is cast with the hits rolled now once the trigger goes off",
+    "Costs its Force in Karma, and the Drain is raised by the trigger, or by all of them together",
+    "At most as many anchored spells as your grade; Free Action: end one without effect",
+]
 
 ["metamagic/cleansing"]
 name = "Cleansing"
 source = { book = "book/sg", page = 155 }
+notes = [
+    "Complex Action against a positive background count: each net hit lowers it by 1 for you, for Magic Combat Turns, or makes that last 1 longer",
+    "Drain: the natural background count, Physical if above your Magic; not possible above twice your Magic",
+]
 
 ["metamagic/sensing"]
 name = "Sensing"
 source = { book = "book/sg", page = 155 }
+notes = [
+    "Observe in Detail: feel the background count, its aspect and changes to it without perceiving astrally, but no auras, spells, barriers, spirits or foci",
+    "Mana voids and warps are felt too, but such a negative background count counts as 2 higher against you",
+]
 
 ["metamagic/infusion"]
 name = "Infusion"
 source = { book = "book/sg", page = 156 }
+notes = [
+    "Complex Action: 0.5 Power Points per grade more in a power you have, up to a level of your Magic, for Magic Combat Turns",
+    "Then Stun damage of 4 times the power's whole cost that can't be resisted, and as many Power Points as you gained are lost for Magic minutes",
+]
 
 ["metamagic/qi-sculpt"]
 name = "Qi Sculpt"
 source = { book = "book/sg", page = 156 }
+notes = [
+    "Complex Action: move 0.25 Power Points per grade from one power to another you have, up to a level of your Magic, for Magic minutes",
+    "Then Stun damage of 4 times the increase that can't be resisted",
+]
 
 ["metamagic/supernatural-prowess"]
 name = "Supernatural Prowess"
 source = { book = "book/sg", page = 156 }
+notes = [
+    "1 + grade times a day: Magic + grade instead of a Physical attribute for one physical action, in combat for all with that attribute for a Combat Turn",
+    "Changes dice pools and Physical limits; not together with Attribute Boost",
+]
 
 ["metamagic/domain-of-the-spiritual"]
 name = "Domain of the Spiritual"
 source = { book = "book/sg", page = 158 }
+notes = [
+    "Penalties from a background count aspected toward a religion or spiritual significance are 1 + grade lower",
+]
 
 ["metamagic/domain-of-the-warrior"]
 name = "Domain of the Warrior"
 source = { book = "book/sg", page = 159 }
+notes = [
+    "Penalties from a background count aspected toward violence or war are 1 + grade lower",
+]
 
 ["metamagic/fae-touched"]
 name = "Fae-Touched"
 source = { book = "book/sg", page = 158 }
+notes = [
+    "1 + grade times a day: Magic + Intuition + grade against Willpower + Intuition; whoever loses sees an idealized you for 24 hours",
+    "Magic + grade instead of Charisma on all Charisma tests against them",
+    "Drain: the target's hits, at least 2",
+]
 
 ["metamagic/presence-con"]
 name = "Presence (Con)"
@@ -161,14 +281,27 @@ source = { book = "book/sg", page = 159 }
 ["metamagic/apex-predator"]
 name = "Apex Predator"
 source = { book = "book/sg", page = 157 }
+notes = [
+    "Animals must win Willpower + Intuition against Magic + Intuition + grade to attack you; awakened critters get +2 dice",
+    "Ends for an animal you attack; doesn't cover your companions",
+]
 
 ["metamagic/totem-form"]
 name = "Totem Form (Animal)"
 source = { book = "book/sg", page = 157 }
+notes = [
+    "After 20 minutes of preparation, Arcana + Magic [Mental] (2): become the animal you are attuned to, with its powers, Physical attributes and limits; Mental attributes and skills stay",
+    "Arcana + Magic [Mental] (3) to turn back, +1 per 24 hours as an animal; after a failure wait 2 hours",
+    "Once that threshold is above your Mental limit, you stay an animal",
+]
 
 ["metamagic/stillness-of-the-void"]
 name = "Stillness of the Void"
 source = { book = "book/sg", page = 158 }
+notes = [
+    "After 5 minutes of meditation without any movement, for up to 8 hours; items you carry resist the same way",
+    "Astral tracking of you needs 1 + grade more hits",
+]
 
 ["metamagic/geomancy"]
 name = "Geomancy"
@@ -193,91 +326,170 @@ source = { book = "book/sg", page = 147 }
 ["metamagic/improved-astral-form"]
 name = "Improved Astral Form"
 source = { book = "book/fa", page = 44 }
+notes = [
+    "Astral projection lasts up to your grade in hours longer; the body then takes a full minute to wake",
+]
 
 ["metamagic/astralnaut"]
 name = "Astralnaut"
 source = { book = "book/fa", page = 44 }
+notes = [
+    "Astral projection is counted in days instead of hours; the body then takes 24 hours to wake",
+]
 
 ["metamagic/structured-spellcasting"]
 name = "Structured Spellcasting"
 source = { book = "book/fa", page = 44 }
+notes = [
+    "Drain of spells cast with Spellcasting is 1 lower, at least 1",
+    "No Reckless Spellcasting, and the limit of Spellcasting tests can never be ignored, not with Edge or reagents either",
+]
 
 ["metamagic/noble-sacrifice"]
 name = "Noble Sacrifice"
 source = { book = "book/fa", page = 46 }
+notes = [
+    "Free Action: choose metahumans within Magic meters; you take their damage instead and resist it with your own values",
+    "Every full 3 boxes taken give a Protection Magic Point, to be used before the end of the next Combat Turn",
+    "Each raises the Force of a non-offensive spell or ritual by 1, also beyond twice your Magic, that of a summoned spirit by 1, or lowers the Drain of a Health spell by 1, to 0 at least",
+]
 
 ["metamagic/reckless-necro-conjuring"]
 name = "Reckless Necro Conjuring"
 source = { book = "book/fa", page = 45 }
+notes = [
+    "Summon a necro spirit like any other spirit, without the ritual; it still needs a vessel, and only one at a time",
+    "Drain: 4 times the spirit's hits, at least 4",
+]
 
 ["metamagic/harmonious-defense"]
 name = "Harmonious Defense"
 source = { book = "book/fa", page = 46 }
+notes = [
+    "Free Action: Willpower + Magic + grade dice to use like Spell Defense; you then perceive astrally, even without the power",
+]
 
 ["metamagic/harmonious-reflection"]
 name = "Harmonious Reflection"
 source = { book = "book/fa", page = 46 }
+notes = [
+    "While using Harmonious Defense, Interrupt Action (-5 Initiative Score): Willpower + Magic against the Spellcasting test sends the spell back at half its Force; costs one die of the defense",
+    "With -10 Initiative Score and 1 Edge at full Force; Drain as if cast recklessly",
+]
 
 ["metamagic/tarot-summoning-blades"]
 name = "Tarot Summoning (Blades)"
 source = { book = "book/fa", page = 45 }
+notes = [
+    "Tarot Summoning also calls spirits of the Blades",
+    "A card of a suit you can't summon calls no spirit; such a suit may be left out of the deck, but only whole",
+]
 
 ["metamagic/tarot-summoning-coins"]
 name = "Tarot Summoning (Coins)"
 source = { book = "book/fa", page = 45 }
+notes = [
+    "Tarot Summoning also calls spirits of the Coins",
+    "A card of a suit you can't summon calls no spirit; such a suit may be left out of the deck, but only whole",
+]
 
 ["metamagic/tarot-summoning-batons"]
 name = "Tarot Summoning (Batons)"
 source = { book = "book/fa", page = 45 }
+notes = [
+    "Tarot Summoning also calls spirits of the Batons",
+    "A card of a suit you can't summon calls no spirit; such a suit may be left out of the deck, but only whole",
+]
 
 ["metamagic/tarot-summoning-cups"]
 name = "Tarot Summoning (Cups)"
 source = { book = "book/fa", page = 45 }
+notes = [
+    "Tarot Summoning also calls spirits of the Cups",
+    "A card of a suit you can't summon calls no spirit; such a suit may be left out of the deck, but only whole",
+]
 
 ["metamagic/tarot-summoning-major-arcana"]
 name = "Tarot Summoning (Major Arcana)"
 source = { book = "book/fa", page = 45 }
+notes = [
+    "Tarot Summoning also calls the Major Arcana",
+]
 
 ["metamagic/spirit-expansion-shedim"]
 name = "Spirit Expansion: Shedim"
 source = { book = "book/fa", page = 44 }
+notes = [
+    "You can also summon shedim, and a master shedim with Summon Great Form Spirit",
+    "Learned from a master shedim who knows it",
+]
 
 ["metamagic/spirit-expansion-umt-air"]
 name = "Spirit Expansion: UMT (Air)"
 source = { book = "book/fa", page = 44 }
+notes = [
+    "You can also summon this type of spirit; it doesn't help with spellcasting",
+]
 
 ["metamagic/spirit-expansion-umt-earth"]
 name = "Spirit Expansion: UMT (Earth)"
 source = { book = "book/fa", page = 44 }
+notes = [
+    "You can also summon this type of spirit; it doesn't help with spellcasting",
+]
 
 ["metamagic/spirit-expansion-umt-fire"]
 name = "Spirit Expansion: UMT (Fire)"
 source = { book = "book/fa", page = 44 }
+notes = [
+    "You can also summon this type of spirit; it doesn't help with spellcasting",
+]
 
 ["metamagic/spirit-expansion-umt-water"]
 name = "Spirit Expansion: UMT (Water)"
 source = { book = "book/fa", page = 44 }
+notes = [
+    "You can also summon this type of spirit; it doesn't help with spellcasting",
+]
 
 ["metamagic/spirit-expansion-umt-beasts"]
 name = "Spirit Expansion: UMT (Beasts)"
 source = { book = "book/fa", page = 44 }
+notes = [
+    "You can also summon this type of spirit; it doesn't help with spellcasting",
+]
 
 ["metamagic/spirit-expansion-umt-man"]
 name = "Spirit Expansion: UMT (Man)"
 source = { book = "book/fa", page = 44 }
+notes = [
+    "You can also summon this type of spirit; it doesn't help with spellcasting",
+]
 
 ["metamagic/spirit-expansion-umt-guardian"]
 name = "Spirit Expansion: UMT (Guardian)"
 source = { book = "book/fa", page = 44 }
+notes = [
+    "You can also summon this type of spirit; it doesn't help with spellcasting",
+]
 
 ["metamagic/spirit-expansion-umt-guidance"]
 name = "Spirit Expansion: UMT (Guidance)"
 source = { book = "book/fa", page = 44 }
+notes = [
+    "You can also summon this type of spirit; it doesn't help with spellcasting",
+]
 
 ["metamagic/spirit-expansion-umt-plant"]
 name = "Spirit Expansion: UMT (Plant)"
 source = { book = "book/fa", page = 44 }
+notes = [
+    "You can also summon this type of spirit; it doesn't help with spellcasting",
+]
 
 ["metamagic/spirit-expansion-umt-task"]
 name = "Spirit Expansion: UMT (Task)"
 source = { book = "book/fa", page = 44 }
+notes = [
+    "You can also summon this type of spirit; it doesn't help with spellcasting",
+]

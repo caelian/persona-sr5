@@ -1,5 +1,6 @@
 use super::foci::only_best_focus;
 use super::implants::boosts_reaction;
+use super::initiation::{DANGER_SENSE, DIVINED_DANGER_SENSE};
 use super::*;
 use crate::rules::{Autosoft, Fires, GearChoice, Weapon};
 
@@ -68,8 +69,8 @@ impl Character {
     }
 
     /// Visits the effects other than `choose` of the metatype, the tradition, the picked
-    /// and granted qualities, the adept powers, the worn gear, the drugs taken, the homes and, in
-    /// dracoform, the drake powers, with their source. A quality granted twice counts once, its
+    /// and granted qualities, the adept powers, what initiates learned, the worn gear, the
+    /// drugs taken, the homes and, in dracoform, the drake powers, with their source. A quality granted twice counts once, its
     /// `grant` too. Where a power and an implant can't both raise Reaction or Initiative, the
     /// implant does.
     pub(super) fn each_effect<'a>(
@@ -105,7 +106,19 @@ impl Character {
             }
         }
         let mut outdone: Vec<&PowerPick> = Vec::new();
-        for active in self.active_powers(rules) {
+        let powers = self.active_powers(rules);
+        let divines = self.divines_danger(&powers);
+        for (effects, source) in self.initiate_effects(rules) {
+            let divined =
+                matches!(source, Source::Granted { id, .. } if id == DIVINED_DANGER_SENSE);
+            if divines || !divined {
+                pending.push((effects, source));
+            }
+        }
+        for active in powers {
+            if divines && active.pick.id == DANGER_SENSE {
+                continue;
+            }
             if let Some(p) = active.pick.power(rules) {
                 pending.push((&p.effects, Source::Power(active)));
                 if self.outdone_by(rules, active.pick).is_some() {
@@ -154,6 +167,7 @@ impl Character {
                                 category: "qualities",
                                 id,
                                 parts,
+                                level: None,
                             };
                             pending.push((&q.effects, source));
                         }
@@ -1047,6 +1061,9 @@ impl<'a> SourceBonus<'a> {
                 let to = BonusTo::pool(pool, source);
                 (to, by, when.as_deref(), BonusKind::Threshold)
             }
+            Effect::Opposed { pool, by } => {
+                (BonusTo::pool(pool, source), by, None, BonusKind::Opposed)
+            }
             _ => return None,
         };
         let by = amount(by, source);
@@ -1417,6 +1434,8 @@ pub enum Source<'a> {
         id: &'a str,
         /// The karma part options a grant names.
         parts: &'a BTreeMap<String, String>,
+        /// The initiate grade, for what a grade gave.
+        level: Option<u8>,
     },
     Quality(&'a QualityPick),
     /// The mentor of the quality pick.
@@ -1440,6 +1459,17 @@ impl<'a> Source<'a> {
             category,
             id,
             parts: &NO_PARTS,
+            level: None,
+        }
+    }
+
+    /// Something an initiate of the grade learned.
+    pub const fn learned(category: &'static str, id: &'a str, grade: u8) -> Self {
+        Source::Granted {
+            category,
+            id,
+            parts: &NO_PARTS,
+            level: Some(grade),
         }
     }
 
@@ -1542,6 +1572,6 @@ fn amount(by: &Amount, source: Source) -> i32 {
             )
         }
         Source::Gear { pick: p, .. } => by.at(p.rating, &NO_PARTS),
-        Source::Granted { parts, .. } => by.at(None, parts),
+        Source::Granted { parts, level, .. } => by.at(level, parts),
     }
 }
