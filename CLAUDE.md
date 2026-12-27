@@ -7,3 +7,7 @@ Whatever the player can change in a character through the app, an agent can chan
 - A change that adds or alters an edit in the app adds or alters its agent edit, with a test, in the same commit.
 - Both do the same: what an edit changes besides its value, and the range it allows, is a function in `persona_sr5_core::edit` that the app and the agent edit call.
 - Exempt is what changes no character: undo, files, windows, and the player's own settings and rule profiles.
+
+## Shared environment
+
+Notes, rulings, book texts, test characters, tools and the board's source are shared by all tasks in `F:\Kepler\environments\persona-sr5-dev`, outside the repo. Read its `README.md` before starting work.
