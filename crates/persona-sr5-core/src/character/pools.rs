@@ -70,9 +70,9 @@ impl Character {
 
     /// Visits the effects other than `choose` of the metatype, the tradition, the picked
     /// and granted qualities, the adept powers, what initiates learned, the worn gear, the
-    /// drugs taken, the homes and, in dracoform, the drake powers, with their source. A quality granted twice counts once, its
-    /// `grant` too. Where a power and an implant can't both raise Reaction or Initiative, the
-    /// implant does.
+    /// drugs taken, the homes and, in dracoform, the drake powers, with their source. A quality
+    /// granted twice counts once, its `grant` too. Where a power and an implant can't both raise
+    /// Reaction or Initiative, the implant does.
     pub(super) fn each_effect<'a>(
         &'a self,
         rules: &'a Rules,

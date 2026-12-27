@@ -329,6 +329,8 @@ impl Wording<'_> {
     fn value(&self, at: &At, key: &str, value: &Value) -> String {
         let text = match value {
             Value::String(text) => text,
+            Value::Boolean(true) if at.table == "strictures" => return tr!("broken").into(),
+            Value::Boolean(false) if at.table == "strictures" => return tr!("kept").into(),
             Value::Boolean(on) => return if *on { tr!("yes") } else { tr!("no") }.into(),
             other => return other.to_string(),
         };
@@ -421,6 +423,7 @@ fn id(entry: &Table) -> &str {
 /// What a field that isn't in the document stands for.
 fn absent(at: &At, key: &str, other: &Value) -> &'static str {
     match (at.table, key, other) {
+        ("strictures", ..) => tr!("none"),
         (_, _, Value::Boolean(_)) => tr!("no"),
         (_, "quantity", _) | ("lifestyle", "months" | "people" | "rolled", _) => "1",
         // Of a cyberlimb, `LIMB_ATTRIBUTE`.
@@ -540,6 +543,26 @@ mod tests {
             told(&c, &points(2)),
             [vec!["Skill points".to_owned()], fewer]
         );
+    }
+
+    #[test]
+    fn strictures_are_kept_or_broken() {
+        let (rules, mut before) = rules_and_human();
+        before.magic = Some(Magic::default());
+        let mut after = before.clone();
+        let group = MagicalGroup {
+            name: "Lodge".into(),
+            strictures: [(Stricture::Dues, false), (Stricture::Secrecy, true)].into(),
+            ..Default::default()
+        };
+        after.magic.as_mut().unwrap().groups.push(group);
+        let [_, lines] = losses_and_changes(&rules, &before, &after);
+        assert_eq!(lines, ["Added group \"Lodge\" (dues kept, secrecy broken)"]);
+        let before = after.clone();
+        let strictures = &mut after.magic.as_mut().unwrap().groups[0].strictures;
+        strictures.insert(Stricture::Deed, false);
+        let [_, lines] = losses_and_changes(&rules, &before, &after);
+        assert_eq!(lines, ["\"Lodge\": Strictures: Deed none → kept"]);
     }
 
     #[test]

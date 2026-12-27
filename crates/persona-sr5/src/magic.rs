@@ -410,7 +410,8 @@ fn group_list(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -
             let karma = rules.creation.group_bond;
             tr!("joining one: {karma} Karma", karma)
         }
-        drain => tr!("+{drain} Drain for broken strictures", drain),
+        // Short, as German leaves little room beside the buttons.
+        drain => tr!("+{drain} Drain", drain),
     };
     let join = tr!("Join group…");
     let join = add_button("group-add", join, cx, |this, window, cx| {
@@ -520,7 +521,7 @@ fn what_it_does(
 ) -> Vec<(&'static str, String)> {
     let source = Source::learned(category, id, grade);
     let bonuses = effect_lines(rules, effects, source, &[]).into_iter();
-    let bonuses = bonuses.map(|(to, by)| (tr!("Bonus"), format!("{by} {to}")));
+    let bonuses = bonuses.map(|(to, by)| (tr!("Bonus"), format!("{to}: {by}")));
     let notes = notes(rules, category, id);
     let unnoted = unmodelled && notes.is_empty();
     let unnoted = unnoted.then(|| tr!("Does more, not calculated by the app").to_owned());
@@ -609,7 +610,9 @@ fn formula_lists(
         ));
     }
     let mut performable = rules.rituals.iter();
-    if performable.any(|r| character.can_perform(rules, r)) || !magic.rituals.is_empty() {
+    // Known ones too, even if only a grade gave them.
+    let known = !character.rituals(rules).is_empty();
+    if known || performable.any(|r| character.can_perform(rules, r)) {
         lists.push(ritual_list(rules, character, &magic.rituals, cx));
     }
     let preparations = available("skill/alchemy");
@@ -836,7 +839,7 @@ fn power_bonuses(rules: &Rules, character: &Character, cx: &App) -> Option<Div> 
         .children(
             always
                 .into_iter()
-                .map(|(_, (label, value))| line(label, value, false, cx)),
+                .map(|(_, (label, value))| long_line(label, value, cx)),
         )
         .children(
             situational
