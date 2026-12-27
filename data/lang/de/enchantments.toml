@@ -1,0 +1,35 @@
+["enchantment/astral-powder"]
+name = "Astralpulver"
+source = { book = "book/sg-de", page = 246 }
+
+["enchantment/govi"]
+name = "Govi"
+source = { book = "book/sg-de", page = 247 }
+
+["enchantment/hand-of-glory"]
+name = "Hand des Ruhms"
+source = { book = "book/sg-de", page = 248 }
+
+["enchantment/inanimate-vessel-preparation"]
+name = "Vorbereitung eines Unbelebten Geistergefäßes"
+source = { book = "book/sg-de", page = 251 }
+
+["enchantment/mortis-optigram"]
+name = "Mortis-Optigramm"
+source = { book = "book/sg-de", page = 248 }
+
+["enchantment/mystic-restraints"]
+name = "Mystische Fesseln"
+source = { book = "book/sg-de", page = 248 }
+
+["enchantment/paper-lotus"]
+name = "Papierlotus"
+source = { book = "book/sg-de", page = 249 }
+
+["enchantment/shofar"]
+name = "Shofar"
+source = { book = "book/sg-de", page = 250 }
+
+["enchantment/symbolic-link"]
+name = "Symbolische Verbindung"
+source = { book = "book/sg-de", page = 250 }

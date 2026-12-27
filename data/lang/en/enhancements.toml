@@ -1,0 +1,43 @@
+["enhancement/air-walking"]
+name = "Air Walking"
+source = { book = "book/sg", page = 156 }
+
+["enhancement/hot-qi"]
+name = "Hot Qi"
+source = { book = "book/sg", page = 157 }
+
+["enhancement/barrage"]
+name = "Barrage"
+source = { book = "book/sg", page = 159 }
+
+["enhancement/master-of-taijiquan"]
+name = "Master of Taijiquan"
+source = { book = "book/sg", page = 159 }
+
+["enhancement/pied-piper"]
+name = "Pied Piper"
+source = { book = "book/sg", page = 156 }
+
+["enhancement/skin-artist"]
+name = "Skin Artist"
+source = { book = "book/sg", page = 157 }
+
+["enhancement/silver-tongued-devil"]
+name = "Silver-Tongued Devil"
+source = { book = "book/sg", page = 159 }
+
+["enhancement/claws"]
+name = "Claws"
+source = { book = "book/sg", page = 157 }
+
+["enhancement/shadow-touch"]
+name = "Shadow Touch"
+source = { book = "book/sg", page = 158 }
+
+["enhancement/digital-celerity"]
+name = "Digital Celerity"
+source = { book = "book/sg", page = 158 }
+
+["enhancement/master-of-the-nine-chakras"]
+name = "Master of the Nine Chakras"
+source = { book = "book/sg", page = 158 }

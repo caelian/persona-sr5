@@ -270,6 +270,12 @@ fn magic_losses(rules: &Rules, old: &Magic, new: Option<&Magic>) -> Vec<Loss> {
     }));
     let rituals = gone(&old.rituals, &kept.rituals).map(|r| ritual_label(rules, r));
     lost.extend(rituals.map(|label| Loss::entry("ritual", label)));
+    for (list, old, kept) in [
+        ("enchantments", &old.enchantments, &kept.enchantments),
+        ("enhancements", &old.enhancements, &kept.enhancements),
+    ] {
+        lost.extend(gone(old, kept).map(|id| Loss::entry(list, name(list, id))));
+    }
     let forms = gone(&old.complex_forms, &kept.complex_forms).map(|f| form_label(rules, f));
     lost.extend(forms.map(|label| Loss::entry("complex-form", label)));
     // One with another number of tasks is still the same.

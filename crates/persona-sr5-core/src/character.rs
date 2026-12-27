@@ -285,6 +285,7 @@ impl Character {
                 let before = terms.initiations.unwrap_or(self.initiations());
                 before.iter().any(|i| i.metamagic == *id)
             }
+            Requirement::Initiate => !terms.initiations.unwrap_or(self.initiations()).is_empty(),
             Requirement::Ritual(id) => self.rituals(rules).iter().any(|r| r.id == *id),
             Requirement::Spirit(id) => {
                 let spirit = rules.spirits.iter().find(|s| s.id == *id);

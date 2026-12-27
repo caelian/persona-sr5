@@ -746,6 +746,18 @@ pub struct Metamagic {
     pub unmodelled: bool,
 }
 
+/// An enchantment or an enhancement of an adept power; initiates learn them for Karma alone
+/// (SG p.139, SG-DE p.163).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Technique {
+    pub id: String,
+    pub requires: Requirement,
+    /// Set while the data misses what it does.
+    #[serde(default)]
+    pub unmodelled: bool,
+}
+
 /// What a keyword, category, type or range means for the spells that have all it names, or for
 /// the rituals with the keyword.
 #[derive(Debug, Deserialize)]

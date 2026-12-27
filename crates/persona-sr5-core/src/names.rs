@@ -284,6 +284,8 @@ pub fn entry_label(rules: &Rules, entry: &Entry) -> String {
             )
         }
         Advance::Ritual { pick } => ritual_label(rules, pick),
+        Advance::Enchantment { id } => display_name(rules, "enchantments", id),
+        Advance::Enhancement { id } => display_name(rules, "enhancements", id),
         Advance::ComplexForm { pick } => form_label(rules, pick),
         Advance::PowerPoint { points } => tr!("Power Point {points}", points),
         Advance::Initiation { grade, initiation } => {

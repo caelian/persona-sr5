@@ -1,0 +1,35 @@
+["enchantment/astral-powder"]
+name = "Astral Powder"
+source = { book = "book/sg", page = 212 }
+
+["enchantment/govi"]
+name = "Govi"
+source = { book = "book/sg", page = 212 }
+
+["enchantment/hand-of-glory"]
+name = "Hand of Glory"
+source = { book = "book/sg", page = 213 }
+
+["enchantment/inanimate-vessel-preparation"]
+name = "Inanimate Vessel Preparation"
+source = { book = "book/sg", page = 214 }
+
+["enchantment/mortis-optigram"]
+name = "Mortis Optigram"
+source = { book = "book/sg", page = 214 }
+
+["enchantment/mystic-restraints"]
+name = "Mystic Restraints"
+source = { book = "book/sg", page = 214 }
+
+["enchantment/paper-lotus"]
+name = "Paper Lotus"
+source = { book = "book/sg", page = 215 }
+
+["enchantment/shofar"]
+name = "Shofar"
+source = { book = "book/sg", page = 216 }
+
+["enchantment/symbolic-link"]
+name = "Symbolic Link"
+source = { book = "book/sg", page = 216 }

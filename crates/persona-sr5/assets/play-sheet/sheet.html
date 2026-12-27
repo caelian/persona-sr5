@@ -99,6 +99,9 @@
 {%- for r in rules %}<div class="rule"><b>{{ r.name|whole_words }}:</b> {{ r.remarks|join(" ")|whole_words }} {{ source(r.source) }}</div>{% endfor %}</td></tr></tbody>{% endmacro %}
 {%- macro legend(columns) %}<div class="text small">{% for c in columns %}<b>{{ c.label }}:</b> {{ c.value }}{{ "" if loop.last else " · " }}{% endfor %}</div>{% endmacro %}
 {%- macro listed_row(it, group=none) %}{{ row([name(it.name, mark=tr("Meta") if it.metatype else ""), source(it.source)], it.remarks, group) }}{% endmacro %}
+{%- macro techniques_table(title, techniques) %}{% call table(title, tr("Name | Source"), [84, 16]) %}
+{%- for t in techniques %}{{ listed_row(t) }}{% endfor %}
+{%- endcall %}{% endmacro %}
 {%- macro gear_row(it, group) %}{{ row([item(it, it.taken or (tr("Off") if it.stowed else (tr("Bonded") if it.bonded else "")), it.stowed and not it.taken), source(it.source)], [parts(it)] + it.notes, group) }}{% endmacro %}
 
 {%- set number = namespace(n=1) -%}
@@ -144,7 +147,7 @@
 {% if sheet.knowledge %}{{ halves_table(tr("Knowledge and languages"), tr("Skill | Rating | Dice"), [62, 23, 15], sheet.knowledge, knowledge_row) }}{% endif %}
 {% endif %}
 
-{% if sheet.tradition or sheet.mentors or sheet.spells or sheet.preparations or sheet.rituals or sheet.powers %}{% set number.n = number.n + 1 %}
+{% if sheet.tradition or sheet.mentors or sheet.spells or sheet.preparations or sheet.rituals or sheet.enchantments or sheet.powers or sheet.enhancements %}{% set number.n = number.n + 1 %}
 {% set spell_heads = tr("Name | Keywords | Dice | Type | Range | Damage | Dur | Drain, min 2 | Source") %}
 {% set spell_widths = [21, 18, 8, 5, 8, 17, 6, 9, 8] %}
 {% set rule_heads = tr("For | What to consider") %}
@@ -167,11 +170,13 @@
 {% call table(tr("Rituals"), tr("Name | Keywords | Dice | Source"), [40, 40, 8, 12], left=2) %}{% for r in sheet.rituals %}{{ ritual_row(r) }}{% endfor %}{% endcall %}
 {% call table(tr("Ritual rules"), rule_heads, [12, 88], left=2) %}{{ rules_row(tr("Rituals"), sheet.ritual_rules) }}{% endcall %}
 {% endif %}
+{% if sheet.enchantments %}{{ techniques_table(tr("Enchantments"), sheet.enchantments) }}{% endif %}
 {% if sheet.powers %}
 {% call table(tr("Adept powers"), tr("Power | Power Points | Source"), [70, 14, 16]) %}
 {%- for p in sheet.powers %}{{ row([name(p.name), dash(p.cost), source(p.source)], [p.bonuses|join(" · ")] + p.remarks) }}{% endfor %}
 {%- endcall %}
 {% endif %}
+{% if sheet.enhancements %}{{ techniques_table(tr("Enhancements"), sheet.enhancements) }}{% endif %}
 {% endif %}
 
 {% if sheet.complex_forms or sheet.sprites or sheet.resonance_actions %}{% set number.n = number.n + 1 %}

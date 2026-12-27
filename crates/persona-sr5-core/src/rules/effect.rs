@@ -107,7 +107,7 @@ pub enum Trained {
     Attributes(AttributeKind),
     /// The group and its members.
     Group(String),
-    /// The Magic attribute, magical skills, spells, preparations and rituals.
+    /// The Magic attribute, magical skills, spells, preparations, rituals and enchantments.
     Magic,
 }
 
@@ -598,6 +598,8 @@ pub enum Requirement {
     AdeptPower(String),
     /// Learned at a grade of initiation before.
     Metamagic(String),
+    /// Any grade of initiation, written `"initiate"`.
+    Initiate,
     Ritual(String),
     /// Followers of the tradition summon this type of spirit.
     Spirit(String),

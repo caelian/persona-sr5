@@ -1,6 +1,6 @@
 use super::*;
 use persona_sr5_core::character::Initiation;
-use persona_sr5_core::rules::{SpellDuration, SpellType};
+use persona_sr5_core::rules::{SpellDuration, SpellType, Technique};
 
 /// The left column's width on the Magic tab.
 pub(super) const FORM: f32 = 390.0;
@@ -53,6 +53,19 @@ pub(super) fn magic(
     let mut right = div().v_flex().gap_6();
     if powers {
         right = right.child(power_list(rules, character, &magic.powers, cx));
+        let labels = [
+            tr!("Enhancements"),
+            "enhancement-add",
+            tr!("Add enhancement"),
+        ];
+        right = right.children(technique_list(
+            rules,
+            character,
+            (labels, Character::enhancement_price(rules)),
+            ("enhancements", &rules.enhancements),
+            |m| &mut m.enhancements,
+            cx,
+        ));
     }
     if casting {
         left = left
@@ -260,15 +273,11 @@ fn initiation_list(rules: &Rules, character: &Character, cx: &mut Context<Person
                     },
                 )
             });
-            let more = m.unmodelled.then(|| {
-                let text = tr!("Does more, not calculated by the app");
-                (tr!("Also"), text.to_owned())
-            });
             let ritual = m.ritual.iter();
             let ritual = ritual.map(|id| (tr!("Ritual"), display_name(rules, "rituals", id)));
             Offer {
                 about: ritual
-                    .chain(more)
+                    .chain(more_than_calculated(m.unmodelled))
                     .chain(source_text(rules, "metamagics", &m.id))
                     .collect(),
                 ..Offer::new(name(&m.id), Pick::Add(add))
@@ -284,6 +293,13 @@ fn initiation_list(rules: &Rules, character: &Character, cx: &mut Context<Person
     };
     let head = list_head(tr!("Initiation"), about, add.into_iter().collect(), cx);
     magic_list(head, rows, tr!("No initiate yet"), cx)
+}
+
+fn more_than_calculated(unmodelled: bool) -> Option<(&'static str, String)> {
+    unmodelled.then(|| {
+        let text = tr!("Does more, not calculated by the app");
+        (tr!("Also"), text.to_owned())
+    })
 }
 
 /// What an initiation has of one thing that makes it cheaper.
@@ -334,7 +350,7 @@ fn priority_gifts(
     form
 }
 
-/// How many formulae are learned, then the spells, rituals and preparations.
+/// How many formulae are learned, then the spells, rituals, preparations and enchantments.
 fn formula_lists(
     rules: &Rules,
     character: &Character,
@@ -383,6 +399,19 @@ fn formula_lists(
             cx,
         ));
     }
+    let labels = [
+        tr!("Enchantments"),
+        "enchantment-add",
+        tr!("Add enchantment"),
+    ];
+    lists.extend(technique_list(
+        rules,
+        character,
+        (labels, full),
+        ("enchantments", &rules.enchantments),
+        |m| &mut m.enchantments,
+        cx,
+    ));
     if !lists.is_empty() && character.career.is_none() {
         let (free, max) = character.formula_limits(rules);
         let learned = character.limited_formulae();
@@ -1607,6 +1636,48 @@ fn ritual_list(
     let about = learned_text(character, learned.len(), rules.point_buy.spell);
     let head = list_head(tr!("Rituals"), about, add, cx);
     magic_list(head, rows, tr!("No rituals learned"), cx)
+}
+
+/// The enchantments or enhancements; none for who knows none and can't learn any.
+fn technique_list(
+    rules: &Rules,
+    character: &Character,
+    ([title, add_id, add_label], price): ([&'static str; 3], u16),
+    (category, all): (&str, &[Technique]),
+    list: fn(&mut Magic) -> &mut Vec<String>,
+    cx: &mut Context<Persona>,
+) -> Option<Div> {
+    let learned = list(&mut character.magic.clone()?).clone();
+    let name = |id: &str| display_name(rules, category, id);
+    let rows = learned.iter().enumerate().map(|(i, id)| {
+        let id_here = format!("{category}-{i}");
+        magic_row(name(id), String::new(), id_here, cx, move |m| {
+            list(m).remove(i);
+        })
+    });
+    let rows: Vec<_> = rows.collect();
+    let offers = all
+        .iter()
+        .filter(|t| !learned.contains(&t.id) && allowed(rules, character, category, &t.id))
+        .filter(|t| character.meets_requires(rules, Some(&t.requires)))
+        .map(|t| {
+            let id = t.id.clone();
+            let add = rules_action(move |_, c| learn(c, list, id.clone()));
+            Offer {
+                about: more_than_calculated(t.unmodelled)
+                    .into_iter()
+                    .chain(source_text(rules, category, &t.id))
+                    .collect(),
+                ..Offer::new(name(&t.id), Pick::Add(add))
+            }
+        });
+    let add = picker(add_id, add_label, offers.collect(), cx);
+    if rows.is_empty() && add.is_none() {
+        return None;
+    }
+    let about = learned_text(character, learned.len(), price);
+    let head = list_head(title, about, add.into_iter().collect(), cx);
+    Some(magic_list(head, rows, tr!("None learned"), cx))
 }
 
 /// A list under its title line; `none` stands in for the rows of an empty one.
