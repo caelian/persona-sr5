@@ -19,6 +19,7 @@ impl Character {
                 + karma.complex_forms
                 + karma.sprites
                 + karma.power_points
+                + karma.initiation
                 + karma.active_skills
                 + karma.specializations
                 + karma.knowledge
@@ -231,6 +232,8 @@ impl Character {
             .as_ref()
             .and_then(|m| m.power_points)
             .map_or(0, |p| u32::from(p) * u32::from(rates.power_point));
+        let grades = (1..=u8::MAX).zip(self.initiations());
+        karma.initiation = grades.map(|(grade, i)| i.karma(rules, grade)).sum();
 
         for &attribute in self.attributes.keys() {
             karma.attributes += self.attribute_karma(rules, attribute);
@@ -473,6 +476,8 @@ pub struct Karma {
     pub sprites: u32,
     /// Power Points a mystic adept buys.
     pub power_points: u32,
+    /// Every initiate grade.
+    pub initiation: u32,
     pub active_skills: u32,
     pub specializations: u32,
     /// Ranks above the pick's `points`.

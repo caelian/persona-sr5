@@ -53,6 +53,19 @@ impl Career {
         }
     }
 
+    /// How many of the grades creation gave are left; those bought in play come after them.
+    pub(crate) fn grades_given(&self, rules: &Rules) -> u8 {
+        let given = self.created.initiate_grade();
+        let Some(mut course) = Course::of(&self.created, rules) else {
+            return given;
+        };
+        let entries = self.log.iter().zip(self.tolls(rules));
+        entries.fold(given, |given, (entry, toll)| {
+            course.pass(entry, toll);
+            given.min(course.grade())
+        })
+    }
+
     /// How many grades each entry of the log took, the oldest entry first.
     pub fn grades_lost(&self, rules: &Rules) -> Vec<u8> {
         let mut course = Course::of(&self.created, rules);

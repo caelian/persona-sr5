@@ -63,7 +63,7 @@ pub(super) fn magic(
     if powers {
         left = left.children(power_bonuses(rules, character, cx));
     }
-    if character.career.is_some() || !magic.initiations.is_empty() {
+    if character.may_have_initiations(rules) || !magic.initiations.is_empty() {
         right = right.child(initiation_list(rules, character, cx));
     }
     let page = columns(FORM, left, right).text_sm();
@@ -197,6 +197,7 @@ fn bought_points(rules: &Rules, character: &Character, cx: &mut Context<Persona>
 fn initiation_list(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
     let name = |id: &str| display_name(rules, "metamagics", id);
     let grade = character.initiate_grade();
+    let changeable = initiation_range(rules, character);
     let discounts: [(&str, &str, Discount); 3] = [
         ("group", tr!("Group"), |i| &mut i.group),
         ("ordeal", tr!("Ordeal"), |i| &mut i.ordeal),
@@ -219,11 +220,14 @@ fn initiation_list(rules: &Rules, character: &Character, cx: &mut Context<Person
             let tick = checkbox(id.clone(), on, cx, move |_, c, on| {
                 set_initiation(c, place, |i| *field(i) = on)
             });
-            with_tooltip(format!("{id}-about"), about, tick.label(label.to_owned()))
+            let tick = tick.label(label.to_owned());
+            let tick = tick.disabled(!changeable.contains(&place));
+            with_tooltip(format!("{id}-about"), about, tick)
         };
     let rows = (1..=grade).zip(character.initiations());
     let rows = rows.map(|(place, i)| {
-        let remove = (place == grade).then(|| {
+        let last = place == grade && changeable.contains(&place);
+        let remove = last.then(|| {
             remove_button(format!("initiation-{place}-remove"), cx, |this, _, cx| {
                 this.edit(cx, take_back_initiation)
             })

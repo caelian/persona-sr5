@@ -1,0 +1,11 @@
+# As written, only prime runners; the choice is a house rule (user 2026-12-27).
+[[choice]]
+id = "any-level"
+
+[[choice.patch]]
+file = "build/creation.toml"
+set = { "level.street.initiation" = true, "level.standard.initiation" = true }
+
+[[choice.patch]]
+file = "build/point-buy.toml"
+set = { "initiation" = true }

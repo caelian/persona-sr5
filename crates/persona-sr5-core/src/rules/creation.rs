@@ -15,6 +15,8 @@ pub struct PointBuy {
     /// Of the gear bought at creation.
     pub availability_max: u32,
     pub device_rating_max: u8,
+    /// Whether initiation is allowed at creation.
+    pub initiation: bool,
     pub attribute: u16,
     pub active_skill: u16,
     pub skill_group: u16,
@@ -97,6 +99,8 @@ pub struct LevelRules {
     /// Of the gear bought at creation.
     pub availability_max: u32,
     pub device_rating_max: u8,
+    /// Whether initiation is allowed at creation.
+    pub initiation: bool,
 }
 
 /// One row of the Priority Table.

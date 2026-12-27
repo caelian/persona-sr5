@@ -88,6 +88,15 @@ pub fn initiate(rules: &Rules, c: &mut Character, initiation: Initiation) -> Res
     Ok(())
 }
 
+/// The grades to change or take back, if there are any.
+pub fn initiation_range(rules: &Rules, c: &Character) -> Result<RangeInclusive<u8>, String> {
+    let range = edit::initiation_range(rules, c);
+    if range.is_empty() {
+        return Err("no initiate grade, or only those from creation, which stay".into());
+    }
+    Ok(range)
+}
+
 pub fn set_power(
     rules: &Rules,
     c: &mut Character,
