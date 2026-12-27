@@ -205,6 +205,15 @@ pub fn initiate(c: &mut Character, initiation: Initiation) {
     }
 }
 
+/// The grades that can be changed, and the newest taken back: in play none from creation.
+pub fn initiation_range(rules: &Rules, c: &Character) -> RangeInclusive<u8> {
+    let given = c
+        .career
+        .as_ref()
+        .map_or(0, |career| career.grades_given(rules));
+    given.saturating_add(1)..=c.initiate_grade()
+}
+
 /// As if the newest grade never was.
 pub fn take_back_initiation(c: &mut Character) {
     if let Some(m) = &mut c.magic {

@@ -1,3 +1,8 @@
+["option/initiation-at-creation"]
+name = "Initiation at creation"
+source = { book = "book/sr5", page = 324 }
+choices = { any-level = "Allowed for everyone" }
+
 ["option/power-points-in-play"]
 name = "Mystic adepts: Power Points in play"
 source = { book = "book/sr5", page = 279 }

@@ -933,8 +933,11 @@ for id, quality, flag, choice, _, _ in OPTIONS:
         f'[[choice]]\nid = "{choice}"\n\n[[choice.patch]]\nfile = "qualities.toml"\n'
         f'id = "quality/{quality}"\nset = {{ "effects.cost.{flag}" = false }}\n')
 
-# data/options/power-points-in-play.toml is written by hand, only its texts are here.
-POWER_POINTS = [
+# These files in data/options are written by hand, only their texts are here.
+BY_HAND = [
+    ("initiation-at-creation", None, None, "any-level",
+     ("Initiation at creation", "Allowed for everyone", 324),
+     ("Initiation bei der Erschaffung", "Für alle erlaubt", 100)),
     ("power-points-in-play", None, None, "five-karma",
      ("Mystic adepts: Power Points in play", "5 Karma each, up to Magic", 279),
      ("Magieradepten: Kraftpunkte im Spiel", "Je 5 Karma, bis zur Magie", 276)),
@@ -944,7 +947,7 @@ def option_text(lang, book):
     return "\n".join(
         f'["option/{id}"]\nname = "{texts[0]}"\nsource = {{ book = "book/{book}", page = {texts[2]} }}\n'
         f'choices = {{ {choice} = "{texts[1]}" }}\n'
-        for id, _, _, choice, *langs in POWER_POINTS + OPTIONS for texts in [langs[lang]]
+        for id, _, _, choice, *langs in BY_HAND + OPTIONS for texts in [langs[lang]]
     )
 
 write("data/lang/en/options.toml", option_text(0, "sr5"))

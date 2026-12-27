@@ -1541,6 +1541,17 @@ fn an_agent_initiates_the_character() {
     let centering = json!({ "edit": "initiate", "metamagic": "metamagic/centering" });
     // Not at creation.
     refused(&server, json!([centering]));
+    // Unless a rule option allows it; then the grade is there to stay.
+    let option = json!([
+        { "edit": "set-rule-option", "id": "option/initiation-at-creation", "choice": "any-level" },
+    ]);
+    edit(&server, option, false).unwrap();
+    let mut allowed = vec![centering.clone()];
+    allowed.push(json!({ "edit": "take-back-initiation" }));
+    edit(&server, json!(allowed), true).unwrap();
+    allowed.insert(1, json!({ "edit": "start-career" }));
+    let error = edit(&server, json!(allowed), true).unwrap_err();
+    assert!(error.contains("those from creation"), "{error}");
     let start = json!([
         { "edit": "start-career" },
         { "edit": "add-reward", "note": "Run", "karma": 50, "nuyen": 20000 },

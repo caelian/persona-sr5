@@ -43,12 +43,20 @@ impl Character {
         u8::try_from(points.count()).unwrap_or(u8::MAX)
     }
 
+    /// Whether there may be initiations now: always in play, at creation by the play level.
+    pub fn may_have_initiations(&self, rules: &Rules) -> bool {
+        self.career.is_some()
+            || self
+                .level_rules(rules)
+                .map_or(rules.point_buy.initiation, |l| l.initiation)
+    }
+
     /// Why the character can't reach another grade now, if so.
     pub fn initiation_problem(&self, rules: &Rules) -> Option<&'static str> {
         if self.magic.is_none() || self.magic_attribute(rules) != Some(Attribute::Magic) {
             return Some(tr!("only the Awakened initiate"));
         }
-        if self.career.is_none() {
+        if !self.may_have_initiations(rules) {
             return Some(tr!("initiation is for play, not for creation"));
         }
         (self.initiate_grade() >= self.natural(rules, Attribute::Magic))
@@ -88,8 +96,7 @@ impl Character {
             errors.add(Area::Magic, tr!("initiation: not available to {who}", who));
             return;
         }
-        // GRW p.98.
-        if self.career.is_none() {
+        if !self.may_have_initiations(rules) {
             errors.add(Area::Magic, tr!("initiation: not at creation"));
         }
         let max = self.natural(rules, Attribute::Magic);

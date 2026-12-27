@@ -894,6 +894,75 @@ fn initiation_raises_the_magic_maximum() {
 }
 
 #[test]
+fn who_initiates_at_creation() {
+    let (rules, _) = rules_and_human();
+    let choice = [("option/initiation-at-creation".into(), "any-level".into())].into();
+    let any = rules.with_choices(&choice).unwrap();
+    let mut c = started(&rules);
+    c.career = None;
+    let e = Priority::E;
+    let priorities = Priorities {
+        metatype: e,
+        attributes: e,
+        magic: e,
+        skills: e,
+        resources: e,
+    };
+    let creations = [
+        None,
+        Some(Level::Street),
+        Some(Level::Standard),
+        Some(Level::Prime),
+    ];
+    for level in creations {
+        c.creation = match level {
+            None => Creation::PointBuy { level },
+            Some(_) => Creation::SumToTen { level, priorities },
+        };
+        let mut initiated = c.clone();
+        initiate(&mut initiated, initiation("centering"));
+        let problem = "initiation: not at creation".to_owned();
+        for (rules, may) in [(&rules, level == Some(Level::Prime)), (&any, true)] {
+            assert_eq!(c.initiation_problem(rules).is_none(), may, "{level:?}");
+            let errors = initiated.problems(rules).errors.texts();
+            assert_eq!(!errors.contains(&problem), may, "{level:?}");
+        }
+    }
+}
+
+#[test]
+fn grades_from_creation_stay_in_play() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    c.career = None;
+    let spent = |c: &Character| (c.karma_budget(&rules).0, c.nuyen_spent(&rules));
+    let (karma, nuyen) = spent(&c);
+    let schooled = Initiation {
+        schooling: true,
+        ..initiation("centering")
+    };
+    initiate(&mut c, schooled);
+    for id in ["masking", "shielding", "fixation"] {
+        initiate(&mut c, initiation(id));
+    }
+    assert_eq!(initiation_range(&rules, &c), 1..=4);
+    assert_eq!(c.karma(&rules).initiation, 12 + 16 + 19 + 22);
+    assert_eq!(spent(&c), (karma + 69, nuyen + 10_000));
+
+    begin(&mut c);
+    assert!(initiation_range(&rules, &c).is_empty());
+    // One of them goes with Magic, and the grade bought instead can be taken back.
+    implant(&rules, &mut c, EYES, 4);
+    assert_eq!(metamagics(&c), ["centering", "masking", "shielding"]);
+    assert!(initiation_range(&rules, &c).is_empty());
+    raise(&rules, &mut c, 4);
+    edited(&rules, &mut c, |c| initiate(c, initiation("quickening")));
+    assert_eq!(initiation_range(&rules, &c), 4..=4);
+    assert_eq!(edited(&rules, &mut c, take_back_initiation), 22);
+    assert_eq!(metamagics(&c), ["centering", "masking", "shielding"]);
+}
+
+#[test]
 fn what_initiation_may_give() {
     let (rules, _) = rules_and_human();
     let mut c = started(&rules);

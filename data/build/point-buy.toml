@@ -11,6 +11,8 @@ gear-karma-max = 225
 # The Core creation limits (GRW p.98).
 availability-max = 12
 device-rating-max = 6
+# Not at creation (GRW p.98); see options/initiation-at-creation.toml.
+initiation = false
 attribute = 5
 active-skill = 2
 # Bought up to the lowest member, then members raised alone, whichever split

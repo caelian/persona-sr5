@@ -1,3 +1,8 @@
+["option/initiation-at-creation"]
+name = "Initiation bei der Erschaffung"
+source = { book = "book/sr5-de", page = 100 }
+choices = { any-level = "Für alle erlaubt" }
+
 ["option/power-points-in-play"]
 name = "Magieradepten: Kraftpunkte im Spiel"
 source = { book = "book/sr5-de", page = 276 }

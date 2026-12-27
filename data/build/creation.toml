@@ -58,6 +58,8 @@ sum-to-ten-total = 10
 # Play levels modify the Priority system only, so Priority and Sum to Ten
 # (Core p.64 / GRW p.100); standard is the default.
 # karma-pool-max caps starting Karma + negative - positive quality Karma.
+# Only prime runners may initiate at creation: GRW p.98 + p.100 per the errata (EN Core says
+# nothing). See options/initiation-at-creation.toml.
 # Street 26 and prime 70 are printed; standard 50 is our ruling (25 starting
 # + the 25 negative-quality cap), never stated by the books.
 [level.street]
@@ -67,6 +69,7 @@ contact-karma-per-charisma = 3
 gear-karma-max = 5
 availability-max = 10
 device-rating-max = 4
+initiation = false
 
 # Core p.64 / GRW p.66 (25 Karma), Core p.98 / GRW p.98 (contacts), Core p.94 (gear),
 # GRW p.98 (availability and Device Rating).
@@ -77,6 +80,7 @@ contact-karma-per-charisma = 3
 gear-karma-max = 10
 availability-max = 12
 device-rating-max = 6
+initiation = false
 
 [level.prime]
 starting-karma = 35
@@ -85,3 +89,4 @@ contact-karma-per-charisma = 6
 gear-karma-max = 25
 availability-max = 15
 device-rating-max = 6
+initiation = true

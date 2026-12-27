@@ -164,7 +164,8 @@ pub enum Edit {
     SetPowerPoints {
         points: u8,
     },
-    /// Reaches the next initiate grade, in play only: at most Magic, for 10 + grade x 3 Karma.
+    /// Reaches the next initiate grade: at most Magic, for 10 + grade x 3 Karma. At creation only
+    /// for prime runners, unless `option/initiation-at-creation` is `any-level`.
     /// A group, an ordeal and schooling each take 10 % off; schooling costs 10,000 nuyen.
     Initiate {
         /// From `metamagics`; `metamagic/power-point` for a Power Point instead.
@@ -176,14 +177,15 @@ pub enum Edit {
         #[serde(default)]
         schooling: bool,
     },
-    /// Changes what made a grade cheaper, and with it what was paid.
+    /// Changes what made a grade cheaper, and with it what was paid; in play not of those from
+    /// creation.
     SetInitiation {
         grade: u8,
         group: Option<bool>,
         ordeal: Option<bool>,
         schooling: Option<bool>,
     },
-    /// Takes the newest initiate grade off the log, Karma and nuyen included.
+    /// Takes back the newest initiate grade, Karma and nuyen included; in play none from creation.
     TakeBackInitiation {},
     SetAttribute {
         attribute: Attribute,
@@ -872,7 +874,7 @@ fn make(
             ordeal,
             schooling,
         } => {
-            within("the grade", *grade, 1..=c.initiate_grade())?;
+            within("the grade", *grade, magic::initiation_range(rules, c)?)?;
             edit::set_initiation(c, *grade, |i| {
                 i.group = group.unwrap_or(i.group);
                 i.ordeal = ordeal.unwrap_or(i.ordeal);
@@ -880,9 +882,7 @@ fn make(
             });
         }
         Edit::TakeBackInitiation {} => {
-            if c.initiations().is_empty() {
-                return Err("the character is no initiate".into());
-            }
+            magic::initiation_range(rules, c)?;
             edit::take_back_initiation(c);
         }
         Edit::SetAttribute {
