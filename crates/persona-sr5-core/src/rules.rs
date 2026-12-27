@@ -41,6 +41,7 @@ pub struct Rules {
     pub resonance_actions: Vec<ResonanceAction>,
     pub spells: Vec<Spell>,
     pub rituals: Vec<Ritual>,
+    pub metamagics: Vec<Metamagic>,
     pub spell_rules: Vec<SpellRule>,
     pub complex_forms: Vec<ComplexForm>,
     pub sprites: Vec<Sprite>,

@@ -107,7 +107,8 @@ impl Character {
     }
 
     /// Power Points spent on adept powers and available: Magic for adepts, the
-    /// bought ones for mystic adepts (Core p.69 / GRW p.69-70, p.106 errata).
+    /// bought ones for mystic adepts (Core p.69 / GRW p.69-70, p.106 errata), and those from
+    /// initiation.
     pub fn power_points(&self, rules: &Rules) -> (f64, f64) {
         let Some(magic) = &self.magic else {
             return (0.0, 0.0);
@@ -127,9 +128,10 @@ impl Character {
                 magic.power_points.unwrap_or(0).min(magic_rating)
             }
             MYSTIC_ADEPT => magic.power_points.unwrap_or(0),
-            _ => 0,
+            _ => return (spent, 0.0),
         };
-        (spent, f64::from(available))
+        let initiated = self.initiation_points(rules);
+        (spent, f64::from(available) + f64::from(initiated))
     }
 
     /// How many Power Points a mystic adept can have bought with Karma.

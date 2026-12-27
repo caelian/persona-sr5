@@ -146,6 +146,7 @@ impl Character {
                     errors.add(Area::Magic, format!("{name}: {problem}"));
                 }
             }
+            self.check_initiations(rules, &mut errors);
             for (i, pick) in magic.complex_forms.iter().enumerate() {
                 let name = tr!("complex form `{id}`", id = pick.id);
                 let Some(form) = rules.complex_forms.iter().find(|f| f.id == pick.id) else {
@@ -713,7 +714,7 @@ impl Character {
             let items = self.gear.iter().flat_map(GearPick::all);
             own.chain(items.filter_map(|p| p.power.as_ref()))
         };
-        let picks: [(Area, &str, &str, Vec<&String>); 21] = [
+        let picks: [(Area, &str, &str, Vec<&String>); 22] = [
             (
                 Area::Creation,
                 "metatypes",
@@ -822,6 +823,12 @@ impl Character {
                 "rituals",
                 tr!("ritual"),
                 magic.map_or(vec![], |m| m.rituals.iter().map(|p| &p.id).collect()),
+            ),
+            (
+                Area::Magic,
+                "metamagics",
+                tr!("metamagic"),
+                self.initiations().iter().map(|i| &i.metamagic).collect(),
             ),
             (
                 Area::Powers,

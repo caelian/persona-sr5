@@ -45,7 +45,7 @@ pub(super) const POINT_BUY: &str = "build/point-buy.toml";
 pub(super) const CREATION: &str = "build/creation.toml";
 pub(super) const PRIORITY: &str = "build/priority.toml";
 
-const CATEGORIES: [&str; 30] = [
+const CATEGORIES: [&str; 31] = [
     "metatypes",
     "magic-types",
     "skill-groups",
@@ -57,6 +57,7 @@ const CATEGORIES: [&str; 30] = [
     "resonance-actions",
     "spells",
     "rituals",
+    "metamagics",
     "spell-rules",
     "complex-forms",
     "sprites",
@@ -142,6 +143,7 @@ impl Rules {
             ),
             spells: list(&mut files, "spells.toml", "spell", &mut errors),
             rituals: list(&mut files, "rituals.toml", "ritual", &mut errors),
+            metamagics: list(&mut files, "metamagics.toml", "metamagic", &mut errors),
             spell_rules: list(&mut files, "spell-rules.toml", "spell-rule", &mut errors),
             complex_forms: list(
                 &mut files,
@@ -388,6 +390,10 @@ impl Rules {
             .map(|a| (("resonance-actions", &*a.id), none()));
         let spells = self.spells.iter().map(|s| (("spells", &*s.id), none()));
         let rituals = self.rituals.iter().map(|r| (("rituals", &*r.id), none()));
+        let metamagics = self
+            .metamagics
+            .iter()
+            .map(|m| (("metamagics", &*m.id), none()));
         let spell_rules = self
             .spell_rules
             .iter()
@@ -463,6 +469,7 @@ impl Rules {
             .chain(resonance_actions)
             .chain(spells)
             .chain(rituals)
+            .chain(metamagics)
             .chain(spell_rules)
             .chain(complex_forms)
             .chain(sprites)
@@ -590,6 +597,13 @@ impl Rules {
                 requirement_problems(requires, &index, &mut problems);
             }
             report(errors, "rituals.toml", &ritual.id, problems);
+        }
+        for metamagic in &self.metamagics {
+            let mut problems = Vec::new();
+            if let Some(requires) = &metamagic.requires {
+                requirement_problems(requires, &index, &mut problems);
+            }
+            report(errors, "metamagics.toml", &metamagic.id, problems);
         }
         for action in &self.matrix_actions {
             let mut problems = Vec::new();
@@ -1501,6 +1515,7 @@ has_id!(
     ResonanceAction,
     Spell,
     Ritual,
+    Metamagic,
     SpellRule,
     ComplexForm,
     Sprite,

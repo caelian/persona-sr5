@@ -1,6 +1,7 @@
 //! Essence and what goes with it: once lost in play, it doesn't come back with the implant gone
 //! (ruling, user 2026-12-23; Bodyshop p.88).
 
+use super::initiation::Course;
 use super::*;
 
 /// What an entry of the log took for good.
@@ -44,39 +45,38 @@ impl Career {
 }
 
 impl Character {
-    /// Works out Magic or Resonance from what creation gave, what was bought and what Essence
-    /// loss took, one after the other. Without a loss that was taken back, the steps bought
-    /// after it lead to higher ratings and cost what those cost.
+    /// Works out Magic or Resonance and the initiate grade from what creation gave, what was
+    /// bought and what Essence loss took, one after the other. Without a loss that was taken
+    /// back, the steps bought after it lead to higher ratings and cost what those cost.
     pub(super) fn relive_magic(&mut self, rules: &Rules) {
-        let Some((attribute, _)) = self.magic_start(rules) else {
-            return;
-        };
         let Some(career) = &mut self.career else {
             return;
         };
-        // Who only got it in play has nothing to go back to.
-        if !career.created.attributes.contains_key(&attribute) {
+        let Some(mut course) = Course::of(&career.created, rules) else {
             return;
-        }
-        let mut natural = career.created.natural(rules, attribute);
+        };
         let tolls: Vec<_> = career.tolls(rules).collect();
         for (entry, toll) in career.log.iter_mut().zip(tolls) {
-            natural = natural.saturating_sub(toll.points);
-            if let Some(Advance::Attribute {
-                attribute: raised,
-                rating,
-            }) = &mut entry.advance
-                && *raised == attribute
-            {
-                natural = natural.saturating_add(1);
-                if *rating != natural {
-                    *rating = natural;
-                    let price = u32::from(natural) * u32::from(rules.point_buy.attribute);
+            course.pass(entry, toll);
+            match &mut entry.advance {
+                Some(Advance::Attribute { attribute, rating })
+                    if *attribute == course.attribute && *rating != course.natural =>
+                {
+                    *rating = course.natural;
+                    let price = u32::from(*rating) * u32::from(rules.point_buy.attribute);
                     entry.karma = below_zero(price);
                     entry.training = 0;
                 }
+                Some(Advance::Initiation { grade, .. }) if *grade != course.grade() => {
+                    *grade = course.grade();
+                    entry.price_initiation(rules);
+                }
+                _ => {}
             }
         }
-        self.set_natural(rules, attribute, natural);
+        if let Some(magic) = &mut self.magic {
+            magic.initiations = course.initiations;
+        }
+        self.set_natural(rules, course.attribute, course.natural);
     }
 }

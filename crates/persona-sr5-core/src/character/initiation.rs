@@ -1,0 +1,103 @@
+//! Initiation: its grades and what they give (Core p.324-326, GRW p.324-325; SG p.140,
+//! SG-DE p.164).
+
+use super::*;
+use crate::rules::Metamagic;
+
+impl Initiation {
+    /// The discounts are added up and the total is rounded up (ruling, user 2026-12-27).
+    pub fn karma(&self, rules: &Rules, grade: u8) -> u32 {
+        let costs = &rules.creation;
+        let full = u32::from(costs.initiation_base)
+            + u32::from(costs.initiation_per_grade) * u32::from(grade);
+        let discounts = [self.group, self.ordeal, self.schooling].map(u32::from);
+        let off = discounts.iter().sum::<u32>() * u32::from(costs.initiation_discount_percent);
+        (full * 100u32.saturating_sub(off)).div_ceil(100)
+    }
+
+    pub fn nuyen(&self, rules: &Rules) -> u32 {
+        match self.schooling {
+            true => rules.creation.initiation_schooling_nuyen,
+            false => 0,
+        }
+    }
+
+    pub fn metamagic<'a>(&self, rules: &'a Rules) -> Option<&'a Metamagic> {
+        rules.metamagics.iter().find(|m| m.id == self.metamagic)
+    }
+}
+
+impl Character {
+    pub fn initiations(&self) -> &[Initiation] {
+        self.magic.as_ref().map_or(&[], |m| &m.initiations)
+    }
+
+    pub fn initiate_grade(&self) -> u8 {
+        u8::try_from(self.initiations().len()).unwrap_or(u8::MAX)
+    }
+
+    /// Power Points taken instead of a metamagic.
+    pub(super) fn initiation_points(&self, rules: &Rules) -> u8 {
+        let taken = self.initiations().iter();
+        let points = taken.filter(|i| i.metamagic(rules).is_some_and(|m| m.power_point));
+        u8::try_from(points.count()).unwrap_or(u8::MAX)
+    }
+
+    /// Why the character can't reach another grade now, if so.
+    pub fn initiation_problem(&self, rules: &Rules) -> Option<&'static str> {
+        if self.magic.is_none() || self.magic_attribute(rules) != Some(Attribute::Magic) {
+            return Some(tr!("only the Awakened initiate"));
+        }
+        if self.career.is_none() {
+            return Some(tr!("initiation is for play, not for creation"));
+        }
+        (self.initiate_grade() >= self.natural(rules, Attribute::Magic))
+            .then_some(tr!("the initiate grade can't be higher than Magic"))
+    }
+
+    /// Whether the next grade may give it.
+    pub fn may_learn_metamagic(&self, rules: &Rules, metamagic: &Metamagic) -> bool {
+        let known = |i: &Initiation| i.metamagic == metamagic.id;
+        (metamagic.repeatable || !self.initiations().iter().any(known))
+            && self.meets_requires(rules, metamagic.requires.as_ref())
+    }
+
+    /// Unknown metamagics, and those learned twice.
+    pub(super) fn check_initiations(&self, rules: &Rules, errors: &mut Vec<Problem>) {
+        let initiations = self.initiations();
+        for (i, initiation) in initiations.iter().enumerate() {
+            let name = tr!("metamagic `{id}`", id = initiation.metamagic);
+            let Some(metamagic) = initiation.metamagic(rules) else {
+                errors.add(Area::Magic, tr!("unknown {name}", name));
+                continue;
+            };
+            let mut before = initiations[..i].iter();
+            if !metamagic.repeatable && before.any(|b| b.metamagic == metamagic.id) {
+                errors.add(Area::Magic, tr!("{name}: listed twice", name));
+            }
+        }
+    }
+
+    /// Whether there may be initiations at all, and as many.
+    pub(super) fn initiation_report(&self, rules: &Rules, who: &str, errors: &mut Vec<Problem>) {
+        let grade = self.initiate_grade();
+        if grade == 0 {
+            return;
+        }
+        if self.magic_attribute(rules) != Some(Attribute::Magic) {
+            errors.add(Area::Magic, tr!("initiation: not available to {who}", who));
+            return;
+        }
+        // GRW p.98.
+        if self.career.is_none() {
+            errors.add(Area::Magic, tr!("initiation: not at creation"));
+        }
+        let max = self.natural(rules, Attribute::Magic);
+        if grade > max {
+            errors.add(
+                Area::Magic,
+                tr!("initiate grade: {grade}, at most Magic {max}", grade, max),
+            );
+        }
+    }
+}

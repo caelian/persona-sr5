@@ -8,8 +8,12 @@ const WEEK: u32 = 7;
 const MONTH: u32 = 30;
 
 impl Entry {
-    /// "6 weeks", "2 days" or "12 days / hits"; none for what takes no training.
+    /// "6 weeks", "2 days" or "12 days / hits"; none for what takes no training. An initiation
+    /// takes as long as its Extended Test (Core p.325; GRW p.324 names no time).
     pub fn training_text(&self) -> Option<String> {
+        if let Some(Advance::Initiation { grade, .. }) = &self.advance {
+            return Some(tr!("Arcana + Intuition [Astral] ({grade}, 1 month)", grade));
+        }
         let days = self.training;
         let tested = self.advance.as_ref().is_some_and(Advance::is_tested);
         match days {

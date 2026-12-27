@@ -1,0 +1,35 @@
+["metamagic/adept-centering"]
+name = "Adeptenzentrierung"
+source = { book = "book/sr5-de", page = 324 }
+
+["metamagic/centering"]
+name = "Zentrierung"
+source = { book = "book/sr5-de", page = 325 }
+
+["metamagic/fixation"]
+name = "Fixierung"
+source = { book = "book/sr5-de", page = 324 }
+
+["metamagic/flexible-signature"]
+name = "Flexible Signatur"
+source = { book = "book/sr5-de", page = 324 }
+
+["metamagic/masking"]
+name = "Maskierung"
+source = { book = "book/sr5-de", page = 325 }
+
+["metamagic/power-point"]
+name = "Kraftpunkt"
+source = { book = "book/sr5-de", page = 325 }
+
+["metamagic/quickening"]
+name = "Intensivierung"
+source = { book = "book/sr5-de", page = 325 }
+
+["metamagic/shielding"]
+name = "Abschirmung"
+source = { book = "book/sr5-de", page = 324 }
+
+["metamagic/spell-shaping"]
+name = "Zauberformung"
+source = { book = "book/sr5-de", page = 325 }

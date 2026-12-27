@@ -218,6 +218,9 @@ pub struct Magic {
     pub rituals: Vec<RitualPick>,
     #[serde(default, rename = "power", skip_serializing_if = "Vec::is_empty")]
     pub powers: Vec<PowerPick>,
+    /// One per initiate grade, the first grade first.
+    #[serde(default, rename = "initiation", skip_serializing_if = "Vec::is_empty")]
+    pub initiations: Vec<Initiation>,
     #[serde(
         default,
         rename = "complex-form",
@@ -247,6 +250,21 @@ pub struct RitualPick {
     pub id: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
+}
+
+/// What a grade of initiation gave, and what made it cheaper.
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Initiation {
+    pub metamagic: String,
+    /// Initiated with a magical group.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub group: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub ordeal: bool,
+    /// Learned at a school, for nuyen.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub schooling: bool,
 }
 
 /// A learned complex form; `matrix-attribute` names the version for forms
