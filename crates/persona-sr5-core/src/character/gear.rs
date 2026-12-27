@@ -551,7 +551,8 @@ impl Character {
         cost.saturating_add(more.saturating_mul(pick.quantity.into()))
     }
 
-    /// What gear, lifestyles, schooling and the dues of magical groups cost; in play what was paid or lost since creation.
+    /// What gear, lifestyles, schooling and the dues of magical groups cost; in play what was
+    /// paid or lost since creation.
     pub fn nuyen_spent(&self, rules: &Rules) -> u32 {
         if let Some(career) = &self.career {
             return career.nuyen_spent(rules);
