@@ -2,7 +2,7 @@
 //! SG-DE p.164).
 
 use super::*;
-use crate::rules::{Effect, Metamagic, Technique};
+use crate::rules::{Effect, Metamagic, Spell, Technique};
 
 pub(super) const DANGER_SENSE: &str = "adept-power/danger-sense";
 
@@ -41,10 +41,13 @@ impl Character {
         u8::try_from(self.initiations().len()).unwrap_or(u8::MAX)
     }
 
+    fn metamagics<'a>(&self, rules: &'a Rules) -> impl Iterator<Item = &'a Metamagic> {
+        self.initiations().iter().filter_map(|i| i.metamagic(rules))
+    }
+
     /// Power Points taken instead of a metamagic.
     pub(super) fn initiation_points(&self, rules: &Rules) -> u8 {
-        let taken = self.initiations().iter();
-        let points = taken.filter(|i| i.metamagic(rules).is_some_and(|m| m.power_point));
+        let points = self.metamagics(rules).filter(|m| m.power_point);
         u8::try_from(points.count()).unwrap_or(u8::MAX)
     }
 
@@ -66,7 +69,7 @@ impl Character {
             return Vec::new();
         };
         let grade = self.initiate_grade();
-        let metamagics = magic.initiations.iter().filter_map(|i| i.metamagic(rules));
+        let metamagics = self.metamagics(rules);
         let metamagics = metamagics.map(|m| (&*m.effects, "metamagics", &*m.id));
         let known = |category, all: &'a [Technique], ids: &'a [String]| {
             let known = all.iter().filter(move |t| ids.contains(&t.id));
@@ -87,10 +90,21 @@ impl Character {
             .collect()
     }
 
+    /// The types of spirits one can summon besides the tradition's.
+    pub fn further_spirits<'a>(&self, rules: &'a Rules) -> Vec<&'a str> {
+        let learned = self.metamagics(rules);
+        learned.filter_map(|m| m.spirit.as_deref()).collect()
+    }
+
+    /// Added to the Force for the Drain of the spell, cast with Spellcasting.
+    pub fn spellcasting_drain(&self, rules: &Rules, spell: &Spell) -> i8 {
+        let learned = self.metamagics(rules);
+        learned.fold(spell.drain, |drain, m| drain.saturating_add(m.drain))
+    }
+
     /// The rituals that grades gave, which cost nothing more.
     pub fn given_rituals(&self, rules: &Rules) -> Vec<RitualPick> {
-        let given = self.initiations().iter();
-        let given = given.filter_map(|i| i.metamagic(rules)?.ritual.clone());
+        let given = self.metamagics(rules).filter_map(|m| m.ritual.clone());
         given.map(|id| RitualPick { id, detail: None }).collect()
     }
 

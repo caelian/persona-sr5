@@ -2,6 +2,7 @@
 # Forbidden Arcana p.44-46, VK p.44-46), one per grade of initiation.
 # `requires` = who may learn it; `repeatable` = at more than one grade; `power-point` = it is a
 # Power Point instead of a metamagic; `ritual` = it is the first ritual of an art instead;
+# `spirit` = a further type one can summon; `drain` = added to that of Spellcasting;
 # `effects` `per-level` = per initiate grade.
 
 [[metamagic]]
@@ -228,7 +229,7 @@ requires = { all = [{ any = [{ not = { magic-type = "magic-type/adept" } }, { qu
 [[metamagic]]
 id = "metamagic/structured-spellcasting"
 requires = { any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }
-unmodelled = true
+drain = -1
 
 [[metamagic]]
 id = "metamagic/noble-sacrifice"
@@ -249,80 +250,76 @@ requires = { metamagic = "metamagic/harmonious-defense" }
 
 [[metamagic]]
 id = "metamagic/tarot-summoning-blades"
-requires = { all = [{ any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }, { tradition = "tradition/tarot" }] }
-unmodelled = true
+requires = { all = [{ any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }, { tradition = "tradition/tarot" }, { metamagic = "metamagic/divination" }] }
 
 [[metamagic]]
 id = "metamagic/tarot-summoning-coins"
-requires = { all = [{ any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }, { tradition = "tradition/tarot" }] }
-unmodelled = true
+requires = { all = [{ any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }, { tradition = "tradition/tarot" }, { metamagic = "metamagic/divination" }] }
 
 [[metamagic]]
 id = "metamagic/tarot-summoning-batons"
-requires = { all = [{ any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }, { tradition = "tradition/tarot" }] }
-unmodelled = true
+requires = { all = [{ any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }, { tradition = "tradition/tarot" }, { metamagic = "metamagic/divination" }] }
 
 [[metamagic]]
 id = "metamagic/tarot-summoning-cups"
-requires = { all = [{ any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }, { tradition = "tradition/tarot" }] }
-unmodelled = true
+requires = { all = [{ any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }, { tradition = "tradition/tarot" }, { metamagic = "metamagic/divination" }] }
 
 [[metamagic]]
 id = "metamagic/tarot-summoning-major-arcana"
-requires = { all = [{ any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }, { tradition = "tradition/tarot" }, { metamagic = "metamagic/tarot-summoning-blades" }, { metamagic = "metamagic/tarot-summoning-coins" }, { metamagic = "metamagic/tarot-summoning-batons" }, { metamagic = "metamagic/tarot-summoning-cups" }] }
+requires = { all = [{ any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }, { tradition = "tradition/tarot" }, { metamagic = "metamagic/divination" }, { metamagic = "metamagic/tarot-summoning-blades" }, { metamagic = "metamagic/tarot-summoning-coins" }, { metamagic = "metamagic/tarot-summoning-batons" }, { metamagic = "metamagic/tarot-summoning-cups" }] }
 unmodelled = true
 
 [[metamagic]]
 id = "metamagic/spirit-expansion-shedim"
 requires = { all = [{ skill = "skill/summoning" }, { not = { tradition = "tradition/pariah" } }] }
-unmodelled = true
+spirit = "spirit/shedim"
 
 [[metamagic]]
 id = "metamagic/spirit-expansion-umt-air"
 requires = { all = [{ skill = "skill/summoning" }, { not = { tradition = "tradition/pariah" } }, { not = { spirit = "spirit/air" } }] }
-unmodelled = true
+spirit = "spirit/air"
 
 [[metamagic]]
 id = "metamagic/spirit-expansion-umt-earth"
 requires = { all = [{ skill = "skill/summoning" }, { not = { tradition = "tradition/pariah" } }, { not = { spirit = "spirit/earth" } }] }
-unmodelled = true
+spirit = "spirit/earth"
 
 [[metamagic]]
 id = "metamagic/spirit-expansion-umt-fire"
 requires = { all = [{ skill = "skill/summoning" }, { not = { tradition = "tradition/pariah" } }, { not = { spirit = "spirit/fire" } }] }
-unmodelled = true
+spirit = "spirit/fire"
 
 [[metamagic]]
 id = "metamagic/spirit-expansion-umt-water"
 requires = { all = [{ skill = "skill/summoning" }, { not = { tradition = "tradition/pariah" } }, { not = { spirit = "spirit/water" } }] }
-unmodelled = true
+spirit = "spirit/water"
 
 [[metamagic]]
 id = "metamagic/spirit-expansion-umt-beasts"
 requires = { all = [{ skill = "skill/summoning" }, { not = { tradition = "tradition/pariah" } }, { not = { spirit = "spirit/beasts" } }] }
-unmodelled = true
+spirit = "spirit/beasts"
 
 [[metamagic]]
 id = "metamagic/spirit-expansion-umt-man"
 requires = { all = [{ skill = "skill/summoning" }, { not = { tradition = "tradition/pariah" } }, { not = { spirit = "spirit/man" } }] }
-unmodelled = true
+spirit = "spirit/man"
 
 [[metamagic]]
 id = "metamagic/spirit-expansion-umt-guardian"
 requires = { all = [{ skill = "skill/summoning" }, { not = { tradition = "tradition/pariah" } }, { not = { spirit = "spirit/guardian" } }] }
-unmodelled = true
+spirit = "spirit/guardian"
 
 [[metamagic]]
 id = "metamagic/spirit-expansion-umt-guidance"
 requires = { all = [{ skill = "skill/summoning" }, { not = { tradition = "tradition/pariah" } }, { not = { spirit = "spirit/guidance" } }] }
-unmodelled = true
+spirit = "spirit/guidance"
 
 [[metamagic]]
 id = "metamagic/spirit-expansion-umt-plant"
 requires = { all = [{ skill = "skill/summoning" }, { not = { tradition = "tradition/pariah" } }, { not = { spirit = "spirit/plant" } }] }
-unmodelled = true
+spirit = "spirit/plant"
 
 [[metamagic]]
 id = "metamagic/spirit-expansion-umt-task"
 requires = { all = [{ skill = "skill/summoning" }, { not = { tradition = "tradition/pariah" } }, { not = { spirit = "spirit/task" } }] }
-unmodelled = true
+spirit = "spirit/task"

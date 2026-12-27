@@ -1,35 +1,84 @@
 ["enchantment/astral-powder"]
 name = "Astralpulver"
 source = { book = "book/sg-de", page = 246 }
+notes = [
+    "Eine geworfene Papierkugel zerplatzt zu einer Wolke mit 3 Metern Radius, die an Geistern, astral projizierenden Wesen, Hütern und aufrechterhaltenen oder intensivierten Zaubern haftet",
+    "Mundane können sie dann mit Genau Beobachten sehen, ohne zu wissen, was sie sind",
+    "Es bleibt an physischen Objekten hängen, fällt ab, wenn der Zauber endet, und Regen wäscht es in wenigen Minuten ab",
+]
 
 ["enchantment/govi"]
 name = "Govi"
 source = { book = "book/sg-de", page = 247 }
+notes = [
+    "Ein Gefäß für einen eigens dafür erschaffenen Watcher, dessen Kraftstufe höchstens die des Gefäßes ist",
+    "Einfache Handlung: den Watcher hervorholen; er kehrt nach jedem Einsatz zurück, sodass sich seine Zeit aufteilen lässt",
+    "Die Wirksamkeit sinkt um 1 pro Woche; [Wirksamkeit x 25] Dram Reagenzien halten das ein halbes Jahr auf",
+    "Wird das Gefäß vernichtet oder auf einen anderen Zauberer eingestimmt, ist der Watcher verloren",
+]
 
 ["enchantment/hand-of-glory"]
 name = "Hand des Ruhms"
 source = { book = "book/sg-de", page = 248 }
+notes = [
+    "Die Hand eines Toten verleiht für [Wirksamkeit] Minuten eine körperliche Aktionsfertigkeit, die er beherrschte; statt anderer Limits gilt ihre Kraftstufe",
+    "Braucht mindestens geläuterte Reagenzien; bis zur Benutzung oder Vernichtung an einen gebunden, und ihre Wirksamkeit sinkt nicht",
+    "Die Fertigkeit schwindet 24 Stunden nach der Verwendung, außer man erleidet Körperlichen Schaden in Höhe der Kraftstufe, den Magie nicht heilen kann",
+]
 
 ["enchantment/inanimate-vessel-preparation"]
 name = "Vorbereitung eines Unbelebten Geistergefäßes"
 source = { book = "book/sg-de", page = 251 }
+notes = [
+    "Bereitet einen Gegenstand darauf vor, dass ein Geist ihn besitzt oder bewohnt; die Kraftstufe muss mindestens die des Geistes sein",
+    "Kostet Radikale in Höhe der fünffachen Kraftstufe des Geistes",
+    "Alchemie gegen den höheren Wert von Objektwiderstand und Kraftstufe; dauert 10 Tage minus Nettoerfolge, mindestens 1",
+    "Bei einem Misserfolg gehen so viele Reagenzien verloren, wie die Gegenseite Erfolge hatte",
+]
 
 ["enchantment/mortis-optigram"]
 name = "Mortis-Optigramm"
 source = { book = "book/sg-de", page = 248 }
+notes = [
+    "Bannt in 20 Minuten auf eine manasensitive Filmplatte, was die Augen eines Toten zuletzt gesehen haben",
+    "Zeigt nichts, wenn die Augen geschlossen waren, geht nicht mit Cyberaugen und zeigt auch Halluzinationen",
+    "Konnte der Tote astral wahrnehmen, ist eventuell der Astralraum zu sehen",
+]
 
 ["enchantment/mystic-restraints"]
 name = "Mystische Fesseln"
 source = { book = "book/sg-de", page = 248 }
+notes = [
+    "Handschellen (höchstens Kraftstufe 8), Maske (12) oder Jacke (18), für eine bestimmte Person: senkt deren Magie um die Kraftstufe, bei Adepten auch die Kraftpunkte",
+    "Fokusherstellung: die Nettoerfolge sind die Kraftstufe; braucht dieselbe Kraftstufe wie eine symbolische Verbindung zu ihr und kostet 1 Karma",
+    "Auf jemand anderen eingestimmt mit Intuition + Magie (5, 1 Stunde), nach Askennen oder mit materieller Verbindung: nur halb so effektiv",
+    "Handschellen wirken nicht bei Cyberarmen; ein Ziel in Strömung senkt die Wirkung um seinen Initiatengrad",
+]
 
 ["enchantment/paper-lotus"]
 name = "Papierlotus"
 source = { book = "book/sg-de", page = 249 }
+notes = [
+    "Stellt mit Fokusherstellung einen falschen magischen Gegenstand her; die Nettoerfolge sind der Schwellenwert, um ihn mit Wahrnehmung zu durchschauen",
+    "Er wirkt [Kraftstufe] Tage lang magisch und ist so lange eine sympathetische Verbindung zu einem selbst",
+    "Minimale Kraftstufe: Reagenzien 2, Fetisch oder geläuterte Reagenzien 4, Quecksilberkamera oder Radikale 5, Alchemisches Erzeugnis 6, Fokus 8; braucht außerdem Aqua Ficta",
+]
 
 ["enchantment/shofar"]
 name = "Shofar"
 source = { book = "book/sg-de", page = 250 }
+notes = [
+    "Kraftstufe x 2 gegen Kraftstufe + Willenskraft jedes Geistes: materialisierte oder manifestierte, die unterliegen, verschwinden auf die Astralebene, und der gerade ausgeführte Dienst ist verloren",
+    "Freie Geister fliehen stattdessen wie vor der Kraft Grauen, für [Wirksamkeit] Kampfrunden",
+    "Geister in einem Gefäß erhalten nur -2 Würfel auf alle Handlungen dieser Kampfrunde",
+    "Löst sich dabei auf; die Wirksamkeit sinkt um 1 pro Woche",
+]
 
 ["enchantment/symbolic-link"]
 name = "Symbolische Verbindung"
 source = { book = "book/sg-de", page = 250 }
+notes = [
+    "Ein Abbild eines Ziels dient Ritualen als symbolische Verbindung, so viele Tage lang wie die Nettoerfolge bei Fokusherstellung",
+    "Benötigte Kraftstufe: 2, wenn man das Ziel sehr genau kennt oder eine materielle Verbindung hat, 4 nach Askennen oder mit astraler Originalfotografie, 8 mit einer Kopie davon, 12, wenn man es mal getroffen hat, sonst 16",
+    "Es trägt die eigene astrale Signatur und ist daher eine materielle Verbindung zu einem selbst, solange es wirkt",
+]

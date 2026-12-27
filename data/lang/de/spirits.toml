@@ -58,3 +58,7 @@ source = { book = "book/vk", page = 53 }
 ["spirit/palefire"]
 name = "Fahlfeuergeist"
 source = { book = "book/vk", page = 53 }
+
+["spirit/shedim"]
+name = "Shedim"
+source = { book = "book/sg-de", page = 97 }

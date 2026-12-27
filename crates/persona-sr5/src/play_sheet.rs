@@ -536,6 +536,25 @@ mod tests {
     }
 
     #[test]
+    fn metamagics_change_drain_and_spirits() {
+        let (rules, mut character) = rules_and_human();
+        let magic = r#"
+            type = "magic-type/magician"
+            tradition = "tradition/hermetic"
+            spell = [{ id = "spell/heal" }]
+            preparation = [{ id = "spell/heal" }]
+            initiation = [{ metamagic = "metamagic/structured-spellcasting" },
+                { metamagic = "metamagic/spirit-expansion-umt-beasts" }]
+        "#;
+        character.magic = Some(toml::from_str(magic).unwrap());
+        let text = plain(&standard(&rules, &character));
+        assert!(text.contains("Further spirits"));
+        // The spell's, and the preparation's as printed.
+        assert_eq!(text.matches("F - 5").count(), 1);
+        assert_eq!(text.matches("F - 4").count(), 1);
+    }
+
+    #[test]
     fn a_sheet_can_be_in_german() {
         let (rules, mut character) = rules_and_human();
         let magic = r#"

@@ -381,7 +381,8 @@ notes = [
 name = "Tarot-Rufen (Schwerter)"
 source = { book = "book/vk", page = 46 }
 notes = [
-    "Tarot-Rufen ruft auch Geister der Farbe Schwerter",
+    "Tarot-Rufen ruft auch Luftgeister, mit einer Karte der Farbe Schwerter: ihre Zahl ist die Kraftstufe, 1 beim Ass",
+    "Bube Kraftstufe 9, Ritter 10, Königin 11, König 12: der Geist setzt sofort Schutz, einen Elementaren Angriff, Magischen Schutz oder Verschlingen ein",
     "Eine Karte einer Farbe, die man nicht rufen kann, ruft keinen Geist; solche Farben darf man aus dem Kartensatz entfernen, aber nur ganz",
 ]
 
@@ -389,7 +390,8 @@ notes = [
 name = "Tarot-Rufen (Münzen)"
 source = { book = "book/vk", page = 46 }
 notes = [
-    "Tarot-Rufen ruft auch Geister der Farbe Münzen",
+    "Tarot-Rufen ruft auch Erdgeister, mit einer Karte der Farbe Münzen: ihre Zahl ist die Kraftstufe, 1 beim Ass",
+    "Bube Kraftstufe 9, Ritter 10, Königin 11, König 12: der Geist setzt sofort Schutz, einen Elementaren Angriff, Magischen Schutz oder Verschlingen ein",
     "Eine Karte einer Farbe, die man nicht rufen kann, ruft keinen Geist; solche Farben darf man aus dem Kartensatz entfernen, aber nur ganz",
 ]
 
@@ -397,7 +399,8 @@ notes = [
 name = "Tarot-Rufen (Stäbe)"
 source = { book = "book/vk", page = 46 }
 notes = [
-    "Tarot-Rufen ruft auch Geister der Farbe Stäbe",
+    "Tarot-Rufen ruft auch Feuergeister, mit einer Karte der Farbe Stäbe: ihre Zahl ist die Kraftstufe, 1 beim Ass",
+    "Bube Kraftstufe 9, Ritter 10, Königin 11, König 12: der Geist setzt sofort Schutz, einen Elementaren Angriff, Magischen Schutz oder Verschlingen ein",
     "Eine Karte einer Farbe, die man nicht rufen kann, ruft keinen Geist; solche Farben darf man aus dem Kartensatz entfernen, aber nur ganz",
 ]
 
@@ -405,7 +408,8 @@ notes = [
 name = "Tarot-Rufen (Kelche)"
 source = { book = "book/vk", page = 46 }
 notes = [
-    "Tarot-Rufen ruft auch Geister der Farbe Kelche",
+    "Tarot-Rufen ruft auch Wassergeister, mit einer Karte der Farbe Kelche: ihre Zahl ist die Kraftstufe, 1 beim Ass",
+    "Bube Kraftstufe 9, Ritter 10, Königin 11, König 12: der Geist setzt sofort Schutz, einen Elementaren Angriff, Magischen Schutz oder Verschlingen ein",
     "Eine Karte einer Farbe, die man nicht rufen kann, ruft keinen Geist; solche Farben darf man aus dem Kartensatz entfernen, aber nur ganz",
 ]
 
@@ -413,7 +417,7 @@ notes = [
 name = "Tarot-Rufen (Große Arkana)"
 source = { book = "book/vk", page = 46 }
 notes = [
-    "Tarot-Rufen ruft auch die Großen Arkana",
+    "Tarot-Rufen ruft auch die Großen Arkana: jede Karte hat eine eigene Wirkung, bis zum Ende des Kampfes oder 5 Minuten lang",
 ]
 
 ["metamagic/spirit-expansion-shedim"]

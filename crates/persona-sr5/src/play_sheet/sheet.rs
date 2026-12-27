@@ -544,6 +544,10 @@ impl Sheet {
                 let entries = picks.iter().filter_map(|f| {
                     let mut spells = rules.spells.iter();
                     let spell = spells.find(|s| s.id == f.id && s.category == category)?;
+                    let drain = match skill {
+                        "skill/spellcasting" => character.spellcasting_drain(rules, spell),
+                        _ => spell.drain,
+                    };
                     Some(SpellFormula {
                         formula: Formula {
                             name: formula_label(rules, f),
@@ -562,7 +566,7 @@ impl Sheet {
                         damage: damage_code(spell),
                         remarks: notes(rules, "spells", &f.id).to_vec(),
                         duration: code(duration_code(spell.duration)),
-                        drain: level_text(code(force_code()), spell.drain),
+                        drain: level_text(code(force_code()), drain),
                     })
                 });
                 group(category_title(category), entries.collect())
@@ -671,6 +675,7 @@ impl Sheet {
             knowledge: knowledge(rules, character),
             tradition: character.tradition(rules).map(|tradition| {
                 let lines = tradition_lines(rules, tradition).into_iter();
+                let lines = lines.chain(further_spirits(rules, character));
                 Tradition {
                     listed: listed(rules, "traditions", &tradition.id),
                     lines: lines.map(|(label, value)| line(label, value)).collect(),
