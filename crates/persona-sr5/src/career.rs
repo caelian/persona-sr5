@@ -75,7 +75,8 @@ fn log(rules: &Rules, character: &Character, career: &Career, cx: &mut Context<P
             name => (name, kind),
         };
         let kind = (!kind.is_empty()).then(|| kind.to_owned());
-        let about: Vec<_> = kind.into_iter().chain(toll_text(toll, special)).collect();
+        let about = kind.into_iter().chain(toll_text(toll, special));
+        let about: Vec<_> = about.chain(entry.training_text()).collect();
         let about = about.join(" · ");
         let mut last = cell(REMOVE).flex_none();
         // What was bought is given back where it was bought.

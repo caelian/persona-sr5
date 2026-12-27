@@ -91,6 +91,24 @@ pub enum Effect {
         #[serde(default)]
         specializations: bool,
     },
+    /// Percent more or less time to learn something in play.
+    Training {
+        of: Trained,
+        percent: i32,
+    },
+}
+
+/// What training is for.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Trained {
+    /// Attributes and skills of any kind, with their groups and specializations.
+    Ratings,
+    Attributes(AttributeKind),
+    /// The group and its members.
+    Group(String),
+    /// The Magic attribute, magical skills, spells, preparations and rituals.
+    Magic,
 }
 
 impl Effect {

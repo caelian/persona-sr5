@@ -175,7 +175,8 @@ impl Character {
                     | Effect::Unaware(_)
                     | Effect::ForbidSkills(_)
                     | Effect::ForbidGroups(_)
-                    | Effect::Cost { .. } => visit(effect, pick),
+                    | Effect::Cost { .. }
+                    | Effect::Training { .. } => visit(effect, pick),
                 }
             }
         }

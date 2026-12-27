@@ -243,6 +243,7 @@
 {%- for it in sheet.upkeep %}{{ line(it.label, it.value) }}{% endfor %}
 {{- line(tr("Nuyen left"), sheet.nuyen_left) }}
 {{- line(tr("Karma left"), sheet.karma_left) }}
+{%- if sheet.career_karma is not none %}{{ line(tr("Career Karma"), sheet.career_karma) }}{% endif %}
 </tbody></table></div><div class="column">
 {%- if sheet.contacts %}{% call table(tr("Contacts"), tr("Contact | Connection | Loyalty"), [60, 20, 20]) %}
 {%- for c in sheet.contacts %}{{ row([name(c.name), c.connection, c.loyalty]) }}{% endfor %}

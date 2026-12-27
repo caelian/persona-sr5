@@ -73,6 +73,7 @@ impl Character {
                     *rating = natural;
                     let price = u32::from(natural) * u32::from(rules.point_buy.attribute);
                     entry.karma = below_zero(price);
+                    entry.training = 0;
                 }
             }
         }

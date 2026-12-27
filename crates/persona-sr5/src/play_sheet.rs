@@ -336,6 +336,20 @@ mod tests {
     }
 
     #[test]
+    fn career_karma_is_there_once_in_play() {
+        let (rules, mut character) = rules_and_human();
+        assert!(!standard(&rules, &character).contains("Career Karma"));
+        character.career = Some(persona_sr5_core::character::Career {
+            created: Box::new(character.clone()),
+            log: Vec::new(),
+        });
+        persona_sr5_core::edit::add_reward(&mut character, "Run".into(), 4321, 0);
+        let html = standard(&rules, &character);
+        let line = &html[html.find("Career Karma").unwrap()..];
+        assert!(line[..line.find("</tr>").unwrap()].contains("4321"));
+    }
+
+    #[test]
     fn long_lists_go_on_over_the_page() {
         let (rules, mut character) = rules_and_human();
         let pages = |character: &Character, paper| {

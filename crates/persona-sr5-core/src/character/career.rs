@@ -8,6 +8,7 @@ use crate::names::skill_label;
 mod changes;
 mod essence;
 mod goods;
+mod training;
 
 pub use changes::InPlay;
 pub use essence::Toll;
@@ -40,11 +41,19 @@ pub struct Entry {
     /// where they need more than ever before.
     #[serde(default, skip_serializing_if = "is_zero_essence")]
     pub essence: Essence,
+    /// Days it took to learn, as it was then; for spells and complex forms still to be divided
+    /// by the hits of the test.
+    #[serde(default, skip_serializing_if = "is_zero_u32")]
+    pub training: u32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub advance: Option<Advance>,
 }
 
 fn is_zero_i32(n: &i32) -> bool {
+    *n == 0
+}
+
+fn is_zero_u32(n: &u32) -> bool {
     *n == 0
 }
 
@@ -163,6 +172,13 @@ impl Career {
         let spent = i64::from(self.created.nuyen_spent(rules));
         let left = i64::from(self.created.nuyen(rules)) - spent;
         left.min(rules.creation.nuyen_carry_over_max.into())
+    }
+
+    /// All Karma ever earned, which spending and losses take nothing from (Core p.368,
+    /// GRW p.371).
+    pub fn karma_earned(&self) -> i64 {
+        let rewards = self.log.iter().filter(|e| e.advance.is_none());
+        rewards.map(|e| i64::from(e.karma.max(0))).sum()
     }
 
     /// Karma paid, and what there was to pay with: what carried over and what came in.
@@ -351,6 +367,7 @@ impl Character {
         career.log_essence(self.implants_essence(rules), rules);
         self.career = Some(career);
         self.relive_magic(rules);
+        self.log_training(rules);
     }
 
     /// The rating stored for the attribute, before Essence loss.

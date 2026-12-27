@@ -54,6 +54,8 @@ pub(super) struct Sheet {
     upkeep: Vec<Line>,
     nuyen_left: String,
     karma_left: i64,
+    /// All that was earned, once in play.
+    career_karma: Option<i64>,
     contacts: Vec<Contact>,
 }
 
@@ -694,6 +696,7 @@ impl Sheet {
                 .collect(),
             nuyen_left: signed_nuyen(nuyen_left(rules, character)),
             karma_left: budget - spent,
+            career_karma: character.career.as_ref().map(|c| c.karma_earned()),
             contacts: contacts.collect(),
             form,
         }

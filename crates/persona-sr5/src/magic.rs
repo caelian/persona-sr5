@@ -595,6 +595,8 @@ fn pool_name(rules: &Rules, pool: &PoolTarget) -> String {
         },
         PoolTarget::Dependency => tr!("Tests withdrawal affects").into(),
         PoolTarget::Attribute(a) => tr!("Tests with {attribute}", attribute = attribute_name(*a)),
+        PoolTarget::Knowledge => tr!("Knowledge skills").into(),
+        PoolTarget::Language => tr!("Languages").into(),
         PoolTarget::Category(category) => skills_name(*category).into(),
         PoolTarget::SpellCategory(category) => spells_name(*category).into(),
         PoolTarget::ChosenSpells(skill) => {

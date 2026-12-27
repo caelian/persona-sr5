@@ -75,7 +75,7 @@ effects = [{ modify = { stat = { skill-max = "chosen" }, by = 1 } }]''')
 q("astral-chameleon", P, "karma = 10", ("Astral Chameleon", 72), ("Astrales Chamäleon", 83),
   requires=MAGIC)
 q("bilingual", P, "karma = 5", ("Bilingual", 72), ("Zweisprachig", 87),
-  extra='effects = [{ modify = { stat = "native-languages", by = 1 } }]')
+  extra='# Core p.72 / GRW p.87.\ncreation-only = true\neffects = [{ modify = { stat = "native-languages", by = 1 } }]')
 q("blandness", P, "karma = 8", ("Blandness", 72), ("Unauffälligkeit", 86),
   requires='{ not = { quality = "quality/distinctive-style" } }')
 q("catlike", P, "karma = 7", ("Catlike", 72), ("Katzenhaft", 84),
@@ -207,7 +207,8 @@ effects = [
     { threshold = { pool = { test = "composure" }, by = 1, when = "condition/in-combat" } },
 ]''')
 q("dependents", N, 'karma-parts.commitment = [{ id = "occasional-nuisance", karma = 3 }, { id = "regular-inconvenience", karma = 6 }, { id = "close-family", karma = 9 }]', ("Dependents", 80), ("Verpflichtungen", 95),
-  extra='effects = [{ modify = { stat = "lifestyle-cost", by = { commitment = { occasional-nuisance = 10, regular-inconvenience = 20, close-family = 30 } } } }]')
+  extra='# Training: the texts name skills only, Core p.103 and the examples (Core p.106, GRW p.106)\n# attributes as well.\n'
+        'effects = [{ modify = { stat = "lifestyle-cost", by = { commitment = { occasional-nuisance = 10, regular-inconvenience = 20, close-family = 30 } } } }, { training = { of = "ratings", percent = 50 } }]')
 q("distinctive-style", N, 'karma = 5\ndetails = ["glamour"]', ("Distinctive Style", 80), ("Auffälliger Stil", 89),
   requires='{ not = { quality = "quality/blandness" } }')
 q("elf-poser", N, "karma = 6", ("Elf Poser", 81), ("Elfenposer", 90),
@@ -427,7 +428,7 @@ mastery("alchemical-bomb-maker", 10, ("Alchemical Bomb Maker", 31), ("Alchemisch
 mastery("animal-familiar", 5, ("Animal Familiar", 31), ("Tiervertrauter", 42), rated("animal-handling", 5),
         note="A mundane animal bonded as by Attune Animal. The Beast's Way costs 3 less.")
 mastery("apt-pupil", 5, ("Apt Pupil", 32), ("Gelehriger Schüler", 36), rated("arcana", 6), knows("magical-theory", 4),
-        note="Magical training times -25% (career).")
+        extra='effects = [{ training = { of = "magic", percent = -25 } }]')
 mastery("arcane-bodyguard", 20, ("Arcane Bodyguard", 32), ("Arkane Leibwache", 34), rated("counterspelling", 4),
         note="Twice the spell defense dice and protected people; at most a third (rounded up, DE) for oneself.")
 mastery("arcane-improviser", 5, ("Arcane Improviser", 32), ("Arkane Improvisationskunst", 34),
@@ -932,11 +933,18 @@ for id, quality, flag, choice, _, _ in OPTIONS:
         f'[[choice]]\nid = "{choice}"\n\n[[choice.patch]]\nfile = "qualities.toml"\n'
         f'id = "quality/{quality}"\nset = {{ "effects.cost.{flag}" = false }}\n')
 
+# data/options/power-points-in-play.toml is written by hand, only its texts are here.
+POWER_POINTS = [
+    ("power-points-in-play", None, None, "five-karma",
+     ("Mystic adepts: Power Points in play", "5 Karma each, up to Magic", 279),
+     ("Magieradepten: Kraftpunkte im Spiel", "Je 5 Karma, bis zur Magie", 276)),
+]
+
 def option_text(lang, book):
     return "\n".join(
         f'["option/{id}"]\nname = "{texts[0]}"\nsource = {{ book = "book/{book}", page = {texts[2]} }}\n'
         f'choices = {{ {choice} = "{texts[1]}" }}\n'
-        for id, _, _, choice, *langs in OPTIONS for texts in [langs[lang]]
+        for id, _, _, choice, *langs in POWER_POINTS + OPTIONS for texts in [langs[lang]]
     )
 
 write("data/lang/en/options.toml", option_text(0, "sr5"))

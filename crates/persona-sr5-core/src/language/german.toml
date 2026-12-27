@@ -694,6 +694,11 @@
 "Go back to creation?" = "Zurück zur Erschaffung?"
 "Everything that changed in play is undone." = "Alles, was sich im Spiel geändert hat, geht verloren."
 "Log entries lost: {entries}" = "Verlorene Einträge: {entries}"
+"{days} days / hits" = "{days} Tage / Erfolge"
+"1 day" = "1 Tag"
+"{days} days" = "{days} Tage"
+"1 week" = "1 Woche"
+"{weeks} weeks" = "{weeks} Wochen"
 "Next rank" = "Nächste Stufe"
 "{price} Karma each" = "Je {price} Karma"
 "{learned} learned · {price} Karma each" = "{learned} erlernt · je {price} Karma"
@@ -918,6 +923,7 @@
 "Active skills" = "Aktionsfertigkeiten"
 "Specializations" = "Spezialisierungen"
 "Knowledge skills" = "Wissensfertigkeiten"
+"Languages" = "Sprachen"
 "Power Points" = "Kraftpunkte"
 "Complex forms" = "Komplexe Formen"
 "Sprites" = "Sprites"
@@ -1717,6 +1723,7 @@
 "Lifestyle and contacts" = "Lebensstil und Connections"
 "Nuyen left" = "Nuyen übrig"
 "Karma left" = "Karma übrig"
+"Career Karma" = "Gesamtkarma"
 
 # Column titles of the play sheet, as short as the columns are narrow
 

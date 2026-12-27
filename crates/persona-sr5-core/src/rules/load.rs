@@ -1248,7 +1248,8 @@ fn effect_problems(
             | Effect::Unaware(_)
             | Effect::ForbidSkills(_)
             | Effect::ForbidGroups(_)
-            | Effect::Cost { .. } => (None, None, None),
+            | Effect::Cost { .. }
+            | Effect::Training { .. } => (None, None, None),
         };
         match by {
             Some(Amount::PerRating(by)) if by.len() != ratings => problems.push(match ratings {
@@ -1326,6 +1327,10 @@ fn effect_problems(
                 when: None,
                 ..
             } => problems.push("`limit` needs a `pool` or a `when`".to_owned()),
+            Effect::Training {
+                of: Trained::Group(id),
+                ..
+            } => require(index, "skill-groups", id, problems),
             Effect::Modify { .. }
             | Effect::Dice { .. }
             | Effect::Threshold { .. }
@@ -1339,25 +1344,30 @@ fn effect_problems(
             | Effect::Unaware(_)
             | Effect::ForbidSkills(_)
             | Effect::ForbidGroups(_)
-            | Effect::Cost { .. } => {}
+            | Effect::Cost { .. }
+            | Effect::Training { .. } => {}
         }
         skill_set_problems(effect.skill_set(), index, problems);
     }
 }
 
-/// A home helps in situations only, and names no choices.
+/// A home helps in situations and with training only, and names no choices.
 fn home_effect_problems(effects: &[Effect], index: &Index, problems: &mut Vec<String>) {
     effect_problems(effects, false, 0, None, false, index, problems);
-    let situational = |e: &Effect| {
+    let fits = |e: &Effect| {
         matches!(
             e,
             Effect::Dice { when: Some(_), .. }
                 | Effect::Glitch { when: Some(_), .. }
                 | Effect::Limit { when: Some(_), .. }
+                | Effect::Training { .. }
         )
     };
-    if !effects.iter().all(situational) {
-        problems.push("a home takes only `dice`, `glitch` and `limit` with a `when`".to_owned());
+    if !effects.iter().all(fits) {
+        problems.push(
+            "a home takes only `training`, and `dice`, `glitch` and `limit` with a `when`"
+                .to_owned(),
+        );
     }
 }
 

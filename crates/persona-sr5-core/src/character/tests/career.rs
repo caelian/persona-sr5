@@ -713,6 +713,93 @@ fn power_points_go_with_magic_lost_in_play() {
     }
 }
 
+/// The training of the newest entries, the oldest of them first.
+fn trained(c: &Character, entries: usize) -> Vec<String> {
+    let log = &c.career.as_ref().unwrap().log;
+    let texts = log[log.len() - entries..].iter();
+    texts
+        .map(|e| e.training_text().unwrap_or_default())
+        .collect()
+}
+
+#[test]
+fn training_takes_the_time_of_each_step() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    let attribute = |c: &mut Character, a, rating| {
+        edited(&rules, c, |c| {
+            c.attributes.insert(a, rating);
+        });
+    };
+    attribute(&mut c, Attribute::Body, 5);
+    assert_eq!(trained(&c, 2), ["4 weeks", "5 weeks"]);
+    attribute(&mut c, Attribute::Edge, 4);
+    assert_eq!(trained(&c, 1), [""]);
+    edited(&rules, &mut c, |c| rate(&rules, c, "skill/gymnastics", 9));
+    let days = ["1 day", "2 days", "3 days", "4 days"];
+    let weeks = ["5 weeks", "6 weeks", "7 weeks", "8 weeks", "18 weeks"];
+    assert_eq!(trained(&c, 9), [&days[..], &weeks].concat());
+    edited(&rules, &mut c, |c| rate_group(&rules, c, FIREARMS, 4));
+    assert_eq!(trained(&c, 1), ["8 weeks"]);
+    let learn = |c: &mut Character| {
+        let spell = Formula {
+            id: "spell/heal".into(),
+            ..Formula::default()
+        };
+        c.magic.as_mut().unwrap().spells.push(spell);
+    };
+    edited(&rules, &mut c, learn);
+    assert_eq!(trained(&c, 1), ["12 days / hits"]);
+}
+
+#[test]
+fn qualities_and_homes_change_the_training_from_then_on() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    let raise = |c: &mut Character, a, rating| {
+        edited(&rules, c, |c| {
+            c.attributes.insert(a, rating);
+        });
+        trained(c, 1).remove(0)
+    };
+    // The example of Core p.106 / GRW p.106: 4.5 weeks instead of 3, and here 6 instead of 4.
+    c.qualities.push(quality("quality/dependents", None));
+    assert_eq!(raise(&mut c, Attribute::Logic, 4), "6 weeks");
+    assert_eq!(raise(&mut c, Attribute::Logic, 5), "53 days");
+    let home = r#"
+        id = "lifestyle/high"
+        [[entertainment]]
+        id = "entertainment/gym"
+        [[entertainment]]
+        id = "entertainment/shooting-range"
+    "#;
+    c.lifestyles.push(toml::from_str(home).unwrap());
+    // 28 days and 30 % more.
+    assert_eq!(raise(&mut c, Attribute::Strength, 4), "37 days");
+    assert_eq!(raise(&mut c, Attribute::Charisma, 4), "6 weeks");
+    edited(&rules, &mut c, |c| rate(&rules, c, PISTOLS, 4));
+    assert_eq!(trained(&c, 1), ["6 days"]);
+    c.qualities = vec![quality("quality/apt-pupil", None)];
+    assert_eq!(raise(&mut c, Attribute::Magic, 5), "27 days");
+    edited(&rules, &mut c, |c| rate(&rules, c, "skill/arcana", 1));
+    edited(&rules, &mut c, |c| rate(&rules, c, "skill/arcana", 4));
+    assert_eq!(trained(&c, 1), ["3 days"]);
+    // What is in the log stays as it was.
+    let first = &c.career.as_ref().unwrap().log[1];
+    assert_eq!(first.training_text().unwrap(), "6 weeks");
+}
+
+#[test]
+fn earned_karma_is_not_less_for_losses() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    add_reward(&mut c, "Fined".into(), -20, 0);
+    edited(&rules, &mut c, |c| {
+        c.attributes.insert(Attribute::Body, 4);
+    });
+    assert_eq!(c.career.unwrap().karma_earned(), 500);
+}
+
 #[test]
 fn what_came_and_went_often_is_no_puzzle() {
     let (rules, _) = rules_and_human();

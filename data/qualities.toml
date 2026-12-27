@@ -359,7 +359,9 @@ id = "quality/dependents"
 kind = "negative"
 karma-parts.commitment = [{ id = "occasional-nuisance", karma = 3 }, { id = "regular-inconvenience", karma = 6 }, { id = "close-family", karma = 9 }]
 detail = true
-effects = [{ modify = { stat = "lifestyle-cost", by = { commitment = { occasional-nuisance = 10, regular-inconvenience = 20, close-family = 30 } } } }]
+# Training: the texts name skills only, Core p.103 and the examples (Core p.106, GRW p.106)
+# attributes as well.
+effects = [{ modify = { stat = "lifestyle-cost", by = { commitment = { occasional-nuisance = 10, regular-inconvenience = 20, close-family = 30 } } } }, { training = { of = "ratings", percent = 50 } }]
 
 [[quality]]
 id = "quality/distinctive-style"
@@ -785,8 +787,7 @@ requires = { all = [
     { knowledge-rating = { id = "knowledge-skill/magical-theory", min = [4] } },
 ] }
 mastery = {}
-# Magical training times -25% (career).
-unmodelled = true
+effects = [{ training = { of = "magic", percent = -25 } }]
 
 [[quality]]
 id = "quality/arcane-bodyguard"
