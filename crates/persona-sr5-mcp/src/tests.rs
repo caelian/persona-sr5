@@ -1582,6 +1582,14 @@ fn an_agent_initiates_the_character() {
     let grimoire = json!([{ "edit": "allow-book", "id": "book/sg", "on": true }]);
     edit(&server, grimoire, false).unwrap();
     edit(&server, cleansing, true).unwrap();
+    // An art gives its first ritual, and the others can be learned after it.
+    let line = json!({ "edit": "learn-ritual", "pick": { "id": "ritual/aspect-mana-line" } });
+    let sight = json!({ "edit": "learn-ritual", "pick": { "id": "ritual/ley-sight" } });
+    let geomancy = json!({ "edit": "initiate", "metamagic": "metamagic/geomancy" });
+    refused(&server, json!([line, sight]));
+    edit(&server, json!([geomancy, sight]), true).unwrap();
+    let error = edit(&server, json!([geomancy, line]), true).unwrap_err();
+    assert!(error.contains("listed twice"), "{error}");
     let absorption = json!([{ "edit": "initiate", "metamagic": "metamagic/absorption" }]);
     refused(&server, absorption);
     let more = json!([

@@ -168,7 +168,8 @@ pub enum Edit {
     /// for prime runners, unless `option/initiation-at-creation` is `any-level`.
     /// A group, an ordeal and schooling each take 10 % off; schooling costs 10,000 nuyen.
     Initiate {
-        /// From `metamagics`; `metamagic/power-point` for a Power Point instead.
+        /// From `metamagics`; `metamagic/power-point` for a Power Point instead. An entry with a
+        /// `ritual` is an art and gives that ritual.
         metamagic: String,
         #[serde(default)]
         group: bool,
@@ -836,7 +837,7 @@ fn make(
         Edit::ForgetSpell { pick } => magic::forget(c, |m| &mut m.spells, pick)?,
         Edit::LearnPreparation { pick } => magic::learn(rules, c, |m| &mut m.preparations, pick)?,
         Edit::ForgetPreparation { pick } => magic::forget(c, |m| &mut m.preparations, pick)?,
-        Edit::LearnRitual { pick } => magic::learn(rules, c, |m| &mut m.rituals, pick)?,
+        Edit::LearnRitual { pick } => magic::learn_ritual(rules, c, pick)?,
         Edit::ForgetRitual { pick } => magic::forget(c, |m| &mut m.rituals, pick)?,
         Edit::LearnComplexForm { pick } => magic::learn(rules, c, |m| &mut m.complex_forms, pick)?,
         Edit::ForgetComplexForm { pick } => magic::forget(c, |m| &mut m.complex_forms, pick)?,

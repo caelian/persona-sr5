@@ -537,6 +537,12 @@ impl Character {
         }
         if let Some(magic) = &self.magic {
             // Ruling (user): each list needs the skill that uses it.
+            let rituals = magic.rituals.iter();
+            let rituals = rituals.filter(|pick| {
+                let mut all = rules.rituals.iter();
+                let ritual = all.find(|r| r.id == pick.id);
+                ritual.is_some_and(|r| !self.can_perform(rules, r))
+            });
             let lists = [
                 (tr!("spells"), magic.spells.len(), "skill/spellcasting"),
                 (
@@ -544,11 +550,7 @@ impl Character {
                     magic.preparations.len(),
                     "skill/alchemy",
                 ),
-                (
-                    tr!("rituals"),
-                    magic.rituals.len(),
-                    "skill/ritual-spellcasting",
-                ),
+                (tr!("rituals"), rituals.count(), "skill/ritual-spellcasting"),
             ];
             for (list, count, skill) in lists {
                 if count > 0 && !self.skill_id_available(rules, skill) {
@@ -563,7 +565,7 @@ impl Character {
                     );
                 }
             }
-            let learned = self.formulae();
+            let learned = self.limited_formulae();
             let (free, max) = self.formula_limits(rules);
             // An adept only has the spells that qualities give, in play too.
             if learned > max && (creating || magic.kind == ADEPT) {
@@ -1077,7 +1079,7 @@ impl Character {
             (
                 tr!("Free spells"),
                 self.formula_limits(rules).0,
-                self.formulae(),
+                self.limited_formulae(),
             ),
             (
                 tr!("Free complex forms"),

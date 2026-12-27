@@ -33,6 +33,16 @@ pub fn learn<T: Clone + PartialEq>(
     checked(rules, c, |c| edit::learn(c, list, pick.clone()))
 }
 
+pub fn learn_ritual(rules: &Rules, c: &mut Character, pick: &RitualPick) -> Result<(), String> {
+    let id = &pick.id;
+    let ritual = rules.rituals.iter().find(|r| r.id == *id);
+    let ritual = ritual.ok_or_else(|| format!("no `{id}` in rituals"))?;
+    if !c.may_learn_ritual(rules, ritual) {
+        return Err(format!("the character can't learn `{id}`"));
+    }
+    learn(rules, c, |m| &mut m.rituals, pick)
+}
+
 pub fn forget<T: PartialEq>(
     c: &mut Character,
     list: fn(&mut Magic) -> &mut Vec<T>,

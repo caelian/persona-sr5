@@ -27,10 +27,13 @@ def way(name):
     return any_(is_("quality", name + "-way"), MAGICIANS_WAY)
 def after(id):
     return is_("metamagic", id)
+def can(id):
+    return is_("skill", id)
 
 M = []
-def m(id, en, de, requires=None, flags=("unmodelled",)):
-    M.append((id, en, de, requires, flags))
+# ritual = the one this gives instead of a metamagic.
+def m(id, en, de, requires=None, flags=("unmodelled",), ritual=None):
+    M.append((id, en, de, requires, flags, ritual))
 
 m("adept-centering", ("Adept Centering", 325), ("Adeptenzentrierung", 324), ADEPT)
 m("centering", ("Centering", 325), ("Zentrierung", 325), MAGICIAN)
@@ -48,7 +51,7 @@ def sg(id, en, page, de, page_de, requires=None):
     m(id, (en, page, "sg"), (de, page_de, "sg-de"), requires)
 sg("sympathetic-linking", "Sympathetic Linking", 145, "Sympathetische Verbindung", 169, MAGICIAN)
 sg("psychometry", "Psychometry", 145, "Psychometrie", 170, any_(MAGICIAN, is_("quality", "spiritual-way")))
-sg("danger-sense", "Danger Sense", 147, "Gefahrensinn", 171, all_(MAGICIAN, is_("ritual", "augury-and-sortilege")))
+sg("danger-sense", "Danger Sense", 147, "Gefahrensinn", 171, all_(MAGICIAN, after("divination")))
 sg("channeling", "Channeling", 148, "Kanalisierung", 172, MAGICIAN)
 sg("exorcism", "Exorcism", 148, "Exorzismus", 173, any_(MAGICIAN, is_("quality", "spiritual-way")))
 sg("extended-masking", "Extended Masking", 149, "Erweiterte Maskierung", 174, after("masking"))
@@ -83,6 +86,20 @@ sg("apex-predator", "Apex Predator", 157, "Perfektes Raubtier", 184, way("beasts
 sg("totem-form", "Totem Form (Animal)", 157, "Totemform (Tier)", 184, all_(way("beasts"), is_("ritual", "attune-animal")))
 sg("stillness-of-the-void", "Stillness of the Void", 158, "Stille der Leere", 185, way("invisible"))
 
+# Arts without a metamagic to begin with: their first grade gives a ritual, which the rest of the
+# art needs (SG p.143-147, SG-DE p.163, p.167-172).
+def art(id, en, page, de, page_de, ritual, *requires):
+    m(id, (en, page, "sg"), (de, page_de, "sg-de"), all_(can("ritual-spellcasting"), *requires), (), ritual)
+art("geomancy", "Geomancy", 143, "Geomantie", 167, "aspect-mana-line")
+# Only for who can summon spirits.
+art("necromancy", "Necromancy", 143, "Nekromantie", 168, "grave-binding", can("summoning"))
+art("divination", "Divination", 147, "Weissagung", 171, "augury-and-sortilege")
+# With the familiar ordeal it is Ally Conjuration. Which ordeal it was isn't asked.
+art("invocation-great-form", "Invocation (Great Form)", 147, "Anrufung (Große Gestalt)", 172,
+    "summon-great-form-spirit", not_(after("invocation-ally")))
+art("invocation-ally", "Invocation (Ally)", 147, "Anrufung (Verbündeter)", 172,
+    "ally-conjuration", not_(after("invocation-great-form")))
+
 # Forbidden Arcana p.44-46 / Verbotene Kuenste p.44-46.
 def fa(id, en, page, de, page_de, requires=MAGICIAN):
     m(id, (en, page, "fa"), (de, page_de, "vk"), requires)
@@ -103,7 +120,7 @@ for id, en, de in SUITS:
     tarot(id, en, de, *TAROT)
 tarot("major-arcana", "Major Arcana", "Große Arkana", *TAROT, *(after(f"tarot-summoning-{s}") for s, _, _ in SUITS))
 # For who can summon one type, or five for UMT; every tradition whose followers summon has five.
-SUMMONER = ('{ skill = "skill/summoning" }', not_(is_("tradition", "pariah")))
+SUMMONER = (can("summoning"), not_(is_("tradition", "pariah")))
 fa("spirit-expansion-shedim", "Spirit Expansion: Shedim", 44, "Zusätzliche Geister: Shedim", 46, all_(*SUMMONER))
 for spirit, en, de in [
     ("air", "Air", "Luft"), ("earth", "Earth", "Erde"), ("fire", "Fire", "Feuer"), ("water", "Water", "Wasser"),
@@ -116,12 +133,14 @@ for spirit, en, de in [
 entries = ["# Metamagics (Core p.325-326, GRW p.324-325; Street Grimoire p.145-159, SG-DE p.169-185;\n"
            "# Forbidden Arcana p.44-46, VK p.44-46), one per grade of initiation.\n"
            "# `requires` = who may learn it; `repeatable` = at more than one grade; `power-point` = it is a\n"
-           "# Power Point instead of a metamagic."]
-for id, _, _, requires, flags in M:
+           "# Power Point instead of a metamagic; `ritual` = it is the first ritual of an art instead."]
+for id, _, _, requires, flags, ritual in M:
     lines = ["[[metamagic]]", f"id = {q('metamagic/' + id)}"]
     if requires:
         lines.append(f"requires = {requires}")
     lines += [f"{flag} = true" for flag in flags]
+    if ritual:
+        lines.append(f"ritual = {q('ritual/' + ritual)}")
     entries.append("\n".join(lines))
 
 write("data/metamagics.toml", "\n\n".join(entries) + "\n")

@@ -264,9 +264,11 @@ fn initiation_list(rules: &Rules, character: &Character, cx: &mut Context<Person
                 let text = tr!("Does more, not calculated by the app");
                 (tr!("Also"), text.to_owned())
             });
+            let ritual = m.ritual.iter();
+            let ritual = ritual.map(|id| (tr!("Ritual"), display_name(rules, "rituals", id)));
             Offer {
-                about: more
-                    .into_iter()
+                about: ritual
+                    .chain(more)
                     .chain(source_text(rules, "metamagics", &m.id))
                     .collect(),
                 ..Offer::new(name(&m.id), Pick::Add(add))
@@ -358,9 +360,9 @@ fn formula_lists(
             rules, character, labels, spells, learned, SPELLS, cx,
         ));
     }
-    let rituals = available("skill/ritual-spellcasting");
-    if rituals || !magic.rituals.is_empty() {
-        lists.push(ritual_list(rules, character, rituals, &magic.rituals, cx));
+    let mut performable = rules.rituals.iter();
+    if performable.any(|r| character.can_perform(rules, r)) || !magic.rituals.is_empty() {
+        lists.push(ritual_list(rules, character, &magic.rituals, cx));
     }
     let preparations = available("skill/alchemy");
     if preparations || !magic.preparations.is_empty() {
@@ -383,14 +385,17 @@ fn formula_lists(
     }
     if !lists.is_empty() && character.career.is_none() {
         let (free, max) = character.formula_limits(rules);
-        let learned = character.formulae();
+        let learned = character.limited_formulae();
         let about = tr!(
             "{learned} formulae learned: {free} free, at most {max}",
             learned,
             free,
             max
         );
-        lists.insert(0, muted(about, cx));
+        // An adept without the quality for spells has none to count.
+        if learned.max(max) > 0 {
+            lists.insert(0, muted(about, cx));
+        }
     }
     lists
 }
@@ -1547,31 +1552,36 @@ fn asked_version(name: &str) -> String {
 fn ritual_list(
     rules: &Rules,
     character: &Character,
-    available: bool,
     learned: &[RitualPick],
     cx: &mut Context<Persona>,
 ) -> Div {
     let name = |id: &str| display_name(rules, "rituals", id);
-    let rows: Vec<_> = learned
+    let given = character.given_rituals(rules);
+    // They go with their grade.
+    let from_grades: Vec<_> = given
         .iter()
-        .enumerate()
-        .map(|(i, pick)| {
-            let label = ritual_label(rules, pick);
-            magic_row(label, String::new(), format!("ritual-{i}"), cx, move |m| {
-                m.rituals.remove(i);
-            })
+        .map(|pick| {
+            let about = tr!("from initiation").to_owned();
+            let name = name_cell(ritual_label(rules, pick), about, false, cx);
+            ruled_row(cx).gap_2p5().pl_2().child(name)
         })
         .collect();
+    let rows = learned.iter().enumerate().map(|(i, pick)| {
+        let label = ritual_label(rules, pick);
+        magic_row(label, String::new(), format!("ritual-{i}"), cx, move |m| {
+            m.rituals.remove(i);
+        })
+    });
+    let rows: Vec<_> = from_grades.into_iter().chain(rows).collect();
     let rituals = rules
         .rituals
         .iter()
-        .filter(|r| available && allowed(rules, character, "rituals", &r.id))
-        .filter(|r| character.meets_requires(rules, r.requires.as_ref()))
+        .filter(|r| allowed(rules, character, "rituals", &r.id))
+        .filter(|r| character.may_learn_ritual(rules, r))
         .filter_map(|r| {
             let known = |_, detail: Option<&str>| {
-                learned
-                    .iter()
-                    .any(|p| p.id == r.id && p.detail.as_deref() == detail)
+                let mut all = given.iter().chain(learned);
+                all.any(|p| p.id == r.id && p.detail.as_deref() == detail)
             };
             let id = r.id.clone();
             let add: Learn = Rc::new(move |c, _, detail| {

@@ -1605,6 +1605,8 @@
 "Add preparation" = "Präparat hinzufügen"
 "No preparations learned" = "Keine Präparate erlernt"
 "Rituals" = "Rituale"
+"Ritual" = "Ritual"
+"from initiation" = "durch Initiation"
 "Add ritual" = "Ritual hinzufügen"
 "No rituals learned" = "Keine Rituale erlernt"
 "{learned} formulae learned: {free} free, at most {max}" = "{learned} Formeln erlernt: {free} frei, höchstens {max}"

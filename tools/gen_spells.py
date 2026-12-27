@@ -380,8 +380,8 @@ s("astral-disruption", ("Astral Disruption", 158, "btb"), ("Astrale Störung", 1
 s("mass-astral-disruption", ("Mass Astral Disruption", 158, "btb"), ("Astrales Störfeld", 164, "sh"), "manipulation", "M", "LOS (A)", None, "S", 0, ["mana", "area"], None)
 
 R = []
-# needs = the metamagic (or ritual) SG-DE / VK name as prerequisite ("Voraussetzung"; SG
-# names none, FA p.130 puts all blood rituals under Sacrifice); checked once metamagics exist.
+# needs = what SG-DE / VK name as prerequisite ("Voraussetzung"; SG names none, FA p.130 puts all
+# blood rituals under Sacrifice): a key of NEEDS or a metamagic.
 def r(id, en, de, keywords, needs=None):
     R.append((id, en, de, keywords, needs))
 
@@ -403,8 +403,8 @@ r("alarm-ward", ("Alarm Ward", 122, "sg"), ("Alarmhüter", 142, "sg-de"), ["anch
 r("ally-conjuration", ("Ally Conjuration", 122, "sg"), ("Verbündetenbeschwörung", 159, "sg-de"), ["minion"], "invocation")
 r("astral-doppelganger", ("Astral Doppelganger", 122, "sg"), ("Astraler Doppelgänger", 143, "sg-de"), ["material link", "spotter"], "flexible-signature")
 r("atonement", ("Atonement", 123, "sg"), ("Sühne", 158, "sg-de"), ["contractual"])
-r("attune-animal", ("Attune Animal", 123, "sg"), ("[Tier] einstimmen", 158, "sg-de"), ["adept"])
-r("attune-item", ("Attune Item", 124, "sg"), ("[Gegenstand] einstimmen", 146, "sg-de"), ["adept"])
+r("attune-animal", ("Attune [Animal]", 123, "sg"), ("[Tier] einstimmen", 158, "sg-de"), ["adept"])
+r("attune-item", ("Attune [Item]", 124, "sg"), ("[Gegenstand] einstimmen", 146, "sg-de"), ["adept"])
 r("augury-and-sortilege", ("Augury and Sortilege", 124, "sg"), ("Prophezeiung und Wahrzauber", 156, "sg-de"), ["material link"], "divination")
 # DE adds Blood (EN Material Link)
 r("blood-bond", ("Blood Bond", 125, "sg"), ("Blutsbande", 144, "sg-de"), ["blood", "material link"], "sacrifice")
@@ -412,7 +412,7 @@ r("blood-rite", ("Blood Rite", 125, "sg"), ("Blutritus", 144, "sg-de"), ["organi
 r("blood-sight", ("Blood Sight", 125, "sg"), ("Blutsicht", 144, "sg-de"), ["organic link"], "necromancy")
 # SG p.126: each Calling is unique to a spirit type, learned per type (ruling, user 2026-12-22).
 r("calling-spirit-type", ("Calling [Spirit Type]", 126, "sg"), ("[Geisterart] rufen", 148, "sg-de"), ["contractual"])
-r("charged-ward", ("Charged Ward", 127, "sg"), ("Angriffshüter", 143, "sg-de"), ["anchored"], "reflecting")
+r("charged-ward", ("Charged Ward", 127, "sg"), ("Angriffshüter", 143, "sg-de"), ["anchored"], "reflection")
 r("circle-of-cleansing", ("Circle of Cleansing", 127, "sg"), ("Kreis der Reinigung", 154, "sg-de"), ["mana", "anchored"], "cleansing")
 r("death-mark", ("Death Mark", 127, "sg"), ("Todesspur", 158, "sg-de"), ["organic link", "spotter"], "necromancy")
 r("dispersion-circle", ("Dispersion Circle", 127, "sg"), ("Verdünnungskreis", 159, "sg-de"), ["anchored"], "advanced-alchemy")
@@ -502,15 +502,30 @@ rituals = ["# Rituals (Core p.297-298, GRW p.296-297; Street Grimoire p.122-137,
            "# Forbidden Arcana p.52, p.130-131, VK p.52, p.126-127; Shadow Spells and Schattenzauber\n"
            "# p.22; Hard Targets p.129, p.131, HZ p.124, p.126).\n"
            "# A ritual with a `version` is learned once per version: `spirit` = one per spirit type,\n"
-           "# whose id the pick's `detail` holds."]
+           "# whose id the pick's `detail` holds; `detail` = one per kind of animal or item."]
 # Adept keyword (SG-DE p.142): only adepts and mystic adepts learn it (ruling, user 2026-12-22).
 ADEPTS = '{ any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }'
+def learned(*ids):
+    return "{ any = [" + ", ".join(f"{{ metamagic = {q('metamagic/' + id)} }}" for id in ids) + "] }"
+NEEDS = {
+    "invocation": learned("invocation-great-form", "invocation-ally"),
+    # The art has two metamagics.
+    "advanced-ritual-casting": learned("efficient-ritual", "greater-ritual"),
+    "attune-animal": '{ ritual = "ritual/attune-animal" }',
+    # Not here yet, with the rest of blood magic.
+    "sacrifice": '"unavailable"',
+}
+# SG p.123-124: one per kind of animal or item.
+VERSIONS = {"calling-spirit-type": "spirit", "attune-animal": "detail", "attune-item": "detail"}
 for x in R:
     lines = ["[[ritual]]", f"id = {q('ritual/' + x[0])}", f"keywords = {strings(x[3])}"]
-    if x[0] == "calling-spirit-type":
-        lines.append('version = "spirit"')
-    if "adept" in x[3]:
-        lines.append(f"requires = {ADEPTS}")
+    if x[0] in VERSIONS:
+        lines.append(f"version = {q(VERSIONS[x[0]])}")
+    requires = [ADEPTS] if "adept" in x[3] else []
+    if x[4]:
+        requires.append(NEEDS.get(x[4], f"{{ metamagic = {q('metamagic/' + x[4])} }}"))
+    if requires:
+        lines.append(f"requires = {requires[0] if len(requires) == 1 else '{ all = [' + ', '.join(requires) + '] }'}")
     rituals.append("\n".join(lines))
 
 LASH = ("1 box of Stun for every 2 boxes of Physical damage not resisted",

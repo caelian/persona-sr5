@@ -1,7 +1,7 @@
 # Metamagics (Core p.325-326, GRW p.324-325; Street Grimoire p.145-159, SG-DE p.169-185;
 # Forbidden Arcana p.44-46, VK p.44-46), one per grade of initiation.
 # `requires` = who may learn it; `repeatable` = at more than one grade; `power-point` = it is a
-# Power Point instead of a metamagic.
+# Power Point instead of a metamagic; `ritual` = it is the first ritual of an art instead.
 
 [[metamagic]]
 id = "metamagic/adept-centering"
@@ -59,7 +59,7 @@ unmodelled = true
 
 [[metamagic]]
 id = "metamagic/danger-sense"
-requires = { all = [{ any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }, { ritual = "ritual/augury-and-sortilege" }] }
+requires = { all = [{ any = [{ not = { magic-type = "magic-type/adept" } }, { quality = "quality/magicians-way" }] }, { metamagic = "metamagic/divination" }] }
 unmodelled = true
 
 [[metamagic]]
@@ -215,6 +215,31 @@ unmodelled = true
 id = "metamagic/stillness-of-the-void"
 requires = { any = [{ quality = "quality/invisible-way" }, { quality = "quality/magicians-way" }] }
 unmodelled = true
+
+[[metamagic]]
+id = "metamagic/geomancy"
+requires = { all = [{ skill = "skill/ritual-spellcasting" }] }
+ritual = "ritual/aspect-mana-line"
+
+[[metamagic]]
+id = "metamagic/necromancy"
+requires = { all = [{ skill = "skill/ritual-spellcasting" }, { skill = "skill/summoning" }] }
+ritual = "ritual/grave-binding"
+
+[[metamagic]]
+id = "metamagic/divination"
+requires = { all = [{ skill = "skill/ritual-spellcasting" }] }
+ritual = "ritual/augury-and-sortilege"
+
+[[metamagic]]
+id = "metamagic/invocation-great-form"
+requires = { all = [{ skill = "skill/ritual-spellcasting" }, { not = { metamagic = "metamagic/invocation-ally" } }] }
+ritual = "ritual/summon-great-form-spirit"
+
+[[metamagic]]
+id = "metamagic/invocation-ally"
+requires = { all = [{ skill = "skill/ritual-spellcasting" }, { not = { metamagic = "metamagic/invocation-great-form" } }] }
+ritual = "ritual/ally-conjuration"
 
 [[metamagic]]
 id = "metamagic/improved-astral-form"

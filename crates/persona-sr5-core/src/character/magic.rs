@@ -1,4 +1,5 @@
 use super::*;
+use crate::rules::Ritual;
 
 impl Character {
     /// The magic type's special attribute; `None` if mundane, burned out included, or
@@ -36,6 +37,25 @@ impl Character {
         self.magic.as_ref().map_or(0, |m| {
             m.spells.len() + m.preparations.len() + m.rituals.len()
         })
+    }
+
+    /// Those that `formula_limits` allows so many of: not an adept's rituals, which it says
+    /// nothing about.
+    // shortcut: no cap of Magic x 2 for an adept's rituals at creation, add it once one matters.
+    pub fn limited_formulae(&self) -> usize {
+        let adept = self.magic.as_ref().filter(|m| m.kind == ADEPT);
+        self.formulae() - adept.map_or(0, |m| m.rituals.len())
+    }
+
+    /// Whether the character can perform it: adepts do theirs with other skills (SG-DE p.142).
+    pub fn can_perform(&self, rules: &Rules, ritual: &Ritual) -> bool {
+        let own = ritual.keywords.iter().any(|k| k == "adept") && self.is_adept();
+        own || self.skill_id_available(rules, "skill/ritual-spellcasting")
+    }
+
+    /// Whether the character may learn it, in one version or another.
+    pub fn may_learn_ritual(&self, rules: &Rules, ritual: &Ritual) -> bool {
+        self.can_perform(rules, ritual) && self.meets_requires(rules, ritual.requires.as_ref())
     }
 
     /// Spells given up for mastery Karma, at most the magic option's.

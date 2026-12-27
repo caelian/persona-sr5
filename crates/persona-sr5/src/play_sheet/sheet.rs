@@ -572,10 +572,12 @@ impl Sheet {
             .flat_map(|m| m.spells.iter().chain(&m.preparations));
         let cast = cast.filter_map(|f| rules.spells.iter().find(|s| s.id == f.id));
         let cast: Vec<_> = cast.collect();
-        let performed = magic.iter().flat_map(|m| &m.rituals);
-        let performed = performed.filter_map(|p| rules.rituals.iter().find(|r| r.id == p.id));
+        let known = character.rituals(rules);
+        let performed = known
+            .iter()
+            .filter_map(|p| rules.rituals.iter().find(|r| r.id == p.id));
         let performed: Vec<_> = performed.collect();
-        let rituals = magic.iter().flat_map(|m| &m.rituals).map(|pick| {
+        let rituals = known.iter().map(|pick| {
             let pool = character.dice_pool(rules, "skill/ritual-spellcasting", None);
             let ritual = rules.rituals.iter().find(|r| r.id == pick.id);
             Formula {

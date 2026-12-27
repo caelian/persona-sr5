@@ -2,7 +2,7 @@
 # Forbidden Arcana p.52, p.130-131, VK p.52, p.126-127; Shadow Spells and Schattenzauber
 # p.22; Hard Targets p.129, p.131, HZ p.124, p.126).
 # A ritual with a `version` is learned once per version: `spirit` = one per spirit type,
-# whose id the pick's `detail` holds.
+# whose id the pick's `detail` holds; `detail` = one per kind of animal or item.
 
 [[ritual]]
 id = "ritual/curse"
@@ -43,6 +43,7 @@ keywords = ["minion"]
 [[ritual]]
 id = "ritual/aspect-mana-line"
 keywords = ["mana"]
+requires = { metamagic = "metamagic/geomancy" }
 
 [[ritual]]
 id = "ritual/alarm-ward"
@@ -51,10 +52,12 @@ keywords = ["anchored"]
 [[ritual]]
 id = "ritual/ally-conjuration"
 keywords = ["minion"]
+requires = { any = [{ metamagic = "metamagic/invocation-great-form" }, { metamagic = "metamagic/invocation-ally" }] }
 
 [[ritual]]
 id = "ritual/astral-doppelganger"
 keywords = ["material link", "spotter"]
+requires = { metamagic = "metamagic/flexible-signature" }
 
 [[ritual]]
 id = "ritual/atonement"
@@ -63,28 +66,34 @@ keywords = ["contractual"]
 [[ritual]]
 id = "ritual/attune-animal"
 keywords = ["adept"]
+version = "detail"
 requires = { any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }
 
 [[ritual]]
 id = "ritual/attune-item"
 keywords = ["adept"]
+version = "detail"
 requires = { any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }
 
 [[ritual]]
 id = "ritual/augury-and-sortilege"
 keywords = ["material link"]
+requires = { metamagic = "metamagic/divination" }
 
 [[ritual]]
 id = "ritual/blood-bond"
 keywords = ["blood", "material link"]
+requires = "unavailable"
 
 [[ritual]]
 id = "ritual/blood-rite"
 keywords = ["organic link", "blood"]
+requires = "unavailable"
 
 [[ritual]]
 id = "ritual/blood-sight"
 keywords = ["organic link"]
+requires = { metamagic = "metamagic/necromancy" }
 
 [[ritual]]
 id = "ritual/calling-spirit-type"
@@ -94,31 +103,37 @@ version = "spirit"
 [[ritual]]
 id = "ritual/charged-ward"
 keywords = ["anchored"]
+requires = { metamagic = "metamagic/reflection" }
 
 [[ritual]]
 id = "ritual/circle-of-cleansing"
 keywords = ["mana", "anchored"]
+requires = { metamagic = "metamagic/cleansing" }
 
 [[ritual]]
 id = "ritual/death-mark"
 keywords = ["organic link", "spotter"]
+requires = { metamagic = "metamagic/necromancy" }
 
 [[ritual]]
 id = "ritual/dispersion-circle"
 keywords = ["anchored"]
+requires = { metamagic = "metamagic/advanced-alchemy" }
 
 [[ritual]]
 id = "ritual/door-wards"
 keywords = ["anchored"]
+requires = { metamagic = "metamagic/absorption" }
 
 [[ritual]]
 id = "ritual/empower"
 keywords = ["adept"]
-requires = { any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }
+requires = { all = [{ any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }, { ritual = "ritual/attune-animal" }] }
 
 [[ritual]]
 id = "ritual/grave-binding"
 keywords = ["organic link", "anchored"]
+requires = { metamagic = "metamagic/necromancy" }
 
 [[ritual]]
 id = "ritual/group-bond"
@@ -127,42 +142,52 @@ keywords = ["contractual"]
 [[ritual]]
 id = "ritual/imbue-item"
 keywords = []
+requires = { any = [{ metamagic = "metamagic/efficient-ritual" }, { metamagic = "metamagic/greater-ritual" }] }
 
 [[ritual]]
 id = "ritual/kything"
 keywords = ["anchored"]
+requires = { metamagic = "metamagic/sensing" }
 
 [[ritual]]
 id = "ritual/far-sensing"
 keywords = ["spotter"]
+requires = { metamagic = "metamagic/sensing" }
 
 [[ritual]]
 id = "ritual/leeching"
 keywords = ["mana"]
+requires = { metamagic = "metamagic/geomancy" }
 
 [[ritual]]
 id = "ritual/ley-sight"
 keywords = ["mana"]
+requires = { metamagic = "metamagic/geomancy" }
 
 [[ritual]]
 id = "ritual/light-of-dharma"
 keywords = ["anchored"]
+requires = { metamagic = "metamagic/centering" }
 
 [[ritual]]
 id = "ritual/living-vessel-preparation"
 keywords = ["organic link"]
+requires = { metamagic = "metamagic/channeling" }
 
 [[ritual]]
 id = "ritual/manifest-sha"
 keywords = ["mana", "anchored"]
+requires = { metamagic = "metamagic/geomancy" }
 
 [[ritual]]
 id = "ritual/masking-ward"
 keywords = ["anchored"]
+requires = { metamagic = "metamagic/masking" }
 
 [[ritual]]
 id = "ritual/obfuscating-ward"
 keywords = ["anchored"]
+requires = { metamagic = "metamagic/masking" }
 
 [[ritual]]
 id = "ritual/polarized-ward"
@@ -171,14 +196,17 @@ keywords = ["anchored"]
 [[ritual]]
 id = "ritual/recharge-reagents"
 keywords = ["mana"]
+requires = { metamagic = "metamagic/geomancy" }
 
 [[ritual]]
 id = "ritual/ritual-of-change"
 keywords = ["minion"]
+requires = { any = [{ metamagic = "metamagic/invocation-great-form" }, { metamagic = "metamagic/invocation-ally" }] }
 
 [[ritual]]
 id = "ritual/smudging"
 keywords = ["mana", "material link"]
+requires = { metamagic = "metamagic/cleansing" }
 
 [[ritual]]
 id = "ritual/spirit-pact"
@@ -187,14 +215,17 @@ keywords = ["contractual"]
 [[ritual]]
 id = "ritual/summon-great-form-spirit"
 keywords = ["minion"]
+requires = { any = [{ metamagic = "metamagic/invocation-great-form" }, { metamagic = "metamagic/invocation-ally" }] }
 
 [[ritual]]
 id = "ritual/trap-ward"
 keywords = ["anchored"]
+requires = { metamagic = "metamagic/anchoring" }
 
 [[ritual]]
 id = "ritual/whisper-of-bones"
 keywords = ["organic link"]
+requires = { metamagic = "metamagic/necromancy" }
 
 [[ritual]]
 id = "ritual/forest-transformation"
@@ -207,19 +238,22 @@ keywords = ["minion"]
 [[ritual]]
 id = "ritual/blood-bath"
 keywords = ["adept"]
-requires = { any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }
+requires = { all = [{ any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }, "unavailable"] }
 
 [[ritual]]
 id = "ritual/blood-oath"
 keywords = ["material link"]
+requires = "unavailable"
 
 [[ritual]]
 id = "ritual/death-curse"
 keywords = ["material link"]
+requires = "unavailable"
 
 [[ritual]]
 id = "ritual/guardian-bond"
 keywords = ["material link"]
+requires = "unavailable"
 
 [[ritual]]
 id = "ritual/decrystalize"
