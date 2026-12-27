@@ -170,6 +170,26 @@ source = { book = "book/sg", page = 157 }
 name = "Stillness of the Void"
 source = { book = "book/sg", page = 158 }
 
+["metamagic/geomancy"]
+name = "Geomancy"
+source = { book = "book/sg", page = 143 }
+
+["metamagic/necromancy"]
+name = "Necromancy"
+source = { book = "book/sg", page = 143 }
+
+["metamagic/divination"]
+name = "Divination"
+source = { book = "book/sg", page = 147 }
+
+["metamagic/invocation-great-form"]
+name = "Invocation (Great Form)"
+source = { book = "book/sg", page = 147 }
+
+["metamagic/invocation-ally"]
+name = "Invocation (Ally)"
+source = { book = "book/sg", page = 147 }
+
 ["metamagic/improved-astral-form"]
 name = "Improved Astral Form"
 source = { book = "book/fa", page = 44 }

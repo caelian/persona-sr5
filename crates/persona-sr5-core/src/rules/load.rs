@@ -603,6 +603,9 @@ impl Rules {
             if let Some(requires) = &metamagic.requires {
                 requirement_problems(requires, &index, &mut problems);
             }
+            if let Some(ritual) = &metamagic.ritual {
+                require(&index, "rituals", ritual, &mut problems);
+            }
             report(errors, "metamagics.toml", &metamagic.id, problems);
         }
         for action in &self.matrix_actions {

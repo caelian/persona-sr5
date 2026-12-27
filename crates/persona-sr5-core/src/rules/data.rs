@@ -739,6 +739,8 @@ pub struct Metamagic {
     /// Whether it is a Power Point instead.
     #[serde(default)]
     pub power_point: bool,
+    /// The ritual it is instead, the first of an art (SG p.139, SG-DE p.163).
+    pub ritual: Option<String>,
     /// Set while the data misses what it does.
     #[serde(default)]
     pub unmodelled: bool,

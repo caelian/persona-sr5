@@ -1105,13 +1105,91 @@ fn metamagics_of_spirits_and_traditions() {
 
     // An art's first ritual.
     assert!(!hermetic("danger-sense"));
-    let augur = offers("magician", |c| {
-        c.magic.as_mut().unwrap().rituals.push(RitualPick {
-            id: "ritual/augury-and-sortilege".into(),
-            detail: None,
-        });
+    let augur = offers("magician", |c| initiate(c, initiation("divination")));
+    assert!(augur("danger-sense") && !augur("divination"));
+}
+
+#[test]
+fn arts_give_their_first_ritual() {
+    let (rules, _) = rules_and_human();
+    let ritual = |id: &str| RitualPick {
+        id: format!("ritual/{id}"),
+        detail: None,
+    };
+    let mut c = started(&rules);
+    c.rules.books = vec!["book/sg".into()];
+    let unmet = |c: &Character| {
+        let errors = c.problems(&rules).errors.texts();
+        errors.iter().filter(|e| e.contains("not met")).count()
+    };
+    // Those of the art need the initiation, not only its ritual.
+    let magic = c.magic.as_mut().unwrap();
+    magic.rituals = vec![ritual("aspect-mana-line"), ritual("ley-sight")];
+    assert_eq!(unmet(&c), 2);
+    c.magic.as_mut().unwrap().rituals.clear();
+    begin(&mut c);
+
+    // The first ritual comes with the grade, the others cost Karma alone.
+    let geomancy = edited(&rules, &mut c, |c| initiate(c, initiation("geomancy")));
+    assert_eq!(geomancy, -13);
+    assert_eq!(c.rituals(&rules), [ritual("aspect-mana-line")]);
+    let learned = edited(&rules, &mut c, |c| {
+        learn(c, |m| &mut m.rituals, ritual("ley-sight"))
     });
-    assert!(augur("danger-sense"));
+    assert_eq!(learned, -5);
+    assert_eq!(unmet(&c), 0);
+    let mut twice = c.clone();
+    learn(&mut twice, |m| &mut m.rituals, ritual("aspect-mana-line"));
+    let problem = "ritual `ritual/aspect-mana-line`: listed twice";
+    assert_eq!(twice.check(&rules).texts(), [problem]);
+
+    // Either ritual of Invocation opens the art to the other.
+    edited(&rules, &mut c, |c| {
+        initiate(c, initiation("invocation-ally"))
+    });
+    let other = ritual("summon-great-form-spirit");
+    edited(&rules, &mut c, |c| learn(c, |m| &mut m.rituals, other));
+    assert_eq!(unmet(&c), 0);
+    let may = |c: &Character, id: &str| {
+        let mut all = rules.metamagics.iter();
+        let metamagic = all.find(|m| m.id == format!("metamagic/{id}")).unwrap();
+        c.may_learn_metamagic(&rules, metamagic)
+    };
+    assert!(!may(&c, "invocation-great-form"));
+    // Necromancy is only for who summons too.
+    assert!(may(&c, "necromancy"));
+    let magic = c.magic.as_mut().unwrap();
+    magic.kind = "magic-type/aspected-magician".into();
+    magic.aspect = Some("skill-group/sorcery".into());
+    assert!(!may(&c, "necromancy") && may(&c, "divination"));
+}
+
+#[test]
+fn adepts_learn_their_own_rituals() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    c.magic.as_mut().unwrap().kind = ADEPT.into();
+    c.rules.books = vec!["book/sg".into()];
+    begin(&mut c);
+    let mut learned = |id: &str, detail: Option<&str>| {
+        let pick = RitualPick {
+            id: format!("ritual/{id}"),
+            detail: detail.map(Into::into),
+        };
+        edited(&rules, &mut c, |c| learn(c, |m| &mut m.rituals, pick));
+        let all = c.problems(&rules).errors.texts();
+        let about = ["ritual", "spells"];
+        all.into_iter()
+            .filter(|e| about.iter().any(|a| e.contains(a)))
+            .collect::<Vec<_>>()
+    };
+    let unmet = ["ritual `ritual/empower`: requirements not met"];
+    assert_eq!(learned("empower", None), unmet);
+    // One per kind of animal.
+    assert!(learned("attune-animal", Some("Lynx")).is_empty());
+    assert!(learned("attune-animal", Some("Crow")).is_empty());
+    let other = "rituals: skill `skill/ritual-spellcasting` not available to `magic-type/adept`";
+    assert_eq!(learned("ward", None), [other]);
 }
 
 #[test]

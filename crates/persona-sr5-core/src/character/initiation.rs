@@ -43,6 +43,22 @@ impl Character {
         u8::try_from(points.count()).unwrap_or(u8::MAX)
     }
 
+    /// The rituals that grades gave, which cost nothing more.
+    pub fn given_rituals(&self, rules: &Rules) -> Vec<RitualPick> {
+        let given = self.initiations().iter();
+        let given = given.filter_map(|i| i.metamagic(rules)?.ritual.clone());
+        given.map(|id| RitualPick { id, detail: None }).collect()
+    }
+
+    /// All rituals the character knows, those that grades gave first.
+    pub fn rituals(&self, rules: &Rules) -> Vec<RitualPick> {
+        let learned = self.magic.iter().flat_map(|m| &m.rituals).cloned();
+        self.given_rituals(rules)
+            .into_iter()
+            .chain(learned)
+            .collect()
+    }
+
     /// Whether there may be initiations now: always in play, at creation by the play level.
     pub fn may_have_initiations(&self, rules: &Rules) -> bool {
         self.career.is_some()

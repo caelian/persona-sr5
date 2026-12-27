@@ -285,10 +285,7 @@ impl Character {
                 let before = terms.initiations.unwrap_or(self.initiations());
                 before.iter().any(|i| i.metamagic == *id)
             }
-            Requirement::Ritual(id) => {
-                let mut rituals = self.magic.iter().flat_map(|m| &m.rituals);
-                rituals.any(|r| r.id == *id)
-            }
+            Requirement::Ritual(id) => self.rituals(rules).iter().any(|r| r.id == *id),
             Requirement::Spirit(id) => {
                 let spirit = rules.spirits.iter().find(|s| s.id == *id);
                 let tradition = self.tradition(rules).and_then(|t| t.spirits.as_ref());

@@ -170,6 +170,26 @@ source = { book = "book/sg-de", page = 184 }
 name = "Stille der Leere"
 source = { book = "book/sg-de", page = 185 }
 
+["metamagic/geomancy"]
+name = "Geomantie"
+source = { book = "book/sg-de", page = 167 }
+
+["metamagic/necromancy"]
+name = "Nekromantie"
+source = { book = "book/sg-de", page = 168 }
+
+["metamagic/divination"]
+name = "Weissagung"
+source = { book = "book/sg-de", page = 171 }
+
+["metamagic/invocation-great-form"]
+name = "Anrufung (Große Gestalt)"
+source = { book = "book/sg-de", page = 172 }
+
+["metamagic/invocation-ally"]
+name = "Anrufung (Verbündeter)"
+source = { book = "book/sg-de", page = 172 }
+
 ["metamagic/improved-astral-form"]
 name = "Verbesserte Astrale Gestalt"
 source = { book = "book/vk", page = 46 }

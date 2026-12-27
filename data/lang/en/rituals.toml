@@ -55,11 +55,11 @@ name = "Atonement"
 source = { book = "book/sg", page = 123 }
 
 ["ritual/attune-animal"]
-name = "Attune Animal"
+name = "Attune [Animal]"
 source = { book = "book/sg", page = 123 }
 
 ["ritual/attune-item"]
-name = "Attune Item"
+name = "Attune [Item]"
 source = { book = "book/sg", page = 124 }
 
 ["ritual/augury-and-sortilege"]

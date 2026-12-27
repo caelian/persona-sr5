@@ -133,13 +133,14 @@ impl Character {
                     }
                 }
             }
+            let given = self.given_rituals(rules);
             for (i, pick) in magic.rituals.iter().enumerate() {
                 let name = tr!("ritual `{id}`", id = pick.id);
                 let Some(ritual) = rules.rituals.iter().find(|r| r.id == pick.id) else {
                     errors.add(Area::Magic, tr!("unknown {name}", name));
                     continue;
                 };
-                if magic.rituals[..i].contains(pick) {
+                if magic.rituals[..i].contains(pick) || given.contains(pick) {
                     errors.add(Area::Magic, tr!("{name}: listed twice", name));
                 }
                 if let Some(problem) = version_problem(rules, ritual.version, None, &pick.detail) {
