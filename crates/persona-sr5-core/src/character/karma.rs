@@ -1,9 +1,12 @@
 use super::*;
 
 impl Character {
-    /// Karma spent and available. Contacts cost only beyond the free Charisma
-    /// allowance; negative qualities give Karma back.
+    /// Karma spent and available, in play what the career's log says. At creation contacts
+    /// cost only beyond the free Charisma allowance; negative qualities give Karma back.
     pub fn karma_budget(&self, rules: &Rules) -> (i64, i64) {
+        if let Some(career) = &self.career {
+            return career.karma_budget(rules);
+        }
         let karma = self.karma(rules);
         let budget = self
             .level_rules(rules)
@@ -30,8 +33,12 @@ impl Character {
         (spent, i64::from(budget))
     }
 
-    /// Nuyen to spend at creation: the Resources priority's and what Karma was turned into.
+    /// Nuyen to spend: the Resources priority's and what Karma was turned into; in play what
+    /// creation used of it and left, and what came in since.
     pub fn nuyen(&self, rules: &Rules) -> u32 {
+        if let Some(career) = &self.career {
+            return career.nuyen(rules);
+        }
         let resources = match &self.creation {
             Creation::PointBuy { .. } => 0,
             Creation::Priority { priorities, .. } | Creation::SumToTen { priorities, .. } => {
@@ -299,7 +306,7 @@ impl Character {
     /// The rating to buy the group at for its members' ratings to cost the least Karma, and what
     /// they all cost then. Point-buy creation only: RF p.64 says it works like Character
     /// Advancement, so a group is bought up to its lowest member at most, then members are
-    /// raised alone. Career mode (stage 10) does not re-split.
+    /// raised alone. In play nothing is split again.
     pub(super) fn cheapest_group(&self, rules: &Rules, group: &str) -> (u8, u32) {
         let rates = &rules.point_buy;
         let members = rules.members(group).map(|s| {
@@ -488,7 +495,7 @@ pub struct Karma {
 /// for ranks, Karma and skill points for specializations.
 #[derive(Debug, Clone, Copy)]
 pub(super) struct CostFactors {
-    karma: u32,
+    pub(super) karma: u32,
     pub(super) points: u32,
     specializations: u32,
     pub(super) specialization_points: u32,
@@ -503,7 +510,7 @@ impl CostFactors {
     };
 
     /// Karma for the `bought` specializations points don't pay for.
-    fn specializations_karma(self, rules: &Rules, bought: usize, points: u8) -> u32 {
+    pub(super) fn specializations_karma(self, rules: &Rules, bought: usize, points: u8) -> u32 {
         (bought as u32).saturating_sub(points.into())
             * u32::from(rules.point_buy.specialization)
             * self.specializations

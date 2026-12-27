@@ -5,7 +5,7 @@ use serde::de::DeserializeOwned;
 use toml::{Table, Value};
 
 use crate::changes::document;
-use crate::character::{Character, CreationMethod, NATURAL, Side, SkillPick};
+use crate::character::{Career, Character, CreationMethod, NATURAL, Side, SkillPick};
 use crate::edit::{Gone, attribute_start, found_losses};
 use crate::language::{in_sentence, translated};
 use crate::names::*;
@@ -31,7 +31,10 @@ fn changes(rules: &Rules, before: &Character, after: &Character) -> Vec<Line> {
     let [b, a] = seen.map(|c| {
         let mut document = document(&c);
         // Told by what is played, wherever it is chosen.
-        document.as_table_mut().and_then(|t| t.remove("rules"));
+        if let Some(fields) = document.as_table_mut() {
+            fields.remove("rules");
+            fields.remove("career");
+        }
         document
     });
     wording.compare(&At::default(), "", Some(&b), Some(&a));
@@ -45,6 +48,7 @@ fn changes(rules: &Rules, before: &Character, after: &Character) -> Vec<Line> {
     }
     let rule_changes = rule_changes(rules, before, after).into_iter();
     wording.lines.extend(rule_changes.map(|line| (line, None)));
+    wording.career(before.career.as_ref(), after.career.as_ref());
     wording.lines
 }
 
@@ -137,6 +141,32 @@ struct Wording<'a> {
 impl Wording<'_> {
     fn tell(&mut self, line: String) {
         self.lines.push((line, None));
+    }
+
+    /// Its start or end, else what the log gained and lost.
+    fn career(&mut self, before: Option<&Career>, after: Option<&Career>) {
+        let (before, after) = match (before, after) {
+            (Some(before), Some(after)) => (before, after),
+            (None, None) => return,
+            (None, _) => return self.tell(tr!("Career started").into()),
+            (_, None) => return self.tell(tr!("Back to creation").into()),
+        };
+        let mut added: Vec<_> = after.log.iter().collect();
+        for old in &before.log {
+            match added.iter().position(|new| *new == old) {
+                Some(i) => {
+                    added.remove(i);
+                }
+                None => {
+                    let entry = entry_text(self.rules, old);
+                    self.tell(tr!("Off the log: {entry}", entry));
+                }
+            }
+        }
+        for new in added {
+            let entry = entry_text(self.rules, new);
+            self.tell(tr!("Logged: {entry}", entry));
+        }
     }
 
     fn compare(&mut self, at: &At, key: &str, before: Option<&Value>, after: Option<&Value>) {

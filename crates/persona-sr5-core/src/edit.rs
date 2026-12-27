@@ -11,6 +11,7 @@ use crate::rules::*;
 use crate::tr;
 
 mod attributes;
+mod career;
 mod creation;
 mod drake;
 pub mod gear;
@@ -22,6 +23,7 @@ pub mod qualities;
 mod skills;
 
 pub use attributes::*;
+pub use career::*;
 pub use creation::*;
 pub use drake::*;
 pub use knowledge::*;

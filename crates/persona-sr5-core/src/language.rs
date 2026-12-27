@@ -271,7 +271,13 @@ mod tests {
     #[test]
     fn every_text_is_in_german() {
         let mut texts = texts_in_code();
-        let schema = serde_json::to_value(schemars::schema_for!(Character)).unwrap();
+        let mut schema = serde_json::to_value(schemars::schema_for!(Character)).unwrap();
+        // The lines about changes tell the career's log in words of its own.
+        let fields = schema["properties"].as_object_mut().unwrap();
+        fields.remove("career").unwrap();
+        for part in ["Career", "Entry", "Advance"] {
+            schema["$defs"][part].take();
+        }
         document_terms(&schema, &mut texts);
         let (rules, _) = rules_and_human();
         let character = new_character(&rules, None).unwrap();

@@ -3,6 +3,7 @@ use crate::rules::Amount;
 
 mod addiction;
 mod autosofts;
+mod career;
 mod check;
 mod convert;
 mod creation;

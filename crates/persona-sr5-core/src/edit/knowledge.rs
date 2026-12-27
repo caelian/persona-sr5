@@ -26,6 +26,19 @@ pub fn add_knowledge_pick(rules: &Rules, c: &mut Character, pick: KnowledgePick)
     });
 }
 
+/// The ratings the knowledge skill can be set to, in play from what the career's log leaves
+/// when its ranks are given back.
+pub fn knowledge_range(rules: &Rules, c: &Character, k: &KnowledgePick) -> RangeInclusive<u8> {
+    let bought = |rating| Advance::Knowledge {
+        name: k.name.clone(),
+        rating,
+    };
+    let rating = k.rating.unwrap_or(0);
+    let career = c.career.as_ref();
+    let min = career.map_or(1, |career| career.least(rating, bought).max(1));
+    min..=c.skill_max(rules, SkillKey::Knowledge(&k.name)).max(min)
+}
+
 /// Only a language can be native, and a native language has neither rating, points nor
 /// specializations. New ranks and a first specialization take free points while there
 /// are any.

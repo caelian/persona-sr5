@@ -6,6 +6,8 @@ negative-quality-karma-max = 25
 active-skill-max = 6
 # Knowledge and language skills; Core p.91 / GRW p.75.
 knowledge-skill-max = 6
+# Any skill or skill group after creation; Core p.72 / GRW p.72, 13 with Aptitude.
+skill-max-in-play = 12
 # Connection + Loyalty; Core p.98 / GRW p.98.
 contact-karma-max = 7
 # Core p.98 / GRW p.101.
@@ -32,6 +34,8 @@ spells-per-magic = 2
 spell-swap-karma = 5
 # Force of all bonded foci together at creation: Magic x this. Core p.98 / GRW p.98.
 focus-force-per-magic = 2
+# After creation; Core p.318 / GRW p.317.
+focus-force-per-magic-in-play = 5
 # Complex forms at creation: Resonance x this, free ones included. GRW p.98 per the
 # errata to printings 1-5 (EN Core p.98: Logic); also the general limit, Core p.252 /
 # GRW p.250.

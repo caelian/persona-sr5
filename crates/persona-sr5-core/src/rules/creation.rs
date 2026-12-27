@@ -45,6 +45,8 @@ pub struct CreationRules {
     pub negative_quality_karma_max: u16,
     pub active_skill_max: u8,
     pub knowledge_skill_max: u8,
+    /// Of any skill or skill group once creation is over.
+    pub skill_max_in_play: u8,
     /// Connection + Loyalty.
     pub contact_karma_max: u16,
     pub karma_carry_over_max: u16,
@@ -64,6 +66,7 @@ pub struct CreationRules {
     pub spell_swap_karma: u16,
     /// Force of all bonded foci together per point of Magic.
     pub focus_force_per_magic: u8,
+    pub focus_force_per_magic_in_play: u8,
     /// Complex forms per point of Resonance, free ones included.
     pub complex_forms_per_resonance: u8,
     pub sum_to_ten_total: u8,

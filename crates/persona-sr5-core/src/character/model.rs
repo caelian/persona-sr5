@@ -43,6 +43,9 @@ pub struct Character {
     /// Attacks with the other one alone are at a penalty.
     #[serde(default = "right", skip_serializing_if = "is_right")]
     pub main_hand: Side,
+    /// Present once creation is over.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub career: Option<Career>,
     /// Only set by [`Character::dracoform`]: the dracoform's effects apply.
     #[serde(skip)]
     pub shifted: bool,

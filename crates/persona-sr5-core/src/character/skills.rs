@@ -138,11 +138,16 @@ impl Character {
         self.skill_groups.clear();
     }
 
+    /// Whether the ratings alone tell what is a group, see [`Character::settle_groups`].
+    pub(crate) fn groups_by_rating(&self) -> bool {
+        self.career.is_none() && matches!(self.creation, Creation::PointBuy { .. })
+    }
+
     /// In point-buy the ratings alone tell what was bought as a group: whatever is cheapest,
-    /// however the player got there (ruling, user 2026-12-26). Every edit ends with this; with
-    /// the other methods the player says where group points go.
+    /// however the player got there (ruling, user 2026-12-26). With the other methods the
+    /// player says where group points go, and in play nothing is split again.
     pub fn settle_groups(&mut self, rules: &Rules) {
-        if !matches!(self.creation, Creation::PointBuy { .. }) {
+        if !self.groups_by_rating() {
             return;
         }
         self.split_groups(rules);
@@ -218,9 +223,18 @@ impl Character {
         }
     }
 
-    /// The highest rating the skill may have at creation.
+    /// The highest rating a skill group may have.
+    pub(crate) fn group_max(&self, rules: &Rules) -> u8 {
+        match self.career {
+            Some(_) => rules.creation.skill_max_in_play,
+            None => rules.creation.active_skill_max,
+        }
+    }
+
+    /// The highest rating the skill may have.
     pub fn skill_max(&self, rules: &Rules, key: SkillKey) -> u8 {
         let base = match key {
+            _ if self.career.is_some() => rules.creation.skill_max_in_play,
             SkillKey::Active(..) => rules.creation.active_skill_max,
             SkillKey::Knowledge(_) => rules.creation.knowledge_skill_max,
         };

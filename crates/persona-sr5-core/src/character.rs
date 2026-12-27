@@ -22,6 +22,7 @@ use crate::tr;
 
 mod addiction;
 mod autosofts;
+mod career;
 mod check;
 mod convert;
 mod creation;
@@ -50,6 +51,7 @@ mod weapons;
 
 pub use addiction::Habit;
 pub use autosofts::{Autopilot, AutopilotTest, VehicleMatrix};
+pub use career::{Advance, Career, Entry};
 pub use creation::*;
 pub use essence::{ESSENCE_MAX, Essence};
 pub use foci::Foci;

@@ -79,12 +79,18 @@ impl Character {
         // A granted spell covers no preparation or ritual.
         let free = free - self.granted_spells(rules).saturating_sub(spells);
         let paid = self.formulae().saturating_sub(free);
+        let discount = usize::from(rules.point_buy.spell - self.spell_price(rules));
+        let karma = paid * usize::from(rules.point_buy.spell) - paid.min(spells) * discount;
+        u32::try_from(karma).unwrap_or(u32::MAX)
+    }
+
+    /// Karma for one spell, less what mastery qualities take off; rituals and preparations
+    /// cost the full rate.
+    pub(super) fn spell_price(&self, rules: &Rules) -> u16 {
         let picks = self.qualities.iter();
         let masteries = picks.filter_map(|p| quality(rules, p)?.mastery.as_ref());
         let discount: u16 = masteries.map(|m| m.spell_discount).sum();
-        let rate = usize::from(rules.point_buy.spell);
-        let karma = paid * rate - paid.min(spells) * usize::from(discount).min(rate);
-        u32::try_from(karma).unwrap_or(u32::MAX)
+        rules.point_buy.spell.saturating_sub(discount)
     }
 
     /// Free complex forms from the magic option, and the creation cap of

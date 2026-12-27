@@ -1,0 +1,72 @@
+name = "Done"
+metatype = "metatype/human"
+creation.method = "point-buy"
+rules.books = ["book/rf"]
+
+[attributes]
+body = 4
+agility = 4
+reaction = 4
+strength = 4
+willpower = 4
+logic = 4
+intuition = 4
+charisma = 4
+edge = 2
+
+[[skill]]
+id = "skill/pistols"
+rating = 6
+[[skill]]
+id = "skill/blades"
+rating = 6
+[[skill]]
+id = "skill/sneaking"
+rating = 6
+[[skill]]
+id = "skill/running"
+rating = 6
+[[skill]]
+id = "skill/con"
+rating = 6
+[[skill]]
+id = "skill/etiquette"
+rating = 6
+[[skill]]
+id = "skill/first-aid"
+rating = 6
+[[skill]]
+id = "skill/computer"
+rating = 6
+[[skill]]
+id = "skill/hacking"
+rating = 6
+[[skill]]
+id = "skill/perception"
+rating = 6
+[[skill]]
+id = "skill/gunnery"
+rating = 4
+
+[[knowledge]]
+name = "English"
+kind = "language"
+native = true
+[[knowledge]]
+name = "Bars"
+kind = "street"
+rating = 6
+points = 6
+[[knowledge]]
+name = "Law"
+kind = "academic"
+rating = 6
+points = 6
+[[knowledge]]
+name = "Chess"
+kind = "interest"
+rating = 4
+points = 4
+
+[[lifestyle]]
+id = "lifestyle/street"

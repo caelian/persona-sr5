@@ -620,7 +620,8 @@ impl Character {
             let picks = item.all().into_iter();
             picks.map(|p| p.in_grade(item.grade)).collect()
         };
-        for pick in self.gear.iter().flat_map(graded) {
+        let creating = self.career.is_none();
+        for pick in self.gear.iter().filter(|_| creating).flat_map(graded) {
             if let Some(excess) = self.gear_excess(rules, &pick) {
                 report.errors.push(Problem::of_item(&pick.id, excess));
             }
@@ -642,7 +643,7 @@ impl Character {
                 budget = grouped(budget)
             );
             report.errors.add(Area::Gear, problem);
-        } else if budget - spent > carry {
+        } else if creating && budget - spent > carry {
             let left = budget - spent;
             let problem = tr!(
                 "gear: {left} nuyen unspent, only {carry} carry over",

@@ -5,9 +5,9 @@ mod lifestyles;
 mod magic;
 
 use persona_sr5_core::character::{
-    Character, ComplexFormPick, Contact, Creation, CreationMethod, DrugPhase, Formula, GearPick,
-    Grip, KnowledgeKind, Level, Loaded, MENTOR_SPIRIT, MentorSide, PowerPick, Priority,
-    QualityPick, RitualPick, Side, SkillKey, SpritePick, WeaponModification, is_way,
+    Career, Character, ComplexFormPick, Contact, Creation, CreationMethod, DrugPhase, Formula,
+    GearPick, Grip, KnowledgeKind, Level, Loaded, MENTOR_SPIRIT, MentorSide, PowerPick, Priority,
+    QualityPick, RitualPick, Side, SpritePick, WeaponModification, is_way,
 };
 use persona_sr5_core::edit::{self, gear, qualities};
 use persona_sr5_core::names::asked_detail;
@@ -32,6 +32,30 @@ use serde::Deserialize;
 pub enum Edit {
     SetName {
         name: String,
+    },
+    /// Ends creation, once the player says so and the `problems` have no errors. Tell the player
+    /// about the warnings before: what is unspent can be lost. Its limits no longer apply, points and priorities
+    /// are fixed, and each edit that raises or learns something pays the career price in Karma
+    /// and logs that in `career`. Undoing such an edit gives the Karma back. Not logged yet:
+    /// qualities, contacts, foci, sprites, Power Points and what gear cost.
+    StartCareer {},
+    /// Back to the character as created: drops the log and all that came since. Only when the
+    /// player asks for it.
+    EndCareer {},
+    /// Logs Karma and nuyen that came in during play; below zero for what was lost.
+    AddReward {
+        /// What for.
+        #[serde(default)]
+        note: String,
+        #[serde(default)]
+        karma: i32,
+        #[serde(default)]
+        nuyen: i32,
+    },
+    /// Drops an entry of the log that is no purchase.
+    RemoveReward {
+        /// Its place in the `log` of `career`.
+        entry: usize,
     },
     /// The rule profile to follow, by name; its books and rule options apply where the
     /// character has none of its own. Absent for none.
@@ -509,9 +533,10 @@ pub fn apply(
     edits: &[Edit],
 ) -> Result<(), String> {
     for (i, edit) in edits.iter().enumerate() {
+        let before = c.clone();
         make(rules, profiles, c, edit).map_err(|e| format!("edit {}: {e}", i + 1))?;
         // The next one goes by what this one has left.
-        c.settle_groups(rules);
+        c.settle(&before, rules);
     }
     Ok(())
 }
@@ -548,6 +573,40 @@ fn checked(
     problem.map_or(Ok(()), |p| Err(p.text))
 }
 
+fn career_of(c: &mut Character) -> Result<&mut Career, String> {
+    c.career
+        .as_mut()
+        .ok_or("the character's career has not started".into())
+}
+
+/// Whether the edit is about what creation gives or takes: that stays as it was in play.
+fn only_at_creation(edit: &Edit) -> bool {
+    match edit {
+        Edit::SetMetatype { .. }
+        | Edit::SetMethod { .. }
+        | Edit::SetLevel { .. }
+        | Edit::SetPriority { .. }
+        | Edit::SetMagicType { .. }
+        | Edit::SetAspect { .. }
+        | Edit::AddFreeSkill { .. }
+        | Edit::RemoveFreeSkill { .. }
+        | Edit::SetSwappedSpells { .. }
+        | Edit::SetGearKarma { .. } => true,
+        Edit::SetAttribute { points, .. } => points.is_some(),
+        Edit::SetSkill {
+            points,
+            specialization_points,
+            ..
+        }
+        | Edit::SetKnowledge {
+            points,
+            specialization_points,
+            ..
+        } => points.is_some() || specialization_points.is_some(),
+        _ => false,
+    }
+}
+
 /// The edit functions trust their caller, so ids and ranges are checked here; what is only
 /// against the creation rules is left to the report.
 fn make(
@@ -556,8 +615,38 @@ fn make(
     c: &mut Character,
     edit: &Edit,
 ) -> Result<(), String> {
+    if c.career.is_some() && only_at_creation(edit) {
+        return Err("only at creation, and the character's career has started".into());
+    }
     match edit {
         Edit::SetName { name } => c.name.clone_from(name),
+        Edit::StartCareer {} => {
+            if c.career.is_some() {
+                return Err("the career has started already".into());
+            }
+            edit::start_career(rules, c).map_err(|errors| {
+                let errors: Vec<_> = errors.into_iter().map(|p| p.text).collect();
+                format!("the character still has errors: {}", errors.join("; "))
+            })?;
+        }
+        Edit::EndCareer {} => {
+            career_of(c)?;
+            edit::end_career(c);
+        }
+        Edit::AddReward { note, karma, nuyen } => {
+            career_of(c)?;
+            if (*karma, *nuyen) == (0, 0) {
+                return Err("a reward has Karma, nuyen or both".into());
+            }
+            edit::add_reward(c, note.clone(), *karma, *nuyen);
+        }
+        Edit::RemoveReward { entry } => {
+            let log = &mut career_of(c)?.log;
+            if at(log, *entry, "log entry")?.advance.is_some() {
+                return Err("that was bought: take back what it bought instead".into());
+            }
+            log.remove(*entry);
+        }
         Edit::AllowBook { id, on } => {
             let book = rules.books.iter().find(|b| b.id == *id);
             let book = book.ok_or_else(|| format!("no `{id}` in books"))?;
@@ -1068,8 +1157,8 @@ fn set_skill(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), String
     }
     let floor = edit::skill_floor(rules, c, skill);
     if let Some(rating) = *rating {
-        let max = c.skill_max(rules, SkillKey::Active(id, detail)).max(floor);
-        within("the rating", rating, floor..=max)?;
+        let range = edit::skill_range(rules, c, skill, detail);
+        within("the rating", rating, range)?;
     }
     edit::edit_skill(rules, c, id, detail, floor, |p| {
         p.rating = rating.unwrap_or(p.rating);
@@ -1129,11 +1218,8 @@ fn set_knowledge(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), St
         return Err(format!("{open} stands for a name: give that instead"));
     }
     if let Some(rating) = *rating {
-        within(
-            "the rating",
-            rating,
-            1..=c.skill_max(rules, SkillKey::Knowledge(name)),
-        )?;
+        let range = edit::knowledge_range(rules, c, &c.knowledge[i]);
+        within("the rating", rating, range)?;
     }
     edit::edit_knowledge(rules, c, i, |k| {
         k.kind = kind.unwrap_or(k.kind);

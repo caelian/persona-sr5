@@ -19,25 +19,26 @@ impl Character {
         }
     }
 
-    /// Creation limits for every method, the Priority letters and pools, and the
-    /// point-buy budgets.
+    /// The limits that always hold and, until the career starts, those of creation with its
+    /// pools and budgets.
     pub fn creation_report(&self, rules: &Rules) -> CreationReport {
         let mut errors = Vec::new();
         let mut warnings = Vec::new();
-        let limits = &rules.creation;
+        let creating = self.career.is_none();
         // Play levels modify the Priority system only (Core p.64, GRW p.100).
-        if matches!(self.creation, Creation::PointBuy { level: Some(_) }) {
+        if creating && matches!(self.creation, Creation::PointBuy { level: Some(_) }) {
             errors.add(Area::Creation, tr!("point-buy has no play levels"));
         }
-        if !self.rules.allows_method(self.creation.method()) {
+        if creating && !self.rules.allows_method(self.creation.method()) {
             errors.add(
                 Area::Creation,
                 tr!("creation method: not in the allowed books"),
             );
         }
 
-        if let Creation::Priority { priorities: p, .. } | Creation::SumToTen { priorities: p, .. } =
-            &self.creation
+        if creating
+            && let Creation::Priority { priorities: p, .. }
+            | Creation::SumToTen { priorities: p, .. } = &self.creation
         {
             let letters = p.letters();
             if matches!(self.creation, Creation::Priority { .. }) {
@@ -55,7 +56,7 @@ impl Character {
                 }
             } else {
                 let cost = p.sum_to_ten(rules);
-                let total = limits.sum_to_ten_total;
+                let total = rules.creation.sum_to_ten_total;
                 if cost > total {
                     errors.add(
                         Area::Creation,
@@ -177,7 +178,7 @@ impl Character {
                     at_max.push(attribute_name(attribute));
                 }
             }
-            if at_max.len() > 1 {
+            if creating && at_max.len() > 1 {
                 errors.add(
                     Area::Attributes,
                     tr!(
@@ -188,7 +189,8 @@ impl Character {
             }
         }
         // GRW p.66 starts at the priority rating, Core p.65 at 0; DE wins.
-        if let Some((attribute, start)) = self.magic_start(rules)
+        if creating
+            && let Some((attribute, start)) = self.magic_start(rules)
             && let Some(&rating) = self.attributes.get(&attribute)
             && rating < start
         {
@@ -202,7 +204,7 @@ impl Character {
             );
         }
 
-        let group_max = limits.active_skill_max;
+        let group_max = self.group_max(rules);
         for (id, &rating) in &self.skill_groups {
             if rating > group_max {
                 errors.add(
@@ -222,7 +224,7 @@ impl Character {
             // Core p.89 + p.129 / GRW p.72 + p.129, also for Karma in step seven. RF and
             // SL-DE are silent, so point-buy follows the general rule (user, 2026-12-19).
             let specializations = pick.specializations.len() + pick.custom_specializations.len();
-            if specializations > 1 {
+            if creating && specializations > 1 {
                 errors.add(
                     Area::Skills,
                     tr!(
@@ -252,7 +254,7 @@ impl Character {
                     tr!("knowledge `{name}`: above {max}", name = pick.name, max),
                 );
             }
-            if pick.specializations.len() > 1 {
+            if creating && pick.specializations.len() > 1 {
                 errors.add(
                     Area::Knowledge,
                     tr!(
@@ -275,7 +277,7 @@ impl Character {
                     max = natives_max
                 ),
             );
-        } else if natives == 0 {
+        } else if creating && natives == 0 {
             warnings.add(Area::Knowledge, tr!("no native language"));
         }
 
@@ -329,9 +331,10 @@ impl Character {
             );
         }
         // HS p.163 / CK p.159: only "as the campaign progresses" (ruling, user 2026-12-22).
-        if self
-            .drake(rules)
-            .is_some_and(|(p, _)| !p.drake_powers.is_empty())
+        if creating
+            && self
+                .drake(rules)
+                .is_some_and(|(p, _)| !p.drake_powers.is_empty())
         {
             errors.add(Area::Drake, tr!("drake powers: only bought in play"));
         }
@@ -347,7 +350,7 @@ impl Character {
                 ),
             );
         }
-        if let Some(tradition) = self.tradition(rules) {
+        if creating && let Some(tradition) = self.tradition(rules) {
             for id in &tradition.free_qualities {
                 let Some(quality) = rules.qualities.iter().find(|q| q.id == *id) else {
                     continue;
@@ -559,7 +562,8 @@ impl Character {
             }
             let learned = self.formulae();
             let (free, max) = self.formula_limits(rules);
-            if learned > max {
+            // An adept only has the spells that qualities give, in play too.
+            if learned > max && (creating || magic.kind == ADEPT) {
                 errors.add(
                     Area::Magic,
                     tr!(
@@ -569,7 +573,7 @@ impl Character {
                     ),
                 );
             }
-            if learned < free {
+            if creating && learned < free {
                 warnings.add(
                     Area::Magic,
                     tr!("{learned} of {free} free spells chosen", learned, free),
@@ -577,7 +581,7 @@ impl Character {
             }
 
             let swapped = self.swapped_spells(rules);
-            if u16::from(magic.swapped_spells) > swapped {
+            if creating && u16::from(magic.swapped_spells) > swapped {
                 errors.add(
                     Area::Magic,
                     tr!(
@@ -588,7 +592,7 @@ impl Character {
                 );
             }
             let lost = self.swap_karma(rules) - self.karma(rules).swapped_spells;
-            if lost > 0 {
+            if creating && lost > 0 {
                 warnings.add(Area::Magic, tr!("swapped spells: {lost} Karma lost", lost));
             }
 
@@ -648,7 +652,7 @@ impl Character {
                     tr!("complex forms: {forms}, at most {max}", forms, max),
                 );
             }
-            if forms < free {
+            if creating && forms < free {
                 warnings.add(
                     Area::Resonance,
                     tr!("{forms} of {free} free complex forms chosen", forms, free),
@@ -773,6 +777,23 @@ impl Character {
             }
         }
 
+        let mut report = CreationReport { errors, warnings };
+        if creating {
+            self.budget_report(rules, &mut report);
+        } else {
+            self.career_report(rules, &mut report);
+        }
+        self.gear_report(rules, &mut report);
+        self.lifestyle_report(rules, &mut report);
+        self.essence_report(rules, &mut report);
+        report
+    }
+
+    /// What creation allows of contacts and qualities, its points, Karma and what the Karma
+    /// turns into.
+    fn budget_report(&self, rules: &Rules, report: &mut CreationReport) {
+        let CreationReport { errors, warnings } = report;
+        let limits = &rules.creation;
         for c in &self.contacts {
             if u16::from(c.connection) + u16::from(c.loyalty) > limits.contact_karma_max {
                 errors.add(
@@ -924,11 +945,6 @@ impl Character {
             }
             None => {}
         }
-        let mut report = CreationReport { errors, warnings };
-        self.gear_report(rules, &mut report);
-        self.lifestyle_report(rules, &mut report);
-        self.essence_report(rules, &mut report);
-        report
     }
 
     /// Creation points used and available: the Priority/Sum to Ten pools, then
@@ -1060,7 +1076,7 @@ impl Character {
     }
 
     /// Adds up to `times` points with `add` while the pool pays for them in full, without
-    /// touching another pool.
+    /// touching another pool. In play there are none to spend.
     pub fn spend_points(
         &mut self,
         rules: &Rules,
@@ -1068,6 +1084,9 @@ impl Character {
         times: u8,
         add: impl Fn(&mut Character),
     ) {
+        if self.career.is_some() {
+            return;
+        }
         for _ in 0..times {
             let before = self.pools(rules);
             let left = |p: &Pool| p.name == pool && p.used < p.available;

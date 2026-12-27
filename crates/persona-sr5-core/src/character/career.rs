@@ -1,0 +1,426 @@
+//! What became of a character since creation: a log of what was earned and what it bought.
+
+use super::*;
+use crate::edit::attribute_start;
+use crate::names::skill_label;
+
+/// The time in play. The document stays the character as they are now.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Career {
+    /// The character as creation left them.
+    pub created: Box<Character>,
+    /// Oldest first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub log: Vec<Entry>,
+}
+
+/// One thing that was bought, or without `advance` what came in or was lost.
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Entry {
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub note: String,
+    /// Below zero when paid. Kept as it was then: a price can hang on a quality that is gone.
+    #[serde(default, skip_serializing_if = "is_zero_i32")]
+    pub karma: i32,
+    /// Below zero when paid.
+    #[serde(default, skip_serializing_if = "is_zero_i32")]
+    pub nuyen: i32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub advance: Option<Advance>,
+}
+
+fn is_zero_i32(n: &i32) -> bool {
+    *n == 0
+}
+
+/// Something learned in play; a rating is one step, up to it.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize, JsonSchema)]
+#[serde(tag = "kind", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Advance {
+    Attribute {
+        attribute: Attribute,
+        /// Essence loss included.
+        rating: u8,
+    },
+    Skill {
+        id: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        detail: Option<String>,
+        rating: u8,
+    },
+    SkillGroup {
+        id: String,
+        rating: u8,
+    },
+    Knowledge {
+        name: String,
+        rating: u8,
+    },
+    Specialization {
+        skill: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        detail: Option<String>,
+        /// An id of the skill's or a name of the player's own.
+        name: String,
+    },
+    KnowledgeSpecialization {
+        knowledge: String,
+        name: String,
+    },
+    Spell {
+        pick: Formula,
+    },
+    Preparation {
+        pick: Formula,
+    },
+    Ritual {
+        pick: RitualPick,
+    },
+    ComplexForm {
+        pick: ComplexFormPick,
+    },
+}
+
+impl Career {
+    /// Karma paid, and what there was to pay with: the rest from creation, up to what
+    /// carries over, and what came in.
+    pub(super) fn karma_budget(&self, rules: &Rules) -> (i64, i64) {
+        let created = &self.created;
+        let (spent, budget) = created.karma_budget(rules);
+        // RF p.65 / SL-DE p.149: none carries over from point-buy.
+        let carry = created
+            .level_rules(rules)
+            .map_or(0, |_| rules.creation.karma_carry_over_max);
+        let start = (budget - spent).min(carry.into());
+        let sum = |bought: bool| -> i64 {
+            let entries = self.log.iter();
+            let entries = entries.filter(|e| e.advance.is_some() == bought);
+            entries.map(|e| i64::from(e.karma)).sum()
+        };
+        (-sum(true), start + sum(false))
+    }
+
+    // shortcut: what gear costs now is compared with what it cost at creation, until purchases
+    // and sales in play have entries of their own.
+    pub(super) fn nuyen(&self, rules: &Rules) -> u32 {
+        let spent = i64::from(self.created.nuyen_spent(rules));
+        let left = i64::from(self.created.nuyen(rules)) - spent;
+        let start = left.min(rules.creation.nuyen_carry_over_max.into());
+        let came_in: i64 = self.log.iter().map(|e| i64::from(e.nuyen)).sum();
+        let nuyen = (spent + start + came_in).max(0);
+        u32::try_from(nuyen).unwrap_or(u32::MAX)
+    }
+
+    /// The rating left when the steps up to `rating` that `bought` stands for are given back.
+    pub(crate) fn least(&self, mut rating: u8, bought: impl Fn(u8) -> Advance) -> u8 {
+        while rating > 0 && self.has(&bought(rating)) {
+            rating -= 1;
+        }
+        rating
+    }
+
+    fn has(&self, advance: &Advance) -> bool {
+        self.log.iter().any(|e| e.advance.as_ref() == Some(advance))
+    }
+
+    /// The highest rating up to `most` the group was bought at as a group.
+    pub(crate) fn group_bought(&self, rules: &Rules, group: &str, most: u8) -> u8 {
+        let ratings = self.log.iter().filter_map(|e| match &e.advance {
+            Some(Advance::SkillGroup { id, rating }) if id == group => Some(*rating),
+            _ => None,
+        });
+        let ratings = ratings.chain([self.created.group_rating(rules, group)]);
+        ratings.filter(|r| *r <= most).max().unwrap_or(0)
+    }
+
+    fn pay(&mut self, karma: u32, advance: Advance) {
+        self.log.push(Entry {
+            karma: i32::try_from(karma).map_or(i32::MIN, |karma| -karma),
+            advance: Some(advance),
+            ..Entry::default()
+        });
+    }
+
+    /// Drops the newest entry for it, and with it what was paid.
+    fn take_back(&mut self, advance: &Advance) {
+        let mut entries = self.log.iter();
+        if let Some(i) = entries.rposition(|e| e.advance.as_ref() == Some(advance)) {
+            self.log.remove(i);
+        }
+    }
+
+    /// Pays for every step up beyond the ratings that are `free` at new rating x `rate`, or
+    /// takes steps down back.
+    fn rate(&mut self, free: u8, from: u8, to: u8, rate: u32, step: impl Fn(u8) -> Advance) {
+        for rating in from.max(free).saturating_add(1)..=to {
+            self.pay(u32::from(rating) * rate, step(rating));
+        }
+        for rating in (to.saturating_add(1)..=from).rev() {
+            self.take_back(&step(rating));
+        }
+    }
+
+    /// Pays `price` for everything new in a list that creation didn't give, and takes back
+    /// what is gone from it.
+    fn list<T: PartialEq>(
+        &mut self,
+        created: &[T],
+        before: &[T],
+        after: &[T],
+        price: u32,
+        advance: impl Fn(&T) -> Advance,
+    ) {
+        for gone in before.iter().filter(|b| !after.contains(b)) {
+            self.take_back(&advance(gone));
+        }
+        let new = |a: &&T| !before.contains(a) && !created.contains(a);
+        for new in after.iter().filter(new) {
+            self.pay(price, advance(new));
+        }
+    }
+
+    fn rename_knowledge(&mut self, old: &str, new: &str) {
+        for entry in &mut self.log {
+            if let Some(
+                Advance::Knowledge { name, .. }
+                | Advance::KnowledgeSpecialization {
+                    knowledge: name, ..
+                },
+            ) = &mut entry.advance
+                && name == old
+            {
+                new.clone_into(name);
+            }
+        }
+    }
+}
+
+impl Character {
+    /// What every edit ends with, `before` being the character it was made on: during
+    /// creation [`settle_groups`](Self::settle_groups), in play an entry in the log for all
+    /// that was bought. An edit of the log itself says all there is to it.
+    pub fn settle(&mut self, before: &Character, rules: &Rules) {
+        self.settle_groups(rules);
+        if before.career != self.career {
+            return;
+        }
+        let Some(mut career) = self.career.take() else {
+            return;
+        };
+        self.log_attributes(before, rules, &mut career);
+        self.log_skills(before, rules, &mut career);
+        self.log_knowledge(before, rules, &mut career);
+        self.log_magic(before, rules, &mut career);
+        self.career = Some(career);
+    }
+
+    /// The rating stored for the attribute, before Essence loss.
+    fn stored(&self, rules: &Rules, attribute: Attribute) -> u8 {
+        let stored = self.attributes.get(&attribute).copied();
+        let stored = stored.or_else(|| attribute_start(rules, self, attribute));
+        stored.unwrap_or(0)
+    }
+
+    fn log_attributes(&self, before: &Character, rules: &Rules, career: &mut Career) {
+        for &attribute in self.attributes.keys() {
+            // shortcut: the same Essence loss before and after, until Essence holes and
+            // Magic lost in play are built.
+            let loss = self.rating_loss(rules, attribute);
+            let [free, from, to] = [&*career.created, before, self]
+                .map(|c| c.stored(rules, attribute).saturating_sub(loss));
+            let rate = rules.point_buy.attribute.into();
+            career.rate(free, from, to, rate, |rating| Advance::Attribute {
+                attribute,
+                rating,
+            });
+        }
+    }
+
+    fn log_skills(&self, before: &Character, rules: &Rules, career: &mut Career) {
+        let rates = &rules.point_buy;
+        for group in &rules.skill_groups {
+            let id = &group.id;
+            let to = self.group_rating(rules, id);
+            let mut from = before.group_rating(rules, id);
+            if to == from {
+                continue;
+            }
+            if to > from {
+                // Members raised one by one to the same rating are a group again.
+                from = before.even_group(rules, id).unwrap_or(from).max(from);
+            }
+            let rate = self.group_cost(rules, id).karma * u32::from(rates.skill_group);
+            let free = career.created.group_rating(rules, id);
+            career.rate(free, from, to, rate, |rating| Advance::SkillGroup {
+                id: id.clone(),
+                rating,
+            });
+        }
+        for skill in &rules.skills {
+            let picks = before.skills.iter().chain(&self.skills);
+            let picks = picks.filter(|p| p.id == skill.id && p.detail.is_some());
+            let details: BTreeSet<_> = picks.map(|p| p.detail.as_ref()).collect();
+            for detail in details.into_iter().chain([None]) {
+                let rating =
+                    |c: &Character| c.skill_rating(rules, &skill.id, detail.map(String::as_str));
+                let [created, from, to] = [&*career.created, before, self].map(rating);
+                let special = |c: &Character| -> Vec<String> {
+                    let mut picks = c.skills.iter();
+                    let pick = picks.find(|p| p.id == skill.id && p.detail.as_ref() == detail);
+                    let names = pick.into_iter();
+                    let names = names
+                        .flat_map(|p| p.specializations.iter().chain(&p.custom_specializations));
+                    names.cloned().collect()
+                };
+                let [given, had, has] = [&*career.created, before, self].map(special);
+                if from == to && had == has {
+                    continue;
+                }
+                let cost = self.skill_cost(rules, &skill.id);
+                // That far the group has paid.
+                let group = skill.group.as_ref().filter(|_| detail.is_none());
+                let group = group.map_or(0, |g| self.group_rating(rules, g));
+                let rate = cost.karma * u32::from(rates.active_skill);
+                career.rate(created.max(group), from, to, rate, |rating| {
+                    Advance::Skill {
+                        id: skill.id.clone(),
+                        detail: detail.cloned(),
+                        rating,
+                    }
+                });
+                let price = cost.specializations_karma(rules, 1, 0);
+                career.list(&given, &had, &has, price, |name| Advance::Specialization {
+                    skill: skill.id.clone(),
+                    detail: detail.cloned(),
+                    name: name.clone(),
+                });
+            }
+        }
+    }
+
+    fn log_knowledge(&self, before: &Character, rules: &Rules, career: &mut Career) {
+        let named = |c: &Character, name: &str| c.knowledge.iter().any(|k| k.name == name);
+        let mut known = before.knowledge.clone();
+        for (old, new) in known.iter_mut().zip(&self.knowledge) {
+            // In the same place, and each name only on one side: it was renamed.
+            if !named(self, &old.name) && !named(before, &new.name) {
+                career.rename_knowledge(&old.name, &new.name);
+                old.name.clone_from(&new.name);
+            }
+        }
+        let unrated = KnowledgePick::default();
+        let gone = known.iter().filter(|k| !named(self, &k.name));
+        let pairs = self.knowledge.iter().map(|k| {
+            let old = known.iter().find(|b| b.name == k.name);
+            (k, old.unwrap_or(&unrated), k)
+        });
+        let pairs = gone.map(|k| (k, k, &unrated)).chain(pairs);
+        for (k, old, new) in pairs {
+            if old == new {
+                continue;
+            }
+            let cost = self.knowledge_cost(rules, k.kind);
+            let rate = cost.karma * u32::from(rules.point_buy.knowledge_skill);
+            let [from, to] = [old, new].map(|k| k.rating.unwrap_or(0));
+            let mut created = career.created.knowledge.iter();
+            let created = created.find(|c| c.name == k.name).cloned();
+            let created = created.unwrap_or_default();
+            let free = created.rating.unwrap_or(0);
+            career.rate(free, from, to, rate, |rating| Advance::Knowledge {
+                name: k.name.clone(),
+                rating,
+            });
+            let price = cost.specializations_karma(rules, 1, 0);
+            career.list(
+                &created.specializations,
+                &old.specializations,
+                &new.specializations,
+                price,
+                |name| Advance::KnowledgeSpecialization {
+                    knowledge: k.name.clone(),
+                    name: name.clone(),
+                },
+            );
+        }
+    }
+
+    fn log_magic(&self, before: &Character, rules: &Rules, career: &mut Career) {
+        let none = Magic::default();
+        let given = career.created.magic.clone().unwrap_or_default();
+        let [old, new] = [before, self].map(|c| c.magic.as_ref().unwrap_or(&none));
+        let rates = &rules.point_buy;
+        let full = u32::from(rates.spell);
+        let spell = self.spell_price(rules).into();
+        career.list(&given.spells, &old.spells, &new.spells, spell, |pick| {
+            Advance::Spell { pick: pick.clone() }
+        });
+        career.list(
+            &given.preparations,
+            &old.preparations,
+            &new.preparations,
+            full,
+            |pick| Advance::Preparation { pick: pick.clone() },
+        );
+        career.list(&given.rituals, &old.rituals, &new.rituals, full, |pick| {
+            Advance::Ritual { pick: pick.clone() }
+        });
+        let form = rates.complex_form.into();
+        career.list(
+            &given.complex_forms,
+            &old.complex_forms,
+            &new.complex_forms,
+            form,
+            |pick| Advance::ComplexForm { pick: pick.clone() },
+        );
+    }
+
+    /// The rating all members of the group are at, when it can be raised as a group: they
+    /// have the same one and no specialization (Core p.89, p.129 / GRW p.73, p.129).
+    pub(crate) fn even_group(&self, rules: &Rules, group: &str) -> Option<u8> {
+        let mut members = rules.members(group);
+        let rating = self.skill_rating(rules, &members.next()?.id, None);
+        let even = members.all(|s| self.skill_rating(rules, &s.id, None) == rating);
+        let special = self.skills.iter().any(|p| {
+            let has = !p.specializations.is_empty() || !p.custom_specializations.is_empty();
+            has && rules.members(group).any(|s| s.id == p.id)
+        });
+        (even && !special).then_some(rating)
+    }
+
+    /// What was paid beyond what there is, and ratings below those creation gave.
+    pub(super) fn career_report(&self, rules: &Rules, report: &mut CreationReport) {
+        let Some(career) = &self.career else {
+            return;
+        };
+        let errors = &mut report.errors;
+        let created = &career.created;
+        let below =
+            |what: String, created: u8| tr!("{what}: below {created} from creation", what, created);
+        for &attribute in created.attributes.keys() {
+            let rating = created.stored(rules, attribute);
+            if self.stored(rules, attribute) < rating {
+                let what = attribute_name(attribute).to_owned();
+                errors.add(Area::Attributes, below(what, rating));
+            }
+        }
+        let plain = rules.skills.iter().map(|s| (&s.id, None));
+        let detailed = created.skills.iter().filter(|p| p.detail.is_some());
+        for (id, detail) in plain.chain(detailed.map(|p| (&p.id, p.detail.as_ref()))) {
+            let [was, now] =
+                [&**created, self].map(|c| c.skill_rating(rules, id, detail.map(String::as_str)));
+            if now < was {
+                let what = skill_label(rules, id, &detail.cloned());
+                errors.add(Area::Skills, below(what, was));
+            }
+        }
+        let (spent, budget) = self.karma_budget(rules);
+        if spent > budget {
+            errors.add(
+                Area::Creation,
+                tr!("Karma: {spent} spent, {budget} available", spent, budget),
+            );
+        }
+    }
+}

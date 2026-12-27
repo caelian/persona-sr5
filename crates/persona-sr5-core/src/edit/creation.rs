@@ -38,6 +38,7 @@ pub fn new_character(rules: &Rules, profile: Option<Profile>) -> Option<Characte
             ..RuleChoices::default()
         },
         magic: None,
+        career: None,
         attributes,
         attribute_points: BTreeMap::new(),
         skill_groups: BTreeMap::new(),

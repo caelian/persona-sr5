@@ -65,8 +65,13 @@ impl Character {
             Some(Attribute::Magic) => self.natural(rules, Attribute::Magic).into(),
             _ => 0,
         };
+        let limits = &rules.creation;
+        let per_magic = match self.career {
+            Some(_) => limits.focus_force_per_magic_in_play,
+            None => limits.focus_force_per_magic,
+        };
         let mut foci = Foci {
-            force_max: magic * u32::from(rules.creation.focus_force_per_magic),
+            force_max: magic * u32::from(per_magic),
             magic,
             safe_force: magic.saturating_add_signed(self.stat_bonus(rules, Stat::FocusAddiction)),
             ..Foci::default()

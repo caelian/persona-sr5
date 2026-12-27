@@ -1522,3 +1522,84 @@ fn the_app_is_reached_only_with_the_token_and_not_from_web_pages() {
     assert_eq!(app.join().unwrap(), ["metatype/elf", "metatype/human"]);
     listen(port, &token).unwrap();
 }
+
+#[test]
+fn a_career_logs_what_edits_buy() {
+    let server = started();
+    // Its points are not spent yet.
+    let start = json!([{ "edit": "start-career" }]);
+    assert!(edit(&server, start, false).is_err());
+    let finished = include_str!("../../persona-sr5-core/src/character/tests/finished.psr5");
+    let finished = Character::parse(finished).unwrap();
+    let seen = revision(&server.desk(), None);
+    let unearned = Character {
+        career: Some(persona_sr5_core::character::Career {
+            created: finished.clone().into(),
+            log: vec![],
+        }),
+        ..finished.clone()
+    };
+    let replaced = server.desk().replace(None, &seen, false, unearned);
+    assert!(replaced.is_err());
+    let replaced = server.desk().replace(None, &seen, false, finished);
+    let problems = json!({ "errors": [], "warnings": [] });
+    assert_eq!(replaced.unwrap()["problems"], problems);
+
+    let start = json!([
+        { "edit": "start-career" },
+        { "edit": "add-reward", "note": "First run", "karma": 40, "nuyen": 3000 },
+    ]);
+    let answer = edit(&server, start, false).unwrap();
+    let changes = json!(["Career started"]);
+    assert_eq!(answer["changes"], changes);
+    let karma = json!({ "spent": 0, "available": 40, "left": 40 });
+    assert_eq!(answer["budgets"]["karma"], karma);
+
+    let buy = json!([
+        { "edit": "set-attribute", "attribute": "body", "rating": 5 },
+        { "edit": "set-skill", "id": "skill/archery", "rating": 2 },
+    ]);
+    let answer = edit(&server, buy, false).unwrap();
+    let changes = json!([
+        "Body 4 → 5",
+        "Added skill Archery (rating 2)",
+        "Logged: Body 5 (-25 Karma)",
+        "Logged: Archery 1 (-2 Karma)",
+        "Logged: Archery 2 (-4 Karma)",
+    ]);
+    assert_eq!(answer["changes"], changes);
+    assert_eq!(answer["budgets"]["karma"]["spent"], 31);
+
+    // Replaced as a whole, it pays the same way.
+    let mut character = only(&server.desk());
+    character
+        .attributes
+        .insert(persona_sr5_core::rules::Attribute::Body, 6);
+    let seen = revision(&server.desk(), None);
+    let replaced = server.desk().replace(None, &seen, false, character);
+    assert_eq!(replaced.unwrap()["budgets"]["karma"]["spent"], 61);
+
+    for refused in [
+        json!({ "edit": "start-career" }),
+        json!({ "edit": "set-metatype", "id": "metatype/elf" }),
+        json!({ "edit": "set-attribute", "attribute": "body", "points": 1 }),
+        json!({ "edit": "set-attribute", "attribute": "body", "rating": 3 }),
+        json!({ "edit": "add-reward", "note": "Nothing" }),
+        json!({ "edit": "remove-reward", "entry": 1 }),
+        json!({ "edit": "remove-reward", "entry": 9 }),
+    ] {
+        assert!(edit(&server, json!([refused]), false).is_err(), "{refused}");
+    }
+    let back = json!([
+        { "edit": "set-attribute", "attribute": "body", "rating": 4 },
+        { "edit": "remove-reward", "entry": 0 },
+    ]);
+    let karma = &edit(&server, back, false).unwrap()["budgets"]["karma"];
+    assert_eq!(*karma, json!({ "spent": 6, "available": 0, "left": -6 }));
+
+    let answer = edit(&server, json!([{ "edit": "end-career" }]), false).unwrap();
+    let changes = json!(["Removed skill Archery", "Back to creation"]);
+    assert_eq!(answer["changes"], changes);
+    let gone = edit(&server, json!([{ "edit": "end-career" }]), false);
+    assert!(gone.is_err());
+}

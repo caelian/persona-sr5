@@ -282,8 +282,12 @@ impl Desk {
         character: Character,
     ) -> Result<Value, String> {
         self.check_revision(handle, revision)?;
-        self.change(handle, dry_run, |_, c| {
-            *c = character;
+        self.change(handle, dry_run, |rules, c| {
+            if c.career.is_none() && character.career.is_some() {
+                return Err("a career only starts with the edit start-career".into());
+            }
+            let before = std::mem::replace(c, character);
+            c.settle(&before, rules);
             Ok(())
         })
     }
@@ -392,21 +396,24 @@ fn revision(c: &Character) -> String {
 fn state(rules: &Rules, c: &Character) -> Map<String, Value> {
     let (karma, karma_budget) = c.karma_budget(rules);
     let (power_points, power_points_available) = c.power_points(rules);
-    let free = c.free_of_karma(rules).into_iter();
-    let free = free.map(|(name, free, used)| json!({ "name": name, "free": free, "used": used }));
-    let budgets = json!({
+    let mut budgets = json!({
         "karma": {
             "spent": karma,
             "available": karma_budget,
             "left": karma_budget - karma,
-            "by-line": c.karma(rules),
         },
-        "points": c.pools(rules),
-        "free-of-karma": free.collect::<Vec<_>>(),
         "power-points": { "spent": power_points, "available": power_points_available },
         "nuyen": { "spent": c.nuyen_spent(rules), "available": c.nuyen(rules) },
         "essence-left": c.essence(rules).as_f64(),
     });
+    if c.career.is_none() {
+        let free = c.free_of_karma(rules).into_iter();
+        let free =
+            free.map(|(name, free, used)| json!({ "name": name, "free": free, "used": used }));
+        budgets["free-of-karma"] = free.collect();
+        budgets["points"] = json!(c.pools(rules));
+        budgets["karma"]["by-line"] = json!(c.karma(rules));
+    }
     Map::from_iter([
         ("problems".into(), json!(c.problems(rules))),
         ("budgets".into(), budgets),

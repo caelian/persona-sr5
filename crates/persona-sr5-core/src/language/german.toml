@@ -667,6 +667,15 @@
 "Karma: {unspent} unspent, only {carry} carry over" = "Karma: {unspent} übrig, nur {carry} bleiben erhalten"
 "Karma pool: {pool}, at most {max} (starting + negative - positive qualities)" = "Karmavorrat: {pool}, höchstens {max} (Startkarma + Nachteile - Vorteile)"
 
+# The career and its log
+
+"{what}: below {created} from creation" = "{what}: unter {created} aus der Erschaffung"
+"Career started" = "Karriere begonnen"
+"Back to creation" = "Zurück zur Erschaffung"
+"Logged: {entry}" = "Eingetragen: {entry}"
+"Off the log: {entry}" = "Ausgetragen: {entry}"
+"{spell} as a preparation" = "{spell} als alchemischer Zauber"
+
 # Problems: drakes
 
 "drake: {owed} Karma owed, no dracoform before it is paid" = "Drake: {owed} Karma geschuldet, vorher keine Dracoform"

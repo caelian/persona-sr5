@@ -1,9 +1,9 @@
 //! Display names, in the language in use, of the rules data and of what a character picked from it.
 
 use crate::character::{
-    Base, BasePart, Bonus, Character, ComplexFormPick, CreationMethod, EntertainmentPick, Essence,
-    Formula, GearPick, Initiative, KnowledgeKind, Level, LifestylePick, MentorSide, PowerPick,
-    RitualPick, Scope, Side, Source, Specialized, ritual_spirit,
+    Advance, Base, BasePart, Bonus, Character, ComplexFormPick, CreationMethod, EntertainmentPick,
+    Entry, Essence, Formula, GearPick, Initiative, KnowledgeKind, Level, LifestylePick, MentorSide,
+    PowerPick, RitualPick, Scope, Side, Source, Specialized, ritual_spirit,
 };
 use crate::rules::{
     AdeptPower, Attribute, Book, GearChoice, Limit, MatrixAttribute, RAW, Rules, SkillCategory,
@@ -248,6 +248,53 @@ pub fn form_label(rules: &Rules, pick: &ComplexFormPick) -> String {
     let name = display_name(rules, "complex-forms", &pick.id);
     let version = pick.matrix_attribute.map(matrix_attribute_name);
     versioned(name, version.map(str::to_owned))
+}
+
+/// What was bought in play or came in, with its price: "Body 4 (-20 Karma)".
+pub fn entry_text(rules: &Rules, entry: &Entry) -> String {
+    let special = |skill: String, name: String| format!("{skill}: {name}");
+    let what = entry.advance.as_ref().map(|advance| match advance {
+        Advance::Attribute { attribute, rating } => {
+            format!("{} {rating}", attribute_name(*attribute))
+        }
+        Advance::Skill { id, detail, rating } => {
+            format!("{} {rating}", skill_label(rules, id, detail))
+        }
+        Advance::SkillGroup { id, rating } => {
+            format!("{} {rating}", display_name(rules, "skill-groups", id))
+        }
+        Advance::Knowledge { name, rating } => format!("{name} {rating}"),
+        Advance::Specialization {
+            skill,
+            detail,
+            name,
+        } => special(
+            skill_label(rules, skill, detail),
+            specialization_name(rules, skill, name),
+        ),
+        Advance::KnowledgeSpecialization { knowledge, name } => {
+            special(knowledge.clone(), name.clone())
+        }
+        Advance::Spell { pick } => formula_label(rules, pick),
+        Advance::Preparation { pick } => {
+            tr!(
+                "{spell} as a preparation",
+                spell = formula_label(rules, pick)
+            )
+        }
+        Advance::Ritual { pick } => ritual_label(rules, pick),
+        Advance::ComplexForm { pick } => form_label(rules, pick),
+    });
+    let sums = [(entry.karma, tr!("Karma")), (entry.nuyen, "nuyen")];
+    let sums = sums.into_iter().filter(|(n, _)| *n != 0);
+    let sums: Vec<_> = sums.map(|(n, of)| format!("{n:+} {of}")).collect();
+    let note = Some(entry.note.clone()).filter(|n| !n.is_empty());
+    let what: Vec<_> = what.into_iter().chain(note).collect();
+    match (what.is_empty(), sums.is_empty()) {
+        (true, _) => sums.join(", "),
+        (_, true) => what.join(", "),
+        _ => format!("{} ({})", what.join(", "), sums.join(", ")),
+    }
 }
 
 pub fn attribute_name(a: Attribute) -> &'static str {
