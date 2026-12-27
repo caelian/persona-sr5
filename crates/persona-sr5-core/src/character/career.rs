@@ -6,9 +6,11 @@ use crate::edit::attribute_start;
 use crate::names::skill_label;
 
 mod changes;
+mod essence;
 mod goods;
 
 pub use changes::InPlay;
+pub use essence::Toll;
 pub use goods::{Trade, changed_part};
 
 /// The time in play. The document stays the character as they are now.
@@ -34,12 +36,20 @@ pub struct Entry {
     /// Below zero when paid.
     #[serde(default, skip_serializing_if = "is_zero_i32")]
     pub nuyen: i32,
+    /// How much more Essence the implants need since, below zero for less. It is only lost
+    /// where they need more than ever before.
+    #[serde(default, skip_serializing_if = "is_zero_essence")]
+    pub essence: Essence,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub advance: Option<Advance>,
 }
 
 fn is_zero_i32(n: &i32) -> bool {
     *n == 0
+}
+
+fn is_zero_essence(essence: &Essence) -> bool {
+    *essence == Essence::default()
 }
 
 /// What changed in play; a rating is one step, up to it.
@@ -131,6 +141,11 @@ pub enum Advance {
     },
 }
 
+/// As an amount paid.
+fn below_zero(karma: u32) -> i32 {
+    i32::try_from(karma).map_or(i32::MIN, |karma| -karma)
+}
+
 impl Career {
     /// The Karma left from creation, up to what carries over.
     pub fn karma_carried(&self, rules: &Rules) -> i64 {
@@ -198,7 +213,7 @@ impl Career {
 
     fn pay(&mut self, karma: u32, advance: Advance) {
         self.log.push(Entry {
-            karma: i32::try_from(karma).map_or(i32::MIN, |karma| -karma),
+            karma: below_zero(karma),
             advance: Some(advance),
             ..Entry::default()
         });
@@ -333,7 +348,9 @@ impl Character {
         self.log_contacts(before, &mut career, how);
         self.log_foci(before, rules, &mut career, how);
         self.log_goods(before, rules, &mut career, how);
+        career.log_essence(self.implants_essence(rules), rules);
         self.career = Some(career);
+        self.relive_magic(rules);
     }
 
     /// The rating stored for the attribute, before Essence loss.
@@ -345,9 +362,8 @@ impl Character {
 
     fn log_attributes(&self, before: &Character, rules: &Rules, career: &mut Career) {
         for &attribute in self.attributes.keys() {
-            // shortcut: the same Essence loss before and after, until Essence holes and
-            // Magic lost in play are built.
-            let loss = self.rating_loss(rules, attribute);
+            // What the edit itself loses is no step down.
+            let loss = before.rating_loss(rules, attribute);
             let [free, from, to] = [&*career.created, before, self]
                 .map(|c| c.stored(rules, attribute).saturating_sub(loss));
             let rate = rules.point_buy.attribute.into();

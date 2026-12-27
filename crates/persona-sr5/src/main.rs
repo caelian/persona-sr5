@@ -36,7 +36,7 @@ use persona_sr5_core::character::{
     KNOWLEDGE_POINTS, KnowledgeKind, KnowledgePick, LETTERS, Level, LifestyleCost, Loaded,
     MENTOR_SPIRIT, MYSTIC_ADEPT, Magic, MentorSide, NATURAL, PowerPick, Priorities, Priority,
     Profile, QualityPick, RitualPick, RuleChoices, SPECIALIZATION_DICE, Side, SkillKey, SkillPick,
-    Source, SourceBonus, SpritePick, Value, is_mastery, is_way, mentor_offers_skill,
+    Source, SourceBonus, SpritePick, Toll, Value, is_mastery, is_way, mentor_offers_skill,
     power_allows_skill, power_cost,
 };
 use persona_sr5_core::edit::*;

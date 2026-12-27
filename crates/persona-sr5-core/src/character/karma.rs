@@ -396,7 +396,8 @@ impl Character {
         let points = self.attribute_points.get(&attribute).copied().unwrap_or(0);
         let before_karma = start.saturating_add(points);
         steps(
-            before_karma - self.rating_loss(rules, attribute),
+            // In play more can be lost than creation gave.
+            before_karma.saturating_sub(self.rating_loss(rules, attribute)),
             rating,
             rules.point_buy.attribute,
         )

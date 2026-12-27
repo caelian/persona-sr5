@@ -25,6 +25,8 @@ impl Character {
         let mut errors = Vec::new();
         let mut warnings = Vec::new();
         let creating = self.career.is_none();
+        // The burned out keep in play what they can no longer use (Core p.278 / GRW p.276).
+        let burned = !creating && self.burned_out(rules);
         // Play levels modify the Priority system only (Core p.64, GRW p.100).
         if creating && matches!(self.creation, Creation::PointBuy { level: Some(_) }) {
             errors.add(Area::Creation, tr!("point-buy has no play levels"));
@@ -292,7 +294,7 @@ impl Character {
                     tr!("quality `{id}`: {problem}", id = pick.id, problem),
                 );
             }
-            if !self.meets_quality(rules, quality, pick) {
+            if !burned && !self.meets_quality(rules, quality, pick) {
                 errors.add(
                     Area::Quality(pick.id.clone()),
                     tr!("quality `{id}`: requirements not met", id = pick.id),
@@ -430,7 +432,7 @@ impl Character {
             .magic
             .as_ref()
             .map_or(tr!("mundanes").to_owned(), |m| format!("`{}`", m.kind));
-        let unavailable = |s: &Skill| !self.meets_requires(rules, s.requires.as_ref());
+        let unavailable = |s: &Skill| !burned && !self.meets_requires(rules, s.requires.as_ref());
         for pick in self.skills.iter().filter(|p| p.rating > 0) {
             let Some(s) = rules.skills.iter().find(|s| s.id == pick.id) else {
                 continue;
@@ -683,7 +685,7 @@ impl Character {
                     Area::Powers,
                     tr!("power-points: only mystic adepts buy Power Points"),
                 ),
-                Some(points) if points > magic_rating => errors.add(
+                Some(points) if creating && points > magic_rating => errors.add(
                     Area::Powers,
                     tr!(
                         "power points: {points}, at most Magic {max}",
@@ -777,6 +779,13 @@ impl Character {
             }
         }
 
+        if burned {
+            for problems in [&mut errors, &mut warnings] {
+                problems.retain(|p: &Problem| {
+                    !matches!(p.area, Area::Magic | Area::Powers | Area::Resonance)
+                });
+            }
+        }
         let mut report = CreationReport { errors, warnings };
         if creating {
             self.budget_report(rules, &mut report);

@@ -728,6 +728,7 @@
 "List price" = "Listenpreis"
 "List price: {list}" = "Listenpreis: {list}"
 "Take back: off the log, {nuyen}." = "Zurücknehmen: aus dem Verlauf, {nuyen}."
+"Sold or lost, its Essence stays gone until new implants use the room." = "Verkauft oder verloren: Die Essenz bleibt weg, bis neue Implantate den Platz nutzen."
 "Lost or used up" = "Verloren oder verbraucht"
 "Lost or used up: returns nothing." = "Verloren oder verbraucht: bringt nichts zurück."
 "{item} changed" = "{item} geändert"
@@ -1064,6 +1065,7 @@
 # The panel and the Overview
 
 "Karma" = "Karma"
+" · hole {hole}" = " · Loch {hole}"
 "left of {budget}" = "übrig von {budget}"
 "over {budget}" = "über {budget}"
 "Points left" = "Übrige Punkte"

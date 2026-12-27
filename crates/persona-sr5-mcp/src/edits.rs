@@ -468,6 +468,8 @@ pub enum Edit {
         /// Karma, else bonding it is taken back; `bought` to bond one again after that.
         in_play: Option<InPlay>,
     },
+    /// The Essence of an implant that goes in play stays lost, but for one taken back: new
+    /// implants use up that `essence-hole` before they cost more.
     RemoveGear {
         place: gear::Place,
         /// In play only. Ask the player: `{ "sold": nuyen }`, usually 25 % of the list price;

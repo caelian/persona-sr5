@@ -353,6 +353,10 @@ fn essence_gauge(rules: &Rules, character: &Character, cx: &App) -> Div {
     if let Some(attribute) = character.type_attribute(rules).filter(|_| loss > 0) {
         about += &format!(" · {} -{loss}", attribute_name(attribute));
     }
+    let hole = character.essence_hole(rules);
+    if hole > Essence::default() {
+        about += &tr!(" · hole {hole}", hole);
+    }
     let hundredths = |e: Essence| (e.as_f64() * 100.0).round() as i64;
     let budget = hundredths(ESSENCE_MAX);
     // At 0 the character is dead, so that is over the budget already.

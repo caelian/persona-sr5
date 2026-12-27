@@ -4,8 +4,8 @@ use std::path::{Path, PathBuf, absolute};
 use std::sync::Arc;
 
 use persona_sr5_core::character::{
-    self, AttackValues, Bonus, BonusKind, Character, DeviceDefense, DicePool, GUNNERY, GearPick,
-    Habit, Initiative, NATURAL, SkillKey, ToxinValues, Unarmed,
+    self, AttackValues, Bonus, BonusKind, Character, DeviceDefense, DicePool, Essence, GUNNERY,
+    GearPick, Habit, Initiative, NATURAL, SkillKey, ToxinValues, Unarmed,
 };
 use persona_sr5_core::edit::{attribute_range, attribute_start, losses, new_character};
 use persona_sr5_core::files::replace_file;
@@ -406,6 +406,11 @@ fn state(rules: &Rules, c: &Character) -> Map<String, Value> {
         "nuyen": { "spent": c.nuyen_spent(rules), "available": c.nuyen(rules) },
         "essence-left": c.essence(rules).as_f64(),
     });
+    let hole = c.essence_hole(rules);
+    if hole > Essence::default() {
+        // New implants use it up before they cost more.
+        budgets["essence-hole"] = json!(hole);
+    }
     if c.career.is_none() {
         let free = c.free_of_karma(rules).into_iter();
         let free =

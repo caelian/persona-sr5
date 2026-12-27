@@ -44,7 +44,7 @@ pub fn add_reward(c: &mut Character, note: String, karma: i32, nuyen: i32) {
             note,
             karma,
             nuyen,
-            advance: None,
+            ..Entry::default()
         });
     }
 }

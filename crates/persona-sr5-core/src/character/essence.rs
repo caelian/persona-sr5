@@ -4,8 +4,24 @@ use crate::rules::Gear;
 
 /// Essence or a part of it, exact and never rounded (ruling, user 2026-12-23): a
 /// hundredth of a point at a grade's percentage is the smallest there is.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord)]
-pub struct Essence(i64);
+#[derive(
+    Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize, JsonSchema,
+)]
+#[serde(from = "f64", into = "f64")]
+pub struct Essence(pub(super) i64);
+
+/// Points, as files have them.
+impl From<f64> for Essence {
+    fn from(points: f64) -> Self {
+        Essence((points * Self::POINT as f64).round() as i64)
+    }
+}
+
+impl From<Essence> for f64 {
+    fn from(essence: Essence) -> Self {
+        essence.as_f64()
+    }
+}
 
 impl Essence {
     const POINT: i64 = 10_000;
@@ -17,6 +33,11 @@ impl Essence {
     /// Whole points, a started one counted in full.
     pub fn rounded_up(self) -> i64 {
         self.0.div_euclid(Self::POINT) + i64::from(self.0.rem_euclid(Self::POINT) > 0)
+    }
+
+    /// The points of Magic or Resonance that go with so much Essence.
+    pub(super) fn points_lost(self) -> u8 {
+        u8::try_from(self.rounded_up()).unwrap_or(u8::MAX)
     }
 
     /// In points.
@@ -69,25 +90,48 @@ impl Character {
         picks.filter_map(|p| rules.qualities.iter().find(|q| q.id == p.id))
     }
 
+    /// What the implants cost as they are now.
+    pub(super) fn implants_essence(&self, rules: &Rules) -> Essence {
+        let costs = self.gear.iter().map(|p| self.essence_cost(rules, p).0);
+        Essence(costs.sum())
+    }
+
+    /// In play what an implant took stays lost when it goes.
+    fn essence_lost(&self, rules: &Rules) -> Essence {
+        let now = self.implants_essence(rules);
+        let career = self.career.as_ref();
+        career.map_or(now, |career| career.essence_lost(rules).max(now))
+    }
+
     /// Exact; 0 or less kills (Core p.52, GRW p.54).
     pub fn essence(&self, rules: &Rules) -> Essence {
-        let costs = self.gear.iter().map(|p| self.essence_cost(rules, p).0);
-        Essence(ESSENCE_MAX.0 - costs.sum::<i64>())
+        Essence(ESSENCE_MAX.0 - self.essence_lost(rules).0)
+    }
+
+    /// The Essence that implants gone in play have left for new ones to use up before any more
+    /// is lost (ruling, user 2026-12-23; Bodyshop p.88).
+    pub fn essence_hole(&self, rules: &Rules) -> Essence {
+        Essence(self.essence_lost(rules).0 - self.implants_essence(rules).0)
     }
 
     /// Points of Magic or Resonance gone, one for each started point of Essence
     /// (Core p.250, p.278, GRW p.248, p.276).
     pub fn essence_loss(&self, rules: &Rules) -> u8 {
-        let lost = Essence(ESSENCE_MAX.0 - self.essence(rules).0);
-        u8::try_from(lost.rounded_up()).unwrap_or(u8::MAX)
+        self.essence_lost(rules).points_lost()
     }
 
     /// The part of the loss that comes off a bought rating. It hits what the attribute
     /// has before Karma: the start and the points on it, down to 0 (ruling, user
-    /// 2026-12-23); only the maximum falls by all of it.
+    /// 2026-12-23); only the maximum falls by all of it. What goes in play comes off the
+    /// rating as it is then, see `relive_magic`.
     pub fn rating_loss(&self, rules: &Rules, attribute: Attribute) -> u8 {
         if !matches!(attribute, Attribute::Magic | Attribute::Resonance) {
             return 0;
+        }
+        if let Some(career) = &self.career {
+            let created = &career.created;
+            let since = self.essence_loss(rules) - created.essence_loss(rules);
+            return created.rating_loss(rules, attribute).saturating_add(since);
         }
         match self.magic_start(rules) {
             Some((a, start)) if a == attribute => {
@@ -112,8 +156,9 @@ impl Character {
     }
 
     /// Whether Essence loss leaves no Magic or Resonance to regain: the character is
-    /// mundane for good (Core p.278, GRW p.276). At creation Resonance 0 below a higher
-    /// maximum can be raised again like Magic, despite Core p.250 (ruling, user 2026-12-23).
+    /// mundane for good (Core p.278, GRW p.276). Resonance 0 below a higher maximum can be
+    /// raised again like Magic, despite Core p.250 / GRW p.248 (ruling, user 2026-12-23; in
+    /// play too, 2026-12-27).
     pub fn burned_out(&self, rules: &Rules) -> bool {
         self.essence_loss(rules) > 0
             && self

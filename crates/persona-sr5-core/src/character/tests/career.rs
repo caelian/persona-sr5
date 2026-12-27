@@ -569,3 +569,146 @@ fn a_lifestyle_is_paid_by_the_month() {
     c.change_in_play(&rules, InPlay::Edited, |c| c.lifestyles[0].months = 1);
     assert_eq!(purse(&rules, &c), had - 2000);
 }
+
+const EYES: &str = "cyber/cybereyes";
+const RIG: &str = "cyber/control-rig";
+
+/// Buys an implant of this rating.
+fn implant(rules: &Rules, c: &mut Character, id: &str, rating: u8) {
+    let pick = GearPick {
+        rating: Some(rating),
+        ..item(rules, id)
+    };
+    c.change_in_play(rules, InPlay::Paid(0), |c| c.gear.push(pick));
+}
+
+/// The special attribute's rating and maximum, and the Essence left.
+fn special(rules: &Rules, c: &Character) -> (u8, u8, String) {
+    let (attribute, _) = c.magic_start(rules).unwrap();
+    let max = c.attribute_max(rules, attribute).unwrap();
+    let essence = c.essence(rules).to_string();
+    (c.natural(rules, attribute), max, essence)
+}
+
+fn raise(rules: &Rules, c: &mut Character, rating: u8) -> i64 {
+    let (attribute, start) = c.magic_start(rules).unwrap();
+    let raise = |c: &mut Character| rate_attribute(rules, c, attribute, start, rating);
+    edited(rules, c, raise)
+}
+
+#[test]
+fn essence_lost_in_play_stays_lost() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    implant(&rules, &mut c, EYES, 4);
+    assert_eq!(special(&rules, &c), (3, 5, "5.5".into()));
+    // Paid for once more.
+    assert_eq!(raise(&rules, &mut c, 4), -20);
+    c.change_in_play(&rules, InPlay::Given, |c| c.gear.clear());
+    assert_eq!(special(&rules, &c), (4, 5, "5.5".into()));
+    assert_eq!(c.essence_hole(&rules).to_string(), "0.5");
+    // New ones fill the hole first: 0.5 of the 2 are free, and of the others 0.5 go with the
+    // point lost already.
+    implant(&rules, &mut c, RIG, 2);
+    assert_eq!(special(&rules, &c), (3, 4, "4".into()));
+    assert_eq!(c.essence_hole(&rules), Essence::default());
+    let career = c.career.as_ref().unwrap();
+    let tolls = career.tolls(&rules).map(|t| (t.essence.as_f64(), t.points));
+    assert_eq!(
+        tolls.collect::<Vec<_>>(),
+        [(0.0, 0), (0.5, 1), (0.0, 0), (0.0, 0), (1.5, 1)]
+    );
+    assert_eq!(
+        Character::from_toml(&c.to_toml().unwrap()).unwrap().career,
+        c.career
+    );
+    assert!(!c.to_toml().unwrap().contains("essence = 0.0"));
+}
+
+#[test]
+fn an_implant_taken_back_never_cost_essence() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    implant(&rules, &mut c, EYES, 4);
+    raise(&rules, &mut c, 4);
+    let take_back = |c: &mut Character| c.gear.clear();
+    let mut whole = c.clone();
+    // The step led from 3 to 4 and cost 20; without the loss it leads to 5 for 25.
+    assert_eq!(edited(&rules, &mut whole, take_back), -5);
+    assert_eq!(special(&rules, &whole), (5, 6, "6".into()));
+    assert_eq!(raise(&rules, &mut whole, 4), 25);
+    assert_eq!(special(&rules, &whole).0, 4);
+
+    // Also from below 0.
+    let mut c = started(&rules);
+    implant(&rules, &mut c, RIG, 3);
+    implant(&rules, &mut c, RIG, 2);
+    assert_eq!(special(&rules, &c), (0, 1, "1".into()));
+    assert!(!c.burned_out(&rules));
+    assert_eq!(raise(&rules, &mut c, 1), -5);
+    c.change_in_play(&rules, InPlay::Edited, |c| c.gear.truncate(1));
+    assert_eq!(special(&rules, &c), (2, 3, "3".into()));
+}
+
+#[test]
+fn magic_lost_in_play_burns_out() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    let spell = Formula {
+        id: rules.spells[0].id.clone(),
+        ..Formula::default()
+    };
+    let learned = |c: &mut Character| {
+        learn(c, |m| &mut m.spells, spell.clone());
+        rate(&rules, c, "skill/spellcasting", 2);
+        c.magic.as_mut().unwrap().tradition = Some("tradition/hermetic".into());
+        c.qualities.push(QualityPick {
+            mentor: Some("mentor/eagle".into()),
+            ..quality("quality/mentor-spirit", None)
+        });
+    };
+    edited(&rules, &mut c, learned);
+    let errors = c.problems(&rules).errors;
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
+    for (id, rating) in [(RIG, 3), (RIG, 2), (EYES, 4)] {
+        implant(&rules, &mut c, id, rating);
+    }
+    assert!(c.burned_out(&rules));
+    // They keep what they know.
+    assert_eq!(c.problems(&rules).errors.texts(), errors.texts());
+    let warnings = c.problems(&rules).warnings.texts();
+    let burned = "Essence: burned out at 0.5, mundane for good";
+    assert_eq!(warnings, ["lifestyle: none chosen", burned]);
+
+    // Resonance works the same (ruling, user): at 0 it can be raised again.
+    let mut c = started(&rules);
+    c.career = None;
+    c.magic.as_mut().unwrap().kind = "magic-type/technomancer".into();
+    c.attributes.remove(&Attribute::Magic);
+    c.attributes.insert(Attribute::Resonance, 1);
+    begin(&mut c);
+    implant(&rules, &mut c, EYES, 4);
+    assert_eq!(special(&rules, &c), (0, 5, "5.5".into()));
+    assert!(!c.burned_out(&rules));
+    assert_eq!(raise(&rules, &mut c, 1), -5);
+    implant(&rules, &mut c, RIG, 3);
+    implant(&rules, &mut c, RIG, 2);
+    assert!(c.burned_out(&rules));
+}
+
+#[test]
+fn power_points_go_with_magic_lost_in_play() {
+    let (rules, _) = rules_and_human();
+    for kind in ["magic-type/adept", "magic-type/mystic-adept"] {
+        let mut c = started(&rules);
+        c.career = None;
+        let magic = c.magic.as_mut().unwrap();
+        magic.kind = kind.into();
+        magic.power_points = kind.contains("mystic").then_some(4);
+        begin(&mut c);
+        implant(&rules, &mut c, EYES, 4);
+        assert_eq!(c.power_points(&rules).1, 3.0, "{kind}");
+        let errors = c.problems(&rules).errors.texts();
+        assert!(!errors.iter().any(|e| e.contains("ower")), "{errors:?}");
+    }
+}

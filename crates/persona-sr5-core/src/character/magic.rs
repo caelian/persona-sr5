@@ -121,6 +121,11 @@ impl Character {
             .fold(0.0, |a, b| a + b);
         let available = match magic.kind.as_str() {
             ADEPT => self.natural(rules, Attribute::Magic),
+            // Those above the Magic lost in play are gone with it.
+            MYSTIC_ADEPT if self.career.is_some() => {
+                let magic_rating = self.natural(rules, Attribute::Magic);
+                magic.power_points.unwrap_or(0).min(magic_rating)
+            }
             MYSTIC_ADEPT => magic.power_points.unwrap_or(0),
             _ => 0,
         };

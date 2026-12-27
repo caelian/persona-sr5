@@ -22,6 +22,8 @@ pub(super) struct Deal {
     sells: bool,
     /// The nuyen it brings when it takes back what is in the log.
     back: Option<i64>,
+    /// Implants go, but not the loss of Essence.
+    leaves_hole: bool,
 }
 
 impl Deal {
@@ -47,8 +49,12 @@ impl Deal {
                 start: Some(trade.bought),
                 sells: false,
                 back: None,
+                leaves_hole: false,
             });
         }
+        let mut lost = character.clone();
+        lost.change_in_play(rules, InPlay::Given, |c| set(rules, c));
+        let leaves_hole = lost.essence_hole(rules) > character.essence_hole(rules);
         let owned = |c: &Character| c.lifestyles.iter().filter(|p| p.permanent).count();
         let sells = trade.gone > 0 || owned(&after) < owned(character);
         let less = after.lifestyle_nuyen(rules) < character.lifestyle_nuyen(rules);
@@ -58,6 +64,7 @@ impl Deal {
             start: trade.fenceable.then(|| share(trade.gone, OFFERED)),
             sells,
             back,
+            leaves_hole,
         })
     }
 
@@ -92,6 +99,11 @@ pub(super) fn ask_deal(deal: Deal, set: Change, window: &mut Window, cx: &mut Co
     if !deal.buys {
         ways.push((tr!("Lost or used up"), InPlay::Given));
         about.push(tr!("Lost or used up: returns nothing.").to_owned());
+    }
+    if deal.leaves_hole {
+        about.push(
+            tr!("Sold or lost, its Essence stays gone until new implants use the room.").to_owned(),
+        );
     }
     if let Some(back) = deal.back {
         ways.push((tr!("Take back"), InPlay::Edited));
@@ -213,6 +225,7 @@ mod tests {
             start: None,
             sells: !buys,
             back: None,
+            leaves_hole: false,
         };
         let buy = deal(true, 725);
         assert_eq!(buy.step(725, true), Some(906));

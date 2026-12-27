@@ -34,11 +34,11 @@ pub(super) fn career_tab(
         .max_w(px(PAGE))
         .text_sm()
         .child(budgets)
-        .child(log(rules, career, cx))
+        .child(log(rules, character, career, cx))
 }
 
 /// The entries, the newest first, down to what creation left.
-fn log(rules: &Rules, career: &Career, cx: &mut Context<Persona>) -> Div {
+fn log(rules: &Rules, character: &Character, career: &Career, cx: &mut Context<Persona>) -> Div {
     let add = add_button("reward-add", tr!("Add reward…"), cx, |_, window, cx| {
         ask_reward(window, cx)
     });
@@ -62,16 +62,21 @@ fn log(rules: &Rules, career: &Career, cx: &mut Context<Persona>) -> Div {
             .child(amount(shown(nuyen, nuyen_change).unwrap_or_default()))
     };
     let mut rows = vec![titles];
-    for (i, entry) in career.log.iter().enumerate().rev() {
+    let special = character.magic_start(rules).map(|(attribute, _)| attribute);
+    let tolls: Vec<_> = career.tolls(rules).collect();
+    for (i, (entry, toll)) in career.log.iter().zip(tolls).enumerate().rev() {
         let kind = match entry.advance {
             Some(_) => "",
             None if entry.karma < 0 || entry.nuyen < 0 => tr!("Loss"),
             None => tr!("Reward"),
         };
-        let (name, about) = match entry_label(rules, entry) {
+        let (name, kind) = match entry_label(rules, entry) {
             name if name.is_empty() => (kind.to_owned(), ""),
             name => (name, kind),
         };
+        let kind = (!kind.is_empty()).then(|| kind.to_owned());
+        let about: Vec<_> = kind.into_iter().chain(toll_text(toll, special)).collect();
+        let about = about.join(" · ");
         let mut last = cell(REMOVE).flex_none();
         // What was bought is given back where it was bought.
         if entry.advance.is_none() {
@@ -80,7 +85,7 @@ fn log(rules: &Rules, career: &Career, cx: &mut Context<Persona>) -> Div {
                 this.edit(cx, |c| remove_reward(c, i))
             }));
         }
-        let row = row(name, about, entry.karma.into(), entry.nuyen.into(), cx);
+        let row = row(name, &about, entry.karma.into(), entry.nuyen.into(), cx);
         rows.push(row.child(last));
     }
     let start = row(
@@ -92,6 +97,18 @@ fn log(rules: &Rules, career: &Career, cx: &mut Context<Persona>) -> Div {
     );
     rows.push(start.child(cell(REMOVE).flex_none()));
     div().v_flex().child(head).children(rows)
+}
+
+/// "Essence -0.5 · Magic -1"; the points only for who has the `special` attribute.
+fn toll_text(toll: Toll, special: Option<Attribute>) -> Option<String> {
+    let Toll { essence, points } = toll;
+    if essence == Essence::default() {
+        return None;
+    }
+    let special = special.filter(|_| points > 0);
+    let points = special.map(|a| format!(" · {} -{points}", attribute_name(a)));
+    let text = format!("{} -{essence}", tr!("Essence"));
+    Some(text + &points.unwrap_or_default())
 }
 
 /// "+5", "-20" or "0".
