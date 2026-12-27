@@ -36,7 +36,9 @@ pub(super) struct Sheet {
     rituals: Vec<Formula>,
     /// What their keywords mean.
     ritual_rules: Vec<Listed>,
+    enchantments: Vec<Listed>,
     powers: Vec<Power>,
+    enhancements: Vec<Listed>,
     complex_forms: Vec<ComplexForm>,
     /// What their codes mean, by column.
     form_codes: Vec<Line>,
@@ -589,6 +591,10 @@ impl Sheet {
                 source: source(rules, "rituals", &pick.id),
             }
         });
+        let techniques = |category: &str, ids: Option<&Vec<String>>| {
+            let ids = ids.into_iter().flatten();
+            ids.map(|id| listed(rules, category, id)).collect()
+        };
         let forms = magic.iter().flat_map(|m| &m.complex_forms);
         let forms = forms.filter_map(|pick| {
             let mut forms = rules.complex_forms.iter();
@@ -681,7 +687,9 @@ impl Sheet {
                     .iter()
                     .any(|ritual| rule.applies_to_ritual(ritual))
             }),
+            enchantments: techniques("enchantments", magic.map(|m| &m.enchantments)),
             powers: powers(rules, character),
+            enhancements: techniques("enhancements", magic.map(|m| &m.enhancements)),
             complex_forms: forms.collect(),
             form_codes: form_codes(&threaded),
             sprites: sprites.collect(),

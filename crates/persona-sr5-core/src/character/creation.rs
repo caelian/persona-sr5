@@ -417,9 +417,20 @@ impl Character {
             let mentor = self.mentor(rules, pick)?;
             Some((tr!("mentor"), &mentor.id, &mentor.requires))
         });
+        let techniques = magic.into_iter().flat_map(|m| {
+            [
+                (tr!("enchantment"), &m.enchantments, &rules.enchantments),
+                (tr!("enhancement"), &m.enhancements, &rules.enhancements),
+            ]
+        });
+        let techniques = techniques.flat_map(|(kind, picks, all)| {
+            let known = all.iter().filter(|t| picks.contains(&t.id));
+            known.map(move |t| (kind, &t.id, Some(&t.requires)))
+        });
         let required = rituals.chain(spells).chain(mentors);
-        for (kind, id, requires) in required {
-            if !self.meets_requires(rules, requires.as_ref()) {
+        let required = required.map(|(kind, id, requires)| (kind, id, requires.as_ref()));
+        for (kind, id, requires) in required.chain(techniques) {
+            if !self.meets_requires(rules, requires) {
                 errors.add(
                     Area::Magic,
                     tr!("{kind} `{id}`: requirements not met", kind, id),

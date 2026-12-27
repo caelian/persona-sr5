@@ -136,6 +136,22 @@ pub enum Edit {
     ForgetRitual {
         pick: RitualPick,
     },
+    /// Magic items that initiates of an art can make. Costs as much as a preparation.
+    LearnEnchantment {
+        /// From `enchantments`.
+        id: String,
+    },
+    ForgetEnchantment {
+        id: String,
+    },
+    /// What makes more of an adept power, for initiates on the Way; 2 Karma.
+    LearnEnhancement {
+        /// From `enhancements`.
+        id: String,
+    },
+    ForgetEnhancement {
+        id: String,
+    },
     LearnComplexForm {
         pick: ComplexFormPick,
     },
@@ -839,6 +855,14 @@ fn make(
         Edit::ForgetPreparation { pick } => magic::forget(c, |m| &mut m.preparations, pick)?,
         Edit::LearnRitual { pick } => magic::learn_ritual(rules, c, pick)?,
         Edit::ForgetRitual { pick } => magic::forget(c, |m| &mut m.rituals, pick)?,
+        Edit::LearnEnchantment { id } => {
+            magic::learn_technique(rules, c, &rules.enchantments, |m| &mut m.enchantments, id)?
+        }
+        Edit::ForgetEnchantment { id } => magic::forget(c, |m| &mut m.enchantments, id)?,
+        Edit::LearnEnhancement { id } => {
+            magic::learn_technique(rules, c, &rules.enhancements, |m| &mut m.enhancements, id)?
+        }
+        Edit::ForgetEnhancement { id } => magic::forget(c, |m| &mut m.enhancements, id)?,
         Edit::LearnComplexForm { pick } => magic::learn(rules, c, |m| &mut m.complex_forms, pick)?,
         Edit::ForgetComplexForm { pick } => magic::forget(c, |m| &mut m.complex_forms, pick)?,
         Edit::RegisterSprite { pick } => {

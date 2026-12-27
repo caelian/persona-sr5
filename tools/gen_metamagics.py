@@ -1,4 +1,5 @@
-# Generates data/metamagics.toml and its en/de text files.
+# Generates data/metamagics.toml, enchantments.toml and enhancements.toml and their en/de text
+# files.
 # Usage: python -I tools/gen_metamagics.py .
 # Pages: Core p.325-326 / GRW p.324-325, unless the entry names its books. Not here yet: the
 # paradigm shifts (FA p.43-44 / VK p.45) and the metamagics of blood magic (VK p.128).
@@ -130,6 +131,45 @@ for spirit, en, de in [
     fa(f"spirit-expansion-umt-{spirit}", f"Spirit Expansion: UMT ({en})", 44, f"Zusätzliche Geister: VMT ({de})", 46,
        all_(*SUMMONER, not_(is_("spirit", spirit))))
 
+# What initiates learn for Karma alone (SG p.139, SG-DE p.163). (id, en, de, requires)
+def sg_pages(en, page, de, page_de):
+    return (en, page, "sg"), (de, page_de, "sg-de")
+
+# Street Grimoire p.212-216 / Strassengrimoire p.246-251, the skills from the texts and the table
+# SG p.217, SG-DE p.255.
+ENCHANTMENTS = [
+    (id, *sg_pages(*names), all_(can(skill), needs)) for id, *names, skill, needs in [
+        ("astral-powder", "Astral Powder", 212, "Astralpulver", 246, "alchemy", after("sensing")),
+        ("govi", "Govi", 212, "Govi", 247, "alchemy", any_(after("invocation-great-form"), after("invocation-ally"))),
+        ("hand-of-glory", "Hand of Glory", 213, "Hand des Ruhms", 248, "alchemy", after("necromancy")),
+        ("inanimate-vessel-preparation", "Inanimate Vessel Preparation", 214, "Vorbereitung eines Unbelebten Geistergefäßes", 251, "alchemy", after("channeling")),
+        ("mortis-optigram", "Mortis Optigram", 214, "Mortis-Optigramm", 248, "artificing", after("necromancy")),
+        ("mystic-restraints", "Mystic Restraints", 214, "Mystische Fesseln", 248, "artificing", after("psychometry")),
+        ("paper-lotus", "Paper Lotus", 215, "Papierlotus", 249, "artificing", after("masking")),
+        ("shofar", "Shofar", 216, "Shofar", 250, "alchemy", after("exorcism")),
+        ("symbolic-link", "Symbolic Link", 216, "Symbolische Verbindung", 250, "artificing", after("psychometry")),
+    ]
+]
+
+# Street Grimoire p.156-159 / Strassengrimoire p.182-185. For initiates on that very Way: the
+# Magician's Way opens the metamagics of the others, not these (SG-DE p.209 with errata).
+ENHANCEMENTS = [
+    (id, *sg_pages(*names), all_('"initiate"', is_("quality", f"{path}-way"), *(is_("adept-power", p) for p in power)))
+    for id, *names, path, power in [
+        ("air-walking", "Air Walking", 156, "Luftwandeln", 182, "athletes", ["light-body"]),
+        ("hot-qi", "Hot Qi", 157, "Heißes Qi", 182, "burnouts", ["living-focus"]),
+        ("barrage", "Barrage", 159, "Geschosshagel", 182, "warriors", ["missile-mastery"]),
+        ("master-of-taijiquan", "Master of Taijiquan", 159, "Meister des Taijiquan", 183, "warriors", ["counterstrike"]),
+        ("pied-piper", "Pied Piper", 156, "Rattenfänger", 183, "artists", []),
+        ("skin-artist", "Skin Artist", 157, "Hautkünstler", 183, "artists", ["melanin-control"]),
+        ("silver-tongued-devil", "Silver-Tongued Devil", 159, "Silberzüngiger Teufel", 184, "speakers", ["authoritative-tone"]),
+        ("claws", "Claws", 157, "Klauen", 184, "beasts", ["keratin-control"]),
+        ("shadow-touch", "Shadow Touch", 158, "Schattenberührung", 185, "invisible", ["traceless-walk"]),
+        ("digital-celerity", "Digital Celerity", 158, "Gesteigerte Fingerfertigkeit", 185, "magicians", ["nimble-fingers"]),
+        ("master-of-the-nine-chakras", "Master of the Nine Chakras", 158, "Meister der Neun Chakren", 185, "magicians", ["nerve-strike"]),
+    ]
+]
+
 entries = ["# Metamagics (Core p.325-326, GRW p.324-325; Street Grimoire p.145-159, SG-DE p.169-185;\n"
            "# Forbidden Arcana p.44-46, VK p.44-46), one per grade of initiation.\n"
            "# `requires` = who may learn it; `repeatable` = at more than one grade; `power-point` = it is a\n"
@@ -147,3 +187,15 @@ write("data/metamagics.toml", "\n\n".join(entries) + "\n")
 write("data/lang/en/metamagics.toml", texts(M, 1, "sr5", kind="metamagic"))
 write("data/lang/de/metamagics.toml", texts(M, 2, "sr5-de", kind="metamagic"))
 print(len(M), "metamagics")
+
+for name, about, techniques in [
+    ("enchantment", "# Enchantments of the initiates' arts (Street Grimoire p.212-216, SG-DE p.246-251), 5 Karma each.", ENCHANTMENTS),
+    ("enhancement", "# Enhancements of adept powers (Street Grimoire p.156-159, SG-DE p.182-185), 2 Karma each.", ENHANCEMENTS),
+]:
+    entries = [about] + [
+        f"[[{name}]]\nid = {q(f'{name}/{id}')}\nrequires = {requires}\nunmodelled = true" for id, _, _, requires in techniques
+    ]
+    write(f"data/{name}s.toml", "\n\n".join(entries) + "\n")
+    write(f"data/lang/en/{name}s.toml", texts(techniques, 1, "sr5", kind=name))
+    write(f"data/lang/de/{name}s.toml", texts(techniques, 2, "sr5-de", kind=name))
+    print(len(techniques), f"{name}s")

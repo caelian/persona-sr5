@@ -218,6 +218,12 @@ pub struct Magic {
     pub rituals: Vec<RitualPick>,
     #[serde(default, rename = "power", skip_serializing_if = "Vec::is_empty")]
     pub powers: Vec<PowerPick>,
+    /// Ids of those learned beyond the grades of initiation.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub enchantments: Vec<String>,
+    /// Ids of the enhancements of adept powers.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub enhancements: Vec<String>,
     /// One per initiate grade, the first grade first.
     #[serde(default, rename = "initiation", skip_serializing_if = "Vec::is_empty")]
     pub initiations: Vec<Initiation>,

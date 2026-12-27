@@ -35,6 +35,7 @@ impl Advance {
             Advance::Spell { .. }
                 | Advance::Preparation { .. }
                 | Advance::Ritual { .. }
+                | Advance::Enchantment { .. }
                 | Advance::ComplexForm { .. }
         )
     }
@@ -58,6 +59,8 @@ impl Advance {
             }
             Advance::SkillGroup { rating, .. } => u32::from(*rating) * 2 * WEEK,
             Advance::Specialization { .. } | Advance::KnowledgeSpecialization { .. } => MONTH,
+            // As long as a new skill (SG p.139, SG-DE p.163).
+            Advance::Enhancement { .. } => 1,
             _ if self.is_tested() => 12,
             _ => 0,
         }
@@ -80,9 +83,10 @@ impl Advance {
             Trained::Group(group) => skill.is_some_and(|s| s.group.as_ref() == Some(group)),
             Trained::Magic => match self {
                 Advance::Attribute { attribute, .. } => *attribute == Attribute::Magic,
-                Advance::Spell { .. } | Advance::Preparation { .. } | Advance::Ritual { .. } => {
-                    true
-                }
+                Advance::Spell { .. }
+                | Advance::Preparation { .. }
+                | Advance::Ritual { .. }
+                | Advance::Enchantment { .. } => true,
                 _ => skill.is_some_and(|s| s.category == SkillCategory::Magical),
             },
         }

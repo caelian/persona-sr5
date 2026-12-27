@@ -1546,6 +1546,23 @@ fn an_agent_initiates_the_character() {
         { "edit": "set-rule-option", "id": "option/initiation-at-creation", "choice": "any-level" },
     ]);
     edit(&server, option, false).unwrap();
+    // An enhancement needs its power, its Way and a grade.
+    let mut adept = vec![
+        json!({ "edit": "allow-book", "id": "book/sg", "on": true }),
+        json!({ "edit": "set-magic-type", "id": "magic-type/adept" }),
+        json!({ "edit": "set-way", "id": "quality/athletes-way" }),
+        json!({ "edit": "add-power", "pick": { "id": "adept-power/light-body", "level": 1 } }),
+        json!({ "edit": "learn-enhancement", "id": "enhancement/air-walking" }),
+    ];
+    let error = edit(&server, json!(adept), true).unwrap_err();
+    assert!(error.contains("can't learn `enhancement/"), "{error}");
+    adept.insert(
+        4,
+        json!({ "edit": "initiate", "metamagic": "metamagic/masking" }),
+    );
+    edit(&server, json!(adept), true).unwrap();
+    adept.push(json!({ "edit": "forget-enhancement", "id": "enhancement/air-walking" }));
+    edit(&server, json!(adept), true).unwrap();
     let mut allowed = vec![centering.clone()];
     allowed.push(json!({ "edit": "take-back-initiation" }));
     edit(&server, json!(allowed), true).unwrap();
@@ -1590,6 +1607,17 @@ fn an_agent_initiates_the_character() {
     edit(&server, json!([geomancy, sight]), true).unwrap();
     let error = edit(&server, json!([geomancy, line]), true).unwrap_err();
     assert!(error.contains("listed twice"), "{error}");
+    // Enchantments need their art, and enhancements a Way.
+    let govi = json!({ "edit": "learn-enchantment", "id": "enchantment/govi" });
+    let invocation = json!({ "edit": "initiate", "metamagic": "metamagic/invocation-ally" });
+    let claws = json!({ "edit": "learn-enhancement", "id": "enhancement/claws" });
+    let unknown = json!({ "edit": "learn-enchantment", "id": "enchantment/nope" });
+    refused(&server, json!([govi, claws, unknown]));
+    let forget = json!({ "edit": "forget-enchantment", "id": "enchantment/govi" });
+    let answer = edit(&server, json!([invocation, govi]), true).unwrap();
+    let changes = answer["changes"].to_string();
+    assert!(changes.contains("Logged: Govi (-5 Karma)"), "{changes}");
+    edit(&server, json!([invocation, govi, forget]), true).unwrap();
     let absorption = json!([{ "edit": "initiate", "metamagic": "metamagic/absorption" }]);
     refused(&server, absorption);
     let more = json!([

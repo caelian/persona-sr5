@@ -45,7 +45,7 @@ pub(super) const POINT_BUY: &str = "build/point-buy.toml";
 pub(super) const CREATION: &str = "build/creation.toml";
 pub(super) const PRIORITY: &str = "build/priority.toml";
 
-const CATEGORIES: [&str; 31] = [
+const CATEGORIES: [&str; 33] = [
     "metatypes",
     "magic-types",
     "skill-groups",
@@ -58,6 +58,8 @@ const CATEGORIES: [&str; 31] = [
     "spells",
     "rituals",
     "metamagics",
+    "enchantments",
+    "enhancements",
     "spell-rules",
     "complex-forms",
     "sprites",
@@ -144,6 +146,8 @@ impl Rules {
             spells: list(&mut files, "spells.toml", "spell", &mut errors),
             rituals: list(&mut files, "rituals.toml", "ritual", &mut errors),
             metamagics: list(&mut files, "metamagics.toml", "metamagic", &mut errors),
+            enchantments: list(&mut files, "enchantments.toml", "enchantment", &mut errors),
+            enhancements: list(&mut files, "enhancements.toml", "enhancement", &mut errors),
             spell_rules: list(&mut files, "spell-rules.toml", "spell-rule", &mut errors),
             complex_forms: list(
                 &mut files,
@@ -394,6 +398,10 @@ impl Rules {
             .metamagics
             .iter()
             .map(|m| (("metamagics", &*m.id), none()));
+        let enchantments = self.enchantments.iter();
+        let enchantments = enchantments.map(|e| (("enchantments", &*e.id), none()));
+        let enhancements = self.enhancements.iter();
+        let enhancements = enhancements.map(|e| (("enhancements", &*e.id), none()));
         let spell_rules = self
             .spell_rules
             .iter()
@@ -470,6 +478,8 @@ impl Rules {
             .chain(spells)
             .chain(rituals)
             .chain(metamagics)
+            .chain(enchantments)
+            .chain(enhancements)
             .chain(spell_rules)
             .chain(complex_forms)
             .chain(sprites)
@@ -607,6 +617,16 @@ impl Rules {
                 require(&index, "rituals", ritual, &mut problems);
             }
             report(errors, "metamagics.toml", &metamagic.id, problems);
+        }
+        for (file, techniques) in [
+            ("enchantments.toml", &self.enchantments),
+            ("enhancements.toml", &self.enhancements),
+        ] {
+            for technique in techniques {
+                let mut problems = Vec::new();
+                requirement_problems(&technique.requires, &index, &mut problems);
+                report(errors, file, &technique.id, problems);
+            }
         }
         for action in &self.matrix_actions {
             let mut problems = Vec::new();
@@ -1477,6 +1497,7 @@ fn requirement_problems(requirement: &Requirement, index: &Index, problems: &mut
             }
         }
         Requirement::Magic
+        | Requirement::Initiate
         | Requirement::Attribute { .. }
         | Requirement::AcademicSkills { .. }
         | Requirement::SpellsOf { .. }
@@ -1515,6 +1536,7 @@ has_id!(
     Spell,
     Ritual,
     Metamagic,
+    Technique,
     SpellRule,
     ComplexForm,
     Sprite,

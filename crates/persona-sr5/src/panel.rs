@@ -109,6 +109,7 @@ fn karma(rules: &Rules, character: &Character, cx: &App) -> Div {
         (tr!("Spells"), karma.spells),
         (tr!("Power Points"), karma.power_points),
         (tr!("Initiation"), karma.initiation),
+        (tr!("Enhancements"), karma.enhancements),
         (tr!("Complex forms"), karma.complex_forms),
         (tr!("Sprites"), karma.sprites),
         (tr!("Contacts"), contacts),

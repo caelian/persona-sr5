@@ -1,5 +1,6 @@
 use super::*;
 use crate::edit::{gear, *};
+use crate::names::entry_label;
 
 /// Point-buy human with a group, a skill beside it and a spell to learn.
 fn started(rules: &Rules) -> Character {
@@ -1162,6 +1163,88 @@ fn arts_give_their_first_ritual() {
     magic.kind = "magic-type/aspected-magician".into();
     magic.aspect = Some("skill-group/sorcery".into());
     assert!(!may(&c, "necromancy") && may(&c, "divination"));
+}
+
+#[test]
+fn initiates_learn_enchantments_and_enhancements() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    c.rules.books = vec!["book/sg".into()];
+    begin(&mut c);
+    let unmet = |c: &Character| {
+        let errors = c.problems(&rules).errors.texts();
+        errors.iter().filter(|e| e.contains("not met")).count()
+    };
+    let govi = |c: &mut Character| learn(c, |m| &mut m.enchantments, "enchantment/govi".into());
+    let logged = |c: &Character| {
+        let entry = c.career.as_ref().unwrap().log.last().unwrap();
+        (entry_label(&rules, entry), entry.training)
+    };
+    assert_eq!(edited(&rules, &mut c, govi), -5);
+    assert_eq!(logged(&c), ("Govi".into(), 12));
+    assert_eq!(unmet(&c), 1);
+    // Either ritual of Invocation opens the art.
+    edited(&rules, &mut c, |c| {
+        initiate(c, initiation("invocation-ally"))
+    });
+    assert_eq!(unmet(&c), 0);
+    c.magic.as_mut().unwrap().enchantments.push("x".into());
+    c.magic
+        .as_mut()
+        .unwrap()
+        .enchantments
+        .push("enchantment/govi".into());
+    let problems = [
+        "unknown enchantment `x`",
+        "enchantment `enchantment/govi`: listed twice",
+    ];
+    assert_eq!(c.check(&rules).texts(), problems);
+
+    // An enhancement needs the power, the Way and a grade, and goes back for what it cost.
+    let mut c = started(&rules);
+    c.rules.books = vec!["book/sg".into()];
+    c.magic.as_mut().unwrap().kind = ADEPT.into();
+    begin(&mut c);
+    let walking = "enhancement/air-walking".to_owned();
+    let walk = |c: &mut Character| learn(c, |m| &mut m.enhancements, walking.clone());
+    assert_eq!(edited(&rules, &mut c, walk), -2);
+    assert_eq!(logged(&c), ("Air Walking".into(), 1));
+    c.magic.as_mut().unwrap().powers.push(PowerPick {
+        id: "adept-power/light-body".into(),
+        level: Some(1),
+        ..PowerPick::default()
+    });
+    initiate(&mut c, initiation("masking"));
+    // The Magician's Way opens only the metamagics of the others.
+    set_way(&rules, &mut c, Some("quality/magicians-way"));
+    assert_eq!(unmet(&c), 1);
+    set_way(&rules, &mut c, Some("quality/athletes-way"));
+    assert_eq!(unmet(&c), 0);
+    let mut without = c.clone();
+    without.magic.as_mut().unwrap().initiations.clear();
+    assert_eq!(unmet(&without), 1);
+    let forget = |c: &mut Character| c.magic.as_mut().unwrap().enhancements.clear();
+    let mut without = c.clone();
+    forget(&mut without);
+    assert_eq!(losses(&rules, &c, &without), ["Air Walking"]);
+    assert_eq!(edited(&rules, &mut c, forget), 2);
+}
+
+#[test]
+fn techniques_cost_karma_at_creation() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    c.career = None;
+    let karma = |c: &Character| {
+        let karma = c.karma(&rules);
+        (karma.spells, karma.enhancements)
+    };
+    assert_eq!(karma(&c), (0, 0));
+    let (free, _) = c.formula_limits(&rules);
+    let magic = c.magic.as_mut().unwrap();
+    magic.enchantments = vec!["enchantment/govi".into(); free + 1];
+    magic.enhancements = vec!["enhancement/claws".into()];
+    assert_eq!(karma(&c), (5, 2));
 }
 
 #[test]

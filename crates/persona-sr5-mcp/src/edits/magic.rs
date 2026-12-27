@@ -1,5 +1,5 @@
 use persona_sr5_core::character::{Initiation, MYSTIC_ADEPT, Magic};
-use persona_sr5_core::rules::Drake;
+use persona_sr5_core::rules::{Drake, Technique};
 
 use super::*;
 
@@ -41,6 +41,22 @@ pub fn learn_ritual(rules: &Rules, c: &mut Character, pick: &RitualPick) -> Resu
         return Err(format!("the character can't learn `{id}`"));
     }
     learn(rules, c, |m| &mut m.rituals, pick)
+}
+
+/// An enchantment or an enhancement.
+pub fn learn_technique(
+    rules: &Rules,
+    c: &mut Character,
+    all: &[Technique],
+    list: fn(&mut Magic) -> &mut Vec<String>,
+    id: &String,
+) -> Result<(), String> {
+    let technique = all.iter().find(|t| t.id == *id);
+    let technique = technique.ok_or_else(|| format!("no `{id}` in the rules"))?;
+    if !c.meets_requires(rules, Some(&technique.requires)) {
+        return Err(format!("the character can't learn `{id}`"));
+    }
+    learn(rules, c, list, id)
 }
 
 pub fn forget<T: PartialEq>(

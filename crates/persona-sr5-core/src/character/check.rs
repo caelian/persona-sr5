@@ -147,6 +147,19 @@ impl Character {
                     errors.add(Area::Magic, format!("{name}: {problem}"));
                 }
             }
+            for (list, picks, techniques) in [
+                (tr!("enchantment"), &magic.enchantments, &rules.enchantments),
+                (tr!("enhancement"), &magic.enhancements, &rules.enhancements),
+            ] {
+                for (i, id) in picks.iter().enumerate() {
+                    let name = format!("{list} `{id}`");
+                    if !techniques.iter().any(|t| t.id == *id) {
+                        errors.add(Area::Magic, tr!("unknown {name}", name));
+                    } else if picks[..i].contains(id) {
+                        errors.add(Area::Magic, tr!("{name}: listed twice", name));
+                    }
+                }
+            }
             self.check_initiations(rules, &mut errors);
             for (i, pick) in magic.complex_forms.iter().enumerate() {
                 let name = tr!("complex form `{id}`", id = pick.id);
@@ -715,7 +728,7 @@ impl Character {
             let items = self.gear.iter().flat_map(GearPick::all);
             own.chain(items.filter_map(|p| p.power.as_ref()))
         };
-        let picks: [(Area, &str, &str, Vec<&String>); 22] = [
+        let picks: [(Area, &str, &str, Vec<&String>); 24] = [
             (
                 Area::Creation,
                 "metatypes",
@@ -830,6 +843,18 @@ impl Character {
                 "metamagics",
                 tr!("metamagic"),
                 self.initiations().iter().map(|i| &i.metamagic).collect(),
+            ),
+            (
+                Area::Magic,
+                "enchantments",
+                tr!("enchantment"),
+                magic.map_or(vec![], |m| m.enchantments.iter().collect()),
+            ),
+            (
+                Area::Magic,
+                "enhancements",
+                tr!("enhancement"),
+                magic.map_or(vec![], |m| m.enhancements.iter().collect()),
             ),
             (
                 Area::Powers,

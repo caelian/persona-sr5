@@ -370,6 +370,8 @@ impl Wording<'_> {
             (_, "aspect" | "group", _) => "skill-groups",
             (_, "tradition", _) => "traditions",
             (_, "metamagic", _) => "metamagics",
+            (_, "enchantments", _) => "enchantments",
+            (_, "enhancements", _) => "enhancements",
             (_, "skill" | "free-skills", _) => "skills",
             (_, "element", _) => "elements",
             (_, "matrix-action", _) => "matrix-actions",

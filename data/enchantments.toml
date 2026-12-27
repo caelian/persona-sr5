@@ -1,0 +1,46 @@
+# Enchantments of the initiates' arts (Street Grimoire p.212-216, SG-DE p.246-251), 5 Karma each.
+
+[[enchantment]]
+id = "enchantment/astral-powder"
+requires = { all = [{ skill = "skill/alchemy" }, { metamagic = "metamagic/sensing" }] }
+unmodelled = true
+
+[[enchantment]]
+id = "enchantment/govi"
+requires = { all = [{ skill = "skill/alchemy" }, { any = [{ metamagic = "metamagic/invocation-great-form" }, { metamagic = "metamagic/invocation-ally" }] }] }
+unmodelled = true
+
+[[enchantment]]
+id = "enchantment/hand-of-glory"
+requires = { all = [{ skill = "skill/alchemy" }, { metamagic = "metamagic/necromancy" }] }
+unmodelled = true
+
+[[enchantment]]
+id = "enchantment/inanimate-vessel-preparation"
+requires = { all = [{ skill = "skill/alchemy" }, { metamagic = "metamagic/channeling" }] }
+unmodelled = true
+
+[[enchantment]]
+id = "enchantment/mortis-optigram"
+requires = { all = [{ skill = "skill/artificing" }, { metamagic = "metamagic/necromancy" }] }
+unmodelled = true
+
+[[enchantment]]
+id = "enchantment/mystic-restraints"
+requires = { all = [{ skill = "skill/artificing" }, { metamagic = "metamagic/psychometry" }] }
+unmodelled = true
+
+[[enchantment]]
+id = "enchantment/paper-lotus"
+requires = { all = [{ skill = "skill/artificing" }, { metamagic = "metamagic/masking" }] }
+unmodelled = true
+
+[[enchantment]]
+id = "enchantment/shofar"
+requires = { all = [{ skill = "skill/alchemy" }, { metamagic = "metamagic/exorcism" }] }
+unmodelled = true
+
+[[enchantment]]
+id = "enchantment/symbolic-link"
+requires = { all = [{ skill = "skill/artificing" }, { metamagic = "metamagic/psychometry" }] }
+unmodelled = true

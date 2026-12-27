@@ -105,6 +105,12 @@ pub enum Advance {
     Ritual {
         pick: RitualPick,
     },
+    Enchantment {
+        id: String,
+    },
+    Enhancement {
+        id: String,
+    },
     ComplexForm {
         pick: ComplexFormPick,
     },
@@ -522,6 +528,20 @@ impl Character {
         career.list(&given.rituals, &old.rituals, &new.rituals, full, |pick| {
             Advance::Ritual { pick: pick.clone() }
         });
+        career.list(
+            &given.enchantments,
+            &old.enchantments,
+            &new.enchantments,
+            full,
+            |id| Advance::Enchantment { id: id.clone() },
+        );
+        career.list(
+            &given.enhancements,
+            &old.enhancements,
+            &new.enhancements,
+            Self::enhancement_price(rules).into(),
+            |id| Advance::Enhancement { id: id.clone() },
+        );
         let form = rates.complex_form.into();
         career.list(
             &given.complex_forms,

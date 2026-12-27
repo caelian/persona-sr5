@@ -32,10 +32,10 @@ impl Character {
         Some((attribute, start))
     }
 
-    /// Spells, preparations and rituals learned.
+    /// Spells, preparations, rituals and enchantments learned.
     pub fn formulae(&self) -> usize {
         self.magic.as_ref().map_or(0, |m| {
-            m.spells.len() + m.preparations.len() + m.rituals.len()
+            m.spells.len() + m.preparations.len() + m.rituals.len() + m.enchantments.len()
         })
     }
 
@@ -91,12 +91,12 @@ impl Character {
         usize::from(self.stat(rules, 0, Stat::FreeSpells))
     }
 
-    /// Karma for the formulae past the free ones; the free ones cover preparations
-    /// and rituals first, as a mastery quality may discount spells.
+    /// Karma for the formulae past the free ones; the free ones cover all others
+    /// before spells, as a mastery quality may discount spells.
     pub(super) fn formula_karma(&self, rules: &Rules) -> u32 {
         let (free, _) = self.formula_limits(rules);
         let spells = self.magic.as_ref().map_or(0, |m| m.spells.len());
-        // A granted spell covers no preparation or ritual.
+        // A granted spell covers nothing else.
         let free = free - self.granted_spells(rules).saturating_sub(spells);
         let paid = self.formulae().saturating_sub(free);
         let discount = usize::from(rules.point_buy.spell - self.spell_price(rules));
@@ -104,8 +104,13 @@ impl Character {
         u32::try_from(karma).unwrap_or(u32::MAX)
     }
 
-    /// Karma for one spell, less what mastery qualities take off; rituals and preparations
-    /// cost the full rate.
+    /// Karma for one enhancement: as much as a new skill (SG p.139, SG-DE p.163).
+    pub fn enhancement_price(rules: &Rules) -> u16 {
+        rules.point_buy.active_skill
+    }
+
+    /// Karma for one spell, less what mastery qualities take off; the other formulae cost the
+    /// full rate.
     pub fn spell_price(&self, rules: &Rules) -> u16 {
         let picks = self.qualities.iter();
         let masteries = picks.filter_map(|p| quality(rules, p)?.mastery.as_ref());

@@ -1,0 +1,43 @@
+["enhancement/air-walking"]
+name = "Luftwandeln"
+source = { book = "book/sg-de", page = 182 }
+
+["enhancement/hot-qi"]
+name = "Heißes Qi"
+source = { book = "book/sg-de", page = 182 }
+
+["enhancement/barrage"]
+name = "Geschosshagel"
+source = { book = "book/sg-de", page = 182 }
+
+["enhancement/master-of-taijiquan"]
+name = "Meister des Taijiquan"
+source = { book = "book/sg-de", page = 183 }
+
+["enhancement/pied-piper"]
+name = "Rattenfänger"
+source = { book = "book/sg-de", page = 183 }
+
+["enhancement/skin-artist"]
+name = "Hautkünstler"
+source = { book = "book/sg-de", page = 183 }
+
+["enhancement/silver-tongued-devil"]
+name = "Silberzüngiger Teufel"
+source = { book = "book/sg-de", page = 184 }
+
+["enhancement/claws"]
+name = "Klauen"
+source = { book = "book/sg-de", page = 184 }
+
+["enhancement/shadow-touch"]
+name = "Schattenberührung"
+source = { book = "book/sg-de", page = 185 }
+
+["enhancement/digital-celerity"]
+name = "Gesteigerte Fingerfertigkeit"
+source = { book = "book/sg-de", page = 185 }
+
+["enhancement/master-of-the-nine-chakras"]
+name = "Meister der Neun Chakren"
+source = { book = "book/sg-de", page = 185 }

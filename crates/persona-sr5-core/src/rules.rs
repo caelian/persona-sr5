@@ -42,6 +42,8 @@ pub struct Rules {
     pub spells: Vec<Spell>,
     pub rituals: Vec<Ritual>,
     pub metamagics: Vec<Metamagic>,
+    pub enchantments: Vec<Technique>,
+    pub enhancements: Vec<Technique>,
     pub spell_rules: Vec<SpellRule>,
     pub complex_forms: Vec<ComplexForm>,
     pub sprites: Vec<Sprite>,
