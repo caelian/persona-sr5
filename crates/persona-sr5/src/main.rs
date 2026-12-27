@@ -571,6 +571,7 @@ fn shown_tabs(rules: &Rules, character: &Character) -> Vec<Tab> {
                 || !m.enhancements.is_empty()
                 || !m.powers.is_empty()
                 || !m.initiations.is_empty()
+                || !m.groups.is_empty()
                 || m.power_points.is_some()
         })
     {

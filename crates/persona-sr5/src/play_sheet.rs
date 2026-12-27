@@ -549,9 +549,23 @@ mod tests {
         character.magic = Some(toml::from_str(magic).unwrap());
         let text = plain(&standard(&rules, &character));
         assert!(text.contains("Further spirits"));
+        assert!(!text.contains("Magical groups"));
         // The spell's, and the preparation's as printed.
         assert_eq!(text.matches("F - 5").count(), 1);
         assert_eq!(text.matches("F - 4").count(), 1);
+
+        // A broken stricture makes both harder.
+        let group = r#"name = "Lodge"
+            dues = 50
+            strictures = { secrecy = true, dues = false }"#;
+        let magic = character.magic.as_mut().unwrap();
+        magic.groups.push(toml::from_str(group).unwrap());
+        let text = plain(&standard(&rules, &character));
+        assert_eq!(text.matches("F - 5").count(), 0);
+        assert_eq!(text.matches("F - 3").count(), 1);
+        for shown in ["Magical groups", "Lodge", "50¥ a month", "Secrecy (broken)"] {
+            assert!(text.contains(shown), "{shown}");
+        }
     }
 
     #[test]

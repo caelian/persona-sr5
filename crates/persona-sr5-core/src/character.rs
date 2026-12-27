@@ -30,6 +30,7 @@ mod drugs;
 mod essence;
 mod foci;
 mod gear;
+mod groups;
 mod implants;
 mod initiation;
 mod karma;

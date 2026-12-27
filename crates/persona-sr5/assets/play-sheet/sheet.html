@@ -147,7 +147,7 @@
 {% if sheet.knowledge %}{{ halves_table(tr("Knowledge and languages"), tr("Skill | Rating | Dice"), [62, 23, 15], sheet.knowledge, knowledge_row) }}{% endif %}
 {% endif %}
 
-{% if sheet.tradition or sheet.mentors or sheet.spells or sheet.preparations or sheet.rituals or sheet.enchantments or sheet.powers or sheet.enhancements %}{% set number.n = number.n + 1 %}
+{% if sheet.tradition or sheet.mentors or sheet.spells or sheet.preparations or sheet.rituals or sheet.enchantments or sheet.powers or sheet.enhancements or sheet.groups %}{% set number.n = number.n + 1 %}
 {% set spell_heads = tr("Name | Keywords | Dice | Type | Range | Damage | Dur | Drain, min 2 | Source") %}
 {% set spell_widths = [21, 18, 8, 5, 8, 17, 6, 9, 8] %}
 {% set rule_heads = tr("For | What to consider") %}
@@ -177,6 +177,7 @@
 {%- endcall %}
 {% endif %}
 {% if sheet.enhancements %}{{ techniques_table(tr("Enhancements"), sheet.enhancements) }}{% endif %}
+{% if sheet.groups %}{{ techniques_table(tr("Magical groups"), sheet.groups) }}{% endif %}
 {% endif %}
 
 {% if sheet.complex_forms or sheet.sprites or sheet.resonance_actions %}{% set number.n = number.n + 1 %}

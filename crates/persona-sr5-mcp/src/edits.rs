@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::ops::RangeInclusive;
 
 mod gear_details;
@@ -6,8 +7,9 @@ mod magic;
 
 use persona_sr5_core::character::{
     Career, Character, ComplexFormPick, Contact, Creation, CreationMethod, DrugPhase, Formula,
-    GearPick, Grip, InPlay, Initiation, KnowledgeKind, Level, Loaded, MENTOR_SPIRIT, MentorSide,
-    PowerPick, Priority, QualityPick, RitualPick, Side, SpritePick, WeaponModification, is_way,
+    GearPick, Grip, InPlay, Initiation, KnowledgeKind, Level, Loaded, MENTOR_SPIRIT, MagicalGroup,
+    MentorSide, PowerPick, Priority, QualityPick, RitualPick, Side, SpritePick, Stricture,
+    WeaponModification, is_way,
 };
 use persona_sr5_core::edit::{self, gear, qualities};
 use persona_sr5_core::names::asked_detail;
@@ -201,6 +203,30 @@ pub enum Edit {
         group: Option<bool>,
         ordeal: Option<bool>,
         schooling: Option<bool>,
+    },
+    /// Bonds the character to a magical group with the ritual Group Bond, for 5 Karma. Without
+    /// one, now or earlier, no initiation gets the discount for a group.
+    JoinGroup {
+        group: MagicalGroup,
+    },
+    /// Changes what is known of a magical group; free, and not logged in play.
+    SetGroup {
+        /// Its place in `group` of `magic`.
+        group: usize,
+        name: Option<String>,
+        /// Nuyen a month, or a year with `dues-per-year`.
+        dues: Option<u32>,
+        dues_per_year: Option<bool>,
+        /// All of them; `true` for one that is broken and not atoned for. Each such adds 1 to
+        /// the Drain of all magical skills.
+        strictures: Option<BTreeMap<Stricture, bool>>,
+    },
+    LeaveGroup {
+        /// Its place in `group` of `magic`.
+        group: usize,
+        /// In play only: `bought` when a ritual cut the bond for 1 Karma, `given` when the group
+        /// itself is over, else joining it is taken back.
+        in_play: Option<InPlay>,
     },
     /// Takes back the newest initiate grade, Karma and nuyen included; in play none from creation.
     TakeBackInitiation {},
@@ -642,6 +668,7 @@ fn in_play(c: &Character, edit: &Edit) -> Result<InPlay, String> {
     let (how, goods) = match edit {
         Edit::AddContact { in_play, .. }
         | Edit::RemoveContact { in_play, .. }
+        | Edit::LeaveGroup { in_play, .. }
         | Edit::AddQuality { in_play, .. }
         | Edit::SetQuality { in_play, .. }
         | Edit::RemoveQuality { in_play, .. }
@@ -900,11 +927,36 @@ fn make(
             schooling,
         } => {
             within("the grade", *grade, magic::initiation_range(rules, c)?)?;
+            magic::check_discount(c, *group == Some(true))?;
             edit::set_initiation(c, *grade, |i| {
                 i.group = group.unwrap_or(i.group);
                 i.ordeal = ordeal.unwrap_or(i.ordeal);
                 i.schooling = schooling.unwrap_or(i.schooling);
             });
+        }
+        Edit::JoinGroup { group } => magic::join_group(rules, c, group)?,
+        Edit::SetGroup {
+            group: place,
+            name,
+            dues,
+            dues_per_year,
+            strictures,
+        } => {
+            let old = at(&magic::of(c)?.groups, *place, "magical group")?.clone();
+            let group = MagicalGroup {
+                name: name.as_ref().unwrap_or(&old.name).clone(),
+                dues: dues.unwrap_or(old.dues),
+                dues_per_year: dues_per_year.unwrap_or(old.dues_per_year),
+                strictures: strictures.as_ref().unwrap_or(&old.strictures).clone(),
+            };
+            if let Some(problem) = c.magical_group_problem(rules, &group.name, Some(*place)) {
+                return Err(problem.into());
+            }
+            edit::set_group(c, *place, |g| *g = group);
+        }
+        Edit::LeaveGroup { group, .. } => {
+            at(&magic::of(c)?.groups, *group, "magical group")?;
+            edit::leave_group(c, *group);
         }
         Edit::TakeBackInitiation {} => {
             magic::initiation_range(rules, c)?;

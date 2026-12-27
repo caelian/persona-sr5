@@ -62,6 +62,9 @@ pub struct CreationRules {
     /// Off that for each of a group, an ordeal and schooling.
     pub initiation_discount_percent: u8,
     pub initiation_schooling_nuyen: u32,
+    /// Karma for the bond to a magical group, and to be free of it again.
+    pub group_bond: u16,
+    pub group_leave: u16,
     pub karma_carry_over_max: u16,
     /// Of an item of gear.
     pub gear_rating_max: u8,

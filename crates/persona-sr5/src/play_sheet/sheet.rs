@@ -39,6 +39,7 @@ pub(super) struct Sheet {
     enchantments: Vec<Listed>,
     powers: Vec<Power>,
     enhancements: Vec<Listed>,
+    groups: Vec<Listed>,
     complex_forms: Vec<ComplexForm>,
     /// What their codes mean, by column.
     form_codes: Vec<Line>,
@@ -546,7 +547,7 @@ impl Sheet {
                     let spell = spells.find(|s| s.id == f.id && s.category == category)?;
                     let drain = match skill {
                         "skill/spellcasting" => character.spellcasting_drain(rules, spell),
-                        _ => spell.drain,
+                        _ => character.preparation_drain(spell),
                     };
                     Some(SpellFormula {
                         formula: Formula {
@@ -661,6 +662,11 @@ impl Sheet {
             connection: contact.connection,
             loyalty: contact.loyalty,
         });
+        let groups = character.magical_groups().iter().map(|group| Listed {
+            name: group.name.clone(),
+            source: None,
+            remarks: group_lines(character, group),
+        });
         Sheet {
             name: match character.name.trim() {
                 "" => tr!("Unnamed").into(),
@@ -695,6 +701,7 @@ impl Sheet {
             enchantments: techniques("enchantments", magic.map(|m| &m.enchantments)),
             powers: powers(rules, character),
             enhancements: techniques("enhancements", magic.map(|m| &m.enhancements)),
+            groups: groups.collect(),
             complex_forms: forms.collect(),
             form_codes: form_codes(&threaded),
             sprites: sprites.collect(),

@@ -26,6 +26,7 @@ pub enum InPlay {
 pub(super) enum Thing<'a> {
     Quality(&'a QualityPick),
     Contact(&'a Contact),
+    Group(&'a str),
     Gear(&'a GearPick),
     Lifestyle(&'a LifestylePick),
 }
@@ -44,6 +45,9 @@ impl Advance {
             }
             Advance::Contact { before, after } => {
                 Some([before, after].map(|contact| contact.as_ref().map(Thing::Contact)))
+            }
+            Advance::Group { before, after } => {
+                Some([before, after].map(|name| name.as_deref().map(Thing::Group)))
             }
             Advance::Gear { before, after } => {
                 Some([before, after].map(|pick| pick.as_deref().map(Thing::Gear)))
@@ -257,6 +261,38 @@ impl Character {
         }
     }
 
+    /// Whoever joins a magical group pays for the bond, and again to be free of it; not when the
+    /// group itself is over (SG p.129-130, SG-DE p.150-151).
+    pub(super) fn log_groups(
+        &self,
+        before: &Character,
+        rules: &Rules,
+        career: &mut Career,
+        how: InPlay,
+    ) {
+        let names = |c: &Character| -> Vec<String> {
+            let groups = c.magical_groups().iter();
+            groups.map(|g| g.name.clone()).collect()
+        };
+        let [old, new] = [before, self].map(names);
+        // Without one more or less, it is the same one under a new name.
+        let as_many = old.len() == new.len();
+        for (old, new) in changed(&old, &new, |_, _| as_many) {
+            let (karma, how) = match (old, new) {
+                (Some(old), Some(new)) => {
+                    career.rename_group(old, new);
+                    continue;
+                }
+                // Back in a group one has left is a new bond, and doesn't take the leaving back.
+                (None, _) if how == InPlay::Edited => (rules.creation.group_bond, InPlay::Bought),
+                (None, _) => (rules.creation.group_bond, how),
+                (_, None) => (rules.creation.group_leave, how),
+            };
+            let [before, after] = [old, new].map(Option::<&_>::cloned);
+            career.change(Advance::Group { before, after }, karma.into(), how);
+        }
+    }
+
     /// A bond returns its Karma only when bonding is taken back, not when it is broken or the
     /// focus is gone (user 2026-12-27).
     pub(super) fn log_foci(
@@ -370,6 +406,29 @@ impl Advance {
 }
 
 impl Career {
+    /// Whether a magical group was joined in play, be it one left since.
+    pub(in crate::character) fn joined_group(&self) -> bool {
+        let mut advances = self.log.iter().filter_map(|e| e.advance.as_ref());
+        advances.any(|a| matches!(a, Advance::Group { after: Some(_), .. }))
+    }
+
+    /// The entry of when it was joined is about the new name.
+    fn rename_group(&mut self, old: &str, name: &str) {
+        let joined = self
+            .log
+            .iter_mut()
+            .rev()
+            .find_map(|e| match &mut e.advance {
+                Some(Advance::Group {
+                    after: Some(after), ..
+                }) if after == old => Some(after),
+                _ => None,
+            });
+        if let Some(joined) = joined {
+            name.clone_into(joined);
+        }
+    }
+
     /// Its entries, from the newest back to when it came, are about the new name.
     fn rename_contact(&mut self, old: &Contact, name: &str) {
         let mut now = old.clone();

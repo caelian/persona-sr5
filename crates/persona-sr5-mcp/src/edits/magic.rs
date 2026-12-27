@@ -1,4 +1,4 @@
-use persona_sr5_core::character::{Initiation, MYSTIC_ADEPT, Magic};
+use persona_sr5_core::character::{Initiation, MYSTIC_ADEPT, Magic, MagicalGroup};
 use persona_sr5_core::rules::{Drake, Technique};
 
 use super::*;
@@ -104,6 +104,7 @@ pub fn initiate(rules: &Rules, c: &mut Character, initiation: Initiation) -> Res
     if let Some(problem) = c.initiation_problem(rules) {
         return Err(problem.into());
     }
+    check_discount(c, initiation.group)?;
     let id = &initiation.metamagic;
     let metamagic = initiation.metamagic(rules);
     let metamagic = metamagic.ok_or_else(|| format!("no `{id}` in metamagics"))?;
@@ -111,6 +112,22 @@ pub fn initiate(rules: &Rules, c: &mut Character, initiation: Initiation) -> Res
         return Err(format!("the character can't learn `{id}`, or not again"));
     }
     checked(rules, c, |c| edit::initiate(c, initiation))
+}
+
+/// Refuses the discount for a group to who never was in one.
+pub fn check_discount(c: &Character, group: bool) -> Result<(), String> {
+    match group && !c.had_magical_group() {
+        true => Err("no magical group to initiate with; `join-group` first".into()),
+        false => Ok(()),
+    }
+}
+
+pub fn join_group(rules: &Rules, c: &mut Character, group: &MagicalGroup) -> Result<(), String> {
+    if let Some(problem) = c.magical_group_problem(rules, &group.name, None) {
+        return Err(problem.into());
+    }
+    edit::join_group(c, group.clone());
+    Ok(())
 }
 
 /// The grades to change or take back, if there are any.

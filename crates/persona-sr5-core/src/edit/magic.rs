@@ -230,6 +230,29 @@ pub fn set_initiation(c: &mut Character, grade: u8, change: impl FnOnce(&mut Ini
     }
 }
 
+/// Bonds the character to a magical group.
+pub fn join_group(c: &mut Character, group: MagicalGroup) {
+    if let Some(m) = &mut c.magic {
+        m.groups.push(group);
+    }
+}
+
+/// Changes what is known of a group; its bond stays.
+pub fn set_group(c: &mut Character, place: usize, change: impl FnOnce(&mut MagicalGroup)) {
+    let groups = c.magic.as_mut().map(|m| &mut m.groups);
+    if let Some(group) = groups.and_then(|all| all.get_mut(place)) {
+        change(group);
+    }
+}
+
+pub fn leave_group(c: &mut Character, place: usize) {
+    if let Some(m) = &mut c.magic
+        && place < m.groups.len()
+    {
+        m.groups.remove(place);
+    }
+}
+
 /// The skill's pick rises to `rating` at least; its points stay within the ranks
 /// above the free rating.
 pub fn add_free_skill(c: &mut Character, id: String, rating: u8, free: u8) {

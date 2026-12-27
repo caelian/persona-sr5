@@ -1620,6 +1620,23 @@ fn an_agent_initiates_the_character() {
     edit(&server, json!([invocation, govi, forget]), true).unwrap();
     let absorption = json!([{ "edit": "initiate", "metamagic": "metamagic/absorption" }]);
     refused(&server, absorption);
+    // A group only helps whoever is bonded to one.
+    let with_group = json!({ "edit": "set-initiation", "grade": 1, "group": true });
+    let join = |name: &str| json!({ "edit": "join-group", "group": { "name": name, "dues": 50 } });
+    refused(&server, json!([with_group, join(" ")]));
+    refused(&server, json!([{ "edit": "leave-group", "group": 0 }]));
+    let broken = json!({ "edit": "set-group", "group": 0, "strictures": { "secrecy": true } });
+    let answer = edit(&server, json!([join("Lodge"), with_group, broken]), true).unwrap();
+    let changes = answer["changes"].to_string();
+    assert!(
+        changes.contains("Magical group Lodge joined (-5 Karma)"),
+        "{changes}"
+    );
+    let error = edit(&server, json!([join("Lodge"), join("Lodge")]), true).unwrap_err();
+    assert!(error.contains("of that name"), "{error}");
+    let leave = json!({ "edit": "leave-group", "group": 0, "in-play": "bought" });
+    let answer = edit(&server, json!([join("Lodge"), leave]), true).unwrap();
+    assert_eq!(answer["budgets"]["karma"]["spent"], 11 + 5 + 1);
     let more = json!([
         { "edit": "set-initiation", "grade": 1, "schooling": false },
         { "edit": "initiate", "metamagic": "metamagic/masking" },

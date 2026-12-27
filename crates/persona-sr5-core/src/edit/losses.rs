@@ -297,6 +297,15 @@ fn magic_losses(rules: &Rules, old: &Magic, new: Option<&Magic>) -> Vec<Loss> {
         let label = name("metamagics", &initiation.metamagic);
         lost.push(Loss::entry("initiation", label));
     }
+    let groups = |m: &Magic| {
+        m.groups
+            .iter()
+            .map(|g| format!("\"{}\"", g.name))
+            .collect::<Vec<_>>()
+    };
+    let [old_groups, kept_groups] = [old, kept].map(groups);
+    let left = gone(&old_groups, &kept_groups);
+    lost.extend(left.map(|group| Loss::entry("group", group.clone())));
     if old.power_points.is_some() && kept.power_points.is_none() {
         lost.push(tr!("Power Points bought").to_owned().into());
     }

@@ -693,6 +693,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
     });
     let upkeep = c.upkeep(rules);
     let upkeep: u32 = upkeep.iter().map(|(_, cost)| cost).sum();
+    let upkeep = upkeep.saturating_add(c.group_dues());
     let limbs = c.working_limbs(rules).map(|(pick, _)| {
         json!({
             "limb": gear_label(rules, pick),
@@ -967,6 +968,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
         "cyberlimbs": limbs.collect::<Vec<_>>(),
         "lifestyles": lifestyles.collect::<Vec<_>>(),
         "other-upkeep-a-month": upkeep,
+        "drain-from-broken-strictures": c.stricture_drain(),
         "tests": tests.collect::<Vec<_>>(),
         "situational": situational.collect::<Vec<_>>(),
         "skills": skills.collect::<Vec<_>>(),

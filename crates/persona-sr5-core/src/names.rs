@@ -4,7 +4,7 @@ use crate::character::{
     Advance, Base, BasePart, Bonus, Character, ComplexFormPick, Contact, CreationMethod,
     EntertainmentPick, Entry, Essence, Formula, GearPick, Initiative, KnowledgeKind, Level,
     LifestylePick, MentorSide, PowerPick, QualityPick, RitualPick, Scope, Side, Source,
-    Specialized, changed_part, ritual_spirit,
+    Specialized, Stricture, changed_part, ritual_spirit,
 };
 use crate::rules::{
     AdeptPower, Attribute, Book, GearChoice, Limit, MatrixAttribute, QualityKind, RAW, Rules,
@@ -295,6 +295,13 @@ pub fn entry_label(rules: &Rules, entry: &Entry) -> String {
         Advance::Quality { before, after } => {
             quality_change(rules, before.as_deref(), after.as_deref())
         }
+        Advance::Group { before, after } => match (before, after) {
+            (_, Some(name)) => tr!("Magical group {name} joined", name),
+            (name, None) => {
+                let name = name.as_deref().unwrap_or("");
+                tr!("Magical group {name} left", name)
+            }
+        },
         Advance::Contact { before, after } => contact_change(before.as_ref(), after.as_ref()),
         Advance::Gear { before, after } => {
             gear_change(rules, before.as_deref(), after.as_deref(), entry.nuyen)
@@ -476,6 +483,22 @@ pub fn entry_text(rules: &Rules, entry: &Entry) -> String {
         (true, _) => sums.join(", "),
         (_, true) => what,
         _ => format!("{what} ({})", sums.join(", ")),
+    }
+}
+
+pub fn stricture_name(s: Stricture) -> &'static str {
+    match s {
+        Stricture::Attendance => tr!("Attendance"),
+        Stricture::Belief => tr!("Belief"),
+        Stricture::Deed => tr!("Deed"),
+        Stricture::Dues => tr!("Dues"),
+        Stricture::ExclusiveMembership => tr!("Exclusive membership"),
+        Stricture::ExclusiveRitual => tr!("Exclusive ritual"),
+        Stricture::Fraternity => tr!("Fraternity"),
+        Stricture::Geasa => tr!("Geasa"),
+        Stricture::Obedience => tr!("Obedience"),
+        Stricture::Secrecy => tr!("Secrecy"),
+        Stricture::Service => tr!("Service to the group"),
     }
 }
 

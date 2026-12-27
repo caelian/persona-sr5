@@ -551,7 +551,7 @@ impl Character {
         cost.saturating_add(more.saturating_mul(pick.quantity.into()))
     }
 
-    /// What gear, lifestyles and schooling cost; in play what was paid or lost since creation.
+    /// What gear, lifestyles, schooling and the dues of magical groups cost; in play what was paid or lost since creation.
     pub fn nuyen_spent(&self, rules: &Rules) -> u32 {
         if let Some(career) = &self.career {
             return career.nuyen_spent(rules);
@@ -562,6 +562,7 @@ impl Character {
         gear.saturating_add(self.lifestyle_nuyen(rules))
             .saturating_add(upkeep)
             .saturating_add(schooling)
+            .saturating_add(self.group_dues())
     }
 
     /// Whether the implant is in the body and switched on.
