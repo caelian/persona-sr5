@@ -5,7 +5,7 @@ use serde::de::DeserializeOwned;
 use toml::{Table, Value};
 
 use crate::changes::document;
-use crate::character::{Career, Character, CreationMethod, NATURAL, Side, SkillPick};
+use crate::character::{Career, Character, CreationMethod, Initiation, NATURAL, Side, SkillPick};
 use crate::edit::{Gone, attribute_start, found_losses};
 use crate::language::{in_sentence, translated};
 use crate::names::*;
@@ -369,6 +369,7 @@ impl Wording<'_> {
             (_, "type", _) => "magic-types",
             (_, "aspect" | "group", _) => "skill-groups",
             (_, "tradition", _) => "traditions",
+            (_, "metamagic", _) => "metamagics",
             (_, "skill" | "free-skills", _) => "skills",
             (_, "element", _) => "elements",
             (_, "matrix-action", _) => "matrix-actions",
@@ -397,6 +398,9 @@ impl Wording<'_> {
             "complex-form" => typed(entry).map(|p| form_label(rules, &p)),
             "quality" => Some(display_name(rules, "qualities", id(table))),
             "sprite" => Some(display_name(rules, "sprites", id(table))),
+            "initiation" => {
+                typed(entry).map(|i: Initiation| display_name(rules, "metamagics", &i.metamagic))
+            }
             _ => None,
         };
         let name = || table.get("name").and_then(Value::as_str).unwrap_or("");

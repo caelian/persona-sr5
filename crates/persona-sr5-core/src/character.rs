@@ -31,6 +31,7 @@ mod essence;
 mod foci;
 mod gear;
 mod implants;
+mod initiation;
 mod karma;
 mod lifestyles;
 mod limbs;
@@ -345,12 +346,17 @@ impl Character {
     }
 
     /// Natural maximum after metatype and quality effects, for Magic and Resonance
-    /// the creation maximum less the Essence loss; `None` for an unknown metatype.
+    /// the creation maximum less the Essence loss, and for Magic the initiate grade on top
+    /// (Core p.325 / GRW p.324); `None` for an unknown metatype.
     pub fn attribute_max(&self, rules: &Rules, attribute: Attribute) -> Option<u8> {
         let metatype = rules.metatype(&self.metatype)?;
         let base = match attribute {
             Attribute::Magic | Attribute::Resonance => rules.creation.magic_max,
             _ => metatype.attributes.get(attribute)?.max,
+        };
+        let grade = match attribute {
+            Attribute::Magic => self.initiate_grade(),
+            _ => 0,
         };
         let bonus = self.modifier(rules, |stat, pick| match stat {
             Stat::AttributeMax(r) => i32::from(names(r, pick, attribute)),
@@ -360,7 +366,7 @@ impl Character {
             Attribute::Magic | Attribute::Resonance => self.essence_loss(rules),
             _ => 0,
         };
-        Some((i32::from(base) + bonus - i32::from(loss)).clamp(0, 255) as u8)
+        Some((i32::from(base) + i32::from(grade) + bonus - i32::from(loss)).clamp(0, 255) as u8)
     }
 }
 

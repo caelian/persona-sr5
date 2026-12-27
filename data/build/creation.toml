@@ -16,6 +16,12 @@ loyalty-max = 6
 # Karma for one more Power Point of a mystic adept, up to Magic; 0 for none, as written:
 # Core p.279 / GRW p.276. See options/power-points-in-play.toml.
 power-point-in-play = 5
+# Karma for a grade of initiation: base + grade x per-grade; Core p.325 / GRW p.324. A group, an
+# ordeal and schooling each take this many percent off; SG p.140 / SG-DE p.164.
+initiation-base = 10
+initiation-per-grade = 3
+initiation-discount-percent = 10
+initiation-schooling-nuyen = 10000
 # Core p.98 / GRW p.101.
 karma-carry-over-max = 7
 # Rating of gear; Core p.418 / GRW p.420.

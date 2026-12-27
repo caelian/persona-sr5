@@ -198,6 +198,29 @@ pub fn learn<T: PartialEq>(c: &mut Character, list: fn(&mut Magic) -> &mut Vec<T
     }
 }
 
+/// Reaches the next initiate grade, with what it gives.
+pub fn initiate(c: &mut Character, initiation: Initiation) {
+    if let Some(m) = &mut c.magic {
+        m.initiations.push(initiation);
+    }
+}
+
+/// As if the newest grade never was.
+pub fn take_back_initiation(c: &mut Character) {
+    if let Some(m) = &mut c.magic {
+        m.initiations.pop();
+    }
+}
+
+/// Changes what made a grade cheaper; its metamagic stays.
+pub fn set_initiation(c: &mut Character, grade: u8, change: impl FnOnce(&mut Initiation)) {
+    let place = usize::from(grade).checked_sub(1);
+    let initiations = c.magic.as_mut().map(|m| &mut m.initiations);
+    if let Some(initiation) = initiations.zip(place).and_then(|(all, i)| all.get_mut(i)) {
+        change(initiation);
+    }
+}
+
 /// The skill's pick rises to `rating` at least; its points stay within the ranks
 /// above the free rating.
 pub fn add_free_skill(c: &mut Character, id: String, rating: u8, free: u8) {

@@ -63,8 +63,8 @@ fn log(rules: &Rules, character: &Character, career: &Career, cx: &mut Context<P
     };
     let mut rows = vec![titles];
     let special = character.magic_start(rules).map(|(attribute, _)| attribute);
-    let tolls: Vec<_> = career.tolls(rules).collect();
-    for (i, (entry, toll)) in career.log.iter().zip(tolls).enumerate().rev() {
+    let tolls: Vec<_> = career.tolls(rules).zip(career.grades_lost(rules)).collect();
+    for (i, (entry, (toll, grades))) in career.log.iter().zip(tolls).enumerate().rev() {
         let kind = match entry.advance {
             Some(_) => "",
             None if entry.karma < 0 || entry.nuyen < 0 => tr!("Loss"),
@@ -76,6 +76,8 @@ fn log(rules: &Rules, character: &Character, career: &Career, cx: &mut Context<P
         };
         let kind = (!kind.is_empty()).then(|| kind.to_owned());
         let about = kind.into_iter().chain(toll_text(toll, special));
+        let grades = (grades > 0).then(|| tr!("Initiate grade -{grades}", grades));
+        let about = about.chain(grades);
         let about: Vec<_> = about.chain(entry.training_text()).collect();
         let about = about.join(" · ");
         let mut last = cell(REMOVE).flex_none();

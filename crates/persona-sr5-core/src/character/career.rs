@@ -8,6 +8,7 @@ use crate::names::skill_label;
 mod changes;
 mod essence;
 mod goods;
+mod initiation;
 mod training;
 
 pub use changes::InPlay;
@@ -110,6 +111,11 @@ pub enum Advance {
     /// One a mystic adept bought.
     PowerPoint {
         points: u8,
+    },
+    /// Up to this grade.
+    Initiation {
+        grade: u8,
+        initiation: Initiation,
     },
     /// Gained without `before`, gone without `after`.
     Quality {
@@ -533,6 +539,7 @@ impl Character {
             |_| price,
             |points| Advance::PowerPoint { points },
         );
+        career.log_initiations(before.initiations(), self.initiations(), rules);
     }
 
     /// The rating all members of the group are at, when it can be raised as a group: they

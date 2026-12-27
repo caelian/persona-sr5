@@ -818,3 +818,172 @@ fn what_came_and_went_often_is_no_puzzle() {
     c.change_in_play(&rules, InPlay::Edited, |c| c.gear.clear());
     assert_eq!(c.career.unwrap().log.len(), 101);
 }
+
+fn initiation(metamagic: &str) -> Initiation {
+    Initiation {
+        metamagic: format!("metamagic/{metamagic}"),
+        ..Initiation::default()
+    }
+}
+
+fn metamagics(c: &Character) -> Vec<&str> {
+    let ids = c.initiations().iter().map(|i| &*i.metamagic);
+    ids.map(|id| id.trim_start_matches("metamagic/")).collect()
+}
+
+#[test]
+fn a_grade_costs_less_for_each_discount() {
+    let (rules, _) = rules_and_human();
+    let price = |grade, group, ordeal, schooling| {
+        let initiation = Initiation {
+            group,
+            ordeal,
+            schooling,
+            ..Initiation::default()
+        };
+        initiation.karma(&rules, grade)
+    };
+    assert_eq!(
+        [1, 2, 3].map(|g| price(g, false, false, false)),
+        [13, 16, 19]
+    );
+    // 11.7, 10.4, 9.1 and 13.3, each rounded up once.
+    assert_eq!(price(1, true, false, false), 12);
+    assert_eq!(price(1, true, true, false), 11);
+    assert_eq!(price(1, true, true, true), 10);
+    assert_eq!(price(3, true, true, true), 14);
+    // Exact ones stay as they are.
+    let tens = Initiation {
+        ordeal: true,
+        ..Initiation::default()
+    };
+    assert_eq!(tens.karma(&rules, 10), 36);
+}
+
+#[test]
+fn initiation_raises_the_magic_maximum() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    let max = |c: &Character| c.attribute_max(&rules, Attribute::Magic);
+    let schooled = Initiation {
+        schooling: true,
+        ..initiation("centering")
+    };
+    let nuyen = |c: &Character| i64::from(c.nuyen(&rules)) - i64::from(c.nuyen_spent(&rules));
+    let had = nuyen(&c);
+    assert_eq!(max(&c), Some(6));
+    assert_eq!(edited(&rules, &mut c, |c| initiate(c, schooled)), -12);
+    assert_eq!(
+        edited(&rules, &mut c, |c| initiate(c, initiation("masking"))),
+        -16
+    );
+    assert_eq!((max(&c), nuyen(&c)), (Some(8), had - 10_000));
+    let entry = c.career.as_ref().unwrap().log.last().unwrap();
+    let test = "Arcana + Intuition [Astral] (2, 1 month)";
+    assert_eq!(entry.training_text().as_deref(), Some(test));
+    // Cheaper after all, and without the school.
+    let alone = |i: &mut Initiation| (i.ordeal, i.schooling) = (true, false);
+    assert_eq!(edited(&rules, &mut c, |c| set_initiation(c, 1, alone)), 0);
+    assert_eq!(nuyen(&c), had);
+    let group = |i: &mut Initiation| i.group = true;
+    assert_eq!(edited(&rules, &mut c, |c| set_initiation(c, 2, group)), 1);
+    assert_eq!(edited(&rules, &mut c, take_back_initiation), 15);
+    assert_eq!(edited(&rules, &mut c, take_back_initiation), 12);
+    assert_eq!((max(&c), c.initiate_grade()), (Some(6), 0));
+    assert!(c.career.unwrap().log.iter().all(|e| e.advance.is_none()));
+}
+
+#[test]
+fn what_initiation_may_give() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    let offered = |c: &Character| -> Vec<String> {
+        let all = rules.metamagics.iter();
+        let ids = all.filter(|m| c.may_learn_metamagic(&rules, m));
+        ids.map(|m| m.id.replace("metamagic/", "")).collect()
+    };
+    let has = |c: &Character, id: &str| offered(c).iter().any(|o| o == id);
+    let errors = |c: &Character| c.problems(&rules).errors.texts();
+    assert!(!has(&c, "power-point") && has(&c, "centering"));
+    for id in ["centering", "masking", "shielding", "fixation"] {
+        assert_eq!(c.initiation_problem(&rules), None);
+        edited(&rules, &mut c, |c| initiate(c, initiation(id)));
+    }
+    assert!(!has(&c, "centering"));
+    assert!(!errors(&c).iter().any(|e| e.contains("nitiat")));
+    assert!(c.initiation_problem(&rules).is_some());
+    let twice = |c: &mut Character| initiate(c, initiation("centering"));
+    let mut again = c.clone();
+    edited(&rules, &mut again, twice);
+    let problem = "metamagic `metamagic/centering`: listed twice";
+    assert_eq!(again.check(&rules).texts(), [problem]);
+    edited(&rules, &mut c, |c| initiate(c, initiation("power-point")));
+    let errors = errors(&c);
+    for problem in [
+        "metamagic `metamagic/power-point`: requirements not met",
+        "initiate grade: 5, at most Magic 4",
+    ] {
+        assert!(errors.iter().any(|e| e == problem), "{errors:?}");
+    }
+    let (_, mut new) = rules_and_human();
+    assert!(new.initiation_problem(&rules).is_some());
+    new.magic.clone_from(&started(&rules).magic);
+    assert!(new.initiation_problem(&rules).is_some());
+}
+
+#[test]
+fn adepts_take_power_points_for_grades() {
+    let (rules, _) = rules_and_human();
+    for (kind, bought, points) in [
+        ("magic-type/adept", None, 6.0),
+        ("magic-type/mystic-adept", Some(2), 4.0),
+    ] {
+        let mut c = started(&rules);
+        c.career = None;
+        let magic = c.magic.as_mut().unwrap();
+        magic.kind = kind.into();
+        magic.power_points = bought;
+        begin(&mut c);
+        for _ in 0..2 {
+            edited(&rules, &mut c, |c| initiate(c, initiation("power-point")));
+        }
+        assert_eq!(c.power_points(&rules).1, points, "{kind}");
+        let errors = c.problems(&rules).errors.texts();
+        assert!(
+            !errors.iter().any(|e| e.contains("metamagic")),
+            "{errors:?}"
+        );
+    }
+}
+
+#[test]
+fn a_grade_lost_with_magic_is_gone() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    for id in ["centering", "masking", "shielding", "fixation"] {
+        edited(&rules, &mut c, |c| initiate(c, initiation(id)));
+    }
+    let left = c.karma_budget(&rules);
+    implant(&rules, &mut c, EYES, 4);
+    // No Karma back, and none with Magic raised again.
+    assert_eq!(c.karma_budget(&rules), left);
+    assert_eq!(metamagics(&c), ["centering", "masking", "shielding"]);
+    raise(&rules, &mut c, 4);
+    assert_eq!(metamagics(&c), ["centering", "masking", "shielding"]);
+    let lost = c.career.as_ref().unwrap().grades_lost(&rules);
+    assert_eq!(lost, [0, 0, 0, 0, 0, 1, 0]);
+    assert_eq!(
+        edited(&rules, &mut c, |c| initiate(c, initiation("masking"))),
+        -22
+    );
+    let toml = c.to_toml().unwrap();
+    assert_eq!(Character::from_toml(&toml).unwrap(), c);
+    // Without the loss the last one is a fifth grade, for 25.
+    edited(&rules, &mut c, take_back_initiation);
+    edited(&rules, &mut c, |c| initiate(c, initiation("quickening")));
+    let whole = edited(&rules, &mut c, |c| c.gear.clear());
+    assert_eq!(c.initiate_grade(), 5);
+    assert_eq!(metamagics(&c)[3..], ["fixation", "quickening"]);
+    // Magic 5 for 25 instead of 4 for 20, and 25 instead of 22.
+    assert_eq!(whole, -8);
+}

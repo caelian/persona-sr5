@@ -1,4 +1,5 @@
 use super::*;
+use persona_sr5_core::character::Initiation;
 use persona_sr5_core::rules::{SpellDuration, SpellType};
 
 /// The left column's width on the Magic tab.
@@ -61,6 +62,9 @@ pub(super) fn magic(
     }
     if powers {
         left = left.children(power_bonuses(rules, character, cx));
+    }
+    if character.career.is_some() || !magic.initiations.is_empty() {
+        right = right.child(initiation_list(rules, character, cx));
     }
     let page = columns(FORM, left, right).text_sm();
     if !split {
@@ -188,6 +192,96 @@ fn bought_points(rules: &Rules, character: &Character, cx: &mut Context<Persona>
     )
     .into_any_element()
 }
+
+/// The initiate grades with what they gave and what made them cheaper; the newest can go.
+fn initiation_list(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
+    let name = |id: &str| display_name(rules, "metamagics", id);
+    let grade = character.initiate_grade();
+    let discounts: [(&str, &str, Discount); 3] = [
+        ("group", tr!("Group"), |i| &mut i.group),
+        ("ordeal", tr!("Ordeal"), |i| &mut i.ordeal),
+        ("schooling", tr!("Schooling"), |i| &mut i.schooling),
+    ];
+    let discount =
+        |place: u8, i: &Initiation, (id, label, field): (&str, &str, Discount), cx: &mut _| {
+            let mut only = Initiation::default();
+            *field(&mut only) = true;
+            let percent = rules.creation.initiation_discount_percent;
+            let about = match only.nuyen(rules) {
+                0 => tr!("{percent} % less Karma", percent),
+                price => {
+                    let price = signed_nuyen(price.into());
+                    tr!("{percent} % less Karma for {price}", percent, price)
+                }
+            };
+            let id = format!("initiation-{place}-{id}");
+            let on = *field(&mut i.clone());
+            let tick = checkbox(id.clone(), on, cx, move |_, c, on| {
+                set_initiation(c, place, |i| *field(i) = on)
+            });
+            with_tooltip(format!("{id}-about"), about, tick.label(label.to_owned()))
+        };
+    let rows = (1..=grade).zip(character.initiations());
+    let rows = rows.map(|(place, i)| {
+        let remove = (place == grade).then(|| {
+            remove_button(format!("initiation-{place}-remove"), cx, |this, _, cx| {
+                this.edit(cx, take_back_initiation)
+            })
+        });
+        let name = format!("{place}: {}", name(&i.metamagic));
+        ruled_row(cx)
+            .gap_1p5()
+            .pl_2()
+            // Narrower than usual, or the row is too wide in German.
+            .child(name_cell(name, String::new(), false, cx).min_w(px(140.0)))
+            .children(discounts.map(|d| discount(place, i, d, cx)))
+            .child(cell(REMOVE).flex_none().children(remove))
+    });
+    let rows: Vec<_> = rows.collect();
+    let problem = character.initiation_problem(rules);
+    let offers = rules
+        .metamagics
+        .iter()
+        .filter(|m| problem.is_none() && allowed(rules, character, "metamagics", &m.id))
+        .filter(|m| character.may_learn_metamagic(rules, m))
+        .map(|m| {
+            let metamagic = m.id.clone();
+            let add = rules_action(move |_, c| {
+                let metamagic = metamagic.clone();
+                initiate(
+                    c,
+                    Initiation {
+                        metamagic,
+                        ..Initiation::default()
+                    },
+                )
+            });
+            let more = m.unmodelled.then(|| {
+                let text = tr!("Does more, not calculated by the app");
+                (tr!("Also"), text.to_owned())
+            });
+            Offer {
+                about: more
+                    .into_iter()
+                    .chain(source_text(rules, "metamagics", &m.id))
+                    .collect(),
+                ..Offer::new(name(&m.id), Pick::Add(add))
+            }
+        });
+    let add = picker("initiation-add", tr!("Initiate"), offers.collect(), cx);
+    let about = match problem {
+        Some(problem) => problem.to_owned(),
+        None => {
+            let karma = Initiation::default().karma(rules, grade.saturating_add(1));
+            tr!("next grade: {karma} Karma", karma)
+        }
+    };
+    let head = list_head(tr!("Initiation"), about, add.into_iter().collect(), cx);
+    magic_list(head, rows, tr!("No initiate yet"), cx)
+}
+
+/// What an initiation has of one thing that makes it cheaper.
+type Discount = fn(&mut Initiation) -> &mut bool;
 
 /// The free spells swapped for Karma and the free skill group.
 fn priority_gifts(

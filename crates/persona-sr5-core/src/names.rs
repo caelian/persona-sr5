@@ -286,6 +286,10 @@ pub fn entry_label(rules: &Rules, entry: &Entry) -> String {
         Advance::Ritual { pick } => ritual_label(rules, pick),
         Advance::ComplexForm { pick } => form_label(rules, pick),
         Advance::PowerPoint { points } => tr!("Power Point {points}", points),
+        Advance::Initiation { grade, initiation } => {
+            let metamagic = display_name(rules, "metamagics", &initiation.metamagic);
+            tr!("Initiate grade {grade}: {metamagic}", grade, metamagic)
+        }
         Advance::Quality { before, after } => {
             quality_change(rules, before.as_deref(), after.as_deref())
         }

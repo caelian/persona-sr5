@@ -287,6 +287,10 @@ fn magic_losses(rules: &Rules, old: &Magic, new: Option<&Magic>) -> Vec<Loss> {
             Some(_) => {}
         }
     }
+    for initiation in old.initiations.iter().skip(kept.initiations.len()) {
+        let label = name("metamagics", &initiation.metamagic);
+        lost.push(Loss::entry("initiation", label));
+    }
     if old.power_points.is_some() && kept.power_points.is_none() {
         lost.push(tr!("Power Points bought").to_owned().into());
     }

@@ -707,6 +707,24 @@ pub struct Ritual {
     pub requires: Option<Requirement>,
 }
 
+/// Learned with a grade of initiation; Core p.325, GRW p.324.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub struct Metamagic {
+    pub id: String,
+    /// Who may learn it; absent = every initiate.
+    pub requires: Option<Requirement>,
+    /// Whether it can be learned at more than one grade.
+    #[serde(default)]
+    pub repeatable: bool,
+    /// Whether it is a Power Point instead.
+    #[serde(default)]
+    pub power_point: bool,
+    /// Set while the data misses what it does.
+    #[serde(default)]
+    pub unmodelled: bool,
+}
+
 /// What a keyword, category, type or range means for the spells that have all it names, or for
 /// the rituals with the keyword.
 #[derive(Debug, Deserialize)]

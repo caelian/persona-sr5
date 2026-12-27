@@ -1,4 +1,4 @@
-use persona_sr5_core::character::{MYSTIC_ADEPT, Magic};
+use persona_sr5_core::character::{Initiation, MYSTIC_ADEPT, Magic};
 use persona_sr5_core::rules::Drake;
 
 use super::*;
@@ -71,6 +71,20 @@ pub fn set_power_points(rules: &Rules, c: &mut Character, points: u8) -> Result<
     }
     within("the points", points, c.bought_points_range(rules))?;
     of(c)?.power_points = Some(points).filter(|n| *n > 0);
+    Ok(())
+}
+
+pub fn initiate(rules: &Rules, c: &mut Character, initiation: Initiation) -> Result<(), String> {
+    if let Some(problem) = c.initiation_problem(rules) {
+        return Err(problem.into());
+    }
+    let id = &initiation.metamagic;
+    let metamagic = initiation.metamagic(rules);
+    let metamagic = metamagic.ok_or_else(|| format!("no `{id}` in metamagics"))?;
+    if !c.may_learn_metamagic(rules, metamagic) {
+        return Err(format!("the character can't learn `{id}`, or not again"));
+    }
+    edit::initiate(c, initiation);
     Ok(())
 }
 

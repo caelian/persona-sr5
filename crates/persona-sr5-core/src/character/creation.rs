@@ -417,7 +417,12 @@ impl Character {
             let mentor = self.mentor(rules, pick)?;
             Some((tr!("mentor"), &mentor.id, &mentor.requires))
         });
-        for (kind, id, requires) in rituals.chain(spells).chain(mentors) {
+        let metamagics = self.initiations().iter().filter_map(|initiation| {
+            let metamagic = initiation.metamagic(rules)?;
+            Some((tr!("metamagic"), &metamagic.id, &metamagic.requires))
+        });
+        let required = rituals.chain(spells).chain(mentors).chain(metamagics);
+        for (kind, id, requires) in required {
             if !self.meets_requires(rules, requires.as_ref()) {
                 errors.add(
                     Area::Magic,
@@ -639,6 +644,8 @@ impl Character {
                 ),
                 _ => {}
             }
+
+            self.initiation_report(rules, &who, &mut errors);
 
             let forms = magic.complex_forms.len();
             if forms > 0 && self.magic_attribute(rules) != Some(Attribute::Resonance) {

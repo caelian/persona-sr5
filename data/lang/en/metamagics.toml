@@ -1,0 +1,35 @@
+["metamagic/adept-centering"]
+name = "Adept Centering"
+source = { book = "book/sr5", page = 325 }
+
+["metamagic/centering"]
+name = "Centering"
+source = { book = "book/sr5", page = 325 }
+
+["metamagic/fixation"]
+name = "Fixation"
+source = { book = "book/sr5", page = 325 }
+
+["metamagic/flexible-signature"]
+name = "Flexible Signature"
+source = { book = "book/sr5", page = 325 }
+
+["metamagic/masking"]
+name = "Masking"
+source = { book = "book/sr5", page = 326 }
+
+["metamagic/power-point"]
+name = "Power Point"
+source = { book = "book/sr5", page = 326 }
+
+["metamagic/quickening"]
+name = "Quickening"
+source = { book = "book/sr5", page = 326 }
+
+["metamagic/shielding"]
+name = "Shielding"
+source = { book = "book/sr5", page = 326 }
+
+["metamagic/spell-shaping"]
+name = "Spell Shaping"
+source = { book = "book/sr5", page = 326 }

@@ -54,6 +54,12 @@ pub struct CreationRules {
     pub loyalty_max: u8,
     /// Karma per Power Point a mystic adept buys in play; 0 for none.
     pub power_point_in_play: u16,
+    /// Karma for a grade of initiation: this and `initiation_per_grade` x the grade.
+    pub initiation_base: u16,
+    pub initiation_per_grade: u16,
+    /// Off that for each of a group, an ordeal and schooling.
+    pub initiation_discount_percent: u8,
+    pub initiation_schooling_nuyen: u32,
     pub karma_carry_over_max: u16,
     /// Of an item of gear.
     pub gear_rating_max: u8,

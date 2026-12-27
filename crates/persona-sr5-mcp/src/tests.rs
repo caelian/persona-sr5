@@ -1524,6 +1524,65 @@ fn the_app_is_reached_only_with_the_token_and_not_from_web_pages() {
 }
 
 #[test]
+fn an_agent_initiates_the_character() {
+    let server = started();
+    let finished = include_str!("../../persona-sr5-core/src/character/tests/finished.psr5");
+    let finished = Character::parse(finished).unwrap();
+    let seen = revision(&server.desk(), None);
+    server.desk().replace(None, &seen, false, finished).unwrap();
+    let magician = json!([
+        { "edit": "set-skill", "id": "skill/perception", "rating": 0 },
+        { "edit": "set-skill", "id": "skill/gunnery", "rating": 0 },
+        { "edit": "set-magic-type", "id": "magic-type/magician" },
+        { "edit": "set-tradition", "id": "tradition/hermetic" },
+        { "edit": "set-attribute", "attribute": "magic", "rating": 2 },
+    ]);
+    edit(&server, magician, false).unwrap();
+    let centering = json!({ "edit": "initiate", "metamagic": "metamagic/centering" });
+    // Not at creation.
+    refused(&server, json!([centering]));
+    let start = json!([
+        { "edit": "start-career" },
+        { "edit": "add-reward", "note": "Run", "karma": 50, "nuyen": 20000 },
+    ]);
+    edit(&server, start, false).unwrap();
+
+    let schooled = json!([
+        { "edit": "initiate", "metamagic": "metamagic/centering", "ordeal": true, "schooling": true },
+    ]);
+    let answer = edit(&server, schooled, false).unwrap();
+    let logged = json!("Logged: Initiate grade 1: Centering (-11 Karma, -10000 nuyen)");
+    let changes = answer["changes"].as_array().unwrap();
+    assert!(changes.contains(&logged), "{changes:?}");
+    assert_eq!(answer["budgets"]["karma"]["spent"], 11);
+    refused(
+        &server,
+        json!([
+            centering,
+            { "edit": "initiate", "metamagic": "metamagic/power-point" },
+            { "edit": "initiate", "metamagic": "metamagic/nope" },
+            { "edit": "set-initiation", "grade": 0, "group": true },
+            { "edit": "set-initiation", "grade": 2, "group": true },
+        ]),
+    );
+    let more = json!([
+        { "edit": "set-initiation", "grade": 1, "schooling": false },
+        { "edit": "initiate", "metamagic": "metamagic/masking" },
+    ]);
+    let answer = edit(&server, more, false).unwrap();
+    assert_eq!(answer["budgets"]["karma"]["spent"], 12 + 16);
+    // Grade 3 is more than Magic.
+    refused(
+        &server,
+        json!([{ "edit": "initiate", "metamagic": "metamagic/shielding" }]),
+    );
+    let back = json!([{ "edit": "take-back-initiation" }, { "edit": "take-back-initiation" }]);
+    let answer = edit(&server, back, false).unwrap();
+    assert_eq!(answer["budgets"]["karma"]["spent"], 0);
+    refused(&server, json!([{ "edit": "take-back-initiation" }]));
+}
+
+#[test]
 fn a_career_logs_what_edits_buy() {
     let server = started();
     // Its points are not spent yet.

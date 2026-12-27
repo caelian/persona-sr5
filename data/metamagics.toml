@@ -1,0 +1,42 @@
+# Metamagics (Core p.325-326, GRW p.324-325), one per grade of initiation.
+# `requires` = who may learn it; `repeatable` = at more than one grade; `power-point` = it is a
+# Power Point instead of a metamagic.
+
+[[metamagic]]
+id = "metamagic/adept-centering"
+requires = { any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }
+unmodelled = true
+
+[[metamagic]]
+id = "metamagic/centering"
+unmodelled = true
+
+[[metamagic]]
+id = "metamagic/fixation"
+unmodelled = true
+
+[[metamagic]]
+id = "metamagic/flexible-signature"
+unmodelled = true
+
+[[metamagic]]
+id = "metamagic/masking"
+unmodelled = true
+
+[[metamagic]]
+id = "metamagic/power-point"
+requires = { any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }
+repeatable = true
+power-point = true
+
+[[metamagic]]
+id = "metamagic/quickening"
+unmodelled = true
+
+[[metamagic]]
+id = "metamagic/shielding"
+unmodelled = true
+
+[[metamagic]]
+id = "metamagic/spell-shaping"
+unmodelled = true

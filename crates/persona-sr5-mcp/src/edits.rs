@@ -6,8 +6,8 @@ mod magic;
 
 use persona_sr5_core::character::{
     Career, Character, ComplexFormPick, Contact, Creation, CreationMethod, DrugPhase, Formula,
-    GearPick, Grip, InPlay, KnowledgeKind, Level, Loaded, MENTOR_SPIRIT, MentorSide, PowerPick,
-    Priority, QualityPick, RitualPick, Side, SpritePick, WeaponModification, is_way,
+    GearPick, Grip, InPlay, Initiation, KnowledgeKind, Level, Loaded, MENTOR_SPIRIT, MentorSide,
+    PowerPick, Priority, QualityPick, RitualPick, Side, SpritePick, WeaponModification, is_way,
 };
 use persona_sr5_core::edit::{self, gear, qualities};
 use persona_sr5_core::names::asked_detail;
@@ -164,6 +164,27 @@ pub enum Edit {
     SetPowerPoints {
         points: u8,
     },
+    /// Reaches the next initiate grade, in play only: at most Magic, for 10 + grade x 3 Karma.
+    /// A group, an ordeal and schooling each take 10 % off; schooling costs 10,000 nuyen.
+    Initiate {
+        /// From `metamagics`; `metamagic/power-point` for a Power Point instead.
+        metamagic: String,
+        #[serde(default)]
+        group: bool,
+        #[serde(default)]
+        ordeal: bool,
+        #[serde(default)]
+        schooling: bool,
+    },
+    /// Changes what made a grade cheaper, and with it what was paid.
+    SetInitiation {
+        grade: u8,
+        group: Option<bool>,
+        ordeal: Option<bool>,
+        schooling: Option<bool>,
+    },
+    /// Takes the newest initiate grade off the log, Karma and nuyen included.
+    TakeBackInitiation {},
     SetAttribute {
         attribute: Attribute,
         rating: Option<u8>,
@@ -831,6 +852,39 @@ fn make(
         }
         Edit::SetSwappedSpells { spells } => magic::set_swapped_spells(rules, c, *spells)?,
         Edit::SetPowerPoints { points } => magic::set_power_points(rules, c, *points)?,
+        Edit::Initiate {
+            metamagic,
+            group,
+            ordeal,
+            schooling,
+        } => {
+            let initiation = Initiation {
+                metamagic: metamagic.clone(),
+                group: *group,
+                ordeal: *ordeal,
+                schooling: *schooling,
+            };
+            magic::initiate(rules, c, initiation)?;
+        }
+        Edit::SetInitiation {
+            grade,
+            group,
+            ordeal,
+            schooling,
+        } => {
+            within("the grade", *grade, 1..=c.initiate_grade())?;
+            edit::set_initiation(c, *grade, |i| {
+                i.group = group.unwrap_or(i.group);
+                i.ordeal = ordeal.unwrap_or(i.ordeal);
+                i.schooling = schooling.unwrap_or(i.schooling);
+            });
+        }
+        Edit::TakeBackInitiation {} => {
+            if c.initiations().is_empty() {
+                return Err("the character is no initiate".into());
+            }
+            edit::take_back_initiation(c);
+        }
         Edit::SetAttribute {
             attribute,
             rating,
