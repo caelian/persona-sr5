@@ -27,7 +27,7 @@ pub type ProfileSource = fn() -> Result<Profiles, String>;
 
 /// The rules and the characters that are worked on.
 pub struct Desk {
-    /// The rules as written.
+    /// The usual rules.
     base: Arc<Rules>,
     /// Asked each time: the app may have changed them.
     profiles: ProfileSource,
@@ -125,7 +125,7 @@ impl Desk {
         Err(format!("{problem}; open are {}", open.join(", ")))
     }
 
-    /// The rules to look things up in, and the character that plays by them. As written
+    /// The rules to look things up in, and the character that plays by them. The usual
     /// while none is open.
     pub fn rules(&self, handle: Option<u32>) -> Result<(&Rules, Option<&Character>), String> {
         if handle.is_none() && self.open.is_empty() {
@@ -139,7 +139,7 @@ impl Desk {
         (self.profiles)().map_err(|e| format!("Persona's settings can't be read: {e}"))
     }
 
-    /// The rules the character plays by; as written while its choices don't resolve,
+    /// The rules the character plays by; as usual while its choices don't resolve,
     /// which is among its problems then.
     fn played_by(&self, c: &Character) -> Result<Arc<Rules>, String> {
         let choices = c.rule_choices(&self.base).unwrap_or_default();

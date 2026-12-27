@@ -69,7 +69,7 @@ pub fn set_power_points(rules: &Rules, c: &mut Character, points: u8) -> Result<
     if points > 0 && of(c)?.kind != MYSTIC_ADEPT {
         return Err("only a mystic adept buys Power Points".into());
     }
-    within("the points", points, 0..=c.natural(rules, Attribute::Magic))?;
+    within("the points", points, c.bought_points_range(rules))?;
     of(c)?.power_points = Some(points).filter(|n| *n > 0);
     Ok(())
 }

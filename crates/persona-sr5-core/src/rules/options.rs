@@ -8,15 +8,31 @@ use super::*;
 /// The choice id that stands for the rules as written.
 pub const RAW: &str = "raw";
 
-/// One disputed rule, from its own file in `options/`; choosing none keeps the rules as
-/// written.
+/// One disputed rule, from its own file in `options/`; choosing none keeps what the data says:
+/// the rules as written, unless there is a `default`.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RuleOption {
     #[serde(skip)]
     pub id: String,
+    /// The id of what the data says where that isn't as written: [`RAW`] is a choice then.
+    pub default: Option<String>,
     #[serde(rename = "choice")]
     pub choices: Vec<Choice>,
+}
+
+impl RuleOption {
+    /// What is played by without a choice.
+    pub fn usual(&self) -> &str {
+        self.default.as_deref().unwrap_or(RAW)
+    }
+
+    /// All there is to choose, the usual one first.
+    pub fn ids(&self) -> impl Iterator<Item = &str> {
+        let raw = self.default.is_some().then_some(RAW);
+        let others = self.choices.iter().map(|c| &*c.id).filter(|id| *id != RAW);
+        std::iter::once(self.usual()).chain(raw).chain(others)
+    }
 }
 
 #[derive(Debug, Deserialize)]
@@ -87,7 +103,7 @@ impl Rules {
     }
 
     /// A copy of the rules with `choices` applied to the data.
-    pub(super) fn with_choices(
+    pub(crate) fn with_choices(
         &self,
         choices: &BTreeMap<String, String>,
     ) -> Result<Rules, Vec<LoadError>> {
@@ -127,14 +143,14 @@ impl Rules {
         Ok(rules)
     }
 
-    /// The choice `choice_id` of option `option_id`; `None` for [`RAW`].
+    /// The choice `choice_id` of option `option_id`; `None` for the usual one.
     pub fn choice(&self, option_id: &str, choice_id: &str) -> Result<Option<&Choice>, String> {
         let option = self
             .options
             .iter()
             .find(|o| o.id == option_id)
             .ok_or_else(|| format!("unknown option `{option_id}`"))?;
-        if choice_id == RAW {
+        if choice_id == option.usual() {
             return Ok(None);
         }
         let choice = option.choices.iter().find(|c| c.id == choice_id);
@@ -158,12 +174,17 @@ impl Rules {
             if option.choices.is_empty() {
                 errors.push(LoadError::new(&file, None, "no choices"));
             }
+            if option.default.is_some() && !option.choices.iter().any(|c| c.id == RAW) {
+                let message = format!("a default, but no choice `{RAW}`");
+                errors.push(LoadError::new(&file, None, message));
+            }
             for (i, choice) in option.choices.iter().enumerate() {
                 let mut problems = Vec::new();
-                if choice.id == RAW {
+                if choice.id == RAW && option.default.is_none() {
                     problems.push(format!("`{RAW}` is reserved for the rules as written"));
                 }
-                if option.choices[..i].iter().any(|c| c.id == choice.id) {
+                let default = option.default.as_ref() == Some(&choice.id);
+                if default || option.choices[..i].iter().any(|c| c.id == choice.id) {
                     problems.push("duplicate id".to_owned());
                 }
                 for patch in &choice.patches {

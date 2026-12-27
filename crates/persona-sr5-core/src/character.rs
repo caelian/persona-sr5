@@ -13,8 +13,8 @@ use crate::rules::{
     ANY_SPIRIT, AdeptPower, Amount, Attribute, AttributeKind, AttributeRef, Dependency, Drake,
     DrakeAttack, DrakePower, DrakeType, Effect, Grade, HARD_TARGETS, LevelRules, Limit, LimitRef,
     MagicOption, MatrixAttribute, MentorKind, MentorPower, MentorSpirit, MentorTest, PoolTarget,
-    PowerChoice, Quality, QualityKind, RAW, RUN_FASTER, Repeatable, Requirement, Rules, Skill,
-    SkillRef, SkillSet, Spell, SpellCategory, SpellVersion, Sprite, Stat, Test, Tradition, Way,
+    PowerChoice, Quality, QualityKind, RUN_FASTER, Repeatable, Requirement, Rules, Skill, SkillRef,
+    SkillSet, Spell, SpellCategory, SpellVersion, Sprite, Stat, Test, Tradition, Way,
     chooses_dependency, chooses_group, chooses_limit, chooses_matrix_action, chooses_skill,
     chooses_spirit,
 };
@@ -112,7 +112,7 @@ impl Character {
     }
 
     /// Option id -> choice id to play by: the character's own choices, then its
-    /// rulesets', then its profile's; options in none stay as written.
+    /// rulesets', then its profile's; options in none are played as usual.
     pub fn rule_choices(&self, rules: &Rules) -> Result<BTreeMap<String, String>, Vec<String>> {
         let mut errors = Vec::new();
         // Option id -> (choice id, ruleset id).
@@ -180,8 +180,8 @@ impl Character {
         }
         let new_choices = choices(self);
         for option in &rules.options {
-            let [was, now] =
-                [&old_choices, &new_choices].map(|c| c.get(&option.id).map_or(RAW, String::as_str));
+            let [was, now] = [&old_choices, &new_choices]
+                .map(|c| c.get(&option.id).map_or(option.usual(), String::as_str));
             if was != now {
                 self.rules.choices.insert(option.id.clone(), was.to_owned());
             }

@@ -102,6 +102,24 @@ fn raw_choice_id_reserved() {
 }
 
 #[test]
+fn a_default_is_what_the_data_says() {
+    let ids = |option: &RuleOption| option.ids().map(str::to_owned).collect::<Vec<_>>();
+    let rules = Rules::from_files(with_option(OPTION)).unwrap();
+    assert_eq!(ids(&rules.options[0]), [RAW, "karma-only"]);
+    let option = OPTION.replace("karma-only", RAW);
+    let option = format!("default = \"karma-only\"\n{option}");
+    let rules = Arc::new(Rules::from_files(with_option(&option)).unwrap());
+    assert_eq!(ids(&rules.options[0]), ["karma-only", RAW]);
+    let usual = rules.playing(&choose("option/test", "karma-only")).unwrap();
+    assert!(Arc::ptr_eq(&usual, &rules));
+    let raw = rules.playing(&choose("option/test", RAW)).unwrap();
+    assert_eq!(skill_points(&raw), [false, false]);
+
+    let option = format!("default = \"other\"\n{OPTION}");
+    assert_error(with_option(&option), FILE, None, "no choice `raw`");
+}
+
+#[test]
 fn missing_choice_text() {
     let mut files = with_option(OPTION);
     files.insert(

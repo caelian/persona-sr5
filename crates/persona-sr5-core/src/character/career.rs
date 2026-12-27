@@ -85,6 +85,10 @@ pub enum Advance {
     ComplexForm {
         pick: ComplexFormPick,
     },
+    /// One a mystic adept bought.
+    PowerPoint {
+        points: u8,
+    },
     /// Gained without `before`, gone without `after`.
     Quality {
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -188,8 +192,20 @@ impl Career {
     /// Pays for every step up beyond the ratings that are `free` at new rating x `rate`, or
     /// takes steps down back.
     fn rate(&mut self, free: u8, from: u8, to: u8, rate: u32, step: impl Fn(u8) -> Advance) {
+        self.steps(free, from, to, |rating| u32::from(rating) * rate, step);
+    }
+
+    /// The same for steps with a `price` of their own.
+    fn steps(
+        &mut self,
+        free: u8,
+        from: u8,
+        to: u8,
+        price: impl Fn(u8) -> u32,
+        step: impl Fn(u8) -> Advance,
+    ) {
         for rating in from.max(free).saturating_add(1)..=to {
-            self.pay(u32::from(rating) * rate, step(rating));
+            self.pay(price(rating), step(rating));
         }
         for rating in (to.saturating_add(1)..=from).rev() {
             self.take_back(&step(rating));
@@ -451,6 +467,15 @@ impl Character {
             form,
             |pick| Advance::ComplexForm { pick: pick.clone() },
         );
+        let [free, from, to] = [&given, old, new].map(|m| m.power_points.unwrap_or(0));
+        let price = u32::from(rules.creation.power_point_in_play);
+        career.steps(
+            free,
+            from,
+            to,
+            |_| price,
+            |points| Advance::PowerPoint { points },
+        );
     }
 
     /// The rating all members of the group are at, when it can be raised as a group: they
@@ -491,6 +516,18 @@ impl Character {
                 let what = skill_label(rules, id, &detail.cloned());
                 errors.add(Area::Skills, below(what, was));
             }
+        }
+        let points = |c: &Character| c.magic.as_ref().and_then(|m| m.power_points);
+        let [was, now] = [&**created, self].map(|c| points(c).unwrap_or(0));
+        if now < was {
+            errors.add(Area::Powers, below(tr!("Power Points").to_owned(), was));
+        } else if now > was && rules.creation.power_point_in_play == 0 {
+            let problem = tr!(
+                "power points: {points}, none for Karma beyond the {created} from creation",
+                points = now,
+                created = was
+            );
+            errors.add(Area::Powers, problem);
         }
         self.report_things(rules, created, errors);
         let (spent, budget) = self.karma_budget(rules);

@@ -68,8 +68,9 @@ pub enum Edit {
         id: String,
         on: bool,
     },
-    /// Picks a rule option's choice, `raw` for the rules as written against the profile; absent
-    /// to follow the profile. The other edits of a call still go by the old rules.
+    /// Picks a rule option's choice, `raw` for the rules as written, or its `default` if it has
+    /// one; absent to follow the profile, without one the default or else the rules as written.
+    /// The other edits of a call still go by the old rules.
     SetRuleOption {
         id: String,
         choice: Option<String>,
@@ -158,7 +159,8 @@ pub enum Edit {
     SetSwappedSpells {
         spells: u8,
     },
-    /// The Power Points a mystic adept buys with Karma.
+    /// The Power Points a mystic adept buys with Karma; in play too, unless
+    /// `option/power-points-in-play` is `raw`.
     SetPowerPoints {
         points: u8,
     },
@@ -610,8 +612,6 @@ fn only_at_creation(edit: &Edit) -> bool {
         | Edit::AddFreeSkill { .. }
         | Edit::RemoveFreeSkill { .. }
         | Edit::SetSwappedSpells { .. }
-        // In play they come with Magic or an initiation (Core p.279 / GRW p.276).
-        | Edit::SetPowerPoints { .. }
         | Edit::SetGearKarma { .. } => true,
         Edit::SetAttribute { points, .. } => points.is_some(),
         Edit::SetSkill {

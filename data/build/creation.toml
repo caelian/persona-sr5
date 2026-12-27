@@ -13,6 +13,9 @@ contact-karma-max = 7
 # Core p.386 / GRW p.387.
 connection-max = 12
 loyalty-max = 6
+# Karma for one more Power Point of a mystic adept, up to Magic; 0 for none, as written:
+# Core p.279 / GRW p.276. See options/power-points-in-play.toml.
+power-point-in-play = 5
 # Core p.98 / GRW p.101.
 karma-carry-over-max = 7
 # Rating of gear; Core p.418 / GRW p.420.

@@ -448,7 +448,7 @@ impl Rules {
             .iter()
             .map(|e| (("entertainments", &*e.id), none()));
         let options = self.options.iter().map(|o| {
-            let choices = o.choices.iter().map(|c| &*c.id).collect();
+            let choices = o.ids().filter(|id| *id != RAW).collect();
             (("options", &*o.id), choices)
         });
         let rulesets = self.rulesets.iter().map(|r| (("rulesets", &*r.id), none()));

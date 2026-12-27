@@ -1,3 +1,8 @@
+["option/power-points-in-play"]
+name = "Mystic adepts: Power Points in play"
+source = { book = "book/sr5", page = 279 }
+choices = { five-karma = "5 Karma each, up to Magic" }
+
 ["option/uncouth-points"]
 name = "Uncouth: skill points"
 source = { book = "book/sr5", page = 85 }

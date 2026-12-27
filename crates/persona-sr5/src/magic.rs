@@ -167,17 +167,18 @@ pub(super) fn tradition_lines(rules: &Rules, tradition: &Tradition) -> Vec<(&'st
 /// A mystic adept's stepper for the Power Points bought with Karma.
 fn bought_points(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> AnyElement {
     let points = character.magic.as_ref().and_then(|m| m.power_points);
-    if character.career.is_some() {
-        // More only come with an initiation (Core p.279 / GRW p.276).
-        return div()
-            .child(points.unwrap_or(0).to_string())
-            .into_any_element();
+    let points = points.unwrap_or(0);
+    let range = character.bought_points_range(rules);
+    let playing = character.career.is_some();
+    if playing && range.start() == range.end() {
+        return div().child(points.to_string()).into_any_element();
     }
-    let max = character.natural(rules, Attribute::Magic);
-    stepper(
+    let price = playing.then(|| rules.creation.power_point_in_play.into());
+    priced_stepper(
         "power-points".into(),
-        points.unwrap_or(0),
-        0..=max,
+        points,
+        range,
+        price,
         cx,
         |_, c, v| {
             if let Some(m) = &mut c.magic {

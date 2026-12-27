@@ -127,6 +127,21 @@ impl Character {
         (spent, f64::from(available))
     }
 
+    /// How many Power Points a mystic adept can have bought with Karma.
+    pub fn bought_points_range(&self, rules: &Rules) -> std::ops::RangeInclusive<u8> {
+        let points = |c: &Character| c.magic.as_ref().and_then(|m| m.power_points).unwrap_or(0);
+        let magic = self.natural(rules, Attribute::Magic);
+        let Some(career) = &self.career else {
+            return 0..=magic;
+        };
+        let least = points(&career.created);
+        let most = match rules.creation.power_point_in_play {
+            0 => points(self),
+            _ => magic,
+        };
+        least..=most.max(least)
+    }
+
     /// Whether the magic type has adept powers.
     pub fn is_adept(&self) -> bool {
         let kind = self.magic.as_ref().map(|m| m.kind.as_str());

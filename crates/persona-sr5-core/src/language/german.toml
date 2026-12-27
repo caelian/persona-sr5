@@ -716,6 +716,8 @@
 "Take back: off the log, as if it never was." = "Zurücknehmen: aus dem Verlauf, als wäre es nie passiert."
 "Buy off" = "Ablösen"
 "Buy off: {n} Karma." = "Ablösen: {n} Karma."
+"Power Point {points}" = "Kraftpunkt {points}"
+"power points: {points}, none for Karma beyond the {created} from creation" = "Kraftpunkte: {points}, für Karma keine über die {created} aus der Erschaffung hinaus"
 "Lost in play" = "Im Spiel verloren"
 "Lost in play: costs nothing and returns nothing." = "Im Spiel verloren: kostet nichts und bringt nichts zurück."
 "Pay Karma: {n} Karma." = "Karma zahlen: {n} Karma."

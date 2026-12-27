@@ -379,6 +379,36 @@ fn contacts_are_paid_when_new_and_free_after() {
 }
 
 #[test]
+fn a_mystic_adept_buys_power_points_in_play() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    let magic = |c: &mut Character| {
+        let magic = c.magic.as_mut().unwrap();
+        magic.kind = MYSTIC_ADEPT.into();
+        magic.power_points = Some(2);
+    };
+    magic(&mut c);
+    magic(&mut c.career.as_mut().unwrap().created);
+    assert_eq!(c.bought_points_range(&rules), 2..=4);
+    let set = |points| move |c: &mut Character| c.magic.as_mut().unwrap().power_points = points;
+    let raw = [("option/power-points-in-play".into(), RAW.into())].into();
+    let raw = rules.with_choices(&raw).unwrap();
+    assert_eq!(c.bought_points_range(&raw), 2..=2);
+    assert_eq!(edited(&rules, &mut c, set(Some(4))), -10);
+    let bought = ["Power Point 3 (-5 Karma)", "Power Point 4 (-5 Karma)"];
+    assert_eq!(log(&rules, &c), bought);
+    // As written, those are too many.
+    let problem = "power points: 4, none for Karma beyond the 2 from creation".to_owned();
+    assert!(!c.problems(&rules).errors.texts().contains(&problem));
+    assert!(c.problems(&raw).errors.texts().contains(&problem));
+    assert_eq!(c.bought_points_range(&raw), 2..=4);
+    assert_eq!(edited(&rules, &mut c, set(Some(2))), 10);
+    assert_eq!(edited(&rules, &mut c, set(None)), 0);
+    let problem = "Power Points: below 2 from creation".to_owned();
+    assert!(c.problems(&rules).errors.texts().contains(&problem));
+}
+
+#[test]
 fn a_focus_is_bonded_for_karma() {
     let (rules, _) = rules_and_human();
     let mut c = started(&rules);

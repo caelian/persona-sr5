@@ -52,6 +52,8 @@ pub struct CreationRules {
     /// Of any contact, in play too.
     pub connection_max: u8,
     pub loyalty_max: u8,
+    /// Karma per Power Point a mystic adept buys in play; 0 for none.
+    pub power_point_in_play: u16,
     pub karma_carry_over_max: u16,
     /// Of an item of gear.
     pub gear_rating_max: u8,

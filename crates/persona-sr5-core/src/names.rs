@@ -285,6 +285,7 @@ pub fn entry_label(rules: &Rules, entry: &Entry) -> String {
         }
         Advance::Ritual { pick } => ritual_label(rules, pick),
         Advance::ComplexForm { pick } => form_label(rules, pick),
+        Advance::PowerPoint { points } => tr!("Power Point {points}", points),
         Advance::Quality { before, after } => {
             quality_change(rules, before.as_deref(), after.as_deref())
         }
@@ -480,9 +481,10 @@ pub fn method_name(method: CreationMethod) -> &'static str {
     }
 }
 
-/// The name of an option's choice; none is the rules as written.
+/// The name of an option's choice; none is the usual one.
 pub fn chosen_name(rules: &Rules, option: &str, choice: Option<&str>) -> String {
-    match choice {
+    let listed = rules.options.iter().find(|o| o.id == option);
+    match choice.or(listed.map(|o| o.usual())) {
         None | Some(RAW) => tr!("As written").to_string(),
         Some(choice) => choice_name(rules, "options", option, choice),
     }

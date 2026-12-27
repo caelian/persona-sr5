@@ -1,5 +1,6 @@
 use super::*;
 use crate::rules::Amount;
+use crate::rules::RAW;
 
 mod addiction;
 mod autosofts;
@@ -231,6 +232,7 @@ fn rules_with_rulesets() -> Rules {
     };
     rules.options.push(crate::rules::RuleOption {
         id: "o".into(),
+        default: None,
         choices: vec![choice("a"), choice("b")],
     });
     for (id, option, choice) in [("ra", "o", "a"), ("rb", "o", "b"), ("x", "nope", "a")] {

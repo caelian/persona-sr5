@@ -48,7 +48,7 @@ use persona_sr5_core::rules::{
     ANY_SPIRIT, AdeptPower, Attribute, AttributeKind, CORE_BOOK, Dependency, Drake, DrakeAttack,
     DrakePower, Effect, FormTarget, Gear, GearCategory, GearChoice, Grade, KnowledgeSkill,
     Legality, LimbPlace, Limit, MagicOption, MagicType, MatrixAttribute, MatrixTest, MentorKind,
-    MentorSpirit, PoolTarget, PowerChoice, PriorityRow, Quality, QualityKind, RAW, Repeatable,
+    MentorSpirit, PoolTarget, PowerChoice, PriorityRow, Quality, QualityKind, Repeatable,
     ResonanceTest, Rules, Skill, SkillCategory, SkillRef, SkillSet, Spell, SpellCategory,
     SpellDamage, SpellRange, SpellRule, SpellVersion, Sprite, Stat, Test, Tradition,
     chooses_dependency, chooses_group, chooses_limit, chooses_matrix_action, chooses_skill,
@@ -149,7 +149,7 @@ struct Persona {
     focus: FocusHandle,
     menu_bar: Entity<AppMenuBar>,
     icon: Arc<Image>,
-    /// The rules as written, shared by all windows.
+    /// The usual rules, shared by all windows.
     base: SharedRules,
     /// The rules this window plays by: `base` with the `played` choices applied, shared by
     /// the windows with the same ones.
@@ -486,7 +486,7 @@ impl Persona {
         cx.notify();
     }
 
-    /// Plays by the character's rule choices; as written while they don't resolve.
+    /// Plays by the character's rule choices; as usual while they don't resolve.
     fn replay(&mut self, window: &mut Window, cx: &mut App) {
         let (Ok(base), Some(character)) = (self.base.as_ref(), &self.character) else {
             return;

@@ -69,7 +69,7 @@ pub struct Profile {
 }
 
 /// The rules a character plays by: its profile's, extended and overridden by its own;
-/// empty for the rules as written.
+/// empty for the usual ones.
 #[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub struct RuleChoices {

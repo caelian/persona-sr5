@@ -87,10 +87,8 @@ pub(super) fn option_list(
             ),
             None => name(None),
         };
-        let as_written = profile.map(|_| RAW);
-        let ids = as_written
-            .into_iter()
-            .chain(option.choices.iter().map(|c| c.id.as_str()));
+        // Without a profile the usual one is what goes unchosen.
+        let ids = option.ids().skip(usize::from(profile.is_none()));
         let items = std::iter::once((unset.clone(), None))
             .chain(ids.map(|c| (name(Some(c)), Some(c.to_owned()))))
             .map(|(label, choice)| {

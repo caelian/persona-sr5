@@ -1,0 +1,9 @@
+# The books only give more with an initiation; the default is a ruling (user 2026-12-27).
+default = "five-karma"
+
+[[choice]]
+id = "raw"
+
+[[choice.patch]]
+file = "build/creation.toml"
+set = { "power-point-in-play" = 0 }

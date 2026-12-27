@@ -1,3 +1,8 @@
+["option/power-points-in-play"]
+name = "Magieradepten: Kraftpunkte im Spiel"
+source = { book = "book/sr5-de", page = 276 }
+choices = { five-karma = "Je 5 Karma, bis zur Magie" }
+
 ["option/uncouth-points"]
 name = "Ungehobelt: Fertigkeitspunkte"
 source = { book = "book/sr5-de", page = 95 }
