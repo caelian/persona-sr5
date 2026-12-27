@@ -114,7 +114,8 @@ fa("harmonious-defense", "Harmonious Defense", 46, "Harmonische Abwehr", 44, all
 fa("harmonious-reflection", "Harmonious Reflection", 46, "Harmonische Spiegelung", 44, after("harmonious-defense"))
 # Up to five times: a suit each, then the Major Arcana.
 SUITS = [("blades", "Blades", "Schwerter"), ("coins", "Coins", "Münzen"), ("batons", "Batons", "Stäbe"), ("cups", "Cups", "Kelche")]
-TAROT = (MAGICIAN, is_("tradition", "tarot"))
+# Its first metamagic is Divination (FA p.94, VK p.93).
+TAROT = (MAGICIAN, is_("tradition", "tarot"), after("divination"))
 def tarot(id, en, de, *requires):
     fa(f"tarot-summoning-{id}", f"Tarot Summoning ({en})", 45, f"Tarot-Rufen ({de})", 46, all_(*requires))
 for id, en, de in SUITS:
@@ -196,13 +197,11 @@ EFFECTS = {
     "digital-celerity": ['{ opposed = { pool = { skill = "skill/palming" }, by = { per-level = -1 } } }'],
 }
 
-# What the data can't work out yet: background count, further spirits, a spell's lower Drain, and
-# the enchantments.
-UNMODELLED = {
-    "domain-of-the-spiritual", "domain-of-the-warrior", "structured-spellcasting",
-    *(id for id, *_ in M if id.startswith(("spirit-expansion-", "tarot-summoning-"))),
-    *(id for id, *_ in ENCHANTMENTS),
-}
+# What the data can't work out yet: background count, and what each card of the Major Arcana does.
+UNMODELLED = {"domain-of-the-spiritual", "domain-of-the-warrior", "tarot-summoning-major-arcana"}
+
+# The further type of spirit one can summon, by id.
+SPIRITS = {id: id.rsplit("-", 1)[1] for id, *_ in M if id.startswith("spirit-expansion-")}
 
 # The rules no value shows, by id: (en, de). Where the editions differ, DE wins: Absorption (EN 10
 # Initiative), Reckless Necro Conjuring (EN 2 x hits), Penetrating Spell (SG-DE p.178 with errata:
@@ -211,9 +210,17 @@ MASKED = (
     "An observer needs net hits on Assensing against your Magic + grade to see it and what is behind it",
     "Ein Beobachter braucht Nettoerfolge beim Askennen gegen Magie + Initiatengrad, um sie und das Dahinterliegende zu sehen",
 )
-def suit(en, de):
-    return ([f"Tarot Summoning also calls spirits of the {en}", "A card of a suit you can't summon calls no spirit; such a suit may be left out of the deck, but only whole"],
-            [f"Tarot-Rufen ruft auch Geister der Farbe {de}", "Eine Karte einer Farbe, die man nicht rufen kann, ruft keinen Geist; solche Farben darf man aus dem Kartensatz entfernen, aber nur ganz"])
+SUIT_SPIRITS = {
+    "blades": ("air", "Luftgeister"), "coins": ("earth", "Erdgeister"),
+    "batons": ("fire", "Feuergeister"), "cups": ("water", "Wassergeister"),
+}
+def suit(en, de, type_en, type_de):
+    return ([f"Tarot Summoning also calls spirits of {type_en}, with a card of {en}: its number is the Force, 1 for an ace",
+             "Page Force 9, Knight 10, Queen 11, King 12: the spirit uses Guard, an elemental attack, Magical Guard or Engulf at once",
+             "A card of a suit you can't summon calls no spirit; such a suit may be left out of the deck, but only whole"],
+            [f"Tarot-Rufen ruft auch {type_de}, mit einer Karte der Farbe {de}: ihre Zahl ist die Kraftstufe, 1 beim Ass",
+             "Bube Kraftstufe 9, Ritter 10, Königin 11, König 12: der Geist setzt sofort Schutz, einen Elementaren Angriff, Magischen Schutz oder Verschlingen ein",
+             "Eine Karte einer Farbe, die man nicht rufen kann, ruft keinen Geist; solche Farben darf man aus dem Kartensatz entfernen, aber nur ganz"])
 DOMAIN = lambda en, de: (
     [f"Penalties from a background count aspected toward {en} are 1 + grade lower"],
     [f"Der Malus durch Hintergrundstrahlung, die auf {de} ausgerichtet ist, sinkt um 1 + Initiatengrad"])
@@ -416,8 +423,10 @@ NOTES = {
          "With -10 Initiative Score and 1 Edge at full Force; Drain as if cast recklessly"],
         ["Beim Einsatz der Harmonischen Abwehr, Unterbrechungshandlung (-5 Initiativeergebnis): Willenskraft + Magie gegen die Spruchzaubereiprobe wirft den Zauber mit halber Kraftstufe zurück; kostet einen Würfel der Abwehr",
          "Mit -10 Initiativeergebnis und 1 Edge mit voller Kraftstufe; Entzug wie bei Schnellzaubern"]),
-    **{f"tarot-summoning-{id}": suit(en, de) for id, en, de in SUITS},
-    "tarot-summoning-major-arcana": (["Tarot Summoning also calls the Major Arcana"], ["Tarot-Rufen ruft auch die Großen Arkana"]),
+    **{f"tarot-summoning-{id}": suit(en, de, *SUIT_SPIRITS[id]) for id, en, de in SUITS},
+    "tarot-summoning-major-arcana": (
+        ["Tarot Summoning also calls the Major Arcana: each card has an effect of its own, until the end of combat or for 5 minutes"],
+        ["Tarot-Rufen ruft auch die Großen Arkana: jede Karte hat eine eigene Wirkung, bis zum Ende des Kampfes oder 5 Minuten lang"]),
     "spirit-expansion-shedim": (
         ["You can also summon shedim, and a master shedim with Summon Great Form Spirit", "Learned from a master shedim who knows it"],
         ["Man kann auch Shedim herbeirufen, mit Geist in Großer Gestalt Beschwören auch einen Meistershedim", "Ein Meistershedim, der sie kennt, muss sie lehren"]),
@@ -449,6 +458,78 @@ NOTES = {
     "master-of-the-nine-chakras": (
         ["Nerve Strike can lower Magic instead: the target loses as many dice on tests with Magic; at 0 no magical skills or powers until it recovers"],
         ["Nervenschlag kann stattdessen die Magie senken: das Ziel verliert so viele Würfel bei Proben mit Magie; bei 0 keine magischen Fertigkeiten oder Kräfte, bis sie sich erholt"]),
+
+    "astral-powder": (
+        ["A thrown paper sphere bursts into a cloud of 3 meters radius that clings to spirits, astrally projecting beings, wards and sustained or quickened spells",
+         "Mundanes can then see them with Observe in Detail, without knowing what they are",
+         "It stops at physical objects, falls off when the spell ends, and rain washes it off within minutes"],
+        ["Eine geworfene Papierkugel zerplatzt zu einer Wolke mit 3 Metern Radius, die an Geistern, astral projizierenden Wesen, Hütern und aufrechterhaltenen oder intensivierten Zaubern haftet",
+         "Mundane können sie dann mit Genau Beobachten sehen, ohne zu wissen, was sie sind",
+         "Es bleibt an physischen Objekten hängen, fällt ab, wenn der Zauber endet, und Regen wäscht es in wenigen Minuten ab"]),
+    "govi": (
+        ["A vessel that holds one watcher made for it, whose Force is at most the vessel's",
+         "Simple Action: let the watcher out; it returns after each task, so its time can be used in parts",
+         "Potency falls by 1 a week; Potency x 25 drams of reagents stop that for half a year",
+         "If the vessel is destroyed or attuned to another magician, the watcher is gone"],
+        ["Ein Gefäß für einen eigens dafür erschaffenen Watcher, dessen Kraftstufe höchstens die des Gefäßes ist",
+         "Einfache Handlung: den Watcher hervorholen; er kehrt nach jedem Einsatz zurück, sodass sich seine Zeit aufteilen lässt",
+         "Die Wirksamkeit sinkt um 1 pro Woche; [Wirksamkeit x 25] Dram Reagenzien halten das ein halbes Jahr auf",
+         "Wird das Gefäß vernichtet oder auf einen anderen Zauberer eingestimmt, ist der Watcher verloren"]),
+    "hand-of-glory": (
+        ["A dead person's hand gives you one physical Active skill they had, for Potency minutes; the limit is its Force instead of any other",
+         "Needs refined reagents or better; bonded to you until used or destroyed, and its Potency doesn't fall",
+         "The skill fades 24 hours after use, unless you take Physical damage of its Force that magic can't heal"],
+        ["Die Hand eines Toten verleiht für [Wirksamkeit] Minuten eine körperliche Aktionsfertigkeit, die er beherrschte; statt anderer Limits gilt ihre Kraftstufe",
+         "Braucht mindestens geläuterte Reagenzien; bis zur Benutzung oder Vernichtung an einen gebunden, und ihre Wirksamkeit sinkt nicht",
+         "Die Fertigkeit schwindet 24 Stunden nach der Verwendung, außer man erleidet Körperlichen Schaden in Höhe der Kraftstufe, den Magie nicht heilen kann"]),
+    "inanimate-vessel-preparation": (
+        ["Prepares an object for a spirit to possess or inhabit; its Force must be at least the spirit's",
+         "Costs 5 x the spirit's Force in radical reagents",
+         "Alchemy against the higher of Object Resistance and Force; takes 10 days less the net hits, at least 1",
+         "On a failure as many reagents are lost as the opposing side had hits"],
+        ["Bereitet einen Gegenstand darauf vor, dass ein Geist ihn besitzt oder bewohnt; die Kraftstufe muss mindestens die des Geistes sein",
+         "Kostet Radikale in Höhe der fünffachen Kraftstufe des Geistes",
+         "Alchemie gegen den höheren Wert von Objektwiderstand und Kraftstufe; dauert 10 Tage minus Nettoerfolge, mindestens 1",
+         "Bei einem Misserfolg gehen so viele Reagenzien verloren, wie die Gegenseite Erfolge hatte"]),
+    "mortis-optigram": (
+        ["Records the last thing a dead person's eyes saw on a mana-sensitive film plate, in 20 minutes",
+         "Shows nothing if the eyes were closed, doesn't work with cybereyes, and shows hallucinations too",
+         "If the dead person could perceive astrally, it may show astral space"],
+        ["Bannt in 20 Minuten auf eine manasensitive Filmplatte, was die Augen eines Toten zuletzt gesehen haben",
+         "Zeigt nichts, wenn die Augen geschlossen waren, geht nicht mit Cyberaugen und zeigt auch Halluzinationen",
+         "Konnte der Tote astral wahrnehmen, ist eventuell der Astralraum zu sehen"]),
+    "mystic-restraints": (
+        ["Cuffs (Force 8 at most), a mask (12) or a jacket (18), made for one person: lowers their Magic by its Force, an adept's Power Points too",
+         "Artificing: the net hits are the Force; needs the same Force as a symbolic link to them, and costs 1 Karma",
+         "Attuned to someone else with Intuition + Magic (5, 1 hour), after assensing them or with a material link: half as effective",
+         "Cuffs don't work on cyberarms; a target in flux lowers the effect by their grade"],
+        ["Handschellen (höchstens Kraftstufe 8), Maske (12) oder Jacke (18), für eine bestimmte Person: senkt deren Magie um die Kraftstufe, bei Adepten auch die Kraftpunkte",
+         "Fokusherstellung: die Nettoerfolge sind die Kraftstufe; braucht dieselbe Kraftstufe wie eine symbolische Verbindung zu ihr und kostet 1 Karma",
+         "Auf jemand anderen eingestimmt mit Intuition + Magie (5, 1 Stunde), nach Askennen oder mit materieller Verbindung: nur halb so effektiv",
+         "Handschellen wirken nicht bei Cyberarmen; ein Ziel in Strömung senkt die Wirkung um seinen Initiatengrad"]),
+    "paper-lotus": (
+        ["Makes a fake magical item with Artificing; the net hits are the threshold to see through it with Perception",
+         "It looks magical for its Force in days, and is a sympathetic link to you for as long",
+         "Least Force: reagents 2, fetish or refined reagents 4, quicksilver camera or radical reagents 5, preparation 6, focus 8; also needs aqua ficta"],
+        ["Stellt mit Fokusherstellung einen falschen magischen Gegenstand her; die Nettoerfolge sind der Schwellenwert, um ihn mit Wahrnehmung zu durchschauen",
+         "Er wirkt [Kraftstufe] Tage lang magisch und ist so lange eine sympathetische Verbindung zu einem selbst",
+         "Minimale Kraftstufe: Reagenzien 2, Fetisch oder geläuterte Reagenzien 4, Quecksilberkamera oder Radikale 5, Alchemisches Erzeugnis 6, Fokus 8; braucht außerdem Aqua Ficta"]),
+    "shofar": (
+        ["Force x 2 against each spirit's Force + Willpower: materialized or manifested ones that lose go back to astral space, and the service they were doing is lost",
+         "Free spirits flee instead, as from the power Fear, for Potency Combat Turns",
+         "Spirits in a vessel only get -2 dice on everything for that Combat Turn",
+         "Used up by it; Potency falls by 1 a week"],
+        ["Kraftstufe x 2 gegen Kraftstufe + Willenskraft jedes Geistes: materialisierte oder manifestierte, die unterliegen, verschwinden auf die Astralebene, und der gerade ausgeführte Dienst ist verloren",
+         "Freie Geister fliehen stattdessen wie vor der Kraft Grauen, für [Wirksamkeit] Kampfrunden",
+         "Geister in einem Gefäß erhalten nur -2 Würfel auf alle Handlungen dieser Kampfrunde",
+         "Löst sich dabei auf; die Wirksamkeit sinkt um 1 pro Woche"]),
+    "symbolic-link": (
+        ["A likeness of a target serves rituals as a symbolic link for as many days as the net hits on Artificing",
+         "Force needed: 2 if you know the target very well or have a material link, 4 if assensed or with an original astral photograph, 8 with a copy of one, 12 if you have met, 16 if not",
+         "It carries your astral signature, so it is a material link to you as long as it works"],
+        ["Ein Abbild eines Ziels dient Ritualen als symbolische Verbindung, so viele Tage lang wie die Nettoerfolge bei Fokusherstellung",
+         "Benötigte Kraftstufe: 2, wenn man das Ziel sehr genau kennt oder eine materielle Verbindung hat, 4 nach Askennen oder mit astraler Originalfotografie, 8 mit einer Kopie davon, 12, wenn man es mal getroffen hat, sonst 16",
+         "Es trägt die eigene astrale Signatur und ist daher eine materielle Verbindung zu einem selbst, solange es wirkt"]),
 }
 NOTES_EN, NOTES_DE = ({id: n[i] for id, n in NOTES.items()} for i in (0, 1))
 
@@ -460,6 +541,7 @@ entries = ["# Metamagics (Core p.325-326, GRW p.324-325; Street Grimoire p.145-1
            "# Forbidden Arcana p.44-46, VK p.44-46), one per grade of initiation.\n"
            "# `requires` = who may learn it; `repeatable` = at more than one grade; `power-point` = it is a\n"
            "# Power Point instead of a metamagic; `ritual` = it is the first ritual of an art instead;\n"
+           "# `spirit` = a further type one can summon; `drain` = added to that of Spellcasting;\n"
            "# `effects` `per-level` = per initiate grade."]
 for id, _, _, requires, flags, ritual in M:
     lines = ["[[metamagic]]", f"id = {q('metamagic/' + id)}"]
@@ -468,6 +550,10 @@ for id, _, _, requires, flags, ritual in M:
     lines += [f"{flag} = true" for flag in flags]
     if ritual:
         lines.append(f"ritual = {q('ritual/' + ritual)}")
+    if id in SPIRITS:
+        lines.append(f"spirit = {q('spirit/' + SPIRITS[id])}")
+    if id == "structured-spellcasting":
+        lines.append("drain = -1")
     lines += effects(id)
     entries.append("\n".join(lines))
 

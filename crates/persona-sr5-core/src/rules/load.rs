@@ -616,6 +616,9 @@ impl Rules {
             if let Some(ritual) = &metamagic.ritual {
                 require(&index, "rituals", ritual, &mut problems);
             }
+            if let Some(spirit) = &metamagic.spirit {
+                require(&index, "spirits", spirit, &mut problems);
+            }
             grade_effect_problems(&metamagic.effects, &index, &mut problems);
             report(errors, "metamagics.toml", &metamagic.id, problems);
         }

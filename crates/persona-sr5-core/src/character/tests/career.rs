@@ -1094,10 +1094,16 @@ fn metamagics_of_spirits_and_traditions() {
     assert_eq!(new(&offers("adept", |_| {})), [false; 4]);
 
     assert!(!hermetic("tarot-summoning-cups"));
-    let tarot = follows("tarot");
+    // Divination comes first.
+    assert!(!follows("tarot")("tarot-summoning-cups"));
+    let tarot = offers("magician", |c| {
+        c.magic.as_mut().unwrap().tradition = Some("tradition/tarot".into());
+        initiate(c, initiation("divination"));
+    });
     assert!(tarot("tarot-summoning-cups") && !tarot("tarot-summoning-major-arcana"));
     let all = offers("magician", |c| {
         c.magic.as_mut().unwrap().tradition = Some("tradition/tarot".into());
+        initiate(c, initiation("divination"));
         for suit in ["blades", "coins", "batons", "cups"] {
             initiate(c, initiation(&format!("tarot-summoning-{suit}")));
         }
@@ -1108,6 +1114,26 @@ fn metamagics_of_spirits_and_traditions() {
     assert!(!hermetic("danger-sense"));
     let augur = offers("magician", |c| initiate(c, initiation("divination")));
     assert!(augur("danger-sense") && !augur("divination"));
+}
+
+#[test]
+fn metamagics_add_spirits_and_lower_drain() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    let ball = rules.spells.iter().find(|s| s.id == "spell/manaball");
+    let ball = ball.unwrap();
+    assert!(c.further_spirits(&rules).is_empty());
+    assert_eq!(c.spellcasting_drain(&rules, ball), ball.drain);
+    for id in [
+        "spirit-expansion-umt-beasts",
+        "structured-spellcasting",
+        "spirit-expansion-shedim",
+    ] {
+        initiate(&mut c, initiation(id));
+    }
+    let spirits = ["spirit/beasts", "spirit/shedim"];
+    assert_eq!(c.further_spirits(&rules), spirits);
+    assert_eq!(c.spellcasting_drain(&rules, ball), ball.drain - 1);
 }
 
 #[test]

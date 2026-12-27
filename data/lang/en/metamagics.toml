@@ -381,7 +381,8 @@ notes = [
 name = "Tarot Summoning (Blades)"
 source = { book = "book/fa", page = 45 }
 notes = [
-    "Tarot Summoning also calls spirits of the Blades",
+    "Tarot Summoning also calls spirits of air, with a card of Blades: its number is the Force, 1 for an ace",
+    "Page Force 9, Knight 10, Queen 11, King 12: the spirit uses Guard, an elemental attack, Magical Guard or Engulf at once",
     "A card of a suit you can't summon calls no spirit; such a suit may be left out of the deck, but only whole",
 ]
 
@@ -389,7 +390,8 @@ notes = [
 name = "Tarot Summoning (Coins)"
 source = { book = "book/fa", page = 45 }
 notes = [
-    "Tarot Summoning also calls spirits of the Coins",
+    "Tarot Summoning also calls spirits of earth, with a card of Coins: its number is the Force, 1 for an ace",
+    "Page Force 9, Knight 10, Queen 11, King 12: the spirit uses Guard, an elemental attack, Magical Guard or Engulf at once",
     "A card of a suit you can't summon calls no spirit; such a suit may be left out of the deck, but only whole",
 ]
 
@@ -397,7 +399,8 @@ notes = [
 name = "Tarot Summoning (Batons)"
 source = { book = "book/fa", page = 45 }
 notes = [
-    "Tarot Summoning also calls spirits of the Batons",
+    "Tarot Summoning also calls spirits of fire, with a card of Batons: its number is the Force, 1 for an ace",
+    "Page Force 9, Knight 10, Queen 11, King 12: the spirit uses Guard, an elemental attack, Magical Guard or Engulf at once",
     "A card of a suit you can't summon calls no spirit; such a suit may be left out of the deck, but only whole",
 ]
 
@@ -405,7 +408,8 @@ notes = [
 name = "Tarot Summoning (Cups)"
 source = { book = "book/fa", page = 45 }
 notes = [
-    "Tarot Summoning also calls spirits of the Cups",
+    "Tarot Summoning also calls spirits of water, with a card of Cups: its number is the Force, 1 for an ace",
+    "Page Force 9, Knight 10, Queen 11, King 12: the spirit uses Guard, an elemental attack, Magical Guard or Engulf at once",
     "A card of a suit you can't summon calls no spirit; such a suit may be left out of the deck, but only whole",
 ]
 
@@ -413,7 +417,7 @@ notes = [
 name = "Tarot Summoning (Major Arcana)"
 source = { book = "book/fa", page = 45 }
 notes = [
-    "Tarot Summoning also calls the Major Arcana",
+    "Tarot Summoning also calls the Major Arcana: each card has an effect of its own, until the end of combat or for 5 minutes",
 ]
 
 ["metamagic/spirit-expansion-shedim"]

@@ -1,35 +1,84 @@
 ["enchantment/astral-powder"]
 name = "Astral Powder"
 source = { book = "book/sg", page = 212 }
+notes = [
+    "A thrown paper sphere bursts into a cloud of 3 meters radius that clings to spirits, astrally projecting beings, wards and sustained or quickened spells",
+    "Mundanes can then see them with Observe in Detail, without knowing what they are",
+    "It stops at physical objects, falls off when the spell ends, and rain washes it off within minutes",
+]
 
 ["enchantment/govi"]
 name = "Govi"
 source = { book = "book/sg", page = 212 }
+notes = [
+    "A vessel that holds one watcher made for it, whose Force is at most the vessel's",
+    "Simple Action: let the watcher out; it returns after each task, so its time can be used in parts",
+    "Potency falls by 1 a week; Potency x 25 drams of reagents stop that for half a year",
+    "If the vessel is destroyed or attuned to another magician, the watcher is gone",
+]
 
 ["enchantment/hand-of-glory"]
 name = "Hand of Glory"
 source = { book = "book/sg", page = 213 }
+notes = [
+    "A dead person's hand gives you one physical Active skill they had, for Potency minutes; the limit is its Force instead of any other",
+    "Needs refined reagents or better; bonded to you until used or destroyed, and its Potency doesn't fall",
+    "The skill fades 24 hours after use, unless you take Physical damage of its Force that magic can't heal",
+]
 
 ["enchantment/inanimate-vessel-preparation"]
 name = "Inanimate Vessel Preparation"
 source = { book = "book/sg", page = 214 }
+notes = [
+    "Prepares an object for a spirit to possess or inhabit; its Force must be at least the spirit's",
+    "Costs 5 x the spirit's Force in radical reagents",
+    "Alchemy against the higher of Object Resistance and Force; takes 10 days less the net hits, at least 1",
+    "On a failure as many reagents are lost as the opposing side had hits",
+]
 
 ["enchantment/mortis-optigram"]
 name = "Mortis Optigram"
 source = { book = "book/sg", page = 214 }
+notes = [
+    "Records the last thing a dead person's eyes saw on a mana-sensitive film plate, in 20 minutes",
+    "Shows nothing if the eyes were closed, doesn't work with cybereyes, and shows hallucinations too",
+    "If the dead person could perceive astrally, it may show astral space",
+]
 
 ["enchantment/mystic-restraints"]
 name = "Mystic Restraints"
 source = { book = "book/sg", page = 214 }
+notes = [
+    "Cuffs (Force 8 at most), a mask (12) or a jacket (18), made for one person: lowers their Magic by its Force, an adept's Power Points too",
+    "Artificing: the net hits are the Force; needs the same Force as a symbolic link to them, and costs 1 Karma",
+    "Attuned to someone else with Intuition + Magic (5, 1 hour), after assensing them or with a material link: half as effective",
+    "Cuffs don't work on cyberarms; a target in flux lowers the effect by their grade",
+]
 
 ["enchantment/paper-lotus"]
 name = "Paper Lotus"
 source = { book = "book/sg", page = 215 }
+notes = [
+    "Makes a fake magical item with Artificing; the net hits are the threshold to see through it with Perception",
+    "It looks magical for its Force in days, and is a sympathetic link to you for as long",
+    "Least Force: reagents 2, fetish or refined reagents 4, quicksilver camera or radical reagents 5, preparation 6, focus 8; also needs aqua ficta",
+]
 
 ["enchantment/shofar"]
 name = "Shofar"
 source = { book = "book/sg", page = 216 }
+notes = [
+    "Force x 2 against each spirit's Force + Willpower: materialized or manifested ones that lose go back to astral space, and the service they were doing is lost",
+    "Free spirits flee instead, as from the power Fear, for Potency Combat Turns",
+    "Spirits in a vessel only get -2 dice on everything for that Combat Turn",
+    "Used up by it; Potency falls by 1 a week",
+]
 
 ["enchantment/symbolic-link"]
 name = "Symbolic Link"
 source = { book = "book/sg", page = 216 }
+notes = [
+    "A likeness of a target serves rituals as a symbolic link for as many days as the net hits on Artificing",
+    "Force needed: 2 if you know the target very well or have a material link, 4 if assensed or with an original astral photograph, 8 with a copy of one, 12 if you have met, 16 if not",
+    "It carries your astral signature, so it is a material link to you as long as it works",
+]

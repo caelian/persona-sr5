@@ -149,10 +149,23 @@ fn tradition_values(rules: &Rules, character: &Character, cx: &App) -> Option<Di
     let name = display_name(rules, "traditions", &tradition.id);
     let title = heading(tr!("{name} tradition", name), cx).text_base();
     let lines = tradition_lines(rules, tradition).into_iter();
+    let lines = lines.chain(further_spirits(rules, character));
     let lines = lines.map(|(label, value)| line(label.into(), value, false, cx));
     let more = notes(rules, "traditions", &tradition.id);
     let more = (!more.is_empty()).then(|| notes_block(tr!("Also"), more, cx).pt_2());
     Some(div().v_flex().child(title).children(lines).children(more))
+}
+
+/// The spirits of other traditions that metamagics let the character summon.
+pub(super) fn further_spirits(
+    rules: &Rules,
+    character: &Character,
+) -> Option<(&'static str, String)> {
+    let spirits = character.further_spirits(rules).into_iter();
+    let names: Vec<_> = spirits
+        .map(|id| display_name(rules, "spirits", id))
+        .collect();
+    (!names.is_empty()).then(|| (tr!("Further spirits"), names.join(", ")))
 }
 
 /// The Drain attributes and the spirits of a tradition.
@@ -390,7 +403,13 @@ fn formula_lists(
         let learned = &magic.spells;
         let labels = (labels, character.spell_price(rules));
         lists.push(formulae(
-            rules, character, labels, spells, learned, SPELLS, cx,
+            rules,
+            character,
+            labels,
+            spells,
+            learned,
+            (SPELLS, |s: &Spell| character.spellcasting_drain(rules, s)),
+            cx,
         ));
     }
     let mut performable = rules.rituals.iter();
@@ -412,7 +431,7 @@ fn formula_lists(
             (labels, full),
             preparations,
             learned,
-            PREPARATIONS,
+            (PREPARATIONS, |s: &Spell| s.drain),
             cx,
         ));
     }
@@ -1339,7 +1358,7 @@ fn formulae(
     ([title, add_id, add_label, none], price): ([&'static str; 4], u16),
     available: bool,
     learned: &[Formula],
-    list: FormulaList,
+    (list, drain): (FormulaList, impl Fn(&Spell) -> i8),
     cx: &mut Context<Persona>,
 ) -> Div {
     let name = |id: &str| display_name(rules, "spells", id);
@@ -1386,7 +1405,7 @@ fn formulae(
                 note: category.clone(),
                 about: [(tr!("Category"), category.clone())]
                     .into_iter()
-                    .chain(spell_values(rules, s))
+                    .chain(spell_values(rules, s, drain(s)))
                     .chain(rule_lines(rules, |rule| rule.applies_to(s)))
                     .chain(
                         notes(rules, "spells", &s.id)
@@ -1425,8 +1444,12 @@ pub(super) fn duration_text(duration: SpellDuration) -> String {
     })
 }
 
-/// What a spell is and does, by title.
-fn spell_values(rules: &Rules, spell: &Spell) -> impl Iterator<Item = (&'static str, String)> {
+/// What a spell is and does, by title; `drain` is added to the Force.
+fn spell_values(
+    rules: &Rules,
+    spell: &Spell,
+    drain: i8,
+) -> impl Iterator<Item = (&'static str, String)> {
     let damage = spell_damage(spell, tr!("Force")).map(|d| (tr!("Damage"), d));
     let ap = spell_ap(spell, tr!("Force")).map(|ap| (tr!("AP"), ap));
     let kind = match spell.kind {
@@ -1443,7 +1466,7 @@ fn spell_values(rules: &Rules, spell: &Spell) -> impl Iterator<Item = (&'static 
     .chain(ap)
     .chain([
         (tr!("Duration"), duration_text(spell.duration)),
-        (tr!("Drain"), level_text(tr!("Force"), spell.drain)),
+        (tr!("Drain"), level_text(tr!("Force"), drain)),
     ])
     .chain(keywords.map(|k| (tr!("Keywords"), k)))
 }

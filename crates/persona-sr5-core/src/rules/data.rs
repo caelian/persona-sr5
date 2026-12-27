@@ -741,6 +741,11 @@ pub struct Metamagic {
     pub power_point: bool,
     /// The ritual it is instead, the first of an art (SG p.139, SG-DE p.163).
     pub ritual: Option<String>,
+    /// A type of spirit one can summon besides the tradition's (FA p.44, VK p.46).
+    pub spirit: Option<String>,
+    /// Added to the Drain of spells cast with Spellcasting (FA p.44, VK p.45).
+    #[serde(default)]
+    pub drain: i8,
     /// A value per level is per initiate grade.
     #[serde(default)]
     pub effects: Vec<Effect>,

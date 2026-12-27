@@ -54,3 +54,9 @@ possession = true
 [[spirit]]
 id = "spirit/palefire"
 possession = true
+
+# Street Grimoire p.93 / Strassengrimoire p.97. Only for who learns to (FA p.44, VK p.46).
+
+[[spirit]]
+id = "spirit/shedim"
+possession = true
