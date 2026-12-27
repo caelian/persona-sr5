@@ -45,7 +45,7 @@ pub(super) const POINT_BUY: &str = "build/point-buy.toml";
 pub(super) const CREATION: &str = "build/creation.toml";
 pub(super) const PRIORITY: &str = "build/priority.toml";
 
-const CATEGORIES: [&str; 33] = [
+const CATEGORIES: [&str; 34] = [
     "metatypes",
     "magic-types",
     "skill-groups",
@@ -60,6 +60,7 @@ const CATEGORIES: [&str; 33] = [
     "metamagics",
     "enchantments",
     "enhancements",
+    "magical-societies",
     "spell-rules",
     "complex-forms",
     "sprites",
@@ -148,6 +149,12 @@ impl Rules {
             metamagics: list(&mut files, "metamagics.toml", "metamagic", &mut errors),
             enchantments: list(&mut files, "enchantments.toml", "enchantment", &mut errors),
             enhancements: list(&mut files, "enhancements.toml", "enhancement", &mut errors),
+            magical_societies: list(
+                &mut files,
+                "magical-societies.toml",
+                "magical-society",
+                &mut errors,
+            ),
             spell_rules: list(&mut files, "spell-rules.toml", "spell-rule", &mut errors),
             complex_forms: list(
                 &mut files,
@@ -402,6 +409,8 @@ impl Rules {
         let enchantments = enchantments.map(|e| (("enchantments", &*e.id), none()));
         let enhancements = self.enhancements.iter();
         let enhancements = enhancements.map(|e| (("enhancements", &*e.id), none()));
+        let societies = self.magical_societies.iter();
+        let societies = societies.map(|s| (("magical-societies", &*s.id), none()));
         let spell_rules = self
             .spell_rules
             .iter()
@@ -480,6 +489,7 @@ impl Rules {
             .chain(metamagics)
             .chain(enchantments)
             .chain(enhancements)
+            .chain(societies)
             .chain(spell_rules)
             .chain(complex_forms)
             .chain(sprites)
@@ -1553,6 +1563,7 @@ has_id!(
     Ritual,
     Metamagic,
     Technique,
+    MagicalSociety,
     SpellRule,
     ComplexForm,
     Sprite,

@@ -416,12 +416,29 @@ fn group_list(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -
     let join = add_button("group-add", join, cx, |this, window, cx| {
         ask_group(this, None, window, cx)
     });
-    let head = list_head(
-        tr!("Magical groups"),
-        about,
-        vec![join.into_any_element()],
-        cx,
-    );
+    let societies = rules.magical_societies.iter();
+    let societies = societies.filter(|s| allowed(rules, character, "magical-societies", &s.id));
+    let offers = societies.filter_map(|society| {
+        let group = MagicalGroup::of_society(rules, society);
+        let problem = character.magical_group_problem(rules, &group.name, None);
+        if problem.is_some() {
+            return None;
+        }
+        let notes = notes(rules, "magical-societies", &society.id).iter();
+        let notes = notes.map(|n| (tr!("Also"), n.clone()));
+        let source = source_text(rules, "magical-societies", &society.id);
+        Some(Offer {
+            note: dues_text(&group),
+            about: notes.chain(source).collect(),
+            ..Offer::new(
+                group.name.clone(),
+                Pick::Add(rules_action(move |_, c| join_group(c, group.clone()))),
+            )
+        })
+    });
+    let society = picker("society-add", tr!("Join society"), offers.collect(), cx);
+    let join = society.into_iter().chain([join.into_any_element()]);
+    let head = list_head(tr!("Magical groups"), about, join.collect(), cx);
     magic_list(head, rows, tr!("In no magical group"), cx)
 }
 

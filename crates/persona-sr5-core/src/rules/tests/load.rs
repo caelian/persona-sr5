@@ -686,6 +686,12 @@ fn what_magic_leaves_out_is_noted() {
         let noted = !crate::names::notes(&rules, category, id).is_empty();
         assert!(noted || !unmodelled, "{category} {id}");
     }
+    for society in &rules.magical_societies {
+        let notes = crate::names::notes(&rules, "magical-societies", &society.id);
+        // Its areas of expertise, and what is due when that is no amount in nuyen.
+        let lines = if society.dues > 0 { 1 } else { 2 };
+        assert_eq!(notes.len(), lines, "{}", society.id);
+    }
 }
 
 #[test]

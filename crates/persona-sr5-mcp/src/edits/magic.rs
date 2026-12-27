@@ -130,6 +130,15 @@ pub fn join_group(rules: &Rules, c: &mut Character, group: &MagicalGroup) -> Res
     Ok(())
 }
 
+pub fn join_society(rules: &Rules, c: &mut Character, id: &str) -> Result<(), String> {
+    let society = rules.magical_societies.iter().find(|s| s.id == id);
+    let society = society.ok_or_else(|| format!("no `{id}` in magical-societies"))?;
+    if !edit::allowed(rules, c, "magical-societies", id) {
+        return Err(format!("the character's books don't allow `{id}`"));
+    }
+    join_group(rules, c, &MagicalGroup::of_society(rules, society))
+}
+
 /// The grades to change or take back, if there are any.
 pub fn initiation_range(rules: &Rules, c: &Character) -> Result<RangeInclusive<u8>, String> {
     let range = edit::initiation_range(rules, c);
