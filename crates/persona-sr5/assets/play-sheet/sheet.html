@@ -147,7 +147,7 @@
 {% if sheet.knowledge %}{{ halves_table(tr("Knowledge and languages"), tr("Skill | Rating | Dice"), [62, 23, 15], sheet.knowledge, knowledge_row) }}{% endif %}
 {% endif %}
 
-{% if sheet.tradition or sheet.mentors or sheet.spells or sheet.preparations or sheet.rituals or sheet.enchantments or sheet.powers or sheet.enhancements or sheet.groups %}{% set number.n = number.n + 1 %}
+{% if sheet.tradition or sheet.mentors or sheet.spells or sheet.preparations or sheet.rituals or sheet.enchantments or sheet.initiations or sheet.powers or sheet.enhancements or sheet.groups %}{% set number.n = number.n + 1 %}
 {% set spell_heads = tr("Name | Keywords | Dice | Type | Range | Damage | Dur | Drain, min 2 | Source") %}
 {% set spell_widths = [21, 18, 8, 5, 8, 17, 6, 9, 8] %}
 {% set rule_heads = tr("For | What to consider") %}
@@ -177,7 +177,10 @@
 {%- endcall %}
 {% endif %}
 {% if sheet.enhancements %}{{ techniques_table(tr("Enhancements"), sheet.enhancements) }}{% endif %}
-{% if sheet.groups %}{{ techniques_table(tr("Magical groups"), sheet.groups) }}{% endif %}
+{% if sheet.initiations %}{{ techniques_table(tr("Initiation"), sheet.initiations) }}{% endif %}
+{% if sheet.groups %}
+{% call table(tr("Magical groups"), tr("Name"), [100]) %}{% for g in sheet.groups %}{{ row([name(g.name)], g.remarks) }}{% endfor %}{% endcall %}
+{% endif %}
 {% endif %}
 
 {% if sheet.complex_forms or sheet.sprites or sheet.resonance_actions %}{% set number.n = number.n + 1 %}
@@ -246,7 +249,7 @@
 {{ bar(number.n, tr("Lifestyle and contacts")) }}
 <div class="columns"><div class="column"><table class="lines"><tbody>
 {%- for it in sheet.lifestyles %}{{ line(it.name, it.paid, [it.options|join(" · ")]|select) }}{% endfor %}
-{%- for it in sheet.upkeep %}{{ line(it.label, it.value) }}{% endfor %}
+{%- for it in sheet.upkeep %}{{ line(it.label|whole_words, it.value) }}{% endfor %}
 {{- line(tr("Nuyen left"), sheet.nuyen_left) }}
 {{- line(tr("Karma left"), sheet.karma_left) }}
 {%- if sheet.career_karma is not none %}{{ line(tr("Career Karma"), sheet.career_karma) }}{% endif %}
