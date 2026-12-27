@@ -71,7 +71,7 @@ impl Career {
         let Some([before, after]) = advance.ends() else {
             return false;
         };
-        let Some(way) = self.way_back(self.log.len(), after, before) else {
+        let Some(way) = self.way_back(self.log.len(), after, before, &mut Vec::new()) else {
             return false;
         };
         for i in way.into_iter().rev() {
@@ -80,9 +80,20 @@ impl Career {
         true
     }
 
-    /// The entries before `end` that made `now` of `then`, the oldest first.
-    fn way_back(&self, end: usize, then: Option<Thing>, now: Option<Thing>) -> Option<Vec<usize>> {
-        (0..end).rev().find_map(|i| {
+    /// The entries before `end` that made `now` of `then`, the oldest first. `dead_ends` has
+    /// what no entry before its `end` leads to: what comes and goes often would be tried in
+    /// every combination.
+    fn way_back<'a>(
+        &'a self,
+        end: usize,
+        then: Option<Thing>,
+        now: Option<Thing<'a>>,
+        dead_ends: &mut Vec<(usize, Option<Thing<'a>>)>,
+    ) -> Option<Vec<usize>> {
+        if dead_ends.iter().any(|(e, dead)| *e >= end && *dead == now) {
+            return None;
+        }
+        let way = (0..end).rev().find_map(|i| {
             let [before, after] = self.log[i].advance.as_ref()?.ends()?;
             if after != now {
                 return None;
@@ -92,10 +103,14 @@ impl Career {
             }
             // Once it was gone, what came before is another story.
             before?;
-            let mut way = self.way_back(i, then, before)?;
+            let mut way = self.way_back(i, then, before, dead_ends)?;
             way.push(i);
             Some(way)
-        })
+        });
+        if way.is_none() {
+            dead_ends.push((end, now));
+        }
+        way
     }
 }
 

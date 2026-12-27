@@ -712,3 +712,22 @@ fn power_points_go_with_magic_lost_in_play() {
         assert!(!errors.iter().any(|e| e.contains("ower")), "{errors:?}");
     }
 }
+
+#[test]
+fn what_came_and_went_often_is_no_puzzle() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    c.career = None;
+    c.gear = vec![item(&rules, "ammo/regular-ammo")];
+    begin(&mut c);
+    let quantity = |c: &mut Character, how, n| {
+        c.change_in_play(&rules, how, |c| c.gear[0].quantity = n);
+    };
+    // Long enough that trying every chain of entries would never end.
+    for _ in 0..50 {
+        quantity(&mut c, InPlay::Paid(20), 2);
+        quantity(&mut c, InPlay::Given, 1);
+    }
+    c.change_in_play(&rules, InPlay::Edited, |c| c.gear.clear());
+    assert_eq!(c.career.unwrap().log.len(), 101);
+}
