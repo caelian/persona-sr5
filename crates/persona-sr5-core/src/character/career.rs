@@ -54,7 +54,7 @@ fn is_zero_i32(n: &i32) -> bool {
     *n == 0
 }
 
-fn is_zero_u32(n: &u32) -> bool {
+pub(super) fn is_zero_u32(n: &u32) -> bool {
     *n == 0
 }
 
@@ -122,6 +122,13 @@ pub enum Advance {
     Initiation {
         grade: u8,
         initiation: Initiation,
+    },
+    /// The bond to a magical group, by name. Joined without `before`, left without `after`.
+    Group {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        before: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        after: Option<String>,
     },
     /// Gained without `before`, gone without `after`.
     Quality {
@@ -374,6 +381,7 @@ impl Character {
         self.log_magic(before, rules, &mut career);
         self.log_qualities(before, rules, &mut career, how);
         self.log_contacts(before, &mut career, how);
+        self.log_groups(before, rules, &mut career, how);
         self.log_foci(before, rules, &mut career, how);
         self.log_goods(before, rules, &mut career, how);
         career.log_essence(self.implants_essence(rules), rules);

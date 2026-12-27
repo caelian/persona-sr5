@@ -227,6 +227,9 @@ pub struct Magic {
     /// One per initiate grade, the first grade first.
     #[serde(default, rename = "initiation", skip_serializing_if = "Vec::is_empty")]
     pub initiations: Vec<Initiation>,
+    /// Those the character is bonded to.
+    #[serde(default, rename = "group", skip_serializing_if = "Vec::is_empty")]
+    pub groups: Vec<MagicalGroup>,
     #[serde(
         default,
         rename = "complex-form",
@@ -271,6 +274,56 @@ pub struct Initiation {
     /// Learned at a school, for nuyen.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub schooling: bool,
+}
+
+/// A magical group one is bonded to by the ritual Group Bond (SG p.129, SG-DE p.149).
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize, JsonSchema)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub struct MagicalGroup {
+    pub name: String,
+    /// Nuyen a month, or a year.
+    #[serde(default, skip_serializing_if = "career::is_zero_u32")]
+    pub dues: u32,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub dues_per_year: bool,
+    /// The individual strictures of its oath; `true` for one that is broken and not atoned for.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub strictures: BTreeMap<Stricture, bool>,
+}
+
+/// What a magical group can demand of each member (SG p.130, SG-DE p.151).
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize, JsonSchema,
+)]
+#[serde(rename_all = "kebab-case")]
+pub enum Stricture {
+    Attendance,
+    Belief,
+    Deed,
+    Dues,
+    ExclusiveMembership,
+    ExclusiveRitual,
+    Fraternity,
+    Geasa,
+    Obedience,
+    Secrecy,
+    Service,
+}
+
+impl Stricture {
+    pub const ALL: [Stricture; 11] = [
+        Stricture::Attendance,
+        Stricture::Belief,
+        Stricture::Deed,
+        Stricture::Dues,
+        Stricture::ExclusiveMembership,
+        Stricture::ExclusiveRitual,
+        Stricture::Fraternity,
+        Stricture::Geasa,
+        Stricture::Obedience,
+        Stricture::Secrecy,
+        Stricture::Service,
+    ];
 }
 
 /// A learned complex form; `matrix-attribute` names the version for forms

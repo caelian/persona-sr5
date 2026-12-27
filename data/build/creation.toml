@@ -22,6 +22,9 @@ initiation-base = 10
 initiation-per-grade = 3
 initiation-discount-percent = 10
 initiation-schooling-nuyen = 10000
+# Karma for the bond to a magical group, and to cut it again; SG p.129-130 / SG-DE p.150-151.
+group-bond = 5
+group-leave = 1
 # Core p.98 / GRW p.101.
 karma-carry-over-max = 7
 # Rating of gear; Core p.418 / GRW p.420.

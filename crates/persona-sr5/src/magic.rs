@@ -1,5 +1,5 @@
 use super::*;
-use persona_sr5_core::character::Initiation;
+use persona_sr5_core::character::{Initiation, MagicalGroup, Stricture};
 use persona_sr5_core::rules::{SpellDuration, SpellType, Technique};
 
 /// The left column's width on the Magic tab.
@@ -78,6 +78,9 @@ pub(super) fn magic(
     }
     if character.may_have_initiations(rules) || !magic.initiations.is_empty() {
         right = right.child(initiation_list(rules, character, cx));
+    }
+    if character.magic_attribute(rules) == Some(Attribute::Magic) || !magic.groups.is_empty() {
+        right = right.child(group_list(rules, character, cx));
     }
     let page = columns(FORM, left, right).text_sm();
     if !split {
@@ -241,13 +244,19 @@ fn initiation_list(rules: &Rules, character: &Character, cx: &mut Context<Person
                     tr!("{percent} % less Karma for {price}", percent, price)
                 }
             };
+            let needs_group = id == "group";
             let id = format!("initiation-{place}-{id}");
             let on = *field(&mut i.clone());
             let tick = checkbox(id.clone(), on, cx, move |_, c, on| {
                 set_initiation(c, place, |i| *field(i) = on)
             });
             let tick = tick.label(label.to_owned());
-            let tick = tick.disabled(!changeable.contains(&place));
+            let alone = needs_group && !on && !character.had_magical_group();
+            let tick = tick.disabled(alone || !changeable.contains(&place));
+            let about = match alone {
+                true => tr!("needs the bond to a magical group").to_owned(),
+                false => about,
+            };
             with_tooltip(format!("{id}-about"), about, tick)
         };
     let rows = (1..=grade).zip(character.initiations());
@@ -312,6 +321,176 @@ fn initiation_list(rules: &Rules, character: &Character, cx: &mut Context<Person
     };
     let head = list_head(tr!("Initiation"), about, add.into_iter().collect(), cx);
     magic_list(head, rows, tr!("No initiate yet"), cx)
+}
+
+/// What a play sheet says of a magical group: its dues and strictures.
+pub(super) fn group_lines(character: &Character, group: &MagicalGroup) -> Vec<String> {
+    let broken = character.broken_strictures(group);
+    let strictures = group.strictures.keys().map(|s| match broken.contains(s) {
+        true => tr!("{stricture} (broken)", stricture = stricture_name(*s)),
+        false => stricture_name(*s).to_owned(),
+    });
+    let strictures = strictures.collect::<Vec<_>>().join(", ");
+    let drain = i32::try_from(broken.len()).unwrap_or(i32::MAX);
+    let drain = (drain > 0).then(|| tr!("+{drain} Drain for broken strictures", drain));
+    let lines = [dues_text(group), strictures].into_iter().chain(drain);
+    lines.filter(|line| !line.is_empty()).collect()
+}
+
+/// The magical groups with their dues, and below each its strictures.
+fn group_list(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
+    let groups = character.magical_groups();
+    let mut rows = Vec::new();
+    for (i, group) in groups.iter().enumerate() {
+        let change = Button::new(SharedString::from(format!("group-{i}-change")))
+            .label(tr!("Change…"))
+            .small()
+            .compact()
+            .on_click(cx.listener(move |this, _, window, cx| ask_group(this, Some(i), window, cx)));
+        let missing = Stricture::ALL.into_iter();
+        let missing = missing.filter(|s| !group.strictures.contains_key(s));
+        let offers = missing.map(|stricture| {
+            let add = rules_action(move |_, c| {
+                set_group(c, i, |g| {
+                    g.strictures.insert(stricture, false);
+                })
+            });
+            Offer::new(stricture_name(stricture).to_owned(), Pick::Add(add))
+        });
+        let add = picker(
+            format!("group-{i}-stricture"),
+            tr!("Add stricture"),
+            offers.collect(),
+            cx,
+        );
+        let leave = remove_button(format!("group-{i}-remove"), cx, move |this, window, cx| {
+            played_action(true, move |_, c| leave_group(c, i))(this, window, cx)
+        });
+        rows.push(
+            ruled_row(cx)
+                .gap_1p5()
+                .pl_2()
+                .child(name_cell(group.name.clone(), dues_text(group), false, cx))
+                .children(add)
+                .child(change)
+                .child(cell(REMOVE).flex_none().child(leave)),
+        );
+        let broken = character.broken_strictures(group);
+        for (&stricture, &marked) in &group.strictures {
+            let id = format!("group-{i}-{stricture:?}");
+            let is_broken = broken.contains(&stricture);
+            let tick = checkbox(format!("{id}-broken"), is_broken, cx, move |_, c, on| {
+                set_group(c, i, |g| {
+                    g.strictures.insert(stricture, on);
+                })
+            });
+            // Another group breaks it, whatever is ticked.
+            let tick = tick.label(tr!("Broken")).disabled(is_broken && !marked);
+            let about = tr!("until atoned for by an initiation ordeal: +1 Drain");
+            let remove = remove_button(format!("{id}-remove"), cx, move |this, _, cx| {
+                this.edit(cx, |c| {
+                    set_group(c, i, |g| {
+                        g.strictures.remove(&stricture);
+                    })
+                })
+            });
+            let name = stricture_name(stricture).to_owned();
+            rows.push(
+                ruled_row(cx)
+                    .gap_1p5()
+                    .pl_6()
+                    .child(name_cell(name, String::new(), false, cx))
+                    .child(with_tooltip(format!("{id}-about"), about, tick))
+                    .child(cell(REMOVE).flex_none().child(remove)),
+            );
+        }
+    }
+    let about = match character.stricture_drain() {
+        0 => {
+            let karma = rules.creation.group_bond;
+            tr!("joining one: {karma} Karma", karma)
+        }
+        drain => tr!("+{drain} Drain for broken strictures", drain),
+    };
+    let join = tr!("Join group…");
+    let join = add_button("group-add", join, cx, |this, window, cx| {
+        ask_group(this, None, window, cx)
+    });
+    let head = list_head(
+        tr!("Magical groups"),
+        about,
+        vec![join.into_any_element()],
+        cx,
+    );
+    magic_list(head, rows, tr!("In no magical group"), cx)
+}
+
+/// "100¥ a year"; nothing without dues.
+fn dues_text(group: &MagicalGroup) -> String {
+    let dues = nuyen(group.dues);
+    match (group.dues, group.dues_per_year) {
+        (0, _) => String::new(),
+        (_, true) => tr!("{dues} a year", dues),
+        (_, false) => tr!("{dues} a month", dues),
+    }
+}
+
+/// Asks for the name and the dues of a group to join, or of the one at a place.
+fn ask_group(this: &Persona, place: Option<usize>, window: &mut Window, cx: &mut Context<Persona>) {
+    let (Ok(rules), Some(character)) = (this.rules.clone(), this.character.clone()) else {
+        return;
+    };
+    let group = place.and_then(|i| character.magical_groups().get(i));
+    let group = group.cloned().unwrap_or_default();
+    let title = match place {
+        Some(_) => tr!("Magical group"),
+        None => tr!("Join a magical group"),
+    };
+    let dues = match group.dues {
+        0 => String::new(),
+        dues => dues.to_string(),
+    };
+    // Enter takes the first.
+    let mut buttons = [(tr!("Dues per month"), false), (tr!("Dues per year"), true)];
+    if group.dues_per_year {
+        buttons.reverse();
+    }
+    let present = group.clone();
+    ask_fields(
+        title,
+        [(tr!("Name"), &present.name), (tr!("Dues in nuyen"), &dues)],
+        buttons.map(|(label, _)| label),
+        move |[name, dues]| {
+            let problem = character.magical_group_problem(&rules, name, place);
+            let problem = problem.or(read_dues(dues).is_none().then(whole_nuyen));
+            problem.map(|p| Err(p.to_owned()))
+        },
+        window,
+        cx,
+        move |this, _, cx, button, [name, dues]| {
+            let Some(dues) = read_dues(&dues) else {
+                return;
+            };
+            let group = MagicalGroup {
+                name,
+                dues,
+                dues_per_year: buttons[button].1,
+                ..group.clone()
+            };
+            this.edit(cx, |c| match place {
+                Some(place) => set_group(c, place, |g| *g = group),
+                None => join_group(c, group),
+            });
+        },
+    );
+}
+
+/// The amount typed; none is 0.
+fn read_dues(text: &str) -> Option<u32> {
+    match text {
+        "" => Some(0),
+        text => parse_nuyen(text),
+    }
 }
 
 /// What something an initiate learns adds at the grade, and its rules that no value shows.
@@ -431,7 +610,7 @@ fn formula_lists(
             (labels, full),
             preparations,
             learned,
-            (PREPARATIONS, |s: &Spell| s.drain),
+            (PREPARATIONS, |s: &Spell| character.preparation_drain(s)),
             cx,
         ));
     }

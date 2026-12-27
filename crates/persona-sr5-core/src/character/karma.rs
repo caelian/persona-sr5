@@ -20,6 +20,7 @@ impl Character {
                 + karma.sprites
                 + karma.power_points
                 + karma.initiation
+                + karma.magical_groups
                 + karma.enhancements
                 + karma.active_skills
                 + karma.specializations
@@ -235,6 +236,9 @@ impl Character {
             .map_or(0, |p| u32::from(p) * u32::from(rates.power_point));
         let grades = (1..=u8::MAX).zip(self.initiations());
         karma.initiation = grades.map(|(grade, i)| i.karma(rules, grade)).sum();
+        karma.magical_groups = (self.magical_groups().iter())
+            .map(|_| u32::from(rules.creation.group_bond))
+            .sum();
         let enhancements = self.magic.iter().flat_map(|m| &m.enhancements);
         karma.enhancements = enhancements
             .map(|_| u32::from(Self::enhancement_price(rules)))
@@ -483,6 +487,8 @@ pub struct Karma {
     pub power_points: u32,
     /// Every initiate grade.
     pub initiation: u32,
+    /// The bonds to them.
+    pub magical_groups: u32,
     /// Those of adept powers.
     pub enhancements: u32,
     pub active_skills: u32,

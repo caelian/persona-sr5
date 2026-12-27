@@ -99,7 +99,13 @@ impl Character {
     /// Added to the Force for the Drain of the spell, cast with Spellcasting.
     pub fn spellcasting_drain(&self, rules: &Rules, spell: &Spell) -> i8 {
         let learned = self.metamagics(rules);
-        learned.fold(spell.drain, |drain, m| drain.saturating_add(m.drain))
+        let drain = learned.fold(spell.drain, |drain, m| drain.saturating_add(m.drain));
+        drain.saturating_add(self.stricture_drain())
+    }
+
+    /// The same for the spell as a preparation, which no metamagic makes easier.
+    pub fn preparation_drain(&self, spell: &Spell) -> i8 {
+        spell.drain.saturating_add(self.stricture_drain())
     }
 
     /// The rituals that grades gave, which cost nothing more.

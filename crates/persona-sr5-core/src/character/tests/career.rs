@@ -888,6 +888,9 @@ fn initiation_raises_the_magic_maximum() {
     assert_eq!(nuyen(&c), had);
     let group = |i: &mut Initiation| i.group = true;
     assert_eq!(edited(&rules, &mut c, |c| set_initiation(c, 2, group)), 1);
+    let lone = "initiation with a group: needs the bond to a magical group";
+    let errors = |c: &Character| c.creation_report(&rules).errors;
+    assert!(errors(&c).iter().any(|p| p.text == lone));
     assert_eq!(edited(&rules, &mut c, take_back_initiation), 15);
     assert_eq!(edited(&rules, &mut c, take_back_initiation), 12);
     assert_eq!((max(&c), c.initiate_grade()), (Some(6), 0));
@@ -1416,4 +1419,81 @@ fn a_grade_lost_with_magic_is_gone() {
     assert_eq!(metamagics(&c)[3..], ["fixation", "quickening"]);
     // Magic 5 for 25 instead of 4 for 20, and 25 instead of 22.
     assert_eq!(whole, -8);
+}
+
+#[test]
+fn magical_groups_cost_karma_and_dues() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    let group = |name: &str| MagicalGroup {
+        name: name.into(),
+        dues: 100,
+        dues_per_year: true,
+        strictures: [
+            (Stricture::ExclusiveMembership, false),
+            (Stricture::Secrecy, false),
+        ]
+        .into(),
+    };
+    let leave = |c: &mut Character| leave_group(c, 0);
+    let texts = |c: &Character| -> Vec<String> {
+        let errors = c.creation_report(&rules).errors.into_iter();
+        errors.map(|p| p.text).collect()
+    };
+    let has = |c: &Character, text: &str| texts(c).iter().any(|t| t.contains(text));
+
+    assert!(!c.had_magical_group());
+    assert_eq!(edited(&rules, &mut c, |c| join_group(c, group("ASPS"))), -5);
+    // A twelfth of the year, rounded up; the rest is told, not logged.
+    assert_eq!(c.group_dues(), 9);
+    let log = |c: &Character| c.career.as_ref().unwrap().log.len();
+    let entries = log(&c);
+    let heal = rules.spells.iter().find(|s| s.id == "spell/heal").unwrap();
+    let broken = |g: &mut MagicalGroup| {
+        g.strictures.insert(Stricture::Secrecy, true);
+    };
+    assert_eq!(edited(&rules, &mut c, |c| set_group(c, 0, broken)), 0);
+    assert_eq!(c.preparation_drain(heal), heal.drain + 1);
+    assert_eq!(c.spellcasting_drain(&rules, heal), heal.drain + 1);
+    // Its entry goes by the new name, so joining it can still be taken back.
+    let rename = |g: &mut MagicalGroup| g.name = "Preservers".into();
+    assert_eq!(edited(&rules, &mut c, |c| set_group(c, 0, rename)), 0);
+    assert_eq!(log(&c), entries);
+    let mut back = c.clone();
+    assert_eq!(edited(&rules, &mut back, leave), 5);
+    assert!(!back.had_magical_group());
+
+    // A second group breaks the first one's exclusive membership; two such can't be.
+    assert_eq!(c.stricture_drain(), 1);
+    let mut both = c.clone();
+    let open = MagicalGroup {
+        strictures: BTreeMap::new(),
+        ..group("Open")
+    };
+    join_group(&mut both, open);
+    assert_eq!(both.stricture_drain(), 2);
+    let alone = "only one can have exclusive membership";
+    assert!(!has(&both, alone));
+    set_group(&mut both, 1, |g| *g = group("Closed"));
+    assert!(has(&both, alone));
+
+    // Cut by a ritual, or over by itself; the discount stays for who was in one.
+    for (how, karma) in [(InPlay::Bought, 1), (InPlay::Given, 0)] {
+        let mut left = c.clone();
+        let spent = left.karma_budget(&rules).0;
+        left.change_in_play(&rules, how, leave);
+        assert_eq!(left.karma_budget(&rules).0 - spent, karma);
+        assert!(left.had_magical_group() && left.magical_groups().is_empty());
+        // Back again is another bond.
+        let again = |c: &mut Character| join_group(c, group("Preservers"));
+        assert_eq!(edited(&rules, &mut left, again), -5);
+    }
+
+    // At creation it costs the same, and the first month's dues.
+    let mut new = started(&rules);
+    new.career = None;
+    let spent = |c: &Character| (c.karma_budget(&rules).0, c.nuyen_spent(&rules));
+    let (karma, nuyen) = spent(&new);
+    join_group(&mut new, group("ASPS"));
+    assert_eq!(spent(&new), (karma + 5, nuyen + 9));
 }

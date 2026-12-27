@@ -655,6 +655,7 @@ impl Character {
             }
 
             self.initiation_report(rules, &who, &mut errors);
+            self.group_report(rules, &who, &mut errors);
 
             let forms = magic.complex_forms.len();
             if forms > 0 && self.magic_attribute(rules) != Some(Attribute::Resonance) {

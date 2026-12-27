@@ -81,7 +81,12 @@ pub(super) fn upkeep(rules: &Rules, character: &Character) -> Vec<(String, u32)>
         let label = tr!("{source}, a month", source = source_label(rules, source));
         (label, cost)
     });
-    costs.collect()
+    let groups = character.magical_groups().iter();
+    let dues = groups.filter(|g| g.dues > 0).map(|group| {
+        let label = tr!("Dues of {group}, a month", group = group.name);
+        (label, group.dues_a_month())
+    });
+    costs.chain(dues).collect()
 }
 
 /// "3D6 × 60¥".
