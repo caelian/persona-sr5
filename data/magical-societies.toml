@@ -1,0 +1,187 @@
+# Magical societies one can join (Street Grimoire p.57-76, SG-DE p.59-81; State of the Art ADL
+# p.116-120). `dues` in nuyen a month, or a year with `dues-per-year`; without them the notes tell
+# what the books say.
+
+[[magical-society]]
+id = "magical-society/astral-space-preservation-society"
+dues = 100
+dues-per-year = true
+
+[[magical-society]]
+id = "magical-society/united-talismongers-association"
+dues = 500
+dues-per-year = true
+
+[[magical-society]]
+id = "magical-society/illuminates-of-the-new-dawn"
+dues = 200
+
+[[magical-society]]
+id = "magical-society/gate-of-ishtar"
+dues = 500
+dues-per-year = true
+
+[[magical-society]]
+id = "magical-society/vigilant-iron-schooling-house"
+dues = 50
+
+[[magical-society]]
+id = "magical-society/mitsuhama-research-unit-13"
+
+[[magical-society]]
+id = "magical-society/dunkelzahn-institute-of-magical-research"
+dues = 350
+
+[[magical-society]]
+id = "magical-society/mystic-crusaders"
+
+[[magical-society]]
+id = "magical-society/malakim"
+
+[[magical-society]]
+id = "magical-society/brotherhood-of-the-iron-crescent"
+dues = 200
+dues-per-year = true
+
+[[magical-society]]
+id = "magical-society/gladio"
+dues = 500
+dues-per-year = true
+
+[[magical-society]]
+id = "magical-society/pathfinders"
+
+[[magical-society]]
+id = "magical-society/ordo-maximus"
+dues = 700
+dues-per-year = true
+
+[[magical-society]]
+id = "magical-society/vigor-sanguis"
+
+[[magical-society]]
+id = "magical-society/black-lodge"
+
+[[magical-society]]
+id = "magical-society/brotherhood-of-darkness"
+dues = 800
+dues-per-year = true
+
+[[magical-society]]
+id = "magical-society/benandanti-xxv"
+
+[[magical-society]]
+id = "magical-society/children-of-the-dragon"
+dues = 600
+dues-per-year = true
+
+[[magical-society]]
+id = "magical-society/technomagicians"
+dues = 50
+
+[[magical-society]]
+id = "magical-society/painted-horse-lodge"
+dues = 200
+dues-per-year = true
+
+[[magical-society]]
+id = "magical-society/shasta-shamans"
+dues = 1000
+dues-per-year = true
+
+[[magical-society]]
+id = "magical-society/mana"
+
+[[magical-society]]
+id = "magical-society/society-of-the-phoenix-arisen"
+dues = 200
+dues-per-year = true
+
+[[magical-society]]
+id = "magical-society/aleph-society"
+dues = 500
+dues-per-year = true
+
+[[magical-society]]
+id = "magical-society/order-of-st-sylvester"
+
+[[magical-society]]
+id = "magical-society/jamil-islamyah"
+
+[[magical-society]]
+id = "magical-society/cracking-the-bones"
+dues = 200
+dues-per-year = true
+
+[[magical-society]]
+id = "magical-society/planestriders"
+
+[[magical-society]]
+id = "magical-society/society-of-hawks"
+dues = 1000
+
+[[magical-society]]
+id = "magical-society/dead-warlocks"
+dues = 250
+dues-per-year = true
+
+[[magical-society]]
+id = "magical-society/hermetic-order-of-the-auric-aurora"
+dues = 200
+
+[[magical-society]]
+id = "magical-society/rat-pack"
+
+[[magical-society]]
+id = "magical-society/sisterhood-of-ariadne"
+dues = 450
+
+[[magical-society]]
+id = "magical-society/cimbrica-arcanum"
+dues = 150
+
+[[magical-society]]
+id = "magical-society/perchtenschwestern"
+
+[[magical-society]]
+id = "magical-society/magnifike-loge-der-heiligen-eris"
+
+[[magical-society]]
+id = "magical-society/divinanten-von-gold-und-wasser"
+
+[[magical-society]]
+id = "magical-society/blocksberggruppe"
+
+[[magical-society]]
+id = "magical-society/manouches"
+
+[[magical-society]]
+id = "magical-society/mephisto"
+dues = 250
+
+[[magical-society]]
+id = "magical-society/nihil-sine-causa"
+dues = 12000
+
+[[magical-society]]
+id = "magical-society/nothung"
+dues = 800
+dues-per-year = true
+
+[[magical-society]]
+id = "magical-society/st-michaels-zirkel"
+dues = 100
+
+[[magical-society]]
+id = "magical-society/thelem-svetovid"
+dues = 1100
+dues-per-year = true
+
+[[magical-society]]
+id = "magical-society/verein-erwachter-veranstaltungsmagier"
+dues = 120
+dues-per-year = true
+
+[[magical-society]]
+id = "magical-society/ziesak-kommune"
+dues = 120

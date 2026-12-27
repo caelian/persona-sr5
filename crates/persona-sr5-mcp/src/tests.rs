@@ -1634,6 +1634,16 @@ fn an_agent_initiates_the_character() {
     );
     let error = edit(&server, json!([join("Lodge"), join("Lodge")]), true).unwrap_err();
     assert!(error.contains("of that name"), "{error}");
+    let society = |id: &str| json!({ "edit": "join-society", "id": id });
+    let gladio = society("magical-society/gladio");
+    let answer = edit(&server, json!([gladio]), true).unwrap();
+    let changes = answer["changes"].to_string();
+    assert!(changes.contains("Magical group Gladio joined"), "{changes}");
+    let error = edit(&server, json!([gladio, gladio]), true).unwrap_err();
+    assert!(error.contains("of that name"), "{error}");
+    let error = edit(&server, json!([society("magical-society/mephisto")]), true).unwrap_err();
+    assert!(error.contains("books don't allow"), "{error}");
+    refused(&server, json!([society("magical-society/nope")]));
     let leave = json!({ "edit": "leave-group", "group": 0, "in-play": "bought" });
     let answer = edit(&server, json!([join("Lodge"), leave]), true).unwrap();
     assert_eq!(answer["budgets"]["karma"]["spent"], 11 + 5 + 1);

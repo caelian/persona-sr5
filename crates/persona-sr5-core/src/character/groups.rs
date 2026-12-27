@@ -2,8 +2,20 @@
 
 use super::gear::total;
 use super::*;
+use crate::names::display_name;
+use crate::rules::MagicalSociety;
 
 impl MagicalGroup {
+    /// A printed society, as one joins it: under its name in the language in use.
+    pub fn of_society(rules: &Rules, society: &MagicalSociety) -> Self {
+        MagicalGroup {
+            name: display_name(rules, "magical-societies", &society.id),
+            dues: society.dues,
+            dues_per_year: society.dues_per_year,
+            ..MagicalGroup::default()
+        }
+    }
+
     /// What it costs a month, a twelfth of yearly dues rounded up.
     pub fn dues_a_month(&self) -> u32 {
         match self.dues_per_year {

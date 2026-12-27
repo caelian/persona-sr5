@@ -209,6 +209,12 @@ pub enum Edit {
     JoinGroup {
         group: MagicalGroup,
     },
+    /// Bonds the character to a printed society, as `join-group` does: with its name and its dues.
+    /// Where the books name no amount in nuyen there are none; its notes tell what is due.
+    JoinSociety {
+        /// From `magical-societies`.
+        id: String,
+    },
     /// Changes what is known of a magical group; free, and not logged in play.
     SetGroup {
         /// Its place in `group` of `magic`.
@@ -935,6 +941,7 @@ fn make(
             });
         }
         Edit::JoinGroup { group } => magic::join_group(rules, c, group)?,
+        Edit::JoinSociety { id } => magic::join_society(rules, c, id)?,
         Edit::SetGroup {
             group: place,
             name,
