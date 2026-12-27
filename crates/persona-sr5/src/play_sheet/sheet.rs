@@ -505,6 +505,18 @@ fn listed(rules: &Rules, category: &str, id: &str) -> Listed {
     }
 }
 
+/// The mentor with what calls for its test, and what follows from that.
+fn mentor(rules: &Rules, mentor: &MentorSpirit) -> Listed {
+    let mut listed = listed(rules, "mentor-spirits", &mentor.id);
+    if let Some(test) = &mentor.test {
+        let what = mentor_test_text(test);
+        let when = test.when.iter();
+        let when = when.map(|id| format!("{what}: {}", display_name(rules, "conditions", id)));
+        listed.remarks.extend(when);
+    }
+    listed
+}
+
 fn dice(rules: &Rules, pool: &DicePool) -> Dice {
     dice_beside(rules, pool, &[])
 }
@@ -654,9 +666,7 @@ impl Sheet {
                     lines: lines.map(|(label, value)| line(label, value)).collect(),
                 }
             }),
-            mentors: mentors
-                .map(|m| listed(rules, "mentor-spirits", &m.id))
-                .collect(),
+            mentors: mentors.map(|m| mentor(rules, m)).collect(),
             spells: formulae("skill/spellcasting", magic.map(|m| &m.spells)),
             preparations: formulae("skill/alchemy", magic.map(|m| &m.preparations)),
             spell_codes: spell_codes(&cast),

@@ -578,4 +578,21 @@ mod tests {
         assert!(about("Allergy").contains("Pollutants"));
         assert!(about("Wanted").contains("Being a drake"));
     }
+
+    #[test]
+    fn a_mentor_shows_what_its_disadvantage_asks_for() {
+        let (rules, mut character) = rules_and_human();
+        for (mentor, text) in [
+            ("mentor/cat", "Start of combat; on a failure"),
+            // Not a test but fewer dice.
+            ("mentor/dragonslayer", "broken promise"),
+        ] {
+            character.qualities = vec![QualityPick {
+                id: "quality/mentor-spirit".into(),
+                mentor: Some(mentor.into()),
+                ..Default::default()
+            }];
+            assert!(standard(&rules, &character).contains(text), "{mentor}");
+        }
+    }
 }

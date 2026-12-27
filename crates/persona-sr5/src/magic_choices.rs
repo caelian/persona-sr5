@@ -183,18 +183,8 @@ fn mentor_entry<'a>(
     sections.push(section(tr!("Adept advantage"), powers));
     let mut against = lines(&mentor.disadvantage);
     if let Some(test) = &mentor.test {
-        let [a, b] = test.attributes;
-        let threshold = test.threshold.map_or(String::new(), |n| format!(" ({n})"));
         let dice = after.test_pool(rules, Test::Mentor).total();
-        against.push((
-            tr!(
-                "{a} + {b}{threshold} test",
-                a = attribute_name(a),
-                b = attribute_name(b),
-                threshold
-            ),
-            tr!("{dice} dice", dice),
-        ));
+        against.push((mentor_test_text(test), tr!("{dice} dice", dice)));
         let when = test.when.iter();
         against.extend(when.map(|id| (display_name(rules, "conditions", id), String::new())));
     }
@@ -205,6 +195,18 @@ fn mentor_entry<'a>(
         sections,
         unmodelled: mentor.unmodelled,
     })
+}
+
+/// "Charisma + Willpower (3) test"
+pub(super) fn mentor_test_text(test: &MentorTest) -> String {
+    let [a, b] = test.attributes;
+    let threshold = test.threshold.map_or(String::new(), |n| format!(" ({n})"));
+    tr!(
+        "{a} + {b}{threshold} test",
+        a = attribute_name(a),
+        b = attribute_name(b),
+        threshold
+    )
 }
 
 /// What the Way costs now.
