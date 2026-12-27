@@ -86,7 +86,7 @@ impl Character {
         }
     }
 
-    /// Whether there may be initiations at all, and as many.
+    /// Whether there may be initiations at all, and as many, with what they gave.
     pub(super) fn initiation_report(&self, rules: &Rules, who: &str, errors: &mut Vec<Problem>) {
         let grade = self.initiate_grade();
         if grade == 0 {
@@ -105,6 +105,20 @@ impl Character {
                 Area::Magic,
                 tr!("initiate grade: {grade}, at most Magic {max}", grade, max),
             );
+        }
+        for (i, initiation) in self.initiations().iter().enumerate() {
+            let requires = initiation
+                .metamagic(rules)
+                .and_then(|m| m.requires.as_ref());
+            let terms = Terms {
+                initiations: Some(&self.initiations()[..i]),
+                ..Terms::default()
+            };
+            if requires.is_some_and(|r| !self.meets(rules, r, terms)) {
+                let (kind, id) = (tr!("metamagic"), &initiation.metamagic);
+                let text = tr!("{kind} `{id}`: requirements not met", kind, id);
+                errors.add(Area::Magic, text);
+            }
         }
     }
 }

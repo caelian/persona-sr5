@@ -596,6 +596,11 @@ pub enum Requirement {
     /// The aspected magician's skill group.
     Aspect(String),
     AdeptPower(String),
+    /// Learned at a grade of initiation before.
+    Metamagic(String),
+    Ritual(String),
+    /// Followers of the tradition summon this type of spirit.
+    Spirit(String),
     /// An item, by itself or in another, in use or not.
     Gear(String),
     /// The same for any item of the category.

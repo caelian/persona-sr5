@@ -236,6 +236,7 @@ impl Character {
             // FA p.31 / VK p.33.
             relief: if eased { 2 } else { 0 },
             powers: own.as_deref(),
+            ..Terms::default()
         };
         let requires = quality.requires.as_ref();
         requires.is_none_or(|r| self.meets(rules, r, terms))
@@ -279,6 +280,21 @@ impl Character {
                 terms
                     .powers
                     .map_or_else(|| has(&self.active_powers(rules)), has)
+            }
+            Requirement::Metamagic(id) => {
+                let before = terms.initiations.unwrap_or(self.initiations());
+                before.iter().any(|i| i.metamagic == *id)
+            }
+            Requirement::Ritual(id) => {
+                let mut rituals = self.magic.iter().flat_map(|m| &m.rituals);
+                rituals.any(|r| r.id == *id)
+            }
+            Requirement::Spirit(id) => {
+                let spirit = rules.spirits.iter().find(|s| s.id == *id);
+                let tradition = self.tradition(rules).and_then(|t| t.spirits.as_ref());
+                tradition
+                    .zip(spirit)
+                    .is_some_and(|(own, spirit)| own.include(spirit))
             }
             Requirement::Gear(id) => {
                 let mut picks = self.gear.iter().flat_map(GearPick::all);
@@ -378,6 +394,8 @@ struct Terms<'a> {
     relief: u8,
     /// The adept powers that count; absent = the active ones.
     powers: Option<&'a [ActivePower<'a>]>,
+    /// The grades of initiation that count; absent = all.
+    initiations: Option<&'a [Initiation]>,
 }
 
 impl Default for Terms<'_> {
@@ -386,6 +404,7 @@ impl Default for Terms<'_> {
             rating: 1,
             relief: 0,
             powers: None,
+            initiations: None,
         }
     }
 }

@@ -84,8 +84,7 @@ pub fn initiate(rules: &Rules, c: &mut Character, initiation: Initiation) -> Res
     if !c.may_learn_metamagic(rules, metamagic) {
         return Err(format!("the character can't learn `{id}`, or not again"));
     }
-    edit::initiate(c, initiation);
-    Ok(())
+    checked(rules, c, |c| edit::initiate(c, initiation))
 }
 
 /// The grades to change or take back, if there are any.

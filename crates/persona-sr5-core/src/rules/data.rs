@@ -247,6 +247,25 @@ pub struct TraditionSpirits {
     pub manipulation: Vec<String>,
 }
 
+impl TraditionSpirits {
+    /// Of all categories, as listed.
+    pub fn types(&self) -> impl Iterator<Item = &String> {
+        let categories = [
+            &self.combat,
+            &self.detection,
+            &self.health,
+            &self.illusion,
+            &self.manipulation,
+        ];
+        categories.into_iter().flatten()
+    }
+
+    pub fn include(&self, spirit: &Spirit) -> bool {
+        self.types()
+            .any(|id| *id == spirit.id || id == ANY_SPIRIT && !spirit.possession)
+    }
+}
+
 /// A single id or a list of ids.
 fn one_or_more<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<String>, D::Error> {
     #[derive(Deserialize)]

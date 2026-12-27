@@ -1000,6 +1000,120 @@ fn what_initiation_may_give() {
     assert!(new.initiation_problem(&rules).is_some());
 }
 
+/// The metamagics the magic type is offered with these qualities, tradition, and grades before.
+fn offers(kind: &str, change: impl FnOnce(&mut Character)) -> Box<dyn Fn(&str) -> bool> {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    c.magic.as_mut().unwrap().kind = format!("magic-type/{kind}");
+    change(&mut c);
+    let all = rules.metamagics.iter();
+    let ids = all.filter(|m| c.may_learn_metamagic(&rules, m));
+    let ids: Vec<_> = ids.map(|m| m.id.clone()).collect();
+    Box::new(move |id| ids.contains(&format!("metamagic/{id}")))
+}
+
+#[test]
+fn metamagics_of_adepts_and_their_ways() {
+    let adept = offers("adept", |_| {});
+    let athlete = offers("adept", |c| {
+        c.qualities.push(quality("quality/athletes-way", None))
+    });
+    let wizard = offers("adept", |c| {
+        c.qualities.push(quality("quality/magicians-way", None))
+    });
+    let mystic = offers("mystic-adept", |_| {});
+    let magician = offers("magician", |_| {});
+    for (id, may) in [
+        ("masking", [true; 5]),
+        ("adept-centering", [true, true, true, true, false]),
+        ("centering", [false, false, true, true, true]),
+        ("supernatural-prowess", [false, true, true, false, false]),
+        ("exorcism", [false, false, true, true, true]),
+        ("harmonious-defense", [false; 5]),
+    ] {
+        let all = [&adept, &athlete, &wizard, &mystic, &magician].map(|has| has(id));
+        assert_eq!(all, may, "{id}");
+    }
+}
+
+#[test]
+fn metamagics_after_others() {
+    let after = |ids: &'static [&str]| {
+        offers("mystic-adept", |c| {
+            c.qualities.push(quality("quality/speakers-way", None));
+            for id in ids {
+                initiate(c, initiation(id));
+            }
+        })
+    };
+    let (none, some) = (
+        after(&[]),
+        after(&["flexible-signature", "presence-con", "adept-centering"]),
+    );
+    for id in ["flux", "astral-bluff", "infusion"] {
+        assert_eq!([none(id), some(id)], [false, true], "{id}");
+    }
+    // Presence is for one skill.
+    let id = "presence-etiquette";
+    assert_eq!([none(id), some(id)], [true, false]);
+
+    // Only a grade before counts.
+    let (rules, _) = rules_and_human();
+    let unmet = |ids: [&str; 2]| {
+        let mut c = started(&rules);
+        c.rules.books = vec!["book/sg".into()];
+        for id in ids {
+            edited(&rules, &mut c, |c| initiate(c, initiation(id)));
+        }
+        let errors = c.problems(&rules).errors.texts();
+        let unmet = errors.iter().filter(|e| e.contains("requirements not met"));
+        unmet.count()
+    };
+    assert_eq!(unmet(["shielding", "absorption"]), 0);
+    assert_eq!(unmet(["absorption", "shielding"]), 1);
+}
+
+#[test]
+fn metamagics_of_spirits_and_traditions() {
+    let follows = |tradition: &str| {
+        let tradition = Some(format!("tradition/{tradition}"));
+        offers("magician", |c| {
+            c.magic.as_mut().unwrap().tradition = tradition
+        })
+    };
+    // The hermetic spirits are those of fire, air, earth, water and man.
+    let hermetic = follows("hermetic");
+    let new = |has: &dyn Fn(&str) -> bool| {
+        let types = ["fire", "man", "beasts", "task"];
+        types.map(|id| has(&format!("spirit-expansion-umt-{id}")))
+    };
+    assert_eq!(new(&hermetic), [false, false, true, true]);
+    assert_eq!(new(&follows("draconic")), [false; 4]);
+    assert_eq!(new(&follows("pariah")), [false; 4]);
+    assert_eq!(new(&offers("adept", |_| {})), [false; 4]);
+
+    assert!(!hermetic("tarot-summoning-cups"));
+    let tarot = follows("tarot");
+    assert!(tarot("tarot-summoning-cups") && !tarot("tarot-summoning-major-arcana"));
+    let all = offers("magician", |c| {
+        c.magic.as_mut().unwrap().tradition = Some("tradition/tarot".into());
+        for suit in ["blades", "coins", "batons", "cups"] {
+            initiate(c, initiation(&format!("tarot-summoning-{suit}")));
+        }
+    });
+    assert!(all("tarot-summoning-major-arcana") && !all("tarot-summoning-cups"));
+
+    // An art's first ritual.
+    assert!(!hermetic("danger-sense"));
+    let augur = offers("magician", |c| {
+        c.magic.as_mut().unwrap().rituals.push(RitualPick {
+            id: "ritual/augury-and-sortilege".into(),
+            detail: None,
+        });
+    });
+    assert!(augur("danger-sense"));
+}
+
 #[test]
 fn adepts_take_power_points_for_grades() {
     let (rules, _) = rules_and_human();
