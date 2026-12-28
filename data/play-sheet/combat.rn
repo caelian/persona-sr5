@@ -1,4 +1,4 @@
-// The weapons.
+// The weapons, and what is rolled against spells.
 
 use crate::look::FRAME;
 use crate::pen::mix;
@@ -20,16 +20,39 @@ pub fn chapter(c, sheet) {
     });
     #{
         title: c.tr("Combat"),
-        about: c.tr("weapons"),
-        sections: [flow::whole(c.tr("Weapons"), tables::panel(heads), weapons.collect::<Vec>())],
-        ornament: ammunition,
+        about: c.tr("weapons · spell resistance"),
+        sections: [
+            flow::whole(c.tr("Weapons"), tables::panel(heads), weapons.collect::<Vec>()),
+            flow::whole(c.tr("Against spells"), tables::legend(), [spells(c, sheet.own.form)]),
+        ],
+        ornament: ammunition("Combat"),
     }
+}
+
+fn spells(c, form) {
+    let e = words::entry(c.tr("Spells"));
+    let said = [];
+    for test in form.spell_defense {
+        let (dice, remarks) = words::dice(test);
+        e.skills.push((test.label, test.made, dice.unwrap_or(""), ""));
+        said.push((test.label, remarks));
+    }
+    if form.counterspelling > 0 {
+        e.notes.push(c.tr("Counterspelling: {dice} more dice to share out each Combat Turn").replace("{dice}", `${form.counterspelling}`));
+    }
+    e.notes.extend(words::merged(said));
+    e
 }
 
 // Ammunition of all kinds, darker to the right. Only the shapes vary: cases have the accent,
 // bullets are light, and spent casings hollow.
-fn ammunition(c, sheet, from, y) {
-    let chance = ::draw::chance(`${sheet.name}Combat`);
+// Another mix for each `chapter`.
+pub fn ammunition(chapter) {
+    |c, sheet, from, y| rounds(c, sheet, chapter, from, y)
+}
+
+fn rounds(c, sheet, chapter, from, y) {
+    let chance = ::draw::chance(`${sheet.name}${chapter}`);
     let dark = sheet.themes.dark;
     let floor = y + 17.0;
     let l = from + 4.0;

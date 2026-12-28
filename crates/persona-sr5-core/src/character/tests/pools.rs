@@ -1959,3 +1959,60 @@ fn improved_sense_adds_what_the_chosen_sense_gives() {
     assert_eq!(id("direction sense"), "direction-sense");
     assert_eq!(id("Taste"), "Taste");
 }
+
+#[test]
+fn what_helps_against_spells_counts() {
+    use crate::rules::SpellAttack;
+    let rules = rules();
+    let pools = |c: &Character| {
+        SpellAttack::ALL.map(|attack| {
+            let pool = c.test_pool(&rules, Test::Spell(attack));
+            (pool.modifier(), conditional(&pool))
+        })
+    };
+    let own = |picks: &str| Character::from_toml(&format!("{BRICK}\n{picks}")).unwrap();
+    let plain = pools(&own(""));
+    // Always counts, so it is no longer a condition.
+    let resistant = pools(&own(
+        "[[quality]]\nid = \"quality/magic-resistance\"\nrating = 3",
+    ));
+    for ((before, own), (after, conditions)) in plain.iter().zip(resistant) {
+        assert_eq!((after - before, &conditions), (3, own));
+    }
+    // Only against its own kind of spells.
+    let power = rules.adept_powers.iter().find(|p| {
+        let mut effects = p.effects.iter();
+        effects.any(|e| matches!(e, Effect::Dice { when: Some(when), .. } if when == "condition/resisting-illusions"))
+    });
+    let illusions = format!(
+        "[magic]\ntype = \"magic-type/adept\"\n[[magic.power]]\nid = \"{}\"\nlevel = 2",
+        power.unwrap().id
+    );
+    let gained = pools(&own(&illusions)).map(|(dice, _)| dice);
+    let gained: Vec<_> = gained.iter().zip(&plain).map(|(a, b)| a - b.0).collect();
+    assert_eq!(gained, [0, 0, 0, 2, 2, 0, 0]);
+
+    assert_eq!(own("").spell_defense(&rules), 0);
+}
+
+#[test]
+fn aids_come_from_birth_gear_and_powers() {
+    use crate::rules::Aid;
+    let rules = rules();
+    let mut c = Character::from_toml(BRICK).unwrap();
+    c.gear.clear();
+    c.metatype = "metatype/human".into();
+    assert!(!c.has_aid(&rules, Aid::LowLight) && !c.has_aid(&rules, Aid::Smartlink));
+    c.metatype = "metatype/elf".into();
+    assert!(c.has_aid(&rules, Aid::LowLight) && !c.has_aid(&rules, Aid::Thermographic));
+
+    let goggles = "id = \"vision/goggles\"\nrating = 2\nwith = [{ id = \"vision/smartlink\" }, { id = \"vision/flare-compensation\" }]";
+    c.gear = vec![toml::from_str(goggles).unwrap()];
+    assert!(c.has_aid(&rules, Aid::Smartlink) && c.has_aid(&rules, Aid::FlareCompensation));
+    c.gear[0].stowed = true;
+    assert!(!c.has_aid(&rules, Aid::Smartlink) && !c.has_aid(&rules, Aid::FlareCompensation));
+
+    let power = "type = \"magic-type/adept\"\npower = [{ id = \"adept-power/improved-sense\", detail = \"thermographic-vision\" }]";
+    c.magic = Some(toml::from_str(power).unwrap());
+    assert!(c.has_aid(&rules, Aid::Thermographic) && !c.has_aid(&rules, Aid::Magnification));
+}

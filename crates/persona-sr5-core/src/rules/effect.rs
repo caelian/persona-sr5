@@ -298,6 +298,69 @@ pub enum Test {
     BiofeedbackDamage,
     /// Willpower + Sleaze, against Trace Icon (Core p.243, GRW p.237).
     TraceDefense,
+    /// Against a spell that is resisted with attributes (Core p.283-292, GRW p.281-290).
+    Spell(SpellAttack),
+}
+
+/// Spells by what resists them. Indirect combat spells need a Defense test.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SpellAttack {
+    DirectMana,
+    DirectPhysical,
+    Detection,
+    ManaIllusion,
+    PhysicalIllusion,
+    MentalControl,
+    PhysicalChange,
+}
+
+impl SpellAttack {
+    pub const ALL: [SpellAttack; 7] = [
+        SpellAttack::DirectMana,
+        SpellAttack::DirectPhysical,
+        SpellAttack::Detection,
+        SpellAttack::ManaIllusion,
+        SpellAttack::PhysicalIllusion,
+        SpellAttack::MentalControl,
+        SpellAttack::PhysicalChange,
+    ];
+
+    fn attributes(self) -> &'static [Attribute] {
+        match self {
+            SpellAttack::DirectMana => &[Attribute::Willpower],
+            SpellAttack::DirectPhysical => &[Attribute::Body],
+            SpellAttack::Detection => &[Attribute::Willpower, Attribute::Logic],
+            SpellAttack::ManaIllusion | SpellAttack::MentalControl => {
+                &[Attribute::Logic, Attribute::Willpower]
+            }
+            SpellAttack::PhysicalIllusion => &[Attribute::Intuition, Attribute::Logic],
+            SpellAttack::PhysicalChange => &[Attribute::Body, Attribute::Strength],
+        }
+    }
+
+    /// Whether what helps under the condition always helps against these spells, or, if
+    /// `Some(false)`, only at times.
+    pub(crate) fn meets(self, condition: &str) -> Option<bool> {
+        let illusion = matches!(
+            self,
+            SpellAttack::ManaIllusion | SpellAttack::PhysicalIllusion
+        );
+        let (concerns, always) = match condition {
+            "condition/resisting-spells" | "condition/resisting-spells-and-preparations" => {
+                (true, true)
+            }
+            "condition/resisting-detection-spells" => (self == SpellAttack::Detection, true),
+            "condition/resisting-illusions" => (illusion, true),
+            "condition/resisting-mind-control" => (self == SpellAttack::MentalControl, true),
+            "condition/resisting-spells-of-the-focus" => (true, false),
+            "condition/resisting-detection-spells-in-stillness" => {
+                (self == SpellAttack::Detection, false)
+            }
+            _ => (false, false),
+        };
+        concerns.then_some(always)
+    }
 }
 
 impl Test {
@@ -316,7 +379,8 @@ impl Test {
             | Test::PsychologicalAddiction
             | Test::PhysiologicalAddiction
             | Test::MatrixDamage
-            | Test::BiofeedbackDamage => true,
+            | Test::BiofeedbackDamage
+            | Test::Spell(_) => true,
             Test::Composure
             | Test::JudgeIntentions
             | Test::Memory
@@ -337,6 +401,7 @@ impl Test {
     ) -> &'a [Attribute] {
         match self {
             Test::Drain => tradition.map_or(&[], |t| &t.drain),
+            Test::Spell(attack) => attack.attributes(),
             Test::Composure => &[Attribute::Charisma, Attribute::Willpower],
             Test::JudgeIntentions => &[Attribute::Charisma, Attribute::Intuition],
             Test::Memory | Test::PsychologicalAddiction => {

@@ -9,7 +9,8 @@ use persona_sr5_core::character::{
     BasePart, Defending, DefenseWay, Formula as CharacterFormula, Unarmed,
 };
 use persona_sr5_core::rules::{
-    ComplexForm as MatrixForm, SkillLimit, SpellDuration, SpellType, Sprite as CharacterSprite,
+    ComplexForm as MatrixForm, SkillLimit, SpellAttack, SpellDuration, SpellType,
+    Sprite as CharacterSprite, Test as CharacterTest,
 };
 use std::collections::BTreeSet;
 
@@ -134,6 +135,9 @@ struct Form {
     combat_tests: Vec<Test>,
     /// The Defense test for a price in Initiative.
     defenses: Vec<Test>,
+    /// Against spells that are resisted, and the dice of Counterspelling to share out, if any.
+    spell_defense: Vec<Test>,
+    counterspelling: i32,
     /// Composure, Memory and the like.
     attribute_tests: Vec<Test>,
     /// Reach and the like.
@@ -824,6 +828,8 @@ impl Form {
             combat_tests: combat.map(|(label, dice)| pool(&label, &dice)).collect(),
             attribute_tests: others.map(|(label, dice)| pool(&label, &dice)).collect(),
             defenses: defenses(rules, character),
+            spell_defense: spell_defense(rules, character),
+            counterspelling: character.spell_defense(rules),
             combat_values: extras.collect(),
             limits: limits.into_iter().chain(other).collect(),
             walk: d.walk.to_string(),
@@ -920,6 +926,25 @@ fn defenses(rules: &Rules, character: &Character) -> Vec<Test> {
         test
     });
     told.collect()
+}
+
+/// What resists the spells that need no Defense test.
+fn spell_defense(rules: &Rules, character: &Character) -> Vec<Test> {
+    let tests = SpellAttack::ALL.map(CharacterTest::Spell).into_iter();
+    let tests = tests.map(|test| {
+        let pool = character.test_pool(rules, test);
+        let attributes = pool.base.iter().filter_map(|(part, _)| match part {
+            BasePart::Attribute(attribute) => Some(abbreviation(*attribute)),
+            _ => None,
+        });
+        Test {
+            label: test_name(test).to_owned(),
+            dice: dice(rules, &pool),
+            made: attributes.collect::<Vec<_>>().join(" + "),
+            limit: None,
+        }
+    });
+    tests.collect()
 }
 
 /// The character again, as it is while shifted.

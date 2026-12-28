@@ -2,17 +2,41 @@
 
 use crate::{cards, flow, words};
 
-// The cards as entries; what points to another section gets its page from `pages`, by title.
+// The cards as entries, with the `ids` of their rows; what points to another section gets its page
+// from `pages`, by title.
 pub fn entries(c, all, pages) {
-    let page = pages.get(c.tr("Edge and healing")).unwrap_or(10);
+    let sections = [("{page:edge-and-healing}", c.tr("Edge and healing")), ("{page:adept-powers}", c.tr("Adept powers")), ("{page:initiation}", c.tr("Initiation"))];
+    let paged = |text| {
+        for (mark, title) in sections {
+            text = text.replace(mark, `${pages.get(title).unwrap_or(10)}`);
+        }
+        text
+    };
     all.iter().map(|card| {
         let e = words::entry(card.name);
         e.source = words::shown(card, "source");
         e.sign = card.id;
         e.notes = card.remarks.clone();
-        e.cells = card.rows.iter().map(|row| (row.label, row.value.replace("{page:edge-and-healing}", `${page}`))).collect::<Vec>();
+        e.cells = card.rows.iter().map(|row| (row.label, paged(row.value))).collect::<Vec>();
+        e.ids = card.rows.iter().map(|row| row.id).collect::<Vec>();
         e
     }).collect::<Vec>()
+}
+
+// The rows of a table, each as a list of what its columns have, and the notes on it.
+pub fn parted(e) {
+    let rows = [];
+    let notes = e.notes.clone();
+    for (label, value) in e.cells {
+        if value.contains(" | ") {
+            let row = [label];
+            row.extend(value.split(" | ").collect::<Vec>());
+            rows.push(row);
+        } else {
+            notes.push(`${label}: ${value}`);
+        }
+    }
+    (rows, notes)
 }
 
 // What Edge can do, and what helps against wounds.
@@ -26,6 +50,11 @@ pub fn sign(c, name, color) {
     let shape = |points, paint| c.polygon(points, paint);
     let solid = #{ fill: color };
     let line = |width| #{ stroke: color, width };
+    // Those of the actions show what they take of an Action Phase.
+    let slab = |from, to, top, foot| {
+        let lean = |v| (18.0 - v) * 4.0 / 18.0;
+        [(from + lean(top), top), (to + lean(top), top), (to + lean(foot), foot), (from + lean(foot), foot)]
+    };
     match name {
         // Two who roll against each other.
         "kinds-of-tests" => {
@@ -71,6 +100,86 @@ pub fn sign(c, name, color) {
         "rest" => shape([(11.4, 0.8), (5.6, 2.0), (1.8, 6.4), (1.8, 11.6), (5.6, 16.0), (11.4, 17.2), (16.2, 14.0), (11.6, 13.8), (8.2, 10.8), (7.6, 6.8), (8.8, 3.4)], solid),
         // A pulse that ends.
         "dying" => shape([(0.2, 8.2), (3.6, 8.2), (6.2, 1.0), (9.4, 13.2), (10.8, 8.2), (17.8, 8.2), (17.8, 9.8), (12.0, 9.8), (9.4, 17.6), (6.2, 5.8), (4.7, 9.8), (0.2, 9.8)], solid),
+        "free" => shape(slab(5.0, 8.5, 1.5, 16.5), solid),
+        "simple" => {
+            shape(slab(0.0, 6.0, 1.5, 16.5), solid);
+            shape(slab(8.0, 14.0, 1.5, 16.5), line(1.0));
+        }
+        "complex" => shape(slab(0.0, 14.0, 1.5, 16.5), solid),
+        // Out of turn: it is cut through.
+        "interrupt" => {
+            shape(slab(0.0, 14.0, 1.5, 7.5), solid);
+            shape(slab(0.0, 14.0, 10.5, 16.5), solid);
+        }
+        // A burst.
+        "shock" => {
+            shape([(9.0, 0.2), (10.5, 5.4), (13.8, 4.2), (12.6, 7.5), (17.8, 9.0), (12.6, 10.5), (13.8, 13.8), (10.5, 12.6), (9.0, 17.8), (7.5, 12.6), (4.2, 13.8), (5.4, 10.5), (0.2, 9.0), (5.4, 7.5), (4.2, 4.2), (7.5, 5.4)], solid);
+        }
+        // In plates, as on the figure.
+        "legs" => {
+            shape([(4.0, 0.5), (9.0, 0.5), (12.0, 5.4), (7.6, 7.2)], solid);
+            shape([(7.8, 8.3), (12.3, 6.5), (11.2, 13.4), (7.7, 13.4)], solid);
+            shape([(7.6, 14.5), (11.2, 14.5), (15.4, 16.2), (15.4, 17.6), (7.6, 17.6)], solid);
+        }
+        // A drop.
+        "bleeding" => {
+            shape([(9.0, 0.4), (13.6, 7.4), (14.8, 11.2), (13.0, 15.6), (9.0, 17.6), (5.0, 15.6), (3.2, 11.2), (4.4, 7.4)], solid);
+        }
+        // An eye.
+        "senses" => {
+            shape([(0.3, 9.0), (5.0, 4.4), (13.0, 4.4), (17.7, 9.0), (15.6, 9.0), (12.2, 5.9), (5.8, 5.9), (2.4, 9.0)], solid);
+            shape([(0.3, 9.0), (2.4, 9.0), (5.8, 12.1), (12.2, 12.1), (15.6, 9.0), (17.7, 9.0), (13.0, 13.6), (5.0, 13.6)], solid);
+            shape([(9.0, 6.4), (11.6, 9.0), (9.0, 11.6), (6.4, 9.0)], solid);
+        }
+        // A hand.
+        "arms" => {
+            shape([(4.2, 4.0), (6.2, 3.4), (6.7, 9.0), (4.7, 9.0)], solid);
+            shape([(7.1, 1.4), (9.1, 1.2), (9.2, 9.0), (7.2, 9.0)], solid);
+            shape([(10.0, 1.6), (12.0, 1.9), (11.7, 9.0), (9.7, 9.0)], solid);
+            shape([(12.9, 4.0), (14.7, 4.6), (13.9, 9.0), (12.2, 9.0)], solid);
+            shape([(0.8, 8.6), (2.6, 7.6), (4.9, 10.0), (13.8, 10.0), (13.2, 14.0), (11.4, 17.4), (6.0, 17.4), (4.2, 14.4)], solid);
+        }
+        // A car from the front: windshield, mirrors, hood, grille and tires.
+        "vehicles" => {
+            shape([(4.6, 2.0), (13.4, 2.0), (15.6, 7.0), (14.0, 7.0), (12.5, 3.4), (5.5, 3.4), (4.0, 7.0), (2.4, 7.0)], solid);
+            shape([(2.2, 8.0), (15.8, 8.0), (17.4, 9.6), (12.8, 11.4), (5.2, 11.4), (0.6, 9.6)], solid);
+            shape([(0.6, 10.9), (4.9, 12.5), (13.1, 12.5), (17.4, 10.9), (17.4, 14.0), (0.6, 14.0)], solid);
+            for side in [-1.0, 1.0] {
+                let half = |points| points.iter().map(|p| (9.0 + side * p.0, p.1)).collect::<Vec>();
+                shape(half([(7.1, 5.4), (8.6, 5.4), (8.6, 7.0), (6.8, 7.0)]), solid);
+                shape(half([(4.4, 15.0), (7.8, 15.0), (7.8, 17.4), (4.4, 17.4)]), solid);
+            }
+        }
+        // Three cartridges: bullet, case and rim.
+        "shots-by-ammunition" => for u in [0.6, 6.6, 12.6] {
+            shape([(u + 0.4, 6.4), (u + 0.9, 3.4), (u + 2.4, 0.6), (u + 3.9, 3.4), (u + 4.4, 6.4)], solid);
+            shape([(u + 0.2, 7.4), (u + 4.6, 7.4), (u + 4.6, 15.0), (u + 0.2, 15.0)], solid);
+            shape([(u, 16.0), (u + 4.8, 16.0), (u + 4.8, 17.6), (u, 17.6)], solid);
+        },
+        // Sights.
+        "ranged-attack" | "called-shots" => {
+            for (u, v, wide, tall) in [(8.2, 0.5, 1.6, 5.0), (8.2, 12.5, 1.6, 5.0), (0.5, 8.2, 5.0, 1.6), (12.5, 8.2, 5.0, 1.6)] {
+                shape([(u, v), (u + wide, v), (u + wide, v + tall), (u, v + tall)], solid);
+            }
+            let ring = [(6.0, 2.5), (12.0, 2.5), (15.5, 6.0), (15.5, 12.0), (12.0, 15.5), (6.0, 15.5), (2.5, 12.0), (2.5, 6.0)];
+            shape(ring, line(1.1));
+            if name == "called-shots" {
+                shape([(9.0, 6.4), (11.6, 9.0), (9.0, 11.6), (6.4, 9.0)], solid);
+            }
+        }
+        // A blade.
+        "melee-attack" => {
+            shape([(17.0, 1.0), (16.2, 4.4), (7.6, 13.0), (5.0, 10.4), (13.6, 1.8)], solid);
+            shape([(3.2, 9.4), (4.6, 8.0), (10.0, 13.4), (8.6, 14.8)], solid);
+            shape([(3.4, 12.6), (5.4, 14.6), (2.6, 17.4), (0.6, 15.4)], solid);
+        }
+        // A shield.
+        "defense" => shape([(2.0, 2.5), (9.0, 0.5), (16.0, 2.5), (16.0, 9.5), (9.0, 17.5), (2.0, 9.5)], solid),
+        // A shield with a crack.
+        "when-you-are-hit" => {
+            shape([(2.0, 2.5), (9.4, 0.5), (7.4, 6.5), (10.4, 9.5), (8.2, 16.6), (2.0, 9.5)], solid);
+            shape([(11.4, 1.1), (16.0, 2.5), (16.0, 9.5), (10.6, 15.7), (12.8, 9.1), (9.6, 5.9)], solid);
+        }
         _ => {}
     }
 }

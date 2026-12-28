@@ -2,7 +2,7 @@
 // to read this sheet (Core p.44-51).
 
 use crate::look::FRAME;
-use crate::pen::{centered, headline, letters, line, mix, right, shadow, tracked};
+use crate::pen::{board, centered, headline, letters, line, mix, right, tracked};
 use crate::{cards, flow, rules, words};
 
 // What the dice of the example show, one after the other.
@@ -18,19 +18,16 @@ pub fn chapter(c, sheet, pages) {
     if let Some(e) = example(c, sheet.own) {
         roll.push(e);
     }
-    let panel = #{ top: 0.0, row: panel, head: nothing, paired: false, grouped: false };
     #{
         title: c.tr("How to roll"),
         about: c.tr("an example · tests · glitches · reading this sheet"),
         sections: [
-            flow::whole(c.tr("A roll"), panel, roll),
+            flow::whole(c.tr("A roll"), flow::bare(panel), roll),
             flow::half(c.tr("Good to know"), cards::rows(rules::sign), rules::entries(c, sheet.own.rules.how_to_roll, pages)),
         ],
         ornament: fallen,
     }
 }
-
-fn nothing(c, sheet, section, opening, x, y, width) {}
 
 // The skill with the most dice whose limit is a number, as an example; Perception before others,
 // since everyone understands it.
@@ -242,13 +239,7 @@ fn panel(c, sheet, section, number, x, top, width, draw) {
     }
     y += 9.0;
     if draw {
-        let l = x - 7.0;
-        let r = x + width + 7.0;
-        let outline = [(l, top), (r - 9.0, top), (r, top + 9.0), (r, y), (l + 9.0, y), (l, y - 9.0)];
-        c.beneath(mark, || {
-            shadow(c, outline);
-            c.polygon(outline, #{ fill: theme.ground, stroke: theme.accent, width: 0.8 });
-        });
+        board(c, theme, mark, x, top, width, y);
     }
     y - top + 2.0
 }

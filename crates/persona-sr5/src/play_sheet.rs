@@ -16,7 +16,7 @@ use std::fmt::Display;
 mod archetype;
 mod rule_cards;
 mod sheet;
-use sheet::{Line, Sheet, line};
+use sheet::Sheet;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -379,9 +379,10 @@ mod tests {
             sprite = [{ id = "sprite/fault", tasks = 3 }]
         "#;
         character.magic = Some(toml::from_str(magic).unwrap());
-        let gear = ["weapon/ares-predator-v", "weapon/katana"];
+        let gear = ["weapon/ares-predator-v", "weapon/katana", "ammo/apds"];
         let gear = gear.map(|id| toml::from_str(&format!("id = \"{id}\"")).unwrap());
         character.gear = gear.into();
+        character.rules = toml::from_str("books = [\"book/rg\"]").unwrap();
         character.skills.push(SkillPick {
             id: "skill/pistols".into(),
             rating: 3,
@@ -418,7 +419,7 @@ mod tests {
                         trade,
                         look,
                         paper,
-                        extras: &["how-to-roll"],
+                        extras: &["how-to-roll", "called-shots"],
                     };
                     let pdf = persona_sr5_print::draw(&folder, &given, tr, "Zoë", look == "ink");
                     let pdf = pdf.unwrap_or_else(|error| panic!("{error}"));
@@ -433,6 +434,10 @@ mod tests {
                     "How to roll",
                     "Edge and healing",
                     "Combat",
+                    "Against spells",
+                    "Combat rules",
+                    "Conditions of an attack",
+                    "Called shots",
                     "Skills",
                     "Magic",
                     "Resonance",

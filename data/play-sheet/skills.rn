@@ -44,21 +44,13 @@ pub fn chapter(c, sheet) {
 fn untrained(c, own) {
     words::list(own, "untrained").iter().map(|group| {
         let e = words::entry(group.title);
-        // What applies to all of the group is said once below it.
         let said = [];
         for skill in group.entries {
             let (dice, remarks) = words::dice(skill);
             e.skills.push((skill.name, words::text(skill, "attribute"), dice.unwrap_or(""), words::text(skill, "limit")));
-            for remark in remarks {
-                match said.iter().find(|one| one.0 == remark) {
-                    Some(one) => one.1.push(skill.name),
-                    None => said.push((remark, [skill.name])),
-                }
-            }
+            said.push((skill.name, remarks));
         }
-        for (remark, of) in said {
-            e.notes.push(if of.len() == group.entries.len() { remark } else { `${words::joined(of, ", ")}: ${remark}` });
-        }
+        e.notes = words::merged(said);
         e
     }).collect::<Vec>()
 }

@@ -35,6 +35,11 @@ pub fn half(title, kind, entries) {
     section(title, kind, entries, false)
 }
 
+// The kind of a section that has all it shows in its entries.
+pub fn bare(row) {
+    #{ top: 0.0, row, head: |c, sheet, section, opening, x, y, width| {}, paired: false, grouped: false }
+}
+
 fn section(title, kind, entries, whole) {
     let any = |has| entries.iter().any(|e| has(e));
     #{

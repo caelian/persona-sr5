@@ -139,3 +139,345 @@ uncooperative = "-2: Patient does not cooperate"
 awakened = "-2: Patient is Awakened or Emerged"
 implants = "-1: For every 2 full points of Essence the patient has lost to implants"
 medkit = "+: Rating of a wireless medkit, on dice and limit"
+
+["rule-card/initiative-pass"]
+name = "Initiative Pass"
+source = { book = "book/sr5", page = 158 }
+notes = [
+    "Still above 0 after the pass: you act again",
+    "Only one of the Simple Actions can be an attack",
+    "The Free Action can wait for later in the pass",
+    "Interrupts at any time, if your score pays. Some cost another amount",
+    "Surprised: -10, and no defense. Wounds lower the score too",
+    "Delayed action: -1 die",
+]
+
+["rule-card/firing-modes"]
+name = "Firing modes"
+source = { book = "book/sr5", page = 180 }
+further = { book = "book/rg", page = 119 }
+
+["rule-card/firing-modes".choices]
+single-shot = "Single shot (SS): Simple | 1 | –"
+semi-automatic = "Semi-automatic (SA): Simple | 1 | –"
+semi-automatic-burst = "Semi-automatic burst (SA): Complex | 3 | -2 dice"
+double-tap = "Double-Tap (SA): Complex | 2 | –, but +1 DV"
+burst = "Burst (BF): Simple | 3 | -2 dice"
+long-burst = "Long burst (BF): Complex | 6 | -5 dice"
+aimed-burst = "Aimed Burst (BF): Complex | 3 | –, but +1 DV"
+full-auto-short = "Full auto (FA), short: Simple | 6 | -5 dice"
+full-auto = "Full auto (FA): Complex | 10 | -9 dice"
+brain-blaster = "Brain Blaster (FA): Complex | 6 | –, but +2 DV"
+suppressive-fire = "Suppressive fire (FA): Complex | 20 | REA + Edge"
+enhanced-suppression = "Enhanced Suppression (FA): Complex | 20 | Same, if prone too"
+recoil = "Recoil: -1 die for each round beyond the RC, added up until you stop shooting"
+too-few-rounds = "Too few rounds: the target loses one die less for each that is missing"
+
+["rule-card/free"]
+name = "Free"
+source = { book = "book/sr5", page = 163 }
+further = { book = "book/rg", page = 122 }
+
+["rule-card/free".choices]
+call-a-shot = "Call a Shot: With an attack, for -4 dice"
+multiple-attacks = "Multiple Attacks: Splits the dice; up to half the skill in attacks"
+run = "Run: In each Initiative Pass while you run"
+drop-prone = "Drop Prone: Not while surprised"
+drop-object = "Drop Object: Or one from each hand"
+speak = "Speak, Gesture: A short phrase or a few signs"
+linked-device = "Linked Device: Switch what is linked to you by DNI"
+eject-clip = "Eject Clip: Of a smartgun"
+pre-emptive-defense = "Pre-emptive Defense: -5: Dodge, Block or Parry all Combat Turn"
+
+["rule-card/simple"]
+name = "Simple"
+source = { book = "book/sr5", page = 164 }
+further = { book = "book/rg", page = 123 }
+
+["rule-card/simple".choices]
+fire-weapon = "Fire Weapon: Not in the modes that are Complex"
+fire-bow = "Fire Bow: With the arrow nocked, which is a Simple Action too"
+throw-weapon = "Throw Weapon: One that is ready"
+ready-weapon = "Ready Weapon: Draw it or pick it up"
+ready-throwing-weapons = "Ready Weapon: Draw it, or {throwing-weapons} small throwing weapons"
+quick-draw = "Quick Draw: And attack: skill + REA (3); quick-draw holster (2)"
+take-aim = "Take Aim: +1 die or Accuracy, up to +{aim}. Other actions end it"
+take-cover = "Take Cover: Not while surprised"
+clip = "Clip: Remove one, or insert one"
+device-mode = "Device Mode: Switch a gun, vision or wireless by hand"
+observe = "Observe in Detail: Perception Test"
+pick-up = "Pick Up, Put Down: An object within reach"
+stand-up = "Stand Up: If wounded with BOD + WIL (2): {body-and-will} dice"
+reckless-spell = "Reckless Spell: Cast at once, for 3 more Drain"
+activate-focus = "Activate Focus: One that you carry"
+spirits = "Spirits: Call, command or dismiss"
+shift-perception = "Shift Perception: To the astral plane or back"
+push = "Push: Unarmed: out of your Reach, no damage"
+shove = "Shove: Unarmed, running: STR + net hits above its Physical limit move the target net hits meters"
+
+["rule-card/complex"]
+name = "Complex"
+source = { book = "book/sr5", page = 167 }
+further = { book = "book/rg", page = 123 }
+
+["rule-card/complex".choices]
+melee-attack = "Melee Attack: With a weapon or unarmed"
+fire-weapon = "Fire Weapon: In the modes that are Complex"
+mounted-weapon = "Mounted Weapon: Fire one that is ready"
+load-bow = "Load, Fire Bow: Both in one"
+reload = "Reload: Whatever has no clip"
+cast-spell = "Cast Spell: Or several, with Multiple Attacks"
+summon = "Summon: A spirit"
+banish = "Banish: A spirit"
+projection = "Projection: Leave your body for the astral plane"
+matrix-action = "Matrix Action: Most of them"
+jump-in = "Jump In: Into a vehicle or drone"
+sprint = "Sprint: Running + STR [{physical-limit}]"
+use-skill = "Use Skill: Any other one"
+sacrifice-move = "Sacrifice Move: Like Shove, with STR + BOD; both end up prone"
+reading-the-defense = "Reading the Defense: Skill + INT (3): +3 dice on your next melee attack on that opponent"
+playing-possum = "Playing Possum: Look beaten: who believes it has no defense"
+
+["rule-card/interrupt"]
+name = "Interrupt"
+source = { book = "book/sr5", page = 167 }
+further = { book = "book/rg", page = 124 }
+notes = [
+    "At any time, paid with Initiative Score that you still have",
+]
+
+["rule-card/interrupt".choices]
+dodge-block-parry = "Dodge, Block, Parry: -5: a skill on one defense in melee"
+full-defense = "Full Defense: -10: +{willpower} dice on defense all Combat Turn"
+intercept = "Intercept: -5: hit who passes within 1 meter + Reach"
+hit-the-dirt = "Hit the Dirt: -5: prone, out of suppressive fire"
+push = "Push: -5: who comes into your Reach"
+dive-for-cover = "Dive for Cover: -5: prone behind cover within 4 meters"
+run-for-your-life = "Run for Your Life: -5: away from a grenade or area spell"
+dive-on-the-grenade = "Dive on the Grenade: -5: take all its damage alone"
+protecting-the-principal = "Protecting the Principal: -5, 1 Edge: take a hit for someone within 2 meters, without defense"
+right-back-at-ya = "Right Back at Ya!: -10: AGI (2), then throw it back at -2 dice"
+counterstrike = "Counterstrike: -5: see Adept powers, page {page:adept-powers}"
+riposte = "Riposte: -5: see Adept powers, page {page:adept-powers}"
+missile-parry = "Missile Parry: -5: see Adept powers, page {page:adept-powers}"
+absorption = "Absorption: -5: see Initiation, page {page:initiation}"
+reflect-spell = "Reflect Spell: -7: see Initiation, page {page:initiation}"
+shift-spell = "Shift Spell: -5, 1 Edge: see Initiation, page {page:initiation}"
+greater-reflection = "Greater Reflection: -10, 1 Edge: see Initiation, page {page:initiation}"
+harmonious-reflection = "Harmonious Reflection: -5: see Initiation, page {page:initiation}"
+
+["rule-card/conditions"]
+name = "Conditions of an attack"
+source = { book = "book/sr5", page = 175 }
+notes = [
+    "Only the worst one counts; two in the same row count as the next row",
+    "In melee: visibility and light only",
+]
+
+["rule-card/conditions".choices]
+none = "–: Clear | Full, no glare | Light breeze | Short"
+light = "-1: Light rain, fog, smoke | Partial, weak glare | Light | Medium"
+moderate = "-3: Moderate | Dim, moderate glare | Moderate | Long"
+heavy = "-6: Heavy | Dark, blinding glare | Strong | Extreme"
+more = "-10: Two or more at -6 |  |  | "
+low-light = "Low-light vision: partial and dim light count as full light"
+thermographic = "Thermographic vision: visibility and light one row up"
+flare-compensation = "Flare compensation: glare two rows up"
+ultrasound = "Ultrasound: visibility one row up and no penalty for light, within 50 meters"
+smartlink = "Smartlink: wind one row up"
+magnification = "Image magnification: range one row up, after a Take Aim"
+
+["rule-card/ranged-attack"]
+name = "Ranged attack"
+source = { book = "book/sr5", page = 176 }
+
+["rule-card/ranged-attack".choices]
+take-aim = "+1: Each Take Aim, on dice or Accuracy"
+running = "-2: Running"
+running-target = "-2: At a running target; -4 if it sprints"
+moving-vehicle = "-2: From a moving vehicle"
+off-hand = "-2: With the off hand, or a weapon in each"
+in-melee = "-3: While in melee"
+camera = "-3: From cover, through a camera"
+called-shot = "-4: Called shot"
+blind-fire = "-6: Blind fire"
+
+["rule-card/melee-attack"]
+name = "Melee attack"
+source = { book = "book/sr5", page = 187 }
+
+["rule-card/melee-attack".choices]
+charging = "+2: Charging"
+better-position = "+2: Better position"
+touch = "+2: Only to touch; a tie is enough"
+friends = "+1: Friends in the same melee"
+prone-opponent = "+1: Opponent is prone"
+prone = "-1: While prone"
+off-hand = "-2: With the off hand"
+called-shot = "-4: Called shot"
+
+["rule-card/called-shots"]
+name = "Called shots"
+source = { book = "book/sr5", page = 195 }
+further = { book = "book/rg", page = 111 }
+
+["rule-card/called-shots".choices]
+vitals = "Vitals: +2 DV"
+harder-knock = "Harder Knock: Stun damage becomes Physical"
+split-damage = "Split Damage: Half of it Stun, on a target in armor"
+shake-up = "Shake Up: Target loses 5 Initiative Score as well"
+dirty-trick = "Dirty Trick: Target has -4 dice on the next action"
+blast-out-of-hands = "Blast out of Hands: No damage; the item flies net hits - 1 meters"
+knock-down = "Knock Down: Melee, no damage: STR + net hits above the Physical limit of the target"
+trick-shot = "Trick Shot: Hits become dice to intimidate"
+disarm = "Disarm: Unarmed, no damage: take the weapon with STR + net hits above the Physical limit of the target"
+
+["rule-card/shots-by-ammunition"]
+name = "Shots by ammunition"
+source = { book = "book/rg", page = 116 }
+notes = [
+    "Instead of the -4 of other called shots. DV is the most it does",
+]
+
+["rule-card/shots-by-ammunition".choices]
+apds-1 = "APDS: Bulls-Eye Double-Tap or Burst, -4: AP of the weapon itself, times the rounds of the burst, up to ×3"
+apds-2 = ": Through and Through, minus Armor and half the BOD of the first target: takes 1 DV, the one behind it the rest"
+assault-cannon-rounds-1 = "Assault cannon: Extreme Intimidation!, -4, DV 0: Composure (net hits) or -10 Initiative Score"
+assault-cannon-rounds-2 = ": Up the Ante, dice of the place: doubles the most DV of a part of the body"
+explosive-rounds-1 = "Explosive: Finger Popper, -4, DV 2: resisted with BOD alone, and the item flies 1 meter more"
+explosive-rounds-2 = ": Here's Muck in Your Eye!, -4, DV 0: -5 dice on the next action"
+explosive-rounds-3 = ": Shake, Rattle, and Pop!, -4, DV 0: -6 Initiative Score"
+flechette-rounds-1 = "Flechette: Nasty Finger Prick, -4, DV 2: Blast out of Hands, resisted with BOD alone"
+flechette-rounds-2 = ": On Pins and Needles, -4, DV 0: a shot for each square meter of rough ground; barefoot 3P, resisted with BOD alone"
+flechette-rounds-3 = ": Shredded Flesh, -4, DV 10: 1 Physical for each action until First Aid + LOG (4)"
+gel-rounds-1 = "Gel: Bellringer, -8, DV 4: -10 Initiative Score"
+gel-rounds-2 = ": Finger Popper, -4, DV 2: resisted with BOD alone, and the item flies 1 meter more"
+gel-rounds-3 = ": Spinner, -4, DV 2: -4 dice in the next Action Phase"
+gel-rounds-4 = ": Ricochet Shot, -6: off anything with Armor 7 or more; Composure (2) or -1 die on the next action"
+hollow-points-1 = "Hollow points: Finger Popper, -4, DV 2: resisted with BOD alone, and the item flies 1 meter more"
+hollow-points-2 = ": Here's Muck in Your Eye!, -4, DV 0: -5 dice on the next action"
+injection-darts-1 = "Injection darts: Hit 'em Where It Counts, -6, DV 1: +2 Power, and the toxin acts one step faster"
+injection-darts-2 = ": Warning Shot, -6, DV 1: Composure (4), or the target comes round to you"
+stick-n-shock-1 = "Stick-n-Shock: That Hit the Spot!, dice and DV of the place: eye blinded, ear deafened, arm drops the item, leg AGI (2) or prone"
+taser-darts-1 = "Taser darts: That Hit the Spot!, dice and DV of the place: eye blinded, ear deafened, arm drops the item, leg AGI (2) or prone"
+tracer-rounds-1 = "Tracer: Flame On!, -6, DV 1: sets fire to what burns"
+
+["rule-card/defense"]
+name = "Defense"
+source = { book = "book/sr5", page = 189 }
+
+["rule-card/defense".choices]
+good-cover = "+4: Good cover, more than half of you"
+partial-cover = "+2: Partial cover, more than a quarter"
+vehicle = "+3: Inside a moving vehicle"
+running = "+2: Running; +4 if you sprint"
+charge = "+1: Against a charge, with a delayed action"
+reach = "±1: For each point of Reach you have more or less"
+again = "-1: For each attack since your last Action Phase"
+prone = "-2: Prone; against shots only within 5 meters"
+area = "-2: Against an area"
+in-melee = "-3: Shot at while in melee"
+burst = "-2: Against a burst, semi-automatic as well"
+long-burst = "-5: Against a long burst, or full auto as a Simple Action"
+full-auto = "-9: Against full auto as a Complex Action"
+shotgun = "-1: Against a shotgun with narrow spread; medium -3, wide -5"
+unaware = "none: Unaware of the attack: only dice for cover"
+
+["rule-card/when-you-are-hit"]
+name = "When you are hit"
+source = { book = "book/sr5", page = 173 }
+
+["rule-card/when-you-are-hit".choices]
+stun = "Stun: Instead of Physical, if the DV with net hits is below your Armor with AP"
+prone = "Prone: After more than {physical-limit} boxes from one attack, and always from 10"
+
+["rule-card/body-parts"]
+name = "Parts of the body"
+source = { book = "book/rg", page = 112 }
+notes = [
+    "The dice of the place count instead of the -4 of other called shots",
+    "It never does more DV than the place allows",
+    "Net hits add no DV here. Each one after the first buys one effect of the place",
+    "If the target takes no damage, there is no effect either",
+    "An effect does not count twice; hitting the same place again makes it last longer",
+    "1 Edge takes away 4 dice of the penalty of a called shot",
+]
+
+["rule-card/body-parts".choices]
+eye = "Eye: -10 | 1 | Stunned (3, -10), Blinded"
+jaw = "Jaw: -8 | 2 | Stunned (2, -5), Unable to Speak"
+shoulder = "Shoulder, upper arm: -6 | 3 | Stunned (2, -5), One-Arm Bandit, Weak Side"
+forearm = "Forearm: -6 | 2 | Broken Grip, Weak Side"
+hip = "Hip: -6 | 3 | Knockdown, Slowed"
+thigh = "Thigh: -6 | 3 | Slowed, Winded"
+shin = "Shin: -6 | 2 | Knockdown, Slowed, Winded"
+foot = "Foot: -8 | 1 | Stunned (3, -10), Slowed, Winded"
+ear = "Ear: -10 | 1 | Stunned (3, -10), Deafened"
+neck = "Neck: -8 | 10 | Stunned (3, -10), Bleedout"
+sternum = "Sternum: -10 | 10 | Stunned (3, -10), Fatigued, Winded"
+gut = "Gut: -6 | 8 | Stunned (2, -5), Nauseous, Slow Death"
+hand = "Hand: -8 | 1 | Stunned (2, -5), Broken Grip, Weak Side"
+genitals = "Genitals: -10 | 4 | Stunned (4, -10), Nauseous, Buckled"
+knee = "Knee: -8 | 1 | Stunned (3, -10), Knockdown, Slowed, Winded"
+ankle = "Ankle: -8 | 1 | Slowed, Winded"
+
+["rule-card/shock"]
+name = "Shock"
+source = { book = "book/rg", page = 113 }
+
+["rule-card/shock".choices]
+stunned = "Stunned: BOD + WIL against the first number, or lose as much Initiative Score as the second"
+nauseous = "Nauseous: BOD + WIL (4): for each hit too few a Combat Turn with -4 dice on everything"
+fatigued = "Fatigued: Resists half the DV once more as Stun, with BOD alone"
+
+["rule-card/legs"]
+name = "Legs"
+source = { book = "book/rg", page = 113 }
+
+["rule-card/legs".choices]
+slowed = "Slowed: Walk and Run are halved, no sprint"
+winded = "Winded: No Complex Actions for DV Combat Turns"
+knockdown = "Knockdown: STR + AGI (DV + 3), or prone"
+buckled = "Buckled: BOD (DV): on the ground for a Combat Turn for each hit too few"
+
+["rule-card/bleeding"]
+name = "Bleeding"
+source = { book = "book/rg", page = 113 }
+
+["rule-card/bleeding".choices]
+bleedout = "Bleedout: 1 Physical for each action but First Aid, not resisted, until First Aid + LOG (4)"
+slow-death = "Slow Death: 2 Stun each minute, not resisted, until First Aid or Medicine + LOG (16, 1 minute). Only from a Physical hit that goes in"
+heal = "Heal: The spell stops both, if it heals 1 box"
+
+["rule-card/senses"]
+name = "Senses"
+source = { book = "book/rg", page = 113 }
+
+["rule-card/senses".choices]
+blinded = "Blinded: -4 dice where sight counts; both eyes -8, and nothing to see for DV Combat Turns"
+deafened = "Deafened: -2 dice where hearing counts; both ears -4, and nothing to hear for DV Combat Turns"
+unable-to-speak = "Unable to Speak: Only mumbles for DV hours"
+
+["rule-card/arms"]
+name = "Arms"
+source = { book = "book/rg", page = 113 }
+
+["rule-card/arms".choices]
+broken-grip = "Broken Grip: Drops what the hand holds; it holds nothing for DV Combat Turns. -1 die to grapple for each arm"
+weak-side = "Weak Side: -1 die on defense in melee as long as the grip is broken; from the shoulder -2, as long as the arm is"
+one-arm-bandit = "One-Arm Bandit: Nothing with that arm for DV Combat Turns, then -6 dice with it until healed"
+
+["rule-card/vehicles"]
+name = "Vehicles"
+source = { book = "book/rg", page = 115 }
+notes = [
+    "The numbers are the dice and the most DV. Only if the vehicle takes damage",
+]
+
+["rule-card/vehicles".choices]
+engine-block = "Engine block: -4: out of order"
+tank = "Tank, battery: -6: out of order, and a leak"
+axle = "Axle: -6, DV 6: Speed becomes 1"
+antenna = "Antenna: -8, DV 2: no communication, no wireless"
+door-lock = "Door lock: -6, DV 0: the door does not open"
+window-motor = "Window motor: -4, DV 0: the window does not open"

@@ -1,7 +1,7 @@
 //! The rules of the data as cards of the play sheet, with the values of the character in them.
 
 use super::*;
-use persona_sr5_core::rules::{CardFact, CardSection, RuleCard};
+use persona_sr5_core::rules::{CardFact, CardSection, RuleCard, Weapon};
 use std::collections::BTreeMap;
 
 const FIRST_AID: &str = "skill/first-aid";
@@ -18,6 +18,16 @@ const HEALING: [&str; 3] = [
 pub(super) struct RuleCards {
     how_to_roll: Vec<Card>,
     edge_and_healing: Vec<Card>,
+    /// How an Initiative Pass goes, and the firing modes of the own guns.
+    action_phase: Vec<Card>,
+    actions: Vec<Card>,
+    /// What visibility, light, wind and range do.
+    attack_conditions: Vec<Card>,
+    /// What else changes the dice of attacks and defense, and called shots.
+    attack_modifiers: Vec<Card>,
+    /// Called shots at parts of a body, and what they do.
+    body_parts: Vec<Card>,
+    body_effects: Vec<Card>,
 }
 
 #[derive(Debug, Serialize)]
@@ -30,7 +40,15 @@ struct Card {
     /// What holds for all rows, and what changes the dice of this character.
     remarks: Vec<String>,
     /// Where a text points to another section, "{page:edge-and-healing}" stands for its page.
-    rows: Vec<Line>,
+    rows: Vec<Row>,
+}
+
+#[derive(Debug, Serialize)]
+struct Row {
+    id: String,
+    label: String,
+    /// In tables " | " parts the columns; a row without it is a note on the table.
+    value: String,
 }
 
 impl RuleCards {
@@ -39,31 +57,37 @@ impl RuleCards {
         let cards = |section| {
             let cards = rules.rule_cards.iter();
             let cards = cards.filter(|card| card.section == section);
+            let allows = |book: &str| character.rules.allows(book);
+            let cards = cards.filter(|card| rules.entry_allowed("rule-cards", &card.id, allows));
             cards
-                .map(|card| Card::of(rules, character, card, &values))
+                .filter_map(|card| Card::of(rules, character, card, &values))
                 .collect()
         };
         Self {
             how_to_roll: cards(CardSection::HowToRoll),
             edge_and_healing: cards(CardSection::EdgeAndHealing),
+            action_phase: cards(CardSection::ActionPhase),
+            actions: cards(CardSection::Actions),
+            attack_conditions: cards(CardSection::AttackConditions),
+            attack_modifiers: cards(CardSection::AttackModifiers),
+            body_parts: cards(CardSection::BodyParts),
+            body_effects: cards(CardSection::BodyEffects),
         }
     }
 }
 
 impl Card {
+    /// `None` if none of its rows is for this character.
     fn of(
         rules: &Rules,
         character: &Character,
         card: &RuleCard,
         values: &BTreeMap<&str, String>,
-    ) -> Self {
-        let holds = |fact| match fact {
-            CardFact::FirstAid => is_trained(rules, character, FIRST_AID, None),
-            CardFact::Magic => character.attributes.contains_key(&Attribute::Magic),
-            CardFact::Resonance => character.attributes.contains_key(&Attribute::Resonance),
-        };
+    ) -> Option<Self> {
+        let holds = |fact: &CardFact| holds(rules, character, fact);
         let rows = card.rows.iter();
-        let rows = rows.filter(|row| row.needs.is_none_or(holds) && !row.unless.is_some_and(holds));
+        let rows = rows
+            .filter(|row| row.needs.iter().all(holds) && !row.unless.as_ref().is_some_and(holds));
         let rows = rows.map(|row| {
             let text = choice_name(rules, "rule-cards", &card.id, &row.id);
             let named: Vec<_> = values
@@ -72,8 +96,16 @@ impl Card {
                 .collect();
             let text = filled(&text, &named);
             let (title, told) = text.split_once(": ").unwrap_or((&text, ""));
-            line(title, told)
+            Row {
+                id: row.id.clone(),
+                label: title.to_owned(),
+                value: told.to_owned(),
+            }
         });
+        let rows: Vec<_> = rows.collect();
+        if rows.is_empty() && !card.rows.is_empty() {
+            return None;
+        }
         let id = card.id.trim_start_matches("rule-card/");
         let own = match id {
             "first-aid" => character
@@ -84,14 +116,51 @@ impl Card {
         };
         let mut remarks = notes(rules, "rule-cards", &card.id).to_vec();
         remarks.extend(own);
-        Self {
+        Some(Self {
             name: display_name(rules, "rule-cards", &card.id),
-            source: page_reference(rules, "rule-cards", &card.id, |book| &book.code),
+            source: source(rules, character, &card.id),
             remarks,
-            rows: rows.collect(),
+            rows,
             id: id.to_owned(),
-        }
+        })
     }
+}
+
+fn holds(rules: &Rules, character: &Character, fact: &CardFact) -> bool {
+    let has = |attribute| character.attributes.contains_key(&attribute);
+    // Whether a weapon is like that which a vehicle carries, or that none does.
+    let armed = |carried: bool, is: &dyn Fn(&Weapon) -> bool| {
+        let mut weapons = character.weapons(rules);
+        weapons.any(|(pick, gear, host)| {
+            character.carrier(rules, pick, host).is_some() == carried && gear.weapons.iter().any(is)
+        })
+    };
+    match fact {
+        CardFact::Any(all) => all.iter().any(|fact| holds(rules, character, fact)),
+        CardFact::Book(id) => character.rules.allows(id),
+        CardFact::Trained(skill) => is_trained(rules, character, skill, None),
+        CardFact::Wields(skill) => armed(false, &|weapon| weapon.skill == *skill),
+        CardFact::Fires(mode) => armed(false, &|weapon| weapon.modes.contains(mode)),
+        CardFact::MountedWeapon => armed(true, &|_| true),
+        CardFact::Magic => has(Attribute::Magic),
+        CardFact::Resonance => has(Attribute::Resonance),
+        CardFact::Spells => character
+            .magic
+            .as_ref()
+            .is_some_and(|m| !m.spells.is_empty()),
+        CardFact::Persona => character.persona(rules).is_some(),
+        CardFact::Aid(aid) => character.has_aid(rules, *aid),
+        CardFact::Requires(requirement) => character.meets_requires(rules, Some(requirement)),
+    }
+}
+
+/// "SR5 p. 180, R&G p. 119"
+fn source(rules: &Rules, character: &Character, id: &str) -> Option<String> {
+    let first = page_reference(rules, "rule-cards", id, |book| &book.code)?;
+    let further = rules.text("rule-cards", id)?.further.as_ref();
+    let further = further.filter(|s| character.rules.allows(rules.original_book(&s.book)));
+    let further = further.and_then(|s| source_reference(rules, s, |book| &book.code));
+    Some(further.map_or(first.clone(), |further| format!("{first}, {further}")))
 }
 
 /// What the texts have in braces.
@@ -120,12 +189,22 @@ fn values(rules: &Rules, character: &Character) -> BTreeMap<&'static str, String
     });
     let both = named.collect::<Vec<_>>().join(", ");
     let body = value(Attribute::Body);
+    let will = value(Attribute::Willpower);
+    // Only the layout knows where a section is.
+    let page = |section: &'static str| (section, format!("{{{section}}}"));
     [
         ("edge", value(Attribute::Edge).to_string()),
         ("body", body.to_string()),
+        ("body-and-will", (body + will).to_string()),
+        ("willpower", will.to_string()),
+        ("aim", ((will + 1) / 2).to_string()),
         (
-            "body-and-will",
-            (body + value(Attribute::Willpower)).to_string(),
+            "throwing-weapons",
+            ((value(Attribute::Agility) + 1) / 2).to_string(),
+        ),
+        (
+            "physical-limit",
+            character.limit(rules, Limit::Physical).total().to_string(),
         ),
         ("stun-recovery", test(Test::StunRecovery)),
         ("physical-recovery", test(Test::PhysicalRecovery)),
@@ -140,8 +219,9 @@ fn values(rules: &Rules, character: &Character) -> BTreeMap<&'static str, String
             "stabilize",
             if both.is_empty() { both } else { yours(both) },
         ),
-        // Only the layout knows it.
-        ("page:edge-and-healing", "{page:edge-and-healing}".into()),
+        page("page:edge-and-healing"),
+        page("page:adept-powers"),
+        page("page:initiation"),
     ]
     .into()
 }
@@ -232,6 +312,73 @@ mod tests {
             rest.remarks.iter().any(|r| r.ends_with("+2 dice")),
             "{rest:?}"
         );
+    }
+
+    #[test]
+    fn combat_cards_have_what_the_character_can_do() {
+        let (rules, mut character) = rules_and_human();
+        let bare = RuleCards::of(&rules, &character);
+        assert!(
+            bare.action_phase
+                .iter()
+                .all(|card| card.id != "firing-modes")
+        );
+        assert_eq!(told(&bare.actions, "complex", "Reload"), None);
+        assert!(bare.body_parts.is_empty() && bare.body_effects.is_empty());
+        let off_hand = |cards: &RuleCards| {
+            let card = cards.attack_modifiers.iter();
+            let mut card = card.filter(|card| card.id == "melee-attack");
+            card.next()
+                .unwrap()
+                .rows
+                .iter()
+                .any(|row| row.id == "off-hand")
+        };
+        assert!(off_hand(&bare));
+
+        let gear = ["weapon/ares-predator-v", "ammo/apds", "vision/low-light"];
+        let gear = gear.map(|id| toml::from_str(&format!("id = \"{id}\"")).unwrap());
+        character.gear = gear.into();
+        let ambidextrous = "id = \"quality/ambidextrous\"";
+        character.qualities = vec![toml::from_str(ambidextrous).unwrap()];
+        let core = RuleCards::of(&rules, &character);
+        let modes = |cards: &RuleCards| {
+            let card = cards.action_phase.iter().find(|c| c.id == "firing-modes");
+            let card = card.unwrap();
+            let rows: Vec<_> = card.rows.iter().map(|row| row.id.clone()).collect();
+            (card.source.clone().unwrap(), rows)
+        };
+        let (source, rows) = modes(&core);
+        assert_eq!(source, "SR5 p. 180");
+        let all = [
+            "semi-automatic",
+            "semi-automatic-burst",
+            "recoil",
+            "too-few-rounds",
+        ];
+        assert_eq!(rows, all);
+        assert!(told(&core.actions, "complex", "Reload").is_some());
+        assert!(!off_hand(&core));
+        let around = &core.attack_conditions[0].rows;
+        assert!(around.iter().any(|row| row.id == "low-light"));
+        assert!(around.iter().all(|row| row.id != "thermographic"));
+        let shots = |cards: &RuleCards| {
+            let mut cards = cards.attack_modifiers.iter();
+            cards.any(|card| card.id == "shots-by-ammunition")
+        };
+        assert!(!shots(&core));
+
+        character.rules = toml::from_str("books = [\"book/rg\"]").unwrap();
+        let more = RuleCards::of(&rules, &character);
+        let (source, rows) = modes(&more);
+        assert_eq!(source, "SR5 p. 180, R&G p. 119");
+        assert!(rows.contains(&"double-tap".into()) && !rows.contains(&"aimed-burst".into()));
+        assert!(shots(&more));
+        assert_eq!(more.body_parts[0].rows.len(), 16);
+        let german = Language::German.during(|| RuleCards::of(&rules, &character));
+        assert_eq!(modes(&german).0, "SR5 S. 181, KF S. 120");
+        // Mounted on a vehicle it is not at hand.
+        assert_eq!(told(&more.actions, "complex", "Mounted Weapon"), None);
     }
 
     /// `filled` leaves out what it does not know.
