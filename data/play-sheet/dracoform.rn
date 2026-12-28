@@ -1,0 +1,52 @@
+// The other form of a drake.
+
+use crate::look::FRAME;
+use crate::pen::mix;
+use crate::{flow, tables, words};
+
+pub fn chapter(c, sheet) {
+    let sections = words::part(sheet.own, "dracoform").map(|own| [
+        flow::half(c.tr("Shifted"), tables::table([]), shifted(c, own)),
+        flow::whole(c.tr("Moves"), tables::legend(), words::told(own, "moves")),
+    ]);
+    #{ title: c.tr("Dracoform"), about: c.tr("its values, tests and moves"), sections: sections.unwrap_or([]), ornament: scales }
+}
+
+fn shifted(c, own) {
+    let form = own.form;
+    let e = words::entry(c.tr("Values"));
+    for key in ["attributes", "special_attributes"] {
+        for a in words::list(form, key) {
+            e.cells.push((a.short, words::value_of(a)));
+        }
+    }
+    let values = [("initiative", c.tr("Initiative")), ("armor", c.tr("Armor")), ("walk", c.tr("Walk")), ("run", c.tr("Run")), ("lift", c.tr("Lift")), ("carry", c.tr("Carry"))];
+    e.cells.extend(words::cells(form, values));
+    e.tracks = ["physical_monitor", "stun_monitor"].iter().map(|key| words::list(form, key).len()).collect::<Vec>();
+    e.notes = words::list(own, "powers");
+    let all = [e];
+    for key in ["combat_tests", "attribute_tests"] {
+        for test in words::list(form, key) {
+            let e = words::thing(c, test, []);
+            e.name = test.label;
+            all.push(e);
+        }
+    }
+    all
+}
+
+// Scales, each over those behind it.
+fn scales(c, sheet, from, y) {
+    let chance = ::draw::chance(`${sheet.name}Dracoform`);
+    for i in (0..12).iter().rev() {
+        for k in 0..3 {
+            let l = from + 4.0 + 7.0 * i as f64;
+            let m = y + 4.2 + 5.8 * k as f64 - if i % 2 == 0 { 0.0 } else { 2.9 };
+            if m < y + 3.0 {
+                continue;
+            }
+            let strength = (1.0 - i as f64 / 15.0) * (0.55 + 0.45 * chance.draw());
+            c.polygon([(l, m - 2.9), (l + 5.0, m - 2.9), (l + 9.0, m), (l + 5.0, m + 2.9), (l, m + 2.9)], #{ fill: mix(FRAME, sheet.themes.dark.accent, strength), stroke: FRAME, width: 0.8 });
+        }
+    }
+}

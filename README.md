@@ -6,6 +6,7 @@ A Shadowrun 5th Edition character builder, written in Rust with [GPUI](https://w
 - `crates/persona-sr5`: the desktop application.
 - `crates/persona-sr5-mcp`: an MCP server, so that an AI agent can look up the rules and build characters.
 - `crates/persona-sr5-print`: draws a PDF by a layout, a folder with a script in [Rune](https://rune-rs.github.io/), its fonts and pictures. For the coming play sheet.
+- `data/play-sheet`: the layout of the coming play sheet, in Rune. `pen`, `page`, `flow`, `tables` and `cards` draw, the other modules say what each chapter shows.
 - `tools`: generators for the rules data. Data files that have a `tools/gen_*.py` are generated: edit the generator and rerun it (`python -I tools/gen_skills.py .`), never the TOML.
 
 ## Using it from an AI agent
@@ -55,4 +56,4 @@ Shadowrun is a trademark of The Topps Company, Inc. This project is not affiliat
 
 ## License
 
-BSD-3-Clause. See `LICENSE`. The font of headings and play sheets, [DINish](https://github.com/playbeing/dinish), is under the SIL Open Font License 1.1, see `crates/persona-sr5/assets/dinish/OFL.txt`.
+BSD-3-Clause. See `LICENSE`. The font of headings and play sheets, [DINish](https://github.com/playbeing/dinish), is under the SIL Open Font License 1.1, see `data/play-sheet/fonts/OFL.txt`.

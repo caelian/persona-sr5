@@ -1,0 +1,153 @@
+// Reading the sheet that the app gives: what a character has, as entries of tables and cards.
+
+// An entry of a table or card. Those that a kind of section does not show stay as they are.
+//   group    the title above the first of a group, and `common` what holds for all of it
+//   figure   its dice
+//   sub      a remark before the `notes`
+//   values   what a table has in its columns, by the keys of its heads
+//   cells    (label, value)
+//   about    what it is, and `cost` a (label, value) at the end of that line
+//   tracks   monitors: the boxes of each
+//   skills   (name, attribute, dice, limit), in legends
+pub fn entry(name) {
+    #{
+        group: None, common: [], name, source: None, figure: None, sub: "", values: #{}, cells: [], about: "", cost: None,
+        notes: [], tracks: [], skills: [], sign: "",
+    }
+}
+
+pub fn list(value, key) {
+    match value.get(key) {
+        Some(all) if all is Vec => all,
+        _ => [],
+    }
+}
+
+// What the sheet has by this name, if it has it: the app gives nothing as `()`.
+pub fn part(value, key) {
+    match value.get(key) {
+        Some(part) if part is Object => Some(part),
+        _ => None,
+    }
+}
+
+// A text or number, if there is one.
+pub fn shown(value, key) {
+    match value.get(key) {
+        Some(text) if text is String => if text == "" { None } else { Some(text) },
+        Some(number) if number is i64 || number is f64 => Some(`${number}`),
+        _ => None,
+    }
+}
+
+pub fn text(value, key) {
+    shown(value, key).unwrap_or("")
+}
+
+pub fn holds(value, key) {
+    value.get(key).unwrap_or(false) == true
+}
+
+// The title on the first one.
+pub fn under(title, entries) {
+    if !entries.is_empty() {
+        entries[0].group = Some(title);
+    }
+    entries
+}
+
+// What there is of the keys, with their titles.
+pub fn cells(value, keys) {
+    let all = [];
+    for (key, title) in keys {
+        if let Some(own) = shown(value, key) {
+            all.push((title, own));
+        }
+    }
+    all
+}
+
+// What there is of the total and the remarks of a test.
+pub fn dice(value) {
+    match part(value, "dice") {
+        Some(dice) => (shown(dice, "total"), list(dice, "remarks")),
+        _ => (shown(value, "dice"), []),
+    }
+}
+
+const NOTES = ["remarks", "bonuses", "notes", "limits", "item", "toxin", "by_itself", "skills", "powers"];
+
+// The entry of a thing of the sheet, with the cells of these keys.
+pub fn thing(c, value, keys) {
+    let e = entry(text(value, "name"));
+    let (total, remarks) = dice(value);
+    e.figure = total;
+    e.source = shown(value, "source");
+    e.cells = cells(value, keys);
+    e.notes = remarks.clone();
+    for key in NOTES {
+        match value.get(key) {
+            Some(all) if all is Vec => e.notes.extend(all.iter().filter(|note| note is String).collect::<Vec>()),
+            _ => {}
+        }
+    }
+    if let Some(parts) = shown(value, "parts") {
+        e.notes.push(c.tr("With: {parts}").replace("{parts}", parts));
+    }
+    let about = [];
+    for (key, state) in [("stowed", c.tr("stowed")), ("bonded", c.tr("bonded")), ("wifi_off", c.tr("WiFi off")), ("metatype", c.tr("metatype"))] {
+        if holds(value, key) {
+            about.push(state);
+        }
+    }
+    for key in ["keywords", "usage", "skill", "control", "on", "taken"] {
+        if let Some(own) = shown(value, key) {
+            about.push(own);
+        }
+    }
+    e.sub = joined(about, ", ");
+    e
+}
+
+// The same with the values for the heads of a table.
+pub fn row(c, value, heads) {
+    let e = thing(c, value, []);
+    for (key, _, _) in heads {
+        if let Some(own) = shown(value, key) {
+            e.values[key] = own;
+        }
+    }
+    e
+}
+
+pub fn rows(c, sheet, key, heads) {
+    list(sheet, key).iter().map(|value| row(c, value, heads)).collect::<Vec>()
+}
+
+pub fn things(c, sheet, key, keys) {
+    list(sheet, key).iter().map(|value| thing(c, value, keys)).collect::<Vec>()
+}
+
+// Labels with their values, as a legend tells them.
+pub fn told(sheet, key) {
+    let all = [];
+    for line in list(sheet, key) {
+        let e = entry(text(line, "label"));
+        e.sub = text(line, "value");
+        all.push(e);
+    }
+    all
+}
+
+pub fn joined(words, between) {
+    let all = "";
+    for (i, word) in words.iter().enumerate() {
+        all = if i == 0 { word } else { `${all}${between}${word}` };
+    }
+    all
+}
+
+// An attribute, with the augmented value if that is another one.
+pub fn value_of(attribute) {
+    if attribute.natural == attribute.value { `${attribute.natural}` } else { `${attribute.natural} (${attribute.value})` }
+}

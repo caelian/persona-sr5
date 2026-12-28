@@ -208,14 +208,14 @@ mod tests {
         assert_eq!(Language::in_use(), Language::English);
     }
 
-    /// The texts in `tr!` in all crates, and in `tr` in the play sheet's template.
+    /// The texts in `tr!` in all crates, and in `tr` in the play sheets.
     fn texts_in_code() -> BTreeSet<String> {
         fn read(folder: &Path, texts: &mut BTreeSet<String>) {
             for entry in folder.read_dir().unwrap() {
                 let path = entry.unwrap().path();
                 if path.is_dir() {
                     read(&path, texts);
-                } else if path.extension().is_some_and(|e| e == "html") {
+                } else if path.extension().is_some_and(|e| e == "html" || e == "rn") {
                     let code = std::fs::read_to_string(&path).unwrap();
                     let calls = code.split("tr(\"").skip(1);
                     texts.extend(calls.map(|call| call.split('"').next().unwrap().to_owned()));
@@ -236,8 +236,10 @@ mod tests {
             }
         }
         let mut texts = BTreeSet::new();
+        let crates = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+        read(crates, &mut texts);
         read(
-            concat!(env!("CARGO_MANIFEST_DIR"), "/..").as_ref(),
+            &crates.with_file_name("data").join("play-sheet"),
             &mut texts,
         );
         texts

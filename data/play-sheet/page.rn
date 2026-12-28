@@ -1,0 +1,98 @@
+// What frames each page, and the bars that begin a chapter.
+
+use crate::look::FRAME;
+use crate::pen::{barcode, centered, display, fitted, letters, rect, right, shadow, slivers, tracked};
+
+// Where the band at the top of a page ends.
+const HEAD = 5.0;
+// The height of a bar, and with the space below it.
+const TALL = 20.0;
+pub const BAR = 29.0;
+
+// The places on a page of any size, in points: the text is between `left` and `right`, `top` and
+// `bottom`, and `foot` begins the lower band.
+pub fn places(width, height) {
+    #{ width, height, left: 27.0, right: width - 27.0, wide: width - 54.0, top: 34.0, bottom: height - 52.0, foot: height - 23.0 }
+}
+
+// Bands along the top and the foot of a page that crumble into pixels.
+fn bands(c, sheet) {
+    let chance = ::draw::chance(sheet.name);
+    let place = sheet.place;
+    let paint = #{ fill: sheet.themes.page.band };
+    rect(c, 0.0, 0.0, place.width, HEAD, paint);
+    rect(c, 0.0, place.foot, place.width, place.height - place.foot, paint);
+    let size = 5.0;
+    for (edge, way) in [(HEAD, 1.0), (place.foot, -1.0)] {
+        for i in 0..=(place.width / size) as i64 {
+            for (step, strength) in [(0.0, 85), (1.0, 45)] {
+                if chance.draw() < 0.5 {
+                    break;
+                }
+                let y = edge + way * size * step - if way < 0.0 { size } else { 0.0 };
+                c.faded(strength, || rect(c, size * i as f64, y, size, size, paint));
+            }
+        }
+    }
+}
+
+fn numbered(number) {
+    if number < 10 { `0${number}` } else { `${number}` }
+}
+
+pub fn open(c, sheet) {
+    let place = sheet.place;
+    let theme = sheet.themes.page;
+    c.page(place.width, place.height);
+    if sheet.themes.is_night {
+        rect(c, 0.0, 0.0, place.width, place.height, #{ fill: theme.outer });
+        c.art(|| c.glow((place.width / 2.0, 190.0), 520.0, theme.inner, theme.outer));
+    }
+    c.art(|| bands(c, sheet));
+    if c.page_number() > 1 {
+        c.art(|| barcode(c, sheet.name, place.left, 18.5, 60.0, 7.0, theme.muted));
+        let file = `${c.tr("Runner file").to_uppercase()}  //  ${sheet.name.to_uppercase()}  //  ${numbered(c.page_number())}`;
+        right(c, place.right, 25.0, file, fitted(c, file, tracked("condensed", 7.6, theme.muted, 1.0), 440.0));
+    }
+}
+
+pub fn close(c, sheet) {
+    let place = sheet.place;
+    // On the band, which is dark by day too.
+    let light = sheet.themes.dark;
+    let trade = `${sheet.trade.title.to_uppercase()}  »`;
+    c.text(place.left, place.height - 8.5, trade, display(c, trade, 8.0, light.accent, 0.4));
+    right(c, place.right, place.height - 8.0, `${sheet.name}  ${c.page_number()}`, letters("condensed", 11.0, light.ink));
+}
+
+// The bar of a chapter: its number, its title and what is in it. What the chapter itself prints on
+// the end of it gets the place where that begins, and thins out from there to the right.
+pub fn bar(c, sheet, chapter, number, y, continued) {
+    let dark = sheet.themes.dark;
+    let lead = sheet.themes.lead;
+    let l = sheet.place.left - 7.0;
+    let r = sheet.place.right + 7.0;
+    let foot = y + TALL;
+    let shape = [(l, y), (r - 9.0, y), (r, y + 9.0), (r, foot), (l, foot)];
+    shadow(c, shape);
+    c.polygon(shape, #{ fill: FRAME, stroke: sheet.themes.edge, width: 0.8 });
+    c.polygon([(l, y), (l + 33.0, y), (l + 25.0, foot), (l, foot)], #{ fill: lead.0 });
+    centered(c, l + 14.0, y + 14.8, numbered(number), letters("condensed", 14.0, lead.1));
+    slivers(c, l + 36.0, y, TALL, lead.0);
+    let title = chapter.title.to_uppercase();
+    let end = l + 60.0 + c.text(l + 60.0, y + 14.2, title, display(c, title, 11.5, dark.ink, 0.6));
+    let about = if continued { c.tr("continued") } else { chapter.about };
+    end += 10.0 + c.text(end + 10.0, y + 13.8, about, tracked("condensed", 9.5, dark.muted, 0.4));
+    // The lines of a screen, up to the ornament.
+    let from = sheet.place.right - 94.0;
+    for k in 0..9 {
+        let y = y + 2.0 + 2.0 * k as f64;
+        c.path([(end + 10.0, y), (from, y)], #{ stroke: 0x2c2c33, width: 0.6 });
+    }
+    if let Some(ornament) = chapter.get("ornament") {
+        ornament(c, sheet, from, y);
+    }
+    if !continued {
+        c.bookmark(chapter.title);
+    }
+}

@@ -1,0 +1,88 @@
+// The weapons.
+
+use crate::look::FRAME;
+use crate::pen::mix;
+use crate::{flow, tables, words};
+
+pub fn chapter(c, sheet) {
+    let heads = [("damage", c.tr("DV"), 46.0), ("ap", c.tr("AP"), 26.0), ("accuracy", c.tr("Acc"), 96.0), ("modes", c.tr("Mode"), 44.0), ("recoil", c.tr("RC"), 34.0), ("ammo", c.tr("Ammo"), 42.0), ("range", c.tr("Range"), 74.0), ("reach", c.tr("Reach"), 32.0)];
+    let more = [("blast", c.tr("Blast")), ("loaded", c.tr("Loaded"))];
+    let weapons = words::list(sheet.own, "weapons").iter().map(|weapon| {
+        let e = words::row(c, weapon, heads);
+        e.cells = words::cells(weapon, more);
+        for key in ["reach", "ap"] {
+            // Nothing worth telling.
+            if e.values.get(key) == Some("0") {
+                e.values.remove(key);
+            }
+        }
+        e
+    });
+    #{
+        title: c.tr("Combat"),
+        about: c.tr("weapons"),
+        sections: [flow::whole(c.tr("Weapons"), tables::panel(heads), weapons.collect::<Vec>())],
+        ornament: ammunition,
+    }
+}
+
+// Ammunition of all kinds, darker to the right. Only the shapes vary: cases have the accent,
+// bullets are light, and spent casings hollow.
+fn ammunition(c, sheet, from, y) {
+    let chance = ::draw::chance(`${sheet.name}Combat`);
+    let dark = sheet.themes.dark;
+    let floor = y + 17.0;
+    let l = from + 4.0;
+    let last = (3, 3);
+    while l < from + 85.0 {
+        let shade = 1.0 - 0.5 * (l - from) / 92.0;
+        // Neither of the last two again, and no casing at the start.
+        let free = (0..4).iter().filter(|kind| kind != last.0 && kind != last.1).collect::<Vec>();
+        let kind = free[(chance.draw() * free.len() as f64) as i64];
+        last = (last.1, kind);
+        let case = mix(FRAME, dark.accent, shade);
+        let bullet = #{ fill: mix(FRAME, dark.ink, shade) };
+        let solid = #{ fill: case };
+        let hull = #{ fill: case, stroke: case, width: 0.8 };
+        // Upwards from the floor.
+        let shape = |points, paint| c.polygon(points.iter().map(|p| (l + p.0, floor - p.1)).collect::<Vec>(), paint);
+        l += match kind {
+            // A pistol round, blunt.
+            0 => {
+                shape([(0.9, 6.2), (0.9, 8.0), (1.9, 9.4), (3.5, 9.4), (4.5, 8.0), (4.5, 6.2)], bullet);
+                shape([(0.6, 1.8), (4.8, 1.8), (4.8, 5.6), (0.6, 5.6)], hull);
+                shape([(0.0, 0.0), (5.4, 0.0), (5.4, 1.1), (0.0, 1.1)], solid);
+                7.0
+            }
+            // A rifle round: shoulders, and a long point.
+            1 => {
+                shape([(1.5, 9.6), (1.5, 11.0), (2.7, 14.4), (3.9, 11.0), (3.9, 9.6)], bullet);
+                shape([(0.6, 1.8), (4.8, 1.8), (4.8, 6.8), (3.8, 8.2), (3.8, 9.0), (1.6, 9.0), (1.6, 8.2), (0.6, 6.8)], hull);
+                shape([(0.0, 0.0), (5.4, 0.0), (5.4, 1.1), (0.0, 1.1)], solid);
+                7.0
+            }
+            // A shotgun shell: a ribbed hull in a base of metal.
+            2 => {
+                shape([(0.8, 4.4), (6.4, 4.4), (6.4, 11.2), (5.6, 12.0), (1.6, 12.0), (0.8, 11.2)], hull);
+                for u in [2.6, 4.6] {
+                    c.path([(l + u, floor - 5.6), (l + u, floor - 10.6)], #{ stroke: FRAME, width: 0.7 });
+                }
+                shape([(0.0, 0.0), (7.2, 0.0), (7.2, 1.1), (6.8, 1.1), (6.8, 3.6), (0.4, 3.6), (0.4, 1.1), (0.0, 1.1)], solid);
+                8.8
+            }
+            // Spent casings: one on its side, at times a second that still tumbles.
+            _ => {
+                let casing = || {
+                    c.polygon([(-2.6, 1.9), (4.2, 1.9), (4.2, -1.9), (-2.6, -1.9)], #{ fill: FRAME, stroke: case, width: 0.8 });
+                    c.polygon([(-4.6, 2.4), (-3.5, 2.4), (-3.5, -2.4), (-4.6, -2.4)], solid);
+                };
+                c.moved(l + 4.6, floor - 2.4, || casing());
+                if chance.draw() < 0.6 {
+                    let turn = if chance.draw() < 0.5 { -0.45 } else { 0.45 };
+                    c.moved(l + 4.6, floor - 9.8, || c.turned(turn, || casing()));
+                }
+                11.8
+            }
+        };
+    }
+}

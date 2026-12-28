@@ -928,7 +928,7 @@ fn bind_shortcuts(cx: &mut App) {
     cx.bind_keys(bindings);
 }
 
-const HEADING_FONT: &[u8] = include_bytes!("../assets/dinish/DINish-SemiBold.ttf");
+const HEADING_FONT: &[u8] = include_bytes!("../../../data/play-sheet/fonts/DINish-SemiBold.ttf");
 
 /// Without it headings fall back to one of the system's fonts.
 fn add_heading_font(cx: &App) {

@@ -1,0 +1,93 @@
+// Spells and what else comes from Magic. A sign ties the spells of a category together.
+
+use crate::{cards, flow, words};
+
+pub fn chapter(c, sheet) {
+    let own = sheet.own;
+    let plain = cards::plain(sign, "");
+    let spell = cards::plain(sign, c.tr("Dice [Force]"));
+    let things = |key| words::things(c, own, key, []);
+    #{
+        title: c.tr("Magic"),
+        about: c.tr("spells · powers"),
+        sections: [
+            flow::half(c.tr("Spells"), spell, spells(c, own, "spells")),
+            flow::half(c.tr("Preparations"), spell, spells(c, own, "preparations")),
+            flow::half(c.tr("Enchantments"), plain, things("enchantments")),
+            flow::half(c.tr("Adept powers"), plain, things("powers")),
+            flow::half(c.tr("Enhancements"), plain, things("enhancements")),
+            flow::half(c.tr("Magical groups"), plain, things("groups")),
+        ],
+        ornament: runes,
+    }
+}
+
+fn spells(c, own, key) {
+    let all = [];
+    for group in words::list(own, key) {
+        let entries = group.entries.iter().map(|spell| {
+            let e = words::thing(c, spell, [("damage", c.tr("Damage"))]);
+            e.about = words::joined(["type", "range", "duration"].iter().map(|key| words::text(spell, key)).collect::<Vec>(), "  ·  ");
+            e.cost = Some((c.tr("Drain"), words::text(spell, "drain")));
+            e
+        });
+        all.extend(words::under(group.title, entries.collect::<Vec>()));
+    }
+    all
+}
+
+// The flat sign of a category within a circle.
+fn sign(c, name, x, y, r, color) {
+    let shape = |points, paint| c.polygon(points.iter().map(|p| (x + p.0 * r, y + p.1 * r)).collect::<Vec>(), paint);
+    let solid = #{ fill: color };
+    let thin = #{ stroke: color, width: (r * 0.17).max(0.8) };
+    if name == c.tr("Combat") {
+        // A bolt.
+        shape([(0.25, -1.0), (-0.65, 0.15), (-0.08, 0.15), (-0.25, 1.0), (0.65, -0.2), (0.08, -0.2)], solid);
+    } else if name == c.tr("Detection") {
+        // An eye.
+        shape([(-1.0, 0.0), (-0.35, -0.6), (0.35, -0.6), (1.0, 0.0), (0.35, 0.6), (-0.35, 0.6)], thin);
+        shape([(0.0, -0.33), (0.33, 0.0), (0.0, 0.33), (-0.33, 0.0)], solid);
+    } else if name == c.tr("Health") {
+        shape([(-0.28, -0.85), (0.28, -0.85), (0.28, -0.28), (0.85, -0.28), (0.85, 0.28), (0.28, 0.28), (0.28, 0.85), (-0.28, 0.85), (-0.28, 0.28), (-0.85, 0.28), (-0.85, -0.28), (-0.28, -0.28)], solid);
+    } else if name == c.tr("Illusion") {
+        // A thing, and what only looks like it.
+        shape([(-0.32, -0.68), (0.36, 0.0), (-0.32, 0.68), (-1.0, 0.0)], solid);
+        shape([(0.32, -0.68), (1.0, 0.0), (0.32, 0.68), (-0.36, 0.0)], thin);
+    } else if name == c.tr("Manipulation") {
+        // A thing that is moved to all sides.
+        shape([(-0.28, -0.28), (0.28, -0.28), (0.28, 0.28), (-0.28, 0.28)], solid);
+        for (u, v) in [(0.0, -1.0), (1.0, 0.0), (0.0, 1.0), (-1.0, 0.0)] {
+            shape([(u, v), (u * 0.55 - v * 0.38, v * 0.55 + u * 0.38), (u * 0.55 + v * 0.38, v * 0.55 - u * 0.38)], solid);
+        }
+    } else {
+        // Stones within stones.
+        shape([(0.0, -0.9), (0.9, 0.0), (0.0, 0.9), (-0.9, 0.0)], thin);
+        shape([(0.0, -0.4), (0.4, 0.0), (0.0, 0.4), (-0.4, 0.0)], solid);
+    }
+}
+
+// As lines in a square of 1.
+const RUNES = [
+    [[(0.0, 1.0), (0.0, 0.0), (1.0, 0.3)], [(0.0, 0.35), (1.0, 0.65)]],
+    [[(0.0, 1.0), (0.0, 0.0), (1.0, 0.35), (1.0, 1.0)]],
+    [[(0.0, 0.0), (0.0, 1.0)], [(0.0, 0.2), (1.0, 0.5), (0.0, 0.8)]],
+    [[(0.5, 1.0), (0.5, 0.0)], [(0.0, 0.35), (0.5, 0.0), (1.0, 0.35)]],
+    [[(0.0, 1.0), (0.0, 0.0), (1.0, 0.25), (0.0, 0.5), (1.0, 1.0)]],
+    [[(0.0, 0.0), (1.0, 1.0)], [(1.0, 0.0), (0.0, 1.0)]],
+    [[(0.5, 0.0), (0.5, 1.0)], [(0.0, 0.0), (0.5, 0.4), (1.0, 0.0)]],
+    [[(0.0, 1.0), (0.0, 0.0), (1.0, 0.5), (1.0, 0.0)], [(1.0, 0.5), (1.0, 1.0)]],
+];
+
+fn runes(c, sheet, from, y) {
+    let chance = ::draw::chance(`${sheet.name}Magic`);
+    let dark = sheet.themes.dark;
+    for i in 0..10 {
+        let l = from + 5.0 + 9.2 * i as f64;
+        let rune = RUNES[(chance.draw() * RUNES.len() as f64) as i64];
+        let color = if chance.draw() < 0.3 { dark.ink } else { dark.accent };
+        c.faded(100 - 7 * i, || for line in rune {
+            c.path(line.iter().map(|p| (l + 5.0 * p.0, y + 4.0 + 12.0 * p.1)).collect::<Vec>(), #{ stroke: color, width: 1.3 });
+        });
+    }
+}

@@ -1,0 +1,89 @@
+// The colors of a sheet: by day and by night those of the trade, for an e-reader ("ink") only
+// greys, where panels are white, so that a black pen can write on them.
+
+use crate::pen::mix;
+
+// Behind what lies on a frame, by day too.
+pub const FRAME = 0x17171b;
+const STRIPE = 0x2b2b30;
+
+// Accent and tint, by day and by night; and the chapter that comes first after the skills.
+pub fn trade(c, name) {
+    let (title, day, night, chapter) = match name {
+        "samurai" => (c.tr("Street Samurai"), (0xb3161b, 0xf5d8d4), (0xff4a42, 0x4d1719), "gear"),
+        "infiltrator" => (c.tr("Infiltrator"), (0x3d4a57, 0xdbe0e5), (0xa9bccd, 0x28323c), "gear"),
+        "face" => (c.tr("Face"), (0xa01560, 0xf4d6e6), (0xff5fae, 0x4c1533), "profile"),
+        "decker" => (c.tr("Decker"), (0x1c7430, 0xd5ebd8), (0x4fe06a, 0x12401e), "matrix"),
+        "rigger" => (c.tr("Rigger"), (0x1d4e7c, 0xd5e2ee), (0x6db4e8, 0x173a57), "gear"),
+        "mage" => (c.tr("Mage"), (0x5b2c91, 0xe4daf1), (0xb58af5, 0x33204f), "magic"),
+        "shaman" => (c.tr("Shaman"), (0x86431f, 0xf0dccf), (0xec8a56, 0x482413), "magic"),
+        "adept" => (c.tr("Adept"), (0x8f5f00, 0xf4e6c4), (0xf0b93a, 0x45340c), "magic"),
+        "technomancer" => (c.tr("Technomancer"), (0x0b6660, 0xd0e8e4), (0x3fd0bb, 0x0f443f), "resonance"),
+        _ => panic!("no trade is called {name}"),
+    };
+    #{ title, day, night, chapter }
+}
+
+// `inner` and `outer` are the paper, from the middle outwards. `ground` is a panel, `stripe` every
+// other row on it, `band` the bands of a page. `soft` lies beneath a card, painted as it says.
+fn theme(trade, night) {
+    let (accent, tint) = if night { trade.night } else { trade.day };
+    let inner = if night { mix(0, tint, 0.6) } else { 0xffffff };
+    #{
+        ink: if night { 0xf2f0ea } else { 0x141417 },
+        muted: if night { 0xa9a8a3 } else { 0x5c5c57 },
+        rule: if night { 0x46464c } else { 0xc9c9c2 },
+        accent,
+        on_accent: if night { 0x0d0d0f } else { 0xffffff },
+        tint,
+        band: trade.night.1,
+        inner,
+        outer: if night { 0x0d0d0f } else { 0xffffff },
+        ground: FRAME,
+        stripe: STRIPE,
+        soft: #{ fill: mix(inner, tint, 0.32) },
+    }
+}
+
+// `page`; `dark` on bars, plates and stickers; `panel` on panels. `lead` begins a bar: its ground
+// and what stands on it; `edge` is around a bar. `is_night` colors the paper.
+pub fn themes(trade, look) {
+    if look == "ink" {
+        return ink();
+    }
+    let is_night = look == "night";
+    let page = theme(trade, is_night);
+    let dark = theme(trade, true);
+    let panel = theme(trade, true);
+    panel.tint = panel.ground;
+    #{ page, dark, panel, lead: (page.accent, page.on_accent), edge: dark.accent, is_night }
+}
+
+fn ink() {
+    let page = || #{
+        ink: 0,
+        muted: 0x2b2b2b,
+        rule: 0x8c8c8c,
+        accent: 0,
+        on_accent: 0xffffff,
+        tint: 0xe0e0e0,
+        band: 0,
+        inner: 0xffffff,
+        outer: 0xffffff,
+        ground: 0xffffff,
+        stripe: 0xececec,
+        // A thin line instead of a grey.
+        soft: #{ stroke: 0x8c8c8c, width: 0.6 },
+    };
+    let dark = page();
+    dark.ink = 0xffffff;
+    dark.muted = 0xe0e0e0;
+    dark.accent = 0xffffff;
+    dark.on_accent = 0;
+    dark.tint = 0x262626;
+    dark.band = 0x262626;
+    dark.ground = 0;
+    let panel = page();
+    panel.band = 0xffffff;
+    #{ page: page(), dark, panel, lead: (0xffffff, 0), edge: 0, is_night: false }
+}
