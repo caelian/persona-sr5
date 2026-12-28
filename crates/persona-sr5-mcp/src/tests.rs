@@ -803,7 +803,7 @@ fn limits_and_monitors_come_with_what_they_are_made_of() {
         json!({ "total": 12, "base": "Worn armor 12" })
     );
     assert_eq!(derived["reach"], json!({ "total": 0 }));
-    assert_eq!(derived["astral-initiative"], "2 + 2D6");
+    assert_eq!(derived["astral-initiative"], Value::Null);
     assert_eq!(derived["walk"], 2);
     let mut values = derived.as_object().unwrap().iter();
     let unknown = values.find(|(_, v)| v.get("total").is_some_and(Value::is_null));

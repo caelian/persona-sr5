@@ -477,7 +477,7 @@ fn derived(rules: &Rules, c: &Character) -> Value {
     let d = c.derived(rules);
     let mut values = json!(d);
     values["initiative"] = json!(initiative_text(&d.initiative));
-    values["astral-initiative"] = json!(initiative_text(&d.astral_initiative));
+    values["astral-initiative"] = json!(d.astral_initiative.as_ref().map(initiative_text));
     let made_of = [
         ("initiative", c.initiative(rules)),
         ("physical-limit", c.limit(rules, Limit::Physical)),

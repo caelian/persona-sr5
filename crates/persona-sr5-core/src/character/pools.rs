@@ -893,10 +893,10 @@ impl Character {
                 base: clamped(initiative.base.value()),
                 dice: clamped(1 + initiative.bonus()).min(INITIATIVE_DICE_MAX),
             },
-            astral_initiative: Initiative {
+            astral_initiative: self.can_project(rules).then_some(Initiative {
                 base: int * 2,
                 dice: 2,
-            },
+            }),
             physical_limit: limit(Limit::Physical),
             mental_limit: limit(Limit::Mental),
             social_limit: limit(Limit::Social),
@@ -934,7 +934,8 @@ impl Character {
 pub struct Derived {
     /// Also the Matrix AR initiative.
     pub initiative: Initiative,
-    pub astral_initiative: Initiative,
+    /// Only while projecting: who only perceives acts on the physical one.
+    pub astral_initiative: Option<Initiative>,
     pub physical_limit: u8,
     pub mental_limit: u8,
     pub social_limit: u8,
