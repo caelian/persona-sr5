@@ -5,6 +5,7 @@ A Shadowrun 5th Edition character builder, written in Rust with [GPUI](https://w
 - `crates/persona-sr5-core`: rules data, character model, rules engine and the edits of a character.
 - `crates/persona-sr5`: the desktop application.
 - `crates/persona-sr5-mcp`: an MCP server, so that an AI agent can look up the rules and build characters.
+- `crates/persona-sr5-print`: draws a PDF by a layout, a folder with a script in [Rune](https://rune-rs.github.io/), its fonts and pictures. For the coming play sheet.
 - `tools`: generators for the rules data. Data files that have a `tools/gen_*.py` are generated: edit the generator and rerun it (`python -I tools/gen_skills.py .`), never the TOML.
 
 ## Using it from an AI agent
