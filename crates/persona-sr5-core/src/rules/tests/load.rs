@@ -648,7 +648,7 @@ fn drake_problems() {
         (
             "skills.toml",
             "skill",
-            "category = \"physical\"\nattribute = \"agility\"\ndefaultable = true\nrequires = { drake-power = \"nope\" }",
+            "category = \"physical\"\nattribute = \"agility\"\nlimit = \"physical\"\ndefaultable = true\nrequires = { drake-power = \"nope\" }",
             "`nope` not found in drake-powers",
         ),
     ];

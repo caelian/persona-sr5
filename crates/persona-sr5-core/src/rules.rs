@@ -46,6 +46,7 @@ pub struct Rules {
     pub enhancements: Vec<Technique>,
     pub magical_societies: Vec<MagicalSociety>,
     pub spell_rules: Vec<SpellRule>,
+    pub rule_cards: Vec<RuleCard>,
     pub complex_forms: Vec<ComplexForm>,
     pub sprites: Vec<Sprite>,
     pub sprite_powers: Vec<SpritePower>,

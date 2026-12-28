@@ -45,7 +45,7 @@ pub(super) const POINT_BUY: &str = "build/point-buy.toml";
 pub(super) const CREATION: &str = "build/creation.toml";
 pub(super) const PRIORITY: &str = "build/priority.toml";
 
-const CATEGORIES: [&str; 34] = [
+const CATEGORIES: [&str; 35] = [
     "metatypes",
     "magic-types",
     "skill-groups",
@@ -62,6 +62,7 @@ const CATEGORIES: [&str; 34] = [
     "enhancements",
     "magical-societies",
     "spell-rules",
+    "rule-cards",
     "complex-forms",
     "sprites",
     "sprite-powers",
@@ -156,6 +157,7 @@ impl Rules {
                 &mut errors,
             ),
             spell_rules: list(&mut files, "spell-rules.toml", "spell-rule", &mut errors),
+            rule_cards: list(&mut files, "rule-cards.toml", "rule-card", &mut errors),
             complex_forms: list(
                 &mut files,
                 "complex-forms.toml",
@@ -415,6 +417,10 @@ impl Rules {
             .spell_rules
             .iter()
             .map(|r| (("spell-rules", &*r.id), none()));
+        let rule_cards = self.rule_cards.iter().map(|card| {
+            let rows = card.rows.iter().map(|row| row.id.as_str()).collect();
+            (("rule-cards", &*card.id), rows)
+        });
         let complex_forms = self
             .complex_forms
             .iter()
@@ -491,6 +497,7 @@ impl Rules {
             .chain(enhancements)
             .chain(societies)
             .chain(spell_rules)
+            .chain(rule_cards)
             .chain(complex_forms)
             .chain(sprites)
             .chain(sprite_powers)
@@ -1565,6 +1572,7 @@ has_id!(
     Technique,
     MagicalSociety,
     SpellRule,
+    RuleCard,
     ComplexForm,
     Sprite,
     SpritePower,

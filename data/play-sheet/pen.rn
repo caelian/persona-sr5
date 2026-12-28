@@ -30,6 +30,14 @@ pub fn display(c, words, size, color, tracking) {
     if c.has("display", words) { tracked("display", size, color, tracking) } else { tracked("condensed", size * 1.35, color, tracking) }
 }
 
+// A title on a panel, with a line below it, at the left or, `mirrored`, at the right.
+pub fn headline(c, theme, words, x, y, width, mirrored) {
+    let words = words.to_uppercase();
+    let style = display(c, words, 12.0, theme.accent, 0.0);
+    if mirrored { right(c, x + width, y, words, style); } else { c.text(x, y, words, style); }
+    line(c, (x, y + 4.5), (x + width, y + 4.5), theme.accent, 0.9);
+}
+
 // The style as large as the text fits the width, at most as it is.
 pub fn fitted(c, words, style, width) {
     style.size = c.fit(words, style, width);

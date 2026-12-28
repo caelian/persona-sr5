@@ -1,0 +1,76 @@
+// Cards of rules that the app's data words, with the values of the character already in them.
+
+use crate::{cards, flow, words};
+
+// The cards as entries; what points to another section gets its page from `pages`, by title.
+pub fn entries(c, all, pages) {
+    let page = pages.get(c.tr("Edge and healing")).unwrap_or(10);
+    all.iter().map(|card| {
+        let e = words::entry(card.name);
+        e.source = words::shown(card, "source");
+        e.sign = card.id;
+        e.notes = card.remarks.clone();
+        e.cells = card.rows.iter().map(|row| (row.label, row.value.replace("{page:edge-and-healing}", `${page}`))).collect::<Vec>();
+        e
+    }).collect::<Vec>()
+}
+
+// What Edge can do, and what helps against wounds.
+pub fn edge_and_healing(c, own) {
+    let section = flow::half(c.tr("Edge and healing"), cards::rows(sign), entries(c, own.rules.edge_and_healing, #{}));
+    section.apart = true;
+    section
+}
+
+pub fn sign(c, name, color) {
+    let shape = |points, paint| c.polygon(points, paint);
+    let solid = #{ fill: color };
+    let line = |width| #{ stroke: color, width };
+    match name {
+        // Two who roll against each other.
+        "kinds-of-tests" => {
+            shape([(0.6, 3.0), (8.0, 9.0), (0.6, 15.0)], solid);
+            shape([(17.4, 3.0), (10.0, 9.0), (17.4, 15.0)], line(1.2));
+        }
+        // A die with a one.
+        "glitches" => {
+            shape([(3.4, 1.2), (14.6, 1.2), (16.8, 3.4), (16.8, 14.6), (14.6, 16.8), (3.4, 16.8), (1.2, 14.6), (1.2, 3.4)], line(1.4));
+            shape([(9.0, 6.0), (12.0, 9.0), (9.0, 12.0), (6.0, 9.0)], solid);
+        }
+        // Once more.
+        "around-a-roll" => for u in [0.6, 6.4, 12.2] {
+            shape([(u, 3.0), (u + 5.2, 9.0), (u, 15.0)], if u < 1.0 { line(1.1) } else { solid });
+        },
+        // Steps that rise.
+        "thresholds" => for (u, v) in [(0.6, 13.0), (5.0, 9.4), (9.4, 5.4), (13.8, 1.0)] {
+            shape([(u, v), (u + 3.4, v), (u + 3.4, 17.0), (u, 17.0)], solid);
+        },
+        // A sheet with lines.
+        "reading" => {
+            shape([(2.4, 0.8), (11.6, 0.8), (15.6, 4.8), (15.6, 17.2), (2.4, 17.2)], line(1.3));
+            for (v, wide) in [(6.0, 5.0), (9.6, 7.8), (13.2, 7.8)] {
+                shape([(5.1, v - 0.8), (5.1 + wide, v - 0.8), (5.1 + wide, v + 0.8), (5.1, v + 0.8)], solid);
+            }
+        }
+        // A person.
+        "attributes" => {
+            shape([(9.0, 0.6), (12.2, 3.6), (9.0, 7.0), (5.8, 3.6)], solid);
+            shape([(5.0, 8.2), (13.0, 8.2), (16.4, 11.6), (15.0, 17.4), (3.0, 17.4), (1.6, 11.6)], solid);
+        }
+        // A spade, as on cards.
+        "edge" => {
+            shape([(9.0, 0.4), (14.8, 6.8), (16.4, 10.0), (14.6, 13.0), (11.6, 13.0), (9.0, 10.8), (6.4, 13.0), (3.4, 13.0), (1.6, 10.0), (3.2, 6.8)], solid);
+            shape([(9.0, 11.4), (10.2, 15.0), (12.4, 17.6), (5.6, 17.6), (7.8, 15.0)], solid);
+        }
+        // A cross; what changes it is only an outline.
+        "first-aid" | "healing-modifiers" => {
+            let cross = [(6.4, 1.4), (11.6, 1.4), (11.6, 6.4), (16.6, 6.4), (16.6, 11.6), (11.6, 11.6), (11.6, 16.6), (6.4, 16.6), (6.4, 11.6), (1.4, 11.6), (1.4, 6.4), (6.4, 6.4)];
+            shape(cross, if name == "first-aid" { solid } else { line(1.2) });
+        }
+        // A moon.
+        "rest" => shape([(11.4, 0.8), (5.6, 2.0), (1.8, 6.4), (1.8, 11.6), (5.6, 16.0), (11.4, 17.2), (16.2, 14.0), (11.6, 13.8), (8.2, 10.8), (7.6, 6.8), (8.8, 3.4)], solid),
+        // A pulse that ends.
+        "dying" => shape([(0.2, 8.2), (3.6, 8.2), (6.2, 1.0), (9.4, 13.2), (10.8, 8.2), (17.8, 8.2), (17.8, 9.8), (12.0, 9.8), (9.4, 17.6), (6.2, 5.8), (4.7, 9.8), (0.2, 9.8)], solid),
+        _ => {}
+    }
+}

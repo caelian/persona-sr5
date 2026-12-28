@@ -1,12 +1,12 @@
-// Skills with a rating, those without one, languages and knowledge.
+// Skills with a rating, those without one, languages and knowledge, Edge and healing.
 
 use crate::pen::rect;
-use crate::{flow, tables, words};
+use crate::{flow, rules, tables, words};
 
 pub fn chapter(c, sheet) {
     let own = sheet.own;
-    let heads = [("attribute", c.tr("Attr"), 30.0), ("rating", c.tr("Rtg"), 26.0)];
-    let known = [("rating", c.tr("Rtg"), 26.0)];
+    let heads = [("attribute", c.tr("Attr"), 30.0), ("rating", c.tr("Rtg"), 26.0), ("limit", c.tr("Limit"), 34.0)];
+    let known = [("rating", c.tr("Rtg"), 26.0), ("limit", c.tr("Limit"), 34.0)];
     let active = [];
     for group in words::list(own, "skills") {
         let entries = group.entries.iter().map(|skill| {
@@ -29,11 +29,12 @@ pub fn chapter(c, sheet) {
     }
     #{
         title: c.tr("Skills"),
-        about: c.tr("active · untrained · languages · knowledge"),
+        about: c.tr("active · untrained · languages · knowledge · Edge · healing"),
         sections: [
             flow::half(c.tr("Active skills"), tables::table(heads), active),
             flow::whole(c.tr("Untrained, with the dice"), tables::legend(), untrained(c, own)),
             flow::half(c.tr("Languages and knowledge"), tables::table(known), knowledge),
+            rules::edge_and_healing(c, own),
         ],
         ornament: meters,
     }
@@ -47,7 +48,7 @@ fn untrained(c, own) {
         let said = [];
         for skill in group.entries {
             let (dice, remarks) = words::dice(skill);
-            e.skills.push((skill.name, words::text(skill, "attribute"), dice.unwrap_or(""), ""));
+            e.skills.push((skill.name, words::text(skill, "attribute"), dice.unwrap_or(""), words::text(skill, "limit")));
             for remark in remarks {
                 match said.iter().find(|one| one.0 == remark) {
                     Some(one) => one.1.push(skill.name),

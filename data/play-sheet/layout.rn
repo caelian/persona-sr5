@@ -1,5 +1,6 @@
 // The play sheet of Persona. `given` is #{ sheet, trade, look, paper }: the character as the app
 // tells it, what kind of runner it is, "day", "night" or "ink", and the size of a page in points.
+// `extras` lists the chapters that are only there if asked for: "how-to-roll".
 
 mod art;
 mod attributes;
@@ -14,6 +15,8 @@ mod page;
 mod pen;
 mod profile;
 mod resonance;
+mod rolling;
+mod rules;
 mod skills;
 mod tables;
 mod words;
@@ -27,12 +30,16 @@ pub fn draw(c, given) {
     // What all modules draw with: `own` is what the character has.
     let sheet = #{ own, name: words::text(own, "name"), trade, themes: look::themes(trade, given.look), place: page::places(given.paper.0, given.paper.1) };
     first::draw(c, sheet);
-    flow::draw(c, sheet, |pages| chapters(c, sheet));
+    flow::draw(c, sheet, |pages| chapters(c, sheet, given.get("extras").unwrap_or([]), pages));
 }
 
 // The chapter that the trade needs most comes right after the skills.
-fn chapters(c, sheet) {
-    let first = [combat::chapter(c, sheet), skills::chapter(c, sheet)];
+fn chapters(c, sheet, extras, pages) {
+    let first = [];
+    if extras.iter().any(|extra| extra == "how-to-roll") {
+        first.push(rolling::chapter(c, sheet, pages));
+    }
+    first.extend([combat::chapter(c, sheet), skills::chapter(c, sheet)]);
     let others = [];
     for (key, chapter) in [("magic", magic::chapter), ("resonance", resonance::chapter), ("dracoform", dracoform::chapter), ("profile", profile::chapter)] {
         let chapter = chapter(c, sheet);

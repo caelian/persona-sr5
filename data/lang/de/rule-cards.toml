@@ -1,0 +1,141 @@
+["rule-card/kinds-of-tests"]
+name = "Arten von Proben"
+source = { book = "book/sr5-de", page = 49 }
+
+["rule-card/kinds-of-tests".choices]
+success = "Erfolgsprobe: Erreiche so viele Erfolge, wie der Spielleiter verlangt: den Schwellenwert"
+opposed = "Vergleichende Probe: Jemand würfelt gegen dich, etwa eine Wache, an der du vorbeischleichst. Wer mehr Erfolge hat, gewinnt"
+extended = "Ausgedehnte Probe: Eine lange Arbeit. Würfle immer wieder, jedes Mal mit einem Würfel weniger, und zähle die Erfolge zusammen"
+teamwork = "Teamworkprobe: Einer führt an, die anderen würfeln zuerst. Jeder ihrer Erfolge ist ein Würfel für den Anführer, höchstens so viele wie seine Stufe"
+no-skill = "Ohne Fertigkeit: Proben nur auf Attribute haben kein Limit"
+
+["rule-card/glitches"]
+name = "Patzer"
+source = { book = "book/sr5-de", page = 47 }
+
+["rule-card/glitches".choices]
+critical = "Kritischer Patzer: Ein Patzer ohne einen einzigen Erfolg: Jetzt wird es richtig schlimm"
+way-out = "Ausweg: Gib Edge aus: siehe Edge und Heilung, Seite {page:edge-and-healing}"
+
+["rule-card/around-a-roll"]
+name = "Statt eines Wurfs und danach"
+source = { book = "book/sr5-de", page = 47 }
+
+["rule-card/around-a-roll".choices]
+buy = "Erfolge kaufen: 1 Erfolg für je 4 Würfel, ohne Wurf, wenn der Spielleiter zustimmt"
+again = "Noch einmal: Nach einer misslungenen Probe: -2 Würfel beim zweiten Versuch, -4 beim dritten und so weiter, bis du eine Pause machst. Ein neuer Angriff ist kein weiterer Versuch"
+
+["rule-card/thresholds"]
+name = "Wie schwer ist es?"
+source = { book = "book/sr5-de", page = 47 }
+notes = [
+    "Wie viele Erfolge der Spielleiter verlangt",
+]
+
+["rule-card/thresholds".choices]
+easy = "Leicht: 1 Erfolg, oder 6 bei einer Ausgedehnten Probe"
+average = "Durchschnittlich: 2, oder 12"
+hard = "Schwierig: 4, oder 18"
+very-hard = "Sehr schwierig: 6, oder 24"
+extreme = "Extrem schwierig: 8 bis 10, oder 30 und mehr"
+
+["rule-card/reading"]
+name = "So liest du diesen Bogen"
+source = { book = "book/sr5-de", page = 49 }
+
+["rule-card/reading".choices]
+dice = "Würfel: Zahlen in der Spalte Würfel oder auf einer Plakette sind schon zusammengezählt. Würfle einfach mit so vielen"
+limit = "[5]: In eckigen Klammern: das Limit. Steht dort ein Name wie Präz, sagt er, wo es zu finden ist: die Präzision der Waffe"
+threshold = "(2): Nach einer Probe: der Schwellenwert. Nach einem Wert: derselbe mit deiner Ausrüstung und deinen Verbesserungen. Dieser zählt"
+sum = "2W6: Wirf 2 Würfel und zähle zusammen, was sie zeigen"
+sometimes = "-2 Würfel: Eine Zeile unter einem Eintrag zählt nur, wenn zutrifft, was sie sagt"
+damage = "10K, 6G: Schaden in Kästchen, Körperlich oder Geistig"
+page = "SR5 S. 49: Wo die Regel steht: Shadowrun-Grundregelwerk, Seite 49"
+
+["rule-card/attributes"]
+name = "Attribute"
+source = { book = "book/sr5-de", page = 51 }
+
+["rule-card/attributes".choices]
+body = "KON: Konstitution: Schaden, Gift und Krankheit aushalten"
+agility = "GES: Geschicklichkeit: Schießen, kämpfen, schleichen, Schlösser und Taschen öffnen"
+reaction = "REA: Reaktion: Ausweichen, fahren, im Kampf früh handeln"
+strength = "STR: Stärke: Heben, klettern, laufen, schwimmen, hart zuschlagen"
+willpower = "WIL: Willenskraft: Zaubern, Stress und Erschöpfung widerstehen"
+logic = "LOG: Logik: Computer, Reparaturen, Erste Hilfe"
+intuition = "INT: Intuition: Dinge bemerken, Spuren folgen, im Kampf früh handeln"
+charisma = "CHA: Charisma: Überzeugen, täuschen, führen"
+magic = "MAG: Magie: Wie stark deine Magie ist"
+resonance = "RES: Resonanz: Wie stark deine Resonanz ist"
+essence = "ESS: Essenz: Wie viel an dir noch natürlich ist. Implantate senken sie; 0 ist der Tod"
+
+["rule-card/edge"]
+name = "Edge"
+source = { book = "book/sr5-de", page = 58 }
+notes = [
+    "Dein Glück. Gib 1 Punkt für etwas aus, das du selbst tust, und nie mehr als 1 für dieselbe Probe oder Handlung",
+]
+
+["rule-card/edge".choices]
+push-the-limit = "Die Grenzen sprengen: +{edge} Würfel und kein Limit für deine Erfolge. Jede 6 ist ein Erfolg und wird noch einmal gewürfelt. Entscheidest du dich erst nach dem Wurf, gilt das nur für die zusätzlichen Würfel"
+second-chance = "Zweite Chance: Würfle jeden Würfel neu, der kein Erfolg war. Hebt keinen Patzer auf"
+close-call = "Das war knapp: Ignoriere einen Patzer, oder mache aus einem Kritischen Patzer einen einfachen"
+seize-the-initiative = "Die Initiative ergreifen: Handle vor allen anderen, in jedem Durchgang dieser Kampfrunde"
+blitz = "Blitzangriff: Würfle in dieser Kampfrunde 5W6 für deine Initiative. Nicht zusammen mit Die Initiative ergreifen"
+dead-mans-trigger = "Späte Rache: Kurz bevor du bewusstlos wirst oder stirbst: 3 Erfolge auf KON + WIL, {body-and-will} Würfel, geben dir eine letzte Handlung, aber keine Bewegung"
+get-it-back = "Zurückgewinnen: 1 Punkt nach einem guten Essen und 8 Stunden Schlaf. Der Spielleiter kann dir einen für einen mutigen, klugen oder lustigen Moment geben"
+burn = "Einen Punkt verheizen: Dein Edge selbst sinkt um 1, bis du es mit Karma wieder steigerst. Entweder gelingt dir sofort etwas mit 4 Nettoerfolgen, oder du überlebst, was dich getötet hätte"
+
+["rule-card/first-aid"]
+name = "Erste Hilfe"
+source = { book = "book/sr5-de", page = 204 }
+
+["rule-card/first-aid".choices]
+test = "Probe: Erste Hilfe + LOG [Geistig] (2){first-aid}"
+heals = "Heilt: 1 Kästchen je Nettoerfolg, höchstens deine Stufe von {first-aid-rating}. Durch eine Ganzkörperpanzerung die Hälfte, aufgerundet"
+heals-untrained = "Heilt: 1 Kästchen je Nettoerfolg. Ohne die Fertigkeit würfle LOG - 1 + die Stufe des Medkits; so viele Kästchen heilst du auch höchstens"
+when = "Wann: Innerhalb von 1 Stunde, einmal für jeden Satz von Verletzungen. Magie darf danach kommen, aber nicht davor"
+needs = "Braucht: Ein Medkit, angelegt mit einer Komplexen Handlung"
+in-combat = "Im Kampf: Eine Kampfrunde für jedes Kästchen, mit je einer Komplexen Handlung"
+critical-glitch = "Kritischer Patzer: 1W3 Kästchen Schaden mehr"
+
+["rule-card/rest"]
+name = "Ruhe"
+source = { book = "book/sr5-de", page = 205 }
+
+["rule-card/rest".choices]
+stun = "Geistig: KON + WIL: {stun-recovery} Würfel für jede Stunde Ruhe"
+physical = "Körperlich: KON + KON: {physical-recovery} Würfel für jeden Tag Ruhe, sobald kein Geistiger Schaden mehr da ist"
+both = "Beide: 1 Kästchen je Erfolg, und ein Würfel weniger bei jedem weiteren Wurf. Verletzungen kosten dabei keine Würfel"
+medicine = "Medizin: +1 Würfel je Erfolg auf Medizin + LOG [Geistig], bei 10 Minuten Pflege in der Stunde für Geistigen, 30 am Tag für Körperlichen Schaden. Nicht im Kampf{medicine}"
+glitch = "Patzer: Dauert doppelt so lange; ein Kritischer bringt auch 1W3 Kästchen dazu"
+fatigue = "Erschöpfung: KON + WIL: {body-and-will} Würfel, um ihr zu widerstehen"
+
+["rule-card/dying"]
+name = "Sterben"
+source = { book = "book/sr5-de", page = 207 }
+
+["rule-card/dying".choices]
+overflow = "Überschuss: Nach dem letzten Körperlichen Kästchen kommt alle {body} Minuten eins dazu, bis du stabilisiert bist"
+dead = "Tot: Mit mehr als {overflow} überschüssigen Kästchen"
+stabilize = "Stabilisieren: Erste Hilfe oder Medizin + LOG [Geistig] (3), -2 Würfel für jeden weiteren Versuch{stabilize}"
+or-with = "Oder mit: Einem Medkit oder Autodoc allein, Stufe × 2 Würfel, oder dem Zauber Stabilisieren. Heilen hilft nicht"
+
+["rule-card/healing-modifiers"]
+name = "Heilungsmodifikatoren"
+source = { book = "book/sr5-de", page = 206 }
+notes = [
+    "Für Erste Hilfe, Medizin und das Stabilisieren",
+]
+
+["rule-card/healing-modifiers".choices]
+indoors = "-1: Drinnen; keiner in einer sterilen Klinik"
+street = "-2: Straße oder Wildnis"
+combat = "-3: Kampf, schlechtes Wetter, Sumpf"
+fire = "-4: Feuer, starker Sturm"
+supplies = "-3: Keine medizinischen Vorräte; -1, wenn improvisiert"
+remote = "-2: Aus der Ferne, durch ein Medkit oder Autodoc"
+uncooperative = "-2: Der Patient macht nicht mit"
+awakened = "-2: Der Patient ist Erwacht oder Technomancer"
+implants = "-1: Für je 2 volle Punkte Essenz, die der Patient durch Implantate verloren hat"
+medkit = "+: Stufe eines Medkits mit WiFi, auf Würfel und Limit"

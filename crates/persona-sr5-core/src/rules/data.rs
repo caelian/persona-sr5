@@ -450,6 +450,7 @@ pub struct Skill {
     pub id: String,
     pub category: SkillCategory,
     pub attribute: Attribute,
+    pub limit: SkillLimit,
     pub group: Option<String>,
     pub defaultable: bool,
     /// Taken once per weapon or vehicle; each pick names it in `detail`.
@@ -461,6 +462,26 @@ pub struct Skill {
     pub specialization_required: bool,
     /// Who may take the skill at all; absent = everyone.
     pub requires: Option<Requirement>,
+}
+
+/// What limits the hits of a skill's test.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SkillLimit {
+    /// The higher one of Mental and Social (Core p.278, GRW p.276).
+    Astral,
+    /// Of the spell, spirit or focus.
+    Force,
+    /// Of the sprite.
+    Level,
+    /// A Matrix attribute, by the action.
+    Matrix,
+    /// Of the weapon.
+    Accuracy,
+    /// Of the vehicle.
+    Handling,
+    #[serde(untagged)]
+    Own(Limit),
 }
 
 /// Whether a quality may be picked more than once.
@@ -796,6 +817,42 @@ pub struct SpellRule {
     #[serde(default)]
     pub ranges: Vec<SpellRange>,
     pub keyword: Option<String>,
+}
+
+/// Rules in a few words, for the play sheet. The rows are the `choices` of the text, each a title
+/// and what it says, parted by the first ": "; values of the character stand there in braces.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RuleCard {
+    pub id: String,
+    pub section: CardSection,
+    pub rows: Vec<CardRow>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum CardSection {
+    HowToRoll,
+    EdgeAndHealing,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CardRow {
+    pub id: String,
+    /// Only for characters of whom this is true, or false.
+    #[serde(rename = "if")]
+    pub needs: Option<CardFact>,
+    pub unless: Option<CardFact>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum CardFact {
+    /// Has First Aid with a rating.
+    FirstAid,
+    Magic,
+    Resonance,
 }
 
 impl SpellRule {
@@ -1193,8 +1250,8 @@ pub struct Text {
     /// Specialization id to display name; active and knowledge skills only.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub specializations: BTreeMap<String, String>,
-    /// Choice id to display name; options, mentor spirits, gear, qualities and
-    /// adept powers only.
+    /// Choice id to display name; options, mentor spirits, gear, qualities, adept powers and
+    /// rule cards only.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub choices: BTreeMap<String, String>,
     /// Rules of the entry that no value shows, one per line.
@@ -1209,7 +1266,7 @@ impl Text {
     /// The named parts of an entry in `category` and what they're called.
     pub(super) fn parts(&self, category: &str) -> (&BTreeMap<String, String>, &'static str) {
         match category {
-            "options" | "mentor-spirits" | "gear" | "qualities" | "adept-powers" => {
+            "options" | "mentor-spirits" | "gear" | "qualities" | "adept-powers" | "rule-cards" => {
                 (&self.choices, "choice")
             }
             _ => (&self.specializations, "specialization"),

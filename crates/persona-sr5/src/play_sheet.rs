@@ -14,8 +14,9 @@ use std::cell::Cell;
 use std::fmt::Display;
 
 mod archetype;
+mod rule_cards;
 mod sheet;
-use sheet::Sheet;
+use sheet::{Line, Sheet, line};
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -357,6 +358,8 @@ mod tests {
         trade: &'static str,
         look: &'static str,
         paper: (f32, f32),
+        /// Chapters that are only there if asked for.
+        extras: &'static [&'static str],
     }
 
     /// A script finds a mistake only where it runs, so this one has something of all chapters.
@@ -415,6 +418,7 @@ mod tests {
                         trade,
                         look,
                         paper,
+                        extras: &["how-to-roll"],
                     };
                     let pdf = persona_sr5_print::draw(&folder, &given, tr, "Zoë", look == "ink");
                     let pdf = pdf.unwrap_or_else(|error| panic!("{error}"));
@@ -426,6 +430,8 @@ mod tests {
                 }
                 for chapter in [
                     "At the table",
+                    "How to roll",
+                    "Edge and healing",
                     "Combat",
                     "Skills",
                     "Magic",
@@ -476,6 +482,7 @@ mod tests {
                 trade,
                 look: "day",
                 paper: (612.0, height),
+                extras: &[],
             };
             PANELS.store(0, Relaxed);
             let pdf = persona_sr5_print::draw(&folder, &given, count_panels, "A", false);
@@ -581,6 +588,25 @@ mod tests {
         assert!(shown("Hacking", "LOG", 0));
         // It can't be defaulted.
         assert!(!html.contains("Spellcasting"));
+    }
+
+    #[test]
+    fn skills_show_their_limit() {
+        let (rules, mut character) = rules_and_human();
+        character.attributes.insert(Attribute::Logic, 1);
+        character.attributes.insert(Attribute::Charisma, 6);
+        let limit = |limit| character.limit(&rules, limit).total();
+        let [physical, mental, social] = [Limit::Physical, Limit::Mental, Limit::Social].map(limit);
+        assert!(social > mental);
+        let shown = |id: &str| {
+            let skill = rules.skills.iter().find(|s| s.id == id).unwrap();
+            sheet::skill_limit(&rules, &character, skill.limit)
+        };
+        assert_eq!(shown("skill/sneaking"), physical.to_string());
+        assert_eq!(shown("skill/perception"), mental.to_string());
+        // The higher one of Mental and Social.
+        assert_eq!(shown("skill/assensing"), social.to_string());
+        assert_eq!(shown("skill/pistols"), "Acc");
     }
 
     /// Without what keeps words whole.

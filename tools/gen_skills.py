@@ -254,6 +254,23 @@ for id in ["compiling", "decompiling", "registering"]:
 REQUIRES["flight"] = ("# Drakes that can fly (HS p.164-165 / CK p.160-161).",
                       '{ any = [{ drake-power = "drake-power/flight" }, { drake-power = "drake-power/magical-flight" }] }')
 
+# What limits the test on a skill: of the character, or of what the test is made with. From the
+# tests of Core; Animal Handling SG, Survival GRW. Flight has none in print and is taken like the
+# rest of Athletics, and technical skills without a test like the others.
+LIMITS = {
+    "physical": ["unarmed-combat", "diving", "escape-artist", "flight", "free-fall", "gymnastics", "palming", "running",
+                 "sneaking", "swimming", "locksmith"],
+    "social": [s[0] for s in S if s[1] == SO] + ["animal-handling"],
+    "astral": ["assensing", "astral-combat", "banishing", "counterspelling", "disenchanting"],
+    "force": ["alchemy", "artificing", "binding", "ritual-spellcasting", "spellcasting", "summoning"],
+    "level": ["compiling", "decompiling", "registering"],
+    "matrix": ["computer", "cybercombat", "electronic-warfare", "hacking"],
+    "accuracy": [s[0] for s in S if s[1] == C and s[0] != "unarmed-combat"] + ["gunnery"],
+    "handling": [s[0] for s in S if s[0].startswith("pilot-")],
+}
+LIMIT = {id: limit for limit, ids in LIMITS.items() for id in ids}
+assert set(LIMIT) <= {s[0] for s in S}
+
 def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s.lower().replace("&", "")).strip("-")
 
@@ -264,7 +281,8 @@ for id, cat, attr, group, default, en, de, specs in S:
     lines = []
     if id in NOTES:
         lines.append(NOTES[id])
-    lines += ["[[skill]]", f"id = {q('skill/' + id)}", f"category = {q(cat)}", f"attribute = {q(attr)}"]
+    lines += ["[[skill]]", f"id = {q('skill/' + id)}", f"category = {q(cat)}", f"attribute = {q(attr)}",
+              f"limit = {q(LIMIT.get(id, 'mental'))}"]
     if group:
         lines.append(f"group = {q('skill-group/' + group)}")
     lines.append(f"defaultable = {'true' if default else 'false'}")
