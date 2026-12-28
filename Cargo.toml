@@ -16,11 +16,17 @@ embed-resource = "3.0.12"
 getrandom = "0.4"
 hyper = { version = "1", features = ["http1", "server"] }
 hyper-util = { version = "0.1", features = ["tokio"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
 ironpress = "=1.7.0"
+lopdf = { version = "=0.48.0", default-features = false }
 minijinja = { version = "3.1.0", features = ["serde"] }
+# The newest commit that passed all of its own checks; 0.15 is to replace it before a release.
+rune = { git = "https://github.com/rune-rs/rune", rev = "801dd20115a64550187c6a8ac8bbfc8fbf13eb59" }
+rustybuzz = "0.20.1"
 schemars = "1.2.3"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1"
+subsetter = "0.2.6"
 sys-locale = "0.3.2"
 toml = "1.2.3"
 rmcp = { version = "3.17.0", default-features = false, features = ["macros", "server"] }
@@ -28,4 +34,11 @@ tokio = "1"
 
 # Unoptimized it takes ten seconds for a play sheet.
 [profile.dev.package.ironpress]
+opt-level = 2
+
+# These too: a layout would run into its time limit.
+[profile.dev.package.rune]
+opt-level = 2
+
+[profile.dev.package.rustybuzz]
 opt-level = 2
