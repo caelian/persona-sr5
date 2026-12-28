@@ -835,6 +835,8 @@ pub fn test_name(test: Test) -> &'static str {
         Test::Memory => tr!("Memory"),
         Test::DamageResistance => tr!("Damage Resistance"),
         Test::ToxinResistance => tr!("Toxin Resistance"),
+        Test::StunRecovery => tr!("Stun recovery"),
+        Test::PhysicalRecovery => tr!("Physical recovery"),
         Test::Surprise => tr!("Surprise"),
         Test::Defense => tr!("Defense"),
         Test::UnsteadyHands => tr!("Unsteady Hands"),

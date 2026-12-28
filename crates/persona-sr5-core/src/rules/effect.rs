@@ -266,6 +266,10 @@ pub enum Test {
     Surprise,
     /// Reaction + Intuition (Core p.173, GRW p.159).
     Defense,
+    /// Body + Willpower for each hour of rest (Core p.207, GRW p.206).
+    StunRecovery,
+    /// Body x 2 for each day of rest (Core p.207, GRW p.206).
+    PhysicalRecovery,
     /// Agility + Body (4) after a stressful encounter, for Unsteady Hands
     /// (Core p.87, GRW p.91).
     UnsteadyHands,
@@ -297,11 +301,13 @@ pub enum Test {
 }
 
 impl Test {
-    /// Whether it only resists something, which is no action.
+    /// Whether it only resists something or recovers, which is no action.
     pub fn resists(self) -> bool {
         match self {
             Test::DamageResistance
             | Test::ToxinResistance
+            | Test::StunRecovery
+            | Test::PhysicalRecovery
             | Test::Drain
             | Test::AdeptDrain
             | Test::Fading
@@ -339,7 +345,9 @@ impl Test {
             Test::DamageResistance => &[Attribute::Body],
             Test::Surprise | Test::Defense => &[Attribute::Reaction, Attribute::Intuition],
             Test::UnsteadyHands => &[Attribute::Agility, Attribute::Body],
+            Test::PhysicalRecovery => &[Attribute::Body, Attribute::Body],
             Test::ToxinResistance
+            | Test::StunRecovery
             | Test::AdeptDrain
             | Test::SensitiveSystem
             | Test::Attunement

@@ -3,12 +3,13 @@
 
 use super::archetype::archetype;
 use super::drugs::{drug_notes, habit_text, taken_title};
+use super::rule_cards::RuleCards;
 use super::*;
 use persona_sr5_core::character::{
     BasePart, Defending, DefenseWay, Formula as CharacterFormula, Unarmed,
 };
 use persona_sr5_core::rules::{
-    ComplexForm as MatrixForm, SpellDuration, SpellType, Sprite as CharacterSprite,
+    ComplexForm as MatrixForm, SkillLimit, SpellDuration, SpellType, Sprite as CharacterSprite,
 };
 use std::collections::BTreeSet;
 
@@ -68,12 +69,13 @@ pub(super) struct Sheet {
     /// All that was earned, once in play.
     career_karma: Option<i64>,
     contacts: Vec<Contact>,
+    rules: RuleCards,
 }
 
 #[derive(Debug, Serialize)]
-struct Line {
-    label: String,
-    value: String,
+pub(super) struct Line {
+    pub(super) label: String,
+    pub(super) value: String,
 }
 
 #[derive(Debug, Serialize)]
@@ -218,9 +220,13 @@ struct Weapon {
 
 #[derive(Debug, Serialize)]
 struct Skill {
+    /// Without the language, such as "perception".
+    id: String,
     name: String,
     attribute: String,
     rating: i32,
+    /// A number, or what gives it: "Acc", "Force".
+    limit: String,
     /// Without Edge.
     skillsoft: bool,
     dice: Dice,
@@ -231,6 +237,8 @@ struct Knowledge {
     name: String,
     /// `None` for a native language.
     rating: Option<u8>,
+    /// `None` for languages, which have none in print.
+    limit: Option<u8>,
     dice: Option<Dice>,
 }
 
@@ -394,7 +402,7 @@ struct Contact {
     loyalty: u8,
 }
 
-fn line(label: impl Into<String>, value: impl ToString) -> Line {
+pub(super) fn line(label: impl Into<String>, value: impl ToString) -> Line {
     Line {
         label: label.into(),
         value: value.to_string(),
@@ -755,6 +763,7 @@ impl Sheet {
             karma_left: budget - spent,
             career_karma: character.career.as_ref().map(|c| c.karma_earned()),
             contacts: contacts.collect(),
+            rules: RuleCards::of(rules, character),
             form,
         }
     }
@@ -1079,9 +1088,11 @@ fn skills(rules: &Rules, character: &Character, trained: bool) -> Vec<Group<Skil
                 let soft = s.pool.skillsoft();
                 let rating = character.skill_rating(rules, &s.skill.id, s.detail.as_deref());
                 Skill {
+                    id: s.skill.id.trim_start_matches("skill/").into(),
                     name: s.name.clone(),
                     attribute: abbreviation(s.skill.attribute),
                     rating: soft.unwrap_or(rating.into()),
+                    limit: skill_limit(rules, character, s.skill.limit),
                     skillsoft: soft.is_some(),
                     dice: dice(rules, &s.pool),
                 }
@@ -1093,7 +1104,21 @@ fn skills(rules: &Rules, character: &Character, trained: bool) -> Vec<Group<Skil
     groups.collect()
 }
 
+pub(super) fn skill_limit(rules: &Rules, character: &Character, limit: SkillLimit) -> String {
+    let own = |limit| character.limit(rules, limit).total();
+    match limit {
+        SkillLimit::Own(limit) => own(limit).to_string(),
+        SkillLimit::Astral => own(Limit::Mental).max(own(Limit::Social)).to_string(),
+        SkillLimit::Force => tr!("Force").into(),
+        SkillLimit::Level => tr!("Level").into(),
+        SkillLimit::Matrix => tr!("Matrix").into(),
+        SkillLimit::Accuracy => tr!("Acc").into(),
+        SkillLimit::Handling => tr!("Handl").into(),
+    }
+}
+
 fn knowledge(rules: &Rules, character: &Character) -> Vec<Group<Knowledge>> {
+    let mental = character.limit(rules, Limit::Mental).total();
     let dice = |pool: Option<DicePool>| pool.map(|pool| dice(rules, &pool));
     let kinds = KINDS.into_iter().filter_map(|kind| {
         let shown = character.knowledge.iter().filter(|k| k.kind == kind);
@@ -1102,6 +1127,7 @@ fn knowledge(rules: &Rules, character: &Character) -> Vec<Group<Knowledge>> {
         let shown = shown.into_iter().map(|k| Knowledge {
             name: skill_name(rules, k),
             rating: k.rating,
+            limit: (kind != KnowledgeKind::Language).then_some(mental),
             dice: dice(character.knowledge_pool(rules, k)),
         });
         group(knowledge_kind_name(kind), shown.collect())
@@ -1113,6 +1139,10 @@ fn knowledge(rules: &Rules, character: &Character) -> Vec<Group<Knowledge>> {
         Knowledge {
             name: name.or(gear_detail(rules, soft)).unwrap_or_default(),
             rating: soft.rating,
+            limit: soft
+                .gear(rules)
+                .is_some_and(|g| g.choice != Some(GearChoice::Language))
+                .then_some(mental),
             dice: dice(character.knowledge_soft_pool(rules, soft)),
         }
     });

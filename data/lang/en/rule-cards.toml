@@ -1,0 +1,141 @@
+["rule-card/kinds-of-tests"]
+name = "Kinds of tests"
+source = { book = "book/sr5", page = 47 }
+
+["rule-card/kinds-of-tests".choices]
+success = "Success Test: Reach the number of hits the gamemaster asks for: the threshold"
+opposed = "Opposed Test: Someone rolls against you, such as a guard you sneak past. Whoever has more hits wins"
+extended = "Extended Test: Long work. Roll again and again, each time with one die less, and add up the hits"
+teamwork = "Teamwork Test: One of you leads, the others roll first. Each hit of theirs is a die for the leader, up to the leader's rating"
+no-skill = "No skill: Tests of attributes alone have no limit"
+
+["rule-card/glitches"]
+name = "Glitches"
+source = { book = "book/sr5", page = 45 }
+
+["rule-card/glitches".choices]
+critical = "Critical glitch: A glitch without a single hit: now it gets really bad"
+way-out = "Way out: Spend Edge: see Edge and healing, page {page:edge-and-healing}"
+
+["rule-card/around-a-roll"]
+name = "Instead of a roll, and after it"
+source = { book = "book/sr5", page = 45 }
+
+["rule-card/around-a-roll".choices]
+buy = "Buy hits: 1 hit for every 4 dice, without a roll, if the gamemaster agrees"
+again = "Try again: After a failed test: -2 dice on the second try, -4 on the third, and so on, until you take a break. A new attack is no further try"
+
+["rule-card/thresholds"]
+name = "How hard is it?"
+source = { book = "book/sr5", page = 45 }
+notes = [
+    "How many hits the gamemaster asks for",
+]
+
+["rule-card/thresholds".choices]
+easy = "Easy: 1 hit, or 6 in an Extended Test"
+average = "Average: 2, or 12"
+hard = "Hard: 4, or 18"
+very-hard = "Very hard: 6, or 24"
+extreme = "Extreme: 8 to 10, or 30 and more"
+
+["rule-card/reading"]
+name = "Reading this sheet"
+source = { book = "book/sr5", page = 47 }
+
+["rule-card/reading".choices]
+dice = "Dice: Numbers in the column Dice, or on a plate, are already added up. Just roll that many"
+limit = "[5]: In square brackets: the limit. A name there, like Acc, tells where to find it: the accuracy of the weapon"
+threshold = "(2): After a test: the threshold. After a value: the same with your gear and augmentations. That one counts"
+sum = "2D6: Roll 2 dice and add up what they show"
+sometimes = "-2 dice: A line below an entry counts only when what it says is the case"
+damage = "10P, 6S: Damage in boxes, Physical or Stun. DV means Damage Value"
+page = "SR5 p. 47: Where the rule is: Shadowrun, Fifth Edition, page 47"
+
+["rule-card/attributes"]
+name = "Attributes"
+source = { book = "book/sr5", page = 51 }
+
+["rule-card/attributes".choices]
+body = "BOD: Body: Withstand damage, poison and illness"
+agility = "AGI: Agility: Shoot, fight, sneak, pick locks and pockets"
+reaction = "REA: Reaction: Dodge, drive, act early in a fight"
+strength = "STR: Strength: Lift, climb, run, swim, hit hard"
+willpower = "WIL: Willpower: Withstand spells, stress and exhaustion"
+logic = "LOG: Logic: Computers, repairs, first aid"
+intuition = "INT: Intuition: Notice things, follow tracks, act early in a fight"
+charisma = "CHA: Charisma: Convince, deceive, lead"
+magic = "MAG: Magic: How strong your magic is"
+resonance = "RES: Resonance: How strong your Resonance is"
+essence = "ESS: Essence: How much of you is still natural. Implants lower it; 0 is death"
+
+["rule-card/edge"]
+name = "Edge"
+source = { book = "book/sr5", page = 56 }
+notes = [
+    "Your luck. Spend 1 point on something you do yourself, and no more than 1 on the same test or action",
+]
+
+["rule-card/edge".choices]
+push-the-limit = "Push the Limit: +{edge} dice, and no limit on your hits. Each 6 is a hit and is rolled again. If you decide after the roll, only the added dice do that"
+second-chance = "Second Chance: Roll every die again that was not a hit. Does not undo a glitch"
+close-call = "Close Call: Ignore a glitch, or turn a critical glitch into a plain one"
+seize-the-initiative = "Seize the Initiative: Act before everyone else, in every pass of this Combat Turn"
+blitz = "Blitz: Roll 5D6 for your Initiative in this Combat Turn. Not together with Seize the Initiative"
+dead-mans-trigger = "Dead Man's Trigger: Just before you pass out or die: 3 hits on BOD + WIL, {body-and-will} dice, give you one last action, but no movement"
+get-it-back = "Get it back: 1 point after a good meal and 8 hours of sleep. The gamemaster can give you one for a brave, clever or funny moment"
+burn = "Burn a point: Your Edge itself drops by 1, until you raise it again with Karma. Either succeed at once with 4 net hits, or survive what would have killed you"
+
+["rule-card/first-aid"]
+name = "First Aid"
+source = { book = "book/sr5", page = 205 }
+
+["rule-card/first-aid".choices]
+test = "Test: First Aid + LOG [Mental] (2){first-aid}"
+heals = "Heals: 1 box for each net hit, up to your rating of {first-aid-rating}. Half, rounded up, through full-body armor"
+heals-untrained = "Heals: 1 box for each net hit. Untrained, roll LOG - 1 + the rating of the medkit, which is also the most boxes you heal"
+when = "When: Within 1 hour, once for each set of wounds. Magic may follow it, but not come before it"
+needs = "Needs: A medkit, applied with a Complex Action"
+in-combat = "In combat: One Combat Turn for each box, with a Complex Action in each"
+critical-glitch = "Critical glitch: 1D3 more boxes of damage"
+
+["rule-card/rest"]
+name = "Rest"
+source = { book = "book/sr5", page = 206 }
+
+["rule-card/rest".choices]
+stun = "Stun: BOD + WIL: {stun-recovery} dice for each hour of rest"
+physical = "Physical: BOD + BOD: {physical-recovery} dice for each day of rest, once no Stun is left"
+both = "Both: 1 box for each hit, and one die less on each further roll. Wounds take no dice from it"
+medicine = "Medicine: +1 die for each hit on Medicine + LOG [Mental], with 10 minutes of care an hour for Stun, 30 a day for Physical. Not in combat{medicine}"
+glitch = "Glitch: Takes twice as long; a critical one adds 1D3 boxes too"
+fatigue = "Fatigue: BOD + WIL: {body-and-will} dice to resist it"
+
+["rule-card/dying"]
+name = "Dying"
+source = { book = "book/sr5", page = 209 }
+
+["rule-card/dying".choices]
+overflow = "Overflow: Past the last Physical box, one more every {body} minutes until you are stabilized"
+dead = "Dead: With more than {overflow} boxes of overflow"
+stabilize = "Stabilize: First Aid or Medicine + LOG [Mental] (3), -2 dice for each further try{stabilize}"
+or-with = "Or with: A medkit or autodoc alone, rating × 2 dice, or the spell Stabilize. Heal does not help"
+
+["rule-card/healing-modifiers"]
+name = "Healing modifiers"
+source = { book = "book/sr5", page = 208 }
+notes = [
+    "For First Aid, Medicine and stabilizing",
+]
+
+["rule-card/healing-modifiers".choices]
+indoors = "-1: Indoors; none in a sterile clinic"
+street = "-2: Street or wilderness"
+combat = "-3: Combat, bad weather, swamp"
+fire = "-4: Fire, severe storm"
+supplies = "-3: No medical supplies; -1 if improvised"
+remote = "-2: From afar, through a medkit or autodoc"
+uncooperative = "-2: Patient does not cooperate"
+awakened = "-2: Patient is Awakened or Emerged"
+implants = "-1: For every 2 full points of Essence the patient has lost to implants"
+medkit = "+: Rating of a wireless medkit, on dice and limit"

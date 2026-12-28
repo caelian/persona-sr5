@@ -1,0 +1,135 @@
+# Rules in a few words, as cards of the play sheet (Core p.44-57, 205-209, GRW p.46-59, 204-207).
+# Their texts are in lang.
+
+[[rule-card]]
+id = "rule-card/kinds-of-tests"
+section = "how-to-roll"
+rows = [
+    { id = "success" },
+    { id = "opposed" },
+    { id = "extended" },
+    { id = "teamwork" },
+    { id = "no-skill" },
+]
+
+[[rule-card]]
+id = "rule-card/glitches"
+section = "how-to-roll"
+rows = [
+    { id = "critical" },
+    { id = "way-out" },
+]
+
+[[rule-card]]
+id = "rule-card/around-a-roll"
+section = "how-to-roll"
+rows = [
+    { id = "buy" },
+    { id = "again" },
+]
+
+[[rule-card]]
+id = "rule-card/thresholds"
+section = "how-to-roll"
+rows = [
+    { id = "easy" },
+    { id = "average" },
+    { id = "hard" },
+    { id = "very-hard" },
+    { id = "extreme" },
+]
+
+[[rule-card]]
+id = "rule-card/reading"
+section = "how-to-roll"
+rows = [
+    { id = "dice" },
+    { id = "limit" },
+    { id = "threshold" },
+    { id = "sum" },
+    { id = "sometimes" },
+    { id = "damage" },
+    { id = "page" },
+]
+
+[[rule-card]]
+id = "rule-card/attributes"
+section = "how-to-roll"
+rows = [
+    { id = "body" },
+    { id = "agility" },
+    { id = "reaction" },
+    { id = "strength" },
+    { id = "willpower" },
+    { id = "logic" },
+    { id = "intuition" },
+    { id = "charisma" },
+    { id = "magic", if = "magic" },
+    { id = "resonance", if = "resonance" },
+    { id = "essence" },
+]
+
+[[rule-card]]
+id = "rule-card/edge"
+section = "edge-and-healing"
+rows = [
+    { id = "push-the-limit" },
+    { id = "second-chance" },
+    { id = "close-call" },
+    { id = "seize-the-initiative" },
+    { id = "blitz" },
+    { id = "dead-mans-trigger" },
+    { id = "get-it-back" },
+    { id = "burn" },
+]
+
+[[rule-card]]
+id = "rule-card/first-aid"
+section = "edge-and-healing"
+rows = [
+    { id = "test" },
+    { id = "heals", if = "first-aid" },
+    { id = "heals-untrained", unless = "first-aid" },
+    { id = "when" },
+    { id = "needs" },
+    { id = "in-combat" },
+    { id = "critical-glitch" },
+]
+
+[[rule-card]]
+id = "rule-card/rest"
+section = "edge-and-healing"
+rows = [
+    { id = "stun" },
+    { id = "physical" },
+    { id = "both" },
+    { id = "medicine" },
+    { id = "glitch" },
+    { id = "fatigue" },
+]
+
+[[rule-card]]
+id = "rule-card/dying"
+section = "edge-and-healing"
+rows = [
+    { id = "overflow" },
+    { id = "dead" },
+    { id = "stabilize" },
+    { id = "or-with" },
+]
+
+[[rule-card]]
+id = "rule-card/healing-modifiers"
+section = "edge-and-healing"
+rows = [
+    { id = "indoors" },
+    { id = "street" },
+    { id = "combat" },
+    { id = "fire" },
+    { id = "supplies" },
+    { id = "remote" },
+    { id = "uncooperative" },
+    { id = "awakened" },
+    { id = "implants" },
+    { id = "medkit" },
+]

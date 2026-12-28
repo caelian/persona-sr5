@@ -1,0 +1,266 @@
+// For someone new to the game: how a roll works, with one of the character's own skills, and how
+// to read this sheet (Core p.44-51).
+
+use crate::look::FRAME;
+use crate::pen::{centered, headline, letters, line, mix, right, shadow, tracked};
+use crate::{cards, flow, rules, words};
+
+// What the dice of the example show, one after the other.
+const ROLL = [6, 3, 5, 1, 4, 2, 5, 3, 1, 4, 6, 2, 3, 5, 1, 4, 2, 6, 3, 4];
+const DIE = 29.0;
+const STEP = 36.0;
+// The plates of the sum.
+const PLATE = 28.0;
+const LEAN = 28.0 * 4.0 / 17.0;
+
+pub fn chapter(c, sheet, pages) {
+    let roll = [];
+    if let Some(e) = example(c, sheet.own) {
+        roll.push(e);
+    }
+    let panel = #{ top: 0.0, row: panel, head: nothing, paired: false, grouped: false };
+    #{
+        title: c.tr("How to roll"),
+        about: c.tr("an example · tests · glitches · reading this sheet"),
+        sections: [
+            flow::whole(c.tr("A roll"), panel, roll),
+            flow::half(c.tr("Good to know"), cards::rows(rules::sign), rules::entries(c, sheet.own.rules.how_to_roll, pages)),
+        ],
+        ornament: fallen,
+    }
+}
+
+fn nothing(c, sheet, section, opening, x, y, width) {}
+
+// The skill with the most dice whose limit is a number, as an example; Perception before others,
+// since everyone understands it.
+fn example(c, own) {
+    for key in ["skills", "untrained"] {
+        let best = None;
+        for skill in words::list(own, key).iter().flat_map(|group| group.entries.iter()) {
+            if let Some(found) = roll(c, own.form, skill) {
+                let beaten = match best {
+                    Some(other) => found.dice > other.dice || found.dice == other.dice && (found.known || !other.known),
+                    None => true,
+                };
+                if beaten {
+                    best = Some(found);
+                }
+            }
+        }
+        if best.is_some() {
+            return best;
+        }
+    }
+    None
+}
+
+// The test as an entry, if it makes an example: with a sum of `terms`, and its `dice` and `limit`.
+fn roll(c, form, skill) {
+    let attribute = words::list(form, "attributes").iter().find(|a| a.short == skill.attribute);
+    let dice = i64::parse(words::dice(skill).0.unwrap_or("0")).unwrap_or(0);
+    match (attribute, i64::parse(words::text(skill, "limit"))) {
+        (Some(attribute), Ok(limit)) if dice > 1 => {
+            let rating = skill.get("rating").unwrap_or(0);
+            let terms = [(skill.name, rating), (attribute.name, attribute.value)];
+            let rest = dice - rating - attribute.value;
+            if rest != 0 {
+                terms.push((if rating == 0 { c.tr("Untrained") } else { c.tr("Bonuses") }, rest));
+            }
+            let e = words::entry(`${skill.name} + ${attribute.name} [${limit}]`);
+            e.terms = terms;
+            e.dice = dice;
+            e.limit = limit;
+            e.known = skill.id == "perception";
+            Some(e)
+        }
+        _ => None,
+    }
+}
+
+// A die with its corners cut off.
+fn die(c, x, y, size, value, paint, pip) {
+    let cut = size * 0.14;
+    c.polygon([(x + cut, y), (x + size - cut, y), (x + size, y + cut), (x + size, y + size - cut), (x + size - cut, y + size), (x + cut, y + size), (x, y + size - cut), (x, y + cut)], paint);
+    let pips = [];
+    if value % 2 == 1 { pips.push((0.5, 0.5)); }
+    if value > 1 { pips.extend([(0.26, 0.26), (0.74, 0.74)]); }
+    if value > 3 { pips.extend([(0.26, 0.74), (0.74, 0.26)]); }
+    if value == 6 { pips.extend([(0.26, 0.5), (0.74, 0.5)]); }
+    let r = size * 0.095;
+    let k = size * 0.04;
+    for (u, v) in pips {
+        let x = x + u * size;
+        let y = y + v * size;
+        c.polygon([(x - k, y - r), (x + k, y - r), (x + r, y - k), (x + r, y + k), (x + k, y + r), (x - k, y + r), (x - r, y + k), (x - r, y - k)], #{ fill: pip });
+    }
+}
+
+// Numbers side by side, each with its name and what it means; returns where they end.
+fn results(c, theme, x, y, width, all, draw) {
+    let room = width / all.len() as f64;
+    let plain = letters("regular", 8.4, theme.ink);
+    let digits = letters("condensed", 24.0, theme.accent);
+    let title = tracked("condensed", 11.0, theme.ink, 0.8);
+    let foot = y;
+    for (i, (number, name, told)) in all.iter().enumerate() {
+        let at = x + room * (i as f64 + 0.5);
+        let lines = c.wrap(told, plain, room - 26.0);
+        if draw {
+            let from = at - (c.measure(`${number}`, digits) + 7.0 + c.measure(name, title)) / 2.0;
+            let end = from + c.text(from, y + 21.0, `${number}`, digits);
+            c.text(end + 7.0, y + 19.0, name, title);
+            for (k, line) in lines.iter().enumerate() {
+                centered(c, at, y + 33.0 + 10.4 * k as f64, line, plain);
+            }
+        }
+        foot = foot.max(y + 26.0 + 10.4 * lines.len() as f64);
+    }
+    // Between three of them; two stand on plates.
+    if draw && all.len() > 2 {
+        for i in 1..all.len() {
+            let at = x + room * i as f64;
+            line(c, (at + 2.5, y + 5.0), (at - 2.5, foot), theme.accent, 0.8);
+        }
+    }
+    foot
+}
+
+// What a step of the roll is, around the middle, so that it is in balance with few dice as with many.
+fn step(c, theme, middle, y, name, told) {
+    let label = tracked("condensed", 9.4, theme.accent, 0.6);
+    let plain = letters("regular", 8.4, theme.ink);
+    let space = if told == "" { 0.0 } else { 9.0 };
+    let from = middle - (c.measure(name, label) + space + c.measure(told, plain)) / 2.0;
+    let end = from + c.text(from, y, name, label);
+    c.text(end + space, y, told, plain);
+}
+
+// What the dice are made of, on leaning plates with signs between them.
+fn sum(c, theme, middle, y, terms, dice) {
+    let name_style = tracked("condensed", 10.6, theme.ink, 0.5);
+    let digits = letters("condensed", 19.0, theme.accent);
+    let all = terms.iter().chain([(c.tr("Dice"), dice)]).map(|(name, number)| {
+        let name = name.to_uppercase();
+        let shown = `${number.abs()}`;
+        (name, shown, number < 0, 2.0 * LEAN + 17.0 + c.measure(shown, digits) + c.measure(name, name_style))
+    }).collect::<Vec>();
+    let between = 24.0;
+    let l = middle - (all.iter().fold(0.0, |wide, term| wide + term.3) + between * (all.len() - 1) as f64) / 2.0;
+    for (i, (name, number, less, wide)) in all.iter().enumerate() {
+        let last = i + 1 == all.len();
+        if i > 0 {
+            centered(c, l + between / 2.0, y + 19.5, if last { "=" } else if less { "–" } else { "+" }, letters("condensed", 17.0, theme.accent));
+            l += between;
+        }
+        let r = l + wide;
+        c.polygon([(l + LEAN, y), (r, y), (r - LEAN, y + PLATE), (l, y + PLATE)], #{ fill: if last { theme.accent } else { theme.tint }, stroke: theme.accent, width: 0.9 });
+        let digits = letters("condensed", 19.0, if last { theme.on_accent } else { theme.accent });
+        let end = l + LEAN + 5.0 + c.text(l + LEAN + 5.0, y + 20.8, number, digits);
+        c.text(end + 7.0, y + 18.0, name, tracked("condensed", 10.6, if last { theme.on_accent } else { theme.ink }, 0.5));
+        l = r;
+    }
+}
+
+// One roll from the dice to the result.
+fn panel(c, sheet, section, number, x, top, width, draw) {
+    let e = section.entries[number];
+    let theme = sheet.themes.panel.clone();
+    theme.tint = theme.stripe;
+    let left = x + 4.0;
+    let right_edge = x + width - 4.0;
+    let middle = (left + right_edge) / 2.0;
+    let mark = if draw { c.mark() } else { 0 };
+    let dice = e.dice;
+    let limit = e.limit;
+    let shown = (0..dice).iter().map(|i| ROLL[i % ROLL.len()]).collect::<Vec>();
+    let hits = shown.iter().filter(|value| value > 4).count();
+    let ones = shown.iter().filter(|value| value == 1).count();
+    let counted = hits.min(limit);
+    let threshold = (counted - 1).max(1);
+    let y = top + 19.0;
+    if draw {
+        headline(c, theme, c.tr("An example: {name}").replace("{name}", e.name), left, y, right_edge - left, false);
+        right(c, right_edge, y, c.tr("SR5 p. 44"), letters("regular", 7.4, theme.muted));
+    }
+    y += 23.0;
+    if draw {
+        step(c, theme, middle, y, `1  ${c.tr("Add up your dice").to_uppercase()}`, c.tr("Skill + attribute. The limit stands behind them in [ ]"));
+        sum(c, theme, middle, y + 8.0, e.terms, dice);
+    }
+    // Hits stand out.
+    y += PLATE + 30.0;
+    if draw {
+        step(c, theme, middle, y, `2  ${c.tr("Roll, count the hits").to_uppercase()}`, c.tr("Every 5 and every 6 is a hit"));
+    }
+    y += 9.0;
+    let by = ((right_edge - left) / STEP) as i64;
+    let rows = (dice + by - 1) / by;
+    if draw {
+        for (i, value) in shown.iter().enumerate() {
+            let row = i / by;
+            let in_row = (dice - row * by).min(by);
+            let from = middle - (STEP * in_row as f64 - (STEP - DIE)) / 2.0;
+            let paint = if value > 4 { #{ fill: theme.accent } } else { #{ fill: theme.tint, stroke: theme.muted, width: 0.7 } };
+            die(c, from + STEP * (i % by) as f64, y + STEP * row as f64, DIE, value, paint, if value > 4 { theme.on_accent } else { theme.ink });
+        }
+    }
+    y += STEP * rows as f64 + 14.0;
+    if draw {
+        step(c, theme, middle, y, `3  ${c.tr("Compare").to_uppercase()}`, "");
+    }
+    let limited = if hits > limit {
+        c.tr("No more hits than this count: only {counted} of your {hits}").replace("{counted}", `${counted}`).replace("{hits}", `${hits}`)
+    } else {
+        c.tr("No more hits than this would count. Here all of them do")
+    };
+    let reached = if counted >= threshold {
+        c.tr("The hits that the gamemaster asks for. You reach it, so you succeed")
+    } else {
+        c.tr("The hits that the gamemaster asks for. You do not reach it, so you fail")
+    };
+    y = results(c, theme, left, y + 6.0, right_edge - left, [
+        (hits, c.tr("Hits").to_uppercase(), c.tr("On {dice} dice. On average, every third die is one").replace("{dice}", `${dice}`)),
+        (limit, c.tr("Limit").to_uppercase(), limited),
+        (threshold, c.tr("Threshold").to_uppercase(), reached),
+    ], draw) + 16.0;
+    if draw {
+        step(c, theme, middle, y, `4  ${c.tr("Look closer").to_uppercase()}`, c.tr("How well did it go, and did something go wrong?"));
+    }
+    // On plates, since these two are easily forgotten.
+    let net = (counted - threshold).max(0);
+    let t = y + 8.0;
+    let plates = if draw { c.mark() } else { 0 };
+    y = results(c, theme, left, t + 3.0, right_edge - left, [
+        (net, if net == 1 { c.tr("Net hit") } else { c.tr("Net hits") }.to_uppercase(), c.tr("Your hits above the threshold, or above those of an opponent. They often make the result better, such as more damage")),
+        (ones, if ones == 1 { c.tr("One") } else { c.tr("Ones") }.to_uppercase(), c.tr("If more than half of the dice show a 1, here {count} or more, it is a glitch: something goes wrong, even if you succeed").replace("{count}", `${dice / 2 + 1}`)),
+    ], draw) + 2.0;
+    if draw {
+        c.beneath(plates, || for (l, r) in [(left, middle - 1.0), (middle + 1.0, right_edge)] {
+            c.polygon([(l + 6.0, t), (r, t), (r, y - 6.0), (r - 6.0, y), (l, y), (l, t + 6.0)], #{ fill: theme.tint, stroke: theme.accent, width: 0.9 });
+        });
+    }
+    y += 9.0;
+    if draw {
+        let l = x - 7.0;
+        let r = x + width + 7.0;
+        let outline = [(l, top), (r - 9.0, top), (r, top + 9.0), (r, y), (l + 9.0, y), (l, y - 9.0)];
+        c.beneath(mark, || {
+            shadow(c, outline);
+            c.polygon(outline, #{ fill: theme.ground, stroke: theme.accent, width: 0.8 });
+        });
+    }
+    y - top + 2.0
+}
+
+// Dice as they fell, hits with the accent.
+fn fallen(c, sheet, from, y) {
+    let chance = ::draw::chance(`${sheet.name}How to roll`);
+    let dark = sheet.themes.dark;
+    for i in 0..6 {
+        let value = 1 + (chance.draw() * 6.0) as i64;
+        let color = mix(FRAME, if value < 5 { dark.ink } else { dark.accent }, 1.0 - 0.09 * i as f64);
+        let paint = if value > 4 { #{ fill: color } } else { #{ fill: FRAME, stroke: color, width: 0.8 } };
+        die(c, from + 5.0 + 14.6 * i as f64, y + 4.5, 11.0, value, paint, if value > 4 { FRAME } else { color });
+    }
+}
