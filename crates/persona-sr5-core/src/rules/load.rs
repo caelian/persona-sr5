@@ -1670,6 +1670,10 @@ pub(super) fn read_tree(
     for entry in fs::read_dir(dir)? {
         let entry = entry?;
         let name = format!("{prefix}{}", entry.file_name().to_string_lossy());
+        // A layout to print, no rules.
+        if name == "play-sheet" {
+            continue;
+        }
         if entry.file_type()?.is_dir() {
             read_tree(&entry.path(), &format!("{name}/"), files)?;
         } else {

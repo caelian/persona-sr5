@@ -38,6 +38,9 @@ const LIMITS: Limits = Limits {
 /// The smallest and largest page that every viewer shows, in points.
 const PAGE: std::ops::RangeInclusive<f32> = 3.0..=14_400.0;
 
+/// The words of a layout in the language of the sheet; the same ones, if it has none for them.
+pub type Translate = fn(&str) -> String;
+
 #[derive(Any)]
 #[rune(item = ::draw)]
 struct Pen {
@@ -47,6 +50,8 @@ struct Pen {
     folder: PathBuf,
     #[rune(skip)]
     limits: Limits,
+    #[rune(skip)]
+    translate: Translate,
     #[rune(skip)]
     until: Instant,
     /// Whether a function of the script draws within another drawing. Rune itself limits how many
@@ -335,6 +340,7 @@ fn faded_out(
 }
 
 fn texts(m: &mut Module) -> Result<(), ContextError> {
+    m.associated_function("tr", |c: &Pen, english: &str| (c.translate)(english))?;
     m.associated_function("font", |c: &Pen, name: &str, file: &str| {
         tell(|| c.canvas()?.add_font(name, c.read(file)?))
     })?;
@@ -409,11 +415,23 @@ fn texts(m: &mut Module) -> Result<(), ContextError> {
 /// The PDF of a layout: its function `draw` gets the canvas and what is given, by the names of its
 /// fields. In grey there are no colors, whatever the layout draws. An error says where it is in the
 /// script.
-pub fn draw(layout: &Path, given: &impl Serialize, title: &str, grey: bool) -> Read<Vec<u8>> {
-    drawn(layout, given, grey, LIMITS)?.finish(title)
+pub fn draw(
+    layout: &Path,
+    given: &impl Serialize,
+    translate: Translate,
+    title: &str,
+    grey: bool,
+) -> Read<Vec<u8>> {
+    drawn(layout, given, translate, grey, LIMITS)?.finish(title)
 }
 
-fn drawn(layout: &Path, given: &impl Serialize, grey: bool, limits: Limits) -> Read<Canvas> {
+fn drawn(
+    layout: &Path,
+    given: &impl Serialize,
+    translate: Translate,
+    grey: bool,
+    limits: Limits,
+) -> Read<Canvas> {
     let told = |error: &dyn std::fmt::Display| error.to_string();
     let mut context = Context::with_default_modules().map_err(|e| told(&e))?;
     let own = module().and_then(|module| context.install(module));
@@ -444,6 +462,7 @@ fn drawn(layout: &Path, given: &impl Serialize, grey: bool, limits: Limits) -> R
         canvas: canvas.clone(),
         folder: layout.into(),
         limits,
+        translate,
         until: Instant::now() + limits.time,
         within: Cell::new(false),
     };
@@ -477,7 +496,7 @@ mod tests {
             folder.with(MAIN, script.as_bytes());
             let font = concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../persona-sr5/assets/dinish/DINish-Regular.ttf"
+                "/../../data/play-sheet/fonts/DINish-Regular.ttf"
             );
             folder.with("font.ttf", &std::fs::read(font).unwrap());
             folder
@@ -488,7 +507,7 @@ mod tests {
         }
 
         fn draw(&self, grey: bool) -> Document {
-            let pdf = draw(&self.0, &json!({ "name": "Zoë" }), "Zoë", grey);
+            let pdf = draw(&self.0, &json!({ "name": "Zoë" }), german, "Zoë", grey);
             Document::load_mem(&pdf.unwrap_or_else(|error| panic!("{error}"))).unwrap()
         }
     }
@@ -497,6 +516,10 @@ mod tests {
         fn drop(&mut self) {
             std::fs::remove_dir_all(&self.0).ok();
         }
+    }
+
+    fn german(english: &str) -> String {
+        english.replace("Skills", "Fertigkeiten")
     }
 
     fn body(name: &str, body: &str) -> Folder {
@@ -510,6 +533,7 @@ mod tests {
             let style = #{ font: "plain", size: 12, color: 0xb3161b, tracking: 0.5, slant: 0.2 };
             c.page(595, 842.0);
             c.bookmark("Übersicht");
+            assert!(c.tr("Skills") == "Fertigkeiten");
             let wide = c.text(20, 40, given.name, style);
             assert!(wide == c.measure(given.name, style));
             assert!(c.fit(given.name, style, wide / 2.0) < 7.0);
@@ -710,7 +734,7 @@ mod tests {
             ("let a = ;".into(), "layout.rn:1"),
         ] {
             let folder = body("told", &script);
-            let error = draw(&folder.0, &json!({}), "", false).expect_err(&script);
+            let error = draw(&folder.0, &json!({}), german, "", false).expect_err(&script);
             assert!(error.contains(words), "{script}: {error}");
         }
     }
@@ -759,7 +783,7 @@ mod tests {
             (deep, patient, "nested too deeply"),
         ] {
             let folder = body("stopped", script);
-            let error = drawn(&folder.0, &json!({}), false, limits).err();
+            let error = drawn(&folder.0, &json!({}), german, false, limits).err();
             let error = error.unwrap_or_else(|| panic!("{script}"));
             assert!(error.to_lowercase().contains(words), "{script}: {error}");
         }

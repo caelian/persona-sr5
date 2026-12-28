@@ -155,12 +155,12 @@ fn pdf(html: &str, paper: Paper) -> Result<Vec<u8>, String> {
     let fonts: [(&str, &[u8]); 3] = [
         (
             "DINish",
-            include_bytes!("../assets/dinish/DINish-Regular.ttf"),
+            include_bytes!("../../../data/play-sheet/fonts/DINish-Regular.ttf"),
         ),
         ("DINish SemiBold", HEADING_FONT),
         (
             "DINish Condensed",
-            include_bytes!("../assets/dinish/DINishCondensed-SemiBold.ttf"),
+            include_bytes!("../../../data/play-sheet/fonts/DINishCondensed-SemiBold.ttf"),
         ),
     ];
     let converter = HtmlConverter::new().page_size(paper.size());
@@ -347,6 +347,92 @@ mod tests {
         let html = standard(&rules, &character);
         let line = &html[html.find("Career Karma").unwrap()..];
         assert!(line[..line.find("</tr>").unwrap()].contains("4321"));
+    }
+
+    /// A script finds a mistake only where it runs, so this one has something of all chapters.
+    #[test]
+    fn the_layout_in_rune_draws_all_chapters() {
+        let (rules, mut character) = rules_and_human();
+        character.name = "Zoë".into();
+        character.metatype = "metatype/elf".into();
+        for attribute in [Attribute::Magic, Attribute::Resonance] {
+            character.attributes.insert(attribute, 4);
+        }
+        let magic = r#"
+            type = "magic-type/mystic-adept"
+            spell = [{ id = "spell/manaball" }, { id = "spell/heal" }]
+            power = [{ id = "adept-power/critical-strike", skill = "skill/unarmed-combat" }]
+            complex-form = [{ id = "complex-form/puppeteer" }]
+            sprite = [{ id = "sprite/fault", tasks = 3 }]
+        "#;
+        character.magic = Some(toml::from_str(magic).unwrap());
+        let gear = ["weapon/ares-predator-v", "weapon/katana"];
+        let gear = gear.map(|id| toml::from_str(&format!("id = \"{id}\"")).unwrap());
+        character.gear = gear.into();
+        character.skills.push(SkillPick {
+            id: "skill/pistols".into(),
+            rating: 3,
+            ..Default::default()
+        });
+        let allergy =
+            "id = \"quality/allergy\"\nparts = { prevalence = \"common\", severity = \"mild\" }";
+        character.qualities = vec![toml::from_str(allergy).unwrap()];
+        // By itself, as the sheet has a dracoform only for a character without errors.
+        let mut drake = persona_sr5_core::edit::new_character(&rules, None).unwrap();
+        drake.attributes.insert(Attribute::Magic, 1);
+        drake.rules = toml::from_str("books = [\"book/hs\", \"book/rf\"]").unwrap();
+        let quality = "id = \"quality/drake\"\ndrake-type = \"drake-type/western\"";
+        drake.qualities = vec![toml::from_str(quality).unwrap()];
+        assert!(drake.check(&rules).is_empty(), "{:?}", drake.check(&rules));
+
+        #[derive(Serialize)]
+        struct Given {
+            sheet: Sheet,
+            trade: &'static str,
+            look: &'static str,
+            paper: (f32, f32),
+        }
+        let folder = persona_sr5_core::rules::data_dir().join("play-sheet");
+        for (trade, look, paper, language) in [
+            ("technomancer", "day", (595.0, 842.0), Language::English),
+            ("mage", "night", (612.0, 792.0), Language::German),
+            ("face", "ink", (612.0, 1008.0), Language::German),
+        ] {
+            language.during(|| {
+                let tr = |english: &str| {
+                    let known = translated(english);
+                    let needed = Language::in_use() == Language::German;
+                    assert!(known.is_some() || !needed, "no German for {english:?}");
+                    known.unwrap_or(english).to_owned()
+                };
+                let mut titles = Vec::new();
+                for character in [&character, &drake] {
+                    let given = Given {
+                        sheet: Sheet::of(&rules, character),
+                        trade,
+                        look,
+                        paper,
+                    };
+                    let pdf = persona_sr5_print::draw(&folder, &given, tr, "Zoë", look == "ink");
+                    let pdf = pdf.unwrap_or_else(|error| panic!("{error}"));
+                    let pdf = lopdf::Document::load_mem(&pdf).unwrap();
+                    titles.extend(pdf.objects.values().filter_map(|object| {
+                        let title = object.as_dict().ok()?.get(b"Title").ok()?;
+                        lopdf::decode_text_string(title).ok()
+                    }));
+                }
+                for chapter in [
+                    "Combat",
+                    "Skills",
+                    "Magic",
+                    "Resonance",
+                    "Dracoform",
+                    "Profile",
+                ] {
+                    assert!(titles.contains(&tr(chapter)), "{chapter}: {titles:?}");
+                }
+            });
+        }
     }
 
     #[test]

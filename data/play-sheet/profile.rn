@@ -1,0 +1,25 @@
+// Who the character is.
+
+use crate::look::FRAME;
+use crate::pen::barcode;
+use crate::{flow, tables, words};
+
+pub fn chapter(c, sheet) {
+    let qualities = [];
+    for (key, title) in [("positive_qualities", c.tr("Positive")), ("negative_qualities", c.tr("Negative"))] {
+        qualities.extend(words::under(title, words::things(c, sheet.own, key, [])));
+    }
+    #{
+        title: c.tr("Profile"),
+        about: c.tr("qualities"),
+        sections: [flow::whole(c.tr("Qualities"), tables::paper(), qualities)],
+        ornament: card,
+    }
+}
+
+// Only this one is whole, not thinned out: a card with a name for scanners.
+fn card(c, sheet, l, y) {
+    let r = l + 88.0;
+    c.polygon([(l, y + 2.5), (r, y + 2.5), (r, y + 17.5), (l + 5.0, y + 17.5), (l, y + 12.5)], #{ fill: 0xf2f0ea });
+    barcode(c, sheet.name, l + 7.0, y + 4.5, r - l - 14.0, 11.0, FRAME);
+}

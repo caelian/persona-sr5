@@ -1,0 +1,46 @@
+// Complex forms, sprites and what else comes from Resonance.
+
+use crate::pen::rect;
+use crate::{flow, tables, words};
+
+pub fn chapter(c, sheet) {
+    let own = sheet.own;
+    let part = |title, key, heads| {
+        flow::whole(title, tables::table(heads), words::rows(c, own, key, heads))
+    };
+    let sprites = part(c.tr("Registered sprites"), "sprites", [
+        ("level", c.tr("Level"), 34.0), ("tasks", c.tr("Tasks"), 34.0), ("initiative", c.tr("Initiative"), 60.0),
+        ("attack", c.tr("Attack"), 40.0), ("sleaze", c.tr("Sleaze"), 40.0), ("processing", c.tr("Data Proc"), 48.0), ("firewall", c.tr("Firewall"), 46.0),
+    ]);
+    for (i, sprite) in words::list(own, "sprites").iter().enumerate() {
+        for (k, value) in sprite.attributes.iter().enumerate() {
+            let key = ["attack", "sleaze", "processing", "firewall"][k];
+            sprites.entries[i].values[key] = `${value}`;
+        }
+        sprites.entries[i].tracks.push(sprite.monitor);
+    }
+    #{
+        title: c.tr("Resonance"),
+        about: c.tr("complex forms · sprites · actions"),
+        sections: [
+            part(c.tr("Complex forms"), "complex_forms", [("target", c.tr("Target"), 90.0), ("duration", c.tr("Dur"), 40.0), ("fading", c.tr("Fading"), 50.0)]),
+            sprites,
+            part(c.tr("Resonance actions"), "resonance_actions", [("test", c.tr("Test"), 190.0), ("limit", c.tr("Limit"), 80.0)]),
+            flow::whole(c.tr("Codes"), tables::legend(), words::told(own, "form_codes")),
+        ],
+        ornament: pixels,
+    }
+}
+
+fn pixels(c, sheet, from, y) {
+    let chance = ::draw::chance(`${sheet.name}Resonance`);
+    let dark = sheet.themes.dark;
+    for i in 0..90 {
+        let part = i as f64 / 90.0;
+        let size = 2.0 + 3.0 * chance.draw() * (1.0 - part * 0.5);
+        let down = y + 2.0 + 14.0 * chance.draw();
+        if chance.draw() > part * 0.8 {
+            rect(c, from + 4.0 + 92.0 * part, down, size, size, #{ fill: if chance.draw() < 0.3 { dark.ink } else { dark.accent } });
+        }
+    }
+}

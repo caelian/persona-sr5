@@ -1,0 +1,173 @@
+// The kinds of sections that are cards, each on a ground of its own below its group.
+
+use crate::pen::{centered, fitted, inline, letters, line, note, noted, right, tracked};
+use crate::tables::{remarks_of, title};
+
+// From one line to the next.
+const LINE = 9.8;
+// The plate at the left of a card, with its dice.
+const PLATE = 32.0;
+// Below a card.
+const APART = 8.0;
+
+// Cards for what has dice and rules of its own, below the categories they are grouped by. `sign`
+// draws the sign of a category: |c, name, x, y, r, color| within a radius around a point. `key`
+// tells what the numbers on the plates are, or is empty.
+pub fn plain(sign, key) {
+    #{ top: 23.0, row: card, head: head, paired: false, grouped: true, sign, key }
+}
+
+// Cards of titles with texts beside them, each with its own name, source and sign: |c, name, color|
+// draws in a square of 18 points.
+pub fn rows(sign) {
+    #{ top: 23.0, row: rows_card, head: head, paired: false, grouped: true, sign, key: "" }
+}
+
+fn head(c, sheet, section, opening, x, y, width) {
+    if let (Some(group), false) = (opening.group, opening.leads) {
+        category(c, sheet, section.kind.sign, group, x, y, width);
+        return;
+    }
+    title(c, sheet, section, opening, x, y, width, true);
+    if section.kind.key != "" && (opening.opens || opening.leads) && section.has_figures {
+        right(c, x + width, y + 9.6, section.kind.key, letters("regular", 7.4, sheet.themes.page.muted));
+    }
+}
+
+// The outline of a crystal that stands on its point.
+pub fn stone(x, y, r) {
+    let wide = r * 0.82;
+    let shoulder = r * 0.48;
+    [(x, y - r), (x + wide, y - shoulder), (x + wide, y + shoulder), (x, y + r), (x - wide, y + shoulder), (x - wide, y - shoulder)]
+}
+
+// What leads the cards of a category.
+fn category(c, sheet, sign, name, x, y, width) {
+    let theme = sheet.themes.page;
+    c.polygon(stone(x + 9.0, y + 9.0, 9.0), #{ fill: theme.accent });
+    sign(c, name, x + 9.0, y + 9.0, 4.6, theme.on_accent);
+    let end = x + 23.0 + c.text(x + 23.0, y + 12.6, name.to_uppercase(), tracked("condensed", 11.0, theme.ink, 0.8));
+    line(c, (end + 6.0, y + 9.0), (x + width, y + 9.0), theme.accent, 0.9);
+}
+
+// Beneath all since the mark: a card with a corner cut off.
+fn ground(c, theme, mark, x, y, r, b) {
+    c.beneath(mark, || c.polygon([(x, y), (r, y), (r, b - 7.0), (r - 7.0, b), (x, b)], theme.soft));
+}
+
+fn card(c, sheet, section, number, x, top, width, draw) {
+    let theme = sheet.themes.page;
+    let e = section.entries[number];
+    let y = top;
+    if let Some(group) = e.group {
+        if draw {
+            category(c, sheet, section.kind.sign, group, x, y + 1.0, width);
+        }
+        y += 25.0;
+        let plain = letters("regular", 7.8, theme.ink);
+        for line in noted(c, e.common, plain, width - 28.0) {
+            if draw {
+                note(c, x + 23.0, y + 6.0, line, plain, theme.accent);
+            }
+            y += LINE;
+        }
+        if !e.common.is_empty() {
+            y += 5.0;
+        }
+    }
+    let start = y;
+    let mark = if draw { c.mark() } else { 0 };
+    let plate = e.figure.is_some();
+    let left = x + if plate { PLATE + 7.0 } else { 7.0 };
+    let bold = letters("bold", 9.4, theme.ink);
+    let small = letters("regular", 7.4, theme.muted);
+    let source = e.source.unwrap_or("");
+    let names = c.wrap(e.name, bold, x + width - left - if source == "" { 8.0 } else { c.measure(source, small) + 11.0 });
+    let header = 16.0 + 10.4 * (names.len() - 1) as f64;
+    y += header + 1.0;
+    // What it is in one line, and at its end what it costs, always at the same place.
+    if let Some((label, cost)) = e.cost {
+        let value = letters("bold", 8.0, theme.ink);
+        let end = x + width - 5.0;
+        let wide = c.measure(cost, value);
+        if draw {
+            let about = fitted(c, e.about, letters("regular", 8.0, theme.ink), end - wide - c.measure(label, small) - 8.0 - left);
+            c.text(left, y + 8.0, e.about, about);
+            right(c, end, y + 8.0, cost, value);
+            right(c, end - wide - 2.5, y + 8.0, label, small);
+        }
+        y += 10.8;
+    }
+    if !e.cells.is_empty() {
+        y += inline(c, theme, e.cells, left, y, x + width - left - 5.0, draw);
+    }
+    // The rules get the whole width below the plate, or stand beside it where nothing else does.
+    let beside = plate && e.cells.is_empty() && e.cost.is_none();
+    if plate {
+        y = y.max(start + if beside { header + 2.0 } else { 30.5 });
+    }
+    let notes_at = if beside { left } else { x + 7.0 };
+    y += 2.0;
+    for line in noted(c, remarks_of(e), small, x + width - notes_at - 5.0) {
+        if draw {
+            note(c, notes_at, y + 7.0, line, small, theme.accent);
+        }
+        y += LINE;
+    }
+    y = (y + 4.0).max(start + if plate { 34.0 } else { header });
+    if draw {
+        ground(c, theme, mark, x, start, x + width, y);
+        if let Some(figure) = e.figure {
+            c.polygon([(x, start), (x + PLATE, start), (x + PLATE, start + 20.0), (x + PLATE - 8.0, start + 28.0), (x, start + 28.0)], #{ fill: theme.tint });
+            centered(c, x + PLATE / 2.0, start + 20.6, figure, letters("condensed", 18.5, theme.ink));
+        }
+        for (i, line) in names.iter().enumerate() {
+            c.text(left, start + 12.0 + 10.4 * i as f64, line, bold);
+        }
+        right(c, x + width - 5.0, start + 11.8, source, small);
+    }
+    y + APART - top
+}
+
+fn rows_card(c, sheet, section, number, x, top, width, draw) {
+    let theme = sheet.themes.page;
+    let e = section.entries[number];
+    let small = letters("regular", 7.4, theme.muted);
+    let plain = letters("regular", 8.0, theme.ink);
+    let bold = letters("bold", 8.4, theme.ink);
+    let source = e.source.unwrap_or("");
+    if draw {
+        c.moved(x, top + 1.0, || (section.kind.sign)(c, e.sign, theme.accent));
+        let end = x + 25.0 + c.text(x + 25.0, top + 13.8, e.name.to_uppercase(), tracked("condensed", 11.0, theme.ink, 0.8));
+        line(c, (end + 6.0, top + 10.2), (x + width - c.measure(source, small) - 6.0, top + 10.2), theme.accent, 0.9);
+        right(c, x + width, top + 12.8, source, small);
+    }
+    let start = top + 23.0;
+    let mark = if draw { c.mark() } else { 0 };
+    let y = start + 5.0;
+    for line in noted(c, e.notes, small, width - 14.0) {
+        if draw {
+            note(c, x + 7.0, y + 7.0, line, small, theme.accent);
+        }
+        y += LINE + 1.0;
+    }
+    let left = x + 16.0;
+    for (key, _) in e.cells {
+        left = left.max(x + 16.0 + c.measure(key, bold));
+    }
+    for (key, told) in e.cells {
+        let lines = c.wrap(told, plain, x + width - left - 6.0);
+        if draw {
+            c.text(x + 7.0, y + 8.2, key, bold);
+            for (i, line) in lines.iter().enumerate() {
+                c.text(left, y + 8.2 + LINE * i as f64, line, plain);
+            }
+        }
+        y += LINE * lines.len() as f64 + 2.2;
+    }
+    y += 3.0;
+    if draw {
+        ground(c, theme, mark, x, start, x + width, y);
+    }
+    y + 11.0 - top
+}

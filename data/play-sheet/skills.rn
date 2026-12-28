@@ -1,0 +1,86 @@
+// Skills with a rating, those without one, languages and knowledge.
+
+use crate::pen::rect;
+use crate::{flow, tables, words};
+
+pub fn chapter(c, sheet) {
+    let own = sheet.own;
+    let heads = [("attribute", c.tr("Attr"), 30.0), ("rating", c.tr("Rtg"), 26.0)];
+    let known = [("rating", c.tr("Rtg"), 26.0)];
+    let active = [];
+    for group in words::list(own, "skills") {
+        let entries = group.entries.iter().map(|skill| {
+            let e = words::row(c, skill, heads);
+            e.sub = if words::holds(skill, "skillsoft") { c.tr("no Edge") } else { "" };
+            e
+        });
+        active.extend(words::under(group.title, entries.collect::<Vec>()));
+    }
+    let knowledge = [];
+    for group in words::list(own, "knowledge") {
+        let entries = words::rows(c, group, "entries", known);
+        for e in entries {
+            if e.values.is_empty() {
+                // Native.
+                e.values.rating = c.tr("N");
+            }
+        }
+        knowledge.extend(words::under(group.title, entries));
+    }
+    #{
+        title: c.tr("Skills"),
+        about: c.tr("active · untrained · languages · knowledge"),
+        sections: [
+            flow::half(c.tr("Active skills"), tables::table(heads), active),
+            flow::whole(c.tr("Untrained, with the dice"), tables::legend(), untrained(c, own)),
+            flow::half(c.tr("Languages and knowledge"), tables::table(known), knowledge),
+        ],
+        ornament: meters,
+    }
+}
+
+// The dice of all other skills, a line for each group.
+fn untrained(c, own) {
+    words::list(own, "untrained").iter().map(|group| {
+        let e = words::entry(group.title);
+        // What applies to all of the group is said once below it.
+        let said = [];
+        for skill in group.entries {
+            let (dice, remarks) = words::dice(skill);
+            e.skills.push((skill.name, words::text(skill, "attribute"), dice.unwrap_or(""), ""));
+            for remark in remarks {
+                match said.iter().find(|one| one.0 == remark) {
+                    Some(one) => one.1.push(skill.name),
+                    None => said.push((remark, [skill.name])),
+                }
+            }
+        }
+        for (remark, of) in said {
+            e.notes.push(if of.len() == group.entries.len() { remark } else { `${words::joined(of, ", ")}: ${remark}` });
+        }
+        e
+    }).collect::<Vec>()
+}
+
+// A meter for each skill, as high as its dice.
+fn meters(c, sheet, from, y) {
+    let dice = [];
+    for group in words::list(sheet.own, "skills") {
+        for skill in group.entries {
+            if let Some(total) = words::dice(skill).0 {
+                dice.push(i64::parse(total).unwrap_or(0));
+            }
+        }
+    }
+    if dice.is_empty() {
+        return;
+    }
+    let dark = sheet.themes.dark;
+    for i in 0..18 {
+        let tall = ((dice[i % dice.len()] + 2) / 3).max(1).min(5);
+        for k in 0..tall {
+            let color = if k == 4 { dark.ink } else { dark.accent };
+            c.faded(100 - 4 * i, || rect(c, from + 4.0 + 5.1 * i as f64, y + 14.6 - 3.2 * k as f64, 3.9, 2.2, #{ fill: color }));
+        }
+    }
+}

@@ -1,0 +1,314 @@
+// Chapters of sections that run from page to page: first a plan of where everything goes, which
+// draws nothing and so can be made again, then the drawing.
+//
+// A chapter is #{ title, about, sections, ornament }, the last one optional: see `bar` in page.rn.
+// A section comes from `whole` or `half`; its kind says how its entries look:
+//   top      what stands above the first entry and above the one that goes on in the next column
+//   row      |c, sheet, section, number, x, y, width, draw| draws an entry, or only measures it;
+//            returns its height
+//   head     |c, sheet, section, opening, x, y, width| draws what stands above; `opening` tells
+//            whether the section `opens` here, whether this column `leads`, and the `group` that
+//            goes on
+//   paired   sections across the page have their entries in two columns
+//   grouped  the entries of a group stay together
+//   again    how much a group that goes on takes to be named again, with `head_again` to do it
+//   ground   |c, sheet, x, y, width, foot| draws what is beneath a column, or beneath both, if it
+//            is paired; it adds `deeper` to the height
+// The last three are optional. `sheet` is what layout.rn makes of it.
+
+use crate::page;
+
+const GUTTER = 16.0;
+// Above a table that follows another one.
+const GAP = 10.0;
+// What may stay empty at the foot of a page, so that a table is on one page as a whole: more than
+// this, and the table begins there and goes on.
+const DEAD = 230.0;
+
+// Needs the whole width.
+pub fn whole(title, kind, entries) {
+    section(title, kind, entries, true)
+}
+
+// Shares two columns with those beside it.
+pub fn half(title, kind, entries) {
+    section(title, kind, entries, false)
+}
+
+fn section(title, kind, entries, whole) {
+    let any = |has| entries.iter().any(|e| has(e));
+    #{
+        title, kind, entries, whole,
+        // Whether it shares no columns with what is above it.
+        apart: false,
+        has_figures: any(|e| e.figure.is_some()),
+        has_sources: any(|e| e.source.is_some()),
+    }
+}
+
+// The entries of a section with their heights: `first` in a column, and `below` others there.
+fn pieces(c, sheet, sections, width) {
+    let all = [];
+    for section in sections {
+        let kind = section.kind;
+        let start = all.len();
+        let group = None;
+        for (number, e) in section.entries.iter().enumerate() {
+            let goes_on = if e.group.is_none() { group } else { None };
+            if e.group.is_some() { group = e.group; }
+            let tall = (kind.row)(c, sheet, section, number, 0.0, 0.0, width, false);
+            let again = if goes_on.is_some() { kind.get("again").unwrap_or(0.0) } else { 0.0 };
+            let first = tall + kind.top + again;
+            let below = if number == 0 { tall + GAP + kind.top } else { tall };
+            all.push(#{ section, number, tall, goes_on, first, below, more: 0.0 });
+        }
+        // What follows in the group that begins here.
+        if kind.grouped {
+            let more = 0.0;
+            for i in (start..all.len()).iter().rev() {
+                if all[i].section.entries[all[i].number].group.is_some() {
+                    all[i].more = more;
+                    more = 0.0;
+                } else {
+                    more += all[i].tall;
+                }
+            }
+        }
+    }
+    all
+}
+
+// How many pieces each column takes if it is this high, from one piece up to another.
+fn split(pieces, from, to, columns, height) {
+    let counts = [];
+    let next = from;
+    for _ in 0..columns {
+        let start = next;
+        let used = 0.0;
+        while next < to {
+            let piece = pieces[next];
+            used += if next == start { piece.first } else { piece.below };
+            // A group of cards stays together, if a column has room for it.
+            let parted = next > start && used + piece.more > height + 0.01 && piece.tall + piece.more <= height;
+            if parted || used > height + 0.01 {
+                break;
+            }
+            next += 1;
+        }
+        counts.push(next - start);
+    }
+    counts
+}
+
+fn sum(counts) {
+    counts.iter().fold(0, |a, b| a + b)
+}
+
+// How many pieces go on this page: as many whole tables as there is room for, or a part of the next
+// one. `None` if they are better off on a new page.
+fn taken(pieces, at, columns, place, y) {
+    let room = place.bottom - y;
+    let fits = |to, height| at + sum(split(pieces, at, to, columns, height)) == to;
+    let ends = (at + 1..=pieces.len()).iter().filter(|n| n == pieces.len() || pieces[n].number == 0).collect::<Vec>();
+    for end in ends.iter().rev() {
+        if fits(end, room) {
+            return Some(end);
+        }
+    }
+    let next = ends[0];
+    // It begins here and goes on elsewhere only if a new page would leave too much empty, or not
+    // have room for it either; and then its start has to be worth it.
+    let fresh = fits(next, place.bottom - place.top - page::BAR);
+    let begins = sum(split(pieces, at, next, columns, room)) > 1;
+    if room > 70.0 && begins && (room > DEAD || !fresh) { Some(next) } else { None }
+}
+
+// The columns of a page, about as high as each other.
+fn balanced(pieces, from, to, columns, height) {
+    let fits = |height| sum(split(pieces, from, to, columns, height)) == to - from;
+    if fits(height) {
+        let all = pieces[from].first;
+        for i in from + 1..to {
+            all += pieces[i].below;
+        }
+        let low = all / columns as f64 * 0.5;
+        while height - low > 0.25 {
+            let middle = (low + height) / 2.0;
+            if fits(middle) { height = middle; } else { low = middle; }
+        }
+    }
+    let counts = split(pieces, from, to, columns, height);
+    // Higher than a page: it has to go somewhere.
+    if sum(counts) == 0 {
+        counts[0] = 1;
+    }
+    counts
+}
+
+// Sections that are drawn together: small ones that follow each other share columns.
+fn runs(sections) {
+    let runs = [];
+    for section in sections {
+        let joins = !section.whole && !section.apart && !runs.is_empty() && !runs[runs.len() - 1][0].whole;
+        if joins { runs[runs.len() - 1].push(section); } else { runs.push([section]); }
+    }
+    runs
+}
+
+// Where a chapter goes, as steps to draw: a page, a bar, or a part of a run in its columns. Each
+// chapter has pages of its own, however much that leaves empty.
+fn steps(c, sheet, chapter, number, tight) {
+    let place = sheet.place;
+    let steps = [#{ step: "page" }, #{ step: "bar", chapter, number, y: place.top, continued: false }];
+    let y = place.top + page::BAR;
+    for run in runs(chapter.sections) {
+        let kind = run[0].kind;
+        let columns = if run[0].whole && !kind.paired { 1 } else { 2 };
+        let width = (place.wide - GUTTER * (columns - 1) as f64) / columns as f64;
+        let pieces = pieces(c, sheet, run, width);
+        let at = 0;
+        while at < pieces.len() {
+            let end = match taken(pieces, at, columns, place, y) {
+                Some(end) => end,
+                None if y > place.top + page::BAR => {
+                    steps.push(#{ step: "page" });
+                    steps.push(#{ step: "bar", chapter, number, y: place.top, continued: true });
+                    y = place.top + page::BAR;
+                    continue;
+                }
+                None => next_end(pieces, at),
+            };
+            let deeper = kind.get("deeper").unwrap_or(0.0);
+            let lowest = y;
+            let parts = [];
+            for (column, count) in balanced(pieces, at, end, columns, place.bottom - y).iter().enumerate() {
+                let foot = y;
+                for i in at..at + count {
+                    foot += if i == at { pieces[i].first } else { pieces[i].below };
+                }
+                if count > 0 {
+                    parts.push(#{ column, x: place.left + (width + GUTTER) * column as f64, pieces: pieces.iter().skip(at).take(count).collect::<Vec>() });
+                }
+                lowest = lowest.max(foot);
+                at += count;
+            }
+            lowest += deeper;
+            steps.push(#{ step: "columns", kind, parts, width, y, foot: lowest });
+            y = lowest + if tight { 5.0 } else { GAP + 2.0 };
+        }
+    }
+    steps
+}
+
+// Where the table ends that this piece is of.
+fn next_end(pieces, at) {
+    at += 1;
+    while at < pieces.len() && pieces[at].number > 0 {
+        at += 1;
+    }
+    at
+}
+
+// Where all chapters go. Sections without entries are left out, and so is a chapter without any.
+fn plan(c, sheet, chapters, tight) {
+    let all = [];
+    let number = 0;
+    for chapter in chapters {
+        chapter.sections = chapter.sections.iter().filter(|s| !s.entries.is_empty()).collect::<Vec>();
+        if !chapter.sections.is_empty() {
+            number += 1;
+            all.extend(steps(c, sheet, chapter, number, tight));
+        }
+    }
+    all
+}
+
+fn pages(steps) {
+    steps.iter().filter(|s| s.step == "page").count()
+}
+
+// Tables stand closer together if that saves a page.
+fn best(c, sheet, chapters) {
+    let wide = plan(c, sheet, chapters, false);
+    let tight = plan(c, sheet, chapters, true);
+    if pages(tight) < pages(wide) { tight } else { wide }
+}
+
+// Draws the chapters that a function makes. It gets the page of each title, to point there; at
+// first, while these are not known, an empty object.
+pub fn draw(c, sheet, chapters) {
+    let steps = best(c, sheet, chapters(#{}));
+    let found = #{};
+    let number = c.page_number();
+    for step in steps {
+        let titles = match step.step {
+            "page" => { number += 1; [] }
+            "bar" => [step.chapter.title],
+            _ => step.parts.iter().flat_map(|p| p.pieces.iter()).filter(|p| p.number == 0).map(|p| p.section.title).collect::<Vec>(),
+        };
+        for title in titles {
+            if !found.contains_key(title) {
+                found[title] = number;
+            }
+        }
+    }
+    for step in best(c, sheet, chapters(found)) {
+        match step.step {
+            "page" => {
+                if c.page_number() > 0 {
+                    page::close(c, sheet);
+                }
+                page::open(c, sheet);
+            }
+            "bar" => page::bar(c, sheet, step.chapter, step.number, step.y, step.continued),
+            _ => columns(c, sheet, step),
+        }
+    }
+    page::close(c, sheet);
+}
+
+fn columns(c, sheet, step) {
+    let kind = step.kind;
+    let ground = kind.get("ground");
+    let all = c.mark();
+    for part in step.parts {
+        let mark = c.mark();
+        let foot = column(c, sheet, part, step.y, step.width);
+        if ground.is_some() && !kind.paired {
+            let ground = ground.unwrap();
+            c.beneath(mark, || ground(c, sheet, part.x, step.y, step.width, foot + kind.deeper));
+        }
+    }
+    if ground.is_some() && kind.paired {
+        let ground = ground.unwrap();
+        c.beneath(all, || ground(c, sheet, sheet.place.left, step.y, sheet.place.wide, step.foot));
+    }
+}
+
+// Returns where it ends. The first column names what goes on from another page.
+fn column(c, sheet, part, y, width) {
+    for (i, piece) in part.pieces.iter().enumerate() {
+        let section = piece.section;
+        let kind = section.kind;
+        let opens = piece.number == 0;
+        if i == 0 || opens {
+            if i > 0 {
+                y += GAP;
+            }
+            if opens {
+                c.bookmark(section.title);
+            }
+            // A category of cards goes on from the column before.
+            let group = if kind.grouped { piece.goes_on } else { None };
+            (kind.head)(c, sheet, section, #{ opens, leads: part.column == 0, group }, part.x, y, width);
+            y += kind.top;
+            if let (Some(again), Some(group)) = (kind.get("again"), piece.goes_on) {
+                (kind.head_again)(c, sheet, section, group, part.x, y, width);
+                y += again;
+            }
+        }
+        (kind.row)(c, sheet, section, piece.number, part.x, y, width, true);
+        y += piece.tall;
+    }
+    y
+}

@@ -8,7 +8,7 @@ mod picture;
 mod script;
 mod values;
 
-pub use script::draw;
+pub use script::{Translate, draw};
 
 /// What went wrong, in words for the user.
 type Read<T> = Result<T, String>;

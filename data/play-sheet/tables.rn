@@ -1,0 +1,310 @@
+// The kinds of sections that are tables. Their entries come from `entry` in words.rn.
+
+use crate::look::FRAME;
+use crate::pen::{NOTE, boxes_in, centered, display, fitted, inline, letters, line, monitor, monitor_height, note, noted, rect, right, shadow, slivers, tracked};
+
+// The height of the title of a group.
+const STRIP = 11.5;
+// The column of the source.
+const SOURCE = 48.0;
+// The titles at the left of a legend.
+const TITLES = 104.0;
+// Boxes of a monitor in a group, where they are only counted, as they bring no penalties.
+const COUNTED = 5;
+
+// Rows with their values in columns. The heads of these are (key, title, width), without the name.
+pub fn table(heads) {
+    #{ top: 32.0, row: row, head: table_head, paired: false, grouped: false, heads, again: STRIP, head_again: strip_again, theme: |sheet| sheet.themes.page }
+}
+
+// The same on a dark panel across the page, as the rule books list weapons.
+pub fn panel(heads) {
+    #{ top: 36.0, row: row, head: panel_head, paired: false, grouped: false, heads, again: STRIP, head_again: strip_again, theme: |sheet| sheet.themes.panel, striped: true, ground: panel_ground, deeper: 7.0 }
+}
+
+// A sheet of paper on a dark ground, in two columns, as the rule books show examples.
+pub fn paper() {
+    #{ top: 25.0, row: row, head: paper_head, paired: true, grouped: false, heads: [], again: STRIP, head_again: strip_again, theme: |sheet| sheet.themes.page, told: true, ground: paper_ground, deeper: 9.0 }
+}
+
+// Titles at the left, texts beside them.
+pub fn legend() {
+    #{ top: 19.0, row: legend_row, head: plain_head, paired: false, grouped: false }
+}
+
+// The heads of the columns after the name with their middles and widths; the source comes last.
+fn columns(c, section, x, width) {
+    let all = section.kind.heads.clone();
+    if section.has_sources {
+        all.push(("source", c.tr("Source"), SOURCE));
+    }
+    let at = x + width;
+    for (_, _, wide) in all {
+        at -= wide;
+    }
+    let columns = [];
+    for (key, title, wide) in all {
+        at += wide;
+        columns.push((key, title, at - wide / 2.0, wide));
+    }
+    columns
+}
+
+// The tab with the title, and the line below it. That ends in a cut, unless the heads of a table
+// follow right below it.
+pub fn title(c, sheet, section, opening, x, y, width, cut) {
+    let theme = sheet.themes.page;
+    let foot = y + 14.6;
+    let r = x + width;
+    if opening.opens || opening.leads {
+        let title = titled(c, section, opening).to_uppercase();
+        // It leans as the bars of the chapters do, and slivers run out of it.
+        let style = display(c, title, 8.6, theme.ink, 0.3);
+        let end = x + 9.0 + c.measure(title, style) + 11.0;
+        let lean = 14.6 * 4.0 / 17.0;
+        c.polygon([(x, y), (end, y), (end - lean, foot), (x, foot)], #{ fill: theme.tint });
+        rect(c, x, y, 3.0, 14.6, #{ fill: theme.accent });
+        slivers(c, end + 2.5, y, 14.6, theme.accent);
+        c.text(x + 9.0, y + 10.5, title, style);
+    }
+    line(c, (x, foot), (r, foot), theme.accent, 0.9);
+    if cut {
+        c.polygon([(r - 30.0, foot), (r, foot), (r, foot + 2.2), (r - 27.8, foot + 2.2)], #{ fill: theme.accent });
+    }
+}
+
+fn titled(c, section, opening) {
+    let about = opening.group.map(|group| ` · ${group}`).unwrap_or("");
+    if opening.opens { section.title } else { `${section.title}${about}, ${c.tr("continued")}` }
+}
+
+fn plain_head(c, sheet, section, opening, x, y, width) {
+    title(c, sheet, section, opening, x, y, width, true);
+}
+
+fn table_head(c, sheet, section, opening, x, y, width) {
+    title(c, sheet, section, opening, x, y, width, false);
+    let y = y + 17.0;
+    rect(c, x, y, width, 12.5, #{ fill: FRAME });
+    let small = tracked("condensed", 8.6, sheet.themes.dark.ink, 0.5);
+    if section.has_figures {
+        centered(c, x + 11.5, y + 9.2, c.tr("Dice").to_uppercase(), small);
+    }
+    c.text(x + if section.has_figures { 29.0 } else { 4.0 }, y + 9.2, c.tr("Name").to_uppercase(), small);
+    for (_, head, middle, _) in columns(c, section, x, width) {
+        centered(c, middle, y + 9.2, head.to_uppercase(), small);
+    }
+}
+
+// The title in the tab of the panel and the heads of the columns between two lines.
+fn panel_head(c, sheet, section, opening, x, y, width) {
+    let theme = sheet.themes.panel;
+    let title = titled(c, section, opening).to_uppercase();
+    c.text(x, y + 14.5, title, fitted(c, title, display(c, title, 11.0, theme.accent, 0.0), 160.0));
+    let small = tracked("condensed", 9.5, theme.accent, 0.4);
+    c.text(x, y + 30.0, c.tr("Dice").to_uppercase(), small);
+    for (_, head, middle, _) in columns(c, section, x, width) {
+        centered(c, middle, y + 30.0, head.to_uppercase(), small);
+    }
+    for y in [y + 20.0, y + 33.5] {
+        line(c, (x, y), (x + width, y), theme.accent, 0.8);
+    }
+}
+
+// With a tab for the title and a step at the foot.
+fn panel_ground(c, sheet, x, t, width, b) {
+    let theme = sheet.themes.panel;
+    let l = x - 7.0;
+    let r = x + width + 7.0;
+    let points = [(l, t), (l + 170.0, t), (l + 179.0, t + 9.0), (r, t + 9.0), (r, b), (l + 97.0, b), (l + 90.0, b - 6.0), (l, b - 6.0)];
+    shadow(c, points);
+    c.polygon(points, #{ fill: theme.ground, stroke: theme.accent, width: 0.8 });
+}
+
+fn paper_head(c, sheet, section, opening, x, y, width) {
+    if opening.opens || opening.leads {
+        let title = titled(c, section, opening).to_uppercase();
+        c.text(x, y + 12.0, title, display(c, title, 9.4, sheet.themes.dark.accent, 0.3));
+    }
+}
+
+// The title stands above the paper, on the ground; a corner of it is turned over.
+fn paper_ground(c, sheet, x, t, width, b) {
+    let theme = sheet.themes.page;
+    let l = x - 7.0;
+    let r = x + width + 7.0;
+    let ground = [(l, t), (l + 190.0, t), (l + 199.0, t + 9.0), (r, t + 9.0), (r, b - 11.0), (r - 11.0, b), (l, b)];
+    shadow(c, ground);
+    c.polygon(ground, #{ fill: FRAME, stroke: theme.accent, width: 0.8 });
+    let l = l + 4.0;
+    let r = r - 4.0;
+    let t = t + 19.0;
+    let b = b - 4.5;
+    c.polygon([(l, t), (r, t), (r, b - 9.0), (r - 9.0, b), (l, b)], #{ fill: theme.inner });
+    c.polygon([(r, b - 9.0), (r - 9.0, b), (r - 9.0, b - 9.0)], #{ fill: theme.tint, stroke: theme.rule, width: 0.5 });
+}
+
+// The title of a group.
+fn strip(c, theme, group, x, y, width) {
+    rect(c, x, y, width, STRIP, #{ fill: theme.tint });
+    c.text(x + 4.0, y + 8.5, group.to_uppercase(), tracked("condensed", 8.6, theme.ink, 0.6));
+}
+
+fn strip_again(c, sheet, section, group, x, y, width) {
+    strip(c, (section.kind.theme)(sheet), group, x, y, width);
+}
+
+fn row(c, sheet, section, number, x, top, width, draw) {
+    let kind = section.kind;
+    let theme = (kind.theme)(sheet);
+    let striped = kind.get("striped").is_some();
+    let e = section.entries[number];
+    let y = top;
+    if let Some(group) = e.group {
+        if draw {
+            strip(c, theme, group, x, y, width);
+        }
+        y += STRIP;
+    }
+    let start = y;
+    let left = x + if section.has_figures { 29.0 } else { 4.0 };
+    let bold = letters("bold", 8.8, theme.ink);
+    let small = letters("regular", 7.4, theme.muted);
+    // A name may run on until the text beside it begins, not only to the edge of the column.
+    let end = x + width;
+    let count = 1;
+    let values = [];
+    for (key, _, middle, wide) in columns(c, section, x, width) {
+        let (value, style) = if key == "source" { (e.source.unwrap_or(""), small) } else { (e.values.get(key).unwrap_or("–"), letters("bold", 8.4, theme.ink)) };
+        let lines = c.wrap(value, style, wide - 3.0);
+        for line in lines {
+            end = end.min(middle - c.measure(line, style) / 2.0);
+        }
+        count = count.max(lines.len());
+        values.push((middle, style, lines));
+    }
+    let names = c.wrap(e.name, bold, end - left - 4.0);
+    count = count.max(names.len());
+    if draw {
+        if striped && number % 2 == 0 {
+            rect(c, x, top, width, row(c, sheet, section, number, x, top, width, false), #{ fill: theme.stripe });
+        }
+        if let Some(dice) = e.figure {
+            c.polygon([(x, y + 0.8), (x + 23.0, y + 0.8), (x + 23.0, y + 10.6), (x + 18.0, y + 15.2), (x, y + 15.2)], #{ fill: if striped { theme.accent } else { theme.tint } });
+            centered(c, x + 11.5, y + 12.7, dice, letters("condensed", 13.0, if striped { theme.on_accent } else { theme.ink }));
+        }
+        for (i, line) in names.iter().enumerate() {
+            c.text(left, y + 10.8 + 10.4 * i as f64, line, bold);
+        }
+        for (middle, style, lines) in values {
+            for (i, line) in lines.iter().enumerate() {
+                centered(c, middle, y + 10.8 + 10.4 * i as f64, line, style);
+            }
+        }
+    }
+    y += 10.4 * count as f64 + 3.4;
+    // What has no column, and each remark on a line of its own.
+    let room = x + width - left - 4.0;
+    if !e.cells.is_empty() {
+        y += inline(c, theme, e.cells, left, y, room, draw);
+    }
+    let remarks = remarks_of(e);
+    // On paper they are what it is about.
+    let (style, tall) = if kind.get("told").is_some() { (letters("regular", 7.8, theme.ink), 9.8) } else { (small, 9.0) };
+    for line in noted(c, remarks, style, room) {
+        if draw {
+            note(c, left, y + 6.4, line, style, theme.accent);
+        }
+        y += tall;
+    }
+    for boxes in e.tracks {
+        let in_row = boxes_in(room, COUNTED);
+        if draw {
+            monitor(c, sheet.themes.page, sheet.themes.page.ink, boxes, left, y + 1.0, in_row, COUNTED);
+        }
+        y += 2.5 + monitor_height(boxes, in_row);
+    }
+    if !remarks.is_empty() || !e.cells.is_empty() {
+        y += 1.6;
+    }
+    y = y.max(start + if section.has_figures { 16.8 } else { 14.0 });
+    if draw && !striped {
+        line(c, (x, y), (x + width, y), theme.rule, 0.5);
+    }
+    y - top
+}
+
+pub fn remarks_of(e) {
+    let remarks = if e.sub == "" { [] } else { [e.sub] };
+    remarks.extend(e.notes.clone());
+    remarks
+}
+
+fn legend_row(c, sheet, section, number, x, top, width, draw) {
+    let theme = sheet.themes.page;
+    let e = section.entries[number];
+    let start = top;
+    if let Some(group) = e.group {
+        if draw {
+            strip(c, theme, group, x, top, width);
+        }
+        start += STRIP;
+    }
+    let y = start + 1.0;
+    let title = tracked("condensed", 9.4, theme.ink, 0.4);
+    let names = c.wrap(e.name.to_uppercase(), title, TITLES - 8.0);
+    let left = x + TITLES;
+    let plain = letters("regular", 7.8, theme.ink);
+    let source = e.source.unwrap_or("");
+    let room = width - TITLES - 4.0 - if source == "" { 0.0 } else { SOURCE };
+    if draw {
+        for (i, line) in names.iter().enumerate() {
+            c.text(x + 4.0, y + 8.8 + 10.0 * i as f64, line, title);
+        }
+        right(c, x + width - 4.0, y + 8.6, source, letters("regular", 7.4, theme.muted));
+    }
+    if !e.cells.is_empty() {
+        y += inline(c, theme, e.cells, left, y, room, draw);
+    }
+    y += grid(c, theme, e.skills, left, y, room, draw);
+    let texts = remarks_of(e);
+    // A single text is what the title is about, not a note on it.
+    let single = texts.len() == 1 && e.cells.is_empty() && e.skills.is_empty();
+    let lines = if single { c.wrap(texts[0], plain, room).iter().map(|line| (false, line)).collect::<Vec>() } else { noted(c, texts, plain, room) };
+    for line in lines {
+        if draw {
+            note(c, left - if single { NOTE } else { 0.0 }, y + 8.4, line, plain, theme.accent);
+        }
+        y += 9.8;
+    }
+    y = (y + 3.0).max(start + 10.0 * names.len() as f64 + 4.0);
+    if draw {
+        line(c, (x, y), (x + width, y), theme.rule, 0.5);
+    }
+    y - top
+}
+
+// Skills as (name, attribute, dice, limit) in three columns, from the top down, so that like
+// stands below like; returns their height.
+fn grid(c, theme, skills, x, y, room, draw) {
+    if skills.is_empty() {
+        return 0.0;
+    }
+    let rows = (skills.len() + 2) / 3;
+    // Two attributes take the room of the limit, which these tests have not.
+    let more = if skills.iter().any(|s| s.1.contains(" + ")) { 24.0 } else { 0.0 };
+    let bold = letters("bold", 8.0, theme.ink);
+    if draw {
+        for (i, (name, attribute, dice, limit)) in skills.iter().enumerate() {
+            let x = x + room / 3.0 * (i / rows) as f64;
+            let y = y + 8.0 + 10.2 * (i % rows) as f64;
+            c.text(x, y, name, fitted(c, name, letters("regular", 7.6, theme.ink), 74.0));
+            c.text(x + 78.0, y, attribute, tracked("condensed", 8.8, theme.accent, 0.2));
+            right(c, x + 106.0 + more, y, dice, bold);
+            if limit != "" {
+                c.text(x + 109.0 + more, y, `[${limit}]`, letters("regular", 7.4, theme.muted));
+            }
+        }
+    }
+    10.2 * rows as f64 + 0.8
+}

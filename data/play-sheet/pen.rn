@@ -1,0 +1,160 @@
+// Words and small shapes that all parts of the sheet are made of. A theme is one of look.rn.
+
+// Of two colors, each as a number or as its parts.
+pub fn mix(a, b, part) {
+    let a = parts(a);
+    let b = parts(b);
+    (a.0 + (b.0 - a.0) * part, a.1 + (b.1 - a.1) * part, a.2 + (b.2 - a.2) * part)
+}
+
+fn parts(color) {
+    if color is i64 { ::draw::rgb(color) } else { color }
+}
+
+pub fn letters(font, size, color) {
+    #{ font, size, color, tracking: 0.0 }
+}
+
+pub fn tracked(font, size, color, tracking) {
+    #{ font, size, color, tracking }
+}
+
+// The style of titles, if their font has all the letters.
+pub fn display(c, words, size, color, tracking) {
+    if c.has("display", words) { tracked("display", size, color, tracking) } else { tracked("condensed", size * 1.35, color, tracking) }
+}
+
+// The style as large as the text fits the width, at most as it is.
+pub fn fitted(c, words, style, width) {
+    style.size = c.fit(words, style, width);
+    style
+}
+
+pub fn right(c, x, y, words, style) {
+    c.text(x - c.measure(words, style), y, words, style);
+}
+
+pub fn centered(c, x, y, words, style) {
+    c.text(x - c.measure(words, style) / 2.0, y, words, style);
+}
+
+pub fn line(c, from, to, color, width) {
+    c.path([from, to], #{ stroke: color, width });
+}
+
+pub fn rect(c, x, y, width, height, paint) {
+    let r = x + width;
+    let b = y + height;
+    c.polygon([(x, y), (r, y), (r, b), (x, b)], paint);
+}
+
+// Leaning bars, each thinner than the one before.
+pub fn slivers(c, x, y, height, color) {
+    let lean = height * 4.0 / 17.0;
+    for (at, width) in [(0.0, 5.0), (7.5, 3.0), (13.0, 1.4)] {
+        let x = x + at;
+        c.polygon([(x, y), (x + width, y), (x + width - lean, y + height), (x - lean, y + height)], #{ fill: color });
+    }
+}
+
+// A soft shadow of what lies on the page.
+pub fn shadow(c, points) {
+    c.art(|| for off in [3.2, 2.2, 1.2] {
+        c.faded(13, || c.moved(off * 0.7, off, || c.polygon(points, #{ fill: 0 })));
+    });
+}
+
+// Bars of a name, as on what a scanner reads.
+pub fn barcode(c, name, x, y, width, height, color) {
+    let chance = ::draw::chance(name);
+    let at = 0.0;
+    while at < width {
+        let bar = (0.6 + 2.0 * chance.draw() * chance.draw()).min(width - at);
+        rect(c, x + at, y, bar, height, #{ fill: color });
+        at += bar + 0.7 + 1.6 * chance.draw();
+    }
+}
+
+// How far the text of a note stands in from its mark.
+pub const NOTE = 7.0;
+
+// The lines of notes, and which of them begin one.
+pub fn noted(c, notes, style, room) {
+    let lines = [];
+    for note in notes {
+        for (i, line) in c.wrap(note, style, room - NOTE).iter().enumerate() {
+            lines.push((i == 0, line));
+        }
+    }
+    lines
+}
+
+// A line of a note: a leaning bar where it begins, and all its lines level behind that.
+pub fn note(c, x, y, line, style, mark) {
+    if line.0 {
+        let tall = style.size * 0.72;
+        c.polygon([(x + 1.5, y - tall), (x + 4.1, y - tall), (x + 2.6, y), (x, y)], #{ fill: mark });
+    }
+    c.text(x + NOTE, y, line.1, style);
+}
+
+// Labels with their values one after the other; returns their height.
+pub fn inline(c, theme, cells, x, y, room, draw) {
+    let label_style = letters("regular", 7.4, theme.muted);
+    let value_style = letters("bold", 8.0, theme.ink);
+    let at = 0.0;
+    let down = 0.0;
+    for (label, value) in cells {
+        let a = c.measure(label, label_style);
+        let b = c.measure(value, value_style);
+        if at > 0.0 && at + a + 2.5 + b > room {
+            at = 0.0;
+            down += 10.2;
+        }
+        if draw {
+            c.text(x + at, y + down + 8.0, label, label_style);
+            c.text(x + at + a + 2.5, y + down + 8.0, value, value_style);
+        }
+        at += a + 2.5 + b + 9.0;
+    }
+    down + 10.8
+}
+
+// A box of a monitor with the space after it.
+const BOX = 11.0;
+// Between the groups of boxes.
+const PAUSE = 3.0;
+
+pub fn boxes_width(count, by) {
+    BOX * count as f64 - 2.0 + PAUSE * ((count - 1).max(0) / by) as f64
+}
+
+// How many fit in a row, in whole groups.
+pub fn boxes_in(room, by) {
+    let count = by;
+    while boxes_width(count + by, by) <= room {
+        count += by;
+    }
+    count
+}
+
+// The boxes of a monitor, leaning, and like paper by night too, so that a pen can write on them;
+// `line` is the color of their frames. Returns their height.
+pub fn monitor(c, theme, line, count, x, y, in_row, by) {
+    let lean = 1.1;
+    for i in 0..count {
+        let at = i % in_row;
+        let l = x + at as f64 * BOX + (at / by) as f64 * PAUSE;
+        let t = y + (i / in_row) as f64 * BOX;
+        let r = l + BOX - 2.0;
+        let b = t + BOX - 2.0;
+        let corners = [(l + lean, t), (r + lean, t), (r - lean, b), (l - lean, b)];
+        c.polygon(corners, #{ fill: theme.outer });
+        c.tick("box", corners, line, theme.accent);
+    }
+    monitor_height(count, in_row)
+}
+
+pub fn monitor_height(count, in_row) {
+    ((count + in_row - 1) / in_row) as f64 * BOX
+}
