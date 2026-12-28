@@ -113,6 +113,24 @@ fn power_threshold_per_level() {
     assert_eq!(of(&pool, BonusKind::Threshold), [(None, -2)]);
 }
 
+/// Core p.69.
+#[test]
+fn only_full_magicians_have_an_astral_initiative() {
+    let rules = rules();
+    let astral = |kind: &str, attributes: &str| {
+        let magic = format!("type = \"magic-type/{kind}\"");
+        let c = Character::from_toml(&magical(BRICK, &magic, attributes)).unwrap();
+        (c.derived(&rules).astral_initiative, c)
+    };
+    let (initiative, c) = astral("magician", "magic = 6\n");
+    let base = c.attribute(&rules, Attribute::Intuition) * 2;
+    assert_eq!(initiative, Some(Initiative { base, dice: 2 }));
+    for kind in ["mystic-adept", "adept", "aspected-magician"] {
+        assert_eq!(astral(kind, "magic = 6\n").0, None, "{kind}");
+    }
+    assert_eq!(astral("technomancer", "resonance = 6\n").0, None);
+}
+
 #[test]
 fn augmented_attributes() {
     let rules = rules();
@@ -136,7 +154,6 @@ fn augmented_attributes() {
     let before = plain.derived(&rules);
     assert_eq!(d.initiative.base, before.initiative.base + 2);
     assert_eq!(d.initiative.dice, 3);
-    assert_eq!(d.astral_initiative, before.astral_initiative);
     assert_eq!(d.physical_limit, (str * 2 + bod + rea).div_ceil(3));
     assert_eq!(d.physical_monitor, bod.div_ceil(2) + 8);
     let body = |c: &Character| c.test_pool(&rules, Test::DamageResistance).base();
@@ -756,7 +773,7 @@ edge = 3
         character.derived(&rules()),
         Derived {
             initiative: Initiative { base: 6, dice: 1 },
-            astral_initiative: Initiative { base: 8, dice: 2 },
+            astral_initiative: None,
             physical_limit: 4,
             mental_limit: 5,
             social_limit: 5,

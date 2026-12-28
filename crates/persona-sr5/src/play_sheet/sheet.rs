@@ -780,13 +780,12 @@ impl Form {
             });
             boxes.collect()
         };
-        let astral = character.magic_attribute(rules) == Some(Attribute::Magic);
         Form {
             attributes: attributes.into_iter().map(value).collect(),
             special_attributes: special.into_iter().map(value).collect(),
             essence: character.essence(rules).to_string(),
             initiative: initiative_text(&d.initiative),
-            astral_initiative: astral.then(|| initiative_text(&d.astral_initiative)),
+            astral_initiative: d.astral_initiative.as_ref().map(initiative_text),
             armor: armor_text(&d),
             combat_tests: combat.map(|(label, dice)| pool(&label, &dice)).collect(),
             attribute_tests: others.map(|(label, dice)| pool(&label, &dice)).collect(),

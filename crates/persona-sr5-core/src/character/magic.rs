@@ -9,6 +9,12 @@ impl Character {
             .filter(|_| !self.burned_out(rules))
     }
 
+    /// Whether the character can project astrally: only full magicians, neither adepts, mystic
+    /// adepts nor aspected magicians (Core p.69).
+    pub(super) fn can_project(&self, rules: &Rules) -> bool {
+        self.magic.as_ref().is_some_and(|m| m.kind == MAGICIAN) && !self.burned_out(rules)
+    }
+
     /// The attribute the magic type came with, also for the burned out.
     pub fn type_attribute(&self, rules: &Rules) -> Option<Attribute> {
         let magic = self.magic.as_ref()?;
@@ -481,7 +487,7 @@ impl Character {
     /// through a Way both (SG-DE p.208 errata).
     pub fn mentor_sides<'a>(&self, rules: &Rules, pick: &'a QualityPick) -> &'a [MentorSide] {
         match self.magic.as_ref().map(|m| m.kind.as_str()) {
-            Some("magic-type/magician" | ASPECTED_MAGICIAN) => &[MentorSide::Magician],
+            Some(MAGICIAN | ASPECTED_MAGICIAN) => &[MentorSide::Magician],
             Some(ADEPT) => &[MentorSide::Adept],
             Some(MYSTIC_ADEPT) if is_way(rules, pick) => &[MentorSide::Magician, MentorSide::Adept],
             Some(MYSTIC_ADEPT) => pick.side.as_slice(),
@@ -526,6 +532,8 @@ pub struct ActivePower<'a> {
 }
 
 pub const ADEPT: &str = "magic-type/adept";
+
+const MAGICIAN: &str = "magic-type/magician";
 
 pub(super) const ASPECTED_MAGICIAN: &str = "magic-type/aspected-magician";
 

@@ -131,16 +131,14 @@ pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
         (label.to_owned(), button(of, label))
     };
     let text = |label: &str, value: String| (label.to_owned(), value.into_any_element());
-    let mut combat = vec![
-        explained(
-            tr!("Initiative"),
-            initiative_text(&d.initiative),
-            character.initiative(rules),
-        ),
-        text(
-            tr!("Astral initiative"),
-            initiative_text(&d.astral_initiative),
-        ),
+    let mut combat = vec![explained(
+        tr!("Initiative"),
+        initiative_text(&d.initiative),
+        character.initiative(rules),
+    )];
+    let astral = d.astral_initiative.as_ref().map(initiative_text);
+    combat.extend(astral.map(|value| text(tr!("Astral initiative"), value)));
+    combat.extend([
         value(
             tr!("Physical monitor"),
             character.monitor(rules, Attribute::Body),
@@ -151,7 +149,7 @@ pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
         ),
         value(tr!("Overflow"), character.overflow(rules)),
         text(tr!("Wound modifier"), wound_text(&d)),
-    ];
+    ]);
     combat.extend(combat_tests(rules, character).map(|(label, dice)| pool(&label, &dice)));
     let mut limits = vec![
         value(
