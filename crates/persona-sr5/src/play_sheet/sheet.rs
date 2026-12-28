@@ -1,9 +1,12 @@
 //! The character as a play sheet needs it, in the terms of the app: finished values and texts,
 //! nothing about how they look. This is what a layout can use; every field has its name there.
 
+use super::archetype::archetype;
 use super::drugs::{drug_notes, habit_text, taken_title};
 use super::*;
-use persona_sr5_core::character::{Formula as CharacterFormula, Unarmed};
+use persona_sr5_core::character::{
+    BasePart, Defending, DefenseWay, Formula as CharacterFormula, Unarmed,
+};
 use persona_sr5_core::rules::{
     ComplexForm as MatrixForm, SpellDuration, SpellType, Sprite as CharacterSprite,
 };
@@ -15,6 +18,9 @@ pub(super) struct Sheet {
     metatype: String,
     /// "Magician", "Technomancer"
     kind: Option<String>,
+    /// What kind of runner it is, a guess: "samurai", "infiltrator", "face", "decker", "rigger",
+    /// "mage", "shaman", "adept" or "technomancer".
+    archetype: &'static str,
     /// The values as they are now; for a drake those of their metahuman form.
     form: Form,
     dracoform: Option<Dracoform>,
@@ -85,17 +91,30 @@ struct Listed {
     remarks: Vec<String>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, PartialEq, Serialize)]
 struct Dice {
     total: i32,
     /// What changes them only sometimes.
     remarks: Vec<String>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, PartialEq, Serialize)]
 struct Test {
     label: String,
     dice: Dice,
+    /// What the dice are made of: "REA + INT + 2".
+    made: String,
+    limit: Option<u8>,
+}
+
+/// A way to move.
+#[derive(Debug, Serialize)]
+struct Movement {
+    label: String,
+    /// In meters: "12 / 24".
+    rate: String,
+    /// Meters per hit.
+    hit: u8,
 }
 
 /// What changes with the form of a drake.
@@ -111,6 +130,8 @@ struct Form {
     armor: String,
     /// Defense, the resistances, Drain.
     combat_tests: Vec<Test>,
+    /// The Defense test for a price in Initiative.
+    defenses: Vec<Test>,
     /// Composure, Memory and the like.
     attribute_tests: Vec<Test>,
     /// Reach and the like.
@@ -121,6 +142,7 @@ struct Form {
     /// Meters per hit.
     sprint: u8,
     run: String,
+    movement: Vec<Movement>,
     /// In kg.
     lift: String,
     carry: String,
@@ -685,6 +707,7 @@ impl Sheet {
             },
             metatype: display_name(rules, "metatypes", &character.metatype),
             kind: magic.map(|m| display_name(rules, "magic-types", &m.kind)),
+            archetype: archetype(rules, character),
             dracoform: dracoform(rules, character),
             weapons: weapons(rules, character),
             skills: skills(rules, character, true),
@@ -755,6 +778,8 @@ impl Form {
         let pool = |label: &str, pool: &DicePool| Test {
             label: label.to_owned(),
             dice: dice(rules, pool),
+            made: made_of(pool, None),
+            limit: None,
         };
         let combat = combat_tests(rules, character);
         let others = attribute_tests(rules, character).into_iter();
@@ -789,11 +814,24 @@ impl Form {
             armor: armor_text(&d),
             combat_tests: combat.map(|(label, dice)| pool(&label, &dice)).collect(),
             attribute_tests: others.map(|(label, dice)| pool(&label, &dice)).collect(),
+            defenses: defenses(rules, character),
             combat_values: extras.collect(),
             limits: limits.into_iter().chain(other).collect(),
             walk: d.walk.to_string(),
             sprint: d.sprint_per_hit,
             run: d.run.to_string(),
+            movement: vec![
+                Movement {
+                    label: tr!("Walk / run").into(),
+                    rate: format!("{} / {}", d.walk, d.run),
+                    hit: d.sprint_per_hit,
+                },
+                Movement {
+                    label: tr!("Swim").into(),
+                    rate: d.swim.to_string(),
+                    hit: d.swim_per_hit,
+                },
+            ],
             lift: d.lift.to_string(),
             carry: d.carry.to_string(),
             physical_monitor: monitor(d.physical_monitor),
@@ -805,6 +843,74 @@ impl Form {
             situational: left_out(rules, &character.situational_dice(rules), &[]),
         }
     }
+}
+
+/// The parts of a pool, and the dice that something else adds: "REA + INT + Blades + 2". `skill`
+/// is the one whose Rating is in it.
+fn made_of(pool: &DicePool, skill: Option<&str>) -> String {
+    let parts = pool.base.iter().filter_map(|(part, n)| {
+        let name = match part {
+            BasePart::Attribute(attribute) => abbreviation(*attribute),
+            BasePart::Armor => tr!("Armor").into(),
+            BasePart::Rating | BasePart::Skillsoft => skill?.to_owned(),
+            _ => return None,
+        };
+        Some((name, *n))
+    });
+    let (names, dice): (Vec<_>, Vec<i32>) = parts.unzip();
+    let text = names.join(" + ");
+    match pool.total() - dice.into_iter().sum::<i32>() {
+        0 => text,
+        less @ ..0 => format!("{text} - {}", -less),
+        more => format!("{text} + {more}"),
+    }
+}
+
+/// The ways to defend for a price in Initiative, a Parry with all the weapons it is the same for.
+fn defenses(rules: &Rules, character: &Character) -> Vec<Test> {
+    let mut all: Vec<(Test, u8, Vec<String>)> = Vec::new();
+    for Defending { way, pool, limit } in character.ways_to_defend(rules) {
+        let skill = way.skill();
+        let skill = skill.map(|(id, detail)| skill_label(rules, id, &detail.map(str::to_owned)));
+        let test = Test {
+            label: match way {
+                DefenseWay::Dodge => tr!("Dodge").into(),
+                DefenseWay::Block => tr!("Block").into(),
+                DefenseWay::Parry { .. } => tr!("Parry").into(),
+                DefenseWay::Full => tr!("Full Defense").into(),
+            },
+            dice: dice(rules, &pool),
+            made: made_of(&pool, skill.as_deref()),
+            limit,
+        };
+        let weapon = match way {
+            DefenseWay::Parry { weapon, .. } => Some(item_name(rules, weapon)),
+            DefenseWay::Block => Some(tr!("empty hands").into()),
+            _ => None,
+        };
+        match all.iter_mut().find(|(other, ..)| *other == test) {
+            Some((.., weapons)) => weapons.extend(weapon.filter(|w| !weapons.contains(w))),
+            None => all.push((test, way.price(), weapon.into_iter().collect())),
+        }
+    }
+    let told = all.into_iter().map(|(mut test, price, weapons)| {
+        let weapons = weapons.join(", ");
+        let told = match (test.limit, weapons.as_str()) {
+            (None, _) => tr!(
+                "-{price} Initiative Score, for the whole Combat Turn",
+                price
+            ),
+            (_, "") => tr!("-{price} Initiative Score, for one melee attack", price),
+            _ => tr!(
+                "-{price} Initiative Score, for one melee attack, with {weapons}",
+                price,
+                weapons
+            ),
+        };
+        test.dice.remarks.insert(0, told);
+        test
+    });
+    told.collect()
 }
 
 /// The character again, as it is while shifted.
@@ -1120,7 +1226,7 @@ fn slave_note(rules: &Rules, character: &Character, pick: &GearPick) -> Option<S
     shown.then(|| format!("{}: {texts}", slave_text(master_title(master))))
 }
 
-fn known_gear<'a>(
+pub(super) fn known_gear<'a>(
     rules: &'a Rules,
     character: &'a Character,
 ) -> impl Iterator<Item = (&'a GearPick, &'a Gear)> {

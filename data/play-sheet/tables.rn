@@ -112,7 +112,7 @@ fn panel_head(c, sheet, section, opening, x, y, width) {
 }
 
 // With a tab for the title and a step at the foot.
-fn panel_ground(c, sheet, x, t, width, b) {
+pub fn panel_ground(c, sheet, x, t, width, b) {
     let theme = sheet.themes.panel;
     let l = x - 7.0;
     let r = x + width + 7.0;

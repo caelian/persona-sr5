@@ -16,7 +16,7 @@
 //            is paired; it adds `deeper` to the height
 // The last three are optional. `sheet` is what layout.rn makes of it.
 
-use crate::page;
+use crate::{art, page};
 
 const GUTTER = 16.0;
 // Above a table that follows another one.
@@ -252,32 +252,48 @@ pub fn draw(c, sheet, chapters) {
             }
         }
     }
+    // Of the page that is open, and where its columns end.
+    let ground = None;
+    let feet = [0.0, 0.0];
     for step in best(c, sheet, chapters(found)) {
         match step.step {
             "page" => {
-                if c.page_number() > 0 {
-                    page::close(c, sheet);
-                }
-                page::open(c, sheet);
+                close(c, sheet, ground, feet);
+                ground = Some(page::open(c, sheet));
+                feet = [sheet.place.top, sheet.place.top];
             }
             "bar" => page::bar(c, sheet, step.chapter, step.number, step.y, step.continued),
-            _ => columns(c, sheet, step),
+            _ => columns(c, sheet, step, feet),
         }
     }
-    page::close(c, sheet);
+    close(c, sheet, ground, feet);
 }
 
-fn columns(c, sheet, step) {
+fn close(c, sheet, ground, feet) {
+    if let Some(ground) = ground {
+        art::rising(c, sheet, ground, feet);
+        page::close(c, sheet);
+    }
+}
+
+// Notes in `feet` where they end.
+fn columns(c, sheet, step, feet) {
     let kind = step.kind;
     let ground = kind.get("ground");
     let all = c.mark();
     for part in step.parts {
         let mark = c.mark();
         let foot = column(c, sheet, part, step.y, step.width);
+        feet[part.column] = foot;
         if ground.is_some() && !kind.paired {
             let ground = ground.unwrap();
             c.beneath(mark, || ground(c, sheet, part.x, step.y, step.width, foot + kind.deeper));
         }
+    }
+    // Across the page.
+    if step.width == sheet.place.wide || kind.paired {
+        feet[0] = step.foot;
+        feet[1] = step.foot;
     }
     if ground.is_some() && kind.paired {
         let ground = ground.unwrap();

@@ -520,20 +520,24 @@ impl Character {
 
     /// Adds the Force of the weapon focus it is (Core p.320, GRW p.319).
     fn focus_dice<'a>(&'a self, weapon: &'a GearPick, attack: &mut AttackValues<'a>) {
-        let focus = weapon.with.iter().find(|p| p.bonded && self.in_use(p));
-        if let (Some(focus), Some(pool)) = (focus, &mut attack.pool) {
-            pool.bonuses.push(Bonus {
-                kind: BonusKind::Dice,
-                scope: Scope::All,
-                when: None,
-                by: focus.rating.unwrap_or(0).into(),
-                source: Source::Gear {
-                    pick: focus,
-                    host: Some(weapon),
-                    device: true,
-                },
-            });
+        if let Some(pool) = &mut attack.pool {
+            pool.bonuses.extend(self.focus_bonus(weapon));
         }
+    }
+
+    pub(super) fn focus_bonus<'a>(&'a self, weapon: &'a GearPick) -> Option<Bonus<'a>> {
+        let focus = weapon.with.iter().find(|p| p.bonded && self.in_use(p))?;
+        Some(Bonus {
+            kind: BonusKind::Dice,
+            scope: Scope::All,
+            when: None,
+            by: focus.rating.unwrap_or(0).into(),
+            source: Source::Gear {
+                pick: focus,
+                host: Some(weapon),
+                device: true,
+            },
+        })
     }
 
     /// The character's ammunition for the weapon, each kind once for every substance in it, at

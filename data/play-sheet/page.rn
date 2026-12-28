@@ -4,7 +4,7 @@ use crate::look::FRAME;
 use crate::pen::{barcode, centered, display, fitted, letters, rect, right, shadow, slivers, tracked};
 
 // Where the band at the top of a page ends.
-const HEAD = 5.0;
+pub const HEAD = 5.0;
 // The height of a bar, and with the space below it.
 const TALL = 20.0;
 pub const BAR = 29.0;
@@ -40,6 +40,7 @@ fn numbered(number) {
     if number < 10 { `0${number}` } else { `${number}` }
 }
 
+// Returns where to draw what lies beneath all that follows.
 pub fn open(c, sheet) {
     let place = sheet.place;
     let theme = sheet.themes.page;
@@ -49,11 +50,13 @@ pub fn open(c, sheet) {
         c.art(|| c.glow((place.width / 2.0, 190.0), 520.0, theme.inner, theme.outer));
     }
     c.art(|| bands(c, sheet));
+    let ground = c.mark();
     if c.page_number() > 1 {
         c.art(|| barcode(c, sheet.name, place.left, 18.5, 60.0, 7.0, theme.muted));
         let file = `${c.tr("Runner file").to_uppercase()}  //  ${sheet.name.to_uppercase()}  //  ${numbered(c.page_number())}`;
         right(c, place.right, 25.0, file, fitted(c, file, tracked("condensed", 7.6, theme.muted, 1.0), 440.0));
     }
+    ground
 }
 
 pub fn close(c, sheet) {
