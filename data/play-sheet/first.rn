@@ -1,0 +1,491 @@
+// The first page, what is needed at the table in every scene: the attributes in the middle, what a
+// fight asks for on both sides of them, and the monitors and tests below. The artwork grows out of
+// the attributes and makes room for text.
+
+use crate::look::FRAME;
+use crate::pen::{barcode, centered, display, fitted, leaning, letters, line, mix, note, noted, rect, right, shadow, slivers, tracked};
+use crate::tables::panel_ground;
+use crate::{art, attributes, page, words};
+
+// The columns beside the attributes.
+const SIDE = 108.0;
+// Between the two halves of the tests.
+const GUTTER = 16.0;
+// The tests of attributes alone that everyone has are always the first ones: Composure, Judge
+// Intentions, Memory.
+const COMMON = 3;
+
+pub fn draw(c, sheet) {
+    let ground = page::open(c, sheet);
+    c.bookmark(c.tr("At the table"));
+    let place = sheet.place;
+    let form = sheet.own.form;
+    let (header, end) = masthead(c, sheet);
+    let top = header + 22.0;
+    let before = c.mark();
+    let block = attributes::draw(c, sheet, form, top);
+    // What needs little room stands beside the attributes, equally tall on both sides.
+    let sides = [fighting(c, form), derived(c, form)];
+    let tall = natural(sides[0]).max(natural(sides[1]));
+    let foot = top + 6.0 + tall;
+    column(c, sheet.themes.panel, sides[0], place.left, top + 6.0, tall);
+    column(c, sheet.themes.panel, sides[1], place.right - SIDE, top + 6.0, tall);
+    c.beneath(before, || for mirrored in [false, true] {
+        side(c, sheet, top - 6.0, foot + 10.0, mirrored);
+    });
+    let below = block.bottom.max(foot + 10.0) + 16.0;
+    let y = monitors(c, sheet, form, below) + 7.0;
+    let rows = tests(c, sheet, form);
+    let rest = panel(c, sheet, rows, y, false);
+
+    // The artwork gives way to text without an edge, down to a trace. What is on a plate lies on
+    // top of it, and so do the boxes of the monitors.
+    let far = 100.0;
+    let shapes = [
+        art::block(-far, -far, end + 2.0, header, 6.0).veil(48.0),
+        art::block(-far, below + 20.0, place.width + far, place.height + far, 0.0).veil(44.0),
+    ];
+    let (open, trace) = sheet.themes.art;
+    let veil = #{ shapes, rest: trace / open };
+    c.beneath(ground, || c.art(|| c.veiled(block.center(), (130.0, 350.0), veil, || c.faded(open, || art::emblem(c, sheet, block)))));
+    page::close(c, sheet);
+    while !rest.is_empty() {
+        page::open(c, sheet);
+        rest = panel(c, sheet, rest, place.top, true);
+        page::close(c, sheet);
+    }
+}
+
+// A panel of the rule books that comes in from the side of the page: a colored field in a dark
+// frame, with a tab on top.
+fn side(c, sheet, top, bottom, mirrored) {
+    let width = sheet.place.width;
+    let theme = sheet.themes.panel;
+    let placed = |points| points.iter().map(|p| (if mirrored { width - p.0 } else { p.0 }, p.1)).collect::<Vec>();
+    let r = sheet.place.left + SIDE + 9.0;
+    let frame = placed([
+        (-3.0, top), (r - 82.0, top), (r - 75.0, top - 7.0), (r - 17.0, top - 7.0),
+        (r, top + 10.0), (r, bottom - 11.0), (r - 11.0, bottom), (-3.0, bottom),
+    ]);
+    shadow(c, frame);
+    c.polygon(frame, #{ fill: FRAME, stroke: theme.accent, width: 0.8 });
+    let r = r - 5.0;
+    let t = top + 5.0;
+    let b = bottom - 5.0;
+    let field = placed([(-3.0, t), (r - 9.0, t), (r, t + 9.0), (r, b - 9.0), (r - 9.0, b), (-3.0, b)]);
+    c.polygon(field, #{ fill: theme.band, stroke: theme.accent, width: 0.8 });
+    barcode(c, sheet.name, if mirrored { width - r + 14.0 } else { r - 66.0 }, top - 4.0, 52.0, 5.5, 0x55555c);
+}
+
+// Name and trade. Returns where they end, down and to the right.
+fn masthead(c, sheet) {
+    let theme = sheet.themes.page;
+    let left = sheet.place.left;
+    c.art(|| barcode(c, sheet.name, left, 19.0, 96.0, 8.0, theme.ink));
+    sticker(c, sheet);
+    let shouted = sheet.name.to_uppercase();
+    let (big, lines) = largest(c, shouted, theme.ink);
+    let y = 34.0 + big.size * 0.76;
+    let widest = 0.0;
+    for (i, words) in lines.iter().enumerate() {
+        if i > 0 { y += big.size * 1.12; }
+        c.text(left - 1.0, y, words, big);
+        widest = widest.max(c.measure(words, big));
+    }
+    // What the character is, on a plate; metatype and kind behind it.
+    let title = sheet.trade.title.to_uppercase();
+    let style = display(c, title, 9.5, theme.on_accent, 0.4);
+    let top = y + 5.0;
+    let end = left + c.measure(title, style) + 17.0;
+    let bottom = top + 17.0;
+    c.polygon([(left, top), (end + 4.0, top), (end, bottom), (left + 5.0, bottom), (left, top + 12.0)], #{ fill: theme.accent });
+    c.text(left + 8.0, top + 12.0, title, style);
+    slivers(c, end + 7.0, top, 17.0, theme.accent);
+    let about = [words::text(sheet.own, "metatype").to_uppercase()];
+    let kind = words::text(sheet.own, "kind").to_uppercase();
+    if kind != "" && kind != title {
+        about.push(kind);
+    }
+    let about = words::joined(about, " / ");
+    let small = fitted(c, about, leaning(tracked("condensed", 10.0, theme.accent, 0.5)), 262.0 - end - 25.0);
+    let far = end + 25.0 + c.text(end + 25.0, top + 12.5, about, small);
+    (bottom, far.max(left + widest))
+}
+
+// The motto of the trade, over the edge of the page.
+fn sticker(c, sheet) {
+    let dark = sheet.themes.dark;
+    let motto = sheet.trade.motto;
+    let style = leaning(tracked("condensed", 11.0, dark.ink, 0.3));
+    let l = sheet.place.right - c.measure(motto, style);
+    let r = sheet.place.width + 3.0;
+    let t = 27.0;
+    let b = t + 18.0;
+    let shape = [(l - 22.0, t), (r, t), (r, b), (l - 27.0, b)];
+    shadow(c, shape);
+    c.polygon(shape, #{ fill: FRAME, stroke: dark.accent, width: 0.8 });
+    c.polygon([(l - 22.0, t), (l - 12.0, t), (l - 17.0, b), (l - 27.0, b)], #{ fill: sheet.themes.lead.0 });
+    c.text(l, t + 12.8, motto, style);
+}
+
+// The largest letters that fit, on as many lines as that takes.
+fn largest(c, name, color) {
+    let size = 40.0;
+    while size >= 9.0 {
+        let style = display(c, name, size, color, 0.0);
+        let lines = c.wrap(name, style, 225.0);
+        if style.size * 1.12 * lines.len() as f64 <= 54.0 && lines.iter().all(|words| c.measure(words, style) <= 225.0) {
+            return (style, lines);
+        }
+        size -= 1.0;
+    }
+    (fitted(c, name, display(c, name, 9.0, color, 0.0), 225.0), [name])
+}
+
+// The title in the tab of a panel, and the line below it.
+fn titled(c, theme, x, y, width, title) {
+    let title = title.to_uppercase();
+    c.text(x, y + 9.6, title, display(c, title, 10.5, theme.accent, 0.0));
+    line(c, (x, y + 14.5), (x + width, y + 14.5), theme.accent, 0.9);
+}
+
+// A box with a corner cut off at the lower right.
+fn plate(c, x, y, width, height, color) {
+    let r = x + width;
+    let b = y + height;
+    c.polygon([(x, y), (r, y), (r, b - 5.0), (r - 5.0, b), (x, b)], #{ fill: color });
+}
+
+// The letters of what is said about a test.
+fn told(theme) {
+    letters("regular", 7.4, mix(theme.muted, theme.ink, 0.3))
+}
+
+fn half(sheet) {
+    (sheet.place.wide - GUTTER) / 2.0
+}
+
+// The tests with the lines of their notes: Defense, the ways to defend for a price, and the others.
+fn tests(c, sheet, form) {
+    let all = form.combat_tests.iter().take(1).collect::<Vec>();
+    all.extend(form.defenses);
+    all.extend(form.combat_tests.iter().skip(1));
+    // Where another kind of tests begins.
+    let others = all.len();
+    all.extend(form.attribute_tests.iter().skip(COMMON));
+    let small = told(sheet.themes.panel);
+    all.iter().enumerate().map(|(i, test)| {
+        let lines = noted(c, test.dice.remarks, small, half(sheet) - 32.0);
+        #{ test, lines, tall: (14.5 + 9.0 * lines.len() as f64).max(16.0), captioned: i == others }
+    }).collect::<Vec>()
+}
+
+// The first `count` rows on two halves of about the same height: how many are on the first one, and
+// the height of the higher one.
+fn halves(rows, count) {
+    let height = |from, to| {
+        let tall = 0.0;
+        for i in from..to {
+            tall += rows[i].tall + 1.5 + if i > from && rows[i].captioned { 17.0 } else { 0.0 };
+        }
+        tall
+    };
+    let best = (count, height(0, count));
+    for i in (1..count).iter().rev() {
+        let higher = height(0, i).max(height(i, count));
+        if higher <= best.1 {
+            best = (i, higher);
+        }
+    }
+    best
+}
+
+// Every note has a line of its own. Returns the tests that the page has no room for.
+fn panel(c, sheet, rows, top, continued) {
+    let theme = sheet.themes.panel;
+    let place = sheet.place;
+    let ground = c.mark();
+    let width = half(sheet);
+    let count = rows.len();
+    while count > 1 && top + 29.5 + halves(rows, count).1 > place.foot - 12.0 {
+        count -= 1;
+    }
+    let title = c.tr("Defense");
+    titled(c, theme, place.left, top + 4.0, width, if continued { `${title}, ${c.tr("continued")}` } else { title });
+    let (split, tall) = halves(rows, count);
+    for (x, from, to) in [(place.left, 0, split), (place.left + width + GUTTER, split, count)] {
+        // The second one below the shoulder of the panel.
+        let y = top + 23.0;
+        for i in from..to {
+            if rows[i].captioned {
+                y += if i > from { 17.0 } else { 0.0 };
+                caption(c, theme, x, y - 11.6, width, c.tr("Other tests"));
+            }
+            if (i - from) % 2 == 0 {
+                rect(c, x, y, width, rows[i].tall, #{ fill: theme.stripe });
+            }
+            test(c, theme, rows[i], x, y, width);
+            y += rows[i].tall + 1.5;
+        }
+    }
+    c.beneath(ground, || panel_ground(c, sheet, place.left, top, place.wide, top + tall + 29.5));
+    rows.iter().skip(count).collect::<Vec>()
+}
+
+fn caption(c, theme, x, y, width, title) {
+    let title = title.to_uppercase();
+    let end = x + c.text(x, y + 8.0, title, leaning(tracked("condensed", 10.0, theme.accent, 0.6))) + 6.0;
+    line(c, (end, y + 4.6), (x + width, y + 4.6), theme.accent, 0.7);
+}
+
+fn test(c, theme, row, x, y, width) {
+    let test = row.test;
+    let small = told(theme);
+    plate(c, x, y, 23.0, 16.0, theme.accent);
+    centered(c, x + 11.5, y + 12.7, `${test.dice.total}`, letters("condensed", 13.5, theme.on_accent));
+    let end = x + width - 5.0;
+    if let Some(limit) = words::shown(test, "limit") {
+        let number = letters("condensed", 11.5, theme.ink);
+        right(c, end, y + 11.4, limit, number);
+        end -= c.measure(limit, number) + 3.0;
+        let label = c.tr("Limit");
+        right(c, end, y + 11.0, label, small);
+        end -= c.measure(label, small) + 6.0;
+    }
+    let left = x + 29.0;
+    let from = left + c.text(left, y + 11.0, test.label, fitted(c, test.label, letters("bold", 9.0, theme.ink), end - left)) + 7.0;
+    if test.made != "" {
+        c.text(from, y + 11.0, test.made, fitted(c, test.made, tracked("condensed", 9.4, theme.accent, 0.2), end - from));
+    }
+    for (i, line) in row.lines.iter().enumerate() {
+        note(c, left, y + 19.5 + 9.0 * i as f64, line, small, theme.accent);
+    }
+}
+
+// A row beside the attributes, `tall` as it is by itself. Its `kind` says how it looks:
+//   cells   (label, value) beside each other
+//   test    one of these with the label at the left, and the lines of its remarks
+//   way     a label with two values, a row of a table; `heads` on the first one
+fn row(kind, cells, tall) {
+    #{ kind, cells, tall, title: None, heads: None, lines: [] }
+}
+
+// What its title and remarks take, however tall the values are.
+fn fixed(row, first) {
+    let title = if row.title.is_none() { 0.0 } else if first { 19.0 } else { 24.0 };
+    title + if row.heads.is_some() { 8.0 } else { 0.0 } + 8.6 * row.lines.len() as f64 + 3.0
+}
+
+fn natural(rows) {
+    let all = 0.0;
+    for (i, row) in rows.iter().enumerate() { all += fixed(row, i == 0) + row.tall; }
+    all
+}
+
+// Combat and movement.
+fn fighting(c, form) {
+    let short = |value| value.replace(" + ", "+");
+    let rows = [row("cells", [(c.tr("Initiative"), short(form.initiative))], 36.0)];
+    rows[0].title = Some(c.tr("Combat"));
+    if let Some(astral) = words::shown(form, "astral_initiative") {
+        rows.push(row("cells", [(c.tr("Astral Initiative"), short(astral))], 29.0));
+    }
+    let more = [(c.tr("Armor"), form.armor)];
+    more.extend(form.combat_values.iter().map(|v| (v.label, v.value)));
+    rows.extend(in_rows(more, 2, 29.0));
+    for (i, way) in form.movement.iter().enumerate() {
+        let next = row("way", [(way.label, way.rate), ("", `+${way.hit}`)], 18.0);
+        if i == 0 {
+            next.title = Some(c.tr("Movement"));
+            next.heads = Some(["m", c.tr("m / hit")]);
+        }
+        rows.push(next);
+    }
+    rows
+}
+
+// Limits, and what else derives from attributes.
+fn derived(c, form) {
+    let rows = in_rows(form.limits.iter().map(|l| (l.label, l.value)).collect::<Vec>(), 3, 32.0);
+    rows[0].title = Some(c.tr("Limits"));
+    for (i, test) in form.attribute_tests.iter().take(COMMON).enumerate() {
+        let next = row("test", [(test.label, `${test.dice.total}`)], 19.0);
+        next.lines = noted(c, test.dice.remarks, remark(0), SIDE - 11.0);
+        if i == 0 {
+            next.title = Some(c.tr("Derived"));
+        }
+        rows.push(next);
+    }
+    rows.push(row("cells", [(c.tr("Lift / carry"), `${form.lift} / ${form.carry} kg`)], 29.0));
+    rows
+}
+
+fn in_rows(cells, count, tall) {
+    let rows = [];
+    let at = 0;
+    while at < cells.len() {
+        rows.push(row("cells", cells.iter().skip(at).take(count).collect::<Vec>(), tall));
+        at += count;
+    }
+    rows
+}
+
+fn remark(color) {
+    letters("regular", 7.2, color)
+}
+
+// A column beside the attributes, whose rows share its height.
+fn column(c, theme, rows, x, y, tall) {
+    let still = 0.0;
+    for (i, row) in rows.iter().enumerate() { still += fixed(row, i == 0); }
+    let stretch = (tall - still) / (natural(rows) - still);
+    for (i, row) in rows.iter().enumerate() {
+        if let Some(title) = row.title {
+            y += if i > 0 { 5.0 } else { 0.0 };
+            titled(c, theme, x, y, SIDE, title);
+            y += 19.0;
+        }
+        // Where the values of a table end.
+        let ends = [x + SIDE - 27.0, x + SIDE - 6.0];
+        if let Some(heads) = row.heads {
+            for k in 0..2 { right(c, ends[k], y + 4.6, heads[k], fitted(c, heads[k], letters("regular", 6.6, theme.muted), 18.0)); }
+            y += 8.0;
+        }
+        let tall = row.tall * stretch;
+        match row.kind {
+            "cells" => cells(c, theme, row.cells, x, y, tall),
+            "way" => {
+                bar(c, theme, x, y, SIDE, tall);
+                let (label, value) = row.cells[0];
+                let number = letters("condensed", 15.0, theme.ink);
+                let room = ends[0] - c.measure(value, number) - x - 10.0;
+                let name = letters("bold", 8.4, theme.ink);
+                let small = letters("bold", 7.0, theme.ink);
+                let lines = if c.fit(label, name, room) < 7.0 { c.wrap(label, small, room) } else { [label] };
+                if lines.len() == 2 {
+                    for (i, line) in lines.iter().enumerate() { c.text(x + 7.0, y + tall / 2.0 - 1.4 + 7.6 * i as f64, line, fitted(c, line, small, room)); }
+                } else {
+                    c.text(x + 7.0, y + tall / 2.0 + 3.0, label, fitted(c, label, name, room));
+                }
+                for k in 0..2 { right(c, ends[k], y + tall / 2.0 + 5.4, row.cells[k].1, number); }
+            }
+            _ => {
+                let middle = y + tall / 2.0;
+                let (label, value) = row.cells[0];
+                bar(c, theme, x, y, SIDE, tall + 8.6 * row.lines.len() as f64);
+                let number = letters("condensed", 17.0, theme.ink);
+                right(c, x + SIDE - 7.0, middle + 6.1, value, number);
+                c.text(x + 7.0, middle + 3.0, label, fitted(c, label, letters("bold", 8.4, theme.ink), SIDE - 18.0 - c.measure(value, number)));
+                for line in row.lines {
+                    note(c, x + 7.0, y + tall + 4.6, line, remark(mix(theme.muted, theme.ink, 0.3)), theme.accent);
+                    y += 8.6;
+                }
+            }
+        }
+        y += tall + 3.0;
+    }
+}
+
+// A plate that begins with the accent.
+fn bar(c, theme, x, y, width, tall) {
+    plate(c, x, y, width, tall, theme.tint);
+    rect(c, x, y, 2.4, tall, #{ fill: theme.accent });
+}
+
+fn cells(c, theme, cells, x, y, tall) {
+    let wide = (SIDE - 3.0 * (cells.len() - 1) as f64) / cells.len() as f64;
+    for (label, value) in cells {
+        bar(c, theme, x, y, wide, tall);
+        c.text(x + 6.0, y + 8.8, label, fitted(c, label, letters("regular", 7.2, theme.muted), wide - 8.0));
+        let number = fitted(c, value, letters("condensed", (tall - 11.0).min(27.0), theme.ink), wide - 9.0);
+        c.text(x + 6.0, y + 9.4 + (tall - 9.4) / 2.0 + number.size * 0.36, value, number);
+        x += wide + 3.0;
+    }
+}
+
+// The condition monitors as tracks across the page, to tick on paper or on a screen. Returns where
+// they end.
+fn monitors(c, sheet, form, top) {
+    let theme = sheet.themes.page;
+    let place = sheet.place;
+    track(c, sheet, top, c.tr("Physical"), "physical", form.physical_monitor, form.overflow);
+    let free = track(c, sheet, top + 23.0, c.tr("Stun"), "stun", form.stun_monitor, 0);
+    let y = top + 46.0;
+    let remarks = [c.tr("Wounds: {modifier}").replace("{modifier}", form.wound_modifier)];
+    if form.compensators > 0 {
+        remarks.push(c.tr("Compensators: {count} boxes ignored").replace("{count}", `${form.compensators}`));
+    }
+    remarks.extend(form.situational.clone());
+    // Beside the shorter track if they fit there.
+    let small = letters("regular", 7.6, theme.ink);
+    let beside = noted(c, remarks, small, place.right - free - 12.0);
+    if beside.len() <= 2 {
+        let first = y - 23.0 + if beside.len() == 1 { 12.6 } else { 8.0 };
+        for (i, line) in beside.iter().enumerate() {
+            note(c, free + 12.0, first + 9.4 * i as f64, line, small, theme.accent);
+        }
+        return y;
+    }
+    let wide = (place.wide - GUTTER) / 2.0;
+    let half = (remarks.len() + 1) / 2;
+    let foot = y;
+    for (x, part) in [(place.left, remarks.iter().take(half)), (place.left + wide + GUTTER, remarks.iter().skip(half))] {
+        for (i, line) in noted(c, part.collect::<Vec>(), small, wide).iter().enumerate() {
+            note(c, x, y + 7.5 + 9.4 * i as f64, line, small, theme.accent);
+            foot = foot.max(y + 9.4 * (i + 1) as f64);
+        }
+    }
+    foot
+}
+
+// Returns where it ends.
+fn track(c, sheet, y, title, key, boxes, overflow) {
+    let theme = sheet.themes.page;
+    let place = sheet.place;
+    let left = place.left;
+    let tall = 18.0;
+    let lean = 3.0;
+    let start = left + 72.0;
+    c.polygon([(left, y), (start - 5.0, y), (start - 5.0 - lean, y + tall), (left + 5.0, y + tall), (left, y + tall - 5.0)], #{ fill: theme.accent });
+    let title = title.to_uppercase();
+    c.text(left + 5.5, y + 12.2, title, fitted(c, title, display(c, title, 8.4, theme.on_accent, 0.0), 53.0));
+
+    let gap = 5.0;
+    let groups = boxes.iter().filter(|b| words::shown(b, "modifier").is_some()).count();
+    let word = if overflow > 0 { 40.0 } else { 0.0 };
+    let all = (boxes.len() + overflow).max(1) as f64;
+    let step = ((place.right - start - word - gap * groups as f64) / all).min(21.0);
+    let corners = |x| [(x + lean, y), (x + step - 1.6 + lean, y), (x + step - 1.6, y + tall), (x, y + tall)];
+    let x = start - lean;
+    for (i, cell) in boxes.iter().enumerate() {
+        let shape = corners(x);
+        let modifier = words::text(cell, "modifier");
+        let marked = modifier != "";
+        let penalty = |color| {
+            if marked {
+                let number = fitted(c, modifier, letters("condensed", 12.0, color), step - 5.0);
+                centered(c, x + (step - 1.6 + lean) / 2.0, y + tall / 2.0 + number.size * 0.36, modifier, number);
+            }
+        };
+        c.polygon(shape, #{ fill: theme.outer });
+        if marked {
+            c.polygon(shape, #{ fill: theme.tint });
+        }
+        penalty(theme.accent);
+        let line = if cell.ignored { theme.rule } else { theme.ink };
+        // Its penalty counts from when it is ticked, so it has to stay readable.
+        c.tick_under(`${key}-${i}`, shape, (line, theme.accent), || penalty(theme.on_accent));
+        x += step + if marked { gap } else { 0.0 };
+    }
+    if overflow > 0 {
+        let label = c.tr("Overflow");
+        c.text(x + 6.0, y + 12.0, label, fitted(c, label, letters("regular", 7.0, theme.ink), word - 8.0));
+        x += word;
+    }
+    for i in 0..overflow {
+        c.polygon(corners(x), #{ fill: theme.outer });
+        c.tick(`overflow-${i}`, corners(x), theme.muted, theme.muted);
+        x += step;
+    }
+    x
+}

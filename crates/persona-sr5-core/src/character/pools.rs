@@ -223,6 +223,20 @@ impl Character {
         self.skill_pool(rules, s, detail, s.attribute, Some(attack))
     }
 
+    /// The skill's dice as far as they help the Defense Test that it is added to; `None` like
+    /// `dice_pool`.
+    pub(super) fn defense_skill_pool<'a>(
+        &'a self,
+        rules: &'a Rules,
+        skill: &str,
+        detail: Option<&str>,
+        specializations: &[String],
+    ) -> Option<DicePool<'a>> {
+        let s = rules.skills.iter().find(|s| s.id == skill)?;
+        let against = Some(Against::Attack(specializations));
+        self.skill_pool(rules, s, detail, Attribute::Reaction, against)
+    }
+
     /// The dice to fire a vehicle's weapon by remote control or by hand (Core p.183, GRW p.186);
     /// `None` like `dice_pool`.
     pub(super) fn gunnery_pool<'a>(
@@ -880,6 +894,15 @@ impl Character {
         clamped(values.iter().map(|b| b.by).max().unwrap_or(0))
     }
 
+    /// Elves and trolls do (Core p.137, GRW p.137), and so their variants.
+    fn swims_far(&self, rules: &Rules) -> bool {
+        let base = rules
+            .metatype(&self.metatype)
+            .and_then(|m| m.variant_of.as_deref());
+        let base = base.unwrap_or(&self.metatype);
+        ["metatype/elf", "metatype/troll"].contains(&base)
+    }
+
     /// Core p.101, p.162 and p.169, from the augmented ratings and the effects.
     /// Test pools are [`Self::test_pool`].
     pub fn derived(&self, rules: &Rules) -> Derived {
@@ -914,6 +937,8 @@ impl Character {
                     .map_or(0, |m| m.sprint_per_hit),
                 Stat::SprintPerHit,
             ),
+            swim: (a(Attribute::Agility).saturating_add(str)).div_ceil(2),
+            swim_per_hit: if self.swims_far(rules) { 2 } else { 1 },
             armor: self.armor(rules).total(),
             hardened_armor: stat(0, Stat::HardenedArmor),
             hardened_mystic_armor: stat(0, Stat::HardenedMysticArmor),
@@ -954,6 +979,10 @@ pub struct Derived {
     pub run: u8,
     /// Meters added to `run` per hit on a Sprint test.
     pub sprint_per_hit: u8,
+    /// Meters per Combat Turn (Core p.137, GRW p.137).
+    pub swim: u8,
+    /// Meters added to `swim` per hit on a Swimming test.
+    pub swim_per_hit: u8,
     pub armor: u8,
     /// The part of `armor` that is hardened.
     pub hardened_armor: u8,

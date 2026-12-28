@@ -1,9 +1,12 @@
 // The play sheet of Persona. `given` is #{ sheet, trade, look, paper }: the character as the app
 // tells it, what kind of runner it is, "day", "night" or "ink", and the size of a page in points.
 
+mod art;
+mod attributes;
 mod cards;
 mod combat;
 mod dracoform;
+mod first;
 mod flow;
 mod look;
 mod magic;
@@ -23,6 +26,7 @@ pub fn draw(c, given) {
     let trade = look::trade(c, given.trade);
     // What all modules draw with: `own` is what the character has.
     let sheet = #{ own, name: words::text(own, "name"), trade, themes: look::themes(trade, given.look), place: page::places(given.paper.0, given.paper.1) };
+    first::draw(c, sheet);
     flow::draw(c, sheet, |pages| chapters(c, sheet));
 }
 

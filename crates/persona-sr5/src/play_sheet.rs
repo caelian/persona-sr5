@@ -13,6 +13,7 @@ use serde::{Deserialize, Serialize};
 use std::cell::Cell;
 use std::fmt::Display;
 
+mod archetype;
 mod sheet;
 use sheet::Sheet;
 
@@ -310,6 +311,7 @@ async fn write_sheet(
 mod tests {
     use super::*;
     use persona_sr5_core::character::Contact;
+    use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 
     fn contact(name: &str) -> Contact {
         Contact {
@@ -349,6 +351,14 @@ mod tests {
         assert!(line[..line.find("</tr>").unwrap()].contains("4321"));
     }
 
+    #[derive(Serialize)]
+    struct Given {
+        sheet: Sheet,
+        trade: &'static str,
+        look: &'static str,
+        paper: (f32, f32),
+    }
+
     /// A script finds a mistake only where it runs, so this one has something of all chapters.
     #[test]
     fn the_layout_in_rune_draws_all_chapters() {
@@ -385,13 +395,6 @@ mod tests {
         drake.qualities = vec![toml::from_str(quality).unwrap()];
         assert!(drake.check(&rules).is_empty(), "{:?}", drake.check(&rules));
 
-        #[derive(Serialize)]
-        struct Given {
-            sheet: Sheet,
-            trade: &'static str,
-            look: &'static str,
-            paper: (f32, f32),
-        }
         let folder = persona_sr5_core::rules::data_dir().join("play-sheet");
         for (trade, look, paper, language) in [
             ("technomancer", "day", (595.0, 842.0), Language::English),
@@ -422,6 +425,7 @@ mod tests {
                     }));
                 }
                 for chapter in [
+                    "At the table",
                     "Combat",
                     "Skills",
                     "Magic",
@@ -432,6 +436,51 @@ mod tests {
                     assert!(titles.contains(&tr(chapter)), "{chapter}: {titles:?}");
                 }
             });
+        }
+    }
+
+    #[test]
+    fn the_first_page_suits_each_trade_and_goes_on_for_many_tests() {
+        static PANELS: AtomicUsize = AtomicUsize::new(0);
+        let count_panels = |text: &str| {
+            PANELS.fetch_add((text == "Defense").into(), Relaxed);
+            text.to_owned()
+        };
+        let (rules, character) = rules_and_human();
+        let mut crowded = character.clone();
+        let skills = ["gymnastics", "unarmed-combat", "blades", "clubs"];
+        crowded.skills.extend(skills.map(|skill| SkillPick {
+            id: format!("skill/{skill}"),
+            rating: 3,
+            ..Default::default()
+        }));
+        let weapons = ["combat-axe", "knife", "sword", "katana", "club"];
+        let weapons = weapons.map(|id| toml::from_str(&format!("id = \"weapon/{id}\"")).unwrap());
+        crowded.gear.extend(weapons);
+        let folder = persona_sr5_core::rules::data_dir().join("play-sheet");
+        let one = [
+            "samurai",
+            "infiltrator",
+            "decker",
+            "rigger",
+            "shaman",
+            "adept",
+        ];
+        let one = one.map(|trade| (trade, &character, 792.0, 1));
+        // A low page is full sooner.
+        for (trade, character, height, panels) in
+            one.into_iter().chain([("adept", &crowded, 560.0, 2)])
+        {
+            let given = Given {
+                sheet: Sheet::of(&rules, character),
+                trade,
+                look: "day",
+                paper: (612.0, height),
+            };
+            PANELS.store(0, Relaxed);
+            let pdf = persona_sr5_print::draw(&folder, &given, count_panels, "A", false);
+            pdf.unwrap_or_else(|error| panic!("{trade}: {error}"));
+            assert_eq!(PANELS.load(Relaxed), panels, "{trade}");
         }
     }
 

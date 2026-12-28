@@ -1,0 +1,373 @@
+// The artwork behind a sheet: it grows out of a block, in straight lines, and comes from the name of
+// the character, so that no two look the same.
+
+use crate::page;
+use crate::pen::{line, rect};
+
+const TAU = 6.283185307179586;
+const PI = 3.141592653589793;
+// How far out it goes.
+const FAR = 330.0;
+// The steps in which it gives way to what is in a block.
+const VEILS = 24;
+
+// A box with its corners cut off, and the rings of the same shape around it. Parts of the way
+// around are measured on one of these, so that the same part lies outwards on the next.
+struct Block { left, top, right, bottom, cut, lengths, whole }
+
+pub fn block(left, top, right, bottom, cut) {
+    let b = Block { left, top, right, bottom, cut, lengths: [], whole: 0.0 };
+    b.lengths = sides(b.ring(60.0));
+    for long in b.lengths { b.whole += long; }
+    b
+}
+
+fn sides(ring) {
+    let all = [];
+    for i in 0..8 {
+        let a = ring[i];
+        let b = ring[(i + 1) % 8];
+        let x = a.0 - b.0;
+        let y = a.1 - b.1;
+        all.push((x * x + y * y).sqrt());
+    }
+    all
+}
+
+impl Block {
+    fn center(self) {
+        ((self.left + self.right) / 2.0, (self.top + self.bottom) / 2.0)
+    }
+
+    // The corners at a distance, clockwise from the top edge.
+    fn ring(self, out) {
+        let l = self.left - out;
+        let t = self.top - out;
+        let r = self.right + out;
+        let b = self.bottom + out;
+        // The cut edge moves out as far as the others.
+        let cut = self.cut + out * 0.5857864376269049;
+        [(l + cut, t), (r - cut, t), (r, t + cut), (r, b - cut), (r - cut, b), (l + cut, b), (l, b - cut), (l, t + cut)]
+    }
+
+    fn length(self, out) {
+        let whole = 0.0;
+        for long in sides(self.ring(out)) { whole += long; }
+        whole
+    }
+
+    // The points at these parts of the way around a ring.
+    fn along(self, out, parts) {
+        let ring = self.ring(out);
+        let all = [];
+        for part in parts { all.push(self.on(ring, part)); }
+        all
+    }
+
+    fn at(self, out, part) {
+        self.on(self.ring(out), part)
+    }
+
+    fn on(self, ring, part) {
+        let rest = (part - part.floor()) * self.whole;
+        let i = 0;
+        while i < 7 && rest > self.lengths[i] {
+            rest -= self.lengths[i];
+            i += 1;
+        }
+        let a = ring[i];
+        let b = ring[(i + 1) % 8];
+        let t = (rest / self.lengths[i]).min(1.0);
+        (a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t)
+    }
+
+    // The way along a ring from one part to another, around its corners.
+    fn way(self, out, from, to) {
+        let steps = ((to - from) * 160.0).ceil().max(1.0) as i64;
+        let parts = [];
+        for i in 0..=steps { parts.push(from + (to - from) * i as f64 / steps as f64); }
+        self.along(out, parts)
+    }
+
+    // The steps in which the artwork gives way to what is in this block.
+    fn veil(self, soft) {
+        let shapes = [];
+        for k in 0..VEILS { shapes.push(self.ring(soft * (1.0 - k as f64 / (VEILS - 1) as f64))); }
+        shapes
+    }
+}
+
+pub fn emblem(c, sheet, block) {
+    let chance = ::draw::chance(sheet.name);
+    let color = sheet.themes.page.accent;
+    (sheet.trade.artwork)(c, chance, block, color)
+}
+
+// On the other pages it rises from the foot where they are empty: `feet` is where their columns end.
+// None of it is under text, as even a trace there costs contrast.
+pub fn rising(c, sheet, ground, feet) {
+    let place = sheet.place;
+    let x = place.width / 2.0;
+    let foot = place.foot;
+    let source = block(x - 60.0, foot - 24.0, x + 60.0, foot + 60.0, 18.0);
+    // Each column by itself: beside a short one the artwork stands higher.
+    let shapes = [
+        block(-100.0, -100.0, x, feet[0] + 12.0, 0.0).veil(60.0),
+        block(x, -100.0, place.width + 100.0, feet[1] + 12.0, 0.0).veil(60.0),
+    ];
+    let open = sheet.themes.art.0 * sheet.trade.quieter;
+    let between = [(0.0, page::HEAD), (place.width, page::HEAD), (place.width, foot), (0.0, foot)];
+    let grown = || c.moved(-0.8 * x, -0.8 * foot, || c.scaled(1.8, 1.8, || c.faded(open, || emblem(c, sheet, source))));
+    c.beneath(ground, || c.art(|| c.veiled((x, foot), (380.0, 900.0), #{ shapes, rest: 0.0 }, || c.clipped(between, grown))));
+}
+
+fn pick(chance, count) {
+    (chance.draw() * count as f64) as i64
+}
+
+fn polar(center, radius, angle) {
+    (center.0 + radius * angle.sin(), center.1 - radius * angle.cos())
+}
+
+fn diamond(c, at, r, paint) {
+    c.polygon([(at.0, at.1 - r), (at.0 + r, at.1), (at.0, at.1 + r), (at.0 - r, at.1)], paint);
+}
+
+// Rays, and the cuts of a blade across them.
+pub fn rising_sun(c, chance, block, color) {
+    let center = block.center();
+    let half = TAU / 28.0 / 4.0;
+    c.faded(55, || for i in 0..28 {
+        let a = TAU * i as f64 / 28.0;
+        c.polygon([center, polar(center, 900.0, a - half), polar(center, 900.0, a + half)], #{ fill: color });
+    });
+    for i in 0..9 {
+        // Past the block, all from about the same side.
+        let side = if i % 2 == 0 { 1.0 } else { -1.0 };
+        let middle = polar(center, side * (125.0 + 28.0 * i as f64 * chance.draw()), 5.6);
+        let along = 0.95 + 0.16 * chance.draw();
+        let half = 130.0 + 150.0 * chance.draw();
+        let across = along + PI / 2.0;
+        let thick = 1.2 + 3.4 * chance.draw();
+        c.polygon([
+            polar(middle, half, along), polar(middle, thick, across),
+            polar(middle, half * 0.8, along + PI), polar(middle, thick * 0.4, across + PI),
+        ], #{ fill: color });
+    }
+}
+
+// The parts of a lock around what it guards, each with its own notches.
+pub fn tumblers(c, chance, block, color) {
+    let out = 13.0;
+    while out < FAR {
+        let thick = [1.0, 1.6, 4.0, 8.0][pick(chance, 4)];
+        let start = chance.draw();
+        let at = start;
+        while at < start + 0.98 {
+            let to = (at + 0.03 + 0.2 * chance.draw()).min(start + 0.99);
+            c.path(block.way(out, at, to), #{ stroke: color, width: thick });
+            if pick(chance, 2) == 0 {
+                line(c, block.at(out, to), block.at(out + 11.0, to), color, 1.6);
+            }
+            at = to + 0.008 + 0.03 * chance.draw();
+        }
+        out += 12.0 + 6.0 * chance.draw();
+    }
+}
+
+// Stepped frames and diamonds between them, like the front of a grand hotel.
+pub fn deco(c, chance, block, color) {
+    let size = 22.0 + 2.0 * pick(chance, 3) as f64;
+    let out = 11.0;
+    while out < FAR {
+        for (more, width) in [(0.0, 2.2), (3.5, 0.6)] {
+            c.polygon(block.ring(out + more), #{ stroke: color, width });
+        }
+        let middle = out + 3.5 + size / 2.0;
+        // By fours, so that all sides look the same.
+        let count = (block.length(middle) / size / 4.0).round() * 4.0;
+        let parts = [];
+        for k in 0..count as i64 { parts.push(k as f64 / count); }
+        for at in block.along(middle, parts) {
+            diamond(c, at, size * 0.5, #{ stroke: color, width: 1.1 });
+            diamond(c, at, size * 0.34, #{ stroke: color, width: 0.5 });
+            diamond(c, at, size * 0.17, #{ fill: color });
+        }
+        out += size + 7.0;
+    }
+}
+
+// Conductors that leave the block, turn by an eighth and end in a square pad.
+pub fn traces(c, chance, block, color) {
+    let count = 132;
+    for i in 0..count {
+        let part = i as f64 / count as f64;
+        let out = 0.0;
+        let points = [block.at(out, part)];
+        // Along with its neighbors, so that they don't cross.
+        let step = if (i / 6) % 2 == 0 { 1.0 } else { -1.0 } / count as f64;
+        for _ in 0..2 + pick(chance, 4) {
+            out += 9.0 + 42.0 * chance.draw();
+            points.push(block.at(out, part));
+            part += step;
+            out += block.length(out) * step.abs();
+            points.push(block.at(out, part));
+        }
+        let wide = i % 6 == 0;
+        let end = points[points.len() - 1];
+        c.path(points, #{ stroke: color, width: if wide { 2.0 } else { 0.8 } });
+        let half = if wide { 3.2 } else { 2.0 };
+        rect(c, end.0 - half, end.1 - half, 2.0 * half, 2.0 * half, #{ fill: color });
+    }
+}
+
+// A drawing board: a grid, the outlines of a hull with their scales, and center lines.
+pub fn blueprint(c, chance, block, color) {
+    let (x, y) = block.center();
+    // Far enough for any page.
+    let far = 1100.0;
+    for i in -50..=50 {
+        let at = i as f64 * 9.0;
+        let width = if i % 5 == 0 { 0.6 } else { 0.25 };
+        line(c, (x + at, 0.0), (x + at, far), color, width);
+        line(c, (0.0, y + at), (far, y + at), color, width);
+    }
+    for (i, out) in [12.0, 44.0, 84.0, 134.0, 200.0, 280.0].iter().enumerate() {
+        c.polygon(block.ring(out), #{ stroke: color, width: 1.8 });
+        c.polygon(block.ring(out + 14.0), #{ stroke: color, width: 0.6, dash: (9.0, 3.0) });
+        let count = 120 + 40 * i;
+        let ring = block.ring(out);
+        let short = block.ring(out + 4.5);
+        let long = block.ring(out + 9.0);
+        for k in 0..count {
+            let part = k as f64 / count as f64;
+            let end = if k % 5 == 0 { long } else { short };
+            line(c, block.on(ring, part), block.on(end, part), color, 0.7);
+        }
+    }
+    let center = #{ stroke: color, width: 1.0, dash: (16.0, 4.0) };
+    c.path([(x, 0.0), (x, far)], center);
+    c.path([(0.0, y), (far, y)], center);
+}
+
+// Stars around the block, a stone where they touch.
+pub fn stars(c, chance, block, color) {
+    let center = block.center();
+    let points = [7, 9, 11][pick(chance, 3)];
+    let start = chance.draw() * TAU;
+    for (ring, radius) in [128.0, 178.0, 245.0, 330.0].iter().enumerate() {
+        let turn = start + ring as f64 * TAU / points as f64 / 2.0;
+        let corner = |r, k| polar(center, r, turn + TAU * k as f64 / points as f64);
+        for k in 0..points {
+            for skip in 2..=points / 2 {
+                line(c, corner(radius, k), corner(radius, k + skip), color, 0.7);
+            }
+            line(c, corner(radius, k), corner(radius, k + 1), color, 1.8);
+            line(c, corner(radius + 6.0, k), corner(radius + 6.0, k + 1), color, 0.6);
+            let stone = 6.0 + 5.0 * chance.draw();
+            diamond(c, corner(radius + 3.0, k), stone + 3.5, #{ stroke: color, width: 0.8 });
+            diamond(c, corner(radius + 3.0, k), stone, #{ fill: color });
+        }
+    }
+}
+
+// Teeth, zigzags and stones around a fire.
+pub fn totem(c, chance, block, color) {
+    let out = 11.0;
+    let kind = pick(chance, 3);
+    while out < FAR {
+        let tall = [17.0, 13.0, 15.0][kind];
+        let count = (block.length(out) / 13.0 / 4.0).round() as i64 * 4;
+        let part = |k| k / count as f64;
+        c.polygon(block.ring(out), #{ stroke: color, width: 1.6 });
+        let low = out + 3.0;
+        let high = low + tall;
+        let inner = block.ring(low);
+        let outer = block.ring(high);
+        let middle = block.ring((low + high) / 2.0);
+        if kind == 0 {
+            for k in 0..count {
+                let k = k as f64;
+                c.polygon([block.on(inner, part(k + 0.08)), block.on(outer, part(k + 0.5)), block.on(inner, part(k + 0.92))], #{ fill: color });
+            }
+        } else if kind == 1 {
+            for shift in [0.0, 5.0] {
+                let near = block.ring(low + shift);
+                let far = block.ring(low + shift + 7.0);
+                let points = [];
+                for k in 0..count * 2 {
+                    points.push(block.on(if k % 2 == 0 { near } else { far }, part(k as f64 / 2.0)));
+                }
+                c.polygon(points, #{ stroke: color, width: 1.4 });
+            }
+        } else {
+            for k in 0..count {
+                let at = block.on(middle, part(k as f64 + 0.5));
+                diamond(c, at, 6.2, #{ stroke: color, width: 1.2 });
+                diamond(c, at, 2.8, #{ fill: color });
+            }
+        }
+        // Never the same twice in a row.
+        kind = (kind + 1 + pick(chance, 2)) % 3;
+        out = high + 4.0;
+    }
+}
+
+// Strokes that swell and thin out, drawn around the block in one breath.
+pub fn breath(c, chance, block, color) {
+    let out = 13.0;
+    while out < FAR {
+        let start = chance.draw();
+        let long = 0.3 + 0.45 * chance.draw();
+        let thick = 1.2 + 6.5 * chance.draw() * chance.draw();
+        let upper = [];
+        let lower = [];
+        for i in 0..=90 {
+            let t = i as f64 / 90.0;
+            let swell = (t * PI).sin().max(0.0).powf(0.6) * thick * (1.0 - 0.6 * t);
+            let part = start + long * t;
+            upper.push(block.at(out + 12.0 * t + swell, part));
+            lower.push(block.at(out + 12.0 * t - swell, part));
+        }
+        upper.extend(lower.iter().rev());
+        c.polygon(upper, #{ fill: color });
+        out += 6.0 + 9.0 * chance.draw();
+    }
+}
+
+// A net spun around the block, some of its facets lit.
+pub fn web(c, chance, block, color) {
+    let count = 44;
+    let nodes = [];
+    let inner = 6.0;
+    for (i, out) in [6.0, 28.0, 54.0, 86.0, 124.0, 170.0, 224.0, 290.0].iter().enumerate() {
+        let gap = out - inner;
+        inner = out;
+        let ring = [];
+        for k in 0..count {
+            let part = k as f64 + 0.5 * (i % 2) as f64 + 0.6 * (chance.draw() - 0.5);
+            ring.push(block.at(out + 0.6 * gap * (chance.draw() - 0.5), part / count as f64));
+        }
+        nodes.push(ring);
+    }
+    for i in 0..nodes.len() - 1 {
+        let near = nodes[i];
+        let far = nodes[i + 1];
+        for k in 0..count {
+            let next = (k + 1) % count;
+            // The outer ring is shifted by half a step, back or forth.
+            let facets = if i % 2 == 0 {
+                [[near[k], near[next], far[k]], [near[next], far[next], far[k]]]
+            } else {
+                [[near[k], near[next], far[next]], [near[k], far[next], far[k]]]
+            };
+            for facet in facets {
+                c.polygon(facet, #{ stroke: color, width: 0.8 });
+                if pick(chance, 5) == 0 {
+                    c.faded(50, || c.polygon(facet, #{ fill: color }));
+                }
+            }
+            diamond(c, far[k], if pick(chance, 4) == 0 { 4.4 } else { 1.8 }, #{ fill: color });
+        }
+    }
+}

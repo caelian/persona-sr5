@@ -786,6 +786,8 @@ edge = 3
             walk: 4,
             run: 8,
             sprint_per_hit: 2,
+            swim: 3,
+            swim_per_hit: 1,
             armor: 0,
             hardened_armor: 0,
             hardened_mystic_armor: 0,

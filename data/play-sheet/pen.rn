@@ -19,6 +19,12 @@ pub fn tracked(font, size, color, tracking) {
     #{ font, size, color, tracking }
 }
 
+// Letters that lean to the right.
+pub fn leaning(style) {
+    style.slant = 0.2;
+    style
+}
+
 // The style of titles, if their font has all the letters.
 pub fn display(c, words, size, color, tracking) {
     if c.has("display", words) { tracked("display", size, color, tracking) } else { tracked("condensed", size * 1.35, color, tracking) }
