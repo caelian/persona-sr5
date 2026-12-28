@@ -2,21 +2,54 @@
 # Usage: python -I tools/gen_rule_cards.py .
 # Rules of the play sheet, worded for someone new to the game. A row is "title: text"; what stands
 # in braces is a value of the character, or "page:" with the section that a pointer leads to, see
-# play_sheet/rule_cards.rs. Core p.44-57, 205-209 / GRW p.46-59, 204-207.
+# play_sheet/rule_cards.rs. Core p.44-57, 158-196, 205-209 / GRW p.46-59, 163-196, 204-207;
+# RG p.111-126 / KF p.110-126 with its errata. In a table " | " parts the columns; a row without
+# it is a note below the table.
 # EN/DE differences (DE wins): Dead Man's Trigger allows any action but no movement, only one use
-# of Edge for the Initiative in a Combat Turn, no wound modifiers for recovery.
+# of Edge for the Initiative in a Combat Turn, no wound modifiers for recovery. Called shots of
+# RG: other dice or most DV of forearm, shin, knee and neck; Ricochet Shot with gel rounds too;
+# Playing Possum is a Complex Action.
 import sys, pathlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))  # -I leaves tools/ off sys.path
 from gen_common import q, write, texts
 
-CARDS, ROWS, NOTES = [], {}, {"en": {}, "de": {}}
-def card(section, id, en, de, rows, note=None):
-    """`rows`: (id, en, de) or (id, en, de, TOML of what it depends on). `note`: (en, de)."""
+CARDS, ROWS, NOTES, FURTHER = [], {}, {"en": {}, "de": {}}, {"en": {}, "de": {}}
+def card(section, id, en, de, rows, notes=(), further=None):
+    """`rows`: (id, en, de) or (id, en, de, TOML of what it depends on). `notes`: (en, de) each.
+    `further`: the pages (en, de) of Run & Gun with more of it."""
     CARDS.append((id, en, de, section))
     ROWS[id] = rows
-    if note:
-        NOTES["en"][id], NOTES["de"][id] = [note[0]], [note[1]]
+    for col, lang, book in ((0, "en", "rg"), (1, "de", "kf")):
+        if notes:
+            NOTES[lang][id] = [note[col] for note in notes]
+        if further:
+            FURTHER[lang][id] = (further[col], book)
+
+def when(*facts):
+    return f"if = [{', '.join(facts)}]"
+def any_of(*facts):
+    return f"{{ any = [{', '.join(facts)}] }}"
+def fact(kind, id):
+    return f"{{ {kind} = {q(id)} }}"
+def trained(skill):
+    return fact("trained", f"skill/{skill}")
+def wields(skill):
+    return fact("wields", f"skill/{skill}")
+def aid(id):
+    return fact("aid", id)
+def ammo(id):
+    return when(fact("gear", f"ammo/{id}"))
+def power(id):
+    return when(fact("adept-power", f"adept-power/{id}"))
+def metamagic(id):
+    return when(fact("metamagic", f"metamagic/{id}"))
+SS, SA, BF, FA = (fact("fires", mode) for mode in ("single-shot", "semi-automatic", "burst-fire", "full-auto"))
+GUNS, BURSTS = any_of(SS, SA, BF, FA), any_of(SA, BF, FA)
+RG = fact("book", "book/rg")
+MAGICIAN = fact("magic-type", "magic-type/magician")
+PERCEIVES = any_of(MAGICIAN, fact("magic-type", "magic-type/aspected-magician"),
+                   fact("adept-power", "adept-power/astral-perception"))
 
 ROLL, HEALING = "how-to-roll", "edge-and-healing"
 
@@ -50,7 +83,7 @@ card(ROLL, "thresholds", ("How hard is it?", 45), ("Wie schwer ist es?", 47), [
     ("hard", "Hard: 4, or 18", "Schwierig: 4, oder 18"),
     ("very-hard", "Very hard: 6, or 24", "Sehr schwierig: 6, oder 24"),
     ("extreme", "Extreme: 8 to 10, or 30 and more", "Extrem schwierig: 8 bis 10, oder 30 und mehr"),
-], ("How many hits the gamemaster asks for", "Wie viele Erfolge der Spielleiter verlangt"))
+], [("How many hits the gamemaster asks for", "Wie viele Erfolge der Spielleiter verlangt")])
 card(ROLL, "reading", ("Reading this sheet", 47), ("So liest du diesen Bogen", 49), [
     ("dice", "Dice: Numbers in the column Dice, or on a plate, are already added up. Just roll that many",
      "Würfel: Zahlen in der Spalte Würfel oder auf einer Plakette sind schon zusammengezählt. Würfle einfach mit so vielen"),
@@ -75,8 +108,8 @@ card(ROLL, "attributes", ("Attributes", 51), ("Attribute", 51), [
     ("logic", "LOG: Logic: Computers, repairs, first aid", "LOG: Logik: Computer, Reparaturen, Erste Hilfe"),
     ("intuition", "INT: Intuition: Notice things, follow tracks, act early in a fight", "INT: Intuition: Dinge bemerken, Spuren folgen, im Kampf früh handeln"),
     ("charisma", "CHA: Charisma: Convince, deceive, lead", "CHA: Charisma: Überzeugen, täuschen, führen"),
-    ("magic", "MAG: Magic: How strong your magic is", "MAG: Magie: Wie stark deine Magie ist", 'if = "magic"'),
-    ("resonance", "RES: Resonance: How strong your Resonance is", "RES: Resonanz: Wie stark deine Resonanz ist", 'if = "resonance"'),
+    ("magic", "MAG: Magic: How strong your magic is", "MAG: Magie: Wie stark deine Magie ist", when(q("magic"))),
+    ("resonance", "RES: Resonance: How strong your Resonance is", "RES: Resonanz: Wie stark deine Resonanz ist", when(q("resonance"))),
     ("essence", "ESS: Essence: How much of you is still natural. Implants lower it; 0 is death",
      "ESS: Essenz: Wie viel an dir noch natürlich ist. Implantate senken sie; 0 ist der Tod"),
 ])
@@ -98,16 +131,16 @@ card(HEALING, "edge", ("Edge", 56), ("Edge", 58), [
      "Zurückgewinnen: 1 Punkt nach einem guten Essen und 8 Stunden Schlaf. Der Spielleiter kann dir einen für einen mutigen, klugen oder lustigen Moment geben"),
     ("burn", "Burn a point: Your Edge itself drops by 1, until you raise it again with Karma. Either succeed at once with 4 net hits, or survive what would have killed you",
      "Einen Punkt verheizen: Dein Edge selbst sinkt um 1, bis du es mit Karma wieder steigerst. Entweder gelingt dir sofort etwas mit 4 Nettoerfolgen, oder du überlebst, was dich getötet hätte"),
-], ("Your luck. Spend 1 point on something you do yourself, and no more than 1 on the same test or action",
-    "Dein Glück. Gib 1 Punkt für etwas aus, das du selbst tust, und nie mehr als 1 für dieselbe Probe oder Handlung"))
+], [("Your luck. Spend 1 point on something you do yourself, and no more than 1 on the same test or action",
+    "Dein Glück. Gib 1 Punkt für etwas aus, das du selbst tust, und nie mehr als 1 für dieselbe Probe oder Handlung")])
 card(HEALING, "first-aid", ("First Aid", 205), ("Erste Hilfe", 204), [
     ("test", "Test: First Aid + LOG [Mental] (2){first-aid}", "Probe: Erste Hilfe + LOG [Geistig] (2){first-aid}"),
     ("heals", "Heals: 1 box for each net hit, up to your rating of {first-aid-rating}. Half, rounded up, through full-body armor",
      "Heilt: 1 Kästchen je Nettoerfolg, höchstens deine Stufe von {first-aid-rating}. Durch eine Ganzkörperpanzerung die Hälfte, aufgerundet",
-     'if = "first-aid"'),
+     when(trained("first-aid"))),
     ("heals-untrained", "Heals: 1 box for each net hit. Untrained, roll LOG - 1 + the rating of the medkit, which is also the most boxes you heal",
      "Heilt: 1 Kästchen je Nettoerfolg. Ohne die Fertigkeit würfle LOG - 1 + die Stufe des Medkits; so viele Kästchen heilst du auch höchstens",
-     'unless = "first-aid"'),
+     f'unless = {trained("first-aid")}'),
     ("when", "When: Within 1 hour, once for each set of wounds. Magic may follow it, but not come before it",
      "Wann: Innerhalb von 1 Stunde, einmal für jeden Satz von Verletzungen. Magie darf danach kommen, aber nicht davor"),
     ("needs", "Needs: A medkit, applied with a Complex Action", "Braucht: Ein Medkit, angelegt mit einer Komplexen Handlung"),
@@ -148,14 +181,348 @@ card(HEALING, "healing-modifiers", ("Healing modifiers", 208), ("Heilungsmodifik
     ("implants", "-1: For every 2 full points of Essence the patient has lost to implants",
      "-1: Für je 2 volle Punkte Essenz, die der Patient durch Implantate verloren hat"),
     ("medkit", "+: Rating of a wireless medkit, on dice and limit", "+: Stufe eines Medkits mit WiFi, auf Würfel und Limit"),
-], ("For First Aid, Medicine and stabilizing", "Für Erste Hilfe, Medizin und das Stabilisieren"))
+], [("For First Aid, Medicine and stabilizing", "Für Erste Hilfe, Medizin und das Stabilisieren")])
 
-cards = ["# Rules in a few words, as cards of the play sheet (Core p.44-57, 205-209, GRW p.46-59, 204-207).\n"
+PASS, ACTIONS, AROUND, CHANGES = "action-phase", "actions", "attack-conditions", "attack-modifiers"
+
+card(PASS, "initiative-pass", ("Initiative Pass", 158), ("Initiativedurchgang", 160), [], [
+    ("Still above 0 after the pass: you act again", "Nach dem Durchgang noch über 0: Du handelst noch einmal"),
+    ("Only one of the Simple Actions can be an attack", "Nur eine der Einfachen Handlungen darf ein Angriff sein"),
+    ("The Free Action can wait for later in the pass", "Die Freie Handlung kann bis später im Durchgang warten"),
+    ("Interrupts at any time, if your score pays. Some cost another amount",
+     "Unterbrechungen jederzeit, wenn dein Ergebnis reicht. Manche kosten etwas anderes"),
+    ("Surprised: -10, and no defense. Wounds lower the score too",
+     "Überrascht: -10 und keine Verteidigung. Auch Verletzungen senken das Ergebnis"),
+    ("Delayed action: -1 die", "Verzögerte Handlung: -1 Würfel"),
+])
+card(PASS, "firing-modes", ("Firing modes", 180), ("Feuermodi", 181), [
+    ("single-shot", "Single shot (SS): Simple | 1 | –", "Einzelschuss (EM): Einfach | 1 | –", when(SS)),
+    ("semi-automatic", "Semi-automatic (SA): Simple | 1 | –", "Halbautomatisch (HM): Einfach | 1 | –", when(SA)),
+    ("semi-automatic-burst", "Semi-automatic burst (SA): Complex | 3 | -2 dice",
+     "Halbautomatische Salve (HM): Komplex | 3 | -2 Würfel", when(SA)),
+    ("double-tap", "Double-Tap (SA): Complex | 2 | –, but +1 DV", "Doppeltreffer (HM): Komplex | 2 | –, aber Schaden +1", when(SA, RG)),
+    ("burst", "Burst (BF): Simple | 3 | -2 dice", "Salve (SM): Einfach | 3 | -2 Würfel", when(BF)),
+    ("long-burst", "Long burst (BF): Complex | 6 | -5 dice", "Lange Salve (SM): Komplex | 6 | -5 Würfel", when(BF)),
+    ("aimed-burst", "Aimed Burst (BF): Complex | 3 | –, but +1 DV", "Gezielte Salve (SM): Komplex | 3 | –, aber Schaden +1", when(BF, RG)),
+    ("full-auto-short", "Full auto (FA), short: Simple | 6 | -5 dice", "Vollautomatisch (AM), kurz: Einfach | 6 | -5 Würfel", when(FA)),
+    ("full-auto", "Full auto (FA): Complex | 10 | -9 dice", "Vollautomatisch (AM): Komplex | 10 | -9 Würfel", when(FA)),
+    ("brain-blaster", "Brain Blaster (FA): Complex | 6 | –, but +2 DV",
+     "Gezieltes Automatikfeuer (AM): Komplex | 6 | –, aber Schaden +2", when(FA, RG)),
+    ("suppressive-fire", "Suppressive fire (FA): Complex | 20 | REA + Edge", "Sperrfeuer (AM): Komplex | 20 | REA + Edge", when(FA)),
+    ("enhanced-suppression", "Enhanced Suppression (FA): Complex | 20 | Same, if prone too",
+     "Verbessertes Sperrfeuer (AM): Komplex | 20 | Ebenso, auch liegend", when(FA, RG)),
+    ("recoil", "Recoil: -1 die for each round beyond the RC, added up until you stop shooting",
+     "Rückstoß: -1 Würfel für jeden Schuss über der RK, zusammengezählt, bis du nicht mehr schießt", when(BURSTS)),
+    ("too-few-rounds", "Too few rounds: the target loses one die less for each that is missing",
+     "Zu wenig Munition: Das Ziel verliert für jeden fehlenden Schuss einen Würfel weniger", when(BURSTS)),
+], further=(119, 120))
+
+card(ACTIONS, "free", ("Free", 163), ("Frei", 165), [
+    ("call-a-shot", "Call a Shot: With an attack, for -4 dice", "Ziel ansagen: Bei einem Angriff, für -4 Würfel"),
+    ("multiple-attacks", "Multiple Attacks: Splits the dice; up to half the skill in attacks",
+     "Mehrfachangriffe: Teilt die Würfel auf; höchstens so viele Angriffe wie die halbe Fertigkeit"),
+    ("run", "Run: In each Initiative Pass while you run", "Laufen: In jedem Initiativedurchgang, in dem du läufst"),
+    ("drop-prone", "Drop Prone: Not while surprised", "Sich hinwerfen: Nicht, wenn du überrascht bist"),
+    ("drop-object", "Drop Object: Or one from each hand", "Fallen lassen: Einen Gegenstand, oder einen aus jeder Hand"),
+    ("speak", "Speak, Gesture: A short phrase or a few signs", "Sprechen, Zeichen: Ein kurzer Satz oder ein paar Gesten"),
+    ("linked-device", "Linked Device: Switch what is linked to you by DNI",
+     "Verlinktes Gerät: Schalte um, was per Direktem Neuralinterface mit dir verbunden ist"),
+    ("eject-clip", "Eject Clip: Of a smartgun", "Ladestreifen: Den einer Smartgun auswerfen", when(aid("smartlink"), GUNS)),
+    ("pre-emptive-defense", "Pre-emptive Defense: -5: Dodge, Block or Parry all Combat Turn",
+     "Präventive Abwehr: -5: Ausweichen, Blocken oder Parieren für die ganze Kampfrunde", when(RG)),
+], further=(122, 122))
+SHOOTS = any_of(GUNS, wields("archery"), wields("throwing-weapons"))
+card(ACTIONS, "simple", ("Simple", 164), ("Einfach", 166), [
+    ("fire-weapon", "Fire Weapon: Not in the modes that are Complex", "Waffe abfeuern: Nicht in den Modi, die Komplex sind", when(GUNS)),
+    ("fire-bow", "Fire Bow: With the arrow nocked, which is a Simple Action too",
+     "Pfeil abschießen: Wenn er eingelegt ist, was auch eine Einfache Handlung ist", when(wields("archery"))),
+    ("throw-weapon", "Throw Weapon: One that is ready", "Werfen: Eine Waffe, die bereit ist", when(wields("throwing-weapons"))),
+    ("ready-weapon", "Ready Weapon: Draw it or pick it up", "Waffe bereitmachen: Ziehe sie oder hebe sie auf",
+     f"unless = {wields('throwing-weapons')}"),
+    ("ready-throwing-weapons", "Ready Weapon: Draw it, or {throwing-weapons} small throwing weapons",
+     "Waffe bereitmachen: Ziehe sie, oder {throwing-weapons} kleine Wurfwaffen", when(wields("throwing-weapons"))),
+    ("quick-draw", "Quick Draw: And attack: skill + REA (3); quick-draw holster (2)",
+     "Schnellziehen: Und angreifen: Fertigkeit + REA (3); Schnellziehholster (2)",
+     when(any_of(wields("pistols"), wields("throwing-weapons")))),
+    ("take-aim", "Take Aim: +1 die or Accuracy, up to +{aim}. Other actions end it",
+     "Zielen: +1 Würfel oder Präzision, bis +{aim}. Andere Handlungen beenden es", when(SHOOTS)),
+    ("take-cover", "Take Cover: Not while surprised", "In Deckung gehen: Nicht, wenn du überrascht bist"),
+    ("clip", "Clip: Remove one, or insert one", "Ladestreifen: Einen herausnehmen oder einen einschieben", when(GUNS)),
+    ("device-mode", "Device Mode: Switch a gun, vision or wireless by hand",
+     "Gerätemodus: Schalte Waffe, Sicht oder WiFi von Hand um"),
+    ("observe", "Observe in Detail: Perception Test", "Genau beobachten: Wahrnehmungsprobe"),
+    ("pick-up", "Pick Up, Put Down: An object within reach", "Aufheben, ablegen: Einen Gegenstand in Reichweite"),
+    ("stand-up", "Stand Up: If wounded with BOD + WIL (2): {body-and-will} dice",
+     "Aufstehen: Verletzt mit KON + WIL (2): {body-and-will} Würfel"),
+    ("reckless-spell", "Reckless Spell: Cast at once, for 3 more Drain", "Schnellzaubern: Zaubere sofort, für 3 mehr Entzug", when(q("spells"))),
+    ("activate-focus", "Activate Focus: One that you carry", "Fokus aktivieren: Einen, den du bei dir hast", when(fact("gear-of", "foci"))),
+    ("spirits", "Spirits: Call, command or dismiss", "Geister: Rufen, befehligen oder entlassen", when(trained("summoning"))),
+    ("shift-perception", "Shift Perception: To the astral plane or back", "Wahrnehmung: In den Astralraum oder zurück verlagern", when(PERCEIVES)),
+    ("push", "Push: Unarmed: out of your Reach, no damage", "Wegstoßen: Waffenlos: aus deiner Reichweite, kein Schaden", when(RG)),
+    ("shove", "Shove: Unarmed, running: STR + net hits above its Physical limit move the target net hits meters",
+     "Wegdrängen: Waffenlos, laufend: Liegt STR + Nettoerfolge über dem Körperlichen Limit des Ziels, bewegt es sich Nettoerfolge Meter", when(RG)),
+], further=(123, 123))
+card(ACTIONS, "complex", ("Complex", 167), ("Komplex", 168), [
+    ("melee-attack", "Melee Attack: With a weapon or unarmed", "Nahkampfangriff: Mit einer Waffe oder waffenlos"),
+    ("fire-weapon", "Fire Weapon: In the modes that are Complex", "Waffe abfeuern: In den Modi, die Komplex sind", when(BURSTS)),
+    ("mounted-weapon", "Mounted Weapon: Fire one that is ready", "Montierte Waffe: Feuere eine ab, die bereit ist", when(q("mounted-weapon"))),
+    ("load-bow", "Load, Fire Bow: Both in one", "Pfeil und Schuss: Einlegen und abschießen in einem", when(wields("archery"))),
+    ("reload", "Reload: Whatever has no clip", "Nachladen: Was keinen Ladestreifen hat", when(GUNS)),
+    ("cast-spell", "Cast Spell: Or several, with Multiple Attacks", "Zauber wirken: Oder mehrere, mit Mehrfachangriffe", when(q("spells"))),
+    ("summon", "Summon: A spirit", "Herbeirufen: Einen Geist", when(trained("summoning"))),
+    ("banish", "Banish: A spirit", "Verbannen: Einen Geist", when(trained("banishing"))),
+    ("projection", "Projection: Leave your body for the astral plane", "Projektion: Verlasse deinen Körper in den Astralraum", when(MAGICIAN)),
+    ("matrix-action", "Matrix Action: Most of them", "Matrixhandlung: Die meisten", when(q("persona"))),
+    ("jump-in", "Jump In: Into a vehicle or drone", "Hineinspringen: In ein Fahrzeug oder eine Drohne", when(fact("gear", "cyber/control-rig"))),
+    ("sprint", "Sprint: Running + STR [{physical-limit}]", "Sprinten: Laufen + STR [{physical-limit}]"),
+    ("use-skill", "Use Skill: Any other one", "Fertigkeit: Jede andere einsetzen"),
+    ("sacrifice-move", "Sacrifice Move: Like Shove, with STR + BOD; both end up prone",
+     "Niederrennen: Wie Wegdrängen, mit STR + KON; beide gehen zu Boden", when(RG)),
+    ("reading-the-defense", "Reading the Defense: Skill + INT (3): +3 dice on your next melee attack on that opponent",
+     "Schwachstellen: Fertigkeit + INT (3): +3 Würfel auf deinen nächsten Nahkampfangriff gegen diesen Gegner", when(RG)),
+    ("playing-possum", "Playing Possum: Look beaten: who believes it has no defense",
+     "Verletzung vortäuschen: Wirke besiegt: Wer es glaubt, hat keine Verteidigung", when(RG, any_of(trained("con"), trained("performance")))),
+], further=(123, 122))
+SEE_POWERS = "see Adept powers, page {page:adept-powers}", "siehe Adeptenkräfte, Seite {page:adept-powers}"
+SEE_INITIATION = "see Initiation, page {page:initiation}", "siehe Initiation, Seite {page:initiation}"
+def own(id, en, de, price, see, depends):
+    return id, f"{en}: {price}: {see[0]}", f"{de}: {price}: {see[1]}", depends
+card(ACTIONS, "interrupt", ("Interrupt", 167), ("Unterbrechung", 169), [
+    ("dodge-block-parry", "Dodge, Block, Parry: -5: a skill on one defense in melee",
+     "Ausweichen, Blocken, Parieren: -5: eine Fertigkeit auf eine Verteidigung im Nahkampf"),
+    ("full-defense", "Full Defense: -10: +{willpower} dice on defense all Combat Turn",
+     "Volle Abwehr: -10: +{willpower} Würfel auf Verteidigung für die ganze Kampfrunde"),
+    ("intercept", "Intercept: -5: hit who passes within 1 meter + Reach", "Abfangen: -5: triff, wer innerhalb von 1 Meter + Reichweite vorbeikommt"),
+    ("hit-the-dirt", "Hit the Dirt: -5: prone, out of suppressive fire", "Volle Deckung: -5: zu Boden, aus dem Sperrfeuer"),
+    ("push", "Push: -5: who comes into your Reach", "Wegstoßen: -5: wer in deine Reichweite kommt", when(RG)),
+    ("dive-for-cover", "Dive for Cover: -5: prone behind cover within 4 meters", "In Deckung werfen: -5: zu Boden hinter Deckung im Umkreis von 4 Metern", when(RG)),
+    ("run-for-your-life", "Run for Your Life: -5: away from a grenade or area spell", "Lauf um dein Leben: -5: weg von einer Granate oder einem Flächenzauber", when(RG)),
+    ("dive-on-the-grenade", "Dive on the Grenade: -5: take all its damage alone", "Auf die Granate werfen: -5: nimm ihren ganzen Schaden allein", when(RG)),
+    ("protecting-the-principal", "Protecting the Principal: -5, 1 Edge: take a hit for someone within 2 meters, without defense",
+     "Dazwischengehen: -5, 1 Edge: fange ohne Verteidigung einen Treffer für jemanden innerhalb von 2 Metern ab", when(RG)),
+    ("right-back-at-ya", "Right Back at Ya!: -10: AGI (2), then throw it back at -2 dice",
+     "Zurück an den Absender: -10: GES (2), dann wirf die Granate mit -2 Würfeln zurück", when(RG, trained("throwing-weapons"))),
+    own("counterstrike", "Counterstrike", "Gegenangriff", "-5", SEE_POWERS, power("counterstrike")),
+    own("riposte", "Riposte", "Riposte", "-5", SEE_POWERS, power("riposte")),
+    own("missile-parry", "Missile Parry", "Geschossparade", "-5", SEE_POWERS, power("missile-parry")),
+    own("absorption", "Absorption", "Absorption", "-5", SEE_INITIATION, metamagic("absorption")),
+    own("reflect-spell", "Reflect Spell", "Zauber Spiegeln", "-7", SEE_INITIATION, metamagic("reflection")),
+    own("shift-spell", "Shift Spell", "Zauber Umlenken", "-5, 1 Edge", SEE_INITIATION, metamagic("reflection")),
+    own("greater-reflection", "Greater Reflection", "Verbessertes Spiegeln", "-10, 1 Edge", SEE_INITIATION, metamagic("reflection")),
+    own("harmonious-reflection", "Harmonious Reflection", "Harmonische Spiegelung", "-5", SEE_INITIATION, metamagic("harmonious-reflection")),
+], [("At any time, paid with Initiative Score that you still have", "Jederzeit, bezahlt mit Initiativeergebnis, das du noch hast")], further=(124, 124))
+
+card(AROUND, "conditions", ("Conditions of an attack", 175), ("Bedingungen eines Angriffs", 176), [
+    ("none", "–: Clear | Full, no glare | Light breeze | Short", "–: Frei | Gut, keine Blendung | Leichte Brise | Kurz"),
+    ("light", "-1: Light rain, fog, smoke | Partial, weak glare | Light | Medium",
+     "-1: Leichter Regen, Nebel, Rauch | Teilweise, schwache Blendung | Leicht | Mittel"),
+    ("moderate", "-3: Moderate | Dim, moderate glare | Moderate | Long", "-3: Mittel | Schwach, mittlere Blendung | Steife Brise | Lang"),
+    ("heavy", "-6: Heavy | Dark, blinding glare | Strong | Extreme", "-6: Stark | Dunkel, starke Blendung | Sturm | Extrem"),
+    ("more", "-10: Two or more at -6 |  |  | ", "-10: Zwei oder mehr mit -6 |  |  | "),
+    ("low-light", "Low-light vision: partial and dim light count as full light",
+     "Restlichtverstärkung: Teilweises und schwaches Licht gelten als gutes", when(aid("low-light"))),
+    ("thermographic", "Thermographic vision: visibility and light one row up", "Infrarotsicht: Sicht und Licht eine Zeile höher", when(aid("thermographic"))),
+    ("flare-compensation", "Flare compensation: glare two rows up", "Blitzkompensation: Blendung zwei Zeilen höher", when(aid("flare-compensation"))),
+    ("ultrasound", "Ultrasound: visibility one row up and no penalty for light, within 50 meters",
+     "Ultraschall: Sicht eine Zeile höher und kein Malus für Licht, innerhalb von 50 Metern", when(aid("ultrasound"))),
+    ("smartlink", "Smartlink: wind one row up", "Smartlink: Wind eine Zeile höher", when(aid("smartlink"))),
+    ("magnification", "Image magnification: range one row up, after a Take Aim",
+     "Sichtvergrößerung: Entfernung eine Zeile höher, nach einmal Zielen", when(aid("magnification"))),
+], [
+    ("Only the worst one counts; two in the same row count as the next row", "Nur das Schlimmste zählt; zwei in derselben Zeile zählen wie die nächste"),
+    ("In melee: visibility and light only", "Im Nahkampf: nur Sicht und Licht"),
+])
+
+ONE_MAIN_HAND = f"unless = {fact('quality', 'quality/ambidextrous')}"
+card(CHANGES, "ranged-attack", ("Ranged attack", 176), ("Fernkampfangriff", 179), [
+    ("take-aim", "+1: Each Take Aim, on dice or Accuracy", "+1: Jedes Zielen, auf Würfel oder Präzision"),
+    ("running", "-2: Running", "-2: Im Laufen"),
+    ("running-target", "-2: At a running target; -4 if it sprints", "-2: Auf ein laufendes Ziel; -4, wenn es sprintet"),
+    ("moving-vehicle", "-2: From a moving vehicle", "-2: Aus einem fahrenden Fahrzeug"),
+    ("off-hand", "-2: With the off hand, or a weapon in each", "-2: Mit der Nebenhand, oder mit je einer Waffe", ONE_MAIN_HAND),
+    ("in-melee", "-3: While in melee", "-3: Während du im Nahkampf bist"),
+    ("camera", "-3: From cover, through a camera", "-3: Aus der Deckung, durch eine Kamera"),
+    ("called-shot", "-4: Called shot", "-4: Angesagtes Ziel"),
+    ("blind-fire", "-6: Blind fire", "-6: Blind feuern"),
+])
+card(CHANGES, "melee-attack", ("Melee attack", 187), ("Nahkampfangriff", 188), [
+    ("charging", "+2: Charging", "+2: Sturmangriff"),
+    ("better-position", "+2: Better position", "+2: Bessere Position"),
+    ("touch", "+2: Only to touch; a tie is enough", "+2: Nur berühren; Gleichstand genügt"),
+    ("friends", "+1: Friends in the same melee", "+1: Freunde im selben Nahkampf"),
+    ("prone-opponent", "+1: Opponent is prone", "+1: Der Gegner liegt am Boden"),
+    ("prone", "-1: While prone", "-1: Während du am Boden liegst"),
+    ("off-hand", "-2: With the off hand", "-2: Mit der Nebenhand", ONE_MAIN_HAND),
+    ("called-shot", "-4: Called shot", "-4: Angesagtes Ziel"),
+])
+card(CHANGES, "called-shots", ("Called shots", 195), ("Angesagte Ziele", 195), [
+    ("vitals", "Vitals: +2 DV", "Verletzliche Stelle: Schaden +2"),
+    ("harder-knock", "Harder Knock: Stun damage becomes Physical", "Härterer Treffer: Geistiger Schaden wird Körperlich"),
+    ("split-damage", "Split Damage: Half of it Stun, on a target in armor", "Schaden teilen: Die Hälfte Geistig, bei einem Ziel in Panzerung"),
+    ("shake-up", "Shake Up: Target loses 5 Initiative Score as well", "Vertreiben: Das Ziel verliert auch 5 vom Initiativeergebnis"),
+    ("dirty-trick", "Dirty Trick: Target has -4 dice on the next action", "Schmutziger Trick: Das Ziel hat -4 Würfel auf die nächste Handlung"),
+    ("blast-out-of-hands", "Blast out of Hands: No damage; the item flies net hits - 1 meters",
+     "Aus der Hand schlagen: Kein Schaden; der Gegenstand fliegt Nettoerfolge - 1 Meter"),
+    ("knock-down", "Knock Down: Melee, no damage: STR + net hits above the Physical limit of the target",
+     "Niederschlag: Nahkampf, kein Schaden: STR + Nettoerfolge über dem Körperlichen Limit des Ziels"),
+    ("trick-shot", "Trick Shot: Hits become dice to intimidate", "Kunstschuss: Erfolge werden Würfel zum Einschüchtern"),
+    ("disarm", "Disarm: Unarmed, no damage: take the weapon with STR + net hits above the Physical limit of the target",
+     "Entwaffnen: Waffenlos, kein Schaden: Nimm die Waffe mit STR + Nettoerfolgen über dem Körperlichen Limit des Ziels", when(RG)),
+], further=(111, 111))
+FINGERS = ("Finger Popper, -4, DV 2: resisted with BOD alone, and the item flies 1 meter more",
+           "Durch die Finger, -4, Schaden 2: Widerstand nur mit KON, und der Gegenstand fliegt 1 Meter weiter")
+MUCK = ("Here's Muck in Your Eye!, -4, DV 0: -5 dice on the next action", "Dreck im Auge, -4, Schaden 0: -5 Würfel auf die nächste Handlung")
+SPOT = ("That Hit the Spot!, dice and DV of the place: eye blinded, ear deafened, arm drops the item, leg AGI (2) or prone",
+        "Perfekter Treffer, Würfel und Schaden der Stelle: Auge geblendet, Ohr ertaubt, Arm lässt den Gegenstand fallen, Bein GES (2) oder zu Boden")
+# By what the app sells; it has no ammunition of Run & Gun yet.
+SHOTS = [
+    ("apds", "APDS", "APDS", [
+        ("Bulls-Eye Double-Tap or Burst, -4: AP of the weapon itself, times the rounds of the burst, up to ×3",
+         "Doppeldurchschlag, -4: DK der Waffe selbst, mal die Schüsse der Salve, höchstens ×3"),
+        ("Through and Through, minus Armor and half the BOD of the first target: takes 1 DV, the one behind it the rest",
+         "Hintermann!, minus Panzerung und halbe KON des ersten Ziels: Es nimmt 1 Schaden, das dahinter den Rest")]),
+    ("assault-cannon-rounds", "Assault cannon", "Sturmkanone", [
+        ("Extreme Intimidation!, -4, DV 0: Composure (net hits) or -10 Initiative Score",
+         "Extreme Einschüchterung, -4, Schaden 0: Selbstbeherrschung (Nettoerfolge) oder -10 Initiativeergebnis"),
+        ("Up the Ante, dice of the place: doubles the most DV of a part of the body",
+         "Auf die Zwölf, Würfel der Stelle: Verdoppelt den Maximalschaden einer Trefferzone")]),
+    ("explosive-rounds", "Explosive", "Explosiv", [FINGERS, MUCK, ("Shake, Rattle, and Pop!, -4, DV 0: -6 Initiative Score",
+        "Erschütternder Treffer, -4, Schaden 0: -6 Initiativeergebnis")]),
+    ("flechette-rounds", "Flechette", "Flechette", [
+        ("Nasty Finger Prick, -4, DV 2: Blast out of Hands, resisted with BOD alone",
+         "Fingerfetzer, -4, Schaden 2: Aus der Hand schlagen, Widerstand nur mit KON"),
+        ("On Pins and Needles, -4, DV 0: a shot for each square meter of rough ground; barefoot 3P, resisted with BOD alone",
+         "Nagelbrett, -4, Schaden 0: Ein Schuss je Quadratmeter schwieriges Gelände; barfuß 3K, Widerstand nur mit KON"),
+        ("Shredded Flesh, -4, DV 10: 1 Physical for each action until First Aid + LOG (4)",
+         "Fleischfetzer, -4, Schaden 10: 1 Körperlich für jede Handlung bis Erste Hilfe + LOG (4)")]),
+    ("gel-rounds", "Gel", "Gel", [
+        ("Bellringer, -8, DV 4: -10 Initiative Score", "Glockenschlag, -8, Schaden 4: -10 Initiativeergebnis"),
+        FINGERS,
+        ("Spinner, -4, DV 2: -4 dice in the next Action Phase", "Karussell, -4, Schaden 2: -4 Würfel in der nächsten Handlungsphase"),
+        ("Ricochet Shot, -6: off anything with Armor 7 or more; Composure (2) or -1 die on the next action",
+         "Über Bande, -6: Prallt von allem mit Panzerung 7 oder mehr ab; Selbstbeherrschung (2) oder -1 Würfel auf die nächste Handlung")]),
+    ("hollow-points", "Hollow points", "Hohlspitz", [FINGERS, MUCK]),
+    ("injection-darts", "Injection darts", "Injektionspfeil", [
+        ("Hit 'em Where It Counts, -6, DV 1: +2 Power, and the toxin acts one step faster",
+         "Wo's weh tut, -6, Schaden 1: +2 Kraft, und das Toxin wirkt eine Stufe schneller"),
+        ("Warning Shot, -6, DV 1: Composure (4), or the target comes round to you",
+         "Warnschuss, -6, Schaden 1: Selbstbeherrschung (4), oder das Ziel lenkt ein")]),
+    ("stick-n-shock", "Stick-n-Shock", "Schocker", [SPOT]),
+    ("taser-darts", "Taser darts", "Taserpfeil", [SPOT]),
+    ("tracer-rounds", "Tracer", "Leuchtspur", [("Flame On!, -6, DV 1: sets fire to what burns", "Flammenspur, -6, Schaden 1: Entzündet, was brennt")]),
+]
+card(CHANGES, "shots-by-ammunition", ("Shots by ammunition", 116, "rg"), ("Schüsse nach Munition", 116, "kf"), [
+    (f"{id}-{i}", f"{en if i == 1 else ''}: {shot[0]}", f"{de if i == 1 else ''}: {shot[1]}", ammo(id))
+    for id, en, de, shots in SHOTS for i, shot in enumerate(shots, 1)
+], [("Instead of the -4 of other called shots. DV is the most it does", "Statt der -4 anderer angesagter Ziele. Mehr als den genannten Schaden macht es nicht")])
+card(CHANGES, "defense", ("Defense", 189), ("Verteidigung", 191), [
+    ("good-cover", "+4: Good cover, more than half of you", "+4: Gute Deckung, mehr als die Hälfte von dir"),
+    ("partial-cover", "+2: Partial cover, more than a quarter", "+2: Teildeckung, mehr als ein Viertel"),
+    ("vehicle", "+3: Inside a moving vehicle", "+3: In einem fahrenden Fahrzeug"),
+    ("running", "+2: Running; +4 if you sprint", "+2: Im Laufen; +4, wenn du sprintest"),
+    ("charge", "+1: Against a charge, with a delayed action", "+1: Gegen einen Sturmangriff, mit verzögerter Handlung"),
+    ("reach", "±1: For each point of Reach you have more or less", "±1: Für jeden Punkt Reichweite, den du mehr oder weniger hast"),
+    ("again", "-1: For each attack since your last Action Phase", "-1: Für jeden Angriff seit deiner letzten Handlungsphase"),
+    ("prone", "-2: Prone; against shots only within 5 meters", "-2: Am Boden; gegen Schüsse nur innerhalb von 5 Metern"),
+    ("area", "-2: Against an area", "-2: Gegen eine Fläche"),
+    ("in-melee", "-3: Shot at while in melee", "-3: Beschossen, während du im Nahkampf bist"),
+    ("burst", "-2: Against a burst, semi-automatic as well", "-2: Gegen eine Salve, auch halbautomatisch"),
+    ("long-burst", "-5: Against a long burst, or full auto as a Simple Action", "-5: Gegen eine Lange Salve, oder Vollautomatisch als Einfache Handlung"),
+    ("full-auto", "-9: Against full auto as a Complex Action", "-9: Gegen Vollautomatisch als Komplexe Handlung"),
+    ("shotgun", "-1: Against a shotgun with narrow spread; medium -3, wide -5", "-1: Gegen Schrot in enger Streuung; mittlere -3, weite -5"),
+    ("unaware", "none: Unaware of the attack: only dice for cover", "keine: Du bemerkst den Angriff nicht: nur Würfel für Deckung"),
+])
+card(CHANGES, "when-you-are-hit", ("When you are hit", 173), ("Wenn du getroffen wirst", 171), [
+    ("stun", "Stun: Instead of Physical, if the DV with net hits is below your Armor with AP",
+     "Geistig: Statt Körperlich, wenn der Schaden mit Nettoerfolgen unter deiner Panzerung mit DK liegt"),
+    ("prone", "Prone: After more than {physical-limit} boxes from one attack, and always from 10",
+     "Am Boden: Nach mehr als {physical-limit} Kästchen durch einen Angriff, und immer ab 10"),
+])
+
+# The places of a body: dice | most DV | effects. Where they are on the figure is in the layout.
+card("body-parts", "body-parts", ("Parts of the body", 112, "rg"), ("Trefferzonen", 112, "kf"), [
+    ("eye", "Eye: -10 | 1 | Stunned (3, -10), Blinded", "Auge: -10 | 1 | Betäubt (3, -10), Geblendet"),
+    ("jaw", "Jaw: -8 | 2 | Stunned (2, -5), Unable to Speak", "Kiefer: -8 | 2 | Betäubt (2, -5), Sprachlos"),
+    ("shoulder", "Shoulder, upper arm: -6 | 3 | Stunned (2, -5), One-Arm Bandit, Weak Side",
+     "Schulter, Oberarm: -6 | 3 | Betäubt (2, -5), Einarmiger Bandit, Schwache Seite"),
+    ("forearm", "Forearm: -6 | 2 | Broken Grip, Weak Side", "Unterarm: -6 | 2 | Gebrochener Griff, Schwache Seite"),
+    ("hip", "Hip: -6 | 3 | Knockdown, Slowed", "Hüfte: -6 | 3 | Niederschlag, Verlangsamt"),
+    ("thigh", "Thigh: -6 | 3 | Slowed, Winded", "Oberschenkel: -6 | 3 | Verlangsamt, Außer Atem"),
+    ("shin", "Shin: -6 | 2 | Knockdown, Slowed, Winded", "Schienbein: -6 | 2 | Niederschlag, Verlangsamt, Außer Atem"),
+    ("foot", "Foot: -8 | 1 | Stunned (3, -10), Slowed, Winded", "Fuß: -8 | 1 | Betäubt (3, -10), Verlangsamt, Außer Atem"),
+    ("ear", "Ear: -10 | 1 | Stunned (3, -10), Deafened", "Ohr: -10 | 1 | Betäubt (3, -10), Ertaubt"),
+    ("neck", "Neck: -8 | 10 | Stunned (3, -10), Bleedout", "Hals: -8 | 10 | Betäubt (3, -10), Verbluten"),
+    ("sternum", "Sternum: -10 | 10 | Stunned (3, -10), Fatigued, Winded", "Brustbein: -10 | 10 | Betäubt (3, -10), Erschöpft, Außer Atem"),
+    ("gut", "Gut: -6 | 8 | Stunned (2, -5), Nauseous, Slow Death", "Bauch: -6 | 8 | Betäubt (2, -5), Übelkeit, Langsamer Tod"),
+    ("hand", "Hand: -8 | 1 | Stunned (2, -5), Broken Grip, Weak Side", "Hand: -8 | 1 | Betäubt (2, -5), Gebrochener Griff, Schwache Seite"),
+    ("genitals", "Genitals: -10 | 4 | Stunned (4, -10), Nauseous, Buckled", "Genitalien: -10 | 4 | Betäubt (4, -10), Übelkeit, Gekrümmt"),
+    ("knee", "Knee: -8 | 1 | Stunned (3, -10), Knockdown, Slowed, Winded", "Knie: -8 | 1 | Betäubt (3, -10), Niederschlag, Verlangsamt, Außer Atem"),
+    ("ankle", "Ankle: -8 | 1 | Slowed, Winded", "Knöchel: -8 | 1 | Verlangsamt, Außer Atem"),
+], [
+    ("The dice of the place count instead of the -4 of other called shots", "Die Würfel der Stelle zählen statt der -4 anderer angesagter Ziele"),
+    ("It never does more DV than the place allows", "Es macht nie mehr Schaden, als die Stelle zulässt"),
+    ("Net hits add no DV here. Each one after the first buys one effect of the place",
+     "Nettoerfolge erhöhen hier nicht den Schaden. Jeder nach dem ersten kauft eine Auswirkung der Stelle"),
+    ("If the target takes no damage, there is no effect either", "Nimmt das Ziel keinen Schaden, gibt es auch keine Auswirkung"),
+    ("An effect does not count twice; hitting the same place again makes it last longer",
+     "Eine Auswirkung zählt nicht doppelt; triffst du dieselbe Stelle noch einmal, hält sie länger an"),
+    ("1 Edge takes away 4 dice of the penalty of a called shot", "1 Edge nimmt 4 Würfel vom Malus eines angesagten Ziels"),
+])
+def effect(id, en, de, rows, notes=(), page=113):
+    card("body-effects", id, (en, page, "rg"), (de, page, "kf"), rows, notes)
+effect("shock", "Shock", "Schock", [
+    ("stunned", "Stunned: BOD + WIL against the first number, or lose as much Initiative Score as the second",
+     "Betäubt: KON + WIL gegen die erste Zahl, oder verliere so viel Initiativeergebnis wie die zweite"),
+    ("nauseous", "Nauseous: BOD + WIL (4): for each hit too few a Combat Turn with -4 dice on everything",
+     "Übelkeit: KON + WIL (4): für jeden fehlenden Erfolg eine Kampfrunde mit -4 Würfeln auf alles"),
+    ("fatigued", "Fatigued: Resists half the DV once more as Stun, with BOD alone",
+     "Erschöpft: Widersteht dem halben Schaden noch einmal als Geistigem, nur mit KON"),
+])
+effect("legs", "Legs", "Beine", [
+    ("slowed", "Slowed: Walk and Run are halved, no sprint", "Verlangsamt: Gehen und Laufen sind halbiert, kein Sprinten"),
+    ("winded", "Winded: No Complex Actions for DV Combat Turns", "Außer Atem: Keine Komplexen Handlungen für (Schaden) Kampfrunden"),
+    ("knockdown", "Knockdown: STR + AGI (DV + 3), or prone", "Niederschlag: STR + GES (Schaden + 3), oder zu Boden"),
+    ("buckled", "Buckled: BOD (DV): on the ground for a Combat Turn for each hit too few",
+     "Gekrümmt: KON (Schaden): für jeden fehlenden Erfolg eine Kampfrunde am Boden"),
+])
+effect("bleeding", "Bleeding", "Blutung", [
+    ("bleedout", "Bleedout: 1 Physical for each action but First Aid, not resisted, until First Aid + LOG (4)",
+     "Verbluten: 1 Körperlich für jede Handlung außer Erster Hilfe, ohne Widerstand, bis Erste Hilfe + LOG (4)"),
+    ("slow-death", "Slow Death: 2 Stun each minute, not resisted, until First Aid or Medicine + LOG (16, 1 minute). Only from a Physical hit that goes in",
+     "Langsamer Tod: 2 Geistig jede Minute, ohne Widerstand, bis Erste Hilfe oder Medizin + LOG (16, 1 Minute). Nur durch einen Körperlichen Treffer, der eindringt"),
+    ("heal", "Heal: The spell stops both, if it heals 1 box", "Heilen: Der Zauber beendet beides, wenn er 1 Kästchen heilt"),
+])
+effect("senses", "Senses", "Sinne", [
+    ("blinded", "Blinded: -4 dice where sight counts; both eyes -8, and nothing to see for DV Combat Turns",
+     "Geblendet: -4 Würfel, wo Sicht zählt; beide Augen -8, und für (Schaden) Kampfrunden nichts zu sehen"),
+    ("deafened", "Deafened: -2 dice where hearing counts; both ears -4, and nothing to hear for DV Combat Turns",
+     "Ertaubt: -2 Würfel, wo Gehör zählt; beide Ohren -4, und für (Schaden) Kampfrunden nichts zu hören"),
+    ("unable-to-speak", "Unable to Speak: Only mumbles for DV hours", "Sprachlos: Murmelt nur noch, für (Schaden) Stunden"),
+])
+effect("arms", "Arms", "Arme", [
+    ("broken-grip", "Broken Grip: Drops what the hand holds; it holds nothing for DV Combat Turns. -1 die to grapple for each arm",
+     "Gebrochener Griff: Lässt fallen, was die Hand hält; sie hält für (Schaden) Kampfrunden nichts. -1 Würfel je Arm beim Festhalten"),
+    ("weak-side", "Weak Side: -1 die on defense in melee as long as the grip is broken; from the shoulder -2, as long as the arm is",
+     "Schwache Seite: -1 Würfel auf Verteidigung im Nahkampf, solange der Griff gebrochen ist; durch die Schulter -2, solange der Arm ausfällt"),
+    ("one-arm-bandit", "One-Arm Bandit: Nothing with that arm for DV Combat Turns, then -6 dice with it until healed",
+     "Einarmiger Bandit: Für (Schaden) Kampfrunden nichts mit diesem Arm, danach -6 Würfel damit, bis er geheilt ist"),
+])
+effect("vehicles", "Vehicles", "Fahrzeuge", [
+    ("engine-block", "Engine block: -4: out of order", "Motorblock: -4: unbrauchbar"),
+    ("tank", "Tank, battery: -6: out of order, and a leak", "Tank, Batterie: -6: unbrauchbar, und ein Leck"),
+    ("axle", "Axle: -6, DV 6: Speed becomes 1", "Achse: -6, Schaden 6: Geschwindigkeit wird 1"),
+    ("antenna", "Antenna: -8, DV 2: no communication, no wireless", "Antenne: -8, Schaden 2: keine Kommunikation, kein WiFi"),
+    ("door-lock", "Door lock: -6, DV 0: the door does not open", "Türschloss: -6, Schaden 0: Die Tür geht nicht auf"),
+    ("window-motor", "Window motor: -4, DV 0: the window does not open", "Fensterheber: -4, Schaden 0: Das Fenster geht nicht auf"),
+], [("The numbers are the dice and the most DV. Only if the vehicle takes damage",
+     "Die Zahlen sind die Würfel und der Maximalschaden. Nur, wenn das Fahrzeug Schaden nimmt")], page=115)
+
+cards = ["# Rules in a few words, as cards of the play sheet (Core p.44-57, 158-196, 205-209, RG p.111-126,\n# GRW p.46-59, 163-196, 204-207, KF p.110-126).\n"
          "# Their texts are in lang."]
 for id, _, _, section in CARDS:
     rows = [f"    {{ id = {q(row[0])}{''.join(', ' + when for when in row[3:])} }},\n" for row in ROWS[id]]
     cards.append(f"[[rule-card]]\nid = {q('rule-card/' + id)}\nsection = {q(section)}\nrows = [\n{''.join(rows)}]")
 write("data/rule-cards.toml", "\n\n".join(cards) + "\n")
 for col, lang, book in ((1, "en", "sr5"), (2, "de", "sr5-de")):
-    write(f"data/lang/{lang}/rule-cards.toml", texts(CARDS, col, book, choices=ROWS, notes=NOTES[lang], kind="rule-card"))
+    write(f"data/lang/{lang}/rule-cards.toml", texts(CARDS, col, book, choices=ROWS, notes=NOTES[lang], kind="rule-card", further=FURTHER[lang]))
 print(len(CARDS), "cards")

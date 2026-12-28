@@ -21,6 +21,7 @@ use crate::rules::{
 use crate::tr;
 
 mod addiction;
+mod aids;
 mod autosofts;
 mod career;
 mod check;

@@ -683,7 +683,7 @@ impl Character {
     }
 
     /// The best one worn or implanted, and the dice it gives.
-    fn smartlink<'a>(&'a self, rules: &'a Rules) -> Option<(Source<'a>, u8)> {
+    pub(super) fn smartlink<'a>(&'a self, rules: &'a Rules) -> Option<(Source<'a>, u8)> {
         let links = self
             .worn_gear(rules)
             .into_iter()

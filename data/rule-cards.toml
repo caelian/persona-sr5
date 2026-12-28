@@ -1,4 +1,5 @@
-# Rules in a few words, as cards of the play sheet (Core p.44-57, 205-209, GRW p.46-59, 204-207).
+# Rules in a few words, as cards of the play sheet (Core p.44-57, 158-196, 205-209, RG p.111-126,
+# GRW p.46-59, 163-196, 204-207, KF p.110-126).
 # Their texts are in lang.
 
 [[rule-card]]
@@ -64,8 +65,8 @@ rows = [
     { id = "logic" },
     { id = "intuition" },
     { id = "charisma" },
-    { id = "magic", if = "magic" },
-    { id = "resonance", if = "resonance" },
+    { id = "magic", if = ["magic"] },
+    { id = "resonance", if = ["resonance"] },
     { id = "essence" },
 ]
 
@@ -88,8 +89,8 @@ id = "rule-card/first-aid"
 section = "edge-and-healing"
 rows = [
     { id = "test" },
-    { id = "heals", if = "first-aid" },
-    { id = "heals-untrained", unless = "first-aid" },
+    { id = "heals", if = [{ trained = "skill/first-aid" }] },
+    { id = "heals-untrained", unless = { trained = "skill/first-aid" } },
     { id = "when" },
     { id = "needs" },
     { id = "in-combat" },
@@ -132,4 +133,313 @@ rows = [
     { id = "awakened" },
     { id = "implants" },
     { id = "medkit" },
+]
+
+[[rule-card]]
+id = "rule-card/initiative-pass"
+section = "action-phase"
+rows = [
+]
+
+[[rule-card]]
+id = "rule-card/firing-modes"
+section = "action-phase"
+rows = [
+    { id = "single-shot", if = [{ fires = "single-shot" }] },
+    { id = "semi-automatic", if = [{ fires = "semi-automatic" }] },
+    { id = "semi-automatic-burst", if = [{ fires = "semi-automatic" }] },
+    { id = "double-tap", if = [{ fires = "semi-automatic" }, { book = "book/rg" }] },
+    { id = "burst", if = [{ fires = "burst-fire" }] },
+    { id = "long-burst", if = [{ fires = "burst-fire" }] },
+    { id = "aimed-burst", if = [{ fires = "burst-fire" }, { book = "book/rg" }] },
+    { id = "full-auto-short", if = [{ fires = "full-auto" }] },
+    { id = "full-auto", if = [{ fires = "full-auto" }] },
+    { id = "brain-blaster", if = [{ fires = "full-auto" }, { book = "book/rg" }] },
+    { id = "suppressive-fire", if = [{ fires = "full-auto" }] },
+    { id = "enhanced-suppression", if = [{ fires = "full-auto" }, { book = "book/rg" }] },
+    { id = "recoil", if = [{ any = [{ fires = "semi-automatic" }, { fires = "burst-fire" }, { fires = "full-auto" }] }] },
+    { id = "too-few-rounds", if = [{ any = [{ fires = "semi-automatic" }, { fires = "burst-fire" }, { fires = "full-auto" }] }] },
+]
+
+[[rule-card]]
+id = "rule-card/free"
+section = "actions"
+rows = [
+    { id = "call-a-shot" },
+    { id = "multiple-attacks" },
+    { id = "run" },
+    { id = "drop-prone" },
+    { id = "drop-object" },
+    { id = "speak" },
+    { id = "linked-device" },
+    { id = "eject-clip", if = [{ aid = "smartlink" }, { any = [{ fires = "single-shot" }, { fires = "semi-automatic" }, { fires = "burst-fire" }, { fires = "full-auto" }] }] },
+    { id = "pre-emptive-defense", if = [{ book = "book/rg" }] },
+]
+
+[[rule-card]]
+id = "rule-card/simple"
+section = "actions"
+rows = [
+    { id = "fire-weapon", if = [{ any = [{ fires = "single-shot" }, { fires = "semi-automatic" }, { fires = "burst-fire" }, { fires = "full-auto" }] }] },
+    { id = "fire-bow", if = [{ wields = "skill/archery" }] },
+    { id = "throw-weapon", if = [{ wields = "skill/throwing-weapons" }] },
+    { id = "ready-weapon", unless = { wields = "skill/throwing-weapons" } },
+    { id = "ready-throwing-weapons", if = [{ wields = "skill/throwing-weapons" }] },
+    { id = "quick-draw", if = [{ any = [{ wields = "skill/pistols" }, { wields = "skill/throwing-weapons" }] }] },
+    { id = "take-aim", if = [{ any = [{ any = [{ fires = "single-shot" }, { fires = "semi-automatic" }, { fires = "burst-fire" }, { fires = "full-auto" }] }, { wields = "skill/archery" }, { wields = "skill/throwing-weapons" }] }] },
+    { id = "take-cover" },
+    { id = "clip", if = [{ any = [{ fires = "single-shot" }, { fires = "semi-automatic" }, { fires = "burst-fire" }, { fires = "full-auto" }] }] },
+    { id = "device-mode" },
+    { id = "observe" },
+    { id = "pick-up" },
+    { id = "stand-up" },
+    { id = "reckless-spell", if = ["spells"] },
+    { id = "activate-focus", if = [{ gear-of = "foci" }] },
+    { id = "spirits", if = [{ trained = "skill/summoning" }] },
+    { id = "shift-perception", if = [{ any = [{ magic-type = "magic-type/magician" }, { magic-type = "magic-type/aspected-magician" }, { adept-power = "adept-power/astral-perception" }] }] },
+    { id = "push", if = [{ book = "book/rg" }] },
+    { id = "shove", if = [{ book = "book/rg" }] },
+]
+
+[[rule-card]]
+id = "rule-card/complex"
+section = "actions"
+rows = [
+    { id = "melee-attack" },
+    { id = "fire-weapon", if = [{ any = [{ fires = "semi-automatic" }, { fires = "burst-fire" }, { fires = "full-auto" }] }] },
+    { id = "mounted-weapon", if = ["mounted-weapon"] },
+    { id = "load-bow", if = [{ wields = "skill/archery" }] },
+    { id = "reload", if = [{ any = [{ fires = "single-shot" }, { fires = "semi-automatic" }, { fires = "burst-fire" }, { fires = "full-auto" }] }] },
+    { id = "cast-spell", if = ["spells"] },
+    { id = "summon", if = [{ trained = "skill/summoning" }] },
+    { id = "banish", if = [{ trained = "skill/banishing" }] },
+    { id = "projection", if = [{ magic-type = "magic-type/magician" }] },
+    { id = "matrix-action", if = ["persona"] },
+    { id = "jump-in", if = [{ gear = "cyber/control-rig" }] },
+    { id = "sprint" },
+    { id = "use-skill" },
+    { id = "sacrifice-move", if = [{ book = "book/rg" }] },
+    { id = "reading-the-defense", if = [{ book = "book/rg" }] },
+    { id = "playing-possum", if = [{ book = "book/rg" }, { any = [{ trained = "skill/con" }, { trained = "skill/performance" }] }] },
+]
+
+[[rule-card]]
+id = "rule-card/interrupt"
+section = "actions"
+rows = [
+    { id = "dodge-block-parry" },
+    { id = "full-defense" },
+    { id = "intercept" },
+    { id = "hit-the-dirt" },
+    { id = "push", if = [{ book = "book/rg" }] },
+    { id = "dive-for-cover", if = [{ book = "book/rg" }] },
+    { id = "run-for-your-life", if = [{ book = "book/rg" }] },
+    { id = "dive-on-the-grenade", if = [{ book = "book/rg" }] },
+    { id = "protecting-the-principal", if = [{ book = "book/rg" }] },
+    { id = "right-back-at-ya", if = [{ book = "book/rg" }, { trained = "skill/throwing-weapons" }] },
+    { id = "counterstrike", if = [{ adept-power = "adept-power/counterstrike" }] },
+    { id = "riposte", if = [{ adept-power = "adept-power/riposte" }] },
+    { id = "missile-parry", if = [{ adept-power = "adept-power/missile-parry" }] },
+    { id = "absorption", if = [{ metamagic = "metamagic/absorption" }] },
+    { id = "reflect-spell", if = [{ metamagic = "metamagic/reflection" }] },
+    { id = "shift-spell", if = [{ metamagic = "metamagic/reflection" }] },
+    { id = "greater-reflection", if = [{ metamagic = "metamagic/reflection" }] },
+    { id = "harmonious-reflection", if = [{ metamagic = "metamagic/harmonious-reflection" }] },
+]
+
+[[rule-card]]
+id = "rule-card/conditions"
+section = "attack-conditions"
+rows = [
+    { id = "none" },
+    { id = "light" },
+    { id = "moderate" },
+    { id = "heavy" },
+    { id = "more" },
+    { id = "low-light", if = [{ aid = "low-light" }] },
+    { id = "thermographic", if = [{ aid = "thermographic" }] },
+    { id = "flare-compensation", if = [{ aid = "flare-compensation" }] },
+    { id = "ultrasound", if = [{ aid = "ultrasound" }] },
+    { id = "smartlink", if = [{ aid = "smartlink" }] },
+    { id = "magnification", if = [{ aid = "magnification" }] },
+]
+
+[[rule-card]]
+id = "rule-card/ranged-attack"
+section = "attack-modifiers"
+rows = [
+    { id = "take-aim" },
+    { id = "running" },
+    { id = "running-target" },
+    { id = "moving-vehicle" },
+    { id = "off-hand", unless = { quality = "quality/ambidextrous" } },
+    { id = "in-melee" },
+    { id = "camera" },
+    { id = "called-shot" },
+    { id = "blind-fire" },
+]
+
+[[rule-card]]
+id = "rule-card/melee-attack"
+section = "attack-modifiers"
+rows = [
+    { id = "charging" },
+    { id = "better-position" },
+    { id = "touch" },
+    { id = "friends" },
+    { id = "prone-opponent" },
+    { id = "prone" },
+    { id = "off-hand", unless = { quality = "quality/ambidextrous" } },
+    { id = "called-shot" },
+]
+
+[[rule-card]]
+id = "rule-card/called-shots"
+section = "attack-modifiers"
+rows = [
+    { id = "vitals" },
+    { id = "harder-knock" },
+    { id = "split-damage" },
+    { id = "shake-up" },
+    { id = "dirty-trick" },
+    { id = "blast-out-of-hands" },
+    { id = "knock-down" },
+    { id = "trick-shot" },
+    { id = "disarm", if = [{ book = "book/rg" }] },
+]
+
+[[rule-card]]
+id = "rule-card/shots-by-ammunition"
+section = "attack-modifiers"
+rows = [
+    { id = "apds-1", if = [{ gear = "ammo/apds" }] },
+    { id = "apds-2", if = [{ gear = "ammo/apds" }] },
+    { id = "assault-cannon-rounds-1", if = [{ gear = "ammo/assault-cannon-rounds" }] },
+    { id = "assault-cannon-rounds-2", if = [{ gear = "ammo/assault-cannon-rounds" }] },
+    { id = "explosive-rounds-1", if = [{ gear = "ammo/explosive-rounds" }] },
+    { id = "explosive-rounds-2", if = [{ gear = "ammo/explosive-rounds" }] },
+    { id = "explosive-rounds-3", if = [{ gear = "ammo/explosive-rounds" }] },
+    { id = "flechette-rounds-1", if = [{ gear = "ammo/flechette-rounds" }] },
+    { id = "flechette-rounds-2", if = [{ gear = "ammo/flechette-rounds" }] },
+    { id = "flechette-rounds-3", if = [{ gear = "ammo/flechette-rounds" }] },
+    { id = "gel-rounds-1", if = [{ gear = "ammo/gel-rounds" }] },
+    { id = "gel-rounds-2", if = [{ gear = "ammo/gel-rounds" }] },
+    { id = "gel-rounds-3", if = [{ gear = "ammo/gel-rounds" }] },
+    { id = "gel-rounds-4", if = [{ gear = "ammo/gel-rounds" }] },
+    { id = "hollow-points-1", if = [{ gear = "ammo/hollow-points" }] },
+    { id = "hollow-points-2", if = [{ gear = "ammo/hollow-points" }] },
+    { id = "injection-darts-1", if = [{ gear = "ammo/injection-darts" }] },
+    { id = "injection-darts-2", if = [{ gear = "ammo/injection-darts" }] },
+    { id = "stick-n-shock-1", if = [{ gear = "ammo/stick-n-shock" }] },
+    { id = "taser-darts-1", if = [{ gear = "ammo/taser-darts" }] },
+    { id = "tracer-rounds-1", if = [{ gear = "ammo/tracer-rounds" }] },
+]
+
+[[rule-card]]
+id = "rule-card/defense"
+section = "attack-modifiers"
+rows = [
+    { id = "good-cover" },
+    { id = "partial-cover" },
+    { id = "vehicle" },
+    { id = "running" },
+    { id = "charge" },
+    { id = "reach" },
+    { id = "again" },
+    { id = "prone" },
+    { id = "area" },
+    { id = "in-melee" },
+    { id = "burst" },
+    { id = "long-burst" },
+    { id = "full-auto" },
+    { id = "shotgun" },
+    { id = "unaware" },
+]
+
+[[rule-card]]
+id = "rule-card/when-you-are-hit"
+section = "attack-modifiers"
+rows = [
+    { id = "stun" },
+    { id = "prone" },
+]
+
+[[rule-card]]
+id = "rule-card/body-parts"
+section = "body-parts"
+rows = [
+    { id = "eye" },
+    { id = "jaw" },
+    { id = "shoulder" },
+    { id = "forearm" },
+    { id = "hip" },
+    { id = "thigh" },
+    { id = "shin" },
+    { id = "foot" },
+    { id = "ear" },
+    { id = "neck" },
+    { id = "sternum" },
+    { id = "gut" },
+    { id = "hand" },
+    { id = "genitals" },
+    { id = "knee" },
+    { id = "ankle" },
+]
+
+[[rule-card]]
+id = "rule-card/shock"
+section = "body-effects"
+rows = [
+    { id = "stunned" },
+    { id = "nauseous" },
+    { id = "fatigued" },
+]
+
+[[rule-card]]
+id = "rule-card/legs"
+section = "body-effects"
+rows = [
+    { id = "slowed" },
+    { id = "winded" },
+    { id = "knockdown" },
+    { id = "buckled" },
+]
+
+[[rule-card]]
+id = "rule-card/bleeding"
+section = "body-effects"
+rows = [
+    { id = "bleedout" },
+    { id = "slow-death" },
+    { id = "heal" },
+]
+
+[[rule-card]]
+id = "rule-card/senses"
+section = "body-effects"
+rows = [
+    { id = "blinded" },
+    { id = "deafened" },
+    { id = "unable-to-speak" },
+]
+
+[[rule-card]]
+id = "rule-card/arms"
+section = "body-effects"
+rows = [
+    { id = "broken-grip" },
+    { id = "weak-side" },
+    { id = "one-arm-bandit" },
+]
+
+[[rule-card]]
+id = "rule-card/vehicles"
+section = "body-effects"
+rows = [
+    { id = "engine-block" },
+    { id = "tank" },
+    { id = "axle" },
+    { id = "antenna" },
+    { id = "door-lock" },
+    { id = "window-motor" },
 ]

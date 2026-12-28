@@ -9,7 +9,7 @@ use crate::character::{
 use crate::language::filled;
 use crate::rules::{
     AdeptPower, Attribute, Book, GearChoice, Limit, MatrixAttribute, QualityKind, RAW, Rules,
-    SkillCategory, SpellCategory, Test,
+    SkillCategory, SpellAttack, SpellCategory, Test,
 };
 use crate::tr;
 
@@ -44,7 +44,15 @@ pub fn page_reference(
     id: &str,
     book: impl Fn(&Book) -> &str,
 ) -> Option<String> {
-    let source = &rules.text(category, id)?.source;
+    source_reference(rules, &rules.text(category, id)?.source, book)
+}
+
+/// The same for a source by itself.
+pub fn source_reference(
+    rules: &Rules,
+    source: &crate::rules::Source,
+    book: impl Fn(&Book) -> &str,
+) -> Option<String> {
     let cited = rules.books.iter().find(|b| b.id == source.book)?;
     // As the book itself would, which may be one there is only in another language.
     let page = if cited.language == "de" { "S." } else { "p." };
@@ -842,6 +850,13 @@ pub fn test_name(test: Test) -> &'static str {
         Test::UnsteadyHands => tr!("Unsteady Hands"),
         Test::SensitiveSystem => tr!("Sensitive System"),
         Test::Attunement => tr!("Attunement"),
+        Test::Spell(SpellAttack::DirectMana) => tr!("Direct, mana"),
+        Test::Spell(SpellAttack::DirectPhysical) => tr!("Direct, physical"),
+        Test::Spell(SpellAttack::Detection) => tr!("Detection"),
+        Test::Spell(SpellAttack::ManaIllusion) => tr!("Mana illusion"),
+        Test::Spell(SpellAttack::PhysicalIllusion) => tr!("Physical illusion"),
+        Test::Spell(SpellAttack::MentalControl) => tr!("Mental control"),
+        Test::Spell(SpellAttack::PhysicalChange) => tr!("Physical change"),
         Test::Drain => tr!("Drain"),
         Test::AdeptDrain => tr!("Adept Drain"),
         Test::Fading => tr!("Fading"),

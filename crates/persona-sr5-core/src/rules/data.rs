@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use super::{Effect, Limit, Requirement, SkillSet, Weapon};
+use super::{Effect, FireMode, Limit, Requirement, SkillSet, Weapon};
 use crate::character::{GearPick, KnowledgeKind};
 use crate::tr;
 
@@ -834,25 +834,59 @@ pub struct RuleCard {
 pub enum CardSection {
     HowToRoll,
     EdgeAndHealing,
+    ActionPhase,
+    Actions,
+    AttackConditions,
+    AttackModifiers,
+    BodyParts,
+    BodyEffects,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CardRow {
     pub id: String,
-    /// Only for characters of whom this is true, or false.
-    #[serde(rename = "if")]
-    pub needs: Option<CardFact>,
+    /// Only for characters of whom all of this is true.
+    #[serde(default, rename = "if")]
+    pub needs: Vec<CardFact>,
     pub unless: Option<CardFact>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum CardFact {
-    /// Has First Aid with a rating.
-    FirstAid,
+    Any(Vec<CardFact>),
+    /// The character's rules allow the book.
+    Book(String),
+    /// Has the skill with a rating, or from a skillsoft.
+    Trained(String),
+    /// Has a weapon of the skill that no vehicle carries.
+    Wields(String),
+    /// Has a weapon with the mode that no vehicle carries.
+    Fires(FireMode),
+    /// On a vehicle or drone.
+    MountedWeapon,
+    /// Has the attribute, whatever it is.
     Magic,
     Resonance,
+    Spells,
+    /// Can have a persona in the Matrix.
+    Persona,
+    Aid(Aid),
+    #[serde(untagged)]
+    Requires(Requirement),
+}
+
+/// What makes up for the conditions of an attack (Core p.175, GRW p.176).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Aid {
+    LowLight,
+    Thermographic,
+    FlareCompensation,
+    Ultrasound,
+    Magnification,
+    Smartlink,
 }
 
 impl SpellRule {
@@ -1247,6 +1281,9 @@ impl MatrixAttribute {
 pub struct Text {
     pub name: String,
     pub source: Source,
+    /// Where there is more of it, for those who use that book.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub further: Option<Source>,
     /// Specialization id to display name; active and knowledge skills only.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub specializations: BTreeMap<String, String>,

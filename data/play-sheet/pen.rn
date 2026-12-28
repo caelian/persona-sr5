@@ -112,6 +112,36 @@ pub fn note(c, x, y, line, style, mark) {
     c.text(x + NOTE, y, line.1, style);
 }
 
+// Notes in two columns; returns where they end.
+pub fn in_two(c, theme, notes, x, y, width, style, draw) {
+    let room = (width - 26.0) / 2.0;
+    let each = (notes.len() + 1) / 2;
+    let foot = y;
+    for i in 0..2 {
+        let at = x + (room + 26.0) * i as f64;
+        let down = y;
+        for line in noted(c, notes.iter().skip(i * each).take(each).collect::<Vec>(), style, room) {
+            if draw {
+                note(c, at, down + 7.0, line, style, theme.accent);
+            }
+            down += 9.8;
+        }
+        foot = foot.max(down);
+    }
+    foot
+}
+
+// Beneath all since the mark: a dark panel across the page with two corners cut off.
+pub fn board(c, theme, mark, x, top, width, foot) {
+    let l = x - 7.0;
+    let r = x + width + 7.0;
+    let outline = [(l, top), (r - 9.0, top), (r, top + 9.0), (r, foot), (l + 9.0, foot), (l, foot - 9.0)];
+    c.beneath(mark, || {
+        shadow(c, outline);
+        c.polygon(outline, #{ fill: theme.ground, stroke: theme.accent, width: 0.8 });
+    });
+}
+
 // Labels with their values one after the other; returns their height.
 pub fn inline(c, theme, cells, x, y, room, draw) {
     let label_style = letters("regular", 7.4, theme.muted);

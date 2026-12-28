@@ -1,0 +1,120 @@
+// Called shots at parts of a body or a vehicle. The same for every character, so a sheet has them
+// only if asked for.
+
+use crate::pen::{board, centered, headline, in_two, letters, mix, right, tracked};
+use crate::{cards, combat, flow, rules};
+
+// Where the places are on the figure, which is seen from the front, from the top down, so that no
+// line crosses another: those at the left of it, and those at the right.
+const LEFT = [("eye", -5.0, 14.0), ("jaw", -5.0, 26.0), ("shoulder", -32.0, 54.0), ("forearm", -41.5, 97.0), ("hip", -20.0, 114.0), ("thigh", -16.0, 146.0), ("shin", -15.0, 200.0), ("foot", -17.0, 235.0)];
+const RIGHT = [("ear", 12.5, 15.0), ("neck", 2.0, 35.0), ("sternum", 3.0, 62.0), ("gut", 6.0, 92.0), ("hand", 47.0, 125.0), ("genitals", 2.0, 121.0), ("knee", 15.0, 175.0), ("ankle", 13.5, 224.0)];
+
+// The right half of a figure 240 high, in plates with a gap between them.
+const PLATES = [
+    [(0.0, 0.0), (7.5, 1.2), (11.5, 7.0), (12.3, 16.0), (9.5, 25.0), (4.8, 31.0), (0.0, 32.0)],
+    [(0.0, 33.5), (5.0, 32.0), (6.6, 38.0), (0.0, 42.0)],
+    [(0.0, 43.5), (8.0, 39.0), (26.0, 44.5), (27.5, 62.0), (24.0, 80.0), (0.0, 84.0)],
+    [(0.0, 85.5), (23.6, 81.5), (21.5, 95.0), (23.5, 104.0), (0.0, 108.0)],
+    [(0.0, 109.5), (23.8, 105.5), (26.5, 119.0), (4.0, 128.0), (0.0, 128.0)],
+    [(27.6, 45.0), (34.0, 48.5), (38.0, 58.0), (40.5, 78.0), (32.5, 80.0), (29.0, 64.0)],
+    [(32.9, 81.6), (40.8, 79.6), (45.5, 95.0), (48.8, 112.0), (43.0, 114.0), (36.5, 97.0)],
+    [(43.2, 115.6), (49.0, 113.6), (52.5, 121.0), (51.0, 133.0), (46.0, 134.5), (43.4, 126.0)],
+    // The leg.
+    [(26.8, 120.6), (28.0, 134.0), (25.0, 156.0), (22.6, 167.0), (8.0, 167.0), (6.0, 150.0), (2.0, 129.0), (5.0, 129.0)],
+    [(8.0, 168.6), (22.4, 168.6), (22.6, 181.0), (15.5, 184.0), (8.6, 181.0)],
+    [(8.6, 182.8), (15.5, 185.8), (22.8, 182.8), (23.4, 196.0), (18.4, 226.0), (10.2, 226.0), (8.4, 200.0)],
+    [(10.2, 227.6), (18.4, 227.6), (25.0, 236.0), (24.0, 240.0), (9.0, 240.0)],
+];
+
+// From one place to the next.
+const ROW = 31.0;
+
+pub fn chapter(c, sheet, pages) {
+    let own = sheet.own.rules;
+    #{
+        title: c.tr("Called shots"),
+        about: c.tr("parts of the body · effects · vehicles"),
+        sections: [
+            flow::whole(c.tr("Parts of the body"), flow::bare(body), rules::entries(c, own.body_parts, pages)),
+            flow::half(c.tr("Effects"), cards::rows(rules::sign), rules::entries(c, own.body_effects, pages)),
+        ],
+        ornament: combat::ammunition("Called shots"),
+    }
+}
+
+// The figure in the middle, its places on both sides.
+fn body(c, sheet, section, number, x, top, width, draw) {
+    let e = section.entries[number];
+    let theme = sheet.themes.panel.clone();
+    theme.tint = theme.stripe;
+    let left = x + 4.0;
+    let wide = width - 8.0;
+    let middle = x + width / 2.0;
+    let start = top + 32.0;
+    let mark = if draw { c.mark() } else { 0 };
+    if draw {
+        headline(c, theme, e.name, left, top + 19.0, wide, false);
+        right(c, left + wide, top + 19.0, e.source.unwrap_or(""), letters("regular", 7.4, theme.muted));
+        figure(c, theme, middle, start + 3.0);
+        let (rows, _) = rules::parted(e);
+        for (side, places) in [(-1.0, LEFT), (1.0, RIGHT)] {
+            for (i, (id, u, v)) in places.iter().enumerate() {
+                if let Some(found) = e.ids.iter().enumerate().find(|own| own.1 == id) {
+                    label(c, theme, rows[found.0], side, middle, (middle + u, start + 3.0 + v), start + ROW * i as f64);
+                }
+            }
+        }
+    }
+    let y = in_two(c, theme, e.notes, left, start + ROW * 8.0 + 8.0, wide, letters("regular", 7.8, theme.ink), draw) + 7.0;
+    if draw {
+        board(c, theme, mark, x, top, width, y);
+    }
+    y - top + 2.0
+}
+
+fn figure(c, theme, x, y) {
+    let soft = |part| mix(theme.ground, theme.accent, part);
+    // The marks of a sight around it.
+    for (side, at, into) in [(-1.0, y - 5.0, 14.0), (1.0, y - 5.0, 14.0), (-1.0, y + 245.0, -14.0), (1.0, y + 245.0, -14.0)] {
+        c.path([(x + side * 60.0, at + into), (x + side * 60.0, at), (x + side * 46.0, at)], #{ stroke: theme.accent, width: 1.0 });
+    }
+    // Light falls on it from the left.
+    for (side, part) in [(-1.0, 0.36), (1.0, 0.22)] {
+        for plate in PLATES {
+            c.polygon(plate.iter().map(|p| (x + side * p.0, y + p.1)).collect::<Vec>(), #{ fill: soft(part), stroke: soft(0.62), width: 0.5 });
+        }
+    }
+}
+
+// A place: its dice next to the figure, its name and what it does away from it.
+fn label(c, theme, row, side, x, pin, top) {
+    let [name, dice, most, effects] = row;
+    let near = 84.0;
+    let wide = 27.0;
+    let tall = 17.0;
+    let lean = 4.0;
+    let l = if side < 0.0 { x - near - wide } else { x + near };
+    let r = l + wide;
+    // From the dice to the place, under a diamond that shows where it is.
+    let level = top + tall / 2.0;
+    c.path([(if side < 0.0 { r } else { l } + lean / 2.0, level), (x + side * 66.0, level), pin], #{ stroke: theme.accent, width: 0.8 });
+    c.polygon([(pin.0, pin.1 - 4.0), (pin.0 + 4.0, pin.1), (pin.0, pin.1 + 4.0), (pin.0 - 4.0, pin.1)], #{ fill: theme.accent, stroke: theme.ground, width: 1.2 });
+    c.polygon([(l + lean, top), (r + lean, top), (r, top + tall), (l, top + tall)], #{ fill: theme.accent });
+    centered(c, (l + r + lean) / 2.0, top + 12.8, dice, letters("condensed", 12.0, theme.on_accent));
+    let bold = tracked("condensed", 10.6, theme.ink, 0.5);
+    let plain = letters("regular", 7.8, theme.ink);
+    let small = letters("regular", 7.4, theme.muted);
+    let name = name.to_uppercase();
+    let most = c.tr("DV up to {most}").replace("{most}", most);
+    if side < 0.0 {
+        let at = l - 6.0;
+        right(c, at, top + 8.4, name, bold);
+        right(c, at - c.measure(name, bold) - 6.0, top + 8.2, most, small);
+        right(c, at, top + 18.6, effects, plain);
+    } else {
+        let at = r + lean + 5.0;
+        let end = at + c.text(at, top + 8.4, name, bold);
+        c.text(end + 6.0, top + 8.2, most, small);
+        c.text(at, top + 18.6, effects, plain);
+    }
+}

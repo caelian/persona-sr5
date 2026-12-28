@@ -650,6 +650,14 @@ impl Rules {
                 report(errors, file, &technique.id, problems);
             }
         }
+        for card in &self.rule_cards {
+            let mut problems = Vec::new();
+            let rows = card.rows.iter();
+            for fact in rows.flat_map(|row| row.needs.iter().chain(&row.unless)) {
+                self.fact_problems(fact, &index, &mut problems);
+            }
+            report(errors, "rule-cards.toml", &card.id, problems);
+        }
         for action in &self.matrix_actions {
             let mut problems = Vec::new();
             if let Some(test) = &action.test {
@@ -1111,6 +1119,12 @@ impl Rules {
                             }
                         }
                     }
+                    if let Some(further) = &text.further {
+                        let mut books = self.books.iter().filter(|b| b.language == *lang);
+                        if !books.any(|b| b.id == further.book) {
+                            problems.push(format!("no book `{}` in `{lang}`", further.book));
+                        }
+                    }
                     let book = &text.source.book;
                     match self.books.iter().find(|b| b.id == *book) {
                         None => problems.push(format!("unknown book `{book}`")),
@@ -1145,6 +1159,23 @@ pub(super) fn report(errors: &mut Vec<LoadError>, file: &str, id: &str, problems
 }
 
 impl Rules {
+    /// Unknown ids in what a row of a rule card depends on.
+    fn fact_problems(&self, fact: &CardFact, index: &Index, problems: &mut Vec<String>) {
+        match fact {
+            CardFact::Any(all) => {
+                for fact in all {
+                    self.fact_problems(fact, index, problems);
+                }
+            }
+            CardFact::Book(id) if !self.books.iter().any(|b| b.id == *id) => {
+                problems.push(format!("unknown book `{id}`"));
+            }
+            CardFact::Trained(id) | CardFact::Wields(id) => require(index, "skills", id, problems),
+            CardFact::Requires(requirement) => requirement_problems(requirement, index, problems),
+            _ => {}
+        }
+    }
+
     fn way_problems(&self, way: &Way, index: &Index, problems: &mut Vec<String>) {
         if !way.powers.is_empty() && !way.except.is_empty() {
             problems.push("`way` takes `powers` or `except`, not both".to_owned());

@@ -1,11 +1,13 @@
 // The play sheet of Persona. `given` is #{ sheet, trade, look, paper }: the character as the app
 // tells it, what kind of runner it is, "day", "night" or "ink", and the size of a page in points.
-// `extras` lists the chapters that are only there if asked for: "how-to-roll".
+// `extras` lists the chapters that are only there if asked for: "how-to-roll", "called-shots".
 
 mod art;
 mod attributes;
+mod called_shots;
 mod cards;
 mod combat;
+mod combat_rules;
 mod dracoform;
 mod first;
 mod flow;
@@ -36,10 +38,15 @@ pub fn draw(c, given) {
 // The chapter that the trade needs most comes right after the skills.
 fn chapters(c, sheet, extras, pages) {
     let first = [];
-    if extras.iter().any(|extra| extra == "how-to-roll") {
+    let asked = |name| extras.iter().any(|extra| extra == name);
+    if asked("how-to-roll") {
         first.push(rolling::chapter(c, sheet, pages));
     }
-    first.extend([combat::chapter(c, sheet), skills::chapter(c, sheet)]);
+    first.extend([combat::chapter(c, sheet), combat_rules::chapter(c, sheet, pages)]);
+    if asked("called-shots") {
+        first.push(called_shots::chapter(c, sheet, pages));
+    }
+    first.push(skills::chapter(c, sheet));
     let others = [];
     for (key, chapter) in [("magic", magic::chapter), ("resonance", resonance::chapter), ("dracoform", dracoform::chapter), ("profile", profile::chapter)] {
         let chapter = chapter(c, sheet);

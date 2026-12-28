@@ -284,6 +284,25 @@ fn legend_row(c, sheet, section, number, x, top, width, draw) {
     y - top
 }
 
+// Rows of short texts below the heads (title, width) of their columns; returns their height.
+pub fn numbers(c, theme, heads, rows, x, y, draw) {
+    let tall = 10.4;
+    if draw {
+        let small = tracked("condensed", 8.0, theme.muted, 0.3);
+        for (k, (head, wide)) in heads.iter().enumerate() {
+            let middle = x + wide / 2.0;
+            centered(c, middle, y + 8.0, head.to_uppercase(), small);
+            for (i, row) in rows.iter().enumerate() {
+                // The first value tells the rows apart, if there are several.
+                let font = if k == 0 && rows.len() > 1 { "bold" } else { "regular" };
+                centered(c, middle, y + tall * (i + 1) as f64 + 8.3, row[k], letters(font, 8.2, theme.ink));
+            }
+            x += wide;
+        }
+    }
+    tall * (rows.len() + 1) as f64
+}
+
 // Skills as (name, attribute, dice, limit) in three columns, from the top down, so that like
 // stands below like; returns their height.
 fn grid(c, theme, skills, x, y, room, draw) {

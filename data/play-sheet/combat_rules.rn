@@ -1,0 +1,192 @@
+// What a fight asks for again and again: how an Initiative Pass goes, the actions, and what changes
+// the dice. Only what the character can do.
+
+use crate::pen::{board, centered, headline, in_two, letters, line, mix, right, tracked};
+use crate::{cards, combat, flow, rules, tables};
+
+// The bar of an Initiative Pass, with all that belongs to it.
+const TRACK = 122.0;
+
+pub fn chapter(c, sheet, pages) {
+    let own = sheet.own.rules;
+    let heads = [(c.tr("Dice"), 60.0), (c.tr("Visibility"), 120.0), (c.tr("Light"), 130.0), (c.tr("Wind"), 100.0), (c.tr("Range"), 90.0)];
+    let conditions = #{ top: 23.0, row: conditions, head: cards::titled, paired: false, grouped: true, heads };
+    let actions = |all| rules::entries(c, all, pages);
+    // One panel for all of them.
+    let pass = actions(own.action_phase);
+    #{
+        title: c.tr("Combat rules"),
+        about: c.tr("actions · modifiers · called shots"),
+        sections: [
+            flow::whole(c.tr("Action Phase"), flow::bare(turn), if pass.is_empty() { [] } else { [pass_of(pass)] }),
+            flow::half(c.tr("Actions"), cards::rows(rules::sign), actions(own.actions)),
+            flow::whole(c.tr("Conditions of an attack"), conditions, actions(own.attack_conditions)),
+            flow::half(c.tr("Modifiers, in dice"), cards::rows(rules::sign), actions(own.attack_modifiers)),
+        ],
+        ornament: combat::ammunition("Combat rules"),
+    }
+}
+
+fn pass_of(cards) {
+    let e = cards[0];
+    e.modes = cards.get(1);
+    e
+}
+
+// Bars of one height, as wide as what they take of an Action Phase.
+fn action(c, theme, from, to, top, tall, title) {
+    let lean = tall * 4.0 / 17.0;
+    c.polygon(slab(from, to, top, tall), #{ fill: theme.tint, stroke: theme.accent, width: 0.9 });
+    centered(c, (from + to + lean) / 2.0, top + tall / 2.0 + 3.3, title, tracked("condensed", 9.4, theme.ink, 0.7));
+}
+
+fn slab(l, r, top, tall) {
+    let lean = tall * 4.0 / 17.0;
+    [(l + lean, top), (r + lean, top), (r, top + tall), (l, top + tall)]
+}
+
+// One Initiative Pass as a bar to go down, whatever the score is. `paper` is for a pen.
+fn track(c, theme, paper, name, x, top, width) {
+    let soft = |part| mix(theme.ground, theme.accent, part);
+    headline(c, theme, name, x, top + 19.0, width, false);
+    let label = tracked("condensed", 9.4, theme.accent, 0.6);
+    let start = x + 58.0;
+    let cell = 39.0;
+    let tall = 25.0;
+    let at = |step| start + cell * step as f64;
+    let y = top + 57.0;
+    let lean = tall * 4.0 / 17.0;
+    // What an interrupt takes glows.
+    for (out, part) in [(4.0, 0.12), (2.6, 0.2), (1.3, 0.32)] {
+        c.polygon(slab(at(0) - out, at(5) - 2.0 + out, y - out, tall + 2.0 * out), #{ fill: soft(part) });
+    }
+    c.polygon(slab(x, start - 5.0, y, tall), #{ fill: paper, stroke: theme.accent, width: 1.2 });
+    c.text(x + lean, y - 5.0, c.tr("Your score").to_uppercase(), tracked("condensed", 8.8, theme.accent, 0.4));
+    // Where a line that leans as the steps do is, between two of them.
+    let edge = |step, down| (at(step) - 1.0 + lean - down * 4.0 / 17.0, y + down);
+    // All of the actions above are in this one pass.
+    c.path([edge(0, -1.5), edge(0, -6.0), edge(10, -6.0), edge(10, -1.5)], #{ stroke: theme.accent, width: 1.0 });
+    for step in 1..=10 {
+        let l = at(step - 1);
+        let r = at(step) - 2.0;
+        let lit = step <= 5;
+        c.polygon(slab(l, r, y, tall), #{ fill: if lit { theme.accent } else { theme.tint } });
+        line(c, (l + lean, y + 0.7), (r + lean, y + 0.7), if lit { mix(theme.accent, 0xffffff, 0.5) } else { soft(0.45) }, 1.2);
+        let size = if step % 5 == 0 { 15.0 } else { 11.0 };
+        centered(c, (l + r + lean) / 2.0, y + tall / 2.0 + size * 0.36, `-${step}`, letters("condensed", size, if lit { theme.on_accent } else { theme.ink }));
+        // A fine scale at its foot.
+        for k in 0..5 {
+            let m = l + cell * k as f64 / 5.0;
+            let (side, long, width) = if k == 0 { (1.3, 7.5, 1.1) } else { (0.7, 4.8, 0.5) };
+            line(c, (m, y + tall + 2.0), (m - side, y + tall + long), theme.accent, width);
+        }
+    }
+    // The next pass runs out of the picture.
+    for (i, part) in [0.42, 0.26, 0.14, 0.06].iter().enumerate() {
+        let l = at(10) + 4.0 + 18.6 * i as f64;
+        c.polygon(slab(l, l + 16.6, y, tall), #{ fill: soft(part) });
+    }
+    right(c, x + width, y + tall + 11.5, c.tr("Next pass").to_uppercase(), label);
+    held(c, theme, at(0), at(10), top + 30.0, y, label);
+    // The prices, as long as what they take, from a pin at the foot of the bar to the end of the arrow.
+    for (to, down, price, told) in [(5, tall + 15.0, "-5", c.tr("Dodge, Block, Parry, Intercept, Hit the Dirt")), (10, tall + 29.0, "-10", c.tr("End of the pass, or Full Defense"))] {
+        let l = edge(0, down).0;
+        let r = edge(to, down).0;
+        let pin = edge(to, tall);
+        let y = y + down;
+        let bold = letters("condensed", 11.0, theme.accent);
+        let small = letters("regular", 7.8, theme.ink);
+        let end = l + 9.0 + c.measure(price, bold);
+        let text = end + 4.0 + c.measure(told, small) + 5.0;
+        line(c, pin, (r, y), theme.accent, 1.2);
+        c.polygon([(pin.0, pin.1 - 4.4), (pin.0 + 4.4, pin.1), (pin.0, pin.1 + 4.4), (pin.0 - 4.4, pin.1)], #{ fill: theme.accent, stroke: theme.ground, width: 1.2 });
+        line(c, (l + 0.9, y - 4.0), (l - 0.9, y + 4.0), theme.accent, 1.4);
+        line(c, (l, y), (l + 5.0, y), theme.accent, 1.4);
+        c.text(l + 8.0, y + 3.8, price, bold);
+        c.text(end + 4.0, y + 2.9, told, small);
+        if text < r - 8.0 {
+            line(c, (text, y), (r - 6.0, y), theme.accent, 1.4);
+        }
+        c.polygon([(r - 7.0, y - 4.0), (r, y), (r - 7.0, y + 4.0)], #{ fill: theme.accent });
+    }
+}
+
+// The actions that one pass holds, over the length of its bar at `y`: a sliver, two halves, a whole,
+// as in the signs of the actions.
+fn held(c, theme, from, to, top, y, label) {
+    let high = 17.0;
+    let word = 24.0;
+    let free = 36.0;
+    let lean = (y - top) * 4.0 / 17.0;
+    let l = from + lean + 1.0;
+    let r = to + lean - 8.0;
+    let half = (r - l - 2.0 * word - 4.0 - free) / 4.0;
+    let simple = c.tr("Simple").to_uppercase();
+    action(c, theme, l, l + free, top, high, c.tr("Free").to_uppercase());
+    centered(c, l + free + word / 2.0 + 2.0, top + 11.8, c.tr("and").to_uppercase(), label);
+    let l = l + free + word;
+    action(c, theme, l, l + half, top, high, simple);
+    action(c, theme, l + half + 2.0, l + 2.0 * half + 2.0, top, high, simple);
+    let l = l + 2.0 * half + 2.0;
+    centered(c, l + word / 2.0 + 2.0, top + 11.8, c.tr("or").to_uppercase(), label);
+    action(c, theme, l + word, r, top, high, c.tr("Complex").to_uppercase());
+}
+
+// An Initiative Pass, and the firing modes of the own guns.
+fn turn(c, sheet, section, number, x, top, width, draw) {
+    let e = section.entries[number];
+    let theme = sheet.themes.panel.clone();
+    theme.tint = theme.stripe;
+    let plain = letters("regular", 7.8, theme.ink);
+    let left = x + 4.0;
+    let wide = width - 8.0;
+    let mark = if draw { c.mark() } else { 0 };
+    if draw {
+        // White where the sheet is white, so that a pen can write on it.
+        track(c, theme, if sheet.themes.is_night { theme.ground } else { 0xffffff }, e.name, left, top, wide);
+    }
+    let y = in_two(c, theme, e.notes, left, top + TRACK, wide, plain, draw) + 4.0;
+    if let Some(modes) = e.modes {
+        y += 14.0;
+        if draw {
+            headline(c, theme, modes.name, left, y, wide, false);
+            right(c, left + wide, y, modes.source.unwrap_or(""), letters("regular", 7.4, theme.muted));
+        }
+        y += 8.0;
+        let heads = [(c.tr("Firing mode"), 113.0), (c.tr("Action"), 42.0), (c.tr("Rounds"), 36.0), (c.tr("Target's defense"), 67.0)];
+        let (rows, notes) = rules::parted(modes);
+        // Side by side, if there are more than a few.
+        let columns = if rows.len() > 4 { 2 } else { 1 };
+        let each = (rows.len() + columns - 1) / columns;
+        let needs = heads.iter().fold(0.0, |all, head| all + head.1);
+        let space = (wide - needs * columns as f64) / columns as f64;
+        let tall = 0.0;
+        for i in 0..columns {
+            let part = rows.iter().skip(i * each).take(each).collect::<Vec>();
+            tall = tables::numbers(c, theme, heads, part, left + space / 2.0 + (needs + space) * i as f64, y, draw).max(tall);
+        }
+        y = in_two(c, theme, notes, left, y + tall + 5.0, wide, plain, draw) + 8.0;
+    }
+    if draw {
+        board(c, theme, mark, x, top, width, y);
+    }
+    y - top + 1.0
+}
+
+// Visibility, light, wind and range, and what the character has against them.
+fn conditions(c, sheet, section, number, x, top, width, draw) {
+    let theme = sheet.themes.page;
+    let e = section.entries[number];
+    let mark = if draw { c.mark() } else { 0 };
+    if draw {
+        right(c, x + width - 6.0, top + 12.0, e.source.unwrap_or(""), letters("regular", 7.4, theme.muted));
+    }
+    let (rows, notes) = rules::parted(e);
+    let y = top + 4.0;
+    y += tables::numbers(c, theme, section.kind.heads, rows, x + 7.0, y, draw) + 5.0;
+    y = in_two(c, theme, notes, x + 7.0, y, width - 14.0, letters("regular", 7.8, theme.ink), draw) + 5.0;
+    if draw {
+        cards::ground(c, theme, mark, x, top, x + width, y);
+    }
+    y - top + 2.0
+}

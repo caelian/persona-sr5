@@ -580,7 +580,27 @@ impl Character {
         };
         let mut pool = self.pool(rules, base, |t, s| applies(t, s).then_some(Scope::All));
         pool.bonuses.extend(bonuses);
+        if let Test::Spell(attack) = test {
+            for mut bonus in self.situational_dice(rules) {
+                if let Some(always) = bonus.when.and_then(|when| attack.meets(when)) {
+                    bonus.when = bonus.when.filter(|_| !always);
+                    pool.bonuses.push(bonus);
+                }
+            }
+        }
         pool
+    }
+
+    /// What Counterspelling gives to share out in Spell Defense, with what helps there (Core
+    /// p.294, GRW p.292); 0 without the skill.
+    pub fn spell_defense(&self, rules: &Rules) -> i32 {
+        let rating = i32::from(self.skill_rating(rules, "skill/counterspelling", None));
+        if rating == 0 {
+            return 0;
+        }
+        let helps = self.situational_dice(rules).into_iter();
+        let helps = helps.filter(|bonus| bonus.when == Some("condition/spell-defense"));
+        rating + helps.map(|bonus| bonus.by).sum::<i32>()
     }
 
     /// The tests of attributes alone in combat; `drain_tests` has those for Drain and Fading.

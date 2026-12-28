@@ -103,6 +103,19 @@ language = "de"
 translation-of = "book/btb"
 
 [[book]]
+id = "book/rg"
+code = "R&G"
+name = "Run & Gun"
+language = "en"
+
+[[book]]
+id = "book/kf"
+code = "KF"
+name = "Kreuzfeuer"
+language = "de"
+translation-of = "book/rg"
+
+[[book]]
 id = "book/sota-adl"
 code = "SotA-ADL"
 name = "State of the Art ADL"

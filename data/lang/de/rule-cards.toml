@@ -139,3 +139,345 @@ uncooperative = "-2: Der Patient macht nicht mit"
 awakened = "-2: Der Patient ist Erwacht oder Technomancer"
 implants = "-1: Für je 2 volle Punkte Essenz, die der Patient durch Implantate verloren hat"
 medkit = "+: Stufe eines Medkits mit WiFi, auf Würfel und Limit"
+
+["rule-card/initiative-pass"]
+name = "Initiativedurchgang"
+source = { book = "book/sr5-de", page = 160 }
+notes = [
+    "Nach dem Durchgang noch über 0: Du handelst noch einmal",
+    "Nur eine der Einfachen Handlungen darf ein Angriff sein",
+    "Die Freie Handlung kann bis später im Durchgang warten",
+    "Unterbrechungen jederzeit, wenn dein Ergebnis reicht. Manche kosten etwas anderes",
+    "Überrascht: -10 und keine Verteidigung. Auch Verletzungen senken das Ergebnis",
+    "Verzögerte Handlung: -1 Würfel",
+]
+
+["rule-card/firing-modes"]
+name = "Feuermodi"
+source = { book = "book/sr5-de", page = 181 }
+further = { book = "book/kf", page = 120 }
+
+["rule-card/firing-modes".choices]
+single-shot = "Einzelschuss (EM): Einfach | 1 | –"
+semi-automatic = "Halbautomatisch (HM): Einfach | 1 | –"
+semi-automatic-burst = "Halbautomatische Salve (HM): Komplex | 3 | -2 Würfel"
+double-tap = "Doppeltreffer (HM): Komplex | 2 | –, aber Schaden +1"
+burst = "Salve (SM): Einfach | 3 | -2 Würfel"
+long-burst = "Lange Salve (SM): Komplex | 6 | -5 Würfel"
+aimed-burst = "Gezielte Salve (SM): Komplex | 3 | –, aber Schaden +1"
+full-auto-short = "Vollautomatisch (AM), kurz: Einfach | 6 | -5 Würfel"
+full-auto = "Vollautomatisch (AM): Komplex | 10 | -9 Würfel"
+brain-blaster = "Gezieltes Automatikfeuer (AM): Komplex | 6 | –, aber Schaden +2"
+suppressive-fire = "Sperrfeuer (AM): Komplex | 20 | REA + Edge"
+enhanced-suppression = "Verbessertes Sperrfeuer (AM): Komplex | 20 | Ebenso, auch liegend"
+recoil = "Rückstoß: -1 Würfel für jeden Schuss über der RK, zusammengezählt, bis du nicht mehr schießt"
+too-few-rounds = "Zu wenig Munition: Das Ziel verliert für jeden fehlenden Schuss einen Würfel weniger"
+
+["rule-card/free"]
+name = "Frei"
+source = { book = "book/sr5-de", page = 165 }
+further = { book = "book/kf", page = 122 }
+
+["rule-card/free".choices]
+call-a-shot = "Ziel ansagen: Bei einem Angriff, für -4 Würfel"
+multiple-attacks = "Mehrfachangriffe: Teilt die Würfel auf; höchstens so viele Angriffe wie die halbe Fertigkeit"
+run = "Laufen: In jedem Initiativedurchgang, in dem du läufst"
+drop-prone = "Sich hinwerfen: Nicht, wenn du überrascht bist"
+drop-object = "Fallen lassen: Einen Gegenstand, oder einen aus jeder Hand"
+speak = "Sprechen, Zeichen: Ein kurzer Satz oder ein paar Gesten"
+linked-device = "Verlinktes Gerät: Schalte um, was per Direktem Neuralinterface mit dir verbunden ist"
+eject-clip = "Ladestreifen: Den einer Smartgun auswerfen"
+pre-emptive-defense = "Präventive Abwehr: -5: Ausweichen, Blocken oder Parieren für die ganze Kampfrunde"
+
+["rule-card/simple"]
+name = "Einfach"
+source = { book = "book/sr5-de", page = 166 }
+further = { book = "book/kf", page = 123 }
+
+["rule-card/simple".choices]
+fire-weapon = "Waffe abfeuern: Nicht in den Modi, die Komplex sind"
+fire-bow = "Pfeil abschießen: Wenn er eingelegt ist, was auch eine Einfache Handlung ist"
+throw-weapon = "Werfen: Eine Waffe, die bereit ist"
+ready-weapon = "Waffe bereitmachen: Ziehe sie oder hebe sie auf"
+ready-throwing-weapons = "Waffe bereitmachen: Ziehe sie, oder {throwing-weapons} kleine Wurfwaffen"
+quick-draw = "Schnellziehen: Und angreifen: Fertigkeit + REA (3); Schnellziehholster (2)"
+take-aim = "Zielen: +1 Würfel oder Präzision, bis +{aim}. Andere Handlungen beenden es"
+take-cover = "In Deckung gehen: Nicht, wenn du überrascht bist"
+clip = "Ladestreifen: Einen herausnehmen oder einen einschieben"
+device-mode = "Gerätemodus: Schalte Waffe, Sicht oder WiFi von Hand um"
+observe = "Genau beobachten: Wahrnehmungsprobe"
+pick-up = "Aufheben, ablegen: Einen Gegenstand in Reichweite"
+stand-up = "Aufstehen: Verletzt mit KON + WIL (2): {body-and-will} Würfel"
+reckless-spell = "Schnellzaubern: Zaubere sofort, für 3 mehr Entzug"
+activate-focus = "Fokus aktivieren: Einen, den du bei dir hast"
+spirits = "Geister: Rufen, befehligen oder entlassen"
+shift-perception = "Wahrnehmung: In den Astralraum oder zurück verlagern"
+push = "Wegstoßen: Waffenlos: aus deiner Reichweite, kein Schaden"
+shove = "Wegdrängen: Waffenlos, laufend: Liegt STR + Nettoerfolge über dem Körperlichen Limit des Ziels, bewegt es sich Nettoerfolge Meter"
+
+["rule-card/complex"]
+name = "Komplex"
+source = { book = "book/sr5-de", page = 168 }
+further = { book = "book/kf", page = 122 }
+
+["rule-card/complex".choices]
+melee-attack = "Nahkampfangriff: Mit einer Waffe oder waffenlos"
+fire-weapon = "Waffe abfeuern: In den Modi, die Komplex sind"
+mounted-weapon = "Montierte Waffe: Feuere eine ab, die bereit ist"
+load-bow = "Pfeil und Schuss: Einlegen und abschießen in einem"
+reload = "Nachladen: Was keinen Ladestreifen hat"
+cast-spell = "Zauber wirken: Oder mehrere, mit Mehrfachangriffe"
+summon = "Herbeirufen: Einen Geist"
+banish = "Verbannen: Einen Geist"
+projection = "Projektion: Verlasse deinen Körper in den Astralraum"
+matrix-action = "Matrixhandlung: Die meisten"
+jump-in = "Hineinspringen: In ein Fahrzeug oder eine Drohne"
+sprint = "Sprinten: Laufen + STR [{physical-limit}]"
+use-skill = "Fertigkeit: Jede andere einsetzen"
+sacrifice-move = "Niederrennen: Wie Wegdrängen, mit STR + KON; beide gehen zu Boden"
+reading-the-defense = "Schwachstellen: Fertigkeit + INT (3): +3 Würfel auf deinen nächsten Nahkampfangriff gegen diesen Gegner"
+playing-possum = "Verletzung vortäuschen: Wirke besiegt: Wer es glaubt, hat keine Verteidigung"
+
+["rule-card/interrupt"]
+name = "Unterbrechung"
+source = { book = "book/sr5-de", page = 169 }
+further = { book = "book/kf", page = 124 }
+notes = [
+    "Jederzeit, bezahlt mit Initiativeergebnis, das du noch hast",
+]
+
+["rule-card/interrupt".choices]
+dodge-block-parry = "Ausweichen, Blocken, Parieren: -5: eine Fertigkeit auf eine Verteidigung im Nahkampf"
+full-defense = "Volle Abwehr: -10: +{willpower} Würfel auf Verteidigung für die ganze Kampfrunde"
+intercept = "Abfangen: -5: triff, wer innerhalb von 1 Meter + Reichweite vorbeikommt"
+hit-the-dirt = "Volle Deckung: -5: zu Boden, aus dem Sperrfeuer"
+push = "Wegstoßen: -5: wer in deine Reichweite kommt"
+dive-for-cover = "In Deckung werfen: -5: zu Boden hinter Deckung im Umkreis von 4 Metern"
+run-for-your-life = "Lauf um dein Leben: -5: weg von einer Granate oder einem Flächenzauber"
+dive-on-the-grenade = "Auf die Granate werfen: -5: nimm ihren ganzen Schaden allein"
+protecting-the-principal = "Dazwischengehen: -5, 1 Edge: fange ohne Verteidigung einen Treffer für jemanden innerhalb von 2 Metern ab"
+right-back-at-ya = "Zurück an den Absender: -10: GES (2), dann wirf die Granate mit -2 Würfeln zurück"
+counterstrike = "Gegenangriff: -5: siehe Adeptenkräfte, Seite {page:adept-powers}"
+riposte = "Riposte: -5: siehe Adeptenkräfte, Seite {page:adept-powers}"
+missile-parry = "Geschossparade: -5: siehe Adeptenkräfte, Seite {page:adept-powers}"
+absorption = "Absorption: -5: siehe Initiation, Seite {page:initiation}"
+reflect-spell = "Zauber Spiegeln: -7: siehe Initiation, Seite {page:initiation}"
+shift-spell = "Zauber Umlenken: -5, 1 Edge: siehe Initiation, Seite {page:initiation}"
+greater-reflection = "Verbessertes Spiegeln: -10, 1 Edge: siehe Initiation, Seite {page:initiation}"
+harmonious-reflection = "Harmonische Spiegelung: -5: siehe Initiation, Seite {page:initiation}"
+
+["rule-card/conditions"]
+name = "Bedingungen eines Angriffs"
+source = { book = "book/sr5-de", page = 176 }
+notes = [
+    "Nur das Schlimmste zählt; zwei in derselben Zeile zählen wie die nächste",
+    "Im Nahkampf: nur Sicht und Licht",
+]
+
+["rule-card/conditions".choices]
+none = "–: Frei | Gut, keine Blendung | Leichte Brise | Kurz"
+light = "-1: Leichter Regen, Nebel, Rauch | Teilweise, schwache Blendung | Leicht | Mittel"
+moderate = "-3: Mittel | Schwach, mittlere Blendung | Steife Brise | Lang"
+heavy = "-6: Stark | Dunkel, starke Blendung | Sturm | Extrem"
+more = "-10: Zwei oder mehr mit -6 |  |  | "
+low-light = "Restlichtverstärkung: Teilweises und schwaches Licht gelten als gutes"
+thermographic = "Infrarotsicht: Sicht und Licht eine Zeile höher"
+flare-compensation = "Blitzkompensation: Blendung zwei Zeilen höher"
+ultrasound = "Ultraschall: Sicht eine Zeile höher und kein Malus für Licht, innerhalb von 50 Metern"
+smartlink = "Smartlink: Wind eine Zeile höher"
+magnification = "Sichtvergrößerung: Entfernung eine Zeile höher, nach einmal Zielen"
+
+["rule-card/ranged-attack"]
+name = "Fernkampfangriff"
+source = { book = "book/sr5-de", page = 179 }
+
+["rule-card/ranged-attack".choices]
+take-aim = "+1: Jedes Zielen, auf Würfel oder Präzision"
+running = "-2: Im Laufen"
+running-target = "-2: Auf ein laufendes Ziel; -4, wenn es sprintet"
+moving-vehicle = "-2: Aus einem fahrenden Fahrzeug"
+off-hand = "-2: Mit der Nebenhand, oder mit je einer Waffe"
+in-melee = "-3: Während du im Nahkampf bist"
+camera = "-3: Aus der Deckung, durch eine Kamera"
+called-shot = "-4: Angesagtes Ziel"
+blind-fire = "-6: Blind feuern"
+
+["rule-card/melee-attack"]
+name = "Nahkampfangriff"
+source = { book = "book/sr5-de", page = 188 }
+
+["rule-card/melee-attack".choices]
+charging = "+2: Sturmangriff"
+better-position = "+2: Bessere Position"
+touch = "+2: Nur berühren; Gleichstand genügt"
+friends = "+1: Freunde im selben Nahkampf"
+prone-opponent = "+1: Der Gegner liegt am Boden"
+prone = "-1: Während du am Boden liegst"
+off-hand = "-2: Mit der Nebenhand"
+called-shot = "-4: Angesagtes Ziel"
+
+["rule-card/called-shots"]
+name = "Angesagte Ziele"
+source = { book = "book/sr5-de", page = 195 }
+further = { book = "book/kf", page = 111 }
+
+["rule-card/called-shots".choices]
+vitals = "Verletzliche Stelle: Schaden +2"
+harder-knock = "Härterer Treffer: Geistiger Schaden wird Körperlich"
+split-damage = "Schaden teilen: Die Hälfte Geistig, bei einem Ziel in Panzerung"
+shake-up = "Vertreiben: Das Ziel verliert auch 5 vom Initiativeergebnis"
+dirty-trick = "Schmutziger Trick: Das Ziel hat -4 Würfel auf die nächste Handlung"
+blast-out-of-hands = "Aus der Hand schlagen: Kein Schaden; der Gegenstand fliegt Nettoerfolge - 1 Meter"
+knock-down = "Niederschlag: Nahkampf, kein Schaden: STR + Nettoerfolge über dem Körperlichen Limit des Ziels"
+trick-shot = "Kunstschuss: Erfolge werden Würfel zum Einschüchtern"
+disarm = "Entwaffnen: Waffenlos, kein Schaden: Nimm die Waffe mit STR + Nettoerfolgen über dem Körperlichen Limit des Ziels"
+
+["rule-card/shots-by-ammunition"]
+name = "Schüsse nach Munition"
+source = { book = "book/kf", page = 116 }
+notes = [
+    "Statt der -4 anderer angesagter Ziele. Mehr als den genannten Schaden macht es nicht",
+]
+
+["rule-card/shots-by-ammunition".choices]
+apds-1 = "APDS: Doppeldurchschlag, -4: DK der Waffe selbst, mal die Schüsse der Salve, höchstens ×3"
+apds-2 = ": Hintermann!, minus Panzerung und halbe KON des ersten Ziels: Es nimmt 1 Schaden, das dahinter den Rest"
+assault-cannon-rounds-1 = "Sturmkanone: Extreme Einschüchterung, -4, Schaden 0: Selbstbeherrschung (Nettoerfolge) oder -10 Initiativeergebnis"
+assault-cannon-rounds-2 = ": Auf die Zwölf, Würfel der Stelle: Verdoppelt den Maximalschaden einer Trefferzone"
+explosive-rounds-1 = "Explosiv: Durch die Finger, -4, Schaden 2: Widerstand nur mit KON, und der Gegenstand fliegt 1 Meter weiter"
+explosive-rounds-2 = ": Dreck im Auge, -4, Schaden 0: -5 Würfel auf die nächste Handlung"
+explosive-rounds-3 = ": Erschütternder Treffer, -4, Schaden 0: -6 Initiativeergebnis"
+flechette-rounds-1 = "Flechette: Fingerfetzer, -4, Schaden 2: Aus der Hand schlagen, Widerstand nur mit KON"
+flechette-rounds-2 = ": Nagelbrett, -4, Schaden 0: Ein Schuss je Quadratmeter schwieriges Gelände; barfuß 3K, Widerstand nur mit KON"
+flechette-rounds-3 = ": Fleischfetzer, -4, Schaden 10: 1 Körperlich für jede Handlung bis Erste Hilfe + LOG (4)"
+gel-rounds-1 = "Gel: Glockenschlag, -8, Schaden 4: -10 Initiativeergebnis"
+gel-rounds-2 = ": Durch die Finger, -4, Schaden 2: Widerstand nur mit KON, und der Gegenstand fliegt 1 Meter weiter"
+gel-rounds-3 = ": Karussell, -4, Schaden 2: -4 Würfel in der nächsten Handlungsphase"
+gel-rounds-4 = ": Über Bande, -6: Prallt von allem mit Panzerung 7 oder mehr ab; Selbstbeherrschung (2) oder -1 Würfel auf die nächste Handlung"
+hollow-points-1 = "Hohlspitz: Durch die Finger, -4, Schaden 2: Widerstand nur mit KON, und der Gegenstand fliegt 1 Meter weiter"
+hollow-points-2 = ": Dreck im Auge, -4, Schaden 0: -5 Würfel auf die nächste Handlung"
+injection-darts-1 = "Injektionspfeil: Wo's weh tut, -6, Schaden 1: +2 Kraft, und das Toxin wirkt eine Stufe schneller"
+injection-darts-2 = ": Warnschuss, -6, Schaden 1: Selbstbeherrschung (4), oder das Ziel lenkt ein"
+stick-n-shock-1 = "Schocker: Perfekter Treffer, Würfel und Schaden der Stelle: Auge geblendet, Ohr ertaubt, Arm lässt den Gegenstand fallen, Bein GES (2) oder zu Boden"
+taser-darts-1 = "Taserpfeil: Perfekter Treffer, Würfel und Schaden der Stelle: Auge geblendet, Ohr ertaubt, Arm lässt den Gegenstand fallen, Bein GES (2) oder zu Boden"
+tracer-rounds-1 = "Leuchtspur: Flammenspur, -6, Schaden 1: Entzündet, was brennt"
+
+["rule-card/defense"]
+name = "Verteidigung"
+source = { book = "book/sr5-de", page = 191 }
+
+["rule-card/defense".choices]
+good-cover = "+4: Gute Deckung, mehr als die Hälfte von dir"
+partial-cover = "+2: Teildeckung, mehr als ein Viertel"
+vehicle = "+3: In einem fahrenden Fahrzeug"
+running = "+2: Im Laufen; +4, wenn du sprintest"
+charge = "+1: Gegen einen Sturmangriff, mit verzögerter Handlung"
+reach = "±1: Für jeden Punkt Reichweite, den du mehr oder weniger hast"
+again = "-1: Für jeden Angriff seit deiner letzten Handlungsphase"
+prone = "-2: Am Boden; gegen Schüsse nur innerhalb von 5 Metern"
+area = "-2: Gegen eine Fläche"
+in-melee = "-3: Beschossen, während du im Nahkampf bist"
+burst = "-2: Gegen eine Salve, auch halbautomatisch"
+long-burst = "-5: Gegen eine Lange Salve, oder Vollautomatisch als Einfache Handlung"
+full-auto = "-9: Gegen Vollautomatisch als Komplexe Handlung"
+shotgun = "-1: Gegen Schrot in enger Streuung; mittlere -3, weite -5"
+unaware = "keine: Du bemerkst den Angriff nicht: nur Würfel für Deckung"
+
+["rule-card/when-you-are-hit"]
+name = "Wenn du getroffen wirst"
+source = { book = "book/sr5-de", page = 171 }
+
+["rule-card/when-you-are-hit".choices]
+stun = "Geistig: Statt Körperlich, wenn der Schaden mit Nettoerfolgen unter deiner Panzerung mit DK liegt"
+prone = "Am Boden: Nach mehr als {physical-limit} Kästchen durch einen Angriff, und immer ab 10"
+
+["rule-card/body-parts"]
+name = "Trefferzonen"
+source = { book = "book/kf", page = 112 }
+notes = [
+    "Die Würfel der Stelle zählen statt der -4 anderer angesagter Ziele",
+    "Es macht nie mehr Schaden, als die Stelle zulässt",
+    "Nettoerfolge erhöhen hier nicht den Schaden. Jeder nach dem ersten kauft eine Auswirkung der Stelle",
+    "Nimmt das Ziel keinen Schaden, gibt es auch keine Auswirkung",
+    "Eine Auswirkung zählt nicht doppelt; triffst du dieselbe Stelle noch einmal, hält sie länger an",
+    "1 Edge nimmt 4 Würfel vom Malus eines angesagten Ziels",
+]
+
+["rule-card/body-parts".choices]
+eye = "Auge: -10 | 1 | Betäubt (3, -10), Geblendet"
+jaw = "Kiefer: -8 | 2 | Betäubt (2, -5), Sprachlos"
+shoulder = "Schulter, Oberarm: -6 | 3 | Betäubt (2, -5), Einarmiger Bandit, Schwache Seite"
+forearm = "Unterarm: -6 | 2 | Gebrochener Griff, Schwache Seite"
+hip = "Hüfte: -6 | 3 | Niederschlag, Verlangsamt"
+thigh = "Oberschenkel: -6 | 3 | Verlangsamt, Außer Atem"
+shin = "Schienbein: -6 | 2 | Niederschlag, Verlangsamt, Außer Atem"
+foot = "Fuß: -8 | 1 | Betäubt (3, -10), Verlangsamt, Außer Atem"
+ear = "Ohr: -10 | 1 | Betäubt (3, -10), Ertaubt"
+neck = "Hals: -8 | 10 | Betäubt (3, -10), Verbluten"
+sternum = "Brustbein: -10 | 10 | Betäubt (3, -10), Erschöpft, Außer Atem"
+gut = "Bauch: -6 | 8 | Betäubt (2, -5), Übelkeit, Langsamer Tod"
+hand = "Hand: -8 | 1 | Betäubt (2, -5), Gebrochener Griff, Schwache Seite"
+genitals = "Genitalien: -10 | 4 | Betäubt (4, -10), Übelkeit, Gekrümmt"
+knee = "Knie: -8 | 1 | Betäubt (3, -10), Niederschlag, Verlangsamt, Außer Atem"
+ankle = "Knöchel: -8 | 1 | Verlangsamt, Außer Atem"
+
+["rule-card/shock"]
+name = "Schock"
+source = { book = "book/kf", page = 113 }
+
+["rule-card/shock".choices]
+stunned = "Betäubt: KON + WIL gegen die erste Zahl, oder verliere so viel Initiativeergebnis wie die zweite"
+nauseous = "Übelkeit: KON + WIL (4): für jeden fehlenden Erfolg eine Kampfrunde mit -4 Würfeln auf alles"
+fatigued = "Erschöpft: Widersteht dem halben Schaden noch einmal als Geistigem, nur mit KON"
+
+["rule-card/legs"]
+name = "Beine"
+source = { book = "book/kf", page = 113 }
+
+["rule-card/legs".choices]
+slowed = "Verlangsamt: Gehen und Laufen sind halbiert, kein Sprinten"
+winded = "Außer Atem: Keine Komplexen Handlungen für (Schaden) Kampfrunden"
+knockdown = "Niederschlag: STR + GES (Schaden + 3), oder zu Boden"
+buckled = "Gekrümmt: KON (Schaden): für jeden fehlenden Erfolg eine Kampfrunde am Boden"
+
+["rule-card/bleeding"]
+name = "Blutung"
+source = { book = "book/kf", page = 113 }
+
+["rule-card/bleeding".choices]
+bleedout = "Verbluten: 1 Körperlich für jede Handlung außer Erster Hilfe, ohne Widerstand, bis Erste Hilfe + LOG (4)"
+slow-death = "Langsamer Tod: 2 Geistig jede Minute, ohne Widerstand, bis Erste Hilfe oder Medizin + LOG (16, 1 Minute). Nur durch einen Körperlichen Treffer, der eindringt"
+heal = "Heilen: Der Zauber beendet beides, wenn er 1 Kästchen heilt"
+
+["rule-card/senses"]
+name = "Sinne"
+source = { book = "book/kf", page = 113 }
+
+["rule-card/senses".choices]
+blinded = "Geblendet: -4 Würfel, wo Sicht zählt; beide Augen -8, und für (Schaden) Kampfrunden nichts zu sehen"
+deafened = "Ertaubt: -2 Würfel, wo Gehör zählt; beide Ohren -4, und für (Schaden) Kampfrunden nichts zu hören"
+unable-to-speak = "Sprachlos: Murmelt nur noch, für (Schaden) Stunden"
+
+["rule-card/arms"]
+name = "Arme"
+source = { book = "book/kf", page = 113 }
+
+["rule-card/arms".choices]
+broken-grip = "Gebrochener Griff: Lässt fallen, was die Hand hält; sie hält für (Schaden) Kampfrunden nichts. -1 Würfel je Arm beim Festhalten"
+weak-side = "Schwache Seite: -1 Würfel auf Verteidigung im Nahkampf, solange der Griff gebrochen ist; durch die Schulter -2, solange der Arm ausfällt"
+one-arm-bandit = "Einarmiger Bandit: Für (Schaden) Kampfrunden nichts mit diesem Arm, danach -6 Würfel damit, bis er geheilt ist"
+
+["rule-card/vehicles"]
+name = "Fahrzeuge"
+source = { book = "book/kf", page = 115 }
+notes = [
+    "Die Zahlen sind die Würfel und der Maximalschaden. Nur, wenn das Fahrzeug Schaden nimmt",
+]
+
+["rule-card/vehicles".choices]
+engine-block = "Motorblock: -4: unbrauchbar"
+tank = "Tank, Batterie: -6: unbrauchbar, und ein Leck"
+axle = "Achse: -6, Schaden 6: Geschwindigkeit wird 1"
+antenna = "Antenne: -8, Schaden 2: keine Kommunikation, kein WiFi"
+door-lock = "Türschloss: -6, Schaden 0: Die Tür geht nicht auf"
+window-motor = "Fensterheber: -4, Schaden 0: Das Fenster geht nicht auf"

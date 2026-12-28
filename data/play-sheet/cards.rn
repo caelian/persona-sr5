@@ -34,6 +34,11 @@ fn head(c, sheet, section, opening, x, y, width) {
     }
 }
 
+// Nothing but the title.
+pub fn titled(c, sheet, section, opening, x, y, width) {
+    title(c, sheet, section, opening, x, y, width, true);
+}
+
 // The outline of a crystal that stands on its point.
 pub fn stone(x, y, r) {
     let wide = r * 0.82;
@@ -51,7 +56,7 @@ fn category(c, sheet, sign, name, x, y, width) {
 }
 
 // Beneath all since the mark: a card with a corner cut off.
-fn ground(c, theme, mark, x, y, r, b) {
+pub fn ground(c, theme, mark, x, y, r, b) {
     c.beneath(mark, || c.polygon([(x, y), (r, y), (r, b - 7.0), (r - 7.0, b), (x, b)], theme.soft));
 }
 
