@@ -9,7 +9,8 @@ const TRACK = 122.0;
 
 pub fn chapter(c, sheet, pages) {
     let own = sheet.own.rules;
-    let heads = [(c.tr("Dice"), 60.0), (c.tr("Visibility"), 120.0), (c.tr("Light"), 130.0), (c.tr("Wind"), 100.0), (c.tr("Ranges"), 90.0)];
+    // "range": the word in German is not that of Reach.
+    let heads = [(c.tr("Dice"), 60.0), (c.tr("Visibility"), 120.0), (c.tr("Light"), 130.0), (c.tr("Wind"), 100.0), (c.tr("range"), 90.0)];
     let conditions = #{ top: 23.0, row: conditions, head: cards::titled, paired: false, grouped: true, heads };
     let actions = |all| rules::entries(c, all, pages);
     // One panel for all of them.

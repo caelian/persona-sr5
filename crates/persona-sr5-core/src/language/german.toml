@@ -1936,6 +1936,7 @@
 "Spd" = "Geschw"
 "Bod" = "Rumpf"
 "Ranges" = "Entfernungen"
+"range" = "Entfernung"
 "Dodge, Block, Parry, Intercept, Hit the Dirt" = "Ausweichen, Blocken, Parieren, Abfangen, Volle Deckung"
 "End of the pass, or Full Defense" = "Ende des Durchgangs, oder Volle Abwehr"
 "Simple" = "Einfach"
