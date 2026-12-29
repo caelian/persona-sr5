@@ -52,6 +52,11 @@ pub fn centered(c, x, y, words, style) {
     c.text(x - c.measure(words, style) / 2.0, y, words, style);
 }
 
+// The point at this distance from the center, clockwise from the top.
+pub fn polar(center, radius, angle) {
+    (center.0 + radius * angle.sin(), center.1 - radius * angle.cos())
+}
+
 pub fn line(c, from, to, color, width) {
     c.path([from, to], #{ stroke: color, width });
 }
@@ -112,21 +117,33 @@ pub fn note(c, x, y, line, style, mark) {
     c.text(x + NOTE, y, line.1, style);
 }
 
+// Notes below each other; returns where they end.
+pub fn column(c, theme, notes, x, y, room, style, draw) {
+    for line in noted(c, notes, style, room) {
+        if draw {
+            note(c, x, y + 7.0, line, style, theme.accent);
+        }
+        y += 9.8;
+    }
+    y
+}
+
+// Dice on a panel, at the left of `x` if `mirrored`.
+pub fn plate(c, theme, dice, x, y, mirrored) {
+    let inward = if mirrored { -1.0 } else { 1.0 };
+    let corners = [(0.0, 0.0), (28.0, 0.0), (28.0, 15.0), (21.0, 22.0), (0.0, 22.0)];
+    c.polygon(corners.iter().map(|p| (x + p.0 * inward, y + p.1)).collect::<Vec>(), #{ fill: theme.accent });
+    centered(c, x + 14.0 * inward, y + 16.8, dice, letters("condensed", 16.0, theme.on_accent));
+}
+
 // Notes in two columns; returns where they end.
 pub fn in_two(c, theme, notes, x, y, width, style, draw) {
     let room = (width - 26.0) / 2.0;
     let each = (notes.len() + 1) / 2;
     let foot = y;
     for i in 0..2 {
-        let at = x + (room + 26.0) * i as f64;
-        let down = y;
-        for line in noted(c, notes.iter().skip(i * each).take(each).collect::<Vec>(), style, room) {
-            if draw {
-                note(c, at, down + 7.0, line, style, theme.accent);
-            }
-            down += 9.8;
-        }
-        foot = foot.max(down);
+        let part = notes.iter().skip(i * each).take(each).collect::<Vec>();
+        foot = foot.max(column(c, theme, part, x + (room + 26.0) * i as f64, y, room, style, draw));
     }
     foot
 }

@@ -2,7 +2,7 @@
 # Usage: python -I tools/gen_rule_cards.py .
 # Rules of the play sheet, worded for someone new to the game. A row is "title: text"; what stands
 # in braces is a value of the character, or "page:" with the section that a pointer leads to, see
-# play_sheet/rule_cards.rs. Core p.44-57, 158-196, 205-209, 281-282, 312-316 / GRW p.46-59, 163-196, 204-207, 279-280, 312-315;
+# play_sheet/rule_cards.rs. Core p.44-57, 158-196, 205-209, 281-282, 300-304, 312-316 / GRW p.46-59, 163-196, 204-207, 279-280, 299-302, 312-315;
 # RG p.111-126 / KF p.110-126 with its errata. In a table " | " parts the columns; a row without
 # it is a note below the table.
 # EN/DE differences (DE wins): Dead Man's Trigger allows any action but no movement, only one use
@@ -595,7 +595,58 @@ astral("astral-combat", ("Astral combat", 315), ("Astralkampf", 314), [
      "Mit Körper: Solange du nur wahrnimmst, bekämpfst du Gegner mit einem Körper mit deinen üblichen Fertigkeiten und Attributen"),
 ], [("Against what is only astral. No ranged weapon works there", "Gegen das, was nur astral ist. Dort wirkt keine Fernkampfwaffe")])
 
-cards = ["# Rules in a few words, as cards of the play sheet (Core p.44-57, 158-196, 205-209, 281-282,\n# 312-316, RG p.111-126, GRW p.46-59, 163-196, 204-207, 279-280, 312-315, KF p.110-126).\n"
+# Core p.300-304, GRW p.299-302. What a spirit has at a Force is in spirits.toml.
+CONJURING, SERVICES = "conjuring", "spirit-services"
+SUMMONS, BINDS = (q("magic"), trained("summoning")), trained("binding")
+def conjuring(section, id, en, de, rows):
+    """`rows` as those of `card`, and whether they are only for who has Binding, or has it not."""
+    def row(id, en, de, binds=None):
+        return (id, en, de, when(*SUMMONS, *[BINDS][:binds is True])) + ((f"unless = {BINDS}",) if binds is False else ())
+    card(section, id, en, de, [row(*r) for r in rows])
+RANGE = ("range", "Range: They obey within {spirit-range} meters; farther away is a remote service",
+         "Reichweite: Sie gehorchen im Umkreis von {spirit-range} Metern; weiter weg ist es ein Ferndienst")
+conjuring(CONJURING, "summoning", ("Summoning", 300), ("Herbeirufen", 299), [
+    ("test", "Test: A Complex Action, against the Force", "Probe: Eine Komplexe Handlung, gegen die Kraftstufe"),
+    ("services", "Services: One for each net hit, until the next sunrise or sunset",
+     "Dienste: Einer je Nettoerfolg, bis zum nächsten Sonnenauf- oder -untergang"),
+    (*RANGE, True),
+    ("drain", "Drain: Twice the hits it rolls, at least 2", "Entzug: Das Doppelte seiner Erfolge, mindestens 2",
+     False),
+])
+conjuring(CONJURING, "binding", ("Binding", 300), ("Binden", 300), [
+    ("test", "Test: Against twice the Force", "Probe: Gegen das Doppelte der Kraftstufe", True),
+    ("services", "Services: One more for each net hit beyond the first", "Dienste: Einer mehr je Nettoerfolg nach dem ersten", True),
+    ("drain", "Drain of both: Twice the hits it rolls, at least 2", "Entzug bei beidem: Das Doppelte seiner Erfolge, mindestens 2", True),
+    ("at-a-time", "At a time: Up to {charisma} bound (Charisma); a Simple Action calls or dismisses one",
+     "Zugleich: Bis zu {charisma} gebunden (Charisma); eine Einfache Handlung ruft oder entlässt einen", True),
+])
+conjuring(CONJURING, "command", ("Command", 302), ("Befehlen", 301), [(*RANGE, False)])
+conjuring(CONJURING, "all-spirits", ("All spirits", 301), ("Alle Geister", 300), [
+    ("armor", "Armor: Counts once it has materialized, but not against magic", "Panzerung: Zählt, sobald er materialisiert ist, aber nicht gegen Magie"),
+    ("powers", "Powers: {spirit-powers}", "Kräfte: {spirit-powers}"),
+    ("monitors", "Monitors: Once either is full, it is gone with all it still owes",
+     "Monitore: Ist einer der beiden voll, ist er fort mit allem, was er noch schuldet"),
+    ("skills", "Skills, rated its Force: {spirit-skills}", "Fertigkeiten, mit seiner Kraftstufe als Stufe: {spirit-skills}"),
+    ("edge", "Edge: You can spend your own on their tests", "Edge: Du kannst dein eigenes für ihre Proben einsetzen"),
+])
+conjuring(SERVICES, "services-of-any-spirit", ("Services of any spirit", 302), ("Dienste jedes Geistes", 301), [
+    ("combat", "Combat: A whole fight", "Kampf: Ein ganzer Kampf"),
+    ("power", "Power: One of its powers while sustained; within a fight at no extra cost",
+     "Kraft: Eine seiner Kräfte, solange er sie aufrechterhält; in einem Kampf ohne weitere Kosten"),
+    ("task", "Task: Something in the physical world", "Aufgabe: Etwas in der physischen Welt"),
+    ("remote", "Remote: Something out of range; a spirit that is not bound leaves after it",
+     "Ferndienst: Etwas außer Reichweite; ein Geist, der nicht gebunden ist, geht danach"),
+])
+conjuring(SERVICES, "bound-spirits-also", ("Bound spirits also", 302), ("Gebundene Geister auch", 301), [
+    ("aid", "Aid: Its Force in dice for a spell, preparation or ritual of its type, or for learning such a spell",
+     "Hilfe: Seine Kraftstufe in Würfeln für einen Zauber, ein Präparat oder Ritual seiner Art oder das Lernen eines solchen Zaubers", True),
+    ("sustain", "Sustain: A spell for you, for as many Combat Turns as its Force",
+     "Aufrechterhalten: Einen Zauber für dich, so viele Kampfrunden wie seine Kraftstufe", True),
+    ("bind", "Bind a spell: Sustains it without end, but loses 1 Force for good every day",
+     "Zauber binden: Erhält ihn ohne Ende aufrecht, verliert aber jeden Tag für immer 1 Kraftstufe", True),
+])
+
+cards = ["# Rules in a few words, as cards of the play sheet (Core p.44-57, 158-196, 205-209, 281-282,\n# 300-304, 312-316, RG p.111-126, GRW p.46-59, 163-196, 204-207, 279-280, 299-302, 312-315, KF p.110-126).\n"
          "# Their texts are in lang."]
 for id, _, _, section in CARDS:
     rows = [f"    {{ id = {q(row[0])}{''.join(', ' + when for when in row[3:])} }},\n" for row in ROWS[id]]

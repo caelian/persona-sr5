@@ -1,5 +1,5 @@
 # Rules in a few words, as cards of the play sheet (Core p.44-57, 158-196, 205-209, 281-282,
-# 312-316, RG p.111-126, GRW p.46-59, 163-196, 204-207, 279-280, 312-315, KF p.110-126).
+# 300-304, 312-316, RG p.111-126, GRW p.46-59, 163-196, 204-207, 279-280, 299-302, 312-315, KF p.110-126).
 # Their texts are in lang.
 
 [[rule-card]]
@@ -508,4 +508,61 @@ rows = [
     { id = "weapon-focus", if = ["magic", { any = [{ magic-type = "magic-type/magician" }, { magic-type = "magic-type/aspected-magician" }, { adept-power = "adept-power/astral-perception" }] }, { trained = "skill/astral-combat" }, { gear = "focus/weapon" }] },
     { id = "defense", if = ["magic", { any = [{ magic-type = "magic-type/magician" }, { magic-type = "magic-type/aspected-magician" }, { adept-power = "adept-power/astral-perception" }] }] },
     { id = "with-a-body", if = ["magic", { any = [{ magic-type = "magic-type/magician" }, { magic-type = "magic-type/aspected-magician" }, { adept-power = "adept-power/astral-perception" }] }] },
+]
+
+[[rule-card]]
+id = "rule-card/summoning"
+section = "conjuring"
+rows = [
+    { id = "test", if = ["magic", { trained = "skill/summoning" }] },
+    { id = "services", if = ["magic", { trained = "skill/summoning" }] },
+    { id = "range", if = ["magic", { trained = "skill/summoning" }, { trained = "skill/binding" }] },
+    { id = "drain", if = ["magic", { trained = "skill/summoning" }], unless = { trained = "skill/binding" } },
+]
+
+[[rule-card]]
+id = "rule-card/binding"
+section = "conjuring"
+rows = [
+    { id = "test", if = ["magic", { trained = "skill/summoning" }, { trained = "skill/binding" }] },
+    { id = "services", if = ["magic", { trained = "skill/summoning" }, { trained = "skill/binding" }] },
+    { id = "drain", if = ["magic", { trained = "skill/summoning" }, { trained = "skill/binding" }] },
+    { id = "at-a-time", if = ["magic", { trained = "skill/summoning" }, { trained = "skill/binding" }] },
+]
+
+[[rule-card]]
+id = "rule-card/command"
+section = "conjuring"
+rows = [
+    { id = "range", if = ["magic", { trained = "skill/summoning" }], unless = { trained = "skill/binding" } },
+]
+
+[[rule-card]]
+id = "rule-card/all-spirits"
+section = "conjuring"
+rows = [
+    { id = "armor", if = ["magic", { trained = "skill/summoning" }] },
+    { id = "powers", if = ["magic", { trained = "skill/summoning" }] },
+    { id = "monitors", if = ["magic", { trained = "skill/summoning" }] },
+    { id = "skills", if = ["magic", { trained = "skill/summoning" }] },
+    { id = "edge", if = ["magic", { trained = "skill/summoning" }] },
+]
+
+[[rule-card]]
+id = "rule-card/services-of-any-spirit"
+section = "spirit-services"
+rows = [
+    { id = "combat", if = ["magic", { trained = "skill/summoning" }] },
+    { id = "power", if = ["magic", { trained = "skill/summoning" }] },
+    { id = "task", if = ["magic", { trained = "skill/summoning" }] },
+    { id = "remote", if = ["magic", { trained = "skill/summoning" }] },
+]
+
+[[rule-card]]
+id = "rule-card/bound-spirits-also"
+section = "spirit-services"
+rows = [
+    { id = "aid", if = ["magic", { trained = "skill/summoning" }, { trained = "skill/binding" }] },
+    { id = "sustain", if = ["magic", { trained = "skill/summoning" }, { trained = "skill/binding" }] },
+    { id = "bind", if = ["magic", { trained = "skill/summoning" }, { trained = "skill/binding" }] },
 ]

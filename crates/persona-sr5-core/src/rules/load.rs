@@ -45,7 +45,7 @@ pub(super) const POINT_BUY: &str = "build/point-buy.toml";
 pub(super) const CREATION: &str = "build/creation.toml";
 pub(super) const PRIORITY: &str = "build/priority.toml";
 
-const CATEGORIES: [&str; 35] = [
+const CATEGORIES: [&str; 36] = [
     "metatypes",
     "magic-types",
     "skill-groups",
@@ -67,6 +67,7 @@ const CATEGORIES: [&str; 35] = [
     "sprites",
     "sprite-powers",
     "adept-powers",
+    "critter-powers",
     "spirits",
     "elements",
     "drake-types",
@@ -172,6 +173,12 @@ impl Rules {
                 &mut errors,
             ),
             adept_powers: list(&mut files, "adept-powers.toml", "adept-power", &mut errors),
+            critter_powers: list(
+                &mut files,
+                "critter-powers.toml",
+                "critter-power",
+                &mut errors,
+            ),
             spirits: list(&mut files, "spirits.toml", "spirit", &mut errors),
             elements: list(&mut files, "elements.toml", "element", &mut errors),
             drake_types: list(&mut files, "drake-types.toml", "drake-type", &mut errors),
@@ -434,7 +441,14 @@ impl Rules {
             let details = p.details.iter().map(String::as_str).collect();
             (("adept-powers", &*p.id), details)
         });
-        let spirits = self.spirits.iter().map(|s| (("spirits", &*s.id), none()));
+        let critter_powers = self
+            .critter_powers
+            .iter()
+            .map(|p| (("critter-powers", &*p.id), none()));
+        let spirits = self.spirits.iter().map(|s| {
+            let details = s.stats.iter().flat_map(|stats| &stats.details);
+            (("spirits", &*s.id), details.map(String::as_str).collect())
+        });
         let elements = self.elements.iter().map(|e| (("elements", &*e.id), none()));
         let drake_types = self
             .drake_types
@@ -502,6 +516,7 @@ impl Rules {
             .chain(sprites)
             .chain(sprite_powers)
             .chain(adept_powers)
+            .chain(critter_powers)
             .chain(spirits)
             .chain(elements)
             .chain(drake_types)
@@ -823,6 +838,31 @@ impl Rules {
                 require(&index, "gear-features", id, &mut problems);
             }
             report(errors, "gear.toml", &item.id, problems);
+        }
+        for spirit in &self.spirits {
+            let mut problems = Vec::new();
+            if let Some(stats) = &spirit.stats {
+                for id in &stats.skills {
+                    require(&index, "skills", id, &mut problems);
+                }
+                for id in stats.powers.iter().chain(&stats.optional) {
+                    require(&index, "critter-powers", id, &mut problems);
+                }
+                let has = |power| {
+                    stats
+                        .powers
+                        .iter()
+                        .chain(&stats.optional)
+                        .any(|id| id == power)
+                };
+                if has(ENHANCED_SENSES) != stats.senses.is_some() {
+                    problems.push(format!("`senses` go with `{ENHANCED_SENSES}`"));
+                }
+                if has(SKILL_POWER) == stats.skill_of.is_empty() {
+                    problems.push(format!("`skill-of` goes with `{SKILL_POWER}`"));
+                }
+            }
+            report(errors, "spirits.toml", &spirit.id, problems);
         }
         for tradition in &self.traditions {
             let mut problems = Vec::new();
@@ -1611,6 +1651,7 @@ has_id!(
     Element,
     DrakeType,
     DrakePower,
+    CritterPower,
     Spirit,
     Tradition,
     MentorSpirit,

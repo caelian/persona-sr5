@@ -48,6 +48,7 @@ mod problem;
 mod programs;
 mod skills;
 mod skillsofts;
+mod spirits;
 mod sprites;
 mod toxins;
 mod vehicles;

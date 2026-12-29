@@ -1,39 +1,107 @@
-# Spirit types (SR5 p.303-304, GRW p.302-303). Stats land with the play sheet.
+# Spirit types (SR5 p.303-304, GRW p.302-303; SG p.193, SG-DE p.223-224; necro spirits FA p.52-53,
+# VK p.53; shedim SG p.93, SG-DE p.97). In `stats`, which some lack yet, the `attributes` are
+# added to the Force, `initiative` to Force x 2. The skills have the Force as their rating.
+# Enhanced Senses covers all or one of the `senses`, the power Skill gives one of the categories
+# `skill-of`. `details` are the powers of which the texts say more.
 
 [[spirit]]
 id = "spirit/air"
+[spirit.stats]
+attributes = { body = -2, agility = 3, reaction = 4, strength = -3 }
+initiative = 4
+skills = ["skill/assensing", "skill/astral-combat", "skill/exotic-ranged-weapon", "skill/perception", "skill/running", "skill/unarmed-combat"]
+powers = ["critter-power/accident", "critter-power/astral-form", "critter-power/concealment", "critter-power/confusion", "critter-power/engulf", "critter-power/materialization", "critter-power/movement", "critter-power/sapience", "critter-power/search"]
+optional = ["critter-power/elemental-attack", "critter-power/energy-aura", "critter-power/fear", "critter-power/guard", "critter-power/noxious-breath", "critter-power/psychokinesis"]
 
 [[spirit]]
 id = "spirit/beasts"
+[spirit.stats]
+attributes = { body = 2, agility = 1, strength = 2 }
+initiative = 0
+skills = ["skill/assensing", "skill/astral-combat", "skill/perception", "skill/unarmed-combat"]
+powers = ["critter-power/animal-control", "critter-power/astral-form", "critter-power/enhanced-senses", "critter-power/fear", "critter-power/materialization", "critter-power/movement", "critter-power/sapience"]
+optional = ["critter-power/concealment", "critter-power/confusion", "critter-power/guard", "critter-power/natural-weapon", "critter-power/noxious-breath", "critter-power/search", "critter-power/venom"]
+senses = { all = ["hearing", "low-light-vision", "smell"] }
+details = ["natural-weapon"]
 
 [[spirit]]
 id = "spirit/earth"
+[spirit.stats]
+attributes = { body = 4, agility = -2, reaction = -1, strength = 4, logic = -1 }
+initiative = -1
+skills = ["skill/assensing", "skill/astral-combat", "skill/exotic-ranged-weapon", "skill/perception", "skill/unarmed-combat"]
+powers = ["critter-power/astral-form", "critter-power/binding", "critter-power/guard", "critter-power/materialization", "critter-power/movement", "critter-power/sapience", "critter-power/search"]
+optional = ["critter-power/concealment", "critter-power/confusion", "critter-power/engulf", "critter-power/elemental-attack", "critter-power/fear"]
 
 [[spirit]]
 id = "spirit/fire"
+[spirit.stats]
+attributes = { body = 1, agility = 2, reaction = 3, strength = -2, intuition = 1 }
+initiative = 3
+skills = ["skill/assensing", "skill/astral-combat", "skill/exotic-ranged-weapon", "skill/perception", "skill/running", "skill/unarmed-combat"]
+powers = ["critter-power/accident", "critter-power/astral-form", "critter-power/confusion", "critter-power/elemental-attack", "critter-power/energy-aura", "critter-power/engulf", "critter-power/materialization", "critter-power/sapience"]
+optional = ["critter-power/fear", "critter-power/guard", "critter-power/noxious-breath", "critter-power/search"]
 
 [[spirit]]
 id = "spirit/man"
+[spirit.stats]
+attributes = { body = 1, reaction = 2, strength = -2, intuition = 1 }
+initiative = 2
+skills = ["skill/assensing", "skill/astral-combat", "skill/perception", "skill/spellcasting", "skill/unarmed-combat"]
+powers = ["critter-power/accident", "critter-power/astral-form", "critter-power/concealment", "critter-power/confusion", "critter-power/enhanced-senses", "critter-power/guard", "critter-power/influence", "critter-power/materialization", "critter-power/sapience", "critter-power/search"]
+optional = ["critter-power/fear", "critter-power/innate-spell", "critter-power/movement", "critter-power/psychokinesis"]
+senses = { all = ["low-light-vision", "thermographic-vision"] }
+details = ["innate-spell"]
 
 [[spirit]]
 id = "spirit/water"
-
-# Street Grimoire p.193 / Strassengrimoire p.223-224.
+[spirit.stats]
+attributes = { agility = 1, reaction = 2 }
+initiative = 2
+skills = ["skill/assensing", "skill/astral-combat", "skill/exotic-ranged-weapon", "skill/perception", "skill/unarmed-combat"]
+powers = ["critter-power/astral-form", "critter-power/concealment", "critter-power/confusion", "critter-power/engulf", "critter-power/materialization", "critter-power/movement", "critter-power/sapience", "critter-power/search"]
+optional = ["critter-power/accident", "critter-power/binding", "critter-power/elemental-attack", "critter-power/energy-aura", "critter-power/guard", "critter-power/weather-control"]
 
 [[spirit]]
 id = "spirit/guardian"
+[spirit.stats]
+attributes = { body = 1, agility = 2, reaction = 3, strength = 2 }
+initiative = 3
+skills = ["skill/assensing", "skill/astral-combat", "skill/blades", "skill/clubs", "skill/counterspelling", "skill/exotic-ranged-weapon", "skill/perception", "skill/unarmed-combat"]
+powers = ["critter-power/astral-form", "critter-power/fear", "critter-power/guard", "critter-power/magical-guard", "critter-power/materialization", "critter-power/movement", "critter-power/sapience"]
+optional = ["critter-power/animal-control", "critter-power/concealment", "critter-power/elemental-attack", "critter-power/natural-weapon", "critter-power/psychokinesis", "critter-power/skill"]
+skill-of = ["combat"]
+details = ["natural-weapon"]
 
 [[spirit]]
 id = "spirit/guidance"
+[spirit.stats]
+attributes = { body = 3, agility = -1, reaction = 2, strength = 1 }
+initiative = 2
+skills = ["skill/arcana", "skill/assensing", "skill/astral-combat", "skill/counterspelling", "skill/perception", "skill/unarmed-combat"]
+powers = ["critter-power/astral-form", "critter-power/confusion", "critter-power/divining", "critter-power/guard", "critter-power/magical-guard", "critter-power/materialization", "critter-power/sapience", "critter-power/search", "critter-power/shadow-cloak"]
+optional = ["critter-power/engulf", "critter-power/enhanced-senses", "critter-power/fear", "critter-power/influence"]
+senses = { one = ["hearing", "low-light-vision", "thermographic-vision", "smell"] }
 
 [[spirit]]
 id = "spirit/plant"
+[spirit.stats]
+attributes = { body = 2, agility = -1, strength = 1, logic = -1 }
+initiative = 0
+skills = ["skill/assensing", "skill/astral-combat", "skill/counterspelling", "skill/exotic-ranged-weapon", "skill/perception", "skill/unarmed-combat"]
+powers = ["critter-power/astral-form", "critter-power/concealment", "critter-power/engulf", "critter-power/fear", "critter-power/guard", "critter-power/magical-guard", "critter-power/materialization", "critter-power/sapience", "critter-power/silence"]
+optional = ["critter-power/accident", "critter-power/confusion", "critter-power/movement", "critter-power/noxious-breath", "critter-power/search"]
 
 [[spirit]]
 id = "spirit/task"
-
-# Forbidden Arcana p.52-53 / Verbotene Kuenste p.53: necro spirits, summoned
-# into a vessel by the Necro Summoning ritual.
+[spirit.stats]
+attributes = { reaction = 2, strength = 2 }
+initiative = 2
+skills = ["skill/artisan", "skill/assensing", "skill/astral-combat", "skill/perception", "skill/unarmed-combat"]
+powers = ["critter-power/accident", "critter-power/astral-form", "critter-power/binding", "critter-power/materialization", "critter-power/movement", "critter-power/sapience", "critter-power/search"]
+optional = ["critter-power/concealment", "critter-power/enhanced-senses", "critter-power/influence", "critter-power/psychokinesis", "critter-power/skill"]
+senses = { one = ["hearing", "low-light-vision", "thermographic-vision", "smell"] }
+skill-of = ["technical", "physical"]
 
 [[spirit]]
 id = "spirit/corpse"
@@ -54,8 +122,6 @@ possession = true
 [[spirit]]
 id = "spirit/palefire"
 possession = true
-
-# Street Grimoire p.93 / Strassengrimoire p.97. Only for who learns to (FA p.44, VK p.46).
 
 [[spirit]]
 id = "spirit/shedim"

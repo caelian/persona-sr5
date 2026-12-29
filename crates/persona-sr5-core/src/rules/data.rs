@@ -100,6 +100,60 @@ pub struct Spirit {
     /// Always uses Possession, never Materialization (FA p.52 necro spirits).
     #[serde(default)]
     pub possession: bool,
+    /// Absent for those whose values the data does not have yet.
+    pub stats: Option<SpiritStats>,
+}
+
+/// A sense that the power Enhanced Senses improves.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Sense {
+    Hearing,
+    LowLightVision,
+    ThermographicVision,
+    Smell,
+}
+
+/// What Enhanced Senses covers.
+#[derive(Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Senses {
+    All(Vec<Sense>),
+    /// Chosen when it is summoned.
+    One(Vec<Sense>),
+}
+
+/// What a spirit has at any Force.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub struct SpiritStats {
+    /// Added to the Force.
+    pub attributes: BTreeMap<Attribute, i8>,
+    /// Added to Force x 2.
+    pub initiative: i8,
+    /// Have the Force as their rating.
+    pub skills: Vec<String>,
+    pub powers: Vec<String>,
+    /// Of these it has one for every 3 points of Force.
+    pub optional: Vec<String>,
+    /// With `ENHANCED_SENSES`.
+    pub senses: Option<Senses>,
+    /// With `SKILL_POWER`: it gives a skill of one of these categories.
+    #[serde(default)]
+    pub skill_of: Vec<SkillCategory>,
+    /// The powers of which the texts say more, without "critter-power/".
+    #[serde(default)]
+    pub details: Vec<String>,
+}
+
+pub const ENHANCED_SENSES: &str = "critter-power/enhanced-senses";
+pub const SKILL_POWER: &str = "critter-power/skill";
+
+/// A power of critters and spirits, Core p.394-401, GRW p.395-402.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CritterPower {
+    pub id: String,
 }
 
 /// A knowledge skill or language to choose from. Characters write theirs as free text;
@@ -250,19 +304,28 @@ pub struct TraditionSpirits {
 impl TraditionSpirits {
     /// Of all categories, as listed.
     pub fn types(&self) -> impl Iterator<Item = &String> {
-        let categories = [
-            &self.combat,
-            &self.detection,
-            &self.health,
-            &self.illusion,
-            &self.manipulation,
-        ];
-        categories.into_iter().flatten()
+        self.by_category().into_iter().flat_map(|(_, ids)| ids)
+    }
+
+    pub fn by_category(&self) -> [(SpellCategory, &[String]); 5] {
+        [
+            (SpellCategory::Combat, &self.combat),
+            (SpellCategory::Detection, &self.detection),
+            (SpellCategory::Health, &self.health),
+            (SpellCategory::Illusion, &self.illusion),
+            (SpellCategory::Manipulation, &self.manipulation),
+        ]
     }
 
     pub fn include(&self, spirit: &Spirit) -> bool {
-        self.types()
-            .any(|id| *id == spirit.id || id == ANY_SPIRIT && !spirit.possession)
+        self.types().any(|id| spirit.is_meant_by(id))
+    }
+}
+
+impl Spirit {
+    /// Whether an id in the list of a tradition stands for it.
+    pub fn is_meant_by(&self, id: &str) -> bool {
+        id == self.id || id == ANY_SPIRIT && !self.possession
     }
 }
 
@@ -843,6 +906,9 @@ pub enum CardSection {
     /// Forces and Drain of spells.
     Casting,
     AstralSpace,
+    /// Beside the values of the spirits.
+    Conjuring,
+    SpiritServices,
 }
 
 #[derive(Debug, Deserialize)]
@@ -1309,9 +1375,8 @@ impl Text {
     /// The named parts of an entry in `category` and what they're called.
     pub(super) fn parts(&self, category: &str) -> (&BTreeMap<String, String>, &'static str) {
         match category {
-            "options" | "mentor-spirits" | "gear" | "qualities" | "adept-powers" | "rule-cards" => {
-                (&self.choices, "choice")
-            }
+            "options" | "mentor-spirits" | "gear" | "qualities" | "adept-powers" | "rule-cards"
+            | "spirits" => (&self.choices, "choice"),
             _ => (&self.specializations, "specialization"),
         }
     }

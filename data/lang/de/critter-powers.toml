@@ -1,0 +1,111 @@
+["critter-power/accident"]
+name = "Unfall"
+source = { book = "book/sr5-de", page = 400 }
+
+["critter-power/animal-control"]
+name = "Tierbeherrschung"
+source = { book = "book/sr5-de", page = 400 }
+
+["critter-power/astral-form"]
+name = "Astrale Gestalt"
+source = { book = "book/sr5-de", page = 395 }
+
+["critter-power/binding"]
+name = "Bindung"
+source = { book = "book/sr5-de", page = 395 }
+
+["critter-power/concealment"]
+name = "Verschleierung"
+source = { book = "book/sr5-de", page = 401 }
+
+["critter-power/confusion"]
+name = "Verwirrung"
+source = { book = "book/sr5-de", page = 402 }
+
+["critter-power/divining"]
+name = "Weissagung"
+source = { book = "book/sg-de", page = 230 }
+
+["critter-power/elemental-attack"]
+name = "Elementarer Angriff"
+source = { book = "book/sr5-de", page = 396 }
+
+["critter-power/energy-aura"]
+name = "Energieaura"
+source = { book = "book/sr5-de", page = 396 }
+
+["critter-power/engulf"]
+name = "Verschlingen"
+source = { book = "book/sr5-de", page = 401 }
+
+["critter-power/enhanced-senses"]
+name = "Gesteigerte Sinne"
+source = { book = "book/sr5-de", page = 397 }
+
+["critter-power/fear"]
+name = "Grauen"
+source = { book = "book/sr5-de", page = 397 }
+
+["critter-power/guard"]
+name = "Schutz"
+source = { book = "book/sr5-de", page = 400 }
+
+["critter-power/influence"]
+name = "Einfluss"
+source = { book = "book/sr5-de", page = 396 }
+
+["critter-power/innate-spell"]
+name = "Natürlicher Zauberspruch"
+source = { book = "book/sr5-de", page = 399 }
+
+["critter-power/magical-guard"]
+name = "Magischer Schutz"
+source = { book = "book/sg-de", page = 228 }
+
+["critter-power/materialization"]
+name = "Materialisierung"
+source = { book = "book/sr5-de", page = 398 }
+
+["critter-power/movement"]
+name = "Bewegung"
+source = { book = "book/sr5-de", page = 395 }
+
+["critter-power/natural-weapon"]
+name = "Natürliche Waffe"
+source = { book = "book/sr5-de", page = 399 }
+
+["critter-power/noxious-breath"]
+name = "Gifthauch"
+source = { book = "book/sr5-de", page = 397 }
+
+["critter-power/psychokinesis"]
+name = "Psychokinese"
+source = { book = "book/sr5-de", page = 399 }
+
+["critter-power/sapience"]
+name = "Bewusstsein"
+source = { book = "book/sr5-de", page = 395 }
+
+["critter-power/search"]
+name = "Suche"
+source = { book = "book/sr5-de", page = 400 }
+
+["critter-power/shadow-cloak"]
+name = "Schatten"
+source = { book = "book/sg-de", page = 229 }
+
+["critter-power/silence"]
+name = "Stille"
+source = { book = "book/sg-de", page = 230 }
+
+["critter-power/skill"]
+name = "Fertigkeit"
+source = { book = "book/sg-de", page = 223 }
+
+["critter-power/venom"]
+name = "Gift"
+source = { book = "book/sr5-de", page = 397 }
+
+["critter-power/weather-control"]
+name = "Wetterbeherrschung"
+source = { book = "book/sr5-de", page = 402 }

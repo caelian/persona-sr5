@@ -556,3 +556,60 @@ damage = "Damage: CHA: {charisma}, plus 1 for each net hit. Stun or Physical, as
 weapon-focus = "Weapon focus: If active: its Accuracy is the limit, and its own damage, with CHA in place of STR"
 defense = "Defense: INT + LOG: {astral-defense} dice"
 with-a-body = "With a body: While you only perceive, fight opponents who have a body with your usual skills and attributes"
+
+["rule-card/summoning"]
+name = "Summoning"
+source = { book = "book/sr5", page = 300 }
+
+["rule-card/summoning".choices]
+test = "Test: A Complex Action, against the Force"
+services = "Services: One for each net hit, until the next sunrise or sunset"
+range = "Range: They obey within {spirit-range} meters; farther away is a remote service"
+drain = "Drain: Twice the hits it rolls, at least 2"
+
+["rule-card/binding"]
+name = "Binding"
+source = { book = "book/sr5", page = 300 }
+
+["rule-card/binding".choices]
+test = "Test: Against twice the Force"
+services = "Services: One more for each net hit beyond the first"
+drain = "Drain of both: Twice the hits it rolls, at least 2"
+at-a-time = "At a time: Up to {charisma} bound (Charisma); a Simple Action calls or dismisses one"
+
+["rule-card/command"]
+name = "Command"
+source = { book = "book/sr5", page = 302 }
+
+["rule-card/command".choices]
+range = "Range: They obey within {spirit-range} meters; farther away is a remote service"
+
+["rule-card/all-spirits"]
+name = "All spirits"
+source = { book = "book/sr5", page = 301 }
+
+["rule-card/all-spirits".choices]
+armor = "Armor: Counts once it has materialized, but not against magic"
+powers = "Powers: {spirit-powers}"
+monitors = "Monitors: Once either is full, it is gone with all it still owes"
+skills = "Skills, rated its Force: {spirit-skills}"
+edge = "Edge: You can spend your own on their tests"
+
+["rule-card/services-of-any-spirit"]
+name = "Services of any spirit"
+source = { book = "book/sr5", page = 302 }
+
+["rule-card/services-of-any-spirit".choices]
+combat = "Combat: A whole fight"
+power = "Power: One of its powers while sustained; within a fight at no extra cost"
+task = "Task: Something in the physical world"
+remote = "Remote: Something out of range; a spirit that is not bound leaves after it"
+
+["rule-card/bound-spirits-also"]
+name = "Bound spirits also"
+source = { book = "book/sr5", page = 302 }
+
+["rule-card/bound-spirits-also".choices]
+aid = "Aid: Its Force in dice for a spell, preparation or ritual of its type, or for learning such a spell"
+sustain = "Sustain: A spell for you, for as many Combat Turns as its Force"
+bind = "Bind a spell: Sustains it without end, but loses 1 Force for good every day"
