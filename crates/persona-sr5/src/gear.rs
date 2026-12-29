@@ -1346,7 +1346,7 @@ pub(super) fn attack_row(rules: &Rules, id: String, text: AttackText, cx: &App) 
         .children(dice)
 }
 
-/// "+2 limit Noticing by sight": what the item does at its Rating, and what does not work
+/// "Noticing by sight +2 limit": what the item does at its Rating, and what does not work
 /// while it is in use, after what it does by itself; then what it does with WiFi.
 fn effects_rows(
     rules: &Rules,
@@ -1363,7 +1363,7 @@ fn effects_rows(
     texts.map(|text| note_row(text, cx))
 }
 
-/// "Needs WiFi: +2 dice Noticing by sight", or that it is off.
+/// "Needs WiFi: Noticing by sight +2 dice", or that it is off.
 fn wifi_text(rules: &Rules, pick: &GearPick) -> String {
     let Some(gear) = pick.gear(rules) else {
         return String::new();
@@ -1391,16 +1391,11 @@ fn wifi_text(rules: &Rules, pick: &GearPick) -> String {
     }
 }
 
+/// "Reaction +1", "Noticing by sight +2 dice"
 pub(super) fn bonus_texts(rules: &Rules, bonuses: &[SourceBonus]) -> Vec<String> {
     let texts = bonuses.iter().map(|bonus| {
         let (to, by) = bonus_text(rules, bonus);
-        // A condition comes first, as everywhere else.
-        let text = if bonus.when.is_some() {
-            format!("{to} {by}")
-        } else {
-            format!("{by} {to}")
-        };
-        text.trim().to_owned()
+        format!("{to} {by}").trim_end().to_owned()
     });
     texts.collect()
 }
@@ -2283,7 +2278,7 @@ mod tests {
         assert_eq!(buy(&focus, "").as_ref(), Ok(&focus));
         assert_eq!(
             effects_text(&rules, &focus),
-            "Gives you Improved Ability (Blades) 2 while it is active · +2 dice Blades"
+            "Gives you Improved Ability (Blades) 2 while it is active · Blades +2 dice"
         );
         set_power(&rules, &mut focus, lowest("adept-power/improved-sense"));
         assert_eq!(buy(&focus, ""), Err(not_typed("Name")));
@@ -2295,7 +2290,7 @@ mod tests {
         let power = focus.power.as_mut().unwrap();
         power.detail = Some(Picked::listed("direction-sense"));
         let listed = buy(&focus, "typed before").unwrap();
-        assert!(effects_text(&rules, &listed).ends_with(" · +2 dice Navigation"));
+        assert!(effects_text(&rules, &listed).ends_with(" · Navigation +2 dice"));
         let power = pick(&rules, "focus/power");
         assert_eq!(
             effects_text(&rules, &power),
@@ -2314,7 +2309,7 @@ mod tests {
         assert_eq!(text("bio/cats-eyes", None), "Low-Light Vision");
         assert_eq!(
             text("cyber/wired-reflexes", Some(2)),
-            "+2 Reaction · +2D6 Initiative dice · Doesn't work with Adrenaline pump, \
+            "Reaction +2 · Initiative dice +2D6 · Doesn't work with Adrenaline pump, \
                 Suprathyroid gland, Synaptic booster"
         );
         assert_eq!(
@@ -2324,6 +2319,9 @@ mod tests {
             1
         );
         assert!(text("bio/pain-editor", None).contains("· No wound modifiers ·"));
+        assert!(
+            text("bio/symbiotes", Some(1)).contains("Monthly upkeep below a High lifestyle +200¥")
+        );
         let wifi = |id: &str, offline| {
             let pick = GearPick {
                 offline,

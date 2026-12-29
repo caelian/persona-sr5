@@ -8,6 +8,7 @@ use super::profile::{Home, Identity, Reputation};
 use super::rule_cards::RuleCards;
 use super::spirits::Spirits;
 use super::*;
+use crate::gear::bonus_texts;
 use persona_sr5_core::character::{
     BasePart, Defending, DefenseWay, Formula as CharacterFormula, Unarmed,
 };
@@ -1226,10 +1227,6 @@ fn powers(rules: &Rules, character: &Character) -> Vec<Power> {
         let pick = active.pick;
         let effects = pick.power(rules).map_or(&[][..], |p| &p.effects).iter();
         let bonuses = effects.filter_map(|e| SourceBonus::of(e, Source::Power(*active)));
-        let bonuses = bonuses.map(|b| {
-            let (to, by) = bonus_text(rules, &b);
-            format!("{by} {to}").trim_start().to_owned()
-        });
         Power {
             listed: Listed {
                 name: source_label(rules, Source::Power(*active)),
@@ -1241,7 +1238,7 @@ fn powers(rules: &Rules, character: &Character) -> Vec<Power> {
                 _ => power_cost(rules, pick).map(decimal),
             },
             activated: pick.power(rules).is_some_and(|p| p.activated),
-            bonuses: bonuses.collect(),
+            bonuses: bonus_texts(rules, &bonuses.collect::<Vec<_>>()),
         }
     });
     by_name(powers, |power| &power.listed.name)

@@ -201,7 +201,7 @@ mod tests {
         let lines = [
             "Ingestion, inhalation · After 10 minutes · Lasts 9 hours · \
                 Addiction 4, threshold 3, psychological, test after 7 weeks of use in a row",
-            "In effect: +1 Reaction · +1D6 Initiative dice",
+            "In effect: Reaction +1 · Initiative dice +1D6",
             "Afterwards: 6 Stun damage, unresisted",
         ];
         assert_eq!(drug_lines(&rules, &human, &cram), lines);
