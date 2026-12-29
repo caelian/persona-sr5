@@ -1033,7 +1033,12 @@ fn edits_of_the_basics() {
         { "edit": "set-gear-karma", "karma": 2 },
         { "edit": "add-contact", "name": "Fixer", "connection": 3, "loyalty": 2 },
         { "edit": "add-contact", "name": "Bartender", "connection": 1, "loyalty": 1 },
+        { "edit": "add-contact", "role": "contact-role/fixer", "connection": 1, "loyalty": 1 },
+        { "edit": "add-contact", "role": { "custom": "Priest" }, "name": "Al",
+          "connection": 1, "loyalty": 1 },
         { "edit": "set-contact", "contact": 1, "loyalty": 4 },
+        { "edit": "set-contact", "contact": 2, "name": "Quill" },
+        { "edit": "set-contact", "contact": 3, "role": { "custom": "" } },
         { "edit": "remove-contact", "contact": 0 },
         { "edit": "set-skill", "id": "skill/pistols", "rating": 2,
           "specializations": ["revolvers"], "specialization-points": 0 },
@@ -1044,7 +1049,11 @@ fn edits_of_the_basics() {
     assert_eq!(c.creation.level(), Some(Level::Street));
     assert!(c.rules.allows("book/rf"));
     assert_eq!(c.rules.choices["option/uncouth-points"], "karma-only");
-    let contacts = json!([{ "name": "Bartender", "connection": 1, "loyalty": 4 }]);
+    let contacts = json!([
+        { "name": "Bartender", "connection": 1, "loyalty": 4 },
+        { "role": "contact-role/fixer", "name": "Quill", "connection": 1, "loyalty": 1 },
+        { "name": "Al", "connection": 1, "loyalty": 1 },
+    ]);
     assert_eq!(json!(c.contacts), contacts);
     assert_eq!(c.skills[0].specialization_points, 0);
     refused(
@@ -1055,7 +1064,9 @@ fn edits_of_the_basics() {
             { "edit": "set-rule-option", "id": "option/uncouth-points", "choice": "nope" },
             { "edit": "set-gear-karma", "karma": 200 },
             { "edit": "set-contact", "contact": 0, "connection": 4 },
-            { "edit": "remove-contact", "contact": 1 },
+            { "edit": "set-contact", "contact": 0, "role": "contact-role/nope" },
+            { "edit": "add-contact", "role": "Fixer", "connection": 1, "loyalty": 1 },
+            { "edit": "remove-contact", "contact": 3 },
             { "edit": "set-skill", "id": "skill/pistols", "specialization-points": 2 },
         ]),
     );

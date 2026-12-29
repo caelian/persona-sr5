@@ -1,0 +1,296 @@
+["contact-role/arms-dealer"]
+name = "Waffenhändler"
+
+["contact-role/assassin"]
+name = "Profikiller"
+
+["contact-role/bartender"]
+name = "Barkeeper"
+
+["contact-role/beat-cop"]
+name = "Streifenpolizist"
+
+["contact-role/black-market-dealer"]
+name = "Schwarzmarkthändler"
+
+["contact-role/blogger"]
+name = "Blogger"
+
+["contact-role/bodyguard"]
+name = "Leibwächter"
+
+["contact-role/bookie"]
+name = "Buchmacher"
+
+["contact-role/border-patrol-agent"]
+name = "Grenzschützer"
+
+["contact-role/bouncer"]
+name = "Rausschmeißer"
+
+["contact-role/bounty-hunter"]
+name = "Kopfgeldjäger"
+
+["contact-role/btl-dealer"]
+name = "BTL-Dealer"
+
+["contact-role/chop-shop-mechanic"]
+name = "Kfz-Mechaniker"
+
+["contact-role/church-pastor"]
+name = "Pastor"
+
+["contact-role/city-official"]
+name = "Stadtbeamter"
+
+["contact-role/club-kid"]
+name = "Partygirl"
+
+["contact-role/club-owner"]
+name = "Clubbesitzer"
+
+["contact-role/coast-guard-captain"]
+name = "Captain der Küstenwache"
+
+["contact-role/company-suit"]
+name = "Konzernagent"
+
+["contact-role/con-fanatic"]
+name = "Supernerd"
+
+["contact-role/corporate-administrator"]
+name = "Konzernassistent"
+
+["contact-role/corporate-janitor"]
+name = "Konzernhausmeister"
+
+["contact-role/corporate-mage"]
+name = "Konzernmagier"
+
+["contact-role/corporate-security-contractor"]
+name = "Konzernsicherheitsanbieter"
+
+["contact-role/corporate-wageslave"]
+name = "Lohnsklave"
+
+["contact-role/coyote"]
+name = "Schmuggler"
+
+["contact-role/crusading-reporter"]
+name = "Investigativjournalist"
+
+["contact-role/cybernetic-technician"]
+name = "Cyberwaretechniker"
+
+["contact-role/decker"]
+name = "Decker"
+
+["contact-role/disavowed-spy"]
+name = "Ehemaliger Spion"
+
+["contact-role/drone-dealer"]
+name = "Drohnenhändler"
+
+["contact-role/fence"]
+name = "Hehler"
+
+["contact-role/fixer"]
+name = "Schieber"
+
+["contact-role/forger"]
+name = "Fälscher"
+
+["contact-role/gambler"]
+name = "Glücksspieler"
+
+["contact-role/gang-boss"]
+name = "Gangboss"
+
+["contact-role/go-ganger"]
+name = "Go-Ganger"
+
+["contact-role/government-official"]
+name = "Bundesagent"
+
+["contact-role/handler"]
+name = "Führungsoffizier"
+
+["contact-role/id-manufacturer"]
+name = "SIN-Fälscher"
+
+["contact-role/informant"]
+name = "Informant"
+
+["contact-role/international-courier"]
+name = "Internationaler Kurier"
+
+["contact-role/junkyard-operator"]
+name = "Schrottplatzbesitzer"
+
+["contact-role/knight-errant-dispatcher"]
+name = "Knight-Errant-Einsatzkoordinator"
+
+["contact-role/lone-star-detective"]
+name = "Lone-Star-Kommissar"
+
+["contact-role/mafia-capo"]
+name = "Mafia-Capo"
+
+["contact-role/mafia-consigliere"]
+name = "Mafia-Consigliere"
+
+["contact-role/mechanic"]
+name = "Mechaniker"
+
+["contact-role/media-mogul"]
+name = "Medienbeauftragter"
+
+["contact-role/media-producer"]
+name = "Medienproduzent"
+
+["contact-role/mercenary-nco"]
+name = "Söldner-Unteroffizier"
+
+["contact-role/metahuman-rights-activist"]
+name = "Metamenschenrechtsaktivist"
+
+["contact-role/mr-johnson"]
+name = "Mr. Johnson"
+
+["contact-role/news-reporter"]
+name = "Reporter"
+
+["contact-role/ork-underground-elder"]
+name = "Ältester des Ork-Untergrunds"
+
+["contact-role/paramedic"]
+name = "Rettungssanitäter"
+
+["contact-role/parazoologist"]
+name = "Parazoologe"
+
+["contact-role/parole-officer"]
+name = "Bewährungshelfer"
+
+["contact-role/pawn-broker"]
+name = "Pfandleiher"
+
+["contact-role/pharmacy-tech"]
+name = "Pharmazeut"
+
+["contact-role/pilot"]
+name = "Pilot"
+
+["contact-role/police-detective"]
+name = "Kriminalpolizist"
+
+["contact-role/popular-mefeed-personality"]
+name = "MeFeed-Promi"
+
+["contact-role/prison-guard"]
+name = "Gefängniswärter"
+
+["contact-role/private-investigator"]
+name = "Privatdetektiv"
+
+["contact-role/recicladore"]
+name = "Reciclador"
+
+["contact-role/rent-a-cop"]
+name = "Mietbulle"
+
+["contact-role/retired-street-samurai"]
+name = "Ehemaliger Straßensamurai"
+
+["contact-role/rigger"]
+name = "Rigger"
+
+["contact-role/rockstar"]
+name = "Rockstar"
+
+["contact-role/safehouse-master"]
+name = "Herbergsvater"
+
+["contact-role/screamsheet-editor"]
+name = "Schundblatt-Redakteur"
+
+["contact-role/script-kiddie"]
+name = "Script-Kid"
+
+["contact-role/sprawl-ganger"]
+name = "Sprawlganger"
+
+["contact-role/squatter"]
+name = "Squatter"
+
+["contact-role/store-owner"]
+name = "Ladenbesitzer"
+
+["contact-role/street-doc"]
+name = "Straßendoc"
+
+["contact-role/street-hustler"]
+name = "Straßengauner"
+
+["contact-role/street-kid"]
+name = "Straßenjunge"
+
+["contact-role/street-mage"]
+name = "Straßenmagier"
+
+["contact-role/street-performer"]
+name = "Straßenkünstler"
+
+["contact-role/street-shaman"]
+name = "Straßenschamane"
+
+["contact-role/street-vendor"]
+name = "Straßenhändler"
+
+["contact-role/studio-musician"]
+name = "Studiomusiker"
+
+["contact-role/talismonger"]
+name = "Taliskrämer"
+
+["contact-role/tanamous-member"]
+name = "Organhändler"
+
+["contact-role/target-range-operator"]
+name = "Schießstandbesitzer"
+
+["contact-role/taxi-driver"]
+name = "Taxifahrer"
+
+["contact-role/technomancer"]
+name = "Technomancer"
+
+["contact-role/terrafirst-activist"]
+name = "TerraFirst!-Aktivist"
+
+["contact-role/ticket-scalper"]
+name = "Ticketverkäufer"
+
+["contact-role/triad-member"]
+name = "Triadenmitglied"
+
+["contact-role/tribal-leader"]
+name = "Stammesführer"
+
+["contact-role/tribal-official"]
+name = "Stammesbeamter"
+
+["contact-role/trid-pirate"]
+name = "Trideopirat"
+
+["contact-role/university-professor"]
+name = "Universitätsprofessor"
+
+["contact-role/used-car-salesman"]
+name = "Gebrauchtwagenhändler"
+
+["contact-role/wizgang-leader"]
+name = "Wizgang-Anführer"
+
+["contact-role/yakuza-member"]
+name = "Yakuza-Mitglied"

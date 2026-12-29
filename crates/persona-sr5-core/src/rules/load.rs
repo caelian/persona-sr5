@@ -47,14 +47,15 @@ pub(super) const CREATION: &str = "build/creation.toml";
 pub(super) const PRIORITY: &str = "build/priority.toml";
 
 /// Categories that only suggest what the player may also write freely: they cite no book.
-const SUGGESTIONS: [&str; 2] = ["addictions", "knowledge-skills"];
+const SUGGESTIONS: [&str; 3] = ["addictions", "contact-roles", "knowledge-skills"];
 
-const CATEGORIES: [&str; 36] = [
+const CATEGORIES: [&str; 37] = [
     "metatypes",
     "magic-types",
     "skill-groups",
     "skills",
     "knowledge-skills",
+    "contact-roles",
     "qualities",
     "conditions",
     "matrix-actions",
@@ -137,6 +138,12 @@ impl Rules {
                 &mut errors,
             ),
             qualities: list(&mut files, "qualities.toml", "quality", &mut errors),
+            contact_roles: list(
+                &mut files,
+                "contact-roles.toml",
+                "contact-role",
+                &mut errors,
+            ),
             conditions: list(&mut files, "conditions.toml", "condition", &mut errors),
             matrix_actions: list(
                 &mut files,
@@ -345,6 +352,12 @@ impl Rules {
         listed.find(|k| self.is_named("knowledge-skills", &k.id, name))
     }
 
+    /// The listed role of a contact of that name in any language.
+    pub(crate) fn contact_role_named(&self, name: &str) -> Option<&str> {
+        let mut ids = self.contact_roles.iter().map(|r| r.id.as_str());
+        ids.find(|id| self.is_named("contact-roles", id, name))
+    }
+
     pub fn knowledge_skill(&self, id: &str) -> Option<&KnowledgeSkill> {
         self.knowledge_skills.iter().find(|k| k.id == id)
     }
@@ -439,6 +452,8 @@ impl Rules {
                 parts.chain(detail).chain(details).collect(),
             )
         });
+        let contact_roles = self.contact_roles.iter();
+        let contact_roles = contact_roles.map(|r| (("contact-roles", &*r.id), none()));
         let conditions = self
             .conditions
             .iter()
@@ -544,6 +559,7 @@ impl Rules {
             .chain(skills)
             .chain(knowledge_skills)
             .chain(qualities)
+            .chain(contact_roles)
             .chain(conditions)
             .chain(matrix_actions)
             .chain(resonance_actions)
@@ -1685,6 +1701,7 @@ has_id!(
     Skill,
     KnowledgeSkill,
     Quality,
+    ContactRole,
     Condition,
     MatrixAction,
     ResonanceAction,

@@ -1,5 +1,5 @@
 use super::*;
-use crate::names::{listed_specialization, picked_name};
+use crate::names::{contact_label, listed_specialization, picked_name};
 
 impl Character {
     /// Unknown ids and malformed picks. Budgets and rating limits are not checked here.
@@ -419,13 +419,16 @@ impl Character {
         }
 
         for c in &self.contacts {
+            let name = contact_label(rules, c);
+            if let Some(id) = c.role.as_ref().and_then(Picked::id)
+                && rules.text("contact-roles", id).is_none()
+            {
+                errors.add(Area::Contacts, tr!("contact: unknown role `{id}`", id));
+            }
             if c.connection == 0 || c.loyalty == 0 {
                 errors.add(
                     Area::Contacts,
-                    tr!(
-                        "contact `{name}`: connection and loyalty start at 1",
-                        name = c.name
-                    ),
+                    tr!("contact `{name}`: connection and loyalty start at 1", name),
                 );
             }
         }

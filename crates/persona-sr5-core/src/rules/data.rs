@@ -651,6 +651,13 @@ pub struct PartOption {
     pub karma: u16,
 }
 
+/// What a contact is, such as a fixer.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ContactRole {
+    pub id: String,
+}
+
 /// A situation a conditional dice bonus applies in; its wording is in the texts.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]

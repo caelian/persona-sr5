@@ -514,9 +514,14 @@ impl KnowledgeKind {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize, Serialize, JsonSchema)]
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Contact {
+    /// What they are, an id of `contact-roles`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub role: Option<Picked>,
+    /// What they are called.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
     pub name: String,
     pub connection: u8,
     pub loyalty: u8,

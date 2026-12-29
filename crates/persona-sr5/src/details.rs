@@ -47,7 +47,7 @@ pub(super) fn detail_items(
     with_custom(options, choose, ask)
 }
 
-fn with_custom(
+pub(super) fn with_custom(
     options: Vec<(String, String)>,
     choose: impl Fn(String) -> MenuAction,
     custom: MenuAction,

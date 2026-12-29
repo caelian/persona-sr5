@@ -89,6 +89,7 @@ fn meaning(own, id, rating) {
 fn contacts(c, own) {
     let all = words::list(own, "contacts").iter().map(|value| {
         let e = words::entry(value.name);
+        e.role = words::shown(value, "role").unwrap_or("");
         e.scores = [(c.tr("Conn"), `${value.connection}`), (c.tr("Loy"), `${value.loyalty}`)];
         let told = [meaning(own, "connection", value.connection), meaning(own, "loyalty", value.loyalty)];
         e.about = words::joined(told.iter().filter(|text| text != "").collect::<Vec>(), "  ·  ");
@@ -440,7 +441,14 @@ fn contact(c, sheet, section, number, x, top, width, draw) {
     let bold = letters("bold", 10.0, theme.ink);
     let names = c.wrap(e.name, bold, room);
     let told = c.wrap(e.about, small, room);
-    let y = top + 11.6 + 11.4 * names.len() as f64;
+    // Behind the name, or below it if there is no room.
+    let role = letters("regular", 8.6, theme.ink);
+    let behind = `·  ${e.role}`;
+    let after = if names.is_empty() { 0.0 } else { c.measure(names[names.len() - 1], bold) + 5.0 };
+    let beside = e.role != "" && after + c.measure(behind, role) <= room;
+    let roles = if e.role == "" || beside { [] } else { c.wrap(e.role, role, room) };
+    let below = top + 11.6 + 11.4 * names.len() as f64;
+    let y = below + 10.4 * roles.len() as f64;
     if draw {
         for (i, (title, value)) in e.scores.iter().enumerate() {
             let l = x + (VALUE.0 + 5.0) * i as f64;
@@ -450,6 +458,12 @@ fn contact(c, sheet, section, number, x, top, width, draw) {
         }
         for (i, text) in names.iter().enumerate() {
             c.text(left, top + 11.6 + 11.4 * i as f64, text, bold);
+        }
+        if beside {
+            c.text(left + after, below - 11.4, behind, role);
+        }
+        for (i, text) in roles.iter().enumerate() {
+            c.text(left, below + 10.4 * i as f64, text, role);
         }
         for (i, text) in told.iter().enumerate() {
             c.text(left, y + LINE * i as f64, text, small);

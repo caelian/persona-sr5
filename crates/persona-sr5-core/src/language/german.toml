@@ -997,6 +997,8 @@
 "Complex forms" = "Komplexe Formen"
 "Sprites" = "Sprites"
 "Contacts" = "Connections"
+"Role" = "Rolle"
+"contact: unknown role `{id}`" = "Connection: unbekannte Rolle `{id}`"
 "Positive qualities" = "Vorteile"
 "Negative qualities" = "Nachteile"
 "Nuyen" = "Nuyen"

@@ -1,4 +1,40 @@
+use super::details::with_custom;
 use super::*;
+use std::cell::RefCell;
+
+/// Menu of the listed roles, whatever book they are in, with one for own text.
+fn role_menu(
+    id: String,
+    rules: &Rules,
+    role: Option<&Picked>,
+    cx: &mut Context<Persona>,
+    set: impl Fn(Option<Picked>) -> MenuAction + Clone + 'static,
+) -> AnyElement {
+    let listed = rules.contact_roles.iter();
+    let mut options: Vec<_> = listed
+        .map(|r| (display_name(rules, "contact-roles", &r.id), r.id.clone()))
+        .collect();
+    options.sort_by_cached_key(|(name, _)| sort_key(name));
+    let custom: MenuAction = {
+        let set = set.clone();
+        Rc::new(move |_, window, cx| {
+            let set = set.clone();
+            let apply = move |this: &mut Persona,
+                              window: &mut Window,
+                              cx: &mut Context<_>,
+                              text: String| {
+                set(Some(Picked::custom(text)))(this, window, cx)
+            };
+            ask_in(tr!("Role"), "", tr!("Apply"), |_| None, window, cx, apply)
+        })
+    };
+    let mut items = with_custom(options, |id| set(Some(Picked::listed(id))), custom);
+    if role.is_some() {
+        items.insert(0, (tr!("None").into(), set(None)));
+    }
+    let label = role.map(|role| picked_name(rules, "contact-roles", role));
+    menu(id, label.unwrap_or_else(|| tr!("None").into()), items, cx)
+}
 
 /// At creation Connection and Loyalty together stay within a limit, in play each within its own.
 pub(super) fn contacts(
@@ -22,6 +58,7 @@ pub(super) fn contacts(
     if !character.contacts.is_empty() {
         let head = head_row(cx)
             .gap_2p5()
+            .child(cell(ROLE).child(tr!("Role")))
             .child(div().flex_1().child(tr!("Name")))
             .child(cell(STEPPER).child(tr!("Connection")))
             .child(cell(STEPPER).child(tr!("Loyalty")))
@@ -36,9 +73,19 @@ pub(super) fn contacts(
                 }
             }
         };
+        let set_role = move |role: Option<Picked>| {
+            rules_action(move |_, c| {
+                if let Some(contact) = c.contacts.get_mut(i) {
+                    contact.role.clone_from(&role)
+                }
+            })
+        };
+        let role = contact.role.as_ref();
+        let role = role_menu(format!("contact-{i}-role"), rules, role, cx, set_role);
         rows.push(
             ruled_row(cx)
                 .gap_2p5()
+                .child(cell(ROLE).flex_none().child(role))
                 .child(name_input_cell(name))
                 .child(cell(STEPPER).flex_none().child(stepper(
                     format!("contact-{i}-connection"),
@@ -78,9 +125,9 @@ pub(super) fn contacts(
             .push(new_row_input(CONTACT_NAME, window, cx));
         this.edit(cx, |c| {
             c.contacts.push(Contact {
-                name: String::new(),
                 connection: 1,
                 loyalty: 1,
+                ..Contact::default()
             })
         });
     });
@@ -102,13 +149,42 @@ pub(super) fn contacts(
 
 /// Asks for someone new in play, and whether Karma pays for them.
 fn ask_contact(limits: (u8, u8), window: &mut Window, cx: &mut Context<Persona>) {
+    let role = Rc::new(RefCell::new(None));
+    let (chosen, entity) = (role.clone(), cx.entity());
+    let role_field = move |cx: &mut App| {
+        let choose = {
+            let chosen = chosen.clone();
+            move |role: Option<Picked>| -> MenuAction {
+                let chosen = chosen.clone();
+                Rc::new(move |_, window, _| {
+                    chosen.borrow_mut().clone_from(&role);
+                    window.refresh();
+                })
+            }
+        };
+        let menu = entity.update(cx, |this, cx| {
+            let rules = this.rules.clone().ok()?;
+            let role = chosen.borrow().clone();
+            Some(role_menu(
+                "contact-role".into(),
+                &rules,
+                role.as_ref(),
+                cx,
+                choose,
+            ))
+        })?;
+        Some(field(tr!("Role"), menu, cx).into_any_element())
+    };
     ask_fields(
         tr!("Add contact"),
-        [
-            (tr!("Name"), ""),
-            (tr!("Connection"), "1"),
-            (tr!("Loyalty"), "1"),
-        ],
+        (
+            role_field,
+            [
+                (tr!("Name"), ""),
+                (tr!("Connection"), "1"),
+                (tr!("Loyalty"), "1"),
+            ],
+        ),
         [tr!("Pay Karma"), tr!("Met in play")],
         move |texts| {
             Some(read_contact(texts, limits).map(|contact| {
@@ -119,9 +195,10 @@ fn ask_contact(limits: (u8, u8), window: &mut Window, cx: &mut Context<Persona>)
         window,
         cx,
         move |this, window, cx, button, texts| {
-            let Ok(contact) = read_contact(&texts, limits) else {
+            let Ok(mut contact) = read_contact(&texts, limits) else {
                 return;
             };
+            contact.role.clone_from(&role.borrow());
             let how = [InPlay::Bought, InPlay::Given][button];
             edit_with_rules(this, cx, |r, c| {
                 c.change_in_play(r, how, |c| c.contacts.push(contact.clone()))
@@ -144,6 +221,7 @@ fn read_contact(
         name: name.clone(),
         connection: rating(tr!("Connection"), connection, connection_max)?,
         loyalty: rating(tr!("Loyalty"), loyalty, loyalty_max)?,
+        role: None,
     })
 }
 

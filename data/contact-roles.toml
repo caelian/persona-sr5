@@ -1,0 +1,298 @@
+# What a contact is. Suggestions: any other is allowed too.
+
+[[contact-role]]
+id = "contact-role/arms-dealer"
+
+[[contact-role]]
+id = "contact-role/assassin"
+
+[[contact-role]]
+id = "contact-role/bartender"
+
+[[contact-role]]
+id = "contact-role/beat-cop"
+
+[[contact-role]]
+id = "contact-role/black-market-dealer"
+
+[[contact-role]]
+id = "contact-role/blogger"
+
+[[contact-role]]
+id = "contact-role/bodyguard"
+
+[[contact-role]]
+id = "contact-role/bookie"
+
+[[contact-role]]
+id = "contact-role/border-patrol-agent"
+
+[[contact-role]]
+id = "contact-role/bouncer"
+
+[[contact-role]]
+id = "contact-role/bounty-hunter"
+
+[[contact-role]]
+id = "contact-role/btl-dealer"
+
+[[contact-role]]
+id = "contact-role/chop-shop-mechanic"
+
+[[contact-role]]
+id = "contact-role/church-pastor"
+
+[[contact-role]]
+id = "contact-role/city-official"
+
+[[contact-role]]
+id = "contact-role/club-kid"
+
+[[contact-role]]
+id = "contact-role/club-owner"
+
+[[contact-role]]
+id = "contact-role/coast-guard-captain"
+
+[[contact-role]]
+id = "contact-role/company-suit"
+
+[[contact-role]]
+id = "contact-role/con-fanatic"
+
+[[contact-role]]
+id = "contact-role/corporate-administrator"
+
+[[contact-role]]
+id = "contact-role/corporate-janitor"
+
+[[contact-role]]
+id = "contact-role/corporate-mage"
+
+[[contact-role]]
+id = "contact-role/corporate-security-contractor"
+
+[[contact-role]]
+id = "contact-role/corporate-wageslave"
+
+[[contact-role]]
+id = "contact-role/coyote"
+
+[[contact-role]]
+id = "contact-role/crusading-reporter"
+
+[[contact-role]]
+id = "contact-role/cybernetic-technician"
+
+[[contact-role]]
+id = "contact-role/decker"
+
+[[contact-role]]
+id = "contact-role/disavowed-spy"
+
+[[contact-role]]
+id = "contact-role/drone-dealer"
+
+[[contact-role]]
+id = "contact-role/fence"
+
+[[contact-role]]
+id = "contact-role/fixer"
+
+[[contact-role]]
+id = "contact-role/forger"
+
+[[contact-role]]
+id = "contact-role/gambler"
+
+[[contact-role]]
+id = "contact-role/gang-boss"
+
+[[contact-role]]
+id = "contact-role/go-ganger"
+
+[[contact-role]]
+id = "contact-role/government-official"
+
+[[contact-role]]
+id = "contact-role/handler"
+
+[[contact-role]]
+id = "contact-role/id-manufacturer"
+
+[[contact-role]]
+id = "contact-role/informant"
+
+[[contact-role]]
+id = "contact-role/international-courier"
+
+[[contact-role]]
+id = "contact-role/junkyard-operator"
+
+[[contact-role]]
+id = "contact-role/knight-errant-dispatcher"
+
+[[contact-role]]
+id = "contact-role/lone-star-detective"
+
+[[contact-role]]
+id = "contact-role/mafia-capo"
+
+[[contact-role]]
+id = "contact-role/mafia-consigliere"
+
+[[contact-role]]
+id = "contact-role/mechanic"
+
+[[contact-role]]
+id = "contact-role/media-mogul"
+
+[[contact-role]]
+id = "contact-role/media-producer"
+
+[[contact-role]]
+id = "contact-role/mercenary-nco"
+
+[[contact-role]]
+id = "contact-role/metahuman-rights-activist"
+
+[[contact-role]]
+id = "contact-role/mr-johnson"
+
+[[contact-role]]
+id = "contact-role/news-reporter"
+
+[[contact-role]]
+id = "contact-role/ork-underground-elder"
+
+[[contact-role]]
+id = "contact-role/paramedic"
+
+[[contact-role]]
+id = "contact-role/parazoologist"
+
+[[contact-role]]
+id = "contact-role/parole-officer"
+
+[[contact-role]]
+id = "contact-role/pawn-broker"
+
+[[contact-role]]
+id = "contact-role/pharmacy-tech"
+
+[[contact-role]]
+id = "contact-role/pilot"
+
+[[contact-role]]
+id = "contact-role/police-detective"
+
+[[contact-role]]
+id = "contact-role/popular-mefeed-personality"
+
+[[contact-role]]
+id = "contact-role/prison-guard"
+
+[[contact-role]]
+id = "contact-role/private-investigator"
+
+[[contact-role]]
+id = "contact-role/recicladore"
+
+[[contact-role]]
+id = "contact-role/rent-a-cop"
+
+[[contact-role]]
+id = "contact-role/retired-street-samurai"
+
+[[contact-role]]
+id = "contact-role/rigger"
+
+[[contact-role]]
+id = "contact-role/rockstar"
+
+[[contact-role]]
+id = "contact-role/safehouse-master"
+
+[[contact-role]]
+id = "contact-role/screamsheet-editor"
+
+[[contact-role]]
+id = "contact-role/script-kiddie"
+
+[[contact-role]]
+id = "contact-role/sprawl-ganger"
+
+[[contact-role]]
+id = "contact-role/squatter"
+
+[[contact-role]]
+id = "contact-role/store-owner"
+
+[[contact-role]]
+id = "contact-role/street-doc"
+
+[[contact-role]]
+id = "contact-role/street-hustler"
+
+[[contact-role]]
+id = "contact-role/street-kid"
+
+[[contact-role]]
+id = "contact-role/street-mage"
+
+[[contact-role]]
+id = "contact-role/street-performer"
+
+[[contact-role]]
+id = "contact-role/street-shaman"
+
+[[contact-role]]
+id = "contact-role/street-vendor"
+
+[[contact-role]]
+id = "contact-role/studio-musician"
+
+[[contact-role]]
+id = "contact-role/talismonger"
+
+[[contact-role]]
+id = "contact-role/tanamous-member"
+
+[[contact-role]]
+id = "contact-role/target-range-operator"
+
+[[contact-role]]
+id = "contact-role/taxi-driver"
+
+[[contact-role]]
+id = "contact-role/technomancer"
+
+[[contact-role]]
+id = "contact-role/terrafirst-activist"
+
+[[contact-role]]
+id = "contact-role/ticket-scalper"
+
+[[contact-role]]
+id = "contact-role/triad-member"
+
+[[contact-role]]
+id = "contact-role/tribal-leader"
+
+[[contact-role]]
+id = "contact-role/tribal-official"
+
+[[contact-role]]
+id = "contact-role/trid-pirate"
+
+[[contact-role]]
+id = "contact-role/university-professor"
+
+[[contact-role]]
+id = "contact-role/used-car-salesman"
+
+[[contact-role]]
+id = "contact-role/wizgang-leader"
+
+[[contact-role]]
+id = "contact-role/yakuza-member"

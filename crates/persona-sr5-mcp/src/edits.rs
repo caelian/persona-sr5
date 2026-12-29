@@ -292,6 +292,10 @@ pub enum Edit {
         name: Picked,
     },
     AddContact {
+        /// An id of `contact-roles`, or `{ "custom": "..." }` for one that isn't listed.
+        role: Option<Picked>,
+        /// What they are called; may be left out.
+        #[serde(default)]
         name: String,
         connection: u8,
         loyalty: u8,
@@ -303,6 +307,8 @@ pub enum Edit {
     SetContact {
         /// Its place in `contact`.
         contact: usize,
+        /// As for a new one; `{ "custom": "" }` for none.
+        role: Option<Picked>,
         name: Option<String>,
         connection: Option<u8>,
         loyalty: Option<u8>,
@@ -1015,12 +1021,14 @@ fn make(
             edit::remove_knowledge(c, i);
         }
         Edit::AddContact {
+            role,
             name,
             connection,
             loyalty,
             ..
         } => {
             let new = Contact {
+                role: some_role(role),
                 name: name.clone(),
                 connection: *connection,
                 loyalty: *loyalty,
@@ -1030,12 +1038,17 @@ fn make(
         }
         Edit::SetContact {
             contact: place,
+            role,
             name,
             connection,
             loyalty,
         } => {
             let old = at(&c.contacts, *place, "contact")?;
             let new = Contact {
+                role: match role {
+                    Some(_) => some_role(role),
+                    None => old.role.clone(),
+                },
                 name: name.as_ref().unwrap_or(&old.name).clone(),
                 connection: connection.unwrap_or(old.connection),
                 loyalty: loyalty.unwrap_or(old.loyalty),
@@ -1379,7 +1392,15 @@ fn make(
     Ok(())
 }
 
+/// Own text that is empty stands for none.
+fn some_role(role: &Option<Picked>) -> Option<Picked> {
+    role.clone().filter(|role| !role.stored().is_empty())
+}
+
 fn check_contact(rules: &Rules, c: &Character, contact: &Contact) -> Result<(), String> {
+    if let Some(id) = contact.role.as_ref().and_then(Picked::id) {
+        known(rules, "contact-roles", id)?;
+    }
     let Contact {
         connection,
         loyalty,

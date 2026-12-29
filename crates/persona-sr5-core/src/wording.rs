@@ -235,8 +235,10 @@ impl Wording<'_> {
             let label = self.label(at, key, old);
             let same = |new: &&Value| match (old.get("id"), old.get("name")) {
                 (Some(id), _) => new.get("id") == Some(id),
-                (None, Some(name)) => only || new.get("name") == Some(name),
-                (None, None) => false,
+                (None, None) if old.get("role").is_none() => false,
+                (None, name) => {
+                    only || (new.get("name"), new.get("role")) == (name, old.get("role"))
+                }
             };
             let new = added.iter().position(same).map(|i| added.remove(i));
             match (old.as_table(), new.and_then(Value::as_table)) {
@@ -373,6 +375,7 @@ impl Wording<'_> {
                 return detail_name(self.rules, (category, id(entry)), &detail);
             }
             ("knowledge", "name", _) | (_, "knowledge", _) => "knowledge-skills",
+            ("contact", "role", _) => "contact-roles",
             (_, "name" | "detail" | "custom-specializations", _) => {
                 return format!("\"{text}\"");
             }
@@ -416,6 +419,7 @@ impl Wording<'_> {
                 typed(entry).map(|p: SkillPick| skill_label(rules, &p.id, p.detail.as_ref()))
             }
             "knowledge" => table.get("name").map(|name| self.value(at, key, name)),
+            "contact" => typed(entry).map(|c| format!("\"{}\"", contact_label(rules, &c))),
             "gear" | "with" => typed(entry).map(|p| gear_label(rules, &p)),
             "power" => typed(entry).map(|p| power_label(rules, &p)),
             "spell" | "preparation" => typed(entry).map(|f| formula_label(rules, &f)),
@@ -708,6 +712,7 @@ mod tests {
             name: name.into(),
             connection: 1,
             loyalty: 2,
+            role: None,
         };
         assert_eq!(
             told(&mut c, &|c| c.contacts = vec![contact("Bo"), contact("Al")]),
@@ -723,6 +728,38 @@ mod tests {
         assert_eq!(
             told(&mut c, &|c| c.contacts.reverse()),
             ["Contact: new order"]
+        );
+        let role = |role: Picked| move |c: &mut Character| c.contacts[0].role = Some(role.clone());
+        assert_eq!(
+            told(&mut c, &role(Picked::listed("contact-role/fixer"))),
+            ["\"Al\": Role none → Fixer"]
+        );
+        assert_eq!(
+            told(&mut c, &role(Picked::custom("Priest"))),
+            ["\"Al (Fixer)\": Role Fixer → \"Priest\""]
+        );
+        assert_eq!(
+            told(&mut c, &|c| {
+                c.contacts[0].name.clear();
+                c.contacts[0].role = Some(Picked::listed("contact-role/fixer"));
+                c.contacts[0].loyalty = 3;
+                c.contacts.remove(1);
+            }),
+            [
+                "Removed contact \"Al (Priest)\"",
+                "Removed contact \"Bob\"",
+                "Added contact \"Fixer\" (connection 1, loyalty 3)",
+            ]
+        );
+        assert_eq!(
+            told(&mut c, &|c| {
+                c.contacts[0].loyalty = 4;
+                c.contacts.push(contact("Bo"));
+            }),
+            [
+                "\"Fixer\": Loyalty 3 → 4",
+                "Added contact \"Bo\" (connection 1, loyalty 2)",
+            ]
         );
 
         let techno = Some("magic-type/technomancer".into());
@@ -817,6 +854,7 @@ mod tests {
                 name: "Bo".into(),
                 connection: 1,
                 loyalty: 2,
+                role: None,
             })
         };
         assert_eq!(

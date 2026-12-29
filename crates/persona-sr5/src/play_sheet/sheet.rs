@@ -409,7 +409,10 @@ struct Vehicle {
 
 #[derive(Debug, Serialize)]
 struct Contact {
+    /// What they are called, or else what they are.
     name: String,
+    /// What they are, unless that is the name.
+    role: Option<String>,
     connection: u8,
     loyalty: u8,
 }
@@ -708,10 +711,21 @@ impl Sheet {
         let mentors = character.qualities.iter();
         let mentors = mentors.filter_map(|pick| character.mentor(rules, pick));
         let (spent, budget) = character.karma_budget(rules);
-        let contacts = character.contacts.iter().map(|contact| Contact {
-            name: contact.name.clone(),
-            connection: contact.connection,
-            loyalty: contact.loyalty,
+        let contacts = character.contacts.iter().map(|contact| {
+            let role = contact.role.as_ref();
+            let role = role.map(|role| picked_name(rules, "contact-roles", role));
+            let named = !contact.name.is_empty();
+            let (name, role) = if named {
+                (contact.name.clone(), role)
+            } else {
+                (role.unwrap_or_default(), None)
+            };
+            Contact {
+                name,
+                role,
+                connection: contact.connection,
+                loyalty: contact.loyalty,
+            }
         });
         let groups = character.magical_groups().iter().map(|group| Listed {
             name: group.name.clone(),

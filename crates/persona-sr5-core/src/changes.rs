@@ -213,6 +213,7 @@ mod tests {
                 name: name.into(),
                 connection: 1,
                 loyalty: 1,
+                role: None,
             };
             c.contacts
                 .splice(0..2, [contact("Y"), contact("V"), contact("W")]);

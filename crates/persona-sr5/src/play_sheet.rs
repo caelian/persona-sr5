@@ -314,7 +314,7 @@ async fn write_sheet(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use persona_sr5_core::character::Contact;
+    use persona_sr5_core::character::{Contact, Picked};
     use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 
     fn contact(name: &str) -> Contact {
@@ -322,6 +322,7 @@ mod tests {
             name: name.into(),
             connection: 3,
             loyalty: 2,
+            role: None,
         }
     }
 
@@ -408,7 +409,11 @@ mod tests {
             loyalty: 0,
             ..contact("")
         };
-        character.contacts = vec![contact("Fixer"), unknown];
+        let fixer = Contact {
+            role: Some(Picked::listed("contact-role/fixer")),
+            ..contact("Old Quill")
+        };
+        character.contacts = vec![fixer, unknown];
         let low = "id = \"lifestyle/low\"\nname = \"Attic\"";
         character.lifestyles = vec![toml::from_str(low).unwrap()];
         // By itself, as the sheet has a dracoform only for a character without errors.
@@ -801,7 +806,11 @@ mod tests {
             spell = [{ id = "spell/manaball" }, { id = "spell/fireball" }]
         "#;
         character.magic = Some(toml::from_str(magic).unwrap());
-        character.contacts = ["Zoë", "Änne", "bob"].map(contact).into();
+        character.contacts = ["Zoë", "Änne", "bob", ""].map(contact).into();
+        // By the name, not by the role, which stands in for a missing name.
+        for i in [0, 3] {
+            character.contacts[i].role = Some(Picked::listed("contact-role/beat-cop"));
+        }
         character.gear = ["weapon/katana", "weapon/ares-predator-v"]
             .map(|id| toml::from_str(&format!("id = \"{id}\"")).unwrap())
             .into();
@@ -810,7 +819,12 @@ mod tests {
             let list = list.as_array().unwrap().iter();
             list.map(|e| e["name"].as_str().unwrap().into()).collect()
         };
-        assert_eq!(names(&sheet["contacts"]), ["Änne", "bob", "Zoë"]);
+        assert_eq!(
+            names(&sheet["contacts"]),
+            ["Änne", "Beat Cop", "bob", "Zoë"]
+        );
+        let role = |i: usize| sheet["contacts"][i].get("role").and_then(|r| r.as_str());
+        assert_eq!([role(1), role(3)], [None, Some("Beat Cop")]);
         assert_eq!(
             names(&sheet["spells"][0]["entries"]),
             ["Fireball", "Manaball"]

@@ -1,6 +1,6 @@
 use super::*;
 use crate::language::decimal;
-use crate::names::picked_name;
+use crate::names::{contact_label, picked_name};
 
 /// The pool for knowledge and language skills, there with every creation method.
 pub const KNOWLEDGE_POINTS: &str = "free knowledge points";
@@ -828,7 +828,7 @@ impl Character {
                     Area::Contacts,
                     tr!(
                         "contact `{name}`: more than {max} Karma",
-                        name = c.name,
+                        name = contact_label(rules, c),
                         max = limits.contact_karma_max
                     ),
                 );
