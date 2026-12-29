@@ -566,8 +566,26 @@ impl Character {
             .saturating_add(self.group_dues())
     }
 
+    /// All gear, parts included, with its places; parts come before what they are in.
+    pub(super) fn placed_gear(&self) -> Vec<(Vec<usize>, &GearPick)> {
+        fn add<'a>(
+            gear: &'a [GearPick],
+            within: &[usize],
+            found: &mut Vec<(Vec<usize>, &'a GearPick)>,
+        ) {
+            for (i, pick) in gear.iter().enumerate() {
+                let place = [within, &[i]].concat();
+                add(&pick.with, &place, found);
+                found.push((place, pick));
+            }
+        }
+        let mut found = Vec::new();
+        add(&self.gear, &[], &mut found);
+        found
+    }
+
     /// Whether the implant is in the body and switched on.
-    pub(super) fn in_use(&self, pick: &GearPick) -> bool {
+    pub fn in_use(&self, pick: &GearPick) -> bool {
         // Implants are inert in dracoform (HS p.164).
         !self.shifted && !pick.stowed
     }

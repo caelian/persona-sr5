@@ -439,3 +439,38 @@ fn more_active_force_than_magic_can_become_an_addiction() {
     let none = awakened("magic-type/magician", "").habit(&rules, "addiction/foci");
     assert_eq!((none.rating, none.weeks()), (None, None));
 }
+
+#[test]
+fn every_focus_says_what_it_does() {
+    let rules = rules();
+    let does = |lang: &str, id: &str| rules.texts[lang]["gear"][id].does.as_deref();
+    for gear in &rules.gear {
+        for lang in ["en", "de"] {
+            let does = does(lang, &gear.id);
+            assert_eq!(does.is_some(), gear.is_focus(), "{lang}: {}", gear.id);
+            let of = does.is_some_and(|d| d.contains("{of}"));
+            let chosen = gear.is_focus() && gear.choice.is_some();
+            assert_eq!(of, chosen, "{lang}: {}", gear.id);
+        }
+    }
+    let text = |id: &str, force, more: &str| {
+        let c = awakened("magic-type/magician", &focus(id, force, more));
+        crate::names::focus_text(&rules, &c.gear[0])
+    };
+    let casting = |force| text("focus/spellcasting", force, COMBAT).unwrap();
+    assert_eq!(casting(4), "+4 dice to cast Combat spells");
+    assert_eq!(casting(1), "+1 die to cast Combat spells");
+    assert_eq!(text("focus/spellcasting", 4, ""), None);
+    assert_eq!(
+        text("focus/banishing", 2, "spirit = \"spirit/fire\"").unwrap(),
+        "+2 dice to banish Spirits of Fire"
+    );
+    let holding = text("focus/sustaining", 3, COMBAT).unwrap();
+    assert!(holding.contains("your Combat spells cast through it, up to Force 3"));
+    let power = "power = { id = \"adept-power/danger-sense\", level = 3 }";
+    assert_eq!(
+        text("focus/qi", 3, power).unwrap(),
+        "Gives you Danger Sense 3 while it is active"
+    );
+    assert_eq!(text("weapon/katana", 1, ""), None);
+}

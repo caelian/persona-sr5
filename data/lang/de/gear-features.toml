@@ -306,26 +306,6 @@ source = { book = "book/sr5-de", page = 455 }
 name = "Sterbende legen sofort eine Stabilisierungsprobe ab, mit Konstitution statt Erste Hilfe oder Medizin"
 source = { book = "book/sr5-de", page = 455 }
 
-["feature/no-sustaining-penalty"]
-name = "Erhält einen durch ihn gewirkten Zauber seiner Kategorie bis zu seiner Kraftstufe ohne Malus aufrecht; keine Ritualzauber"
-source = { book = "book/sr5-de", page = 319 }
-
-["feature/adds-to-flexible-signature"]
-name = "Addiert seine Kraftstufe zum Initiatengrad für Flexible Signatur"
-source = { book = "book/sr5-de", page = 318 }
-
-["feature/adds-to-masking"]
-name = "Addiert seine Kraftstufe zum Würfelpool für Maskierung gegen Askennen"
-source = { book = "book/sr5-de", page = 318 }
-
-["feature/adds-to-spell-shaping"]
-name = "Magie zählt um seine Kraftstufe höher dafür, wie stark Zauber geformt werden können"
-source = { book = "book/sr5-de", page = 318 }
-
-["feature/focus-melee-dice"]
-name = "Addiert seine Kraftstufe zum Würfelpool für Angriffe mit der Waffe"
-source = { book = "book/sr5-de", page = 319 }
-
 ["feature/breathing-air"]
 name = "Immunität gegen Inhalations-Toxine"
 source = { book = "book/sr5-de", page = 410 }

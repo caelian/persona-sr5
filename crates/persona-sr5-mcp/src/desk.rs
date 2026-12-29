@@ -10,8 +10,8 @@ use persona_sr5_core::character::{
 use persona_sr5_core::edit::{attribute_range, attribute_start, losses, new_character};
 use persona_sr5_core::files::replace_file;
 use persona_sr5_core::names::{
-    base_text, bonus_condition, bonus_source, feature_names, gear_label, initiative_text,
-    lifestyle_label, rule_changes, skill_label, sum_text, test_name,
+    base_text, bonus_condition, bonus_source, feature_names, focus_text, gear_label,
+    initiative_text, lifestyle_label, rule_changes, skill_label, sum_text, test_name,
 };
 use persona_sr5_core::profiles::Profiles;
 use persona_sr5_core::rules::{
@@ -818,6 +818,30 @@ fn values(rules: &Rules, c: &Character) -> Value {
             "by-itself": autopilot(rules, c, pick),
         })
     });
+    let held = c.foci(rules);
+    let foci = c.all_foci(rules).into_iter().map(|(place, pick)| {
+        json!({
+            "place": place,
+            "focus": gear_label(rules, pick),
+            "force": pick.rating,
+            "quantity": pick.quantity,
+            "bonded": pick.bonded,
+            // Only then does it do anything.
+            "active": pick.bonded && c.in_use(pick),
+            "does": focus_text(rules, pick),
+        })
+    });
+    let foci = json!({
+        "bonded": held.count,
+        "bonded-max": held.magic,
+        "force-bonded": held.force,
+        "force-bonded-max": held.force_max,
+        "force-active": held.active_force,
+        // More than this in use risks an addiction.
+        "force-active-safe": held.safe_force,
+        "risks-addiction": c.risks_focus_addiction(rules),
+        "foci": foci.collect::<Vec<_>>(),
+    });
     let habits = c.habits(rules);
     let console = c.console(rules).map(|console| {
         let sharing = console.sharing(rules);
@@ -986,6 +1010,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
         "drugs": drugs.collect::<Vec<_>>(),
         "addictions": habits.iter().map(|h| habit(rules, c, h)).collect::<Vec<_>>(),
         "vehicles": vehicles.collect::<Vec<_>>(),
+        "foci": foci,
         "rigger-console": console,
         "matrix": matrix,
         "resonance": resonance,
