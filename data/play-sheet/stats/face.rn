@@ -1,0 +1,100 @@
+// Two hands of cards, fanned and overlapping, with the mask of the player and a pile of chips.
+
+use crate::pen::{mix, polar};
+use crate::stats::{cornered, cut, diamond, field, grown, lit, mirrored, oblong, part, places, plaque, ring, size, slab, stat, whole, DARK, EIGHTH, INK, WHITE};
+
+const FAR = 262.0;
+
+pub fn draw(c, s) {
+    let size = size(c, s, 36.0, 46.0);
+    mask(c, s);
+    for (all, tone, y) in [(s.physical, s.light, 0.0), (s.mental, s.dark, 75.0)] {
+        for i in 0..4 {
+            let angle = 0.238 * (i as f64 - 1.5);
+            let at = polar((0.0, 304.0 + y), FAR, angle);
+            c.moved(at.0, at.1, || c.turned(angle * 0.86, || card(c, s, all[i], tone, i, size)));
+        }
+    }
+    pile(c, s);
+}
+
+fn card(c, s, a, tone, suit, size) {
+    let shape = |w, h, k| cornered(0.0, 0.0, w, h, k);
+    // Its shadow on the one below, and its edge.
+    c.faded(35, || c.moved(-2.5, 2.5, || c.polygon(shape(36.0, 48.0, 6.0), #{ fill: 0 })));
+    slab(c, tone, shape(35.5, 48.0, 6.0), -48.0, 48.0);
+    c.polygon(shape(32.6, 45.1, 5.0), #{ stroke: tone.hot, width: 0.9 });
+    stat(c, a, tone, 0.0, -18.0, size);
+    for side in [-1.0, 1.0] { sign(c, suit, side * 25.0, -37.0, 3.6, tone.hot); }
+    // The picture: a fan of rays behind the suit, as over the door of a theater.
+    for k in -3..=3 {
+        let angle = 0.42 * k as f64;
+        c.polygon([polar((0.0, 38.0), 13.0, angle - 0.1), polar((0.0, 38.0), 30.0 - 1.2 * (k * k) as f64, angle - 0.12), polar((0.0, 38.0), 30.0 - 1.2 * (k * k) as f64, angle + 0.12), polar((0.0, 38.0), 13.0, angle + 0.1)], #{ fill: mix(tone.low, tone.hot, 0.5) });
+    }
+    sign(c, suit, 0.0, 32.0, 8.0, tone.hot);
+}
+
+// Four suits of our own: money, hearts, blades, power.
+fn sign(c, suit, x, y, r, color) {
+    let points = match suit {
+        0 => [(0.0, -1.0), (0.8, 0.0), (0.0, 1.0), (-0.8, 0.0)],
+        1 => [(-0.5, -0.9), (0.0, -0.4), (0.5, -0.9), (1.0, -0.3), (0.0, 1.0), (-1.0, -0.3)],
+        2 => [(0.0, -1.0), (1.0, 0.3), (0.3, 0.5), (0.4, 1.0), (-0.4, 1.0), (-0.3, 0.5), (-1.0, 0.3)],
+        _ => [(0.3, -1.0), (-0.7, 0.2), (-0.1, 0.2), (-0.3, 1.0), (0.7, -0.2), (0.1, -0.2)],
+    };
+    c.polygon(points.iter().map(|p| (x + p.0 * r, y + p.1 * r)).collect::<Vec>(), #{ fill: color });
+}
+
+fn mask(c, s) {
+    // Plumes, then the mask itself.
+    for (x, y, bend) in [(28.0, -58.0, 24.0), (19.0, -68.0, 13.0), (8.0, -72.0, 5.0)] {
+        for side in [-1.0, 1.0] {
+            let g = grown((side * 3.0, -34.0), (side * bend * 0.3, -56.0), (side * x, y), [2.0, 4.6, 5.0, 0.4]);
+            lit(c, s.dark, g.outline, (0.0, -34.0), (side * x, y));
+            cut(c, g.axis, s.accent, 0.7);
+        }
+    }
+    let shape = whole([(0.0, -37.0), (9.0, -43.0), (24.0, -45.0), (37.0, -52.0), (33.0, -32.0), (22.0, -21.0), (9.0, -20.0), (0.0, -27.0)]);
+    c.polygon(shape, #{ stroke: INK, width: 3.4 });
+    c.sheen(shape, (-34.0, 0.0), (34.0, 0.0), [(0.0, s.look.band), (0.5, s.accent), (1.0, s.look.band)]);
+    c.polygon(shape, #{ stroke: mix(s.accent, WHITE, 0.6), width: 1.0 });
+    for side in [-1.0, 1.0] {
+        c.polygon(mirrored(side, [(6.0, -32.0), (14.0, -38.0), (26.0, -38.0), (19.0, -28.0), (9.0, -27.0)]), #{ fill: INK, stroke: mix(s.accent, WHITE, 0.6), width: 0.6 });
+        c.polygon(diamond(side * 16.0, -33.0, 2.0), #{ fill: WHITE });
+    }
+    c.polygon(diamond(0.0, -41.0, 3.2), #{ fill: WHITE, stroke: INK, width: 0.6 });
+}
+
+fn pile(c, s) {
+    stack(c, s, Some(s.essence), -100.0, 88.0);
+    stack(c, s, Some(s.edge), 0.0, 88.0);
+    stack(c, s, s.special, 100.0, 88.0);
+    // The chips of Edge, along the lower edge of the hand.
+    let count = places(s);
+    let step = 0.66 / count as f64;
+    for i in 0..count {
+        let at = polar((0.0, 440.0), 257.0, step * (i as f64 - (count - 1) as f64 / 2.0));
+        chip(c, s, i, at, (257.0 * step * 0.47).min(10.0));
+    }
+}
+
+// A stack of chips, and what it is worth on the topmost.
+fn stack(c, s, own, x, wide) {
+    for k in 0..3 {
+        let y = 240.0 - 6.2 * k as f64;
+        let at = x + 1.5 * ((k * 7) % 3 - 1) as f64;
+        let w = wide / 2.0 - 2.0;
+        part(c, s, [(at - w + 2.0, y - 9.0), (at + w - 2.0, y - 9.0), (at + w, y - 6.0), (at + w, y - 2.0), (at + w - 2.0, y), (at - w + 2.0, y), (at - w, y - 2.0), (at - w, y - 6.0)]);
+        for m in 0..5 { c.polygon(oblong(at + (m - 2) as f64 * w * 0.4, y - 4.5, 3.6, 3.2), #{ fill: s.accent }); }
+    }
+    plaque(c, s, own, x, 215.0, wide);
+}
+
+fn chip(c, s, i, at, r) {
+    part(c, s, ring((at.0, at.1 + 2.4), r, 8, EIGHTH));
+    part(c, s, ring(at, r, 8, EIGHTH));
+    let bright = if i < s.count { s.accent } else { mix(s.look.band, s.accent, 0.25) };
+    for k in 0..8 { cut(c, [polar(at, r * 0.98, EIGHTH * 2.0 * k as f64), polar(at, r * 0.8, EIGHTH * 2.0 * k as f64)], bright, r * 0.34); }
+    c.polygon(ring(at, r * 0.8, 8, EIGHTH), #{ fill: DARK, stroke: bright, width: 0.8 });
+    if !field(c, s, i, oblong(at.0, at.1, r * 0.6, r * 0.6)) { sign(c, i % 4, at.0, at.1, r * 0.4, bright); }
+}

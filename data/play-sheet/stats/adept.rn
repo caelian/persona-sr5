@@ -1,0 +1,83 @@
+// A lotus over the name boards of a dojo, and the belt that was earned there.
+
+use crate::pen::{mix, polar};
+use crate::stats::{cut, field, grown, mirrored, oblong, part, places, plaque, size, slab, stat, vein, DARK, INK, WHITE};
+
+pub fn draw(c, s) {
+    let accent = s.accent;
+    lotus(c, s);
+    // The beam, and the boards in two rows below it.
+    part(c, s, [(-140.0, 49.0), (140.0, 49.0), (146.0, 53.0), (140.0, 59.0), (-140.0, 59.0), (-146.0, 53.0)]);
+    cut(c, [(-132.0, 54.0), (132.0, 54.0)], accent, 0.8);
+    let size = size(c, s, 34.0, 56.0);
+    for (all, tone, y) in [(s.physical, s.light, 66.0), (s.mental, s.dark, 126.0)] {
+        for i in 0..4 { board(c, s, all[i], tone, 72.0 * (i as f64 - 1.5), y, size); }
+    }
+    belt(c, s);
+    plaque(c, s, Some(s.essence), -92.0, 227.0, 84.0);
+    plaque(c, s, s.special, 92.0, 227.0, 84.0);
+}
+
+fn board(c, s, a, tone, x, y, size) {
+    for u in [-20.0, 20.0] {
+        cut(c, [(x + u, y - 8.0), (x + u, y + 4.0)], INK, 3.4);
+        cut(c, [(x + u, y - 8.0), (x + u, y + 4.0)], s.accent, 1.6);
+    }
+    let wood = |k| [(x - 33.0 + k, y + 4.0), (x - 29.0, y + k), (x + 29.0, y + k), (x + 33.0 - k, y + 4.0), (x + 33.0 - k, y + 51.0), (x + 29.0, y + 55.0 - k), (x - 29.0, y + 55.0 - k), (x - 33.0 + k, y + 51.0)];
+    slab(c, tone, wood(0.0), y, y + 55.0);
+    c.polygon(wood(2.6), #{ stroke: tone.edge, width: 0.7 });
+    stat(c, a, tone, x, y + 27.0, size);
+}
+
+fn belt(c, s) {
+    let accent = s.accent;
+    // Its ends below the knot, then the band around.
+    for side in [-1.0, 1.0] {
+        part(c, s, mirrored(side, [(2.0, 204.0), (18.0, 204.0), (34.0, 236.0), (18.0, 240.0)]));
+        cut(c, mirrored(side, [(16.5, 233.0), (31.0, 229.4)]), accent, 2.4);
+    }
+    part(c, s, [(-146.0, 189.0), (146.0, 189.0), (146.0, 211.0), (-146.0, 211.0)]);
+    for y in [191.4, 208.6] { cut(c, [(-146.0, y), (146.0, y)], mix(s.look.band, accent, 0.6), 0.7); }
+    let count = places(s);
+    let half = (count + 1) / 2;
+    let step = 98.0 / half as f64;
+    for i in 0..count {
+        let x = if i < half { -45.0 - step * ((half - 1 - i) as f64 + 0.5) } else { 45.0 + step * ((i - half) as f64 + 0.5) };
+        let stripe = oblong(x, 200.0, (step * 0.4).min(9.6), 6.8);
+        if !field(c, s, i, stripe) { c.polygon(stripe, #{ fill: DARK, stroke: accent, width: 0.7 }); }
+    }
+    plaque(c, s, Some(s.edge), 0.0, 200.0, 82.0);
+}
+
+fn lotus(c, s) {
+    // Light behind it.
+    for k in -8..=8 {
+        let angle = 0.19 * k as f64;
+        let far = if k.abs() < 2 { 112.0 } else { 66.0 + 34.0 * (angle.abs() / 1.5) };
+        c.faded(30, || cut(c, [polar((0.0, 48.0), 40.0, angle), polar((0.0, 48.0), far, angle)], s.accent, 1.4));
+    }
+    // From the back to the front, and from the outside in: pull, tip, half as wide as.
+    for (pull, tip, wide, bright) in [
+        ((0.0, 0.0), (0.0, -70.0), 17.0, 0.35),
+        ((26.0, 6.0), (27.0, -52.0), 15.0, 0.45),
+        ((54.0, 24.0), (57.0, -20.0), 14.0, 0.5),
+        ((66.0, 46.0), (86.0, 2.0), 12.5, 0.55),
+        ((62.0, 58.0), (108.0, 31.0), 9.5, 0.6),
+        ((44.0, 52.0), (70.0, 21.0), 11.0, 0.8),
+        ((28.0, 34.0), (39.0, -14.0), 15.0, 0.85),
+        ((0.0, 20.0), (0.0, -38.0), 19.0, 0.95),
+        ((24.0, 48.0), (36.0, 18.0), 10.5, 1.0),
+        ((0.0, 40.0), (0.0, 6.0), 13.0, 1.0),
+    ] {
+        for side in (if tip.0 == 0.0 { [1.0] } else { [-1.0, 1.0] }) { petal(c, s, (side * pull.0, pull.1), (side * tip.0, tip.1), wide, bright); }
+    }
+}
+
+fn petal(c, s, pull, tip, wide, bright) {
+    let g = grown((0.0, 50.0), pull, tip, [0.12, 0.42, 0.72, 0.93, 1.0, 0.95, 0.76, 0.46, 0.02].iter().map(|w| w * wide).collect::<Vec>());
+    let light = mix(s.accent, WHITE, 0.75);
+    c.polygon(g.outline, #{ stroke: INK, width: 2.6 });
+    c.sheen(g.outline, (0.0, 50.0), tip, [(0.0, s.look.band), (0.55, mix(s.look.band, s.accent, bright)), (1.0, mix(s.accent, light, bright))]);
+    for part in [-0.5, 0.0, 0.5] { cut(c, vein(g, part, 7, if part == 0.0 { 25 } else { 21 }), mix(s.look.band, s.accent, 0.5), 0.6); }
+    c.polygon(g.outline, #{ stroke: light, width: 0.8 });
+}

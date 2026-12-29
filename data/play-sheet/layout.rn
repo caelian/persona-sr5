@@ -23,6 +23,7 @@ mod rolling;
 mod rules;
 mod skills;
 mod spirits;
+mod stats;
 mod tables;
 mod words;
 
