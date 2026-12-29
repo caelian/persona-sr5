@@ -209,6 +209,13 @@ impl<'a> AttackValues<'a> {
     }
 }
 
+impl DicePool<'_> {
+    /// For what nobody can jump into, or doesn't at the moment.
+    pub(super) fn leave_out_jumping_in(&mut self) {
+        self.bonuses.retain(|b| b.when != Some(JUMPED_IN));
+    }
+}
+
 impl Character {
     /// What the character can attack with, also what is built into a cyberlimb; each with
     /// what it is part of.
@@ -429,7 +436,7 @@ impl Character {
         let mut jumped_in = 0;
         if let Some(pool) = &mut pool {
             if by_hand || !carrier.is_rigged(rules) {
-                pool.bonuses.retain(|b| b.when != Some(JUMPED_IN));
+                pool.leave_out_jumping_in();
             }
             if by_hand {
                 let grip = Grip::both(self.first_main_hand(rules));

@@ -45,7 +45,7 @@ fn a_specialization_covers_the_vehicles_it_names() {
     let c = driver("");
     let dice = |id: &str| {
         let gear = rules.gear.iter().find(|g| g.id == id).unwrap();
-        let pool = c.vehicle_pool(&rules, gear.vehicle.as_ref().unwrap())?;
+        let pool = c.vehicle_pool(&rules, &new_pick(gear))?;
         let named = pool.bonuses.iter().filter_map(|b| match b.scope {
             Scope::Specialization { name, .. } => Some(name),
             _ => None,
@@ -320,6 +320,23 @@ fn mounted_weapons_are_fired_with_gunnery() {
     let boat = &[(&[0, 1][..], "weapon/ares-antioch-2")];
     let c = gunner("vehicle/morgan-cutlass", boat);
     assert_eq!(shot(&c), (8, Some(7), Some(16), Some(5), 0));
+}
+
+#[test]
+fn jumping_in_takes_a_rigger_interface() {
+    let rules = rules();
+    let mut c = gunner("vehicle/ford-americar", &[]);
+    let rig = "[[gear]]\nid = \"cyber/control-rig\"\nrating = 2\n";
+    c.gear.extend(driver(rig).gear);
+    let jumps = |c: &Character| {
+        let pool = c.vehicle_pool(&rules, &c.gear[0]).unwrap();
+        let mut bonuses = pool.bonuses.iter();
+        bonuses.any(|b| b.when == Some("condition/jumped-in"))
+    };
+    assert!(!jumps(&c));
+    let interface = new_pick(gear(&rules, "vehicle-mod/rigger-interface"));
+    c.gear[0].with.push(interface);
+    assert!(jumps(&c));
 }
 
 #[test]

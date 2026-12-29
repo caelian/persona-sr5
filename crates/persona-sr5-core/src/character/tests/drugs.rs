@@ -171,11 +171,11 @@ fn all_limits_include_those_of_vehicles_and_devices() {
     let rules = rules();
     let drone = "[[gear]]\nid = \"drone/steel-lynx\"\n";
     let changes = |c: &Character| {
-        let (_, vehicle) = c.vehicles(&rules).next().unwrap();
+        let (pick, _) = c.vehicles(&rules).next().unwrap();
         let limits = |pool: DicePool| of(&pool, BonusKind::Limit);
         let hack = "matrix-action/edit-file";
         [
-            limits(c.vehicle_pool(&rules, vehicle).unwrap()),
+            limits(c.vehicle_pool(&rules, pick).unwrap()),
             limits(c.matrix_pool(&rules, hack).unwrap()),
         ]
     };

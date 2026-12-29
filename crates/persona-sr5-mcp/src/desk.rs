@@ -782,7 +782,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
     let natural = c.natural_attacks(rules);
     let natural = natural.map(|(q, w, attack)| itemless("quality", &q.id, w, attack));
     let vehicles = c.vehicles(rules).map(|(pick, vehicle)| {
-        let pool = c.vehicle_pool(rules, vehicle);
+        let pool = c.vehicle_pool(rules, pick);
         let mounts = pick.weapon_mounts(rules);
         json!({
             "vehicle": gear_label(rules, pick),

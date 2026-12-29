@@ -1164,7 +1164,7 @@ fn implants(rules: &Rules, character: &Character) -> Vec<Implant> {
 
 fn vehicles(rules: &Rules, character: &Character) -> Vec<Vehicle> {
     let vehicles = character.vehicles(rules).map(|(pick, vehicle)| {
-        let pool = character.vehicle_pool(rules, vehicle);
+        let pool = character.vehicle_pool(rules, pick);
         Vehicle {
             item: item(rules, character, pick),
             quantity: pick.quantity,
