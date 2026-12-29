@@ -840,7 +840,24 @@ fn values(rules: &Rules, c: &Character) -> Value {
         let agent = persona.agent(rules).map(|agent| {
             json!({ "dice": agent.dice, "initiative": initiative_text(&agent.initiative) })
         });
+        let vr = c.virtual_reality(rules).map(|vr| {
+            let modes = vr.modes.iter().map(|mode| {
+                let total = json!(initiative_text(&vr.initiative_in(*mode)));
+                json!({
+                    "mode": mode,
+                    "initiative": explained_as(rules, total, &vr.initiative),
+                    // Not in the `dice` of the actions.
+                    "matrix-action-dice": mode.action_dice(),
+                })
+            });
+            json!({
+                "modes": modes.collect::<Vec<_>>(),
+                "lacks-neural-interface": vr.lacks_neural_interface,
+                "lacks-sim-module": vr.lacks_sim_module,
+            })
+        });
         json!({
+            "virtual-reality": vr,
             "programs-running": programs.map(|(used, _)| used),
             "programs-max": programs.map(|(_, max)| max),
             "agent": agent,

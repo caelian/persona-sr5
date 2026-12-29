@@ -299,3 +299,75 @@ fn an_agent_goes_by_its_rating_and_the_device() {
     switch(&rules, &mut c, &vec![0, 0], false);
     assert_eq!(c.persona(&rules).unwrap().agent(&rules), None);
 }
+
+#[test]
+fn virtual_reality_needs_a_neural_interface_and_a_sim_module() {
+    use SimMode::{ColdSim, HotSim};
+    let rules = rules();
+    let vr = |c: &Character| {
+        let vr = c.virtual_reality(&rules).unwrap();
+        (vr.modes, vr.lacks_neural_interface, vr.lacks_sim_module)
+    };
+    let of = |gear: &str| vr(&with(gear));
+    let link = device("device/hermes-ikon");
+    let part = |id: &str| format!("[[gear.with]]\nid = \"{id}\"\n");
+    let cold = format!("{link}{}", part("device/sim-module"));
+    let hot = format!("{link}{}", part("device/hot-sim-module"));
+    let deck = device("device/hermes-chariot");
+    let jack = device("cyber/datajack");
+    let trodes = device("device/trodes");
+    let both: &[_] = &[ColdSim, HotSim];
+
+    assert!(with(&jack).virtual_reality(&rules).is_none());
+    assert_eq!(of(&link), (&[][..], true, true));
+    assert_eq!(of(&cold), (&[][..], true, false));
+    assert_eq!(of(&format!("{link}{jack}")), (&[][..], false, true));
+    assert_eq!(of(&format!("{cold}{jack}")), (&[ColdSim][..], false, false));
+    for gear in [&hot, &deck, &device("device/vulcan-liegelord")] {
+        assert_eq!(of(&format!("{gear}{trodes}")), (both, false, false));
+    }
+    // It has both itself, and the implant's sim module is for the commlink in it alone.
+    let implant = format!("{}{}", device("cyber/commlink"), part("device/hermes-ikon"));
+    assert_eq!(of(&implant), (&[ColdSim][..], false, false));
+    let mut c = with(&format!("{implant}{link}"));
+    run_persona(&mut c, Some(&vec![1]));
+    assert_eq!(vr(&c), (&[][..], false, true));
+    // The one of a control rig is for all devices.
+    let rig = "[[gear]]\nid = \"cyber/control-rig\"\nrating = 1\n";
+    assert_eq!(of(&format!("{link}{rig}")), (&[ColdSim][..], false, false));
+    assert_eq!(of(&format!("{hot}{rig}")), (both, false, false));
+
+    let helmet = format!("{}{}", device("armor/helmet"), part("device/trodes"));
+    let mut c = with(&format!("{deck}{helmet}"));
+    assert_eq!(vr(&c), (both, false, false));
+    c.gear[1].stowed = true;
+    assert_eq!(vr(&c), (&[][..], true, false));
+    // Nothing worn or implanted works in dracoform.
+    c = with(&format!("{deck}{jack}{trodes}"));
+    c.shifted = true;
+    assert_eq!(vr(&c), (&[][..], true, false));
+}
+
+#[test]
+fn matrix_initiative_goes_by_data_processing_and_the_mode() {
+    let rules = rules();
+    let initiative = |c: &Character, mode| {
+        let Initiative { base, dice } = c.virtual_reality(&rules).unwrap().initiative_in(mode);
+        (base, dice)
+    };
+    let mut c = with(&device("device/hermes-chariot"));
+    assert_eq!(initiative(&c, SimMode::ColdSim), (5, 3));
+    assert_eq!(initiative(&c, SimMode::HotSim), (5, 4));
+    run(&rules, &mut c, &["toolbox"]);
+    assert_eq!(initiative(&c, SimMode::HotSim), (6, 4));
+
+    let techno = "type = \"magic-type/technomancer\"";
+    let techno = magical(BRICK, techno, "resonance = 3\n");
+    let c = Character::from_toml(&techno).unwrap();
+    // Core p.251: cold-sim only with a deck or commlink.
+    assert_eq!(
+        c.virtual_reality(&rules).unwrap().modes,
+        [SimMode::HotSim].as_slice()
+    );
+    assert_eq!(initiative(&c, SimMode::HotSim), (2, 4));
+}

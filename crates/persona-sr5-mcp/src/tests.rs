@@ -733,6 +733,16 @@ fn the_persona_runs_on_a_device() {
         "firewall": { "total": 5, "base": "Firewall 5" },
     });
     assert_eq!(matrix()["attributes"], attributes);
+    let initiative = |total| json!({ "total": total, "base": "Data Processing 4 + Intuition 1" });
+    let vr = json!({
+        "modes": [
+            { "mode": "cold-sim", "initiative": initiative("5 + 3D6"), "matrix-action-dice": 0 },
+            { "mode": "hot-sim", "initiative": initiative("5 + 4D6"), "matrix-action-dice": 2 },
+        ],
+        "lacks-neural-interface": false,
+        "lacks-sim-module": false,
+    });
+    assert_eq!(matrix()["virtual-reality"], vr);
     assert_eq!(matrix()["place"], json!([deck]));
     assert!(edit(&server, arrange(link, 0), false).is_err());
     assert!(edit(&server, arrange(deck, 4), false).is_err());
@@ -751,6 +761,8 @@ fn the_persona_runs_on_a_device() {
     let run = |place: usize| json!([{ "edit": "run-persona", "place": [place] }]);
     edit(&server, run(link), false).unwrap();
     assert_eq!(matrix()["attributes"]["attack"], Value::Null);
+    let vr = json!({ "modes": [], "lacks-neural-interface": false, "lacks-sim-module": true });
+    assert_eq!(matrix()["virtual-reality"], vr);
     assert!(edit(&server, run(trodes), false).is_err());
     edit(&server, json!([{ "edit": "run-persona" }]), false).unwrap();
     assert_eq!(matrix()["place"], json!([deck]));

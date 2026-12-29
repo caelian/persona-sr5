@@ -350,6 +350,8 @@ g("sim-module", ("Sim module", 439), ("Sim-Modul", 442), "commlinks", 100, extra
 g("hot-sim-module", ("Sim module with hot-sim", 439), ("Sim-Modul mit heißem Sim", 442),
   "commlinks", 250, 4, F, extra=IN_COMMLINK + ["adds-avail = true", 'includes = ["device/sim-module"]'])
 
+# Core p.222, p.439, p.452 / GRW p.219, p.443, p.456-457.
+NEURAL_INTERFACE = "neural-interface = true"
 HOT_SIM = ['includes = ["device/hot-sim-module"]']
 # (id, name, Device Rating, attribute array, avail, cost); programs = Device Rating.
 for id, name, device, array, avail, cost in [
@@ -403,7 +405,7 @@ for id, en, de, device, avail, cost in [
         "printer": [feature("paper-supply")],
         "satellite-link": [feature("satellite-dish")],
         # Core p.439 / GRW p.443.
-        "trodes": ['fits = { kind = "headgear" }', "sold-alone = true", "slots = 2"],
+        "trodes": [NEURAL_INTERFACE, 'fits = { kind = "headgear" }', "sold-alone = true", "slots = 2"],
     }.get(id, [])
     g(id, (en, 440), (de, 443), "accessories", cost, avail, device=device, extra=extra)
 
@@ -901,11 +903,11 @@ for id, en, de, essence, avail, legality, cost, extra in [
     ("area-bomb", "Cortex bomb, area bomb", "Cortexbombe, Flächenbombe", 0, 20, F, 40000, modification("cyberlimb", 3)),
     # The deck and the commlink are bought as their parts, at their own price and availability.
     ("cyberdeck", "Cyberdeck", "Cyberdeck", 40, 5, R, 5000,
-     [built_around("cyberdeck"), *modification("cyberlimb", 4)]),
+     [NEURAL_INTERFACE, built_around("cyberdeck"), *modification("cyberlimb", 4)]),
     ("commlink", "Commlink", "Kommlink", 20, 0, None, 2000,
-     [built_around("commlink"), SIM, *modification("cyberlimb", 2)]),
+     [NEURAL_INTERFACE, built_around("commlink"), SIM, *modification("cyberlimb", 2)]),
     ("datajack", "Datajack", "Datenbuchse", 10, 2, None, 1000,
-     [feature("retractable-data-cable", "data-storage"), needs_wifi("noise-reduction")]),
+     [NEURAL_INTERFACE, feature("retractable-data-cable", "data-storage"), needs_wifi("noise-reduction")]),
     ("olfactory-booster", "Olfactory booster", "Geruchsbooster", 20, per(3), None, per(4000),
      [RATED, effects(dice(PERCEPTION, BY_RATING, "noticing-by-smell"))]),
     # The erratum gives it Ratings.
@@ -913,7 +915,7 @@ for id, en, de, essence, avail, legality, cost, extra in [
      [RATED, effects(dice(PERCEPTION, BY_RATING, "noticing-by-taste"))]),
     # EN raises Handling and Speed only, DE every limit of the vehicle. The threshold stays at least 1.
     ("control-rig", "Control rig", "Riggerkontrolle", per(100), [5, 10, 15], R, [43000, 97000, 208000],
-     ["ratings = [1, 3]", SIM, feature("universal-data-connector", "retractable-data-cable"),
+     ["ratings = [1, 3]", NEURAL_INTERFACE, SIM, feature("universal-data-connector", "retractable-data-cable"),
       effects(dice(VEHICLE, BY_RATING, "jumped-in"), dice(VEHICLE, BY_RATING, "jumped-in", "limit"),
               dice(VEHICLE, "{ per-level = -1 }", "jumped-in", "threshold"))]),
     ("simrig", "Simrig", "Simrig", 20, 12, R, 4000, []),
@@ -1265,6 +1267,7 @@ HEAD = """# Gear (Core p.243-246, p.267, p.318-320, p.421-466 / GRW p.241-243, p
 # autosoft it is sold with. `toxin`: `penetration` is like AP, `speed` in Combat Turns unless it says `minutes`, `damage`: does its
 # Power as damage; `vectors`: how it gets into a body; `doses`: holds one of a substance with any of these
 # vectors, `dose-avail`: whose availability adds to its own. `weapon-mount`: the kind of mount a modification is; `size`: how large a weapon for one is.
+# `neural-interface`: connects the brain to devices, for VR.
 # `drug`: `duration`: `hours` less Body, `tens-of-minutes` = 10 x 1D6 minutes; `effects` last that long, `afterwards`
 # as long again; `crash`: unresisted Stun damage in between. `addiction`: how hard it is to give up,
 # without `kind` where the books print none."""
